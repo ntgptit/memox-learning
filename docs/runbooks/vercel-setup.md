@@ -2,9 +2,13 @@
 
 Quyết định: hosting trên Vercel (chủ dự án chốt 2026-11-06). WBS 6.8 (môi trường demo) và 6.3 (CD). Team: `giapnt1994-2858`. Cấu hình build nằm trong [`vercel.json`](../../vercel.json) ở gốc repo, nên project không cần chỉnh Build Settings trên dashboard.
 
-## Trạng thái (2026-11-06)
+## Trạng thái (2026-12-21)
 
-Project `study-bloom` (id `prj_sMAK5HBNeKnY6WmEy4GsJvSDpA4p`) đã được tạo bằng API, liên kết với `ntgptit/study-bloom`, 3 biến ở mục 2 đã nhập cho Production và Preview. Bản build đầu chạy từ nhánh `ccr-bb6f14a0-vu200j`. Vì project chưa có bản production nào và `main` chưa có `vercel.json`, bản này đang giữ alias production; sau khi `vercel.json` vào `main`, production sẽ build từ `main`. Mục 1 dưới đây chỉ để tham khảo hoặc dựng lại project.
+Repo đã chuyển sang `ntgptit/memox-learning`. Project hiện dùng là `memox-learning` (id `prj_kJ2B9L1vw5q21oCi8UkshtrnOAtF`), tạo ngày 2026-12-21 trong team `giapnt1994-2858`, liên kết với `ntgptit/memox-learning`, Production Branch `main`. Cấu hình build lấy từ `vercel.json`; bốn biến `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_POWERSYNC_URL`, `VITE_VAPID_PUBLIC_KEY` (mọi giá trị public, giống `apps/web/.env.local`) đã nhập cho Production và Preview. Mức bảo vệ để mặc định của team (`all_except_custom_domains`), xem mục 3. Project cũ `study-bloom` (`prj_sMAK5HBNeKnY6WmEy4GsJvSDpA4p`, nối với `ntgptit/study-bloom`) không còn là nguồn deploy của repo này.
+
+Bản production đầu của `memox-learning` build khi commit này vào `main`. Hook `.claude/hooks/vercel-preview-deploy.py` vẫn gắn cứng project và repo cũ nên chặn deploy bằng tool; deploy qua push lên `main`.
+
+Phần còn lại của tài liệu viết cho project cũ (tên `study-bloom`, ngày 2026-11-06); chỉ đổi tên project, repo và domain khi áp dụng.
 
 ## 1. Import project (làm một lần)
 
