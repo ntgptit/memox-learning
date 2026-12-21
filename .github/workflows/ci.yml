@@ -90,7 +90,7 @@ jobs:
 
       # Browser version follows the pinned @playwright/test in apps/web.
       - name: Install Chromium
-        run: pnpm --filter @studybloom/web exec playwright install --with-deps chromium
+        run: pnpm --filter @memox/web --fail-if-no-match exec playwright install --with-deps chromium
 
       - name: Run end-to-end tests (desktop + mobile)
         env:

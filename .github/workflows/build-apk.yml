@@ -82,7 +82,7 @@ jobs:
 
       # tsc -b && vite build with apps/web/.env.local (public values only), then cap sync copies dist into android/.
       - name: Build web bundle and sync Android
-        run: pnpm --filter @studybloom/web cap:sync
+        run: pnpm --filter @memox/web --fail-if-no-match cap:sync
 
       # capacitor.build.gradle targets Java 21.
       - uses: actions/setup-java@v4
@@ -122,7 +122,7 @@ jobs:
           VERSION_NAME: ${{ inputs.version_name }}
         run: |
           source=$(ls apps/web/android/app/build/outputs/apk/"$BUILD_TYPE"/*.apk | head -n 1)
-          name="studybloom-${VERSION_NAME}-${GITHUB_RUN_NUMBER}-${BUILD_TYPE}.apk"
+          name="memox-${VERSION_NAME}-${GITHUB_RUN_NUMBER}-${BUILD_TYPE}.apk"
           mkdir -p dist-apk && cp "$source" "dist-apk/$name"
           echo "name=$name" >> "$GITHUB_OUTPUT"
 

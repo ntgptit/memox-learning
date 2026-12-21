@@ -1,0 +1,33 @@
+id: 2026-12-21-apk-package-filter
+analysis_version: 2
+title: Workflow APK vẫn chọn package web cũ sau khi đổi tên MemoX
+status: FIXED
+kind: technical
+found_by: agent
+severity: major
+area: [android]
+class: other
+pattern: partial-rollout
+symptom: Bộ lọc pnpm của bước cap sync không khớp package web.
+detection: Đối chiếu workflow với apps/web/package.json trước khi build.
+direct_cause: Workflow gọi @studybloom/web trong khi package đã đổi thành @memox/web.
+why_chain:
+  - Bộ lọc trỏ tới tên cũ.
+  - Đợt đổi tên bỏ sót các workflow trong thư mục ẩn.
+  - Kiểm tra đổi tên chưa bao gồm thư mục ẩn và build Android.
+root_cause: Phạm vi kiểm tra sau đổi tên bỏ sót GitHub Actions.
+fix: Đổi bộ lọc ở cả ba workflow và yêu cầu pnpm báo lỗi khi không khớp.
+escape: Gate không chạy workflow GitHub.
+regression:
+  risk: low
+  affected: Build APK và cài trình duyệt cho CI và nightly.
+  verified: Đối chiếu bộ lọc với tên package và tìm lại chuỗi cũ trong cả ba workflow.
+similar:
+  query: rg --hidden -l '@studybloom/web' .github apps scripts package.json
+  results:
+    - {where: .github/workflows/ci.yml, action: fixed, note: Đổi bộ lọc Playwright.}
+    - {where: .github/workflows/nightly.yml, action: fixed, note: Đổi bộ lọc Playwright.}
+prevention:
+  - type: guard
+    what: Dùng --fail-if-no-match để dừng khi bộ lọc không chọn package.
+files: [.github/workflows/build-apk.yml, .github/workflows/ci.yml, .github/workflows/nightly.yml]
