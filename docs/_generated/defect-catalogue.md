@@ -14,19 +14,20 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 1 | 0 | 0 | 0 | 0 | 1 |
+| Lỗi kỹ thuật | 1 | 1 | 0 | 0 | 0 | 2 |
 | Lỗi nghiệp vụ | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Tổng** | **1** | **0** | **0** | **0** | **0** | **1** |
+| **Tổng** | **1** | **1** | **0** | **0** | **0** | **2** |
 
 Chưa sửa (`OPEN`): **0**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **1/1** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **2/2** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 ## 1. Lỗi kỹ thuật
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
 | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter) | Workflow APK vẫn chọn package web cũ sau khi đổi tên MemoX | other | major | FIXED | agent |
+| [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout) | Build APK thiếu ebook-templates do checkout bỏ sót packages | other | major | FIXED | test |
 
 ## 2. Lỗi nghiệp vụ
 
@@ -47,7 +48,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `transient-state-as-stable` | 0 | — |
 | `unstable-dependency-loop` | 0 | — |
 | `shared-change-unchecked-consumers` | 0 | — |
-| `partial-rollout` | 1 | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter) |
+| `partial-rollout` | 2 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout) |
 | `bulk-edit-collateral` | 0 | — |
 | `contract-mismatch` | 0 | — |
 | `access-control-gap` | 0 | — |
@@ -137,6 +138,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 **`other`** — Không thuộc nhóm nào ở trên (dùng hiếm, thêm nhóm nếu lặp lại)
 
 - [ ] `guard`: Dùng --fail-if-no-match để dừng khi bộ lọc không chọn package. ([2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter))
+- [ ] `tooling`: Checkout toàn bộ cây Git để tự lấy các package mới. ([2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout))
 
 ## Chi tiết từng lỗi
 
@@ -173,6 +175,39 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **Phòng ngừa:**
   - `guard`: Dùng --fail-if-no-match để dừng khi bộ lọc không chọn package.
 - **File liên quan:** `.github/workflows/build-apk.yml`, `.github/workflows/ci.yml`, `.github/workflows/nightly.yml`
+
+<a id="2026-12-21-apk-sparse-checkout"></a>
+### 2026-12-21-apk-sparse-checkout — Build APK thiếu ebook-templates do checkout bỏ sót packages
+
+- **Loại:** Lỗi kỹ thuật · nhóm `other` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `partial-rollout`
+- **Phát hiện bởi:** Test (unit hoặc e2e) báo đỏ
+- **Khu vực:** android
+- **Triệu chứng:**
+  TypeScript báo TS2307 khi build web trong workflow APK.
+- **Nguyên nhân trực tiếp:**
+  Danh sách sparse-checkout bỏ qua packages chứa ebook-templates.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Module ebook-templates không có trên runner.
+  2. Workflow duy trì danh sách thư mục riêng từ khi repo còn chứa apk.
+  3. Kiểm tra cục bộ dùng cả repo nên không kiểm được danh sách này khi workspace mở rộng.
+- **Nguyên nhân gốc:**
+  Workflow sao chép phạm vi workspace thủ công và không có kiểm tra đồng bộ.
+- **Cách sửa:**
+  Bỏ sparse-checkout trong workflow APK và CI.
+- **Phát hiện thế nào:**
+  GitHub Actions run 50740519009.
+- **Vì sao lọt qua các kiểm tra:**
+  Build trên máy có đủ packages.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Dung lượng checkout trên runner.
+  - Đã kiểm: Đối chiếu pnpm-workspace.yaml với cây Git và kiểm tra không còn sparse-checkout.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n sparse-checkout .github/workflows`
+  - `fixed` .github/workflows/ci.yml: Bỏ cả hai danh sách cũ.
+- **Phòng ngừa:**
+  - `tooling`: Checkout toàn bộ cây Git để tự lấy các package mới.
+- **File liên quan:** `.github/workflows/build-apk.yml`, `.github/workflows/ci.yml`
 
 ## Ý nghĩa các giá trị
 
