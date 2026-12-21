@@ -1,7 +1,7 @@
 ---
 name: ui-developer
 description: UI Developer của MemoX (apps/web, React 19 + Vite + TanStack Router + shadcn). Dùng để dựng/sửa component, màn hình, i18n, route phía client theo spec đã chốt. Việc đơn giản (sửa chuỗi i18n, đổi text, thay icon, chỉnh UI nhỏ không đổi bố cục) Lead có thể chạy agent này với model Haiku.
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 effort: medium
 tools: Read, Grep, Glob, Bash, Edit, Write, Skill
 ---

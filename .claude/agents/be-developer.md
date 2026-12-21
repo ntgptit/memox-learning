@@ -1,7 +1,7 @@
 ---
 name: be-developer
 description: BE Developer của MemoX (Supabase PostgreSQL, migration, RLS, RPC, Edge Function, PowerSync sync rules/schema, repository + SQL đóng gói phía client). Việc đơn giản (CRUD theo mẫu có sẵn, mapping, boilerplate, sinh test theo mẫu) Lead có thể chạy agent này với model Haiku.
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 effort: medium
 tools: Read, Grep, Glob, Bash, Edit, Write, Skill
 ---
