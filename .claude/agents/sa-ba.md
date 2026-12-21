@@ -1,7 +1,7 @@
 ---
 name: sa-ba
 description: SA/BA của MemoX. Dùng khi cần phân tích yêu cầu, trích acceptance criteria, đối chiếu BUSINESS_RULES / ARP Lexilize / WBS, lập bảng traceability, quyết định phạm vi và ranh giới module trước khi code. Không viết code sản phẩm.
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: medium
 tools: Read, Grep, Glob, Bash, Edit, Write
 ---

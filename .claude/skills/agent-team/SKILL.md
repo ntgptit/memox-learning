@@ -11,16 +11,16 @@ disable-model-invocation: true
 
 Repo bật tính năng **agent teams** của Claude Code (thử nghiệm; khác subagent: mỗi teammate là một phiên Claude Code riêng, nhắn tin trực tiếp cho nhau và dùng chung task list). Cấu hình ở mức repo, ai pull về cũng có:
 
-- `.claude/settings.json`: `env.CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS = "1"` (bật tính năng); `model: claude-opus-5-5` và `effortLevel: medium` cho phiên chính, tức là Lead.
+- `.claude/settings.json`: `env.CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS = "1"` (bật tính năng); `model: claude-opus-5-6` và `effortLevel: medium` cho phiên chính, tức là Lead.
 - `.claude/agents/*.md`: định nghĩa vai trò teammate (`model`, `effort`, `tools`, thân file là chỉ dẫn của vai trò). Agent teams không có file cấu hình team ở mức project (`~/.claude/teams/` do Claude Code tự sinh lúc chạy, không sửa tay); vai trò dùng lại được định nghĩa bằng file agent.
 
 | Vai trò | Agent type | Model | Effort | Việc có thể giao Haiku |
 |---|---|---|---|---|
-| Lead | phiên chính (team lead) | Opus 5.5 | medium | Tổng hợp status, phân loại task, lập báo cáo |
-| SA/BA | `sa-ba` | Opus 5.5 | medium | Trích xuất AC, lập bảng traceability, đối chiếu WBS |
-| UI Developer | `ui-developer` | Sonnet 5.5 | medium | i18n, sửa text, thay icon, thay đổi UI đơn giản |
-| BE Developer | `be-developer` | Sonnet 5.5 | medium | CRUD đơn giản, mapping, boilerplate, sinh test theo mẫu |
-| Tester | `tester` | Sonnet 5.5 | medium | Thu thập test result, phân loại lỗi, kiểm coverage cơ học |
+| Lead | phiên chính (team lead) | Opus 5.6 | medium | Tổng hợp status, phân loại task, lập báo cáo |
+| SA/BA | `sa-ba` | Opus 5.6 | medium | Trích xuất AC, lập bảng traceability, đối chiếu WBS |
+| UI Developer | `ui-developer` | Sonnet 5.6 | medium | i18n, sửa text, thay icon, thay đổi UI đơn giản |
+| BE Developer | `be-developer` | Sonnet 5.6 | medium | CRUD đơn giản, mapping, boilerplate, sinh test theo mẫu |
+| Tester | `tester` | Sonnet 5.6 | medium | Thu thập test result, phân loại lỗi, kiểm coverage cơ học |
 | Deploy | `deploy` | Haiku 5.5 | medium | Check build, CI, báo cáo release, kiểm cấu hình theo checklist |
 
 Có **hai cách chạy team**, chọn theo nơi Lead đang chạy:
@@ -28,7 +28,7 @@ Có **hai cách chạy team**, chọn theo nơi Lead đang chạy:
 **A. Phiên cloud (claude.ai/code, app điện thoại): mỗi vai trò là một phiên cloud con.** Phiên cloud chạy headless, nên agent teams không tạo được teammate: Agent tool có `name` vẫn chỉ ra subagent (đã thử 2026-11-16, phiên "Agent team setup"). Ở đây Lead dựng team bằng phiên con:
 
 1. **Tạo phiên con** bằng `create_session` cho từng vai trò cần dùng. Lead (chủ dự án đã yêu cầu bằng `/agent-team`) tự tạo, không hỏi chủ dự án từng lần (chủ dự án chốt 2026-12-09); **tối đa 3 phiên con chạy cùng lúc**, kể cả phiên soát (Reviewer): đủ 3 thì chờ một phiên xong rồi mới tạo phiên mới. Phiên con không tự tạo phiên; trong `prompt` của phiên con ghi rõ điều này.
-   - `model` và `effort` theo bảng trên (`claude-opus-5-5` / `claude-sonnet-5-5` / `claude-haiku-5-5`, `medium`). Việc ở cột Haiku: tạo phiên con của vai trò đó với `model: claude-haiku-5-5`.
+   - `model` và `effort` theo bảng trên (`claude-opus-5-6` / `claude-sonnet-5-6` / `claude-haiku-5-5`, `medium`). Việc ở cột Haiku: tạo phiên con của vai trò đó với `model: claude-haiku-5-5`.
    - `append_system_prompt`: thân file `.claude/agents/<role>.md` (bỏ frontmatter), rồi chép **nguyên văn** đoạn sau (thay `<…>`):
      > Bạn là phiên con vai trò <role> của Lead `<session id của Lead>`. Báo kết quả cho Lead bằng tool `mcp__claude-code-remote__send_message` với `session_id` = `<session id của Lead>` (nếu tool chưa có thì nạp bằng ToolSearch `select:mcp__claude-code-remote__send_message`). KHÔNG dùng tool `SendMessage`: nó chỉ nhắn agent trong cùng phiên và không tới được Lead. Gửi xong phải thấy kết quả thành công; nếu lỗi thì thử lại đúng tool trên, vẫn lỗi thì ghi rõ lỗi ở cuối câu trả lời. Tin của Lead tới trong lúc bạn đang làm nằm trong hàng đợi thông báo, không tự hiện ra: sau mỗi commit (và trước khi bắt đầu một màn hay một việc mới) gọi `ReadNotifications` (nạp bằng ToolSearch `select:ReadNotifications` nếu chưa có) và làm theo tin đổi thứ tự hay phạm vi ngay ở bước kế tiếp; không làm được thì trả lời lý do.
    - `source_url` của repo; `source_revision` là nhánh Lead đang làm (đã push), để phiên con thấy cùng code.
