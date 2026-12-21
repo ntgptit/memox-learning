@@ -10,6 +10,8 @@ name: Build APK
 #   With publish_release on, the APK is also attached to a GitHub Release tagged v<version_name>-build.<run number>
 #   on the commit that was built (a permanent download link; the artifact expires after 14 days).
 on:
+  push:
+    branches: [build/once-memox-v0]
   workflow_dispatch:
     inputs:
       build_type:
@@ -32,13 +34,13 @@ concurrency:
   group: build-apk-${{ github.ref }}
   cancel-in-progress: true
 
-# contents: write only to create the GitHub Release (and its tag) of a release build.
+# contents: read only to create the GitHub Release (and its tag) of a release build.
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   apk:
-    name: Assemble ${{ inputs.build_type }} APK
+    name: Assemble ${{ (inputs.build_type || 'release') }} APK
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -53,7 +55,7 @@ jobs:
             supabase
 
       - name: Check release signing secrets
-        if: inputs.build_type == 'release'
+        if: (inputs.build_type || 'release') == 'release'
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -92,7 +94,7 @@ jobs:
           cache: gradle
 
       - name: Decode release keystore
-        if: inputs.build_type == 'release'
+        if: (inputs.build_type || 'release') == 'release'
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
@@ -102,8 +104,8 @@ jobs:
       - name: Assemble APK
         working-directory: apps/web/android
         env:
-          BUILD_TYPE: ${{ inputs.build_type }}
-          VERSION_NAME: ${{ inputs.version_name }}
+          BUILD_TYPE: ${{ (inputs.build_type || 'release') }}
+          VERSION_NAME: ${{ (inputs.version_name || '0.1.0') }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
@@ -112,14 +114,14 @@ jobs:
           ./gradlew --no-daemon "$task" -PversionCode="$GITHUB_RUN_NUMBER" -PversionName="$VERSION_NAME"
 
       - name: Remove the keystore
-        if: always() && inputs.build_type == 'release'
+        if: always() && (inputs.build_type || 'release') == 'release'
         run: rm -f "$RUNNER_TEMP/release.keystore"
 
       - name: Name the APK
         id: apk
         env:
-          BUILD_TYPE: ${{ inputs.build_type }}
-          VERSION_NAME: ${{ inputs.version_name }}
+          BUILD_TYPE: ${{ (inputs.build_type || 'release') }}
+          VERSION_NAME: ${{ (inputs.version_name || '0.1.0') }}
         run: |
           source=$(ls apps/web/android/app/build/outputs/apk/"$BUILD_TYPE"/*.apk | head -n 1)
           name="memox-${VERSION_NAME}-${GITHUB_RUN_NUMBER}-${BUILD_TYPE}.apk"
@@ -134,10 +136,10 @@ jobs:
           retention-days: 14
 
       - name: Publish GitHub Release
-        if: inputs.build_type == 'release' && inputs.publish_release
+        if: (inputs.build_type || 'release') == 'release' && inputs.publish_release
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION_NAME: ${{ inputs.version_name }}
+          VERSION_NAME: ${{ (inputs.version_name || '0.1.0') }}
           APK: dist-apk/${{ steps.apk.outputs.name }}
         run: |
           tag="v${VERSION_NAME}-build.${GITHUB_RUN_NUMBER}"
