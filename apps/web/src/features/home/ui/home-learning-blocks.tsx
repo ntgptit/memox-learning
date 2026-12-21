@@ -128,34 +128,36 @@ function StudyingDeckTile({ deck, cvw, multiPair }: { deck: HomeStudyingDeck; cv
         className={DECK_TILE_SURFACE}
       >
         <DeckCoverThumb size="lg" part={`${cvw}/cv`} illustration={{ key: deck.illustrationKey, seed: deck.id }} />
-        <div data-slot="deck-tile-body" className="flex min-w-0 flex-1 flex-col gap-2">
-          <div className="flex min-h-6 items-center justify-between gap-2">
+        <div data-slot="deck-tile-body" className="@container flex min-w-0 flex-1 flex-col gap-2">
+          <div className="flex min-h-5 items-center justify-between gap-2">
             <p data-part={`${cvw}/cv-t`} data-free-name="" className="min-w-0 flex-1 truncate text-foreground type-item">
               {deck.name}
             </p>
-            {multiPair || isDue ? (
-              <span className="flex shrink-0 items-center gap-1.5">
-                {multiPair ? (
-                  <span data-chip="" data-part={`${cvw}/cv/pr`} className="inline-flex min-h-5 items-center rounded-full bg-chip px-2 text-muted-foreground type-meta">
-                    {deck.pair}
-                  </span>
-                ) : null}
-                {isDue ? (
-                  <span data-chip="" data-part={`${cvw}/cv/due`} className="inline-flex min-h-6 shrink-0 items-center gap-1.5 rounded-full bg-accent px-2.5 text-accent-foreground type-label">
-                    <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
-                    {t('home.studying.due', { count: deck.dueCount })}
-                  </span>
-                ) : null}
+            {multiPair ? (
+              <span data-chip="" data-part={`${cvw}/cv/pr`} className="inline-flex min-h-5 shrink-0 items-center rounded-full bg-chip px-2 text-muted-foreground type-meta">
+                {deck.pair}
               </span>
             ) : null}
           </div>
-          <div className={cn('min-w-0', hoverRoom)}>
-            <p id={metaId} data-part={`${cvw}/cv-s`} className="truncate text-muted-foreground type-meta">
-              {t('home.studying.cards', { count: deck.cardCount })}
-              {' · '}
+          <div className={cn('flex min-h-6 min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1', hoverRoom)}>
+            <p id={metaId} data-part={`${cvw}/cv-s`} className="min-w-0 truncate text-muted-foreground type-meta">
+              <span className={isDue ? 'hidden @3xs:inline' : undefined}>
+                {t('home.studying.cards', { count: deck.cardCount })}
+                {' · '}
+              </span>
               {t('deck.cover.learned', { percent: deck.learnedPercent })}
               {!isDue && deck.newCount > 0 ? ` · ${t('home.studying.fresh', { count: deck.newCount })}` : null}
             </p>
+            {isDue ? (
+              <span
+                data-chip=""
+                data-part={`${cvw}/cv/due`}
+                className="inline-flex min-h-6 shrink-0 items-center gap-1.5 rounded-full bg-accent px-2.5 text-accent-foreground type-label md:group-hover/deck:hidden md:group-focus-within/deck:hidden"
+              >
+                <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+                {t('home.studying.due', { count: deck.dueCount })}
+              </span>
+            ) : null}
           </div>
           <div className={cn('mt-auto', hoverRoom)}>
             <Progress

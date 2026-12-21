@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
@@ -22,6 +22,16 @@ describe('HomeTopRow', () => {
     expect(word).toHaveTextContent('Hôm nay')
     expect(word).toHaveClass('sr-only')
     expect(word).not.toHaveClass('hidden')
+  })
+
+  it('shares one line with the greeting on a phone and shows a short count there, while the spoken count stays whole', async () => {
+    const { container } = await draw({ done: 12, total: 40, percent: 30 })
+    const chip = await screen.findByRole('link', { name: 'Hôm nay 12 trên 40 thẻ' })
+    expect(container.querySelector('[data-part="band/toprow"]')).toHaveClass('flex-wrap', 'justify-between')
+    const short = within(chip).getByText('12/40')
+    expect(short).toHaveAttribute('aria-hidden', 'true')
+    expect(short).toHaveClass('md:hidden')
+    expect(within(chip).getByText('12 trên 40 thẻ')).toHaveClass('sr-only', 'md:not-sr-only')
   })
 
   it('emphasizes the learner name while keeping the greeting readable as one phrase', async () => {

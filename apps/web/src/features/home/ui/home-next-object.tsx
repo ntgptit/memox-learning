@@ -7,12 +7,17 @@ import { Button } from '@/components/ui/button'
 import { useCanSpeak } from '@/shared/hooks/use-can-speak'
 import { useT } from '@/shared/hooks/use-t'
 import { speak } from '@/shared/lib/speech'
+import { cn } from '@/shared/lib/utils'
 import { ClassTicket, CoverIllustration, ExamPaper, StudyCard, StudyCardDeck, StudyCardFooter, StudyCardHeader, StudyCardReading, StudyCardWord } from '@/shared/ui'
 
 import type { HomeNext, HomeNextCard } from '../domain/home-plan'
 import { isDueSoon } from '../domain/next-carousel'
 
 const START_ILLUSTRATION = 15
+
+function PreviewLine({ className }: { className: string }) {
+  return <i data-slot="preview-line" aria-hidden="true" className={cn('block h-4 rounded-full bg-object-line', className)} />
+}
 
 const stopEvent = (event: SyntheticEvent) => {
   event.stopPropagation()
@@ -49,7 +54,7 @@ function HeroStudyCard({
       className={interactive ? 'motion-hero-preview' : undefined}
     >
       <StudyCardHeader>
-        <StudyCardDeck>{deckName}</StudyCardDeck>
+        {interactive ? <StudyCardDeck>{deckName}</StudyCardDeck> : <PreviewLine className="w-1/3" />}
         {hasControls ? (
           <div className="flex shrink-0 items-center gap-1">
             {canSpeak ? (
@@ -89,14 +94,16 @@ function HeroStudyCard({
         ) : null}
       </StudyCardHeader>
       <StudyCardWord lang={card.lang}>{card.text}</StudyCardWord>
-      {card.transcription === null ? null : <StudyCardReading>{card.transcription}</StudyCardReading>}
+      {card.transcription === null || !interactive ? null : <StudyCardReading>{card.transcription}</StudyCardReading>}
       <StudyCardFooter>
         {peeking && hasMeaning ? (
           <span lang={card.meaningLang || undefined} className="line-clamp-2 text-object-foreground type-item">
             {card.meaning}
           </span>
-        ) : (
+        ) : interactive ? (
           <span className="truncate text-object-muted-foreground">{prompt}</span>
+        ) : (
+          <PreviewLine className="w-3/5" />
         )}
       </StudyCardFooter>
     </StudyCard>

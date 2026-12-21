@@ -1,0 +1,20 @@
+id: 2026-12-21-truncate-clips-stacked-vietnamese-marks
+analysis_version: 2
+title: Tên cắt bằng dấu ba chấm mất dấu trên, "Ẩm thực" đọc thành "Ấm thực"
+status: OPEN
+kind: technical
+found_by: agent
+severity: major
+area: [shell]
+class: ui-regression
+pattern: unmeasured-assumption
+symptom: Chữ hoa có hai dấu (Ẩ, Ổ, Ế) ở đầu tên bộ thẻ, tên truyện, tên lớp bị cắt phần trên khi phần tử có lớp truncate; dấu hỏi trông như dấu sắc nên sai chữ.
+detection: Vẽ "Ẩm thực Hàn Quốc" cỡ type-item cạnh nhau, một bản có truncate, một bản không, chụp ở deviceScaleFactor 3.
+direct_cause: truncate đặt overflow hidden cho cả hai chiều; type-item có line-height 1.35 chỉ chừa khoảng 1,04 em trên đường chân chữ, còn Ổ cao 1,19 em.
+root_cause: Lớp truncate của Tailwind cắt cả chiều dọc và chưa được thử với chữ hoa tiếng Việt có hai dấu.
+prevention:
+  - type: guard
+    what: 'Khi sửa: sửa ở lớp truncate dùng chung (cắt ngang, không cắt dọc), kiểm mọi phần tử flex đang dựa vào overflow hidden để co lại, rồi thêm test hợp đồng cho lớp này.'
+files: [apps/web/src/index.css]
+refs: [docs/defects/2026-12-21-display-title-clips-vietnamese-marks.yaml]
+tags: [truncate, tieng-viet, dau]

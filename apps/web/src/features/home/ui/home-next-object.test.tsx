@@ -71,6 +71,15 @@ describe('HomeNextObject', () => {
     expect(screen.queryByText('Canh kim chi')).toBeNull()
   })
 
+  it('keeps only the word readable on the shrunken preview and draws the deck name and the prompt as plain lines', () => {
+    const { container } = renderWithIntl(<HomeNextObject next={reviewWithCard} />)
+    expect(screen.getByText('김치찌개')).toHaveAttribute('lang', 'ko')
+    expect(screen.queryByText('Món ăn Hàn Quốc')).toBeNull()
+    expect(screen.queryByText('gim-chi-jji-gae')).toBeNull()
+    expect(screen.queryByText('Bạn còn nhớ nghĩa không?')).toBeNull()
+    expect(container.querySelectorAll('[data-slot="preview-line"]')).toHaveLength(2)
+  })
+
   it('adds desktop hover preview, TTS speak when voice exists, and peek-meaning toggle that resets across words', () => {
     const spoken: FakeUtterance[] = []
     vi.stubGlobal('SpeechSynthesisUtterance', FakeUtterance)

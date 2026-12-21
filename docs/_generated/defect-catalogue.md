@@ -14,13 +14,17 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 1 | 1 | 0 | 0 | 0 | 2 |
+| Lỗi kỹ thuật | 3 | 1 | 0 | 0 | 0 | 4 |
 | Lỗi nghiệp vụ | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Tổng** | **1** | **1** | **0** | **0** | **0** | **2** |
+| **Tổng** | **3** | **1** | **0** | **0** | **0** | **4** |
 
-Chưa sửa (`OPEN`): **0**.
+Chưa sửa (`OPEN`): **1**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **2/2** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **4/4** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+
+| Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
+|---|---|---|---|---|---|
+| [2026-12-21-truncate-clips-stacked-vietnamese-marks](#2026-12-21-truncate-clips-stacked-vietnamese-marks) | Tên cắt bằng dấu ba chấm mất dấu trên, "Ẩm thực" đọc thành "Ấm thực" | ui-regression | major | OPEN | agent |
 
 ## 1. Lỗi kỹ thuật
 
@@ -28,6 +32,8 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 |---|---|---|---|---|---|
 | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter) | Workflow APK vẫn chọn package web cũ sau khi đổi tên MemoX | other | major | FIXED | agent |
 | [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout) | Build APK thiếu ebook-templates do checkout bỏ sót packages | other | major | FIXED | test |
+| [2026-12-21-display-title-clips-vietnamese-marks](#2026-12-21-display-title-clips-vietnamese-marks) | Tiêu đề lớn trang Học bị cắt mũ chữ Ô và dấu nặng trên máy tính | ui-regression | major | FIXED | agent |
+| [2026-12-21-truncate-clips-stacked-vietnamese-marks](#2026-12-21-truncate-clips-stacked-vietnamese-marks) | Tên cắt bằng dấu ba chấm mất dấu trên, "Ẩm thực" đọc thành "Ấm thực" | ui-regression | major | OPEN | agent |
 
 ## 2. Lỗi nghiệp vụ
 
@@ -54,7 +60,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `access-control-gap` | 0 | — |
 | `environment-assumption` | 0 | — |
 | `evidence-misleading` | 0 | — |
-| `unmeasured-assumption` | 0 | — |
+| `unmeasured-assumption` | 2 · **lặp lại** | [2026-12-21-display-title-clips-vietnamese-marks](#2026-12-21-display-title-clips-vietnamese-marks), [2026-12-21-truncate-clips-stacked-vietnamese-marks](#2026-12-21-truncate-clips-stacked-vietnamese-marks) |
 | `requirement-misread` | 0 | — |
 | `visual-hierarchy-gap` | 0 | — |
 | `implicit-state-clobbered` | 0 | — |
@@ -127,13 +133,19 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 
 ### Chỗ tương tự còn mở (`follow_up`)
 
-Không có.
+- [2026-12-21-display-title-clips-vietnamese-marks](#2026-12-21-display-title-clips-vietnamese-marks): `apps/web/src/shared/ui/app/phone-bar.tsx` — type-title có truncate, cùng lớp lỗi với mọi chữ có truncate. (theo dõi: docs/defects/2026-12-21-truncate-clips-stacked-vietnamese-marks.yaml)
+- [2026-12-21-display-title-clips-vietnamese-marks](#2026-12-21-display-title-clips-vietnamese-marks): `mọi chữ có truncate hoặc line-clamp ở cỡ nhỏ` — Chữ hoa hai dấu ở đầu tên bị cắt dấu trên. (theo dõi: docs/defects/2026-12-21-truncate-clips-stacked-vietnamese-marks.yaml)
 
 ## Checklist phòng ngừa
 
 Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mục của nhóm liên quan trước khi báo xong.
 
 ### Lỗi kỹ thuật
+
+**`ui-regression`** — Giao diện lệch sau khi sửa: cỡ, khoảng cách, căn chỉnh, tràn, dính viền
+
+- [ ] `test`: Test quét mọi className có type-display hoặc type-title kèm line-clamp và đỏ khi thiếu khoảng đệm cho dấu tiếng Việt. ([2026-12-21-display-title-clips-vietnamese-marks](#2026-12-21-display-title-clips-vietnamese-marks))
+- [ ] `guard`: Khi sửa: sửa ở lớp truncate dùng chung (cắt ngang, không cắt dọc), kiểm mọi phần tử flex đang dựa vào overflow hidden để co lại, rồi thêm test hợp đồng cho lớp này. ([2026-12-21-truncate-clips-stacked-vietnamese-marks](#2026-12-21-truncate-clips-stacked-vietnamese-marks))
 
 **`other`** — Không thuộc nhóm nào ở trên (dùng hiếm, thêm nhóm nếu lặp lại)
 
@@ -208,6 +220,63 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **Phòng ngừa:**
   - `tooling`: Checkout toàn bộ cây Git để tự lấy các package mới.
 - **File liên quan:** `.github/workflows/build-apk.yml`, `.github/workflows/ci.yml`
+
+<a id="2026-12-21-display-title-clips-vietnamese-marks"></a>
+### 2026-12-21-display-title-clips-vietnamese-marks — Tiêu đề lớn trang Học bị cắt mũ chữ Ô và dấu nặng trên máy tính
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `unmeasured-assumption`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** home
+- **Triệu chứng:**
+  Ở 1440 px, tiêu đề "Ôn tập 3 thẻ trong 1 bộ" mất đỉnh mũ chữ Ô, mất nửa dưới dấu nặng của ậ và ộ, chân chữ g bị cắt phẳng.
+- **Nguyên nhân trực tiếp:**
+  Thẻ h1 dùng line-clamp (overflow hidden) với type-display có line-height 1.08. Ô cắt chỉ chừa 0,91 em trên và 0,17 em dưới đường chân chữ, trong khi Ô cao 0,98, Ổ cao 1,19 và dấu nặng sâu 0,25 em.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Nét chữ tiếng Việt vượt ra ngoài ô cắt của line-clamp.
+  2. line-height 1.08 được chọn theo concept và chỉ nhìn trên chữ ít dấu, không đo chiều cao nét của chữ hoa hai dấu.
+  3. Máy đo màn hình so hộp phần tử và chữ bị điều khiển che, không so nét chữ với ô cắt, nên lượt đo vẫn sạch.
+- **Nguyên nhân gốc:**
+  Không có kiểm tra nào biết nét chữ tiếng Việt cao hơn dòng chữ, nên cắt chữ kèm dòng khít được coi là an toàn.
+- **Cách sửa:**
+  Thêm khoảng đệm trong ô cắt và lề âm bù lại (điện thoại 4 px trên; từ 768 px 16 px trên, 4 px dưới), nên chữ đủ nét mà bố cục không dịch.
+- **Phát hiện thế nào:**
+  Phóng ảnh chụp 1440 px của slide 2 lên gấp đôi; đo nét chữ Be Vietnam Pro 600 bằng canvas measureText.
+- **Vì sao lọt qua các kiểm tra:**
+  verify-screen báo sạch vì không đo nét chữ; ảnh đã duyệt được xem ở cỡ thu nhỏ.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Tiêu đề của mọi slide trên trang Học.
+  - Đã kiểm: Chụp lại 360 và 1440 px, sáng và tối, cả ba slide; test hợp đồng quét mọi tiêu đề có line-clamp.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'line-clamp-|truncate' apps/web/src --glob '*.tsx'`
+  - `fixed` apps/web/src/features/home/ui/home-next.tsx: Tiêu đề type-display duy nhất có line-clamp.
+  - `follow_up` apps/web/src/shared/ui/app/phone-bar.tsx: type-title có truncate, cùng lớp lỗi với mọi chữ có truncate. → docs/defects/2026-12-21-truncate-clips-stacked-vietnamese-marks.yaml
+  - `follow_up` mọi chữ có truncate hoặc line-clamp ở cỡ nhỏ: Chữ hoa hai dấu ở đầu tên bị cắt dấu trên. → docs/defects/2026-12-21-truncate-clips-stacked-vietnamese-marks.yaml
+- **Phòng ngừa:**
+  - `test`: Test quét mọi className có type-display hoặc type-title kèm line-clamp và đỏ khi thiếu khoảng đệm cho dấu tiếng Việt. (`apps/web/src/shared/styles/clamped-title-ink.contract.test.ts`)
+- **File liên quan:** `apps/web/src/features/home/ui/home-next.tsx`, `apps/web/src/shared/styles/clamped-title-ink.contract.test.ts`
+- **Thẻ:** `line-clamp`, `tieng-viet`, `dau`, `line-height`
+
+<a id="2026-12-21-truncate-clips-stacked-vietnamese-marks"></a>
+### 2026-12-21-truncate-clips-stacked-vietnamese-marks — Tên cắt bằng dấu ba chấm mất dấu trên, "Ẩm thực" đọc thành "Ấm thực"
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · OPEN
+- **Pattern kỹ thuật:** `unmeasured-assumption`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** shell
+- **Triệu chứng:**
+  Chữ hoa có hai dấu (Ẩ, Ổ, Ế) ở đầu tên bộ thẻ, tên truyện, tên lớp bị cắt phần trên khi phần tử có lớp truncate; dấu hỏi trông như dấu sắc nên sai chữ.
+- **Nguyên nhân trực tiếp:**
+  truncate đặt overflow hidden cho cả hai chiều; type-item có line-height 1.35 chỉ chừa khoảng 1,04 em trên đường chân chữ, còn Ổ cao 1,19 em.
+- **Nguyên nhân gốc:**
+  Lớp truncate của Tailwind cắt cả chiều dọc và chưa được thử với chữ hoa tiếng Việt có hai dấu.
+- **Phát hiện thế nào:**
+  Vẽ "Ẩm thực Hàn Quốc" cỡ type-item cạnh nhau, một bản có truncate, một bản không, chụp ở deviceScaleFactor 3.
+- **Phòng ngừa:**
+  - `guard`: Khi sửa: sửa ở lớp truncate dùng chung (cắt ngang, không cắt dọc), kiểm mọi phần tử flex đang dựa vào overflow hidden để co lại, rồi thêm test hợp đồng cho lớp này.
+- **File liên quan:** `apps/web/src/index.css`
+- **Tham chiếu:** docs/defects/2026-12-21-display-title-clips-vietnamese-marks.yaml
+- **Thẻ:** `truncate`, `tieng-viet`, `dau`
 
 ## Ý nghĩa các giá trị
 

@@ -1,0 +1,36 @@
+id: 2026-12-21-display-title-clips-vietnamese-marks
+analysis_version: 2
+title: Tiêu đề lớn trang Học bị cắt mũ chữ Ô và dấu nặng trên máy tính
+status: FIXED
+kind: technical
+found_by: agent
+severity: major
+area: [home]
+class: ui-regression
+pattern: unmeasured-assumption
+symptom: Ở 1440 px, tiêu đề "Ôn tập 3 thẻ trong 1 bộ" mất đỉnh mũ chữ Ô, mất nửa dưới dấu nặng của ậ và ộ, chân chữ g bị cắt phẳng.
+detection: Phóng ảnh chụp 1440 px của slide 2 lên gấp đôi; đo nét chữ Be Vietnam Pro 600 bằng canvas measureText.
+direct_cause: Thẻ h1 dùng line-clamp (overflow hidden) với type-display có line-height 1.08. Ô cắt chỉ chừa 0,91 em trên và 0,17 em dưới đường chân chữ, trong khi Ô cao 0,98, Ổ cao 1,19 và dấu nặng sâu 0,25 em.
+why_chain:
+  - Nét chữ tiếng Việt vượt ra ngoài ô cắt của line-clamp.
+  - line-height 1.08 được chọn theo concept và chỉ nhìn trên chữ ít dấu, không đo chiều cao nét của chữ hoa hai dấu.
+  - Máy đo màn hình so hộp phần tử và chữ bị điều khiển che, không so nét chữ với ô cắt, nên lượt đo vẫn sạch.
+root_cause: Không có kiểm tra nào biết nét chữ tiếng Việt cao hơn dòng chữ, nên cắt chữ kèm dòng khít được coi là an toàn.
+fix: Thêm khoảng đệm trong ô cắt và lề âm bù lại (điện thoại 4 px trên; từ 768 px 16 px trên, 4 px dưới), nên chữ đủ nét mà bố cục không dịch.
+escape: verify-screen báo sạch vì không đo nét chữ; ảnh đã duyệt được xem ở cỡ thu nhỏ.
+regression:
+  risk: low
+  affected: Tiêu đề của mọi slide trên trang Học.
+  verified: Chụp lại 360 và 1440 px, sáng và tối, cả ba slide; test hợp đồng quét mọi tiêu đề có line-clamp.
+similar:
+  query: rg -n 'line-clamp-|truncate' apps/web/src --glob '*.tsx'
+  results:
+    - {where: apps/web/src/features/home/ui/home-next.tsx, action: fixed, note: Tiêu đề type-display duy nhất có line-clamp.}
+    - {where: apps/web/src/shared/ui/app/phone-bar.tsx, action: follow_up, note: 'type-title có truncate, cùng lớp lỗi với mọi chữ có truncate.', ref: docs/defects/2026-12-21-truncate-clips-stacked-vietnamese-marks.yaml}
+    - {where: 'mọi chữ có truncate hoặc line-clamp ở cỡ nhỏ', action: follow_up, note: 'Chữ hoa hai dấu ở đầu tên bị cắt dấu trên.', ref: docs/defects/2026-12-21-truncate-clips-stacked-vietnamese-marks.yaml}
+prevention:
+  - type: test
+    what: Test quét mọi className có type-display hoặc type-title kèm line-clamp và đỏ khi thiếu khoảng đệm cho dấu tiếng Việt.
+    ref: apps/web/src/shared/styles/clamped-title-ink.contract.test.ts
+files: [apps/web/src/features/home/ui/home-next.tsx, apps/web/src/shared/styles/clamped-title-ink.contract.test.ts]
+tags: [line-clamp, tieng-viet, dau, line-height]

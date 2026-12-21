@@ -131,6 +131,8 @@ describe('HomeStudying', () => {
     const duePill = container.querySelector('[data-part="sec/g5/cvw/cv/due"]')!
     expect(duePill).toHaveTextContent('6 cần ôn')
     expect(duePill).toHaveClass('bg-accent', 'text-accent-foreground')
+    const name = container.querySelector('[data-part="sec/g5/cvw/cv-t"]')!
+    expect(name.parentElement).not.toContainElement(duePill as HTMLElement)
     expect(container.querySelector('[data-part="sec/g5/cvw/cv-s"]')).toHaveTextContent('12 thẻ · Đã thuộc 33%')
     expect(container.querySelector('[data-part="sec/g5/cvw/cv-s"]')).not.toHaveTextContent('cần ôn')
     expect(container.querySelector('[data-part="sec/g5/cvw-2/cv-s"]')).toHaveTextContent('20 thẻ · Đã thuộc 25% · 8 thẻ mới')

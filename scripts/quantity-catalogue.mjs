@@ -250,6 +250,7 @@ export const KEYS = {
 
   // Today and the home plan.
   'home.top.todayCards': { object: 'today', idea: 'progress', primary: true, vars: { done: 'today-done-cards', total: 'today-total-cards' } },
+  'home.top.todayShort': { object: 'today', idea: 'progress', primary: true, vars: { done: 'today-done-cards', total: 'today-total-cards' } },
   'today.progress.line': { object: 'today', idea: 'progress', primary: true, vars: { done: 'today-done-cards', total: 'today-total-cards', percent: 'today-percent' } },
   'home.next.position': { object: 'home-plan', idea: 'position', vars: { n: 'plan-position', total: 'plan-size' } },
   'home.next.slide.label': { object: 'home-plan', idea: 'position', vars: { n: 'plan-position', total: 'plan-size' } },

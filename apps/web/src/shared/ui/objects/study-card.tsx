@@ -75,7 +75,7 @@ const BACK: Readonly<Record<StudyCardSize, { far: string; near: string }>> = {
 }
 const FACE_MOTION = 'transition duration-200 ease-out lift:shadow-object-lift motion-safe:lift:-translate-y-1 press:shadow-object motion-safe:press:translate-y-0 motion-reduce:transition-none'
 const WORD_FIT: Readonly<Record<StudyCardSize, FitTextRange>> = {
-  hero: { phone: { max: 2.75, min: 1.75 }, desktop: { max: 7, min: 3 } },
+  hero: { phone: { max: 3.5, min: 1.75 }, desktop: { max: 7, min: 3 } },
   stage: { phone: { max: 2.75, min: 1.75 }, desktop: { max: 4.5, min: 2.25 } },
   session: { phone: { max: 4, min: 2 }, desktop: { max: 7.5, min: 3.5 } },
   game: { phone: { max: 3.25, min: 2 }, desktop: { max: 7.5, min: 3.5 } },

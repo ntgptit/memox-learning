@@ -231,6 +231,17 @@ describe('HomeView', () => {
     expect(screen.getAllByText(cardPrompt).length).toBeGreaterThan(0)
   })
 
+  it('names a single deck without a bar or a loose number, since a bar against itself is always full and the title already counts the cards', async () => {
+    const decks = [{ id: 'd1', name: 'Nature', count: 2 }]
+    const slide: HomeSlide = { next: { kind: 'learn', count: 2, deckCount: 1, target: { kind: 'deck', deckId: 'd1' }, decks }, link: { to: '/study/today' }, what: 'home.next.learn.what' }
+    await draw({ slides: [slide] })
+    const row = within(screen.getByRole('list', { name: 'Bộ nhiều thẻ mới nhất' })).getByRole('listitem')
+    expect(row).toHaveTextContent('Nature')
+    expect(row.querySelector('[data-slot="progress"]')).toBeNull()
+    expect(row.querySelector('[aria-hidden="true"]')).toBeNull()
+    expect(within(row).getByText('2 thẻ mới')).toHaveClass('sr-only')
+  })
+
   it('draws no deck rows on a slide whose decks are not listed', async () => {
     await draw({ slides: [review] })
     expect(screen.queryByRole('list', { name: 'Bộ nhiều thẻ đến hạn nhất' })).toBeNull()

@@ -36,8 +36,8 @@ function Progress({
             aria-hidden="true"
             data-slot="progress-secondary"
             className={cn(
-              "absolute inset-y-0 start-0 bg-rail-fill-soft motion-safe:transition-all motion-reduce:transition-none",
-              size !== "default" && "rounded-full"
+              "absolute start-0 top-1/2 -translate-y-1/2 rounded-full bg-rail-fill-soft motion-safe:transition-all motion-reduce:transition-none",
+              size === "default" ? "h-1" : "h-0.5"
             )}
             style={{ inlineSize: `${secondary}%` }}
           />

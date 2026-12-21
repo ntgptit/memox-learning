@@ -41,7 +41,8 @@ describe('HomeProgressTray', () => {
     expect(links[0]!.querySelector('[aria-hidden="true"].md\\:hidden')).toHaveTextContent('đã thuộc')
     expect(links[2]).toHaveTextContent(/\+36 thẻ/)
     expect(links[2]).toHaveTextContent('thuộc thêm, 7 ngày qua')
-    expect(links[2]!.querySelector('[aria-hidden="true"].md\\:hidden')).toHaveTextContent('7 ngày')
+    expect(links[2]!.querySelector('[aria-hidden="true"].md\\:hidden')).toHaveTextContent('7 ngày qua')
+    expect(links[2]!.firstElementChild!.className).toBe(links[0]!.querySelector(':scope > span')!.className)
   })
 
   it('shows the streak with its record and this week from Monday, the studied days filled and today ringed (ST-C-HOME-STREAK)', async () => {

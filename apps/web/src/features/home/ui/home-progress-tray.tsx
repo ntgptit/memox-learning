@@ -5,7 +5,7 @@ import { AppLink, ProgressRing, StreakDay, StreakIcon } from '@/shared/ui'
 import type { HomeProgress } from './home-view-types'
 
 const CELL =
-  'flex h-full min-w-0 flex-col items-start gap-1 rounded-2xl px-1 py-3 transition-colors hover:bg-accent/50 md:flex-row md:items-center md:gap-4 md:px-4 md:py-3'
+  'flex h-full min-w-0 flex-col items-start gap-0.5 rounded-2xl px-2 py-3 large-type:max-md:px-1 transition-colors hover:bg-accent/50 md:flex-row md:items-center md:gap-4 md:px-4 md:py-3'
 
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const
 const SPARKLINE_SLOTS = 7
@@ -18,7 +18,7 @@ function WeekDots({ week, part }: { week: HomeProgress['streak']['week']; part: 
   const t = useT()
   return (
     <>
-      <span aria-hidden="true" data-part={`${part}/dots`} className="flex items-center gap-1 lg:hidden">
+      <span aria-hidden="true" data-part={`${part}/dots`} className="flex h-5 items-center gap-1 lg:hidden">
         {week.map((day) => (
           <span key={day.day} className={cn('size-2 rounded-full', day.studied ? 'bg-rail-fill' : 'bg-rail', day.today && !day.studied && 'ring-1 ring-rail-fill')} />
         ))}
@@ -103,7 +103,7 @@ export function HomeProgressTray({ progress }: { progress: HomeProgress }) {
       </li>
       <li className="min-w-0 p-1 md:p-2 lg:col-span-4">
         <AppLink to="/stats" data-part="tray/gain" className={cn(CELL, 'md:justify-between')}>
-          <span className="flex min-w-0 flex-col gap-1">
+          <span className="flex min-w-0 flex-col gap-0.5 md:gap-1">
             <span className="type-item tabular-nums">{t('home.progress.gain', { count: weekLearned })}</span>
             <span aria-hidden="true" className="text-muted-foreground type-meta md:hidden">{t('home.progress.gainShort')}</span>
             <span className="sr-only text-muted-foreground type-meta md:not-sr-only">{t('home.progress.gainCaption')}</span>

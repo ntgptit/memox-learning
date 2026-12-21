@@ -157,7 +157,7 @@ export function HomeNextBlock({ slides }: { slides: HomeSlide[] }) {
                   ) : null}
                   <div className="flex items-start gap-4 md:gap-6 lg:gap-8">
                     <div className={cn('flex min-w-0 flex-1 flex-col gap-3 large-type:max-xl:gap-1 md:gap-4 xl:gap-3', WORDS_3D)}>
-                      <h1 data-part={part('txt/h1')} data-slide-anchor="title" data-free-name={titleNamesData(slide.next) ? '' : undefined} className="line-clamp-3 text-balance type-display xl:line-clamp-2">{words.title}</h1>
+                      <h1 data-part={part('txt/h1')} data-slide-anchor="title" data-free-name={titleNamesData(slide.next) ? '' : undefined} className="-mt-1 line-clamp-3 pt-1 text-balance type-display md:-mt-4 md:-mb-1 md:pt-4 md:pb-1 xl:line-clamp-2">{words.title}</h1>
                       <p data-part={part('txt/lead')} className="line-clamp-2 text-muted-foreground type-lead">{words.lead}</p>
                     </div>
                     <div className={cn('flex h-24 w-30 shrink-0 items-center justify-center md:hidden', OBJECT_3D)}>

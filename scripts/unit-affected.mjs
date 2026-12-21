@@ -66,6 +66,7 @@ export const ALWAYS = [
   'src/shared/lib/language-name.contract.test.ts',
   'src/shared/lib/utils.test.ts',
   'src/shared/styles/behaviour-layers.contract.test.ts',
+  'src/shared/styles/clamped-title-ink.contract.test.ts',
   'src/shared/styles/ebook-templates-source.contract.test.ts',
   'src/shared/styles/fill-page.contract.test.ts',
   'src/shared/styles/horizontal-scroll.contract.test.ts',
