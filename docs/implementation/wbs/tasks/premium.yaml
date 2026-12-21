@@ -1,0 +1,466 @@
+# StudyBloom implementation WBS. Schema and conventions: README.md.
+schema_version: 1
+capability: WBS-PREM
+packages:
+- id: WBS-PREM-DOM-P01
+  title: Entitlement and gate policy
+  description: The entitlement states, the gates Core features consult and the free-tier limits, with the Lexilize-only gates
+    explicitly dispositioned.
+  features: [FEAT-PREMIUM]
+- id: WBS-PREM-DATA-P01
+  title: Entitlement and usage store
+  description: Device-preference store of the entitlement and usage counters (ENT-PREM-ENTITLEMENT, ENT-PREM-USAGE-COUNTER)
+    and its hooks.
+  features: [FEAT-PREMIUM]
+- id: WBS-PREM-UI-P01
+  title: Gate dialogs and premium surfaces
+  description: Limit-reached and unlock dialogs reused by gated features, the premium status entry and the end-of-session
+    prompt.
+  features: [FEAT-PREMIUM]
+- id: WBS-PREM-QA-P01
+  title: Premium acceptance
+  description: Acceptance cases of FEAT-PREMIUM mapped to StudyBloom tests.
+  features: [FEAT-PREMIUM]
+tasks:
+- id: WBS-PREM-DOM-001
+  package: WBS-PREM-DOM-P01
+  title: Entitlement and feature-gate policy
+  description: 'Lexilize asks one billing service isPremium() and gates languages, sub-deck depth, quotas, timers, the background
+    player and other features (FEAT-PREMIUM). StudyBloom needs one pure-TypeScript policy that every gated feature asks: an
+    Entitlement value (free, or a premium kind) and a FeatureGate enum with check(gate, usage) -> allowed | limitReached(limit).
+    Purchase is deferred, so the entitlement source is replaceable; the limit values themselves are WBS-PREM-DOM-002.'
+  workstream: DOMAIN
+  features: [FEAT-PREMIUM]
+  trace:
+    usecases: [UC-PREM-ENTITLEMENT, UC-PREM-GATE-OTHERS]
+    deferred_boundary: [FEAT-PREMIUM-PURCHASE]
+  objective: Gated features call one policy and never read purchase state directly.
+  scope:
+    in:
+    - Entitlement value object
+    - FeatureGate enum for the Core gates
+    - GateDecision result
+    - Unit tests per gate
+    out:
+    - Purchase flow and store products (FEAT-PREMIUM-PURCHASE
+    - deferred)
+    - Limit values (WBS-PREM-DOM-002)
+    - Dialogs (WBS-PREM-UI-*)
+  deliverables:
+  - apps/web/src/features/premium/domain/entitlement.ts
+  - apps/web/src/features/premium/domain/feature-gate.ts
+  - tests
+  files:
+  - apps/web/src/features/premium/domain/entitlement.ts
+  - apps/web/src/features/premium/domain/feature-gate.ts
+  - apps/web/src/features/premium/domain/feature-gate.test.ts
+  contracts:
+  - FeatureGate.check(Entitlement, usage) returns allowed or limitReached(limit); premium always allowed
+  depends_on: []
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance:
+  - A premium entitlement passes every gate
+  - A free entitlement is decided by the limit table
+  - The policy has no React or storage import
+  test_scenarios:
+  - {kind: positive, scenario: Premium entitlement adding a third language pair is allowed.}
+  - kind: negative
+    scenario: Free entitlement at the language limit gets limitReached with the limit value.
+  - {kind: edge, scenario: A gate with no limit configured is allowed for free users.}
+  status: DEFERRED
+  decisions:
+  - ref: MDEC-002
+    blocking: false
+    note: The policy shape does not depend on the ruling; the values do.
+  notes: 'MDEC-002 (2026-11-01): all V1 functionality is unlocked; this premium-gate work is deferred with FEAT-PREMIUM-PURCHASE
+    and kept for traceability.'
+- id: WBS-PREM-DOM-002
+  package: WBS-PREM-DOM-P01
+  title: Free-tier limit table
+  description: The concrete free-tier limits per gate (number of language pairs, sub-deck depth, recall timer options, background
+    player, game-end prompt cadence). Lexilize's values are recorded in FEAT-PREMIUM rules; whether StudyBloom enforces them
+    before purchase exists is owner decision MDEC-002.
+  workstream: DOMAIN
+  features: [FEAT-PREMIUM]
+  trace:
+    usecases: [UC-PREM-GATE-LANGUAGES, UC-PREM-GATE-SUBCATEGORY, UC-PREM-GATE-MAIN-DIALOGS]
+  objective: The limit table holds the owner-approved values, one per Core gate.
+  scope:
+    in: [Limit constants per gate with their BR citations, Tests pinning every value]
+    out: [Quota counters for images and translations (deferred features, WBS-PREM-DOM-004)]
+  deliverables: [apps/web/src/features/premium/domain/free-tier-limits.ts with tests]
+  files:
+  - apps/web/src/features/premium/domain/free-tier-limits.ts
+  - apps/web/src/features/premium/domain/free-tier-limits.test.ts
+  depends_on: [WBS-PREM-DOM-001]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: XS
+  acceptance:
+  - Each limit cites its FEAT-PREMIUM rule or the owner's ruling
+  - Changing a value fails its pinning test
+  test_scenarios:
+  - {kind: positive, scenario: Language-pair limit equals the ruled value.}
+  - {kind: negative, scenario: A gate missing from the table fails the completeness test.}
+  status: DEFERRED
+  decisions:
+  - ref: MDEC-002
+    blocking: true
+    note: Values cannot be fixed without the ruling (all unlocked versus Lexilize free tier).
+  notes: 'MDEC-002 (2026-11-01): all V1 functionality is unlocked; this premium-gate work is deferred with FEAT-PREMIUM-PURCHASE
+    and kept for traceability.'
+- id: WBS-PREM-DOM-003
+  package: WBS-PREM-DOM-P01
+  title: Disposition of Lexilize-only gates (app icons, Google Drive sync, second wave)
+  description: 'Three FEAT-PREMIUM use cases gate behaviour StudyBloom does not carry in Core: alternative launcher icons,
+    the Google Drive sync gate (FEAT-SYNC-GDRIVE, deferred; StudyBloom syncs through PowerSync for every account) and the
+    ''second wave'' entitlement refresh after an app update. Record them as excluded from FeatureGate with a doc comment and
+    a test that the enum lists exactly the Core gates, so they are not silently lost.'
+  workstream: DOMAIN
+  features: [FEAT-PREMIUM]
+  trace:
+    usecases: [UC-PREM-GATE-APP-ICONS, UC-PREM-GATE-SYNC, UC-PREM-SECOND-WAVE]
+    deferred_boundary: [FEAT-SYNC-GDRIVE]
+  objective: The excluded gates are named in code documentation and pinned by a test.
+  scope:
+    in: [Doc comment on FeatureGate listing excluded gates and why, Enum completeness test]
+    out: [Implementing launcher icons or Google Drive sync]
+  deliverables: [Updated feature-gate.ts documentation and test]
+  files: [apps/web/src/features/premium/domain/feature-gate-scope.test.ts]
+  touches: [apps/web/src/features/premium/domain/feature-gate.ts]
+  depends_on: [WBS-PREM-DOM-001]
+  parallel: {eligible: true}
+  priority: P3
+  complexity: XS
+  acceptance:
+  - FeatureGate has no app-icon or Drive-sync member
+  - The documentation names UC-PREM-GATE-APP-ICONS
+  - UC-PREM-GATE-SYNC and UC-PREM-SECOND-WAVE
+  test_scenarios:
+  - {kind: positive, scenario: The completeness test lists the Core gates.}
+  - kind: negative
+    scenario: Adding an app-icon gate fails the test until the owner approves the scope change.
+  status: DEFERRED
+  notes: 'MDEC-002 (2026-11-01): all V1 functionality is unlocked; this premium-gate work is deferred with FEAT-PREMIUM-PURCHASE
+    and kept for traceability.'
+- id: WBS-PREM-DOM-004
+  package: WBS-PREM-DOM-P01
+  title: Usage quotas for images and translations
+  description: Lexilize counts daily image and translation uses for free users (UC-PREM-GATE-QUOTA). Both features are deferred,
+    so the quota is deferred with them; the day boundary (FEAT-PREMIUM Q3) and the quota quirks (Q6) are decided when those
+    features are scheduled.
+  workstream: DOMAIN
+  features: [FEAT-PREMIUM]
+  trace:
+    usecases: [UC-PREM-GATE-QUOTA]
+    questions: [FEAT-PREMIUM/Q3, FEAT-PREMIUM/Q6, FEAT-PREMIUM/Q5]
+    deferred_boundary: [FEAT-WORD-IMAGE, FEAT-WORD-TRANSLATE]
+  objective: Quota rules are specified when images or translation enter scope.
+  scope:
+    in: [Quota counters and their day boundary once a quota-consuming feature is in scope]
+    out: [Any quota in Core (no quota-consuming feature in Core)]
+  deliverables: [Quota counter rules and tests (later)]
+  depends_on: [WBS-PREM-DOM-001]
+  parallel: {eligible: true}
+  priority: P3
+  complexity: S
+  acceptance: [Scheduled only with FEAT-WORD-IMAGE or FEAT-WORD-TRANSLATE]
+  test_scenarios:
+  - {kind: positive, scenario: A free user at the daily image quota is refused the next image.}
+  - {kind: edge, scenario: The counter resets at the ruled day boundary.}
+  status: DEFERRED
+  notes: Deferred with FEAT-WORD-IMAGE and FEAT-WORD-TRANSLATE (coverage/core-scope.yaml deferred); Q3/Q6 stay open.
+  decisions:
+  - {ref: FEAT-PREMIUM/Q3, blocking: true, note: Day boundary of counters.}
+  - {ref: FEAT-PREMIUM/Q6, blocking: true, note: Keep or drop the original quota quirks.}
+- id: WBS-PREM-DATA-001
+  package: WBS-PREM-DATA-P01
+  title: Entitlement and usage-counter store
+  description: ENT-PREM-ENTITLEMENT and ENT-PREM-USAGE-COUNTER are device preferences in StudyBloom (data model mapping).
+    Provide an EntitlementRepository (domain interface) with a device-preference implementation and an useEntitlement that
+    exposes the current Entitlement; until purchase exists the source is a fixed free (or premium, per MDEC-002) entitlement,
+    replaceable without touching gated features.
+  workstream: DATA
+  features: [FEAT-PREMIUM]
+  trace:
+    usecases: [UC-PREM-ENTITLEMENT]
+    questions: [FEAT-PREMIUM/Q4]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: Every gated feature reads the entitlement through one hook.
+  scope:
+    in:
+    - EntitlementRepository interface and preference implementation
+    - useEntitlement (keepAlive app-lifetime)
+    - Usage counter read/write for Core gates
+    out: [Billing client and receipts (deferred purchase)]
+  deliverables: [Repository, hook and tests]
+  files:
+  - apps/web/src/features/premium/domain/entitlement-repository.ts
+  - apps/web/src/features/premium/data/preference-entitlement-repository.ts
+  - apps/web/src/features/premium/hooks/use-entitlement-repository.ts
+  - apps/web/src/features/premium/data/preference-entitlement-repository.test.ts
+  reuse: [useSharedPreferences]
+  depends_on: [WBS-PREM-DOM-001]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance:
+  - useEntitlement emits the stored entitlement
+  - Changing it notifies watchers
+  - No billing package is added
+  test_scenarios:
+  - {kind: positive, scenario: Stored premium kind lifetime is read back.}
+  - {kind: negative, scenario: A corrupt stored value falls back to free and logs once.}
+  - {kind: edge, scenario: Several premium kinds cached; the displayed kind follows the ruling of Q4.}
+  status: DEFERRED
+  decisions:
+  - {ref: FEAT-PREMIUM/Q4, blocking: false, note: Only affects which kind is displayed.}
+  notes: 'MDEC-002 (2026-11-01): all V1 functionality is unlocked; this premium-gate work is deferred with FEAT-PREMIUM-PURCHASE
+    and kept for traceability.'
+- id: WBS-PREM-UI-001
+  package: WBS-PREM-UI-P01
+  title: Limit-reached dialog reused by gated features
+  description: SCR-DLG-LIMIT-REACHED explains that a usage or hierarchy limit is reached (adding a language pair, a deeper
+    sub-deck, the background player). Provide showLimitReachedDialog(context, gate, limit) in the premium feature, built on
+    showMxNoticeDialog, so LANG, DECK and AUDIO call one dialog instead of three copies.
+  workstream: UI
+  features: [FEAT-PREMIUM]
+  trace:
+    usecases: [UC-PREM-GATE-MAIN-DIALOGS, UC-PREM-GATE-LANGUAGES, UC-PREM-GATE-SUBCATEGORY]
+  objective: One dialog shows any limitReached decision with its gate-specific text.
+  scope:
+    in:
+    - Dialog helper and per-gate message strings (EN
+    - VI)
+    - Widget tests in light and dark at 360px
+    - Visual reference of one gate
+    out: [Deciding the gate (domain), Purchase button (deferred)]
+  deliverables: [apps/web/src/features/premium/components/limit-reached.tsx, message ids, tests, visual reference]
+  files:
+  - apps/web/src/features/premium/components/limit-reached.tsx
+  - apps/web/src/features/premium/components/limit-reached.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [showMxNoticeDialog]
+  depends_on: [WBS-PREM-DOM-001, WBS-FND-COM-004]
+  parallel: {eligible: true, note: message catalogues are shared; merge-conflict risk only.}
+  priority: P1
+  complexity: S
+  acceptance:
+  - Each Core gate has its own message
+  - Back and the button close the dialog
+  - Screen readers announce title and message
+  test_scenarios:
+  - {kind: positive, scenario: Language gate shows the language-limit text with the limit number.}
+  - {kind: edge, scenario: Long Vietnamese text wraps without overflow at 360px.}
+  status: DEFERRED
+  notes: 'MDEC-002 (2026-11-01): all V1 functionality is unlocked; this premium-gate work is deferred with FEAT-PREMIUM-PURCHASE
+    and kept for traceability.'
+- id: WBS-PREM-UI-002
+  package: WBS-PREM-UI-P01
+  title: Unlock-premium dialog without purchase
+  description: SCR-DLG-UNLOCK-PREMIUM offers Explore (opens the purchase dialog) and Close. Purchase is deferred, so Explore
+    shows what premium includes and states it is not yet available; Close returns without side effect.
+  workstream: UI
+  features: [FEAT-PREMIUM]
+  trace:
+    usecases: [UC-PREM-UNLOCK-EXPLORE, UC-PREM-UNLOCK-CLOSE]
+    deferred_boundary: [FEAT-PREMIUM-PURCHASE]
+  objective: The unlock dialog never leads to a dead purchase screen.
+  scope:
+    in: [Dialog content, Explore and Close actions, message strings, component tests]
+    out: [Purchase dialog and billing (deferred)]
+  deliverables: [Unlock dialog widget, tests]
+  files:
+  - apps/web/src/features/premium/components/unlock-premium.tsx
+  - apps/web/src/features/premium/components/unlock-premium.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [showMxChoiceDialog]
+  depends_on: [WBS-PREM-DOM-001, WBS-FND-COM-004]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: S
+  acceptance: [Explore shows the premium contents and no purchase button, Close leaves state unchanged]
+  test_scenarios:
+  - {kind: positive, scenario: Explore shows the list of premium features.}
+  - {kind: negative, scenario: Double tap on Explore opens one dialog only.}
+  status: DEFERRED
+  decisions:
+  - {ref: MDEC-002, blocking: true, note: Whether premium is mentioned at all before purchase exists.}
+  notes: 'MDEC-002 (2026-11-01): all V1 functionality is unlocked; this premium-gate work is deferred with FEAT-PREMIUM-PURCHASE
+    and kept for traceability.'
+- id: WBS-PREM-UI-003
+  package: WBS-PREM-UI-P01
+  title: Premium status entry in Settings
+  description: Settings shows the premium status (free, subscription, lifetime) and opens the status dialog (SCR-DLG-PREMIUM-INFO).
+    In StudyBloom it reads useEntitlement; the subscription management links of Lexilize depend on purchase and are omitted.
+  workstream: UI
+  features: [FEAT-PREMIUM]
+  trace:
+    usecases: [UC-PREM-STATUS-DIALOG]
+  objective: The Settings screen shows the current entitlement and its status dialog.
+  scope:
+    in: [Settings row and status dialog, Loading and error of the hook, message strings, tests]
+    out: [Subscription management and restore purchases (deferred)]
+  deliverables: [Premium status widget in the settings feature, tests]
+  files:
+  - apps/web/src/features/premium/components/premium-status.tsx
+  - apps/web/src/features/premium/components/premium-status.test.tsx
+  touches: [apps/web/src/features/settings/screens/settings-screen.tsx, apps/web/src/l10n/messages.ts]
+  depends_on: [WBS-PREM-DATA-001]
+  parallel: {eligible: false, note: Edits the shared settings screen.}
+  priority: P2
+  complexity: S
+  acceptance: [Free and premium states render, The dialog names the premium kind]
+  test_scenarios:
+  - {kind: positive, scenario: Lifetime entitlement shows the lifetime status text.}
+  - {kind: edge, scenario: Hook error shows the AsyncView error state with retry.}
+  status: DEFERRED
+  decisions:
+  - {ref: MDEC-002, blocking: true, note: Whether a premium status is shown before purchase exists.}
+  notes: 'MDEC-002 (2026-11-01): all V1 functionality is unlocked; this premium-gate work is deferred with FEAT-PREMIUM-PURCHASE
+    and kept for traceability.'
+- id: WBS-PREM-UI-004
+  package: WBS-PREM-UI-P01
+  title: Premium surfaces on the main screen
+  description: Lexilize shows premium badges and menu entries on the main screen and refreshes them when the entitlement changes
+    (UC-PREM-UI-SURFACES). In StudyBloom the app shell decides where (if anywhere) a premium surface appears.
+  workstream: UI
+  features: [FEAT-PREMIUM]
+  trace:
+    usecases: [UC-PREM-UI-SURFACES]
+  objective: Premium surfaces follow useEntitlement reactively, or are explicitly absent per the ruling.
+  scope:
+    in: [Badge or entry in the shell, reactive to entitlement changes, tests]
+    out: [Purchase entry points (deferred)]
+  deliverables: [Shell surface widget and tests, or a recorded disposition]
+  files:
+  - apps/web/src/features/premium/components/premium-badge.tsx
+  - apps/web/src/features/premium/components/premium-badge.test.tsx
+  depends_on: [WBS-PREM-DATA-001, WBS-INT-INT-001]
+  parallel: {eligible: true}
+  priority: P3
+  complexity: S
+  acceptance: [Changing the entitlement updates the surface without restart]
+  test_scenarios:
+  - {kind: positive, scenario: Becoming premium hides the upgrade badge.}
+  - {kind: negative, scenario: No surface links to a purchase screen.}
+  status: DEFERRED
+  decisions:
+  - {ref: MDEC-002, blocking: true, note: Whether premium surfaces exist in StudyBloom now.}
+  notes: 'MDEC-002 (2026-11-01): all V1 functionality is unlocked; this premium-gate work is deferred with FEAT-PREMIUM-PURCHASE
+    and kept for traceability.'
+- id: WBS-PREM-UI-005
+  package: WBS-PREM-UI-P01
+  title: End-of-session premium prompt
+  description: Lexilize prompts free users at the end of some game sessions (DATA-GAME-3021, UC-PREM-GAME-END-PROMPT). The
+    study session host calls the gate at session end and shows the prompt when the policy says so.
+  workstream: UI
+  features: [FEAT-PREMIUM]
+  trace:
+    usecases: [UC-PREM-GAME-END-PROMPT]
+  objective: The prompt appears exactly when the policy allows, never twice per session.
+  scope:
+    in: [Gate call at session end, prompt dialog, cadence counter, tests]
+    out: [Session end flow itself (WBS-STUDY)]
+  deliverables: [Prompt widget and session-end hook contract, tests]
+  files:
+  - apps/web/src/features/premium/components/session-end-prompt.tsx
+  - apps/web/src/features/premium/components/session-end-prompt.test.tsx
+  depends_on: [WBS-PREM-DATA-001, WBS-PREM-DOM-002]
+  soft_depends_on: [WBS-STUDY-UI-001]
+  parallel: {eligible: true}
+  priority: P3
+  complexity: S
+  acceptance: [Free user after the configured session count sees one prompt, Premium user never sees it]
+  test_scenarios:
+  - {kind: positive, scenario: Third finished session of a free user shows the prompt.}
+  - {kind: negative, scenario: Leaving a session early shows no prompt.}
+  status: DEFERRED
+  decisions:
+  - {ref: MDEC-002, blocking: true, note: Whether StudyBloom prompts at all.}
+  notes: 'MDEC-002 (2026-11-01): all V1 functionality is unlocked; this premium-gate work is deferred with FEAT-PREMIUM-PURCHASE
+    and kept for traceability.'
+- id: WBS-PREM-QA-001
+  package: WBS-PREM-QA-P01
+  title: FEAT-PREMIUM acceptance cases for entitlement and gates
+  description: Map the FEAT-PREMIUM acceptance tests that concern entitlement and Core gates to StudyBloom unit and component
+    tests; list the ones that belong to deferred purchase, quota or Drive sync as not applicable with the reason.
+  workstream: QA
+  features: [FEAT-PREMIUM]
+  trace:
+    usecases: [UC-PREM-ENTITLEMENT, UC-PREM-GATE-LANGUAGES, UC-PREM-GATE-SUBCATEGORY, UC-PREM-GATE-OTHERS]
+  objective: Every applicable FEAT-PREMIUM TC has a StudyBloom test or a written not-applicable reason.
+  scope:
+    in: [TC mapping table in the PR, Missing tests added]
+    out: [Purchase, quota and sync TCs (deferred)]
+  deliverables: [Acceptance test file and TC mapping]
+  files: [apps/web/src/features/premium/premium-acceptance.test.ts]
+  depends_on: [WBS-PREM-UI-001, WBS-PREM-DATA-001]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: S
+  acceptance: [Each mapped TC id appears in a test name, Not-applicable TCs are listed with reasons]
+  test_scenarios:
+  - {kind: positive, scenario: TC for the language gate passes with the free entitlement.}
+  - {kind: edge, scenario: A TC about Drive sync is listed as not applicable (deferred).}
+  status: DEFERRED
+  notes: 'MDEC-002 (2026-11-01): all V1 functionality is unlocked; this premium-gate work is deferred with FEAT-PREMIUM-PURCHASE
+    and kept for traceability.'
+- id: WBS-PREM-QA-002
+  package: WBS-PREM-QA-P01
+  title: V1 has no premium gate, quota or upsell
+  description: The owner ruled that all StudyBloom V1 functionality is unlocked (MDEC-002). Verify across the Core journey
+    that no feature consults an entitlement to lock itself or shows a limit, quota or unlock dialog, and that every
+    FEAT-PREMIUM use case is dispositioned as deferred or not carried; the deferred WBS-PREM tasks keep the Lexilize gate
+    behaviour traceable for future monetisation.
+  workstream: QA
+  features: [FEAT-PREMIUM]
+  trace:
+    usecases:
+    - UC-PREM-ENTITLEMENT
+    - UC-PREM-SECOND-WAVE
+    - UC-PREM-STATUS-DIALOG
+    - UC-PREM-UNLOCK-EXPLORE
+    - UC-PREM-UNLOCK-CLOSE
+    - UC-PREM-GATE-LANGUAGES
+    - UC-PREM-GATE-SUBCATEGORY
+    - UC-PREM-GATE-QUOTA
+    - UC-PREM-GATE-MAIN-DIALOGS
+    - UC-PREM-GATE-APP-ICONS
+    - UC-PREM-GATE-SYNC
+    - UC-PREM-GAME-END-PROMPT
+    - UC-PREM-GATE-OTHERS
+    - UC-PREM-UI-SURFACES
+    deferred_boundary: [FEAT-PREMIUM-PURCHASE, FEAT-ADS]
+  objective: The Core build contains no premium restriction and every FEAT-PREMIUM use case has a recorded V1 disposition.
+  scope:
+    in:
+    - Search of lib for entitlement
+    - premium
+    - quota and purchase surfaces
+    - Journey checks that limits Lexilize gated are open (third language pair
+    - deeper sub-deck within the structural limit
+    - statistics tabs
+    - Player)
+    - Disposition table of the 14 use cases in the PR
+    out: [Purchase, entitlement and quota implementation (deferred)]
+  deliverables: [apps/web/tests/features/premium-free-v1.test.ts, Disposition table]
+  files: [apps/web/tests/features/premium-free-v1.test.ts]
+  depends_on: [WBS-INT-QA-001]
+  priority: P2
+  complexity: S
+  acceptance:
+  - No Core screen locks a feature behind premium or shows a limit or quota dialog
+  - Coin plans and advertisements appear only where docs/product/features/coins.md and docs/product/features/ads.md place them (M12) and stay off by default
+  - Each FEAT-PREMIUM use case appears in the disposition table
+  test_scenarios:
+  - {kind: positive, scenario: Adding a third language pair succeeds without a limit dialog.}
+  - {kind: negative, scenario: A feature that refuses to run for lack of premium fails the test.}
+  - {kind: edge, scenario: The structural sub-deck depth limit still applies; it is not a premium gate.}
+  status: NOT_STARTED
+  decisions:
+  - {ref: MDEC-002, blocking: false, note: Decided; this task proves it.}
+  - {ref: MDEC-033, blocking: false, note: 'Decided 2026-11-14: coin plans grant premium without gating any feature.'}
+  - {ref: MDEC-034, blocking: false, note: 'Decided 2026-11-14: replaces the no-advertisement clause of MDEC-002.'}

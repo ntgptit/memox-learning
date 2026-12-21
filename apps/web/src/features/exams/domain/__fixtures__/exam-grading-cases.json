@@ -1,0 +1,226 @@
+{
+  "normalize": [
+    {
+      "name": "lower case and inner spaces",
+      "text": "  Seoul   City ",
+      "expected": "seoul city"
+    },
+    {
+      "name": "Korean is unchanged",
+      "text": "\uc11c\uc6b8",
+      "expected": "\uc11c\uc6b8"
+    },
+    {
+      "name": "decomposed Vietnamese becomes composed",
+      "text": "Ha\u0300 No\u0323\u0302i",
+      "expected": "h\u00e0 n\u1ed9i"
+    },
+    {
+      "name": "a tab, a newline and spaces between words make one space",
+      "text": "seoul\t\n  city",
+      "expected": "seoul city"
+    },
+    {
+      "name": "a leading tab is whitespace, not a trimmed space: it stays as one space",
+      "text": "\tSeoul",
+      "expected": " seoul"
+    },
+    {
+      "name": "a trailing newline stays as one space",
+      "text": "Seoul\n",
+      "expected": "seoul "
+    },
+    {
+      "name": "only spaces",
+      "text": "   ",
+      "expected": ""
+    },
+    {
+      "name": "empty",
+      "text": "",
+      "expected": ""
+    },
+    {
+      "name": "Latin capitals with accents",
+      "text": "\u00c9COLE \u00d1and\u00fa",
+      "expected": "\u00e9cole \u00f1and\u00fa"
+    },
+    {
+      "name": "Cyrillic",
+      "text": "\u041c\u041e\u0421\u041a\u0412\u0410",
+      "expected": "\u043c\u043e\u0441\u043a\u0432\u0430"
+    },
+    {
+      "name": "full-width letters keep their width",
+      "text": "\uff33\uff25\uff2f\uff35\uff2c",
+      "expected": "\uff53\uff45\uff4f\uff55\uff4c"
+    }
+  ],
+  "answers": [
+    {
+      "name": "mcq: the right position",
+      "type": "mcq",
+      "correct": 3,
+      "answer": 3,
+      "expected": true
+    },
+    {
+      "name": "mcq: another position",
+      "type": "mcq",
+      "correct": 3,
+      "answer": 2,
+      "expected": false
+    },
+    {
+      "name": "mcq: the position as text does not count",
+      "type": "mcq",
+      "correct": 3,
+      "answer": "3",
+      "expected": false
+    },
+    {
+      "name": "mcq: no answer",
+      "type": "mcq",
+      "correct": 3,
+      "answer": null,
+      "expected": false
+    },
+    {
+      "name": "mcq: no key",
+      "type": "mcq",
+      "correct": null,
+      "answer": 3,
+      "expected": false
+    },
+    {
+      "name": "mcq: a key that is not a number",
+      "type": "mcq",
+      "correct": "3",
+      "answer": 3,
+      "expected": false
+    },
+    {
+      "name": "fill: exact",
+      "type": "fill",
+      "correct": [
+        "Seoul"
+      ],
+      "answer": "Seoul",
+      "expected": true
+    },
+    {
+      "name": "fill: without case or spacing",
+      "type": "fill",
+      "correct": [
+        "Seoul"
+      ],
+      "answer": "  sEOUL ",
+      "expected": true
+    },
+    {
+      "name": "fill: one of several accepted",
+      "type": "fill",
+      "correct": [
+        "\uc11c\uc6b8",
+        "Seoul"
+      ],
+      "answer": "\uc11c\uc6b8",
+      "expected": true
+    },
+    {
+      "name": "fill: decomposed Vietnamese matches composed",
+      "type": "fill",
+      "correct": [
+        "H\u00e0 N\u1ed9i"
+      ],
+      "answer": "Ha\u0300 No\u0323\u0302i",
+      "expected": true
+    },
+    {
+      "name": "fill: inner spacing does not matter",
+      "type": "fill",
+      "correct": [
+        "seoul city"
+      ],
+      "answer": "Seoul   City",
+      "expected": true
+    },
+    {
+      "name": "fill: a missing space does",
+      "type": "fill",
+      "correct": [
+        "seoul city"
+      ],
+      "answer": "seoulcity",
+      "expected": false
+    },
+    {
+      "name": "fill: wrong text",
+      "type": "fill",
+      "correct": [
+        "Seoul"
+      ],
+      "answer": "Busan",
+      "expected": false
+    },
+    {
+      "name": "fill: empty text never matches a real answer",
+      "type": "fill",
+      "correct": [
+        "Seoul"
+      ],
+      "answer": "",
+      "expected": false
+    },
+    {
+      "name": "fill: a number typed as a number is not text",
+      "type": "fill",
+      "correct": [
+        "3"
+      ],
+      "answer": 3,
+      "expected": false
+    },
+    {
+      "name": "fill: a key that is not a list",
+      "type": "fill",
+      "correct": "Seoul",
+      "answer": "Seoul",
+      "expected": false
+    },
+    {
+      "name": "fill: no accepted answer",
+      "type": "fill",
+      "correct": [],
+      "answer": "Seoul",
+      "expected": false
+    },
+    {
+      "name": "fill: an accepted number matches its text",
+      "type": "fill",
+      "correct": [
+        3
+      ],
+      "answer": "3",
+      "expected": true
+    },
+    {
+      "name": "fill: an accepted null matches an empty text",
+      "type": "fill",
+      "correct": [
+        null
+      ],
+      "answer": "",
+      "expected": true
+    },
+    {
+      "name": "fill: no answer",
+      "type": "fill",
+      "correct": [
+        "Seoul"
+      ],
+      "answer": null,
+      "expected": false
+    }
+  ]
+}

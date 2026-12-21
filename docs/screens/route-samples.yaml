@@ -1,0 +1,749 @@
+# Route samples of the whole-site verify-screen run (WP 24.2w). Read by `python3 -m ui_inventory routes` together with screens.yaml; the
+# screens themselves come from the registry, so a new route screen joins the run and a DEPRECATED one leaves it without editing this file,
+# unless its route has a parameter (then it needs a sample here; `routes --check` fails until it has one).
+#
+# profiles: the verify-screen flags a route needs (sign-in, seed, RPC fixture, `--expect-error yes` for a page that is an error on purpose), from the hand tables of 24.2q and 24.3
+#   (docs/process/m24-2-shots/followups/24-2q/verify-screen-runs.md). A route takes the profile that names its screen, else the one with the
+#   longest route prefix it falls under, else the one of its site. Order = order of the generated list.
+# samples: route (as written in screens.yaml, alternatives split on " | ", a search-param-only query dropped) -> the path(s) to open.
+#   Every id is a fixed id of the seed or RPC fixture its profile names (scripts/verify-screen.mjs, scripts/*-seed.mjs, scripts/*-rpc-fixture.mjs);
+#   scripts/verify-screen.test.mjs checks each one exists there. `skip: <reason>` keeps a route out of the run on purpose.
+schema_version: 1
+profiles:
+- id: auth
+  flags: ''
+  sites: [SITE-PUBLIC]
+- id: not-found
+  # The 404 page is measured on purpose (24.2x): verify-screen fails a row that shows an error block unless the route expects one.
+  flags: --expect-error yes
+  screens: [SCR-S-NOT-FOUND]
+- id: library
+  flags: --signed-in yes --seed library
+  sites: [SITE-CLIENT]
+- id: session
+  # --speech fake (24.2x): headless Chromium has no voice, so Auto-play stopped on "could not read English" and the run measured that notice.
+  flags: --signed-in yes --seed library --reload yes --speech fake
+  screens: [SCR-C-LEARN, SCR-C-REVIEW, SCR-C-AUTOPLAY]
+- id: account
+  flags: --signed-in yes --seed library --rpc profile
+  screens: [SCR-C-SETTINGS-ACCOUNT]
+- id: curated
+  flags: --signed-in yes --seed library --rpc curated
+  prefixes: [/curated]
+- id: exams
+  flags: --signed-in yes --seed exams
+  prefixes: [/exams]
+- id: exam-attempts
+  # The attempts ...e0400 (running) and ...e0402 (submitted) are rows of the exam-design seed, not of the exams seed (24.2w; the hand tables of
+  # 24.2q and 24.3 ran these with --seed exams, so the page had no attempt to show).
+  flags: --signed-in yes --seed exam-design
+  screens: [SCR-C-EXAM-RESULT, SCR-C-EXAM-REVIEW, SCR-C-EXAM-DRILL]
+- id: exam-attempt
+  # As docs/process/m24-2-shots/grid/grid-audit.mjs opens the running attempt: the exam-design seed, then a reload.
+  flags: --signed-in yes --seed exam-design --reload yes
+  screens: [SCR-C-EXAM-ATTEMPT]
+- id: inbox
+  flags: --signed-in yes --seed inbox
+  prefixes: [/notifications]
+- id: stories
+  flags: --signed-in yes --seed stories --rpc stories
+  prefixes: [/stories]
+- id: ebooks
+  flags: --signed-in yes --seed ebooks
+  prefixes: [/ebooks]
+- id: help
+  flags: --signed-in yes --seed support --rpc support
+  prefixes: [/help]
+- id: classes
+  flags: --signed-in yes --rpc classes
+  prefixes: [/classes, /teach/classes, /join]
+- id: teach
+  flags: --signed-in yes --seed exam-design --rpc teach-exams
+  prefixes: [/teach]
+- id: admin
+  flags: --signed-in yes --admin yes --rpc admin
+  sites: [SITE-ADMIN]
+samples:
+  '/':
+    skip: Root redirect only (to /login, /study or the chosen site); every destination is measured on its own.
+  '/auth/callback':
+    skip: Handles the sign-in link and redirects at once; there is no link to handle in a measured run.
+  '/study/streak':
+    skip: Alias that redirects to /stats/streak (routes/_app/study/streak.tsx); /stats/streak is measured on its own (M26 26.7, verify-screen fails a row that left its route).
+  '/settings/reminders':
+    skip: Native only (NATIVE_ONLY_GROUPS); the web build redirects to /settings, so a browser run cannot draw this screen (M26 26.7).
+  '/admin/content':
+    skip: Index that redirects to the first library tab (ContentIndexRedirect); every tab is measured on its own (M26 26.7).
+  '/decks/$deckId':
+    paths:
+    - '/decks/00000000-0000-4000-8000-00000000d002'
+  '/decks/$deckId/edit':
+    paths:
+    - '/decks/00000000-0000-4000-8000-00000000d002/edit'
+  '/decks/$deckId/cards/new':
+    paths:
+    - '/decks/00000000-0000-4000-8000-00000000d002/cards/new'
+  '/decks/$deckId/cards/$cardId':
+    paths:
+    - '/decks/00000000-0000-4000-8000-00000000d002/cards/00000000-0000-4000-8000-0000000c0002'
+  '/decks/$deckId/learn':
+    paths:
+    - '/decks/00000000-0000-4000-8000-00000000d001/learn'
+  '/decks/$deckId/review':
+    paths:
+    - '/decks/00000000-0000-4000-8000-00000000d002/review'
+  '/decks/$deckId/auto-play':
+    paths:
+    - '/decks/00000000-0000-4000-8000-00000000d002/auto-play'
+  '/search':
+    paths:
+    - '/search?q=ne'
+  '/curated/$deckId':
+    paths:
+    - '/curated/00000000-0000-4000-8000-0000000cd000'
+  '/exams/formats/$formatId':
+    paths:
+    - '/exams/formats/00000000-0000-4000-8000-0000000e0001'
+  '/exams/$examId':
+    paths:
+    - '/exams/00000000-0000-4000-8000-0000000e0100'
+  '/exams/attempts/$attemptId':
+    paths:
+    - '/exams/attempts/00000000-0000-4000-8000-0000000e0400'
+  '/exams/attempts/$attemptId/result':
+    paths:
+    - '/exams/attempts/00000000-0000-4000-8000-0000000e0402/result'
+  '/exams/attempts/$attemptId/review':
+    paths:
+    - '/exams/attempts/00000000-0000-4000-8000-0000000e0402/review'
+  '/exams/attempts/$attemptId/drill':
+    paths:
+    - '/exams/attempts/00000000-0000-4000-8000-0000000e0402/drill'
+  '/join/$token':
+    paths:
+    - '/join/K7Q2M9XA'
+  '/classes/$classId':
+    paths:
+    - '/classes/00000000-0000-4000-8000-0000000c1001'
+  '/teach/classes/$classId':
+    paths:
+    - '/teach/classes/00000000-0000-4000-8000-0000000c2001'
+  '/teach/classes/$classId/heatmap':
+    paths:
+    - '/teach/classes/00000000-0000-4000-8000-0000000c2001/heatmap'
+  '/teach/classes/$classId/assignments/$assignmentId':
+    paths:
+    - '/teach/classes/00000000-0000-4000-8000-0000000c2001/assignments/00000000-0000-4000-8000-0000000a3001'
+  '/stories/$storyId':
+    paths:
+    - '/stories/00000000-0000-4000-8000-000000000501'
+  '/stories/$storyId/chapters/$chapterId':
+    paths:
+    - '/stories/00000000-0000-4000-8000-000000000501/chapters/00000000-0000-4000-8000-000000000501:3'
+  '/ebooks/$ebookId':
+    paths:
+    - '/ebooks/00000000-0000-4000-8000-0000000eb101'
+  '/ebooks/$ebookId/chapters/$chapterId':
+    paths:
+    - '/ebooks/00000000-0000-4000-8000-0000000eb101/chapters/00000000-0000-4000-8000-0000000eb201'
+  '/admin/catalogue':
+    # The read-only games tab and the media rules tab (P3b) have no dialog to click, so each tab is a sample of its own.
+    paths:
+    - '/admin/catalogue'
+    - '/admin/catalogue?tab=games'
+    - '/admin/catalogue?tab=media'
+  '/admin/users/$userId':
+    paths:
+    - '/admin/users/00000000-0000-4000-8000-0000000a0001'
+  '/admin/roles/$code/edit':
+    paths:
+    - '/admin/roles/custom_5e1a9c20/edit'
+    - '/admin/roles/editor/edit'
+  '/admin/organizations/$orgId':
+    paths:
+    - '/admin/organizations/00000000-0000-4000-8000-0000000b0001'
+  '/admin/content/decks/$deckId':
+    paths:
+    - '/admin/content/decks/00000000-0000-4000-8000-0000000a1001'
+  '/admin/exams/$examId':
+    paths:
+    - '/admin/exams/00000000-0000-4000-8000-0000000e8001'
+    - '/admin/exams/00000000-0000-4000-8000-0000000e8001?write=true'
+    - '/admin/exams/00000000-0000-4000-8000-0000000e8007'
+    - '/admin/exams/00000000-0000-4000-8000-0000000e8008?write=true'
+  '/admin/exams/$examId/review':
+    paths:
+    - '/admin/exams/00000000-0000-4000-8000-0000000e8001/review'
+  '/admin/exams/$examId/report':
+    paths:
+    - '/admin/exams/00000000-0000-4000-8000-0000000e8001/report'
+  '/admin/support?c=$conversationId':
+    paths:
+    - '/admin/support?c=00000000-0000-4000-8000-0000000c0001'
+  '/admin/stories/$storyId':
+    paths:
+    - '/admin/stories/00000000-0000-4000-8000-0000000b5001'
+  '/admin/stories/$storyId/chapters/$chapterId':
+    paths:
+    - '/admin/stories/00000000-0000-4000-8000-0000000b5001/chapters/00000000-0000-4000-8000-0000000b6001'
+  '/admin/ebooks/$ebookId':
+    paths:
+    - '/admin/ebooks/00000000-0000-4000-8000-0000000eb101'
+  '/admin/ebooks/$ebookId/chapters/$chapterId':
+    paths:
+    - '/admin/ebooks/00000000-0000-4000-8000-0000000eb101/chapters/00000000-0000-4000-8000-0000000eb201'
+  '/admin/ebooks/$ebookId/audio':
+    paths:
+    - '/admin/ebooks/00000000-0000-4000-8000-0000000eb101/audio'
+  '(any unmatched path)':
+    paths:
+    - '/no-such-page'
+  '/teach/exams/$examId/trials':
+    paths:
+    - '/teach/exams/00000000-0000-4000-8000-0000000e7001/trials'
+  '/teach/exams/$examId/trials/$attemptId':
+    paths:
+    - '/teach/exams/00000000-0000-4000-8000-0000000e7001/trials/00000000-0000-4000-8000-0000000e7202'
+  '/teach/exams/$examId/trials/$attemptId/result':
+    paths:
+    - '/teach/exams/00000000-0000-4000-8000-0000000e7001/trials/00000000-0000-4000-8000-0000000e7201/result'
+  '/teach/exams/$examId/trials/$attemptId/review':
+    paths:
+    - '/teach/exams/00000000-0000-4000-8000-0000000e7001/trials/00000000-0000-4000-8000-0000000e7201/review'
+  '/admin/exams/$examId/trials':
+    paths:
+    - '/admin/exams/00000000-0000-4000-8000-0000000e8001/trials'
+  '/admin/exams/$examId/trials/$attemptId':
+    paths:
+    - '/admin/exams/00000000-0000-4000-8000-0000000e8001/trials/00000000-0000-4000-8000-0000000e7202'
+  '/admin/exams/$examId/trials/$attemptId/result':
+    paths:
+    - '/admin/exams/00000000-0000-4000-8000-0000000e8001/trials/00000000-0000-4000-8000-0000000e7201/result'
+  '/admin/exams/$examId/trials/$attemptId/review':
+    paths:
+    - '/admin/exams/00000000-0000-4000-8000-0000000e8001/trials/00000000-0000-4000-8000-0000000e7201/review'
+  '/teach/exams/$examId':
+    paths:
+    - '/teach/exams/00000000-0000-4000-8000-0000000e7001'
+  '/teach/exams/$examId/review':
+    paths:
+    - '/teach/exams/00000000-0000-4000-8000-0000000e7001/review'
+# states: how each state of the registry is brought on screen (M24 P0, docs/process/m24-home-review/README.md §3; tools/ui-inventory/ui_inventory/recipes.py).
+#   route: the screen's own route run draws it (its profile, data state). empty: the same run's empty state draws it (a --seed profile, or --rpc admin|profile whose fixture
+#   answers empty lists in the empty run). {path, flags, click}: an extra line of the run (another seed, a click that opens a dialog). {missing: reason}: none yet, still counted.
+#   Every data state of a screen in scope is owed one; those without are counted per screen in docs/screens/state-recipes-baseline.json (only goes down).
+states:
+  # The home hero, one variant a slide (P0 step 1c): an exam left running (practice; mock with its clock), a class assignment, a half-done session,
+  # several things at once, and the empty account (how to start).
+  ST-C-HOME-NEXT-EXAM: {path: /study, flags: --signed-in yes --seed library+exams}
+  ST-C-HOME-NEXT-EXAM-MOCK: {path: /study, flags: --signed-in yes --seed library+exams-mock}
+  ST-C-HOME-NEXT-ASSIGNMENT: {path: /study, flags: --signed-in yes --seed library --rpc classes}
+  ST-C-HOME-NEXT-RESUME: {path: /study, flags: --signed-in yes --seed library+session}
+  ST-C-HOME-NEXT-MULTI: route
+  ST-C-HOME-NEXT-START: empty
+  # Step 3 of P0: every data state the existing seeds and fixtures can draw (route, empty, error, or a path on the tree seed); the rest stay
+  # missing with the reason (counted in state-recipes-baseline.json).
+  ST-S-ROOT-REDIRECT-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-S-LOGIN-UNAVAILABLE: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-S-LOGIN-CALLBACK-FAILED: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-S-REGISTER-UNAVAILABLE: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-S-FORGOT-UNAVAILABLE: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-S-RESET-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-S-RESET-INVALID-LINK: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-S-AUTH-CALLBACK-WORKING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-S-AUTH-CALLBACK-FAILED: {missing: 'opened on its parent screen; needs a failing read and a click recipe'}
+  ST-C-SHELL-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-SPEECH-PROBLEM-NO-VOICE: {missing: 'opened on its parent screen (dialog, sheet, tab): needs a click recipe (path, flags, click)'}
+  ST-C-HOME-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-HOME-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-C-HOME-STREAK: route
+  ST-C-HOME-STUDYING: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-HOME-STUDYING-EMPTY: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  # Bộ thẻ mẫu (M24 P5a): the library profile cuts the server, so the home route run draws the offline line; the curated fixture draws the rows, and
+  # its empty run (nothing published) a page without the block.
+  ST-C-HOME-CURATED: {path: /study, flags: --signed-in yes --seed library --rpc curated}
+  ST-C-HOME-CURATED-EMPTY: {path: /study, flags: --signed-in yes --seed library --rpc curated --states empty}
+  ST-C-HOME-ACTIVITY: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-HOME-HABIT-NEW: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-HOME-READING: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-HOME-READING-NONE: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-HOME-CLASS-TICKETS: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-TODAY-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-TODAY-EMPTY: empty
+  ST-C-TODAY-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-C-TODAY-LOADED: route
+  # Decks of two pairs (seed tree): each "all" button names its pair, so the labels are long; measured since the M24 review (Lead 2026-12-11).
+  ST-C-TODAY-MULTI-PAIR: {path: /study/today, flags: --signed-in yes --seed tree}
+  ST-C-TODAY-NO-PROGRESS: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-STREAK-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-STREAK-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-C-STREAK-LOADED: route
+  ST-C-DECK-LIST-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-DECK-LIST-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-C-DECK-LIST-EMPTY: empty
+  ST-C-DECK-LIST-LOADED: route
+  ST-C-DECK-LIST-FILTERED-EMPTY: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-DECK-LIST-PAIR-FILTER: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-DECK-COPY-FAILED: {missing: 'opened on its parent screen; needs a failing read and a click recipe'}
+  ST-C-DECK-RELEARN-NONE: {missing: 'opened on its parent screen (dialog, sheet, tab): needs a click recipe (path, flags, click)'}
+  ST-C-DECK-RELEARN-FAILED: {missing: 'opened on its parent screen; needs a failing read and a click recipe'}
+  ST-C-DECK-DETAIL-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-DECK-DETAIL-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-C-DECK-DETAIL-NOT-FOUND: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-DECK-DETAIL-SUBDECKS: {path: '/decks/00000000-0000-4000-8000-00000000d010', flags: --signed-in yes --seed tree}
+  ST-C-DECK-DETAIL-LOADED: route
+  ST-C-DECK-DETAIL-EMPTY: {path: '/decks/00000000-0000-4000-8000-00000000d020', flags: --signed-in yes --seed tree}
+  # Desktop only: the state chips sit on the page from 768 px (useFormFactor); on a phone they are in the filter sheet, which one click path cannot share with desktop.
+  ST-C-DECK-DETAIL-SUBDECKS-FILTERED-EMPTY: {path: '/decks/00000000-0000-4000-8000-00000000d010', flags: --signed-in yes --seed tree --widths 1440, click: 'Đã thuộc 0'}
+  ST-C-DECK-DETAIL-FILTERED-EMPTY: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-DECK-DETAIL-LAZY: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-CARD-TRANSFER-NO-TARGET: {missing: 'opened on its parent screen (dialog, sheet, tab): needs a click recipe (path, flags, click)'}
+  ST-C-DECK-CREATE-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-DECK-CREATE-NO-LANGUAGES: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-C-DECK-EDIT-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-DECK-EDIT-NOT-FOUND: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-DECK-EDIT-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-C-CARD-NEW-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-CARD-EDIT-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-CARD-EDIT-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-C-CARD-MOVE-NONE: {missing: 'opened on its parent screen (dialog, sheet, tab): needs a click recipe (path, flags, click)'}
+  ST-C-CARD-RELEARN-FAILED: {missing: 'opened on its parent screen; needs a failing read and a click recipe'}
+  ST-C-SEARCH-INITIAL: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-SEARCH-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-SEARCH-LOADED: route
+  ST-C-SEARCH-DECKS-ONLY: {path: '/search?q=korean', flags: --signed-in yes --seed library}
+  ST-C-SEARCH-FILTERED-EMPTY: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-SEARCH-TOO-MANY: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-SEARCH-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-C-IMPORT-READ-FAILED: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-C-CURATED-LIBRARY-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-CURATED-LIBRARY-ERROR: error
+  ST-C-CURATED-LIBRARY-EMPTY: empty
+  ST-C-CURATED-LIBRARY-LOADED: route
+  ST-C-CURATED-PREVIEW-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-CURATED-PREVIEW-ERROR: error
+  ST-C-CURATED-PREVIEW-NOT-FOUND: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-CURATED-PREVIEW-LOADED: route
+  ST-C-LEARN-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-LEARN-NOT-FOUND: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-LEARN-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-C-LEARN-EMPTY: {path: '/decks/00000000-0000-4000-8000-00000000d020/learn', flags: --signed-in yes --seed tree --reload yes --speech fake}
+  ST-C-LEARN-NO-PAIR-EMPTY: {path: '/decks/learn', flags: --signed-in yes --seed library --reload yes --speech fake}
+  ST-C-REVIEW-NO-PAIR-EMPTY: {path: '/decks/review', flags: --signed-in yes --seed library --reload yes --speech fake}
+  ST-C-REVIEW-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-REVIEW-NOT-FOUND: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-REVIEW-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-C-REVIEW-EMPTY: {path: '/decks/00000000-0000-4000-8000-00000000d020/review', flags: --signed-in yes --seed tree --reload yes --speech fake}
+  ST-C-STUDY-CARD-MENU-FAILED: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-C-STUDY-CARD-EDIT-SAVE-FAILED: {missing: 'opened on its parent screen; needs a failing read and a click recipe'}
+  ST-C-CARD-FONT-SAVE-FAILED: {missing: 'opened on its parent screen; needs a failing read and a click recipe'}
+  ST-C-AUTOPLAY-OPENING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-AUTOPLAY-NOT-FOUND: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-AUTOPLAY-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-C-AUTOPLAY-EMPTY: {path: '/decks/00000000-0000-4000-8000-00000000d020/auto-play', flags: --signed-in yes --seed tree --reload yes --speech fake}
+  ST-C-AUTOPLAY-STALLED: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-STATS-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-STATS-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-C-STATS-EMPTY: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-STATS-LOADED: route
+  ST-C-STATS-NO-CARDS: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-STATS-EXAMS: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-STATS-PAIR-FILTER: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-SETTINGS-LEARNING-LOADED: route
+  ST-C-SETTINGS-REVIEW-LOADED: route
+  ST-C-SETTINGS-REMINDERS-LOADED: {missing: 'native only: the web build redirects /settings/reminders to /settings (NATIVE_ONLY_GROUPS), so no browser run draws it (M26 26.7)'}
+  ST-C-SETTINGS-PRACTICE-LOADED: route
+  ST-C-SETTINGS-PRACTICE-NO-LANGUAGES: empty
+  ST-C-SETTINGS-INPUT-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-SETTINGS-INPUT-LOADED: route
+  ST-C-SETTINGS-AUDIO-LOADED: route
+  ST-C-SETTINGS-AUDIO-NO-VOICES: route
+  ST-C-SETTINGS-CARDS-LOADED: route
+  ST-C-SETTINGS-APPEARANCE-LOADED: route
+  ST-C-SETTINGS-ACCOUNT-SIGNED-IN: route
+  ST-C-SETTINGS-ACCOUNT-PROFILE-EMPTY: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-EXAM-HUB-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-EXAM-HUB-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-C-EXAM-HUB-EMPTY: empty
+  ST-C-EXAM-HUB-LOADED: route
+  # Two formats side by side (seed exams-formats: TOPIK I beside TOPIK II), so the formats row is a row (R2 follow-up, Lead 2026-12-11).
+  ST-C-EXAM-HUB-FORMATS: {path: /exams, flags: --signed-in yes --seed exams-formats}
+  ST-C-EXAM-OPEN-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-EXAM-OPEN-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-C-EXAM-OPEN-EMPTY: empty
+  ST-C-EXAM-OPEN-LOADED: route
+  ST-C-EXAM-LIST-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-EXAM-LIST-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-C-EXAM-LIST-EMPTY: {missing: 'needs a format with no exam of the chosen kind (the empty run has no format at all)'}
+  ST-C-EXAM-LIST-LOADED: route
+  ST-C-EXAM-DETAIL-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-EXAM-DETAIL-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-C-EXAM-DETAIL-NOT-FOUND: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-EXAM-TAB-OVERVIEW-EMPTY: {missing: 'opened on its parent screen (dialog, sheet, tab): needs a click recipe (path, flags, click)'}
+  ST-C-EXAM-TAB-OVERVIEW-LOADED: {missing: 'opened on its parent screen (dialog, sheet, tab): needs a click recipe (path, flags, click)'}
+  ST-C-EXAM-TAB-HISTORY-ERROR: {missing: 'opened on its parent screen; needs a failing read and a click recipe'}
+  ST-C-EXAM-TAB-HISTORY-LOADED: {missing: 'opened on its parent screen (dialog, sheet, tab): needs a click recipe (path, flags, click)'}
+  ST-C-EXAM-TAB-WORDS-UNAVAILABLE: {missing: 'opened on its parent screen (dialog, sheet, tab): needs a click recipe (path, flags, click)'}
+  ST-C-EXAM-TAB-WORDS-LOADED: {missing: 'opened on its parent screen (dialog, sheet, tab): needs a click recipe (path, flags, click)'}
+  ST-C-EXAM-TAB-WORDS-COPY-FAILED: {missing: 'opened on its parent screen; needs a failing read and a click recipe'}
+  ST-C-EXAM-ATTEMPT-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-EXAM-ATTEMPT-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-C-EXAM-RESULT-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-EXAM-RESULT-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-C-EXAM-RESULT-LOADED: route
+  ST-C-EXAM-RESULT-FILTERED-EMPTY: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-EXAM-REVIEW-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-EXAM-REVIEW-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-C-EXAM-REVIEW-LOADED: route
+  ST-C-EXAM-REVIEW-FILTERED-EMPTY: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-EXAM-HISTORY-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-EXAM-HISTORY-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-C-EXAM-HISTORY-EMPTY: empty
+  ST-C-EXAM-HISTORY-LOADED: route
+  ST-C-JOIN-LINK-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-JOIN-LINK-INVALID: error
+  ST-C-JOIN-LINK-LOADED: route
+  ST-C-MY-CLASSES-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-MY-CLASSES-ERROR: error
+  ST-C-MY-CLASSES-EMPTY: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-MY-CLASSES-LOADED: route
+  ST-C-MY-CLASS-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-MY-CLASS-ERROR: error
+  ST-C-MY-CLASS-NOT-FOUND: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-MY-CLASS-LOADED: route
+  ST-C-MY-CLASS-EMPTY: {missing: 'the empty run of its route still has data or no row for its id; needs its own seed or fixture state'}
+  ST-C-MY-CLASS-CLASSMATES-ERROR: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-TEACH-CLASSES-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-TEACH-CLASSES-ERROR: {missing: 'without the classes fixture the capability read fails too, so the page sends a non-teacher to /study (verified 2026-12-11: --expect-error found no error block); needs a fixture that answers capabilities and fails the class list'}
+  ST-C-TEACH-CLASSES-EMPTY: {missing: 'the empty run of its route still has data or no row for its id; needs its own seed or fixture state'}
+  ST-C-TEACH-CLASSES-LOADED: route
+  ST-C-TEACH-CLASS-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-TEACH-CLASS-ERROR: error
+  ST-C-TEACH-CLASS-NOT-FOUND: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-TEACH-CLASS-LOADED: route
+  ST-C-TEACH-CLASS-EMPTY: {missing: 'the empty run of its route still has data or no row for its id; needs its own seed or fixture state'}
+  ST-C-INVITE-LINKS-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-INVITE-LINKS-EMPTY: {missing: 'opened on its parent screen (dialog, sheet, tab): needs a click recipe (path, flags, click)'}
+  ST-C-INVITE-LINKS-LOADED: {missing: 'opened on its parent screen (dialog, sheet, tab): needs a click recipe (path, flags, click)'}
+  ST-C-ASSIGN-EXAM-EXAMS-ERROR: {missing: 'opened on its parent screen; needs a failing read and a click recipe'}
+  ST-C-ASSIGN-EXAM-EMPTY: {missing: 'opened on its parent screen (dialog, sheet, tab): needs a click recipe (path, flags, click)'}
+  ST-C-ASSIGNMENT-RESULTS-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-ASSIGNMENT-RESULTS-ERROR: error
+  ST-C-ASSIGNMENT-RESULTS-NOT-FOUND: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-ASSIGNMENT-RESULTS-LOADED: route
+  ST-C-ASSIGNMENT-RESULTS-FILTERED-EMPTY: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-DECIDE-ATTEMPT-FAILED: {missing: 'opened on its parent screen; needs a failing read and a click recipe'}
+  ST-C-TEACH-EXAMS-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-TEACH-EXAMS-ERROR: error
+  ST-C-TEACH-EXAMS-EMPTY: {missing: 'the empty run of its route still has data or no row for its id; needs its own seed or fixture state'}
+  ST-C-TEACH-EXAMS-LOADED: route
+  ST-C-TEACH-EXAMS-FRAMES-ERROR: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-TEACH-EXAM-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-TEACH-EXAM-ERROR: error
+  ST-C-TEACH-EXAM-NOT-FOUND: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-TEACH-EXAM-EMPTY: {missing: 'the empty run of its route still has data or no row for its id; needs its own seed or fixture state'}
+  ST-C-TEACH-EXAM-LOADED: route
+  ST-C-TEACH-EXAM-REVIEW-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-TEACH-EXAM-REVIEW-ERROR: error
+  ST-C-TEACH-EXAM-REVIEW-NOT-FOUND: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-TEACH-EXAM-REVIEW-LOADED: route
+  ST-C-TEACH-EXAM-REVIEW-MEDIA-FAILED: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-TEACH-TRIALS-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-TEACH-TRIALS-ERROR: error
+  ST-C-TEACH-TRIALS-NOT-FOUND: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-TEACH-TRIALS-EMPTY: {missing: 'the empty run of its route still has data or no row for its id; needs its own seed or fixture state'}
+  ST-C-TEACH-TRIALS-LOADED: route
+  ST-C-TEACH-TRIALS-LIST-FAILED: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-TEACH-TRIAL-ATTEMPT-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-TEACH-TRIAL-ATTEMPT-ERROR: error
+  ST-C-TEACH-TRIAL-RESULT-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-TEACH-TRIAL-RESULT-ERROR: error
+  ST-C-TEACH-TRIAL-RESULT-LOADED: route
+  ST-C-TEACH-TRIAL-RESULT-FILTERED-EMPTY: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-TEACH-TRIAL-REVIEW-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-TEACH-TRIAL-REVIEW-ERROR: error
+  ST-C-TEACH-TRIAL-REVIEW-LOADED: route
+  ST-C-TEACH-TRIAL-REVIEW-FILTERED-EMPTY: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-A-TRIALS-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-A-TRIALS-ERROR: error
+  ST-A-TRIALS-NOT-FOUND: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-A-TRIALS-EMPTY: empty
+  ST-A-TRIALS-LOADED: route
+  ST-A-TRIALS-LIST-FAILED: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-A-TRIAL-ATTEMPT-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-A-TRIAL-ATTEMPT-ERROR: error
+  ST-A-TRIAL-RESULT-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-A-TRIAL-RESULT-ERROR: error
+  ST-A-TRIAL-RESULT-LOADED: route
+  ST-A-TRIAL-RESULT-FILTERED-EMPTY: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-A-TRIAL-REVIEW-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-A-TRIAL-REVIEW-ERROR: error
+  ST-A-TRIAL-REVIEW-LOADED: route
+  ST-A-TRIAL-REVIEW-FILTERED-EMPTY: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-A-NEW-EXAM-EMPTY: {missing: 'opened on its parent screen (dialog, sheet, tab): needs a click recipe (path, flags, click)'}
+  ST-C-NEW-EXAM-EMPTY: {missing: 'opened on its parent screen (dialog, sheet, tab): needs a click recipe (path, flags, click)'}
+  ST-A-DASHBOARD-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-A-DASHBOARD-ERROR: error
+  ST-A-DASHBOARD-LOADED: route
+  ST-A-DASHBOARD-EMPTY: empty
+  # Dashboard v2 (ADM-101): the admin fixture answers the week before, the queue counts and recent_items, so the /admin run draws all three.
+  ST-A-DASHBOARD-KPI-DELTA: route
+  ST-A-DASHBOARD-RECENT: route
+  ST-A-DASHBOARD-TRIAGE: route
+  # The menu badges of the admin frame come from the dashboard read, which the admin fixture answers with counts above zero.
+  ST-A-SHELL-NAV-BADGES: {path: /admin, flags: --signed-in yes --admin yes --rpc admin}
+  ST-A-USERS-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-A-USERS-ERROR: error
+  ST-A-USERS-EMPTY: empty
+  ST-A-USERS-LOADED: route
+  ST-A-USERS-MORE: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-A-USER-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-A-USER-ERROR: error
+  ST-A-USER-NOT-FOUND: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-A-USER-LOADED: route
+  ST-A-USER-COINS-LOADING: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-A-USER-COINS-ERROR: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-A-USER-COINS-EMPTY: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-A-ORGS-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-A-ORGS-ERROR: error
+  ST-A-ORGS-EMPTY: empty
+  ST-A-ORGS-LOADED: route
+  ST-A-ORG-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-A-ORG-ERROR: error
+  ST-A-ORG-NOT-FOUND: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-A-ORG-LOADED: route
+  ST-A-ORG-EMPTY: empty
+  ST-A-CONTENT-DECKS-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-A-CONTENT-DECKS-ERROR: error
+  ST-A-CONTENT-DECKS-EMPTY: empty
+  ST-A-CONTENT-DECKS-LOADED: route
+  ST-A-CONTENT-TAGS-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-A-CONTENT-TAGS-ERROR: error
+  ST-A-CONTENT-TAGS-EMPTY: empty
+  ST-A-CONTENT-TAGS-LOADED: route
+  ST-A-CONTENT-TAGS-ARCHIVED: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-A-CONTENT-SOURCES-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-A-CONTENT-SOURCES-ERROR: error
+  ST-A-CONTENT-SOURCES-EMPTY: empty
+  ST-A-CONTENT-SOURCES-LOADED: route
+  ST-A-CONTENT-SOURCES-ARCHIVED: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-A-CONTENT-MEDIA-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-A-CONTENT-MEDIA-ERROR: error
+  ST-A-CONTENT-MEDIA-RULES-ERROR: {path: /admin/content/media, flags: --signed-in yes --admin yes --rpc admin --rpc-fail fc_media_get_media_rules --expect-error yes}
+  ST-A-CONTENT-MEDIA-ENTITIES-ERROR: {path: /admin/content/media, flags: --signed-in yes --admin yes --rpc admin --rpc-fail fc_media_list_context_entities --expect-error yes}
+  ST-A-CONTENT-MEDIA-EMPTY: empty
+  ST-A-CONTENT-MEDIA-LOADED: route
+  ST-A-CURATED-DECK-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-A-CURATED-DECK-ERROR: error
+  ST-A-CURATED-DECK-NOT-FOUND: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-A-CURATED-DECK-LOADED: route
+  ST-A-CURATED-DECK-EMPTY: empty
+  ST-A-CURATED-TREE-IMPORT-READ-FAILED: {missing: 'opened on its parent screen; needs a failing read and a click recipe'}
+  ST-A-CURATED-TREE-IMPORT-PREVIEW: {missing: 'opened on its parent screen (dialog, sheet, tab): needs a click recipe (path, flags, click)'}
+  ST-A-CURATED-TREE-IMPORT-SUCCESS: {missing: 'opened on its parent screen (dialog, sheet, tab): needs a click recipe (path, flags, click)'}
+  ST-A-CURATED-TREE-IMPORT-FAILED: {missing: 'opened on its parent screen; needs a failing read and a click recipe'}
+  ST-A-CURATED-IMPORT-READ-FAILED: {missing: 'opened on its parent screen; needs a failing read and a click recipe'}
+  ST-A-CURATED-IMPORT-PREVIEW: {missing: 'opened on its parent screen (dialog, sheet, tab): needs a click recipe (path, flags, click)'}
+  ST-A-EXAMS-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-A-EXAMS-ERROR: error
+  ST-A-EXAMS-EMPTY: empty
+  ST-A-EXAMS-LOADED: route
+  ST-A-EXAM-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-A-EXAM-ERROR: error
+  ST-A-EXAM-NOT-FOUND: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-A-EXAM-EMPTY: empty
+  ST-A-EXAM-LOADED: route
+  ST-A-EXAM-REVIEW-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-A-EXAM-REVIEW-ERROR: error
+  ST-A-EXAM-REVIEW-NOT-FOUND: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-A-EXAM-REVIEW-LOADED: route
+  ST-A-EXAM-REVIEW-MEDIA-FAILED: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-A-EXAM-REPORT-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-A-EXAM-REPORT-ERROR: error
+  ST-A-EXAM-REPORT-EMPTY: empty
+  ST-A-EXAM-REPORT-LOADED: route
+  ST-A-LOGS-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-A-LOGS-ERROR: error
+  ST-A-LOGS-EMPTY: empty
+  ST-A-LOGS-LOADED: route
+  # The 24 hourly bars come from fc_admin_get_client_logs_histogram, which the admin fixture answers.
+  ST-A-LOGS-HISTOGRAM: route
+  ST-A-LOGS-FILTERED-EMPTY: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-A-LOGS-ACCOUNT-GONE: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-A-LOGS-MORE: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-A-LOG-ISSUES-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-A-LOG-ISSUES-ERROR: error
+  ST-A-LOG-ISSUES-EMPTY: empty
+  ST-A-LOG-ISSUES-LOADED: route
+  ST-A-AUDIT-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-A-AUDIT-ERROR: error
+  ST-A-AUDIT-EMPTY: empty
+  ST-A-AUDIT-LOADED: route
+  ST-A-AUDIT-FILTERED-EMPTY: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-A-SETTINGS-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-A-SETTINGS-ERROR: error
+  ST-A-SETTINGS-LOADED: route
+  ST-A-TRIALS-NO-VERSION: {missing: 'needs an exam with no draft or live version in the admin fixture'}
+  ST-C-TEACH-TRIALS-NO-VERSION: {missing: 'the empty run of its route still has data or no row for its id; needs its own seed or fixture state'}
+  ST-A-ANSWER-KEY-NOTHING: {missing: 'opened on its parent screen (dialog, sheet, tab): needs a click recipe (path, flags, click)'}
+  ST-C-TEACH-ANSWER-KEY-NOTHING: {missing: 'opened on its parent screen (dialog, sheet, tab): needs a click recipe (path, flags, click)'}
+  ST-A-EXAM-VOCABULARY-NONE: {missing: 'opened on its parent screen (dialog, sheet, tab): needs a click recipe (path, flags, click)'}
+  ST-A-EXAM-VOCABULARY-LOAD-FAILED: {missing: 'opened on its parent screen; needs a failing read and a click recipe'}
+  ST-C-EXAM-DETAIL-ASSIGNMENT-MISSING: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-EXAM-TAB-OVERVIEW-NO-MARKS: {missing: 'opened on its parent screen (dialog, sheet, tab): needs a click recipe (path, flags, click)'}
+  ST-C-EXAM-TAB-HISTORY-EMPTY: {missing: 'opened on its parent screen (dialog, sheet, tab): needs a click recipe (path, flags, click)'}
+  ST-C-INVITE-LINKS-LOAD-FAILED: {missing: 'opened on its parent screen; needs a failing read and a click recipe'}
+  ST-C-EDIT-TARGETS-LOAD-FAILED: {missing: 'opened on its parent screen; needs a failing read and a click recipe'}
+  ST-A-CURATED-IMPORT-NONE: {missing: 'opened on its parent screen (dialog, sheet, tab): needs a click recipe (path, flags, click)'}
+  ST-A-LOGS-OFFLINE-ENTRY: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-A-EXAM-REPORT-NO-VERSION: {missing: 'needs an exam never published in the admin fixture'}
+  ST-C-SETTINGS-REMINDERS-STATUS: route
+  ST-C-IMPORT-HIERARCHY-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-C-IMPORT-LOAD-FAILED: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-C-IMPORT-NO-LANGUAGES: empty
+  ST-A-ROLES-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-A-ROLES-ERROR: error
+  ST-A-ROLES-EMPTY: {missing: 'needs a role chosen that has no holder (a click on a role of the fixture)'}
+  ST-A-ROLES-LOADED: route
+  ST-A-ROLES-MORE: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-A-ROLE-FORM-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-A-ROLE-FORM-ERROR: error
+  ST-A-ROLE-FORM-LOADED: route
+  ST-A-CATALOGUE-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-A-CATALOGUE-EMPTY: empty
+  ST-A-CATALOGUE-ERROR: error
+  ST-A-CATALOGUE-LOADED: route
+  ST-A-COIN-PLANS-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-A-COIN-PLANS-EMPTY: empty
+  ST-A-COIN-PLANS-ERROR: error
+  ST-A-COIN-PLANS-LOADED: route
+  ST-A-EXAM-FORMATS-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-A-EXAM-FORMATS-EMPTY: empty
+  ST-A-EXAM-FORMATS-ERROR: error
+  ST-A-EXAM-FORMATS-LOADED: route
+  ST-A-EXAM-FRAMES-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-A-EXAM-FRAMES-EMPTY: empty
+  ST-A-EXAM-FRAMES-ERROR: error
+  ST-A-EXAM-FRAMES-LOADED: route
+  ST-A-EXAM-FRAMES-FILTERED-EMPTY: {path: /admin/exams/frames, flags: --signed-in yes --admin yes --rpc admin, click: 'Hình thức > TOPIK I (PBT) > Nghe'}
+  ST-C-MENU-QUIET: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-A-GROUP-TEMPLATES-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-A-GROUP-TEMPLATES-ERROR: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-A-GROUP-TEMPLATES-EMPTY: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-SUPPORT-CHAT-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-SUPPORT-CHAT-EMPTY: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-SUPPORT-CHAT-LOADED: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-SUPPORT-CHAT-ERROR: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-A-SUPPORT-INBOX-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-A-SUPPORT-INBOX-EMPTY: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-A-SUPPORT-INBOX-LOADED: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-A-SUPPORT-INBOX-NONE-SELECTED: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-A-SUPPORT-INBOX-ERROR: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-A-SUPPORT-CONVERSATION-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-A-SUPPORT-CONVERSATION-LOADED: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-A-SUPPORT-CONVERSATION-ERROR: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  # The side pane reads the learner (fc_accounts_get_user) and their device logs (fc_admin_list_client_logs); the admin fixture answers both.
+  ST-A-SUPPORT-CONVERSATION-USER-CONTEXT: route
+  # The sync popover opens from the sync chip, whose name carries the run's sync status (sync.popover.trigger), so one click name cannot fit every run.
+  ST-C-SYNC-POPOVER-SUMMARY: {missing: 'opened on its parent screen; the trigger name follows the sync status of the run, so a click recipe needs a fixed status first'}
+  ST-C-SYNC-POPOVER-OFFLINE-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-SYNC-POPOVER-OFFLINE-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-C-NOTIFICATIONS-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-NOTIFICATIONS-EMPTY: empty
+  ST-C-NOTIFICATIONS-ERROR: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-NOTIFICATIONS-FILTER-EMPTY: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-SETTINGS-NOTIFICATIONS-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-SETTINGS-NOTIFICATIONS-DEFAULT: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-A-STORIES-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-A-STORIES-ERROR: error
+  ST-A-STORIES-EMPTY: empty
+  ST-A-STORIES-LOADED: route
+  ST-A-STORY-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-A-STORY-ERROR: error
+  ST-A-STORY-LOADED: route
+  ST-A-STORY-DECKS-EMPTY: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-A-STORY-TERM-LOOKUP: {missing: 'opened on its parent screen (dialog, sheet, tab): needs a click recipe (path, flags, click)'}
+  ST-A-STORY-CHAPTER-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-A-STORY-CHAPTER-ERROR: error
+  ST-A-STORY-CHAPTER-EMPTY: empty
+  ST-A-STORY-CHAPTER-LOADED: route
+  ST-C-STORIES-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-STORIES-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-C-STORIES-EMPTY: empty
+  ST-C-STORIES-NO-MATCH: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-STORIES-LOADED: route
+  ST-C-STORIES-LIBRARY-EMPTY: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-STORY-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-STORY-NOT-FOUND: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-STORY-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-C-STORY-LOADED: route
+  ST-C-STORY-WORDS: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-STORY-ADD-WORDS-DECKS-LOADING: {missing: 'opened on its parent screen (dialog, sheet, tab): needs a click recipe (path, flags, click)'}
+  ST-C-STORY-ADD-WORDS-READY: {missing: 'opened on its parent screen (dialog, sheet, tab): needs a click recipe (path, flags, click)'}
+  ST-C-STORY-LIKES: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-STORY-READER-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-STORY-READER-LOADED: route
+  ST-C-STORY-READER-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-C-STORY-READER-NOT-FOUND: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-STORY-COMMENTS-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-STORY-COMMENTS-READY: {missing: 'opened on its parent screen (dialog, sheet, tab): needs a click recipe (path, flags, click)'}
+  ST-C-STORY-COMMENTS-EMPTY: {missing: 'opened on its parent screen (dialog, sheet, tab): needs a click recipe (path, flags, click)'}
+  ST-C-STORY-COMMENTS-ERROR: {missing: 'opened on its parent screen (dialog, sheet, tab): needs a click recipe (path, flags, click)'}
+  ST-C-STORY-READER-COMMENT-COUNTS: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-A-STORY-COMMENTS-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-A-STORY-COMMENTS-READY: route
+  ST-A-STORY-COMMENTS-EMPTY: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-A-STORY-COMMENTS-ERROR: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  # Dialogs opened by a click (M26 26.3, review round 1 N4): every whole-site run measures them with the dialog-fit probe (the dialog in the viewport,
+  # its scrolling body not under the floor). Khoảng ôn (UI-C-007) and a ConfirmDialog whose body holds a field (AlertDialogBody).
+  ST-C-SRS-INTERVALS-OPEN: {path: /settings/review, flags: --signed-in yes --seed library, click: Khoảng ôn 7 hộp · từ 1 đến 90 ngày}
+  ST-A-USER-DEACTIVATE-OPEN: {path: /admin/users/00000000-0000-4000-8000-0000000a0001, flags: --signed-in yes --admin yes --rpc admin, click: Quản lý tài khoản > Vô hiệu hoá tài khoản}
+  ST-A-USER-PREMIUM-GRANT-OPEN: {path: /admin/users/00000000-0000-4000-8000-0000000a0001, flags: --signed-in yes --admin yes --rpc admin, click: Cấp Premium}
+  ST-A-USER-PREMIUM-REVOKE-OPEN: {path: /admin/users/00000000-0000-4000-8000-0000000a0001, flags: --signed-in yes --admin yes --rpc admin, click: Thu hồi Premium}
+  ST-A-ORG-RENAME-OPEN: {path: /admin/organizations/00000000-0000-4000-8000-0000000b0001, flags: --signed-in yes --admin yes --rpc admin, click: Quản lý trung tâm > Đổi tên}
+  ST-A-COIN-PLAN-DELETE-OPEN: {path: /admin/premium, flags: --signed-in yes --admin yes --rpc admin, click: 'Xoá gói Tuần (tạo nhầm, chưa bán)'}
+  # The three dialogs of SCR-A-CATALOGUE (P3a); the genders one opens on Arabic, whose feminine gender is locked by the cards using it.
+  ST-A-CATALOGUE-LANGUAGE-DIALOG-OPEN: {path: /admin/catalogue, flags: --signed-in yes --admin yes --rpc admin, click: Thêm ngôn ngữ}
+  ST-A-CATALOGUE-ENTRY-DIALOG-OPEN: {path: '/admin/catalogue?tab=parts-of-speech', flags: --signed-in yes --admin yes --rpc admin, click: Thêm từ loại}
+  ST-A-CATALOGUE-GENDERS-DIALOG-LOCKED: {path: /admin/catalogue, flags: --signed-in yes --admin yes --rpc admin, click: Thao tác với Tiếng Ả Rập > Chọn giống}
+  # P3b: the media rule dialogs (a new type, then the delete of a type no file uses) and the description dialog of the settings page.
+  ST-A-CATALOGUE-MEDIA-RULE-DIALOG-OPEN: {path: '/admin/catalogue?tab=media', flags: --signed-in yes --admin yes --rpc admin, click: Thêm loại tệp}
+  ST-A-CATALOGUE-MEDIA-RULE-DELETE-CONFIRM: {path: '/admin/catalogue?tab=media', flags: --signed-in yes --admin yes --rpc admin, click: Thao tác với audio/ogg > Xoá}
+  ST-A-SETTINGS-DETAILS-DIALOG-OPEN: {path: /admin/settings, flags: --signed-in yes --admin yes --rpc admin, click: Sửa mô tả study.new_cards_per_day_default}
+  ST-C-EBOOKS-LOADED: route
+  ST-C-EBOOKS-EMPTY: empty
+  ST-C-EBOOK-DETAIL-LOADED: route
+  ST-C-EBOOK-READER-LOADED: route
+  ST-A-EBOOKS-LOADED: route
+  ST-A-EBOOKS-EMPTY: empty
+  ST-C-EXAM-DRILL-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-EXAM-DRILL-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-C-EXAM-DRILL-EMPTY: {missing: 'the empty run has no row for the sample id; needs its own seed or fixture state'}
+  ST-C-EXAM-MISTAKES-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-EXAM-MISTAKES-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-C-EXAM-MISTAKES-EMPTY: empty
+  ST-C-EXAM-SPRINT-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-EXAM-SPRINT-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-C-EXAM-SPRINT-EMPTY: empty
+  ST-C-EXAM-PLACEMENT-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-EXAM-PLACEMENT-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-C-EXAM-PLACEMENT-EMPTY: empty
+  ST-C-EXAM-WRITING-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-EXAM-WRITING-ERROR: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-EXAM-WRITING-EMPTY: empty
+  ST-C-EXAM-LISTENING-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-EXAM-LISTENING-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-C-EXAM-LISTENING-EMPTY: empty
+  ST-C-EXAM-COACH-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-EXAM-ARENA-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-EXAM-ARENA-EMPTY: empty
+  ST-C-EXAM-ARENA-ERROR: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-TEACH-HEATMAP-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-TEACH-HEATMAP-EMPTY: {missing: 'the empty run of its route still has data or no row for its id; needs its own seed or fixture state'}
+  ST-C-TEACH-HEATMAP-ERROR: error
+  ST-A-EBOOK-DETAIL-LOADED: route
+  ST-A-EBOOK-DETAIL-EMPTY: empty
+  ST-A-EBOOK-CHAPTER-LOADED: route
+  ST-A-EBOOK-CHAPTER-EMPTY: empty
+  ST-A-EBOOK-AUDIO-LOADED: route
+  ST-A-EBOOK-AUDIO-EMPTY: empty

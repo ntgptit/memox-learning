@@ -1,0 +1,134 @@
+# Test cases: deck menu content, keyboard and long names (QTS-DECK-010).
+schema_version: 1
+defaults:
+  module: MOD-DECK
+  scenario: QTS-DECK-010
+  objects: [OBJ-DECK]
+  use_cases: []
+  acceptance: []
+  tasks: [WBS-DECK-UI-032]
+  actor: learner
+  level: FUNCTIONAL
+  environment: ["Phone 360×800 (bottom sheet) and desktop 1920×1080 (dropdown)", "Online", "Light and dark theme"]
+  automation_candidate: "YES"
+  automation_status: NOT_EVALUATED
+  spec_status: VERIFIED
+  design_status: READY_FOR_REVIEW
+  cleanup: []
+test_cases:
+- id: QTC-DECK-037
+  title: Deck menus — groups per level, destructive items marked, unusable items disabled not hidden
+  objective: Menu content follows §6b at every level of the tree.
+  screens: [SCR-C-DECK-LIST-DETAIL, SCR-C-DECK-MENU, SCR-C-DECK-DETAIL]
+  ui_objects: [ST-C-DECK-LIST-DETAIL-OPEN, ST-C-DECK-MENU-OPEN, ST-C-DECK-MENU-MODE-DISABLED, ACT-C-DECK-LIST-DETAIL-MANAGE]
+  rules: [QREQ-DECK-033, QREQ-DECK-031]
+  covers_clauses: [QREQ-DECK-033.a, QREQ-DECK-033.b, QREQ-DECK-033.c, QREQ-DECK-031.a]
+  category: UI_UX
+  priority: P2
+  preconditions: [TD-DECK-01]
+  test_data: [TD-DECK-01 R1 (sub-decks), R2 (cards), R3 (empty)]
+  steps:
+  - action: Open "⋯" of "Động từ" in the deck list
+    expected: 'Groups present: Manage (Edit, Hide, Copy), Data (Learn again, Export CSV, Export Excel), Reset & delete (Reset statistics, Delete — both styled as destructive)'
+    verify: UI
+  - action: Open "⋯" of "Trống" (empty)
+    expected: 'No Export CSV (only decks with own cards have it); Delete enabled; if "Learn again" is offered, opening it says there are no learned cards and its confirm is disabled (ST-C-DECK-RELEARN-NONE)'
+    verify: UI
+  - action: Open "⋯" of "Từ vựng IELTS" (has sub-decks)
+    expected: No Export CSV (no own cards); Export Excel present; Manage and Reset & delete present
+    verify: UI
+  - action: Open the page of "Từ vựng IELTS" and its "⋮" menu
+    expected: Only "Add" (Create sub-deck) and "List" (Select decks) groups; no Edit, Copy, Reset or Delete there
+    verify: UI
+  - action: Open the page of "Động từ" and its "⋮" menu ("Quản lý bộ thẻ")
+    expected: Its own management items (Edit, Hide, Copy, Export CSV, Learn again, Reset statistics, Delete) are present
+    verify: UI
+  - action: Count visible buttons on the deck page at 360 px before the card list (excluding the top bar)
+    expected: At most one row of primary action (the study button); management actions are only in the menu
+    verify: SCREENSHOT
+  final_expected: Every management action reachable once per level; nothing destructive outside the menu.
+  data_verification: []
+  cross_screen: []
+  side_effects: []
+  postconditions: [Unchanged]
+- id: QTC-DECK-038
+  title: Deck menu by keyboard — open, move, Escape closes, focus returns to the trigger
+  objective: Keyboard access to deck management.
+  screens: [SCR-C-DECK-LIST-DETAIL, SCR-C-DECK-MENU]
+  ui_objects: [ACT-C-DECK-MENU-ESC, ST-C-DECK-LIST-DETAIL-OPEN]
+  rules: [QREQ-DECK-039]
+  covers_clauses: [QREQ-DECK-039.a]
+  category: UI_UX
+  level: ACCESSIBILITY
+  priority: P2
+  preconditions: [TD-DECK-01]
+  test_data: [TD-DECK-01 R2]
+  environment: ["Desktop 1920×1080, keyboard only"]
+  steps:
+  - action: Tab to the "⋯" of "Động từ" and press Enter
+    expected: The menu opens with focus on its first item; the trigger has an accessible name that includes the deck name
+    verify: A11Y_TREE
+  - action: Move with arrow keys to "Edit", press Escape
+    expected: The menu closes and focus is back on the same "⋯"
+    verify: A11Y_TREE
+  - action: Open again, choose "Copy" with Enter, press Escape in the dialog
+    expected: Dialog closes; focus returns to a sensible trigger (the "⋯" of "Động từ")
+    verify: A11Y_TREE
+  final_expected: All management reachable by keyboard; focus never lost.
+  data_verification: []
+  cross_screen: []
+  side_effects: []
+  postconditions: [Unchanged]
+- id: QTC-DECK-039
+  title: 120-character unbroken name — wraps in menu title (max 2 lines) and dialogs, no horizontal scroll at 360 px
+  objective: Long names do not break layouts.
+  screens: [SCR-C-DECK-LIST-DETAIL, SCR-C-DECK-COPY, SCR-C-DECK-MENU, SCR-C-DECK-LIST]
+  ui_objects: [ST-C-DECK-LIST-DETAIL-OPEN, ST-C-DECK-COPY-OPEN, ST-C-DECK-MENU-DELETE]
+  rules: [QREQ-DECK-005]
+  covers_clauses: [QREQ-DECK-005.a, QREQ-DECK-005.b]
+  category: UI_UX
+  level: VISUAL
+  priority: P2
+  preconditions: [A root deck named TD-DECK-04 unbroken_120 exists]
+  test_data: [TD-DECK-04 unbroken_120]
+  environment: ["Phone 360×800", "Light and dark"]
+  steps:
+  - action: Open its "⋯" (bottom sheet)
+    expected: The sheet title shows the name on at most 2 lines (truncated after that), and the sheet is no wider than the screen
+    verify: SCREENSHOT
+  - action: Open Copy and Delete dialogs for it
+    expected: The name wraps inside each dialog; no part of the dialog is outside the screen; page has no horizontal scrollbar
+    verify: SCREENSHOT
+  - action: Look at its row in the deck list
+    expected: No horizontal scroll of the page
+    verify: SCREENSHOT
+  final_expected: No layout overflow from long names.
+  data_verification: []
+  cross_screen: []
+  side_effects: []
+  postconditions: [Unchanged]
+- id: QTC-DECK-046
+  title: Deck forms, menu and copy dialog pass an automated WCAG 2.1 AA scan; validation errors are announced
+  objective: Accessibility of the pilot screens.
+  screens: [SCR-C-DECK-CREATE, SCR-C-DECK-EDIT, SCR-C-DECK-MENU, SCR-C-DECK-COPY]
+  ui_objects: [ST-C-DECK-CREATE-VALIDATION, ST-C-DECK-EDIT-VALIDATION]
+  rules: [QREQ-DECK-039]
+  covers_clauses: [QREQ-DECK-039.b, QREQ-DECK-039.c]
+  category: UI_UX
+  level: ACCESSIBILITY
+  priority: P2
+  preconditions: [TD-DECK-01]
+  test_data: [TD-DECK-01 R2]
+  environment: ["360×800 and 1920×1080", "Light and dark", "axe-core WCAG 2.1 A/AA rules", "Screen reader spot-check (VoiceOver or TalkBack) optional"]
+  steps:
+  - action: Run the automated scan on create form (empty and with validation errors shown), edit form, open menu, copy dialog — both themes, both viewports
+    expected: Zero violations
+    verify: A11Y_TREE
+  - action: On the create form submit with both names empty and read the accessibility tree
+    expected: The name field is marked invalid and its error text is its description; focus is on that field
+    verify: A11Y_TREE
+  final_expected: No AA violation; errors programmatically tied to fields.
+  data_verification: []
+  cross_screen: []
+  side_effects: []
+  postconditions: [Unchanged]

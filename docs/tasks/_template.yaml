@@ -1,0 +1,19 @@
+# Mẫu task hàng loạt. Sao chép thành docs/tasks/<id>.yaml (tên file = id, không bắt đầu bằng "_").
+# Xem trước phạm vi:  PYTHONPATH=tools/ui-inventory python3 -m ui_inventory task expand docs/tasks/<id>.yaml
+id: TASK-EXAMPLE
+title: Mô tả ngắn việc cần làm
+mode: analyze            # analyze | refactor | implement | verify
+instructions: |
+  Việc cần làm trên MỖI màn trong phạm vi, bằng lời của bạn. Nêu rõ kết quả mong đợi và cách kiểm chứng.
+batch_size: 6            # số màn mỗi lượt làm (tùy chọn, mặc định 6)
+scope:                   # chọn màn từ inventory; không liệt kê tay. Phải có ít nhất một bộ lọc hoặc `screens`.
+  site: SITE-CLIENT      # SITE-CLIENT | SITE-ADMIN | SITE-PUBLIC ... (một hoặc danh sách)
+  # object: OBJ-DECK     # đối tượng nghiệp vụ
+  # module: Learning     # module của đối tượng
+  # kind: [dialog, sheet] # route | dialog | sheet | popover | toast | tab | view | wizard | layout
+  # status: open        # open | N/A | OUT_OF_SCOPE (chỉ có tác dụng cùng include_closed: true cho hai giá trị sau)
+  # route: /decks/*      # mẫu glob trên route
+  # screens: [SCR-C-DECK-LIST]  # thêm đích danh
+  # exclude: [SCR-C-DECK-COPY]  # loại trừ
+  # include_closed: true # mặc định bỏ màn OUT_OF_SCOPE / N/A / không còn EXISTING
+targets: {}              # agent tự ghi tiến độ: SCR-ID: {status: TODO|IN_PROGRESS|DONE|SKIPPED, notes: "..."}

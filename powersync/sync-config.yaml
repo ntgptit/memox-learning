@@ -1,0 +1,168 @@
+# PowerSync Sync Streams for Study Bloom (edition 3). Deploy: dashboard -> Sync Streams -> Validate -> Deploy.
+# Naming: <scope>_<entity> (global_ = same for everyone, user_ = owner only, version_ = per subscription parameter).
+# Explicit columns only (never SELECT *). Keep in sync with src/shared/db/powersync/powersync.schema.ts
+# (powersync.schema.test.ts reads the SELECT lines below).
+# * RLS is NOT applied by PowerSync (it replicates as a privileged role): the owner filter here keeps users apart.
+# * Composite keys become a text id (a:b); jsonb arrives as JSON text, booleans as 0/1; timestamptz as ISO 8601 text.
+# * deleted_rows and supabase_migrations.schema_migrations are in the publication (PowerSync adds them) but never synced.
+# * PowerSync requires a text id: smallint ids are cast, language_genders gets a composite id.
+config:
+  edition: 3
+
+streams:
+  # Read-only catalogues, the same for every signed-in user.
+  global_reference:
+    auto_subscribe: true
+    queries:
+      - SELECT CAST(id AS TEXT) AS id, code, iso639_3, iso639_1, name, native_name, locale, sort_group, importance, text_direction, kind, is_active FROM languages
+      - SELECT CAST(id AS TEXT) AS id, code, abbreviation, label_vi, label_en, is_active FROM genders
+      - SELECT CAST(language_id AS TEXT) || '-' || CAST(gender_id AS TEXT) AS id, language_id, gender_id FROM language_genders
+      - SELECT CAST(id AS TEXT) AS id, code, abbreviation, label_vi, label_en, is_active FROM parts_of_speech
+      - SELECT CAST(id AS TEXT) AS id, code, sort_order, is_real_game FROM study_games
+
+  # The signed-in user's decks and cards.
+  user_decks:
+    auto_subscribe: true
+    queries:
+      - SELECT id, owner_id, parent_id, first_language_id, second_language_id, first_name, second_name, author, place, note, link, is_hidden, illustration_key, created_at, updated_at FROM decks WHERE owner_id = auth.user_id()
+      - SELECT id, owner_id, deck_id, part_of_speech_id, created_at, updated_at FROM cards WHERE owner_id = auth.user_id()
+      - SELECT id, owner_id, card_id, side, text, transcription, example, note, created_at, updated_at FROM card_sides WHERE owner_id = auth.user_id()
+      - SELECT id, owner_id, card_side_id, gender_id, created_at, updated_at FROM card_side_genders WHERE owner_id = auth.user_id()
+      - SELECT deck_id AS id, owner_id, curated_deck_id, curated_version, cloned_at FROM deck_curated_origins WHERE owner_id = auth.user_id()
+
+  # The signed-in user's SRS boxes, card progress and marks.
+  user_srs:
+    auto_subscribe: true
+    queries:
+      - SELECT id, owner_id, name, created_at, updated_at FROM srs_box_groups WHERE owner_id = auth.user_id()
+      - SELECT id, owner_id, group_id, position, name, has_custom_name, review_interval_ms, progress_percent, wrong_answer_action, created_at, updated_at FROM srs_boxes WHERE owner_id = auth.user_id()
+      - SELECT id, owner_id, box_id, attempt_count, success_count, is_excluded, last_answered_at, created_at, updated_at FROM card_progress WHERE owner_id = auth.user_id()
+      - SELECT id, owner_id, card_id, game_id, created_at, updated_at FROM card_completed_games WHERE owner_id = auth.user_id()
+      - SELECT id, owner_id, card_id, source, created_at, updated_at FROM card_check_marks WHERE owner_id = auth.user_id()
+
+  # The signed-in user's study days, sessions, settings and preferences.
+  user_study:
+    auto_subscribe: true
+    queries:
+      - SELECT id, owner_id, day, device_id, total_ms, created_at, updated_at FROM study_days WHERE owner_id = auth.user_id()
+      - SELECT id, owner_id, study_day_id, lower_language_id, higher_language_id, right_count, wrong_count, right_repeat_count, wrong_repeat_count, learning_ms, repeating_ms, created_at, updated_at FROM study_day_pair_stats WHERE owner_id = auth.user_id()
+      - SELECT id, owner_id, pair_stat_id, card_id, status, created_at, updated_at FROM study_day_cards WHERE owner_id = auth.user_id()
+      - SELECT id, owner_id, study_mode, status, state_schema_version, state, revision, started_at, completed_at, created_at, updated_at FROM study_sessions WHERE owner_id = auth.user_id()
+      - SELECT id, owner_id, shuffle_cards, window_size, created_at, updated_at FROM study_settings WHERE owner_id = auth.user_id()
+      - SELECT id, owner_id, game_id, is_enabled, created_at, updated_at FROM study_game_settings WHERE owner_id = auth.user_id()
+      - SELECT id, owner_id, key, value, changed_at, created_at, updated_at FROM user_preferences WHERE owner_id = auth.user_id()
+
+  # The signed-in user's own exam attempts, answers, results, marks, Mistake Vault entries and exam targets. An editor's trial attempt stays off the device, with its answers
+  # and its result: the three tables carry the flag (a trigger copies it from the attempt) and each query filters trial = false.
+  # The two child queries also keep a row whose trial is NULL: that is how a column that does not exist reads. The column comes with
+  # migration 20261212130000 (NOT NULL); deployed before it, or left after its rollback, a bare "trial = false" would drop every answer
+  # and result from every device. With the column in place the NULL arm never matches.
+  user_exams:
+    auto_subscribe: true
+    queries:
+      - SELECT id, user_id, version_id, mode, skill, status, started_at, deadline_at, submitted_at, last_activity_at, assignment_id, assignment_status, assignment_note, received_at, last_question_ref, audio_positions, settings, active_ms FROM exam_attempts WHERE user_id = auth.user_id() AND trial = false
+      - SELECT attempt_id || ':' || question_ref AS id, attempt_id, user_id, question_ref, answer, time_ms, checked_at, is_correct, saved_at FROM exam_attempt_answers WHERE user_id = auth.user_id() AND (trial IS NULL OR trial = false)
+      - SELECT attempt_id AS id, user_id, scale_id, total_score, max_score, correct_count, answered_count, question_count, level, duration_ms, section_scores, detail, graded_at FROM exam_results WHERE user_id = auth.user_id() AND (trial IS NULL OR trial = false)
+      - SELECT user_id || ':' || version_id || ':' || question_ref AS id, user_id, version_id, question_ref, bookmarked, note, updated_at FROM exam_question_marks WHERE user_id = auth.user_id()
+      - SELECT id, user_id, exam_id, version_id, question_ref, skill, box, wrong_count, streak, next_review_at, last_wrong_at, last_reviewed_at, mastered_at, created_at, updated_at FROM exam_mistake_vault WHERE user_id = auth.user_id()
+      - SELECT id, user_id, format_id, target_level, target_score, exam_date, daily_minutes, updated_at FROM exam_targets WHERE user_id = auth.user_id()
+
+  # The signed-in user's notification inbox (written by server functions, never uploaded) and its state row.
+  user_notifications:
+    auto_subscribe: true
+    queries:
+      - SELECT id, recipient_id, category, kind, actionable, counts_badge, payload, ref_kind, ref_id, dedupe_key, count, created_at, updated_at, read_at, resolved_at, expires_at FROM notifications WHERE recipient_id = auth.user_id()
+      - SELECT owner_id AS id, owner_id, last_opened_at FROM notification_state WHERE owner_id = auth.user_id()
+
+  # The signed-in user's support conversation and its messages (docs/product/features/support-chat.md). Written only by server functions, never
+  # uploaded. Not selected: sender_id (who answered) and hidden_reason (why a message was hidden). A message an agent hid keeps its text here:
+  # an answer was already delivered, and the app shows hidden messages as hidden.
+  user_support:
+    auto_subscribe: true
+    queries:
+      - SELECT id, user_id, status, last_message_at, last_message_by, user_read_at, agent_read_at, blocked_until, closed_at, updated_at FROM support_conversations WHERE user_id = auth.user_id()
+      - SELECT id, conversation_id, user_id, sender_kind, sender_name, body, system_event, hidden_at, created_at FROM support_messages WHERE user_id = auth.user_id()
+
+  # Published exams (versions without their content), formats and score scales.
+  global_exam_catalogue:
+    auto_subscribe: true
+    queries:
+      - SELECT id, code, delivery, name FROM exam_formats
+      - SELECT id, vocabulary_deck_id FROM exams
+      - SELECT id, exam_id, version, scale_id, total_questions, total_score, total_seconds, published_at, unpublished_at, snapshot -> '$.exam' AS exam, snapshot -> '$.format' AS format, snapshot -> '$.sections' AS sections, snapshot -> '$.blueprint' AS blueprint FROM exam_versions WHERE trial = false
+      - SELECT id, blueprint_id, version FROM exam_scoring_scales
+      - SELECT scale_id || ':' || CAST(level AS TEXT) AS id, scale_id, level, min_total FROM exam_scoring_bands
+
+  # Published curated decks with their cards, tags and sources.
+  global_curated_library:
+    auto_subscribe: true
+    queries:
+      - SELECT id, first_language_id, second_language_id, first_name, second_name, description, source_id, version, published_at FROM curated_decks WHERE status = 'published'
+      - SELECT id, deck_id, position, part_of_speech_id, first_text, first_transcription, first_example, first_note, second_text, second_transcription, second_example, second_note FROM curated_cards WHERE deck_id IN (SELECT id FROM curated_decks WHERE status = 'published')
+      - SELECT deck_id || ':' || tag_id AS id, deck_id, tag_id FROM curated_deck_tags WHERE deck_id IN (SELECT id FROM curated_decks WHERE status = 'published')
+      - SELECT id, kind, slug, name, sort_order FROM content_tags WHERE archived_at IS NULL
+      - SELECT id, name, url FROM content_sources
+
+  # Content, answers and transcripts of ONE exam version, synced only while the app subscribes with {version_id} (offline download). The client chooses the id, so the query itself keeps trial versions (an editor draft) out.
+  version_exam_content:
+    queries:
+      - SELECT version_id AS id, snapshot FROM exam_version_contents WHERE version_id = subscription.parameter('version_id') AND version_id IN (SELECT id FROM exam_versions WHERE trial = false)
+      - SELECT version_id AS id, keys FROM exam_version_keys WHERE version_id = subscription.parameter('version_id') AND version_id IN (SELECT id FROM exam_versions WHERE trial = false)
+      - SELECT version_id AS id, transcripts FROM exam_version_transcripts WHERE version_id = subscription.parameter('version_id') AND version_id IN (SELECT id FROM exam_versions WHERE trial = false)
+      - SELECT version_id || ':' || ref AS id, version_id, ref, number, skill, group_ref, type, points FROM exam_version_index WHERE version_id = subscription.parameter('version_id') AND version_id IN (SELECT id FROM exam_versions WHERE trial = false)
+
+  # Published stories, their published chapters without content and their server counts (docs/product/features/stories.md section 7.1, STY-21), and their ordered translation languages (stories-multilingual.md STY-71). story_chapters.is_visible is
+  # kept by triggers: a published chapter of a published story that is not deleted.
+  global_story_catalogue:
+    auto_subscribe: true
+    queries:
+      - SELECT id, title, description, cover_asset_id, illustration_key, text_language_id, level_tag_id, is_learnable, is_completed, first_published_at, updated_at FROM stories WHERE status = 'published' AND deleted_at IS NULL
+      - SELECT story_id || ':' || tag_id AS id, story_id, tag_id FROM story_tags WHERE story_id IN (SELECT id FROM stories WHERE status = 'published' AND deleted_at IS NULL)
+      - SELECT story_id || ':' || language_id AS id, story_id, language_id, position FROM story_translation_languages WHERE story_id IN (SELECT id FROM stories WHERE status = 'published' AND deleted_at IS NULL)
+      - SELECT id, story_id, position, title, word_count, first_published_at, updated_at FROM story_chapters WHERE is_visible = true
+      - SELECT story_id AS id, like_count, reader_count, updated_at FROM story_stats WHERE story_id IN (SELECT id FROM stories WHERE status = 'published' AND deleted_at IS NULL)
+
+  # The paragraphs of ONE story, their translations per language (STY-50, STY-73) and reviewed marked words, deck matches an editor did not turn off (STY-56, STY-65; the editor's note stays on the server), synced while the app subscribes with {story_id}: the stories in the learner's library (stories.md ST8).
+  # The client chooses the id, so the query keeps drafts, hidden and deleted chapters out through is_visible (AC-ST11).
+  story_content:
+    queries:
+      - SELECT id, chapter_id, position, kind, body, asset_id, caption, updated_at FROM story_paragraphs WHERE deleted_at IS NULL AND chapter_id IN (SELECT id FROM story_chapters WHERE story_id = subscription.parameter('story_id') AND is_visible = true)
+      - SELECT paragraph_id || ':' || language_id AS id, paragraph_id, language_id, chapter_id, body, updated_at FROM story_paragraph_translations WHERE deleted_at IS NULL AND chapter_id IN (SELECT id FROM story_chapters WHERE story_id = subscription.parameter('story_id') AND is_visible = true)
+      - SELECT id, paragraph_id, chapter_id, start_offset, char_count, source, card_id, meanings, transcription, part_of_speech_id, lemma, updated_at FROM story_glossary_terms WHERE deleted_at IS NULL AND needs_review = false AND is_disabled = false AND chapter_id IN (SELECT id FROM story_chapters WHERE story_id = subscription.parameter('story_id') AND is_visible = true)
+
+  # The signed-in user's story library, reading positions (of the story and of each chapter, RP7) and chapter likes (STY-20), written on the device and uploaded (stories.md ST11).
+  user_stories:
+    auto_subscribe: true
+    queries:
+      - SELECT id, user_id, story_id, added_at, deleted_at, created_at, updated_at FROM user_story_library WHERE user_id = auth.user_id()
+      - SELECT id, user_id, story_id, chapter_id, paragraph_id, char_offset, paragraph_position, ratio, read_chapter_ids, read_at, created_at, updated_at FROM user_story_progress WHERE user_id = auth.user_id()
+      - SELECT id, user_id, story_id, chapter_id, paragraph_id, char_offset, paragraph_position, ratio, read_at, created_at, updated_at FROM user_chapter_progress WHERE user_id = auth.user_id()
+      - SELECT id, user_id, story_id, chapter_id, deleted_at, created_at, updated_at FROM story_chapter_likes WHERE user_id = auth.user_id()
+
+  # Published ebook series, visible public_authenticated books, their visible translation languages, deck links (ebook_deck_links.is_visible: the link's own ebook shows that language), and chapter metadata (no document_json; ebook_chapter_drafts stays server-only).
+  global_ebook_catalogue:
+    auto_subscribe: true
+    queries:
+      - SELECT id, slug, title, description, language_id, cover_media_id, sort_order, updated_at FROM ebook_series WHERE status = 'published' AND deleted_at IS NULL
+      - SELECT id, series_id, slug, title, level, template_key, fidelity_tier, source_language_id, cover_media_id, access_mode, published_at, updated_at FROM ebooks WHERE is_visible = true AND access_mode = 'public_authenticated'
+      - SELECT ebook_id || ':' || CAST(language_id AS TEXT) AS id, ebook_id, language_id, position, updated_at FROM ebook_translation_languages WHERE is_visible = true AND ebook_id IN (SELECT id FROM ebooks WHERE is_visible = true AND access_mode = 'public_authenticated')
+      - SELECT ebook_id || ':' || CAST(translation_language_id AS TEXT) || ':' || curated_deck_id AS id, ebook_id, translation_language_id, curated_deck_id, created_at FROM ebook_deck_links WHERE is_visible = true
+      - SELECT id, ebook_id, chapter_number, title, page_label_range, published_revision_id, estimated_size_bytes, published_at, updated_at FROM ebook_chapters WHERE is_visible = true AND ebook_id IN (SELECT id FROM ebooks WHERE is_visible = true AND access_mode = 'public_authenticated')
+
+  # Published chapter revisions, visible translation revisions, sheet profiles, and audio tracks of ONE ebook, synced while subscribed with {ebook_id}.
+  # The client supplies ebook_id, so every query enforces is_visible = true and access_mode = 'public_authenticated' on parent books/chapters/languages.
+  ebook_content:
+    queries:
+      - SELECT id, chapter_id, ebook_id, revision_number, template_key, schema_version, min_template_version, document_json, media_asset_ids, content_hash, published_at FROM ebook_chapter_revisions WHERE ebook_id = subscription.parameter('ebook_id') AND ebook_id IN (SELECT id FROM ebooks WHERE is_visible = true AND access_mode = 'public_authenticated') AND id IN (SELECT published_revision_id FROM ebook_chapters WHERE ebook_id = subscription.parameter('ebook_id') AND is_visible = true)
+      - SELECT id, revision_id, chapter_id, ebook_id, language_id, translations_json, published_at FROM ebook_chapter_translation_revisions WHERE ebook_id = subscription.parameter('ebook_id') AND ebook_id IN (SELECT id FROM ebooks WHERE is_visible = true AND access_mode = 'public_authenticated') AND revision_id IN (SELECT published_revision_id FROM ebook_chapters WHERE ebook_id = subscription.parameter('ebook_id') AND is_visible = true) AND language_id IN (SELECT language_id FROM ebook_translation_languages WHERE ebook_id = subscription.parameter('ebook_id') AND is_visible = true)
+      - SELECT id, revision_id, ebook_id, page_id, renderer_version, profile_json, checksum, created_at FROM ebook_sheet_profiles WHERE ebook_id = subscription.parameter('ebook_id') AND ebook_id IN (SELECT id FROM ebooks WHERE is_visible = true AND access_mode = 'public_authenticated') AND revision_id IN (SELECT published_revision_id FROM ebook_chapters WHERE ebook_id = subscription.parameter('ebook_id') AND is_visible = true)
+      - SELECT id, ebook_id, chapter_id, track_key, label, media_asset_id, duration_ms, status, updated_at FROM ebook_audio_tracks WHERE ebook_id = subscription.parameter('ebook_id') AND ebook_id IN (SELECT id FROM ebooks WHERE is_visible = true AND access_mode = 'public_authenticated') AND (chapter_id IS NULL OR chapter_id IN (SELECT id FROM ebook_chapters WHERE ebook_id = subscription.parameter('ebook_id') AND is_visible = true))
+
+  # The signed-in user's ebook library, book/chapter progress, and exercise answers, written on the device and merged through fc_ebooks_upsert_* RPCs.
+  user_ebooks:
+    auto_subscribe: true
+    queries:
+      - SELECT id, user_id, ebook_id, added_at, deleted_at, created_at, updated_at FROM user_ebook_library WHERE user_id = auth.user_id()
+      - SELECT id, user_id, ebook_id, chapter_id, page_id, block_id, read_at, created_at, updated_at FROM user_ebook_book_progress WHERE user_id = auth.user_id()
+      - SELECT id, user_id, ebook_id, chapter_id, revision_id, page_id, block_id, char_offset, block_position, completion_pct, read_at, created_at, updated_at FROM user_ebook_chapter_progress WHERE user_id = auth.user_id()
+      - SELECT id, user_id, ebook_id, chapter_id, revision_id, exercise_version, block_id, item_id, answer_json, is_checked, is_correct, client_event_at, deleted_at, client_event_id, created_at, updated_at FROM user_ebook_answers WHERE user_id = auth.user_id()

@@ -1,0 +1,1402 @@
+# StudyBloom implementation WBS. Schema and conventions: README.md.
+# Notification inbox (docs/product/features/notifications.md): outside the audited Lexilize Core, no ARP trace (features: []).
+# Edit directly from now on. Human overview: docs/plans/wbs.md section 13 (milestone M13).
+schema_version: 1
+capability: WBS-NTF
+packages:
+- id: WBS-NTF-BE-P01
+  title: '13.1 Nền hộp thư: bảng, hàm ghi, đồng bộ, dữ liệu client (BE)'
+  description: Bảng notifications và notification_state, hàm notify/resolve, đánh dấu đã thấy/đã đọc, dọn dữ liệu, đồng bộ
+    xuống máy và lớp dữ liệu phía client. Chưa có sự kiện nghiệp vụ nào.
+- id: WBS-NTF-SYN-P01
+  title: '13.1 Nền hộp thư: bảng, hàm ghi, đồng bộ, dữ liệu client (SYN)'
+  description: Bảng notifications và notification_state, hàm notify/resolve, đánh dấu đã thấy/đã đọc, dọn dữ liệu, đồng bộ
+    xuống máy và lớp dữ liệu phía client. Chưa có sự kiện nghiệp vụ nào.
+- id: WBS-NTF-DATA-P01
+  title: '13.1 Nền hộp thư: bảng, hàm ghi, đồng bộ, dữ liệu client (DATA)'
+  description: Bảng notifications và notification_state, hàm notify/resolve, đánh dấu đã thấy/đã đọc, dọn dữ liệu, đồng bộ
+    xuống máy và lớp dữ liệu phía client. Chưa có sự kiện nghiệp vụ nào.
+- id: WBS-NTF-QA-P01
+  title: '13.1 Nền hộp thư: bảng, hàm ghi, đồng bộ, dữ liệu client (QA)'
+  description: Bảng notifications và notification_state, hàm notify/resolve, đánh dấu đã thấy/đã đọc, dọn dữ liệu, đồng bộ
+    xuống máy và lớp dữ liệu phía client. Chưa có sự kiện nghiệp vụ nào.
+- id: WBS-NTF-BE-P02
+  title: 13.2 Sự kiện P0 đã có RPC phát (BE)
+  description: 'Gắn notify và resolve_notifications vào các RPC lớp và trung tâm đã có code: bài giao, lượt chờ xác minh,
+    bị bớt khỏi lớp, được thêm/đổi quyền/bị xoá khỏi trung tâm, trung tâm bị đình chỉ.'
+- id: WBS-NTF-QA-P02
+  title: 13.2 Sự kiện P0 đã có RPC phát (QA)
+  description: 'Gắn notify và resolve_notifications vào các RPC lớp và trung tâm đã có code: bài giao, lượt chờ xác minh,
+    bị bớt khỏi lớp, được thêm/đổi quyền/bị xoá khỏi trung tâm, trung tâm bị đình chỉ.'
+- id: WBS-NTF-UI-P03
+  title: 13.3 Màn hộp thư, huy hiệu và cài đặt Thông báo (UI)
+  description: Màn hộp thư (Cần xử lý, Mới, Trước đó), huy hiệu, điểm vào, câu chữ và deep link theo loại, nhóm cài đặt Thông
+    báo. Theo quy trình thiết kế đầy đủ; chủ dự án chọn hướng trước khi sửa features/.
+- id: WBS-NTF-QA-P03
+  title: 13.3 Màn hộp thư, huy hiệu và cài đặt Thông báo (QA)
+  description: Màn hộp thư (Cần xử lý, Mới, Trước đó), huy hiệu, điểm vào, câu chữ và deep link theo loại, nhóm cài đặt Thông
+    báo. Theo quy trình thiết kế đầy đủ; chủ dự án chọn hướng trước khi sửa features/.
+- id: WBS-NTF-BE-P04
+  title: 13.4 Sự kiện theo giờ (pg_cron) (BE)
+  description: Job emit_due_notifications idempotent và thông báo bài sắp hết hạn, quá hạn. Cần pg_cron bật trên Supabase
+    (việc của chủ dự án).
+- id: WBS-NTF-BE-P05
+  title: 13.5 Sự kiện P0 chờ phần EDU chưa có (BE)
+  description: Lời mời vào lớp bằng e-mail, sắp hết hạn sao chép sau khi rời trung tâm, đình chỉ giảng dạy. Mỗi loại phát
+    khi RPC nguồn của EDU có.
+- id: WBS-NTF-BE-P06
+  title: 13.6 Sự kiện P1 (BE)
+  description: Sự kiện lớp và trung tâm mức P1, coin, Premium, vai trò, chia sẻ đề.
+- id: WBS-NTF-QA-P06
+  title: 13.6 Sự kiện P1 (QA)
+  description: Sự kiện lớp và trung tâm mức P1, coin, Premium, vai trò, chia sẻ đề.
+- id: WBS-NTF-BE-P07
+  title: 13.7 Sự kiện P2 (BE)
+  description: Streak sắp mất và hàng chờ của admin/editor.
+- id: WBS-NTF-BE-P08
+  title: 13.8 Push khi app đóng (BE)
+  description: Chuyển thông báo trong hộp thư tới thiết bị qua FCM/APNs. Chưa lên kế hoạch; cần chủ dự án duyệt riêng.
+tasks:
+- id: WBS-NTF-BE-001
+  package: WBS-NTF-BE-P01
+  title: Bảng notifications, notification_state, hàm notify và resolve_notifications
+  description: 'Có nơi lưu hộp thư theo người nhận, và đúng hai hàm nội bộ để ghi và đánh dấu đã xử lý, gọi trong cùng transaction
+    với RPC gây ra sự kiện. Tham chiếu docs/product/features/notifications.md: N1, N5, N7, NTF-01, NTF-02, NTF-07, NTF-08, NTF-09, §7.1, AC-N01,
+    AC-N02, AC-N07.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/notifications.md
+  objective: Có nơi lưu hộp thư theo người nhận, và đúng hai hàm nội bộ để ghi và đánh dấu đã xử lý, gọi trong cùng transaction
+    với RPC gây ra sự kiện.
+  scope:
+    in:
+    - 'notifications và notification_state (§7.1), RLS: người nhận chỉ select dòng của mình'
+    - 'notify: tạo hoặc gộp theo dedupe_key khi dòng cũ chưa đọc, đọc cài đặt notifications.categories, bỏ qua nhóm đã tắt
+      trừ loại bắt buộc, giới hạn payload 4 KB'
+    - resolve_notifications(ref_kind, ref_id), danh mục loại (nhóm, huy hiệu, hành động, bắt buộc) trong một hàm SQL
+    - Thu hồi quyền thực thi notify và resolve khỏi public/anon/authenticated
+    out:
+    - Sự kiện cụ thể (13.2 trở đi)
+    - Đồng bộ (SYN-001)
+    - RPC đánh dấu của client (BE-002)
+  deliverables:
+  - Migration + test SQL
+  depends_on: []
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: L
+  acceptance:
+  - AC-N01, AC-N02, AC-N04 (phần gộp), AC-N07 có test
+  - Client không gọi được notify hoặc insert trực tiếp
+  - 'Gộp: một dòng chưa đọc cho mỗi (recipient_id, dedupe_key)'
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: notify tạo dòng cho người nhận; gọi lại cùng dedupe_key khi dòng chưa đọc thì tăng count, không tạo dòng mới.
+  - kind: negative
+    scenario: 'authenticated gọi notify hoặc insert trực tiếp: bị từ chối; người A không đọc được dòng của B (kể cả admin).'
+  - kind: edge
+    scenario: 'Nhóm đã tắt: không tạo dòng; loại bắt buộc vẫn tạo.'
+  status: VERIFIED_DONE
+  notes: 'Giai đoạn 13.1. Tham chiếu: N1, N5, N7, NTF-01, NTF-02, NTF-07, NTF-08, NTF-09, §7.1, AC-N01, AC-N02, AC-N07.'
+  evidence:
+  - kind: file
+    ref: supabase/migrations/20261123010000_notification_inbox.sql
+    note: notifications và notification_state (RLS, người nhận chỉ select dòng của mình), notification_kind_info (danh mục
+      29 loại), notify (gộp theo dedupe_key khi dòng chưa đọc, cài đặt nhóm, loại bắt buộc, kiểm payload 4 KB), resolve_notifications;
+      mọi hàm revoke khỏi public/anon/authenticated
+  - kind: test
+    ref: supabase/tests/notifications.sql
+    note: AC-N01 (client không gọi notify/resolve, không insert/update/delete); AC-N02 (mỗi người chỉ đọc dòng của mình, admin
+      cũng không đọc được dòng người khác); AC-N04 phần gộp (cùng key vào dòng chưa đọc, dòng đã đọc thì dòng mới, loại không
+      gộp bỏ qua key); AC-N07 (nhóm tắt không tạo, loại bắt buộc vẫn tạo); resolve chỉ đụng dòng cần xử lý của mọi người nhận;
+      xoá tài khoản xoá hộp thư
+- id: WBS-NTF-BE-002
+  package: WBS-NTF-BE-P01
+  title: RPC đánh dấu đã thấy/đã đọc, dọn dữ liệu và trần 200 dòng
+  description: 'Client đánh dấu được đã thấy, đã đọc, đọc tất cả; server giữ lịch sử đúng giới hạn. Tham chiếu docs/product/features/notifications.md:
+    NTF-05, NTF-06, NTF-10, §7.4, AC-N05, AC-N09.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/notifications.md
+  objective: Client đánh dấu được đã thấy, đã đọc, đọc tất cả; server giữ lịch sử đúng giới hạn.
+  scope:
+    in:
+    - apply_notification_marks (idempotent, chỉ tiến, chỉ cho dòng của chính mình)
+    - 'purge_notifications: đã đọc quá 30 ngày; vượt 200 dòng thì xoá dòng đã đọc cũ nhất; không xoá mục cần xử lý chưa xong'
+    - Dọn trong notify khi vượt trần và theo job pg_cron hằng ngày nếu extension bật (mẫu purge_client_logs)
+    out:
+    - Sự kiện theo giờ (BE-006)
+  deliverables:
+  - Migration + test SQL
+  depends_on:
+  - WBS-NTF-BE-001
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - AC-N05 (phần server), AC-N09 có test
+  - Đã đọc không quay về chưa đọc; đánh dấu tất cả không đụng mục cần xử lý chưa xong
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: Đánh dấu một mục và đánh dấu tất cả đặt read_at; mở hộp thư đặt last_opened_at.
+  - kind: negative
+    scenario: 'Đánh dấu dòng của người khác: bị bỏ qua hoặc từ chối; gửi lại cùng một lô không đổi kết quả.'
+  - kind: edge
+    scenario: 'Người có 201 dòng: dòng đã đọc cũ nhất bị dọn; mục cần xử lý còn nguyên.'
+  status: VERIFIED_DONE
+  notes: 'Giai đoạn 13.1. Tham chiếu: NTF-05, NTF-06, NTF-10, §7.4, AC-N05, AC-N09. pg_cron chưa bật trong môi trường test
+    nên lịch dọn hằng ngày chưa được chạy thật; hàm purge đã kiểm trực tiếp.'
+  evidence:
+  - kind: file
+    ref: supabase/migrations/20261123020000_notification_marks_purge.sql
+    note: apply_notification_marks (opened/read/read_all, idempotent, chỉ tiến, chỉ dòng của mình, bỏ qua id lạ và op lạ,
+      tối đa 500), trim_notifications (trần 200, chỉ dòng đã đọc không chờ xử lý, loại không tính huy hiệu trước, cũ trước),
+      notify gọi trim, purge_notifications (đã đọc quá 30 ngày, hết hạn thì thôi chờ xử lý), lịch pg_cron 03:27 UTC nếu extension
+      bật
+  - kind: test
+    ref: supabase/tests/notification-marks.sql
+    note: AC-N05 server (chưa đăng nhập 42501, tham số sai 22023, opened chỉ tiến và không ở tương lai, read chỉ tiến, read_all
+      không đụng mục chờ xử lý và mục đổi sau mốc của máy, không đụng dòng người khác, gửi lại không đổi); AC-N09 (purge 30
+      ngày, mục chờ xử lý giữ lại, hết hạn thì thôi chờ; trần 200 do notify tự giữ, vượt mà không còn gì xoá được thì chấp
+      nhận vượt, purge hằng ngày áp trần); purge và trim không gọi được từ API
+- id: WBS-NTF-SYN-001
+  package: WBS-NTF-SYN-P01
+  title: Đồng bộ notifications xuống máy và đánh dấu lên server
+  description: 'Hộp thư đọc được offline, đánh dấu khi offline được tải lên khi có mạng mà không chặn hàng đợi khác. Tham
+    chiếu docs/product/features/notifications.md: N1, NTF-12, §7.2, AC-N08, AC-N14.'
+  workstream: SYNC
+  features: []
+  trace:
+    specs:
+    - docs/product/features/notifications.md
+  objective: Hộp thư đọc được offline, đánh dấu khi offline được tải lên khi có mạng mà không chặn hàng đợi khác.
+  scope:
+    in:
+    - Thêm notifications, notification_state vào publication, powersync/sync-rules.yaml (stream user_data theo recipient_id/owner_id)
+      và infrastructure/powersync/schema.ts
+    - Bảng cục bộ chỉ-chèn notification_marks (không đi xuống), connector tải lên qua apply_notification_marks, theo mẫu client_logs
+    - schema-parity.test.ts qua
+    out:
+    - Lớp dữ liệu và màn hình
+  deliverables:
+  - Code + test
+  depends_on:
+  - WBS-NTF-BE-001
+  - WBS-NTF-BE-002
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - AC-N08, AC-N14 có test
+  - Không tăng số "thay đổi chờ" của người dùng vì đánh dấu
+  test_scenarios:
+  - kind: positive
+    scenario: Đánh dấu khi offline được tải lên khi có mạng; trạng thái đổi về máy.
+  - kind: negative
+    scenario: 'Bảng ngoài publication hoặc sync rules lệch với schema.ts: parity test fail.'
+  - kind: edge
+    scenario: 'Tải lên lỗi: giữ trong hàng đợi, không mất đánh dấu, không chặn upload khác.'
+  status: VERIFIED_DONE
+  notes: 'Giai đoạn 13.1. Tham chiếu: N1, NTF-12, §7.2, AC-N08, AC-N14. Sync rules phải được dán và deploy tay trên PowerSync
+    Cloud (powersync/sync-rules.yaml, docs/runbooks/powersync-setup.md) cùng lúc áp migration lên Supabase; chưa kiểm
+    trên instance thật (EXT-POWERSYNC-INSTANCE chưa có), phần ghi đánh dấu cục bộ là DATA-001.'
+  evidence:
+  - kind: file
+    ref: supabase/migrations/20261123030000_notification_publication.sql
+    note: notifications và notification_state vào publication powersync
+  - kind: file
+    ref: powersync/sync-rules.yaml
+    note: 'stream user_data: notifications theo recipient_id, notification_state theo owner_id (id = owner_id)'
+  - kind: file
+    ref: apps/web/src/infrastructure/powersync/schema.ts
+    note: notifications, notification_state (chỉ đọc, thêm vào READ_ONLY_TABLES) và notification_marks chỉ-chèn
+  - kind: file
+    ref: apps/web/src/infrastructure/powersync/supabase-connector.ts
+    note: gom notification_marks trong transaction, gửi theo lô 500 qua apply_notification_marks; lỗi vĩnh viễn thì bỏ lô,
+      offline hoặc lỗi token thì giữ hàng đợi
+  - kind: file
+    ref: apps/web/src/infrastructure/powersync/sql/count-pending-uploads.sql
+    note: đánh dấu không làm tăng số thay đổi chờ
+  - kind: test
+    ref: apps/web/src/infrastructure/powersync/schema-parity.contract.test.ts
+    note: 'AC-N14: publication = schema client = sync rules (42 bảng), hai bảng chỉ-chèn'
+  - kind: test
+    ref: apps/web/src/infrastructure/powersync/supabase-connector.test.ts
+    note: 'AC-N08 phần tải lên: một RPC mỗi transaction, tách lô 500, không tính vào báo cáo, lỗi vĩnh viễn thì bỏ lô, offline/token
+      thì giữ hàng đợi'
+  - kind: test
+    ref: apps/web/src/infrastructure/powersync/upload-plan.test.ts
+    note: notification_marks chỉ nhận INSERT; notifications và notification_state không bao giờ tải lên
+- id: WBS-NTF-DATA-001
+  package: WBS-NTF-DATA-P01
+  title: Lớp dữ liệu hộp thư phía client
+  description: 'Đọc danh sách, đếm huy hiệu, nhóm Cần xử lý/Mới/Trước đó và ghi đánh dấu từ DB trên máy. Tham chiếu docs/product/features/notifications.md:
+    N3, N4, N6, NTF-05, NTF-06, §3.'
+  workstream: DATA
+  features: []
+  trace:
+    specs:
+    - docs/product/features/notifications.md
+  objective: Đọc danh sách, đếm huy hiệu, nhóm Cần xử lý/Mới/Trước đó và ghi đánh dấu từ DB trên máy.
+  scope:
+    in:
+    - 'features/notifications: domain thuần (nhóm hiển thị, tính huy hiệu, chưa thấy = updated_at sau last_opened_at), SQL
+      đóng gói và repository, hook'
+    - Ghi đánh dấu vào notification_marks
+    - Export qua index.ts, không import vào feature khác
+    out:
+    - Màn hình (UI-001..004)
+  deliverables:
+  - Code + test
+  depends_on:
+  - WBS-NTF-SYN-001
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - Test domain và repository qua
+  - Huy hiệu chỉ đếm loại tính huy hiệu và chưa thấy, có trần 9+
+  - Không SQL viết thẳng trong TypeScript
+  test_scenarios:
+  - kind: positive
+    scenario: Danh sách chia đúng ba nhóm, mục gộp có số đếm, huy hiệu đúng.
+  - kind: negative
+    scenario: Mục chưa xong cần xử lý không bị đánh dấu đọc bởi "đọc tất cả".
+  - kind: edge
+    scenario: Hộp thư rỗng; 200 dòng; dòng thuộc loại chưa biết (loại mới hơn app) vẫn hiện bằng câu chữ chung.
+  status: VERIFIED_DONE
+  notes: 'Giai đoạn 13.1. Tham chiếu: N3, N4, N6, NTF-05, NTF-06, §3. Chưa có màn hình dùng hook (UI-001..004); hộp thư chưa
+    có dữ liệu thật tới khi sync rules được deploy và migration áp lên Supabase.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/notifications/domain/inbox.ts
+    note: 'domain thuần: toInboxItems (cờ 0/1, payload hỏng không giấu dòng, giờ hỏng thành epoch), groupInbox (Cần xử lý
+      / Chưa đọc / Trước đó trong một lượt), filterByCategory, badgeCount (loại tính huy hiệu, chưa đọc, đổi sau lần mở),
+      capBadge (9+), lastOpenedAt, LocalMarks'
+  - kind: file
+    ref: apps/web/src/features/notifications/data/inbox-repository.ts
+    note: readInbox và recordMark (xếp một đánh dấu vào notification_marks) qua SQL đóng gói trong data/sql
+  - kind: file
+    ref: apps/web/src/features/notifications/hooks/use-inbox.ts
+    note: 'useInbox: đọc sống từ DB cục bộ, áp đánh dấu cục bộ ngay (store zustand tạm), open/read/readAll ghi store rồi xếp
+      đánh dấu'
+  - kind: test
+    ref: apps/web/src/features/notifications/domain/inbox.test.ts
+    note: nhóm, huy hiệu, 9+, đánh dấu cục bộ (đọc tất cả không đụng mục chờ xử lý và mục đổi sau mốc), payload và giờ hỏng
+  - kind: test
+    ref: apps/web/src/features/notifications/data/inbox-repository.test.ts
+    note: đọc theo thứ tự mới nhất trước, mốc lần mở, xếp đánh dấu vào bảng chỉ-chèn
+  - kind: test
+    ref: apps/web/src/features/notifications/hooks/use-inbox.test.tsx
+    note: ba nhóm, mở hộp thư xoá huy hiệu ngay và xếp một đánh dấu, đọc một dòng, đọc tất cả, dòng mới từ đồng bộ
+- id: WBS-NTF-DATA-002
+  package: WBS-NTF-DATA-P01
+  title: Cài đặt nhóm thông báo notifications.categories
+  description: 'Đọc và ghi cài đặt bật/tắt theo nhóm, đồng bộ giữa các máy. Tham chiếu docs/product/features/notifications.md: N7, NTF-09,
+    §6.'
+  workstream: DATA
+  features: []
+  trace:
+    specs:
+    - docs/product/features/notifications.md
+  objective: Đọc và ghi cài đặt bật/tắt theo nhóm, đồng bộ giữa các máy.
+  scope:
+    in:
+    - Khoá notifications.categories trong user_preferences, Zod và SQL cùng lúc
+    - Mặc định mọi nhóm bật; nhóm Quản trị chỉ cho admin/editor
+    out:
+    - Màn cài đặt (UI-003)
+  deliverables:
+  - Code + test
+  depends_on:
+  - WBS-NTF-DATA-001
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: S
+  acceptance:
+  - Test parse và ghi qua
+  - Đổi cài đặt chỉ áp cho sự kiện về sau
+  test_scenarios:
+  - kind: positive
+    scenario: Tắt nhóm Lớp lưu và đồng bộ sang máy khác.
+  - kind: negative
+    scenario: Giá trị sai cấu trúc bị từ chối bởi Zod và SQL.
+  status: VERIFIED_DONE
+  notes: 'Giai đoạn 13.1. Tham chiếu: N7, NTF-09, §6. Phía server notify chỉ đọc value -> nhóm = false nên không cần ràng
+    buộc SQL thêm (đã kiểm ở supabase/tests/notifications.sql, AC-N07). Công tắc trên giao diện là UI-003.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/preferences/domain/preferences.ts
+    note: khoá notifications.categories (map nhóm → bật/tắt, mặc định {}, giá trị sai cấu trúc về mặc định, nhóm lạ giữ nguyên)
+      trong DEFINITIONS và preferenceValues
+  - kind: file
+    ref: apps/web/src/features/notifications/domain/category-setting.ts
+    note: settingCategories (nhóm Quản trị chỉ cho nhân sự), isCategoryEnabled, withCategory (chỉ lưu nhóm đã tắt), danh sách
+      loại bắt buộc, isNotificationDelivered cùng luật với notify
+  - kind: test
+    ref: apps/web/src/features/preferences/data/preferences-repository.test.ts
+    note: mặc định {}, các giá trị sai cấu trúc, lưu và đọc lại
+  - kind: test
+    ref: apps/web/src/features/notifications/domain/category-setting.test.ts
+    note: nhóm theo vai, bật tắt, giữ nhóm lạ, loại bắt buộc luôn tới
+  - kind: test
+    ref: apps/web/src/features/notifications/domain/kind-catalogue.integration.test.ts
+    note: 'danh mục loại trong SQL (notification_kind_info) khớp app: 29 loại, nhóm đã biết, cùng tập loại bắt buộc'
+- id: WBS-NTF-QA-001
+  package: WBS-NTF-QA-P01
+  title: 'Kiểm chứng 13.1: nền hộp thư'
+  description: 'Chứng minh nền đúng trước khi gắn sự kiện. Tham chiếu docs/product/features/notifications.md: AC-N01, AC-N02, AC-N04, AC-N05,
+    AC-N08, AC-N09, AC-N14.'
+  workstream: QA
+  features: []
+  trace:
+    specs:
+    - docs/product/features/notifications.md
+  objective: Chứng minh nền đúng trước khi gắn sự kiện.
+  scope:
+    in:
+    - Test ma trận quyền (đọc chéo giữa hai người, admin không đọc được), gộp, dọn, parity
+    - pnpm test:db và gate một lần trên commit cuối
+    out:
+    - Sự kiện nghiệp vụ
+  deliverables:
+  - Bộ kiểm chứng + báo cáo
+  depends_on:
+  - WBS-NTF-BE-001
+  - WBS-NTF-BE-002
+  - WBS-NTF-SYN-001
+  - WBS-NTF-DATA-001
+  - WBS-NTF-DATA-002
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - AC-N01, AC-N02, AC-N04, AC-N05 (server), AC-N08, AC-N09, AC-N14 có bằng chứng
+  - Báo cáo ghi rõ phần đã kiểm và chưa kiểm
+  test_scenarios:
+  - kind: positive
+    scenario: Mọi AC của giai đoạn có test và bằng chứng.
+  - kind: negative
+    scenario: 'AC thiếu bằng chứng: QA chưa xong.'
+  status: VERIFIED_DONE
+  notes: 'Giai đoạn 13.1. Tham chiếu: AC-N01, AC-N02, AC-N04, AC-N05, AC-N08, AC-N09, AC-N14. Đã chạy pnpm test:db (qua) và
+    test notifications, powersync, preferences (613 test qua) trên main sau PR #416. Chưa kiểm được: đồng bộ thật qua PowerSync
+    Cloud (sync rules chưa deploy, chưa có instance) và lịch pg_cron hằng ngày; ghi ở SYN-001 và BE-002.'
+  evidence:
+  - kind: file
+    ref: supabase/migrations/20261123020000_notification_marks_purge.sql
+    note: 'phần được kiểm chứng: bảng, hàm ghi, đánh dấu, dọn (cùng 20261123010000 và 20261123030000)'
+  - kind: test
+    ref: supabase/tests/notifications.sql
+    note: AC-N01 (client không gọi notify/resolve, không ghi trực tiếp), AC-N02 (đọc chéo giữa hai người, admin không đọc
+      được), AC-N04 phần gộp, AC-N07
+  - kind: test
+    ref: supabase/tests/notification-marks.sql
+    note: AC-N05 phía server (opened/read/read_all, chỉ tiến, không đụng mục chờ xử lý, không đụng dòng người khác) và AC-N09
+      (dọn 30 ngày, trần 200, mục chờ xử lý giữ lại)
+  - kind: test
+    ref: apps/web/src/infrastructure/powersync/schema-parity.contract.test.ts
+    note: 'AC-N14: publication = schema client = sync rules, 42 bảng, hai bảng chỉ-chèn'
+  - kind: test
+    ref: apps/web/src/infrastructure/powersync/supabase-connector.test.ts
+    note: 'AC-N08 phần tải lên: một RPC mỗi transaction, lô 500, không chặn hàng đợi, không tính vào số thay đổi chờ'
+  - kind: test
+    ref: apps/web/src/features/notifications/hooks/use-inbox.test.tsx
+    note: 'AC-N08 phần đọc: hộp thư đọc từ DB cục bộ không cần mạng, đánh dấu hiện ngay và xếp hàng đợi'
+  - kind: test
+    ref: apps/web/src/features/notifications/domain/kind-catalogue.integration.test.ts
+    note: danh mục loại trong SQL khớp app
+- id: WBS-NTF-BE-003
+  package: WBS-NTF-BE-P02
+  title: 'Sự kiện bài giao: bài mới, đổi, thu hồi'
+  description: 'Học viên được báo khi có bài giao mới, khi bài đổi hạn/đối tượng hoặc bị thu hồi. Tham chiếu docs/product/features/notifications.md:
+    N1, §4.1, AC-N03.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/notifications.md
+  objective: Học viên được báo khi có bài giao mới, khi bài đổi hạn/đối tượng hoặc bị thu hồi.
+  scope:
+    in:
+    - notify trong create_class_assignment, apply_class_assignment_targets/set_class_assignment_targets, revoke_class_assignment
+    - Học viên vào lớp sau nhận bài còn mở (E22) cũng được báo, qua các RPC vào lớp
+    - class.assignment_new gộp theo lớp; một dòng cho mỗi học viên được nhận bài
+    out:
+    - Bài sắp hết hạn (BE-006)
+  deliverables:
+  - Migration + test SQL
+  depends_on:
+  - WBS-NTF-BE-001
+  - WBS-EDU-BE-005
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - AC-N03 có test
+  - RPC bị rollback thì không có thông báo
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: Giao bài cho lớp 30 học viên tạo đúng 30 dòng, mỗi người một dòng.
+  - kind: negative
+    scenario: 'Bài giao riêng cho một số học viên: chỉ những người đó nhận; học viên đã rời lớp không nhận.'
+  - kind: edge
+    scenario: 'Giao rồi thu hồi trong cùng lúc: dòng cũ không còn gắn hành động.'
+  status: VERIFIED_DONE
+  notes: 'Giai đoạn 13.2. Tham chiếu: N1, §4.1, AC-N03. Làm bằng trigger trên các bảng sự kiện thay vì sửa các RPC EDU dài:
+    mọi đường tạo, thu hồi, đổi đối tượng cùng đi qua một chỗ và cùng transaction. Bài giao không có RPC đổi hạn hoặc giờ
+    mở nên chưa có thông báo đổi hạn.'
+  evidence:
+  - kind: file
+    ref: supabase/migrations/20261123040000_notification_assignment_events.sql
+    note: trigger trên class_assignments (insert cả lớp, revoked_at), class_assignment_targets (thêm, đóng kỳ) và class_member_periods
+      (học viên vào lớp sau, E22); payload chỉ có id, tên lớp, tên đề, chế độ, hạn; gộp theo lớp bằng dedupe_key assignment_new:<lớp>
+  - kind: test
+    ref: supabase/tests/notification-assignment-events.sql
+    note: AC-N03 (giao bài cho lớp tạo đúng một dòng mỗi học viên, không cho giáo viên hay người ngoài), gộp (N5) và dòng
+      mới khi đã đọc, bài giao riêng chỉ báo người trong đối tượng và báo người bị bớt, thu hồi báo một lần, vào lớp sau chỉ
+      nhận bài còn mở, nhóm Lớp tắt thì im, RPC lỗi không để lại thông báo, payload không có e-mail hay tên người
+- id: WBS-NTF-BE-004
+  package: WBS-NTF-BE-P02
+  title: 'Sự kiện lượt làm: chờ duyệt, đã quyết định, bị bớt khỏi lớp'
+  description: 'Giáo viên biết lượt cần duyệt, học viên biết kết quả duyệt và việc bị bớt khỏi lớp; mục duyệt xong chuyển
+    sang đã xử lý. Tham chiếu docs/product/features/notifications.md: N2, N6, NTF-08, §4.1, AC-N06, AC-N07.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/notifications.md
+  objective: Giáo viên biết lượt cần duyệt, học viên biết kết quả duyệt và việc bị bớt khỏi lớp; mục duyệt xong chuyển sang
+    đã xử lý.
+  scope:
+    in:
+    - notify cho giáo viên khi lượt thành pending_verification (gộp theo bài giao), resolve khi decide_pending_attempt
+    - notify cho học viên khi lượt được tính, không tính, thành personal kèm lý do
+    - class.removed (loại bắt buộc) trong remove_class_member
+    out:
+    - Học viên nộp bài, vào lớp (BE-010)
+  deliverables:
+  - Migration + test SQL
+  depends_on:
+  - WBS-NTF-BE-001
+  - WBS-EDU-BE-007
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - AC-N06 có test (cả ở hộp thư của giáo viên khác của lớp)
+  - class.removed vẫn tạo khi nhóm Lớp đã tắt
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: Lượt chờ xác minh tạo thông báo cho giáo viên; duyệt xong mục ở hộp thư của mọi giáo viên lớp chuyển đã xử lý.
+  - kind: negative
+    scenario: Học viên không nhận thông báo của lượt người khác.
+  - kind: edge
+    scenario: 'Nhiều lượt chờ trong cùng bài: gộp một dòng có số đếm.'
+  status: VERIFIED_DONE
+  notes: 'Giai đoạn 13.2. Tham chiếu: N2, N6, NTF-08, §4.1, AC-N06, AC-N07. Làm bằng trigger trên exam_attempts và class_members
+    (như BE-003). Dòng chờ duyệt trỏ tới bài giao (ref assignment_pending), không trỏ một lượt, vì một dòng gộp nhiều lượt.'
+  evidence:
+  - kind: file
+    ref: supabase/migrations/20261123050000_notification_attempt_events.sql
+    note: 'class_teacher_user_ids (cùng luật is_class_teacher cho người bất kỳ); trigger exam_attempts: class.attempt_pending
+      cho mọi giáo viên của lớp (gộp theo bài giao, mang số lượt còn chờ), class.attempt_decided cho học viên khi giáo viên
+      quyết hoặc lượt đến thành personal kèm lý do, resolve khi hết lượt chờ; trigger class_members: class.removed khi bị
+      người khác bớt khỏi lớp'
+  - kind: test
+    ref: supabase/tests/notification-attempt-events.sql
+    note: AC-N06 (duyệt xong thì dòng của cả hai giáo viên chuyển đã xử lý, chỉ khi hết lượt chờ), gộp và số lượt chờ cập
+      nhật, học viên được báo kết quả (qua decide_pending_attempt thật), ghi chú của giáo viên không vào payload, personal
+      kèm lý do, lưu lại cùng trạng thái không báo thêm, class.removed qua remove_class_member kể cả khi nhóm Lớp đã tắt (AC-N07)
+      và tự rời lớp không báo, quyết định bị từ chối không để lại thông báo
+- id: WBS-NTF-BE-005
+  package: WBS-NTF-BE-P02
+  title: 'Sự kiện trung tâm: thêm, đổi quyền, xoá, đình chỉ trung tâm'
+  description: 'Giáo viên và hiệu trưởng được báo các thay đổi tư cách và quyền trong trung tâm. Tham chiếu docs/product/features/notifications.md:
+    N12, §4.2, AC-N07.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/notifications.md
+  objective: Giáo viên và hiệu trưởng được báo các thay đổi tư cách và quyền trong trung tâm.
+  scope:
+    in:
+    - 'org.added (org_add_teacher, N12: giữ luật thêm thẳng), org.rights_changed (org_set_member_rights), org.removed (org_remove_member,
+      end_org_membership), org.status_changed (admin_set_org_status)'
+    - Bốn loại đều bắt buộc, không tắt được
+    out:
+    - Đình chỉ giảng dạy và sao chép (13.5)
+    - Đổi org_add_teacher thành lời mời
+  deliverables:
+  - Migration + test SQL
+  depends_on:
+  - WBS-NTF-BE-001
+  - WBS-EDU-BE-020
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - AC-N07 có test (loại bắt buộc vẫn tạo khi tắt nhóm Trung tâm)
+  - org_add_teacher không đổi hành vi
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: Được thêm vào trung tâm tạo org.added cho giáo viên.
+  - kind: negative
+    scenario: Thành viên trung tâm khác không nhận thông báo.
+  - kind: edge
+    scenario: 'Thêm người đã là thành viên (on conflict do nothing): không tạo thông báo trùng.'
+  status: VERIFIED_DONE
+  notes: 'Giai đoạn 13.2. Tham chiếu: N12, §4.2, AC-N07. Chủ sở hữu mới do admin_transfer_org_owner không nhận org.added (chỉ
+    giáo viên); chuyển quyền hiệu trưởng thuộc BE-011.'
+  evidence:
+  - kind: file
+    ref: supabase/migrations/20261123060000_notification_org_events.sql
+    note: 'trigger trên org_members (thêm giáo viên, đổi quyền kho đề/tạo lớp, xoá) và organizations (đổi status): org.added,
+      org.rights_changed, org.removed, org.status_changed; tự rời và xoá do cascade từ tài khoản hay trung tâm không báo (và
+      không làm hỏng việc xoá)'
+  - kind: test
+    ref: supabase/tests/notification-org-events.sql
+    note: AC-N07 (loại bắt buộc vẫn tới khi nhóm Trung tâm tắt); org_add_teacher giữ nguyên hành vi thêm thẳng (N12) và thêm
+      lại không báo trùng; đặt lại cùng quyền không báo; đình chỉ và mở lại báo mọi thành viên, đặt lại cùng trạng thái không
+      báo; org_remove_member báo, org_leave không báo; xoá tài khoản và xoá trung tâm vẫn chạy và không báo
+- id: WBS-NTF-QA-002
+  package: WBS-NTF-QA-P02
+  title: 'Kiểm chứng 13.2: sự kiện lớp và trung tâm P0'
+  description: 'Chứng minh mỗi sự kiện phát đúng người, đúng lúc, đúng gộp và đúng xử lý. Tham chiếu docs/product/features/notifications.md:
+    AC-N03, AC-N06, AC-N07, AC-N11.'
+  workstream: QA
+  features: []
+  trace:
+    specs:
+    - docs/product/features/notifications.md
+  objective: Chứng minh mỗi sự kiện phát đúng người, đúng lúc, đúng gộp và đúng xử lý.
+  scope:
+    in:
+    - Test SQL cho từng loại và test âm; kiểm payload không chứa e-mail hay điểm người khác
+    - pnpm test:db
+    out:
+    - Giao diện
+  deliverables:
+  - Bộ kiểm chứng + báo cáo
+  depends_on:
+  - WBS-NTF-BE-003
+  - WBS-NTF-BE-004
+  - WBS-NTF-BE-005
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - AC-N03, AC-N06, AC-N07, AC-N11 có bằng chứng
+  test_scenarios:
+  - kind: positive
+    scenario: Mọi loại P0 của giai đoạn có test.
+  - kind: negative
+    scenario: 'Payload chứa e-mail hoặc điểm người khác: test fail.'
+  status: VERIFIED_DONE
+  notes: 'Giai đoạn 13.2. Tham chiếu: AC-N03, AC-N06, AC-N07, AC-N11. AC-N11 kiểm bằng trigger guard trong cả ba file test:
+    mọi dòng do sự kiện ghi vào đều bị từ chối nếu payload có "@" hay khoá email, phone, score, total_score, level, answer,
+    answers; đã thử chủ động (đổi tên trung tâm thành "a@b" thì test fail đúng chỗ). Test đối với lớp 30 học viên thay bằng
+    lớp nhỏ (số lượng không đổi bản chất, mỗi người một dòng).'
+  evidence:
+  - kind: file
+    ref: supabase/migrations/20261123060000_notification_org_events.sql
+    note: 'các migration được kiểm chứng: 20261123040000 (bài giao), 20261123050000 (lượt làm, bị bớt khỏi lớp), 20261123060000
+      (trung tâm)'
+  - kind: test
+    ref: supabase/tests/notification-assignment-events.sql
+    note: 'AC-N03 (30 học viên → 30 dòng ở mức nhỏ hơn: đúng một dòng mỗi học viên, không cho giáo viên và người ngoài), AC-N07
+      (nhóm Lớp tắt), AC-N11 (guard payload trong test)'
+  - kind: test
+    ref: supabase/tests/notification-attempt-events.sql
+    note: AC-N06 (duyệt xong, dòng của mọi giáo viên chuyển đã xử lý; lượt quyết định bởi RPC thật), AC-N07 (class.removed
+      vẫn tới khi nhóm Lớp tắt), AC-N11
+  - kind: test
+    ref: supabase/tests/notification-org-events.sql
+    note: AC-N07 (loại bắt buộc vẫn tới khi nhóm Trung tâm tắt), AC-N11, cascade xoá tài khoản và trung tâm không bị chặn
+- id: WBS-NTF-UI-001
+  package: WBS-NTF-UI-P03
+  title: 'Màn hộp thư: danh sách, lọc theo nhóm, đánh dấu tất cả đã đọc'
+  description: 'Người dùng xem được lịch sử thông báo, tách Cần xử lý, Mới, Trước đó, và mở được màn gốc. Tham chiếu docs/product/features/notifications.md:
+    N3, N6, §8, AC-N05, AC-N10, AC-N13.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/product/features/notifications.md
+  objective: Người dùng xem được lịch sử thông báo, tách Cần xử lý, Mới, Trước đó, và mở được màn gốc.
+  scope:
+    in:
+    - 'Quy trình thiết kế đầy đủ trước khi sửa features/: tra nguồn (có hộp thông báo kiểu Facebook), DISCOVERY, BRIEF, 6
+      concept, cổng chất lượng, chủ dự án chọn hướng'
+    - Đăng ký đối tượng, màn, state, hành động vào docs/screens/*.yaml và sinh lại screen-registry.md trước
+      khi viết code
+    - 'Trạng thái: đang tải, rỗng, lỗi, offline, mục đã xử lý, nhóm đã tắt, Nội dung không còn'
+    - 360 px và Full HD 1920 px, vùng chạm ≥ 44 px, một hành động chính mỗi vùng, token và primitive shadcn
+    out:
+    - Vị trí điểm vào (UI-002)
+    - Cài đặt (UI-003)
+  deliverables:
+  - Code + test
+  depends_on:
+  - WBS-NTF-DATA-001
+  - WBS-NTF-UI-004
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: L
+  acceptance:
+  - Chủ dự án duyệt UX gate
+  - AC-N05, AC-N13 có ảnh app thật đã xem
+  - Màn lọt khung 360 px không phải cuộn qua bãi nút
+  test_scenarios:
+  - kind: positive
+    scenario: 'Mở hộp thư: huy hiệu về 0, mục vẫn chưa đọc; bấm mục thì đã đọc và mở màn gốc.'
+  - kind: negative
+    scenario: 'Mục có nguồn đã xoá: hiện Nội dung không còn, không lộ dữ liệu.'
+  - kind: edge
+    scenario: Offline; danh sách rất dài; mục gộp có số đếm lớn.
+  status: PARTIAL
+  evidence:
+  - {kind: file, ref: docs/archive/ui-redesign/explorations/notifications/DECISION.md, note: 'nguồn đã tra (Lucian #074, #242, #305, #273, #091 kèm ảnh), 6 concept M1-M3 D1-D3, chọn M1 + D2, QUALITY.md và QA.md đạt cổng (M1 87/86, D2 88/87)'}
+  - {kind: file, ref: apps/web/src/features/notifications/screens/notifications-screen.tsx, note: 'màn hộp thư: ba phần, lọc nhóm, "⋯", Nội dung không còn, offline; hai trình bày theo useFormFactor'}
+  - {kind: test, ref: apps/web/src/features/notifications/screens/notifications-screen.test.tsx, note: 'đánh dấu đã thấy đúng một lần dù render nhiều lần (chặn vòng lặp vô hạn), ba phần theo thứ tự, mở mục đã đọc và đi tới nguồn, Nội dung không còn, lọc nhóm, tải/rỗng, quay lại'}
+  - {kind: commit, ref: b9cb7665, note: 'ảnh app thật 360 px, cùng desktop-inbox.png (1920 px), phone-gone, phone-filtered-empty, phone-empty-offline (ảnh `docs/archive/ui-redesign/explorations/notifications/runtime/phone-inbox.png` đã gỡ khỏi main theo QĐ-7, bước 26.14; còn trong commit này)'}
+  notes: 'Giai đoạn 13.3. Tham chiếu: N3, N6, §8, AC-N05, AC-N10, AC-N13. Làm 2026-11-25 theo quy trình thiết kế đầy đủ; chủ dự án giao quyền chọn hướng nên agent chọn M1 + D2. Giữ PARTIAL vì chưa có chủ dự án duyệt UX gate (tiêu chí chấp nhận đầu tiên) và e2e đang tắt.'
+- id: WBS-NTF-UI-002
+  package: WBS-NTF-UI-P03
+  title: Điểm vào hộp thư và huy hiệu
+  description: 'Người dùng thấy huy hiệu chưa thấy và vào được hộp thư theo luật shell hiện có. Tham chiếu docs/product/features/notifications.md:
+    N4, N14, §8, AC-N13.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/product/features/notifications.md
+  objective: Người dùng thấy huy hiệu chưa thấy và vào được hộp thư theo luật shell hiện có.
+  scope:
+    in:
+    - 'Chọn vị trí điểm vào (N14) trong quy trình thiết kế: chuông, tab hay trang con, tôn trọng luật chip đồng bộ và số nút
+      ở khung điện thoại'
+    - Huy hiệu đếm loại tính huy hiệu, trần 9+
+    out:
+    - Màn hộp thư (UI-001)
+  deliverables:
+  - Code + test
+  depends_on:
+  - WBS-NTF-UI-001
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: S
+  acceptance:
+  - AC-N13 có ảnh 360 px và 1920 px đã xem
+  - Không thêm hơn một hàng hành động chính ở khung điện thoại
+  test_scenarios:
+  - kind: positive
+    scenario: 'Có thông báo chưa thấy: huy hiệu hiện đúng số; mở hộp thư thì về 0.'
+  - kind: negative
+    scenario: 'Không có thông báo: không hiện huy hiệu.'
+  status: PARTIAL
+  evidence:
+  - {kind: file, ref: apps/web/src/app/shell/notification-bell.tsx, note: 'chuông kèm huy hiệu cạnh chip đồng bộ ở hàng tiêu đề (điện thoại) và cạnh chip ở danh sách bộ thẻ; mục "Thông báo" kèm số chưa xem trong sidebar (desktop)'}
+  - {kind: test, ref: apps/web/src/features/notifications/ui/notification-row.test.tsx, note: 'tên chuông mang số chưa xem, trần 9+, không huy hiệu khi không có'}
+  - {kind: commit, ref: b9cb7665, note: 'ảnh app thật 360 px, cùng desktop-home-sidebar.png (1920 px) (ảnh `docs/archive/ui-redesign/explorations/notifications/runtime/phone-home-bell.png` đã gỡ khỏi main theo QĐ-7, bước 26.14; còn trong commit này)'}
+  notes: 'Giai đoạn 13.3. Tham chiếu: N4, N14, §8, AC-N13. Làm 2026-11-25 (N14: không thêm tab; chuông cạnh chip trên điện thoại, mục sidebar trên desktop). Giữ PARTIAL vì phụ thuộc UI-001 còn PARTIAL và chưa có chủ dự án duyệt UX gate.'
+- id: WBS-NTF-UI-003
+  package: WBS-NTF-UI-P03
+  title: Nhóm cài đặt Thông báo
+  description: 'Người dùng bật/tắt từng nhóm thông báo và biết loại nào luôn được gửi. Tham chiếu docs/product/features/notifications.md: N7,
+    §6, AC-N07, AC-N13.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/product/features/notifications.md
+  objective: Người dùng bật/tắt từng nhóm thông báo và biết loại nào luôn được gửi.
+  scope:
+    in:
+    - Công tắc Lớp, Trung tâm, Đề thi, Coin và Premium, Học tập; nhóm Quản trị cho admin/editor
+    - Dòng nói loại về quyền và tư cách thành viên luôn được gửi
+    - Giữ cài đặt nhắc ôn nguyên vẹn, đặt cạnh
+    out:
+    - Thay đổi cơ chế nhắc ôn
+  deliverables:
+  - Code + test
+  depends_on:
+  - WBS-NTF-DATA-002
+  - WBS-NTF-UI-001
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: S
+  acceptance:
+  - AC-N07, AC-N13 có bằng chứng
+  test_scenarios:
+  - kind: positive
+    scenario: Tắt một nhóm lưu và áp cho sự kiện về sau.
+  - kind: negative
+    scenario: Không có công tắc nào cho loại bắt buộc.
+  status: PARTIAL
+  evidence:
+  - {kind: file, ref: apps/web/src/features/notifications/ui/notification-settings.tsx, note: 'nhóm "Thông báo" trong Cài đặt: công tắc từng nhóm (Quản trị cho admin/editor), dòng loại bắt buộc luôn được gửi, nhắc ôn đặt riêng'}
+  - {kind: test, ref: apps/web/src/features/notifications/ui/notification-settings.test.tsx, note: 'một công tắc mỗi nhóm, mặc định bật, bấm báo giá trị mới, nhóm Quản trị cho staff, không công tắc cho loại bắt buộc'}
+  - {kind: commit, ref: b9cb7665, note: 'ảnh app thật 360 px, cùng desktop-settings.png; app thật lưu notifications.categories và đọc lại đúng (ảnh `docs/archive/ui-redesign/explorations/notifications/runtime/phone-settings.png` đã gỡ khỏi main theo QĐ-7, bước 26.14; còn trong commit này)'}
+  notes: 'Giai đoạn 13.3. Tham chiếu: N7, §6, AC-N07, AC-N13. Làm 2026-11-25 theo mẫu nhóm cài đặt có sẵn. Giữ PARTIAL vì phụ thuộc UI-001 còn PARTIAL và chưa có chủ dự án duyệt UX gate.'
+- id: WBS-NTF-UI-004
+  package: WBS-NTF-UI-P03
+  title: Câu chữ theo loại và deep link theo tham chiếu
+  description: 'Mỗi loại có câu chữ vi/en đủ số nhiều và mở đúng màn gốc. Tham chiếu docs/product/features/notifications.md: N8, NTF-04, AC-N10,
+    AC-N12.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/product/features/notifications.md
+  objective: Mỗi loại có câu chữ vi/en đủ số nhiều và mở đúng màn gốc.
+  scope:
+    in:
+    - Bản đồ kind → chuỗi qua useT() trong l10n/messages (vi nguồn, en đủ khoá), payload chỉ cung cấp id và số đếm
+    - Bản đồ ref_kind → route; nguồn không còn thì trạng thái Nội dung không còn
+    out:
+    - Màn hộp thư
+  deliverables:
+  - Code + test
+  depends_on:
+  - WBS-NTF-BE-001
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - AC-N10, AC-N12 có test
+  - messages.test.ts qua; không có câu chữ lưu trong DB
+  test_scenarios:
+  - kind: positive
+    scenario: Mọi loại P0 có câu chữ vi và en, số nhiều đúng.
+  - kind: negative
+    scenario: Loại chưa biết (app cũ) hiện câu chữ chung, không crash.
+  status: VERIFIED_DONE
+  notes: 'Giai đoạn 13.3. Tham chiếu: N8, NTF-04, AC-N10, AC-N12. Phần hiện "Nội dung không còn" khi mở mục (AC-N10 trọn vẹn)
+    làm ở UI-001; ở đây có câu chữ và đích rỗng (kind none). Loại chưa có điểm phát vẫn có câu chữ dựa trên tên payload dự
+    kiến (change, phase, status…); chỉnh lại khi BE-006..015 chốt payload.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/l10n/messages/notifications.ts
+    note: một câu vi/en cho mỗi loại (29) cùng tên nhóm, "Nội dung này không còn", câu chung cho loại lạ; số nhiều và select
+      theo payload
+  - kind: file
+    ref: apps/web/src/features/notifications/domain/notification-view.ts
+    note: KIND_MESSAGES (kiểu ép mỗi loại có id câu chữ), describeNotification (count từ số sự kiện gộp, giá trị từ payload,
+      thiếu thì rỗng/0, sai kiểu bị bỏ), notificationTarget (đích không phụ thuộc router; mất id hay nơi không còn thì không
+      mở gì)
+  - kind: test
+    ref: apps/web/src/features/notifications/domain/notification-view.test.ts
+    note: 'AC-N12: mọi loại có câu ở cả vi và en, định dạng không lỗi ICU với payload đầy đủ và payload thiếu, số nhiều đúng,
+      chọn câu theo payload; đích mở của từng loại'
+  - kind: test
+    ref: apps/web/src/l10n/messages.test.ts
+    note: khoá không nằm ở hai vùng, en đủ khoá, không câu rỗng
+  - kind: test
+    ref: apps/web/src/features/notifications/domain/kind-catalogue.integration.test.ts
+    note: tập loại có câu chữ khớp danh mục SQL
+- id: WBS-NTF-QA-003
+  package: WBS-NTF-QA-P03
+  title: 'Kiểm chứng 13.3: màn hộp thư, huy hiệu, cài đặt'
+  description: 'Chứng minh giao diện và luồng đúng bằng tương tác thật và ảnh đã xem. Tham chiếu docs/product/features/notifications.md: AC-N05,
+    AC-N08, AC-N10, AC-N12, AC-N13.'
+  workstream: QA
+  features: []
+  trace:
+    specs:
+    - docs/product/features/notifications.md
+  objective: Chứng minh giao diện và luồng đúng bằng tương tác thật và ảnh đã xem.
+  scope:
+    in:
+    - Ảnh app thật 360 px và 1920 px, đo vùng chạm, axe; e2e đang tắt nên ghi rõ
+    - UX gate do chủ dự án duyệt; pnpm gate một lần trên commit cuối
+    out:
+    - Sự kiện nghiệp vụ
+  deliverables:
+  - Bộ kiểm chứng + báo cáo
+  depends_on:
+  - WBS-NTF-UI-001
+  - WBS-NTF-UI-002
+  - WBS-NTF-UI-003
+  - WBS-NTF-UI-004
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - AC-N05, AC-N08, AC-N10, AC-N12, AC-N13 có bằng chứng
+  test_scenarios:
+  - kind: positive
+    scenario: Mọi AC của giai đoạn có bằng chứng.
+  - kind: negative
+    scenario: 'AC thiếu bằng chứng: QA chưa xong.'
+  status: PARTIAL
+  evidence:
+  - {kind: commit, ref: b9cb7665, note: 'ảnh app thật đã xem: điện thoại 360 px và desktop 1920 px (sáng và tối), cài đặt, trạng thái rỗng và offline (ảnh `docs/archive/ui-redesign/explorations/notifications/runtime/desktop-inbox.png` đã gỡ khỏi main theo QĐ-7, bước 26.14; còn trong commit này)'}
+  - {kind: test, ref: apps/web/src/features/notifications/screens/notifications-screen.test.tsx, note: 'AC-N05, AC-N10 ở mức đơn vị; axe WCAG 2.1 AA sạch trên màn hộp thư và cài đặt chạy trên bản build thật (spec tạm, đã xoá)'}
+  notes: 'Giai đoạn 13.3. Tham chiếu: AC-N05, AC-N08, AC-N10, AC-N12, AC-N13. Kiểm trên app thật 2026-11-25: AC-N05 (mở là đã thấy, bấm là đã đọc, đánh dấu tất cả không đọc mục cần xử lý), AC-N10 (Nội dung không còn), AC-N12 (vi và en có đủ khoá, test messages), AC-N13 (360 và 1920 px, axe sạch). Chưa đủ: AC-N08 (đánh dấu khi offline tải lên khi có mạng) chưa kiểm trên thiết bị; UX gate chờ chủ dự án; e2e đang tắt.'
+- id: WBS-NTF-BE-006
+  package: WBS-NTF-BE-P04
+  title: Job theo giờ emit_due_notifications và bài sắp hết hạn, quá hạn
+  description: 'Có cơ chế phát thông báo không do hành động nào gây ra, bắt đầu bằng bài giao sắp hết hạn và quá hạn. Tham
+    chiếu docs/product/features/notifications.md: N11, §7.3, §4.1.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/notifications.md
+  objective: Có cơ chế phát thông báo không do hành động nào gây ra, bắt đầu bằng bài giao sắp hết hạn và quá hạn.
+  scope:
+    in:
+    - emit_due_notifications idempotent theo dedupe_key (ví dụ assignment:<id>:due24h), cửa sổ 15 phút, ngưỡng đọc từ app_settings
+    - 'class.assignment_due: 24 giờ trước hạn và sau hạn mà chưa làm (E31)'
+    - Lên lịch bằng pg_cron nếu extension bật; chưa bật thì loại theo giờ không phát và ghi rõ
+    out:
+    - Các loại theo giờ khác (BE-008, BE-012, BE-014)
+  deliverables:
+  - Migration + test SQL
+  depends_on:
+  - WBS-NTF-BE-001
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - 'AC-N15 phần bài giao có test: chạy job hai lần không tạo thông báo trùng'
+  - Báo cáo ghi rõ pg_cron đã bật hay chưa
+  - Thông báo không tạo cho học viên đã làm bài, đã rời lớp hoặc ngoài đối tượng bài giao
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: 'Bài hết hạn sau 20 giờ: học viên chưa làm nhận một thông báo sắp hết hạn.'
+  - kind: negative
+    scenario: 'Học viên đã nộp bài: không nhận; chạy job lần hai không tạo dòng mới.'
+  - kind: edge
+    scenario: 'Bài không có hạn: không phát.'
+  status: VERIFIED_DONE
+  soft_depends_on:
+  - EXT-SUPABASE-PG-CRON
+  notes: 'Cần pg_cron bật (EXT-SUPABASE-PG-CRON, việc của chủ dự án); sự kiện tức thì không phụ thuộc. Giai đoạn 13.4. Tham
+    chiếu: N11, §7.3, §4.1. Hàm đã kiểm trực tiếp với giờ giả; lịch chạy thật cần pg_cron bật (EXT-SUPABASE-PG-CRON, việc
+    của chủ dự án) nên chưa kiểm được việc tự chạy mỗi 15 phút.'
+  evidence:
+  - kind: file
+    ref: supabase/migrations/20261123070000_notification_due_job.sql
+    note: emit_due_notifications(p_now) idempotent theo dedupe_key (assignment_due:<phase>:<bài giao>), ngưỡng notifications.assignment_due_hours
+      (app_settings, mặc định 24), class.assignment_due phase soon/overdue cho học viên còn thuộc đối tượng bài giao và chưa
+      có lượt tính hay chờ duyệt, bỏ qua bài thu hồi, lớp lưu trữ, chưa mở, ngoài đối tượng; không gọi được từ API; lịch pg_cron
+      15 phút nếu extension bật
+  - kind: test
+    ref: supabase/tests/notification-due-job.sql
+    note: AC-N15 (chạy lại và chạy 15 phút sau không tạo trùng, dòng đã đọc cũng không tạo lại; thời gian trôi thì phát đúng
+      người đúng giai đoạn; cửa sổ đổi theo cài đặt; nhóm Lớp tắt không báo; client không gọi được), payload không có dữ liệu
+      cá nhân
+  - kind: test
+    ref: supabase/tests/admin-settings.sql
+    note: khoá cài đặt mới được tính (13 khoá)
+- id: WBS-NTF-BE-007
+  package: WBS-NTF-BE-P05
+  title: Lời mời vào lớp bằng e-mail (class.invite)
+  description: 'Học viên được mời bằng e-mail thấy lời mời trong hộp thư và xử lý ở màn nguồn. Tham chiếu docs/product/features/notifications.md:
+    E14, §4.1.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/notifications.md
+  objective: Học viên được mời bằng e-mail thấy lời mời trong hộp thư và xử lý ở màn nguồn.
+  scope:
+    in:
+    - notify khi lời mời e-mail cho tài khoản đã có được tạo; resolve khi nhận, từ chối, thu hồi, hết hạn
+    - Không lộ ai có tài khoản cho giáo viên (cùng một câu trả lời)
+    out:
+    - Edge Function class-invite (thuộc EDU)
+  deliverables:
+  - Migration + test SQL
+  depends_on:
+  - WBS-NTF-BE-001
+  - WBS-EDU-BE-027
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: S
+  acceptance:
+  - AC-N06 phần lời mời có test
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: 'Mời e-mail tài khoản có sẵn: học viên thấy mục Cần xử lý; nhận lời mời thì mục đã xử lý.'
+  - kind: negative
+    scenario: 'Thu hồi lời mời: mục chuyển đã xử lý, không còn hành động.'
+  status: PARTIAL
+  evidence:
+  - {kind: file, ref: supabase/migrations/20261125040000_create_class_invite_notifications.sql, note: 'trigger class_invites_notify: class.invite khi lời mời tới một tài khoản (tạo cho tài khoản, hoặc gắn sau khi đăng ký), xử lý xong khi nhận hoặc thu hồi, hết hạn theo expires_at'}
+  - {kind: test, ref: supabase/tests/sql/notification-class-invites.test.sql, note: 'tài khoản có sẵn thấy mục Cần xử lý, nhận thì đã xử lý, thu hồi thì đã xử lý và giáo viên không bị báo; địa chỉ chưa có tài khoản không báo ai tới khi gắn vào tài khoản; tôn trọng công tắc nhóm Lớp'}
+  notes: 'Giai đoạn 13.5. Tham chiếu: E14, §4.1. Phần thông báo xong và có test; giữ PARTIAL chỉ vì phụ thuộc cứng WBS-EDU-BE-027 còn PARTIAL (chưa deploy Edge Function, chưa kiểm inviteUserByEmail thật). Chưa có RPC từ chối lời mời (EDU chưa có): khi có thì resolve mục thông báo như thu hồi.'
+- id: WBS-NTF-BE-008
+  package: WBS-NTF-BE-P05
+  title: Sắp hết hạn sao chép sau khi rời trung tâm
+  description: 'Giáo viên đã rời còn được nhắc 7 ngày và 1 ngày trước khi hết quyền sao chép đề (30 ngày). Tham chiếu docs/product/features/notifications.md:
+    E26, §4.2.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/notifications.md
+  objective: Giáo viên đã rời còn được nhắc 7 ngày và 1 ngày trước khi hết quyền sao chép đề (30 ngày).
+  scope:
+    in:
+    - org.copy_expiring (bắt buộc) phát bởi job theo giờ từ org_copy_grants.expires_at
+    out:
+    - Quyền sao chép (thuộc EDU)
+  deliverables:
+  - Migration + test SQL
+  depends_on:
+  - WBS-NTF-BE-006
+  - WBS-EDU-BE-023
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: S
+  acceptance:
+  - 'Test với đồng hồ giả: đúng mốc, không trùng, không phát khi đã thu hồi sớm'
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: 'Còn 7 ngày: nhận một thông báo; còn 1 ngày: nhận một thông báo nữa.'
+  - kind: negative
+    scenario: 'Hiệu trưởng thu hồi sớm: không phát tiếp.'
+  status: NOT_STARTED
+  notes: 'Chờ WBS-EDU-BE-023. Giai đoạn 13.5. Tham chiếu: E26, §4.2.'
+- id: WBS-NTF-BE-009
+  package: WBS-NTF-BE-P05
+  title: Đình chỉ giảng dạy và khôi phục (org.teaching_suspended)
+  description: 'Giáo viên được báo khi bị đình chỉ giảng dạy hoặc được khôi phục. Tham chiếu docs/product/features/notifications.md: E38, §4.2.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/notifications.md
+  objective: Giáo viên được báo khi bị đình chỉ giảng dạy hoặc được khôi phục.
+  scope:
+    in:
+    - org.teaching_suspended (bắt buộc) trong RPC đình chỉ và khôi phục của EDU
+    out:
+    - Luật đình chỉ (thuộc EDU)
+  deliverables:
+  - Migration + test SQL
+  depends_on:
+  - WBS-NTF-BE-001
+  - WBS-EDU-BE-022
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: S
+  acceptance:
+  - 'Test: loại bắt buộc vẫn tạo khi nhóm Trung tâm tắt'
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: Đình chỉ tạo thông báo cho giáo viên; khôi phục tạo thông báo mới.
+  - kind: negative
+    scenario: Đình chỉ trung tâm khác không tạo thông báo.
+  status: PARTIAL
+  evidence:
+  - {kind: file, ref: supabase/migrations/20261125030000_create_org_teaching_notification.sql, note: 'trigger org_members_notify_teaching_suspended: đình chỉ hoặc khôi phục giảng dạy báo cho đúng giáo viên, payload change = suspended/restored'}
+  - {kind: test, ref: supabase/tests/sql/notification-teaching-suspended.test.sql, note: 'loại bắt buộc vẫn tạo khi nhóm Trung tâm tắt; lặp cùng trạng thái không báo; khôi phục tạo thông báo mới; trung tâm khác và đổi quyền/trạng thái trung tâm không tạo org.teaching_suspended'}
+  notes: 'Giai đoạn 13.5. Tham chiếu: E38, §4.2. Làm bằng trigger trên org_members (như các thông báo trung tâm khác) nên mọi đường đổi trạng thái đều được phủ; RPC của EDU là WBS-EDU-BE-022. Chữ vi/en và đích đến đã có ở WBS-NTF-UI-004 (khóa change). Phần thông báo xong và có test; giữ PARTIAL chỉ vì phụ thuộc cứng WBS-EDU-BE-022 còn PARTIAL (thiếu dòng quyền exam_version_access, chờ BE-021): lên VERIFIED_DONE khi EDU-BE-022 xong.'
+- id: WBS-NTF-BE-010
+  package: WBS-NTF-BE-P06
+  title: Sự kiện lớp mức P1
+  description: 'Giáo viên được báo học viên vào lớp, nộp bài, trả lời lời mời; học viên được báo kết quả, đổi cách tính điểm,
+    đổi mã lớp, lớp lưu trữ. Tham chiếu docs/product/features/notifications.md: N5, §4.1, AC-N04.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/notifications.md
+  objective: Giáo viên được báo học viên vào lớp, nộp bài, trả lời lời mời; học viên được báo kết quả, đổi cách tính điểm,
+    đổi mã lớp, lớp lưu trữ.
+  scope:
+    in:
+    - class.member_joined, class.invite_answered, class.attempt_submitted, class.result_ready, class.code_rotated gộp theo
+      lớp hoặc bài
+    - Nhóm Lớp, không tính huy hiệu
+    out:
+    - Lời mời e-mail (BE-007)
+  deliverables:
+  - Migration + test SQL
+  depends_on:
+  - WBS-NTF-BE-004
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: M
+  acceptance:
+  - 'AC-N04 có test: 12 lượt nộp trước khi đọc thành một dòng đếm 12'
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: 12 học viên nộp thì giáo viên thấy một dòng có số 12; đã đọc rồi có người nộp thì dòng mới.
+  - kind: negative
+    scenario: Học viên không nhận thông báo nộp bài của người khác.
+  status: PARTIAL
+  notes: 'Phần invite_answered chờ WBS-EDU-BE-027. Giai đoạn 13.6. Tham chiếu: N5, §4.1, AC-N04. 2026-11-25: class.invite_answered khi lời mời e-mail được NHẬN đã
+    xong (migration 20261125040000_create_class_invite_notifications.sql, test notification-class-invites.test.sql; vào lớp bằng
+    e-mail không còn báo class.member_joined). Còn thiếu: khi lời mời bị TỪ CHỐI (EDU chưa có RPC từ chối); task giữ PARTIAL tới khi đó. class.result_ready chỉ phát khi đổi cách
+    tính điểm vì lượt học viên tự thấy kết quả trên máy. Ba file test cũ được sửa cho khớp (giáo viên nay nhận member_joined
+    và attempt_submitted).'
+  evidence:
+  - kind: file
+    ref: supabase/migrations/20261123080000_notification_class_events.sql
+    note: 'trigger: class.member_joined (giáo viên của lớp, gộp theo lớp, bỏ qua học viên do giáo viên thêm), class.attempt_submitted
+      (giáo viên, gộp theo bài giao, chỉ lượt tính hoặc chờ duyệt, một lần mỗi lượt), class.result_ready change policy (học
+      viên có lượt tính khi đổi cách tính điểm), class.code_rotated change code (giáo viên khác, không có mã trong payload)
+      và change archived (học viên và giáo viên khác, không báo người làm)'
+  - kind: test
+    ref: supabase/tests/notification-class-events.sql
+    note: 'AC-N04 (gộp: hai học viên vào lớp thành một dòng đếm 2, đã đọc thì dòng mới; nộp bài gộp theo bài giao), người
+      nhận đúng, không báo người làm, payload không có mã lớp hay dữ liệu cá nhân, đổi cùng cách tính điểm hay lưu trữ lại
+      không báo'
+  - kind: file
+    ref: apps/web/src/l10n/messages/notifications.ts
+    note: câu class.result_ready có nhánh policy (vi và en)
+- id: WBS-NTF-BE-011
+  package: WBS-NTF-BE-P06
+  title: Sự kiện trung tâm mức P1
+  description: 'Hiệu trưởng và giáo viên được báo chuyển quyền hiệu trưởng và giáo viên rời cần tiếp quản lớp. Tham chiếu
+    docs/product/features/notifications.md: E17, §4.2.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/notifications.md
+  objective: Hiệu trưởng và giáo viên được báo chuyển quyền hiệu trưởng và giáo viên rời cần tiếp quản lớp.
+  scope:
+    in:
+    - org.owner_changed (admin_transfer_org_owner), org.teacher_left (gộp theo trung tâm)
+    out:
+    - Phân giáo viên tiếp quản (thuộc EDU)
+  deliverables:
+  - Migration + test SQL
+  depends_on:
+  - WBS-NTF-BE-005
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: S
+  acceptance:
+  - Test ma trận người nhận
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: 'Chuyển quyền: cả hiệu trưởng cũ và mới được báo.'
+  - kind: negative
+    scenario: Giáo viên thường không nhận org.teacher_left.
+  status: VERIFIED_DONE
+  notes: 'Giai đoạn 13.6. Tham chiếu: E17, §4.2. Dùng trigger trên org_members thay vì trên admin_audit_logs, nên chạy với
+    cả hai đường chuyển quyền (admin_transfer_org_owner và theo e-mail). Giáo viên bị hiệu trưởng xoá không tạo org.teacher_left
+    vì chính hiệu trưởng vừa làm.'
+  evidence:
+  - kind: file
+    ref: supabase/migrations/20261123090000_notification_org_events_p1.sql
+    note: 'trigger org_members: org.owner_changed (change new cho người thành hiệu trưởng khi đã có hiệu trưởng khác, former
+      cho người thôi làm hiệu trưởng; tạo trung tâm không tính); org.teacher_left cho các hiệu trưởng khi giáo viên tự rời
+      mà đang dạy một mình ít nhất một lớp (gộp theo trung tâm, mang số lớp cần người, cần xử lý); resolve khi mọi lớp chưa
+      lưu trữ của trung tâm đã có giáo viên (thêm giáo viên vào lớp hoặc lưu trữ lớp)'
+  - kind: test
+    ref: supabase/tests/notification-org-events-p1.sql
+    note: AC-N06 (dòng tiếp quản chuyển đã xử lý khi thêm giáo viên vào lớp, và chỉ khi lưu trữ hết lớp chưa có giáo viên);
+      chuyển cho người ngoài và cho giáo viên có sẵn qua admin_transfer_org_owner thật; tạo trung tâm không báo; giáo viên
+      không dạy lớp nào rời, hay bị hiệu trưởng xoá, không báo; payload không có dữ liệu cá nhân
+  - kind: file
+    ref: apps/web/src/l10n/messages/notifications.ts
+    note: câu org.owner_changed (new, former) và org.teacher_left (số lớp) vi và en
+- id: WBS-NTF-BE-012
+  package: WBS-NTF-BE-P06
+  title: Coin, Premium và vai trò
+  description: 'Người dùng được báo nạp/trừ coin, mua gói, Premium sắp hết và hết, được cấp/thu hồi vai trò. Tham chiếu docs/product/features/notifications.md:
+    COIN-01..53, E30, §4.4.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/notifications.md
+  objective: Người dùng được báo nạp/trừ coin, mua gói, Premium sắp hết và hết, được cấp/thu hồi vai trò.
+  scope:
+    in:
+    - wallet.adjusted (admin_adjust_coins), wallet.plan_bought (buy_coin_plan), wallet.premium_expiring (job theo giờ, 3 ngày
+      trước và khi hết), account.role_changed (bắt buộc, admin_grant_role/admin_revoke_role)
+    - Thông báo chỉ báo và trỏ tới sổ cái; không nhân đôi số liệu coin
+    out:
+    - Thanh toán thật
+    - Thưởng quảng cáo
+  deliverables:
+  - Migration + test SQL
+  depends_on:
+  - WBS-NTF-BE-001
+  - WBS-NTF-BE-006
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: M
+  acceptance:
+  - Test từng loại; nhóm Coin tắt không chặn account.role_changed
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: 'Admin nạp coin: người dùng nhận wallet.adjusted trỏ tới sổ cái.'
+  - kind: negative
+    scenario: Người dùng khác không nhận.
+  - kind: edge
+    scenario: 'Premium hết đúng lúc job chạy hai lần: một thông báo.'
+  status: VERIFIED_DONE
+  notes: 'Giai đoạn 13.6. Tham chiếu: COIN-01..53, E30, §4.4. Vai trò ghi thẳng bằng SQL (granted_by trống, như grant_super_admin)
+    không báo. Thông báo mua gói do chính người mua tạo (biên lai trong hộp thư), không đếm huy hiệu.'
+  evidence:
+  - kind: file
+    ref: supabase/migrations/20261123100000_notification_wallet_events.sql
+    note: trigger coin_transactions (wallet.adjusted với change và amount, không chép lý do của admin; wallet.plan_bought
+      với days hoặc lifetime), user_roles (account.role_changed, chỉ khi do một người cấp hoặc thu hồi, không báo người tự
+      làm cho mình, xoá tài khoản không báo), khối Premium trong emit_due_notifications (soon/ended theo notifications.premium_days,
+      khoá có giờ hết hạn nên gia hạn là một chu kỳ mới, gói vĩnh viễn và đã gia hạn thì im), danh mục loại giữ dedupe_key
+      cho wallet.premium_expiring
+  - kind: test
+    ref: supabase/tests/notification-wallet-events.sql
+    note: AC-N15 phần Premium (chạy lại không trùng, đúng giai đoạn, gia hạn là chu kỳ mới, cửa sổ đổi theo cài đặt); admin_adjust_coins
+      và buy_coin_plan thật (cùng request id chỉ một thông báo, mua bị từ chối không báo); admin_grant_role và admin_revoke_role
+      thật, loại bắt buộc vẫn tới khi nhóm Coin tắt (AC-N07); payload không có lý do hay dữ liệu cá nhân
+  - kind: test
+    ref: supabase/tests/admin-settings.sql
+    note: khoá notifications.premium_days được tính (14 khoá)
+  - kind: file
+    ref: apps/web/src/l10n/messages/notifications.ts
+    note: câu wallet.adjusted, wallet.plan_bought, account.role_changed (tên vai trò) vi và en
+- id: WBS-NTF-BE-013
+  package: WBS-NTF-BE-P06
+  title: Chia sẻ đề và ngừng xuất bản
+  description: 'Người nhận được báo khi đề được chia sẻ, bị thu hồi, mất quyền; giáo viên được báo đề đã giao bị ngừng xuất
+    bản. Tham chiếu docs/product/features/notifications.md: E25, E27, §4.3.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/notifications.md
+  objective: Người nhận được báo khi đề được chia sẻ, bị thu hồi, mất quyền; giáo viên được báo đề đã giao bị ngừng xuất bản.
+  scope:
+    in:
+    - exam.shared, exam.share_revoked (bắt buộc), exam.unpublished (editor_unpublish_exam)
+    out:
+    - Chia sẻ (thuộc EDU)
+  deliverables:
+  - Migration + test SQL
+  depends_on:
+  - WBS-NTF-BE-001
+  - WBS-EDU-BE-025
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: S
+  acceptance:
+  - Test người nhận và loại bắt buộc
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: 'Chia sẻ đề cho một người: người đó nhận exam.shared.'
+  - kind: negative
+    scenario: 'Thu hồi: exam.share_revoked vẫn tạo khi nhóm Đề thi tắt.'
+  status: NOT_STARTED
+  notes: 'Chờ WBS-EDU-BE-025. Giai đoạn 13.6. Tham chiếu: E25, E27, §4.3.'
+- id: WBS-NTF-QA-004
+  package: WBS-NTF-QA-P06
+  title: 'Kiểm chứng 13.6: sự kiện P1'
+  description: 'Chứng minh các loại P1 đúng người nhận, gộp, loại bắt buộc và riêng tư. Tham chiếu docs/product/features/notifications.md:
+    AC-N04, AC-N07, AC-N11.'
+  workstream: QA
+  features: []
+  trace:
+    specs:
+    - docs/product/features/notifications.md
+  objective: Chứng minh các loại P1 đúng người nhận, gộp, loại bắt buộc và riêng tư.
+  scope:
+    in:
+    - Test SQL ma trận người nhận cho các loại P1, kiểm payload
+    - pnpm test:db
+    out:
+    - Giao diện mới
+  deliverables:
+  - Bộ kiểm chứng + báo cáo
+  depends_on:
+  - WBS-NTF-BE-010
+  - WBS-NTF-BE-011
+  - WBS-NTF-BE-012
+  - WBS-NTF-BE-013
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: S
+  acceptance:
+  - AC-N04, AC-N07, AC-N11 có bằng chứng cho các loại P1
+  test_scenarios:
+  - kind: positive
+    scenario: Mọi loại P1 có test.
+  - kind: negative
+    scenario: 'Payload lộ dữ liệu người khác: test fail.'
+  status: NOT_STARTED
+  notes: 'Giai đoạn 13.6. Tham chiếu: AC-N04, AC-N07, AC-N11.'
+- id: WBS-NTF-BE-014
+  package: WBS-NTF-BE-P07
+  title: Streak sắp mất và đạt mốc
+  description: 'Người học được báo khi streak sắp mất hoặc đạt mốc. Tham chiếu docs/product/features/notifications.md: N11, §4.5.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/notifications.md
+  objective: Người học được báo khi streak sắp mất hoặc đạt mốc.
+  scope:
+    in:
+    - study.streak_risk phát bởi job theo giờ, theo ngày và múi giờ của người học
+    - Nhóm Học tập, không tính huy hiệu
+    out:
+    - Thay đổi luật streak
+  deliverables:
+  - Migration + test SQL
+  depends_on:
+  - WBS-NTF-BE-006
+  parallel:
+    eligible: true
+  priority: P2
+  complexity: M
+  acceptance:
+  - Chốt cách xác định múi giờ người học trước khi làm; test với đồng hồ giả
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: 'Chưa học hôm nay và còn ít giờ: nhận một thông báo.'
+  - kind: negative
+    scenario: 'Đã học hôm nay: không nhận.'
+  status: NOT_STARTED
+  notes: 'Cần quyết định múi giờ người học (server chưa lưu). Giai đoạn 13.7. Tham chiếu: N11, §4.5.'
+- id: WBS-NTF-BE-015
+  package: WBS-NTF-BE-P07
+  title: Hàng chờ của admin và editor
+  description: 'Admin và editor được báo hàng chờ duyệt, lỗi thiết bị tăng, media dọn lỗi. Tham chiếu docs/product/features/notifications.md:
+    §4.5.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/notifications.md
+  objective: Admin và editor được báo hàng chờ duyệt, lỗi thiết bị tăng, media dọn lỗi.
+  scope:
+    in:
+    - admin.queue gộp theo loại, từ các số đếm đã có ở admin_dashboard_stats và media_cleanup_tasks
+    - Nhóm Quản trị, chỉ người có vai trò tương ứng
+    out:
+    - Thay đổi dashboard
+  deliverables:
+  - Migration + test SQL
+  depends_on:
+  - WBS-NTF-BE-006
+  parallel:
+    eligible: true
+  priority: P2
+  complexity: S
+  acceptance:
+  - 'Test: người không có vai trò không nhận'
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: 'Có câu hỏi chờ duyệt: admin nhận một dòng gộp có số đếm.'
+  - kind: negative
+    scenario: Người học thường không nhận.
+  status: PARTIAL
+  notes: 'Giai đoạn 13.7. Tham chiếu: §4.5. Còn thiếu: lỗi thiết bị tăng (cần ngưỡng và kiểm theo giờ trên client_logs) và
+    media dọn lỗi (media_cleanup_tasks); đề nháp không đưa vào vì là việc soạn thường ngày. Cần chủ dự án chốt ngưỡng lỗi
+    thiết bị trước khi làm phần còn lại.'
+  evidence:
+  - kind: file
+    ref: supabase/migrations/20261123110000_notification_admin_queue.sql
+    note: 'trigger questions: câu hỏi hệ thống chuyển sang review báo mọi admin và super_admin (admin.queue, queue questions_in_review,
+      gộp khi chưa đọc, mang số câu đang chờ, số cập nhật khi một câu rời review); câu hỏi riêng của giáo viên và trung tâm
+      không vào hàng chờ'
+  - kind: test
+    ref: supabase/tests/notification-admin-queue.sql
+    note: người nhận đúng (admin, super_admin; không editor, không người thường), gộp và số đang chờ, dòng mới sau khi đã
+      đọc, câu hỏi riêng và lưu không đổi trạng thái không báo
+  - kind: file
+    ref: apps/web/src/features/notifications/domain/notification-view.ts
+    note: đích adminQueue và câu chữ vi/en cho hàng chờ duyệt câu hỏi
+- id: WBS-NTF-BE-016
+  package: WBS-NTF-BE-P08
+  title: Push khi app đóng (FCM/APNs)
+  description: 'Chuyển thông báo trong hộp thư tới thiết bị khi app đóng. Tham chiếu docs/product/features/notifications.md: N13.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/notifications.md
+  objective: Chuyển thông báo trong hộp thư tới thiết bị khi app đóng.
+  scope:
+    in:
+    - Bảng token thiết bị, Edge Function, chọn loại nào được push, liên kết cài đặt nhóm
+    out:
+    - Hộp thư và sự kiện (13.1–13.7)
+  deliverables:
+  - Migration + test SQL
+  depends_on:
+  - WBS-NTF-QA-003
+  parallel:
+    eligible: true
+  priority: P3
+  complexity: L
+  acceptance:
+  - Chủ dự án duyệt riêng trước khi bắt đầu
+  test_scenarios:
+  - kind: positive
+    scenario: Thông báo mới tới máy khi app đóng.
+  - kind: negative
+    scenario: 'Nhóm đã tắt: không push.'
+  status: DEFERRED
+  notes: 'Chưa lên kế hoạch; cần chủ dự án duyệt riêng (N13, docs/plans/reminder-wbs.md giai đoạn 2). Cần thiết bị Android/iOS (EXT-ANDROID-DEVICE,
+    EXT-IOS-DEVICE) để kiểm. Giai đoạn 13.8. Tham chiếu: N13.'

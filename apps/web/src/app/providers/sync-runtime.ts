@@ -1,0 +1,7 @@
+export { createPowerSyncDatabase } from '@/infrastructure/powersync/database'
+export { SupabaseConnector } from '@/infrastructure/powersync/supabase-connector'
+export { createUploadQueue } from '@/infrastructure/powersync/upload-queue'
+export { watchSyncSnapshot } from '@/infrastructure/powersync/sync-snapshot'
+export { readSyncReport } from '@/infrastructure/powersync/sync-report'
+export { REPORTED_TABLES } from '@/infrastructure/powersync/schema'
+export { hasUploadActivity } from '@/infrastructure/powersync/upload-tally'

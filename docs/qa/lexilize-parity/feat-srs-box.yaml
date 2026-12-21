@@ -1,0 +1,303 @@
+# Lexilize parity register (owner 2026-11-26). Mechanical columns (kind, arp_status, cited_in, marker) are
+# refreshed by `python3 -m qa_artifacts parity-sync`; review columns (nature, parity, issues, sb_reference,
+# note, reviewed) are written by the reviewer. Enums: docs/qa/methodology.md §2b.
+schema_version: 1
+feature: FEAT-SRS-BOX
+review_batch: QBATCH-05
+source: apk/lexilize/reconstruction/feature-packets/FEAT-SRS-BOX/rules.yaml
+rules:
+- id: BR-SRS-019
+  kind: state
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  marker: L
+  nature: BUSINESS
+  parity: MATCH
+  issues: []
+  sb_reference: business-rules §1.6 row "Đặt lại thống kê"
+  note: ''
+  reviewed: '2026-11-26 — ARP statement read in full; StudyBloom side: business-rules.md section named in sb_reference'
+- id: BR-SRS-020
+  kind: state
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  marker: L
+  nature: BUSINESS
+  parity: WRONG
+  issues:
+  - QISS-039
+  sb_reference: business-rules §1.6 "Học lại" paragraph
+  note: Lexilize resets game progress of every selected card; StudyBloom keeps the game progress of cards still in box 0.
+  reviewed: '2026-11-26 — ARP statement read in full; StudyBloom side: business-rules.md section named in sb_reference'
+- id: BR-SRS-021
+  kind: state
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  marker: L
+  nature: BUSINESS
+  parity: WRONG
+  issues:
+  - QISS-031
+  - QISS-040
+  sb_reference: business-rules §1.6 table + ⚠; §6b "Bộ ẩn"
+  note: 'Record part: list exclude clears game progress (StudyBloom proposal keeps it). Sub-category part: hide AND show of a deck restart game
+    progress and the due timer of every card below — not stated anywhere in StudyBloom.'
+  reviewed: '2026-11-26 — ARP statement read in full; StudyBloom side: business-rules.md section named in sb_reference'
+- id: BR-SRS-023
+  kind: calculation
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-SRS-024
+  kind: condition
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-SRS-025
+  kind: calculation
+  arp_status: verified
+  cited_in: []
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-SRS-026
+  kind: condition
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-SRS-035
+  kind: lifecycle
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-SRS-037
+  kind: side_effect
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  marker: LS
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-SRS-038
+  kind: lifecycle
+  arp_status: verified
+  cited_in: []
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-SRS-039
+  kind: lifecycle
+  arp_status: verified
+  cited_in: []
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-SRS-041
+  kind: transformation
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-SRS-049
+  kind: state
+  arp_status: verified
+  cited_in: []
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-SRS-044
+  kind: state
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  - docs/product/features/review-apk-parity.md
+  marker: L
+  nature: BUSINESS
+  parity: MATCH
+  issues: []
+  sb_reference: business-rules §1.6 row "Loại / bỏ loại 1 thẻ trong game hoặc màn sửa"; §2.4
+  note: ''
+  reviewed: '2026-11-26 — ARP statement read in full; StudyBloom side: business-rules.md section named in sb_reference'
+- id: BR-SRS-045
+  kind: state
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-SRS-052
+  kind: lifecycle
+  arp_status: verified
+  cited_in: []
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-SRS-046
+  kind: lifecycle
+  arp_status: verified
+  cited_in: []
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-SRS-047
+  kind: lifecycle
+  arp_status: verified
+  cited_in: []
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-SRS-048
+  kind: side_effect
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-SRS-051
+  kind: side_effect
+  arp_status: verified
+  cited_in: []
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-SRS-043
+  kind: condition
+  arp_status: verified
+  cited_in: []
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-SRS-055
+  kind: calculation
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-SRS-054
+  kind: condition
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-SRS-062
+  kind: condition
+  arp_status: verified
+  cited_in: []
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-SRS-063
+  kind: condition
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  marker: S
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''

@@ -1,0 +1,190 @@
+# Lexilize parity register (owner 2026-11-26). Mechanical columns (kind, arp_status, cited_in, marker) are
+# refreshed by `python3 -m qa_artifacts parity-sync`; review columns (nature, parity, issues, sb_reference,
+# note, reviewed) are written by the reviewer. Enums: docs/qa/methodology.md §2b.
+schema_version: 1
+feature: FEAT-GAME-SETTINGS
+review_batch: QBATCH-07
+source: apk/lexilize/reconstruction/feature-packets/FEAT-GAME-SETTINGS/rules.yaml
+rules:
+- id: BR-GSET-001
+  kind: config
+  arp_status: verified
+  cited_in: []
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-GSET-002
+  kind: condition
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  - docs/product/features/review-apk-parity.md
+  marker: LS
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-GSET-003
+  kind: lifecycle
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  - docs/product/features/review-apk-parity.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-GSET-004
+  kind: calculation
+  arp_status: verified
+  cited_in:
+  - docs/product/features/review-apk-parity.md
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-GSET-005
+  kind: transformation
+  arp_status: verified
+  cited_in:
+  - docs/product/features/review-apk-parity.md
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-GSET-006
+  kind: condition
+  arp_status: verified
+  cited_in:
+  - docs/product/features/review-apk-parity.md
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-GSET-007
+  kind: calculation
+  arp_status: verified
+  cited_in:
+  - docs/product/features/review-apk-parity.md
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-GSET-008
+  kind: calculation
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  - docs/product/features/review-apk-parity.md
+  marker: LS
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-GSET-009
+  kind: validation
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  - docs/product/features/review-apk-parity.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-GSET-010
+  kind: calculation
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  - docs/product/features/review-apk-parity.md
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-GSET-011
+  kind: side_effect
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-GSET-012
+  kind: transformation
+  arp_status: verified
+  cited_in: []
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-GSET-013
+  kind: config
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  - docs/product/features/review-apk-parity.md
+  marker: LS
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-GSET-014
+  kind: state
+  arp_status: verified
+  cited_in: []
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-GSET-015
+  kind: concurrency
+  arp_status: verified
+  cited_in: []
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''

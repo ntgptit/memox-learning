@@ -1,0 +1,241 @@
+# Lexilize parity register (owner 2026-11-26). Mechanical columns (kind, arp_status, cited_in, marker) are
+# refreshed by `python3 -m qa_artifacts parity-sync`; review columns (nature, parity, issues, sb_reference,
+# note, reviewed) are written by the reviewer. Enums: docs/qa/methodology.md §2b.
+schema_version: 1
+feature: FEAT-GAME-GUESSIT
+review_batch: QBATCH-04
+source: apk/lexilize/reconstruction/feature-packets/FEAT-GAME-GUESSIT/rules.yaml
+rules:
+- id: BR-GUES-001
+  kind: calculation
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  - docs/product/features/guess-apk-parity.md
+  marker: L
+  nature: BUSINESS
+  parity: WRONG
+  issues:
+  - QISS-034
+  sb_reference: business-rules §3.3 ⚠ (R2)
+  note: Lexilize options come only from the whole session set, n = min(S, 5); StudyBloom adds options from other decks.
+  reviewed: '2026-11-26 — ARP statement read in full; StudyBloom side: business-rules.md section named in sb_reference'
+- id: BR-GUES-002
+  kind: condition
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-GUES-003
+  kind: condition
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  - docs/product/features/guess-apk-parity.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-GUES-004
+  kind: transformation
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-GUES-005
+  kind: state
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  - docs/product/features/guess-apk-parity.md
+  - docs/product/features/study-progress-test-scenarios.md
+  marker: LS
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-GUES-006
+  kind: state
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  - docs/product/features/guess-apk-parity.md
+  - docs/product/features/review-replay-apk-parity.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-GUES-007
+  kind: state
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  - docs/product/features/guess-apk-parity.md
+  - docs/product/features/review-replay-apk-parity.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-GUES-008
+  kind: condition
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  - docs/product/features/guess-apk-parity.md
+  - docs/product/features/review-replay-apk-parity.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-GUES-009
+  kind: concurrency
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  - docs/product/features/guess-apk-parity.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-GUES-010
+  kind: condition
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  - docs/product/features/guess-apk-parity.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-GUES-011
+  kind: condition
+  arp_status: verified
+  cited_in: []
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-GUES-012
+  kind: condition
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  - docs/product/features/guess-apk-parity.md
+  - docs/product/features/review-replay-apk-parity.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-GUES-013
+  kind: state
+  arp_status: verified
+  cited_in:
+  - docs/product/features/guess-apk-parity.md
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-GUES-014
+  kind: side_effect
+  arp_status: verified
+  cited_in:
+  - docs/product/features/guess-apk-parity.md
+  - docs/product/features/review-replay-apk-parity.md
+  - docs/product/features/study-progress-test-scenarios.md
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-GUES-015
+  kind: transformation
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  - docs/product/features/guess-apk-parity.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-GUES-016
+  kind: condition
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  - docs/product/features/guess-apk-parity.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-GUES-017
+  kind: lifecycle
+  arp_status: verified
+  cited_in: []
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-GUES-018
+  kind: concurrency
+  arp_status: verified
+  cited_in:
+  - docs/product/features/guess-apk-parity.md
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''

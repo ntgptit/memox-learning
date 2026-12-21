@@ -1,0 +1,694 @@
+# Batch manifests (QA-206, §14). Canonical. Screens per batch were assigned by business object (modules.yaml) and,
+# for study and exam objects, by route/site; QBATCH-01 is the pilot. `actual` counts are computed by tools/qa-artifacts.
+schema_version: 1
+batches:
+- id: QBATCH-01
+  objective: 'PILOT — deck lifecycle management: create, sub-deck, edit, move, languages, hide/show, copy, reset, delete, isolation, offline'
+  priority: P0
+  modules:
+  - MOD-DECK
+  screens:
+  - SCR-C-DECK-COPY
+  - SCR-C-DECK-CREATE
+  - SCR-C-DECK-EDIT
+  - SCR-C-DECK-MENU
+  task_capabilities:
+  - WBS-DECK
+  - WBS-LANG
+  depends_on: []
+  estimate:
+    states: 27
+    actions: 25
+    test_cases: 47
+    scenarios: 14
+    method: test_cases = states + 0.8 × actions; scenarios = 0.3 × test_cases (master-test-plan §13)
+  status: READY_FOR_REVIEW
+  review_status: READY_FOR_REVIEW
+  coverage_status: PARTIALLY_COVERED
+  implementation_read: false
+  also_touches:
+  - SCR-C-DECK-LIST
+  - SCR-C-DECK-DETAIL
+  - SCR-C-DECK-LIST-DETAIL
+  - SCR-C-SEARCH
+  - SCR-C-CARD-NEW
+  - SCR-C-HOME
+  requirements_file: docs/qa/requirements/deck.yaml
+  scenarios_file: docs/qa/scenarios/deck.yaml
+  test_cases_dir: docs/qa/test-cases/deck
+  sources_read:
+  - docs/product/business-rules.md §6b, §6c, §1.1–1.3, §1.6, §2.3 (đọc)
+  - docs/product/project-brief.md (đọc toàn bộ)
+  - docs/archive/ui-redesign/specs/scr-c-deck-list.md (đọc toàn bộ)
+  - docs/archive/ui-redesign/specs/scr-c-deck-detail.md (đọc toàn bộ)
+  - docs/screens/screen-states.yaml, actions.yaml — mọi dòng của SCR-C-DECK-CREATE/EDIT/MENU/COPY/EXPORT/RELEARN/LIST-DETAIL (đọc
+    bằng script)
+  - docs/architecture/database/schema-baseline-22-tables.sql — bảng decks (đọc)
+  - docs/plans/wbs.md — WP 2.1–2.7, 5.11 (đọc dòng tìm được bằng rg)
+  - docs/implementation/wbs/tasks/decks.yaml — id/status/title/trace 87 task, WBS-DECK-DBC-001 đầy đủ (đọc bằng script)
+  - AGENTS.md (đọc toàn bộ)
+  documentation_issues:
+  - QISS-005
+  - QISS-006
+  - QISS-007
+  - QISS-008
+  - QISS-009
+  - QISS-010
+  - QISS-011
+  - QISS-012
+  - QISS-013
+  - QISS-014
+  - QISS-018
+  - QISS-020
+  - QISS-022
+  - QISS-025
+  - QISS-026
+  - QISS-028
+  gate:
+    1_sources_read: PASS
+    2_no_implementation: PASS
+    3_inventories_reconciled: PASS
+    4_categories_analysed: PASS
+    5_expected_grounded: PASS
+    6_validator_clean: PASS
+    7_issues_coverage_tracking: PASS
+    8_owner_review: PENDING
+- id: QBATCH-08
+  objective: Authentication, account, site choice, not found
+  priority: P0
+  modules:
+  - MOD-AUTH
+  screens:
+  - SCR-C-CHANGE-PASSWORD
+  - SCR-C-SETTINGS-ACCOUNT
+  - SCR-S-AUTH-CALLBACK
+  - SCR-S-AUTH-LAYOUT
+  - SCR-S-FORGOT
+  - SCR-S-LOGIN
+  - SCR-S-NOT-FOUND
+  - SCR-S-REGISTER
+  - SCR-S-RESET
+  - SCR-S-ROOT-REDIRECT
+  - SCR-S-SITE-CHOICE
+  task_capabilities:
+  - WBS-FND
+  depends_on: []
+  estimate:
+    states: 40
+    actions: 19
+    test_cases: 55
+    scenarios: 16
+    method: test_cases = states + 0.8 × actions; scenarios = 0.3 × test_cases (master-test-plan §13)
+  status: NOT_STARTED
+  review_status: NOT_REVIEWED
+  coverage_status: NOT_COVERED
+  implementation_read: false
+- id: QBATCH-09
+  objective: App shell, navigation, sync status, PWA install/update
+  priority: P0
+  modules:
+  - MOD-SHELL
+  screens:
+  - SCR-C-SHELL
+  - SCR-C-SYNC-POPOVER
+  - SCR-S-PWA-INSTALL
+  - SCR-S-PWA-UPDATE
+  - SCR-S-STALE-BUILD
+  task_capabilities:
+  - WBS-FND
+  - WBS-INT
+  - WBS-REL
+  - WBS-VIS
+  depends_on:
+  - QBATCH-08
+  estimate:
+    states: 17
+    actions: 9
+    test_cases: 24
+    scenarios: 7
+    method: test_cases = states + 0.8 × actions; scenarios = 0.3 × test_cases (master-test-plan §13)
+  status: NOT_STARTED
+  review_status: NOT_REVIEWED
+  coverage_status: NOT_COVERED
+  implementation_read: false
+- id: QBATCH-02
+  objective: 'Deck list and deck page: study entry per deck/root, counts, filters, sort, multi-select, relearn, export, import'
+  priority: P0
+  modules:
+  - MOD-DECK
+  screens:
+  - SCR-C-DECK-DETAIL
+  - SCR-C-DECK-EXPORT
+  - SCR-C-DECK-FILTER
+  - SCR-C-DECK-LIST
+  - SCR-C-DECK-LIST-DETAIL
+  - SCR-C-DECK-RELEARN
+  - SCR-C-IMPORT
+  task_capabilities:
+  - WBS-DECK
+  - WBS-LANG
+  depends_on:
+  - QBATCH-01
+  estimate:
+    states: 63
+    actions: 48
+    test_cases: 101
+    scenarios: 30
+    method: test_cases = states + 0.8 × actions; scenarios = 0.3 × test_cases (master-test-plan §13)
+  status: NOT_STARTED
+  review_status: NOT_REVIEWED
+  coverage_status: NOT_COVERED
+  implementation_read: false
+- id: QBATCH-03
+  objective: 'Cards: editor, duplicates, search, exclude, move/copy/bulk'
+  priority: P0
+  modules:
+  - MOD-CARD
+  screens:
+  - SCR-C-CARD-EDIT
+  - SCR-C-CARD-MOVE
+  - SCR-C-CARD-NEW
+  - SCR-C-CARD-RELEARN
+  - SCR-C-CARD-TRANSFER
+  - SCR-C-SEARCH
+  - SCR-C-STUDY-CARD-EDIT
+  - SCR-C-UNSAVED-GUARD
+  task_capabilities:
+  - WBS-CARD
+  depends_on:
+  - QBATCH-01
+  estimate:
+    states: 42
+    actions: 25
+    test_cases: 62
+    scenarios: 19
+    method: test_cases = states + 0.8 × actions; scenarios = 0.3 × test_cases (master-test-plan §13)
+  status: NOT_STARTED
+  review_status: NOT_REVIEWED
+  coverage_status: NOT_COVERED
+  implementation_read: false
+- id: QBATCH-04
+  objective: 'Learn new: window, 5 games, promotion to box 1, resume snapshot, multi-tab/device'
+  authority_note: 'Expected results from the Lexilize ARP (DOC-042, DOC-037) for SRS and study modes, owner 2026-11-26; read QISS-029..038 first.'
+  priority: P0
+  modules:
+  - MOD-STUDY
+  screens:
+  - SCR-C-GAME-FILL
+  - SCR-C-GAME-GUESS
+  - SCR-C-GAME-MATCH
+  - SCR-C-GAME-RECALL
+  - SCR-C-LEARN
+  - SCR-C-LEARN-COMPLETE
+  task_capabilities:
+  - WBS-STUDY
+  - WBS-RND
+  - WBS-SRS
+  depends_on:
+  - QBATCH-03
+  estimate:
+    states: 30
+    actions: 22
+    test_cases: 48
+    scenarios: 14
+    method: test_cases = states + 0.8 × actions; scenarios = 0.3 × test_cases (master-test-plan §13)
+  status: NOT_STARTED
+  review_status: NOT_REVIEWED
+  coverage_status: NOT_COVERED
+  implementation_read: false
+- id: QBATCH-05
+  objective: Review modes (review, early review, check, single game), auto play, speech
+  authority_note: 'Expected results from the Lexilize ARP (DOC-042, DOC-037) for SRS and study modes, owner 2026-11-26; read QISS-029..038 first.'
+  priority: P0
+  modules:
+  - MOD-STUDY
+  screens:
+  - SCR-C-AUTOPLAY
+  - SCR-C-REVIEW
+  - SCR-C-REVIEW-COMPLETE
+  - SCR-C-REVIEW-GAME-PICKER
+  - SCR-C-SESSION-RESUME
+  - SCR-C-SPEECH-PROBLEM
+  task_capabilities:
+  - WBS-STUDY
+  - WBS-RND
+  - WBS-SRS
+  - WBS-AUDIO
+  depends_on:
+  - QBATCH-04
+  estimate:
+    states: 25
+    actions: 19
+    test_cases: 40
+    scenarios: 12
+    method: test_cases = states + 0.8 × actions; scenarios = 0.3 × test_cases (master-test-plan §13)
+  status: NOT_STARTED
+  review_status: NOT_REVIEWED
+  coverage_status: NOT_COVERED
+  implementation_read: false
+- id: QBATCH-06
+  objective: Home, Today, statistics, streak, help
+  priority: P1
+  modules:
+  - MOD-PROGRESS
+  screens:
+  - SCR-C-HELP
+  - SCR-C-HOME
+  - SCR-C-STATS
+  - SCR-C-STREAK
+  - SCR-C-TODAY
+  task_capabilities:
+  - WBS-STAT
+  depends_on:
+  - QBATCH-05
+  estimate:
+    states: 31
+    actions: 17
+    test_cases: 45
+    scenarios: 14
+    method: test_cases = states + 0.8 × actions; scenarios = 0.3 × test_cases (master-test-plan §13)
+  status: NOT_STARTED
+  review_status: NOT_REVIEWED
+  coverage_status: NOT_COVERED
+  implementation_read: false
+- id: QBATCH-07
+  objective: Learner settings (learning, review/SRS intervals, reminders, practice, audio, cards, appearance)
+  authority_note: 'Expected results from the Lexilize ARP (DOC-042, DOC-037) for SRS and study modes, owner 2026-11-26; read QISS-029..038 first.'
+  priority: P1
+  modules:
+  - MOD-SETTINGS
+  screens:
+  - SCR-C-CARD-FONT
+  - SCR-C-MENU
+  - SCR-C-SETTINGS
+  - SCR-C-SETTINGS-APPEARANCE
+  - SCR-C-SETTINGS-AUDIO
+  - SCR-C-SETTINGS-CARDS
+  - SCR-C-SETTINGS-INPUT
+  - SCR-C-SETTINGS-LEARNING
+  - SCR-C-SETTINGS-PRACTICE
+  - SCR-C-SETTINGS-REMINDERS
+  - SCR-C-SETTINGS-REVIEW
+  - SCR-C-SRS-INTERVALS
+  task_capabilities:
+  - WBS-SRS
+  - WBS-STUDY
+  - WBS-AUDIO
+  depends_on:
+  - QBATCH-05
+  estimate:
+    states: 28
+    actions: 19
+    test_cases: 43
+    scenarios: 13
+    method: test_cases = states + 0.8 × actions; scenarios = 0.3 × test_cases (master-test-plan §13)
+  status: NOT_STARTED
+  review_status: NOT_REVIEWED
+  coverage_status: NOT_COVERED
+  implementation_read: false
+- id: QBATCH-13
+  objective: 'Admin system: dashboard, users, roles, logs, audit, settings, premium plans'
+  priority: P0
+  modules:
+  - MOD-ADMIN
+  screens:
+  - SCR-A-TABLE-FILTERS
+  - SCR-A-TABLE-ROW-VIEW
+  - SCR-A-AUDIT
+  - SCR-A-CATALOGUE
+  - SCR-A-CATALOGUE-ENTRY-DIALOG
+  - SCR-A-CATALOGUE-GENDERS-DIALOG
+  - SCR-A-CATALOGUE-LANGUAGE-DIALOG
+  - SCR-A-CATALOGUE-MEDIA-RULE-DELETE
+  - SCR-A-CATALOGUE-MEDIA-RULE-DIALOG
+  - SCR-A-COIN-PLANS
+  - SCR-A-COIN-PLAN-DELETE
+  - SCR-A-DASHBOARD
+  - SCR-A-LOGS
+  - SCR-A-LOG-ISSUES
+  - SCR-A-ROLES
+  - SCR-A-ROLE-FORM
+  - SCR-A-SETTINGS
+  - SCR-A-SETTINGS-DETAILS-DIALOG
+  - SCR-A-SHELL
+  - SCR-A-USER
+  - SCR-A-USER-DEACTIVATE
+  - SCR-A-USER-DELETE
+  - SCR-A-USER-PREMIUM-GRANT
+  - SCR-A-USER-PREMIUM-REVOKE
+  - SCR-A-USERS
+  task_capabilities: []
+  depends_on:
+  - QBATCH-08
+  estimate:
+    states: 70
+    actions: 50
+    test_cases: 110
+    scenarios: 33
+    method: test_cases = states + 0.8 × actions; scenarios = 0.3 × test_cases (master-test-plan §13)
+  status: NOT_STARTED
+  review_status: NOT_REVIEWED
+  coverage_status: NOT_COVERED
+  implementation_read: false
+- id: QBATCH-10
+  objective: Curated library (learner) and admin content (decks, tags, sources, media)
+  priority: P1
+  modules:
+  - MOD-CONTENT
+  screens:
+  - SCR-A-CONTENT
+  - SCR-A-CONTENT-DECKS
+  - SCR-A-CONTENT-MEDIA
+  - SCR-A-CONTENT-SOURCES
+  - SCR-A-CONTENT-TAGS
+  - SCR-A-CURATED-CARD-FORM
+  - SCR-A-CURATED-DECK
+  - SCR-A-CURATED-DECK-FORM
+  - SCR-A-CURATED-IMPORT
+  - SCR-A-CURATED-TREE-IMPORT
+  - SCR-A-MEDIA-UPLOAD
+  - SCR-A-SOURCE-FORM
+  - SCR-A-TAG-FORM
+  - SCR-C-CURATED-LIBRARY
+  - SCR-C-CURATED-PREVIEW
+  task_capabilities: []
+  depends_on:
+  - QBATCH-01
+  - QBATCH-13
+  estimate:
+    states: 82
+    actions: 39
+    test_cases: 113
+    scenarios: 34
+    method: test_cases = states + 0.8 × actions; scenarios = 0.3 × test_cases (master-test-plan §13)
+  status: NOT_STARTED
+  review_status: NOT_REVIEWED
+  coverage_status: NOT_COVERED
+  implementation_read: false
+- id: QBATCH-11a
+  objective: 'Exam taking (learner): hub, list, detail, attempt, result, review, history'
+  priority: P0
+  modules:
+  - MOD-EXAM
+  screens:
+  - SCR-C-EXAM-ARENA
+  - SCR-C-EXAM-ATTEMPT
+  - SCR-C-EXAM-COACH
+  - SCR-C-EXAM-DETAIL
+  - SCR-C-EXAM-DOWNLOAD
+  - SCR-C-EXAM-DRILL
+  - SCR-C-EXAM-HISTORY
+  - SCR-C-EXAM-HUB
+  - SCR-C-EXAM-LIST
+  - SCR-C-EXAM-LISTENING-LAB
+  - SCR-C-EXAM-MISTAKES
+  - SCR-C-EXAM-NOTE
+  - SCR-C-EXAM-OPEN
+  - SCR-C-EXAM-PALETTE
+  - SCR-C-EXAM-PLACEMENT
+  - SCR-C-EXAM-REPORT
+  - SCR-C-EXAM-RESULT
+  - SCR-C-EXAM-REVIEW
+  - SCR-C-EXAM-SPRINT
+  - SCR-C-EXAM-START
+  - SCR-C-EXAM-TAB-HISTORY
+  - SCR-C-EXAM-TAB-OVERVIEW
+  - SCR-C-EXAM-TAB-WORDS
+  - SCR-C-EXAM-TARGET
+  - SCR-C-EXAM-WRITING
+  - SCR-C-TEACH-CLASS-HEATMAP
+  task_capabilities: []
+  depends_on:
+  - QBATCH-08
+  estimate:
+    states: 72
+    actions: 44
+    test_cases: 107
+    scenarios: 32
+    method: test_cases = states + 0.8 × actions; scenarios = 0.3 × test_cases (master-test-plan §13)
+  status: NOT_STARTED
+  review_status: NOT_REVIEWED
+  coverage_status: NOT_COVERED
+  implementation_read: false
+- id: QBATCH-11b
+  objective: Exam authoring and trials in the admin site
+  priority: P1
+  modules:
+  - MOD-EXAM
+  screens:
+  - SCR-A-ANSWER-KEY
+  - SCR-A-EXAM
+  - SCR-A-EXAM-FORMATS
+  - SCR-A-EXAM-FRAME-DELETE
+  - SCR-A-EXAM-FRAME-STATUS
+  - SCR-A-EXAM-FRAMES
+  - SCR-A-EXAM-INFO
+  - SCR-A-EXAM-REPORT
+  - SCR-A-EXAM-REVIEW
+  - SCR-A-EXAM-VOCABULARY
+  - SCR-A-EXAMS
+  - SCR-A-EXAMS-DELETE
+  - SCR-A-EXAMS-RESTORE
+  - SCR-A-GROUP-TEMPLATES
+  - SCR-A-GROUP-TEMPLATES-STRUCTURE
+  - SCR-A-IMAGE-MATCH
+  - SCR-A-NEW-EXAM
+  - SCR-A-QUESTION
+  - SCR-A-QUESTION-GROUP
+  - SCR-A-TRIAL-ATTEMPT
+  - SCR-A-TRIAL-RESULT
+  - SCR-A-TRIAL-REVIEW
+  - SCR-A-TRIALS
+  task_capabilities: []
+  depends_on:
+  - QBATCH-11a
+  - QBATCH-13
+  estimate:
+    states: 120
+    actions: 71
+    test_cases: 177
+    scenarios: 53
+    method: test_cases = states + 0.8 × actions; scenarios = 0.3 × test_cases (master-test-plan §13)
+  status: NOT_STARTED
+  review_status: NOT_REVIEWED
+  coverage_status: NOT_COVERED
+  implementation_read: false
+- id: QBATCH-12
+  objective: Classes, assignments, organisations (learner, teacher, admin)
+  priority: P0
+  modules:
+  - MOD-EDU
+  screens:
+  - SCR-A-ORG
+  - SCR-A-ORG-OWNER
+  - SCR-A-ORG-RENAME
+  - SCR-A-ORGS
+  - SCR-C-ASSIGN-EXAM
+  - SCR-C-ASSIGNMENT-RESULTS
+  - SCR-C-CLASS-NAME
+  - SCR-C-DECIDE-ATTEMPT
+  - SCR-C-EDIT-TARGETS
+  - SCR-C-INVITE-LINKS
+  - SCR-C-JOIN-CLASS
+  - SCR-C-JOIN-LINK
+  - SCR-C-MY-CLASS
+  - SCR-C-MY-CLASSES
+  - SCR-C-TEACH-CLASS
+  - SCR-C-TEACH-CLASSES
+  task_capabilities:
+  - WBS-EDU
+  depends_on:
+  - QBATCH-11a
+  estimate:
+    states: 95
+    actions: 44
+    test_cases: 130
+    scenarios: 39
+    method: test_cases = states + 0.8 × actions; scenarios = 0.3 × test_cases (master-test-plan §13)
+  status: NOT_STARTED
+  review_status: NOT_REVIEWED
+  coverage_status: NOT_COVERED
+  implementation_read: false
+- id: QBATCH-11c
+  objective: Teacher exams and trials in the learner site
+  priority: P1
+  modules:
+  - MOD-EXAM
+  screens:
+  - SCR-C-NEW-EXAM
+  - SCR-C-TEACH-ANSWER-KEY
+  - SCR-C-TEACH-EXAM
+  - SCR-C-TEACH-EXAM-INFO
+  - SCR-C-TEACH-EXAM-REVIEW
+  - SCR-C-TEACH-EXAMS
+  - SCR-C-TEACH-QUESTION
+  - SCR-C-TEACH-QUESTION-GROUP
+  - SCR-C-TEACH-TRIAL-ATTEMPT
+  - SCR-C-TEACH-TRIAL-RESULT
+  - SCR-C-TEACH-TRIAL-REVIEW
+  - SCR-C-TEACH-TRIALS
+  task_capabilities: []
+  depends_on:
+  - QBATCH-11b
+  - QBATCH-12
+  estimate:
+    states: 83
+    actions: 41
+    test_cases: 116
+    scenarios: 35
+    method: test_cases = states + 0.8 × actions; scenarios = 0.3 × test_cases (master-test-plan §13)
+  status: NOT_STARTED
+  review_status: NOT_REVIEWED
+  coverage_status: NOT_COVERED
+  implementation_read: false
+- id: QBATCH-14
+  objective: Notification inbox and settings
+  priority: P1
+  modules:
+  - MOD-NTF
+  screens:
+  - SCR-C-NOTIFICATIONS
+  - SCR-C-SETTINGS-NOTIFICATIONS
+  task_capabilities:
+  - WBS-NTF
+  depends_on:
+  - QBATCH-12
+  estimate:
+    states: 14
+    actions: 7
+    test_cases: 20
+    scenarios: 6
+    method: test_cases = states + 0.8 × actions; scenarios = 0.3 × test_cases (master-test-plan §13)
+  status: NOT_STARTED
+  review_status: NOT_REVIEWED
+  coverage_status: NOT_COVERED
+  implementation_read: false
+- id: QBATCH-15
+  objective: Support chat (learner and admin inbox)
+  priority: P2
+  modules:
+  - MOD-SUP
+  screens:
+  - SCR-A-SUPPORT-BLOCK-USER
+  - SCR-A-SUPPORT-CONVERSATION
+  - SCR-A-SUPPORT-HIDE-MESSAGE
+  - SCR-A-SUPPORT-INBOX
+  - SCR-C-SUPPORT-CHAT
+  task_capabilities:
+  - WBS-SUP
+  depends_on:
+  - QBATCH-13
+  estimate:
+    states: 34
+    actions: 14
+    test_cases: 45
+    scenarios: 14
+    method: test_cases = states + 0.8 × actions; scenarios = 0.3 × test_cases (master-test-plan §13)
+  status: NOT_STARTED
+  review_status: NOT_REVIEWED
+  coverage_status: NOT_COVERED
+  implementation_read: false
+- id: QBATCH-16
+  objective: Cross-module journeys QJ-001, QJ-005, QJ-007, QJ-010 and the cross-cutting charters (sync conflicts, role boundaries, error propagation)
+  priority: P0
+  modules:
+  - MOD-SHELL
+  - MOD-AUTH
+  - MOD-DECK
+  - MOD-STUDY
+  - MOD-PROGRESS
+  - MOD-EDU
+  - MOD-NTF
+  screens: []
+  task_capabilities:
+  - WBS-INT
+  depends_on:
+  - QBATCH-02
+  - QBATCH-04
+  - QBATCH-05
+  - QBATCH-09
+  - QBATCH-12
+  - QBATCH-14
+  estimate:
+    states: 0
+    actions: 0
+    test_cases: 45
+    scenarios: 15
+    method: 3 test cases per journey step group × 4 journeys + 9 charter cases (master-test-plan §13)
+  status: NOT_STARTED
+  review_status: NOT_REVIEWED
+  coverage_status: NOT_COVERED
+  implementation_read: false
+- id: QBATCH-17
+  objective: 'Truyện song ngữ: thư viện, đọc, từ, bình luận (người học và admin)'
+  priority: P2
+  modules:
+  - MOD-STORY
+  screens:
+  - SCR-A-STORIES
+  - SCR-A-STORY
+  - SCR-A-STORY-BAN-COMMENTER
+  - SCR-A-STORY-CHAPTER
+  - SCR-A-STORY-CHAPTER-IMPORT
+  - SCR-A-STORY-CHAPTER-REMOVE-BLOCK
+  - SCR-A-STORY-CHAPTER-REMOVE-TERM
+  - SCR-A-STORY-CHAPTER-RETYPE-BLOCK
+  - SCR-A-STORY-CHAPTER-SPLIT-CONFIRM
+  - SCR-A-STORY-CHAPTER-TITLE
+  - SCR-A-STORY-CHAPTER-UNSAVED
+  - SCR-A-STORY-COMMENTS
+  - SCR-A-STORY-DELETE-COMMENT
+  - SCR-A-STORY-HIDE-COMMENT
+  - SCR-A-STORY-NEW
+  - SCR-A-STORY-REMOVE-LANGUAGE
+  - SCR-A-STORY-TERM
+  - SCR-C-STORIES
+  - SCR-C-STORY
+  - SCR-C-STORY-ADD-WORDS
+  - SCR-C-STORY-COMMENTS
+  - SCR-C-STORY-DELETE-COMMENT
+  - SCR-C-STORY-READER
+  - SCR-C-STORY-REPORT-COMMENT
+  - SCR-C-STORY-TERM
+  task_capabilities:
+  - none
+  depends_on:
+  - QBATCH-03
+  - QBATCH-13
+  estimate:
+    states: 90
+    actions: 64
+    test_cases: 141
+    scenarios: 42
+    method: test_cases = states + 0.8 × actions; scenarios = 0.3 × test_cases (master-test-plan §13)
+  status: NOT_STARTED
+  review_status: NOT_REVIEWED
+  coverage_status: NOT_COVERED
+  implementation_read: false
+- id: QBATCH-18
+  objective: 'Ebook giáo trình tương tác (kệ sách, chi tiết sách, trình đọc ngoại tuyến, Admin Ebook Studio nhập JSON/xuất bản nguyên tử và quản lý audio plug-and-play)'
+  priority: P2
+  modules:
+  - MOD-EBOOK
+  screens:
+  - SCR-C-EBOOKS
+  - SCR-C-EBOOK-DETAIL
+  - SCR-C-EBOOK-READER
+  - SCR-A-EBOOKS
+  - SCR-A-EBOOK-DETAIL
+  - SCR-A-EBOOK-CHAPTER
+  - SCR-A-EBOOK-AUDIO
+  task_capabilities:
+  - none
+  depends_on:
+  - QBATCH-09
+  estimate:
+    states: 33
+    actions: 41
+    test_cases: 66
+    scenarios: 20
+    method: test_cases = states + 0.8 × actions; scenarios = 0.3 × test_cases (master-test-plan §13)
+  status: NOT_STARTED
+  review_status: NOT_REVIEWED
+  coverage_status: NOT_COVERED
+  implementation_read: false

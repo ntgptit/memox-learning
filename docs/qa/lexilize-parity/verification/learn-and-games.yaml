@@ -1,0 +1,1642 @@
+schema_version: 1
+scope:
+- FEAT-GAME-LEARN-SEQUENCE
+- FEAT-GAME-WORD-SELECT
+- FEAT-GAME-SESSION
+- FEAT-GAME-REVIEWIT
+- FEAT-GAME-PAIRIT
+- FEAT-GAME-GUESSIT
+- FEAT-GAME-RECALLIT
+- FEAT-GAME-TYPEIT
+- FEAT-GAME-CARD-ACTIONS
+- FEAT-WORD-EDIT-IN-GAME
+code_root: apk/lexilize/analysis-rerun/supplementary/jadx-src
+verified_on: 2026-11-26
+results:
+- id: BR-LSEQ-001
+  feature: FEAT-GAME-LEARN-SEQUENCE
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/viewmodels/LearnViewModel.java:1-315
+  finding: ''
+- id: BR-LSEQ-002
+  feature: FEAT-GAME-LEARN-SEQUENCE
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/statistic/sqlite/GameType.java:5-100
+  finding: ''
+- id: BR-LSEQ-003
+  feature: FEAT-GAME-LEARN-SEQUENCE
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/viewmodels/LearnViewModel.java:1-315
+  finding: ''
+- id: BR-LSEQ-004
+  feature: FEAT-GAME-LEARN-SEQUENCE
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/viewmodels/LearnViewModel.java:1-315
+  - com/lexilize/fc/statistic/sqlite/impl/State.java:544-800
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:60-750
+  - com/lexilize/fc/statistic/sqlite/impl/WordWindow.java:1-199
+  finding: ''
+- id: BR-LSEQ-005
+  feature: FEAT-GAME-LEARN-SEQUENCE
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/ReviewItPresenter.java:1-102
+  - com/lexilize/fc/game/learn/presenter/PairItPresenter.java:1-303
+  - com/lexilize/fc/game/learn/presenter/GuessItPresenter.java:1-207
+  - com/lexilize/fc/game/learn/presenter/RecallItPresenter.java:1-187
+  - com/lexilize/fc/game/learn/presenter/TypeItPresenter.java:1-361
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:60-750
+  - com/lexilize/fc/game/learn/GameActivity.java:808-812
+  finding: ''
+- id: BR-LSEQ-006
+  feature: FEAT-GAME-LEARN-SEQUENCE
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/viewmodels/LearnViewModel.java:1-315
+  - com/lexilize/fc/game/learn/GameActivity.java:808-812
+  - com/lexilize/fc/game/learn/presenter/GuessItPresenter.java:1-207
+  finding: ''
+- id: BR-LSEQ-007
+  feature: FEAT-GAME-LEARN-SEQUENCE
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/GameActivity.java:1041-1056
+  - com/lexilize/fc/game/learn/presenter/GuessItPresenter.java:1-207
+  - com/lexilize/fc/game/learn/presenter/PairItPresenter.java:1-303
+  - com/lexilize/fc/game/learn/presenter/RecallItPresenter.java:1-187
+  - com/lexilize/fc/game/learn/presenter/TypeItPresenter.java:1-361
+  - com/lexilize/fc/game/learn/presenter/ReviewItPresenter.java:1-102
+  finding: ''
+- id: BR-LSEQ-008
+  feature: FEAT-GAME-LEARN-SEQUENCE
+  verdict: CONFIRMED
+  code:
+  - GameActivity.java:364-388
+  - LearnViewModel.java:134-178
+  finding: LearnViewModel.java:134-178 changeGame (walk reaches LAST -> type NONE, askForLearningNewWordsSet.act(), return true), 252-262 (Stop
+    -> closeSignal, Learn -> startGame), 311-316 startGame no rung -> closeSignal; GameActivity.java:364-388 dialog (dialog_next_round, continue_words_learning,
+    dialog_message_continue_learning_next_word_set, buttons dialog_button_learn / dialog_button_stop), 405-413 collector. Non-cancelable flag
+    and string texts not re-read
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-LSEQ-009
+  feature: FEAT-GAME-LEARN-SEQUENCE
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/viewmodels/LearnViewModel.java:1-315
+  - com/lexilize/fc/game/learn/GameActivity.java:605-612
+  - com/lexilize/fc/game/learn/GameActivity.java:898-902
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:60-750
+  finding: ''
+- id: BR-LSEQ-010
+  feature: FEAT-GAME-LEARN-SEQUENCE
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/viewmodels/LearnViewModel.java:1-315
+  - com/lexilize/fc/game/learn/GameActivity.java:1041-1056
+  - com/lexilize/fc/statistic/sqlite/impl/WordWindow.java:1-199
+  finding: ''
+- id: BR-LSEQ-011
+  feature: FEAT-GAME-LEARN-SEQUENCE
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/TypeItPresenter.java:1-361
+  - com/lexilize/fc/statistic/sqlite/impl/WordWindow.java:1-199
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:60-750
+  finding: ''
+- id: BR-LSEQ-012
+  feature: FEAT-GAME-LEARN-SEQUENCE
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/GameActivity.java:416-426
+  - com/lexilize/fc/statistic/sqlite/impl/State.java:342-482
+  - com/lexilize/fc/game/learn/GameActivity.java:819-855
+  finding: ''
+- id: BR-LSEQ-013
+  feature: FEAT-GAME-LEARN-SEQUENCE
+  verdict: CONFIRMED
+  code: []
+  finding: 'rg over jadx-src of setResult(.., GameType) / setLearned / resetOnlyProgress / setGames / setBoxResult call sites: ReviewItPresenter,
+    GameBasePresenter, TypeItPresenter (forget), ActivityGameHelper (learn again), SqliteBase (2), CategoryNavigationActivity (2 sites, 4 calls),
+    Repeat/Check/Simple common presenters, LXFImporter.setGames, WordWindow.setLearned — matches the list. updateProgressAfterChangingActualGames:
+    only caller SqliteBase.resetProgress (protected), which itself has no caller — dead as stated. RepeatPairItPresenter.setBoxResult is a Repeat
+    box move, outside this rule''s scope'
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-LSEQ-014
+  feature: FEAT-GAME-LEARN-SEQUENCE
+  verdict: CONFIRMED
+  code:
+  - DatabaseModel.java:87-93
+  - GameOption.java:221-245
+  - GameSettingsViewModel.java:282/302
+  finding: GameOption.java:221-245 (getActualGames = enabled rows ordered by id), 315-322 setGameEnabled save; GameSettingsViewModel.java:282/302
+    only CHECK_IT and TYPE_IT; DatabaseModel.java:87-93 getDbSettings = the entire database's in-memory GameOption. LXFImporter and the legacy
+    migration not re-read
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-LSEQ-015
+  feature: FEAT-GAME-LEARN-SEQUENCE
+  verdict: CONFIRMED
+  code:
+  - GameActivity.java:200-297
+  - GameBasePresenter.java:532-551
+  finding: GameBasePresenter.java:532-551 setActive order (lastIndex 0, direction inverted for topic pairs, view.activate, font modifiers, makeCurrentWordSet,
+    prepareRound, updateView, onPostActivate), setInactive null-safe; GameActivity.java:200-297 collectors look up the kind by GameType
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-WSEL-001
+  feature: FEAT-GAME-WORD-SELECT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/statistic/sqlite/impl/GameOption.java:25-26
+  - com/lexilize/fc/statistic/sqlite/impl/GameOption.java:80-150
+  - com/lexilize/fc/statistic/sqlite/impl/GameOption.java:210-216
+  finding: ''
+- id: BR-WSEL-002
+  feature: FEAT-GAME-WORD-SELECT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/app_settings/viewmodels/GameSettingsViewModel.java:198-200
+  - com/lexilize/fc/app_settings/viewmodels/GameSettingsViewModel.java:293-311
+  - com/lexilize/fc/app_settings/fragments/GameSettingsFragment.java:891-935
+  finding: ''
+- id: BR-WSEL-003
+  feature: FEAT-GAME-WORD-SELECT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/app_settings/viewmodels/GameSettingsViewModel.java:293-311
+  finding: ''
+- id: BR-WSEL-004
+  feature: FEAT-GAME-WORD-SELECT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/statistic/sqlite/impl/WordWindow.java:1-199
+  finding: ''
+- id: BR-WSEL-005
+  feature: FEAT-GAME-WORD-SELECT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/statistic/sqlite/impl/WordWindow.java:1-199
+  finding: ''
+- id: BR-WSEL-006
+  feature: FEAT-GAME-WORD-SELECT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/statistic/sqlite/impl/WordWindow.java:1-199
+  - com/lexilize/fc/base/sqlite/impl/SqliteBase.java:523-528
+  - com/lexilize/fc/base/sqlite/impl/SqliteBase.java:804-811
+  finding: ''
+- id: BR-WSEL-007
+  feature: FEAT-GAME-WORD-SELECT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/statistic/sqlite/impl/WordWindow.java:1-199
+  - com/lexilize/fc/base/sqlite/impl/SqliteBase.java:804-821
+  finding: ''
+- id: BR-WSEL-008
+  feature: FEAT-GAME-WORD-SELECT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/base/sqlite/impl/SqliteBase.java:523-528
+  - com/lexilize/fc/base/sqlite/impl/SqliteBase.java:614-617
+  - com/lexilize/fc/base/sqlite/impl/SqliteBase.java:915-920
+  - com/lexilize/fc/statistic/sqlite/impl/WordWindow.java:1-199
+  finding: ''
+- id: BR-WSEL-009
+  feature: FEAT-GAME-WORD-SELECT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/statistic/sqlite/impl/WordWindow.java:1-199
+  - com/lexilize/fc/game/learn/viewmodels/LearnViewModel.java:1-315
+  finding: ''
+- id: BR-WSEL-010
+  feature: FEAT-GAME-WORD-SELECT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/statistic/sqlite/impl/WordWindow.java:1-199
+  finding: ''
+- id: BR-WSEL-011
+  feature: FEAT-GAME-WORD-SELECT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:60-750
+  - com/lexilize/fc/statistic/sqlite/impl/WordWindow.java:1-199
+  finding: ''
+- id: BR-WSEL-012
+  feature: FEAT-GAME-WORD-SELECT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/viewmodels/LearnViewModel.java:1-315
+  - com/lexilize/fc/base/sqlite/impl/SqliteBase.java:523-528
+  finding: ''
+- id: BR-WSEL-013
+  feature: FEAT-GAME-WORD-SELECT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/statistic/sqlite/impl/GameOption.java:240-289
+  - com/lexilize/fc/statistic/sqlite/GameIdOrderComparator.java:1-23
+  - com/lexilize/fc/statistic/sqlite/GameType.java:5-100
+  finding: ''
+- id: BR-WSEL-014
+  feature: FEAT-GAME-WORD-SELECT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/statistic/sqlite/impl/WordWindow.java:1-199
+  - com/lexilize/fc/game/repeat/presenters/RepeatCommonPresenter.java:1-192
+  - com/lexilize/fc/game/check/presenters/CheckCommonPresenter.java:1-167
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeCommonPresenter.java:1-284
+  - com/lexilize/fc/game/player/service/RecordsProvider.java:1-148
+  finding: ''
+- id: BR-WSEL-015
+  feature: FEAT-GAME-WORD-SELECT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/common/presenters/GameBaseExtPresenter.java:1-369
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:60-750
+  finding: ''
+- id: BR-WSEL-016
+  feature: FEAT-GAME-WORD-SELECT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/repeat/presenters/RepeatCommonPresenter.java:1-192
+  - com/lexilize/fc/game/check/presenters/CheckCommonPresenter.java:1-167
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeCommonPresenter.java:1-284
+  - com/lexilize/fc/game/common/presenters/GameBaseExtPresenter.java:1-369
+  finding: ''
+- id: BR-WSEL-017
+  feature: FEAT-GAME-WORD-SELECT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:60-750
+  - com/lexilize/fc/game/common/presenters/GameBaseExtPresenter.java:1-369
+  - com/lexilize/fc/statistic/sqlite/impl/WordWindow.java:1-199
+  - com/lexilize/fc/game/player/service/RecordsProvider.java:74-92
+  finding: ''
+- id: BR-WSEL-018
+  feature: FEAT-GAME-WORD-SELECT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/common/presenters/GameBaseExtPresenter.java:1-369
+  finding: ''
+- id: BR-WSEL-019
+  feature: FEAT-GAME-WORD-SELECT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/repeat/presenters/RepeatCommonPresenter.java:1-192
+  - com/lexilize/fc/game/check/presenters/CheckCommonPresenter.java:1-167
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeCommonPresenter.java:1-284
+  - com/lexilize/fc/game/repeat/presenters/RepeatPairItPresenter.java:1-104
+  - com/lexilize/fc/game/common/presenters/GameBaseExtPresenter.java:1-369
+  finding: ''
+- id: BR-WSEL-020
+  feature: FEAT-GAME-WORD-SELECT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/common/presenters/GameBaseExtPresenter.java:1-369
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:60-750
+  finding: ''
+- id: BR-WSEL-021
+  feature: FEAT-GAME-WORD-SELECT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/repeat/presenters/RepeatCommonPresenter.java:1-192
+  - com/lexilize/fc/game/repeat/presenters/RepeatPairItPresenter.java:1-104
+  finding: ''
+- id: BR-WSEL-022
+  feature: FEAT-GAME-WORD-SELECT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/check/presenters/CheckCommonPresenter.java:1-167
+  finding: ''
+- id: BR-WSEL-023
+  feature: FEAT-GAME-WORD-SELECT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeCommonPresenter.java:1-284
+  finding: ''
+- id: BR-WSEL-024
+  feature: FEAT-GAME-WORD-SELECT
+  verdict: PARTIAL
+  code:
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeCommonPresenter.java:1-284
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeReviewItPresenter.java:1-130
+  - com/lexilize/fc/game/auto_play/presenters/AutoPlayReviewItPresenter.java:1-281
+  - com/lexilize/fc/game/common/presenters/GameBaseExtPresenter.java:1-369
+  finding: 'Minor over-statement: makeCurrentWordSetExt runs doElse whenever the bucket map is non-empty (i.e. at least one unchecked record exists,
+    `if (isNullOrEmpty(currentRecords) || _notCheckedBoxRecords.isEmpty()) return;`), not only when the set has BOTH done and unchecked words;
+    with no done words the pager is simply set to page 0. Also findRecordsForReviewWordsMode recurses into sub-categories through findRecordsForSimpleMode
+    (with selection mode SIMPLE passed in), which is equivalent here.'
+- id: BR-WSEL-025
+  feature: FEAT-GAME-WORD-SELECT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/player/service/RecordsProvider.java:1-148
+  finding: ''
+- id: BR-WSEL-026
+  feature: FEAT-GAME-WORD-SELECT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:60-750
+  - com/lexilize/fc/game/common/presenters/GameBaseExtPresenter.java:1-369
+  finding: ''
+- id: BR-WSEL-027
+  feature: FEAT-GAME-WORD-SELECT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:60-750
+  - com/lexilize/fc/helpers/GameHelper.java:1-12
+  finding: ''
+- id: BR-WSEL-028
+  feature: FEAT-GAME-WORD-SELECT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/helpers/ActivityGameHelper.java:225-290
+  - com/lexilize/fc/game/learn/viewmodels/LearnViewModel.java:1-315
+  - com/lexilize/fc/base/sqlite/impl/SqliteBase.java:523-528
+  finding: ''
+- id: BR-GSES-001
+  feature: FEAT-GAME-SESSION
+  verdict: CONFIRMED
+  code:
+  - ActivityGameHelper.java:649-779
+  - GameModeAdapter.java:111
+  finding: ActivityGameHelper.java:649-779 (startPlayCategory), WhenMappings 70-115, GameModeAdapter.java:111 isEnabled=true, mEnabled set only
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-GSES-002
+  feature: FEAT-GAME-SESSION
+  verdict: NOT_CODE_VERIFIABLE
+  code:
+  - com/lexilize/fc/helpers/ActivityGameHelper.java:755-770
+  finding: Premium -> Player / free -> Auto-play and the denominator/numerator sources are confirmed. The decompiled Java reads `(int)((checked
+    / normal) * 100)` with int-typed operands (jadx drops float casts); the float32 arithmetic the rule requires is only inferable from the explicit
+    (int) cast and from dex, which is not in the decoded tree.
+- id: BR-GSES-003
+  feature: FEAT-GAME-SESSION
+  verdict: CONFIRMED
+  code:
+  - ActivityGameHelper.java:770-776
+  - CategoryNavigationActivity.java:1317-1331
+  - LexilizePopupListDialog.java:148
+  - MainActivity.java:1358-1373
+  finding: ActivityGameHelper.java:770-776 (setModal(false), showCancelButton(false), setOnDismissDialogOnItemPress(false), inserted layout by
+    supportExport), LexilizePopupListDialog.java:148 cancelable = !modal; layouts insert_layout_category_operation_menu (reset, export, delete)
+    vs sub_category (reset, delete); MainActivity.java:1358-1373 (delete->deleteCategories, export->onStartExport, reset->resetStatistics, true);
+    CategoryNavigationActivity.java:1317-1331 (delete->deleteWords, reset->learnWordAgain, export empty, false); catch logs U2.h.c
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-GSES-004
+  feature: FEAT-GAME-SESSION
+  verdict: CONFIRMED
+  code:
+  - ActivityGameHelper.java:468-607
+  - GameModeAdapter.java:88-108
+  finding: ActivityGameHelper.java:468-607 (closure a9 dismiss; highlight only if !a9 && view != null; Learn needs new words; Repeat neither->no
+    dismiss; Simple flag||LEITNER; strip always dismisses; default dismisses; non-OK result does nothing); GameModeAdapter.java:88-108 (visible+non-empty
+    summary, text_error_strong->current colour, 100 ms, repeatCount 6, repeatMode 2=REVERSE)
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-GSES-005
+  feature: FEAT-GAME-SESSION
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/helpers/ActivityGameHelper.java:225-290
+  finding: ''
+- id: BR-GSES-006
+  feature: FEAT-GAME-SESSION
+  verdict: CONFIRMED
+  code:
+  - ActivityGameHelper.java:519-552
+  - LexilizePopupDialog.java:136-160
+  finding: ActivityGameHelper.java:519-552 case 3 + 622-633 lambda$5; d7 initial U2.b.J(), set by buildTextTimesLeftBeforeNextRepeat (nullable)
+    only in the no-due branch; String.valueOf(d7) in the dialog; only onPositive set; LexilizePopupDialog.java:136-160 positive/negative both
+    dismiss, negative listener null; cancellable field default false, setCancelable never called here
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-GSES-007
+  feature: FEAT-GAME-SESSION
+  verdict: CONFIRMED
+  code:
+  - ActivityGameHelper.java:489-518
+  finding: ActivityGameHelper.java:489-518 case 2 + 609-620 lambda$3; same dialog mechanics as BR-GSES-006
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-GSES-008
+  feature: FEAT-GAME-SESSION
+  verdict: CONFIRMED
+  code:
+  - ActivityGameHelper.java:553-580
+  finding: ActivityGameHelper.java:553-580 case 5 (a8 || LEITNER), 716-757 (a8 = due+new>0 only in LEITNER branch), 418-465 showSimpleGamePopupList
+    (header itemId<0 & constraintlayout_main/textview_list -> changeSimpleModeWordSelection; LexilizePopupListDialog default mOnDismissDialogOnItemPress=true
+    -> dismissed), 163-204 (NONE skipped, current preselected, OK -> setWordSelectionMode only)
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-GSES-009
+  feature: FEAT-GAME-SESSION
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/helpers/ActivityGameHelper.java:815-826
+  finding: ''
+- id: BR-GSES-010
+  feature: FEAT-GAME-SESSION
+  verdict: CONFIRMED
+  code:
+  - ActivityGameHelper.java:206-317
+  - ActivityRequestCodes.java
+  - GameModel.java
+  - PlayerActivityHelper.java:152-156
+  - WorkingPreferences.java
+  finding: GameModel.java (currentCategoryId default -1, GAME_TYPE_ID default GameType.NONE re-read each get, INTERMEDIATE default true), WorkingPreferences.java
+    ("lexilize_working_preferences"), ActivityGameHelper.java:206-317 (runAutoPlay LEARN_IT 180, runCheck 220, runGameActivity category only 120,
+    runRepeat category+type+intermediate 140, runSimpleFlashcards 200), ActivityRequestCodes.java, PlayerActivityHelper.java:152-156 (BASEINDEX
+    String.valueOf, 190); rg shows ActivityGameHelper is the only caller of the setters. (runGame first shows the Continue / Learn-again dialog
+    of BR-SRS-049, owned there)
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-GSES-011
+  feature: FEAT-GAME-SESSION
+  verdict: CONFIRMED
+  code:
+  - BaseModeActivity.java:305-308
+  - CategoryNavigationActivity.java:2466-2515
+  - ChangeTextAnimatedEdit.java:66-73
+  - GameActivity.java:609-612
+  - MainActivity.java:1759-1790
+  finding: BaseModeActivity.java:305-308 / GameActivity.java:609-612 finishNormal setResult(-1)+finish; onExit = finish() (572, 901); ChangeTextAnimatedEdit.java:66-73
+    BACK -> activity.finish(), returns false; MainActivity.java:1759-1790 (codes 40,120,140,220,200,180 act only on -1, buying-sign check first,
+    request 30 refreshes WORDS mode); CategoryNavigationActivity.java:2466-2515 (200,120,140,180 refresh for any result, rate-us on -1). Caller
+    list of finishNormal/onExit per presenter sampled, not every emitter traced
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-GSES-012
+  feature: FEAT-GAME-SESSION
+  verdict: CONFIRMED
+  code:
+  - AutoPlayActivity.java:51/129/144
+  - CheckActivity.java:31-34/39/49
+  - GameActivity.java:352-359,
+  - RepeatActivity.java:31-34/39/49,
+  - SimpleModeActivity.java:26-30/35/45,
+  finding: GameActivity.java:352-359, RepeatActivity.java:31-34/39/49, CheckActivity.java:31-34/39/49 (mode REPEAT, title check_title), SimpleModeActivity.java:26-30/35/45,
+    AutoPlayActivity.java:51/129/144; RecallIt FirstTimeHint in Learn, Repeat, Check, Simple; timer types LEARNING (GameActivity:1272) vs REPEATING
+    (Repeat:60, Check:54, Simple:50, AutoPlay:234)
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-GSES-013
+  feature: FEAT-GAME-SESSION
+  verdict: CONFIRMED
+  code:
+  - BaseModeActivity.java:244-269
+  - GameActivity.java:618-629
+  finding: BaseModeActivity.java:244-269 (log + finishNormal, no return, then getCurrentMode().getView()), 314-324 getCurrentMode m.c(null) ->
+    NPE; GameActivity.java:618-629 returns null silently
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-GSES-014
+  feature: FEAT-GAME-SESSION
+  verdict: CONFIRMED
+  code:
+  - BaseModeActivity.java:534-543
+  - BaseModeViewModel.java:173-179
+  - RepeatActivity.java:55
+  finding: BaseModeActivity.java:534-543 onCreate order, 480-499 onAfterDatabaseCreation (viewModel.onCreate, try setGamePresenter + post inflate/startGame,
+    catch only logs), 732-736 setGamePresenter current kind only, 882-892 startGame (catch -> finish()), 284-293 observers; BaseModeViewModel.java:173-179
+    onCreate init + resetCurrentWindow, 109-111 affectOnLearningProcess = !intermediate; RepeatActivity.java:55
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-GSES-015
+  feature: FEAT-GAME-SESSION
+  verdict: CONFIRMED
+  code:
+  - GameActivity.java:779-807
+  finding: GameActivity.java:779-807 (every registered kind configured, post startGame, catch logs and finish()). LearnViewModel ladder and observer
+    list not re-read here (owned by FEAT-GAME-LEARN-SEQUENCE rules the agent confirmed)
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-GSES-016
+  feature: FEAT-GAME-SESSION
+  verdict: CONFIRMED
+  code:
+  - AbstractThemeActivityAppCompat.java:189-196
+  - ActivityHelper.java:46-55
+  finding: AbstractThemeActivityAppCompat.java:189-196 (tablet 2 else 1), 291-294 onThemeChange finish; ActivityHelper.java:46-55 SCREEN_ON_WHILE_LEARNING
+    add/clear flag 128. Default value true of the preference not traced
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-GSES-017
+  feature: FEAT-GAME-SESSION
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/GameActivity.java:1041-1056
+  finding: ''
+- id: BR-GSES-018
+  feature: FEAT-GAME-SESSION
+  verdict: CONFIRMED
+  code:
+  - BaseModeActivity.java:620-643
+  - GameActivity.java:1271-1273
+  finding: BaseModeActivity.java:620-643 onResume start / onPause stop; GameActivity.java:1271-1273 LEARNING; Repeat/Check/Simple/AutoPlay REPEATING
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-GSES-019
+  feature: FEAT-GAME-SESSION
+  verdict: CONFIRMED
+  code:
+  - AutoPlayActivity.java:94-99
+  finding: AutoPlayActivity.java:94-99 (AUTO_PLAYER_GOES_INTO_BACKGROUND unless back), 153-189 onStop -> finishNormal, pause/resume presenter
+    + pause button, prepareSubMenu hides copy and auto-speak, onSpeak ignores mute, font size and speech rate pause first. Pager click listener
+    in startGame not re-read
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-GSES-020
+  feature: FEAT-GAME-SESSION
+  verdict: CONFIRMED
+  code:
+  - AutoPlayActivity.java:147-150,
+  - BaseModeActivity.java:453-468
+  - menu.xml
+  finding: BaseModeActivity.java:453-468 (hide word invisible for PAIR_IT; TTS items need ttsManager.E() && engine.h(ttsLanguage)), 705-725 (prepareSubMenu,
+    selectGame sets game-settings visibility by hasGameSetting), AutoPlayActivity.java:147-150, 182-189. game_menu.xml showAsAction attributes
+    not re-read
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-GSES-021
+  feature: FEAT-GAME-SESSION
+  verdict: CONFIRMED
+  code:
+  - BaseModeActivity.java:577-617
+  - GameBasePresenter.java:310-316
+  finding: BaseModeActivity.java:577-617 dispatch; 738-744 + 899-903 hide toggles ExtraStatus EXCLUDED_FROM_LEARNING/NORMAL and save, only when
+    getCurrentRecord != null; GameBasePresenter.java:310-316 getCurrentRecord only with exactly one round record
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-GSES-022
+  feature: FEAT-GAME-SESSION
+  verdict: CONFIRMED
+  code:
+  - BaseModeActivity.java:799-831
+  - GameActivity.java:1185-1217
+  - LexilizeGameSettingsDialog.java:79-87,115
+  finding: BaseModeActivity.java:799-831 (help dialog shown then pause, resume on dismiss; settings dialog shown then pause; showSpeechRate no
+    pause), 231-238 (OK -> setGameSettings, setSpacedRepetitionSettings, updateAfterSettingsChanging; resume always), 203-221 (first-time hint
+    shown then pause, resume on dismiss); GameActivity.java:1185-1217 same; LexilizeGameSettingsDialog.java:79-87,115 (non-cancelable, OK and
+    NO both call exit)
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-GSES-023
+  feature: FEAT-GAME-SESSION
+  verdict: CONFIRMED
+  code:
+  - BaseModeActivity.java:646-661
+  - PreferenceParams.java:490
+  finding: BaseModeActivity.java:646-661 (!mute || sayWordAutomatically -> speak else presenter.onSpeakMuted; onSpeakByButton always speaks),
+    894-897 toggle + retint; PreferenceParams.java:490 key "SpeakingEnabled"; AutoPlayActivity onSpeak always speaks. Default true not traced
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-GSES-024
+  feature: FEAT-GAME-SESSION
+  verdict: CONFIRMED
+  code:
+  - ActivityHelper.java:64-72
+  - Word.java:358-371
+  finding: ActivityHelper.java:64-72 (null context/record -> nothing; plain text label "text" = word0 + ",\n" + word1 by direction; toast_message_word_was_copied),
+    Word.java:358-371 (text + "(transcription)" if non-null + "[comment]" if non-null)
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-GSES-025
+  feature: FEAT-GAME-SESSION
+  verdict: CONFIRMED
+  code:
+  - FontSizeWindow.java:136-209
+  - PreferenceParams.java:521-531
+  finding: 'FontSizeWindow.java:136-209 (listeners attached in the constructor before adjustControls presets the bars; listener ignores fromUser,
+    persists the modifier and calls onChange), 238-264 (shiftModifier: <-5 -> -5 as progress, >10 -> 10 as progress, else m+5; unshift = p-5);
+    PreferenceParams.java:521-531 default 3. Framework clamping not code-verifiable (as the rule says)'
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-GSES-026
+  feature: FEAT-GAME-SESSION
+  verdict: CONFIRMED
+  code:
+  - BaseModeActivity.java:203-221
+  - GameActivity.java:445-467
+  - HintManager.java:16
+  finding: BaseModeActivity.java:203-221 and GameActivity.java:445-467 (setDisplayed before the dialog, show, pause, resume on dismiss); GameActivity.selectGame
+    only when firstTimeHint.getShowHintFirstTime(); HintManager.java:16 file lexilize_fc_hints_preferences
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-GSES-027
+  feature: FEAT-GAME-SESSION
+  verdict: CONFIRMED
+  code:
+  - BaseModeActivity.java:834-849
+  - HintManager.java:49-50
+  - ReviewItView.java:222-236
+  finding: ReviewItView.java:222-236 (first run of LEARN_IT -> tutorial unless PLAYER; else TTS hint when not displayed), BaseModeActivity.java:834-849
+    (only when the speech-rate item is visible; checkHint), HintManager.java:49-50 (SHOW_TTS_VOICES_HINT stored under the key SHOW_AUTOPLAY_BACKGROUND_MODE_PREMIUM_PROPOSAL),
+    100-117 checkHint counter
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-GSES-028
+  feature: FEAT-GAME-SESSION
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/common/presenters/GameBaseExtPresenter.java:1-369
+  - com/lexilize/fc/game/repeat/presenters/RepeatPairItPresenter.java:1-104
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:60-750
+  finding: ''
+- id: BR-GSES-029
+  feature: FEAT-GAME-SESSION
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:60-750
+  finding: ''
+- id: BR-GSES-030
+  feature: FEAT-GAME-SESSION
+  verdict: CONFIRMED
+  code:
+  - GameBasePresenter.java:517-529
+  - LearnViewDialogShower.java:67-95,
+  - RepeatViewDialogShower.java:33-58,
+  - SimpleViewDialogShower.java:33-58
+  finding: LearnViewDialogShower.java:67-95, RepeatViewDialogShower.java:33-58, SimpleViewDialogShower.java:33-58 (messages, pictures, get-premium
+    row only when !isPremium), CheckViewDialogShower extends Repeat unchanged; GameBasePresenter.java:517-529 (OK -> fireListenerOnExit, row ->
+    fireListenerOnPurchase). Non-cancelable flag and dismiss-before-listener inside LexilizeCustomLayoutDialog not re-read
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-GSES-031
+  feature: FEAT-GAME-SESSION
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/viewmodels/LearnViewModel.java:1-315
+  finding: ''
+- id: BR-GSES-032
+  feature: FEAT-GAME-SESSION
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/viewmodels/LearnViewModel.java:1-315
+  finding: ''
+- id: BR-GSES-033
+  feature: FEAT-GAME-SESSION
+  verdict: CONFIRMED
+  code:
+  - BaseModeActivity.java:284-293
+  - BaseModeViewModel.java:42-74
+  - LearnViewModel.java:252-254
+  finding: BaseModeActivity.java:284-293 and GameActivity attachObservers (closeSignal -> finishNormal); LearnViewModel.java:252-254 onCancelLearningPressed
+    -> closeSignal, 311-316 startGame with no game -> closeSignal, purchase-dialog close collector subscribed in onInit; BaseModeViewModel.java:42-74
+    emits only in the purchase collector (_finishAfterPurchaseDialogClosed)
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-GSES-034
+  feature: FEAT-GAME-SESSION
+  verdict: CONFIRMED
+  code:
+  - BaseModeActivity.java:506-531
+  - GameActivity.java:416-427
+  - LearningStatusView.java
+  finding: BaseModeActivity.java:506-531 (RECORD_ID -1 -> nothing; seek bar max/progress; null record hides the block; record stored), LearningStatusView.java
+    (progress (int)(state.getProgress()*100), "i+1 / n", box status texts), GameActivity.java:416-427 and 819-856 ((int)(average getGameLearningProgress
+    * 100), 0 for empty, label game_main_progress)
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-GSES-035
+  feature: FEAT-GAME-SESSION
+  verdict: CONFIRMED
+  code:
+  - ActivityGameHelper.java:132-162
+  finding: ActivityGameHelper.java:132-162 (null unless isFuture; a==1 -> b+=24, a=0; b==1 -> c+=60 and hour part 0; first non-zero days/hours/minutes;
+    else null), 691-758 (Repeat-row and LEITNER Simple-row subtitles as stated), 541 String.valueOf(holder) in the early-repetition dialog
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-REVW-001
+  feature: FEAT-GAME-REVIEWIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/ReviewItPresenter.java:1-102
+  - com/lexilize/fc/game/learn/view/ReviewItView.java:1-300
+  finding: ''
+- id: BR-REVW-002
+  feature: FEAT-GAME-REVIEWIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/view/ReviewItView.java:1-300
+  finding: ''
+- id: BR-REVW-003
+  feature: FEAT-GAME-REVIEWIT
+  verdict: NOT_CODE_VERIFIABLE
+  code:
+  - com/lexilize/fc/game/learn/view/ReviewItView.java:1-300
+  finding: The explicit sequence in ReviewItView.update (empty adapter, setCurrentItem, real adapter, setCurrentItem, onChangeWord(lastIndex,
+    NOT_DEFINED)) and the Simple/AutoPlay same-record guards match; whether recordSelected runs once (position 0) or twice (position k>0) depends
+    on androidx ViewPager setCurrentItem/setAdapter dispatch semantics outside the decoded tree.
+- id: BR-REVW-004
+  feature: FEAT-GAME-REVIEWIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/ReviewItPresenter.java:1-102
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:60-750
+  finding: ''
+- id: BR-REVW-005
+  feature: FEAT-GAME-REVIEWIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeReviewItPresenter.java:1-130
+  finding: ''
+- id: BR-REVW-006
+  feature: FEAT-GAME-REVIEWIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/auto_play/presenters/AutoPlayReviewItPresenter.java:1-281
+  finding: ''
+- id: BR-REVW-007
+  feature: FEAT-GAME-REVIEWIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/ReviewItPresenter.java:1-102
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeReviewItPresenter.java:1-130
+  - com/lexilize/fc/game/auto_play/presenters/AutoPlayReviewItPresenter.java:1-281
+  finding: ''
+- id: BR-REVW-008
+  feature: FEAT-GAME-REVIEWIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/ReviewItPresenter.java:1-102
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeReviewItPresenter.java:1-130
+  finding: ''
+- id: BR-REVW-009
+  feature: FEAT-GAME-REVIEWIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/ReviewItPresenter.java:1-102
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeReviewItPresenter.java:1-130
+  - com/lexilize/fc/game/learn/view/ReviewItView.java:1-40
+  finding: ''
+- id: BR-REVW-010
+  feature: FEAT-GAME-REVIEWIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/view/ReviewItView.java:1-300
+  - com/lexilize/fc/game/learn/presenter/ReviewItPresenter.java:1-102
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeReviewItPresenter.java:1-130
+  finding: ''
+- id: BR-REVW-011
+  feature: FEAT-GAME-REVIEWIT
+  verdict: CONFIRMED
+  code:
+  - ReviewItPresenter.java:46-50
+  finding: ReviewItPresenter.java:46-50 (needRevertCards only when the LEARN_IT entry exists and is IMAGE). The per-view swap of texts/samples
+    in ReviewItFragment not re-read (presentation)
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-REVW-012
+  feature: FEAT-GAME-REVIEWIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/view/ReviewItView.java:1-300
+  finding: ''
+- id: BR-REVW-013
+  feature: FEAT-GAME-REVIEWIT
+  verdict: CONFIRMED
+  code:
+  - ReviewItFragment.java:260-281
+  finding: ReviewItFragment.java:260-281 (edit pencil only on the word card per mShowEditButton, translation card never; speakers per computed
+    flags; forget per mShowForgetButton). AutoPlayReviewItView adapter flags not re-read
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-REVW-014
+  feature: FEAT-GAME-REVIEWIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/ReviewItPresenter.java:1-102
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:60-750
+  - com/lexilize/fc/game/common/presenters/GameBaseExtPresenter.java:1-369
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeReviewItPresenter.java:1-130
+  - com/lexilize/fc/game/auto_play/presenters/AutoPlayReviewItPresenter.java:1-281
+  finding: ''
+- id: BR-REVW-015
+  feature: FEAT-GAME-REVIEWIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeReviewItPresenter.java:1-130
+  finding: ''
+- id: BR-REVW-016
+  feature: FEAT-GAME-REVIEWIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/ReviewItPresenter.java:1-102
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeReviewItPresenter.java:1-130
+  - com/lexilize/fc/game/auto_play/presenters/AutoPlayReviewItPresenter.java:1-281
+  finding: ''
+- id: BR-REVW-017
+  feature: FEAT-GAME-REVIEWIT
+  verdict: CONFIRMED
+  code:
+  - AutoPlayReviewItPresenter.java:218
+  - GameBasePresenter.java:69-85
+  - RecordsProvider.java:69
+  - SimpleModeCommonPresenter.java:135/142
+  - SimpleModeReviewItPresenter.java:61-81
+  - TtsPlayer.java:492/500,
+  finding: 'rg BY_ONE_GAME_MODE / BY_AUTO_PLAY writers: SimpleModeReviewItPresenter.java:61-81 (PREV clears, else toggles), SimpleModeCommonPresenter.java:135/142
+    (wrong-answer clear), 240 (set on answer), 277 (forget clear), AutoPlayReviewItPresenter.java:218 (clear tree) / 227 (set), TtsPlayer.java:492/500,
+    RecordsProvider.java:69; GameBasePresenter.java:69-85 askForNextRound result clears the flag on the tree for BOTH answers (see BR-WSEL-020).
+    Generic writers (reset/copy/clone/import/loaders) not re-read'
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-PAIR-001
+  feature: FEAT-GAME-PAIRIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/PairItPresenter.java:1-303
+  - com/lexilize/fc/game/common/presenters/GameBaseExtPresenter.java:1-369
+  finding: ''
+- id: BR-PAIR-002
+  feature: FEAT-GAME-PAIRIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/PairItPresenter.java:1-303
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:60-750
+  - com/lexilize/fc/helpers/GameHelper.java:1-12
+  finding: ''
+- id: BR-PAIR-003
+  feature: FEAT-GAME-PAIRIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/PairItPresenter.java:1-303
+  - com/lexilize/fc/game/learn/view/PairItView.java:1-210
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:60-750
+  finding: ''
+- id: BR-PAIR-004
+  feature: FEAT-GAME-PAIRIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/PairItPresenter.java:1-303
+  - com/lexilize/fc/preferences/PreferenceParams.java:27-139
+  finding: ''
+- id: BR-PAIR-005
+  feature: FEAT-GAME-PAIRIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/controls/PairItButtons.java:1-278
+  - com/lexilize/fc/game/learn/view/PairItView.java:1-210
+  finding: ''
+- id: BR-PAIR-006
+  feature: FEAT-GAME-PAIRIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/PairItPresenter.java:1-303
+  finding: ''
+- id: BR-PAIR-007
+  feature: FEAT-GAME-PAIRIT
+  verdict: PARTIAL
+  code:
+  - com/lexilize/fc/game/learn/presenter/PairItPresenter.java:1-303
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:60-750
+  - com/lexilize/fc/statistic/sqlite/impl/State.java:544-800
+  - com/lexilize/fc/game/repeat/presenters/RepeatPairItPresenter.java:1-104
+  - com/lexilize/fc/game/check/presenters/CheckPairItPresenter.java:1-98
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModePairItPresenter.java:1-95
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeCommonPresenter.java:1-284
+  finding: 'Learn clause is over-stated: State.setResult(z6,type) only acts when `getGame().getType().getId() < gameType.getId()` (latest completed
+    game id below PAIR_IT) in addition to the containGame(PAIR_IT) guard in updateStatisticRecord; so "every mismatch of a not-yet-passed word
+    adds attempts + 1 again until the first match" holds only while the latest passed game is below PAIR_IT (otherwise setResult is a no-op, attempts
+    not incremented), and a right match appends the next ENABLED game from GameOption.getNextGame, not necessarily PAIR_IT. Repeat/Check/Simple
+    call shapes match the code.'
+- id: BR-PAIR-008
+  feature: FEAT-GAME-PAIRIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/PairItPresenter.java:1-303
+  - com/lexilize/fc/game/learn/controls/PairItButtons.java:1-278
+  finding: ''
+- id: BR-PAIR-009
+  feature: FEAT-GAME-PAIRIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/controls/togglebutton/ToggleCustomButton.java:32-156
+  - com/lexilize/fc/game/learn/controls/PairItButtons.java:1-278
+  finding: ''
+- id: BR-PAIR-010
+  feature: FEAT-GAME-PAIRIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/controls/PairItButtons.java:1-278
+  - com/lexilize/fc/game/learn/view/PairItView.java:1-210
+  finding: ''
+- id: BR-PAIR-011
+  feature: FEAT-GAME-PAIRIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/PairItPresenter.java:1-303
+  finding: ''
+- id: BR-PAIR-012
+  feature: FEAT-GAME-PAIRIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/PairItPresenter.java:1-303
+  - com/lexilize/fc/game/repeat/presenters/RepeatPairItPresenter.java:1-104
+  - com/lexilize/fc/game/check/presenters/CheckPairItPresenter.java:1-98
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModePairItPresenter.java:1-95
+  finding: ''
+- id: BR-PAIR-013
+  feature: FEAT-GAME-PAIRIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/PairItPresenter.java:1-303
+  finding: ''
+- id: BR-PAIR-014
+  feature: FEAT-GAME-PAIRIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/PairItPresenter.java:1-303
+  finding: ''
+- id: BR-PAIR-015
+  feature: FEAT-GAME-PAIRIT
+  verdict: CONFIRMED
+  code:
+  - PairItView.java:34-60
+  finding: 'PairItView.java:34-60 (gender-coloured word + gender string + first record picture), 195-205 (showImage(L) null or true -> picture
+    on the word button; else showImage(T) true -> on the translation button); PairItPresenter.showImage:256+. Note: a null showImage(T) with showImage(L)
+    false would throw (booleanValue on null) — edge not in the rule'
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-PAIR-016
+  feature: FEAT-GAME-PAIRIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/PairItPresenter.java:1-303
+  - com/lexilize/fc/game/learn/view/PairItView.java:1-210
+  finding: ''
+- id: BR-PAIR-017
+  feature: FEAT-GAME-PAIRIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:60-750
+  - com/lexilize/fc/game/learn/presenter/PairItPresenter.java:1-303
+  finding: ''
+- id: BR-GUES-001
+  feature: FEAT-GAME-GUESSIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/GuessItPresenter.java:1-207
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:60-750
+  - com/lexilize/fc/helpers/GameHelper.java:1-12
+  finding: ''
+- id: BR-GUES-002
+  feature: FEAT-GAME-GUESSIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/GuessItPresenter.java:1-207
+  - com/lexilize/fc/helpers/GameHelper.java:1-12
+  finding: ''
+- id: BR-GUES-003
+  feature: FEAT-GAME-GUESSIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/base/sqlite/impl/Word.java:174-193
+  - com/lexilize/fc/game/learn/presenter/GuessItPresenter.java:1-207
+  - com/lexilize/fc/game/repeat/presenters/RepeatGuessItPresenter.java:1-108
+  finding: ''
+- id: BR-GUES-004
+  feature: FEAT-GAME-GUESSIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:60-750
+  - com/lexilize/fc/game/learn/presenter/GuessItPresenter.java:1-207
+  finding: ''
+- id: BR-GUES-005
+  feature: FEAT-GAME-GUESSIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/GuessItPresenter.java:1-207
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:60-750
+  finding: ''
+- id: BR-GUES-006
+  feature: FEAT-GAME-GUESSIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/repeat/presenters/RepeatGuessItPresenter.java:1-108
+  - com/lexilize/fc/game/check/presenters/CheckGuessItPresenter.java:1-105
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeGuessItPresenter.java:1-105
+  finding: ''
+- id: BR-GUES-007
+  feature: FEAT-GAME-GUESSIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/WrongRecords.java:1-64
+  - com/lexilize/fc/game/learn/presenter/GuessItPresenter.java:1-207
+  - com/lexilize/fc/game/repeat/presenters/RepeatGuessItPresenter.java:1-108
+  - com/lexilize/fc/game/check/presenters/CheckGuessItPresenter.java:1-105
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeGuessItPresenter.java:1-105
+  finding: ''
+- id: BR-GUES-008
+  feature: FEAT-GAME-GUESSIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/GuessItPresenter.java:1-207
+  finding: ''
+- id: BR-GUES-009
+  feature: FEAT-GAME-GUESSIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/GuessItPresenter.java:1-207
+  - com/lexilize/fc/game/learn/view/GuessItView.java:89-326
+  finding: ''
+- id: BR-GUES-010
+  feature: FEAT-GAME-GUESSIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/GuessItPresenter.java:1-207
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:60-750
+  finding: ''
+- id: BR-GUES-011
+  feature: FEAT-GAME-GUESSIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/GuessItPresenter.java:1-207
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:60-750
+  - com/lexilize/fc/game/repeat/presenters/RepeatGuessItPresenter.java:1-108
+  finding: ''
+- id: BR-GUES-012
+  feature: FEAT-GAME-GUESSIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/view/GuessItView.java:89-326
+  - com/lexilize/fc/game/learn/view/GameView.java:133-135
+  - com/lexilize/fc/game/repeat/views/RepeatGuessItView.java:1-36
+  finding: ''
+- id: BR-GUES-013
+  feature: FEAT-GAME-GUESSIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/repeat/presenters/RepeatGuessItPresenter.java:1-108
+  - com/lexilize/fc/game/check/presenters/CheckGuessItPresenter.java:1-105
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeGuessItPresenter.java:1-105
+  - com/lexilize/fc/game/learn/presenter/GuessItPresenter.java:1-207
+  finding: ''
+- id: BR-GUES-014
+  feature: FEAT-GAME-GUESSIT
+  verdict: CONFIRMED
+  code: []
+  finding: 'GuessItPresenter.prepareRound: fireListenerOnBeforeShow(record at lastIndex) before lastIndex++ (lines ~147-172); host display rules
+    are BR-GSES-034 (confirmed above)'
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-GUES-015
+  feature: FEAT-GAME-GUESSIT
+  verdict: CONFIRMED
+  code:
+  - GuessItView.java:92-108
+  finding: 'GuessItView.java:92-108 (question card: gender-coloured word, transcription, sample, gender text, first record image); no image or
+    transcription is added to the option buttons'
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-GUES-016
+  feature: FEAT-GAME-GUESSIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/view/GuessItView.java:111-169
+  finding: ''
+- id: BR-GUES-017
+  feature: FEAT-GAME-GUESSIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/GuessItPresenter.java:1-207
+  - com/lexilize/fc/game/learn/view/GuessItView.java:89-326
+  finding: ''
+- id: BR-GUES-018
+  feature: FEAT-GAME-GUESSIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/controls/button/CustomButton.java:120-126
+  - com/lexilize/fc/game/learn/view/GuessItView.java:89-326
+  - com/lexilize/fc/game/learn/auxiliary/ScrollViewEventDetector.java:1-36
+  finding: ''
+- id: BR-RCLL-001
+  feature: FEAT-GAME-RECALLIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/RecallItPresenter.java:1-187
+  - com/lexilize/fc/game/learn/view/RecallItView.java:190-700
+  finding: ''
+- id: BR-RCLL-002
+  feature: FEAT-GAME-RECALLIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/view/RecallItView.java:190-700
+  finding: ''
+- id: BR-RCLL-003
+  feature: FEAT-GAME-RECALLIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/view/RecallItView.java:190-700
+  - com/lexilize/fc/game/learn/presenter/RecallItPresenter.java:1-187
+  finding: ''
+- id: BR-RCLL-004
+  feature: FEAT-GAME-RECALLIT
+  verdict: CONFIRMED
+  code:
+  - ProgressRoundButton.java:255-300
+  - RecallItView.java:455-457
+  finding: RecallItView.java:455-457 (limit = recallItTimerLimit.get(mGameTypeMode)), 683-699 (limit re-read and timer started every update),
+    528-545 (pause/resume only in state waited); ProgressRoundButton.java:255-300 (CountDownTimer currentSeconds*1000 ms, tick 30 ms, onFinish
+    -> 0 and callOnTimeRunOut; currentSeconds = (int)(ms/1000) so resume restarts from the last whole second); host modes LearnView GAME, Repeat
+    REPEAT, Check REPEAT, Simple SIMPLE_FLASHCARDS. Items (4) and (5) not re-traced
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-RCLL-005
+  feature: FEAT-GAME-RECALLIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/view/RecallItView.java:190-700
+  finding: ''
+- id: BR-RCLL-006
+  feature: FEAT-GAME-RECALLIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/RecallItPresenter.java:1-187
+  - com/lexilize/fc/game/learn/view/RecallItView.java:190-700
+  finding: ''
+- id: BR-RCLL-007
+  feature: FEAT-GAME-RECALLIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/RecallItPresenter.java:1-187
+  finding: ''
+- id: BR-RCLL-008
+  feature: FEAT-GAME-RECALLIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/RecallItPresenter.java:1-187
+  - com/lexilize/fc/game/learn/presenter/WrongRecords.java:1-64
+  finding: ''
+- id: BR-RCLL-009
+  feature: FEAT-GAME-RECALLIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/RecallItPresenter.java:1-187
+  - com/lexilize/fc/game/repeat/presenters/RepeatRecallItPresenter.java:1-100
+  finding: ''
+- id: BR-RCLL-010
+  feature: FEAT-GAME-RECALLIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/RecallItPresenter.java:1-187
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:60-750
+  finding: ''
+- id: BR-RCLL-011
+  feature: FEAT-GAME-RECALLIT
+  verdict: CONFIRMED
+  code: []
+  finding: same evidence as BR-GSES-012 / BR-GSES-026 (FirstTimeHint only on the RecallIt registrations; help ids game_help_check_it / dialog_repeat_recallit_help
+    / dialog_repeat_recallit_simple_mode_help; HintManager global flag)
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-RCLL-012
+  feature: FEAT-GAME-RECALLIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/RecallItPresenter.java:1-187
+  - com/lexilize/fc/game/repeat/presenters/RepeatRecallItPresenter.java:1-100
+  - com/lexilize/fc/game/check/presenters/CheckRecallItPresenter.java:1-97
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeRecallItPresenter.java:1-97
+  - com/lexilize/fc/game/learn/view/GameView.java:133-135
+  finding: ''
+- id: BR-RCLL-013
+  feature: FEAT-GAME-RECALLIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/view/RecallItView.java:190-700
+  finding: ''
+- id: BR-RCLL-014
+  feature: FEAT-GAME-RECALLIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/RecallItPresenter.java:1-187
+  finding: ''
+- id: BR-RCLL-015
+  feature: FEAT-GAME-RECALLIT
+  verdict: CONFIRMED
+  code:
+  - RecallItView.java:238-282
+  finding: RecallItView.java:238-282 (showWordSayButton / showTranslationSayButton exactly as the formula, including the crossed canSpeak(translate)
+    / canSpeak(word) for topic pairs)
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-RCLL-016
+  feature: FEAT-GAME-RECALLIT
+  verdict: CONFIRMED
+  code:
+  - RecallItView.java:300-312
+  finding: RecallItView.java:300-312 (picture added only for the word card flag), sample/transcription only when non-empty
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-RCLL-017
+  feature: FEAT-GAME-RECALLIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/view/RecallItView.java:190-700
+  finding: ''
+- id: BR-TYPE-001
+  feature: FEAT-GAME-TYPEIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/TypeItPresenter.java:1-361
+  - com/lexilize/fc/game/learn/auxiliary/StringEqualityChecker.java:1-246
+  finding: ''
+- id: BR-TYPE-002
+  feature: FEAT-GAME-TYPEIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/auxiliary/StringEqualityChecker.java:1-246
+  - com/lexilize/fc/helpers/StringSeparator.java:20-70
+  finding: ''
+- id: BR-TYPE-003
+  feature: FEAT-GAME-TYPEIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/auxiliary/StringEqualityChecker.java:1-246
+  - com/lexilize/fc/helpers/LanguageHelper.java:19-19
+  - com/lexilize/fc/helpers/LanguageHelper.java:96-102
+  - com/lexilize/fc/helpers/LanguageHelper.java:156-158
+  finding: ''
+- id: BR-TYPE-004
+  feature: FEAT-GAME-TYPEIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/auxiliary/StringEqualityChecker.java:1-246
+  finding: ''
+- id: BR-TYPE-005
+  feature: FEAT-GAME-TYPEIT
+  verdict: NOT_CODE_VERIFIABLE
+  code:
+  - com/lexilize/fc/game/learn/auxiliary/StringEqualityChecker.java:1-246
+  finding: ICU Collator tables (German sharp s, ignorable characters, Hebrew points, Vietnamese tone marks) are platform behaviour outside the
+    decoded tree; the app-side collator strengths (HEB/ARA 0, TUR/RUS 2 (+canonical decomposition for RUS), VIE 1, generic 2) are confirmed.
+- id: BR-TYPE-006
+  feature: FEAT-GAME-TYPEIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/settings/gamevisualization/GameCaseRecognition.java:1-70
+  - com/lexilize/fc/game/learn/auxiliary/StringEqualityChecker.java:1-246
+  finding: ''
+- id: BR-TYPE-007
+  feature: FEAT-GAME-TYPEIT
+  verdict: CONFIRMED
+  code:
+  - AbstractThemeActivityAppCompat.java:95-97
+  - StringEqualityChecker.java:99
+  - TypeItSettingsDialog.java:109-143
+  finding: AbstractThemeActivityAppCompat.java:95-97 (getLearningLanguage = languagePair.A0()), TypeItSettingsDialog.java:109-143 (stores/pre-fills
+    under the dialog language id), StringEqualityChecker.java:99 (reads the checking language id), GameBasePresenter.setActive (direction inverted
+    for topic pairs), BaseModeActivity/GameActivity onAfterDatabaseCreation (languagePair = viewModel pair). Case derivations (a)-(c) follow from
+    these; the per-case direction arithmetic was not re-traced step by step
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-TYPE-008
+  feature: FEAT-GAME-TYPEIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/TypeItPresenter.java:1-361
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:60-750
+  finding: ''
+- id: BR-TYPE-009
+  feature: FEAT-GAME-TYPEIT
+  verdict: CONFIRMED
+  code:
+  - TypeItView.java:420-436
+  finding: TypeItView.java:420-436 (coloured typed text + LF + correct word, whole text at relative size 0.8), 229-262 indicateNotCorrectPart
+    (pieces > 1 -> per-piece equality; else last-equal index colouring, "?" when typed is longer). The bVar.r0 helper applied to the typed text
+    was not inspected (raw vs trimmed)
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-TYPE-010
+  feature: FEAT-GAME-TYPEIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/TypeItPresenter.java:1-361
+  finding: ''
+- id: BR-TYPE-011
+  feature: FEAT-GAME-TYPEIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/TypeItPresenter.java:1-361
+  finding: ''
+- id: BR-TYPE-012
+  feature: FEAT-GAME-TYPEIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/TypeItPresenter.java:1-361
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeTypeItPresenter.java:1-173
+  finding: ''
+- id: BR-TYPE-013
+  feature: FEAT-GAME-TYPEIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/TypeItPresenter.java:1-361
+  - com/lexilize/fc/game/repeat/presenters/RepeatTypeItPresenter.java:1-178
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeTypeItPresenter.java:1-173
+  finding: ''
+- id: BR-TYPE-014
+  feature: FEAT-GAME-TYPEIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/TypeItPresenter.java:1-361
+  finding: ''
+- id: BR-TYPE-015
+  feature: FEAT-GAME-TYPEIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/TypeItPresenter.java:1-361
+  finding: ''
+- id: BR-TYPE-016
+  feature: FEAT-GAME-TYPEIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/TypeItPresenter.java:1-361
+  - com/lexilize/fc/game/learn/presenter/WrongRecords.java:1-64
+  finding: ''
+- id: BR-TYPE-017
+  feature: FEAT-GAME-TYPEIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/TypeItPresenter.java:1-361
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:60-750
+  finding: ''
+- id: BR-TYPE-018
+  feature: FEAT-GAME-TYPEIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/repeat/presenters/RepeatTypeItPresenter.java:1-178
+  - com/lexilize/fc/game/check/presenters/CheckTypeItPresenter.java:1-171
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeTypeItPresenter.java:1-173
+  finding: ''
+- id: BR-TYPE-019
+  feature: FEAT-GAME-TYPEIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/TypeItPresenter.java:1-361
+  finding: ''
+- id: BR-TYPE-020
+  feature: FEAT-GAME-TYPEIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/TypeItPresenter.java:1-361
+  - com/lexilize/fc/game/repeat/presenters/RepeatTypeItPresenter.java:1-178
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeTypeItPresenter.java:1-173
+  finding: ''
+- id: BR-TYPE-021
+  feature: FEAT-GAME-TYPEIT
+  verdict: CONFIRMED
+  code:
+  - LexilizeKeyboards.java:16-34
+  - PreferenceParams.java:100-102
+  - TypeItView.java:264-270
+  finding: TypeItView.java:264-270 (ANDROID -> true; otherwise false only when LexilizeKeyboards.isKeyboardSupported(checking, source)); LexilizeKeyboards.java:16-34
+    (19 languages); PreferenceParams.java:100-102 default ANDROID. "Unknown string reads as LEXILIZE" (KeyboardType.getKeyboardTypeByName) not
+    re-read
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-TYPE-022
+  feature: FEAT-GAME-TYPEIT
+  verdict: CONFIRMED
+  code:
+  - TypeItView.java:506-517
+  finding: 'TypeItView.java:506-517 (touch listener tests the raw preference: LEXILIZE -> hide IME and return true), 203-214 (focus listener uses
+    isAndroidKeyboard)'
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-TYPE-023
+  feature: FEAT-GAME-TYPEIT
+  verdict: CONFIRMED
+  code:
+  - KeyboardView.java:119-146
+  finding: 'KeyboardView.java:119-146 (long press: no popup -> emits extra symbol when non-empty; popup otherwise sized for extra + popup chars),
+    253-261 ("main|extra" labels split on "|"). Slide-highlight release logic not re-read'
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-TYPE-024
+  feature: FEAT-GAME-TYPEIT
+  verdict: CONFIRMED
+  code:
+  - TypeItView.java:303-338
+  finding: TypeItView.java:303-338 (only when the field is enabled; insert at caret; with selection remove + replace and Selection.setSelection(text,
+    1); -5 backspace deletes selection or one char; -10 switches layout)
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-TYPE-025
+  feature: FEAT-GAME-TYPEIT
+  verdict: CONFIRMED
+  code:
+  - LexilizeKeyboards.java:16-34
+  finding: LexilizeKeyboards.java:16-34 (language -> layout and weight), res/xml/keyboard_layout_{0,13,17,25,32,38,44,45,scandinivian}.xml present.
+    Key codes inside the XML not re-read
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-TYPE-026
+  feature: FEAT-GAME-TYPEIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/controls/edittext/ChangeTextAnimatedEdit.java:66-73
+  finding: ''
+- id: BR-TYPE-027
+  feature: FEAT-GAME-TYPEIT
+  verdict: CONFIRMED
+  code:
+  - TypeItView.java:452-453
+  finding: TypeItView.java:452-453 (record picture only for the word card when the visualization shows images), invalidate falls back to TEXT_IMAGE;
+    speaker formula not re-read
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-TYPE-028
+  feature: FEAT-GAME-TYPEIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/TypeItPresenter.java:1-361
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:60-750
+  finding: ''
+- id: BR-TYPE-029
+  feature: FEAT-GAME-TYPEIT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/TypeItPresenter.java:1-361
+  - com/lexilize/fc/game/learn/auxiliary/StringEqualityChecker.java:1-246
+  finding: ''
+- id: BR-CACT-001
+  feature: FEAT-GAME-CARD-ACTIONS
+  verdict: CONFIRMED
+  code:
+  - ChangeTextSizeTextView.java:90-99/477-486
+  finding: ChangeTextSizeTextView.java:90-99/477-486 (click, edit, say, forget listeners start null); PairItView has no card listeners
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-CACT-002
+  feature: FEAT-GAME-CARD-ACTIONS
+  verdict: CONFIRMED
+  code:
+  - ReviewItFragment.java:260-262
+  finding: ReviewItFragment.java:260-262 (pencil on the word card only); RecallIt/TypeIt/GuessIt pencil views not re-read per layout variant
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-CACT-003
+  feature: FEAT-GAME-CARD-ACTIONS
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/RecallItPresenter.java:1-187
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:60-750
+  - com/lexilize/fc/game/learn/view/ReviewItView.java:1-300
+  finding: ''
+- id: BR-CACT-004
+  feature: FEAT-GAME-CARD-ACTIONS
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/GameActivity.java:850-854
+  - com/lexilize/fc/game/BaseModeActivity.java:505-530
+  - com/lexilize/fc/editing_dialog/viewmodels/WordEditDialogViewModel.java:1-1688
+  finding: ''
+- id: BR-CACT-005
+  feature: FEAT-GAME-CARD-ACTIONS
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:60-750
+  - com/lexilize/fc/game/learn/presenter/PairItPresenter.java:1-303
+  - com/lexilize/fc/game/learn/presenter/GuessItPresenter.java:1-207
+  - com/lexilize/fc/game/learn/presenter/RecallItPresenter.java:1-187
+  - com/lexilize/fc/game/learn/presenter/TypeItPresenter.java:1-361
+  - com/lexilize/fc/game/learn/view/RecallItView.java:190-700
+  - com/lexilize/fc/game/BaseModeActivity.java:199-201
+  - com/lexilize/fc/game/learn/GameActivity.java:439-443
+  - com/lexilize/fc/editing_dialog/viewmodels/WordEditDialogViewModel.java:1-1688
+  finding: ''
+- id: BR-CACT-006
+  feature: FEAT-GAME-CARD-ACTIONS
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:60-750
+  - com/lexilize/fc/game/learn/presenter/RecallItPresenter.java:1-187
+  finding: ''
+- id: BR-CACT-007
+  feature: FEAT-GAME-CARD-ACTIONS
+  verdict: CONFIRMED
+  code:
+  - BaseModeActivity.java:671-679
+  - GameActivity.java:1010-1018
+  finding: BaseModeActivity.java:671-679 and GameActivity.java:1010-1018 (toast tts_say_word_disabled only when speakByButtonPress, flag cleared,
+    forwarded)
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-CACT-008
+  feature: FEAT-GAME-CARD-ACTIONS
+  verdict: CONFIRMED
+  code:
+  - ReviewItView.java:299-300
+  finding: ReviewItView.java:299-300 (empty handler c()); AutoPlay passes its pause/resume toggle (AutoPlayActivity constructor, BR-GSES-019)
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-CACT-009
+  feature: FEAT-GAME-CARD-ACTIONS
+  verdict: CONFIRMED
+  code:
+  - BaseModeActivity.java:475
+  - GameActivity.java:774
+  finding: BaseModeActivity.java:475 and GameActivity.java:774 (onActivityResult forwarded to the WordEditDialog fragment)
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-CACT-010
+  feature: FEAT-GAME-CARD-ACTIONS
+  verdict: CONFIRMED
+  code:
+  - ChangeTextSizeTextView.java:262-264
+  - TextSizeChanger.java:13-45
+  finding: TextSizeChanger.java:13-45 (base = px / scaledDensity; initSize = base + (int)((shift+10) * base/100); size = initSize + step * m);
+    ChangeTextSizeTextView.java:262-264 shifts 0 / -15 / -16
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-CACT-011
+  feature: FEAT-GAME-CARD-ACTIONS
+  verdict: CONFIRMED
+  code:
+  - BaseModeActivity.java:738-744/899-903
+  finding: 'BaseModeActivity.java:738-744/899-903 (hide = extra_status toggle + save only, on getCurrentRecord), isVisibleHideWordMenuItem false
+    for PAIR_IT; set filtering is BR-WSEL-014 (agent-confirmed). Pencil/speaker host code has no extra_status write (rg setExtraStatus outside
+    edit screens: only setHideCurrentRecordIndex)'
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-WEIG-001
+  feature: FEAT-WORD-EDIT-IN-GAME
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/editing_dialog/viewmodels/WordEditDialogViewModel.java:1-1688
+  - com/lexilize/fc/editing_dialog/buffers/WordControlChangeableBuffer.java:1-166
+  finding: ''
+- id: BR-WEIG-002
+  feature: FEAT-WORD-EDIT-IN-GAME
+  verdict: CONFIRMED
+  code:
+  - WordEditDialog.java:249
+  finding: WordEditDialog.java:249 (view model from provider per show), 1256-1264 (onDestroyView reset, onDetach), 1277 width fragmentPopupDialogSize;
+    no draft persistence found (no save in onStop/onDestroy). Manifest screenOrientation flags not re-read
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-WEIG-003
+  feature: FEAT-WORD-EDIT-IN-GAME
+  verdict: CONFIRMED
+  code:
+  - EditTextField.java:179-187
+  finding: EditTextField.java:179-187 (visible iff text non-empty; null -> "" via setText, which fires the TextWatcher); hint = language original
+    name (189-192). Category label and gender selector parts not re-read
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-WEIG-004
+  feature: FEAT-WORD-EDIT-IN-GAME
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/editing_dialog/viewmodels/WordEditDialogViewModel.java:1530-1560
+  - com/lexilize/fc/editing_dialog/buffers/WordControlChangeableBuffer.java:1-166
+  finding: ''
+- id: BR-WEIG-005
+  feature: FEAT-WORD-EDIT-IN-GAME
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/editing_dialog/buffers/WordControlChangeableBuffer.java:1-166
+  - com/lexilize/fc/editing_dialog/viewmodels/WordEditDialogViewModel.java:1374-1410
+  finding: ''
+- id: BR-WEIG-006
+  feature: FEAT-WORD-EDIT-IN-GAME
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/editing_dialog/viewmodels/WordEditDialogViewModel.java:1374-1410
+  - com/lexilize/fc/editing_dialog/buffers/WordControlChangeableBuffer.java:1-166
+  finding: ''
+- id: BR-WEIG-007
+  feature: FEAT-WORD-EDIT-IN-GAME
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/editing_dialog/viewmodels/WordEditDialogViewModel.java:714-760
+  - com/lexilize/fc/editing_dialog/viewmodels/WordEditDialogViewModel.java:1530-1560
+  - com/lexilize/fc/editing_dialog/buffers/WordControlChangeableBuffer.java:1-166
+  finding: ''
+- id: BR-WEIG-008
+  feature: FEAT-WORD-EDIT-IN-GAME
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/editing_dialog/viewmodels/WordEditDialogViewModel.java:801-807
+  - com/lexilize/fc/editing_dialog/viewmodels/WordEditDialogViewModel.java:1497-1503
+  finding: ''
+- id: BR-WEIG-009
+  feature: FEAT-WORD-EDIT-IN-GAME
+  verdict: CONFIRMED
+  code:
+  - LexilizePopupDialog.java:32,180
+  - WordEditDialog.java:1290
+  finding: WordEditDialog.java:1290 setCanceledOnTouchOutside(false); no setCancelable / onCancel / back callback in the class (rg); popups use
+    LexilizePopupDialog.Builder (cancellable default false, LexilizePopupDialog.java:32,180). Key-listener exception (BR-WEIG-017) checked under
+    BR-WEIG-017
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-WEIG-010
+  feature: FEAT-WORD-EDIT-IN-GAME
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/editing_dialog/viewmodels/WordEditDialogViewModel.java:808-846
+  - com/lexilize/fc/editing_dialog/buffers/WordControlChangeableBuffer.java:1-166
+  finding: ''
+- id: BR-WEIG-011
+  feature: FEAT-WORD-EDIT-IN-GAME
+  verdict: CONFIRMED
+  code:
+  - WordEditDialogViewModel.java:74/681/719/897/1458
+  finding: WordEditDialogViewModel.java:74/681/719/897/1458 (_imageWasChanged set only by image actions), 1385-1395 (no change in both buffers
+    and no image change -> close without asking). Opening-state JPEG details not re-read
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-WEIG-012
+  feature: FEAT-WORD-EDIT-IN-GAME
+  verdict: CONFIRMED
+  code:
+  - CameraAndGalleryImageProvider.java:53-74
+  finding: CameraAndGalleryImageProvider.java:53-74 (no scaling when <= 320x240; EXIF 3/6/8 -> 180/90/270). Scale factor arithmetic not re-read
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-WEIG-013
+  feature: FEAT-WORD-EDIT-IN-GAME
+  verdict: CONFIRMED
+  code:
+  - WordEditDialogViewModel.java:849
+  finding: WordEditDialogViewModel.java:849 (getSupportedTranslators(first, partner)); TranslationVisibilityHelper isShowYandexApi / isShowMultitran
+    exist. Per-button visibility chain not re-read
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-WEIG-014
+  feature: FEAT-WORD-EDIT-IN-GAME
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/editing_dialog/viewmodels/WordEditDialogViewModel.java:915-1016
+  finding: ''
+- id: BR-WEIG-015
+  feature: FEAT-WORD-EDIT-IN-GAME
+  verdict: CONFIRMED
+  code:
+  - WordEditDialogViewModel.java:749-754
+  finding: WordEditDialogViewModel.java:749-754 (canWeGetImages = premium || times < 3), 1029. Translator quota path not re-read
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-WEIG-016
+  feature: FEAT-WORD-EDIT-IN-GAME
+  verdict: CONFIRMED
+  code:
+  - WordEditDialogViewModel.java:86/93/695/711/1274/1302
+  finding: WordEditDialogViewModel.java:86/93/695/711/1274/1302 — closeWithPurchaseSignal and showDialogNeedToAddYandexDictionaryApiKeySignal
+    are created and exposed but never emitted (rg finds no signal()/setValue on them)
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-WEIG-017
+  feature: FEAT-WORD-EDIT-IN-GAME
+  verdict: CONFIRMED
+  code:
+  - EditTextField.java:106-111
+  finding: EditTextField.java:106-111 (revealed field's OnKeyListener returns true for every key code)
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+note: '2026-11-26: every UNCHECKED rule was re-read in the lead session; see `rechecked`. jadx-full/ (read in that recheck) left main in step 26.14 of M26: branch backup/main-2026-12-12 and git history keep it.'

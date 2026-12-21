@@ -1,0 +1,40 @@
+# Sites of the app. Schema: docs/screens/README.md.
+# lifecycle = does the site exist (EXISTING | PLANNED | DEPRECATED)
+schema_version: 1
+sites:
+- id: SITE-CLIENT
+  name: Learner & teacher web / PWA
+  audience: Signed-in learners; teachers (any account that teaches a class or owns exams) see the extra "Teach" tab
+  source: [apps/web/src/routes/_app.tsx, apps/web/src/app/shell/learner-frame.tsx, apps/web/src/routes/_app]
+  lifecycle: EXISTING
+- id: SITE-ADMIN
+  name: Admin web
+  audience: Accounts with app_metadata role admin / super_admin; editor sees content + exams only (admin-nav.ts)
+  source: [apps/web/src/routes/_admin.tsx, apps/web/src/app/admin/admin-layout.tsx, apps/web/src/features/admin/domain/admin-nav.ts]
+  lifecycle: EXISTING
+- id: SITE-PUBLIC
+  name: Public entry and authentication
+  audience: Anyone (signed out); the root redirect also routes signed-in users
+  source: [apps/web/src/routes/_auth.tsx, apps/web/src/routes/_auth, apps/web/src/routes/auth/callback.tsx, apps/web/src/routes/index.tsx]
+  lifecycle: EXISTING
+- id: SITE-NATIVE
+  name: Android / iOS app (Capacitor shell)
+  audience: Learners on the installed native app
+  source: [apps/web/capacitor.config.ts, apps/web/android, apps/web/ios, apps/web/src/infrastructure/capacitor]
+  lifecycle: EXISTING
+  status: N/A
+  reason: Platform variant of SITE-CLIENT; every screen it shows is tracked under SITE-CLIENT/SITE-PUBLIC.
+- id: SITE-DEV
+  name: Developer pages
+  audience: Developers only (/dev, the shadcn showcase; a dev.* route left out of production builds)
+  source: [apps/web/src/routes/dev.tsx, apps/web/src/app/dev]
+  lifecycle: EXISTING
+  status: OUT_OF_SCOPE
+  reason: 'Development only, not a product site: /dev (SCR-D-SHOWCASE) replaced the /ui-kit redesign labs (SCR-D-UI-KIT, SCR-D-REDESIGN-LAB, DEPRECATED; M26 26.10).'
+- id: SITE-ORG
+  name: Organization (principal) area
+  audience: Organization owner / principal
+  source: [docs/product/features/edu-platform.md]
+  lifecycle: PLANNED
+  status: OUT_OF_SCOPE
+  reason: Not implemented. Redesign does not add business features; tracked so it is not reported as done.

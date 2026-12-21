@@ -1,0 +1,1230 @@
+schema_version: 1
+scope:
+- FEAT-SRS-BOX
+- FEAT-SRS-BOX-ANSWER
+- FEAT-SRS-BOX-CONFIG
+- FEAT-SRS-REMINDER
+- FEAT-GAME-MODE-REPEAT
+- FEAT-GAME-MODE-CHECK
+- FEAT-GAME-MODE-SIMPLE
+- FEAT-GAME-AUTOPLAY
+- FEAT-GAME-SETTINGS
+- FEAT-SETTINGS-GAME-SCREEN
+code_root: apk/lexilize/analysis-rerun/supplementary/jadx-src
+verified_on: '2026-11-26'
+note: 'The 10 rules.yaml files contain 156 rules in total (not 159). Line numbers are those of the jadx file with the single @Metadata line removed
+  (as used by the evidence.yaml pointers); add 1 for raw file lines in most files. 2026-11-26: every UNCHECKED rule was re-read in the lead session;
+  see `rechecked`. jadx-full/ (the `../jadx-full/...` sources below) left main in step 26.14 of M26: branch backup/main-2026-12-12 and git history keep it.'
+results:
+- id: BR-SRS-019
+  feature: FEAT-SRS-BOX
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/statistic/sqlite/impl/State.java:544-550,558-569
+  - com/lexilize/fc/base/sqlite/impl/SqliteBase.java:947-961
+  - com/lexilize/fc/main/MainActivity.java:594-611,2441-2451
+  finding: ''
+- id: BR-SRS-020
+  feature: FEAT-SRS-BOX
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/main/views/CategoryNavigationActivity.java:1706-1740,2698-2719
+  - com/lexilize/fc/base/sqlite/impl/SqliteBase.java:898-937
+  finding: ''
+- id: BR-SRS-021
+  feature: FEAT-SRS-BOX
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/main/views/CategoryNavigationActivity.java:1224-1260
+  - com/lexilize/fc/base/sqlite/impl/SqliteBase.java:923-937
+  finding: ''
+- id: BR-SRS-023
+  feature: FEAT-SRS-BOX
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/statistic/sqlite/impl/State.java:718-727
+  - com/lexilize/fc/statistic/sqlite/impl/../../../../../../../../jadx-full/sources/U2/b.java:179-181,731-735
+  finding: ''
+- id: BR-SRS-024
+  feature: FEAT-SRS-BOX
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/statistic/sqlite/impl/State.java:471-480,712-715
+  finding: ''
+- id: BR-SRS-025
+  feature: FEAT-SRS-BOX
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/statistic/sqlite/impl/State.java:280-285
+  - com/lexilize/fc/base/sqlite/impl/SqliteBase.java:531-557
+  - com/lexilize/fc/statistic/sqlite/impl/RepeatInfo.java:8-83
+  finding: ''
+- id: BR-SRS-026
+  feature: FEAT-SRS-BOX
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/base/sqlite/impl/SqliteBase.java:497-505,587-601,620-634,656-669,739-753,804-821,1080-1111,1323-1337
+  finding: ''
+- id: BR-SRS-035
+  feature: FEAT-SRS-BOX
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/statistic/sqlite/impl/State.java:288-340,483-541,829-870
+  - com/lexilize/fc/statistic/sqlite/impl/Boxes.java:69-80
+  - com/lexilize/fc/base/sqlite/impl/SqliteHandler.java:29
+  finding: Bundled-DB DDL (workdb.s3db) not read; only the upgrade ALTER (box_number INTEGER NOT NULL DEFAULT(-1)) was read.
+- id: BR-SRS-037
+  feature: FEAT-SRS-BOX
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/base/sqlite/impl/Record.java:102-114
+  - com/lexilize/fc/statistic/sqlite/impl/State.java:544-569
+  finding: ''
+- id: BR-SRS-038
+  feature: FEAT-SRS-BOX
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/data/importer/LXFImporter.java:66-85,131-167,260-300
+  - com/lexilize/fc/helpers/ImporterHelper.java:23-48
+  - com/lexilize/fc/data/gdrive/GoogleDriveDatabaseLayer.java:126-150
+  - com/lexilize/fc/data/gdrive/AfterSyncUpdater.java:127-146
+  finding: ''
+- id: BR-SRS-039
+  feature: FEAT-SRS-BOX
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/statistic/sqlite/impl/WordWindow.java:31-125,143-153
+  - com/lexilize/fc/helpers/ActivityGameHelper.java:225-235
+  - com/lexilize/fc/base/sqlite/impl/SqliteBase.java:523-528,915-920,804-811
+  - com/lexilize/fc/statistic/sqlite/impl/State.java:653-681
+  finding: 'Clauses (1) and (2) verified exactly. Clause (3) is a simplification: the window takes zero-box, non-LAST words ordered by latest
+    game id DESCENDING; brand-new words (position NONE) are added only when the window is otherwise empty or holds only LEARN_IT-position words;
+    the window is capped by the window-size option.'
+- id: BR-SRS-041
+  feature: FEAT-SRS-BOX
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/statistic/sqlite/impl/State.java:418-454
+  finding: ''
+- id: BR-SRS-049
+  feature: FEAT-SRS-BOX
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/helpers/ActivityGameHelper.java:225-270
+  finding: ''
+- id: BR-SRS-044
+  feature: FEAT-SRS-BOX
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/BaseModeActivity.java:738-744
+  - com/lexilize/fc/game/learn/GameActivity.java:1151-1159
+  - com/lexilize/fc/editing/WordEditActivity.java:1048
+  - com/lexilize/fc/game/player/activity/viewmodels/PlayerActivityViewModel.java:470-484
+  finding: ''
+- id: BR-SRS-045
+  feature: FEAT-SRS-BOX
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/main/MainActivity.java:1131-1150
+  - com/lexilize/fc/data/importer/LXFImporter.java:98
+  - com/lexilize/fc/data/gdrive/AfterSyncUpdater.java:256-281
+  - com/lexilize/fc/base/sqlite/impl/SqliteBase.java:1080-1111
+  finding: ''
+- id: BR-SRS-052
+  feature: FEAT-SRS-BOX
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/statistic/sqlite/impl/State.java:734-765
+  - com/lexilize/fc/base/sqlite/impl/SqliteBase.java:939-944
+  finding: 'rg over jadx-src: resetProgress / updateProgressAfterChangingActualGames have no callers other than the declaration chain, so dead
+    code is confirmed.'
+- id: BR-SRS-046
+  feature: FEAT-SRS-BOX
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/data/importer/LXFImporter.java:213-258
+  finding: ''
+- id: BR-SRS-047
+  feature: FEAT-SRS-BOX
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/data/gdrive/AfterSyncUpdater.java:58-74,127-146,360-382
+  - com/lexilize/fc/statistic/sqlite/impl/State.java:784-806,873-906
+  finding: ''
+- id: BR-SRS-048
+  feature: FEAT-SRS-BOX
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/main/data_manipulation/manipulators/copy/CopyRecordsManipulator.java:63
+  - com/lexilize/fc/main/data_manipulation/manipulators/move/MoveRecordsManipulator.java:63
+  - com/lexilize/fc/main/data_manipulation/manipulators/copy/CopyCategoriesManipulator.java:93
+  - com/lexilize/fc/main/data_manipulation/manipulators/move/MoveCategoriesManipulator.java:93
+  - com/lexilize/fc/statistic/sqlite/impl/State.java:873-906
+  finding: State.clone(cls) without the flag does not copy the uuid (confirmed). The claim that a copied HIDED category becomes NORMAL was not
+    traced (no ExtraStatus copy found in the Copy/MoveCategories manipulators, which is consistent).
+- id: BR-SRS-051
+  feature: FEAT-SRS-BOX
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/base/sqlite/impl/TemplateDatabase.java:426-469
+  - com/lexilize/fc/data/TemplateDatabaseList.java:91-124
+  finding: ''
+- id: BR-SRS-043
+  feature: FEAT-SRS-BOX
+  verdict: PARTIAL
+  code:
+  - com/lexilize/fc/helpers/ActivityGameHelper.java:131-160,466-596,609-632,662-779
+  - com/lexilize/fc/presentation/viewadapter/GameModeAdapter.java:110-113
+  finding: 'The Auto-play/Player row progress is computed as (int)((allNumberOfCheckedByWords / allNumberOf2) * 100) with both operands int, i.e.
+    INTEGER division: the value is 0 unless every NORMAL word is flagged (then 100, or more if flagged > NORMAL). The statement says ''BY_AUTO_PLAY-checked
+    / NORMAL words * 100'' as if fractional. Everything else read (row presence rules, click guards, time-text split, hint dialogs, checkbox read
+    only in positive callback) matches. Dialog non-cancelable flag not traced (neverShowCheckBox builder only).'
+- id: BR-SRS-055
+  feature: FEAT-SRS-BOX
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/base/sqlite/impl/SqliteBase.java:297-372,1190-1199
+  finding: ''
+- id: BR-SRS-054
+  feature: FEAT-SRS-BOX
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/reminders/SpacedReminderChecker.java:139-190,198-235
+  - com/lexilize/fc/../../../../jadx-full/sources/p118q3/B.java:631-644
+  finding: ''
+- id: BR-SRS-062
+  feature: FEAT-SRS-BOX
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/statistic/sqlite/impl/Boxes.java:144-211
+  - com/lexilize/fc/data/helpers/ImporterHelper.java (helpers/ImporterHelper.java):38-48
+  - com/lexilize/fc/data/gdrive/GoogleDriveDatabaseLayer.java:126-150
+  finding: ''
+- id: BR-SRS-063
+  feature: FEAT-SRS-BOX
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/statistic/sqlite/impl/Boxes.java:97-141
+  - com/lexilize/fc/statistic/sqlite/impl/State.java:288-340,483-541,553-555,829-870
+  finding: ''
+- id: BR-SRS-001
+  feature: FEAT-SRS-BOX-ANSWER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/statistic/sqlite/impl/Box.java:150-163
+  finding: ''
+- id: BR-SRS-002
+  feature: FEAT-SRS-BOX-ANSWER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/statistic/sqlite/impl/Boxes.java:163-186
+  finding: ''
+- id: BR-SRS-003
+  feature: FEAT-SRS-BOX-ANSWER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/statistic/sqlite/impl/Boxes.java:189-211
+  finding: ''
+- id: BR-SRS-004
+  feature: FEAT-SRS-BOX-ANSWER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/statistic/sqlite/impl/Boxes.java:213-217
+  finding: ''
+- id: BR-SRS-005
+  feature: FEAT-SRS-BOX-ANSWER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/statistic/sqlite/impl/State.java:590-610
+  finding: ''
+- id: BR-SRS-006
+  feature: FEAT-SRS-BOX-ANSWER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/statistic/sqlite/impl/State.java:590-610
+  - com/lexilize/fc/statistic/sqlite/impl/BoxAction.java:8-12
+  finding: ''
+- id: BR-SRS-008
+  feature: FEAT-SRS-BOX-ANSWER
+  verdict: PARTIAL
+  code:
+  - com/lexilize/fc/game/repeat/presenters/RepeatCommonPresenter.java:89-105,162-179
+  - com/lexilize/fc/game/check/presenters/CheckCommonPresenter.java:84-101
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeCommonPresenter.java:128-144
+  - com/lexilize/fc/game/repeat/presenters/RepeatPairItPresenter.java:46-81
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModePairItPresenter.java:46-75
+  finding: 'Handler behaviour (MAKE_NEW_WORD -> resetOnlyProgress; MOVE_INTO_BOX_1/MOVE_INTO_PREV_BOX -> clear flag; NOTHING -> nothing) confirmed
+    for Repeat, Check and Simple. The VARIANT NOTE ''Repeat PairIt calls only setBoxResult(correct)'' is imprecise: RepeatPairIt calls setBoxResult
+    only when mAffectOnLearningProgress is true; in early repetition it calls no setBoxResult and instead sets BY_REPEAT_MODE on a correct match.'
+- id: BR-SRS-009
+  feature: FEAT-SRS-BOX-ANSWER
+  verdict: PARTIAL
+  code:
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:599-612
+  - com/lexilize/fc/statistic/sqlite/impl/State.java:190-204,417-426
+  - com/lexilize/fc/statistic/sqlite/impl/GameOption.java:220-227
+  finding: 'Core confirmed (setResult, then setBoxResult(true) when game status is HAVE_LEARNED, regardless of the answer being correct). WRONG
+    clause: ''State is saved after every answer'' - updateStatisticRecord saves the state only inside `if (!state.containGame(gameType))`; for
+    an already recorded game type nothing is saved (statement BR-SRS-064 describes this correctly). The seed counts (5 enabled games) rely on
+    bundled DB rows not read.'
+- id: BR-SRS-010
+  feature: FEAT-SRS-BOX-ANSWER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:599-612
+  finding: ''
+- id: BR-SRS-012
+  feature: FEAT-SRS-BOX-ANSWER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/WrongRecords.java:15-65
+  - com/lexilize/fc/game/repeat/presenters/RepeatCommonPresenter.java:162-179
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:69-85,119-122
+  - com/lexilize/fc/game/repeat/presenters/RepeatPairItPresenter.java:89-94
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModePairItPresenter.java:57-61
+  - com/lexilize/fc/game/check/presenters/CheckPairItPresenter.java:46-78
+  finding: 'Note: clearCheckedByStatistic(flag) clears the flag on every record in memory and then calls currentBase.save() (GameBasePresenter:119-122).'
+- id: BR-SRS-013
+  feature: FEAT-SRS-BOX-ANSWER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/check/presenters/CheckCommonPresenter.java:69-100,145-155
+  finding: ''
+- id: BR-SRS-014
+  feature: FEAT-SRS-BOX-ANSWER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeCommonPresenter.java:98-126,235-272
+  finding: ''
+- id: BR-SRS-015
+  feature: FEAT-SRS-BOX-ANSWER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeCommonPresenter.java:235-272
+  finding: ''
+- id: BR-SRS-016
+  feature: FEAT-SRS-BOX-ANSWER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeCommonPresenter.java:98-126,235-272
+  finding: ''
+- id: BR-SRS-018
+  feature: FEAT-SRS-BOX-ANSWER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/repeat/presenters/RepeatCommonPresenter.java:181-191
+  - com/lexilize/fc/game/check/presenters/CheckCommonPresenter.java:157-166
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeCommonPresenter.java:274-283
+  - com/lexilize/fc/game/learn/presenter/TypeItPresenter.java:115-126
+  - com/lexilize/fc/game/learn/presenter/GuessItPresenter.java:198
+  - com/lexilize/fc/game/learn/presenter/RecallItPresenter.java:178
+  - com/lexilize/fc/game/learn/presenter/PairItPresenter.java:298
+  - com/lexilize/fc/game/learn/presenter/ReviewItPresenter.java:85
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeReviewItPresenter.java:83-89
+  - game/repeat|check|simple_mode presenters *ItPresenter.forgetWord
+  finding: ''
+- id: BR-SRS-042
+  feature: FEAT-SRS-BOX-ANSWER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/statistic/sqlite/impl/State.java:684-705
+  finding: ''
+- id: BR-SRS-050
+  feature: FEAT-SRS-BOX-ANSWER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/ReviewItPresenter.java:20-77
+  finding: ''
+- id: BR-SRS-060
+  feature: FEAT-SRS-BOX-ANSWER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/settings/gamevisualization/GameRecallItTimerLimit.java:38-112
+  - com/lexilize/fc/game/learn/view/RecallItView.java:455-457,476-545,565-639
+  - com/lexilize/fc/controls/buttons/ProgressRoundButton.java:255-300
+  - com/lexilize/fc/game/repeat/RepeatActivity.java:38
+  - com/lexilize/fc/game/check/CheckActivity.java:38
+  - com/lexilize/fc/game/simple_mode/SimpleModeActivity.java:34
+  - com/lexilize/fc/game/BaseModeActivity.java:798-825
+  finding: 'Not read: the Learn host''s first-time-hint ordering detail and the settings dialog stepper ''minimum 1'' (RecallItSettingsDialog
+    stepper does stop at 1; the store itself accepts 0).'
+- id: BR-SRS-061
+  feature: FEAT-SRS-BOX-ANSWER
+  verdict: NOT_CODE_VERIFIABLE
+  code:
+  - com/lexilize/fc/controls/buttons/ProgressRoundButton.java:255-300
+  finding: Depends on Android CountDownTimer/activity-stop scheduling. The code-checkable part (pause() only cancels on explicit presenter pause,
+    plain CountDownTimer) is consistent with the statement.
+- id: BR-SRS-056
+  feature: FEAT-SRS-BOX-ANSWER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/TypeItPresenter.java:92-98,257-270,306-349
+  - com/lexilize/fc/game/learn/presenter/GuessItPresenter.java:178-190
+  - com/lexilize/fc/game/learn/presenter/RecallItPresenter.java:161-170
+  - com/lexilize/fc/game/learn/view/RecallItView.java:477-498
+  - com/lexilize/fc/game/learn/presenter/PairItPresenter.java:68-84
+  - com/lexilize/fc/game/repeat/presenters/RepeatTypeItPresenter.java:100-173
+  finding: ''
+- id: BR-SRS-057
+  feature: FEAT-SRS-BOX-ANSWER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/statistic/sqlite/GameType.java:5-12
+  - com/lexilize/fc/statistic/sqlite/impl/GameOption.java:272-289
+  - com/lexilize/fc/game/learn/presenter/ReviewItPresenter.java:16
+  - com/lexilize/fc/game/learn/presenter/PairItPresenter.java:26
+  - com/lexilize/fc/game/learn/presenter/GuessItPresenter.java:21
+  - com/lexilize/fc/game/learn/presenter/RecallItPresenter.java:16
+  - com/lexilize/fc/game/learn/presenter/TypeItPresenter.java:24
+  - com/lexilize/fc/statistic/sqlite/impl/State.java:684-705
+  finding: ''
+- id: BR-SRS-053
+  feature: FEAT-SRS-BOX-ANSWER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:614-685
+  - com/lexilize/fc/userstatistic/sqlite/UserStatisticItem.java:105-117,396-425,562-591
+  - com/lexilize/fc/game/repeat/presenters/RepeatCommonPresenter.java:107-122
+  - com/lexilize/fc/game/check/presenters/CheckCommonPresenter.java:102-111
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeCommonPresenter.java:146-166
+  - com/lexilize/fc/game/repeat/presenters/RepeatTypeItPresenter.java:100-173
+  - com/lexilize/fc/game/repeat/presenters/RepeatGuessItPresenter.java:78-107
+  - com/lexilize/fc/base/sqlite/impl/SqliteBase.java:569-576
+  finding: The normalised-key semantics of calculateLanguageKey (smaller id << 13) were not traced (gVar.y0().S()/l0() methods not resolved);
+    the summing read of both keys and write-back under one key were confirmed.
+- id: BR-SRS-059
+  feature: FEAT-SRS-BOX-ANSWER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/check/presenters/CheckPairItPresenter.java:46-78
+  finding: ''
+- id: BR-SRS-058
+  feature: FEAT-SRS-BOX-ANSWER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeReviewItPresenter.java:60-129
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:658-685
+  finding: ''
+- id: BR-SRS-064
+  feature: FEAT-SRS-BOX-ANSWER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/repeat/presenters/RepeatCommonPresenter.java:162-179
+  - com/lexilize/fc/game/repeat/presenters/RepeatTypeItPresenter.java:100-147
+  - com/lexilize/fc/game/repeat/presenters/RepeatGuessItPresenter.java:78-107
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:599-612
+  - com/lexilize/fc/game/repeat/presenters/RepeatPairItPresenter.java:46-81
+  finding: ''
+- id: BR-SRS-028
+  feature: FEAT-SRS-BOX-CONFIG
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/app_settings/viewmodels/SpacedRepetitionViewModel.java:337-350
+  finding: ''
+- id: BR-SRS-029
+  feature: FEAT-SRS-BOX-CONFIG
+  verdict: PARTIAL
+  code:
+  - com/lexilize/fc/app_settings/viewmodels/SpacedRepetitionViewModel.java:352-387
+  - com/lexilize/fc/dialogs/LeitnerBoxDialog.java:49-133,143-233
+  - com/lexilize/fc/editing/ImageViewElement.java:21
+  finding: 'Max-days clause: Boxes.nextBox never returns null (it returns the box itself when there is no neighbour), so the code path `iBoxNextBox
+    != null ? ... : 2L` that gives max = 1 ''when there is no next box'' is unreachable; a last learning box without a following learned box would
+    get max = max(days(self)-1, 1). With the seeded list the next box of box 7 is the learned box (240), as stated. Everything else (hours 0..23,
+    minutes {0,15,30,45} mapping, total > 0 else toast and dialog stays open, ms formula) confirmed.'
+- id: BR-SRS-030
+  feature: FEAT-SRS-BOX-CONFIG
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/app_settings/viewmodels/SpacedRepetitionViewModel.java:431-445
+  - com/lexilize/fc/billing/AndroidBillingService.java:175-180
+  finding: isPremium = debug mode OR non-empty premium SKU list confirmed; the live-vs-cached SKU source (getPremiumSkus, lines 150-172) was not
+    traced.
+- id: BR-SRS-031
+  feature: FEAT-SRS-BOX-CONFIG
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/app_settings/viewmodels/SpacedRepetitionViewModel.java:431-452,462-467
+  - com/lexilize/fc/app_settings/dialogs/SpacedRepetitionDialog.java:334
+  - com/lexilize/fc/dialogs/LeitnerBoxDialog.java:239
+  finding: ''
+- id: BR-SRS-032
+  feature: FEAT-SRS-BOX-CONFIG
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/app_settings/viewmodels/SpacedRepetitionSettingsViewModel.java:207-218,271-277
+  - com/lexilize/fc/app_settings/fragments/SpacedRepetitionSettingsFragment.java:532-576
+  - com/lexilize/fc/statistic/sqlite/impl/Box.java:16-25
+  - com/lexilize/fc/base/sqlite/impl/SqliteHandler.java:30
+  finding: ''
+- id: BR-SRS-033
+  feature: FEAT-SRS-BOX-CONFIG
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/updates/MainActivitySensitiveNotificationsChecker.java:624-646
+  - com/lexilize/fc/main/MainActivity.java:1805-1815
+  - com/lexilize/fc/statistic/sqlite/impl/BoxAction.java:33-47
+  finding: ''
+- id: BR-SRS-034
+  feature: FEAT-SRS-BOX-CONFIG
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/preferences/SpacedRepetitionPreferences.java:19-90
+  - com/lexilize/fc/game/common/presenters/GameBaseExtPresenter.java:38-41,199-264,311-368
+  finding: ''
+- id: BR-SRS-036
+  feature: FEAT-SRS-BOX-CONFIG
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/base/sqlite/impl/SqliteHandler.java:27-36,150-252
+  finding: The smali-based claims (SQLException catch arms, fall-through of cases 1..7, case 9 handling) are not visible in jadx-src and were
+    not verified; the seed rows (orders, names, time_diff, progress 0,12,25,37,50,62,75,87,100, group_id 0, fresh uuid) and the subscription ALTER
+    (action DEFAULT 1) were verified.
+- id: BR-SREM-001
+  feature: FEAT-SRS-REMINDER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/reminders/ReminderModel.java:98-100,136-183
+  - com/lexilize/fc/preferences/PreferenceParams.java:426
+  - com/lexilize/fc/../../../../jadx-full/resources/res/xml/settings_spaced_repetition.xml:17-21
+  finding: ''
+- id: BR-SREM-002
+  feature: FEAT-SRS-REMINDER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/app_settings/viewmodels/SpacedRepetitionSettingsViewModel.java:100-125,242-244
+  finding: ''
+- id: BR-SREM-003
+  feature: FEAT-SRS-REMINDER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/reminders/ReminderManager.java:137-143,165-167,219-242
+  finding: 'Caller list verified by rg: MainActivity.java:1809, SpacedRepetitionViewModel:450, SpacedRepetitionSettingsViewModel:84, MainSettingsViewModel:1986,
+    UserAlertReceiver:74.'
+- id: BR-SREM-004
+  feature: FEAT-SRS-REMINDER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/reminders/ReminderManager.java:169-175
+  - com/lexilize/fc/reminders/AndroidReminderService.java:30-66
+  - com/lexilize/fc/../../../../jadx-full/sources/U2/b.java:48,582-589,731-741
+  finding: Platform treatment of a past setRepeating start and Doze behaviour is Android behaviour (not decoded), as the statement itself says.
+- id: BR-SREM-005
+  feature: FEAT-SRS-REMINDER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/reminders/ReminderManager.java:115-120,145-163
+  finding: ''
+- id: BR-SREM-006
+  feature: FEAT-SRS-REMINDER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/reminders/SpacedAlertReceiver.java:26-39
+  - com/lexilize/fc/reminders/SpacedReminderWorker.java:24-37
+  finding: ''
+- id: BR-SREM-007
+  feature: FEAT-SRS-REMINDER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/reminders/SpacedReminderChecker.java:223-235
+  - com/lexilize/fc/main/application/MainApplication.java:469-490
+  finding: ''
+- id: BR-SREM-008
+  feature: FEAT-SRS-REMINDER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/reminders/SpacedReminderChecker.java:139-190
+  - com/lexilize/fc/base/sqlite/impl/SqliteBase.java:531-557
+  - com/lexilize/fc/statistic/sqlite/impl/RepeatInfo.java:8-83
+  - com/lexilize/fc/statistic/sqlite/impl/State.java:280-285,476-480
+  finding: ''
+- id: BR-SREM-009
+  feature: FEAT-SRS-REMINDER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/reminders/SpacedReminderChecker.java:198-202,218-221
+  - com/lexilize/fc/main/application/MainApplication.java:570-574
+  finding: ''
+- id: BR-SREM-010
+  feature: FEAT-SRS-REMINDER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/reminders/SpacedReminderChecker.java:139-190,198-216
+  - com/lexilize/fc/../../../../jadx-full/sources/p118q3/B.java:631-644
+  - com/lexilize/fc/../../../../jadx-full/sources/U2/b.java:51,224-228
+  finding: ''
+- id: BR-SREM-011
+  feature: FEAT-SRS-REMINDER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/reminders/NotificationDrawer.java:28-33,136-203
+  finding: String-resource texts (title 'Repeat time!', plural labels) and the plural class choice were not read from strings.xml.
+- id: BR-SREM-012
+  feature: FEAT-SRS-REMINDER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/reminders/NotificationDrawer.java:136-203
+  - com/lexilize/fc/main/MainActivity.java:1082-1094
+  finding: CLEAR_TOP/SINGLE_TOP platform effect is Android behaviour; 'no code cancels notification 1002' supported by rg (no cancel(1002) in
+    the app).
+- id: BR-SREM-013
+  feature: FEAT-SRS-REMINDER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/main/MainActivity.java:1805-1809
+  - com/lexilize/fc/reminders/UserAlertReceiver.java:41-86
+  - jadx-full/resources/AndroidManifest.xml:127-135,889-895
+  finding: The prepareDatabase / MainActivity:2054-2057 call-site conditions were not read; the rg caller list shows only the one MainActivity
+    call (onAfterDatabaseCreation).
+- id: BR-SREM-014
+  feature: FEAT-SRS-REMINDER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/reminders/SpacedReminderChecker.java:139-190
+  - com/lexilize/fc/main/viewmodels/MainViewModel.java:1509-1524
+  - com/lexilize/fc/preferences/HintManager.java:131-165
+  finding: The activity-result request-code list (40,120,140,...) was not traced.
+- id: BR-SREM-015
+  feature: FEAT-SRS-REMINDER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/reminders/AndroidReminderService.java:54-75
+  - jadx-full/resources/AndroidManifest.xml (no SCHEDULE_EXACT_ALARM / USE_EXACT_ALARM)
+  finding: ''
+- id: BR-SREM-016
+  feature: FEAT-SRS-REMINDER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/reminders/AndroidReminderService.java:38-48
+  - com/lexilize/fc/reminders/ReminderManager.java:219-232
+  - jadx-full/resources/AndroidManifest.xml:127
+  finding: ''
+- id: BR-SREM-017
+  feature: FEAT-SRS-REMINDER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/reminders/SpacedReminderChecker.java:139-235
+  - com/lexilize/fc/reminders/SpacedAlertReceiver.java:26-39
+  finding: ''
+- id: BR-SREM-018
+  feature: FEAT-SRS-REMINDER
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/reminders/ReminderManager.java:176-196
+  - com/lexilize/fc/reminders/UserAlertReceiver.java:65-86
+  - com/lexilize/fc/reminders/NotificationDrawer.java:94-134
+  - com/lexilize/fc/reminders/ReminderModel.java:43-49
+  finding: D1-D5 verified; D6 (MainSettingsViewModel battery hint) and D7 (premium reminder-group limit) cited from other features were not read.
+- id: BR-MREP-001
+  feature: FEAT-GAME-MODE-REPEAT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/repeat/RepeatActivity.java:26-60
+  finding: ''
+- id: BR-MREP-002
+  feature: FEAT-GAME-MODE-REPEAT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/helpers/ActivityGameHelper.java:298-307
+  - com/lexilize/fc/editing_dialog/models/GameModel.java:37,50,117-119,148-150
+  - com/lexilize/fc/game/learn/viewmodels/LearnViewModel.java:191-193
+  - com/lexilize/fc/game/repeat/RepeatActivity.java:51-55
+  finding: ''
+- id: BR-MREP-003
+  feature: FEAT-GAME-MODE-REPEAT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/repeat/presenters/RepeatCommonPresenter.java:152-160
+  - com/lexilize/fc/game/repeat/presenters/RepeatPairItPresenter.java:83-86
+  finding: ''
+- id: BR-MREP-004
+  feature: FEAT-GAME-MODE-REPEAT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/repeat/presenters/RepeatCommonPresenter.java:74-87,124-150
+  - com/lexilize/fc/statistic/sqlite/impl/State.java:718-727
+  finding: ''
+- id: BR-MREP-005
+  feature: FEAT-GAME-MODE-REPEAT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/repeat/presenters/RepeatCommonPresenter.java:74-87,124-150
+  - com/lexilize/fc/statistic/sqlite/impl/State.java:476-480
+  finding: ''
+- id: BR-MREP-006
+  feature: FEAT-GAME-MODE-REPEAT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/repeat/presenters/RepeatGuessItPresenter.java:60-66
+  - com/lexilize/fc/game/repeat/presenters/RepeatPairItPresenter.java:88-93
+  - com/lexilize/fc/game/common/presenters/GameBaseExtPresenter.java:311-368
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:119-122
+  finding: ''
+- id: BR-MREP-007
+  feature: FEAT-GAME-MODE-REPEAT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/repeat/presenters/RepeatCommonPresenter.java:89-105,162-179
+  - com/lexilize/fc/game/repeat/presenters/RepeatPairItPresenter.java:46-81
+  - com/lexilize/fc/game/repeat/presenters/RepeatGuessItPresenter.java:78-107
+  - com/lexilize/fc/game/learn/presenter/WrongRecords.java:15-65
+  finding: ''
+- id: BR-MREP-008
+  feature: FEAT-GAME-MODE-REPEAT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/repeat/presenters/RepeatCommonPresenter.java:162-179
+  - com/lexilize/fc/game/repeat/presenters/RepeatPairItPresenter.java:46-81
+  finding: ''
+- id: BR-MREP-009
+  feature: FEAT-GAME-MODE-REPEAT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/repeat/presenters/RepeatCommonPresenter.java:89-105,152-160
+  finding: ''
+- id: BR-MREP-010
+  feature: FEAT-GAME-MODE-REPEAT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/repeat/presenters/RepeatGuessItPresenter.java:78-107
+  - com/lexilize/fc/game/repeat/presenters/RepeatTypeItPresenter.java:100-173
+  - com/lexilize/fc/game/learn/presenter/WrongRecords.java:15-65
+  finding: ''
+- id: BR-MREP-011
+  feature: FEAT-GAME-MODE-REPEAT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/repeat/presenters/RepeatCommonPresenter.java:181-191
+  - com/lexilize/fc/game/repeat/presenters/RepeatTypeItPresenter.java:66-76
+  - com/lexilize/fc/game/repeat/presenters/RepeatGuessItPresenter.java:46-53
+  - com/lexilize/fc/game/repeat/presenters/RepeatRecallItPresenter.java
+  finding: ''
+- id: BR-MREP-012
+  feature: FEAT-GAME-MODE-REPEAT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/repeat/presenters/RepeatCommonPresenter.java:107-122
+  - com/lexilize/fc/game/repeat/presenters/RepeatTypeItPresenter.java:100-173
+  - com/lexilize/fc/game/repeat/presenters/RepeatPairItPresenter.java:46-81
+  - com/lexilize/fc/game/repeat/presenters/RepeatGuessItPresenter.java:78-107
+  finding: ''
+- id: BR-MREP-013
+  feature: FEAT-GAME-MODE-REPEAT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/repeat/presenters/RepeatPairItPresenter.java:96-103
+  - com/lexilize/fc/game/repeat/presenters/RepeatGuessItPresenter.java:69-76
+  - com/lexilize/fc/game/common/presenters/GameBaseExtPresenter.java:279-308
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:69-85,106-113
+  finding: Dialog texts, button labels and the premium row were not read.
+- id: BR-MREP-014
+  feature: FEAT-GAME-MODE-REPEAT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/repeat/presenters/RepeatCommonPresenter.java:162-191
+  - com/lexilize/fc/game/repeat/presenters/RepeatPairItPresenter.java:60-66,88-93
+  - rg BY_REPEAT_MODE* over jadx-src
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:69-85,119-122
+  finding: ''
+- id: BR-MREP-015
+  feature: FEAT-GAME-MODE-REPEAT
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/helpers/ActivityGameHelper.java:519-551,609-632,298-307
+  finding: ''
+- id: BR-MCHK-001
+  feature: FEAT-GAME-MODE-CHECK
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/check/CheckActivity.java:26-55
+  - com/lexilize/fc/game/check/views/CheckRecallItView.java:28-31
+  finding: Four-kind registration order inferred from the identical structure of CheckActivity; game type mode REPEAT confirmed in CheckActivity:38
+    and CheckRecallItView:30.
+- id: BR-MCHK-002
+  feature: FEAT-GAME-MODE-CHECK
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/helpers/ActivityGameHelper.java:466-517,609-619
+  finding: ''
+- id: BR-MCHK-003
+  feature: FEAT-GAME-MODE-CHECK
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/check/presenters/CheckCommonPresenter.java:69-82,113-139,141-143
+  - com/lexilize/fc/statistic/sqlite/impl/State.java:471-474
+  finding: ''
+- id: BR-MCHK-004
+  feature: FEAT-GAME-MODE-CHECK
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/common/presenters/GameBaseExtPresenter.java:234-264,311-368
+  finding: ''
+- id: BR-MCHK-005
+  feature: FEAT-GAME-MODE-CHECK
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/check/presenters/CheckCommonPresenter.java:145-155
+  finding: ''
+- id: BR-MCHK-006
+  feature: FEAT-GAME-MODE-CHECK
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/check/presenters/CheckCommonPresenter.java:84-100,145-155
+  - com/lexilize/fc/statistic/sqlite/impl/Boxes.java:189-211
+  finding: ''
+- id: BR-MCHK-007
+  feature: FEAT-GAME-MODE-CHECK
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/check/presenters/CheckPairItPresenter.java:46-78
+  finding: ''
+- id: BR-MCHK-008
+  feature: FEAT-GAME-MODE-CHECK
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/check/presenters/CheckCommonPresenter.java:157-166
+  - com/lexilize/fc/game/check/presenters/CheckTypeItPresenter.java:66-76
+  - com/lexilize/fc/game/check/presenters/CheckGuessItPresenter.java
+  - com/lexilize/fc/game/check/presenters/CheckRecallItPresenter.java
+  finding: ''
+- id: BR-MCHK-009
+  feature: FEAT-GAME-MODE-CHECK
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/check/presenters/CheckCommonPresenter.java:102-111
+  - com/lexilize/fc/game/check/presenters/CheckPairItPresenter.java:46-78
+  finding: TypeIt setAnswer vs GuessIt/RecallIt setAnswerRepeat was verified for the Repeat siblings (same structure), not line by line for the
+    Check classes.
+- id: BR-MCHK-010
+  feature: FEAT-GAME-MODE-CHECK
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:69-85,106-113
+  - com/lexilize/fc/game/check/presenters/CheckCommonPresenter.java:157-166
+  - com/lexilize/fc/game/check/presenters/CheckPairItPresenter.java:80-98
+  finding: Dialog texts not read.
+- id: BR-MCHK-011
+  feature: FEAT-GAME-MODE-CHECK
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/check/presenters/CheckCommonPresenter.java:84-100,141-166
+  - com/lexilize/fc/game/check/presenters/CheckPairItPresenter.java:60-63
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:69-85
+  finding: ''
+- id: BR-MCHK-012
+  feature: FEAT-GAME-MODE-CHECK
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/check/presenters/CheckCommonPresenter.java:69-82,145-155
+  - com/lexilize/fc/game/common/presenters/GameBaseExtPresenter.java:311-368
+  - com/lexilize/fc/game/check/presenters/CheckPairItPresenter.java:60-63
+  finding: ''
+- id: BR-MSMP-001
+  feature: FEAT-GAME-MODE-SIMPLE
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/simple_mode/SimpleModeActivity.java:24-50
+  - com/lexilize/fc/helpers/ActivityGameHelper.java:309-317
+  finding: Request code 200 and the GameModel fields written by runSimpleFlashcards were not read to the end; the five-kind registration and SIMPLE_FLASHCARDS
+    mode were confirmed.
+- id: BR-MSMP-002
+  feature: FEAT-GAME-MODE-SIMPLE
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/settings/SpacedRepetitionSettings.java:31-46
+  - com/lexilize/fc/domain/enums/SimpleGameWordSelectionMode.java:11-48
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeCommonPresenter.java:235-272
+  finding: ''
+- id: BR-MSMP-003
+  feature: FEAT-GAME-MODE-SIMPLE
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeCommonPresenter.java:98-126,201-233,235-249
+  - com/lexilize/fc/base/sqlite/impl/SqliteBase.java:1323-1337
+  finding: ''
+- id: BR-MSMP-004
+  feature: FEAT-GAME-MODE-SIMPLE
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeCommonPresenter.java:98-126,128-144,201-233,235-272
+  finding: ''
+- id: BR-MSMP-005
+  feature: FEAT-GAME-MODE-SIMPLE
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeCommonPresenter.java:98-126,201-233,262-269
+  - com/lexilize/fc/base/sqlite/impl/SqliteBase.java:620-634
+  finding: ''
+- id: BR-MSMP-006
+  feature: FEAT-GAME-MODE-SIMPLE
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeCommonPresenter.java:98-126,235-272
+  - com/lexilize/fc/domain/enums/SimpleGameWordSelectionMode.java
+  finding: ''
+- id: BR-MSMP-007
+  feature: FEAT-GAME-MODE-SIMPLE
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/common/presenters/GameBaseExtPresenter.java:199-264,311-368
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeCommonPresenter.java:98-126
+  finding: ''
+- id: BR-MSMP-008
+  feature: FEAT-GAME-MODE-SIMPLE
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeCommonPresenter.java:93,98-144,235-283
+  - rg BY_ONE_GAME_MODE over jadx-src (only simple_mode package, IState, GameBaseExtPresenter:236, ActivityGameHelper:723)
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeReviewItPresenter.java:60-80
+  finding: ''
+- id: BR-MSMP-009
+  feature: FEAT-GAME-MODE-SIMPLE
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModePairItPresenter.java
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeCommonPresenter.java:98-126,201-233
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:69-85
+  finding: Dialog texts not read.
+- id: BR-MSMP-010
+  feature: FEAT-GAME-MODE-SIMPLE
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/WrongRecords.java:15-65
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeCommonPresenter.java:235-272
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModePairItPresenter.java:57-61
+  finding: ''
+- id: BR-MSMP-011
+  feature: FEAT-GAME-MODE-SIMPLE
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeGuessItPresenter.java:86
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeRecallItPresenter.java:88
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeTypeItPresenter.java:108,128
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModePairItPresenter.java:57-66
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeCommonPresenter.java:146-166
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:658-685
+  finding: ''
+- id: BR-MSMP-012
+  feature: FEAT-GAME-MODE-SIMPLE
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeReviewItPresenter.java:55-129
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeCommonPresenter.java:173-199
+  finding: ''
+- id: BR-MSMP-013
+  feature: FEAT-GAME-MODE-SIMPLE
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeCommonPresenter.java:274-283
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeReviewItPresenter.java:60-89
+  finding: ''
+- id: BR-MSMP-014
+  feature: FEAT-GAME-MODE-SIMPLE
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/helpers/ActivityGameHelper.java:717-757
+  - com/lexilize/fc/base/sqlite/impl/SqliteBase.java:620-653,1323-1337
+  finding: ''
+- id: BR-MSMP-015
+  feature: FEAT-GAME-MODE-SIMPLE
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeCommonPresenter.java:98-144,235-283
+  - com/lexilize/fc/game/simple_mode/presenters/SimpleModeReviewItPresenter.java:60-129
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:69-85
+  finding: ''
+- id: BR-AUTO-001
+  feature: FEAT-GAME-AUTOPLAY
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/auto_play/presenters/AutoPlayReviewItPresenter.java:96-108,145-170,258-262
+  - com/lexilize/fc/settings/GameSettings.java:81-91
+  - com/lexilize/fc/preferences/PreferenceParams.java:392-395
+  finding: Dialog label quirk (first row labelled 'pause between cards') not re-read here (belongs to GSET-011).
+- id: BR-AUTO-002
+  feature: FEAT-GAME-AUTOPLAY
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/auto_play/presenters/AutoPlayReviewItPresenter.java:172-199,207-248
+  - com/lexilize/fc/game/BaseModeActivity.java:662-688
+  finding: ''
+- id: BR-AUTO-003
+  feature: FEAT-GAME-AUTOPLAY
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/BaseModeActivity.java:662-688
+  - com/lexilize/fc/game/auto_play/presenters/AutoPlayReviewItPresenter.java:172-199
+  finding: onSpeakError/onSpeakInterrupted are not forwarded by BaseModeActivity (confirmed in the 662-688 block); the AbstractThemeActivityAppCompat
+    voice-dialog reaction was not read.
+- id: BR-AUTO-004
+  feature: FEAT-GAME-AUTOPLAY
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/auto_play/presenters/AutoPlayReviewItPresenter.java:78-108,138-143,201-205,250-264
+  finding: ''
+- id: BR-AUTO-005
+  feature: FEAT-GAME-AUTOPLAY
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/auto_play/presenters/AutoPlayReviewItPresenter.java:110-118,266-280
+  - com/lexilize/fc/game/learn/GameActivity.java:290
+  - com/lexilize/fc/game/auto_play/AutoPlayActivity.java:163-168
+  finding: Platform timing after onStop/onDestroy is Android behaviour; rg confirms setInactive() has no caller other than GameActivity.
+- id: BR-AUTO-006
+  feature: FEAT-GAME-AUTOPLAY
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/auto_play/AutoPlayActivity.java:42-61,170-201,236-252
+  finding: ''
+- id: BR-AUTO-007
+  feature: FEAT-GAME-AUTOPLAY
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/BaseModeActivity.java:798-825
+  - com/lexilize/fc/game/auto_play/AutoPlayActivity.java:203-229
+  finding: ''
+- id: BR-AUTO-008
+  feature: FEAT-GAME-AUTOPLAY
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/auto_play/AutoPlayActivity.java:42-53,126-148,183-188,231-234
+  finding: Toolbar string value ('Autoplay') and help text not read (resource strings).
+- id: BR-AUTO-009
+  feature: FEAT-GAME-AUTOPLAY
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/auto_play/AutoPlayActivity.java:157-161
+  - com/lexilize/fc/game/BaseModeActivity.java:644-653
+  finding: ''
+- id: BR-AUTO-010
+  feature: FEAT-GAME-AUTOPLAY
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/auto_play/AutoPlayActivity.java:94-99,151-155,163-167
+  finding: BaseModeActivity.onBackButtonPressed -> finishNormal() ordering not opened (assumed from the super call).
+- id: BR-AUTO-011
+  feature: FEAT-GAME-AUTOPLAY
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/main/viewmodels/MainViewModel.java:2307-2314
+  - com/lexilize/fc/game/auto_play/AutoPlayActivity.java:94-99
+  finding: ''
+- id: BR-AUTO-012
+  feature: FEAT-GAME-AUTOPLAY
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/view/ReviewItView.java:193-211
+  - com/lexilize/fc/game/auto_play/presenters/AutoPlayReviewItPresenter.java:207-225
+  finding: ''
+- id: BR-GSET-001
+  feature: FEAT-GAME-SETTINGS
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/repeat/RepeatActivity.java:38
+  - com/lexilize/fc/game/check/CheckActivity.java:38
+  - com/lexilize/fc/game/simple_mode/SimpleModeActivity.java:34
+  - com/lexilize/fc/game/auto_play/AutoPlayActivity.java:126-129
+  - com/lexilize/fc/game/learn/view/LearnView.java:26-28
+  - com/lexilize/fc/domain/enums/GameTypeMode.java:11-17
+  finding: GameActivity.getGameTypeMode and the Player literal were not opened separately (LearnView returns GAME).
+- id: BR-GSET-002
+  feature: FEAT-GAME-SETTINGS
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/dialogs/gamesettings/LexilizeGameSettingsDialog.java:85-190
+  - com/lexilize/fc/dialogs/gamesettings/ReviewItSettingsDialog.java:72-286
+  finding: Content-per-game-type factory mapping and hasGameSetting verified; the per-dialog widget lists (separators, case checkbox, native-side
+    switch) were seen only through generateResult; radio defaults (BR-WAPP-010) not re-read.
+- id: BR-GSET-003
+  feature: FEAT-GAME-SETTINGS
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/dialogs/gamesettings/LexilizeGameSettingsDialog.java:115
+  - com/lexilize/fc/dialogs/gamesettings/RecallItSettingsDialog.java:132-170
+  - com/lexilize/fc/game/BaseModeActivity.java:817-825
+  finding: Host resume() inside the OK/Cancel listener (showSettingsDialog$lambda$10) was not opened.
+- id: BR-GSET-004
+  feature: FEAT-GAME-SETTINGS
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/settings/gamevisualization/GameFieldVisualization.java:42-137
+  finding: ''
+- id: BR-GSET-005
+  feature: FEAT-GAME-SETTINGS
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/settings/gamevisualization/GameFieldVisualization.java:42-102
+  finding: GameType.getTypeById unknown-id -> NONE and FieldVisualizationType.getById -> null were not opened.
+- id: BR-GSET-006
+  feature: FEAT-GAME-SETTINGS
+  verdict: CONFIRMED
+  code:
+  - GameBasePresenter.java:583-587
+  - PairItPresenter.java:130-132
+  - PairItView.java:139-143
+  - ReviewItView.java:199-201
+  finding: 'GameBasePresenter.java:583-587 updateAfterSettingsChanging = view.invalidate(); PairItView.java:139-143 + PairItPresenter.java:130-132
+    (invalidate = nextWord: new round), ReviewItView.java:199-201 (onChangeWord(current, NOT_DEFINED) -> recordSelected), GuessIt/RecallIt/TypeIt
+    invalidate fall back to TEXT_IMAGE. Player refresh path not re-read'
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-GSET-007
+  feature: FEAT-GAME-SETTINGS
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/settings/gamevisualization/GamePairItImageNativeSide.java:39-100
+  finding: Reader PairItPresenter.showImage not opened.
+- id: BR-GSET-008
+  feature: FEAT-GAME-SETTINGS
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/settings/gamevisualization/GameRecallItTimerLimit.java:38-112
+  finding: ''
+- id: BR-GSET-009
+  feature: FEAT-GAME-SETTINGS
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/dialogs/gamesettings/RecallItSettingsDialog.java:44-82,132-170
+  finding: ''
+- id: BR-GSET-010
+  feature: FEAT-GAME-SETTINGS
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/dialogs/gamesettings/ReviewItSettingsDialog.java:72-160,262-286
+  - com/lexilize/fc/preferences/PreferenceParams.java:392-395
+  finding: ''
+- id: BR-GSET-011
+  feature: FEAT-GAME-SETTINGS
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/auto_play/presenters/AutoPlayReviewItPresenter.java:96-108,145-170,250-264
+  - com/lexilize/fc/settings/GameSettings.java:81-91
+  - com/lexilize/fc/game/auto_play/AutoPlayActivity.java:157-161
+  finding: Player play loop (smali) and the dialog-layout label quirk were not verifiable in jadx-src; the AutoPlay semantics (PAUSE between the
+    two words, BETWEEN_CARDS before next card) are confirmed.
+- id: BR-GSET-012
+  feature: FEAT-GAME-SETTINGS
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/settings/gamevisualization/GameTranslatorSeparator.java:21-58
+  - com/lexilize/fc/dialogs/gamesettings/TypeItSettingsDialog.java:100-142
+  finding: StringEqualityChecker / StringSeparator / TypeItView highlighting readers were not opened.
+- id: BR-GSET-013
+  feature: FEAT-GAME-SETTINGS
+  verdict: CONFIRMED
+  code:
+  - GameCaseRecognition.java:74-80
+  - PreferenceParams.java:387
+  - p.java:512
+  finding: GameCaseRecognition.java:74-80 (stored value else languageId == GER, id 2 per p180z2/p.java:512), PreferenceParams.java:387 key TYPE_IT_CASE_RECOGNITION,
+    same store/read ids as BR-TYPE-007
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-GSET-014
+  feature: FEAT-GAME-SETTINGS
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/dialogs/gamesettings/GuessItSettingsDialog.java:77-79
+  - com/lexilize/fc/dialogs/gamesettings/PairItSettingsDialog.java:126-137
+  - com/lexilize/fc/dialogs/gamesettings/RecallItSettingsDialog.java:157-169
+  - com/lexilize/fc/dialogs/gamesettings/ReviewItSettingsDialog.java:262-286
+  - com/lexilize/fc/dialogs/gamesettings/TypeItSettingsDialog.java:100-118
+  finding: ''
+- id: BR-GSET-015
+  feature: FEAT-GAME-SETTINGS
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/dialogs/gamesettings/*.java (set callers)
+  - com/lexilize/fc/app_settings/viewmodels/GameSettingsViewModel.java:246-302
+  - rg over jadx-src for all setters
+  finding: rg confirms the only callers of the FIELD_VISUALIZATION / timer / native-side / separator / case-recognition / pause setters are the
+    five dialogs; jadx-full and androidx library claims not re-checked.
+- id: BR-GSCR-001
+  feature: FEAT-SETTINGS-GAME-SCREEN
+  verdict: CONFIRMED
+  code:
+  - game.xml
+  finding: 'res/xml/settings_game.xml row order: gameOptionWindowSize, gameOptionRandomWords, gameOptionCheckIt, gameOptionTypeIt, GAME_TYPE_IT_ASK_LEARNING_LANGUAGE,
+    spacer, SAY_WORD_AUTOMATICALLY_IN_GAMES, CHANGE_WORD_AFTER_PRONUNCIATION, spacer, gameOptionKeyboardType, SCREEN_ON_WHILE_LEARNING. Placeholder
+    values of the view model not re-read'
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-GSCR-002
+  feature: FEAT-SETTINGS-GAME-SCREEN
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/preferences/PreferenceParams.java:343,355,458,490,494
+  - com/lexilize/fc/settings/GameSettings.java:63-140
+  - com/lexilize/fc/domain/enums/KeyboardType.java
+  finding: ''
+- id: BR-GSCR-003
+  feature: FEAT-SETTINGS-GAME-SCREEN
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/app_settings/viewmodels/GameSettingsViewModel.java:259-261,280-282,300-302
+  finding: Effects in Learn (ladder skip, window pre-pass) belong to FEAT-GAME-WORD-SELECT and were not re-verified here.
+- id: BR-GSCR-004
+  feature: FEAT-SETTINGS-GAME-SCREEN
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/TypeItPresenter.java:128-159
+  finding: LanguagePair.F() topic-language semantics (m.java/p.java) not read.
+- id: BR-GSCR-005
+  feature: FEAT-SETTINGS-GAME-SCREEN
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/BaseModeActivity.java:644-653,893-896
+  - com/lexilize/fc/game/learn/GameActivity.java:1286-1289
+  - com/lexilize/fc/game/auto_play/AutoPlayActivity.java:157-161
+  - com/lexilize/fc/game/learn/presenter/GameBasePresenter.java (onSpeakMuted)
+  - com/lexilize/fc/game/learn/presenter/PairItPresenter.java
+  - com/lexilize/fc/game/learn/presenter/TypeItPresenter.java
+  finding: ''
+- id: BR-GSCR-006
+  feature: FEAT-SETTINGS-GAME-SCREEN
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/presenter/TypeItPresenter.java:84
+  - com/lexilize/fc/game/learn/presenter/RecallItPresenter.java:37
+  - com/lexilize/fc/game/learn/presenter/GuessItPresenter.java:57
+  - com/lexilize/fc/game/learn/presenter/PairItPresenter.java:59
+  - rg getChangeWordAfterPronunciation (only these four readers)
+  finding: ''
+- id: BR-GSCR-007
+  feature: FEAT-SETTINGS-GAME-SCREEN
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/domain/enums/KeyboardType.java
+  - com/lexilize/fc/settings/GameSettings.java:71-74,117-120
+  - com/lexilize/fc/app_settings/viewmodels/GameSettingsViewModel.java:270-278
+  finding: Popup construction, TypeItView.isAndroidKeyboard and the unsupported-pair quirk were not opened.
+- id: BR-GSCR-008
+  feature: FEAT-SETTINGS-GAME-SCREEN
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/helpers/ActivityHelper.java:46-55
+  - com/lexilize/fc/game/BaseModeActivity.java:241
+  - com/lexilize/fc/game/learn/GameActivity.java:539
+  - com/lexilize/fc/game/player/activity/PlayerActivity.java:189
+  finding: ''
+- id: BR-GSCR-009
+  feature: FEAT-SETTINGS-GAME-SCREEN
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/game/learn/view/TypeItView.java:679-695
+  finding: ''
+- id: BR-GSCR-010
+  feature: FEAT-SETTINGS-GAME-SCREEN
+  verdict: NOT_CODE_VERIFIABLE
+  code:
+  - game.xml
+  finding: XML keys confirmed (settings_game.xml); the shadow-key writes depend on androidx Preference persistence, which was not traced in jadx-full
+    here. No learning effect
+  rechecked: 2026-11-26, lead session (owner request), in-session read of jadx-src / jadx-full resources
+- id: BR-GSCR-011
+  feature: FEAT-SETTINGS-GAME-SCREEN
+  verdict: CONFIRMED
+  code:
+  - com/lexilize/fc/app_settings/viewmodels/GameSettingsViewModel.java:246-302
+  - com/lexilize/fc/game/BaseModeActivity.java:895
+  - com/lexilize/fc/game/learn/GameActivity.java:1287
+  - com/lexilize/fc/updates/updates/UpdateGameSettingsForGoogleBackup.java:40
+  finding: rg confirms the setter call sites; the androidx library writers (GSCR-010) not verified.

@@ -1,0 +1,5 @@
+# Shell scripts run under bash (WSL, Linux CI, cloud sessions): keep LF even when Windows Git checks out with core.autocrlf=true,
+# otherwise bash fails on "set -o pipefail\r" (docs/defects/2026-12-02-shell-scripts-crlf-on-windows-checkout.yaml).
+*.sh text eol=lf
+# Snapshots that scripts/test-db.sh diffs line by line: keep LF on a Windows checkout too.
+supabase/tests/sql/**/*.expected text eol=lf

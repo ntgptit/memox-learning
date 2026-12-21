@@ -1,0 +1,20 @@
+CREATE OR REPLACE FUNCTION private.fc_exams_guard_result_frozen_trigger() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $$
+begin
+  raise exception 'a graded result never changes' using errcode = '23514';
+end;
+$$;
+
+REVOKE ALL ON FUNCTION private.fc_exams_guard_result_frozen_trigger() FROM PUBLIC, anon, authenticated;
+
+comment on function private.fc_exams_guard_result_frozen_trigger() is '
+domain: exams
+primary_entity: result_frozen
+purpose: Trigger: guard result frozen
+reads: none
+writes: none
+access: trigger
+sync_impact: none
+';

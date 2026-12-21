@@ -1,0 +1,6 @@
+export { selectLanguageGenders, selectLanguages, selectPartsOfSpeech, selectRootDeckLanguagePairs } from './data/statements'
+export type { CatalogueNamedRow, LanguageRow } from './data/statements'
+export { languageOptions } from './domain/language-options'
+export { languagePairName } from './domain/language-pair-name'
+export { activeChoices } from './domain/active-choices'
+export { catalogueLabel } from './domain/catalogue-label'

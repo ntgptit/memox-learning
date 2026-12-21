@@ -1,0 +1,47 @@
+export const vi = {
+  'autoplay.title': 'Tự phát',
+  'autoplay.emptyTitle': 'Chưa có thẻ để phát',
+  'autoplay.emptyBody': '{deck} chưa có thẻ nào (thẻ loại khỏi ôn và bộ con đang ẩn không được phát).',
+  'autoplay.pause': 'Tạm dừng',
+  'autoplay.resume': 'Tiếp tục',
+  'autoplay.playing': 'Đang phát. Chạm vào thẻ để tạm dừng.',
+  'autoplay.paused': 'Đã tạm dừng. Chạm vào thẻ để tiếp tục.',
+  'autoplay.finished': 'Đã phát hết {count, plural, other {# thẻ}}.',
+  'autoplay.again': 'Phát lại',
+  'autoplay.stalled': 'Đã dừng vì không đọc được {language}. Đổi giọng đọc rồi mở lại để phát tiếp.',
+  'autoplay.exit': 'Thoát',
+  'autoplay.sessionTitle': 'Tự phát: {deck}',
+  'autoplay.reading': 'Đang đọc',
+} as const
+
+export const en: Record<keyof typeof vi, string> = {
+  'autoplay.title': 'Auto play',
+  'autoplay.emptyTitle': 'No cards to play',
+  'autoplay.emptyBody': '{deck} has no cards yet (cards left out of review and hidden sub-decks are not played).',
+  'autoplay.pause': 'Pause',
+  'autoplay.resume': 'Resume',
+  'autoplay.playing': 'Playing. Tap the card to pause.',
+  'autoplay.paused': 'Paused. Tap the card to resume.',
+  'autoplay.finished': 'Played {count, plural, one {# card} other {# cards}}.',
+  'autoplay.again': 'Play again',
+  'autoplay.stalled': "Stopped because {language} could not be read aloud. Change the voice, then open it again to play on.",
+  'autoplay.exit': 'Leave',
+  'autoplay.sessionTitle': 'Auto play: {deck}',
+  'autoplay.reading': 'Reading',
+}
+
+export const ko: Record<keyof typeof vi, string> = {
+  'autoplay.title': '자동 재생',
+  'autoplay.emptyTitle': '재생할 카드 없음',
+  'autoplay.emptyBody': '{deck}에 카드가 없습니다(복습에서 제외된 카드와 숨긴 하위 덱은 재생되지 않습니다).',
+  'autoplay.pause': '일시 정지',
+  'autoplay.resume': '계속',
+  'autoplay.playing': '재생 중입니다. 카드를 탭하면 일시 정지합니다.',
+  'autoplay.paused': '일시 정지했습니다. 카드를 탭하면 계속합니다.',
+  'autoplay.finished': '{count, plural, other {카드 #장}}을 모두 재생했습니다.',
+  'autoplay.again': '다시 재생',
+  'autoplay.stalled': '{language}을(를) 읽을 수 없어 멈췄습니다. 음성을 바꾼 뒤 다시 열면 이어서 재생합니다.',
+  'autoplay.exit': '나가기',
+  'autoplay.sessionTitle': '자동 재생: {deck}',
+  'autoplay.reading': '읽는 중',
+}

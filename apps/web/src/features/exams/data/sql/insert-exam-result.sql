@@ -1,0 +1,2 @@
+-- Stores the result of a closed attempt. ?1 attempt id, ?2 user, ?3 scale, ?4 total, ?5 max, ?6 correct, ?7 answered, ?8 questions, ?9 level, ?10 duration_ms, ?11 section_scores (JSON), ?12 detail (JSON), ?13 graded_at.
+INSERT INTO exam_results (id, user_id, scale_id, total_score, max_score, correct_count, answered_count, question_count, level, duration_ms, section_scores, detail, graded_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)

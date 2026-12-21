@@ -1,0 +1,143 @@
+# Lexilize parity register (owner 2026-11-26). Mechanical columns (kind, arp_status, cited_in, marker) are
+# refreshed by `python3 -m qa_artifacts parity-sync`; review columns (nature, parity, issues, sb_reference,
+# note, reviewed) are written by the reviewer. Enums: docs/qa/methodology.md §2b.
+schema_version: 1
+feature: FEAT-GAME-MODE-CHECK
+review_batch: QBATCH-05
+source: apk/lexilize/reconstruction/feature-packets/FEAT-GAME-MODE-CHECK/rules.yaml
+rules:
+- id: BR-MCHK-001
+  kind: config
+  arp_status: verified
+  cited_in: []
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-MCHK-002
+  kind: condition
+  arp_status: verified
+  cited_in: []
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-MCHK-003
+  kind: condition
+  arp_status: verified
+  cited_in: []
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-MCHK-004
+  kind: calculation
+  arp_status: verified
+  cited_in: []
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-MCHK-005
+  kind: calculation
+  arp_status: verified
+  cited_in: []
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-MCHK-006
+  kind: calculation
+  arp_status: verified
+  cited_in: []
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-MCHK-007
+  kind: calculation
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  marker: LS
+  nature: BUSINESS
+  parity: WRONG
+  issues:
+  - QISS-036
+  sb_reference: business-rules §4.1 "Match" (S)
+  note: 'Lexilize Check PairIt: a mismatch changes nothing; StudyBloom §4.1 counts a card wrong after an earlier mismatch.'
+  reviewed: '2026-11-26 — ARP statement read in full; StudyBloom side: business-rules.md section named in sb_reference'
+- id: BR-MCHK-008
+  kind: state
+  arp_status: verified
+  cited_in: []
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-MCHK-009
+  kind: side_effect
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  marker: LS
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-MCHK-010
+  kind: workflow
+  arp_status: verified
+  cited_in: []
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-MCHK-011
+  kind: lifecycle
+  arp_status: verified
+  cited_in: []
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-MCHK-012
+  kind: lifecycle
+  arp_status: verified
+  cited_in: []
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''

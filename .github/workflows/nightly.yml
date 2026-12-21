@@ -1,0 +1,116 @@
+name: Nightly
+
+# The nightly net (M26 step 26.15, QĐ-9 of docs/plans/2026-12-12-remediation-roadmap.md): the one check that does not rest on an agent's own report.
+# Every night it runs the full pre-merge gate (`pnpm gate --all`: every area, the whole unit suite, test:db on a throwaway PostgreSQL) and measures
+# the whole site (`pnpm verify:site --loop yes`) on the e2e build, behind the closed proxy of scripts/browser-check.mjs (nothing reaches a real backend).
+# A scheduled run is skipped, green, when main has had no commit for 24 hours; a run by hand always runs.
+# Read the results: AGENTS.md, "Merge và CI". To stop the schedule, delete the `schedule` block.
+on:
+  schedule:
+    # 19:17 UTC = 02:17 in Vietnam (ICT); an odd minute, since runs queued on the hour start late.
+    - cron: "17 19 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  nightly:
+    name: Gate (all areas) and whole-site measure
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Skip when main has had no commit for 24 hours
+        id: recent
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          QUIET_HOURS: 24
+        run: |
+          if [ "$EVENT" != "schedule" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          last=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .commit.committer.date)
+          age_hours=$(( ($(date +%s) - $(date -d "$last" +%s)) / 3600 ))
+          if [ "$age_hours" -ge "$QUIET_HOURS" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Skipped: the last commit on main is from $last (${age_hours} h ago, no commit in the last $QUIET_HOURS h)." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "Last commit on main: $last (${age_hours} h ago)."
+          fi
+
+      # Full checkout: the gate reads every area (apps, supabase, powersync, scripts, tools, docs).
+      - uses: actions/checkout@v4
+        if: steps.recent.outputs.run == 'true'
+
+      # Version comes from "packageManager" in package.json.
+      - uses: pnpm/action-setup@v4
+        if: steps.recent.outputs.run == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.recent.outputs.run == 'true'
+        with:
+          node-version: 22
+          cache: pnpm
+
+      # The Python tools (tools/defect-log, qa-artifacts, ui-inventory) need PyYAML besides the standard library.
+      - uses: actions/setup-python@v5
+        if: steps.recent.outputs.run == 'true'
+        with:
+          python-version: "3.13"
+
+      - name: Install PyYAML
+        if: steps.recent.outputs.run == 'true'
+        run: python3 -m pip install pyyaml==6.0.3
+
+      - name: Install dependencies
+        id: install
+        if: steps.recent.outputs.run == 'true'
+        run: pnpm install --frozen-lockfile
+
+      # Browser version follows the pinned @playwright/test in apps/web.
+      - name: Install Chromium
+        id: chromium
+        if: steps.recent.outputs.run == 'true'
+        run: pnpm --filter @studybloom/web exec playwright install --with-deps chromium
+
+      # tools/ui-inventory (ui_inventory stale) calls rg, which ubuntu-latest does not ship.
+      - name: Install ripgrep
+        if: steps.recent.outputs.run == 'true'
+        run: sudo apt-get install -y --no-install-recommends ripgrep
+
+      # test:db (scripts/test-db.sh) finds initdb through pg_config or /usr/lib/postgresql/*/bin and runs it as the runner user.
+      - name: Tool versions
+        if: steps.recent.outputs.run == 'true'
+        run: |
+          node --version
+          pnpm --version
+          python3 --version
+          echo "PostgreSQL: $(pg_config --bindir 2>/dev/null || ls -d /usr/lib/postgresql/*/bin 2>/dev/null || echo none)"
+
+      - name: Gate, every area
+        id: gate
+        if: steps.recent.outputs.run == 'true'
+        run: pnpm gate --all --keep-going
+
+      # Runs even when the gate is red; the job is red when either step is.
+      - name: Measure the whole site
+        if: ${{ !cancelled() && steps.recent.outputs.run == 'true' && steps.chromium.outcome == 'success' }}
+        run: pnpm verify:site --loop yes
+
+      - name: Upload the measure report
+        if: ${{ failure() && steps.recent.outputs.run == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-screen
+          path: .verify-screen/
+          # .verify-screen is a hidden folder: without this, every file is left out and the step still passes.
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: ignore

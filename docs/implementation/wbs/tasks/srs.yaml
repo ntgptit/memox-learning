@@ -1,0 +1,2801 @@
+# StudyBloom implementation WBS. Schema and conventions: README.md.
+schema_version: 1
+capability: WBS-SRS
+packages:
+- id: WBS-SRS-BE-P01
+  title: Server contract reused by SRS
+  description: The approved tables, the progress-unit RPC and the sign-up seed of boxes that SRS builds on unchanged.
+  features: [FEAT-SRS-BOX, FEAT-SRS-BOX-ANSWER, FEAT-SRS-BOX-CONFIG]
+- id: WBS-SRS-SYN-P01
+  title: SRS writers on the progress-unit upload path
+  description: Bulk progress writes, box-wide setting writes and their conflict and offline semantics beyond the foundation
+    upload path.
+  features: [FEAT-SRS-BOX, FEAT-SRS-BOX-ANSWER, FEAT-SRS-BOX-CONFIG]
+- id: WBS-SRS-DBL-P01
+  title: SRS local SQL statements and queries
+  description: One-statement SQL assets and the SrsBoxQueries, CardProgressQueries and deck-tree aggregate queries, compiled
+    against the real PowerSync schema.
+  features: [FEAT-SRS-BOX, FEAT-SRS-BOX-ANSWER, FEAT-SRS-BOX-CONFIG, FEAT-SRS-REMINDER]
+- id: WBS-SRS-DOM-P01
+  title: Box ladder and card progress model
+  description: Box roles by position, the ladder, card progress, due computation and general status (anchor WBS-SRS-DOM-001).
+  features: [FEAT-SRS-BOX, FEAT-SRS-BOX-ANSWER]
+- id: WBS-SRS-DOM-P02
+  title: Answer engine
+  description: Box transitions per mode and round kind, wrong-answer action, Learn bookkeeping, Simple modes, the forget action
+    and the statistics effects of an answer (anchor WBS-SRS-DOM-002).
+  features: [FEAT-SRS-BOX-ANSWER]
+- id: WBS-SRS-DOM-P03
+  title: Progress operations and deck aggregates
+  description: Reset, learn again, hide/show, clone for copy/move, and the deck-tree due, progress and quality summaries.
+  features: [FEAT-SRS-BOX]
+- id: WBS-SRS-DOM-P04
+  title: Settings and reminder rules
+  description: Setting value types, the interval editor rules, the reminder decision policy and the reminder ports.
+  features: [FEAT-SRS-BOX-CONFIG, FEAT-SRS-REMINDER]
+- id: WBS-SRS-DATA-P01
+  title: SRS repositories
+  description: Box repository, card progress repository writing the unit, deck SRS summary and deck progress operations (anchors
+    WBS-SRS-DATA-001/002).
+  features: [FEAT-SRS-BOX, FEAT-SRS-BOX-ANSWER, FEAT-SRS-BOX-CONFIG]
+- id: WBS-SRS-DATA-P02
+  title: Preferences and reminder platform adapters
+  description: SRS preferences, the reminder setting and device state, the native scheduler over @capacitor/local-notifications
+    and the foreground re-planner (MDEC-006).
+  features: [FEAT-SRS-BOX-CONFIG, FEAT-SRS-REMINDER]
+- id: WBS-SRS-COM-P01
+  title: Notification dependency
+  description: The owner-approved local-notification package (MDEC-006, 2026-11-14); no background-work package.
+  features: [FEAT-SRS-REMINDER]
+- id: WBS-SRS-UI-P01
+  title: Spaced-repetition settings screen
+  description: Route, controller, state and the rows of the SRS settings screen (wrong-answer action, repeat box order, Simple
+    word selection).
+  features: [FEAT-SRS-BOX-CONFIG, FEAT-SRS-REMINDER]
+- id: WBS-SRS-UI-P02
+  title: Box intervals dialog and interval editor
+  description: The Leitner boxes dialog, the single-box interval editor and the premium gate on saving an interval.
+  features: [FEAT-SRS-BOX-CONFIG]
+- id: WBS-SRS-UI-P03
+  title: Reminder setting row
+  description: The reminder settings group (switch, notification window, permission state) in the native app.
+  features: [FEAT-SRS-REMINDER]
+- id: WBS-SRS-UI-P04
+  title: SRS UI verification
+  description: Visual references, accessibility and the design audit of every SRS screen state.
+  features: [FEAT-SRS-BOX-CONFIG, FEAT-SRS-REMINDER]
+- id: WBS-SRS-INT-P01
+  title: SRS wiring
+  description: Hook composition, the bindings that let study, decks, cards and audio reach SRS across the feature boundary,
+    the answer commit and the reminder re-arm triggers.
+  features: [FEAT-SRS-BOX, FEAT-SRS-BOX-ANSWER, FEAT-SRS-REMINDER]
+- id: WBS-SRS-QA-P01
+  title: SRS acceptance and regression
+  description: Per-feature acceptance suites mapping the ARP TC ids, plus due-edge, performance and progress-unit integrity
+    regressions.
+  features: [FEAT-SRS-BOX, FEAT-SRS-BOX-ANSWER, FEAT-SRS-BOX-CONFIG, FEAT-SRS-REMINDER]
+- id: WBS-SRS-REL-P01
+  title: Reminder platform release
+  description: Android and iOS configuration for reminder notifications, and the on-device timing verification.
+  features: [FEAT-SRS-REMINDER]
+tasks:
+- id: WBS-SRS-BE-001
+  package: WBS-SRS-BE-P01
+  title: Record the server tables, RPC and seed SRS relies on
+  description: SRS needs no server change. srs_box_groups and srs_boxes (position 0 new, 1-N learning, 100 learned, review_interval_ms,
+    progress_percent, wrong_answer_action nothing | move_to_first_box | reset_to_new | move_to_previous_box), the progress
+    unit card_progress + card_completed_games + card_check_marks written only through save_card_progress (owner decision 7),
+    and seed_new_owner (one group, nine boxes) are on main and verified by WBS-FND-BE-002. This task records that mapping
+    so no SRS task reshapes the schema; the Lexilize upgrade seed (box table created by schema version 9) is replaced by the
+    sign-up seed.
+  workstream: BACKEND
+  features: [FEAT-SRS-BOX-CONFIG, FEAT-SRS-BOX, FEAT-SRS-BOX-ANSWER]
+  trace:
+    usecases: [UC-SRS-SEED-BOXES]
+    rules: [BR-SRS-001, BR-SRS-036, BR-SRS-032]
+    tests: [TC-SRS-052, TC-SRS-096]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: The SRS capability reuses the approved schema, RPC and seed unchanged and names every table and function it depends
+    on.
+  scope:
+    in:
+    - srs_box_groups, srs_boxes, card_progress, card_completed_games, card_check_marks
+    - save_card_progress(card_id, box_id, attempt_count, success_count, is_excluded, last_answered_at, game_ids, check_sources)
+    - seed_new_owner nine boxes (intervals 0, 1, 2, 3, 7, 14, 30, 90 days, 0; action move_to_first_box)
+    out:
+    - Any schema change (none needed; a future one is a Tier 2 PR with a data-model update)
+    - The local-only seed (WBS-FND-DBL-003)
+    - Lexilize's upgrade seed and its failure mode (BR-SRS-036, TC-SRS-096), not carried
+  deliverables: [Mapping recorded on the first SRS PR, citing the migration and the data model]
+  contracts:
+  - Box role is srs_boxes.position (0 new, 100 learned); wrong_answer_action default move_to_first_box
+  - Card progress is never written row by row to the server; save_card_progress replaces the whole unit
+  reuse: [supabase/tests/run_the project script]
+  depends_on: [WBS-FND-BE-002]
+  parallel: {eligible: true, note: Read-only.}
+  priority: P0
+  complexity: XS
+  acceptance:
+  - bash supabase/tests/run_the project script prints ok for the progress-unit and sign-up seed checks
+  - No SRS task lists a migration in files except this one
+  test_scenarios:
+  - kind: positive
+    scenario: A new account has nine boxes at positions 0..7 and 100 with move_to_first_box.
+  - {kind: negative, scenario: A save_card_progress call naming another owner's box stores box_id null.}
+  status: NOT_STARTED
+- id: WBS-SRS-SYN-001
+  package: WBS-SRS-SYN-P01
+  title: SRS bulk writes and conflict semantics on the progress-unit path
+  description: 'Foundation uploads one save_card_progress call per changed card (WBS-FND-SYN-002). SRS adds writers the foundation
+    tests do not cover: a deck-tree reset or learn-again touches thousands of cards in one local transaction; the wrong-answer
+    setting writes every box of the group; copy clones progress after the new card rows. Verify these upload correctly, parent
+    first, and record how StudyBloom differs from Lexilize''s cloud sync (last write wins in server arrival order instead
+    of the newer last_update_date, BR-SRS-047). Import and cloud restore of boxes and states are deferred.'
+  workstream: SYNC
+  features: [FEAT-SRS-BOX, FEAT-SRS-BOX-CONFIG, FEAT-SRS-BOX-ANSWER]
+  trace:
+    usecases: [UC-SRS-IMPORT-STATE]
+    rules: [BR-SRS-047, BR-SRS-038, BR-SRS-046, BR-SRS-064, BR-SRS-032]
+    tests: [TC-SRS-057, TC-SRS-069, TC-SRS-070, TC-SRS-082, TC-SRS-083]
+    questions: [FEAT-SRS-BOX-ANSWER/Q1]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql, powersync/sync-rules.yaml]
+    deferred_boundary: [FEAT-DATA-IMPORT, FEAT-DATA-IMPORT-LXF, FEAT-SYNC-GDRIVE]
+  objective: Bulk SRS writes reach the server as one idempotent call per card and box-wide settings as box row updates, with
+    the conflict rule documented.
+  scope:
+    in:
+    - Upload of a 1 000-card deck-tree reset (one RPC per card, queue not dead-ended)
+    - Wrong-answer action change uploading one update per box of the group
+    - Copy/move clone (card rows before progress) and delete of the source
+    - Offline answers queued and uploaded after reconnect
+    - Note in the data model that BR-SRS-047 (newer last_update wins) is replaced by sync rule 4
+    out:
+    - The uploader itself (WBS-FND-SYN-002)
+    - Import of LXF files and Google Drive restore (deferred)
+    - Live two-device check (WBS-FND-SYN-004)
+  deliverables: [Upload-path tests with a fake Supabase client, Data-model note on the SRS conflict rule]
+  files: [apps/web/src/app/data/srs-progress-upload.test.ts]
+  touches: [docs/architecture/database/schema-baseline-22-tables.sql]
+  reuse: [card_progress_uploader (WBS-FND-SYN-002), apps/web/tests/sqlite-test-database.ts]
+  depends_on: [WBS-FND-SYN-002, WBS-SRS-DATA-002, WBS-SRS-DATA-004, WBS-SRS-DATA-001]
+  parallel:
+    eligible: true
+    note: Test-only plus a data-model note; serialize the note with other data-model edits.
+  priority: P1
+  complexity: M
+  acceptance:
+  - A reset of 1 000 cards enqueues work that uploads 1 000 save_card_progress calls and no row-by-row progress write
+  - A retryable failure mid-batch keeps the remaining cards queued
+  - The data model states the progress conflict rule and that box_id null after a box delete reads as dangling
+  test_scenarios:
+  - kind: positive
+    scenario: Setting the wrong-answer action to reset_to_new uploads nine srs_boxes updates.
+  - {kind: negative, scenario: A local delete of card_check_marks rows uploads nothing.}
+  - kind: edge
+    scenario: Two offline answers on two devices for one card; the later arrival wins whatever its last_answered_at.
+  status: PARTIAL
+  decisions:
+  - ref: FEAT-SRS-BOX-ANSWER/Q1
+    blocking: false
+    note: The RPC already makes the unit atomic server-side; Q1 decides only whether the local unit and the study-day rows
+      share one transaction (WBS-SRS-INT-002).
+  - ref: MDEC-013
+    blocking: true
+    note: Conflict semantics follow the policy the owner rules; BR-SRS-047 newer-wins is not carried by default.
+  notes: 'Behaviour difference with Lexilize to show the owner: an older offline answer that reaches the server later overwrites
+    a newer unit (approved sync rule 4); Lexilize kept the state with the newer last_update_date. Progress 2026-11-04 (checked
+    at 7c7d52cd): Unit-to-one-RPC collapse, retryable rethrow and the server guard are tested/documented generically; no 1000-card
+    reset upload test, no mid-batch retry test, and dangling box_id not stated in the data-model doc.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/infrastructure/powersync/change-writer.ts
+    note: unit collapses to one RPC call
+  - kind: test
+    ref: apps/web/src/infrastructure/powersync/change-writer.test.ts
+    note: unit collapsed to one save_card_progress call; retryable error rethrown
+  - kind: file
+    ref: supabase/migrations/20261104100900_card_progress_stale_write_guard.sql
+    note: server stale-write rule
+  - {kind: file, ref: docs/runbooks/powersync-setup.md, note: documents the guard}
+- id: WBS-SRS-DBL-001
+  package: WBS-SRS-DBL-P01
+  title: Box SQL statements and SrsBoxQueries
+  description: SQL assets for the box ladder and its settings, one statement per file in apps/web/src/features/srs/data with
+    numbered, documented parameters, loaded once by SrsBoxQueries through SqlAssets. The ladder is always read ordered by
+    position, which removes Lexilize's dependence on table-scan order (BR-SRS-062, Q2).
+  workstream: DB_LOCAL
+  features: [FEAT-SRS-BOX-CONFIG, FEAT-SRS-BOX]
+  trace:
+    rules: [BR-SRS-062, BR-SRS-028, BR-SRS-031, BR-SRS-032, BR-SREM-005]
+    questions: [FEAT-SRS-BOX/Q2]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: Every box read and write SRS needs is a compiled, tested SQL asset.
+  scope:
+    in:
+    - select_srs_box_group.sql (the owner's single group)
+    - select_srs_boxes.sql (boxes of a group ORDER BY position)
+    - update_srs_box_interval.sql (?1 box id, ?2 review_interval_ms)
+    - update_srs_boxes_wrong_answer_action.sql (?1 group id, ?2 action; every box of the group)
+    - select_min_learning_interval.sql (smallest interval of boxes with 0 < position < 100)
+    out:
+    - Box table declarations (on main)
+    - Seeding (WBS-FND-DBL-003)
+    - Renaming boxes (not a Lexilize action)
+  deliverables: [Five SQL assets, SrsBoxQueries, queries test on the real schema]
+  files:
+  - apps/web/src/features/srs/data/sql/select-srs-box-group.sql
+  - apps/web/src/features/srs/data/sql/select-srs-boxes.sql
+  - apps/web/src/features/srs/data/sql/update-srs-box-interval.sql
+  - apps/web/src/features/srs/data/sql/update-srs-boxes-wrong-answer-action.sql
+  - apps/web/src/features/srs/data/sql/select-min-learning-interval.sql
+  - apps/web/src/features/srs/data/srs-box-queries.ts
+  - apps/web/src/features/srs/data/srs-box-queries.test.ts
+  touches: [apps/web/package.json]
+  reuse:
+  - SqlAssets (apps/web/src/infrastructure/powersync/sql-statement.ts)
+  - apps/web/tests/sqlite-test-database.ts
+  - srsBoxSyncedTable
+  depends_on: [WBS-FND-DBL-001]
+  soft_depends_on: [WBS-FND-DBL-003]
+  parallel:
+    eligible: true
+    note: New files; package.json assets entry for apps/web/src/features/srs/data/ is a one-line shared edit.
+  priority: P0
+  complexity: S
+  acceptance:
+  - Each statement compiles against the real PowerSync schema in srs_box_queries_test
+  - select_srs_boxes returns positions ascending even when rows were inserted out of order
+  - sql_location_test passes (no inline SQL)
+  test_scenarios:
+  - {kind: positive, scenario: 'Seeded group returns nine boxes ordered 0..7, 100.'}
+  - {kind: negative, scenario: update_srs_box_interval with an unknown id changes no row.}
+  - kind: edge
+    scenario: A group without learning boxes makes select_min_learning_interval return null.
+  status: PARTIAL
+  decisions:
+  - ref: FEAT-SRS-BOX/Q2
+    blocking: false
+    note: 'Recommended: always order by position (unique per group), equivalent to Lexilize whenever ids ascend with order.'
+  notes: 'Progress 2026-11-04 (checked at 7c7d52cd): Box SQL assets compile (generic packaged-sql test) but are unused by
+    repositories (inline SQL) and no test covers select_srs_boxes ordering, unknown-id update or null min interval. 2026-11-11: the unwired draft SQL this task listed was deleted (docs/architecture/architecture-audit.md, A5); the repositories run their own packaged statements, so this task''s statements are written again when it is done.'
+  evidence:
+  - {kind: file, ref: apps/web/src/features/srs/data/statements.ts, note: box statements}
+  - kind: test
+    ref: apps/web/src/infrastructure/powersync/packaged-sql.contract.test.ts
+    note: every packaged SQL compiles against client schema
+- id: WBS-SRS-DBL-002
+  package: WBS-SRS-DBL-P01
+  title: Card progress unit SQL statements and CardProgressQueries
+  description: 'Reads and writes of the progress unit as SQL assets: the progress row, the completed-game set rows and the
+    check-mark set rows, each keyed by its deterministic id. Writes are fixed statements (no dynamic SET); the repository
+    composes them inside one transaction. Includes deck-tree statements used by bulk operations (recursive CTE over decks.parent_id)
+    and the flag clears of the round lifecycle (BR-SRS-012).'
+  workstream: DB_LOCAL
+  features: [FEAT-SRS-BOX, FEAT-SRS-BOX-ANSWER]
+  trace:
+    rules: [BR-SRS-035, BR-SRS-037, BR-SRS-012, BR-SRS-019, BR-SRS-020, BR-SRS-021]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: The progress unit can be read and written for one card or a deck tree with tested SQL assets.
+  scope:
+    in:
+    - select_card_progress.sql, select_card_completed_games.sql, select_card_check_marks.sql (by card ids)
+    - insert_card_progress.sql and update_card_progress.sql (upsert composed by the repository; PowerSync views do not take
+      ON CONFLICT)
+    - insert_card_completed_game.sql, delete_card_completed_game.sql, delete_card_completed_games.sql
+    - insert_card_check_mark.sql, delete_card_check_mark.sql
+    - select_deck_tree_card_ids.sql (recursive over decks, with each card's hidden-ancestor flag)
+    - delete_check_marks_in_deck_tree.sql (?1 root deck id, ?2 source)
+    out:
+    - Table declarations (WBS-FND-DBL-004)
+    - Aggregates for summaries (WBS-SRS-DBL-003)
+    - Upload (WBS-FND-SYN-002)
+  deliverables: [SQL assets, CardProgressQueries, queries test on the real schema]
+  files:
+  - apps/web/src/features/srs/data/sql/select-card-progress.sql
+  - apps/web/src/features/srs/data/sql/select-card-completed-games.sql
+  - apps/web/src/features/srs/data/sql/select-card-check-marks.sql
+  - apps/web/src/features/srs/data/sql/insert-card-progress.sql
+  - apps/web/src/features/srs/data/sql/update-card-progress.sql
+  - apps/web/src/features/srs/data/sql/insert-card-completed-game.sql
+  - apps/web/src/features/srs/data/sql/delete-card-completed-game.sql
+  - apps/web/src/features/srs/data/sql/delete-card-completed-games.sql
+  - apps/web/src/features/srs/data/sql/insert-card-check-mark.sql
+  - apps/web/src/features/srs/data/sql/delete-card-check-mark.sql
+  - apps/web/src/features/srs/data/sql/select-deck-tree-card-ids.sql
+  - apps/web/src/features/srs/data/sql/delete-check-marks-in-deck-tree.sql
+  - apps/web/src/features/srs/data/card-progress-queries.ts
+  - apps/web/src/features/srs/data/card-progress-queries.test.ts
+  reuse: [SqlAssets, keyedRowId (WBS-FND-COM-001), apps/web/tests/sqlite-test-database.ts]
+  depends_on: [WBS-FND-DBL-004, WBS-FND-COM-001, WBS-SRS-DBL-001]
+  parallel: {eligible: true, note: New files only.}
+  priority: P0
+  complexity: M
+  acceptance:
+  - Every statement compiles against the declared card_progress, card_completed_games and card_check_marks tables
+  - A completed game inserted twice with its keyed id leaves one row
+  - select_deck_tree_card_ids returns cards of the root, children and grandchildren with the hidden-ancestor flag
+  test_scenarios:
+  - kind: positive
+    scenario: Insert then select a progress row with two completed games and one check mark.
+  - kind: negative
+    scenario: Inserting a check mark for a card without a progress row is refused by the repository contract test (parent
+      first).
+  - kind: edge
+    scenario: A deck tree four levels deep with a hidden middle deck flags only the cards under it.
+  status: PARTIAL
+  notes: 'Progress 2026-11-04 (checked at 7c7d52cd): Completed-game/check-mark/deck-tree statements compile; five card_progress
+    statements intentionally absent; no behaviour tests (keyed-id double insert, hidden-ancestor flag), nothing wired.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/srs/data/statements.ts
+    note: completed game, check mark, deck-tree id statements
+  - kind: test
+    ref: apps/web/src/infrastructure/powersync/packaged-sql.contract.test.ts
+    note: compiles against client schema
+- id: WBS-SRS-DBL-003
+  package: WBS-SRS-DBL-P01
+  title: Deck-tree SRS aggregate and reminder queries
+  description: 'The deck list, deck screen, play menu and reminder need counts over a deck tree: new, due, repeatable, learned,
+    the nearest and most overdue due instant, and the inputs of progress and quality. Write them as SQL assets over decks,
+    cards, card_progress and srs_boxes, mirroring the domain due rule (last_answered_at + review_interval_ms <= now, equality
+    due, BR-SRS-023) with an equivalence test against the domain predicates. The reminder variant ignores deck hiding (BR-SREM-008)
+    while the menu variant skips hidden decks (BR-SRS-026).'
+  workstream: DB_LOCAL
+  features: [FEAT-SRS-BOX, FEAT-SRS-REMINDER]
+  trace:
+    rules: [BR-SRS-023, BR-SRS-024, BR-SRS-025, BR-SRS-026, BR-SRS-055, BR-SREM-008, BR-SRS-054]
+    tests: [TC-SRS-038, TC-SRS-039, TC-SREM-017]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: One query per summary shape returns deck-tree SRS counts that agree with the domain rules.
+  scope:
+    in:
+    - select_deck_srs_counts.sql (?1 root deck id, ?2 now ISO-8601; hidden decks skipped at every level)
+    - select_deck_progress_inputs.sql (box progress_percent per non-excluded card, attempts and successes for quality)
+    - select_overdue_by_root_deck.sql (?1 now; hidden decks included, excluded cards out; count and minimum overdue per root)
+    out: [Formulas of progress and quality (WBS-SRS-DOM-008), Local indexes (WBS-FND-DBL-005)]
+  deliverables: [Three SQL assets in DeckSrsQueries, equivalence and query-plan tests]
+  files:
+  - apps/web/src/features/srs/data/sql/select-deck-srs-counts.sql
+  - apps/web/src/features/srs/data/sql/select-deck-progress-inputs.sql
+  - apps/web/src/features/srs/data/sql/select-overdue-by-root-deck.sql
+  - apps/web/src/features/srs/data/deck-srs-queries.ts
+  - apps/web/src/features/srs/data/deck-srs-queries.test.ts
+  reuse: [SqlAssets, test fixtures (WBS-FND-COM-008)]
+  depends_on: [WBS-SRS-DBL-002, WBS-SRS-DOM-001, WBS-FND-COM-008]
+  soft_depends_on: [WBS-FND-DBL-005, WBS-SRS-DOM-008]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: L
+  acceptance:
+  - On a fixture, every count equals the domain predicates applied card by card
+  - A card due exactly now is counted due; a clock set back (negative elapsed) is not
+  - Each query uses an index search on the 10 000-card fixture
+  test_scenarios:
+  - kind: positive
+    scenario: Diffs +2h, +5h, -1h, -3h give future min 2h count 2 and past min 1h count 2 (TC-SRS-038).
+  - {kind: negative, scenario: 'An excluded overdue card is never counted, in any query.'}
+  - kind: edge
+    scenario: A hidden root deck is skipped by select_deck_srs_counts but counted by select_overdue_by_root_deck.
+  status: NOT_STARTED
+  notes: 'select_overdue_by_root_deck is done. The deck-tree counts and progress inputs (select_deck_srs_counts, select_deck_progress_inputs)
+    already exist as the deck summaries of WBS-DECK (select_deck_summaries, select_deck_cards); a second copy in srs would
+    give the counts two owners, so they are left until a consumer outside decks needs them. The reminder reads every root
+    deck, so one pass over the cards is inherent; progress and boxes are found by id. Progress 2026-11-04 (checked at 7c7d52cd):
+    Only select_overdue_by_root_deck exists and compiles; no fixture count/edge/index-plan tests; deck-tree counts live in
+    decks (summarizeDecks) not as srs queries. 2026-11-11: the unwired draft SQL this task listed was deleted (docs/architecture/architecture-audit.md, A5); the repositories run their own packaged statements, so this task''s statements are written again when it is done; nothing of it is left, hence NOT_STARTED.'
+  evidence:
+  - kind: test
+    ref: apps/web/src/infrastructure/powersync/packaged-sql.contract.test.ts
+    note: compile check only
+- id: WBS-SRS-DOM-001
+  package: WBS-SRS-DOM-P01
+  title: SRS box and card progress domain model, due computation
+  description: 'Pure-TypeScript model every SRS consumer builds on: SrsBox (position, review interval, progress percent, wrong
+    answer action), BoxRole by position (0 new, 1-N learning, 100 learned; never by name), the BoxLadder ordered by position
+    with nextBox / prevBox / firstLearningBox, CardProgress (box, attempts, successes, excluded, last answered at, completed
+    games, check marks), the predicates shouldLearn / isDue / isRepeatable / isLearned, time to next repeat from last_answered_at
+    + interval (no stored due date), the Learn game status and the displayed general status. Missing progress means a new
+    card; a box id that matches no box is a dangling box.'
+  workstream: DOMAIN
+  features: [FEAT-SRS-BOX, FEAT-SRS-BOX-ANSWER]
+  trace:
+    usecases: [UC-SRS-LOAD-STATE]
+    rules:
+    - BR-SRS-001
+    - BR-SRS-002
+    - BR-SRS-003
+    - BR-SRS-004
+    - BR-SRS-007
+    - BR-SRS-022
+    - BR-SRS-023
+    - BR-SRS-024
+    - BR-SRS-025
+    - BR-SRS-027
+    - BR-SRS-035
+    - BR-SRS-037
+    - BR-SRS-041
+    - BR-SRS-057
+    - BR-SRS-062
+    - BR-SRS-063
+    tests:
+    - TC-SRS-037
+    - TC-SRS-053
+    - TC-SRS-054
+    - TC-SRS-055
+    - TC-SRS-056
+    - TC-SRS-060
+    - TC-SRS-074
+    - TC-SRS-084
+    - TC-SRS-103
+    - TC-SRS-104
+    - TC-SRS-105
+    questions: [FEAT-SRS-BOX/Q2, FEAT-SRS-BOX/Q13]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: SRS state and due rules exist as tested pure TypeScript with Lexilize's semantics on StudyBloom names.
+  scope:
+    in:
+    - SrsBox, BoxRole, WrongAnswerAction (nothing, move_to_first_box, reset_to_new, move_to_previous_box; unknown text reads
+      as nothing, BR-SRS-007)
+    - BoxLadder ordered by position; nextBox keeps learned, prevBox keeps new; resetBox gives the first learning box
+    - CardProgress and CheckMarkSource (repeat, repeat_intermediate, check, single_game, auto_play, game)
+    - Due predicates with equality due and negative elapsed not due; time to next repeat
+    - LearnGameStatus (not learned, learning, have learned) from completed games and the enabled game count; GeneralStatus
+      (new, game learning, leitner learning, learned)
+    - SrsLadderIncomplete (AppError subclass) when position 0 or 100 is missing
+    out:
+    - Answer transitions (WBS-SRS-DOM-002)
+    - Deck aggregates (WBS-SRS-DOM-008)
+    - Persistence (WBS-SRS-DATA-001/002)
+  deliverables: [Domain files with unit tests citing BR ids]
+  files:
+  - apps/web/src/features/srs/domain/srs-box.ts
+  - apps/web/src/features/srs/domain/box-ladder.ts
+  - apps/web/src/features/srs/domain/wrong-answer-action.ts
+  - apps/web/src/features/srs/domain/card-progress.ts
+  - apps/web/src/features/srs/domain/check-mark-source.ts
+  - apps/web/src/features/srs/domain/due-status.ts
+  - apps/web/src/features/srs/domain/srs-exceptions.ts
+  - apps/web/src/features/srs/domain/box-ladder.test.ts
+  - apps/web/src/features/srs/domain/card-progress.test.ts
+  - apps/web/src/features/srs/domain/due-status.test.ts
+  contracts:
+  - isDue(progress, ladder, now) == !excluded && role(box) == learning && now - lastAnsweredAt >= 0 && >= box.reviewInterval
+  - 'A card without a card_progress row is CardProgress.initial(cardId): new box, zero counts, lastAnsweredAt = creation time'
+  reuse: [clock (apps/web/src/shared/lib/time/clock.ts) injected as a value, never read inside the model]
+  depends_on: []
+  soft_depends_on: [WBS-FND-BE-002]
+  parallel: {eligible: true, note: Pure TypeScript; first task of the SRS critical path.}
+  priority: P0
+  complexity: L
+  acceptance:
+  - Every rule listed in trace.rules has a test whose name cites it
+  - the architecture tests passes (no React, PowerSync or Supabase import)
+  - Box roles are decided only by position
+  test_scenarios:
+  - kind: positive
+    scenario: Card in box 3 (3 days) answered at T0 is due at T0 + 3d exactly (TC-SRS-037).
+  - {kind: negative, scenario: 'An excluded card in an overdue box is neither due, new nor repeatable.'}
+  - kind: edge
+    scenario: A ladder [0, 2, 1, 100] read from a foreign source is ordered by position so nextBox(1) is 2 (TC-SRS-103).
+  - kind: edge
+    scenario: A box id matching no box gives a dangling progress that is neither new nor due (TC-SRS-105).
+  status: PARTIAL
+  decisions:
+  - {ref: FEAT-SRS-BOX/Q2, blocking: false, note: 'Recommended: the ladder is ordered by position.'}
+  - ref: FEAT-SRS-BOX/Q13
+    blocking: false
+    note: 'Model raises SrsLadderIncomplete; recovery (re-seed or error) is decided at WBS-SRS-DATA-001. Recommended: never
+      re-seed a cloud account from the client.'
+  - {ref: MDEC-001, blocking: false, note: Tests cite ARP BR ids until docs/spec exists.}
+  notes: 'A null box_id is treated as dangling pending the owner''s ruling (ISS-0024); firstLearningBox falls back to the
+    box after the new box when no position-1 box exists (ISS-0025). DATA-002''s save should call settledIn so a dangling card
+    is repaired, as any Lexilize save did. Progress 2026-11-04 (checked at 7c7d52cd): Pure position-based model, classification
+    (excluded/unboxed/new/learning/learned) and due/dueAt tested; missing: BR-id citing test names, architecture (no React/PowerSync
+    import) test, ladder ordering from foreign source.'
+  evidence:
+  - {kind: file, ref: apps/web/src/features/srs/domain/box-position.ts, note: box positions and summary}
+  - kind: file
+    ref: apps/web/src/features/srs/domain/card-state.ts
+    note: classification and due rules
+  - kind: test
+    ref: apps/web/src/features/srs/domain/card-state.test.ts
+    note: isDue equality, clock set back, excluded; dueAt
+  - kind: test
+    ref: apps/web/src/features/srs/domain/box-position.test.ts
+    note: summarizeSrsBox, isSrsBoxPosition
+- id: WBS-SRS-DOM-002
+  package: WBS-SRS-DOM-P02
+  title: 'Answer engine: box transitions per mode and wrong-answer action'
+  description: 'The pure function study calls for every scored answer: given CardProgress, the ladder and an AnswerContext
+    (mode learn | repeat | check | simple, round kind, affects-progress flag for early repetition, already answered wrong
+    in this round set, word-selection mode, now) it returns the new CardProgress and the effects the session needs. This task
+    builds the core primitives (Leitner correct and wrong, updateQuality, resetOnlyProgress) and the Repeat and Check handlers
+    including their PairIt variants; Learn, Simple and forget extend it in WBS-SRS-DOM-003..005. SRS defines its own mode
+    and round-kind enums; study maps its own types to them in the binding (WBS-SRS-INT-001).'
+  workstream: DOMAIN
+  features: [FEAT-SRS-BOX-ANSWER]
+  trace:
+    usecases: [UC-SRS-REPEAT-ANSWER, UC-SRS-REPEAT-PAIR, UC-SRS-CHECK-ANSWER, UC-SRS-CHECK-PAIR]
+    rules:
+    - BR-SRS-005
+    - BR-SRS-006
+    - BR-SRS-007
+    - BR-SRS-008
+    - BR-SRS-011
+    - BR-SRS-012
+    - BR-SRS-013
+    - BR-SRS-022
+    - BR-SRS-056
+    - BR-SRS-059
+    tests:
+    - TC-SRS-004
+    - TC-SRS-005
+    - TC-SRS-006
+    - TC-SRS-007
+    - TC-SRS-008
+    - TC-SRS-009
+    - TC-SRS-010
+    - TC-SRS-011
+    - TC-SRS-012
+    - TC-SRS-013
+    - TC-SRS-014
+    - TC-SRS-015
+    - TC-SRS-016
+    - TC-SRS-017
+    - TC-SRS-062
+    - TC-SRS-085
+    - TC-SRS-086
+    specs:
+    - docs/architecture/database/schema-baseline-22-tables.sql
+    - apk/lexilize/reconstruction/discovery/study-mode-matrix.yaml
+  objective: Repeat and Check answers of every round kind change card progress exactly as the audited variant matrix says.
+  scope:
+    in:
+    - Leitner correct (attempts+1, successes+1, now, next box; learned stays)
+    - Leitner wrong by the current box's action, attempts+1 and now even for nothing; extras by the action captured before
+      the move (reset_to_new clears completed games; first box and previous box clear the mode's check mark)
+    - Already-wrong guard (skip box, attempts, timer, progress) and its exception for early repetition
+    - Repeat due and early repetition (early correct sets repeat_intermediate only; early wrong still applies the action)
+    - Repeat PairIt (setBoxResult only when affecting progress; repeat mark on an early match; no guard)
+    - Check TypeIt / GuessIt / RecallIt (correct sets check mark only; wrong applies the learned box's action) and Check PairIt
+      (match sets check mark, mismatch changes nothing)
+    out:
+    - What counts as an answer per round kind (decided by WBS-RND rounds; the engine receives correct or wrong)
+    - Learn, Simple and forget (WBS-SRS-DOM-003, -004, -005)
+    - Persistence and statistics writes (WBS-SRS-DATA-002, WBS-SRS-INT-002)
+  deliverables: [AnswerContext, AnswerResult and AnswerEngine with table-driven tests]
+  files:
+  - apps/web/src/features/srs/domain/answer-context.ts
+  - apps/web/src/features/srs/domain/answer-result.ts
+  - apps/web/src/features/srs/domain/answer-engine.ts
+  - apps/web/src/features/srs/domain/answer-engine-repeat.test.ts
+  - apps/web/src/features/srs/domain/answer-engine-check.test.ts
+  io:
+    inputs: [CardProgress, BoxLadder, AnswerContext]
+    outputs: [AnswerResult (new CardProgress, progressChanged, previous and new GeneralStatus)]
+  contracts: ['AnswerResult answer(CardProgress p, BoxLadder ladder, AnswerContext ctx, {required bool correct})']
+  depends_on: [WBS-SRS-DOM-001]
+  parallel: {eligible: true}
+  priority: P0
+  complexity: L
+  acceptance:
+  - Each row of the Repeat and Check variant matrix (BR-SRS-012, BR-SRS-059) is a test case
+  - lastAnsweredAt changes exactly where BR-SRS-022 lists a writer
+  test_scenarios:
+  - kind: positive
+    scenario: 'Due card in box 3, correct: box 4, attempts+1, successes+1, lastAnsweredAt = now (TC-SRS-004).'
+  - kind: negative
+    scenario: 'Card already wrong in the round set, wrong again in Repeat GuessIt: no box, attempt or timer change (TC-SRS-011).'
+  - kind: edge
+    scenario: move_to_previous_box on a box 1 card keeps box 1; on a learned card in Check gives the last learning box (TC-SRS-017).
+  - kind: edge
+    scenario: Repeat PairIt mismatch repeated twice with move_to_previous_box demotes two boxes (no guard).
+  status: PARTIAL
+  notes: 'Progress 2026-11-04 (checked at 7c7d52cd): Review/early-review/check answers (correct up, wrong action table, forgot,
+    learned keeps 100) implemented and tested; per round-kind/game variant matrix and lastAnsweredAt writer list not modelled.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/srs/domain/review-answer.ts
+    note: review/early answer decision
+  - kind: test
+    ref: apps/web/src/features/srs/domain/review-answer.test.ts
+    note: correct/wrong/forgot/early review
+  - kind: file
+    ref: apps/web/src/features/srs/data/review-repository.ts
+    note: recordAnswer per mode, queue
+  - kind: test
+    ref: apps/web/src/features/srs/data/review-repository.test.ts
+    note: repeat, early, check, single game on client schema
+- id: WBS-SRS-DOM-003
+  package: WBS-SRS-DOM-P02
+  title: Learn answer bookkeeping and the completed-games ladder
+  description: 'Learn games record progress through the completed-games set: an answer counts only when the card does not
+    already hold that game and its latest completed game is below the answered one and not LAST; it adds an attempt (and a
+    success when correct), restarts the timer, and on a correct answer appends the next game. When the card reaches have-learned
+    the box moves from new to the first learning box, even on a wrong answer for an unrecorded game (BR-SRS-009 quirk). Learn
+    ReviewIt counts the card being left. Also the setLearned and LAST-reset primitives the Learn window build calls (BR-SRS-039,
+    owned by WBS-STUDY-DOM-002).'
+  workstream: DOMAIN
+  features: [FEAT-SRS-BOX-ANSWER]
+  trace:
+    usecases: [UC-SRS-LEARN-ANSWER, UC-SRS-LEARN-REVIEW-VIEW]
+    rules: [BR-SRS-009, BR-SRS-010, BR-SRS-042, BR-SRS-050, BR-SRS-057, BR-SRS-039, BR-SRS-052]
+    tests:
+    - TC-SRS-001
+    - TC-SRS-002
+    - TC-SRS-003
+    - TC-SRS-058
+    - TC-SRS-061
+    - TC-SRS-089
+    - TC-SRS-090
+    - TC-SRS-091
+    - TC-SRS-106
+  objective: Learn answers and ReviewIt views advance card progress and the box exactly as Lexilize does.
+  scope:
+    in:
+    - setResult guard and effect on attempts, successes, timer and completed games (study game ids 1-5, LAST 100)
+    - Box move to the first learning box on have-learned
+    - ReviewIt counting when a card is left, once per round
+    - setLearned (fill enabled games + LAST, attempts+1, successes+1, no box change) and the new-box LAST reset
+    out:
+    - Window composition and the continue / learn-again dialog (WBS-STUDY)
+    - Game-progress trimming when enabled games change (BR-SRS-052, dead code in Lexilize, not carried)
+  deliverables: [LearnProgress functions in the answer engine with tests]
+  files:
+  - apps/web/src/features/srs/domain/learn-progress.ts
+  - apps/web/src/features/srs/domain/learn-progress.test.ts
+  depends_on: [WBS-SRS-DOM-002]
+  parallel: {eligible: true, note: Independent of DOM-004/005 once DOM-002 exists.}
+  priority: P0
+  complexity: M
+  acceptance:
+  - A game answered twice for one card advances it once (BR-SRS-010)
+  - Wrong Learn answers never change the box unless the card was already have-learned
+  test_scenarios:
+  - kind: positive
+    scenario: 'Card one game short of complete answers the last game correctly: completed games gain it and LAST, box moves
+      to 1 (TC-SRS-001).'
+  - kind: negative
+    scenario: 'The game is already completed: nothing changes and nothing is saved (TC-SRS-002).'
+  - kind: edge
+    scenario: Only PairIt and TypeIt enabled; empty progress reaches have-learned after those two (TC-SRS-091).
+  status: PARTIAL
+  notes: 'Progress 2026-11-04 (checked at 7c7d52cd): Completed-games ladder is idempotent and promotes to Box 1 (tested);
+    Learn wrong-answer bookkeeping (have-learned exception) and ReviewIt views not modelled.'
+  evidence:
+  - {kind: test, ref: "apps/web/src/features/study/data/session-writer.test.ts", note: "writes no game pass and leaves the card in Box 0 after a wrong Learn answer (BR-SRS-010) [PASSED]"}
+  - {kind: test, ref: "apps/web/src/features/study/data/new-learning-progress.test.ts", note: "is idempotent: replaying a pass neither duplicates nor promotes twice [PASSED]"}
+  - kind: file
+    ref: apps/web/src/features/study/data/new-learning-progress.ts
+    note: recordGamePassed ladder, Box 0 to 1 promotion
+  - kind: test
+    ref: apps/web/src/features/study/data/new-learning-progress.test.ts
+    note: records each game once, idempotent replay, enabled games only, no box = Box 0
+- id: WBS-SRS-DOM-004
+  package: WBS-SRS-DOM-P02
+  title: Simple-flashcards answers per word-selection mode
+  description: 'Simple flashcards score answers by the word-selection mode: SIMPLE sends a correct card to the learned box
+    and a wrong one to the new box with progress reset; BLITZ sends correct to learned and resets only the progress on wrong;
+    NONE sets the single_game mark only; LEITNER treats new cards with setBoxResult(correct), due cards with the Leitner rules,
+    and not-yet-due repeatable cards only on wrong. The single_game mark is set first in every mode unless the already-wrong
+    guard blocks; Simple PairIt has no guard; Simple ReviewIt paging toggles the mark and never changes the box (its mode
+    is forced to SIMPLE).'
+  workstream: DOMAIN
+  features: [FEAT-SRS-BOX-ANSWER]
+  trace:
+    usecases: [UC-SRS-SIMPLE-ANSWER, UC-SRS-SIMPLE-REVIEW]
+    rules: [BR-SRS-014, BR-SRS-015, BR-SRS-016, BR-SRS-017, BR-SRS-058, BR-SRS-012]
+    tests:
+    - TC-SRS-018
+    - TC-SRS-019
+    - TC-SRS-020
+    - TC-SRS-021
+    - TC-SRS-022
+    - TC-SRS-023
+    - TC-SRS-024
+    - TC-SRS-087
+    - TC-SRS-088
+    - TC-SRS-094
+  objective: Simple answers and ReviewIt paging change card progress per mode exactly as audited.
+  scope:
+    in: [Four word-selection modes, Simple PairIt without guard, Simple ReviewIt mark toggle (PREV clears)]
+    out: [Which cards each mode offers (WBS-STUDY-DOM-002), The word-selection preference (WBS-SRS-DATA-005)]
+  deliverables: [Simple handler in the answer engine with tests]
+  files:
+  - apps/web/src/features/srs/domain/simple-answer.ts
+  - apps/web/src/features/srs/domain/simple-answer.test.ts
+  depends_on: [WBS-SRS-DOM-002, WBS-SRS-DOM-009]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance: [Every row of TC-SRS-094 (timing matrix) passes, BLITZ never changes the box on wrong]
+  test_scenarios:
+  - kind: positive
+    scenario: 'Mode SIMPLE, any box, correct: learned box, attempts+1, successes+1 (TC-SRS-019).'
+  - kind: negative
+    scenario: 'Mode LEITNER, box 4 not yet due, correct: no change except the single_game mark (TC-SRS-023).'
+  - kind: edge
+    scenario: 'Mode LEITNER, new card, wrong with move_to_first_box: the card moves to box 1 (TC-SRS-021).'
+  status: PARTIAL
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/srs/domain/single-game.ts
+    note: leitner/simple/blitz selection and answer rules
+  - kind: test
+    ref: apps/web/src/features/srs/domain/single-game.test.ts
+    note: priority and answers per selection
+  - kind: test
+    ref: apps/web/src/features/srs/data/review-repository.test.ts
+    note: single game leitner and simple on client schema
+  notes: 'Progress 2026-11-06: simple correct->learned, wrong->Box 0; blitz wrong keeps box; leitner new card scored like
+    a box answer (wrong follows the box action, game progress kept), due card like Review, not-due correct changes nothing
+    (box, counters, due clock kept); the single_game mark is set by every answer except "forgot" (all selections) and a
+    Leitner wrong on a learning card with a move-back action (BR-MSMP-008/015), unit + client-schema tests. NONE is not
+    carried (StudyBloom stores selection names; unknown values fall back to leitner). Missing: the already-wrong guard,
+    Simple PairIt, ReviewIt paging, the full TC-SRS-094 matrix. Blitz ignores the round marks in the queue (tested).'
+- id: WBS-SRS-DOM-005
+  package: WBS-SRS-DOM-P02
+  title: '''I forgot this card'' action per mode and round kind'
+  description: 'The forget action always ends in the new box with completed games cleared and a failed attempt, whatever the
+    wrong-answer action. Its availability and effects follow the variant matrix: Learn only in TypeIt; Repeat, Check and Simple
+    in TypeIt, GuessIt and RecallIt (mode marks cleared first; Repeat and Check only when the box is not new; Simple unless
+    new with no games); Simple ReviewIt runs it without moving on; PairIt has none. The result tells study whether to drop
+    the card from the wrong queue and move next.'
+  workstream: DOMAIN
+  features: [FEAT-SRS-BOX-ANSWER]
+  trace:
+    usecases: [UC-SRS-FORGET-LEARN, UC-SRS-FORGET-REPEAT, UC-SRS-FORGET-CHECK, UC-SRS-FORGET-SIMPLE]
+    rules: [BR-SRS-018]
+    tests: [TC-SRS-025, TC-SRS-026, TC-SRS-027, TC-SRS-028, TC-SRS-029, TC-SRS-030, TC-SRS-092, TC-SRS-093]
+  objective: The forget action is one domain function returning the new progress and the session effect for every mode and
+    round kind.
+  scope:
+    in: [Availability matrix, Progress effect, Session effect (remove from wrong queue, move next)]
+    out:
+    - The forget button
+    - its first-time hint dialog and the wrong queue (WBS-STUDY
+    - FEAT-GAME-CARD-ACTIONS)
+  deliverables: [ForgetAction function with tests]
+  files:
+  - apps/web/src/features/srs/domain/forget-action.ts
+  - apps/web/src/features/srs/domain/forget-action.test.ts
+  depends_on: [WBS-SRS-DOM-002]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance:
+  - Learn GuessIt
+  - RecallIt
+  - PairIt and ReviewIt forget change nothing (TC-SRS-092)
+  - Repeat forget on a new-box card only clears the marks
+  test_scenarios:
+  - kind: positive
+    scenario: 'Repeat, box 5, both repeat marks, action nothing: new box, attempts+1, marks cleared (TC-SRS-026).'
+  - {kind: negative, scenario: 'Check PairIt: forget is unavailable and returns no change.'}
+  - kind: edge
+    scenario: Simple ReviewIt forget changes the progress but does not move to the next card (TC-SRS-093).
+  status: PARTIAL
+  notes: 'Simple''s "general status NEW_WORDS" is read as the new box with no game done. Progress 2026-11-04 (checked at 7c7d52cd):
+    Only review-mode forgot (Box 0, game progress cleared, ignores action) exists and is tested; no per-mode/round-kind forget
+    function (Learn GuessIt/RecallIt, PairIt/ReviewIt no-op, new-box marks-only case).'
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/srs/domain/review-answer.ts
+    note: review/early answer decision
+  - kind: test
+    ref: apps/web/src/features/srs/domain/review-answer.test.ts
+    note: correct/wrong/forgot/early review
+- id: WBS-SRS-DOM-006
+  package: WBS-SRS-DOM-P02
+  title: Statistics effects of an answer (counter family and study-day card status)
+  description: 'Each scored answer also feeds the study day: which counter (right / wrong of the Learn and Simple family,
+    or right / wrong repeat of Repeat and Check GuessIt, RecallIt, PairIt; TypeIt surrender outside Learn adds no counter)
+    and which card status (learning, learned, repeated) from the general status before and after, per mode. The engine reports
+    these effects in SRS''s own types; the binding maps them to statistics (WBS-STAT-DOM-001). It also states the write order
+    of one answer; whether the three writes share one transaction is the owner''s call (Q1).'
+  workstream: DOMAIN
+  features: [FEAT-SRS-BOX-ANSWER]
+  trace:
+    rules: [BR-SRS-053, BR-SRS-064]
+    tests: [TC-SRS-095, TC-SRS-107, TC-SRS-108, TC-SRS-109]
+    questions: [FEAT-SRS-BOX-ANSWER/Q1]
+  objective: Every answer result carries the counter increment and the card status the study day must record.
+  scope:
+    in:
+    - Counter family per mode and round kind
+    - Card status mapping per mode (calculateResultRecordStatus)
+    - Status skipped when already wrong except PairIt
+    out:
+    - Writing the study day (WBS-STAT-DATA-001)
+    - Which pair the day row uses (played deck's pair
+    - WBS-STAT)
+  deliverables: [AnswerTally in AnswerResult with tests]
+  files:
+  - apps/web/src/features/srs/domain/answer-tally.ts
+  - apps/web/src/features/srs/domain/answer-tally.test.ts
+  depends_on: [WBS-SRS-DOM-002, WBS-SRS-DOM-003, WBS-SRS-DOM-004]
+  soft_depends_on: [WBS-STAT-DOM-001]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance:
+  - Repeat GuessIt correct yields right_repeat and status repeated or learned
+  - Repeat TypeIt surrender yields no counter and a status
+  test_scenarios:
+  - kind: positive
+    scenario: 'Box 7 due card, previous leitner learning, correct in Repeat: card reaches learned, status learned (TC-SRS-095).'
+  - kind: negative
+    scenario: Card already wrong this round in Check RecallIt yields a counter but no status.
+  - kind: edge
+    scenario: Repeat TypeIt right counts in the right family, not right_repeat (TC-SRS-108).
+  status: PARTIAL
+  decisions:
+  - ref: FEAT-SRS-BOX-ANSWER/Q1
+    blocking: false
+    note: The domain reports effects and their order only; atomicity is decided at WBS-SRS-INT-002.
+  notes: 'Progress 2026-11-04 (checked at 7c7d52cd): Study-day card status and learn/repeat right/wrong counter family are
+    decided and tested; game-specific rows (TypeIt surrender no counter, Check already-wrong round, TypeIt right family) not
+    modelled.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/stats/domain/day-card-status.ts
+    note: dayCardStatus, AnswerKind learn/repeat
+  - {kind: test, ref: apps/web/src/features/stats/domain/day-card-status.test.ts, note: status matrix}
+  - kind: file
+    ref: apps/web/src/features/stats/data/study-day-repository.ts
+    note: counter column by kind/correct
+  - kind: test
+    ref: apps/web/src/features/stats/data/study-day-repository.test.ts
+    note: counters and once-per-status
+- id: WBS-SRS-DOM-007
+  package: WBS-SRS-DOM-P03
+  title: Progress operations (reset, learn again, hide/show, clone)
+  description: 'Pure functions for every non-answer writer of card progress: reset statistics (zero counts, new box, now,
+    all marks and games cleared; excluded kept), learn again (games cleared, now, new box), hide/show cards from the deck
+    screen (excluded flag plus progress restart), single-card hide/show (flag only, from the game, editor or player), sub-deck
+    hide/show restarting the progress of the whole subtree, window learn-again (games cleared, now; box kept), clone for copy/move
+    (all fields kept, new card id; decision 9), new cards and predefined-deck cards starting new, and the round-lifecycle
+    mark clears.'
+  workstream: DOMAIN
+  features: [FEAT-SRS-BOX]
+  trace:
+    usecases:
+    - UC-SRS-RESET-STATS
+    - UC-SRS-LEARN-AGAIN
+    - UC-SRS-EXCLUDE-WORDS
+    - UC-SRS-EXCLUDE-SINGLE
+    - UC-SRS-WINDOW-LEARN-AGAIN
+    - UC-SRS-COPY-MOVE
+    rules:
+    - BR-SRS-019
+    - BR-SRS-020
+    - BR-SRS-021
+    - BR-SRS-044
+    - BR-SRS-048
+    - BR-SRS-049
+    - BR-SRS-037
+    - BR-SRS-051
+    - BR-SRS-012
+    tests:
+    - TC-SRS-031
+    - TC-SRS-033
+    - TC-SRS-035
+    - TC-SRS-036
+    - TC-SRS-063
+    - TC-SRS-064
+    - TC-SRS-066
+    - TC-SRS-067
+    - TC-SRS-068
+    - TC-SRS-102
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: Each operation is a tested function from progress to progress that repositories apply in bulk.
+  scope:
+    in:
+    - Reset
+    - Learn again
+    - Hide/show with restart
+    - Single hide/show
+    - Subtree restart
+    - Window learn-again
+    - Clone
+    - Initial and predefined start
+    - Mark clears by source
+    out:
+    - Deck hidden flag itself (WBS-DECK-DATA-001)
+    - Confirmation dialogs and action-mode UI (WBS-DECK)
+    - In-game hide button (WBS-STUDY)
+  deliverables: [ProgressOperations with tests]
+  files:
+  - apps/web/src/features/srs/domain/progress-operations.ts
+  - apps/web/src/features/srs/domain/progress-operations.test.ts
+  depends_on: [WBS-SRS-DOM-001]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance:
+  - Reset keeps is_excluded and clears every mark
+  - Single hide/show never touches lastAnsweredAt
+  - Clone keeps box
+  - counts
+  - timer
+  - marks and games
+  test_scenarios:
+  - kind: positive
+    scenario: 'Learn again on a box 5 card with attempts 7: new box, games cleared, attempts kept (TC-SRS-033).'
+  - kind: negative
+    scenario: Single-card hide from the game leaves box, games and timer unchanged (TC-SRS-063).
+  - kind: edge
+    scenario: Showing a hidden sub-deck restarts the timer of every card under it, excluded ones included (TC-SRS-036).
+  status: PARTIAL
+  notes: 'Copied or moved decks become not hidden (BR-SRS-048 deck clause) in WBS-DECK; card exclusion is cloned here. Progress
+    2026-11-04 (checked at 7c7d52cd): Reset (keeps is_excluded, clears marks), learn again and single exclude (flag only)
+    implemented as SQL in the repository and tested; no pure functions, no hide/show deck timer restart, no clone.
+    Progress 2026-11-06: learn again has screens: "Học lại cả bộ" on the deck page (relearnDeck: cards past Box 0 of the deck
+    and its sub-decks, with a count in the confirmation) and "Học lại thẻ này" in the card editor; the window learn-again
+    dialog and multi-select learn-again are not done.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/srs/data/progress-maintenance-repository.ts
+    note: resetStatistics, relearn, relearnDeck, setExcluded
+  - kind: test
+    ref: apps/web/src/features/srs/data/progress-maintenance-repository.test.ts
+    note: reset clears box/counters/games/marks, relearn keeps counters, exclude only flag
+  - kind: test
+    ref: apps/web/src/features/decks/screens/deck-relearn.integration.test.tsx
+    note: learn again from the deck page and the card editor
+  - {kind: test, ref: apps/web/e2e/relearn.spec.ts, note: ''}
+  - {kind: pr, ref: '#28', note: reset/relearn/exclude}
+- id: WBS-SRS-DOM-008
+  package: WBS-SRS-DOM-P03
+  title: Deck SRS summary (due buckets, progress, quality, play-menu inputs)
+  description: 'Deck-level figures shown on the deck list, the deck screen and the play menu: new, due, repeatable and learned
+    counts with the hidden-deck filter applied at every level, the past and future buckets (minimum and count) of the time
+    to next repeat, deck progress percent and quality percent recomputed (no cache), and the predicates that decide which
+    play-menu rows show and start. components outside SRS receive it through the binding (WBS-SRS-INT-001).'
+  workstream: DOMAIN
+  features: [FEAT-SRS-BOX]
+  trace:
+    usecases: [UC-SRS-DUE-PLAY-MENU, UC-SRS-EXCLUDE-CATEGORY]
+    rules: [BR-SRS-025, BR-SRS-026, BR-SRS-043, BR-SRS-045, BR-SRS-055, BR-SRS-011]
+    tests:
+    - TC-SRS-038
+    - TC-SRS-039
+    - TC-SRS-065
+    - TC-SRS-071
+    - TC-SRS-072
+    - TC-SRS-073
+    - TC-SRS-078
+    - TC-SRS-079
+    - TC-SRS-032
+    - TC-SRS-034
+  objective: One DeckSrsSummary value per deck tree gives every count and percentage the deck and study screens show.
+  scope:
+    in:
+    - Counts with hidden filter
+    - Buckets
+    - Progress and quality formulas incl. window size 0
+    - Play-menu row predicates
+    out: [Menu rendering and taps (WBS-STUDY, FEAT-GAME-SESSION), Deck list rendering (WBS-DECK)]
+  deliverables: [DeckSrsSummary with tests]
+  files:
+  - apps/web/src/features/srs/domain/deck-srs-summary.ts
+  - apps/web/src/features/srs/domain/deck-srs-summary.test.ts
+  depends_on: [WBS-SRS-DOM-001]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance:
+  - TC-SRS-078 progress and quality figures reproduced
+  - A hidden deck contributes nothing to the menu counts
+  test_scenarios:
+  - {kind: positive, scenario: 'Deck with 2 due, 3 new: Repeat row shows 2, Learn row 3 (TC-SRS-073).'}
+  - {kind: negative, scenario: A hidden deck with due cards yields no due count (TC-SRS-039).}
+  - kind: edge
+    scenario: 'Repeatable but none due: Repeat row shows the time to next repeat (TC-SRS-072).'
+  status: PARTIAL
+  notes: 'BR-SRS-055 quality scales a sub-deck''s percentage by 100 again (Lexilize quirk). Reproduce it or correct it is
+    a behaviour ruling for the owner (decision 4 says behaviour stays Lexilize''s); raise it on the PR. Progress 2026-11-04
+    (checked at 7c7d52cd): Deck due/new/learned counts and progress exist in the decks feature (hidden sub-decks do not contribute),
+    tested; no quality figure (TC-SRS-078), no play-menu inputs or time-to-next-repeat.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/catalogue/domain/deck-summary.ts
+    note: 'summarizeDecks: new/due/learned counts, progress, hidden skipped'
+  - kind: test
+    ref: apps/web/src/features/catalogue/domain/deck-domain.integration.test.ts
+    note: 'summarizeDecks BR-CAT-01/03: hidden sub-decks and excluded cards'
+- id: WBS-SRS-DOM-009
+  package: WBS-SRS-DOM-P04
+  title: SRS setting value types (wrong-answer choices, repeat box order, Simple word selection)
+  description: 'Value types the settings screen and study use: the wrong-answer choices offered (move to first box, reset
+    to new, move to previous box; nothing is never offered and is shown when the learned box is absent), the repeat box order
+    (ascending default, descending) with its sort key (due words -1, learning box position, new words 50) and the rounds it
+    applies to, and the Simple word-selection mode (leitner, simple, blitz; none only from an unknown stored value; missing
+    means leitner). Lexilize''s legacy CANNOT_REMEMBER_WORD_WHILE_CHECKING preference migration is not carried: StudyBloom
+    never had that preference.'
+  workstream: DOMAIN
+  features: [FEAT-SRS-BOX-CONFIG]
+  trace:
+    usecases:
+    - UC-SRS-SET-WRONG-ACTION
+    - UC-SRS-SET-REPEAT-ORDER
+    - UC-SRS-SET-SELECTION-MODE
+    - UC-SRS-MIGRATE-LEGACY-ACTION
+    rules: [BR-SRS-017, BR-SRS-032, BR-SRS-033, BR-SRS-034]
+    tests: [TC-SRS-047, TC-SRS-048, TC-SRS-049, TC-SRS-050, TC-SRS-051, TC-SRS-098, TC-SRS-100]
+  objective: Setting values and the repeat-order comparator are tested pure TypeScript shared by settings and study.
+  scope:
+    in:
+    - WrongAnswerAction choices and display fallback
+    - RepeatBoxOrder and its comparator key
+    - SimpleWordSelectionMode with id parsing
+    out:
+    - Storage (WBS-SRS-DATA-005)
+    - Applying the order inside rounds (WBS-STUDY-DOM-002)
+    - Legacy preference migration (not carried)
+  deliverables: [Value types with tests]
+  files:
+  - apps/web/src/features/srs/domain/repeat-box-order.ts
+  - apps/web/src/features/srs/domain/simple-word-selection-mode.ts
+  - apps/web/src/features/srs/domain/repeat-box-order.test.ts
+  - apps/web/src/features/srs/domain/simple-word-selection-mode.test.ts
+  depends_on: [WBS-SRS-DOM-001]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance:
+  - Ascending lists due words first then boxes 1..N then new words
+  - An unknown stored mode id parses to none
+  test_scenarios:
+  - kind: positive
+    scenario: Descending orders new words first, then boxes 7, 3, 1, then due words (TC-SRS-098).
+  - {kind: negative, scenario: 'Mode id 9 parses to none, not leitner (TC-SRS-049).'}
+  - kind: edge
+    scenario: 'Missing learned box: the displayed wrong-answer action is nothing (TC-SRS-100 analogue).'
+  status: PARTIAL
+  notes: 'Progress 2026-11-04 (checked at 7c7d52cd): Wrong-answer action, repeat order and single-game selection types with
+    guards are tested (unknown value rejected); repeat order is box-based, not due-first/new-last, and missing-learned-box
+    displayed action is not handled.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/srs/domain/review-answer.ts
+    note: wrong-answer action values
+  - {kind: file, ref: apps/web/src/features/srs/domain/review-queue.ts, note: repeat order asc/desc}
+  - {kind: file, ref: apps/web/src/features/srs/domain/single-game.ts, note: selection type with guard}
+  - kind: test
+    ref: apps/web/src/features/srs/domain/review-queue.test.ts
+    note: order and preference validation
+  - kind: test
+    ref: apps/web/src/features/srs/domain/single-game.test.ts
+    note: unknown stored value rejected
+- id: WBS-SRS-DOM-010
+  package: WBS-SRS-DOM-P04
+  title: Box interval editor rules and interval display units
+  description: Only learning boxes are editable. The editor's days range runs from the previous box's whole days (0 for box
+    1) to the next box's days - 1 (at least 1; 240 when the next is the learned box); hours 0-23; minutes 0, 15, 30 or 45
+    with existing minutes snapped up; the total must be positive; saved value in ms. The display split (days, hours, minutes;
+    sub-minute shows nothing) feeds plural messages. What happens when the current value lies outside the range or min exceeds
+    max (after a sync) is Q12.
+  workstream: DOMAIN
+  features: [FEAT-SRS-BOX-CONFIG]
+  trace:
+    usecases: [UC-SRS-EDIT-INTERVAL]
+    rules: [BR-SRS-027, BR-SRS-028, BR-SRS-029]
+    tests: [TC-SRS-041, TC-SRS-043, TC-SRS-044, TC-SRS-075, TC-SRS-080]
+    questions: [FEAT-SRS-BOX-CONFIG/Q12]
+  objective: The editor's limits, snapping, validation and display split are one tested domain object.
+  scope:
+    in: [Editable boxes, Limits, Minute snapping, Zero-total refusal, ms conversion, Display split]
+    out: [Picker widgets (WBS-SRS-UI-008), Premium gate (WBS-SRS-UI-009)]
+  deliverables: [BoxIntervalEditor and ReviewInterval with tests]
+  files:
+  - apps/web/src/features/srs/domain/box-interval-editor.ts
+  - apps/web/src/features/srs/domain/review-interval.ts
+  - apps/web/src/features/srs/domain/box-interval-editor.test.ts
+  depends_on: [WBS-SRS-DOM-001]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance:
+  - Default ladder bounds box 3 to days 2..6
+  - The editor takes whole days only (owner decision 2026-11-07, replaces the day/hour/minute fields and the MDEC-029 minute rounding); an interval saved earlier with hours or minutes shows as the next whole day, never below 1
+  - A shorter interval makes cards already in the box due at once (BR-SRS-027, TC-SRS-041)
+  test_scenarios:
+  - kind: positive
+    scenario: 3 days saves 259 200 000 ms; 1 day 12 hours shows as 2 days (days-only editor).
+  - {kind: negative, scenario: 0 days, 1.5 days and an empty field are refused.}
+  - kind: edge
+    scenario: Previous box days >= next box days - 1 after a sync gives min > max; handled per the Q12 ruling.
+  status: PARTIAL
+  decisions:
+  - ref: FEAT-SRS-BOX-CONFIG/Q12
+    blocking: false
+    note: 'Recommended: clamp the current value into [min, max] and let max win when min > max; record the ruling in the test
+      name.'
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/srs/domain/box-intervals.ts", note: "msToDays, daysToMs"}
+  - {kind: test, ref: "apps/web/src/features/srs/domain/box-intervals.test.ts", note: "shows an interval saved with hours or minutes as the next whole day, never below 1 [PASSED]"}
+  - kind: file
+    ref: apps/web/src/features/srs/domain/box-intervals.ts
+    note: days<->ms, validate, intervalRange
+  - kind: test
+    ref: apps/web/src/features/srs/domain/box-intervals.test.ts
+    note: bounds, strictly increasing, whole days
+  notes: 'Progress 2026-11-04 (checked at 7c7d52cd): Min/max, strict increase, neighbour ranges and d/h/15-min split exist
+    and are tested. Updated 2026-11-07 (MDEC-029): existing minutes now map to the first step at or above them as the ARP
+    records (50->0, 20->30, 15->15). Superseded 2026-11-07: the owner asked for whole days only, so the day/hour/minute
+    split and this rounding were removed (existing values show as the next whole day). Missing: days-range test for box 3, due-at-once check on shortening, empty-range case.'
+- id: WBS-SRS-DOM-011
+  package: WBS-SRS-DOM-P04
+  title: Reminder plan (notification window, deferral, spacing, inactivity horizon, content)
+  description: 'MDEC-006 (2026-11-14): the reminder is planned ahead, not polled. Pure reminderPlan(input) returns the notifications
+    to hand to the OS. Input: now, enabled, window {start, end} in device-local minutes (may cross midnight; start = end
+    means the whole day), the learning cards'' due instants with their root deck (hidden decks included, excluded cards
+    out, BR-SREM-008), the smallest learning-box interval, last app visit and last notified instant. Rules: spacing 60 min
+    when the smallest learning interval exceeds 60 min (or there is none), else 5 min (BR-SREM-005); a candidate is a due
+    instant later than the last notified instant, planned no earlier than now; a candidate outside the window moves
+    to the next window start (local calendar, not +24 h); a candidate closer than the spacing to the previous notification
+    moves to previous + spacing, then back into the window; candidates landing on the same instant merge; each notification
+    lists, per root deck, the cards overdue at that instant (strictly past, TC-SREM-012) with the total. Stop at 48 notifications
+    or at last visit + 22 days (BR-SREM-010). Disabled yields an empty plan.'
+  workstream: DOMAIN
+  features: [FEAT-SRS-REMINDER, FEAT-SRS-BOX]
+  trace:
+    usecases: [UC-SRS-DUE-REMINDER, UC-SREM-TICK, UC-SREM-REARM]
+    rules:
+    - BR-SRS-040
+    - BR-SRS-054
+    - BR-SREM-004
+    - BR-SREM-005
+    - BR-SREM-008
+    - BR-SREM-009
+    - BR-SREM-010
+    - BR-SREM-011
+    - BR-SREM-017
+    tests:
+    - TC-SRS-040
+    - TC-SRS-059
+    - TC-SRS-081
+    - TC-SREM-004
+    - TC-SREM-010
+    - TC-SREM-012
+    - TC-SREM-013
+    - TC-SREM-014
+    - TC-SREM-017
+    - TC-SREM-022
+    questions: [FEAT-SRS-REMINDER/Q-SREM-1]
+    specs: [docs/product/business-rules.md, docs/plans/reminder-wbs.md]
+  objective: Given the cards' due instants, the window and the stored instants, reminderPlan returns exactly the notifications
+    the business rules require for the coming days.
+  scope:
+    in:
+    - Spacing selection (5 or 60 min)
+    - Window membership and deferral, including windows across midnight
+    - Merging of deferred instants
+    - Inactivity horizon and the 48-entry cap
+    - Content model (total, per-root-deck lines)
+    - Disabled setting gives an empty plan
+    out:
+    - Reading due instants (WBS-SRS-DATA-007) and scheduling (WBS-SRS-DATA-006)
+    - Localized wording (message catalogue, WBS-SRS-DATA-007)
+  deliverables: [reminderPlan with tests]
+  files:
+  - apps/web/src/features/srs/domain/reminder-plan.ts
+  - apps/web/src/features/srs/domain/reminder-plan.test.ts
+  reuse: [dueAt (features/srs/domain/card-state.ts), date-fns subpath imports]
+  depends_on: [WBS-SRS-DOM-001, WBS-SRS-DOM-008]
+  parallel: {eligible: true, note: Pure domain; needs no native shell.}
+  priority: P1
+  complexity: M
+  acceptance:
+  - Seeded intervals give 60 min spacing; a 45 or 60 min box gives 5 min; 61 min gives 60 min
+  - A due instant at 23:40 with window 08:00-21:00 is notified at 08:00 the next day, merged with instants until 08:00
+  - Window 22:00-02:00 notifies an instant at 01:00 at 01:00 and one at 03:00 at 22:00
+  - Two instants 59 999 ms after a notification merge into the next one; 60 000 ms gives its own notification
+  - No notification is planned after last visit + 22 days, and never more than 48
+  - Disabled or no learning card gives an empty plan
+  test_scenarios:
+  - kind: positive
+    scenario: Two decks overdue by 3 h and 1 h at 10:00 inside the window give one notification now with both decks (TC-SREM-014).
+  - kind: positive
+    scenario: Due instants at 23:40, 02:15 and 06:50 give one 08:00 notification counting all three.
+  - kind: negative
+    scenario: Last visit 22 days ago gives an empty plan (TC-SREM-010 variant).
+  - kind: edge
+    scenario: A card due exactly at a notification instant is not counted in it (strictly past, TC-SREM-012).
+  - kind: edge
+    scenario: The window start on a daylight-saving change day is computed on the local calendar.
+  status: PARTIAL
+  notes: '2026-11-14: every acceptance criterion has code and a test; held at PARTIAL only because the hard dependencies
+    WBS-SRS-DOM-001 and WBS-SRS-DOM-008 are PARTIAL (the WBS forbids VERIFIED_DONE above them). reminderPlan in features/srs/domain/reminder-plan.ts. Semantics fixed while implementing: a card counts
+    when strictly past due, so a due instant d triggers from d + 1 ms and never before now; a due instant less than 60 000 ms
+    after the previous notification (lastNotifiedAt, then each planned one) triggers nothing and is listed in the next one;
+    spacing 5/60 min between notifications; window end exclusive; a last visit in the future counts as now. Not wired yet:
+    reading due instants (WBS-SRS-DATA-007) and scheduling (WBS-SRS-DATA-006).'
+  evidence:
+  - {kind: file, ref: apps/web/src/features/srs/domain/reminder-plan.ts, note: pure planner}
+  - {kind: test, ref: apps/web/src/features/srs/domain/reminder-plan.test.ts, note: 'window, deferral, merge, spacing, 60 000 ms gap, strict past, 22 days, 48 cap, disabled, DST'}
+  decisions:
+  - {ref: MDEC-006, blocking: false, note: 'Decided 2026-11-14: planned OS notifications inside a user window.'}
+  - ref: FEAT-SRS-REMINDER/Q-SREM-1
+    blocking: false
+    note: The 5/60 min values are Lexilize's polling periods, kept as the minimum spacing between notifications.
+- id: WBS-SRS-DOM-012
+  package: WBS-SRS-DOM-P04
+  title: Reminder ports and re-arm contract
+  description: 'Domain ports the platform adapters implement: ReminderScheduler (rearm(period) = cancel then start, cancel()),
+    ReminderNotifier (post one spaced notification that replaces the previous one; tap opens the app with no payload) and
+    the re-arm rule: re-arm whenever the setting, the smallest learning interval or the app start changes the schedule; cancel
+    when the setting is off. Lexilize''s shared routine also re-arms user reminders (FEAT-REMINDER-USER, outside Core); StudyBloom
+    carries only the spaced branch.'
+  workstream: DOMAIN
+  features: [FEAT-SRS-REMINDER]
+  trace:
+    usecases: [UC-SREM-REARM, UC-SREM-BOOT]
+    rules: [BR-SREM-003, BR-SREM-004, BR-SREM-013, BR-SREM-015, BR-SREM-016, BR-SREM-018]
+    tests: [TC-SREM-005, TC-SREM-006, TC-SREM-007, TC-SREM-008, TC-SREM-009]
+    questions: [FEAT-SRS-REMINDER/Q-SREM-1, FEAT-SRS-REMINDER/Q-SREM-4]
+  objective: The reminder's platform needs are two small ports and a pure re-arm rule, testable without a device.
+  scope:
+    in:
+    - ReminderScheduler and ReminderNotifier interfaces
+    - ReminderRearmPolicy (inputs enabled and min interval; output cancel or rearm with period)
+    out:
+    - Implementations (WBS-SRS-DATA-006)
+    - User reminders and the receiver component toggling (not carried)
+  deliverables: [Ports and policy with tests]
+  files:
+  - apps/web/src/features/srs/domain/reminder-scheduler.ts
+  - apps/web/src/features/srs/domain/reminder-notifier.ts
+  - apps/web/src/features/srs/domain/reminder-rearm-policy.test.ts
+  depends_on: [WBS-SRS-DOM-011]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: S
+  acceptance: [Setting off always yields cancel, Setting on yields rearm with the policy period]
+  test_scenarios:
+  - {kind: positive, scenario: Setting on and a 2 h smallest interval yields rearm(60 min).}
+  - {kind: negative, scenario: Setting off yields cancel and no rearm.}
+  - {kind: edge, scenario: No learning box yields rearm(60 min).}
+  status: DEFERRED
+  decisions:
+  - {ref: MDEC-014, blocking: false, note: No ports layer between features.}
+  - {ref: MDEC-006, blocking: false, note: 'Decided 2026-11-14: no periodic re-arm; the plan is recomputed and replaced.'}
+  notes: 'Deferred 2026-11-14 (MDEC-006, MDEC-014): there is no periodic task to re-arm. Setting off is an empty plan in
+    WBS-SRS-DOM-011; the native/web choice lives in apps/web/src/infrastructure/capacitor (WBS-SRS-DATA-006); the triggers
+    are WBS-SRS-INT-003. Kept for traceability of the TC-SREM re-arm cases, which WBS-SRS-QA-004 maps to those tasks.'
+- id: WBS-SRS-DATA-001
+  package: WBS-SRS-DATA-P01
+  title: SRS box repository
+  description: 'SrsBoxRepository (interface in srs/domain, PowerSync implementation in srs/data): watch the current group''s
+    BoxLadder ordered by position, update one box''s interval, set the wrong-answer action on every box of the group in one
+    local transaction, read the smallest learning interval. A ladder missing position 0 or 100 surfaces SrsLadderIncomplete;
+    a cloud account waits for its first complete sync (WBS-FND-SYN-003) instead of seeding from the client; the local-only
+    profile is seeded by WBS-FND-DBL-003.'
+  workstream: DATA
+  features: [FEAT-SRS-BOX-CONFIG, FEAT-SRS-BOX]
+  trace:
+    usecases: [UC-SRS-EDIT-INTERVAL, UC-SRS-SET-WRONG-ACTION, UC-SRS-LOAD-STATE]
+    rules: [BR-SRS-031, BR-SRS-032, BR-SRS-063, BR-SRS-062]
+    tests: [TC-SRS-047, TC-SRS-104]
+    questions: [FEAT-SRS-BOX/Q13]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: The ladder is a reactive stream and its two settings are written atomically.
+  scope:
+    in:
+    - watchLadder
+    - updateInterval
+    - setWrongAnswerAction (all boxes
+    - one transaction)
+    - minLearningInterval
+    - Row mapping
+    - retry noRetry hook
+    out: [Box creation and deletion (seed only), Premium gate (WBS-SRS-UI-009), Re-arm (WBS-SRS-INT-003)]
+  deliverables: [Interface, implementation, repository hook, repository test on the real schema]
+  files:
+  - apps/web/src/features/srs/domain/srs-box-repository.ts
+  - apps/web/src/features/srs/data/srs-box-repository-impl.ts
+  - apps/web/src/features/srs/hooks/use-srs-box-repository.ts
+  - apps/web/src/features/srs/data/srs-box-repository.test.ts
+  contracts:
+  - Stream<BoxLadder> watchLadder(); Future<void> updateInterval(String boxId, Duration interval); Future<void> setWrongAnswerAction(WrongAnswerAction
+    action); Future<Duration?> minLearningInterval()
+  reuse:
+  - SrsBoxQueries
+  - useAccountDatabase
+  - noRetry (apps/web/src/shared/lib/async-iterables.ts)
+  - test fixtures
+  depends_on: [WBS-SRS-DOM-001, WBS-SRS-DBL-001, WBS-FND-COM-008]
+  soft_depends_on: [WBS-FND-DBL-003, WBS-FND-SYN-003]
+  parallel: {eligible: true}
+  priority: P0
+  complexity: M
+  acceptance:
+  - watchLadder emits again after updateInterval
+  - setWrongAnswerAction changes all nine boxes or none
+  - An empty box table yields SrsLadderIncomplete, never a crash
+  test_scenarios:
+  - {kind: positive, scenario: Updating box 3 to 4 days emits a ladder with box 3 at 345 600 000 ms.}
+  - {kind: negative, scenario: A failure on the fifth box update rolls back the first four.}
+  - kind: edge
+    scenario: Boxes table empty (cloud account before first sync) emits SrsLadderIncomplete (TC-SRS-104).
+  status: PARTIAL
+  decisions:
+  - ref: FEAT-SRS-BOX/Q13
+    blocking: false
+    note: 'Recommended: typed error plus the first-sync waiting state; the local-only profile re-runs its seed. Owner may
+      instead rule a client re-seed.'
+  evidence:
+  - {kind: test, ref: "apps/web/src/features/srs/data/srs-settings-repository.test.ts", note: "returns null, not an error, when no box has synced yet [PASSED]"}
+  - {kind: test, ref: "apps/web/src/features/srs/data/srs-settings-repository.test.ts", note: "changes no interval when the write fails halfway [PASSED]"}
+  - {kind: test, ref: "apps/web/src/features/srs/data/srs-settings-repository.test.ts", note: "changes the wrong-answer action of all nine boxes or none [PASSED]"}
+  - kind: file
+    ref: apps/web/src/features/srs/data/srs-settings-repository.ts
+    note: load, saveIntervals, saveWrongAnswerAction
+  - kind: test
+    ref: apps/web/src/features/srs/data/srs-settings-repository.test.ts
+    note: save, validation, all nine boxes
+  - {kind: pr, ref: '#26', note: SRS settings repository}
+  notes: 'Progress 2026-11-04 (checked at 7c7d52cd): Load/saveIntervals/saveWrongAnswerAction (one UPDATE over all boxes,
+    tested) exist; no reactive watchLadder, no SrsLadderIncomplete error (returns null), no failure-rollback test.'
+- id: WBS-SRS-DATA-002
+  package: WBS-SRS-DATA-P01
+  title: Card progress repository writing the progress unit
+  description: CardProgressRepository reads and writes the progress unit (card_progress + card_completed_games + card_check_marks,
+    owner decision 7). Reads map a missing row to CardProgress.initial; save writes the progress row and diffs the two sets
+    by their keyed ids inside one local writeTransaction, after the card row exists (parent first); saveAll applies many units
+    in one transaction; cloneProgress copies a unit to a new card id. Uploads go through save_card_progress via WBS-FND-SYN-002,
+    never row by row. Every SRS, study, deck and audio writer of progress uses this repository.
+  workstream: DATA
+  features: [FEAT-SRS-BOX-ANSWER, FEAT-SRS-BOX]
+  trace:
+    usecases: [UC-SRS-LOAD-STATE, UC-SRS-COPY-MOVE]
+    rules: [BR-SRS-035, BR-SRS-037, BR-SRS-048, BR-SRS-064, BR-SRS-022]
+    tests: [TC-SRS-053, TC-SRS-068]
+    questions: [FEAT-SRS-BOX-ANSWER/Q1]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: A unit saved on the device is read back identically and uploads as one RPC call.
+  scope:
+    in:
+    - read and watch by card ids
+    - save (one transaction)
+    - saveAll
+    - cloneProgress
+    - Row mapping incl. ISO-8601 UTC instants
+    - Dangling box mapping
+    out:
+    - The uploader (WBS-FND-SYN-002)
+    - Table declarations (WBS-FND-DBL-004)
+    - Deck-tree bulk operations (WBS-SRS-DATA-004)
+  deliverables: [Interface, implementation, row mapper, repository hook, repository test]
+  files:
+  - apps/web/src/features/srs/domain/card-progress-repository.ts
+  - apps/web/src/features/srs/data/card-progress-repository-impl.ts
+  - apps/web/src/features/srs/data/card-progress-row-mapper.ts
+  - apps/web/src/features/srs/hooks/use-card-progress-repository.ts
+  - apps/web/src/features/srs/data/card-progress-repository.test.ts
+  contracts:
+  - Future<CardProgress> read(String cardId); Stream<Map<String, CardProgress>> watch(Set<String> cardIds); Future<void> save(CardProgress
+    p); Future<void> saveAll(Iterable<CardProgress> ps); Future<void> cloneProgress({required String fromCardId, required
+    String toCardId})
+  - 'Set-row ids: keyedRowId(card_completed_games, [cardId, gameId]) and keyedRowId(card_check_marks, [cardId, source])'
+  reuse: [CardProgressQueries, keyedRowId (WBS-FND-COM-001), the injected clock, test fixtures]
+  depends_on:
+  - WBS-SRS-DOM-001
+  - WBS-SRS-DBL-002
+  - WBS-FND-SYN-002
+  - WBS-FND-DBL-004
+  - WBS-FND-COM-001
+  - WBS-FND-COM-008
+  parallel: {eligible: true}
+  priority: P0
+  complexity: L
+  acceptance:
+  - save of a unit with two games and one mark produces exactly those set rows and one progress row
+  - Saving the same unit twice changes nothing on the second call
+  - A unit saved for a card that does not exist locally is refused with a typed error
+  test_scenarios:
+  - {kind: positive, scenario: Removing a check mark deletes its row and keeps the others.}
+  - {kind: negative, scenario: An exception mid-save rolls back the progress row and both sets.}
+  - kind: edge
+    scenario: A progress row whose box was deleted (box_id null) reads as dangling, not as new.
+  status: PARTIAL
+  decisions:
+  - ref: FEAT-SRS-BOX-ANSWER/Q1
+    blocking: false
+    note: The unit itself is always one local transaction; joining the study-day writes is WBS-SRS-INT-002.
+  notes: 'Progress 2026-11-04 (checked at 7c7d52cd): Progress unit is written by ReviewRepository.recordAnswer and recordGamePassed
+    (typed missing-progress error tested); no general save(unit)/read-back, no double-save or mid-save rollback or dangling-read
+    tests.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/srs/data/review-repository.ts
+    note: recordAnswer per mode, queue
+  - kind: test
+    ref: apps/web/src/features/srs/data/review-repository.test.ts
+    note: repeat, early, check, single game on client schema
+  - kind: file
+    ref: apps/web/src/features/study/data/new-learning-progress.ts
+    note: game pass and promotion writes
+- id: WBS-SRS-DATA-003
+  package: WBS-SRS-DATA-P01
+  title: Deck SRS summary repository
+  description: DeckSrsSummaryRepository watches the DeckSrsSummary of a deck tree for the deck list, deck screen and play
+    menu. It re-emits on any change to decks, cards, card progress or boxes and also when the next due instant passes (time-driven,
+    since nothing is written when a card becomes due), so a screen left open shows new due cards without a manual refresh.
+  workstream: DATA
+  features: [FEAT-SRS-BOX]
+  trace:
+    usecases: [UC-SRS-DUE-PLAY-MENU]
+    rules: [BR-SRS-025, BR-SRS-026, BR-SRS-055, BR-SRS-027]
+    tests: [TC-SRS-071, TC-SRS-073]
+  objective: Deck screens read one reactive SRS summary per deck tree.
+  scope:
+    in:
+    - watchSummary(rootDeckId)
+    - watchSummaries for the root list
+    - Timer at the next due instant (stream_transform)
+    out: [Rendering (WBS-DECK, WBS-STUDY), Formulas (WBS-SRS-DOM-008)]
+  deliverables: [Interface, implementation, repository hook, repository test]
+  files:
+  - apps/web/src/features/srs/domain/deck-srs-summary-repository.ts
+  - apps/web/src/features/srs/data/deck-srs-summary-repository-impl.ts
+  - apps/web/src/features/srs/hooks/use-deck-srs-summary-repository.ts
+  - apps/web/src/features/srs/data/deck-srs-summary-repository.test.ts
+  reuse: [DeckSrsQueries, stream_transform, the injected clock]
+  depends_on: [WBS-SRS-DBL-003, WBS-SRS-DOM-008, WBS-SRS-DATA-001]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance: [Answering a card re-emits the summary, A card becoming due re-emits without any write]
+  test_scenarios:
+  - {kind: positive, scenario: Hiding a sub-deck re-emits counts without its cards.}
+  - kind: negative
+    scenario: A change in another root deck does not re-emit this deck's summary value (distinct).
+  - kind: edge
+    scenario: A clock moved back keeps a card not due until the clock passes its due instant again.
+  status: NOT_STARTED
+- id: WBS-SRS-DATA-004
+  package: WBS-SRS-DATA-P01
+  title: Deck progress operations repository (bulk resets, hide/show, clone)
+  description: 'DeckProgressRepository applies the progress operations of WBS-SRS-DOM-007 in bulk: reset the progress of deck
+    trees, learn again for selected cards and sub-decks, hide/show cards with restart, restart a sub-deck tree after its hide/show,
+    single-card exclusion, window learn-again, clear a mode''s check marks in a tree, and clone progress for copied cards.
+    Each call is one local transaction and reports progress for long runs so deck screens can show the progress dialog.'
+  workstream: DATA
+  features: [FEAT-SRS-BOX]
+  trace:
+    usecases:
+    - UC-SRS-RESET-STATS
+    - UC-SRS-LEARN-AGAIN
+    - UC-SRS-EXCLUDE-WORDS
+    - UC-SRS-EXCLUDE-SINGLE
+    - UC-SRS-WINDOW-LEARN-AGAIN
+    - UC-SRS-COPY-MOVE
+    rules: [BR-SRS-019, BR-SRS-020, BR-SRS-021, BR-SRS-044, BR-SRS-049, BR-SRS-048, BR-SRS-012]
+    tests: [TC-SRS-031, TC-SRS-033, TC-SRS-035, TC-SRS-036, TC-SRS-064, TC-SRS-067, TC-SRS-068, TC-SRS-079]
+  objective: Every deck-level SRS action is one atomic repository call with progress reporting.
+  scope:
+    in:
+    - resetDeckTrees
+    - learnAgain
+    - setCardsExcluded
+    - restartSubtree
+    - setCardExcluded
+    - resetWindow
+    - clearCheckMarks
+    - cloneForCopies
+    - Progress stream
+    out:
+    - Confirmations
+    - action mode and progress dialog UI (WBS-DECK)
+    - Deck hidden flag (WBS-DECK-DATA-001)
+    - Card copy itself (WBS-DECK / WBS-CARD)
+  deliverables: [Interface, implementation, repository hook, repository test]
+  files:
+  - apps/web/src/features/srs/domain/deck-progress-repository.ts
+  - apps/web/src/features/srs/data/deck-progress-repository-impl.ts
+  - apps/web/src/features/srs/hooks/use-deck-progress-repository.ts
+  - apps/web/src/features/srs/data/deck-progress-repository.test.ts
+  reuse: [CardProgressQueries, ProgressOperations, CardProgressRepository]
+  depends_on: [WBS-SRS-DATA-002, WBS-SRS-DOM-007]
+  soft_depends_on: []
+  parallel: {eligible: true}
+  priority: P1
+  complexity: L
+  acceptance:
+  - A reset of a 3-level tree changes every card under it in one transaction
+  - A failure leaves every card unchanged
+  test_scenarios:
+  - kind: positive
+    scenario: Reset of deck C with sub-deck S zeroes counts of all cards and keeps excluded flags (TC-SRS-031).
+  - {kind: negative, scenario: Learn again with an empty selection writes nothing.}
+  - {kind: edge, scenario: Showing sub-deck S restarts X in S and Y in nested N (TC-SRS-079).}
+  status: PARTIAL
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/srs/data/progress-maintenance-repository.ts
+    note: bulk reset in one transaction
+  - kind: test
+    ref: apps/web/src/features/srs/data/progress-maintenance-repository.test.ts
+    note: reset only given decks; writes nothing without Box 0
+  notes: 'Progress 2026-11-04 (checked at 7c7d52cd): Bulk reset/learn-again/exclude run atomically over supplied deck/card
+    ids (no-Box-0 failure writes nothing, tested); no tree resolution, hide/show timer restart, clone, or progress reporting.'
+- id: WBS-SRS-DATA-005
+  package: WBS-SRS-DATA-P02
+  title: SRS preferences (repeat order, word selection, reminder setting and state)
+  description: 'Preferences SRS owns. Repeat box order and Simple word-selection mode are typed, defaulted synced preferences
+    (features/preferences). MDEC-006 (2026-11-14) adds the reminder: reminder.enabled (default true) and reminder.window
+    ({start, end} as HH:mm, default 08:00-21:00, start different from end) are synced user_preferences keys, so every device
+    of the account uses the same window (no migration: the table stores key/value). The reminder''s device state stays per
+    install: last app visit (default now) and the instants scheduled by the last plan (the largest one not after now is the
+    last notified instant, default none so the first plan may notify).'
+  workstream: DATA
+  features: [FEAT-SRS-BOX-CONFIG, FEAT-SRS-REMINDER]
+  trace:
+    usecases: [UC-SRS-SET-REPEAT-ORDER, UC-SRS-SET-SELECTION-MODE, UC-SREM-TOGGLE]
+    rules: [BR-SRS-017, BR-SRS-034, BR-SREM-001, BR-SREM-009, BR-SREM-010]
+    tests: [TC-SRS-048, TC-SRS-049]
+    specs: [docs/product/business-rules.md, docs/plans/reminder-wbs.md]
+  objective: Each SRS preference and the reminder's device state have a typed, defaulted, observable accessor.
+  scope:
+    in:
+    - srs.repeat_order and game.single.selection_mode (exist)
+    - reminder.enabled and reminder.window with parsing and defaults
+    - Device-local last visit and scheduled instants
+    - Change notifications
+    out: [Synced box settings (srs_boxes, study_settings), Hints such as the forget-button hint (WBS-STUDY)]
+  deliverables: [Preference keys and parsers, device state accessor, tests]
+  files:
+  - apps/web/src/features/srs/data/reminder-device-state.ts
+  - apps/web/src/features/srs/data/reminder-device-state.test.ts
+  touches: [apps/web/src/features/preferences/domain/preferences.ts]
+  depends_on: [WBS-SRS-DOM-009]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance:
+  - Absent keys return the documented defaults
+  - A stored window with start equal to end or an invalid time reads as the default window
+  - A write is observed by a watcher
+  test_scenarios:
+  - {kind: positive, scenario: Setting descending order persists across a restart.}
+  - {kind: positive, scenario: 'A window 22:00-02:00 written on one device reads the same after sync on another.'}
+  - {kind: negative, scenario: A stored word-selection id 9 reads as none.}
+  - kind: edge
+    scenario: Cleared app data leaves no scheduled instants, so the next plan may notify (TC-SREM-017 c analogue).
+  status: PARTIAL
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/preferences/domain/preferences.ts", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/features/review/components/srs-settings-section.test.tsx", note: "test file [PASSED]"}
+  - {kind: doc, ref: docs/implementation/wbs/audit-gaps.md, note: "Audit 2026-11-06: Repeat order (srs.repeat_order) and word selection (game.single.selection_mode) are typed, defaulted synced preferences with guards; no reminder state and they are account-synced, not per-install device preferences."}
+  - {kind: file, ref: apps/web/src/features/srs/domain/reminder-setting.ts, note: reminder window setting and parser}
+  - {kind: test, ref: apps/web/src/features/srs/domain/reminder-setting.test.ts, note: 'default, across midnight, equal or invalid refused'}
+  - {kind: file, ref: apps/web/src/features/srs/data/reminder-device-state.ts, note: per-install last visit and scheduled instants}
+  - {kind: test, ref: apps/web/src/features/srs/data/reminder-device-state.test.ts, note: 'empty start, restart, last notified, re-plan, watchers, broken storage'}
+  - {kind: test, ref: apps/web/src/features/preferences/data/preferences-repository.test.ts, note: reminder keys stored and defaulted}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+  notes: 'Exists: repeat order and word selection. 2026-11-14: reminder.enabled (default true) and reminder.window ("HH:mm"
+    start/end, default 08:00-21:00, equal or invalid times read as the default) are synced user_preferences keys parsed
+    in features/srs/domain/reminder-setting.ts; the per-install state (last visit, instants of the last plan, the latest
+    passed one standing for the last notification and kept across re-plans) is a localStorage store with watchers in
+    features/srs/data/reminder-device-state.ts. Still PARTIAL because the hard dependency WBS-SRS-DOM-009 is PARTIAL.'
+- id: WBS-SRS-DATA-006
+  package: WBS-SRS-DATA-P02
+  title: Native reminder scheduler over @capacitor/local-notifications
+  description: 'MDEC-006 (2026-11-14). replaceReminders(plan) cancels every pending reminder (a reserved id range) and schedules
+    one local notification per plan entry at its instant (inexact, allowWhileIdle), on one Android channel "Review reminders"
+    with default importance, auto-cancel on tap and extra {kind: srs-reminder} so the tap opens Today (WBS-INT-INT-007);
+    cancelReminders() cancels them. It returns the scheduled instants for the device state (WBS-SRS-DATA-005). The plugin
+    is called only through the wrapper of WBS-FND-COM-011 (apps/web/src/infrastructure/capacitor/local-notifications.ts),
+    which also reports the platform and the permission state; on the web every call is a no-op. Reboot survival is the plugin''s.'
+  workstream: DATA
+  features: [FEAT-SRS-REMINDER]
+  trace:
+    usecases: [UC-SREM-REARM, UC-SREM-BOOT, UC-SREM-NOTIFY-TAP]
+    rules: [BR-SREM-004, BR-SREM-006, BR-SREM-011, BR-SREM-012, BR-SREM-013, BR-SREM-015]
+    tests: [TC-SREM-005, TC-SREM-008, TC-SREM-019, TC-SREM-020, TC-SREM-021]
+    questions: [FEAT-SRS-REMINDER/Q-SREM-1]
+    specs: [docs/plans/reminder-wbs.md]
+  objective: A plan becomes exactly that set of pending OS notifications on Android and iOS, and nothing on the web.
+  scope:
+    in:
+    - Replace semantics over a reserved id range
+    - Tap payload
+    - Web no-op
+    out:
+    - Plan computation (WBS-SRS-DOM-011) and reading due instants (WBS-SRS-DATA-007)
+    - Manifest and Info.plist entries (WBS-SRS-REL-001)
+  deliverables: [Scheduler with tests against a fake wrapper]
+  files:
+  - apps/web/src/features/srs/data/reminder-scheduler.ts
+  - apps/web/src/features/srs/data/reminder-scheduler.test.ts
+  reuse: ['@capacitor/local-notifications (WBS-SRS-COM-001)', createLogger]
+  depends_on: [WBS-SRS-COM-001, WBS-FND-COM-011]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance:
+  - Replacing twice leaves only the second plan pending
+  - Pending notifications outside the reserved range are untouched
+  - Every call on the web resolves without touching the plugin
+  - A tap carries the srs-reminder payload
+  test_scenarios:
+  - {kind: positive, scenario: 'A plan of three entries schedules three notifications at their instants.'}
+  - {kind: negative, scenario: Permission denied; nothing is scheduled and the call reports it without throwing.}
+  - kind: edge
+    scenario: After a reboot the pending notifications still fire (plugin behaviour, checked on a device in WBS-SRS-REL-002).
+  status: PARTIAL
+  notes: '2026-11-14: replaceReminders and cancelReminders in features/srs/data/reminder-scheduler.ts over the wrapper of
+    WBS-FND-COM-011: reserved ids 7 100 000..7 100 099 (only those are cancelled), one notification per entry (inexact,
+    allowWhileIdle, autoCancel), Android channel review-reminders created with the caller''s localized name, extra
+    {kind: srs-reminder} for the tap; returns the scheduled instants for the device state; denied permission reports
+    denied without throwing; web resolves without the plugin. Every acceptance criterion has a test against a fake
+    wrapper. Held at PARTIAL because WBS-SRS-COM-001 and WBS-FND-COM-011 are PARTIAL; reboot survival is checked on a
+    device in WBS-SRS-REL-002.'
+  evidence:
+  - {kind: file, ref: apps/web/src/features/srs/data/reminder-scheduler.ts, note: replace and cancel over a reserved id range}
+  - {kind: test, ref: apps/web/src/features/srs/data/reminder-scheduler.test.ts, note: 'three entries, replace twice, other ids untouched, denied, web no-op, tap payload'}
+  decisions:
+  - {ref: MDEC-006, blocking: false, note: 'Decided 2026-11-14: @capacitor/local-notifications, no background package.'}
+  - ref: FEAT-SRS-REMINDER/Q-SREM-1
+    blocking: false
+    note: OS-held, inexact notifications; measured timing is WBS-SRS-REL-002.
+- id: WBS-SRS-DATA-007
+  package: WBS-SRS-DATA-P02
+  title: Foreground reminder re-planner
+  description: 'MDEC-006 (2026-11-14) replaces Lexilize''s background tick (ISS-0012). replanReminders() runs in the app,
+    never in the background: read the reminder setting and window, the device state and the due instants of learning cards
+    per root deck (packaged SQL over decks, cards, card_progress and srs_boxes: hidden decks included, excluded cards out,
+    same due rule as the domain), the smallest learning interval; call reminderPlan; turn each entry into localized title
+    and body (message catalogue, vi source and en, plural forms, deck names cut to a few lines); call replaceReminders and
+    store the scheduled instants. Calls are serialized so two triggers never interleave. Any failure is logged and leaves
+    the previous schedule.'
+  workstream: DATA
+  features: [FEAT-SRS-REMINDER]
+  trace:
+    usecases: [UC-SREM-TICK, UC-SREM-REARM]
+    rules: [BR-SREM-007, BR-SREM-008, BR-SREM-010, BR-SREM-011, BR-SREM-014, BR-SREM-017]
+    tests: [TC-SREM-010, TC-SREM-011, TC-SREM-013, TC-SREM-015, TC-SREM-016, TC-SREM-018, TC-SREM-019]
+    questions: [FEAT-SRS-REMINDER/Q-SREM-1, FEAT-SRS-REMINDER/Q-SREM-2, FEAT-SRS-REMINDER/Q-SREM-3]
+    specs: [docs/plans/reminder-wbs.md]
+  objective: One call reads the local data, plans and replaces the OS schedule, with localized text and without crashing
+    the app on failure.
+  scope:
+    in:
+    - Packaged SQL select-reminder-due-cards.sql with a repository behaviour test
+    - Plan, localization, replace and device-state write
+    - Serialization of concurrent calls
+    - Error logging
+    out: [Triggers (WBS-SRS-INT-003), Scheduling internals (WBS-SRS-DATA-006), Permission prompt (WBS-SRS-UI-010)]
+  deliverables: [Re-planner with tests on the real client schema, a fake clock and a fake scheduler]
+  files:
+  - apps/web/src/features/srs/data/sql/select-reminder-due-cards.sql
+  - apps/web/src/features/srs/data/reminder-replanner.ts
+  - apps/web/src/features/srs/data/reminder-replanner.test.ts
+  touches: [apps/web/src/features/srs/data/statements.ts, apps/web/src/l10n/messages/review.ts]
+  reuse: [reminderPlan, replaceReminders, defineStatement, createLogger]
+  depends_on: [WBS-SRS-DATA-006, WBS-SRS-DATA-005, WBS-SRS-DOM-011]
+  parallel: {eligible: true, note: 'The SQL, planning and localization parts can be written before WBS-SRS-DATA-006 with a fake scheduler.'}
+  priority: P1
+  complexity: M
+  acceptance:
+  - The SQL returns the same due instants as dueAt for every seeded card state
+  - A failing read logs and leaves the previous schedule and device state unchanged
+  - Notification text uses plural messages in vi and en
+  - Two overlapping calls produce one final schedule equal to the last call's plan
+  test_scenarios:
+  - kind: positive
+    scenario: 'Deck A 2 cards and deck B 1 card overdue inside the window: one notification "3 cards in 2 decks" with two lines (TC-SREM-019).'
+  - {kind: negative, scenario: The database throws; nothing is replaced or written (TC-SREM-016).}
+  - {kind: edge, scenario: 'Reminder setting off: the schedule is cleared and nothing is planned.'}
+  status: PARTIAL
+  notes: '2026-11-14: createReminderReplanner in features/srs/data/reminder-replanner.ts: packaged SQL select-reminder-due-cards
+    (learning cards per root deck, hidden decks in, excluded out; the due instant comes from dueAt so the rule stays in the
+    domain) and select-smallest-learning-interval; reminderPlan; reminder.* messages (vi source, en, plurals, at most three
+    deck lines then "and N more"); replaceReminders; device state written only after a successful replace. Calls are
+    chained so the last call decides; failures are logged and never reject; the web reads nothing. deckDisplayName moved
+    to shared/lib/deck-name.ts (catalogue re-exports it) so srs can name decks without an import cycle. Setting and
+    texts are injected (preferences imports srs). Not wired to app events yet (WBS-SRS-INT-003). Held at PARTIAL because
+    WBS-SRS-DATA-005 and WBS-SRS-DATA-006 are PARTIAL.'
+  evidence:
+  - {kind: file, ref: apps/web/src/features/srs/data/reminder-replanner.ts, note: foreground re-planner}
+  - {kind: file, ref: apps/web/src/features/srs/data/sql/select-reminder-due-cards.sql, note: learning cards per root deck}
+  - {kind: file, ref: apps/web/src/features/srs/data/reminder-texts.ts, note: localized title and body}
+  - {kind: test, ref: apps/web/src/features/srs/data/reminder-replanner.test.ts, note: 'same instants as dueAt, TC-SREM-019 vi/en plurals, failing read, setting off, overlapping calls, web'}
+  decisions:
+  - {ref: MDEC-006, blocking: false, note: 'Decided 2026-11-14: foreground planning, no background database access.'}
+  - ref: FEAT-SRS-REMINDER/Q-SREM-2
+    blocking: false
+    note: 'Ruled 2026-11-14: with the permission denied nothing is scheduled and the setting row says so (WBS-SRS-UI-010).'
+  - ref: FEAT-SRS-REMINDER/Q-SREM-3
+    blocking: false
+    note: VI wording and plural forms are written in the message catalogue; Lexilize read only English resources.
+- id: WBS-SRS-COM-001
+  package: WBS-SRS-COM-P01
+  title: Add @capacitor/local-notifications
+  description: 'MDEC-006 (2026-11-14) approves @capacitor/local-notifications, at the version matching the Capacitor 8 core
+    of WBS-REL-REL-007; no background-task or exact-alarm package. Record fit, maintenance, licence, Android/iOS support and
+    weight on the PR. Only apps/web/src/infrastructure/capacitor imports it.'
+  workstream: COMMON
+  features: [FEAT-SRS-REMINDER]
+  trace:
+    rules: [BR-SREM-015]
+    questions: [FEAT-SRS-REMINDER/Q-SREM-1]
+    specs: [docs/plans/reminder-wbs.md]
+  objective: The approved package is pinned in package.json and resolves with the repository's React and TypeScript versions.
+  scope:
+    in: [package.json entry, pnpm install, Library-first record on the PR, A lint rule or guard limiting the import to infrastructure/capacitor]
+    out: [Android manifest and iOS permissions (WBS-SRS-REL-001), Scheduler (WBS-SRS-DATA-006)]
+  deliverables: [Dependency added with the owner's approval recorded]
+  touches: [apps/web/package.json, pnpm-lock.yaml]
+  depends_on: [WBS-FND-COM-011, WBS-REL-REL-007]
+  parallel: {eligible: false, note: package.json is shared with every capability that adds a package.}
+  priority: P1
+  complexity: XS
+  acceptance: [pnpm install, pnpm typecheck and pnpm lint pass, Importing the plugin outside infrastructure/capacitor fails the guard]
+  test_scenarios:
+  - {kind: positive, scenario: The app builds for Android and iOS with the package.}
+  - {kind: negative, scenario: A plugin version for another Capacitor major is rejected before merge.}
+  status: PARTIAL
+  notes: '2026-11-14: @capacitor/local-notifications ^8.3.1 (MIT, official Capacitor plugin, about 2 KB gzip of JS) added
+    with the owner approval of MDEC-006; pnpm install, typecheck and lint pass; architecture-guard keeps @capacitor/* in
+    infrastructure/capacitor and rejects a @capacitor/* package on another major than @capacitor/core; cap sync registers
+    it in both native projects. Missing: an Android and iOS build with the package (no SDK in the agent environment), and
+    WBS-FND-COM-011 is still PARTIAL.'
+  evidence:
+  - {kind: file, ref: apps/web/package.json, note: '@capacitor/local-notifications ^8.3.1'}
+  - {kind: test, ref: apps/web/src/architecture-guard.test.ts, note: import only in infrastructure/capacitor; same Capacitor major}
+  decisions:
+  - {ref: MDEC-006, blocking: false, note: 'Decided 2026-11-14.'}
+- id: WBS-SRS-UI-001
+  package: WBS-SRS-UI-P01
+  title: SRS settings controller and state
+  description: 'SrsSettingsController (hook-based) composes the box ladder (learning box count for the boxes row, wrong-answer
+    action read from the learned box), the repeat box order, the Simple word-selection mode and the reminder switch into an
+    immutable SrsSettingsState, and exposes setWrongAnswerAction, setRepeatBoxOrder, setWordSelectionMode and setReminderEnabled.
+    States: loading, content, waiting for first sync, ladder incomplete, error with retry, and a per-row submitting flag that
+    blocks duplicate taps. After every await it checks the mounted check.'
+  workstream: UI
+  features: [FEAT-SRS-BOX-CONFIG, FEAT-SRS-REMINDER]
+  trace:
+    usecases: [UC-SRS-SET-WRONG-ACTION, UC-SRS-SET-REPEAT-ORDER, UC-SRS-SET-SELECTION-MODE, UC-SREM-TOGGLE]
+    rules: [BR-SRS-032, BR-SRS-034, BR-SRS-017, BR-SREM-001, BR-SREM-002]
+    tests: [TC-SRS-047, TC-SRS-048, TC-SRS-049, TC-SREM-003]
+  objective: One reactive controller owns the SRS settings screen state and its four actions.
+  scope:
+    in:
+    - State type with every screen state
+    - Actions with submitting flags
+    - Error mapping through toAppError
+    out: [Widgets (WBS-SRS-UI-002..005, -010), Re-arm on change (WBS-SRS-INT-003)]
+  deliverables: [Controller, state, controller tests with mocked repositories]
+  files:
+  - apps/web/src/features/srs/hooks/use-srs-settings-controller.ts
+  - apps/web/src/features/srs/hooks/use-srs-settings-controller.test.ts
+  reuse: [SrsBoxRepository, SrsPreferencesRepository, useFirstSync (WBS-FND-SYN-003), the test wrapper.test]
+  depends_on: [WBS-SRS-DATA-001, WBS-SRS-DATA-005]
+  soft_depends_on: [WBS-FND-SYN-003]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance:
+  - Every state of the screen's States table is reachable in a controller test
+  - A second action while submitting is ignored
+  test_scenarios:
+  - {kind: positive, scenario: Choosing reset_to_new writes all boxes and the state shows it.}
+  - kind: negative
+    scenario: A repository failure returns the row to its previous value and exposes the error.
+  - kind: edge
+    scenario: The ladder stream emits after a sync from another device; the state updates without user action.
+  status: PARTIAL
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/review/ui/srs-settings-section.tsx", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/features/review/components/srs-settings-section.test.tsx", note: "test file [PASSED]"}
+  - {kind: doc, ref: docs/implementation/wbs/audit-gaps.md, note: "Audit 2026-11-06: SrsSettingsSection owns the states (loading skeleton, boxes not synced, ready) and the actions (wrong-answer action, intervals form, repeat order, single-game mode) as a component with react-hook-form, not a separate controller; the reminder action is absent and the 'second action while submitting is ignored' case is untested."}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+  notes: Awaiting first sync is derived from the sync snapshot (no completed-sync time on a cloud account) until the first-sync
+    readiness of WBS-FND-SYN-003 exists in apps/web/src/shared/lib. A write failure is returned to the caller and the row
+    keeps the stored value, as in StudySettingsController.
+- id: WBS-SRS-UI-002
+  package: WBS-SRS-UI-P01
+  title: SRS settings route and screen
+  description: 'Route /settings/srs (AppRoute.srsSettings) and SrsSettingsScreen: page scaffold with page header and Back,
+    an tile group with the rows Leitner boxes (summary = number of learning boxes, opens the intervals dialog), wrong-answer
+    action, repeat box order, Simple word selection, and the notification switch row. A row in Settings opens it. Uses AsyncView
+    for loading and error with retry, a waiting-for-first-sync message, page container for width, strings from message catalogue
+    (EN, VI).'
+  workstream: UI
+  features: [FEAT-SRS-BOX-CONFIG, FEAT-SRS-REMINDER]
+  trace:
+    usecases: [UC-SRS-EDIT-INTERVAL, UC-SREM-TOGGLE]
+    rules: [BR-SRS-028]
+    tests: [TC-SRS-044]
+  objective: The SRS settings screen is reachable from Settings and renders all its states.
+  scope:
+    in:
+    - Route and its entry row
+    - Screen scaffold and rows
+    - Loading
+    - error
+    - waiting
+    - content states
+    - Back behaviour
+    - message ids
+    out:
+    - Row choosers (WBS-SRS-UI-003..005)
+    - Intervals dialog (WBS-SRS-UI-006..008)
+    - Switch row (WBS-SRS-UI-010)
+  deliverables: [Screen, route, settings entry row, component tests]
+  files:
+  - apps/web/src/features/srs/screens/srs-settings-screen.tsx
+  - apps/web/src/features/srs/screens/srs-settings-screen.test.tsx
+  touches:
+  - apps/web/src/app/router.ts
+  - apps/web/src/features/settings/screens/settings-screen.tsx
+  - apps/web/src/l10n/messages.ts
+  reuse: [page scaffold, page header, tile group, AsyncView, page container, lucide icons]
+  depends_on: [WBS-SRS-UI-001, WBS-FND-COM-007]
+  parallel: {eligible: false, note: Edits app-router.ts and the settings screen shared with other capabilities.}
+  priority: P1
+  complexity: M
+  acceptance:
+  - Back returns to Settings
+  - Learning box count shows 7 on the seeded ladder
+  - All strings come from message catalogue
+  test_scenarios:
+  - {kind: positive, scenario: Tapping the Settings row opens the SRS screen with five rows.}
+  - {kind: negative, scenario: Ladder load error shows retry; retry recovers to content.}
+  - kind: edge
+    scenario: Fresh cloud account before first sync shows the waiting state, not an empty list.
+  status: PARTIAL
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/review/ui/srs-settings-section.tsx", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/features/review/components/srs-settings-section.test.tsx", note: "says when the boxes have not synced yet [PASSED]"}
+  - {kind: doc, ref: docs/implementation/wbs/audit-gaps.md, note: "Audit 2026-11-06: The SRS settings are a section of the Settings page (tabs), not a separate route with Back; the boxes-not-synced state is tested, the 7-learning-box row is shown as seven interval rows."}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+  notes: The Leitner boxes row shows the learning box count; it opens the intervals dialog once WBS-SRS-UI-007 lands. The
+    retry rebuilds the boxes repository (ISS-0116). Visual references are WBS-SRS-UI-011.
+- id: WBS-SRS-UI-003
+  package: WBS-SRS-UI-P01
+  title: Wrong-answer action chooser
+  description: A sheet (showMxSheet with option list) or showMxChoiceDialog listing move to first box, reset to new and move
+    to previous box with a one-line explanation each, the current value selected; nothing is never offered. Choosing writes
+    every box through the controller; the row shows the new value; failure shows a toast and keeps the old value. Single selection,
+    closes on choice, ignores taps while submitting.
+  workstream: UI
+  features: [FEAT-SRS-BOX-CONFIG]
+  trace:
+    usecases: [UC-SRS-SET-WRONG-ACTION]
+    rules: [BR-SRS-032]
+    tests: [TC-SRS-047, TC-SRS-100]
+  objective: The user changes the global wrong-answer action in one tap.
+  scope:
+    in: [Chooser widget, Summary texts (message catalogue), Selected state, Failure toast, Semantics labels]
+    out: [The engine using the action (WBS-SRS-DOM-002)]
+  deliverables: [Chooser widget with component tests]
+  files:
+  - apps/web/src/features/srs/components/wrong-answer-action.tsx
+  - apps/web/src/features/srs/components/wrong-answer-action.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [showMxSheet, showMxChoiceDialog (WBS-FND-COM-004), toast, option list]
+  depends_on: [WBS-SRS-UI-002]
+  soft_depends_on: [WBS-FND-COM-004]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance: [Exactly three options, Current value preselected, Toast on failure]
+  test_scenarios:
+  - {kind: positive, scenario: Picking move to previous box updates the row text.}
+  - {kind: negative, scenario: Dismissing the sheet writes nothing.}
+  - {kind: edge, scenario: Double tap on an option writes once.}
+  status: PARTIAL
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/review/ui/srs-settings-section.tsx", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/features/review/components/srs-settings-section.test.tsx", note: "writes the wrong-answer choice to all nine boxes [PASSED]"}
+  - {kind: doc, ref: docs/implementation/wbs/audit-gaps.md, note: "Audit 2026-11-06: A Select writes the wrong-answer action to all nine boxes (tested) with current/mixed value shown and an error toast on failure; exactly three options as required. Remaining: no test of the failure toast or of the preselected value."}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+  notes: Built on showMxChoiceDialog through the feature's SrsChoiceRowWidget; its component tests sit in the screen test.
+- id: WBS-SRS-UI-004
+  package: WBS-SRS-UI-P01
+  title: Repeat box order chooser
+  description: Chooser for ascending (default) and descending with a short explanation of what each lists first; writes the
+    device preference; the row shows the current order. Same interaction rules as the other choosers.
+  workstream: UI
+  features: [FEAT-SRS-BOX-CONFIG]
+  trace:
+    usecases: [UC-SRS-SET-REPEAT-ORDER]
+    rules: [BR-SRS-034]
+    tests: [TC-SRS-048]
+  objective: The user sets the repeat box order and later rounds follow it.
+  scope:
+    in: [Chooser widget, message catalogue texts, Selected state]
+    out: [Ordering inside rounds (WBS-STUDY-DOM-002)]
+  deliverables: [Chooser widget with component tests]
+  files:
+  - apps/web/src/features/srs/components/repeat-box-order.tsx
+  - apps/web/src/features/srs/components/repeat-box-order.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [showMxSheet, option list]
+  depends_on: [WBS-SRS-UI-002]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: XS
+  acceptance: [Absent preference shows ascending, Choice persists after leaving the screen]
+  test_scenarios:
+  - {kind: positive, scenario: Choosing descending shows descending on the row.}
+  - {kind: edge, scenario: Choosing the current value closes without a write.}
+  status: PARTIAL
+  notes: "Audit 2026-11-06 (commit 17da4c1f): A Select offers lowest-first/highest-first review order stored as the synced srs.repeat_order preference (tested, default ascending); the queue reads it."
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/review/ui/srs-settings-section.tsx", note: "implementation"}
+  - {kind: file, ref: "apps/web/src/features/srs/domain/review-queue.ts", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/features/review/components/srs-settings-section.test.tsx", note: "stores the review order as a synced preference [PASSED]"}
+  - {kind: test, ref: "apps/web/src/features/srs/domain/review-queue.test.ts", note: "can put the highest boxes first [PASSED]"}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+- id: WBS-SRS-UI-005
+  package: WBS-SRS-UI-P01
+  title: Simple word-selection mode chooser (settings row)
+  description: Chooser listing Leitner, Simple and Blitz with name and description, current mode selected (none never offered;
+    a stored unknown value shows none with no selection). Writes the device preference with no premium gate. The same choice
+    in the play-menu popup (SCR-POP-SIMPLE-WORD-SELECTION) is built by WBS-STUDY on its own screen and writes the same preference
+    through the binding.
+  workstream: UI
+  features: [FEAT-SRS-BOX-CONFIG]
+  trace:
+    usecases: [UC-SRS-SET-SELECTION-MODE]
+    rules: [BR-SRS-017]
+    tests: [TC-SRS-049]
+  objective: The user sets how Simple flashcards select and score cards.
+  scope:
+    in: [Chooser widget, Names and descriptions in message catalogue, Selected state]
+    out: [Play-menu popup (WBS-STUDY, TC-SRS-097), Card selection per mode (WBS-STUDY-DOM-002)]
+  deliverables: [Chooser widget with component tests]
+  files:
+  - apps/web/src/features/srs/components/word-selection-mode.tsx
+  - apps/web/src/features/srs/components/word-selection-mode.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [showMxSheet, option list]
+  depends_on: [WBS-SRS-UI-002]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: XS
+  acceptance: [Three options in the order Leitner, Simple, Blitz, Missing preference shows Leitner]
+  test_scenarios:
+  - {kind: positive, scenario: Choosing Blitz persists and shows Blitz.}
+  - {kind: negative, scenario: Stored value 9 shows none and no option selected.}
+  status: PARTIAL
+  notes: "Audit 2026-11-06 (commit 17da4c1f): A Select for the single-game mode (Leitner/Simple/Blitz) exists and is stored in game.single.selection_mode; no UI test covers it."
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/review/ui/srs-settings-section.tsx", note: "implementation"}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+- id: WBS-SRS-UI-006
+  package: WBS-SRS-UI-P02
+  title: Box intervals dialog controller and state
+  description: BoxIntervalsController exposes the learning boxes (positions 1..N) with their intervals from the watched ladder
+    and saves one interval at a time (written immediately, as Lexilize). It tracks whether an interval was saved since the
+    dialog opened only for the result it returns; re-arming the reminder reacts to the ladder itself (WBS-SRS-INT-003), so
+    the dialog is independent of the reminder mechanism.
+  workstream: UI
+  features: [FEAT-SRS-BOX-CONFIG]
+  trace:
+    usecases: [UC-SRS-EDIT-INTERVAL, UC-SRS-CONFIRM-BOXES]
+    rules: [BR-SRS-028, BR-SRS-031, BR-SRS-040]
+    tests: [TC-SRS-044, TC-SRS-045, TC-SRS-046, TC-SRS-099]
+  objective: The intervals dialog has one controller that lists editable boxes and saves an interval.
+  scope:
+    in: [Learning-box rows, saveInterval with submitting state, Changed-since-open result, Error state]
+    out: [Premium gate (WBS-SRS-UI-009), Reminder re-arm (WBS-SRS-INT-003)]
+  deliverables: [Controller, state, controller tests]
+  files:
+  - apps/web/src/features/srs/hooks/use-box-intervals-controller.ts
+  - apps/web/src/features/srs/hooks/use-box-intervals-controller.test.ts
+  reuse: [SrsBoxRepository, BoxIntervalEditor]
+  depends_on: [WBS-SRS-DATA-001, WBS-SRS-DOM-010]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance:
+  - Only positions 1..N are listed
+  - A saved interval is visible in the ladder stream before the dialog closes
+  test_scenarios:
+  - {kind: positive, scenario: Saving box 2 to 3 days lists box 2 at 3 days.}
+  - {kind: negative, scenario: A save failure keeps the old value and shows the error.}
+  - kind: edge
+    scenario: 'Rotation after a save: the saved value stays (TC-SRS-099 analogue; no lost flag matters since re-arm is reactive).'
+  status: PARTIAL
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/review/ui/srs-settings-section.tsx", note: "implementation"}
+  - {kind: file, ref: "apps/web/src/features/srs/domain/box-intervals.ts", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/features/review/components/srs-settings-section.test.tsx", note: "refuses a schedule that does not grow, then saves a valid one [PASSED]"}
+  - {kind: doc, ref: docs/implementation/wbs/audit-gaps.md, note: "Audit 2026-11-06: No dialog controller: the interval form inside the section validates the whole ladder with validateIntervals before saving and shows errors per box."}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+  notes: "Owner decision MDEC-014 (2026-11-07): no separate interface/port/controller layer; the existing code (Deviation to show the owner: Lexilize re-arms only on OK after a change (BR-SRS-031); StudyBloom re-arms whenever the smallest learning interval changes, including after a sync.) is accepted as it is. The task stays PARTIAL as a record of what exists."
+- id: WBS-SRS-UI-007
+  package: WBS-SRS-UI-P02
+  title: Box intervals dialog
+  description: 'Dialog (Dialog from PR #23) listing ''Box N'' with its interval rendered from plural messages (only non-zero
+    units, joined; sub-minute renders empty); the whole row opens the editor; Done closes. Lexilize makes the dialog non-cancelable;
+    StudyBloom keeps Back and barrier taps closing it because every save is already written. Light, dark, 360px, text never
+    truncated; semantics label per row.'
+  workstream: UI
+  features: [FEAT-SRS-BOX-CONFIG]
+  trace:
+    usecases: [UC-SRS-EDIT-INTERVAL, UC-SRS-CONFIRM-BOXES]
+    rules: [BR-SRS-028, BR-SRS-031]
+    tests: [TC-SRS-044, TC-SRS-080]
+  objective: The user sees every learning box's interval and opens any of them for editing.
+  scope:
+    in: [Dialog widget, Interval text formatting via plural messages, Row tap to editor, Close behaviour]
+    out: [Editor (WBS-SRS-UI-008)]
+  deliverables: [Dialog widget with component tests]
+  files:
+  - apps/web/src/features/srs/components/box-intervals.tsx
+  - apps/web/src/features/srs/components/box-intervals.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [Dialog (WBS-FND-COM-004), list tile, intl plurals]
+  depends_on: [WBS-SRS-UI-002, WBS-FND-COM-004]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance:
+  - Interval texts such as "1 day, 2 hours" come from plural messages in EN and VI
+  - Seven rows on the seeded ladder
+  test_scenarios:
+  - {kind: positive, scenario: 'Box 1 shows "1 day"; a box of 1 d 2 h shows "1 day, 2 hours".'}
+  - {kind: negative, scenario: 'A 30-second interval renders an empty interval text, not "0 minutes".'}
+  - {kind: edge, scenario: VI locale at 360px wraps a long label without overflow.}
+  status: PARTIAL
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/review/ui/srs-settings-section.tsx", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/features/review/components/srs-settings-section.test.tsx", note: "test file [PASSED]"}
+  - {kind: doc, ref: docs/implementation/wbs/audit-gaps.md, note: "Audit 2026-11-06: All learning boxes are listed with day/hour/minute fields in the settings form instead of a dialog of interval texts; plural interval texts and the Back/outside-close behaviour do not apply."}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+  notes: 'Back and a tap outside close the dialog, unlike Lexilize''s non-cancelable one, since every save is already written
+    (MDEC-001, recorded on PR #79 for the owner).'
+  decisions:
+  - ref: MDEC-001
+    blocking: false
+    note: Close behaviour differs from Lexilize's non-cancelable dialog; record on the PR for the owner.
+- id: WBS-SRS-UI-008
+  package: WBS-SRS-UI-P02
+  title: Box interval editor
+  description: 'Editor for one box: days, hours and minutes pickers (the UI library picker; verify picker in the the UI library
+    source, library-first) bounded by BoxIntervalEditor, minutes in steps of 15, an inline error when the total is zero, Save
+    and Cancel with a submitting state that blocks a second save. Accessible labels for each picker, keyboard not used, 360px
+    layout.'
+  workstream: UI
+  features: [FEAT-SRS-BOX-CONFIG]
+  trace:
+    usecases: [UC-SRS-EDIT-INTERVAL]
+    rules: [BR-SRS-029]
+    tests: [TC-SRS-041, TC-SRS-043, TC-SRS-075]
+    questions: [FEAT-SRS-BOX-CONFIG/Q12]
+  objective: The user sets a valid interval within the neighbours' bounds and saves it.
+  scope:
+    in: [Pickers with limits, Zero-total error, Save and Cancel, Submitting state]
+    out: [Premium gate (WBS-SRS-UI-009)]
+  deliverables: [Editor widget with component tests]
+  files:
+  - apps/web/src/features/srs/components/box-interval-editor.tsx
+  - apps/web/src/features/srs/components/box-interval-editor.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [picker (verify), Button, showMxSheet or Dialog]
+  depends_on: [WBS-SRS-UI-007, WBS-SRS-DOM-010]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance:
+  - Box 3 on the seeded ladder offers days 2..6
+  - Zero total disables Save or shows the error and keeps the editor open
+  test_scenarios:
+  - {kind: positive, scenario: Setting box 3 to 5 days 6 hours saves 453 600 000 ms.}
+  - {kind: negative, scenario: 0/0/0 shows the error and saves nothing (TC-SRS-043).}
+  - {kind: edge, scenario: Current value outside the bounds after a sync opens per the Q12 ruling.}
+  status: PARTIAL
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/review/ui/srs-settings-section.tsx", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/features/review/components/srs-settings-section.test.tsx", note: "refuses a schedule that does not grow, then saves a valid one [PASSED]"}
+  - {kind: doc, ref: docs/implementation/wbs/audit-gaps.md, note: "Audit 2026-11-06: Each box is edited with number fields and a 15-minute select (no wheel picker), validated against the ladder rules before one save; the per-box range hints (box 3 days 2..6) are not shown and zero-total behaviour is covered only through the ladder rule."}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+  notes: the UI library picker (three wheels, verified in its source). The editor pops the value and the dialog saves it,
+    so a second save cannot start while one is in flight; the rows ignore taps while saving.
+  decisions:
+  - {ref: FEAT-SRS-BOX-CONFIG/Q12, blocking: false, note: Uses the domain ruling of WBS-SRS-DOM-010.}
+- id: WBS-SRS-UI-009
+  package: WBS-SRS-UI-P02
+  title: Premium gate on saving a box interval
+  description: Lexilize checks premium after the user confirms the picker; a non-premium user saves nothing and sees the premium-feature
+    dialog. Wrong-answer action, repeat order and word selection are never gated. Whether StudyBloom enforces any limit before
+    purchase exists is MDEC-002; the check goes through the entitlement gate of WBS-PREM (bound into SRS by WBS-SRS-INT-001),
+    never a local flag.
+  workstream: UI
+  features: [FEAT-SRS-BOX-CONFIG]
+  trace:
+    usecases: [UC-SRS-EDIT-INTERVAL]
+    rules: [BR-SRS-030]
+    tests: [TC-SRS-042]
+  objective: Saving an interval follows the owner's premium ruling with the gate decided once in WBS-PREM.
+  scope:
+    in: [Gate check on Save, Premium notice when refused, No write when refused]
+    out: [Purchase flow (FEAT-PREMIUM-PURCHASE, deferred), Entitlement policy (WBS-PREM-DOM-001)]
+  deliverables: [Gate wiring in the editor flow with component tests]
+  files: [apps/web/src/features/srs/components/box-interval-premium-gate.test.tsx]
+  touches: [apps/web/src/features/srs/hooks/use-box-intervals-controller.ts, apps/web/src/l10n/messages.ts]
+  reuse: [Entitlement gate (WBS-PREM-DOM-001), showMxNoticeDialog (WBS-FND-COM-004)]
+  depends_on: [WBS-SRS-UI-008, WBS-PREM-DOM-001]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: S
+  acceptance: [A refused save writes nothing and shows the notice, An allowed save behaves as WBS-SRS-UI-008]
+  test_scenarios:
+  - {kind: positive, scenario: Entitled user saves; the ladder updates.}
+  - kind: negative
+    scenario: Gate refuses; the box keeps its interval and the notice appears (TC-SRS-042).
+  status: DEFERRED
+  decisions:
+  - {ref: MDEC-002, blocking: true, note: Whether interval editing is gated before purchase exists.}
+  notes: 'MDEC-002 (2026-11-01): all V1 functionality is unlocked; this premium-gate work is deferred with FEAT-PREMIUM-PURCHASE
+    and kept for traceability.'
+- id: WBS-SRS-UI-010
+  package: WBS-SRS-UI-P03
+  title: Reminder settings group (switch, window, permission state)
+  description: 'Settings group "Review reminders", shown only in the native app: a switch (default on), the window start and
+    end times (default 08:00-21:00) and, when the OS permission is denied, a hint with a button that opens the system settings.
+    Turning the switch on asks for the permission when it was never asked. Values write the synced preferences of WBS-SRS-DATA-005;
+    re-planning reacts to them (WBS-SRS-INT-003). Adding a visible group follows the CLAUDE.md flow "Thiết kế UI: khám phá
+    bố cục trước" (inventory, mockups at 360 px, owner approval) before code.'
+  workstream: UI
+  features: [FEAT-SRS-REMINDER]
+  trace:
+    usecases: [UC-SREM-TOGGLE]
+    rules: [BR-SREM-001, BR-SREM-002, BR-SREM-014]
+    tests: [TC-SREM-001, TC-SREM-002, TC-SREM-003, TC-SREM-023]
+    questions: [FEAT-SRS-REMINDER/Q-SREM-2]
+    specs: [docs/product/business-rules.md, docs/archive/design.md, docs/plans/reminder-wbs.md]
+  objective: On a phone the learner turns reminders on or off, sets the window and sees when the OS blocks them.
+  scope:
+    in: [Switch row, Two time inputs, Permission hint and system-settings button, Message catalogue strings, Hidden on the web]
+    out: [Scheduling (WBS-SRS-DATA-006, WBS-SRS-INT-003), First-session permission prompt (WBS-SRS-INT-003)]
+  deliverables: [Settings group with component tests, approved mockup, axe-clean e2e at 360 px]
+  files:
+  - apps/web/src/features/srs/components/reminder-settings.tsx
+  - apps/web/src/features/srs/components/reminder-settings.test.tsx
+  touches: [apps/web/src/app/shell/section-pages.tsx, apps/web/src/l10n/messages/settings.ts, apps/web/e2e/affected.json]
+  reuse: [Switch, Input type time, SbSettingRow]
+  depends_on: [WBS-SRS-DATA-005, WBS-SRS-DATA-006]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: S
+  acceptance:
+  - Fresh install shows the switch on and 08:00-21:00
+  - A start time equal to the end time cannot be saved
+  - The group is absent on the web
+  - With the permission denied the switch shows off and the hint appears
+  test_scenarios:
+  - {kind: positive, scenario: Changing the end time to 22:30 persists and re-plans.}
+  - {kind: negative, scenario: A preference write failure reverts the control and shows a toast.}
+  - {kind: edge, scenario: 'A window across midnight (22:00-06:00) is accepted.'}
+  status: PARTIAL
+  notes: '2026-11-14: owner flow done (inventory at 360 px, 3 directions, then several windows asked for): topic "Nhắc ôn"
+    after "Ôn tập" in the study cluster, Android/iOS only (hidden on the web home, its URL redirects); the home line shows
+    the state; the page has the switch, 1 to 4 windows (owner) on a 24-hour strip with two 30-minute selects each, add and
+    remove (last one stays), and when the OS has notifications off a notice with "Mở cài đặt máy" (capacitor-native-settings
+    8.2, approved by the owner). Switching on asks the OS once. reminder.window became reminder.windows. Quick consecutive
+    edits build on the last edit (a race the e2e caught). Missing: the denied notice and the system-settings button on a
+    device; the e2e stands in for Android with a fake bridge, so the OS permission there stays unknown.'
+  evidence:
+  - {kind: file, ref: apps/web/src/features/preferences/ui/reminder-settings-section.tsx, note: settings group and home status}
+  - {kind: test, ref: apps/web/src/features/preferences/components/reminder-settings-section.test.tsx, note: 'defaults, start = end refused, 4 windows, across midnight, permission ask, denied, failed write, status line'}
+  - {kind: test, ref: apps/web/e2e/reminder-settings.spec.ts, note: '360 px in the app stand-in, absent on the web, axe'}
+  - {kind: file, ref: apps/web/src/infrastructure/capacitor/system-settings.ts, note: open the notification settings}
+  decisions:
+  - ref: FEAT-SRS-REMINDER/Q-SREM-2
+    blocking: false
+    note: 'Ruled 2026-11-14 (differs from Lexilize): the permission is asked and a denied permission is shown.'
+- id: WBS-SRS-UI-011
+  package: WBS-SRS-UI-P04
+  title: Visual references, accessibility and design audit of the SRS UI
+  description: Render and audit every state of the SRS settings screen (loading, waiting for first sync, ladder incomplete,
+    error, content, submitting), the three choosers, the intervals dialog and the editor (normal, zero-total error, refused
+    by the gate) in light and dark at 360x800, against design.md; visual references for the changed states on the reference
+    rendering environment; one design audit and one fix batch; the owner gets the visual reference-compare page.
+  workstream: UI
+  features: [FEAT-SRS-BOX-CONFIG, FEAT-SRS-REMINDER]
+  trace:
+    usecases: [UC-SRS-EDIT-INTERVAL, UC-SRS-CONFIRM-BOXES, UC-SREM-TOGGLE]
+    tests: [TC-SRS-041, TC-SRS-045, TC-SRS-046]
+  objective: Every SRS screen state is rendered, audited and pinned by a visual reference.
+  scope:
+    in:
+    - Visual references light and dark at 360x800
+    - Semantics checks
+    - design critique and one audit
+    - visual reference-compare page
+    out: [Screens of other capabilities that show SRS figures]
+  deliverables: [Visual reference tests and PNGs from the reference rendering environment, Audit result on the PR]
+  files:
+  - apps/web/src/features/srs/components/srs-settings-visual.test.tsx
+  - apps/web/src/features/srs/components/box-intervals-visual.test.tsx
+  reuse: [expectVisualReference, the visual reference command, the visual comparison tool]
+  depends_on: [WBS-SRS-UI-003, WBS-SRS-UI-004, WBS-SRS-UI-005, WBS-SRS-UI-008, WBS-SRS-UI-010, WBS-FND-COM-007]
+  soft_depends_on: [WBS-SRS-UI-009]
+  parallel: {eligible: false, note: Runs after every SRS widget exists.}
+  priority: P2
+  complexity: M
+  acceptance:
+  - Every state of the States table is VERIFIED or N/A with a reason
+  - Visual references pass on the reference rendering environment
+  test_scenarios:
+  - {kind: positive, scenario: Content state visual reference in light and dark matches.}
+  - kind: negative
+    scenario: A hardcoded color makes the dark visual reference differ and the audit fail.
+  - {kind: edge, scenario: Editor error state at 360px keeps the Save button visible.}
+  status: NOT_STARTED
+  notes: 'States: loading N/A (the shared AsyncView spinner, not settled for a visual reference); the editor refused by the
+    gate N/A (WBS-SRS-UI-009 deferred, MDEC-002); the intervals dialog''s load error UNVERIFIED (shared AsyncView, no visual
+    reference). One audit finding left to the owner (REVIEW_REQUIRED, P3): a submitting row is drawn as an enabled row, since
+    the UI library gives a disabled list tile no distinct look; the write takes milliseconds. The visual reference-compare
+    page is linked on PR #80.'
+- id: WBS-SRS-INT-001
+  package: WBS-SRS-INT-P01
+  title: Bind SRS to its consumers across the feature boundary
+  description: apps/web/tests/architecture/layer-boundaries.test.ts forbids one feature importing another. Study (answers,
+    forget, Learn window, round lifecycle, word-selection preference), decks (summaries, resets, hide/show, clone on copy/move),
+    cards (exclusion on save) and audio (player hide toggle) need SRS. Each consumer declares a port in its own domain; this
+    task binds SRS implementations to those ports in apps/web/src/app (the app hooks overrides or composition hooks), reset
+    per account database. If the owner instead allows imports of apps/web/src/features/srs/domain, this task reduces to hook
+    wiring.
+  workstream: INTEGRATION
+  features: [FEAT-SRS-BOX, FEAT-SRS-BOX-ANSWER]
+  trace:
+    usecases: [UC-SRS-EXCLUDE-SINGLE, UC-SRS-COPY-MOVE, UC-SRS-LEARN-ANSWER]
+    rules: [BR-SRS-044, BR-SRS-048]
+  objective: Every consumer reaches SRS through a bound port and the architecture tests still pass.
+  scope:
+    in:
+    - Adapters from consumer ports to SRS repositories and the answer engine
+    - Mapping of study's mode and round enums to SRS's
+    - Account switch disposal
+    out: [component ports themselves (their capabilities), The answer commit (WBS-SRS-INT-002)]
+  deliverables: [Binding file in apps/web/src/app with tests, Architecture tests green]
+  files: [apps/web/src/app/bindings/srs-bindings.ts, apps/web/src/app/bindings/srs-bindings.test.ts]
+  touches: [apps/web/src/app/app.ts]
+  depends_on:
+  - WBS-SRS-DATA-001
+  - WBS-SRS-DATA-002
+  - WBS-SRS-DATA-003
+  - WBS-SRS-DATA-004
+  - WBS-SRS-DATA-005
+  - WBS-SRS-DOM-002
+  soft_depends_on: [WBS-STUDY-DOM-001]
+  parallel: {eligible: false, note: Edits the composition root.}
+  priority: P0
+  complexity: M
+  acceptance: [the architecture tests passes, Switching account disposes SRS hooks of the old database]
+  test_scenarios:
+  - kind: positive
+    scenario: A study port call reaches the answer engine and saves through CardProgressRepository.
+  - kind: negative
+    scenario: A feature file importing apps/web/src/features/srs fails the architecture test.
+  - kind: edge
+    scenario: Sign-out while a bulk reset runs cancels without writing to the next account.
+  status: NOT_STARTED
+  notes: 'Coordinator: the anchor table says study consumes WBS-SRS-DOM-002 directly, which the current architecture test
+    forbids. Rule the integration pattern once for every capability (consumer ports bound in apps/web/src/app, or an ADR allowing
+    domain-to-domain imports).'
+- id: WBS-SRS-INT-002
+  package: WBS-SRS-INT-P01
+  title: Answer commit (progress unit and study-day effects)
+  description: 'One answer produces up to three writes: the progress unit, the study-day counter and the study-day card status,
+    in Lexilize''s order (BR-SRS-064) and each skipped as the variant matrix says. The commit takes the AnswerResult, saves
+    the unit through CardProgressRepository and applies the tally through the statistics repository (WBS-STAT-DATA-001). Lexilize
+    has no transaction; whether StudyBloom writes all three in one local transaction is Q1. The server already applies the
+    unit atomically through save_card_progress.'
+  workstream: INTEGRATION
+  features: [FEAT-SRS-BOX-ANSWER]
+  trace:
+    usecases: [UC-SRS-LEARN-ANSWER, UC-SRS-REPEAT-ANSWER, UC-SRS-CHECK-ANSWER, UC-SRS-SIMPLE-ANSWER]
+    rules: [BR-SRS-053, BR-SRS-064]
+    tests: [TC-SRS-107, TC-SRS-108, TC-SRS-109]
+    questions: [FEAT-SRS-BOX-ANSWER/Q1]
+  objective: Every scored answer is persisted with its statistics effects in the ruled order and atomicity.
+  scope:
+    in:
+    - Commit function
+    - Write order
+    - Skips per variant
+    - Transaction per the Q1 ruling
+    - Failure surfaced to the session
+    out: [Day-row model and pair key (WBS-STAT), UI advance timing (WBS-STUDY)]
+  deliverables: [AnswerCommitter in the composition layer with tests on the real schema]
+  files: [apps/web/src/app/bindings/answer-committer.ts, apps/web/src/app/bindings/answer-committer.test.ts]
+  depends_on: [WBS-SRS-DATA-002, WBS-SRS-DOM-006, WBS-STAT-DATA-001, WBS-SRS-INT-001]
+  soft_depends_on: [WBS-FND-COM-003]
+  parallel: {eligible: true}
+  priority: P0
+  complexity: M
+  acceptance:
+  - Repeat GuessIt correct writes the unit then right_repeat then the repeated status
+  - A failure follows the Q1 ruling (all or nothing
+  - or partial as Lexilize)
+  test_scenarios:
+  - kind: positive
+    scenario: One session per Repeat kind gives the counters and statuses of TC-SRS-109.
+  - {kind: negative, scenario: An exception on the counter write leaves the unit per the Q1 ruling.}
+  - kind: edge
+    scenario: 'Learn answer for an already completed game: the unit write is skipped, counters still written.'
+  status: PARTIAL
+  notes: "Audit 2026-11-06 (commit 17da4c1f): Each review answer is one transaction that records the box/progress change and the study-day statistics (counters, card status); learn answers write the snapshot, progress and stats together; the ordering and failure rules of the task (Q1) are not documented or asserted per variant."
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/srs/data/review-repository.ts", note: "implementation"}
+  - {kind: file, ref: "apps/web/src/features/stats/data/study-day-repository.ts", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/features/srs/data/review-repository.test.ts", note: "test file [PASSED]"}
+  - {kind: test, ref: "apps/web/src/features/stats/data/study-day-repository.test.ts", note: "test file [PASSED]"}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+  decisions:
+  - ref: FEAT-SRS-BOX-ANSWER/Q1
+    blocking: true
+    note: 'Option A reproduce separate writes, option B one transaction (documented deviation). Recommended: B, both repositories
+      write the same account database.'
+- id: WBS-SRS-INT-003
+  package: WBS-SRS-INT-P01
+  title: Reminder re-plan triggers and app-visit recording
+  description: 'Keep the OS schedule current without any screen calling it (MDEC-006, 2026-11-14). In the native app: when
+    the app goes to the background (@capacitor/app appStateChange) call replanReminders; when it returns to the foreground
+    cancel pending reminders (the app is open, BR-SREM-007) and record the last visit; also re-plan, debounced, after an
+    answer is committed, after a sync download lands, when reminder.enabled or reminder.window changes and when a box interval
+    changes (ladder stream, which also covers syncs). After the first completed study session in the app, ask for the notification
+    permission once if it was never asked. Nothing runs on the web. Lexilize''s boot receiver is replaced by the plugin''s
+    reboot handling.'
+  workstream: INTEGRATION
+  features: [FEAT-SRS-REMINDER]
+  trace:
+    usecases: [UC-SREM-REARM, UC-SREM-BOOT, UC-SREM-TOGGLE, UC-SRS-CONFIRM-BOXES]
+    rules: [BR-SREM-002, BR-SREM-003, BR-SREM-007, BR-SREM-009, BR-SREM-013, BR-SRS-040, BR-SRS-031]
+    tests: [TC-SREM-006, TC-SREM-007, TC-SRS-076, TC-SRS-045]
+    specs: [docs/plans/reminder-wbs.md]
+  objective: The schedule follows the data, the setting and the app's visibility on every path that changes them.
+  scope:
+    in:
+    - One hook mounted in the signed-in app shell
+    - Background and foreground handling
+    - Debounced re-plan on answer, sync download, preference and ladder changes
+    - Last-visit write
+    - First-session permission prompt
+    out: [Scheduler (WBS-SRS-DATA-006), Re-planner (WBS-SRS-DATA-007), Settings UI (WBS-SRS-UI-010)]
+  deliverables: [Hook with tests using a fake app lifecycle and a fake re-planner]
+  files:
+  - apps/web/src/features/srs/hooks/use-reminder-lifecycle.ts
+  - apps/web/src/features/srs/hooks/use-reminder-lifecycle.test.tsx
+  touches: [apps/web/src/app/shell/app-layout.tsx, apps/web/src/infrastructure/capacitor/app-lifecycle.ts]
+  depends_on: [WBS-SRS-DATA-007, WBS-SRS-DATA-001, WBS-REL-REL-009]
+  parallel: {eligible: false, note: Touches the app shell.}
+  priority: P1
+  complexity: M
+  acceptance:
+  - Going to the background re-plans once; returning cancels pending reminders and writes the last visit
+  - Ten answers within the debounce window cause one re-plan
+  - Changing box 1 to 45 minutes re-plans with 5 minute spacing
+  - The permission is asked at most once, after the first completed session
+  test_scenarios:
+  - {kind: positive, scenario: App start in the foreground cancels pending reminders and records the visit (TC-SREM-006 analogue).}
+  - {kind: negative, scenario: 'On the web the hook does nothing: no plugin call and no error.'}
+  - kind: edge
+    scenario: An interval synced from another device re-plans without opening the dialog.
+  status: PARTIAL
+  notes: '2026-11-14: startReminderLifecycle (features/srs/data/reminder-lifecycle.ts) wired by ReviewReminders in the
+    signed-in frame (app/shell/review-reminders.tsx, in app/ because it reads preferences, which imports srs): app start
+    and foreground cancel pending reminders and record the visit; background re-plans once; a throttled (2 s) watch of
+    card_progress, srs_boxes, cards, decks and user_preferences re-plans while the app is in the background (sync
+    downloads, intervals and settings from another device); changes made while the app is open wait for the background,
+    where one re-plan covers them (nothing is pending while the app is open, BR-SREM-007). The notification permission
+    is asked once per install after the first completed study session (study_sessions.completed_at), never when the OS
+    already decided. Web starts nothing. Missing: a device run; the settings toggle path belongs to WBS-SRS-UI-010.'
+  evidence:
+  - {kind: file, ref: apps/web/src/features/srs/data/reminder-lifecycle.ts, note: lifecycle controller}
+  - {kind: test, ref: apps/web/src/features/srs/data/reminder-lifecycle.test.ts, note: 'start, background/foreground, ten answers one re-plan, synced change, permission once'}
+  - {kind: file, ref: apps/web/src/app/shell/review-reminders.tsx, note: wiring in the signed-in frame}
+  - {kind: test, ref: apps/web/src/app/shell/review-reminders.test.tsx, note: nothing on the web}
+  decisions:
+  - {ref: MDEC-006, blocking: false, note: 'Decided 2026-11-14.'}
+- id: WBS-SRS-QA-001
+  package: WBS-SRS-QA-P01
+  title: FEAT-SRS-BOX acceptance suite
+  description: 'Map the FEAT-SRS-BOX acceptance cases to StudyBloom tests: load and dangling states, resets, learn again,
+    hide and show, due and menu figures, copy/move clone, template start. Each test cites its TC id; cases whose Lexilize
+    behaviour is not carried (import, cloud restore, upgrade seed) are listed with the reason.'
+  workstream: QA
+  features: [FEAT-SRS-BOX]
+  trace:
+    usecases:
+    - UC-SRS-LOAD-STATE
+    - UC-SRS-RESET-STATS
+    - UC-SRS-LEARN-AGAIN
+    - UC-SRS-EXCLUDE-WORDS
+    - UC-SRS-EXCLUDE-CATEGORY
+    - UC-SRS-DUE-PLAY-MENU
+    - UC-SRS-COPY-MOVE
+    - UC-SRS-WINDOW-LEARN-AGAIN
+    - UC-SRS-IMPORT-STATE
+    tests:
+    - TC-SRS-031
+    - TC-SRS-032
+    - TC-SRS-033
+    - TC-SRS-034
+    - TC-SRS-035
+    - TC-SRS-036
+    - TC-SRS-037
+    - TC-SRS-038
+    - TC-SRS-039
+    - TC-SRS-053
+    - TC-SRS-054
+    - TC-SRS-055
+    - TC-SRS-060
+    - TC-SRS-063
+    - TC-SRS-064
+    - TC-SRS-065
+    - TC-SRS-066
+    - TC-SRS-067
+    - TC-SRS-068
+    - TC-SRS-071
+    - TC-SRS-072
+    - TC-SRS-073
+    - TC-SRS-074
+    - TC-SRS-078
+    - TC-SRS-079
+    - TC-SRS-084
+    - TC-SRS-102
+    - TC-SRS-103
+    - TC-SRS-104
+    - TC-SRS-105
+    deferred_boundary: [FEAT-DATA-IMPORT-LXF, FEAT-SYNC-GDRIVE]
+  objective: Every carried FEAT-SRS-BOX case passes as a StudyBloom test and every uncarried one is listed with its reason.
+  scope:
+    in:
+    - Domain and repository level acceptance tests
+    - Not-carried list (TC-SRS-057, TC-SRS-069, TC-SRS-070, TC-SRS-082, TC-SRS-083)
+    out: [Deck screen widget flows (WBS-DECK QA)]
+  deliverables: [Acceptance test file citing TC ids]
+  files: [apps/web/e2e/srs-srs-box-acceptance.spec.ts]
+  depends_on: [WBS-SRS-DATA-003, WBS-SRS-DATA-004, WBS-SRS-DOM-008]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance: [Each listed TC id appears in a test name or in the not-carried list]
+  test_scenarios:
+  - {kind: positive, scenario: TC-SRS-031 reset of a deck tree passes on the real schema.}
+  - {kind: negative, scenario: TC-SRS-039 hidden deck contributes no due count.}
+  - {kind: edge, scenario: TC-SRS-104 empty ladder yields the typed error.}
+  status: NOT_STARTED
+- id: WBS-SRS-QA-002
+  package: WBS-SRS-QA-P01
+  title: FEAT-SRS-BOX-ANSWER variant-matrix acceptance suite
+  description: One table-driven suite over mode x round kind x correct/wrong x already-wrong x action, built from discovery/study-mode-matrix.yaml
+    and the FEAT-SRS-BOX-ANSWER cases, asserting the progress, the forget effect and the statistics tally of every cell, so
+    a later change to any handler shows its blast radius.
+  workstream: QA
+  features: [FEAT-SRS-BOX-ANSWER]
+  trace:
+    usecases:
+    - UC-SRS-LEARN-ANSWER
+    - UC-SRS-LEARN-REVIEW-VIEW
+    - UC-SRS-REPEAT-ANSWER
+    - UC-SRS-REPEAT-PAIR
+    - UC-SRS-CHECK-ANSWER
+    - UC-SRS-SIMPLE-ANSWER
+    - UC-SRS-FORGET-LEARN
+    - UC-SRS-FORGET-REPEAT
+    - UC-SRS-FORGET-CHECK
+    - UC-SRS-FORGET-SIMPLE
+    - UC-SRS-CHECK-PAIR
+    - UC-SRS-SIMPLE-REVIEW
+    tests:
+    - TC-SRS-001
+    - TC-SRS-004
+    - TC-SRS-011
+    - TC-SRS-012
+    - TC-SRS-014
+    - TC-SRS-018
+    - TC-SRS-024
+    - TC-SRS-025
+    - TC-SRS-061
+    - TC-SRS-086
+    - TC-SRS-087
+    - TC-SRS-088
+    - TC-SRS-094
+    - TC-SRS-095
+    - TC-SRS-101
+    - TC-SRS-106
+    - TC-SRS-109
+    specs: [apk/lexilize/reconstruction/discovery/study-mode-matrix.yaml]
+  objective: Every supported cell of the answer matrix is pinned by one test row citing its TC or BR.
+  scope:
+    in: [Matrix suite over the domain engine, Cells marked unsupported asserted as no-ops]
+    out: [Round UI and RecallIt timer (TC-SRS-101 belongs to WBS-RND; listed as not SRS)]
+  deliverables: [Matrix test file]
+  files: [apps/web/e2e/srs-srs-answer-matrix.spec.ts]
+  depends_on: [WBS-SRS-DOM-003, WBS-SRS-DOM-004, WBS-SRS-DOM-005, WBS-SRS-DOM-006]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance: [Every cell of the matrix is a row, TC-SRS-001..030 and 085..095, 106..109 cited]
+  test_scenarios:
+  - {kind: positive, scenario: Repeat GuessIt due correct row passes.}
+  - {kind: negative, scenario: Check PairIt mismatch row asserts no change at all.}
+  - {kind: edge, scenario: Learn wrong answer on a have-learned card still moves it to box 1.}
+  status: NOT_STARTED
+- id: WBS-SRS-QA-003
+  package: WBS-SRS-QA-P01
+  title: FEAT-SRS-BOX-CONFIG acceptance suite
+  description: Widget and repository tests for the settings screen, choosers, intervals dialog, editor and premium gate, citing
+    the FEAT-SRS-BOX-CONFIG cases; legacy migration and upgrade seed cases listed as not carried.
+  workstream: QA
+  features: [FEAT-SRS-BOX-CONFIG]
+  trace:
+    usecases:
+    - UC-SRS-EDIT-INTERVAL
+    - UC-SRS-CONFIRM-BOXES
+    - UC-SRS-SET-WRONG-ACTION
+    - UC-SRS-SET-REPEAT-ORDER
+    - UC-SRS-SET-SELECTION-MODE
+    - UC-SRS-MIGRATE-LEGACY-ACTION
+    - UC-SRS-SEED-BOXES
+    tests:
+    - TC-SRS-041
+    - TC-SRS-042
+    - TC-SRS-043
+    - TC-SRS-044
+    - TC-SRS-045
+    - TC-SRS-046
+    - TC-SRS-047
+    - TC-SRS-048
+    - TC-SRS-049
+    - TC-SRS-050
+    - TC-SRS-051
+    - TC-SRS-052
+    - TC-SRS-075
+    - TC-SRS-076
+    - TC-SRS-096
+    - TC-SRS-097
+    - TC-SRS-098
+    - TC-SRS-099
+    - TC-SRS-100
+  objective: Every carried box-configuration case passes and the uncarried ones are listed.
+  scope:
+    in: [Widget flows on a 360px surface, 'Not-carried list (TC-SRS-050, TC-SRS-051, TC-SRS-052, TC-SRS-096)']
+    out: [Play-menu popup (TC-SRS-097, WBS-STUDY)]
+  deliverables: [Acceptance test file]
+  files: [apps/web/e2e/srs-srs-box-config-acceptance.spec.ts]
+  depends_on: [WBS-SRS-UI-008, WBS-SRS-UI-003, WBS-SRS-UI-004, WBS-SRS-UI-005]
+  soft_depends_on: [WBS-SRS-UI-009]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance: [Each listed TC id appears in a test name or in the not-carried list]
+  test_scenarios:
+  - {kind: positive, scenario: TC-SRS-041 premium user saves box 3 within 2..6 days.}
+  - {kind: negative, scenario: TC-SRS-043 zero interval refused.}
+  - {kind: edge, scenario: TC-SRS-099 rotation after a save keeps the value.}
+  status: NOT_STARTED
+  notes: 'Not carried: TC-SRS-042 (premium, MDEC-002), TC-SRS-045/046/099 (the reminder re-arms on the ladder, WBS-SRS-INT-003;
+    the dialog result is tested), TC-SRS-050/051/052/096 (Lexilize database migrations), TC-SRS-076 (WBS-SRS-INT-003), TC-SRS-097
+    (play menu, WBS-STUDY), TC-SRS-098 (round order, WBS-STUDY-DOM-002).'
+- id: WBS-SRS-QA-004
+  package: WBS-SRS-QA-P01
+  title: FEAT-SRS-REMINDER acceptance suite and device check
+  description: Host tests of reminderPlan, the re-planner and the lifecycle hook with a fake clock, app lifecycle and plugin,
+    citing the TC-SREM cases that still apply under MDEC-006 (2026-11-14) and the window rules; the platform cases (Doze,
+    reboot, force-stop, permission, time-zone change, iOS pending limit) run on devices (WBS-SRS-REL-002) and are recorded.
+    Lexilize polling cases (tick period, isolate) are mapped to the planned schedule or marked not applicable with the reason.
+  workstream: QA
+  features: [FEAT-SRS-REMINDER]
+  trace:
+    usecases: [UC-SREM-TOGGLE, UC-SREM-REARM, UC-SREM-BOOT, UC-SREM-TICK, UC-SREM-NOTIFY-TAP, UC-SRS-DUE-REMINDER]
+    tests:
+    - TC-SREM-001
+    - TC-SREM-003
+    - TC-SREM-004
+    - TC-SREM-005
+    - TC-SREM-006
+    - TC-SREM-008
+    - TC-SREM-009
+    - TC-SREM-010
+    - TC-SREM-011
+    - TC-SREM-012
+    - TC-SREM-013
+    - TC-SREM-014
+    - TC-SREM-015
+    - TC-SREM-016
+    - TC-SREM-017
+    - TC-SREM-018
+    - TC-SREM-019
+    - TC-SREM-020
+    - TC-SREM-021
+    - TC-SREM-022
+    - TC-SREM-023
+    - TC-SRS-040
+    - TC-SRS-081
+    questions: [FEAT-SRS-REMINDER/Q-SREM-1]
+    specs: [docs/plans/reminder-wbs.md]
+  objective: Every reminder case is a passing host test, a recorded device result or a reasoned not-applicable.
+  scope:
+    in: [Host acceptance tests, TC mapping table on the PR, Device checklist result]
+    out: [User reminders (FEAT-REMINDER-USER, outside Core; TC-SREM-002 user-set rows), Server push (later phase)]
+  deliverables: [Acceptance test file, TC mapping, Device checklist result]
+  files: [apps/web/src/features/srs/reminder-acceptance.contract.test.ts]
+  depends_on: [WBS-SRS-DATA-007, WBS-SRS-INT-003]
+  soft_depends_on: [EXT-ANDROID-DEVICE, EXT-IOS-DEVICE]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: M
+  acceptance: [Host cases pass, Device cases recorded VERIFIED, FAILED or BLOCKED with evidence]
+  test_scenarios:
+  - {kind: positive, scenario: TC-SREM-010 two overdue decks give one notification.}
+  - {kind: negative, scenario: 'TC-SREM-011 app visible, setting off or no deck schedules nothing.'}
+  - {kind: edge, scenario: 'A full night of due cards gives exactly one notification at the window start.'}
+  status: PARTIAL
+  notes: '2026-11-14: host acceptance suite features/srs/reminder-acceptance.test.ts (whole chain on the client schema through
+    the app lifecycle, fake clock, fake OS store) and the TC mapping in docs/plans/reminder-wbs.md §6 (host test, changed by
+    MDEC-006, device, or not applicable with the reason). Missing: the device checklist (WBS-SRS-REL-002), BLOCKED on
+    EXT-ANDROID-DEVICE and EXT-IOS-DEVICE.'
+  evidence:
+  - {kind: test, ref: apps/web/src/features/srs/reminder-acceptance.contract.test.ts, note: TC-SREM acceptance on the host}
+  - {kind: file, ref: docs/plans/reminder-wbs.md, note: TC mapping §6}
+  decisions:
+  - ref: FEAT-SRS-REMINDER/Q-SREM-1
+    blocking: false
+    note: Device expectations follow MDEC-006 (2026-11-14).
+- id: WBS-SRS-QA-005
+  package: WBS-SRS-QA-P01
+  title: Due-time edge and summary performance regression
+  description: 'High-risk edges of the due rule and deck summaries: equality at the due instant, clock set back, time-zone
+    change and DST (instants are UTC, so no effect), very large intervals, a dangling box; plus deck summary and bulk reset
+    timing on the 10 000-card fixture with a budget recorded on the PR.'
+  workstream: QA
+  features: [FEAT-SRS-BOX]
+  trace:
+    rules: [BR-SRS-023, BR-SRS-025, BR-SRS-027, BR-SRS-055]
+    tests: [TC-SRS-037, TC-SRS-038]
+  objective: Due computation is correct at every time edge and deck summaries stay fast at realistic volume.
+  scope:
+    in: [Time-edge tests on domain and SQL, Timing tests on the 10 000-card fixture]
+    out: [Device profiling (WBS-REL)]
+  deliverables: [Regression test files]
+  files: [apps/web/e2e/srs-srs-due-edges.spec.ts, apps/web/e2e/srs-srs-summary-performance.spec.ts]
+  depends_on: [WBS-SRS-DATA-003, WBS-SRS-DATA-004]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: S
+  acceptance: [SQL and domain agree on every edge, Summary of 10 000 cards under the recorded budget]
+  test_scenarios:
+  - {kind: positive, scenario: Due at T0 + interval exactly is counted.}
+  - {kind: negative, scenario: Clock set back one hour makes nothing newly due.}
+  - {kind: edge, scenario: A DST change does not shift any due instant.}
+  status: NOT_STARTED
+- id: WBS-SRS-QA-006
+  package: WBS-SRS-QA-P01
+  title: Progress-unit integrity regression
+  description: 'Every writer of card progress (answers, forget, resets, hide/show, window, clone, player and editor through
+    their ports) leaves the three unit tables consistent: one progress row per card with progress, set rows only for that
+    card, nothing written row by row upstream; a simulated failure between the unit and the study-day writes follows the Q1
+    ruling.'
+  workstream: QA
+  features: [FEAT-SRS-BOX-ANSWER, FEAT-SRS-BOX]
+  trace:
+    rules: [BR-SRS-064, BR-SRS-022]
+    tests: [TC-SRS-109]
+    questions: [FEAT-SRS-BOX-ANSWER/Q1]
+  objective: No SRS writer can leave a partial or orphaned progress unit.
+  scope:
+    in: [Writer inventory test over the bindings, Failure injection between writes]
+    out: [Server-side RPC tests (WBS-FND-BE-002)]
+  deliverables: [Integrity test file]
+  files: [apps/web/e2e/srs-progress-unit-integrity.spec.ts]
+  depends_on: [WBS-SRS-INT-002, WBS-SRS-DATA-004, WBS-SRS-SYN-001]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance: [Every writer path is exercised, Failure injection matches the Q1 ruling]
+  test_scenarios:
+  - {kind: positive, scenario: A Learn answer then a reset leave one consistent unit.}
+  - {kind: negative, scenario: An injected failure after the unit write behaves as ruled under Q1.}
+  - kind: edge
+    scenario: Clone for a copied card whose source is deleted in the same transaction keeps the copy's unit.
+  status: NOT_STARTED
+  decisions:
+  - {ref: FEAT-SRS-BOX-ANSWER/Q1, blocking: false, note: Asserts whichever option the owner rules.}
+- id: WBS-SRS-REL-001
+  package: WBS-SRS-REL-P01
+  title: Android and iOS configuration for reminder notifications
+  description: 'What @capacitor/local-notifications needs in the native projects (MDEC-006, 2026-11-14): Android POST_NOTIFICATIONS
+    (13+), the plugin''s boot receiver, a monochrome small icon and the channel name from the message catalogue; iOS notification
+    permission usage and no background modes. No SCHEDULE_EXACT_ALARM or USE_EXACT_ALARM (inexact is enough for reminders
+    and keeps Play policy simple).'
+  workstream: RELEASE
+  features: [FEAT-SRS-REMINDER]
+  trace:
+    rules: [BR-SREM-012, BR-SREM-013, BR-SREM-014, BR-SREM-015]
+    questions: [FEAT-SRS-REMINDER/Q-SREM-1]
+    specs: [docs/plans/reminder-wbs.md]
+  objective: The Android and iOS builds can show reminder notifications with exactly the permissions they need.
+  scope:
+    in: [AndroidManifest entries, Notification icon resource, capacitor.config.ts plugin settings, iOS project settings]
+    out: [Store listing and submission, Server push (later phase)]
+  deliverables: [Native configuration changes, both builds passing]
+  files: [apps/web/android/app/src/main/AndroidManifest.xml, apps/web/capacitor.config.ts]
+  touches: [apps/web/ios/App/App/Info.plist]
+  depends_on: [WBS-SRS-COM-001, WBS-REL-REL-007]
+  parallel: {eligible: false, note: The manifest is shared with audio (player service) and others.}
+  priority: P2
+  complexity: S
+  acceptance: [Android and iOS builds succeed, No exact-alarm permission declared, No iOS background mode declared]
+  test_scenarios:
+  - kind: positive
+    scenario: On Android 14 a reminder appears after the permission is granted.
+  - {kind: negative, scenario: Without permission nothing is shown and the app does not crash.}
+  status: PARTIAL
+  notes: '2026-11-14: Android manifest removes the plugin-merged SCHEDULE_EXACT_ALARM (and USE_BIOMETRIC, USE_FINGERPRINT from
+    the SQLite plugin) with tools:node="remove", guarded by architecture-guard.test.ts; POST_NOTIFICATIONS and
+    RECEIVE_BOOT_COMPLETED come from @capacitor/local-notifications (checked with aapt on a debug build). The monochrome
+    status-bar icon res/drawable/ic_stat_reminder.xml is set as LocalNotifications.smallIcon with the light accent as
+    iconColor (in the debug APK). iOS asks for notifications without an Info.plist usage string, so nothing is added
+    there. Missing: a device check of the icon and the permission prompt.'
+  evidence:
+  - {kind: file, ref: apps/web/android/app/src/main/AndroidManifest.xml, note: removed permissions}
+  - {kind: test, ref: apps/web/src/architecture-guard.test.ts, note: the removals stay}
+  - {kind: file, ref: apps/web/android/app/src/main/res/drawable/ic_stat_reminder.xml, note: status-bar icon}
+  decisions:
+  - {ref: MDEC-006, blocking: false, note: 'Decided 2026-11-14.'}
+- id: WBS-SRS-REL-002
+  package: WBS-SRS-REL-P01
+  title: On-device reminder timing verification
+  description: 'On an Android device and an iPhone, verify the planned notifications (MDEC-006, 2026-11-14): delivery delay
+    with the screen off and in Doze, after a reboot without opening the app, after force-stop, after a time-zone change,
+    window deferral (an instant at night arrives at the window start), spacing, the iOS limit of pending notifications and
+    the tap opening Today from a cold start. Record each measured result as the evidence of the accepted differences.'
+  workstream: RELEASE
+  features: [FEAT-SRS-REMINDER]
+  trace:
+    usecases: [UC-SREM-BOOT, UC-SREM-TICK, UC-SREM-NOTIFY-TAP]
+    tests: [TC-SREM-008, TC-SREM-018]
+    questions: [FEAT-SRS-REMINDER/Q-SREM-1]
+    specs: [apk/lexilize/reconstruction/coverage/core-residual-review.yaml, docs/plans/reminder-wbs.md]
+  objective: The reminder's real behaviour on Android and iOS is measured and accepted by the owner.
+  scope:
+    in: [Device checklist, Recorded timings, Owner acceptance on the PR]
+    out: [Changing the mechanism (back to MDEC-006 if rejected)]
+  deliverables: [Checklist result on the PR]
+  depends_on: [WBS-SRS-REL-001, WBS-SRS-INT-003, EXT-ANDROID-DEVICE, EXT-IOS-DEVICE]
+  parallel: {eligible: true}
+  priority: P3
+  complexity: S
+  acceptance: [Each checklist row has a measured result or BLOCKED with the reason, The owner accepts or rejects the differences]
+  test_scenarios:
+  - {kind: positive, scenario: 'With the screen on, a notification arrives within a minute of its instant.'}
+  - {kind: edge, scenario: 'After a reboot without opening the app, a pending notification still arrives.'}
+  status: NOT_STARTED
+  decisions:
+  - ref: FEAT-SRS-REMINDER/Q-SREM-1
+    blocking: false
+    note: The measured differences are the evidence of MDEC-006.

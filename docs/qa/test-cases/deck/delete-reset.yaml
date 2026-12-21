@@ -1,0 +1,201 @@
+# Test cases: delete (QTS-DECK-008) and reset statistics (QTS-DECK-009).
+schema_version: 1
+defaults:
+  module: MOD-DECK
+  objects: [OBJ-DECK, OBJ-CARD]
+  use_cases: []
+  acceptance: []
+  actor: learner
+  level: FUNCTIONAL
+  environment: ["Phone 360×800 and desktop 1920×1080", "Online", "One device"]
+  automation_candidate: "YES"
+  automation_status: NOT_EVALUATED
+  spec_status: VERIFIED
+  design_status: READY_FOR_REVIEW
+  cleanup: ["Rebuild TD-DECK-01"]
+test_cases:
+- id: QTC-DECK-031
+  scenario: QTS-DECK-008
+  title: Delete a root deck with sub-decks — confirmation names deck and counts — subtree gone everywhere; leaf deck deleted from its page ends on the list
+  objective: Delete removes exactly the confirmed subtree.
+  screens: [SCR-C-DECK-LIST-DETAIL, SCR-C-DECK-DETAIL, SCR-C-DECK-MENU, SCR-C-DECK-LIST, SCR-C-SEARCH]
+  ui_objects: [ACT-C-DECK-LIST-DETAIL-MANAGE, ACT-C-DECK-MENU-DELETE, ST-C-DECK-MENU-DELETE, ST-C-DECK-MENU-SUCCESS]
+  rules: [QREQ-DECK-013, QREQ-DECK-031, QREQ-DECK-041]
+  covers_clauses: [QREQ-DECK-013.a, QREQ-DECK-013.b, QREQ-DECK-013.c, QREQ-DECK-031.b]
+  tasks: [WBS-DECK-DATA-006, WBS-DECK-UI-032, WBS-DECK-QA-001, "WP 5.11"]
+  category: HAPPY_PATH
+  level: E2E
+  priority: P0
+  preconditions: [TD-DECK-01 with S2 shown (not hidden) so that the counts are unambiguous]
+  test_data: [TD-DECK-01 R1 (2 sub-decks, 8 cards), TD-DECK-01 R4 (leaf, 2 cards)]
+  steps:
+  - action: On the deck list open "⋯" of "Từ vựng IELTS" → Delete (a deck with sub-decks is managed from the level above, business-rules §6b "Menu ⋯ … ở mọi cấp")
+    expected: A confirmation names "Từ vựng IELTS" and states 2 sub-decks and 8 cards will be lost; it has a cancel and a destructive confirm
+    verify: UI
+  - action: Confirm
+    expected: A success message; the deck list stays open
+    verify: UI
+  - action: Look at the deck list with "Show hidden decks" on
+    expected: No "Từ vựng IELTS", "Unit 1" or "Unit 2"; R2, R3, R4 unchanged
+    verify: UI
+  - action: Search cards for "apple" and "fish"
+    expected: No result
+    verify: UI
+  - action: Open the old address of "Unit 1"
+    expected: Not-found state
+    verify: URL
+  - action: Open deck "Ngược" (leaf root deck), its page menu ("Quản lý bộ thẻ") → Delete → confirm
+    expected: The confirmation names "Ngược" and 2 cards; after confirming the deck list is shown without "Ngược"
+    verify: URL
+  - action: Reload
+    expected: Both deletions persist
+    verify: RELOAD
+  final_expected: The whole subtree with its 8 cards is gone, then R4; nothing else changed.
+  data_verification: ["R2 4 cards, R3 0 — unchanged"]
+  cross_screen: ["Card search", "Home due count no longer includes 'cat'"]
+  side_effects: [Sessions — see QTC-DECK-034]
+  postconditions: ["R1 subtree and R4 deleted"]
+  spec_note: Destination after deleting a sub-deck from its own page is undecided (QISS-012); this TC uses a root deck.
+- id: QTC-DECK-032
+  scenario: QTS-DECK-008
+  title: Delete — cancel keeps everything
+  objective: Cancel is safe.
+  screens: [SCR-C-DECK-LIST-DETAIL, SCR-C-DECK-LIST]
+  ui_objects: [ST-C-DECK-LIST-DETAIL-CONFIRM]
+  rules: [QREQ-DECK-031]
+  covers_clauses: [QREQ-DECK-031.b]
+  tasks: [WBS-DECK-UI-032]
+  category: NEGATIVE
+  priority: P1
+  preconditions: [TD-DECK-01]
+  test_data: [TD-DECK-01 R2]
+  steps:
+  - action: Deck list "⋯" of "Động từ" → Delete → Cancel
+    expected: Dialog closes; "Động từ" still listed with 4 cards
+    verify: UI
+  - action: Repeat and dismiss the dialog with Escape (desktop) / Android back or backdrop tap (phone)
+    expected: Same as step 1
+    verify: UI
+  final_expected: Nothing deleted.
+  data_verification: ["4 cards"]
+  cross_screen: []
+  side_effects: []
+  postconditions: [Unchanged]
+  cleanup: []
+- id: QTC-DECK-033
+  scenario: QTS-DECK-008
+  title: Delete confirmation counts with a hidden sub-deck and an excluded card
+  objective: Which items the numbers include.
+  screens: [SCR-C-DECK-MENU]
+  ui_objects: [ST-C-DECK-MENU-DELETE]
+  rules: [QREQ-DECK-037]
+  covers_clauses: []
+  tasks: [WBS-DECK-UI-032]
+  category: BOUNDARY
+  priority: P2
+  preconditions: [TD-DECK-01 (S2 hidden, egg excluded)]
+  test_data: [TD-DECK-01 R1]
+  steps:
+  - action: Menu of "Từ vựng IELTS" → Delete; read the numbers; cancel
+    expected: BLOCKED_BY_SPEC (QISS-011) — record the stated sub-deck and card counts (8 cards / 2 sub-decks would be the full loss)
+    verify: UI
+  final_expected: BLOCKED_BY_SPEC
+  data_verification: []
+  cross_screen: []
+  side_effects: []
+  postconditions: [Unchanged]
+  cleanup: []
+  spec_status: AMBIGUOUS
+  design_status: BLOCKED_BY_SPEC
+- id: QTC-DECK-034
+  scenario: QTS-DECK-008
+  title: Delete discards the unfinished sessions of the subtree but keeps the root session
+  objective: Session clean-up on delete.
+  screens: [SCR-C-DECK-LIST, SCR-C-DECK-MENU]
+  ui_objects: [ACT-C-DECK-MENU-DELETE]
+  rules: [QREQ-DECK-014]
+  covers_clauses: [QREQ-DECK-014.a, QREQ-DECK-014.b]
+  objects: [OBJ-DECK, OBJ-STUDY-SESSION]
+  tasks: ["WP 2.7"]
+  category: INTEGRATION
+  level: INTEGRATION
+  priority: P1
+  preconditions: [TD-DECK-01, TD-DECK-03 (unfinished S1 session and unfinished root EN→VI session)]
+  test_data: [TD-DECK-03]
+  steps:
+  - action: On the deck list confirm a "continue" offer exists for "Unit 1" and for the root EN→VI ("Mọi bộ thẻ")
+    expected: Both offers visible
+    verify: UI
+  - action: Delete "Từ vựng IELTS" (confirm)
+    expected: Deleted
+    verify: UI
+  - action: Look for continue offers on the deck list and Home
+    expected: No offer mentions "Unit 1" or "Từ vựng IELTS"; the "Mọi bộ thẻ" EN→VI offer is still there
+    verify: UI
+  - action: Continue the root session
+    expected: It opens; it does not show cards of the deleted decks (cards replaced or session continues with remaining cards)
+    verify: UI
+  final_expected: Only the deleted subtree's sessions are gone.
+  data_verification: []
+  cross_screen: ["Home", "Deck list"]
+  side_effects: []
+  postconditions: ["Root session still unfinished"]
+  spec_note: How the root session replaces missing cards is defined by the study batch (business-rules §6b "phiên mất thẻ thì được thay khi mở lại"); step 4 only checks that no deleted card is asked.
+- id: QTC-DECK-035
+  scenario: QTS-DECK-009
+  title: Reset statistics of a deck with sub-decks — every card new, excluded stays excluded, other decks untouched
+  objective: Effect and scope of reset.
+  screens: [SCR-C-DECK-MENU, SCR-C-DECK-DETAIL, SCR-C-DECK-LIST]
+  ui_objects: [ACT-C-DECK-MENU-RESET, ST-C-DECK-MENU-RESET, ST-C-DECK-MENU-SUCCESS]
+  rules: [QREQ-DECK-025, QREQ-DECK-031]
+  covers_clauses: [QREQ-DECK-025.a, QREQ-DECK-025.b, QREQ-DECK-025.d, QREQ-DECK-031.a]
+  tasks: [WBS-DECK-DATA-007, WBS-DECK-UI-032]
+  category: DATA_INTEGRITY
+  level: E2E
+  priority: P1
+  preconditions: [TD-DECK-01, "R2: one card studied to box 1 beforehand (Learn new until 'go' leaves box 0)"]
+  test_data: [TD-DECK-01 R1, R2]
+  steps:
+  - action: Open the menu of "Từ vựng IELTS"; find Reset statistics
+    expected: It is in the "Reset & delete" group, marked destructive; no reset button on the page itself
+    verify: UI
+  - action: Choose it
+    expected: A confirmation names the deck and says its cards (with sub-decks) become new
+    verify: UI
+  - action: Confirm; open "Unit 1"
+    expected: apple, book, cat, dog are New; no card is Due or Learned; "egg" is still excluded
+    verify: UI
+  - action: Look at "Từ vựng IELTS" in the list
+    expected: Due 0, learned 0; study action is Learn new
+    verify: UI
+  - action: Open "Động từ"
+    expected: '"go" is still in its studied stage (not new)'
+    verify: UI
+  final_expected: Only the chosen subtree was reset; exclusions kept.
+  data_verification: ["After reload same as step 3–5"]
+  cross_screen: ["Home due count decreases by 1 (cat)"]
+  side_effects: ["Daily statistics history — not specified by §1.6; not judged"]
+  postconditions: ["R1 subtree all new"]
+- id: QTC-DECK-036
+  scenario: QTS-DECK-009
+  title: Reset statistics — cancel changes nothing
+  objective: Cancel is safe.
+  screens: [SCR-C-DECK-MENU]
+  ui_objects: [ST-C-DECK-MENU-RESET]
+  rules: [QREQ-DECK-025]
+  covers_clauses: [QREQ-DECK-025.c]
+  tasks: [WBS-DECK-UI-032]
+  category: NEGATIVE
+  priority: P2
+  preconditions: [TD-DECK-01]
+  test_data: [TD-DECK-01 R1]
+  steps:
+  - action: Menu of "Từ vựng IELTS" → Reset statistics → Cancel
+    expected: Dialog closes; "Unit 1" still has 1 due and 1 learned card
+    verify: UI
+  final_expected: Nothing reset.
+  data_verification: []
+  cross_screen: []
+  side_effects: []
+  postconditions: [Unchanged]
+  cleanup: []

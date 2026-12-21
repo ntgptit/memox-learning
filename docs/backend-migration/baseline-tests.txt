@@ -1,0 +1,57 @@
+PASS ad-config.sql | ad-config: ok
+PASS admin-audit.sql | admin-audit: ok
+PASS admin-client-logs.sql | admin-client-logs: ok
+PASS admin-dashboard.sql | admin-dashboard: ok
+PASS admin-invite.sql | admin-invite: ok
+PASS admin-org-view.sql | admin-org-view: ok
+PASS admin-role-directory.sql | admin-role-directory: ok
+PASS admin-roles.sql | admin-roles: ok
+PASS admin-settings.sql | admin-settings: ok
+PASS admin-users.sql | admin-users: ok
+PASS assignment-attempts.sql | assignment-attempts: ok
+PASS assignment-progress.sql | assignment-progress: ok
+PASS assignment-results.sql | assignment-results: ok
+PASS assignment-targets.sql | assignment-targets: ok
+PASS attempt-verification.sql | attempt-verification: ok
+PASS class-assignments.sql | class-assignments: ok
+PASS class-invite-links.sql | class-invite-links: ok
+PASS class-roster.sql | class-roster: ok
+PASS classes.sql | classes: ok
+PASS coin-wallet.sql | coin-wallet: ok
+PASS content-owners.sql | content-owners: ok
+PASS content-taxonomy.sql | content-taxonomy: ok
+PASS curated-clone.sql | curated-clone: ok
+PASS curated-deck-tree.sql | curated-deck-tree: ok
+PASS curated-decks.sql | curated-decks: ok
+PASS curated-import.sql | curated-import: ok
+PASS deck-hierarchy.sql | deck-hierarchy: ok
+PASS deck-name-length.sql | deck-name-length: ok
+PASS edu-roles.sql | edu-roles: ok
+PASS exam-attempts.sql | exam-attempts: ok
+PASS exam-authoring-fixes.sql | exam-authoring-fixes: ok
+PASS exam-authoring.sql | exam-authoring: ok
+PASS exam-builder.sql | exam-builder: ok
+PASS exam-offline-sync.sql | exam-offline-sync: ok
+PASS exam-shared-audio.sql | exam-shared-audio: ok
+PASS exam-trials.sql | exam-trials: ok
+PASS foreign-key-indexes.sql | foreign-key-indexes: ok
+PASS media-library.sql | media-library: ok
+PASS media-quota.sql | media-quota: ok
+PASS notification-admin-queue.sql | 
+PASS notification-assignment-events.sql | 
+PASS notification-attempt-events.sql | 
+PASS notification-class-events.sql | 
+PASS notification-due-job.sql | 00000000-0000-4000-8000-0000000000c1
+PASS notification-marks.sql | 
+PASS notification-org-events-p1.sql | 
+PASS notification-org-events.sql | 
+PASS notification-wallet-events.sql | 
+PASS notifications.sql | 
+PASS org-classes.sql | org-classes: ok
+PASS organizations.sql | organizations: ok
+PASS personal-exams.sql | personal-exams: ok
+PASS personal-media.sql | personal-media: ok
+PASS study-session-state-v4.sql | study-session-state-v4: ok
+PASS teacher-lists.sql | teacher-lists: ok
+PASS user-avatars.sql | user-avatars: ok
+PASS user-profiles.sql | user-profiles: ok

@@ -1,0 +1,222 @@
+# Test cases: data isolation (QTS-DECK-011), offline/persistence/two devices (QTS-DECK-012), journey (QTS-DECK-014).
+schema_version: 1
+defaults:
+  module: MOD-DECK
+  objects: [OBJ-DECK]
+  use_cases: []
+  acceptance: []
+  actor: learner
+  automation_candidate: PARTIAL
+  automation_status: NOT_EVALUATED
+  spec_status: VERIFIED
+  design_status: READY_FOR_REVIEW
+test_cases:
+- id: QTC-DECK-040
+  scenario: QTS-DECK-011
+  title: Second account on the same browser sees none of the first account's decks
+  objective: Data isolation in list and search on a shared device.
+  screens: [SCR-C-DECK-LIST, SCR-C-SEARCH, SCR-S-LOGIN, SCR-C-SETTINGS-ACCOUNT]
+  ui_objects: []
+  objects: [OBJ-DECK, OBJ-CARD, OBJ-ACCOUNT]
+  rules: [QREQ-DECK-028]
+  covers_clauses: [QREQ-DECK-028.a]
+  tasks: [WBS-DECK-BE-001]
+  category: SECURITY
+  level: SECURITY
+  priority: P0
+  preconditions: [TD-DECK-01 for QA-A, TD-DECK-02 for QA-B, QA-A signed in and synced on browser X]
+  test_data: [TD-DECK-01, TD-DECK-02]
+  environment: ["Desktop 1920×1080, browser X (same profile throughout)", "Online"]
+  steps:
+  - action: Sign out QA-A; sign in QA-B on the same browser
+    expected: Sign-in succeeds
+    verify: UI
+  - action: Open the deck list (with "Show hidden decks" on)
+    expected: Only "B riêng tư" is listed — no deck of QA-A, even briefly while loading
+    verify: SCREENSHOT
+  - action: Search cards for "apple", "go", "nhà"
+    expected: No result
+    verify: UI
+  - action: Turn the network off and reload
+    expected: Still only "B riêng tư"
+    verify: NETWORK
+  final_expected: QA-B never sees QA-A's data on a shared device.
+  data_verification: []
+  cross_screen: ["Home/Today counts reflect only B1 (1 new card)"]
+  side_effects: []
+  postconditions: [QA-B signed in]
+  cleanup: [Sign out QA-B]
+  spec_status: INCOMPLETE
+  spec_note: Requirement is DERIVED (QISS-018).
+- id: QTC-DECK-041
+  scenario: QTS-DECK-011
+  title: Second account opening the first account's deck address gets not found
+  objective: Direct URL access is isolated.
+  screens: [SCR-C-DECK-DETAIL, SCR-C-DECK-EDIT]
+  ui_objects: [ST-C-DECK-EDIT-NOT-FOUND]
+  rules: [QREQ-DECK-028, QREQ-DECK-030]
+  covers_clauses: [QREQ-DECK-028.b]
+  tasks: [WBS-DECK-BE-001]
+  category: SECURITY
+  level: SECURITY
+  priority: P0
+  preconditions: [Addresses of QA-A's R1 page and R1 edit form noted, QA-B signed in on a second browser]
+  test_data: [TD-DECK-01 R1 address, TD-DECK-02]
+  environment: ["Browser Y, never used by QA-A", "Online"]
+  steps:
+  - action: As QA-B open QA-A's R1 page address
+    expected: Not-found state; no name, card or number of R1 is shown
+    verify: URL
+  - action: As QA-B open QA-A's R1 edit address and its create-sub-deck address
+    expected: Not-found (edit); the create form does not show R1 as parent
+    verify: URL
+  final_expected: No content of another account is reachable by address.
+  data_verification: []
+  cross_screen: []
+  side_effects: []
+  postconditions: []
+  cleanup: []
+  spec_status: INCOMPLETE
+  spec_note: Requirement is DERIVED (QISS-018).
+- id: QTC-DECK-042
+  scenario: QTS-DECK-012
+  title: Create, rename, hide and delete offline — effective at once — second device matches after reconnect
+  objective: Offline-first deck management and sync.
+  screens: [SCR-C-DECK-LIST, SCR-C-DECK-CREATE, SCR-C-DECK-EDIT, SCR-C-SHELL]
+  ui_objects: []
+  objects: [OBJ-DECK, OBJ-SYNC]
+  rules: [QREQ-DECK-029]
+  covers_clauses: [QREQ-DECK-029.a, QREQ-DECK-029.b]
+  tasks: [WBS-DECK-SYN-001, WBS-DECK-SYN-002]
+  category: PERSISTENCE
+  level: INTEGRATION
+  priority: P0
+  preconditions: [QA-A signed in and synced on device 1 (phone) and device 2 (desktop) with TD-DECK-01]
+  test_data: [TD-DECK-01, "new deck 'Ngoại tuyến' EN/VI"]
+  environment: ["Device 1 phone 360×800, device 2 desktop 1920×1080", "Device 1 network off during steps 1–4"]
+  steps:
+  - action: Device 1 offline — create "Ngoại tuyến"
+    expected: It appears in the list at once; the app shows an offline state in the notifications list / tab (AGENTS.md "Trạng thái đồng bộ")
+    verify: NETWORK
+  - action: Device 1 offline — rename "Động từ" to "Động từ 2", hide "Trống", delete "Ngược"
+    expected: Each change is visible at once on device 1
+    verify: UI
+  - action: Device 2 (online) — look at the list
+    expected: None of the four changes yet
+    verify: SECOND_DEVICE
+  - action: Device 1 — turn the network on, wait until the offline state disappears
+    expected: Offline state gone
+    verify: NETWORK
+  - action: Device 2 — look at the list (reload if needed)
+    expected: '"Ngoại tuyến" exists, "Động từ 2" renamed, "Trống" only under "Show hidden decks", "Ngược" gone'
+    verify: SECOND_DEVICE
+  final_expected: Both devices show the same tree.
+  data_verification: ["Device 2 card count of 'Động từ 2' = 4"]
+  cross_screen: []
+  side_effects: []
+  postconditions: [Changed tree on both devices]
+  cleanup: [Rebuild TD-DECK-01]
+  automation_candidate: "NO"
+- id: QTC-DECK-043
+  scenario: QTS-DECK-012
+  title: Deck changes persist after reload and after signing out and in
+  objective: Persistence on one device.
+  screens: [SCR-C-DECK-LIST, SCR-S-LOGIN]
+  ui_objects: []
+  rules: [QREQ-DECK-029]
+  covers_clauses: [QREQ-DECK-029.c]
+  tasks: ["WP 2.1"]
+  category: PERSISTENCE
+  level: E2E
+  priority: P1
+  preconditions: [TD-DECK-01]
+  test_data: ["rename 'Trống' → 'Trống 2', create 'Bền vững'"]
+  environment: ["Desktop 1920×1080", "Online"]
+  steps:
+  - action: Make the two changes, reload
+    expected: Both changes shown
+    verify: RELOAD
+  - action: Sign out, sign in as QA-A again
+    expected: Both changes shown; the rest of TD-DECK-01 unchanged
+    verify: UI
+  final_expected: Changes are durable.
+  data_verification: []
+  cross_screen: []
+  side_effects: []
+  postconditions: [Changed]
+  cleanup: [Rebuild TD-DECK-01]
+  automation_candidate: "YES"
+- id: QTC-DECK-044
+  scenario: QTS-DECK-012
+  title: Two devices change the same deck while one is offline
+  objective: Conflict outcome.
+  screens: [SCR-C-DECK-EDIT, SCR-C-DECK-LIST]
+  ui_objects: []
+  objects: [OBJ-DECK, OBJ-SYNC]
+  rules: [QREQ-DECK-040]
+  covers_clauses: []
+  tasks: [WBS-DECK-SYN-002]
+  category: CONCURRENCY
+  level: INTEGRATION
+  priority: P1
+  preconditions: [Two devices synced with TD-DECK-01]
+  test_data: [TD-DECK-01 R2]
+  environment: ["Two devices"]
+  steps:
+  - action: Device 1 offline renames "Động từ"; device 2 deletes it; device 1 reconnects
+    expected: BLOCKED_BY_SPEC (QISS-028) — record the outcome on both devices
+    verify: SECOND_DEVICE
+  final_expected: BLOCKED_BY_SPEC
+  data_verification: []
+  cross_screen: []
+  side_effects: []
+  postconditions: []
+  cleanup: [Rebuild TD-DECK-01]
+  spec_status: INCOMPLETE
+  design_status: BLOCKED_BY_SPEC
+  automation_candidate: "NO"
+- id: QTC-DECK-047
+  scenario: QTS-DECK-014
+  title: Journey — build, reshape and remove a deck tree; numbers consistent at every checkpoint
+  objective: Lifecycle operations compose without leaking state.
+  screens: [SCR-C-DECK-LIST, SCR-C-DECK-CREATE, SCR-C-DECK-DETAIL, SCR-C-DECK-EDIT, SCR-C-DECK-MENU, SCR-C-DECK-COPY, SCR-C-CARD-NEW]
+  ui_objects: []
+  objects: [OBJ-DECK, OBJ-CARD]
+  rules: [QREQ-DECK-010, QREQ-DECK-011, QREQ-DECK-013, QREQ-DECK-017, QREQ-DECK-022, QREQ-DECK-025, QREQ-DECK-026, QREQ-DECK-029]
+  covers_clauses: []
+  tasks: [WBS-DECK-INT-002, WBS-DECK-QA-007]
+  category: REGRESSION
+  level: E2E
+  priority: P0
+  preconditions: [New account QA-J (no decks), signed in]
+  test_data: ["root 'Gốc' EN/VI; sub-decks 'Con A', 'Con B'; cards a1,a2,a3 in 'Con A', b1,b2 in 'Con B'"]
+  environment: ["Phone 360×800", "Online"]
+  steps:
+  - action: From the empty list create "Gốc"; create sub-decks "Con A" and "Con B"; add 3 cards to "Con A" and 2 to "Con B"
+    expected: '"Gốc" shows 5 cards, 2 sub-decks; summary new = 5'
+    verify: UI
+  - action: Hide "Con B"
+    expected: '"Gốc" shows 3 cards, 1 sub-deck; summary new = 3'
+    verify: UI
+  - action: Create root "Gốc 2" (empty); move "Con A" under "Gốc 2"
+    expected: '"Gốc" 0 visible cards; "Gốc 2" 3 cards, 1 sub-deck; summary new = 3'
+    verify: UI
+  - action: Copy "Gốc 2" to root level
+    expected: Two roots "Gốc 2" each with 3 cards; summary new = 6
+    verify: UI
+  - action: Reset statistics of the copy (confirm)
+    expected: Numbers unchanged (all cards were new); no error
+    verify: UI
+  - action: Delete the original "Gốc 2" (confirm)
+    expected: Summary new = 3; the copy keeps its 3 cards
+    verify: UI
+  - action: Reload; show hidden decks
+    expected: '"Gốc" with hidden "Con B" (2 cards); one "Gốc 2" with "Con A" (3 cards); nothing else'
+    verify: RELOAD
+  final_expected: End state equals the arithmetic of the steps.
+  data_verification: ["Final: 2 roots, 2 sub-decks, 5 cards"]
+  cross_screen: ["Card search 'a1' returns one result"]
+  side_effects: []
+  postconditions: [QA-J tree as final state]
+  cleanup: [Delete QA-J decks]
+  automation_candidate: "YES"

@@ -1,0 +1,68 @@
+import type { EbookUiButtonProps, EbookUiInputProps } from '@memox/ebook-templates/renderer'
+
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+
+const BUTTON_VARIANT = {
+  primary: 'default',
+  secondary: 'secondary',
+  ghost: 'ghost',
+  quiet: 'quiet',
+  outline: 'outline',
+  destructive: 'destructive',
+} as const
+
+export function EbookShadcnButton({
+  children,
+  onClick,
+  disabled,
+  variant = 'outline',
+  size = 'sm',
+  ariaLabel,
+  ariaPressed,
+  ariaExpanded,
+  type = 'button',
+}: EbookUiButtonProps) {
+  return (
+    <Button
+      type={type}
+      variant={BUTTON_VARIANT[variant]}
+      size={size === 'sm' ? 'sm' : 'default'}
+      disabled={disabled}
+      aria-label={ariaLabel}
+      aria-pressed={ariaPressed}
+      aria-expanded={ariaExpanded}
+      onClick={onClick}
+    >
+      {children}
+    </Button>
+  )
+}
+
+export function EbookShadcnInput({ value, onChange, placeholder, disabled, ariaLabel, invalid }: EbookUiInputProps) {
+  return (
+    <Input
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      placeholder={placeholder}
+      disabled={disabled}
+      aria-label={ariaLabel}
+      aria-invalid={invalid || undefined}
+      className="w-40"
+    />
+  )
+}
+
+export function EbookShadcnTextarea({ value, onChange, placeholder, disabled, ariaLabel }: EbookUiInputProps) {
+  return (
+    <Textarea
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      placeholder={placeholder}
+      disabled={disabled}
+      aria-label={ariaLabel}
+      rows={4}
+    />
+  )
+}

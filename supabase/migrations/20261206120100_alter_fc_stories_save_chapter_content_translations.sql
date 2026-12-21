@@ -1,0 +1,145 @@
+-- Save paragraph translations with the chapter's blocks (WBS 21.7, stories.md STY-50).
+
+CREATE OR REPLACE FUNCTION public.fc_stories_save_chapter_content(p_chapter_id uuid, p_blocks jsonb) RETURNS jsonb
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+declare
+  v_chapter public.story_chapters;
+  v_block jsonb;
+  v_position bigint;
+  v_id uuid;
+  v_kind text;
+  v_text text;
+  v_marks jsonb;
+  v_mark jsonb;
+  v_asset uuid;
+  v_caption text;
+  v_ids uuid[] := '{}';
+  v_translation text;
+  v_translated uuid[] := '{}';
+  v_images integer := 0;
+  v_words integer := 0;
+  v_max_blocks integer := public.fc_stories_get_limit('stories.max_paragraphs', 400);
+  v_max_chars integer := public.fc_stories_get_limit('stories.max_paragraph_chars', 5000);
+  v_max_images integer := public.fc_stories_get_limit('stories.max_images', 30);
+begin
+  perform public.fc_accounts_assert_content_editor();
+  select c.* into v_chapter from public.story_chapters c join public.stories s on s.id = c.story_id
+  where c.id = p_chapter_id and c.deleted_at is null and s.deleted_at is null for update of c;
+  if not found then
+    raise exception 'unknown chapter' using errcode = '22023';
+  end if;
+  if jsonb_typeof(p_blocks) is distinct from 'array' then
+    raise exception 'blocks must be a JSON array' using errcode = '22023';
+  end if;
+  if jsonb_array_length(p_blocks) > v_max_blocks then
+    raise exception 'a chapter can have at most % blocks', v_max_blocks using errcode = '23514';
+  end if;
+  if v_chapter.status = 'published' and jsonb_array_length(p_blocks) = 0 then
+    raise exception 'a published chapter needs at least one block' using errcode = '23514';
+  end if;
+
+  for v_block, v_position in select e.value, e.ordinality from jsonb_array_elements(p_blocks) with ordinality as e loop
+    v_id := nullif(v_block ->> 'id', '')::uuid;
+    v_kind := v_block ->> 'kind';
+    if v_id is null or v_id = any (v_ids) then
+      raise exception 'block % needs its own id', v_position using errcode = '22023';
+    end if;
+    v_ids := v_ids || v_id;
+    if exists (select 1 from public.story_paragraphs p where p.id = v_id and p.chapter_id <> p_chapter_id) then
+      raise exception 'block % belongs to another chapter', v_position using errcode = '22023';
+    end if;
+    if v_kind is null or v_kind not in ('text', 'heading', 'quote', 'image', 'divider') then
+      raise exception 'block % has an unknown kind', v_position using errcode = '22023';
+    end if;
+
+    if v_kind in ('text', 'heading', 'quote') then
+      v_text := v_block ->> 'text';
+      v_marks := coalesce(v_block -> 'marks', '[]'::jsonb);
+      if v_text is null or char_length(btrim(v_text)) = 0 or char_length(v_text) > v_max_chars then
+        raise exception 'block % needs 1 to % characters of text', v_position, v_max_chars using errcode = '22023';
+      end if;
+      if jsonb_typeof(v_marks) <> 'array' then
+        raise exception 'block % has marks that are not a list', v_position using errcode = '22023';
+      end if;
+      for v_mark in select m.value from jsonb_array_elements(v_marks) as m loop
+        if (v_mark ->> 'type') is null or (v_mark ->> 'type') not in ('bold', 'italic')
+          or jsonb_typeof(v_mark -> 'start') <> 'number' or jsonb_typeof(v_mark -> 'length') <> 'number'
+          or (v_mark ->> 'start')::numeric < 0 or (v_mark ->> 'length')::numeric < 1
+          or (v_mark ->> 'start')::numeric + (v_mark ->> 'length')::numeric > char_length(v_text) then
+          raise exception 'block % has a mark outside its text', v_position using errcode = '22023';
+        end if;
+      end loop;
+      v_words := v_words + coalesce(array_length(regexp_split_to_array(btrim(v_text), '\s+'), 1), 0);
+      insert into public.story_paragraphs (id, chapter_id, "position", kind, body, asset_id, caption, deleted_at)
+      values (v_id, p_chapter_id, v_position, v_kind, jsonb_build_object('text', v_text, 'marks', v_marks), null, null, null)
+      on conflict (id) do update set "position" = excluded."position", kind = excluded.kind, body = excluded.body,
+        asset_id = null, caption = null, deleted_at = null;
+      -- STY-50: an optional plain-text translation per text paragraph; an empty one clears it.
+      v_translation := nullif(btrim(coalesce(v_block ->> 'translation', '')), '');
+      if v_translation is not null then
+        if char_length(v_translation) > v_max_chars then
+          raise exception 'block % has a translation longer than % characters', v_position, v_max_chars using errcode = '22023';
+        end if;
+        insert into public.story_paragraph_translations (paragraph_id, chapter_id, body, deleted_at)
+        values (v_id, p_chapter_id, v_translation, null)
+        on conflict (paragraph_id) do update set chapter_id = excluded.chapter_id, body = excluded.body, deleted_at = null
+        where public.story_paragraph_translations.body is distinct from excluded.body
+          or public.story_paragraph_translations.deleted_at is not null;
+        v_translated := v_translated || v_id;
+      end if;
+      continue;
+    end if;
+
+    if v_kind = 'image' then
+      v_asset := nullif(v_block ->> 'asset_id', '')::uuid;
+      v_caption := nullif(btrim(coalesce(v_block ->> 'caption', '')), '');
+      if v_asset is null then
+        raise exception 'block % needs an image', v_position using errcode = '22023';
+      end if;
+      perform public.fc_stories_assert_story_image(v_asset, v_chapter.status = 'published');
+      v_images := v_images + 1;
+      if v_images > v_max_images then
+        raise exception 'a chapter can have at most % images', v_max_images using errcode = '23514';
+      end if;
+      if char_length(coalesce(v_caption, '')) > 300 then
+        raise exception 'block % has a caption longer than 300 characters', v_position using errcode = '22023';
+      end if;
+      insert into public.story_paragraphs (id, chapter_id, "position", kind, body, asset_id, caption, deleted_at)
+      values (v_id, p_chapter_id, v_position, 'image', null, v_asset, v_caption, null)
+      on conflict (id) do update set "position" = excluded."position", kind = excluded.kind, body = null,
+        asset_id = excluded.asset_id, caption = excluded.caption, deleted_at = null;
+      continue;
+    end if;
+
+    insert into public.story_paragraphs (id, chapter_id, "position", kind, body, asset_id, caption, deleted_at)
+    values (v_id, p_chapter_id, v_position, 'divider', null, null, null, null)
+    on conflict (id) do update set "position" = excluded."position", kind = excluded.kind, body = null,
+      asset_id = null, caption = null, deleted_at = null;
+  end loop;
+
+  -- ST10: blocks left out are soft-deleted, so the comments and reading positions anchored to them survive.
+  update public.story_paragraphs p set deleted_at = now()
+  where p.chapter_id = p_chapter_id and p.deleted_at is null and not (p.id = any (v_ids));
+  update public.story_paragraph_translations t set deleted_at = now()
+  where t.chapter_id = p_chapter_id and t.deleted_at is null and not (t.paragraph_id = any (v_translated));
+  update public.story_chapters set word_count = v_words, updated_at = now() where id = p_chapter_id;
+  perform public.fc_admin_write_audit('content.story_chapter_content_saved', 'story_chapter', p_chapter_id::text,
+    null, jsonb_build_object('blocks', cardinality(v_ids), 'words', v_words, 'translated', cardinality(v_translated)));
+  return jsonb_build_object('blocks', cardinality(v_ids), 'words', v_words, 'translated', cardinality(v_translated));
+end;
+$$;
+
+REVOKE ALL ON FUNCTION public.fc_stories_save_chapter_content(p_chapter_id uuid, p_blocks jsonb) FROM PUBLIC, anon, authenticated;
+GRANT ALL ON FUNCTION public.fc_stories_save_chapter_content(p_chapter_id uuid, p_blocks jsonb) TO authenticated;
+
+comment on function public.fc_stories_save_chapter_content(p_chapter_id uuid, p_blocks jsonb) is '
+domain: stories
+primary_entity: story_paragraph
+purpose: Replace the blocks of a chapter and their translations, keeping ids stable and soft-deleting the blocks left out (ST9, ST10, STY-06, STY-50)
+reads: stories, story_chapters, story_paragraphs, story_paragraph_translations, media_assets, app_settings
+writes: story_paragraphs, story_paragraph_translations, story_chapters, admin_audit_logs
+access: authenticated (content editor)
+sync_impact: story_content
+';

@@ -1,0 +1,453 @@
+book_id: korean-general-book-4
+style_bible: ../style-bible-book-4.md
+cast:
+  cast-huong:
+    name: Huong
+    role: Vietnamese female student in Korea, later a young office worker (age 24)
+    visual_dna: >-
+      Age 24 Vietnamese young adult woman with clearly adult facial structure and adult body proportions,
+      oval face with softly defined cheekbones, almond double-eyelid eyes, small rounded nose, natural full
+      lips, warm light-tan skin tone, long straight black hair worn loose past the shoulders and tucked behind
+      one ear, no glasses, wearing a rose pink (#F35181) cardigan over a white tee and light-blue jeans.
+      Never childlike, never a teenager.
+  cast-luyen:
+    name: Luyen
+    role: Vietnamese female student (age 22)
+    visual_dna: >-
+      Age 22 Vietnamese young adult woman, a university student with clearly adult facial structure and
+      adult body proportions, slender neck, a mature adult face with defined cheekbones and no freckles,
+      heart-shaped face with a pointed chin, wide smile with dimples, almond double-eyelid eyes, short
+      straight nose, warm golden-tan skin tone, shoulder-length black
+      hair in a low side braid, no glasses, wearing a spring green (#7ECC51) blouse with a cream skirt.
+      Never childlike, never a school uniform.
+  cast-hien:
+    name: Hien
+    role: Vietnamese female student (age 23)
+    visual_dna: >-
+      Age 23 Vietnamese young adult woman with clearly adult facial structure and adult body proportions,
+      narrow oval face with a long chin, upturned hooded eyes, slim straight nose, thin brows, light warm
+      skin tone, high dark-brown ponytail with no fringe, no glasses, wearing an amber orange (#F9990C)
+      knit top over cream trousers. Never childlike.
+  cast-diem:
+    name: Diem
+    role: Vietnamese male student who works long hours at the computer (age 25)
+    visual_dna: >-
+      Age 25 Vietnamese young man with a smooth unlined adult face, long rectangular face with a high
+      forehead, calm narrow eyes, straight nose with a low bridge, thin lips, medium tan skin tone, short
+      neat black hair with a side part, black square glasses, wearing a charcoal crewneck sweater over a
+      white collar. Adult proportions, never childlike.
+  cast-tuan:
+    name: Tuan
+    role: Vietnamese male student and job seeker (age 24)
+    visual_dna: >-
+      Age 24 Vietnamese young man with clearly Southeast Asian Vietnamese features and adult proportions,
+      broad face with a strong square jaw, thick straight brows, wide-set dark almond eyes, a low flat nose
+      bridge with a medium tip, light-medium tan skin tone like most Vietnamese men, short straight black hair
+      cut close at the sides and a little longer on top (not curly), no glasses, wearing an amber orange (#F9990C) polo shirt and charcoal chinos.
+  cast-minjun:
+    name: Minjun
+    role: Korean male student and friend (age 23)
+    visual_dna: >-
+      Age 23 Korean young adult man with clearly adult facial structure and adult proportions, slim oval
+      face with a sharp jawline, monolid eyes, high narrow nose bridge, thin straight brows, fair skin tone,
+      black two-block haircut with short sides, thin round metal glasses, wearing a cream knit sweater over
+      a rose pink (#F35181) collar. Never childlike.
+  cast-yujin:
+    name: Yujin
+    role: Korean female friend (age 24)
+    visual_dna: >-
+      Age 24 Korean young adult woman with clearly adult facial structure and adult body proportions,
+      V-line oval face, inner double-lid eyes, small high nose, soft closed smile, fair rosy skin tone,
+      long dark-brown hair with soft waves, no glasses, wearing a spring green (#7ECC51) blouse, a cream
+      skirt and a thin cream cardigan. Never childlike.
+  cast-minjae:
+    name: Minjae
+    role: Korean male friend (age 24)
+    visual_dna: >-
+      Age 24 Korean young adult man with a clear adult jawline and adult proportions, lean square face with
+      defined cheekbones, crescent smiling eyes, rounded nose, thick brows, light beige skin tone, short tousled
+      dark-brown hair, no glasses, wearing an amber orange (#F9990C) bomber jacket over a white tee.
+      Never chubby-cheeked or childlike.
+  cast-jiwon:
+    name: Jiwon
+    role: Korean female friend preparing her wedding (age 27)
+    visual_dna: >-
+      Age 27 Korean woman with adult proportions, soft square face with a defined jaw, gentle double-lid
+      eyes, straight medium nose, full brows, light beige skin tone, shoulder-length bob with a side part,
+      no glasses, wearing a rose pink (#F35181) blouse with a charcoal skirt. Never childlike.
+batches:
+  batch_b4_anchor:
+  - slot_key: b4-cast-master-sheet-vn
+    width: 1536
+    height: 1024
+    max_kb: 240
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-huong
+    - cast-luyen
+    - cast-hien
+    - cast-diem
+    - cast-tuan
+    pages_reused: []
+    prompt: >-
+      Clean studio character reference sheet showing five small chest-up bust portraits in two rows, three
+      on the top row and two centred on the bottom row, the whole group occupying only the middle 75 percent
+      of the width and height and surrounded by a wide plain ivory border, so that no head, hair or shoulder
+      touches any edge; each portrait fully inside the frame, nothing cropped, on a seamless warm ivory studio
+      paper backdrop (#FFFDF9). Top row left to right: Huong (age 24 woman, long loose black hair tucked behind
+      one ear, rose pink cardigan), Luyen (age 22 woman, heart face with dimples, low side braid, green
+      blouse), Hien (age 23 woman, narrow oval face, high ponytail, orange knit top); bottom row left to right:
+      Diem (age 25 man, long rectangular face, square black glasses, charcoal sweater), Tuan (age 24 man,
+      strong square jaw, crew cut, orange polo). All five are Vietnamese adults. CRITICAL: every character MUST
+      have an unmistakably different face shape, eye shape, nose, brow, skin undertone and age, zero cloned
+      faces, unified only by the warm matte clay-vinyl 2.5D medium and soft top-left daylight, zero borders,
+      zero dividers, and no nameplates anywhere.
+  - slot_key: b4-cast-master-sheet-kr
+    width: 1536
+    height: 1024
+    max_kb: 240
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-minjun
+    - cast-yujin
+    - cast-minjae
+    - cast-jiwon
+    pages_reused: []
+    prompt: >-
+      Clean studio character reference sheet showing four small chest-up bust portraits in a two by two grid,
+      the whole group occupying only the middle 55 percent of the width and the middle 80 percent of the
+      height, surrounded by a wide plain ivory border on the left and right, so that no head, hair or shoulder touches any edge;
+      each portrait fully inside the frame, nothing cropped, on a seamless warm ivory studio paper backdrop
+      (#FFFDF9). Top row left to right, then bottom row left to right: Minjun (age 23 man, sharp jaw, two-block haircut, thin round metal glasses,
+      cream sweater with pink collar), Yujin (age 24 woman, long wavy dark-brown hair, green blouse, cream
+      cardigan), Minjae (age 24 man, square face, crescent eyes, tousled hair, orange bomber jacket), Jiwon
+      (age 27 woman, side-parted bob, rose pink blouse). All four are Korean adults with East Asian features.
+      CRITICAL: every character MUST have an unmistakably different face shape, eye shape, nose, brow, skin
+      undertone and age, zero cloned faces, unified only by the warm matte clay-vinyl 2.5D medium and soft
+      top-left daylight, zero borders, zero dividers, and no nameplates anywhere.
+  batch_b4_cast_vn:
+  - slot_key: b4-cast-huong
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-huong
+    pages_reused: []
+    prompt: &portrait >-
+      Centered chest-up three-quarter bust portrait smiling warmly toward the viewer on a clean seamless warm
+      ivory studio backdrop (#FFFDF9), soft studio daylight from top-left, no props. Medium framing with the
+      whole head, both shoulders and upper chest visible, the figure occupying the central 60 percent of the
+      width, clear empty space above the hair and on both sides.
+  - slot_key: b4-cast-luyen
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-luyen
+    pages_reused: []
+    prompt: *portrait
+  - slot_key: b4-cast-hien
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-hien
+    pages_reused: []
+    prompt: *portrait
+  - slot_key: b4-cast-diem
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-diem
+    pages_reused: []
+    prompt: *portrait
+  - slot_key: b4-cast-tuan
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-tuan
+    pages_reused: []
+    prompt: *portrait
+  batch_b4_cast_kr:
+  - slot_key: b4-cast-minjun
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-minjun
+    pages_reused: []
+    prompt: *portrait
+  - slot_key: b4-cast-yujin
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-yujin
+    pages_reused: []
+    prompt: *portrait
+  - slot_key: b4-cast-minjae
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-minjae
+    pages_reused: []
+    prompt: *portrait
+  - slot_key: b4-cast-jiwon
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-jiwon
+    pages_reused: []
+    prompt: *portrait
+  batch_b4_cover:
+  - slot_key: b4-cover-book-4
+    width: 600
+    height: 840
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      Upright portrait editorial illustration for an intermediate Korean language textbook cover. Soft
+      gradient backdrop flowing from rose pink (#F35181) at the top through warm peach into a spring green
+      (#7ECC51) meadow glow at the bottom, with an amber orange (#F9990C) full moon softly glowing in the
+      upper right. A charming miniature 2.5D matte-clay diorama floats in the lower-middle: a small
+      traditional Korean house with a curved tiled roof beside a modern office building, a folded silk scarf
+      on a hanger, a small wooden spinning top and a round bamboo basket of rice cakes, a small potted green
+      plant, all with soft rounded forms and warm top-left daylight. No people. Leave clean open
+      breathing room in the upper third. Completely blank surfaces everywhere, no symbols on any object.
+  batch_b4_shared:
+  - slot_key: b4-repair-washing-machine
+    width: 1024
+    height: 768
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A bright home laundry corner with a front-loading washing machine, its round glass door open and a
+      few folded towels in a basket beside it, a bottle of detergent and a potted plant on a shelf, soft
+      daylight. The control panel is completely blank with plain round knobs. No people. This is a
+      full-frame scene that runs off all four edges, not a diorama, no cream backdrop, no inset frame.
+  - slot_key: b4-repair-refrigerator
+    width: 1024
+    height: 768
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A tidy modern home kitchen with a tall two-door refrigerator, one door slightly open showing shelves
+      of vegetables, milk and side-dish containers inside, a kettle on the counter, warm morning light. No
+      people, the refrigerator front completely blank with no stickers. Full-frame scene running off all
+      four edges, not a diorama, no inset frame.
+  - slot_key: b4-repair-power-strip-unplug
+    width: 1024
+    height: 768
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      Close view of an adult hand pulling a plug out of a white power strip on a wooden floor beside a
+      television stand, the plug clearly separated from the socket by a small gap, a phone charger cable
+      still plugged in next to it, soft living-room light. Only the hand and forearm are visible, no face. This is a full-frame scene, not a diorama: it runs off all four edges of the image, with no cream backdrop, no white brush edge, no paper margin and no inset frame.
+  - slot_key: b4-eco-switch-off-light
+    width: 768
+    height: 768
+    max_kb: 110
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      Close view of an adult fingertip pressing a plain white rocker light switch on a cream wall, the
+      ceiling lamp above just turning dark, daylight from a nearby window filling the room. Only the hand is
+      visible, no face. Full-frame scene, no inset frame.
+  - slot_key: b4-folk-traditional-wedding
+    width: 1024
+    height: 768
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A traditional Korean wedding ceremony in a courtyard: a Korean bride and groom, a woman of 30 and a man of
+      32, with adult proportions, mature adult faces with defined cheekbones and jaws (never childlike, never
+      chubby-cheeked) and East Asian features, drawn at adult height stand facing each other across a low ceremonial table with
+      a pair of wooden ducks, pine and bamboo branches, red dates and chestnuts. The bride wears a red and
+      green traditional ceremonial robe with a small black crown ornament, red dots on her cheeks; the groom
+      wears a blue ceremonial official robe and a black hat. Soft daylight, a folding screen with plain
+      painted flowers behind. Generic unnamed people, no other guests. This is a full-frame scene, not a diorama: it runs off all four edges of the image, with no cream backdrop, no white brush edge, no paper margin and no inset frame.
+  - slot_key: b4-folk-thatched-house-yard
+    width: 1024
+    height: 768
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A traditional Korean rural house with a thatched straw roof, mud walls and a wooden veranda, a stone
+      wall around a dirt yard with clay storage jars, a persimmon tree and gourd vines climbing onto the roof,
+      distant green hills, warm afternoon light. No people. Full-frame scene running off all four edges, not
+      a diorama, no cream backdrop, no inset frame.
+  - slot_key: b4-office-job-interview
+    width: 1024
+    height: 768
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A job interview in a bright meeting room: a Korean woman job candidate about 25 years old with adult
+      proportions, wearing a plain dark navy suit and white blouse, sits upright with a polite smile, facing
+      two Korean interviewers across a table, a man about 45 with short black hair and a grey suit and a
+      woman about 40 with a smooth unlined face and a low bun, holding blank papers. All have East Asian
+      features. Generic unnamed people, no cast outfits. Full-frame scene, no inset frame.
+  - slot_key: b4-office-late-night-desk
+    width: 1024
+    height: 768
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A tired Korean office worker, a man about 35 with a smooth adult face, East Asian features, short black
+      hair and loosened tie, working late at his desk in a dim open-plan office, the monitor a completely
+      blank glowing panel, stacks of blank folders, a cold coffee cup, night city lights through the window.
+      Generic unnamed person, no cast outfit. Full-frame scene, no inset frame.
+  - slot_key: b4-tale-magpie-new-year
+    width: 768
+    height: 768
+    max_kb: 110
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A winter morning scene for a Korean New Year children's song: a black and white magpie perched on a
+      bare tree branch, a little Korean girl about 7 years old in a colourful striped-sleeve hanbok smiling
+      below, light snow patches on the ground and a soft cloud in a pale sky. Generic child. Full-frame
+      scene running off all four edges, no inset frame.
+  - slot_key: b4-tale-full-moon-children
+    width: 768
+    height: 768
+    max_kb: 110
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A harvest moon night scene for a Korean Chuseok children's song: a huge round golden full moon in a
+      deep indigo sky above a gentle grassy hill, two small Korean children about 7 years old in colourful
+      hanbok holding hands and looking up at the moon. Generic children. Full-frame scene running off all
+      four edges, no inset frame.
+  - slot_key: b4-people-admiral-statue
+    width: 768
+    height: 768
+    max_kb: 110
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A generic bronze statue of a Joseon-era naval admiral in armour holding a long sword, standing on a
+      tall plain stone pedestal with no plaque, seen from below against a soft blue sky with green trees at
+      the base. A fictional, non-identifiable figure, not a copy of any real monument. Full-frame scene, no
+      inset frame.
+  - slot_key: b4-people-king-throne
+    width: 768
+    height: 768
+    max_kb: 110
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A generic Joseon-era Korean king, a calm man about 45 with East Asian features and a short black beard,
+      seated on a carved wooden throne in a red royal robe with a gold dragon roundel on the chest and a black
+      winged hat, a folding screen with a plain painted sun, moon and mountains behind him. A fictional,
+      non-identifiable figure, no likeness of any real king or painting. The throne room interior fills the
+      whole image with a carved wooden floor and painted walls. This is a full-frame scene, not a diorama: it runs off all four edges of the image, with no cream backdrop, no white brush edge, no paper margin and no inset frame.
+  - slot_key: b4-fashion-interview-suit
+    width: 768
+    height: 768
+    max_kb: 110
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A plain dark navy interview suit jacket and trousers with a crisp white shirt hanging on a wooden hanger
+      on an open wardrobe door, a pair of polished black shoes and a plain leather briefcase on the floor
+      below, soft bedroom daylight. No people, no brand tags. This is a full-frame scene, not a diorama: it runs off all four edges of the image, with no cream backdrop, no white brush edge, no paper margin and no inset frame.
+  - slot_key: b4-fashion-wedding-attire
+    width: 1024
+    height: 768
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A bright bridal shop corner with a white wedding dress with a long skirt on a dress form beside a black
+      groom's tuxedo on a second dress form, a full-length mirror and a vase of white flowers, soft daylight.
+      No people, no brand tags. Full-frame scene running off all four edges, no inset frame.
+  - slot_key: b4-web-laptop-desk
+    width: 1024
+    height: 768
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A tidy home desk by a sunny window with an open laptop whose screen glows as a completely blank soft
+      white panel, a smartphone lying face up beside it with a blank screen, a mug, a closed notebook and a
+      small potted plant, viewed at a gentle three-quarter angle. No people. Full-frame scene running off all
+      four edges, no white brush edge, no inset frame, no cream base.
+  - slot_key: b4-web-phone-hand
+    width: 768
+    height: 768
+    max_kb: 110
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      An adult hand holding a modern smartphone upright, its screen a completely blank soft cream panel with
+      rounded corners, the thumb resting at the side of the screen, a blurred warm room in the background with
+      soft bokeh. Only the hand and wrist in a plain grey sleeve are visible, no face. Full-frame image
+      running off all four edges, no white brush edge, no inset frame.

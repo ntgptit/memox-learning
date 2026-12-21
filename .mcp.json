@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "chrome-devtools": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "chrome-devtools-mcp@1.16.0",
+        "--headless=${CHROME_DEVTOOLS_MCP_HEADLESS:-true}",
+        "--isolated",
+        "--usageStatistics=false",
+        "--performanceCrux=false"
+      ]
+    }
+  }
+}

@@ -1,0 +1,232 @@
+# Test cases: deck edit, languages, unsaved guard (QTS-DECK-003, QTS-DECK-005, QTS-DECK-013).
+schema_version: 1
+defaults:
+  module: MOD-DECK
+  screens: [SCR-C-DECK-EDIT]
+  objects: [OBJ-DECK]
+  use_cases: []
+  acceptance: []
+  tasks: [WBS-DECK-UI-022, WBS-DECK-UI-023, "WP 5.11"]
+  actor: learner
+  level: FUNCTIONAL
+  environment: ["Phone 360×800 and desktop 1920×1080", "Online", "One device"]
+  automation_candidate: "YES"
+  automation_status: NOT_EVALUATED
+  spec_status: VERIFIED
+  design_status: READY_FOR_REVIEW
+  cleanup: ["Restore the edited deck to its TD-DECK-01 values"]
+test_cases:
+- id: QTC-DECK-017
+  scenario: QTS-DECK-003
+  title: Edit names and details — new name shown in list and title, details kept after reload
+  objective: Saved edits show everywhere.
+  screens: [SCR-C-DECK-EDIT, SCR-C-DECK-LIST, SCR-C-DECK-DETAIL]
+  ui_objects: [ST-C-DECK-EDIT-DEFAULT, ST-C-DECK-EDIT-SUCCESS, ACT-C-DECK-EDIT-SUBMIT, ACT-C-DECK-MENU-EDIT]
+  rules: [QREQ-DECK-015, QREQ-DECK-003]
+  covers_clauses: [QREQ-DECK-015.a]
+  category: HAPPY_PATH
+  priority: P2
+  preconditions: [TD-DECK-01]
+  test_data: [TD-DECK-01 R2, "new first name 'Động từ bất quy tắc', author 'QA2', note 'ghi chú mới'"]
+  steps:
+  - action: Open the menu of "Động từ" → Edit
+    expected: The form shows the current names, pair EN/VI and details
+    verify: UI
+  - action: Change the first name and the author and note, Save
+    expected: A success message; the form closes
+    verify: UI
+  - action: Look at the deck list and open the deck
+    expected: Row and page title read "Động từ bất quy tắc"; card count still 4
+    verify: UI
+  - action: Reload, open Edit
+    expected: Name, author "QA2", note "ghi chú mới" shown; place and link unchanged
+    verify: RELOAD
+  final_expected: Edited values persisted and displayed; cards unchanged.
+  data_verification: ["4 cards, same stages"]
+  cross_screen: ["Deck list row", "Deck page title", "Card search result shows the new deck name for 'go'"]
+  side_effects: []
+  postconditions: ["R2 renamed"]
+- id: QTC-DECK-018
+  scenario: QTS-DECK-003
+  title: Edit — clearing both names is refused and the saved names stay
+  objective: The name rule holds on edit.
+  ui_objects: [ST-C-DECK-EDIT-VALIDATION]
+  rules: [QREQ-DECK-001]
+  covers_clauses: [QREQ-DECK-001.a]
+  category: NEGATIVE
+  priority: P2
+  preconditions: [TD-DECK-01]
+  test_data: [TD-DECK-01 R1]
+  steps:
+  - action: Edit "Từ vựng IELTS", clear both names, Save
+    expected: Not saved; a field error says a name is required; focus on the first name field
+    verify: UI
+  - action: Leave the form (discard), look at the deck list
+    expected: The row still reads "Từ vựng IELTS"
+    verify: UI
+  final_expected: Saved names unchanged.
+  data_verification: []
+  cross_screen: []
+  side_effects: []
+  postconditions: [Unchanged]
+  cleanup: []
+- id: QTC-DECK-019
+  scenario: QTS-DECK-003
+  title: Edit or open a deck that does not exist — not-found message with a way back
+  objective: No crash on unknown ids.
+  screens: [SCR-C-DECK-EDIT, SCR-C-DECK-DETAIL]
+  ui_objects: [ST-C-DECK-EDIT-NOT-FOUND]
+  rules: [QREQ-DECK-030]
+  covers_clauses: [QREQ-DECK-030.a]
+  category: NEGATIVE
+  priority: P2
+  preconditions: [Signed in as QA-A]
+  test_data: ["/decks/00000000-0000-4000-8000-000000000000/edit", "/decks/00000000-0000-4000-8000-000000000000", "id of a deck deleted earlier in the session"]
+  steps:
+  - action: Open each of the three addresses
+    expected: Each shows a not-found message and a control that leads back (to the deck list); no form, no blank page, no error page of the browser
+    verify: URL
+  - action: Use the way back
+    expected: The deck list opens
+    verify: UI
+  final_expected: Unknown decks end in a not-found state.
+  data_verification: []
+  cross_screen: []
+  side_effects: []
+  postconditions: []
+  cleanup: []
+- id: QTC-DECK-022
+  scenario: QTS-DECK-005
+  title: Deck with sub-decks — both language selects disabled with an explanation
+  objective: Language lock of a deck with sub-decks.
+  ui_objects: [ST-C-DECK-EDIT-PARENT-LOCKED]
+  rules: [QREQ-DECK-016]
+  covers_clauses: [QREQ-DECK-016.a]
+  category: STATE_TRANSITION
+  priority: P1
+  preconditions: [TD-DECK-01]
+  test_data: [TD-DECK-01 R1 (has sub-decks), TD-DECK-01 S1 (sub-deck without sub-decks, with cards)]
+  steps:
+  - action: Edit "Từ vựng IELTS"
+    expected: Front and back language selects are disabled; a line between them explains that languages are locked because the deck has sub-decks
+    verify: UI
+  - action: Edit "Unit 1"
+    expected: Its language selects are not locked by this rule (enabled)
+    verify: UI
+  final_expected: Only decks with sub-decks are locked.
+  data_verification: []
+  cross_screen: []
+  side_effects: []
+  postconditions: [Unchanged]
+  cleanup: []
+  spec_note: Older bullets saying "locked when the deck has cards" are superseded (QISS-006).
+- id: QTC-DECK-023
+  scenario: QTS-DECK-005
+  title: Deck with cards — language change asks, confirm changes the pair only, cancel changes nothing
+  objective: Confirmation and effect of a language change.
+  screens: [SCR-C-DECK-EDIT, SCR-C-DECK-DETAIL, SCR-C-DECK-LIST]
+  ui_objects: [ST-C-DECK-EDIT-LANG-CHANGE]
+  rules: [QREQ-DECK-016]
+  covers_clauses: [QREQ-DECK-016.b, QREQ-DECK-016.c, QREQ-DECK-016.d]
+  category: DATA_INTEGRITY
+  priority: P1
+  preconditions: [TD-DECK-01]
+  test_data: [TD-DECK-01 R2 (EN→VI, 4 cards), "new back language Korean"]
+  steps:
+  - action: Edit "Động từ", change back language to Korean, Save
+    expected: A confirmation appears saying the card text stays the same and only the language labels, voice and the deck's pair change
+    verify: UI
+  - action: Cancel
+    expected: Nothing is saved; reopening Edit shows EN / VI
+    verify: UI
+  - action: Repeat step 1 and confirm
+    expected: Saved; deck list shows pair EN→KO for "Động từ"
+    verify: UI
+  - action: Open the deck
+    expected: The 4 cards show the same front and back text as before (go/đi, eat/ăn, run/chạy, see/nhìn) and the same stages
+    verify: UI
+  final_expected: Pair changed after confirmation; card content untouched.
+  data_verification: ["4 cards unchanged"]
+  cross_screen: ["Deck list pair label; pair filter shows EN→KO when ≥2 pairs exist"]
+  side_effects: ["Statistics grouped by pair (MOD-PROGRESS) — not judged here"]
+  postconditions: ["R2 is EN→KO"]
+- id: QTC-DECK-024
+  scenario: QTS-DECK-005
+  title: Swap languages on the edit form
+  objective: Decide whether swap exists on edit and what it does.
+  ui_objects: [ACT-C-DECK-EDIT-SWAP]
+  rules: [QREQ-DECK-035]
+  covers_clauses: []
+  category: VALIDATION
+  priority: P3
+  preconditions: [TD-DECK-01]
+  test_data: [TD-DECK-01 R2]
+  steps:
+  - action: Edit "Động từ" and look for a swap control
+    expected: BLOCKED_BY_SPEC (QISS-007) — record presence and effect
+    verify: UI
+  final_expected: BLOCKED_BY_SPEC
+  data_verification: []
+  cross_screen: []
+  side_effects: []
+  postconditions: []
+  cleanup: []
+  spec_status: CONFLICTED
+  design_status: BLOCKED_BY_SPEC
+- id: QTC-DECK-045
+  scenario: QTS-DECK-013
+  title: Back from a deck form with unsaved edits asks; cancel keeps; without edits leaves at once
+  objective: The unsaved-changes guard.
+  screens: [SCR-C-DECK-CREATE, SCR-C-DECK-EDIT]
+  ui_objects: [ST-C-DECK-CREATE-UNSAVED, ST-C-DECK-EDIT-UNSAVED, ACT-C-DECK-CREATE-BACK, ACT-C-DECK-EDIT-BACK]
+  rules: [QREQ-DECK-021]
+  covers_clauses: [QREQ-DECK-021.a, QREQ-DECK-021.b, QREQ-DECK-021.c]
+  category: INTERRUPTION
+  priority: P3
+  preconditions: [TD-DECK-01]
+  test_data: ["typed name 'Chưa lưu'"]
+  steps:
+  - action: Open "Create deck", type "Chưa lưu", press the page's Back control
+    expected: A dialog asks whether to discard the changes
+    verify: UI
+  - action: Cancel the dialog
+    expected: The form is still open and shows "Chưa lưu"
+    verify: UI
+  - action: Press Back again and confirm discard
+    expected: The form closes; no deck "Chưa lưu" exists
+    verify: UI
+  - action: Open Edit of "Động từ", change nothing, press Back
+    expected: The form closes at once, no dialog
+    verify: UI
+  final_expected: Unsaved input is only lost by an explicit discard.
+  data_verification: ["No deck 'Chưa lưu'"]
+  cross_screen: []
+  side_effects: []
+  postconditions: [Unchanged]
+  cleanup: []
+  spec_status: INCOMPLETE
+  spec_note: Only the page Back control is specified (QISS-020); browser Back and the navigation bar are not judged.
+- id: QTC-DECK-049
+  scenario: QTS-DECK-003
+  title: Edit screen when the device's local data cannot be read
+  objective: Error state instead of a broken form.
+  ui_objects: [ST-C-DECK-EDIT-ERROR]
+  rules: [QREQ-DECK-042]
+  covers_clauses: [QREQ-DECK-042.c]
+  category: RECOVERY
+  priority: P3
+  preconditions: [QA-A signed in once in a browser profile, then site storage blocked for the app's origin in the browser settings]
+  test_data: [TD-DECK-01]
+  environment: ["Desktop Chromium with site data blocked for the app origin"]
+  steps:
+  - action: Open the edit address of a deck
+    expected: An error state with a title saying the data cannot be read is shown; no editable form; no browser error page
+    verify: UI
+  final_expected: The failure is visible and nothing can be saved.
+  data_verification: []
+  cross_screen: []
+  side_effects: []
+  postconditions: [Unblock site data]
+  cleanup: []
+  automation_candidate: "NO"
+  spec_note: How to make local data unreadable black-box is an environment choice; if blocking site data instead prevents sign-in, record BLOCKED (QISS-021).

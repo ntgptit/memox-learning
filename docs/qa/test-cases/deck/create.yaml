@@ -1,0 +1,330 @@
+# Test cases: deck create (QTS-DECK-001). Template: docs/qa/templates/test-case-template.md.
+# `defaults` are merged into every test case of this file (a field in the test case wins).
+schema_version: 1
+defaults:
+  module: MOD-DECK
+  scenario: QTS-DECK-001
+  screens: [SCR-C-DECK-CREATE, SCR-C-DECK-LIST]
+  objects: [OBJ-DECK]
+  use_cases: []
+  acceptance: []
+  tasks: [WBS-DECK-DOM-001, WBS-DECK-UI-023]
+  actor: learner
+  level: FUNCTIONAL
+  environment: ["Phone 360×800 and desktop 1920×1080", "Online", "One device"]
+  automation_candidate: "YES"
+  automation_status: NOT_EVALUATED
+  spec_status: VERIFIED
+  design_status: READY_FOR_REVIEW
+  cleanup: ["Delete the decks created by this test (menu → Delete → confirm)"]
+test_cases:
+- id: QTC-DECK-001
+  title: Create root deck — both names and all details — deck appears and survives reload
+  objective: The happy path stores every field and shows the deck in the list.
+  ui_objects: [ST-C-DECK-CREATE-DEFAULT, ST-C-DECK-CREATE-SUCCESS, ACT-C-DECK-CREATE-SUBMIT, ACT-C-DECK-CREATE-DETAILS]
+  rules: [QREQ-DECK-001, QREQ-DECK-003, QREQ-DECK-015, QREQ-DECK-020]
+  covers_clauses: [QREQ-DECK-001.b, QREQ-DECK-003.a]
+  category: HAPPY_PATH
+  level: E2E
+  priority: P1
+  preconditions: [Signed in as QA-A with TD-DECK-01, Deck list open]
+  test_data: [TD-DECK-01, "front EN, back VI, first name 'Phrasal verbs', second name 'Cụm động từ', author 'QA', place 'HCM', note 'n1', link 'https://example.org/pv'"]
+  steps:
+  - action: Open the deck list's add menu and choose "Create deck"
+    expected: The create form opens with the two language selects first, then a name field per language; extra details are collapsed
+    verify: UI
+  - action: Choose front English and back Vietnamese
+    data: EN / VI
+    expected: Each name field is labelled with its side and language (front/vocabulary · English, back/meaning · Vietnamese)
+    verify: UI
+  - action: Type both names, expand details, fill author, place, note, link
+    data: see test_data
+    expected: All values are shown as typed; no error is shown
+    verify: UI
+  - action: Press Create
+    expected: A success message appears; no error
+    verify: UI
+  - action: Look at the deck list (navigate to it if not already there)
+    expected: A root deck named "Phrasal verbs" (first-language name) with pair EN→VI and 0 cards is listed exactly once
+    verify: UI
+  - action: Note which screen is shown right after Create
+    expected: BLOCKED_BY_SPEC (QISS-008) — record the observed screen as UNDOCUMENTED_BEHAVIOR input, do not judge PASS/FAIL
+    verify: URL
+  - action: Reload the page, open the deck's menu → Edit
+    expected: All six values entered in step 3 are shown unchanged
+    verify: RELOAD
+  final_expected: One new root deck exists with the entered names, pair and details, before and after reload.
+  data_verification: ["Edit form after reload shows the 6 values"]
+  cross_screen: ["Deck list shows it; card search (SCR-C-SEARCH) has nothing new (deck is empty)"]
+  side_effects: [No other deck changes]
+  postconditions: ["Deck 'Phrasal verbs' exists"]
+  spec_note: Step 6 blocked by QISS-008 (destination after create).
+- id: QTC-DECK-002
+  title: Create root deck — only the back-language name — accepted, list shows that name
+  objective: Either name alone is enough and the display name falls back to the second name.
+  ui_objects: [ACT-C-DECK-CREATE-SUBMIT]
+  rules: [QREQ-DECK-001, QREQ-DECK-003]
+  covers_clauses: [QREQ-DECK-001.b, QREQ-DECK-003.b]
+  category: VALIDATION
+  priority: P2
+  preconditions: [Signed in as QA-A]
+  test_data: ["EN→VI, first name empty, second name 'Chỉ tên sau'"]
+  steps:
+  - action: Open "Create deck", choose EN / VI, leave the first name empty, type the second name, press Create
+    expected: The deck is saved without any error
+    verify: UI
+  - action: Find the deck in the deck list and open it
+    expected: List row and page title both read "Chỉ tên sau"
+    verify: UI
+  final_expected: Deck saved and displayed by its second-language name.
+  data_verification: ["Edit form shows first name empty, second name 'Chỉ tên sau'"]
+  cross_screen: ["Deck page title"]
+  side_effects: []
+  postconditions: ["Deck 'Chỉ tên sau' exists"]
+- id: QTC-DECK-003
+  title: Create root deck — both names blank or spaces only — refused with a field error
+  objective: The at-least-one-name rule is enforced in the form.
+  ui_objects: [ST-C-DECK-CREATE-VALIDATION]
+  rules: [QREQ-DECK-001, QREQ-DECK-039]
+  covers_clauses: [QREQ-DECK-001.a, QREQ-DECK-039.b]
+  category: NEGATIVE
+  priority: P1
+  preconditions: [Signed in as QA-A, Count of root decks noted]
+  test_data: [TD-DECK-04 spaces_only]
+  steps:
+  - action: Open "Create deck", choose EN / VI, leave both names empty, press Create
+    expected: No deck is created; an error text appears next to the name field(s) saying a name is required; focus is on the first invalid field
+    verify: UI
+  - action: Type three spaces in both name fields, press Create
+    expected: Same refusal as step 1
+    verify: UI
+  - action: Go back to the deck list (discard if asked)
+    expected: The number of root decks is unchanged
+    verify: UI
+  final_expected: No deck is created from blank or whitespace-only names.
+  data_verification: ["Root deck count unchanged"]
+  cross_screen: []
+  side_effects: []
+  postconditions: [Nothing created]
+  cleanup: []
+- id: QTC-DECK-004
+  title: Create root deck — a language missing — refused
+  objective: Both languages are mandatory.
+  ui_objects: [ST-C-DECK-CREATE-VALIDATION]
+  rules: [QREQ-DECK-006]
+  covers_clauses: [QREQ-DECK-006.a]
+  category: NEGATIVE
+  priority: P2
+  preconditions: [Signed in as a new account with no decks (no default pair to pre-select)]
+  test_data: ["name 'Thiếu ngôn ngữ', only the front language chosen"]
+  steps:
+  - action: From the empty deck list choose create; choose only the front language; type a name; press Create
+    expected: No deck is created; the back-language select shows an error and receives focus
+    verify: UI
+  - action: Open the back-language select
+    expected: It lists only catalogue languages (at least English, Vietnamese, Korean); no free-text entry
+    verify: UI
+  final_expected: A deck needs two catalogue languages.
+  data_verification: ["Deck list still empty"]
+  cross_screen: []
+  side_effects: []
+  postconditions: [Nothing created]
+  cleanup: []
+- id: QTC-DECK-005
+  title: Deck name length — 119, 120 accepted; 121st character not accepted; Vietnamese and Korean count by character
+  objective: Boundary of the 120-character rule.
+  ui_objects: [ST-C-DECK-CREATE-DEFAULT]
+  rules: [QREQ-DECK-004]
+  covers_clauses: [QREQ-DECK-004.a, QREQ-DECK-004.b, QREQ-DECK-004.c]
+  category: BOUNDARY
+  priority: P2
+  preconditions: [Signed in as QA-A]
+  test_data: [TD-DECK-04 len_119, TD-DECK-04 len_120, TD-DECK-04 len_121, TD-DECK-04 vi_120, TD-DECK-04 ko_120]
+  steps:
+  - action: In the first-name field paste len_119, then type one more "A"
+    expected: The field holds 120 characters
+    verify: UI
+  - action: Type one more "A" (attempting the 121st)
+    expected: The field still holds 120 characters
+    verify: UI
+  - action: Clear and paste len_121
+    expected: The field holds at most 120 characters (the paste is cut or refused); it never shows 121
+    verify: UI
+  - action: Save a deck with len_120 as first name (EN/VI)
+    expected: Saved without error; reopening Edit shows exactly 120 characters
+    verify: UI
+  - action: Create a deck with vi_120 as first name, and another with ko_120
+    expected: Both are accepted with all 120 characters
+    verify: UI
+  final_expected: 120 characters is the inclusive limit, counted per character for any script.
+  data_verification: ["Edit form shows 120 characters for each deck"]
+  cross_screen: []
+  side_effects: []
+  postconditions: [Three decks with 120-character names exist]
+- id: QTC-DECK-006
+  title: Deck name length — surrounding spaces do not count
+  objective: The limit applies after trimming.
+  ui_objects: [ST-C-DECK-CREATE-DEFAULT]
+  rules: [QREQ-DECK-004, QREQ-DECK-036]
+  covers_clauses: []
+  category: BOUNDARY
+  priority: P3
+  preconditions: [Signed in as QA-A]
+  test_data: [TD-DECK-04 padded_120]
+  steps:
+  - action: Create a deck whose first name is padded_120 (2 spaces + 120 letters + 2 spaces)
+    expected: BLOCKED_BY_SPEC (QISS-022) — whether the field accepts 124 typed characters and whether the stored name is trimmed are not specified
+    verify: UI
+  final_expected: BLOCKED_BY_SPEC
+  data_verification: []
+  cross_screen: []
+  side_effects: []
+  postconditions: []
+  spec_status: INCOMPLETE
+  design_status: BLOCKED_BY_SPEC
+- id: QTC-DECK-007
+  title: Create root deck — optional details left blank — edit form shows them empty
+  objective: Blank optional fields stay empty.
+  ui_objects: [ACT-C-DECK-CREATE-DETAILS]
+  rules: [QREQ-DECK-002]
+  covers_clauses: [QREQ-DECK-002.a]
+  category: DATA_INTEGRITY
+  priority: P3
+  preconditions: [Signed in as QA-A]
+  test_data: ["EN/VI, first name 'Không chi tiết', details untouched"]
+  steps:
+  - action: Create the deck without opening the details
+    expected: Saved
+    verify: UI
+  - action: Open Edit and expand details
+    expected: Author, place, note and link are all empty fields (no space, no default text)
+    verify: UI
+  final_expected: Optional fields are empty.
+  data_verification: ["4 empty fields"]
+  cross_screen: []
+  side_effects: []
+  postconditions: ["Deck 'Không chi tiết' exists"]
+- id: QTC-DECK-008
+  title: Create root deck — same language on both sides
+  objective: Decide whether (EN, EN) is allowed.
+  ui_objects: [ST-C-DECK-CREATE-VALIDATION]
+  rules: [QREQ-DECK-007]
+  covers_clauses: []
+  category: VALIDATION
+  priority: P3
+  preconditions: [Signed in as QA-A]
+  test_data: ["front EN, back EN, name 'Một ngôn ngữ'"]
+  steps:
+  - action: Choose English for both sides, type a name, press Create
+    expected: BLOCKED_BY_SPEC (QISS-009) — record whether it is refused
+    verify: UI
+  final_expected: BLOCKED_BY_SPEC
+  data_verification: []
+  cross_screen: []
+  side_effects: []
+  postconditions: []
+  spec_status: AMBIGUOUS
+  design_status: BLOCKED_BY_SPEC
+- id: QTC-DECK-009
+  title: New root deck pre-selects the pair of the newest root deck, still editable
+  objective: Default pair rule.
+  ui_objects: [ST-C-DECK-CREATE-DEFAULT]
+  rules: [QREQ-DECK-018]
+  covers_clauses: [QREQ-DECK-018.a]
+  category: HAPPY_PATH
+  priority: P2
+  preconditions: [TD-DECK-01 built in the stated order (R1, EN→VI, is the newest root)]
+  test_data: [TD-DECK-01]
+  steps:
+  - action: Open "Create deck"
+    expected: Front = English, back = Vietnamese are pre-selected
+    verify: UI
+  - action: Change the back language to Korean
+    expected: The select accepts the change
+    verify: UI
+  - action: Save as "Mặc định KO", then open "Create deck" again
+    expected: Front = English, back = Korean are pre-selected (the newest root is now EN→KO)
+    verify: UI
+  final_expected: The form follows the newest root deck's ordered pair.
+  data_verification: []
+  cross_screen: []
+  side_effects: []
+  postconditions: ["Deck 'Mặc định KO' (EN→KO) exists"]
+- id: QTC-DECK-010
+  title: Swap languages on the create form saves the swapped order
+  objective: Swap exchanges sides before the deck exists.
+  ui_objects: [ACT-C-DECK-CREATE-SWAP]
+  rules: [QREQ-DECK-019]
+  covers_clauses: [QREQ-DECK-019.a]
+  category: HAPPY_PATH
+  priority: P3
+  preconditions: [Signed in as QA-A]
+  test_data: ["start EN→VI, name 'Đảo'"]
+  steps:
+  - action: With EN / VI selected press "Swap languages"
+    expected: Front shows Vietnamese, back shows English; name field labels follow
+    verify: UI
+  - action: Type the name in the (now Vietnamese) first-name field and Create
+    expected: The deck list shows "Đảo" with pair VI→EN
+    verify: UI
+  final_expected: Saved pair is the swapped one.
+  data_verification: ["Edit form shows front VI, back EN"]
+  cross_screen: []
+  side_effects: []
+  postconditions: ["Deck 'Đảo' (VI→EN) exists"]
+- id: QTC-DECK-011
+  title: Pressing Create twice quickly creates one deck
+  objective: Duplicate submit is impossible.
+  ui_objects: [ST-C-DECK-CREATE-SUBMITTING, ST-C-DECK-EDIT-SUBMITTING]
+  rules: [QREQ-DECK-038]
+  covers_clauses: [QREQ-DECK-038.a]
+  category: CONCURRENCY
+  priority: P2
+  preconditions: [Signed in as QA-A, Count of root decks noted]
+  test_data: ["EN/VI, name 'Một lần'"]
+  environment: ["Desktop 1920×1080", "Network throttled to Slow 3G (to widen the window)"]
+  steps:
+  - action: Fill the form and double-click Create (two clicks within 200 ms)
+    expected: While saving, the Create control is disabled or shows a busy label
+    verify: UI
+  - action: Look at the deck list
+    expected: Exactly one deck "Một lần" exists (root count +1)
+    verify: UI
+  - action: Edit "Một lần", change the note, double-click Save
+    expected: While saving, Save is disabled or busy; one success message; the form closes once
+    verify: UI
+  final_expected: One deck; one save.
+  data_verification: ["Root count +1"]
+  cross_screen: []
+  side_effects: []
+  postconditions: ["Deck 'Một lần' exists once"]
+  automation_candidate: PARTIAL
+- id: QTC-DECK-048
+  title: Deck forms while local data loads, and without a language catalogue
+  objective: Loading and missing-catalogue states of the forms.
+  screens: [SCR-C-DECK-CREATE, SCR-C-DECK-EDIT]
+  ui_objects: [ST-C-DECK-CREATE-LOADING, ST-C-DECK-EDIT-LOADING, ST-C-DECK-CREATE-NO-LANGUAGES]
+  rules: [QREQ-DECK-042]
+  covers_clauses: [QREQ-DECK-042.a, QREQ-DECK-042.b]
+  category: RECOVERY
+  priority: P3
+  preconditions: [Account QA-A exists]
+  test_data: [TD-DECK-01]
+  environment: ["Desktop 1920×1080 with CPU throttling 6× (to see the loading state)", "Fresh browser profile for step 3 with the network cut right after sign-in, before the first sync finishes"]
+  steps:
+  - action: With throttling on, open the create form directly by its address
+    expected: A short status line is shown (and exposed as a status to assistive technology) until the form appears; the form appears without the page jumping
+    verify: A11Y_TREE
+  - action: Same for the edit address of "Động từ"
+    expected: Same behaviour; then the form shows the deck's values
+    verify: A11Y_TREE
+  - action: In the fresh profile, sign in, cut the network immediately, open the create form
+    expected: If the language catalogue has not reached the device, the form says languages are unavailable and no deck can be saved; if it has, record "precondition not met" (BLOCKED, environment)
+    verify: NETWORK
+  final_expected: No half-rendered form can be submitted.
+  data_verification: []
+  cross_screen: []
+  side_effects: []
+  postconditions: []
+  cleanup: []
+  automation_candidate: PARTIAL

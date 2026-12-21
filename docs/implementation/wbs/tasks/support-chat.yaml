@@ -1,0 +1,725 @@
+# StudyBloom implementation WBS. Schema and conventions: README.md.
+# Support chat between users and the support team (docs/product/features/support-chat.md): outside the audited Lexilize Core, no ARP trace (features: []).
+# Edit directly from now on. Human overview: docs/plans/wbs.md section 16 (milestone M16).
+schema_version: 1
+capability: WBS-SUP
+packages:
+- id: WBS-SUP-BE-P01
+  title: "16.1 Nền chat hỗ trợ: bảng, RPC, giới hạn (BE)"
+  description: "Bảng support_conversations và support_messages, RLS, RPC gửi/đọc/trả lời/đánh dấu/đổi trạng thái, cài đặt, thông báo support.reply."
+- id: WBS-SUP-QA-P01
+  title: "16.1 Nền chat hỗ trợ: bảng, RPC, giới hạn (QA)"
+  description: "Bảng support_conversations và support_messages, RLS, RPC gửi/đọc/trả lời/đánh dấu/đổi trạng thái, cài đặt, thông báo support.reply."
+- id: WBS-SUP-SYN-P02
+  title: "16.2 Đồng bộ xuống máy và dữ liệu client (SYN)"
+  description: "Luồng user_support của PowerSync (chỉ đọc ở máy), bảng cục bộ support_marks, lớp dữ liệu client và bản nháp trên máy."
+- id: WBS-SUP-DATA-P02
+  title: "16.2 Đồng bộ xuống máy và dữ liệu client (DATA)"
+  description: "Luồng user_support của PowerSync (chỉ đọc ở máy), bảng cục bộ support_marks, lớp dữ liệu client và bản nháp trên máy."
+- id: WBS-SUP-UI-P03
+  title: "16.3 Màn chat của người học (UI)"
+  description: "Màn chat trong Trợ giúp: nút Gửi khoá khi offline, bản nháp, trạng thái Đang gửi/Đã gửi/Đã xem, quy trình thiết kế đầy đủ."
+- id: WBS-SUP-QA-P03
+  title: "16.3 Màn chat của người học (QA)"
+  description: "Màn chat trong Trợ giúp: nút Gửi khoá khi offline, bản nháp, trạng thái Đang gửi/Đã gửi/Đã xem, quy trình thiết kế đầy đủ."
+- id: WBS-SUP-BE-P04
+  title: "16.4 Hộp thư admin và Broadcast (BE)"
+  description: "Hộp thư admin, màn cuộc trò chuyện, Broadcast support:inbox, nút Nhắn tin ở chi tiết người dùng, hàng đợi Tổng quan."
+- id: WBS-SUP-UI-P04
+  title: "16.4 Hộp thư admin và Broadcast (UI)"
+  description: "Hộp thư admin, màn cuộc trò chuyện, Broadcast support:inbox, nút Nhắn tin ở chi tiết người dùng, hàng đợi Tổng quan."
+- id: WBS-SUP-QA-P04
+  title: "16.4 Hộp thư admin và Broadcast (QA)"
+  description: "Hộp thư admin, màn cuộc trò chuyện, Broadcast support:inbox, nút Nhắn tin ở chi tiết người dùng, hàng đợi Tổng quan."
+- id: WBS-SUP-BE-P05
+  title: "16.5 Kiểm duyệt: ẩn tin, chặn, dọn (BE)"
+  description: "Ẩn tin, chặn gửi có thời hạn, audit, tự đóng và dọn theo thời hạn lưu giữ."
+- id: WBS-SUP-UI-P05
+  title: "16.5 Kiểm duyệt: ẩn tin, chặn, dọn (UI)"
+  description: "Ẩn tin, chặn gửi có thời hạn, audit, tự đóng và dọn theo thời hạn lưu giữ."
+- id: WBS-SUP-BE-P06
+  title: "14.6 P1: đang gõ, ảnh, người dùng tự đóng (BE)"
+  description: "Đang gõ, Broadcast cho màn người dùng nếu đo cần, người dùng tự đóng, ảnh đính kèm, mẫu trả lời nhanh, chủ đề lượt hỏi."
+- id: WBS-SUP-BE-P07
+  title: "14.7 Push khi app đóng: FCM Android và Web Push (BE)"
+  description: "Đăng ký push theo thiết bị, Edge Function gửi FCM (Android) và Web Push (VAPID); iOS native hoãn."
+tasks:
+- id: WBS-SUP-BE-001
+  package: WBS-SUP-BE-P01
+  title: "Bảng chat hỗ trợ, RLS và RPC gửi/đọc/trả lời"
+  description: "Người dùng gửi tin và nhân viên đọc, trả lời, đổi trạng thái cuộc qua RPC; client không ghi thẳng bảng. Tham chiếu docs/product/features/support-chat.md: SUP-01..SUP-08, SUP-14, SUP-16, §7.1, §7.3, AC-S01..AC-S07."
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/support-chat.md
+  objective: "Người dùng gửi tin và nhân viên đọc, trả lời, đổi trạng thái cuộc qua RPC; client không ghi thẳng bảng."
+  scope:
+    in:
+    - "Bảng support_conversations (unique user_id) và support_messages (id do máy sinh, user_id chép từ cuộc), RLS bật, chỉ select dòng của mình"
+    - "fc_support_send_message (idempotent theo id, tạo cuộc, mở lại cuộc đóng, tin hệ thống received), fc_support_create_reply, fc_support_list_conversations, fc_support_list_messages, fc_support_mark_read, fc_support_apply_marks, fc_support_set_status"
+    - "Hàm kiểm quyền nhân viên fc_support_check_agent (admin, super_admin)"
+    - "Giới hạn 20 tin/phút, 200 tin/ngày, 2000 ký tự; kiểm chặn (blocked_until)"
+    out:
+    - "Broadcast, ẩn tin và chặn thủ công (16.4, 16.5)"
+    - "Giao diện"
+  deliverables:
+  - "Migration + schemas/ theo database-conventions và supabase-routine-conventions"
+  - "supabase/tests/sql/support.test.sql"
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: L
+  acceptance:
+  - "AC-S01, AC-S02, AC-S03 (server), AC-S04, AC-S05 (server), AC-S06 (server) có test; AC-S07 phần gửi bị chặn có test (ẩn tin, chặn thủ công và audit ở BE-004)"
+  - "Mọi hàm security definer, search_path rỗng, revoke from public rồi grant tường minh"
+  test_scenarios:
+  - kind: positive
+    scenario: "Gửi cùng id hai lần chỉ tạo một tin; tin nhân viên đặt cuộc waiting_user."
+  - kind: negative
+    scenario: "Người dùng B không đọc được cuộc của A; editor, giáo viên không gọi được RPC nhân viên."
+  - kind: edge
+    scenario: "Id đã thuộc cuộc của người khác: từ chối; vượt 20 tin/phút: từ chối với mã riêng."
+  status: VERIFIED_DONE
+  notes: "Giai đoạn 16.1 (bước C1). Chưa áp migration lên Supabase production (chủ dự án duyệt). Chưa chạy pgTAP routine_naming (cần Docker); tên và metadata đã qua scripts/check-structure.mjs. Hàm thêm so với kế hoạch: fc_support_get_limit (nội bộ). Hàm trả lời đổi tên fc_support_create_reply (tên theo công thức fc_<domain>_<action>_<entity>)."
+  evidence:
+  - kind: file
+    ref: supabase/migrations/20261125100000_create_support_tables.sql
+    note: "bảng, ràng buộc, chỉ mục, RLS, cấp quyền theo cột"
+  - kind: file
+    ref: supabase/schemas/public/functions/support/fc_support_send_message.sql
+    note: "gửi tin idempotent, giới hạn, chặn"
+  - kind: file
+    ref: supabase/schemas/public/functions/support/fc_support_create_reply.sql
+    note: "nhân viên trả lời, thông báo"
+  - kind: test
+    ref: supabase/tests/sql/support.test.sql
+    note: "AC-S01..AC-S06, ma trận quyền, idempotent, giới hạn, trạng thái cuộc"
+
+- id: WBS-SUP-BE-002
+  package: WBS-SUP-BE-P01
+  title: "Cài đặt, thông báo support.reply và số cuộc chờ ở Tổng quan"
+  description: "Tin của nhân viên báo cho người dùng qua hộp thư thông báo; cấu hình bật tắt và số cuộc chờ trả lời có ở Tổng quan admin. Tham chiếu docs/product/features/support-chat.md: SUP-09, SUP-10, §7.4, §8."
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/support-chat.md
+  objective: "Tin của nhân viên báo cho người dùng qua hộp thư thông báo; cấu hình bật tắt và số cuộc chờ trả lời có ở Tổng quan admin."
+  scope:
+    in:
+    - "app_settings: support.enabled, reply_hint, rate_per_minute, rate_per_day, office_hours, auto_close_days, retention_days"
+    - "Nhóm thông báo support (bắt buộc, huy hiệu, gộp theo cuộc) và loại support.reply trong fc_notifications_get_kind_info; payload chỉ có id cuộc và số đếm"
+    - "admin_dashboard_stats.support_waiting"
+    out:
+    - "Push (14.7)"
+  deliverables:
+  - "Migration + test SQL"
+  depends_on:
+  - "WBS-SUP-BE-001"
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - "AC-S04 (thông báo), AC-S08 (payload thông báo) có test"
+  - "support.enabled là cài đặt công khai; tắt thì gửi bị từ chối SP003 (ẩn lối vào ở site học là việc của UI-001)"
+  test_scenarios:
+  - kind: positive
+    scenario: "Trả lời tạo hoặc gộp đúng một thông báo support.reply chưa đọc."
+  - kind: negative
+    scenario: "Payload thông báo không chứa chữ của tin."
+  status: VERIFIED_DONE
+  notes: "Giai đoạn 16.1. Câu reply_hint để trống thì app dùng câu có sẵn (chuỗi giao diện không nằm trong DB, N8)."
+  evidence:
+  - kind: file
+    ref: supabase/migrations/20261125100100_seed_support_settings.sql
+    note: "sáu cài đặt"
+  - kind: file
+    ref: supabase/migrations/20261125100200_alter_notifications_support_category.sql
+    note: "nhóm support"
+  - kind: file
+    ref: supabase/migrations/20261125100300_alter_fc_notifications_get_kind_info_support.sql
+    note: "loại support.reply (bắt buộc, huy hiệu, gộp)"
+  - kind: file
+    ref: supabase/migrations/20261125101300_alter_fc_admin_get_dashboard_stats_support.sql
+    note: "support_waiting"
+  - kind: test
+    ref: supabase/tests/sql/support.test.sql
+    note: "thông báo gộp, payload chỉ có id cuộc, loại bắt buộc khi nhóm tắt, support_waiting"
+
+- id: WBS-SUP-QA-001
+  package: WBS-SUP-QA-P01
+  title: "Kiểm chứng 16.1: nền chat hỗ trợ"
+  description: "Chứng minh nền DB đúng trước khi gắn đồng bộ và giao diện. Tham chiếu docs/product/features/support-chat.md: AC-S01..AC-S08."
+  workstream: QA
+  features: []
+  trace:
+    specs:
+    - docs/product/features/support-chat.md
+  objective: "Chứng minh nền DB đúng trước khi gắn đồng bộ và giao diện."
+  scope:
+    in:
+    - "Test ma trận quyền, idempotent, giới hạn, trạng thái cuộc"
+    - "pnpm test:db"
+    out:
+    - "Giao diện"
+  deliverables:
+  - "Bộ kiểm chứng + báo cáo"
+  depends_on:
+  - "WBS-SUP-BE-001"
+  - "WBS-SUP-BE-002"
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - "AC-S01..AC-S07 phía server và payload thông báo của AC-S08 có bằng chứng (Broadcast của AC-S08, AC-S09 ở BE-003)"
+  - "Báo cáo ghi rõ phần đã kiểm và chưa kiểm"
+  test_scenarios:
+  - kind: positive
+    scenario: "Mọi AC của giai đoạn có test."
+  - kind: negative
+    scenario: "AC thiếu bằng chứng: QA chưa xong."
+  status: VERIFIED_DONE
+  notes: "Giai đoạn 16.1. Đã chạy bash scripts/test-db.sh (pnpm test:db): mọi migration và mọi test SQL qua, gồm support và foreign-key-indexes. Chưa kiểm: áp lên Supabase thật, vai trò thật của Supabase (chỉ có vai trò giả lập trong test), pgTAP."
+  evidence:
+  - kind: file
+    ref: supabase/migrations/20261125100000_create_support_tables.sql
+    note: "phần được kiểm chứng: bảng, RLS, cấp quyền, hàm support (cùng 20261125100100..101300)"
+  - kind: test
+    ref: supabase/tests/sql/support.test.sql
+    note: "chạy trong pnpm test:db"
+  - kind: test
+    ref: supabase/tests/sql/admin-settings.test.sql
+    note: "số cài đặt 14 thành 20"
+  - kind: test
+    ref: supabase/tests/sql/foreign-key-indexes.test.sql
+    note: "chỉ mục cho khoá ngoại của support_messages"
+
+- id: WBS-SUP-SYN-001
+  package: WBS-SUP-SYN-P02
+  title: "Đồng bộ chat hỗ trợ xuống máy (chỉ đọc) và đánh dấu đã xem lên server"
+  description: "Lịch sử chat đọc được khi offline; máy không ghi vào bảng tin, chỉ đánh dấu đã xem được tải lên. Tham chiếu docs/product/features/support-chat.md: SUP-03, SUP-12, §7.2, AC-S11, AC-S13."
+  workstream: SYNC
+  features: []
+  trace:
+    specs:
+    - docs/product/features/support-chat.md
+  objective: "Lịch sử chat đọc được khi offline; máy không ghi vào bảng tin, chỉ đánh dấu đã xem được tải lên."
+  scope:
+    in:
+    - "Thêm hai bảng vào publication, powersync/sync-config.yaml (luồng user_support, chọn cột rõ ràng, không đồng bộ sender_id và hidden_reason) và infrastructure/powersync/schema.ts; cả hai bảng trong READ_ONLY_TABLES"
+    - "Bảng cục bộ chỉ-chèn support_marks (theo notification_marks), connector tải lên qua fc_support_apply_marks"
+    - "schema-parity.test.ts qua; không có trần số tin, đồng bộ cả cuộc (SUP-12 đã chốt)"
+    out:
+    - "Lớp dữ liệu và màn hình"
+    - "Triển khai sync-config lên PowerSync (việc của chủ dự án)"
+  deliverables:
+  - "Code + test"
+  depends_on:
+  - "WBS-SUP-BE-001"
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - "AC-S13 (parity: bảng, cột, không có sender_id và hidden_reason) và việc tải mốc đã xem lên có test; AC-S11 phần đọc offline ở DATA-001"
+  - "Không tăng số \"thay đổi chờ\" vì đánh dấu"
+  test_scenarios:
+  - kind: positive
+    scenario: "Dòng của cuộc về máy; đánh dấu khi offline được tải lên khi có mạng."
+  - kind: negative
+    scenario: "sender_id hoặc hidden_reason xuất hiện trong schema client: parity fail."
+  status: VERIFIED_DONE
+  notes: "Giai đoạn 16.2. Thứ tự triển khai: áp migration C1 và 20261125110000, chủ dự án deploy sync config lên PowerSync, rồi merge client (offline-sync.md §8). Sync config chưa kiểm bằng bộ phân tích chính thức và chưa kiểm trên instance thật (EXT-POWERSYNC-INSTANCE). docs/backend-migration/rpc-signatures.json đã thêm 9 hàm support (319 thành 328) để rpc-names.test qua; làm mới từ database thật sau khi áp migration."
+  evidence:
+  - kind: file
+    ref: supabase/migrations/20261125110000_alter_powersync_publication_support.sql
+    note: "hai bảng vào publication và cấp select cho vai trò sao chép"
+  - kind: file
+    ref: powersync/sync-config.yaml
+    note: "luồng user_support"
+  - kind: file
+    ref: apps/web/src/infrastructure/powersync/schema.ts
+    note: "support_conversations, support_messages (chỉ đọc), support_marks (chỉ-chèn)"
+  - kind: file
+    ref: apps/web/src/infrastructure/powersync/supabase-connector.ts
+    note: "tải mốc đã xem lên fc_support_apply_marks theo lô 100"
+  - kind: test
+    ref: apps/web/src/infrastructure/powersync/schema-parity.contract.test.ts
+    note: "publication, sync config và schema khớp; không có cột phía nhân viên"
+  - kind: test
+    ref: apps/web/src/infrastructure/powersync/supabase-connector.test.ts
+    note: "lô mốc đã xem, không tính vào thống kê, bỏ lô bị từ chối"
+  - kind: test
+    ref: apps/web/src/infrastructure/powersync/upload-plan.test.ts
+    note: "support_marks gom thành mốc; hai bảng tin không bao giờ tải lên"
+
+- id: WBS-SUP-DATA-001
+  package: WBS-SUP-DATA-P02
+  title: "Lớp dữ liệu client: đọc cuộc, gửi tin bằng RPC, bản nháp trên máy"
+  description: "Màn chat đọc cuộc và tin từ máy, gửi bằng RPC kèm id, giữ bản nháp khi offline. Tham chiếu docs/product/features/support-chat.md: SUP-05, SUP-13, §7.2, C16."
+  workstream: DATA
+  features: []
+  trace:
+    specs:
+    - docs/product/features/support-chat.md
+  objective: "Màn chat đọc cuộc và tin từ máy, gửi bằng RPC kèm id, giữ bản nháp khi offline."
+  scope:
+    in:
+    - "Repository đọc (SQL đóng gói data/sql, không SQL trong TypeScript), hook theo dõi bảng"
+    - "Gửi qua fc_support_send_message với id do máy sinh; Thử lại dùng cùng id; ghép tin tạm với dòng đồng bộ theo id"
+    - "Bản nháp một mỗi tài khoản, xoá khi gửi xong hoặc đăng xuất"
+    - "Phát hiện offline để khoá nút Gửi"
+    out:
+    - "Màn hình"
+  deliverables:
+  - "Code + test"
+  depends_on:
+  - "WBS-SUP-SYN-001"
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - "AC-S03 (client), AC-S06 (client), AC-S11 có test"
+  - "Lớp dữ liệu không chứa chuỗi giao diện (câu chữ qua useT() ở UI-001); đăng xuất xoá bản nháp (nối clearSupportDraft vào đăng xuất là việc của UI-001)"
+  test_scenarios:
+  - kind: positive
+    scenario: "Gửi, mất mạng giữa chừng, Thử lại không tạo tin trùng."
+  - kind: negative
+    scenario: "Offline: không có tin nào được xếp hàng hay tự gửi."
+  - kind: edge
+    scenario: "Bản nháp còn sau khi tải lại và mất khi đăng xuất."
+  status: VERIFIED_DONE
+  notes: "Giai đoạn 16.2. Bản nháp khoá theo tài khoản nên không lẫn giữa hai tài khoản; clearSupportDraft đã xuất ở index.ts, chưa nối vào đăng xuất (UI-001). Cờ support.enabled (cài đặt công khai) chưa đọc ở client: lối vào ở Trợ giúp thuộc UI-001. Chưa kiểm trên PowerSync thật."
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/support/domain/support-chat.ts
+    note: "bản ghi, bản chép tin, mốc đã xem, luật gửi, phân loại lỗi"
+  - kind: file
+    ref: apps/web/src/features/support/data/support-repository.ts
+    note: "đọc cuộc và tin (SQL đóng gói), ghi mốc đã xem"
+  - kind: file
+    ref: apps/web/src/features/support/data/support-rpc.ts
+    note: "gửi bằng fc_support_send_message, giữ id khi thử lại"
+  - kind: file
+    ref: apps/web/src/features/support/data/support-draft.ts
+    note: "bản nháp trên máy theo tài khoản"
+  - kind: file
+    ref: apps/web/src/features/support/hooks/use-support-chat.ts
+    note: "hook ghép đọc trực tiếp, gửi, thử lại, nháp, mốc đã xem có debounce"
+  - kind: test
+    ref: apps/web/src/features/support/hooks/use-support-chat.test.tsx
+    note: "gửi, thử lại cùng id, offline không xếp hàng, nháp, nạp tin cũ, mốc đã xem"
+  - kind: test
+    ref: apps/web/src/features/support/domain/support-chat.test.ts
+    note: "bản chép tin, luật gửi, phân loại lỗi"
+  - kind: test
+    ref: apps/web/src/features/support/data/support-repository.test.ts
+    note: "SQLite thật với schema client"
+
+- id: WBS-SUP-UI-001
+  package: WBS-SUP-UI-P03
+  title: "Màn chat của người học trong Trợ giúp"
+  description: "Người học đọc lịch sử, soạn và gửi tin cho đội hỗ trợ, xem trạng thái tin và cuộc, dùng được cả khi offline (chỉ đọc và nháp). Tham chiếu docs/product/features/support-chat.md: C10, §9, AC-S11, AC-S12."
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/product/features/support-chat.md
+  objective: "Người học đọc lịch sử, soạn và gửi tin cho đội hỗ trợ, xem trạng thái tin và cuộc, dùng được cả khi offline (chỉ đọc và nháp)."
+  scope:
+    in:
+    - "Lối vào ở /help, route /help/chat, các state đã đăng ký (SCR-C-SUPPORT-CHAT)"
+    - "Component official của shadcn: MessageScroller, Message, Bubble, Marker, InputGroup, Textarea, Empty, Skeleton, Alert"
+    - "Bàn phím ảo (dvh, visualViewport cho iOS), role=log, trạng thái bằng chữ"
+    out:
+    - "Admin"
+    - "Ảnh đính kèm"
+    - "Push"
+  deliverables:
+  - "Code + test"
+  - "Ảnh 360 px và Full HD, sáng và tối"
+  depends_on:
+  - "WBS-SUP-DATA-001"
+  - "WBS-SUP-BE-002"
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: L
+  acceptance:
+  - "AC-S11, AC-S12 có bằng chứng ảnh đã xem"
+  - "Chạy đủ quy trình studybloom-design (concept, cổng chất lượng) với lệch có chủ đích: chỉ shadcn, không tra Lucian (C10)"
+  test_scenarios:
+  - kind: positive
+    scenario: "Gửi tin, thấy Đang gửi rồi Đã gửi."
+  - kind: negative
+    scenario: "Offline: nút Gửi khoá kèm lời giải thích, nháp giữ."
+  - kind: edge
+    scenario: "Bị chặn, cuộc đã đóng, chức năng tắt."
+  status: PARTIAL
+  notes: "Giai đoạn 16.3. Chủ dự án chọn M1 (điện thoại) và D2 (máy tính) ngày 2026-11-25; màn thật đã dựng ở features/support (route /help/chat, nút LifeBuoy trên app bar, chấm khi có trả lời chưa đọc), ảnh kiểm trong lab ?real=1 và axe sạch ở phần của màn. Còn: chạy thật với backend đã triển khai, thứ tự Tab, trình đọc màn hình, bàn phím ảo iOS, duyệt UX gate; đã nối clearSupportDraft vào đăng xuất và câu support.reply_hint vào màn chat của chủ dự án; e2e đang tắt."
+  evidence:
+  - kind: doc
+    ref: docs/archive/ui-redesign/explorations/support-chat/DECISION.md
+    note: "các hướng, đề xuất, câu hỏi cho chủ dự án"
+  - kind: doc
+    ref: docs/archive/ui-redesign/explorations/support-chat/QUALITY.md
+    note: "điểm, lỗi, bằng chứng responsive"
+  - kind: file
+    ref: apps/web/src/app/dev/redesign-lab/support-chat-lab.tsx
+    note: "sáu hướng trong shell thật"
+  - kind: file
+    ref: apps/web/src/features/support/ui/support-chat-phone.tsx
+    note: "M1 điện thoại (cùng support-chat-desktop.tsx, support-thread.tsx, support-composer.tsx)"
+  - kind: test
+    ref: apps/web/src/features/support/ui/support-thread.test.tsx
+    note: "thread, trạng thái tin, thử lại và xoá"
+
+- id: WBS-SUP-QA-002
+  package: WBS-SUP-QA-P03
+  title: "Kiểm chứng 16.3: màn chat của người học"
+  description: "Chứng minh màn chat chạy đúng trên trình duyệt thật và điện thoại. Tham chiếu docs/product/features/support-chat.md: AC-S11, AC-S12."
+  workstream: QA
+  features: []
+  trace:
+    specs:
+    - docs/product/features/support-chat.md
+  objective: "Chứng minh màn chat chạy đúng trên trình duyệt thật và điện thoại."
+  scope:
+    in:
+    - "Tương tác thật ở 360 px và Full HD, offline, bàn phím ảo, axe, VoiceOver hoặc TalkBack"
+    out:
+    - "Admin"
+  deliverables:
+  - "Báo cáo + ảnh"
+  depends_on:
+  - "WBS-SUP-UI-001"
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: M
+  acceptance:
+  - "AC-S11, AC-S12 có bằng chứng"
+  - "Báo cáo ghi rõ phần chưa kiểm (iOS thật, trình đọc màn hình)"
+  test_scenarios:
+  - kind: positive
+    scenario: "Luồng gửi và nhận trên hai tài khoản."
+  - kind: negative
+    scenario: "Thiếu kiểm trên thiết bị thật: ghi rõ chưa kiểm."
+  status: NOT_STARTED
+  notes: "Giai đoạn 16.3."
+- id: WBS-SUP-BE-003
+  package: WBS-SUP-BE-P04
+  title: "Realtime Broadcast cho hộp thư admin"
+  description: "Màn admin nhận tín hiệu có tin mới trong khoảng 1 giây mà không lộ nội dung. Tham chiếu docs/product/features/support-chat.md: SUP-10, SUP-17, §7.3, C12, C14, AC-S08, AC-S09."
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/support-chat.md
+  objective: "Màn admin nhận tín hiệu có tin mới trong khoảng 1 giây mà không lộ nội dung."
+  scope:
+    in:
+    - "Trigger gọi realtime.send tới support:inbox (kênh riêng tư), payload chỉ có id, bắt lỗi để không làm hỏng việc lưu tin"
+    - "Chính sách RLS trên realtime.messages: chỉ admin, super_admin nghe và Presence; bật private-only (việc của chủ dự án ở dashboard)"
+    out:
+    - "Giao diện"
+  deliverables:
+  - "Migration + test SQL"
+  depends_on:
+  - "WBS-SUP-BE-001"
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: M
+  acceptance:
+  - "AC-S08, AC-S09 có test"
+  test_scenarios:
+  - kind: positive
+    scenario: "Tin mới phát một sự kiện chỉ có id tới nhân viên."
+  - kind: negative
+    scenario: "Người không phải nhân viên không nghe được kênh."
+  - kind: edge
+    scenario: "realtime.send lỗi: tin vẫn được lưu."
+  status: VERIFIED_DONE
+  notes: "Giai đoạn 16.4. Kiểm trên vai trò và Realtime giả lập (supabase/tests/sql/support/stub-supabase.sql: realtime.messages, realtime.topic(), realtime.send()); chưa kiểm trên Realtime thật của Supabase: chính sách dùng realtime.topic() theo tài liệu Supabase. Việc của chủ dự án: bật Realtime cho dự án và bật \"private-only\" trong cài đặt Realtime (C14). Đã thử đột biến: bỏ điều kiện nhân viên khỏi chính sách thì test fail."
+  evidence:
+  - kind: file
+    ref: supabase/migrations/20261125120000_create_fc_support_broadcast_inbox_trigger.sql
+    note: "hàm trigger gửi tín hiệu chỉ có id, bắt lỗi để không làm hỏng việc lưu tin"
+  - kind: file
+    ref: supabase/migrations/20261125120100_add_support_realtime_triggers_and_policies.sql
+    note: "hai trigger và chính sách realtime.messages cho nhân viên"
+  - kind: test
+    ref: supabase/tests/sql/support-realtime.test.sql
+    note: "AC-S08: payload không có chữ; AC-S09: Realtime hỏng vẫn lưu tin; chỉ nhân viên nghe và gửi"
+
+- id: WBS-SUP-UI-002
+  package: WBS-SUP-UI-P04
+  title: "Hộp thư admin và màn cuộc trò chuyện"
+  description: "Admin xem hộp thư chung, trả lời, đóng hoặc mở lại, thấy ai khác đang xem, và mở cuộc từ trang chi tiết người dùng. Tham chiếu docs/product/features/support-chat.md: §9, C11, C12, AC-S10..AC-S12."
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/product/features/support-chat.md
+  objective: "Admin xem hộp thư chung, trả lời, đóng hoặc mở lại, thấy ai khác đang xem, và mở cuộc từ trang chi tiết người dùng."
+  scope:
+    in:
+    - "SCR-A-SUPPORT-INBOX, SCR-A-SUPPORT-CONVERSATION, mục menu Hỗ trợ, nút Nhắn tin ở SCR-A-USER, dòng hàng đợi ở Tổng quan"
+    - "Nhận Broadcast, hỏi lại 30 s khi kênh chưa sẵn sàng; khoá trả lời khi offline"
+    out:
+    - "Ẩn tin và chặn (16.5)"
+  deliverables:
+  - "Code + test"
+  - "Ảnh 360 px và Full HD"
+  depends_on:
+  - "WBS-SUP-BE-001"
+  - "WBS-SUP-BE-003"
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: L
+  acceptance:
+  - "AC-S10 (đo độ trễ), AC-S11 (admin), AC-S12 có bằng chứng"
+  test_scenarios:
+  - kind: positive
+    scenario: "Tin của người dùng hiện ở màn admin đang mở."
+  - kind: negative
+    scenario: "Mất Broadcast: tự chuyển sang hỏi lại."
+  - kind: edge
+    scenario: "Hai admin cùng mở một cuộc: báo đang xem."
+  status: PARTIAL
+  notes: "Giai đoạn 16.4. Chủ dự án chọn M1 + D1 (2026-11-25); màn thật ở features/support (route /admin/support, cuộc mở bằng ?c=<id>, mục menu Hỗ trợ dưới Người dùng cho admin và super_admin): hộp thư (tìm, lọc, chưa đọc, tải thêm), nhận Broadcast và hỏi lại 30 giây khi kênh mất, cuộc trò chuyện (trả lời khoá khi offline, giữ id khi thử lại, đóng/mở lại, đã đọc, ai đang xem qua Presence). Ảnh kiểm trong lab ?real=1, axe sạch ở phần của màn. Cũng đã có: mục \"Nhắn tin\" trong menu của chi tiết người dùng (mở /admin/support?u=<id>, gửi tin đầu) và dòng hàng đợi \"tin nhắn chờ trả lời\" ở Tổng quan (support_waiting). Còn: kiểm trên Realtime thật (chủ dự án bật Realtime và private-only), đo độ trễ (QA-003), thứ tự Tab, duyệt UX gate."
+  evidence:
+  - kind: doc
+    ref: docs/archive/ui-redesign/explorations/support-admin/DECISION.md
+    note: "các hướng, đề xuất, câu hỏi"
+  - kind: doc
+    ref: docs/archive/ui-redesign/explorations/support-admin/QUALITY.md
+    note: "điểm, lỗi, bằng chứng responsive"
+  - kind: file
+    ref: apps/web/src/app/dev/redesign-lab/support-admin-lab.tsx
+    note: "sáu hướng trong shell quản trị thật"
+  - kind: file
+    ref: apps/web/src/features/support/screens/support-admin-screen.tsx
+    note: "M1 hai trang trên điện thoại, D1 hai khung trên máy tính"
+  - kind: test
+    ref: apps/web/src/features/support/ui/support-admin-conversation.test.tsx
+    note: "trả lời, khoá khi offline, đang xem, bị chặn"
+  - kind: test
+    ref: apps/web/src/features/support/hooks/use-support-inbox.test.tsx
+    note: "tải, hỏi lại 30 giây, tìm kiếm, bản đọc chậm không đè bản mới"
+
+- id: WBS-SUP-QA-003
+  package: WBS-SUP-QA-P04
+  title: "Kiểm chứng 16.4 và đo độ trễ thật"
+  description: "Đo độ trễ PowerSync và Broadcast ở môi trường thật và đối chiếu mục tiêu §6.3. Tham chiếu docs/product/features/support-chat.md: §6.3, §6.4, AC-S10."
+  workstream: QA
+  features: []
+  trace:
+    specs:
+    - docs/product/features/support-chat.md
+  objective: "Đo độ trễ PowerSync và Broadcast ở môi trường thật và đối chiếu mục tiêu §6.3."
+  scope:
+    in:
+    - "50 lần thử mỗi chiều, báo cáo p50 và p95"
+    - "Kiểm hai tài khoản người dùng và admin"
+    out:
+    - "Push"
+  deliverables:
+  - "Báo cáo số đo"
+  depends_on:
+  - "WBS-SUP-UI-002"
+  - "EXT-POWERSYNC-INSTANCE"
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: M
+  acceptance:
+  - "AC-S10 có số đo hoặc quyết định ở §6.4"
+  test_scenarios:
+  - kind: positive
+    scenario: "p95 người dùng → admin ≤ 3 s, admin → người dùng ≤ 5 s."
+  - kind: negative
+    scenario: "Vượt mục tiêu: ghi quyết định thêm Broadcast cho màn người dùng (§6.4 điểm 2)."
+  status: NOT_STARTED
+  notes: "Giai đoạn 16.4. Cần instance PowerSync thật."
+- id: WBS-SUP-BE-004
+  package: WBS-SUP-BE-P05
+  title: "Ẩn tin, chặn gửi, audit, tự đóng và dọn"
+  description: "Nhân viên ẩn tin và chặn người dùng có lý do và audit; cuộc tự đóng và bị dọn đúng thời hạn. Tham chiếu docs/product/features/support-chat.md: SUP-11, SUP-14, §4.4, §4.5, AC-S07."
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/support-chat.md
+  objective: "Nhân viên ẩn tin và chặn người dùng có lý do và audit; cuộc tự đóng và bị dọn đúng thời hạn."
+  scope:
+    in:
+    - "fc_support_hide_message, fc_support_block_user, ghi admin_audit_logs (support.message_hidden, support.user_blocked) không chứa nội dung tin"
+    - "fc_support_purge: tự đóng sau 7 ngày chờ người dùng, xoá sau 365 ngày kể từ khi đóng; lên lịch pg_cron (EXT-SUPABASE-PG-CRON)"
+    out:
+    - "Giao diện"
+  deliverables:
+  - "Migration + test SQL"
+  depends_on:
+  - "WBS-SUP-BE-001"
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: M
+  acceptance:
+  - "AC-S07 (ẩn tin, chặn, audit không chứa chữ của tin), AC-S08 (audit không chứa chữ) có test"
+  test_scenarios:
+  - kind: positive
+    scenario: "Chặn có thời hạn hết hạn thì gửi lại được."
+  - kind: negative
+    scenario: "Audit không chứa nội dung tin."
+  - kind: edge
+    scenario: "Chưa bật pg_cron: tự đóng khi mở cuộc."
+  status: VERIFIED_DONE
+  notes: "Giai đoạn 16.5. Lịch pg_cron (20261125130300) chỉ chạy khi pg_cron bật (EXT-SUPABASE-PG-CRON, việc của chủ dự án): môi trường test không có pg_cron nên chỉ kiểm hàm fc_support_purge_conversations, chưa kiểm lịch. Mở khoá chặn bằng fc_support_block_user(p_until = null). Chưa kiểm trên Supabase thật."
+  evidence:
+  - kind: file
+    ref: supabase/migrations/20261125130000_create_fc_support_hide_message.sql
+    note: "ẩn tin có lý do và audit"
+  - kind: file
+    ref: supabase/migrations/20261125130100_create_fc_support_block_user.sql
+    note: "chặn có thời hạn hoặc vĩnh viễn, mở chặn, audit"
+  - kind: file
+    ref: supabase/migrations/20261125130200_create_fc_support_purge_conversations.sql
+    note: "tự đóng sau 7 ngày chờ, xoá sau 365 ngày"
+  - kind: file
+    ref: supabase/migrations/20261125130300_schedule_support_cron_job.sql
+    note: "lịch hằng ngày khi có pg_cron"
+  - kind: test
+    ref: supabase/tests/sql/support-moderation.test.sql
+    note: "ẩn, chặn, mở chặn, tự đóng, xoá theo thời hạn"
+
+- id: WBS-SUP-UI-003
+  package: WBS-SUP-UI-P05
+  title: "Hộp thoại ẩn tin và chặn người dùng"
+  description: "Nhân viên ẩn tin và chặn người dùng qua hộp thoại có lý do bắt buộc. Tham chiếu docs/product/features/support-chat.md: §4.5, C7, AC-S07."
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/product/features/support-chat.md
+  objective: "Nhân viên ẩn tin và chặn người dùng qua hộp thoại có lý do bắt buộc."
+  scope:
+    in:
+    - "SCR-A-SUPPORT-HIDE-MESSAGE, SCR-A-SUPPORT-BLOCK-USER bằng ConfirmDialog official"
+    - "Hiển thị tin bị ẩn và nhãn người dùng bị chặn"
+    out:
+    - "Quản lý hàng loạt"
+  deliverables:
+  - "Code + test"
+  depends_on:
+  - "WBS-SUP-BE-004"
+  - "WBS-SUP-UI-002"
+  parallel:
+    eligible: true
+  priority: P2
+  complexity: M
+  acceptance:
+  - "AC-S07 có bằng chứng giao diện"
+  test_scenarios:
+  - kind: positive
+    scenario: "Ẩn tin: người dùng thấy nhãn Đã bị ẩn trên tin của mình."
+  - kind: negative
+    scenario: "Thiếu lý do: nút xác nhận khoá."
+  status: NOT_STARTED
+  notes: "Giai đoạn 16.5."
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/support/ui/support-admin-dialogs.tsx
+    note: "HideMessageDialog, BlockUserDialog, UnblockUserDialog"
+  - kind: test
+    ref: apps/web/src/features/support/ui/support-admin-dialogs.test.tsx
+    note: "nút xác nhận khoá khi thiếu lý do, thời hạn được chọn"
+
+- id: WBS-SUP-BE-005
+  package: WBS-SUP-BE-P06
+  title: "P1: đang gõ, ảnh, người dùng tự đóng, mẫu trả lời nhanh"
+  description: "Các bổ sung sau đợt đầu của chat hỗ trợ. Tham chiếu docs/product/features/support-chat.md: §12 bước C6, C8, Q3, Q5."
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/support-chat.md
+  objective: "Các bổ sung sau đợt đầu của chat hỗ trợ."
+  scope:
+    in:
+    - "Đang gõ (Broadcast thuần), ảnh qua Edge Function media (không gian support), người dùng tự đóng, mẫu trả lời nhanh, chủ đề lượt hỏi"
+    out:
+    - "Chat giáo viên và học viên (tài liệu riêng)"
+  deliverables:
+  - "Chưa lên kế hoạch"
+  depends_on:
+  - "WBS-SUP-QA-003"
+  parallel:
+    eligible: true
+  priority: P3
+  complexity: L
+  acceptance:
+  - "Chủ dự án duyệt từng mục trước khi làm"
+  test_scenarios:
+  - kind: positive
+    scenario: "Mỗi mục có tiêu chí riêng khi được duyệt."
+  - kind: negative
+    scenario: "Chưa được duyệt: không làm."
+  status: DEFERRED
+  notes: "Giai đoạn 14.6. Ảnh đính kèm để sau theo Q5; chat giáo viên và học viên là tài liệu riêng (Q3)."
+- id: WBS-SUP-BE-006
+  package: WBS-SUP-BE-P07
+  title: "Push khi app đóng: FCM cho Android và Web Push"
+  description: "Người dùng nhận thông báo \"Đội hỗ trợ đã trả lời bạn\" khi app đóng, không kèm nội dung tin. Tham chiếu docs/product/features/support-chat.md: C15, Q7, §15.5."
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/support-chat.md
+  objective: "Người dùng nhận thông báo \"Đội hỗ trợ đã trả lời bạn\" khi app đóng, không kèm nội dung tin."
+  scope:
+    in:
+    - "Bảng đăng ký push theo thiết bị (android_fcm, web_push), gỡ khi đăng xuất hoặc FCM UNREGISTERED hoặc HTTP 404/410"
+    - "Edge Function gửi FCM HTTP v1 (service account) và Web Push (VAPID); plugin @capacitor/push-notifications; xin quyền khi người dùng bấm (Android 13+ POST_NOTIFICATIONS)"
+    - "Bấm thông báo mở màn chat"
+    out:
+    - "APNs cho app iOS native (hoãn, phí Apple Developer)"
+    - "E-mail qua nhà cung cấp ngoài"
+  deliverables:
+  - "Migration + Edge Function + code + test"
+  depends_on:
+  - "WBS-SUP-UI-001"
+  - "EXT-ANDROID-DEVICE"
+  parallel:
+    eligible: true
+  priority: P2
+  complexity: L
+  acceptance:
+  - "Chủ dự án tạo dự án Firebase, thêm google-services.json, đặt secret FCM và VAPID"
+  - "Push không chứa nội dung tin (SUP-10)"
+  test_scenarios:
+  - kind: positive
+    scenario: "Trả lời tạo push tới thiết bị Android đã bật."
+  - kind: negative
+    scenario: "Người dùng chưa bật hoặc đã đăng xuất: không push."
+  - kind: edge
+    scenario: "Token hết hạn: gỡ đăng ký."
+  status: PARTIAL
+  notes: "Hạ tầng push do PR 500 (N8, chủ dự án) lo: bảng push_devices, hai RPC đăng ký, Edge Function push (FCM và Web Push), plugin Capacitor. Phía chat hỗ trợ đã nối: nút Bật thông báo ở màn chat (chỉ khi quyền chưa được hỏi, máy đã cho phép thì tự đăng ký lại), bấm thông báo mở /help/chat, support.reply nằm trong PUSH_MESSAGES. Ngày 2026-11-26 đã áp migration push_devices và deploy function push lên Supabase production (đủ 5 secret, gọi không khóa trả 401). Webhook nằm trong database (trigger + pg_net, migration 20261126020000, đã áp lên production). Còn: đặt secret push_webhook_secret vào Vault (chủ dự án, cùng giá trị PUSH_WEBHOOK_SECRET), thử trên máy Android thật (EXT-ANDROID-DEVICE), APNs hoãn."
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/support/ui/support-push-offer.tsx
+    note: "nút Bật thông báo ở màn chat"
+  - kind: test
+    ref: apps/web/src/features/support/hooks/use-support-push.test.tsx
+    note: "chỉ hỏi quyền khi bấm, máy đã cho phép thì tự đăng ký lại, lỗi giữ lời mời"
+  - kind: file
+    ref: supabase/functions/push/core/messages.ts
+    note: "support.reply được push với câu cố định (hạ tầng PR 500)"

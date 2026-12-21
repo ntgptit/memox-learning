@@ -1,0 +1,9 @@
+tables|82
+routines|365
+routines_secdef|310
+triggers|74
+policies|27
+rls_off_tables|0
+indexes|239
+publication_tables|42
+views|0

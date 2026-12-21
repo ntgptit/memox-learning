@@ -1,0 +1,5247 @@
+# Canonical actions inventory (source of truth). Schema and rules: docs/screens/README.md.
+schema_version: 1
+actions:
+- id: ACT-S-ROOT-REDIRECT-REDIRECT
+  screen: SCR-S-ROOT-REDIRECT
+  action: Route to the right site
+  expected: Lands on /login, /study or /admin per rules
+  priority: primary
+  kind: navigation
+- id: ACT-S-SITE-CHOICE-LEARNER
+  screen: SCR-S-SITE-CHOICE
+  action: Choose learner site
+  expected: Navigate to /study
+  priority: primary
+  kind: navigation
+- id: ACT-S-SITE-CHOICE-ADMIN
+  screen: SCR-S-SITE-CHOICE
+  action: Choose admin site
+  expected: Navigate to /admin
+  priority: primary
+  kind: navigation
+- id: ACT-S-SITE-CHOICE-REMEMBER
+  screen: SCR-S-SITE-CHOICE
+  action: Toggle remember choice
+  expected: Choice stored in user_metadata.default_site
+  priority: secondary
+  kind: form
+- id: ACT-S-LOGIN-SUBMIT
+  screen: SCR-S-LOGIN
+  action: Sign in
+  expected: Session created, redirect to ?next or /
+  priority: primary
+  kind: form
+- id: ACT-S-LOGIN-TO-REGISTER
+  screen: SCR-S-LOGIN
+  action: Go to sign up
+  expected: /register keeps next
+  priority: secondary
+  kind: navigation
+- id: ACT-S-LOGIN-TO-FORGOT
+  screen: SCR-S-LOGIN
+  action: Forgot password
+  expected: /forgot-password
+  priority: secondary
+  kind: navigation
+- id: ACT-S-LOGIN-GOOGLE
+  screen: SCR-S-LOGIN
+  action: Continue with Google
+  expected: Redirect to Google; back through /auth/callback to ?next or /. An existing account with the same confirmed email is the same account; the Google name and picture fill only what the account lacks
+  priority: secondary
+  kind: navigation
+- id: ACT-S-LOGIN-ENTER
+  screen: SCR-S-LOGIN
+  action: Submit with Enter
+  expected: Same as Sign in
+  priority: secondary
+  kind: keyboard
+- id: ACT-S-REGISTER-SUBMIT
+  screen: SCR-S-REGISTER
+  action: Create account
+  expected: Account created; check-email state
+  priority: primary
+  kind: form
+- id: ACT-S-REGISTER-TO-LOGIN
+  screen: SCR-S-REGISTER
+  action: Go to sign in
+  expected: /login
+  priority: secondary
+  kind: navigation
+- id: ACT-S-REGISTER-GOOGLE
+  screen: SCR-S-REGISTER
+  action: Continue with Google
+  expected: Same as ACT-S-LOGIN-GOOGLE; no check-email step
+  priority: secondary
+  kind: navigation
+- id: ACT-S-REGISTER-DIFFERENT-EMAIL
+  screen: SCR-S-REGISTER
+  action: Use a different email
+  expected: Back to the form, cleared
+  priority: secondary
+  kind: form
+- id: ACT-S-FORGOT-SUBMIT
+  screen: SCR-S-FORGOT
+  action: Send reset link
+  expected: Mail requested; sent state
+  priority: primary
+  kind: form
+- id: ACT-S-FORGOT-RESEND
+  screen: SCR-S-FORGOT
+  action: Resend after countdown
+  expected: Mail requested again; toast auth.forgot.resent
+  priority: secondary
+  kind: form
+- id: ACT-S-FORGOT-BACK
+  screen: SCR-S-FORGOT
+  action: Back to sign in
+  expected: /login
+  priority: secondary
+  kind: navigation
+- id: ACT-S-RESET-SUBMIT
+  screen: SCR-S-RESET
+  action: Save new password
+  expected: Password updated, signed in
+  priority: primary
+  kind: form
+- id: ACT-S-RESET-REQUEST-NEW
+  screen: SCR-S-RESET
+  action: Request a new link
+  expected: /forgot-password
+  priority: secondary
+  kind: navigation
+- id: ACT-S-AUTH-CALLBACK-COMPLETE
+  screen: SCR-S-AUTH-CALLBACK
+  action: Complete sign-in
+  expected: Redirect to next
+  priority: primary
+  kind: navigation
+- id: ACT-S-NOT-FOUND-HOME
+  screen: SCR-S-NOT-FOUND
+  action: Go home
+  expected: Navigate to /
+  priority: primary
+  kind: navigation
+- id: ACT-S-PWA-UPDATE-RELOAD
+  screen: SCR-S-PWA-UPDATE
+  action: Reload to update
+  expected: New build activated and page reloaded
+  priority: primary
+- id: ACT-S-PWA-UPDATE-DISMISS
+  screen: SCR-S-PWA-UPDATE
+  action: Dismiss
+  expected: Prompt hidden
+  priority: secondary
+- id: ACT-S-PWA-INSTALL-INSTALL
+  screen: SCR-S-PWA-INSTALL
+  action: Install
+  expected: Native install prompt
+  priority: primary
+- id: ACT-S-PWA-INSTALL-DISMISS
+  screen: SCR-S-PWA-INSTALL
+  action: Dismiss
+  expected: Hidden and remembered
+  priority: secondary
+- id: ACT-S-STALE-BUILD-RELOAD
+  screen: SCR-S-STALE-BUILD
+  action: Reload latest
+  expected: Page reloads on the latest build
+  priority: primary
+- id: ACT-C-SHELL-NAV
+  screen: SCR-C-SHELL
+  action: Switch section
+  expected: Navigate to /study, /decks, /teach, /stats, /settings; aria-current on active
+  priority: primary
+  kind: navigation
+- id: ACT-C-SHELL-SKIP
+  screen: SCR-C-SHELL
+  action: Skip to content
+  expected: 'Desktop only (md and up), learner and admin frames: the first Tab stop is a link, hidden until focused, that moves focus to the page''s main region (#main-content). None on a phone, in a Focus frame (study session, exam, trial) or on the admin phone bar (owner, 2026-12-02).'
+  priority: secondary
+  kind: keyboard
+- id: ACT-C-SHELL-COMMAND-PALETTE
+  screen: SCR-C-SHELL
+  action: Open command palette
+  expected: 'Cmd+K / Ctrl+K or desktop topbar search trigger opens quick search and actions dialog (ST-C-SHELL-COMMAND-PALETTE); filters decks, cards, exams, ebooks, stories, classes and quick actions (including jump to /ebooks) offline'
+  priority: secondary
+  kind: keyboard
+- id: ACT-C-SPEECH-PROBLEM-SETTINGS
+  screen: SCR-C-SPEECH-PROBLEM
+  action: Open audio settings
+  expected: Navigate to /settings/audio
+  priority: primary
+  kind: navigation
+- id: ACT-C-SPEECH-PROBLEM-CLOSE
+  screen: SCR-C-SPEECH-PROBLEM
+  action: Close
+  expected: Dialog closes
+  priority: secondary
+- id: ACT-C-HOME-NEXT
+  screen: SCR-C-HOME
+  action: Open next activity
+  expected: Navigates to learn/review/resume/exam/assignment target
+  priority: primary
+  kind: navigation
+- id: ACT-C-HOME-ALL
+  screen: SCR-C-HOME
+  action: See all today
+  expected: '/study/today (the "Hôm nay N trên M thẻ" pill of the top row below 1280; the glass card "Mục tiêu hôm nay" of the hero from 1280, M29 29.6)'
+  priority: secondary
+  kind: navigation
+- id: ACT-C-HOME-STREAK
+  screen: SCR-C-HOME
+  action: Open streak
+  expected: '/stats/streak (the streak cell of the Tiến độ tray, M29 29.6; was the top-row streak pill, M23 23.11)'
+  priority: secondary
+  kind: navigation
+- id: ACT-C-HOME-NEXT-PREVIOUS
+  screen: SCR-C-HOME
+  action: Show the previous thing to do
+  expected: 'Việc tiếp theo moves one slide back: the previous button, a swipe or drag towards the end side, or ← with focus inside the block; off on the first slide (M23 23.11)'
+  priority: secondary
+  kind: gesture
+- id: ACT-C-HOME-NEXT-FOLLOWING
+  screen: SCR-C-HOME
+  action: Show the next thing to do
+  expected: 'Việc tiếp theo moves one slide on: the "Việc sau" button, a swipe or drag towards the start side, or → with focus inside the block; off on the last slide (M23 23.11)'
+  priority: secondary
+  kind: gesture
+- id: ACT-C-HOME-EXAM
+  screen: SCR-C-HOME
+  action: Open exam area
+  expected: /exams ("Khu thi" of Luyện thi TOPIK, M23 23.12)
+  priority: secondary
+  kind: navigation
+- id: ACT-C-HOME-CLASSES
+  screen: SCR-C-HOME
+  action: Open the classes area
+  expected: '/classes ("Lớp học" of Lớp của tôi, M23 23.12)'
+  priority: secondary
+  kind: navigation
+- id: ACT-C-HOME-CLASS
+  screen: SCR-C-HOME
+  action: Open a class
+  expected: '/classes/$classId (a class ticket of Lớp của tôi, M23 23.12)'
+  priority: secondary
+  kind: navigation
+- id: ACT-C-HOME-JOIN
+  screen: SCR-C-HOME
+  action: Join a class with a code
+  expected: 'Opens SCR-C-JOIN-CLASS (?join=true): the dashed Vào lớp bằng mã slot after the class tickets (M29 29.6; was a row, M23 23.12)'
+  priority: secondary
+  kind: navigation
+- id: ACT-C-HOME-DECK
+  screen: SCR-C-HOME
+  action: Open a deck being studied
+  expected: '/decks/$deckId (a deck cover of Bộ thẻ đang học, M23 23.12)'
+  priority: secondary
+  kind: navigation
+- id: ACT-C-HOME-DECKS
+  screen: SCR-C-HOME
+  action: See all decks
+  expected: '/decks ("Tất cả bộ thẻ", M23 23.12)'
+  priority: secondary
+  kind: navigation
+- id: ACT-C-HOME-STORY
+  screen: SCR-C-HOME
+  action: Continue a story
+  expected: '/stories/$storyId/chapters/$chapterId, the chapter at the saved position (a cover of Đọc tiếp, M23 23.12)'
+  priority: secondary
+  kind: navigation
+- id: ACT-C-HOME-STORIES
+  screen: SCR-C-HOME
+  action: Open the stories area
+  expected: '/stories ("Truyện" of Đọc tiếp, M23 23.12)'
+  priority: secondary
+  kind: navigation
+- id: ACT-C-HOME-EBOOK
+  screen: SCR-C-HOME
+  action: Continue an ebook
+  expected: '/ebooks/$ebookId/chapters/$chapterId, the active chapter at the saved position (an ebook card of Đọc tiếp, WBS-B2-UI-03)'
+  priority: secondary
+  kind: navigation
+- id: ACT-C-HOME-EBOOKS
+  screen: SCR-C-HOME
+  action: Open the books area
+  expected: '/ebooks ("Sách" of Đọc tiếp when ebook reading progress exists, WBS-B2-UI-03)'
+  priority: secondary
+  kind: navigation
+- id: ACT-C-HOME-EXAM-RESUME
+  screen: SCR-C-HOME
+  action: Continue the running exam
+  expected: '/exams/attempts/$attemptId (Làm tiếp of Luyện thi TOPIK, M23 23.12)'
+  priority: secondary
+  kind: navigation
+- id: ACT-C-HOME-EXAM-START
+  screen: SCR-C-HOME
+  action: Start an exam never taken
+  expected: '/exams/$examId (Bắt đầu of Luyện thi TOPIK, M23 23.12)'
+  priority: secondary
+  kind: navigation
+- id: ACT-C-HOME-EXAM-HISTORY
+  screen: SCR-C-HOME
+  action: Open the exam history
+  expected: '/exams/history (Lịch sử thi row, M23 23.12)'
+  priority: secondary
+  kind: navigation
+- id: ACT-C-HOME-CURATED
+  screen: SCR-C-HOME
+  action: Open a curated deck
+  expected: '/curated/$deckId (Xem of Bộ thẻ mẫu, M23 23.12)'
+  priority: secondary
+  kind: navigation
+- id: ACT-C-HOME-LIBRARY
+  screen: SCR-C-HOME
+  action: Open the curated library
+  expected: '/curated ("Thư viện" of Bộ thẻ mẫu, M23 23.12)'
+  priority: secondary
+  kind: navigation
+- id: ACT-C-HOME-TOOL-SEARCH
+  screen: SCR-C-HOME
+  action: Find cards
+  expected: '/search (Công cụ, M23 23.12)'
+  priority: secondary
+  kind: navigation
+  lifecycle: DEPRECATED
+  reason: 'Bỏ khỏi Công cụ (chủ dự án 2026-12-11, review trang Học vòng 2, P8): trùng kính lúp ở thanh trên; ba nút xuống hàng lẻ trên điện thoại'
+- id: ACT-C-HOME-TOOL-IMPORT
+  screen: SCR-C-HOME
+  action: Import cards
+  expected: '/decks/import (header of Bộ thẻ đang học via ActionGroup, M30 Q30.2; was the "Thêm bộ thẻ" slot in M29 29.6 and Công cụ in M23 23.12)'
+  priority: secondary
+  kind: navigation
+- id: ACT-C-HOME-TOOL-CREATE
+  screen: SCR-C-HOME
+  action: Create a deck
+  expected: '/decks/new (header of Bộ thẻ đang học via ActionGroup when at least one studying deck exists, M30 Q30.2; left out while the empty decks block offers its own create; was the "Thêm bộ thẻ" slot in M29 29.6 and Công cụ in M23 23.12)'
+  priority: secondary
+  kind: navigation
+- id: ACT-C-HOME-DECK-QUICK
+  screen: SCR-C-HOME
+  action: Quick study a deck from its cover
+  expected: '/decks/$deckId/review when due cards exist or /decks/$deckId/learn when new cards exist (desktop hover/focus quick-action pill sibling to the deck cover link, M30 Q30.2)'
+  priority: secondary
+  kind: navigation
+- id: ACT-C-HOME-HERO-SPEAK
+  screen: SCR-C-HOME
+  action: Speak the preview card word on the hero stage
+  expected: 'Plays TTS audio for the preview card term in its language via the shared speech player (desktop xl+ hero card control, M30 Q30.1)'
+  priority: secondary
+- id: ACT-C-HOME-HERO-PEEK
+  screen: SCR-C-HOME
+  action: Peek at the preview card meaning on the hero stage
+  expected: 'Toggles the second-side meaning on the desktop xl+ hero preview card (hidden by default; resets when changing slide, M30 Q30.1)'
+  priority: secondary
+- id: ACT-C-HOME-STATS
+  screen: SCR-C-HOME
+  action: See progress
+  expected: '/stats (the learned cell and the 7-day cell of the Tiến độ tray, M29 29.6; was "Xem tiến độ" of Hoạt động, M23 23.12)'
+  priority: secondary
+  kind: navigation
+- id: ACT-C-JOIN-CLASS-SUBMIT
+  screen: SCR-C-JOIN-CLASS
+  action: Join with code
+  expected: Member added; navigate to class
+  priority: primary
+  kind: form
+- id: ACT-C-JOIN-CLASS-CANCEL
+  screen: SCR-C-JOIN-CLASS
+  action: Close
+  expected: Dialog closes
+  priority: secondary
+- id: ACT-C-TODAY-LEARN
+  screen: SCR-C-TODAY
+  action: Learn deck
+  expected: /decks/$id/learn
+  priority: primary
+  kind: navigation
+- id: ACT-C-TODAY-REVIEW
+  screen: SCR-C-TODAY
+  action: Review deck
+  expected: /decks/$id/review
+  priority: primary
+  kind: navigation
+- id: ACT-C-TODAY-REVIEW-ALL
+  screen: SCR-C-TODAY
+  action: Review all due cards
+  expected: /decks/review?first&second (the root of the pair with the most due cards)
+  priority: primary
+  kind: navigation
+- id: ACT-C-TODAY-LEARN-ALL
+  screen: SCR-C-TODAY
+  action: Learn all new cards
+  expected: /decks/learn?first&second (the root of the pair with the most new cards)
+  priority: secondary
+  kind: navigation
+- id: ACT-C-TODAY-STREAK
+  screen: SCR-C-TODAY
+  action: Open the streak
+  expected: /stats/streak
+  priority: secondary
+  kind: navigation
+- id: ACT-C-TODAY-BACK
+  screen: SCR-C-TODAY
+  action: Back (the "← Học" link on a computer, the top bar's ← on a phone)
+  expected: /study
+  priority: secondary
+  kind: navigation
+- id: ACT-C-TODAY-OPEN-DECK
+  screen: SCR-C-TODAY
+  action: Open deck details from a Today row
+  expected: /decks/$deckId
+  priority: secondary
+  kind: navigation
+- id: ACT-C-TODAY-DECKS
+  screen: SCR-C-TODAY
+  action: Open Decks when Today is empty
+  expected: /decks
+  priority: primary
+  kind: navigation
+- id: ACT-C-STREAK-PREV
+  screen: SCR-C-STREAK
+  action: Previous month
+  expected: Calendar shows previous month
+  priority: secondary
+- id: ACT-C-STREAK-NEXT
+  screen: SCR-C-STREAK
+  action: Next month
+  expected: Calendar shows next month (not beyond current)
+  priority: secondary
+- id: ACT-C-STREAK-SELECT-DAY
+  screen: SCR-C-STREAK
+  action: Select a day
+  expected: Day detail shown
+  priority: secondary
+- id: ACT-C-STREAK-KEYS
+  screen: SCR-C-STREAK
+  action: Arrow keys in grid
+  expected: Roving focus moves by day
+  priority: secondary
+  kind: keyboard
+- id: ACT-C-STREAK-BACK
+  screen: SCR-C-STREAK
+  action: Back (the "← Tiến độ" link on a computer, the top bar's ← on a phone)
+  expected: /stats
+  priority: secondary
+  kind: navigation
+- id: ACT-C-STREAK-TODAY
+  screen: SCR-C-STREAK
+  action: Jump back to current month and today
+  expected: Calendar jumps to the current month and selects today
+  priority: secondary
+- id: ACT-C-STREAK-STUDY-TODAY
+  screen: SCR-C-STREAK
+  action: Open Today from empty today detail
+  expected: /study/today
+  priority: primary
+  kind: navigation
+- id: ACT-C-DECK-LIST-OPEN
+  screen: SCR-C-DECK-LIST
+  action: Open deck
+  expected: 'Version D: a tap on the deck''s card opens /decks/$deckId'
+  priority: primary
+  kind: navigation
+- id: ACT-C-DECK-LIST-STUDY
+  screen: SCR-C-DECK-LIST
+  action: Study (summary button)
+  expected: Learn/review/resume by state
+  priority: primary
+  kind: navigation
+- id: ACT-C-DECK-LIST-ROW-STUDY
+  screen: SCR-C-DECK-LIST
+  action: Study a deck from its card
+  expected: 'Version D: the card''s quick action (Ôn N / Học / Tiếp tục) starts deckStudyAction of that deck in one tap'
+  priority: primary
+  kind: navigation
+- id: ACT-C-DECK-LIST-ROW-MENU
+  screen: SCR-C-DECK-LIST
+  action: Open deck "⋯" menu
+  expected: 'Version D: "⋯" opens the deck''s actions (SCR-C-DECK-LIST-DETAIL): bottom sheet on a phone, dropdown from md'
+  priority: secondary
+- id: ACT-C-DECK-LIST-HEADER-MENU
+  screen: SCR-C-DECK-LIST
+  action: Open ⋮ header menu
+  expected: Create/import/curated/select/sort
+  priority: secondary
+  status: N/A
+  reason: Replaced by the Add and List options menus.
+- id: ACT-C-DECK-LIST-SEARCH
+  screen: SCR-C-DECK-LIST
+  action: Search cards
+  expected: Inline search / /search?q
+  priority: secondary
+  kind: filter
+  status: N/A
+  reason: 'Since 2026-12-12 card search is only the top bar entry (box from 1280 px, icon below), which opens the same /search; the header button repeated it.'
+- id: ACT-C-DECK-LIST-FILTER-PAIR
+  screen: SCR-C-DECK-LIST
+  action: Filter by language pair
+  expected: List filtered
+  priority: secondary
+  kind: filter
+- id: ACT-C-DECK-LIST-SORT
+  screen: SCR-C-DECK-LIST
+  action: Sort decks
+  expected: 'Order changes; persisted. Version D (DECISION §16 #3): the line above the list ("⇅ Tên A → Z"), a radio menu; the only place to sort'
+  priority: secondary
+  kind: filter
+- id: ACT-C-DECK-LIST-SELECT
+  screen: SCR-C-DECK-LIST
+  action: Enter selection mode
+  expected: Selection state
+  priority: secondary
+- id: ACT-C-DECK-LIST-SELECT-ALL
+  screen: SCR-C-DECK-LIST
+  action: Select all / clear
+  expected: Selection updated
+  priority: secondary
+- id: ACT-C-DECK-LIST-BULK-HIDE
+  screen: SCR-C-DECK-LIST
+  action: Hide/show selected
+  expected: Toast deck.select.hidden/shown
+  priority: secondary
+- id: ACT-C-DECK-LIST-BULK-RELEARN
+  screen: SCR-C-DECK-LIST
+  action: Relearn selected
+  expected: Confirm then toast count
+  priority: secondary
+  kind: destructive
+- id: ACT-C-DECK-LIST-BULK-DELETE
+  screen: SCR-C-DECK-LIST
+  action: Delete selected
+  expected: Confirm then decks removed
+  priority: secondary
+  kind: destructive
+- id: ACT-C-DECK-LIST-CREATE
+  screen: SCR-C-DECK-LIST
+  action: Create deck
+  expected: /decks/new
+  priority: secondary
+  kind: navigation
+- id: ACT-C-DECK-LIST-IMPORT
+  screen: SCR-C-DECK-LIST
+  action: Import
+  expected: /decks/import
+  priority: secondary
+  kind: navigation
+- id: ACT-C-DECK-LIST-CURATED
+  screen: SCR-C-DECK-LIST
+  action: Curated decks
+  expected: /curated
+  priority: secondary
+  kind: navigation
+- id: ACT-C-DECK-MENU-EARLY
+  screen: SCR-C-DECK-MENU
+  action: Early review
+  expected: /decks/$id/review?mode=repeat_intermediate
+  priority: primary
+  kind: navigation
+- id: ACT-C-DECK-MENU-CHECK
+  screen: SCR-C-DECK-MENU
+  action: Check
+  expected: review?mode=check
+  priority: secondary
+  kind: navigation
+- id: ACT-C-DECK-MENU-SINGLE
+  screen: SCR-C-DECK-MENU
+  action: Single game
+  expected: review?mode=single_game
+  priority: secondary
+  kind: navigation
+- id: ACT-C-DECK-MENU-AUTOPLAY
+  screen: SCR-C-DECK-MENU
+  action: Auto play
+  expected: /decks/$id/auto-play
+  priority: secondary
+  kind: navigation
+- id: ACT-C-DECK-MENU-ADD-CARD
+  screen: SCR-C-DECK-MENU
+  action: Add card
+  expected: /decks/$id/cards/new
+  priority: secondary
+  kind: navigation
+- id: ACT-C-DECK-MENU-ADD-SUB
+  screen: SCR-C-DECK-MENU
+  action: New sub-deck
+  expected: /decks/new?parent=$id
+  priority: secondary
+  kind: navigation
+- id: ACT-C-DECK-MENU-SELECT-CARDS
+  screen: SCR-C-DECK-MENU
+  action: Select cards
+  expected: Deck page card selection mode
+  priority: secondary
+- id: ACT-C-DECK-MENU-EDIT
+  screen: SCR-C-DECK-MENU
+  action: Edit details
+  expected: /decks/$id/edit
+  priority: secondary
+  kind: navigation
+- id: ACT-C-DECK-MENU-COPY
+  screen: SCR-C-DECK-MENU
+  action: Copy deck
+  expected: Opens SCR-C-DECK-COPY
+  priority: secondary
+- id: ACT-C-DECK-MENU-RELEARN
+  screen: SCR-C-DECK-MENU
+  action: Learn again
+  expected: Opens SCR-C-DECK-RELEARN
+  priority: secondary
+- id: ACT-C-DECK-MENU-EXPORT-CSV
+  screen: SCR-C-DECK-MENU
+  action: Export CSV
+  expected: Opens SCR-C-DECK-EXPORT
+  priority: secondary
+- id: ACT-C-DECK-MENU-EXPORT-XLSX
+  screen: SCR-C-DECK-MENU
+  action: Export hierarchical Excel
+  expected: File downloaded; toast
+  priority: secondary
+- id: ACT-C-DECK-MENU-RESET
+  screen: SCR-C-DECK-MENU
+  action: Reset statistics
+  expected: Confirm then cards become new
+  priority: secondary
+  kind: destructive
+- id: ACT-C-DECK-MENU-DELETE
+  screen: SCR-C-DECK-MENU
+  action: Delete deck
+  expected: Confirm then deck tree removed; navigate up
+  priority: secondary
+  kind: destructive
+- id: ACT-C-DECK-MENU-ESC
+  screen: SCR-C-DECK-MENU
+  action: Close with Escape / swipe
+  expected: Menu closes, focus returns to trigger
+  priority: secondary
+  kind: keyboard
+- id: ACT-C-DECK-COPY-TARGET
+  screen: SCR-C-DECK-COPY
+  action: Choose target parent
+  expected: Target set (top level or deck)
+  priority: secondary
+  kind: form
+- id: ACT-C-DECK-COPY-CONFIRM
+  screen: SCR-C-DECK-COPY
+  action: Copy
+  expected: Copy created
+  priority: primary
+  kind: form
+- id: ACT-C-DECK-COPY-CANCEL
+  screen: SCR-C-DECK-COPY
+  action: Cancel
+  expected: Closes
+  priority: secondary
+- id: ACT-C-DECK-EXPORT-COLUMNS
+  screen: SCR-C-DECK-EXPORT
+  action: Choose columns
+  expected: Columns toggled
+  priority: secondary
+  kind: form
+- id: ACT-C-DECK-EXPORT-CONFIRM
+  screen: SCR-C-DECK-EXPORT
+  action: Export
+  expected: CSV downloaded
+  priority: primary
+  kind: form
+- id: ACT-C-DECK-EXPORT-CANCEL
+  screen: SCR-C-DECK-EXPORT
+  action: Cancel
+  expected: Closes
+  priority: secondary
+- id: ACT-C-DECK-RELEARN-CONFIRM
+  screen: SCR-C-DECK-RELEARN
+  action: Learn again
+  expected: Cards back to new
+  priority: primary
+  kind: destructive
+- id: ACT-C-DECK-RELEARN-CANCEL
+  screen: SCR-C-DECK-RELEARN
+  action: Cancel
+  expected: Closes
+  priority: secondary
+- id: ACT-C-ROOT-STUDY-PICKER-PICK
+  screen: SCR-C-ROOT-STUDY-PICKER
+  action: Pick language pair
+  expected: /decks/learn|review?first&second
+  priority: primary
+  kind: navigation
+  status: N/A
+  reason: Screen removed by the redesign.
+- id: ACT-C-ROOT-STUDY-PICKER-CANCEL
+  screen: SCR-C-ROOT-STUDY-PICKER
+  action: Close
+  expected: Closes
+  priority: secondary
+  status: N/A
+  reason: Screen removed by the redesign.
+- id: ACT-C-SESSION-RESUME-RESUME
+  screen: SCR-C-SESSION-RESUME
+  action: Resume
+  expected: Session continues from snapshot
+  priority: primary
+  kind: navigation
+- id: ACT-C-SESSION-RESUME-RESTART
+  screen: SCR-C-SESSION-RESUME
+  action: Start over
+  expected: Snapshot dropped, new session
+  priority: secondary
+- id: ACT-C-SESSION-RESUME-CANCEL
+  screen: SCR-C-SESSION-RESUME
+  action: Close
+  expected: Closes
+  priority: secondary
+- id: ACT-C-DECK-DETAIL-STUDY
+  screen: SCR-C-DECK-DETAIL
+  action: Study (summary button)
+  expected: Learn/review/resume
+  priority: primary
+  kind: navigation
+- id: ACT-C-DECK-DETAIL-BACK
+  screen: SCR-C-DECK-DETAIL
+  action: Back
+  expected: Parent deck or /decks
+  priority: secondary
+  kind: navigation
+- id: ACT-C-DECK-DETAIL-SEARCH
+  screen: SCR-C-DECK-DETAIL
+  action: Search in deck
+  expected: Top-bar field filters list in place
+  priority: secondary
+  kind: filter
+- id: ACT-C-DECK-DETAIL-MENU
+  screen: SCR-C-DECK-DETAIL
+  action: Open ⋮ menu
+  expected: SCR-C-DECK-MENU
+  priority: secondary
+- id: ACT-C-DECK-DETAIL-SORT
+  screen: SCR-C-DECK-DETAIL
+  action: Sort cards
+  expected: Order changes
+  priority: secondary
+  kind: filter
+- id: ACT-C-DECK-DETAIL-FILTER-STAGE
+  screen: SCR-C-DECK-DETAIL
+  action: Filter All/Due/New/Learned
+  expected: List filtered; count updated
+  priority: secondary
+  kind: filter
+- id: ACT-C-DECK-DETAIL-OPEN-CARD
+  screen: SCR-C-DECK-DETAIL
+  action: Open card
+  expected: /decks/$id/cards/$cardId
+  priority: secondary
+  kind: navigation
+- id: ACT-C-DECK-DETAIL-SPEAK
+  screen: SCR-C-DECK-DETAIL
+  action: Speak word
+  expected: TTS plays
+  priority: secondary
+- id: ACT-C-DECK-DETAIL-EXCLUDE
+  screen: SCR-C-DECK-DETAIL
+  action: Toggle exclude from review
+  expected: Card excluded/included
+  priority: secondary
+- id: ACT-C-DECK-DETAIL-OPEN-SUB
+  screen: SCR-C-DECK-DETAIL
+  action: Open sub-deck
+  expected: /decks/$subId
+  priority: secondary
+  kind: navigation
+- id: ACT-C-DECK-DETAIL-SUB-MENU
+  screen: SCR-C-DECK-DETAIL
+  action: Open a sub-deck's ⋯ menu
+  expected: 'Since 2026-12-12 each sub-deck tile has the same ⋯ menu as on the deck list (SCR-C-DECK-LIST-DETAIL): study step, copy, export, hide, relearn, reset, delete'
+  priority: secondary
+- id: ACT-C-DECK-DETAIL-SUB-FILTER
+  screen: SCR-C-DECK-DETAIL
+  action: Filter sub-decks All/Due/New/Learned
+  expected: 'Since 2026-12-12, from two sub-decks: the same state chips as the deck list (filter sheet on a phone), counted over the sub-decks; a filter with none says so'
+  priority: secondary
+  kind: filter
+- id: ACT-C-DECK-DETAIL-SUB-SORT
+  screen: SCR-C-DECK-DETAIL
+  action: Sort sub-decks
+  expected: 'Since 2026-12-12, from two sub-decks: the same order menu as the deck list, sharing its saved order (deck.list.sort)'
+  priority: secondary
+  kind: filter
+- id: ACT-C-DECK-DETAIL-BULK-MOVE
+  screen: SCR-C-DECK-DETAIL
+  action: Move selected cards
+  expected: SCR-C-CARD-TRANSFER (move)
+  priority: secondary
+- id: ACT-C-DECK-DETAIL-BULK-COPY
+  screen: SCR-C-DECK-DETAIL
+  action: Copy selected cards
+  expected: SCR-C-CARD-TRANSFER (copy)
+  priority: secondary
+- id: ACT-C-DECK-DETAIL-BULK-RELEARN
+  screen: SCR-C-DECK-DETAIL
+  action: Relearn selected
+  expected: Confirm then reset to new
+  priority: secondary
+  kind: destructive
+- id: ACT-C-DECK-DETAIL-BULK-DELETE
+  screen: SCR-C-DECK-DETAIL
+  action: Delete selected
+  expected: Confirm then removed
+  priority: secondary
+  kind: destructive
+- id: ACT-C-CARD-TRANSFER-TARGET
+  screen: SCR-C-CARD-TRANSFER
+  action: Choose target deck
+  expected: Target selected
+  priority: secondary
+  kind: form
+- id: ACT-C-CARD-TRANSFER-CONFIRM
+  screen: SCR-C-CARD-TRANSFER
+  action: Move / Copy
+  expected: Cards transferred
+  priority: primary
+  kind: form
+- id: ACT-C-CARD-TRANSFER-CANCEL
+  screen: SCR-C-CARD-TRANSFER
+  action: Cancel
+  expected: Closes
+  priority: secondary
+- id: ACT-C-DECK-CREATE-SUBMIT
+  screen: SCR-C-DECK-CREATE
+  action: Create
+  expected: Deck created; navigate to it
+  priority: primary
+  kind: form
+- id: ACT-C-DECK-CREATE-SWAP
+  screen: SCR-C-DECK-CREATE
+  action: Swap languages
+  expected: First/second swapped
+  priority: secondary
+  kind: form
+- id: ACT-C-DECK-CREATE-DETAILS
+  screen: SCR-C-DECK-CREATE
+  action: Toggle details
+  expected: Author/place/link/note shown
+  priority: secondary
+- id: ACT-C-DECK-CREATE-BACK
+  screen: SCR-C-DECK-CREATE
+  action: Back
+  expected: Leave (guarded)
+  priority: secondary
+  kind: navigation
+- id: ACT-C-DECK-CREATE-PICTURE
+  screen: SCR-C-DECK-CREATE
+  action: Choose a picture
+  expected: The cover preview shows it; saved with the deck (decks.illustration_key, ADR 0009); Default keeps the picture of the deck id
+  priority: secondary
+  kind: form
+- id: ACT-C-DECK-EDIT-SUBMIT
+  screen: SCR-C-DECK-EDIT
+  action: Save
+  expected: Deck updated; back
+  priority: primary
+  kind: form
+- id: ACT-C-DECK-EDIT-SWAP
+  screen: SCR-C-DECK-EDIT
+  action: Swap languages
+  expected: Swapped
+  priority: secondary
+  kind: form
+- id: ACT-C-DECK-EDIT-BACK
+  screen: SCR-C-DECK-EDIT
+  action: Back
+  expected: Leave (guarded)
+  priority: secondary
+  kind: navigation
+- id: ACT-C-DECK-EDIT-PICTURE
+  screen: SCR-C-DECK-EDIT
+  action: Choose a picture
+  expected: The cover preview shows it; saved with the deck (decks.illustration_key, ADR 0009); Default goes back to the picture of the deck id
+  priority: secondary
+  kind: form
+- id: ACT-C-UNSAVED-GUARD-DISCARD
+  screen: SCR-C-UNSAVED-GUARD
+  action: Discard
+  expected: Navigation proceeds
+  priority: primary
+  kind: destructive
+- id: ACT-C-UNSAVED-GUARD-STAY
+  screen: SCR-C-UNSAVED-GUARD
+  action: Keep editing
+  expected: Navigation cancelled
+  priority: secondary
+- id: ACT-C-CARD-NEW-ADD
+  screen: SCR-C-CARD-NEW
+  action: Add
+  expected: Card saved; form reset
+  priority: primary
+  kind: form
+- id: ACT-C-CARD-NEW-SHORTCUT
+  screen: SCR-C-CARD-NEW
+  action: Ctrl/Cmd+Enter
+  expected: Same as Add
+  priority: secondary
+  kind: keyboard
+- id: ACT-C-CARD-NEW-BACK
+  screen: SCR-C-CARD-NEW
+  action: Back
+  expected: Leave (guarded)
+  priority: secondary
+  kind: navigation
+- id: ACT-C-CARD-EDIT-SAVE
+  screen: SCR-C-CARD-EDIT
+  action: Save
+  expected: Card updated
+  priority: primary
+  kind: form
+- id: ACT-C-CARD-EDIT-MENU
+  screen: SCR-C-CARD-EDIT
+  action: Open card menu
+  expected: Delete / exclude / move / relearn
+  priority: secondary
+- id: ACT-C-CARD-EDIT-EXCLUDE
+  screen: SCR-C-CARD-EDIT
+  action: Exclude from review
+  expected: Toggled
+  priority: secondary
+- id: ACT-C-CARD-EDIT-MOVE
+  screen: SCR-C-CARD-EDIT
+  action: Move to deck
+  expected: SCR-C-CARD-MOVE
+  priority: secondary
+- id: ACT-C-CARD-EDIT-RELEARN
+  screen: SCR-C-CARD-EDIT
+  action: Learn again
+  expected: SCR-C-CARD-RELEARN
+  priority: secondary
+- id: ACT-C-CARD-EDIT-DELETE
+  screen: SCR-C-CARD-EDIT
+  action: Delete card
+  expected: Confirm then deleted; back
+  priority: secondary
+  kind: destructive
+- id: ACT-C-CARD-EDIT-BACK
+  screen: SCR-C-CARD-EDIT
+  action: Back
+  expected: Leave (guarded)
+  priority: secondary
+  kind: navigation
+- id: ACT-C-CARD-MOVE-TARGET
+  screen: SCR-C-CARD-MOVE
+  action: Choose deck
+  expected: Selected
+  priority: secondary
+  kind: form
+- id: ACT-C-CARD-MOVE-CONFIRM
+  screen: SCR-C-CARD-MOVE
+  action: Move
+  expected: Card moved; navigate to new deck
+  priority: primary
+  kind: form
+- id: ACT-C-CARD-MOVE-CANCEL
+  screen: SCR-C-CARD-MOVE
+  action: Cancel
+  expected: Closes
+  priority: secondary
+- id: ACT-C-CARD-RELEARN-CONFIRM
+  screen: SCR-C-CARD-RELEARN
+  action: Learn again
+  expected: Card back to new
+  priority: primary
+  kind: destructive
+- id: ACT-C-CARD-RELEARN-CANCEL
+  screen: SCR-C-CARD-RELEARN
+  action: Cancel
+  expected: Closes
+  priority: secondary
+- id: ACT-C-SEARCH-QUERY
+  screen: SCR-C-SEARCH
+  action: Type query
+  expected: Results update; ?q synced
+  priority: primary
+  kind: filter
+- id: ACT-C-SEARCH-OPEN
+  screen: SCR-C-SEARCH
+  action: Open result
+  expected: Card editor
+  priority: secondary
+  kind: navigation
+- id: ACT-C-SEARCH-OPEN-DECK
+  screen: SCR-C-SEARCH
+  action: Open matching deck
+  expected: Deck detail
+  priority: secondary
+  kind: navigation
+- id: ACT-C-SEARCH-BACK
+  screen: SCR-C-SEARCH
+  action: Back
+  expected: Previous page
+  priority: secondary
+  kind: navigation
+- id: ACT-C-IMPORT-PICK-FILE
+  screen: SCR-C-IMPORT
+  action: Pick or drop file
+  expected: File read
+  priority: primary
+  kind: form
+- id: ACT-C-IMPORT-PASTE
+  screen: SCR-C-IMPORT
+  action: Paste text
+  expected: Rows read
+  priority: secondary
+  kind: form
+- id: ACT-C-IMPORT-MAP
+  screen: SCR-C-IMPORT
+  action: Map columns
+  expected: Front/back assigned
+  priority: secondary
+  kind: form
+- id: ACT-C-IMPORT-NEXT
+  screen: SCR-C-IMPORT
+  action: Next step
+  expected: Advance when valid
+  priority: secondary
+- id: ACT-C-IMPORT-PREV
+  screen: SCR-C-IMPORT
+  action: Previous step
+  expected: Back one step, data kept
+  priority: secondary
+- id: ACT-C-IMPORT-IMPORT
+  screen: SCR-C-IMPORT
+  action: Import
+  expected: Deck(s) and cards created
+  priority: primary
+  kind: form
+- id: ACT-C-CURATED-LIBRARY-OPEN
+  screen: SCR-C-CURATED-LIBRARY
+  action: Open preview
+  expected: /curated/$deckId
+  priority: primary
+  kind: navigation
+- id: ACT-C-CURATED-LIBRARY-RETRY
+  screen: SCR-C-CURATED-LIBRARY
+  action: Retry
+  expected: Refetch
+  priority: secondary
+- id: ACT-C-CURATED-LIBRARY-TAG
+  screen: SCR-C-CURATED-LIBRARY
+  action: Choose a tag chip ("Tất cả" or one of the tags the published decks carry; S20, 24.2j)
+  expected: Only the decks with that tag are listed; "Tất cả" lists every deck. The chips are not shown when no deck has a tag
+  priority: secondary
+  kind: filter
+- id: ACT-C-CURATED-PREVIEW-ADD
+  screen: SCR-C-CURATED-PREVIEW
+  action: Add to my decks
+  expected: Copy created
+  priority: primary
+  kind: form
+- id: ACT-C-CURATED-PREVIEW-BACK
+  screen: SCR-C-CURATED-PREVIEW
+  action: Back
+  expected: /curated
+  priority: secondary
+  kind: navigation
+- id: ACT-C-LEARN-EXIT
+  screen: SCR-C-LEARN
+  action: Exit session
+  expected: Snapshot saved; back to deck
+  priority: secondary
+  kind: navigation
+- id: ACT-C-LEARN-ANSWER
+  screen: SCR-C-LEARN
+  action: Answer step
+  expected: Game advances; SRS updated per rules
+  priority: primary
+- id: ACT-C-LEARN-CARD-MENU
+  screen: SCR-C-LEARN
+  action: Edit card (pencil on the card; W-11 replaced the card menu)
+  expected: SCR-C-STUDY-CARD-EDIT
+  priority: secondary
+- id: ACT-C-LEARN-FONT
+  screen: SCR-C-LEARN
+  action: Change card font
+  expected: SCR-C-CARD-FONT
+  priority: secondary
+- id: ACT-C-LEARN-AUTO-READ
+  screen: SCR-C-LEARN
+  action: Toggle auto read
+  expected: Preference saved
+  priority: secondary
+- id: ACT-C-LEARN-REVIEW-WHEEL
+  screen: SCR-C-LEARN
+  action: Turn a Xem lại page with the mouse wheel (web addition to the swipe)
+  expected: 'Over the card area, one wheel gesture turns one page (down = next, up = previous; createWheelPager: 80 px summed, the inertia tail swallowed); a sideways trackpad move turns none; up on the first page does nothing'
+  priority: secondary
+- id: ACT-C-REVIEW-ANSWER
+  screen: SCR-C-REVIEW
+  action: Answer
+  expected: Box moves per SRS rules
+  priority: primary
+- id: ACT-C-REVIEW-SWIPE
+  screen: SCR-C-REVIEW
+  action: Swipe remembered/forgot
+  expected: Same as answer buttons
+  priority: secondary
+  kind: gesture
+- id: ACT-C-REVIEW-KEYS
+  screen: SCR-C-REVIEW
+  action: Keyboard answer
+  expected: 'Space or Enter shows the answer, then → remembered and ← forgot (features/study/ui/recall-game.tsx); no on-screen hint since M24'
+  priority: secondary
+  kind: keyboard
+- id: ACT-C-REVIEW-EXIT
+  screen: SCR-C-REVIEW
+  action: Exit
+  expected: Back to deck
+  priority: secondary
+  kind: navigation
+- id: ACT-C-REVIEW-CARD-MENU
+  screen: SCR-C-REVIEW
+  action: Edit card (pencil on the card, W-11)
+  expected: SCR-C-STUDY-CARD-EDIT
+  priority: secondary
+- id: ACT-C-REVIEW-FONT
+  screen: SCR-C-REVIEW
+  action: Card font
+  expected: SCR-C-CARD-FONT
+  priority: secondary
+- id: ACT-C-REVIEW-GAME-PICKER-PICK
+  screen: SCR-C-REVIEW-GAME-PICKER
+  action: Pick game
+  expected: Session starts with that game
+  priority: primary
+- id: ACT-C-REVIEW-GAME-PICKER-EXIT
+  screen: SCR-C-REVIEW-GAME-PICKER
+  action: Exit
+  expected: Back
+  priority: secondary
+  kind: navigation
+- id: ACT-C-REVIEW-COMPLETE-NEW-ROUND
+  screen: SCR-C-REVIEW-COMPLETE
+  action: New round
+  expected: Another round when cards remain
+  priority: primary
+- id: ACT-C-REVIEW-COMPLETE-DONE
+  screen: SCR-C-REVIEW-COMPLETE
+  action: Done
+  expected: Back to deck
+  priority: secondary
+  kind: navigation
+- id: ACT-C-REVIEW-COMPLETE-TODAY
+  screen: SCR-C-REVIEW-COMPLETE
+  action: Today
+  expected: /study/today
+  priority: secondary
+  kind: navigation
+- id: ACT-C-LEARN-COMPLETE-CONTINUE
+  screen: SCR-C-LEARN-COMPLETE
+  action: Continue
+  expected: Next window
+  priority: primary
+- id: ACT-C-LEARN-COMPLETE-REVIEW
+  screen: SCR-C-LEARN-COMPLETE
+  action: Review
+  expected: Review session
+  priority: secondary
+  kind: navigation
+- id: ACT-C-LEARN-COMPLETE-DONE
+  screen: SCR-C-LEARN-COMPLETE
+  action: Done
+  expected: Back to deck
+  priority: secondary
+  kind: navigation
+- id: ACT-C-GAME-RECALL-REVEAL
+  screen: SCR-C-GAME-RECALL
+  action: Reveal
+  expected: 'Answer shown: the card flips; also a tap on the card, Space or Enter'
+  priority: primary
+- id: ACT-C-GAME-RECALL-REMEMBERED
+  screen: SCR-C-GAME-RECALL
+  action: Remembered
+  expected: 'Advance; counted. Also key 2 or the right arrow, or the card dragged right past 96 px or flung'
+  priority: primary
+- id: ACT-C-GAME-RECALL-FORGOT
+  screen: SCR-C-GAME-RECALL
+  action: Forgot
+  expected: 'Advance; counted. Also key 1 or the left arrow, or the card dragged left past 96 px or flung'
+  priority: primary
+- id: ACT-C-GAME-RECALL-LISTEN
+  screen: SCR-C-GAME-RECALL
+  action: Listen again
+  expected: 'Once the answer shows, the speak button or R reads the word; the button pulses while it reads; keys typed in a field or a dialog are left alone'
+  priority: secondary
+- id: ACT-C-GAME-GUESS-PICK
+  screen: SCR-C-GAME-GUESS
+  action: Pick option
+  expected: Feedback then next
+  priority: primary
+- id: ACT-C-GAME-GUESS-KEYS
+  screen: SCR-C-GAME-GUESS
+  action: Number keys
+  expected: Pick by key
+  priority: secondary
+  kind: keyboard
+- id: ACT-C-GAME-MATCH-PICK
+  screen: SCR-C-GAME-MATCH
+  action: Pick tile
+  expected: Select or match
+  priority: primary
+- id: ACT-C-GAME-MATCH-KEYS
+  screen: SCR-C-GAME-MATCH
+  action: Keyboard selection
+  expected: Tab/Enter selects tiles
+  priority: secondary
+  kind: keyboard
+- id: ACT-C-GAME-FILL-KEYBOARD
+  screen: SCR-C-GAME-FILL
+  action: Type with the app's Hangul keyboard
+  expected: 'Korean answers only (any other language uses the device keyboard), unless Settings → Input is set to the device keyboard: jamo join into syllables at the caret; shift gives one doubled letter; erase takes one jamo, held it keeps erasing; Enter checks; the field keeps inputmode="none" while the keys are up and a hardware keyboard still types'
+  priority: primary
+  kind: keyboard
+- id: ACT-C-GAME-FILL-KEYBOARD-TOGGLE
+  screen: SCR-C-GAME-FILL
+  action: Hide or show the Hangul keyboard
+  expected: 'The keys fold away (the device keyboard is used) or come back; the choice holds for this card. Opens by default where a finger is the main pointer (auto) or always (MemoX keyboard)'
+  priority: secondary
+- id: ACT-C-GAME-FILL-CHECK
+  screen: SCR-C-GAME-FILL
+  action: Check
+  expected: Answer compared (separators/case settings)
+  priority: primary
+  kind: form
+- id: ACT-C-GAME-FILL-REVEAL
+  screen: SCR-C-GAME-FILL
+  action: Reveal
+  expected: Answer shown
+  priority: secondary
+- id: ACT-C-GAME-FILL-RETRY
+  screen: SCR-C-GAME-FILL
+  action: Retry
+  expected: Field cleared
+  priority: secondary
+- id: ACT-C-GAME-FILL-OVERRIDE
+  screen: SCR-C-GAME-FILL
+  action: I was right
+  expected: Counted correct
+  priority: secondary
+- id: ACT-C-STUDY-CARD-MENU-EDIT
+  screen: SCR-C-LEARN
+  action: Edit card (pencil on the card)
+  expected: SCR-C-STUDY-CARD-EDIT
+  priority: primary
+- id: ACT-C-STUDY-CARD-MENU-EXCLUDE
+  screen: SCR-C-LEARN
+  action: Hide word (game ⋮ menu)
+  expected: Card leaves session
+  priority: secondary
+- id: ACT-C-STUDY-CARD-MENU-COPY
+  screen: SCR-C-LEARN
+  action: Copy text (game ⋮ menu)
+  expected: Clipboard
+  priority: secondary
+- id: ACT-C-STUDY-CARD-EDIT-SAVE
+  screen: SCR-C-STUDY-CARD-EDIT
+  action: Save
+  expected: Card updated
+  priority: primary
+  kind: form
+- id: ACT-C-STUDY-CARD-EDIT-CANCEL
+  screen: SCR-C-STUDY-CARD-EDIT
+  action: Cancel
+  expected: Closes (guarded)
+  priority: secondary
+- id: ACT-C-CARD-FONT-PICK
+  screen: SCR-C-CARD-FONT
+  action: Pick font size
+  expected: Card text rescales (text-scaled-*)
+  priority: primary
+  kind: form
+- id: ACT-C-AUTOPLAY-AGAIN
+  screen: SCR-C-AUTOPLAY
+  action: Play again
+  expected: Restart
+  priority: primary
+- id: ACT-C-AUTOPLAY-EXIT
+  screen: SCR-C-AUTOPLAY
+  action: Exit
+  expected: Back to deck
+  priority: secondary
+  kind: navigation
+- id: ACT-C-AUTOPLAY-FONT
+  screen: SCR-C-AUTOPLAY
+  action: Card font
+  expected: SCR-C-CARD-FONT
+  priority: secondary
+- id: ACT-C-STATS-PERIOD
+  screen: SCR-C-STATS
+  action: Choose period (1, 2, 4 or 12 weeks)
+  expected: Figures and chart recomputed; a day per column for 1 and 2 weeks, a week per column for 4 and 12
+  priority: primary
+  kind: filter
+- id: ACT-C-STATS-PAIR
+  screen: SCR-C-STATS
+  action: Choose pair (shown from two language pairs)
+  expected: Figures and chart filtered
+  priority: secondary
+  kind: filter
+- id: ACT-C-STATS-METRIC
+  screen: SCR-C-STATS
+  action: Choose metric
+  expected: Chart switches
+  priority: secondary
+  kind: filter
+  status: N/A
+  reason: S37 (M23 23.13) draws the study time only; the answers and the cards learned are two of its four figures.
+- id: ACT-C-STATS-SHOW-ALL
+  screen: SCR-C-STATS
+  action: Show all rows
+  expected: Table expands
+  priority: secondary
+  status: N/A
+  reason: S37 (M23 23.13) has no day table; each column of the chart is named by its own description.
+- id: ACT-C-STATS-COLUMN
+  screen: SCR-C-STATS
+  action: Hover, focus or press a column of the chart
+  expected: The line under the title names the column ("T4, 9/12 · 29 phút"); a press pins it
+  priority: secondary
+  kind: keyboard
+- id: ACT-C-STATS-STREAK
+  screen: SCR-C-STATS
+  action: Open the streak
+  expected: /stats/streak
+  priority: secondary
+  kind: navigation
+- id: ACT-C-STATS-EXAMS
+  screen: SCR-C-STATS
+  action: Open the exam history
+  expected: /exams/history
+  priority: secondary
+  kind: navigation
+- id: ACT-C-STATS-BACK
+  screen: SCR-C-STATS
+  action: Back (the "← Học" link on a computer, the top bar's ← on a phone)
+  expected: /study
+  priority: secondary
+  kind: navigation
+- id: ACT-C-STATS-TODAY
+  screen: SCR-C-STATS
+  action: Start studying from zero-study stats state
+  expected: /study/today
+  priority: primary
+  kind: navigation
+- id: ACT-C-SETTINGS-OPEN
+  screen: SCR-C-SETTINGS
+  action: Open topic
+  expected: /settings/$group
+  priority: primary
+  kind: navigation
+- id: ACT-C-SETTINGS-SEARCH
+  screen: SCR-C-SETTINGS
+  action: Filter settings groups by keyword
+  expected: Filters visible settings rows live across clusters; clear action restores all groups
+  priority: secondary
+  kind: filter
+- id: ACT-C-SETTINGS-SWITCH-GROUP
+  screen: SCR-C-SETTINGS
+  action: Switch settings group from desktop rail
+  expected: /settings/$group
+  priority: secondary
+  kind: navigation
+- id: ACT-C-SETTINGS-LEARNING-WINDOW
+  screen: SCR-C-SETTINGS-LEARNING
+  action: Change window size / shuffle / games
+  expected: Saved immediately
+  priority: primary
+  kind: form
+- id: ACT-C-SETTINGS-REVIEW-ORDER
+  screen: SCR-C-SETTINGS-REVIEW
+  action: Repeat order / wrong-answer action
+  expected: Saved
+  priority: primary
+  kind: form
+- id: ACT-C-SETTINGS-REVIEW-INTERVALS
+  screen: SCR-C-SETTINGS-REVIEW
+  action: Edit intervals
+  expected: SCR-C-SRS-INTERVALS
+  priority: secondary
+- id: ACT-C-SETTINGS-REMINDERS-TOGGLE
+  screen: SCR-C-SETTINGS-REMINDERS
+  action: Enable reminders
+  expected: Permission asked; schedule saved
+  priority: primary
+  kind: form
+- id: ACT-C-SETTINGS-REMINDERS-WINDOW
+  screen: SCR-C-SETTINGS-REMINDERS
+  action: Add/remove time window
+  expected: Windows saved
+  priority: secondary
+  kind: form
+- id: ACT-C-SETTINGS-REMINDERS-OPEN-OS
+  screen: SCR-C-SETTINGS-REMINDERS
+  action: Open OS settings
+  expected: Native settings open
+  priority: secondary
+- id: ACT-C-SETTINGS-PRACTICE-EDIT
+  screen: SCR-C-SETTINGS-PRACTICE
+  action: Single game, recall timer, fill separators/case
+  expected: Saved
+  priority: primary
+  kind: form
+- id: ACT-C-SETTINGS-INPUT-KEYBOARD
+  screen: SCR-C-SETTINGS-INPUT
+  action: Choose the keyboard (automatic, MemoX keyboard, device keyboard)
+  expected: Saved and synced; the Fill game follows it (Korean answers only; exam fill questions use the device keyboard)
+  priority: primary
+  kind: form
+- id: ACT-C-SETTINGS-AUDIO-RATE
+  screen: SCR-C-SETTINGS-AUDIO
+  action: Speech rate / auto read
+  expected: Saved
+  priority: primary
+  kind: form
+- id: ACT-C-SETTINGS-AUDIO-VOICE
+  screen: SCR-C-SETTINGS-AUDIO
+  action: Pick voice and test
+  expected: "Voice saved at once (preference `speech.voices`); the play button beside a language that has a voice on this device (settings.speech.voiceTest) reads the language name in that voice"
+  priority: secondary
+  kind: form
+- id: ACT-C-SETTINGS-AUDIO-AUTOPLAY
+  screen: SCR-C-SETTINGS-AUDIO
+  action: Auto play pauses/repeat
+  expected: Saved
+  priority: secondary
+  kind: form
+- id: ACT-C-SETTINGS-CARDS-DUPES
+  screen: SCR-C-SETTINGS-CARDS
+  action: Duplicate check scope
+  expected: Saved
+  priority: primary
+  kind: form
+- id: ACT-C-SETTINGS-APPEARANCE-THEME
+  screen: SCR-C-SETTINGS-APPEARANCE
+  action: Theme light/dark/system
+  expected: Applied before first paint next load
+  priority: primary
+  kind: form
+- id: ACT-C-SETTINGS-APPEARANCE-LANG
+  screen: SCR-C-SETTINGS-APPEARANCE
+  action: UI language
+  expected: Messages switch
+  priority: secondary
+  kind: form
+- id: ACT-C-SETTINGS-APPEARANCE-PALETTE
+  screen: SCR-C-SETTINGS-APPEARANCE
+  action: Theme presets - theme colour, base colour, chart colour, radius, font; reset to default
+  expected: Applied at once and before first paint next load; synced (user_preferences appearance.*)
+  priority: secondary
+  kind: form
+  status: OUT_OF_SCOPE
+  reason: 'Removed (owner, 2026-11-27): colours, corners and fonts belong to the app theme (Astryx theme studybloom), not a learner choice. Stored appearance.base_color, theme_color, chart_color, radius, font values are ignored.'
+- id: ACT-C-SETTINGS-APPEARANCE-APP-THEME
+  screen: SCR-C-SETTINGS-APPEARANCE
+  action: App theme palette (studybloom-bloom default; studybloom-ink, studybloom-terracotta kept as valid stored values)
+  expected: 'Not shown since 24.3: Settings → Giao diện has no palette row. A palette saved before (user_preferences appearance.app_theme) stays stored and synced, but nothing applies it; every learner sees the index.css tokens'
+  priority: secondary
+  kind: form
+  lifecycle: PLANNED
+  notes: 'Ẩn từ 24.3 vì không có bảng màu phụ trên token shadcn; dữ liệu appearance.app_theme giữ nguyên; bật lại khi chủ dự án chọn màu (Lead quyết A, Reviewer session_01RqMnKdgLJQE47E2tPJ93pr đạt)'
+- id: ACT-C-SETTINGS-APPEARANCE-TEXT-SIZE
+  screen: SCR-C-SETTINGS-APPEARANCE
+  action: Interface text size (small, default, large, extra large)
+  expected: The whole interface scales at once (root font size), before first paint next load; synced (user_preferences appearance.text_size)
+  priority: secondary
+  kind: form
+- id: ACT-C-SETTINGS-ACCOUNT-SIGN-OUT
+  screen: SCR-C-SETTINGS-ACCOUNT
+  action: Sign out
+  expected: Confirm then session cleared → /login
+  priority: primary
+  kind: destructive
+- id: ACT-C-SETTINGS-ACCOUNT-PASSWORD
+  screen: SCR-C-SETTINGS-ACCOUNT
+  action: Change password (row)
+  expected: Opens SCR-C-CHANGE-PASSWORD; shut while the sign-in service is unavailable
+  priority: secondary
+  kind: navigation
+- id: ACT-C-SETTINGS-ACCOUNT-DEFAULT-SITE
+  screen: SCR-C-SETTINGS-ACCOUNT
+  action: Change the site sign-in opens (admin only)
+  expected: 'Row admin.site.default under the Quản trị group, shown only to an admin, with a select of admin.site.default.ask, .client, .admin (DEFAULT_SITES); a choice is saved at once to user_metadata.default_site (useDefaultSite) and read by the next sign-in (SCR-S-SITE-CHOICE); a refused save says admin.site.saveFailed'
+  priority: secondary
+  kind: form
+- id: ACT-C-CHANGE-PASSWORD-SAVE
+  screen: SCR-C-CHANGE-PASSWORD
+  action: Save the new password
+  expected: The current password is checked by signing in again, then the new one is saved; account.password.success and the dialog closes
+  priority: primary
+  kind: form
+- id: ACT-C-SRS-INTERVALS-STEP
+  screen: SCR-C-SRS-INTERVALS
+  action: Increase/decrease a box
+  expected: Value updated within bounds
+  priority: secondary
+  kind: form
+- id: ACT-C-SRS-INTERVALS-OK
+  screen: SCR-C-SRS-INTERVALS
+  action: OK
+  expected: Intervals saved
+  priority: primary
+  kind: form
+- id: ACT-C-SRS-INTERVALS-CANCEL
+  screen: SCR-C-SRS-INTERVALS
+  action: Cancel
+  expected: Discarded
+  priority: secondary
+- id: ACT-C-EXAM-HUB-FORMAT
+  screen: SCR-C-EXAM-HUB
+  action: Open format
+  expected: /exams/formats/$formatId
+  priority: primary
+  kind: navigation
+- id: ACT-C-EXAM-HUB-HISTORY
+  screen: SCR-C-EXAM-HUB
+  action: History
+  expected: /exams/history
+  priority: secondary
+  kind: navigation
+- id: ACT-C-EXAM-HUB-RESUME
+  screen: SCR-C-EXAM-HUB
+  action: Resume attempt
+  expected: /exams/attempts/$id
+  priority: secondary
+  kind: navigation
+- id: ACT-C-EXAM-HUB-SEE-ALL-OPEN
+  screen: SCR-C-EXAM-HUB
+  action: See all attempts in progress
+  expected: /exams/open
+  priority: secondary
+  kind: navigation
+- id: ACT-C-EXAM-HUB-SPRINT
+  screen: SCR-C-EXAM-HUB
+  action: Start 5-minute micro-sprint
+  expected: /exams/sprint
+  priority: secondary
+  kind: navigation
+- id: ACT-C-EXAM-HUB-MISTAKES
+  screen: SCR-C-EXAM-HUB
+  action: Open Mistake Vault SRS
+  expected: /exams/mistakes
+  priority: secondary
+  kind: navigation
+- id: ACT-C-EXAM-HUB-TARGET
+  screen: SCR-C-EXAM-HUB
+  action: Set or edit exam goal
+  expected: Opens SCR-C-EXAM-TARGET dialog
+  priority: secondary
+  kind: form
+- id: ACT-C-EXAM-MISTAKES-REVIEW-DUE
+  screen: SCR-C-EXAM-MISTAKES
+  action: Review due mistakes
+  expected: Navigates to /exams/sprint prioritizing due mistakes
+  priority: primary
+  kind: navigation
+- id: ACT-C-EXAM-MISTAKES-FILTER
+  screen: SCR-C-EXAM-MISTAKES
+  action: Filter mistake entries
+  expected: Filters list by all, due, active, or mastered status
+  priority: secondary
+  kind: filter
+- id: ACT-C-EXAM-MISTAKES-MARK-RIGHT
+  screen: SCR-C-EXAM-MISTAKES
+  action: Mark mistake as understood
+  expected: Advances SRS box and updates next review date locally
+  priority: secondary
+  kind: form
+- id: ACT-C-EXAM-MISTAKES-REMOVE
+  screen: SCR-C-EXAM-MISTAKES
+  action: Remove mistake from vault
+  expected: Opens confirmation dialog then deletes entry locally
+  priority: secondary
+  kind: form
+- id: ACT-C-EXAM-SPRINT-SKILL
+  screen: SCR-C-EXAM-SPRINT
+  action: Filter sprint by skill
+  expected: Rebuilds sprint queue for all, listening, or reading
+  priority: secondary
+  kind: filter
+- id: ACT-C-EXAM-SPRINT-CHECK
+  screen: SCR-C-EXAM-SPRINT
+  action: Check sprint answer
+  expected: Grades locally, reveals explanation, and updates Mistake Vault SRS box
+  priority: primary
+  kind: form
+- id: ACT-C-EXAM-SPRINT-NEXT
+  screen: SCR-C-EXAM-SPRINT
+  action: Move to next or previous question or finish sprint
+  expected: Advances queue or opens completion summary card on final question
+  priority: secondary
+  kind: navigation
+- id: ACT-C-EXAM-SPRINT-RELOAD
+  screen: SCR-C-EXAM-SPRINT
+  action: Start another 5-minute sprint
+  expected: Generates a fresh set of sprint questions
+  priority: secondary
+  kind: form
+- id: ACT-C-EXAM-TARGET-SAVE
+  screen: SCR-C-EXAM-TARGET
+  action: Save exam goal
+  expected: Persists target level, exam date, daily minutes, and optional score locally
+  priority: primary
+  kind: form
+- id: ACT-C-EXAM-TARGET-CLEAR
+  screen: SCR-C-EXAM-TARGET
+  action: Clear exam goal
+  expected: Removes saved goal for the format locally
+  priority: secondary
+  kind: form
+- id: ACT-C-EXAM-TARGET-FORMAT
+  screen: SCR-C-EXAM-TARGET
+  action: Choose the exam the goal is for
+  expected: Shown only with two or more exam formats; switching loads that format's levels and saved goal, and saving makes it the goal the Exam Hub follows (latest saved)
+  priority: secondary
+  kind: form
+- id: ACT-C-EXAM-HUB-PLACEMENT
+  screen: SCR-C-EXAM-HUB
+  action: Open Adaptive Placement 10m
+  expected: /exams/placement
+  priority: secondary
+  kind: navigation
+- id: ACT-C-EXAM-HUB-WRITING
+  screen: SCR-C-EXAM-HUB
+  action: Open TOPIK II Writing Studio
+  expected: /exams/writing
+  priority: secondary
+  kind: navigation
+- id: ACT-C-EXAM-HUB-LISTENING
+  screen: SCR-C-EXAM-HUB
+  action: Open Listening Intensive Lab
+  expected: /exams/listening
+  priority: secondary
+  kind: navigation
+- id: ACT-C-EXAM-PLACEMENT-START
+  screen: SCR-C-EXAM-PLACEMENT
+  action: Start adaptive placement
+  expected: Transitions from intro to adaptive question runner
+  priority: primary
+  kind: form
+- id: ACT-C-EXAM-PLACEMENT-CHECK
+  screen: SCR-C-EXAM-PLACEMENT
+  action: Check placement answer
+  expected: Grades locally, updates ability estimate, and reveals feedback
+  priority: primary
+  kind: form
+- id: ACT-C-EXAM-PLACEMENT-FINISH
+  screen: SCR-C-EXAM-PLACEMENT
+  action: Finish placement and view skill radar
+  expected: Displays estimated level, ExamSkillRadar, and 7-day study path
+  priority: secondary
+  kind: form
+- id: ACT-C-EXAM-PLACEMENT-RESTART
+  screen: SCR-C-EXAM-PLACEMENT
+  action: Retake placement
+  expected: Resets adaptive placement run
+  priority: secondary
+  kind: form
+- id: ACT-C-EXAM-WRITING-SELECT-PROMPT
+  screen: SCR-C-EXAM-WRITING
+  action: Select writing prompt task (51-54)
+  expected: Switches active prompt, Wongoji grid, and rubric target
+  priority: secondary
+  kind: filter
+- id: ACT-C-EXAM-WRITING-MODE
+  screen: SCR-C-EXAM-WRITING
+  action: Toggle free-type editor and Wongoji grid preview
+  expected: Switches between textarea input and 20-column Wongoji paper grid
+  priority: secondary
+  kind: filter
+- id: ACT-C-EXAM-WRITING-SAVE
+  screen: SCR-C-EXAM-WRITING
+  action: Save draft or submit essay
+  expected: Persists writing submission via RPC
+  priority: primary
+  kind: form
+- id: ACT-C-EXAM-WRITING-AI-FEEDBACK
+  screen: SCR-C-EXAM-WRITING
+  action: Request detailed AI rubric feedback
+  expected: Calls exam-coach writing action and displays 4-criteria rubric
+  priority: secondary
+  kind: form
+- id: ACT-C-EXAM-LISTENING-CLIP
+  screen: SCR-C-EXAM-LISTENING-LAB
+  action: Select listening clip
+  expected: Loads clip audio and transcript into dictation/shadowing workspace
+  priority: secondary
+  kind: filter
+- id: ACT-C-EXAM-LISTENING-MODE
+  screen: SCR-C-EXAM-LISTENING-LAB
+  action: Switch between Dictation and Shadowing tabs
+  expected: Shows inline blank dictation inputs or speaker-labeled shadowing cards
+  priority: secondary
+  kind: filter
+- id: ACT-C-EXAM-LISTENING-CHECK
+  screen: SCR-C-EXAM-LISTENING-LAB
+  action: Check dictation answers
+  expected: Grades blanks locally, updates accuracy bar, and shows green/red feedback
+  priority: primary
+  kind: form
+- id: ACT-C-EXAM-LISTENING-REVEAL
+  screen: SCR-C-EXAM-LISTENING-LAB
+  action: Blur or reveal shadowing line
+  expected: Toggles line text visibility and records shadowed count
+  priority: secondary
+  kind: form
+- id: ACT-C-EXAM-REVIEW-COACH
+  screen: SCR-C-EXAM-REVIEW
+  action: Open AI Exam Coach explanation sheet
+  expected: Opens SCR-C-EXAM-COACH for the reviewed question
+  priority: secondary
+  kind: navigation
+- id: ACT-C-EXAM-COACH-SAVE-VOCAB
+  screen: SCR-C-EXAM-COACH
+  action: Save key vocabulary chip to SRS
+  expected: Saves term directly to learner SRS deck or opens vocab popover
+  priority: secondary
+  kind: form
+- id: ACT-C-EXAM-COACH-RETRY
+  screen: SCR-C-EXAM-COACH
+  action: Retry AI explanation request
+  expected: Re-invokes exam-coach explain action for the current question
+  priority: primary
+  kind: form
+- id: ACT-C-EXAM-ARENA-SELECT
+  screen: SCR-C-EXAM-ARENA
+  action: Select arena event
+  expected: Loads standings, histogram, leaderboard, and certificate for the chosen event
+  priority: secondary
+  kind: filter
+- id: ACT-C-EXAM-ARENA-JOIN
+  screen: SCR-C-EXAM-ARENA
+  action: Join event or update public display preference
+  expected: Registers learner anonymously by default or with optional public display name
+  priority: primary
+  kind: form
+- id: ACT-C-EXAM-ARENA-TAKE-EXAM
+  screen: SCR-C-EXAM-ARENA
+  action: Open mock exam for the selected arena event
+  expected: Navigates to /exams/$examId
+  priority: secondary
+  kind: navigation
+- id: ACT-C-EXAM-ARENA-SUBMIT
+  screen: SCR-C-EXAM-ARENA
+  action: Submit eligible mock attempt to arena
+  expected: Posts attempt score to arena standings and unlocks percentile summary and certificate
+  priority: primary
+  kind: form
+- id: ACT-C-EXAM-ARENA-CERT-EXPORT
+  screen: SCR-C-EXAM-ARENA
+  action: Download SVG certificate or copy achievement summary
+  expected: Downloads SVG certificate file or copies formatted achievement text to clipboard
+  priority: secondary
+  kind: form
+- id: ACT-C-TEACH-HEATMAP-FILTER
+  screen: SCR-C-TEACH-CLASS-HEATMAP
+  action: Filter weak-spot heatmap by exam version
+  expected: Reloads heatmap cells and remediation suggestion for the selected exam version
+  priority: secondary
+  kind: filter
+- id: ACT-C-TEACH-HEATMAP-TOGGLE-CELL
+  screen: SCR-C-TEACH-CLASS-HEATMAP
+  action: Select or deselect weak question tile
+  expected: Updates custom remediation question selection and displays question error breakdown
+  priority: secondary
+  kind: form
+- id: ACT-C-TEACH-HEATMAP-ASSIGN
+  screen: SCR-C-TEACH-CLASS-HEATMAP
+  action: Assign 1-click remediation drill to class
+  expected: Creates class remediation assignment with selected question refs and refreshes assigned list
+  priority: primary
+  kind: form
+- id: ACT-C-EXAM-OPEN-RESUME
+  screen: SCR-C-EXAM-OPEN
+  action: Resume attempt
+  expected: /exams/attempts/$id
+  priority: primary
+  kind: navigation
+- id: ACT-C-EXAM-OPEN-BACK
+  screen: SCR-C-EXAM-OPEN
+  action: Back to the hub
+  expected: /exams (Back, or the button of the empty state)
+  priority: secondary
+  kind: navigation
+- id: ACT-C-EXAM-LIST-OPEN
+  screen: SCR-C-EXAM-LIST
+  action: Open exam
+  expected: /exams/$examId
+  priority: primary
+  kind: navigation
+- id: ACT-C-EXAM-LIST-BACK
+  screen: SCR-C-EXAM-LIST
+  action: Back
+  expected: /exams
+  priority: secondary
+  kind: navigation
+- id: ACT-C-EXAM-LIST-FILTER-SKILL
+  screen: SCR-C-EXAM-LIST
+  action: Filter by skill (Tất cả / one skill, with counts)
+  expected: Only the exams of that skill listed; shown when the format has two skills or more (design reference 02, owner 2026-12-02)
+  priority: secondary
+  kind: filter
+- id: ACT-C-EXAM-LIST-KIND
+  screen: SCR-C-EXAM-LIST
+  action: Switch section Đề thi / Đề luyện tập (tabs with counts, ?tab=)
+  expected: Only the exams of that kind listed, the skill filter reset; the section kept in the address (TPK-KIND-01, owner 2026-12-08)
+  priority: secondary
+  kind: filter
+- id: ACT-C-EXAM-DETAIL-START
+  screen: SCR-C-EXAM-DETAIL
+  action: Start attempt
+  expected: SCR-C-EXAM-START; a test offers Phòng thi and Luyện tập, a practice exam and a class assignment only their mode (TPK-KIND-02 as changed 2026-12-17)
+  priority: primary
+- id: ACT-C-EXAM-DETAIL-RESUME
+  screen: SCR-C-EXAM-DETAIL
+  action: Resume
+  expected: Attempt route
+  priority: primary
+  kind: navigation
+- id: ACT-C-EXAM-DETAIL-DOWNLOAD
+  screen: SCR-C-EXAM-DETAIL
+  action: Download
+  expected: SCR-C-EXAM-DOWNLOAD
+  priority: secondary
+- id: ACT-C-EXAM-DETAIL-REMOVE
+  screen: SCR-C-EXAM-DETAIL
+  action: Remove download
+  expected: exam.download.removed
+  priority: secondary
+  kind: destructive
+- id: ACT-C-EXAM-DETAIL-TAB
+  screen: SCR-C-EXAM-DETAIL
+  action: Switch tab
+  expected: ?tab updated
+  priority: secondary
+  kind: navigation
+- id: ACT-C-EXAM-TAB-OVERVIEW-ATTEMPT
+  screen: SCR-C-EXAM-TAB-OVERVIEW
+  action: Open recent attempt
+  expected: Result route
+  priority: primary
+  kind: navigation
+- id: ACT-C-EXAM-TAB-OVERVIEW-REVIEW
+  screen: SCR-C-EXAM-TAB-OVERVIEW
+  action: Review hardest
+  expected: Review route filtered
+  priority: secondary
+  kind: navigation
+- id: ACT-C-EXAM-TAB-OVERVIEW-ALL
+  screen: SCR-C-EXAM-TAB-OVERVIEW
+  action: All attempts
+  expected: History tab
+  priority: secondary
+  kind: navigation
+- id: ACT-C-EXAM-TAB-HISTORY-OPEN
+  screen: SCR-C-EXAM-TAB-HISTORY
+  action: Open attempt
+  expected: Result or resume
+  priority: primary
+  kind: navigation
+- id: ACT-C-EXAM-TAB-HISTORY-DISCARD
+  screen: SCR-C-EXAM-TAB-HISTORY
+  action: Discard attempt
+  expected: Removed
+  priority: secondary
+  kind: destructive
+- id: ACT-C-EXAM-OPEN-DISCARD
+  screen: SCR-C-EXAM-OPEN
+  action: Discard a running attempt (menu ⋯ of the row, confirmed)
+  expected: Confirm dialog (exam.discard.title/body); confirmed, the attempt is removed from the list with exam.discard.done; failed, exam.discard.failed (concept S26, 24.2e)
+  priority: secondary
+  kind: destructive
+- id: ACT-C-EXAM-TAB-WORDS-COPY
+  screen: SCR-C-EXAM-TAB-WORDS
+  action: Copy words to my decks
+  expected: Deck created
+  priority: primary
+  kind: form
+- id: ACT-C-EXAM-DOWNLOAD-DOWNLOAD
+  screen: SCR-C-EXAM-DOWNLOAD
+  action: Download to device
+  expected: exam_content subscription; progress on parent
+  priority: primary
+- id: ACT-C-EXAM-DOWNLOAD-CANCEL
+  screen: SCR-C-EXAM-DOWNLOAD
+  action: Not now
+  expected: Closes
+  priority: secondary
+- id: ACT-C-EXAM-START-MODE
+  screen: SCR-C-EXAM-START
+  action: Choose mode
+  expected: Phòng thi or Luyện tập set; practice items shown or hidden (TPK-CLI-50)
+  priority: secondary
+  kind: form
+- id: ACT-C-EXAM-START-PRACTICE-OPTIONS
+  screen: SCR-C-EXAM-START
+  action: Answer the practice items (timed, auto submit, check each)
+  expected: Each item set to Có or Không; the start button unlocks once every shown item is answered (TPK-CLI-50..53)
+  priority: secondary
+  kind: form
+- id: ACT-C-EXAM-START-SECTION
+  screen: SCR-C-EXAM-START
+  action: Choose sections
+  expected: Scope set
+  priority: secondary
+  kind: form
+- id: ACT-C-EXAM-START-CONFIRM
+  screen: SCR-C-EXAM-START
+  action: Start
+  expected: Attempt created → attempt route
+  priority: primary
+  kind: form
+- id: ACT-C-EXAM-START-CANCEL
+  screen: SCR-C-EXAM-START
+  action: Cancel
+  expected: Closes
+  priority: secondary
+- id: ACT-C-EXAM-ATTEMPT-ANSWER
+  screen: SCR-C-EXAM-ATTEMPT
+  action: Answer question
+  expected: Saved on device
+  priority: primary
+  kind: form
+- id: ACT-C-EXAM-ATTEMPT-CLEAR-ANSWER
+  screen: SCR-C-EXAM-ATTEMPT
+  action: Clear choice ("⋯" menu; tapping the chosen option again keeps it)
+  expected: Question back to unanswered, saved on device
+  priority: secondary
+  kind: form
+- id: ACT-C-EXAM-ATTEMPT-NEXT
+  screen: SCR-C-EXAM-ATTEMPT
+  action: Next / previous
+  expected: Navigate questions
+  priority: secondary
+  kind: navigation
+- id: ACT-C-EXAM-ATTEMPT-CHECK
+  screen: SCR-C-EXAM-ATTEMPT
+  action: Check (practice)
+  expected: Question locked with feedback
+  priority: secondary
+- id: ACT-C-EXAM-ATTEMPT-PALETTE
+  screen: SCR-C-EXAM-ATTEMPT
+  action: Open palette
+  expected: Jump to question
+  priority: secondary
+- id: ACT-C-EXAM-ATTEMPT-BOOKMARK
+  screen: SCR-C-EXAM-ATTEMPT
+  action: Bookmark (flag toggle above the question, or the F key)
+  expected: Marked
+  priority: secondary
+- id: ACT-C-EXAM-ATTEMPT-NOTE
+  screen: SCR-C-EXAM-ATTEMPT
+  action: Add note
+  expected: SCR-C-EXAM-NOTE
+  priority: secondary
+- id: ACT-C-EXAM-ATTEMPT-RATE
+  screen: SCR-C-EXAM-ATTEMPT
+  action: Audio rate option
+  expected: Playback rate
+  priority: secondary
+- id: ACT-C-EXAM-ATTEMPT-SUBMIT
+  screen: SCR-C-EXAM-ATTEMPT
+  action: Submit
+  expected: Confirm then result
+  priority: primary
+  kind: destructive
+- id: ACT-C-EXAM-ATTEMPT-EXIT
+  screen: SCR-C-EXAM-ATTEMPT
+  action: Exit
+  expected: Confirm then back
+  priority: secondary
+  kind: navigation
+- id: ACT-C-EXAM-PALETTE-JUMP
+  screen: SCR-C-EXAM-PALETTE
+  action: Jump to question
+  expected: Sheet closes on that question
+  priority: primary
+  kind: navigation
+- id: ACT-C-EXAM-NOTE-SAVE
+  screen: SCR-C-EXAM-NOTE
+  action: Save note
+  expected: Note stored
+  priority: primary
+  kind: form
+- id: ACT-C-EXAM-NOTE-CANCEL
+  screen: SCR-C-EXAM-NOTE
+  action: Cancel
+  expected: Closes
+  priority: secondary
+- id: ACT-C-EXAM-REPORT-SUBMIT
+  screen: SCR-C-EXAM-REPORT
+  action: Submit question report
+  expected: Calls reportQuestionIssue RPC and shows success toast
+  priority: primary
+  kind: form
+- id: ACT-C-EXAM-REPORT-CANCEL
+  screen: SCR-C-EXAM-REPORT
+  action: Cancel report
+  expected: Closes dialog without submitting
+  priority: secondary
+- id: ACT-C-EXAM-RESULT-REVIEW
+  screen: SCR-C-EXAM-RESULT
+  action: Review answers
+  expected: Review route
+  priority: primary
+  kind: navigation
+- id: ACT-C-EXAM-RESULT-DRILL
+  screen: SCR-C-EXAM-RESULT
+  action: Drill wrong answers
+  expected: Navigates to SCR-C-EXAM-DRILL
+  priority: secondary
+  kind: navigation
+- id: ACT-C-EXAM-RESULT-FILTER
+  screen: SCR-C-EXAM-RESULT
+  action: Filter questions
+  expected: Table filtered
+  priority: secondary
+  kind: filter
+- id: ACT-C-EXAM-RESULT-OPEN-Q
+  screen: SCR-C-EXAM-RESULT
+  action: Open question
+  expected: Review at q
+  priority: secondary
+  kind: navigation
+- id: ACT-C-EXAM-DRILL-SCOPE
+  screen: SCR-C-EXAM-DRILL
+  action: Switch drill scope
+  expected: Updates drill question set to wrong, wrong_and_unanswered, or bookmarked
+  priority: secondary
+  kind: filter
+- id: ACT-C-EXAM-DRILL-CHECK
+  screen: SCR-C-EXAM-DRILL
+  action: Check drill answer
+  expected: Grades answer locally and reveals right answer and explanation
+  priority: primary
+  kind: form
+- id: ACT-C-EXAM-DRILL-NEXT
+  screen: SCR-C-EXAM-DRILL
+  action: Move to next or previous drill question
+  expected: Advances or returns within the drill queue
+  priority: secondary
+  kind: navigation
+- id: ACT-C-EXAM-DRILL-RESET
+  screen: SCR-C-EXAM-DRILL
+  action: Restart drill
+  expected: Clears local drill answers and returns to first question
+  priority: secondary
+  kind: form
+- id: ACT-C-EXAM-REVIEW-NEXT
+  screen: SCR-C-EXAM-REVIEW
+  action: Next / previous
+  expected: ?q updated
+  priority: primary
+  kind: navigation
+- id: ACT-C-EXAM-REVIEW-FILTER
+  screen: SCR-C-EXAM-REVIEW
+  action: Filter
+  expected: ?filter updated
+  priority: secondary
+  kind: filter
+- id: ACT-C-EXAM-REVIEW-PALETTE
+  screen: SCR-C-EXAM-REVIEW
+  action: Palette
+  expected: SCR-C-EXAM-PALETTE
+  priority: secondary
+- id: ACT-C-EXAM-REVIEW-BOOKMARK
+  screen: SCR-C-EXAM-REVIEW
+  action: Bookmark
+  expected: Marked
+  priority: secondary
+- id: ACT-C-EXAM-REVIEW-NOTE
+  screen: SCR-C-EXAM-REVIEW
+  action: Note
+  expected: SCR-C-EXAM-NOTE
+  priority: secondary
+- id: ACT-C-EXAM-HISTORY-FORMAT
+  screen: SCR-C-EXAM-HISTORY
+  action: Choose format
+  expected: ?format updated
+  priority: primary
+  kind: filter
+- id: ACT-C-EXAM-HISTORY-OPEN
+  screen: SCR-C-EXAM-HISTORY
+  action: Open attempt
+  expected: Result/resume
+  priority: secondary
+  kind: navigation
+- id: ACT-C-JOIN-LINK-JOIN
+  screen: SCR-C-JOIN-LINK
+  action: Join
+  expected: Member added
+  priority: primary
+  kind: form
+- id: ACT-C-JOIN-LINK-LATER
+  screen: SCR-C-JOIN-LINK
+  action: Để sau
+  expected: Leaves the page without joining (back, or /classes when there is nowhere to go back to)
+  priority: secondary
+  kind: navigation
+- id: ACT-C-MY-CLASSES-DO-ASSIGNMENT
+  screen: SCR-C-MY-CLASSES
+  action: Do an assignment (Làm bài)
+  expected: Opens the assigned exam with its assignment context (/exams/$examId?assignment), like ACT-C-MY-CLASS-OPEN; locked while the assignment is not open
+  priority: primary
+  kind: navigation
+- id: ACT-C-MY-CLASSES-OPEN-CLASS
+  screen: SCR-C-MY-CLASSES
+  action: Open a class
+  expected: /classes/$classId (SCR-C-MY-CLASS)
+  priority: secondary
+  kind: navigation
+- id: ACT-C-MY-CLASSES-JOIN
+  screen: SCR-C-MY-CLASSES
+  action: Join a class with a code (Vào lớp bằng mã)
+  expected: Opens SCR-C-JOIN-CLASS (?join=true)
+  priority: secondary
+  kind: form
+- id: ACT-C-MY-CLASS-OPEN
+  screen: SCR-C-MY-CLASS
+  action: Open assignment
+  expected: /exams/$examId?assignment
+  priority: primary
+  kind: navigation
+- id: ACT-C-MY-CLASS-MATES
+  screen: SCR-C-MY-CLASS
+  action: Show classmates
+  expected: List expanded
+  priority: secondary
+- id: ACT-C-MY-CLASS-LEAVE
+  screen: SCR-C-MY-CLASS
+  action: Leave class
+  expected: Confirm then left
+  priority: secondary
+  kind: destructive
+- id: ACT-C-MY-CLASS-BACK
+  screen: SCR-C-MY-CLASS
+  action: Back to Lớp học
+  expected: /classes (the link above the banner on a computer, the phone bar's ← on a phone)
+  priority: secondary
+  kind: navigation
+- id: ACT-C-MY-CLASS-MENU
+  screen: SCR-C-MY-CLASS
+  action: Open the class menu (⋯)
+  expected: Menu with Rời lớp (the only item); beside the banner on a computer, in the phone bar on a phone
+  priority: secondary
+  kind: navigation
+- id: ACT-C-TEACH-CLASSES-OPEN
+  screen: SCR-C-TEACH-CLASSES
+  action: Open class
+  expected: /teach/classes/$id
+  priority: primary
+  kind: navigation
+- id: ACT-C-TEACH-CLASSES-CREATE
+  screen: SCR-C-TEACH-CLASSES
+  action: Create class
+  expected: SCR-C-CLASS-NAME (create)
+  priority: secondary
+- id: ACT-C-TEACH-CLASSES-EXAMS
+  screen: SCR-C-TEACH-CLASSES
+  action: My exams
+  expected: /teach/exams
+  priority: secondary
+  kind: navigation
+- id: ACT-C-CLASS-NAME-CONFIRM
+  screen: SCR-C-CLASS-NAME
+  action: Create / Rename
+  expected: Saved
+  priority: primary
+  kind: form
+- id: ACT-C-CLASS-NAME-CANCEL
+  screen: SCR-C-CLASS-NAME
+  action: Cancel
+  expected: Closes
+  priority: secondary
+- id: ACT-C-CLASS-NAME-PICTURE
+  screen: SCR-C-CLASS-NAME
+  action: Choose a picture
+  expected: Saved with the class through fc_classes_set_class_illustration after the name (ADR 0009); Default = the picture of the class id
+  priority: secondary
+  kind: form
+- id: ACT-C-TEACH-CLASS-ASSIGN
+  screen: SCR-C-TEACH-CLASS
+  action: Assign exam
+  expected: SCR-C-ASSIGN-EXAM
+  priority: primary
+- id: ACT-C-TEACH-CLASS-INVITE
+  screen: SCR-C-TEACH-CLASS
+  action: Invite links
+  expected: SCR-C-INVITE-LINKS
+  priority: secondary
+- id: ACT-C-TEACH-CLASS-RENAME
+  screen: SCR-C-TEACH-CLASS
+  action: Rename
+  expected: SCR-C-CLASS-NAME
+  priority: secondary
+- id: ACT-C-TEACH-CLASS-ROTATE
+  screen: SCR-C-TEACH-CLASS
+  action: Rotate code
+  expected: New code
+  priority: secondary
+  kind: destructive
+- id: ACT-C-TEACH-CLASS-ARCHIVE
+  screen: SCR-C-TEACH-CLASS
+  action: Archive / unarchive
+  expected: State toggled
+  priority: secondary
+  kind: destructive
+- id: ACT-C-TEACH-CLASS-REMOVE
+  screen: SCR-C-TEACH-CLASS
+  action: Remove member
+  expected: Member removed
+  priority: secondary
+  kind: destructive
+- id: ACT-C-TEACH-CLASS-SHOW-LIST
+  screen: SCR-C-TEACH-CLASS
+  action: Toggle class list visibility
+  expected: Saved (E36)
+  priority: secondary
+  kind: form
+  notes: Switch under the Học viên heading (M24 24.2m)
+- id: ACT-C-TEACH-CLASS-CODE-TOGGLE
+  screen: SCR-C-TEACH-CLASS
+  action: Turn the class code on or off
+  expected: Saved; Sao chép disabled and the code struck through while off
+  priority: secondary
+  kind: form
+  notes: Mã đang bật switch in the code card (S47 .codebox, M24 24.2m)
+- id: ACT-C-TEACH-CLASS-OPEN-ASSIGNMENT
+  screen: SCR-C-TEACH-CLASS
+  action: Open assignment results
+  expected: Results route
+  priority: secondary
+  kind: navigation
+- id: ACT-C-INVITE-LINKS-CREATE
+  screen: SCR-C-INVITE-LINKS
+  action: Create link
+  expected: Link added
+  priority: primary
+  kind: form
+- id: ACT-C-INVITE-LINKS-COPY
+  screen: SCR-C-INVITE-LINKS
+  action: Copy link
+  expected: Clipboard
+  priority: secondary
+- id: ACT-C-INVITE-LINKS-REVOKE
+  screen: SCR-C-INVITE-LINKS
+  action: Revoke link
+  expected: Link disabled
+  priority: secondary
+  kind: destructive
+- id: ACT-C-ASSIGN-EXAM-PICK
+  screen: SCR-C-ASSIGN-EXAM
+  action: Pick exam (each one names its kind)
+  expected: Next step; the assignment's mode is the exam kind's (TPK-KIND-04)
+  priority: primary
+  kind: form
+- id: ACT-C-ASSIGN-EXAM-AUDIENCE
+  screen: SCR-C-ASSIGN-EXAM
+  action: Choose learners
+  expected: Targets set
+  priority: secondary
+  kind: form
+- id: ACT-C-ASSIGN-EXAM-GIVE
+  screen: SCR-C-ASSIGN-EXAM
+  action: Assign
+  expected: Assignment created
+  priority: primary
+  kind: form
+- id: ACT-C-ASSIGN-EXAM-BACK
+  screen: SCR-C-ASSIGN-EXAM
+  action: Back a step
+  expected: Step 1
+  priority: secondary
+- id: ACT-C-ASSIGNMENT-RESULTS-FILTER
+  screen: SCR-C-ASSIGNMENT-RESULTS
+  action: Filter learners
+  expected: All/pending/not started
+  priority: secondary
+  kind: filter
+- id: ACT-C-ASSIGNMENT-RESULTS-DECIDE
+  screen: SCR-C-ASSIGNMENT-RESULTS
+  action: Decide attempt
+  expected: SCR-C-DECIDE-ATTEMPT
+  priority: primary
+- id: ACT-C-ASSIGNMENT-RESULTS-TARGETS
+  screen: SCR-C-ASSIGNMENT-RESULTS
+  action: Edit targets
+  expected: SCR-C-EDIT-TARGETS
+  priority: secondary
+- id: ACT-C-ASSIGNMENT-RESULTS-REVIEW
+  screen: SCR-C-ASSIGNMENT-RESULTS
+  action: Review an attempt
+  expected: Attempt review
+  priority: secondary
+  kind: navigation
+- id: ACT-C-ASSIGNMENT-RESULTS-REVOKE
+  screen: SCR-C-ASSIGNMENT-RESULTS
+  action: Revoke assignment
+  expected: Confirm then revoked
+  priority: secondary
+  kind: destructive
+- id: ACT-C-DECIDE-ATTEMPT-COUNT
+  screen: SCR-C-DECIDE-ATTEMPT
+  action: Count attempt
+  expected: Counted
+  priority: primary
+  kind: form
+- id: ACT-C-DECIDE-ATTEMPT-PERSONAL
+  screen: SCR-C-DECIDE-ATTEMPT
+  action: Keep as personal
+  expected: Not counted
+  priority: secondary
+  kind: form
+- id: ACT-C-EDIT-TARGETS-PICK
+  screen: SCR-C-EDIT-TARGETS
+  action: Toggle learners
+  expected: Selection updated
+  priority: secondary
+  kind: form
+- id: ACT-C-EDIT-TARGETS-SAVE
+  screen: SCR-C-EDIT-TARGETS
+  action: Save
+  expected: Targets saved
+  priority: primary
+  kind: form
+- id: ACT-C-TEACH-EXAMS-OPEN
+  screen: SCR-C-TEACH-EXAMS
+  action: Open exam
+  expected: /teach/exams/$examId
+  priority: primary
+  kind: navigation
+- id: ACT-C-TEACH-EXAMS-CREATE
+  screen: SCR-C-TEACH-EXAMS
+  action: Create exam
+  expected: SCR-C-NEW-EXAM
+  priority: secondary
+- id: ACT-C-TEACH-EXAM-ADD-GROUP
+  screen: SCR-C-TEACH-EXAM
+  action: Add group
+  expected: Group dialog
+  priority: primary
+- id: ACT-C-TEACH-EXAM-ADD-QUESTION
+  screen: SCR-C-TEACH-EXAM
+  action: Add question
+  expected: Question dialog
+  priority: primary
+- id: ACT-C-TEACH-EXAM-EDIT-INFO
+  screen: SCR-C-TEACH-EXAM
+  action: Edit exam info
+  expected: Exam info dialog
+  priority: secondary
+- id: ACT-C-TEACH-EXAM-ANSWER-KEY
+  screen: SCR-C-TEACH-EXAM
+  action: Answer key
+  expected: Answer key dialog
+  priority: secondary
+- id: ACT-C-TEACH-EXAM-PUBLISH
+  screen: SCR-C-TEACH-EXAM
+  action: Publish
+  expected: Version published
+  priority: primary
+- id: ACT-C-TEACH-EXAM-REOPEN
+  screen: SCR-C-TEACH-EXAM
+  action: Reopen
+  expected: Draft editing
+  priority: secondary
+- id: ACT-C-TEACH-EXAM-REVIEW
+  screen: SCR-C-TEACH-EXAM
+  action: Review
+  expected: Review route
+  priority: secondary
+  kind: navigation
+- id: ACT-C-TEACH-EXAM-TRIAL
+  screen: SCR-C-TEACH-EXAM
+  action: Trial
+  expected: Trials route
+  priority: secondary
+  kind: navigation
+- id: ACT-C-TEACH-EXAM-MOVE
+  screen: SCR-C-TEACH-EXAM
+  action: Reorder group/question
+  expected: Order saved
+  priority: secondary
+- id: ACT-C-TEACH-EXAM-DELETE
+  screen: SCR-C-TEACH-EXAM
+  action: Delete
+  expected: Confirm then removed
+  priority: secondary
+  kind: destructive
+- id: ACT-C-TEACH-EXAM-REVIEW-VERSION
+  screen: SCR-C-TEACH-EXAM-REVIEW
+  action: Switch version
+  expected: ?version
+  priority: secondary
+  kind: navigation
+- id: ACT-C-TEACH-EXAM-REVIEW-JUMP
+  screen: SCR-C-TEACH-EXAM-REVIEW
+  action: Choose a question number
+  expected: Preview moves to that question in the selected version
+  priority: secondary
+  kind: navigation
+- id: ACT-C-TEACH-EXAM-REVIEW-FIX
+  screen: SCR-C-TEACH-EXAM-REVIEW
+  action: Follow a grouped issue to the editor
+  expected: Open the affected draft question or group when identified, otherwise return to exam authoring
+  priority: secondary
+  kind: navigation
+- id: ACT-C-TEACH-EXAM-REVIEW-BACK
+  screen: SCR-C-TEACH-EXAM-REVIEW
+  action: Back to authoring
+  expected: Authoring route
+  priority: primary
+  kind: navigation
+- id: ACT-C-TEACH-TRIALS-START
+  screen: SCR-C-TEACH-TRIALS
+  action: Start trial
+  expected: SCR-C-EXAM-START in the exam kind's mode only (TPK-KIND-04), then trial attempt
+  priority: primary
+- id: ACT-C-TEACH-TRIALS-OPEN
+  screen: SCR-C-TEACH-TRIALS
+  action: Open trial
+  expected: Trial result/resume
+  priority: secondary
+  kind: navigation
+- id: ACT-C-TEACH-TRIAL-ATTEMPT-ANSWER
+  screen: SCR-C-TEACH-TRIAL-ATTEMPT
+  action: Answer question
+  expected: Saved on device
+  priority: primary
+  kind: form
+- id: ACT-C-TEACH-TRIAL-ATTEMPT-CLEAR-ANSWER
+  screen: SCR-C-TEACH-TRIAL-ATTEMPT
+  action: Clear choice ("⋯" menu; tapping the chosen option again keeps it)
+  expected: Question back to unanswered, saved on device
+  priority: secondary
+  kind: form
+- id: ACT-C-TEACH-TRIAL-ATTEMPT-NEXT
+  screen: SCR-C-TEACH-TRIAL-ATTEMPT
+  action: Next / previous
+  expected: Navigate questions
+  priority: secondary
+  kind: navigation
+- id: ACT-C-TEACH-TRIAL-ATTEMPT-CHECK
+  screen: SCR-C-TEACH-TRIAL-ATTEMPT
+  action: Check (practice)
+  expected: Question locked with feedback
+  priority: secondary
+- id: ACT-C-TEACH-TRIAL-ATTEMPT-PALETTE
+  screen: SCR-C-TEACH-TRIAL-ATTEMPT
+  action: Open palette
+  expected: Jump to question
+  priority: secondary
+- id: ACT-C-TEACH-TRIAL-ATTEMPT-BOOKMARK
+  screen: SCR-C-TEACH-TRIAL-ATTEMPT
+  action: Bookmark
+  expected: Marked
+  priority: secondary
+- id: ACT-C-TEACH-TRIAL-ATTEMPT-NOTE
+  screen: SCR-C-TEACH-TRIAL-ATTEMPT
+  action: Add note
+  expected: SCR-C-EXAM-NOTE
+  priority: secondary
+- id: ACT-C-TEACH-TRIAL-ATTEMPT-RATE
+  screen: SCR-C-TEACH-TRIAL-ATTEMPT
+  action: Audio rate option
+  expected: Playback rate
+  priority: secondary
+- id: ACT-C-TEACH-TRIAL-ATTEMPT-SUBMIT
+  screen: SCR-C-TEACH-TRIAL-ATTEMPT
+  action: Submit
+  expected: Confirm then result
+  priority: primary
+  kind: destructive
+- id: ACT-C-TEACH-TRIAL-ATTEMPT-EXIT
+  screen: SCR-C-TEACH-TRIAL-ATTEMPT
+  action: Exit
+  expected: Confirm then back
+  priority: secondary
+  kind: navigation
+- id: ACT-C-TEACH-TRIAL-RESULT-REVIEW
+  screen: SCR-C-TEACH-TRIAL-RESULT
+  action: Review answers
+  expected: Review route
+  priority: primary
+  kind: navigation
+- id: ACT-C-TEACH-TRIAL-RESULT-FILTER
+  screen: SCR-C-TEACH-TRIAL-RESULT
+  action: Filter questions
+  expected: Table filtered
+  priority: secondary
+  kind: filter
+- id: ACT-C-TEACH-TRIAL-RESULT-OPEN-Q
+  screen: SCR-C-TEACH-TRIAL-RESULT
+  action: Open question
+  expected: Review at q
+  priority: secondary
+  kind: navigation
+- id: ACT-C-TEACH-TRIAL-REVIEW-NEXT
+  screen: SCR-C-TEACH-TRIAL-REVIEW
+  action: Next / previous
+  expected: ?q updated
+  priority: primary
+  kind: navigation
+- id: ACT-C-TEACH-TRIAL-REVIEW-FILTER
+  screen: SCR-C-TEACH-TRIAL-REVIEW
+  action: Filter
+  expected: ?filter updated
+  priority: secondary
+  kind: filter
+- id: ACT-C-TEACH-TRIAL-REVIEW-PALETTE
+  screen: SCR-C-TEACH-TRIAL-REVIEW
+  action: Palette
+  expected: SCR-C-EXAM-PALETTE
+  priority: secondary
+- id: ACT-C-TEACH-TRIAL-REVIEW-BOOKMARK
+  screen: SCR-C-TEACH-TRIAL-REVIEW
+  action: Bookmark
+  expected: Marked
+  priority: secondary
+- id: ACT-C-TEACH-TRIAL-REVIEW-NOTE
+  screen: SCR-C-TEACH-TRIAL-REVIEW
+  action: Note
+  expected: SCR-C-EXAM-NOTE
+  priority: secondary
+- id: ACT-A-TRIALS-START
+  screen: SCR-A-TRIALS
+  action: Start trial
+  expected: SCR-C-EXAM-START in the exam kind's mode only (TPK-KIND-04), then trial attempt
+  priority: primary
+- id: ACT-A-TRIALS-OPEN
+  screen: SCR-A-TRIALS
+  action: Open trial
+  expected: Trial result/resume
+  priority: secondary
+  kind: navigation
+- id: ACT-A-TRIAL-ATTEMPT-ANSWER
+  screen: SCR-A-TRIAL-ATTEMPT
+  action: Answer question
+  expected: Saved on device
+  priority: primary
+  kind: form
+- id: ACT-A-TRIAL-ATTEMPT-CLEAR-ANSWER
+  screen: SCR-A-TRIAL-ATTEMPT
+  action: Clear choice ("⋯" menu; tapping the chosen option again keeps it)
+  expected: Question back to unanswered, saved on device
+  priority: secondary
+  kind: form
+- id: ACT-A-TRIAL-ATTEMPT-NEXT
+  screen: SCR-A-TRIAL-ATTEMPT
+  action: Next / previous
+  expected: Navigate questions
+  priority: secondary
+  kind: navigation
+- id: ACT-A-TRIAL-ATTEMPT-CHECK
+  screen: SCR-A-TRIAL-ATTEMPT
+  action: Check (practice)
+  expected: Question locked with feedback
+  priority: secondary
+- id: ACT-A-TRIAL-ATTEMPT-PALETTE
+  screen: SCR-A-TRIAL-ATTEMPT
+  action: Open palette
+  expected: Jump to question
+  priority: secondary
+- id: ACT-A-TRIAL-ATTEMPT-BOOKMARK
+  screen: SCR-A-TRIAL-ATTEMPT
+  action: Bookmark
+  expected: Marked
+  priority: secondary
+- id: ACT-A-TRIAL-ATTEMPT-NOTE
+  screen: SCR-A-TRIAL-ATTEMPT
+  action: Add note
+  expected: SCR-C-EXAM-NOTE
+  priority: secondary
+- id: ACT-A-TRIAL-ATTEMPT-RATE
+  screen: SCR-A-TRIAL-ATTEMPT
+  action: Audio rate option
+  expected: Playback rate
+  priority: secondary
+- id: ACT-A-TRIAL-ATTEMPT-SUBMIT
+  screen: SCR-A-TRIAL-ATTEMPT
+  action: Submit
+  expected: Confirm then result
+  priority: primary
+  kind: destructive
+- id: ACT-A-TRIAL-ATTEMPT-EXIT
+  screen: SCR-A-TRIAL-ATTEMPT
+  action: Exit
+  expected: Confirm then back
+  priority: secondary
+  kind: navigation
+- id: ACT-A-TRIAL-RESULT-REVIEW
+  screen: SCR-A-TRIAL-RESULT
+  action: Review answers
+  expected: Review route
+  priority: primary
+  kind: navigation
+- id: ACT-A-TRIAL-RESULT-FILTER
+  screen: SCR-A-TRIAL-RESULT
+  action: Filter questions
+  expected: Table filtered
+  priority: secondary
+  kind: filter
+- id: ACT-A-TRIAL-RESULT-OPEN-Q
+  screen: SCR-A-TRIAL-RESULT
+  action: Open question
+  expected: Review at q
+  priority: secondary
+  kind: navigation
+- id: ACT-A-TRIAL-REVIEW-NEXT
+  screen: SCR-A-TRIAL-REVIEW
+  action: Next / previous
+  expected: ?q updated
+  priority: primary
+  kind: navigation
+- id: ACT-A-TRIAL-REVIEW-FILTER
+  screen: SCR-A-TRIAL-REVIEW
+  action: Filter
+  expected: ?filter updated
+  priority: secondary
+  kind: filter
+- id: ACT-A-TRIAL-REVIEW-PALETTE
+  screen: SCR-A-TRIAL-REVIEW
+  action: Palette
+  expected: SCR-C-EXAM-PALETTE
+  priority: secondary
+- id: ACT-A-TRIAL-REVIEW-BOOKMARK
+  screen: SCR-A-TRIAL-REVIEW
+  action: Bookmark
+  expected: Marked
+  priority: secondary
+- id: ACT-A-TRIAL-REVIEW-NOTE
+  screen: SCR-A-TRIAL-REVIEW
+  action: Note
+  expected: SCR-C-EXAM-NOTE
+  priority: secondary
+- id: ACT-A-NEW-EXAM-CREATE
+  screen: SCR-A-NEW-EXAM
+  action: Create
+  expected: Exam created → authoring
+  priority: primary
+  kind: form
+- id: ACT-A-NEW-EXAM-KIND
+  screen: SCR-A-NEW-EXAM
+  action: Choose kind Đề thi / Đề luyện tập (required, none chosen at first)
+  expected: Kind set; Create stays off until a kind is chosen (TPK-KIND-01, TPK-KIND-03)
+  priority: secondary
+  kind: form
+- id: ACT-A-NEW-EXAM-CANCEL
+  screen: SCR-A-NEW-EXAM
+  action: Cancel
+  expected: Closes
+  priority: secondary
+- id: ACT-A-EXAM-INFO-KIND
+  screen: SCR-A-EXAM-INFO
+  action: Change kind (only before the first publish)
+  expected: Kind saved with the info; locked with its reason once a version has been published (TPK-KIND-03)
+  priority: secondary
+  kind: form
+- id: ACT-A-EXAM-INFO-SAVE
+  screen: SCR-A-EXAM-INFO
+  action: Save
+  expected: Info saved
+  priority: primary
+  kind: form
+- id: ACT-A-QUESTION-GROUP-SAVE
+  screen: SCR-A-QUESTION-GROUP
+  action: Save group
+  expected: Saved
+  priority: primary
+  kind: form
+- id: ACT-A-QUESTION-SAVE
+  screen: SCR-A-QUESTION
+  action: Save
+  expected: Saved
+  priority: primary
+  kind: form
+- id: ACT-A-QUESTION-SAVE-NEXT
+  screen: SCR-A-QUESTION
+  action: Save and next
+  expected: Saved; next blank
+  priority: secondary
+  kind: form
+- id: ACT-A-QUESTION-MEDIA
+  screen: SCR-A-QUESTION
+  action: Choose, drop or paste a picture for a question or a picture option, or remove it
+  expected: The uploaded picture is attached to the chosen field or removed from the draft
+  priority: secondary
+  kind: form
+- id: ACT-A-QUESTION-DELETE
+  screen: SCR-A-QUESTION
+  action: Delete question
+  expected: Confirm then removed
+  priority: secondary
+  kind: destructive
+- id: ACT-A-ANSWER-KEY-SAVE
+  screen: SCR-A-ANSWER-KEY
+  action: Save key
+  expected: Saved
+  priority: primary
+  kind: form
+- id: ACT-C-NEW-EXAM-CREATE
+  screen: SCR-C-NEW-EXAM
+  action: Create
+  expected: Exam created → authoring
+  priority: primary
+  kind: form
+- id: ACT-C-NEW-EXAM-KIND
+  screen: SCR-C-NEW-EXAM
+  action: Choose kind Đề thi / Đề luyện tập (required, none chosen at first)
+  expected: Kind set; Create stays off until a kind is chosen (TPK-KIND-01, TPK-KIND-03)
+  priority: secondary
+  kind: form
+- id: ACT-C-NEW-EXAM-CANCEL
+  screen: SCR-C-NEW-EXAM
+  action: Cancel
+  expected: Closes
+  priority: secondary
+- id: ACT-C-TEACH-EXAM-INFO-KIND
+  screen: SCR-C-TEACH-EXAM-INFO
+  action: Change kind (only before the first publish)
+  expected: Kind saved with the info; locked with its reason once a version has been published (TPK-KIND-03)
+  priority: secondary
+  kind: form
+- id: ACT-C-TEACH-EXAM-INFO-SAVE
+  screen: SCR-C-TEACH-EXAM-INFO
+  action: Save
+  expected: Info saved
+  priority: primary
+  kind: form
+- id: ACT-C-TEACH-QUESTION-GROUP-SAVE
+  screen: SCR-C-TEACH-QUESTION-GROUP
+  action: Save group
+  expected: Saved
+  priority: primary
+  kind: form
+- id: ACT-C-TEACH-QUESTION-GROUP-MEDIA
+  screen: SCR-C-TEACH-QUESTION-GROUP
+  action: Upload, replace or remove the group's file (audio for listening, passage picture for reading)
+  expected: File uploaded as a draft (published with the exam), shown by name; progress, cancel and the refusal in the field
+  priority: secondary
+  kind: form
+- id: ACT-C-TEACH-QUESTION-SAVE
+  screen: SCR-C-TEACH-QUESTION
+  action: Save
+  expected: Saved
+  priority: primary
+  kind: form
+- id: ACT-C-TEACH-QUESTION-SAVE-NEXT
+  screen: SCR-C-TEACH-QUESTION
+  action: Save and next
+  expected: Saved; next blank
+  priority: secondary
+  kind: form
+- id: ACT-C-TEACH-QUESTION-MEDIA
+  screen: SCR-C-TEACH-QUESTION
+  action: Choose, drop or paste a picture for a question or a picture option, or remove it
+  expected: File uploaded as a draft (published with the exam), shown by name; progress, cancel and the refusal in the field
+  priority: secondary
+  kind: form
+- id: ACT-C-TEACH-QUESTION-DELETE
+  screen: SCR-C-TEACH-QUESTION
+  action: Delete question
+  expected: Confirm then removed
+  priority: secondary
+  kind: destructive
+- id: ACT-C-TEACH-ANSWER-KEY-SAVE
+  screen: SCR-C-TEACH-ANSWER-KEY
+  action: Save key
+  expected: Saved
+  priority: primary
+  kind: form
+- id: ACT-A-SHELL-NAV
+  screen: SCR-A-SHELL
+  action: Switch page
+  expected: 'Grouped menu: a group with one visible page is a top-level item, every other group collapses and the current page''s group is open; the sidebar from md, the bar''s drawer on a phone. A page is listed when the account holds its permission (fc_accounts_list_my_permissions, P5), which gives each system role the same pages as before'
+  priority: primary
+  kind: navigation
+- id: ACT-A-SHELL-LEARNER
+  screen: SCR-A-SHELL
+  action: Back to learner site
+  expected: /study, from the site switch on the brand row (sidebar or phone bar)
+  priority: secondary
+  kind: navigation
+- id: ACT-A-SHELL-GROUP
+  screen: SCR-A-SHELL
+  action: Expand or collapse a menu group
+  expected: The group heading (aria-expanded) shows or hides its pages; reaching a page of a collapsed group opens it
+  priority: secondary
+  kind: navigation
+- id: ACT-A-SHELL-COMMAND-PALETTE
+  screen: SCR-A-SHELL
+  action: Open command palette
+  expected: 'Cmd+K / Ctrl+K or admin header search trigger opens quick navigation and actions dialog (ST-A-SHELL-COMMAND-PALETTE); filters visible admin pages, theme toggle and learner site switch'
+  priority: secondary
+  kind: keyboard
+- id: ACT-A-DASHBOARD-REFRESH
+  screen: SCR-A-DASHBOARD
+  action: Refresh
+  expected: Recomputed
+  priority: secondary
+- id: ACT-A-DASHBOARD-CHART
+  screen: SCR-A-DASHBOARD
+  action: Switch chart
+  expected: Learners/sessions
+  priority: secondary
+  kind: filter
+- id: ACT-A-DASHBOARD-QUEUE
+  screen: SCR-A-DASHBOARD
+  action: Open review queue item
+  expected: Content/exam route
+  priority: primary
+  kind: navigation
+- id: ACT-A-DASHBOARD-QUICK
+  screen: SCR-A-DASHBOARD
+  action: Quick links
+  expected: Users/exams/logs
+  priority: secondary
+  kind: navigation
+- id: ACT-A-USERS-SEARCH
+  screen: SCR-A-USERS
+  action: Search
+  expected: Submit filters list
+  priority: primary
+  kind: filter
+- id: ACT-A-USERS-FILTER
+  screen: SCR-A-USERS
+  action: Filter status/role
+  expected: Filtered
+  priority: secondary
+  kind: filter
+- id: ACT-A-USERS-OPEN
+  screen: SCR-A-USERS
+  action: Open user
+  expected: /admin/users/$userId
+  priority: primary
+  kind: navigation
+- id: ACT-A-USERS-MORE
+  screen: SCR-A-USERS
+  action: Page through
+  expected: First, previous, next and last page and the rows per page; the range and the true total from the server
+  priority: secondary
+- id: ACT-A-USERS-INVITE
+  screen: SCR-A-USERS
+  action: Invite a user
+  expected: Dialog with one e-mail field (admin.users.invite.title/body/hint); a malformed address is refused on the field; the server's refusal in words (admin.users.invite.failed.*); sent → admin.users.invite.sent and the list reloads
+  priority: secondary
+  kind: form
+- id: ACT-A-USER-DEACTIVATE
+  screen: SCR-A-USER
+  action: Deactivate
+  expected: SCR-A-USER-DEACTIVATE
+  priority: secondary
+  kind: destructive
+- id: ACT-A-USER-REACTIVATE
+  screen: SCR-A-USER
+  action: Reactivate
+  expected: admin.users.reactivated
+  priority: secondary
+- id: ACT-A-USER-DELETE
+  screen: SCR-A-USER
+  action: Delete
+  expected: SCR-A-USER-DELETE
+  priority: secondary
+  kind: destructive
+- id: ACT-A-USER-LOGS
+  screen: SCR-A-USER
+  action: View device logs
+  expected: /admin/logs?owner
+  priority: secondary
+  kind: navigation
+- id: ACT-A-USER-ROLE
+  screen: SCR-A-USER
+  action: Grant or revoke a role
+  expected: Editor, teacher and the custom roles (listed by name after them) at once (admin.users.roleGranted/roleRevoked); the admin role asks first (admin.users.grantAdminTitle/revokeAdminTitle); a role holding a permission the viewer lacks is closed with admin.users.roleNotCovered
+  priority: secondary
+- id: ACT-A-USER-RESET-PASSWORD
+  screen: SCR-A-USER
+  action: Send a password reset e-mail
+  expected: From the Quản lý tài khoản menu, asked first (admin.users.resetPassword.title/body with the e-mail); sent → admin.users.resetPassword.sent, refused → admin.users.resetPassword.failed; the server audits it (fc_accounts_record_password_reset)
+  priority: secondary
+- id: ACT-A-USER-PROFILE
+  screen: SCR-A-USER
+  action: Edit the profile
+  expected: Dialog (admin.users.profile.dialogTitle/dialogBody) with the display name (1 to 60 characters, admin.users.profile.nameHint) and the learning goal; the native language is kept as it is (no language list on the admin site yet); saved → admin.users.profile.saved
+  priority: secondary
+  kind: form
+- id: ACT-A-USER-BACK
+  screen: SCR-A-USER
+  action: Back
+  expected: /admin/users
+  priority: secondary
+  kind: navigation
+- id: ACT-A-USER-COINS-ADJUST
+  screen: SCR-A-USER
+  action: Credit or debit coins
+  expected: 'Nạp or Trừ (super admin, not on their own account) opens a dialog titled admin.coins.submitCredit/submitDebit with the amount (quick amounts +10/+50/+100/+500, Tất cả on a debit), the balance after as it is typed, and the reason; one request id per opened dialog (COIN-05); applied → toast admin.coins.adjusted and the balance and ledger read again'
+  priority: secondary
+  kind: form
+- id: ACT-A-USER-COINS-HISTORY
+  screen: SCR-A-USER
+  action: Load more of the coin ledger
+  expected: admin.coins.loadMore under the ledger while more rows exist; adds the next page (COIN_TRANSACTION_PAGE_SIZE) with the balance after each line
+  priority: secondary
+- id: ACT-A-USER-PREMIUM-GRANT
+  screen: SCR-A-USER
+  action: Grant Premium
+  expected: 'Cấp Premium (super admin, not on their own account, not while lifetime) opens SCR-A-USER-PREMIUM-GRANT; one request id per opened dialog (COIN-62)'
+  priority: secondary
+- id: ACT-A-USER-PREMIUM-REVOKE
+  screen: SCR-A-USER
+  action: Revoke Premium
+  expected: 'Thu hồi Premium (super admin, not on their own account, only while Premium is active) opens SCR-A-USER-PREMIUM-REVOKE'
+  priority: secondary
+  kind: destructive
+- id: ACT-A-USER-DEACTIVATE-CONFIRM
+  screen: SCR-A-USER-DEACTIVATE
+  action: Deactivate
+  expected: Account deactivated; audit entry
+  priority: primary
+  kind: destructive
+- id: ACT-A-USER-DEACTIVATE-CANCEL
+  screen: SCR-A-USER-DEACTIVATE
+  action: Cancel
+  expected: Closes
+  priority: secondary
+- id: ACT-A-USER-DELETE-CONFIRM
+  screen: SCR-A-USER-DELETE
+  action: Delete permanently
+  expected: Account deleted → list
+  priority: primary
+  kind: destructive
+- id: ACT-A-USER-DELETE-CANCEL
+  screen: SCR-A-USER-DELETE
+  action: Cancel
+  expected: Closes
+  priority: secondary
+- id: ACT-A-USER-PREMIUM-GRANT-CONFIRM
+  screen: SCR-A-USER-PREMIUM-GRANT
+  action: Grant
+  expected: 'fc_wallet_grant_premium with the days or lifetime and the reason; applied → toast admin.coins.grant.done and the wallet read again'
+  priority: primary
+  kind: form
+- id: ACT-A-USER-PREMIUM-GRANT-CANCEL
+  screen: SCR-A-USER-PREMIUM-GRANT
+  action: Cancel
+  expected: 'Closes, nothing sent'
+  priority: secondary
+- id: ACT-A-USER-PREMIUM-REVOKE-CONFIRM
+  screen: SCR-A-USER-PREMIUM-REVOKE
+  action: Revoke
+  expected: 'fc_wallet_revoke_premium with the reason; applied → toast admin.coins.revoke.done and the wallet read again; no coin refunded'
+  priority: primary
+  kind: destructive
+- id: ACT-A-USER-PREMIUM-REVOKE-CANCEL
+  screen: SCR-A-USER-PREMIUM-REVOKE
+  action: Cancel
+  expected: 'Closes, nothing sent'
+  priority: secondary
+- id: ACT-A-ORGS-OPEN
+  screen: SCR-A-ORGS
+  action: Open
+  expected: /admin/organizations/$orgId
+  priority: primary
+  kind: navigation
+- id: ACT-A-ORGS-CREATE
+  screen: SCR-A-ORGS
+  action: Create
+  expected: SCR-A-ORG-OWNER (create)
+  priority: secondary
+- id: ACT-A-ORG-OWNER-CONFIRM
+  screen: SCR-A-ORG-OWNER
+  action: Save
+  expected: Org created / owner transferred
+  priority: primary
+  kind: form
+- id: ACT-A-ORG-OWNER-CANCEL
+  screen: SCR-A-ORG-OWNER
+  action: Cancel
+  expected: Closes
+  priority: secondary
+- id: ACT-A-ORG-TAB
+  screen: SCR-A-ORG
+  action: Switch tab
+  expected: Members/classes/exams
+  priority: secondary
+  kind: navigation
+- id: ACT-A-ORG-RIGHTS
+  screen: SCR-A-ORG
+  action: Toggle member right
+  expected: 'classCreate/library saved. Not built yet (24.2l): the server has no call to change a member''s rights, so the page shows them read-only (admin.orgs.rights / noRights); follow-up with the RPC'
+  priority: primary
+  kind: form
+- id: ACT-A-ORG-TRANSFER
+  screen: SCR-A-ORG
+  action: Transfer owner
+  expected: SCR-A-ORG-OWNER
+  priority: secondary
+- id: ACT-A-ORG-SUSPEND
+  screen: SCR-A-ORG
+  action: Suspend
+  expected: Confirm then suspended
+  priority: secondary
+  kind: destructive
+- id: ACT-A-ORG-REOPEN
+  screen: SCR-A-ORG
+  action: Reopen
+  expected: Active again
+  priority: secondary
+- id: ACT-A-ORG-RENAME
+  screen: SCR-A-ORG
+  action: Rename
+  expected: 'Đổi tên in the Quản lý trung tâm menu (also while suspended) opens SCR-A-ORG-RENAME with the current name'
+  priority: secondary
+- id: ACT-A-ORG-RENAME-CONFIRM
+  screen: SCR-A-ORG-RENAME
+  action: Save
+  expected: 'fc_organizations_rename_organization with the trimmed name; saved → toast admin.orgs.rename.done and the page read again; audit org.renamed'
+  priority: primary
+  kind: form
+- id: ACT-A-ORG-RENAME-CANCEL
+  screen: SCR-A-ORG-RENAME
+  action: Cancel
+  expected: 'Closes, nothing sent'
+  priority: secondary
+- id: ACT-A-CONTENT-TAB
+  screen: SCR-A-CONTENT
+  action: Switch tab
+  expected: Panel shown
+  priority: primary
+  kind: navigation
+- id: ACT-A-CONTENT-DECKS-VIEW
+  screen: SCR-A-CONTENT-DECKS
+  action: View details
+  expected: "The row opens the deck's page, which holds its facts (Lead 2026-12-10: a row with a page of its own opens that page instead of a view dialog; 24.2n)"
+  priority: secondary
+- id: ACT-A-CONTENT-DECKS-ADD
+  screen: SCR-A-CONTENT-DECKS
+  action: Add deck
+  expected: SCR-A-CURATED-DECK-FORM
+  priority: primary
+- id: ACT-A-CONTENT-DECKS-OPEN
+  screen: SCR-A-CONTENT-DECKS
+  action: Open deck
+  expected: /admin/content/decks/$deckId
+  priority: primary
+  kind: navigation
+- id: ACT-A-CONTENT-TAGS-ADD
+  screen: SCR-A-CONTENT-TAGS
+  action: Add
+  expected: SCR-A-TAG-FORM
+  priority: primary
+- id: ACT-A-CONTENT-TAGS-VIEW
+  screen: SCR-A-CONTENT-TAGS
+  action: View details
+  expected: Dialog with the row's facts
+  priority: secondary
+- id: ACT-A-CONTENT-TAGS-EDIT
+  screen: SCR-A-CONTENT-TAGS
+  action: Edit
+  expected: SCR-A-TAG-FORM
+  priority: secondary
+- id: ACT-A-CONTENT-TAGS-ARCHIVE
+  screen: SCR-A-CONTENT-TAGS
+  action: Archive / restore
+  expected: Confirmed in a dialog, then toggled
+  priority: secondary
+  kind: destructive
+- id: ACT-A-TAG-FORM-SAVE
+  screen: SCR-A-TAG-FORM
+  action: Save
+  expected: Saved
+  priority: primary
+  kind: form
+- id: ACT-A-TAG-FORM-CANCEL
+  screen: SCR-A-TAG-FORM
+  action: Cancel
+  expected: Closes
+  priority: secondary
+- id: ACT-A-CONTENT-SOURCES-ADD
+  screen: SCR-A-CONTENT-SOURCES
+  action: Add
+  expected: SCR-A-SOURCE-FORM
+  priority: primary
+- id: ACT-A-CONTENT-SOURCES-VIEW
+  screen: SCR-A-CONTENT-SOURCES
+  action: View details
+  expected: Dialog with the row's facts
+  priority: secondary
+- id: ACT-A-CONTENT-SOURCES-EDIT
+  screen: SCR-A-CONTENT-SOURCES
+  action: Edit
+  expected: SCR-A-SOURCE-FORM
+  priority: secondary
+- id: ACT-A-CONTENT-SOURCES-ARCHIVE
+  screen: SCR-A-CONTENT-SOURCES
+  action: Archive / restore
+  expected: Confirmed in a dialog, then toggled
+  priority: secondary
+  kind: destructive
+- id: ACT-A-SOURCE-FORM-SAVE
+  screen: SCR-A-SOURCE-FORM
+  action: Save
+  expected: Saved
+  priority: primary
+  kind: form
+- id: ACT-A-SOURCE-FORM-CANCEL
+  screen: SCR-A-SOURCE-FORM
+  action: Cancel
+  expected: Closes
+  priority: secondary
+- id: ACT-A-CONTENT-MEDIA-UPLOAD
+  screen: SCR-A-CONTENT-MEDIA
+  action: Upload
+  expected: SCR-A-MEDIA-UPLOAD
+  priority: primary
+- id: ACT-A-CONTENT-MEDIA-OPEN
+  screen: SCR-A-CONTENT-MEDIA
+  action: Open file (from the view dialog)
+  expected: Signed URL opens
+  priority: secondary
+- id: ACT-A-CONTENT-MEDIA-PUBLISH
+  screen: SCR-A-CONTENT-MEDIA
+  action: Publish / unpublish
+  expected: Confirmed in a dialog, then toggled
+  priority: secondary
+- id: ACT-A-CONTENT-MEDIA-DELETE
+  screen: SCR-A-CONTENT-MEDIA
+  action: Delete
+  expected: Confirm then removed
+  priority: secondary
+  kind: destructive
+- id: ACT-A-CONTENT-MEDIA-RECLASSIFY
+  screen: SCR-A-CONTENT-MEDIA
+  action: Reclassify module / entity context
+  expected: Dialog updates module and entity context of system media
+  priority: secondary
+- id: ACT-A-CONTENT-MEDIA-BATCH-PUBLISH
+  screen: SCR-A-CONTENT-MEDIA
+  action: Publish selected drafts
+  expected: Confirm then publishes selected system drafts with per-item outcome summary
+  priority: secondary
+- id: ACT-A-MEDIA-UPLOAD-CONFIRM
+  screen: SCR-A-MEDIA-UPLOAD
+  action: Upload
+  expected: File stored
+  priority: primary
+  kind: form
+- id: ACT-A-MEDIA-UPLOAD-CANCEL
+  screen: SCR-A-MEDIA-UPLOAD
+  action: Cancel
+  expected: Closes
+  priority: secondary
+- id: ACT-A-CURATED-DECK-FORM-SAVE
+  screen: SCR-A-CURATED-DECK-FORM
+  action: Save
+  expected: Created/updated
+  priority: primary
+  kind: form
+- id: ACT-A-CURATED-DECK-FORM-CANCEL
+  screen: SCR-A-CURATED-DECK-FORM
+  action: Cancel
+  expected: Closes
+  priority: secondary
+- id: ACT-A-CURATED-DECK-ADD-CARD
+  screen: SCR-A-CURATED-DECK
+  action: Add card
+  expected: SCR-A-CURATED-CARD-FORM
+  priority: primary
+- id: ACT-A-CURATED-DECK-EDIT-CARD
+  screen: SCR-A-CURATED-DECK
+  action: Edit card
+  expected: SCR-A-CURATED-CARD-FORM
+  priority: secondary
+- id: ACT-A-CURATED-DECK-IMPORT
+  screen: SCR-A-CURATED-DECK
+  action: Import cards
+  expected: SCR-A-CURATED-IMPORT
+  priority: secondary
+- id: ACT-A-CURATED-DECK-EDIT
+  screen: SCR-A-CURATED-DECK
+  action: Edit details
+  expected: SCR-A-CURATED-DECK-FORM
+  priority: secondary
+- id: ACT-A-CURATED-DECK-SUBMIT
+  screen: SCR-A-CURATED-DECK
+  action: Submit / publish / unpublish
+  expected: Status changes per ADM-CNT-01
+  priority: primary
+- id: ACT-A-CURATED-DECK-ADD-SUB
+  screen: SCR-A-CURATED-DECK
+  action: Add sub-deck
+  expected: SCR-A-CURATED-DECK-FORM
+  priority: secondary
+- id: ACT-A-CURATED-DECK-MOVE
+  screen: SCR-A-CURATED-DECK
+  action: Change parent deck
+  expected: Choose a new parent (or the top level); the whole branch moves
+  priority: secondary
+- id: ACT-A-CURATED-DECK-DELETE-CARD
+  screen: SCR-A-CURATED-DECK
+  action: Delete card
+  expected: Confirm then removed
+  priority: secondary
+  kind: destructive
+- id: ACT-A-CURATED-DECK-DELETE
+  screen: SCR-A-CURATED-DECK
+  action: Delete deck
+  expected: Confirm then back to list
+  priority: secondary
+  kind: destructive
+- id: ACT-A-CURATED-CARD-FORM-SAVE
+  screen: SCR-A-CURATED-CARD-FORM
+  action: Save
+  expected: Card saved
+  priority: primary
+  kind: form
+- id: ACT-A-CURATED-CARD-FORM-CANCEL
+  screen: SCR-A-CURATED-CARD-FORM
+  action: Cancel
+  expected: Closes
+  priority: secondary
+- id: ACT-A-CONTENT-DECKS-IMPORT-TREE
+  screen: SCR-A-CONTENT-DECKS
+  action: Import decks from a file
+  expected: SCR-A-CURATED-TREE-IMPORT
+  priority: secondary
+- id: ACT-A-CURATED-TREE-IMPORT-PICK
+  screen: SCR-A-CURATED-TREE-IMPORT
+  action: Pick file
+  expected: Read; the tree or the row that stops it
+  priority: secondary
+  kind: form
+- id: ACT-A-CURATED-TREE-IMPORT-CONFIRM
+  screen: SCR-A-CURATED-TREE-IMPORT
+  action: Import
+  expected: Every deck made as a draft with its cards; the top deck opens
+  priority: primary
+  kind: form
+- id: ACT-A-CURATED-TREE-IMPORT-CANCEL
+  screen: SCR-A-CURATED-TREE-IMPORT
+  action: Cancel
+  expected: Closes
+  priority: secondary
+- id: ACT-A-CURATED-IMPORT-PICK
+  screen: SCR-A-CURATED-IMPORT
+  action: Pick file
+  expected: Read
+  priority: secondary
+  kind: form
+- id: ACT-A-CURATED-IMPORT-CONFIRM
+  screen: SCR-A-CURATED-IMPORT
+  action: Import
+  expected: Cards added
+  priority: primary
+  kind: form
+- id: ACT-A-CURATED-IMPORT-CANCEL
+  screen: SCR-A-CURATED-IMPORT
+  action: Cancel
+  expected: Closes
+  priority: secondary
+- id: ACT-A-EXAMS-FILTER-KIND
+  screen: SCR-A-EXAMS
+  action: Filter by kind (Tất cả / Đề thi / Đề luyện tập)
+  expected: Only exams of that kind; each row shows its kind (TPK-KIND-01)
+  priority: secondary
+  kind: filter
+- id: ACT-A-EXAMS-VIEW
+  screen: SCR-A-EXAMS
+  action: View details
+  expected: Dialog with the exam's facts and a way to open it
+  priority: secondary
+- id: ACT-A-EXAMS-DELETE
+  screen: SCR-A-EXAMS
+  action: Delete (one row; off for a live or already deleted exam; admin only)
+  expected: SCR-A-EXAMS-DELETE
+  priority: secondary
+  kind: destructive
+- id: ACT-A-EXAMS-BULK-DELETE
+  screen: SCR-A-EXAMS
+  action: Delete selected (after ticking rows; admin only)
+  expected: SCR-A-EXAMS-DELETE
+  priority: secondary
+  kind: destructive
+- id: ACT-A-EXAMS-BULK-RESTORE
+  screen: SCR-A-EXAMS
+  action: Restore selected (in the Deleted view, after ticking rows; admin only)
+  expected: SCR-A-EXAMS-RESTORE
+  priority: secondary
+- id: ACT-A-EXAMS-DELETE-CONFIRM
+  screen: SCR-A-EXAMS-DELETE
+  action: Delete exams
+  expected: Exams soft deleted (live ones skipped) → table reloads
+  priority: primary
+  kind: destructive
+- id: ACT-A-EXAMS-DELETE-CANCEL
+  screen: SCR-A-EXAMS-DELETE
+  action: Cancel
+  expected: Closes
+  priority: secondary
+- id: ACT-A-EXAMS-RESTORE-CONFIRM
+  screen: SCR-A-EXAMS-RESTORE
+  action: Restore exams
+  expected: Exams restored → table reloads
+  priority: primary
+- id: ACT-A-EXAMS-RESTORE-CANCEL
+  screen: SCR-A-EXAMS-RESTORE
+  action: Cancel
+  expected: Closes
+  priority: secondary
+- id: ACT-A-EXAMS-OPEN
+  screen: SCR-A-EXAMS
+  action: Open exam
+  expected: /admin/exams/$examId
+  priority: primary
+  kind: navigation
+- id: ACT-A-EXAMS-CREATE
+  screen: SCR-A-EXAMS
+  action: New exam
+  expected: SCR-A-NEW-EXAM
+  priority: secondary
+- id: ACT-A-EXAM-ADD-GROUP
+  screen: SCR-A-EXAM
+  action: Add group
+  expected: Group dialog
+  priority: primary
+- id: ACT-A-EXAM-ADD-QUESTION
+  screen: SCR-A-EXAM
+  action: Add question
+  expected: Question dialog
+  priority: primary
+- id: ACT-A-EXAM-EDIT-INFO
+  screen: SCR-A-EXAM
+  action: Edit exam info
+  expected: Exam info dialog
+  priority: secondary
+- id: ACT-A-EXAM-ANSWER-KEY
+  screen: SCR-A-EXAM
+  action: Answer key
+  expected: Answer key dialog
+  priority: secondary
+- id: ACT-A-EXAM-PUBLISH
+  screen: SCR-A-EXAM
+  action: Publish
+  expected: Version published
+  priority: primary
+- id: ACT-A-EXAM-REOPEN
+  screen: SCR-A-EXAM
+  action: Reopen
+  expected: Draft editing
+  priority: secondary
+- id: ACT-A-EXAM-REVIEW
+  screen: SCR-A-EXAM
+  action: Review
+  expected: Review route
+  priority: secondary
+  kind: navigation
+- id: ACT-A-EXAM-TRIAL
+  screen: SCR-A-EXAM
+  action: Trial
+  expected: Trials route
+  priority: secondary
+  kind: navigation
+- id: ACT-A-EXAM-MOVE
+  screen: SCR-A-EXAM
+  action: Reorder group/question
+  expected: Order saved
+  priority: secondary
+- id: ACT-A-EXAM-DELETE
+  screen: SCR-A-EXAM
+  action: Delete
+  expected: Confirm then removed
+  priority: secondary
+  kind: destructive
+- id: ACT-A-EXAM-VOCAB
+  screen: SCR-A-EXAM
+  action: Link vocabulary deck
+  expected: SCR-A-EXAM-VOCABULARY
+  priority: secondary
+- id: ACT-A-EXAM-REPORT
+  screen: SCR-A-EXAM
+  action: Report
+  expected: Report route
+  priority: secondary
+  kind: navigation
+- id: ACT-A-EXAM-UNPUBLISH
+  screen: SCR-A-EXAM
+  action: Unpublish
+  expected: Version closed
+  priority: secondary
+  kind: destructive
+- id: ACT-A-EXAM-VOCABULARY-SAVE
+  screen: SCR-A-EXAM-VOCABULARY
+  action: Save
+  expected: Deck linked
+  priority: primary
+  kind: form
+- id: ACT-A-EXAM-VOCABULARY-CANCEL
+  screen: SCR-A-EXAM-VOCABULARY
+  action: Cancel
+  expected: Closes
+  priority: secondary
+- id: ACT-A-EXAM-REVIEW-VERSION
+  screen: SCR-A-EXAM-REVIEW
+  action: Switch version
+  expected: ?version
+  priority: secondary
+  kind: navigation
+- id: ACT-A-EXAM-REVIEW-JUMP
+  screen: SCR-A-EXAM-REVIEW
+  action: Choose a question number
+  expected: Preview moves to that question in the selected version
+  priority: secondary
+  kind: navigation
+- id: ACT-A-EXAM-REVIEW-FIX
+  screen: SCR-A-EXAM-REVIEW
+  action: Follow a grouped issue to the editor
+  expected: Open the affected draft question or group when identified, otherwise return to exam authoring
+  priority: secondary
+  kind: navigation
+- id: ACT-A-EXAM-REVIEW-BACK
+  screen: SCR-A-EXAM-REVIEW
+  action: Back
+  expected: Authoring
+  priority: primary
+  kind: navigation
+- id: ACT-A-EXAM-REPORT-VERSION
+  screen: SCR-A-EXAM-REPORT
+  action: Pick version
+  expected: Report recomputed
+  priority: primary
+  kind: filter
+- id: ACT-A-EXAM-REPORT-OPEN
+  screen: SCR-A-EXAM-REPORT
+  action: Open question
+  expected: Review at question
+  priority: secondary
+  kind: navigation
+- id: ACT-A-LOGS-VIEW
+  screen: SCR-A-LOGS
+  action: View a line (whole message, exception and stack; only this version)
+  expected: Dialog with the line's facts
+  priority: secondary
+- id: ACT-A-LOGS-ACCOUNT
+  screen: SCR-A-LOGS
+  action: Pick account
+  expected: ?owner
+  priority: primary
+  kind: filter
+- id: ACT-A-LOGS-SEARCH
+  screen: SCR-A-LOGS
+  action: Search accounts
+  expected: Filtered
+  priority: secondary
+  kind: filter
+- id: ACT-A-LOGS-FILTERS
+  screen: SCR-A-LOGS
+  action: Level/period/device/version filters
+  expected: Filtered
+  priority: secondary
+  kind: filter
+- id: ACT-A-LOGS-REFRESH
+  screen: SCR-A-LOGS
+  action: Refresh
+  expected: Reloaded
+  priority: secondary
+- id: ACT-A-LOGS-MORE
+  screen: SCR-A-LOGS
+  action: Page through
+  expected: Next page through the pager
+  priority: secondary
+- id: ACT-A-LOG-ISSUES-OPEN
+  screen: SCR-A-LOGS
+  action: 'Open the issues of all devices'
+  expected: '/admin/logs/issues'
+  priority: secondary
+  kind: navigation
+- id: ACT-A-LOG-ISSUES-ACCOUNTS
+  screen: SCR-A-LOG-ISSUES
+  action: 'Back to logs by account'
+  expected: '/admin/logs'
+  priority: secondary
+  kind: navigation
+- id: ACT-A-LOG-ISSUES-FILTERS
+  screen: SCR-A-LOG-ISSUES
+  action: 'Period/build/source filters'
+  expected: 'Filtered'
+  priority: secondary
+  kind: filter
+- id: ACT-A-LOG-ISSUES-VIEW
+  screen: SCR-A-LOG-ISSUES
+  action: 'View an issue (sample line, versions, builds, first and last seen)'
+  expected: 'Dialog with the issue facts and its status'
+  priority: primary
+- id: ACT-A-LOG-ISSUES-STATUS
+  screen: SCR-A-LOG-ISSUES
+  action: 'Set the status of an issue (open, acknowledged, resolved, ignored) with a defect id and a note'
+  expected: 'Saved, audited, list reloaded'
+  priority: primary
+- id: ACT-A-LOG-ISSUES-REFRESH
+  screen: SCR-A-LOG-ISSUES
+  action: 'Refresh'
+  expected: 'Reloaded'
+  priority: secondary
+- id: ACT-A-AUDIT-FILTER
+  screen: SCR-A-AUDIT
+  action: Filter action/period/target
+  expected: Filtered
+  priority: primary
+  kind: filter
+- id: ACT-A-AUDIT-CLEAR
+  screen: SCR-A-AUDIT
+  action: Clear target
+  expected: Unfiltered
+  priority: secondary
+  kind: filter
+- id: ACT-A-AUDIT-MORE
+  screen: SCR-A-AUDIT
+  action: Page through
+  expected: First, previous, next and last page and the rows per page; the range and the true total from the server
+  priority: secondary
+- id: ACT-A-AUDIT-REFRESH
+  screen: SCR-A-AUDIT
+  action: Refresh
+  expected: Reloaded
+  priority: secondary
+- id: ACT-A-CATALOGUE-TAB
+  screen: SCR-A-CATALOGUE
+  action: Switch tab
+  expected: 'The tab shows and the search param tab changes'
+  priority: secondary
+  kind: navigation
+- id: ACT-A-CATALOGUE-LANGUAGE-ADD
+  screen: SCR-A-CATALOGUE
+  action: Add a language
+  expected: 'Language dialog opens empty'
+  priority: primary
+  kind: form
+- id: ACT-A-CATALOGUE-LANGUAGE-EDIT
+  screen: SCR-A-CATALOGUE
+  action: Edit a language
+  expected: 'Language dialog opens with the row; the code is read-only'
+  priority: secondary
+  kind: form
+- id: ACT-A-CATALOGUE-LANGUAGE-GENDERS
+  screen: SCR-A-CATALOGUE
+  action: Set the genders of a language
+  expected: 'Genders dialog opens; a gender in use cannot be unticked'
+  priority: secondary
+  kind: form
+- id: ACT-A-CATALOGUE-ENTRY-ADD
+  screen: SCR-A-CATALOGUE
+  action: Add a part of speech or gender
+  expected: 'Entry dialog opens empty (Parts of speech and Genders tabs)'
+  priority: primary
+  kind: form
+- id: ACT-A-CATALOGUE-ENTRY-EDIT
+  screen: SCR-A-CATALOGUE
+  action: Edit a part of speech or gender
+  expected: 'Entry dialog opens with the row; the code is read-only (Parts of speech and Genders tabs)'
+  priority: secondary
+  kind: form
+- id: ACT-A-CATALOGUE-LANGUAGE-SAVE
+  screen: SCR-A-CATALOGUE-LANGUAGE-DIALOG
+  action: Save the language
+  expected: 'Language stored and audited; the list is read again'
+  priority: primary
+  kind: form
+- id: ACT-A-CATALOGUE-GENDERS-SAVE
+  screen: SCR-A-CATALOGUE-GENDERS-DIALOG
+  action: Save the genders
+  expected: 'Genders of the language stored and audited, or refused when a removed gender is in use'
+  priority: primary
+  kind: form
+- id: ACT-A-CATALOGUE-ENTRY-SAVE
+  screen: SCR-A-CATALOGUE-ENTRY-DIALOG
+  action: Save the part of speech or gender
+  expected: 'Row stored and audited; the list is read again'
+  priority: primary
+  kind: form
+- id: ACT-A-CATALOGUE-CANCEL
+  screen: SCR-A-CATALOGUE-ENTRY-DIALOG
+  action: Cancel a dialog
+  expected: 'Dialog closes, nothing stored (every catalogue dialog)'
+  priority: secondary
+  kind: form
+- id: ACT-A-CATALOGUE-MEDIA-ADD
+  screen: SCR-A-CATALOGUE
+  action: Add a media type
+  expected: 'Media rule dialog opens empty'
+  priority: primary
+  kind: form
+- id: ACT-A-CATALOGUE-MEDIA-EDIT
+  screen: SCR-A-CATALOGUE
+  action: Change the size limit of a media type
+  expected: 'Media rule dialog opens with the row; only the limit is editable'
+  priority: secondary
+  kind: form
+- id: ACT-A-CATALOGUE-MEDIA-DELETE
+  screen: SCR-A-CATALOGUE
+  action: Delete an unused media type
+  expected: 'ConfirmDialog opens (only for a type no file or upload uses)'
+  priority: secondary
+  kind: destructive
+- id: ACT-A-CATALOGUE-MEDIA-SAVE
+  screen: SCR-A-CATALOGUE-MEDIA-RULE-DIALOG
+  action: Save the media type
+  expected: 'Rule stored and audited; the catalogue is read again'
+  priority: primary
+  kind: form
+- id: ACT-A-CATALOGUE-MEDIA-DELETE-CONFIRM
+  screen: SCR-A-CATALOGUE-MEDIA-RULE-DELETE
+  action: Confirm the delete
+  expected: 'Rule deleted and audited, or refused when a file uses it'
+  priority: primary
+  kind: destructive
+- id: ACT-A-SETTINGS-DETAILS-EDIT
+  screen: SCR-A-SETTINGS
+  action: Edit description and default
+  expected: 'Details dialog opens with the setting'
+  priority: secondary
+  kind: form
+- id: ACT-A-SETTINGS-DETAILS-SAVE
+  screen: SCR-A-SETTINGS-DETAILS-DIALOG
+  action: Save description and default
+  expected: 'Stored and audited; the settings are read again'
+  priority: primary
+  kind: form
+- id: ACT-A-SETTINGS-EDIT
+  screen: SCR-A-SETTINGS
+  action: Edit value
+  expected: Field dirty
+  priority: secondary
+  kind: form
+- id: ACT-A-SETTINGS-SAVE
+  screen: SCR-A-SETTINGS
+  action: Save
+  expected: Setting stored
+  priority: primary
+  kind: form
+- id: ACT-C-DECK-LIST-DETAIL-STUDY
+  screen: SCR-C-DECK-LIST-DETAIL
+  action: Study a deck from its detail
+  expected: Learn/review/resume of that deck
+  priority: primary
+  status: N/A
+  kind: navigation
+  reason: 'Version D: the deck''s own step is the card''s quick action (ACT-C-DECK-LIST-ROW-STUDY); the "⋯" sheet does not repeat it.'
+- id: ACT-C-DECK-LIST-DETAIL-MODES
+  screen: SCR-C-DECK-LIST-DETAIL
+  action: 'Other modes from "⋯"'
+  expected: 'Study tiles first in the sheet: learn/review (when not the card''s step), early review, check, one game, auto play; disabled when empty'
+  priority: secondary
+  kind: navigation
+- id: ACT-C-DECK-LIST-DETAIL-MANAGE
+  screen: SCR-C-DECK-LIST-DETAIL
+  action: 'Manage a deck from "⋯"'
+  expected: Edit, hide/show, copy, relearn, export, reset, delete (confirmed)
+  priority: secondary
+- id: ACT-C-DECK-LIST-EXPAND
+  screen: SCR-C-DECK-LIST
+  action: Expand sub-decks
+  expected: Children listed in place
+  priority: secondary
+  status: N/A
+  reason: 'Version D: a deck of sub-decks opens its page (one navigation model); see DECISION.md §9, owner question Q2.'
+- id: ACT-C-DECK-LIST-TODAY-STEP
+  screen: SCR-C-DECK-LIST
+  action: Start a pair’s next step
+  expected: review/learn/resume of the ordered pair root
+  priority: primary
+  kind: navigation
+- id: ACT-C-DECK-LIST-LONG-PRESS
+  screen: SCR-C-DECK-LIST
+  action: Long-press a deck
+  expected: Touch hold 0.5 s starts selecting with that deck chosen; the deck does not open; movement over 10 px cancels (scroll)
+  priority: secondary
+- id: ACT-C-DECK-LIST-FILTER-STATE
+  screen: SCR-C-DECK-LIST
+  action: Filter by state (chips)
+  expected: One tap on Tất cả / Cần ôn N / Mới N / Đã thuộc N filters the cards
+  priority: secondary
+- id: ACT-A-ROLES-PICK
+  screen: SCR-A-ROLES
+  action: 'Choose a role'
+  expected: 'Its permissions card and holders show'
+  priority: primary
+  kind: filter
+- id: ACT-A-ROLES-GRANT
+  screen: SCR-A-ROLES
+  action: 'Give a role'
+  expected: 'Dialog: a user picker (Combobox; open it to see the first accounts by name, type a name or e-mail to search fc_accounts_list_users 250 ms after the last key; an account already holding the chosen role is listed but cannot be picked) + role; fc_accounts_grant_role on the picked account; audited'
+  priority: primary
+- id: ACT-A-ROLES-REVOKE
+  screen: SCR-A-ROLES
+  action: 'Revoke from a holder'
+  expected: 'Confirm dialog; admin_revoke_role; audited'
+  priority: secondary
+- id: ACT-A-ROLES-OPEN
+  screen: SCR-A-ROLES
+  action: 'Open a holder'
+  expected: '/admin/users/$userId'
+  priority: secondary
+  kind: navigation
+- id: ACT-A-ROLES-MORE
+  screen: SCR-A-ROLES
+  action: 'Page through'
+  expected: 'Next page of holders through the pager (first, previous, next, last, rows per page)'
+  priority: secondary
+- id: ACT-A-COIN-PLANS-ADD
+  screen: SCR-A-COIN-PLANS
+  action: Add plan
+  expected: Create dialog opens empty
+  priority: primary
+  kind: navigation
+- id: ACT-A-COIN-PLANS-EDIT
+  screen: SCR-A-COIN-PLANS
+  action: Edit plan
+  expected: Edit dialog opens with the plan, the code fixed
+  priority: secondary
+  kind: navigation
+- id: ACT-A-COIN-PLANS-SAVE
+  screen: SCR-A-COIN-PLANS
+  action: Save plan
+  expected: Plan stored; new price or duration applies to later purchases only
+  priority: primary
+  kind: form
+- id: ACT-A-COIN-PLANS-DELETE
+  screen: SCR-A-COIN-PLANS
+  action: Delete plan
+  expected: 'Xoá on a plan card with no purchase only (COIN-22) opens SCR-A-COIN-PLAN-DELETE'
+  priority: secondary
+  kind: destructive
+- id: ACT-A-COIN-PLAN-DELETE-CONFIRM
+  screen: SCR-A-COIN-PLAN-DELETE
+  action: Delete
+  expected: 'fc_wallet_delete_coin_plan; deleted → toast admin.premium.deleted and the plans read again; audit coin_plan.deleted'
+  priority: primary
+  kind: destructive
+- id: ACT-A-COIN-PLAN-DELETE-CANCEL
+  screen: SCR-A-COIN-PLAN-DELETE
+  action: Cancel
+  expected: 'Closes, nothing sent'
+  priority: secondary
+- id: ACT-A-QUESTION-GROUP-FLOW-NEXT
+  screen: SCR-A-QUESTION-GROUP
+  action: Save draft and go to the next step
+  expected: The step is stored as a draft; the next one opens (the last one ends the flow)
+  priority: primary
+  kind: form
+- id: ACT-A-QUESTION-GROUP-FLOW-BACK
+  screen: SCR-A-QUESTION-GROUP
+  action: Back to a step
+  expected: Reopens a saved step to edit it
+  priority: secondary
+  kind: navigation
+- id: ACT-A-QUESTION-GROUP-FLOW-EXIT
+  screen: SCR-A-QUESTION-GROUP
+  action: Exit (X)
+  expected: Asks to confirm, then closes; saved drafts stay on the exam
+  priority: secondary
+  kind: navigation
+- id: ACT-A-QUESTION-GROUP-FLOW-PREVIEW-SCOPE
+  screen: SCR-A-QUESTION-GROUP
+  action: Preview scope and show answer
+  expected: This question or from the first to here; the answer on demand
+  priority: secondary
+  kind: form
+- id: ACT-A-NEW-EXAM-FLOW-CREATE-WRITE
+  screen: SCR-A-NEW-EXAM
+  action: "Create and write the groups"
+  expected: "Creates the exam, makes its groups from the templates, puts the audio on it, opens the first group to write"
+  priority: primary
+  kind: form
+- id: ACT-A-NEW-EXAM-FLOW-CREATE-EMPTY
+  screen: SCR-A-NEW-EXAM
+  action: "Create an empty exam"
+  expected: "Same without opening a group"
+  priority: secondary
+  kind: form
+- id: ACT-A-NEW-EXAM-FLOW-CANCEL
+  screen: SCR-A-NEW-EXAM
+  action: "Cancel"
+  expected: "Asks when something was typed, then closes"
+  priority: secondary
+  kind: navigation
+- id: ACT-A-NEW-EXAM-FLOW-ADD-AUDIO
+  screen: SCR-A-NEW-EXAM
+  action: "Upload audio files"
+  expected: "Uploads in file-name order; removable one by one"
+  priority: secondary
+  kind: form
+- id: ACT-A-NEW-EXAM-FLOW-MATCH-AUDIO
+  screen: SCR-A-NEW-EXAM
+  action: "Match a group to a file"
+  expected: "Chooses the file each group plays (several files)"
+  priority: secondary
+  kind: form
+- id: ACT-A-GROUP-TEMPLATES-SELECT
+  screen: SCR-A-GROUP-TEMPLATES
+  action: "Open a group"
+  expected: "Shows its editor"
+  priority: primary
+  kind: navigation
+- id: ACT-A-GROUP-TEMPLATES-SAVE-TEXT
+  screen: SCR-A-GROUP-TEMPLATES
+  action: "Save text"
+  expected: "Label and ※ in place; unwritten groups of draft exams follow"
+  priority: primary
+  kind: form
+- id: ACT-A-GROUP-TEMPLATES-SAVE-NEW
+  screen: SCR-A-GROUP-TEMPLATES
+  action: "Save as a new template"
+  expected: "A changed structure with another name; the old one stops for new exams"
+  priority: secondary
+  kind: form
+- id: ACT-A-GROUP-TEMPLATES-FRAME
+  screen: SCR-A-GROUP-TEMPLATES
+  action: "Choose the frame"
+  expected: "Switches to another frame that has templates (only when several)"
+  priority: secondary
+  kind: filter
+- id: ACT-A-IMAGE-MATCH-UPLOAD
+  screen: SCR-A-IMAGE-MATCH
+  action: "Upload pictures"
+  expected: "Uploads in file-name order and matches them by the numbers in their names"
+  priority: primary
+  kind: form
+- id: ACT-A-IMAGE-MATCH-ASSIGN
+  screen: SCR-A-IMAGE-MATCH
+  action: "Match a place to a picture"
+  expected: "Chooses the picture of a place by hand (select on desktop, sheet on phone)"
+  priority: secondary
+  kind: form
+- id: ACT-A-IMAGE-MATCH-REMOVE
+  screen: SCR-A-IMAGE-MATCH
+  action: "Remove an uploaded picture"
+  expected: "Takes it off the list and frees its place"
+  priority: secondary
+  kind: destructive
+- id: ACT-A-IMAGE-MATCH-APPLY
+  screen: SCR-A-IMAGE-MATCH
+  action: "Apply"
+  expected: "Writes each changed question once with its pictures"
+  priority: primary
+  kind: form
+- id: ACT-A-IMAGE-MATCH-CLOSE
+  screen: SCR-A-IMAGE-MATCH
+  action: "Close"
+  expected: "Asks when pictures were uploaded, then closes"
+  priority: secondary
+  kind: navigation
+- id: ACT-A-IMAGE-MATCH-MODE
+  screen: SCR-A-IMAGE-MATCH
+  action: "Choose how the audio comes"
+  expected: "One file for the whole exam, or a file per group"
+  priority: secondary
+  kind: form
+- id: ACT-A-IMAGE-MATCH-AUDIO-UPLOAD
+  screen: SCR-A-IMAGE-MATCH
+  action: "Upload audio files"
+  expected: "Uploads in file-name order and matches them to the groups by the first number in the name"
+  priority: primary
+  kind: form
+- id: ACT-A-IMAGE-MATCH-AUDIO-ASSIGN
+  screen: SCR-A-IMAGE-MATCH
+  action: "Match a group to an audio file"
+  expected: "Chooses the file of a group by hand"
+  priority: secondary
+  kind: form
+- id: ACT-A-IMAGE-MATCH-AUDIO-START
+  screen: SCR-A-IMAGE-MATCH
+  action: "Set where a group starts"
+  expected: "Types the start of a group in the exam file (m:ss)"
+  priority: secondary
+  kind: form
+- id: ACT-A-IMAGE-MATCH-AUDIO-QUESTION
+  screen: SCR-A-IMAGE-MATCH
+  action: "Match a question to an audio file"
+  expected: "Chooses the audio of a question by hand; each question is then written with its file (fc_exams_save_question)"
+  priority: secondary
+  kind: form
+- id: ACT-C-SUPPORT-CHAT-SEND
+  screen: SCR-C-SUPPORT-CHAT
+  action: "Send a message"
+  expected: "RPC fc_support_send_message with a client-made id; shows Sent then Seen"
+  priority: primary
+  kind: form
+- id: ACT-C-SUPPORT-CHAT-RETRY
+  screen: SCR-C-SUPPORT-CHAT
+  action: "Retry a failed message"
+  expected: "Sends again with the same id (no duplicate)"
+  priority: secondary
+  kind: form
+- id: ACT-C-SUPPORT-CHAT-DELETE-FAILED
+  screen: SCR-C-SUPPORT-CHAT
+  action: "Delete a failed message"
+  expected: "Removes the unsent bubble"
+  priority: secondary
+  kind: destructive
+- id: ACT-C-SUPPORT-CHAT-LOAD-OLDER
+  screen: SCR-C-SUPPORT-CHAT
+  action: "Load older messages"
+  expected: "Reads messages beyond the synced window by RPC; scroll position kept"
+  priority: secondary
+  kind: navigation
+- id: ACT-C-SUPPORT-CHAT-MARK-SEEN
+  screen: SCR-C-SUPPORT-CHAT
+  action: "Mark seen"
+  expected: "Highest read mark sent once after the screen is still for 1 s"
+  priority: secondary
+  kind: gesture
+- id: ACT-A-SUPPORT-INBOX-OPEN
+  screen: SCR-A-SUPPORT-INBOX
+  action: "Open a conversation"
+  expected: "Navigates to /admin/support?c=<id>"
+  priority: primary
+  kind: navigation
+- id: ACT-A-SUPPORT-INBOX-FILTER
+  screen: SCR-A-SUPPORT-INBOX
+  action: "Filter by status or search"
+  expected: "Refetches the list"
+  priority: secondary
+  kind: filter
+- id: ACT-A-SUPPORT-CONVERSATION-REPLY
+  screen: SCR-A-SUPPORT-CONVERSATION
+  action: "Send a reply"
+  expected: "RPC fc_support_create_reply; conversation becomes waiting_user; a `support.reply` notification is created"
+  priority: primary
+  kind: form
+- id: ACT-A-SUPPORT-CONVERSATION-CLOSE
+  screen: SCR-A-SUPPORT-CONVERSATION
+  action: "Close or reopen the conversation"
+  expected: "RPC fc_support_set_status; system marker added"
+  priority: secondary
+  kind: form
+- id: ACT-A-SUPPORT-CONVERSATION-HIDE
+  screen: SCR-A-SUPPORT-CONVERSATION
+  action: "Hide a message"
+  expected: "Opens SCR-A-SUPPORT-HIDE-MESSAGE"
+  priority: secondary
+  kind: destructive
+- id: ACT-A-SUPPORT-CONVERSATION-BLOCK
+  screen: SCR-A-SUPPORT-CONVERSATION
+  action: "Block the user"
+  expected: "Opens SCR-A-SUPPORT-BLOCK-USER"
+  priority: secondary
+  kind: destructive
+- id: ACT-A-SUPPORT-HIDE-MESSAGE-CONFIRM
+  screen: SCR-A-SUPPORT-HIDE-MESSAGE
+  action: "Confirm hiding"
+  expected: "RPC fc_support_hide_message with the reason; audit support.message_hidden"
+  priority: primary
+  kind: destructive
+- id: ACT-A-SUPPORT-BLOCK-USER-CONFIRM
+  screen: SCR-A-SUPPORT-BLOCK-USER
+  action: "Confirm blocking"
+  expected: "RPC fc_support_block_user with period and reason; audit support.user_blocked"
+  priority: primary
+  kind: destructive
+- id: ACT-A-USER-MESSAGE
+  screen: SCR-A-USER
+  action: "Message this user (menu item of the account)"
+  expected: "Opens /admin/support?u=<id>: write the first message, which opens the conversation"
+  priority: secondary
+  kind: navigation
+- id: ACT-C-SHELL-SUPPORT-ENTRY
+  screen: SCR-C-SHELL
+  action: Open help and the support chat from the account entry (dot while an answer is unread)
+  expected: 'Trợ giúp in the desktop avatar menu and on the Tôi page (/menu) opens /help (ACT-C-HELP-SUPPORT-LINK goes on to /help/chat). While the system setting `support.enabled` is on and the team answered unread (useSupportUnread): a dot in the brand colour on the desktop avatar and on the phone avatar (named nav.accountSupportUnread, nav.meSupportUnread), on the menu item (support.entry.unread) and at the end of the Tôi row, whose line reads support.entry.unread'
+  priority: secondary
+  kind: navigation
+- id: ACT-C-HELP-SUPPORT-LINK
+  screen: SCR-C-HELP
+  action: Open the support chat from a row under the help topics
+  expected: Navigates to /help/chat; shown only while the system setting `support.enabled` is on (the way a phone reaches the chat)
+  priority: secondary
+  kind: navigation
+- id: ACT-C-HELP-SEARCH
+  screen: SCR-C-HELP
+  action: Search help topics
+  expected: Filters visible help topics live by title and body; clear action restores all topics
+  priority: secondary
+  kind: filter
+- id: ACT-C-SUPPORT-CHAT-PUSH-ENABLE
+  screen: SCR-C-SUPPORT-CHAT
+  action: Turn on notifications for answers (button in the offer line)
+  expected: Asks the OS or browser for permission when not asked yet, registers the device (fc_notifications_register_push_device); the offer shows while the permission has not been asked or the last registration failed (retry)
+  priority: secondary
+  kind: form
+- id: ACT-C-SUPPORT-CHAT-QUICK
+  screen: SCR-C-SUPPORT-CHAT
+  action: Pick a quick starter topic
+  expected: Prefills the support composer with the chosen starter prompt
+  priority: secondary
+  kind: form
+- id: ACT-C-NOTIFICATIONS-OPEN
+  screen: SCR-C-NOTIFICATIONS
+  action: Open a notification
+  expected: Marks the row read and goes to its source, or says the content is gone
+  priority: primary
+  kind: navigation
+- id: ACT-C-NOTIFICATIONS-PREVIEW
+  screen: SCR-C-NOTIFICATIONS
+  action: Open the short list from the header bell
+  expected: 'Today the desktop header bell is a link to /notifications (named nav.bell.unseen or nav.bell.sync while it carries a dot); no popover. Planned: a popover with up to 5 rows (sync problem first, then waiting, new, earlier) and a "Xem tất cả" button to the inbox page; opening it counts as seen. A phone has the Thông báo tab instead'
+  priority: secondary
+  kind: navigation
+  lifecycle: PLANNED
+  notes: 'Lead quyết 2026-12-10: chuông là link sang /notifications; popover để sau'
+- id: ACT-C-NOTIFICATIONS-FILTER
+  screen: SCR-C-NOTIFICATIONS
+  action: Filter by group
+  expected: Shows one group or all; the choice is not stored
+  priority: secondary
+  kind: filter
+- id: ACT-C-NOTIFICATIONS-UNREAD-ONLY
+  screen: SCR-C-NOTIFICATIONS
+  action: Toggle unread-only notification filter
+  expected: Filters visible notification rows to unread items only; reset action restores all
+  priority: secondary
+  kind: filter
+- id: ACT-C-NOTIFICATIONS-READ-ALL
+  screen: SCR-C-NOTIFICATIONS
+  action: Mark all as read
+  expected: Reads every unread row except those that wait for an action (NTF-06)
+  priority: secondary
+  kind: form
+- id: ACT-C-NOTIFICATIONS-SETTINGS
+  screen: SCR-C-NOTIFICATIONS
+  action: Open notification settings
+  expected: Goes to /settings/notifications
+  priority: secondary
+  kind: navigation
+- id: ACT-C-NOTIFICATIONS-BACK
+  screen: SCR-C-NOTIFICATIONS
+  action: Back (phone)
+  expected: Goes back in the history
+  priority: secondary
+  kind: navigation
+- id: ACT-C-SETTINGS-NOTIFICATIONS-TOGGLE
+  screen: SCR-C-SETTINGS-NOTIFICATIONS
+  action: Switch a group
+  expected: Saves notifications.categories; later notifications of that group are not created (mandatory kinds always are)
+  priority: primary
+  kind: form
+- id: ACT-C-SHELL-NOTIFICATIONS-OPEN
+  screen: SCR-C-SHELL
+  action: Open the inbox from the bell of the top bar (desktop list, phone link)
+  expected: Navigates to /notifications
+  priority: primary
+  kind: navigation
+- id: ACT-A-USERS-SORT
+  screen: SCR-A-USERS
+  action: Sort by a column heading
+  expected: Ascending, then descending; the account column offers e-mail or name
+  priority: secondary
+  kind: filter
+- id: ACT-A-USERS-COLUMNS
+  screen: SCR-A-USERS
+  action: Show or hide columns
+  expected: The Columns menu (desktop); the account column cannot be hidden
+  priority: secondary
+  kind: filter
+- id: ACT-A-USERS-VIEW
+  screen: SCR-A-USERS
+  action: View account facts
+  expected: Dialog with the account's facts and a link to its page
+  priority: secondary
+- id: ACT-A-USERS-EDIT
+  screen: SCR-A-USERS
+  action: Edit profile
+  expected: The profile dialog; saved through the server; off (with the reason) for oneself, the super admin and, unless the viewer is the super admin, an admin account
+  priority: secondary
+- id: ACT-A-USERS-DELETE
+  screen: SCR-A-USERS
+  action: Delete account
+  expected: Confirmation with the e-mail typed again and a reason; same permission rules as edit
+  priority: secondary
+- id: ACT-A-AUDIT-SORT
+  screen: SCR-A-AUDIT
+  action: Sort by a column heading
+  expected: Action, actor or time, both ways; newest first by default
+  priority: secondary
+  kind: filter
+- id: ACT-A-AUDIT-SEARCH
+  screen: SCR-A-AUDIT
+  action: Search actor or account id
+  expected: Filtered list
+  priority: secondary
+  kind: filter
+- id: ACT-A-AUDIT-VIEW
+  screen: SCR-A-AUDIT
+  action: View an entry
+  expected: Dialog with time, actor, action, target, reason and the values before and after; the log is append-only, so no edit or delete
+  priority: secondary
+- id: ACT-A-ORGS-SEARCH
+  screen: SCR-A-ORGS
+  action: Search name or owner
+  expected: Filtered list, from the first page
+  priority: secondary
+  kind: filter
+- id: ACT-A-ORGS-FILTER
+  screen: SCR-A-ORGS
+  action: Filter by state
+  expected: Active, suspended or no active owner
+  priority: secondary
+  kind: filter
+- id: ACT-A-ORGS-SORT
+  screen: SCR-A-ORGS
+  action: Sort by a column heading
+  expected: Name, members or created, both ways; by name A to Z at first
+  priority: secondary
+  kind: filter
+- id: ACT-A-ORGS-PAGE
+  screen: SCR-A-ORGS
+  action: Page through
+  expected: First, previous, next and last page and the rows per page; the range and the true total from the server
+  priority: secondary
+- id: ACT-A-ORGS-VIEW
+  screen: SCR-A-ORGS
+  action: View an organisation
+  expected: 'The row opens the organisation''s page (SCR-A-ORG): a row with a page of its own needs no view dialog (Lead 2026-12-10, 24.2l; SCR-A-TABLE-ROW-VIEW is for rows without a page)'
+  priority: secondary
+- id: ACT-A-ORGS-TRANSFER
+  screen: SCR-A-ORGS
+  action: Change owner from the row
+  expected: 'The owner dialog (SCR-A-ORG-OWNER, transfer); no delete, an organisation is suspended on its page. Since 24.2l the change is made on the organisation''s page (ACT-A-ORG-TRANSFER), the row opens it'
+  priority: secondary
+- id: ACT-A-ROLES-SEARCH
+  screen: SCR-A-ROLES
+  action: Search holders by e-mail or name
+  expected: Filtered holders of the chosen role; the role stays when the search is cleared
+  priority: secondary
+  kind: filter
+- id: ACT-A-ROLES-SORT
+  screen: SCR-A-ROLES
+  action: Sort holders by a column heading
+  expected: Account (e-mail or name) or date granted, both ways; newest grant first at first
+  priority: secondary
+  kind: filter
+- id: ACT-A-ROLES-CREATE
+  screen: SCR-A-ROLES
+  action: Create a role
+  expected: 'Tạo vai trò (outline, only with roles.manage) opens /admin/roles/new'
+  priority: secondary
+  kind: navigation
+- id: ACT-A-ROLES-EDIT
+  screen: SCR-A-ROLES
+  action: Edit a role
+  expected: 'Sửa on the permissions card of a custom role, or Sửa quyền on Biên tập viên and Giáo viên, when the viewer covers the role, opens /admin/roles/$code/edit; Super admin and Quản trị viên have no edit'
+  priority: secondary
+  kind: navigation
+- id: ACT-A-ROLES-DELETE
+  screen: SCR-A-ROLES
+  action: Delete a custom role
+  expected: 'Xoá asks first (admin.roles.deleteTitle, admin.roles.deleteBody with the number of holders); fc_accounts_delete_role revokes it from every holder, audited; then toast admin.roles.deleted and the default role is shown'
+  priority: secondary
+  kind: destructive
+- id: ACT-A-ROLE-FORM-SAVE
+  screen: SCR-A-ROLE-FORM
+  action: Save the role
+  expected: 'fc_accounts_save_role with the trimmed name, description and permissions (create: the server makes the custom_ code; editor and teacher: only the permissions change, teacher keeps teach.personal); toast admin.roles.form.saved and /admin/roles?role=<code>'
+  priority: primary
+  kind: form
+- id: ACT-A-ROLE-FORM-BACK
+  screen: SCR-A-ROLE-FORM
+  action: Back or cancel
+  expected: /admin/roles, nothing saved
+  priority: secondary
+  kind: navigation
+- id: ACT-C-DECK-DETAIL-TAB
+  screen: SCR-C-DECK-DETAIL
+  action: Switch tab "Bộ con" / "Thẻ"
+  expected: SCR-C-DECK-TREE-CARDS or the sub-deck list; the tab stays in the URL
+  priority: secondary
+  kind: navigation
+  status: OUT_OF_SCOPE
+  reason: The tab strip was removed by the owner 2026-11-28.
+- id: ACT-C-DECK-LIST-OPEN-FILTER
+  screen: SCR-C-DECK-LIST
+  action: Open the filter sheet
+  expected: SCR-C-DECK-FILTER
+  priority: secondary
+- id: ACT-C-DECK-FILTER-APPLY
+  screen: SCR-C-DECK-FILTER
+  action: Choose a study state, a pair, an order or "show hidden"
+  expected: The list narrows or reorders; the order is saved per account
+  priority: primary
+  kind: filter
+- id: ACT-C-DECK-TREE-CARDS-OPEN-CARD
+  screen: SCR-C-DECK-TREE-CARDS
+  action: Open a card
+  expected: The card editor; Back returns with tab, filter and order kept
+  priority: primary
+  kind: navigation
+- id: ACT-C-DECK-TREE-CARDS-SELECT
+  screen: SCR-C-DECK-TREE-CARDS
+  action: Select cards (long press or "Chọn nhiều")
+  expected: 'Selection bar: move, copy, relearn, delete (each confirmed)'
+  priority: secondary
+- id: ACT-C-DECK-TREE-CARDS-SPEAK
+  screen: SCR-C-DECK-TREE-CARDS
+  action: Read the word aloud
+  expected: Speech in the word's language; hidden without speech support
+  priority: secondary
+- id: ACT-C-DECK-TREE-CARDS-EXCLUDE
+  screen: SCR-C-DECK-TREE-CARDS
+  action: Exclude or include a card in review
+  expected: Immediate; the badge "Bị loại" toggles
+  priority: secondary
+- id: ACT-C-DECK-MENU-OTHER-MODES
+  screen: SCR-C-DECK-MENU
+  action: Choose another study mode (group "Chế độ học khác")
+  expected: 'Early review, check, single game or auto play; a mode with nothing to ask is disabled, not hidden; the step of the main button is not repeated here'
+  priority: secondary
+  kind: navigation
+- id: ACT-C-SEARCH-SCOPE
+  screen: SCR-C-SEARCH
+  action: Choose the scope "Trong bộ này" or "Tất cả app"
+  expected: The results narrow to the deck the search was opened from (its visible branch) or widen to every card; the choice is kept in the URL
+  priority: secondary
+  kind: filter
+- id: ACT-A-STORIES-NEW
+  screen: SCR-A-STORIES
+  action: Tạo truyện
+  expected: SCR-A-STORY-NEW
+  priority: primary
+- id: ACT-A-STORIES-OPEN
+  screen: SCR-A-STORIES
+  action: Open a story (row)
+  expected: SCR-A-STORY
+  priority: secondary
+- id: ACT-A-STORIES-VIEW
+  screen: SCR-A-STORIES
+  action: View details
+  expected: Dialog with the story facts and a way to open it
+  priority: secondary
+- id: ACT-A-STORIES-ROW-STATUS
+  screen: SCR-A-STORIES
+  action: Publish / hide a story (row menu, asks first)
+  expected: Status changed; publishing publishes the cover first and, with the box ticked (default), the draft chapters after the story; the table reloads
+  priority: secondary
+- id: ACT-A-STORIES-ROW-PUBLISH-CHAPTERS
+  screen: SCR-A-STORIES
+  action: Publish every draft chapter (row menu, asks first; off when every chapter is published)
+  expected: fc_stories_publish_draft_chapters; toast admin.stories.publishChapters.done, plus .skipped when some drafts were refused; the table reloads
+  priority: secondary
+- id: ACT-A-STORIES-ROW-DELETE
+  screen: SCR-A-STORIES
+  action: Delete a story (row menu, asks first)
+  expected: Removed (never published) or soft deleted; the table reloads
+  priority: secondary
+  kind: destructive
+- id: ACT-A-STORIES-SELECT
+  screen: SCR-A-STORIES
+  action: Tick stories (row box, or every row of the page on the desktop table)
+  expected: Bulk bar common.table.selected with the bulk actions; changing page, filter or search clears the ticks
+  priority: secondary
+- id: ACT-A-STORIES-BULK-STATUS
+  screen: SCR-A-STORIES
+  action: Publish / hide the ticked stories (bulk bar, asks once with the count)
+  expected: Only the ticked stories not already in that status change, one by one; toast admin.stories.statusDone.* (one) or bulk.statusDone.* (several)
+  priority: secondary
+- id: ACT-A-STORIES-BULK-PUBLISH-CHAPTERS
+  screen: SCR-A-STORIES
+  action: Publish every draft chapter of the ticked stories (bulk bar, asks once)
+  expected: fc_stories_publish_draft_chapters for each ticked story with drafts; one toast with the chapters published in all, then the skipped chapters
+  priority: secondary
+- id: ACT-A-STORIES-BULK-DELETE
+  screen: SCR-A-STORIES
+  action: Delete the ticked stories (bulk bar, asks once)
+  expected: Each removed or soft deleted; toast admin.stories.bulk.deleted
+  priority: secondary
+  kind: destructive
+- id: ACT-A-STORY-NEW-CREATE
+  screen: SCR-A-STORY-NEW
+  action: Create story
+  expected: Story created as a draft → SCR-A-STORY
+  priority: primary
+- id: ACT-A-STORY-NEW-PICTURE
+  screen: SCR-A-STORY-NEW
+  action: Choose a picture
+  expected: Set through fc_stories_set_story_illustration once the story is created (ADR 0009); an uploaded cover still wins
+  priority: secondary
+  kind: form
+- id: ACT-A-STORY-SAVE
+  screen: SCR-A-STORY
+  action: Save details
+  expected: Details saved (a published story publishes its new cover first)
+  priority: primary
+- id: ACT-A-STORY-CHAPTER-LANGUAGE
+  screen: SCR-A-STORY-CHAPTER
+  action: Choose the translation language being edited
+  expected: Translation fields, word meanings and the preview switch to that language; text typed in another language is kept (STY-81)
+  priority: secondary
+- id: ACT-A-STORY-CHAPTER-MODE
+  screen: SCR-A-STORY-CHAPTER
+  action: Switch between Viết liền (whole text) and Theo khối (blocks)
+  expected: The draft is turned into text or split back into blocks keeping block ids; an unchanged round trip changes nothing (STY-90, STY-93)
+  priority: secondary
+- id: ACT-A-STORY-CHAPTER-SPLIT-CONFIRM
+  screen: SCR-A-STORY-CHAPTER-SPLIT-CONFIRM
+  action: Apply the split
+  expected: Blocks are replaced by the split; dropped blocks are deleted on Save (STY-94, ST10)
+  priority: primary
+- id: ACT-A-STORY-CHAPTER-SPLIT-CANCEL
+  screen: SCR-A-STORY-CHAPTER-SPLIT-CONFIRM
+  action: Keep editing the text
+  expected: The dialog closes; the text and whole-text mode stay
+  priority: secondary
+- id: ACT-A-STORY-CHAPTER-EXPORT
+  screen: SCR-A-STORY-CHAPTER
+  action: Export the chapter to a spreadsheet
+  expected: An XLSX with id, kind, text and one column per translation language downloads, unsaved edits included (STY-84)
+  priority: secondary
+- id: ACT-A-STORY-CHAPTER-IMPORT
+  screen: SCR-A-STORY-CHAPTER
+  action: Import a spreadsheet into the chapter
+  expected: The file is checked; the import dialog lists its errors or a summary (STY-85, STY-89)
+  priority: secondary
+- id: ACT-A-STORY-CHAPTER-IMPORT-APPLY
+  screen: SCR-A-STORY-CHAPTER-IMPORT
+  action: Load the file into the editor
+  expected: The blocks of the file replace the editor's; nothing is saved until Save (STY-86, STY-87, STY-88)
+  priority: primary
+- id: ACT-A-STORY-CHAPTER-IMPORT-CANCEL
+  screen: SCR-A-STORY-CHAPTER-IMPORT
+  action: Close without loading
+  expected: The editor is unchanged
+  priority: secondary
+- id: ACT-A-STORY-CHAPTER-UNSAVED-STAY
+  screen: SCR-A-STORY-CHAPTER-UNSAVED
+  action: Stay on the page
+  expected: The dialog closes and the edits stay (STY-83)
+  priority: primary
+- id: ACT-A-STORY-CHAPTER-UNSAVED-LEAVE
+  screen: SCR-A-STORY-CHAPTER-UNSAVED
+  action: Leave without saving
+  expected: The navigation goes ahead and the unsaved edits are dropped (STY-83)
+  priority: secondary
+- id: ACT-A-STORY-LANGUAGE-ADD
+  screen: SCR-A-STORY
+  action: Add a translation language
+  expected: The language joins the end of the list; the first stays the main one; hidden at the limit (STY-70, STY-71)
+  priority: secondary
+- id: ACT-A-STORY-LANGUAGE-REMOVE
+  screen: SCR-A-STORY
+  action: Remove a translation language
+  expected: The row leaves the list; saving asks first when the language was saved (STY-72)
+  priority: secondary
+- id: ACT-A-STORY-STATUS
+  screen: SCR-A-STORY
+  action: Publish / hide / back to draft (menu, asks first)
+  expected: Status changed; publishing publishes the cover first and, with the box ticked (default), the draft chapters after the story (ST-A-STORY-PUBLISH-WITH-CHAPTERS)
+  priority: secondary
+- id: ACT-A-STORY-DELETE
+  screen: SCR-A-STORY
+  action: Delete story (menu, asks first)
+  expected: Removed (never published) or soft deleted → SCR-A-STORIES
+  priority: secondary
+  kind: destructive
+- id: ACT-A-STORY-DECKS-LINK
+  screen: SCR-A-STORY
+  action: Link a curated deck (pick, Gắn bộ thẻ) or unlink one
+  expected: Linked decks updated in order; every chapter matched again (STY-55, STY-56); toast admin.stories.decks.saved
+  priority: secondary
+- id: ACT-A-STORY-CHAPTER-ADD
+  screen: SCR-A-STORY
+  action: Thêm chương
+  expected: SCR-A-STORY-CHAPTER-TITLE
+  priority: secondary
+- id: ACT-A-STORY-CHAPTER-OPEN
+  screen: SCR-A-STORY
+  action: Open a chapter (row)
+  expected: SCR-A-STORY-CHAPTER
+  priority: secondary
+- id: ACT-A-STORY-CHAPTER-RENAME
+  screen: SCR-A-STORY
+  action: Rename chapter (row menu)
+  expected: SCR-A-STORY-CHAPTER-TITLE
+  priority: secondary
+- id: ACT-A-STORY-CHAPTER-MOVE
+  screen: SCR-A-STORY
+  action: Move chapter up or down (row menu)
+  expected: Chapters renumbered
+  priority: secondary
+- id: ACT-A-STORY-CHAPTER-STATUS
+  screen: SCR-A-STORY
+  action: Publish / hide chapter (row menu)
+  expected: Its images are published, then the chapter
+  priority: secondary
+- id: ACT-A-STORY-CHAPTER-DELETE
+  screen: SCR-A-STORY
+  action: Delete chapter (row menu, asks first)
+  expected: Chapter deleted; chapters renumbered
+  priority: secondary
+  kind: destructive
+- id: ACT-A-STORY-PICTURE
+  screen: SCR-A-STORY
+  action: Choose a picture
+  expected: The book beside it shows it while there is no cover; saved with Lưu thông tin through fc_stories_set_story_illustration (ADR 0009)
+  priority: secondary
+  kind: form
+- id: ACT-A-STORY-CHAPTER-TITLE-SAVE
+  screen: SCR-A-STORY-CHAPTER-TITLE
+  action: Save title
+  expected: Chapter added at the end or renamed
+  priority: primary
+- id: ACT-A-STORY-CHAPTER-SAVE
+  screen: SCR-A-STORY-CHAPTER
+  action: Save chapter
+  expected: The whole chapter saved at once
+  priority: primary
+- id: ACT-A-STORY-CHAPTER-BLOCK-ADD
+  screen: SCR-A-STORY-CHAPTER
+  action: Add a block (paragraph, heading, quote, image, divider)
+  expected: Block added at the end
+  priority: secondary
+- id: ACT-A-STORY-CHAPTER-BLOCK-EDIT
+  screen: SCR-A-STORY-CHAPTER
+  action: Change kind, move up/down, remove a block
+  expected: Blocks updated locally until saved; removing a block asks again with ConfirmDialog first (SCR-A-STORY-CHAPTER-REMOVE-BLOCK), and so does a change of kind that would drop what the block holds (SCR-A-STORY-CHAPTER-RETYPE-BLOCK)
+  priority: secondary
+- id: ACT-A-STORY-CHAPTER-TRANSLATE
+  screen: SCR-A-STORY-CHAPTER
+  action: Type a block's translation (learnable story)
+  expected: Kept with the blocks until saved; the translated ratio updates (STY-50)
+  priority: secondary
+- id: ACT-A-STORY-CHAPTER-TERM-ADD
+  screen: SCR-A-STORY-CHAPTER
+  action: Mark a word of a text block (learnable story)
+  expected: SCR-A-STORY-TERM (STY-60)
+  priority: secondary
+- id: ACT-A-STORY-CHAPTER-TERM-EDIT
+  screen: SCR-A-STORY-CHAPTER
+  action: Edit, confirm or unmark a marked word
+  expected: SCR-A-STORY-TERM for edit; confirm clears needs review (STY-61); unmarking asks again with ConfirmDialog first (SCR-A-STORY-CHAPTER-REMOVE-TERM); kept with the blocks until saved
+  priority: secondary
+- id: ACT-A-STORY-CHAPTER-MATCH-TOGGLE
+  screen: SCR-A-STORY-CHAPTER
+  action: Turn a deck match off or back on
+  expected: Saved at once (AC-ST09); learners stop or start seeing it; unsaved edits of the chapter stay
+  priority: secondary
+- id: ACT-A-STORY-TERM-SAVE
+  screen: SCR-A-STORY-TERM
+  action: Save the marked word
+  expected: The word added to or changed in the block's list, confirmed; saved with the chapter
+  priority: primary
+- id: ACT-A-STORY-TERM-LOOKUP
+  screen: SCR-A-STORY-TERM
+  action: Look up the word in the linked decks, then use a card
+  expected: The card's meaning, transcription and part of speech fill the form; its front becomes the base form when it differs (STY-60)
+  priority: secondary
+- id: ACT-C-STORY-TERM-OPEN
+  screen: SCR-C-STORY-READER
+  action: Tap a marked word
+  expected: SCR-C-STORY-TERM (STY-65)
+  priority: secondary
+- id: ACT-A-STORY-CHAPTER-PREVIEW
+  screen: SCR-A-STORY-CHAPTER
+  action: Xem như người học
+  expected: Preview of the blocks
+  priority: secondary
+- id: ACT-A-STORY-CHAPTER-PUBLISH
+  screen: SCR-A-STORY-CHAPTER
+  action: Publish / hide chapter (menu, asks first)
+  expected: Saved, images published, chapter published
+  priority: secondary
+- id: ACT-A-STORY-CHAPTER-BACK
+  screen: SCR-A-STORY-CHAPTER
+  action: Về truyện
+  expected: SCR-A-STORY
+  priority: secondary
+- id: ACT-C-STORIES-OPEN
+  screen: SCR-C-STORIES
+  action: Open a story
+  expected: /stories/$storyId
+  priority: primary
+  kind: navigation
+- id: ACT-C-STORIES-TAB
+  screen: SCR-C-STORIES
+  action: Switch All / My library
+  expected: ?tab=library in the address
+  priority: secondary
+  kind: navigation
+- id: ACT-C-STORIES-FILTER
+  screen: SCR-C-STORIES
+  action: Search and filter (language, level, genre, learnable)
+  expected: Filtered list; filter kept in the address
+  priority: secondary
+- id: ACT-C-STORIES-CLEAR
+  screen: SCR-C-STORIES
+  action: Clear filters
+  expected: Full catalogue
+  priority: secondary
+- id: ACT-C-STORY-READ
+  screen: SCR-C-STORY
+  action: Read / continue chapter N
+  expected: Reader at the chapter from resumeTarget (STY-13)
+  priority: primary
+  kind: navigation
+- id: ACT-C-STORY-LIBRARY
+  screen: SCR-C-STORY
+  action: Add to / remove from library
+  expected: Local write + toast; content downloads or is freed (STY-10)
+  priority: secondary
+- id: ACT-C-STORY-CHAPTER
+  screen: SCR-C-STORY
+  action: Open a chapter
+  expected: Reader at that chapter
+  priority: secondary
+  kind: navigation
+- id: ACT-C-STORY-WORDS-ADD
+  screen: SCR-C-STORY
+  action: Pick words and add N words to a deck
+  expected: SCR-C-STORY-ADD-WORDS with the picked words (STY-67)
+  priority: secondary
+- id: ACT-C-STORY-TERM-ADD
+  screen: SCR-C-STORY-TERM
+  action: Chọn bộ thẻ
+  expected: The popover closes and SCR-C-STORY-ADD-WORDS opens with the word (ST12)
+  priority: secondary
+- id: ACT-C-STORY-TERM-SAVE
+  screen: SCR-C-STORY-TERM
+  action: Lưu vào bộ thẻ
+  expected: Save to the story deck in one tap, keep the word open and mark matching words
+  priority: primary
+- id: ACT-C-STORY-TERM-SAVE-KEY
+  screen: SCR-C-STORY-TERM
+  action: Press S while looking up an unsaved word outside a text field on desktop
+  expected: Same as ACT-C-STORY-TERM-SAVE
+  priority: secondary
+- id: ACT-C-STORY-READER-PANEL
+  screen: SCR-C-STORY-READER
+  action: Open vocabulary or comments and switch tabs
+  expected: Chapter vocabulary, look-up with the original sentence, or comments in a side pane or bottom sheet
+  priority: secondary
+- id: ACT-C-STORY-READER-WORD
+  screen: SCR-C-STORY-READER
+  action: Pick a chapter word or use its plus button
+  expected: Show the word in context with a link back to the paragraph, or save it directly to the story deck
+  priority: secondary
+- id: ACT-C-STORY-ADD-WORDS-SUBMIT
+  screen: SCR-C-STORY-ADD-WORDS
+  action: Thêm
+  expected: 'New cards in Box 0 of the picked deck (the story''s own deck created the first time); toast with the count and the skipped fronts'
+  priority: primary
+- id: ACT-C-STORY-READER-COMMENTS
+  screen: SCR-C-STORY-READER
+  action: Mở bình luận của đoạn
+  expected: SCR-C-STORY-COMMENTS opens on that paragraph, its text quoted at the top (STY-40)
+  priority: secondary
+- id: ACT-C-STORY-READER-CHAPTER-COMMENTS
+  screen: SCR-C-STORY-READER
+  action: Bình luận chương
+  expected: Scrolls to the bottom-of-page chapter comments section below the chapter footer
+  priority: secondary
+- id: ACT-C-STORY-READER-COMMENT-MODE
+  screen: SCR-C-STORY-READER
+  action: Choose chapter or paragraph comments on mobile
+  expected: Opens chapter comments sheet directly, or reveals per-paragraph comment buttons on mobile with a Done button to exit
+  priority: secondary
+- id: ACT-C-STORY-COMMENTS-SEND
+  screen: SCR-C-STORY-COMMENTS
+  action: Gửi
+  expected: The comment or reply is posted by RPC (idempotent id) and shows at once; the draft clears and the counts are read again (AC-ST06)
+  priority: primary
+- id: ACT-C-STORY-COMMENTS-LIKE
+  screen: SCR-C-STORY-COMMENTS
+  action: Thích
+  expected: Toggles the reader's like on a visible comment via RPC (optimistic update, rolls back on error)
+  priority: secondary
+- id: ACT-C-STORY-COMMENTS-SORT
+  screen: SCR-C-STORY-COMMENTS
+  action: Đổi thứ tự bình luận (Mới nhất / Phổ biến nhất)
+  expected: Reloads the bottom-of-page comment thread in the selected order
+  priority: secondary
+- id: ACT-C-STORY-COMMENTS-TOGGLE-REPLIES
+  screen: SCR-C-STORY-COMMENTS
+  action: Xem N phản hồi / Ẩn phản hồi
+  expected: Expands or collapses the replies under a root comment
+  priority: secondary
+- id: ACT-C-STORY-COMMENTS-REPLY
+  screen: SCR-C-STORY-COMMENTS
+  action: Trả lời
+  expected: The composer replies to the comment; a reply to a reply goes under its root (STY-32)
+  priority: secondary
+- id: ACT-C-STORY-COMMENTS-EDIT
+  screen: SCR-C-STORY-COMMENTS
+  action: Sửa (menu ⋯ của bình luận của mình)
+  expected: 'The composer holds the text; Lưu saves it and the comment shows "Đã sửa" (STY-33)'
+  priority: secondary
+- id: ACT-C-STORY-COMMENTS-DELETE
+  screen: SCR-C-STORY-COMMENTS
+  action: Xoá bình luận (menu ⋯ của bình luận của mình)
+  expected: SCR-C-STORY-DELETE-COMMENT asks first
+  priority: secondary
+- id: ACT-C-STORY-COMMENTS-REPORT
+  screen: SCR-C-STORY-COMMENTS
+  action: Báo cáo (menu ⋯ của bình luận người khác)
+  expected: SCR-C-STORY-REPORT-COMMENT opens (STY-35)
+  priority: secondary
+- id: ACT-C-STORY-COMMENTS-MORE
+  screen: SCR-C-STORY-COMMENTS
+  action: Xem thêm bình luận
+  expected: The next 20 roots, older ones, are appended
+  priority: secondary
+- id: ACT-C-STORY-DELETE-COMMENT-CONFIRM
+  screen: SCR-C-STORY-DELETE-COMMENT
+  action: Xoá bình luận
+  expected: 'Soft delete; a root with replies stays as "Bình luận đã bị xoá" (STY-33)'
+  priority: primary
+- id: ACT-C-STORY-REPORT-COMMENT-SEND
+  screen: SCR-C-STORY-REPORT-COMMENT
+  action: Gửi báo cáo
+  expected: One report per reader; at the threshold the comment hides from others (STY-35, STY-36); success toast
+  priority: primary
+- id: ACT-C-STORY-READER-LIKE
+  screen: SCR-C-STORY-READER
+  action: Yêu thích / bỏ yêu thích chương
+  expected: 'One control only: the heart on the reading bar, pressed while the chapter is liked; the chapter end has no second like button (DESIGN.md: no two buttons doing the same thing; UI-C-004, D1(a) 2026-12-12). Local write on the learner''s like row, uploaded later (offline too); the story''s count moves on the server (STY-20, STY-21)'
+  priority: secondary
+- id: ACT-C-STORY-READER-NEXT
+  screen: SCR-C-STORY-READER
+  action: Next / previous chapter
+  expected: Reader at the neighbouring published chapter
+  priority: primary
+  kind: navigation
+- id: ACT-C-STORY-READER-FONT
+  screen: SCR-C-STORY-READER
+  action: Change the text size
+  expected: Card font of the story language changes and is saved
+  priority: secondary
+- id: ACT-C-STORY-READER-TRANSLATION
+  screen: SCR-C-STORY-READER
+  action: Turn the translation on or off for the chapter
+  expected: Every translation shown or hidden; the choice is remembered for the story on this device (STY-51)
+  priority: secondary
+- id: ACT-C-STORY-READER-PARAGRAPH-TRANSLATION
+  screen: SCR-C-STORY-READER
+  action: Tap a translated paragraph
+  expected: That paragraph's translation alone is shown or hidden (STY-51)
+  priority: secondary
+- id: ACT-C-STORY-READER-LIBRARY
+  screen: SCR-C-STORY-READER
+  action: Add to library
+  expected: Local write + toast (STY-11)
+  priority: secondary
+- id: ACT-C-STORY-READER-FROM-START
+  screen: SCR-C-STORY-READER
+  action: Đọc từ đầu chương (on the resume toast)
+  expected: Scrolls to the chapter title; the saved position moves only once the learner reads (STY-18, STY-19)
+  priority: secondary
+  notes: 'M28 (WBS 28.6), chủ dự án duyệt RP6 2026-12-13. Code: hooks/use-reading-anchor.ts startOver, hooks/use-resume-notice.ts; test: use-reading-anchor.test.tsx, use-resume-notice.test.tsx'
+- id: ACT-C-STORY-READER-APPEARANCE
+  screen: SCR-C-STORY-READER
+  action: Chọn màu nền dịu mắt, kiểu chữ, giãn dòng và bật/tắt bình luận từng đoạn
+  expected: Vùng đọc đổi ngay sang tông màu dịu mắt đã chọn (auto, paper, sepia, sage, night, amoled), kiểu chữ, giãn dòng hoặc ẩn/hiện icon bình luận đoạn; đồng bộ vào user_preferences của tài khoản
+  priority: secondary
+- id: ACT-C-STORY-READER-TOC
+  screen: SCR-C-STORY-READER
+  action: Mở mục lục chương trong trình đọc
+  expected: Mở ngăn bên phải hiển thị bìa truyện, nút thư viện và danh sách chương (đánh dấu chương đang đọc); bấm chương nào chuyển thẳng tới chương đó
+  priority: secondary
+  kind: navigation
+- id: ACT-C-STORY-READER-SCRUB
+  screen: SCR-C-STORY-READER
+  action: Kéo thanh tiến độ để tua nhanh trong chương
+  expected: Cuộn mượt tới đoạn tương ứng theo tỷ lệ phần trăm đã kéo trong chương
+  priority: secondary
+- id: ACT-C-STORY-READER-IMMERSIVE
+  screen: SCR-C-STORY-READER
+  action: Chạm vùng đọc để ẩn hoặc hiện thanh công cụ
+  expected: Ẩn hoặc hiện thanh trên và thanh đáy để đọc tập trung toàn màn hình; bỏ qua khi bấm vào chữ chú giải, nút, link hoặc đang bôi đen chữ
+  priority: secondary
+- id: ACT-A-STORY-COMMENT-KEEP
+  screen: SCR-A-STORY-COMMENTS
+  action: Giữ lại
+  expected: Open reports resolved, an automatic hide undone, audited; the row leaves the queue (STY-37, AC-ST07)
+  priority: primary
+- id: ACT-A-STORY-COMMENT-HIDE
+  screen: SCR-A-STORY-COMMENTS
+  action: Ẩn bình luận
+  expected: Opens SCR-A-STORY-HIDE-COMMENT
+  priority: secondary
+- id: ACT-A-STORY-COMMENT-DELETE
+  screen: SCR-A-STORY-COMMENTS
+  action: Xoá bình luận
+  expected: Opens SCR-A-STORY-DELETE-COMMENT
+  priority: secondary
+- id: ACT-A-STORY-COMMENT-BAN
+  screen: SCR-A-STORY-COMMENTS
+  action: Chặn người viết bình luận
+  expected: Opens SCR-A-STORY-BAN-COMMENTER
+  priority: secondary
+- id: ACT-A-STORY-COMMENT-UNBAN
+  screen: SCR-A-STORY-COMMENTS
+  action: Bỏ chặn người viết
+  expected: The ban is lifted at once, audited; every row of that writer drops the ban label (STY-37)
+  priority: secondary
+- id: ACT-A-STORY-COMMENTS-REFRESH
+  screen: SCR-A-STORY-COMMENTS
+  action: Refresh
+  expected: Reads the queue again
+  priority: secondary
+- id: ACT-A-STORY-COMMENT-OPEN-CHAPTER
+  screen: SCR-A-STORY-COMMENTS
+  action: Open the chapter
+  expected: The reader of the chapter the comment was written on
+  priority: secondary
+- id: ACT-A-STORY-HIDE-COMMENT-CONFIRM
+  screen: SCR-A-STORY-HIDE-COMMENT
+  action: Ẩn
+  expected: 'The comment is hidden with the reason, reports resolved, audited; the writer sees "Đã bị ẩn" and receives story.comment_hidden (STY-37, STY-38)'
+  priority: primary
+- id: ACT-A-STORY-REMOVE-LANGUAGE-CONFIRM
+  screen: SCR-A-STORY-REMOVE-LANGUAGE
+  action: Bỏ ngôn ngữ
+  expected: The story is saved without the languages; their translations, meanings and decks go (STY-72)
+  priority: primary
+- id: ACT-A-STORY-CHAPTER-REMOVE-BLOCK-CONFIRM
+  screen: SCR-A-STORY-CHAPTER-REMOVE-BLOCK
+  action: Bỏ khối
+  expected: The block leaves the draft with its translation and marked words; deleted (soft) on the next Save (I4, I24, I28)
+  priority: primary
+- id: ACT-A-STORY-CHAPTER-RETYPE-BLOCK-CONFIRM
+  screen: SCR-A-STORY-CHAPTER-RETYPE-BLOCK
+  action: Đổi loại
+  expected: The block takes the new kind and drops the content it cannot keep (text, translation and marked words, or picture and caption); deleted (soft) on the next Save (I4, I24, I28)
+  priority: primary
+- id: ACT-A-STORY-CHAPTER-REMOVE-TERM-CONFIRM
+  screen: SCR-A-STORY-CHAPTER-REMOVE-TERM
+  action: Bỏ đánh dấu
+  expected: The word is unmarked in the draft with its meanings, reading and note; deleted (soft) on the next Save (I28); the text stays
+  priority: primary
+- id: ACT-A-STORY-DELETE-COMMENT-CONFIRM
+  screen: SCR-A-STORY-DELETE-COMMENT
+  action: Xoá bình luận
+  expected: Soft delete for everyone (replies stay), reports resolved, audited
+  priority: primary
+- id: ACT-A-STORY-BAN-COMMENTER-CONFIRM
+  screen: SCR-A-STORY-BAN-COMMENTER
+  action: Chặn
+  expected: 'The writer cannot post or edit comments until the end (1, 7, 30 days or for good), audited (STY-37, AC-ST11)'
+  priority: primary
+- id: ACT-A-EXAM-FORMATS-ADD-TYPE
+  screen: SCR-A-EXAM-FORMATS
+  action: Add exam type
+  expected: Exam type dialog opens empty (admin only)
+  priority: primary
+  kind: navigation
+- id: ACT-A-EXAM-FORMATS-EDIT-TYPE
+  screen: SCR-A-EXAM-FORMATS
+  action: Edit exam type
+  expected: Exam type dialog opens with the type, the code read-only (admin only)
+  priority: secondary
+  kind: navigation
+- id: ACT-A-EXAM-FORMATS-ADD-FORMAT
+  screen: SCR-A-EXAM-FORMATS
+  action: Add exam format
+  expected: Exam format dialog opens with the exam type chosen (admin only)
+  priority: secondary
+  kind: navigation
+- id: ACT-A-EXAM-FORMATS-EDIT-FORMAT
+  screen: SCR-A-EXAM-FORMATS
+  action: Edit exam format
+  expected: Exam format dialog opens with the format; exam type, level code and delivery read-only (admin only)
+  priority: secondary
+  kind: navigation
+- id: ACT-A-EXAM-FORMATS-SAVE
+  screen: SCR-A-EXAM-FORMATS
+  action: Save exam type or format
+  expected: 'fc_exams_save_exam_type or fc_exams_save_exam_format; saved → toast admin.exams.catalogue.saved, the dialog closes and the page reads again; audit exam.type_* or exam.format_*'
+  priority: primary
+  kind: form
+- id: ACT-A-EXAM-FORMATS-CANCEL
+  screen: SCR-A-EXAM-FORMATS
+  action: Cancel
+  expected: The dialog closes, nothing sent
+  priority: secondary
+- id: ACT-A-EXAM-FORMATS-RETRY
+  screen: SCR-A-EXAM-FORMATS
+  action: Retry
+  expected: The catalogue is read again
+  priority: secondary
+- id: ACT-A-EXAM-FRAMES-ADD
+  screen: SCR-A-EXAM-FRAMES
+  action: Add frame
+  expected: Frame dialog opens empty with the first format chosen (admin only)
+  priority: primary
+  kind: navigation
+- id: ACT-A-EXAM-FRAMES-EDIT
+  screen: SCR-A-EXAM-FRAMES
+  action: Edit frame
+  expected: 'Frame dialog with the frame; on a draft it saves in place, on an active frame it says the save makes a draft of the next version (admin only)'
+  priority: secondary
+  kind: navigation
+- id: ACT-A-EXAM-FRAMES-SAVE
+  screen: SCR-A-EXAM-FRAMES
+  action: Save frame
+  expected: 'fc_exams_save_frame; saved → toast admin.exams.frames.saved or admin.exams.frames.versioned, the dialog closes and the list is read again; audit exam.frame_*'
+  priority: primary
+  kind: form
+- id: ACT-A-EXAM-FRAMES-CANCEL
+  screen: SCR-A-EXAM-FRAMES
+  action: Cancel
+  expected: The dialog closes, nothing sent
+  priority: secondary
+- id: ACT-A-EXAM-FRAMES-ACTIVATE
+  screen: SCR-A-EXAM-FRAMES
+  action: Activate frame
+  expected: Opens SCR-A-EXAM-FRAME-STATUS on a draft frame
+  priority: secondary
+  kind: navigation
+- id: ACT-A-EXAM-FRAMES-RETIRE
+  screen: SCR-A-EXAM-FRAMES
+  action: Retire frame
+  expected: Opens SCR-A-EXAM-FRAME-STATUS on an active frame
+  priority: secondary
+  kind: navigation
+- id: ACT-A-EXAM-FRAMES-DELETE
+  screen: SCR-A-EXAM-FRAMES
+  action: Delete frame
+  expected: Opens SCR-A-EXAM-FRAME-DELETE on a draft frame no exam uses
+  priority: secondary
+  kind: destructive
+- id: ACT-A-EXAM-FRAMES-RETRY
+  screen: SCR-A-EXAM-FRAMES
+  action: Retry
+  expected: The frames are read again
+  priority: secondary
+- id: ACT-A-EXAM-FRAMES-FILTER
+  screen: SCR-A-EXAM-FRAMES
+  action: Filter frames
+  expected: 'Shows only the frames of the chosen format (admin.exams.frames.filter.format) and skill (admin.exams.frames.filter.skill); nothing is read again'
+  priority: secondary
+- id: ACT-A-EXAM-FRAMES-DETAIL
+  screen: SCR-A-EXAM-FRAMES
+  action: Show details
+  expected: 'Opens or closes the read-only details of one frame under its row (admin and editor)'
+  priority: secondary
+- id: ACT-A-EXAM-FRAME-STATUS-CONFIRM
+  screen: SCR-A-EXAM-FRAME-STATUS
+  action: Confirm
+  expected: 'fc_exams_set_frame_status; done → toast admin.exams.frames.activated or admin.exams.frames.retired and the list is read again; audit exam.frame_status_changed'
+  priority: primary
+  kind: form
+- id: ACT-A-EXAM-FRAME-STATUS-CANCEL
+  screen: SCR-A-EXAM-FRAME-STATUS
+  action: Cancel
+  expected: Closes, nothing sent
+  priority: secondary
+- id: ACT-A-EXAM-FRAME-DELETE-CONFIRM
+  screen: SCR-A-EXAM-FRAME-DELETE
+  action: Delete
+  expected: 'fc_exams_delete_frame; deleted → toast admin.exams.frames.deleted and the list is read again; audit exam.frame_deleted'
+  priority: primary
+  kind: destructive
+- id: ACT-A-EXAM-FRAME-DELETE-CANCEL
+  screen: SCR-A-EXAM-FRAME-DELETE
+  action: Cancel
+  expected: Closes, nothing sent
+  priority: secondary
+- id: ACT-A-GROUP-TEMPLATES-STRUCTURE-OPEN
+  screen: SCR-A-GROUP-TEMPLATES
+  action: Edit structure
+  expected: Opens SCR-A-GROUP-TEMPLATES-STRUCTURE with the groups of the chosen frame, in order
+  priority: secondary
+  kind: navigation
+- id: ACT-A-GROUP-TEMPLATES-STRUCTURE-MOVE
+  screen: SCR-A-GROUP-TEMPLATES-STRUCTURE
+  action: Move a group up or down
+  expected: The order changes; the question ranges follow
+  priority: secondary
+- id: ACT-A-GROUP-TEMPLATES-STRUCTURE-ADD
+  screen: SCR-A-GROUP-TEMPLATES-STRUCTURE
+  action: Add group
+  expected: An empty group at the end
+  priority: secondary
+- id: ACT-A-GROUP-TEMPLATES-STRUCTURE-REMOVE
+  screen: SCR-A-GROUP-TEMPLATES-STRUCTURE
+  action: Remove a group
+  expected: The group leaves the list (saved, it is deleted when no exam uses it, else kept out of use)
+  priority: secondary
+- id: ACT-A-GROUP-TEMPLATES-STRUCTURE-SAVE
+  screen: SCR-A-GROUP-TEMPLATES-STRUCTURE
+  action: Save structure
+  expected: 'fc_exams_save_section_templates with the groups in order; saved → toast admin.exams.templates.structure.saved, the dialog closes and the groups are read again; audit exam.section_templates_saved'
+  priority: primary
+  kind: form
+- id: ACT-A-GROUP-TEMPLATES-STRUCTURE-CANCEL
+  screen: SCR-A-GROUP-TEMPLATES-STRUCTURE
+  action: Cancel
+  expected: Closes, nothing sent
+  priority: secondary
+- id: ACT-A-GROUP-TEMPLATES-STRUCTURE-CONFIRM-REMOVE
+  screen: SCR-A-GROUP-TEMPLATES-STRUCTURE
+  action: Confirm removing groups
+  expected: 'admin.exams.templates.structure.removeConfirm.confirm sends fc_exams_save_section_templates; Huỷ closes the question and keeps the dialog with what was typed'
+  priority: secondary
+  kind: destructive
+- id: ACT-C-EBOOKS-OPEN-BOOK
+  screen: SCR-C-EBOOKS
+  action: Open a published ebook from the shelf or continue from the hero
+  expected: Navigates to /ebooks/$ebookId from a book cover card, or directly to /ebooks/$ebookId/chapters/$chapterId from the Continue Reading Hero CTA when an active chapter exists
+  priority: primary
+  kind: navigation
+- id: ACT-C-EBOOKS-FILTER-LIBRARY
+  screen: SCR-C-EBOOKS
+  action: Filter shelf between all books and downloaded books
+  expected: Toggles via ToggleGroup between all published books and only books saved in user_ebook_library
+  priority: secondary
+  kind: filter
+- id: ACT-C-EBOOKS-FILTER-LEVEL
+  screen: SCR-C-EBOOKS
+  action: Filter shelf by textbook level
+  expected: Filters displayed series shelves via ToggleGroup to books matching the selected level when multiple levels exist
+  priority: secondary
+  kind: filter
+- id: ACT-C-EBOOKS-SWITCH-VOLUME
+  screen: SCR-C-EBOOK-PREVIEW
+  action: Switch volume template pack
+  expected: Lazy-loads the chosen volume pack (korean-general/book-1 or korean-general/book-2) and re-renders the chapter with its scoped theme
+  priority: secondary
+  kind: filter
+- id: ACT-C-EBOOKS-SWITCH-PAGE
+  screen: SCR-C-EBOOK-PREVIEW
+  action: Filter to a specific page or view all pages
+  expected: Displays the selected page or all 10 pages of the pilot chapter
+  priority: secondary
+  kind: filter
+- id: ACT-C-EBOOKS-SWITCH-MODE
+  screen: SCR-C-EBOOK-PREVIEW
+  action: Switch between crafted book mode and fallback reading mode
+  expected: Toggles crafted Mức 1.5 book layout vs Fallback Reading Kit without losing exercise answers
+  priority: primary
+  kind: filter
+- id: ACT-C-EBOOKS-TOGGLE-TRANSLATION
+  screen: SCR-C-EBOOK-PREVIEW
+  action: Toggle parallel Vietnamese translation overlay
+  expected: Shows or hides parallel Vietnamese translations on examples, dialogues, and reading passages
+  priority: secondary
+  kind: filter
+- id: ACT-C-EBOOKS-RESET-BLOCK
+  screen: SCR-C-EBOOK-PREVIEW
+  action: Reset answers of an exercise block
+  expected: Shows the inline 2-step reset confirmation; confirming clears the block answers
+  priority: secondary
+  kind: destructive
+- id: ACT-C-EBOOK-DETAIL-RESUME
+  screen: SCR-C-EBOOK-DETAIL
+  action: Resume reading or start first chapter
+  expected: Navigates to /ebooks/$ebookId/chapters/$chapterId for the book progress chapter or chapter 1
+  priority: primary
+  kind: navigation
+- id: ACT-C-EBOOK-DETAIL-TOGGLE-LIBRARY
+  screen: SCR-C-EBOOK-DETAIL
+  action: Download book for offline reading or remove downloaded copy
+  expected: Download (or Finish download when the book is in the library but not fully on this device) loads the volume template, writes user_ebook_library locally, subscribes ebook_content stream and verifies the published chapters reached the device; Remove opens ConfirmDialog and on confirm tombstones user_ebook_library and evicts ebook_content stream
+  priority: secondary
+  kind: form
+- id: ACT-C-EBOOK-DETAIL-PICK-LANGUAGE
+  screen: SCR-C-EBOOK-DETAIL
+  action: Pick translation language
+  expected: Selects an available published language from ebook_translation_languages
+  priority: secondary
+  kind: filter
+- id: ACT-C-EBOOK-DETAIL-OPEN-CHAPTER
+  screen: SCR-C-EBOOK-DETAIL
+  action: Open a chapter from the TOC
+  expected: Navigates to /ebooks/$ebookId/chapters/$chapterId
+  priority: secondary
+  kind: navigation
+- id: ACT-C-EBOOK-READER-SWITCH-CHAPTER
+  screen: SCR-C-EBOOK-READER
+  action: Switch chapter from reader toolbar
+  expected: Navigates to the chosen chapter under /ebooks/$ebookId/chapters/$chapterId
+  priority: secondary
+  kind: navigation
+- id: ACT-C-EBOOK-READER-JUMP-PAGE
+  screen: SCR-C-EBOOK-READER
+  action: Jump to a page by pageLabel or show all pages
+  expected: Filters or jumps to the selected page in the chapter renderer
+  priority: secondary
+  kind: filter
+- id: ACT-C-EBOOK-READER-SWITCH-MODE
+  screen: SCR-C-EBOOK-READER
+  action: Switch between crafted book mode and reading mode
+  expected: Toggles EbookChapterRenderer mode without losing local answers
+  priority: primary
+  kind: filter
+- id: ACT-C-EBOOK-READER-TOGGLE-TRANSLATION
+  screen: SCR-C-EBOOK-READER
+  action: Toggle parallel translation overlay or change translation language
+  expected: Shows/hides translations or switches active ebook_chapter_translation_revisions language
+  priority: secondary
+  kind: filter
+- id: ACT-C-EBOOK-READER-PLAY-AUDIO
+  screen: SCR-C-EBOOK-READER
+  action: Play audio cue or show coming-soon toast when audio track is pending
+  expected: Plays signed R2 audio slice [startMs, endMs] when media_asset_id is attached; otherwise shows ebooks.audio.comingSoon info toast without calling play()
+  priority: secondary
+  kind: form
+- id: ACT-C-EBOOK-READER-ANSWER-CHECK
+  screen: SCR-C-EBOOK-READER
+  action: Enter and check exercise answers offline
+  expected: Persists deterministic user_ebook_answers rows locally with client_event_at and marks listening items without attached audio as unavailable_media
+  priority: primary
+  kind: form
+- id: ACT-C-EBOOK-READER-RESET-BLOCK
+  screen: SCR-C-EBOOK-READER
+  action: Reset answers of an exercise block
+  expected: Shows inline 2-step reset confirmation and tombstones only the user_ebook_answers rows of this block, exerciseVersion and item ids (deleted_at = client_event_at = now(), revision_id unchanged)
+  priority: secondary
+  kind: destructive
+- id: ACT-C-EBOOK-READER-SAVE-VOCAB
+  screen: SCR-C-EBOOK-READER
+  action: Save tapped vocab chip to a personal SRS deck
+  expected: Opens vocab dialog with personal deck selector and creates a flashcard via catalogue repositories
+  priority: secondary
+  kind: form
+- id: ACT-C-EBOOK-READER-DOWNLOAD-OFFLINE
+  screen: SCR-C-EBOOK-READER
+  action: Download current ebook for offline reading from reader header
+  expected: Shown while reading online without a complete device copy; loads the volume template, writes user_ebook_library row locally, subscribes PowerSync ebook_content stream and verifies the chapters reached the device
+  priority: secondary
+  kind: form
+- id: ACT-C-EBOOK-READER-FONT-SIZE
+  screen: SCR-C-EBOOK-READER
+  action: Adjust ebook reader text size
+  expected: Opens text size popover with smaller, larger, and reset controls that scale ebook typography proportionally and persist locally
+  priority: secondary
+  kind: filter
+- id: ACT-A-EBOOKS-CREATE-SERIES
+  screen: SCR-A-EBOOKS
+  action: Create an ebook series
+  expected: Opens series dialog and calls fc_ebooks_upsert_series
+  priority: secondary
+  kind: form
+- id: ACT-A-EBOOKS-EDIT-SERIES
+  screen: SCR-A-EBOOKS
+  action: Edit an existing ebook series
+  expected: Opens prefilled series dialog and updates via fc_ebooks_upsert_series
+  priority: secondary
+  kind: form
+- id: ACT-A-EBOOKS-CREATE-BOOK
+  screen: SCR-A-EBOOKS
+  action: Create a new ebook in a series
+  expected: Opens book dialog with template_key from listRegisteredVolumes() and calls fc_ebooks_upsert_book
+  priority: primary
+  kind: form
+- id: ACT-A-EBOOKS-EDIT-BOOK
+  screen: SCR-A-EBOOKS
+  action: Edit an existing ebook metadata
+  expected: Opens prefilled book dialog and updates via fc_ebooks_upsert_book
+  priority: secondary
+  kind: form
+- id: ACT-A-EBOOKS-OPEN-BOOK
+  screen: SCR-A-EBOOKS
+  action: Open ebook detail studio
+  expected: Navigates to /admin/ebooks/$ebookId
+  priority: secondary
+  kind: navigation
+- id: ACT-A-EBOOK-DETAIL-EDIT-BOOK
+  screen: SCR-A-EBOOK-DETAIL
+  action: Edit ebook settings
+  expected: Opens book dialog and calls fc_ebooks_upsert_book
+  priority: secondary
+  kind: form
+- id: ACT-A-EBOOK-DETAIL-SET-TRANSLATION
+  screen: SCR-A-EBOOK-DETAIL
+  action: Add or change translation language status
+  expected: Calls fc_ebooks_set_translation_language with ebook_id, language_id, status, and position
+  priority: secondary
+  kind: form
+- id: ACT-A-EBOOK-DETAIL-CREATE-CHAPTER
+  screen: SCR-A-EBOOK-DETAIL
+  action: Create a new chapter row
+  expected: Opens chapter metadata dialog and calls fc_ebooks_upsert_chapter
+  priority: primary
+  kind: form
+- id: ACT-A-EBOOK-DETAIL-EDIT-CHAPTER-META
+  screen: SCR-A-EBOOK-DETAIL
+  action: Edit chapter number, title, page range, or status
+  expected: Opens chapter metadata dialog and calls fc_ebooks_upsert_chapter
+  priority: secondary
+  kind: form
+- id: ACT-A-EBOOK-DETAIL-OPEN-CHAPTER
+  screen: SCR-A-EBOOK-DETAIL
+  action: Open chapter JSON studio
+  expected: Navigates to /admin/ebooks/$ebookId/chapters/$chapterId
+  priority: secondary
+  kind: navigation
+- id: ACT-A-EBOOK-DETAIL-OPEN-AUDIO
+  screen: SCR-A-EBOOK-DETAIL
+  action: Open plug-and-play audio track manager
+  expected: Navigates to /admin/ebooks/$ebookId/audio
+  priority: secondary
+  kind: navigation
+- id: ACT-A-EBOOK-CHAPTER-IMPORT-JSON
+  screen: SCR-A-EBOOK-CHAPTER
+  action: Paste or upload chapter source document JSON
+  expected: Parses and runs schema, templateKey, Vietnamese purity, exerciseVersion, media, and audio slot checks
+  priority: secondary
+  kind: form
+- id: ACT-A-EBOOK-CHAPTER-IMPORT-TRANSLATION
+  screen: SCR-A-EBOOK-CHAPTER
+  action: Paste or upload per-language translation JSON
+  expected: Parses key-value translation map for the chosen language and recomputes candidate_hash
+  priority: secondary
+  kind: form
+- id: ACT-A-EBOOK-CHAPTER-UPLOAD-MEDIA
+  screen: SCR-A-EBOOK-CHAPTER
+  action: Upload chapter media images with EB12 context
+  expected: Uploads files with module=ebooks, entityType=ebook_chapter, entityId=chapterId and refreshes referenced asset statuses
+  priority: secondary
+  kind: form
+- id: ACT-A-EBOOK-CHAPTER-SAVE-DRAFT
+  screen: SCR-A-EBOOK-CHAPTER
+  action: Save validated chapter draft
+  expected: Computes SHA-256 candidate_hash and calls fc_ebooks_save_chapter_draft
+  priority: secondary
+  kind: form
+- id: ACT-A-EBOOK-CHAPTER-PUBLISH
+  screen: SCR-A-EBOOK-CHAPTER
+  action: Publish chapter revision atomically
+  expected: Publishes draft referenced media assets, then calls fc_ebooks_publish_chapter_revision with candidate_hash, idempotency_key, expected_published_revision_id, and audio_tracks
+  priority: primary
+  kind: form
+- id: ACT-A-EBOOK-CHAPTER-SWITCH-PREVIEW
+  screen: SCR-A-EBOOK-CHAPTER
+  action: Switch live preview mode or translation language
+  expected: Updates EbookChapterRenderer preview mode (crafted/reading) and translation overlay
+  priority: secondary
+  kind: filter
+- id: ACT-A-EBOOK-AUDIO-ADD-SLOT
+  screen: SCR-A-EBOOK-AUDIO
+  action: Add an audio track slot
+  expected: Calls fc_ebooks_upsert_audio_track_slot to declare a pending track_key slot
+  priority: secondary
+  kind: form
+- id: ACT-A-EBOOK-AUDIO-ATTACH-FILE
+  screen: SCR-A-EBOOK-AUDIO
+  action: Upload and attach an MP3 file to a track slot
+  expected: Uploads with module=ebooks entityType=ebook, publishes media, and calls fc_ebooks_attach_audio_track_media
+  priority: primary
+  kind: form
+- id: ACT-A-EBOOK-AUDIO-BATCH-DROP
+  screen: SCR-A-EBOOK-AUDIO
+  action: Batch upload multiple MP3 files matched by filename to track_key
+  expected: Auto-matches normalized stems to track_key, uploads with bounded concurrency, publishes, and attaches each matched slot
+  priority: secondary
+  kind: form
+- id: ACT-A-EBOOK-AUDIO-DETACH
+  screen: SCR-A-EBOOK-AUDIO
+  action: Detach audio file from a track slot
+  expected: Prompts ConfirmDialog and calls fc_ebooks_attach_audio_track_media with p_media_asset_id null
+  priority: secondary
+  kind: destructive
+- id: ACT-C-SYNC-POPOVER-OPEN
+  screen: SCR-C-SHELL
+  action: 'Open sync details'
+  expected: 'The sync chip opens SCR-C-SYNC-POPOVER'
+  priority: secondary
+  kind: navigation
+  lifecycle: EXISTING
+- id: ACT-C-SYNC-POPOVER-CLOSE
+  screen: SCR-C-SYNC-POPOVER
+  action: 'Close sync details'
+  expected: 'Popover closes, focus back on the sync chip'
+  priority: secondary
+  kind: navigation
+  lifecycle: EXISTING
+- id: ACT-C-SHELL-READ-TAB
+  screen: SCR-C-SHELL
+  action: 'Open the Read tab (phone)'
+  expected: 'Opens the reading hub read last, /ebooks or /stories, /ebooks by default (useReadHub)'
+  priority: primary
+  kind: navigation
+  lifecycle: EXISTING
+- id: ACT-C-EBOOK-READER-SEPIA
+  screen: SCR-C-EBOOK-READER
+  action: 'Toggle sepia surface'
+  expected: 'Reader surface switches between default and sepia and the choice is kept'
+  priority: secondary
+  kind: form
+  lifecycle: EXISTING
+- id: ACT-C-STORY-READER-SEPIA
+  screen: SCR-C-STORY-READER
+  action: 'Toggle sepia surface'
+  expected: 'Reader surface switches between default and sepia and the choice is kept'
+  priority: secondary
+  kind: form
+  lifecycle: EXISTING
+- id: ACT-A-SHELL-COLLAPSE-RAIL
+  screen: SCR-A-SHELL
+  action: 'Collapse or expand the side menu'
+  expected: 'Menu becomes an icon rail or full list'
+  priority: secondary
+  kind: form
+  lifecycle: EXISTING
+- id: ACT-A-SHELL-BREADCRUMB
+  screen: SCR-A-SHELL
+  action: 'Follow a breadcrumb'
+  expected: 'Opens that level'
+  priority: secondary
+  kind: navigation
+  lifecycle: EXISTING
+- id: ACT-A-DASHBOARD-OPEN-RECENT
+  screen: SCR-A-DASHBOARD
+  action: 'Open a recent item'
+  expected: 'Opens the exam, ebook, curated deck or story'
+  priority: secondary
+  kind: navigation
+  lifecycle: EXISTING
+- id: ACT-A-DASHBOARD-OPEN-TRIAGE
+  screen: SCR-A-DASHBOARD
+  action: 'Open a triage row'
+  expected: 'Opens the page that resolves it'
+  priority: primary
+  kind: navigation
+  lifecycle: EXISTING
+- id: ACT-A-SUPPORT-CONVERSATION-OPEN-USER
+  screen: SCR-A-SUPPORT-CONVERSATION
+  action: 'Open the learner from the context pane'
+  expected: 'Opens the user in the users page'
+  priority: secondary
+  kind: navigation
+  lifecycle: EXISTING
+- id: ACT-A-STORY-COMMENTS-ONE-CLICK
+  screen: SCR-A-STORY-COMMENTS
+  action: 'Hide or keep a reported comment in one click'
+  expected: 'Comment status changes and the report closes'
+  priority: primary
+  kind: form
+  lifecycle: EXISTING
+- id: ACT-A-EBOOKS-FILTER
+  screen: SCR-A-EBOOKS
+  action: 'Filter, sort and page ebooks'
+  expected: 'Table updates on the device'
+  priority: secondary
+  kind: filter
+  lifecycle: EXISTING
+- id: ACT-A-CONTENT-MEDIA-VIEW
+  screen: SCR-A-CONTENT-MEDIA
+  action: 'Switch list or grid'
+  expected: 'Library switches layout'
+  priority: secondary
+  kind: filter
+  lifecycle: EXISTING
+- id: ACT-A-USERS-QUICK-SHEET-STEP
+  screen: SCR-A-USERS
+  action: 'Step to the previous or next user'
+  expected: 'Quick sheet shows the neighbour row'
+  priority: secondary
+  kind: keyboard
+  lifecycle: EXISTING
+- id: ACT-A-LOGS-HISTOGRAM-HOUR
+  screen: SCR-A-LOGS
+  action: 'Pick an hour in the histogram'
+  expected: 'Log list narrows to that hour'
+  priority: secondary
+  kind: filter
+  lifecycle: EXISTING

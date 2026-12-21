@@ -1,0 +1,70 @@
+book_id: topik-2-recipe
+style_bible: ../style-bible-topik-recipe.md
+cast:
+  cast-man:
+    name: Man
+    role: Korean male office worker (age 30)
+    visual_dna: >-
+      Age 30 Korean man with adult proportions and a smooth adult face, long oval face, narrow double-lid
+      eyes, straight nose with a medium bridge, short straight brows, short black hair with a side part,
+      thin rectangular glasses, wearing an indigo slate (#5B5A7F) knit sweater over a white collar and grey
+      trousers. Never childlike.
+  cast-woman:
+    name: Woman
+    role: Korean female office worker (age 28)
+    visual_dna: >-
+      Age 28 Korean woman with adult proportions and clearly adult facial structure, round-oval face with
+      soft cheekbones, monolid eyes, small rounded nose, full lips, shoulder-length black bob tucked behind
+      one ear, no glasses, wearing an off-white blouse, a rose clay (#A9746A) cardigan and a dark skirt.
+      Never childlike.
+batches:
+  batch_tr_samples:
+  - slot_key: tr-cover-book
+    width: 600
+    height: 840
+    max_kb: 120
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: [1]
+    prompt: >-
+      Book cover background, portrait format. A deep charcoal (#363C40) field. In the lower two thirds,
+      fine white single-weight line drawings of kitchen tools scattered loosely like a recipe notebook: a
+      frying pan, a small pot with a lid, a bamboo steamer, a whisk, a ladle, a chef's hat, a fork and a
+      spoon, each drawn as a clean outline with no fill. A broad soft terracotta (#C18A77) band runs across
+      the very bottom edge. The upper third is empty charcoal with nothing in it. Flat graphic illustration,
+      no shading, no people, no blank paper sheets.
+  - slot_key: tr-cast-sheet
+    width: 1536
+    height: 1024
+    max_kb: 240
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-man
+    - cast-woman
+    pages_reused: []
+    prompt: >-
+      Clean character reference sheet: two full-body standing figures side by side, front view, the pair
+      occupying only the middle 70 percent of the width and height with a wide plain off-white (#FBFAF8)
+      margin so no head or foot touches an edge. Left: the man (age 30, long oval face, thin rectangular
+      glasses, indigo slate sweater over a white collar, grey trousers). Right: the woman (age 28, round-oval
+      face, black bob tucked behind one ear, off-white blouse, rose clay cardigan, dark skirt). Black ink
+      contour drawing with flat warm-grey wash, the two outfit accents as the only colour. CRITICAL: the two
+      faces are clearly different people; zero borders, zero dividers, no nameplates.
+  - slot_key: tr-c07-shoe-store
+    width: 1024
+    height: 768
+    max_kb: 160
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-man
+    - cast-woman
+    pages_reused: []
+    prompt: >-
+      Inside a small shoe shop. The woman sits on a low bench trying on a pair of plain sneakers, looking
+      down at her feet; the man stands beside her holding a shoe box and a second pair of brown loafers.
+      Behind them a wall shelf of neatly arranged shoes, a floor mirror, a plain shop counter. The shoes are
+      drawn clearly and whole. Full-frame scene running to all four edges, no inset frame, no blank signs
+      needed.

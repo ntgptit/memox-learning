@@ -1,0 +1,152 @@
+# Module Inventory (QA-101, QA-106, QA-201). Canonical for QA module membership.
+# Screens belong to a module through their business object (docs/screens/screens.yaml `object:`);
+# `extra_screens` adds screens that have no object. Counts are computed by tools/qa-artifacts, never typed here.
+# task_capabilities: WBS YAML capabilities (docs/implementation/wbs/manifest.yaml). `none` = no machine-readable task file.
+schema_version: 1
+modules:
+- id: MOD-AUTH
+  name: Authentication & site entry
+  objects: [OBJ-ACCOUNT, OBJ-SITE-PREFERENCE]
+  extra_screens: [SCR-S-NOT-FOUND]
+  task_capabilities: [WBS-FND]
+  task_plans: [docs/plans/wbs.md WP 1.x]
+  sources: [DOC-001, DOC-031]
+  risk: HIGH
+  risk_note: Gate to every feature; session handling and redirect rules decide data isolation.
+- id: MOD-SHELL
+  name: App shell, navigation, sync status, PWA/app build
+  objects: [OBJ-SYNC, OBJ-APP-BUILD]
+  extra_screens: []
+  task_capabilities: [WBS-FND, WBS-INT, WBS-REL, WBS-VIS]
+  task_plans: [docs/plans/wbs.md WP 1.6, 6.x, 14.x, 15.x]
+  sources: [DOC-033, DOC-014, DOC-016]
+  risk: HIGH
+  risk_note: Offline-first sync; a defect here silently loses or duplicates data on every module.
+- id: MOD-DECK
+  name: Decks (tree, language pairs, import/export)
+  objects: [OBJ-DECK, OBJ-LANGUAGE-PAIR]
+  extra_screens: []
+  task_capabilities: [WBS-DECK, WBS-LANG]
+  task_plans: [docs/plans/wbs.md WP 2.1–2.3, 2.7, 5.8, 5.11]
+  sources: [DOC-002, DOC-017, DOC-018, DOC-012]
+  risk: HIGH
+  risk_note: Delete/copy/move act on whole subtrees in one transaction; counts feed every study entry.
+- id: MOD-CARD
+  name: Cards (editor, search, bulk operations)
+  objects: [OBJ-CARD]
+  extra_screens: []
+  task_capabilities: [WBS-CARD]
+  task_plans: [docs/plans/wbs.md WP 2.4–2.6, 5.6]
+  sources: [DOC-002]
+  risk: HIGH
+  risk_note: Card data is the learner's own content; duplicates, moves and deletes must keep progress rules.
+- id: MOD-STUDY
+  name: Study sessions (learn new, review modes, auto play, speech)
+  objects: [OBJ-STUDY-SESSION, OBJ-SPEECH]
+  extra_screens: []
+  task_capabilities: [WBS-STUDY, WBS-RND, WBS-SRS, WBS-AUDIO]
+  task_plans: [docs/plans/wbs.md WP 3.x, 4.x, 5.5]
+  sources: [DOC-042, DOC-037, DOC-002, DOC-001]
+  authority_note: SRS and study modes follow Lexilize (owner 2026-11-26, methodology §2a); business-rules S items are replaced (QISS-029..038).
+  risk: HIGH
+  risk_note: SRS box moves and resume snapshots are the product's core promise; wrong scheduling is invisible for days.
+- id: MOD-PROGRESS
+  name: Home, today, statistics, streak, help
+  objects: [OBJ-STATS]
+  extra_screens: []
+  task_capabilities: [WBS-STAT]
+  task_plans: [docs/plans/wbs.md WP 5.1–5.3]
+  sources: [DOC-002]
+  risk: MEDIUM
+  risk_note: Read models; wrong numbers mislead but do not destroy data.
+- id: MOD-SETTINGS
+  name: Learner settings and preferences
+  objects: [OBJ-PREFERENCES]
+  extra_screens: []
+  task_capabilities: [WBS-SRS, WBS-STUDY, WBS-AUDIO]
+  task_plans: [docs/plans/wbs.md WP 5.x, docs/plans/reminder-wbs.md]
+  sources: [DOC-042, DOC-037, DOC-002, DOC-029]
+  authority_note: SRS settings (intervals, wrong-answer action, order) and game settings follow Lexilize (owner 2026-11-26).
+  risk: MEDIUM
+  risk_note: Settings change SRS intervals and game sets of all decks at once.
+- id: MOD-CONTENT
+  name: Curated decks, tags, sources, media (client library + admin content)
+  objects: [OBJ-CURATED-DECK, OBJ-CONTENT-TAG, OBJ-CONTENT-SOURCE, OBJ-MEDIA]
+  extra_screens: []
+  task_capabilities: [none]
+  task_plans: [docs/plans/wbs.md WP 8.x, docs/plans/admin-wbs.md]
+  sources: [DOC-002, DOC-003]
+  risk: MEDIUM
+  risk_note: Publish lifecycle and the independence of learner copies.
+- id: MOD-EXAM
+  name: Exams (TOPIK-style), questions, attempts, trials
+  objects: [OBJ-EXAM, OBJ-QUESTION, OBJ-EXAM-ATTEMPT]
+  extra_screens: []
+  task_capabilities: [none]
+  task_plans: [docs/plans/wbs.md WP 9.x, docs/plans/admin-wbs.md, docs/plans/2026-11-15-*.md]
+  sources: [DOC-005, DOC-006]
+  risk: HIGH
+  risk_note: Client-side grading, timing and answer reveal rules; largest screen count.
+- id: MOD-EDU
+  name: Education platform (classes, assignments, organisations)
+  objects: [OBJ-CLASS, OBJ-ASSIGNMENT, OBJ-ORGANIZATION]
+  extra_screens: []
+  task_capabilities: [WBS-EDU]
+  task_plans: [docs/plans/edu-wbs.md]
+  sources: [DOC-004]
+  risk: HIGH
+  risk_note: Scoped roles (teacher, principal) — cross-account data visibility.
+- id: MOD-ADMIN
+  name: Admin system (users, roles, logs, audit, settings, premium plans, dashboard)
+  objects: [OBJ-USER, OBJ-CLIENT-LOG, OBJ-AUDIT-ENTRY, OBJ-SYSTEM-SETTING, OBJ-COIN-PLAN, OBJ-ADMIN-METRICS]
+  extra_screens: [SCR-A-SHELL]
+  task_capabilities: [none]
+  task_plans: [docs/plans/wbs.md WP 7.x, docs/plans/admin-wbs.md]
+  sources: [DOC-003, DOC-031]
+  risk: HIGH
+  risk_note: Privileged actions on other people's accounts; audit trail.
+- id: MOD-NTF
+  name: Notification inbox and notification settings
+  objects: [OBJ-NOTIFICATION]
+  extra_screens: []
+  task_capabilities: [WBS-NTF]
+  task_plans: [docs/plans/wbs.md M13]
+  sources: [DOC-007]
+  risk: MEDIUM
+  risk_note: Event fan-out across modules (class invite, assignment, coins).
+- id: MOD-SUP
+  name: Support chat
+  objects: [OBJ-SUPPORT-CONVERSATION]
+  extra_screens: []
+  task_capabilities: [WBS-SUP]
+  task_plans: [docs/plans/wbs.md M16]
+  sources: [DOC-008]
+  risk: MEDIUM
+  risk_note: Two-party messaging with moderation; offline read.
+- id: MOD-STORY
+  name: Bilingual stories (library, reader, words, comments; learner and admin)
+  objects: [OBJ-STORY, OBJ-STORY-CHAPTER, OBJ-STORY-COMMENT]
+  extra_screens: []
+  task_capabilities: [none]
+  task_plans: [docs/plans/wbs.md M21]
+  sources: [DOC-046]
+  risk: MEDIUM
+  risk_note: Offline library and reading position, words copied into decks, comment moderation across two sites.
+- id: MOD-PREM
+  name: Premium, coins, ads
+  objects: [OBJ-PREMIUM]
+  extra_screens: []
+  task_capabilities: [WBS-PREM]
+  task_plans: [docs/plans/wbs.md M12]
+  sources: [DOC-009, DOC-010, DOC-011]
+  risk: LOW
+  risk_note: business-rules §6g/§6h "chưa cài đặt"; object PLANNED, no screen. Design tests only when the owner schedules it.
+- id: MOD-EBOOK
+  name: Interactive textbook ebooks (Level 1.5 crafted page fidelity)
+  objects: [OBJ-EBOOK]
+  extra_screens: []
+  task_capabilities: [none]
+  task_plans: [docs/plans/ebook-wbs.md]
+  sources: [DOC-001]
+  risk: MEDIUM
+  risk_note: Interactive textbook chapters with volume template packs, reading fallback, and local exercise grading.

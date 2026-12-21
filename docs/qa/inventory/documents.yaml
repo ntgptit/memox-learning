@@ -1,0 +1,338 @@
+# Document Registry (QA-100). Canonical. Authority levels: docs/qa/methodology.md §2.
+# read: FULL | PARTIAL (<phần đã đọc>) | QUERIED (đọc bằng script các trường cần) | SEARCHED (chỉ tìm kiếm/quét ID) | LISTED (chỉ biết tồn tại)
+# version: git revision của lần đọc (repo HEAD lúc lập registry); file không ghi version riêng.
+schema_version: 1
+revision: 0ef793d3
+documents:
+- id: DOC-001
+  path: docs/product/project-brief.md
+  type: Product vision + decisions (D1–D6)
+  authority: A1
+  modules: [ALL]
+  status: ACTIVE
+  read: FULL
+  note: D1 "Cần chủ dự án xác nhận", D2/D3 "Đề xuất" — not authoritative until confirmed.
+- id: DOC-002
+  path: docs/product/business-rules.md
+  type: Business rules
+  authority: A1
+  modules: [MOD-DECK, MOD-CARD, MOD-STUDY, MOD-PROGRESS, MOD-SETTINGS, MOD-CONTENT, MOD-EDU, MOD-PREM]
+  status: ACTIVE
+  read: PARTIAL (§1.1–1.3, §1.5–1.6, §2.1–2.4 đầu, §6b, §6c, §6d, §6e đầu; mục lục toàn file)
+  note: No native requirement IDs; cites Lexilize BR-* and implementation symbols (QISS-001, QISS-002). Dated decisions stacked in one section (QISS-019).
+- id: DOC-003
+  path: docs/product/features/admin-platform.md
+  type: Feature spec (ADM-*)
+  authority: A1
+  modules: [MOD-ADMIN, MOD-CONTENT]
+  status: ACTIVE
+  read: SEARCHED
+- id: DOC-004
+  path: docs/product/features/edu-platform.md
+  type: Feature spec (E1–E38, AC-*)
+  authority: A1
+  modules: [MOD-EDU]
+  status: ACTIVE
+  read: SEARCHED
+  note: project-brief D6 says detailed design "chờ duyệt".
+- id: DOC-005
+  path: docs/product/features/topik-exam-client.md
+  type: Feature spec (TPK-CLI-*)
+  authority: A1
+  modules: [MOD-EXAM]
+  status: ACTIVE
+  read: SEARCHED
+- id: DOC-006
+  path: docs/product/features/topik-exam-domain.md
+  type: Feature spec (TPK-*)
+  authority: A1
+  modules: [MOD-EXAM]
+  status: ACTIVE
+  read: SEARCHED
+- id: DOC-007
+  path: docs/product/features/notifications.md
+  type: Feature spec (NTF-*)
+  authority: A1
+  modules: [MOD-NTF]
+  status: ACTIVE
+  read: SEARCHED
+- id: DOC-008
+  path: docs/product/features/support-chat.md
+  type: Feature spec (SUP-*)
+  authority: A1
+  modules: [MOD-SUP]
+  status: ACTIVE
+  read: SEARCHED
+- id: DOC-009
+  path: docs/product/features/coins.md
+  type: Feature spec (COIN-*)
+  authority: A1
+  modules: [MOD-PREM]
+  status: 'ACTIVE (business-rules §6g: "chưa cài đặt")'
+  read: SEARCHED
+- id: DOC-010
+  path: docs/product/features/ads.md
+  type: Feature spec (ADV-*)
+  authority: A1
+  modules: [MOD-PREM]
+  status: 'ACTIVE (business-rules §6h: "chưa cài đặt")'
+  read: SEARCHED
+- id: DOC-011
+  path: docs/product/features/monetization.md
+  type: Feature spec
+  authority: A1
+  modules: [MOD-PREM]
+  status: ACTIVE
+  read: SEARCHED
+- id: DOC-012
+  path: docs/product/features/excel-hierarchy-format.md
+  type: Format spec
+  authority: A1
+  modules: [MOD-DECK]
+  status: ACTIVE
+  read: LISTED
+- id: DOC-013
+  path: docs/architecture/database/schema-baseline-22-tables.sql
+  type: Database design (business level)
+  authority: A1
+  modules: [ALL]
+  status: ACTIVE (baseline; later migrations change it — not read)
+  read: PARTIAL (CREATE TABLE public.decks)
+- id: DOC-014
+  path: docs/architecture/offline-sync.md
+  type: Architecture (offline/sync behaviour)
+  authority: A1
+  modules: [MOD-SHELL]
+  status: ACTIVE
+  read: LISTED
+- id: DOC-015
+  path: docs/architecture/decisions/
+  type: ADR 0002–0010
+  authority: A1
+  modules: [MOD-DECK, MOD-CARD, MOD-STUDY, MOD-EXAM]
+  status: ACTIVE
+  read: LISTED
+- id: DOC-016
+  path: docs/archive/ui-redesign/redesign-spec.md
+  type: UI/UX spec + design system rules
+  authority: A2
+  modules: [ALL]
+  status: 'REMOVED (2026-12-21, V0: not in the repository any more; kept as an id for the QA records that cite it)'
+  read: PARTIAL (mục lục)
+- id: DOC-017
+  path: docs/archive/ui-redesign/specs/scr-c-deck-list.md
+  type: Screen functional spec (AC 1–6)
+  authority: A2
+  modules: [MOD-DECK]
+  status: 'REMOVED (2026-12-21, V0: not in the repository any more; kept as an id for the QA records that cite it)'
+  read: FULL
+  note: Names domain code and existing e2e tests among its "sources of truth" (QISS-001).
+- id: DOC-018
+  path: docs/archive/ui-redesign/specs/scr-c-deck-detail.md
+  type: Screen functional spec (AC1–AC5)
+  authority: A2
+  modules: [MOD-DECK]
+  status: 'REMOVED (2026-12-21, V0: not in the repository any more; kept as an id for the QA records that cite it)'
+  read: FULL
+  note: Cites legacy screen code "behaviour only" and e2e tests as sources (QISS-001).
+- id: DOC-019
+  path: docs/archive/ui-redesign/specs/
+  type: Screen functional specs (19 files; deck-list, deck-detail đã tính riêng)
+  authority: A2
+  modules: [ALL]
+  status: 'REMOVED (2026-12-21, V0: not in the repository any more; kept as an id for the QA records that cite it)'
+  read: LISTED
+- id: DOC-020
+  path: docs/screens/screens.yaml
+  type: Screen inventory (155 screens)
+  authority: C1
+  modules: [ALL]
+  status: ACTIVE (canonical screen registry, CLAUDE.md "Sổ đăng ký màn hình")
+  read: QUERIED (id, site, object, kind, route, roles, lifecycle, status, functional_source, state_na)
+  note: Scope enumeration only — rows carry route_files, *_impl, tests (implementation-derived).
+- id: DOC-021
+  path: docs/screens/objects.yaml
+  type: Business object inventory (30 objects)
+  authority: C1
+  modules: [ALL]
+  status: ACTIVE
+  read: QUERIED (all fields of deck/card/session objects; id/module/lifecycle of the rest)
+  note: File header says operations are "read from code" (QISS-018).
+- id: DOC-022
+  path: docs/screens/screen-states.yaml
+  type: Screen state inventory (872 states, each with trigger + expected)
+  authority: A3
+  modules: [ALL]
+  status: ACTIVE
+  read: QUERIED (counts; full rows of the pilot screens)
+- id: DOC-023
+  path: docs/screens/actions.yaml
+  type: Screen action inventory (504 actions)
+  authority: A3
+  modules: [ALL]
+  status: ACTIVE
+  read: QUERIED (counts; full rows of the pilot screens)
+- id: DOC-024
+  path: docs/screens/sites.yaml
+  type: Site inventory (6 sites)
+  authority: C1
+  modules: [ALL]
+  status: ACTIVE
+  read: FULL
+- id: DOC-025
+  path: docs/plans/wbs.md
+  type: Milestone plan + WP status
+  authority: B1
+  modules: [ALL]
+  status: ACTIVE
+  read: PARTIAL (mốc M0–M16, bảng "Luồng màn hình" — tự ghi "suy ra từ code và e2e" — và các dòng WP 2.1–2.7, 5.5, 5.8, 5.11, 8.3, 8.5 tìm bằng rg)
+- id: DOC-026
+  path: docs/implementation/wbs/
+  type: Task inventory (WBS YAML, 16 capabilities, 713 tasks; README, manifest.yaml, tasks/*.yaml)
+  authority: B1
+  modules: [ALL except MOD-EXAM, MOD-ADMIN, MOD-CONTENT (no task file, README 2026-11-09)]
+  status: ACTIVE
+  read: PARTIAL (README dòng 1–80, manifest capabilities; tasks/decks.yaml id/status/title/trace của 87 task, 1 task đầy đủ; các file khác chỉ đếm trạng thái)
+  note: Traces to Lexilize ARP (BR-CATM-*, TC-CATM-*), not to StudyBloom screens (QISS-003, QISS-016).
+- id: DOC-027
+  path: docs/plans/admin-wbs.md
+  type: Plan (admin M7–M10)
+  authority: B1
+  modules: [MOD-ADMIN, MOD-CONTENT, MOD-EXAM]
+  status: ACTIVE
+  read: LISTED
+- id: DOC-028
+  path: docs/plans/edu-wbs.md
+  type: Plan (M11)
+  authority: B1
+  modules: [MOD-EDU]
+  status: ACTIVE
+  read: LISTED
+- id: DOC-029
+  path: docs/plans/reminder-wbs.md
+  type: Plan (reminders)
+  authority: B1
+  modules: [MOD-SETTINGS, MOD-NTF]
+  status: ACTIVE
+  read: LISTED
+- id: DOC-030
+  path: docs/plans/2026-11-15-topik-question-formats.md
+  type: 'Plan (exam formats); cùng nhóm: 2026-11-15-exam-authoring-*.md, 2026-11-08-excel-compatibility.md, v1-db-adoption-wbs.md'
+  authority: B1
+  modules: [MOD-EXAM, MOD-DECK]
+  status: ACTIVE
+  read: LISTED
+- id: DOC-031
+  path: docs/runbooks/admin-site.md
+  type: Runbook (two sites, admin routing, roles)
+  authority: B1
+  modules: [MOD-AUTH, MOD-ADMIN]
+  status: ACTIVE
+  read: LISTED
+- id: DOC-032
+  path: docs/runbooks/
+  type: Runbooks (setup/operations; environment facts for test planning)
+  authority: B1
+  modules: [MOD-SHELL]
+  status: ACTIVE
+  read: LISTED
+- id: DOC-033
+  path: AGENTS.md
+  type: Repository conventions + approved UI rules (mobile compact, menus, desktop width, notifications)
+  authority: A1
+  modules: [ALL]
+  status: ACTIVE
+  read: FULL
+  note: Several owner UI decisions live only here (e.g. "Màn hình gọn", deck-page exception) — product rules outside docs/product (QISS-019).
+- id: DOC-034
+  path: CLAUDE.md
+  type: Agent working rules
+  authority: n/a (process)
+  modules: []
+  status: ACTIVE
+  read: FULL
+- id: DOC-035
+  path: docs/README.md
+  type: Docs map + source-of-truth table
+  authority: n/a (index)
+  modules: []
+  status: ACTIVE
+  read: FULL
+- id: DOC-036
+  path: docs/_generated/screen-registry.md
+  type: Generated from inventory YAML
+  authority: C1 (derivative)
+  modules: [ALL]
+  status: GENERATED
+  read: LISTED
+- id: DOC-037
+  path: apk/lexilize/reconstruction/feature-packets
+  type: Lexilize ARP — audited feature packets (44 FEAT-*), BR-*/UC-*/TC-* of Lexilize 5.1.23
+  authority: A1 for SRS and study modes (owner 2026-11-26, methodology §2a); reference only for other topics
+  modules: [MOD-STUDY, MOD-SETTINGS, MOD-PROGRESS, MOD-DECK]
+  status: 'REMOVED (2026-12-21, V0: not in the repository any more; kept as an id for the QA records that cite it)'
+  read: SEARCHED (rg on BR-WSEL-006, BR-WSEL-019, BR-SRS-029, BR-SRS-021, BR-SRS-044, BR-AUTO-003, BR-TYPE-005, BR-GUES-010)
+  note: Packets for the rule are FEAT-SRS-BOX, -BOX-ANSWER, -BOX-CONFIG, -REMINDER, FEAT-GAME-LEARN-SEQUENCE, -WORD-SELECT, -SESSION, -REVIEWIT, -PAIRIT, -GUESSIT, -RECALLIT, -TYPEIT, -MODE-REPEAT, -MODE-CHECK, -MODE-SIMPLE, -AUTOPLAY, -CARD-ACTIONS, -SETTINGS, FEAT-WORD-EDIT-IN-GAME.
+- id: DOC-042
+  path: apk/lexilize/analysis-rerun/dac-ta-nghiep-vu
+  type: Lexilize ARP — consolidated business specification (Vietnamese), objects SES, SRS, WSEL …
+  authority: A1 for SRS and study modes (owner 2026-11-26); read before the feature packets (project-brief)
+  modules: [MOD-STUDY, MOD-SETTINGS]
+  status: 'REMOVED (2026-12-21, V0: not in the repository any more; kept as an id for the QA records that cite it)'
+  read: SEARCHED (BR-SES-06)
+- id: DOC-043
+  path: apk/lexilize/analysis-rerun/supplementary/jadx-src
+  type: Decompiled code of Lexilize (another app, not StudyBloom's implementation)
+  authority: evidence only when DOC-037/DOC-042 do not settle a behaviour (AGENTS.md); never copied into StudyBloom
+  modules: [MOD-STUDY]
+  status: 'REMOVED (2026-12-21, V0: not in the repository any more; kept as an id for the QA records that cite it)'
+  read: LISTED
+- id: DOC-038
+  path: docs/archive/
+  type: Superseded docs
+  authority: none
+  modules: []
+  status: 'REMOVED (2026-12-21, V0: not in the repository any more; kept as an id for the QA records that cite it)'
+  read: LISTED
+- id: DOC-039
+  path: docs/archive/work/
+  type: Work logs, reviews, temporary specs (e.g. work/reviews/session-multitab.md referenced by business-rules §2.3)
+  authority: B1 when referenced from A1, else none
+  modules: [ALL]
+  status: 'REMOVED (2026-12-21, V0: not in the repository any more; kept as an id for the QA records that cite it)'
+  read: LISTED
+- id: DOC-040
+  path: https://www.deviqa.com/blog/how-to-build-e2e-test-cases/
+  type: External QA method
+  authority: method only
+  modules: []
+  status: REFERENCE
+  read: FULL (via WebFetch paraphrase, docs/qa/research.md)
+- id: DOC-041
+  path: https://aqua-cloud.io/end-to-end-testing-template/
+  type: External QA template
+  authority: method only
+  modules: []
+  status: REFERENCE
+  read: FULL (via WebFetch paraphrase, docs/qa/research.md)
+- id: DOC-044
+  path: docs/archive/work/reviews/study-modes-apk-audit.md
+  type: SA/BA audit "app ↔ APK" of the 5 games (2026-11-18), with study-modes-apk-checklist.md, -open-questions.md, -wbs.md
+  authority: none for expected results — compares the APK with StudyBloom's code (implementation-derived); excluded from the parity citation scan
+  modules: [MOD-STUDY]
+  status: 'REMOVED (2026-12-21, V0: not in the repository any more; kept as an id for the QA records that cite it)'
+  read: PARTIAL (first 30 lines and headings, to classify it)
+- id: DOC-045
+  path: docs/product/features/match-apk-parity.md
+  type: Step-by-step specs referenced by business-rules (also review-, guess-, review-replay-apk-parity.md, session-multitab.md, study-progress-test-scenarios.md)
+  authority: A2 for the game they describe (business-rules points to them as the spec)
+  modules: [MOD-STUDY]
+  status: ACTIVE
+  read: SEARCHED (BR-* citations only, by parity-sync)
+- id: DOC-046
+  path: docs/product/features/stories.md
+  type: Feature spec (STY-*)
+  authority: A1
+  modules: [MOD-STORY]
+  status: ACTIVE
+  read: SEARCHED

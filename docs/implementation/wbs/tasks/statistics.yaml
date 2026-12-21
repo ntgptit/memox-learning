@@ -1,0 +1,1540 @@
+# StudyBloom implementation WBS. Schema and conventions: README.md.
+schema_version: 1
+capability: WBS-STAT
+packages:
+- id: WBS-STAT-DBC-P01
+  title: Server schema statistics rely on
+  description: The study-day tables and their keyed ids already exist on main.
+  features: [FEAT-USER-STATISTICS]
+- id: WBS-STAT-BE-P01
+  title: Server invariants statistics rely on
+  description: Owner isolation, cascades and the deleted-card rule of the study-day rows, already proven by the behavioural
+    SQL test.
+  features: [FEAT-USER-STATISTICS]
+- id: WBS-STAT-SYN-P01
+  title: Study-day tree upload behaviour
+  description: Parent-first, idempotent uploads of the keyed day rows beyond what foundation verifies.
+  features: [FEAT-USER-STATISTICS]
+- id: WBS-STAT-DBL-P01
+  title: Statistics SQL statements and StatisticsQueries
+  description: Write statements of the recording API, read statements of the day views and the vocabulary totals.
+  features: [FEAT-USER-STATISTICS, FEAT-STAT-SCREEN]
+- id: WBS-STAT-DOM-P01
+  title: Statistics domain
+  description: Day model and counting rules, time segments, the read model (day views, window, series), totals, label rules
+    and series selection.
+  features: [FEAT-USER-STATISTICS, FEAT-STAT-SCREEN]
+- id: WBS-STAT-DATA-P01
+  title: Statistics repositories and services
+  description: The study-day writer (recording API), the read repository, the series-selection preference and the time tracker
+    service.
+  features: [FEAT-USER-STATISTICS, FEAT-STAT-SCREEN]
+- id: WBS-STAT-UI-P01
+  title: Statistics screen
+  description: Route, controller and state, pair picker, tabs and series, premium gate, chart, totals and every screen state.
+  features: [FEAT-STAT-SCREEN]
+- id: WBS-STAT-UI-P02
+  title: Day summary in the app shell
+  description: The newest day's study time and touched cards, shown where Lexilize shows its drawer header, opening the statistics
+    screen.
+  features: [FEAT-USER-STATISTICS]
+- id: WBS-STAT-INT-P01
+  title: Statistics wiring through the composition root
+  description: The app-foreground total timer and the recorder and tracker exposed to study, rounds and audio.
+  features: [FEAT-USER-STATISTICS]
+- id: WBS-STAT-QA-P01
+  title: Statistics acceptance and regression
+  description: ARP acceptance cases of both features mapped to StudyBloom tests, plus the day-boundary and multi-device suite.
+  features: [FEAT-USER-STATISTICS, FEAT-STAT-SCREEN]
+tasks:
+- id: WBS-STAT-DBC-001
+  package: WBS-STAT-DBC-P01
+  title: Record the study-day tables statistics use
+  description: Statistics need no schema change. study_days (day, device_id, total_ms), study_day_pair_stats (lower and higher
+    language ids, right/wrong/right_repeat/wrong_repeat counts, learning_ms, repeating_ms) and study_day_cards (pair_stat_id,
+    card_id nullable, status learning/learned/repeated/added) with their immutable columns and the keyed-id formula are in
+    migration 20261101000000 and the data model. Lexilize's version column, legacy pair key and blob maps are deliberately
+    not carried (ERD design, decision list item 6). This record stops any task from adding a statistics table or column.
+  workstream: DB_CLOUD
+  features: [FEAT-USER-STATISTICS]
+  trace:
+    rules: [BR-USTAT-001, BR-USTAT-004, BR-USTAT-008, BR-USTAT-025]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: The statistics capability's server tables are named and reused unchanged.
+  scope:
+    in:
+    - study_days, study_day_pair_stats and study_day_cards columns and checks
+    - Keyed-row id formula for the three tables
+    out: [Any migration, Client table declarations (foundation WBS-FND-DBL-001)]
+  deliverables: [This REUSE_EXISTING record with evidence]
+  depends_on: [WBS-FND-DBC-001]
+  parallel: {eligible: true, note: Read-only record.}
+  priority: P2
+  complexity: XS
+  acceptance: [The data model lists the three tables with the columns this capability writes]
+  test_scenarios:
+  - kind: positive
+    scenario: run_the project script prints ok for inserting a day, a pair stat and a day card for owner A.
+  - kind: negative
+    scenario: A pair stat with lower_language_id greater than higher_language_id is refused by its check.
+  status: REUSE_EXISTING
+  evidence:
+  - kind: file
+    ref: docs/architecture/database/schema-baseline-22-tables.sql
+    note: study_days, study_day_pair_stats, study_day_cards
+  - {kind: file, ref: supabase/migrations/20261104100000_baseline_schema.sql, note: ''}
+  notes: 'Progress 2026-11-04 (checked at 394c1acb): Three study-day tables exist in baseline schema and migration with the
+    checks; nothing to add. Project script from the scenarios is not present.'
+- id: WBS-STAT-BE-001
+  package: WBS-STAT-BE-P01
+  title: Record the server invariants for study-day rows
+  description: 'The behavioural SQL test already proves what statistics rely on server-side - owner isolation, immutable day
+    and device columns, cascade from day to pair stat to day card, an insert of a day card for a missing or deleted card stored
+    with card_id null instead of failing, an update that may only clear card_id, and card deletes setting the link to null
+    (deleted cards stay counted, BR-USTAT-025 and ERD decision 3 of the amendments). No RPC is needed: the rows upload through
+    the generic change writer.'
+  workstream: BACKEND
+  features: [FEAT-USER-STATISTICS]
+  trace:
+    rules: [BR-USTAT-001, BR-USTAT-006, BR-USTAT-025]
+    tests: [TC-USTAT-032]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: The study-day server invariants are named with their passing test.
+  scope:
+    in: [Study-day counting of deleted cards check, Owner isolation and immutables of the three tables]
+    out: [New RPCs, Client upload code (WBS-STAT-SYN-001)]
+  deliverables: [This REUSE_EXISTING record with evidence]
+  depends_on: [WBS-FND-BE-001]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: XS
+  acceptance: [The behavioural test's study-day checks print ok]
+  test_scenarios:
+  - {kind: positive, scenario: Deleting a card keeps its study_day_cards row with card_id null.}
+  - {kind: negative, scenario: Owner B cannot read owner A's study_days.}
+  status: NOT_STARTED
+- id: WBS-STAT-SYN-001
+  package: WBS-STAT-SYN-P01
+  title: Verify study-day tree uploads are parent-first and idempotent
+  description: One recorded answer writes up to three keyed rows (day, pair stat, day card) and increments counters. Foundation
+    verifies streams and the generic writer; this capability must prove, on the real schema with the upload queue, that (1)
+    the rows of one recording call enter ps_crud in parent-first order in one transaction, (2) a retried call or a re-created
+    day row produces the same ids (no unique violation), (3) counter updates upload the row's current values, which is safe
+    because only the owning device writes its tree (sync rule 6), and (4) the local-only profile enqueues nothing. Live two-device
+    verification stays with WBS-FND-SYN-004.
+  workstream: SYNC
+  features: [FEAT-USER-STATISTICS]
+  trace:
+    rules: [BR-USTAT-001, BR-USTAT-018]
+    tests: [TC-USTAT-033]
+    deferred_boundary: [FEAT-SYNC-GDRIVE]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql, powersync/sync-rules.yaml]
+  objective: The study-day writer's queue entries are ordered, idempotent and never dead-end an upload.
+  scope:
+    in:
+    - ps_crud order and ids after recording calls
+    - Re-run of the same call
+    - Local-only profile without uploads
+    out:
+    - Lexilize's Google Drive day merge (BR-USTAT-020, FEAT-SYNC-GDRIVE deferred; per-device rows replace it)
+    - Live deployment (WBS-FND-SYN-004)
+  deliverables: [apps/web/src/app/data/study-day-upload.test.ts]
+  files: [apps/web/src/app/data/study-day-upload.test.ts]
+  reuse: [apps/web/tests/sqlite-test-database.ts pendingUploadCount, SupabaseChangeWriter]
+  depends_on: [WBS-STAT-DATA-001, WBS-FND-SYN-001, WBS-FND-COM-001]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance:
+  - The first answer of a day enqueues day, pair stat and day card in that order.
+  - Recording the same status twice enqueues no second insert.
+  test_scenarios:
+  - kind: positive
+    scenario: Two answers for ENG-DEU on one day enqueue one day insert, one pair-stat insert and one pair-stat update.
+  - {kind: negative, scenario: The local-only profile records an answer and ps_crud stays empty.}
+  - kind: edge
+    scenario: A day row created on two app starts of one day has the same id and is updated, not duplicated.
+  status: NOT_STARTED
+  notes: 'BR-USTAT-020 (cloud merge by max and union) is not carried: each device owns its rows and readers sum or unite across
+    devices.'
+- id: WBS-STAT-DBL-001
+  package: WBS-STAT-DBL-P01
+  title: Study-day write statements and StatisticsQueries
+  description: Fixed statements for the recording API, one per .sql asset under apps/web/src/features/stats/data with numbered,
+    documented parameters - insert a day row when absent (keyed id, owner, day, device, total 0), add milliseconds to total_ms,
+    insert a pair-stat row when absent, add deltas to all six counters of a pair stat in one fixed UPDATE (deltas of 0 for
+    the untouched ones, never a dynamic SET), and insert a day-card row when absent (append-once). PowerSync tables are views,
+    so "when absent" is an INSERT ... SELECT ... WHERE NOT EXISTS whose behaviour on the view is proven in the test (ON CONFLICT
+    is not assumed). StatisticsQueries loads them once.
+  workstream: DB_LOCAL
+  features: [FEAT-USER-STATISTICS]
+  trace:
+    rules: [BR-USTAT-001, BR-USTAT-005, BR-USTAT-006, BR-USTAT-007]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: Every write of the recording API is a fixed, compiled statement.
+  scope:
+    in:
+    - insert_study_day.sql, add_study_day_total_ms.sql
+    - insert_study_day_pair_stat.sql, add_study_day_pair_stat_counts.sql
+    - insert_study_day_card.sql
+    - StatisticsQueries and the asset folder declaration
+    out: [Read statements (WBS-STAT-DBL-002), Id computation (WBS-STAT-DATA-001 with WBS-FND-COM-001)]
+  deliverables: [Five .sql assets, statistics-queries.ts, Statement tests on the real schema]
+  files:
+  - apps/web/src/features/stats/data/sql/insert-study-day.sql
+  - apps/web/src/features/stats/data/sql/add-study-day-total-ms.sql
+  - apps/web/src/features/stats/data/sql/insert-study-day-pair-stat.sql
+  - apps/web/src/features/stats/data/sql/add-study-day-pair-stat-counts.sql
+  - apps/web/src/features/stats/data/sql/insert-study-day-card.sql
+  - apps/web/src/features/stats/data/statistics-queries.ts
+  - apps/web/src/features/stats/data/statistics-write-queries.test.ts
+  touches: [apps/web/package.json]
+  reuse: [SqlAssets, study-day-table.ts declarations (foundation), apps/web/tests/sqlite-test-database.ts]
+  depends_on: [WBS-FND-DBL-001]
+  parallel: {eligible: false, note: Adds an asset folder to package.json.}
+  priority: P0
+  complexity: M
+  acceptance:
+  - Running insert_study_day twice leaves one row.
+  - add_study_day_pair_stat_counts with deltas (1,0,0,0,0,0) raises right_count by one and nothing else.
+  - insert_study_day_card for an existing (pair stat, card, status) inserts nothing.
+  test_scenarios:
+  - {kind: positive, scenario: Adding 1500 ms then 500 ms to total_ms leaves 2000.}
+  - kind: negative
+    scenario: A negative delta is never passed (repository guard) and the statement test documents the check constraint.
+  - kind: edge
+    scenario: insert_study_day_card for a card id that does not exist locally still inserts (no local foreign key).
+  status: PARTIAL
+  notes: 'Progress 2026-11-04 (checked at 394c1acb): Packaged write statements exist and compile, but no repository uses them
+    (inline SQL instead) and no behaviour test covers the 3 criteria. No StatisticsQueries class.'
+  evidence:
+  - {kind: file, ref: apps/web/src/features/stats/data/statements.ts, note: fixed write statements}
+  - {kind: file, ref: apps/web/src/features/stats/data/sql/insert-study-day-card.sql, note: ''}
+  - {kind: test, ref: apps/web/src/infrastructure/powersync/packaged-sql.contract.test.ts, note: compile only}
+- id: WBS-STAT-DBL-002
+  package: WBS-STAT-DBL-P01
+  title: Study-day read statements
+  description: Reactive read statements for the read model - per-day sums over all devices for one pair (lower, higher) and
+    for all pairs (two fixed statements, never an optional filter) of the six counters; per-day total_ms summed over devices
+    (TOTAL ignores the pair, BR-STSC-003); per-day distinct card counts per status for one pair and for all pairs, where a
+    row whose card_id is null counts once per row; the newest day's summary (total time and the sum of learned, learning and
+    repeated row counts, BR-USTAT-022); and the statistics pair list = distinct stored (first, second) language pairs of root
+    decks in deck order, not normalised, with their 2-letter codes (BR-STSC-010).
+  workstream: DB_LOCAL
+  features: [FEAT-USER-STATISTICS, FEAT-STAT-SCREEN]
+  trace:
+    usecases: [UC-USTAT-LOAD-ROWS]
+    rules: [BR-USTAT-021, BR-USTAT-022, BR-STSC-003, BR-STSC-010]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: Every day view and list the screen and the summary need is one fixed statement watched by PowerSync.
+  scope:
+    in:
+    - select_day_counts_by_pair.sql and select_day_counts_all_pairs.sql
+    - select_day_total_ms.sql
+    - select_day_card_counts_by_pair.sql and select_day_card_counts_all_pairs.sql
+    - select_latest_day_summary.sql
+    - select_statistics_language_pairs.sql
+    out: [Vocabulary totals (WBS-STAT-DBL-003), Window and gap filling (WBS-STAT-DOM-003)]
+  deliverables: [Seven .sql assets registered in StatisticsQueries, Statement tests]
+  files:
+  - apps/web/src/features/stats/data/sql/select-day-counts-by-pair.sql
+  - apps/web/src/features/stats/data/sql/select-day-counts-all-pairs.sql
+  - apps/web/src/features/stats/data/sql/select-day-total-ms.sql
+  - apps/web/src/features/stats/data/sql/select-day-card-counts-by-pair.sql
+  - apps/web/src/features/stats/data/sql/select-day-card-counts-all-pairs.sql
+  - apps/web/src/features/stats/data/sql/select-latest-day-summary.sql
+  - apps/web/src/features/stats/data/sql/select-statistics-language-pairs.sql
+  - apps/web/src/features/stats/data/statistics-read-queries.test.ts
+  touches: [apps/web/src/features/stats/data/statistics-queries.ts]
+  depends_on: [WBS-STAT-DBL-001]
+  parallel: {eligible: true}
+  priority: P0
+  complexity: M
+  acceptance:
+  - Two device rows of one day are summed for counters and time and united for distinct cards.
+  - The pair list keeps (en, vi) and (vi, en) as two entries.
+  test_scenarios:
+  - kind: positive
+    scenario: Device A LEARNING cards [10, 11] and device B [11, 12] for pair P on day D count 3 distinct (TC-STSC-004 data).
+  - {kind: negative, scenario: Rows of another day are not counted in day D.}
+  - {kind: edge, scenario: Two day-card rows with card_id null under one pair stat count as two cards.}
+  status: PARTIAL
+  notes: 'Progress 2026-11-04 (checked at 394c1acb): Inline reads sum counters/time over devices and unite distinct cards
+    (tested). Packaged statements unused; language pairs normalised (lower,higher) so (en,vi)/(vi,en) not kept apart; no latest-day
+    summary read in use.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/stats/data/statements.ts
+    note: packaged read statements (unwired)
+  - kind: file
+    ref: apps/web/src/features/stats/data/stats-repository.ts
+    note: inline sums over devices, COUNT DISTINCT cards
+  - kind: test
+    ref: apps/web/src/features/stats/data/stats-repository.test.ts
+    note: devices summed, cards united
+  - {kind: pr, ref: '#31', note: ''}
+- id: WBS-STAT-DBL-003
+  package: WBS-STAT-DBL-P01
+  title: Vocabulary totals statement for the Words tab
+  description: 'The Words-tab totals are a snapshot of the current vocabulary, not of day rows (BR-STSC-005) - for the root
+    decks matching the selected pair order-insensitively (all root decks for All, hidden included) and all their descendants
+    (recursive CTE): cards in the learned box, cards in learning (any box between new and learned, or the new box with at
+    least one completed game - the general status of FEAT-SRS-BOX BR-SRS-041), all cards whatever their exclusion, and the
+    number of matching root decks. Needs the card-progress tables declared on the client.'
+  workstream: DB_LOCAL
+  features: [FEAT-STAT-SCREEN]
+  trace:
+    rules: [BR-STSC-005, BR-SRS-041]
+    tests: [TC-STSC-010, TC-STSC-011]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: Words totals for a pair or for all are one statement agreeing with the SRS general status.
+  scope:
+    in: ['select_vocabulary_totals_by_pair.sql (?1 lower ?2 higher)', select_vocabulary_totals_all.sql]
+    out:
+    - General status definition (WBS-SRS-DOM-001 owns it; this statement mirrors it and a test cross-checks)
+  deliverables: [Two .sql assets, Tests with a deck tree fixture]
+  files:
+  - apps/web/src/features/stats/data/sql/select-vocabulary-totals-by-pair.sql
+  - apps/web/src/features/stats/data/sql/select-vocabulary-totals-all.sql
+  - apps/web/src/features/stats/data/vocabulary-totals-queries.test.ts
+  touches: [apps/web/src/features/stats/data/statistics-queries.ts]
+  reuse: [apps/web/tests/fixtures.ts (WBS-FND-COM-008)]
+  depends_on: [WBS-STAT-DBL-001, WBS-FND-DBL-004]
+  soft_depends_on: [WBS-SRS-DOM-001, WBS-FND-COM-008]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance:
+  - Decks stored (en, vi) and (vi, en) both match either pair entry (TC-STSC-011).
+  - Excluded cards and cards of hidden sub-decks are counted.
+  test_scenarios:
+  - kind: positive
+    scenario: Root C1 (en, vi) with sub-deck S1 counts own and S1 cards by status (TC-STSC-010).
+  - {kind: negative, scenario: 'A root deck of (de, en) is not counted for the (en, vi) entry.'}
+  - {kind: edge, scenario: 'No deck at all returns 0, 0, 0, 0.'}
+  status: NOT_STARTED
+  notes: 'Progress 2026-11-04 (checked at 394c1acb): Vocabulary totals SQL compiles only; no consumer, no deck-tree fixture
+    test, order-insensitive matching and excluded/hidden counting unproven. 2026-11-11: the unwired draft SQL this task listed was deleted (docs/architecture/architecture-audit.md, A5); the repositories run their own packaged statements, so this task''s statements are written again when it is done; nothing of it is left, hence NOT_STARTED.'
+  evidence:
+  - {kind: test, ref: apps/web/src/infrastructure/powersync/packaged-sql.contract.test.ts, note: compile only}
+- id: WBS-STAT-DOM-001
+  package: WBS-STAT-DOM-P01
+  title: Study day statistics model and counting rules
+  description: Pure-TypeScript model and the recording contract every study, round and audio writer calls. Values - StudyDayKey
+    (local calendar day as YYYY-MM-DD, device id), StatPair (lower and higher language id normalised from the played deck's
+    pair, BR-USTAT-004; the played deck's pair, never the current pair, BR-SRS-053), AnswerFamily (study = right/wrong, repeat
+    = right_repeat/wrong_repeat), DayCardStatus (learning, learned, repeated; added kept for the schema but has no writer,
+    BR-USTAT-006), StudyTimeKind (learning, repeating, total). The StudyActivityRecorder interface - recordAnswer(pair, family,
+    correct, card, status or none) applied atomically, recordCardStatus(pair, card, status), addStudyTime(kind, pair or none
+    for total, elapsed ms, stoppedAt). Counting rules - +1 to exactly one counter of the family (BR-USTAT-005 without Lexilize's
+    legacy-key doubling, which StudyBloom cannot store), a status is appended once per day, pair and card and never removed
+    (BR-USTAT-006), a 0 ms segment writes nothing (BR-USTAT-007), a segment counts entirely on the day of its stop (BR-USTAT-026),
+    rows are never pruned (BR-USTAT-025). Which family and status each handler uses (BR-USTAT-016, BR-USTAT-017) is the callers'
+    contract, documented here and tested by them.
+  workstream: DOMAIN
+  features: [FEAT-USER-STATISTICS]
+  trace:
+    usecases: [UC-USTAT-ANSWER-COUNT, UC-USTAT-REVIEW-STATUS, UC-USTAT-AUTOPLAY-STATUS, UC-USTAT-PLAYER-STATUS]
+    rules:
+    - BR-USTAT-002
+    - BR-USTAT-004
+    - BR-USTAT-005
+    - BR-USTAT-006
+    - BR-USTAT-016
+    - BR-USTAT-017
+    - BR-USTAT-018
+    - BR-USTAT-019
+    - BR-USTAT-025
+    - BR-USTAT-026
+    - BR-USTAT-028
+    tests: [TC-USTAT-001, TC-USTAT-004, TC-USTAT-005, TC-USTAT-006, TC-USTAT-007, TC-USTAT-034]
+    questions: [FEAT-USER-STATISTICS/Q1, FEAT-USER-STATISTICS/Q3]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: The recording contract and its counting rules are fixed in pure TypeScript with tests citing their BR ids.
+  scope:
+    in:
+    - Value types and enums listed above
+    - StudyActivityRecorder interface and its documented consumer matrix
+    - Pure functions that turn a recording call into row deltas (StudyDayDelta)
+    out:
+    - Writing rows (WBS-STAT-DATA-001)
+    - Timers (WBS-STAT-DOM-002)
+    - Deciding the status of an answer (WBS-SRS-DOM-002 and WBS-STUDY callers)
+  deliverables: [study-day.ts, study-activity-recorder.ts, study-day-delta.ts, Unit tests]
+  files:
+  - apps/web/src/features/stats/domain/study-day.ts
+  - apps/web/src/features/stats/domain/study-activity-recorder.ts
+  - apps/web/src/features/stats/domain/study-day-delta.ts
+  - apps/web/src/features/stats/domain/study-day.test.ts
+  - apps/web/src/features/stats/domain/study-day-delta.test.ts
+  contracts:
+  - recordAnswer(StatPair pair, AnswerFamily family, bool correct, String? cardId, DayCardStatus? status) - one atomic write
+  - recordCardStatus(StatPair pair, String cardId, DayCardStatus status) - append once
+  - addStudyTime(StudyTimeKind kind, StatPair? pair, int elapsedMs, DateTime stoppedAt) - pair null only for total
+  depends_on: []
+  soft_depends_on: [WBS-LANG-DOM-001]
+  parallel: {eligible: true, note: Pure TypeScript.}
+  priority: P0
+  complexity: M
+  acceptance:
+  - A right study answer yields right +1 and nothing else; a wrong repeat answer yields wrong_repeat +1 (BR-USTAT-005).
+  - A pair given as (DEU, ENG) is stored as lower ENG, higher DEU.
+  - The same card and status twice on one day yields one day-card delta (TC-USTAT-034).
+  test_scenarios:
+  - kind: positive
+    scenario: recordAnswer(ENG-DEU, study, true, card 7, learning) yields deltas right +1 and card 7 learning.
+  - {kind: negative, scenario: addStudyTime with 0 ms yields no delta and no day row (BR-USTAT-007).}
+  - kind: edge
+    scenario: A segment started 23:50 and stopped 00:10 is credited 20 minutes to the new day (BR-USTAT-026).
+  status: PARTIAL
+  decisions:
+  - ref: MDEC-009
+    blocking: false
+    note: Port declared in this feature's domain and bound in apps/web/src/app (default of WBS-INT-INT-010); an ADR allowing
+      domain imports would only change the binding.
+  - ref: FEAT-USER-STATISTICS/Q3
+    blocking: false
+    note: ERD owner decision 10 already makes a study day the device's local calendar date; the plan follows it. Q3 stays
+      referenced so the owner can confirm it closes the ARP question.
+  notes: 'Lexilize writes counter and status in separate saves (BR-USTAT-018, TC-USTAT-033); StudyBloom records one answer
+    in one transaction. Reported as a deliberate difference. Progress 2026-11-04 (checked at 394c1acb): Counter-per-family,
+    ordered pair and once-per-status are implemented/tested in writer. Missing: StudyActivityRecorder port, pure delta model,
+    stoppedAt/midnight segment rule; 0 ms ignored only in repo.'
+  evidence:
+  - {kind: test, ref: "apps/web/src/features/stats/data/study-day-repository.test.ts", note: "stores a pair given in either order under (lower, higher) and adds both orientations to one row (BR-USTAT-005) [PASSED]"}
+  - kind: file
+    ref: apps/web/src/features/stats/domain/day-card-status.ts
+    note: languagePair, dayCardStatus, answerQuality
+  - {kind: test, ref: apps/web/src/features/stats/domain/day-card-status.test.ts, note: ''}
+  - kind: file
+    ref: apps/web/src/features/stats/data/study-day-repository.ts
+    note: counter by family, append-once card
+  - {kind: test, ref: apps/web/src/features/stats/data/study-day-repository.test.ts, note: ''}
+  - {kind: pr, ref: '#24', note: ''}
+- id: WBS-STAT-DOM-002
+  package: WBS-STAT-DOM-P01
+  title: Study time segment tracker
+  description: The in-memory registry of running time segments (Lexilize startCountingTime / stopCountingTime). start(kind,
+    pair) returns a token and records the clock's now; stop(token) returns a finished segment with elapsed = absolute difference
+    (a clock set back still adds a positive duration) and forgets it, or nothing for an unknown, already stopped or empty
+    token; a 0 ms segment is discarded. components keep at most one token per screen and start only when they hold none (idempotent
+    start, BR-USTAT-009, BR-USTAT-011). The registry is lost with the process; a running segment is never recovered (BR-USTAT-027).
+    Pure TypeScript over an injected clock.
+  workstream: DOMAIN
+  features: [FEAT-USER-STATISTICS]
+  trace:
+    usecases: [UC-USTAT-GAME-TIMER, UC-USTAT-TOTAL-TIMER, UC-USTAT-PLAYER-TIMER]
+    rules: [BR-USTAT-007, BR-USTAT-009, BR-USTAT-010, BR-USTAT-011, BR-USTAT-026, BR-USTAT-027]
+    tests: [TC-USTAT-012, TC-USTAT-013, TC-USTAT-016, TC-USTAT-020, TC-USTAT-021]
+    questions: [FEAT-USER-STATISTICS/Q4]
+  objective: Timer segments start, stop and get lost exactly as the ARP describes, with a fake clock in tests.
+  scope:
+    in: [StudyTimeTracker, StudyTimeSegment, Unit tests with a fake clock]
+    out:
+    - Writing a stopped segment (WBS-STAT-DATA-004)
+    - Lifecycle hooks of screens and the Player (WBS-STUDY, WBS-AUDIO)
+    - App foreground hook (WBS-STAT-INT-001)
+  deliverables: [study-time-tracker.ts, Unit tests]
+  files:
+  - apps/web/src/features/stats/domain/study-time-tracker.ts
+  - apps/web/src/features/stats/domain/study-time-tracker.test.ts
+  depends_on: [WBS-STAT-DOM-001]
+  parallel: {eligible: true}
+  priority: P0
+  complexity: S
+  acceptance:
+  - Stop of an unknown or already stopped token returns nothing (BR-USTAT-027).
+  - A clock moved back 5 s during a segment yields 5000 ms, not a negative value.
+  test_scenarios:
+  - kind: positive
+    scenario: Start learning for ENG-DEU at t0, stop at t0 + 300000 yields a 300000 ms learning segment (TC-USTAT-016).
+  - {kind: negative, scenario: Stop twice; the second stop yields nothing.}
+  - {kind: edge, scenario: Start and stop in the same millisecond yields nothing (TC-USTAT-013).}
+  status: PARTIAL
+  evidence:
+  - {kind: file, ref: "apps/web/src/shared/hooks/use-visible-time.ts", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/shared/hooks/use-visible-time.test.ts", note: "reports one segment per visible stretch, skips hidden time, and closes the last on unmount [PASSED]"}
+  - {kind: doc, ref: docs/implementation/wbs/audit-gaps.md, note: "Audit 2026-11-06: useVisibleTime measures visible stretches, skips hidden time and closes the last on unmount (tested); there is no token-based tracker, no unknown-token stop rule and no clock-moved-back test."}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+  notes: Q4 (a second resume without a pause) has no counterpart in a single-activity app; WBS-STAT-INT-001 uses the app lifecycle,
+    which has one foreground state.
+- id: WBS-STAT-DOM-003
+  package: WBS-STAT-DOM-P01
+  title: Read model - day views, summary, window and series
+  description: Pure functions over rows read by the repository. A StudyDayView per day merges every device row of the day
+    (counters and times summed, card sets united, BR-USTAT-021). The day summary is the NEWEST day with a row, not necessarily
+    today, with its total time and learned + learning + repeated counts over all pairs (a card in two statuses counts twice,
+    BR-USTAT-022). The chart window is [min(firstDay, lastDay - 8), lastDay] with gap days at 0 and no points when there are
+    no rows (BR-STSC-002); the 8 series are words learning, learned, repeated (distinct cards), time learning, repeating (pair)
+    and common (total, pair ignored), quality right (right + right_repeat) and wrong (wrong + wrong_repeat) (BR-STSC-003),
+    one point per window day (BR-STSC-004). Day numbers are calendar dates, so Lexilize's key / 86 400 000 arithmetic is replaced
+    by date differences.
+  workstream: DOMAIN
+  features: [FEAT-USER-STATISTICS, FEAT-STAT-SCREEN]
+  trace:
+    usecases: [UC-USTAT-HEADER-SUMMARY, UC-USTAT-LOAD-ROWS, UC-STSC-OPEN, UC-STSC-PICK-PAIR]
+    rules: [BR-USTAT-021, BR-USTAT-022, BR-STSC-002, BR-STSC-003, BR-STSC-004, BR-STSC-016]
+    tests:
+    - TC-USTAT-024
+    - TC-USTAT-025
+    - TC-STSC-001
+    - TC-STSC-002
+    - TC-STSC-003
+    - TC-STSC-004
+    - TC-STSC-005
+    - TC-STSC-006
+    - TC-STSC-019
+    - TC-STSC-020
+    questions: [FEAT-STAT-SCREEN/Q-STSC-1, FEAT-USER-STATISTICS/Q2]
+  objective: Every chart point and the day summary are pure functions of day rows, pinned by the ARP cases.
+  scope:
+    in:
+    - StudyDayView
+    - DaySummary
+    - ChartWindow
+    - StatisticsSeries and its eight ids
+    - seriesPoints(views, window, series)
+    out:
+    - Totals formulas (WBS-STAT-DOM-004)
+    - Formatting (WBS-STAT-DOM-005)
+    - Reading rows (WBS-STAT-DATA-002)
+  deliverables: [study-day-view.ts, statistics-series.ts, chart-window.ts, Unit tests]
+  files:
+  - apps/web/src/features/stats/domain/study-day-view.ts
+  - apps/web/src/features/stats/domain/statistics-series.ts
+  - apps/web/src/features/stats/domain/chart-window.ts
+  - apps/web/src/features/stats/domain/study-day-view.test.ts
+  - apps/web/src/features/stats/domain/statistics-series.test.ts
+  - apps/web/src/features/stats/domain/chart-window.test.ts
+  depends_on: [WBS-STAT-DOM-001]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance:
+  - One row only gives a 9-point window with 8 zero days before it (BR-STSC-016 b).
+  - Rows on days 20000 and 20010 give a window of 11 days with 9 gap days.
+  - The summary with no row for today shows the newest earlier day (TC-USTAT-025).
+  test_scenarios:
+  - kind: positive
+    scenario: Two device rows on the newest day give total 3785000 ms and the summed status counts (TC-USTAT-024).
+  - {kind: negative, scenario: No rows give no chart points and no summary.}
+  - {kind: edge, scenario: Time common ignores the selected pair and equals the day total.}
+  status: PARTIAL
+  notes: 'USTAT Q2 (duplicate rows for one day and device) cannot happen in StudyBloom: the keyed id makes the row unique.
+    Progress 2026-11-04 (checked at 394c1acb): Gap-filled per-day series from caller-given range with device-summed totals
+    exists. Missing: window rule min(first,last-8), newest-day summary, 8-series selection, no-rows handling.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/stats/domain/daily-series.ts
+    note: dayRange, buildDailySeries gap filling
+  - {kind: test, ref: apps/web/src/features/stats/domain/daily-series.test.ts, note: ''}
+  - {kind: pr, ref: '#31', note: ''}
+- id: WBS-STAT-DOM-004
+  package: WBS-STAT-DOM-P01
+  title: Statistics totals - words, time and quality
+  description: The tab totals - Words (learned, in learning, total cards, root decks) from the vocabulary snapshot (BR-STSC-005);
+    Time (learning, repeating for the pair, total ignoring the pair) summed over ALL days (BR-STSC-006); Quality of learning
+    = right / (right + wrong) and of repeating = right_repeat / (right_repeat + wrong_repeat) over all days, 100% with no
+    answers (BR-STSC-007). Lexilize sums time in a 32-bit int that wraps after about 24.86 days and computes quality with
+    float32 truncation (53 right / 47 wrong shows 52%); Q-STSC-4 asks the owner whether StudyBloom reproduces these quirks
+    or fixes them, so the totals contract waits for that ruling.
+  workstream: DOMAIN
+  features: [FEAT-STAT-SCREEN]
+  trace:
+    rules: [BR-STSC-005, BR-STSC-006, BR-STSC-007]
+    tests: [TC-STSC-006, TC-STSC-007, TC-STSC-008, TC-STSC-010]
+    questions: [FEAT-STAT-SCREEN/Q-STSC-4]
+  objective: Totals follow the owner's ruling on the wrap and truncation quirks and the ARP formulas otherwise.
+  scope:
+    in: [StatisticsTotals per tab, Arithmetic per the Q-STSC-4 ruling, Unit tests with the TC values]
+    out: [Text formatting (WBS-STAT-DOM-005), Reading the snapshot (WBS-STAT-DATA-002)]
+  deliverables: [statistics-totals.ts, Unit tests]
+  files:
+  - apps/web/src/features/stats/domain/statistics-totals.ts
+  - apps/web/src/features/stats/domain/statistics-totals.test.ts
+  depends_on: [WBS-STAT-DOM-003]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance:
+  - No answers give 100% for both quality totals.
+  - The (53, 47), (59, 41), (1, 2) cases of TC-STSC-007 give the ruled values.
+  test_scenarios:
+  - kind: positive
+    scenario: Right 5, wrong 2, right_repeat 3, wrong_repeat 1 give learning and repeating quality per the ruling (TC-STSC-006).
+  - {kind: negative, scenario: Time common does not change when the selected pair changes.}
+  - kind: edge
+    scenario: Three days of 1 000 000 000 ms learning give the ruled total (wrapped or exact, TC-STSC-008).
+  status: PARTIAL
+  decisions:
+  - ref: FEAT-STAT-SCREEN/Q-STSC-4
+    blocking: true
+    note: 'Recommended (not decided): exact 64-bit sums and rounded percentages, recorded as a deliberate deviation; the alternative
+      reproduces the wrap and float32 truncation for parity.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/stats/domain/day-card-status.ts
+    note: answerQuality 100% with no answers
+  - {kind: test, ref: apps/web/src/features/stats/domain/day-card-status.test.ts, note: ''}
+  notes: 'Progress 2026-11-04 (checked at 394c1acb): Only answerQuality (100% when no answers) exists; no all-days time/quality
+    totals split learning vs repeating, no words totals, no Q-STSC-4 parity cases.'
+- id: WBS-STAT-DOM-005
+  package: WBS-STAT-DOM-P01
+  title: Time-distance decomposition and chart label rules
+  description: Lexilize prints times as hours / minutes / seconds with no days and drops seconds above 3600 s (BR-STSC-008),
+    point labels are empty for values at or below 0 and x labels are dd.MM of the day (BR-STSC-009); the summary uses H:MM:SS
+    / MM:SS of floored seconds (BR-USTAT-022). The decomposition and the label-visibility rules are pure TypeScript here;
+    the localized words come from plural messages in the UI (the PrettyTime strings are not recoverable, Q-STSC-3). Also the
+    chart presentation constants as named values (BR-STSC-015) for the chart widget.
+  workstream: DOMAIN
+  features: [FEAT-STAT-SCREEN, FEAT-USER-STATISTICS]
+  trace:
+    rules: [BR-STSC-008, BR-STSC-009, BR-STSC-015, BR-USTAT-022]
+    tests: [TC-STSC-009, TC-STSC-018]
+    questions: [FEAT-STAT-SCREEN/Q-STSC-3, FEAT-STAT-SCREEN/Q-STSC-2, FEAT-STAT-SCREEN/Q-STSC-1]
+  objective: Time texts and chart labels are decided by tested pure functions; only words come from message catalogue.
+  scope:
+    in:
+    - TimeDistance(hours, minutes, seconds) from ms
+    - Clock text parts for the summary
+    - Point and axis label rules
+    - Chart constants
+    out: [message catalogue wording and plurals (UI tasks), Chart drawing (WBS-STAT-UI-006)]
+  deliverables: [time-distance.ts, chart-labels.ts, Unit tests]
+  files:
+  - apps/web/src/features/stats/domain/time-distance.ts
+  - apps/web/src/features/stats/domain/chart-labels.ts
+  - apps/web/src/features/stats/domain/time-distance.test.ts
+  - apps/web/src/features/stats/domain/chart-labels.test.ts
+  depends_on: [WBS-STAT-DOM-001]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: S
+  acceptance:
+  - 3 725 000 ms decomposes to 1 h 2 min (seconds dropped above 3600 s).
+  - A point value of 0 has an empty label; 90 000 ms has a time label.
+  test_scenarios:
+  - {kind: positive, scenario: 59 000 ms decomposes to 59 s; 61 000 ms to 1 min 1 s (TC-STSC-009).}
+  - kind: negative
+    scenario: A negative input (only possible under a parity wrap) is handled per the Q-STSC-4 ruling, never a crash.
+  - {kind: edge, scenario: Day 2024-10-04 labels as 04.10 in every locale (TC-STSC-018).}
+  status: PARTIAL
+  evidence:
+  - {kind: file, ref: apps/web/src/shared/lib/dates.ts, note: durationParts}
+  - {kind: test, ref: apps/web/src/shared/lib/dates.test.ts, note: ''}
+  notes: 'Progress 2026-11-04 (checked at 394c1acb): Only generic durationParts (days/h/min/s) exists; no drop-seconds-above-3600s
+    rule, empty-label rule, dd.MM labels or chart constants.'
+- id: WBS-STAT-DOM-006
+  package: WBS-STAT-DOM-P01
+  title: Tabs, series selection and the statistics access port
+  description: Three tabs Words, Time, Quality with Words active on open (BR-STSC-011). Series checkboxes per tab - unchecking
+    the last checked series of a tab is refused before any gate (BR-STSC-012), otherwise the access port is asked; the persisted
+    selection is the union of all tabs' checked ids, defaults {words learning, time learning, quality right} when empty, unknown
+    ids ignored, a tab may start with nothing checked (BR-STSC-013). The StatisticsAccess port answers canSwitchTo(tab) and
+    canChange(series) - Lexilize allows Words and the first two Words series for free users (BR-STSC-014); its default allows
+    everything until WBS-PREM binds the policy.
+  workstream: DOMAIN
+  features: [FEAT-STAT-SCREEN]
+  trace:
+    usecases: [UC-STSC-SWITCH-TAB, UC-STSC-TOGGLE-SERIES, UC-STSC-GATE-AND-REDRAW]
+    rules: [BR-STSC-011, BR-STSC-012, BR-STSC-013, BR-STSC-014, BR-STSC-017]
+    tests: [TC-STSC-012, TC-STSC-013, TC-STSC-014, TC-STSC-015, TC-STSC-016, TC-STSC-021]
+  objective: Tab and series transitions are a pure state machine with an injected access port.
+  scope:
+    in:
+    - StatisticsTab
+    - SeriesSelection with toggle and guard
+    - decodeSelection and encodeSelection
+    - StatisticsAccess port and default
+    out: [Purchase dialog (FEAT-PREMIUM-PURCHASE deferred), Policy implementation (WBS-PREM-DOM-001)]
+  deliverables: [series-selection.ts, statistics-access.ts, Unit tests]
+  files:
+  - apps/web/src/features/stats/domain/series-selection.ts
+  - apps/web/src/features/stats/domain/statistics-access.ts
+  - apps/web/src/features/stats/domain/series-selection.test.ts
+  depends_on: [WBS-STAT-DOM-003]
+  soft_depends_on: []
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance:
+  - Unchecking the only checked series of a tab is refused without asking the port (TC-STSC-014).
+  - Stored {"2","3"} checks learned and repeated and leaves Time and Quality empty (TC-STSC-016).
+  test_scenarios:
+  - {kind: positive, scenario: 'Absent stored set gives {1, 4, 7} (TC-STSC-021).'}
+  - kind: negative
+    scenario: A port refusing Time keeps the Words tab active and the selection unchanged (TC-STSC-012).
+  - kind: edge
+    scenario: Stored {"9","x"} checks nothing; checking any series of an empty tab is allowed.
+  status: NOT_STARTED
+  decisions:
+  - ref: MDEC-002
+    blocking: false
+    note: The gate is a port; its default allows all until the owner rules on free-tier limits.
+  notes: 'MDEC-002 (2026-11-01): all V1 functionality is unlocked; the premium gate part of this task is not built (no entitlement
+    port), the rest stays in scope.'
+- id: WBS-STAT-DATA-001
+  package: WBS-STAT-DATA-P01
+  title: Study day repository (keyed study_days tree writes)
+  description: The PowerSync implementation of StudyActivityRecorder (interface in domain as study-day-repository.ts). Each
+    call runs in one writeTransaction - compute the keyed ids with keyedRowId (study_days/<owner>/<day>/<device>, study_day_pair_stats/<day
+    id>/<lower>/<higher>, study_day_cards/<pair stat id>/<card>/<status>), ensure the day, then the pair stat, then the day
+    card (parent-first), and apply the deltas of WBS-STAT-DOM-001. The day is the local calendar day of the clock at the write
+    (answers) or at the stop (segments); the device id comes from device preferences; the owner is the account database's
+    user (local-only profile included). Writes need an open account database; without one the call is a no-op that logs, as
+    Lexilize drops writes before load (BR-USTAT-024). The hook lives in presentation/hooks. Anchor consumed by WBS-STUDY,
+    WBS-RND and WBS-AUDIO.
+  workstream: DATA
+  features: [FEAT-USER-STATISTICS]
+  trace:
+    usecases: [UC-USTAT-ANSWER-COUNT, UC-USTAT-REVIEW-STATUS, UC-USTAT-AUTOPLAY-STATUS, UC-USTAT-PLAYER-STATUS]
+    rules: [BR-USTAT-001, BR-USTAT-003, BR-USTAT-005, BR-USTAT-006, BR-USTAT-018, BR-USTAT-024, BR-USTAT-026]
+    tests:
+    - TC-USTAT-001
+    - TC-USTAT-002
+    - TC-USTAT-007
+    - TC-USTAT-009
+    - TC-USTAT-010
+    - TC-USTAT-011
+    - TC-USTAT-022
+    - TC-USTAT-023
+    - TC-USTAT-033
+    - TC-USTAT-034
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: Every recording call writes its keyed rows parent-first in one transaction and is idempotent for statuses.
+  scope:
+    in:
+    - study-day-repository.ts interface and study-day-repository-impl.ts
+    - Keyed ids, local day, device id and owner resolution
+    - Hook in presentation/hooks with retry noRetry
+    out:
+    - Reads (WBS-STAT-DATA-002)
+    - Time tracking (WBS-STAT-DATA-004)
+    - Deciding which call to make (callers)
+  deliverables: [Repository interface and implementation, Hook, Repository tests on the real schema]
+  files:
+  - apps/web/src/features/stats/domain/study-day-repository.ts
+  - apps/web/src/features/stats/data/study-day-repository-impl.ts
+  - apps/web/src/features/stats/hooks/use-study-day-repository.ts
+  - apps/web/src/features/stats/data/study-day-repository-impl.test.ts
+  reuse:
+  - keyedRowId (WBS-FND-COM-001)
+  - useDeviceId (WBS-FND-COM-002)
+  - localDay (WBS-FND-COM-003)
+  - the injected clock
+  - StatisticsQueries
+  depends_on: [WBS-STAT-DOM-001, WBS-STAT-DBL-001, WBS-FND-COM-001, WBS-FND-COM-002, WBS-FND-COM-003]
+  parallel: {eligible: true}
+  priority: P0
+  complexity: M
+  acceptance:
+  - The first answer of the day creates the day, pair-stat and day-card rows with the server-matching ids.
+  - Recording a status for a card twice leaves one row (TC-USTAT-034).
+  - A card deleted after the answer keeps its row (statistics outlive cards, BR-USTAT-025).
+  test_scenarios:
+  - kind: positive
+    scenario: Answers right, right, wrong for ENG-DEU leave right_count 2 and wrong_count 1 on today's pair stat.
+  - kind: negative
+    scenario: No open account database makes the call a logged no-op, nothing thrown to the study screen.
+  - kind: edge
+    scenario: An answer at 23:59:59 and one at 00:00:01 local go to two day rows (TC-USTAT-002 under the local-day reading).
+  status: PARTIAL
+  decisions:
+  - ref: FEAT-USER-STATISTICS/Q3
+    blocking: false
+    note: Day assignment follows ERD owner decision 10 (device-local date).
+  notes: 'Progress 2026-11-04 (checked at 394c1acb): Writer inserts parent-first, once-per-status, local-day keyed rows (tested).
+    Missing: keyed server-matching ids (random ids), deleted-card test, no-open-DB no-op; not called by srs review-repository.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/stats/data/study-day-repository.ts
+    note: day, pair stat, card rows in caller tx
+  - {kind: test, ref: apps/web/src/features/stats/data/study-day-repository.test.ts, note: ''}
+  - {kind: file, ref: apps/web/src/shared/lib/device-id.ts, note: ''}
+  - {kind: pr, ref: '#24', note: ''}
+- id: WBS-STAT-DATA-002
+  package: WBS-STAT-DATA-P01
+  title: Statistics read repository
+  description: StatisticsRepository (interface in domain, PowerSync implementation in data) - watchDayViews(pair or all) maps
+    the day read statements into StudyDayView lists, watchDaySummary() the newest day, watchLanguagePairs() the stored root-deck
+    pairs with their codes, watchVocabularyTotals(pair or all) the Words snapshot. Every stream re-emits when a day row or
+    deck changes, which is how the summary and the screen stay current (replacing Lexilize's re-read on drawer open). Lexilize's
+    load-time rules (device-id backfill, duplicate rows, blob decoding, BR-USTAT-003) have no StudyBloom counterpart and are
+    recorded as such in the tests.
+  workstream: DATA
+  features: [FEAT-USER-STATISTICS, FEAT-STAT-SCREEN]
+  trace:
+    usecases: [UC-USTAT-LOAD-ROWS, UC-USTAT-HEADER-SUMMARY, UC-STSC-OPEN, UC-STSC-PICK-PAIR]
+    rules: [BR-USTAT-021, BR-USTAT-022, BR-STSC-001, BR-STSC-005, BR-STSC-010]
+    tests:
+    - TC-USTAT-024
+    - TC-USTAT-025
+    - TC-USTAT-027
+    - TC-USTAT-028
+    - TC-STSC-004
+    - TC-STSC-005
+    - TC-STSC-010
+    - TC-STSC-011
+  objective: Day views, the summary, the pair list and vocabulary totals are reactive streams on the real schema.
+  scope:
+    in:
+    - Interface and implementation
+    - Row mapping into domain views
+    - Hook with retry noRetry
+    - Repository tests with two devices
+    out: [Window and series computation (WBS-STAT-DOM-003), Writes (WBS-STAT-DATA-001)]
+  deliverables: [statistics-repository.ts, statistics-repository-impl.ts, statistics-repository-hook.ts, Tests]
+  files:
+  - apps/web/src/features/stats/domain/statistics-repository.ts
+  - apps/web/src/features/stats/data/statistics-repository-impl.ts
+  - apps/web/src/features/stats/hooks/use-statistics-repository.ts
+  - apps/web/src/features/stats/data/statistics-repository-impl.test.ts
+  reuse: [PowerSyncDatabase.watch, StatisticsQueries]
+  depends_on: [WBS-STAT-DOM-003, WBS-STAT-DBL-002, WBS-STAT-DBL-003]
+  parallel: {eligible: true}
+  priority: P0
+  complexity: M
+  acceptance:
+  - A new answer written while a watch is open re-emits the day views.
+  - Rows of another account database are never read.
+  test_scenarios:
+  - kind: positive
+    scenario: Rows of devices A and B for day D map to one view with summed time (TC-STSC-005).
+  - {kind: negative, scenario: 'No rows emit an empty list, not an error.'}
+  - kind: edge
+    scenario: Deleting a deck leaves its day views unchanged while vocabulary totals drop (TC-USTAT-032 data).
+  status: PARTIAL
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/stats/data/stats-repository.ts
+    note: daily(), languagePairs() one-shot reads
+  - {kind: test, ref: apps/web/src/features/stats/data/stats-repository.test.ts, note: ''}
+  - {kind: pr, ref: '#31', note: ''}
+  notes: 'Progress 2026-11-04 (checked at 394c1acb): One-shot read of daily series and pairs (no watch/re-emit, no day-summary,
+    no vocabulary totals, no account scoping test). Empty-list case untested.'
+- id: WBS-STAT-DATA-003
+  package: WBS-STAT-DATA-P01
+  title: Series selection preference
+  description: The checked series of the three tabs are one device preference (STATISTIC_NICE_BUTTONS equivalent, a string
+    set of series ids, BR-STSC-013) read once when the screen opens and written after every accepted change, tab activation
+    and pair change. Encoding and defaults come from WBS-STAT-DOM-006. Nothing resets it.
+  workstream: DATA
+  features: [FEAT-STAT-SCREEN]
+  trace:
+    rules: [BR-STSC-013]
+    tests: [TC-STSC-016, TC-STSC-021]
+  objective: The series selection survives restarts exactly as stored.
+  scope:
+    in: [read and write over shared preferences, Hook, Tests]
+    out: [Selection rules (WBS-STAT-DOM-006)]
+  deliverables: [statistics-series-preferences.ts, statistics-series-repository-hook.ts, Tests]
+  files:
+  - apps/web/src/features/stats/data/statistics-series-preferences.ts
+  - apps/web/src/features/stats/hooks/use-statistics-series-repository.ts
+  - apps/web/src/features/stats/data/statistics-series-preferences.test.ts
+  reuse: [useSharedPreferences]
+  depends_on: [WBS-STAT-DOM-006]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: XS
+  acceptance: [Absent key reads as the defaults and the first write stores them]
+  test_scenarios:
+  - {kind: positive, scenario: 'Write {1, 2, 5}; a new container reads {1, 2, 5}.'}
+  - {kind: edge, scenario: A stored value with unknown ids reads without them.}
+  status: NOT_STARTED
+- id: WBS-STAT-DATA-004
+  package: WBS-STAT-DATA-P01
+  title: Study time tracker service
+  description: Data-layer service that owns one StudyTimeTracker per account session and, on stop, hands the finished segment
+    to the study-day repository's addStudyTime with the stop instant (the day of the stop, BR-USTAT-026). It is the single
+    API that game screens (learning for Learn, repeating for Repeat, Check, Simple and AutoPlay, BR-USTAT-009), the Player
+    service (learning, its STOP quirk is the caller's, BR-USTAT-011) and the app-foreground total timer use. An account switch
+    disposes the tracker and loses running segments, like Lexilize's database re-init (BR-USTAT-027).
+  workstream: DATA
+  features: [FEAT-USER-STATISTICS]
+  trace:
+    usecases: [UC-USTAT-GAME-TIMER, UC-USTAT-PLAYER-TIMER, UC-USTAT-TOTAL-TIMER]
+    rules: [BR-USTAT-007, BR-USTAT-009, BR-USTAT-011, BR-USTAT-027]
+    tests: [TC-USTAT-012, TC-USTAT-014, TC-USTAT-015, TC-USTAT-020, TC-USTAT-021]
+  objective: Starting and stopping a segment from any caller ends in exactly one time write, or none.
+  scope:
+    in:
+    - StudyTimeService start and stop
+    - Write on stop
+    - Disposal on account switch
+    - Tests with a fake clock and the real schema
+    out:
+    - Hook and app lifecycle wiring (WBS-STAT-INT-001)
+    - Screen and Player lifecycle calls (WBS-STUDY, WBS-AUDIO)
+  deliverables: [study-time-service.ts, Tests]
+  files:
+  - apps/web/src/features/stats/data/study-time-service.ts
+  - apps/web/src/features/stats/data/study-time-service.test.ts
+  depends_on: [WBS-STAT-DOM-002, WBS-STAT-DATA-001]
+  parallel: {eligible: true}
+  priority: P0
+  complexity: S
+  acceptance:
+  - A learning segment of 1000 ms for pair P adds 1000 to today's learning_ms of P (TC-USTAT-012).
+  - Disposing the service writes nothing for running segments.
+  test_scenarios:
+  - kind: positive
+    scenario: Repeat screen segment of 2 s and Learn segment of 3 s give repeating 2000 and learning 3000.
+  - {kind: negative, scenario: A stop after an account switch is a no-op.}
+  - kind: edge
+    scenario: A segment open across midnight is written fully to the new day (TC-USTAT-015 under the local-day reading).
+  status: PARTIAL
+  notes: 'Progress 2026-11-05: Screen segments are measured by useVisibleTime (start when the screen has a deck and the page
+    is visible, stop on hidden, pagehide or unmount) and written by useStudyTime through StudyDayRepository.addStudyTime
+    to the pair of the deck, filed under the local day the segment ended on (tested: learn 3 min + review 1 min). Missing:
+    a service object with start/stop ids, the account-switch no-op test and the midnight-crossing test.'
+  evidence:
+  - {kind: file, ref: apps/web/src/shared/hooks/use-visible-time.ts, note: segment tracker}
+  - {kind: test, ref: apps/web/src/shared/hooks/use-visible-time.test.ts, note: ''}
+  - {kind: file, ref: apps/web/src/features/stats/hooks/use-study-time.ts, note: useStudyTime / useAppTime}
+  - {kind: test, ref: apps/web/src/features/stats/hooks/use-study-time.test.ts, note: ''}
+- id: WBS-STAT-UI-001
+  package: WBS-STAT-UI-P01
+  title: Statistics screen route and scaffold
+  description: Route /statistics (AppRoute entry; the app shell's Statistics section and the day summary both open it) and
+    StatisticsScreen - page scaffold with an page header titled from message catalogue and a back action when pushed, the
+    pair picker, the tab bar, the active tab's series toggles, chart and totals, all inside AsyncView over the controller.
+    Lexilize's screen has no refresh action and leaves only by Back (BR-STSC-017); StudyBloom keeps that and adds no menu.
+  workstream: UI
+  features: [FEAT-STAT-SCREEN]
+  trace:
+    usecases: [UC-STSC-OPEN]
+    rules: [BR-STSC-001, BR-STSC-017]
+  objective: The statistics route opens a scaffold that renders the controller's states.
+  scope:
+    in: [Route and AppRoute entry, Screen composition, message catalogue title, Back behaviour test]
+    out: [Shell section placement (WBS-INT-INT-001), Section widgets (other UI tasks)]
+  deliverables: [statistics-screen.ts, Route entry, Widget test]
+  files:
+  - apps/web/src/features/stats/screens/statistics-screen.tsx
+  - apps/web/src/features/stats/screens/statistics-screen.test.tsx
+  touches: [apps/web/src/app/router.ts, apps/web/src/l10n/messages.ts]
+  reuse: [page scaffold, page header, AsyncView, page container]
+  depends_on: []
+  soft_depends_on: [WBS-INT-INT-001, WBS-FND-COM-007]
+  parallel: {eligible: false, note: Edits app-router.ts and the message catalogues.}
+  priority: P1
+  complexity: S
+  acceptance: [Navigating to /statistics shows the Words tab first, System Back returns to the previous section]
+  test_scenarios:
+  - kind: positive
+    scenario: Open from the shell; the header reads Statistics and the Words tab is active.
+  - kind: edge
+    scenario: Back during loading pops the route and no late emission touches a disposed controller.
+  status: PARTIAL
+  notes: "Audit 2026-11-06 (commit 17da4c1f): The statistics screen is routed at /stats inside the shell (not /statistics) and shows the streak, charts and table for 7 or 30 days; there is no Words-first tab layout."
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/stats/screens/stats-screen.tsx", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/features/stats/screens/stats-screen.test.tsx", note: "shows the streak, the period totals, the charts and the table [PASSED]"}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+- id: WBS-STAT-UI-002
+  package: WBS-STAT-UI-P01
+  title: Statistics controller and state
+  description: hook-based StatisticsController with an immutable StatisticsState - selected pair (All on open, BR-STSC-010),
+    active tab, series selection, the day views of the selected pair, the window and the eight series, the totals, plus loading
+    and error. It watches the read repository, so a new answer or a new day appears while the screen is open. Lexilize snapshots
+    the chart at creation and on pair change only (BR-STSC-001, TC-STSC-017); AGENTS.md requires one reactive owner, so the
+    plan is live and the difference is reported to the owner. Methods selectPair, activateTab and toggleSeries apply WBS-STAT-DOM-006,
+    persist the selection and check the mounted check after every await.
+  workstream: UI
+  features: [FEAT-STAT-SCREEN]
+  trace:
+    usecases: [UC-STSC-OPEN, UC-STSC-PICK-PAIR, UC-STSC-SWITCH-TAB, UC-STSC-TOGGLE-SERIES]
+    rules: [BR-STSC-001, BR-STSC-010, BR-STSC-011, BR-STSC-012, BR-STSC-013]
+    tests: [TC-STSC-001, TC-STSC-003, TC-STSC-017]
+  objective: One reactive controller owns everything the statistics screen shows.
+  scope:
+    in:
+    - Controller and state
+    - Loading error and content branches
+    - Pair selection
+    - Tab and series transitions
+    - Persisting the selection
+    out: [Totals arithmetic (WBS-STAT-DOM-004), Gate binding (WBS-STAT-UI-005), Widgets (other UI tasks)]
+  deliverables: [statistics-controller.ts, statistics-state.ts, Controller tests]
+  files:
+  - apps/web/src/features/stats/hooks/use-statistics-controller.ts
+  - apps/web/src/features/stats/hooks/use-statistics-controller.test.ts
+  reuse: [useStatisticsRepository, useStatisticsSeriesRepository]
+  depends_on: [WBS-STAT-DATA-002, WBS-STAT-DATA-003, WBS-STAT-DOM-006]
+  soft_depends_on: [WBS-STAT-DOM-004]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance:
+  - Picking a pair recomputes the series and totals for it; picking the same entry again changes nothing visible.
+  - A new answer for the selected pair updates today's point while the screen is open.
+  test_scenarios:
+  - kind: positive
+    scenario: Open with rows for 3 days; state holds a 9-day window on All with Words active.
+  - kind: negative
+    scenario: A repository error yields the error state with retry, not an empty chart.
+  - kind: edge
+    scenario: An emission after the screen is closed does not touch state (the mounted check).
+  status: PARTIAL
+  notes: "Owner decision MDEC-014 (2026-11-07): no separate interface/port/controller layer; the existing code (Audit 2026-11-06 (commit 17da4c1f): StatsScreen (no separate controller) reads the series live for 7 or 30 days and a chosen pair (tests); tab/series state and the same-entry-no-change case are not modelled.) is accepted as it is. The task stays PARTIAL as a record of what exists."
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/stats/screens/stats-screen.tsx", note: "implementation"}
+  - {kind: file, ref: "apps/web/src/features/stats/data/stats-reader.ts", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/features/stats/screens/stats-screen.test.tsx", note: "filters by language pair and switches to 30 days [PASSED]"}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+- id: WBS-STAT-UI-003
+  package: WBS-STAT-UI-P01
+  title: Language pair picker for statistics
+  description: Feature widget StatisticsPairPickerWidget - an Select (or popover list) with "All" first (message catalogue,
+    shown in angle brackets as in Lexilize) followed by the stored root-deck pairs labelled "EN - VI" from their 2-letter
+    codes, not normalised (BR-STSC-010); with no deck only All. Selecting an entry calls selectPair. Semantic label "Language
+    pair, <entry>". The app's current pair is not preselected.
+  workstream: UI
+  features: [FEAT-STAT-SCREEN]
+  trace:
+    usecases: [UC-STSC-PICK-PAIR]
+    rules: [BR-STSC-010]
+    tests: [TC-STSC-010, TC-STSC-011]
+  objective: The user filters statistics by one stored pair or by all pairs.
+  scope:
+    in: [Picker widget, message ids, Widget test, Visual reference of the open list]
+    out: [Pair list query (WBS-STAT-DBL-002)]
+  deliverables: [statistics-pair-picker-widget.ts, Widget test and visual reference]
+  files:
+  - apps/web/src/features/stats/components/statistics-pair-picker.tsx
+  - apps/web/src/features/stats/components/statistics-pair-picker.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [Select]
+  depends_on: []
+  parallel: {eligible: true}
+  priority: P2
+  complexity: S
+  acceptance: ['Roots (en, vi)', '(vi, en) and (de, en) give four entries All', EN - VI, VI - EN, DE - EN]
+  test_scenarios:
+  - {kind: positive, scenario: 'Choose DE - EN; the controller receives the (de, en) pair.'}
+  - {kind: edge, scenario: No deck shows only All and the picker stays enabled.}
+  status: PARTIAL
+  notes: "Audit 2026-11-06 (commit 17da4c1f): A pair Select (All pairs plus each stored ordered pair) filters the statistics; exactly the entry ordering of the AC (four entries for three roots) is not asserted."
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/stats/screens/stats-screen.tsx", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/features/stats/screens/stats-screen.test.tsx", note: "filters by language pair and switches to 30 days [PASSED]"}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+- id: WBS-STAT-UI-004
+  package: WBS-STAT-UI-P01
+  title: Tabs and series toggles
+  description: StatisticsTabsWidget (Tabs or a segmented control with Words, Time, Quality) and SeriesTogglesWidget (an Checkbox
+    row per series of the active tab; tapping the label toggles too). A refused change keeps the checkbox as it was with no
+    message for the last-series guard (BR-STSC-012). Colours of each series come from the theme (chart palette tokens in design.md),
+    never hardcoded. Accessibility - each checkbox announces its series and state; tabs expose selected state.
+  workstream: UI
+  features: [FEAT-STAT-SCREEN]
+  trace:
+    usecases: [UC-STSC-SWITCH-TAB, UC-STSC-TOGGLE-SERIES]
+    rules: [BR-STSC-011, BR-STSC-012]
+    tests: [TC-STSC-014, TC-STSC-015]
+  objective: Tabs and series toggles drive the controller and show refused changes as unchanged.
+  scope:
+    in:
+    - Two widgets
+    - message catalogue labels for 3 tabs and 8 series
+    - Widget tests
+    - Visual references per tab light and dark
+    out: [Premium refusal side effects (WBS-STAT-UI-005)]
+  deliverables: [statistics-tabs-widget.ts, series-toggles-widget.ts, Widget tests and visual references]
+  files:
+  - apps/web/src/features/stats/components/statistics-tabs.tsx
+  - apps/web/src/features/stats/components/series-toggles.tsx
+  - apps/web/src/features/stats/components/series-toggles.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [Tabs, Checkbox]
+  depends_on: []
+  soft_depends_on: [WBS-FND-COM-007]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance: [Unchecking the only checked series leaves it checked, Tapping a series label toggles its checkbox]
+  test_scenarios:
+  - {kind: positive, scenario: Check words learned; both learning and learned are drawn.}
+  - kind: negative
+    scenario: Uncheck the last checked Time series; it stays checked and nothing is stored.
+  status: NOT_STARTED
+  evidence:
+
+- id: WBS-STAT-UI-005
+  package: WBS-STAT-UI-P01
+  title: Premium gate on statistics tabs and series
+  description: Bind the StatisticsAccess port to the entitlement policy (Lexilize gate G13 - free users get the Words tab
+    and the words learning and learned series only, BR-STSC-014) and give a refusal its side effect. Lexilize opens the purchase
+    dialog directly; purchase is deferred (FEAT-PREMIUM-PURCHASE), so the refusal shows whatever WBS-PREM defines for a locked
+    feature. A lapsed premium user keeps a restored premium series displayed. Whether any gate applies before purchase exists
+    is MDEC-002.
+  workstream: UI
+  features: [FEAT-STAT-SCREEN]
+  trace:
+    usecases: [UC-STSC-GATE-AND-REDRAW, UC-STSC-SWITCH-TAB]
+    rules: [BR-STSC-014]
+    tests: [TC-STSC-012, TC-STSC-013, TC-STSC-014, TC-STSC-015]
+    deferred_boundary: [FEAT-PREMIUM-PURCHASE]
+  objective: Locked tabs and series refuse as ruled under MDEC-002 and never change the selection.
+  scope:
+    in: [Port binding, Refusal side effect, Widget tests for free and premium users]
+    out: [Purchase flow (deferred), Entitlement policy (WBS-PREM-DOM-001)]
+  deliverables: [statistics-access-hook.ts, Widget tests]
+  files:
+  - apps/web/src/features/stats/hooks/use-statistics-access.ts
+  - apps/web/src/features/stats/hooks/use-statistics-access.test.ts
+  depends_on: [WBS-STAT-UI-004, WBS-PREM-DOM-001]
+  soft_depends_on: []
+  parallel: {eligible: true}
+  priority: P2
+  complexity: S
+  acceptance: [A free user tapping Time stays on Words, A premium user can check every series]
+  test_scenarios:
+  - {kind: positive, scenario: Premium user switches to Quality and the chart redraws (TC-STSC-013).}
+  - kind: negative
+    scenario: Free user checking time learning is refused and the checkbox flips back (TC-STSC-014).
+  status: DEFERRED
+  decisions:
+  - ref: MDEC-002
+    blocking: true
+    note: Whether StudyBloom gates statistics before purchase exists decides if this binding refuses anything.
+  notes: 'MDEC-002 (2026-11-01): all V1 functionality is unlocked; this premium-gate work is deferred with FEAT-PREMIUM-PURCHASE
+    and kept for traceability.'
+- id: WBS-STAT-UI-006
+  package: WBS-STAT-UI-P01
+  title: Statistics line chart
+  description: StatisticsChartWidget draws the checked series of the active tab as smoothed lines with a light fill and point
+    markers over the day window, value labels per WBS-STAT-DOM-005, x labels dd.MM, about 7 days visible and scrolled to the
+    newest day, gaps at 0, cleared when nothing is checked (BR-STSC-015, BR-STSC-016). Colours and type from the theme. The
+    rendering library is the owner's call (the chart library or CustomPaint, MDEC-007); behaviour of empty and flat series
+    in the chosen library is decided with it (Q-STSC-2). Accessibility - the chart has a summary semantic label (series, last
+    value) since points are not individually focusable.
+  workstream: UI
+  features: [FEAT-STAT-SCREEN]
+  trace:
+    usecases: [UC-STSC-GATE-AND-REDRAW, UC-STSC-OPEN]
+    rules: [BR-STSC-004, BR-STSC-009, BR-STSC-015, BR-STSC-016]
+    tests: [TC-STSC-018, TC-STSC-019, TC-STSC-020]
+    questions: [FEAT-STAT-SCREEN/Q-STSC-2]
+  objective: The chart shows the window's points for the checked series in light and dark at 360px.
+  scope:
+    in:
+    - Chart widget
+    - Scroll to newest
+    - Empty and cleared states
+    - Widget tests
+    - Visual references of one tab with 30 days
+    out: [Series data (WBS-STAT-DOM-003), 'Choosing the package (owner, MDEC-007)']
+  deliverables: [statistics-chart-widget.ts, Widget tests and visual references]
+  files:
+  - apps/web/src/features/stats/components/statistics-chart.tsx
+  - apps/web/src/features/stats/components/statistics-chart.test.tsx
+  touches: [apps/web/package.json]
+  depends_on: [WBS-STAT-DOM-005, WBS-FND-COM-012]
+  soft_depends_on: [WBS-FND-COM-007]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: L
+  acceptance:
+  - Thirty days of data show the newest 7 days on open and scroll back to the first.
+  - Unchecking all series is impossible; a restored empty tab shows an empty chart area, no crash.
+  - Visual references pass on the reference rendering environment; design audit run.
+  test_scenarios:
+  - kind: positive
+    scenario: Words learning for 9 days draws 9 points with labels only on non-zero days.
+  - {kind: negative, scenario: No rows draw no points and no axis labels.}
+  - kind: edge
+    scenario: A 1 000 000 000 ms value renders a readable time label without overflow at 360px.
+  status: PARTIAL
+  notes: "Audit 2026-11-06 (commit 17da4c1f): SbDayBarChart draws day bars for answers and time over 7 or 30 days with a hovered/focused read-out and a table view; it is a bar chart without per-series check boxes, newest-7-days-then-scroll window or visual references."
+  evidence:
+  - {kind: file, ref: "apps/web/src/shared/ui/sb-day-bar-chart.tsx", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/shared/ui/sb-day-bar-chart.test.tsx", note: "reads out the hovered or focused day, and the summary otherwise [PASSED]"}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+  decisions:
+  - ref: MDEC-007
+    blocking: true
+    note: Chart package (the chart library) or CustomPaint; a package.json change is the owner's call.
+- id: WBS-STAT-UI-007
+  package: WBS-STAT-UI-P01
+  title: Statistics totals tiles
+  description: StatisticsTotalsWidget shows the active tab's totals as StatTile figures - Words (learned, in learning, total
+    cards, decks), Time (learning, repeating, total, as localized time text), Quality (learning and repeating percentages).
+    Text from plural messages and the decomposition of WBS-STAT-DOM-005; wraps without overflow at 360px.
+  workstream: UI
+  features: [FEAT-STAT-SCREEN]
+  trace:
+    usecases: [UC-STSC-OPEN, UC-STSC-GATE-AND-REDRAW]
+    rules: [BR-STSC-005, BR-STSC-006, BR-STSC-007, BR-STSC-008]
+    tests: [TC-STSC-006, TC-STSC-009]
+    questions: [FEAT-STAT-SCREEN/Q-STSC-3]
+  objective: Each tab's totals render as stat tiles with localized values.
+  scope:
+    in: [Totals widget, message ids and plurals EN and VI, Widget tests, Visual references per tab]
+    out: [Totals arithmetic (WBS-STAT-DOM-004)]
+  deliverables: [statistics-totals-widget.ts, Widget tests and visual references]
+  files:
+  - apps/web/src/features/stats/components/statistics-totals.tsx
+  - apps/web/src/features/stats/components/statistics-totals.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [StatTile (WBS-FND-COM-006)]
+  depends_on: [WBS-STAT-DOM-004, WBS-FND-COM-006]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance: [Quality with no answers shows 100%, Time totals use the localized hours and minutes text]
+  test_scenarios:
+  - kind: positive
+    scenario: Words totals 12, 30, 50, 3 render in four tiles with VI labels under the VI locale.
+  - {kind: edge, scenario: A long VI label wraps inside its tile at 360px.}
+  status: PARTIAL
+  notes: "Audit 2026-11-06 (commit 17da4c1f): The screen shows the streak and period totals (answers, time) as plain cards, not StatTile; quality total and the localized hour/minute text of the AC are not asserted."
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/stats/screens/stats-screen.tsx", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/features/stats/screens/stats-screen.test.tsx", note: "shows the streak, the period totals, the charts and the table [PASSED]"}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+- id: WBS-STAT-UI-008
+  package: WBS-STAT-UI-P01
+  title: Statistics screen states, accessibility and visual references
+  description: Prove every state of the screen (navigation graph SCR-STATISTIC loading, words, time and quality tabs) plus
+    empty (no rows - no chart points, zero time, 100% quality, live Words totals, BR-STSC-016), error with retry and a pair
+    with no data. Transitions that matter - error to retry to content, empty to content when the first answer arrives, tab
+    switch while loading, Back while loading, account switch while open. Light and dark, 360px, default text scale; design
+    critique and one audit of the reached states.
+  workstream: UI
+  features: [FEAT-STAT-SCREEN]
+  trace:
+    usecases: [UC-STSC-OPEN]
+    rules: [BR-STSC-016]
+    tests: [TC-STSC-001, TC-STSC-003, TC-STSC-017]
+  objective: Every state and the risky transitions of the statistics screen are verified by tests and visual references.
+  scope:
+    in:
+    - Widget tests per state and transition
+    - Visual references per tab and the empty state
+    - design audit record
+    out: [Chart internals (WBS-STAT-UI-006)]
+  deliverables: [statistics-screen-states-test.ts, Visual references under visual references/360x800]
+  files: [apps/web/src/features/stats/screens/statistics-screen-states.test.tsx]
+  depends_on: [WBS-STAT-UI-001, WBS-STAT-UI-003, WBS-STAT-UI-004, WBS-STAT-UI-007]
+  soft_depends_on: [WBS-STAT-UI-006, WBS-STAT-UI-005]
+  parallel: {eligible: false, note: Visual references of the whole screen change whenever a section changes.}
+  priority: P1
+  complexity: M
+  acceptance:
+  - Every state of SCR-STATISTIC has a component test or visual reference
+  - The empty state shows 100% quality and zero time
+  test_scenarios:
+  - {kind: positive, scenario: Empty database opens with Words totals 0 0 0 0 and no chart points.}
+  - {kind: negative, scenario: A read error shows the error view; retry shows content.}
+  - {kind: edge, scenario: 'Switching account while open shows the new account''s data, never a mix.'}
+  status: PARTIAL
+  notes: "Audit 2026-11-06 (commit 17da4c1f): Loaded, filtered and empty-period states have component tests and the page is scanned by axe in e2e/a11y.spec.ts; no state table or visual references and the empty state does not show 100% quality."
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/stats/screens/stats-screen.tsx", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/features/stats/screens/stats-screen.test.tsx", note: "shows an empty period [PASSED]"}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+- id: WBS-STAT-UI-009
+  package: WBS-STAT-UI-P02
+  title: Day summary widget for the app shell
+  description: Lexilize shows the newest day's study time and touched-words count in the drawer header and opens the statistics
+    screen on tap (BR-USTAT-022, BR-USTAT-023). In StudyBloom this is StudyDaySummaryWidget, placed by the app shell of WBS-INT-INT-001
+    at the top of its navigation drawer, or as the header of the Statistics section entry if the approved design uses bottom
+    navigation; the shell decides the slot, this task owns the widget and its hook. It shows the time as H:MM:SS or MM:SS
+    and the touched-cards plural (EN, VI), "today" wording only when the newest day is today (Lexilize labels the newest day
+    as today; reported). Two StatTile figures, one tap target opening /statistics; with no rows it shows zero values.
+  workstream: UI
+  features: [FEAT-USER-STATISTICS]
+  trace:
+    usecases: [UC-USTAT-HEADER-SUMMARY]
+    rules: [BR-USTAT-022, BR-USTAT-023]
+    tests: [TC-USTAT-024, TC-USTAT-025, TC-USTAT-026]
+  objective: The shell shows the newest day's time and touched cards and opens statistics on tap.
+  scope:
+    in: [Widget and its hook, message ids and plurals, Widget tests and visual references light and dark]
+    out: [Drawer or navigation layout (WBS-INT-INT-001)]
+  deliverables: [study-day-summary-widget.ts, study-day-summary-hook.ts, Widget tests and visual references]
+  files:
+  - apps/web/src/features/stats/components/study-day-summary.tsx
+  - apps/web/src/features/stats/hooks/use-study-day-summary.ts
+  - apps/web/src/features/stats/components/study-day-summary.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [StatTile (WBS-FND-COM-006), go_router]
+  depends_on: [WBS-STAT-DATA-002, WBS-STAT-DOM-005, WBS-FND-COM-006, WBS-STAT-UI-001]
+  soft_depends_on: [WBS-INT-INT-001]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: S
+  acceptance:
+  - Newest day with total 3 725 000 ms and 5 touched cards shows 1:02:05 and 5 cards (TC-USTAT-024).
+  - A tap opens /statistics once even on a double tap (TC-USTAT-026).
+  test_scenarios:
+  - kind: positive
+    scenario: An answer recorded while the shell is open updates the count without reopening the drawer.
+  - {kind: negative, scenario: 'No rows show 0:00 and 0 cards.'}
+  - kind: edge
+    scenario: Newest row 3 days old shows its values without the today wording (TC-USTAT-025).
+  status: PARTIAL
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/stats/data/latest-day-summary.ts", note: "implementation"}
+  - {kind: file, ref: "apps/web/src/features/study/screens/today-screen.tsx", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/features/stats/data/latest-day-summary.test.ts", note: "test file [PASSED]"}
+  - {kind: doc, ref: docs/implementation/wbs/audit-gaps.md, note: "Audit 2026-11-06: The Today screen shows a summary line of the latest day (time and touched cards) via latest-day-summary; it is not a shell widget and does not open the statistics on tap."}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+  notes: Lexilize labels the newest day as today even when it is older (BR-USTAT-022 AF2); the plan words it neutrally and
+    reports the difference to the owner.
+- id: WBS-STAT-INT-001
+  package: WBS-STAT-INT-P01
+  title: Study time tracker hook and the app-foreground total timer
+  description: Provide the StudyTimeService as an app-lifetime hook (presentation/hooks, keepAlive, rebuilt per account database)
+    and wire the total timer in the composition root - an AppLifecycleListener starts a total segment when the app is resumed
+    with an open account database and stops it when the app is inactive, hidden or paused (BR-USTAT-010). React has one foreground
+    state, so Lexilize's per-activity gaps and Q4's double resume do not occur; time before the account database opens is
+    not counted (as before Lexilize's database exists).
+  workstream: INTEGRATION
+  features: [FEAT-USER-STATISTICS]
+  trace:
+    usecases: [UC-USTAT-TOTAL-TIMER]
+    rules: [BR-USTAT-008, BR-USTAT-010, BR-USTAT-027]
+    tests: [TC-USTAT-017, TC-USTAT-018, TC-USTAT-019]
+    questions: [FEAT-USER-STATISTICS/Q4]
+  objective: Foreground time accumulates into today's total_ms, one write per background transition.
+  scope:
+    in:
+    - study-time-service-hook.ts
+    - Lifecycle observer in apps/web/src/app
+    - Widget test driving lifecycle states with a fake clock
+    out: ['Screen and Player timers (WBS-STUDY, WBS-AUDIO call the service)']
+  deliverables: [Hook, apps/web/src/app/lifecycle/study-time-lifecycle.ts, Tests]
+  files:
+  - apps/web/src/features/stats/hooks/use-study-time-service.ts
+  - apps/web/src/app/lifecycle/study-time-lifecycle.ts
+  - apps/web/src/app/lifecycle/study-time-lifecycle.test.ts
+  touches: [apps/web/src/app/app.ts]
+  depends_on: [WBS-STAT-DATA-004]
+  parallel: {eligible: false, note: Touches the composition root.}
+  priority: P1
+  complexity: S
+  acceptance:
+  - Resume for 10 s then pause adds 10000 ms to total_ms.
+  - No account database open means no segment and no write.
+  test_scenarios:
+  - {kind: positive, scenario: 'Resumed, paused, resumed, paused with 3 s and 4 s gives total_ms 7000.'}
+  - {kind: negative, scenario: Signed out at resume; nothing is recorded.}
+  - {kind: edge, scenario: Process killed while resumed loses the running segment (BR-USTAT-027).}
+  status: PARTIAL
+  notes: Progress 2026-11-05 - the signed-in app layout counts foreground time into today's total_ms of this device (useAppTime,
+    tested 10 min). Not done as specified - no app/lifecycle module, and the no-database case is guarded but not tested.
+    Lexilize version-0 rows re-add learning and repeating sums to total (BR-USTAT-008, TC-USTAT-017/019); StudyBloom
+    has no version column, so total_ms is foreground time only.
+  evidence:
+  - {kind: file, ref: apps/web/src/app/shell/app-layout.tsx, note: AppTime}
+  - {kind: test, ref: apps/web/src/features/stats/hooks/use-study-time.test.ts, note: ''}
+- id: WBS-STAT-INT-002
+  package: WBS-STAT-INT-P01
+  title: Expose the recorder and time service to study, rounds and audio
+  description: Study answers (WBS-STUDY, WBS-RND), ReviewIt and Simple statuses, AutoPlay statuses and the Player (WBS-AUDIO)
+    call StudyActivityRecorder and StudyTimeService but may not import the statistics feature. Create apps/web/src/app/bindings/statistics-bindings.ts,
+    the composition-root place where a consumer's own port is bound to these implementations, prove the pattern with one test-only
+    consumer port, and document the call matrix each consumer must follow (BR-USTAT-016, BR-USTAT-017 families and statuses,
+    BR-USTAT-012 to 015 status-only writers, BR-USTAT-009 and BR-USTAT-011 timer types). component-specific binding lines
+    land with each consumer.
+  workstream: INTEGRATION
+  features: [FEAT-USER-STATISTICS]
+  trace:
+    rules:
+    - BR-USTAT-009
+    - BR-USTAT-011
+    - BR-USTAT-012
+    - BR-USTAT-013
+    - BR-USTAT-014
+    - BR-USTAT-015
+    - BR-USTAT-016
+    - BR-USTAT-017
+    - BR-USTAT-019
+  objective: Every statistics writer can be bound from the composition root without breaking layer boundaries.
+  scope:
+    in: [Bindings file, Pattern test with a fake consumer port, Call matrix documented in the bindings file]
+    out:
+    - components' ports and their calls (WBS-STUDY, WBS-RND, WBS-AUDIO)
+    - Cross-capability journey tests (WBS-INT)
+  deliverables: [statistics-bindings.ts, apps/web/src/app/bindings/statistics-bindings.test.ts]
+  files:
+  - apps/web/src/app/bindings/statistics-bindings.ts
+  - apps/web/src/app/bindings/statistics-bindings.test.ts
+  touches: [apps/web/src/app/app.ts]
+  depends_on: [WBS-STAT-DATA-001, WBS-STAT-INT-001]
+  soft_depends_on: [WBS-INT-INT-001]
+  parallel: {eligible: false, note: Touches the composition root.}
+  priority: P0
+  complexity: S
+  acceptance:
+  - the architecture tests stays green
+  - A fake consumer port bound here writes a day row through the real repository
+  test_scenarios:
+  - kind: positive
+    scenario: A bound fake answer port records ENG-DEU right and the pair stat shows right_count 1.
+  - kind: negative
+    scenario: Without a binding the consumer port default records nothing and does not throw.
+  status: DEFERRED
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: DEFERRED, date: '2026-11-07', ref: MDEC-014}
+  notes: "Closed as not applicable (owner decision MDEC-014, 2026-11-07): features keep importing each other directly; no ports, bindings or controller/state layer is built. Earlier note: none"
+  decisions:
+  - ref: MDEC-009
+    blocking: false
+    note: Port declared in this feature's domain and bound in apps/web/src/app (default of WBS-INT-INT-010); an ADR allowing
+      domain imports would only change the binding.
+- id: WBS-STAT-QA-001
+  package: WBS-STAT-QA-P01
+  title: FEAT-USER-STATISTICS acceptance mapping
+  description: Map TC-USTAT-001..034 to StudyBloom tests (each name cites its TC id) or to a written not-applicable reason
+    - legacy key doubling (TC-USTAT-003), version-0 totals (TC-USTAT-017, 019, 029), device-id backfill and duplicate rows
+    (TC-USTAT-027), blob decoding (TC-USTAT-028), the Drive merge (TC-USTAT-031, FEAT-SYNC-GDRIVE deferred), the no-transaction
+    crash case (TC-USTAT-033, StudyBloom is atomic) and the Lexilize database-not-loaded cases (TC-USTAT-008, 014, 018, mapped
+    to "no account database"). Handler-matrix cases run in the consumers' suites and are cross-referenced.
+  workstream: QA
+  features: [FEAT-USER-STATISTICS]
+  trace:
+    usecases: [UC-USTAT-ANSWER-COUNT, UC-USTAT-GAME-TIMER, UC-USTAT-PLAYER-STATUS]
+    rules: [BR-USTAT-020, BR-USTAT-025]
+    tests:
+    - TC-USTAT-001
+    - TC-USTAT-002
+    - TC-USTAT-003
+    - TC-USTAT-008
+    - TC-USTAT-014
+    - TC-USTAT-017
+    - TC-USTAT-018
+    - TC-USTAT-019
+    - TC-USTAT-022
+    - TC-USTAT-023
+    - TC-USTAT-027
+    - TC-USTAT-028
+    - TC-USTAT-029
+    - TC-USTAT-030
+    - TC-USTAT-031
+    - TC-USTAT-032
+    - TC-USTAT-033
+    - TC-USTAT-034
+    deferred_boundary: [FEAT-SYNC-GDRIVE]
+  objective: Every TC-USTAT case is covered by a named StudyBloom test or recorded as not applicable with its reason.
+  scope:
+    in: [Mapping table in the test header, Missing repository and service tests]
+    out: ['Answer-handler tests of the callers (WBS-STUDY, WBS-RND, WBS-AUDIO)']
+  deliverables: [apps/web/src/features/stats/user-statistics-acceptance.test.ts]
+  files: [apps/web/src/features/stats/user-statistics-acceptance.test.ts]
+  depends_on: [WBS-STAT-DATA-001, WBS-STAT-DATA-004, WBS-STAT-INT-001, WBS-STAT-UI-009]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance:
+  - Each applicable TC-USTAT id appears in a passing test name
+  - Not-applicable ids are listed with reasons
+  test_scenarios:
+  - kind: positive
+    scenario: TC-USTAT-032 passes - deleting a deck and resetting progress leave day rows unchanged.
+  - kind: negative
+    scenario: A regression that removes the append-once guard fails the TC-USTAT-034 test.
+  status: NOT_STARTED
+- id: WBS-STAT-QA-002
+  package: WBS-STAT-QA-P01
+  title: FEAT-STAT-SCREEN acceptance mapping
+  description: Map TC-STSC-001..021 to StudyBloom tests; TC-STSC-017 (no live refresh) is mapped to the owner's ruling on
+    the reactive screen, and the parity cases TC-STSC-007/008 to the Q-STSC-4 ruling.
+  workstream: QA
+  features: [FEAT-STAT-SCREEN]
+  trace:
+    usecases:
+    - UC-STSC-OPEN
+    - UC-STSC-PICK-PAIR
+    - UC-STSC-SWITCH-TAB
+    - UC-STSC-TOGGLE-SERIES
+    - UC-STSC-GATE-AND-REDRAW
+    tests: [TC-STSC-001, TC-STSC-002, TC-STSC-007, TC-STSC-008, TC-STSC-012, TC-STSC-017, TC-STSC-021]
+    questions: [FEAT-STAT-SCREEN/Q-STSC-4]
+  objective: Every TC-STSC case is covered by a named StudyBloom test or recorded with the ruling it assumes.
+  scope:
+    in: [Mapping table, Missing widget and domain tests]
+    out: [Premium policy tests (WBS-PREM)]
+  deliverables: [apps/web/src/features/stats/statistics-screen-acceptance.test.ts]
+  files: [apps/web/src/features/stats/statistics-screen-acceptance.test.ts]
+  depends_on: [WBS-STAT-UI-008, WBS-STAT-DOM-004, WBS-STAT-UI-006]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance: [Each TC-STSC id appears in a passing test name or the mapping states the ruling it waits for]
+  test_scenarios:
+  - {kind: positive, scenario: TC-STSC-002 window cases pass on the domain functions.}
+  - {kind: edge, scenario: TC-STSC-017 asserts live refresh and cites the reported deviation.}
+  status: NOT_STARTED
+- id: WBS-STAT-QA-003
+  package: WBS-STAT-QA-P01
+  title: Day boundary, time zone and multi-device regression suite
+  description: The riskiest statistics behaviour is which row a write lands in. Cover - answers and segments across local
+    midnight and a time-zone change (decision 10), a segment credited to its stop day (journey J-CORE-09 of the cross-feature
+    audit), two devices of one account on the same day summed and united in every view, a deleted or moved card still counted
+    with a null link (decision 9 copy-then-delete may count a moved card twice on one day), and two accounts on one device
+    isolated.
+  workstream: QA
+  features: [FEAT-USER-STATISTICS, FEAT-STAT-SCREEN]
+  trace:
+    rules: [BR-USTAT-026, BR-USTAT-028, BR-USTAT-021, BR-STSC-002]
+    tests: [TC-USTAT-002, TC-USTAT-015, TC-USTAT-030, TC-STSC-004, TC-STSC-005]
+    questions: [FEAT-USER-STATISTICS/Q1, FEAT-USER-STATISTICS/Q3, FEAT-STAT-SCREEN/Q-STSC-1]
+  objective: Day assignment and cross-device aggregation stay correct at every boundary.
+  scope:
+    in:
+    - Repository and read-model tests with a fake clock and zone
+    - Two device ids on one database
+    - Card delete and move fixtures
+    out: [Live two-device sync (WBS-FND-SYN-004)]
+  deliverables: [apps/web/src/features/stats/study-day-regression.test.ts]
+  files: [apps/web/src/features/stats/study-day-regression.test.ts]
+  depends_on: [WBS-STAT-DATA-001, WBS-STAT-DATA-002, WBS-STAT-SYN-001]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance:
+  - Local 23:59:59 and 00:00:01 land on consecutive days in UTC+7 and UTC-7
+  - Device rows of one day appear as one view
+  test_scenarios:
+  - kind: positive
+    scenario: Zone Asia/Ho_Chi_Minh at 2026-10-30T20:00Z writes the 10-31 row (TC-USTAT-030 local reading).
+  - {kind: negative, scenario: Account B never sees account A's day rows.}
+  - kind: edge
+    scenario: A card moved between decks on one day counts under both card ids; reported, not corrected.
+  status: PARTIAL
+  decisions:
+  - ref: FEAT-USER-STATISTICS/Q3
+    blocking: false
+    note: Expectations use the device-local date of ERD decision 10.
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/stats/data/stats-repository.ts
+    note: The reads whose day and device behaviour the tests pin.
+  - kind: test
+    ref: apps/web/src/features/stats/data/study-day-repository.test.ts
+    note: devices and days apart
+  - {kind: test, ref: apps/web/src/features/stats/data/stats-repository.test.ts, note: devices summed}
+  - {kind: test, ref: apps/web/src/shared/lib/dates.test.ts, note: local midnight day key}
+  notes: 'Progress 2026-11-04 (checked at 394c1acb): Local-midnight day key and multi-device summing tested. Missing: UTC+7/-7
+    zones, stop-day segments, moved/deleted card, two-account isolation.'

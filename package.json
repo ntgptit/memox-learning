@@ -1,0 +1,35 @@
+{
+  "name": "memox",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.18.0+sha512.9d7882d5dc82147ecfc4e062aa34834e0ad0296710a1837a1115ae012127d36b7109e321ac1598a1dd0a65597681b1e99917e12ed0d749eae91187943363beb3",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @memox/web dev",
+    "build": "pnpm -r --if-present build",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "lint": "pnpm -r --if-present lint",
+    "test": "pnpm -r --if-present test",
+    "check": "pnpm -r --if-present check",
+    "e2e": "pnpm --filter @memox/web e2e",
+    "e2e:affected": "node scripts/e2e-affected.mjs",
+    "e2e:visual": "pnpm --filter @memox/web exec playwright test --project=visual-mobile --project=visual-desktop",
+    "gate": "node scripts/gate.mjs",
+    "quick": "node scripts/quick-check.mjs",
+    "check:structure": "node scripts/check-structure.mjs",
+    "test:scripts": "node --test scripts/*.test.mjs",
+    "test:sp": "node --test docs/process/ui-exemplars/client/tools/sp/parts.test.mjs && python3 -m unittest discover -s docs/process/ui-exemplars/client/tools -p 'test_*.py' && python3 -m unittest discover -s docs/process/ui-exemplars/client/tools/sp -p 'test_*.py'",
+    "test:db": "bash scripts/test-db.sh",
+    "cf:dev": "pnpm build && wrangler dev",
+    "cf:deploy": "wrangler deploy",
+    "verify:screen": "node scripts/verify-screen.mjs",
+    "verify:site": "node scripts/verify-site.mjs",
+    "check:serve": "node scripts/check-serve.mjs",
+    "brand:icons": "node scripts/brand-icons.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.170.0"
+  }
+}

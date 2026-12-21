@@ -1,0 +1,679 @@
+[data-book="topik/topik-2-recipe"] {
+  --tr-serif: "Noto Serif KR", "Nanum Myeongjo", "NanumMyeongjo", "AppleMyungjo", "Batang", "BatangChe", "Noto Serif CJK KR", serif;
+  --tr-sans: "Be Vietnam Pro", "Noto Sans KR Variable", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font-family: var(--tr-sans);
+  color: var(--eb-ink);
+  --tr-exam-size: var(--text-sm);
+  --tr-exam-leading: 1.45;
+  --eb-callout-ink: var(--tr-answer);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-serif,
+[data-book="topik/topik-2-recipe"] [data-block-kind="reading-passage"],
+[data-book="topik/topik-2-recipe"] [data-block-kind="dialogue"],
+[data-book="topik/topik-2-recipe"] [data-artifact-variant="chalkboard-poster"] [data-artifact-lines] p:not(.tr-translation-vi),
+[data-book="topik/topik-2-recipe"] [data-artifact-variant="browser-window"] [data-artifact-lines] > div > span > span:first-child,
+[data-book="topik/topik-2-recipe"] [data-artifact-variant="email"] [data-artifact-lines] > div > span > span:first-child,
+[data-book="topik/topik-2-recipe"] [data-artifact-variant="sms"] .eb-artifact-sms-bubble > p:not(.eb-muted-ink) {
+  font-family: var(--tr-serif);
+}
+
+[data-book="topik/topik-2-recipe"] [data-exam-stem="material"] {
+  font-family: var(--tr-serif);
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+[data-book="topik/topik-2-recipe"] .eb-text-underline {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: currentColor;
+  font-weight: 500;
+}
+
+[data-book="topik/topik-2-recipe"] .tr-heading-vi,
+[data-book="topik/topik-2-recipe"] .tr-recipe-vi,
+[data-book="topik/topik-2-recipe"] .tr-translation-vi,
+[data-book="topik/topik-2-recipe"] .eb-muted-ink {
+  font-family: var(--tr-sans);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-paper {
+  background-color: var(--eb-paper);
+  border-color: var(--eb-paper-edge);
+  color: var(--eb-ink);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-paper[data-page-side="right"] {
+  box-shadow: inset 18px 0 24px -18px var(--tr-spine-shadow);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-paper[data-page-side="left"] {
+  box-shadow: inset -18px 0 24px -18px var(--tr-spine-shadow);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-page-flow > [data-block-kind="section-heading"] {
+  margin-top: calc(var(--spacing) * 3);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-page-flow > [data-block-kind="section-heading"]:first-child {
+  margin-top: 0;
+}
+
+[data-book="topik/topik-2-recipe"] .tr-page-flow > [data-block-kind="section-heading"] + [data-block] {
+  margin-top: calc(var(--spacing) * -2.5);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-page-flow [data-region-row] + [data-region-row][data-region-continuation="true"] {
+  margin-top: 0;
+}
+
+[data-book="topik/topik-2-recipe"] .tr-page-flow [data-block-kind^="exercise-"] + [data-block-kind^="exercise-"],
+[data-book="topik/topik-2-recipe"] .tr-page-flow [data-region-row] + [data-block-kind^="exercise-"] {
+  margin-top: calc(var(--spacing) * 6);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-opener {
+  color: var(--eb-banner-text);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-chapter-triangle {
+  color: var(--eb-badge-ink);
+  font-family: "Noto Sans KR Variable", "Noto Sans KR", var(--tr-sans);
+  font-weight: 300;
+}
+
+[data-book="topik/topik-2-recipe"] .tr-chapter-num {
+  color: var(--eb-badge-ink);
+  font-family: "Noto Sans KR Variable", "Noto Sans KR", var(--tr-sans);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+[data-book="topik/topik-2-recipe"] .tr-opener-title {
+  color: color-mix(in srgb, var(--eb-banner-text) 82%, var(--tr-hanji));
+  font-family: "Noto Sans KR Variable", "Noto Sans KR", var(--tr-sans);
+  font-weight: 480;
+}
+
+[data-book="topik/topik-2-recipe"] .tr-section-heading {
+  font-family: "Noto Sans KR Variable", "Noto Sans KR", var(--tr-sans);
+  font-weight: 490;
+}
+
+[data-book="topik/topik-2-recipe"] .tr-dash-rule {
+  border-color: var(--eb-badge-ink);
+  opacity: 0.85;
+}
+
+[data-book="topik/topik-2-recipe"] .tr-section-title,
+[data-book="topik/topik-2-recipe"] .tr-section-badge,
+[data-book="topik/topik-2-recipe"] .tr-section-arrow {
+  border-color: var(--tr-section);
+  color: var(--tr-section);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-lead {
+  color: var(--eb-ink);
+  font-weight: 350;
+}
+
+[data-book="topik/topik-2-recipe"] .tr-lead strong {
+  font-weight: 500;
+}
+
+[data-book="topik/topik-2-recipe"] .tr-label-bar {
+  background-color: var(--tr-section);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-label-frame {
+  border-color: color-mix(in srgb, var(--tr-section) 68%, var(--eb-paper));
+  color: var(--tr-section);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-label-tail {
+  color: var(--tr-yesang);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-yesang-tab {
+  border-color: var(--tr-yesang-border);
+  border-radius: 0;
+  color: var(--tr-yesang);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-exam-pill {
+  border-color: var(--eb-ink);
+  color: var(--eb-ink);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-recipe-card {
+  background-color: var(--eb-paper);
+  box-shadow: 0 0 0 1px var(--eb-paper-edge), 0 2px 10px color-mix(in srgb, var(--eb-ink) 7%, transparent);
+  color: var(--eb-ink);
+}
+
+[data-book="topik/topik-2-recipe"] [data-tr-recipe-group] .tr-recipe-card {
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0;
+  background-color: transparent;
+}
+
+[data-book="topik/topik-2-recipe"] [data-tr-recipe-group] .tr-example {
+  border-color: var(--eb-paper-edge);
+  padding-block: calc(var(--spacing) * 6);
+  text-align: center;
+}
+
+[data-book="topik/topik-2-recipe"] [data-tr-recipe-group] [data-example-captioned] > div:not(.tr-example) {
+  color: var(--eb-ink-muted);
+  font-family: var(--tr-sans);
+  font-size: var(--text-sm);
+  letter-spacing: 0.04em;
+}
+
+[data-book="topik/topik-2-recipe"] [data-tr-recipe-group] [data-example-captioned] > div:not(.tr-example) p {
+  white-space: pre-wrap;
+  word-spacing: 1.4em;
+}
+
+[data-book="topik/topik-2-recipe"] .tr-pot {
+  color: var(--eb-ink-muted);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-recipe-line {
+  color: var(--tr-recipe-ink);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-recipe-vi {
+  color: var(--eb-ink-muted);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-vocab-hint {
+  color: var(--tr-answer);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-vocab-pot {
+  color: var(--tr-answer);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-answer {
+  color: var(--tr-answer);
+  font-weight: 500;
+}
+
+[data-book="topik/topik-2-recipe"] .tr-source {
+  color: var(--tr-source-ink);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-recipe-body strong,
+[data-book="topik/topik-2-recipe"] .tr-recipe-body b {
+  background-color: var(--tr-highlight);
+  font-weight: 600;
+}
+
+[data-book="topik/topik-2-recipe"] .tr-haeseol {
+  border-color: var(--tr-haeseol-line);
+  font-weight: 350;
+}
+
+[data-book="topik/topik-2-recipe"] [data-region-aside] > [data-block]:last-child {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+[data-book="topik/topik-2-recipe"] .tr-haeseol-pill {
+  background-color: var(--tr-haeseol);
+  color: var(--tr-pill-ink);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-tip-band {
+  background-color: var(--eb-badge-bg);
+  color: var(--eb-badge-ink);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-warning {
+  border-color: var(--tr-answer);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-example {
+  border-color: var(--eb-field-edge);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-example-label {
+  color: var(--eb-ink);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-item-number {
+  color: var(--eb-ink-accent);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-vocab {
+  border-color: var(--eb-paper-edge);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-vocab:hover {
+  background-color: var(--eb-surface-soft);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-illustration {
+  border-color: var(--eb-paper-edge);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-wongoji {
+  border-color: var(--eb-field-edge);
+  font-family: var(--tr-serif);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-wongoji-ink {
+  color: var(--eb-ink-accent);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-wongoji-sheet {
+  border-color: var(--tr-wongoji-border);
+  background-color: var(--tr-wongoji-bg);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-wongoji-row {
+  border-color: var(--tr-wongoji-border);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-wongoji-cell {
+  border-color: var(--tr-wongoji-border);
+  background-color: var(--eb-paper);
+  color: var(--eb-ink);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-write-plain {
+  border-color: var(--eb-field-edge);
+  background-color: var(--eb-paper);
+  color: var(--eb-ink);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-ranking-pill {
+  background-color: var(--tr-ranking);
+  color: var(--eb-badge-ink);
+  clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-ranking th,
+[data-book="topik/topik-2-recipe"] .tr-ranking td {
+  border-color: var(--eb-paper-edge);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-ranking .tr-ranking-head {
+  background-color: var(--eb-surface-soft);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-ranking[data-tr-ranking="true"] .tr-rank-first {
+  background-color: var(--tr-ranking-tint);
+  color: var(--tr-ranking);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-rank-num {
+  background-color: var(--eb-paper);
+  color: var(--tr-ranking);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--tr-ranking) 30%, transparent);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-rank-first {
+  color: var(--eb-ink-accent);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-folio {
+  color: var(--eb-ink);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-folio[data-page-side="left"] .tr-folio-text::before {
+  content: "· ";
+  margin-right: 0.25rem;
+}
+
+[data-book="topik/topik-2-recipe"] .tr-table-pill {
+  background-color: var(--tr-cover);
+  color: var(--eb-badge-ink);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-headphone-btn {
+  color: var(--tr-headphone-arch);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-headphone-btn:hover {
+  background-color: var(--tr-yesang-soft);
+}
+
+[data-book="topik/topik-2-recipe"] .eb-audio-capsule {
+  border-color: var(--tr-track);
+}
+
+[data-book="topik/topik-2-recipe"] .eb-audio-badge {
+  color: var(--tr-track);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-exam-cover-kicker {
+  color: var(--eb-ink-muted);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-exam-cover-pill {
+  background-color: var(--tr-cover);
+  color: var(--tr-cover-ink);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-exam-cover-level {
+  border-color: var(--eb-field-edge);
+  color: var(--eb-ink);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-exam-cover-skills {
+  background-color: var(--tr-cover-bar);
+  color: var(--tr-cover-bar-ink);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-chart-caption-badge {
+  background-color: var(--tr-chart-tag-bg);
+  color: var(--tr-chart-tag-ink);
+}
+
+[data-book="topik/topik-2-recipe"] [data-tr-exam-item] + [data-tr-exam-item] {
+  border-top: 1px solid color-mix(in srgb, var(--eb-paper-edge) 75%, transparent);
+  padding-top: calc(var(--spacing) * 5);
+}
+
+[data-book="topik/topik-2-recipe"] .eb-choice-btn.tr-exam-choice {
+  font-family: var(--tr-serif);
+  font-size: var(--tr-exam-size);
+  line-height: var(--tr-exam-leading);
+  color: var(--eb-ink);
+  border-width: 1.5px;
+  border-color: transparent;
+  background-color: transparent;
+}
+
+[data-book="topik/topik-2-recipe"] .eb-choice-btn.tr-exam-choice:hover:not(:disabled) {
+  background-color: var(--eb-surface-soft);
+}
+
+[data-book="topik/topik-2-recipe"] .eb-choice-btn.tr-exam-choice.eb-choice-selected {
+  border-color: var(--eb-accent);
+  background-color: color-mix(in srgb, var(--eb-accent) 13%, var(--eb-paper));
+  color: var(--eb-ink-accent);
+  font-weight: 600;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--eb-accent) 14%, transparent);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-visual-option {
+  border-width: 1.5px;
+  border-color: var(--eb-paper-edge);
+  background-color: var(--eb-paper);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--eb-ink) 5%, transparent);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-visual-option:hover {
+  border-color: color-mix(in srgb, var(--eb-accent) 55%, var(--eb-field-edge));
+}
+
+[data-book="topik/topik-2-recipe"] .tr-visual-option .tr-visual-badge-bar {
+  border-color: color-mix(in srgb, var(--eb-paper-edge) 80%, transparent);
+  background-color: color-mix(in srgb, var(--eb-surface-soft) 72%, var(--eb-paper));
+  color: var(--eb-ink);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-visual-option .eb-option-badge,
+[data-book="topik/topik-2-recipe"] .tr-visual-option.eb-choice-selected .eb-option-badge {
+  border: 0;
+  background-color: transparent;
+  box-shadow: none;
+  color: inherit;
+}
+
+[data-book="topik/topik-2-recipe"] .tr-visual-option.eb-choice-selected {
+  border-color: var(--eb-accent);
+  background-color: var(--eb-paper);
+  box-shadow:
+    0 0 0 1px var(--eb-accent),
+    0 4px 12px -2px color-mix(in srgb, var(--eb-accent) 18%, transparent);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-visual-option.eb-choice-selected .tr-visual-badge-bar {
+  border-color: color-mix(in srgb, var(--eb-accent) 28%, var(--eb-paper-edge));
+  background-color: color-mix(in srgb, var(--eb-accent) 13%, var(--eb-paper));
+  color: var(--eb-ink-accent);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-visual-check {
+  background-color: var(--eb-accent);
+  color: #ffffff;
+}
+
+[data-book="topik/topik-2-recipe"] .tr-visual-frame {
+  border: 0;
+  background-color: var(--eb-paper);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-paper figure[data-chart] {
+  --eb-chart-max-scale: 1.25;
+  gap: calc(var(--spacing) * 4);
+  border: 1px solid var(--eb-field-edge);
+  padding: calc(var(--spacing) * 4);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-paper [data-region-row] figure[data-chart-type="bar"] {
+  --eb-chart-max-scale: 1;
+}
+
+[data-book="topik/topik-2-recipe"] .tr-paper .eb-chart-option figure[data-chart] {
+  --eb-chart-max-scale: 1;
+  border: 0;
+  padding: 0;
+}
+
+[data-book="topik/topik-2-recipe"] figure[data-chart] [data-chart-head] {
+  flex-direction: column;
+  align-items: stretch;
+  text-align: center;
+}
+
+[data-book="topik/topik-2-recipe"] figure[data-chart] [data-chart-frame] {
+  display: flex;
+  justify-content: safe center;
+}
+
+[data-book="topik/topik-2-recipe"] .tr-paper figure[data-chart] [data-chart-caption-badge] {
+  margin-right: calc(var(--spacing) * -4);
+  margin-bottom: calc(var(--spacing) * -4);
+}
+
+[data-book="topik/topik-2-recipe"] [data-block-kind="reading-passage"] p:not(.eb-muted-ink) {
+  text-indent: 1em;
+}
+
+[data-book="topik/topik-2-recipe"] [data-block-kind="reading-passage"] .eb-paragraph-marker {
+  height: auto;
+  min-width: calc(var(--spacing) * 8);
+  justify-content: flex-start;
+  margin-top: 0;
+  border: 0;
+  padding: 0;
+  color: var(--eb-ink-accent);
+  font-family: var(--tr-sans);
+  font-size: var(--text-3xl);
+  font-weight: 700;
+}
+
+[data-book="topik/topik-2-recipe"] .tr-ranking-corner-badge {
+  background-color: var(--eb-badge-bg);
+  color: var(--eb-badge-ink);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-ranking-2col,
+[data-book="topik/topik-2-recipe"] .tr-ranking-2col-item,
+[data-book="topik/topik-2-recipe"] .tr-ranking-2col-item .tr-rank-first {
+  border-color: var(--eb-paper-edge);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-vocab-cols-head {
+  border-color: var(--eb-field-edge);
+  color: var(--eb-ink);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-vocab-cols-cell {
+  border-color: var(--eb-paper-edge);
+  color: var(--eb-ink);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-bogi-badge {
+  background-color: var(--tr-chart-tag-bg);
+  color: var(--tr-chart-tag-ink);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-spiral-sheet {
+  border-color: var(--eb-field-edge);
+  background-color: var(--eb-paper);
+  box-shadow: 4px 5px 0 var(--eb-paper-edge);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-spiral-rings {
+  color: var(--eb-ink);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-spiral-tag {
+  border-color: var(--eb-field-edge);
+  color: var(--eb-ink);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-q53-box,
+[data-book="topik/topik-2-recipe"] .tr-q53-subpanel,
+[data-book="topik/topik-2-recipe"] .tr-q53-split,
+[data-book="topik/topik-2-recipe"] .tr-q53-split > div,
+[data-book="topik/topik-2-recipe"] .tr-q53-table th,
+[data-book="topik/topik-2-recipe"] .tr-q53-table td {
+  border-color: var(--eb-field-edge);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-q53-pill-head,
+[data-book="topik/topik-2-recipe"] .tr-q53-split-head {
+  background-color: var(--tr-chart-tag-bg);
+  color: var(--tr-chart-tag-ink);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-q53-col-chip {
+  background-color: var(--eb-surface-soft);
+  color: var(--eb-ink);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-q53-rank {
+  background-color: var(--eb-surface-soft);
+  color: var(--eb-ink);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-q53-chart figure[data-chart] {
+  border: 0;
+  padding: calc(var(--spacing) * 1.5);
+  --eb-chart-max-scale: 1;
+}
+
+[data-book="topik/topik-2-recipe"] .tr-level-num,
+[data-book="topik/topik-2-recipe"] .tr-level-unit {
+  color: var(--eb-ink-accent);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-level-score-bar {
+  background-color: var(--eb-badge-bg);
+  color: var(--eb-badge-ink);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-level-score-val {
+  color: #f3c95b;
+}
+
+[data-book="topik/topik-2-recipe"] .tr-level-node {
+  background-color: var(--eb-badge-bg);
+  color: var(--eb-badge-ink);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-level-arrow {
+  color: var(--eb-ink-muted);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-recipe-pattern,
+[data-book="topik/topik-2-recipe"] .tr-chat-diagram,
+[data-book="topik/topik-2-recipe"] .tr-chat-diagram > div,
+[data-book="topik/topik-2-recipe"] .tr-chat-bubble,
+[data-book="topik/topik-2-recipe"] .tr-formula-box {
+  border-color: var(--eb-field-edge);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-chat-bubble,
+[data-book="topik/topik-2-recipe"] .tr-formula-box {
+  background-color: var(--eb-paper);
+}
+
+[data-book="topik/topik-2-recipe"] .tr-dialogue-speaker {
+  color: var(--eb-ink);
+}
+
+[data-book="topik/topik-2-recipe"] [data-artifact-variant="ad-banner"] {
+  border-color: color-mix(in srgb, var(--eb-accent) 22%, var(--eb-field-edge));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--eb-accent-soft) 55%, var(--eb-paper)) 0%,
+    var(--eb-paper) 50%,
+    color-mix(in srgb, var(--eb-surface-soft) 85%, var(--eb-paper)) 100%
+  );
+  box-shadow: 0 2px 10px -2px color-mix(in srgb, var(--eb-ink) 8%, transparent);
+}
+
+[data-book="topik/topik-2-recipe"] [data-artifact-variant="ad-banner"][data-ad-motif="pinned"] {
+  border-color: var(--eb-field-edge);
+  background: var(--eb-paper);
+  box-shadow: 4px 5px 0 color-mix(in srgb, var(--eb-paper-edge) 85%, transparent);
+}
+
+[data-book="topik/topik-2-recipe"] .eb-ad-motif {
+  color: color-mix(in srgb, var(--eb-accent) 62%, var(--eb-ink-muted));
+}
+
+[data-book="topik/topik-2-recipe"] .eb-ad-copy-scrim {
+  background: radial-gradient(
+    ellipse 64% 92% at 50% 50%,
+    color-mix(in srgb, var(--eb-paper) 84%, transparent) 0%,
+    color-mix(in srgb, var(--eb-paper) 44%, transparent) 58%,
+    transparent 100%
+  );
+}
+
+[data-book="topik/topik-2-recipe"] [data-artifact-variant="notice-banner"] {
+  border-color: color-mix(in srgb, var(--eb-accent) 20%, var(--eb-field-edge));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--eb-accent-soft) 32%, var(--eb-paper)) 0%,
+    var(--eb-paper) 4.5rem
+  );
+  box-shadow: 0 2px 8px -2px color-mix(in srgb, var(--eb-ink) 7%, transparent);
+}
+
+[data-book="topik/topik-2-recipe"] [data-artifact-variant="notice-banner"] .eb-artifact-notice-banner-head {
+  border-bottom-color: color-mix(in srgb, var(--eb-accent) 22%, var(--eb-paper-edge));
+  background-color: transparent;
+}
+
+[data-book="topik/topik-2-recipe"] [data-artifact-variant="web-board"],
+[data-book="topik/topik-2-recipe"] [data-artifact-variant="browser-window"],
+[data-book="topik/topik-2-recipe"] [data-artifact-variant="sms"],
+[data-book="topik/topik-2-recipe"] [data-artifact-variant="email"] {
+  border-radius: 4px;
+}
+
+[data-book="topik/topik-2-recipe"] [data-artifact-variant="headline-clipping"] .eb-artifact-clipping {
+  border-color: transparent;
+  background-color: transparent;
+}
+
+[data-book="topik/topik-2-recipe"] [data-artifact-variant="headline-clipping"] .eb-artifact-torn {
+  display: none;
+}
+
+[data-book="topik/topik-2-recipe"] .tr-wongoji-example-sheet {
+  background-color: var(--eb-paper);
+}

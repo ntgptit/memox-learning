@@ -1,0 +1,1077 @@
+# Issue register (documentation, requirement, task traceability; product defects from Phase 9 on). Canonical.
+# Template: docs/qa/templates/defect-template.md. Taxonomy and statuses: docs/qa/methodology.md §5.
+# Everything here was found by reading documents only (no implementation read). Nothing was changed in the source docs.
+schema_version: 1
+issues:
+- id: QISS-001
+  title: Business rules and screen specs cite implementation symbols, files and existing tests as sources of truth
+  primary: DOC_INCOMPLETE
+  secondary: [REQUIREMENT_DEFECT]
+  severity: S3
+  priority: P2
+  confidence: CONFIRMED
+  requirements: []
+  screens: [SCR-C-DECK-LIST, SCR-C-DECK-DETAIL]
+  objects: [OBJ-DECK]
+  tasks: []
+  test_cases: []
+  steps_to_reproduce: []
+  expected: A rule states observable behaviour; where code is named it is a pointer, not the definition.
+  actual: Many §6b bullets end in the defining symbol (`deckStudyAction`, `summarizeDecks`, `deckListRows`…), and the two deck specs list "domain code" and "existing tests" among their sources of truth.
+  evidence:
+  - "docs/archive/ui-redesign/specs/scr-c-deck-list.md dòng 7–9: 'Sources of truth: … domain code `deckStudyAction` … existing tests `deck-list-*.spec.ts`'"
+  - "docs/archive/ui-redesign/specs/scr-c-deck-detail.md dòng 3–5: 'legacy `features/decks/screens/deck-detail-screen.tsx` (behaviour only), tests …'"
+  - "docs/product/business-rules.md §6b: 'Cài đặt: `apps/web/src/features/decks/` (domain + repository).'"
+  impact: Where the prose is incomplete, the only remaining definition is the code — the exact path implementation-blind testing must avoid. Bugs in those functions become 'the spec'.
+  scope: All modules whose rules live in business-rules.md and the 19 screen specs.
+  root_cause: UNKNOWN
+  resolution: QA uses only the behavioural sentence (methodology §2). Owner to decide whether specs keep code pointers as non-normative links.
+  owner_decision_needed: true
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-002
+  title: No StudyBloom Use Case catalogue and no native requirement IDs
+  primary: DOC_MISSING
+  secondary: [TASK_TRACEABILITY_GAP]
+  severity: S2
+  priority: P1
+  confidence: CONFIRMED
+  requirements: []
+  screens: []
+  objects: []
+  tasks: []
+  test_cases: []
+  steps_to_reproduce: []
+  expected: Each requirement has a stable ID so tests, tasks and screens can trace to it.
+  actual: business-rules.md bullets are unnumbered; the IDs it carries (UC-CAT-*, BR-CAT-*, BR-SRS-*) are Lexilize ARP IDs; the WBS YAML traces to the same Lexilize IDs. Only feature docs (ADM-*, TPK-*, NTF-*, SUP-*, COIN-*, ADV-*, AC-* in edu-platform) have native IDs.
+  evidence:
+  - "docs/product/business-rules.md lời đầu: 'Mỗi luật ghi nguồn tham chiếu (mã `BR-*` trong bản phân tích)'"
+  - "docs/implementation/wbs/tasks/decks.yaml: trace.rules BR-CATM-*, trace.tests TC-CATM-*"
+  impact: QA must mint its own IDs (QREQ-*) pointing at section + bullet text; a later edit of the bullet silently breaks the link.
+  scope: MOD-DECK, MOD-CARD, MOD-STUDY, MOD-PROGRESS, MOD-SETTINGS.
+  root_cause: UNKNOWN
+  resolution: PROPOSED — owner either adopts QREQ IDs as the requirement IDs, or numbers business-rules bullets (e.g. BR-SB-DECK-01) and QA re-points.
+  owner_decision_needed: true
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-003
+  title: Screens and WBS tasks are not linked to each other
+  primary: TASK_TRACEABILITY_GAP
+  secondary: []
+  severity: S2
+  priority: P1
+  confidence: CONFIRMED
+  requirements: []
+  screens: []
+  objects: []
+  tasks: []
+  test_cases: []
+  steps_to_reproduce:
+  - "rg -c 'WBS-[A-Z]+-' docs/screens/screens.yaml → 2 lines (no task field in the schema)"
+  - "rg -c 'SCR-' docs/implementation/wbs/tasks → only study (56), audio (125), study-rounds (6), premium, support-chat, statistics, srs; decks.yaml, cards.yaml: 0"
+  expected: Screen ↔ task mapping exists so "task done" can be checked against the screen that shows it.
+  actual: The two registries are independent; QA maps them only through objects/capabilities (modules.yaml).
+  evidence: [docs/screens/screens.yaml, docs/implementation/wbs/tasks/decks.yaml]
+  impact: Task Traceability Coverage cannot reach 100 % per screen; TASK_STATUS_MISMATCH can only be suspected, not proven per screen.
+  scope: All modules.
+  root_cause: UNKNOWN
+  resolution: PROPOSED — add `screens:` to WBS tasks (or `tasks:` to screens) for at least the UI workstream.
+  owner_decision_needed: true
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-004
+  title: 106 of 148 in-scope screens have no functional source; only 19 screen specs exist
+  primary: DOC_MISSING
+  secondary: [REQUIREMENT_GAP]
+  severity: S2
+  priority: P1
+  confidence: CONFIRMED
+  requirements: []
+  screens: [SCR-C-DECK-MENU, SCR-C-DECK-COPY, SCR-C-DECK-CREATE, SCR-C-DECK-EDIT]
+  objects: []
+  tasks: []
+  test_cases: []
+  steps_to_reproduce: ["count screens.yaml rows with lifecycle EXISTING, status not OUT_OF_SCOPE/N/A and empty functional_source → 106"]
+  expected: Every in-scope screen names the document that defines its behaviour.
+  actual: Behaviour for those screens must be assembled from business-rules prose and the state/action inventory (authority A3).
+  evidence: [docs/screens/screens.yaml]
+  impact: Many expected results will rest on A3 inventory text only, or be BLOCKED_BY_SPEC.
+  scope: All sites.
+  root_cause: UNKNOWN
+  resolution: Owner/BA fill `functional_source` per batch before that batch's test design.
+  owner_decision_needed: false
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-005
+  title: Moving a deck — change parent in place, or copy then delete?
+  primary: DOC_CONFLICT
+  secondary: [TASK_STATUS_MISMATCH]
+  severity: S2
+  priority: P1
+  confidence: CONFIRMED
+  requirements: [QREQ-DECK-024]
+  screens: [SCR-C-DECK-EDIT]
+  objects: [OBJ-DECK]
+  tasks: [WBS-DECK-DBC-001, WBS-DECK-DATA-006]
+  test_cases: [QTC-DECK-020]
+  steps_to_reproduce: []
+  expected: One rule.
+  actual: business-rules and wbs.md say the parent changes in place (id kept); the WBS YAML says parent_id is immutable and a move is copy-then-delete.
+  evidence:
+  - "docs/product/business-rules.md §6b 'Sao chép bộ thẻ': 'Chuyển bộ vào bộ khác là đổi bộ cha tại chỗ (giữ id), không phải sao chép rồi xoá như Lexilize (BR-CAT-08).'"
+  - "docs/plans/wbs.md WP 5.11: 'chuyển bộ vào bộ khác đã có ở \"Sửa thông tin\" (đổi bộ cha)'"
+  - "docs/implementation/wbs/tasks/decks.yaml WBS-DECK-DBC-001: 'decks (parent_id immutable …)', scope.in 'Immutable parent_id and deck_id (a move is a copy, decision 9)'"
+  - "docs/implementation/wbs/tasks/decks.yaml WBS-DECK-DATA-006 title: 'Move (copy then delete) and bulk deletes of decks and cards'"
+  impact: Under copy-then-delete a moved deck gets new ids — links, unfinished sessions and the curated-source link would break; the two readings give opposite expected results.
+  scope: Deck edit (parent), card move (deck_id also called immutable in DBC-001 vs §6c "chuyển sang bộ khác không thay đổi tiến độ").
+  root_cause: UNKNOWN
+  resolution: Owner confirms "in place" (newer, StudyBloom-specific wording) and the WBS YAML task text is corrected. Until then QTC-DECK-020 checks only what both readings share (tree position, cards and progress kept) and its id-kept step is BLOCKED_BY_SPEC.
+  owner_decision_needed: true
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: [QTC-DECK-020]
+- id: QISS-006
+  title: Changing a deck's languages — locked when it has cards, or only when it has sub-decks?
+  primary: DOC_CONFLICT
+  secondary: [DOC_OUTDATED]
+  severity: S3
+  priority: P2
+  confidence: CONFIRMED
+  requirements: [QREQ-DECK-016]
+  screens: [SCR-C-DECK-EDIT]
+  objects: [OBJ-DECK]
+  tasks: []
+  test_cases: [QTC-DECK-022, QTC-DECK-023]
+  steps_to_reproduce: []
+  expected: One rule in every document.
+  actual: Three places still say "locked when the deck has cards"; one dated owner decision says the lock now applies only to a deck with sub-decks and explicitly replaces the old rule.
+  evidence:
+  - "business-rules.md §6b 'Sửa bộ thẻ (WBS 5.11)': 'Ngôn ngữ chỉ đổi được khi bộ chưa có thẻ'"
+  - "business-rules.md §6b 'Cặp ngôn ngữ khi tạo bộ thẻ': 'nút \"Đảo hai ngôn ngữ\" (chỉ khi tạo, tắt khi bộ đã có thẻ vì ngôn ngữ bị khoá)'"
+  - "docs/plans/wbs.md WP 5.11: 'ngôn ngữ bị khoá khi bộ đã có thẻ'"
+  - "business-rules.md §6b 'Đổi ngôn ngữ của bộ thẻ đã có thẻ (chủ dự án chốt 2026-11-07)': 'trước đây hai ô ngôn ngữ bị khoá khi bộ có thẻ … Giờ khoá chỉ khi bộ có bộ con'"
+  impact: Low for testing (the newer rule declares itself the replacement, so QA follows it), but readers of the older bullets will report false defects.
+  scope: SCR-C-DECK-EDIT.
+  root_cause: UNKNOWN
+  resolution: Remove or strike the three older statements.
+  owner_decision_needed: false
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-007
+  title: Is "swap languages" offered when editing a deck?
+  primary: DOC_AMBIGUOUS
+  secondary: [DOC_CONFLICT]
+  severity: S3
+  priority: P2
+  confidence: CONFIRMED
+  requirements: [QREQ-DECK-035]
+  screens: [SCR-C-DECK-EDIT, SCR-C-DECK-CREATE]
+  objects: [OBJ-DECK]
+  tasks: []
+  test_cases: [QTC-DECK-024]
+  steps_to_reproduce: []
+  expected: One rule.
+  actual: business-rules says swap exists only when creating; the state and action inventory list swap on the edit screen.
+  evidence:
+  - "business-rules.md §6b: 'Nút \"Đảo hai ngôn ngữ\" ở form tạo bộ chỉ chọn cặp trước khi bộ tồn tại nên giữ nguyên' và 'có nút \"Đảo hai ngôn ngữ\" (chỉ khi tạo …)'"
+  - "screen-states.yaml ST-C-DECK-EDIT-DEFAULT: 'Two language selects with swap, names, parent, collapsible details'"
+  - "actions.yaml ACT-C-DECK-EDIT-SWAP: 'Swap languages | Swapped'"
+  impact: Swapping on an existing deck with cards reverses which side is the 'word' — a behaviour the rules never discuss.
+  scope: SCR-C-DECK-EDIT.
+  root_cause: UNKNOWN
+  resolution: Owner decides; if allowed on edit, state what happens with cards (text kept, sides relabelled?) and with the confirmation of QREQ-DECK-016.
+  owner_decision_needed: true
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-008
+  title: Where does creating a deck lead — back, or to the new deck?
+  primary: DOC_CONFLICT
+  secondary: []
+  severity: S3
+  priority: P2
+  confidence: CONFIRMED
+  requirements: [QREQ-DECK-020]
+  screens: [SCR-C-DECK-CREATE]
+  objects: [OBJ-DECK]
+  tasks: []
+  test_cases: [QTC-DECK-001]
+  steps_to_reproduce: []
+  expected: One destination.
+  actual: "ST-C-DECK-CREATE-SUCCESS: 'Toast; navigate back' vs ACT-C-DECK-CREATE-SUBMIT: 'Deck created; navigate to it'."
+  evidence: [docs/screens/screen-states.yaml ST-C-DECK-CREATE-SUCCESS, docs/screens/actions.yaml ACT-C-DECK-CREATE-SUBMIT]
+  impact: The destination step of every create test is undecidable.
+  scope: SCR-C-DECK-CREATE (and sub-deck creation).
+  root_cause: UNKNOWN
+  resolution: Owner picks one; QTC-DECK-001 step 6 is BLOCKED_BY_SPEC until then (the deck's existence is still asserted).
+  owner_decision_needed: true
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-009
+  title: May both sides of a deck use the same language?
+  primary: REQUIREMENT_GAP
+  secondary: [DOC_INCOMPLETE]
+  severity: S3
+  priority: P2
+  confidence: CONFIRMED
+  requirements: [QREQ-DECK-007]
+  screens: [SCR-C-DECK-CREATE, SCR-C-DECK-EDIT]
+  objects: [OBJ-DECK, OBJ-LANGUAGE-PAIR]
+  tasks: []
+  test_cases: [QTC-DECK-008]
+  steps_to_reproduce: []
+  expected: A business rule says whether (EN, EN) is a valid pair.
+  actual: business-rules only requires both languages and that they exist in the catalogue; the validation state treats "same language twice" as an error.
+  evidence:
+  - "business-rules.md §6b 'Ngôn ngữ': 'cả hai bắt buộc và phải có trong danh mục `languages`'"
+  - "screen-states.yaml ST-C-DECK-CREATE-VALIDATION / ST-C-DECK-EDIT-VALIDATION trigger: 'Missing language/name or same language twice'"
+  - "schema-baseline decks: no check that first_language_id <> second_language_id"
+  impact: A monolingual deck (definitions in the same language) is a plausible use; the inventory forbids it without a rule.
+  scope: Deck create/edit, import (which also picks two languages).
+  root_cause: UNKNOWN
+  resolution: PROPOSED — keep the restriction (pairs, stats per pair and Guess distractors assume two languages) and add it to business-rules §6b.
+  owner_decision_needed: true
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-010
+  title: Do hidden decks count anywhere (reminders, Home)?
+  primary: DOC_AMBIGUOUS
+  secondary: [DOC_CONFLICT]
+  severity: S2
+  priority: P1
+  confidence: CONFIRMED
+  requirements: [QREQ-DECK-011, QREQ-DECK-012]
+  screens: [SCR-C-DECK-LIST, SCR-C-HOME, SCR-C-SETTINGS-REMINDERS]
+  objects: [OBJ-DECK, OBJ-STATS]
+  tasks: []
+  test_cases: [QTC-DECK-030]
+  steps_to_reproduce: []
+  expected: The same answer in every document.
+  actual: §1.3 keeps hidden decks in reminders; the deck-list spec says hidden decks leave all counts.
+  evidence:
+  - "business-rules.md §1.3: 'Bộ thẻ ẩn (`decks.is_hidden`) bị bỏ khỏi danh sách học, nhưng vẫn được tính khi nhắc ôn.'"
+  - "scr-c-deck-list.md §5: 'Hidden decks (with their branch) are excluded from all counts and from study'"
+  impact: A reminder may announce due cards the learner cannot find anywhere in the app.
+  scope: Reminders (MOD-SETTINGS, MOD-NTF), Home/Today counts (MOD-PROGRESS).
+  root_cause: UNKNOWN
+  resolution: 'Partly settled by the 2026-11-26 rule (SRS follows Lexilize): reminders count hidden decks (§1.3, BR-SRS-026/045, marked L). Still open: whether Home/Today due counts include hidden decks.'
+  owner_decision_needed: true
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-011
+  title: Delete confirmation — which sub-decks and cards are counted?
+  primary: DOC_AMBIGUOUS
+  secondary: []
+  severity: S3
+  priority: P2
+  confidence: CONFIRMED
+  requirements: [QREQ-DECK-037, QREQ-DECK-013]
+  screens: [SCR-C-DECK-MENU, SCR-C-DECK-LIST-DETAIL]
+  objects: [OBJ-DECK]
+  tasks: []
+  test_cases: [QTC-DECK-033]
+  steps_to_reproduce: []
+  expected: The confirmation's numbers equal what is deleted.
+  actual: Delete removes the whole subtree (hidden sub-decks and excluded cards included), but the documents only say "số bộ con và số thẻ sẽ mất" without saying whether hidden branches and excluded cards are in the numbers.
+  evidence:
+  - "business-rules.md §6b 'Xoá': 'xoá bộ thẻ, toàn bộ bộ con, cùng thẻ …'"
+  - "docs/plans/wbs.md WP 5.11: 'hỏi xác nhận kèm số bộ con và số thẻ sẽ mất'"
+  impact: A learner may lose more than the dialog says.
+  scope: Single and bulk delete.
+  root_cause: UNKNOWN
+  resolution: PROPOSED — numbers count everything that is deleted (hidden branches and excluded cards included), since the dialog's purpose is to state the loss.
+  owner_decision_needed: true
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-012
+  title: After deleting a deck from its own page — go up one level or to the deck list?
+  primary: DOC_AMBIGUOUS
+  secondary: []
+  severity: S4
+  priority: P3
+  confidence: CONFIRMED
+  requirements: [QREQ-DECK-041, QREQ-DECK-013]
+  screens: [SCR-C-DECK-DETAIL, SCR-C-DECK-MENU]
+  objects: [OBJ-DECK]
+  tasks: []
+  test_cases: [QTC-DECK-031]
+  steps_to_reproduce: []
+  expected: One destination for a sub-deck page.
+  actual: "ACT-C-DECK-MENU-DELETE: 'navigate up'; scr-c-deck-detail.md: 'delete (confirmed; leaves for the list)'; wbs.md 5.11: 'rồi về danh sách'."
+  evidence: [docs/screens/actions.yaml ACT-C-DECK-MENU-DELETE, docs/archive/ui-redesign/specs/scr-c-deck-detail.md "Actions"]
+  impact: For a root deck both mean the list; for a sub-deck they differ.
+  scope: SCR-C-DECK-DETAIL.
+  root_cause: UNKNOWN
+  resolution: Owner picks; QTC-DECK-031 tests a root deck (both readings agree) and leaves the sub-deck destination BLOCKED_BY_SPEC.
+  owner_decision_needed: true
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-013
+  title: Sub-deck creation from a hidden parent, and hidden decks as parent choices, are unspecified
+  primary: DOC_INCOMPLETE
+  secondary: []
+  severity: S3
+  priority: P2
+  confidence: CONFIRMED
+  requirements: [QREQ-DECK-032]
+  screens: [SCR-C-DECK-CREATE, SCR-C-DECK-EDIT]
+  objects: [OBJ-DECK]
+  tasks: []
+  test_cases: [QTC-DECK-013]
+  steps_to_reproduce: []
+  expected: The form's behaviour is defined for a hidden or missing parent, and the parent picker's options are listed.
+  actual: "'Bộ cha ẩn hoặc không tồn tại thì bỏ qua' — does the form open as a root deck, or refuse? Can a hidden deck be picked as parent in create/edit?"
+  evidence:
+  - "business-rules.md §6b 'Tạo bộ con (WBS 2.7)'"
+  - "screen-states.yaml ST-C-DECK-CREATE-PARENT-LOCKED: '?parent= given (a visible deck without cards)'"
+  impact: Edge case of deep links and of re-parenting under a hidden deck (which would hide the moved branch).
+  scope: SCR-C-DECK-CREATE, SCR-C-DECK-EDIT.
+  root_cause: UNKNOWN
+  resolution: PROPOSED — "bỏ qua" = form opens as a new root deck with the default pair; hidden decks stay selectable as parents (the moved branch becomes hidden with them). Owner confirms.
+  owner_decision_needed: true
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-014
+  title: Deck tree depth limit appears in a task but in no rule
+  primary: DOC_CONFLICT
+  secondary: [REQUIREMENT_GAP]
+  severity: S3
+  priority: P2
+  confidence: CONFIRMED
+  requirements: [QREQ-DECK-034]
+  screens: [SCR-C-DECK-CREATE, SCR-C-DECK-DETAIL]
+  objects: [OBJ-DECK]
+  tasks: [WBS-DECK-UI-021]
+  test_cases: []
+  steps_to_reproduce: []
+  expected: Either a documented maximum depth or a statement that there is none.
+  actual: WBS-DECK-UI-021 "Add sub-deck control with the structural depth limit" traces BR-PREM-013 (a premium limit), while business-rules says no premium limits apply in V1 and states no depth limit.
+  evidence:
+  - "docs/implementation/wbs/tasks/decks.yaml WBS-DECK-UI-021 (trace BR-CATM-013, BR-CATS-018, BR-PREM-013), status PARTIAL"
+  - "business-rules.md lời đầu: 'mọi giới hạn bản miễn phí của Lexilize … đều không áp dụng'"
+  impact: Boundary tests on depth cannot be designed.
+  scope: Sub-deck creation, re-parenting, copy, Excel hierarchy import.
+  root_cause: UNKNOWN
+  resolution: Owner states the limit (or none).
+  owner_decision_needed: true
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-015
+  title: Multi-select of decks — described as existing, tracked as not started
+  primary: TASK_STATUS_MISMATCH
+  secondary: [DOC_OUTDATED]
+  severity: S3
+  priority: P2
+  confidence: SUSPECTED
+  requirements: []
+  screens: [SCR-C-DECK-LIST]
+  objects: [OBJ-DECK]
+  tasks: [WBS-DECK-UI-027, WBS-DECK-UI-028]
+  test_cases: []
+  steps_to_reproduce: []
+  expected: Task status reflects the documented state of the feature.
+  actual: 'business-rules (2026-11-07) and the deck-list spec describe multi-select with hide/show/relearn/delete; WBS-DECK-UI-027/028 are NOT_STARTED and wbs.md 5.11 still says "Chưa có: chọn nhiều bộ thẻ cùng lúc".'
+  evidence:
+  - "business-rules.md §6b 'Chọn nhiều bộ thẻ ở danh sách (2026-11-07, UC-CAT-04..06)'"
+  - "docs/plans/wbs.md WP 5.11 cuối dòng"
+  - "docs/implementation/wbs/tasks/decks.yaml WBS-DECK-UI-027, WBS-DECK-UI-028 status NOT_STARTED"
+  impact: Either the plan or the rules are stale; black-box execution (Phase 9) decides which.
+  scope: QBATCH-02.
+  root_cause: UNKNOWN
+  resolution: Verify in Phase 9; QA does not edit task status.
+  owner_decision_needed: false
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-016
+  title: WBS YAML deck tasks describe Lexilize UI that StudyBloom replaced
+  primary: DOC_OUTDATED
+  secondary: [TASK_TRACEABILITY_GAP]
+  severity: S3
+  priority: P2
+  confidence: SUSPECTED
+  requirements: []
+  screens: [SCR-C-DECK-LIST]
+  objects: [OBJ-DECK]
+  tasks: [WBS-DECK-UI-003, WBS-DECK-UI-007, WBS-DECK-UI-008, WBS-DECK-UI-009]
+  test_cases: []
+  steps_to_reproduce: []
+  expected: Task acceptance describes the StudyBloom product.
+  actual: Tasks speak of a progress ring, a drawer replacement, a row-layout toggle and a decks/all-cards mode switch; business-rules replaced these with the 2026-11-11/11-15 layouts (menu ⋮, one study button, no FAB).
+  evidence: ["decks.yaml titles of WBS-DECK-UI-003, -007, -008, -009", "business-rules.md §6b 'Danh sách bộ thẻ gốc: redesign shadcn 2026-11-15'"]
+  impact: Their acceptance criteria cannot serve as AC for StudyBloom tests; 'DONE' there says nothing about the current screen.
+  scope: MOD-DECK tasks; likely the other ARP-derived capabilities.
+  root_cause: UNKNOWN
+  resolution: Owner confirms whether these tasks are DEFERRED/obsolete; QA uses them for traceability only.
+  owner_decision_needed: true
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-017
+  title: Notification and support objects are PLANNED while their screens exist
+  primary: DOC_CONFLICT
+  secondary: [DOC_OUTDATED]
+  severity: S3
+  priority: P3
+  confidence: CONFIRMED
+  requirements: []
+  screens: [SCR-C-NOTIFICATIONS, SCR-C-SETTINGS-NOTIFICATIONS, SCR-C-SUPPORT-CHAT, SCR-A-SUPPORT-INBOX]
+  objects: [OBJ-NOTIFICATION, OBJ-SUPPORT-CONVERSATION]
+  tasks: []
+  test_cases: []
+  steps_to_reproduce: []
+  expected: Object lifecycle agrees with its screens.
+  actual: objects.yaml has lifecycle PLANNED ("screens are registered below as PLANNED") but screens.yaml lists them EXISTING (IMPLEMENTED / IN_PROGRESS); WBS-NTF has 14 VERIFIED_DONE tasks.
+  evidence: [docs/screens/objects.yaml OBJ-NOTIFICATION, OBJ-SUPPORT-CONVERSATION, docs/screens/screens.yaml SCR-C-NOTIFICATIONS]
+  impact: Scope counting — QA treats them as in scope (screen lifecycle wins for enumeration).
+  scope: MOD-NTF, MOD-SUP.
+  root_cause: UNKNOWN
+  resolution: Update objects.yaml lifecycle (owner/inventory maintainer).
+  owner_decision_needed: false
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-018
+  title: No role/permission specification for the learner site; object permissions are read from code
+  primary: DOC_MISSING
+  secondary: [DOC_INCOMPLETE]
+  severity: S2
+  priority: P1
+  confidence: CONFIRMED
+  requirements: [QREQ-DECK-028]
+  screens: []
+  objects: [OBJ-DECK, OBJ-CARD]
+  tasks: []
+  test_cases: [QTC-DECK-040, QTC-DECK-041]
+  steps_to_reproduce: []
+  expected: A document states who may read/write each object (owner, class teacher, admin…).
+  actual: objects.yaml says its operations are "read from code, not assumed CRUD"; 'Owner only (RLS owner_id)' is an implementation note. Role specs exist only for admin (ADM-ROLE) and education (EDU-ROLE).
+  evidence: ["docs/screens/objects.yaml dòng 1", "docs/screens/objects.yaml OBJ-DECK permissions"]
+  impact: Data-isolation tests rest on a DERIVED requirement (schema owner_id + 'đồng bộ theo tài khoản'), not a documented one.
+  scope: Every learner-owned object.
+  root_cause: UNKNOWN
+  resolution: PROPOSED — a short permission matrix (object × role × operation) in docs/product.
+  owner_decision_needed: true
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-019
+  title: Effective rules are spread over stacked dated decisions and AGENTS.md
+  primary: DOC_AMBIGUOUS
+  secondary: []
+  severity: S3
+  priority: P2
+  confidence: CONFIRMED
+  requirements: []
+  screens: [SCR-C-DECK-LIST, SCR-C-DECK-DETAIL]
+  objects: [OBJ-DECK]
+  tasks: []
+  test_cases: []
+  steps_to_reproduce: []
+  expected: One current statement per behaviour.
+  actual: §6b keeps the 2026-11-10, 2026-11-11 and 2026-11-15 deck-list layouts with partial "thay cho …" notes (labels "Ôn tập · N" vs "Ôn", vocabulary cover vs first letter); several owner UI rules live only in AGENTS.md.
+  evidence: ["business-rules.md §6b 'Danh sách bộ thẻ: bố cục 2026-11-11' và 'redesign shadcn 2026-11-15'", "AGENTS.md 'Màn hình gọn trên điện thoại'"]
+  impact: Risk of testing a superseded behaviour; every deck-list expected must cite the newest bullet.
+  scope: MOD-DECK (QBATCH-02), likely others.
+  root_cause: UNKNOWN
+  resolution: Move superseded paragraphs to docs/archive or mark them struck.
+  owner_decision_needed: false
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-020
+  title: Unsaved-changes guard on deck create/edit is defined only in the state inventory
+  primary: DOC_INCOMPLETE
+  secondary: []
+  severity: S4
+  priority: P3
+  confidence: CONFIRMED
+  requirements: [QREQ-DECK-021]
+  screens: [SCR-C-DECK-CREATE, SCR-C-DECK-EDIT]
+  objects: [OBJ-DECK]
+  tasks: []
+  test_cases: [QTC-DECK-045]
+  steps_to_reproduce: []
+  expected: A rule in business-rules like the card-editor guard (§6c 'Rời màn soạn thẻ có hỏi lại').
+  actual: Only ST-C-DECK-CREATE-UNSAVED / ST-C-DECK-EDIT-UNSAVED say "Discard confirmation; cancel keeps the form"; which exits are guarded (browser Back, navigation bar) is not said.
+  evidence: [docs/screens/screen-states.yaml ST-C-DECK-CREATE-UNSAVED]
+  impact: Tests cover the Back button only.
+  scope: Deck forms.
+  root_cause: UNKNOWN
+  resolution: Owner confirms that deck forms follow the card-editor rule (all exits guarded).
+  owner_decision_needed: true
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-021
+  title: No documented test environment, test accounts or test-data seeding for black-box execution
+  primary: ENVIRONMENT_ISSUE
+  secondary: [TEST_DATA_ISSUE, DOC_MISSING]
+  severity: S1
+  priority: P0
+  confidence: CONFIRMED
+  requirements: []
+  screens: []
+  objects: []
+  tasks: []
+  test_cases: []
+  steps_to_reproduce: []
+  expected: A non-production backend, dedicated accounts per role, and an approved way to put cards into given SRS boxes.
+  actual: The documented environment is one shared Supabase project (project-brief 'Hạ tầng'); wbs.md scene 8 'Cần backend thật và môi trường demo'; the only seeding known is an e2e-build hook that is part of the implementation (AGENTS.md) and outside black-box scope.
+  evidence: ["docs/product/project-brief.md 'Hạ tầng'", "docs/plans/wbs.md 'Luồng màn hình' cảnh 8"]
+  impact: Blocks Phase 9. Box/due states can otherwise only be reached by studying across real days.
+  scope: All execution.
+  root_cause: UNKNOWN
+  resolution: Owner provides a test environment and decides whether a documented seeding tool (outside the product UI) is allowed for test setup.
+  owner_decision_needed: true
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-022
+  title: Name trimming and character counting are partly specified
+  primary: DOC_INCOMPLETE
+  secondary: []
+  severity: S4
+  priority: P3
+  confidence: CONFIRMED
+  requirements: [QREQ-DECK-004, QREQ-DECK-036]
+  screens: [SCR-C-DECK-CREATE, SCR-C-DECK-EDIT]
+  objects: [OBJ-DECK]
+  tasks: []
+  test_cases: [QTC-DECK-006]
+  steps_to_reproduce: []
+  expected: Whether saved names are stored trimmed, and how emoji / combining characters count.
+  actual: Rules say validation and length use the trimmed value counted "theo ký tự như char_length" (code points) — storage of the trimmed form and decomposed Vietnamese/emoji counting are unstated.
+  evidence: ["business-rules.md §6b 'Tên', 'Độ dài tên'"]
+  impact: Boundary at 120 for 'ế' typed decomposed (2 code points) is undecidable.
+  scope: Deck names.
+  root_cause: UNKNOWN
+  resolution: PROPOSED — names are saved trimmed; length counts code points after NFC.
+  owner_decision_needed: true
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-023
+  title: Non-functional requirements are not consolidated
+  primary: DOC_MISSING
+  secondary: []
+  severity: S3
+  priority: P2
+  confidence: CONFIRMED
+  requirements: []
+  screens: []
+  objects: []
+  tasks: []
+  test_cases: []
+  steps_to_reproduce: []
+  expected: Approved targets for performance, supported browsers/devices, offline scope, accessibility level.
+  actual: Accessibility (WCAG 2.1 AA) and viewports (360 px, 1920/1440/1280 px) are stated; performance appears only as historical measurements (e.g. wbs.md 2.6 '1.000 thẻ … mở 450–800 ms'), browsers not listed.
+  evidence: ["docs/plans/wbs.md WP 2.6", "AGENTS.md 'Màn hình gọn'", "docs/archive/ui-redesign/redesign-spec.md §5b"]
+  impact: PERFORMANCE and COMPATIBILITY categories are BLOCKED_BY_SPEC except viewport and a11y.
+  scope: All.
+  root_cause: UNKNOWN
+  resolution: Owner approves an NFR list; QA will not invent thresholds.
+  owner_decision_needed: true
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-024
+  title: Milestone status in wbs.md is derived from code and e2e, not from verification against requirements
+  primary: DOC_AMBIGUOUS
+  secondary: []
+  severity: S4
+  priority: P3
+  confidence: CONFIRMED
+  requirements: []
+  screens: []
+  objects: []
+  tasks: []
+  test_cases: []
+  steps_to_reproduce: []
+  expected: Status labels say what evidence backs them.
+  actual: "wbs.md 'Luồng màn hình': 'Bản kiểm kê này suy ra từ code và e2e (backend giả), chưa chạy với Supabase thật.'"
+  evidence: ["docs/plans/wbs.md dòng ~52"]
+  impact: "'✅' there is not acceptance; QA keeps task status and test status apart."
+  scope: All.
+  root_cause: UNKNOWN
+  resolution: None needed beyond awareness.
+  owner_decision_needed: false
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-025
+  title: Copy-deck target list — are decks with cards and hidden decks offered?
+  primary: DOC_INCOMPLETE
+  secondary: []
+  severity: S3
+  priority: P2
+  confidence: CONFIRMED
+  requirements: [QREQ-DECK-022, QREQ-DECK-010]
+  screens: [SCR-C-DECK-COPY]
+  objects: [OBJ-DECK]
+  tasks: []
+  test_cases: [QTC-DECK-027]
+  steps_to_reproduce: []
+  expected: The target list is specified.
+  actual: "§6b says copying under a deck that has cards is refused (DeckHasCardsError) and the card-move picker 'bỏ các bộ có bộ con'; for the copy-deck dialog it does not say whether such targets are hidden, disabled, or offered then refused, nor whether hidden decks are offered."
+  evidence: ["business-rules.md §6b 'Bộ thẻ chứa thẻ hoặc bộ con'", "business-rules.md §6b 'Sao chép bộ thẻ'"]
+  impact: QTC-DECK-027 can only assert that no copy lands under a deck with cards.
+  scope: SCR-C-DECK-COPY.
+  root_cause: UNKNOWN
+  resolution: PROPOSED — decks with own cards are not offered, mirroring the card-move picker.
+  owner_decision_needed: true
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-026
+  title: Can a sub-deck have a language pair different from its root?
+  primary: DOC_CONFLICT
+  secondary: [DOC_AMBIGUOUS]
+  severity: S2
+  priority: P1
+  confidence: CONFIRMED
+  requirements: [QREQ-DECK-027]
+  screens: [SCR-C-DECK-CREATE, SCR-C-DECK-EDIT]
+  objects: [OBJ-DECK, OBJ-LANGUAGE-PAIR]
+  tasks: []
+  test_cases: [QTC-DECK-012]
+  steps_to_reproduce: []
+  expected: One rule.
+  actual: "Creating a sub-deck pre-fills the parent's pair 'vẫn đổi được', and the list filter speaks of a sub-deck 'dù ngôn ngữ riêng của nó khác'; the language-lock decision says 'bộ con và gốc dùng chung một cặp'."
+  evidence:
+  - "business-rules.md §6b 'Tạo bộ con (WBS 2.7)'"
+  - "business-rules.md §6b 'Cặp ngôn ngữ trong danh sách (BR-LANG-009)'"
+  - "business-rules.md §6b 'Đổi ngôn ngữ của bộ thẻ đã có thẻ'"
+  impact: Root study 'never mixes two ordered pairs' — a mixed-pair subtree would either leak cards of another pair into a session or hide them.
+  scope: Deck tree, root learn/review, stats per pair.
+  root_cause: UNKNOWN
+  resolution: Owner decides; PROPOSED — a sub-deck always uses its root's pair.
+  owner_decision_needed: true
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-027
+  title: Exam, admin and content work has no machine-readable task inventory
+  primary: TASK_TRACEABILITY_GAP
+  secondary: []
+  severity: S3
+  priority: P2
+  confidence: CONFIRMED
+  requirements: []
+  screens: [SCR-A-EXAMS, SCR-C-EXAM-HUB, SCR-A-USERS, SCR-A-CONTENT-DECKS]
+  objects: [OBJ-EXAM, OBJ-USER, OBJ-CURATED-DECK]
+  tasks: []
+  test_cases: []
+  steps_to_reproduce: []
+  expected: Tasks with IDs and acceptance for every in-scope module.
+  actual: "WBS README: the Admin platform 'has no ARP trace, so it has no task file here'; tasks exist only as WP rows in docs/plans/wbs.md and admin-wbs.md."
+  evidence: ["docs/implementation/wbs/README.md (2026-11-09 paragraph)"]
+  impact: Task coverage for MOD-EXAM, MOD-ADMIN, MOD-CONTENT is traced to WP numbers only.
+  scope: 3 modules, 77 screens.
+  root_cause: UNKNOWN
+  resolution: Accept WP numbers as task IDs for these modules (QA does), or add a YAML capability like WBS-EDU.
+  owner_decision_needed: true
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-028
+  title: No rule for conflicting deck changes made on two devices
+  primary: REQUIREMENT_GAP
+  secondary: [DOC_MISSING]
+  severity: S2
+  priority: P1
+  confidence: CONFIRMED
+  requirements: [QREQ-DECK-040]
+  screens: [SCR-C-DECK-EDIT, SCR-C-DECK-LIST]
+  objects: [OBJ-DECK, OBJ-SYNC]
+  tasks: [WBS-DECK-SYN-002]
+  test_cases: [QTC-DECK-044]
+  steps_to_reproduce: []
+  expected: A rule for e.g. device 1 renames a deck offline while device 2 deletes it, or both rename it.
+  actual: project-brief D1 defines concurrency only for study_sessions; deck sections are silent; WBS-DECK-SYN-002 'Live two-device check of deck create, move and delete' is NOT_STARTED and has no acceptance for conflicts.
+  evidence: ["docs/product/project-brief.md D1", "docs/implementation/wbs/tasks/decks.yaml WBS-DECK-SYN-002"]
+  impact: A rename may resurrect a deleted deck or be silently lost; no expected result can be written.
+  scope: Every synced learner object (decks, cards, preferences).
+  root_cause: UNKNOWN
+  resolution: PROPOSED — last write wins per field; a delete wins over a concurrent edit; nothing resurrects. Owner confirms.
+  owner_decision_needed: true
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+# --- 2026-11-26: chủ dự án "Chế độ học 5 mode và SRS phải tuân thủ Lexilize thật, bắt buộc" (methodology §2a).
+# Each issue below lists a business-rules statement that departs from Lexilize in SRS / study modes.
+# Resolution "FOLLOW_LEXILIZE" = expected results follow the ARP; "ASK" = one of the three exceptions of §2a.
+- id: QISS-029
+  title: Learn new excludes cards of hidden sub-decks; Lexilize learns them
+  primary: DOC_CONFLICT
+  secondary: [REQUIREMENT_DEFECT]
+  severity: S2
+  priority: P1
+  confidence: CONFIRMED
+  requirements: [QREQ-DECK-043, QREQ-DECK-044]
+  screens: [SCR-C-DECK-LIST, SCR-C-DECK-DETAIL, SCR-C-LEARN]
+  objects: [OBJ-DECK, OBJ-STUDY-SESSION]
+  tasks: []
+  test_cases: [QTC-DECK-026]
+  steps_to_reproduce: []
+  expected: FOLLOW_LEXILIZE — Learn new of a deck takes the new cards of its hidden sub-decks too.
+  actual: business-rules §6b keeps hidden sub-decks out of every mode as "Lựa chọn của dự án, khác Lexilize".
+  evidence:
+  - "business-rules.md §6b 'Phạm vi thẻ theo chế độ': 'Lexilize cho Learn lấy cả thẻ của bộ con ẩn (BR-WSEL-006: \"words of HIDED sub-categories are learned\"). StudyBloom không làm thế'"
+  - "apk/lexilize/reconstruction/feature-packets (rg BR-WSEL-006, BR-WSEL-007)"
+  impact: The set of cards a learn session asks differs from Lexilize; the pilot clause QREQ-DECK-011.c was moved out.
+  scope: Learn new (deck and root). For Review / Early review / Check / Single game / Auto play the ARP has to be read for the hidden-sub-deck rule (QREQ-DECK-044, QBATCH-04/05).
+  root_cause: UNKNOWN
+  resolution: FOLLOW_LEXILIZE for Learn; business-rules §6b to be rewritten. ASK only how the number on the "Learn new" control is counted, if the ARP does not say (exception 3).
+  owner_decision_needed: false
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: [QTC-DECK-026]
+- id: QISS-030
+  title: Box intervals editable in whole days only; Lexilize edits to the minute
+  primary: DOC_CONFLICT
+  secondary: [REQUIREMENT_DEFECT]
+  severity: S2
+  priority: P1
+  confidence: CONFIRMED
+  requirements: []
+  screens: [SCR-C-SETTINGS-REVIEW]
+  objects: [OBJ-PREFERENCES]
+  tasks: []
+  test_cases: []
+  steps_to_reproduce: []
+  expected: FOLLOW_LEXILIZE — interval editing, limits (min 1 minute, box 7 max 240 days) and rounding as in FEAT-SRS-BOX-CONFIG (BR-SRS-029, MDEC-029 15-minute step).
+  actual: "business-rules §1.5 (owner 2026-11-07): 'Trong Cài đặt chỉ nhập theo ngày nguyên, từ 1 đến 240'; MDEC-029 'Không còn áp dụng'."
+  evidence: ["business-rules.md §1.5 bullets 1–2", "apk/lexilize/reconstruction/feature-packets/FEAT-SRS-BOX-CONFIG (BR-SRS-029)"]
+  impact: Learners cannot set sub-day intervals; stored hour/minute intervals are shown rounded.
+  scope: QBATCH-07.
+  root_cause: UNKNOWN
+  resolution: FOLLOW_LEXILIZE (the 2026-11-26 rule replaces the 2026-11-07 choice).
+  owner_decision_needed: false
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-031
+  title: Excluding a card from the list — table says Lexilize behaviour, note says one unified behaviour
+  primary: DOC_CONFLICT
+  secondary: [DOC_AMBIGUOUS]
+  severity: S2
+  priority: P1
+  confidence: CONFIRMED
+  requirements: []
+  screens: [SCR-C-DECK-DETAIL, SCR-C-CARD-EDIT, SCR-C-LEARN, SCR-C-REVIEW]
+  objects: [OBJ-CARD]
+  tasks: []
+  test_cases: []
+  steps_to_reproduce: []
+  expected: FOLLOW_LEXILIZE — from the list, exclude/include clears game progress and sets the due anchor to now (BR-SRS-021); inside a game or the editor only the flag changes (BR-SRS-044).
+  actual: "§1.6 table rows are L (as Lexilize), but the ⚠ below proposes 'không xoá gì, chỉ đổi is_excluded' everywhere and says the implementation follows the proposal."
+  evidence: ["business-rules.md §1.6 table and the ⚠ paragraph after it", "feature-packets (rg BR-SRS-021, BR-SRS-044)"]
+  impact: Excluding from the list keeps half-done game progress instead of clearing it.
+  scope: QBATCH-02, QBATCH-03.
+  root_cause: UNKNOWN
+  resolution: FOLLOW_LEXILIZE; drop the proposal from §1.6.
+  owner_decision_needed: false
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-032
+  title: Resuming a learn session — StudyBloom snapshot vs Lexilize rebuild of the window
+  primary: DOC_CONFLICT
+  secondary: [REQUIREMENT_DEFECT]
+  severity: S1
+  priority: P0
+  confidence: CONFIRMED
+  requirements: []
+  screens: [SCR-C-LEARN, SCR-C-DECK-LIST, SCR-C-DECK-DETAIL]
+  objects: [OBJ-STUDY-SESSION]
+  tasks: []
+  test_cases: [QTC-DECK-034]
+  steps_to_reproduce: []
+  expected: 'FOLLOW_LEXILIZE — on re-entry the set is rebuilt from per-card done flags; done cards first, position = number of done cards (BR-WSEL-019).'
+  actual: "business-rules §2.3: 'Lexilize không lưu phiên … StudyBloom giữ thiết kế đã chốt: study_sessions lưu snapshot'; project-brief D1, D3, D4 build on it."
+  evidence: ["business-rules.md §2.3 first paragraph and 'Hai tab hoặc hai máy'", "project-brief.md 'Dữ liệu' and D1", "feature-packets (rg BR-WSEL-019)"]
+  impact: Following Lexilize literally removes a core StudyBloom feature in the brief and the session tables; keeping it is a departure the 2026-11-26 rule does not allow by default.
+  scope: QBATCH-04 (learn), QTC-DECK-034 (deleting a deck discards sessions).
+  root_cause: UNKNOWN
+  resolution: 'FOLLOW_LEXILIZE (owner 2026-11-26, second message: study operations must be right, UI/platform may differ). Which cards a reopened session asks, in which order, and what counts as done must equal BR-WSEL-019 / 006 / 007. The continue-or-restart dialog, multi-tab and two-device prompts are platform additions and stay allowed. Impact: the snapshot design of project-brief D1/D3 may need to change so that the observable result matches; that is a development decision, not a QA one.'
+  owner_decision_needed: false
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-033
+  title: End of a review-mode session — StudyBloom summary screen vs Lexilize restart/exit dialog
+  primary: DOC_CONFLICT
+  secondary: []
+  severity: S3
+  priority: P2
+  confidence: CONFIRMED
+  requirements: []
+  screens: [SCR-C-REVIEW, SCR-C-LEARN]
+  objects: [OBJ-STUDY-SESSION]
+  tasks: []
+  test_cases: []
+  steps_to_reproduce: []
+  expected: FOLLOW_LEXILIZE for what happens at the end (restart the round or exit; UC-SES-08 for learn windows). The visual summary (numbers remembered/forgotten) is presentation and stays allowed only if it changes no choice the learner has.
+  actual: "business-rules §6b 'Kết thúc phiên học và phiên ôn (2026-11-13)' and §3 'Màn kết thúc của chế độ ôn': 'APK không có bảng đếm nhớ/quên … nên đây là lựa chọn của app'; 'Ôn tiếp · K' opens Today."
+  evidence: ["business-rules.md §6b 'Kết thúc phiên học và phiên ôn'", "business-rules.md §3 'Màn kết thúc của chế độ ôn'"]
+  impact: Extra navigation choices (Ôn tiếp → Today) that Lexilize does not offer.
+  scope: QBATCH-04, QBATCH-05.
+  root_cause: UNKNOWN
+  resolution: 'FOLLOW_LEXILIZE for the learning choices at the end (start a new round / leave; UC-SES-08 for learn windows). The summary numbers and the extra Ôn tiếp shortcut are presentation/navigation — allowed (owner 2026-11-26). Business check left: starting a new round must clear the round flags exactly as BR-WSEL-020.'
+  owner_decision_needed: false
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-034
+  title: Guess — wrong options taken from other decks; Lexilize uses only the session's cards
+  primary: DOC_CONFLICT
+  secondary: []
+  severity: S3
+  priority: P2
+  confidence: CONFIRMED
+  requirements: []
+  screens: [SCR-C-LEARN, SCR-C-REVIEW]
+  objects: [OBJ-STUDY-SESSION]
+  tasks: []
+  test_cases: []
+  steps_to_reproduce: []
+  expected: FOLLOW_LEXILIZE — options come from the session's own cards (FEAT-GAME-GUESSIT).
+  actual: "business-rules §3.3 ⚠: 'Đã làm theo đề xuất R2 (2026-11-06; chủ dự án xác nhận giữ 2026-11-17, Q-F3)': supplements from other decks when fewer than 4 wrong options."
+  evidence: ["business-rules.md §3.3 ⚠ paragraph"]
+  impact: Different option sets in small sessions.
+  scope: QBATCH-04, QBATCH-05.
+  root_cause: UNKNOWN
+  resolution: FOLLOW_LEXILIZE (rule of 2026-11-26 replaces Q-F3).
+  owner_decision_needed: false
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-035
+  title: Fill answer checking — StudyBloom accent and punctuation rules vs Lexilize collator rules
+  primary: DOC_CONFLICT
+  secondary: [DOC_INCOMPLETE]
+  severity: S2
+  priority: P1
+  confidence: CONFIRMED
+  requirements: []
+  screens: [SCR-C-LEARN, SCR-C-REVIEW]
+  objects: [OBJ-STUDY-SESSION]
+  tasks: []
+  test_cases: []
+  steps_to_reproduce: []
+  expected: FOLLOW_LEXILIZE — equality by the checking language's collator and loan-symbol list (BR-TYPE-005), case recognition per language (TYPE_IT_CASE_RECOGNITION).
+  actual: "business-rules §3.5 'Riêng StudyBloom (S), vì bản phân tích không chốt được cách xử lý dấu thanh tiếng Việt (BR-TYPE-005)': Vietnamese tones always count; whitespace/punctuation-only always wrong."
+  evidence: ["business-rules.md §3.5 'Riêng StudyBloom'", "feature-packets FEAT-GAME-TYPEIT (rg BR-TYPE-005: collator decides for French/Spanish)"]
+  impact: An answer Lexilize accepts may be refused (or the reverse) — directly moves SRS boxes.
+  scope: QBATCH-04, QBATCH-05.
+  root_cause: UNKNOWN
+  resolution: FOLLOW_LEXILIZE where the ARP decides; ASK for Vietnamese tones only if the ARP really leaves them undecided (exception 3), as business-rules claims.
+  owner_decision_needed: true
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-036
+  title: Match in review modes — internal conflict and two APK quirks not copied
+  primary: DOC_CONFLICT
+  secondary: [DOC_AMBIGUOUS]
+  severity: S2
+  priority: P1
+  confidence: CONFIRMED
+  requirements: []
+  screens: [SCR-C-REVIEW]
+  objects: [OBJ-STUDY-SESSION]
+  tasks: []
+  test_cases: []
+  steps_to_reproduce: []
+  expected: FOLLOW_LEXILIZE — every pairing is one answer, the card is the vocabulary-column cell (§3 Q-CL1, 2026-11-18, "như APK").
+  actual: '§4.1 still says ''thẻ được tính đúng nếu cặp đầu tiên của nó đúng … mỗi thẻ ghi một lần. S'' — in Check mode Lexilize changes nothing on a mismatch (BR-MCHK-007) and in Review every pairing is an answer (BR-PAIR-007, BR-MREP-007). §3 also says the app does not copy two APK flag quirks (Early review / Review marks on a match).'
+  evidence: ["business-rules.md §4.1 'Match'", "business-rules.md §3 'Ghép đôi ở chế độ ôn' (BR-PAIR-007, BR-MREP-007/008, BR-MCHK-007/009)", "feature-packets FEAT-GAME-MODE-CHECK BR-MCHK-007: 'a mismatch changes nothing at all'"]
+  impact: Wrong answers counted differently → different box moves.
+  scope: QBATCH-05.
+  root_cause: UNKNOWN
+  resolution: FOLLOW_LEXILIZE for counting; ASK for the two quirks (exception 2 — the ARP itself calls them APK mistakes).
+  owner_decision_needed: true
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-037
+  title: Other StudyBloom-only rules inside SRS and study modes
+  primary: DOC_CONFLICT
+  secondary: [IMPROVEMENT_PROPOSAL]
+  severity: S3
+  priority: P2
+  confidence: CONFIRMED
+  requirements: []
+  screens: [SCR-C-LEARN, SCR-C-REVIEW, SCR-C-AUTOPLAY, SCR-C-SETTINGS-LEARNING, SCR-C-SETTINGS-AUDIO]
+  objects: [OBJ-STUDY-SESSION, OBJ-PREFERENCES, OBJ-SPEECH]
+  tasks: []
+  test_cases: []
+  steps_to_reproduce: []
+  expected: FOLLOW_LEXILIZE item by item; ASK only where noted.
+  actual: "Items marked S in business-rules: (a) at least one game must stay enabled (§2.1); (b) single-game mode remembers the last game, default Recall (§4.1 'Game chọn lần trước'); (c) Auto play plays every non-excluded card regardless of box (§4.2); (d) Auto play treats a speech error as finished where Lexilize stalls (§4.2, BR-AUTO-003) — ASK, exception 2; (e) speech rate values {0.75, 1, 1.25, 1.5} — ARP value not verified, ASK, exception 3; (f) haptic and shake feedback on answers (§3 'Phản hồi chạm'), keyboard and mouse-wheel control of Review (§3.1) — additions, ASK, exception 1; (g) Guess question direction and Fill retry behaviour marked 'như Lexilize, chưa cài đặt' follow Lexilize already."
+  evidence: ["business-rules.md §2.1, §3, §3.1, §4.1, §4.2"]
+  impact: Each item is a small behaviour difference; together they decide what QBATCH-04/05/07 test.
+  scope: QBATCH-04, QBATCH-05, QBATCH-07.
+  root_cause: UNKNOWN
+  resolution: 'Per item (owner 2026-11-26): (a) at least one game on — BUSINESS, compare with FEAT-GAME-SETTINGS in QBATCH-07; (b) last game pre-selected — PRESENTATION, allowed; (c) Auto play card scope — BUSINESS, FOLLOW_LEXILIZE (FEAT-GAME-AUTOPLAY, QBATCH-05); (d) speech error handling — PLATFORM, allowed (BR-AUTO-003 accepted difference); (e) speech rate values — audio setting, not a learning rule, allowed unless it changes which card is played; (f) haptics, shake, keyboard, mouse wheel — gestures/effects, allowed.'
+  owner_decision_needed: false
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-038
+  title: 29 SRS/study-mode rules aligned to Lexilize are marked "chưa cài đặt"
+  primary: IMPLEMENTATION_MISSING
+  secondary: [TASK_STATUS_MISMATCH]
+  severity: S2
+  priority: P1
+  confidence: SUSPECTED
+  requirements: []
+  screens: [SCR-C-LEARN, SCR-C-REVIEW, SCR-C-AUTOPLAY]
+  objects: [OBJ-STUDY-SESSION]
+  tasks: []
+  test_cases: []
+  steps_to_reproduce: ["awk 'NR>=13 && NR<=411' docs/product/business-rules.md | rg -c 'chưa cài đặt' → 29"]
+  expected: Under the 2026-11-26 rule these are mandatory behaviour.
+  actual: "business-rules §2–§4 mark 29 lines 'chưa cài đặt' (e.g. Review 'giống APK', Match 'ghi ngay khi ghép đúng', Guess 'ở lại câu tới khi chọn đúng', Recall timer 1..∞, Fill case per language, retry queue in review modes, auto-play resume)."
+  evidence: ["docs/product/business-rules.md §2.4, §2.5, §3, §3.1–3.5, §4, §4.2"]
+  impact: Tests designed from Lexilize will fail on these until implemented — expected, and recorded as IMPLEMENTATION_MISSING only after execution confirms.
+  scope: QBATCH-04, QBATCH-05.
+  root_cause: UNKNOWN
+  resolution: Confirm by black-box execution (Phase 9); QA does not change task status.
+  owner_decision_needed: false
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-039
+  title: Learn again (whole deck) keeps the game progress of cards still in box 0; Lexilize resets it
+  primary: REQUIREMENT_DEFECT
+  secondary: [DOC_CONFLICT]
+  severity: S2
+  priority: P1
+  confidence: CONFIRMED
+  requirements: []
+  screens: [SCR-C-DECK-RELEARN, SCR-C-DECK-MENU, SCR-C-CARD-EDIT]
+  objects: [OBJ-CARD, OBJ-DECK]
+  tasks: []
+  test_cases: []
+  steps_to_reproduce: []
+  expected: "FOLLOW_LEXILIZE — BR-SRS-020: for every selected card (and sub-decks recursively) game progress cleared, due anchor = now, box = 0; attempts, successes, done flags, excluded kept."
+  actual: "business-rules §1.6 'Học lại' paragraph: 'đưa mọi thẻ đã qua hộp 0 … về thẻ mới … thẻ còn ở hộp 0 giữ nguyên, kể cả tiến độ game đang dở' and 'Học lại thẻ này' only shown once a card left box 0."
+  evidence: ["docs/product/business-rules.md §1.6 paragraph after the table", "apk/lexilize/reconstruction/feature-packets/FEAT-SRS-BOX/rules.yaml BR-SRS-020"]
+  impact: A half-learned new card keeps its passed games after "learn again", so it reaches box 1 sooner than in Lexilize.
+  scope: Relearn deck (SCR-C-DECK-RELEARN, QBATCH-02), relearn selected cards and relearn one card (QBATCH-03). Whether Lexilize shows "learn again" on a box-0 card is a presentation question.
+  root_cause: UNKNOWN
+  resolution: FOLLOW_LEXILIZE; rewrite the §1.6 paragraph. Found by rule-by-rule parity review (docs/qa/lexilize-parity/feat-srs-box.yaml).
+  owner_decision_needed: false
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-040
+  title: Hiding or showing a deck restarts game progress and the due timer of all its cards in Lexilize — StudyBloom rules omit it
+  primary: REQUIREMENT_GAP
+  secondary: [DOC_INCOMPLETE]
+  severity: S1
+  priority: P0
+  confidence: CONFIRMED
+  requirements: [QREQ-DECK-011]
+  screens: [SCR-C-DECK-LIST, SCR-C-DECK-MENU, SCR-C-DECK-DETAIL]
+  objects: [OBJ-DECK, OBJ-CARD]
+  tasks: [WBS-DECK-DATA-007]
+  test_cases: [QTC-DECK-025]
+  steps_to_reproduce: []
+  expected: "FOLLOW_LEXILIZE — BR-SRS-021: hide AND show of a sub-category run resetOnlyProgress on every card of its whole tree (excluded cards and nested sub-decks included): game progress cleared, last answer time = now (so nothing below is due right after), box, attempts and done flags kept, each card's excluded flag unchanged."
+  actual: "business-rules §6b 'Bộ ẩn (BR-CAT-03)': 'không tính vào tổng của bộ cha và bị bỏ khỏi danh sách học; dữ liệu vẫn giữ' — no word about progress or the due timer; §1.6 lists only per-card exclusion."
+  evidence: ["docs/product/business-rules.md §6b 'Bộ ẩn'", "apk/lexilize/reconstruction/feature-packets/FEAT-SRS-BOX/rules.yaml BR-SRS-021 (sub-category part)"]
+  impact: SRS schedule — in Lexilize hiding and re-showing a deck postpones every review in it by a full interval; StudyBloom's rule keeps cards due. The pilot test QTC-DECK-025 expected the old rule and was corrected.
+  scope: Hide/show of a deck from its menu and from multi-select (QBATCH-01, QBATCH-02).
+  root_cause: UNKNOWN
+  resolution: FOLLOW_LEXILIZE; add the rule to business-rules §6b/§1.6. Found by rule-by-rule parity review.
+  owner_decision_needed: false
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: [QTC-DECK-025]
+- id: QISS-041
+  title: Lexilize ARP rules that the decompiled Java does not fully support (agent check 2026-11-26)
+  primary: DOC_INCOMPLETE
+  secondary: [REQUIREMENT_DEFECT]
+  severity: S2
+  priority: P1
+  confidence: CONFIRMED
+  requirements: []
+  screens: [SCR-C-LEARN, SCR-C-REVIEW, SCR-C-SETTINGS-REVIEW]
+  objects: [OBJ-STUDY-SESSION, OBJ-CARD]
+  tasks: []
+  test_cases: []
+  steps_to_reproduce: ["Results in docs/qa/lexilize-parity/verification/learn-and-games.yaml and srs-and-modes.yaml (two Sonnet agents, owner request)"]
+  expected: Every ARP rule used as an expected result says what Lexilize's code does.
+  actual: "PARTIAL (core right, a clause wrong): BR-PAIR-007 — in Learn, a mismatch adds an attempt only while the word's latest game id is below PAIR_IT, and a right match appends the next enabled game, not necessarily PAIR_IT (State.setResult, checked by hand). BR-WSEL-024 — the set is re-positioned whenever an unchecked record exists, not only with both done and unchecked words. BR-SRS-008 — in early repetition Repeat PairIt calls no setBoxResult and sets BY_REPEAT_MODE on a right match. BR-SRS-009 — the state is saved only when the game was not yet in the word's progress, not after every answer (GameBasePresenter.updateStatisticRecord, checked by hand). BR-SRS-029 — the 'no next box → max 1' branch is unreachable (Boxes.nextBox returns the box itself). DISPUTED, display only: BR-SRS-043 and BR-GSES-002 progress percentage — the decompiled expression is int/int; one agent reads integer division, the other says jadx drops float casts (PRESENTATION, not business)."
+  evidence: ["docs/qa/lexilize-parity/verification/learn-and-games.yaml", "docs/qa/lexilize-parity/verification/srs-and-modes.yaml", "jadx-src com/lexilize/fc/statistic/sqlite/impl/State.java setResult", "jadx-src com/lexilize/fc/game/learn/presenter/GameBasePresenter.java updateStatisticRecord", "jadx-src com/lexilize/fc/helpers/ActivityGameHelper.java (progress percentage)"]
+  impact: Tests written from the unfixed statements would expect the wrong attempt counts in Match and the wrong early-review flags.
+  scope: "All 360 rules now have a verdict (the 69 the agents left UNCHECKED were re-read in the lead session on 2026-11-26: 68 CONFIRMED, 1 NOT_CODE_VERIFIABLE). Not code-verifiable: BR-REVW-003, BR-TYPE-005 (ICU tables, see QISS-035), BR-GSES-002, BR-SRS-061, BR-GSCR-010. Many CONFIRMED entries note peripheral clauses (texts, layout attributes) that were not re-read; their findings say which."
+  root_cause: UNKNOWN
+  resolution: "Use the code reading (the PARTIAL findings) as the expected behaviour for those clauses; correct the ARP text in a separate change (ARP is read-only for QA). Check the 69 UNCHECKED rules when QBATCH-04/05/07 are designed."
+  owner_decision_needed: false
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-042
+  title: Only Recall and Fill can be switched off in Lexilize; StudyBloom lets any of the five games be switched off
+  primary: REQUIREMENT_DEFECT
+  secondary: [DOC_CONFLICT]
+  severity: S2
+  priority: P1
+  confidence: CONFIRMED
+  requirements: []
+  screens: [SCR-C-SETTINGS-LEARNING, SCR-C-LEARN]
+  objects: [OBJ-PREFERENCES, OBJ-STUDY-SESSION]
+  tasks: []
+  test_cases: []
+  steps_to_reproduce: []
+  expected: "FOLLOW_LEXILIZE — BR-GSCR-003 (confirmed in code: GameSettingsViewModel writes setGameEnabled only for CHECK_IT and TYPE_IT; res/xml/settings_game.xml has only the gameOptionCheckIt and gameOptionTypeIt switches): Review, Match and Guess are always on; the games table is read by Learn only (Repeat, Check, Simple, Auto play do not read it)."
+  actual: "business-rules §2.1 (marked L): 'Người dùng tắt được từng game (study_game_settings.is_enabled)' and (S) 'Phải luôn bật ít nhất 1 game'."
+  evidence: ["docs/product/business-rules.md §2.1", "apk/lexilize/reconstruction/feature-packets/FEAT-SETTINGS-GAME-SCREEN/rules.yaml BR-GSCR-003", "jadx-src com/lexilize/fc/app_settings/viewmodels/GameSettingsViewModel.java:282,302", "jadx-full resources res/xml/settings_game.xml"]
+  impact: A learner can skip Review, Match or Guess and reach box 1 with fewer games than Lexilize allows; the "at least one game" rule exists only because of this extra freedom.
+  scope: Learning settings (QBATCH-07), Learn new promotion to box 1 (QBATCH-04).
+  root_cause: UNKNOWN
+  resolution: FOLLOW_LEXILIZE — only Recall and Fill switchable; drop the S rule; correct the L marker of §2.1. Found by the lead's re-check of the 69 rules the agents had not checked.
+  owner_decision_needed: false
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []
+- id: QISS-043
+  title: End of a review round — Lexilize clears the round marks for both answers; StudyBloom only on "new round"
+  primary: REQUIREMENT_DEFECT
+  secondary: [DOC_INCOMPLETE]
+  severity: S2
+  priority: P1
+  confidence: CONFIRMED
+  requirements: []
+  screens: [SCR-C-REVIEW]
+  objects: [OBJ-STUDY-SESSION, OBJ-CARD]
+  tasks: []
+  test_cases: []
+  steps_to_reproduce: []
+  expected: "FOLLOW_LEXILIZE — BR-WSEL-020 (confirmed in code: GameBasePresenter askForNextRound handler calls clearCheckedByStatistic on the category tree for 'start again' AND for 'stop'): finishing a round and choosing Stop also clears the mode's marks, so the next session starts a fresh round; when every card is already done the dialog is raised as soon as the set is built."
+  actual: "business-rules §4: 'Hết vòng mà người dùng chọn vòng mới thì xoá mark của chế độ đó' — nothing for Stop / Xong, so a finished round stays finished until the learner explicitly starts a new one."
+  evidence: ["docs/product/business-rules.md §4 'Check mark'", "apk/lexilize/reconstruction/feature-packets/FEAT-GAME-WORD-SELECT/rules.yaml BR-WSEL-020", "jadx-src com/lexilize/fc/game/learn/presenter/GameBasePresenter.java:69-85"]
+  impact: After a finished Check / Early review / Single game round, StudyBloom reopens with "nothing to ask" where Lexilize starts the round again.
+  scope: Early review, Check, Single game (and Review mode marks) — QBATCH-05.
+  root_cause: UNKNOWN
+  resolution: FOLLOW_LEXILIZE; add the Stop behaviour to §4. Found by the lead's re-check.
+  owner_decision_needed: false
+  status: REPORTED
+  retest: NOT_RUN
+  regression_tests: []

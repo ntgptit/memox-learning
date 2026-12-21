@@ -1,0 +1,727 @@
+# StudyBloom implementation WBS. Schema and conventions: README.md.
+schema_version: 1
+program:
+  id: WBS
+  title: StudyBloom Core implementation
+  description: Build the 43 audited Lexilize Core features in StudyBloom (React + Vite + TypeScript, Supabase + PowerSync),
+    traced to the audited ARP as evidence of legacy behaviour. docs/plans/wbs.md keeps the milestone plan (M0..M6); this YAML is
+    the ARP-traced task breakdown.
+  arp_root: apk/lexilize/reconstruction
+  arp_baseline: apk/lexilize/reconstruction/baselines/lexilize-core-spec-v1.0.yaml
+repository_root: ../../..
+baseline:
+  branch: main
+  commit: 394c1acb
+  date: '2026-11-04'
+  note: Progress recorded on this date from the code and its tests. The SRS, study, study-round and statistics capabilities were re-checked against this code; the other capabilities were checked at cc180ed2. A task is VERIFIED_DONE only when every acceptance
+    criterion is implemented and asserted by a test; PARTIAL names what exists and what is missing.
+workstreams:
+- id: DB_CLOUD
+  code: DBC
+  title: PostgreSQL database
+  layer: supabase/migrations (PostgreSQL schema, constraints, indexes, seed) and the schema baseline document
+  paths: [supabase/migrations/**, supabase/tests/**, docs/architecture/database/**]
+  definition_of_done:
+  - Change is a new, forward-only migration in supabase/migrations/; applied migrations are never edited (AGENTS.md).
+  - docs/architecture/database/schema-baseline-22-tables.sql is updated in the same PR when the schema changes.
+  - A synced table change updates the publication, powersync/sync-rules.yaml and infrastructure/powersync/schema.ts together.
+  quality_gates: [pnpm-check, schema-parity-test]
+- id: DB_LOCAL
+  code: DBL
+  title: SQLite / PowerSync local database
+  layer: 'PowerSync SQLite: client schema (infrastructure/powersync/schema.ts) and the SQL statements of a feature (features/<feature>/data)'
+  paths:
+  - apps/web/src/infrastructure/powersync/**
+  - apps/web/src/features/*/data/**
+  - apps/web/src/app/data/**
+  - powersync/**
+  definition_of_done:
+  - SQL runs only in features/<feature>/data (AGENTS.md); statements use bound parameters, never interpolation.
+  - Statements are tested against the real PowerSync client schema (schema-parity.test.ts stays green).
+  quality_gates: [pnpm-check, schema-parity-test]
+- id: BACKEND
+  code: BE
+  title: Supabase server logic
+  layer: RLS, RPCs, triggers and server invariants in supabase/
+  paths: [supabase/**, docs/architecture/database/**]
+  definition_of_done:
+  - Least privilege kept; every new function revoked from public and granted explicitly.
+  - RLS verified for owner isolation, the invariant and its negative path.
+  quality_gates: [pnpm-check]
+- id: SYNC
+  code: SYN
+  title: PowerSync integration
+  layer: powersync/sync-rules.yaml, infrastructure/powersync (connector, upload plan, database), first-sync readiness
+  paths:
+  - powersync/**
+  - apps/web/src/infrastructure/powersync/**
+  - apps/web/src/infrastructure/supabase/**
+  - apps/web/src/features/sync/**
+  - apps/web/src/app/data/**
+  - apps/web/e2e/**
+  definition_of_done:
+  - Upload path classifies permanent and retryable failures; nothing dead-ends the queue.
+  - Offline-then-online and account isolation covered by tests.
+  quality_gates: [pnpm-check, e2e]
+- id: DOMAIN
+  code: DOM
+  title: Business domain
+  layer: 'apps/web/src/features/<feature>/domain (pure TypeScript: types, rules, Zod schemas)'
+  paths: [apps/web/src/features/*/domain/**]
+  definition_of_done:
+  - 'Pure TypeScript: no React, PowerSync, Supabase or infrastructure import (AGENTS.md).'
+  - Every rule implemented cites its ARP BR id or business-rules.md section in a test name.
+  quality_gates: [pnpm-check]
+- id: DATA
+  code: DATA
+  title: Feature data layer
+  layer: apps/web/src/features/<feature>/data (repositories over PowerSync SQLite, row mapping, transactions)
+  paths:
+  - apps/web/src/features/*/data/**
+  - apps/web/src/features/*/domain/*-repository.ts
+  - apps/web/src/features/*/hooks/use-*-repository.ts
+  definition_of_done:
+  - data/ is the only layer that runs SQL; parent rows written before children in one local transaction.
+  - Repository tests run on SQLite against the real client schema.
+  quality_gates: [pnpm-check, schema-parity-test]
+- id: UI
+  code: UI
+  title: React presentation
+  layer: apps/web/src/features/<feature>/{components,ui,screens,hooks,stores}, routes and message ids
+  paths:
+  - apps/web/src/features/*/components/**
+  - apps/web/src/features/*/screens/**
+  - apps/web/src/features/*/ui/**
+  - apps/web/src/features/*/hooks/**
+  - apps/web/src/features/*/stores/**
+  - apps/web/src/routes/**
+  - apps/web/src/app/**
+  - apps/web/src/l10n/**
+  - apps/web/e2e/**
+  definition_of_done:
+  - Every state of the screen rendered and tested with renderWithIntl (loading, empty, error, content, submitting).
+  - Strings through useT() with ids in l10n/messages.ts (vi source, en complete); only theme.css tokens, no hardcoded colour,
+    radius or spacing.
+  - Sb* shared widgets reused before new components; light and dark at 360/768/1280px (design.md).
+  - Route changes regenerate app/routeTree.gen.ts (vite build) in the same commit.
+  quality_gates: [pnpm-check, pnpm-build, style-tokens-check, e2e]
+- id: COMMON
+  code: COM
+  title: Shared components and infrastructure
+  layer: apps/web/src/shared (ui Sb* widgets, hooks, lib, stores, styles), infrastructure adapters, test helpers
+  paths:
+  - apps/web/src/shared/**
+  - apps/web/src/infrastructure/**
+  - apps/web/src/l10n/**
+  - apps/web/tests/**
+  - apps/web/package.json
+  - docs/archive/design.md
+  - docs/product/project-brief.md
+  definition_of_done:
+  - At least one named feature consumer; shared/ never imports features/ (AGENTS.md).
+  - Shared widgets are Sb* in shared/ui/sb-*.tsx, exported through @/shared/ui and shown in /ui-kit.
+  quality_gates: [pnpm-check, style-tokens-check]
+- id: INTEGRATION
+  code: INT
+  title: Cross-feature integration
+  layer: apps/web/src/app (providers, layout, router), routes, cross-feature contracts, end-to-end journeys
+  paths:
+  - apps/web/src/app/**
+  - apps/web/src/main.tsx
+  - apps/web/src/routes/**
+  - apps/web/src/features/*/hooks/**
+  - apps/web/src/l10n/**
+  - apps/web/e2e/**
+  - apps/web/tests/**
+  - apps/web/src/features/tasks/**
+  - powersync/**
+  definition_of_done:
+  - Journey covered by a Playwright test (desktop and mobile projects) across the features involved.
+  - Navigation, Back behaviour and result refresh verified at 360px.
+  quality_gates: [pnpm-check, pnpm-build, e2e]
+- id: QA
+  code: QA
+  title: Verification and quality
+  layer: test suites, acceptance cases, architecture and security checks
+  paths: [apps/web/src/**, apps/web/e2e/**, apps/web/tests/**, supabase/tests/**, docs/implementation/**]
+  definition_of_done:
+  - Each acceptance case cites its ARP TC id; tests fail before and pass after.
+  - No mandatory check skipped or narrowed; checks that did not run are reported as not run.
+  quality_gates: [pnpm-check, e2e]
+- id: RELEASE
+  code: REL
+  title: Release and operations
+  layer: build, configuration, PWA/Capacitor, CI/CD, migration safety, smoke tests
+  paths:
+  - apps/web/android/**
+  - apps/web/ios/**
+  - apps/web/capacitor.config.ts
+  - apps/web/package.json
+  - apps/web/.env.example
+  - apps/web/vite.config.ts
+  - .github/**
+  - docs/implementation/**
+  - docs/runbooks/**
+  definition_of_done:
+  - Reproducible build from a clean checkout (pnpm install --frozen-lockfile && pnpm build).
+  - Smoke checklist executed on the target platform and its result recorded on the PR.
+  quality_gates: [pnpm-check, pnpm-build, e2e]
+quality_gates:
+- {id: pnpm-check, command: pnpm check, level: L2}
+- {id: pnpm-build, command: pnpm build, level: L2}
+- {id: e2e, command: pnpm e2e, level: L3}
+- id: schema-parity-test
+  command: pnpm --filter @studybloom/web exec vitest run src/infrastructure/powersync/schema-parity.test.ts
+  level: L2
+- {id: style-tokens-check, command: 'rg -n ''\[#|-\[\d+px\]'' apps/web/src', level: L1}
+capabilities:
+- id: WBS-FND
+  code: FND
+  title: Foundation and platform readiness
+  description: Schema, sync and local database readiness every capability builds on; the legacy database creation and upgrade
+    behaviour (FEAT-APP-DB-MIGRATION) mapped onto Supabase migrations and PowerSync.
+  features: [FEAT-APP-DB-MIGRATION]
+  source: tasks/foundation.yaml
+- id: WBS-LANG
+  code: LANG
+  title: Language catalogue and language pairs
+  description: Language catalogue, choosing native and learning languages, language pairs derived from root decks, current
+    pair and direction.
+  features: [FEAT-LANGUAGE-PAIRS]
+  source: tasks/language-pairs.yaml
+- id: WBS-DECK
+  code: DECK
+  title: Decks
+  description: Deck hierarchy and CRUD, the deck list and deck screen, search, sort, selection, copy/move/delete, predefined
+    decks and deck repair.
+  features:
+  - FEAT-CATEGORY-MANAGE
+  - FEAT-CATEGORY-BROWSE
+  - FEAT-CATEGORY-SCREEN
+  - FEAT-VOCAB-SEARCH
+  - FEAT-VOCAB-SORT
+  - FEAT-CATEGORY-SELECTION
+  - FEAT-CATEGORY-DATA-MANIPULATE
+  - FEAT-CATEGORY-PREDEFINED
+  - FEAT-CATEGORY-REPAIR
+  source: tasks/decks.yaml
+- id: WBS-CARD
+  code: CARD
+  title: Cards
+  description: Card editor, in-game quick edit, editor settings and card appearance.
+  features: [FEAT-WORD-EDIT, FEAT-WORD-EDIT-SETTINGS, FEAT-SETTINGS-WORD-APPEARANCE, FEAT-WORD-EDIT-IN-GAME]
+  source: tasks/cards.yaml
+- id: WBS-SRS
+  code: SRS
+  title: Spaced repetition
+  description: Leitner boxes, answer handling per mode, box configuration and the spaced-repetition reminder.
+  features: [FEAT-SRS-BOX, FEAT-SRS-BOX-ANSWER, FEAT-SRS-BOX-CONFIG, FEAT-SRS-REMINDER]
+  source: tasks/srs.yaml
+- id: WBS-STUDY
+  code: STUDY
+  title: Study session and modes
+  description: Word selection, the game session host, game settings, the Learn sequence, card actions and the Repeat, Check
+    and Simple modes.
+  features:
+  - FEAT-GAME-WORD-SELECT
+  - FEAT-GAME-SESSION
+  - FEAT-GAME-SETTINGS
+  - FEAT-SETTINGS-GAME-SCREEN
+  - FEAT-GAME-LEARN-SEQUENCE
+  - FEAT-GAME-CARD-ACTIONS
+  - FEAT-GAME-MODE-REPEAT
+  - FEAT-GAME-MODE-CHECK
+  - FEAT-GAME-MODE-SIMPLE
+  source: tasks/study.yaml
+- id: WBS-RND
+  code: RND
+  title: Study round kinds
+  description: The five round kinds played inside a study session (ReviewIt, PairIt, GuessIt, RecallIt, TypeIt).
+  features: [FEAT-GAME-REVIEWIT, FEAT-GAME-PAIRIT, FEAT-GAME-GUESSIT, FEAT-GAME-RECALLIT, FEAT-GAME-TYPEIT]
+  source: tasks/study-rounds.yaml
+- id: WBS-AUDIO
+  code: AUDIO
+  title: Speech, player and auto-play
+  description: Text-to-speech engine and voices, the background audio player with its screen, menu and re-entry, and the auto-play
+    mode.
+  features:
+  - FEAT-TTS-ENGINE
+  - FEAT-TTS-SETTINGS
+  - FEAT-PLAYER
+  - FEAT-PLAYER-SCREEN
+  - FEAT-PLAYER-MENU
+  - FEAT-PLAYER-REENTRY
+  - FEAT-GAME-AUTOPLAY
+  source: tasks/audio.yaml
+- id: WBS-STAT
+  code: STAT
+  title: Statistics
+  description: Per-day study statistics recorded by study and audio, and the statistics screen.
+  features: [FEAT-USER-STATISTICS, FEAT-STAT-SCREEN]
+  source: tasks/statistics.yaml
+- id: WBS-PREM
+  code: PREM
+  title: Entitlement and feature gates
+  description: Premium entitlement and the limits Core features consult; purchase itself is deferred (FEAT-PREMIUM-PURCHASE).
+  features: [FEAT-PREMIUM]
+  source: tasks/premium.yaml
+- id: WBS-INT
+  code: INT
+  title: Cross-feature integration
+  description: App shell, auth and account transitions, offline and online, result refresh and the Language pair → Deck →
+    Card → Study → SRS → Statistics journey.
+  features: []
+  source: tasks/integration.yaml
+- id: WBS-REL
+  code: REL
+  title: Release and operations
+  description: Build, configuration, migration safety, runtime diagnostics and release smoke testing.
+  features: []
+  source: tasks/release.yaml
+- id: WBS-EDU
+  code: EDU
+  title: Education Platform (teachers, classes, assignments, organisations)
+  description: Outside the audited Lexilize Core and without ARP trace (features stay empty). Business rules E1-E38 and AC-01..AC-50
+    in docs/product/features/edu-platform.md; milestone M11 in docs/plans/wbs.md; human overview, priorities and production gates in docs/plans/edu-wbs.md.
+  features: []
+  source: tasks/education.yaml
+- id: WBS-NTF
+  code: NTF
+  title: Notification inbox (events, inbox, settings, push later)
+  description: Outside the audited Lexilize Core and without ARP trace (features stay empty). Business rules N1-N14, NTF-01..13 and AC-N01..AC-N15
+    in docs/product/features/notifications.md; milestone M13 in docs/plans/wbs.md section 13. Events come from the Education and coin RPCs; reminders (local notifications) stay as they are.
+  features: []
+  source: tasks/notifications.yaml
+- id: WBS-SUP
+  code: SUP
+  title: Support chat (users and the support team)
+  description: Outside the audited Lexilize Core and without ARP trace (features stay empty). Business rules C1-C16, SUP-01..17 and AC-S01..AC-S13
+    in docs/product/features/support-chat.md; milestone M16 in docs/plans/wbs.md section 16. Users read through PowerSync and send by RPC online only;
+    admins use RPC plus Realtime Broadcast; push (FCM for Android, Web Push) is deferred to step C7.
+  features: []
+  source: tasks/support-chat.yaml
+- id: WBS-VIS
+  code: VIS
+  title: Visual meaning (icons, badges and colour by meaning)
+  description: Outside the audited Lexilize Core and without ARP trace (features stay empty). One shared meaning table for icon and tone,
+    named badge kinds and guards, so new screens get them by name. Findings and batches in docs/archive/work/visual-meaning/overview.md; milestone M14 in docs/plans/wbs.md section 14.
+  features: []
+  source: tasks/visual-meaning.yaml
+statuses:
+  VERIFIED_DONE: Implemented on main with commit and test evidence.
+  IMPLEMENTED_UNMERGED: Implemented in an open pull request; not on main.
+  PARTIAL: Some of the deliverables exist on main; the rest are still to do.
+  NOT_STARTED: No implementation exists.
+  BLOCKED: Cannot start until the blocking reason is removed (access, owner decision, upstream defect).
+  DEFERRED: Outside the mandatory Core implementation; kept for traceability.
+  REUSE_EXISTING: Satisfied by code already on main or by an installed package; nothing new to build.
+status_transitions:
+  NOT_STARTED: [PARTIAL, IMPLEMENTED_UNMERGED, BLOCKED, DEFERRED, REUSE_EXISTING]
+  PARTIAL: [IMPLEMENTED_UNMERGED, BLOCKED, VERIFIED_DONE]
+  IMPLEMENTED_UNMERGED: [VERIFIED_DONE, PARTIAL, NOT_STARTED, BLOCKED]
+  BLOCKED: [NOT_STARTED, PARTIAL, DEFERRED]
+  DEFERRED: [NOT_STARTED]
+  VERIFIED_DONE: [PARTIAL]
+  REUSE_EXISTING: [NOT_STARTED]
+external_dependencies:
+- id: EXT-SUPABASE-PROJECT
+  title: Access to the Supabase project (apply migrations, real auth schema)
+  status: available
+  ref: docs/plans/wbs.md
+- id: EXT-POWERSYNC-INSTANCE
+  title: A PowerSync instance connected to that project (wbs.md WP 1.1)
+  status: missing
+  ref: docs/runbooks/powersync-setup.md
+- id: EXT-ANDROID-DEVICE
+  title: An Android device or emulator for runtime, notification, TTS and media checks
+  status: missing
+  ref: docs/plans/wbs.md
+- id: EXT-IOS-DEVICE
+  title: An iPhone (or a Mac with Xcode and a simulator) for the iOS build, notification and native SQLite checks
+  status: missing
+  ref: docs/plans/reminder-wbs.md
+- id: EXT-SUPABASE-PG-CRON
+  title: The pg_cron extension enabled on the Supabase project (time-based notifications and purge jobs)
+  status: missing
+  ref: docs/product/features/notifications.md
+decisions:
+- id: MDEC-001
+  title: Behaviour authority for implementation PRs
+  status: decided
+  approved_by: owner (ntgptit)
+  approved_on: '2026-11-01'
+  question: AGENTS.md names docs/spec (F-/R-/AC codes) as the behaviour authority, but docs/spec, tools/spec and the ADRs
+    do not exist on main. Do implementation PRs trace to the audited ARP ids until docs/spec exists?
+  ruling: The audited ARP (UC, BR, TC) is the interim functional authority for Core implementation. The approved data model
+    and explicit owner decisions take precedence for target persistence and architecture. AGENTS.md records this temporary
+    exception. No duplicate functional specification is written only to unblock work; traceability keeps the ARP references
+    so a future docs/spec can map them.
+  impact: Every implementation task cites ARP ids; spec codes are added once docs/spec exists.
+- id: MDEC-002
+  title: Monetisation and premium limits in StudyBloom
+  status: decided
+  approved_by: owner (ntgptit)
+  approved_on: '2026-11-01'
+  question: Lexilize gates languages, sub-deck depth, quotas, timers and the background player behind premium. Purchase is
+    deferred. Does StudyBloom enforce any limit before purchase exists?
+  ruling: All StudyBloom V1 functionality is unlocked. Lexilize premium gates, quotas, advertisements and purchase dialogs
+    are not reproduced. Future monetisation stays possible, but no speculative entitlement framework is built; premium restriction
+    tasks with no remaining V1 behaviour are deferred.
+  impact: The premium gate tasks and the gate parts of other capabilities are deferred; structural limits that are not premium
+    (deck depth) stay.
+- id: MDEC-003
+  title: Local-only data on first sign-in
+  status: decided
+  approved_by: owner (ntgptit)
+  approved_on: '2026-11-01'
+  question: The local-only profile has its own database. When a user signs in for the first time, is local-only data copied
+    into the account, offered for copy, or left behind?
+  ruling: Offer an explicit, optional import when a local-only user first signs into a cloud account. Never silently merge,
+    overwrite or delete local data. The import is idempotent and recoverable, writes parents before children and handles duplicates;
+    local data is kept until the import and the required synchronisation checks succeed. No seamless guest-to-cloud conversion
+    is promised without the tested account-transition workflow.
+  impact: WBS-INT-INT-005 implements the offer and the import.
+- id: MDEC-004
+  title: Text-to-speech approach
+  status: open
+  question: Which text-to-speech approach does the client use (the Web Speech API, or a Capacitor plugin on devices), and
+    how are unavailable languages and voices handled?
+- id: MDEC-005
+  title: Background audio and media session
+  status: open
+  question: Which API provides background playback controls (the Media Session API) and what happens when the page is hidden
+    or the device is locked?
+- id: MDEC-006
+  title: Reminder delivery
+  status: decided
+  approved_by: owner (ntgptit)
+  approved_on: '2026-11-14'
+  question: How are review reminders delivered on web and on devices (the Notifications API with a service worker, or a Capacitor
+    local-notification plugin), and how are they rescheduled when study schedules change?
+  ruling: 'Reminders exist only in the Android/iOS app, through @capacitor/local-notifications; the web/PWA has none. The app
+    computes the plan in the foreground (pure reminderPlan) and hands it to the OS whenever it goes to the background, a
+    card is answered, a sync download lands, the setting or a box interval changes; it cancels pending reminders when it
+    returns to the foreground. No background task package and no exact-alarm permission. The user sets a notification window
+    (start and end time, default 08:00-21:00, device time zone, may cross midnight): a due instant outside the window is
+    deferred to the next window start and instants deferred together merge into one notification. Lexilize''s conditions
+    stay (new due cards since the last notification, 60 or 5 minute spacing, 22-day inactivity cut-off, per-root-deck content).
+    At most 48 notifications are scheduled. Accepted gap: a review on another device is reflected only when this app next
+    runs; server push is a later phase.'
+  impact: 'Plan: docs/plans/reminder-wbs.md. WBS-SRS-DOM-011, DATA-005, DATA-006, DATA-007, COM-001, UI-010, INT-003, QA-004, REL-001,
+    REL-002, WBS-FND-COM-011 and WBS-INT-INT-007 are rewritten for this mechanism; WBS-SRS-DOM-012 is DEFERRED (MDEC-014);
+    the native shell is WBS-REL-REL-007..010 (docs/plans/wbs.md 6.2). Business rule: business-rules.md section 6.'
+- id: MDEC-007
+  title: Charts on the statistics screen
+  status: open
+  question: Which chart library renders the statistics line and bar charts, styled from the theme tokens, with the calculations
+    kept apart from the presentation?
+- id: MDEC-008
+  title: Predefined deck library distribution
+  status: decided
+  approved_by: owner (ntgptit)
+  approved_on: '2026-11-01'
+  question: Does StudyBloom bundle its own template library, convert Lexilize's, or defer predefined decks?
+  ruling: Defer predefined deck content for V1. Lexilize's template database is not bundled, converted or redistributed without
+    verified usage rights; future predefined decks use content StudyBloom owns, creates or is licensed to distribute. Normal
+    deck CRUD is not blocked.
+  impact: The predefined-deck tasks are deferred; first run offers creating an own deck.
+- id: MDEC-009
+  title: How one feature consumes another feature's domain
+  status: decided
+  approved_by: owner (ntgptit)
+  approved_on: '2026-11-01'
+  question: the architecture tests fails any import from one apps/web/src folder into another. Ports bound in apps/web/src/app,
+    or an ADR allowing domain imports?
+  ruling: Preserve feature isolation. component-owned ports for genuine cross-feature dependencies, wired at the apps/web/src/app
+    composition boundary. No direct imports between features; the architecture tests is not relaxed. Ports and adapters only
+    for concrete cross-feature contracts; shared primitives only when justified and approved under the core/shared ownership
+    rules.
+  impact: WBS-INT-INT-010 establishes the pattern once; consumers declare only the ports they need.
+- id: MDEC-014
+  title: Feature architecture - direct imports, no ports layer
+  status: decided
+  approved_by: owner (ntgptit)
+  approved_on: '2026-11-07'
+  question: MDEC-009 required ports bound in apps/web/src/app between features. The code imports across features directly and no architecture test exists. Build the ports, controller/state and bindings layer, or keep the current architecture?
+  ruling: Keep the current architecture. Features import each other directly; no ports directory, bindings or controller/state objects are built. This supersedes MDEC-009. The port, binding, hook-composition and controller/state tasks are closed as not applicable (DEFERRED) when nothing exists, and recorded as accepted when the code already exists.
+  impact: 26 tasks become DEFERRED and 9 PARTIAL tasks are annotated; hard dependencies on them are removed from other tasks. WBS-INT-INT-010 and the architecture-test expectations of other tasks no longer apply.
+- id: MDEC-028
+  title: StudyBloom behaviour kept where it differs from the ARP
+  status: decided
+  approved_by: owner (ntgptit)
+  approved_on: '2026-11-07'
+  question: Where StudyBloom differs from the audited Lexilize behaviour on data and grading, keep StudyBloom or follow the ARP?
+  ruling: Keep StudyBloom for four rules - a card needs text on both sides (BR-WORD-02), the Fill answer check normalises NFC and folds case with diacritics (BUSINESS_RULES 3.5), a deck keeps the language order the user chose, and game preferences sync per account. No limit on sub-deck depth is added.
+  impact: WBS-CARD-DOM-001, WBS-RND-DOM-015, WBS-DECK-DOM-001, WBS-STUDY-DATA-002 and WBS-DECK-UI-021 are accepted deviations and leave the decision queue.
+- id: MDEC-029
+  title: ARP behaviour followed for forgetting a card and interval display
+  status: decided
+  approved_by: owner (ntgptit)
+  approved_on: '2026-11-07'
+  question: Which differences in scheduling follow the ARP?
+  ruling: Follow the ARP for two rules - forgetting a card gives the same result in every mode (Simple, Leitner and Blitz alike), and the interval editor rounds existing minutes as the audit records (50 to 0, 20 to 30, 15 to 15).
+  impact: WBS-STUDY-DOM-021 and WBS-SRS-DOM-010 are implemented in follow-up changes.
+- id: MDEC-027
+  title: Learn ladder skipping and the card menu on Match and Auto play are not built
+  status: decided
+  approved_by: owner (ntgptit)
+  approved_on: '2026-11-07'
+  question: Build rung skipping and the next-set outcome of the Learn ladder (TC-LSEQ-004..009), and the "Thẻ này" card menu on Match and Auto play?
+  ruling: No for both. Every card in a Learn window walks all enabled rungs, and the card menu stays on Learn and Review only (BUSINESS_RULES 2.4).
+  impact: WBS-STUDY-DOM-010 stays PARTIAL as an accepted deviation; no task is created for the card menu on Match or Auto play.
+- id: MDEC-030
+  title: Business coverage is enough; exact ARP parity is not required
+  status: decided
+  approved_by: owner (ntgptit)
+  approved_on: '2026-11-07'
+  question: Must a task match the ARP detail by detail (models, TC ids, layout) before it counts as done?
+  ruling: No. A task is acceptable when it reflects the business rules and the behaviour a user sees. Missing internal models, structure, test names by TC id and display details do not keep a task open. Genuinely missing user-facing features stay open.
+  impact: 78 PARTIAL or NOT_STARTED tasks of tiers A and B are recorded as accepted in docs/implementation/wbs/audit-accepted.md and leave the work queue; their YAML status is unchanged.
+- id: MDEC-031
+  title: No display-direction swap for the existing deck list
+  status: decided
+  approved_by: owner (ntgptit)
+  approved_on: '2026-11-07'
+  question: Should the deck list offer a global flip of the displayed language direction (Lexilize BR-LANG-030, UC-LANG-SWAP-DIRECTION)?
+  ruling: No. A deck keeps the direction it was created with and no screen flips it. The "swap the two languages" button on the create-deck form only chooses the pair before the deck exists and stays.
+  impact: WBS-LANG-DOM-004 and the swap-direction use cases are not built; the open question Q7 is closed.
+- id: MDEC-032
+  title: Default deck for adding cards from the home screen waits for the owner's deck
+  status: decided
+  approved_by: owner (ntgptit)
+  approved_on: '2026-11-07'
+  question: Which deck receives a card added from the home screen?
+  ruling: Deferred. The owner will supply the deck to use; nothing is built until then.
+  impact: Home add-card default deck stays NOT_STARTED and out of the work queue.
+- id: MDEC-033
+  title: Coins and premium plans before real payment
+  status: decided
+  approved_by: owner (ntgptit); remaining choices delegated to the agent
+  approved_on: '2026-11-14'
+  question: Real payment depends on national law, tax codes and invoices and is not built. Can learners still get premium,
+    and how is it granted safely?
+  ruling: 'Owner answered the plan, role, admin-right and stacking questions and delegated the rest (2026-11-14). Partly reopens MDEC-002. Build an internal coin wallet: only a super admin credits or debits coins (never their
+    own account, always with a reason, audited); admins manage premium plans priced in coins; a learner spends coins on a
+    plan that grants premium for a number of days or for life, and a timed plan bought while premium is active extends it.
+    The ledger is append-only, a balance never goes below zero and every change carries a request id so a retry never charges
+    twice. Premium is recorded and shown only: no feature is gated in V1 (MDEC-002 still holds for gates), nothing is synced
+    to devices, and the learner screens stay behind the feature.coins setting (off) until the owner opens them. Rules: docs/product/features/coins.md. Delegated choices: learners see a plan name built from its duration (the admin name is an internal label); no refund, cancellation or revocation.'
+  impact: 'New milestone M12 in docs/plans/wbs.md: database, admin screens, learner screens (mockup first). Premium gates, real
+    payment, refunds and device sync stay out of scope.'
+- id: MDEC-034
+  title: Advertising configured by admins
+  status: decided
+  approved_by: owner (ntgptit); remaining choices delegated to the agent
+  approved_on: '2026-11-14'
+  question: Learners without premium see ads. Which formats, where, when and to whom, and who controls it?
+  ruling: 'Owner answered on 2026-11-14 (all three formats per screen, set and changed by admins; premium never sees
+    ads) and delegated the rest. Replaces the "no advertisements" clause of MDEC-002; its "no feature gates" clause still holds. Banners, interstitials
+    at transitions between screens and rewarded ads the learner starts to earn coins. Placements are a fixed list in code,
+    one per screen and format; admins switch each on or off and set its schedule, the frequency per format and the new-account
+    grace period; publisher and ad unit ids live outside app_settings and only a super admin edits them; every
+    change is audited. Never during study, an exam, its result, sign-in, the admin site or a destructive confirmation. A banner
+    takes space only once loaded. Consent through a Google-certified CMP where required. Coins from a rewarded ad are credited
+    only after server-side verification (AdMob SSV), so rewarded and, by default, interstitial ads are for the Android and
+    iOS apps; the web starts with a feasibility check (AdSense approval behind sign-in, third-party script risk). Everything
+    ships off (ads.enabled) until the owner turns it on. Rules: docs/product/features/ads.md. Delegated choices: accounts with an admin, editor or super admin role never load ad scripts; only non-personalised ads; web ads only with Google scripts and a content security policy (ADV-45).'
+  impact: Milestone M12 in docs/plans/wbs.md gains the ads work packages; WBS-PREM-QA-002 no longer forbids advertisements; native
+    ads and verified rewards wait for Capacitor (WBS 6.2).
+- id: MDEC-010
+  title: Uploading a cleared check mark or completed game
+  status: decided
+  approved_by: owner (ntgptit)
+  approved_on: '2026-11-01'
+  question: A local delete of a progress-unit row uploads nothing, so cleared check marks would sync back. Upload the current
+    unit when a member is removed while the card exists?
+  ruling: A local removal of a check mark or completed game uploads the updated full card-progress unit while its card still
+    exists; every member change goes through save_card_progress, never independent row uploads. Card deletion stays with entity
+    deletion, tombstones and the server cascade. Local changes are atomic, uploads ordered, retries idempotent. The data-model
+    contract is amended first (WBS-FND-DBC-004). Last write wins stays a separately documented concurrency risk (MDEC-013);
+    this ruling does not resolve stale cross-device updates.
+  impact: WBS-FND-DBC-004 amends the contract before WBS-FND-SYN-002 implements it.
+- id: MDEC-011
+  title: Unicode normalisation and locale collation
+  status: open
+  question: Are Intl.Collator and String.prototype.normalize sufficient for collation and Unicode normalisation (TypeIt comparison,
+    search folding), or is a package needed?
+- id: MDEC-012
+  title: Keep the screen on during study
+  status: open
+  question: Is the Screen Wake Lock API used to keep the screen on during an active study session, and when is it released?
+- id: MDEC-013
+  title: Cross-device SRS conflict policy
+  status: decided
+  approved_by: owner (ntgptit), delegated
+  approved_on: '2026-11-01'
+  question: 'The server applies a card-progress unit last write wins in arrival order (data-model sync rule 4). An older offline
+    answer that arrives later overwrites a newer one; Lexilize kept the state with the newer last update (BR-SRS-047). Options:
+    keep arrival order and document the risk; compare last_answered_at in save_card_progress (newer answer wins, needs an
+    RPC and migration change); or merge per field. Which policy, with what migration impact?'
+  impact: Blocks the progress-unit upload path (WBS-FND-SYN-002) and the SRS sync work until ruled; no sync algorithm is changed
+    before.
+  ruling: 'Follow the audited ARP (owner delegation 2026-11-01: undecided questions follow the APK analysis, and only what
+    cannot be done is noted as an issue). As Lexilize keeps the state with the newer last update (BR-SRS-047), save_card_progress
+    applies a unit only when its last_answered_at is newer than or equal to the stored one; an older offline answer arriving
+    later is ignored. Needs a forward-only migration of the RPC and SQL tests; the data-model sync rule 4 is amended in the
+    same change.'
+- id: MDEC-015
+  title: Display direction is a preference of its own, per language pair
+  status: decided
+  approved_by: owner (ntgptit)
+  approved_on: '2026-11-03'
+  resolves: [FEAT-LANGUAGE-PAIRS/Q7]
+  question: 'FEAT-LANGUAGE-PAIRS/Q7 (ISS-0064): store the display direction as its own preference, kept for reversed pairs,
+    or reproduce Lexilize''s forced flag and its post-resume flip?'
+  ruling: 'Store the study direction as its own preference per language pair. The pair''s identity is independent of the direction:
+    swapping never changes the canonical pair ids and never creates a duplicate pair; the chosen direction is persisted and
+    restored after a restart; with no stored preference the default verified from Lexilize and the ARP applies. Reuse the
+    existing settings/preferences mechanism, no new store. Whether the preference syncs across devices is not decided here:
+    if the WBS has not settled it, record it as a dependency for the owner.'
+  impact: Unblocks WBS-LANG-DOM-004 and the direction readers (deck screen label, study, editor); ISS-0064 and the direction
+    part of ISS-0084.
+- id: MDEC-016
+  title: GuessIt ignores taps while locked; a round commits and advances at most once
+  status: decided
+  approved_by: owner (ntgptit)
+  approved_on: '2026-11-03'
+  resolves: [FEAT-GAME-GUESSIT/Q1, FEAT-GAME-LEARN-SEQUENCE/Q2]
+  question: 'FEAT-GAME-GUESSIT/Q1 and FEAT-GAME-LEARN-SEQUENCE/Q2 (ISS-0082, ISS-0111): reproduce Lexilize''s evaluated taps
+    during the wrong-tap and speech locks and its non-idempotent ladder advance, or enforce the lock and ignore stale requests?'
+  ruling: 'Option B for both: GuessIt ignores input while locked (the 700 ms wrong-tap lock and the speech wait); the Learn
+    ladder accepts a transition only from the round that is still current; each round commits its result and advances at most
+    once. Duplicate and stale events are stopped in the controller/domain, not only in the UI, and never by an arbitrary delay
+    or debounce. Valid answers and SRS progress are unchanged. Check every study mode that shares the round transition mechanism,
+    and record the deliberate difference from Lexilize in the ARP/WBS traceability.'
+  impact: Rulings for WBS-RND-DOM-011, WBS-RND-UI-008 and WBS-STUDY-DOM-010; regression tests for double and rapid taps, the
+    700 ms lock, a pending TTS, stale callbacks, concurrent transitions and Learn progression.
+- id: MDEC-017
+  title: An empty study session closes with an explanatory toast
+  status: decided
+  approved_by: owner (ntgptit)
+  approved_on: '2026-11-03'
+  resolves: [FEAT-GAME-SESSION/Q4]
+  question: 'FEAT-GAME-SESSION/Q4 (ISS-0112): close an empty session silently, close it with a toast, or show an empty-state
+    screen?'
+  ruling: Check the eligible cards before the session starts; with none, return to the previous screen and show one short
+    toast naming the actual cause, through the existing toast, localization and shared components (no hard-coded colours or
+    bespoke UI). No separate empty-state screen. No study history, SRS or completion statistics are written, and navigation
+    and the toast are never duplicated. Applies to every study mode. This is StudyBloom's deliberate UX choice where Lexilize's
+    behaviour is undetermined; the card eligibility rules do not change.
+  impact: Supersedes the 2026-11-02 delegation ruling (silent close) on WBS-STUDY-UI-012; regression tests for an empty deck,
+    no due cards, all cards excluded, repeated navigation, a valid session and no unintended data mutation.
+- id: MDEC-021
+  title: Data is kept only for signed-in users; the app does not recover a guest's data
+  status: decided
+  approved_by: owner (ntgptit)
+  approved_on: '2026-11-03'
+  question: 'Today the app runs without an account (the local-only profile, user id `local`); its rows never reach the server.
+    The rule that every business table reaches Supabase requires it. Options: (a) require an account before any business data
+    is written; (b) keep an unsynced local profile and adopt its rows into the account at first sign-in (needs an adoption
+    path, since owner_id differs); (c) keep it unsynced and document it as the one exception.'
+  ruling: A user who wants their data kept must sign in. The app may still be used without an account, but a guest's data
+    stays on the device only, is never uploaded, and the app takes no responsibility for recovering it (reinstall, lost device,
+    cleared storage). The guest profile is the one exception to the every-table-syncs rule, and the client says so to the
+    user. Carrying a guest's rows into an account at first sign-in is not part of this ruling; it would need a decision of
+    its own.
+  impact: The client keeps an unsynced guest database next to the per-account ones; the auth flow follows the sync inventory.
+- id: MDEC-023
+  title: react-intl with typed message ids, and date-fns, for the React client
+  status: decided
+  approved_by: owner (ntgptit)
+  approved_on: '2026-11-03'
+  question: Which localization library (English and Vietnamese now, Korean later; the message catalogue messages are ICU;
+    no user-visible text in code) and which date and time library (UTC storage, the local calendar day of sync rule 6, SRS
+    intervals) for the React client?
+  ruling: 'react-intl (FormatJS), and it must be TypeScript: message ids are typed from the English catalogue so an unknown
+    id and a catalogue missing a key are compile errors. date-fns for date and time.'
+  impact: The client uses both libraries; the message catalogue keeps its plural check and the version gate records.
+- id: MDEC-025
+  title: Visual and accessibility testing of the client
+  status: decided
+  approved_by: owner (ntgptit)
+  approved_on: '2026-11-03'
+  question: Which tools render each component and screen state at 360x800, light and dark, compare it with a committed reference,
+    and check accessibility? Options were Playwright screenshots with axe-core, Vitest browser mode with toMatchScreenshot,
+    or Storybook with its test runner.
+  ruling: 'Vitest with React Testing Library for unit tests and component logic. Playwright for the visual references and
+    end-to-end flows, with @axe-core/playwright checking accessibility against WCAG 2.2 AA wherever a rule can be checked
+    automatically. The reference viewport is 360x800 in light and dark, with further responsive sizes added where a layout
+    changes. Screenshots are deterministic: fonts, browser, animations, test data and the capture environment are fixed. A
+    reference is updated only for an approved UI change. Tests run by the scope a change reaches, never the full suite without
+    need. No Storybook for now. Behaviour a browser test cannot cover is tested in the Android WebView on a device. The configuration
+    stays simple, with little boilerplate and a short run time.'
+  impact: Every component and screen task uses this test approach; the Android WebView checks cover what a browser test cannot.
+- id: MDEC-026
+  title: Libraries for dialogs, bottom sheets, toasts and text-to-speech
+  status: decided
+  approved_by: owner (ntgptit)
+  approved_on: '2026-11-03'
+  question: Which libraries back the dialogs, the bottom sheet, the toast host and the speak button? Candidates were sonner,
+    vaul, a Base UI dialog styled as a sheet, and a Capacitor text-to-speech plugin.
+  ruling: Everything from the Base UI already installed, through the shadcn/ui components, so no new UI dependency. Base UI
+    Dialog (and Alert Dialog) for confirmations and alerts. Base UI Drawer for bottom sheets, never a dialog dressed as one,
+    using its swipe-to-dismiss, snap points and virtual keyboard handling where needed. Base UI Toast for toasts (success,
+    error, warning, loading, promise, action, swipe to dismiss), with createToastManager() for calls from outside a component;
+    toasts distinguish saved locally, waiting to sync and synced to the server. No sonner (it would duplicate Base UI Toast)
+    and no vaul (Base UI Drawer covers it and vaul is not actively maintained). Text-to-speech through @capacitor-community/text-to-speech
+    (8.0.2, compatible with Capacitor 8) behind one service, checked on Android, iOS and the web for Korean and English, offline
+    voice availability, autoplay, stop and the app lifecycle. The shared components are thin wrappers that reuse StudyBloom's
+    tokens and light and dark themes; nothing a library already does is rebuilt, and no separate UI or toast framework is
+    created. The drawer and the toasts are checked in the Android WebView (keyboard, safe area, Back, nested scroll, swipe
+    gestures, accessibility).
+  impact: The dialog, drawer, toast and speak-button tasks use these libraries; the toasts name the sync state of a write.
+issue_categories:
+- {id: requirement-gap, group: analysis, title: Requirement gap or ambiguity}
+- id: spec-conflict
+  group: analysis
+  title: Conflict between the ARP and the approved StudyBloom model
+- {id: decision-needed, group: analysis, title: Needs an owner decision}
+- {id: legacy-quirk, group: analysis, title: Lexilize quirk to reproduce or drop}
+- {id: ux-flow, group: design, title: UX flow or interaction}
+- {id: visual-design, group: design, title: Visual design or design tokens}
+- {id: accessibility, group: design, title: Accessibility}
+- {id: architecture, group: design, title: Architecture or layering}
+- {id: api-contract, group: design, title: RPC, port or sync contract: null}
+- {id: schema, group: data, title: Database schema or constraint}
+- {id: data-contract, group: data, title: Data-model wording or field semantics}
+- {id: migration, group: data, title: Data or schema migration}
+- {id: sync-conflict, group: data, title: Sync ordering or conflict}
+- {id: implementation, group: coding, title: Implementation defect or missing piece}
+- {id: dependency, group: coding, title: Package or dependency}
+- {id: platform, group: coding, title: Android or iOS platform behaviour}
+- {id: performance, group: coding, title: Performance}
+- {id: security, group: coding, title: Security or privacy}
+- {id: localization, group: coding, title: Localization}
+- {id: refactor, group: coding, title: Refactor or technical debt}
+- {id: unit-test, group: test, title: Unit or domain test}
+- {id: component-test, group: test, title: Component test}
+- {id: visual-test, group: test, title: Visual reference test}
+- {id: integration-test, group: test, title: Integration or journey test}
+- {id: device-test, group: test, title: Check on a real device}
+- {id: test-data, group: test, title: Test fixtures or data}
+- {id: build, group: release, title: Build, signing or CI: null}
+- {id: deployment, group: release, title: Deployment or environment access}
+- {id: documentation, group: docs, title: Documentation}
+issue_layers:
+- {id: frontend, title: Frontend (React presentation)}
+- {id: domain, title: Domain logic}
+- {id: client-data, title: Client data (repositories, local SQLite): null}
+- {id: sync, title: Sync (PowerSync upload and streams)}
+- {id: backend, title: Backend (Supabase RLS, RPC: null, triggers): null}
+- {id: database, title: Database (PostgreSQL schema)}
+- {id: platform, title: Platform (Android, iOS: null, plugins): null}
+- {id: infrastructure, title: Infrastructure (build, CI: null, release): null}
+- {id: cross-cutting, title: Cross-cutting (several layers)}
+issue_statuses:
+  NOT_STARTED: Recorded; nobody works on it yet.
+  IN_PROGRESS: Being worked on.
+  COMPLETED: Resolved; the resolution says how and where.
+  LIMITATION: Accepted as a known limitation; the resolution says what remains.
+  CANCELLED: Not an issue or no longer relevant; the resolution says why.
+issue_status_transitions:
+  NOT_STARTED: [IN_PROGRESS, COMPLETED, LIMITATION, CANCELLED]
+  IN_PROGRESS: [NOT_STARTED, COMPLETED, LIMITATION, CANCELLED]
+  COMPLETED: [IN_PROGRESS]
+  LIMITATION: [IN_PROGRESS, COMPLETED]
+  CANCELLED: [NOT_STARTED]
+missing_documents: []

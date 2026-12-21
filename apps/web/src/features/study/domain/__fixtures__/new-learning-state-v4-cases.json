@@ -1,0 +1,2107 @@
+[
+  {
+    "name": "full valid snapshot",
+    "valid": true,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "match",
+      "position": 1,
+      "pending": {
+        "cardId": "33333333-3333-4333-8333-333333333332",
+        "revealed": false,
+        "answer": null
+      },
+      "results": {
+        "review": {
+          "33333333-3333-4333-8333-333333333331": "correct",
+          "33333333-3333-4333-8333-333333333332": "wrong"
+        }
+      },
+      "replayQueue": [],
+      "replaying": false,
+      "learned": []
+    }
+  },
+  {
+    "name": "fresh session, no pending, empty results",
+    "valid": true,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "review",
+      "position": 0,
+      "pending": null,
+      "results": {},
+      "replayQueue": [],
+      "replaying": false,
+      "learned": []
+    }
+  },
+  {
+    "name": "pending without answer key",
+    "valid": true,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "match",
+      "position": 1,
+      "pending": {
+        "cardId": "33333333-3333-4333-8333-333333333332",
+        "revealed": true
+      },
+      "results": {
+        "review": {
+          "33333333-3333-4333-8333-333333333331": "correct",
+          "33333333-3333-4333-8333-333333333332": "wrong"
+        }
+      },
+      "replayQueue": [],
+      "replaying": false,
+      "learned": []
+    }
+  },
+  {
+    "name": "pending with text answer",
+    "valid": true,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "match",
+      "position": 1,
+      "pending": {
+        "cardId": "33333333-3333-4333-8333-333333333332",
+        "revealed": true,
+        "answer": "thịnh vượng"
+      },
+      "results": {
+        "review": {
+          "33333333-3333-4333-8333-333333333331": "correct",
+          "33333333-3333-4333-8333-333333333332": "wrong"
+        }
+      },
+      "replayQueue": [],
+      "replaying": false,
+      "learned": []
+    }
+  },
+  {
+    "name": "uppercase uuid accepted",
+    "valid": true,
+    "state": {
+      "deckId": "ABCDEF12-ABCD-4ABC-8ABC-ABCDEF123456",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "match",
+      "position": 1,
+      "pending": {
+        "cardId": "33333333-3333-4333-8333-333333333332",
+        "revealed": false,
+        "answer": null
+      },
+      "results": {
+        "review": {
+          "33333333-3333-4333-8333-333333333331": "correct",
+          "33333333-3333-4333-8333-333333333332": "wrong"
+        }
+      },
+      "replayQueue": [],
+      "replaying": false,
+      "learned": []
+    }
+  },
+  {
+    "name": "missing deckId",
+    "valid": false,
+    "state": {
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "match",
+      "position": 1,
+      "pending": {
+        "cardId": "33333333-3333-4333-8333-333333333332",
+        "revealed": false,
+        "answer": null
+      },
+      "results": {
+        "review": {
+          "33333333-3333-4333-8333-333333333331": "correct",
+          "33333333-3333-4333-8333-333333333332": "wrong"
+        }
+      },
+      "replayQueue": [],
+      "replaying": false,
+      "learned": []
+    }
+  },
+  {
+    "name": "deckId not a uuid",
+    "valid": false,
+    "state": {
+      "deckId": "deck-1",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "match",
+      "position": 1,
+      "pending": {
+        "cardId": "33333333-3333-4333-8333-333333333332",
+        "revealed": false,
+        "answer": null
+      },
+      "results": {
+        "review": {
+          "33333333-3333-4333-8333-333333333331": "correct",
+          "33333333-3333-4333-8333-333333333332": "wrong"
+        }
+      },
+      "replayQueue": [],
+      "replaying": false,
+      "learned": []
+    }
+  },
+  {
+    "name": "empty queue",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "match",
+      "position": 0,
+      "pending": null,
+      "results": {
+        "review": {
+          "33333333-3333-4333-8333-333333333331": "correct",
+          "33333333-3333-4333-8333-333333333332": "wrong"
+        }
+      },
+      "replayQueue": [],
+      "replaying": false,
+      "learned": []
+    }
+  },
+  {
+    "name": "duplicate card in queue",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333331"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "match",
+      "position": 1,
+      "pending": {
+        "cardId": "33333333-3333-4333-8333-333333333331",
+        "revealed": false
+      },
+      "results": {
+        "review": {
+          "33333333-3333-4333-8333-333333333331": "correct",
+          "33333333-3333-4333-8333-333333333332": "wrong"
+        }
+      },
+      "replayQueue": [],
+      "replaying": false,
+      "learned": []
+    }
+  },
+  {
+    "name": "queue item not a uuid",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        42
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "match",
+      "position": 1,
+      "pending": {
+        "cardId": "33333333-3333-4333-8333-333333333332",
+        "revealed": false,
+        "answer": null
+      },
+      "results": {
+        "review": {
+          "33333333-3333-4333-8333-333333333331": "correct",
+          "33333333-3333-4333-8333-333333333332": "wrong"
+        }
+      },
+      "replayQueue": [],
+      "replaying": false,
+      "learned": []
+    }
+  },
+  {
+    "name": "unknown step",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "dance",
+      "position": 1,
+      "pending": {
+        "cardId": "33333333-3333-4333-8333-333333333332",
+        "revealed": false,
+        "answer": null
+      },
+      "results": {
+        "review": {
+          "33333333-3333-4333-8333-333333333331": "correct",
+          "33333333-3333-4333-8333-333333333332": "wrong"
+        }
+      },
+      "replayQueue": [],
+      "replaying": false,
+      "learned": []
+    }
+  },
+  {
+    "name": "position out of range",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "match",
+      "position": 2,
+      "pending": null,
+      "results": {
+        "review": {
+          "33333333-3333-4333-8333-333333333331": "correct",
+          "33333333-3333-4333-8333-333333333332": "wrong"
+        }
+      },
+      "replayQueue": [],
+      "replaying": false,
+      "learned": []
+    }
+  },
+  {
+    "name": "negative position",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "match",
+      "position": -1,
+      "pending": null,
+      "results": {
+        "review": {
+          "33333333-3333-4333-8333-333333333331": "correct",
+          "33333333-3333-4333-8333-333333333332": "wrong"
+        }
+      },
+      "replayQueue": [],
+      "replaying": false,
+      "learned": []
+    }
+  },
+  {
+    "name": "fractional position",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "match",
+      "position": 0.5,
+      "pending": null,
+      "results": {
+        "review": {
+          "33333333-3333-4333-8333-333333333331": "correct",
+          "33333333-3333-4333-8333-333333333332": "wrong"
+        }
+      },
+      "replayQueue": [],
+      "replaying": false,
+      "learned": []
+    }
+  },
+  {
+    "name": "position as string",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "match",
+      "position": "1",
+      "pending": {
+        "cardId": "33333333-3333-4333-8333-333333333332",
+        "revealed": false,
+        "answer": null
+      },
+      "results": {
+        "review": {
+          "33333333-3333-4333-8333-333333333331": "correct",
+          "33333333-3333-4333-8333-333333333332": "wrong"
+        }
+      },
+      "replayQueue": [],
+      "replaying": false,
+      "learned": []
+    }
+  },
+  {
+    "name": "missing pending key",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "match",
+      "position": 1,
+      "results": {
+        "review": {
+          "33333333-3333-4333-8333-333333333331": "correct",
+          "33333333-3333-4333-8333-333333333332": "wrong"
+        }
+      },
+      "replayQueue": [],
+      "replaying": false,
+      "learned": []
+    }
+  },
+  {
+    "name": "pending for another card",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "match",
+      "position": 1,
+      "pending": {
+        "cardId": "33333333-3333-4333-8333-333333333331",
+        "revealed": false
+      },
+      "results": {
+        "review": {
+          "33333333-3333-4333-8333-333333333331": "correct",
+          "33333333-3333-4333-8333-333333333332": "wrong"
+        }
+      },
+      "replayQueue": [],
+      "replaying": false,
+      "learned": []
+    }
+  },
+  {
+    "name": "pending revealed not boolean",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "match",
+      "position": 1,
+      "pending": {
+        "cardId": "33333333-3333-4333-8333-333333333332",
+        "revealed": "yes"
+      },
+      "results": {
+        "review": {
+          "33333333-3333-4333-8333-333333333331": "correct",
+          "33333333-3333-4333-8333-333333333332": "wrong"
+        }
+      },
+      "replayQueue": [],
+      "replaying": false,
+      "learned": []
+    }
+  },
+  {
+    "name": "pending answer is a number",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "match",
+      "position": 1,
+      "pending": {
+        "cardId": "33333333-3333-4333-8333-333333333332",
+        "revealed": true,
+        "answer": 3
+      },
+      "results": {
+        "review": {
+          "33333333-3333-4333-8333-333333333331": "correct",
+          "33333333-3333-4333-8333-333333333332": "wrong"
+        }
+      },
+      "replayQueue": [],
+      "replaying": false,
+      "learned": []
+    }
+  },
+  {
+    "name": "results not an object",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "match",
+      "position": 1,
+      "pending": {
+        "cardId": "33333333-3333-4333-8333-333333333332",
+        "revealed": false,
+        "answer": null
+      },
+      "results": [],
+      "replayQueue": [],
+      "replaying": false,
+      "learned": []
+    }
+  },
+  {
+    "name": "results for unknown step",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "match",
+      "position": 1,
+      "pending": {
+        "cardId": "33333333-3333-4333-8333-333333333332",
+        "revealed": false,
+        "answer": null
+      },
+      "results": {
+        "dance": {
+          "33333333-3333-4333-8333-333333333331": "correct"
+        }
+      },
+      "replayQueue": [],
+      "replaying": false,
+      "learned": []
+    }
+  },
+  {
+    "name": "result outcome invalid",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "match",
+      "position": 1,
+      "pending": {
+        "cardId": "33333333-3333-4333-8333-333333333332",
+        "revealed": false,
+        "answer": null
+      },
+      "results": {
+        "review": {
+          "33333333-3333-4333-8333-333333333331": "maybe"
+        }
+      },
+      "replayQueue": [],
+      "replaying": false,
+      "learned": []
+    }
+  },
+  {
+    "name": "result key not a uuid",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "match",
+      "position": 1,
+      "pending": {
+        "cardId": "33333333-3333-4333-8333-333333333332",
+        "revealed": false,
+        "answer": null
+      },
+      "results": {
+        "review": {
+          "card-1": "correct"
+        }
+      },
+      "replayQueue": [],
+      "replaying": false,
+      "learned": []
+    }
+  },
+  {
+    "name": "state is an array",
+    "valid": false,
+    "state": []
+  },
+  {
+    "name": "replaying with pending for the head of the replay queue",
+    "valid": true,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332",
+        "33333333-3333-4333-8333-333333333333"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "guess",
+      "position": 2,
+      "replayQueue": [
+        "33333333-3333-4333-8333-333333333332",
+        "33333333-3333-4333-8333-333333333331"
+      ],
+      "replaying": true,
+      "pending": {
+        "cardId": "33333333-3333-4333-8333-333333333332",
+        "revealed": true,
+        "answer": "x"
+      },
+      "results": {
+        "guess": {
+          "33333333-3333-4333-8333-333333333331": "wrong",
+          "33333333-3333-4333-8333-333333333332": "wrong",
+          "33333333-3333-4333-8333-333333333333": "correct"
+        }
+      },
+      "learned": []
+    }
+  },
+  {
+    "name": "first pass with cards waiting for replay",
+    "valid": true,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332",
+        "33333333-3333-4333-8333-333333333333"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "guess",
+      "position": 2,
+      "replayQueue": [
+        "33333333-3333-4333-8333-333333333331"
+      ],
+      "replaying": false,
+      "pending": {
+        "cardId": "33333333-3333-4333-8333-333333333333",
+        "revealed": false
+      },
+      "results": {},
+      "learned": []
+    }
+  },
+  {
+    "name": "only some games enabled",
+    "valid": true,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332",
+        "33333333-3333-4333-8333-333333333333"
+      ],
+      "steps": [
+        "review",
+        "fill"
+      ],
+      "currentStep": "fill",
+      "position": 2,
+      "replayQueue": [],
+      "replaying": false,
+      "pending": null,
+      "results": {},
+      "learned": []
+    }
+  },
+  {
+    "name": "replaying with empty replay queue",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332",
+        "33333333-3333-4333-8333-333333333333"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "guess",
+      "position": 2,
+      "replayQueue": [],
+      "replaying": true,
+      "pending": null,
+      "results": {},
+      "learned": []
+    }
+  },
+  {
+    "name": "pending for queue position while replaying",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332",
+        "33333333-3333-4333-8333-333333333333"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "guess",
+      "position": 2,
+      "replayQueue": [
+        "33333333-3333-4333-8333-333333333331"
+      ],
+      "replaying": true,
+      "pending": {
+        "cardId": "33333333-3333-4333-8333-333333333333",
+        "revealed": false
+      },
+      "results": {},
+      "learned": []
+    }
+  },
+  {
+    "name": "replay card not in queue",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332",
+        "33333333-3333-4333-8333-333333333333"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "guess",
+      "position": 2,
+      "replayQueue": [
+        "33333333-3333-4333-8333-333333333339"
+      ],
+      "replaying": false,
+      "pending": null,
+      "results": {},
+      "learned": []
+    }
+  },
+  {
+    "name": "duplicate card in replay queue",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332",
+        "33333333-3333-4333-8333-333333333333"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "guess",
+      "position": 2,
+      "replayQueue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333331"
+      ],
+      "replaying": false,
+      "pending": null,
+      "results": {},
+      "learned": []
+    }
+  },
+  {
+    "name": "replay queue item not a uuid",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332",
+        "33333333-3333-4333-8333-333333333333"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "guess",
+      "position": 2,
+      "replayQueue": [
+        "nope"
+      ],
+      "replaying": false,
+      "pending": null,
+      "results": {},
+      "learned": []
+    }
+  },
+  {
+    "name": "replay queue missing",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332",
+        "33333333-3333-4333-8333-333333333333"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "guess",
+      "position": 2,
+      "replaying": false,
+      "pending": null,
+      "results": {},
+      "learned": []
+    }
+  },
+  {
+    "name": "replaying not boolean",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332",
+        "33333333-3333-4333-8333-333333333333"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "guess",
+      "position": 2,
+      "replayQueue": [],
+      "replaying": "yes",
+      "pending": null,
+      "results": {},
+      "learned": []
+    }
+  },
+  {
+    "name": "no steps enabled",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332",
+        "33333333-3333-4333-8333-333333333333"
+      ],
+      "steps": [],
+      "currentStep": "guess",
+      "position": 2,
+      "replayQueue": [],
+      "replaying": false,
+      "pending": null,
+      "results": {},
+      "learned": []
+    }
+  },
+  {
+    "name": "current step not enabled",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332",
+        "33333333-3333-4333-8333-333333333333"
+      ],
+      "steps": [
+        "review",
+        "match"
+      ],
+      "currentStep": "guess",
+      "position": 2,
+      "replayQueue": [],
+      "replaying": false,
+      "pending": null,
+      "results": {},
+      "learned": []
+    }
+  },
+  {
+    "name": "steps out of order",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332",
+        "33333333-3333-4333-8333-333333333333"
+      ],
+      "steps": [
+        "guess",
+        "review"
+      ],
+      "currentStep": "guess",
+      "position": 2,
+      "replayQueue": [],
+      "replaying": false,
+      "pending": null,
+      "results": {},
+      "learned": []
+    }
+  },
+  {
+    "name": "duplicate step",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332",
+        "33333333-3333-4333-8333-333333333333"
+      ],
+      "steps": [
+        "review",
+        "review",
+        "guess"
+      ],
+      "currentStep": "guess",
+      "position": 2,
+      "replayQueue": [],
+      "replaying": false,
+      "pending": null,
+      "results": {},
+      "learned": []
+    }
+  },
+  {
+    "name": "unknown step in steps",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332",
+        "33333333-3333-4333-8333-333333333333"
+      ],
+      "steps": [
+        "review",
+        "spell",
+        "guess"
+      ],
+      "currentStep": "guess",
+      "position": 2,
+      "replayQueue": [],
+      "replaying": false,
+      "pending": null,
+      "results": {},
+      "learned": []
+    }
+  },
+  {
+    "name": "root of a language pair",
+    "valid": true,
+    "state": {
+      "deckId": null,
+      "languagePair": {
+        "firstLanguageId": 3,
+        "secondLanguageId": 7
+      },
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "review",
+      "position": 0,
+      "pending": null,
+      "results": {},
+      "replayQueue": [],
+      "replaying": false,
+      "learned": []
+    }
+  },
+  {
+    "name": "root with the same language on both sides",
+    "valid": true,
+    "state": {
+      "deckId": null,
+      "languagePair": {
+        "firstLanguageId": 3,
+        "secondLanguageId": 3
+      },
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "review",
+      "position": 0,
+      "pending": null,
+      "results": {},
+      "replayQueue": [],
+      "replaying": false,
+      "learned": []
+    }
+  },
+  {
+    "name": "root without a language pair",
+    "valid": false,
+    "state": {
+      "deckId": null,
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "review",
+      "position": 0,
+      "pending": null,
+      "results": {},
+      "replayQueue": [],
+      "replaying": false,
+      "learned": []
+    }
+  },
+  {
+    "name": "deck with a language pair",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": {
+        "firstLanguageId": 3,
+        "secondLanguageId": 7
+      },
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "review",
+      "position": 0,
+      "pending": null,
+      "results": {},
+      "replayQueue": [],
+      "replaying": false,
+      "learned": []
+    }
+  },
+  {
+    "name": "languagePair key missing",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "review",
+      "position": 0,
+      "pending": null,
+      "results": {},
+      "replayQueue": [],
+      "replaying": false,
+      "learned": []
+    }
+  },
+  {
+    "name": "root with the deckId key missing",
+    "valid": false,
+    "state": {
+      "languagePair": {
+        "firstLanguageId": 3,
+        "secondLanguageId": 7
+      },
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "review",
+      "position": 0,
+      "pending": null,
+      "results": {},
+      "replayQueue": [],
+      "replaying": false,
+      "learned": []
+    }
+  },
+  {
+    "name": "language pair missing one side",
+    "valid": false,
+    "state": {
+      "deckId": null,
+      "languagePair": {
+        "firstLanguageId": 3
+      },
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "review",
+      "position": 0,
+      "pending": null,
+      "results": {},
+      "replayQueue": [],
+      "replaying": false,
+      "learned": []
+    }
+  },
+  {
+    "name": "language id zero",
+    "valid": false,
+    "state": {
+      "deckId": null,
+      "languagePair": {
+        "firstLanguageId": 0,
+        "secondLanguageId": 7
+      },
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "review",
+      "position": 0,
+      "pending": null,
+      "results": {},
+      "replayQueue": [],
+      "replaying": false,
+      "learned": []
+    }
+  },
+  {
+    "name": "language id negative",
+    "valid": false,
+    "state": {
+      "deckId": null,
+      "languagePair": {
+        "firstLanguageId": 3,
+        "secondLanguageId": -7
+      },
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "review",
+      "position": 0,
+      "pending": null,
+      "results": {},
+      "replayQueue": [],
+      "replaying": false,
+      "learned": []
+    }
+  },
+  {
+    "name": "language id not an integer",
+    "valid": false,
+    "state": {
+      "deckId": null,
+      "languagePair": {
+        "firstLanguageId": 3.5,
+        "secondLanguageId": 7
+      },
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "review",
+      "position": 0,
+      "pending": null,
+      "results": {},
+      "replayQueue": [],
+      "replaying": false,
+      "learned": []
+    }
+  },
+  {
+    "name": "language id as text",
+    "valid": false,
+    "state": {
+      "deckId": null,
+      "languagePair": {
+        "firstLanguageId": "3",
+        "secondLanguageId": 7
+      },
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "review",
+      "position": 0,
+      "pending": null,
+      "results": {},
+      "replayQueue": [],
+      "replaying": false,
+      "learned": []
+    }
+  },
+  {
+    "name": "language pair not an object",
+    "valid": false,
+    "state": {
+      "deckId": null,
+      "languagePair": [
+        3,
+        7
+      ],
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "review",
+      "position": 0,
+      "pending": null,
+      "results": {},
+      "replayQueue": [],
+      "replaying": false,
+      "learned": []
+    }
+  },
+  {
+    "name": "v4: one learned card at the last game",
+    "valid": true,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "fill",
+      "position": 1,
+      "replayQueue": [],
+      "replaying": false,
+      "pending": null,
+      "results": {
+        "fill": {
+          "33333333-3333-4333-8333-333333333331": "correct"
+        }
+      },
+      "learned": [
+        "33333333-3333-4333-8333-333333333331"
+      ]
+    }
+  },
+  {
+    "name": "v4: every card learned at the last game",
+    "valid": true,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "fill",
+      "position": 1,
+      "replayQueue": [],
+      "replaying": false,
+      "pending": null,
+      "results": {
+        "fill": {
+          "33333333-3333-4333-8333-333333333331": "correct"
+        }
+      },
+      "learned": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ]
+    }
+  },
+  {
+    "name": "v4: learned in the replay of the last game",
+    "valid": true,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "fill",
+      "position": 1,
+      "replayQueue": [
+        "33333333-3333-4333-8333-333333333331"
+      ],
+      "replaying": true,
+      "pending": null,
+      "results": {
+        "fill": {
+          "33333333-3333-4333-8333-333333333331": "correct"
+        }
+      },
+      "learned": [
+        "33333333-3333-4333-8333-333333333331"
+      ]
+    }
+  },
+  {
+    "name": "v4: learned uppercase uuid accepted",
+    "valid": true,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "fill",
+      "position": 1,
+      "replayQueue": [],
+      "replaying": false,
+      "pending": null,
+      "results": {
+        "fill": {
+          "33333333-3333-4333-8333-333333333331": "correct"
+        }
+      },
+      "learned": [
+        "33333333-3333-4333-8333-333333333331"
+      ]
+    }
+  },
+  {
+    "name": "v4: last game is not Fill when it is not enabled, learned allowed",
+    "valid": true,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall"
+      ],
+      "currentStep": "recall",
+      "position": 1,
+      "replayQueue": [],
+      "replaying": false,
+      "pending": null,
+      "results": {
+        "recall": {
+          "33333333-3333-4333-8333-333333333331": "correct"
+        }
+      },
+      "learned": [
+        "33333333-3333-4333-8333-333333333331"
+      ]
+    }
+  },
+  {
+    "name": "v4: only Review enabled, learned allowed",
+    "valid": true,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review"
+      ],
+      "currentStep": "review",
+      "position": 1,
+      "replayQueue": [],
+      "replaying": false,
+      "pending": null,
+      "results": {
+        "review": {
+          "33333333-3333-4333-8333-333333333331": "correct"
+        }
+      },
+      "learned": [
+        "33333333-3333-4333-8333-333333333331"
+      ]
+    }
+  },
+  {
+    "name": "v4: learned key missing",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "fill",
+      "position": 1,
+      "replayQueue": [],
+      "replaying": false,
+      "pending": null,
+      "results": {
+        "fill": {
+          "33333333-3333-4333-8333-333333333331": "correct"
+        }
+      }
+    }
+  },
+  {
+    "name": "v4: learned not an array",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "fill",
+      "position": 1,
+      "replayQueue": [],
+      "replaying": false,
+      "pending": null,
+      "results": {
+        "fill": {
+          "33333333-3333-4333-8333-333333333331": "correct"
+        }
+      },
+      "learned": "x"
+    }
+  },
+  {
+    "name": "v4: learned null",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "fill",
+      "position": 1,
+      "replayQueue": [],
+      "replaying": false,
+      "pending": null,
+      "results": {
+        "fill": {
+          "33333333-3333-4333-8333-333333333331": "correct"
+        }
+      },
+      "learned": null
+    }
+  },
+  {
+    "name": "v4: learned item not a uuid",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "fill",
+      "position": 1,
+      "replayQueue": [],
+      "replaying": false,
+      "pending": null,
+      "results": {
+        "fill": {
+          "33333333-3333-4333-8333-333333333331": "correct"
+        }
+      },
+      "learned": [
+        "nope"
+      ]
+    }
+  },
+  {
+    "name": "v4: learned item not a string",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "fill",
+      "position": 1,
+      "replayQueue": [],
+      "replaying": false,
+      "pending": null,
+      "results": {
+        "fill": {
+          "33333333-3333-4333-8333-333333333331": "correct"
+        }
+      },
+      "learned": [
+        1
+      ]
+    }
+  },
+  {
+    "name": "v4: learned card not in queue",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "fill",
+      "position": 1,
+      "replayQueue": [],
+      "replaying": false,
+      "pending": null,
+      "results": {
+        "fill": {
+          "33333333-3333-4333-8333-333333333331": "correct"
+        }
+      },
+      "learned": [
+        "33333333-3333-4333-8333-333333333399"
+      ]
+    }
+  },
+  {
+    "name": "v4: duplicate card in learned",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "fill",
+      "position": 1,
+      "replayQueue": [],
+      "replaying": false,
+      "pending": null,
+      "results": {
+        "fill": {
+          "33333333-3333-4333-8333-333333333331": "correct"
+        }
+      },
+      "learned": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333331"
+      ]
+    }
+  },
+  {
+    "name": "v4: learned while not at the last game",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "guess",
+      "position": 1,
+      "replayQueue": [],
+      "replaying": false,
+      "pending": null,
+      "results": {},
+      "learned": [
+        "33333333-3333-4333-8333-333333333331"
+      ]
+    }
+  },
+  {
+    "name": "v4: learned at Review of five games",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "review",
+      "position": 1,
+      "replayQueue": [],
+      "replaying": false,
+      "pending": null,
+      "results": {},
+      "learned": [
+        "33333333-3333-4333-8333-333333333331"
+      ]
+    }
+  },
+  {
+    "name": "v4: learned while at the game before the last",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall"
+      ],
+      "currentStep": "guess",
+      "position": 1,
+      "replayQueue": [],
+      "replaying": false,
+      "pending": null,
+      "results": {},
+      "learned": [
+        "33333333-3333-4333-8333-333333333331"
+      ]
+    }
+  },
+  {
+    "name": "v4: empty learned while not at the last game",
+    "valid": true,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": null,
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "guess",
+      "position": 1,
+      "replayQueue": [],
+      "replaying": false,
+      "pending": null,
+      "results": {},
+      "learned": []
+    }
+  },
+  {
+    "name": "v4: root of a language pair with learned",
+    "valid": true,
+    "state": {
+      "deckId": null,
+      "languagePair": {
+        "firstLanguageId": 1,
+        "secondLanguageId": 2
+      },
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "fill",
+      "position": 1,
+      "replayQueue": [],
+      "replaying": false,
+      "pending": null,
+      "results": {
+        "fill": {
+          "33333333-3333-4333-8333-333333333331": "correct"
+        }
+      },
+      "learned": [
+        "33333333-3333-4333-8333-333333333331"
+      ]
+    }
+  },
+  {
+    "name": "v4: deck with a language pair",
+    "valid": false,
+    "state": {
+      "deckId": "11111111-1111-4111-8111-111111111111",
+      "languagePair": {
+        "firstLanguageId": 1,
+        "secondLanguageId": 2
+      },
+      "queue": [
+        "33333333-3333-4333-8333-333333333331",
+        "33333333-3333-4333-8333-333333333332"
+      ],
+      "steps": [
+        "review",
+        "match",
+        "guess",
+        "recall",
+        "fill"
+      ],
+      "currentStep": "fill",
+      "position": 1,
+      "replayQueue": [],
+      "replaying": false,
+      "pending": null,
+      "results": {
+        "fill": {
+          "33333333-3333-4333-8333-333333333331": "correct"
+        }
+      },
+      "learned": [
+        "33333333-3333-4333-8333-333333333331"
+      ]
+    }
+  }
+]

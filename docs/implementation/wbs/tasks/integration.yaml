@@ -1,0 +1,670 @@
+# StudyBloom implementation WBS. Schema and conventions: README.md.
+schema_version: 1
+capability: WBS-INT
+packages:
+- id: WBS-INT-INT-P01
+  title: App shell and composition
+  description: The StudyBloom shell replacing the Lexilize drawer and per-account hook composition.
+- id: WBS-INT-INT-P02
+  title: Account, session and connectivity transitions
+  description: Sign-in, sign-out, account switch, local-only data on first sign-in, offline and pending-sync presentation.
+- id: WBS-INT-INT-P03
+  title: Cross-feature entry points and refresh contracts
+  description: Notification re-entry, study results flowing back to deck screens, first-run journey.
+- id: WBS-INT-QA-P01
+  title: End-to-end journeys
+  description: Integration tests of the audited cross-feature handoffs H01-H16 on the StudyBloom stack.
+- id: WBS-INT-QA-P02
+  title: Non-functional verification
+  description: Accessibility, performance and security checks across the Core journey.
+tasks:
+- id: WBS-INT-INT-001
+  package: WBS-INT-INT-P01
+  title: App shell navigation for the StudyBloom main sections
+  description: 'Lexilize''s main screen hosts a navigation drawer (deck list, dictionary, statistics, settings, player). StudyBloom
+    replaces it with the shell the approved design specifies (design.md): main sections as TanStack Router routes, a a layout
+    route if the design uses bottom navigation, typed path constants, and Back behaviour that leaves the app only from the
+    home section. Today the router has only the ui-kit routes.'
+  workstream: INTEGRATION
+  features: [FEAT-CATEGORY-BROWSE]
+  trace:
+    usecases: [UC-CATB-MAIN-DRAWER]
+    specs: [apps/web/src/app/router.ts]
+  objective: Every Core section is reachable from the shell with correct Back behaviour on Android.
+  scope:
+    in: [Shell route and section routes, Path constants, Redirect kept optional for sign-in, Router tests]
+    out: [Section screens themselves (each capability), Deep links from notifications (WBS-INT-INT-007)]
+  deliverables: [Shell in apps/web/src/routes, router and navigation tests]
+  files: [apps/web/src/routes/, apps/web/src/app/app-shell.test.ts]
+  touches: [apps/web/src/app/router.ts, apps/web/src/app/app-router.test.ts, apps/web/src/l10n/messages.ts]
+  reuse: [go_router a layout route, page scaffold]
+  depends_on: [WBS-FND-COM-007]
+  parallel: {eligible: false, note: Owns app-router.ts structure; capability route additions follow it.}
+  priority: P0
+  complexity: M
+  acceptance:
+  - Each section opens from the shell
+  - System Back on a section root returns to home
+  - then leaves the app
+  - Shell renders at 360px in light and dark
+  test_scenarios:
+  - kind: positive
+    scenario: Tapping Statistics shows the statistics route and keeps the deck list state on return.
+  - {kind: negative, scenario: An unknown path shows the not-found route, not a crash.: null}
+  - {kind: edge, scenario: Rotating the device keeps the selected section.}
+  status: PARTIAL
+  decisions:
+  - ref: MDEC-001
+    blocking: false
+    note: Navigation structure comes from design.md
+    not Lexilize's drawer.: null
+  notes: 'Progress 2026-11-04: Shell widget exists and tested; only ui-kit routes use it, main sections not routed.'
+  evidence:
+  - {kind: file, ref: apps/web/src/shared/ui/sb-app-shell.tsx, note: responsive shell with navigation}
+  - {kind: test, ref: apps/web/src/shared/ui/sb-shell-widgets.test.tsx, note: shell nav tests}
+- id: WBS-INT-INT-002
+  package: WBS-INT-INT-P01
+  title: Per-account composition of feature repositories and setups
+  description: 'Feature repositories are created from the open AccountDatabase; local catalogue setup and local-only defaults
+    run once per database (account_database_setups in PR #30). As capabilities land, each registers its repository hook and
+    setup here, so an account switch rebuilds every repository on the new database.'
+  workstream: INTEGRATION
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    usecases: [UC-DBM-OPEN-MAIN-DB, UC-DBM-LOAD-WORKING-SET]
+  objective: Every repository hook depends on the current account database and nothing else.
+  scope:
+    in:
+    - Setup list composition
+    - Repository hook pattern check across features
+    - Test that an account switch rebuilds repositories
+    out: [Individual repository implementations]
+  deliverables: [Composition test across registered features]
+  files: [apps/web/src/app/data/account-composition.test.ts]
+  touches: [apps/web/src/app/data/account-database-setups.ts]
+  depends_on: [WBS-FND-DBL-002, WBS-FND-DBL-003]
+  parallel: {eligible: false, note: Shared composition file.}
+  priority: P1
+  complexity: S
+  acceptance: [Switching account disposes repositories bound to the old database]
+  test_scenarios:
+  - {kind: positive, scenario: Deck repository of account B never returns account A's decks.}
+  - {kind: edge, scenario: A pending close of the old database completes before the new one opens.}
+  status: DEFERRED
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: DEFERRED, date: '2026-11-07', ref: MDEC-014}
+  notes: "Closed as not applicable (owner decision MDEC-014, 2026-11-07): features keep importing each other directly; no ports, bindings or controller/state layer is built. Earlier note: none"
+- id: WBS-INT-INT-003
+  package: WBS-INT-INT-P01
+  title: Remove the Tasks technical demo
+  description: 'AGENTS.md: the Tasks demo (apps/web/src/features/tasks, supabase/demo, powersync/demo, taskSyncedTable) is
+    removed when the first StudyBloom feature replaces it. Once the deck list is the home route, delete the demo, its table,
+    stream, tests and message ids.'
+  workstream: INTEGRATION
+  features: [FEAT-CATEGORY-BROWSE]
+  trace:
+    usecases: [UC-CATB-MAIN-BOOT]
+  objective: No demo code, table, stream or route remains.
+  scope:
+    in: [Delete demo feature, demo SQL and stream, Remove taskSyncedTable from synced tables, Update tests]
+    out: [Any StudyBloom feature change]
+  deliverables: [Demo removed with green gate]
+  files: [apps/web/src/features/tasks/screens/tasks-screen.tsx]
+  touches:
+  - apps/web/src/app/data/synced-tables.ts
+  - apps/web/src/app/router.ts
+  - apps/web/src/app/data/synced-tables.test.ts
+  depends_on: [WBS-DECK-UI-001, WBS-INT-INT-001]
+  parallel: {eligible: false, note: Edits synced tables and router.}
+  priority: P1
+  complexity: S
+  acceptance: [rg finds no reference to the tasks feature, schema-parity.test.ts passes without the demo table]
+  test_scenarios:
+  - {kind: positive, scenario: App starts on the deck list.}
+  - {kind: negative, scenario: An old route /tasks resolves to not-found.}
+  status: DEFERRED
+  notes: 'Not applicable: this repository has no Tasks technical demo to remove.'
+- id: WBS-INT-INT-004
+  package: WBS-INT-INT-P02
+  title: Sign-out and account switch across Core screens
+  description: Each account has its own database; sign-out and switching account must close study sessions, the player, pending
+    dialogs and reminders bound to the old account, then rebuild screens on the new database, without leaking rows or pending
+    uploads between accounts.
+  workstream: INTEGRATION
+  features: [FEAT-GAME-SESSION, FEAT-PLAYER]
+  trace:
+    usecases: [UC-GSES-CLOSE-SIGNAL, UC-PLYR-SERVICE-CLOSE]
+  objective: After a switch, no screen, service or notification shows the previous account's data.
+  scope:
+    in:
+    - Sign-out hook stopping session
+    - player and reminder
+    - Navigation reset to home
+    - Tests with two accounts
+    out: [Local-only data carry-over (WBS-INT-INT-005)]
+  deliverables: [Account transition coordinator and tests]
+  files: [apps/web/src/app/account-switch.test.ts]
+  touches: [apps/web/src/infrastructure/supabase/sign-out-service.ts]
+  depends_on: []
+  soft_depends_on: [WBS-STUDY-UI-001, WBS-AUDIO-DATA-001]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance: [Signing out during a study session ends it without writing to the next account]
+  test_scenarios:
+  - {kind: positive, scenario: Switch from A to B shows B's decks only.}
+  - {kind: negative, scenario: A progress write in flight for A is not applied to B's database.}
+  - {kind: edge, scenario: Player running for A stops on sign-out.}
+  status: PARTIAL
+  notes: "Audit 2026-11-06 (commit 17da4c1f): sync-lifecycle closes the database on session loss, wipes it on sign-out and when another account signs in (tests); no handling that ends an open study session or notifications."
+  evidence:
+  - {kind: file, ref: "apps/web/src/infrastructure/powersync/sync-lifecycle.ts", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/infrastructure/powersync/sync-lifecycle.test.ts", note: "test file [PASSED]"}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+- id: WBS-INT-INT-005
+  package: WBS-INT-INT-P02
+  title: Local-only data on first sign-in
+  description: The local-only profile has its own database. Whether its decks, cards, progress and statistics are copied into
+    a new or existing account on first sign-in, offered, or left behind is owner decision MDEC-003.
+  workstream: INTEGRATION
+  features: [FEAT-CATEGORY-MANAGE, FEAT-USER-STATISTICS]
+  trace:
+    usecases: [UC-CATM-CREATE-PERSIST, UC-USTAT-LOAD-ROWS]
+  objective: First sign-in follows the owner's ruling without data loss or duplication.
+  scope:
+    in: [The ruled behaviour, its confirmation UI and tests]
+    out: [Merging two cloud accounts]
+  deliverables: [Transition implementation and tests per the ruling]
+  files: [apps/web/src/app/local-only-sign-in.test.ts]
+  depends_on: [WBS-INT-INT-004]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: L
+  acceptance: [Ruled behaviour implemented; re-running sign-in does not duplicate data]
+  test_scenarios:
+  - {kind: positive, scenario: Local-only decks appear in the account after the accepted copy.}
+  - {kind: negative, scenario: Cancelling leaves both databases unchanged.}
+  status: NOT_STARTED
+  decisions:
+  - {ref: MDEC-003, blocking: true, note: Copy, offer or leave behind.: null}
+  notes: 'MDEC-003 (2026-11-01): explicit optional import offer on first cloud sign-in; idempotent, recoverable, parents first,
+    duplicates handled; local data kept until import and sync checks succeed.'
+- id: WBS-INT-INT-006
+  package: WBS-INT-INT-P02
+  title: Offline, pending-sync and first-sync states across the shell
+  description: Show sync state where the design places it (SbSyncStatusIndicator, sync badge) and gate study entry points
+    on first complete sync (WBS-FND-SYN-003), so offline use is explicit and a fresh device never studies unseeded boxes.
+  workstream: INTEGRATION
+  features: [FEAT-GAME-SESSION]
+  trace:
+    usecases: [UC-GSES-OPEN-SESSION]
+  objective: Users see offline and pending state; study waits for first sync on a new cloud device.
+  scope:
+    in: [Shell sync indicator, Study entry gating, Tests for offline and first-sync states]
+    out: [Per-row pending badges inside feature lists (each capability)]
+  deliverables: [Shell sync presentation and gating tests]
+  files: [apps/web/src/app/sync-states.test.ts]
+  touches: [apps/web/src/routes/]
+  reuse: [SbSyncStatusIndicator, sync badge, useSyncSnapshot]
+  depends_on: [WBS-INT-INT-001, WBS-FND-SYN-003]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance: [Offline shows the offline state, Fresh cloud device shows waiting for first sync on study entry]
+  test_scenarios:
+  - {kind: positive, scenario: After first sync the study entry is enabled.}
+  - {kind: negative, scenario: Offline fresh install cannot start study and explains why.}
+  status: PARTIAL
+  notes: 'Progress 2026-11-04: Components/snapshot exist and tested; not wired across the shell.'
+  evidence:
+  - {kind: file, ref: apps/web/src/shared/ui/sb-sync-status-indicator.tsx, note: status indicator}
+  - {kind: file, ref: apps/web/src/shared/hooks/use-online-status.ts, note: online hook}
+  - {kind: file, ref: apps/web/src/infrastructure/powersync/sync-snapshot.ts, note: sync snapshot}
+- id: WBS-INT-INT-007
+  package: WBS-INT-INT-P03
+  title: Notification re-entry routes (reminder and player)
+  description: 'A spaced-repetition reminder tap (payload {kind: srs-reminder}, MDEC-006 2026-11-14) opens Today (/study),
+    where due repetition starts (UC-SRS-DUE-REMINDER, UC-SREM-NOTIFY-TAP); a player notification tap reopens the running
+    player (UC-PREN-NOTIFICATION-TAP). Both work from a cold start and from the background, with correct Back, through the
+    Capacitor app lifecycle of WBS-REL-REL-009.'
+  workstream: INTEGRATION
+  features: [FEAT-SRS-REMINDER, FEAT-PLAYER-REENTRY]
+  trace:
+    usecases: [UC-SREM-NOTIFY-TAP, UC-PREN-NOTIFICATION-TAP, UC-SRS-DUE-REMINDER]
+    specs: [docs/plans/reminder-wbs.md]
+  objective: Notification taps land on the right screen from cold start and from background.
+  scope:
+    in: [Route parsing for notification payloads, Cold-start handling, Back returns to home]
+    out: [Scheduling and posting notifications (WBS-SRS, WBS-AUDIO)]
+  deliverables: [Routes and tests]
+  files: [apps/web/src/app/notification-routes.test.ts]
+  touches: [apps/web/src/app/router.ts]
+  depends_on: [WBS-INT-INT-001, WBS-REL-REL-009]
+  soft_depends_on: [WBS-STUDY-UI-001]
+  parallel: {eligible: false, note: Edits app-router.ts.}
+  priority: P2
+  complexity: M
+  acceptance: [A reminder payload opens Today, Player payload opens the player screen]
+  test_scenarios:
+  - kind: positive
+    scenario: Cold start with a reminder payload shows Today; Back leaves the app as from the home screen.
+  - {kind: negative, scenario: An unknown payload or one for a signed-out session opens the normal start route.}
+  status: PARTIAL
+  notes: '2026-11-14: followNotificationTaps (app/routing/native-navigation.ts), registered at start-up by
+    installNativeNavigation: a tap with {kind: srs-reminder} opens /study (Trang chủ, formerly Today); the plugin retains
+    a cold-start tap until this listener consumes it; unknown payloads open nothing; signed out, the route guard sends to
+    sign-in. Back after a cold start leaves the app (nothing below /study in the history). Missing: the player payload
+    (no player package yet, MDEC-005) and a device run.'
+  evidence:
+  - {kind: file, ref: apps/web/src/app/routing/native-navigation.ts, note: reminder tap opens Trang chủ}
+  - {kind: test, ref: apps/web/src/app/routing/native-navigation.test.tsx, note: 'reminder tap, unknown payload, unsubscribe'}
+  decisions:
+  - {ref: MDEC-005, blocking: false, note: Player notification payload format depends on the package.}
+  - {ref: MDEC-006, blocking: false, note: 'Decided 2026-11-14: payload {kind: srs-reminder}, opens Today.'}
+- id: WBS-INT-INT-008
+  package: WBS-INT-INT-P03
+  title: Study results refresh deck, card and statistics screens reactively
+  description: Lexilize sets result codes and flags when a game closes so the main and category screens recompute progress
+    (H09, BR-CATB-005/018/019, BR-CATS-013/015). StudyBloom screens read one reactive owner over repository watch streams,
+    so returning from study must show updated progress without manual flags. Verify across features and remove any per-screen
+    refresh workaround.
+  workstream: INTEGRATION
+  features: [FEAT-CATEGORY-BROWSE, FEAT-CATEGORY-SCREEN, FEAT-GAME-SESSION]
+  trace:
+    usecases: [UC-CATB-MAIN-RESULTS, UC-CATS-RESULTS, UC-CATB-MAIN-REFRESH]
+    questions: [FEAT-GAME-CARD-ACTIONS/Q7]
+  objective: Progress shown on deck screens is current immediately after a session ends.
+  scope:
+    in:
+    - Widget test across deck list
+    - study host and back
+    - Audit that no screen keeps a second mutable copy
+    out: [Progress calculation (WBS-SRS-DOM-001)]
+  deliverables: [Cross-feature refresh test]
+  files: [apps/web/src/app/study-result-refresh.test.ts]
+  depends_on: [WBS-DECK-UI-001, WBS-STUDY-UI-001, WBS-SRS-DATA-002]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance: [Answering a card and closing the session updates the deck's progress on the list]
+  test_scenarios:
+  - {kind: positive, scenario: Learn one card; deck list progress increases on return.}
+  - {kind: edge, scenario: Hiding a card inside a game removes it from the deck count on return.}
+  status: PARTIAL
+  notes: "Audit 2026-11-06 (commit 17da4c1f): Deck summaries are live reads, so list progress changes after answers without manual refresh; no test names the 'answer then close session' journey for the list."
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/catalogue/data/deck-list-reader.ts", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/features/decks/screens/deck-screens.integration.test.tsx", note: "lists root decks, unfolds sub-decks and follows new data live [PASSED]"}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+- id: WBS-INT-INT-009
+  package: WBS-INT-INT-P03
+  title: First-run journey
+  description: Lexilize's first run chooses native and learning languages, creates the first pair (root deck) and offers predefined
+    decks (UC-LANG-FIRST-RUN, UC-PRED-FIRSTRUN-OFFER). Wire the capability screens into one first-run flow that is shown once
+    per account database.
+  workstream: INTEGRATION
+  features: [FEAT-LANGUAGE-PAIRS, FEAT-CATEGORY-PREDEFINED]
+  trace:
+    usecases: [UC-LANG-FIRST-RUN, UC-PRED-FIRSTRUN-OFFER]
+  objective: A new user reaches a usable deck list in one guided flow.
+  scope:
+    in: [First-run gate, flow order and completion flag, tests]
+    out: [Language chooser and predefined loading internals (WBS-LANG, WBS-DECK)]
+  deliverables: [First-run routing and tests]
+  files: [apps/web/src/app/first-run.test.ts]
+  touches: [apps/web/src/app/router.ts]
+  depends_on: [WBS-INT-INT-001, WBS-LANG-DATA-002]
+  soft_depends_on: [WBS-DECK-UI-001]
+  parallel: {eligible: false, note: Edits app-router.ts.}
+  priority: P1
+  complexity: M
+  acceptance:
+  - First launch shows the language step
+  - Completing it shows the deck list with the new pair
+  - Second launch skips it
+  test_scenarios:
+  - {kind: positive, scenario: New account completes first run and lands on the deck list.}
+  - {kind: negative, scenario: Back during first run does not leave a half-created pair.}
+  - kind: edge
+    scenario: An account that already has decks on another device skips first run after sync.
+  status: NOT_STARTED
+- id: WBS-INT-INT-010
+  package: WBS-INT-INT-P01
+  title: Cross-feature contract pattern (ports bound in apps/web/src/app)
+  description: 'the architecture tests forbids one feature importing another, yet study consumes the SRS answer engine and
+    the statistics recorder, cards read decks and languages, audio and premium are called from several features. Implement
+    the owner''s ruling (MDEC-009) once: by default each consumer declares a small port in its own domain (for example StudyProgressPort
+    in study/domain) and apps/web/src/app binds it to the hook feature''s implementation through a React override in the composition
+    root, so no feature imports another and the architecture test stays unchanged.'
+  workstream: INTEGRATION
+  features: [FEAT-GAME-SESSION, FEAT-SRS-BOX-ANSWER]
+  trace:
+    usecases: [UC-SRS-LEARN-ANSWER, UC-GSES-OPEN-SESSION]
+    specs: [AGENTS.md]
+  objective: Cross-feature calls go through declared ports bound in apps/web/src/app, with the architecture test green.
+  scope:
+    in:
+    - Port convention documented in the composition root
+    - Binding hooks in apps/web/src/app
+    - A test that every port has exactly one binding
+    out:
+    - The ports' business content (each consuming capability)
+    - Relaxing the architecture test without an ADR
+  deliverables: [Binding module in apps/web/src/app and its test, Convention note in the PR]
+  files: [apps/web/src/app/data/feature-bindings.ts, apps/web/src/app/data/feature-bindings.test.ts]
+  touches: [apps/web/src/app/app.ts]
+  depends_on: []
+  parallel:
+    eligible: false
+    note: Composition root is shared; establish before the first cross-feature call lands.
+  priority: P0
+  complexity: S
+  acceptance:
+  - the architecture tests passes with study calling SRS through a port
+  - Each declared port has one binding in apps/web/src/app
+  test_scenarios:
+  - kind: positive
+    scenario: Study session records an answer through StudyProgressPort bound to the SRS repository.
+  - kind: negative
+    scenario: A feature importing another feature's domain fails the architecture tests.
+  - {kind: edge, scenario: An unbound port fails the binding test with the port name.}
+  status: DEFERRED
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: DEFERRED, date: '2026-11-07', ref: MDEC-014}
+  decisions:
+  - ref: MDEC-009
+    blocking: true
+    note: Ports bound in apps/web/src/app (no rule change) versus an ADR allowing domain imports.
+  notes: "Closed as not applicable (owner decision MDEC-014, 2026-11-07): features keep importing each other directly; no ports, bindings or controller/state layer is built. Earlier note: MDEC-009 (2026-11-01): consumer-owned ports bound in apps/web/src/app; no cross-feature imports; the architecture tests unchanged; ports only for concrete contracts."
+- id: WBS-INT-QA-001
+  package: WBS-INT-QA-P01
+  title: Core journey Language pair → Deck → Card → Study → SRS → Statistics
+  description: 'The audited full journey (coverage/cross-feature-audit.md H01-H07, H12, H13) on the StudyBloom stack: create
+    a pair, a deck and cards, learn them, answer right and wrong, then check boxes, completed games, check marks, study-day
+    counters and the statistics screen. Runs as an integration test on a local-only profile.'
+  workstream: QA
+  features:
+  - FEAT-LANGUAGE-PAIRS
+  - FEAT-CATEGORY-MANAGE
+  - FEAT-WORD-EDIT
+  - FEAT-GAME-SESSION
+  - FEAT-SRS-BOX-ANSWER
+  - FEAT-USER-STATISTICS
+  - FEAT-STAT-SCREEN
+  trace:
+    usecases: [UC-LANG-ADD-PAIR, UC-CATM-CREATE-PERSIST, UC-SRS-LEARN-ANSWER, UC-USTAT-ANSWER-COUNT, UC-STSC-OPEN]
+  objective: The end-to-end journey passes and every handoff value matches the ARP contract.
+  scope:
+    in: [Integration test of the journey, Assertions on persisted rows at each handoff]
+    out: [Cloud sync (WBS-INT-QA-005)]
+  deliverables: [apps/web/e2e/core-journey.spec.ts]
+  files: [apps/web/e2e/core-journey.spec.ts]
+  depends_on:
+  - WBS-LANG-DATA-002
+  - WBS-DECK-UI-001
+  - WBS-CARD-UI-001
+  - WBS-STUDY-UI-001
+  - WBS-SRS-DATA-002
+  - WBS-STAT-DATA-001
+  parallel: {eligible: true}
+  priority: P0
+  complexity: L
+  acceptance:
+  - The journey passes on the reference rendering environment and on a device
+  - Each handoff assertion cites its H id
+  test_scenarios:
+  - kind: positive
+    scenario: Right answer in Learn moves the card up a box and counts one right answer for the pair.
+  - kind: negative
+    scenario: Wrong answer applies the box's wrong-answer action and counts one wrong answer.
+  - {kind: edge, scenario: Session crossing local midnight writes two study days.}
+  status: PARTIAL
+  notes: "Audit 2026-11-06 (commit 17da4c1f): e2e/study-loop.spec.ts covers deck, cards, learning, resume, review and search; the language-pair step, statistics handoff and H-id citations are missing."
+  evidence:
+  - {kind: file, ref: "apps/web/e2e/study-loop.spec.ts", note: "implementation"}
+  - {kind: test, ref: "apps/web/e2e/study-loop.spec.ts", note: "test file [PASSED]"}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+- id: WBS-INT-QA-002
+  package: WBS-INT-QA-P01
+  title: Journey — copy and move decks keep progress, statistics keep counting
+  description: 'H15 and owner decision 9: copy/move clones progress and drops hidden status; moved cards'' past study-day
+    entries lose their link (card_id null) but stay counted.'
+  workstream: QA
+  features: [FEAT-CATEGORY-DATA-MANIPULATE, FEAT-SRS-BOX, FEAT-USER-STATISTICS]
+  trace:
+    usecases: [UC-CDM-MOVE-CATEGORIES, UC-SRS-COPY-MOVE]
+  objective: Copy and move preserve learning state exactly as specified.
+  scope:
+    in: [Integration test across deck operations, SRS and statistics]
+    out: [Operation UI details (WBS-DECK)]
+  deliverables: [apps/web/e2e/deck-move-journey.spec.ts]
+  files: [apps/web/e2e/deck-move-journey.spec.ts]
+  depends_on: [WBS-SRS-DATA-002, WBS-STAT-DATA-001]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance: [Moved cards keep box and attempts, Past day counts are unchanged]
+  test_scenarios:
+  - {kind: positive, scenario: Move a learned deck; cards stay learned in the destination.}
+  - {kind: edge, scenario: Moving a hidden deck makes the copy visible (HIDED dropped).}
+  status: NOT_STARTED
+- id: WBS-INT-QA-003
+  package: WBS-INT-QA-P01
+  title: Journey — hidden decks and excluded cards across selection, reminders and statistics
+  description: 'H03 and H07: hidden and excluded states change which cards study modes, reminders and statistics see, and
+    statistics vocabulary totals deliberately include them (BR-STSC-005).'
+  workstream: QA
+  features: [FEAT-SRS-BOX, FEAT-GAME-WORD-SELECT, FEAT-STAT-SCREEN]
+  trace:
+    usecases: [UC-SRS-EXCLUDE-CATEGORY, UC-WSEL-SESSION-SET]
+    rules: [BR-STSC-005]
+  objective: Every consumer treats hidden and excluded cards as the ARP specifies.
+  scope:
+    in: [Integration test over a fixture with hidden and excluded cards]
+    out: [Changing any rule]
+  deliverables: [apps/web/e2e/visibility-journey.spec.ts]
+  files: [apps/web/e2e/visibility-journey.spec.ts]
+  depends_on: [WBS-STUDY-DOM-002, WBS-SRS-DATA-002, WBS-STAT-DATA-001]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance: [Learn never selects an excluded card, Statistics totals include hidden and excluded cards]
+  test_scenarios:
+  - {kind: positive, scenario: Excluded card is absent from the Learn window.}
+  - {kind: edge, scenario: Card excluded mid-session stays in the running set until the next build.}
+  status: NOT_STARTED
+- id: WBS-INT-QA-004
+  package: WBS-INT-QA-P01
+  title: Journey — editing, hiding and forgetting inside a game
+  description: 'H08: an edit, hide or forget made inside a game updates the running round and later vocabulary as the ARP
+    specifies (buffered edit target, refresh on Yes/No/X, none on system Back).'
+  workstream: QA
+  features: [FEAT-GAME-CARD-ACTIONS, FEAT-WORD-EDIT-IN-GAME]
+  trace:
+    usecases: [UC-CACT-REFRESH-AFTER-EDIT, UC-WEIG-CONFIRM-SAVE]
+  objective: In-game edits behave as specified or as the owner rules (CARD-ACTIONS Q6).
+  scope:
+    in: [Widget or integration test across the session host and the quick-edit dialog]
+    out: [Dialog internals (WBS-CARD)]
+  deliverables: [apps/web/e2e/in-game-edit-journey.spec.ts]
+  files: [apps/web/e2e/in-game-edit-journey.spec.ts]
+  depends_on: [WBS-STUDY-UI-001, WBS-CARD-UI-001]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: M
+  acceptance: [Saved edit shows in the running round and on the deck screen]
+  test_scenarios:
+  - kind: positive
+    scenario: Edit the shown card's translation and save; the round shows the new text.
+  - {kind: negative, scenario: System Back from the dialog discards the edit.}
+  status: NOT_STARTED
+  decisions:
+  - {ref: FEAT-GAME-CARD-ACTIONS/Q6, blocking: false, note: Which card a buffered edit targets.}
+- id: WBS-INT-QA-005
+  package: WBS-INT-QA-P01
+  title: Journey — offline study then reconnect uploads each progress unit once
+  description: Learn offline, reconnect, and verify one save_card_progress call per changed card, day rows uploaded once,
+    and a second device converging (with WBS-FND-SYN-004 for the live part).
+  workstream: QA
+  features: [FEAT-SRS-BOX-ANSWER, FEAT-USER-STATISTICS]
+  trace:
+    usecases: [UC-SRS-LEARN-ANSWER, UC-USTAT-ANSWER-COUNT]
+  objective: Offline learning reaches the server intact and idempotently.
+  scope:
+    in: [Integration test with a fake connector, Live two-device check delegated to WBS-FND-SYN-004]
+    out: [Server behaviour (verified in SQL tests)]
+  deliverables: [apps/web/e2e/offline-study-sync.spec.ts]
+  files: [apps/web/e2e/offline-study-sync.spec.ts]
+  depends_on: [WBS-FND-SYN-002, WBS-SRS-DATA-002, WBS-STAT-DATA-001]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance: [Ten answers on five cards upload five RPC calls]
+  test_scenarios:
+  - {kind: positive, scenario: Reconnect uploads queued units and day rows.}
+  - {kind: negative, scenario: Transient upload failure retries without duplicating day counters.}
+  status: NOT_STARTED
+- id: WBS-INT-QA-006
+  package: WBS-INT-QA-P01
+  title: Journey — speech settings and audio modes feed study, flags and statistics
+  description: 'H10 and H11: TTS settings reach study and audio speech; Player and AutoPlay set the auto_play check mark and
+    LEARNING day status without moving boxes; Player time is learning time, AutoPlay visible time repeating time.'
+  workstream: QA
+  features: [FEAT-TTS-SETTINGS, FEAT-PLAYER, FEAT-GAME-AUTOPLAY, FEAT-USER-STATISTICS]
+  trace:
+    usecases: [UC-USTAT-PLAYER-STATUS, UC-USTAT-AUTOPLAY-STATUS, UC-AUTO-SHOW]
+  objective: Audio modes write exactly the flags and statistics the ARP specifies.
+  scope:
+    in: [Integration test with a fake TTS engine]
+    out: [Real engine behaviour (device checks in WBS-AUDIO)]
+  deliverables: [apps/web/e2e/audio-journey.spec.ts]
+  files: [apps/web/e2e/audio-journey.spec.ts]
+  depends_on: [WBS-AUDIO-DATA-001, WBS-SRS-DATA-002, WBS-STAT-DATA-001]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: M
+  acceptance: [AutoPlay marks a card auto_play and keeps its box]
+  test_scenarios:
+  - {kind: positive, scenario: Player speaks three cards; three LEARNING day entries exist.}
+  - {kind: edge, scenario: A TTS error during AutoPlay follows the ruling of AUTOPLAY Q2.}
+  status: NOT_STARTED
+  decisions:
+  - {ref: FEAT-GAME-AUTOPLAY/Q2, blocking: false, note: Stall or skip on TTS error.}
+- id: WBS-INT-QA-007
+  package: WBS-INT-QA-P01
+  title: Journey — account isolation end to end
+  description: Two accounts on one device never see each other's decks, progress, statistics, reminders or pending uploads.
+  workstream: QA
+  features: [FEAT-CATEGORY-BROWSE, FEAT-USER-STATISTICS]
+  trace:
+    usecases: [UC-CATB-MAIN-LIST, UC-USTAT-LOAD-ROWS]
+  objective: Isolation holds across every Core surface.
+  scope:
+    in: [Integration test switching accounts mid-journey]
+    out: [Server RLS (SQL tests)]
+  deliverables: [apps/web/e2e/account-isolation.spec.ts]
+  files: [apps/web/e2e/account-isolation.spec.ts]
+  depends_on: [WBS-INT-INT-004]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance: [Account B's screens never show account A's rows]
+  test_scenarios:
+  - {kind: positive, scenario: B's deck list is empty after A created decks.}
+  - {kind: negative, scenario: A's pending uploads are not sent under B's token.}
+  status: NOT_STARTED
+- id: WBS-INT-QA-008
+  package: WBS-INT-QA-P02
+  title: Accessibility pass of the Core journey
+  description: Screen-reader labels, focus order, 48px targets, contrast in light and dark and keyboard insets across the
+    journey screens, at the default text scale on a 360px phone (PRODUCT.md environments).
+  workstream: QA
+  features: [FEAT-CATEGORY-BROWSE, FEAT-WORD-EDIT, FEAT-GAME-SESSION]
+  trace:
+    usecases: [UC-CATB-MAIN-LIST, UC-WEDT-INIT, UC-GSES-TOOLBAR]
+  objective: The journey is usable with TalkBack and meets the accessibility floor.
+  scope:
+    in: [Semantics tests per journey screen, A TalkBack run on a device]
+    out: [Visual polish (design review per screen)]
+  deliverables: [apps/web/src/app/accessibility-journey.test.ts and recorded device run]
+  files: [apps/web/src/app/accessibility-journey.test.ts]
+  depends_on: [WBS-INT-QA-001]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: M
+  acceptance: [Every interactive element has a label, No target below 48px]
+  test_scenarios:
+  - {kind: positive, scenario: TalkBack reads deck name and card count on the deck list.}
+  - {kind: negative, scenario: An icon-only button without a label fails the semantics test.}
+  status: PARTIAL
+  notes: "Audit 2026-11-06 (commit 17da4c1f): e2e/a11y.spec.ts scans the main screens with axe, but one case failed once in 4 runs (resume dialog contrast 4.49:1, flaky: most likely measured mid fade-in); no TalkBack pass and no 48px target check."
+  evidence:
+  - {kind: file, ref: "apps/web/e2e/a11y-learner.spec.ts", note: "implementation (split from e2e/a11y.spec.ts with a11y-public, a11y-editor, a11y-admin)"}
+  - {kind: test, ref: "apps/web/e2e/a11y-learner.spec.ts", note: "test file [FAILED]"}
+  - {kind: test, ref: "apps/web/e2e/a11y-editor.spec.ts", note: "split from e2e/a11y.spec.ts"}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+- id: WBS-INT-QA-009
+  package: WBS-INT-QA-P02
+  title: Performance on realistic volumes
+  description: Deck tree, deck screen and session start with 10 000 cards and 200 decks; frame build times and query times
+    measured, with the local indexes of WBS-FND-DBL-005.
+  workstream: QA
+  features: [FEAT-CATEGORY-BROWSE, FEAT-CATEGORY-SCREEN, FEAT-GAME-WORD-SELECT]
+  trace:
+    usecases: [UC-CATB-MAIN-LIST, UC-CATS-LIST, UC-WSEL-WINDOW-BUILD]
+  objective: Core screens stay responsive at realistic volume.
+  scope:
+    in: [Benchmarks with the large fixture, Recorded budgets]
+    out: [Server performance]
+  deliverables: [apps/web/e2e/performance.spec.ts with recorded results]
+  files: [apps/web/e2e/performance.spec.ts]
+  depends_on: [WBS-FND-DBL-005, WBS-FND-COM-008, WBS-DECK-UI-001]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: M
+  acceptance: [Deck list first frame under the recorded budget on a mid-range device]
+  test_scenarios:
+  - {kind: positive, scenario: Opening a 2 000-card deck lists the first page without jank.}
+  - {kind: edge, scenario: A deck tree 6 levels deep renders and folds smoothly.}
+  status: PARTIAL
+  notes: "Audit 2026-11-06 (commit 17da4c1f): e2e/deck-scroll.spec.ts measures open time and scroll frames of a 1,000-card deck; deck list first-frame and the Learn window build are not measured, and no mid-range device."
+  evidence:
+  - {kind: file, ref: "apps/web/e2e/deck-scroll.spec.ts", note: "implementation"}
+  - {kind: test, ref: "apps/web/e2e/deck-scroll.spec.ts", note: "test file [PASSED]"}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+- id: WBS-INT-QA-010
+  package: WBS-INT-QA-P02
+  title: Security review of the Core build
+  description: No credential in packaged SQL or assets, configuration only through environment variables, RLS and least privilege
+    unchanged, logs free of tokens and card content beyond debug level.
+  workstream: QA
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    specs: [AGENTS.md]
+  objective: The Core build passes the security checklist.
+  scope:
+    in: [Extend apps/web/tests/security, Review packaged assets, Log redaction check]
+    out: [Penetration testing of Supabase]
+  deliverables: [Security tests and checklist result]
+  files: [apps/web/tests/security/packaged-assets.test.ts]
+  depends_on: [WBS-INT-QA-001]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: S
+  acceptance: [No secret pattern in any packaged asset, Logs redact tokens]
+  test_scenarios:
+  - {kind: positive, scenario: Packaged SQL assets contain no key-like strings.}
+  - {kind: negative, scenario: A planted fake key in an asset fails the test.}
+  status: NOT_STARTED

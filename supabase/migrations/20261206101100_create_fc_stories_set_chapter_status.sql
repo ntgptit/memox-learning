@@ -1,0 +1,55 @@
+-- Publish, hide or (before the first publish) return a chapter to draft; true when this was its first publish (ST5, STY-02) (docs/product/features/stories.md, WBS 21.1).
+
+CREATE OR REPLACE FUNCTION public.fc_stories_set_chapter_status(p_id uuid, p_status text) RETURNS boolean
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+declare
+  v_chapter public.story_chapters;
+  v_asset uuid;
+begin
+  perform public.fc_accounts_assert_content_editor();
+  if p_status is null or p_status not in ('draft', 'published', 'hidden') then
+    raise exception 'unknown status %', p_status using errcode = '22023';
+  end if;
+  select c.* into v_chapter from public.story_chapters c join public.stories s on s.id = c.story_id
+  where c.id = p_id and c.deleted_at is null and s.deleted_at is null for update of c;
+  if not found then
+    raise exception 'unknown chapter' using errcode = '22023';
+  end if;
+  if v_chapter.status = p_status then
+    return false;
+  end if;
+  if p_status = 'draft' and v_chapter.first_published_at is not null then
+    raise exception 'a chapter learners have seen can be hidden, not turned back into a draft' using errcode = '23514';
+  end if;
+  if p_status = 'published' then
+    if not exists (select 1 from public.story_paragraphs p where p.chapter_id = p_id and p.deleted_at is null) then
+      raise exception 'a chapter needs at least one block to be published' using errcode = '23514';
+    end if;
+    for v_asset in select p.asset_id from public.story_paragraphs p where p.chapter_id = p_id and p.deleted_at is null and p.asset_id is not null loop
+      perform public.fc_stories_assert_story_image(v_asset, true);
+    end loop;
+  end if;
+  update public.story_chapters
+  set status = p_status, first_published_at = case when p_status = 'published' then coalesce(first_published_at, now()) else first_published_at end
+  where id = p_id;
+  perform public.fc_admin_write_audit('content.story_chapter_status_changed', 'story_chapter', p_id::text,
+    jsonb_build_object('status', v_chapter.status), jsonb_build_object('status', p_status));
+  -- True only on the first publish: the caller (and later the notification job, STY-45) tells readers about new chapters only once (STY-02).
+  return p_status = 'published' and v_chapter.first_published_at is null;
+end;
+$$;
+
+REVOKE ALL ON FUNCTION public.fc_stories_set_chapter_status(p_id uuid, p_status text) FROM PUBLIC, anon, authenticated;
+GRANT ALL ON FUNCTION public.fc_stories_set_chapter_status(p_id uuid, p_status text) TO authenticated;
+
+comment on function public.fc_stories_set_chapter_status(p_id uuid, p_status text) is '
+domain: stories
+primary_entity: story_chapter_status
+purpose: Publish, hide or (before the first publish) return a chapter to draft; true when this was its first publish (ST5, STY-02)
+reads: stories, story_chapters, story_paragraphs, media_assets
+writes: story_chapters, admin_audit_logs
+access: authenticated (content editor)
+sync_impact: global_story_catalogue, story_content
+';

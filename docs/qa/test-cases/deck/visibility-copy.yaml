@@ -1,0 +1,234 @@
+# Test cases: hide/show (QTS-DECK-006) and copy (QTS-DECK-007).
+schema_version: 1
+defaults:
+  module: MOD-DECK
+  objects: [OBJ-DECK]
+  use_cases: []
+  acceptance: []
+  actor: learner
+  level: FUNCTIONAL
+  environment: ["Phone 360×800 and desktop 1920×1080", "Online", "One device"]
+  automation_candidate: "YES"
+  automation_status: NOT_EVALUATED
+  spec_status: VERIFIED
+  design_status: READY_FOR_REVIEW
+  cleanup: ["Rebuild TD-DECK-01"]
+test_cases:
+- id: QTC-DECK-025
+  scenario: QTS-DECK-006
+  title: Hide a root deck with sub-decks — branch leaves list and totals; "show hidden" returns it in place; Show restores
+  objective: Hide/show of a whole branch.
+  screens: [SCR-C-DECK-LIST, SCR-C-DECK-MENU, SCR-C-DECK-LIST-DETAIL]
+  ui_objects: [ACT-C-DECK-LIST-DETAIL-MANAGE]
+  rules: [QREQ-DECK-011]
+  covers_clauses: [QREQ-DECK-011.a, QREQ-DECK-011.d, QREQ-DECK-011.e, QREQ-DECK-011.f]
+  tasks: [WBS-DECK-DATA-007, WBS-DECK-UI-004]
+  category: STATE_TRANSITION
+  level: E2E
+  priority: P1
+  preconditions: [TD-DECK-01, "Note the deck-list summary numbers (due, new, learned)"]
+  test_data: [TD-DECK-01 R1]
+  steps:
+  - action: Open the "⋯" menu of "Từ vựng IELTS" → Hide
+    expected: '"Từ vựng IELTS" and its sub-decks disappear from the list; no sub-deck of it appears at root level'
+    verify: UI
+  - action: Read the summary at the top of the deck list
+    expected: Due decreased by 1, new by 2, learned by 1 (R1's visible numbers, TD-DECK-01 totals_expected)
+    verify: UI
+  - action: Turn on "Show hidden decks"
+    expected: '"Từ vựng IELTS" is back in its place with "Unit 1" and "Unit 2" under it, marked as hidden'
+    verify: UI
+  - action: Turn "Show hidden decks" off, then show "Từ vựng IELTS" again (menu → Show, reached with "Show hidden decks" on), reload
+    expected: R1 is listed again; summary new and learned equal the noted numbers; summary due is the noted number minus 1 ("cat" is no longer due, BR-SRS-021 restarts its due timer)
+    verify: RELOAD
+  - action: Open "Unit 1"
+    expected: Same 5 cards; apple, book new; cat still in the learning stage (box 1) but not due; dog learned; egg excluded
+    verify: UI
+  final_expected: Hiding keeps cards, boxes and exclusions; hide/show restarts the due timer as in Lexilize.
+  data_verification: ["Unit 1: 5 cards, boxes unchanged, 'cat' not due"]
+  cross_screen: ["Card search still finds 'apple' (search scope for hidden decks is not specified — record only)"]
+  side_effects: []
+  postconditions: ["R1 visible", "'cat' due again only 1 day after the show"]
+  spec_note: Step 4/5 follow Lexilize BR-SRS-021 (owner 2026-11-26); business-rules §6b does not state it yet (QISS-040).
+- id: QTC-DECK-026
+  scenario: QTS-DECK-006
+  title: Hide a sub-deck — parent's totals exclude it; Learn new of the parent still asks its cards (Lexilize)
+  objective: A hidden sub-deck leaves the parent's totals; its cards stay in the parent's Learn new (BR-WSEL-006).
+  screens: [SCR-C-DECK-LIST, SCR-C-DECK-DETAIL, SCR-C-LEARN]
+  ui_objects: [ACT-C-DECK-LIST-DETAIL-MANAGE]
+  rules: [QREQ-DECK-011, QREQ-DECK-043, QREQ-DECK-044]
+  covers_clauses: [QREQ-DECK-011.b, QREQ-DECK-043.a]
+  tasks: [WBS-DECK-DATA-007]
+  category: DATA_INTEGRITY
+  level: INTEGRATION
+  priority: P1
+  preconditions: [TD-DECK-01 (S2 hidden, S1 visible), Study settings at default (window 5, all 5 games on)]
+  test_data: [TD-DECK-01 R1, S1, S2]
+  steps:
+  - action: Look at "Từ vựng IELTS" in the list
+    expected: 5 cards, 1 sub-deck (S2's 3 cards are not counted)
+    verify: UI
+  - action: Show "Unit 2", look at the parent again, then hide "Unit 2" again
+    expected: 8 cards and 2 sub-decks while shown; back to 5 cards and 1 sub-deck when hidden
+    verify: UI
+  - action: With "Unit 2" hidden, start Learn new on "Từ vựng IELTS" and note the words of the first window (the Review game shows each card)
+    expected: The window holds 5 new cards drawn from apple, book (S1) and fish, goat, hat (S2) — i.e. cards of the hidden sub-deck are asked
+    verify: UI
+  - action: Read the number shown on the Learn new control of "Từ vựng IELTS" before starting
+    expected: BLOCKED_BY_SPEC (QISS-029, QREQ-DECK-044) — record the number
+    verify: UI
+  final_expected: Hidden sub-deck excluded from totals, included in Learn new.
+  data_verification: []
+  cross_screen: []
+  side_effects: [The learn session is left unfinished — clean up by finishing or deleting it]
+  postconditions: ["S2 hidden", "Unfinished learn session on R1"]
+  spec_note: Before 2026-11-26 business-rules excluded hidden sub-decks from Learn (S); replaced by the Lexilize rule (QISS-029).
+- id: QTC-DECK-030
+  scenario: QTS-DECK-006
+  title: Hidden deck with due cards — Home count and reminders
+  objective: Whether hidden decks count for reminders/Home.
+  screens: [SCR-C-HOME, SCR-C-SETTINGS-REMINDERS]
+  ui_objects: []
+  rules: [QREQ-DECK-012]
+  covers_clauses: []
+  tasks: []
+  category: INTEGRATION
+  level: INTEGRATION
+  priority: P2
+  preconditions: [TD-DECK-01 with R1 hidden]
+  test_data: [TD-DECK-01 "cat" due]
+  steps:
+  - action: Hide R1, look at the due count on Home and at the next reminder
+    expected: BLOCKED_BY_SPEC (QISS-010)
+    verify: UI
+  final_expected: BLOCKED_BY_SPEC
+  data_verification: []
+  cross_screen: []
+  side_effects: []
+  postconditions: []
+  spec_status: CONFLICTED
+  design_status: BLOCKED_BY_SPEC
+  automation_candidate: "NO"
+- id: QTC-DECK-027
+  scenario: QTS-DECK-007
+  title: Copy a deck tree to root level — complete, independent, documented fields only
+  objective: Copy content and field rules.
+  screens: [SCR-C-DECK-MENU, SCR-C-DECK-COPY, SCR-C-DECK-LIST, SCR-C-DECK-EDIT, SCR-C-DECK-DETAIL]
+  ui_objects: [ACT-C-DECK-MENU-COPY, ACT-C-DECK-COPY-TARGET, ACT-C-DECK-COPY-CONFIRM, ST-C-DECK-COPY-SUCCESS]
+  rules: [QREQ-DECK-022, QREQ-DECK-023]
+  covers_clauses: [QREQ-DECK-022.a, QREQ-DECK-022.d, QREQ-DECK-022.e, QREQ-DECK-022.f, QREQ-DECK-023.a]
+  tasks: [WBS-DECK-DATA-005, WBS-DECK-QA-007, "WP 5.11"]
+  category: DATA_INTEGRITY
+  level: E2E
+  priority: P0
+  preconditions: [TD-DECK-01 (R1 visible, S2 hidden)]
+  test_data: [TD-DECK-01 R1]
+  steps:
+  - action: Menu of "Từ vựng IELTS" → Copy; choose root level; confirm
+    expected: A success message names 3 decks and 8 cards copied
+    verify: UI
+  - action: Turn on "Show hidden decks" and look at the list
+    expected: A second root "Từ vựng IELTS" with "Unit 1" and "Unit 2" under it; the copy's "Unit 2" is NOT marked hidden; the original's "Unit 2" still is
+    verify: UI
+  - action: Open Edit of the copy root
+    expected: Both names and author "QA Team" kept; place, note, link empty
+    verify: UI
+  - action: Open the copy's "Unit 1"
+    expected: 5 cards with the same texts; stages 2 new, 1 due (cat), 1 learned (dog); "egg" excluded
+    verify: UI
+  - action: Rename the copy's "Unit 1" to "Unit 1 copy" and delete one of its cards
+    expected: The original "Unit 1" keeps its name and 5 cards
+    verify: UI
+  final_expected: The copy is complete and independent; only place/note/link/hidden are not carried over.
+  data_verification: ["Original R1 subtree unchanged (3 decks, 8 cards)"]
+  cross_screen: ["Card search 'apple' shows two results (original and copy)"]
+  side_effects: ["Unfinished game progress of the current round is not copied (not observable in this TC)"]
+  postconditions: ["Copy exists"]
+  spec_note: Whether decks with own cards and hidden decks appear as targets is unspecified (QISS-025).
+- id: QTC-DECK-028
+  scenario: QTS-DECK-007
+  title: Copy targets — same ordered pair only, never self or descendants, never under a deck with cards
+  objective: Target rules of the copy dialog.
+  screens: [SCR-C-DECK-COPY]
+  ui_objects: [ACT-C-DECK-COPY-TARGET]
+  rules: [QREQ-DECK-022, QREQ-DECK-010]
+  covers_clauses: [QREQ-DECK-022.b, QREQ-DECK-022.c, QREQ-DECK-010.f]
+  tasks: [WBS-DECK-UI-031, WBS-DECK-DOM-008]
+  category: NEGATIVE
+  priority: P0
+  preconditions: [TD-DECK-01, "Empty root 'Đích' EN→VI exists"]
+  test_data: [TD-DECK-01 S1, R4 (VI→EN), R3 (KO→VI), R2 (EN→VI with cards)]
+  steps:
+  - action: Menu of "Unit 1" → Copy; open the target list
+    expected: Offered — root level, "Từ vựng IELTS", "Đích". Not offered — "Unit 1" itself, "Ngược" (VI→EN, reversed pair), "Trống" (KO→VI)
+    verify: UI
+  - action: Look for "Động từ" (EN→VI, has cards) in the target list; if offered, choose it and confirm
+    expected: Either it is not offered, or the copy is refused with a message and nothing is created (no sub-deck appears under "Động từ")
+    verify: UI
+  - action: Choose "Đích", confirm
+    expected: '"Đích" now has a sub-deck "Unit 1" with 5 cards'
+    verify: UI
+  final_expected: Copies only land in allowed places.
+  data_verification: ["'Động từ' still 0 sub-decks, 4 cards"]
+  cross_screen: []
+  side_effects: []
+  postconditions: ["Copy under 'Đích'"]
+- id: QTC-DECK-029
+  scenario: QTS-DECK-007
+  title: Copy — cancel creates nothing; copy cannot be submitted twice
+  objective: Copy dialog cancel and duplicate-submit behaviour.
+  screens: [SCR-C-DECK-COPY]
+  ui_objects: [ACT-C-DECK-COPY-CANCEL, ST-C-DECK-COPY-SUBMITTING, ST-C-DECK-COPY-OPEN]
+  rules: [QREQ-DECK-023, QREQ-DECK-038, QREQ-DECK-039]
+  covers_clauses: [QREQ-DECK-023.b]
+  tasks: [WBS-DECK-UI-032]
+  category: NEGATIVE
+  priority: P2
+  preconditions: [TD-DECK-01, Root deck count noted]
+  test_data: [TD-DECK-01 R2]
+  steps:
+  - action: Menu of "Động từ" → Copy; choose root level; press Cancel
+    expected: Dialog closes; focus returns to the menu trigger; root deck count unchanged
+    verify: UI
+  - action: Open Copy again, choose root, press Escape
+    expected: Same as step 1
+    verify: UI
+  - action: Open Copy again, choose root, double-click the confirm button
+    expected: Exactly one copy of "Động từ" is created
+    verify: UI
+  final_expected: Cancel and Escape create nothing; one confirm = one copy.
+  data_verification: ["Root count +1 after step 3 only"]
+  cross_screen: []
+  side_effects: []
+  postconditions: ["One copy of R2"]
+- id: QTC-DECK-050
+  scenario: QTS-DECK-007
+  title: Copy fails when its target disappears — message, no partial copy
+  objective: Failure path of the copy dialog.
+  screens: [SCR-C-DECK-COPY, SCR-C-DECK-LIST]
+  ui_objects: [ST-C-DECK-COPY-FAILED]
+  rules: [QREQ-DECK-023]
+  covers_clauses: [QREQ-DECK-023.c]
+  tasks: [WBS-DECK-DATA-005]
+  category: RECOVERY
+  level: INTEGRATION
+  priority: P2
+  preconditions: [TD-DECK-01 on device 1 and device 2, both online and synced, "Empty root 'Đích' EN→VI exists"]
+  test_data: [TD-DECK-01 S1]
+  environment: ["Two devices"]
+  steps:
+  - action: Device 1 — open Copy for "Unit 1", choose target "Đích", do not confirm yet
+    expected: Dialog open
+    verify: UI
+  - action: Device 2 — delete "Đích"; wait until device 1's deck list (behind the dialog) no longer shows "Đích"
+    expected: '"Đích" gone on device 1'
+    verify: SECOND_DEVICE
+  - action: Device 1 — confirm the copy
+    expected: Either the target is no longer selectable, or a failure message appears; in both cases no new "Unit 1" exists anywhere (root included) and the original is unchanged
+    verify: UI
+  final_expected: No partial or misplaced copy.
+  data_verification: ["Only one 'Unit 1' in the whole tree"]
+  cross_screen: []
+  side_effects: []
+  postconditions: []
+  automation_candidate: "NO"

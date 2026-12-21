@@ -1,0 +1,22 @@
+packages:
+  - apps/*
+  - packages/*
+  - supabase/functions
+permissions:
+  '@tanstack/react-router':
+    skills: [router-query, migrate-from-react-router, react-router]
+  '@tanstack/router-plugin':
+    skills: true
+skills:
+  dirs:
+    - .agent/skills
+    - .agents/skills
+    - .claude/skills
+    - .cursor/skills
+    - .gemini/skills
+    - .github/skills
+
+# esbuild ships its binary as a package, so its install script is not needed.
+allowBuilds:
+  esbuild: false
+  workerd: false

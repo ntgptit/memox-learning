@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png" />
+    <!-- resizes-content: the on-screen keyboard shrinks the layout (as Android's adjustResize), so a study screen's frame
+         (100dvh) fits above it and the Fill game keeps its question in view while typing. Chrome/Firefox on Android; iOS ignores it. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+    <!-- Browser bar colour: --background of :root and .dark in src/index.css (tokens-contrast.contract.test.ts keeps them equal). -->
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121024" media="(prefers-color-scheme: dark)" />
+    <meta name="description" content="MemoX — flashcards và lặp lại ngắt quãng." />
+    <title>MemoX</title>
+    <link rel="stylesheet" href="/src/index.css" />
+    <script>
+      // Apply the cached theme, palette and language before the first paint so a reload does
+      // not flash the defaults. Mirrors shared/lib/appearance-cache.ts (same key and shape).
+      try {
+        var cached = JSON.parse(localStorage.getItem('sb.appearance') || 'null')
+        var root = document.documentElement
+        // No cache yet means the store's default, "system". The app sets `.dark` from the same answer once it starts; setting it here first keeps
+        // native controls and scrollbars from flashing.
+        var rawTheme = cached && cached.theme
+        var theme = rawTheme === 'light' || rawTheme === 'dark' || rawTheme === 'system' ? rawTheme : 'system'
+        var dark = theme === 'dark'
+        if (theme === 'system') dark = Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+        if (dark) root.classList.add('dark')
+        root.setAttribute('data-theme', dark ? 'dark' : 'light')
+        if (theme === 'light' || theme === 'dark') {
+          var bar = dark ? '#121024' : '#ffffff'
+          var metas = document.querySelectorAll('meta[name="theme-color"]')
+          for (var i = 0; i < metas.length; i++) metas[i].setAttribute('content', bar)
+        }
+        if (cached) {
+          if (cached.locale === 'vi' || cached.locale === 'en') root.lang = cached.locale
+          // Interface text size (shared/lib/text-size.ts applyTextSize, same attribute). A copy written before keeps it under `palette`; a value no rule
+          // knows just leaves index.css's default, and the app rewrites the attribute from the validated store on start.
+          var textSize = cached.textSize || (cached.palette && cached.palette.textSize)
+          if (typeof textSize === 'string') root.dataset.textSize = textSize
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="launch" hidden>
+      <div class="launch-scene">
+        <div class="launch-deck" aria-hidden="true">
+          <i class="launch-card launch-left"></i>
+          <i class="launch-card launch-right"></i>
+          <div class="launch-card launch-front">
+            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7.5 21.3V10.6l4.44 5.84 4.44-5.84 8.12 10.7M24.5 10.6l-8.12 10.7" />
+            </svg>
+          </div>
+        </div>
+        <div class="launch-name" aria-hidden="true">Memo<span>X</span></div>
+        <div class="launch-status" role="status" aria-live="polite">
+          <span class="launch-status-text"></span>
+          <button type="button" class="launch-retry" hidden></button>
+        </div>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const splash = document.getElementById('launch')
+        const reload = performance.getEntriesByType?.('navigation')[0]?.type === 'reload'
+        const mobile = navigator.userAgentData?.mobile || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+          || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent))
+          || matchMedia('(max-width: 767px) and (pointer: coarse) and (hover: none)').matches
+        if (reload && mobile) {
+          splash.remove()
+          return
+        }
+        const root = document.getElementById('root')
+        const statusText = splash.querySelector('.launch-status-text')
+        const retryBtn = splash.querySelector('.launch-retry')
+        const en = document.documentElement.lang === 'en'
+        if (statusText) statusText.textContent = en ? 'Preparing your study space…' : 'Đang chuẩn bị dữ liệu…'
+        if (retryBtn) {
+          retryBtn.textContent = en ? 'Reload' : 'Tải lại'
+          retryBtn.addEventListener('click', () => location.reload())
+        }
+        root.setAttribute('inert', '')
+        splash.hidden = false
+        const motion = matchMedia('(prefers-reduced-motion: no-preference)')
+        const startedAt = Date.now()
+        let minTimer
+        let slowTimer
+        let limit
+        let frame = 0
+        let fade
+        const observer = new MutationObserver(check)
+        window.__launchReplay = () => {
+          if (!splash.isConnected || !motion.matches || Date.now() - startedAt > 1500) return
+          splash.setAttribute('data-launch-replay', '')
+          void splash.offsetWidth
+          splash.removeAttribute('data-launch-replay')
+        }
+        requestAnimationFrame(() => requestAnimationFrame(start))
+        function start() {
+          minTimer = setTimeout(watchContent, 2200)
+          slowTimer = setTimeout(() => {
+            splash.setAttribute('data-launch-slow', '')
+          }, 3500)
+          limit = setTimeout(() => {
+            if (!root.querySelector('[data-launch-state]')) finish()
+            else {
+              splash.setAttribute('data-launch-slow', '')
+              if (retryBtn) retryBtn.hidden = false
+            }
+          }, 12000)
+        }
+        function watchContent() {
+          observer.observe(root, {
+            childList: true, subtree: true, characterData: true, attributeFilter: ['data-launch-state', 'data-slot'],
+          })
+          check()
+        }
+        function ready() {
+          if (root.querySelector('[data-slot="app-loading"]')) return false
+          const state = root.querySelector('[data-launch-state]')?.dataset.launchState
+          if (state) return state === 'ready' || state === 'error'
+          const content = root.querySelector('[data-slot="app-frame"]') ? root.querySelector('main') : root
+          return Boolean(content?.textContent.trim())
+        }
+        function check() {
+          if (!ready()) {
+            cancelAnimationFrame(frame)
+            frame = 0
+            fade?.cancel()
+            fade = undefined
+            return
+          }
+          if (!motion.matches) return finish()
+          if (frame || fade) return
+          frame = requestAnimationFrame(() => {
+            frame = requestAnimationFrame(() => {
+              frame = 0
+              if (!ready()) return
+              fade = splash.animate([{ opacity: 1 }, { opacity: 0 }], {
+                duration: 420, easing: 'ease-in-out', fill: 'forwards',
+              })
+              fade.onfinish = finish
+            })
+          })
+        }
+        function finish() {
+          clearTimeout(minTimer)
+          clearTimeout(slowTimer)
+          clearTimeout(limit)
+          cancelAnimationFrame(frame)
+          observer.disconnect()
+          delete window.__launchReplay
+          root.removeAttribute('inert')
+          splash.remove()
+        }
+      })()
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

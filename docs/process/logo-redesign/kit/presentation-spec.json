@@ -1,0 +1,34 @@
+{
+  "brand": "MemoX",
+  "tagline": "Học từ vựng, luyện thi TOPIK",
+  "brief": "App thẻ nhớ có lặp lại ngắt quãng và luyện thi TOPIK, chạy trên web, Android và iOS, dùng được khi mất mạng. Logo cần đọc rõ ở 16 px, một màu vẫn nhận ra, giữ ô tím và chữ lồng MX chủ dự án đã chọn.",
+  "adjectives": ["gọn", "chắc", "thân thiện", "tập trung"],
+  "criteria": "Đạt khi: đọc ra MX ở 16 px, một màu và nền đảo vẫn nhận ra, không 3D, không gradient, không mô-típ hoa.",
+  "mockups": ["app-icon", "favicon-tab", "website", "social", "sticker", "business-card"],
+  "nav": ["Học", "Bộ thẻ", "Luyện thi", "Truyện"],
+  "brand_color": "#5B3FE4",
+  "greyscale": false,
+  "final": true,
+  "deck_title": "logo MemoX",
+  "designer": "Claude",
+  "concepts": [
+    {
+      "name": "Một nét từ M sang X",
+      "symbol": "memox-mark-violet.svg",
+      "lockup": "memox-lockup-light.svg",
+      "symbol_on_tile": "../../../../apps/web/src/shared/ui/brand/assets/app-glyph.svg",
+      "lockup_on_tile": "memox-lockup-on-violet.svg",
+      "lockup_on_dark": "memox-lockup-dark-mode.svg",
+      "idea": "Chân phải của M chạy tiếp thành nét chéo của X; X chỉ thêm một nét cắt ngang.",
+      "rationale": [
+        "Không còn khe hẹp giữa M và X nên 16 px vẫn đọc ra MX",
+        "Giữ ô tím và chữ lồng MX đã chọn ngày 2026-12-10",
+        "Một màu và nền đảo chỉ đổi màu ô, phần chữ vẫn là khe khoét"
+      ]
+    }
+  ],
+  "next_steps": [
+    "Tra trùng nhãn hiệu MX trước khi phát hành",
+    "Dựng chữ MemoX thành hình nếu cần dùng ngoài app"
+  ]
+}

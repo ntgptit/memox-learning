@@ -1,0 +1,134 @@
+import type { ReactNode } from 'react'
+
+import { useHost } from '../kit/context.tsx'
+import { BookBlankInput, BookCheckToggle, BookGradeBadge, BookTableColumnGroupRow, BookTableGroupLabel, renderInlineEmphasis, stripInlineEmphasis } from '../primitives/index.ts'
+import {
+  EXERCISE_TABLE_CHECKED,
+  tableRowGroupSpans,
+  translationKey,
+  type EbookAnswerValue,
+  type EbookExerciseBlock,
+  type EbookItemGradeStatus,
+  type ExerciseTableCell,
+} from '../schema/index.ts'
+
+type ExerciseTableBlock = Extract<EbookExerciseBlock, { kind: 'exercise-table' }>
+type CheckCell = Extract<ExerciseTableCell, { kind: 'check' }>
+
+const CELL_CLASS = 'border-r border-[var(--eb-paper-edge)] px-2.5 py-2 align-middle last:border-r-0 sm:px-3 sm:py-2.5'
+const HEAD_CELL_CLASS = 'whitespace-nowrap border-r border-[var(--eb-paper-edge)] px-2.5 py-2 font-bold last:border-r-0 sm:px-3 sm:py-2.5'
+
+function isTicked(value: EbookAnswerValue | undefined): boolean {
+  return value?.kind === 'choice' && value.optionIds.includes(EXERCISE_TABLE_CHECKED)
+}
+
+export function ExerciseTableView({
+  block,
+  label,
+  answersByItem,
+  statusOf,
+  lockedOf,
+  onAnswer,
+}: {
+  block: ExerciseTableBlock
+  label: string
+  answersByItem: Readonly<Record<string, EbookAnswerValue | undefined>>
+  statusOf: (itemId: string) => EbookItemGradeStatus | undefined
+  lockedOf: (itemId: string) => boolean
+  onAnswer: (itemId: string, value: EbookAnswerValue) => void
+}): ReactNode {
+  const host = useHost()
+  const { headers, rows, columnGroups } = block.payload
+  const spans = tableRowGroupSpans(rows)
+
+  const groupSiblings = (rowCells: readonly ExerciseTableCell[], cell: CheckCell) =>
+    cell.exclusiveGroup === undefined
+      ? []
+      : rowCells.filter((other): other is CheckCell => other.kind === 'check' && other.itemId !== cell.itemId && other.exclusiveGroup === cell.exclusiveGroup)
+  const checkLocked = (rowCells: readonly ExerciseTableCell[], cell: CheckCell) =>
+    lockedOf(cell.itemId) || groupSiblings(rowCells, cell).some((other) => lockedOf(other.itemId) && isTicked(answersByItem[other.itemId]))
+
+  const toggle = (rowCells: readonly ExerciseTableCell[], cell: CheckCell) => {
+    if (checkLocked(rowCells, cell)) return
+    if (isTicked(answersByItem[cell.itemId])) {
+      onAnswer(cell.itemId, { kind: 'choice', optionIds: [] })
+      return
+    }
+    for (const other of groupSiblings(rowCells, cell)) {
+      if (isTicked(answersByItem[other.itemId])) onAnswer(other.itemId, { kind: 'choice', optionIds: [] })
+    }
+    onAnswer(cell.itemId, { kind: 'choice', optionIds: [EXERCISE_TABLE_CHECKED] })
+  }
+
+  return (
+    <div tabIndex={0} role="region" aria-label={stripInlineEmphasis(label)} className="overflow-x-auto rounded-lg border border-[var(--eb-paper-edge)]">
+      <table className="w-full border-collapse text-left text-sm">
+        <thead>
+          <BookTableColumnGroupRow groups={columnGroups} rowClassName="eb-table-head border-b border-[var(--eb-paper-edge)]" cellClassName={HEAD_CELL_CLASS} />
+          <tr className="eb-table-head border-b border-[var(--eb-paper-edge)]">
+            {headers.map((header, idx) => (
+              <th key={`${header}-${String(idx)}`} className={HEAD_CELL_CLASS}>
+                {renderInlineEmphasis(header)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, rowIdx) => {
+            const span = spans[rowIdx] ?? 1
+            const rowLabel = row.cells.flatMap((cell) => (cell.kind === 'static' && cell.text.trim() !== '' ? [cell.text.trim()] : [])).join(' ')
+            return (
+              <tr key={row.rowId} className="border-b border-[var(--eb-paper-edge)] last:border-b-0">
+                {row.cells.map((cell, cellIdx) => {
+                  if (cellIdx === 0 && span === 0) return null
+                  const headerLabel = headers[cellIdx] ?? ''
+                  if (cell.kind === 'static') {
+                    const merged = cellIdx === 0 && row.group !== undefined
+                    const translated =
+                      merged && host.showTranslation && row.group !== undefined
+                        ? host.translations[translationKey.rowGroup(block.blockId, row.group)]
+                        : undefined
+                    return (
+                      <td key={`s-${String(cellIdx)}`} rowSpan={merged && span > 1 ? span : undefined} className={`${CELL_CLASS} font-medium`}>
+                        {merged ? <BookTableGroupLabel translated={translated}>{renderInlineEmphasis(cell.text)}</BookTableGroupLabel> : renderInlineEmphasis(cell.text)}
+                      </td>
+                    )
+                  }
+                  if (cell.kind === 'check') {
+                    return (
+                      <td key={cell.itemId} className={`${CELL_CLASS} text-center`}>
+                        <BookCheckToggle
+                          checked={isTicked(answersByItem[cell.itemId])}
+                          ariaLabel={`${rowLabel} ${headerLabel}`.trim()}
+                          disabled={checkLocked(row.cells, cell)}
+                          onToggle={() => toggle(row.cells, cell)}
+                        />
+                      </td>
+                    )
+                  }
+                  const answer = answersByItem[cell.itemId]
+                  const st = statusOf(cell.itemId)
+                  return (
+                    <td key={cell.itemId} data-grade-status={st} className={CELL_CLASS}>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <BookBlankInput
+                          value={answer?.kind === 'text' ? answer.value : ''}
+                          ariaLabel={`${headerLabel} ${cell.itemId}`.trim()}
+                          status={st}
+                          disabled={lockedOf(cell.itemId)}
+                          fullWidth
+                          onChange={(nextVal) => onAnswer(cell.itemId, { kind: 'text', value: nextVal })}
+                        />
+                        <BookGradeBadge status={st} label={st ? host.t(`ebook.grade.${st}`) : undefined} />
+                      </div>
+                    </td>
+                  )
+                })}
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </div>
+  )
+}

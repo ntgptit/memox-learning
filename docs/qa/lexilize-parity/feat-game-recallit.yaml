@@ -1,0 +1,216 @@
+# Lexilize parity register (owner 2026-11-26). Mechanical columns (kind, arp_status, cited_in, marker) are
+# refreshed by `python3 -m qa_artifacts parity-sync`; review columns (nature, parity, issues, sb_reference,
+# note, reviewed) are written by the reviewer. Enums: docs/qa/methodology.md §2b.
+schema_version: 1
+feature: FEAT-GAME-RECALLIT
+review_batch: QBATCH-04
+source: apk/lexilize/reconstruction/feature-packets/FEAT-GAME-RECALLIT/rules.yaml
+rules:
+- id: BR-RCLL-001
+  kind: calculation
+  arp_status: verified
+  cited_in:
+  - docs/product/features/review-replay-apk-parity.md
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-RCLL-002
+  kind: state
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-RCLL-003
+  kind: condition
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-RCLL-004
+  kind: lifecycle
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  marker: LS
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-RCLL-005
+  kind: config
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  - docs/product/features/guess-apk-parity.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-RCLL-006
+  kind: workflow
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  marker: LS
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-RCLL-007
+  kind: workflow
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  - docs/product/features/review-replay-apk-parity.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-RCLL-008
+  kind: state
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  - docs/product/features/review-replay-apk-parity.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-RCLL-009
+  kind: side_effect
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  - docs/product/features/review-replay-apk-parity.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-RCLL-010
+  kind: calculation
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  - docs/product/features/review-replay-apk-parity.md
+  - docs/product/features/study-progress-test-scenarios.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-RCLL-011
+  kind: lifecycle
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  marker: LS
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-RCLL-012
+  kind: condition
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  - docs/product/features/review-replay-apk-parity.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-RCLL-013
+  kind: concurrency
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-RCLL-014
+  kind: concurrency
+  arp_status: verified
+  cited_in: []
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-RCLL-015
+  kind: condition
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-RCLL-016
+  kind: transformation
+  arp_status: verified
+  cited_in: []
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-RCLL-017
+  kind: lifecycle
+  arp_status: verified
+  cited_in: []
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''

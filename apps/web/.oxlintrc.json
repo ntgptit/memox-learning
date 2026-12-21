@@ -1,0 +1,250 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "react",
+    "typescript",
+    "oxc",
+    "import"
+  ],
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "react/only-export-components": [
+      "warn",
+      {
+        "allowConstantExport": true
+      }
+    ],
+    "import/no-cycle": "error",
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "date-fns",
+            "message": "Import from the function's subpath ('date-fns/format'): the barrel loads ~300 modules in every test file (docs/runbooks/gate-performance.md)."
+          }
+        ]
+      }
+    ]
+  },
+  "ignorePatterns": [
+    "dist/**",
+    "dist-e2e/**"
+  ],
+  "overrides": [
+    {
+      "files": [
+        "src/features/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@powersync/**"
+                ],
+                "message": "Only infrastructure/ and app/providers/ talk to PowerSync; screens get the database from useLocalDatabase (infrastructure/powersync/use-local-database)."
+              },
+              {
+                "group": [
+                  "@/app/**"
+                ],
+                "message": "features/ must not import app/. Pass what you need in as props, or move the shared piece to shared/."
+              }
+            ],
+            "paths": [
+              {
+                "name": "date-fns",
+                "message": "Import from the function's subpath ('date-fns/format'): the barrel loads ~300 modules in every test file (docs/runbooks/gate-performance.md)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/features/*/data/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@powersync/**"
+                ],
+                "message": "Only infrastructure/ and app/providers/ talk to PowerSync; screens get the database from useLocalDatabase (infrastructure/powersync/use-local-database)."
+              },
+              {
+                "group": [
+                  "@/app/**"
+                ],
+                "message": "features/ must not import app/. Pass what you need in as props, or move the shared piece to shared/."
+              },
+              {
+                "group": [
+                  "@/features/*/components/**",
+                  "@/features/*/screens/**",
+                  "@/features/*/hooks/**",
+                  "../components/**",
+                  "../screens/**",
+                  "../hooks/**"
+                ],
+                "message": "data/ must not import UI code. Put the shared type in domain/."
+              }
+            ],
+            "paths": [
+              {
+                "name": "date-fns",
+                "message": "Import from the function's subpath ('date-fns/format'): the barrel loads ~300 modules in every test file (docs/runbooks/gate-performance.md)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/features/*/domain/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@powersync/**"
+                ],
+                "message": "Only infrastructure/ and app/providers/ talk to PowerSync; screens get the database from useLocalDatabase (infrastructure/powersync/use-local-database)."
+              },
+              {
+                "group": [
+                  "@/app/**"
+                ],
+                "message": "features/ must not import app/. Pass what you need in as props, or move the shared piece to shared/."
+              },
+              {
+                "group": [
+                  "react",
+                  "react-dom",
+                  "@/infrastructure/**",
+                  "@/features/*/data/**",
+                  "@/features/*/components/**",
+                  "@/features/*/hooks/**",
+                  "@/features/*/screens/**",
+                  "@/features/*/stores/**",
+                  "../data/**",
+                  "../components/**",
+                  "../hooks/**",
+                  "../screens/**",
+                  "../stores/**"
+                ],
+                "message": "domain/ is plain TypeScript: no React, data, UI or infrastructure imports."
+              }
+            ],
+            "paths": [
+              {
+                "name": "date-fns",
+                "message": "Import from the function's subpath ('date-fns/format'): the barrel loads ~300 modules in every test file (docs/runbooks/gate-performance.md)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/shared/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@powersync/**"
+                ],
+                "message": "Only infrastructure/ and app/providers/ talk to PowerSync; screens get the database from useLocalDatabase (infrastructure/powersync/use-local-database)."
+              },
+              {
+                "group": [
+                  "@/features/**"
+                ],
+                "message": "shared/ and infrastructure/ must not depend on features/. Put the type or helper in shared/lib or infrastructure instead."
+              },
+              {
+                "group": [
+                  "@/app/**"
+                ],
+                "message": "shared/ and infrastructure/ must not depend on app/."
+              }
+            ],
+            "paths": [
+              {
+                "name": "date-fns",
+                "message": "Import from the function's subpath ('date-fns/format'): the barrel loads ~300 modules in every test file (docs/runbooks/gate-performance.md)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/infrastructure/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/features/**"
+                ],
+                "message": "shared/ and infrastructure/ must not depend on features/. Put the type or helper in shared/lib or infrastructure instead."
+              },
+              {
+                "group": [
+                  "@/app/**"
+                ],
+                "message": "shared/ and infrastructure/ must not depend on app/."
+              }
+            ],
+            "paths": [
+              {
+                "name": "date-fns",
+                "message": "Import from the function's subpath ('date-fns/format'): the barrel loads ~300 modules in every test file (docs/runbooks/gate-performance.md)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/shared/ui/primitives/**",
+        "src/routes/**"
+      ],
+      "rules": {
+        "react/only-export-components": "off",
+        "react/set-state-in-effect": "off"
+      }
+    },
+    {
+      "files": [
+        "src/components/ui/**"
+      ],
+      "rules": {
+        "react/only-export-components": "off"
+      }
+    }
+  ]
+}

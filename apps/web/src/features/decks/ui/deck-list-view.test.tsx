@@ -1,0 +1,324 @@
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { DEFAULT_DECK_SORT } from '@/features/preferences'
+
+import { renderWithRouter } from '../../../../tests/router'
+import type { DeckNode } from '../domain/deck-list-model'
+import type { LibraryPlan } from '../screens/library-plan'
+
+import { DeckListView, type DeckListSelection, type DeckListViewProps } from './deck-list-view'
+
+function deck(overrides: Partial<DeckNode> = {}): DeckNode {
+  return {
+    id: 'd1',
+    name: 'Món ăn Hàn Quốc',
+    pairLabel: 'KO → VI',
+    termLang: 'ko',
+    illustrationKey: null,
+    pairKey: '1-2',
+    hidden: false,
+    cardCount: 12,
+    newCount: 2,
+    dueCount: 6,
+    stages: { learned: 4, late: 2, early: 4, fresh: 2 },
+    learnedPercent: 33,
+    inProgressPercent: 83,
+    learningCount: 10,
+    playableCount: 12,
+    hasOpenSession: false,
+    action: 'review',
+    learned: false,
+    hasOwnCards: true,
+    author: null,
+    note: null,
+    createdAt: '2026-12-01T00:00:00Z',
+    updatedAt: '2026-12-01T00:00:00Z',
+    children: [],
+    ...overrides,
+  }
+}
+
+const reviewPlan: LibraryPlan = {
+  dueCount: 14,
+  newCount: 75,
+  step: 'review',
+  targets: [{ key: '1-2', label: 'KO → VI', firstLanguageId: 1, secondLanguageId: 2, count: 14 }],
+}
+
+function props(overrides: Partial<DeckListViewProps> = {}): DeckListViewProps {
+  return {
+    status: 'ready',
+    decks: [deck()],
+    rootCount: 1,
+    pairChoices: [{ key: '1-2', label: 'KO → VI' }],
+    pair: null,
+    onPairChange: vi.fn(),
+    sort: DEFAULT_DECK_SORT,
+    onSortChange: vi.fn(),
+    hiddenCount: 0,
+    showHidden: false,
+    onShowHiddenChange: vi.fn(),
+    plan: reviewPlan,
+    coverTerms: new Map([['d1', ['김치찌개', '국수']]]),
+    stateFilter: 'all',
+    onStateFilterChange: vi.fn(),
+    filterCounts: { all: 1, due: 1, new: 1, learned: 0 },
+    ...overrides,
+  }
+}
+
+function selectionProps(overrides: Partial<DeckListSelection> = {}): DeckListSelection {
+  return {
+    active: true,
+    selected: new Set(['d1']),
+    count: 1,
+    allSelected: true,
+    busy: false,
+    onStart: vi.fn(),
+    onToggle: vi.fn(),
+    onDone: vi.fn(),
+    onSelectAll: vi.fn(),
+    onClear: vi.fn(),
+    onHide: vi.fn(),
+    onShow: vi.fn(),
+    onRelearn: vi.fn(),
+    onDelete: vi.fn(),
+    ...overrides,
+  }
+}
+
+describe('DeckListView (S15, SCR-C-DECK-LIST)', () => {
+  const matchMedia = window.matchMedia
+  beforeEach(() => {
+    window.matchMedia = (query: string) => ({ ...matchMedia(query), matches: query === '(min-width: 48rem)' })
+  })
+  afterEach(() => {
+    window.matchMedia = matchMedia
+  })
+
+  it('shows a skeleton while the decks are read (ST-C-DECK-LIST-LOADING)', async () => {
+    await renderWithRouter(<DeckListView {...props({ status: 'loading', decks: [] })} />)
+    expect(await screen.findByRole('status', { name: 'Đang tải…' })).toHaveAttribute('aria-busy', 'true')
+    expect(screen.queryByRole('list', { name: 'Danh sách bộ thẻ' })).not.toBeInTheDocument()
+  })
+
+  it('says the list could not be read (ST-C-DECK-LIST-ERROR)', async () => {
+    await renderWithRouter(<DeckListView {...props({ status: 'error', decks: [] })} />)
+    expect(await screen.findByRole('alert')).toHaveTextContent('Không đọc được danh sách bộ thẻ')
+  })
+
+  it('offers create, import and curated decks when there is no deck (ST-C-DECK-LIST-EMPTY)', async () => {
+    const { container } = await renderWithRouter(<DeckListView {...props({ decks: [], rootCount: 0, plan: { dueCount: 0, newCount: 0, step: null, targets: [] } })} />)
+    expect(await screen.findByText('Chưa có bộ thẻ nào')).toBeInTheDocument()
+    expect(container.querySelector('[data-slot="cover-illustration"][data-key="16"]')).not.toBeNull()
+    expect(screen.getByRole('link', { name: 'Tạo bộ thẻ' })).toHaveAttribute('href', '/decks/new')
+    expect(screen.getAllByRole('link', { name: 'Bộ thẻ mẫu' }).at(-1)).toHaveAttribute('href', '/curated')
+  })
+
+  it('lists each deck as a link that says what waits, with its learned percent (ST-C-DECK-LIST-LOADED, ACT-C-DECK-LIST-OPEN)', async () => {
+    await renderWithRouter(<DeckListView {...props()} />)
+    const list = await screen.findByRole('list', { name: 'Danh sách bộ thẻ' })
+    const link = within(list).getByRole('link', { name: 'Món ăn Hàn Quốc' })
+    expect(link).toHaveAttribute('href', '/decks/d1')
+    expect(link).toHaveAccessibleDescription('12 thẻ · Đã thuộc 33%')
+    expect(within(list).getByText('6 cần ôn')).toBeInTheDocument()
+    expect(within(list).getByRole('progressbar', { name: 'Đã thuộc 33%' })).toHaveAttribute('aria-valuenow', '33')
+    expect(link.querySelector('[data-slot="progress-secondary"]')).not.toBeNull()
+    expect(link.querySelector('[data-slot="deck-cover-thumb"] [data-slot="aurora-artwork"]')).not.toBeNull()
+  })
+
+  it('puts each deck\'s "⋯" menu beside its link, not inside it (ACT-C-DECK-LIST-ROW-MENU)', async () => {
+    const renderMenu = vi.fn((node: DeckNode) => <button type="button">{`Thao tác cho ${node.name}`}</button>)
+    await renderWithRouter(<DeckListView {...props({ renderMenu })} />)
+    const list = await screen.findByRole('list', { name: 'Danh sách bộ thẻ' })
+    const menu = within(list).getByRole('button', { name: 'Thao tác cho Món ăn Hàn Quốc' })
+    expect(within(list).getByRole('link', { name: 'Món ăn Hàn Quốc' })).not.toContainElement(menu)
+    expect(renderMenu).toHaveBeenCalledWith(expect.objectContaining({ id: 'd1' }))
+  })
+
+  it('names a deck of sub-decks by its sub-decks and new cards, and marks a hidden deck (ST-C-DECK-LIST-HIDDEN-DECK)', async () => {
+    const parent = deck({ id: 'p', name: 'TOPIK II', hasOwnCards: false, dueCount: 0, newCount: 60, children: [deck({ id: 'c1' }), deck({ id: 'c2' })], hidden: true })
+    await renderWithRouter(<DeckListView {...props({ decks: [parent], hiddenCount: 1, showHidden: true })} />)
+    const link = await screen.findByRole('link', { name: 'TOPIK II' })
+    expect(link).toHaveAccessibleDescription('2 bộ con · Đã thuộc 33% · 60 thẻ mới')
+    expect(screen.getByText('Đã ẩn')).toBeInTheDocument()
+  })
+
+  it('reviews the library from one primary link when one pair has cards due (ACT-C-DECK-LIST-STUDY)', async () => {
+    await renderWithRouter(<DeckListView {...props()} />)
+    expect(await screen.findByRole('heading', { name: 'Cả thư viện' })).toBeInTheDocument()
+    expect(screen.getByText('14 thẻ đến hạn, 75 thẻ mới')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ôn tập 14 thẻ' })).toHaveAttribute('href', '/decks/review?first=1&second=2')
+  })
+
+  it('asks which pair to review when several pairs have cards due (ACT-C-DECK-LIST-TODAY-STEP)', async () => {
+    const plan: LibraryPlan = {
+      ...reviewPlan,
+      targets: [
+        { key: '3-2', label: 'EN → VI', firstLanguageId: 3, secondLanguageId: 2, count: 8 },
+        { key: '1-2', label: 'KO → VI', firstLanguageId: 1, secondLanguageId: 2, count: 6 },
+      ],
+    }
+    await renderWithRouter(<DeckListView {...props({ plan })} />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Ôn tập 14 thẻ' }))
+    expect(await screen.findByRole('menuitem', { name: 'EN → VI · 8' })).toHaveAttribute('href', '/decks/review?first=3&second=2')
+  })
+
+  it('has no study button when nothing waits (ST-C-DECK-LIST-NOTHING-TODAY)', async () => {
+    await renderWithRouter(<DeckListView {...props({ plan: { dueCount: 0, newCount: 0, step: null, targets: [] } })} />)
+    expect(await screen.findByRole('heading', { name: 'Hôm nay xong rồi' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Ôn tập|Học/ })).not.toBeInTheDocument()
+  })
+
+  it('filters by language pair from two pairs (ACT-C-DECK-LIST-FILTER-PAIR, ST-C-DECK-LIST-PAIR-FILTER)', async () => {
+    const onPairChange = vi.fn()
+    const pairChoices = [
+      { key: '1-2', label: 'KO → VI' },
+      { key: '3-2', label: 'EN → VI' },
+    ]
+    await renderWithRouter(<DeckListView {...props({ pairChoices, onPairChange })} />)
+    const group = await screen.findByRole('group', { name: 'Cặp ngôn ngữ' })
+    expect(within(group).getByRole('button', { name: 'Mọi cặp' })).toHaveAttribute('aria-pressed', 'true')
+    await userEvent.click(within(group).getByRole('button', { name: 'EN → VI' }))
+    expect(onPairChange).toHaveBeenCalledWith('3-2')
+  })
+
+  it('filters by study state from chips that count the decks (ACT-C-DECK-LIST-FILTER-STATE)', async () => {
+    const onStateFilterChange = vi.fn()
+    await renderWithRouter(<DeckListView {...props({ onStateFilterChange, filterCounts: { all: 6, due: 4, new: 3, learned: 1 } })} />)
+    const chips = await screen.findByRole('group', { name: 'Lọc bộ thẻ' })
+    expect(within(chips).getByRole('button', { name: 'Tất cả' })).toHaveAttribute('aria-pressed', 'true')
+    await userEvent.click(within(chips).getByRole('button', { name: 'Cần ôn 4' }))
+    expect(onStateFilterChange).toHaveBeenCalledWith('due')
+    expect(within(chips).getByRole('button', { name: 'Mới 3' })).toBeInTheDocument()
+    expect(within(chips).getByRole('button', { name: 'Đã thuộc 1' })).toBeInTheDocument()
+  })
+
+  it('hides the pair filter with one pair, and says when the chosen pair has no deck (ST-C-DECK-LIST-FILTERED-EMPTY)', async () => {
+    await renderWithRouter(<DeckListView {...props({ decks: [] })} />)
+    expect(await screen.findByText('Không có bộ thẻ nào khớp bộ lọc này.')).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Cặp ngôn ngữ' })).not.toBeInTheDocument()
+  })
+
+  it('changes the order from the order menu (ACT-C-DECK-LIST-SORT)', async () => {
+    const onSortChange = vi.fn()
+    await renderWithRouter(<DeckListView {...props({ onSortChange })} />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Tên A → Z' }))
+    await userEvent.click(await screen.findByRole('menuitemradio', { name: 'Mới sửa trước' }))
+    expect(onSortChange).toHaveBeenCalledWith({ key: 'updated', direction: 'desc' })
+  })
+
+  it('shows hidden decks from the order menu, only when some are hidden (ST-C-DECK-LIST-HIDDEN-DECK)', async () => {
+    const onShowHiddenChange = vi.fn()
+    await renderWithRouter(<DeckListView {...props({ onShowHiddenChange, hiddenCount: 2 })} />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Tên A → Z' }))
+    await userEvent.click(await screen.findByRole('menuitemcheckbox', { name: 'Hiện cả bộ đã ẩn (2)' }))
+    expect(onShowHiddenChange).toHaveBeenCalledWith(true, expect.anything())
+  })
+
+  it('starts selecting from the "Chọn bộ thẻ" button (ACT-C-DECK-LIST-SELECT)', async () => {
+    const selection = selectionProps()
+    await renderWithRouter(<DeckListView {...props({ selection: { ...selection, active: false } })} />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Chọn bộ thẻ' }))
+    expect(selection.onStart).toHaveBeenCalledWith()
+  })
+
+  it('turns each tile into a checkbox and shows the selection bar while selecting (ST-C-DECK-LIST-SELECTING, ACT-C-DECK-LIST-SELECT-ALL, -BULK-HIDE, -BULK-DELETE)', async () => {
+    const selection = selectionProps()
+    await renderWithRouter(<DeckListView {...props({ selection, renderMenu: () => <button type="button">menu</button> })} />)
+    const list = await screen.findByRole('list', { name: 'Danh sách bộ thẻ' })
+    expect(within(list).queryByRole('link')).not.toBeInTheDocument()
+    expect(within(list).queryByRole('button', { name: 'menu' })).not.toBeInTheDocument()
+    const box = within(list).getByRole('checkbox', { name: 'Chọn Món ăn Hàn Quốc' })
+    expect(box).toHaveAttribute('aria-checked', 'true')
+    await userEvent.click(box)
+    expect(selection.onToggle).toHaveBeenCalledWith('d1')
+    expect(selection.onToggle).toHaveBeenCalledTimes(1)
+    await userEvent.click(within(list).getByText('Món ăn Hàn Quốc'))
+    expect(selection.onToggle).toHaveBeenCalledTimes(2)
+    const bar = screen.getByRole('toolbar', { name: 'Thao tác với bộ thẻ đã chọn' })
+    expect(within(bar).getByText('Đã chọn 1 bộ thẻ')).toBeInTheDocument()
+    await userEvent.click(within(bar).getByRole('button', { name: 'Ẩn' }))
+    expect(selection.onHide).toHaveBeenCalled()
+    await userEvent.click(within(bar).getByRole('button', { name: 'Xoá' }))
+    expect(selection.onDelete).toHaveBeenCalled()
+    await userEvent.click(within(bar).getByRole('button', { name: 'Bỏ chọn' }))
+    expect(selection.onClear).toHaveBeenCalled()
+  })
+
+  it('learns again or shows the selected decks from the bar\'s menu, and leaves by Xong or Escape (ACT-C-DECK-LIST-BULK-RELEARN)', async () => {
+    const selection = selectionProps({ allSelected: false })
+    await renderWithRouter(<DeckListView {...props({ selection })} />)
+    const bar = await screen.findByRole('toolbar', { name: 'Thao tác với bộ thẻ đã chọn' })
+    await userEvent.click(within(bar).getByRole('button', { name: 'Chọn tất cả' }))
+    expect(selection.onSelectAll).toHaveBeenCalled()
+    await userEvent.click(within(bar).getByRole('button', { name: 'Thao tác' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Học lại' }))
+    expect(selection.onRelearn).toHaveBeenCalled()
+    await userEvent.click(within(bar).getByRole('button', { name: 'Thao tác' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Hiện lại' }))
+    expect(selection.onShow).toHaveBeenCalled()
+    await userEvent.click(within(bar).getByRole('button', { name: 'Xong' }))
+    expect(selection.onDone).toHaveBeenCalledTimes(1)
+    await userEvent.keyboard('{Escape}')
+    expect(selection.onDone).toHaveBeenCalledTimes(2)
+  })
+
+  it('leads to import and create from the header, leaving card search to the top bar (ACT-C-DECK-LIST-IMPORT, -CREATE, -CURATED)', async () => {
+    await renderWithRouter(<DeckListView {...props()} />)
+    const tabs = await screen.findByRole('navigation', { name: 'Khu bộ thẻ' })
+    expect(within(tabs).getByRole('link', { name: 'Của tôi' })).toHaveAttribute('aria-current', 'page')
+    expect(within(tabs).getByRole('link', { name: 'Bộ thẻ mẫu' })).toHaveAttribute('href', '/curated')
+    expect(screen.queryByRole('link', { name: 'Tìm thẻ' })).toBeNull()
+    expect(screen.getAllByRole('link', { name: 'Nhập thẻ' })[0]).toHaveAttribute('href', '/decks/import')
+    expect(screen.getAllByRole('link', { name: 'Tạo bộ' })[0]).toHaveAttribute('href', '/decks/new')
+  })
+
+  it('shows a deck with no cards once: no name on its cover, "Chưa có thẻ" under the name, no learned bar', async () => {
+    await renderWithRouter(<DeckListView {...props({ decks: [deck({ id: 'd2', name: 'gfgfgd', cardCount: 0, newCount: 0, dueCount: 0, learnedPercent: 0, hasOwnCards: false })], coverTerms: new Map() })} />)
+    const tile = await screen.findByRole('link', { name: 'gfgfgd' })
+    expect(within(tile).getAllByText('gfgfgd')).toHaveLength(1)
+    expect(within(tile).getByText('Chưa có thẻ')).toBeInTheDocument()
+    expect(within(tile).queryByRole('progressbar')).toBeNull()
+    expect(within(tile).queryByText(/Đã thuộc/)).toBeNull()
+  })
+
+  it('sets the due count of a deck apart in an accent badge, so decks to review stand out', async () => {
+    await renderWithRouter(<DeckListView {...props()} />)
+    const due = await screen.findByText('6 cần ôn')
+    expect(due).toHaveClass('bg-accent', 'text-accent-foreground')
+  })
+
+  it('keeps the order and select buttons quiet, so only create and import carry a border', async () => {
+    await renderWithRouter(<DeckListView {...props({ selection: selectionProps({ active: false }) })} />)
+    const sort = await screen.findByRole('button', { name: 'Tên A → Z' })
+    const select = screen.getByRole('button', { name: 'Chọn bộ thẻ' })
+    for (const button of [sort, select]) {
+      expect(button).toHaveClass('text-muted-foreground')
+      expect(button).not.toHaveClass('border-input')
+    }
+  })
+
+  it('frames the hub on an obsidian stage with a floating LibraryBand and elevated Bento filter bar', async () => {
+    const { container } = await renderWithRouter(<DeckListView {...props({ rootCount: 4 })} />)
+    expect(await screen.findByText('4 bộ thẻ')).toBeInTheDocument()
+    const stage = container.querySelector('[data-part="band"]')
+    expect(stage).toHaveClass('dark', 'scheme-stage', 'bg-stage')
+    expect(within(stage as HTMLElement).getByText('Ôn đúng lúc nhớ lâu, quản lý bộ thẻ và theo dõi tiến độ từng bộ.')).toBeInTheDocument()
+    const panel = container.querySelector('[data-part="panel"]')
+    expect(panel).toHaveClass('bg-surface-raised', 'shadow-popover-elevated')
+    expect(panel?.parentElement).toHaveClass('-mt-6', 'md:-mt-10')
+    expect(stage).not.toContainElement(panel as HTMLElement)
+    expect(container.querySelector('[data-part="cl"]')).toHaveClass('bg-surface-raised', 'border-border')
+  })
+
+  it('omits the stage summary row and floating tray when the library is empty', async () => {
+    const { container } = await renderWithRouter(<DeckListView {...props({ decks: [], rootCount: 0, plan: { dueCount: 0, newCount: 0, step: null, targets: [] } })} />)
+    expect(await screen.findByText('Chưa có bộ thẻ nào')).toBeInTheDocument()
+    expect(screen.queryByText('Ôn đúng lúc nhớ lâu, quản lý bộ thẻ và theo dõi tiến độ từng bộ.')).not.toBeInTheDocument()
+    expect(screen.queryByText(/^\d+ bộ thẻ$/)).not.toBeInTheDocument()
+    expect(container.querySelector('[data-part="panel"]')).toBeNull()
+  })
+})

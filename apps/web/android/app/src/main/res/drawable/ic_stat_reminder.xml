@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status-bar icon of review reminders (WBS-SRS-REL-001): the app's card with its spark cut out, one colour as
+     Android requires; the system tints it. Referenced by plugins.LocalNotifications.smallIcon in capacitor.config.ts. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group android:pivotX="12" android:pivotY="12" android:rotation="7">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M9.36,5.28 L15.12,5.28 A2.4,2.4 0 0 1 17.52,7.68 L17.52,16.32 A2.4,2.4 0 0 1 15.12,18.72 L9.36,18.72 A2.4,2.4 0 0 1 6.96,16.32 L6.96,7.68 A2.4,2.4 0 0 1 9.36,5.28 Z M12.24,9.36 C12.6,11.28 12.96,11.64 14.88,12 C12.96,12.36 12.6,12.72 12.24,14.64 C11.88,12.72 11.52,12.36 9.6,12 C11.52,11.64 11.88,11.28 12.24,9.36 Z" />
+    </group>
+</vector>

@@ -1,0 +1,116 @@
+# User Journey Inventory (QA-108). Canonical. Journeys cross screens/modules; their scenarios are designed in Phase 6
+# (QBATCH-16) except where a module batch owns them (owner_batch). Sources are documents, not code.
+schema_version: 1
+journeys:
+- id: QJ-001
+  title: First use — register, confirm e-mail, sign in, create the first deck, add cards, learn, see progress
+  actor: anonymous → learner
+  modules: [MOD-AUTH, MOD-DECK, MOD-CARD, MOD-STUDY, MOD-PROGRESS]
+  screens: [SCR-S-REGISTER, SCR-S-AUTH-CALLBACK, SCR-S-LOGIN, SCR-C-DECK-LIST, SCR-C-DECK-CREATE, SCR-C-CARD-NEW, SCR-C-LEARN, SCR-C-HOME, SCR-C-STATS]
+  sources: ["DOC-001 D5", "DOC-025 'Luồng màn hình' cảnh 1–4, 6"]
+  owner_batch: QBATCH-16
+  priority: P0
+- id: QJ-002
+  title: Organise a deck tree — create root and sub-decks, rename, move, hide, copy, reset, delete; totals and study entries follow
+  actor: learner
+  modules: [MOD-DECK, MOD-CARD, MOD-STUDY]
+  screens: [SCR-C-DECK-LIST, SCR-C-DECK-CREATE, SCR-C-DECK-EDIT, SCR-C-DECK-DETAIL, SCR-C-DECK-MENU, SCR-C-DECK-COPY]
+  sources: ["DOC-002 §6b", "DOC-025 cảnh 2"]
+  owner_batch: QBATCH-01
+  priority: P0
+- id: QJ-003
+  title: Bring material in — import a CSV/Excel file into a new deck, study it, export it back and re-import
+  actor: learner
+  modules: [MOD-DECK, MOD-CARD, MOD-STUDY]
+  screens: [SCR-C-IMPORT, SCR-C-DECK-DETAIL, SCR-C-DECK-EXPORT, SCR-C-LEARN]
+  sources: ["DOC-002 §6d", "DOC-012"]
+  owner_batch: QBATCH-02
+  priority: P1
+- id: QJ-004
+  title: Curated library — admin drafts, reviews, publishes; learner copies; admin republishes; learner sees "new version", own copy unchanged
+  actor: admin, learner
+  modules: [MOD-CONTENT, MOD-DECK, MOD-STUDY]
+  screens: [SCR-A-CONTENT-DECKS, SCR-A-CURATED-DECK, SCR-C-CURATED-LIBRARY, SCR-C-CURATED-PREVIEW, SCR-C-DECK-LIST]
+  sources: ["DOC-002 §6e", "DOC-003 ADM-CNT-01/02"]
+  owner_batch: QBATCH-10
+  priority: P1
+- id: QJ-005
+  title: Daily loop — due cards appear on Home/Today, review them, boxes move, next due date shifts, stats and streak update
+  actor: learner
+  modules: [MOD-STUDY, MOD-PROGRESS, MOD-DECK]
+  screens: [SCR-C-HOME, SCR-C-TODAY, SCR-C-REVIEW, SCR-C-DECK-LIST, SCR-C-STATS, SCR-C-STREAK]
+  sources: ["DOC-002 §1.3–1.4, §5", "DOC-025 cảnh 5–6"]
+  owner_batch: QBATCH-16
+  priority: P0
+- id: QJ-006
+  title: Interrupted learning — leave a learn session mid-game, resume on reopen, on another tab and on another device
+  actor: learner
+  modules: [MOD-STUDY, MOD-SHELL]
+  screens: [SCR-C-LEARN, SCR-C-DECK-DETAIL, SCR-C-DECK-LIST]
+  sources: ["DOC-001 D1", "DOC-002 §2.3"]
+  owner_batch: QBATCH-04
+  priority: P0
+- id: QJ-007
+  title: Offline work then sync — create/edit/study offline, reconnect, second device receives the same state
+  actor: learner (2 devices)
+  modules: [MOD-SHELL, MOD-DECK, MOD-CARD, MOD-STUDY]
+  screens: [SCR-C-SHELL, SCR-C-NOTIFICATIONS, SCR-C-DECK-LIST, SCR-C-REVIEW]
+  sources: ["DOC-025 M1, M2, cảnh 8", "DOC-014", "DOC-033 'Trạng thái đồng bộ'"]
+  owner_batch: QBATCH-16
+  priority: P0
+- id: QJ-008
+  title: Account security — forgot/reset password, change password, sign out, a second account never sees the first one's data
+  actor: learner (2 accounts)
+  modules: [MOD-AUTH, MOD-SETTINGS, MOD-DECK]
+  screens: [SCR-S-FORGOT, SCR-S-RESET, SCR-C-SETTINGS-ACCOUNT, SCR-S-LOGIN, SCR-C-DECK-LIST]
+  sources: ["DOC-001 D5", "DOC-013 owner_id"]
+  owner_batch: QBATCH-08
+  priority: P0
+- id: QJ-009
+  title: Settings change takes effect — SRS intervals, games enabled, window size change what the next session asks
+  actor: learner
+  modules: [MOD-SETTINGS, MOD-STUDY]
+  screens: [SCR-C-SETTINGS-REVIEW, SCR-C-SETTINGS-LEARNING, SCR-C-LEARN, SCR-C-REVIEW]
+  sources: ["DOC-002 §1.5, §2.1–2.2"]
+  owner_batch: QBATCH-07
+  priority: P1
+- id: QJ-010
+  title: Teaching — teacher creates a class, invites by link, learner joins, teacher assigns an exam, learner takes it, teacher sees results, notifications arrive
+  actor: teacher, learner
+  modules: [MOD-EDU, MOD-EXAM, MOD-NTF]
+  screens: [SCR-C-TEACH-CLASSES, SCR-C-TEACH-CLASS, SCR-C-JOIN-LINK, SCR-C-MY-CLASS, SCR-C-ASSIGN-EXAM, SCR-C-EXAM-ATTEMPT, SCR-C-ASSIGNMENT-RESULTS, SCR-C-NOTIFICATIONS]
+  sources: ["DOC-004", "DOC-007"]
+  owner_batch: QBATCH-16
+  priority: P1
+- id: QJ-011
+  title: Exam practice — pick a format, take a timed attempt, submit, see the result, review answers, find it in history
+  actor: learner
+  modules: [MOD-EXAM]
+  screens: [SCR-C-EXAM-HUB, SCR-C-EXAM-LIST, SCR-C-EXAM-DETAIL, SCR-C-EXAM-ATTEMPT, SCR-C-EXAM-RESULT, SCR-C-EXAM-REVIEW, SCR-C-EXAM-HISTORY]
+  sources: ["DOC-005", "DOC-033 'Khu thi thử'"]
+  owner_batch: QBATCH-11a
+  priority: P1
+- id: QJ-012
+  title: Exam authoring — author builds an exam, trials it, submits for review, publishes; learners see only published versions
+  actor: admin/editor, teacher
+  modules: [MOD-EXAM, MOD-ADMIN]
+  screens: [SCR-A-EXAMS, SCR-A-EXAM, SCR-A-TRIALS, SCR-A-EXAM-REVIEW, SCR-C-TEACH-EXAMS, SCR-C-TEACH-EXAM, SCR-C-EXAM-HUB]
+  sources: ["DOC-006", "DOC-030"]
+  owner_batch: QBATCH-11b
+  priority: P1
+- id: QJ-013
+  title: Admin governs users — admin changes a role, the account gains/loses the admin site; every change is in the audit log
+  actor: admin, super_admin, learner
+  modules: [MOD-ADMIN, MOD-AUTH]
+  screens: [SCR-A-USERS, SCR-A-USER, SCR-A-ROLES, SCR-A-AUDIT, SCR-S-ROOT-REDIRECT, SCR-S-SITE-CHOICE]
+  sources: ["DOC-003 ADM-USR/ADM-ROLE/ADM-AUD", "DOC-031"]
+  owner_batch: QBATCH-13
+  priority: P1
+- id: QJ-014
+  title: Support — learner writes to support (also offline), admin answers in the inbox, moderation hides a message or blocks a user
+  actor: learner, admin
+  modules: [MOD-SUP, MOD-ADMIN]
+  screens: [SCR-C-SUPPORT-CHAT, SCR-A-SUPPORT-INBOX, SCR-A-SUPPORT-CONVERSATION, SCR-A-SUPPORT-HIDE-MESSAGE, SCR-A-SUPPORT-BLOCK-USER]
+  sources: ["DOC-008"]
+  owner_batch: QBATCH-15
+  priority: P2

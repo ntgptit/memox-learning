@@ -1,0 +1,1699 @@
+# StudyBloom implementation WBS. Schema and conventions: README.md.
+# Visual meaning: icons, badges and colour by meaning (docs/archive/work/visual-meaning/overview.md): outside the audited Lexilize
+# Core, no ARP trace (features: []). Human overview: docs/plans/wbs.md section 14 (milestone M14). Batches group one repeated pattern each.
+schema_version: 1
+capability: WBS-VIS
+packages:
+- id: WBS-VIS-UI-P00
+  title: 14.0 Chốt bảng nghĩa và quyết định (UI)
+  description: Chủ dự án duyệt bảng nghĩa → icon + tone và ba quyết định ở overview.md §4 trước khi viết nền.
+- id: WBS-VIS-COM-P01
+  title: '14.1 Nền: bảng nghĩa, wrapper badge, guard, hợp đồng (COM)'
+  description: Bảng nghĩa dùng chung, IconTile meaning, MeaningIcon, TagBadge, CountBadge, STATUS_VISUAL, guard và hợp đồng
+    trong skill thiết kế, để màn mới nhận icon, tone và badge theo tên.
+- id: WBS-VIS-UI-P02
+  title: '14.2 Icon theo nghĩa: đổi call site theo từng mẫu (UI)'
+  description: Mỗi batch là một mẫu sửa lặp lại (một nhóm nghĩa), một PR, kiểm bằng ảnh thật; không đổi bố cục.
+- id: WBS-VIS-UI-P03
+  title: '14.3 Badge theo loại: số đếm, trạng thái, nhãn (UI)'
+  description: Mọi Badge trong features/ đi qua CountBadge, StatusBadge hoặc TagBadge; trạng thái không còn vẽ bằng badge
+    xám.
+- id: WBS-VIS-UI-P04
+  title: 14.4 Cỡ icon, ô icon còn sót, tương phản (UI)
+  description: Cỡ icon theo vai, ô icon xám còn sót ở site học, icon primary trên nền tối.
+- id: WBS-VIS-QA-P05
+  title: 14.5 Kiểm chứng M14 (QA)
+  description: Guard bật, ảnh 360/1920 sáng/tối của các màn đã đổi, axe, gate một lần trước merge.
+- id: WBS-VIS-UI-P06
+  title: 14.6 Gallery 3 phương án và chọn (UI)
+  description: 'Gallery Visual System: bảng màu, icon, ô icon, cỡ, trạng thái tương tác, badge, ngữ cảnh sử dụng; chủ dự án
+    chọn A, B hoặc C (hoặc ghép) trước khi triển khai đại trà.'
+- id: WBS-VIS-COM-P07
+  title: 14.6 Gallery 3 phương án và chọn (COM)
+  description: Áp phương án đã chọn vào IconTile và các loại badge dùng chung.
+- id: WBS-VIS-QA-P07
+  title: 14.6 Gallery 3 phương án và chọn (QA)
+  description: Bảng coverage migration và kiểm chứng.
+tasks:
+- id: WBS-VIS-UI-001
+  package: WBS-VIS-UI-P00
+  title: Chủ dự án duyệt bảng nghĩa và ba quyết định
+  description: 'Có bảng nghĩa → icon + tone đã duyệt và câu trả lời cho ba quyết định (bảng nghĩa, token primary-emphasis,
+    chặn primitive Badge). Nguồn: docs/archive/work/visual-meaning/overview.md.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/archive/work/visual-meaning/overview.md
+    - docs/archive/skills/studybloom-design/references/theme.md
+  objective: Có bảng nghĩa → icon + tone đã duyệt và câu trả lời cho ba quyết định (bảng nghĩa, token primary-emphasis, chặn
+    primitive Badge).
+  scope:
+    in:
+    - Bản nháp bảng nghĩa (đối tượng, lối vào, hành động, kỹ năng, game) với icon Lucide và tone
+    - Quyết định primary-emphasis hay giữ cách lách primary-foreground
+    - Quyết định chặn import primitive Badge trong features/
+    - Trang lab /ui-kit/visual-meaning hiện bảng nghĩa nháp (icon + tone, sáng và tối) để chủ dự án duyệt bằng ảnh
+    - 'Lab là Visual Playground: chọn preset màu chủ đạo, sáng/tối, appearance; dùng component production (đề xuất của chủ
+      dự án §6)'
+    - Quyết định vị trí registry (một file chung / theo feature / kết hợp) và màu Info (overview.md §7)
+    out:
+    - Code
+  deliverables:
+  - Quyết định ghi vào overview.md §4 kèm ngày
+  - Trang lab bảng nghĩa và ảnh sáng/tối
+  depends_on: []
+  parallel:
+    eligible: false
+  priority: P0
+  complexity: S
+  acceptance:
+  - Mỗi nghĩa có đúng một icon, mỗi icon đúng một nghĩa
+  - Ba quyết định có câu trả lời ghi ngày
+  test_scenarios:
+  - kind: positive
+    scenario: Chủ dự án duyệt bảng; B1 bắt đầu được.
+  - kind: edge
+    scenario: 'Chủ dự án đổi icon của một nghĩa: bảng nháp sửa trước khi viết code.'
+  status: PARTIAL
+  history:
+  - status: BLOCKED
+    date: '2026-11-25'
+    ref: plan
+  - status: PARTIAL
+    date: '2026-11-25'
+    ref: owner approved the meaning table
+  notes: 'Chủ dự án duyệt 2026-11-25 (overview.md §4, §7): bảng nghĩa theo ảnh lab; primary-emphasis; chặn primitive Badge
+    trong features/ bằng lint; Lịch sử thi = ListChecks (đổi 5 chỗ khác); Thi ở theme cyan = violet; registry một file chung;
+    thêm Info. Còn thiếu: test "mỗi icon một nghĩa" (thuộc COM-001) và phần Visual Playground chọn preset/appearance của lab.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/app/dev/redesign-lab/visual-meaning-lab.tsx
+    note: bảng nghĩa nháp đã duyệt, kiểm trùng icon lúc chạy
+  - kind: doc
+    ref: docs/archive/work/visual-meaning/overview.md
+    note: §4, §7 quyết định có ngày
+- id: WBS-VIS-COM-001
+  package: WBS-VIS-COM-P01
+  title: Bảng nghĩa visual-meaning.ts, IconTile meaning, MeaningIcon
+  description: 'Một màn chỉ cần gọi tên nghĩa (IconTile meaning="exam") là có đúng icon và tone; ba bảng cục bộ được gộp vào
+    bảng chung. Nguồn: docs/archive/work/visual-meaning/overview.md.'
+  workstream: COMMON
+  features: []
+  trace:
+    specs:
+    - docs/archive/work/visual-meaning/overview.md
+    - docs/archive/skills/studybloom-design/references/theme.md
+  objective: Một màn chỉ cần gọi tên nghĩa (IconTile meaning="exam") là có đúng icon và tone; ba bảng cục bộ được gộp vào
+    bảng chung.
+  scope:
+    in:
+    - 'shared/ui/visual-meaning.ts: một file chung cho mọi nghĩa (chủ dự án 2026-11-25), Record<Meaning, {icon, tone}> theo
+      bảng đã duyệt'
+    - IconTile nhận meaning (tone và icon lấy từ bảng; tone vẫn ghi đè được cho trạng thái due/done)
+    - MeaningIcon cho icon trần (aria-hidden, cỡ theo vai)
+    - Gộp SKILL_ICON, GAME_ICONS, help-topic-icons; chỗ gọi cũ đọc bảng chung
+    out:
+    - Đổi call site ngoài ba bảng cục bộ (B3–B7)
+    - Đổi bố cục, thêm màn hay state
+  deliverables:
+  - Code + test
+  files:
+  - apps/web/src/shared/ui/visual-meaning.ts
+  - apps/web/src/shared/ui/visual-meaning.test.ts
+  touches:
+  - apps/web/src/shared/ui/icon-tile.tsx
+  - apps/web/src/shared/ui/index.ts
+  - apps/web/src/features/exams/ui/exam-ui.ts
+  - apps/web/src/features/study/ui/game-icons.ts
+  - apps/web/src/features/help/ui/help-topic-icons.ts
+  depends_on:
+  - WBS-VIS-UI-001
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - Mọi nghĩa trong bảng có icon và tone; không icon nào lặp ở hai nghĩa (test)
+  - IconTile meaning cho cùng class như tone + icon tương ứng (test)
+  - typecheck, lint, test cạnh file xanh
+  test_scenarios:
+  - kind: positive
+    scenario: IconTile meaning="exam" vẽ icon và tone của exam.
+  - kind: negative
+    scenario: 'Hai nghĩa dùng cùng một icon: test bảng fail.'
+  - kind: edge
+    scenario: 'meaning kèm tone="warning" (đến hạn): tone trạng thái thắng.'
+  status: PARTIAL
+  history:
+  - status: NOT_STARTED
+    date: '2026-11-25'
+    ref: plan
+  - status: PARTIAL
+    date: '2026-11-25'
+    ref: branch ccr-4948cb15-povivh
+  notes: 'Có trên nhánh ccr-4948cb15-povivh, chưa vào main. Gộp 4 bảng cục bộ (GAME_ICONS, SKILL_ICON, help-topic-icons và
+    SKILL_ICONS của admin/ui/new-exam-flow-fields.tsx, bảng thứ tư tìm thấy khi làm). Đổi nhìn thấy: game Xem lại BookOpen
+    → GalleryVerticalEnd (ảnh Cài đặt → Học mới đã xem); kỹ năng Đọc ở màn tạo đề admin BookOpenText → BookOpen (chưa chụp:
+    cần đăng nhập admin, chỉ typecheck). 94 file unit liên quan xanh.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/shared/ui/visual-meaning.ts
+    note: MEANING, SKILL_MEANING, GAME_MEANING
+  - kind: file
+    ref: apps/web/src/shared/ui/meaning-icon.tsx
+    note: icon trần theo nghĩa
+  - kind: test
+    ref: apps/web/src/shared/ui/visual-meaning.test.ts
+    note: mỗi icon một nghĩa, icon đã duyệt, tone nhóm
+  - kind: test
+    ref: apps/web/src/shared/ui/icon-tile.test.tsx
+    note: IconTile meaning, tone trạng thái đè, MeaningIcon
+- id: WBS-VIS-COM-002
+  package: WBS-VIS-COM-P01
+  title: TagBadge, CountBadge, STATUS_VISUAL
+  description: 'Badge có ba loại có tên (trạng thái, nhãn, số đếm) để màn không tự chọn variant hay màu. Nguồn: docs/archive/work/visual-meaning/overview.md.'
+  workstream: COMMON
+  features: []
+  trace:
+    specs:
+    - docs/archive/work/visual-meaning/overview.md
+    - docs/archive/skills/studybloom-design/references/theme.md
+  objective: Badge có ba loại có tên (trạng thái, nhãn, số đếm) để màn không tự chọn variant hay màu.
+  scope:
+    in:
+    - 'TagBadge: Badge secondary/outline cho cặp ngôn ngữ, cấp, nhãn'
+    - 'CountBadge: số đếm thường và biến thể đè góc nút (nền error chữ error-foreground, ring-[0.5px] ring-card, theme.md)'
+    - 'STATUS_VISUAL: trạng thái → tone, icon, id chuỗi; StatusBadge nhận status'
+    - TrendBadge (cực tính); StudyProgressBadge ở tầng feature study nếu ≥ 2 nơi dùng
+    out:
+    - Đổi call site (B9–B11)
+  deliverables:
+  - Code + test
+  files:
+  - apps/web/src/shared/ui/tag-badge.tsx
+  - apps/web/src/shared/ui/count-badge.tsx
+  touches:
+  - apps/web/src/shared/ui/app/status-badge.tsx
+  - apps/web/src/shared/ui/index.ts
+  depends_on:
+  - WBS-VIS-UI-001
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: S
+  acceptance:
+  - CountBadge đè góc cho đúng class đã duyệt ở theme.md
+  - StatusBadge status= cho tone và nhãn của bảng
+  - Chuỗi qua useT() (vi + en)
+  test_scenarios:
+  - kind: positive
+    scenario: CountBadge overlay vẽ nền đỏ chữ sáng, vòng màu thẻ.
+  - kind: negative
+    scenario: 'Trạng thái không có trong STATUS_VISUAL: lỗi kiểu lúc typecheck.'
+  - kind: edge
+    scenario: Số đếm lớn (999+) không tràn.
+  status: PARTIAL
+  history:
+  - status: NOT_STARTED
+    date: '2026-11-25'
+    ref: plan
+  - status: PARTIAL
+    date: '2026-11-25'
+    ref: branch ccr-4948cb15-povivh
+  notes: 'Có trên nhánh ccr-4948cb15-povivh, chưa vào main. STATUS_VISUAL lấy từ các trạng thái đang dùng thật (published,
+    draft, archived, suspended, attention) cộng hidden, notStarted cho B10; nhãn vẫn do nơi gọi (chữ khác nhau theo ngữ cảnh).
+    StatusBadge nhận status hoặc tone. CountBadge attention/neutral, overlay theo bản deck-list-parts (-end-2 -top-2); vị
+    trí và độ đậm chốt bằng ảnh ở B9. TrendBadge + trendTone (cực tính). StudyProgressBadge chưa làm: chỉ thêm khi có ≥ 2
+    nơi dùng (B10 phân loại).'
+  evidence:
+  - kind: file
+    ref: apps/web/src/shared/ui/app/status-visual.ts
+    note: STATUS_VISUAL
+  - kind: file
+    ref: apps/web/src/shared/ui/count-badge.tsx
+    note: ''
+  - kind: file
+    ref: apps/web/src/shared/ui/tag-badge.tsx
+    note: ''
+  - kind: file
+    ref: apps/web/src/shared/ui/trend-badge.tsx
+    note: cùng trend-tone.ts
+  - kind: test
+    ref: apps/web/src/shared/ui/app/status-badge.test.tsx
+    note: status → tone
+  - kind: test
+    ref: apps/web/src/shared/ui/count-badge.test.tsx
+    note: max+, aria-hidden, định dạng theo locale
+  - kind: test
+    ref: apps/web/src/shared/ui/tag-badge.test.tsx
+    note: không màu
+  - kind: test
+    ref: apps/web/src/shared/ui/trend-badge.test.tsx
+    note: cực tính, mũi tên luôn có
+- id: WBS-VIS-UI-002
+  package: WBS-VIS-UI-P02
+  title: 'Batch B3: icon nghĩa đề thi, đề thi thử, chấm'
+  description: 'Đề thi, đề thi thử và đáp án hiện cùng một icon và tone ở site học, lớp và admin. Nguồn: docs/archive/work/visual-meaning/overview.md.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/archive/work/visual-meaning/overview.md
+    - docs/archive/skills/studybloom-design/references/theme.md
+  objective: Đề thi, đề thi thử và đáp án hiện cùng một icon và tone ở site học, lớp và admin.
+  scope:
+    in:
+    - Thay icon/tone tại chỗ gọi bằng IconTile meaning hoặc MeaningIcon theo bảng nghĩa
+    - Lịch sử thi → ListChecks (chủ dự án 2026-11-25); 5 nghĩa khác của ListChecks đổi icon theo bảng
+    out:
+    - Đổi bố cục, thêm màn hay state
+    - Nghĩa ngoài nhóm của batch
+  deliverables:
+  - Code + ảnh đã xem
+  files:
+  - apps/web/src/features/exams/ui/exam-list-view.tsx
+  - apps/web/src/features/classes/ui/class-detail-view.tsx
+  - apps/web/src/features/classes/ui/my-class-view.tsx
+  - apps/web/src/features/classes/ui/assignment-results-view.tsx
+  - apps/web/src/features/classes/ui/assign-exam-dialog.tsx
+  - apps/web/src/features/exam-authoring/ui/exam-review-view.tsx
+  - apps/web/src/features/exam-authoring/ui/exam-view.tsx
+  - apps/web/src/features/admin/ui/exams-view.tsx
+  - apps/web/src/features/exam-authoring/ui/new-exam-flow-fields.tsx
+  - apps/web/src/features/admin/ui/dashboard-view.tsx
+  - apps/web/src/features/admin/ui/audit-view.tsx
+  - apps/web/src/features/exam-authoring/ui/answer-key-dialog.tsx
+  - apps/web/src/features/exam-authoring/screens/exam-screen.tsx
+  - apps/web/src/app/admin/admin-layout.tsx
+  depends_on:
+  - WBS-VIS-COM-000
+  - WBS-VIS-COM-001
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: M
+  acceptance:
+  - Trong phạm vi batch không còn import thẳng icon của các nghĩa thuộc nhóm (rg)
+  - Ảnh thật 360 px và 1920 px, sáng và tối, của các màn bị ảnh hưởng đã xem (verification.md)
+  - typecheck, lint, test cạnh file xanh
+  test_scenarios:
+  - kind: positive
+    scenario: Cùng một nghĩa hiện cùng icon và tone ở mọi màn của batch.
+  - kind: negative
+    scenario: 'Icon cũ còn sót: rg tìm thấy, batch chưa xong.'
+  status: PARTIAL
+  history:
+  - status: NOT_STARTED
+    date: '2026-11-25'
+    ref: plan
+  - status: PARTIAL
+    date: '2026-11-25'
+    ref: branch ccr-4948cb15-povivh
+  notes: 'Có trên nhánh ccr-4948cb15-povivh, chưa vào main. 52 phát hiện B3 → 0 OPEN (29 file). 7 nghĩa mới chủ dự án duyệt
+    2026-11-25: duration Clock, questions ListOrdered, practice Dumbbell, select SquareCheckBig, deckCheck SpellCheck (thay
+    ClipboardPen vì đang là soạn đề, sổ lỗi 2026-11-25-icon-proposed-without-usage-check), auditLog History, passage LetterText;
+    bài thi dở → resume (Play, màu Thi). Ảnh lab 390 px: chi tiết đề, khu Thi, lớp của tôi, lớp (giáo viên), kết quả bài giao
+    đã xem. Lab cũ exam-hub-lab.tsx còn icon riêng (ngoài phạm vi, audit bỏ qua app/dev).'
+  evidence:
+  - kind: file
+    ref: apps/web/src/shared/ui/visual-meaning.ts
+    note: 7 nghĩa mới
+  - kind: test
+    ref: apps/web/src/shared/ui/visual-meaning.test.ts
+    note: mỗi icon một nghĩa sau khi thêm 7 nghĩa
+- id: WBS-VIS-UI-003
+  package: WBS-VIS-UI-P02
+  title: 'Batch B4: tách GraduationCapIcon (học, học lại, đã học, thi)'
+  description: 'GraduationCapIcon chỉ còn một nghĩa; học lại, đã học và thi dùng icon riêng của bảng. Nguồn: docs/archive/work/visual-meaning/overview.md.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/archive/work/visual-meaning/overview.md
+    - docs/archive/skills/studybloom-design/references/theme.md
+  objective: GraduationCapIcon chỉ còn một nghĩa; học lại, đã học và thi dùng icon riêng của bảng.
+  scope:
+    in:
+    - Thay icon/tone tại chỗ gọi bằng IconTile meaning hoặc MeaningIcon theo bảng nghĩa
+    out:
+    - Đổi bố cục, thêm màn hay state
+    - Nghĩa ngoài nhóm của batch
+  deliverables:
+  - Code + ảnh đã xem
+  files:
+  - apps/web/src/features/home/ui/next-card.tsx
+  - apps/web/src/features/home/ui/home-exam-class.tsx
+  - apps/web/src/features/decks/ui/deck-actions.tsx
+  - apps/web/src/features/decks/ui/relearn-deck-dialog.tsx
+  - apps/web/src/features/study/components/new-learning-session-view.tsx
+  - apps/web/src/features/stats/ui/streak-view.tsx
+  - apps/web/src/features/stats/ui/stats-desktop.tsx
+  - apps/web/src/features/stats/ui/stats-mobile.tsx
+  - apps/web/src/features/exams/ui/exam-detail-view.tsx
+  - apps/web/src/features/settings/screens/settings-screen.tsx
+  - apps/web/src/features/cards/screens/card-editor-screen.tsx
+  - apps/web/src/features/cards/ui/card-editor-page.tsx
+  - apps/web/src/features/accounts/ui/user-detail-view.tsx
+  - apps/web/src/features/organizations/ui/organizations-view.tsx
+  - apps/web/src/features/admin/ui/site-choice-dialog.tsx
+  depends_on:
+  - WBS-VIS-COM-000
+  - WBS-VIS-COM-001
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: M
+  acceptance:
+  - Trong phạm vi batch không còn import thẳng icon của các nghĩa thuộc nhóm (rg)
+  - Ảnh thật 360 px và 1920 px, sáng và tối, của các màn bị ảnh hưởng đã xem (verification.md)
+  - typecheck, lint, test cạnh file xanh
+  test_scenarios:
+  - kind: positive
+    scenario: Cùng một nghĩa hiện cùng icon và tone ở mọi màn của batch.
+  - kind: negative
+    scenario: 'Icon cũ còn sót: rg tìm thấy, batch chưa xong.'
+  status: PARTIAL
+  history:
+  - status: NOT_STARTED
+    date: '2026-11-25'
+    ref: plan
+  - status: PARTIAL
+    date: '2026-11-25'
+    ref: branch ccr-4948cb15-povivh
+  notes: 'Có trên nhánh ccr-4948cb15-povivh, chưa vào main. 17 phát hiện B4 → 0: học (GraduationCap qua bảng) ở chọn site,
+    admin người dùng, cài đặt; học lại → RotateCcw (4 chỗ); đã học → CircleCheck (Thống kê, hoàn thành phiên; Fact ở Thống
+    kê điện thoại đổi tone primary → success theo bảng); thi → FileText (trang chủ, hero, chi tiết đề, lịch chuỗi ngày; "Có
+    thi thử" của lịch là mọi lượt làm đề, en "Practice exam"); hàng lớp ở trung tâm admin → School. Ảnh lab 390 px: chuỗi
+    ngày sáng/tối, Thống kê, trang chủ đã xem. 31 file unit liên quan xanh.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/shared/ui/visual-meaning.ts
+    note: bảng nghĩa (sổ visual-audit-ledger.json đã gỡ 2026-12-09, ADR 0004)
+  - kind: test
+    ref: apps/web/src/shared/ui/visual-meaning.test.ts
+    note: bảng nghĩa
+- id: WBS-VIS-UI-004
+  package: WBS-VIS-UI-P02
+  title: 'Batch B5: kỹ năng, game, trợ giúp, từ vựng đề'
+  description: 'BookOpenIcon chỉ còn một nghĩa; kỹ năng, game và chủ đề trợ giúp đọc từ bảng nghĩa. Nguồn: docs/archive/work/visual-meaning/overview.md.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/archive/work/visual-meaning/overview.md
+    - docs/archive/skills/studybloom-design/references/theme.md
+  objective: BookOpenIcon chỉ còn một nghĩa; kỹ năng, game và chủ đề trợ giúp đọc từ bảng nghĩa.
+  scope:
+    in:
+    - Thay icon/tone tại chỗ gọi bằng IconTile meaning hoặc MeaningIcon theo bảng nghĩa
+    out:
+    - Đổi bố cục, thêm màn hay state
+    - Nghĩa ngoài nhóm của batch
+  deliverables:
+  - Code + ảnh đã xem
+  files:
+  - apps/web/src/features/exams/ui/exam-parts-intro.tsx
+  - apps/web/src/features/exam-authoring/screens/exam-screen.tsx
+  - apps/web/src/features/admin/ui/audit-view.tsx
+  - apps/web/src/features/exam-authoring/ui/exam-vocabulary-dialog.tsx
+  - apps/web/src/app/admin/admin-layout.tsx
+  depends_on:
+  - WBS-VIS-COM-000
+  - WBS-VIS-COM-001
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: S
+  acceptance:
+  - Trong phạm vi batch không còn import thẳng icon của các nghĩa thuộc nhóm (rg)
+  - Ảnh thật 360 px và 1920 px, sáng và tối, của các màn bị ảnh hưởng đã xem (verification.md)
+  - typecheck, lint, test cạnh file xanh
+  test_scenarios:
+  - kind: positive
+    scenario: Cùng một nghĩa hiện cùng icon và tone ở mọi màn của batch.
+  - kind: negative
+    scenario: 'Icon cũ còn sót: rg tìm thấy, batch chưa xong.'
+  status: PARTIAL
+  history:
+  - status: NOT_STARTED
+    date: '2026-11-25'
+    ref: plan
+  - status: PARTIAL
+    date: '2026-11-25'
+    ref: branch ccr-4948cb15-povivh
+  notes: 'Có trên nhánh ccr-4948cb15-povivh, chưa vào main. 5 phát hiện B5 → 0 (bảng cục bộ đã gộp ở COM-001). Từ vựng của
+    đề → BookA (menu đề admin, đầu hộp thoại); ghi chú phần Đọc → skill.reading qua bảng (cùng icon); mục "Học liệu" của menu
+    admin và nhãn nhật ký content.* → curated (LibraryBig, như tab nguồn của chính trang đó). Chưa có ảnh: menu admin thật
+    cần đăng nhập admin, lab admin-lab.tsx có bản sao menu riêng. 10 file unit liên quan xanh.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/shared/ui/visual-meaning.ts
+    note: bảng nghĩa (sổ visual-audit-ledger.json đã gỡ 2026-12-09, ADR 0004)
+  - kind: test
+    ref: apps/web/src/shared/ui/visual-meaning.test.ts
+    note: bảng nghĩa
+- id: WBS-VIS-UI-005
+  package: WBS-VIS-UI-P02
+  title: 'Batch B6: đối tượng bộ thẻ, thư viện, lớp, người dùng'
+  description: 'Bộ thẻ, bộ thẻ mẫu, lớp và người dùng hiện cùng icon và tone ở mọi màn (32 file dùng Layers, LibraryBig, School,
+    Users). Nguồn: docs/archive/work/visual-meaning/overview.md.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/archive/work/visual-meaning/overview.md
+    - docs/archive/skills/studybloom-design/references/theme.md
+  objective: Bộ thẻ, bộ thẻ mẫu, lớp và người dùng hiện cùng icon và tone ở mọi màn (32 file dùng Layers, LibraryBig, School,
+    Users).
+  scope:
+    in:
+    - Thay icon/tone tại chỗ gọi bằng IconTile meaning hoặc MeaningIcon theo bảng nghĩa
+    out:
+    - Đổi bố cục, thêm màn hay state
+    - Nghĩa ngoài nhóm của batch
+  deliverables:
+  - Code + ảnh đã xem
+  depends_on:
+  - WBS-VIS-COM-000
+  - WBS-VIS-COM-001
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: L
+  acceptance:
+  - Trong phạm vi batch không còn import thẳng icon của các nghĩa thuộc nhóm (rg)
+  - Ảnh thật 360 px và 1920 px, sáng và tối, của các màn bị ảnh hưởng đã xem (verification.md)
+  - typecheck, lint, test cạnh file xanh
+  test_scenarios:
+  - kind: positive
+    scenario: Cùng một nghĩa hiện cùng icon và tone ở mọi màn của batch.
+  - kind: negative
+    scenario: 'Icon cũ còn sót: rg tìm thấy, batch chưa xong.'
+  status: PARTIAL
+  history:
+  - status: NOT_STARTED
+    date: '2026-11-25'
+    ref: plan
+  - status: PARTIAL
+    date: '2026-11-25'
+    ref: branch ccr-4948cb15-povivh
+  notes: 'Có trên nhánh ccr-4948cb15-povivh, chưa vào main. 47 phát hiện B6 → 0 (34 file). Nghĩa mới cards = RectangleVertical
+    (chủ dự án 2026-11-25) cho số thẻ và nhóm cài đặt Thẻ. Tab "Lớp học" Users → School (nghĩa class). Ảnh Cài đặt 390 px
+    đã xem: RectangleVertical của "Quản lý thẻ" trông giống điện thoại ở cỡ ô cài đặt, đã báo chủ dự án. 101 file unit liên
+    quan xanh.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/shared/ui/visual-meaning.ts
+    note: bảng nghĩa (sổ visual-audit-ledger.json đã gỡ 2026-12-09, ADR 0004)
+  - kind: test
+    ref: apps/web/src/shared/ui/visual-meaning.test.ts
+    note: bảng nghĩa có cards
+- id: WBS-VIS-UI-006
+  package: WBS-VIS-UI-P02
+  title: 'Batch B7: hành động làm lại, tải lại, đồng bộ'
+  description: 'RotateCcw và RefreshCw mỗi icon một nghĩa (làm lại/đặt lại vs tải lại/đồng bộ). Nguồn: docs/archive/work/visual-meaning/overview.md.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/archive/work/visual-meaning/overview.md
+    - docs/archive/skills/studybloom-design/references/theme.md
+  objective: RotateCcw và RefreshCw mỗi icon một nghĩa (làm lại/đặt lại vs tải lại/đồng bộ).
+  scope:
+    in:
+    - Thay icon/tone tại chỗ gọi bằng IconTile meaning hoặc MeaningIcon theo bảng nghĩa
+    out:
+    - Đổi bố cục, thêm màn hay state
+    - Nghĩa ngoài nhóm của batch
+  deliverables:
+  - Code + ảnh đã xem
+  depends_on:
+  - WBS-VIS-COM-000
+  - WBS-VIS-COM-001
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: M
+  acceptance:
+  - Trong phạm vi batch không còn import thẳng icon của các nghĩa thuộc nhóm (rg)
+  - Ảnh thật 360 px và 1920 px, sáng và tối, của các màn bị ảnh hưởng đã xem (verification.md)
+  - typecheck, lint, test cạnh file xanh
+  test_scenarios:
+  - kind: positive
+    scenario: Cùng một nghĩa hiện cùng icon và tone ở mọi màn của batch.
+  - kind: negative
+    scenario: 'Icon cũ còn sót: rg tìm thấy, batch chưa xong.'
+  status: BLOCKED
+  history:
+  - status: NOT_STARTED
+    date: '2026-11-25'
+    ref: plan
+  - status: BLOCKED
+    date: '2026-11-25'
+    ref: 'owner brief: gallery first'
+  notes: 'Phạm vi: 8 file RotateCcwIcon, 14 file RefreshCwIcon (overview.md §3 B7).'
+  blocking_reason: 'Chủ dự án yêu cầu 2026-11-25: không triển khai đại trà trước khi chọn phương án trong gallery /ui-kit/redesign/visual-system
+    (overview.md §9).'
+- id: WBS-VIS-COM-003
+  package: WBS-VIS-COM-P01
+  title: 'Batch B8: guard icon theo bảng nghĩa'
+  description: 'Màn mới không import thẳng được icon đã có trong bảng nghĩa; muốn dùng thì gọi tên nghĩa. Nguồn: docs/archive/work/visual-meaning/overview.md.'
+  workstream: COMMON
+  features: []
+  trace:
+    specs:
+    - docs/archive/work/visual-meaning/overview.md
+    - docs/archive/skills/studybloom-design/references/theme.md
+  objective: Màn mới không import thẳng được icon đã có trong bảng nghĩa; muốn dùng thì gọi tên nghĩa.
+  scope:
+    in:
+    - oxlint no-restricted-imports (importNames) cho lucide-react ở apps/web/src/features/**, lấy danh sách từ bảng nghĩa
+    - Test kiểm danh sách chặn khớp bảng (thêm nghĩa mới thì guard tự theo)
+    out:
+    - Chặn icon chưa có trong bảng
+  deliverables:
+  - Cấu hình lint + test
+  touches:
+  - .oxlintrc.json
+  depends_on:
+  - WBS-VIS-UI-002
+  - WBS-VIS-UI-003
+  - WBS-VIS-UI-004
+  - WBS-VIS-UI-005
+  - WBS-VIS-UI-006
+  parallel:
+    eligible: false
+  priority: P1
+  complexity: S
+  acceptance:
+  - pnpm lint fail khi features/ import một icon có trong bảng
+  - 'Không thêm baseline: mọi vi phạm đã sửa ở B3–B7'
+  test_scenarios:
+  - kind: positive
+    scenario: 'Import MeaningIcon: lint xanh.'
+  - kind: negative
+    scenario: 'Import GraduationCapIcon thẳng trong features/: lint báo lỗi.'
+  status: NOT_STARTED
+  history:
+  - status: NOT_STARTED
+    date: '2026-11-25'
+    ref: plan
+- id: WBS-VIS-UI-007
+  package: WBS-VIS-UI-P03
+  title: 'Batch B9: số đếm → CountBadge'
+  description: 'Badge số trên nút ôn và đếm trong tab dùng một component, hết hai bản lệch nhau. Nguồn: docs/archive/work/visual-meaning/overview.md.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/archive/work/visual-meaning/overview.md
+    - docs/archive/skills/studybloom-design/references/theme.md
+  objective: Badge số trên nút ôn và đếm trong tab dùng một component, hết hai bản lệch nhau.
+  scope:
+    in:
+    - deck-list-parts.tsx:84 và deck-card.tsx:224 (badge đè góc)
+    - Đếm trong tab deck-list-desktop.tsx:135,139
+    out:
+    - Đổi bố cục, thêm màn hay state
+  deliverables:
+  - Code + ảnh đã xem
+  files:
+  - apps/web/src/features/decks/ui/deck-list-parts.tsx
+  - apps/web/src/features/decks/components/deck-card.tsx
+  - apps/web/src/features/decks/ui/deck-list-desktop.tsx
+  depends_on:
+  - WBS-VIS-COM-000
+  - WBS-VIS-COM-002
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: S
+  acceptance:
+  - Hai badge đè góc cho cùng class và vị trí
+  - Ảnh thật 360 px và 1920 px, sáng và tối, của các màn bị ảnh hưởng đã xem (verification.md)
+  - test của features/decks xanh
+  test_scenarios:
+  - kind: positive
+    scenario: Thẻ bộ và nút Ôn ở danh sách hiện badge giống hệt.
+  - kind: edge
+    scenario: 'Preset màu chủ đạo rose/red: badge vẫn tách khỏi nút nhờ vòng màu thẻ.'
+  status: BLOCKED
+  history:
+  - status: NOT_STARTED
+    date: '2026-11-25'
+    ref: plan
+  - status: BLOCKED
+    date: '2026-11-25'
+    ref: 'owner brief: gallery first'
+  blocking_reason: 'Chủ dự án yêu cầu 2026-11-25: không triển khai đại trà trước khi chọn phương án trong gallery /ui-kit/redesign/visual-system
+    (overview.md §9).'
+- id: WBS-VIS-UI-008
+  package: WBS-VIS-UI-P03
+  title: 'Batch B10: trạng thái → StatusBadge'
+  description: 'Mọi trạng thái hiển thị dạng badge dùng StatusBadge theo STATUS_VISUAL; không còn trạng thái vẽ bằng badge
+    xám hay viên tự vẽ. Nguồn: docs/archive/work/visual-meaning/overview.md.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/archive/work/visual-meaning/overview.md
+    - docs/archive/skills/studybloom-design/references/theme.md
+  objective: Mọi trạng thái hiển thị dạng badge dùng StatusBadge theo STATUS_VISUAL; không còn trạng thái vẽ bằng badge xám
+    hay viên tự vẽ.
+  scope:
+    in:
+    - Phân loại 36 file có <Badge> thành trạng thái / nhãn / số đếm, ghi bảng vào notes
+    - Đổi các trạng thái (đã lưu trữ, chưa làm, đang ẩn, cảnh báo ở kết quả bài giao, ghi chú trên thẻ bộ)
+    out:
+    - Đổi bố cục, thêm màn hay state
+    - Nhãn và số đếm (B9, B11)
+  deliverables:
+  - Code + bảng phân loại + ảnh đã xem
+  files:
+  - apps/web/src/features/classes/ui/class-detail-view.tsx
+  - apps/web/src/features/classes/ui/assignment-results-view.tsx
+  - apps/web/src/features/cards/ui/card-editor-page.tsx
+  - apps/web/src/features/decks/components/deck-card.tsx
+  depends_on:
+  - WBS-VIS-COM-000
+  - WBS-VIS-COM-002
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: M
+  acceptance:
+  - Không còn Badge secondary/outline mang trạng thái (bảng phân loại)
+  - Chữ trên nền nhạt ≥ 4,5:1 sáng và tối
+  - Ảnh thật 360 px và 1920 px, sáng và tối, của các màn bị ảnh hưởng đã xem (verification.md)
+  test_scenarios:
+  - kind: positive
+    scenario: '"Đã lưu trữ" hiện StatusBadge neutral có viền, đọc được trên card.'
+  - kind: negative
+    scenario: 'Trạng thái mới chưa có trong STATUS_VISUAL: typecheck fail.'
+  status: BLOCKED
+  history:
+  - status: NOT_STARTED
+    date: '2026-11-25'
+    ref: plan
+  - status: BLOCKED
+    date: '2026-11-25'
+    ref: 'owner brief: gallery first'
+  blocking_reason: 'Chủ dự án yêu cầu 2026-11-25: không triển khai đại trà trước khi chọn phương án trong gallery /ui-kit/redesign/visual-system
+    (overview.md §9).'
+- id: WBS-VIS-UI-009
+  package: WBS-VIS-UI-P03
+  title: 'Batch B11: nhãn → TagBadge, guard chặn primitive Badge'
+  description: 'Badge còn lại trong features/ đi qua TagBadge; lint chặn (chủ dự án 2026-11-25) import primitive Badge ở features/.
+    Nguồn: docs/archive/work/visual-meaning/overview.md.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/archive/work/visual-meaning/overview.md
+    - docs/archive/skills/studybloom-design/references/theme.md
+  objective: Badge còn lại trong features/ đi qua TagBadge; lint chặn (chủ dự án 2026-11-25) import primitive Badge ở features/.
+  scope:
+    in:
+    - Đổi phần còn lại của 36 file
+    - no-restricted-imports cho @/shared/ui/primitives/badge ở features/**
+    out:
+    - Đổi bố cục, thêm màn hay state
+  deliverables:
+  - Code + cấu hình lint + ảnh đã xem
+  touches:
+  - .oxlintrc.json
+  depends_on:
+  - WBS-VIS-UI-007
+  - WBS-VIS-UI-008
+  parallel:
+    eligible: false
+  priority: P2
+  complexity: M
+  acceptance:
+  - rg không còn import primitive Badge trong features/
+  - Ảnh thật 360 px và 1920 px, sáng và tối, của các màn bị ảnh hưởng đã xem (verification.md)
+  - typecheck, lint xanh
+  test_scenarios:
+  - kind: positive
+    scenario: Cặp ngôn ngữ ở trang chủ và danh sách bộ thẻ dùng TagBadge.
+  - kind: negative
+    scenario: 'Import primitive Badge trong features/: lint báo lỗi.'
+  status: BLOCKED
+  history:
+  - status: NOT_STARTED
+    date: '2026-11-25'
+    ref: plan
+  - status: BLOCKED
+    date: '2026-11-25'
+    ref: 'owner brief: gallery first'
+  blocking_reason: 'Chủ dự án yêu cầu 2026-11-25: không triển khai đại trà trước khi chọn phương án trong gallery /ui-kit/redesign/visual-system
+    (overview.md §9).'
+- id: WBS-VIS-UI-010
+  package: WBS-VIS-UI-P04
+  title: 'Batch B12: cỡ icon theo vai, guard'
+  description: 'Icon trần chỉ dùng cỡ theo vai (size-3.5 dòng xs, size-4 dòng sm, size-5 đầu khối); icon trong Button/Badge
+    dùng data-icon; IconTile không bị ghi đè cỡ. Nguồn: docs/archive/work/visual-meaning/overview.md.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/archive/work/visual-meaning/overview.md
+    - docs/archive/skills/studybloom-design/references/theme.md
+  objective: Icon trần chỉ dùng cỡ theo vai (size-3.5 dòng xs, size-4 dòng sm, size-5 đầu khối); icon trong Button/Badge dùng
+    data-icon; IconTile không bị ghi đè cỡ.
+  scope:
+    in:
+    - size-3 (5 chỗ) và size-3.5 (14 chỗ) theo vai
+    - help-journey.tsx:29 dùng size của IconTile
+    - 'Test guard: cỡ icon trần ngoài tập cho phép, className size-*/[&_svg] trên IconTile'
+    out:
+    - Đổi bố cục, thêm màn hay state
+  deliverables:
+  - Code + test guard + ảnh đã xem
+  touches:
+  - apps/web/src/shared/styles/design-token-guard.contract.test.ts
+  depends_on:
+  - WBS-VIS-COM-000
+  - WBS-VIS-COM-001
+  parallel:
+    eligible: true
+  priority: P2
+  complexity: S
+  acceptance:
+  - Guard fail khi có cỡ ngoài tập hoặc ghi đè IconTile
+  - Ảnh thật 360 px và 1920 px, sáng và tối, của các màn bị ảnh hưởng đã xem (verification.md)
+  test_scenarios:
+  - kind: positive
+    scenario: Icon dòng phụ của thẻ bộ cùng cỡ với dòng phụ của đề thi.
+  - kind: negative
+    scenario: 'IconTile className="size-14": guard fail.'
+  status: BLOCKED
+  history:
+  - status: NOT_STARTED
+    date: '2026-11-25'
+    ref: plan
+  - status: BLOCKED
+    date: '2026-11-25'
+    ref: 'owner brief: gallery first'
+  blocking_reason: 'Chủ dự án yêu cầu 2026-11-25: không triển khai đại trà trước khi chọn phương án trong gallery /ui-kit/redesign/visual-system
+    (overview.md §9).'
+- id: WBS-VIS-UI-011
+  package: WBS-VIS-UI-P04
+  title: 'Batch B13: ô icon xám còn sót ở site học'
+  description: 'Ô icon ở site học dùng IconTile theo nghĩa; ItemMedia/EmptyMedia variant="icon" chỉ còn ở admin (cố ý trung
+    tính). Nguồn: docs/archive/work/visual-meaning/overview.md.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/archive/work/visual-meaning/overview.md
+    - docs/archive/skills/studybloom-design/references/theme.md
+  objective: Ô icon ở site học dùng IconTile theo nghĩa; ItemMedia/EmptyMedia variant="icon" chỉ còn ở admin (cố ý trung tính).
+  scope:
+    in:
+    - srs-intervals-dialog.tsx, card-font-button.tsx (mã ngôn ngữ → LanguageTile), deck-form-page.tsx, auto-play-view.tsx,
+      review-screen.tsx
+    out:
+    - Ô icon của admin
+    - Đổi bố cục, thêm màn hay state
+  deliverables:
+  - Code + ảnh đã xem
+  files:
+  - apps/web/src/features/review/ui/srs-intervals-dialog.tsx
+  - apps/web/src/features/study/ui/card-font-button.tsx
+  - apps/web/src/features/decks/ui/deck-form-page.tsx
+  - apps/web/src/features/autoplay/ui/auto-play-view.tsx
+  - apps/web/src/features/review/screens/review-screen.tsx
+  depends_on:
+  - WBS-VIS-COM-000
+  - WBS-VIS-COM-001
+  parallel:
+    eligible: true
+  priority: P2
+  complexity: S
+  acceptance:
+  - rg ItemMedia|EmptyMedia variant="icon" ngoài features/admin trả rỗng
+  - Ảnh thật 360 px và 1920 px, sáng và tối, của các màn bị ảnh hưởng đã xem (verification.md)
+  test_scenarios:
+  - kind: positive
+    scenario: Hộp thoại khoảng ôn có ô icon theo nghĩa review.
+  - kind: edge
+    scenario: Trạng thái trống khi lỗi giữ tone error.
+  status: BLOCKED
+  history:
+  - status: NOT_STARTED
+    date: '2026-11-25'
+    ref: plan
+  - status: BLOCKED
+    date: '2026-11-25'
+    ref: 'owner brief: gallery first'
+  notes: 'Trùng mục A5 của docs/archive/work/visual-alignment/backlog.md: làm ở đây, đánh dấu ở backlog khi xong.'
+  blocking_reason: 'Chủ dự án yêu cầu 2026-11-25: không triển khai đại trà trước khi chọn phương án trong gallery /ui-kit/redesign/visual-system
+    (overview.md §9).'
+- id: WBS-VIS-UI-012
+  package: WBS-VIS-UI-P04
+  title: 'Batch B14: icon primary trên nền tối đạt 3:1'
+  description: 'Icon mang nghĩa màu primary đạt ≥ 3:1 trên nền tối ở mọi preset màu chủ đạo, theo quyết định overview.md §4.2.
+    Nguồn: docs/archive/work/visual-meaning/overview.md.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/archive/work/visual-meaning/overview.md
+    - docs/archive/skills/studybloom-design/references/theme.md
+  objective: Icon mang nghĩa màu primary đạt ≥ 3:1 trên nền tối ở mọi preset màu chủ đạo, theo quyết định overview.md §4.2.
+  scope:
+    in:
+    - IconTile primary (bỏ cách lách nếu có token)
+    - Icon trần text-primary (streak-view.tsx:152,203)
+    - Token primary-emphasis trong index.css (sáng, tối) và theme-presets theo mọi màu chủ đạo (chủ dự án 2026-11-25)
+    out:
+    - Màu nút primary, tương phản viền ô nhập và vòng focus (quyết định riêng 2026-11-18)
+  deliverables:
+  - Code + số đo tương phản + ảnh tối
+  depends_on:
+  - WBS-VIS-UI-001
+  parallel:
+    eligible: true
+  priority: P2
+  complexity: M
+  acceptance:
+  - Đo ≥ 3:1 ở mọi preset (test như theme-presets.test.ts)
+  - Ảnh tối 360 px của Thống kê và Trang chủ đã xem
+  test_scenarios:
+  - kind: positive
+    scenario: 'Preset cyan mặc định: icon primary trên card tối ≥ 3:1.'
+  - kind: negative
+    scenario: 'Một preset dưới 3:1: test fail.'
+  status: NOT_STARTED
+  history:
+  - status: BLOCKED
+    date: '2026-11-25'
+    ref: plan
+  - status: NOT_STARTED
+    date: '2026-11-25'
+    ref: 'owner decision: add primary-emphasis'
+  notes: '2026-11-25: hai icon text-primary của lịch chuỗi ngày (streak-view.tsx) đã đổi sang nghĩa exam + text-exam-emphasis
+    ở B4, nên B14 không còn phát hiện; token primary-emphasis vẫn còn phải thêm cho IconTile primary nền tối.'
+- id: WBS-VIS-COM-004
+  package: WBS-VIS-COM-P01
+  title: 'Batch B15: hợp đồng icon/badge trong skill thiết kế'
+  description: 'Concept và màn mới dùng bảng nghĩa và ba loại badge theo tên vì skill thiết kế yêu cầu và trỏ tới chúng. Nguồn:
+    docs/archive/work/visual-meaning/overview.md.'
+  workstream: COMMON
+  features: []
+  trace:
+    specs:
+    - docs/archive/work/visual-meaning/overview.md
+    - docs/archive/skills/studybloom-design/references/theme.md
+  objective: Concept và màn mới dùng bảng nghĩa và ba loại badge theo tên vì skill thiết kế yêu cầu và trỏ tới chúng.
+  scope:
+    in:
+    - 'theme.md: mục Icon và badge (bảng nghĩa, ba loại badge, cỡ theo vai)'
+    - 'patterns.md: cách ghép'
+    - 'concept-quality-gate.md §5: icon phải là nghĩa có trong bảng; nghĩa mới thì thêm vào bảng trước'
+    - 'AGENTS.md và CLAUDE.md: một dòng trỏ tới registry, ba loại badge và guard'
+    out:
+    - Đổi luật màu đã chốt
+  deliverables:
+  - Tài liệu
+  touches:
+  - docs/archive/skills/studybloom-design/references/theme.md
+  - docs/archive/skills/studybloom-design/references/patterns.md
+  - docs/archive/skills/studybloom-design/references/concept-quality-gate.md
+  - AGENTS.md
+  - CLAUDE.md
+  depends_on:
+  - WBS-VIS-COM-003
+  - WBS-VIS-UI-009
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: XS
+  acceptance:
+  - Ba file trỏ đúng tới visual-meaning.ts và các wrapper
+  test_scenarios:
+  - kind: positive
+    scenario: Agent làm màn mới đọc theme.md thấy phải dùng IconTile meaning.
+  - kind: edge
+    scenario: 'Nghĩa chưa có trong bảng: tài liệu nói thêm vào bảng và guard trước.'
+  status: NOT_STARTED
+  history:
+  - status: NOT_STARTED
+    date: '2026-11-25'
+    ref: plan
+- id: WBS-VIS-QA-001
+  package: WBS-VIS-QA-P05
+  title: Kiểm chứng M14
+  description: 'Chứng minh icon, badge và màu theo nghĩa đúng trên app thật và guard giữ được cho màn mới. Nguồn: docs/archive/work/visual-meaning/overview.md.'
+  workstream: QA
+  features: []
+  trace:
+    specs:
+    - docs/archive/work/visual-meaning/overview.md
+    - docs/archive/skills/studybloom-design/references/theme.md
+  objective: Chứng minh icon, badge và màu theo nghĩa đúng trên app thật và guard giữ được cho màn mới.
+  scope:
+    in:
+    - Guard icon, badge, cỡ icon bật và xanh
+    - Ảnh 360/1920 sáng/tối của các màn đã đổi, axe WCAG 2.1 AA
+    - pnpm gate một lần trên commit cuối trước merge
+    out:
+    - e2e (đang tắt từ 2026-11-17)
+  deliverables:
+  - Báo cáo kiểm chứng
+  depends_on:
+  - WBS-VIS-COM-003
+  - WBS-VIS-COM-004
+  - WBS-VIS-COM-005
+  - WBS-VIS-COM-007
+  - WBS-VIS-COM-008
+  - WBS-VIS-COM-010
+  - WBS-VIS-QA-002
+  - WBS-VIS-UI-009
+  - WBS-VIS-UI-010
+  - WBS-VIS-UI-011
+  - WBS-VIS-UI-012
+  - WBS-VIS-UI-013
+  - WBS-VIS-UI-015
+  parallel:
+    eligible: false
+  priority: P1
+  complexity: S
+  acceptance:
+  - Guard fail trên một vi phạm thử rồi xanh khi gỡ
+  - Không vi phạm axe mới
+  - pnpm gate xanh
+  test_scenarios:
+  - kind: positive
+    scenario: Mọi màn của batch hiện đúng icon/tone/badge.
+  - kind: negative
+    scenario: 'Thêm thử một import icon cấm: lint đỏ.'
+  status: NOT_STARTED
+  history:
+  - status: NOT_STARTED
+    date: '2026-11-25'
+    ref: plan
+- id: WBS-VIS-COM-000
+  package: WBS-VIS-COM-P01
+  title: Audit có thể chạy lại và sổ phát hiện có trạng thái
+  description: 'Mọi cách dùng icon, badge và màu ở site học và admin nằm trong một sổ phát hiện có trạng thái, sinh bằng script,
+    để batch không bỏ sót. Nguồn: docs/archive/work/visual-meaning/overview.md §6.'
+  workstream: COMMON
+  features: []
+  trace:
+    specs:
+    - docs/archive/work/visual-meaning/overview.md
+    - docs/archive/skills/studybloom-design/references/theme.md
+  objective: Mọi cách dùng icon, badge và màu ở site học và admin nằm trong một sổ phát hiện có trạng thái, sinh bằng script,
+    để batch không bỏ sót.
+  scope:
+    in:
+    - 'Script quét apps/web/src (bỏ primitives, lab, test): import lucide theo nghĩa, IconTile/ItemMedia/EmptyMedia, Badge
+      theo variant và className, cỡ icon trần, màu palette Tailwind'
+    - 'Sổ apps/web/src/shared/styles/visual-audit-ledger.json (JSON vì repo không có thư viện YAML cho Node): id, file:line, mẫu, batch,
+      trạng thái (OPEN, FIXED, ACCEPTED kèm lý do)'
+    - 'Chế độ --check: báo phát hiện mới chưa có trong sổ'
+    out:
+    - Sửa code
+  deliverables:
+  - Script + test + sổ phát hiện
+  touches:
+  - scripts/
+  depends_on: []
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - Chạy lại cho cùng kết quả
+  - Mọi batch B3–B13 trỏ tới các id trong sổ
+  test_scenarios:
+  - kind: positive
+    scenario: 'Thêm một Badge secondary mang trạng thái: --check báo phát hiện mới.'
+  - kind: edge
+    scenario: File trong app/dev/** bị bỏ qua.
+  status: PARTIAL
+  history:
+  - status: NOT_STARTED
+    date: '2026-11-25'
+    ref: owner proposal §6
+  - status: PARTIAL
+    date: '2026-11-25'
+    ref: branch ccr-4948cb15-povivh
+  notes: 'Có trên nhánh ccr-4948cb15-povivh, chưa vào main, chưa mở PR. Quét không cần parser: TypeScript 7 của apps/web không
+    có API JS ổn định, nên script đọc thẻ JSX bằng bộ đọc cân ngoặc và nháy. Lần chạy đầu: 245 phát hiện (21 ô xám ở admin
+    ACCEPTED). Chưa nối --check vào lint/gate: làm cùng các guard (COM-003, COM-007). Script, test và sổ đã gỡ 2026-12-09 (ADR 0004): sổ bắt ghi mỗi Badge mới làm agent ngại đổi bố cục; máy kiểm giao diện mới là scripts/check-ui.mjs.'
+  evidence:
+  - kind: commit
+    ref: 9fe9cc5b
+    note: lần cuối main còn scripts/visual-audit.mjs, test và sổ; gỡ 2026-12-09 (ADR 0004)
+- id: WBS-VIS-COM-005
+  package: WBS-VIS-COM-P01
+  title: 'IconTile: tone, appearance, size; bỏ ghi đè qua className'
+  description: 'IconTile tách ba trục tone (nghĩa màu), appearance (plain, soft, solid) và size; màn không còn ghi đè màu
+    hay cỡ qua className. Nguồn: docs/archive/work/visual-meaning/overview.md §6.'
+  workstream: COMMON
+  features: []
+  trace:
+    specs:
+    - docs/archive/work/visual-meaning/overview.md
+    - docs/archive/skills/studybloom-design/references/theme.md
+  objective: IconTile tách ba trục tone (nghĩa màu), appearance (plain, soft, solid) và size; màn không còn ghi đè màu hay
+    cỡ qua className.
+  scope:
+    in:
+    - appearance plain thay cho ghi đè ở home-tile.tsx:64
+    - help-journey.tsx:29 dùng size của component
+    - className chỉ còn cho bố cục (guard)
+    - Giữ mức độ theo trạng thái (strong/quiet) qua appearance hoặc map rõ ràng; ghi lại trong JSDoc
+    out:
+    - Đổi tone của từng màn
+  deliverables:
+  - Code + test + ảnh đã xem
+  touches:
+  - apps/web/src/shared/ui/icon-tile.tsx
+  - apps/web/src/features/home/ui/home-tile.tsx
+  - apps/web/src/features/help/ui/help-journey.tsx
+  depends_on:
+  - WBS-VIS-UI-001
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: S
+  acceptance:
+  - Guard fail khi className của IconTile chứa bg-, text-, ring-, size-, rounded-, [&_svg]
+  - Ảnh thật 360 px và 1920 px, sáng và tối, của các màn bị ảnh hưởng đã xem (verification.md)
+  test_scenarios:
+  - kind: positive
+    scenario: Ô công cụ ở trang chủ dùng appearance="plain", không className màu.
+  - kind: negative
+    scenario: 'IconTile className="bg-transparent": guard fail.'
+  status: PARTIAL
+  history:
+  - status: NOT_STARTED
+    date: '2026-11-25'
+    ref: owner proposal §6
+  - status: PARTIAL
+    date: '2026-11-25'
+    ref: branch ccr-4948cb15-povivh
+  notes: 'Có trên nhánh ccr-4948cb15-povivh, chưa vào main. appearance tile|plain (plain = lớp cũ của home-tile, chuyển vào
+    component; HomeTile variant="compact" hiện không màn nào dùng nên không chụp được), size xl (đầu bước hành trình Trợ giúp,
+    ảnh 1920 px: 56×56 tròn như trước). Giữ weight (strong/soft/quiet) cho mức theo trạng thái; không thêm appearance solid
+    vì chưa có nơi dùng. Guard trong design-token-guard.test.ts (className của IconTile chỉ cho bố cục), có test tự kiểm.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/shared/ui/icon-tile.tsx
+    note: appearance, size xl
+  - kind: test
+    ref: apps/web/src/shared/styles/design-token-guard.contract.test.ts
+    note: IconTile className chỉ cho bố cục + test tự kiểm
+- id: WBS-VIS-COM-007
+  package: WBS-VIS-COM-P01
+  title: Guard cấm màu palette của Tailwind
+  description: 'Không màn nào dùng màu palette của Tailwind (text-red-500, bg-blue-100…); chỉ token của index.css và group-colours.css.
+    Nguồn: docs/archive/work/visual-meaning/overview.md §6.'
+  workstream: COMMON
+  features: []
+  trace:
+    specs:
+    - docs/archive/work/visual-meaning/overview.md
+    - docs/archive/skills/studybloom-design/references/theme.md
+  objective: Không màn nào dùng màu palette của Tailwind (text-red-500, bg-blue-100…); chỉ token của index.css và group-colours.css.
+  scope:
+    in:
+    - Mở rộng design-token-guard.test.ts
+    - 'auth-frame.tsx:33 (text-neutral-700): miễn có lý do thay vì sửa (dải băng kem ở cả hai chế độ)'
+    out:
+    - Primitive official
+  deliverables:
+  - Test guard + sửa code
+  touches:
+  - apps/web/src/shared/styles/design-token-guard.contract.test.ts
+  - apps/web/src/features/auth/ui/auth-frame.tsx
+  depends_on: []
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: XS
+  acceptance:
+  - Guard bắt mọi {text,bg,border,ring,fill,stroke}-<màu>-<số> ngoài primitive
+  test_scenarios:
+  - kind: positive
+    scenario: text-success-emphasis qua guard.
+  - kind: negative
+    scenario: 'text-red-500 trong features/: guard fail.'
+  status: PARTIAL
+  history:
+  - status: NOT_STARTED
+    date: '2026-11-25'
+    ref: owner proposal §6
+  - status: PARTIAL
+    date: '2026-11-25'
+    ref: branch ccr-4948cb15-povivh
+  notes: 'Có trên nhánh ccr-4948cb15-povivh, chưa vào main. Luật mới trong forbidden của design-token-guard (mọi tiền tố màu
+    × bảng màu Tailwind và 4 màu nền shadcn). auth-frame.tsx:33 không sửa mà miễn có lý do: chữ trên dải băng kem ở cả hai
+    chế độ phải tối cố định, token text-foreground sẽ sáng lên ở chế độ tối. Miễn đúng text-neutral-700 trong đúng file (test
+    tự kiểm). AGENTS.md ("ngoại lệ duy nhất là ring-[0.5px]") cập nhật ở COM-004.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/shared/styles/design-token-guard.contract.test.ts
+    note: luật nằm trong chính guard (forbidden, withoutExemptions)
+  - kind: test
+    ref: apps/web/src/shared/styles/design-token-guard.contract.test.ts
+    note: luật màu palette + test tự kiểm phần miễn
+- id: WBS-VIS-COM-008
+  package: WBS-VIS-COM-P01
+  title: 'Nhóm Thi: violet cho theme cyan và các theme xanh gần nó'
+  description: 'Ở theme mặc định cyan, ô Thi không còn gần màu cảnh báo (amber/vàng): dùng violet (chủ dự án 2026-11-25).
+    Nguồn: docs/archive/work/visual-meaning/overview.md §6.'
+  workstream: COMMON
+  features: []
+  trace:
+    specs:
+    - docs/archive/work/visual-meaning/overview.md
+    - docs/archive/skills/studybloom-design/references/theme.md
+  objective: 'Ở theme mặc định cyan, ô Thi không còn gần màu cảnh báo (amber/vàng): dùng violet (chủ dự án 2026-11-25).'
+  scope:
+    in:
+    - Violet viết thẳng trong bộ của group-colours.css (như amber, emerald đang làm), không thêm token theo tên vào index.css
+    - 'group-colours.css: exam → violet cho cyan, sky; blue giữ amber (violet cách blue 28° < 40°, contract test đỏ); indigo,
+      violet, purple, fuchsia giữ amber'
+    - GROUP_TOKENS của theme-presets.test.ts, group-colours.contract.test.ts
+    - theme.md bảng "Màu theo nhóm chức năng"
+    out:
+    - Đổi Thư viện, Lớp
+  deliverables:
+  - Token + test + ảnh
+  touches:
+  - apps/web/src/index.css
+  - apps/web/src/shared/styles/group-colours.css
+  depends_on:
+  - WBS-VIS-UI-001
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: S
+  acceptance:
+  - exam-emphasis ≥ 4,5:1 trên exam-soft, trang và thẻ ở mọi màu nền, sáng và tối
+  - Ảnh trang chủ 360 px theme cyan sáng và tối đã xem
+  test_scenarios:
+  - kind: positive
+    scenario: 'Theme cyan: ô Thi màu violet, ô Hộp ôn màu vàng, tách được.'
+  - kind: negative
+    scenario: 'Theme violet hoặc purple: exam không trùng màu theme (contract test).'
+  status: PARTIAL
+  history:
+  - status: NOT_STARTED
+    date: '2026-11-25'
+    ref: owner proposal §6
+  - status: PARTIAL
+    date: '2026-11-25'
+    ref: branch ccr-4948cb15-povivh
+  notes: 'Có trên nhánh ccr-4948cb15-povivh, chưa vào main. Blue không đổi được: violet cách blue 28° (contract test bắt).
+    Ảnh trang chủ 390 px sáng và lab bảng nghĩa 1920 px tối (theme cyan) đã xem: ô Thi violet, tách khỏi vàng cảnh báo. theme.md
+    cập nhật. 2026-11-25: thay thế bởi quyết định chủ dự án duyệt V3 (Exam = Blue, họ màu cố định, bỏ bộ hoán màu theo theme):
+    group-colours.css và group-colours.contract.test.ts đã xoá, thay bằng semantic-colours.css và semantic-colours.contract.test.ts
+    (COM-010A).'
+  evidence:
+  - kind: file
+    ref: apps/web/src/shared/styles/semantic-colours.css
+    note: thay group-colours.css (violet theo theme) bằng họ cố định
+  - kind: test
+    ref: apps/web/src/shared/styles/semantic-colours.contract.test.ts
+    note: hợp đồng contrast mới
+- id: WBS-VIS-UI-013
+  package: WBS-VIS-UI-P03
+  title: TrendBadge có cực tính; SyncStatusBadge qua StatusBadge
+  description: 'Biến động số liệu tô màu theo nghĩa tốt/xấu (số thẻ quá hạn tăng là xấu), và badge đồng bộ dùng cùng StatusBadge.
+    Nguồn: docs/archive/work/visual-meaning/overview.md §6.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/archive/work/visual-meaning/overview.md
+    - docs/archive/skills/studybloom-design/references/theme.md
+  objective: Biến động số liệu tô màu theo nghĩa tốt/xấu (số thẻ quá hạn tăng là xấu), và badge đồng bộ dùng cùng StatusBadge.
+  scope:
+    in:
+    - 'TrendBadge: value, polarity (higher-is-better | higher-is-worse), luôn có mũi tên và số, không chỉ màu'
+    - stats-parts.tsx:68 dùng TrendBadge
+    - sync-status-badge.tsx dựng trên StatusBadge
+    out:
+    - Đổi bố cục Thống kê
+  deliverables:
+  - Code + test + ảnh
+  touches:
+  - apps/web/src/features/stats/ui/stats-parts.tsx
+  - apps/web/src/shared/ui/app/sync-status-badge.tsx
+  depends_on:
+  - WBS-VIS-COM-002
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: S
+  acceptance:
+  - 'Test: tăng ở chỉ số higher-is-worse cho tone xấu'
+  - Ảnh thật 360 px và 1920 px, sáng và tối, của các màn bị ảnh hưởng đã xem (verification.md)
+  test_scenarios:
+  - kind: positive
+    scenario: 'Thẻ học được tăng 15%: tone success.'
+  - kind: negative
+    scenario: 'Thẻ quá hạn tăng: tone error, có mũi tên lên.'
+  - kind: edge
+    scenario: '0%: neutral.'
+  status: BLOCKED
+  history:
+  - status: NOT_STARTED
+    date: '2026-11-25'
+    ref: owner proposal §6
+  - status: BLOCKED
+    date: '2026-11-25'
+    ref: 'owner brief: gallery first'
+  blocking_reason: 'Chủ dự án yêu cầu 2026-11-25: không triển khai đại trà trước khi chọn phương án trong gallery /ui-kit/redesign/visual-system
+    (overview.md §9).'
+- id: WBS-VIS-COM-009
+  package: WBS-VIS-COM-P01
+  title: Nhóm màu ngữ nghĩa Info
+  description: 'Có màu Info theo ba vai như màu trạng thái, và StatusBadge/IconTile nhận tone info. Nguồn: docs/archive/work/visual-meaning/overview.md
+    §7.2.'
+  workstream: COMMON
+  features: []
+  trace:
+    specs:
+    - docs/archive/work/visual-meaning/overview.md
+    - docs/archive/skills/studybloom-design/references/theme.md
+  objective: Có màu Info theo ba vai (nền đặc, nền nhạt, chữ/icon) dùng được cho StatusBadge và IconTile.
+  scope:
+    in:
+    - 'info, info-foreground, info-soft, info-emphasis trong :root và .dark của index.css theo vai $blue của Bootstrap 5.3
+      (chủ dự án chọn 2026-11-25 sau khi đo: $info cyan cách primary cyan 5°, blue 41°)'
+    - StatusTone và IconTone thêm info
+    - 'theme.md: bảng Nghĩa và bảng token'
+    - Đo sắc độ với primary của mọi preset; trùng (< 40°) ở preset mặc định thì trình chủ dự án sắc thay thế
+    out:
+    - Đổi chỗ đang dùng sang info khi chưa có nghĩa cần
+  deliverables:
+  - Token + test + tài liệu
+  touches:
+  - apps/web/src/index.css
+  - apps/web/src/shared/ui/app/status-badge.tsx
+  - apps/web/src/shared/ui/icon-tile.tsx
+  depends_on:
+  - WBS-VIS-UI-001
+  parallel:
+    eligible: true
+  priority: P2
+  complexity: S
+  acceptance:
+  - info-emphasis ≥ 4,5:1 trên info-soft và card, sáng và tối
+  - theme-presets.test.ts kiểm token mới
+  test_scenarios:
+  - kind: positive
+    scenario: StatusBadge tone="info" đọc được ở sáng và tối.
+  - kind: edge
+    scenario: 'Preset primary cyan: info khác primary đủ để không đọc như hành động chính, hoặc đã có quyết định sắc thay
+      thế.'
+  status: PARTIAL
+  history:
+  - status: NOT_STARTED
+    date: '2026-11-25'
+    ref: 'owner decision: add Info'
+  - status: PARTIAL
+    date: '2026-11-25'
+    ref: branch ccr-4948cb15-povivh
+  notes: 'Có trên nhánh ccr-4948cb15-povivh, chưa vào main. Đo OKLab: Bootstrap info #0dcaf0 cách primary cyan 5,1°; chủ dự
+    án chọn blue (#0d6efd, soft #cfe2ff/#031633, emphasis #052c65/#6ea8fe). Trùng với preset màu chủ đạo blue và gần indigo:
+    Info luôn kèm chữ hoặc icon. Chưa nơi nào dùng tone info (đúng phạm vi: không đổi chỗ đang dùng khi chưa có nghĩa cần).'
+  evidence:
+  - kind: file
+    ref: apps/web/src/index.css
+    note: 4 token info sáng và tối
+  - kind: file
+    ref: apps/web/src/shared/ui/app/status-badge.tsx
+    note: tone info
+  - kind: test
+    ref: apps/web/src/shared/styles/theme-presets.contract.test.ts
+    note: token có ở sáng/tối, preset không ghi đè, tương phản ≥ 4,5:1
+  - kind: test
+    ref: apps/web/src/shared/ui/app/status-badge.test.tsx
+    note: tone info
+- id: WBS-VIS-UI-014
+  package: WBS-VIS-UI-P06
+  title: 'Gallery Visual System: ba phương án cạnh nhau'
+  description: 'Chủ dự án thấy cùng một bộ icon và badge ở ba cách trình bày khác nhau, sáng và tối, desktop và điện thoại,
+    để chọn. Nguồn: docs/archive/work/visual-meaning/overview.md §9.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/archive/work/visual-meaning/overview.md
+    - docs/archive/skills/studybloom-design/references/theme.md
+  objective: Chủ dự án thấy cùng một bộ icon và badge ở ba cách trình bày khác nhau, sáng và tối, desktop và điện thoại, để
+    chọn.
+  scope:
+    in:
+    - Bảng màu 9 họ × 7 vai
+    - Icon nghiệp vụ, 5 biến thể ô, 6 cỡ, 6 trạng thái tương tác
+    - Badge trạng thái, học tập, bài giao, phân loại, số đếm, 3 cỡ
+    - 'Ngữ cảnh: chỉ số, danh sách, bảng, điều hướng'
+    out:
+    - Áp vào màn thật (sau khi chọn)
+  deliverables:
+  - Lab + ảnh
+  depends_on:
+  - WBS-VIS-COM-001
+  - WBS-VIS-COM-002
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - Ba phương án khác nhau về cách trình bày, không chỉ màu
+  - Badge đúng 20/24/28 px, không tràn ngang ở 390 px
+  - Ảnh sáng/tối, 1920 và 390 px đã xem
+  test_scenarios:
+  - kind: positive
+    scenario: Cả ba phương án hiện đủ nhóm ở cả hai chế độ.
+  - kind: negative
+    scenario: Badge của trạng thái không có trong code (độ khó, kỹ năng Viết) không được dựng.
+  status: PARTIAL
+  history:
+  - status: PARTIAL
+    date: '2026-11-25'
+    ref: owner brief
+  notes: 'Dựng và chụp xong trên nhánh ccr-4948cb15-povivh; chờ chủ dự án chọn. Nhận xét: C sáng xỉn ở họ vàng/xanh lá, A
+    tối viền mờ, hover ≈ nhấn. 2026-11-25: gallery V1 đã xoá khỏi code (V2 và V3 thay thế; ảnh giữ ở gallery/).'
+  evidence:
+  - kind: doc
+    ref: docs/archive/work/visual-meaning/gallery/desktop-light.png
+    note: ảnh gallery V1 (code đã xoá)
+  - kind: file
+    ref: apps/web/src/app/dev/redesign-lab/visual-palette-lab.tsx
+    note: gallery V2 thay thế
+- id: WBS-VIS-COM-010
+  package: WBS-VIS-COM-P07
+  title: 'COM-010A: nền production (token, bảng class, IconTile, badge, thanh tiến độ)'
+  description: 'IconTile, StatusBadge, TagBadge, CountBadge (và badge học tập, bài giao) hiện theo phương án chủ dự án chọn,
+    kèm trạng thái tương tác. Nguồn: docs/archive/work/visual-meaning/overview.md §9.'
+  workstream: COMMON
+  features: []
+  trace:
+    specs:
+    - docs/archive/work/visual-meaning/overview.md
+    - docs/archive/skills/studybloom-design/references/theme.md
+  objective: IconTile, StatusBadge, TagBadge, CountBadge (và badge học tập, bài giao) hiện theo phương án chủ dự án chọn,
+    kèm trạng thái tương tác.
+  scope:
+    in:
+    - Cỡ xs và 2xl, icon xl 28 px, bán kính theo cỡ
+    - appearance theo phương án (plain, soft, solid, outline, ghost)
+    - Trạng thái hover, nhấn, focus-visible, đã chọn, tắt cho icon bấm được, có tên truy cập
+    - Badge học tập và bài giao dùng bảng trạng thái (STATUS_VISUAL mở rộng)
+    out:
+    - Đổi màn hình (các batch)
+  deliverables:
+  - Code + test + ảnh
+  touches:
+  - apps/web/src/shared/ui/icon-tile.tsx
+  - apps/web/src/shared/ui/app/status-badge.tsx
+  - apps/web/src/shared/ui/count-badge.tsx
+  - apps/web/src/shared/ui/tag-badge.tsx
+  depends_on:
+  - WBS-VIS-UI-014
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: L
+  acceptance:
+  - Test tương phản mọi vai ≥ 4,5:1 (chữ) và ≥ 3:1 (icon), sáng và tối, mọi preset
+  - Ảnh sáng/tối trước và sau ở một màn mẫu
+  test_scenarios:
+  - kind: positive
+    scenario: Cùng nghĩa hiện cùng kiểu ở hai màn khác nhau.
+  - kind: negative
+    scenario: Họ màu không có token chữ trên nền đặc (warning) được xử lý, không dùng màu cứng.
+  status: PARTIAL
+  history:
+  - status: NOT_STARTED
+    date: '2026-11-25'
+    ref: owner brief
+  - status: PARTIAL
+    date: '2026-11-25'
+    ref: owner approved V3 2026-11-25
+  notes: 'Chủ dự án duyệt V3 và cho bắt đầu COM-010 trên nhánh hiện tại, chưa cho rollout đại trà (2026-11-25). Xong ở bước
+    A: 11 họ × 9 vai trong shared/styles/semantic-colours.css (sinh bởi scripts/gen-visual-palette.py, thay token trạng thái
+    và nhóm cũ, bỏ bộ hoán màu theo theme), shared/ui/semantic-classes.ts, IconTile (họ ngữ nghĩa, kiểu tile/solid/outline/plain,
+    thang cỡ 24-64), StatusBadge (mức nhấn), CountBadge (họ màu; đỏ chỉ là ngoại lệ thông báo), ProgressBar (vai đồ họa),
+    bảng nghĩa (tone theo họ, thêm stats, due = AlarmClock). Hợp đồng contrast production: semantic-colours.contract.test.ts.
+    COM-010B: pilot code thật trên 5 màn đã commit, có ảnh before/after (overview.md §12). Còn: accessibility (axe, vùng chạm 44 px, mù màu), 16 theme trên màn thật, governance. Chờ chủ dự án duyệt pilot.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/shared/styles/semantic-colours.css
+    note: token production
+  - kind: file
+    ref: apps/web/src/shared/ui/icon-tile.tsx
+    note: IconTile
+  - kind: test
+    ref: apps/web/src/shared/styles/semantic-colours.contract.test.ts
+    note: hợp đồng contrast production
+- id: WBS-VIS-UI-015
+  package: WBS-VIS-UI-P06
+  title: Pilot trên một số màn đại diện
+  description: 'Có ảnh trước và sau của các màn đại diện để đánh giá phân cấp, căn chỉnh, nhất quán, truy cập trước khi migration.
+    Nguồn: docs/archive/work/visual-meaning/overview.md §9.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/archive/work/visual-meaning/overview.md
+    - docs/archive/skills/studybloom-design/references/theme.md
+  objective: Có ảnh trước và sau của các màn đại diện để đánh giá phân cấp, căn chỉnh, nhất quán, truy cập trước khi migration.
+  scope:
+    in:
+    - Trang chủ, danh sách bộ thẻ, Thống kê, chi tiết đề, danh sách đề admin
+    - Ảnh trước/sau 390 và 1920 px, sáng và tối
+    out:
+    - Màn ngoài danh sách pilot
+  deliverables:
+  - Code + ảnh trước/sau
+  depends_on:
+  - WBS-VIS-COM-010
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: M
+  acceptance:
+  - Chủ dự án xem ảnh trước/sau và duyệt hoặc yêu cầu sửa
+  - Axe không thêm vi phạm
+  test_scenarios:
+  - kind: positive
+    scenario: Năm màn pilot hiện đúng phương án.
+  - kind: negative
+    scenario: 'Màn có badge trạng thái xám: đã chuyển.'
+  status: NOT_STARTED
+  history:
+  - status: NOT_STARTED
+    date: '2026-11-25'
+    ref: owner brief
+- id: WBS-VIS-QA-002
+  package: WBS-VIS-QA-P07
+  title: Bảng coverage migration
+  description: 'Theo dõi được từng màn đã chuyển hay chưa, client và admin, từ sổ phát hiện. Nguồn: docs/archive/work/visual-meaning/overview.md
+    §9.'
+  workstream: QA
+  features: []
+  trace:
+    specs:
+    - docs/archive/work/visual-meaning/overview.md
+    - docs/archive/skills/studybloom-design/references/theme.md
+  objective: Theo dõi được từng màn đã chuyển hay chưa, client và admin, từ sổ phát hiện.
+  scope:
+    in:
+    - docs/archive/work/visual-meaning/coverage.md sinh từ findings.json theo màn (route/đăng ký màn)
+    - 'Cột: màn, site, số phát hiện mở, trạng thái'
+    out:
+    - Đăng ký màn mới (không đổi)
+  deliverables:
+  - Script + bảng
+  depends_on:
+  - WBS-VIS-COM-000
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: S
+  acceptance:
+  - Bảng khớp sổ phát hiện; sinh lại cho cùng kết quả
+  test_scenarios:
+  - kind: positive
+    scenario: Màn đã chuyển hết phát hiện hiện "xong".
+  - kind: edge
+    scenario: Phát hiện ngoài màn đăng ký ghi "chung".
+  status: NOT_STARTED
+  history:
+  - status: NOT_STARTED
+    date: '2026-11-25'
+    ref: owner brief
+- id: WBS-VIS-UI-016
+  package: WBS-VIS-UI-P06
+  title: 'Gallery V2: ba bảng màu ứng viên'
+  description: 'Chủ dự án so sánh Soft Vibrant, Balanced Professional, Premium Muted trên cùng cấu trúc (hướng B), sáng và
+    tối, 1440 và 390 px, đổi màu chủ đạo, kèm số đo contrast và danh sách điểm chưa đạt. Nguồn: docs/archive/work/visual-meaning/overview.md
+    §10.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/archive/work/visual-meaning/overview.md
+    - docs/archive/skills/studybloom-design/references/theme.md
+  objective: Có ba bảng màu ứng viên dựng sẵn, đo contrast và nêu điểm chưa đạt, để chủ dự án chọn trước khi đổi token.
+  scope:
+    in:
+    - Trang /ui-kit/redesign/visual-system-v2?palette=soft|balanced|muted
+    - 12 họ × 7 vai, icon nghiệp vụ, badge bốn cấp, thẻ chỉ số, thẻ tính năng, danh sách, điều hướng, bảng admin
+    - Ảnh riêng từng khối và từng chế độ; ca đổi màu chủ đạo (rose, green)
+    - Đo contrast, khoảng cách sắc độ, layout
+    out:
+    - Đổi token thật hoặc màn thật (sau khi chọn)
+    - Mô phỏng mù màu, axe
+  deliverables:
+  - Lab + CSS ứng viên + 36 ảnh + báo cáo §10
+  depends_on:
+  - WBS-VIS-UI-014
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - Ba bảng màu cùng cấu trúc và cỡ
+  - Chữ thường ≥ 4,5:1; điểm chưa đạt (nền đặc + chữ 12 px, chấm/viền, họ màu gần nhau) được liệt kê
+  - Không tràn ngang ở 390 px; badge cao đúng 24 px
+  test_scenarios:
+  - kind: positive
+    scenario: Cả ba trang hiện đủ nhóm ở sáng và tối.
+  - kind: negative
+    scenario: Họ màu cách nhau dưới 30° được báo, không giấu.
+  status: PARTIAL
+  notes: Dựng, chụp và đo xong trên nhánh ccr-4948cb15-povivh; chờ chủ dự án chọn bảng màu. Chưa kiểm mù màu, axe, nền tối
+    với đổi màu chủ đạo.
+  evidence:
+  - kind: file
+    ref: apps/web/src/app/dev/redesign-lab/visual-palette-lab.tsx
+    note: trang gallery V2
+  - kind: file
+    ref: apps/web/src/app/dev/redesign-lab/visual-palettes.css
+    note: ba bảng màu
+  - kind: doc
+    ref: docs/archive/work/visual-meaning/overview.md
+    note: §10 báo cáo
+  history:
+  - status: PARTIAL
+    date: '2026-11-25'
+    ref: owner review
+- id: WBS-VIS-UI-017
+  package: WBS-VIS-UI-P06
+  title: Gallery V3 và pilot bằng ánh xạ token
+  description: 'Chủ dự án xem Soft Vibrant tinh chỉnh (vai màu, badge nhóm × mức nhấn, icon ứng viên, composition, kiểm tải)
+    và pilot trên màn thật trước khi đổi token. Nguồn: docs/archive/work/visual-meaning/overview.md §11.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/archive/work/visual-meaning/overview.md
+    - docs/archive/skills/studybloom-design/references/theme.md
+  objective: Chủ dự án xem Soft Vibrant tinh chỉnh (vai màu, badge nhóm × mức nhấn, icon ứng viên, composition, kiểm tải)
+    và pilot trên màn thật trước khi đổi token.
+  scope:
+    in:
+    - Gallery /ui-kit/redesign/visual-system-v3
+    - Kiểm chứng 5 độ rộng, 16 theme, sáng/tối
+    - Pilot 5 màn thật bằng CSS tiêm, ảnh trước/sau
+    out:
+    - Đổi token hay màn thật
+  deliverables:
+  - Lab + ảnh + báo cáo §11
+  depends_on:
+  - WBS-VIS-UI-016
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - Không tràn ngang ở 320-1440 px
+  - Bộ biến V3 giống nhau ở 16 theme
+  - Pilot nêu giới hạn của việc chỉ ánh xạ token
+  test_scenarios:
+  - kind: positive
+    scenario: Mọi badge cao 24 px, nhãn dài cắt bằng …
+  - kind: negative
+    scenario: Không icon loading cho trạng thái tĩnh (test).
+  status: PARTIAL
+  notes: Dựng, chụp, đo xong trên nhánh ccr-4948cb15-povivh; chờ chủ dự án duyệt V3 và quyết các điểm ở §11. Chưa kiểm mù
+    màu, axe.
+  evidence:
+  - kind: file
+    ref: apps/web/src/app/dev/redesign-lab/visual-v3-lab.tsx
+    note: trang gallery V3
+  - kind: doc
+    ref: docs/archive/work/visual-meaning/overview.md
+    note: §11 báo cáo
+  - kind: doc
+    ref: docs/archive/work/visual-meaning/gallery-v3/pilot-home-light.png
+    note: pilot (còn pilot-*.png)
+  history:
+  - status: PARTIAL
+    date: '2026-11-25'
+    ref: owner review 2
+- id: WBS-VIS-COM-011
+  package: WBS-VIS-COM-P07
+  title: Bộ sinh bảng màu và hợp đồng contrast
+  description: 'Bảng màu V3 sinh từ một script, đo từng cặp vai, và có test giữ ngưỡng để đổi giá trị không phá contrast hay
+    làm nghĩa phụ thuộc màu chủ đạo. Nguồn: docs/archive/work/visual-meaning/overview.md §11.'
+  workstream: COMMON
+  features: []
+  trace:
+    specs:
+    - docs/archive/work/visual-meaning/overview.md
+    - docs/archive/skills/studybloom-design/references/theme.md
+  objective: Bảng màu V3 sinh từ một script, đo từng cặp vai, và có test giữ ngưỡng để đổi giá trị không phá contrast hay
+    làm nghĩa phụ thuộc màu chủ đạo.
+  scope:
+    in:
+    - 'scripts/gen-visual-palette.py: CSS gallery, CSS pilot, lớp class, báo cáo sinh'
+    - 'visual-v3.contract.test.ts: 4,5:1 cho chữ, 3:1 cho đồ họa, độc lập màu chủ đạo, không icon loading'
+    out:
+    - Đổi index.css hay group-colours.css
+  deliverables:
+  - Script + test + báo cáo sinh
+  depends_on:
+  - WBS-VIS-COM-001
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: M
+  acceptance:
+  - Mọi cặp chữ ≥ 4,5:1 sáng và tối
+  - Test đỏ khi một giá trị phá cặp
+  test_scenarios:
+  - kind: positive
+    scenario: 0 cặp dưới ngưỡng.
+  - kind: negative
+    scenario: 'CSS có data-theme-color hoặc var(--primary: test fail.'
+  status: PARTIAL
+  notes: Có trên nhánh ccr-4948cb15-povivh. Khi chuyển sang token production, hợp đồng này đi cùng (đổi nguồn đọc từ visual-v3.css
+    sang index.css).
+  evidence:
+  - kind: file
+    ref: scripts/gen-visual-palette.py
+    note: bộ sinh
+  - kind: test
+    ref: apps/web/src/app/dev/redesign-lab/visual-v3.contract.test.ts
+    note: 8 test
+  - kind: doc
+    ref: docs/_generated/visual-palette-contrast.md
+    note: báo cáo contrast sinh
+  history:
+  - status: PARTIAL
+    date: '2026-11-25'
+    ref: owner review 2

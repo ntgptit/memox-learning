@@ -1,0 +1,230 @@
+# Test cases: deck tree — sub-decks, "cards or sub-decks", move (QTS-DECK-002, QTS-DECK-004).
+schema_version: 1
+defaults:
+  module: MOD-DECK
+  objects: [OBJ-DECK]
+  use_cases: []
+  acceptance: []
+  actor: learner
+  level: FUNCTIONAL
+  environment: ["Phone 360×800 and desktop 1920×1080", "Online", "One device"]
+  automation_candidate: "YES"
+  automation_status: NOT_EVALUATED
+  spec_status: VERIFIED
+  design_status: READY_FOR_REVIEW
+  cleanup: ["Rebuild TD-DECK-01 or delete the decks created by this test"]
+test_cases:
+- id: QTC-DECK-012
+  scenario: QTS-DECK-002
+  title: Create sub-deck from an empty deck — parent and pair pre-filled — parent shows one sub-deck
+  objective: Sub-deck creation starts from the parent.
+  screens: [SCR-C-DECK-DETAIL, SCR-C-DECK-MENU, SCR-C-DECK-CREATE, SCR-C-DECK-LIST]
+  ui_objects: [ACT-C-DECK-MENU-ADD-SUB, ST-C-DECK-CREATE-PARENT-LOCKED]
+  rules: [QREQ-DECK-017, QREQ-DECK-027]
+  covers_clauses: [QREQ-DECK-017.a, QREQ-DECK-017.b, QREQ-DECK-017.c]
+  tasks: [WBS-DECK-UI-021, "WP 2.7"]
+  category: HAPPY_PATH
+  level: E2E
+  priority: P1
+  preconditions: [TD-DECK-01]
+  test_data: [TD-DECK-01 R3 (KO→VI, empty), "sub-deck name 'Bài 1'"]
+  steps:
+  - action: Open deck "Trống" and choose "Create sub-deck" from its menu
+    expected: The create form opens with parent = "Trống", front = Korean, back = Vietnamese
+    verify: UI
+  - action: Check that both language selects can be opened and changed (do not save a change)
+    expected: Both selects are enabled
+    verify: UI
+  - action: Restore KO / VI, type "Bài 1", Create
+    expected: Saved without error
+    verify: UI
+  - action: Open the deck list and look at "Trống"
+    expected: It shows 1 sub-deck; "Bài 1" is under it, not at root level
+    verify: UI
+  - action: Repeat steps 1–3 but change the back language to English before saving
+    expected: BLOCKED_BY_SPEC (QISS-026) — whether a sub-deck may have its own pair is undecided; record the result
+    verify: UI
+  final_expected: '"Bài 1" is a KO→VI sub-deck of "Trống".'
+  data_verification: ["Edit form of 'Bài 1' shows parent 'Trống'"]
+  cross_screen: ["Deck list sub-deck count of 'Trống' = 1"]
+  side_effects: []
+  postconditions: ["'Trống' has sub-deck 'Bài 1'"]
+- id: QTC-DECK-013
+  scenario: QTS-DECK-002
+  title: Sub-deck creation link with a hidden or unknown parent
+  objective: Behaviour of "?parent=" when the parent is hidden or missing.
+  screens: [SCR-C-DECK-CREATE]
+  ui_objects: [ST-C-DECK-CREATE-PARENT-LOCKED]
+  rules: [QREQ-DECK-032]
+  covers_clauses: []
+  tasks: [WBS-DECK-UI-021]
+  category: NEGATIVE
+  priority: P3
+  preconditions: [TD-DECK-01]
+  test_data: [TD-DECK-01 S2 (hidden), "random unknown deck id"]
+  steps:
+  - action: Open the create-sub-deck link of hidden deck "Unit 2", then of an unknown id
+    expected: BLOCKED_BY_SPEC (QISS-013) — record what the form shows
+    verify: URL
+  final_expected: BLOCKED_BY_SPEC
+  data_verification: []
+  cross_screen: []
+  side_effects: []
+  postconditions: []
+  spec_status: INCOMPLETE
+  design_status: BLOCKED_BY_SPEC
+  automation_candidate: "NO"
+- id: QTC-DECK-014
+  scenario: QTS-DECK-002
+  title: Deck with own cards — "Create sub-deck" disabled and the deck is not offered as parent
+  objective: A deck with cards cannot gain sub-decks through any form.
+  screens: [SCR-C-DECK-DETAIL, SCR-C-DECK-MENU, SCR-C-DECK-CREATE, SCR-C-DECK-EDIT]
+  ui_objects: [ACT-C-DECK-MENU-ADD-SUB, ST-C-DECK-MENU-MODE-DISABLED]
+  rules: [QREQ-DECK-010]
+  covers_clauses: [QREQ-DECK-010.b, QREQ-DECK-010.c]
+  tasks: [WBS-DECK-UI-021, WBS-DECK-BE-001]
+  category: STATE_TRANSITION
+  priority: P0
+  preconditions: [TD-DECK-01]
+  test_data: [TD-DECK-01 R2 (4 cards)]
+  steps:
+  - action: Open the menu of "Động từ" (deck list "⋯" and the deck page menu)
+    expected: '"Create sub-deck" is either absent from "Add" or shown disabled; it cannot be activated'
+    verify: UI
+  - action: Open "Create deck" and open the Parent select
+    expected: '"Động từ" is not in the list'
+    verify: UI
+  - action: Open Edit of "Unit 1" and open the Parent select
+    expected: '"Động từ" is not in the list'
+    verify: UI
+  final_expected: No path makes "Động từ" a parent while it has cards.
+  data_verification: ["'Động từ' still has 4 cards and 0 sub-decks"]
+  cross_screen: []
+  side_effects: []
+  postconditions: [Unchanged]
+  cleanup: []
+- id: QTC-DECK-015
+  scenario: QTS-DECK-002
+  title: Deck with sub-decks (one of them hidden) — "Add card" not offered
+  objective: A deck with sub-decks cannot gain cards.
+  screens: [SCR-C-DECK-DETAIL, SCR-C-DECK-MENU, SCR-C-DECK-LIST-DETAIL]
+  ui_objects: [ACT-C-DECK-MENU-ADD-CARD]
+  rules: [QREQ-DECK-010]
+  covers_clauses: [QREQ-DECK-010.a]
+  tasks: [WBS-DECK-UI-020]
+  category: STATE_TRANSITION
+  priority: P0
+  preconditions: [TD-DECK-01; S2 hidden]
+  test_data: [TD-DECK-01 R1]
+  steps:
+  - action: Open the "⋯" menu of "Từ vựng IELTS" in the deck list
+    expected: No "Add card" item
+    verify: UI
+  - action: Open the deck page of "Từ vựng IELTS" and its menu
+    expected: No "Add card" item anywhere on the page or menu
+    verify: UI
+  - action: Hide "Unit 1" too (both sub-decks hidden), open the menu of "Từ vựng IELTS" again
+    expected: Still no "Add card" item (hidden sub-decks count)
+    verify: UI
+  final_expected: No card can be added to a deck that has sub-decks, visible or hidden.
+  data_verification: []
+  cross_screen: []
+  side_effects: []
+  postconditions: ["Show 'Unit 1' again"]
+- id: QTC-DECK-016
+  scenario: QTS-DECK-002
+  title: Empty deck offers both directions; emptying a deck frees it again
+  objective: State transitions empty ↔ with cards ↔ with sub-decks.
+  screens: [SCR-C-DECK-DETAIL, SCR-C-DECK-MENU, SCR-C-CARD-NEW, SCR-C-CARD-EDIT]
+  ui_objects: [ACT-C-DECK-MENU-ADD-CARD, ACT-C-DECK-MENU-ADD-SUB]
+  rules: [QREQ-DECK-010]
+  covers_clauses: [QREQ-DECK-010.d, QREQ-DECK-010.e]
+  tasks: [WBS-DECK-UI-021, WBS-DECK-UI-020]
+  category: STATE_TRANSITION
+  priority: P1
+  preconditions: [Signed in as QA-A]
+  test_data: ["new root deck 'Tự do' EN/VI", "card 'x' / 'y'"]
+  steps:
+  - action: Create root "Tự do" and open its menu
+    expected: Both "Add card" and "Create sub-deck" are available
+    verify: UI
+  - action: Add card x/y, return to the deck, open the menu
+    expected: '"Create sub-deck" is disabled or absent; "Add card" available'
+    verify: UI
+  - action: Delete the card (card editor → Delete → confirm), open the menu
+    expected: Both items are available again
+    verify: UI
+  - action: Create sub-deck "Con", go back to "Tự do", open its menu
+    expected: '"Add card" is not offered'
+    verify: UI
+  - action: Delete sub-deck "Con", open the menu of "Tự do"
+    expected: Both items are available again
+    verify: UI
+  final_expected: The direction is free whenever the deck is empty.
+  data_verification: []
+  cross_screen: []
+  side_effects: []
+  postconditions: ["'Tự do' empty"]
+  level: E2E
+- id: QTC-DECK-020
+  scenario: QTS-DECK-004
+  title: Move a sub-deck under another root — cards, stages and totals follow
+  objective: Re-parenting moves the subtree with its progress.
+  screens: [SCR-C-DECK-EDIT, SCR-C-DECK-LIST, SCR-C-DECK-DETAIL]
+  ui_objects: [ACT-C-DECK-EDIT-SUBMIT]
+  rules: [QREQ-DECK-026, QREQ-DECK-024]
+  covers_clauses: [QREQ-DECK-026.a, QREQ-DECK-026.b]
+  tasks: [WBS-DECK-DATA-006, "WP 5.11"]
+  category: DATA_INTEGRITY
+  level: E2E
+  priority: P1
+  preconditions: [TD-DECK-01, "New empty root 'Đích' EN→VI created"]
+  test_data: [TD-DECK-01 S1 (5 cards; 2 new, 1 due, 1 learned, 1 excluded)]
+  steps:
+  - action: Note the deck list numbers of "Từ vựng IELTS" (5 cards, 1 sub-deck visible) and "Đích" (0)
+    expected: As noted
+    verify: UI
+  - action: Edit "Unit 1", set Parent = "Đích", save
+    expected: Saved without error
+    verify: UI
+  - action: Look at the deck list
+    expected: '"Unit 1" is under "Đích"; "Đích" shows 5 cards and 1 sub-deck; "Từ vựng IELTS" shows 0 visible sub-decks and 0 cards'
+    verify: UI
+  - action: Open "Unit 1"
+    expected: The same 5 cards with the same stages (2 new, 1 due, 1 learned, "egg" excluded)
+    verify: UI
+  - action: Note the URL of "Unit 1" before and after the move
+    expected: BLOCKED_BY_SPEC (QISS-005) — whether the deck keeps its id is disputed; record both URLs
+    verify: URL
+  final_expected: The subtree and its progress moved; totals moved by 5 cards.
+  data_verification: ["Card stages unchanged after reload"]
+  cross_screen: ["Home/Today due count unchanged (same 1 due card)"]
+  side_effects: [Unfinished session of 'Unit 1' (if any) — not specified; not judged]
+  postconditions: ["'Unit 1' under 'Đích'"]
+  spec_status: CONFLICTED
+  spec_note: Id-kept step blocked by QISS-005.
+- id: QTC-DECK-021
+  scenario: QTS-DECK-004
+  title: Parent choices exclude the deck itself and all its descendants
+  objective: Cycle prevention at any depth.
+  screens: [SCR-C-DECK-EDIT]
+  ui_objects: [ST-C-DECK-EDIT-DEFAULT]
+  rules: [QREQ-DECK-008, QREQ-DECK-010]
+  covers_clauses: [QREQ-DECK-008.a]
+  tasks: [WBS-DECK-DOM-001]
+  category: NEGATIVE
+  priority: P0
+  preconditions: ["Signed in as QA-A", "Root 'A' with sub-deck 'B' with sub-deck 'C' created, all EN→VI, all empty"]
+  test_data: ["tree A ⊃ B ⊃ C, all EN→VI, empty"]
+  steps:
+  - action: Edit "A", open the Parent select
+    expected: Neither "A", "B" nor "C" is offered; root level is offered
+    verify: UI
+  - action: Edit "B", open the Parent select
+    expected: '"B" and "C" are not offered; "A" and root level are'
+    verify: UI
+  final_expected: No choice can create a cycle.
+  data_verification: []
+  cross_screen: []
+  side_effects: []
+  postconditions: [Unchanged]

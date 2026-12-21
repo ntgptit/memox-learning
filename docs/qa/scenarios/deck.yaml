@@ -1,0 +1,370 @@
+# Test scenarios of MOD-DECK, pilot QBATCH-01 (deck lifecycle management). Canonical.
+# Template: docs/qa/templates/test-scenario-template.md.
+schema_version: 1
+module: MOD-DECK
+scenarios:
+- id: QTS-DECK-001
+  title: Create a root deck
+  objective: A learner can create a root deck with valid names and languages, and invalid input is refused with a reason.
+  module: MOD-DECK
+  feature: Deck create
+  screens: [SCR-C-DECK-CREATE, SCR-C-DECK-LIST]
+  objects: [OBJ-DECK, OBJ-LANGUAGE-PAIR]
+  use_cases: []
+  rules: [QREQ-DECK-001, QREQ-DECK-002, QREQ-DECK-003, QREQ-DECK-004, QREQ-DECK-006, QREQ-DECK-007, QREQ-DECK-018, QREQ-DECK-019, QREQ-DECK-020, QREQ-DECK-036, QREQ-DECK-038, QREQ-DECK-042]
+  acceptance: [SCR-C-DECK-LIST#AC4]
+  tasks: [WBS-DECK-DOM-001, WBS-DECK-UI-022, WBS-DECK-UI-023, WBS-DECK-UI-024, WBS-DECK-QA-001, "WP 2.3"]
+  sources: ["DOC-002 §6b 'Tên', 'Độ dài tên', 'Ngôn ngữ', 'Cặp ngôn ngữ khi tạo bộ thẻ'", "DOC-022 ST-C-DECK-CREATE-*"]
+  actor: learner
+  trigger: The learner chooses "Create deck" (deck list menu, or the empty state).
+  preconditions: [Signed in as QA-A (TD-DECK-01) or as a new account with no decks]
+  main_flow: [Open create form, choose front and back language, type names, optionally open details and fill them, Create]
+  alternative_flows: [Only the back-language name, Swap languages before saving, Empty account (first deck from the empty state)]
+  exception_flows: [Both names blank, A language missing, Name too long, Create pressed twice]
+  expected_outcome: Exactly one new root deck with the entered values exists on the device and after reload; invalid input saves nothing.
+  affected_objects: [OBJ-DECK]
+  risk: MEDIUM
+  risk_note: Entry point of all content; validation errors are visible and recoverable, but a duplicate submit creates clutter.
+  priority: P1
+  test_cases: [QTC-DECK-001, QTC-DECK-002, QTC-DECK-003, QTC-DECK-004, QTC-DECK-005, QTC-DECK-006, QTC-DECK-007, QTC-DECK-008, QTC-DECK-009, QTC-DECK-010, QTC-DECK-011, QTC-DECK-048]
+  spec_status: VERIFIED
+  design_status: READY_FOR_REVIEW
+- id: QTS-DECK-002
+  title: Create a sub-deck and respect "cards or sub-decks, never both"
+  objective: Sub-decks start from their parent, and no path lets a deck hold cards and sub-decks at once.
+  module: MOD-DECK
+  feature: Deck tree
+  screens: [SCR-C-DECK-DETAIL, SCR-C-DECK-MENU, SCR-C-DECK-CREATE, SCR-C-DECK-EDIT]
+  objects: [OBJ-DECK, OBJ-CARD]
+  use_cases: []
+  rules: [QREQ-DECK-010, QREQ-DECK-017, QREQ-DECK-027, QREQ-DECK-032, QREQ-DECK-034]
+  acceptance: []
+  tasks: [WBS-DECK-UI-021, WBS-DECK-DOM-001, WBS-DECK-BE-001, "WP 2.7"]
+  sources: ["DOC-002 §6b 'Tạo bộ con', 'Bộ thẻ chứa thẻ hoặc bộ con'"]
+  actor: learner
+  trigger: The learner chooses "Create sub-deck" on a deck, or "Add card" on a deck.
+  preconditions: [TD-DECK-01]
+  main_flow: [Open an empty deck, Create sub-deck, check prefilled parent and pair, save, parent shows one sub-deck]
+  alternative_flows: ['Deep link with ?parent= of a hidden or unknown deck']
+  exception_flows: [Deck with cards offers no sub-deck creation, Deck with sub-decks offers no Add card]
+  expected_outcome: The tree grows only in allowed directions; the parent's numbers include the new sub-deck.
+  affected_objects: [OBJ-DECK]
+  risk: HIGH
+  risk_note: The invariant is enforced on several entry points; one missed path corrupts the tree for study scopes.
+  priority: P0
+  test_cases: [QTC-DECK-012, QTC-DECK-013, QTC-DECK-014, QTC-DECK-015, QTC-DECK-016]
+  spec_status: CONFLICTED
+  design_status: READY_FOR_REVIEW
+- id: QTS-DECK-003
+  title: Edit a deck's names and details
+  objective: Saved edits show everywhere the deck appears; invalid edits keep the old values.
+  module: MOD-DECK
+  feature: Deck edit
+  screens: [SCR-C-DECK-EDIT, SCR-C-DECK-LIST, SCR-C-DECK-DETAIL]
+  objects: [OBJ-DECK]
+  use_cases: []
+  rules: [QREQ-DECK-001, QREQ-DECK-003, QREQ-DECK-015, QREQ-DECK-030, QREQ-DECK-042]
+  acceptance: []
+  tasks: [WBS-DECK-UI-022, WBS-DECK-UI-023, "WP 5.11"]
+  sources: ["DOC-002 §6b 'Sửa bộ thẻ'", "DOC-022 ST-C-DECK-EDIT-*"]
+  actor: learner
+  trigger: The learner chooses "Edit" in a deck's menu.
+  preconditions: [TD-DECK-01]
+  main_flow: [Open edit, change names and details, save, see the new name in list and title]
+  alternative_flows: [Clear one of two names]
+  exception_flows: [Clear both names, Unknown deck id in the URL]
+  expected_outcome: The deck shows the edited values after save and reload; refused edits change nothing.
+  affected_objects: [OBJ-DECK]
+  risk: LOW
+  risk_note: Single-record change, recoverable.
+  priority: P2
+  test_cases: [QTC-DECK-017, QTC-DECK-018, QTC-DECK-019, QTC-DECK-049]
+  spec_status: VERIFIED
+  design_status: READY_FOR_REVIEW
+- id: QTS-DECK-004
+  title: Move a deck to another parent
+  objective: Re-parenting moves the whole subtree with its cards and progress, never into itself.
+  module: MOD-DECK
+  feature: Deck tree
+  screens: [SCR-C-DECK-EDIT, SCR-C-DECK-LIST, SCR-C-DECK-DETAIL]
+  objects: [OBJ-DECK]
+  use_cases: []
+  rules: [QREQ-DECK-008, QREQ-DECK-010, QREQ-DECK-024, QREQ-DECK-026]
+  acceptance: []
+  tasks: [WBS-DECK-DATA-006, WBS-DECK-DBC-001, "WP 5.11"]
+  sources: ["DOC-002 §6b 'Cây bộ thẻ', 'Sửa bộ thẻ', 'Sao chép bộ thẻ' (last sentence)"]
+  actor: learner
+  trigger: The learner changes "Parent" in the edit form.
+  preconditions: [TD-DECK-01]
+  main_flow: [Edit S1, choose another empty root as parent, save, check both parents' numbers]
+  alternative_flows: [Move a sub-deck to root level]
+  exception_flows: [Parent choices contain self or a descendant, Parent with own cards]
+  expected_outcome: The subtree is under the new parent with unchanged cards and stages; totals moved accordingly.
+  affected_objects: [OBJ-DECK, OBJ-CARD, OBJ-STUDY-SESSION]
+  risk: HIGH
+  risk_note: Documents disagree on move semantics (QISS-005); a cycle or lost progress would corrupt data.
+  priority: P1
+  test_cases: [QTC-DECK-020, QTC-DECK-021]
+  spec_status: CONFLICTED
+  design_status: READY_FOR_REVIEW
+- id: QTS-DECK-005
+  title: Change a deck's languages
+  objective: The language lock and its confirmation follow the 2026-11-07 owner decision.
+  module: MOD-DECK
+  feature: Deck edit
+  screens: [SCR-C-DECK-EDIT]
+  objects: [OBJ-DECK, OBJ-LANGUAGE-PAIR, OBJ-CARD]
+  use_cases: []
+  rules: [QREQ-DECK-016, QREQ-DECK-035]
+  acceptance: []
+  tasks: [WBS-DECK-UI-022]
+  sources: ["DOC-002 §6b 'Đổi ngôn ngữ của bộ thẻ đã có thẻ'"]
+  actor: learner
+  trigger: The learner opens the edit form of a deck with sub-decks or with cards.
+  preconditions: [TD-DECK-01]
+  main_flow: [Edit R2 (cards), change back language, confirm, check cards]
+  alternative_flows: [Cancel the confirmation]
+  exception_flows: [Edit R1 (sub-decks) — selects disabled]
+  expected_outcome: Pair changes only when allowed and confirmed; card text never changes.
+  affected_objects: [OBJ-DECK, OBJ-CARD, OBJ-STATS]
+  risk: MEDIUM
+  risk_note: Changes the pair that stats and root study group by.
+  priority: P1
+  test_cases: [QTC-DECK-022, QTC-DECK-023, QTC-DECK-024]
+  spec_status: VERIFIED
+  design_status: READY_FOR_REVIEW
+- id: QTS-DECK-006
+  title: Hide and show a deck
+  objective: Hidden decks and their branch leave lists, totals and study scope, and come back intact.
+  module: MOD-DECK
+  feature: Deck visibility
+  screens: [SCR-C-DECK-LIST, SCR-C-DECK-DETAIL, SCR-C-DECK-MENU]
+  objects: [OBJ-DECK]
+  use_cases: [UC-CAT-04]
+  rules: [QREQ-DECK-011, QREQ-DECK-012, QREQ-DECK-043, QREQ-DECK-044]
+  acceptance: [SCR-C-DECK-LIST#AC4]
+  tasks: [WBS-DECK-DATA-007, WBS-DECK-UI-004]
+  sources: ["DOC-002 §6b 'Bộ ẩn (BR-CAT-03)'", "DOC-002 §1.3"]
+  actor: learner
+  trigger: The learner chooses Hide / Show in a deck's menu, or toggles "Show hidden decks".
+  preconditions: [TD-DECK-01]
+  main_flow: [Hide R1, check list and totals, show hidden decks, show R1 again]
+  alternative_flows: [Hide a sub-deck]
+  exception_flows: []
+  expected_outcome: Visibility changes nothing but visibility; every card and stage is back after Show.
+  affected_objects: [OBJ-DECK, OBJ-STATS, OBJ-STUDY-SESSION]
+  risk: MEDIUM
+  risk_note: Wrong scoping makes cards silently unstudied or studied when hidden.
+  priority: P1
+  test_cases: [QTC-DECK-025, QTC-DECK-026, QTC-DECK-030]
+  spec_status: CONFLICTED
+  design_status: READY_FOR_REVIEW
+- id: QTS-DECK-007
+  title: Copy a deck tree
+  objective: A copy is a complete, independent subtree with the documented fields and learning state.
+  module: MOD-DECK
+  feature: Deck copy
+  screens: [SCR-C-DECK-MENU, SCR-C-DECK-COPY, SCR-C-DECK-LIST]
+  objects: [OBJ-DECK, OBJ-CARD]
+  use_cases: [UC-CAT-06]
+  rules: [QREQ-DECK-010, QREQ-DECK-022, QREQ-DECK-023, QREQ-DECK-038]
+  acceptance: []
+  tasks: [WBS-DECK-DATA-005, WBS-DECK-UI-031, WBS-DECK-DOM-008, WBS-DECK-QA-007, "WP 5.11"]
+  sources: ["DOC-002 §6b 'Sao chép bộ thẻ'"]
+  actor: learner
+  trigger: The learner chooses "Copy" in a deck's menu.
+  preconditions: [TD-DECK-01]
+  main_flow: [Copy R1 to root level, compare copy with original]
+  alternative_flows: [Copy S1 into an empty deck of the same pair]
+  exception_flows: [Target of the reversed pair, Target with own cards, Cancel]
+  expected_outcome: The copy matches the original except for the fields the rule drops; the original is unchanged.
+  affected_objects: [OBJ-DECK, OBJ-CARD]
+  risk: HIGH
+  risk_note: Subtree copy in one transaction; partial copies or shared rows would be data corruption.
+  priority: P0
+  test_cases: [QTC-DECK-027, QTC-DECK-028, QTC-DECK-029, QTC-DECK-050]
+  spec_status: VERIFIED
+  design_status: READY_FOR_REVIEW
+- id: QTS-DECK-008
+  title: Delete a deck tree
+  objective: Delete removes exactly the confirmed subtree and its sessions, and nothing else.
+  module: MOD-DECK
+  feature: Deck delete
+  screens: [SCR-C-DECK-MENU, SCR-C-DECK-LIST-DETAIL, SCR-C-DECK-DETAIL, SCR-C-DECK-LIST]
+  objects: [OBJ-DECK, OBJ-CARD, OBJ-STUDY-SESSION]
+  use_cases: [UC-CAT-04]
+  rules: [QREQ-DECK-013, QREQ-DECK-014, QREQ-DECK-031, QREQ-DECK-037, QREQ-DECK-041]
+  acceptance: []
+  tasks: [WBS-DECK-DATA-006, WBS-DECK-UI-032, WBS-DECK-QA-001, WBS-DECK-QA-010, "WP 5.11", "WP 2.7"]
+  sources: ["DOC-002 §6b 'Xoá', 'Phiên học dở của bộ bị xoá'", "DOC-025 WP 5.11"]
+  actor: learner
+  trigger: The learner chooses "Delete" in a deck's menu.
+  preconditions: [TD-DECK-01, TD-DECK-03]
+  main_flow: [Delete R1 from its menu, read the confirmation, confirm, check list, search and the resume offers]
+  alternative_flows: [Delete from the deck page]
+  exception_flows: [Cancel]
+  expected_outcome: The subtree and its cards are gone everywhere; sibling decks and the root session remain.
+  affected_objects: [OBJ-DECK, OBJ-CARD, OBJ-STUDY-SESSION, OBJ-STATS]
+  risk: HIGH
+  risk_note: Irreversible loss of user content.
+  priority: P0
+  test_cases: [QTC-DECK-031, QTC-DECK-032, QTC-DECK-033, QTC-DECK-034]
+  spec_status: AMBIGUOUS
+  design_status: READY_FOR_REVIEW
+- id: QTS-DECK-009
+  title: Reset a deck's statistics
+  objective: Reset returns exactly the subtree's cards to new, keeps exclusions, and asks first.
+  module: MOD-DECK
+  feature: Deck data
+  screens: [SCR-C-DECK-MENU, SCR-C-DECK-LIST, SCR-C-DECK-DETAIL]
+  objects: [OBJ-DECK, OBJ-CARD]
+  use_cases: []
+  rules: [QREQ-DECK-025, QREQ-DECK-031]
+  acceptance: []
+  tasks: [WBS-DECK-DATA-007, WBS-DECK-UI-032]
+  sources: ["DOC-002 §1.6"]
+  actor: learner
+  trigger: The learner chooses "Reset statistics" in a deck's menu.
+  preconditions: [TD-DECK-01]
+  main_flow: [Reset R1, confirm, check stages of all cards in S1 and S2, check R2 unchanged]
+  alternative_flows: []
+  exception_flows: [Cancel]
+  expected_outcome: Every card of the subtree is new, excluded cards stay excluded, other decks untouched.
+  affected_objects: [OBJ-CARD, OBJ-STATS]
+  risk: HIGH
+  risk_note: Destroys learning history of many cards at once.
+  priority: P1
+  test_cases: [QTC-DECK-035, QTC-DECK-036]
+  spec_status: VERIFIED
+  design_status: READY_FOR_REVIEW
+- id: QTS-DECK-010
+  title: Deck menu content, keyboard use and long names
+  objective: The menu offers every management action once, disables what cannot be done, works by keyboard, and long names do not break it.
+  module: MOD-DECK
+  feature: Deck menu
+  screens: [SCR-C-DECK-LIST-DETAIL, SCR-C-DECK-MENU, SCR-C-DECK-COPY]
+  objects: [OBJ-DECK]
+  use_cases: []
+  rules: [QREQ-DECK-005, QREQ-DECK-031, QREQ-DECK-033, QREQ-DECK-039]
+  acceptance: [SCR-C-DECK-LIST#AC5, SCR-C-DECK-LIST#AC6]
+  tasks: [WBS-DECK-UI-032]
+  sources: ["DOC-002 §6b 'Menu ⋯'", "DOC-033 'Màn hình gọn'", "DOC-017 §7"]
+  actor: learner
+  trigger: The learner opens "⋯" on a deck card.
+  preconditions: [TD-DECK-01, TD-DECK-04]
+  main_flow: [Open the menu of R2 by touch and by keyboard, read groups, close with Escape]
+  alternative_flows: [Menu of a deck with sub-decks, of an empty deck]
+  exception_flows: []
+  expected_outcome: Groups and disabled states match the rules on phone and desktop; focus returns to the trigger.
+  affected_objects: []
+  risk: LOW
+  risk_note: Presentation; an unreachable action is the main risk.
+  priority: P2
+  test_cases: [QTC-DECK-037, QTC-DECK-038, QTC-DECK-039, QTC-DECK-046]
+  spec_status: VERIFIED
+  design_status: READY_FOR_REVIEW
+- id: QTS-DECK-011
+  title: Decks belong to one account
+  objective: No other account can see or open a learner's decks.
+  module: MOD-DECK
+  feature: Data isolation
+  screens: [SCR-C-DECK-LIST, SCR-C-DECK-DETAIL, SCR-C-DECK-EDIT, SCR-C-SEARCH]
+  objects: [OBJ-DECK, OBJ-ACCOUNT]
+  use_cases: []
+  rules: [QREQ-DECK-028, QREQ-DECK-030]
+  acceptance: []
+  tasks: [WBS-DECK-BE-001]
+  sources: ["DOC-013 owner_id", "DOC-001 'Dữ liệu'"]
+  actor: learner (two accounts)
+  trigger: Account QA-B signs in on a device where QA-A worked, or opens a URL of QA-A's deck.
+  preconditions: [TD-DECK-01, TD-DECK-02]
+  main_flow: [Sign in as QA-B, look at list and search, open QA-A's deck URL]
+  alternative_flows: [Same browser after QA-A signed out]
+  exception_flows: []
+  expected_outcome: QA-B only ever sees B1.
+  affected_objects: [OBJ-DECK]
+  risk: HIGH
+  risk_note: Privacy breach; local-first storage on a shared device is a classic leak.
+  priority: P0
+  test_cases: [QTC-DECK-040, QTC-DECK-041]
+  spec_status: INCOMPLETE
+  design_status: READY_FOR_REVIEW
+- id: QTS-DECK-012
+  title: Deck management offline, after reload and on a second device
+  objective: Changes made offline apply at once and reach a second device after reconnecting.
+  module: MOD-DECK
+  feature: Persistence and sync
+  screens: [SCR-C-DECK-LIST, SCR-C-DECK-CREATE, SCR-C-DECK-EDIT, SCR-C-SHELL]
+  objects: [OBJ-DECK, OBJ-SYNC]
+  use_cases: []
+  rules: [QREQ-DECK-029, QREQ-DECK-040]
+  acceptance: []
+  tasks: [WBS-DECK-SYN-001, WBS-DECK-SYN-002, "WP 2.1"]
+  sources: ["DOC-025 M1, M2"]
+  actor: learner (two devices)
+  trigger: Network off on device 1.
+  preconditions: [TD-DECK-01 on device 1 and device 2, both synced]
+  main_flow: [Device 1 offline — create, rename, hide, delete; reconnect; device 2 shows the same]
+  alternative_flows: [Reload / sign out and in]
+  exception_flows: [Both devices change the same deck]
+  expected_outcome: Both devices end with the same tree; nothing changed offline is lost.
+  affected_objects: [OBJ-DECK, OBJ-SYNC]
+  risk: HIGH
+  risk_note: Offline-first is a core promise; sync loss is silent.
+  priority: P0
+  test_cases: [QTC-DECK-042, QTC-DECK-043, QTC-DECK-044]
+  spec_status: INCOMPLETE
+  design_status: READY_FOR_REVIEW
+- id: QTS-DECK-013
+  title: Leaving a deck form with unsaved changes
+  objective: Typed values are not lost by an accidental Back.
+  module: MOD-DECK
+  feature: Deck create/edit
+  screens: [SCR-C-DECK-CREATE, SCR-C-DECK-EDIT]
+  objects: [OBJ-DECK]
+  use_cases: []
+  rules: [QREQ-DECK-021]
+  acceptance: []
+  tasks: [WBS-DECK-UI-022]
+  sources: ["DOC-022 ST-C-DECK-CREATE-UNSAVED"]
+  actor: learner
+  trigger: Back while the form has edits.
+  preconditions: [TD-DECK-01]
+  main_flow: [Type a name, press Back, cancel, press Back, discard]
+  alternative_flows: [Back without edits]
+  exception_flows: []
+  expected_outcome: Nothing is lost unless the learner chose to discard.
+  affected_objects: []
+  risk: LOW
+  risk_note: Annoyance, not data loss of saved content.
+  priority: P3
+  test_cases: [QTC-DECK-045]
+  spec_status: INCOMPLETE
+  design_status: READY_FOR_REVIEW
+- id: QTS-DECK-014
+  title: Deck tree lifecycle end to end (journey QJ-002)
+  objective: Across create, nest, move, hide, copy, reset and delete, the list's numbers and the study entries stay consistent at every step.
+  module: MOD-DECK
+  feature: Journey
+  journeys: [QJ-002]
+  screens: [SCR-C-DECK-LIST, SCR-C-DECK-CREATE, SCR-C-DECK-EDIT, SCR-C-DECK-DETAIL, SCR-C-DECK-MENU, SCR-C-DECK-COPY, SCR-C-CARD-NEW]
+  objects: [OBJ-DECK, OBJ-CARD]
+  use_cases: []
+  rules: [QREQ-DECK-010, QREQ-DECK-011, QREQ-DECK-013, QREQ-DECK-017, QREQ-DECK-022, QREQ-DECK-025, QREQ-DECK-026, QREQ-DECK-029]
+  acceptance: []
+  tasks: [WBS-DECK-INT-002]
+  sources: ["DOC-025 'Luồng màn hình' cảnh 2"]
+  actor: learner
+  trigger: A fresh account.
+  preconditions: [New account QA-J with no decks]
+  main_flow: [See QTC-DECK-047]
+  alternative_flows: []
+  exception_flows: []
+  expected_outcome: At each checkpoint the numbers equal the documented arithmetic; after reload the end state is the same.
+  affected_objects: [OBJ-DECK, OBJ-CARD, OBJ-STUDY-SESSION]
+  risk: HIGH
+  risk_note: Integration of all lifecycle operations; catches state leaks between operations.
+  priority: P0
+  test_cases: [QTC-DECK-047]
+  spec_status: VERIFIED
+  design_status: READY_FOR_REVIEW

@@ -1,0 +1,103 @@
+[data-book="korean-general/book-4"] {
+  --eb-banner: #f35181;
+  --eb-banner-text: #1a1a1a;
+  --eb-opener-band: #f35181;
+  --eb-accent: #d81b55;
+  --eb-badge-bg: #b8124a;
+  --eb-accent-soft: #fde4ec;
+  --eb-ink-accent: #a5103f;
+  --eb-subbar: #b4c0c6;
+  --eb-subbar-ink: #1f2328;
+  --eb-surface-soft: #ededed;
+  --eb-paper: #fffdf9;
+  --eb-paper-edge: #e5ddd2;
+  --eb-ink: #1c1c1c;
+  --eb-ink-muted: #575d66;
+  --eb-field-edge: #8c8378;
+  --eb-badge-ink: #ffffff;
+  --eb-notebook-rule: #d9dce0;
+  --eb-memo-bg: #fcfcc9;
+  --eb-memo-border: #e2dc8a;
+  --eb-memo-tape: rgba(216, 27, 85, 0.22);
+  --eb-chart-2: #106e9b;
+  --eb-chart-3: #a367a7;
+  --eb-chart-4: #006349;
+  --eb-chart-5: #6a48a6;
+  --eb-chart-6: #0c999a;
+  --eb-chart-7: #293a76;
+  --eb-chart-8: #161b20;
+}
+
+.dark [data-book="korean-general/book-4"] {
+  --eb-banner: #a01240;
+  --eb-banner-text: #ffffff;
+  --eb-opener-band: #a01240;
+  --eb-accent: #f2709a;
+  --eb-badge-bg: #a01240;
+  --eb-accent-soft: #3a1824;
+  --eb-ink-accent: #f79bb8;
+  --eb-subbar: #353a42;
+  --eb-subbar-ink: #f3f4f6;
+  --eb-surface-soft: #262523;
+  --eb-paper: #1c1a18;
+  --eb-paper-edge: #35312c;
+  --eb-ink: #f4f1ec;
+  --eb-ink-muted: #b6b1a8;
+  --eb-field-edge: #7d766d;
+  --eb-badge-ink: #ffffff;
+  --eb-notebook-rule: #383530;
+  --eb-memo-bg: #2b2a1c;
+  --eb-memo-border: #4d4a2c;
+  --eb-memo-tape: rgba(242, 112, 154, 0.3);
+  --eb-chart-2: #5caede;
+  --eb-chart-3: #f2b1f6;
+  --eb-chart-4: #4e9d80;
+  --eb-chart-5: #af8ff4;
+  --eb-chart-6: #6bdddd;
+  --eb-chart-7: #667dbf;
+  --eb-chart-8: #e9eff6;
+}
+
+[data-book="korean-general/book-4"][data-chapter-accent="secondary"] {
+  --eb-banner: #7ecc51;
+  --eb-banner-text: #14240c;
+  --eb-opener-band: #8dd35f;
+  --eb-accent: #4c8327;
+  --eb-badge-bg: #3d6b1f;
+  --eb-accent-soft: #e8f5de;
+  --eb-ink-accent: #3a6820;
+  --eb-memo-tape: rgba(76, 131, 39, 0.24);
+}
+
+.dark [data-book="korean-general/book-4"][data-chapter-accent="secondary"] {
+  --eb-banner: #3d6b1f;
+  --eb-banner-text: #ffffff;
+  --eb-opener-band: #3d6b1f;
+  --eb-accent: #8fd060;
+  --eb-badge-bg: #3d6b1f;
+  --eb-accent-soft: #1f2e16;
+  --eb-ink-accent: #a9df84;
+  --eb-memo-tape: rgba(143, 208, 96, 0.3);
+}
+
+[data-book="korean-general/book-4"][data-chapter-accent="tertiary"] {
+  --eb-banner: #f9990c;
+  --eb-banner-text: #1c1917;
+  --eb-opener-band: #f8a521;
+  --eb-accent: #a4680b;
+  --eb-badge-bg: #865508;
+  --eb-accent-soft: #fdefd6;
+  --eb-ink-accent: #7e5008;
+  --eb-memo-tape: rgba(164, 104, 11, 0.24);
+}
+
+.dark [data-book="korean-general/book-4"][data-chapter-accent="tertiary"] {
+  --eb-banner: #7e5008;
+  --eb-banner-text: #ffffff;
+  --eb-opener-band: #7e5008;
+  --eb-accent: #f0a535;
+  --eb-badge-bg: #7e5008;
+  --eb-accent-soft: #33260f;
+  --eb-ink-accent: #f6c06c;
+  --eb-memo-tape: rgba(240, 165, 53, 0.3);
+}

@@ -1,0 +1,454 @@
+# Requirements of MOD-DECK, pilot scope (QBATCH-01: deck lifecycle management). Canonical.
+# kind: DOCUMENTED | DERIVED | PROPOSED | UNRESOLVED (methodology §3). spec_status per methodology §5.
+# clauses: the separately testable parts; a requirement is COVERED only when every clause has a test case.
+# Sources are quoted by section + bullet title because business-rules.md has no native IDs (QISS-002).
+schema_version: 1
+module: MOD-DECK
+requirements:
+- id: QREQ-DECK-001
+  title: A deck needs at least one non-blank name
+  kind: DOCUMENTED
+  sources: ["DOC-002 §6b 'Tên': 'cần ít nhất một trong hai tên … khác rỗng sau khi bỏ khoảng trắng'", "DOC-013 decks check (btrim(first_name) <> '' or btrim(second_name) <> '')"]
+  clauses:
+    a: Both names empty or whitespace-only → the deck is not saved and the form says why
+    b: Either name alone (first only, or second only) is enough to save
+  objects: [OBJ-DECK]
+  screens: [SCR-C-DECK-CREATE, SCR-C-DECK-EDIT]
+  spec_status: VERIFIED
+- id: QREQ-DECK-002
+  title: Optional deck fields left blank stay empty
+  kind: DOCUMENTED
+  sources: ["DOC-002 §6b 'Tên': 'Trường tuỳ chọn (tác giả, nơi, ghi chú, link) để trống thì lưu null'"]
+  clauses:
+    a: An optional field saved blank shows as empty (not a space, not a placeholder value) when the edit form is reopened
+  derivation: Storage as null is not observable black-box; its observable consequence is clause a.
+  objects: [OBJ-DECK]
+  screens: [SCR-C-DECK-CREATE, SCR-C-DECK-EDIT]
+  spec_status: VERIFIED
+- id: QREQ-DECK-003
+  title: Display name is the first-language name, else the second
+  kind: DOCUMENTED
+  sources: ["DOC-002 §6b 'Tên': 'Tên hiển thị: tên ngôn ngữ 1, nếu trống thì tên ngôn ngữ 2'"]
+  clauses:
+    a: With both names, lists and titles show the first-language name
+    b: With only the second-language name, lists and titles show it
+  objects: [OBJ-DECK]
+  screens: [SCR-C-DECK-LIST, SCR-C-DECK-DETAIL]
+  spec_status: VERIFIED
+- id: QREQ-DECK-004
+  title: Each name is at most 120 characters after trimming
+  kind: DOCUMENTED
+  sources: ["DOC-002 §6b 'Độ dài tên (chủ dự án, 2026-11-14)'"]
+  clauses:
+    a: A 120-character name is accepted
+    b: The input does not accept a 121st character
+    c: The limit counts characters, not bytes (120 Vietnamese or Korean characters are accepted)
+  objects: [OBJ-DECK]
+  screens: [SCR-C-DECK-CREATE, SCR-C-DECK-EDIT]
+  spec_status: VERIFIED
+- id: QREQ-DECK-005
+  title: Long unbroken names wrap where they are shown
+  kind: DOCUMENTED
+  sources: ["DOC-002 §6b 'Độ dài tên': 'Nơi hiển thị tên (tiêu đề bottom sheet, hộp thoại) vẫn phải ngắt dòng được với một từ dài liền nhau; tiêu đề bottom sheet của menu tối đa 2 dòng'", "DOC-017 §7 'very long unspaced deck names wrap'"]
+  clauses:
+    a: A 120-character name without spaces wraps in dialogs and does not cause horizontal scrolling at 360 px
+    b: The menu sheet title shows at most 2 lines of that name
+  objects: [OBJ-DECK]
+  screens: [SCR-C-DECK-LIST-DETAIL, SCR-C-DECK-MENU, SCR-C-DECK-COPY]
+  spec_status: VERIFIED
+- id: QREQ-DECK-006
+  title: Both languages are required and come from the catalogue
+  kind: DOCUMENTED
+  sources: ["DOC-002 §6b 'Ngôn ngữ'"]
+  clauses:
+    a: A deck cannot be saved without a front (vocabulary) and a back (meaning) language; only catalogue languages are offered
+  objects: [OBJ-DECK, OBJ-LANGUAGE-PAIR]
+  screens: [SCR-C-DECK-CREATE, SCR-C-DECK-EDIT]
+  spec_status: VERIFIED
+- id: QREQ-DECK-007
+  title: Same language on both sides
+  kind: UNRESOLVED
+  sources: ["DOC-022 ST-C-DECK-CREATE-VALIDATION 'same language twice'", "DOC-002 §6b silent"]
+  issues: [QISS-009]
+  clauses: {}
+  objects: [OBJ-DECK]
+  screens: [SCR-C-DECK-CREATE, SCR-C-DECK-EDIT]
+  spec_status: AMBIGUOUS
+- id: QREQ-DECK-008
+  title: A deck can never be placed inside itself or one of its descendants
+  kind: DOCUMENTED
+  sources: ["DOC-002 §6b 'Cây bộ thẻ'", "DOC-002 §6b 'Sửa bộ thẻ': 'Bộ cha chỉ chọn trong các bộ không phải chính nó hay bộ con của nó'"]
+  clauses:
+    a: The parent choices of the edit form exclude the deck itself and every descendant at any depth
+  objects: [OBJ-DECK]
+  screens: [SCR-C-DECK-EDIT]
+  spec_status: VERIFIED
+- id: QREQ-DECK-009
+  title: A deck whose parent is missing is shown as a root deck
+  kind: DOCUMENTED
+  sources: ["DOC-002 §6b 'Cây bộ thẻ'", "DOC-002 §6b 'Bộ ẩn'"]
+  clauses:
+    a: A deck whose parent is absent from the device's data appears at root level
+  objects: [OBJ-DECK]
+  screens: [SCR-C-DECK-LIST]
+  spec_status: VERIFIED
+  not_covered_reason: Producing an orphan needs control of sync timing (parent deleted elsewhere before the child arrives); no documented black-box way (QISS-021). Left to QBATCH-16 sync charter.
+- id: QREQ-DECK-010
+  title: A deck holds cards or sub-decks, never both
+  kind: DOCUMENTED
+  sources: ["DOC-002 §6b 'Bộ thẻ chứa thẻ hoặc bộ con, không chứa cả hai (chủ dự án chốt 2026-11-09)'", "DOC-017 §4 'Per deck: add card, new sub-deck'"]
+  clauses:
+    a: On a deck that has sub-decks (hidden ones included) "Add card" is not offered
+    b: On a deck that has cards "Create sub-deck" is disabled
+    c: Decks that have cards are not offered as parent in the create/edit form
+    d: An empty deck offers both directions
+    e: When all cards (or all sub-decks) are removed the deck offers both directions again
+    f: Copying or moving a deck under a deck that has cards is refused (nothing changes)
+  objects: [OBJ-DECK, OBJ-CARD]
+  screens: [SCR-C-DECK-DETAIL, SCR-C-DECK-MENU, SCR-C-DECK-CREATE, SCR-C-DECK-EDIT, SCR-C-DECK-COPY]
+  spec_status: VERIFIED
+- id: QREQ-DECK-011
+  title: A hidden deck and its branch leave lists and totals but keep their data
+  kind: DOCUMENTED
+  sources: ["DOC-002 §6b 'Bộ ẩn (BR-CAT-03)' (marked L)", "DOC-017 §5", "Owner 2026-11-26 + DOC-037 FEAT-SRS-BOX BR-SRS-021 (clause f; StudyBloom rules omit it, QISS-040)"]
+  issues: [QISS-040]
+  note: Former clause c (study scope) moved to QREQ-DECK-043/044 after the owner rule of 2026-11-26 (QISS-029).
+  clauses:
+    a: Hiding a deck removes it and its whole branch from the deck list
+    b: Its cards no longer count in the parent's numbers
+    d: Its data is kept — after Show the same cards are there with the same boxes (stages), attempts and excluded flags
+    f: 'Hide and Show each restart the game progress and the due timer of every card of the branch (Lexilize BR-SRS-021): a card that was due before hiding is not due right after showing again'
+    e: '"Show hidden decks" brings the branch back in its place, marked as hidden'
+  objects: [OBJ-DECK]
+  screens: [SCR-C-DECK-LIST, SCR-C-DECK-DETAIL, SCR-C-DECK-MENU]
+  spec_status: VERIFIED
+- id: QREQ-DECK-012
+  title: Hidden decks in Home / Today due counts (reminders settled — they count hidden decks, QISS-010)
+  kind: UNRESOLVED
+  sources: ["DOC-002 §1.3", "DOC-017 §5"]
+  issues: [QISS-010]
+  clauses: {}
+  objects: [OBJ-DECK, OBJ-STATS]
+  screens: [SCR-C-HOME, SCR-C-SETTINGS-REMINDERS]
+  spec_status: CONFLICTED
+- id: QREQ-DECK-013
+  title: Deleting a deck deletes its whole subtree after a confirmation
+  kind: DOCUMENTED
+  sources: ["DOC-002 §6b 'Xoá'", "DOC-025 WP 5.11 'hỏi xác nhận kèm số bộ con và số thẻ sẽ mất … xoá cả cây trong một transaction rồi về danh sách'", "DOC-023 ACT-C-DECK-MENU-DELETE"]
+  clauses:
+    a: After confirming, the deck, all its sub-decks and all their cards are gone (list, search, direct URL)
+    b: The confirmation names the deck and states the number of sub-decks and cards that will be lost
+    c: Deleting a root deck from its own page ends on the deck list
+  objects: [OBJ-DECK, OBJ-CARD]
+  screens: [SCR-C-DECK-MENU, SCR-C-DECK-LIST-DETAIL, SCR-C-DECK-DETAIL]
+  spec_status: VERIFIED
+- id: QREQ-DECK-014
+  title: Deleting a deck discards the unfinished learn sessions of its subtree, not the root session
+  kind: DOCUMENTED
+  sources: ["DOC-002 §6b 'Phiên học dở của bộ bị xoá'", "DOC-002 §6b 'Học mới từ gốc': 'Xoá một bộ không bỏ phiên dở của gốc'"]
+  clauses:
+    a: No "continue" offer remains for the deleted deck or its sub-decks
+    b: An unfinished root ("Mọi bộ thẻ") session of the same pair is still offered
+  objects: [OBJ-DECK, OBJ-STUDY-SESSION]
+  screens: [SCR-C-DECK-LIST]
+  spec_status: VERIFIED
+- id: QREQ-DECK-015
+  title: Edit changes names, parent and extra information
+  kind: DOCUMENTED
+  sources: ["DOC-002 §6b 'Sửa bộ thẻ (WBS 5.11)'"]
+  clauses:
+    a: Saved names and extra fields (author, place, note, link) are shown on reopen and the new display name appears in list and page title
+  objects: [OBJ-DECK]
+  screens: [SCR-C-DECK-EDIT]
+  spec_status: VERIFIED
+- id: QREQ-DECK-016
+  title: Language change — locked with sub-decks; with cards only after a confirmation
+  kind: DOCUMENTED
+  sources: ["DOC-002 §6b 'Đổi ngôn ngữ của bộ thẻ đã có thẻ (chủ dự án chốt 2026-11-07)' (replaces the older bullets, QISS-006)", "DOC-022 ST-C-DECK-EDIT-PARENT-LOCKED, ST-C-DECK-EDIT-LANG-CHANGE"]
+  clauses:
+    a: A deck with sub-decks shows both language selects disabled with an explanation
+    b: A deck with cards and no sub-decks asks for confirmation that says card text stays the same and only the language labels, voice and pair change
+    c: Confirming changes the pair; every card text is unchanged
+    d: Cancelling leaves the deck as it was
+  objects: [OBJ-DECK, OBJ-LANGUAGE-PAIR]
+  screens: [SCR-C-DECK-EDIT]
+  spec_status: VERIFIED
+- id: QREQ-DECK-017
+  title: Creating a sub-deck starts from the parent
+  kind: DOCUMENTED
+  sources: ["DOC-002 §6b 'Tạo bộ con (WBS 2.7)'", "DOC-022 ST-C-DECK-CREATE-PARENT-LOCKED", "DOC-025 WP 2.7 'e2e: tạo → thêm bộ con → thấy \"1 bộ con\"'"]
+  clauses:
+    a: From a deck page, "Create sub-deck" opens the form with that deck as parent
+    b: Both language selects start on the parent's pair
+    c: After saving, the parent shows one more sub-deck
+  objects: [OBJ-DECK]
+  screens: [SCR-C-DECK-DETAIL, SCR-C-DECK-CREATE]
+  spec_status: VERIFIED
+- id: QREQ-DECK-018
+  title: A new root deck starts from the pair of the newest root deck
+  kind: DOCUMENTED
+  sources: ["DOC-002 §6b 'Cặp ngôn ngữ khi tạo bộ thẻ': 'Bộ thẻ gốc mới bắt đầu từ cặp ngôn ngữ của bộ thẻ gốc mới nhất … người dùng vẫn đổi được'"]
+  clauses:
+    a: The create form of a root deck pre-selects the ordered pair of the most recently created root deck, and both selects stay editable
+  objects: [OBJ-DECK, OBJ-LANGUAGE-PAIR]
+  screens: [SCR-C-DECK-CREATE]
+  spec_status: VERIFIED
+- id: QREQ-DECK-019
+  title: Swap languages on the create form
+  kind: DOCUMENTED
+  sources: ["DOC-002 §6b 'Cặp ngôn ngữ khi tạo bộ thẻ'", "DOC-023 ACT-C-DECK-CREATE-SWAP"]
+  clauses:
+    a: '"Swap" exchanges the front and back language before saving; the saved deck has the swapped order'
+  objects: [OBJ-DECK]
+  screens: [SCR-C-DECK-CREATE]
+  spec_status: VERIFIED
+- id: QREQ-DECK-020
+  title: Where creating a deck leads
+  kind: UNRESOLVED
+  sources: ["DOC-022 ST-C-DECK-CREATE-SUCCESS", "DOC-023 ACT-C-DECK-CREATE-SUBMIT"]
+  issues: [QISS-008]
+  clauses: {}
+  objects: [OBJ-DECK]
+  screens: [SCR-C-DECK-CREATE]
+  spec_status: CONFLICTED
+- id: QREQ-DECK-021
+  title: Leaving a deck form with unsaved changes asks first
+  kind: DOCUMENTED
+  sources: ["DOC-022 ST-C-DECK-CREATE-UNSAVED, ST-C-DECK-EDIT-UNSAVED (authority A3, QISS-020)", "DOC-023 ACT-C-DECK-CREATE-BACK 'Leave (guarded)'"]
+  clauses:
+    a: Back with edits asks to discard
+    b: Cancelling keeps every typed value
+    c: Back without edits leaves at once
+  objects: [OBJ-DECK]
+  screens: [SCR-C-DECK-CREATE, SCR-C-DECK-EDIT]
+  spec_status: INCOMPLETE
+- id: QREQ-DECK-022
+  title: Copying a deck copies its whole subtree into a deck of the same ordered pair or to root
+  kind: DOCUMENTED
+  sources: ["DOC-002 §6b 'Sao chép bộ thẻ (UC-CAT-06, BR-CAT-07)'", "DOC-002 §6b 'Chọn nhiều thẻ' (what a copied card keeps)"]
+  clauses:
+    a: Every sub-deck (hidden ones included) and every card is copied
+    b: Targets are root level or decks of the same ordered pair (not the reversed pair)
+    c: The deck itself and its descendants are not offered as target
+    d: Copied cards keep both sides and their learning state (stage, excluded flag)
+    e: The copy keeps names and author but not place, note, link or hidden state
+    f: The original subtree is unchanged
+  objects: [OBJ-DECK, OBJ-CARD]
+  screens: [SCR-C-DECK-COPY]
+  spec_status: VERIFIED
+- id: QREQ-DECK-023
+  title: Copy dialog feedback
+  kind: DOCUMENTED
+  sources: ["DOC-022 ST-C-DECK-COPY-SUCCESS 'with deck/card counts', ST-C-DECK-COPY-FAILED 'nothing changed', ST-C-DECK-COPY-SUBMITTING"]
+  clauses:
+    a: Success is announced with the number of decks and cards copied
+    b: Cancel closes and nothing is created
+    c: A failed copy says so and leaves no partial copy
+  objects: [OBJ-DECK]
+  screens: [SCR-C-DECK-COPY]
+  spec_status: VERIFIED
+- id: QREQ-DECK-024
+  title: Moving a deck keeps its identity (change parent in place)
+  kind: UNRESOLVED
+  sources: ["DOC-002 §6b 'Sao chép bộ thẻ'", "DOC-026 WBS-DECK-DBC-001, WBS-DECK-DATA-006"]
+  issues: [QISS-005]
+  clauses: {}
+  objects: [OBJ-DECK]
+  screens: [SCR-C-DECK-EDIT]
+  spec_status: CONFLICTED
+- id: QREQ-DECK-025
+  title: Reset statistics returns every card of the subtree to new
+  kind: DOCUMENTED
+  sources: ["DOC-002 §1.6 'Đặt lại thống kê (bộ thẻ + bộ con, có xác nhận)'", "DOC-023 ACT-C-DECK-MENU-RESET 'Confirm then cards become new'"]
+  clauses:
+    a: After confirming, every card of the deck and its sub-decks is new (no due, no learned)
+    b: Excluded cards stay excluded
+    c: Cancelling changes nothing
+    d: Decks outside the subtree are untouched
+  objects: [OBJ-DECK, OBJ-CARD]
+  screens: [SCR-C-DECK-MENU]
+  spec_status: VERIFIED
+- id: QREQ-DECK-026
+  title: Re-parenting keeps the subtree's cards and progress and moves its numbers
+  kind: DOCUMENTED
+  sources: ["DOC-002 §6b 'Sửa bộ thẻ' (đổi bộ cha)", "DOC-002 §1.6 'Chép / chuyển … giữ nguyên toàn bộ tiến độ'", "DOC-002 §6b 'Tiến độ': 'Bộ con hiện được cộng vào bộ cha theo số thẻ'"]
+  clauses:
+    a: After changing the parent the deck sits under the new parent with the same cards and stages
+    b: The old parent's totals drop and the new parent's totals rise by the moved cards
+  objects: [OBJ-DECK]
+  screens: [SCR-C-DECK-EDIT, SCR-C-DECK-LIST]
+  spec_status: VERIFIED
+- id: QREQ-DECK-027
+  title: Sub-deck pair different from its root
+  kind: UNRESOLVED
+  sources: ["DOC-002 §6b 'Tạo bộ con', 'Cặp ngôn ngữ trong danh sách', 'Đổi ngôn ngữ'"]
+  issues: [QISS-026]
+  clauses: {}
+  objects: [OBJ-DECK, OBJ-LANGUAGE-PAIR]
+  screens: [SCR-C-DECK-CREATE]
+  spec_status: CONFLICTED
+- id: QREQ-DECK-028
+  title: A learner sees and changes only their own decks
+  kind: DERIVED
+  sources: ["DOC-013 decks.owner_id references auth.users", "DOC-001 'Dữ liệu': 'đồng bộ theo tài khoản'"]
+  derivation: Every deck has one owner and data syncs per account; therefore another account must not see or open it. No permission document exists (QISS-018).
+  clauses:
+    a: Another account does not see the decks in its list or search
+    b: Another account opening the deck's URL gets "not found", never the content
+  objects: [OBJ-DECK]
+  screens: [SCR-C-DECK-LIST, SCR-C-DECK-DETAIL, SCR-C-DECK-EDIT]
+  spec_status: INCOMPLETE
+- id: QREQ-DECK-029
+  title: Deck management works offline and survives reload, sign-in again and a second device
+  kind: DOCUMENTED
+  sources: ["DOC-025 M2 'Tạo/sửa/xoá bộ thẻ … dùng được offline'", "DOC-025 M1 'dữ liệu đồng bộ giữa 2 thiết bị'", "DOC-017 §6 'offline (no change: local data)'"]
+  clauses:
+    a: Create, edit, hide and delete while offline take effect on the device at once
+    b: After reconnecting, a second signed-in device shows the same tree
+    c: After reload and after signing out and in again the changes are still there
+  objects: [OBJ-DECK, OBJ-SYNC]
+  screens: [SCR-C-DECK-LIST, SCR-C-DECK-CREATE, SCR-C-DECK-EDIT]
+  spec_status: VERIFIED
+- id: QREQ-DECK-030
+  title: Unknown deck id shows not found
+  kind: DOCUMENTED
+  sources: ["DOC-022 ST-C-DECK-EDIT-NOT-FOUND 'Not-found message with a way back; no crash'", "DOC-018 States 'not found'"]
+  clauses:
+    a: Opening the page or edit form of a non-existent deck shows a not-found message with a way back
+  objects: [OBJ-DECK]
+  screens: [SCR-C-DECK-EDIT, SCR-C-DECK-DETAIL]
+  spec_status: VERIFIED
+- id: QREQ-DECK-031
+  title: Destructive deck actions live in the menu and always confirm
+  kind: DOCUMENTED
+  sources: ["DOC-033 'Hành động mất dữ liệu'", "DOC-017 §5 'Destructive actions … always confirm and name the consequence'"]
+  clauses:
+    a: Reset and delete are menu items marked as destructive, not buttons on the page
+    b: Each asks for confirmation; cancel returns unchanged
+  objects: [OBJ-DECK]
+  screens: [SCR-C-DECK-MENU, SCR-C-DECK-LIST-DETAIL]
+  spec_status: VERIFIED
+- id: QREQ-DECK-032
+  title: Hidden or missing parent on sub-deck creation; hidden decks as parent choices
+  kind: UNRESOLVED
+  sources: ["DOC-002 §6b 'Tạo bộ con'", "DOC-022 ST-C-DECK-CREATE-PARENT-LOCKED"]
+  issues: [QISS-013]
+  clauses: {}
+  objects: [OBJ-DECK]
+  screens: [SCR-C-DECK-CREATE]
+  spec_status: INCOMPLETE
+- id: QREQ-DECK-033
+  title: The deck menu groups its management actions and disables what cannot be done
+  kind: DOCUMENTED
+  sources: ["DOC-002 §6b 'Menu \"⋯\" của thẻ bộ và menu \"⋮\" của cấp giống nhau ở mọi cấp'", "DOC-033 'Hành động chưa dùng được thì disabled: true ngay trong menu'"]
+  clauses:
+    a: 'The "⋯" menu of a deck offers Manage (Edit, Hide/Show, Copy), Data (Learn again, Export CSV when the deck has own cards, Export Excel), and Reset & delete'
+    b: An item that cannot be used is shown disabled, not removed
+    c: 'The "⋮" menu of the page of a deck that has sub-decks holds only "Add" (Create sub-deck) and "List" (Select decks) — that deck is managed from its "⋯" one level up; the page of a deck that holds cards has its own "Quản lý bộ thẻ" menu'
+  objects: [OBJ-DECK]
+  screens: [SCR-C-DECK-LIST-DETAIL, SCR-C-DECK-MENU, SCR-C-DECK-DETAIL]
+  spec_status: VERIFIED
+- id: QREQ-DECK-034
+  title: Maximum depth of the deck tree
+  kind: UNRESOLVED
+  sources: ["DOC-026 WBS-DECK-UI-021"]
+  issues: [QISS-014]
+  clauses: {}
+  objects: [OBJ-DECK]
+  screens: [SCR-C-DECK-CREATE]
+  spec_status: CONFLICTED
+- id: QREQ-DECK-035
+  title: Swap languages on the edit form
+  kind: UNRESOLVED
+  sources: ["DOC-002 §6b", "DOC-022 ST-C-DECK-EDIT-DEFAULT", "DOC-023 ACT-C-DECK-EDIT-SWAP"]
+  issues: [QISS-007]
+  clauses: {}
+  objects: [OBJ-DECK]
+  screens: [SCR-C-DECK-EDIT]
+  spec_status: CONFLICTED
+- id: QREQ-DECK-036
+  title: Saved names are trimmed; decomposed characters count
+  kind: UNRESOLVED
+  sources: ["DOC-002 §6b 'Tên', 'Độ dài tên'"]
+  issues: [QISS-022]
+  clauses: {}
+  objects: [OBJ-DECK]
+  screens: [SCR-C-DECK-CREATE]
+  spec_status: INCOMPLETE
+- id: QREQ-DECK-037
+  title: Which sub-decks and cards the delete confirmation counts
+  kind: UNRESOLVED
+  sources: ["DOC-002 §6b 'Xoá'", "DOC-025 WP 5.11"]
+  issues: [QISS-011]
+  clauses: {}
+  objects: [OBJ-DECK]
+  screens: [SCR-C-DECK-MENU]
+  spec_status: AMBIGUOUS
+- id: QREQ-DECK-038
+  title: A deck form or copy cannot be submitted twice
+  kind: DOCUMENTED
+  sources: ["DOC-022 ST-C-DECK-CREATE-SUBMITTING, ST-C-DECK-EDIT-SUBMITTING, ST-C-DECK-COPY-SUBMITTING: 'Submit control disabled with busy label; duplicate submit impossible'"]
+  clauses:
+    a: Pressing Create twice quickly creates exactly one deck
+  objects: [OBJ-DECK]
+  screens: [SCR-C-DECK-CREATE, SCR-C-DECK-COPY]
+  spec_status: VERIFIED
+- id: QREQ-DECK-039
+  title: Deck forms and menus are usable by keyboard and screen reader
+  kind: DOCUMENTED
+  sources: ["DOC-017 §7", "DOC-022 ST-C-DECK-CREATE-VALIDATION 'Field-level error text linked by aria-describedby; focus moves to first invalid field'", "DOC-023 ACT-C-DECK-MENU-ESC", "DOC-022 ST-C-DECK-LIST-DETAIL-OPEN 'focus back on \"⋯\"'"]
+  clauses:
+    a: The deck menu opens from the keyboard, Escape closes it and focus returns to its trigger
+    b: A validation error is announced with its field and focus moves to the first invalid field
+    c: Automated WCAG 2.1 AA scan of create/edit/menu/copy shows no violation, light and dark
+  objects: [OBJ-DECK]
+  screens: [SCR-C-DECK-CREATE, SCR-C-DECK-EDIT, SCR-C-DECK-MENU, SCR-C-DECK-COPY]
+  spec_status: VERIFIED
+- id: QREQ-DECK-040
+  title: Conflicting deck changes on two devices
+  kind: UNRESOLVED
+  sources: ["DOC-002 (deck sections silent)", "DOC-001 D1 (covers study_sessions only)"]
+  issues: [QISS-028]
+  clauses: {}
+  objects: [OBJ-DECK, OBJ-SYNC]
+  screens: [SCR-C-DECK-EDIT]
+  spec_status: INCOMPLETE
+- id: QREQ-DECK-041
+  title: Where deleting a sub-deck from its own page leads
+  kind: UNRESOLVED
+  sources: ["DOC-023 ACT-C-DECK-MENU-DELETE 'navigate up'", "DOC-018 'leaves for the list'"]
+  issues: [QISS-012]
+  clauses: {}
+  objects: [OBJ-DECK]
+  screens: [SCR-C-DECK-DETAIL]
+  spec_status: AMBIGUOUS
+- id: QREQ-DECK-042
+  title: Deck forms show loading, missing-catalogue and unreadable-data states
+  kind: DOCUMENTED
+  sources: ["DOC-022 ST-C-DECK-CREATE-LOADING, ST-C-DECK-EDIT-LOADING 'Status line announced (role=status); no layout jump when data arrives'", "DOC-022 ST-C-DECK-CREATE-NO-LANGUAGES 'Language list unavailable'", "DOC-022 ST-C-DECK-EDIT-ERROR 'Local DB unreadable'"]
+  clauses:
+    a: While local data is pending a status line is shown and announced; the form does not jump when data arrives
+    b: Without a language catalogue on the device the create form says languages are unavailable and cannot save
+    c: When local data cannot be read the edit screen shows an error state instead of a form
+  objects: [OBJ-DECK, OBJ-LANGUAGE-PAIR]
+  screens: [SCR-C-DECK-CREATE, SCR-C-DECK-EDIT]
+  spec_status: VERIFIED
+- id: QREQ-DECK-043
+  title: Learn new of a deck also learns the cards of its hidden sub-decks (Lexilize)
+  kind: DOCUMENTED
+  sources: ["Owner 2026-11-26: SRS and study modes follow Lexilize (methodology §2a)", "DOC-037 BR-WSEL-006: 'words of HIDED sub-categories are learned' (quoted in DOC-002 §6b 'Phạm vi thẻ theo chế độ')"]
+  issues: [QISS-029]
+  clauses:
+    a: A Learn new session started on a deck whose sub-deck is hidden asks new cards of that hidden sub-deck too
+  objects: [OBJ-DECK, OBJ-STUDY-SESSION]
+  screens: [SCR-C-DECK-DETAIL, SCR-C-LEARN]
+  spec_status: VERIFIED
+- id: QREQ-DECK-044
+  title: Hidden sub-decks in the other modes, and the number shown on study controls
+  kind: UNRESOLVED
+  sources: ["DOC-037 (to be read for Review, Early review, Check, Single game, Auto play in QBATCH-04/05)", "DOC-002 §6b (S rule replaced)"]
+  issues: [QISS-029]
+  clauses: {}
+  objects: [OBJ-DECK, OBJ-STUDY-SESSION]
+  screens: [SCR-C-DECK-LIST, SCR-C-DECK-DETAIL]
+  spec_status: INCOMPLETE

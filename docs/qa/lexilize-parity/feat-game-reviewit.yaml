@@ -1,0 +1,220 @@
+# Lexilize parity register (owner 2026-11-26). Mechanical columns (kind, arp_status, cited_in, marker) are
+# refreshed by `python3 -m qa_artifacts parity-sync`; review columns (nature, parity, issues, sb_reference,
+# note, reviewed) are written by the reviewer. Enums: docs/qa/methodology.md §2b.
+schema_version: 1
+feature: FEAT-GAME-REVIEWIT
+review_batch: QBATCH-04
+source: apk/lexilize/reconstruction/feature-packets/FEAT-GAME-REVIEWIT/rules.yaml
+rules:
+- id: BR-REVW-001
+  kind: transformation
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  - docs/product/features/review-apk-parity.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-REVW-002
+  kind: transformation
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-REVW-003
+  kind: lifecycle
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  - docs/product/features/review-apk-parity.md
+  marker: LS
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-REVW-004
+  kind: state
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  - docs/product/features/review-apk-parity.md
+  - docs/product/features/study-progress-test-scenarios.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-REVW-005
+  kind: state
+  arp_status: verified
+  cited_in: []
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-REVW-006
+  kind: state
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-REVW-007
+  kind: side_effect
+  arp_status: verified
+  cited_in:
+  - docs/product/features/review-apk-parity.md
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-REVW-008
+  kind: side_effect
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  - docs/product/features/review-apk-parity.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-REVW-009
+  kind: condition
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  - docs/product/features/review-apk-parity.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-REVW-010
+  kind: lifecycle
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  - docs/product/features/review-apk-parity.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-REVW-011
+  kind: transformation
+  arp_status: verified
+  cited_in:
+  - docs/product/features/review-apk-parity.md
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-REVW-012
+  kind: condition
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  - docs/product/features/review-apk-parity.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-REVW-013
+  kind: condition
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  - docs/product/features/review-apk-parity.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-REVW-014
+  kind: condition
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-REVW-015
+  kind: state
+  arp_status: verified
+  cited_in: []
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-REVW-016
+  kind: state
+  arp_status: verified
+  cited_in:
+  - docs/product/business-rules.md
+  - docs/product/features/review-apk-parity.md
+  - docs/product/features/study-progress-test-scenarios.md
+  marker: L
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''
+- id: BR-REVW-017
+  kind: state
+  arp_status: verified
+  cited_in: []
+  marker: '-'
+  nature: UNCLASSIFIED
+  parity: NOT_REVIEWED
+  issues: []
+  sb_reference: ''
+  note: ''
+  reviewed: ''

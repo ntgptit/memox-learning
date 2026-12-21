@@ -1,0 +1,30 @@
+{
+  "G5": [
+    "docs/process/logo-redesign/kit/board/slide-01.png",
+    "docs/process/logo-redesign/kit/board/slide-02.png",
+    "docs/process/logo-redesign/kit/board/slide-03.png",
+    "docs/process/logo-redesign/kit/board/slide-04.png",
+    "docs/process/logo-redesign/kit/memox-lockup-dark-mode.png",
+    "docs/process/logo-redesign/kit/memox-lockup-light.png",
+    "docs/process/logo-redesign/kit/memox-lockup-on-violet.png",
+    "docs/process/logo-redesign/kit/memox-mark-black.png",
+    "docs/process/logo-redesign/kit/memox-mark-violet-dark-mode.png",
+    "docs/process/logo-redesign/kit/memox-mark-violet.png",
+    "docs/process/logo-redesign/kit/memox-mark-white.png",
+    "docs/process/logo-redesign/round1/concepts.png",
+    "docs/process/logo-redesign/round1/pixels-16-32.png",
+    "docs/process/logo-redesign/shots/dev-logo-1440-dark.png",
+    "docs/process/logo-redesign/shots/dev-logo-1440-light.png",
+    "docs/process/logo-redesign/shots/dev-logo-360-dark.png",
+    "docs/process/logo-redesign/shots/dev-logo-360-light.png"
+  ],
+  "U2": [
+    "features/notifications/domain/sync-notification.ts"
+  ],
+  "U3": [
+    "features/exam-authoring/ui/new-exam-dialog.ts",
+    "features/exams/ui/exam-ui.ts",
+    "features/study/ui/session-resume-dialog.ts",
+    "features/study/ui/study-game-settings-dialog.ts"
+  ]
+}

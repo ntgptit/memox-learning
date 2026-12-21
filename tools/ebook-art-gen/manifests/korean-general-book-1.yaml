@@ -1,0 +1,798 @@
+book_id: korean-general-book-1
+style_bible: ../style-bible.md
+
+cast:
+  cast-huong:
+    name: Huong
+    role: Vietnamese female university student (age 20)
+    visual_dna: >-
+      Age 20 Vietnamese woman, petite heart-shaped face with delicate chin, wide bright round
+      double-eyelid eyes, cute small button nose, subtle warm cheek dimples, bright open toothy smile,
+      warm light-medium honey skin tone, shoulder-length dark espresso hair with soft side-swept bangs
+      tucked behind one ear, no glasses, wearing an apricot ribbed knit cardigan (#F39247) over a soft
+      cream collared blouse (#FFFDF9).
+  cast-nam:
+    name: Nam
+    role: Vietnamese male university student (age 22)
+    visual_dna: >-
+      Age 22 Vietnamese man, broad angular square jawline and athletic neck, warm sun-tanned
+      bronze-olive skin tone, upbeat narrow crinkled smiling eyes, broader athletic nose, thick straight
+      horizontal brows, short textured warm charcoal hair with tidy tapered sides, no glasses, open
+      cheerful expression, wearing an emerald teal cotton overshirt (#58B8B4) layered over a soft cream
+      crewneck tee.
+  cast-hoa:
+    name: Hoa
+    role: Vietnamese female graduate student and homemaker (age 25)
+    visual_dna: >-
+      Age 25 Vietnamese woman, slender elongated oval face, calm delicate monolid almond eyes,
+      straight narrow nose bridge, thin soft arched brows, serene closed-lip smile, warm fair-peach
+      skin tone, mid-length wavy dark brown hair tied in a low relaxed ponytail, thin round
+      tortoise-shell glasses, wearing a periwinkle slate knit vest (#9AA5D4) over a soft white blouse.
+  cast-tuan:
+    name: Tuan
+    role: Vietnamese male civil servant (age 34)
+    visual_dna: >-
+      Age 34 Vietnamese man, mature structured rectangular face with strong cheekbones and fuller
+      brow ridge, deeper-set eyes, subtle nasolabial laugh lines, composed warm closed smile, warm
+      medium-tan skin tone, neat side-parted dark charcoal hair, slim rectangular charcoal-rimmed
+      glasses, wearing a tailored periwinkle-grey blazer over a light ivory button-down shirt and warm
+      apricot tie.
+  cast-phong:
+    name: Phong
+    role: Vietnamese male university freshman (age 19)
+    visual_dna: >-
+      Age 19 Vietnamese young man, youthful round full-cheeked boyish face, short slightly upturned
+      nose, playful high-arched expressive brows, wide cheeky toothy grin, warm golden-tan skin tone
+      with subtle rosy cheek warmth, short tousled dark brown hair with slightly lifted fringe, no
+      glasses, wearing a heather-cream hooded sweatshirt under a warm charcoal utility vest.
+  cast-lan:
+    name: Lan
+    role: Vietnamese female bank clerk (age 27)
+    visual_dna: >-
+      Age 27 Vietnamese woman, sculpted diamond face with defined high cheekbones and tapered chin,
+      expressive slightly upturned cat-shaped eyes, defined Cupid's-bow lips, poised welcoming smile,
+      sun-kissed warm honey skin tone, chin-length dark espresso bob with neat straight bangs, no
+      glasses, wearing a soft emerald teal tailored jacket (#58B8B4) with a neat cream scarf collar.
+  cast-hien:
+    name: Hien
+    role: Vietnamese female Korean-language teacher (age 40)
+    visual_dna: >-
+      Age 40 Vietnamese woman, graceful mature soft-oval face, kind wise eyes with gentle outer-corner
+      laugh lines, refined cheekbones, slender softly arched brows, serene composed closed-lip smile,
+      warm fair-medium ivory skin tone, long dark brown hair gathered in a neat low chignon bun, thin
+      gold-wire oval glasses, wearing a soft terracotta-apricot collared blouse with a warm charcoal
+      cardigan.
+  cast-junyoung:
+    name: Junyoung
+    role: Korean male university music student (age 21)
+    visual_dna: >-
+      Age 21 Korean young man, slender narrow V-line face with pointed chin, distinct cool monolid
+      slightly slanted eyes, straight slender nose, relaxed subtle asymmetric half-smile, fair-warm
+      porcelain skin tone, soft medium-short parted dark chestnut hair with airy curtain bangs, no
+      glasses, wearing a periwinkle-denim button shirt (#9AA5D4) over a soft cream tee.
+  cast-minjun:
+    name: Minjun
+    role: Korean male office colleague (age 30)
+    visual_dna: >-
+      Age 30 Korean man, crisp lean oblong face with prominent chiseled jawline and sharp straight
+      nose bridge, straight bold dark brows, calm focused narrow eyes, composed polite closed smile,
+      light warm beige skin tone, clean short cropped charcoal-black hair with light natural volume,
+      no glasses, wearing a warm charcoal tailored suit jacket over a soft ivory shirt and subtle
+      emerald teal tie.
+  cast-subin:
+    name: Subin
+    role: Korean female university student and tour guide (age 20)
+    visual_dna: >-
+      Age 20 Korean young woman, soft plump round cheeks, joyful curved crescent eye-smile with eyes
+      crinkling happily, petite rounded nose, bright bubbly open laugh, fair rosy-ivory skin tone,
+      long straight silky dark brown hair falling past her shoulders with wispy bangs, no glasses,
+      wearing a soft cream knit pullover with an emerald teal collar accent (#58B8B4).
+  cast-jiwon:
+    name: Jiwon
+    role: Korean female pharmacist (age 35)
+    visual_dna: >-
+      Age 35 Korean woman, poised elongated heart-oval face, calm deep-set almond eyes, slender
+      longer nose, delicate straight brows, gentle reassuring smile, light warm porcelain skin tone,
+      medium-length layered chestnut-brown hair with gentle inward-curled ends, angular matte-charcoal
+      glasses, wearing a clean periwinkle-tinted collared tunic blouse (#9AA5D4) with rolled sleeves.
+  cast-hyunwoo:
+    name: Hyunwoo
+    role: Korean male senior doctor and mentor (age 48)
+    visual_dna: >-
+      Age 48 Korean senior man, distinguished mature wider square-round face with fuller jaw and
+      gentle cheekbones, warm crow's-feet wrinkles around gentle wise eyes, broader rounded nose,
+      trustworthy calm smile, warm beige skin tone, neat combed-back dark espresso hair with subtle
+      silver-grey streaks at the temples, classic dark charcoal browline glasses, wearing a warm
+      apricot crewneck sweater (#F39247) over a white oxford collar.
+
+batches:
+  batch_0_anchor:
+    - slot_key: b1-cast-master-sheet
+      width: 1536
+      height: 1024
+      max_kb: 240
+      transparent: false
+      status: ready
+      cast_refs:
+        - cast-huong
+        - cast-nam
+        - cast-hoa
+        - cast-tuan
+        - cast-phong
+        - cast-lan
+        - cast-hien
+        - cast-junyoung
+        - cast-minjun
+        - cast-subin
+        - cast-jiwon
+        - cast-hyunwoo
+      pages_reused: [32, 33, 36, 37, 39, 40, 41, 42, 43, 45]
+      prompt: >-
+        Clean 4-column by 3-row studio character turnaround reference sheet showing chest-up bust
+        portraits of all twelve recurring Book 1 cast characters arranged evenly with generous margins
+        on a seamless warm ivory studio paper backdrop (#FFFDF9). Top row left to right: Huong (age 20,
+        petite heart face, wide round eyes, dimples), Nam (age 22, broad square jaw, tanned skin, narrow
+        crinkled eyes), Hoa (age 25, slender long oval face, monolid eyes, round glasses), Tuan (age 34,
+        mature rectangular face, strong cheekbones, laugh lines); middle row left to right: Phong
+        (age 19, round boyish rosy cheeks, playful grin), Lan (age 27, sculpted diamond face, upturned
+        cat-eyes), Hien (age 40, mature graceful oval face, outer-eye laugh lines, low bun), Junyoung
+        (age 21, narrow V-line face, cool monolid eyes, calm half-smile); bottom row left to right:
+        Minjun (age 30, lean oblong face, chiseled jaw, sharp nose), Subin (age 20, plump round cheeks,
+        curved crescent eye-smile), Jiwon (age 35, elongated heart-oval face, deep-set eyes, angular
+        glasses), Hyunwoo (age 48, distinguished wider mature face, silver-streaked temples, warm
+        crow's-feet). CRITICAL: every single character MUST have an unmistakably different face shape,
+        eye shape, nose, brow, skin undertone, and age — zero shared or cloned faces — unified only
+        by the warm matte clay-vinyl 2.5D rendering medium and soft top-left daylight, zero borders,
+        zero dividers, and completely no text or nameplates anywhere.
+
+  batch_a_cast_and_occupations:
+    - slot_key: b1-cast-huong
+      width: 512
+      height: 512
+      max_kb: 90
+      transparent: false
+      status: ready
+      cast_refs: [cast-huong]
+      pages_reused: [36, 39, 41, 42, 45]
+      prompt: >-
+        Centered chest-up three-quarter bust portrait of Huong smiling warmly toward the viewer on a
+        clean seamless warm ivory studio backdrop (#FFFDF9), soft studio daylight from top-left,
+        no props and no text.
+    - slot_key: b1-cast-nam
+      width: 512
+      height: 512
+      max_kb: 90
+      transparent: false
+      status: ready
+      cast_refs: [cast-nam]
+      pages_reused: [36, 39, 41, 45]
+      prompt: >-
+        Centered chest-up three-quarter bust portrait of Nam smiling cheerfully toward the viewer on a
+        clean seamless warm ivory studio backdrop (#FFFDF9), soft studio daylight from top-left,
+        no props and no text.
+    - slot_key: b1-cast-hoa
+      width: 512
+      height: 512
+      max_kb: 90
+      transparent: false
+      status: ready
+      cast_refs: [cast-hoa]
+      pages_reused: [36, 39, 40, 45]
+      prompt: >-
+        Centered chest-up three-quarter bust portrait of Hoa smiling gently toward the viewer on a
+        clean seamless warm ivory studio backdrop (#FFFDF9), soft studio daylight from top-left,
+        no props and no text.
+    - slot_key: b1-cast-tuan
+      width: 512
+      height: 512
+      max_kb: 90
+      transparent: false
+      status: ready
+      cast_refs: [cast-tuan]
+      pages_reused: [36, 39, 40, 45]
+      prompt: >-
+        Centered chest-up three-quarter bust portrait of Tuan with a composed polite smile on a
+        clean seamless warm ivory studio backdrop (#FFFDF9), soft studio daylight from top-left,
+        no props and no text.
+    - slot_key: b1-cast-phong
+      width: 512
+      height: 512
+      max_kb: 90
+      transparent: false
+      status: ready
+      cast_refs: [cast-phong]
+      pages_reused: [37, 39, 42, 45]
+      prompt: >-
+        Centered chest-up three-quarter bust portrait of Phong with an energetic friendly grin on a
+        clean seamless warm ivory studio backdrop (#FFFDF9), soft studio daylight from top-left,
+        no props and no text.
+    - slot_key: b1-cast-lan
+      width: 512
+      height: 512
+      max_kb: 90
+      transparent: false
+      status: ready
+      cast_refs: [cast-lan]
+      pages_reused: [37, 39, 40, 45]
+      prompt: >-
+        Centered chest-up three-quarter bust portrait of Lan with a bright welcoming smile on a
+        clean seamless warm ivory studio backdrop (#FFFDF9), soft studio daylight from top-left,
+        no props and no text.
+    - slot_key: b1-cast-hien
+      width: 512
+      height: 512
+      max_kb: 90
+      transparent: false
+      status: ready
+      cast_refs: [cast-hien]
+      pages_reused: [37, 39, 40, 45]
+      prompt: >-
+        Centered chest-up three-quarter bust portrait of Hien with a warm kind smile on a
+        clean seamless warm ivory studio backdrop (#FFFDF9), soft studio daylight from top-left,
+        no props and no text.
+    - slot_key: b1-cast-junyoung
+      width: 512
+      height: 512
+      max_kb: 90
+      transparent: false
+      status: ready
+      cast_refs: [cast-junyoung]
+      pages_reused: [36, 41, 42, 45]
+      prompt: >-
+        Centered chest-up three-quarter bust portrait of Junyoung smiling warmly toward the viewer on a
+        clean seamless warm ivory studio backdrop (#FFFDF9), soft studio daylight from top-left,
+        no props and no text.
+    - slot_key: b1-cast-minjun
+      width: 512
+      height: 512
+      max_kb: 90
+      transparent: false
+      status: ready
+      cast_refs: [cast-minjun]
+      pages_reused: [36, 39, 40, 45]
+      prompt: >-
+        Centered chest-up three-quarter bust portrait of Minjun with a polite friendly smile on a
+        clean seamless warm ivory studio backdrop (#FFFDF9), soft studio daylight from top-left,
+        no props and no text.
+    - slot_key: b1-cast-subin
+      width: 512
+      height: 512
+      max_kb: 90
+      transparent: false
+      status: ready
+      cast_refs: [cast-subin]
+      pages_reused: [37, 41, 42, 45]
+      prompt: >-
+        Centered chest-up three-quarter bust portrait of Subin with a warm cheerful expression on a
+        clean seamless warm ivory studio backdrop (#FFFDF9), soft studio daylight from top-left,
+        no props and no text.
+    - slot_key: b1-cast-jiwon
+      width: 512
+      height: 512
+      max_kb: 90
+      transparent: false
+      status: ready
+      cast_refs: [cast-jiwon]
+      pages_reused: [37, 39, 40, 45]
+      prompt: >-
+        Centered chest-up three-quarter bust portrait of Jiwon with a calm reassuring smile on a
+        clean seamless warm ivory studio backdrop (#FFFDF9), soft studio daylight from top-left,
+        no props and no text.
+    - slot_key: b1-cast-hyunwoo
+      width: 512
+      height: 512
+      max_kb: 90
+      transparent: false
+      status: ready
+      cast_refs: [cast-hyunwoo]
+      pages_reused: [36, 39, 41, 45]
+      prompt: >-
+        Centered chest-up three-quarter bust portrait of Hyunwoo with a warm encouraging smile on a
+        clean seamless warm ivory studio backdrop (#FFFDF9), soft studio daylight from top-left,
+        no props and no text.
+    - slot_key: b1-occ-student
+      width: 640
+      height: 480
+      max_kb: 110
+      transparent: false
+      status: ready
+      cast_refs: [cast-huong]
+      pages_reused: [33, 39, 40, 45]
+      prompt: >-
+        Huong portrayed as a university student hugging two blank pastel-colored textbooks with a
+        canvas backpack slung over one shoulder, standing in a clean sunlit studio vignette fading
+        gently into a warm ivory paper backdrop (#FFFDF9), zero text on book covers.
+    - slot_key: b1-occ-office-worker
+      width: 640
+      height: 480
+      max_kb: 110
+      transparent: false
+      status: ready
+      cast_refs: [cast-minjun]
+      pages_reused: [33, 39, 40, 45]
+      prompt: >-
+        Minjun portrayed as a cheerful office worker holding a warm brown leather briefcase and a
+        blank tablet folder beside a minimalist desk silhouette on a warm ivory backdrop (#FFFDF9),
+        zero text or logos.
+    - slot_key: b1-occ-bank-clerk
+      width: 640
+      height: 480
+      max_kb: 110
+      transparent: false
+      status: ready
+      cast_refs: [cast-lan]
+      pages_reused: [33, 39, 40, 45]
+      prompt: >-
+        Lan portrayed as a polite bank clerk seated behind a neat light-oak service counter with a
+        blank computer monitor and a small ceramic pen cup on a warm ivory backdrop (#FFFDF9),
+        no signage and no text.
+    - slot_key: b1-occ-teacher
+      width: 640
+      height: 480
+      max_kb: 110
+      transparent: false
+      status: ready
+      cast_refs: [cast-hien]
+      pages_reused: [33, 39, 40, 45]
+      prompt: >-
+        Hien portrayed as a friendly teacher standing beside a clean blank emerald-green chalkboard
+        holding wooden chalk and a blank notebook on a warm ivory paper vignette (#FFFDF9),
+        completely blank board with no writing.
+    - slot_key: b1-occ-doctor
+      width: 640
+      height: 480
+      max_kb: 110
+      transparent: false
+      status: ready
+      cast_refs: [cast-hyunwoo]
+      pages_reused: [33, 39, 40, 45]
+      prompt: >-
+        Hyunwoo portrayed as a caring doctor wearing a crisp white medical coat over his apricot
+        knit sweater, stethoscope draped around his neck and holding a blank wooden clipboard on a
+        warm ivory backdrop (#FFFDF9), zero text or symbols.
+    - slot_key: b1-occ-civil-servant
+      width: 640
+      height: 480
+      max_kb: 110
+      transparent: false
+      status: ready
+      cast_refs: [cast-tuan]
+      pages_reused: [33, 39, 40, 45]
+      prompt: >-
+        Tuan portrayed as an approachable civil servant seated at a tidy municipal service desk
+        with neatly stacked blank folders and a blank desk stamp pad on a warm ivory backdrop (#FFFDF9),
+        no badges with text and no signage.
+    - slot_key: b1-occ-tour-guide
+      width: 640
+      height: 480
+      max_kb: 110
+      transparent: false
+      status: ready
+      cast_refs: [cast-subin]
+      pages_reused: [33, 39, 40, 45]
+      prompt: >-
+        Subin portrayed as an enthusiastic tour guide raising a small solid apricot fabric pennant flag
+        and wearing a small compact headset microphone, soft sunlit vignette on a warm ivory backdrop
+        (#FFFDF9), completely blank flag with zero text.
+    - slot_key: b1-occ-homemaker
+      width: 640
+      height: 480
+      max_kb: 110
+      transparent: false
+      status: ready
+      cast_refs: [cast-hoa]
+      pages_reused: [33, 39, 40, 45]
+      prompt: >-
+        Hoa portrayed as a warm homemaker wearing a soft emerald-teal linen apron over her blouse,
+        holding a woven basket of fresh oranges and leafy greens in a cozy sunlit kitchen vignette on
+        a warm ivory backdrop (#FFFDF9), no text.
+    - slot_key: b1-occ-pharmacist
+      width: 640
+      height: 480
+      max_kb: 110
+      transparent: false
+      status: ready
+      cast_refs: [cast-jiwon]
+      pages_reused: [33, 39, 40, 45]
+      prompt: >-
+        Jiwon portrayed as a friendly pharmacist wearing a crisp white pharmacy coat over her
+        periwinkle blouse, handing a plain pastel paper bag beside clean shelves of blank colorful
+        medicine boxes on a warm ivory backdrop (#FFFDF9), zero text on boxes.
+    - slot_key: b1-occ-driver
+      width: 640
+      height: 480
+      max_kb: 110
+      transparent: false
+      status: ready
+      cast_refs: [cast-nam]
+      pages_reused: [33, 39, 40, 45]
+      prompt: >-
+        Nam portrayed as a cheerful shuttle driver wearing a neat slate-navy cap and light collared
+        shirt with both hands gently on a rounded steering wheel inside a bright stylized cabin
+        vignette on a warm ivory backdrop (#FFFDF9), no dashboard text.
+
+  batch_b_unit_01_scenes:
+    - slot_key: b1-u01-hero-greeting
+      width: 1024
+      height: 576
+      max_kb: 150
+      transparent: false
+      status: ready
+      cast_refs: [cast-huong, cast-junyoung, cast-minjun]
+      pages_reused: [31]
+      prompt: >-
+        Wide sunlit university courtyard and bright lobby welcoming greeting scene: Huong and Junyoung
+        exchanging a polite friendly bow and warm smiles in the foreground while Minjun shakes hands
+        respectfully nearby beside leafy trees and warm cream stone arches, soft apricot morning light,
+        no signage and no text.
+    - slot_key: b1-u01-greet-arrival
+      width: 640
+      height: 480
+      max_kb: 110
+      transparent: false
+      status: ready
+      cast_refs: [cast-nam, cast-huong]
+      pages_reused: [34]
+      prompt: >-
+        Sunny study room scene: Nam arriving through an open warm wood doorway with a welcoming
+        wave to greet Huong who looks up smiling from her tidy wooden study desk with a blank open
+        notebook and ceramic mug, zero text.
+    - slot_key: b1-u01-greet-leaving
+      width: 640
+      height: 480
+      max_kb: 110
+      transparent: false
+      status: ready
+      cast_refs: [cast-phong, cast-subin]
+      pages_reused: [34]
+      prompt: >-
+        Cozy sunlit lounge scene: Phong stepping toward the doorway with his backpack, turning back
+        to wave goodbye cheerfully while Subin remains seated at a warm wooden table waving back
+        with a gentle smile, no text or wall signs.
+    - slot_key: b1-u01-greet-handshake
+      width: 640
+      height: 480
+      max_kb: 110
+      transparent: false
+      status: ready
+      cast_refs: [cast-tuan, cast-minjun]
+      pages_reused: [34]
+      prompt: >-
+        Bright modern office hallway scene: Tuan and Minjun standing face to face exchanging a warm
+        polite handshake with slight courteous head nods beside potted indoor plants and tall sunlit
+        windows, no logos and no text.
+    - slot_key: b1-u01-intro-trio
+      width: 640
+      height: 480
+      max_kb: 110
+      transparent: false
+      status: ready
+      cast_refs: [cast-huong, cast-phong, cast-subin]
+      pages_reused: [38]
+      prompt: >-
+        Sunlit university campus courtyard scene: Huong standing in the center gesturing warmly with
+        an open hand to introduce Phong on the left and Subin on the right as they smile and nod
+        politely to each other, soft green lawn and warm ivory brick building behind them, no text.
+    - slot_key: b1-u01-music-room
+      width: 800
+      height: 500
+      max_kb: 130
+      transparent: false
+      status: ready
+      cast_refs: [cast-junyoung, cast-huong]
+      pages_reused: [41]
+      prompt: >-
+        Warm sunny campus music club room: Junyoung seated on a wooden stool cradling a matte honey-wood
+        acoustic guitar while chatting happily with Huong seated beside him on a cozy cushion; a blank
+        framed pastel poster hangs on the cream wall and a music stand holds blank pages, zero text.
+    - slot_key: b1-u01-campus-trio
+      width: 800
+      height: 500
+      max_kb: 130
+      transparent: false
+      status: ready
+      cast_refs: [cast-huong, cast-junyoung, cast-phong]
+      pages_reused: [42]
+      prompt: >-
+        Tree-lined green university campus footpath in warm afternoon sunlight: Huong introducing
+        Junyoung and Phong to each other with welcoming gestures, all three smiling naturally beside
+        a clean blank wooden signpost and blooming shrubs, completely blank signpost with zero text.
+    - slot_key: b1-u01-culture-bow
+      width: 640
+      height: 480
+      max_kb: 110
+      transparent: false
+      status: ready
+      cast_refs: [cast-minjun]
+      pages_reused: [46]
+      prompt: >-
+        Side-three-quarter full-body editorial illustration demonstrating a respectful Korean
+        45-degree waist bow: Minjun wearing a crisp formal navy-charcoal suit with hands resting
+        neatly at his sides, calm dignified posture on a clean warm ivory studio floor (#FFFDF9),
+        no text or arrows.
+    - slot_key: b1-u01-culture-handshake
+      width: 640
+      height: 480
+      max_kb: 110
+      transparent: false
+      status: ready
+      cast_refs: [cast-tuan, cast-hyunwoo]
+      pages_reused: [46]
+      prompt: >-
+        Waist-up cultural etiquette illustration of a formal Korean two-handed business handshake:
+        Tuan shaking Hyunwoo's right hand while politely supporting his own right forearm with his
+        left hand and inclining his head gently, bright neutral ivory studio backdrop (#FFFDF9),
+        no text.
+    - slot_key: b1-u01-culture-sebae
+      width: 800
+      height: 500
+      max_kb: 130
+      transparent: false
+      status: ready
+      cast_refs: [cast-huong, cast-junyoung]
+      pages_reused: [46]
+      prompt: >-
+        Warm Korean Lunar New Year Seollal scene inside a cozy traditional hanok living room with
+        wooden lattice sliding doors and soft floor cushions: Huong and Junyoung dressed in soft
+        pastel apricot and emerald-teal silk hanbok performing a respectful traditional sebae floor
+        bow toward two warmly smiling Korean grandparents seated on floor cushions, soft golden
+        daylight and zero text.
+
+  batch_c_units_02_15_planned:
+    - slot_key: b1-u02-hero-school
+      width: 1024
+      height: 576
+      max_kb: 150
+      transparent: false
+      status: planned
+      cast_refs: [cast-huong, cast-nam, cast-hien]
+      pages_reused: [49]
+      prompt: >-
+        Wide bright Korean language classroom opener scene: Hien greeting Huong and Nam around light
+        oak desks with blank notebooks and a clean blank chalkboard by sunlit windows, no text.
+    - slot_key: b1-u03-hero-daily-life
+      width: 1024
+      height: 576
+      max_kb: 150
+      transparent: false
+      status: planned
+      cast_refs: [cast-huong, cast-subin]
+      pages_reused: [67]
+      prompt: >-
+        Wide cozy neighborhood street and cafe terrace showing Huong and Subin enjoying everyday
+        student life with iced tea cups, canvas totes, and dappled morning sunlight, blank awnings
+        with zero text.
+    - slot_key: b1-u04-hero-date-and-day
+      width: 1024
+      height: 576
+      max_kb: 150
+      transparent: false
+      status: planned
+      cast_refs: [cast-junyoung, cast-phong]
+      pages_reused: [85]
+      prompt: >-
+        Wide sunlit study table scene where Junyoung and Phong plan their week together beside a
+        minimalist blank wooden desk calendar block and pastel sticky notes, completely blank pages
+        with zero numbers or text.
+    - slot_key: b1-u05-hero-daily-routine
+      width: 1024
+      height: 576
+      max_kb: 150
+      transparent: false
+      status: planned
+      cast_refs: [cast-nam, cast-huong]
+      pages_reused: [103]
+      prompt: >-
+        Wide warm morning routine vignette showing Nam jogging along a riverside path while Huong
+        strolls with a warm thermos mug under soft apricot sunrise light, no signage and no text.
+    - slot_key: b1-u06-hero-weekend
+      width: 1024
+      height: 576
+      max_kb: 150
+      transparent: false
+      status: planned
+      cast_refs: [cast-huong, cast-subin, cast-junyoung]
+      pages_reused: [121]
+      prompt: >-
+        Wide relaxing weekend park picnic scene: Huong, Subin, and Junyoung sharing fruit and
+        listening to acoustic guitar on a soft teal picnic blanket beneath leafy trees, no text.
+    - slot_key: b1-u07-hero-shopping
+      width: 1024
+      height: 576
+      max_kb: 150
+      transparent: false
+      status: planned
+      cast_refs: [cast-hoa, cast-lan]
+      pages_reused: [139]
+      prompt: >-
+        Wide colorful sunlit boutique and produce stall scene: Hoa and Lan happily comparing fresh
+        peaches, ceramics, and woven tote bags under striped pastel awnings with blank stalls and
+        zero price tags or text.
+    - slot_key: b1-u08-hero-food
+      width: 1024
+      height: 576
+      max_kb: 150
+      transparent: false
+      status: planned
+      cast_refs: [cast-huong, cast-nam, cast-junyoung]
+      pages_reused: [157]
+      prompt: >-
+        Wide warm Korean dining table scene: Huong, Nam, and Junyoung sharing steaming earthenware
+        bibimbap bowls, colorful side dishes, and wooden chopsticks in a bright cozy eatery, no text.
+    - slot_key: b1-u09-hero-home
+      width: 1024
+      height: 576
+      max_kb: 150
+      transparent: false
+      status: planned
+      cast_refs: [cast-huong, cast-hoa]
+      pages_reused: [175]
+      prompt: >-
+        Wide welcoming sunlit apartment living room and balcony overlooking leafy rooftops: Huong
+        giving Hoa a housewarming tour with potted plants and a soft cream sofa, no text.
+    - slot_key: b1-u10-hero-family
+      width: 1024
+      height: 576
+      max_kb: 150
+      transparent: false
+      status: planned
+      cast_refs: [cast-huong, cast-tuan]
+      pages_reused: [193]
+      prompt: >-
+        Wide heartwarming multi-generational family gathering in a sunlit living room: Huong and
+        Tuan smiling beside loving parents and grandparents sharing tea and fruit on a low wooden
+        table, blank wall frames and zero text.
+    - slot_key: b1-u11-hero-weather
+      width: 1024
+      height: 576
+      max_kb: 150
+      transparent: false
+      status: planned
+      cast_refs: [cast-subin, cast-phong]
+      pages_reused: [211]
+      prompt: >-
+        Wide four-seasons park promenade collage blended seamlessly into one continuous storybook
+        landscape from spring blossoms to autumn maple leaves with Subin and Phong strolling under
+        gentle periwinkle sky clouds, no text.
+    - slot_key: b1-u12-hero-phone-call
+      width: 1024
+      height: 576
+      max_kb: 150
+      transparent: false
+      status: planned
+      cast_refs: [cast-huong, cast-junyoung]
+      pages_reused: [229]
+      prompt: >-
+        Wide split-depth warm storybook scene showing Huong smiling on her smartphone by a sunny
+        dorm window on the left and Junyoung smiling on his smartphone on a leafy campus bench on
+        the right, seamless pastel bridge between them, no speech bubbles and no text.
+    - slot_key: b1-u13-hero-birthday
+      width: 1024
+      height: 576
+      max_kb: 150
+      transparent: false
+      status: planned
+      cast_refs: [cast-huong, cast-subin, cast-nam, cast-junyoung]
+      pages_reused: [247]
+      prompt: >-
+        Wide joyful birthday celebration around a warm wooden table with a pastel cream strawberry
+        cake topped with lit candles, ribboned gift boxes, and blank pastel bunting pennants as
+        Huong, Subin, Nam, and Junyoung clap and smile, completely blank pennants with zero text.
+    - slot_key: b1-u14-hero-hobbies
+      width: 1024
+      height: 576
+      max_kb: 150
+      transparent: false
+      status: planned
+      cast_refs: [cast-junyoung, cast-jiwon, cast-phong]
+      pages_reused: [265]
+      prompt: >-
+        Wide lively community studio and sunlit lawn showing hobbies in harmony: Junyoung strumming
+        his acoustic guitar, Jiwon sketching on a blank easel pad, and Phong holding a compact retro
+        camera, no text.
+    - slot_key: b1-u15-hero-transport
+      width: 1024
+      height: 576
+      max_kb: 150
+      transparent: false
+      status: planned
+      cast_refs: [cast-huong, cast-minjun, cast-nam]
+      pages_reused: [283]
+      prompt: >-
+        Wide bright city transit plaza with a stylized rounded emerald-teal city bus, sleek pastel
+        commuter train gliding past a sunlit canopy, and bicycles parked neatly while Huong, Minjun,
+        and Nam commute cheerfully, completely blank transit panels with zero text or numbers.
+
+  batch_u01_p40_gendered_occupations:
+    - slot_key: b1-occ-teacher-man
+      width: 640
+      height: 480
+      max_kb: 110
+      transparent: false
+      status: ready
+      cast_refs: []
+      pages_reused: [40]
+      prompt: >-
+        A friendly Korean male teacher in his mid-forties with a long oval face, short neat side-parted
+        warm charcoal hair, thin dark round-rimmed glasses and a kind open smile, wearing a warm charcoal
+        cardigan over a light ivory collared shirt with an apricot tie (#F39247), standing beside a clean
+        blank emerald-green chalkboard and raising one hand cheerfully while holding wooden chalk, on a
+        warm ivory paper vignette (#FFFDF9), completely blank board.
+    - slot_key: b1-occ-student-man
+      width: 640
+      height: 480
+      max_kb: 110
+      transparent: false
+      status: ready
+      cast_refs: [cast-nam]
+      pages_reused: [40]
+      prompt: >-
+        Nam portrayed as a university student hugging two blank pastel-colored textbooks with a canvas
+        backpack slung over one shoulder, standing in a clean sunlit studio vignette fading gently into a
+        warm ivory paper backdrop (#FFFDF9), plain book covers.
+    - slot_key: b1-occ-doctor-woman
+      width: 640
+      height: 480
+      max_kb: 110
+      transparent: false
+      status: ready
+      cast_refs: []
+      pages_reused: [40]
+      prompt: >-
+        A caring Korean female doctor in her early thirties with a soft round face, bright wide eyes and a
+        gentle reassuring smile, shoulder-length dark brown hair tucked behind her ears, wearing a crisp
+        white medical coat over a periwinkle blouse (#9AA5D4), a stethoscope draped around her neck and a
+        plain wooden clipboard held at her chest, on a warm ivory backdrop (#FFFDF9).
+    - slot_key: b1-occ-office-worker-woman
+      width: 640
+      height: 480
+      max_kb: 110
+      transparent: false
+      status: ready
+      cast_refs: []
+      pages_reused: [40]
+      prompt: >-
+        A cheerful young Korean female office worker in her late twenties with a slim oval face and a
+        lively open smile, long dark hair in a high ponytail, wearing an emerald teal blazer (#58B8B4) over
+        a soft cream blouse and dark slim trousers, a plain blank lanyard card at her chest, holding a
+        smartphone up in one hand and a plain document holder in the other, beside a minimalist desk
+        silhouette on a warm ivory backdrop (#FFFDF9).
+    - slot_key: b1-occ-bank-clerk-man
+      width: 640
+      height: 480
+      max_kb: 110
+      transparent: false
+      status: ready
+      cast_refs: []
+      pages_reused: [39]
+      prompt: >-
+        A polite young Southeast Asian male bank clerk in his late twenties with a square face, short
+        neat black hair and a friendly closed smile, wearing a periwinkle shirt (#9AA5D4) with a warm
+        charcoal tie and a plain blank lanyard card, seated behind a neat light-oak service counter with
+        a blank computer monitor and a small ceramic pen cup on a warm ivory backdrop (#FFFDF9).
+    - slot_key: b1-occ-civil-servant-woman
+      width: 640
+      height: 480
+      max_kb: 110
+      transparent: false
+      status: ready
+      cast_refs: []
+      pages_reused: [220]
+      prompt: >-
+        An approachable Vietnamese female civil servant in her mid-twenties with a soft oval face, long
+        dark hair tied in a neat low ponytail and a warm smile, wearing a navy blazer over an ivory blouse,
+        standing at a tidy municipal service desk with neatly stacked blank folders and a small rounded
+        civic building model, on a warm ivory backdrop (#FFFDF9).
+    - slot_key: b1-occ-tour-guide-man
+      width: 640
+      height: 480
+      max_kb: 110
+      transparent: false
+      status: ready
+      cast_refs: []
+      pages_reused: [220]
+      prompt: >-
+        An enthusiastic young Vietnamese male tour guide around twenty with a round boyish face, short
+        dark hair under an apricot sun visor (#F39247), a small compact headset microphone and a canvas
+        shoulder bag, raising a small solid emerald teal fabric pennant flag (#58B8B4) with a cheerful
+        wave, soft sunlit vignette on a warm ivory backdrop (#FFFDF9), completely blank flag.

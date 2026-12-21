@@ -1,0 +1,3186 @@
+# StudyBloom implementation WBS. Schema and conventions: README.md.
+# Education Platform (docs/product/features/edu-platform.md): outside the audited Lexilize Core, no ARP trace (features: []).
+# Generated once from one plan; edit directly from now on. Human overview: docs/plans/edu-wbs.md.
+schema_version: 1
+capability: WBS-EDU
+packages:
+- id: WBS-EDU-SYN-P00
+  title: '11.0 F0: kiểm chứng đồng bộ (chạy song song) (SYN)'
+  description: 'Spike PowerSync: cách lọc đề theo phiên bản và thứ tự tải lên trước khi áp checkpoint. Không chặn UI/CRUD;
+    chỉ chặn cổng 11.4.'
+- id: WBS-EDU-BE-P01
+  title: 11.1 Lớp học cá nhân (BE)
+  description: Giáo viên (vai trò `teacher`) tạo, sửa, lưu trữ lớp; mã lớp; học viên vào lớp bằng mã, rời lớp; giáo viên xem
+    và bớt học viên.
+- id: WBS-EDU-DATA-P01
+  title: 11.1 Lớp học cá nhân (DATA)
+  description: Giáo viên (vai trò `teacher`) tạo, sửa, lưu trữ lớp; mã lớp; học viên vào lớp bằng mã, rời lớp; giáo viên xem
+    và bớt học viên.
+- id: WBS-EDU-QA-P01
+  title: 11.1 Lớp học cá nhân (QA)
+  description: Giáo viên (vai trò `teacher`) tạo, sửa, lưu trữ lớp; mã lớp; học viên vào lớp bằng mã, rời lớp; giáo viên xem
+    và bớt học viên.
+- id: WBS-EDU-UI-P01
+  title: 11.1 Lớp học cá nhân (UI)
+  description: Giáo viên (vai trò `teacher`) tạo, sửa, lưu trữ lớp; mã lớp; học viên vào lớp bằng mã, rời lớp; giáo viên xem
+    và bớt học viên.
+- id: WBS-EDU-BE-P02
+  title: 11.2 Giao đề có sẵn cho lớp (BE)
+  description: Giáo viên giao đề hệ thống đã xuất bản cho cả lớp; học viên thấy và làm bài được giao; server kiểm lượt; giáo
+    viên xem kết quả. Không cần đề riêng nên không chờ cổng bảo mật.
+- id: WBS-EDU-DATA-P02
+  title: 11.2 Giao đề có sẵn cho lớp (DATA)
+  description: Giáo viên giao đề hệ thống đã xuất bản cho cả lớp; học viên thấy và làm bài được giao; server kiểm lượt; giáo
+    viên xem kết quả. Không cần đề riêng nên không chờ cổng bảo mật.
+- id: WBS-EDU-QA-P02
+  title: 11.2 Giao đề có sẵn cho lớp (QA)
+  description: Giáo viên giao đề hệ thống đã xuất bản cho cả lớp; học viên thấy và làm bài được giao; server kiểm lượt; giáo
+    viên xem kết quả. Không cần đề riêng nên không chờ cổng bảo mật.
+- id: WBS-EDU-UI-P02
+  title: 11.2 Giao đề có sẵn cho lớp (UI)
+  description: Giáo viên giao đề hệ thống đã xuất bản cho cả lớp; học viên thấy và làm bài được giao; server kiểm lượt; giáo
+    viên xem kết quả. Không cần đề riêng nên không chờ cổng bảo mật.
+- id: WBS-EDU-BE-P03
+  title: 11.3 Giáo viên soạn đề riêng (bản nháp và thi thử) (BE)
+  description: 'Đề, nhóm câu hỏi, media thuộc không gian cá nhân; soạn và thi thử bằng màn soạn đề có sẵn. Chưa xuất bản:
+    bản thử không đồng bộ xuống máy ai.'
+- id: WBS-EDU-QA-P03
+  title: 11.3 Giáo viên soạn đề riêng (bản nháp và thi thử) (QA)
+  description: 'Đề, nhóm câu hỏi, media thuộc không gian cá nhân; soạn và thi thử bằng màn soạn đề có sẵn. Chưa xuất bản:
+    bản thử không đồng bộ xuống máy ai.'
+- id: WBS-EDU-UI-P03
+  title: 11.3 Giáo viên soạn đề riêng (bản nháp và thi thử) (UI)
+  description: 'Đề, nhóm câu hỏi, media thuộc không gian cá nhân; soạn và thi thử bằng màn soạn đề có sẵn. Chưa xuất bản:
+    bản thử không đồng bộ xuống máy ai.'
+- id: WBS-EDU-BE-P04
+  title: 11.4 Cổng bảo mật và xuất bản đề riêng (BE)
+  description: Quyền tải theo phiên bản, lọc đồng bộ trên production, căn cứ quyền của lượt làm; sau đó mới mở xuất bản và
+    giao đề riêng (cờ `feature.private_exam_publish`).
+- id: WBS-EDU-COM-P04
+  title: 11.4 Cổng bảo mật và xuất bản đề riêng (COM)
+  description: Quyền tải theo phiên bản, lọc đồng bộ trên production, căn cứ quyền của lượt làm; sau đó mới mở xuất bản và
+    giao đề riêng (cờ `feature.private_exam_publish`).
+- id: WBS-EDU-QA-P04
+  title: 11.4 Cổng bảo mật và xuất bản đề riêng (QA)
+  description: Quyền tải theo phiên bản, lọc đồng bộ trên production, căn cứ quyền của lượt làm; sau đó mới mở xuất bản và
+    giao đề riêng (cờ `feature.private_exam_publish`).
+- id: WBS-EDU-SYN-P04
+  title: 11.4 Cổng bảo mật và xuất bản đề riêng (SYN)
+  description: Quyền tải theo phiên bản, lọc đồng bộ trên production, căn cứ quyền của lượt làm; sau đó mới mở xuất bản và
+    giao đề riêng (cờ `feature.private_exam_publish`).
+- id: WBS-EDU-UI-P04
+  title: 11.4 Cổng bảo mật và xuất bản đề riêng (UI)
+  description: Quyền tải theo phiên bản, lọc đồng bộ trên production, căn cứ quyền của lượt làm; sau đó mới mở xuất bản và
+    giao đề riêng (cờ `feature.private_exam_publish`).
+- id: WBS-EDU-BE-P05
+  title: 11.5 Trung tâm và phân quyền nâng cao (BE)
+  description: Trung tâm, hiệu trưởng, quyền kho đề và tạo lớp, lớp và đề của trung tâm, đình chỉ, sao chép khi rời, admin
+    xem có audit.
+- id: WBS-EDU-DATA-P05
+  title: 11.5 Trung tâm và phân quyền nâng cao (DATA)
+  description: Trung tâm, hiệu trưởng, quyền kho đề và tạo lớp, lớp và đề của trung tâm, đình chỉ, sao chép khi rời, admin
+    xem có audit.
+- id: WBS-EDU-QA-P05
+  title: 11.5 Trung tâm và phân quyền nâng cao (QA)
+  description: Trung tâm, hiệu trưởng, quyền kho đề và tạo lớp, lớp và đề của trung tâm, đình chỉ, sao chép khi rời, admin
+    xem có audit.
+- id: WBS-EDU-UI-P05
+  title: 11.5 Trung tâm và phân quyền nâng cao (UI)
+  description: Trung tâm, hiệu trưởng, quyền kho đề và tạo lớp, lớp và đề của trung tâm, đình chỉ, sao chép khi rời, admin
+    xem có audit.
+- id: WBS-EDU-BE-P06
+  title: 11.6 Chia sẻ, lời mời và hoàn thiện (BE)
+  description: Chia sẻ đề, link mời và mời e-mail, danh sách bạn cùng lớp, giao riêng một số học viên, dùng ngân hàng câu
+    hỏi hệ thống, copy-on-write, đồng bộ dữ liệu lớp offline.
+- id: WBS-EDU-DATA-P06
+  title: 11.6 Chia sẻ, lời mời và hoàn thiện (DATA)
+  description: Chia sẻ đề, link mời và mời e-mail, danh sách bạn cùng lớp, giao riêng một số học viên, dùng ngân hàng câu
+    hỏi hệ thống, copy-on-write, đồng bộ dữ liệu lớp offline.
+- id: WBS-EDU-QA-P06
+  title: 11.6 Chia sẻ, lời mời và hoàn thiện (QA)
+  description: Chia sẻ đề, link mời và mời e-mail, danh sách bạn cùng lớp, giao riêng một số học viên, dùng ngân hàng câu
+    hỏi hệ thống, copy-on-write, đồng bộ dữ liệu lớp offline.
+- id: WBS-EDU-SYN-P06
+  title: 11.6 Chia sẻ, lời mời và hoàn thiện (SYN)
+  description: Chia sẻ đề, link mời và mời e-mail, danh sách bạn cùng lớp, giao riêng một số học viên, dùng ngân hàng câu
+    hỏi hệ thống, copy-on-write, đồng bộ dữ liệu lớp offline.
+- id: WBS-EDU-UI-P06
+  title: 11.6 Chia sẻ, lời mời và hoàn thiện (UI)
+  description: Chia sẻ đề, link mời và mời e-mail, danh sách bạn cùng lớp, giao riêng một số học viên, dùng ngân hàng câu
+    hỏi hệ thống, copy-on-write, đồng bộ dữ liệu lớp offline.
+tasks:
+- id: WBS-EDU-SYN-001
+  package: WBS-EDU-SYN-P00
+  title: 'F0: thử lọc đề theo phiên bản và thứ tự tải lên trên PowerSync'
+  description: 'Biết cách lọc nào (truy vấn thẳng A hay bảng dẫn xuất B) đưa đúng và chỉ đúng phiên bản xuống máy, và PowerSync
+    có áp checkpoint sau khi hàng đợi tải lên trống không. Tham chiếu docs/product/features/edu-platform.md: E27, §9, AC-18, AC-28, AC-40.'
+  workstream: SYNC
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Biết cách lọc nào (truy vấn thẳng A hay bảng dẫn xuất B) đưa đúng và chỉ đúng phiên bản xuống máy, và PowerSync
+    có áp checkpoint sau khi hàng đợi tải lên trống không.
+  scope:
+    in:
+    - 'Chốt môi trường thử trước: project Supabase và instance PowerSync hiện có LÀ production (docs/runbooks/production.md),
+      nên F0 chạy trên một môi trường dev riêng (khuyến nghị) hoặc bằng bảng và stream thử tách biệt, không auto_subscribe'
+    - Dựng hai cách lọc của §9 với dữ liệu giả
+    - Đếm bucket cho 5 lớp và 20 đề được chia sẻ
+    - Kiểm thu hồi một nguồn, đình chỉ, phiên bản V1/V2
+    - Kiểm thứ tự tải lên trước khi áp checkpoint, kể cả khi mạng rớt
+    out:
+    - Migration production
+    - Code app
+  deliverables:
+  - Kết quả và khuyến nghị ghi vào edu-platform.md §9 (mục kết quả F0, không đổi quyết định E)
+  - Script hoặc SQL dựng dữ liệu thử để chạy lại
+  reuse:
+  - powersync/sync-rules.yaml
+  - infrastructure/powersync/sync-streams.ts
+  depends_on: []
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - Có số đo bucket và kết luận A hay B kèm lý do
+  - Có kết quả kiểm thứ tự tải lên/checkpoint trên bản SDK đang dùng (đạt hoặc không đạt, kèm cách xử lý nếu không đạt)
+  - Năm tiêu chí F0 ở §9 đều có kết quả
+  test_scenarios:
+  - kind: positive
+    scenario: Một học viên chỉ được giao V1 không nhận V2 trên instance thử.
+  - kind: negative
+    scenario: 'Thu hồi nguồn khi máy đang có lượt chưa tải lên: nội dung không bị gỡ trước khi lượt lên server.'
+  status: NOT_STARTED
+  notes: 'Giai đoạn 11.0 (F0: kiểm chứng đồng bộ (chạy song song)). Lớp: Infrastructure. Tham chiếu: E27, §9, AC-18, AC-28,
+    AC-40. Production: Không đưa gì lên production; chỉ là điều kiện của 11.4. Chạy song song với 11.1–11.3 ngay từ đầu.'
+- id: WBS-EDU-BE-001
+  package: WBS-EDU-BE-P01
+  title: Vai trò hệ thống teacher và hàm kiểm vai trò
+  description: 'Vai trò teacher có trong bảng roles, cấp và thu hồi được qua RPC có sẵn; SQL có hàm is_teacher(). Nút cấp
+    ở trang Người dùng là UI-022. Tham chiếu docs/product/features/edu-platform.md: E15, E21, E30, EDU-ROLE-01.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Vai trò teacher có trong bảng roles, cấp và thu hồi được qua RPC có sẵn; SQL có hàm is_teacher(). Nút cấp ở trang
+    Người dùng là UI-022.
+  scope:
+    in:
+    - Seed vai trò teacher trong bảng roles (không phải vai trò hệ thống admin)
+    - is_teacher() dựa trên has_role
+    - admin_grant_role/admin_revoke_role dùng được cho teacher như editor
+    out:
+    - Vai trò trong trung tâm (11.5)
+    - Đình chỉ giảng dạy (11.5)
+  deliverables:
+  - Migration seed vai trò + hàm
+  - supabase/tests/edu-roles.sql
+  reuse:
+  - supabase/migrations/20261110100000_admin_roles.sql (roles, user_roles, has_role, admin_grant_role)
+  - features/admin users screen (cấp vai trò)
+  depends_on: []
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: S
+  acceptance:
+  - Admin cấp/thu hồi teacher được; người thường không tự cấp được
+  - my_roles() trả teacher cho người có vai trò
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: Admin cấp teacher cho một tài khoản, my_roles() trả teacher.
+  - kind: negative
+    scenario: Người thường gọi admin_grant_role teacher bị từ chối.
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: supabase/migrations/20261114010000_edu_teacher_role.sql, note: vai trò teacher (hệ thống) và is_teacher()}
+  - {kind: test, ref: supabase/tests/edu-roles.sql, note: 'người học không tự cấp được; admin cấp/thu hồi, có audit; my_roles và is_teacher thấy; không xoá được vai trò'}
+  notes: 'Giai đoạn 11.1 (Lớp học cá nhân). Lớp: BE. Tham chiếu: E15, E21, E30, EDU-ROLE-01. Production: Lên production ngay
+    khi xong: chỉ thêm vai trò, chưa có màn dùng.'
+- id: WBS-EDU-BE-002
+  package: WBS-EDU-BE-P01
+  title: Bảng lớp cá nhân, lịch sử thành viên và RPC tạo/sửa/lưu trữ lớp
+  description: 'Giáo viên có vai trò teacher tạo, đổi tên, lưu trữ, bỏ lưu trữ lớp cá nhân và quản lý mã lớp; chỉ chủ lớp
+    đọc/sửa được lớp của mình. Tham chiếu docs/product/features/edu-platform.md: E1, E15, E16, §5.2, §6.1, AC-39, AC-46.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Giáo viên có vai trò teacher tạo, đổi tên, lưu trữ, bỏ lưu trữ lớp cá nhân và quản lý mã lớp; chỉ chủ lớp đọc/sửa
+    được lớp của mình.
+  scope:
+    in:
+    - classes (owner_user_id; owner_org_id để trống, chưa dùng), class_members, class_member_periods theo §5.2
+    - RPC create_class, update_class, set_class_archived, list_my_teaching_classes, get_class, rotate/disable join_code
+    - 'can_create_class (lớp cá nhân: vai trò teacher), can_manage_class, can_update_class_settings cho lớp cá nhân'
+    - Lớp lưu trữ chỉ đọc
+    out:
+    - Lớp của trung tâm (11.5)
+    - Link mời, mời e-mail (11.6)
+  deliverables:
+  - Migration classes
+  - supabase/tests/classes.sql
+  reuse:
+  - Mẫu RPC-only của 20261111060000_exam_builder.sql
+  - supabase/tests helper t.expect_error
+  depends_on:
+  - WBS-EDU-BE-001
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - Không có vai trò teacher thì không tạo được lớp (E15)
+  - Người khác không đọc/sửa được lớp không phải của mình (test âm)
+  - Lớp lưu trữ từ chối sửa và đổi mã (AC-39 phần ghi)
+  - Người tạo tự có kỳ thành viên teacher (joined_via creator)
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: Giáo viên tạo lớp, đổi tên, lưu trữ rồi bỏ lưu trữ.
+  - kind: negative
+    scenario: 'Tài khoản không có teacher gọi create_class: 42501.'
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: supabase/migrations/20261114020000_edu_classes.sql, note: 'classes, class_members, class_member_periods; create/update/archive, mã lớp, is_class_teacher, can_manage_class, can_create_class'}
+  - {kind: test, ref: supabase/tests/classes.sql, note: 'chỉ teacher tạo lớp; giáo viên khác không đọc/sửa; lớp lưu trữ chỉ đọc; thu hồi teacher vẫn quản lý lớp cũ'}
+  notes: 'Giai đoạn 11.1 (Lớp học cá nhân). Lớp: BE. Tham chiếu: E1, E15, E16, §5.2, §6.1, AC-39, AC-46. Production: Lên production
+    cùng 11.1 (có UI).'
+- id: WBS-EDU-BE-003
+  package: WBS-EDU-BE-P01
+  title: Vào lớp bằng mã, rời lớp, danh sách và bớt học viên
+  description: 'Học viên vào lớp bằng mã, rời lớp; giáo viên xem danh sách và bớt học viên; mọi lần vào/rời ghi kỳ thành viên.
+    Tham chiếu docs/product/features/edu-platform.md: E10, E12, E29, §5.2, AC-49.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Học viên vào lớp bằng mã, rời lớp; giáo viên xem danh sách và bớt học viên; mọi lần vào/rời ghi kỳ thành viên.
+  scope:
+    in:
+    - RPC join_class_by_code, leave_class, list_class_members (giáo viên), remove_class_member, list_my_classes (học viên)
+    - Mỗi lần vào/rời mở/đóng class_member_periods cùng transaction
+    - 'Mã tắt, lớp lưu trữ: không vào được'
+    out:
+    - Link mời và e-mail (11.6)
+    - Danh sách bạn cùng lớp cho học viên (11.6)
+  deliverables:
+  - Migration RPC thành viên
+  - Bổ sung supabase/tests/classes.sql
+  depends_on:
+  - WBS-EDU-BE-002
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - Rời rồi vào lại tạo kỳ mới, kỳ cũ giữ nguyên (E12)
+  - Học viên không xem được danh sách thành viên
+  - Mã sai, mã đã tắt, lớp lưu trữ bị từ chối
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: 'Học viên vào bằng mã, rời, vào lại: có hai kỳ thành viên.'
+  - kind: negative
+    scenario: 'Học viên gọi list_class_members: 42501.'
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: supabase/migrations/20261114020000_edu_classes.sql, note: 'join_class_by_code, leave_class, remove_class_member, list_class_members, list_my_classes'}
+  - {kind: test, ref: supabase/tests/classes.sql, note: 'mã sai/tắt/đổi đều P0002; cần tên hiển thị (23502); rời rồi vào lại có hai kỳ; học viên không đọc danh sách'}
+  notes: 'Giai đoạn 11.1 (Lớp học cá nhân). Lớp: BE. Tham chiếu: E10, E12, E29, §5.2, AC-49. Production: Lên production cùng
+    11.1.'
+- id: WBS-EDU-BE-004
+  package: WBS-EDU-BE-P01
+  title: my_capabilities() cho phạm vi cá nhân và lớp
+  description: 'Client nhận danh sách quyền theo phạm vi để hiện menu và nút, không suy từ tên vai trò. Tham chiếu docs/product/features/edu-platform.md:
+    E6, §10, AC-47.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Client nhận danh sách quyền theo phạm vi để hiện menu và nút, không suy từ tên vai trò.
+  scope:
+    in:
+    - RPC my_capabilities() trả (scope_kind, scope_id, capability) cho cá nhân (class.create, exam.create) và lớp mình dạy
+    - Ánh xạ vai trò → quyền trong một hàm SQL
+    out:
+    - Phạm vi trung tâm (11.5 bổ sung)
+  deliverables:
+  - Migration hàm
+  - Test SQL
+  depends_on:
+  - WBS-EDU-BE-001
+  - WBS-EDU-BE-002
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: S
+  acceptance:
+  - Người có teacher nhận class.create, exam.create; người thường không
+  - Giáo viên của lớp nhận quyền của lớp đó
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: Giáo viên nhận class.create.
+  - kind: negative
+    scenario: Học viên thuần nhận danh sách rỗng.
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: supabase/migrations/20261114030000_edu_capabilities.sql, note: 'my_capabilities theo phạm vi cá nhân và lớp'}
+  - {kind: test, ref: supabase/tests/classes.sql, note: 'teacher có class.create, exam.create; người học rỗng; không có quyền trên lớp người khác'}
+  notes: 'Giai đoạn 11.1 (Lớp học cá nhân). Lớp: BE. Tham chiếu: E6, §10, AC-47. Production: Lên production cùng 11.1.'
+- id: WBS-EDU-BE-034
+  package: WBS-EDU-BE-P01
+  title: Tên hiển thị của người dùng
+  description: 'Mỗi tài khoản có một tên hiển thị để giáo viên nhận ra học viên; hiện app chưa có trường tên nào (chỉ có e-mail).
+    Tham chiếu docs/product/features/edu-platform.md: E36, E29, §5.3 (class_roster).'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Mỗi tài khoản có một tên hiển thị để giáo viên nhận ra học viên; hiện app chưa có trường tên nào (chỉ có e-mail).
+  scope:
+    in:
+    - Bảng hoặc cột tên hiển thị (1–60 ký tự), RPC đặt tên của chính mình
+    - RPC danh sách lớp và kết quả trả tên hiển thị, không bao giờ trả e-mail
+    - 'Học viên chưa đặt tên: bắt đặt khi vào lớp'
+    out:
+    - Ảnh đại diện, hồ sơ công khai
+    - Tên theo từng lớp
+  deliverables:
+  - Migration + test SQL
+  depends_on: []
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: S
+  acceptance:
+  - Người khác không sửa được tên của mình; e-mail không xuất hiện trong payload lớp
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: Đặt tên, giáo viên thấy tên đó trong danh sách lớp.
+  - kind: negative
+    scenario: 'Tên rỗng hoặc quá dài: 23514.'
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: supabase/migrations/20261114020000_edu_classes.sql, note: 'user_profiles, get_my_profile, set_my_display_name'}
+  - {kind: test, ref: supabase/tests/classes.sql, note: 'tên 1..60 ký tự, cắt khoảng trắng; payload lớp không có e-mail'}
+  notes: 'Giai đoạn 11.1 (Lớp học cá nhân). Lớp: BE. Tham chiếu: E36, E29, §5.3 (class_roster). Production: Cần chủ dự án
+    chốt nguồn tên (xem EDU_WBS "Điểm cần chốt").'
+- id: WBS-EDU-DATA-001
+  package: WBS-EDU-DATA-P01
+  title: Lớp đọc/ghi lớp học qua RPC phía client
+  description: 'features/classes có reader/writer gọi RPC lớp và trả lỗi có kiểu, để màn hình không gọi supabase trực tiếp.
+    Tham chiếu docs/product/features/edu-platform.md: E10, E15, §9 (màn quản lý đọc qua RPC).'
+  workstream: DATA
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: features/classes có reader/writer gọi RPC lớp và trả lỗi có kiểu, để màn hình không gọi supabase trực tiếp.
+  scope:
+    in:
+    - 'features/classes/data/*.ts: list/get/create/update/archive/join/leave/members'
+    - Parse payload bằng Zod, lỗi có kiểu (không có quyền, mã sai, lớp lưu trữ)
+    - Hook dùng useServerList/useServerRead xuất từ @/features/admin
+    out:
+    - Đồng bộ offline (11.6)
+  deliverables:
+  - Data module + test cạnh file
+  - features/classes/index.ts
+  - Đăng ký feature classes trong apps/web/e2e/affected.json
+  reuse:
+  - features/curated/data/curated-library.ts (mẫu reader RPC)
+  - useServerList, useServerRead (features/admin index)
+  depends_on:
+  - WBS-EDU-BE-002
+  - WBS-EDU-BE-003
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: S
+  acceptance:
+  - Test unit cho từng RPC (đúng tham số, parse, lỗi)
+  - architecture-guard xanh (không import sâu feature khác)
+  test_scenarios:
+  - kind: positive
+    scenario: Reader parse danh sách lớp đúng.
+  - kind: negative
+    scenario: 'RPC trả 42501: reader ném lỗi NotAllowed có kiểu.'
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: apps/web/src/features/classes/data/class-rpc.ts, note: 'reader/writer mọi RPC lớp, parse Zod, ClassError có kiểu, canTeach'}
+  - {kind: test, ref: apps/web/src/features/classes/data/class-rpc.test.ts, note: 'tham số, parse, sai hình dạng, sáu loại lỗi'}
+  - {kind: file, ref: apps/web/e2e/affected.json, note: feature classes đăng ký}
+  notes: 'Giai đoạn 11.1 (Lớp học cá nhân). Lớp: Fullstack. Tham chiếu: E10, E15, §9 (màn quản lý đọc qua RPC).'
+- id: WBS-EDU-UI-001
+  package: WBS-EDU-UI-P01
+  title: Mục điều hướng và khung khu "Dạy học" trong site học
+  description: 'Người có quyền dạy thấy mục "Dạy học" (điện thoại và desktop) dẫn tới /teach; người khác không thấy. Tham
+    chiếu docs/product/features/edu-platform.md: E6, E15, §10.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Người có quyền dạy thấy mục "Dạy học" (điện thoại và desktop) dẫn tới /teach; người khác không thấy.
+  scope:
+    in:
+    - Quyết định vị trí mục (tab thứ 5 hay mục trong "Thêm") bằng mockup
+    - Route _app/teach.tsx + trang /teach rỗng có lối vào Lớp và Đề
+    - Ẩn/hiện theo my_capabilities (nhớ trên máy như useMyRoles)
+    - Thêm nav.* vào messages/shell.ts
+    out:
+    - Bộ chọn phạm vi trung tâm (11.5)
+  deliverables:
+  - Route, mục nav, trang /teach
+  - 'Test: người thường không thấy mục, giáo viên thấy'
+  reuse:
+  - app/shell/app-layout.tsx (NAV)
+  - SbAppShell, split-bottom-nav
+  - useMyRoles
+  depends_on:
+  - WBS-EDU-BE-004
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - 'Màn mới theo quy trình "Thiết kế UI: khám phá bố cục trước" (CLAUDE.md): lucian-uxui vẽ mockup 360 px, impeccable audit,
+    chủ dự án duyệt trước khi code; gọn trên điện thoại (AGENTS.md)'
+  - Người học thuần không thấy gì mới (EDU §10)
+  - Có trạng thái đang tải, rỗng, lỗi (SbEmptyState, SbInlineAlert, Skeleton); chuỗi qua useT() vi + en; axe sạch; ảnh chụp
+    360 px và 1280 px đã xem (không cần 320 px, CLAUDE.md 2026-11-13)
+  test_scenarios:
+  - kind: positive
+    scenario: Giáo viên mở /teach từ thanh điều hướng.
+  - kind: negative
+    scenario: 'Học viên thuần gõ /teach: được đưa về trang chủ, không lỗi.'
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: apps/web/src/app/shell/app-layout.tsx, note: 'tab Lớp học (/teach) chỉ khi useTeachingAccess cho quyền dạy; mockup kết hợp được chủ dự án duyệt 2026-11-14 (tab cho người dạy, Trang chủ cho người học)'}
+  - {kind: file, ref: apps/web/src/features/classes/hooks/use-teaching-access.ts, note: 'my_capabilities, nhớ trên máy như useMyRoles'}
+  - {kind: test, ref: apps/web/e2e/classes.spec.ts, note: 'người học không thấy tab, gõ /teach về /study; giáo viên mở tab; axe sạch'}
+  notes: 'Giai đoạn 11.1 (Lớp học cá nhân). Lớp: UI. Tham chiếu: E6, E15, §10. Production: Lên production cùng 11.1. Sửa app/shell
+    làm e2e:affected chạy toàn bộ: gộp vào một PR.'
+- id: WBS-EDU-UI-002
+  package: WBS-EDU-UI-P01
+  title: Danh sách lớp đang dạy, tạo, sửa, lưu trữ lớp
+  description: 'Giáo viên thấy các lớp của mình (tên, số học viên, trạng thái) và tạo/đổi tên/lưu trữ lớp ngay trên điện thoại.
+    Tham chiếu docs/product/features/edu-platform.md: E15, AC-39, AC-46.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Giáo viên thấy các lớp của mình (tên, số học viên, trạng thái) và tạo/đổi tên/lưu trữ lớp ngay trên điện thoại.
+  scope:
+    in:
+    - '/teach/classes: danh sách, một hành động chính "Tạo lớp", menu ⋮ cho sửa/lưu trữ'
+    - Dialog tạo/sửa (SbFormField), xác nhận lưu trữ (SbConfirmDialog)
+    - Lọc lớp đã lưu trữ
+    - Vùng thông điệp mới messages/classes.ts
+    out:
+    - Lớp trung tâm (11.5)
+  deliverables:
+  - Screen + components trong features/classes
+  - Test RTL hành vi + ARIA
+  reuse:
+  - SbPageHeader, SbActionMenu, SbConfirmDialog, SbFormField, SbEmptyState, SbTag
+  depends_on:
+  - WBS-EDU-DATA-001
+  - WBS-EDU-UI-001
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - 'Màn mới theo quy trình "Thiết kế UI: khám phá bố cục trước" (CLAUDE.md): lucian-uxui vẽ mockup 360 px, impeccable audit,
+    chủ dự án duyệt trước khi code; gọn trên điện thoại (AGENTS.md)'
+  - Có trạng thái đang tải, rỗng, lỗi (SbEmptyState, SbInlineAlert, Skeleton); chuỗi qua useT() vi + en; axe sạch; ảnh chụp
+    360 px và 1280 px đã xem (không cần 320 px, CLAUDE.md 2026-11-13)
+  - Tên rỗng/quá dài báo lỗi tại ô
+  test_scenarios:
+  - kind: positive
+    scenario: Tạo lớp mới hiện ngay trong danh sách.
+  - kind: negative
+    scenario: 'RPC lỗi mạng: SbInlineAlert có nút thử lại, dữ liệu nhập không mất.'
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: apps/web/src/features/classes/screens/teaching-classes-screen.tsx, note: 'danh sách, hàng Tạo lớp, lớp lưu trữ; tải/rỗng/lỗi có Thử lại'}
+  - {kind: file, ref: apps/web/src/features/classes/components/class-name-dialog.tsx, note: 'tên rỗng/quá 80 ký tự báo tại ô; lỗi lưu giữ chữ đã gõ'}
+  - {kind: test, ref: apps/web/src/features/classes/screens/teaching-screens.integration.test.tsx, note: 'liệt kê, lưu trữ, tạo lớp, lỗi mạng'}
+  - {kind: test, ref: apps/web/e2e/classes.spec.ts, note: 'tạo lớp rồi mở trang lớp'}
+  notes: 'Giai đoạn 11.1 (Lớp học cá nhân). Lớp: UI. Tham chiếu: E15, AC-39, AC-46.'
+- id: WBS-EDU-UI-003
+  package: WBS-EDU-UI-P01
+  title: 'Trang lớp: mã lớp, danh sách học viên, bớt học viên'
+  description: 'Giáo viên mở một lớp, chia sẻ mã lớp, đổi/tắt mã, xem học viên và bớt học viên. Tham chiếu docs/product/features/edu-platform.md:
+    E10, E12, AC-39.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Giáo viên mở một lớp, chia sẻ mã lớp, đổi/tắt mã, xem học viên và bớt học viên.
+  scope:
+    in:
+    - '/teach/classes/$classId: tiêu đề, mã lớp (sao chép), menu đổi/tắt mã'
+    - Danh sách học viên (tên hiển thị, ngày vào), bớt có xác nhận
+    - Vùng dành sẵn cho mục "Bài giao" (11.2)
+    out:
+    - Mời e-mail/link (11.6)
+  deliverables:
+  - Screen + test RTL
+  depends_on:
+  - WBS-EDU-UI-002
+  - WBS-EDU-BE-034
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - 'Màn mới theo quy trình "Thiết kế UI: khám phá bố cục trước" (CLAUDE.md): lucian-uxui vẽ mockup 360 px, impeccable audit,
+    chủ dự án duyệt trước khi code; gọn trên điện thoại (AGENTS.md)'
+  - Có trạng thái đang tải, rỗng, lỗi (SbEmptyState, SbInlineAlert, Skeleton); chuỗi qua useT() vi + en; axe sạch; ảnh chụp
+    360 px và 1280 px đã xem (không cần 320 px, CLAUDE.md 2026-11-13)
+  - 'Lớp lưu trữ: mọi hành động ghi ẩn hoặc disabled'
+  test_scenarios:
+  - kind: positive
+    scenario: Giáo viên sao chép mã, học viên vào, danh sách cập nhật khi tải lại.
+  - kind: negative
+    scenario: Bớt học viên rồi học viên đó không còn trong danh sách; kết quả cũ vẫn giữ (kiểm ở 11.2).
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: apps/web/src/features/classes/screens/class-detail-screen.tsx, note: 'mã lớp (Lucian #008), menu Quản lý lớp theo can_manage, học viên, bớt có xác nhận; lớp lưu trữ chỉ còn Bỏ lưu trữ'}
+  - {kind: test, ref: apps/web/src/features/classes/screens/teaching-screens.integration.test.tsx, note: 'sao chép mã, bớt học viên, lớp lưu trữ chỉ đọc, đồng giáo viên không đổi tên/lưu trữ, lớp người khác hiện không tìm thấy'}
+  - {kind: test, ref: apps/web/e2e/classes.spec.ts, note: 'mở lớp từ tab, bớt học viên'}
+  notes: 'Giai đoạn 11.1 (Lớp học cá nhân). Lớp: UI. Tham chiếu: E10, E12, AC-39.'
+- id: WBS-EDU-UI-004
+  package: WBS-EDU-UI-P01
+  title: 'Học viên: vào lớp bằng mã và "Lớp của tôi"'
+  description: 'Học viên nhập mã để vào lớp, thấy các lớp mình đang học và rời lớp. Tham chiếu docs/product/features/edu-platform.md: E10,
+    E12, E29.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Học viên nhập mã để vào lớp, thấy các lớp mình đang học và rời lớp.
+  scope:
+    in:
+    - Lối vào "Vào lớp" (vị trí theo mockup), dialog nhập mã; hỏi tên hiển thị nếu chưa có (BE-034)
+    - '"Lớp của tôi": tên lớp, giáo viên, bài giao (chỗ cho 11.2)'
+    - Rời lớp có xác nhận
+    out:
+    - 'Hiển thị offline (11.6, SYN-003): khi offline báo cần mạng'
+  deliverables:
+  - Screen + test RTL
+  depends_on:
+  - WBS-EDU-DATA-001
+  - WBS-EDU-BE-034
+  soft_depends_on:
+  - WBS-EDU-UI-001
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - 'Màn mới theo quy trình "Thiết kế UI: khám phá bố cục trước" (CLAUDE.md): lucian-uxui vẽ mockup 360 px, impeccable audit,
+    chủ dự án duyệt trước khi code; gọn trên điện thoại (AGENTS.md)'
+  - Có trạng thái đang tải, rỗng, lỗi (SbEmptyState, SbInlineAlert, Skeleton); chuỗi qua useT() vi + en; axe sạch; ảnh chụp
+    360 px và 1280 px đã xem (không cần 320 px, CLAUDE.md 2026-11-13)
+  - Mã sai/đã tắt hiện thông báo rõ, không lộ thông tin lớp
+  test_scenarios:
+  - kind: positive
+    scenario: Nhập đúng mã, lớp hiện trong "Lớp của tôi".
+  - kind: negative
+    scenario: 'Mã sai: báo lỗi tại ô, không tạo thành viên.'
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: apps/web/src/features/classes/ui/join-class-dialog.tsx, note: 'hộp thoại Vào lớp bằng mã (InputOTP official, 8 ô), hỏi tên hiển thị lần đầu, mã sai/tắt/lưu trữ cùng một câu'}
+  - {kind: file, ref: apps/web/src/features/classes/components/my-classes-card.tsx, note: 'Lớp của tôi ở Trang chủ (tên lớp, giáo viên), rời lớp có xác nhận; ô Vào lớp khi chưa ở lớp nào (home-plan joinClass)'}
+  - {kind: test, ref: apps/web/src/features/classes/components/learner-classes.integration.test.tsx, note: 'hỏi tên rồi vào lớp bằng mã dán; mã sai báo lỗi tại ô; rời lớp'}
+  - {kind: test, ref: apps/web/e2e/classes.spec.ts, note: 'học viên vào lớp từ ô Trang chủ, mã sai, rời lớp; axe sạch'}
+  notes: 'Giai đoạn 11.1 (Lớp học cá nhân). Lớp: UI. Tham chiếu: E10, E12, E29.'
+- id: WBS-EDU-UI-022
+  package: WBS-EDU-UI-P01
+  title: 'Trang Người dùng của admin: cấp và thu hồi vai trò teacher'
+  description: 'Admin cấp/thu hồi teacher ngay trong menu vai trò của trang chi tiết người dùng và lọc danh sách theo vai
+    trò đó. Tham chiếu docs/product/features/edu-platform.md: E15, E30.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Admin cấp/thu hồi teacher ngay trong menu vai trò của trang chi tiết người dùng và lọc danh sách theo vai trò
+    đó.
+  scope:
+    in:
+    - Thêm teacher vào MANAGED_ROLES (features/accounts/domain/user-filter.ts) và bộ lọc
+    - Chuỗi admin.users.roles.teacher (vi + en)
+    out:
+    - Trang trung tâm (UI-013)
+  deliverables:
+  - Sửa domain + màn + test users.test.tsx, e2e admin
+  reuse:
+  - features/admin user-detail-screen, user-filter.ts
+  depends_on:
+  - WBS-EDU-BE-001
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: S
+  acceptance:
+  - Cấp rồi thu hồi teacher trên giao diện; test cũ của admin/editor không đổi
+  test_scenarios:
+  - kind: positive
+    scenario: Admin cấp teacher, vai trò hiện trong chi tiết người dùng.
+  - kind: negative
+    scenario: Editor (không phải admin) không thấy mục cấp vai trò.
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: apps/web/src/features/accounts/domain/user-filter.ts, note: 'teacher trong MANAGED_ROLES, USER_ROLES; isNamedRole thay hai chỗ viết cứng tên vai trò'}
+  - {kind: test, ref: apps/web/src/features/accounts/users.integration.test.tsx, note: cấp vai trò Giáo viên và hiện tên vai trò}
+  - {kind: test, ref: apps/web/src/features/accounts/domain/user-filter.test.ts, note: isNamedRole}
+  notes: 'Giai đoạn 11.1 (Lớp học cá nhân). Lớp: UI. Tham chiếu: E15, E30.'
+- id: WBS-EDU-QA-001
+  package: WBS-EDU-QA-P01
+  title: 'Kiểm chứng 11.1: e2e, a11y, test DB, affected.json'
+  description: 'Luồng giáo viên tạo lớp → học viên vào bằng mã → giáo viên thấy học viên chạy được trên e2e (backend giả)
+    và test DB. Tham chiếu docs/product/features/edu-platform.md: AC-39, AC-46, AC-47, AC-49.'
+  workstream: QA
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Luồng giáo viên tạo lớp → học viên vào bằng mã → giáo viên thấy học viên chạy được trên e2e (backend giả) và
+    test DB.
+  scope:
+    in:
+    - e2e/classes.spec.ts (mock RPC qua openSignedIn mocks; thêm tuỳ chọn vai trò teacher cho phiên giả)
+    - Màn mới vào a11y-learner hoặc spec mới
+    - 'affected.json: feature classes và route _app/teach*'
+    - Ảnh visual nếu chủ dự án muốn baseline
+    out:
+    - Supabase thật (6.8)
+  deliverables:
+  - Spec e2e, a11y, test SQL xanh
+  - pnpm gate xanh
+  reuse:
+  - e2e/support.ts openSignedIn, mocks
+  - e2e/a11y-learner.spec.ts
+  depends_on:
+  - WBS-EDU-UI-002
+  - WBS-EDU-UI-003
+  - WBS-EDU-UI-004
+  - WBS-EDU-UI-022
+  - WBS-EDU-BE-003
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: S
+  acceptance:
+  - pnpm gate qua trên commit cuối
+  - Test DB của BE-001..004 qua
+  - Không spec nào bị cảnh báo "chưa liệt kê"
+  test_scenarios:
+  - kind: positive
+    scenario: Luồng ba bước chạy xanh.
+  - kind: negative
+    scenario: Học viên thuần không thấy khu Dạy học (axe sạch).
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: test, ref: apps/web/e2e/classes.spec.ts, note: 'giáo viên tạo lớp, học viên vào bằng mã, giáo viên thấy và bớt học viên (backend giả class-fixture.ts); người học không thấy khu dạy học; axe sạch'}
+  - {kind: test, ref: supabase/tests/classes.sql, note: 'pnpm test:db xanh (AC-39, AC-46, AC-47, AC-49)'}
+  - {kind: file, ref: apps/web/e2e/affected.json, note: 'feature classes, route _app/teach, fixture; spec được liệt kê'}
+  notes: 'Giai đoạn 11.1 (Lớp học cá nhân). Lớp: Fullstack. Tham chiếu: AC-39, AC-46, AC-47, AC-49.'
+- id: WBS-EDU-BE-005
+  package: WBS-EDU-BE-P02
+  title: Bài giao cho cả lớp (đề hệ thống) và quyền nhận bài theo kỳ thành viên
+  description: 'Giáo viên giao một phiên bản đề hệ thống đang hiệu lực cho cả lớp, xem và thu hồi bài giao. Tham chiếu docs/product/features/edu-platform.md:
+    E23, E25 (một phần), §5.5, §6.2, AC-31.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Giáo viên giao một phiên bản đề hệ thống đang hiệu lực cho cả lớp, xem và thu hồi bài giao.
+  scope:
+    in:
+    - class_assignments (scope = class; targets để 11.6) với mode, opens_at, due_at, max_attempts, grading_policy, revoked_at
+    - 'can_assign_exam: chỉ phiên bản hệ thống không trial, unpublished_at is null; giáo viên của lớp; lớp chưa lưu trữ'
+    - 'RPC create/list/revoke assignment; mặc định practice: không giới hạn + highest, mock: 1 + first'
+    out:
+    - Đề riêng (11.4)
+    - Giao riêng học viên (11.6)
+  deliverables:
+  - Migration
+  - supabase/tests/class-assignments.sql
+  reuse:
+  - exam_versions, unpublished_at, trial (20261112010000_exam_trials.sql)
+  depends_on:
+  - WBS-EDU-BE-003
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - Phiên bản thử, đã ngừng hiệu lực bị từ chối (AC-31)
+  - 'Thu hồi bài: không giao mới, kết quả cũ giữ'
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: Giao đề hệ thống cho lớp, bài hiện trong danh sách của lớp.
+  - kind: negative
+    scenario: 'Giao phiên bản trial: từ chối.'
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: supabase/migrations/20261114040000_edu_class_assignments.sql, note: 'class_assignments (scope class), can_assign_exam, create/list/revoke_class_assignment; mặc định practice không giới hạn + highest, mock 1 + first'}
+  - {kind: test, ref: supabase/tests/class-assignments.sql, note: 'phiên bản trial/đã ngừng hiệu lực bị từ chối (AC-31); giáo viên khác, lớp lưu trữ, người học bị từ chối; thu hồi giữ bản ghi'}
+  notes: 'Giai đoạn 11.2 (Giao đề có sẵn cho lớp). Lớp: BE. Tham chiếu: E23, E25 (một phần), §5.5, §6.2, AC-31.'
+- id: WBS-EDU-BE-006
+  package: WBS-EDU-BE-P02
+  title: Gắn lượt làm với bài giao và kiểm lượt khi nhận (§6.4)
+  description: 'exam_save_attempt nhận assignment_id, kiểm phiên bản, chế độ, người được giao, suất làm theo thứ tự server
+    nhận; không bao giờ mất lượt. Tham chiếu docs/product/features/edu-platform.md: E23, E27, §6.4, AC-07, AC-08, AC-32, AC-36.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: exam_save_attempt nhận assignment_id, kiểm phiên bản, chế độ, người được giao, suất làm theo thứ tự server nhận;
+    không bao giờ mất lượt.
+  scope:
+    in:
+    - Cột assignment_id (bất biến), assignment_status, assignment_note, received_at trên exam_attempts
+    - Điều kiện 1, 2, 3, 6 của §6.4; khoá theo (assignment_id, user_id) khi cấp suất
+    - Lượt không hợp lệ lưu thành personal kèm lý do
+    - Thêm cột vào sync rules + schema.ts (user_data) cùng PR
+    out:
+    - Xác minh giờ bắt đầu (BE-007)
+    - Căn cứ quyền theo exam_version_access (11.4)
+  deliverables:
+  - Migration sửa exam_save_attempt
+  - Test SQL
+  - powersync/sync-rules.yaml + schema.ts + schema-parity
+  reuse:
+  - exam_save_attempt (20261112030000_exam_open_attempts_many.sql)
+  depends_on:
+  - WBS-EDU-BE-005
+  - WBS-EDU-BE-009
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - AC-07, AC-08, AC-32, AC-36 có test
+  - Đổi assignment_id của lượt đã lưu bị trigger chặn
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: 'Lượt khớp bài giao: counted.'
+  - kind: negative
+    scenario: 'Hai lượt offline vượt max_attempts: lượt đến sau thành personal.'
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: supabase/migrations/20261114050000_edu_assignment_attempts.sql, note: 'assignment_id bất biến (trigger), assignment_status, assignment_note, received_at; exam_save_attempt xét §6.4 theo thứ tự server nhận, khoá advisory theo (bài giao, người làm); lượt không hợp lệ lưu personal kèm lý do, trường hợp chưa chắc lưu pending_verification'}
+  - {kind: file, ref: powersync/sync-rules.yaml, note: '4 cột mới của exam_attempts; schema.ts cùng PR'}
+  - {kind: test, ref: supabase/tests/assignment-attempts.sql, note: 'AC-07, AC-08, AC-32, AC-36; đổi assignment_id bị chặn; tải lại không tốn suất; người khác 42501'}
+  - {kind: test, ref: scripts/test-db.sh, note: 'hai phiên tải lên cùng lúc: lượt đến sau thành personal (counted,personal)'}
+  notes: 'Chưa có xác minh giờ bắt đầu (BE-007): lượt không thể quyết chắc chắn nằm ở pending_verification, không lượt nào counted theo giờ thiết bị. BE-008 phải chỉ liệt kê học viên có kỳ cấp bài (lượt not_assigned vẫn giữ assignment_id). Giai đoạn 11.2 (Giao đề có sẵn cho lớp). Lớp: BE. Tham chiếu: E23, E27, §6.4, AC-07, AC-08, AC-32, AC-36. Production:
+    Thứ tự: áp migration → deploy sync rules → merge client (OFFLINE_SYNC §7).'
+- id: WBS-EDU-BE-007
+  package: WBS-EDU-BE-P02
+  title: Đăng ký lượt lúc có mạng, xác minh giờ bắt đầu, lượt chờ xác minh
+  description: 'Server chỉ tự tính lượt khi có dữ kiện do server ghi; còn lại để giáo viên quyết. Tham chiếu docs/product/features/edu-platform.md:
+    E31, E32, §6.4.1, AC-10, AC-11, AC-20, AC-21, AC-30.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Server chỉ tự tính lượt khi có dữ kiện do server ghi; còn lại để giáo viên quyết.
+  scope:
+    in:
+    - RPC register_assignment_attempt ghi registered_at
+    - Luật tự chấp nhận khi không có mốc cần xét (§6.4.1)
+    - pending_verification cho phần còn lại
+    - RPC decide_pending_attempt (giáo viên, audit), cột verified_by/verified_at
+    - started_server_time chỉ để hiển thị
+    out:
+    - Màn duyệt (UI-007)
+  deliverables:
+  - Migration
+  - Test SQL
+  depends_on:
+  - WBS-EDU-BE-006
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - Giờ do client gửi không làm lượt thành counted (AC-30)
+  - AC-10, AC-11, AC-20, AC-21 có test
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: 'Lượt đăng ký online trong hạn: counted.'
+  - kind: negative
+    scenario: 'Lượt offline có started_server_time giả trước opens_at: không tự counted.'
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: supabase/migrations/20261114060000_edu_attempt_verification.sql, note: 'exam_attempt_registrations + register_assignment_attempt (registered_at do server ghi), quyết theo §6.4.1, decide_pending_attempt (giáo viên, audit, verified_by/verified_at), started_server_time chỉ để hiển thị'}
+  - {kind: test, ref: supabase/tests/attempt-verification.sql, note: 'AC-10, AC-11, AC-20, AC-21, AC-30; duyệt khi hết suất thành personal, không đẩy lượt đã counted; giáo viên lớp khác 42501'}
+  notes: 'Giai đoạn 11.2 (Giao đề có sẵn cho lớp). Lớp: BE. Tham chiếu: E31, E32, §6.4.1, AC-10, AC-11, AC-20, AC-21, AC-30.'
+- id: WBS-EDU-BE-008
+  package: WBS-EDU-BE-P02
+  title: Kết quả bài giao cho giáo viên
+  description: 'Giáo viên xem theo từng bài giao: học viên được giao, trạng thái, điểm theo chính sách, các lượt; học viên
+    đã rời vẫn hiện. Tham chiếu docs/product/features/edu-platform.md: E7, E12, E22, E23, AC-02 (phần lớp cá nhân), AC-09.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: 'Giáo viên xem theo từng bài giao: học viên được giao, trạng thái, điểm theo chính sách, các lượt; học viên đã
+    rời vẫn hiện.'
+  scope:
+    in:
+    - RPC list_assignment_results (tính điểm lúc đọc theo grading_policy)
+    - RPC get_assignment_attempt (can_view_attempt)
+    - Đổi grading_policy có audit, báo cáo đổi theo
+    out:
+    - Báo cáo trung tâm (11.5)
+  deliverables:
+  - Migration
+  - Test SQL
+  depends_on:
+  - WBS-EDU-BE-006
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - Học viên không được giao không hiện "chưa làm" (E22)
+  - Lượt qua chia sẻ/cá nhân không hiện (E7)
+  - Học viên rời lớp vẫn hiện kết quả cũ (E12)
+  - AC-09 có test
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: Giáo viên thấy điểm lượt cao nhất với practice.
+  - kind: negative
+    scenario: 'Giáo viên lớp khác gọi RPC: 42501.'
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: supabase/migrations/20261114070000_edu_assignment_results.sql, note: 'list_assignment_results (điểm tính lúc đọc theo grading_policy, chỉ học viên có kỳ cấp bài, kể cả đã rời), can_view_attempt, get_assignment_attempt, set_assignment_grading_policy có audit'}
+  - {kind: test, ref: supabase/tests/assignment-results.sql, note: 'practice highest, mock first, AC-09 đổi cách tính; học viên đã rời vẫn hiện (E12); người không được giao không hiện (E22); lượt personal không tính (E7); giáo viên lớp khác 42501'}
+  notes: 'Giai đoạn 11.2 (Giao đề có sẵn cho lớp). Lớp: BE. Tham chiếu: E7, E12, E22, E23, AC-02 (phần lớp cá nhân), AC-09.'
+- id: WBS-EDU-BE-009
+  package: WBS-EDU-BE-P02
+  title: Quyền nhận bài theo kỳ thành viên và danh sách bài được giao
+  description: 'Server biết chính xác ai được giao bài nào theo E22; học viên lấy danh sách bài được giao (lớp, đề, hạn, số
+    lượt còn, trạng thái). Tham chiếu docs/product/features/edu-platform.md: E22, E12, §6.3, AC-04, AC-34.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Server biết chính xác ai được giao bài nào theo E22; học viên lấy danh sách bài được giao (lớp, đề, hạn, số lượt
+    còn, trạng thái).
+  scope:
+    in:
+    - Hàm "được giao" theo §6.3 cho scope class (kỳ thành viên, hạn, thu hồi)
+    - RPC list_my_assignments (kỳ đang mở)
+    - Kèm version_id để tải đề qua luồng có sẵn
+    out:
+    - Đồng bộ offline (SYN-003)
+  deliverables:
+  - Migration
+  - Test SQL
+  depends_on:
+  - WBS-EDU-BE-005
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - Không trả bài của lớp đã rời hoặc bài đã thu hồi
+  - Vào lớp sau hạn không được giao bài đó; rời rồi vào lại sau hạn cũng không (AC-04, AC-34)
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: Học viên thấy bài vừa giao.
+  - kind: negative
+    scenario: 'Học viên rời lớp: bài không còn trong danh sách.'
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: supabase/migrations/20261114040000_edu_class_assignments.sql, note: 'class_assignment_period_grants (§6.3 theo kỳ thành viên), class_assignment_assigned_now, list_my_assignments kèm version_id'}
+  - {kind: test, ref: supabase/tests/class-assignments.sql, note: 'vào lớp sau hạn không được giao (AC-04); rời rồi vào lại sau hạn không nhận lại (AC-34); rời lớp hoặc bài bị thu hồi thì mất khỏi danh sách'}
+  notes: 'Số lượt còn lại chưa có: lượt làm chưa gắn bài giao cho tới BE-006, nên list_my_assignments trả max_attempts. Giai đoạn 11.2 (Giao đề có sẵn cho lớp). Lớp: BE. Tham chiếu: E22, E12, §6.3, AC-04, AC-34.'
+- id: WBS-EDU-DATA-003
+  package: WBS-EDU-DATA-P02
+  title: Lớp đọc/ghi bài giao qua RPC phía client
+  description: 'features/classes có reader/writer cho bài giao (tạo, liệt kê, thu hồi, bài của tôi, kết quả, duyệt lượt chờ)
+    để màn hình không gọi supabase trực tiếp. Tham chiếu docs/product/features/edu-platform.md: E22, E23, E32.'
+  workstream: DATA
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: features/classes có reader/writer cho bài giao (tạo, liệt kê, thu hồi, bài của tôi, kết quả, duyệt lượt chờ)
+    để màn hình không gọi supabase trực tiếp.
+  scope:
+    in:
+    - data/*.ts cho các RPC bài giao, parse Zod, lỗi có kiểu
+    - Hook đọc danh sách
+    out:
+    - Kho thi trên máy (DATA-002)
+  deliverables:
+  - Data module + test cạnh file
+  reuse:
+  - features/classes/data (DATA-001)
+  depends_on:
+  - WBS-EDU-BE-005
+  - WBS-EDU-BE-008
+  - WBS-EDU-BE-009
+  - WBS-EDU-DATA-001
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: S
+  acceptance:
+  - Test unit cho từng RPC (tham số, parse, lỗi)
+  - architecture-guard xanh
+  test_scenarios:
+  - kind: positive
+    scenario: Reader parse danh sách bài được giao.
+  - kind: negative
+    scenario: 'RPC trả 42501: lỗi NotAllowed có kiểu.'
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: apps/web/src/features/classes/data/assignment-rpc.ts, note: 'tạo/liệt kê/thu hồi bài giao, đổi cách tính, bài của tôi, kết quả, đăng ký lượt, duyệt lượt chờ; Zod, lỗi ClassError'}
+  - {kind: file, ref: apps/web/src/features/classes/hooks/use-my-assignments.ts, note: 'useMyAssignments, useClassAssignments'}
+  - {kind: test, ref: apps/web/src/features/classes/data/assignment-rpc.test.ts, note: 'tham số, parse, lỗi có kiểu cho từng RPC'}
+  notes: 'get_assignment_attempt (chi tiết một lượt) thêm cùng màn của UI-007. Giai đoạn 11.2 (Giao đề có sẵn cho lớp). Lớp: Fullstack. Tham chiếu: E22, E23, E32.'
+- id: WBS-EDU-DATA-002
+  package: WBS-EDU-DATA-P02
+  title: 'Kho bài thi trên máy: lượt làm của bài giao'
+  description: 'Bắt đầu lượt từ một bài giao ghi assignment_id và mode của bài giao, gọi đăng ký khi có mạng, khoá trước opens_at
+    theo mốc giờ server. Tham chiếu docs/product/features/edu-platform.md: E5, E27, E31, §6.4.1.'
+  workstream: DATA
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Bắt đầu lượt từ một bài giao ghi assignment_id và mode của bài giao, gọi đăng ký khi có mạng, khoá trước opens_at
+    theo mốc giờ server.
+  scope:
+    in:
+    - exam-local-store.ts nhận assignment (id, mode) khi startAttempt
+    - Mốc giờ server + đồng hồ đơn điệu trong phiên
+    - Gọi register_assignment_attempt khi online, lỗi mạng thì để offline
+    - Connector gửi assignment_id trong exam_save_attempt
+    out:
+    - UI (UI-006)
+  deliverables:
+  - Sửa data/exam-local-store.ts + sql
+  - Test cạnh file (SQLite thật)
+  - Test connector/upload-plan
+  reuse:
+  - features/exams/data/exam-local-store.ts
+  - infrastructure/powersync/upload-plan.ts, supabase-connector.ts
+  depends_on:
+  - WBS-EDU-BE-006
+  - WBS-EDU-BE-007
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - Lượt bắt đầu từ bài giao mang assignment_id và mode đúng
+  - Trước opens_at bắt đầu bị chặn dù giờ máy đã chỉnh
+  - 'Không mạng: lượt vẫn bắt đầu và lưu'
+  test_scenarios:
+  - kind: positive
+    scenario: 'Online: lượt có registered_at.'
+  - kind: negative
+    scenario: 'Đổi giờ máy về sau opens_at trong cùng phiên: vẫn bị chặn.'
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: apps/web/src/features/exams/data/exam-local-store.ts, note: 'startAttempt nhận bài giao: ghi assignment_id, bắt đúng chế độ, chặn trước opens_at theo giờ server (giờ máy khi chưa biết), không nối lượt cá nhân với lượt bài giao'}
+  - {kind: file, ref: apps/web/src/features/exams/data/exam-backend.ts, note: 'đăng ký lượt khi có mạng (register_assignment_attempt), lỗi mạng vẫn bắt đầu; mốc giờ server + đồng hồ đơn điệu (domain/server-clock.ts)'}
+  - {kind: test, ref: apps/web/src/features/exams/data/exam-local-store.test.ts, note: 'SQLite thật: lượt mang assignment_id và mode; trước giờ mở bị chặn dù giờ máy đã qua; không mạng vẫn bắt đầu và lưu; có mạng thì id đăng ký là id lượt'}
+  - {kind: test, ref: apps/web/src/infrastructure/powersync/supabase-connector.test.ts, note: 'connector gửi assignment_id trong exam_save_attempt (BE-006)'}
+  notes: 'Không có mạng ngay từ đầu phiên thì chưa có giờ server: giờ máy quyết, server vẫn xếp lượt bắt đầu trước giờ mở vào personal khi nhận. Giai đoạn 11.2 (Giao đề có sẵn cho lớp). Lớp: Fullstack. Tham chiếu: E5, E27, E31, §6.4.1.'
+- id: WBS-EDU-UI-005
+  package: WBS-EDU-UI-P02
+  title: Giao đề cho lớp và danh sách bài giao (giáo viên)
+  description: 'Trong trang lớp, giáo viên chọn đề hệ thống, chế độ, hạn và giao; thấy và thu hồi bài giao. Tham chiếu docs/product/features/edu-platform.md:
+    E22, E23, AC-31.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Trong trang lớp, giáo viên chọn đề hệ thống, chế độ, hạn và giao; thấy và thu hồi bài giao.
+  scope:
+    in:
+    - 'Form giao: chọn đề (danh mục exam_catalogue có sẵn), Luyện tập/Thi thử, hạn, phần "Tuỳ chỉnh" đóng sẵn cho số lượt
+      và cách tính điểm'
+    - Danh sách bài giao trong trang lớp, thu hồi có xác nhận
+    out:
+    - Đề riêng (UI-012)
+    - Chọn học viên đích (UI-021)
+  deliverables:
+  - Components + test RTL
+  reuse:
+  - features/exams catalogue (exam_list_published / local catalogue)
+  - SbSelectField, SbChoiceChips, SbDisclosure
+  depends_on:
+  - WBS-EDU-DATA-003
+  - WBS-EDU-UI-003
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - 'Màn mới theo quy trình "Thiết kế UI: khám phá bố cục trước" (CLAUDE.md): lucian-uxui vẽ mockup 360 px, impeccable audit,
+    chủ dự án duyệt trước khi code; gọn trên điện thoại (AGENTS.md)'
+  - Có trạng thái đang tải, rỗng, lỗi (SbEmptyState, SbInlineAlert, Skeleton); chuỗi qua useT() vi + en; axe sạch; ảnh chụp
+    360 px và 1280 px đã xem (không cần 320 px, CLAUDE.md 2026-11-13)
+  - Mặc định theo chế độ đúng E23
+  test_scenarios:
+  - kind: positive
+    scenario: Giao đề, bài hiện trong danh sách.
+  - kind: negative
+    scenario: 'Không chọn đề: nút Giao disabled, báo tại ô.'
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: apps/web/src/features/classes/ui/class-detail-view.tsx, note: 'mục Bài giao của trang lớp (redesign hướng A 2026-11-15): tiến độ đã làm/tổng, số chờ duyệt, bài đã thu hồi gập lại'}
+  - {kind: file, ref: apps/web/src/features/classes/components/assign-exam-sheet.tsx, note: 'sheet Giao đề hai bước; dải ngày + khung giờ (Lucian #279), số lượt (Lucian #018), mặc định theo chế độ'}
+  - {kind: test, ref: apps/web/src/features/classes/screens/teaching-screens.integration.test.tsx, note: 'danh sách bài giao, giao đề hai bước gửi đúng cài đặt'}
+  - {kind: test, ref: apps/web/e2e/classes.spec.ts, note: 'giáo viên giao đề rồi thấy tiến độ; axe sạch cho trang lớp và sheet'}
+  notes: 'Giai đoạn 11.2 (Giao đề có sẵn cho lớp). Lớp: UI. Tham chiếu: E22, E23, AC-31.'
+- id: WBS-EDU-UI-006
+  package: WBS-EDU-UI-P02
+  title: 'Học viên: bài được giao và làm bài'
+  description: 'Học viên thấy bài được giao (hạn, lượt còn), vào làm bằng màn thi có sẵn và thấy lượt nào được tính. Tham
+    chiếu docs/product/features/edu-platform.md: E23, E27, E31, E32.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Học viên thấy bài được giao (hạn, lượt còn), vào làm bằng màn thi có sẵn và thấy lượt nào được tính.
+  scope:
+    in:
+    - Danh sách bài được giao (trong "Lớp của tôi" hoặc trang chủ theo mockup)
+    - Mở trang đề có sẵn kèm ngữ cảnh bài giao; tải đề qua hộp thoại D7 có sẵn
+    - 'Danh sách lượt: được tính / cá nhân (lý do) / chờ giáo viên xác nhận'
+    out:
+    - Offline danh sách bài (SYN-003)
+  deliverables:
+  - Screen/component + test RTL
+  reuse:
+  - features/exams screens (detail, attempt, result, review)
+  - ExamRoutesContext
+  depends_on:
+  - WBS-EDU-DATA-003
+  - WBS-EDU-DATA-002
+  - WBS-EDU-UI-004
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - 'Màn mới theo quy trình "Thiết kế UI: khám phá bố cục trước" (CLAUDE.md): lucian-uxui vẽ mockup 360 px, impeccable audit,
+    chủ dự án duyệt trước khi code; gọn trên điện thoại (AGENTS.md)'
+  - Có trạng thái đang tải, rỗng, lỗi (SbEmptyState, SbInlineAlert, Skeleton); chuỗi qua useT() vi + en; axe sạch; ảnh chụp
+    360 px và 1280 px đã xem (không cần 320 px, CLAUDE.md 2026-11-13)
+  - 'Trước giờ mở: hiện giờ mở, nút bắt đầu khoá (E31)'
+  test_scenarios:
+  - kind: positive
+    scenario: Làm bài được giao, kết quả hiện "được tính".
+  - kind: negative
+    scenario: Bài đã thu hồi không còn nút bắt đầu.
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: apps/web/src/features/exams/screens/exam-detail-screen.tsx, note: 'trang đề mở từ bài giao (?assignment=): thẻ bài giao (lớp, chế độ, hạn, số lượt còn), chặn khi chưa mở/hết lượt/phiên bản khác, chế độ khoá theo bài giao'}
+  - {kind: test, ref: apps/web/e2e/classes.spec.ts, note: 'học viên làm bài giao từ trang đề: chế độ do bài giao đặt, lượt trên máy mang assignment_id, lượt được đăng ký với server'}
+  - {kind: file, ref: apps/web/src/features/classes/screens/my-class-screen.tsx, note: 'trang lớp của học viên: bài được giao với nhãn Chưa làm/n lượt/Đã nộp/Chưa mở, mở trang đề để làm; Rời lớp trong menu ⋮'}
+  - {kind: file, ref: apps/web/src/features/home/domain/home-plan.ts, note: 'khối chính Trang chủ: bài được giao có hạn gần nhất còn phải làm, sau đề/lượt học dở, trước ôn tập'}
+  - {kind: test, ref: apps/web/src/features/classes/screens/my-class-screen.test.tsx, note: 'nhãn trạng thái, link làm bài, rời lớp'}
+  - {kind: test, ref: apps/web/src/features/home/domain/home-plan.test.ts, note: 'chọn bài giao cho khối chính và thứ tự ưu tiên'}
+  notes: 'Hàng lớp ở Trang chủ chưa hiện số bài đang mở (mockup L1). Giai đoạn 11.2 (Giao đề có sẵn cho lớp). Lớp: UI. Tham chiếu: E23, E27, E31, E32.'
+- id: WBS-EDU-UI-007
+  package: WBS-EDU-UI-P02
+  title: 'Giáo viên: kết quả bài giao và duyệt lượt chờ'
+  description: 'Giáo viên xem bảng kết quả của một bài giao và bấm Tính/Không tính cho lượt chờ xác minh. Tham chiếu docs/product/features/edu-platform.md:
+    E7, E12, E23, E32, AC-09.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Giáo viên xem bảng kết quả của một bài giao và bấm Tính/Không tính cho lượt chờ xác minh.
+  scope:
+    in:
+    - 'Màn kết quả: học viên, trạng thái, điểm theo chính sách, số lượt'
+    - Chi tiết lượt (dùng màn xem lại có sẵn)
+    - Danh sách lượt chờ với giờ máy ghi rõ là do máy báo
+    out:
+    - Báo cáo trung tâm (11.5)
+  deliverables:
+  - Screen + test RTL
+  reuse:
+  - features/exams exam-review-screen
+  - features/admin exam-report-screen (bố cục)
+  depends_on:
+  - WBS-EDU-DATA-003
+  - WBS-EDU-BE-007
+  - WBS-EDU-UI-005
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - 'Màn mới theo quy trình "Thiết kế UI: khám phá bố cục trước" (CLAUDE.md): lucian-uxui vẽ mockup 360 px, impeccable audit,
+    chủ dự án duyệt trước khi code; gọn trên điện thoại (AGENTS.md)'
+  - Có trạng thái đang tải, rỗng, lỗi (SbEmptyState, SbInlineAlert, Skeleton); chuỗi qua useT() vi + en; axe sạch; ảnh chụp
+    360 px và 1280 px đã xem (không cần 320 px, CLAUDE.md 2026-11-13)
+  test_scenarios:
+  - kind: positive
+    scenario: Giáo viên bấm Tính, lượt vào bảng điểm.
+  - kind: negative
+    scenario: Lượt cá nhân của học viên không hiện.
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: apps/web/src/features/classes/screens/assignment-results-screen.tsx, note: 'kết quả một bài giao: đã làm/chờ duyệt/chưa làm, lọc, mỗi học viên được giao (kể cả đã rời), menu đổi cách tính điểm và thu hồi'}
+  - {kind: file, ref: apps/web/src/features/classes/components/decide-attempt-sheet.tsx, note: 'duyệt lượt chờ: lý do, giờ server nhận, Tính/Không tính (giờ thiết bị không hiện như sự thật)'}
+  - {kind: test, ref: apps/web/src/features/classes/screens/assignment-results-screen.test.tsx, note: 'đếm và lọc, duyệt lượt chờ, đổi cách tính, thu hồi, bài của lớp khác hiện không tìm thấy'}
+  - {kind: test, ref: apps/web/e2e/classes.spec.ts, note: 'giáo viên mở bài giao từ trang lớp, duyệt và tính lượt chờ; axe sạch cho trang kết quả và sheet duyệt'}
+  notes: 'Sheet duyệt chưa hiện giờ máy ghi bắt đầu (mockup R2): list_assignment_results không trả, get_assignment_attempt có nhưng chưa nối; giờ đó chỉ để tham khảo. Giai đoạn 11.2 (Giao đề có sẵn cho lớp). Lớp: UI. Tham chiếu: E7, E12, E23, E32, AC-09.'
+- id: WBS-EDU-QA-002
+  package: WBS-EDU-QA-P02
+  title: 'Kiểm chứng 11.2: luồng giao → làm → xem kết quả'
+  description: 'Luồng giáo viên giao đề hệ thống → học viên làm (kể cả offline) → giáo viên xem kết quả chạy xanh trên e2e
+    và test DB. Tham chiếu docs/product/features/edu-platform.md: AC-04, AC-07, AC-08, AC-09, AC-30, AC-32, AC-36.'
+  workstream: QA
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Luồng giáo viên giao đề hệ thống → học viên làm (kể cả offline) → giáo viên xem kết quả chạy xanh trên e2e và
+    test DB.
+  scope:
+    in:
+    - e2e luồng 3 vai (mock RPC + exam-fixture)
+    - a11y màn mới
+    - affected.json
+    out:
+    - Supabase thật
+  deliverables:
+  - Spec + test SQL xanh
+  - pnpm gate xanh
+  reuse:
+  - e2e/exam-fixture.ts
+  - e2e/exams.spec.ts
+  depends_on:
+  - WBS-EDU-UI-005
+  - WBS-EDU-UI-006
+  - WBS-EDU-UI-007
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - pnpm gate qua
+  - AC-04, AC-07, AC-08, AC-30, AC-32, AC-36 có test (SQL hoặc e2e)
+  test_scenarios:
+  - kind: positive
+    scenario: Luồng chạy xanh.
+  - kind: negative
+    scenario: Lượt offline có giờ giả không vào bảng điểm.
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: apps/web/e2e/class-fixture.ts, note: 'backend RPC giả cho lớp, bài giao, kết quả và đăng ký lượt (cờ offline)'}
+  - {kind: test, ref: apps/web/e2e/classes.spec.ts, note: 'luồng 3 vai: giáo viên giao đề, học viên làm khi mất mạng (lượt mang assignment_id), giáo viên thấy lượt chờ không có điểm rồi duyệt; axe sạch các màn mới'}
+  - {kind: test, ref: supabase/tests/class-assignments.sql, note: 'AC-04 (vào lớp sau hạn không được giao), AC-34, AC-31'}
+  - {kind: test, ref: supabase/tests/assignment-attempts.sql, note: 'AC-07, AC-08, AC-32, AC-36'}
+  - {kind: test, ref: supabase/tests/attempt-verification.sql, note: 'AC-30 (giờ thiết bị không làm lượt được tính), AC-10, AC-11, AC-20, AC-21'}
+  - {kind: test, ref: supabase/tests/assignment-results.sql, note: 'AC-09 (đổi cách tính), E7, E12, E22'}
+  notes: 'Giai đoạn 11.2 (Giao đề có sẵn cho lớp). Lớp: Fullstack. Tham chiếu: AC-04, AC-07, AC-08, AC-09, AC-30, AC-32, AC-36.'
+- id: WBS-EDU-BE-010
+  package: WBS-EDU-BE-P03
+  title: Chủ sở hữu trên đề, nhóm câu hỏi, media; mã đề theo chủ; nguồn mặc định
+  description: 'Đề, nhóm câu hỏi, media có chủ (người hoặc trung tâm, null = hệ thống) mà luồng hệ thống không đổi gì. Tham
+    chiếu docs/product/features/edu-platform.md: E18, E19, §5.3, AC-48.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Đề, nhóm câu hỏi, media có chủ (người hoặc trung tâm, null = hệ thống) mà luồng hệ thống không đổi gì.
+  scope:
+    in:
+    - owner_user_id/owner_org_id + check trên exams, question_groups, media_assets; exams.archived_at
+    - Bỏ unique toàn bảng exams.code, unique theo (chủ, code)
+    - content_sources "do người soạn tự viết"
+    out:
+    - RPC soạn (BE-011, BE-012)
+  deliverables:
+  - Migration
+  - Test SQL
+  reuse:
+  - 20261111060000_exam_builder.sql
+  - 20261110230000_question_bank.sql
+  depends_on:
+  - WBS-EDU-BE-001
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: M
+  acceptance:
+  - Mọi test SQL và e2e admin hiện có vẫn xanh (dữ liệu cũ là hệ thống)
+  - Hai chủ khác nhau cùng mã được, cùng chủ thì không (E18)
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: Đề hệ thống cũ vẫn soạn và xuất bản như trước.
+  - kind: negative
+    scenario: 'Cùng chủ tạo trùng mã: 23505.'
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: supabase/migrations/20261114090000_edu_content_owners.sql, note: 'owner_user_id/owner_org_id + check một chủ trên exams, question_groups, media_assets; exams.archived_at; mã đề unique theo chủ; reusable_by_teachers; nguồn Tự soạn mặc định (ẩn khỏi admin, không sửa được)'}
+  - {kind: test, ref: supabase/tests/content-owners.sql, note: 'hai chủ cùng mã được, cùng chủ thì 23505 (E18); dữ liệu cũ là hệ thống; một chủ tối đa; nguồn mặc định duy nhất, không sửa/xoá được'}
+  notes: 'owner_org_id chưa có khoá ngoại (bảng trung tâm ở 11.5). Giai đoạn 11.3 (Giáo viên soạn đề riêng (bản nháp và thi thử)). Lớp: BE. Tham chiếu: E18, E19, §5.3, AC-48.'
+- id: WBS-EDU-BE-011
+  package: WBS-EDU-BE-P03
+  title: 'Ngân hàng câu hỏi cá nhân: RPC theo không gian'
+  description: 'Giáo viên tạo/sửa/xoá nhóm và câu hỏi của mình; câu hỏi cá nhân lưu thẳng approved; nhánh hệ thống giữ nguyên.
+    Tham chiếu docs/product/features/edu-platform.md: E21, E30, §7, QB-01, QB-04, AC-19.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Giáo viên tạo/sửa/xoá nhóm và câu hỏi của mình; câu hỏi cá nhân lưu thẳng approved; nhánh hệ thống giữ nguyên.
+  scope:
+    in:
+    - 'editor_* question RPC rẽ theo không gian: cá nhân kiểm chủ (không cần vai trò teacher khi đã sở hữu, E30)'
+    - Tạo mới cần can_create_personal_exam
+    - Liệt kê chỉ nhóm của mình
+    - retired để ẩn câu
+    out:
+    - Sao chép từ ngân hàng hệ thống (BE-030)
+    - Copy-on-write (BE-031)
+  deliverables:
+  - Migration
+  - Test SQL
+  depends_on:
+  - WBS-EDU-BE-010
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: M
+  acceptance:
+  - Giáo viên A không đọc/sửa nhóm của B (test âm)
+  - Câu cá nhân không đi qua duyệt; đáp án chỉ đọc qua RPC soạn
+  - Test SQL question-bank.sql hiện có vẫn xanh
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: Giáo viên tạo nhóm và câu hỏi, đọc lại được.
+  - kind: negative
+    scenario: 'Gọi editor_get_question_group của người khác: 42501.'
+  status: DEFERRED
+  evidence:
+  - {kind: file, ref: supabase/migrations/20261114100000_edu_personal_question_bank.sql, note: 'my_list/get/save_question_group, my_save_question (approved ngay), my_set_question_retired, my_delete_question(_group); chỉ nhóm của mình, tạo mới cần teacher, chủ vẫn sửa khi mất vai trò; media phải của mình'}
+  notes: 'Thay bởi soạn đề trong đề (chủ dự án 2026-11-15, docs/product/features/2026-11-15-exam-authoring-simple-design.md, TPK-AUT-01..04): ngân hàng câu hỏi bị gỡ, RPC và màn của task này bị xoá ở 20261116010000_exam_authoring_simple.sql; nhóm câu thuộc một đề nên không còn ngân hàng để dùng chung. Ghi chú cũ: Lệch scope có chủ ý: RPC my_* riêng thay vì rẽ nhánh editor_* theo không gian, để nhánh hệ thống (duyệt, thẻ, audit admin) giữ nguyên tuyệt đối; UI-010 gọi bộ my_*. Thẻ (tags) chưa có ở ngân hàng cá nhân. Giai đoạn 11.3 (Giáo viên soạn đề riêng (bản nháp và thi thử)). Lớp: BE. Tham chiếu: E21, E30, §7, QB-01, QB-04,
+    AC-19.'
+- id: WBS-EDU-BE-012
+  package: WBS-EDU-BE-P03
+  title: 'Đề cá nhân: soạn nháp, xem trước, thi thử, xoá/lưu trữ'
+  description: 'Giáo viên soạn đề của mình bằng RPC soạn có sẵn và thi thử trên bản nháp; chưa xuất bản được. Tham chiếu docs/product/features/edu-platform.md:
+    E9, E13 (chưa mở), E21, E30, §7, QB-01, AC-19.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Giáo viên soạn đề của mình bằng RPC soạn có sẵn và thi thử trên bản nháp; chưa xuất bản được.
+  scope:
+    in:
+    - editor_list/get/save_exam, save_exam_items, preview, start_trial theo không gian cá nhân
+    - 'Giáo viên đọc được format và blueprint đang hoạt động (chỉ đọc): đề cá nhân vẫn phải theo một blueprint như đề hệ thống'
+    - Đề cá nhân chỉ chứa nhóm cùng không gian (QB-01)
+    - Xoá đề chưa xuất bản; lưu trữ (archived_at)
+    - Xuất bản đề riêng bị từ chối tới 11.4
+    out:
+    - Xuất bản (BE-016)
+  deliverables:
+  - Migration
+  - Test SQL
+  reuse:
+  - editor_start_trial, exam_version_is_trial
+  depends_on: []
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: M
+  acceptance:
+  - Phiên bản thử không đồng bộ xuống máy ai (trial = true)
+  - Gọi editor_publish_exam với đề cá nhân bị từ chối
+  - Test exam-builder.sql, exam-trials.sql hiện có xanh
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: Giáo viên soạn và thi thử đề của mình.
+  - kind: negative
+    scenario: 'Giáo viên khác gọi editor_get_exam: 42501.'
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: supabase/migrations/20261114110000_edu_personal_exams.sql, note: 'assert_exam_writable (đề hệ thống cần editor, đề cá nhân chỉ chủ); editor_get/save/save_items/preview/start_trial/list_trials/delete_exam theo chủ; editor_list_exams chỉ đề hệ thống; publish/reopen/unpublish/get_version từ chối đề cá nhân; QB-01 nhóm cùng chủ (23514); my_create_exam, my_list_exams, my_archive_exam, my_list_blueprints'}
+  - {kind: test, ref: supabase/tests/personal-exams.sql, note: 'giáo viên soạn và thi thử đề của mình (phiên bản trial, không phiên bản xuất bản); B và admin nhận 42501; nhóm hệ thống/nhóm cá nhân lẫn không gian 23514; blueprint đã ngừng 23514; học viên không tạo được; mất vai trò vẫn lưu trữ và xoá (E30); exam-builder.sql, exam-trials.sql vẫn xanh'}
+  notes: 'Lệch scope có chủ ý: tạo đề cá nhân qua my_create_exam (editor_save_exam với p_id null vẫn chỉ tạo đề hệ thống), các RPC editor_* còn lại dùng chung và kiểm chủ. Admin cũng không mở đề cá nhân qua RPC soạn (không gian riêng). Giai đoạn 11.3 (Giáo viên soạn đề riêng (bản nháp và thi thử)). Lớp: BE. Tham chiếu: E9, E13 (chưa mở), E21, E30,
+    §7, QB-01, AC-19.'
+- id: WBS-EDU-BE-013
+  package: WBS-EDU-BE-P03
+  title: 'Media riêng: chủ sở hữu và quyền trong Edge Function media'
+  description: 'Giáo viên tải ảnh/âm thanh vào không gian của mình; media riêng luôn ở bucket riêng tư; URL đọc chỉ cấp cho
+    chủ. Tham chiếu docs/product/features/edu-platform.md: E30, E35, AC-35.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Giáo viên tải ảnh/âm thanh vào không gian của mình; media riêng luôn ở bucket riêng tư; URL đọc chỉ cấp cho chủ.
+  scope:
+    in:
+    - 'service_media_* nhận không gian đích, kiểm can_upload_media (tạo đề được, hoặc sửa được đề có sẵn của không gian: E30)'
+    - Media riêng không sang bucket công khai
+    - read-url kiểm quyền chủ
+    - Liệt kê media theo không gian
+    out:
+    - Hạn mức (BE-014)
+    - Đọc media của học viên (BE-018)
+  deliverables:
+  - Migration
+  - core/*.ts của function + test
+  - supabase/tests/media-library.sql bổ sung
+  reuse:
+  - supabase/functions/media/core
+  - media_uploads, media_assets
+  depends_on:
+  - WBS-EDU-BE-010
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: M
+  acceptance:
+  - Giáo viên không tải lên vào không gian người khác; không xin URL media riêng của người khác
+  - Luồng media hệ thống hiện có không đổi (test cũ xanh)
+  - AC-35
+  test_scenarios:
+  - kind: positive
+    scenario: Giáo viên tải và xem lại media của mình.
+  - kind: negative
+    scenario: 'Xin read-url media riêng của người khác: từ chối.'
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: supabase/migrations/20261114120000_edu_personal_media.sql, note: 'service_media_begin_upload nhận p_space (system/personal), media_actor_can_upload_personal (teacher hoặc đang sở hữu nội dung, E30); vé và asset mang owner_user_id; xuất bản tệp riêng bị chặn (RPC + check); resolve chỉ cho chủ; xoá bởi chủ; editor_list_media chỉ hệ thống; my_list_media'}
+  - {kind: file, ref: supabase/functions/media/core/handler.ts, note: 'upload-url nhận space; database.ts chỉ gửi p_space khi personal'}
+  - {kind: test, ref: supabase/tests/personal-media.sql, note: 'giáo viên tải và xem lại tệp của mình; giáo viên khác, editor, học viên không xin được URL; không xuất bản được; mất vai trò mà còn nội dung vẫn tải được; media-library.sql và rollback R2 vẫn xanh'}
+  - {kind: test, ref: supabase/functions/media/core/handler.test.ts, note: 'space personal đi tới DB, system bỏ trống, giá trị khác 400; database.test.ts kiểm p_space'}
+  notes: 'Không gian tổ chức (owner_org_id) chưa có luồng tải lên (11.5). Tệp riêng không ghi admin_audit_logs. Giai đoạn 11.3 (Giáo viên soạn đề riêng (bản nháp và thi thử)). Lớp: BE. Tham chiếu: E30, E35, AC-35.'
+- id: WBS-EDU-BE-014
+  package: WBS-EDU-BE-P03
+  title: Hạn mức dung lượng media theo không gian
+  description: 'Tải media riêng bị chặn khi vượt hạn mức, an toàn khi nhiều lần tải đồng thời. Tham chiếu docs/product/features/edu-platform.md:
+    E35, §5.3, AC-24.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Tải media riêng bị chặn khi vượt hạn mức, an toàn khi nhiều lần tải đồng thời.
+  scope:
+    in:
+    - media_quota_usage, giữ chỗ khi xin URL, điều chỉnh khi complete, trả lại khi hỏng/hết hạn
+    - Giới hạn trong app_settings
+    - Đối soát định kỳ
+    out:
+    - Hạn mức trung tâm (bổ sung ở 11.5)
+  deliverables:
+  - Migration + function + test
+  depends_on:
+  - WBS-EDU-BE-013
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: S
+  acceptance:
+  - Hai lần tải đồng thời không vượt hạn mức
+  - Tải hỏng trả lại dung lượng
+  - AC-24 phần hạn mức
+  test_scenarios:
+  - kind: positive
+    scenario: Tải dưới hạn mức thành công.
+  - kind: negative
+    scenario: 'Vượt hạn mức: từ chối với lỗi rõ.'
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: supabase/migrations/20261114130000_edu_media_quota.sql, note: 'media_quota_usage, setting limits.personal_media_bytes (500 MB), giữ chỗ ở begin_upload bằng update có điều kiện, đổi thành tệp ở complete, trả lại khi bị từ chối/hết hạn, trừ khi xoá; service_media_reconcile_quota; my_media_quota'}
+  - {kind: file, ref: supabase/functions/media/core/errors.ts, note: '53100 → 409 quota_exceeded; sweep gọi reconcileQuota (service.ts)'}
+  - {kind: test, ref: supabase/tests/media-quota.sql, note: 'dưới hạn mức thành công, vượt bị từ chối 53100 không giữ chỗ; bị từ chối và hết hạn trả lại một lần; xoá giải phóng; đối soát sửa lệch; bảng và hàm nội bộ đóng'}
+  - {kind: test, ref: scripts/test-db.sh, note: 'hai phiên tải đồng thời vào cùng không gian: một bị từ chối, đã dùng 6000/10000, một vé'}
+  notes: 'Hạn mức trung tâm bổ sung ở 11.5. Đối soát chạy cùng lần dọn định kỳ của function media (cleanup). Giai đoạn 11.3 (Giáo viên soạn đề riêng (bản nháp và thi thử)). Lớp: BE. Tham chiếu: E35, §5.3, AC-24. Production:
+    Bắt buộc trước khi mở tải media riêng trên production.'
+- id: WBS-EDU-UI-008
+  package: WBS-EDU-UI-P03
+  title: Cho màn soạn đề và ngân hàng câu hỏi của admin nhận đường dẫn từ ngoài
+  description: 'Màn soạn đề, xem lại, ngân hàng câu hỏi gắn được dưới /teach mà không đổi hành vi ở /admin. Tham chiếu docs/product/features/edu-platform.md:
+    §10 (dùng lại màn soạn đề).'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Màn soạn đề, xem lại, ngân hàng câu hỏi gắn được dưới /teach mà không đổi hành vi ở /admin.
+  scope:
+    in:
+    - Context đường dẫn soạn đề (mẫu ExamRoutesContext) thay cho đường dẫn /admin viết cứng
+    - Nút chỉ admin (xuất bản, báo cáo) theo quyền truyền vào thay vì useIsAdmin trực tiếp
+    - Xuất các thứ cần dùng qua features/admin/index.ts
+    out:
+    - Màn giáo viên (UI-009, UI-010)
+  deliverables:
+  - Refactor features/admin (screens, hooks)
+  - Test exams.test.tsx, questions.test.tsx, e2e admin xanh không sửa kỳ vọng
+  reuse:
+  - features/exams/hooks/use-exam-routes.ts (mẫu)
+  depends_on: []
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: M
+  acceptance:
+  - Không đổi giao diện /admin (ảnh visual-admin không đổi)
+  - architecture-guard xanh
+  test_scenarios:
+  - kind: positive
+    scenario: Admin soạn đề như trước.
+  - kind: negative
+    scenario: Màn mount với routes giáo viên không còn link nào tới /admin.
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: apps/web/src/features/exam-authoring/hooks/use-builder-site.ts, note: 'BuilderRoutes + BuilderSiteContext (đường dẫn và canAdminister); mặc định là /admin với useIsAdmin; report null thì ẩn mục báo cáo; xuất qua features/admin/index.ts'}
+  - {kind: file, ref: apps/web/src/features/exam-authoring/screens/exam-screen.tsx, note: 'exam-screen, exam-review-screen, question-group-screen đọc đường dẫn và quyền từ useBuilderSite'}
+  - {kind: test, ref: apps/web/src/features/exam-authoring/hooks/use-builder-site.test.ts, note: 'ba màn không còn chuỗi /admin hay useIsAdmin; ADMIN_BUILDER_ROUTES giữ đúng đường dẫn cũ'}
+  notes: 'Không có exams.test.tsx/questions.test.tsx cho site quản trị; hành vi /admin kiểm bằng e2e admin qua pnpm gate và test đường dẫn. Hành động chỉ admin nhận canAdminister thay cho useIsAdmin. Giai đoạn 11.3 (Giáo viên soạn đề riêng (bản nháp và thi thử)). Lớp: UI. Tham chiếu: §10 (dùng lại màn soạn đề).
+    Chạy song song với 11.1/11.2 vì chỉ đụng frontend admin.'
+- id: WBS-EDU-UI-009
+  package: WBS-EDU-UI-P03
+  title: 'Giáo viên: "Đề của tôi" và soạn đề cá nhân'
+  description: 'Giáo viên thấy danh sách đề của mình, tạo đề, ghép nhóm câu hỏi, xem trước và thi thử ngay trong site học.
+    Tham chiếu docs/product/features/edu-platform.md: E13 (chưa mở), E21, E30.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Giáo viên thấy danh sách đề của mình, tạo đề, ghép nhóm câu hỏi, xem trước và thi thử ngay trong site học.
+  scope:
+    in:
+    - /teach/exams danh sách + tạo
+    - /teach/exams/$examId mount màn soạn có sẵn với routes giáo viên
+    - Thi thử dùng TrialExamProviders
+    - Nút xuất bản ẩn tới UI-012
+    out:
+    - Xuất bản (UI-012)
+  deliverables:
+  - Routes + screen + test RTL
+  reuse:
+  - features/admin exams-screen, exam-screen, exam-builder-dialogs
+  - features/exams TrialExamProviders
+  depends_on:
+  - WBS-EDU-UI-008
+  - WBS-EDU-BE-012
+  - WBS-EDU-UI-001
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: M
+  acceptance:
+  - 'Màn mới theo quy trình "Thiết kế UI: khám phá bố cục trước" (CLAUDE.md): lucian-uxui vẽ mockup 360 px, impeccable audit,
+    chủ dự án duyệt trước khi code; gọn trên điện thoại (AGENTS.md)'
+  - Có trạng thái đang tải, rỗng, lỗi (SbEmptyState, SbInlineAlert, Skeleton); chuỗi qua useT() vi + en; axe sạch; ảnh chụp
+    360 px và 1280 px đã xem (không cần 320 px, CLAUDE.md 2026-11-13)
+  test_scenarios:
+  - kind: positive
+    scenario: Giáo viên tạo đề, thi thử thấy kết quả.
+  - kind: negative
+    scenario: 'Người không có teacher và không có đề: không thấy lối vào.'
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: apps/web/src/features/classes/screens/my-exams-screen.tsx, note: 'Đề của tôi: danh sách (số câu/tổng câu, trạng thái), Soạn đề mới (create-exam-sheet.tsx, mã tự sinh exam-code.ts), đề đã lưu trữ; ô ở /teach (library-tiles.tsx)'}
+  - {kind: file, ref: apps/web/src/features/classes/components/teacher-builder-site.tsx, note: 'màn soạn/xem lại của admin dưới /teach/exams/$examId: đường dẫn /teach, nhóm của giáo viên, không xuất bản/báo cáo/bộ từ vựng, xoá nháp được; thi thử qua TrialExamProviders site teach'}
+  - {kind: test, ref: apps/web/e2e/classes.spec.ts, note: 'giáo viên mở Đề của tôi, tạo đề (mã kiem-tra-doc-tuan-7), vào màn soạn không còn link /admin, không có bộ từ vựng; axe sạch'}
+  - {kind: test, ref: apps/web/src/features/classes/domain/exam-code.test.ts, note: 'mã đề từ tên: bỏ dấu, hậu tố khi trùng, ≤ 40 ký tự'}
+  - {kind: file, ref: supabase/migrations/20261114140000_edu_teacher_lists.sql, note: 'dữ liệu của màn Đề của tôi và sheet Soạn đề mới; my_list_group_choices cho màn soạn'}
+  - {kind: test, ref: supabase/tests/teacher-lists.sql, note: 'số câu/tổng câu của đề, tổng câu/giây của dạng đề, nhóm của chính giáo viên'}
+  - {kind: file, ref: apps/web/src/features/admin/components/new-exam-dialog.tsx, note: '2026-11-15: Soạn đề mới hỏi tên, cấp, kỹ năng (Nghe thêm cách đưa âm thanh), mã tự sinh cho giáo viên; exam_create(personal)'}
+  - {kind: test, ref: apps/web/src/features/exam-authoring/data/exam-authoring.test.ts, note: '2026-11-15: đọc khung, tạo đề, đọc đề soạn qua exam_* (thay builder-data)'}
+  notes: 'Ảnh 360 và 1280 px đã xem. Ô "Câu hỏi" và mở một nhóm từ màn soạn đi cùng UI-010; lưu trữ đề từ menu chưa có (RPC my_archive_exam có). Khối chặn của đề riêng vẫn liệt kê "tệp chưa xuất bản" với media riêng (luôn nháp): xử lý ở BE-016 khi mở xuất bản. Giai đoạn 11.3 (Giáo viên soạn đề riêng (bản nháp và thi thử)). Lớp: UI. Tham chiếu: E13 (chưa mở), E21, E30.'
+- id: WBS-EDU-UI-010
+  package: WBS-EDU-UI-P03
+  title: 'Giáo viên: ngân hàng câu hỏi cá nhân'
+  description: 'Giáo viên tạo, sửa, ẩn nhóm và câu hỏi của mình để ghép vào đề. Tham chiếu docs/product/features/edu-platform.md: E21, QB-01,
+    QB-04.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Giáo viên tạo, sửa, ẩn nhóm và câu hỏi của mình để ghép vào đề.
+  scope:
+    in:
+    - /teach/questions, /teach/questions/groups/$groupId mount màn có sẵn
+    - Không có bước duyệt cho câu cá nhân
+    out:
+    - Ngân hàng hệ thống (UI-020)
+  deliverables:
+  - Routes + test RTL
+  reuse:
+  - features/admin questions-screen, question-group-screen, question-dialogs
+  depends_on:
+  - WBS-EDU-UI-008
+  - WBS-EDU-BE-011
+  - WBS-EDU-UI-001
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: M
+  acceptance:
+  - 'Màn mới theo quy trình "Thiết kế UI: khám phá bố cục trước" (CLAUDE.md): lucian-uxui vẽ mockup 360 px, impeccable audit,
+    chủ dự án duyệt trước khi code; gọn trên điện thoại (AGENTS.md)'
+  - Có trạng thái đang tải, rỗng, lỗi (SbEmptyState, SbInlineAlert, Skeleton); chuỗi qua useT() vi + en; axe sạch; ảnh chụp
+    360 px và 1280 px đã xem (không cần 320 px, CLAUDE.md 2026-11-13)
+  test_scenarios:
+  - kind: positive
+    scenario: Tạo câu hỏi trắc nghiệm có đáp án.
+  - kind: negative
+    scenario: 'Lưu câu thiếu đáp án: báo lỗi tại ô (domain question-bank có sẵn).'
+  status: DEFERRED
+  evidence:
+  - {kind: test, ref: apps/web/e2e/classes.spec.ts, note: 'ô Câu hỏi 2 nhóm, thanh media 120/500 MB, lọc Nghe, tạo nhóm không hỏi nguồn, ẩn câu (my_set_question_retired), nhóm lạ báo không tìm thấy; axe sạch'}
+  - {kind: file, ref: supabase/migrations/20261114140000_edu_teacher_lists.sql, note: 'RPC soạn của editor không chạm nhóm/câu riêng; danh sách admin chỉ nội dung hệ thống'}
+  - {kind: test, ref: supabase/tests/teacher-lists.sql, note: 'editor nhận 42501 trên nhóm/câu riêng; danh sách admin không có nội dung riêng'}
+  notes: 'Thay bởi soạn đề trong đề (chủ dự án 2026-11-15, docs/product/features/2026-11-15-exam-authoring-simple-design.md, TPK-AUT-01..04): ngân hàng câu hỏi bị gỡ, RPC và màn của task này bị xoá ở 20261116010000_exam_authoring_simple.sql; nhóm câu thuộc một đề nên không còn ngân hàng để dùng chung. Ghi chú cũ: Ảnh 360 px đã xem. Lệch mockup: chưa có ô tìm kiếm; chưa tải tệp media lên từ site học (chỉ chọn tệp riêng đã có; function media đã nhận space personal). Màn soạn đề mở nhóm câu hỏi ở /teach/questions/$groupId. Giai đoạn 11.3 (Giáo viên soạn đề riêng (bản nháp và thi thử)). Lớp: UI. Tham chiếu: E21, QB-01, QB-04.'
+- id: WBS-EDU-UI-011
+  package: WBS-EDU-UI-P03
+  title: 'Giáo viên: media trong soạn câu hỏi'
+  description: 'Giáo viên tải và chọn ảnh/âm thanh của mình khi soạn câu hỏi. Tham chiếu docs/product/features/edu-platform.md: E35.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Giáo viên tải và chọn ảnh/âm thanh của mình khi soạn câu hỏi.
+  scope:
+    in:
+    - Mount content-media-panel theo không gian cá nhân
+    - Báo hạn mức khi bị từ chối (BE-014)
+    out:
+    - Media trung tâm (11.5)
+  deliverables:
+  - Component + test RTL
+  reuse:
+  - features/admin content-media-panel, media-admin, media-rules
+  depends_on:
+  - WBS-EDU-BE-013
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: S
+  acceptance:
+  - Có trạng thái đang tải, rỗng, lỗi (SbEmptyState, SbInlineAlert, Skeleton); chuỗi qua useT() vi + en; axe sạch; ảnh chụp
+    360 px và 1280 px đã xem (không cần 320 px, CLAUDE.md 2026-11-13)
+  test_scenarios:
+  - kind: positive
+    scenario: Tải âm thanh, gắn vào nhóm câu Nghe.
+  - kind: negative
+    scenario: 'Tệp sai loại: báo lỗi theo media_type_rules.'
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: supabase/migrations/20261114150000_edu_my_media_rules.sql, note: 'my_media_rules cho giáo viên (cột thường, rollback R2 vẫn chạy)'}
+  - {kind: test, ref: apps/web/e2e/classes.spec.ts, note: 'tải âm thanh khi soạn nhóm Nghe: hết hạn mức báo lỗi và không gắn; còn chỗ thì gửi space personal và nhóm lưu p_media_id; axe sạch'}
+  - {kind: test, ref: apps/web/src/features/media/data/media-admin.test.ts, note: 'upload-url mang space personal; 53100 truyền tới; media-failure.test.ts; personal-media.sql kiểm my_media_rules'}
+  - {kind: file, ref: apps/web/src/features/admin/components/media-field.tsx, note: '2026-11-15: tải tệp ngay tại ô dùng nó (space personal cho giáo viên), lỗi theo mediaFailureMessage; thay use-personal-media'}
+  - {kind: test, ref: apps/web/src/features/admin/components/media-field.test.tsx, note: 'chọn tệp gửi uploadMedia, lỗi tải hiện thông báo, Bỏ tệp'}
+  notes: 'Tệp sai loại bị chặn trước khi gửi bởi fileProblem theo my_media_rules (đã có test ở media-rules.test.ts), server kiểm lại. Ảnh 360 và 1280 px đã xem; hai ô Kỹ năng/Dùng chung của hộp thoại nhóm xếp dọc dưới sm để không cắt chữ (cả ở site quản trị). Thay vì gắn content-media-panel, nút tải nằm ngay trong hộp thoại nhóm. Giai đoạn 11.3 (Giáo viên soạn đề riêng (bản nháp và thi thử)). Lớp: UI. Tham chiếu: E35.'
+- id: WBS-EDU-QA-003
+  package: WBS-EDU-QA-P03
+  title: 'Kiểm chứng 11.3: soạn và thi thử đề cá nhân'
+  description: 'Luồng giáo viên soạn câu hỏi → ghép đề → thi thử chạy xanh; đề nháp không xuống máy người khác. Tham chiếu
+    docs/product/features/edu-platform.md: AC-19, AC-35, AC-48, AC-46 (phần soạn).'
+  workstream: QA
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Luồng giáo viên soạn câu hỏi → ghép đề → thi thử chạy xanh; đề nháp không xuống máy người khác.
+  scope:
+    in:
+    - e2e luồng soạn + thi thử (mock)
+    - a11y màn mới
+    - 'Test SQL: không ai ngoài chủ đọc đề/nhóm/media'
+    out:
+    - Xuất bản
+  deliverables:
+  - Spec + test xanh
+  - pnpm gate xanh
+  depends_on:
+  - WBS-EDU-UI-009
+  - WBS-EDU-UI-011
+  - WBS-EDU-BE-014
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: S
+  acceptance:
+  - pnpm gate qua
+  - Test âm đọc chéo giữa hai giáo viên
+  test_scenarios:
+  - kind: positive
+    scenario: Luồng xanh.
+  - kind: negative
+    scenario: Giáo viên B không mở được /teach/exams/<đề của A>.
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: apps/web/e2e/classes.spec.ts, note: '11.3 end to end: nhóm của giáo viên ghép vào đề (chỉ my_list_group_choices, không gọi editor_list_question_groups), thi thử dưới /teach tới kết quả "không tính vào số liệu", mọi đường ra về /teach; đề/nhóm của giáo viên khác báo không tìm thấy; axe trên màn thêm nhóm và thi thử'}
+  - {kind: test, ref: apps/web/e2e/classes.spec.ts, note: 'cùng các test Đề của tôi, Câu hỏi của tôi, tải media (UI-009..011)'}
+  - {kind: test, ref: supabase/tests/personal-exams.sql, note: 'đọc chéo giữa hai giáo viên (42501) cho đề; personal-question-bank.sql cho nhóm, personal-media.sql cho media, teacher-lists.sql cho editor; exam-trials.sql: phiên bản thử không đồng bộ xuống máy'}
+  notes: 'getExam coi 42501/22023 là không tìm thấy (trước đó B mở đề của A thấy lỗi tải). Giai đoạn 11.3 (Giáo viên soạn đề riêng (bản nháp và thi thử)). Lớp: Fullstack. Tham chiếu: AC-19, AC-35, AC-48,
+    AC-46 (phần soạn).'
+- id: WBS-EDU-BE-015
+  package: WBS-EDU-BE-P04
+  title: Bảng quyền tải phiên bản (manager, attempt) và căn cứ quyền của lượt
+  description: 'Server biết chính xác ai được tải phiên bản nào; lượt tự dựng không mở được quyền tải. Tham chiếu docs/product/features/edu-platform.md:
+    E27, §5.7, §6.2, §6.4.2, AC-07, AC-50.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Server biết chính xác ai được tải phiên bản nào; lượt tự dựng không mở được quyền tải.
+  scope:
+    in:
+    - exam_version_access theo §5.7 (cách lọc theo kết quả F0) với nguồn manager, attempt, cờ active
+    - can_download_version, can_view_version
+    - exam_save_attempt xét căn cứ §6.4.2 điều 1–2, từ chối no_version_access
+    - Connector bỏ lượt bị từ chối khỏi hàng đợi, ghi log không kèm nội dung
+    out:
+    - Nguồn assignment cho đề riêng (BE-017)
+    - Nguồn chia sẻ (BE-025)
+    - Nguồn org_library (BE-021)
+  deliverables:
+  - Migration + trigger + test SQL
+  - Sửa connector + test
+  depends_on:
+  - WBS-EDU-BE-010
+  - WBS-EDU-SYN-001
+  - WBS-EDU-BE-006
+  parallel:
+    eligible: true
+  priority: P0
+  complexity: L
+  acceptance:
+  - AC-07 (phần lượt tự dựng) và AC-50 có test
+  - Trigger có test cho mọi đường thêm/tắt
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: Chủ đề có dòng manager cho phiên bản của mình.
+  - kind: negative
+    scenario: 'Lượt cho version_id đề riêng chưa từng có quyền: 42501, không có dòng attempt.'
+  status: NOT_STARTED
+  notes: 'Giai đoạn 11.4 (Cổng bảo mật và xuất bản đề riêng). Lớp: BE. Tham chiếu: E27, §5.7, §6.2, §6.4.2, AC-07, AC-50.
+    Production: Áp production trước SYN-002.'
+- id: WBS-EDU-SYN-002
+  package: WBS-EDU-SYN-P04
+  title: Lọc exam_catalogue và exam_content theo quyền tải phiên bản
+  description: 'Máy chỉ nhận phiên bản hệ thống và phiên bản mình có quyền tải; điều kiện đã chạy trên production. Tham chiếu
+    docs/product/features/edu-platform.md: §9, AC-18, AC-28.'
+  workstream: SYNC
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Máy chỉ nhận phiên bản hệ thống và phiên bản mình có quyền tải; điều kiện đã chạy trên production.
+  scope:
+    in:
+    - 'Sửa powersync/sync-rules.yaml (cả năm câu: danh mục + bốn bảng nội dung)'
+    - schema.ts + schema-parity
+    - Deploy theo thứ tự migration → sync rules → client
+    - Ghi kết quả kiểm trên production
+    out:
+    - Luồng class_data (SYN-003)
+  deliverables:
+  - sync-rules.yaml, schema.ts, test parity
+  - Biên bản kiểm production trong docs/runbooks
+  depends_on:
+  - WBS-EDU-BE-015
+  parallel:
+    eligible: false
+  priority: P0
+  complexity: M
+  acceptance:
+  - AC-18 và AC-28 đạt trên production bằng hai tài khoản thật và một đề thử được gán chủ sở hữu bằng SQL (chưa cần RPC xuất
+    bản đề riêng)
+  - Người học hiện tại vẫn thấy mọi đề hệ thống
+  - Chủ dự án deploy sync rules
+  test_scenarios:
+  - kind: positive
+    scenario: Người học thấy đề hệ thống như trước.
+  - kind: negative
+    scenario: Đề riêng của giáo viên A không xuống máy học viên không có quyền.
+  status: NOT_STARTED
+  notes: 'Giai đoạn 11.4 (Cổng bảo mật và xuất bản đề riêng). Lớp: Infrastructure. Tham chiếu: §9, AC-18, AC-28. Production:
+    Một nửa của cổng (nửa kia là BE-033); QA-004 xác nhận cả hai.'
+- id: WBS-EDU-BE-033
+  package: WBS-EDU-BE-P04
+  title: RPC thi phía server kiểm quyền theo phiên bản
+  description: 'Không lấy được danh mục hay nội dung một phiên bản đề riêng qua các RPC người học còn trên server khi không
+    có quyền. Tham chiếu docs/product/features/edu-platform.md: §6.2, §9, AC-18, AC-28, AC-50.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Không lấy được danh mục hay nội dung một phiên bản đề riêng qua các RPC người học còn trên server khi không có
+    quyền.
+  scope:
+    in:
+    - exam_start_attempt, exam_get_my_attempt, exam_get_overview, exam_list_published, exam_list_formats và các RPC exam_*
+      còn lại (OFFLINE_SYNC bước 7 chưa gỡ) kiểm can_download_version / chỉ liệt kê đề hệ thống cộng đề có quyền
+    - Hiện exam_start_attempt nhận mọi version_id của người đã đăng nhập và trả nội dung đề
+    - Thi thử của admin, editor và chủ đề vẫn chạy (kiểm theo người quản lý đề)
+    - 'admin_exam_report: chỉ đề hệ thống, hoặc ghi rõ phạm vi'
+    out:
+    - Gỡ hẳn RPC cũ (OFFLINE_SYNC bước 7)
+  deliverables:
+  - Migration + test SQL (exam-attempts.sql, exam-trials.sql bổ sung)
+  depends_on:
+  - WBS-EDU-BE-015
+  parallel:
+    eligible: false
+  priority: P0
+  complexity: M
+  acceptance:
+  - 'Tài khoản không có quyền gọi từng RPC với version_id/exam_id của đề riêng: bị từ chối hoặc không thấy'
+  - Luồng người học và thi thử hiện có không đổi (test cũ xanh)
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: 'Người được giao gọi RPC với phiên bản được giao: được.'
+  - kind: negative
+    scenario: 'Người lạ gọi exam_start_attempt với version_id đề riêng: 42501.'
+  status: NOT_STARTED
+  notes: 'Giai đoạn 11.4 (Cổng bảo mật và xuất bản đề riêng). Lớp: BE. Tham chiếu: §6.2, §9, AC-18, AC-28, AC-50. Production:
+    Nửa còn lại của cổng 11.4: lọc đồng bộ không đủ nếu RPC vẫn trả nội dung.'
+- id: WBS-EDU-COM-001
+  package: WBS-EDU-COM-P04
+  title: Đọc cờ tính năng công khai ở client
+  description: 'Client đọc app_settings công khai (get_public_settings) và khoá/mở tính năng theo cờ, nhớ trên máy. Tham chiếu
+    docs/product/features/edu-platform.md: E6 (ẩn hiện theo server).'
+  workstream: COMMON
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Client đọc app_settings công khai (get_public_settings) và khoá/mở tính năng theo cờ, nhớ trên máy.
+  scope:
+    in:
+    - Hook đọc get_public_settings, cache như useMyRoles
+    - Cờ feature.private_exam_publish (mặc định tắt) seed bằng migration ở BE-016
+    out:
+    - Cờ theo người dùng
+  deliverables:
+  - Hook + test
+  reuse:
+  - get_public_settings (20261110140000_app_settings.sql)
+  depends_on: []
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: S
+  acceptance:
+  - 'Cờ tắt: không hiện nút; RPC vẫn tự chặn (không tin client)'
+  - 'Offline: dùng giá trị nhớ, mặc định tắt'
+  test_scenarios:
+  - kind: positive
+    scenario: Cờ bật, hook trả true.
+  - kind: negative
+    scenario: 'RPC lỗi: hook trả false.'
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: apps/web/src/features/settings/hooks/use-public-flag.ts, note: 'usePublicFlag(flag): đọc get_public_settings một lần mỗi người, nhớ trên máy (localStorage theo user), lỗi/chưa có/đăng xuất = tắt; xuất qua features/settings'}
+  - {kind: file, ref: apps/web/src/features/settings/data/public-settings.ts, note: 'PUBLIC_FLAGS (feature.private_exam_publish), chỉ JSON true là bật'}
+  - {kind: test, ref: apps/web/src/features/settings/hooks/use-public-flag.test.tsx, note: 'bật khi server trả true và nhớ lại; RPC lỗi không có giá trị nhớ = false; offline dùng giá trị nhớ; đăng xuất = false không gọi RPC; public-settings.test.ts kiểm phân tích'}
+  notes: 'Cờ feature.private_exam_publish chưa seed (BE-016 thêm bằng migration); nút xuất bản dùng hook ở UI-012, RPC tự chặn ở BE-016. Giai đoạn 11.4 (Cổng bảo mật và xuất bản đề riêng). Lớp: Infrastructure. Tham chiếu: E6 (ẩn hiện theo server).'
+- id: WBS-EDU-BE-016
+  package: WBS-EDU-BE-P04
+  title: Xuất bản, ngừng xuất bản đề cá nhân sau cờ
+  description: 'Chủ đề xuất bản đề cá nhân không cần duyệt khi cờ bật; phiên bản cũ ngừng hiệu lực; dòng quyền manager cập
+    nhật. Tham chiếu docs/product/features/edu-platform.md: E13, §7, AC-12.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Chủ đề xuất bản đề cá nhân không cần duyệt khi cờ bật; phiên bản cũ ngừng hiệu lực; dòng quyền manager cập nhật.
+  scope:
+    in:
+    - Nhánh cá nhân của editor_publish_exam/editor_unpublish_exam (không yêu cầu admin)
+    - RPC kiểm cờ feature.private_exam_publish
+    - Seed cờ mặc định tắt
+    out:
+    - Trung tâm (11.5)
+  deliverables:
+  - Migration + test SQL
+  depends_on:
+  - WBS-EDU-QA-004
+  - WBS-EDU-BE-012
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: M
+  acceptance:
+  - 'Cờ tắt: từ chối'
+  - 'Xuất bản bản mới: bản cũ unpublished_at, bài giao cũ không đổi (AC-12)'
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: Cờ bật, giáo viên xuất bản đề của mình.
+  - kind: negative
+    scenario: 'Cờ tắt: 42501 kể cả khi gọi thẳng RPC.'
+  status: NOT_STARTED
+  notes: 'Giai đoạn 11.4 (Cổng bảo mật và xuất bản đề riêng). Lớp: BE. Tham chiếu: E13, §7, AC-12. Production: Chỉ bật cờ
+    trên production sau QA-007.'
+- id: WBS-EDU-BE-017
+  package: WBS-EDU-BE-P04
+  title: 'Giao đề cá nhân: nguồn quyền assignment và căn cứ lượt điều 3'
+  description: 'Giáo viên giao đề mình sở hữu cho lớp; học viên được giao (đúng phiên bản) tải được đề; thu hồi không làm
+    mất lượt đang dở. Tham chiếu docs/product/features/edu-platform.md: E25, E27, §5.7, §6.4.2, AC-03, AC-28, AC-40.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Giáo viên giao đề mình sở hữu cho lớp; học viên được giao (đúng phiên bản) tải được đề; thu hồi không làm mất
+    lượt đang dở.
+  scope:
+    in:
+    - can_assign_exam thêm nhánh người quản lý đề
+    - Nguồn assignment trong exam_version_access, tắt (active = false) theo §5.7
+    - Căn cứ điều 3 của §6.4.2
+    out:
+    - Giao đề được chia sẻ (BE-025)
+  deliverables:
+  - Migration + test SQL
+  depends_on:
+  - WBS-EDU-BE-016
+  - WBS-EDU-BE-005
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: M
+  acceptance:
+  - AC-28, AC-40, AC-43 phần học viên có test
+  - Lượt sau thu hồi vẫn lưu (personal hoặc pending)
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: Học viên được giao V1 tải được V1.
+  - kind: negative
+    scenario: Học viên không được giao không tải được.
+  status: NOT_STARTED
+  notes: 'Giai đoạn 11.4 (Cổng bảo mật và xuất bản đề riêng). Lớp: BE. Tham chiếu: E25, E27, §5.7, §6.4.2, AC-03, AC-28, AC-40.'
+- id: WBS-EDU-BE-018
+  package: WBS-EDU-BE-P04
+  title: Học viên tải media của đề riêng theo quyền tải phiên bản
+  description: 'Edge Function cấp URL ký cho media của phiên bản người gọi can_download_version; dòng tắt không cấp. Tham
+    chiếu docs/product/features/edu-platform.md: E35, §6.2, AC-24, AC-43, AC-44.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Edge Function cấp URL ký cho media của phiên bản người gọi can_download_version; dòng tắt không cấp.
+  scope:
+    in:
+    - can_read_media theo §6.2 (gồm người có chia sẻ edit cho đúng đề)
+    - read-url/read-urls dùng hàm này
+    out:
+    - Tải media khi offline (OFFLINE_SYNC bước 5)
+  deliverables:
+  - Function + test
+  depends_on:
+  - WBS-EDU-BE-015
+  - WBS-EDU-BE-013
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: S
+  acceptance:
+  - AC-24 phần đọc, AC-43, AC-44 có test
+  test_scenarios:
+  - kind: positive
+    scenario: Học viên được giao nghe được audio đề riêng.
+  - kind: negative
+    scenario: 'Học viên không có quyền xin URL: từ chối.'
+  status: NOT_STARTED
+  notes: 'Giai đoạn 11.4 (Cổng bảo mật và xuất bản đề riêng). Lớp: BE. Tham chiếu: E35, §6.2, AC-24, AC-43, AC-44.'
+- id: WBS-EDU-UI-012
+  package: WBS-EDU-UI-P04
+  title: Nút xuất bản đề cá nhân và giao đề cá nhân
+  description: 'Khi cờ bật, giáo viên xuất bản đề của mình và chọn nó trong form giao đề. Tham chiếu docs/product/features/edu-platform.md:
+    E13, E25.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Khi cờ bật, giáo viên xuất bản đề của mình và chọn nó trong form giao đề.
+  scope:
+    in:
+    - Nút xuất bản/ngừng xuất bản trong màn soạn (theo cờ)
+    - Form giao đề liệt kê thêm đề của tôi đã xuất bản
+    out:
+    - Chia sẻ (UI-017)
+  deliverables:
+  - Component + test RTL
+  depends_on:
+  - WBS-EDU-BE-016
+  - WBS-EDU-BE-017
+  - WBS-EDU-COM-001
+  - WBS-EDU-UI-009
+  - WBS-EDU-UI-005
+  parallel:
+    eligible: true
+  priority: P1
+  complexity: S
+  acceptance:
+  - Có trạng thái đang tải, rỗng, lỗi (SbEmptyState, SbInlineAlert, Skeleton); chuỗi qua useT() vi + en; axe sạch; ảnh chụp
+    360 px và 1280 px đã xem (không cần 320 px, CLAUDE.md 2026-11-13)
+  - 'Cờ tắt: không có nút'
+  test_scenarios:
+  - kind: positive
+    scenario: Xuất bản rồi giao cho lớp.
+  - kind: negative
+    scenario: 'Cờ tắt: nút không hiện.'
+  status: NOT_STARTED
+  notes: 'Giai đoạn 11.4 (Cổng bảo mật và xuất bản đề riêng). Lớp: UI. Tham chiếu: E13, E25.'
+- id: WBS-EDU-QA-004
+  package: WBS-EDU-QA-P04
+  title: 'Cổng bảo mật: kiểm chứng trước khi có đường xuất bản đề riêng'
+  description: 'Có bằng chứng AC-07, AC-18, AC-28, AC-50 trên test và trên production, cho cả đồng bộ lẫn RPC, trước khi RPC
+    xuất bản đề riêng được viết. Tham chiếu docs/product/features/edu-platform.md: AC-07, AC-18, AC-28, AC-50.'
+  workstream: QA
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Có bằng chứng AC-07, AC-18, AC-28, AC-50 trên test và trên production, cho cả đồng bộ lẫn RPC, trước khi RPC
+    xuất bản đề riêng được viết.
+  scope:
+    in:
+    - 'Đề thử gán chủ sở hữu bằng SQL; hai tài khoản thật: không thấy qua đồng bộ, không lấy được qua RPC người học, không
+      tự mở quyền bằng lượt tự dựng'
+    - Biên bản trong docs/implementation
+    out:
+    - Trung tâm, chia sẻ
+  deliverables:
+  - Biên bản kiểm
+  - pnpm gate xanh
+  depends_on:
+  - WBS-EDU-SYN-002
+  - WBS-EDU-BE-033
+  parallel:
+    eligible: false
+  priority: P0
+  complexity: M
+  acceptance:
+  - Mọi AC trong danh sách có bằng chứng
+  - BE-016 chỉ bắt đầu sau biên bản này
+  test_scenarios:
+  - kind: positive
+    scenario: Biên bản đủ.
+  - kind: negative
+    scenario: 'Một AC đỏ: không làm BE-016.'
+  status: NOT_STARTED
+  notes: 'Giai đoạn 11.4 (Cổng bảo mật và xuất bản đề riêng). Lớp: Fullstack. Tham chiếu: AC-07, AC-18, AC-28, AC-50.'
+- id: WBS-EDU-QA-007
+  package: WBS-EDU-QA-P04
+  title: 'Kiểm chứng 11.4: xuất bản, giao và làm đề riêng; checklist bật cờ'
+  description: 'Luồng giáo viên xuất bản đề riêng → giao cho lớp → học viên được giao làm (kể cả offline, kể cả bị thu hồi
+    giữa chừng) chạy xanh; có checklist để chủ dự án bật cờ trên production. Tham chiếu docs/product/features/edu-platform.md: AC-03, AC-12,
+    AC-24, AC-40, AC-43, AC-44.'
+  workstream: QA
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Luồng giáo viên xuất bản đề riêng → giao cho lớp → học viên được giao làm (kể cả offline, kể cả bị thu hồi giữa
+    chừng) chạy xanh; có checklist để chủ dự án bật cờ trên production.
+  scope:
+    in:
+    - Test SQL + e2e luồng đề riêng
+    - Kiểm lại AC của cổng với đề xuất bản thật
+    - Checklist bật feature.private_exam_publish
+    out:
+    - Trung tâm, chia sẻ
+  deliverables:
+  - Spec + biên bản
+  - pnpm gate xanh
+  depends_on:
+  - WBS-EDU-BE-017
+  - WBS-EDU-BE-018
+  - WBS-EDU-UI-012
+  parallel:
+    eligible: false
+  priority: P1
+  complexity: M
+  acceptance:
+  - AC-03 (phần bài giao), AC-12, AC-24, AC-40, AC-43, AC-44 có bằng chứng
+  - Chủ dự án bật cờ sau khi đọc biên bản
+  test_scenarios:
+  - kind: positive
+    scenario: Luồng xanh, cờ bật.
+  - kind: negative
+    scenario: 'Một AC đỏ: cờ giữ tắt.'
+  status: NOT_STARTED
+  notes: 'Giai đoạn 11.4 (Cổng bảo mật và xuất bản đề riêng). Lớp: Fullstack. Tham chiếu: AC-03, AC-12, AC-24, AC-40, AC-43,
+    AC-44.'
+- id: WBS-EDU-BE-019
+  package: WBS-EDU-BE-P05
+  title: Trung tâm, thành viên trung tâm, luôn có hiệu trưởng
+  description: 'Admin tạo trung tâm và giao hiệu trưởng; trung tâm không bao giờ còn 0 hiệu trưởng. Tham chiếu docs/product/features/edu-platform.md:
+    E11, ORG-01, ORG-03, AC-13, AC-45.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Admin tạo trung tâm và giao hiệu trưởng; trung tâm không bao giờ còn 0 hiệu trưởng.
+  scope:
+    in:
+    - organizations, org_members (role, quyền kho đề, class_create, status) §5.1
+    - admin_create_organization, admin_transfer_org_owner (audit)
+    - ORG-01 trigger, admin_delete_user báo lỗi rõ
+    - Hiệu trưởng mời/thêm/bớt giáo viên
+    out:
+    - Lớp và đề trung tâm (BE-020, BE-021)
+  deliverables:
+  - Migration + test SQL
+  depends_on:
+  - WBS-EDU-BE-001
+  parallel:
+    eligible: true
+  priority: P2
+  complexity: M
+  acceptance:
+  - AC-13, AC-45 có test
+  - Tài khoản thường không tạo được trung tâm
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: Admin tạo trung tâm với một hiệu trưởng.
+  - kind: negative
+    scenario: 'Xoá hiệu trưởng cuối: bị chặn.'
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: supabase/migrations/20261114160000_edu_organizations.sql, note: 'organizations, org_members (§5.1, RPC-only); trigger ORG-01 (cả cascade từ auth.users); admin_create_organization/admin_transfer_org_owner/admin_set_org_status (audit), admin_list_organizations (has_active_owner), my_organizations; hiệu trưởng: org_list_members (không e-mail), org_add_teacher (theo e-mail tài khoản có sẵn), org_remove_member, org_set_member_rights; admin_delete_user báo hiệu trưởng cuối; FK owner_org_id của exams/question_groups/media_assets'}
+  - {kind: test, ref: supabase/tests/organizations.sql, note: 'AC-45 (tài khoản thường bị từ chối, admin tạo có audit, đúng một hiệu trưởng); AC-13 (xoá/hạ/cascade hiệu trưởng cuối bị chặn 23514, admin_delete_user báo rõ, chuyển quyền rồi xoá được); giáo viên/người lạ không quản lý được; trạng thái chỉ qua admin'}
+  notes: 'Thêm giáo viên bằng e-mail tài khoản có sẵn (lời mời e-mail đi với Edge Function class-invite); rời trung tâm đầy đủ (đóng kỳ dạy lớp, ORG-02) ở BE-020. Giai đoạn 11.5 (Trung tâm và phân quyền nâng cao). Lớp: BE. Tham chiếu: E11, ORG-01, ORG-03, AC-13, AC-45.'
+- id: WBS-EDU-BE-020
+  package: WBS-EDU-BE-P05
+  title: Lớp của trung tâm, quyền tạo lớp, giáo viên chỉ thấy lớp mình dạy, rời trung tâm
+  description: 'Giáo viên trung tâm có class_create tạo lớp của trung tâm; quyền giáo viên trên lớp phụ thuộc tư cách trung
+    tâm. Tham chiếu docs/product/features/edu-platform.md: E2, E3, E4, E15, E16, EDU-ROLE-05, ORG-02, AC-01, AC-02, AC-16.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Giáo viên trung tâm có class_create tạo lớp của trung tâm; quyền giáo viên trên lớp phụ thuộc tư cách trung tâm.
+  scope:
+    in:
+    - owner_org_id cho classes; can_create_class nhánh trung tâm
+    - is_class_teacher theo EDU-ROLE-05
+    - ORG-02 rời trung tâm trong một transaction
+    - Hiệu trưởng thấy mọi lớp, giáo viên chỉ lớp mình dạy
+    out:
+    - Kho đề (BE-021)
+  deliverables:
+  - Migration + test SQL
+  depends_on:
+  - WBS-EDU-BE-019
+  - WBS-EDU-BE-003
+  parallel:
+    eligible: true
+  priority: P2
+  complexity: M
+  acceptance:
+  - AC-01, AC-02 (đa trung tâm), AC-16 phần mất quyền có test
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: Hiệu trưởng thấy kết quả bài giao của lớp trung tâm.
+  - kind: negative
+    scenario: 'Giáo viên bị xoá khỏi trung tâm nhưng còn dòng class_members: không đọc được lớp.'
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: supabase/migrations/20261114170000_edu_org_classes.sql, note: 'classes.owner_org_id (đúng một chủ), can_create_org_class (owner hoặc class_create, trung tâm và thành viên active), is_class_teacher theo EDU-ROLE-05/E38, hiệu trưởng thấy và quản lý mọi lớp, create_class(p_name, p_org), my_capabilities có scope organization, ORG-02 end_org_membership (org_remove_member, org_leave) đóng kỳ dạy và audit'}
+  - {kind: test, ref: supabase/tests/org-classes.sql, note: 'E15 tạo lớp theo class_create; E4/E16 hiệu trưởng thấy, giáo viên khác và trung tâm khác không; AC-01 còn dòng lớp mà mất tư cách trung tâm thì 42501, đình chỉ cũng vậy; ORG-02/AC-16 bị xoá mất quyền ngay, dòng giáo viên và kỳ đóng, có audit; hiệu trưởng cuối không rời được'}
+  - {kind: test, ref: apps/web/src/features/classes/data/class-rpc.test.ts, note: 'client đọc scope organization'}
+  notes: 'AC-02 (đa trung tâm): kết quả bài giao chỉ qua is_class_teacher của lớp, nên hiệu trưởng trung tâm khác không đọc được (test get_class 42501); kiểm lượt counted theo trung tâm đầy đủ ở QA-005. Giai đoạn 11.5 (Trung tâm và phân quyền nâng cao). Lớp: BE. Tham chiếu: E2, E3, E4, E15, E16, EDU-ROLE-05, ORG-02,
+    AC-01, AC-02, AC-16.'
+- id: WBS-EDU-BE-021
+  package: WBS-EDU-BE-P05
+  title: Đề của trung tâm và bốn quyền kho đề
+  description: 'Đề thuộc trung tâm; giáo viên dùng theo bốn quyền kho đề; nguồn org_library và manager cho đề trung tâm. Tham
+    chiếu docs/product/features/edu-platform.md: E8, E9, E35, §6.2, §7.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Đề thuộc trung tâm; giáo viên dùng theo bốn quyền kho đề; nguồn org_library và manager cho đề trung tâm.
+  scope:
+    in:
+    - Nhánh trung tâm cho RPC soạn và xuất bản đề
+    - can_view_exam/can_edit/can_delete theo E8, E9
+    - Nguồn org_library + manager cho đề trung tâm
+    out:
+    - Nhóm câu hỏi và media trung tâm (BE-032)
+    - Sao chép khi rời (BE-023)
+  deliverables:
+  - Migration + test SQL
+  depends_on:
+  - WBS-EDU-BE-020
+  - WBS-EDU-BE-015
+  parallel:
+    eligible: true
+  priority: P2
+  complexity: M
+  acceptance:
+  - AC-05 (kho), các ca E8/E9 có test
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: Giáo viên có library_create tạo đề trung tâm.
+  - kind: negative
+    scenario: 'Chỉ có library_view: sửa đề người khác bị từ chối.'
+  status: NOT_STARTED
+  notes: 'Giai đoạn 11.5 (Trung tâm và phân quyền nâng cao). Lớp: BE. Tham chiếu: E8, E9, E35, §6.2, §7.'
+- id: WBS-EDU-BE-032
+  package: WBS-EDU-BE-P05
+  title: Nhóm câu hỏi và media của trung tâm
+  description: 'Nhóm câu hỏi và media thuộc trung tâm, dùng theo quyền kho đề; hạn mức media theo trung tâm. Tham chiếu docs/product/features/edu-platform.md:
+    E8, E9, E35, QB-01, QB-02.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Nhóm câu hỏi và media thuộc trung tâm, dùng theo quyền kho đề; hạn mức media theo trung tâm.
+  scope:
+    in:
+    - Nhánh trung tâm cho RPC câu hỏi (QB-01, QB-02 phần trung tâm)
+    - Media trung tâm trong Edge Function, hạn mức trung tâm
+    out:
+    - Ngân hàng hệ thống (BE-030)
+  deliverables:
+  - Migration + function + test
+  depends_on:
+  - WBS-EDU-BE-021
+  parallel:
+    eligible: true
+  priority: P2
+  complexity: M
+  acceptance:
+  - Giáo viên chỉ có library_view không sửa nhóm của người khác; media trung tâm không lộ ra ngoài trung tâm
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: Giáo viên trung tâm thêm nhóm câu hỏi vào đề trung tâm.
+  - kind: negative
+    scenario: 'Giáo viên trung tâm khác xin URL media: từ chối nếu không có library_view.'
+  status: NOT_STARTED
+  notes: 'Giai đoạn 11.5 (Trung tâm và phân quyền nâng cao). Lớp: BE. Tham chiếu: E8, E9, E35, QB-01, QB-02.'
+- id: WBS-EDU-BE-022
+  package: WBS-EDU-BE-P05
+  title: Đình chỉ trung tâm và đình chỉ giảng dạy
+  description: 'Trung tâm hoặc một giáo viên bị đình chỉ chuyển chỉ đọc; quyền tải tắt chứ không xoá; lượt đang dở vẫn nộp
+    được. Tham chiếu docs/product/features/edu-platform.md: E24, E38, §5.7, AC-15, AC-27, AC-29, AC-43.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Trung tâm hoặc một giáo viên bị đình chỉ chuyển chỉ đọc; quyền tải tắt chứ không xoá; lượt đang dở vẫn nộp được.
+  scope:
+    in:
+    - RPC đình chỉ/khôi phục (admin cho trung tâm, hiệu trưởng cho giáo viên), audit
+    - Hàm ghi kiểm active
+    - active = false trên dòng quyền theo §5.7
+    out:
+    - UI (UI-014)
+  deliverables:
+  - Migration + test SQL
+  depends_on:
+  - WBS-EDU-BE-021
+  parallel:
+    eligible: true
+  priority: P2
+  complexity: M
+  acceptance:
+  - AC-15, AC-27, AC-29, AC-43 có test
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: 'Khôi phục: quyền như cũ.'
+  - kind: negative
+    scenario: 'Đình chỉ: giao bài mới bị từ chối.'
+  status: PARTIAL
+  evidence:
+  - {kind: file, ref: supabase/migrations/20261125010000_add_org_suspension_guards.sql, note: 'RPC đình chỉ/khôi phục giáo viên (set_org_member_status, hiệu trưởng, audit); check/assert_org_active; cổng ghi lớp, vào lớp bằng mã và link, lưu trữ lớp, quyết định lượt chờ, thêm/đổi quyền/bớt thành viên từ chối khi trung tâm đình chỉ; ghi chú org_suspended cho lượt đăng ký sau đình chỉ'}
+  - {kind: test, ref: supabase/tests/sql/org-suspension.test.sql, note: 'AC-27 đình chỉ rồi khôi phục giáo viên; AC-15 mọi RPC ghi của trung tâm bị từ chối, đọc vẫn được; AC-29 lượt đăng ký trước đình chỉ vẫn counted, sau đó personal|org_suspended, chưa đăng ký pending_verification|org_suspended'}
+  notes: 'Giai đoạn 11.5 (Trung tâm và phân quyền nâng cao). Lớp: BE. Tham chiếu: E24, E38, §5.7, AC-15, AC-27, AC-29, AC-43. Đã làm 2026-11-25:
+    RPC đình chỉ/khôi phục, hàm ghi kiểm active, AC-15, AC-27, AC-29. Còn thiếu: dòng quyền exam_version_access.active = false (§5.7) và AC-43, vì bảng đó
+    và đề của trung tâm thuộc WBS-EDU-BE-021 (chưa làm); khi làm BE-021 phải kiểm trung tâm active ở mọi hàm soạn/sửa đề. Quyết định: rời lớp và rời trung tâm
+    (người dùng tự rời) vẫn được khi trung tâm đình chỉ; WBS-EDU-BE-022 dùng admin_audit_logs làm nơi ghi audit (action org.teaching_suspended/org.teaching_restored).'
+- id: WBS-EDU-BE-023
+  package: WBS-EDU-BE-P05
+  title: Quyền sao chép 30 ngày khi rời trung tâm
+  description: 'Giáo viên rời trung tâm sao chép được đề mình soạn trong 30 ngày nếu trung tâm cho phép. Tham chiếu docs/product/features/edu-platform.md:
+    E2, E26, QB-05, AC-16.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Giáo viên rời trung tâm sao chép được đề mình soạn trong 30 ngày nếu trung tâm cho phép.
+  scope:
+    in:
+    - org_copy_grants, RPC sao chép sâu (QB-05, media mới), thu hồi sớm, audit
+    out:
+    - UI (UI-016)
+  deliverables:
+  - Migration + test SQL
+  depends_on:
+  - WBS-EDU-BE-021
+  parallel:
+    eligible: true
+  priority: P3
+  complexity: M
+  acceptance:
+  - AC-16 có test
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: Sao chép trong hạn thành đề cá nhân độc lập.
+  - kind: negative
+    scenario: 'Hết hạn hoặc trung tâm tắt: từ chối.'
+  status: NOT_STARTED
+  notes: 'Giai đoạn 11.5 (Trung tâm và phân quyền nâng cao). Lớp: BE. Tham chiếu: E2, E26, QB-05, AC-16.'
+- id: WBS-EDU-BE-024
+  package: WBS-EDU-BE-P05
+  title: Admin xem dữ liệu trung tâm có audit mỗi lần
+  description: 'Admin xem lớp, đề, điểm của trung tâm để hỗ trợ; mỗi lần gọi một dòng audit. Tham chiếu docs/product/features/edu-platform.md:
+    E17, EDU-ROLE-04.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Admin xem lớp, đề, điểm của trung tâm để hỗ trợ; mỗi lần gọi một dòng audit.
+  scope:
+    in:
+    - RPC admin_get_org* chỉ đọc
+    out:
+    - Admin sửa trong trung tâm
+  deliverables:
+  - Migration + test SQL
+  depends_on:
+  - WBS-EDU-BE-020
+  parallel:
+    eligible: true
+  priority: P2
+  complexity: S
+  acceptance:
+  - Mỗi lần gọi đúng một dòng audit; can_* không trả đúng chỉ vì admin (E17)
+  test_scenarios:
+  - kind: positive
+    scenario: Admin xem danh sách lớp của trung tâm.
+  - kind: negative
+    scenario: 'Người thường gọi: 42501.'
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: supabase/migrations/20261114180000_edu_admin_org_view.sql, note: 'admin_get_org (thành viên, lớp kèm bài giao, đề) và admin_get_org_assignment_results (điểm của một bài giao lớp trung tâm), chỉ đọc, mỗi lần một dòng audit org.viewed; assignment_results_of dùng chung với list_assignment_results (vẫn kiểm is_class_teacher)'}
+  - {kind: test, ref: supabase/tests/admin-org-view.sql, note: 'người thường/hiệu trưởng 42501; admin xem được, mỗi lần gọi đúng một dòng audit; lớp cá nhân không phải dữ liệu trung tâm (22023); admin không qua được get_class/list_assignment_results (E17); hiệu trưởng vẫn đọc kết quả'}
+  notes: 'Giai đoạn 11.5 (Trung tâm và phân quyền nâng cao). Lớp: BE. Tham chiếu: E17, EDU-ROLE-04.'
+- id: WBS-EDU-DATA-004
+  package: WBS-EDU-DATA-P05
+  title: Lớp đọc/ghi trung tâm qua RPC phía client
+  description: 'Reader/writer cho trung tâm, thành viên, quyền, đình chỉ; lớp và đề nhận tham số phạm vi. Tham chiếu docs/product/features/edu-platform.md:
+    E3, E8, E15, E38.'
+  workstream: DATA
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Reader/writer cho trung tâm, thành viên, quyền, đình chỉ; lớp và đề nhận tham số phạm vi.
+  scope:
+    in:
+    - 'features/classes hoặc feature mới organizations: data/*.ts, parse Zod'
+    - my_capabilities theo trung tâm
+    out:
+    - Site quản trị (dùng data của features/admin)
+  deliverables:
+  - Data module + test
+  depends_on:
+  - WBS-EDU-BE-019
+  - WBS-EDU-BE-020
+  parallel:
+    eligible: true
+  priority: P2
+  complexity: S
+  acceptance:
+  - Test unit cho từng RPC
+  - architecture-guard xanh
+  test_scenarios:
+  - kind: positive
+    scenario: Reader parse danh sách giáo viên của trung tâm.
+  - kind: negative
+    scenario: 'Không phải thành viên: lỗi NotAllowed có kiểu.'
+  status: PARTIAL
+  evidence:
+  - {kind: file, ref: apps/web/src/features/classes/data/org-rpc.ts, note: 'listMyOrganizations, listOrgMembers, addOrgTeacher, removeOrgMember, leaveOrganization, setOrgMemberRights, orgsForNewClass; parse Zod; lỗi ClassError có kiểu; createClass nhận orgId, TeachingClass có org; my_capabilities scope organization (class-rpc.ts)'}
+  - {kind: test, ref: apps/web/src/features/classes/data/org-rpc.test.ts, note: 'parse danh sách giáo viên; không phải hiệu trưởng = not-allowed có kiểu; tham số từng RPC; tổ chức nhận lớp mới; tạo lớp trong trung tâm'}
+  notes: 'Còn thiếu: đình chỉ/khôi phục giáo viên (RPC ở BE-022) và tham số phạm vi cho đề (BE-021). Giai đoạn 11.5 (Trung tâm và phân quyền nâng cao). Lớp: Fullstack. Tham chiếu: E3, E8, E15, E38.'
+- id: WBS-EDU-UI-013
+  package: WBS-EDU-UI-P05
+  title: 'Site quản trị: tạo trung tâm, giao hiệu trưởng, xem trung tâm'
+  description: 'Admin tạo trung tâm, đổi hiệu trưởng, đình chỉ trung tâm và xem dữ liệu (có audit) ở /admin. Tham chiếu docs/product/features/edu-platform.md:
+    E11, E17, E24.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Admin tạo trung tâm, đổi hiệu trưởng, đình chỉ trung tâm và xem dữ liệu (có audit) ở /admin.
+  scope:
+    in:
+    - Trang /admin/organizations + chi tiết
+    - Mục menu trong admin-nav
+    out:
+    - Site học
+  deliverables:
+  - Route admin + screen + test, e2e admin + a11y-admin
+  reuse:
+  - users-panel, usePagedList, admin-nav
+  depends_on:
+  - WBS-EDU-BE-019
+  - WBS-EDU-BE-024
+  parallel:
+    eligible: true
+  priority: P2
+  complexity: M
+  acceptance:
+  - Có trạng thái đang tải, rỗng, lỗi (SbEmptyState, SbInlineAlert, Skeleton); chuỗi qua useT() vi + en; axe sạch; ảnh chụp
+    360 px và 1280 px đã xem (không cần 320 px, CLAUDE.md 2026-11-13)
+  test_scenarios:
+  - kind: positive
+    scenario: Admin tạo trung tâm.
+  - kind: negative
+    scenario: Editor không thấy mục.
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: apps/web/src/features/organizations/screens/organizations-screen.tsx, note: '/admin/organizations: số trung tâm, Tạo trung tâm (tên + e-mail hiệu trưởng), thẻ mỗi trung tâm với trạng thái, Không có hiệu trưởng hoạt động, hiệu trưởng, số thành viên'}
+  - {kind: file, ref: apps/web/src/features/organizations/screens/organization-screen.tsx, note: '/admin/organizations/$orgId: thanh chọn Thành viên · Lớp · Đề kèm số, dòng Lần xem này đã ghi vào nhật ký, menu ⋮ Đổi hiệu trưởng / Đình chỉ (hỏi xác nhận) / Mở lại'}
+  - {kind: file, ref: supabase/migrations/20261114213000_edu_admin_org_by_email.sql, note: 'admin_create_organization_by_email, admin_transfer_org_owner_by_email: tìm tài khoản theo e-mail, 22023 khi không có'}
+  - {kind: test, ref: apps/web/e2e/admin.spec.ts, note: 'danh sách, tạo (tên trống, e-mail không có tài khoản, tạo rồi mở trang mới), chi tiết ba tab, đổi hiệu trưởng, đình chỉ sau xác nhận, trung tâm không tồn tại'}
+  - {kind: test, ref: apps/web/e2e/a11y-admin.spec.ts, note: 'axe sạch danh sách và chi tiết'}
+  - {kind: test, ref: apps/web/src/features/admin/domain/admin-nav.test.ts, note: 'mục Trung tâm chỉ cho admin/super_admin; editor không thấy'}
+  - {kind: test, ref: supabase/tests/organizations.sql, note: 'bản theo e-mail: e-mail viết hoa/khoảng trắng, không có tài khoản 22023, người không phải admin 42501'}
+  notes: 'Mockup o1/o2/o4 (chủ dự án chọn o4: thanh chọn). Ảnh 360 và 1280 px đã xem; sửa việc lặp e-mail của thành viên chưa có tên trước khi merge. Nhãn nhật ký thao tác org.* chưa có (hiện mã thô). Giai đoạn 11.5 (Trung tâm và phân quyền nâng cao). Lớp: UI. Tham chiếu: E11, E17, E24.'
+- id: WBS-EDU-UI-014
+  package: WBS-EDU-UI-P05
+  title: 'Hiệu trưởng: giáo viên, quyền kho đề và tạo lớp, đình chỉ'
+  description: 'Hiệu trưởng quản lý giáo viên của trung tâm và bốn quyền kho đề, quyền tạo lớp, đình chỉ/khôi phục. Tham chiếu
+    docs/product/features/edu-platform.md: E8, E15, E38.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Hiệu trưởng quản lý giáo viên của trung tâm và bốn quyền kho đề, quyền tạo lớp, đình chỉ/khôi phục.
+  scope:
+    in:
+    - Màn giáo viên trung tâm
+    - Bật/tắt quyền, đình chỉ có xác nhận
+    out:
+    - Báo cáo nâng cao
+  deliverables:
+  - Screen + test
+  depends_on:
+  - WBS-EDU-BE-022
+  - WBS-EDU-UI-015
+  - WBS-EDU-DATA-004
+  parallel:
+    eligible: true
+  priority: P2
+  complexity: M
+  acceptance:
+  - 'Màn mới theo quy trình "Thiết kế UI: khám phá bố cục trước" (CLAUDE.md): lucian-uxui vẽ mockup 360 px, impeccable audit,
+    chủ dự án duyệt trước khi code; gọn trên điện thoại (AGENTS.md)'
+  - Có trạng thái đang tải, rỗng, lỗi (SbEmptyState, SbInlineAlert, Skeleton); chuỗi qua useT() vi + en; axe sạch; ảnh chụp
+    360 px và 1280 px đã xem (không cần 320 px, CLAUDE.md 2026-11-13)
+  test_scenarios:
+  - kind: positive
+    scenario: Bật library_edit cho giáo viên.
+  - kind: negative
+    scenario: Giáo viên không phải hiệu trưởng không mở được màn.
+  status: NOT_STARTED
+  notes: 'Giai đoạn 11.5 (Trung tâm và phân quyền nâng cao). Lớp: UI. Tham chiếu: E8, E15, E38.'
+- id: WBS-EDU-UI-015
+  package: WBS-EDU-UI-P05
+  title: Bộ chọn phạm vi và lớp, kho đề của trung tâm
+  description: 'Người thuộc trung tâm chuyển giữa Cá nhân và từng trung tâm; danh sách lớp và đề theo phạm vi. Tham chiếu
+    docs/product/features/edu-platform.md: E3, E6, E16, §10, AC-47.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Người thuộc trung tâm chuyển giữa Cá nhân và từng trung tâm; danh sách lớp và đề theo phạm vi.
+  scope:
+    in:
+    - Bộ chọn phạm vi (chỉ hiện khi có trung tâm)
+    - Màn lớp/đề nhận phạm vi
+    - my_capabilities theo trung tâm
+    out:
+    - Học viên
+  deliverables:
+  - Component + test
+  depends_on:
+  - WBS-EDU-DATA-004
+  - WBS-EDU-BE-021
+  - WBS-EDU-BE-032
+  - WBS-EDU-UI-002
+  - WBS-EDU-UI-009
+  parallel:
+    eligible: true
+  priority: P2
+  complexity: M
+  acceptance:
+  - 'Màn mới theo quy trình "Thiết kế UI: khám phá bố cục trước" (CLAUDE.md): lucian-uxui vẽ mockup 360 px, impeccable audit,
+    chủ dự án duyệt trước khi code; gọn trên điện thoại (AGENTS.md)'
+  - Có trạng thái đang tải, rỗng, lỗi (SbEmptyState, SbInlineAlert, Skeleton); chuỗi qua useT() vi + en; axe sạch; ảnh chụp
+    360 px và 1280 px đã xem (không cần 320 px, CLAUDE.md 2026-11-13)
+  test_scenarios:
+  - kind: positive
+    scenario: Đổi sang trung tâm X, thấy lớp của X.
+  - kind: negative
+    scenario: 'Người không thuộc trung tâm: không thấy bộ chọn.'
+  status: NOT_STARTED
+  notes: 'Giai đoạn 11.5 (Trung tâm và phân quyền nâng cao). Lớp: UI. Tham chiếu: E3, E6, E16, §10, AC-47.'
+- id: WBS-EDU-UI-016
+  package: WBS-EDU-UI-P05
+  title: Sao chép đề khi rời trung tâm
+  description: 'Giáo viên đã rời thấy danh sách đề được sao chép và hạn còn lại. Tham chiếu docs/product/features/edu-platform.md: E26.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Giáo viên đã rời thấy danh sách đề được sao chép và hạn còn lại.
+  scope:
+    in:
+    - Danh sách + nút sao chép
+    out:
+    - Gia hạn
+  deliverables:
+  - Component + test
+  depends_on:
+  - WBS-EDU-BE-023
+  - WBS-EDU-UI-015
+  parallel:
+    eligible: true
+  priority: P3
+  complexity: S
+  acceptance:
+  - Có trạng thái đang tải, rỗng, lỗi (SbEmptyState, SbInlineAlert, Skeleton); chuỗi qua useT() vi + en; axe sạch; ảnh chụp
+    360 px và 1280 px đã xem (không cần 320 px, CLAUDE.md 2026-11-13)
+  test_scenarios:
+  - kind: positive
+    scenario: Sao chép một đề.
+  - kind: negative
+    scenario: 'Hết hạn: không còn nút.'
+  status: NOT_STARTED
+  notes: 'Giai đoạn 11.5 (Trung tâm và phân quyền nâng cao). Lớp: UI. Tham chiếu: E26.'
+- id: WBS-EDU-QA-005
+  package: WBS-EDU-QA-P05
+  title: 'Kiểm chứng 11.5: trung tâm đa người dùng'
+  description: 'Ma trận quyền §8 phần trung tâm có test SQL đủ; e2e các màn trung tâm. Tham chiếu docs/product/features/edu-platform.md: AC-01,
+    AC-02, AC-13, AC-15, AC-27, AC-29, AC-45, AC-47, AC-49.'
+  workstream: QA
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Ma trận quyền §8 phần trung tâm có test SQL đủ; e2e các màn trung tâm.
+  scope:
+    in:
+    - supabase/tests/edu-permissions.sql phần trung tâm
+    - e2e + a11y
+    out:
+    - Chia sẻ
+  deliverables:
+  - Test xanh
+  - pnpm gate
+  depends_on:
+  - WBS-EDU-UI-013
+  - WBS-EDU-UI-014
+  - WBS-EDU-UI-015
+  parallel:
+    eligible: true
+  priority: P2
+  complexity: M
+  acceptance:
+  - Mỗi dòng trung tâm của §8 có ca cho phép và từ chối
+  test_scenarios:
+  - kind: positive
+    scenario: Ma trận xanh.
+  - kind: negative
+    scenario: 'Một ca từ chối thiếu: QA chưa xong.'
+  status: NOT_STARTED
+  notes: 'Giai đoạn 11.5 (Trung tâm và phân quyền nâng cao). Lớp: Fullstack. Tham chiếu: AC-01, AC-02, AC-13, AC-15, AC-27,
+    AC-29, AC-45, AC-47, AC-49.'
+- id: WBS-EDU-BE-025
+  package: WBS-EDU-BE-P06
+  title: Chia sẻ đề cho người và qua link
+  description: 'Người quản lý đề chia sẻ view/take/edit/assign cho một tài khoản, hoặc link chỉ view/take; nguồn quyền theo
+    phiên bản đang xuất bản. Tham chiếu docs/product/features/edu-platform.md: E7, E25, §5.6, AC-03, AC-05, AC-06, AC-17, AC-37, AC-38.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Người quản lý đề chia sẻ view/take/edit/assign cho một tài khoản, hoặc link chỉ view/take; nguồn quyền theo phiên
+    bản đang xuất bản.
+  scope:
+    in:
+    - exam_shares, exam_share_redemptions, redeem_exam_share §5.6
+    - Nguồn share/share_link, căn cứ điều 4
+    - can_* mở rộng cho chia sẻ; giao đề được chia sẻ cần can_assign
+    out:
+    - 'Kết quả cho người chia sẻ (E7: không có)'
+  deliverables:
+  - Migration + test SQL
+  depends_on:
+  - WBS-EDU-BE-017
+  parallel:
+    eligible: true
+  priority: P2
+  complexity: M
+  acceptance:
+  - AC-05, AC-06, AC-17, AC-37, AC-38 có test
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: Chia sẻ take cho bạn, bạn làm được.
+  - kind: negative
+    scenario: 'Link mang can_edit: check từ chối.'
+  status: NOT_STARTED
+  notes: 'Giai đoạn 11.6 (Chia sẻ, lời mời và hoàn thiện). Lớp: BE. Tham chiếu: E7, E25, §5.6, AC-03, AC-05, AC-06, AC-17,
+    AC-37, AC-38.'
+- id: WBS-EDU-BE-026
+  package: WBS-EDU-BE-P06
+  title: Link mời vào lớp
+  description: 'Giáo viên tạo link mời có hạn và giới hạn số người; người đã dùng vào lại không tốn lượt. Tham chiếu docs/product/features/edu-platform.md:
+    E10, §5.4, AC-42.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Giáo viên tạo link mời có hạn và giới hạn số người; người đã dùng vào lại không tốn lượt.
+  scope:
+    in:
+    - class_invites (link), class_invite_uses, join_class_by_token
+    out:
+    - E-mail (BE-027)
+  deliverables:
+  - Migration + test SQL
+  depends_on:
+  - WBS-EDU-BE-003
+  parallel:
+    eligible: true
+  priority: P2
+  complexity: S
+  acceptance:
+  - AC-42 có test
+  - Migration mới, bảng RPC-only (RLS bật, revoke anon/authenticated), hàm security definer + search_path rỗng, revoke public
+    rồi grant tường minh; test âm trong supabase/tests/*.sql qua pnpm test:db
+  test_scenarios:
+  - kind: positive
+    scenario: Vào lớp bằng link.
+  - kind: negative
+    scenario: 'Người thứ max_uses+1: từ chối.'
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: supabase/migrations/20261114190000_edu_class_invite_links.sql, note: 'class_invites (chỉ lưu hash token; dùng chung cho e-mail ở BE-027), class_invite_uses; create_class_invite_link (1..30 ngày, max_uses người), list_class_invite_links (không lộ token), revoke_class_invite, join_class_by_token (khoá dòng invite; người cũ vào lại không tốn lượt; đầy = 53400; link lạ/hết hạn/thu hồi = P0002 như mã sai)'}
+  - {kind: test, ref: supabase/tests/class-invite-links.sql, note: 'AC-42: max_uses 2, A vào-rời-vào lại không tốn lượt, B vào, C bị từ chối, mỗi lần vào một dòng; cần tên hiển thị; giáo viên lớp không vào làm học viên; thu hồi/hết hạn; giáo viên khác không tạo/xem được'}
+  notes: 'Giao diện tạo/chia sẻ link và trang mở link chưa làm (cần mockup). Giai đoạn 11.6 (Chia sẻ, lời mời và hoàn thiện). Lớp: BE. Tham chiếu: E10, §5.4, AC-42.'
+- id: WBS-EDU-BE-027
+  package: WBS-EDU-BE-P06
+  title: Mời bằng e-mail qua Edge Function và hạn mức
+  description: 'Giáo viên mời e-mail; tài khoản có sẵn nhận lời mời trong app, chưa có thì nhận thư; cùng một câu trả lời.
+    Tham chiếu docs/product/features/edu-platform.md: E14, E20, E37, AC-14, AC-26.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Giáo viên mời e-mail; tài khoản có sẵn nhận lời mời trong app, chưa có thì nhận thư; cùng một câu trả lời.
+  scope:
+    in:
+    - Edge Function class-invite (inviteUserByEmail cho người chưa có tài khoản)
+    - invite_quota 50/ngày (app_settings), hạn mức tổng, giới hạn gửi lại
+    - Nhận lời mời (E14)
+    out:
+    - SMTP production (việc của chủ dự án)
+  deliverables:
+  - Function + migration + test
+  depends_on:
+  - WBS-EDU-BE-026
+  parallel:
+    eligible: true
+  priority: P3
+  complexity: M
+  acceptance:
+  - AC-14, AC-26 có test (fake mail)
+  - Kiểm lại hành vi inviteUserByEmail trên project thật
+  test_scenarios:
+  - kind: positive
+    scenario: Mời e-mail chưa có tài khoản, thư được gửi.
+  - kind: negative
+    scenario: 'Lời mời thứ 51: từ chối.'
+  status: PARTIAL
+  evidence:
+  - {kind: file, ref: supabase/migrations/20261125020000_create_class_email_invites.sql, note: 'invite_quota, ba hạn mức trong app_settings, take/release quota, find_invitee_by_email, create_email_invite, list_my_class_invites, accept_class_invite'}
+  - {kind: file, ref: supabase/functions/class-invite/core/service.ts, note: 'Edge Function class-invite: cùng một câu trả lời cho địa chỉ có và chưa có tài khoản, trả lại chỗ khi gửi lỗi'}
+  - {kind: test, ref: supabase/tests/sql/class-email-invites.test.sql, note: 'AC-14 (khoá theo tài khoản hoặc hash, không lưu địa chỉ), AC-26 (hạn mức, trả chỗ, admin đổi có hiệu lực ngay), nhận lời mời, gắn lời mời cho địa chỉ đã xác nhận'}
+  - {kind: test, ref: supabase/functions/class-invite/core/class-invite.test.ts, note: 'AC-14 và AC-26 phía function với thư giả: thứ tự lấy chỗ, gửi, ghi; 429/403/409; trả chỗ khi gửi lỗi'}
+  notes: 'Giai đoạn 11.6 (Chia sẻ, lời mời và hoàn thiện). Lớp: BE. Tham chiếu: E14, E20, E37, AC-14, AC-26. Production: Cần
+    SMTP riêng trên production trước khi bật. Đã làm 2026-11-25: phần cơ sở dữ liệu, Edge Function và test (cả kiểm tra đua nhau
+    trong scripts/test-db.sh). Còn thiếu (việc của chủ dự án, xem docs/runbooks/class-invite.md): deploy function, secret
+    CLASS_INVITE_ALLOWED_ORIGINS, SMTP, kiểm inviteUserByEmail trên project thật, áp migration; chưa có giao diện (màn mời e-mail
+    và hộp thư lời mời); chưa chạy deno check. Quyết định: lời mời e-mail hết hạn sau 14 ngày; hạn mức tổng hệ thống tạm 2000
+    mỗi ngày; chỗ hạn mức cũng tính cho tài khoản đã có (không gửi thư) để chống gửi tràn.'
+- id: WBS-EDU-BE-028
+  package: WBS-EDU-BE-P06
+  title: Giao riêng một số học viên (kỳ đích)
+  description: 'Giáo viên giao bài cho một số học viên; bỏ ra rồi thêm lại giữ đủ lịch sử. Tham chiếu docs/product/features/edu-platform.md:
+    E22, §5.5, AC-41.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Giáo viên giao bài cho một số học viên; bỏ ra rồi thêm lại giữ đủ lịch sử.
+  scope:
+    in:
+    - class_assignment_targets theo kỳ, scope targets trong §6.3
+    out:
+    - UI (UI-021)
+  deliverables:
+  - Migration + test SQL
+  depends_on:
+  - WBS-EDU-BE-005
+  parallel:
+    eligible: true
+  priority: P3
+  complexity: S
+  acceptance:
+  - AC-41 có test
+  test_scenarios:
+  - kind: positive
+    scenario: Giao riêng hai học viên.
+  - kind: negative
+    scenario: Học viên ngoài đích không thấy bài.
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: supabase/migrations/20261114220000_edu_assignment_targets.sql, note: 'class_assignment_targets (kỳ đích, một kỳ mở mỗi người mỗi bài); period_grants xét kỳ đích giao với kỳ thành viên; create_class_assignment nhận scope/targets; set_class_assignment_targets; lượt khi đang bị bỏ ra: removed_from_targets, sau một khoảng bị bỏ ra: targets_changed (chờ duyệt)'}
+  - {kind: test, ref: supabase/tests/assignment-targets.sql, note: 'giao hai học viên, người ngoài đích không thấy và không đăng ký được lượt, AC-41 hai kỳ đích và quyết định lượt theo kỳ, người vào lớp sau không nhận, người không còn trong lớp không thêm được, bài đã thu hồi không đổi được'}
+  - {kind: file, ref: apps/web/src/features/classes/components/decide-attempt-sheet.tsx, note: 'lý do chờ duyệt mới removed_from_targets, targets_changed (vi + en)'}
+  notes: 'Chỉ phần server; giao diện chọn học viên là UI-021. Giai đoạn 11.6 (Chia sẻ, lời mời và hoàn thiện). Lớp: BE. Tham chiếu: E22, §5.5, AC-41.'
+- id: WBS-EDU-BE-029
+  package: WBS-EDU-BE-P06
+  title: Danh sách bạn cùng lớp theo cài đặt lớp
+  description: 'Lớp bật show_student_list thì học viên thấy tên hiển thị của bạn cùng lớp. Tham chiếu docs/product/features/edu-platform.md:
+    E36, AC-25.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Lớp bật show_student_list thì học viên thấy tên hiển thị của bạn cùng lớp.
+  scope:
+    in:
+    - show_student_list, projection class_roster, can_view_class_roster
+    out:
+    - Thông tin khác ngoài tên
+  deliverables:
+  - Migration + test SQL
+  depends_on:
+  - WBS-EDU-BE-003
+  parallel:
+    eligible: true
+  priority: P3
+  complexity: S
+  acceptance:
+  - AC-25 có test
+  test_scenarios:
+  - kind: positive
+    scenario: 'Bật: học viên thấy tên.'
+  - kind: negative
+    scenario: 'Tắt: RPC từ chối.'
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: supabase/migrations/20261114233000_edu_class_roster.sql, note: 'classes.show_student_list (mặc định tắt), can_view_class_roster, list_class_roster (chỉ user_id + tên hiển thị của học viên đang trong lớp), set_class_show_student_list; payload giáo viên và list_my_classes mang cờ'}
+  - {kind: test, ref: supabase/tests/class-roster.sql, note: 'AC-25: tắt thì học viên bị từ chối, bật thì chỉ nhận tên, tắt lại bị từ chối; người đã rời lớp không nhận; giáo viên khác lớp và học viên không bật được'}
+  notes: 'Chỉ phần server; công tắc và màn hình là UI-019. Giai đoạn 11.6 (Chia sẻ, lời mời và hoàn thiện). Lớp: BE. Tham chiếu: E36, AC-25.'
+- id: WBS-EDU-BE-030
+  package: WBS-EDU-BE-P06
+  title: 'Dùng ngân hàng câu hỏi hệ thống: cờ cho phép và sao chép'
+  description: 'Admin đánh dấu nhóm hệ thống cho phép tái sử dụng; giáo viên sao chép vào kho mình. Tham chiếu docs/product/features/edu-platform.md:
+    E33, QB-02, AC-22.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Admin đánh dấu nhóm hệ thống cho phép tái sử dụng; giáo viên sao chép vào kho mình.
+  scope:
+    in:
+    - reusable_by_teachers, can_view/can_clone_question_group
+    - RPC sao chép kèm đáp án, media được phép
+    out:
+    - Sửa bản gốc
+  deliverables:
+  - Migration + test SQL
+  - Công tắc trong màn câu hỏi admin
+  depends_on:
+  - WBS-EDU-BE-011
+  parallel:
+    eligible: true
+  priority: P2
+  complexity: M
+  acceptance:
+  - AC-22 có test
+  test_scenarios:
+  - kind: positive
+    scenario: Sao chép nhóm được phép.
+  - kind: negative
+    scenario: 'Nhóm approved không có cờ: không thấy.'
+  status: DEFERRED
+  evidence:
+  - {kind: file, ref: supabase/migrations/20261114200000_edu_reusable_system_groups.sql, note: 'editor_set_group_reusable (chỉ nhóm hệ thống, audit), my_list_reusable_groups (giáo viên, chỉ nhóm có cờ và câu approved, không đáp án), my_clone_system_group (nhóm, câu approved, lựa chọn, đáp án, lời giải; cloned_from; media hệ thống giữ tham chiếu)'}
+  notes: 'Thay bởi soạn đề trong đề (chủ dự án 2026-11-15, docs/product/features/2026-11-15-exam-authoring-simple-design.md, TPK-AUT-01..04): ngân hàng câu hỏi bị gỡ, RPC và màn của task này bị xoá ở 20261116010000_exam_authoring_simple.sql; nhóm câu thuộc một đề nên không còn ngân hàng để dùng chung. Ghi chú cũ: Giao diện giáo viên chọn và sao chép nhóm hệ thống (trong ngân hàng câu hỏi /teach) chưa làm. Giai đoạn 11.6 (Chia sẻ, lời mời và hoàn thiện). Lớp: BE. Tham chiếu: E33, QB-02, AC-22.'
+- id: WBS-EDU-BE-031
+  package: WBS-EDU-BE-P06
+  title: Copy-on-write khi sửa nhóm trong ngữ cảnh đề
+  description: 'Sửa nhóm đang dùng ở đề khác từ trong một đề tạo bản sao cho đề đó, trong một transaction. Tham chiếu docs/product/features/edu-platform.md:
+    E34, QB-03, QB-04, AC-23, AC-33.'
+  workstream: BACKEND
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Sửa nhóm đang dùng ở đề khác từ trong một đề tạo bản sao cho đề đó, trong một transaction.
+  scope:
+    in:
+    - RPC save_exam_group + can_edit_exam_group (QB-03)
+    - Sửa nhóm gốc chỉ qua ngân hàng (QB-04)
+    out:
+    - 'UI riêng: dùng màn soạn có sẵn'
+  deliverables:
+  - Migration + test SQL
+  depends_on:
+  - WBS-EDU-BE-025
+  - WBS-EDU-BE-012
+  parallel:
+    eligible: true
+  priority: P2
+  complexity: M
+  acceptance:
+  - AC-23, AC-33 có test
+  test_scenarios:
+  - kind: positive
+    scenario: 'Người có share edit sửa nhóm dùng chung: đề kia không đổi.'
+  - kind: negative
+    scenario: 'Gọi RPC sửa nhóm gốc qua share: từ chối.'
+  status: NOT_STARTED
+  notes: 'Giai đoạn 11.6 (Chia sẻ, lời mời và hoàn thiện). Lớp: BE. Tham chiếu: E34, QB-03, QB-04, AC-23, AC-33.'
+- id: WBS-EDU-DATA-005
+  package: WBS-EDU-DATA-P06
+  title: Lớp đọc/ghi chia sẻ và lời mời qua RPC phía client
+  description: 'Reader/writer cho chia sẻ đề, nhận link chia sẻ, link mời lớp và lời mời chờ. Tham chiếu docs/product/features/edu-platform.md:
+    E10, E14, E25.'
+  workstream: DATA
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Reader/writer cho chia sẻ đề, nhận link chia sẻ, link mời lớp và lời mời chờ.
+  scope:
+    in:
+    - data/*.ts, parse Zod, lỗi có kiểu (hết hạn, thu hồi, hết lượt)
+    out:
+    - Mời e-mail (thêm khi có BE-027)
+  deliverables:
+  - Data module + test
+  depends_on:
+  - WBS-EDU-BE-025
+  - WBS-EDU-BE-026
+  parallel:
+    eligible: true
+  priority: P2
+  complexity: S
+  acceptance:
+  - Test unit cho từng RPC
+  test_scenarios:
+  - kind: positive
+    scenario: Nhận link chia sẻ hợp lệ.
+  - kind: negative
+    scenario: 'Link hết hạn: lỗi Expired có kiểu.'
+  status: PARTIAL
+  evidence:
+  - {kind: file, ref: apps/web/src/features/classes/data/invite-rpc.ts, note: 'createInviteLink, listInviteLinks, revokeInviteLink, joinClassByToken (53400 = full), inviteIsLive, inviteUrl'}
+  - {kind: test, ref: apps/web/src/features/classes/data/invite-rpc.test.ts, note: 'tham số RPC, token chỉ có khi tạo, full/no-class, link còn dùng'}
+  notes: 'Phần lời mời bằng link đã xong. Còn thiếu: chia sẻ đề (chờ BE-025) và lời mời e-mail (BE-027). Giai đoạn 11.6 (Chia sẻ, lời mời và hoàn thiện). Lớp: Fullstack. Tham chiếu: E10, E14, E25.'
+- id: WBS-EDU-SYN-003
+  package: WBS-EDU-SYN-P06
+  title: Đồng bộ dữ liệu lớp xuống máy (class_data)
+  description: 'Học viên xem lớp và bài được giao khi không có mạng (OFFLINE_SYNC D1). Tham chiếu docs/product/features/edu-platform.md: E27,
+    §9, OFFLINE_SYNC D1.'
+  workstream: SYNC
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Học viên xem lớp và bài được giao khi không có mạng (OFFLINE_SYNC D1).
+  scope:
+    in:
+    - 'Luồng class_data §9: classes, class_assignments của lớp mình, dòng class_members của mình, roster khi bật'
+    - schema.ts + parity
+    - Màn học viên đọc từ máy
+    out:
+    - Màn quản lý giáo viên (vẫn RPC)
+  deliverables:
+  - sync-rules, schema, test
+  depends_on:
+  - WBS-EDU-SYN-002
+  - WBS-EDU-BE-009
+  parallel:
+    eligible: true
+  priority: P2
+  complexity: M
+  acceptance:
+  - Offline vẫn thấy bài được giao đã đồng bộ
+  - 'Rời lớp: dữ liệu lớp rời khỏi máy ở lần đồng bộ sau'
+  test_scenarios:
+  - kind: positive
+    scenario: Mất mạng vẫn thấy bài được giao.
+  - kind: negative
+    scenario: Lớp đã rời không còn trên máy sau đồng bộ.
+  status: NOT_STARTED
+  notes: 'Giai đoạn 11.6 (Chia sẻ, lời mời và hoàn thiện). Lớp: Infrastructure. Tham chiếu: E27, §9, OFFLINE_SYNC D1.'
+- id: WBS-EDU-UI-017
+  package: WBS-EDU-UI-P06
+  title: Chia sẻ đề và nhận link chia sẻ
+  description: 'Người quản lý đề chia sẻ cho một tài khoản hoặc tạo link; người nhận mở link, đăng nhập rồi nhận quyền. Tham
+    chiếu docs/product/features/edu-platform.md: E7, E25, AC-17, AC-37.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Người quản lý đề chia sẻ cho một tài khoản hoặc tạo link; người nhận mở link, đăng nhập rồi nhận quyền.
+  scope:
+    in:
+    - Dialog chia sẻ (quyền, hạn, thu hồi)
+    - Route nhận link /share/$token qua đăng nhập với next
+    out:
+    - Kết quả cho người chia sẻ
+  deliverables:
+  - Components, route, test
+  depends_on:
+  - WBS-EDU-DATA-005
+  - WBS-EDU-UI-009
+  parallel:
+    eligible: true
+  priority: P2
+  complexity: M
+  acceptance:
+  - 'Màn mới theo quy trình "Thiết kế UI: khám phá bố cục trước" (CLAUDE.md): lucian-uxui vẽ mockup 360 px, impeccable audit,
+    chủ dự án duyệt trước khi code; gọn trên điện thoại (AGENTS.md)'
+  - Có trạng thái đang tải, rỗng, lỗi (SbEmptyState, SbInlineAlert, Skeleton); chuỗi qua useT() vi + en; axe sạch; ảnh chụp
+    360 px và 1280 px đã xem (không cần 320 px, CLAUDE.md 2026-11-13)
+  test_scenarios:
+  - kind: positive
+    scenario: Mở link, nhận quyền, làm bài.
+  - kind: negative
+    scenario: 'Link hết hạn: báo rõ, không nhận quyền.'
+  status: NOT_STARTED
+  notes: 'Giai đoạn 11.6 (Chia sẻ, lời mời và hoàn thiện). Lớp: UI. Tham chiếu: E7, E25, AC-17, AC-37.'
+- id: WBS-EDU-UI-018
+  package: WBS-EDU-UI-P06
+  title: Link mời và mời e-mail, hộp lời mời
+  description: 'Giáo viên tạo link mời, mời e-mail; học viên thấy và nhận lời mời trong app. Tham chiếu docs/product/features/edu-platform.md:
+    E10, E14.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Giáo viên tạo link mời, mời e-mail; học viên thấy và nhận lời mời trong app.
+  scope:
+    in:
+    - Quản lý link (hạn, số người, thu hồi)
+    - Form mời e-mail (sau BE-027)
+    - Hộp lời mời của học viên
+    out:
+    - SMTP
+  deliverables:
+  - Components + test
+  depends_on:
+  - WBS-EDU-DATA-005
+  - WBS-EDU-UI-003
+  soft_depends_on:
+  - WBS-EDU-BE-027
+  parallel:
+    eligible: true
+  priority: P2
+  complexity: M
+  acceptance:
+  - 'Màn mới theo quy trình "Thiết kế UI: khám phá bố cục trước" (CLAUDE.md): lucian-uxui vẽ mockup 360 px, impeccable audit,
+    chủ dự án duyệt trước khi code; gọn trên điện thoại (AGENTS.md)'
+  - Có trạng thái đang tải, rỗng, lỗi (SbEmptyState, SbInlineAlert, Skeleton); chuỗi qua useT() vi + en; axe sạch; ảnh chụp
+    360 px và 1280 px đã xem (không cần 320 px, CLAUDE.md 2026-11-13)
+  test_scenarios:
+  - kind: positive
+    scenario: Học viên mở link vào lớp.
+  - kind: negative
+    scenario: 'Link thu hồi: báo rõ.'
+  status: PARTIAL
+  evidence:
+  - {kind: file, ref: apps/web/src/features/classes/components/invite-links-sheet.tsx, note: 'sheet Link mời từ menu ⋮ (mockup i1): link còn dùng, thu hồi, link mới 1/7/30 ngày và tối đa không giới hạn/10/30 người, tạo và sao chép'}
+  - {kind: file, ref: apps/web/src/features/classes/screens/join-by-link-screen.tsx, note: '/join/$token: hỏi tên khi chưa có, vào lớp, link không dùng được và link đủ người'}
+  - {kind: test, ref: apps/web/e2e/classes.spec.ts, note: 'tạo (p_days 30, p_max_uses 10), sao chép, thu hồi; học viên đặt tên rồi vào lớp, link đủ người và link chết; axe sạch sheet và trang vào lớp'}
+  notes: 'Phần link mời đã xong (mockup i1, chủ dự án 2026-11-15; ảnh 360/1280 px đã xem). Còn thiếu: mời bằng e-mail và hộp lời mời (chờ BE-027). Giai đoạn 11.6 (Chia sẻ, lời mời và hoàn thiện). Lớp: UI. Tham chiếu: E10, E14.'
+- id: WBS-EDU-UI-019
+  package: WBS-EDU-UI-P06
+  title: Công tắc danh sách lớp và màn bạn cùng lớp
+  description: 'Giáo viên bật danh sách; học viên thấy tên bạn cùng lớp. Tham chiếu docs/product/features/edu-platform.md: E36.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Giáo viên bật danh sách; học viên thấy tên bạn cùng lớp.
+  scope:
+    in:
+    - Công tắc trong cài đặt lớp
+    - Danh sách tên ở trang lớp của học viên
+    out:
+    - Hồ sơ người dùng
+  deliverables:
+  - Components + test
+  depends_on:
+  - WBS-EDU-BE-029
+  - WBS-EDU-UI-003
+  - WBS-EDU-UI-004
+  parallel:
+    eligible: true
+  priority: P3
+  complexity: S
+  acceptance:
+  - Có trạng thái đang tải, rỗng, lỗi (SbEmptyState, SbInlineAlert, Skeleton); chuỗi qua useT() vi + en; axe sạch; ảnh chụp
+    360 px và 1280 px đã xem (không cần 320 px, CLAUDE.md 2026-11-13)
+  test_scenarios:
+  - kind: positive
+    scenario: Bật công tắc, học viên thấy tên.
+  - kind: negative
+    scenario: 'Tắt: không có mục.'
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: apps/web/src/features/classes/screens/class-detail-screen.tsx, note: 'thẻ công tắc Học viên thấy danh sách lớp (Switch, Lucian #023) trên danh sách học viên, gọi set_class_show_student_list'}
+  - {kind: file, ref: apps/web/src/features/classes/ui/my-class-view.tsx, note: 'Bạn cùng lớp (n) trên trang lớp của học viên khi cờ bật: chỉ tên, 4 người đầu rồi Xem cả n; bị tắt giữa chừng thì ẩn'}
+  - {kind: test, ref: apps/web/e2e/classes.spec.ts, note: 'giáo viên bật công tắc; học viên thấy tên khi bật, không thấy mục khi tắt; axe sạch trang lớp của học viên có mục bạn cùng lớp'}
+  - {kind: test, ref: apps/web/src/features/classes/data/class-rpc.test.ts, note: 'setShowStudentList, listClassRoster (not-allowed khi tắt)'}
+  notes: 'Mockup t1 (hướng A) và r3/r4 do chủ dự án chọn 2026-11-14; ảnh 360 và 1280 px đã xem. Giai đoạn 11.6 (Chia sẻ, lời mời và hoàn thiện). Lớp: UI. Tham chiếu: E36.'
+- id: WBS-EDU-UI-020
+  package: WBS-EDU-UI-P06
+  title: Duyệt và sao chép câu hỏi hệ thống trong soạn đề
+  description: 'Giáo viên tìm nhóm câu hỏi hệ thống được phép và sao chép vào kho mình. Tham chiếu docs/product/features/edu-platform.md: E33.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Giáo viên tìm nhóm câu hỏi hệ thống được phép và sao chép vào kho mình.
+  scope:
+    in:
+    - Tab hoặc dialog duyệt, lọc theo kỹ năng
+    - Nút sao chép
+    out:
+    - Sửa bản gốc
+  deliverables:
+  - Components + test
+  depends_on:
+  - WBS-EDU-BE-030
+  - WBS-EDU-UI-010
+  parallel:
+    eligible: true
+  priority: P2
+  complexity: M
+  acceptance:
+  - Có trạng thái đang tải, rỗng, lỗi (SbEmptyState, SbInlineAlert, Skeleton); chuỗi qua useT() vi + en; axe sạch; ảnh chụp
+    360 px và 1280 px đã xem (không cần 320 px, CLAUDE.md 2026-11-13)
+  test_scenarios:
+  - kind: positive
+    scenario: Sao chép một nhóm Đọc.
+  - kind: negative
+    scenario: 'Không có nhóm được phép: trạng thái rỗng.'
+  status: DEFERRED
+  evidence:
+  - {kind: test, ref: apps/web/e2e/classes.spec.ts, note: 'sao chép từ trang ngân hàng chung (my_clone_system_group, Mở bản sao), Nghe rỗng; từ màn soạn đề tab Ngân hàng chung gắn bản sao copy-s2; axe sạch cả hai'}
+  notes: 'Thay bởi soạn đề trong đề (chủ dự án 2026-11-15, docs/product/features/2026-11-15-exam-authoring-simple-design.md, TPK-AUT-01..04): ngân hàng câu hỏi bị gỡ, RPC và màn của task này bị xoá ở 20261116010000_exam_authoring_simple.sql; nhóm câu thuộc một đề nên không còn ngân hàng để dùng chung. Ghi chú cũ: Hướng "cả hai" do chủ dự án chọn (mockup v1a/v1/v2). Ảnh 360 và 1280 px đã xem; sửa dòng phụ bị cắt và bỏ "đã duyệt" ở tab chung trước khi merge. Giai đoạn 11.6 (Chia sẻ, lời mời và hoàn thiện). Lớp: UI. Tham chiếu: E33.'
+- id: WBS-EDU-UI-021
+  package: WBS-EDU-UI-P06
+  title: Chọn học viên đích khi giao bài
+  description: 'Form giao bài cho chọn một số học viên thay vì cả lớp. Tham chiếu docs/product/features/edu-platform.md: E22.'
+  workstream: UI
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Form giao bài cho chọn một số học viên thay vì cả lớp.
+  scope:
+    in:
+    - Chọn nhiều học viên, thêm/bỏ đích sau khi giao
+    out:
+    - Nhóm học viên
+  deliverables:
+  - Component + test
+  depends_on:
+  - WBS-EDU-BE-028
+  - WBS-EDU-UI-005
+  parallel:
+    eligible: true
+  priority: P3
+  complexity: S
+  acceptance:
+  - Có trạng thái đang tải, rỗng, lỗi (SbEmptyState, SbInlineAlert, Skeleton); chuỗi qua useT() vi + en; axe sạch; ảnh chụp
+    360 px và 1280 px đã xem (không cần 320 px, CLAUDE.md 2026-11-13)
+  test_scenarios:
+  - kind: positive
+    scenario: Giao cho hai học viên.
+  - kind: negative
+    scenario: 'Không chọn ai: không giao được.'
+  status: VERIFIED_DONE
+  evidence:
+  - {kind: file, ref: apps/web/src/features/classes/components/assign-exam-sheet.tsx, note: 'bước 2: Giao cho Cả lớp · Một số học viên, danh sách tick ngay bên dưới (TargetPicker, Checkbox Lucian #014), nút Giao cho n học viên khoá khi chưa chọn, hàng nút dính đáy'}
+  - {kind: file, ref: apps/web/src/features/classes/components/edit-targets-sheet.tsx, note: 'menu Đổi học viên được giao của trang kết quả gọi set_class_assignment_targets'}
+  - {kind: test, ref: apps/web/e2e/classes.spec.ts, note: 'giao cho 1 học viên (p_settings scope/targets), hàng ghi 1 học viên, đổi thành 2 học viên từ menu; axe sạch sheet có danh sách'}
+  - {kind: test, ref: apps/web/src/features/classes/data/assignment-rpc.test.ts, note: 'createClassAssignment với targets, setAssignmentTargets'}
+  notes: 'Mockup t1 (hướng A) và r3/r4 do chủ dự án chọn 2026-11-14; ảnh 360 và 1280 px đã xem. Giai đoạn 11.6 (Chia sẻ, lời mời và hoàn thiện). Lớp: UI. Tham chiếu: E22.'
+- id: WBS-EDU-QA-006
+  package: WBS-EDU-QA-P06
+  title: 'Kiểm chứng 11.6: chia sẻ, lời mời, hoàn thiện'
+  description: 'Phần còn lại của ma trận §8 và các AC chia sẻ/mời có test; e2e các màn mới. Tham chiếu docs/product/features/edu-platform.md:
+    AC-05, AC-06, AC-14, AC-17, AC-22, AC-23, AC-25, AC-26, AC-33, AC-37, AC-38, AC-41, AC-42, AC-44, AC-48.'
+  workstream: QA
+  features: []
+  trace:
+    specs:
+    - docs/product/features/edu-platform.md
+  objective: Phần còn lại của ma trận §8 và các AC chia sẻ/mời có test; e2e các màn mới.
+  scope:
+    in:
+    - edu-permissions.sql phần chia sẻ/mời
+    - e2e + a11y
+    out:
+    - Ngoài phạm vi EDU
+  deliverables:
+  - Test xanh, pnpm gate
+  depends_on:
+  - WBS-EDU-UI-017
+  - WBS-EDU-UI-018
+  - WBS-EDU-BE-031
+  - WBS-EDU-SYN-003
+  parallel:
+    eligible: true
+  priority: P2
+  complexity: M
+  acceptance:
+  - Mỗi AC còn lại trong §12 có bằng chứng hoặc lý do
+  test_scenarios:
+  - kind: positive
+    scenario: Ma trận xanh.
+  - kind: negative
+    scenario: 'AC thiếu bằng chứng: QA chưa xong.'
+  status: NOT_STARTED
+  notes: 'Giai đoạn 11.6 (Chia sẻ, lời mời và hoàn thiện). Lớp: Fullstack. Tham chiếu: AC-05, AC-06, AC-14, AC-17, AC-22,
+    AC-23, AC-25, AC-26, AC-33, AC-37, AC-38, AC-41, AC-42, AC-44, AC-48.'

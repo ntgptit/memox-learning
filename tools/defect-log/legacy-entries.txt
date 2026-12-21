@@ -1,0 +1,2 @@
+# Entries that predate the v2 analysis (direct cause, why-chain, pattern, regression check, similar-places check).
+# Shrink only: when an entry gets the v2 analysis, remove its id (python3 -m defect_log legacy --shrink). New entries must be v2.

@@ -1,0 +1,447 @@
+book_id: korean-general-book-6
+style_bible: ../style-bible-book-6.md
+cast:
+  cast-tuan:
+    name: Tuan
+    role: Vietnamese male graduate student (age 26)
+    visual_dna: >-
+      Age 26 Vietnamese young man with a smooth unlined adult face and adult proportions, long rectangular
+      face with high cheekbones, calm hooded eyes, straight nose with a low bridge, thin lips, medium tan skin
+      tone, short black hair with a neat side part, thin black rectangular glasses, wearing a dusty lavender
+      (#A988BF) knit polo and charcoal chinos. Never childlike.
+  cast-diem:
+    name: Diem
+    role: Vietnamese female graduate student (age 25)
+    visual_dna: >-
+      Age 25 Vietnamese young adult woman with clearly adult facial structure and adult body proportions,
+      heart-shaped face with a pointed chin, large almond double-eyelid eyes, small straight nose, full lips,
+      warm golden skin tone, long straight black hair in a low bun, no glasses, wearing a sea teal (#79C5D3)
+      blouse with a cream cardigan. Never childlike.
+  cast-huong:
+    name: Huong
+    role: Vietnamese female student (age 24)
+    visual_dna: >-
+      Age 24 Vietnamese young adult woman with clearly adult facial structure and adult body proportions,
+      slender neck, oval face with soft round cheekbones, gentle smiling eyes, rounded nose, light tan skin
+      tone, shoulder-length black hair with a side-swept fringe, no glasses, wearing a banana-leaf green
+      (#B0CB60) cardigan over a white tee. Never childlike, never a school uniform.
+  cast-hoa:
+    name: Hoa
+    role: Vietnamese female student (age 26)
+    visual_dna: >-
+      Age 26 Vietnamese woman with adult proportions, narrow long face, upturned eyes, slim high nose, thin
+      brows, fair warm skin tone, wavy chin-length bob, round tortoise-shell glasses, wearing a periwinkle
+      (#AEB4D8) shirt dress.
+  cast-hien:
+    name: Hien
+    role: Vietnamese female student (age 23)
+    visual_dna: >-
+      Age 23 Vietnamese woman with a mature adult face, defined cheekbones and a slim neck, adult body
+      proportions, clearly Southeast Asian Vietnamese features, soft square face with a clear adult jaw, narrow dark
+      almond eyes, short straight nose, light golden-tan skin tone, high black ponytail, no glasses, wearing a soft lime (#C6DE84) sweater over a white collar. Never childlike.
+  cast-yujin:
+    name: Yujin
+    role: Korean female friend (age 25)
+    visual_dna: >-
+      Age 25 Korean young adult woman with clearly adult facial structure and adult body proportions,
+      V-line oval face, monolid eyes, small high nose, fair rosy skin tone, long straight black hair with a
+      centre part, no glasses, wearing a cream trench coat over a dusty lavender (#A988BF) top. Never
+      childlike.
+  cast-jihoon:
+    name: Jihoon
+    role: Korean male friend (age 26)
+    visual_dna: >-
+      Age 26 Korean man with adult proportions, strong square face with a wide jaw, crescent eye-smile, wide
+      straight nose, thick arched brows, light beige skin tone, short textured black hair, no glasses,
+      wearing a sea teal (#79C5D3) field jacket over a white tee.
+  cast-jeongu:
+    name: Jeongu
+    role: Korean male friend (age 27)
+    visual_dna: >-
+      Age 27 Korean man with a smooth adult face, long oval face, narrow double-lid eyes, high nose bridge,
+      low straight brows, medium beige skin tone, swept-back black hair, thin silver round glasses, wearing a
+      charcoal blazer over a banana-leaf green (#B0CB60) knit.
+  cast-jiwon:
+    name: Jiwon
+    role: Korean female friend (age 24)
+    visual_dna: >-
+      Age 24 Korean young adult woman with clearly adult facial structure and adult body proportions,
+      round-oval face with defined cheekbones, inner double-lid eyes, short straight nose, warm beige skin
+      tone, chin-length layered bob with a fringe swept aside, no glasses, wearing a periwinkle (#AEB4D8)
+      hoodie. Never childlike.
+  cast-minjun:
+    name: Minjun
+    role: Korean male friend (age 25)
+    visual_dna: >-
+      Age 25 Korean young adult man with clearly adult facial structure and adult proportions, lean face with
+      a pointed chin, monolid eyes, narrow nose, straight brows, fair skin tone, black two-block haircut, no
+      glasses, wearing a soft lime (#C6DE84) overshirt over a grey tee. Never childlike.
+  cast-subin:
+    name: Subin
+    role: Korean female friend (age 24)
+    visual_dna: >-
+      Age 24 Korean young adult woman with clearly adult facial structure and adult body proportions,
+      diamond face with high cheekbones, upturned monolid eyes, slim nose, light skin tone, long dark-brown
+      hair in loose waves with a half-up tie, no glasses, wearing a sea teal (#79C5D3) cardigan over a cream
+      dress. Never childlike.
+batches:
+  batch_b6_anchor:
+  - slot_key: b6-cast-master-sheet-vn
+    width: 1536
+    height: 1024
+    max_kb: 240
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-tuan
+    - cast-diem
+    - cast-huong
+    - cast-hoa
+    - cast-hien
+    pages_reused: []
+    prompt: >-
+      Clean studio character reference sheet showing five small chest-up bust portraits in two rows, three
+      on the top row and two centred on the bottom row, the whole group occupying only the middle 75 percent
+      of the width and height and surrounded by a wide plain ivory border, so that no head, hair or shoulder
+      touches any edge; each portrait fully inside the frame, nothing cropped, on a seamless warm ivory studio
+      paper backdrop (#FFFDF9). Top row left to right: Tuan (age 26 man, long rectangular face, black
+      rectangular glasses, lavender polo), Diem (age 25 woman, heart face, low bun, teal blouse), Huong (age
+      24 woman, side-swept fringe, green cardigan); bottom row left to right: Hoa (age 26 woman, narrow long
+      face, wavy bob, round tortoise-shell glasses, periwinkle shirt dress), Hien (age 23 woman, soft square
+      face, high ponytail, lime sweater). All five are Vietnamese adults. CRITICAL: every character MUST have
+      an unmistakably different face shape, eye shape, nose, brow, skin undertone and age, zero cloned faces,
+      unified only by the warm matte clay-vinyl 2.5D medium and soft top-left daylight, zero borders, zero
+      dividers, and no nameplates anywhere.
+  - slot_key: b6-cast-master-sheet-kr
+    width: 1536
+    height: 1024
+    max_kb: 240
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-yujin
+    - cast-jihoon
+    - cast-jeongu
+    - cast-jiwon
+    - cast-minjun
+    - cast-subin
+    pages_reused: []
+    prompt: >-
+      Clean studio character reference sheet showing six small chest-up bust portraits in two rows of three,
+      the whole group occupying only the middle 75 percent of the width and height and surrounded by a wide
+      plain ivory border, so that no head, hair or shoulder touches any edge; each portrait fully inside the
+      frame, nothing cropped, on a seamless warm ivory studio paper backdrop (#FFFDF9). Top row left to right:
+      Yujin (age 25 woman, long straight centre-parted hair, cream trench coat), Jihoon (age 26 man, strong
+      square jaw, crescent eye-smile, teal field jacket), Jeongu (age 27 man, swept-back hair, thin silver
+      round glasses, charcoal blazer); bottom row left to right: Jiwon (age 24 woman, layered bob, periwinkle
+      hoodie), Minjun (age 25 man, lean face, two-block haircut, lime overshirt), Subin (age 24 woman, long
+      wavy half-up hair, teal cardigan). All six are Korean adults with East Asian features. CRITICAL: every
+      character MUST have an unmistakably different face shape, eye shape, nose, brow, skin undertone and age,
+      zero cloned faces, unified only by the warm matte clay-vinyl 2.5D medium and soft top-left daylight,
+      zero borders, zero dividers, and no nameplates anywhere.
+  batch_b6_cast_vn:
+  - slot_key: b6-cast-tuan
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-tuan
+    pages_reused: []
+    prompt: &portrait >-
+      Centered chest-up three-quarter bust portrait smiling warmly toward the viewer on a clean seamless warm
+      ivory studio backdrop (#FFFDF9), soft studio daylight from top-left, no props. Medium framing with the
+      whole head, both shoulders and upper chest visible, the figure occupying the central 60 percent of the
+      width, clear empty space above the hair and on both sides.
+  - slot_key: b6-cast-diem
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-diem
+    pages_reused: []
+    prompt: *portrait
+  - slot_key: b6-cast-huong
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-huong
+    pages_reused: []
+    prompt: *portrait
+  - slot_key: b6-cast-hoa
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-hoa
+    pages_reused: []
+    prompt: *portrait
+  - slot_key: b6-cast-hien
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-hien
+    pages_reused: []
+    prompt: *portrait
+  batch_b6_cast_kr:
+  - slot_key: b6-cast-yujin
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-yujin
+    pages_reused: []
+    prompt: *portrait
+  - slot_key: b6-cast-jihoon
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-jihoon
+    pages_reused: []
+    prompt: *portrait
+  - slot_key: b6-cast-jeongu
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-jeongu
+    pages_reused: []
+    prompt: *portrait
+  - slot_key: b6-cast-jiwon
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-jiwon
+    pages_reused: []
+    prompt: *portrait
+  - slot_key: b6-cast-minjun
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-minjun
+    pages_reused: []
+    prompt: *portrait
+  - slot_key: b6-cast-subin
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-subin
+    pages_reused: []
+    prompt: *portrait
+  batch_b6_cover:
+  - slot_key: b6-cover-book-6
+    width: 600
+    height: 840
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      Upright portrait editorial illustration for an advanced Korean language textbook cover. Soft gradient
+      backdrop flowing from periwinkle and dusty lavender (#A988BF) at the top through pale aqua (#96D2D2)
+      into a soft lime (#C6DE84) glow at the bottom, with a gentle sea teal (#79C5D3) crescent moon in the
+      upper right. A charming miniature 2.5D matte-clay diorama floats in the lower-middle: a small stone
+      pagoda beside a modern glass tower, a globe, a stack of closed blank books, a stethoscope, a tiny green
+      mountain with a winding trail and a smartphone with a blank screen, all with soft rounded forms and warm
+      top-left daylight. No people. Leave clean open breathing room in the upper third. Completely blank
+      surfaces everywhere.
+  batch_b6_shared:
+  - slot_key: b6-news-press-conference
+    width: 1024
+    height: 768
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A press conference hall: a Korean spokesperson, a woman about 45 with a smooth adult face, short black
+      hair and a navy suit, speaks at a plain wooden podium with two microphones, a completely blank pale
+      backdrop panel behind her, a row of adult reporters, men and women aged 25 to 45 in jackets and
+      shirts, seen from behind at adult height with cameras and notebooks in the foreground, no backpacks. Generic unnamed people with East Asian features, nobody resembling a real public figure,
+      no cast outfits. Full-frame scene running off all four edges, no inset frame.
+  - slot_key: b6-news-tv-studio
+    width: 1024
+    height: 768
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A television news studio: a Korean news anchor, a man about 40 with a smooth adult face, East Asian
+      features, short black hair and a charcoal suit, sits at a curved desk facing the camera, a large
+      completely blank glowing panel behind him, studio lights and a camera on the side. Generic unnamed
+      person, no cast outfit. This is a full-frame scene, not a diorama: it runs off all four edges of the image, with no cream backdrop, no white brush edge, no paper margin and no inset frame.
+  - slot_key: b6-news-crowd-square
+    width: 1024
+    height: 768
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A large peaceful crowd of adults of different ages gathered in a wide city square in the evening,
+      seen from a slight height, many holding completely blank pale placards and small candles, tall office
+      buildings around. Generic small figures with no identifiable faces. Full-frame scene running off all
+      four edges, no inset frame.
+  - slot_key: b6-news-international-conference
+    width: 1024
+    height: 768
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      An international conference: delegates of different ethnicities, men and women aged 40 to 60 in formal
+      suits, sit around a large round table with microphones, water glasses and blank folders, under a
+      bright domed hall, a plain blank panel on the wall. No flags. Generic unnamed people, nobody resembling a
+      real politician. Full-frame scene, no inset frame.
+  - slot_key: b6-heritage-palace-hall
+    width: 1024
+    height: 768
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A grand traditional Korean palace throne hall with a double curved tiled roof, red pillars and painted
+      green and red eaves, standing on a stone terrace above a wide stone-paved courtyard, mountains behind
+      under a clear sky. No people, no hanging plaques. A generic palace, not a copy of a real building. This is a full-frame scene, not a diorama: it runs off all four edges of the image, with no cream backdrop, no white brush edge, no paper margin and no inset frame.
+  - slot_key: b6-heritage-temple-pagoda
+    width: 1024
+    height: 768
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      An old Korean mountain Buddhist temple courtyard with a weathered stone pagoda in front of a wooden
+      main hall with painted eaves, maple trees with autumn leaves and misty mountains behind. No people, no
+      hanging plaques. A generic temple, not a copy of a real one. The stone courtyard and trees fill the
+      foreground to the bottom edge. This is a full-frame scene, not a diorama: it runs off all four edges of the image, with no cream backdrop, no white brush edge, no paper margin and no inset frame.
+  - slot_key: b6-heritage-king-scholars
+    width: 1024
+    height: 768
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      Soft matte clay-vinyl 2.5D figures and props, not a painting: a generic Joseon-era royal study room: a
+      Korean king, a calm man about 40 with East Asian features in a
+      red royal robe and a black winged hat, sits in the centre of the image, fully visible and well away from
+      the edges, behind a low desk discussing with three adult scholars, men
+      aged 35 to 55 with mature faces, moustaches and short beards, in blue and green robes with black gauze
+      hats, open books with completely blank pages, brush stands and paper
+      scrolls left blank. Fictional, non-identifiable figures, no likeness of any real king. Nobody is a child or a
+      teenager. This is a full-frame scene, not a diorama: it runs off all four edges of the image, with no cream backdrop, no white brush edge, no paper margin and no inset frame.
+  - slot_key: b6-med-elder-care
+    width: 1024
+    height: 768
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A warm care-home living room: a Korean caregiver, a woman about 30 with a smooth adult face, East Asian
+      features and a plain mint uniform, helps a Korean grandmother about 80 with grey hair and natural
+      wrinkles walk with a cane toward an armchair, a window with plants and soft daylight. Generic unnamed
+      people, no cast outfits. Full-frame scene, no inset frame.
+  - slot_key: b6-med-health-checkup
+    width: 1024
+    height: 768
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A bright clinic consultation room: a Korean doctor, a man about 45 with a smooth adult face, East Asian
+      features, short black hair and a white coat, listens with a stethoscope to the chest of a Korean
+      patient, a woman about 55 with short dark hair streaked with a little grey, both seated, a blank
+      monitor on the desk. Generic unnamed people. Full-frame scene, no inset frame.
+  - slot_key: b6-econ-online-shopping
+    width: 1024
+    height: 768
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A cosy apartment entrance with several plain cardboard delivery boxes without markings stacked by the
+      door, an open laptop on a small table whose screen is a completely blank soft panel, a smartphone
+      lying beside it with a blank screen and a paper bag. No people. Full-frame scene, no inset frame.
+  - slot_key: b6-econ-office-team
+    width: 1024
+    height: 768
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A modern open-plan Korean office: a small team of four adults aged 28 to 45 with smooth adult faces and
+      East Asian features, two men and two women in business-casual clothes, gathered around a desk looking at
+      a laptop with a blank screen and blank papers, glass walls and plants behind. Generic unnamed people, no
+      cast outfits. Full-frame scene, no inset frame.
+  - slot_key: b6-nature-stadium
+    width: 1024
+    height: 768
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A large football stadium seen from the upper stands on a sunny afternoon: a bright green pitch with
+      white lines, small distant players, stands full of tiny distant fans in teal and lime colours, a
+      completely blank scoreboard panel. No identifiable faces, no team crests. Full-frame scene running off
+      all four edges, no inset frame.
+  - slot_key: b6-nature-mountain-village
+    width: 1024
+    height: 768
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A remote Korean mountain village: a few small houses with tiled and tin roofs along a narrow winding
+      road in a deep green valley, terraced fields, misty forested peaks and a single small bridge over a
+      stream. No people. Full-frame scene running off all four edges, not a diorama, no inset frame.

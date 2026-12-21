@@ -1,0 +1,66 @@
+# Test data sets of MOD-DECK (pilot). Canonical. Accounts are dedicated test accounts on a non-production backend
+# (QISS-021: no such environment is documented yet — blocks execution, not design).
+# How each state is reached is stated, so a tester without code can build it; "seed" means an approved setup tool
+# outside the product UI, which does not exist yet (QISS-021).
+schema_version: 1
+test_data:
+- id: TD-DECK-01
+  title: Account QA-A with a two-level EN→VI tree, a flat EN→VI deck, an empty KO→VI deck and a reversed VI→EN deck
+  account: {label: QA-A, role: learner, interface_language: vi}
+  decks:
+  - {key: R1, first_name: "Từ vựng IELTS", second_name: "IELTS Vocabulary", pair: EN→VI, parent: null, hidden: false,
+     author: "QA Team", place: "Hà Nội", note: "Bộ kiểm thử", link: "https://example.org/ielts"}
+  - {key: S1, first_name: "Unit 1", second_name: "", pair: EN→VI, parent: R1, hidden: false}
+  - {key: S2, first_name: "Unit 2", second_name: "", pair: EN→VI, parent: R1, hidden: true}
+  - {key: R2, first_name: "Động từ", second_name: "", pair: EN→VI, parent: null, hidden: false}
+  - {key: R3, first_name: "Trống", second_name: "", pair: KO→VI, parent: null, hidden: false}
+  - {key: R4, first_name: "Ngược", second_name: "", pair: VI→EN, parent: null, hidden: false}
+  cards:
+  - {deck: S1, front: apple, back: quả táo, stage: new}
+  - {deck: S1, front: book, back: quyển sách, stage: new}
+  - {deck: S1, front: cat, back: con mèo, stage: learning (box 1), due: true}
+  - {deck: S1, front: dog, back: con chó, stage: learned (box 100)}
+  - {deck: S1, front: egg, back: quả trứng, stage: new, excluded: true}
+  - {deck: S2, front: fish, back: con cá, stage: new}
+  - {deck: S2, front: goat, back: con dê, stage: new}
+  - {deck: S2, front: hat, back: cái mũ, stage: new}
+  - {deck: R2, front: go, back: đi, stage: new}
+  - {deck: R2, front: eat, back: ăn, stage: new}
+  - {deck: R2, front: run, back: chạy, stage: new}
+  - {deck: R2, front: see, back: nhìn, stage: new}
+  - {deck: R4, front: nhà, back: house, stage: new}
+  - {deck: R4, front: xe, back: car, stage: new}
+  totals_expected:
+    R1_visible: {cards: 5, new: 2, due: 1, learned: 1, sub_decks_visible: 1}
+    R1_with_hidden_shown_in_data: {cards: 8, sub_decks: 2}
+  build: >-
+    UI: create decks with SCR-C-DECK-CREATE (R1 → S1, S2 via "Create sub-deck"), add cards with SCR-C-CARD-NEW,
+    hide S2 from its menu, exclude "egg" from its row. "cat" to box 1: study S1 with Learn new until "cat" passes all
+    games (it reaches box 1), then wait 24 h (or seed) for it to be due. "dog" to box 100: seed only (reaching box 100 by UI
+    takes ≈ 5 months of reviews). Created in this order: R4, R3, R2, R1 (R1 newest root, relevant to QTC-DECK-009).
+- id: TD-DECK-02
+  title: Account QA-B with one private deck
+  account: {label: QA-B, role: learner, interface_language: vi}
+  decks:
+  - {key: B1, first_name: "B riêng tư", second_name: "", pair: EN→VI, parent: null, hidden: false}
+  cards:
+  - {deck: B1, front: secret, back: bí mật, stage: new}
+  build: UI only.
+- id: TD-DECK-03
+  title: Unfinished learn sessions on top of TD-DECK-01
+  account: {label: QA-A}
+  sessions:
+  - {scope: S1, how: "Open S1, start Learn new, answer the first question, leave with Back"}
+  - {scope: "root EN→VI ('Mọi bộ thẻ')", how: "From the deck list start Learn new for EN→VI, answer one question, leave"}
+  build: UI only.
+- id: TD-DECK-04
+  title: Name strings for boundary tests
+  values:
+    len_119: "A × 119"
+    len_120: "A × 120"
+    len_121: "A × 121"
+    vi_120: "'ế' × 120 (precomposed U+1EBF)"
+    ko_120: "'한' × 120"
+    spaces_only: "'   ' (three spaces)"
+    padded_120: "'  ' + 'B × 120' + '  '"
+    unbroken_120: "'Supercalifragilistic…' 120 Latin letters, no space"

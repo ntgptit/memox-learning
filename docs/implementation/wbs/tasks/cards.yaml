@@ -1,0 +1,3283 @@
+# StudyBloom implementation WBS. Schema and conventions: README.md.
+schema_version: 1
+capability: WBS-CARD
+packages:
+- id: WBS-CARD-DBC-P01
+  title: Card tables on the approved schema
+  description: Record which existing tables, keys and catalogues the card capability writes and reads; no schema change.
+  features: [FEAT-WORD-EDIT]
+- id: WBS-CARD-SYN-P01
+  title: Multi-row card writes through the upload queue
+  description: Parent-first card writes, keyed side and gender rows, card deletion and delete-wins while editing offline.
+  features: [FEAT-WORD-EDIT, FEAT-WORD-EDIT-IN-GAME]
+- id: WBS-CARD-DBL-P01
+  title: Card SQL statements and CardQueries
+  description: One statement per asset for card, side and gender writes, card reads and duplicate-candidate scopes.
+  features: [FEAT-WORD-EDIT, FEAT-WORD-EDIT-SETTINGS]
+- id: WBS-CARD-DOM-P01
+  title: Card model and write rules
+  description: Card and side entities, validation, normalisation, change detection and the native-field policy.
+  features: [FEAT-WORD-EDIT, FEAT-WORD-EDIT-IN-GAME, FEAT-SETTINGS-WORD-APPEARANCE]
+- id: WBS-CARD-DOM-P02
+  title: Editor rules
+  description: Row check, exit scan, duplicate rule, slot mapping, row session model, gender options, editor settings and
+    speech visibility.
+  features: [FEAT-WORD-EDIT, FEAT-WORD-EDIT-SETTINGS]
+- id: WBS-CARD-DOM-P03
+  title: Quick-edit buffers
+  description: The in-game dialog's side buffers, change flag and close decision.
+  features: [FEAT-WORD-EDIT-IN-GAME]
+- id: WBS-CARD-DATA-P01
+  title: Card repository and ports
+  description: CardRepository on PowerSync, duplicate candidates, and the domain ports for context and learning state.
+  features: [FEAT-WORD-EDIT, FEAT-WORD-EDIT-IN-GAME]
+- id: WBS-CARD-DATA-P02
+  title: Editor settings in device preferences
+  description: The four editor settings stored per device.
+  features: [FEAT-WORD-EDIT-SETTINGS]
+- id: WBS-CARD-COM-P01
+  title: Card appearance shared by every card renderer
+  description: Appearance preferences, Cyrillic marking, gender colour tokens and the shared side text widget.
+  features: [FEAT-SETTINGS-WORD-APPEARANCE]
+- id: WBS-CARD-UI-P01
+  title: Card editor route, controller and scaffold
+  description: Route parameters, modes, the controller and its state, loading, error and missing-card states.
+  features: [FEAT-WORD-EDIT]
+- id: WBS-CARD-UI-P02
+  title: Card editor rows and fields
+  description: Side blocks, optional fields, gender picker, part of speech, rows, keyboard, field icons, speech, duplicate
+    and Cyrillic hints.
+  features: [FEAT-WORD-EDIT, FEAT-WORD-EDIT-SETTINGS, FEAT-SETTINGS-WORD-APPEARANCE]
+- id: WBS-CARD-UI-P03
+  title: Card editor saving and exit
+  description: Autosave on focus loss, exit validation with the duplicate warning, results, pause and resume.
+  features: [FEAT-WORD-EDIT]
+- id: WBS-CARD-UI-P04
+  title: Card editor toolbar, settings dialog and deferred entry points
+  description: Help, include or exclude, open deck, the settings dialog and applying it, the image and translate boundary.
+  features: [FEAT-WORD-EDIT, FEAT-WORD-EDIT-SETTINGS]
+- id: WBS-CARD-UI-P05
+  title: Card appearance settings screen
+  description: The three appearance switches in Settings and their effect in both editors.
+  features: [FEAT-SETTINGS-WORD-APPEARANCE]
+- id: WBS-CARD-UI-P06
+  title: In-game quick-edit dialog
+  description: Entry contract, controller, dialog, save-changes confirmation and close signals.
+  features: [FEAT-WORD-EDIT-IN-GAME]
+- id: WBS-CARD-UI-P07
+  title: Visual verification of the card screens
+  description: Visual references and the design audit of every state of the editor, dialogs and appearance screen.
+  features: [FEAT-WORD-EDIT, FEAT-WORD-EDIT-SETTINGS, FEAT-SETTINGS-WORD-APPEARANCE, FEAT-WORD-EDIT-IN-GAME]
+- id: WBS-CARD-INT-P01
+  title: Card capability composition
+  description: Adapters in apps/web/src/app that feed the card ports from decks, languages, SRS and speech, and the entry
+    and result contract for callers.
+  features: [FEAT-WORD-EDIT, FEAT-WORD-EDIT-IN-GAME]
+- id: WBS-CARD-QA-P01
+  title: Card acceptance and regression
+  description: ARP acceptance cases mapped to StudyBloom tests per feature, write-integrity and duplicate edge suites.
+  features: [FEAT-WORD-EDIT, FEAT-WORD-EDIT-SETTINGS, FEAT-SETTINGS-WORD-APPEARANCE, FEAT-WORD-EDIT-IN-GAME]
+tasks:
+- id: WBS-CARD-DBC-001
+  package: WBS-CARD-DBC-P01
+  title: Record the card tables, keys and catalogues the card capability relies on
+  description: 'The approved migration already holds everything the editors need: cards (deck_id immutable, optional part_of_speech_id),
+    card_sides (keyed card_sides/<card_id>/<side>, text not null and possibly blank on one side per owner decision 8, transcription/example/note
+    null when empty), card_side_genders (keyed set rows), and the catalogues languages, genders, language_genders and parts_of_speech.
+    No server work is needed: RLS, delete-wins and orphan skips are the foundation''s. Media columns are deferred with FEAT-WORD-IMAGE.
+    This task only records the reliance so no card task invents a schema change.'
+  workstream: DB_CLOUD
+  features: [FEAT-WORD-EDIT]
+  trace:
+    usecases: [UC-WEDT-AUTOSAVE]
+    rules: [BR-WEDT-011, BR-WEDT-034, BR-WEDT-012]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+    deferred_boundary: [FEAT-WORD-IMAGE]
+  objective: The card capability's tables and catalogues are confirmed on main and no schema change is planned.
+  scope:
+    in:
+    - cards, card_sides, card_side_genders and their immutable columns
+    - Catalogues genders, language_genders, parts_of_speech read by the editor
+    - Rule that both sides blank is refused by the app, not by the database (decision 8)
+    out:
+    - Any new migration (a feature that needs one opens a Tier 2 schema task for the owner)
+    - Media columns (deferred with FEAT-WORD-IMAGE)
+  deliverables: [Recorded reliance list in this task and the card data-layer PR description]
+  files: []
+  reuse: [supabase/migrations/20261101000000_baseline_schema.sql, supabase/tests/core_schema_test.sql]
+  depends_on: [WBS-FND-DBC-001]
+  parallel: {eligible: true, note: Read-only verification.}
+  priority: P0
+  complexity: XS
+  acceptance:
+  - bash supabase/tests/run_the project script prints ok for every card, side and gender check
+  - No card task lists a migration file in files
+  test_scenarios:
+  - kind: positive
+    scenario: A card with two sides and one gender row inserts and reads back for its owner.
+  - kind: negative
+    scenario: A card_sides row with side other than first or second is refused by the check constraint.
+  - kind: edge
+    scenario: A side with blank text is accepted by the database (the both-blank rule is the app's).
+  status: NOT_STARTED
+- id: WBS-CARD-SYN-001
+  package: WBS-CARD-SYN-P01
+  title: Prove parent-first card writes, keyed rows and card deletion through the upload queue
+  description: Saving one editor row writes up to six rows (card, two sides, gender inserts and deletes) and an editor session
+    writes many such units while offline. Prove with the real PowerSync schema and the existing upload path that the queue
+    carries card before sides before genders, that re-saving a side or toggling a gender off and on yields one idempotent
+    keyed row (sync rules 1-3), that deleting a card (genders, sides, card in one transaction) uploads deletes the server
+    accepts in any arrival state, and that an edit of a card deleted on another device is skipped without dead-ending the
+    queue (delete wins). No new upload code is expected; if a gap is found it goes to the owner as a apps/web/src/infrastructure/powersync
+    change.
+  workstream: SYNC
+  features: [FEAT-WORD-EDIT, FEAT-WORD-EDIT-IN-GAME]
+  trace:
+    usecases: [UC-WEDT-AUTOSAVE, UC-WEDT-REMOVE-ROW, UC-WEIG-CONFIRM-SAVE]
+    rules: [BR-WEDT-010, BR-WEDT-016]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql, powersync/sync-rules.yaml]
+  objective: The upload queue order and payloads of every card write are proven by tests, offline and online.
+  scope:
+    in:
+    - Queue order of create, update, gender diff and delete transactions
+    - Keyed id idempotence of card_sides and card_side_genders
+    - Local child removal on card delete (no locally visible orphans)
+    - Update or insert of a card deleted remotely is skipped by the server and leaves the queue moving
+    out: [Progress unit upload (WBS-FND-SYN-002), Live multi-device verification (WBS-CARD-SYN-002)]
+  deliverables: [apps/web/src/app/data/card-write-sync.test.ts]
+  files: [apps/web/src/app/data/card-write-sync.test.ts]
+  reuse: [apps/web/tests/sqlite-test-database.ts, pendingUploadCount, SupabaseChangeWriter]
+  depends_on: [WBS-FND-SYN-001]
+  parallel: {eligible: true, note: New test file only.}
+  priority: P1
+  complexity: M
+  acceptance:
+  - ps_crud lists the card insert before both side inserts and the side inserts before gender inserts
+  - Toggling gender m off and on before upload leaves one row with the keyed id
+  - A permanent rejection of one card write does not block later writes (classified by the existing writer)
+  test_scenarios:
+  - kind: positive
+    scenario: Create a card offline with two genders; the queue holds 1 card
+    2 side and 2 gender puts in that order.: null
+  - kind: negative
+    scenario: Update a side whose card the server already deleted; the upload is skipped and the next entry uploads.
+  - kind: edge
+    scenario: Delete a card created in the same offline session; the server receives inserts then deletes and ends with no
+      rows.
+  status: NOT_STARTED
+- id: WBS-CARD-SYN-002
+  package: WBS-CARD-SYN-P01
+  title: Verify card edits converge across two devices
+  description: Two devices of one account edit the same card's sides and genders, one deletes it while the other edits offline,
+    and both run the in-game quick edit. Side rows are keyed rows with last write wins per row; the card is an entity with
+    delete-wins. Verify convergence live once the foundation's live sync check is possible.
+  workstream: SYNC
+  features: [FEAT-WORD-EDIT]
+  trace:
+    usecases: [UC-WEDT-AUTOSAVE]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: Both devices show the same card after reconnect, and a deleted card never reappears.
+  scope:
+    in: [Concurrent side edits, Gender set edits on both devices, Delete versus offline edit]
+    out: [Progress unit convergence (WBS-FND-SYN-004), Load testing]
+  deliverables: [Recorded live checklist on the PR]
+  files: []
+  depends_on: [WBS-CARD-SYN-001, WBS-FND-SYN-004]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: S
+  acceptance:
+  - Last upload of a side wins on both devices
+  - A card deleted on device 2 stays deleted after device 1 uploads offline edits
+  test_scenarios:
+  - kind: positive
+    scenario: Device 1 changes the first side text and device 2 the second; both changes survive.
+  - kind: negative
+    scenario: Device 1 edits offline a card device 2 deleted; after reconnect the card is gone on both.
+  - {kind: edge, scenario: Both devices add gender f to the same side; one row exists afterwards.}
+  status: NOT_STARTED
+- id: WBS-CARD-DBL-001
+  package: WBS-CARD-DBL-P01
+  title: Card SQL statements and CardQueries
+  description: 'Every SQLite statement of the card capability as one asset under apps/web/src/features/cards/data with numbered,
+    documented parameters, loaded once by CardQueries through SqlAssets. Writes: insert_card, update_card_part_of_speech,
+    delete_card, insert_card_side, update_card_side_content (text, transcription, example; note is never written by the editors,
+    BR-WEDT-011, TC-WEDT-048), insert_card_side_gender, delete_card_side_gender, delete_card_side_genders_by_card, delete_card_sides_by_card.
+    Reads: select_card (card with deck id and part of speech), select_card_sides, select_card_side_genders, select_cards_by_deck
+    (only cards whose two side rows are present, so readers tolerate partial cards). Each statement is compiled against the
+    real PowerSync schema in a test. The card, side and gender table declarations stay in apps/web/src/features/decks/data
+    (foundation).'
+  workstream: DB_LOCAL
+  features: [FEAT-WORD-EDIT]
+  trace:
+    usecases: [UC-WEDT-AUTOSAVE, UC-WEDT-INIT, UC-WEDT-REMOVE-ROW]
+    rules: [BR-WEDT-010, BR-WEDT-011, BR-WEDT-016]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: Card reads and writes exist as fixed statements, each proven against the real client schema.
+  scope:
+    in:
+    - Statement assets and their leading parameter comments
+    - CardQueries class loading them once
+    - Asset folder declaration in package.json
+    - Compile and behaviour tests on the PowerSync test database
+    out:
+    - Duplicate-candidate statements (WBS-CARD-DBL-002)
+    - Table declarations and local indexes (WBS-FND-DBL-001, WBS-FND-DBL-005)
+    - Transactions and mapping (WBS-CARD-DATA-001)
+  deliverables:
+  - apps/web/src/features/cards/data/sql/*.sql (13 statements)
+  - apps/web/src/features/cards/data/card-queries.ts
+  - apps/web/src/features/cards/data/card-queries.test.ts
+  files:
+  - apps/web/src/features/cards/data/card-queries.ts
+  - apps/web/src/features/catalogue/data/sql/insert-card.sql
+  - apps/web/src/features/catalogue/data/sql/update-card-part-of-speech.sql
+  - apps/web/src/features/catalogue/data/sql/delete-card.sql
+  - apps/web/src/features/catalogue/data/sql/insert-card-side.sql
+  - apps/web/src/features/catalogue/data/sql/update-card-side-content.sql
+  - apps/web/src/features/catalogue/data/sql/insert-card-side-gender.sql
+  - apps/web/src/features/catalogue/data/sql/delete-card-side-gender.sql
+  - apps/web/src/features/catalogue/data/sql/delete-card-side-genders-by-card.sql
+  - apps/web/src/features/catalogue/data/sql/delete-card-sides-by-card.sql
+  - apps/web/src/features/catalogue/data/sql/select-card.sql
+  - apps/web/src/features/catalogue/data/sql/select-card-sides.sql
+  - apps/web/src/features/catalogue/data/sql/select-card-side-genders.sql
+  - apps/web/src/features/catalogue/data/sql/select-cards-by-deck.sql
+  - apps/web/src/features/cards/data/card-queries.test.ts
+  touches: [apps/web/package.json]
+  contracts:
+  - insert_card(?1 id, ?2 owner_id, ?3 deck_id, ?4 part_of_speech_id or null, ?5 created_at)
+  - update_card_side_content(?1 id, ?2 text, ?3 transcription or null, ?4 example or null)
+  - select_cards_by_deck(?1 deck_id) returns only cards with both side rows
+  reuse: [SqlAssets, apps/web/tests/sqlite-test-database.ts]
+  depends_on: [WBS-CARD-DBC-001, WBS-FND-DBL-001]
+  soft_depends_on: [WBS-FND-DBL-005]
+  parallel:
+    eligible: false
+    note: Edits package.json assets; serialise with other features declaring SQL folders.
+  priority: P0
+  complexity: M
+  acceptance:
+  - apps/web/tests/architecture/sql-location.test.ts passes with the new folder
+  - Every statement prepares against the schema of appSyncedTables in card_queries_test
+  - select_cards_by_deck omits a card whose second side row is missing
+  test_scenarios:
+  - kind: positive
+    scenario: insert_card then two insert_card_side rows; select_card_sides returns first and second.
+  - {kind: negative, scenario: A statement referencing a misspelt column fails the compile test.}
+  - kind: edge
+    scenario: A card with only its first side row (mid-sync) is invisible to select_cards_by_deck but readable by id.
+  status: PARTIAL
+  notes: 'Progress 2026-11-04: Statements exist and compile but no CardQueries wiring; repository uses inline SQL; one-sided-card
+    omission untested.'
+  evidence:
+  - {kind: file, ref: apps/web/src/features/catalogue/data/card-statements.ts, note: card/side/gender statements}
+  - {kind: file, ref: apps/web/src/infrastructure/powersync/packaged-sql.contract.test.ts, note: compile only}
+- id: WBS-CARD-DBL-002
+  package: WBS-CARD-DBL-P01
+  title: Duplicate-candidate statements over a deck tree and over a language pair
+  description: 'Duplicate detection (BR-WEDT-007, BR-WSET-007) compares a typed text with the same stored side of other cards
+    in one of two scopes: the edited deck''s root deck and all its sub-decks (recursive CTE over decks.parent_id), or, with
+    "check in all decks" on, every root deck whose pair holds both languages in either order and their trees. The comparison
+    is slot-based (stored side), not language-based, so a root stored in the reversed order contributes its other-language
+    texts (XF-VOC-003, FEAT-LANGUAGE-PAIRS/Q7). SQLite lower() folds ASCII only, so the statements return (card_id, text)
+    of the side and the TypeScript side normalises; the statements filter by scope and side only.'
+  workstream: DB_LOCAL
+  features: [FEAT-WORD-EDIT-SETTINGS, FEAT-WORD-EDIT]
+  trace:
+    usecases: [UC-WSET-EDITOR-START-READ, UC-WEDT-TYPE-HINTS]
+    rules: [BR-WEDT-007, BR-WSET-007]
+    tests: [TC-WSET-009, TC-WEDT-011, TC-WEDT-051]
+    questions: [FEAT-LANGUAGE-PAIRS/Q7]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: Two statements return every candidate side text of the right scope, using indexes on a 10 000-card fixture.
+  scope:
+    in:
+    - select_side_texts_in_deck_tree.sql (?1 root deck id, ?2 side)
+    - select_side_texts_in_language_pair.sql (?1 language a, ?2 language b, ?3 side)
+    - Query-plan assertions with EXPLAIN QUERY PLAN
+    out:
+    - Normalisation and comparison (WBS-CARD-DOM-003)
+    - Finding the root deck of a deck (deck context port, WBS-CARD-DATA-005)
+  deliverables:
+  - apps/web/src/features/catalogue/data/sql/select-side-texts-in-deck-tree.sql
+  - apps/web/src/features/catalogue/data/sql/select-side-texts-in-language-pair.sql
+  - apps/web/src/features/cards/data/duplicate-candidates-queries.test.ts
+  files:
+  - apps/web/src/features/catalogue/data/sql/select-side-texts-in-deck-tree.sql
+  - apps/web/src/features/catalogue/data/sql/select-side-texts-in-language-pair.sql
+  - apps/web/src/features/cards/data/duplicate-candidates-queries.test.ts
+  touches: [apps/web/src/features/cards/data/card-queries.ts]
+  reuse: [WITH RECURSIVE over decks.parent_id, WBS-FND-COM-008 fixtures]
+  depends_on: [WBS-CARD-DBL-001]
+  soft_depends_on: [WBS-DECK-DBL-001, WBS-FND-COM-008]
+  parallel: {eligible: true, note: New assets; one line added to CardQueries.}
+  priority: P1
+  complexity: M
+  acceptance:
+  - The deck-tree statement returns texts of the root, a child and a grandchild deck and none of another root
+  - The pair statement includes a root stored as (B, A) and returns its texts of the requested stored side
+  - Both statements use an index search on the 10 000-card fixture
+  test_scenarios:
+  - kind: positive
+    scenario: Root R with sub-deck S; a card in S is a candidate when editing a card in R.
+  - kind: negative
+    scenario: A card in another root of the same pair is not a candidate in deck-tree scope.
+  - kind: edge
+    scenario: Pair scope with a reversed root returns that root's second-language texts for side first (slot-based
+    Q7 pending).: null
+  status: PARTIAL
+  decisions:
+  - ref: FEAT-LANGUAGE-PAIRS/Q7
+    blocking: false
+    note: Slot-based comparison reproduces Lexilize; a language-based rule would only change the side parameter per root.
+  notes: 'Progress 2026-11-04: Both duplicate-candidate statements exist; no behavioural (reversed pair) or index-plan tests,
+    not wired.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/catalogue/data/card-statements.ts
+    note: selectSideTextsInDeckTree / InLanguagePair
+  - {kind: file, ref: apps/web/src/infrastructure/powersync/packaged-sql.contract.test.ts, note: compile only}
+- id: WBS-CARD-DBL-003
+  package: WBS-CARD-DBL-P01
+  title: Reuse the client declarations of cards, card_sides and card_side_genders
+  description: The decks feature already declares the three card tables as SyncedTables with upload and immutable columns
+    and a card_id index on card_sides (foundation, schema-parity.test.ts). The card capability writes these tables without
+    redeclaring them.
+  workstream: DB_LOCAL
+  features: [FEAT-WORD-EDIT]
+  trace:
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: The card tables exist on the client and are checked against the migration.
+  scope:
+    in: [card-table.ts, card-side-table.ts, card-side-gender-table.ts]
+    out: [New columns or tables, Index additions (WBS-FND-DBL-005)]
+  deliverables: [Recorded reuse]
+  files: []
+  depends_on: [WBS-FND-DBL-001]
+  parallel: {eligible: true}
+  priority: P0
+  complexity: XS
+  acceptance: [pnpm test apps/web/src/app/data/synced-tables.test.ts passes]
+  test_scenarios:
+  - {kind: positive, scenario: card_sides declares text, transcription: null, example and note.: null}
+  - {kind: negative, scenario: An update of card_sides.side is never uploaded (immutable column).}
+  status: REUSE_EXISTING
+  notes: 'Progress 2026-11-04: Client schema already declares the three card tables; parity test guards them.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/infrastructure/powersync/schema.ts
+    note: cards, card_sides, card_side_genders declared
+  - kind: test
+    ref: apps/web/src/infrastructure/powersync/schema-parity.contract.test.ts
+    note: schema parity check
+- id: WBS-CARD-DOM-001
+  package: WBS-CARD-DOM-P01
+  title: Card and card side entities with validation
+  description: 'Pure-TypeScript model of a card: Card (id, deckId, optional partOfSpeechId), CardSide enum (first, second),
+    CardSideContent (text, transcription, example, note), GenderId set per side, and CardDraft for unsaved cards. Normalisation
+    follows the editor''s persisted encoding (BR-WEDT-011): text trimmed and never null, optional fields trimmed and null
+    when empty. Validation is owner decision 8 (BR-WEDT-013): one side may be blank, never both; a blank is any text whose
+    trimmed form is empty, where trimming removes every character up to U+0020 as Java''s trim does (BR-WEDT-006). Domain
+    failures subclass AppError (CardBothSidesBlankError, CardNotFoundError). A card always has exactly two sides.'
+  workstream: DOMAIN
+  features: [FEAT-WORD-EDIT]
+  trace:
+    usecases: [UC-WEDT-AUTOSAVE, UC-WEDT-EXIT-UP]
+    rules: [BR-WEDT-006, BR-WEDT-011, BR-WEDT-013, BR-WEDT-012]
+    tests: [TC-WEDT-010, TC-WEDT-016]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: The card model refuses a both-blank card and normalises every field exactly as stored.
+  scope:
+    in:
+    - Card, CardSide, CardSideContent, CardDraft value types with value equality
+    - normaliseSideText and normaliseOptional (BR-WEDT-011)
+    - isBlankCardText with the U+0020 rule (BR-WEDT-006)
+    - Domain exceptions
+    out: [Duplicate rule (WBS-CARD-DOM-003), Learning state of a new card (WBS-SRS), Media (deferred)]
+  deliverables:
+  - apps/web/src/features/cards/domain/card.ts
+  - apps/web/src/features/cards/domain/card-side.ts
+  - apps/web/src/features/cards/domain/card-exceptions.ts
+  - unit tests
+  files:
+  - apps/web/src/features/cards/domain/card.ts
+  - apps/web/src/features/cards/domain/card-side.ts
+  - apps/web/src/features/cards/domain/card-exceptions.ts
+  - apps/web/src/features/cards/domain/card.test.ts
+  - apps/web/src/features/cards/domain/card-side.test.ts
+  reuse: [AppError, apps/web/src/shared/lib/text/text-validation.ts]
+  depends_on: []
+  soft_depends_on: [WBS-LANG-DOM-001]
+  parallel: {eligible: true, note: Pure TypeScript, new files.: null}
+  priority: P0
+  complexity: S
+  acceptance:
+  - A draft with both sides blank raises CardBothSidesBlankError; one blank side is valid
+  - Text ' x ' normalises to 'x', an empty transcription to null, a tab-only text counts as blank
+  - Test names cite BR-WEDT-006, BR-WEDT-011 and decision 8
+  test_scenarios:
+  - {kind: positive, scenario: Draft first 'dog' second 'собака' validates and normalises unchanged.}
+  - {kind: negative, scenario: Draft first " " second "\t" is refused (both blank).}
+  - {kind: edge, scenario: Text "\u0001y" keeps y and counts U+0001 as blank (Java trim parity).}
+  status: PARTIAL
+  notes: "Accepted deviation from the ARP (owner decision MDEC-028, 2026-11-07): StudyBloom behaviour is kept. See docs/product/business-rules.md section 8."
+  evidence:
+  - {kind: file, ref: apps/web/src/features/catalogue/domain/card-draft.ts, note: normalizeCardDraft}
+  - kind: test
+    ref: apps/web/src/features/catalogue/domain/card-draft.test.ts
+    note: trim, null, BR-WORD-02
+- id: WBS-CARD-DOM-002
+  package: WBS-CARD-DOM-P02
+  title: Row check and exit scan of the editor
+  description: VAL-WORD-CHECK (BR-WEDT-006) classifies an editor row from its two trimmed texts and duplicate flags as emptyBoth,
+    emptyOne, duplicate or ok; auto-save needs ok (BR-WEDT-009). The exit scan (BR-WEDT-013) walks rows in order, skips ok
+    and emptyBoth, and stops at the first emptyOne (focus that row's first field, warn) or duplicate (ask); its continuation
+    force-saves every row except emptyBoth rows, so a duplicate or a one-blank row after the reported one is saved as typed
+    (TC-WEDT-032; allowed by decision 8). Transcription, example and genders play no role.
+  workstream: DOMAIN
+  features: [FEAT-WORD-EDIT]
+  trace:
+    usecases: [UC-WEDT-AUTOSAVE, UC-WEDT-EXIT-UP, UC-WEDT-EXIT-BACK]
+    rules: [BR-WEDT-006, BR-WEDT-009, BR-WEDT-013]
+    tests: [TC-WEDT-010, TC-WEDT-015, TC-WEDT-030, TC-WEDT-032, TC-WEDT-033]
+  objective: A pure function decides each row's save eligibility and the exit outcome.
+  scope:
+    in:
+    - RowCheck enum and checkRow
+    - ExitScan result (proceed
+    - warnEmptyOne(rowIndex)
+    - askDuplicate(rowIndex))
+    - Force-save row set
+    out: [Duplicate flag computation (WBS-CARD-DOM-003), Dialogs and focus (WBS-CARD-UI-014)]
+  deliverables:
+  - apps/web/src/features/cards/domain/card-row-check.ts
+  - apps/web/src/features/cards/domain/card-exit-scan.ts
+  - unit tests
+  files:
+  - apps/web/src/features/cards/domain/card-row-check.ts
+  - apps/web/src/features/cards/domain/card-exit-scan.ts
+  - apps/web/src/features/cards/domain/card-row-check.test.ts
+  - apps/web/src/features/cards/domain/card-exit-scan.test.ts
+  depends_on: [WBS-CARD-DOM-001]
+  parallel: {eligible: true}
+  priority: P0
+  complexity: S
+  acceptance:
+  - Rows (ok, emptyBoth, emptyOne) give warnEmptyOne(2) and nothing else
+  - Rows (duplicate, ok, emptyOne) give askDuplicate(0); the continuation saves rows 0, 1 and 2
+  test_scenarios:
+  - {kind: positive, scenario: 'Two ok rows: proceed and both rows are force-saved.'}
+  - {kind: negative, scenario: 'Row ("x", "") is emptyOne and never auto-saved.'}
+  - kind: edge
+    scenario: Every row emptyBoth proceeds and saves nothing (an existing card keeps its texts).
+  status: NOT_STARTED
+- id: WBS-CARD-DOM-003
+  package: WBS-CARD-DOM-P02
+  title: Duplicate rule and the in-memory duplicate index
+  description: A text is a duplicate (BR-WEDT-007, BR-WSET-007) when checking is on and another card in scope has, on the
+    same stored side, a text whose trim().toLowerCase() equals the typed text's; the edited card is excluded by its id, an
+    empty text is not special-cased, nothing else is folded. Scope is deckTree or languagePair (setting "in all decks"). Build
+    a DuplicateIndex from candidate rows (normalised text to card ids) so the editor recomputes the flag synchronously on
+    every keystroke (BR-WEDT-008). the language's toLowerCase is locale-independent while Lexilize used the device locale;
+    record the difference in a test. A row always excludes its own card id (StudyBloom assigns the id when the row is created),
+    so Lexilize's stale exclusion of TC-WEDT-050 is not reproduced (noted for the owner).
+  workstream: DOMAIN
+  features: [FEAT-WORD-EDIT, FEAT-WORD-EDIT-SETTINGS]
+  trace:
+    usecases: [UC-WEDT-TYPE-HINTS, UC-WSET-EDITOR-START-READ]
+    rules: [BR-WEDT-007, BR-WEDT-008, BR-WSET-007]
+    tests: [TC-WEDT-011, TC-WEDT-012, TC-WSET-009, TC-WEDT-051]
+    questions: [FEAT-LANGUAGE-PAIRS/Q7]
+  objective: isDuplicate(text, side, excludeCardId) answers in constant time from an index built from the scope's rows.
+  scope:
+    in:
+    - DuplicateScope (off
+    - deckTree
+    - languagePair)
+    - normaliseForDuplicate
+    - DuplicateIndex build and lookup
+    out: [Loading candidates (WBS-CARD-DATA-002), Hint timing (WBS-CARD-UI-011)]
+  deliverables: [apps/web/src/features/cards/domain/duplicate-index.ts, unit tests]
+  files:
+  - apps/web/src/features/cards/domain/duplicate-index.ts
+  - apps/web/src/features/cards/domain/duplicate-index.test.ts
+  depends_on: [WBS-CARD-DOM-001]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance:
+  - ''' Apple '' matches a stored ''apple'' on the same side and not on the other side'
+  - The edited card's own text is never its duplicate
+  - With scope off every lookup is false
+  test_scenarios:
+  - kind: positive
+    scenario: Second side 'книга' matches another card's second side; the row is duplicate (translation counts).
+  - {kind: negative, scenario: '''Cat2'' does not match ''cat''; diacritics and articles are not folded.'}
+  - {kind: edge, scenario: An empty text matches another card whose same side is blank.}
+  status: PARTIAL
+  decisions:
+  - ref: FEAT-LANGUAGE-PAIRS/Q7
+    blocking: false
+    note: Comparison is by stored side as in Lexilize until the owner rules on direction.
+  notes: 'TC-WEDT-050 (stale exclusion after the first save of a prefilled row) is a Lexilize artifact of negative placeholder
+    ids; StudyBloom excludes the row''s own id from the start. Reported to the owner in the capability summary. Progress 2026-11-04:
+    Duplicate key folding exists; no in-memory duplicate index or scope switching.'
+  evidence:
+  - {kind: file, ref: apps/web/src/features/catalogue/domain/card-draft.ts, note: duplicateKey}
+  - {kind: test, ref: apps/web/src/features/catalogue/domain/card-draft.test.ts, note: duplicateKey tests}
+- id: WBS-CARD-DOM-004
+  package: WBS-CARD-DOM-P02
+  title: Displayed slots, direction and the prefilled side
+  description: 'The editors show a deck''s pair with the global direction applied (BR-WEDT-002, BR-WEIG-001): the displayed-first
+    block maps to stored side first, or to side second when the direction is reversed; topic and explanation pseudo-language
+    pairs follow the saved direction too, as only study adds its extra inversion for them (BR-WEDT-002, BR-LANG-030, TC-LANG-041;
+    owner ruling 2026-11-01). Field hints are each language''s native name; an explanation pseudo-language side shows the
+    partner language name with a circled-2 mark. A create with an initial text (shared text, BR-WEDT-003) prefills the side
+    whose language is the non-native language of the pair, or the displayed-second side when the native language is not in
+    the pair, for the first row and every added row. Cards declares its own small CardLanguage value (id, nativeName, kind,
+    isCyrillicScript, genderIds) because it cannot import the languages feature.'
+  workstream: DOMAIN
+  features: [FEAT-WORD-EDIT, FEAT-WORD-EDIT-IN-GAME]
+  trace:
+    usecases: [UC-WEDT-INIT, UC-WEIG-OPEN]
+    rules: [BR-WEDT-002, BR-WEDT-003, BR-WEIG-001, BR-LANG-030, BR-LANG-028]
+    tests: [TC-WEDT-004, TC-WEDT-005, TC-WEIG-002]
+    questions: [FEAT-LANGUAGE-PAIRS/Q7]
+  objective: One mapping turns a deck pair, the direction and the native language into displayed blocks and stored sides.
+  scope:
+    in:
+    - CardLanguage and CardDeckPair value types
+    - DisplayedSlots mapping
+    - Hint text inputs
+    - Prefill target side
+    out:
+    - Reading the direction and native language (ports
+    - WBS-CARD-DATA-005)
+    - Speech language (WBS-CARD-DOM-011)
+  deliverables:
+  - apps/web/src/features/cards/domain/card-language.ts
+  - apps/web/src/features/cards/domain/displayed-slots.ts
+  - unit tests
+  files:
+  - apps/web/src/features/cards/domain/card-language.ts
+  - apps/web/src/features/cards/domain/displayed-slots.ts
+  - apps/web/src/features/cards/domain/displayed-slots.test.ts
+  depends_on: [WBS-CARD-DOM-001]
+  soft_depends_on: [WBS-LANG-DOM-001]
+  parallel: {eligible: true}
+  priority: P0
+  complexity: S
+  acceptance:
+  - Pair (ENG, RUS) reversed shows RUS above and edits stored side second in the upper block
+  - A topic or explanation pair follows the saved direction like any pair; the editor adds no study inversion (owner ruling
+    2026-11-01)
+  - Native ENG with pair (ENG, RUS) prefills the RUS block
+  test_scenarios:
+  - kind: positive
+    scenario: 'Direction false: upper block = first side, hint = first language native name.'
+  - kind: negative
+    scenario: 'Pair without the native language: prefill goes to the displayed-second block, not the first.'
+  - kind: edge
+    scenario: Explanation pseudo-language side shows the partner name with the circled-2 mark.
+  status: NOT_STARTED
+  decisions:
+  - ref: FEAT-LANGUAGE-PAIRS/Q7
+    blocking: false
+    note: The direction value comes from the LANG port; this mapping applies whatever direction the owner rules is stored.
+- id: WBS-CARD-DOM-005
+  package: WBS-CARD-DOM-P02
+  title: Editor session model of rows and modes
+  description: 'The editor''s row model (state machine SM-WEDT-ROW): modes create (numbered rows, 50 maximum, BR-WEDT-004),
+    edit and editFromSearch (exactly one row bound to the card, no add or remove). Each row has a card id assigned at creation,
+    saved or not saved, its two drafts and duplicate flags. Rules: only the last row can add (add hidden at 50); remove exists
+    only in create and only while more than one row exists, deletes a saved card without confirmation and only drops an unsaved
+    one, then focuses the previous row (or the new first row) and renumbers (BR-WEDT-016); an unknown mode resolves to create
+    (BR-WEDT-001). Lexilize''s memory guard (BR-WEDT-031) is not carried.'
+  workstream: DOMAIN
+  features: [FEAT-WORD-EDIT]
+  trace:
+    usecases: [UC-WEDT-LAUNCH, UC-WEDT-ADD-ROW, UC-WEDT-REMOVE-ROW]
+    rules: [BR-WEDT-001, BR-WEDT-004, BR-WEDT-016, BR-WEDT-031]
+    tests: [TC-WEDT-003, TC-WEDT-022, TC-WEDT-025, TC-WEDT-026, TC-WEDT-027, TC-WEDT-047]
+  objective: Pure functions add, remove and renumber rows and expose what each row may do.
+  scope:
+    in:
+    - CardEditorMode
+    - CardEditorRow
+    - add and remove transitions
+    - canAdd and canRemove
+    - focus target after remove
+    out: [Widgets and focus nodes (WBS-CARD-UI-007), Writes (WBS-CARD-DATA-001)]
+  deliverables: [apps/web/src/features/cards/domain/card-editor-rows.ts, unit tests]
+  files:
+  - apps/web/src/features/cards/domain/card-editor-rows.ts
+  - apps/web/src/features/cards/domain/card-editor-rows.test.ts
+  depends_on: [WBS-CARD-DOM-002]
+  parallel: {eligible: true}
+  priority: P0
+  complexity: S
+  acceptance:
+  - The 50th row cannot add; removing one re-enables add on the new last row
+  - Removing the only row is refused
+  - Edit modes never allow add or remove
+  test_scenarios:
+  - {kind: positive, scenario: Add from row 1 creates row 2 numbered 2 with its own new card id.}
+  - {kind: negative, scenario: Remove on a single row is a no-op.}
+  - {kind: edge, scenario: Removing row 1 of three focuses the new row 1 and renumbers 1..2.}
+  status: NOT_STARTED
+  notes: BR-WEDT-031 (OutOfMemoryError guard) is platform robustness the ARP says a rebuild may omit; it is cited here as
+    not carried.
+- id: WBS-CARD-DOM-006
+  package: WBS-CARD-DOM-P01
+  title: Change detection and the card write plan
+  description: 'Given the stored card (sides, genders, part of speech) and the edited values, compute the minimal write plan:
+    which side rows to update, which gender rows to insert or delete, whether the card row changes, and nothing at all when
+    the values are equal. Comparison uses the stored encoding (null optional equals empty, BR-WEDT-011), so a save without
+    a real change writes no row and the server''s updated_at does not move (FEAT-WORD-EDIT-IN-GAME/Q5, Lexilize moved its
+    date on null versus empty). Side note and part of speech are carried unchanged unless a caller sets them (TC-WEDT-048).
+    A save stores exactly the checked genders valid for the side''s language; stored gender rows the language does not offer
+    are deleted, all of them for a side whose language offers none (BR-WEDT-011; owner ruling 2026-11-01). A both-blank result
+    writes nothing (BR-WEDT-010 step 0). Hidden native-side fields are handled by the policy of WBS-CARD-DOM-007.'
+  workstream: DOMAIN
+  features: [FEAT-WORD-EDIT, FEAT-WORD-EDIT-IN-GAME]
+  trace:
+    usecases: [UC-WEDT-AUTOSAVE, UC-WEIG-CONFIRM-SAVE]
+    rules: [BR-WEDT-010, BR-WEDT-011, BR-WEIG-007, BR-WEDT-033]
+    tests: [TC-WEDT-016, TC-WEDT-017, TC-WEDT-048, TC-WEIG-025, TC-WEIG-028, TC-WEIG-029]
+    questions: [FEAT-WORD-EDIT-IN-GAME/Q5]
+  objective: Every save writes exactly the rows whose stored values change.
+  scope:
+    in: [CardWritePlan (create or update), side and gender diff, no-op detection, both-blank guard]
+    out:
+    - Executing the plan (WBS-CARD-DATA-001)
+    - Learning state (WBS-CARD-DATA-003)
+    - Deck dates (decks.updated_at is server-owned; Lexilize's in-memory category date bump is not carried
+    - BR-WEDT-033)
+  deliverables: [apps/web/src/features/cards/domain/card-write-plan.ts, unit tests]
+  files:
+  - apps/web/src/features/cards/domain/card-write-plan.ts
+  - apps/web/src/features/cards/domain/card-write-plan.test.ts
+  depends_on: [WBS-CARD-DOM-001]
+  parallel: {eligible: true}
+  priority: P0
+  complexity: M
+  acceptance:
+  - Focus in and out without typing yields an empty plan
+  - Genders {f} to {f, m} yields one insert and no side update
+  - Part of speech and note survive any plan untouched
+  test_scenarios:
+  - {kind: positive, scenario: Transcription null to 'dɒg' updates only that side's content.}
+  - kind: negative
+    scenario: Both edited texts blank yields no plan (existing card keeps 'a' and 'b').
+  - {kind: edge, scenario: Stored transcription null and edited '' yields no write (null equals empty).}
+  status: PARTIAL
+  decisions:
+  - ref: FEAT-WORD-EDIT-IN-GAME/Q5
+    blocking: false
+    note: Recommended option B (write only on a real change) is what an empty plan gives; if the owner picks A, the plan forces
+      a side update on every save.
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/catalogue/data/card-repository.ts", note: "CardRepository.update"}
+  - {kind: test, ref: "apps/web/src/features/catalogue/data/card-repository.test.ts", note: "writes nothing when a card is saved unchanged [PASSED]"}
+  - {kind: test, ref: "apps/web/src/features/catalogue/data/card-repository.test.ts", note: "inserts one gender row and writes no side or card row when a gender is added [PASSED]"}
+  - {kind: test, ref: "apps/web/src/features/catalogue/data/card-repository.test.ts", note: "updates only the side whose text changed and keeps the card row [PASSED]"}
+  - {kind: test, ref: "apps/web/src/features/catalogue/data/card-repository.test.ts", note: "keeps the part of speech and the note of a card through an edit of the text [PASSED]"}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "loop 70811e96"}
+- id: WBS-CARD-DOM-007
+  package: WBS-CARD-DOM-P01
+  title: Native-language field policy in both editors
+  description: With the appearance preference "show fields for native language" off, the side whose language is the native
+    language hides its transcription, example and gender controls (BR-WAPP-005, BR-WAPP-006). On save Lexilize's full editor
+    erases the stored hidden values (BR-WEDT-018) while the quick edit keeps them (BR-WEIG-010). Encode the predicate (language
+    equals native and preference off; never when either is unknown) and the save rule for hidden fields, which depends on
+    the owner's ruling FEAT-SETTINGS-WORD-APPEARANCE/Q4. The preference value is an input; the domain never reads storage.
+  workstream: DOMAIN
+  features: [FEAT-SETTINGS-WORD-APPEARANCE, FEAT-WORD-EDIT, FEAT-WORD-EDIT-IN-GAME]
+  trace:
+    usecases: [UC-WAPP-APPLY-NATIVE-FIELDS, UC-WEDT-REVEAL-FIELD]
+    rules: [BR-WAPP-005, BR-WAPP-006, BR-WEDT-018, BR-WEIG-010]
+    tests: [TC-WAPP-007, TC-WAPP-010, TC-WAPP-017, TC-WEDT-019, TC-WEIG-004]
+    questions: [FEAT-SETTINGS-WORD-APPEARANCE/Q4]
+  objective: One policy decides which side hides its optional fields and what a save does with them.
+  scope:
+    in: [hidesNativeFields predicate, HiddenFieldSavePolicy applied to the write plan]
+    out: [Reading the preference (WBS-CARD-COM-001), Rendering (WBS-CARD-UI-024)]
+  deliverables: [apps/web/src/features/cards/domain/native-field-policy.ts, unit tests]
+  files:
+  - apps/web/src/features/cards/domain/native-field-policy.ts
+  - apps/web/src/features/cards/domain/native-field-policy.test.ts
+  depends_on: [WBS-CARD-DOM-006]
+  soft_depends_on: [WBS-CARD-COM-001]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance:
+  - Preference off with native ENG hides the ENG side only; preference on hides nothing
+  - The save rule for hidden fields matches the owner's ruling on Q4 for both editors
+  test_scenarios:
+  - kind: positive
+    scenario: Native ENG
+    preference off: null
+    pair (ENG: null
+    FRA) hides ENG transcription: null
+    example and genders.: null
+  - {kind: negative, scenario: Native language unknown hides nothing.}
+  - kind: edge
+    scenario: Saving the visible FRA side leaves the hidden ENG fields as the ruling says (kept or erased).
+  status: NOT_STARTED
+  decisions:
+  - ref: FEAT-SETTINGS-WORD-APPEARANCE/Q4
+    blocking: true
+    note: 'Keep Lexilize''s erase in the full editor or never overwrite hidden fields (packet suggestion: never overwrite).'
+- id: WBS-CARD-DOM-008
+  package: WBS-CARD-DOM-P02
+  title: Gender options of a side and the gender label order
+  description: A side offers exactly the genders of its language (language_genders, BR-LANG-027); other genders are never
+    shown or returned (BR-WEDT-020). A language without genders has no gender control. When several genders are set, the label
+    order (and nothing else, since StudyBloom stores a set) is unspecified in Lexilize (FEAT-SETTINGS-WORD-APPEARANCE/Q5;
+    suggested gender id ascending). The single-gender test used by colouring (BR-WEDT-021, BR-WAPP-007) is exposed here for
+    the editors; the shared colouring policy lives in WBS-CARD-COM-001.
+  workstream: DOMAIN
+  features: [FEAT-WORD-EDIT, FEAT-SETTINGS-WORD-APPEARANCE]
+  trace:
+    usecases: [UC-WEDT-GENDER, UC-WEDT-QUICK-GENDER]
+    rules: [BR-WEDT-020, BR-WEDT-021, BR-WEDT-032, BR-LANG-027, BR-WAPP-007]
+    tests: [TC-WEDT-020, TC-WEDT-021, TC-WAPP-012]
+    questions: [FEAT-SETTINGS-WORD-APPEARANCE/Q5]
+  objective: The valid genders and their display order are a pure function of the side language.
+  scope:
+    in: [validGenders(language), orderedGenders(set), hasSingleGender(set)]
+    out: [Chip widget and timer (WBS-CARD-UI-005), Gender labels from message catalogue keyed by code]
+  deliverables: [apps/web/src/features/cards/domain/card-genders.ts, unit tests]
+  files:
+  - apps/web/src/features/cards/domain/card-genders.ts
+  - apps/web/src/features/cards/domain/card-genders.test.ts
+  depends_on: [WBS-CARD-DOM-004]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: XS
+  acceptance:
+  - RUS offers its catalogue genders; ENG offers none
+  - A stored gender the language does not offer is dropped from the options and deleted on the next save (BR-WEDT-011, owner
+    ruling 2026-11-01)
+  test_scenarios:
+  - {kind: positive, scenario: '{f, m} orders as the ruling on Q5 says (suggested m, f).'}
+  - {kind: negative, scenario: An invalid gender id is never returned as an option.}
+  - {kind: edge, scenario: An empty set is not single-gender.}
+  status: PARTIAL
+  notes: "Audit 2026-11-06 (commit 17da4c1f): The editor offers only genders of the side language and the repository rejects others (GenderNotAllowedError); there is no pure function for display order and the delete-on-next-save of a stored gender the language no longer offers is unverified."
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/catalogue/data/card-repository.ts", note: "assertDeckAndGenders"}
+  - {kind: file, ref: "apps/web/src/features/cards/components/card-editor.tsx", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/features/cards/components/card-editor.test.tsx", note: "offers details and only the genders of the side language [PASSED]"}
+  - {kind: test, ref: "apps/web/src/features/catalogue/data/card-repository.test.ts", note: "rejects invalid drafts, unknown decks and genders the language does not use, writing nothing [PASSED]"}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+  decisions:
+  - ref: FEAT-SETTINGS-WORD-APPEARANCE/Q5
+    blocking: false
+    note: Only the label order depends on it; storage is a set.
+- id: WBS-CARD-DOM-009
+  package: WBS-CARD-DOM-P03
+  title: Quick-edit side buffers, change flag and close decision
+  description: 'The in-game dialog edits two side buffers (word, transcription, example, genders) built at open (BR-WEIG-003).
+    Text is kept raw: no trim, no length limit (BR-WEIG-004). Each buffer''s changed flag is the outcome of the last mutator,
+    not a comparison with the opening values (BR-WEIG-005): a set with an equal value (null equals empty) resets it to false,
+    a gender change sets it to true. Close X decides (BR-WEIG-006): either word empty (untrimmed length 0, so spaces count
+    as text) blocks with a toast and no signal; neither buffer changed closes at once with the refresh signal; otherwise ask
+    to save. There is no duplicate check and no row check in this dialog. The buffer of a hidden native side saves only its
+    word (BR-WEIG-007, BR-WEIG-010).'
+  workstream: DOMAIN
+  features: [FEAT-WORD-EDIT-IN-GAME]
+  trace:
+    usecases: [UC-WEIG-EDIT-FIELD, UC-WEIG-CLOSE]
+    rules: [BR-WEIG-003, BR-WEIG-004, BR-WEIG-005, BR-WEIG-006, BR-WEIG-007]
+    tests: [TC-WEIG-010, TC-WEIG-011, TC-WEIG-012, TC-WEIG-020, TC-WEIG-021, TC-WEIG-022, TC-WEIG-039]
+  objective: Pure buffers reproduce the dialog's change and close semantics exactly.
+  scope:
+    in:
+    - QuickEditBuffer
+    - QuickEditSession (two buffers)
+    - CloseDecision (blockedEmptyWord
+    - closeUnchanged
+    - askSave)
+    - apply to a write plan
+    out:
+    - Image change flag (deferred FEAT-WORD-IMAGE)
+    - Translation write-back (deferred FEAT-WORD-TRANSLATE)
+  deliverables: [apps/web/src/features/cards/domain/quick-edit-session.ts, unit tests]
+  files:
+  - apps/web/src/features/cards/domain/quick-edit-session.ts
+  - apps/web/src/features/cards/domain/quick-edit-session.test.ts
+  depends_on: [WBS-CARD-DOM-006]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance:
+  - Typing 'housex' then 'house' leaves changed true and X asks to save
+  - A word of spaces passes the empty check
+  - ''' houses '' is saved exactly as typed'
+  test_scenarios:
+  - {kind: positive, scenario: Change the second word and press X; decision askSave.}
+  - kind: negative
+    scenario: Clear the second word and press X; decision blockedEmptyWord with no signal.
+  - kind: edge
+    scenario: A mutator writing the current value resets changed to false after an earlier change.
+  status: NOT_STARTED
+  notes: The quick edit keeps text untrimmed while the full editor trims (BR-WEDT-011); both are Lexilize behaviour and both
+    are allowed by the data model.
+- id: WBS-CARD-DOM-010
+  package: WBS-CARD-DOM-P02
+  title: Editor settings value and its dependency rule
+  description: 'The editor settings are four booleans (BR-WSET-001): enter goes to next field (default true), show paste and
+    clear icons (true), check duplicates (true), check duplicates in all decks (false). The "all decks" box is enabled only
+    while "check duplicates" is on, yet its value is stored independently, so off plus true can be persisted (BR-WSET-002,
+    BR-WSET-003). The duplicate scope derived from the pair of values feeds WBS-CARD-DOM-003.'
+  workstream: DOMAIN
+  features: [FEAT-WORD-EDIT-SETTINGS]
+  trace:
+    usecases: [UC-WSET-OPEN, UC-WSET-TOGGLE-DUPLICATES]
+    rules: [BR-WSET-001, BR-WSET-002, BR-WSET-003]
+    tests: [TC-WSET-001, TC-WSET-002, TC-WSET-003, TC-WSET-005]
+  objective: One immutable value carries the four settings, their defaults and the derived duplicate scope.
+  scope:
+    in: [CardEditorSettings with defaults, isAllDecksEnabled, duplicateScope]
+    out: [Storage (WBS-CARD-DATA-004), Dialog (WBS-CARD-UI-019)]
+  deliverables: [apps/web/src/features/cards/domain/card-editor-settings.ts, unit tests]
+  files:
+  - apps/web/src/features/cards/domain/card-editor-settings.ts
+  - apps/web/src/features/cards/domain/card-editor-settings.test.ts
+  depends_on: []
+  parallel: {eligible: true}
+  priority: P1
+  complexity: XS
+  acceptance:
+  - Defaults are enter-next on, icons on, check duplicates on, all decks off
+  - Check off with all decks on gives scope off and keeps all decks on
+  test_scenarios:
+  - {kind: positive, scenario: Check on and all decks on give scope languagePair.}
+  - {kind: negative, scenario: Check off gives scope off whatever all decks holds.}
+  status: PARTIAL
+  notes: "Audit 2026-11-06 (commit 17da4c1f): Two settings exist (duplicate warning on by default, scope all root decks of the pair needing the warning) in Settings; enter-next and field-icons settings and the immutable settings value do not exist."
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/cards/ui/card-settings-section.tsx", note: "CardSettingsSection"}
+  - {kind: test, ref: "apps/web/src/features/cards/components/card-settings-section.test.tsx", note: "test file [PASSED]"}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+- id: WBS-CARD-DOM-011
+  package: WBS-CARD-DOM-P02
+  title: Speech port and speaker-icon visibility of a side
+  description: 'Each word field shows a speaker icon only when the speech language (derived by the audio capability from the
+    current pair, BR-TTSS-031/032) is supported by the engine, is a language of the deck pair, and either the pair contains
+    the explanation pseudo-language or the speech language sits in this block''s displayed slot (BR-WEDT-023). A tap speaks
+    the field''s current untrimmed text in the block''s language; an empty text does nothing. Declare the CardSpeech port
+    (isSupported, speechLanguageFor, speak) the editor calls, implemented in apps/web/src/app over the audio capability (WBS-CARD-INT-003).
+    Contradiction C1 of the packet (current pair versus deck pair) is kept as stated: the speech language comes from the current
+    pair, the slot test from the deck pair.'
+  workstream: DOMAIN
+  features: [FEAT-WORD-EDIT]
+  trace:
+    usecases: [UC-WEDT-SAY]
+    rules: [BR-WEDT-023, BR-TTSS-031, BR-TTSS-032, BR-TTSS-033, BR-TTSS-034]
+    tests: [TC-WEDT-039]
+  objective: A pure rule decides per block whether a speaker icon shows, behind a port the app implements.
+  scope:
+    in: [CardSpeech port interface, showSpeaker(block, deckPair, speechLanguage, supported)]
+    out: [TTS engine and language derivation (WBS-AUDIO), Speaker widget (SpeakButton, WBS-FND-COM-005)]
+  deliverables: [apps/web/src/features/cards/domain/card-speech.ts, unit tests]
+  files:
+  - apps/web/src/features/cards/domain/card-speech.ts
+  - apps/web/src/features/cards/domain/card-speech.test.ts
+  depends_on: [WBS-CARD-DOM-004]
+  soft_depends_on: [WBS-AUDIO-DOM-001]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: XS
+  acceptance:
+  - Speech language RUS with pair (ENG, RUS) shows the icon on the RUS block only
+  - An unsupported language shows no icon on either block
+  test_scenarios:
+  - kind: positive
+    scenario: 'Pair with the explanation pseudo-language and supported speech language: icon on both blocks.'
+  - {kind: negative, scenario: Speech language not in the deck pair shows no icon.}
+  - {kind: edge, scenario: Text "кошка " is spoken untrimmed; an empty text speaks nothing.}
+  status: NOT_STARTED
+  decisions:
+  - ref: MDEC-009
+    blocking: false
+    note: Port declared in cards/domain and bound in apps/web/src/app (cross-feature contract pattern).
+- id: WBS-CARD-DATA-001
+  package: WBS-CARD-DATA-P01
+  title: CardRepository interface and PowerSync implementation
+  description: 'CardRepository (domain) with PowerSyncCardRepository (data): watchCard(id) emitting null when the card is
+    deleted and an incomplete marker while a side row is missing; watchCardsByDeck(deckId) of complete cards for the deck
+    screens; createCard(draft) writing card, both sides with keyed ids (card_sides/<card_id>/<side>, WBS-FND-COM-001) and
+    genders (card_side_genders/<side_id>/<gender_id>) in one local transaction, parent first; applyPlan(plan) executing a
+    CardWritePlan in one transaction; deleteCard(id) removing genders, sides and the card in one transaction. Every method
+    validates with the domain (never both sides blank), stamps created_at from the injected clock and leaves updated_at to
+    the server. Hooks reading the database use retry noRetry. The hook is per account database (WBS-INT-INT-002 pattern).'
+  workstream: DATA
+  features: [FEAT-WORD-EDIT, FEAT-WORD-EDIT-IN-GAME]
+  trace:
+    usecases: [UC-WEDT-AUTOSAVE, UC-WEDT-INIT, UC-WEDT-REMOVE-ROW, UC-WEIG-CONFIRM-SAVE, UC-WEIG-OPEN]
+    rules: [BR-WEDT-010, BR-WEDT-012, BR-WEDT-016, BR-WEIG-007]
+    tests: [TC-WEDT-014, TC-WEDT-026, TC-WEIG-025]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: Cards are created, edited, deleted and watched through one repository that keeps write order and partial-card
+    tolerance.
+  scope:
+    in:
+    - Interface and implementation, row mapping, transactions
+    - Keyed ids of sides and genders
+    - watchCard and watchCardsByDeck streams
+    - Repository hook in presentation/hooks
+    out:
+    - Duplicate candidates (WBS-CARD-DATA-002)
+    - Initial learning state and exclusion (WBS-CARD-DATA-003, WBS-SRS)
+    - Deck operations on many cards (copy, move and delete belong to WBS-DECK)
+  deliverables:
+  - apps/web/src/features/cards/domain/card-repository.ts
+  - apps/web/src/features/cards/data/card-repository-impl.ts
+  - apps/web/src/features/cards/hooks/use-card-repository.ts
+  - apps/web/src/features/cards/data/card-repository-impl.test.ts
+  files:
+  - apps/web/src/features/cards/domain/card-repository.ts
+  - apps/web/src/features/cards/data/card-repository-impl.ts
+  - apps/web/src/features/cards/data/card-row-mapper.ts
+  - apps/web/src/features/cards/hooks/use-card-repository.ts
+  - apps/web/src/features/cards/data/card-repository-impl.test.ts
+  contracts:
+  - Stream<Card?> watchCard(String cardId)
+  - Stream<List<Card>> watchCardsByDeck(String deckId)
+  - Future<void> createCard(CardDraft draft)
+  - Future<void> applyPlan(CardWritePlan plan)
+  - Future<void> deleteCard(String cardId)
+  reuse:
+  - keyedRowId (WBS-FND-COM-001)
+  - the injected clock
+  - utc-timestamp.ts
+  - noRetry
+  - apps/web/tests/sqlite-test-database.ts
+  - TaskRepositoryImpl as the pattern
+  depends_on: [WBS-CARD-DOM-001, WBS-CARD-DOM-006, WBS-CARD-DBL-001, WBS-FND-COM-001]
+  soft_depends_on: [WBS-FND-COM-008]
+  parallel: {eligible: true, note: New files in apps/web/src/features/cards.}
+  priority: P0
+  complexity: L
+  acceptance:
+  - createCard inserts card, two sides and genders in one transaction in that order
+  - A failure inside the transaction leaves no row
+  - watchCard emits null after deleteCard and after a remote delete arrives
+  - watchCardsByDeck never emits a card lacking a side row
+  test_scenarios:
+  - kind: positive
+    scenario: Create ("dog", "собака", second genders {f}); watchCardsByDeck emits it once complete.
+  - kind: negative
+    scenario: createCard with both sides blank throws CardBothSidesBlankError and writes nothing.
+  - kind: edge
+    scenario: Re-applying the same plan twice writes the same keyed rows without a unique violation.
+  status: PARTIAL
+  notes: "Owner decision MDEC-014 (2026-11-07): no separate interface/port/controller layer; the existing code (Progress 2026-11-04: Local transactional repository exists; no watch streams, interface split, remote-delete emission.) is accepted as it is. The task stays PARTIAL as a record of what exists."
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/catalogue/data/card-repository.ts
+    note: create/update/delete/listByDeck/getById
+  - kind: test
+    ref: apps/web/src/features/catalogue/data/card-repository.test.ts
+    note: transactional writes, rollback, delete
+- id: WBS-CARD-DATA-002
+  package: WBS-CARD-DATA-P01
+  title: Duplicate candidates for the editor
+  description: Load the candidate side texts of the active duplicate scope (deck tree of the edited deck's root, or all root
+    decks of the pair) for both stored sides, build the DuplicateIndex and keep it current with a watch stream so a card saved
+    by another row of the same session or by sync counts at once. Lexilize recomputed nothing on saves (BR-WEDT-008); StudyBloom's
+    index is reactive but flags are still recomputed only on text change and focus leave, so the visible behaviour stays as
+    specified.
+  workstream: DATA
+  features: [FEAT-WORD-EDIT, FEAT-WORD-EDIT-SETTINGS]
+  trace:
+    usecases: [UC-WSET-EDITOR-START-READ, UC-WEDT-TYPE-HINTS]
+    rules: [BR-WSET-007, BR-WEDT-007, BR-WSET-010]
+    tests: [TC-WSET-009, TC-WSET-012]
+  objective: The editor gets an always-current duplicate index for its scope and both sides.
+  scope:
+    in:
+    - watchDuplicateIndex(rootDeckId or pair
+    - scope)
+    - Mapping rows to the index
+    - Tests on the real schema
+    out: [Finding the root deck (WBS-CARD-DATA-005), Hint timing (WBS-CARD-UI-011)]
+  deliverables: [Method on CardRepository and its tests]
+  files: [apps/web/src/features/cards/data/duplicate-candidates-repository.test.ts]
+  touches:
+  - apps/web/src/features/cards/domain/card-repository.ts
+  - apps/web/src/features/cards/data/card-repository-impl.ts
+  depends_on: [WBS-CARD-DBL-002, WBS-CARD-DOM-003]
+  parallel: {eligible: false, note: Edits the repository files of WBS-CARD-DATA-001.}
+  priority: P1
+  complexity: M
+  acceptance:
+  - Switching scope re-queries and emits a new index
+  - A card inserted in a sub-deck appears in the index without reopening the editor
+  test_scenarios:
+  - {kind: positive, scenario: Index of root R contains 'cat' from sub-deck S.}
+  - {kind: negative, scenario: Scope off emits an empty index and runs no query.}
+  - kind: edge
+    scenario: A deck with 10 000 cards builds the index within the performance budget of WBS-CARD-QA-006.
+  status: PARTIAL
+  notes: 'Progress 2026-11-04: One-shot findDuplicates exists; no reactive index, scope switching or pair scope.'
+  evidence:
+  - {kind: file, ref: apps/web/src/features/catalogue/data/card-repository.ts, note: findDuplicates}
+  - kind: test
+    ref: apps/web/src/features/catalogue/data/card-repository.test.ts
+    note: duplicates across root tree
+- id: WBS-CARD-DATA-003
+  package: WBS-CARD-DATA-P01
+  title: Learning-state port for new cards and the exclusion toggle
+  description: 'Two learning-state effects of the editor belong to the SRS capability''s progress unit: a new card''s initial
+    state (BR-WEDT-012, BR-SRS-037: new box, no attempts, not excluded) and the include/exclude toggle written with the next
+    save of the row (BR-WEDT-017, BR-SRS-044). Cards cannot import srs, so declare CardLearningStateRepository in cards/domain
+    (initialiseNewCard, watchIsExcluded, setExcluded) with its hook and a fake; WBS-CARD-INT-002 implements it over WBS-SRS-DATA-002.
+    Whether a new card needs a card_progress row at all, or absence means new, is the SRS domain''s rule; the port supports
+    both.'
+  workstream: DATA
+  features: [FEAT-WORD-EDIT]
+  trace:
+    usecases: [UC-WEDT-AUTOSAVE, UC-WEDT-MENU-ACTION]
+    rules: [BR-WEDT-012, BR-WEDT-017, BR-SRS-037, BR-SRS-044]
+    tests: [TC-WEDT-036]
+  objective: The editor sets and reads learning state only through one port the app implements.
+  scope:
+    in: [Port interface, Hook that throws until overridden, Fake for controller tests]
+    out: [Progress writes and the save_card_progress upload (WBS-SRS-DATA-002, WBS-FND-SYN-002)]
+  deliverables:
+  - apps/web/src/features/cards/domain/card-learning-state-repository.ts
+  - apps/web/src/features/cards/hooks/use-card-learning-state-repository.ts
+  - apps/web/src/features/cards/data/fake-card-learning-state-repository.test.ts
+  files:
+  - apps/web/src/features/cards/domain/card-learning-state-repository.ts
+  - apps/web/src/features/cards/hooks/use-card-learning-state-repository.ts
+  - apps/web/src/features/cards/data/fake-card-learning-state-repository.test.ts
+  depends_on: [WBS-CARD-DOM-001]
+  soft_depends_on: [WBS-SRS-DOM-001]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: XS
+  acceptance: [The hook throws a clear error when not overridden, The fake records calls for controller tests]
+  test_scenarios:
+  - kind: positive
+    scenario: setExcluded(card
+    true) is recorded by the fake and watchIsExcluded emits true.: null
+  - kind: negative
+    scenario: Reading the hook without an override fails with UnimplementedError naming the adapter.
+  status: DEFERRED
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: DEFERRED, date: '2026-11-07', ref: MDEC-014}
+  decisions:
+  - ref: MDEC-009
+    blocking: false
+    note: Port declared in cards/domain and bound in apps/web/src/app (cross-feature contract pattern).
+  notes: "Closed as not applicable (owner decision MDEC-014, 2026-11-07): features keep importing each other directly; no ports, bindings or controller/state layer is built. Earlier note: Atomicity of card plus initial progress in one transaction is not possible across the port; if WBS-SRS requires a row for a new card, a card without it must read as new (readers tolerate partial state)."
+- id: WBS-CARD-DATA-004
+  package: WBS-CARD-DATA-P02
+  title: Editor settings repository in device preferences
+  description: Store the four editor settings per device in shared preferences with StudyBloom keys (cards.editor.enter_next_field,
+    cards.editor.show_field_icons, cards.editor.check_duplicates, cards.editor.check_duplicates_all_decks); a missing key
+    reads as its default, nothing is seeded (BR-WSET-001); save writes all four at once (BR-WSET-003). Expose a hook the editor
+    and the dialog watch so a confirmed change reaches the open editor (BR-WSET-004, BR-WSET-010). The in-game quick edit
+    never reads them (BR-WSET-009).
+  workstream: DATA
+  features: [FEAT-WORD-EDIT-SETTINGS]
+  trace:
+    usecases: [UC-WSET-CONFIRM, UC-WSET-EDITOR-START-READ]
+    rules: [BR-WSET-001, BR-WSET-003, BR-WSET-009, BR-WSET-010]
+    tests: [TC-WSET-004, TC-WSET-005, TC-WSET-012]
+  objective: The settings round-trip through device preferences with Lexilize's defaults.
+  scope:
+    in: [Repository interface and implementation, Hook, Tests with device preferences.setMockInitialValues]
+    out:
+    - Card appearance preferences (WBS-CARD-COM-001)
+    - Backup of preferences (FEAT-SETTINGS-WORD-APPEARANCE/Q6 covers the appearance keys only)
+  deliverables:
+  - apps/web/src/features/cards/domain/card-editor-settings-repository.ts
+  - apps/web/src/features/cards/data/card-editor-settings-repository-impl.ts
+  - apps/web/src/features/cards/hooks/use-card-editor-settings-repository.ts
+  - apps/web/src/features/cards/data/card-editor-settings-repository-impl.test.ts
+  files:
+  - apps/web/src/features/cards/domain/card-editor-settings-repository.ts
+  - apps/web/src/features/cards/data/card-editor-settings-repository-impl.ts
+  - apps/web/src/features/cards/hooks/use-card-editor-settings-repository.ts
+  - apps/web/src/features/cards/data/card-editor-settings-repository-impl.test.ts
+  reuse: [useSharedPreferences]
+  depends_on: [WBS-CARD-DOM-010]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance:
+  - Empty preferences read the defaults (on, on, on, off)
+  - Saving check off with all decks on persists both values
+  test_scenarios:
+  - {kind: positive, scenario: Save then a new repository instance reads the saved four values.}
+  - {kind: negative, scenario: A key holding a non-boolean reads as its default.}
+  - {kind: edge, scenario: Two quick saves leave the last values.}
+  status: PARTIAL
+  notes: "Audit 2026-11-06 (commit 17da4c1f): Two of the four settings (card.duplicates.check default on, card.duplicates.all_decks default off) round-trip through synced preferences with defaults and the dependency rule; enter-next and field-icon settings do not exist."
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/preferences/domain/preferences.ts", note: "implementation"}
+  - {kind: file, ref: "apps/web/src/features/cards/ui/card-settings-section.tsx", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/features/cards/components/card-settings-section.test.tsx", note: "stores both switches, and the wide search needs the warning on [PASSED]"}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+- id: WBS-CARD-DATA-005
+  package: WBS-CARD-DATA-P01
+  title: Editor context port (deck, languages, native language and direction)
+  description: 'The editors need, read-only and reactively: the edited (or played) deck''s id, names, pair and root deck id;
+    for each side language its native name, kind, Cyrillic script flag and offered genders; the native language id; the current
+    direction. Cards cannot import decks or languages, so declare CardEditorContextRepository in cards/domain returning CardEditorContext
+    (from WBS-CARD-DOM-004 types), its hook that throws until apps/web/src/app overrides it, and a fake for tests. WBS-CARD-INT-001
+    implements it over WBS-DECK-DATA-001, WBS-LANG-DATA-001 and WBS-LANG-DATA-002.'
+  workstream: DATA
+  features: [FEAT-WORD-EDIT, FEAT-WORD-EDIT-IN-GAME]
+  trace:
+    usecases: [UC-WEDT-INIT, UC-WEIG-OPEN]
+    rules: [BR-WEDT-002, BR-WEIG-001, BR-LANG-027]
+  objective: Editors read their deck and language context through one port with a test fake.
+  scope:
+    in: [Port interface, watchContext(deckId), Hook stub, Fake]
+    out: [Adapter implementation (WBS-CARD-INT-001)]
+  deliverables:
+  - apps/web/src/features/cards/domain/card-editor-context-repository.ts
+  - apps/web/src/features/cards/hooks/use-card-editor-context-repository.ts
+  - apps/web/src/features/cards/data/fake-card-editor-context-repository.test.ts
+  files:
+  - apps/web/src/features/cards/domain/card-editor-context-repository.ts
+  - apps/web/src/features/cards/hooks/use-card-editor-context-repository.ts
+  - apps/web/src/features/cards/data/fake-card-editor-context-repository.test.ts
+  depends_on: [WBS-CARD-DOM-004]
+  soft_depends_on: []
+  parallel: {eligible: true}
+  priority: P0
+  complexity: XS
+  acceptance:
+  - The fake emits a context with a pair
+  - genders per language and a direction
+  - A deck deleted while watched emits a missing-deck value
+  test_scenarios:
+  - kind: positive
+    scenario: Fake context for deck (ENG
+    RUS) gives RUS three genders and ENG none.: null
+  - {kind: negative, scenario: An unknown deck id emits deckMissing.}
+  status: PARTIAL
+  notes: "Owner decision MDEC-014 (2026-11-07): no separate interface/port/controller layer; the existing code (Audit 2026-11-06 (commit 17da4c1f): readCardEditor(database, deckId, cardId) loads deck, languages, genders and parts of speech for the editor, but there is no port/fake, no native language or study direction, and no mis) is accepted as it is. The task stays PARTIAL as a record of what exists."
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/catalogue/data/card-editor-reader.ts", note: "readCardEditor"}
+  - {kind: test, ref: "apps/web/src/features/cards/screens/card-screens.integration.test.tsx", note: "test file [NOT_RUN]"}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+  decisions:
+  - ref: MDEC-009
+    blocking: false
+    note: Port declared in cards/domain and bound in apps/web/src/app (cross-feature contract pattern).
+- id: WBS-CARD-COM-001
+  package: WBS-CARD-COM-P01
+  title: Card appearance preferences and their predicates for every renderer
+  description: 'Three device preferences, all default true (BR-WAPP-001): show fields for the native language, draw words
+    in their gender colour, mark Cyrillic characters in Latin fields. Written immediately on toggle with no apply or reset
+    (BR-WAPP-003). Read by the card editor, the quick edit, the appearance screen, deck card lists (WBS-DECK), study rounds
+    (WBS-RND) and the player (WBS-AUDIO), so the store lives in apps/web/src/infrastructure/storage (data model: "every other
+    Lexilize preference stays a device preference in apps/web/src/infrastructure/storage") as a keepAlive notifier that rebuilds
+    readers on change. Include the two predicates every renderer applies: excludesNativeFields(languageId, nativeLanguageId)
+    (BR-WAPP-005) and isGenderColoured(genderIds, excluded) = preference on, exactly one gender, language not excluded (BR-WAPP-007).
+    Library-first: device preferences already installed.'
+  workstream: COMMON
+  features: [FEAT-SETTINGS-WORD-APPEARANCE]
+  trace:
+    usecases:
+    - UC-WAPP-APPLY-NATIVE-FIELDS
+    - UC-WAPP-APPLY-GENDER-COLOUR
+    - UC-WAPP-TOGGLE-NATIVE-FIELDS
+    - UC-WAPP-TOGGLE-GENDER-COLOUR
+    - UC-WAPP-TOGGLE-CYRILLIC
+    rules: [BR-WAPP-001, BR-WAPP-003, BR-WAPP-005, BR-WAPP-006, BR-WAPP-007]
+    tests: [TC-WAPP-004, TC-WAPP-005, TC-WAPP-006, TC-WAPP-007, TC-WAPP-013]
+    questions: [FEAT-SETTINGS-WORD-APPEARANCE/Q6]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: Every card renderer reads the same three preferences and predicates from one core hook.
+  scope:
+    in: [Preference keys and defaults, store with three setters, Two predicates, Tests]
+    out:
+    - Native language preference itself (WBS-LANG)
+    - Each renderer's adoption (their capabilities)
+    - Android backup rules
+  deliverables:
+  - apps/web/src/infrastructure/storage/card-appearance-preferences.ts
+  - apps/web/src/infrastructure/storage/card-appearance-preferences.test.ts
+  files:
+  - apps/web/src/infrastructure/storage/card-appearance-preferences.ts
+  - apps/web/src/infrastructure/storage/card-appearance-preferences.test.ts
+  reuse: [useSharedPreferences]
+  depends_on: []
+  soft_depends_on: [WBS-LANG-DATA-002]
+  parallel: {eligible: true, note: New file in apps/web/src/infrastructure/storage.}
+  priority: P1
+  complexity: S
+  acceptance:
+  - Missing keys read true; a toggle persists at once and notifies readers
+  - excludesNativeFields(ENG, ENG) is true only with the first preference off; false when either id is null
+  test_scenarios:
+  - kind: positive
+    scenario: Turn gender colour off; a listening reader rebuilds with false; other keys unchanged.
+  - {kind: negative, scenario: Native language unknown never excludes a language.}
+  - {kind: edge, scenario: Two genders with the preference on are not coloured.}
+  status: NOT_STARTED
+  notes: 'Owner''s approval 2026-11-03 (AskUserQuestion): the store goes in apps/web/src/shared/lib. Renderers adopt it in
+    their own tasks; the quick edit''s native-side hiding (BR-WEIG-010, WBS-CARD-UI-026) can now read it.'
+  extra_gates: [owner-approval-core]
+  decisions:
+  - ref: FEAT-SETTINGS-WORD-APPEARANCE/Q6
+    blocking: false
+    note: Whether Android backup restores these keys is a release configuration choice; the store itself is unaffected.
+  - ref: MDEC-009
+    blocking: false
+    note: Shared by many features, so the store sits in apps/web/src/shared/lib rather than behind a port.
+- id: WBS-CARD-COM-002
+  package: WBS-CARD-COM-P01
+  title: Cyrillic-in-Latin detection and mark ranges
+  description: 'The Cyrillic hint (BR-WEDT-022, BR-WAPP-008, BR-WAPP-009): a character is Cyrillic when it is in the Unicode
+    blocks Cyrillic, Cyrillic Supplement, Extended-A or Extended-B; marking applies when the preference is on and shouldHighlight(language,
+    partner) holds (false for a Cyrillic-script language; with a Cyrillic partner false for a topic pseudo-language; true
+    with no partner). The bracket-mode scan pushes ( [ { < and pops matching closers; characters inside brackets are ignored;
+    the result says whether a Cyrillic character outside brackets exists and which ranges to paint. Lexilize keeps one process-wide
+    bracket stack, so an unmatched opener disables detection until restart (FEAT-SETTINGS-WORD-APPEARANCE/Q2). Pure text code
+    with no feature knowledge, consumed by the editor and deck lists, hence apps/web/src/shared/lib/text.'
+  workstream: COMMON
+  features: [FEAT-SETTINGS-WORD-APPEARANCE]
+  trace:
+    usecases: [UC-WAPP-APPLY-CYRILLIC, UC-WEDT-TYPE-HINTS]
+    rules: [BR-WAPP-008, BR-WAPP-009, BR-WEDT-022]
+    tests: [TC-WAPP-014, TC-WAPP-015, TC-WEDT-037]
+    questions: [FEAT-SETTINGS-WORD-APPEARANCE/Q2]
+  objective: One tested function returns the Cyrillic mark ranges of a text exactly as the ruled algorithm specifies.
+  scope:
+    in: [isCyrillicCharacter, shouldHighlightCyrillic, cyrillicMarks(text) with bracket handling]
+    out: [Painting spans (editor UI-012, list renderers), Language script data (from the context port)]
+  deliverables:
+  - apps/web/src/shared/lib/text/cyrillic-marks.ts
+  - apps/web/src/shared/lib/text/cyrillic-marks.test.ts
+  files:
+  - apps/web/src/shared/lib/text/cyrillic-marks.ts
+  - apps/web/src/shared/lib/text/cyrillic-marks.test.ts
+  depends_on: []
+  parallel: {eligible: true}
+  priority: P2
+  complexity: S
+  acceptance:
+  - '''abс'' (Cyrillic с) marks index 2 only; ''a(б)c'' marks nothing'
+  - The behaviour after an unmatched opener follows the owner's ruling on Q2
+  test_scenarios:
+  - {kind: positive, scenario: '''caт'' marks ''т'' and reports a warning.'}
+  - {kind: negative, scenario: (ENG, RUS) highlights but (RUS: null, ENG) does not.: null}
+  - {kind: edge, scenario: '''a(б]c'' stays inside the bracket ( '']'' does not match ''('' ).'}
+  status: NOT_STARTED
+  extra_gates: [owner-approval-core]
+  decisions:
+  - ref: FEAT-SETTINGS-WORD-APPEARANCE/Q2
+    blocking: true
+    note: Reproducing the leak needs process-wide state; fixing it gives a pure per-call scan. The contract differs, so the
+      owner rules first.
+- id: WBS-CARD-COM-003
+  package: WBS-CARD-COM-P01
+  title: Gender colour tokens in the theme
+  description: 'Gender colouring (BR-WAPP-007) uses four colours: masculine and masculine plural; feminine and feminine plural;
+    neuter and neuter plural; common, common plural and plural. Lexilize defines light and dark values per theme (TC-WAPP-011).
+    StudyBloom needs an AppGenderColors ThemeExtension in apps/web/src/shared/styles built once per theme, from tokens the
+    owner adds to design.md (design review never changes tokens). components: the editor gender picker and word colour, the
+    shared side text widget, study rounds, player and deck lists.'
+  workstream: COMMON
+  features: [FEAT-SETTINGS-WORD-APPEARANCE]
+  trace:
+    usecases: [UC-WAPP-APPLY-GENDER-COLOUR]
+    rules: [BR-WAPP-007, BR-WEDT-021]
+    tests: [TC-WAPP-011]
+  objective: Light and dark gender colours are theme tokens reachable from context.theme.
+  scope:
+    in:
+    - AppGenderColors extension
+    - Registration in app-theme.ts
+    - design.md token entries approved by the owner
+    out: [Choosing the colour values (owner and design authority), Rendering]
+  deliverables:
+  - apps/web/src/shared/styles/theme.css
+  - apps/web/src/shared/styles/theme.css
+  - design.md token section
+  files: [apps/web/src/shared/styles/theme.css]
+  touches: [apps/web/src/shared/styles/theme.css, docs/archive/design.md]
+  depends_on: [WBS-FND-COM-007]
+  parallel: {eligible: false, note: Edits app-theme.ts and design.md, shared with every theme change.: null}
+  priority: P2
+  complexity: S
+  acceptance:
+  - Both themes expose four gender colours
+  - Contrast against the surface meets the design.md floor in light and dark
+  test_scenarios:
+  - {kind: positive, scenario: Masculine plural resolves to the masculine token in both themes.}
+  - {kind: negative, scenario: No widget hardcodes a gender colour (hardcoded colour check).}
+  - {kind: edge, scenario: Theme switch animates between unequal extensions without error.}
+  status: NOT_STARTED
+  notes: 'Owner''s ruling 2026-11-03 (AskUserQuestion): use the existing row tones, not Lexilize''s values. m/mpl blue, f/fpl
+    peach, n/npl mint, c/cpl/pl lavender, through the tones'' letter colours, recorded in design.md (Colors, Gender colours);
+    the theme gains no value, so no ThemeExtension of its own is needed.'
+  extra_gates: [owner-approval-core]
+- id: WBS-CARD-COM-004
+  package: WBS-CARD-COM-P01
+  title: CardSideText for read-only card side rendering
+  description: 'Deck card lists, study rounds and the player all render a side''s word with an optional single gender colour,
+    a gender label and optional Cyrillic mark ranges (BR-WAPP-006 lists ten Lexilize renderers). A shared widget keeps them
+    consistent: CardSideText(text, color, genderLabel, markRanges, style) with no business logic (callers resolve colour and
+    label with WBS-CARD-COM-001 and the ranges with WBS-CARD-COM-002, strings from message catalogue). the UI library has
+    no rich-text-with-ranges component; Text.rich composition repeated in ten places is the alternative.'
+  workstream: COMMON
+  features: [FEAT-SETTINGS-WORD-APPEARANCE]
+  trace:
+    usecases: [UC-WAPP-APPLY-GENDER-COLOUR, UC-WAPP-APPLY-CYRILLIC]
+    rules: [BR-WAPP-006, BR-WAPP-007]
+    tests: [TC-WAPP-008, TC-WAPP-009, TC-WAPP-012]
+  objective: One shared widget renders a side's coloured word, label and marks in light and dark.
+  scope:
+    in: [Widget, Semantics label without colour reliance, Widget tests and visual references]
+    out: [Policy decisions (callers), Editable fields (editor)]
+  deliverables: [apps/web/src/shared/ui/sb-card-side-text.tsx, apps/web/src/shared/ui/sb-card-side-text.test.tsx]
+  files: [apps/web/src/shared/ui/sb-card-side-text.tsx, apps/web/src/shared/ui/sb-card-side-text.test.tsx]
+  depends_on: [WBS-CARD-COM-001, WBS-CARD-COM-002, WBS-CARD-COM-003]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: S
+  acceptance:
+  - Named consumers listed in the PR (deck card list
+  - ReviewIt card
+  - player pager)
+  - Visual reference in light and dark at 360px
+  test_scenarios:
+  - {kind: positive, scenario: Word with colour and label renders both with the colour.}
+  - kind: negative
+    scenario: Without a colour the word uses the default text style and the label the muted style.
+  - {kind: edge, scenario: A long word with a label wraps without overflow at 360px.}
+  status: NOT_STARTED
+  extra_gates: [owner-approval-core]
+- id: WBS-CARD-UI-001
+  package: WBS-CARD-UI-P01
+  title: Card editor screen route and scaffold
+  description: 'Routes AppRoute.cardCreate (/decks/:deckId/cards/new, optional query text for a prefilled side) and AppRoute.cardEdit
+    (/cards/:cardId/edit, optional from=search for the deck link mode) in app-router.ts; launch contract of BR-WEDT-001 (create,
+    edit, editFromSearch; unknown mode means create). card-editor-screen.ts builds page scaffold with page header (title New
+    card or Edit card), the toolbar slot and an AsyncView over the controller: loading, error with retry, deck missing, card
+    missing (deleted) and card still syncing (a side row absent). Lexilize''s empty screen on missing extras (UC-WEDT-LAUNCH
+    alternative) becomes the missing state with a Back action. Back and Up are routed to the controller''s exit flow (WBS-CARD-UI-014)
+    through PopScope.'
+  workstream: UI
+  features: [FEAT-WORD-EDIT]
+  trace:
+    usecases: [UC-WEDT-LAUNCH, UC-WEDT-INIT]
+    rules: [BR-WEDT-001, BR-WEDT-004, BR-CATM-010]
+    tests: [TC-WEDT-001, TC-WEDT-002, TC-WEDT-003, TC-WEDT-006]
+  objective: The editor opens from either route in the right mode and renders every non-content state.
+  scope:
+    in:
+    - Routes and typed parameters
+    - Screen scaffold and header
+    - Loading
+    - error
+    - deck missing
+    - card missing and syncing states
+    - message ids
+    out:
+    - Rows and fields (UI-P02)
+    - Toolbar actions (UI-P04)
+    - Default deck choice before launch (WBS-DECK
+    - BR-CATM-010)
+  deliverables: [apps/web/src/features/cards/screens/card-editor-screen.tsx, component tests of each state]
+  files:
+  - apps/web/src/features/cards/screens/card-editor-screen.tsx
+  - apps/web/src/features/cards/screens/card-editor-screen.test.tsx
+  touches: [apps/web/src/app/router.ts, apps/web/src/l10n/messages.ts]
+  reuse: [AsyncView, status message, page scaffold, page header, TanStack Router]
+  depends_on: []
+  soft_depends_on: [WBS-INT-INT-001]
+  parallel: {eligible: false, note: Edits app-router.ts.}
+  priority: P0
+  complexity: M
+  acceptance:
+  - /decks/d1/cards/new opens create mode with one empty row numbered 1
+  - /cards/c1/edit?from=search opens editFromSearch with one row
+  - Every non-content state has a component test in light and dark
+  test_scenarios:
+  - {kind: positive, scenario: Edit route for an existing card shows its texts and the title Edit card.}
+  - kind: negative
+    scenario: Edit route for a missing card shows the missing state; nothing is written.
+  - kind: edge
+    scenario: The card is deleted by sync while open; the screen switches to the missing state and Back leaves.
+  status: PARTIAL
+  notes: "Audit 2026-11-06 (commit 17da4c1f): Editor opens from /decks/$deckId/cards/new (create) and /decks/$deckId/cards/$cardId (edit) with loading, missing-card and not-found states; no editFromSearch mode, no 'one numbered row', route shapes differ from the task."
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/cards/screens/card-editor-screen.tsx", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/features/cards/screens/card-screens.integration.test.tsx", note: "adds cards back to back, warns about a duplicate, and starts them in box 0 [PASSED]"}
+  - {kind: test, ref: "apps/web/src/features/cards/screens/card-screens.integration.test.tsx", note: "edits a card, then deletes it after confirming [PASSED]"}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+- id: WBS-CARD-UI-002
+  package: WBS-CARD-UI-P01
+  title: Card editor controller and immutable state
+  description: 'CardEditorController (hook-based, family on a value-equal CardEditorArgs of mode, deckId, cardId, initialText,
+    fromSearch) owns the editor: it combines the context port, the card watch, the editor settings and the duplicate index
+    into CardEditorState (mode, context, rows with drafts and per-row save status, settings snapshot, duplicate flags, exit
+    status) and exposes methods for field edits, focus loss, add and remove, toggles and exit. Reads use noRetry; after every
+    await the controller checks the mounted check. The state is the one reactive owner: widgets keep only ephemeral focus
+    and text controllers. Saves per row are serialised so a quick double blur never creates two cards. Initialisation follows
+    UC-WEDT-INIT: settings read, duplicate scope set, first row built (prefilled when initial text is given), edit modes bind
+    their single row to the card.'
+  workstream: UI
+  features: [FEAT-WORD-EDIT]
+  trace:
+    usecases: [UC-WEDT-INIT, UC-WEDT-LAUNCH]
+    rules: [BR-WEDT-001, BR-WEDT-002, BR-WEDT-003, BR-WEDT-009, BR-WSET-010]
+    tests: [TC-WEDT-004, TC-WEDT-005, TC-WEDT-006, TC-WEDT-049, TC-WEDT-050]
+  objective: One controller turns ports and repositories into an immutable editor state and handles every editor command.
+  scope:
+    in:
+    - Controller
+    - state classes
+    - args value type
+    - command methods
+    - per-row save serialisation
+    - controller tests with fakes
+    out: [Widgets, Dialog presentation, Learning-state writes (WBS-CARD-UI-017)]
+  deliverables:
+  - apps/web/src/features/cards/hooks/use-card-editor-controller.ts
+  - apps/web/src/features/cards/hooks/use-card-editor-controller.ts
+  - apps/web/src/features/cards/hooks/use-card-editor-controller.test.ts
+  files:
+  - apps/web/src/features/cards/hooks/use-card-editor-controller.ts
+  - apps/web/src/features/cards/hooks/use-card-editor-controller.test.ts
+  reuse: [the test wrapper.test, fakes of WBS-CARD-DATA-003 and DATA-005, noRetry]
+  depends_on: [WBS-CARD-DATA-002, WBS-CARD-DATA-004, WBS-CARD-DOM-005, WBS-CARD-DOM-004]
+  parallel: {eligible: true}
+  priority: P0
+  complexity: L
+  acceptance:
+  - Two blurs within one frame on a valid new row create exactly one card
+  - A remote edit of the open card updates rows that have no pending local edit
+  - pnpm typecheck and pnpm lint are clean
+  test_scenarios:
+  - kind: positive
+    scenario: Create with initial text "dog" in pair (ENG, RUS) with native RUS puts "dog" in the ENG block of row 1.
+  - kind: negative
+    scenario: The context port reports the deck missing; state becomes deckMissing and no row is built.
+  - kind: edge
+    scenario: The controller is disposed while a save is awaited; no state is set afterwards.
+  status: DEFERRED
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: DEFERRED, date: '2026-11-07', ref: MDEC-014}
+  notes: "Closed as not applicable (owner decision MDEC-014, 2026-11-07): features keep importing each other directly; no ports, bindings or controller/state layer is built. Earlier note: none"
+- id: WBS-CARD-UI-003
+  package: WBS-CARD-UI-P02
+  title: Editor row and side blocks
+  description: 'card-row-widget.ts lays out one row: row number and remove button (create only), the upper and lower side
+    blocks in displayed order (BR-WEDT-002), and in edit modes the deck label under the row. card-side-block-widget.ts holds
+    the word field (hint = the block language''s native name, explanation mark when needed), the optional fields area and
+    the field icons slot. Text styles and spacing come from the theme and spacing tokens; fields are the UI library Input.
+    The list scrolls with the keyboard open on a 360px phone and keeps the focused field visible.'
+  workstream: UI
+  features: [FEAT-WORD-EDIT]
+  trace:
+    usecases: [UC-WEDT-INIT]
+    rules: [BR-WEDT-002, BR-WEDT-004, BR-WEDT-019]
+    tests: [TC-WEDT-004, TC-WEDT-006]
+  objective: Each row renders both blocks in the right order and stays usable with the keyboard on a 360px phone.
+  scope:
+    in:
+    - Row and block widgets
+    - Hints
+    - Deck label (plain in edit
+    - link in editFromSearch handled by UI-018)
+    - Semantics labels
+    out: [Optional fields (UI-004), Gender picker (UI-005), Icons (UI-009, UI-010)]
+  deliverables:
+  - apps/web/src/features/cards/components/card-row.tsx
+  - apps/web/src/features/cards/components/card-side-block.tsx
+  - component tests
+  files:
+  - apps/web/src/features/cards/components/card-row.tsx
+  - apps/web/src/features/cards/components/card-side-block.tsx
+  - apps/web/src/features/cards/components/card-row.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [Input, app-dimens.ts, context.theme.typography]
+  depends_on: [WBS-CARD-UI-001, WBS-CARD-DOM-004]
+  parallel: {eligible: true}
+  priority: P0
+  complexity: M
+  acceptance:
+  - Reversed direction shows the second language above
+  - No overflow at 360px with the keyboard open
+  - Hints read the language names
+  test_scenarios:
+  - kind: positive
+    scenario: 'Pair (ENG, RUS), direction false: upper hint English native name, lower Русский.'
+  - {kind: negative, scenario: Edit mode shows no row number and no remove button.}
+  - kind: edge
+    scenario: Explanation pseudo-language block shows the partner name with the circled-2 mark.
+  status: PARTIAL
+  notes: 'Progress 2026-11-04: Editor component exists (dev UI-kit only); no route/screen, controller, settings, autosave,
+    exit validation.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/cards/components/card-editor.tsx
+    note: two-side editor with optional fields
+  - kind: test
+    ref: apps/web/src/features/cards/components/card-editor.test.tsx
+    note: validation, keyboard add, genders
+- id: WBS-CARD-UI-004
+  package: WBS-CARD-UI-P02
+  title: Reveal optional fields per side
+  description: 'Transcription, example and gender are optional per side (BR-WEDT-019): an empty field shows a plus button
+    (the gender button only when the language offers genders), a filled field shows directly (gender collapsed to its summary).
+    Tapping a plus button reveals the field: transcription and example take focus; gender opens the picker in edit mode with
+    nothing checked and no focus change. After a reveal the field that ends the row''s keyboard traversal is recomputed (WBS-CARD-UI-008).
+    A hidden or empty field is saved as empty. Native-side hiding is applied by WBS-CARD-UI-024.'
+  workstream: UI
+  features: [FEAT-WORD-EDIT]
+  trace:
+    usecases: [UC-WEDT-REVEAL-FIELD]
+    rules: [BR-WEDT-019, BR-WEDT-005]
+    tests: [TC-WEDT-018]
+  objective: Optional fields appear on demand and filled ones are always visible.
+  scope:
+    in:
+    - Plus buttons
+    - reveal transitions
+    - focus on reveal
+    - Semantics labels for the plus buttons
+    - message ids
+    out: [Native-side hiding (UI-024), Image section (deferred FEAT-WORD-IMAGE)]
+  deliverables: [apps/web/src/features/cards/components/card-optional-fields.tsx, component tests]
+  files:
+  - apps/web/src/features/cards/components/card-optional-fields.tsx
+  - apps/web/src/features/cards/components/card-optional-fields.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [Button icon variant, lucide icons]
+  depends_on: [WBS-CARD-UI-003]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance:
+  - A stored transcription shows without its plus button
+  - Reveal of example focuses it
+  - ENG shows no gender plus button
+  test_scenarios:
+  - {kind: positive, scenario: Tap transcription plus; the field appears focused and the button hides.}
+  - {kind: negative, scenario: A language without genders never shows the gender plus button.}
+  - kind: edge
+    scenario: Revealing then leaving the field empty saves nothing for it and shows the plus button again on reopen.
+  status: PARTIAL
+  notes: "Audit 2026-11-06 (commit 17da4c1f): One 'details' toggle reveals transcription, example, note and genders for both sides (opens automatically when stored values exist); no per-side plus buttons, no focus-on-reveal."
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/cards/components/card-editor.tsx", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/features/cards/components/card-editor.test.tsx", note: "offers details and only the genders of the side language [PASSED]"}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+- id: WBS-CARD-UI-005
+  package: WBS-CARD-UI-P02
+  title: Gender picker and the word's gender colour
+  description: 'The gender picker (state machine SM-WEDT-GENDER-VIEW, BR-WEDT-020): gone (plus button visible), view (summary
+    "Gender: m, f" when at least one is checked) and edit (valid chips). Showing it with nothing checked enters edit with
+    a 5 s auto-collapse timer; a chip tap in edit toggles, notifies the controller and restarts the timer; on timeout no chip
+    checked goes to gone, otherwise view; tapping the summary returns to edit. When exactly one gender is checked and the
+    gender-colour preference is on, the word field text is drawn in that gender''s colour; the stored word stays plain (BR-WEDT-021).
+    Chips are toggle chips with selected semantics; colours from AppGenderColors. Timer state is ephemeral widget state; the
+    checked set lives in the controller.'
+  workstream: UI
+  features: [FEAT-WORD-EDIT, FEAT-SETTINGS-WORD-APPEARANCE]
+  trace:
+    usecases: [UC-WEDT-GENDER]
+    rules: [BR-WEDT-020, BR-WEDT-021, BR-WAPP-007]
+    tests: [TC-WEDT-020, TC-WEDT-021]
+  objective: Gender editing follows the three-mode picker and colours the word only for a single gender.
+  scope:
+    in:
+    - Picker widget with timer
+    - summary label
+    - chip semantics
+    - word colour span in the field controller
+    - message ids for gender labels if not already provided by LANG
+    out: [Gender options (WBS-CARD-DOM-008), Tokens (WBS-CARD-COM-003)]
+  deliverables: [apps/web/src/features/cards/components/gender-picker.tsx, component tests with fake time]
+  files:
+  - apps/web/src/features/cards/components/gender-picker.tsx
+  - apps/web/src/features/cards/components/gender-picker.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [AppGenderColors, card_appearance_preferences (WBS-CARD-COM-001), lucide icons]
+  depends_on: [WBS-CARD-UI-003, WBS-CARD-DOM-008, WBS-CARD-COM-003, WBS-CARD-COM-001]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance:
+  - After 5 s with m checked the picker shows the summary
+  - One gender colours the word; two genders or the preference off leave it plain
+  - Screen reader announces each chip's selected state
+  test_scenarios:
+  - kind: positive
+    scenario: Reveal
+    tap m: null
+    wait 5 s; summary reads Gender m and the word is masculine-coloured.: null
+  - kind: negative
+    scenario: Uncheck all and wait 5 s; the picker goes away and the plus button returns.
+  - kind: edge
+    scenario: Tap the summary
+    tap f within 5 s; the timer restarts and the word turns plain (two genders).: null
+  status: PARTIAL
+  notes: 'Progress 2026-11-04: Gender choice exists; no gender colour tokens or word colouring.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/cards/components/card-editor.tsx
+    note: per-language gender checkboxes
+  - kind: test
+    ref: apps/web/src/features/cards/components/card-editor.test.tsx
+    note: only side-language genders
+- id: WBS-CARD-UI-006
+  package: WBS-CARD-UI-P02
+  title: Part of speech of a card (keep, and pick only if the owner confirms)
+  description: 'StudyBloom''s schema has cards.part_of_speech_id (optional), but Lexilize''s editor has no part-of-speech
+    field: only copy, move, repair and clone write it (BR-WEDT-034, TC-WEDT-048). The editors must keep a stored value intact
+    on every save. An optional picker (Select over the eleven parts of speech, labels from message catalogue keyed by code,
+    a clear option) is a StudyBloom addition requested by the plan; it is built only after the owner confirms it.'
+  workstream: UI
+  features: [FEAT-WORD-EDIT]
+  trace:
+    rules: [BR-WEDT-034]
+    tests: [TC-WEDT-048]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: Part of speech is never lost by an edit, and is editable once the owner approves the addition.
+  scope:
+    in:
+    - Preservation test
+    - Optional picker behind the owner's confirmation
+    - message catalogue labels by code
+    out: [Part of speech in study or lists]
+  deliverables: [apps/web/src/features/cards/components/part-of-speech.tsx, component tests]
+  files:
+  - apps/web/src/features/cards/components/part-of-speech.tsx
+  - apps/web/src/features/cards/components/part-of-speech.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [Select]
+  depends_on: [WBS-CARD-UI-003]
+  parallel: {eligible: true}
+  priority: P3
+  complexity: S
+  acceptance:
+  - A card with part of speech noun keeps it after any edit
+  - The picker exists only with the owner's recorded approval
+  test_scenarios:
+  - {kind: positive, scenario: Pick verb, blur; the card stores part of speech verb.: null}
+  - {kind: negative, scenario: Editing only the text leaves part_of_speech_id unchanged.}
+  - {kind: edge, scenario: Clearing the picker stores null.}
+  status: PARTIAL
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/cards/components/card-editor.tsx", note: "implementation"}
+  - {kind: doc, ref: docs/implementation/wbs/audit-gaps.md, note: "Audit 2026-11-06: Part of speech select exists and is submitted with the draft (so an edit keeps it), but no test asserts preservation and no owner approval record for the picker was found."}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+  notes: Behaviour gap between the ARP (no UI writer) and the plan (picker in the editor); ask the owner before building the
+    picker. Preservation is required either way.
+- id: WBS-CARD-UI-007
+  package: WBS-CARD-UI-P02
+  title: Add and remove rows in create mode
+  description: Create mode lists rows; only the last row shows the add button, hidden at 50 rows (BR-WEDT-004). Adding appends
+    a row (prefilled when the editor has an initial text, BR-WEDT-003), renumbers, scrolls it into view, focuses its upper
+    word field and keeps the keyboard open. The remove button shows on every row while more than one exists; it deletes a
+    saved card at once with no confirmation (BR-WEDT-016) or drops an unsaved row, then focuses the previous row (or the new
+    first row) and re-shows the add button on the last row. Edit modes have neither. A tap while a save of that row is pending
+    waits for it, so a remove never races a create. Lexilize's memory guard (BR-WEDT-031) is not carried.
+  workstream: UI
+  features: [FEAT-WORD-EDIT]
+  trace:
+    usecases: [UC-WEDT-ADD-ROW, UC-WEDT-REMOVE-ROW]
+    rules: [BR-WEDT-004, BR-WEDT-016, BR-WEDT-003, BR-WEDT-031]
+    tests: [TC-WEDT-022, TC-WEDT-025, TC-WEDT-026, TC-WEDT-027, TC-WEDT-047, TC-WEDT-050]
+  objective: Rows are added and removed exactly as the row model allows, with focus and scroll following.
+  scope:
+    in: [Add and remove buttons, scroll and focus, semantics labels with the row number, message ids]
+    out: [IME next path (UI-008), Undo (not in Lexilize)]
+  deliverables: [apps/web/src/features/cards/components/card-rows-list.tsx, component tests]
+  files:
+  - apps/web/src/features/cards/components/card-rows-list.tsx
+  - apps/web/src/features/cards/components/card-rows-list.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [Button, lucide icons, Scrollable.ensureVisible]
+  depends_on: [WBS-CARD-UI-003, WBS-CARD-DOM-005]
+  parallel: {eligible: true}
+  priority: P0
+  complexity: M
+  acceptance:
+  - Removing a saved row deletes the card and the deck list no longer shows it
+  - The 50th row shows no add button
+  - Double tap on remove deletes once
+  test_scenarios:
+  - {kind: positive, scenario: Tap add on row 1; row 2 appears focused with the keyboard open.}
+  - {kind: negative, scenario: The single row shows no remove button.}
+  - kind: edge
+    scenario: Remove the unsaved row 2; nothing is written and row 1 is focused with its add button back.
+  status: NOT_STARTED
+  notes: BR-WEDT-031 is cited as not carried (platform guard the ARP allows a rebuild to omit).
+  evidence:
+
+- id: WBS-CARD-UI-008
+  package: WBS-CARD-UI-P02
+  title: Keyboard action, Enter behaviour and field traversal
+  description: 'With "enter goes to next field" on, every field uses textInputAction next; the last visible field of the lower
+    block of the last row adds a row on next (create mode, under 50 rows), any other next moves focus in layout order: upper
+    word, gender, transcription, example, then the lower block (BR-WEDT-005, BR-WSET-005). With the option off Lexilize sets
+    no action on multi-line fields, so what Enter does is undecided (newline or nothing: FEAT-WORD-EDIT-SETTINGS/Q1, FEAT-WORD-EDIT/Q5).
+    StudyBloom fixes an explicit focus order rather than relying on platform traversal (FEAT-WORD-EDIT/Q4) and installs no
+    raw key path (FEAT-WORD-EDIT/Q6, probably dead in Lexilize).'
+  workstream: UI
+  features: [FEAT-WORD-EDIT, FEAT-WORD-EDIT-SETTINGS]
+  trace:
+    usecases: [UC-WEDT-ADD-ROW, UC-WSET-EDITOR-START-READ]
+    rules: [BR-WEDT-005, BR-WSET-005]
+    tests: [TC-WEDT-023, TC-WEDT-024, TC-WSET-010]
+    questions: [FEAT-WORD-EDIT/Q4, FEAT-WORD-EDIT/Q5, FEAT-WORD-EDIT/Q6, FEAT-WORD-EDIT-SETTINGS/Q1]
+  objective: The keyboard action of each field and the Enter outcome match the setting and the owner's ruling.
+  scope:
+    in:
+    - textInputAction per setting
+    - explicit focus order order
+    - add-row on next at the end
+    - multi-line or single-line field configuration
+    out: [Settings storage (WBS-CARD-DATA-004)]
+  deliverables: [apps/web/src/features/cards/components/card-field-traversal.tsx, component tests]
+  files:
+  - apps/web/src/features/cards/components/card-field-traversal.tsx
+  - apps/web/src/features/cards/components/card-field-traversal.test.tsx
+  reuse: [focus order, tab order]
+  depends_on: [WBS-CARD-UI-007, WBS-CARD-DATA-004]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance:
+  - Next on the last row's last lower field adds row n+1; next on any other field moves focus in layout order
+  - Next never adds a row in edit modes or at 50 rows
+  - With the option off, Enter behaves as the owner ruled for Q1/Q5
+  test_scenarios:
+  - kind: positive
+    scenario: Option on
+    2 rows; next in row 2 lower word adds row 3 and focuses its upper word.: null
+  - kind: negative
+    scenario: Next in row 1 lower field (not the last row) moves focus to row 2
+    adds nothing.: null
+  - kind: edge
+    scenario: Revealing the example field makes it the row's last field for the add-row action.
+  status: PARTIAL
+  notes: "Audit 2026-11-06 (commit 17da4c1f): Enter in a single-line field submits and refocuses side 1, Ctrl/Cmd+Enter submits from textareas; no Next-adds-row model, no enter-next setting."
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/cards/components/card-editor.tsx", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/features/cards/components/card-editor.test.tsx", note: "adds cards back to back with the keyboard and refocuses side 1 [PASSED]"}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+  decisions:
+  - ref: FEAT-WORD-EDIT-SETTINGS/Q1
+    blocking: true
+    note: 'Enter with the option off: line break or nothing (suggested: line break, never a row).'
+  - ref: FEAT-WORD-EDIT/Q5
+    blocking: true
+    note: Whether words may contain newlines decides single-line versus multi-line fields.
+  - ref: FEAT-WORD-EDIT/Q4
+    blocking: false
+    note: StudyBloom fixes an explicit order; recorded for the owner.
+  - ref: FEAT-WORD-EDIT/Q6
+    blocking: false
+    note: The raw key path is not reproduced unless the owner asks.
+- id: WBS-CARD-UI-009
+  package: WBS-CARD-UI-P02
+  title: Paste and clear icons of the editor fields
+  description: With "show paste and clear icons" on, each word, transcription and example field shows paste when the clipboard
+    holds text and clear when the field is not empty; with it off, paste, clear and the speaker icon are all hidden (BR-WSET-006).
+    Paste inserts the clipboard text at the cursor, clear empties the field (and re-runs the duplicate and Cyrillic checks
+    like any text change). Icons are icon buttons with tooltips and semantics labels from message catalogue.
+  workstream: UI
+  features: [FEAT-WORD-EDIT-SETTINGS]
+  trace:
+    usecases: [UC-WSET-EDITOR-START-READ, UC-WSET-CONFIRM]
+    rules: [BR-WSET-006]
+    tests: [TC-WSET-011]
+  objective: Field icons follow the setting and the field and clipboard state.
+  scope:
+    in: [Suffix icons, clipboard check on focus, paste and clear actions, message ids]
+    out: [Speaker icon logic (UI-010)]
+  deliverables: [apps/web/src/features/cards/components/card-field-icons.tsx, component tests]
+  files:
+  - apps/web/src/features/cards/components/card-field-icons.tsx
+  - apps/web/src/features/cards/components/card-field-icons.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [Clipboard.hasStrings, Input suffixBuilder, lucide icons]
+  depends_on: [WBS-CARD-UI-003, WBS-CARD-DATA-004]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: S
+  acceptance: [Setting off hides paste, clear and speaker on every field, Clear shows only for non-empty fields]
+  test_scenarios:
+  - kind: positive
+    scenario: Clipboard 'cat'
+    empty field; paste shows: null
+    tap inserts 'cat' and clear appears.: null
+  - {kind: negative, scenario: Empty clipboard shows no paste icon.}
+  - {kind: edge, scenario: Clearing a duplicate word hides its duplicate hint.}
+  status: NOT_STARTED
+- id: WBS-CARD-UI-010
+  package: WBS-CARD-UI-P02
+  title: Speaker button on word fields
+  description: Show SpeakButton on a word field when WBS-CARD-DOM-011 says so, re-evaluated when the editor context is ready
+    and when the speech engine reports ready; a tap speaks the field's untrimmed text through the CardSpeech port. The button
+    is hidden with the field icons when "show paste and clear icons" is off (BR-WSET-006).
+  workstream: UI
+  features: [FEAT-WORD-EDIT]
+  trace:
+    usecases: [UC-WEDT-SAY]
+    rules: [BR-WEDT-023, BR-TTSS-034]
+    tests: [TC-WEDT-039]
+  objective: The speaker appears on the right blocks and speaks the typed text.
+  scope:
+    in: [Speaker placement and visibility, engine-ready refresh, tap to speak]
+    out: [TTS engine and settings (WBS-AUDIO), Speech language derivation (WBS-AUDIO-DOM-001)]
+  deliverables: [apps/web/src/features/cards/components/card-speak.tsx, component tests with a fake CardSpeech]
+  files:
+  - apps/web/src/features/cards/components/card-speak.tsx
+  - apps/web/src/features/cards/components/card-speak.test.tsx
+  reuse: [SpeakButton (WBS-FND-COM-005)]
+  depends_on: [WBS-CARD-UI-003, WBS-CARD-DOM-011, WBS-FND-COM-005]
+  soft_depends_on: [WBS-CARD-INT-003, WBS-AUDIO-DATA-001]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: S
+  acceptance:
+  - Engine not ready shows no speaker until it reports ready
+  - Tap passes the untrimmed text and the block language
+  test_scenarios:
+  - {kind: positive, scenario: 'Speech language RUS: speaker on the RUS field only; tap speaks "кошка ".'}
+  - {kind: negative, scenario: Unsupported language shows no speaker.}
+  - {kind: edge, scenario: Engine becomes ready after open; the speaker appears without reopening.}
+  status: NOT_STARTED
+- id: WBS-CARD-UI-011
+  package: WBS-CARD-UI-P02
+  title: Duplicate hint under word fields
+  description: 'Each word field''s duplicate flag is recomputed on every text change and on focus leave from the duplicate
+    index (BR-WEDT-008). The hint "already in your decks" appears only when the field loses focus with a duplicate (short
+    scale-in from app_motion); a text change never shows it, but hides it when the text is no longer a duplicate. Both sides
+    count: a duplicate translation makes the row duplicate. A row with a duplicate flag is not auto-saved (BR-WEDT-009). On
+    open, edit mode computes the flags of the loaded texts without showing a hint (TC-WEDT-049).'
+  workstream: UI
+  features: [FEAT-WORD-EDIT, FEAT-WORD-EDIT-SETTINGS]
+  trace:
+    usecases: [UC-WEDT-TYPE-HINTS]
+    rules: [BR-WEDT-007, BR-WEDT-008, BR-WSET-008]
+    tests: [TC-WEDT-012, TC-WEDT-013, TC-WEDT-015, TC-WEDT-049]
+  objective: The duplicate hint appears and hides exactly at the specified moments.
+  scope:
+    in:
+    - Hint widget and animation
+    - flag recompute on change and blur
+    - semantics live region for the hint
+    - message ids
+    out: [Exit dialog (UI-014), Index loading (WBS-CARD-DATA-002)]
+  deliverables: [apps/web/src/features/cards/components/duplicate-hint.tsx, component tests]
+  files:
+  - apps/web/src/features/cards/components/duplicate-hint.tsx
+  - apps/web/src/features/cards/components/duplicate-hint.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [app-motion.ts, Semantics liveRegion]
+  depends_on: [WBS-CARD-UI-003, WBS-CARD-DATA-002, WBS-CARD-DOM-003]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance:
+  - Typing 'book' (a duplicate) shows no hint until blur; typing 'booky' hides it
+  - A duplicate row is not saved on blur
+  test_scenarios:
+  - {kind: positive, scenario: 'Type ''book'', blur; hint shows and no card is written.'}
+  - {kind: negative, scenario: Duplicate checking off; no flag and no hint.}
+  - kind: edge
+    scenario: Edit mode opens a card whose text duplicates another; flag true
+    hint hidden until a blur.: null
+  status: PARTIAL
+  notes: 'Progress 2026-11-04: Hint display exists; no warning dialog on exit, no wiring to live index.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/cards/components/card-editor.tsx
+    note: duplicate hint on side field
+  - kind: test
+    ref: apps/web/src/features/cards/components/card-editor.test.tsx
+    note: duplicate warnings test
+- id: WBS-CARD-UI-012
+  package: WBS-CARD-UI-P02
+  title: Cyrillic marks in word fields and the info popup
+  description: When the Cyrillic preference was on when the row was built (read once per row, not re-read until the editor
+    reopens, BR-WEDT-022), each text change of a word field paints the marked Cyrillic characters with the error background
+    (a input ref that builds styled spans from WBS-CARD-COM-002 ranges) and shows a warning line "Cyrillic characters" with
+    a help link. The link opens an info popup (showMxNoticeDialog) explaining that TypeIt will not accept the word; its button
+    only closes it (UC-WEDT-CYRILLIC-INFO).
+  workstream: UI
+  features: [FEAT-WORD-EDIT, FEAT-SETTINGS-WORD-APPEARANCE]
+  trace:
+    usecases: [UC-WEDT-TYPE-HINTS, UC-WEDT-CYRILLIC-INFO, UC-WAPP-APPLY-CYRILLIC]
+    rules: [BR-WEDT-022, BR-WAPP-008]
+    tests: [TC-WEDT-037, TC-WEDT-038, TC-WAPP-016, TC-WAPP-019]
+  objective: Latin fields mark Cyrillic look-alikes and explain why on request.
+  scope:
+    in: [Marking controller, warning line with link, info popup, message ids]
+    out: [Detection algorithm (WBS-CARD-COM-002), Deck list marking (WBS-DECK)]
+  deliverables: [apps/web/src/features/cards/components/cyrillic-warning.tsx, component tests]
+  files:
+  - apps/web/src/features/cards/components/cyrillic-warning.tsx
+  - apps/web/src/features/cards/components/cyrillic-warning.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [showMxNoticeDialog (WBS-FND-COM-004), cyrillic-marks.ts]
+  depends_on: [WBS-CARD-UI-003, WBS-CARD-COM-002, WBS-FND-COM-004]
+  soft_depends_on: [WBS-CARD-COM-001]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: S
+  acceptance:
+  - '''caт'' in an ENG field marks ''т'' and shows the warning; clearing hides it'
+  - The popup text field is unchanged after OK
+  test_scenarios:
+  - {kind: positive, scenario: Type 'caт'; warning shows; tap the link; popup opens and closes on OK.}
+  - {kind: negative, scenario: An RUS field never marks Cyrillic.}
+  - kind: edge
+    scenario: Preference turned off while the editor is open; existing rows keep marking until reopen.
+  status: NOT_STARTED
+- id: WBS-CARD-UI-013
+  package: WBS-CARD-UI-P03
+  title: Autosave on focus loss
+  description: 'There is no save button (BR-WEDT-009). Every focus loss of a row''s word, transcription or example field saves
+    that row when its check is ok (both sides non-blank, no duplicate flag): the first save creates the card (createCard,
+    then the learning-state port''s initialiseNewCard), later saves apply the write plan (BR-WEDT-010, BR-WEDT-011). Rows
+    that are emptyBoth, emptyOne or duplicate are silently not saved; they are handled at exit. Moving focus inside the row
+    also saves, but an unchanged row writes nothing (empty plan). A failed save keeps the row dirty and shows toast with the
+    mapped error; the row is retried at its next blur and at exit. Saving is never blocking: typing continues while a save
+    runs.'
+  workstream: UI
+  features: [FEAT-WORD-EDIT]
+  trace:
+    usecases: [UC-WEDT-AUTOSAVE]
+    rules: [BR-WEDT-009, BR-WEDT-010, BR-WEDT-011, BR-WEDT-012]
+    tests: [TC-WEDT-014, TC-WEDT-015, TC-WEDT-016, TC-WEDT-017]
+  objective: Valid rows are persisted on every focus loss and invalid rows never are.
+  scope:
+    in:
+    - Blur listeners per field
+    - controller save path
+    - error toast
+    - component tests with a real repository on the test database
+    out: [Exit force-save (UI-014), Pause save (UI-015)]
+  deliverables: [Autosave wiring in card_row_widget and the controller, component tests]
+  files: [apps/web/src/features/cards/components/autosave.test.tsx]
+  touches:
+  - apps/web/src/features/cards/components/card-row.tsx
+  - apps/web/src/features/cards/hooks/use-card-editor-controller.ts
+  - apps/web/src/l10n/messages.ts
+  reuse: [toast, toAppError]
+  depends_on: [WBS-CARD-UI-003, WBS-CARD-DOM-002, WBS-CARD-DOM-006]
+  soft_depends_on: [WBS-CARD-INT-002]
+  parallel: {eligible: false, note: Edits the controller and row widget of earlier tasks.}
+  priority: P0
+  complexity: M
+  acceptance:
+  - '''dog'' and ''собака'' then focus to transcription creates one card with both sides'
+  - Focus in and out of an unchanged saved row writes no row (ps_crud unchanged)
+  - A database error shows a toast and the row saves on its next blur
+  test_scenarios:
+  - {kind: positive, scenario: Edit transcription to 'dɒg' and blur; only that side row updates.}
+  - {kind: negative, scenario: '''x'' and '''' then blur; nothing written, no toast.'}
+  - kind: edge
+    scenario: Blur on a valid row while its first save is in flight; exactly one card exists afterwards.
+  status: NOT_STARTED
+  evidence:
+
+- id: WBS-CARD-UI-014
+  package: WBS-CARD-UI-P03
+  title: Exit validation, duplicate warning dialog and the editor result
+  description: Up and system Back both run the exit scan (BR-WEDT-013, BR-WEDT-014). A one-blank row focuses that row's upper
+    word field, scrolls to it and shows a short toast "Please fill in both sides"; the editor stays. A duplicate row focuses
+    the same way and opens showMxConfirmDialog "You already have this card" with Check (close, stay) and Save (continue).
+    Continuing force-saves every row except both-blank ones and leaves. Up pops with CardEditorResult (deckId and the first
+    row's card id when saved); Back pops with no result; there is no discard path and no unsaved-changes dialog. While the
+    exit runs, a second Up or Back is ignored. Lists refresh by their own watch streams (BR-WEDT-015); scrolling the caller
+    to the returned card is the caller's (WBS-CARD-INT-004).
+  workstream: UI
+  features: [FEAT-WORD-EDIT]
+  trace:
+    usecases: [UC-WEDT-EXIT-UP, UC-WEDT-EXIT-BACK]
+    rules: [BR-WEDT-013, BR-WEDT-014, BR-WEDT-015, BR-WSET-008]
+    tests: [TC-WEDT-029, TC-WEDT-030, TC-WEDT-031, TC-WEDT-032, TC-WEDT-033, TC-WEDT-034, TC-WEDT-035]
+  objective: Leaving the editor never loses a valid row and never leaves silently on an incomplete or duplicate one.
+  scope:
+    in:
+    - PopScope with onPopInvokedWithResult
+    - header back action
+    - focus and scroll to the reported row
+    - confirm dialog
+    - result type
+    - message ids
+    out: [Caller scroll and selection (WBS-DECK through WBS-CARD-INT-004)]
+  deliverables:
+  - apps/web/src/features/cards/components/card-editor-exit.tsx
+  - apps/web/src/features/cards/hooks/use-card-editor-result-controller.ts
+  - component tests
+  files:
+  - apps/web/src/features/cards/components/card-editor-exit.tsx
+  - apps/web/src/features/cards/hooks/use-card-editor-result-controller.ts
+  - apps/web/src/features/cards/components/card-editor-exit.test.tsx
+  touches: [apps/web/src/features/cards/hooks/use-card-editor-controller.ts, apps/web/src/l10n/messages.ts]
+  reuse: [showMxConfirmDialog, toast, PopScope]
+  depends_on: [WBS-CARD-UI-013, WBS-CARD-DOM-002, WBS-FND-COM-004]
+  parallel: {eligible: false, note: Edits the controller.}
+  priority: P0
+  complexity: M
+  acceptance:
+  - Rows (ok, emptyBoth, ok) leave via Up with row 1's card id and save row 3
+  - Check keeps the editor open with focus on the duplicate row; Save persists all rows and leaves
+  - Back returns no result
+  test_scenarios:
+  - {kind: positive, scenario: Valid rows; Up saves and pops with deckId and first card id.}
+  - {kind: negative, scenario: 'Row 2 is (''x'', ''''); Up shows the toast, focuses row 2 upper word, stays.'}
+  - {kind: edge, scenario: Double tap Up during the force-save pops once.}
+  status: NOT_STARTED
+  notes: The exit flow lives in the editor screen and the controller rather than a card-editor-exit-widget.ts; the row focus
+    request is CardRowFocusRequest in card-rows-list-widget.ts.
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/cards/screens/card-editor-screen.tsx", note: "implementation"}
+  - {kind: file, ref: "apps/web/src/features/cards/components/card-editor.tsx", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/features/cards/screens/card-screens.integration.test.tsx", note: "test file [PASSED]"}
+- id: WBS-CARD-UI-015
+  package: WBS-CARD-UI-P03
+  title: Pause, resume and keyboard state of the editor
+  description: Lexilize saves only the last row's learning state on pause and nothing on destroy, so text typed since the
+    last blur may be lost (BR-WEDT-027, BR-WEDT-014; FEAT-WORD-EDIT/Q1 asks whether dirty rows are saved on pause). On resume,
+    create mode shows the keyboard on the focused field and edit modes keep it hidden. Listen to AppLifecycleListener in the
+    screen; the pause action follows the owner's ruling. Premium usage counters loaded and saved around pause belong to the
+    deferred image and translate entry points only.
+  workstream: UI
+  features: [FEAT-WORD-EDIT]
+  trace:
+    usecases: [UC-WEDT-PAUSE, UC-WEDT-RESUME]
+    rules: [BR-WEDT-027, BR-WEDT-024, BR-PREM-017]
+    tests: [TC-WEDT-043, TC-WEDT-044]
+    questions: [FEAT-WORD-EDIT/Q1]
+    deferred_boundary: [FEAT-WORD-IMAGE, FEAT-WORD-TRANSLATE]
+  objective: Backgrounding the editor behaves as ruled and resuming restores the keyboard per mode.
+  scope:
+    in: [Lifecycle listener, pause save per ruling, keyboard on resume]
+    out: [Usage counters and banner ads (deferred FEAT-ADS, image and translate)]
+  deliverables: [apps/web/src/features/cards/components/card-editor-lifecycle.tsx, component tests]
+  files:
+  - apps/web/src/features/cards/components/card-editor-lifecycle.tsx
+  - apps/web/src/features/cards/components/card-editor-lifecycle.test.tsx
+  depends_on: [WBS-CARD-UI-013]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance:
+  - Resume in create mode reopens the keyboard
+  - Pause with a dirty valid row behaves as the owner ruled on Q1
+  test_scenarios:
+  - {kind: positive, scenario: Edit mode resumed; keyboard stays hidden.}
+  - {kind: negative, scenario: Pause with an emptyOne row writes nothing.}
+  - kind: edge
+    scenario: Process killed after pause; the result matches the ruling (saved or lost since the last blur).
+  status: NOT_STARTED
+  decisions:
+  - ref: FEAT-WORD-EDIT/Q1
+    blocking: true
+    note: Save dirty valid rows on pause (recommended for StudyBloom) or reproduce Lexilize (save nothing on pause).
+- id: WBS-CARD-UI-016
+  package: WBS-CARD-UI-P04
+  title: Editor toolbar and help popup
+  description: 'Toolbar composition (BR-WEDT-030): settings (every mode), help (create mode only), include or exclude toggle
+    (edit modes only, WBS-CARD-UI-017), and the back arrow. Help opens showMxNoticeDialog with "Add up to 50 cards in a row.
+    Every card is saved automatically. To leave, press the back arrow."; OK only closes it (UC-WEDT-HELP). Icons from lucide
+    icons with tooltips and semantics labels.'
+  workstream: UI
+  features: [FEAT-WORD-EDIT]
+  trace:
+    usecases: [UC-WEDT-MENU-BUILD, UC-WEDT-MENU-ACTION, UC-WEDT-HELP]
+    rules: [BR-WEDT-030]
+    tests: [TC-WEDT-007, TC-WEDT-008, TC-WEDT-009]
+  objective: The toolbar shows the right actions per mode and help explains autosave.
+  scope:
+    in: [Header actions, help popup, message ids]
+    out: [Settings dialog content (UI-019), Toggle behaviour (UI-017)]
+  deliverables: [apps/web/src/features/cards/components/card-editor-toolbar.tsx, component tests]
+  files:
+  - apps/web/src/features/cards/components/card-editor-toolbar.tsx
+  - apps/web/src/features/cards/components/card-editor-toolbar.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [page header actions, showMxNoticeDialog, lucide icons]
+  depends_on: [WBS-CARD-UI-001, WBS-FND-COM-004]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance:
+  - Create shows settings and help; edit shows settings and the toggle
+  - Help popup closes on OK with no state change
+  test_scenarios:
+  - kind: positive
+    scenario: Create mode
+    tap help; popup mentions 50 cards and automatic saving.: null
+  - {kind: negative, scenario: Edit mode shows no help action.}
+  - {kind: edge, scenario: Tapping help twice quickly opens one popup.}
+  status: NOT_STARTED
+  notes: The toolbar shows with the rows only (content state). The include or exclude toggle joins it with WBS-CARD-UI-017.
+    The tooltip's long-press node is merged into each action (ISS-0087).
+  evidence:
+
+- id: WBS-CARD-UI-017
+  package: WBS-CARD-UI-P04
+  title: Include or exclude the card from learning in the editor
+  description: In edit modes the toolbar toggle shows the card's current state from the learning-state port (excluded or included).
+    A tap only flips the editor's flag; the flag is written with the row's next save (blur or exit) through setExcluded, and
+    box, attempts and dates are untouched (BR-WEDT-017, BR-SRS-044). Create rows are always saved included. The action itself
+    is owned by FEAT-SRS-BOX (ACT-EDIT-4031); the editor only carries it.
+  workstream: UI
+  features: [FEAT-WORD-EDIT]
+  trace:
+    usecases: [UC-WEDT-MENU-ACTION, UC-WEDT-MENU-BUILD]
+    rules: [BR-WEDT-017, BR-SRS-044]
+    tests: [TC-WEDT-036, TC-WEDT-007]
+  objective: Excluding a card from the editor takes effect with its next save and touches nothing else.
+  scope:
+    in: [Toggle state, persistence at next save, semantics toggled state, message ids]
+    out: [Exclusion rules in study (WBS-STUDY, WBS-SRS)]
+  deliverables: [Toggle in the toolbar and controller, component tests with the fake port]
+  files: [apps/web/src/features/cards/components/exclude-toggle.test.tsx]
+  touches:
+  - apps/web/src/features/cards/components/card-editor-toolbar.tsx
+  - apps/web/src/features/cards/hooks/use-card-editor-controller.ts
+  - apps/web/src/l10n/messages.ts
+  depends_on: [WBS-CARD-UI-016, WBS-CARD-UI-013]
+  soft_depends_on: [WBS-CARD-INT-002]
+  parallel: {eligible: false, note: Edits the toolbar and controller.}
+  priority: P2
+  complexity: S
+  acceptance: [Toggling alone writes nothing, The next blur writes excluded true and nothing else]
+  test_scenarios:
+  - kind: positive
+    scenario: Toggle exclude
+    blur a field; the port records setExcluded(card: null
+    true).: null
+  - {kind: negative, scenario: Toggle twice then blur; no learning-state write.}
+  - {kind: edge, scenario: Toggle then exit with Back; the force-save writes the flag.}
+  status: PARTIAL
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/cards/screens/card-editor-screen.tsx", note: "implementation"}
+  - {kind: file, ref: "apps/web/src/features/srs/data/progress-maintenance-repository.ts", note: "setExcluded"}
+  - {kind: test, ref: "apps/web/src/features/cards/screens/card-screens.integration.test.tsx", note: "excludes a card from studying from its edit screen, keeping its progress [PASSED]"}
+  - {kind: doc, ref: docs/implementation/wbs/audit-gaps.md, note: "Audit 2026-11-06: Edit screen has an 'exclude from review' switch that writes is_excluded immediately via ProgressMaintenanceRepository.setExcluded, leaving box and counters (tested); the ARP defers the write to the next save."}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+  notes: The choice is written with the row's next save even when the text did not change. A refused write (boxes not synced
+    yet) is told as a failed save and kept for the next one.
+- id: WBS-CARD-UI-018
+  package: WBS-CARD-UI-P04
+  title: Open the card's deck from the editor (opened from search)
+  description: In editFromSearch mode the deck label under the row is a link; in edit mode it is plain, muted text (BR-WEDT-029).
+    Tapping the link pushes the deck screen route (owned by WBS-DECK) with the deck id and the card id to scroll to; the editor
+    stays on the stack unchanged (its rows are already autosaved) and does nothing with the deck screen's result.
+  workstream: UI
+  features: [FEAT-WORD-EDIT]
+  trace:
+    usecases: [UC-WEDT-OPEN-CATEGORY]
+    rules: [BR-WEDT-029]
+    tests: [TC-WEDT-028]
+  objective: The deck link exists only when the editor was opened from search and opens that deck.
+  scope:
+    in: [Link styling and semantics as a link, navigation by AppRoute path]
+    out: [Deck screen (WBS-DECK)]
+  deliverables: [apps/web/src/features/cards/components/card-deck-link.tsx, component tests]
+  files:
+  - apps/web/src/features/cards/components/card-deck-link.tsx
+  - apps/web/src/features/cards/components/card-deck-link.test.tsx
+  depends_on: [WBS-CARD-UI-003]
+  soft_depends_on: [WBS-DECK-UI-001]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: XS
+  acceptance: [editFromSearch link pushes the deck route with deck and card ids, Edit mode label is not tappable]
+  test_scenarios:
+  - kind: positive
+    scenario: Tap the link; the deck route is pushed; Back returns to the editor unchanged.
+  - {kind: negative, scenario: Edit mode; tapping the label does nothing.}
+  status: NOT_STARTED
+  notes: The deck screen of the 2026-11-02 design lists no card rows (they are on the card list), so the pushed deck has no
+    card to scroll to; the card id is not carried.
+- id: WBS-CARD-UI-019
+  package: WBS-CARD-UI-P04
+  title: Editor settings dialog
+  description: 'The settings action opens a dialog (Dialog) with exactly four checkboxes in order: Enter goes to next field,
+    Show paste and clear icons, Check duplicates, Check duplicates in all decks; then Cancel and OK (BR-WSET-002). Initial
+    values come from the repository; "all decks" is enabled only while "check duplicates" is checked and keeps its checked
+    state when disabled. OK saves all four at once and returns true; Cancel saves nothing and returns false (BR-WSET-003).
+    Back and taps outside do not close it (TC-WSET-007). No premium gate. Checkbox state is ephemeral dialog state.'
+  workstream: UI
+  features: [FEAT-WORD-EDIT-SETTINGS]
+  trace:
+    usecases: [UC-WSET-OPEN, UC-WSET-TOGGLE-DUPLICATES, UC-WSET-CONFIRM, UC-WSET-CANCEL]
+    rules: [BR-WSET-002, BR-WSET-003, BR-WSET-008, BR-WSET-009]
+    tests: [TC-WSET-001, TC-WSET-002, TC-WSET-003, TC-WSET-004, TC-WSET-005, TC-WSET-006, TC-WSET-007]
+  objective: The four settings are edited in one dialog and stored only on OK.
+  scope:
+    in:
+    - Dialog widget
+    - show function in the feature
+    - enable rule
+    - OK and Cancel
+    - non-dismissible barrier
+    - message ids
+    out: [Applying to the open editor (UI-020)]
+  deliverables: [apps/web/src/features/cards/components/card-editor-settings-dialog.tsx, component tests]
+  files:
+  - apps/web/src/features/cards/components/card-editor-settings-dialog.tsx
+  - apps/web/src/features/cards/components/card-editor-settings-dialog.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [Dialog (WBS-FND-COM-004), Checkbox, Button]
+  depends_on: [WBS-CARD-UI-016, WBS-CARD-DATA-004, WBS-FND-COM-004]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance:
+  - Defaults show checked, checked, checked, unchecked and enabled
+  - Unchecking check duplicates disables all decks without changing it
+  - Cancel after changes stores nothing
+  test_scenarios:
+  - kind: positive
+    scenario: Uncheck Enter and icons
+    check all decks: null
+    OK; the four values are stored.: null
+  - {kind: negative, scenario: System Back with the dialog open leaves it open.}
+  - kind: edge
+    scenario: Check off with all decks checked
+    OK: null
+    reopen; all decks shows disabled and checked.: null
+  status: PARTIAL
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/cards/ui/card-settings-section.tsx", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/features/cards/components/card-settings-section.test.tsx", note: "stores both switches, and the wide search needs the warning on [PASSED]"}
+  - {kind: doc, ref: docs/implementation/wbs/audit-gaps.md, note: "Audit 2026-11-06: Duplicate-check settings live as two switches in Settings > Cards and are stored at once, not in an editor dialog with OK/Cancel; only two of the four settings exist."}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+  notes: The open editor reads the settings once at start, so a confirmed change reaches open rows with WBS-CARD-UI-020. The
+    checkbox hit area is the theme's (ISS-0096).
+- id: WBS-CARD-UI-020
+  package: WBS-CARD-UI-P04
+  title: Apply confirmed editor settings inside the open editor
+  description: 'After OK (BR-WSET-004, BR-WEDT-028) the editor updates the duplicate scope and re-evaluates the duplicate
+    flag of every row''s word fields explicitly (FEAT-WORD-EDIT-SETTINGS/Q2 notes Lexilize relied on a framework side effect):
+    a flag that becomes false hides its hint, a flag that becomes true shows no hint until the next blur. Every row re-applies
+    the keyboard action and icon visibility and the native-field hiding; the Cyrillic preference is not re-read (read once
+    per row). Rows added later use the new values (BR-WSET-010). Cancel changes nothing.'
+  workstream: UI
+  features: [FEAT-WORD-EDIT-SETTINGS, FEAT-WORD-EDIT]
+  trace:
+    usecases: [UC-WSET-EDITOR-START-READ, UC-WSET-CONFIRM, UC-WEDT-MENU-ACTION]
+    rules: [BR-WSET-004, BR-WSET-010, BR-WEDT-028]
+    tests: [TC-WSET-008, TC-WSET-010, TC-WSET-011, TC-WSET-012, TC-WEDT-045]
+    questions: [FEAT-WORD-EDIT-SETTINGS/Q2]
+  objective: A confirmed settings change takes effect on every open row without reopening the editor.
+  scope:
+    in: [Controller reaction to the settings hook, explicit flag recompute, component tests]
+    out: [Settings storage and dialog]
+  deliverables: [Controller and widget changes with tests]
+  files: [apps/web/src/features/cards/components/apply-settings.test.tsx]
+  touches: [apps/web/src/features/cards/hooks/use-card-editor-controller.ts]
+  depends_on: [WBS-CARD-UI-019, WBS-CARD-UI-011, WBS-CARD-UI-008, WBS-CARD-UI-009]
+  parallel: {eligible: false, note: Edits the controller.}
+  priority: P1
+  complexity: S
+  acceptance:
+  - Turning duplicate checking off clears every flag and hint at once
+  - Turning it on recomputes flags with hints hidden
+  test_scenarios:
+  - {kind: positive, scenario: Icons off then OK; every field loses paste, clear and speaker.: null}
+  - {kind: negative, scenario: Cancel after toggling; nothing changes in the open rows.}
+  - {kind: edge, scenario: All decks on makes a word in another root a duplicate on the next keystroke.}
+  status: PARTIAL
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/cards/screens/card-editor-screen.tsx", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/features/cards/screens/card-screens.integration.test.tsx", note: "does not warn about a duplicate once the warning is switched off in Settings [PASSED]"}
+  - {kind: doc, ref: docs/implementation/wbs/audit-gaps.md, note: "Audit 2026-11-06: The editor screen reads the duplicate preferences, so switching the warning off removes hints (tested); no in-editor dialog and no recomputation of open rows."}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+  notes: The controller already watched the settings and re-flagged every row on a new duplicate scope, and the hint arms
+    only on a focus loss; this task adds the proof through the dialog.
+  decisions:
+  - ref: FEAT-WORD-EDIT-SETTINGS/Q2
+    blocking: false
+    note: The packet asks the rebuild to re-evaluate explicitly; this task does so.
+- id: WBS-CARD-UI-021
+  package: WBS-CARD-UI-P04
+  title: Boundary of the deferred image and translation entry points in both editors
+  description: 'Lexilize''s editor has an image section on the lower block and translator buttons on the upper block (BR-WEDT-025,
+    BR-WEDT-026); the quick edit has an image toggle and Multitran, Yandex and DeepL buttons (BR-WEIG-011..015) with premium
+    quotas and agreements. FEAT-WORD-IMAGE and FEAT-WORD-TRANSLATE are deferred: StudyBloom Core shows none of these controls,
+    writes no media and spends no quota. Keep a documented, empty extension slot in each side block and in the quick edit
+    so the deferred features can add their entry later, and a test that no image or translation control is rendered. Dead
+    members of the quick edit (BR-WEIG-016) are not implemented.'
+  workstream: UI
+  features: [FEAT-WORD-EDIT, FEAT-WORD-EDIT-IN-GAME, FEAT-WORD-EDIT-SETTINGS]
+  trace:
+    usecases: [UC-WEDT-IMAGE-ENTRY, UC-WEDT-TRANSLATE-ENTRY, UC-WEIG-IMAGE, UC-WEIG-TRANSLATE]
+    rules:
+    - BR-WEDT-024
+    - BR-WEDT-025
+    - BR-WEDT-026
+    - BR-WEIG-011
+    - BR-WEIG-012
+    - BR-WEIG-013
+    - BR-WEIG-014
+    - BR-WEIG-015
+    - BR-WEIG-016
+    tests: [TC-WEDT-040, TC-WEDT-041, TC-WEDT-042, TC-WEIG-005, TC-WEIG-006]
+    questions: [FEAT-WORD-EDIT-IN-GAME/Q1, FEAT-WORD-EDIT-SETTINGS/Q3]
+    deferred_boundary: [FEAT-WORD-IMAGE, FEAT-WORD-TRANSLATE, FEAT-PREMIUM-PURCHASE]
+  objective: Neither editor renders image or translation controls, and each has a named slot for them.
+  scope:
+    in: [Extension slot widgets, absence tests, comment naming the deferred features]
+    out: [Any image or translation behaviour, premium quotas, third-party agreements]
+  deliverables: [Slots in card_side_block_widget and the quick-edit dialog, absence tests]
+  files: [apps/web/src/features/cards/components/deferred-entry-points.test.tsx]
+  touches:
+  - apps/web/src/features/cards/components/card-side-block.tsx
+  - apps/web/src/features/cards/components/quick-edit-dialog.tsx
+  depends_on: [WBS-CARD-UI-003, WBS-CARD-UI-027]
+  parallel: {eligible: true}
+  priority: P3
+  complexity: XS
+  acceptance:
+  - No image
+  - camera
+  - gallery
+  - Google or translator control is found in either editor
+  - Existing cards keep no media reference (no media columns exist)
+  test_scenarios:
+  - {kind: positive, scenario: Editor and quick edit render with no image or translate buttons.}
+  - {kind: negative, scenario: A test finding a translator control fails.}
+  - kind: edge
+    scenario: Opening the quick edit never touches any usage counter (FEAT-WORD-EDIT-IN-GAME/Q1 does not arise).
+  status: PARTIAL
+  notes: "Audit 2026-11-06 (commit 17da4c1f): Neither editor renders image or translation controls (true by omission), but there is no named slot and no test asserting it."
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/cards/components/card-editor.tsx", note: "implementation"}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+  decisions:
+  - ref: FEAT-WORD-EDIT-IN-GAME/Q1
+    blocking: false
+    note: Only relevant when FEAT-WORD-IMAGE is built.
+  - ref: FEAT-WORD-EDIT-SETTINGS/Q3
+    blocking: false
+    note: Translator visibility belongs to deferred FEAT-WORD-TRANSLATE.
+- id: WBS-CARD-UI-022
+  package: WBS-CARD-UI-P05
+  title: Card appearance controller and state
+  description: CardAppearanceController (hook-based in the settings feature) exposes the three preferences of WBS-CARD-COM-001
+    as CardAppearanceState and three toggle methods. Values are always read from storage when the screen is shown (BR-WAPP-004)
+    and each toggle writes at once with no confirmation and no dependency between the switches (BR-WAPP-003). The screen lives
+    in apps/web/src/features/settings because the settings feature hosts it and the preferences are in apps/web/src/shared/lib.
+  workstream: UI
+  features: [FEAT-SETTINGS-WORD-APPEARANCE]
+  trace:
+    usecases:
+    - UC-WAPP-RENDER-SWITCHES
+    - UC-WAPP-TOGGLE-NATIVE-FIELDS
+    - UC-WAPP-TOGGLE-GENDER-COLOUR
+    - UC-WAPP-TOGGLE-CYRILLIC
+    rules: [BR-WAPP-003, BR-WAPP-004]
+    tests: [TC-WAPP-002, TC-WAPP-003, TC-WAPP-004, TC-WAPP-005, TC-WAPP-006]
+  objective: The screen's state mirrors storage and every toggle persists immediately.
+  scope:
+    in: [Controller, state, controller tests]
+    out: [Screen layout (UI-023)]
+  deliverables:
+  - apps/web/src/features/settings/hooks/use-card-appearance-controller.ts
+  - apps/web/src/features/settings/hooks/use-card-appearance-controller.ts
+  - apps/web/src/features/settings/hooks/use-card-appearance-controller.test.ts
+  files:
+  - apps/web/src/features/settings/hooks/use-card-appearance-controller.ts
+  - apps/web/src/features/settings/hooks/use-card-appearance-controller.test.ts
+  depends_on: [WBS-CARD-COM-001]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: XS
+  acceptance: ['Stored values (off, on, off) show as such on every open', A toggle changes only its key]
+  test_scenarios:
+  - {kind: positive, scenario: Toggle Cyrillic off; storage holds false; others unchanged.}
+  - {kind: negative, scenario: No apply or reset method exists.}
+  - kind: edge
+    scenario: Preference changed elsewhere while the screen is hidden; reopening shows the new value.
+  status: DEFERRED
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: DEFERRED, date: '2026-11-07', ref: MDEC-014}
+  notes: "Closed as not applicable (owner decision MDEC-014, 2026-11-07): features keep importing each other directly; no ports, bindings or controller/state layer is built. Earlier note: none"
+- id: WBS-CARD-UI-023
+  package: WBS-CARD-UI-P05
+  title: Card appearance screen, route and settings entry
+  description: 'Route AppRoute.cardAppearance (/settings/card-appearance) with card-appearance-screen.ts: page scaffold and
+    page header "Card appearance", three switch tiles in order with summaries (BR-WAPP-002): Show fields for the native language
+    (gender, example and transcription); Draw words in their gender colour (only when the word has one gender); Mark Cyrillic
+    characters in Latin fields (they break the TypeIt round). The settings screen gets a row opening it with a summary of
+    the first switch. Font size, card visualisation and the PairIt image side are not on this screen (BR-WAPP-010; they belong
+    to WBS-STUDY).'
+  workstream: UI
+  features: [FEAT-SETTINGS-WORD-APPEARANCE]
+  trace:
+    usecases: [UC-WAPP-OPEN-SCREEN, UC-WAPP-RENDER-SWITCHES]
+    rules: [BR-WAPP-002, BR-WAPP-010]
+    tests: [TC-WAPP-001, TC-WAPP-018]
+  objective: The appearance screen opens from Settings and shows exactly three switches.
+  scope:
+    in:
+    - Route
+    - screen
+    - switches widget
+    - settings row and summary
+    - semantics
+    - light and dark
+    - 360px
+    - message ids
+    out: [Font and visualisation settings (WBS-STUDY), Each renderer's adoption]
+  deliverables:
+  - apps/web/src/features/settings/screens/card-appearance-screen.tsx
+  - apps/web/src/features/settings/components/card-appearance-switches.tsx
+  - component tests
+  files:
+  - apps/web/src/features/settings/screens/card-appearance-screen.tsx
+  - apps/web/src/features/settings/components/card-appearance-switches.tsx
+  - apps/web/src/features/settings/screens/card-appearance-screen.test.tsx
+  touches:
+  - apps/web/src/app/router.ts
+  - apps/web/src/features/settings/screens/settings-screen.tsx
+  - apps/web/src/l10n/messages.ts
+  reuse: [page scaffold, page header, Switch, list tile]
+  depends_on: []
+  soft_depends_on: [WBS-INT-INT-001]
+  parallel: {eligible: false, note: Edits app-router.ts and settings-screen.ts.}
+  priority: P1
+  complexity: S
+  acceptance:
+  - Three switches in the specified order with summaries
+  - The settings row summary reflects the native-fields switch
+  - Back returns to Settings
+  test_scenarios:
+  - {kind: positive, scenario: Open from Settings; all three switches on with defaults.}
+  - {kind: negative, scenario: No font-size or visualisation control is present.}
+  - {kind: edge, scenario: Long Vietnamese summaries wrap without overflow at 360px.}
+  status: NOT_STARTED
+- id: WBS-CARD-UI-024
+  package: WBS-CARD-UI-P05
+  title: Apply the appearance preferences in the card editor and the quick edit
+  description: 'Both editors read the appearance preferences live: the native-language side hides its transcription, example
+    and gender controls and plus buttons when "show fields for native language" is off (BR-WAPP-006, BR-WEDT-018, BR-WEIG-010),
+    saving per the policy of WBS-CARD-DOM-007; the word field takes its gender colour per WBS-CARD-COM-001; Cyrillic marking
+    follows WBS-CARD-UI-012. Other renderers (deck lists, study rounds, player, reminder) adopt the same predicates in their
+    capabilities; WBS-CARD-QA-003 lists them.'
+  workstream: UI
+  features: [FEAT-SETTINGS-WORD-APPEARANCE, FEAT-WORD-EDIT, FEAT-WORD-EDIT-IN-GAME]
+  trace:
+    usecases:
+    - UC-WAPP-APPLY-NATIVE-FIELDS
+    - UC-WAPP-APPLY-GENDER-COLOUR
+    - UC-WAPP-APPLY-CYRILLIC
+    - UC-WEDT-REVEAL-FIELD
+    rules: [BR-WAPP-006, BR-WAPP-007, BR-WEDT-018, BR-WEIG-010]
+    tests: [TC-WAPP-010, TC-WAPP-017, TC-WEDT-019, TC-WEIG-004]
+  objective: Both editors honour the three preferences exactly as the shared predicates say.
+  scope:
+    in: [Hiding in both editors, colour in fields, tests per preference in light and dark]
+    out: [Renderers outside apps/web/src/features/cards and settings]
+  deliverables: [Changes in the side block and quick-edit dialog with tests]
+  files: [apps/web/src/features/cards/components/appearance-in-editors.test.tsx]
+  touches:
+  - apps/web/src/features/cards/components/card-side-block.tsx
+  - apps/web/src/features/cards/components/quick-edit-dialog.tsx
+  depends_on:
+  - WBS-CARD-UI-004
+  - WBS-CARD-UI-005
+  - WBS-CARD-UI-012
+  - WBS-CARD-DOM-007
+  - WBS-CARD-COM-001
+  - WBS-CARD-UI-027
+  parallel: {eligible: false, note: Edits widgets of earlier tasks.}
+  priority: P1
+  complexity: S
+  acceptance:
+  - Native fields off hides the native side's optional controls in both editors
+  - Turning it back on shows them again on the next build
+  test_scenarios:
+  - kind: positive
+    scenario: Native ENG
+    preference off; editor ENG block shows only the word field.: null
+  - {kind: negative, scenario: Preference on; both blocks show their plus buttons.}
+  - {kind: edge, scenario: Quick edit with the native side hidden saves only its word.}
+  status: NOT_STARTED
+- id: WBS-CARD-UI-025
+  package: WBS-CARD-UI-P06
+  title: Quick-edit dialog entry contract for the study session
+  description: The study session opens the quick edit for the shown card and refreshes its round on the result (FEAT-GAME-CARD-ACTIONS
+    owns the host side). Study cannot import cards, so expose a dialog route AppRoute.cardQuickEdit (/cards/:cardId/quick-edit?deckId=<played
+    deck>) built as a non-dismissible dialog page, popping with QuickEditResult.closed (refresh) for save, No and unchanged
+    X, and with null for system Back (no refresh, BR-WEIG-008, BR-WEIG-009). The pair comes from the played deck, not the
+    card's own deck (BR-WEIG-001). Which card a save targets while the game keeps running is FEAT-WORD-EDIT-IN-GAME/Q2 (inherits
+    FEAT-GAME-CARD-ACTIONS/Q6); a card id fixed at open means option B. Opening without a card is impossible by construction
+    (TC-WEIG-008).
+  workstream: UI
+  features: [FEAT-WORD-EDIT-IN-GAME]
+  trace:
+    usecases: [UC-WEIG-OPEN, UC-WEIG-CLOSE]
+    rules: [BR-WEIG-001, BR-WEIG-002, BR-WEIG-008, BR-WEIG-009]
+    tests: [TC-WEIG-002, TC-WEIG-008, TC-WEIG-024, TC-WEIG-027]
+    questions: [FEAT-WORD-EDIT-IN-GAME/Q2, FEAT-GAME-CARD-ACTIONS/Q6]
+  objective: Study can open the quick edit by route and learns whether to refresh from the pop result.
+  scope:
+    in:
+    - Dialog route and page
+    - result type
+    - new controller instance per open (no draft survives)
+    - tests with a fake host
+    out: [Host refresh and pausing the game (WBS-STUDY)]
+  deliverables:
+  - Route in app-router.ts
+  - apps/web/src/features/cards/hooks/use-quick-edit-result-controller.ts
+  - tests
+  files:
+  - apps/web/src/features/cards/hooks/use-quick-edit-result-controller.ts
+  - apps/web/src/features/cards/components/quick-edit-route.test.tsx
+  touches: [apps/web/src/app/router.ts]
+  depends_on: [WBS-CARD-UI-027]
+  soft_depends_on: [WBS-STUDY-UI-001]
+  parallel: {eligible: false, note: Edits app-router.ts.}
+  priority: P1
+  complexity: S
+  acceptance: [Save, No and unchanged X pop with closed; Back pops with null, Outside taps never close the dialog]
+  test_scenarios:
+  - kind: positive
+    scenario: Fake host pushes the route
+    the user saves; the host receives closed and refreshes.: null
+  - {kind: negative, scenario: System Back pops null and the host does not refresh.}
+  - kind: edge
+    scenario: The game advanced while the dialog was open; the save targets the card the owner's ruling on Q2 names.
+  status: NOT_STARTED
+  decisions:
+  - ref: FEAT-WORD-EDIT-IN-GAME/Q2
+    blocking: true
+    note: (A) reproduce writing to the then-current card, (B) bind to the card shown at open, (C) pause the game; the route
+      parameter fixes B, so A or C changes the contract.
+  - ref: MDEC-009
+    blocking: false
+    note: Study reaches the quick edit by an AppRoute path, never by import.
+- id: WBS-CARD-UI-026
+  package: WBS-CARD-UI-P06
+  title: Quick-edit controller and state
+  description: 'QuickEditController (hook-based, family on cardId and played deckId) loads the card and the editor context,
+    builds the two buffers in displayed order (BR-WEIG-001, BR-WEIG-003), applies native-side hiding (BR-WEIG-010), forwards
+    raw field changes and gender changes to the buffers (BR-WEIG-004), and implements close (BR-WEIG-006): blocked by an empty
+    word (toast, no signal), close unchanged, or ask to save; Yes applies the buffers through the card write plan and CardRepository.applyPlan
+    (BR-WEIG-007), No discards. A card deleted while the dialog is open turns the state into missing and closes with the refresh
+    signal. the mounted check is checked after every await.'
+  workstream: UI
+  features: [FEAT-WORD-EDIT-IN-GAME]
+  trace:
+    usecases: [UC-WEIG-OPEN, UC-WEIG-EDIT-FIELD, UC-WEIG-CLOSE, UC-WEIG-CONFIRM-SAVE]
+    rules: [BR-WEIG-003, BR-WEIG-004, BR-WEIG-006, BR-WEIG-007, BR-WEIG-010]
+    tests: [TC-WEIG-001, TC-WEIG-004, TC-WEIG-010, TC-WEIG-025, TC-WEIG-026, TC-WEIG-028, TC-WEIG-029]
+  objective: The dialog's whole behaviour is driven by one controller over the buffers and the repository.
+  scope:
+    in: [Controller, state, controller tests with fake ports and a real repository]
+    out: [Dialog widget (UI-027), Image and translation (deferred)]
+  deliverables:
+  - apps/web/src/features/cards/hooks/use-quick-edit-controller.ts
+  - apps/web/src/features/cards/hooks/use-quick-edit-controller.ts
+  - apps/web/src/features/cards/hooks/use-quick-edit-controller.test.ts
+  files:
+  - apps/web/src/features/cards/hooks/use-quick-edit-controller.ts
+  - apps/web/src/features/cards/hooks/use-quick-edit-controller.test.ts
+  depends_on: [WBS-CARD-DOM-009, WBS-CARD-DOM-006]
+  soft_depends_on: [WBS-CARD-DOM-007]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance:
+  - Yes after changing only the first word writes only that side
+  - Genders-only change writes gender rows and no side update
+  - No writes nothing and still signals refresh
+  test_scenarios:
+  - kind: positive
+    scenario: '''house'' to ''houses'', X, Yes; stored first text ''houses'', other fields unchanged.'
+  - {kind: negative, scenario: First word cleared, X; toast and the dialog stays.: null}
+  - kind: edge
+    scenario: Card deleted by sync while open; the dialog closes with the refresh signal and writes nothing.
+  status: DEFERRED
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: DEFERRED, date: '2026-11-07', ref: MDEC-014}
+  notes: "Closed as not applicable (owner decision MDEC-014, 2026-11-07): features keep importing each other directly; no ports, bindings or controller/state layer is built. Earlier note: Native-side hiding (BR-WEIG-010) needs the \"show native language fields\" preference of WBS-CARD-COM-001 (blocked for the owner); until it exists every side shows its optional fields, Lexilize's default. The dialog widget (WBS-CARD-UI-027) waits on FEAT-WORD-EDIT-IN-GAME/Q3."
+- id: WBS-CARD-UI-027
+  package: WBS-CARD-UI-P06
+  title: Quick-edit dialog layout and fields
+  description: 'quick-edit-dialog-widget.ts (Dialog): upper and lower blocks in displayed order, each with the word field
+    (hint = language name), transcription and example shown when filled or behind a plus button that reveals and focuses them
+    (BR-WEIG-017), and the gender field toggled by its plus button only when the language offers genders (BR-WEDT-032, UC-WEDT-QUICK-GENDER);
+    the deck label; the close button X. A card whose stored word is empty on a side has no way to show that word field in
+    Lexilize (FEAT-WORD-EDIT-IN-GAME/Q3). Lexilize also installs a key listener that swallows keys on revealed fields (FEAT-WORD-EDIT-IN-GAME/Q4).
+    Scrolls inside the dialog with the keyboard open at 360px.'
+  workstream: UI
+  features: [FEAT-WORD-EDIT-IN-GAME, FEAT-WORD-EDIT]
+  trace:
+    usecases: [UC-WEIG-OPEN, UC-WEIG-REVEAL-FIELD, UC-WEDT-QUICK-GENDER, UC-WEIG-EDIT-FIELD]
+    rules: [BR-WEIG-003, BR-WEIG-017, BR-WEDT-032]
+    tests: [TC-WEIG-001, TC-WEIG-003, TC-WEIG-007, TC-WEIG-013, TC-WEIG-014, TC-WEDT-046]
+    questions: [FEAT-WORD-EDIT-IN-GAME/Q3, FEAT-WORD-EDIT-IN-GAME/Q4]
+  objective: The dialog shows both sides with their optional fields and stays usable with the keyboard.
+  scope:
+    in: [Dialog widget, plus buttons, gender field, semantics, light and dark, 360px, message ids]
+    out: [Save confirmation (UI-028), Image and translator controls (deferred, UI-021)]
+  deliverables: [apps/web/src/features/cards/components/quick-edit-dialog.tsx, component tests]
+  files:
+  - apps/web/src/features/cards/components/quick-edit-dialog.tsx
+  - apps/web/src/features/cards/components/quick-edit-dialog.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [Dialog, Input, gender-picker-widget.ts]
+  depends_on: [WBS-CARD-DOM-008, WBS-CARD-UI-005]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance:
+  - Filled fields show directly; empty ones show plus buttons
+  - ENG side shows no gender control; RUS gender plus toggles the field
+  - The empty-word case follows the owner's ruling on Q3
+  test_scenarios:
+  - kind: positive
+    scenario: Card ('house', 'casa' with transcription 'kasa'); lower transcription visible, upper behind plus.
+  - {kind: negative, scenario: A language without genders never shows the gender plus button.}
+  - kind: edge
+    scenario: Stored first word empty; the word field visibility matches the Q3 ruling and X stays blocked by the empty check.
+  status: PARTIAL
+  decisions:
+  - ref: FEAT-WORD-EDIT-IN-GAME/Q3
+    blocking: true
+    note: (A) hide an empty stored word with no way to enter it, or (B) always show the word field.
+  - ref: FEAT-WORD-EDIT-IN-GAME/Q4
+    blocking: false
+    note: Recommended not to install the key-consuming listener; the Back behaviour of UI-028 depends on the ruling.
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/study/components/card-edit-dialog.tsx", note: "CardEditDialog"}
+  - {kind: test, ref: "apps/web/src/features/study/screens/learn-screen.test.tsx", note: "saves new text for both sides, shows it at once and leaves the progress and the session alone [PASSED]"}
+  - {kind: test, ref: "apps/web/src/features/study/screens/learn-screen.test.tsx", note: "refuses an empty side and writes nothing [PASSED]"}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "loop bdf2b45e"}
+- id: WBS-CARD-UI-028
+  package: WBS-CARD-UI-P06
+  title: Quick-edit close flows and the save-changes confirmation
+  description: 'X clears focus (committing the field), then follows the close decision: blocked shows toast "A card side cannot
+    be empty" and nothing else; unchanged pops with the refresh result; changed opens a non-dismissible showMxConfirmDialog
+    "Save changes?" with Yes (save, then pop with refresh) and No (pop with refresh, nothing saved) (BR-WEIG-006..009). Back
+    and outside taps do not dismiss the confirmation. System Back on the dialog pops with no result unless the owner''s ruling
+    on FEAT-WORD-EDIT-IN-GAME/Q4 keeps the key-swallowing behaviour. A second tap on Yes while saving is ignored.'
+  workstream: UI
+  features: [FEAT-WORD-EDIT-IN-GAME]
+  trace:
+    usecases: [UC-WEIG-CLOSE, UC-WEIG-CONFIRM-SAVE]
+    rules: [BR-WEIG-006, BR-WEIG-008, BR-WEIG-009]
+    tests: [TC-WEIG-020, TC-WEIG-021, TC-WEIG-022, TC-WEIG-023, TC-WEIG-024, TC-WEIG-026, TC-WEIG-040]
+    questions: [FEAT-WORD-EDIT-IN-GAME/Q4]
+  objective: Every way out of the quick edit saves, discards or refuses exactly as specified.
+  scope:
+    in: [X handling, confirmation dialog, toast, Back handling, double-tap guard, message ids]
+    out: [Host refresh (WBS-STUDY)]
+  deliverables: [apps/web/src/features/cards/components/quick-edit-close.tsx, component tests]
+  files:
+  - apps/web/src/features/cards/components/quick-edit-close.tsx
+  - apps/web/src/features/cards/components/quick-edit-close.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [showMxConfirmDialog, toast, PopScope]
+  depends_on: [WBS-CARD-UI-027, WBS-FND-COM-004]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance:
+  - Unchanged X closes with refresh and no write
+  - Changed X then No closes with refresh and no write
+  - Confirmation ignores Back
+  test_scenarios:
+  - {kind: positive, scenario: Change, X: null, Yes; one save and a refresh result.: null}
+  - {kind: negative, scenario: Empty word, X; toast: null, dialog open: null, no result.: null}
+  - {kind: edge, scenario: Double tap Yes saves once.}
+  status: PARTIAL
+  decisions:
+  - ref: FEAT-WORD-EDIT-IN-GAME/Q4
+    blocking: false
+    note: Back while a revealed field has focus depends on whether the listener is reproduced.
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/study/components/card-edit-dialog.tsx", note: "CardEditDialog"}
+  - {kind: test, ref: "apps/web/src/features/study/screens/learn-screen.test.tsx", note: "asks before throwing away typed changes, and closes at once when nothing changed [PASSED]"}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "loop bdf2b45e"}
+- id: WBS-CARD-UI-029
+  package: WBS-CARD-UI-P07
+  title: Visual references and design audit of the card editor states
+  description: 'Render and audit every state of the editor''s States table against design.md (AGENTS.md, a screen''s workflow):
+    loading, error, deck missing, card missing, syncing, create with one row, create with several rows and the keyboard, edit,
+    editFromSearch with the deck link, optional fields revealed, gender picker in edit and view, duplicate hint, Cyrillic
+    warning, duplicate dialog, help popup, native fields hidden. Light and dark, 360x800, default text scale. Visual references
+    carry @Tags([''visual reference'']) and are captured only on the reference rendering environment; changed visual references
+    go to the owner through the visual reference-compare page.'
+  workstream: UI
+  features: [FEAT-WORD-EDIT]
+  trace:
+    usecases: [UC-WEDT-INIT, UC-WEDT-TYPE-HINTS, UC-WEDT-GENDER, UC-WEDT-EXIT-UP]
+  objective: Every editor state has a visual reference and an design review verdict.
+  scope:
+    in: [Visual reference tests, state transition table reconciled with the controller, one design audit]
+    out: [Token changes (owner)]
+  deliverables:
+  - apps/web/src/features/cards/components/card-editor-visual reference.test.tsx and visual references/360x800 images
+  - Audit report on the PR
+  files: [apps/web/src/features/cards/components/card-editor-visual.test.tsx]
+  reuse: [expectVisualReference, the visual reference command, the visual comparison tool]
+  depends_on:
+  - WBS-CARD-UI-014
+  - WBS-CARD-UI-020
+  - WBS-CARD-UI-024
+  - WBS-CARD-UI-010
+  - WBS-CARD-UI-017
+  - WBS-CARD-UI-018
+  - WBS-FND-COM-007
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance:
+  - Every row of the States table is VERIFIED or N/A with a reason
+  - Visual references pass on the reference rendering environment in light and dark
+  test_scenarios:
+  - {kind: positive, scenario: Create with three rows and the keyboard open renders without overflow.}
+  - {kind: negative, scenario: A hardcoded colour in a card widget fails the audit.}
+  - {kind: edge, scenario: Duplicate dialog over the keyboard keeps both buttons reachable.}
+  status: NOT_STARTED
+- id: WBS-CARD-UI-030
+  package: WBS-CARD-UI-P07
+  title: Visual references and design audit of the quick edit, settings dialog and appearance screen
+  description: 'Render and audit: quick edit clean, dirty, empty-word toast, native side hidden, save-changes confirmation;
+    editor settings dialog with all decks enabled and disabled; appearance screen with defaults and with switches off. Light
+    and dark, 360x800, keyboard open where a field is focused.'
+  workstream: UI
+  features: [FEAT-WORD-EDIT-IN-GAME, FEAT-WORD-EDIT-SETTINGS, FEAT-SETTINGS-WORD-APPEARANCE]
+  trace:
+    usecases: [UC-WEIG-OPEN, UC-WSET-OPEN, UC-WAPP-OPEN-SCREEN]
+  objective: The dialogs and the appearance screen have visual references and an design review verdict for every state.
+  scope:
+    in: [Visual reference tests, one design audit]
+    out: [Token changes (owner)]
+  deliverables:
+  - apps/web/src/features/cards/components/card-dialogs-visual reference.test.tsx
+  - apps/web/src/features/settings/components/card-appearance-visual reference.test.tsx
+  files:
+  - apps/web/src/features/cards/components/card-dialogs-visual.test.tsx
+  - apps/web/src/features/settings/components/card-appearance-visual.test.tsx
+  reuse: [expectVisualReference, the visual reference command]
+  depends_on:
+  - WBS-CARD-UI-028
+  - WBS-CARD-UI-025
+  - WBS-CARD-UI-023
+  - WBS-CARD-UI-019
+  - WBS-CARD-UI-024
+  - WBS-FND-COM-007
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance:
+  - Every listed state has a visual reference in light and dark
+  - No material UNVERIFIED row in the audit
+  test_scenarios:
+  - {kind: positive, scenario: Quick edit dirty with the keyboard open renders both blocks reachable.}
+  - {kind: negative, scenario: A truncated switch summary fails the audit.}
+  - kind: edge
+    scenario: Settings dialog with all decks disabled shows a disabled but checked box distinguishable in dark mode.
+  status: NOT_STARTED
+- id: WBS-CARD-INT-001
+  package: WBS-CARD-INT-P01
+  title: Editor context adapter over decks and languages
+  description: Implement CardEditorContextRepository in apps/web/src/app/bindings from the deck repository (deck pair, names,
+    root deck id, deletion; WBS-DECK-DATA-001), the language catalogue (native names, kind, Cyrillic script from sort_group
+    8, offered genders; WBS-LANG-DATA-001) and the pair preferences (native language, direction; WBS-LANG-DATA-002), and override
+    the cards hook with it for the current account. This keeps the rule that a feature never imports another feature.
+  workstream: INTEGRATION
+  features: [FEAT-WORD-EDIT, FEAT-WORD-EDIT-IN-GAME]
+  trace:
+    usecases: [UC-WEDT-INIT, UC-WEIG-OPEN]
+    rules: [BR-WEDT-002, BR-LANG-027, BR-LANG-030]
+  objective: The editors receive real deck and language context in the app without cross-feature imports.
+  scope:
+    in: [Adapter, hook override registration, adapter tests with the test database]
+    out: [Deck and language repositories themselves]
+  deliverables:
+  - apps/web/src/app/bindings/card-editor-context-bindings.ts
+  - apps/web/src/app/bindings/card-editor-context-bindings.test.ts
+  files:
+  - apps/web/src/app/bindings/card-editor-context-bindings.ts
+  - apps/web/src/app/bindings/card-editor-context-bindings.test.ts
+  touches: [apps/web/src/app/app.ts]
+  depends_on: [WBS-LANG-DATA-001, WBS-LANG-DATA-002]
+  soft_depends_on: []
+  parallel: {eligible: false, note: Edits the composition root.}
+  priority: P0
+  complexity: S
+  acceptance: [the architecture tests passes, Deleting the deck emits deckMissing through the adapter]
+  test_scenarios:
+  - {kind: positive, scenario: Deck (ENG, RUS) yields RUS genders and the stored direction.: null}
+  - {kind: negative, scenario: Unknown deck id yields deckMissing.}
+  - {kind: edge, scenario: Account switch rebuilds the adapter on the new database.}
+  status: NOT_STARTED
+  decisions:
+  - ref: MDEC-009
+    blocking: false
+    note: Port declared in cards/domain and bound in apps/web/src/app (cross-feature contract pattern).
+- id: WBS-CARD-INT-002
+  package: WBS-CARD-INT-P01
+  title: Learning-state adapter over the SRS progress repository
+  description: 'Implement CardLearningStateRepository in apps/web/src/app/bindings over WBS-SRS-DATA-002: initialiseNewCard
+    applies the SRS rule for a new card (BR-SRS-037), setExcluded and watchIsExcluded map to card_progress.is_excluded through
+    the progress unit (uploaded by save_card_progress, WBS-FND-SYN-002).'
+  workstream: INTEGRATION
+  features: [FEAT-WORD-EDIT]
+  trace:
+    usecases: [UC-WEDT-AUTOSAVE, UC-WEDT-MENU-ACTION]
+    rules: [BR-WEDT-012, BR-SRS-037, BR-SRS-044]
+  objective: Editor learning-state calls reach the progress unit.
+  scope:
+    in: [Adapter, override registration, tests]
+    out: [Progress rules (WBS-SRS)]
+  deliverables:
+  - apps/web/src/app/bindings/card-learning-state-bindings.ts
+  - apps/web/src/app/bindings/card-learning-state-bindings.test.ts
+  files:
+  - apps/web/src/app/bindings/card-learning-state-bindings.ts
+  - apps/web/src/app/bindings/card-learning-state-bindings.test.ts
+  touches: [apps/web/src/app/app.ts]
+  depends_on: [WBS-SRS-DATA-002]
+  soft_depends_on: []
+  parallel: {eligible: false, note: Edits the composition root.}
+  priority: P1
+  complexity: S
+  acceptance:
+  - Excluding a card in the editor sets is_excluded and leaves box and counts
+  - A new card reads as new to study
+  test_scenarios:
+  - {kind: positive, scenario: setExcluded(true) then the SRS repository reports the card excluded.}
+  - {kind: negative, scenario: setExcluded on a deleted card is a no-op without error.}
+  - {kind: edge, scenario: initialiseNewCard twice leaves one state.}
+  status: NOT_STARTED
+  decisions:
+  - ref: MDEC-009
+    blocking: false
+    note: Port declared in cards/domain and bound in apps/web/src/app (cross-feature contract pattern).
+- id: WBS-CARD-INT-003
+  package: WBS-CARD-INT-P01
+  title: Speech adapter for card fields
+  description: Implement the CardSpeech port in apps/web/src/app/bindings over the TTS engine adapter (WBS-AUDIO-DATA-001)
+    and the speech-language derivation (WBS-AUDIO-DOM-001), and declare the cards hook it overrides. Speaking from the editor
+    uses the general speech mode (BR-TTSS-034).
+  workstream: INTEGRATION
+  features: [FEAT-WORD-EDIT]
+  trace:
+    usecases: [UC-WEDT-SAY]
+    rules: [BR-TTSS-031, BR-TTSS-034]
+  objective: The editor's speaker speaks through the app's TTS engine.
+  scope:
+    in: [Hook declaration in cards presentation/hooks, adapter, override, tests with a fake engine]
+    out: [Engine and voices (WBS-AUDIO)]
+  deliverables:
+  - apps/web/src/features/cards/hooks/use-card-speech.ts
+  - apps/web/src/app/bindings/card-speech-bindings.ts
+  - apps/web/src/app/bindings/card-speech-bindings.test.ts
+  files:
+  - apps/web/src/features/cards/hooks/use-card-speech.ts
+  - apps/web/src/app/bindings/card-speech-bindings.ts
+  - apps/web/src/app/bindings/card-speech-bindings.test.ts
+  touches: [apps/web/src/app/app.ts]
+  depends_on: [WBS-CARD-DOM-011, WBS-AUDIO-DATA-001]
+  soft_depends_on: [WBS-AUDIO-DOM-001]
+  parallel: {eligible: false, note: Edits the composition root.}
+  priority: P2
+  complexity: S
+  acceptance:
+  - A tap in the editor reaches the engine with the text and language
+  - Engine readiness reaches the editor
+  test_scenarios:
+  - {kind: positive, scenario: Fake engine supporting RUS receives speak('кошка ', RUS).: null}
+  - {kind: negative, scenario: Engine not initialised reports unsupported.}
+  status: NOT_STARTED
+  decisions:
+  - ref: MDEC-004
+    blocking: false
+    note: The TTS package decision blocks WBS-AUDIO-DATA-001 upstream; this adapter only wraps it.
+  - ref: MDEC-009
+    blocking: false
+    note: Port declared in cards/domain and bound in apps/web/src/app (cross-feature contract pattern).
+- id: WBS-CARD-INT-004
+  package: WBS-CARD-INT-P01
+  title: Entry and result contract of the card screens for their callers
+  description: 'Callers in other capabilities reach the card screens only by AppRoute paths: the deck screen''s add and tap
+    actions and the search results open cardCreate and cardEdit; the study session opens cardQuickEdit. Document and test
+    the contract: create receives the deck id (the default-deck choice stays the caller''s, BR-CATM-010) and an optional initial
+    text; Up returns CardEditorResult (deck id, first card id) for the caller to scroll and mark added cards; Back returns
+    nothing; lists refresh by their watch streams with no flag (BR-WEDT-015); quick edit returns closed or null. Includes
+    a component test with a fake caller screen that watches cards by deck and sees a new card after the editor pops.'
+  workstream: INTEGRATION
+  features: [FEAT-WORD-EDIT, FEAT-WORD-EDIT-IN-GAME]
+  trace:
+    usecases: [UC-WEDT-LAUNCH, UC-WEDT-EXIT-UP, UC-WEDT-EXIT-BACK, UC-WEIG-CONFIRM-SAVE]
+    rules: [BR-WEDT-001, BR-WEDT-015, BR-WEIG-008]
+    tests: [TC-WEDT-035]
+  objective: Callers open the card screens and act on their results through one tested contract.
+  scope:
+    in: [Route parameter and result documentation in app-router.ts, fake-caller component test]
+    out: [The callers' own UI (WBS-DECK, WBS-STUDY), Cross-capability journeys (WBS-INT)]
+  deliverables: [apps/web/src/app/card-screens-contract.test.ts]
+  files: [apps/web/src/app/card-screens-contract.test.ts]
+  touches: [apps/web/src/app/router.ts]
+  depends_on: [WBS-CARD-UI-014, WBS-CARD-UI-025]
+  soft_depends_on: [WBS-DECK-UI-001, WBS-STUDY-UI-001]
+  parallel: {eligible: false, note: Edits app-router.ts documentation.}
+  priority: P1
+  complexity: S
+  acceptance:
+  - The fake caller receives the result on Up and none on Back
+  - The fake list shows the new card without a manual refresh
+  test_scenarios:
+  - kind: positive
+    scenario: Fake deck screen opens create
+    user adds 'dog'; on Up it receives the card id and lists it.: null
+  - {kind: negative, scenario: Back returns null; the list still shows the autosaved card.}
+  - {kind: edge, scenario: Quick edit closed with Back returns null so the fake host skips refresh.}
+  status: NOT_STARTED
+  decisions:
+  - ref: MDEC-009
+    blocking: false
+    note: Callers reach the card screens by AppRoute paths, never by import.
+- id: WBS-CARD-QA-001
+  package: WBS-CARD-QA-P01
+  title: FEAT-WORD-EDIT acceptance cases mapped to StudyBloom tests
+  description: 'Map every TC-WEDT case to the StudyBloom test that covers it, or record why it is not carried: TC-WEDT-002
+    becomes the missing-card state, TC-WEDT-031/047 memory guard not carried, TC-WEDT-040/041/042 deferred with image and
+    translate, TC-WEDT-050 stale exclusion not reproduced, TC-WEDT-017 date bumps replaced by no-op plans. Add any missing
+    test.'
+  workstream: QA
+  features: [FEAT-WORD-EDIT]
+  trace:
+    usecases: [UC-WEDT-AUTOSAVE, UC-WEDT-EXIT-UP, UC-WEDT-ADD-ROW]
+    tests:
+    - TC-WEDT-001
+    - TC-WEDT-002
+    - TC-WEDT-003
+    - TC-WEDT-004
+    - TC-WEDT-005
+    - TC-WEDT-006
+    - TC-WEDT-007
+    - TC-WEDT-008
+    - TC-WEDT-009
+    - TC-WEDT-010
+    - TC-WEDT-011
+    - TC-WEDT-012
+    - TC-WEDT-013
+    - TC-WEDT-014
+    - TC-WEDT-015
+    - TC-WEDT-016
+    - TC-WEDT-017
+    - TC-WEDT-018
+    - TC-WEDT-019
+    - TC-WEDT-020
+    - TC-WEDT-021
+    - TC-WEDT-022
+    - TC-WEDT-023
+    - TC-WEDT-024
+    - TC-WEDT-025
+    - TC-WEDT-026
+    - TC-WEDT-027
+    - TC-WEDT-028
+    - TC-WEDT-029
+    - TC-WEDT-030
+    - TC-WEDT-031
+    - TC-WEDT-032
+    - TC-WEDT-033
+    - TC-WEDT-034
+    - TC-WEDT-035
+    - TC-WEDT-036
+    - TC-WEDT-037
+    - TC-WEDT-038
+    - TC-WEDT-039
+    - TC-WEDT-040
+    - TC-WEDT-041
+    - TC-WEDT-042
+    - TC-WEDT-043
+    - TC-WEDT-044
+    - TC-WEDT-045
+    - TC-WEDT-046
+    - TC-WEDT-047
+    - TC-WEDT-048
+    - TC-WEDT-049
+    - TC-WEDT-050
+    - TC-WEDT-051
+  objective: Every TC-WEDT case has a passing StudyBloom test or a recorded disposition.
+  scope:
+    in: [Acceptance map, missing tests, disposition list]
+    out: [Behaviour changes]
+  deliverables: [apps/web/e2e/cards-word-edit-acceptance.spec.ts, docs/implementation/wbs acceptance map in the PR]
+  files: [apps/web/e2e/cards-word-edit-acceptance.spec.ts]
+  depends_on: [WBS-CARD-UI-029, WBS-CARD-SYN-001, WBS-CARD-INT-004]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance:
+  - Every TC id appears in a test name or in the disposition list
+  - The suite fails before the feature and passes after
+  test_scenarios:
+  - {kind: positive, scenario: TC-WEDT-014 creates one card with both sides on the first valid blur.}
+  - {kind: negative, scenario: TC-WEDT-030 keeps the editor open on a one-blank row.}
+  - {kind: edge, scenario: TC-WEDT-032 force-saves a one-blank row after Save in the duplicate dialog.}
+  status: NOT_STARTED
+- id: WBS-CARD-QA-002
+  package: WBS-CARD-QA-P01
+  title: FEAT-WORD-EDIT-SETTINGS acceptance cases mapped to StudyBloom tests
+  description: Map TC-WSET-001..012 to StudyBloom tests (dialog, storage, application in the open editor, duplicate scopes).
+  workstream: QA
+  features: [FEAT-WORD-EDIT-SETTINGS]
+  trace:
+    usecases:
+    - UC-WSET-OPEN
+    - UC-WSET-CONFIRM
+    - UC-WSET-CANCEL
+    - UC-WSET-TOGGLE-DUPLICATES
+    - UC-WSET-EDITOR-START-READ
+    tests:
+    - TC-WSET-001
+    - TC-WSET-002
+    - TC-WSET-003
+    - TC-WSET-004
+    - TC-WSET-005
+    - TC-WSET-006
+    - TC-WSET-007
+    - TC-WSET-008
+    - TC-WSET-009
+    - TC-WSET-010
+    - TC-WSET-011
+    - TC-WSET-012
+  objective: Every TC-WSET case has a passing StudyBloom test.
+  scope:
+    in: [Acceptance map and missing tests]
+    out: [Behaviour changes]
+  deliverables: [apps/web/e2e/cards-editor-settings-acceptance.spec.ts]
+  files: [apps/web/e2e/cards-editor-settings-acceptance.spec.ts]
+  depends_on: [WBS-CARD-UI-020, WBS-CARD-DATA-002]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: S
+  acceptance: [Every TC-WSET id appears in a test name]
+  test_scenarios:
+  - {kind: positive, scenario: TC-WSET-004 persists the four values on OK.}
+  - {kind: negative, scenario: TC-WSET-006 Cancel stores nothing.}
+  - {kind: edge, scenario: TC-WSET-009 whole-pair scope includes a reversed root slot-wise.}
+  status: NOT_STARTED
+- id: WBS-CARD-QA-003
+  package: WBS-CARD-QA-P01
+  title: FEAT-SETTINGS-WORD-APPEARANCE acceptance and the renderer checklist
+  description: 'Map TC-WAPP-001..019 to StudyBloom tests. Renderer cases (TC-WAPP-008, 009, 011..013) apply to deck lists,
+    study rounds, the player and the reminder notification, which belong to other capabilities: record for each renderer the
+    capability that must adopt WBS-CARD-COM-001/004 and the test that will prove it, so WBS-INT can verify the whole list.'
+  workstream: QA
+  features: [FEAT-SETTINGS-WORD-APPEARANCE]
+  trace:
+    usecases:
+    - UC-WAPP-OPEN-SCREEN
+    - UC-WAPP-APPLY-NATIVE-FIELDS
+    - UC-WAPP-APPLY-GENDER-COLOUR
+    - UC-WAPP-APPLY-CYRILLIC
+    tests:
+    - TC-WAPP-001
+    - TC-WAPP-002
+    - TC-WAPP-003
+    - TC-WAPP-004
+    - TC-WAPP-005
+    - TC-WAPP-006
+    - TC-WAPP-007
+    - TC-WAPP-008
+    - TC-WAPP-009
+    - TC-WAPP-010
+    - TC-WAPP-011
+    - TC-WAPP-012
+    - TC-WAPP-013
+    - TC-WAPP-014
+    - TC-WAPP-015
+    - TC-WAPP-016
+    - TC-WAPP-017
+    - TC-WAPP-018
+    - TC-WAPP-019
+  objective: Every TC-WAPP case is covered here or assigned to the renderer's capability with its test.
+  scope:
+    in: [Acceptance map, editor and screen tests, renderer adoption checklist]
+    out: [Renderer implementations outside cards and settings]
+  deliverables: [apps/web/e2e/settings-card-appearance-acceptance.spec.ts, renderer checklist in the PR]
+  files: [apps/web/e2e/settings-card-appearance-acceptance.spec.ts]
+  depends_on: [WBS-CARD-UI-024, WBS-CARD-UI-023, WBS-CARD-COM-004]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: S
+  acceptance: [Every TC-WAPP id is either tested here or assigned to a named capability task]
+  test_scenarios:
+  - {kind: positive, scenario: TC-WAPP-001 shows three switches on by default.}
+  - {kind: negative, scenario: TC-WAPP-007 native language unknown excludes nothing.}
+  - {kind: edge, scenario: TC-WAPP-015 bracket cases follow the ruling on Q2.}
+  status: NOT_STARTED
+- id: WBS-CARD-QA-004
+  package: WBS-CARD-QA-P01
+  title: FEAT-WORD-EDIT-IN-GAME acceptance cases mapped to StudyBloom tests
+  description: Map TC-WEIG cases to StudyBloom tests; record TC-WEIG-005, 006 and 031..039 as deferred with image and translation,
+    TC-WEIG-008 as impossible by construction, TC-WEIG-027 per the ruling on Q2.
+  workstream: QA
+  features: [FEAT-WORD-EDIT-IN-GAME]
+  trace:
+    usecases: [UC-WEIG-OPEN, UC-WEIG-EDIT-FIELD, UC-WEIG-CLOSE, UC-WEIG-CONFIRM-SAVE, UC-WEIG-REVEAL-FIELD]
+    tests:
+    - TC-WEIG-001
+    - TC-WEIG-002
+    - TC-WEIG-003
+    - TC-WEIG-004
+    - TC-WEIG-005
+    - TC-WEIG-006
+    - TC-WEIG-007
+    - TC-WEIG-008
+    - TC-WEIG-010
+    - TC-WEIG-011
+    - TC-WEIG-012
+    - TC-WEIG-013
+    - TC-WEIG-014
+    - TC-WEIG-020
+    - TC-WEIG-021
+    - TC-WEIG-022
+    - TC-WEIG-023
+    - TC-WEIG-024
+    - TC-WEIG-025
+    - TC-WEIG-026
+    - TC-WEIG-027
+    - TC-WEIG-028
+    - TC-WEIG-029
+    - TC-WEIG-030
+    - TC-WEIG-031
+    - TC-WEIG-032
+    - TC-WEIG-033
+    - TC-WEIG-034
+    - TC-WEIG-035
+    - TC-WEIG-036
+    - TC-WEIG-037
+    - TC-WEIG-038
+    - TC-WEIG-039
+    - TC-WEIG-040
+    deferred_boundary: [FEAT-WORD-IMAGE, FEAT-WORD-TRANSLATE]
+  objective: Every TC-WEIG case has a passing StudyBloom test or a recorded disposition.
+  scope:
+    in: [Acceptance map and missing tests]
+    out: [Host refresh behaviour (WBS-INT-QA-004)]
+  deliverables: [apps/web/e2e/cards-quick-edit-acceptance.spec.ts]
+  files: [apps/web/e2e/cards-quick-edit-acceptance.spec.ts]
+  depends_on: [WBS-CARD-UI-028, WBS-CARD-UI-025]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: S
+  acceptance: [Every TC-WEIG id is in a test name or the disposition list]
+  test_scenarios:
+  - {kind: positive, scenario: TC-WEIG-025 saves only the changed first word.}
+  - {kind: negative, scenario: TC-WEIG-020 empty word blocks close with no signal.}
+  - {kind: edge, scenario: TC-WEIG-011 a reverted text still asks to save.}
+  status: NOT_STARTED
+- id: WBS-CARD-QA-005
+  package: WBS-CARD-QA-P01
+  title: Card write-integrity regression suite
+  description: 'High-risk paths of autosave: never both sides blank, exactly two side rows per card, keyed ids stable across
+    retries, gender diffs, serialised saves under fast focus changes, remove while saving, deleted card while editing, account
+    switch with the editor open, offline editing then reconnect. Data loss and duplicate cards are the risks this suite guards.'
+  workstream: QA
+  features: [FEAT-WORD-EDIT, FEAT-WORD-EDIT-IN-GAME]
+  trace:
+    usecases: [UC-WEDT-AUTOSAVE, UC-WEDT-REMOVE-ROW, UC-WEIG-CONFIRM-SAVE]
+    rules: [BR-WEDT-009, BR-WEDT-010, BR-WEDT-016]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: No editor sequence can create a duplicate card, a one-sided card row set or lose a saved edit.
+  scope:
+    in: [Randomised focus-change sequences, race tests, account switch test]
+    out: [Live multi-device (WBS-CARD-SYN-002)]
+  deliverables: [apps/web/e2e/cards-card-write-integrity.spec.ts]
+  files: [apps/web/e2e/cards-card-write-integrity.spec.ts]
+  depends_on: [WBS-CARD-SYN-001, WBS-CARD-UI-013, WBS-CARD-UI-007]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance: [1 000 random focus sequences leave every card with exactly two sides and no duplicate ids]
+  test_scenarios:
+  - {kind: positive, scenario: Rapid blur on five rows creates five cards.}
+  - {kind: negative, scenario: Remove during a pending create leaves no card and no orphan side.}
+  - {kind: edge, scenario: Account switch mid-save writes nothing into the new account's database.}
+  status: NOT_STARTED
+- id: WBS-CARD-QA-006
+  package: WBS-CARD-QA-P01
+  title: Duplicate detection edge and performance suite
+  description: Duplicate checking runs on every keystroke. Cover Unicode cases (Turkish dotted I, German sharp s, Cyrillic
+    case, combining marks), the Java-trim versus TypeScript-trim difference, reversed roots in pair scope (XF-VOC-003), a
+    deck tree of 10 000 cards (index build under 200 ms, lookup under 1 ms on the host), and index refresh after a save in
+    another row.
+  workstream: QA
+  features: [FEAT-WORD-EDIT, FEAT-WORD-EDIT-SETTINGS]
+  trace:
+    usecases: [UC-WEDT-TYPE-HINTS, UC-WSET-EDITOR-START-READ]
+    rules: [BR-WEDT-007, BR-WSET-007]
+    tests: [TC-WEDT-011, TC-WEDT-051, TC-WSET-009]
+  objective: Duplicate detection is correct on edge text and fast on large decks.
+  scope:
+    in: [Edge-text cases, performance budget tests, refresh test]
+    out: [Changing the rule (owner)]
+  deliverables: [apps/web/e2e/cards-duplicate-detection.spec.ts]
+  files: [apps/web/e2e/cards-duplicate-detection.spec.ts]
+  depends_on: [WBS-CARD-DATA-002, WBS-CARD-UI-011]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: S
+  acceptance: [Budgets met on the host, Each locale difference from Lexilize is listed for the owner]
+  test_scenarios:
+  - {kind: positive, scenario: '''Straße'' and ''STRASSE'' are not equal (no folding beyond toLowerCase).'}
+  - {kind: negative, scenario: A text differing only by a combining accent is not a duplicate.}
+  - {kind: edge, scenario: 10 000-card tree builds within budget.}
+  status: NOT_STARTED

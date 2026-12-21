@@ -1,0 +1,384 @@
+# StudyBloom implementation WBS. Schema and conventions: README.md.
+schema_version: 1
+capability: WBS-REL
+packages:
+- id: WBS-REL-REL-P01
+  title: Build and configuration
+  description: Reproducible Android build, environment configuration and permissions the Core features need.
+- id: WBS-REL-REL-P02
+  title: Deployment and migration safety
+  description: Backend and sync deployment order, migration safety and the pre-release audit.
+- id: WBS-REL-REL-P03
+  title: Diagnostics and smoke testing
+  description: Runtime diagnostics already on main and the release smoke checklist on a device.
+- id: WBS-REL-REL-P04
+  title: Capacitor native shell
+  description: Android and iOS apps from the web bundle (docs/plans/wbs.md 6.2) - project, native SQLite, lifecycle and device check.
+tasks:
+- id: WBS-REL-REL-001
+  package: WBS-REL-REL-P01
+  title: Environment configuration for development, staging and production
+  description: 'Configuration comes from environment variables (config/env.example.json: SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY,
+    POWERSYNC_URL); without it the app runs local-only. Document and verify one file per environment, never committed with
+    real values.'
+  workstream: RELEASE
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    specs: [apps/web/.env.example, AGENTS.md]
+  objective: Each environment builds from its own configuration file and the repository holds none.
+  scope:
+    in: [Per-environment configuration files outside Git, Build command documentation, CI secret usage]
+    out: [Feature flags (none needed)]
+  deliverables: [Release configuration section in docs/implementation, verified build per environment]
+  files: [docs/implementation/release-configuration.md]
+  depends_on: []
+  parallel: {eligible: true}
+  priority: P2
+  complexity: S
+  acceptance:
+  - A build without configuration runs local-only
+  - A build with staging configuration signs in to staging
+  test_scenarios:
+  - {kind: positive, scenario: Staging build reaches the staging project.}
+  - kind: negative
+    scenario: A configuration file accidentally added to Git is refused by the pre-commit hook.
+  status: PARTIAL
+  notes: 'Progress 2026-11-04: Env parsing exists; no staging/production environment setup or docs.'
+  evidence:
+  - {kind: file, ref: apps/web/src/infrastructure/env.ts, note: zod-validated env config}
+  - {kind: test, ref: apps/web/src/infrastructure/env.test.ts, note: config parsing}
+- id: WBS-REL-REL-002
+  package: WBS-REL-REL-P01
+  title: Android release build, signing and Core permissions
+  description: 'The Build APK workflow and release-key signing are defined in (.github/workflows/build-apk.yml). Provide a
+    signed release build (applicationId com.studybloom) and the permissions Core features need once their packages are approved:
+    notifications (reminder, player), foreground media service (player), boot completed (reminder re-arm).'
+  workstream: RELEASE
+  features: [FEAT-SRS-REMINDER, FEAT-PLAYER]
+  trace:
+    usecases: [UC-SREM-BOOT, UC-PLYR-SERVICE-START]
+  objective: A signed APK builds reproducibly with exactly the needed permissions.
+  scope:
+    in:
+    - Signing configuration from secrets
+    - Manifest permissions per approved package
+    - Build workflow on demand
+    out: [Store listing and submission]
+  deliverables: [Release build configuration and a recorded build]
+  files: [apps/web/android/app/build.gradle.kts, .github/workflows/build-apk.yml]
+  touches: [apps/web/android/app/src/main/AndroidManifest.xml]
+  depends_on: [WBS-REL-REL-001, WBS-FND-COM-010, WBS-FND-COM-011]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: M
+  acceptance:
+  - pnpm build (Capacitor Android) succeeds from a clean checkout with the documented configuration
+  - Manifest lists only justified permissions
+  test_scenarios:
+  - {kind: positive, scenario: Release APK installs and starts local-only.}
+  - {kind: negative, scenario: A permission without a consuming feature is rejected in review.}
+  status: PARTIAL
+  notes: '2026-11-14: .github/workflows/build-apk.yml (manual) builds a debug APK or a release APK signed from repository
+    secrets (ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD; the job stops when
+    one is missing); versionCode is the run number. Tried in the agent environment with SDK 36: debug and release
+    (throwaway keystore, apksigner verified) build. applicationId is com.studybloom. Plugin-merged SCHEDULE_EXACT_ALARM,
+    USE_BIOMETRIC and USE_FINGERPRINT are removed in the app manifest (guarded). Missing: the release key itself (owner),
+    the foreground media service permission (player, not started) and an install on a device.'
+  evidence:
+  - {kind: file, ref: .github/workflows/build-apk.yml, note: manual APK build and signing}
+  - {kind: file, ref: apps/web/android/app/build.gradle, note: signing and version from the environment}
+  - {kind: file, ref: docs/runbooks/capacitor-setup.md, note: setup and the local build result}
+  decisions:
+  - {ref: MDEC-005, blocking: true, note: Player service permissions depend on the package.}
+  - {ref: MDEC-006, blocking: false, note: 'Decided 2026-11-14: notification permission only, no exact alarm (WBS-SRS-REL-001).'}
+- id: WBS-REL-REL-003
+  package: WBS-REL-REL-P02
+  title: Migration and sync deployment order
+  description: 'Release order: back up the project, apply migrations (forward only), deploy Sync Streams, then ship the app
+    that reads them. A rollback restores the backup; an applied migration is never edited.'
+  workstream: RELEASE
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    usecases: [UC-DBM-UPGRADE-SCHEMA]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql, docs/runbooks/powersync-setup.md]
+  objective: Every release follows a written, rehearsed deployment order.
+  scope:
+    in: [Deployment checklist, Rehearsal on a staging project]
+    out: [Writing migrations]
+  deliverables: [Deployment checklist and rehearsal record]
+  files: [docs/implementation/release-deployment.md]
+  depends_on: [WBS-FND-BE-003, WBS-FND-SYN-004]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance: [Staging rehearsal recorded with backup, migrate, streams and app steps]
+  test_scenarios:
+  - {kind: positive, scenario: Rehearsal on staging completes and the app syncs.}
+  - {kind: negative, scenario: Restoring the backup after a failed step returns the previous state.}
+  status: PARTIAL
+  notes: 'Progress 2026-11-04: Setup doc and migrations exist; no explicit ordered deployment procedure verified.'
+  evidence:
+  - {kind: file, ref: docs/runbooks/powersync-setup.md, note: Supabase and PowerSync setup steps}
+- id: WBS-REL-REL-004
+  package: WBS-REL-REL-P03
+  title: Runtime diagnostics through the Talker pipeline
+  description: 'One Talker pipeline already collects app, PowerSync, Supabase, React and uncaught errors (PR #21). Core features
+    reuse it through package logging; nothing new is built.'
+  workstream: RELEASE
+  features: [FEAT-APP-DB-MIGRATION]
+  objective: Core features log through the existing pipeline only.
+  scope:
+    in: [apps/web/src/shared/lib/logging and bootstrap error routes]
+    out: [Remote crash reporting or analytics (not required by the product)]
+  deliverables: [None; reuse]
+  depends_on: []
+  parallel: {eligible: true}
+  priority: P3
+  complexity: XS
+  acceptance: [app_logger_test passes]
+  test_scenarios:
+  - {kind: positive, scenario: A repository error is logged once with its kind.}
+  - {kind: negative, scenario: No feature adds its own print or logger sink.}
+  status: PARTIAL
+  notes: 'Progress 2026-11-04: Logger and error reporting exist; no remote diagnostics sink or wiring.'
+  evidence:
+  - {kind: file, ref: apps/web/src/shared/logging/logger.ts, note: logger}
+  - {kind: test, ref: apps/web/src/shared/logging/logger.test.ts, note: logger tests}
+  - {kind: file, ref: apps/web/src/infrastructure/errors/report-error.ts, note: reportError}
+- id: WBS-REL-REL-005
+  package: WBS-REL-REL-P03
+  title: Release smoke checklist on a device
+  description: 'Before a release: fresh install local-only, sign in, first run, create pair, deck and cards, learn, repeat,
+    statistics, speech, player and reminder on an Android device, light and dark.'
+  workstream: RELEASE
+  features: [FEAT-LANGUAGE-PAIRS, FEAT-GAME-SESSION, FEAT-STAT-SCREEN]
+  trace:
+    usecases: [UC-LANG-FIRST-RUN, UC-GSES-OPEN-SESSION, UC-STSC-OPEN]
+  objective: The checklist passes on a device and the result is recorded on the release PR.
+  scope:
+    in: [Checklist document, Device run]
+    out: [Automated journeys (WBS-INT-QA)]
+  deliverables: [docs/implementation/release-smoke-checklist.md and a recorded run]
+  files: [docs/implementation/release-smoke-checklist.md]
+  depends_on: [WBS-INT-QA-001, WBS-REL-REL-002, EXT-ANDROID-DEVICE]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance: [Every checklist line passed or has a linked issue]
+  test_scenarios:
+  - {kind: positive, scenario: Fresh install completes the journey offline.}
+  - {kind: edge, scenario: Upgrade install over the previous build keeps data.}
+  status: NOT_STARTED
+- id: WBS-REL-REL-006
+  package: WBS-REL-REL-P02
+  title: L4 audit before the first Core release
+  description: The full gate (L4) on main, including visual references in the container, Supabase tests and the integration
+    journeys, before the first Build APK release.
+  workstream: RELEASE
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    specs: [AGENTS.md]
+  objective: An L4 run on the release commit is green and recorded.
+  scope:
+    in: [Every check of every level]
+    out: [Fixing found issues (separate tasks)]
+  deliverables: [Recorded L4 run]
+  depends_on: [WBS-REL-REL-005, WBS-FND-QA-002]
+  parallel: {eligible: false, note: Runs last.}
+  priority: P1
+  complexity: S
+  acceptance: [All L4 checks passed; none skipped without the plan's reason]
+  test_scenarios:
+  - {kind: positive, scenario: L4 green on the release commit.}
+  - {kind: negative, scenario: A failing visual reference blocks the release.}
+  status: NOT_STARTED
+- id: WBS-REL-REL-007
+  package: WBS-REL-REL-P04
+  title: Capacitor 8 project for Android and iOS
+  description: 'docs/plans/wbs.md 6.2. Add @capacitor/core, @capacitor/cli, @capacitor/android, @capacitor/ios and @capacitor/app
+    at one Capacitor 8 version; capacitor.config.ts (appId, webDir dist, no live-reload server in builds); generate android/
+    and ios/ under apps/web and commit them; scripts to build the web bundle and run cap sync; a platform helper in apps/web/src/infrastructure/capacitor/platform.ts
+    (the only place that reads Capacitor.isNativePlatform). The service worker of WBS 6.1 is not registered in the native
+    app (assets are local); the PWA build stays as it is.'
+  workstream: RELEASE
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    specs: [docs/product/project-brief.md, docs/plans/reminder-wbs.md]
+  objective: The same web bundle installs and starts as an Android and an iOS app, while the web/PWA build is unchanged.
+  scope:
+    in:
+    - Capacitor packages and configuration
+    - Native projects committed under apps/web
+    - Build and sync scripts
+    - Platform helper and no service worker in the native app
+    out: [Native SQLite (WBS-REL-REL-008), Deep links, back button and safe areas (WBS-REL-REL-009), Store submission]
+  deliverables: [Native projects, scripts, platform helper with tests, setup notes in docs/runbooks]
+  files: [apps/web/capacitor.config.ts, docs/runbooks/capacitor-setup.md]
+  touches:
+  - apps/web/package.json
+  - pnpm-lock.yaml
+  - apps/web/vite.config.ts
+  - apps/web/src/app/pwa
+  - apps/web/e2e/affected.json
+  - apps/web/src/infrastructure/capacitor/platform.ts
+  - apps/web/src/infrastructure/capacitor/platform.test.ts
+  depends_on: []
+  parallel: {eligible: false, note: Edits package.json and the build configuration.}
+  priority: P1
+  complexity: M
+  acceptance:
+  - pnpm build followed by cap sync produces Android and iOS projects without manual steps
+  - pnpm gate stays green and the PWA e2e is unchanged
+  - The native app registers no service worker
+  test_scenarios:
+  - {kind: positive, scenario: The Android debug build starts on the login screen.}
+  - {kind: negative, scenario: In the browser the platform helper reports web and the service worker registers as before.}
+  status: PARTIAL
+  notes: '2026-11-14: Capacitor 8.6 packages (core, cli, android, ios, app 8.1), capacitor.config.ts (appId com.studybloom,
+    webDir dist, no server.url), android/ and ios/ committed (copied web assets and generated config ignored), pnpm cap:sync
+    (build then cap sync, no manual step, idempotent), platform helper with tests, architecture guard keeping @capacitor/*
+    in infrastructure/capacitor, PwaUpdatePrompt mounted only on the web and an e2e case proving no service worker under
+    the Android bridge. Missing: an Android debug build started on a device or emulator (no Android SDK or device in the
+    agent environment; covered by WBS-REL-REL-010, EXT-ANDROID-DEVICE).'
+  evidence:
+  - {kind: file, ref: apps/web/capacitor.config.ts, note: appId, webDir, no live-reload server}
+  - {kind: file, ref: apps/web/android/app/build.gradle, note: generated Android project}
+  - {kind: file, ref: apps/web/ios/App/App.xcodeproj/project.pbxproj, note: generated iOS project (SPM)}
+  - {kind: file, ref: apps/web/src/infrastructure/capacitor/platform.ts, note: the only reader of the Capacitor platform}
+  - {kind: test, ref: apps/web/src/infrastructure/capacitor/platform.test.ts, note: platform mapping; web in the browser}
+  - {kind: test, ref: apps/web/src/architecture-guard.test.ts, note: '@capacitor/* only in infrastructure/capacitor'}
+  - {kind: test, ref: apps/web/e2e/pwa.spec.ts, note: no service worker inside the native shell; PWA cases unchanged}
+  - {kind: file, ref: docs/runbooks/capacitor-setup.md, note: setup notes and checks}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-14', ref: docs/plans/reminder-wbs.md}
+  - {status: PARTIAL, date: '2026-11-14', ref: native shell without a device check}
+  decisions:
+  - {ref: MDEC-006, blocking: false, note: 'Reminders need the native shell (2026-11-14).'}
+- id: WBS-REL-REL-008
+  package: WBS-REL-REL-P04
+  title: PowerSync on native SQLite in the Capacitor app
+  description: 'In the native app open the local database with @powersync/capacitor (native SQLite through @capacitor-community/sqlite),
+    keeping @powersync/web with WA-SQLite in the browser; the choice is made once where the database is created. Same schema,
+    connector and packaged SQL. The SDK is beta: before relying on it, check offline open, first sync, upload queue, account
+    switch and sign-out wipe, and whether native encryption is supported (the web build does not encrypt today); record
+    the result.'
+  workstream: RELEASE
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    specs: [docs/runbooks/powersync-setup.md, docs/plans/reminder-wbs.md]
+  objective: The native app keeps its data in native SQLite with the same behaviour as the web app.
+  scope:
+    in: [Database factory per platform, Checks listed in the description, Recorded SDK version and limits]
+    out: [Schema changes, Background sync]
+  deliverables: [Factory with tests, recorded device check]
+  files: [docs/runbooks/capacitor-setup.md]
+  touches: [apps/web/package.json, pnpm-lock.yaml, apps/web/src/infrastructure/powersync/open-database.ts]
+  depends_on: [WBS-REL-REL-007]
+  parallel: {eligible: false, note: Edits package.json and the database bootstrap.}
+  priority: P1
+  complexity: L
+  acceptance:
+  - The browser still opens WA-SQLite and every existing test passes
+  - On a device the app opens its database offline after a first sync
+  - Signing out removes the local data as on the web
+  test_scenarios:
+  - {kind: positive, scenario: 'Study offline on the phone, reconnect, and the answers reach Supabase.'}
+  - {kind: negative, scenario: A failed native open is logged and shown as on the web; no silent fallback to an empty database.}
+  status: PARTIAL
+  notes: '2026-11-14: @powersync/capacitor 0.10.0 (beta, pinned: matches @powersync/web 2.6.0) and @capacitor-community/sqlite
+    8.1; createPowerSyncDatabase picks the driver once from the platform (WA-SQLite on the web, native SQLite in the app,
+    native SDK loaded with import() so the web bundle is unchanged); plugins registered in both native projects; encryption
+    off (unsupported by the SDK on native; the web build does not encrypt either); a failed native open takes the web path
+    (logged, failed state, no empty fallback); driver limits recorded (Android execute returns rows only for SELECT, the
+    repo reads through getAll/watch). Missing: every on-device check (offline open after a first sync, first sync, upload
+    queue, account switch, sign-out wipe); no device in the agent environment (EXT-ANDROID-DEVICE, EXT-IOS-DEVICE).'
+  evidence:
+  - {kind: file, ref: apps/web/src/infrastructure/powersync/database.ts, note: driver per platform}
+  - {kind: test, ref: apps/web/src/infrastructure/powersync/database.test.ts, note: WA-SQLite on web, native on Android/iOS}
+  - {kind: file, ref: apps/web/capacitor.config.ts, note: CapacitorSQLite plugin configuration}
+  - {kind: file, ref: docs/runbooks/capacitor-setup.md, note: SDK version, limits and pending device checks}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-14', ref: docs/plans/reminder-wbs.md}
+  - {status: PARTIAL, date: '2026-11-14', ref: native driver without a device check}
+- id: WBS-REL-REL-009
+  package: WBS-REL-REL-P04
+  title: Native app lifecycle, auth deep link, back button and safe areas
+  description: 'docs/plans/wbs.md 6.2. Supabase auth redirects (confirmation, password reset) return to the app through an app
+    link or custom scheme handled with @capacitor/app appUrlOpen; the Android back button follows the router history and
+    leaves the app from the start screen; layouts respect safe-area insets; one lifecycle wrapper in apps/web/src/infrastructure/capacitor/app-lifecycle.ts
+    exposes foreground/background and URL-open events to features (reminders use it).'
+  workstream: RELEASE
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    specs: [docs/runbooks/supabase-auth-setup.md, docs/plans/reminder-wbs.md]
+  objective: The app behaves like a native app on navigation, sign-in links and screen edges.
+  scope:
+    in: [Deep link handling and Supabase redirect URLs, Back button, Safe-area insets, Lifecycle wrapper]
+    out: [Push notifications, Store submission]
+  deliverables: [Lifecycle wrapper with tests, configuration notes, screenshots at 360 px on a device]
+  files: [apps/web/android/app/src/main/AndroidManifest.xml]
+  touches:
+  - apps/web/src/app/router.ts
+  - apps/web/src/shared/styles/theme.css
+  - apps/web/src/infrastructure/capacitor/app-lifecycle.ts
+  - apps/web/src/infrastructure/capacitor/app-lifecycle.test.ts
+  depends_on: [WBS-REL-REL-007]
+  parallel: {eligible: false, note: Touches the router and the theme.}
+  priority: P1
+  complexity: M
+  acceptance:
+  - A password-reset link opens the app on the reset screen
+  - Back from a deck returns to the list; back from the start screen leaves the app
+  - No content sits under the status bar or the home indicator
+  test_scenarios:
+  - {kind: positive, scenario: The e-mail confirmation link signs the user in inside the app.}
+  - {kind: negative, scenario: A link with an unknown path opens the start screen.}
+  status: PARTIAL
+  notes: '2026-11-14: appLifecycle wrapper (foreground/background, URL open, launch URL, back button, exit; no-op on the
+    web); app scheme com.studybloom://app declared for Android and iOS; auth e-mail links use it in the native app (PKCE
+    verifier stays in the WebView); installNativeNavigation follows only /auth/callback (unknown paths, schemes or hosts
+    open /); Android back closes an open overlay, else goes back in the router history, else leaves the app; SystemBars
+    insetsHandling native with viewport-fit=cover over the existing env(safe-area-inset-*) padding. Missing: the Supabase
+    redirect URL com.studybloom://app/auth/callback** in the live project (owner, Dashboard) and every device check
+    (reset link, confirmation link, back button, 360 px screenshots); no device in the agent environment.'
+  evidence:
+  - {kind: file, ref: apps/web/src/infrastructure/capacitor/app-lifecycle.ts, note: lifecycle wrapper}
+  - {kind: test, ref: apps/web/src/infrastructure/capacitor/app-lifecycle.test.ts, note: no-op in the browser}
+  - {kind: file, ref: apps/web/src/infrastructure/capacitor/deep-link.ts, note: app scheme and link path}
+  - {kind: test, ref: apps/web/src/infrastructure/capacitor/deep-link.test.ts, note: allowed path, unknown path opens /}
+  - {kind: file, ref: apps/web/src/app/routing/native-navigation.ts, note: links and back button}
+  - {kind: test, ref: apps/web/src/app/routing/native-navigation.test.tsx, note: back action; closes a real dialog}
+  - {kind: file, ref: apps/web/android/app/src/main/AndroidManifest.xml, note: intent filter for the scheme}
+  - {kind: file, ref: apps/web/ios/App/App/Info.plist, note: CFBundleURLTypes}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-14', ref: docs/plans/reminder-wbs.md}
+  - {status: PARTIAL, date: '2026-11-14', ref: lifecycle, links and back button without a device check}
+- id: WBS-REL-REL-010
+  package: WBS-REL-REL-P04
+  title: Native app smoke check on Android and iOS
+  description: On an Android device and an iPhone, install the debug build, sign in, learn and review offline, sync, sign
+    out, and check the screens at 360 px; record the result on the PR.
+  workstream: RELEASE
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    specs: [docs/plans/reminder-wbs.md]
+  objective: The native shell is proven on real devices before reminders depend on it.
+  scope:
+    in: [Device run on both platforms, Recorded result]
+    out: [Reminder timing (WBS-SRS-REL-002), Release smoke (WBS-REL-REL-005)]
+  deliverables: [Recorded device run]
+  depends_on: [WBS-REL-REL-008, WBS-REL-REL-009, EXT-ANDROID-DEVICE, EXT-IOS-DEVICE]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: S
+  acceptance: [Every step passed or has a linked issue, BLOCKED when a device is missing]
+  test_scenarios:
+  - {kind: positive, scenario: Fresh install on Android completes sign-in and an offline review.}
+  - {kind: edge, scenario: Reinstall over the previous build keeps the local data until sync.}
+  status: BLOCKED
+  blocking_reason: 'Needs an Android device or emulator with the Android SDK and an iPhone with Xcode (EXT-ANDROID-DEVICE, EXT-IOS-DEVICE);
+    the agent environment has neither. Steps when one is available: docs/runbooks/capacitor-setup.md (pnpm cap:sync, then
+    the device checks listed for WBS-REL-REL-008 and WBS-REL-REL-009).'
+  history:
+  - {status: NOT_STARTED, date: '2026-11-14', ref: docs/plans/reminder-wbs.md}
+  - {status: BLOCKED, date: '2026-11-14', ref: no device in the agent environment}

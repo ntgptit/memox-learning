@@ -1,0 +1,729 @@
+# StudyBloom implementation WBS. Schema and conventions: README.md.
+schema_version: 1
+issues:
+- id: ISS-0001
+  task: WBS-FND-SYN-002
+  title: Last write wins can overwrite a newer answer with an older offline one
+  description: The server applies a card-progress unit in arrival order (data-model sync rule 4). Lexilize keeps the state
+    with the newer last update (BR-SRS-047). An answer made offline on one device and uploaded after a newer answer from another
+    device replaces the newer progress.
+  category: sync-conflict
+  layer: sync
+  status: NOT_STARTED
+  priority: P0
+  reported_on: '2026-11-01'
+  reported_by: WBS planning (SRS capability)
+  refs: [BR-SRS-047, MDEC-013]
+  notes: Waits for the owner's ruling on MDEC-013; no sync algorithm changes before it.
+  proposal:
+    status: NOT_APPLICABLE
+    investigated_on: '2026-11-02'
+    classification: confirmed
+    summary: 'Already fixed: migration 20261101000200 makes save_card_progress apply a unit only when its state_updated_at
+      is newer than or equal to the stored one (MDEC-013). Close the issue as COMPLETED citing PR #45; no further work.'
+    finding: 'The reported risk was real when filed (arrival-order last write wins) but no longer exists on main. MDEC-013
+      was decided (follow BR-SRS-047) and implemented: the RPC''s upsert carries `where card_progress.state_updated_at <=
+      excluded.state_updated_at`, so an older offline unit arriving later updates nothing and its member sets are left alone;
+      the client stamps state_updated_at on every unit change and sends it (card-progress-unit.ts).'
+    root_cause: 'Original cause: data-model sync rule 4 applied units in arrival order. Removed by supabase/migrations/20261101000200_the
+      project script (PR #45, commit 0989316) and the data model''s state_updated_at row and sync rule 4.'
+    apk_behavior: Lexilize keeps the word state with the newer last update (BR-SRS-047); StudyBloom now keeps the unit with
+      the newer state_updated_at, a dedicated change time, so last_answered_at stays the due anchor.
+    expected_behavior: 'Approved (MDEC-013): the newer unit change wins regardless of arrival order; an older change is ignored
+      silently and never dead-ends the upload queue.'
+    rationale: 'The issue is superseded by an approved, implemented ruling; reopening the investigation would only repeat
+      it. The proposal does not close the issue: closure is a lifecycle change for the owner or the agent that owns the task.'
+    affected_layers: [backend, sync]
+    affected_tasks: [WBS-FND-SYN-002, WBS-FND-SYN-004]
+    verification:
+    - 'Already in repo: supabase/tests/the project script (older change ignored, equal change applied).'
+    - Live two-device check of an offline older answer arriving after a newer one stays with WBS-FND-SYN-004 (blocked on EXT-SUPABASE-PROJECT
+      / EXT-POWERSYNC-INSTANCE).
+    evidence:
+    - kind: decision
+      ref: MDEC-013
+      status: decided
+      note: 'Owner ruling: apply a unit only when it is not older than the stored one (BR-SRS-047).'
+    - {kind: arp, ref: BR-SRS-047, note: Lexilize keeps the state with the newer last update.}
+    - kind: file
+      path: supabase/migrations/20261101000200_progress_newer_change_wins.sql
+      note: Upsert guarded by state_updated_at <= excluded.state_updated_at; older call returns before touching the sets.
+    - {kind: file, path: supabase/tests/progress_conflict_test.sql, note: SQL test of the conflict rule.}
+    - kind: file
+      path: apps/web/src/features/srs/data/card-progress-unit.ts
+      note: The client sends p_state_updated_at with every unit.
+    - {kind: pr, ref: '#45', note: 'feat(supabase, sync): newer progress change wins (MDEC-013).'}
+    confidence: high
+    approval_required: false
+    next_action: 'Close ISS-0001 as COMPLETED with a resolution citing PR #45, the migration and its SQL test (lifecycle change,
+      not done by this investigation); keep the live multi-device proof in WBS-FND-SYN-004.'
+- id: ISS-0002
+  task: WBS-FND-DBC-004
+  title: Cleared check marks and completed games were never uploaded
+  description: The data model said a local delete of a progress-unit row uploads nothing. Player, AutoPlay, Repeat, Check
+    and Simple clear check marks while the card exists, so the server would keep the mark and sync it back.
+  category: data-contract
+  layer: sync
+  status: NOT_STARTED
+  priority: P0
+  reported_on: '2026-11-01'
+  reported_by: WBS planning (audio and study capabilities)
+  refs: [MDEC-010]
+  related_issues: [ISS-0001]
+- id: ISS-0003
+  task: WBS-SRS-DOM-001
+  title: last_answered_at is also reset by actions that are not answers
+  description: The data model describes card_progress.last_answered_at as set by the answering device. In Lexilize the same
+    date is also reset by reset, learn again, hide or show, window learn-again and the copy clone (BR-SRS-022), and it drives
+    the due time (BR-SRS-048). The name or the document understates this.
+  category: data-contract
+  layer: domain
+  status: NOT_STARTED
+  priority: P1
+  reported_on: '2026-11-01'
+  reported_by: WBS planning (SRS capability)
+  refs: [BR-SRS-022, BR-SRS-048]
+  proposal:
+    status: EVIDENCE_BACKED
+    investigated_on: '2026-11-02'
+    classification: partially-confirmed
+    summary: Code already follows BR-SRS-022 and the progress-unit paragraph was amended (ISS-0056), but the column row of
+      card_progress.last_answered_at still says "set by the answering device". Amend that row; do not rename the column.
+    finding: Partially resolved. The SRS domain moves lastAnsweredAt on answers, learn again, hide/show and restart (answer-engine.ts,
+      learn-progress.ts, progress-operations.ts), as BR-SRS-022 lists, and docs/data-model/schema-baseline-22-tables.sql line
+      ~479 now says so. The table row for last_answered_at (line ~297) still reads "due-time anchor, set by the answering
+      device", which understates the writer list (reset, learn again, hide/show, window learn-again, Learn word-window build
+      and the copy clone keep or reset it).
+    root_cause: ISS-0056 amended the prose paragraph of the progress unit but not the column table, so the data model holds
+      two descriptions of the same column.
+    apk_behavior: 'last_update_date is the due anchor and has a complete writer list (BR-SRS-022): setBoxResult, updateQuality,
+      resetOnlyProgress (reset, learn again, hide/show, forgot, window learn-again), setResult, setLearned and copy/clone
+      (BR-SRS-048 keeps the source value).'
+    expected_behavior: The data model column row states that last_answered_at is the due anchor, moved by every BR-SRS-022
+      writer (not only answers), copied unchanged by a deck copy (BR-SRS-048), and that the sync conflict key is state_updated_at,
+      not last_answered_at.
+    solution: 'Docs-only change in docs/data-model/schema-baseline-22-tables.sql: replace the Rule cell of the `last_answered_at`
+      row with "due-time anchor (BR-SRS-022): moved by an answer, reset, learn again, hide/show, window learn-again and the
+      Learn word-window build; kept by a copy (BR-SRS-048); set by the device that made the change; not the sync key (see
+      state_updated_at)". Keep the column name: a rename is a schema, Sync Streams, client schema and SQL change for no behavioural
+      gain.'
+    rationale: The code and the audited rule agree; only the approved document is inconsistent with itself. ISS-0056 already
+      applied the owner's standing instruction (follow the ARP) to this paragraph, so aligning the table row is the same ruling,
+      not a new one.
+    alternatives:
+    - option: Rename the column to due_anchor_at
+      tradeoff: Rejected - forward-only migration, Sync Streams, client table and every SQL asset change for a naming gain
+        only.
+    affected_layers: [domain, database]
+    affected_tasks: [WBS-SRS-DOM-001, WBS-FND-DBC-004]
+    impact: Documentation only; no schema, RPC or client change. Readers of the data model (SRS, statistics, study tasks)
+      stop inferring that only answers move the due anchor.
+    verification:
+    - 'Review: the last_answered_at row and the progress-unit paragraph name the same writers.'
+    - Regression - existing SRS domain tests (due_status_test, learn_progress tests) stay green; no code changes.
+    - python3 tools/arp-web verify of the WBS is unaffected (docs only).
+    evidence:
+    - {kind: arp, ref: BR-SRS-022, note: Complete writer list of last_update_date.}
+    - {kind: arp, ref: BR-SRS-048, note: Copy/move keeps last_update_date.}
+    - kind: doc
+      path: docs/architecture/database/schema-baseline-22-tables.sql
+      note: 'Row last_answered_at: "set by the answering device".'
+    - kind: file
+      path: apps/web/src/features/srs/domain/answer-engine.ts
+      note: Answers set lastAnsweredAt to now.
+    - kind: file
+      path: apps/web/src/features/srs/domain/progress-operations.ts
+      note: cloneFor keeps the source unit (copy).
+    confidence: high
+    approval_required: false
+    next_action: In the next data-model touch (or a docs PR under WBS-SRS-DOM-001's follow-up), amend the last_answered_at
+      row as above and close ISS-0003 citing the PR.
+- id: ISS-0004
+  task: WBS-DECK-DBC-002
+  title: The lower language id first is not enforced by the schema
+  description: Lexilize stores a deck's pair with the lower language id in the first slot (BR-CATM-005, BR-RPAR-001). The
+    decks table has no check for it, so a reversed or equal pair can arrive through sync.
+  category: schema
+  layer: database
+  status: NOT_STARTED
+  priority: P1
+  reported_on: '2026-11-01'
+  reported_by: WBS planning (deck capability)
+  refs: [BR-CATM-005, BR-RPAR-001]
+  notes: 'Owner ruling 2026-11-03 (AskUserQuestion): option 1, document the convention in the data model without a CHECK constraint.
+    Canonical write first_language_id < second_language_id; never two equal ids; legacy reads accept the reverse order and
+    normalise it; (A, B) and (B, A) are the same pair; validate at every write boundary including import and sync; do not
+    auto-repair stored history; state that it is an application-level invariant not protected by a database CHECK; no migration
+    or schema change without evidence. Historical rows that break the rule are recorded as issues, never silently fixed or
+    skipped. Regression tests: canonical write, reversed legacy read, duplicate prevention, Lexilize compatibility.'
+  proposal:
+    status: EVIDENCE_BACKED
+    investigated_on: '2026-11-02'
+    classification: confirmed
+    summary: Recommend documenting the convention (writers store the lower language id first, never two equal ids; readers
+      and the repair tolerate the reverse) without a CHECK constraint. Changing the approved data model needs the owner.
+    finding: 'Confirmed: decks.first_language_id / second_language_id have no order or inequality check in 20261101000000_baseline_schema.sql,
+      and the data model is silent. StudyBloom writers already store the sorted pair (DeckNames carries the sorted ids since
+      ISS-0019), detection of misordered decks exists (WBS-DECK-DBL-005) and the owner ruled the repair (ISS-0037), so the
+      convention is implemented but not written down.'
+    root_cause: The approved data model was written before the ARP showed that BR-CATM-005 is an invariant the repair feature
+      depends on (BR-RPAR-001); WBS-DECK-DBC-002 exists to propose it.
+    apk_behavior: Lexilize stores the lower language id in the first slot (BR-CATM-005); FEAT-CATEGORY-REPAIR treats any other
+      order, or equal ids, as corruption and recreates the tree (BR-RPAR-001, BR-RPAR-010).
+    expected_behavior: 'Proposed StudyBloom convention (needs approval): every StudyBloom writer stores first_language_id
+      < second_language_id; readers tolerate the reverse (rows from sync or a future import) and display the pair by language,
+      not slot; the repair ruled in ISS-0037 restores the order. No database constraint.'
+    solution: 'WBS-DECK-DBC-002 adds one paragraph to the decks section of docs/data-model/schema-baseline-22-tables.sql stating
+      the convention above, plus the copy convention that a hidden source deck is copied as not hidden (BR-CDM-019), and records
+      the owner''s answer on the PR. No migration and no CHECK: a constraint would reject the upload of any misordered row
+      already on a device (permanent PostgREST 23514, an upload rejection the user must discard) and would make the ruled
+      repair impossible to sync.'
+    rationale: The convention is already what the code writes and what the ruled repair assumes; documenting it closes the
+      gap at no runtime cost. The task's own acceptance requires the owner's approval of the data-model text.
+    alternatives:
+    - option: Add CHECK (first_language_id < second_language_id) in a forward-only migration
+      tradeoff: Strongest guarantee, but rejects uploads of existing misordered rows (dead-ending rejections) and contradicts
+        the repair ruling (ISS-0037), which recreates rows client-side.
+    - option: Declare the slot order free
+      tradeoff: No document change in spirit, but then the misordered-deck detection and repair have nothing to detect and
+        BR-CATM-005 parity is dropped.
+    affected_layers: [database, client-data]
+    affected_tasks: [WBS-DECK-DBC-002, WBS-DECK-DATA-009, WBS-DECK-DBL-005]
+    impact: Documentation only if approved; no schema change, no migration, no rollback concern. Keeps the repair (ISS-0037)
+      and the import path consistent. No sync or security effect.
+    verification:
+    - Positive - a deck created through DeckRepository stores the lower id first (existing deck tests).
+    - Negative - a synced reversed row is detected by select_misordered_decks and displayed with the right name under each
+      language.
+    - Edge - equal ids are reported as misordered, never written by StudyBloom.
+    evidence:
+    - {kind: arp, ref: BR-CATM-005, note: Lower language id stored first.}
+    - {kind: arp, ref: BR-RPAR-001, note: Repair treats other orders as corrupt.}
+    - kind: file
+      path: supabase/migrations/20261101000000_core_schema.sql
+      note: decks has no slot-order check.
+    - {kind: task, ref: WBS-DECK-DBC-002, note: Requires the owner's approval via AskUserQuestion.}
+    confidence: high
+    approval_required: false
+    next_action: Ask the owner the approval question when WBS-DECK-DBC-002 is executed; on approval, add the paragraph to
+      the decks section and close ISS-0004 with the PR.
+- id: ISS-0005
+  task: WBS-DECK-SYN-001
+  title: Local deck deletes must remove child rows explicitly
+  description: PowerSync's local tables have no cascade. Deleting a deck locally must delete its sub-decks, cards, sides,
+    genders and progress itself; the server cascade then receives child deletes that must stay harmless.
+  category: sync-conflict
+  layer: client-data
+  status: NOT_STARTED
+  priority: P1
+  reported_on: '2026-11-01'
+  reported_by: WBS planning (deck capability)
+  refs: [UC-CDM-DELETE-CATEGORIES]
+  proposal:
+    status: EVIDENCE_BACKED
+    investigated_on: '2026-11-02'
+    classification: confirmed
+    summary: 'Local child deletes are implemented (delete_*_of_decks.sql), progress rows are left to the server cascade (ISS-0032
+      ruling), and PostgREST deletes of already-cascaded rows succeed with zero rows. Remaining work: the bulk-upload proof
+      tests of WBS-DECK-SYN-001.'
+    finding: 'The concern is real and mostly addressed. apps/web/src/features/decks/data has delete_cards_of_decks, delete_card_sides_of_decks
+      and delete_card_side_genders_of_decks besides delete_decks; the owner ruled (ISS-0032) that the client never deletes
+      progress rows, which the server cascade removes. RemoteChangeWriter._send uploads a delete as `delete().eq(''id'', id)`:
+      a row already removed by the cascade matches nothing and PostgREST answers success, so late child deletes are harmless.
+      Not yet proven end to end: ordering of a large delete and the not-found path.'
+    root_cause: PowerSync's local tables have no foreign keys or cascades, so every local child row must be deleted explicitly
+      and its delete is queued after the server has already cascaded it.
+    apk_behavior: Lexilize deletes the selected categories with their sub-categories and words in its own SQLite (UC-CDM-DELETE-CATEGORIES);
+      there is no sync.
+    expected_behavior: A deck subtree delete removes decks, cards, sides and genders locally in one transaction, leaves progress
+      rows to the server cascade, and drains from the upload queue without a permanent rejection whatever order the server
+      applies the parent and child deletes in.
+    solution: 'No new mechanism. Execute WBS-DECK-SYN-001 as planned: with a fake Supabase client on the real upload path
+      (RemoteChangeWriter), prove (1) a subtree delete uploads deck, card, side and gender deletes and no card_progress row;
+      (2) a child delete answered with zero affected rows (already cascaded) completes the transaction; (3) a PostgREST error
+      on a child delete is classified by isPermanentPostgrestError, never retried forever. Keep the statements as they are;
+      add no client-side progress delete (ISS-0032).'
+    rationale: The design already matches the ruling; the remaining risk is untested behaviour, which the existing task covers.
+    alternatives:
+    - option: Upload only the root deck delete and let the server cascade do the rest
+      tradeoff: Fewer uploads, but PowerSync would still hold local orphans until the next checkpoint and a rejected root
+        delete would leave local children deleted; rejected.
+    affected_layers: [client-data, sync]
+    affected_tasks: [WBS-DECK-SYN-001, WBS-DECK-SYN-002]
+    impact: Tests only; no schema change. Confirms the offline-first delete path for decks before the live two-device check
+      (WBS-DECK-SYN-002, blocked on the Supabase and PowerSync instances).
+    verification:
+    - Positive - deleting a 3-level tree with 500 cards uploads every deck, card, side and gender delete and the queue empties.
+    - Negative - a fake server returning zero rows for child deletes after the parent cascade does not stop the queue.
+    - Edge - no CrudEntry for card_progress, card_completed_games or card_check_marks is produced by a deck delete.
+    - Regression - deck delete repository tests that pin progress rows untouched (ISS-0032) stay green.
+    evidence:
+    - kind: file
+      path: apps/web/src/features/catalogue/data/sql/delete-cards-of-decks.sql
+      note: Explicit local child delete.
+    - kind: file
+      path: apps/web/src/infrastructure/powersync/remote-change-writer.ts
+      note: Deletes upload as delete().eq(id); permanent errors classified, others retried.
+    - kind: arp
+      ref: UC-CDM-DELETE-CATEGORIES
+      note: Legacy delete of categories with sub-categories and words.
+    - kind: task
+      ref: WBS-DECK-SYN-001
+      note: Planned proof of bulk upload order and harmless child deletes.
+    confidence: high
+    approval_required: false
+    next_action: Implement WBS-DECK-SYN-001's tests; close ISS-0005 when they pass.
+- id: ISS-0006
+  task: WBS-STAT-UI-002
+  title: Statistics screen is live in StudyBloom but a snapshot in Lexilize
+  description: Lexilize builds the chart window when the screen opens and does not refresh it (BR-STSC-001). AGENTS.md requires
+    one reactive owner, so the plan makes the screen live; the change in behaviour needs the owner's confirmation.
+  category: legacy-quirk
+  layer: frontend
+  status: NOT_STARTED
+  priority: P2
+  reported_on: '2026-11-01'
+  reported_by: WBS planning (statistics capability)
+  refs: [BR-STSC-001]
+  proposal:
+    status: EVIDENCE_BACKED
+    investigated_on: '2026-11-03'
+    classification: approved-deviation
+    summary: 'Approved architecture wins (MDEC-001: owner decisions take precedence for architecture; AGENTS.md one reactive
+      owner): the statistics screen is live. No owner confirmation needed beyond the existing rule.'
+    finding: Lexilize builds the chart window at open (BR-STSC-001); AGENTS.md requires database-backed screens to read one
+      reactive owner over a repository watch. The difference is visible only when data changes while the screen is open.
+    root_cause: Architecture invariant versus legacy snapshot.
+    apk_behavior: Snapshot at open.
+    expected_behavior: Live screen.
+    solution: Build WBS-STAT-UI-002 reactive; handle a selected pair that disappears per ISS-0103.
+    rationale: MDEC-001 gives approved architecture precedence over ARP behaviour.
+    affected_layers: [frontend]
+    affected_tasks: [WBS-STAT-UI-002]
+    impact: None beyond the planned design.
+    verification: [Positive - an answer recorded while the screen is open updates today's figure.]
+    evidence:
+    - {kind: arp, ref: BR-STSC-001, note: Snapshot at open.}
+    - {kind: decision, ref: MDEC-001, status: decided, note: Architecture precedence.}
+    - {kind: doc, path: AGENTS.md, note: One reactive owner.}
+    confidence: high
+    approval_required: false
+    next_action: Close ISS-0006 as LIMITATION (approved deviation) and build WBS-STAT-UI-002 live.
+- id: ISS-0007
+  task: WBS-STAT-DOM-001
+  title: Deleted or moved cards can be counted twice on one day
+  description: Once study_day_cards.card_id is null, distinct-card counts cannot recognise the same deleted card across devices,
+    and copy-then-delete moves (decision 9) can count a moved card twice on the same day.
+  category: data-contract
+  layer: domain
+  status: NOT_STARTED
+  priority: P2
+  reported_on: '2026-11-01'
+  reported_by: WBS planning (statistics capability)
+  proposal:
+    status: EVIDENCE_BACKED
+    investigated_on: '2026-11-02'
+    classification: partially-confirmed
+    summary: 'Two cases: the deleted-card double count across installs is a real StudyBloom difference with the same root
+      cause as ISS-0101 (decide there); the move double count is Lexilize parity (a move is copy then delete, a new card id).
+      Keep the move behaviour.'
+    finding: '(1) After a card is deleted its study_day_cards rows lose card_id (FK on delete set null), so a card counted
+      on two installs on one day counts twice - confirmed, tracked in detail by ISS-0101. (2) A move is a copy then a delete
+      (ERD decision 9): the copy is a new card id, so a card studied before and after a move on the same day is counted under
+      two ids; Lexilize''s move also creates a new record (BR-CDM-020, BR-SRS-048) and its per-day lists hold record ids,
+      so it counts it twice as well.'
+    root_cause: (1) study_day_cards.card_id is the only card identity and is nulled by the foreign key. (2) Move creates a
+      new card identity by design (decision 9), as in Lexilize.
+    apk_behavior: Lexilize unions per-device record lists by record id (BR-USTAT-021), keeping deleted ids; a moved record
+      is a new record (BR-CDM-020), so its old and new ids both count.
+    expected_behavior: 'Case 2 follows Lexilize (owner delegation: follow the APK). Case 1 is decided under ISS-0101.'
+    solution: No change for moves; record the parity in the statistics domain notes and pin it with a test (study, move, study
+      again on one day counts two cards). Resolve the deleted-card case with ISS-0101's ruling; this issue then closes with
+      it.
+    rationale: Splitting the issue avoids a schema change for a behaviour Lexilize shares, and keeps the one real difference
+      in one place.
+    alternatives:
+    - option: Carry the source card id on a moved copy to count it once
+      tradeoff: Better numbers than Lexilize, but needs a provenance column on cards and diverges from the audited behaviour;
+        rejected under the delegation.
+    affected_layers: [domain, client-data]
+    affected_tasks: [WBS-STAT-DOM-001, WBS-STAT-DBL-002]
+    impact: Statistics only; no data loss. Case 1 impact and migration are described in ISS-0101.
+    verification:
+    - Positive - studying a card, moving it and studying the copy on the same day counts two learning cards (parity test).
+    - Regression - day count statements keep counting a deleted card once on a single install.
+    evidence:
+    - {kind: arp, ref: BR-USTAT-021, note: Merged read model unions record lists by id.}
+    - {kind: arp, ref: BR-CDM-020, note: A copied or moved record is a new record with a cloned state.}
+    - kind: doc
+      path: docs/architecture/database/schema-baseline-22-tables.sql
+      note: 'Decision 9: move is copy then delete, as in Lexilize.'
+    - kind: decision
+      ref: MDEC-013
+      status: decided
+      note: Carries the owner's standing delegation to follow the APK.
+    confidence: medium
+    approval_required: false
+    next_action: Add the move parity test in WBS-STAT-DBL-002 follow-up; close ISS-0007 together with ISS-0101 once the owner
+      rules there.
+- id: ISS-0008
+  task: WBS-STAT-DATA-001
+  title: Player learning time and AutoPlay repeating time seemed to be lost
+  description: 'Reported during planning: study_days keeps only total_ms, so Player (learning) and AutoPlay (repeating) times
+    would merge.'
+  category: data-contract
+  layer: client-data
+  status: NOT_STARTED
+  priority: P2
+  reported_on: '2026-11-01'
+  reported_by: WBS planning (audio capability)
+- id: ISS-0009
+  task: WBS-CARD-UI-006
+  title: Part of speech has a column but no writer in Lexilize
+  description: cards.part_of_speech_id exists in the approved schema, but no Lexilize screen writes it (BR-WEDT-034). The
+    plan keeps the stored value and builds a picker only if the owner confirms.
+  category: requirement-gap
+  layer: frontend
+  status: NOT_STARTED
+  priority: P3
+  reported_on: '2026-11-01'
+  reported_by: WBS planning (card capability)
+  refs: [BR-WEDT-034]
+  proposal:
+    status: EVIDENCE_BACKED
+    investigated_on: '2026-11-03'
+    classification: legacy-difference
+    summary: 'Follow Lexilize (delegation): keep cards.part_of_speech_id stored and copied, build no picker. Close as LIMITATION;
+      a picker would be a new feature for the owner to request.'
+    finding: The approved schema has the column; no Lexilize screen writes it (BR-WEDT-034); the plan already keeps the value.
+    root_cause: Legacy data field without a writer.
+    apk_behavior: Value kept, never edited.
+    expected_behavior: Same.
+    solution: No change.
+    rationale: Parity; no StudyBloom requirement asks for editing.
+    affected_layers: [frontend]
+    affected_tasks: [WBS-CARD-UI-006]
+    impact: None.
+    verification: [Existing - card copy keeps part_of_speech_id.]
+    evidence:
+    - {kind: arp, ref: BR-WEDT-034, note: No writer in Lexilize.}
+    - {kind: decision, ref: MDEC-013, status: decided, note: Owner's delegation.}
+    confidence: high
+    approval_required: false
+    next_action: Close ISS-0009 as LIMITATION.
+- id: ISS-0010
+  task: WBS-CARD-DOM-009
+  title: The full editor trims text but the in-game quick edit saves it raw
+  description: The card editor trims side texts (BR-WEDT-011); the quick-edit dialog saves them as typed, for example " houses
+    " (BR-WEIG-004). The two editors normalise text differently.
+  category: legacy-quirk
+  layer: domain
+  status: NOT_STARTED
+  priority: P2
+  reported_on: '2026-11-01'
+  reported_by: WBS planning (card capability)
+  refs: [BR-WEDT-011, BR-WEIG-004]
+  proposal:
+    status: EVIDENCE_BACKED
+    investigated_on: '2026-11-03'
+    classification: legacy-difference
+    summary: 'Follow Lexilize (delegation): the quick edit saves text as typed (BR-WEIG-004) while the full editor trims (BR-WEDT-011).
+      Keep both and pin the difference with a test.'
+    finding: Both rules are verified in the ARP; the difference is legacy behaviour, not a StudyBloom defect.
+    root_cause: Two legacy editors with different normalisation.
+    apk_behavior: Quick edit stores " houses "; full editor stores "houses".
+    expected_behavior: Same (delegation).
+    solution: Keep; add a test in WBS-CARD-DOM-009 naming BR-WEIG-004.
+    rationale: No approved StudyBloom requirement conflicts; changing it is an owner preference.
+    alternatives:
+    - {option: Trim in the quick edit too, tradeoff: Cleaner data; diverges from Lexilize.}
+    affected_layers: [domain]
+    affected_tasks: [WBS-CARD-DOM-009]
+    impact: None.
+    verification: [Positive - quick edit keeps surrounding spaces; full editor trims.]
+    evidence:
+    - {kind: arp, ref: BR-WEIG-004, note: Quick edit saves raw.}
+    - {kind: arp, ref: BR-WEDT-011, note: Editor trims.}
+    confidence: medium
+    approval_required: false
+    next_action: Pin with a test and close ISS-0010 as LIMITATION.
+- id: ISS-0011
+  task: WBS-AUDIO-DATA-004
+  title: the text-to-speech package does not cover sample text, system TTS intents or blocking modes
+  description: The speech settings and the speak-error dialog of Lexilize use the engine's sample text, the system TTS settings
+    and voice-data intents and blocking-mode detection. the text-to-speech package does not expose them.
+  category: dependency
+  layer: platform
+  status: NOT_STARTED
+  priority: P1
+  reported_on: '2026-11-01'
+  reported_by: WBS planning (audio capability)
+  refs: [MDEC-004]
+  notes: 'The compatibility gate WBS-FND-COM-009 lists each gap with a proposed disposition for the owner. Owner ruling 2026-11-03
+    (AskUserQuestion), changing the recommendation: library-first, not a self-written Kotlin channel. Audit the existing dependencies
+    and the text-to-speech package'' API; evaluate android_intent_plus, battery_plus and other pub.dev candidates (maintenance,
+    React/Kotlin/AGP compatibility, API coverage, limits); prefer a reliable library; write a native adapter only for what
+    no suitable library or API covers; add no package for anything the acceptance criteria do not need; do not upgrade Kotlin/AGP
+    for a package without an impact assessment; keep a typed TypeScript interface over the packages; report what is VERIFIED
+    and what is not. Project-wide principle: LIBRARY-FIRST, CUSTOM-CODE-LAST - any custom infrastructure, platform integration
+    or generic component must show why existing libraries do not fit. Adding a package to package.json still goes to the owner
+    with the evaluation.'
+  proposal:
+    status: EVIDENCE_BACKED
+    investigated_on: '2026-11-02'
+    classification: confirmed
+    summary: 'Owner ruled library-first: evaluate the text-to-speech package, android_intent_plus, battery_plus and other
+      packages first; write a native adapter only for what no suitable library covers, behind a typed TypeScript interface.'
+    finding: 'Confirmed by the gate (the dependency decision record text-to-speech package.md, "Missing capabilities"): open
+      TTS settings and voice-data install (BR-TTSS-026/027, BR-TTSE-028), GET_SAMPLE_TEXT (BR-TTSE-027), blocking modes airplane/battery
+      saver/data saver (BR-TTSS-025) and engine labels are absent; the gate proposed an owner call between android_intent_plus
+      and a thin platform channel.'
+    root_cause: The approved package (MDEC-004) wraps speech, not Android's TTS system integration.
+    apk_behavior: Lexilize starts the system TTS settings and voice-data activities, requests the engine's sample text, shows
+      engine labels and detects blocking modes in the speak-error dialog.
+    expected_behavior: Same on Android; on iOS the corresponding actions are not offered.
+    solution: 'WBS-AUDIO-DATA-004 starts with a dependency evaluation: the text-to-speech package'' API, android_intent_plus
+      (TTS settings, voice-data install, sample-text activity), battery_plus (power save) and any maintained package for airplane
+      and data-saver state and engine labels, each checked for maintenance, React/Kotlin/AGP compatibility, coverage and limits.
+      Use the packages that meet the acceptance criteria; a minimal native adapter only for a capability none covers (likely
+      data saver or GET_SAMPLE_TEXT results), justified in the PR. All of it sits behind a typed TypeScript port in apps/web/src/features/audio
+      so no feature depends on a package directly; iOS reports the capabilities as unavailable. Package additions go to the
+      owner with the evaluation.'
+    rationale: 'Owner ruling 2026-11-03: library-first, custom code last. Packages that cover the capabilities reduce long-term
+      development, test and maintenance cost; a native adapter is justified only for a capability no maintained package or
+      API provides.'
+    alternatives:
+    - option: android_intent_plus + battery_plus + a channel for data saver and sample text
+      tradeoff: Reuses packages for part, but two new dependencies and still custom native code.
+    - option: Drop these legacy features from V1
+      tradeoff: No native code; the speech settings and speak-error dialog lose their fixes and links.
+    affected_layers: [platform, client-data]
+    affected_tasks: [WBS-AUDIO-DATA-004, WBS-AUDIO-UI-003, WBS-AUDIO-UI-014, WBS-AUDIO-UI-002]
+    impact: Adds native Android code (no package.json change); iOS unaffected. Device verification needs EXT-ANDROID-DEVICE.
+    verification:
+    - Positive - openTtsSettings launches the system screen (device).
+    - Negative - on iOS the actions are hidden and the adapter returns unavailable.
+    - Edge - an engine without sample text falls back to the native language name (BR-TTSE-027).
+    evidence:
+    - kind: decision
+      ref: MDEC-004
+      status: decided
+      note: the text-to-speech package for speech; no native TTS engine.
+    - {kind: arp, ref: BR-TTSS-025, note: Blocking modes.}
+    - {kind: arp, ref: BR-TTSE-027, note: Sample text with fallback.}
+    - {kind: task, ref: WBS-AUDIO-DATA-004, note: Flags the package choice for the owner.}
+    confidence: medium
+    approval_required: false
+    next_action: Ask the owner; then implement WBS-AUDIO-DATA-004 per the ruling (and use it for ISS-0105's labels).
+- id: ISS-0012
+  task: WBS-SRS-DATA-007
+  title: A background reminder must open the right account database
+  description: A reminder computed in the background needs the signed-in account's PowerSync database outside the UI isolate.
+    This is unproven; MDEC-006 prefers OS-scheduled notifications computed in the foreground and rescheduled on change, which
+    may avoid it.
+  category: architecture
+  layer: platform
+  status: COMPLETED
+  resolution: 'Plan rewritten 2026-11-14 with MDEC-006 decided: WBS-SRS-DATA-007 is a foreground re-planner (reads the
+    open account database in the app), the OS holds the planned notifications and nothing runs in the background, so no
+    database is opened outside the UI. Plan: docs/plans/reminder-wbs.md.'
+  priority: P1
+  reported_on: '2026-11-01'
+  reported_by: WBS planning (SRS capability)
+  refs: [MDEC-006]
+  proposal:
+    status: EVIDENCE_BACKED
+    investigated_on: '2026-11-02'
+    classification: approved-deviation
+    summary: 'MDEC-006 removes the need: compute reminders in the foreground and pre-schedule OS notifications for the next
+      due instants; no background database access. Rework WBS-SRS-DATA-007 from a background tick runner into a foreground
+      scheduler.'
+    finding: The risk is real only for the polling design WBS-SRS-DATA-007 still describes (open the account's PowerSync database
+      in a background isolate every 5/60 min). MDEC-006 rules OS-scheduled, time-zone-aware, inexact notifications computed
+      from SRS data and rescheduled on change, with no periodic polling by default, which makes background database access
+      unnecessary. The task text predates the ruling (its notes say so).
+    root_cause: WBS-SRS-DATA-007 reproduces Lexilize's mechanism (ReminderManager polling) instead of the approved one; the
+      uncertainty comes from that mechanism, not from a StudyBloom requirement.
+    apk_behavior: Lexilize polls (5 min when the smallest learning interval is at most 60 min, else 60 min), computes per
+      root deck the overdue count, skips decks not visited for 22 days, and notifies when the latest due instant moved by
+      at least 60 s (WBS-SRS-DOM-011 encodes it; FEAT-SRS-REMINDER rules).
+    expected_behavior: 'The same notifications at the same moments (to the period''s granularity), produced by OS-scheduled
+      notifications that the app (re)computes whenever it runs: app start/resume, after any progress write, box interval change,
+      reminder setting change, account switch and time-zone change.'
+    solution: 'Replace the tick runner with a foreground ReminderScheduler in apps/web/src/features/srs/data: (1) read per
+      root deck the due instants of cards (extend select_overdue_by_root_deck or add select_next_due_by_root_deck.sql: last_answered_at
+      + review_interval per card, hidden decks included, excluded cards out); (2) for the next N distinct candidate instants
+      after now (rounded up to the ReminderPolicy period, N bounded by the platform limit, e.g. 32 to stay under iOS''s 64
+      pending), apply ReminderPolicy as of that instant (qualifying decks with lastVisit + 22 days > instant, counts of cards
+      due by then, the 60 s dedupe) and schedule one notification each with localized text; (3) cancel and reschedule all
+      on each trigger; store last notified as the last scheduled instant. Everything runs in the UI isolate with the open
+      account database; a sign-out cancels all.'
+    rationale: Due instants are deterministic (last_answered_at + interval), so the content at a future instant is computable
+      now, and any change that would alter it runs app code that reschedules. This follows MDEC-006 and keeps WBS-SRS-DOM-011's
+      policy unchanged.
+    alternatives:
+    - option: Background polling with workmanager opening the account database
+      tradeoff: Closest to Lexilize, but MDEC-006 allows it only if OS scheduling cannot do the job, and opening the per-account
+        PowerSync database outside the UI isolate is unproven.
+    affected_layers: [client-data, platform]
+    affected_tasks: [WBS-SRS-DATA-007, WBS-SRS-DATA-006, WBS-SRS-DBL-003, WBS-FND-COM-011]
+    impact: Rewrites WBS-SRS-DATA-007's description, scope and acceptance (tick runner to scheduler); no schema change. Timing
+      is inexact (MDEC-006) and limited by the pending-notification cap; a notification scheduled before a remote change that
+      the device has not synced may show a stale count until the app runs.
+    verification:
+    - Positive - with two decks whose cards fall due at T1 < T2, the scheduler schedules notifications at T1 and T2 (rounded
+      to the period) with the right counts.
+    - Negative - a deck not visited for 22 days at the candidate instant is left out; no deck qualifies, nothing is scheduled.
+    - Edge - two candidates closer than 60 s collapse into one; the platform cap bounds the number scheduled.
+    - Regression - an answer that empties a deck's due set cancels and reschedules without that deck.
+    evidence:
+    - kind: decision
+      ref: MDEC-006
+      status: decided
+      note: OS-scheduled, time-zone-aware notifications computed from SRS data, no polling by default.
+    - kind: task
+      ref: WBS-SRS-DATA-007
+      note: Rewritten 2026-11-14 as the foreground re-planner.
+    - kind: file
+      path: docs/plans/reminder-wbs.md
+      note: Plan of the planned-notification reminder.
+    - {kind: arp, ref: FEAT-SRS-REMINDER/Q-SREM-1, note: Mechanism question answered by MDEC-006.}
+    confidence: medium
+    approval_required: false
+    next_action: Before executing WBS-SRS-DATA-007, rewrite its description/scope/acceptance as a foreground scheduler per
+      this proposal (plan edit, no new decision), then implement after WBS-FND-COM-011 lands; verify on a device when EXT-ANDROID-DEVICE
+      is available.
+- id: ISS-0013
+  task: WBS-DECK-DOM-004
+  title: Stable sorting needs package collection declared directly
+  description: the language's List.sort is not stable. mergeSort from package:collection keeps equal keys in order, but collection
+    is only a transitive dependency today.
+  category: dependency
+  layer: domain
+  status: NOT_STARTED
+  priority: P2
+  reported_on: '2026-11-01'
+  reported_by: WBS planning (deck capability)
+  notes: 'Owner ruling 2026-11-03 (AskUserQuestion): option 1 in principle - use an existing stable mergeSort, keep no hand-written
+    algorithm. First check whether platform primitives''s mergeSort can be used; in React-layer code prefer that API to avoid
+    a dependency; in pure TypeScript/domain code declare collection directly in package.json and use it. Remove the hand-written
+    merge sort after proving equivalence; fix deck_picker to sort stably; keep comparators, order and behaviour; test equal
+    elements, ascending/descending, empty, one element and real data; no sorting framework or abstraction.'
+  proposal:
+    status: EVIDENCE_BACKED
+    investigated_on: '2026-11-02'
+    classification: confirmed
+    summary: deck-sort.ts carries a hand-written stable merge sort because collection is only transitive, and deck-picker.ts
+      still sorts with the unstable List.sort on ties. Recommend declaring collection (SDK-pinned, already resolved) and using
+      mergeSort in both.
+    finding: Confirmed and wider than reported. apps/web/src/features/decks/domain/deck-sort.ts implements _sortBy/_splitMerge
+      (about 40 lines) as a stand-in for package:collection's mergeSort, with a comment naming the transitive dependency.
+      apps/web/src/features/decks/domain/deck-picker.ts sorts sub-decks by learned date with List.sort, so decks with equal
+      learned dates (for example never studied) come out in an unspecified order, where Lexilize's Java sort is stable. pnpm-lock.yaml
+      resolves collection as transitive.
+    root_cause: Stable sorting is needed in the domain, but the stable sort library is not a declared dependency.
+    apk_behavior: Lexilize sorts with Java's Collections.sort, a stable merge sort (equal keys keep their order).
+    expected_behavior: Every comparator sort whose keys can tie is stable, as in Lexilize.
+    solution: 'First check whether platform primitives''s mergeSort serves the code: in React-layer code use it with no new
+      dependency; in pure TypeScript/domain code (deck-sort.ts, deck-picker.ts) declare collection directly in package.json
+      (the version React pins, already in pnpm-lock.yaml) and use its mergeSort. Remove _sortBy/_splitMerge after proving
+      equivalence with the existing deck_sort stability tests; make deck_picker.enter sort stably; keep comparators and behaviour.
+      Tests: equal elements, ascending/descending, empty, one element, real data.'
+    rationale: 'Library-first: collection is maintained by the TypeScript team, ships with the toolchain pin and adds no weight;
+      custom sort code is removed. Adding a package.json entry is the owner''s call (AGENTS.md).'
+    alternatives:
+    - option: Keep the custom merge sort and reuse it in deck_picker
+      tradeoff: No package.json change, but custom infrastructure the library already provides, duplicated or promoted to
+        apps/web/src/shared/lib (which also needs approval).
+    affected_layers: [domain]
+    affected_tasks: [WBS-DECK-DOM-004, WBS-DECK-DOM-010]
+    impact: One dependency line (no new download); decks domain only. Rollback by reverting.
+    verification:
+    - Positive - equal learned dates keep their input order in deck_picker.
+    - Regression - deck_sort stability tests stay green after the swap.
+    - Edge - a non-transitive comparator does not throw.
+    evidence:
+    - kind: file
+      path: apps/web/src/features/decks/domain/deck-sort.ts
+      note: Hand-written stable merge sort; comment names collection as transitive.
+    - kind: file
+      path: apps/web/src/features/decks/domain/deck-picker.ts
+      note: List.sort on learned date; ties unordered.
+    - {kind: file, path: apps/web/package.json, note: collection resolved as a transitive dependency.}
+    - {kind: doc, path: AGENTS.md, note: Library-first; a package.json change goes to the owner.}
+    confidence: high
+    approval_required: false
+    next_action: Ask the owner; on approval make the swap in one Tier 1 PR with the picker tie test.
+- id: ISS-0014
+  task: WBS-STUDY-DOM-022
+  title: Each swipe in Simple review rewrites the whole progress unit
+  description: Leaving a card in the Simple review pager toggles its flag, and each toggle writes the full unit through save_card_progress.
+    Fast swiping produces many uploads.
+  category: performance
+  layer: sync
+  status: NOT_STARTED
+  priority: P2
+  reported_on: '2026-11-01'
+  reported_by: WBS planning (study rounds capability)
+  related_issues: [ISS-0002]
+  proposal:
+    status: EVIDENCE_BACKED
+    investigated_on: '2026-11-02'
+    classification: confirmed
+    summary: Keep one local write per left card (Lexilize saves on every leave; it is crash-safe and correct). Upload chatter
+      is bounded and idempotent; only if measured to matter, collapse consecutive queued transactions of the same unit in
+      the connector.
+    finding: Confirmed but low risk. Each leave in Review cards will be one local write transaction (WBS-STUDY-DOM-022), and
+      RemoteChangeWriter collapses unit changes per transaction only, so N swipes queue N save_card_progress calls. Each call
+      reads the unit as it stands at upload time, so the calls are idempotent and the result is correct; the cost is N small
+      RPCs, paced by the user (at most a few per second) and sent once online.
+    root_cause: 'By design: the progress unit is uploaded whole per local transaction (MDEC-010) and the review pager writes
+      per leave (BR-SRS-050 / BR-MSMP-012).'
+    apk_behavior: 'Lexilize ReviewIt counts and saves the card when the user leaves it (recordAlreadyPlayed: setResult, save),
+      at most once per card per round (BR-SRS-050).'
+    expected_behavior: Same per-leave persistence; uploads must stay correct (newest unit wins, MDEC-013) and must not dead-end.
+    solution: 'Phase 1 (WBS-STUDY-DOM-022 and its data binding): write once per card per round as BR-SRS-050 requires - a
+      revisited card does not write again unless its mark actually changes - and add a test counting queued unit transactions
+      for 20 swipes. Phase 2 only if a measurement on a device shows a problem: in RemoteChangeWriter/SupabaseConnector, take
+      consecutive queued transactions whose entries touch only the same unit keys and complete them with one call per key
+      (safe because each call reads the current unit).'
+    rationale: Correctness and durability beat a speculative optimisation; the per-round dedupe removes most repeat writes,
+      and the connector change touches apps/web/src/shared/lib and the upload ordering, so it should wait for evidence.
+    alternatives:
+    - option: Buffer marks in memory and write at session end
+      tradeoff: One write per session, but loses marks on a crash or kill and diverges from Lexilize's per-leave save; rejected.
+    - option: Connector coalescing now
+      tradeoff: Fewer RPCs, but changes shared upload ordering without a measured need; deferred to phase 2.
+    affected_layers: [domain, sync]
+    affected_tasks: [WBS-STUDY-DOM-022, WBS-FND-SYN-002]
+    impact: Phase 1 is local to the study feature. Phase 2 would touch apps/web/src/infrastructure/powersync (Tier 1, shared
+      owner) and needs its own tests for ordering and rejection handling.
+    verification:
+    - Positive - 20 forward swipes over 20 cards queue at most 20 unit transactions and upload the final marks.
+    - Negative - swiping back and forth over one card that is already counted writes nothing new.
+    - Edge - offline swipes then reconnect; the server ends with the device's final unit (MDEC-013 equal-or-newer).
+    evidence:
+    - {kind: arp, ref: BR-SRS-050, note: 'Lexilize saves the card when it is left, once per round.'}
+    - kind: file
+      path: apps/web/src/infrastructure/powersync/remote-change-writer.ts
+      note: Unit changes collapse per transaction; calls read the unit at upload time.
+    - kind: decision
+      ref: MDEC-010
+      status: decided
+      note: Member changes upload the whole unit through save_card_progress.
+    - {kind: issue, ref: ISS-0002, note: Related unit-upload contract.}
+    confidence: medium
+    approval_required: false
+    next_action: Implement phase 1 in WBS-STUDY-DOM-022 with the transaction-count test; open a measured follow-up only if
+      device profiling shows upload pressure.
+- id: ISS-0015
+  task: WBS-DECK-DATA-009
+  title: The pre-repair backup of Lexilize is not carried
+  description: Lexilize writes an LXF backup before repairing misordered categories. Backups and export are deferred (FEAT-BACKUP-LOCAL,
+    FEAT-DATA-EXPORT), so a StudyBloom repair runs without that backup.
+  category: requirement-gap
+  layer: client-data
+  status: NOT_STARTED
+  priority: P2
+  reported_on: '2026-11-01'
+  reported_by: WBS planning (deck capability)

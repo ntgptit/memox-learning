@@ -1,0 +1,86 @@
+-- Exam fixtures shared by the DB tests of taking, syncing and trying exams (included with \ir after schema t exists).
+-- They write the rows directly, as the database owner: these tests are about what happens to an exam once it exists; how an
+-- exam is authored is tested in exam-authoring.sql through the exam_* RPCs. The app's frames have one skill; a fixture frame
+-- may have two, which the taking side still supports.
+
+-- The format the fixture frames use (made on first use).
+create function t.topik_i() returns uuid language sql security definer set search_path = '' as $$
+  insert into public.exam_formats (code, delivery, name) values ('topik-fixture', 'pbt', 'TOPIK fixture')
+  on conflict (code, delivery) do update set name = excluded.name
+  returning id
+$$;
+
+-- An active frame of the fixture format (its own, so versions count from 1) with the given sections ([{skill, question_count, duration_seconds, max_score, points?}])
+-- and bands ([{level, min_total}]).
+create function t.test_frame(p_sections jsonb, p_bands jsonb, p_status text default 'active') returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_format uuid := t.topik_i();
+  v_blueprint uuid;
+  v_scale uuid;
+begin
+  insert into public.exam_blueprints (format_id, version, status, effective_from, regulation_note)
+  values (v_format, coalesce((select max(version) from public.exam_blueprints where format_id = v_format), 0) + 1, p_status, current_date, 'test')
+  returning id into v_blueprint;
+  insert into public.exam_blueprint_sections (blueprint_id, skill, position, question_count, duration_seconds, max_score, points)
+  select v_blueprint, s ->> 'skill', n::integer, (s ->> 'question_count')::integer, (s ->> 'duration_seconds')::integer, (s ->> 'max_score')::integer,
+    (select array_agg(p::integer) from jsonb_array_elements_text(s -> 'points') p)
+  from jsonb_array_elements(p_sections) with ordinality as x(s, n);
+  insert into public.exam_scoring_scales (blueprint_id) values (v_blueprint) returning id into v_scale;
+  insert into public.exam_scoring_bands (scale_id, level, min_total)
+  select v_scale, (b ->> 'level')::integer, (b ->> 'min_total')::integer from jsonb_array_elements(p_bands) b;
+  return v_blueprint;
+end;
+$$;
+
+-- An exam on a frame with its groups in order: [{skill, body?, media_id?, transcript?, audio_start_ms?, instruction?,
+-- source_id?, option_kind?, option_columns?, questions: [{type, prompt, points, options?: [text], correct, explanation?}]}].
+-- Questions are approved (as the authoring RPCs save them); groups take the exam's owner.
+create function t.test_exam(p_code text, p_title text, p_blueprint uuid, p_groups jsonb, p_owner uuid default null, p_audio_mode text default null)
+returns uuid language plpgsql security definer set search_path = '' as $$
+declare
+  v_exam uuid;
+  v_group uuid;
+  v_question uuid;
+  g record;
+  q record;
+begin
+  insert into public.exams (code, title, blueprint_id, owner_user_id, audio_mode, created_by)
+  values (p_code, p_title, p_blueprint, p_owner, p_audio_mode, p_owner)
+  returning id into v_exam;
+  for g in select x.grp, x.n from jsonb_array_elements(p_groups) with ordinality as x(grp, n) loop
+    insert into public.question_groups (skill, kind, body, media_id, transcript, audio_start_ms, instruction, option_kind, option_columns, source_id, owner_user_id)
+    values (g.grp ->> 'skill',
+      public.fc_exams_get_group_kind(g.grp ->> 'skill', (g.grp ->> 'media_id')::uuid, g.grp ->> 'body'),
+      coalesce(g.grp ->> 'body', ''), (g.grp ->> 'media_id')::uuid, coalesce(g.grp ->> 'transcript', ''), (g.grp ->> 'audio_start_ms')::integer,
+      coalesce(g.grp ->> 'instruction', ''), coalesce(g.grp ->> 'option_kind', 'text'), coalesce((g.grp ->> 'option_columns')::smallint, 1),
+      coalesce((g.grp ->> 'source_id')::uuid, public.fc_content_get_self_authored_source_id()), p_owner)
+    returning id into v_group;
+    insert into public.exam_items (exam_id, position, group_id) values (v_exam, g.n, v_group);
+    for q in select y.question, y.n from jsonb_array_elements(g.grp -> 'questions') with ordinality as y(question, n) loop
+      insert into public.questions (group_id, position, skill, type, prompt, points, status)
+      values (v_group, q.n, g.grp ->> 'skill', q.question ->> 'type', coalesce(q.question ->> 'prompt', ''), (q.question ->> 'points')::integer, 'approved')
+      returning id into v_question;
+      insert into public.question_options (question_id, position, body)
+      select v_question, o.n, o.body from jsonb_array_elements_text(coalesce(q.question -> 'options', '[]')) with ordinality as o(body, n);
+      if q.question ? 'correct' then
+        insert into public.question_answer_keys (question_id, correct, explanation)
+        values (v_question, q.question -> 'correct', coalesce(q.question ->> 'explanation', ''));
+      end if;
+    end loop;
+  end loop;
+  return v_exam;
+end;
+$$;
+
+-- The group at a position of an exam, and the question with a number (across the exam).
+create function t.group_at(p_exam uuid, p_position integer) returns uuid language sql security definer set search_path = '' as $$
+  select group_id from public.exam_items where exam_id = p_exam and position = p_position
+$$;
+create function t.question_at(p_exam uuid, p_number integer) returns uuid language sql security definer set search_path = '' as $$
+  select q.id from public.exam_items i join public.questions q on q.group_id = i.group_id
+  where i.exam_id = p_exam and q.status <> 'retired' order by i.position, q.position offset p_number - 1 limit 1
+$$;
+
+grant execute on function t.topik_i(), t.test_frame(jsonb, jsonb, text), t.test_exam(text, text, uuid, jsonb, uuid, text),
+  t.group_at(uuid, integer), t.question_at(uuid, integer) to public;

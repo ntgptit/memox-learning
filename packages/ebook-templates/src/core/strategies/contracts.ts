@@ -1,0 +1,169 @@
+import type { ReactNode, RefObject } from 'react'
+
+import type {
+  EbookAudioCue,
+  EbookBlock,
+  EbookItemGradeStatus,
+  EbookPageModel,
+} from '../schema/index.ts'
+
+export type ChartPayload = Extract<EbookBlock, { kind: 'chart' }>['payload']
+
+export type WriteSurfaceKind = NonNullable<Extract<EbookBlock, { kind: 'exercise-write' }>['payload']['surface']>
+
+export interface ChartSvgA11yProps {
+  role: 'img'
+  'aria-labelledby'?: string
+  'aria-label'?: string
+  'aria-describedby': string
+}
+
+export interface PageLayoutProps {
+  page: EbookPageModel
+  blocks: readonly EbookBlock[]
+  renderBlock: (block: EbookBlock) => ReactNode
+}
+
+export interface PageLayoutStrategy {
+  readonly id: string
+  readonly Render: (props: PageLayoutProps) => ReactNode
+}
+
+export interface ChartPreparedData {
+  blockId: string
+  payload: ChartPayload
+  compact: boolean
+  title: { source?: string; translated?: string }
+  note: { source?: string; translated?: string }
+  captionBadge?: { source?: string; translated?: string }
+  chartName: string
+  svgProps: ChartSvgA11yProps
+  categoryTranslations: ReadonlyArray<{ category: { categoryId: string; label: string }; translated?: string }>
+  seriesLabels: ReadonlyArray<{ seriesId: string; label: string; translated?: string }>
+  unitSuffix: string
+  unitLabel?: string
+  fitWidth?: number
+  frameRef: RefObject<HTMLDivElement | null>
+}
+
+export interface ChartRenderProps {
+  data: ChartPreparedData
+  titleId: string
+  renderDataTable: (showVisible: boolean) => ReactNode
+}
+
+export interface ChartRenderStrategy {
+  readonly id: string
+  readonly style: 'screen' | 'print'
+  readonly Render: (props: ChartRenderProps) => ReactNode
+}
+
+export interface QuestionBlockPromptProps {
+  source?: string
+  translated?: string
+  audioCue?: ReactNode
+  replayControl?: ReactNode
+  outdatedLabel?: string
+}
+
+export interface QuestionItemFrameProps {
+  itemId: string
+  sourceLabel?: string
+  continuedFrom?: string
+  number: ReactNode
+  prompt?: ReactNode
+  media?: ReactNode
+  audioCue?: ReactNode
+  gradeBadge?: ReactNode
+  cueChips?: ReactNode
+  translationSource?: ReactNode
+  hint?: ReactNode
+  materials?: ReactNode
+  sourceCitation?: string
+  children: ReactNode
+}
+
+export interface ChoiceOptionRenderProps {
+  itemId?: string
+  optionId: string
+  label: ReactNode
+  selected: boolean
+  disabled: boolean
+  compact?: boolean
+  choiceLayout?: 'stack' | 'row'
+  ariaLabel?: string
+  onSelect: () => void
+}
+
+export interface VisualOptionCardRenderProps {
+  itemId?: string
+  optionId: string
+  badge: string
+  caption?: string
+  kind: 'image' | 'chart'
+  media: ReactNode
+  chartId?: string
+  selected: boolean
+  disabled: boolean
+  ariaLabel: string
+  onSelect: () => void
+}
+
+export interface QuestionPresentationStrategy {
+  readonly id: string
+  readonly BlockPrompt: (props: QuestionBlockPromptProps) => ReactNode
+  readonly ItemFrame: (props: QuestionItemFrameProps) => ReactNode
+  readonly ChoiceList: (props: { groupProps: Record<string, unknown>; choiceLayout?: 'stack' | 'row'; children: ReactNode }) => ReactNode
+  readonly ChoiceOption: (props: ChoiceOptionRenderProps) => ReactNode
+  readonly VisualOptionGrid: (props: { groupProps: Record<string, unknown>; optionCount: number; children: ReactNode }) => ReactNode
+  readonly VisualOptionCard: (props: VisualOptionCardRenderProps) => ReactNode
+}
+
+export interface WriteSurfaceRenderProps {
+  itemId?: string
+  value: string
+  onChange: (nextValue: string) => void
+  surface: WriteSurfaceKind
+  mode: 'crafted' | 'reading' | 'sheet'
+  status?: EbookItemGradeStatus
+  disabled?: boolean
+  ariaLabel: string
+  describedBy?: string
+  lang?: string
+  minChars?: number
+  maxChars?: number
+  sampleAnswer?: string
+  displayModelInGrid?: boolean
+  exampleGridLabel?: string
+  exampleGridText?: string
+}
+
+export interface WriteSurfaceStrategy {
+  readonly id: string
+  readonly countChars: (text: string) => number
+  readonly Container: (props: { surface: WriteSurfaceKind; mode: 'crafted' | 'reading' | 'sheet'; children: ReactNode }) => ReactNode
+  readonly Input: (props: WriteSurfaceRenderProps) => ReactNode
+}
+
+export interface AudioTriggerRenderProps {
+  cue: EbookAudioCue
+  status: 'idle' | 'loading' | 'playing'
+  stateLabel: string
+  ariaLabel: string
+  compactIconOnly: boolean
+  showTranscriptFallback: boolean
+  onTrigger: () => void
+}
+
+export interface AudioTriggerStrategy {
+  readonly id: string
+  readonly Render: (props: AudioTriggerRenderProps) => ReactNode
+}
+
+export interface EbookStrategies {
+  readonly pageLayout: PageLayoutStrategy
+  readonly chart: ChartRenderStrategy
+  readonly question: QuestionPresentationStrategy
+  readonly writeSurface: WriteSurfaceStrategy
+  readonly audioTrigger: AudioTriggerStrategy
+}

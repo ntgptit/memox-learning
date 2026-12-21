@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MemoX</string>
+    <string name="title_activity_main">MemoX</string>
+    <string name="package_name">com.memox.learning</string>
+    <string name="custom_url_scheme">com.memox.learning</string>
+</resources>

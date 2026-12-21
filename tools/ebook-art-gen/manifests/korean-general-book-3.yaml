@@ -1,0 +1,360 @@
+book_id: korean-general-book-3
+style_bible: ../style-bible-book-3.md
+cast:
+  cast-thu:
+    name: Thu
+    role: Vietnamese female exchange student (age 22)
+    visual_dna: >-
+      Age 22 Vietnamese young adult woman, a university student with clearly adult facial structure and
+      adult body proportions, slender neck, soft oval face with gently rounded chin, large bright almond double-eyelid
+      eyes, small straight nose, light freckles across the nose bridge, warm light-tan skin tone, long
+      straight black hair in a high ponytail with a few loose strands, no glasses, wearing a blossom pink
+      (#F04878) zip hoodie over a cream tee with a plain canvas tote bag. Never childlike, never a teenager,
+      never a school uniform.
+  cast-khoa:
+    name: Khoa
+    role: Vietnamese male graduate student (age 24)
+    visual_dna: >-
+      Age 24 youthful Vietnamese young man with a fresh unlined face, long rectangular face with high
+      flat cheekbones, hooded calm eyes, straight medium nose, thin straight brows, small composed smile,
+      medium olive skin tone, short neat black hair with a clean side part, thin black rectangular glasses,
+      wearing a fresh leaf green (#84CC54) knit polo with rolled sleeves and charcoal chinos.
+  cast-mai:
+    name: Mai
+    role: Vietnamese female office worker in Seoul (age 29)
+    visual_dna: >-
+      Age 29 Vietnamese woman, defined heart-shaped face with pointed chin, expressive upturned eyes,
+      slim nose with a small rounded tip, full lips, warm golden skin tone, shoulder-length wavy dark
+      brown hair with a side part, no glasses, wearing a marigold orange (#F09C18) blazer over a cream
+      blouse and a plain slim lanyard.
+  cast-seoyeon:
+    name: Seoyeon
+    role: Korean female undergraduate and language-exchange partner (age 21)
+    visual_dna: >-
+      Age 21 Korean young adult woman, a university undergraduate with clearly adult facial structure
+      and adult body proportions, slender neck, soft oval face with gentle defined cheekbones, wide-set
+      monolid eyes, small straight nose, short straight brows, cheerful closed smile, fair rosy skin tone,
+      chin-length straight black bob parted in the centre with no bangs, round thin silver glasses, wearing a
+      cream cable cardigan with a blossom pink (#F04878) accent over a plain cream blouse. Never childlike,
+      never a school uniform.
+  cast-dohyun:
+    name: Dohyun
+    role: Korean male university club leader (age 25)
+    visual_dna: >-
+      Age 25 Korean man, strong square face with wide jaw, bright crescent eye-smile, wide straight nose,
+      thick arched brows, broad open grin, light warm-beige skin tone, short spiky dark brown hair with
+      shaved sides, no glasses, wearing a plain fresh leaf green (#84CC54) varsity jacket over a white
+      tee.
+  cast-jaeho:
+    name: Jaeho
+    role: Korean male team lead (age 37)
+    visual_dna: >-
+      Age 37 Korean man, long oval face with a faint stubble shadow, narrow focused monolid eyes, high
+      nose bridge, low straight brows, polite reserved smile, medium beige skin tone, short swept-back
+      black hair with a few grey strands, dark tortoise-shell glasses, wearing a charcoal suit, cream
+      shirt and marigold orange (#F09C18) tie.
+  cast-emma:
+    name: Emma
+    role: Australian female exchange student (age 23)
+    visual_dna: >-
+      Age 23 Australian woman, long face with a narrow chin, deep-set light hazel eyes, longer straight
+      nose, lightly freckled cheeks, wide friendly smile, fair skin with pink undertone, wavy shoulder-length
+      auburn hair, no glasses, wearing a plain denim jacket over a blossom pink (#F04878) striped top.
+  cast-wei:
+    name: Wei
+    role: Chinese male exchange student (age 23)
+    visual_dna: >-
+      Age 23 Chinese young adult man with clearly adult facial structure and adult proportions, a lean
+      broad square face with a defined jawline, small calm single-lid eyes, broad low nose bridge, soft
+      curved brows, gentle shy smile, light warm skin tone, medium-length straight black hair clearly
+      parted down the exact centre of the head, falling to both sides of the forehead, black round glasses,
+      wearing a marigold orange (#F09C18) crewneck sweater over a white collar with a plain grey backpack.
+      Never chubby-cheeked or childlike.
+batches:
+  batch_b3_anchor:
+  - slot_key: b3-cast-master-sheet
+    width: 1536
+    height: 1024
+    max_kb: 240
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-thu
+    - cast-khoa
+    - cast-mai
+    - cast-seoyeon
+    - cast-dohyun
+    - cast-jaeho
+    - cast-emma
+    - cast-wei
+    pages_reused: []
+    prompt: >-
+      Clean 4-column by 2-row studio character reference sheet showing eight small chest-up bust portraits
+      grouped compactly in the centre of the canvas, the whole group occupying only the middle 80 percent
+      of the width and height and surrounded by a wide plain ivory border, so that no head, hair or shoulder
+      touches any edge; of all eight recurring Book 3 cast characters arranged evenly, each portrait fully
+      inside the frame with a wide empty margin of at least one tenth of the width on every side, nothing
+      cropped at the edges, on a seamless warm ivory studio paper backdrop (#FFFDF9). Top row left to
+      right: Thu (age 22, soft oval face, high ponytail, pink hoodie), Khoa (age 24, youthful, long rectangular
+      face, rectangular glasses, green polo), Mai (age 29, heart face, wavy side-parted hair, orange blazer),
+      Seoyeon (age 21 young adult university student, soft oval face, centre-parted bob, round silver glasses,
+      cream cardigan); bottom row left to right: Dohyun (age 25, strong square jaw, spiky hair, crescent
+      eye-smile, green jacket), Jaeho (age 37, long oval face, grey-streaked swept-back hair, tortoise-shell
+      glasses, charcoal suit), Emma (age 23, narrow long face, wavy auburn hair, freckles, denim jacket),
+      Wei (age 23, lean broad square face, hair parted exactly in the centre, round glasses, orange sweater).
+      CRITICAL: every character MUST have an unmistakably different face shape, eye shape, nose, brow,
+      skin undertone and age, zero shared or cloned faces, unified only by the warm matte clay-vinyl 2.5D
+      medium and soft top-left daylight, zero borders, zero dividers, and no nameplates anywhere.
+  batch_b3_cast:
+  - slot_key: b3-cast-thu
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-thu
+    pages_reused: []
+    prompt: >-
+      Centered chest-up three-quarter bust portrait of Thu smiling warmly toward the viewer on a clean
+      seamless warm ivory studio backdrop (#FFFDF9), soft studio daylight from top-left, no props.
+  - slot_key: b3-cast-khoa
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-khoa
+    pages_reused: []
+    prompt: >-
+      Centered chest-up three-quarter bust portrait of Khoa smiling warmly toward the viewer on a clean
+      seamless warm ivory studio backdrop (#FFFDF9), soft studio daylight from top-left, no props.
+  - slot_key: b3-cast-mai
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-mai
+    pages_reused: []
+    prompt: >-
+      Centered chest-up three-quarter bust portrait of Mai smiling warmly toward the viewer on a clean
+      seamless warm ivory studio backdrop (#FFFDF9), soft studio daylight from top-left, no props.
+  - slot_key: b3-cast-seoyeon
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-seoyeon
+    pages_reused: []
+    prompt: >-
+      Centered chest-up three-quarter bust portrait of Seoyeon smiling warmly toward the viewer on a clean
+      seamless warm ivory studio backdrop (#FFFDF9), soft studio daylight from top-left, no props.
+  - slot_key: b3-cast-dohyun
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-dohyun
+    pages_reused: []
+    prompt: >-
+      Centered chest-up three-quarter bust portrait of Dohyun smiling warmly toward the viewer on a clean
+      seamless warm ivory studio backdrop (#FFFDF9), soft studio daylight from top-left, no props.
+  - slot_key: b3-cast-jaeho
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-jaeho
+    pages_reused: []
+    prompt: >-
+      Centered chest-up three-quarter bust portrait of Jaeho smiling warmly toward the viewer on a clean
+      seamless warm ivory studio backdrop (#FFFDF9), soft studio daylight from top-left, no props.
+  - slot_key: b3-cast-emma
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-emma
+    pages_reused: []
+    prompt: >-
+      Centered chest-up three-quarter bust portrait of Emma smiling warmly toward the viewer on a clean
+      seamless warm ivory studio backdrop (#FFFDF9), soft studio daylight from top-left, no props.
+  - slot_key: b3-cast-wei
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-wei
+    pages_reused: []
+    prompt: >-
+      Centered chest-up three-quarter bust portrait of Wei smiling warmly toward the viewer on a clean
+      seamless warm ivory studio backdrop (#FFFDF9), soft studio daylight from top-left, no props. Medium
+      framing with the whole head, both shoulders and upper chest visible, the figure occupying the central
+      60 percent of the width, clear empty space above the hair and on both sides.
+  batch_b3_cover:
+  - slot_key: b3-cover-book-3
+    width: 600
+    height: 840
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      Upright portrait editorial illustration for an intermediate Korean language textbook cover. Soft
+      gradient backdrop flowing from blossom pink (#F04878) at the top through warm peach into a fresh
+      leaf green (#84CC54) meadow glow at the bottom, with a marigold orange (#F09C18) sun disc softly
+      glowing in the upper right. A charming miniature 2.5D matte-clay diorama floats in the lower-middle:
+      a small university campus building beside a cosy apartment window with potted plants, a steaming
+      bowl of stew on a tiny wooden table, a closed laptop, a travel suitcase, and a cinema ticket stub
+      shape, all with soft rounded forms and warm top-left daylight. No people. Leave clean open breathing
+      room in the upper third. Completely blank surfaces everywhere.
+  batch_b3_shared:
+  - slot_key: b3-web-laptop-desk
+    width: 1024
+    height: 768
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A tidy student desk by a sunny window with an open laptop whose screen glows as a completely blank
+      soft white panel, a ceramic mug with a blossom pink glaze, a closed notebook and a small potted
+      plant, viewed at a gentle three-quarter angle. No people.
+  - slot_key: b3-web-phone-app
+    width: 768
+    height: 768
+    max_kb: 110
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A hand holding a modern smartphone whose screen is a completely blank soft cream panel with rounded
+      corners, against a blurred warm cafe background with soft bokeh. Only the hand is visible, no face.
+  - slot_key: b3-bank-card-payment
+    width: 1024
+    height: 768
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      Close view of a shop checkout counter: a hand holds a plain rounded-corner bank card with only a
+      small gold chip and no markings, pressing the card flat against the top of a small handheld card
+      terminal whose display is a completely blank panel; a paper shopping bag and a few vegetables beside
+      it, warm store light. The card and the terminal touch and are the clear focus. Only the hand is
+      visible, no face.
+  - slot_key: b3-bank-phone-banking
+    width: 768
+    height: 768
+    max_kb: 110
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A smartphone lying on a wooden table beside a plain bank card without markings and a small potted
+      succulent; the phone screen is a completely blank soft green panel. Overhead three-quarter view,
+      no people.
+  - slot_key: b3-food-market-basket
+    width: 1024
+    height: 768
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A woven shopping basket filled with fresh Korean groceries: napa cabbage, green onions, red peppers,
+      a tray of eggs and a bunch of apples, resting on a market stall with soft daylight. No people, plain
+      stall without banners.
+  - slot_key: b3-food-spilled-soup
+    width: 1024
+    height: 768
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A small dining table in a casual Korean restaurant where a bowl of red stew has tipped and spilled
+      across the table, a spoon and steel chopsticks beside it, napkins nearby; gentle comic mood. No
+      people.
+  - slot_key: b3-food-table-setting
+    width: 1024
+    height: 768
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A neat traditional Korean family dining table set for a meal: rice bowls, a shared stew pot, several
+      small side-dish plates, long spoons and steel chopsticks placed beside each bowl, viewed from a
+      gentle high angle in warm home light. No people.
+  - slot_key: b3-people-counsellor
+    width: 1024
+    height: 768
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A calm counselling room scene: a kind woman counsellor in her early forties with shoulder-length
+      dark brown hair, a smooth unlined face with no forehead or eye wrinkles and a youthful mature look listens attentively to a young man student in a plain
+      grey hoodie, not any cast outfit, seated across a low table with two cups of tea, soft daylight through sheer curtains. Generic unnamed people,
+      gentle expressions. The scene fills the whole image edge to edge, no white brush edge, no inset frame,
+      no paper margin.
+  - slot_key: b3-people-actor
+    width: 768
+    height: 768
+    max_kb: 110
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A generic young male film actor in a charcoal suit standing on a red carpet with soft blurred stage
+      lights behind him, smiling and waving. Fictional, non-identifiable figure. Full-bleed scene filling
+      the whole image edge to edge, no inset frame, no rounded border, no paper margin.
+  - slot_key: b3-people-actress
+    width: 768
+    height: 768
+    max_kb: 110
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A generic young female film actress in an elegant marigold orange dress standing on a red carpet
+      with soft blurred stage lights behind her, smiling. Fictional, non-identifiable figure. Full-bleed
+      scene filling the whole image edge to edge, no inset frame, no rounded border, no paper margin.
+  - slot_key: b3-move-apartment-hallway
+    width: 1024
+    height: 768
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A bright apartment building hallway with a row of identical doors, a few stacked moving boxes and
+      a potted plant near one door, one matching pair of plain white sneakers neatly placed side by side
+      by a doormat, soft daylight from a window at the end. No people, completely blank door plates.

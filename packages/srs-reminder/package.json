@@ -1,0 +1,25 @@
+{
+  "name": "@memox/srs-reminder",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Review reminder engine shared by the web/native app and the srs-reminders Edge Function: plain TypeScript, time zone passed explicitly; wall-clock and DST arithmetic by @date-fns/tz.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint --deny-warnings",
+    "test": "vitest run",
+    "check": "pnpm typecheck && pnpm lint && pnpm test"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "oxlint": "^1.89.0",
+    "typescript": "~7.0.2",
+    "vitest": "^5.1.0"
+  },
+  "dependencies": {
+    "@date-fns/tz": "1.5.0"
+  }
+}

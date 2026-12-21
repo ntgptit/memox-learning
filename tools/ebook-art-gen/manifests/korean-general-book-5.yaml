@@ -1,0 +1,295 @@
+book_id: korean-general-book-5
+style_bible: ../style-bible-book-5.md
+cast:
+  cast-student-f:
+    name: Lan
+    role: Vietnamese female student in Korea (age 22)
+    visual_dna: >-
+      Age 22 Vietnamese young adult woman, a university student with clearly adult facial structure and
+      adult body proportions, slender neck, oval face with high rounded cheekbones, bright almond
+      double-eyelid eyes, small straight nose, warm light-tan skin tone, long straight black hair in a low
+      ponytail, no glasses, wearing a soft lavender (#B38DCA) cardigan over a white tee. Never childlike,
+      never a school uniform.
+  cast-student-m:
+    name: Seojun
+    role: Korean male university student (age 23)
+    visual_dna: >-
+      Age 23 Korean young adult man with clearly adult facial structure and adult proportions, lean long
+      face with a defined jaw, monolid eyes, narrow straight nose, straight brows, fair skin tone, short black
+      hair with a soft fringe swept to one side, no glasses, wearing an aqua teal (#8ED0D8) hoodie with a
+      plain grey backpack. Never childlike.
+  cast-volunteer:
+    name: Hyunwoo
+    role: Korean male volunteer (age 26)
+    visual_dna: >-
+      Age 26 Korean man with adult proportions, square face with a broad open grin, crescent eyes, wide
+      straight nose, thick brows, sun-warmed beige skin tone, short spiky black hair, no glasses, wearing a
+      plain lime green (#AFD45C) volunteer vest over a white tee and cotton work gloves.
+  cast-office-f:
+    name: Eunji
+    role: Korean female office worker and presenter (age 33)
+    visual_dna: >-
+      Age 33 Korean woman with a smooth adult face, heart-shaped face, gentle double-lid eyes, slim nose with
+      a rounded tip, light beige skin tone, shoulder-length straight black hair with a centre part, thin
+      silver rectangular glasses, wearing a deep violet (#733FA2) blazer over a cream blouse.
+  cast-office-m:
+    name: Taeho
+    role: Korean male office worker (age 36)
+    visual_dna: >-
+      Age 36 Korean man with a smooth adult face, wide rectangular face with a faint stubble shadow, narrow
+      monolid eyes, high nose bridge, low straight brows, medium beige skin tone, short black side-parted
+      hair, no glasses, wearing a charcoal suit, a light-blue shirt and an olive (#93A925) tie.
+  cast-reporter:
+    name: Sora
+    role: Korean female TV reporter and host (age 35)
+    visual_dna: >-
+      Age 35 Korean woman with clearly East Asian Korean features and a smooth adult face, long oval face with
+      a pointed chin, narrow dark-brown double-lid eyes, straight nose, defined lips, fair warm skin tone, chin-length dark-brown bob tucked behind the
+      ears, no glasses, wearing a steel blue (#6DA9C5) jacket over a white top and holding a plain handheld
+      microphone.
+  cast-counselor:
+    name: Mihee
+    role: Korean female academic counsellor (age 45)
+    visual_dna: >-
+      Age 45 Korean woman with a mature but smooth face showing only fine smile lines, no forehead wrinkles,
+      round-oval face with soft cheeks, kind hooded eyes, rounded nose, light beige skin tone, wavy
+      shoulder-length brown hair with no grey, thin brown-rimmed glasses, wearing a lime green (#AFD45C) knit
+      top with a cream cardigan. Not elderly.
+  cast-elder-f:
+    name: Oksun
+    role: Korean female elder, a grandmother (age 72)
+    visual_dna: >-
+      Age 72 Korean grandmother with an authentic elderly face, round face with natural wrinkles and laugh
+      lines, gentle narrow eyes, broad soft nose, warm beige skin tone, short permed grey hair, no glasses,
+      wearing a soft lavender (#B38DCA) quilted vest over a cream blouse.
+  cast-elder-m:
+    name: Deoksu
+    role: Korean male elder, a grandfather (age 75)
+    visual_dna: >-
+      Age 75 Korean grandfather with an authentic elderly face, long lean face with deep forehead lines,
+      narrow eyes, high nose bridge, thin white moustache, tanned skin tone, short thinning white hair,
+      gold-rimmed reading glasses, wearing an olive (#93A925) cardigan over a white shirt and charcoal
+      trousers.
+batches:
+  batch_b5_anchor:
+  - slot_key: b5-cast-master-sheet-a
+    width: 1536
+    height: 1024
+    max_kb: 240
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-student-f
+    - cast-student-m
+    - cast-volunteer
+    - cast-office-f
+    - cast-office-m
+    pages_reused: []
+    prompt: >-
+      Clean studio character reference sheet showing five small chest-up bust portraits in two rows, three
+      on the top row and two centred on the bottom row, the whole group occupying only the middle 75 percent
+      of the width and height and surrounded by a wide plain ivory border, so that no head, hair or shoulder
+      touches any edge; each portrait fully inside the frame, nothing cropped, on a seamless warm ivory studio
+      paper backdrop (#FFFDF9). Top row left to right: Lan (age 22 Vietnamese woman, low ponytail, lavender
+      cardigan), Seojun (age 23 Korean man, lean long face, swept fringe, teal hoodie), Hyunwoo (age 26 Korean
+      man, square face, spiky hair, lime green vest); bottom row left to right: Eunji (age 33 Korean woman,
+      centre-parted straight hair, silver glasses, violet blazer), Taeho (age 36 Korean man, wide face, faint
+      stubble, charcoal suit, olive tie). CRITICAL: every character MUST have an unmistakably different face
+      shape, eye shape, nose, brow, skin undertone and age, zero cloned faces, unified only by the warm matte
+      clay-vinyl 2.5D medium and soft top-left daylight, zero borders, zero dividers, and no nameplates
+      anywhere.
+  - slot_key: b5-cast-master-sheet-b
+    width: 1536
+    height: 1024
+    max_kb: 240
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-reporter
+    - cast-counselor
+    - cast-elder-f
+    - cast-elder-m
+    pages_reused: []
+    prompt: >-
+      Clean studio character reference sheet showing four small chest-up bust portraits in a two by two grid,
+      the whole group occupying only the middle 55 percent of the width and the middle 80 percent of the
+      height, surrounded by a wide plain ivory border on the left and right, so that no head, hair or shoulder touches any edge;
+      each portrait fully inside the frame, nothing cropped, on a seamless warm ivory studio paper backdrop
+      (#FFFDF9). Top row left to right, then bottom row left to right: Sora (age 35 Korean woman with East
+      Asian features, smooth face, dark-brown bob, steel blue jacket),
+      Mihee (age 45 Korean woman, smooth mature face, wavy brown hair, brown-rimmed glasses, lime green top),
+      Oksun (age 72 Korean grandmother, wrinkles, short permed grey hair, lavender quilted vest), Deoksu (age
+      75 Korean grandfather, lean lined face, thinning white hair, white moustache, gold-rimmed glasses, olive
+      cardigan). CRITICAL: every character MUST have an unmistakably different face shape, eye shape, nose,
+      brow, skin undertone and age, zero cloned faces, unified only by the warm matte clay-vinyl 2.5D medium
+      and soft top-left daylight, zero borders, zero dividers, and no nameplates anywhere.
+  batch_b5_cast_a:
+  - slot_key: b5-cast-student-f
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-student-f
+    pages_reused: []
+    prompt: &portrait >-
+      Centered chest-up three-quarter bust portrait smiling warmly toward the viewer on a clean seamless warm
+      ivory studio backdrop (#FFFDF9), soft studio daylight from top-left, no props. Medium framing with the
+      whole head, both shoulders and upper chest visible, the figure occupying the central 60 percent of the
+      width, clear empty space above the hair and on both sides.
+  - slot_key: b5-cast-student-m
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-student-m
+    pages_reused: []
+    prompt: *portrait
+  - slot_key: b5-cast-volunteer
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-volunteer
+    pages_reused: []
+    prompt: *portrait
+  - slot_key: b5-cast-office-f
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-office-f
+    pages_reused: []
+    prompt: *portrait
+  - slot_key: b5-cast-office-m
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-office-m
+    pages_reused: []
+    prompt: *portrait
+  batch_b5_cast_b:
+  - slot_key: b5-cast-reporter
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-reporter
+    pages_reused: []
+    prompt: *portrait
+  - slot_key: b5-cast-counselor
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-counselor
+    pages_reused: []
+    prompt: *portrait
+  - slot_key: b5-cast-elder-f
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-elder-f
+    pages_reused: []
+    prompt: *portrait
+  - slot_key: b5-cast-elder-m
+    width: 512
+    height: 512
+    max_kb: 90
+    transparent: false
+    status: ready
+    cast_refs:
+    - cast-elder-m
+    pages_reused: []
+    prompt: *portrait
+  batch_b5_cover:
+  - slot_key: b5-cover-book-5
+    width: 600
+    height: 840
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      Upright portrait editorial illustration for an advanced Korean language textbook cover. Soft gradient
+      backdrop flowing from soft lavender (#B38DCA) at the top through pale aqua teal (#8ED0D8) into a lime
+      green (#AFD45C) glow at the bottom, with a small deep violet (#733FA2) paper kite drifting in the upper
+      right. A charming miniature 2.5D matte-clay diorama floats in the lower-middle: a modern city skyline
+      with a slender tower beside a traditional Korean house with a curved tiled roof, a small blank folded
+      newspaper, a vintage radio, a pair of hiking boots and a tiny suitcase, all with soft rounded forms and
+      warm top-left daylight. No people. Leave clean open breathing room in the upper third. Completely blank
+      surfaces everywhere.
+  batch_b5_shared:
+  - slot_key: b5-shared-hanok
+    width: 1024
+    height: 768
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A traditional Korean house with a curved grey tiled roof, wooden pillars, paper-screen doors and a
+      raised wooden floor veranda around a clean stone courtyard, a pine tree and a few clay jars, soft
+      daylight and blue sky. No people, no hanging plaques. Full-frame scene running off all four edges, not a
+      diorama, no cream backdrop, no inset frame.
+  - slot_key: b5-shared-psa-poster
+    width: 768
+    height: 1024
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      Upright public-service campaign illustration: the two hands of one adult, both with the same light-tan
+      skin tone and matching sleeves, gently cupping a small green Earth with a
+      fresh seedling growing from it, soft lavender and aqua sky gradient behind, a few clay leaves floating
+      around, calm hopeful mood, with a large plain open area in the lower third left completely
+      empty. Only hands visible, no face. Full-frame image, no inset frame.
+  - slot_key: b5-shared-first-birthday
+    width: 1024
+    height: 768
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A Korean first-birthday celebration: a one-year-old baby in a small colourful hanbok and a traditional
+      embroidered cap sits on a cushion behind a low table piled with rice cakes and fruit, about to reach for
+      one of several objects laid out in front (a spool of thread, a pencil, a small coin pouch), the Korean
+      parents about 33 years old with smooth adult faces kneeling on each side and smiling, a plain folding
+      screen behind. Generic unnamed family, no cast outfits. Full-frame scene running off all four edges, no
+      inset frame.
+  - slot_key: b5-shared-campus
+    width: 1024
+    height: 768
+    max_kb: 140
+    transparent: false
+    status: ready
+    cast_refs: []
+    pages_reused: []
+    prompt: >-
+      A sunny Korean university campus: a red-brick lecture hall and a modern glass library around a green
+      lawn, tree-lined paths, a few small distant students in casual clothes walking with backpacks, benches
+      and spring trees. Generic distant people with no visible faces, no cast outfits, no banners. Full-frame
+      scene running off all four edges, no inset frame.

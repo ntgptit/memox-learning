@@ -1,0 +1,1586 @@
+# StudyBloom implementation WBS. Schema and conventions: README.md.
+schema_version: 1
+capability: WBS-LANG
+packages:
+- id: WBS-LANG-DBC-P01
+  title: Server schema the language feature relies on
+  description: Record that the approved schema already holds everything language pairs need (catalogue seed, deck language
+    columns); no server change.
+  features: [FEAT-LANGUAGE-PAIRS]
+- id: WBS-LANG-DBL-P01
+  title: Language SQL statements and LanguageQueries
+  description: Read statements over the local catalogue tables and the pair derivation over root decks, loaded once through
+    SqlAssets and compiled against the real schema.
+  features: [FEAT-LANGUAGE-PAIRS]
+- id: WBS-LANG-DOM-P01
+  title: Language and language-pair domain
+  description: Language and pair value objects, chooser rules, current-pair resolution, direction policy, the add-pair decision
+    table and the ports to other capabilities.
+  features: [FEAT-LANGUAGE-PAIRS]
+- id: WBS-LANG-DATA-P01
+  title: Language repositories and device preferences
+  description: Catalogue repository, pair repository (pairs from root decks, current pair and direction) and the native-language
+    preference.
+  features: [FEAT-LANGUAGE-PAIRS]
+- id: WBS-LANG-UI-P01
+  title: Language chooser
+  description: The searchable language list opened in native, learning or plain language mode by the add-pair screen and the
+    first-run flow.
+  features: [FEAT-LANGUAGE-PAIRS]
+- id: WBS-LANG-UI-P02
+  title: Add-pair screen and its outcome dialogs
+  description: The full-screen add-language-pair flow, its row indicators, the check order on Add and every outcome (exists,
+    create deck, predefined decks, limit, speech hints).
+  features: [FEAT-LANGUAGE-PAIRS]
+- id: WBS-LANG-UI-P03
+  title: Current pair switcher and direction
+  description: The pair labels with their popup list, the swap-direction button and the deck-screen direction label.
+  features: [FEAT-LANGUAGE-PAIRS]
+- id: WBS-LANG-UI-P04
+  title: Language information and app-shell entry points
+  description: The delete-pair information dialog and the Add language / Delete language actions the app shell places.
+  features: [FEAT-LANGUAGE-PAIRS]
+- id: WBS-LANG-UI-P05
+  title: First-run language choice
+  description: The first-run screen that chooses the native and learning languages, saves the current pair and gates the home
+    route.
+  features: [FEAT-LANGUAGE-PAIRS]
+- id: WBS-LANG-INT-P01
+  title: Language wiring through the composition root
+  description: Expose the pair and catalogue contracts to other features, bind this feature's ports, and make a pair current
+    once its first root deck exists.
+  features: [FEAT-LANGUAGE-PAIRS]
+- id: WBS-LANG-QA-P01
+  title: Language pair acceptance and regression
+  description: ARP acceptance cases mapped to StudyBloom tests, plus the current-pair and direction regression suite and catalogue
+    parity.
+  features: [FEAT-LANGUAGE-PAIRS]
+tasks:
+- id: WBS-LANG-DBC-001
+  package: WBS-LANG-DBC-P01
+  title: Record the server tables and seed language pairs rely on
+  description: Language pairs need no server work. The languages catalogue (138 rows, sort_group 1000 = not selectable, kind
+    language/topic/pseudo, text_direction) is seeded by migration 20261101000100 from tools/catalog/the project script; decks.first_language_id
+    and decks.second_language_id (FK to languages, a sub-deck may differ from its parent, owner decision 3) carry every pair.
+    There is deliberately no pair table (BR-LANG-009) and the current pair is a device preference. This task records that
+    reuse so no implementer adds a pair table or a server-side current pair.
+  workstream: DB_CLOUD
+  features: [FEAT-LANGUAGE-PAIRS]
+  trace:
+    rules: [BR-LANG-001, BR-LANG-009, BR-LANG-011]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: The language capability's server dependencies are named and nothing new is added to the schema.
+  scope:
+    in:
+    - languages and language_genders catalogue seed
+    - decks first/second language columns and their foreign keys
+    - Absence of a pair table and of a server current pair
+    out: [Any schema change, Local catalogue tables (WBS-FND-DBL-002), Deck writes (WBS-DECK-DATA-001)]
+  deliverables: [This REUSE_EXISTING record with evidence]
+  reuse:
+  - supabase/migrations/20261101000000_baseline_schema.sql
+  - supabase/migrations/20261101000100_the project script
+  depends_on: [WBS-FND-DBC-001, WBS-FND-DBC-002]
+  parallel: {eligible: true, note: Read-only record.}
+  priority: P2
+  complexity: XS
+  acceptance:
+  - The data model lists languages with 138 rows and decks with both language columns.
+  - No task of this capability adds a migration.
+  test_scenarios:
+  - kind: positive
+    scenario: bash supabase/tests/run_the project script prints ok for the deck insert with two catalogue languages.
+  - kind: negative
+    scenario: A deck insert with a language id outside the catalogue is refused by the foreign key.
+  status: NOT_STARTED
+- id: WBS-LANG-DBL-001
+  package: WBS-LANG-DBL-P01
+  title: Catalogue read statements and LanguageQueries
+  description: 'The local catalogue tables (languages, genders, language_genders, parts_of_speech) are created and filled
+    by the catalog feature of PR #30 (WBS-FND-DBL-002), which only writes them. The language feature needs read statements:
+    every language row, the genders a language offers and the parts of speech, as one .sql asset per statement under apps/web/src/features/languages/data
+    with numbered parameters, and a LanguageQueries class loaded once through SqlAssets. The card editor''s gender and part-of-speech
+    pickers read the same catalogue through the repository of WBS-LANG-DATA-001 (BR-LANG-027).'
+  workstream: DB_LOCAL
+  features: [FEAT-LANGUAGE-PAIRS]
+  trace:
+    rules: [BR-LANG-001, BR-LANG-027, BR-LANG-028]
+    tests: [TC-LANG-035, TC-LANG-045]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: Catalogue rows are readable through fixed, compiled statements in the languages feature.
+  scope:
+    in:
+    - select_languages.sql (every row with code, iso codes, names, locale, sort_group, importance, text_direction, kind)
+    - select_language_genders.sql (?1 language id) and select_genders.sql
+    - select_parts_of_speech.sql
+    - LanguageQueries with loadLanguageQueries(SqlAssets)
+    - Asset folder declared under bundled assets
+    out:
+    - Creating or upserting catalogue rows (WBS-FND-DBL-002)
+    - Filtering and sorting for the chooser (WBS-LANG-DOM-002)
+  deliverables:
+  - Four .sql assets
+  - language-queries.ts
+  - Statement tests on the real schema with the catalogue loaded
+  files:
+  - apps/web/src/features/languages/data/sql/select-languages.sql
+  - apps/web/src/features/languages/data/sql/select-genders.sql
+  - apps/web/src/features/languages/data/sql/select-language-genders.sql
+  - apps/web/src/features/languages/data/sql/select-parts-of-speech.sql
+  - apps/web/src/features/languages/data/language-queries.ts
+  - apps/web/src/features/languages/data/language-queries.test.ts
+  touches: [apps/web/package.json]
+  reuse:
+  - SqlAssets (apps/web/src/infrastructure/powersync/sql-statement.ts)
+  - CatalogQueries pattern of PR 30
+  - apps/web/tests/sqlite-test-database.ts
+  depends_on: [WBS-FND-DBL-002]
+  parallel:
+    eligible: false
+    note: Adds an asset folder to package.json; serialize with other asset-folder additions.
+  priority: P0
+  complexity: S
+  acceptance:
+  - Every statement is loaded from an asset and executed against a database where catalog setup ran.
+  - select_languages returns 138 rows; ids 146, 148 and 10000 carry sort_group 1000.
+  - select_language_genders for NLD returns 8 genders without common_plural.
+  test_scenarios:
+  - {kind: positive, scenario: 'select_language_genders(?1 = RUS id) returns m f n pl mpl fpl npl.'}
+  - {kind: negative, scenario: select_language_genders for ENG returns no rows.}
+  - {kind: edge, scenario: The pseudo row UNKNOWN is returned with kind pseudo and null iso codes.}
+  status: PARTIAL
+  notes: 'Progress 2026-11-04: Catalogue statements exist and compile; no LanguageQueries, no 138-row/sort_group/NLD genders
+    tests, unwired.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/languages/data/statements.ts
+    note: languages, genders, parts of speech statements
+  - {kind: file, ref: apps/web/src/infrastructure/powersync/packaged-sql.contract.test.ts, note: compile only}
+- id: WBS-LANG-DBL-002
+  package: WBS-LANG-DBL-P01
+  title: Pair derivation statements over root decks
+  description: The language pairs a user has are the (first_language_id, second_language_id) of root decks (parent_id is null),
+    hidden decks included, in order of first appearance (BR-LANG-009). Write the statement that lists them ordered by the
+    earliest root deck (created_at, then id) without normalising, so a reversed root deck is still visible, plus a count of
+    root decks for a pair used by the delete-information text. PowerSync re-runs them in a watch when decks change, which
+    replaces Lexilize's onResume re-resolution (BR-LANG-025).
+  workstream: DB_LOCAL
+  features: [FEAT-LANGUAGE-PAIRS]
+  trace:
+    usecases: [UC-LANG-RESOLVE-CURRENT]
+    rules: [BR-LANG-009, BR-LANG-033]
+    tests: [TC-LANG-047, TC-LANG-052]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: The stored pairs of root decks are read reactively by fixed statements in deck-list order of first appearance.
+  scope:
+    in:
+    - select_root_deck_language_pairs.sql (raw stored order, distinct by ordered pair, first appearance)
+    - count_root_decks_by_language_pair.sql (?1 lower id ?2 higher id, order-insensitive)
+    out:
+    - Normalising and de-duplicating by displayed order (WBS-LANG-DOM-003)
+    - Deck writes (WBS-DECK-DBL-001)
+  deliverables: [Two .sql assets registered in LanguageQueries, Tests on the real schema]
+  files:
+  - apps/web/src/features/languages/data/sql/select-root-deck-language-pairs.sql
+  - apps/web/src/features/languages/data/sql/count-root-decks-by-language-pair.sql
+  - apps/web/src/features/languages/data/language-pair-queries.test.ts
+  touches: [apps/web/src/features/languages/data/language-queries.ts]
+  reuse: [deck-table.ts declaration (foundation), apps/web/tests/sqlite-test-database.ts]
+  depends_on: [WBS-FND-DBL-001, WBS-LANG-DBL-001]
+  soft_depends_on: [WBS-FND-DBL-005]
+  parallel: {eligible: true, note: New assets; edits LanguageQueries after WBS-LANG-DBL-001.}
+  priority: P0
+  complexity: S
+  acceptance:
+  - Sub-decks never contribute a pair; a hidden root deck does.
+  - A root deck stored (FRE, ENG) and one stored (ENG, FRE) give two raw rows in first-appearance order.
+  test_scenarios:
+  - kind: positive
+    scenario: Root decks ENG-FRE then ENG-DEU then a second ENG-FRE return two rows in that order.
+  - {kind: negative, scenario: A sub-deck with pair ITA-SPA under an ENG-FRE root adds no ITA-SPA row.}
+  - kind: edge
+    scenario: Deleting the only root deck of a pair makes that pair disappear from the watch result.
+  status: PARTIAL
+  notes: 'Progress 2026-11-04: Pair derivation statements exist; no behavioural tests (sub-decks, hidden roots, ordering),
+    unwired.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/languages/data/statements.ts
+    note: selectRootDeckLanguagePairs, countRootDecksByLanguagePair
+  - {kind: file, ref: apps/web/src/infrastructure/powersync/packaged-sql.contract.test.ts, note: compile only}
+- id: WBS-LANG-DOM-001
+  package: WBS-LANG-DOM-P01
+  title: Language and language-pair domain model
+  description: Pure-TypeScript value objects every capability uses for languages and pairs. Language (id, code, iso codes,
+    English and native names, locale, sort group, importance, text direction, kind) with the selectability predicates (selectable
+    for learning = sort_group below 1000 and id >= 0, i.e. real languages plus topics; selectable as a native language = real
+    languages only, BR-LANG-002), the topic/explanation flags (BR-LANG-028, CHEMISTRY not a topic for the inversion predicate,
+    as in Lexilize) and the equivalence groups (ZHO_TRAD/ZHO_SIMP, JPN_KANJI/JPN_KANA, BR-LANG-029). LanguagePair holds the
+    normalised lower and higher ids plus a direction flag, with the displayed first and second language, order-insensitive
+    containment (containsBoth), order-sensitive equality of the displayed slots (BR-LANG-008), and the same-language rule
+    that turns (X, X) into (X, EXPL) while keeping the raw choice (BR-LANG-007). This is the anchor other capabilities depend
+    on (decks, study, statistics, audio).
+  workstream: DOMAIN
+  features: [FEAT-LANGUAGE-PAIRS]
+  trace:
+    usecases: [UC-LANG-CHOOSE-NATIVE, UC-LANG-CHOOSE-LEARNING]
+    rules: [BR-LANG-001, BR-LANG-002, BR-LANG-007, BR-LANG-008, BR-LANG-019, BR-LANG-028, BR-LANG-029]
+    tests: [TC-LANG-032, TC-LANG-042, TC-LANG-043]
+    questions: [FEAT-LANGUAGE-PAIRS/Q5]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: Languages and pairs are immutable, value-equal domain objects whose rules are pinned by unit tests citing BR
+    ids.
+  scope:
+    in:
+    - Language, LanguageId, LanguageKind (language, topic, pseudo), LanguageTextDirection
+    - Selectability predicates and the explanation pseudo-language EXPL (10000)
+    - LanguagePair normalisation (ofChoice sorts and sets direction = first id > second id), displayed slots, contains, containsBoth
+      and otherSide
+    - Equivalence groups and the 3-letter code lookup with alias groups used to default the native language from the device
+      locale
+    out:
+    - Which languages a chooser mode lists (WBS-LANG-DOM-002)
+    - How the direction is persisted (WBS-LANG-DOM-004)
+    - Keyboard choice per language (FEAT-GAME-TYPEIT, FEAT-WORD-EDIT, Q6)
+  deliverables: [language.ts and language-pair.ts in apps/web/src/features/languages/domain, Unit tests]
+  files:
+  - apps/web/src/features/languages/domain/language.ts
+  - apps/web/src/features/languages/domain/language-pair.ts
+  - apps/web/src/features/languages/domain/language-lookup.ts
+  - apps/web/src/features/languages/domain/language.test.ts
+  - apps/web/src/features/languages/domain/language-pair.test.ts
+  - apps/web/src/features/languages/domain/language-lookup.test.ts
+  contracts:
+  - LanguagePair.ofChoice(a, b) sorts by id and sets direction = a.id > b.id; LanguagePair.normalised(lower, higher, direction)
+  - pair.first / pair.second are the displayed languages (direction applied); pair.lower / pair.higher are the stored order
+  - pair.containsBoth(other) is order-insensitive and treats equivalent languages as contained
+  reuse: [TypeScript value equality by hand or immutable helpers (installed) when it pays off]
+  depends_on: []
+  parallel: {eligible: true, note: Pure TypeScript, no shared file.: null}
+  priority: P0
+  complexity: M
+  acceptance:
+  - ofChoice(DEU, ENG) is [ENG, DEU] with direction true; ofChoice(ENG, DEU) has direction false (BR-LANG-008).
+  - Choosing ENG for both sides yields (ENG, EXPL) and the raw learning choice is kept (BR-LANG-007).
+  - Selectable-for-learning count over the 138-row catalogue is 134 and native-selectable is 125 (BR-LANG-002).
+  - lookup('zho') is ZHO_TRAD, lookup('jpn') is JPN_KANJI, lookup('xxx') is UNKNOWN (BR-LANG-029).
+  test_scenarios:
+  - kind: positive
+    scenario: A pair (ENG, MEDICINE) reports hasTopicSide true; (ENG, CHEMISTRY) reports false (BR-LANG-028).
+  - {kind: negative, scenario: An unknown language id maps to UNKNOWN and is never selectable.}
+  - {kind: edge, scenario: '(ZHO_SIMP, ENG) contains ZHO_TRAD through the equivalence group.'}
+  status: PARTIAL
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/catalogue/domain/deck-list.ts", note: "pairKey,languagePairLabel,decksOfPair"}
+  - {kind: test, ref: "apps/web/src/features/catalogue/domain/deck-list.test.ts", note: "keeps the roots stored with exactly that pair and everything below them, whatever the sub-deck languages [PASSED]"}
+  - {kind: doc, ref: docs/implementation/wbs/audit-gaps.md, note: "Audit 2026-11-06: Only an ordered-pair helper set exists (pairKey, languagePairLabel, decksOfPair; (EN,VI) and (VI,EN) are different pairs); no Language/LanguagePair objects, no ofChoice/direction rule, no EXPL handling, no selectable-count rules."}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+  notes: Native names and English names come from the catalogue rows and are data, not message strings; only UI chrome goes
+    to message catalogue. LanguageChoice.defaultFor(native) holds the default learning rule (ENG, or SPA for an ENG native)
+    that the intro defaults and the add-pair dialog (WBS-LANG-DOM-005) share.
+- id: WBS-LANG-DOM-002
+  package: WBS-LANG-DOM-P01
+  title: Language chooser rules and pair labels
+  description: The chooser lists different languages per mode (native and plain language modes list real languages; learning
+    mode adds the topics and carries a predefined-decks flag and a speech-supported flag per row, BR-LANG-003), sorts by sort
+    group with 0 last then by native name (BR-LANG-004) and filters by a trimmed, case-insensitive prefix on the English or
+    native name with no debounce and no message for an empty result (BR-LANG-005). The pair label rule (native name in the
+    full form, upper-case 2-letter code in the short form, the other language plus a small marker for an explanation pair,
+    BR-LANG-026) is also a pure function here so the switcher, add-pair and first-run screens agree.
+  workstream: DOMAIN
+  features: [FEAT-LANGUAGE-PAIRS]
+  trace:
+    usecases: [UC-LANG-CHOOSER-LIST]
+    rules: [BR-LANG-003, BR-LANG-004, BR-LANG-005, BR-LANG-026]
+    tests: [TC-LANG-006, TC-LANG-007, TC-LANG-008, TC-LANG-009, TC-LANG-034]
+  objective: Chooser content, order, search and pair labels are pure functions with tests citing their BR ids.
+  scope:
+    in:
+    - LanguageSelectionMode (native, learning, language)
+    - chooserEntries(mode, languages, flags)
+    - filterByPrefix(query)
+    - PairLabel full and short forms with the explanation marker
+    out: ['Flag images (Lexilize drawables, no StudyBloom asset)', Rendering (WBS-LANG-UI-002)]
+  deliverables: [language-chooser-rules.ts, pair-label.ts, Unit tests]
+  files:
+  - apps/web/src/features/languages/domain/language-chooser-rules.ts
+  - apps/web/src/features/languages/domain/pair-label.ts
+  - apps/web/src/features/languages/domain/language-chooser-rules.test.ts
+  - apps/web/src/features/languages/domain/pair-label.test.ts
+  depends_on: [WBS-LANG-DOM-001]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance:
+  - Learning mode lists 134 entries, native and language modes 125 (TC-LANG-006..008).
+  - Query ' po' keeps Polish and Portuguese; an empty query restores the full list (TC-LANG-009).
+  - The short label of (ENG, CHESS) keeps the raw code with its underscore (TC-LANG-034).
+  test_scenarios:
+  - kind: positive
+    scenario: Sorting puts every sort_group 0 language after the ordered ones, ties by native name.
+  - {kind: negative, scenario: A query matching only the middle of a name returns nothing.}
+  - kind: edge
+    scenario: The full label of (EXPL, SPA) is Spanish's native name with the explanation marker.
+  status: NOT_STARTED
+  notes: String compareTo order of native names is reproduced as code-unit order, not locale collation; say so in the test
+    name.
+- id: WBS-LANG-DOM-003
+  package: WBS-LANG-DOM-P01
+  title: Current pair resolution, self-heal and the pair set
+  description: 'Given the stored preference (lower id, higher id, direction; absent keys mean not chosen) and the raw pairs
+    of root decks, resolve the current pair exactly as Lexilize does - defaults ENG and FRE when absent, keep the stored pair
+    when some root deck contains both its languages, otherwise the first pair in first-appearance order replaces it and must
+    be saved (self-heal, BR-LANG-012); empty deck set returns the stored or default pair unsaved with an empty-data state.
+    Also: de-duplicate the pair list by displayed order for the switcher (a reversed pair stays its own row, BR-LANG-009,
+    TC-LANG-047) while marking the LAST matching row current (BR-LANG-023, TC-LANG-047), the first-run gate (both language
+    keys present, BR-LANG-013) and the switch no-op when the chosen pair equals the current one. The function returns a resolution
+    value with a needsSave flag; persisting it is the repository''s job, never a hook build.'
+  workstream: DOMAIN
+  features: [FEAT-LANGUAGE-PAIRS]
+  trace:
+    usecases: [UC-LANG-RESOLVE-CURRENT]
+    rules: [BR-LANG-009, BR-LANG-011, BR-LANG-012, BR-LANG-013, BR-LANG-023, BR-LANG-033]
+    tests: [TC-LANG-027, TC-LANG-028, TC-LANG-029, TC-LANG-047, TC-LANG-048]
+  objective: Current-pair resolution is a pure function whose healing and empty-data outcomes match the ARP tests.
+  scope:
+    in:
+    - StoredPairPreference value
+    - resolveCurrentPair(stored, rootPairs) returning CurrentPairResolution (pair, needsSave, isEmpty)
+    - switcherEntries(rootPairs, current)
+    - hasRequiredLanguages(stored)
+    out: [Reading or writing preferences (WBS-LANG-DATA-002), Direction policy on write (WBS-LANG-DOM-004)]
+  deliverables: [current-pair-resolution.ts, Unit tests]
+  files:
+  - apps/web/src/features/languages/domain/current-pair-resolution.ts
+  - apps/web/src/features/languages/domain/current-pair-resolution.test.ts
+  depends_on: [WBS-LANG-DOM-001]
+  parallel: {eligible: true}
+  priority: P0
+  complexity: M
+  acceptance:
+  - Stored FRE-ITA with no FRE-ITA root deck and a first root pair ENG-DEU resolves to ENG-DEU with needsSave (TC-LANG-028).
+  - Empty preferences and one ENG-DEU deck resolve to ENG-DEU and needsSave (TC-LANG-027).
+  - No root deck at all returns the stored or default pair, isEmpty true, needsSave false (TC-LANG-029).
+  test_scenarios:
+  - kind: positive
+    scenario: Stored ENG-FRE with root decks ENG-FRE and ENG-DEU keeps ENG-FRE unsaved.
+  - {kind: negative, scenario: Choosing the current pair again in the switcher yields no change.}
+  - kind: edge
+    scenario: Root decks [ENG-FRE, FRE-ENG reversed, ENG-DEU] mark the reversed row as current (last match, TC-LANG-047).
+  status: NOT_STARTED
+- id: WBS-LANG-DOM-004
+  package: WBS-LANG-DOM-P01
+  title: Display direction persistence policy
+  description: Lexilize keeps ONE global direction flag applied to every deck's pair (BR-LANG-030), and its write path normalises
+    the pair so a direction FALSE is never stored for a pair whose first language has the higher id (BR-LANG-034); the screen
+    flag and the stored flag then disagree until the next resume. Q7 asks the owner to choose between storing the direction
+    as its own preference or reproducing the forced flag and its post-resume flip. This task implements the chosen policy
+    as one pure function used by the swap button, the deck-screen direction label and every reader that applies the saved
+    direction to a deck pair (study, player, editor read it through WBS-LANG-DATA-002), including the inversion for topic
+    and explanation pairs only where Lexilize inverts.
+  workstream: DOMAIN
+  features: [FEAT-LANGUAGE-PAIRS]
+  trace:
+    usecases: [UC-LANG-FLIP-CATEGORY-DIRECTION, UC-LANG-SWAP-DIRECTION]
+    rules: [BR-LANG-030, BR-LANG-032, BR-LANG-034]
+    tests: [TC-LANG-026, TC-LANG-036, TC-LANG-041, TC-LANG-050, TC-LANG-051]
+    questions: [FEAT-LANGUAGE-PAIRS/Q7]
+  objective: One function decides the stored and the displayed direction of any deck pair, as ruled by the owner on Q7.
+  scope:
+    in:
+    - directionToStore(pairShown, toggledFlag)
+    - displayedOrder(deckPair, storedDirection, consumer)
+    - Tests for ascending and descending stored pairs
+    out: [Which screens call it (UI tasks and other capabilities), Preference storage (WBS-LANG-DATA-002)]
+  deliverables: [pair-direction-policy.ts, Unit tests for both stored orders and topic pairs]
+  files:
+  - apps/web/src/features/languages/domain/pair-direction-policy.ts
+  - apps/web/src/features/languages/domain/pair-direction-policy.test.ts
+  depends_on: [WBS-LANG-DOM-001]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance:
+  - The policy follows the owner's Q7 ruling and every test names BR-LANG-034.
+  - A deck stored (FRE, ENG) and one stored (ENG, FRE) show the order the ruling prescribes after a restart (TC-LANG-050).
+  test_scenarios:
+  - kind: positive
+    scenario: Swapping ENG(0)-DEU(2) direction false stores and displays DEU first (TC-LANG-026).
+  - kind: negative
+    scenario: Flipping on a deck screen of another pair does not change the stored current pair (TC-LANG-036).
+  - kind: edge
+    scenario: An (ENG, EXPL) deck shows the inverted order in study but not in the in-game editor (TC-LANG-041).
+  status: NOT_STARTED
+  decisions:
+  - ref: FEAT-LANGUAGE-PAIRS/Q7
+    blocking: true
+    note: 'Recommended option (not decided here): store the direction as its own preference and keep it for reversed pairs;
+      the alternative reproduces the forced flag and its post-resume flip.'
+- id: WBS-LANG-DOM-005
+  package: WBS-LANG-DOM-P01
+  title: Add-pair check order, branch table and dialog initial state
+  description: 'Pressing Add evaluates, in Lexilize''s order, the premium language-pair limit (only for a new pair, BR-LANG-017),
+    the ad gate (FEAT-ADS is deferred, so StudyBloom always takes the "ads not required" path of UC-LANG-ADD-AD), then the
+    branch table (BR-LANG-018): pair exists without predefined decks gives the exists-information outcome; pair exists with
+    predefined decks gives the re-download prompt; new pair with predefined decks gives the offer; new pair without them gives
+    the create-deck prompt; plus the 15-pair predefined limit (BR-LANG-021). It also defines the initial state (understandable
+    = native language, raw learning = SPA when native is ENG else ENG, BR-LANG-014) and the per-row information (speech supported,
+    predefined decks available, pair exists, BR-LANG-016). Inputs from other capabilities come through the ports of WBS-LANG-DOM-006.'
+  workstream: DOMAIN
+  features: [FEAT-LANGUAGE-PAIRS]
+  trace:
+    usecases: [UC-LANG-ADD-PAIR, UC-LANG-ADD-AD, UC-LANG-ADD-OPEN]
+    rules: [BR-LANG-014, BR-LANG-016, BR-LANG-017, BR-LANG-018, BR-LANG-019, BR-LANG-021]
+    tests:
+    - TC-LANG-012
+    - TC-LANG-013
+    - TC-LANG-014
+    - TC-LANG-015
+    - TC-LANG-016
+    - TC-LANG-017
+    - TC-LANG-019
+    - TC-LANG-021
+    - TC-LANG-030
+    - TC-LANG-033
+    - TC-LANG-044
+    deferred_boundary: [FEAT-ADS, FEAT-PREMIUM-PURCHASE]
+  objective: The add-pair outcome is a pure function of the chosen languages, existing pairs and port answers.
+  scope:
+    in:
+    - AddPairDraft (understandable, raw learning, real learning)
+    - AddPairInfo
+    - decideAddPair(...) returning AddPairOutcome (limitReached, pairExistsInfo, offerPredefined, redownloadPredefined, createDeckPrompt,
+      tooManyPredefined)
+    out:
+    - Rewarded ads (FEAT-ADS deferred; only the skipped gate is modelled)
+    - Purchase (FEAT-PREMIUM-PURCHASE deferred)
+    - Loading predefined decks (WBS-DECK)
+  deliverables: [add-pair-decision.ts, Unit tests mapping each branch to its TC id]
+  files:
+  - apps/web/src/features/languages/domain/add-pair-decision.ts
+  - apps/web/src/features/languages/domain/add-pair-decision.test.ts
+  depends_on: [WBS-LANG-DOM-001, WBS-LANG-DOM-006]
+  soft_depends_on: []
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance:
+  - Limit is never applied to an existing pair (BR-LANG-019 b).
+  - Same language on both sides evaluates (X, EXPL) and never offers predefined decks (TC-LANG-021).
+  - A new pair with 15 predefined pairs elsewhere gives tooManyPredefined after the user downloads (TC-LANG-030).
+  test_scenarios:
+  - kind: positive
+    scenario: New ENG-DEU within the limit with predefined decks available offers predefined decks (TC-LANG-012).
+  - kind: negative
+    scenario: A free user at the limit adding a new pair gets limitReached and nothing else (TC-LANG-013).
+  - kind: edge
+    scenario: Existing ENG-FRE without predefined decks gives pairExistsInfo and the dialog stays open (TC-LANG-015).
+  status: NOT_STARTED
+  decisions:
+  - ref: MDEC-002
+    blocking: false
+    note: The limit answer is a port input; while MDEC-002 is open the binding answers allowed.
+  - ref: MDEC-008
+    blocking: false
+    note: While predefined decks are undecided the port reports no predefined languages, so only the exists and create-deck
+      outcomes occur.
+  notes: 'TC-LANG-018/020/022/023 (rewarded ad) are out of StudyBloom Core with FEAT-ADS; the decision function always skips
+    the gate. MDEC-002 (2026-11-01): all V1 functionality is unlocked; the premium gate part of this task is not built (no
+    entitlement port), the rest stays in scope.'
+- id: WBS-LANG-DOM-006
+  package: WBS-LANG-DOM-P01
+  title: Ports to speech, predefined decks, premium limit and deck creation
+  description: The add-pair flow, the chooser and first run need answers owned by other capabilities, which this feature may
+    not import. Declare small domain interfaces with safe defaults - LanguageSpeechSupport (is a language supported, the installed
+    engine names; default unsupported), PredefinedDeckLanguages (which languages have predefined decks, how many pairs already
+    have them; default none), LanguagePairAllowance (can a new pair be added; default allowed) - so WBS-AUDIO, WBS-DECK and
+    WBS-PREM bind real implementations in apps/web/src/app (WBS-LANG-INT-001).
+  workstream: DOMAIN
+  features: [FEAT-LANGUAGE-PAIRS]
+  trace:
+    usecases: [UC-LANG-TTS-HINT]
+    rules: [BR-LANG-016, BR-LANG-017, BR-LANG-021]
+    questions: [FEAT-LANGUAGE-PAIRS/Q5]
+  objective: Every cross-capability input of the language feature is an interface with a documented default.
+  scope:
+    in:
+    - Three port interfaces with default implementations
+    - Contract tests the binding implementations must pass
+    out:
+    - The implementations (WBS-AUDIO-DATA-001, WBS-PREM-DOM-001, WBS-DECK predefined decks)
+    - Binding them (WBS-LANG-INT-001)
+  deliverables: [language-ports.ts, Default implementations and contract tests]
+  files:
+  - apps/web/src/features/languages/domain/language-ports.ts
+  - apps/web/src/features/languages/domain/language-ports.test.ts
+  depends_on: [WBS-LANG-DOM-001]
+  soft_depends_on: []
+  parallel: {eligible: true}
+  priority: P1
+  complexity: XS
+  acceptance: ['Defaults make the add-pair flow usable with no binding (create-deck prompt, no speech row)']
+  test_scenarios:
+  - kind: positive
+    scenario: The default speech port reports every language unsupported and no engines.
+  - kind: edge
+    scenario: A port that throws is treated by callers as unsupported, never as a crash (contract test).
+  status: NOT_STARTED
+  decisions:
+  - ref: MDEC-009
+    blocking: false
+    note: Port declared in this feature's domain and bound in apps/web/src/app (default of WBS-INT-INT-010); an ADR allowing
+      domain imports would only change the binding.
+- id: WBS-LANG-DATA-001
+  package: WBS-LANG-DATA-P01
+  title: Language catalogue repository over the local catalogue
+  description: LanguageCatalogRepository (interface in domain) with a PowerSync implementation reading the local catalogue
+    through LanguageQueries - all languages as domain Language values, the genders of a language and the parts of speech.
+    The catalogue changes only on a version bump, so the implementation loads once per account database and serves from memory;
+    the hook lives in presentation/hooks. This is the anchor the card editor, deck creation and statistics consume (through
+    apps/web/src/app bindings).
+  workstream: DATA
+  features: [FEAT-LANGUAGE-PAIRS]
+  trace:
+    usecases: [UC-LANG-CHOOSER-LIST]
+    rules: [BR-LANG-001, BR-LANG-027]
+    tests: [TC-LANG-045]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: Catalogue reads are one typed repository with tests on the real schema.
+  scope:
+    in:
+    - languages()
+    - languageById(id)
+    - gendersOf(languageId)
+    - partsOfSpeech()
+    - Row mapping including text_direction and kind
+    - In-memory cache per database
+    out:
+    - Catalogue writes (WBS-FND-DBL-002)
+    - Translated labels of genders and parts of speech (message catalogue, card editor)
+  deliverables:
+  - language-catalog-repository.ts (domain)
+  - language-catalog-repository-impl.ts (data)
+  - language-catalog-repository-hook.ts
+  - Repository tests
+  files:
+  - apps/web/src/features/languages/domain/language-catalog-repository.ts
+  - apps/web/src/features/languages/data/language-catalog-repository-impl.ts
+  - apps/web/src/features/languages/hooks/use-language-catalog-repository.ts
+  - apps/web/src/features/languages/data/language-catalog-repository-impl.test.ts
+  reuse: [LanguageQueries, useAccountDatabase, retry noRetry (core/utils/async-iterables.ts)]
+  depends_on: [WBS-LANG-DOM-001, WBS-LANG-DBL-001]
+  parallel: {eligible: true}
+  priority: P0
+  complexity: S
+  acceptance:
+  - Mapping keeps null iso codes for topics and pseudo rows and maps text_direction rtl for the 12 RTL languages.
+  - A second call does not hit the database (cache) and an account switch reloads.
+  test_scenarios:
+  - {kind: positive, scenario: languageById(0) is ENG with native name English and direction ltr.}
+  - {kind: negative, scenario: 'languageById(99999) returns null, never throws.'}
+  - {kind: edge, scenario: gendersOf(DAN) returns n c npl cpl in catalogue order.}
+  status: PARTIAL
+  notes: "Audit 2026-11-06 (commit 17da4c1f): Catalogue rows are read through the packaged statements by each reader on every load; no typed repository, no cache and no account-switch reload test."
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/languages/data/statements.ts", note: "implementation"}
+  - {kind: file, ref: "apps/web/src/features/catalogue/data/card-editor-reader.ts", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/features/cards/screens/card-screens.integration.test.tsx", note: "test file [PASSED]"}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+- id: WBS-LANG-DATA-002
+  package: WBS-LANG-DATA-P01
+  title: 'Language pair repository: pairs from root decks, current pair and direction'
+  description: LanguagePairRepository (interface in domain, PowerSync and shared-preferences implementation in data). watchPairs()
+    watches the root-deck pair statement and maps to LanguagePair values; watchCurrentPair() combines it with the stored preference
+    through resolveCurrentPair and, when the resolution needs saving (self-heal), writes the preference once from the repository;
+    setCurrentPair(pair) and setDirection(direction) write the device preferences (equivalents of Lang_FIRST, Lang_SECOND,
+    LangDirection, BR-LANG-011), synchronous from the caller's view. Preference keys are scoped to the account database so
+    switching accounts does not heal over another account's pair. Callers that create a root or sub-deck (BR-LANG-022 b, c)
+    and the first-run flow use setCurrentPair. Anchor consumed by decks, study, audio and statistics.
+  workstream: DATA
+  features: [FEAT-LANGUAGE-PAIRS]
+  trace:
+    usecases: [UC-LANG-RESOLVE-CURRENT, UC-LANG-PAIR-CREATED, UC-LANG-SWITCH-PAIR]
+    rules: [BR-LANG-009, BR-LANG-011, BR-LANG-012, BR-LANG-022, BR-LANG-025, BR-LANG-030]
+    tests: [TC-LANG-027, TC-LANG-028, TC-LANG-039, TC-LANG-040, TC-LANG-046]
+    questions: [FEAT-LANGUAGE-PAIRS/Q7]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: Pairs and the current pair are reactive streams over root decks and device preferences, healed and persisted
+    by the repository.
+  scope:
+    in:
+    - watchPairs, watchCurrentPair, currentPairNow, setCurrentPair, setDirection, hasRequiredLanguages
+    - Self-heal write inside the repository, never in a hook build
+    - Account-scoped preference keys and their tests
+    out:
+    - Direction policy itself (WBS-LANG-DOM-004)
+    - Native language (WBS-LANG-DATA-003)
+    - Creating decks (WBS-DECK-DATA-001)
+  deliverables:
+  - language-pair-repository.ts (domain)
+  - language-pair-repository-impl.ts
+  - language-pair-preferences.ts
+  - language-pair-repository-hook.ts
+  - Tests on the real schema
+  files:
+  - apps/web/src/features/languages/domain/language-pair-repository.ts
+  - apps/web/src/features/languages/data/language-pair-repository-impl.ts
+  - apps/web/src/features/languages/data/language-pair-preferences.ts
+  - apps/web/src/features/languages/hooks/use-language-pair-repository.ts
+  - apps/web/src/features/languages/data/language-pair-repository-impl.test.ts
+  - apps/web/src/features/languages/data/language-pair-preferences.test.ts
+  contracts:
+  - Stream<List<LanguagePair>> watchPairs() - raw root-deck pairs in first-appearance order
+  - Stream<CurrentPairResolution> watchCurrentPair() - emits on deck or preference change
+  - Future<void> setCurrentPair(LanguagePair pair) - stores the normalised ids and the direction
+  reuse:
+  - useSharedPreferences
+  - PowerSyncDatabase.watch
+  - stream_transform combineLatest
+  - resolveCurrentPair (WBS-LANG-DOM-003)
+  depends_on: [WBS-LANG-DOM-003, WBS-LANG-DBL-002]
+  soft_depends_on: [WBS-LANG-DOM-004]
+  parallel: {eligible: true}
+  priority: P0
+  complexity: M
+  acceptance:
+  - Creating a root deck with a new pair makes watchPairs emit it without any resume hook (BR-LANG-025 replaced by a watch).
+  - Deleting the last deck of the current pair emits a healed current pair and stores it (TC-LANG-028).
+  - The direction is stored as given; the policy of WBS-LANG-DOM-004 is applied by callers.
+  test_scenarios:
+  - kind: positive
+    scenario: setCurrentPair(ENG-DEU) then a new subscription reads ENG-DEU with the same direction.
+  - kind: negative
+    scenario: No root deck and no preference yields isEmpty and writes nothing (TC-LANG-029).
+  - kind: edge
+    scenario: Account A's stored pair is not read in account B's database; B resolves from its own decks.
+  status: PARTIAL
+  notes: "Audit 2026-11-06 (commit 17da4c1f): The deck list reader derives pairs from root decks live and the screen filters by the chosen pair; no persisted current pair, no healing and no direction storage."
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/catalogue/data/deck-list-reader.ts", note: "implementation"}
+  - {kind: file, ref: "apps/web/src/features/decks/screens/deck-list-screen.tsx", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/features/decks/screens/deck-screens.integration.test.tsx", note: "filters the list by the stored pair of the root decks, only when there is more than one pair [PASSED]"}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+  decisions:
+  - ref: FEAT-LANGUAGE-PAIRS/Q7
+    blocking: false
+    note: The repository stores the flag it is given; only the policy (WBS-LANG-DOM-004) waits for the ruling.
+- id: WBS-LANG-DATA-003
+  package: WBS-LANG-DATA-P01
+  title: Native language preference
+  description: The native (understandable) language is a device preference (NATIVE_LANGUAGE_CODE_ID equivalent). When absent
+    it defaults from the device locale through the 3-letter lookup and alias groups (BR-LANG-029, TC-LANG-042), UNKNOWN when
+    nothing matches. The add-pair screen reads and follows it but never writes it (BR-LANG-014); first run writes it only
+    if absent (BR-LANG-031). The settings row that changes it belongs to FEAT-SETTINGS-LOCALE, outside Core.
+  workstream: DATA
+  features: [FEAT-LANGUAGE-PAIRS]
+  trace:
+    usecases: [UC-LANG-FIRST-RUN, UC-LANG-CHOOSE-NATIVE]
+    rules: [BR-LANG-014, BR-LANG-029, BR-LANG-031]
+    tests: [TC-LANG-037, TC-LANG-042]
+  objective: A watchable native-language preference with a locale-derived default and a write-if-absent operation.
+  scope:
+    in:
+    - watchNativeLanguage
+    - nativeLanguageOrDefault(locale)
+    - writeIfAbsent(language)
+    - set(language) for the future settings row
+    out: ['The settings screen row (FEAT-SETTINGS-LOCALE, not Core)', App UI language (apps/web/src/l10n)]
+  deliverables: [native-language-preferences.ts and its hook, Tests]
+  files:
+  - apps/web/src/features/languages/data/native-language-preferences.ts
+  - apps/web/src/features/languages/hooks/use-native-language-repository.ts
+  - apps/web/src/features/languages/data/native-language-preferences.test.ts
+  reuse: [useSharedPreferences, Language lookup (WBS-LANG-DOM-001), PlatformDispatcher locale]
+  depends_on: [WBS-LANG-DOM-001, WBS-LANG-DATA-001]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance:
+  - A device locale de_DE without a stored value yields GER; zh yields ZHO_TRAD.
+  - writeIfAbsent does nothing when a value exists (TC-LANG-037).
+  test_scenarios:
+  - {kind: positive, scenario: Stored ITA is returned regardless of a device locale en_US.}
+  - {kind: negative, scenario: writeIfAbsent(DEU) after the intro stored ENG keeps ENG.}
+  - {kind: edge, scenario: Locale nb_NO maps to NOR through the alias group.}
+  status: NOT_STARTED
+- id: WBS-LANG-UI-001
+  package: WBS-LANG-UI-P01
+  title: Language chooser controller and state
+  description: hook-based LanguageChooserController (hooks/language-chooser-controller.ts) built for a mode, holding an immutable
+    LanguageChooserState (mode, query, visible entries with their predefined and speech flags, loading and error). It reads
+    the catalogue repository and, in learning mode, the speech and predefined ports; filtering runs on every query change
+    without debounce (BR-LANG-005). Selecting a row returns the LanguageSelection(language, mode) to the opener; the chooser
+    itself persists nothing (BR-LANG-006). The mode is a family argument with value equality.
+  workstream: UI
+  features: [FEAT-LANGUAGE-PAIRS]
+  trace:
+    usecases: [UC-LANG-CHOOSER-LIST, UC-LANG-CHOOSER-SELECT]
+    rules: [BR-LANG-003, BR-LANG-005, BR-LANG-006, BR-LANG-015]
+    tests: [TC-LANG-006, TC-LANG-007, TC-LANG-009, TC-LANG-010]
+  objective: The chooser's data, search and selection result are driven by one controller with tested transitions.
+  scope:
+    in: [Controller and state, Loading and error branches with retry, Query update, Selection result value]
+    out: [Layout (WBS-LANG-UI-002), 'What the opener does with the selection (add-pair, first run)']
+  deliverables:
+  - language-chooser-controller.ts
+  - language-chooser-state.ts
+  - Controller tests with the test wrapper.test
+  files:
+  - apps/web/src/features/languages/hooks/use-language-chooser-controller.ts
+  - apps/web/src/features/languages/hooks/use-language-chooser-controller.test.ts
+  reuse: [chooserEntries and filterByPrefix (WBS-LANG-DOM-002), useLanguageCatalogRepository]
+  depends_on: [WBS-LANG-DOM-002, WBS-LANG-DATA-001, WBS-LANG-DOM-006]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance:
+  - State transitions loading to content, loading to error to content on retry, content to filtered content are tested.
+  - After every await the controller checks the mounted check before touching state.
+  test_scenarios:
+  - kind: positive
+    scenario: Learning mode state carries a speech flag for POL when the speech port supports it (TC-LANG-005 data).
+  - {kind: negative, scenario: 'A catalogue read failure yields the error state, not an empty list.'}
+  - kind: edge
+    scenario: A query that matches nothing yields an empty list with no message (UC-LANG-CHOOSER-LIST AF2).
+  status: NOT_STARTED
+- id: WBS-LANG-UI-002
+  package: WBS-LANG-UI-P01
+  title: Language chooser screen and route
+  description: A full-screen route /languages/choose?mode= (AppRoute in apps/web/src/app/router.ts) that the add-pair screen
+    and first run push and await. Layout - page header with a back action and a search Input focused on open, a list of list
+    tile rows showing the native name (English name fallback when empty) and the English name, plus predefined and speech
+    icons (lucide icons) in learning mode only. Back (system or header) closes with no result (UC-LANG-CHOOSER-LIST AF1);
+    a tap returns the selection with context.pop. States - loading (AsyncView), error with retry, empty search result (blank
+    list), content. Keyboard open keeps the list scrollable at 360px; rows have semantic labels "<native name>, <English name>,
+    predefined decks available, speech available". message ids EN and VI for the title, search hint and icon labels.
+  workstream: UI
+  features: [FEAT-LANGUAGE-PAIRS]
+  trace:
+    usecases: [UC-LANG-CHOOSER-LIST, UC-LANG-CHOOSER-SELECT]
+    rules: [BR-LANG-004, BR-LANG-005]
+    tests: [TC-LANG-006, TC-LANG-008, TC-LANG-009]
+  objective: The chooser renders every state of its controller and returns a selection or nothing.
+  scope:
+    in:
+    - Screen
+    - list row widget
+    - route and mode parameter
+    - message ids
+    - Widget tests and visual references (learning mode, search filtered, error) light and dark at 360x800
+    out: [Flag images (no StudyBloom asset; note for the owner), Persisting anything]
+  deliverables:
+  - language-chooser-screen.ts
+  - language-row-widget.ts
+  - Route entry
+  - Widget tests and visual references
+  files:
+  - apps/web/src/features/languages/screens/language-chooser-screen.tsx
+  - apps/web/src/features/languages/components/language-row.tsx
+  - apps/web/src/features/languages/screens/language-chooser-screen.test.tsx
+  touches: [apps/web/src/app/router.ts, apps/web/src/l10n/messages.ts]
+  reuse: [AsyncView, page scaffold, page header, Input, list tile, lucide icons]
+  depends_on: [WBS-LANG-UI-001]
+  soft_depends_on: [WBS-FND-COM-007]
+  parallel: {eligible: false, note: Edits app-router.ts and the message catalogues.}
+  priority: P1
+  complexity: M
+  acceptance:
+  - Back from the chooser returns null and the opener's state is unchanged.
+  - Search text is trimmed and filters on every keystroke.
+  - Visual references of learning mode and filtered list pass on the reference rendering environment; design audit run on
+    the reached states.
+  test_scenarios:
+  - kind: positive
+    scenario: Typing 'Deu' shows Deutsch first and tapping it pops LanguageSelection(GER, learning).
+  - {kind: negative, scenario: Native mode never shows topic rows such as Chess.}
+  - kind: edge
+    scenario: With the keyboard open on a 360x800 phone the last row is reachable by scrolling.
+  status: NOT_STARTED
+  evidence:
+
+- id: WBS-LANG-UI-003
+  package: WBS-LANG-UI-P02
+  title: Add-pair controller and state
+  description: hook-based AddLanguagePairController with an immutable AddLanguagePairState - understandable language, raw
+    and real learning language, row information (speech supported, predefined decks available, pair exists), the existing-pairs
+    snapshot taken once at open (BR-LANG-014), submitting flag and the last outcome. It follows later native-language changes
+    while open (UC-LANG-ADD-OPEN AF1), applies chooser results to the remembered row (BR-LANG-015), and on Add runs decideAddPair
+    and exposes the outcome for the screen's an effect side effects (dialogs, navigation). A second Add while an outcome is
+    being handled is ignored.
+  workstream: UI
+  features: [FEAT-LANGUAGE-PAIRS]
+  trace:
+    usecases: [UC-LANG-ADD-OPEN, UC-LANG-CHOOSE-NATIVE, UC-LANG-CHOOSE-LEARNING, UC-LANG-ADD-PAIR]
+    rules: [BR-LANG-007, BR-LANG-014, BR-LANG-015, BR-LANG-016, BR-LANG-017, BR-LANG-018]
+    tests: [TC-LANG-001, TC-LANG-003, TC-LANG-004, TC-LANG-005, TC-LANG-012, TC-LANG-015]
+  objective: Every add-pair state and outcome is produced by one controller with tested transitions.
+  scope:
+    in:
+    - Initial state
+    - Chooser result routing
+    - Info recomputation
+    - Add with duplicate-tap guard
+    - Outcome exposure
+    out: ['Rendering and dialogs (WBS-LANG-UI-004, -005, -006, -007)', Creating the deck (WBS-LANG-INT-002)]
+  deliverables: [add-language-pair-controller.ts, add-language-pair-state.ts, Controller tests]
+  files:
+  - apps/web/src/features/languages/hooks/use-add-language-pair-controller.ts
+  - apps/web/src/features/languages/hooks/use-add-language-pair-controller.test.ts
+  reuse:
+  - decideAddPair (WBS-LANG-DOM-005)
+  - language ports (WBS-LANG-DOM-006)
+  - useLanguagePairRepository
+  - useNativeLanguageRepository
+  depends_on: [WBS-LANG-DOM-005, WBS-LANG-DATA-001, WBS-LANG-DATA-002, WBS-LANG-DATA-003]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance:
+  - Native ENG opens with learning SPA; native GER opens with learning ENG (TC-LANG-001, TC-LANG-042).
+  - Choosing the native language equal to the raw learning language shows the explanation pair and restores the raw choice
+    when native changes again (TC-LANG-004).
+  test_scenarios:
+  - kind: positive
+    scenario: Choosing POL as learning recomputes speech and predefined flags (TC-LANG-005).
+  - {kind: negative, scenario: Two quick Add taps run the decision once.}
+  - kind: edge
+    scenario: A native-language change while open updates the understandable row and its flags.
+  status: NOT_STARTED
+- id: WBS-LANG-UI-004
+  package: WBS-LANG-UI-P02
+  title: Add-pair screen, route and close behaviour
+  description: Full-screen route /languages/add (Lexilize's full-screen, non-cancelable dialog) with an X in the page header;
+    X and system Back close it with nothing saved (UC-LANG-ADD-CLOSE). Body - the native row (native name) and the learning
+    row (native name or the explanation label), each opening the chooser in its mode; the speech row with its "why" hint (supported
+    or not supported variant) and the predefined-decks indicator (BR-LANG-016); the Add Button, disabled with a progress indicator
+    while an outcome is handled. States - initial content, submitting, outcome dialogs (WBS-LANG-UI-005..007). Reached from
+    the app-shell Add language action (WBS-LANG-UI-014). message ids EN and VI; semantic labels for both rows and the indicators;
+    light and dark; 360px.
+  workstream: UI
+  features: [FEAT-LANGUAGE-PAIRS]
+  trace:
+    usecases: [UC-LANG-ADD-OPEN, UC-LANG-ADD-CLOSE]
+    rules: [BR-LANG-016, BR-LANG-020, BR-LANG-026]
+    tests: [TC-LANG-001, TC-LANG-002]
+  objective: The add-pair screen renders its rows and indicators and closes without side effects.
+  scope:
+    in:
+    - Screen and section widgets
+    - Route
+    - Back and X handling
+    - Duplicate-tap guard on rows and Add
+    - message ids
+    - Widget tests
+    - Visual references of default and pair-exists states
+    out:
+    - Close on purchase completed (UC-LANG-ADD-OPEN AF2, FEAT-PREMIUM-PURCHASE deferred)
+    - Ad viewer (FEAT-ADS deferred)
+  deliverables:
+  - add-language-pair-screen.ts
+  - language-pair-rows-widget.ts
+  - Route entry
+  - Widget tests and visual references
+  files:
+  - apps/web/src/features/languages/screens/add-language-pair-screen.tsx
+  - apps/web/src/features/languages/components/language-pair-rows.tsx
+  - apps/web/src/features/languages/screens/add-language-pair-screen.test.tsx
+  touches: [apps/web/src/app/router.ts, apps/web/src/l10n/messages.ts]
+  reuse: [Button, page scaffold, page header, list tile, LanguageChooserScreen route (WBS-LANG-UI-002)]
+  depends_on: [WBS-LANG-UI-003, WBS-LANG-UI-002]
+  soft_depends_on: [WBS-FND-COM-007]
+  parallel: {eligible: false, note: Edits app-router.ts and the message catalogues.}
+  priority: P1
+  complexity: M
+  acceptance:
+  - Back closes the screen and no preference or deck changes (TC-LANG-002).
+  - With no speech engine the not-supported hint row is shown (TC-LANG-001).
+  - Visual references for the default state pass in light and dark at 360x800; design audit run.
+  test_scenarios:
+  - kind: positive
+    scenario: Tapping the learning row pushes the chooser in learning mode and applies the returned language.
+  - {kind: negative, scenario: Back from the chooser leaves both rows unchanged.}
+  - {kind: edge, scenario: A Back press while submitting is ignored until the outcome dialog is shown.}
+  status: NOT_STARTED
+  notes: UC-LANG-ADD-OPEN AF2 (close when premium is bought meanwhile) has no trigger in Core because purchase is deferred.
+  evidence:
+
+- id: WBS-LANG-UI-005
+  package: WBS-LANG-UI-P02
+  title: Add-pair outcome dialogs (pair exists, create deck, predefined decks)
+  description: Side effects of the add-pair outcome, run by an effect in the screen - pair exists without predefined decks
+    shows a one-button information dialog and keeps the screen open (BR-LANG-018 B); a new pair without predefined decks shows
+    the create-deck prompt (Create / Cancel; Create hands the pair to deck creation through WBS-LANG-INT-002 and closes, Cancel
+    keeps the screen, UC-LANG-ADD-PAIR AF6); predefined decks available shows the offer (Download / Skip, Skip leads to the
+    create-deck prompt) or, for an existing pair, the re-download prompt (Download / Cancel) with the agreement checkbox that
+    disables Download until ticked while not accepted (BR-LANG-018); the too-many-predefined information (BR-LANG-021). Download
+    is handed to WBS-DECK's predefined deck loading through the port; until MDEC-008 is ruled the offer is never reached.
+  workstream: UI
+  features: [FEAT-LANGUAGE-PAIRS]
+  trace:
+    usecases: [UC-LANG-ADD-PAIR]
+    rules: [BR-LANG-018, BR-LANG-019, BR-LANG-021]
+    tests: [TC-LANG-012, TC-LANG-015, TC-LANG-016, TC-LANG-017, TC-LANG-021, TC-LANG-030, TC-LANG-044]
+  objective: Each add-pair outcome shows its dialog with the right buttons and next step.
+  scope:
+    in:
+    - Pair-exists info
+    - create-deck prompt
+    - predefined offer
+    - re-download prompt with agreement checkbox
+    - too-many-predefined info
+    - message ids
+    - Widget tests per dialog
+    out:
+    - Creating the deck (WBS-LANG-INT-002)
+    - Loading predefined decks and the agreement store (WBS-DECK, MDEC-008)
+    - Limit dialog (WBS-LANG-UI-006)
+  deliverables: [add-pair-outcome-widget.ts (dialog contents), Screen an effect wiring, Widget tests]
+  files:
+  - apps/web/src/features/languages/components/add-pair-outcome.tsx
+  - apps/web/src/features/languages/components/add-pair-outcome.test.tsx
+  touches:
+  - apps/web/src/features/languages/screens/add-language-pair-screen.tsx
+  - apps/web/src/l10n/messages.ts
+  reuse: [showMxConfirmDialog, showMxNoticeDialog and showMxChoiceDialog (WBS-FND-COM-004), Checkbox]
+  depends_on: [WBS-LANG-UI-004, WBS-FND-COM-004]
+  soft_depends_on: []
+  parallel: {eligible: false, note: Edits the add-pair screen after WBS-LANG-UI-004.}
+  priority: P1
+  complexity: M
+  acceptance:
+  - The exists information keeps the add-pair screen open (TC-LANG-015).
+  - Download stays disabled until the agreement is ticked when not yet accepted (TC-LANG-016).
+  - (ENG, CHESS) reaches the create-deck prompt (TC-LANG-044).
+  test_scenarios:
+  - kind: positive
+    scenario: Create on the prompt closes the screen and emits the pair to deck creation.
+  - kind: negative
+    scenario: Cancel on the create-deck prompt keeps the screen open with the same rows.
+  - kind: edge
+    scenario: Skip on the predefined offer opens the create-deck prompt (UC-LANG-ADD-PAIR AF5).
+  status: NOT_STARTED
+  decisions:
+  - ref: MDEC-008
+    blocking: false
+    note: Predefined offer and re-download are built against the port; they are reachable only once predefined decks exist.
+- id: WBS-LANG-UI-006
+  package: WBS-LANG-UI-P02
+  title: Language-pair limit dialog
+  description: When the entitlement policy refuses a new pair (Lexilize gate G01, free users at most two pairs, BR-LANG-017),
+    Add shows the limit dialog and stops; the existing pair path never shows it. The purchase action is deferred (FEAT-PREMIUM-PURCHASE),
+    so the dialog's "explore" action follows whatever WBS-PREM decides for a gate refusal. The task binds the LanguagePairAllowance
+    port to the entitlement policy and renders the dialog; it cannot fix its contract until the owner rules whether StudyBloom
+    enforces any limit before purchase exists (MDEC-002).
+  workstream: UI
+  features: [FEAT-LANGUAGE-PAIRS]
+  trace:
+    usecases: [UC-LANG-ADD-PAIR]
+    rules: [BR-LANG-017, BR-LANG-019]
+    tests: [TC-LANG-013, TC-LANG-014, TC-LANG-033]
+    deferred_boundary: [FEAT-PREMIUM-PURCHASE]
+  objective: A refused new pair shows the limit dialog and changes nothing, as ruled under MDEC-002.
+  scope:
+    in: [Limit dialog content and its single action, Widget test for the refused and allowed paths]
+    out: [Purchase flow (deferred), The entitlement policy itself (WBS-PREM-DOM-001)]
+  deliverables: [language-limit-dialog-widget.ts, Widget test]
+  files:
+  - apps/web/src/features/languages/components/language-limit-dialog.tsx
+  - apps/web/src/features/languages/components/language-limit-dialog.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [showMxNoticeDialog (WBS-FND-COM-004)]
+  depends_on: [WBS-LANG-UI-004, WBS-PREM-DOM-001]
+  soft_depends_on: []
+  parallel: {eligible: true}
+  priority: P2
+  complexity: S
+  acceptance:
+  - A refused new pair shows the dialog and creates nothing
+  - An existing pair is never refused (TC-LANG-033)
+  test_scenarios:
+  - {kind: positive, scenario: Allowance port refuses; Add on a new pair shows the limit dialog.}
+  - kind: negative
+    scenario: Allowance port refuses; Add on an existing pair goes to the exists information.
+  status: DEFERRED
+  decisions:
+  - ref: MDEC-002
+    blocking: true
+    note: Whether a free tier limit exists in StudyBloom before purchase decides if this dialog is ever reachable and what
+      its action does.
+  notes: 'MDEC-002 (2026-11-01): all V1 functionality is unlocked; this premium-gate work is deferred with FEAT-PREMIUM-PURCHASE
+    and kept for traceability.'
+- id: WBS-LANG-UI-007
+  package: WBS-LANG-UI-P02
+  title: Speech availability information dialogs
+  description: The two "why" hint rows of the add-pair screen open one-button information dialogs - speech supported (lists
+    the installed speech engines as a bullet list and the learning language's native name) or not supported (how to install
+    a voice), UC-LANG-TTS-HINT. Engine names come from the LanguageSpeechSupport port bound to the TTS adapter of WBS-AUDIO-DATA-001;
+    without a binding the not-supported variant is shown.
+  workstream: UI
+  features: [FEAT-LANGUAGE-PAIRS]
+  trace:
+    usecases: [UC-LANG-TTS-HINT]
+    rules: [BR-LANG-016]
+    tests: [TC-LANG-011]
+  objective: Both speech hint dialogs render the engine list or the not-installed text and close on OK.
+  scope:
+    in: [Two dialog contents, message ids with the language placeholder, Widget tests]
+    out: [Engine discovery (WBS-AUDIO-DATA-001), Opening system TTS settings]
+  deliverables: [speech-hint-dialog-widget.ts, Widget tests]
+  files:
+  - apps/web/src/features/languages/components/speech-hint-dialog.tsx
+  - apps/web/src/features/languages/components/speech-hint-dialog.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [showMxNoticeDialog (WBS-FND-COM-004)]
+  depends_on: [WBS-LANG-UI-004, WBS-FND-COM-004]
+  soft_depends_on: [WBS-AUDIO-DATA-001]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: S
+  acceptance: [Engines P1 and P2 appear as two bullet lines (TC-LANG-011)]
+  test_scenarios:
+  - {kind: positive, scenario: Supported variant lists two engines and names Polski.}
+  - {kind: edge, scenario: With no engine installed the not-supported variant is shown.}
+  status: NOT_STARTED
+- id: WBS-LANG-UI-008
+  package: WBS-LANG-UI-P03
+  title: Current pair controller and state
+  description: hook-based CurrentLanguagePairController exposing CurrentLanguagePairState (switcher entries with the current
+    one marked, the displayed pair, empty-data flag) from the pair repository's watch streams - one reactive owner for the
+    deck list's labels. Methods switchTo(entry) (no-op on the current entry, BR-LANG-023) and swapDirection() (through the
+    direction policy). Pair-dependent screens (deck list, search, word list speaker) re-read through this hook instead of
+    Lexilize's langChanged broadcast (BR-LANG-024); clearing the search on a pair change is the deck capability's reaction
+    to this hook.
+  workstream: UI
+  features: [FEAT-LANGUAGE-PAIRS]
+  trace:
+    usecases: [UC-LANG-SWITCH-PAIR, UC-LANG-SWAP-DIRECTION, UC-LANG-RESOLVE-CURRENT]
+    rules: [BR-LANG-023, BR-LANG-024, BR-LANG-025]
+    tests: [TC-LANG-024, TC-LANG-025, TC-LANG-040, TC-LANG-047, TC-LANG-049]
+    questions: [FEAT-LANGUAGE-PAIRS/Q6]
+  objective: The current pair, its switcher entries and switch/swap actions come from one reactive controller.
+  scope:
+    in:
+    - Controller and state
+    - switchTo and swapDirection with the mounted check checks
+    - Loading error and empty-data branches
+    out: [Deck list rebuild and search clearing (WBS-DECK), Speaker button predicate (WBS-AUDIO)]
+  deliverables: [current-language-pair-controller.ts, current-language-pair-state.ts, Controller tests]
+  files:
+  - apps/web/src/features/languages/hooks/use-current-language-pair-controller.ts
+  - apps/web/src/features/languages/hooks/use-current-language-pair-controller.test.ts
+  reuse: [useLanguagePairRepository, switcherEntries (WBS-LANG-DOM-003)]
+  depends_on: [WBS-LANG-DATA-002, WBS-LANG-DATA-001]
+  soft_depends_on: [WBS-LANG-DOM-004]
+  parallel: {eligible: true}
+  priority: P0
+  complexity: M
+  acceptance:
+  - A pair switch persists and every listener sees the new pair without a resume hook (TC-LANG-040).
+  - Switching to the current entry writes nothing.
+  test_scenarios:
+  - kind: positive
+    scenario: Pairs ENG-FRE and ENG-DEU; switchTo(ENG-DEU) stores it and the state marks it (TC-LANG-024).
+  - kind: negative
+    scenario: A repository write failure surfaces an error toast via the screen and keeps the old pair.
+  - {kind: edge, scenario: A deck of the current pair deleted elsewhere emits the healed pair.}
+  status: DEFERRED
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: DEFERRED, date: '2026-11-07', ref: MDEC-014}
+  notes: "Closed as not applicable (owner decision MDEC-014, 2026-11-07): features keep importing each other directly; no ports, bindings or controller/state layer is built. Earlier note: none"
+- id: WBS-LANG-UI-009
+  package: WBS-LANG-UI-P03
+  title: Pair switcher labels and popup list
+  description: Feature widget LanguagePairSwitcherWidget - the two language labels (full form, or short upper-case codes in
+    compact width, BR-LANG-026) and a tap on either opening a popup list (menu or showMxSheet with list tile rows) of all
+    pairs with the current one marked; choosing another entry calls switchTo, choosing the current one or dismissing changes
+    nothing (UC-LANG-SWITCH-PAIR AF1). Placed by the deck list screen (WBS-DECK-UI-001) through the app layer. Accessibility
+    - each label announces "learning <language>, tap to change pair"; selected entry exposes its selected state.
+  workstream: UI
+  features: [FEAT-LANGUAGE-PAIRS]
+  trace:
+    usecases: [UC-LANG-SWITCH-PAIR]
+    rules: [BR-LANG-023, BR-LANG-026]
+    tests: [TC-LANG-024, TC-LANG-034, TC-LANG-047]
+  objective: Users see the current pair and switch it from a popup list that marks the current entry.
+  scope:
+    in:
+    - Labels
+    - popup list
+    - empty-data state (no pair labels, add-pair hint)
+    - Widget tests
+    - Visual references of labels and open popup light and dark
+    out: [Hosting screen layout (WBS-DECK-UI-001), Swap button (WBS-LANG-UI-010)]
+  deliverables: [language-pair-switcher-widget.ts, Widget tests and visual references]
+  files:
+  - apps/web/src/features/languages/components/language-pair-switcher.tsx
+  - apps/web/src/features/languages/components/language-pair-switcher.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [menu or showMxSheet, list tile, PairLabel (WBS-LANG-DOM-002)]
+  depends_on: [WBS-LANG-DOM-002]
+  soft_depends_on: [WBS-DECK-UI-001, WBS-FND-COM-007]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance:
+  - The marked row is the last pair containing both current languages (TC-LANG-047).
+  - Dismissing the popup changes nothing.
+  - Visual references pass; design audit run on labels and open popup.
+  test_scenarios:
+  - {kind: positive, scenario: 'Tap the second label, pick ENG-DEU; the labels show English and Deutsch.'}
+  - {kind: negative, scenario: Picking the marked entry does not call switchTo.}
+  - kind: edge
+    scenario: An explanation pair shows the other language with the small marker in both forms.
+  status: PARTIAL
+  notes: "Audit 2026-11-06 (commit 17da4c1f): The deck list shows a pair Select (only when more than one pair exists) marking the chosen pair; it is a filter without the 'last pair containing both languages' marking, no persisted current pair, no visual references."
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/decks/screens/deck-list-screen.tsx", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/features/decks/screens/deck-screens.integration.test.tsx", note: "filters the list by the stored pair of the root decks, only when there is more than one pair [PASSED]"}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+- id: WBS-LANG-UI-010
+  package: WBS-LANG-UI-P03
+  title: Swap-direction button and deck-screen direction label
+  description: The swap button beside the switcher toggles the direction of the current pair (UC-LANG-SWAP-DIRECTION, search
+    text kept) and the "A > B" label of a deck screen flips the global direction (UC-LANG-FLIP-CATEGORY-DIRECTION - the stored
+    pair stays the current pair, not the opened deck's, BR-LANG-032). Both call the controller, which applies the direction
+    policy of WBS-LANG-DOM-004; the label widget is embedded by the deck screen of WBS-DECK through the app layer. A double
+    tap toggles twice, deterministic. Semantic label announces the resulting order.
+  workstream: UI
+  features: [FEAT-LANGUAGE-PAIRS]
+  trace:
+    usecases: [UC-LANG-SWAP-DIRECTION, UC-LANG-FLIP-CATEGORY-DIRECTION]
+    rules: [BR-LANG-024, BR-LANG-030, BR-LANG-032, BR-LANG-034]
+    tests: [TC-LANG-026, TC-LANG-036, TC-LANG-051]
+    questions: [FEAT-LANGUAGE-PAIRS/Q7]
+  objective: Swapping or flipping the direction persists it per the Q7 ruling and every pair-dependent view follows.
+  scope:
+    in: [Swap button widget, Direction label widget, Widget tests, Visual references of both orders]
+    out: [Re-sorting deck contents by direction (WBS-DECK), Policy itself (WBS-LANG-DOM-004)]
+  deliverables:
+  - pair-direction-button-widget.ts
+  - deck-direction-label-widget.ts
+  - Widget tests and visual references
+  files:
+  - apps/web/src/features/languages/components/pair-direction-button.tsx
+  - apps/web/src/features/languages/components/deck-direction-label.tsx
+  - apps/web/src/features/languages/components/pair-direction.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [Button icon variant, lucide icons]
+  depends_on: [WBS-LANG-DOM-004]
+  soft_depends_on: []
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance:
+  - Swap on [ENG, DEU] direction false shows DEU first and stores the direction (TC-LANG-026).
+  - Flip on a FRE-ITA deck while ENG-DEU is current keeps ENG-DEU stored (TC-LANG-036).
+  test_scenarios:
+  - {kind: positive, scenario: Swap then reopen the app shows the swapped order.}
+  - {kind: negative, scenario: Swap with no pair (empty data) is disabled.}
+  - kind: edge
+    scenario: A descending stored pair behaves as the Q7 ruling states after a restart (TC-LANG-050 data).
+  status: NOT_STARTED
+  decisions:
+  - ref: FEAT-LANGUAGE-PAIRS/Q7
+    blocking: true
+    note: The persisted outcome of a swap on a descending pair is the ruling itself.
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/decks/components/deck-form.tsx", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/features/decks/components/deck-form.test.tsx", note: "test file [PASSED]"}
+  - {kind: test, ref: "apps/web/e2e/deck-language-pair.spec.ts", note: "test file [PASSED]"}
+- id: WBS-LANG-UI-011
+  package: WBS-LANG-UI-P04
+  title: Delete-pair information dialog
+  description: Deleting a language pair is not a function (BR-LANG-010) - the Delete language action only explains that every
+    root deck of the pair must be deleted. A one-button information dialog with that text (and, optionally, the count of root
+    decks of the current pair from count_root_decks_by_language_pair). Lexilize links a FAQ page; StudyBloom has no url_launcher,
+    so the link is omitted unless the owner approves that dependency.
+  workstream: UI
+  features: [FEAT-LANGUAGE-PAIRS]
+  trace:
+    usecases: [UC-LANG-DELETE-INFO]
+    rules: [BR-LANG-010, BR-LANG-033]
+    tests: [TC-LANG-031]
+  objective: The Delete language action shows the explanation and changes nothing.
+  scope:
+    in: [Dialog content and message ids, Widget test]
+    out: [Deleting decks (WBS-DECK), 'The FAQ link (needs a dependency, owner)']
+  deliverables: [delete-pair-info-dialog-widget.ts, Widget test]
+  files:
+  - apps/web/src/features/languages/components/delete-pair-info-dialog.tsx
+  - apps/web/src/features/languages/components/delete-pair-info-dialog.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [showMxNoticeDialog (WBS-FND-COM-004)]
+  depends_on: [WBS-FND-COM-004]
+  parallel: {eligible: true}
+  priority: P3
+  complexity: XS
+  acceptance: [OK closes the dialog and no deck or preference changed (TC-LANG-031)]
+  test_scenarios:
+  - {kind: positive, scenario: The dialog shows the explanation text in Vietnamese with the VI locale.}
+  - {kind: negative, scenario: Back dismisses it with no side effect.}
+  status: NOT_STARTED
+- id: WBS-LANG-UI-012
+  package: WBS-LANG-UI-P05
+  title: First-run controller and state
+  description: hook-based FirstRunLanguagesController with FirstRunLanguagesState (native, learning, submitting, done). Defaults
+    come from the native-language preference (device locale) and the add-pair default learning rule. Confirm applies the same-language
+    rule (learning becomes EXPL), saves the current pair through setCurrentPair BEFORE any deck exists and writes the native
+    language only if absent (BR-LANG-031); then the next step is the predefined-decks offer when both languages have predefined
+    decks (soft, WBS-DECK, MDEC-008) or the create-deck prompt; Cancel on that prompt leaves the pair saved and zero decks
+    (empty-data home, UC-LANG-FIRST-RUN AF1).
+  workstream: UI
+  features: [FEAT-LANGUAGE-PAIRS]
+  trace:
+    usecases: [UC-LANG-FIRST-RUN]
+    rules: [BR-LANG-007, BR-LANG-013, BR-LANG-021, BR-LANG-022, BR-LANG-031]
+    tests: [TC-LANG-037, TC-LANG-038, TC-LANG-029]
+  objective: First run records the native and learning languages and the current pair before any deck exists.
+  scope:
+    in: [Controller and state, confirm with duplicate-tap guard, next-step outcome]
+    out:
+    - Onboarding pages and legal consent (FEAT-APP-ONBOARDING, not Core)
+    - Predefined deck loading (WBS-DECK)
+  deliverables: [first-run-languages-controller.ts, first-run-languages-state.ts, Controller tests]
+  files:
+  - apps/web/src/features/languages/hooks/use-first-run-languages-controller.ts
+  - apps/web/src/features/languages/hooks/use-first-run-languages-controller.test.ts
+  reuse: [useLanguagePairRepository, useNativeLanguageRepository, decideAddPair initial-state rule]
+  depends_on: [WBS-LANG-DATA-002, WBS-LANG-DATA-003, WBS-LANG-DOM-005]
+  soft_depends_on: []
+  parallel: {eligible: true}
+  priority: P0
+  complexity: S
+  acceptance:
+  - Native ENG and learning ENG store the pair (ENG, EXPL) and keep the existing native preference (TC-LANG-037).
+  - Native ENG, learning DEU with predefined decks available leads to the predefined offer (TC-LANG-038).
+  test_scenarios:
+  - {kind: positive, scenario: Confirm stores ENG-DEU and hasRequiredLanguages becomes true.}
+  - {kind: negative, scenario: Confirm pressed twice stores once.}
+  - kind: edge
+    scenario: Cancel on the create-deck prompt leaves the pair stored and no deck (TC-LANG-029 present keys).
+  status: NOT_STARTED
+  decisions:
+  - ref: MDEC-008
+    blocking: false
+    note: Without predefined decks the flow always goes to the create-deck prompt.
+- id: WBS-LANG-UI-013
+  package: WBS-LANG-UI-P05
+  title: First-run screen, route and the languages-chosen gate predicate
+  description: Route /languages/first-run and its screen - two rows (native, learning) opening the chooser in native and learning
+    modes, a Continue Button, then the next-step prompt. Also the pure redirect predicate firstRunRedirect(hasRequiredLanguages,
+    location) (BR-LANG-013) with its tests; composing it into the router's redirect after the auth redirect, the flow order
+    with predefined decks and the once-per-account completion are WBS-INT-INT-009's. States - loading the defaults, content,
+    submitting, error with retry. message catalogue EN/VI, semantic labels, light and dark, 360px, no keyboard.
+  workstream: UI
+  features: [FEAT-LANGUAGE-PAIRS]
+  trace:
+    usecases: [UC-LANG-FIRST-RUN, UC-LANG-RESOLVE-CURRENT]
+    rules: [BR-LANG-013, BR-LANG-031]
+    tests: [TC-LANG-029, TC-LANG-037, TC-LANG-038]
+  objective: The first-run screen records both languages and the gate predicate tells the router when it is needed.
+  scope:
+    in:
+    - Screen and route entry
+    - firstRunRedirect predicate with tests
+    - Widget tests and visual references of default and submitting states
+    out:
+    - Router redirect composition, flow order and completion flag (WBS-INT-INT-009)
+    - Onboarding carousel and consent (FEAT-APP-ONBOARDING, not Core)
+    - Account-transition rules (WBS-INT)
+  deliverables:
+  - first-run-languages-screen.ts
+  - Route entry
+  - first-run-redirect-hook.ts (predicate and its hook) with tests
+  - Widget tests and visual references
+  files:
+  - apps/web/src/features/languages/screens/first-run-languages-screen.tsx
+  - apps/web/src/features/languages/hooks/use-first-run-redirect.ts
+  - apps/web/src/features/languages/screens/first-run-languages-screen.test.tsx
+  - apps/web/src/features/languages/hooks/use-first-run-redirect.test.ts
+  touches: [apps/web/src/app/router.ts, apps/web/src/l10n/messages.ts]
+  reuse: [Button, LanguageChooserScreen route, authRedirect pattern]
+  depends_on: [WBS-LANG-UI-012, WBS-LANG-UI-002]
+  soft_depends_on: [WBS-INT-INT-001, WBS-FND-COM-007]
+  parallel: {eligible: false, note: Adds a route to app-router.ts.}
+  priority: P0
+  complexity: M
+  acceptance:
+  - firstRunRedirect sends any non-first-run location to /languages/first-run while languages are missing and forwards the
+    first-run path home once they exist.
+  - Continue stores the pair and native language and shows the next-step prompt.
+  - Visual references and design audit of the reached states pass.
+  test_scenarios:
+  - kind: positive
+    scenario: Fresh local-only profile opens first run, chooses ENG and DEU, and the predicate then returns no redirect.
+  - {kind: negative, scenario: With stored languages the first-run path is redirected home.}
+  - kind: edge
+    scenario: Back on the first-run screen does not reach home while languages are missing.
+  status: NOT_STARTED
+  evidence:
+
+- id: WBS-LANG-UI-014
+  package: WBS-LANG-UI-P04
+  title: Add language and Delete language actions for the app shell
+  description: Lexilize reaches the add-pair dialog and the delete information from drawer items (BR-LANG-010). Provide a
+    LanguageActionsWidget (two list tile entries with icons and message catalogue labels) that the app shell of WBS-INT-INT-001
+    places in its drawer or menu, pushing /languages/add and showing the delete information. The placement itself is the shell's;
+    this task owns the entries and their tests.
+  workstream: UI
+  features: [FEAT-LANGUAGE-PAIRS]
+  trace:
+    usecases: [UC-LANG-ADD-OPEN, UC-LANG-DELETE-INFO]
+    rules: [BR-LANG-010]
+  objective: Two reusable entries open the add-pair screen and the delete information.
+  scope:
+    in: [Entries widget, message ids, Widget test with a fake router]
+    out: [Drawer or navigation layout (WBS-INT-INT-001)]
+  deliverables: [language-actions-widget.ts, Widget test]
+  files:
+  - apps/web/src/features/languages/components/language-actions.tsx
+  - apps/web/src/features/languages/components/language-actions.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [list tile, lucide icons, go_router push]
+  depends_on: [WBS-LANG-UI-004, WBS-LANG-UI-011]
+  soft_depends_on: [WBS-INT-INT-001]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: XS
+  acceptance: [Tapping Add language pushes /languages/add once even on a double tap]
+  test_scenarios:
+  - {kind: positive, scenario: Delete language opens the information dialog.}
+  - {kind: edge, scenario: A double tap on Add language pushes one route.}
+  status: NOT_STARTED
+- id: WBS-LANG-INT-001
+  package: WBS-LANG-INT-P01
+  title: Expose language contracts and bind language ports in the composition root
+  description: Features may not import each other (the architecture tests). Provide apps/web/src/app/bindings/language-bindings.ts
+    - the place where the current pair, pair list, direction and catalogue hooks are offered to other capabilities (decks,
+    cards, study, audio, statistics) and where this feature's ports (speech support, predefined decks, pair allowance) receive
+    their implementations. Each consumer capability defines the port it needs; the binding lines for a consumer land with
+    that consumer (WBS-INT coordinates the pattern). This task creates the file, binds the default ports, and proves with
+    a the app hooks test that an override reaches the add-pair controller.
+  workstream: INTEGRATION
+  features: [FEAT-LANGUAGE-PAIRS]
+  trace:
+    rules: [BR-LANG-016, BR-LANG-025, BR-LANG-030]
+    questions: [FEAT-LANGUAGE-PAIRS/Q5]
+  objective: Language contracts are reachable by other features without cross-feature imports, and ports are bound in one
+    place.
+  scope:
+    in: [Bindings file, Default port bindings, Override test]
+    out: [component-specific ports (each capability), Pattern decision across capabilities (WBS-INT)]
+  deliverables: [language-bindings.ts, apps/web/src/app/bindings/language-bindings.test.ts]
+  files:
+  - apps/web/src/app/bindings/language-bindings.ts
+  - apps/web/src/app/bindings/language-bindings.test.ts
+  touches: [apps/web/src/app/app.ts]
+  reuse: [React overrides in the app hooks]
+  depends_on: [WBS-LANG-DATA-001, WBS-LANG-DATA-002, WBS-LANG-DOM-006]
+  soft_depends_on: [WBS-INT-INT-001]
+  parallel: {eligible: false, note: Touches the composition root.}
+  priority: P1
+  complexity: S
+  acceptance:
+  - the architecture tests stays green
+  - An overridden speech port changes the add-pair speech row in a component test
+  test_scenarios:
+  - {kind: positive, scenario: Binding a fake speech port marks POL supported in the chooser.}
+  - {kind: negative, scenario: No binding keeps the defaults and the app still builds.}
+  status: DEFERRED
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: DEFERRED, date: '2026-11-07', ref: MDEC-014}
+  notes: "Closed as not applicable (owner decision MDEC-014, 2026-11-07): features keep importing each other directly; no ports, bindings or controller/state layer is built. Earlier note: none"
+  decisions:
+  - ref: MDEC-009
+    blocking: false
+    note: Port declared in this feature's domain and bound in apps/web/src/app (default of WBS-INT-INT-010); an ADR allowing
+      domain imports would only change the binding.
+- id: WBS-LANG-INT-002
+  package: WBS-LANG-INT-P01
+  title: Hand a new pair to deck creation and make it current once the root deck exists
+  description: Create on the create-deck prompt (add-pair or first run) must open StudyBloom's deck creation with the chosen
+    pair as the new root deck's languages (Lexilize opens its category dialog for the pair, BR-CATM-004) and, when the deck
+    is saved, make that pair current (BR-LANG-022 b) so the switcher, deck list and statistics show it at once (UC-LANG-PAIR-CREATED
+    S4). Deck creation and its route belong to WBS-DECK; this task wires the hand-off through the app layer (route with pair
+    parameters, result awaited) and calls setCurrentPair with the created deck's pair. A cancelled creation leaves the current
+    pair unchanged.
+  workstream: INTEGRATION
+  features: [FEAT-LANGUAGE-PAIRS]
+  trace:
+    usecases: [UC-LANG-PAIR-CREATED]
+    rules: [BR-LANG-022, BR-LANG-025]
+    tests: [TC-LANG-030, TC-LANG-039, TC-LANG-046]
+  objective: A pair added from the language screens becomes a root deck and the current pair in one user flow.
+  scope:
+    in:
+    - Hand-off route parameters
+    - Awaiting the creation result
+    - setCurrentPair on success
+    - Widget or integration test across the two screens
+    out:
+    - Deck creation sheet and repository (WBS-DECK-DATA-001 and its UI)
+    - Predefined deck loading (WBS-DECK)
+  deliverables: [Hand-off wiring and its test]
+  files:
+  - apps/web/src/app/bindings/language-deck-handoff.ts
+  - apps/web/src/app/bindings/language-deck-handoff.test.ts
+  touches: [apps/web/src/app/router.ts, apps/web/src/features/languages/screens/add-language-pair-screen.tsx]
+  depends_on: [WBS-LANG-UI-005, WBS-LANG-DATA-002]
+  soft_depends_on: [WBS-DECK-UI-001, WBS-LANG-UI-013]
+  parallel: {eligible: false, note: Touches the router and the add-pair screen.}
+  priority: P1
+  complexity: M
+  acceptance:
+  - Create, name the deck, save; the pair appears in the switcher and is current (TC-LANG-039).
+  - Cancelling deck creation leaves the previous current pair (TC-LANG-046 data).
+  test_scenarios:
+  - kind: positive
+    scenario: Add ENG-ITA, Create, save deck 'Basics'; watchPairs contains ENG-ITA and it is current.
+  - {kind: negative, scenario: 'Back out of deck creation; no deck, current pair unchanged.'}
+  - kind: edge
+    scenario: A sub-deck created with a different pair also becomes current (UC-LANG-PAIR-CREATED AF1, through WBS-DECK calling
+      setCurrentPair).
+  status: NOT_STARTED
+  notes: The sub-deck path (BR-LANG-022 c) is called from WBS-DECK's create flow through the binding of WBS-LANG-INT-001.
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/decks/screens/create-deck-screen.tsx", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/features/decks/screens/deck-screens.integration.test.tsx", note: "test file [PASSED]"}
+  - {kind: test, ref: "apps/web/e2e/deck-language-pair.spec.ts", note: "test file [PASSED]"}
+- id: WBS-LANG-QA-001
+  package: WBS-LANG-QA-P01
+  title: FEAT-LANGUAGE-PAIRS acceptance mapping
+  description: Map the ARP acceptance cases to StudyBloom tests and fill the gaps. Each test name cites its TC id; the cases
+    that depend on deferred features (rewarded ad TC-LANG-018/020/022/023, purchase closing the dialog) are listed as not
+    applicable with the reason; flags and the FAQ link are listed as not carried. The table lives in the test file's header
+    and in the PR.
+  workstream: QA
+  features: [FEAT-LANGUAGE-PAIRS]
+  trace:
+    usecases: [UC-LANG-ADD-OPEN, UC-LANG-ADD-PAIR, UC-LANG-SWITCH-PAIR, UC-LANG-FIRST-RUN, UC-LANG-ADD-AD]
+    tests:
+    - TC-LANG-001
+    - TC-LANG-002
+    - TC-LANG-003
+    - TC-LANG-004
+    - TC-LANG-005
+    - TC-LANG-010
+    - TC-LANG-011
+    - TC-LANG-012
+    - TC-LANG-013
+    - TC-LANG-015
+    - TC-LANG-016
+    - TC-LANG-017
+    - TC-LANG-018
+    - TC-LANG-019
+    - TC-LANG-020
+    - TC-LANG-021
+    - TC-LANG-022
+    - TC-LANG-023
+    - TC-LANG-024
+    - TC-LANG-025
+    - TC-LANG-031
+    - TC-LANG-037
+    - TC-LANG-038
+    - TC-LANG-039
+    - TC-LANG-044
+    - TC-LANG-049
+    deferred_boundary: [FEAT-ADS]
+  objective: Every TC-LANG case is either covered by a named StudyBloom test or recorded as not applicable with its reason.
+  scope:
+    in: [Mapping table, Missing widget and controller tests]
+    out: [Ad and purchase behaviour (deferred)]
+  deliverables: [apps/web/src/features/languages/language-pairs-acceptance.test.ts with the mapping header]
+  files: [apps/web/src/features/languages/language-pairs-acceptance.test.ts]
+  depends_on: [WBS-LANG-UI-005, WBS-LANG-UI-009, WBS-LANG-UI-013, WBS-LANG-INT-002]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance:
+  - Each applicable TC-LANG id appears in a test name and passes
+  - Not-applicable ids are listed with reasons
+  test_scenarios:
+  - {kind: positive, scenario: TC-LANG-012 passes end to end with a fake predefined port.}
+  - kind: negative
+    scenario: Removing the duplicate-tap guard makes the TC-LANG-002 related test fail.
+  status: NOT_STARTED
+- id: WBS-LANG-QA-002
+  package: WBS-LANG-QA-P01
+  title: Current pair and direction regression suite
+  description: The highest-risk behaviour of the capability is the interplay of derived pairs, the stored current pair and
+    the global direction across deck deletes and moves, reversed root decks, account switches and restarts. Build a regression
+    suite on the real schema with fake preferences covering the healing, reversed-row and move-into-own- subtree cases.
+  workstream: QA
+  features: [FEAT-LANGUAGE-PAIRS]
+  trace:
+    rules: [BR-LANG-012, BR-LANG-033, BR-LANG-034]
+    tests:
+    - TC-LANG-026
+    - TC-LANG-027
+    - TC-LANG-028
+    - TC-LANG-036
+    - TC-LANG-040
+    - TC-LANG-041
+    - TC-LANG-046
+    - TC-LANG-047
+    - TC-LANG-048
+    - TC-LANG-050
+    - TC-LANG-051
+    - TC-LANG-052
+    questions: [FEAT-LANGUAGE-PAIRS/Q7]
+  objective: Pair healing and direction stay correct across deletes, moves, reversed decks and restarts.
+  scope:
+    in: [Repository plus controller tests on the real schema, Restart simulated by a new the test wrapper]
+    out: [Deck move implementation (WBS-DECK)]
+  deliverables: [apps/web/src/features/languages/current-pair-regression.test.ts]
+  files: [apps/web/src/features/languages/current-pair-regression.test.ts]
+  depends_on: [WBS-LANG-DATA-002, WBS-LANG-UI-010]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance: [All listed TC ids pass or are marked with the Q7 ruling they assume]
+  test_scenarios:
+  - kind: positive
+    scenario: Delete the last ENG-FRE root deck; current heals to ENG-DEU and statistics rows stay (TC-LANG-048).
+  - kind: edge
+    scenario: Move a root deck into its own sub-deck removes the pair and the current pair heals (TC-LANG-052).
+  status: NOT_STARTED
+  decisions:
+  - ref: FEAT-LANGUAGE-PAIRS/Q7
+    blocking: false
+    note: Direction cases are written against the ruling once given; other cases do not wait.
+- id: WBS-LANG-QA-003
+  package: WBS-LANG-QA-P01
+  title: Catalogue parity with the audited language catalogue
+  description: Prove the local catalogue the app reads matches feature-packets/FEAT-LANGUAGE-PAIRS/catalog.yaml for the facts
+    StudyBloom keeps (138 rows without NONE, selectable counts, RTL set, topic set without CHEMISTRY in the inversion predicate,
+    gender maps, locales, equivalence and alias groups) so the chooser and editor behave as Lexilize.
+  workstream: QA
+  features: [FEAT-LANGUAGE-PAIRS]
+  trace:
+    rules: [BR-LANG-001, BR-LANG-002, BR-LANG-027, BR-LANG-028, BR-LANG-029]
+    tests: [TC-LANG-006, TC-LANG-032, TC-LANG-035, TC-LANG-042, TC-LANG-043, TC-LANG-045]
+  objective: A test pins the catalogue facts the language feature depends on.
+  scope:
+    in: [Parity test over the repository with the bundled catalogue]
+    out: ['Changing the catalogue source (tools/catalog, owner)']
+  deliverables: [apps/web/src/features/languages/data/language-catalogue-parity.test.ts]
+  files: [apps/web/src/features/languages/data/language-catalogue-parity.test.ts]
+  depends_on: [WBS-LANG-DATA-001]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: S
+  acceptance: ['Counts 138, 134 and 125 and the 12 RTL ids are asserted', NLD has 8 genders and DAN 4]
+  test_scenarios:
+  - {kind: positive, scenario: The TGL row reports locale fil_PH.}
+  - {kind: negative, scenario: No row with id -1 (NONE) exists.}
+  status: NOT_STARTED

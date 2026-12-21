@@ -1,0 +1,18 @@
+# Code or requirements that are deliberately not a screen of their own. Every entry needs a reason; the validator fails on stale paths.
+schema_version: 1
+overlay_files:
+- path: apps/web/src/shared/ui/objects/exam-paper.tsx
+  reason: The exam sheet object of shared/ui (24.2a), a picture of an exam drawn on screens (home, sign-in); not an overlay, its name only looks like one.
+features:
+- feature: FEAT-APP-DB-MIGRATION
+  reason: Local database migration at start-up; no user-facing screen.
+- feature: FEAT-CATEGORY-REPAIR
+  reason: Detects and repairs decks stored with misordered language slots in the data layer (WBS tasks NOT_STARTED); no screen planned.
+- feature: FEAT-PREMIUM
+  reason: Premium/purchases are DEFERRED in WBS-PREM; tracked as OBJ-PREMIUM (PLANNED), no screen exists.
+# State-like message ids the state audit (ui_inventory/state_audit.py) flags that are not states.
+state_audit_ignore:
+- message: exam.scope.full
+  reason: Label "full exam" for the attempt scope, not a state ("full" is matched by the audit's keyword list).
+- message: class.link.full
+  reason: Covered by the FULL states of SCR-C-JOIN-LINK and SCR-C-JOIN-CLASS; listed in case wording changes.

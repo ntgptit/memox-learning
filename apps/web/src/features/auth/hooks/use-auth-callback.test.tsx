@@ -1,0 +1,61 @@
+import { renderHook, waitFor } from '@testing-library/react'
+import { StrictMode, type ReactNode } from 'react'
+import { describe, expect, it } from 'vitest'
+
+import { authError, fakeSupabase } from '../../../../tests/auth'
+
+import type { AuthService } from '../data/auth-service'
+import { AuthContext } from './auth-context'
+import { useAuthCallback } from './use-auth-callback'
+
+function wrapperFor(service: AuthService | null) {
+  return function Wrapper({ children }: { children: ReactNode }) {
+    return (
+      <StrictMode>
+        <AuthContext value={{ state: { status: 'signedOut' }, service }}>{children}</AuthContext>
+      </StrictMode>
+    )
+  }
+}
+
+describe('useAuthCallback (SCR-S-AUTH-CALLBACK)', () => {
+  it('ST-S-AUTH-CALLBACK-WORKING: works while the code is exchanged, once even when StrictMode runs the effect twice, then goes on to `next`', async () => {
+    const { auth, service } = fakeSupabase()
+    const { result } = renderHook(() => useAuthCallback({ code: 'c0de', next: '/decks?tab=mine' }), { wrapper: wrapperFor(service) })
+    expect(result.current).toEqual({ status: 'working' })
+    await waitFor(() => expect(result.current).toEqual({ status: 'done', to: '/decks?tab=mine' }))
+    expect(auth.exchangeCodeForSession).toHaveBeenCalledTimes(1)
+    expect(auth.exchangeCodeForSession).toHaveBeenCalledWith('c0de')
+  })
+
+  it('leaves the Google profile sync to the app start, so a callback served by an older build cannot skip it', async () => {
+    const { auth, rpc, functions, service } = fakeSupabase()
+    auth.getUser.mockResolvedValue({ data: { user: { id: 'u1', identities: [{ provider: 'google' }] } }, error: null })
+    const { result } = renderHook(() => useAuthCallback({ code: 'c0de', next: '/study' }), { wrapper: wrapperFor(service) })
+    await waitFor(() => expect(result.current).toEqual({ status: 'done', to: '/study' }))
+    expect(rpc).not.toHaveBeenCalled()
+    expect(functions.invoke).not.toHaveBeenCalled()
+  })
+
+  it('goes to the app root when `next` is missing or points outside the app', async () => {
+    const { service } = fakeSupabase()
+    const { result } = renderHook(() => useAuthCallback({ code: 'c0de', next: 'https://evil.example/' }), { wrapper: wrapperFor(service) })
+    await waitFor(() => expect(result.current).toEqual({ status: 'done', to: '/' }))
+  })
+
+  it('ST-S-AUTH-CALLBACK-FAILED: a code the server refuses fails', async () => {
+    const { auth, service } = fakeSupabase()
+    auth.exchangeCodeForSession.mockResolvedValue({ data: {}, error: authError('invalid flow state', 'flow_state_not_found', 400) })
+    const { result } = renderHook(() => useAuthCallback({ code: 'old', next: '/study' }), { wrapper: wrapperFor(service) })
+    await waitFor(() => expect(result.current).toEqual({ status: 'failed' }))
+  })
+
+  it('fails at once without a code or without the auth service, and calls nothing', async () => {
+    const { auth, service } = fakeSupabase()
+    const noCode = renderHook(() => useAuthCallback({ code: undefined, next: '/study' }), { wrapper: wrapperFor(service) })
+    await waitFor(() => expect(noCode.result.current).toEqual({ status: 'failed' }))
+    const noService = renderHook(() => useAuthCallback({ code: 'c0de', next: '/study' }), { wrapper: wrapperFor(null) })
+    await waitFor(() => expect(noService.result.current).toEqual({ status: 'failed' }))
+    expect(auth.exchangeCodeForSession).not.toHaveBeenCalled()
+  })
+})

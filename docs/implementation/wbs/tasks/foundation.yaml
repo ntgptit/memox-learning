@@ -1,0 +1,1296 @@
+# StudyBloom implementation WBS. Schema and conventions: README.md.
+schema_version: 1
+capability: WBS-FND
+packages:
+- id: WBS-FND-DBC-P01
+  title: Approved PostgreSQL schema and catalogue seed
+  description: Verify the approved StudyBloom schema and catalogue seed already on main, and record how Lexilize's database
+    lifecycle maps onto forward-only migrations.
+  features: [FEAT-APP-DB-MIGRATION]
+- id: WBS-FND-BE-P01
+  title: Server invariants already enforced by the schema
+  description: RLS owner isolation, server-owned fields, tombstones, the progress-unit RPC and the sign-up seed, verified
+    by the behavioural SQL test; plus the live project check.
+  features: [FEAT-APP-DB-MIGRATION]
+- id: WBS-FND-SYN-P01
+  title: Sync Streams, upload paths and first-sync readiness
+  description: The streams on main, the save_card_progress upload path the progress unit needs, first-complete-sync readiness
+    and live PowerSync verification.
+  features: [FEAT-APP-DB-MIGRATION]
+- id: WBS-FND-DBL-P01
+  title: Local database readiness
+  description: Per-account PowerSync database, declared client tables, the local catalogue and local-only defaults, the progress-unit
+    client tables and local indexes.
+  features: [FEAT-APP-DB-MIGRATION]
+- id: WBS-FND-COM-P01
+  title: Shared identifiers, device and time primitives
+  description: Deterministic keyed-row ids, the per-install device id and the local calendar day every keyed-row writer needs.
+  features: [FEAT-APP-DB-MIGRATION]
+- id: WBS-FND-COM-P02
+  title: Shared widgets and design authority in open PRs
+  description: Mx widgets of PRs
+  features: [FEAT-APP-DB-MIGRATION]
+- id: WBS-FND-COM-P03
+  title: Test fixtures for StudyBloom tables
+  description: Builders and seeded databases that repository, controller and component tests of every capability reuse.
+  features: [FEAT-APP-DB-MIGRATION]
+- id: WBS-FND-QA-P01
+  title: Foundation quality gates
+  description: Architecture guards and the pnpm check gate that every feature PR relies on.
+  features: [FEAT-APP-DB-MIGRATION]
+- id: WBS-FND-COM-P04
+  title: Approved dependency gates
+  description: Compatibility gates for the packages the owner approved in principle (MDEC-004..007, 011, 012); a package enters
+    package.json only after its gate passes.
+  features: [FEAT-APP-DB-MIGRATION]
+tasks:
+- id: WBS-FND-DBC-001
+  package: WBS-FND-DBC-P01
+  title: Verify the approved StudyBloom core schema migration
+  description: The owner-approved strict-3NF schema (decks, cards, card sides and genders, SRS boxes, card progress unit,
+    study days, study settings) is migration 20261101000000 with its behavioural test. Confirm it is the single schema baseline
+    every capability builds on, so no feature recreates or reshapes a table.
+  workstream: DB_CLOUD
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    usecases:
+    - UC-DBM-OPEN-MAIN-DB
+    - UC-DBM-PERSIST-VOCABULARY
+    - UC-DBM-PERSIST-USER-STATISTIC
+    - UC-DBM-PERSIST-GAME-SETTINGS
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: The approved schema is on main and its behavioural test passes; capabilities reuse it unchanged.
+  scope:
+    in:
+    - Tables
+    - keys
+    - checks
+    - indexes and triggers of the core migration
+    - Owner decisions 1-10 of the ERD design
+    out:
+    - Any schema change (a new migration and a data-model update in its own Tier 2 PR)
+    - Deferred media
+    - import and backup columns
+  deliverables: [Recorded verification that migration and data-model document agree]
+  files: [supabase/migrations/20261101000000_core_schema.sql, supabase/tests/core_schema_test.sql]
+  reuse: [supabase/tests/run_the project script]
+  depends_on: []
+  parallel: {eligible: true, note: Read-only verification.}
+  priority: P0
+  complexity: S
+  acceptance:
+  - bash supabase/tests/run_the project script prints ok for every check
+  - Every table of the data dictionary exists with its documented columns
+  test_scenarios:
+  - kind: positive
+    scenario: Owner A inserts a deck
+    a card and both sides; all rows read back with server-set updated_at.: null
+  - {kind: negative, scenario: Owner B cannot read or update owner A's deck (RLS).}
+  - kind: edge
+    scenario: A card side with blank text is accepted while both sides blank is refused by the app rule (decision 8).
+  status: PARTIAL
+  notes: 'Progress 2026-11-04: Baseline migration exists and schema-parity test ties it to client tables; no SQL check suite
+    (supabase/tests) asserting every table/column.'
+  evidence:
+  - kind: file
+    ref: supabase/migrations/20261104100000_baseline_schema.sql
+    note: 22-table baseline migration
+  - {kind: file, ref: docs/architecture/database/schema-baseline-22-tables.sql, note: approved dictionary}
+- id: WBS-FND-DBC-002
+  package: WBS-FND-DBC-P01
+  title: Verify the catalogue source and generated seed
+  description: Languages (138), genders, language genders, parts of speech and study games come from tools/catalog/the project
+    script, generated into migration 20261101000100. Confirm the generator check so a catalogue edit can never drift from
+    the seed or the app's bundled copy.
+  workstream: DB_CLOUD
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    usecases: [UC-DBM-OPEN-MAIN-DB]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: The catalogue seed is current with its source and covered by unit tests.
+  scope:
+    in: [Catalogue rows and their generated SQL seed, The --check mode used in review]
+    out:
+    - The client-side bundled catalogue (WBS-FND-DBL-003)
+    - UI labels of catalogue rows (message catalogue
+    - per feature)
+  deliverables: [Recorded passing catalogue check]
+  files: [docs/architecture/database/schema-baseline-22-tables.sql, supabase/migrations/20261101000100_catalog_seed.sql]
+  depends_on: [WBS-FND-DBC-001]
+  parallel: {eligible: true}
+  priority: P0
+  complexity: XS
+  acceptance:
+  - python3 -m unittest tools/catalog/test_build_catalog.py passes
+  - python3 tools/catalog/build_catalog.py --check reports current
+  test_scenarios:
+  - {kind: positive, scenario: The generated seed equals the committed migration byte for byte.}
+  - {kind: negative, scenario: A hand edit of the seed makes --check fail.}
+  status: PARTIAL
+  notes: "Audit 2026-11-06 (commit 17da4c1f): supabase/seed.sql holds the catalogues and seed-catalogue.test.ts asserts ids/codes are unique and rows reference valid ids (passes); tools/catalog (build_catalog.py and its unit test) does not exist."
+  evidence:
+  - {kind: file, ref: "supabase/migrations/20261212150000_seed_reference_catalogues.sql", note: "implementation"}
+  - {kind: file, ref: "apps/web/src/infrastructure/powersync/seed-catalogue.contract.test.ts", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/infrastructure/powersync/seed-catalogue.contract.test.ts", note: "test file [PASSED]"}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+- id: WBS-FND-DBC-003
+  package: WBS-FND-DBC-P01
+  title: Record how Lexilize's database upgrade, repair and app-version migration map onto StudyBloom
+  description: 'FEAT-APP-DB-MIGRATION specifies opening and upgrading Lexilize''s single SQLite file through 15 schema versions,
+    a repair after upgrade, the template database and an app-version migration. StudyBloom opens no Lexilize file: the schema
+    is forward-only Supabase migrations plus PowerSync''s managed client schema. Write the mapping into the data-model document
+    so these use cases are explicitly not carried, rather than silently dropped.'
+  workstream: DB_CLOUD
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    usecases:
+    - UC-DBM-UPGRADE-SCHEMA
+    - UC-DBM-REPAIR-AFTER-UPGRADE
+    - UC-DBM-APP-VERSION-MIGRATION
+    - UC-DBM-LOG-OBJECT-ACTIONS
+    - UC-DBM-OPEN-TEMPLATE-DB
+    questions: [FEAT-APP-DB-MIGRATION/Q1, FEAT-APP-DB-MIGRATION/Q2]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: Each legacy database-lifecycle use case has a written StudyBloom disposition (replaced, not carried, or deferred
+    with import).
+  scope:
+    in:
+    - A section of docs/data-model/schema-baseline-22-tables.sql mapping the ten DBM use cases (the template database follows
+      MDEC-008)
+    - Forward-only migration and rollback policy (restore from backup; no down migrations)
+    out: [Importing a Lexilize database (FEAT-DATA-IMPORT, deferred), Any code change]
+  deliverables:
+  - Data-model section 'Legacy database lifecycle' with one row per DBM use case and the rollback policy
+  files: [docs/architecture/database/schema-baseline-22-tables.sql]
+  depends_on: [WBS-FND-DBC-001]
+  parallel:
+    eligible: true
+    note: Documentation only; edits the data-model document
+    so not in parallel with another data-model edit.: null
+  priority: P2
+  complexity: S
+  acceptance:
+  - Every UC-DBM-* id appears with a disposition
+  - Rollback and recovery for a failed migration is stated (restore the project backup; never edit an applied migration)
+  test_scenarios:
+  - kind: positive
+    scenario: A reviewer finds UC-DBM-REPAIR-AFTER-UPGRADE and reads why it is not carried.
+  - {kind: negative, scenario: No disposition claims a behaviour StudyBloom does not implement.}
+  status: NOT_STARTED
+  decisions:
+  - {ref: MDEC-001, blocking: false, note: Citations use ARP ids until docs/spec exists.}
+- id: WBS-FND-BE-001
+  package: WBS-FND-BE-P01
+  title: Verify RLS, server fields, tombstones and orphan skips
+  description: The schema helpers enable owner-scoped RLS, server-owned updated_at and clamped created_at, tombstones for
+    deleted entities, delete-wins and orphan skipping. These replace Lexilize's object-action log and are the server half
+    of every capability's sync contract.
+  workstream: BACKEND
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    usecases: [UC-DBM-LOG-OBJECT-ACTIONS]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: Owner isolation and delete-wins are proven by the behavioural SQL test.
+  scope:
+    in:
+    - enable_owner_sync
+    - skip_orphans
+    - record_tombstone
+    - skip_deleted_insert
+    - clear_owner_tombstones
+    - Immutable columns kept silently
+    out: [Client upload code (WBS-FND-SYN-*), New RPCs]
+  deliverables: [Recorded passing behavioural checks]
+  files: [supabase/tests/core_schema_test.sql]
+  depends_on: [WBS-FND-DBC-001]
+  parallel: {eligible: true}
+  priority: P0
+  complexity: S
+  acceptance: [Checks for owner isolation, immutables, delete wins, orphan skips and concurrent deletes print ok]
+  test_scenarios:
+  - kind: positive
+    scenario: Deleting a deck cascades to its cards and leaves one tombstone per entity row.
+  - {kind: negative, scenario: Re-inserting a deleted deck id is skipped, not refused.: null}
+  - kind: edge
+    scenario: A child inserted while its parent's delete commits is skipped (for key share lock).
+  status: PARTIAL
+  notes: 'Progress 2026-11-04: RLS and triggers migrations exist; no automated tests for owner isolation, immutables, delete-wins,
+    orphan skips.'
+  evidence:
+  - {kind: file, ref: supabase/migrations/20261104100100_rls_policies.sql, note: RLS owner policies}
+  - {kind: file, ref: supabase/migrations/20261104100200_updated_at_triggers.sql, note: server fields}
+- id: WBS-FND-BE-002
+  package: WBS-FND-BE-P01
+  title: Verify the save_card_progress RPC and the sign-up seed
+  description: Card progress (box, attempts, successes, exclusion, last answer, completed games, check marks) syncs as one
+    unit through save_card_progress, last write wins, with input hardening; seed_new_owner creates one box group, nine boxes,
+    study settings and five enabled games for a new account.
+  workstream: BACKEND
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    usecases: [UC-DBM-PERSIST-GAME-SETTINGS]
+    rules: [BR-DBM-016]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: The RPC contract and the sign-up seed are proven by SQL tests and fixed for client implementers.
+  scope:
+    in:
+    - save_card_progress(card_id, box_id, attempt_count, success_count, is_excluded, last_answered_at, game_ids, check_sources)
+    - seed_new_owner values
+    out: [The client writer that calls the RPC (WBS-FND-SYN-002)]
+  deliverables: [Recorded passing RPC and seed checks]
+  files: [supabase/migrations/20261101000000_core_schema.sql]
+  contracts:
+  - 'RPC never refuses bad input for good: nulls take defaults, negative counts become 0, unknown games and check sources
+    are dropped'
+  depends_on: [WBS-FND-DBC-001]
+  parallel: {eligible: true}
+  priority: P0
+  complexity: S
+  acceptance: [Progress unit and input-hardening checks print ok, Sign-up seed check prints ok]
+  test_scenarios:
+  - {kind: positive, scenario: Two calls for the same card leave the later unit.}
+  - {kind: negative, scenario: A call with a negative attempt_count stores 0.}
+  - {kind: edge, scenario: A box id of another owner is stored as null.}
+  status: PARTIAL
+  notes: 'Progress 2026-11-04: Sign-up seed and write guard exist; no save_card_progress RPC in migrations and no SQL tests.'
+  evidence:
+  - kind: file
+    ref: supabase/migrations/20261104100500_account_bootstrap.sql
+    note: initialize_account sign-up seed
+  - kind: file
+    ref: supabase/migrations/20261104100900_card_progress_stale_write_guard.sql
+    note: stale write guard
+- id: WBS-FND-BE-003
+  package: WBS-FND-BE-P01
+  title: Apply the migrations to the owner's Supabase project and verify the real auth schema
+  description: The behavioural test runs on local PostgreSQL 16 with auth stubs. The real Supabase auth schema, the sign-up
+    trigger on auth.users and the PowerSync publication have not been verified on the project.
+  workstream: BACKEND
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: The migrations run on the real project and a fresh sign-up is seeded.
+  scope:
+    in: [supabase db push on the owner's project, Sign-up seed and RLS smoke on the real auth schema]
+    out: [Production data migration (no data exists yet)]
+  deliverables: [Checklist result recorded on the PR or issue]
+  depends_on: [WBS-FND-BE-001, WBS-FND-BE-002, EXT-SUPABASE-PROJECT]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance:
+  - A new account on the project has nine boxes and five enabled games
+  - Owner B cannot read owner A's rows through the Data API
+  test_scenarios:
+  - {kind: positive, scenario: Sign up, then select srs_boxes returns nine rows.: null}
+  - {kind: negative, scenario: An anonymous request to decks returns nothing.}
+  status: BLOCKED
+  blocking_reason: "Needs read access to the owner's live Supabase project (new account with nine boxes and five games; Data API isolation). Not verifiable from the repository; not attempted against the live project."
+  notes: "Audit 2026-11-06 (commit 17da4c1f): Needs read access to the owner's live Supabase project (new account with nine boxes and five games; Data API isolation). Not verifiable from the repository; not attempted against the live project."
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: BLOCKED, date: '2026-11-06', ref: "audit 17da4c1f"}
+- id: WBS-FND-SYN-001
+  package: WBS-FND-SYN-P01
+  title: Verify the Sync Streams and the client table declarations
+  description: One auto-subscribed stream per user table scopes rows to auth.user_id(); client SyncedTables for decks, srs
+    and study agree with the migration and streams. The card-progress tables are streamed but not yet declared.
+  workstream: SYNC
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    usecases: [UC-DBM-OPEN-MAIN-DB]
+    specs: [powersync/sync-rules.yaml, docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: Streams and declared tables are in step with the migration, proven by schema-parity.test.ts.
+  scope:
+    in:
+    - powersync/sync-config.yaml
+    - apps/web/src/app/data/synced-tables.ts
+    - Upload and immutable column sets
+    out: [Live deployment (WBS-FND-SYN-004), The progress unit declaration (WBS-FND-DBL-004)]
+  deliverables: [Recorded passing schema-parity.test.ts]
+  files: [powersync/sync-rules.yaml]
+  depends_on: [WBS-FND-DBC-001]
+  parallel: {eligible: true}
+  priority: P0
+  complexity: XS
+  acceptance: [pnpm test apps/web/src/app/data/synced-tables.test.ts passes]
+  test_scenarios:
+  - {kind: positive, scenario: Every declared table has a stream selecting exactly its columns.}
+  - {kind: negative, scenario: A column added to the migration without the stream fails the test.}
+  status: PARTIAL
+  notes: 'Progress 2026-11-04: The client schema, the publication and the sync rules are asserted to list the same tables;
+    the columns a stream selects are not compared.'
+  evidence:
+  - {kind: file, ref: powersync/sync-rules.yaml, note: bucket definitions for 21 tables}
+  - {kind: file, ref: apps/web/src/infrastructure/powersync/schema.ts, note: client table declarations}
+  - kind: test
+    ref: apps/web/src/infrastructure/powersync/schema-parity.contract.test.ts
+    note: client schema = publication = sync rules, 21 tables
+- id: WBS-FND-SYN-002
+  package: WBS-FND-SYN-P01
+  title: Upload the card-progress unit through save_card_progress
+  description: A local change to card_progress, card_completed_games or card_check_marks must upload one save_card_progress
+    call carrying the unit as it stands on the device; deletes of these rows upload nothing. SupabaseChangeWriter today only
+    writes declared tables row by row. This is a apps/web/src/shared/lib change (owner approval) and the critical path of
+    every SRS and study writer.
+  workstream: SYNC
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    usecases: [UC-DBM-PERSIST-USER-STATISTIC]
+    rules: [BR-SRS-064]
+    questions: [FEAT-SRS-BOX-ANSWER/Q1]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: Any local progress-unit change reaches the server as one idempotent RPC call, retried on transient failure.
+  scope:
+    in:
+    - Collapsing queued CRUD entries of the three tables per card into one RPC call
+    - Reading the current local unit at upload time
+    - Permanent versus retryable error classification
+    - Ignoring local deletes of unit rows
+    out: [Progress domain rules (WBS-SRS-DOM-*), Declaring the client tables (WBS-FND-DBL-004)]
+  deliverables:
+  - Progress-unit upload path in apps/web/src/infrastructure/powersync
+  - Unit tests with a fake Supabase client
+  files:
+  - apps/web/src/infrastructure/powersync/card-progress-uploader.ts
+  - apps/web/src/infrastructure/powersync/card-progress-uploader.test.ts
+  touches:
+  - apps/web/src/infrastructure/powersync/remote-change-writer.ts
+  - apps/web/src/infrastructure/powersync/supabase-connector.ts
+  contracts:
+  - rpc(save_card_progress, {card_id, box_id, attempt_count, success_count, is_excluded, last_answered_at, game_ids, check_sources})
+  reuse: [SupabaseChangeWriter, UploadRejectedError, isPermanentPostgrestError]
+  depends_on: [WBS-FND-BE-002, WBS-FND-SYN-001, WBS-FND-DBC-004]
+  parallel:
+    eligible: false
+    note: Edits the shared change writer; serialize with other apps/web/src/infrastructure/powersync changes.
+  priority: P0
+  complexity: L
+  acceptance:
+  - Three queued entries for one card produce exactly one RPC call with the current unit.
+  - A transient network error rethrows (retried); a permanent PostgREST error is classified like other tables.
+  - A local delete of a unit row sends nothing.
+  test_scenarios:
+  - kind: positive
+    scenario: Progress row update plus two completed-game inserts upload one call with game_ids 1 and 2.
+  - {kind: negative, scenario: An RPC failure with a retryable code leaves the batch in the queue.}
+  - kind: edge
+    scenario: The card was deleted locally before upload; the unit is skipped without dead-ending the queue.
+  status: PARTIAL
+  extra_gates: [owner-approval-core]
+  decisions:
+  - ref: MDEC-010
+    blocking: false
+    note: 'Recommended: a delete of a unit row whose card still exists uploads the current unit; needs a data-model amendment.'
+  - ref: MDEC-013
+    blocking: true
+    note: Cross-device conflict policy must be ruled before SRS sync is implemented.
+  notes: 'Progress 2026-11-04: Generic unit-RPC collapse tested with fake; no save_card_progress server RPC, card-progress
+    tables not wired as a unit, connector not used by app.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/infrastructure/powersync/change-writer.ts
+    note: collapses a unit's queued entries to one RPC; classifies errors
+  - kind: test
+    ref: apps/web/src/infrastructure/powersync/change-writer.test.ts
+    note: unit collapse into one call, transient vs permanent errors
+- id: WBS-FND-SYN-003
+  package: WBS-FND-SYN-P01
+  title: Expose first-complete-sync readiness for study entry points
+  description: 'Sync rule 9: a device waits for its first complete sync before it offers study, so a fresh install never studies
+    against unseeded boxes. Provide a hook over PowerSync''s hasSynced status that feature screens can watch; the local-only
+    profile is ready immediately.'
+  workstream: SYNC
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    usecases: [UC-DBM-LOAD-WORKING-SET]
+    rules: [BR-SRS-063]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: A first-sync readiness signal exists and is true at once for the local-only profile.
+  scope:
+    in: [Hook of first-complete-sync state per account database, Tests for cloud and local-only accounts]
+    out: [Which screens gate on it (each capability's UI), Sync status UI (SbSyncStatusIndicator exists)]
+  deliverables: [Readiness hook in apps/web/src/infrastructure/powersync with tests]
+  files:
+  - apps/web/src/infrastructure/powersync/first-sync-provider.ts
+  - apps/web/src/infrastructure/powersync/first-sync-provider.test.ts
+  reuse: [useSyncSnapshot, PowerSyncDatabase.statusStream]
+  depends_on: [WBS-FND-SYN-001]
+  parallel: {eligible: true, note: New file in apps/web/src/infrastructure/powersync; no shared edit.}
+  priority: P1
+  complexity: S
+  acceptance:
+  - Cloud account reports not ready until hasSynced is true
+  - Local-only account reports ready immediately
+  test_scenarios:
+  - {kind: positive, scenario: Status stream flips hasSynced to true; hook emits ready.}
+  - kind: negative
+    scenario: Offline fresh install stays not ready and the study entry shows the waiting state.
+  - {kind: edge, scenario: Account switch resets readiness for the new database.}
+  status: PARTIAL
+  extra_gates: [owner-approval-core]
+  notes: 'Progress 2026-11-04: Snapshot reflects hasSynced via phase; no explicit readiness API for study entry points and
+    not wired to the app.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/infrastructure/powersync/sync-snapshot.ts
+    note: phase stays syncing until hasSynced; localOnly phase
+  - kind: test
+    ref: apps/web/src/infrastructure/powersync/sync-snapshot.test.ts
+    note: snapshot phases
+- id: WBS-FND-SYN-004
+  package: WBS-FND-SYN-P01
+  title: Deploy the Sync Streams and verify live offline-to-online and multi-device sync
+  description: Streams were validated against the migration only. Deploy powersync/sync-config.yaml to the instance and verify
+    download filtering, the upload queue, reconnection, delete-wins between two devices and account isolation on real devices.
+  workstream: SYNC
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    specs: [docs/runbooks/powersync-setup.md]
+  objective: Two devices of one account converge; another account sees nothing.
+  scope:
+    in:
+    - Stream deployment
+    - Two-device convergence for decks
+    - cards and the progress unit
+    - Offline edits uploaded after reconnect
+    out: [Load and performance testing at realistic volume (WBS-REL)]
+  deliverables: [Recorded live verification checklist]
+  depends_on: [WBS-FND-SYN-002, WBS-FND-BE-003, EXT-POWERSYNC-INSTANCE, EXT-ANDROID-DEVICE]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance:
+  - A deck created offline on device 1 appears on device 2 after reconnect
+  - A deck deleted on device 2 while edited offline on device 1 stays deleted
+  test_scenarios:
+  - {kind: positive, scenario: Answer on device 1 updates the card's box on device 2.}
+  - {kind: negative, scenario: Signing in as account B on device 2 shows none of account A's decks.}
+  - {kind: edge, scenario: Upload with an expired token refreshes and retries without loss.}
+  decisions:
+  - {ref: MDEC-013, blocking: false, note: Live checks cover the ruled conflict policy.}
+  status: BLOCKED
+  blocking_reason: "Needs a deployed Sync Streams instance, a real account and two devices; none reachable from this session (WBS 3.10 / 6.8 pending)."
+  notes: "Audit 2026-11-06 (commit 17da4c1f): Needs a deployed Sync Streams instance, a real account and two devices; none reachable from this session (WBS 3.10 / 6.8 pending)."
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: BLOCKED, date: '2026-11-06', ref: "audit 17da4c1f"}
+- id: WBS-FND-DBL-001
+  package: WBS-FND-DBL-P01
+  title: Verify the per-account PowerSync database and declared client tables
+  description: Each account has its own SQLite file; decks, srs and study declare their SyncedTables. Every capability's queries
+    run against this schema.
+  workstream: DB_LOCAL
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    usecases: [UC-DBM-OPEN-MAIN-DB]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: Account database and declared tables exist on main with passing tests.
+  scope:
+    in: [apps/web/src/infrastructure/powersync/account-database.ts, Declared tables of decks, srs and study]
+    out: [Local catalogue and defaults (WBS-FND-DBL-002/003), Progress unit (WBS-FND-DBL-004)]
+  deliverables: [Recorded passing account_database_test]
+  files:
+  - apps/web/src/features/decks/data/deck-table.ts
+  - apps/web/src/features/srs/data/srs-box-table.ts
+  - apps/web/src/features/study/data/study-day-table.ts
+  depends_on: [WBS-FND-SYN-001]
+  parallel: {eligible: true}
+  priority: P0
+  complexity: XS
+  acceptance: [pnpm test apps/web/src/infrastructure/powersync/account-database.test.ts passes]
+  test_scenarios:
+  - {kind: positive, scenario: Opening account A then B uses two files.}
+  - {kind: edge, scenario: Reopening a file waits for its pending close.}
+  status: PARTIAL
+  notes: 'Progress 2026-11-04: Declared tables tested by parity; database file is one fixed name (studybloom.sqlite), not
+    per-account, no account database test.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/infrastructure/powersync/database.ts
+    note: PowerSyncDatabase with appSchema
+  - {kind: file, ref: apps/web/src/infrastructure/powersync/schema.ts, note: declared tables}
+- id: WBS-FND-DBL-002
+  package: WBS-FND-DBL-P01
+  title: Local catalogue tables and bundled catalogue asset
+  description: 'Catalogues are local-only tables filled from an asset generated from tools/catalog/the project script, so
+    the language chooser, gender and part-of-speech pickers and study games work offline and in the local-only profile. Implemented
+    in open PR #30 (apps/web/src/features/catalog).'
+  workstream: DB_LOCAL
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    usecases: [UC-DBM-OPEN-MAIN-DB]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: Catalogue rows are queryable locally in every account database, versioned and refreshed on change.
+  scope:
+    in:
+    - Create and upsert statements for languages
+    - genders
+    - language genders
+    - parts of speech
+    - study games
+    - Catalogue version row
+    out: [Catalogue UI labels, Server seed (WBS-FND-DBC-002)]
+  deliverables: [apps/web/src/features/catalog/data (queries, setup, bundled JSON, SQL assets) with tests]
+  files:
+  - apps/web/src/features/catalog/data/catalog-setup.ts
+  - apps/web/src/features/catalog/data/catalog-queries.ts
+  - apps/web/src/features/catalog/data/catalog.json
+  depends_on: [WBS-FND-DBC-002, WBS-FND-DBL-001]
+  parallel: {eligible: true}
+  priority: P0
+  complexity: M
+  acceptance: [catalog_setup_test passes on the PR branch, A catalogue version bump re-upserts every row]
+  test_scenarios:
+  - {kind: positive, scenario: A new account database has 138 languages after setup.}
+  - {kind: edge, scenario: Setup runs twice without duplicating rows.}
+  status: PARTIAL
+  notes: "Audit 2026-11-06 (commit 17da4c1f): Catalogue tables (languages, genders, parts_of_speech) arrive through PowerSync and seed.sql with seed-catalogue.test.ts; no bundled catalogue asset or version-bump re-upsert, so a fresh offline start has none (screens explain the list arrives with the first sync)."
+  evidence:
+  - {kind: file, ref: "supabase/migrations/20261212150000_seed_reference_catalogues.sql", note: "implementation"}
+  - {kind: file, ref: "apps/web/src/infrastructure/powersync/schema.ts", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/infrastructure/powersync/seed-catalogue.contract.test.ts", note: "test file [PASSED]"}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+- id: WBS-FND-DBL-003
+  package: WBS-FND-DBL-P01
+  title: Seed the local-only profile with default boxes, study settings and games
+  description: 'The server seeds a new cloud account; the app seeds only the local-only profile, with the same nine boxes,
+    study settings and enabled games (sync rule 9). Implemented in open PR #30.'
+  workstream: DB_LOCAL
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    usecases: [UC-DBM-PERSIST-GAME-SETTINGS]
+    rules: [BR-DBM-016]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: A local-only profile has the same defaults as a new cloud account.
+  scope:
+    in: [Default SRS box group and boxes, Study settings and real study games enabled]
+    out: [Cloud seed (server), Box configuration UI (WBS-SRS)]
+  deliverables: [local-srs-defaults.ts, local-study-defaults.ts, default-srs-boxes.ts with tests]
+  files:
+  - apps/web/src/features/srs/data/local-srs-defaults.ts
+  - apps/web/src/features/study/data/local-study-defaults.ts
+  depends_on: [WBS-FND-DBL-002]
+  parallel: {eligible: true}
+  priority: P0
+  complexity: S
+  acceptance: [local_srs_defaults_test and local_study_defaults_test pass on the PR branch]
+  test_scenarios:
+  - kind: positive
+    scenario: Local-only profile gets nine boxes with intervals 0
+    1: null
+    2: null
+    3: null
+    7: null
+    14: null
+    30: null
+    90 days: null
+    0.0: null
+  - {kind: negative, scenario: A cloud account database is never seeded by the app.}
+  status: NOT_STARTED
+- id: WBS-FND-DBL-004
+  package: WBS-FND-DBL-P01
+  title: Declare the card-progress unit client tables
+  description: card_progress, card_completed_games and card_check_marks are streamed but not declared; PowerSync keeps them
+    untyped. Declare them as SyncedTables once the RPC upload path exists, with upload columns that route to save_card_progress,
+    and extend schema-parity.test.ts.
+  workstream: DB_LOCAL
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql, powersync/sync-rules.yaml]
+  objective: The three unit tables are typed client tables whose changes upload only through save_card_progress.
+  scope:
+    in:
+    - SyncedTable declarations in apps/web/src/features/srs/data
+    - Registration in apps/web/src/app/data/synced-tables.ts
+    - schema-parity.test.ts extension
+    out: [Queries over progress (WBS-SRS-DBL-*)]
+  deliverables: [Three table declarations registered after cards, Updated test]
+  files:
+  - apps/web/src/features/srs/data/card-progress-table.ts
+  - apps/web/src/features/srs/data/card-completed-game-table.ts
+  - apps/web/src/features/srs/data/card-check-mark-table.ts
+  touches: [apps/web/src/app/data/synced-tables.ts, apps/web/src/app/data/synced-tables.test.ts]
+  depends_on: [WBS-FND-SYN-002, WBS-FND-DBL-001]
+  parallel: {eligible: false, note: Edits the shared synced table list.}
+  priority: P0
+  complexity: S
+  acceptance:
+  - schema-parity.test.ts covers the three tables
+  - A local insert into card_completed_games enqueues an upload handled by the unit uploader
+  test_scenarios:
+  - {kind: positive, scenario: Declared columns equal the stream columns for card_progress.}
+  - {kind: negative, scenario: Row-by-row upload of card_check_marks is never attempted.}
+  status: PARTIAL
+  notes: 'Declared read-only first (owner approval 2026-11-01): SyncedTable.downloadOnly; a local change to these tables is
+    logged as severe and skipped by the upload path, never uploaded row by row (MDEC-010). WBS-FND-SYN-002 adds the save_card_progress
+    upload path; the server side of MDEC-013 (state_updated_at, newer change wins) landed in migration 20261101000200 with
+    this task''s PR. Progress 2026-11-04: Tables declared and covered by parity; unit uploader enqueue for card_completed_games
+    not asserted or wired.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/infrastructure/powersync/schema.ts
+    note: card_progress, card_completed_games, card_check_marks declared
+  - kind: test
+    ref: apps/web/src/infrastructure/powersync/schema-parity.contract.test.ts
+    note: covers the tables
+- id: WBS-FND-DBL-005
+  package: WBS-FND-DBL-P01
+  title: Local indexes for the hot reactive queries
+  description: Lexilize loads its whole working set; StudyBloom reads reactive queries on demand. Declare local indexes the
+    deck tree, card list, card sides and due-card selection need (decks by parent, cards by deck, card sides by card, progress
+    by box), measured with EXPLAIN QUERY PLAN in tests.
+  workstream: DB_LOCAL
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    usecases: [UC-DBM-LOAD-WORKING-SET]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: Each hot query uses an index on a 10 000-card fixture.
+  scope:
+    in: [Index declarations on the SyncedTables, Query-plan tests for the named queries]
+    out: [Server indexes (exist), Query statements themselves (owned by each capability)]
+  deliverables: [Index declarations and query-plan tests]
+  files: [apps/web/src/app/data/local-index-plan.test.ts]
+  touches:
+  - apps/web/src/features/decks/data/deck-table.ts
+  - apps/web/src/features/decks/data/card-table.ts
+  - apps/web/src/features/decks/data/card-side-table.ts
+  depends_on: [WBS-FND-DBL-001]
+  soft_depends_on: [WBS-FND-DBL-004]
+  parallel: {eligible: false, note: Touches table declarations owned by DECK and SRS.}
+  priority: P2
+  complexity: S
+  acceptance: [EXPLAIN QUERY PLAN shows an index search for each named query]
+  test_scenarios:
+  - {kind: positive, scenario: Cards of one deck are found with an index search.}
+  - {kind: edge, scenario: A deck with zero cards returns no rows quickly.}
+  status: PARTIAL
+  notes: 'Progress 2026-11-04: Indexes declared; no EXPLAIN QUERY PLAN test for named queries.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/infrastructure/powersync/schema.ts
+    note: index declarations on hot FK columns
+- id: WBS-FND-COM-001
+  package: WBS-FND-COM-P01
+  title: Deterministic keyed-row id helper (uuid v5)
+  description: Keyed rows (card sides, side genders, completed games, check marks, study days, pair stats, day cards, game
+    settings) take id = uuid v5(namespace 9b2f6c1e-4d7a-4f3b-8e21-6a5c0d9e7f13, '<table>/<key...>') so two devices or a retry
+    write the same row. The server has keyed_row_id; the app needs the same function, tested against the server's vectors.
+  workstream: COMMON
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: One function computes keyed-row ids identical to public.keyed_row_id for every documented key shape.
+  scope:
+    in:
+    - keyedRowId(table
+    - parts) in apps/web/src/infrastructure/powersync
+    - Vectors shared with the SQL test
+    out: [Entity ids (random v4, uuid package)]
+  deliverables: [Helper and test with server-computed vectors]
+  files:
+  - apps/web/src/infrastructure/powersync/keyed-row-id.ts
+  - apps/web/src/infrastructure/powersync/keyed-row-id.test.ts
+  reuse: [package uuid (Uuid().v5), already a dependency]
+  depends_on: [WBS-FND-BE-002]
+  parallel: {eligible: true}
+  priority: P0
+  complexity: XS
+  acceptance: [card_sides/<card_id>/first gives the same uuid as keyed_row_id in the SQL test]
+  test_scenarios:
+  - {kind: positive, scenario: study_days/<owner>/2026-11-01/<device> matches the server vector.}
+  - {kind: negative, scenario: Upper-case uuid input is normalised to lower case before hashing.}
+  status: PARTIAL
+  notes: "Audit 2026-11-06 (commit 17da4c1f): nameBasedId (uuid v5) exists and is used for preference rows; no keyedRowId for card_sides/card_progress shapes and no SQL keyed_row_id to compare with (not in migrations)."
+  evidence:
+  - {kind: file, ref: "apps/web/src/shared/lib/ids.ts", note: "nameBasedId"}
+  - {kind: test, ref: "apps/web/src/shared/lib/ids.test.ts", note: "test file [PASSED]"}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+  extra_gates: [owner-approval-core]
+- id: WBS-FND-COM-002
+  package: WBS-FND-COM-P01
+  title: Per-install device id in device preferences
+  description: study_days rows are keyed by a random uuid created once per app install and kept in device preferences (sync
+    rule 6; replaces ANDROID_ID), so a reinstall starts its own day rows.
+  workstream: COMMON
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: A stable device id hook exists, created on first read.
+  scope:
+    in: [useDeviceId over shared preferences, Tests for first read and persistence]
+    out: [Statistics writers (WBS-STAT-DATA-*)]
+  deliverables: [Hook and test]
+  files:
+  - apps/web/src/infrastructure/storage/device-id-provider.ts
+  - apps/web/src/infrastructure/storage/device-id-provider.test.ts
+  reuse: [useSharedPreferences]
+  depends_on: []
+  parallel: {eligible: true}
+  priority: P1
+  complexity: XS
+  acceptance: [Two reads return the same id, Clearing preferences yields a new id]
+  test_scenarios:
+  - {kind: positive, scenario: First read creates and stores a v4 uuid.}
+  - {kind: edge, scenario: Concurrent first reads return one id.}
+  status: PARTIAL
+  extra_gates: [owner-approval-core]
+  notes: 'Progress 2026-11-04: Per-install id exists and tested for stability; clearing-yields-new-id not asserted (localStorage
+    rather than device preferences store).'
+  evidence:
+  - kind: file
+    ref: apps/web/src/shared/lib/device-id.ts
+    note: getDeviceId via localStorage with memory fallback
+  - {kind: test, ref: apps/web/src/shared/lib/device-id.test.ts, note: 'stable across reads, fallback'}
+- id: WBS-FND-COM-003
+  package: WBS-FND-COM-P01
+  title: Local calendar day from the clock
+  description: A study day is the device's local calendar date (owner decision 10), stored as YYYY-MM-DD. Statistics, quotas
+    and reminders need one function from the injected clock to the local day, testable across midnight and time-zone change.
+  workstream: COMMON
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    questions: [FEAT-USER-STATISTICS/Q3]
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: localDay(clock) returns the device-local date used by every day-keyed writer.
+  scope:
+    in:
+    - Local day value and text form in apps/web/src/shared/lib/time
+    - Tests at 23:59/00:00 and a zone change
+    out: [Statistics aggregation rules (WBS-STAT-DOM-*)]
+  deliverables: [Helper and tests]
+  files: [apps/web/src/shared/lib/time/local-day.ts, apps/web/src/shared/lib/time/local-day.test.ts]
+  reuse: [the injected clock, utc-timestamp.ts]
+  depends_on: []
+  parallel: {eligible: true}
+  priority: P1
+  complexity: XS
+  acceptance: ['23:59:59 and 00:00:00 local give consecutive days']
+  test_scenarios:
+  - {kind: positive, scenario: '2026-11-01T23:30 local gives 2026-11-01.'}
+  - {kind: edge, scenario: A zone change across midnight gives the new local date.}
+  status: VERIFIED_DONE
+  extra_gates: [owner-approval-core]
+  notes: 'Progress 2026-11-04: Local calendar-day key implemented and tested around midnight.'
+  evidence:
+  - {kind: file, ref: apps/web/src/shared/lib/dates.ts, note: studyDayKey local calendar day}
+  - kind: test
+    ref: apps/web/src/shared/lib/dates.test.ts
+    note: 23:59:59 vs 00:00:01 give consecutive days
+- id: WBS-FND-COM-004
+  package: WBS-FND-COM-P02
+  title: Mx dialogs and selection header (shared widgets phase 1)
+  description: 'showMxNoticeDialog, showMxTextInputDialog, showMxChoiceDialog, Dialog and selection header, consumed by deck
+    create/rename, confirmations and long-press selection. Implemented in open PR #23.'
+  workstream: COMMON
+  features: [FEAT-APP-DB-MIGRATION]
+  objective: The phase-1 dialogs are on main for feature screens to reuse.
+  scope:
+    in: [Dialogs and selection header with tests]
+    out: [Feature-specific dialog content]
+  deliverables: [PR 23 merged]
+  files: [apps/web/src/shared/ui/sb-dialog-layout.tsx]
+  depends_on: []
+  parallel: {eligible: true}
+  priority: P0
+  complexity: M
+  acceptance: [Widget tests of PR 23 pass on main after merge]
+  test_scenarios:
+  - {kind: positive, scenario: Text input dialog returns the entered name.}
+  - {kind: edge, scenario: Keyboard open in landscape keeps the error visible (dialog scrolls).}
+  status: PARTIAL
+  notes: 'Progress 2026-11-04: Dialogs and page header exist; no selection header widget.'
+  evidence:
+  - {kind: file, ref: apps/web/src/shared/ui/sb-confirm-dialog.tsx, note: confirm dialog}
+  - {kind: test, ref: apps/web/src/shared/ui/sb-shell-widgets.test.tsx, note: dialog/header tests}
+- id: WBS-FND-COM-005
+  package: WBS-FND-COM-P02
+  title: Progress dialog, speak button, flashcard and answer option (phase 2)
+  description: 'showMxProgressDialog (long copy/move/repair), SpeakButton (lists, editor, study, player), SbFlashcardView
+    (ReviewIt, Simple, AutoPlay, Player) and AnswerOption (GuessIt, PairIt). Implemented in open PR #24; its open questions
+    P2-1..P2-10 are owner decisions recorded in docs/shared-widgets-open-questions.md on that branch.'
+  workstream: COMMON
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    questions: [FEAT-GAME-GUESSIT/Q1]
+  objective: Phase-2 shared widgets are on main for study and audio screens.
+  scope:
+    in: [Four widgets with tests]
+    out: [Study controllers and round logic]
+  deliverables: [PR 24 merged]
+  files:
+  - apps/web/src/shared/ui/sb-answer-option.tsx
+  - apps/web/src/shared/ui/sb-flashcard.tsx
+  - apps/web/src/shared/ui/sb-progress-dialog.tsx
+  - apps/web/src/shared/ui/sb-speak-button.tsx
+  depends_on: [WBS-FND-COM-004]
+  parallel: {eligible: true}
+  priority: P0
+  complexity: M
+  acceptance:
+  - Widget tests of PR 24 pass on main after merge
+  - The GuessIt lock guard choice is ruled by the owner
+  test_scenarios:
+  - {kind: positive, scenario: A locked answer option ignores taps.}
+  - {kind: negative, scenario: The progress dialog cannot be dismissed while its task runs.}
+  status: PARTIAL
+  decisions:
+  - ref: FEAT-GAME-GUESSIT/Q1
+    blocking: false
+    note: PR guards locked options; reproducing Lexilize's double answer needs a ruling.
+  notes: 'Progress 2026-11-04: Flashcard and study progress exist; no speak button, progress dialog or answer-option widget.'
+  evidence:
+  - {kind: file, ref: apps/web/src/shared/ui/sb-study-progress.tsx, note: progress}
+- id: WBS-FND-COM-006
+  package: WBS-FND-COM-P02
+  title: StatTile for summary figures (phase 3)
+  description: Summary figure tile for the statistics screen and deck progress. Implemented in open PR
+  workstream: COMMON
+  features: [FEAT-APP-DB-MIGRATION]
+  objective: StatTile is on main for statistics and deck screens.
+  scope:
+    in: [StatTile with tests]
+    out: [Statistics computations]
+  deliverables: [PR 25 merged]
+  files: [apps/web/src/shared/ui/sb-stat-tile.tsx]
+  depends_on: [WBS-FND-COM-005]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance: [Widget tests of PR 25 pass on main after merge]
+  test_scenarios:
+  - {kind: positive, scenario: Tile shows value and label in light and dark.}
+  - {kind: edge, scenario: A long label wraps without overflow at 360px.}
+  status: NOT_STARTED
+- id: WBS-FND-COM-007
+  package: WBS-FND-COM-P02
+  title: Design authority (PRODUCT.md, design.md) and the the UI library theme from it
+  description: 'AGENTS.md makes design.md the UI source of truth and design review grades against it; both exist only in open
+    PRs #26 and #29. Every UI task''s design critique and audit depends on them being on main.'
+  workstream: COMMON
+  features: [FEAT-APP-DB-MIGRATION]
+  objective: design.md, PRODUCT.md and the theme implementing them are on main.
+  scope:
+    in: [PRODUCT.md, design.md, theme in apps/web/src/shared/styles from the approved design]
+    out: [Screen-level design (each UI task)]
+  deliverables: [PRs 26 and 29 merged]
+  files: [docs/archive/design.md, docs/product/project-brief.md]
+  touches: [apps/web/src/shared/styles/theme.css]
+  depends_on: []
+  parallel: {eligible: true}
+  priority: P0
+  complexity: M
+  acceptance: [design.md frontmatter renders from the production the UI library theme, Theme tests pass]
+  test_scenarios:
+  - {kind: positive, scenario: Light and dark themes build from design.md tokens.}
+  - kind: negative
+    scenario: No hardcoded colour remains in apps/web/src/shared/lib widgets after the theme change.
+  status: PARTIAL
+  notes: 'Progress 2026-11-04: design.md and theme.css tokens exist; no test asserting doc/theme correspondence; PRODUCT.md
+    absent.'
+  evidence:
+  - {kind: file, ref: docs/archive/design.md, note: design authority}
+  - {kind: file, ref: apps/web/src/shared/styles/theme.css, note: tokens}
+- id: WBS-FND-COM-008
+  package: WBS-FND-COM-P03
+  title: StudyBloom test data builders and seeded test database
+  description: Repository, controller and component tests of decks, cards, SRS, study and statistics all need decks with sub-decks,
+    cards with both sides and genders, boxes and progress. Extend apps/web/tests with builders that write through the real
+    PowerSync schema in parent-first order, instead of every capability inventing fixtures.
+  workstream: COMMON
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: One fixture API seeds a realistic StudyBloom account database for tests.
+  scope:
+    in:
+    - Builders for deck trees
+    - cards
+    - sides
+    - genders
+    - boxes and card progress
+    - A 10 000-card fixture for query-plan tests
+    out: [Fake repositories (each capability mocks its own interface)]
+  deliverables: [apps/web/tests/fixtures.ts with its own tests]
+  files: [apps/web/tests/fixtures.test.ts]
+  reuse: [apps/web/tests/sqlite-test-database.ts]
+  depends_on: [WBS-FND-DBL-001, WBS-FND-COM-001]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance: [Builders insert parents before children, A fixture card always has both side rows]
+  test_scenarios:
+  - {kind: positive, scenario: deckTree(depth 3) creates root, child and grandchild with cards.: null}
+  - kind: edge
+    scenario: A card fixture with one blank side is allowed; both blank is refused by the builder.
+  status: PARTIAL
+  notes: 'Progress 2026-11-04: Seeded in-memory database helper exists; no ordered builders guaranteeing both card side rows.'
+  evidence:
+  - {kind: file, ref: apps/web/tests/sqlite-test-database.ts, note: in-memory SQLite test db}
+  - {kind: file, ref: apps/web/tests/local-schema.ts, note: schema from client tables}
+- id: WBS-FND-QA-001
+  package: WBS-FND-QA-P01
+  title: Architecture guards for StudyBloom features
+  description: Layer boundaries, presentation structure, SQL location, shared widget naming and hardcoded strings are enforced
+    by tests on main. Feature PRs rely on them; this task confirms they cover apps/web/src/features/* generally and are not
+    demo-specific.
+  workstream: QA
+  features: [FEAT-APP-DB-MIGRATION]
+  objective: The architecture tests apply to every new feature folder unchanged.
+  scope:
+    in: [apps/web/tests/architecture/*]
+    out: [New guards (added with the rule that needs them)]
+  deliverables: [Recorded passing architecture tests]
+  files: [apps/web/tests/architecture/layer-boundaries.test.ts]
+  depends_on: []
+  parallel: {eligible: true}
+  priority: P0
+  complexity: XS
+  acceptance: [pnpm test apps/web/tests/architecture passes]
+  test_scenarios:
+  - {kind: positive, scenario: A domain file importing powersync fails the architecture tests.}
+  - {kind: negative, scenario: Inline SQL in a feature repository fails sql_location_test.}
+  status: NOT_STARTED
+- id: WBS-FND-QA-002
+  package: WBS-FND-QA-P01
+  title: pnpm check gate job in CI for feature PRs
+  description: main's CI runs the harness and the ARP Explorer jobs only; the pnpm check gate (analyze, host tests, visual
+    references) is described in AGENTS.md but runs locally, and CI runs on demand during development (owner's decision 2026-11-01).
+    Before feature PRs land in volume, the gate and visual references jobs must run in CI on demand.
+  workstream: QA
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    specs: [.github/workflows/ci.yml]
+  objective: gh workflow run CI runs analyze, host tests and visual references for a feature branch.
+  scope:
+    in: [CI jobs for the pnpm check gate and visual references, the CI gate summary]
+    out: [Supabase job (in PR 30), Release builds (WBS-REL)]
+  deliverables: [CI jobs and a recorded green run]
+  touches: [.github/workflows/ci.yml]
+  depends_on: []
+  parallel: {eligible: false, note: Edits ci.yml, which PR 30 also edits.: null}
+  priority: P1
+  complexity: M
+  acceptance: [A manual CI run on a branch reports gate and visual references passed or failed with reasons]
+  test_scenarios:
+  - {kind: positive, scenario: A branch with a failing component test fails the gate job.}
+  - {kind: edge, scenario: A docs-only branch reports the React jobs skipped with the plan's reason.}
+  status: PARTIAL
+  notes: 'Progress 2026-11-04: the CI workflow (check, build, e2e) exists but is manual only during development (the gate runs locally); there is no separate gate/visual references report job.'
+  evidence:
+  - {kind: file, ref: .github/workflows/ci.yml, note: 'check, build and e2e jobs'}
+- id: WBS-FND-COM-009
+  package: WBS-FND-COM-P04
+  title: Compatibility check of the Web Speech API (text-to-speech)
+  description: Before the feature that needs it starts, verify on the target browsers (desktop and mobile) and in the Capacitor
+    WebView that speechSynthesis (voices, language, rate, pitch, cancel) behaves as the business rules need, and record the
+    result on the PR. No dependency is added unless the check fails and the owner approves one.
+  workstream: COMMON
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    specs: [docs/implementation/wbs/manifest.yaml]
+  objective: speechSynthesis (voices, language, rate, pitch, cancel) is confirmed usable for card speech, or the gap is recorded
+    for an owner decision.
+  scope:
+    in:
+    - The behaviour of speechSynthesis (voices, language, rate, pitch, cancel) that the business rules rely on
+    - A test that pins that behaviour
+    out: [Building the feature that uses it, Adding a dependency without owner approval]
+  deliverables: [Recorded check result on the PR, A unit or end-to-end test of the behaviour relied on]
+  touches: [apps/web/package.json]
+  reuse: [the text-to-speech package]
+  depends_on: []
+  parallel:
+    eligible: false
+    note: Every dependency gate edits package.json and pnpm-lock.yaml; serialize them.
+  priority: P1
+  complexity: S
+  acceptance:
+  - The behaviour of speechSynthesis (voices, language, rate, pitch, cancel) relied on by the rules is exercised by a test
+    in the repository.
+  - A failing check is recorded as an issue with the proposed alternative.
+  test_scenarios:
+  - kind: positive
+    scenario: The primary use of speechSynthesis (voices, language, rate, pitch, cancel) works on the supported browsers.
+  - kind: negative
+    scenario: Where speechSynthesis (voices, language, rate, pitch, cancel) is unavailable the feature degrades without an
+      error.
+  status: PARTIAL
+  notes: "Audit 2026-11-06 (commit 17da4c1f): speech.test.ts exercises lang, rate, end/error events and the no-end timeout over a fake speechSynthesis; voices, pitch and cancel() are not exercised and no compatibility issue record exists."
+  evidence:
+  - {kind: file, ref: "apps/web/src/shared/lib/speech.ts", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/shared/lib/speech.test.ts", note: "test file [PASSED]"}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+  extra_gates: [owner-approval-core]
+  decisions:
+  - {ref: MDEC-004, blocking: false, note: Approved in principle; this gate is the condition.}
+- id: WBS-FND-COM-010
+  package: WBS-FND-COM-P04
+  title: Compatibility check of the Media Session API (player controls)
+  description: Before the feature that needs it starts, verify on the target browsers (desktop and mobile) and in the Capacitor
+    WebView that the Media Session API with background audio behaves as the business rules need, and record the result on
+    the PR. No dependency is added unless the check fails and the owner approves one.
+  workstream: COMMON
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    specs: [docs/implementation/wbs/manifest.yaml]
+  objective: the Media Session API with background audio is confirmed usable for the background player, or the gap is recorded
+    for an owner decision.
+  scope:
+    in:
+    - The behaviour of the Media Session API with background audio that the business rules rely on
+    - A test that pins that behaviour
+    out: [Building the feature that uses it, Adding a dependency without owner approval]
+  deliverables: [Recorded check result on the PR, A unit or end-to-end test of the behaviour relied on]
+  touches: [apps/web/package.json]
+  reuse: [the media-session package]
+  depends_on: []
+  parallel:
+    eligible: false
+    note: Every dependency gate edits package.json and pnpm-lock.yaml; serialize them.
+  priority: P1
+  complexity: S
+  acceptance:
+  - The behaviour of the Media Session API with background audio relied on by the rules is exercised by a test in the repository.
+  - A failing check is recorded as an issue with the proposed alternative.
+  test_scenarios:
+  - kind: positive
+    scenario: The primary use of the Media Session API with background audio works on the supported browsers.
+  - kind: negative
+    scenario: Where the Media Session API with background audio is unavailable the feature degrades without an error.
+  status: NOT_STARTED
+  extra_gates: [owner-approval-core]
+  decisions:
+  - {ref: MDEC-005, blocking: false, note: Approved in principle; this gate is the condition.}
+- id: WBS-FND-COM-011
+  package: WBS-FND-COM-P04
+  title: Compatibility check of Capacitor local notifications for review reminders
+  description: 'MDEC-006 (2026-11-14) puts reminders in the native app only. Before WBS-SRS-COM-001, verify in the Capacitor
+    8 shell that @capacitor/local-notifications behaves as the rules need: Android 13+ runtime permission, inexact delivery
+    without an exact-alarm permission, pending notifications surviving a reboot, the iOS limit of 64 pending notifications,
+    the tap payload reaching the WebView from a cold start; and record that the web has no scheduled notifications (the
+    Notification Triggers API was abandoned), so the web shows no reminder setting. Record the result on the PR.'
+  workstream: COMMON
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    specs: [docs/implementation/wbs/manifest.yaml, docs/plans/reminder-wbs.md]
+  objective: The plugin is confirmed usable for planned review reminders on Android and iOS, or the gap is recorded for an
+    owner decision.
+  scope:
+    in:
+    - The plugin behaviour the reminder rules rely on
+    - A test that pins the wrapper contract against a fake plugin
+    out: [Building the reminder, Adding a dependency without owner approval]
+  deliverables: [Recorded check result on the PR, Wrapper over the plugin (schedule, cancel, pending, permission, channel, web no-op) with tests against a fake plugin]
+  files:
+  - apps/web/src/infrastructure/capacitor/local-notifications.ts
+  - apps/web/src/infrastructure/capacitor/local-notifications.test.ts
+  touches: [apps/web/package.json]
+  reuse: ['@capacitor/local-notifications']
+  depends_on: [WBS-REL-REL-007]
+  parallel:
+    eligible: false
+    note: Every dependency gate edits package.json and pnpm-lock.yaml; serialize them.
+  priority: P1
+  complexity: S
+  acceptance:
+  - The plugin behaviour relied on by the rules is exercised by a test in the repository.
+  - A failing check is recorded as an issue with the proposed alternative.
+  test_scenarios:
+  - kind: positive
+    scenario: A notification scheduled five minutes ahead appears on Android and iOS with the app in the background.
+  - kind: negative
+    scenario: In the browser the wrapper reports the web platform and schedules nothing, without an error.
+  status: PARTIAL
+  notes: '2026-11-14: wrapper over @capacitor/local-notifications 8.3.1 with a fake-plugin test pinning the contract the
+    rules rely on (inexact allowWhileIdle scheduling so no exact-alarm prompt, no schedule without the permission, Android
+    channel only on Android, pending ids, cancel, tap extras, web no-op). Source check recorded in docs/runbooks/capacitor-setup.md:
+    the plugin schedules exact alarms by default and opens the exact-alarm settings on Android 12+ (avoided with isExactNotification
+    false), its manifest declares SCHEDULE_EXACT_ALARM (to remove in WBS-SRS-REL-001), boot restore and retained taps exist.
+    Missing: the device run (a notification five minutes ahead appearing on Android and iOS); no device in the agent environment.'
+  evidence:
+  - {kind: file, ref: apps/web/src/infrastructure/capacitor/local-notifications.ts, note: wrapper}
+  - {kind: test, ref: apps/web/src/infrastructure/capacitor/local-notifications.test.ts, note: contract against a fake plugin; web no-op}
+  - {kind: file, ref: docs/runbooks/capacitor-setup.md, note: compatibility check result}
+  extra_gates: [owner-approval-core]
+  decisions:
+  - {ref: MDEC-006, blocking: false, note: 'Decided 2026-11-14; this gate is the condition.'}
+- id: WBS-FND-COM-012
+  package: WBS-FND-COM-P04
+  title: Choose and gate the chart library for statistics
+  description: Before the feature that needs it starts, verify on the target browsers (desktop and mobile) and in the Capacitor
+    WebView that the chosen chart library, styled from the theme tokens behaves as the business rules need, and record the
+    result on the PR. No dependency is added unless the check fails and the owner approves one.
+  workstream: COMMON
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    specs: [docs/implementation/wbs/manifest.yaml]
+  objective: the chosen chart library, styled from the theme tokens is confirmed usable for the statistics charts, or the
+    gap is recorded for an owner decision.
+  scope:
+    in:
+    - The behaviour of the chosen chart library, styled from the theme tokens that the business rules rely on
+    - A test that pins that behaviour
+    out: [Building the feature that uses it, Adding a dependency without owner approval]
+  deliverables: [Recorded check result on the PR, A unit or end-to-end test of the behaviour relied on]
+  touches: [apps/web/package.json]
+  reuse: [the chart library]
+  depends_on: []
+  parallel:
+    eligible: false
+    note: Every dependency gate edits package.json and pnpm-lock.yaml; serialize them.
+  priority: P1
+  complexity: S
+  acceptance:
+  - The behaviour of the chosen chart library, styled from the theme tokens relied on by the rules is exercised by a test
+    in the repository.
+  - A failing check is recorded as an issue with the proposed alternative.
+  test_scenarios:
+  - kind: positive
+    scenario: The primary use of the chosen chart library, styled from the theme tokens works on the supported browsers.
+  - kind: negative
+    scenario: Where the chosen chart library, styled from the theme tokens is unavailable the feature degrades without an
+      error.
+  status: PARTIAL
+  notes: "Audit 2026-11-06 (commit 17da4c1f): Statistics use an in-repo SbDayBarChart styled from theme tokens with a hover/focus test; no chart-library choice or recorded compatibility decision."
+  evidence:
+  - {kind: file, ref: "apps/web/src/shared/ui/sb-day-bar-chart.tsx", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/shared/ui/sb-day-bar-chart.test.tsx", note: "reads out the hovered or focused day, and the summary otherwise [PASSED]"}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+  extra_gates: [owner-approval-core]
+  decisions:
+  - {ref: MDEC-007, blocking: false, note: Approved in principle; this gate is the condition.}
+- id: WBS-FND-COM-013
+  package: WBS-FND-COM-P04
+  title: Verify Intl.Collator and String.prototype.normalize for collation and normalisation
+  description: Before the feature that needs it starts, verify on the target browsers (desktop and mobile) and in the Capacitor
+    WebView that Intl.Collator and String.prototype.normalize (NFC and NFD, accents, Vietnamese đ and Đ, Korean, locale sorting)
+    behaves as the business rules need, and record the result on the PR. No dependency is added unless the check fails and
+    the owner approves one.
+  workstream: COMMON
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    specs: [docs/implementation/wbs/manifest.yaml]
+  objective: Intl.Collator and String.prototype.normalize (NFC and NFD, accents, Vietnamese đ and Đ, Korean, locale sorting)
+    is confirmed usable for TypeIt comparison and sorting, or the gap is recorded for an owner decision.
+  scope:
+    in:
+    - The behaviour of Intl.Collator and String.prototype.normalize (NFC and NFD, accents, Vietnamese đ and Đ, Korean, locale
+      sorting) that the business rules rely on
+    - A test that pins that behaviour
+    out: [Building the feature that uses it, Adding a dependency without owner approval]
+  deliverables: [Recorded check result on the PR, A unit or end-to-end test of the behaviour relied on]
+  touches: [apps/web/package.json]
+  reuse: [Intl.Collator and String.prototype.normalize]
+  depends_on: []
+  parallel:
+    eligible: false
+    note: Every dependency gate edits package.json and pnpm-lock.yaml; serialize them.
+  priority: P1
+  complexity: S
+  acceptance:
+  - The behaviour of Intl.Collator and String.prototype.normalize (NFC and NFD, accents, Vietnamese đ and Đ, Korean, locale
+    sorting) relied on by the rules is exercised by a test in the repository.
+  - A failing check is recorded as an issue with the proposed alternative.
+  test_scenarios:
+  - kind: positive
+    scenario: The primary use of Intl.Collator and String.prototype.normalize (NFC and NFD, accents, Vietnamese đ and Đ, Korean,
+      locale sorting) works on the supported browsers.
+  - kind: negative
+    scenario: Where Intl.Collator and String.prototype.normalize (NFC and NFD, accents, Vietnamese đ and Đ, Korean, locale
+      sorting) is unavailable the feature degrades without an error.
+  status: PARTIAL
+  notes: "Audit 2026-11-06 (commit 17da4c1f): NFC/NFD, đ/Đ and case folding are tested (duplicateKey, searchKey) and Intl.Collator with numeric+base sensitivity orders deck names (deck-list.test); Korean/locale sorting cases and the issue record are absent."
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/catalogue/domain/card-search.ts", note: "implementation"}
+  - {kind: file, ref: "apps/web/src/features/catalogue/domain/deck-list.ts", note: "implementation"}
+  - {kind: test, ref: "apps/web/src/features/catalogue/domain/card-search.test.ts", note: "test file [PASSED]"}
+  - {kind: test, ref: "apps/web/src/features/catalogue/domain/deck-list.test.ts", note: "test file [PASSED]"}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+  extra_gates: [owner-approval-core]
+  decisions:
+  - {ref: MDEC-011, blocking: false, note: Approved in principle; this gate is the condition.}
+- id: WBS-FND-COM-014
+  package: WBS-FND-COM-P04
+  title: Verify the Screen Wake Lock API for keeping the screen on during study
+  description: Before the feature that needs it starts, verify on the target browsers (desktop and mobile) and in the Capacitor
+    WebView that the Screen Wake Lock API behaves as the business rules need, and record the result on the PR. No dependency
+    is added unless the check fails and the owner approves one.
+  workstream: COMMON
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    specs: [docs/implementation/wbs/manifest.yaml]
+  objective: the Screen Wake Lock API is confirmed usable for study sessions, or the gap is recorded for an owner decision.
+  scope:
+    in:
+    - The behaviour of the Screen Wake Lock API that the business rules rely on
+    - A test that pins that behaviour
+    out: [Building the feature that uses it, Adding a dependency without owner approval]
+  deliverables: [Recorded check result on the PR, A unit or end-to-end test of the behaviour relied on]
+  touches: [apps/web/package.json]
+  reuse: [the Screen Wake Lock API]
+  depends_on: []
+  parallel:
+    eligible: false
+    note: Every dependency gate edits package.json and pnpm-lock.yaml; serialize them.
+  priority: P1
+  complexity: S
+  acceptance:
+  - The behaviour of the Screen Wake Lock API relied on by the rules is exercised by a test in the repository.
+  - A failing check is recorded as an issue with the proposed alternative.
+  test_scenarios:
+  - kind: positive
+    scenario: The primary use of the Screen Wake Lock API works on the supported browsers.
+  - kind: negative
+    scenario: Where the Screen Wake Lock API is unavailable the feature degrades without an error.
+  status: NOT_STARTED
+  extra_gates: [owner-approval-core]
+  decisions:
+  - {ref: MDEC-012, blocking: false, note: Approved in principle; this gate is the condition.}
+- id: WBS-FND-DBC-004
+  package: WBS-FND-DBC-P01
+  title: Amend the progress-unit sync contract for removed members (MDEC-010)
+  description: The data model says a local delete of a card_progress, card_completed_games or card_check_marks row uploads
+    nothing. The owner ruled (MDEC-010) that removing a check mark or completed game while the card exists uploads the updated
+    full unit through save_card_progress; card deletion stays with tombstones and the server cascade. Amend docs/data-model/schema-baseline-22-tables.sql
+    (Client schema, Progress unit; Sync rules) before the upload path is implemented, and record last write wins as a separate
+    concurrency risk (MDEC-013).
+  workstream: DB_CLOUD
+  features: [FEAT-APP-DB-MIGRATION]
+  trace:
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: The approved data-model contract states the MDEC-010 upload rule and the remaining concurrency risk.
+  scope:
+    in: [Progress unit paragraph and sync rules of the data model, Owner approval of the amended wording]
+    out:
+    - Changing save_card_progress or the schema (not needed for this rule)
+    - The conflict policy (MDEC-013)
+  deliverables: [Amended data-model section approved by the owner]
+  files: [docs/architecture/database/schema-baseline-22-tables.sql]
+  depends_on: [WBS-FND-DBC-001]
+  parallel: {eligible: false, note: Edits the data-model document, also edited by WBS-FND-DBC-003.: null}
+  soft_depends_on: [WBS-FND-DBC-003]
+  priority: P0
+  complexity: XS
+  acceptance:
+  - The document says a member removal while the card exists uploads the full unit
+  - The document names last write wins as an open risk with MDEC-013
+  test_scenarios:
+  - {kind: positive, scenario: A reviewer finds the removal rule in the Progress unit paragraph.}
+  - kind: negative
+    scenario: The text no longer says that every local delete of a unit row uploads nothing.
+  status: NOT_STARTED
+  decisions:
+  - {ref: MDEC-010, blocking: false, note: Decided; this task records it in the approved contract.}

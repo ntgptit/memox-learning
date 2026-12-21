@@ -1,0 +1,3120 @@
+# StudyBloom implementation WBS. Schema and conventions: README.md.
+schema_version: 1
+capability: WBS-RND
+packages:
+- id: WBS-RND-DBC-P01
+  title: Existing schema the round kinds rely on
+  description: Records which approved tables the rounds' answers reach through the session, SRS and statistics writers; rounds
+    own no table, statement or RPC.
+  features: [FEAT-GAME-REVIEWIT, FEAT-GAME-PAIRIT, FEAT-GAME-GUESSIT, FEAT-GAME-RECALLIT, FEAT-GAME-TYPEIT]
+- id: WBS-RND-DOM-P01
+  title: Round contract and shared round mechanics
+  description: The round kind contract (anchor), the wrong-answer queue, the single-record round sequencer, round sides and
+    the speaker visibility rule shared by every kind.
+  features: [FEAT-GAME-REVIEWIT, FEAT-GAME-PAIRIT, FEAT-GAME-GUESSIT, FEAT-GAME-RECALLIT, FEAT-GAME-TYPEIT]
+- id: WBS-RND-DOM-P02
+  title: ReviewIt pager domain
+  description: Pages, terminator, selection dispatch and the per-host completion semantics of the review pager.
+  features: [FEAT-GAME-REVIEWIT]
+- id: WBS-RND-DOM-P03
+  title: PairIt domain
+  description: Block builder and column shuffle, the selection and match reducer with its lock, and the refresh policy.
+  features: [FEAT-GAME-PAIRIT]
+- id: WBS-RND-DOM-P04
+  title: GuessIt domain
+  description: Option generation with the forced correct slot and the answer reducer with the wrong-tap lock and forget flow.
+  features: [FEAT-GAME-GUESSIT]
+- id: WBS-RND-DOM-P05
+  title: RecallIt domain
+  description: Card state machine (waited, recalled, forgot), the countdown on a monotonic clock and the speak-button policy
+    during a speech wait.
+  features: [FEAT-GAME-RECALLIT]
+- id: WBS-RND-DOM-P06
+  title: TypeIt answer evaluation
+  description: Normalisation and comparison of a typed answer, collation equivalence and the wrong-answer difference.
+  features: [FEAT-GAME-TYPEIT]
+- id: WBS-RND-DOM-P07
+  title: TypeIt round flow and keyboard rules
+  description: The TypeIt card state machine, its input guard and resume policy, the keyboard choice and the in-app keyboard
+    model.
+  features: [FEAT-GAME-TYPEIT]
+- id: WBS-RND-DATA-P01
+  title: Round device preferences and bundled keyboard data
+  description: One-time hint flags the rounds own and the in-app keyboard layout asset.
+  features: [FEAT-GAME-REVIEWIT, FEAT-GAME-GUESSIT, FEAT-GAME-RECALLIT, FEAT-GAME-TYPEIT]
+- id: WBS-RND-UI-P01
+  title: Shared round presentation
+  description: The round switcher inside the session host, the round card face and the forget-word button with its first-time
+    hint.
+  features: [FEAT-GAME-REVIEWIT, FEAT-GAME-PAIRIT, FEAT-GAME-GUESSIT, FEAT-GAME-RECALLIT, FEAT-GAME-TYPEIT]
+- id: WBS-RND-UI-P02
+  title: ReviewIt round presentation
+  description: Controller, state and pager widget of the review pager in the Learn, Simple and AutoPlay hosts.
+  features: [FEAT-GAME-REVIEWIT]
+- id: WBS-RND-UI-P03
+  title: PairIt round presentation
+  description: Controller, state and the two-column board of PairIt.
+  features: [FEAT-GAME-PAIRIT]
+- id: WBS-RND-UI-P04
+  title: GuessIt round presentation
+  description: Controller, state, question card and option list of GuessIt.
+  features: [FEAT-GAME-GUESSIT]
+- id: WBS-RND-UI-P05
+  title: RecallIt round presentation
+  description: Controller with the countdown ticker, the round widget with the blurred translation and reveal, and the first-time
+    hint pause.
+  features: [FEAT-GAME-RECALLIT]
+- id: WBS-RND-UI-P06
+  title: TypeIt round presentation
+  description: Controller, state, the round widget with the answer field and wrong-answer display, the Right-button hint and
+    Back with the keyboard open.
+  features: [FEAT-GAME-TYPEIT]
+- id: WBS-RND-UI-P07
+  title: TypeIt keyboard presentation
+  description: Keyboard choice in the round, the Lexilize in-app keyboard and its one-time info dialog (scope ruled by FEAT-GAME-TYPEIT
+    Q5).
+  features: [FEAT-GAME-TYPEIT]
+- id: WBS-RND-INT-P01
+  title: Round wiring inside the study session
+  description: Binding the round controllers to the session host port, to speech and to the refresh events of the session.
+  features: [FEAT-GAME-REVIEWIT, FEAT-GAME-PAIRIT, FEAT-GAME-GUESSIT, FEAT-GAME-RECALLIT, FEAT-GAME-TYPEIT]
+- id: WBS-RND-QA-P01
+  title: Acceptance per round kind
+  description: The ARP acceptance cases of each round kind mapped to StudyBloom tests.
+  features: [FEAT-GAME-REVIEWIT, FEAT-GAME-PAIRIT, FEAT-GAME-GUESSIT, FEAT-GAME-RECALLIT, FEAT-GAME-TYPEIT]
+- id: WBS-RND-QA-P02
+  title: Cross-kind regression and device verification
+  description: Mode x kind matrix regression, async races and the device checks of collation and the RecallIt countdown.
+  features: [FEAT-GAME-RECALLIT, FEAT-GAME-TYPEIT, FEAT-GAME-GUESSIT, FEAT-GAME-PAIRIT, FEAT-GAME-REVIEWIT]
+tasks:
+- id: WBS-RND-DBC-001
+  package: WBS-RND-DBC-P01
+  title: Record the existing tables the round kinds' answers reach
+  description: 'Rounds never write a table themselves: an answer or a page change is an event the session''s mode strategy
+    turns into progress-unit writes (card_progress, card_completed_games for the Learn ladder rungs review(1), pair(2), select(3),
+    recall(4), type(5), card_check_marks for single_game and auto_play flags) through save_card_progress, and into study_days
+    rows through the statistics writer. Record this reliance so no round task adds a table, a column or an RPC, and so the
+    mapping of Lexilize''s GameType ids to study_games ids is fixed for implementers.'
+  workstream: DB_CLOUD
+  features: [FEAT-GAME-REVIEWIT, FEAT-GAME-PAIRIT, FEAT-GAME-GUESSIT, FEAT-GAME-RECALLIT, FEAT-GAME-TYPEIT]
+  trace:
+    rules:
+    - BR-REVW-016
+    - BR-REVW-017
+    - BR-PAIR-007
+    - BR-GUES-005
+    - BR-GUES-006
+    - BR-RCLL-009
+    - BR-TYPE-017
+    - BR-TYPE-018
+    - BR-SRS-064
+    specs: [docs/architecture/database/schema-baseline-22-tables.sql]
+  objective: The tables and the RPC the round answers end up in are named, and rounds are confirmed to need no schema change.
+  scope:
+    in:
+    - study_games ids 1 to 5 as the round kinds (LEARN_IT review, PAIR_IT pair, SELECT_IT select, CHECK_IT recall, TYPE_IT
+      type)
+    - card_progress, card_completed_games and card_check_marks written as one unit by save_card_progress
+    - study_days, study_day_pair_stats and study_day_cards written by the statistics capability
+    - study_game_settings.is_enabled read by the Learn ladder (WBS-STUDY), never by a round
+    out:
+    - Any new table, column or RPC
+    - In-memory round state (wrong queue, pager, PairIt block, TypeIt card state), which the data model lists as not stored
+  deliverables:
+  - Note in this task and in the PR of WBS-RND-DOM-001 naming the tables above as the only persistence rounds reach
+  files: []
+  reuse:
+  - supabase/migrations/20261101000000_baseline_schema.sql
+  - docs/data-model/schema-baseline-22-tables.sql
+  depends_on: [WBS-FND-DBC-001]
+  parallel: {eligible: true, note: Read-only verification.}
+  priority: P2
+  complexity: XS
+  acceptance:
+  - The study_games codes review, pair, select, recall and type map one to one to the five round kinds
+  - The data model lists ENT-GAME-WRONG-QUEUE, ENT-GAME-REVIEW-PAGER and ENT-GAME-SESSION-SET as not stored
+  test_scenarios:
+  - kind: positive
+    scenario: A Learn GuessIt right answer reaches card_completed_games with game_id 3 through the progress unit, with no
+      round-owned SQL.
+  - {kind: negative, scenario: No round task lists a file under supabase/ or a .sql asset.}
+  status: NOT_STARTED
+  notes: DB_LOCAL and SYNC have no round task. Every write goes through WBS-SRS-DATA-002 (progress unit, uploaded by WBS-FND-SYN-002)
+    and WBS-STAT-DATA-001. The Simple ReviewIt toggle-on-leave writes the progress unit on every swipe (BR-SRS-058); the upload
+    frequency that implies is a concern of WBS-SRS-DATA-002, not of the pager.
+- id: WBS-RND-DOM-001
+  package: WBS-RND-DOM-P01
+  title: Round kind contract - round state, answer event and speech wait
+  description: 'Anchor of the capability. Define, in pure TypeScript under apps/web/src/features/study/domain, the contract
+    every round kind implements and the session host consumes: (1) the sealed round state base and the host kind a round runs
+    in (Learn, Repeat, Check, Simple, AutoPlay from WBS-STUDY-DOM-001); (2) the RoundAnswer event a round emits - card, round
+    kind, cause (guess tap, pair match or mismatch, recalled, forgot, next after time-out, typed first try, typed after the
+    Right button, typed finally wrong, surrendered, review card left or shown with its direction), correctness and wasAdded
+    read from the wrong queue before the push - so the mode strategies of WBS-STUDY and the answer engine WBS-SRS-DOM-002
+    can apply the per-host handlers (BR-GUES-005/006, BR-RCLL-009, BR-TYPE-017/018, BR-PAIR-007, BR-REVW-016) without knowing
+    round internals; (3) the RoundHostPort a round calls - answer, forget, before-show counters (index, total, card), pass
+    ended (Learn change of rung, modes start-again or all-done), speak; (4) the shared speech wait (move-next state NONE,
+    IS_STARTED, IS_CALLED, JUST_SAY) with its events speech done, skipped, muted, language not supported and screen resumed,
+    and the change-word-after-pronunciation rule (SR-19). Rounds never hold a BuildContext, a repository or a TTS engine.
+    Cross-feature inputs are ports declared in this domain (MDEC-009 pattern, WBS-INT-INT-010) - RoundSpeechPort (speak a
+    side in a language, report the outcome) instead of importing apps/web/src/features/audio, and RoundCardView (card id,
+    side texts, genders, transcription, sample, language ids) instead of importing the card and language entities; apps/web/src/app
+    binds them.'
+  workstream: DOMAIN
+  features: [FEAT-GAME-REVIEWIT, FEAT-GAME-PAIRIT, FEAT-GAME-GUESSIT, FEAT-GAME-RECALLIT, FEAT-GAME-TYPEIT]
+  trace:
+    usecases: [UC-GUES-ADVANCE, UC-PAIR-ADVANCE, UC-RCLL-ADVANCE]
+    rules: [BR-GUES-010, BR-PAIR-011, BR-RCLL-007, BR-TYPE-019, BR-REVW-016, BR-TTSE-034, BR-SRS-064]
+    tests: [TC-GUES-017, TC-GUES-018, TC-GUES-019, TC-PAIR-017, TC-RCLL-016, TC-RCLL-017]
+    questions: [FEAT-SRS-BOX-ANSWER/Q1, FEAT-GAME-LEARN-SEQUENCE/Q3]
+    specs:
+    - apk/lexilize/reconstruction/discovery/study-mode-matrix.yaml
+    - docs/architecture/database/schema-baseline-22-tables.sql
+  objective: Every round kind and the session host compile against one contract whose speech-wait state machine is unit-tested
+    in isolation.
+  scope:
+    in:
+    - RoundState base, RoundHostKind, RoundAnswer and RoundAnswerCause, RoundProgress (index, total, card)
+    - RoundHostPort interface (answer, forget, beforeShow, passEnded, speak returning whether speech started)
+    - RoundSpeechWait reducer with the change-word-after-pronunciation flag and the per-kind hooks the kinds override (TypeIt
+      waited-only, RecallIt JUST_SAY)
+    - RoundSettings snapshot the host passes in (change word after pronunciation, say word automatically, field visualization
+      per kind, timer limit, case flag lookup, separators, keyboard type)
+    out:
+    - The per-host write mapping (WBS-STUDY mode strategies, WBS-SRS-DOM-002)
+    - The TTS engine and its callbacks (WBS-AUDIO-DATA-001, wired by WBS-RND-INT-002)
+    - Any kind-specific reducer (later DOM tasks)
+  deliverables:
+  - apps/web/src/features/study/domain/round-contract.ts with the state base, answer event, progress and host port
+  - apps/web/src/features/study/domain/round-speech-wait.ts with the move-next state machine
+  - Unit tests naming the BR ids they pin
+  files:
+  - apps/web/src/features/study/domain/round-contract.ts
+  - apps/web/src/features/study/domain/round-speech-wait.ts
+  - apps/web/src/features/study/domain/round-speech-wait.test.ts
+  - apps/web/src/features/study/domain/round-contract.test.ts
+  contracts:
+  - RoundAnswer = (cardId, kind, cause, isCorrect, wasAdded, direction?) - emitted once per evaluation, before any advance
+  - RoundSpeechWait.afterAnswer(spoken, changeWordAfterPronunciation) returns advanceNow or waiting (IS_STARTED); waiting
+    ends on speechDone, speechSkipped or screenResumed
+  - A TTS error alone never advances a round (BR-TTSE-034); muted and language-not-supported advance only from NONE
+  io:
+    inputs:
+    - Session set and host kind from WBS-STUDY-DOM-001
+    - RoundSettings from WBS-STUDY-DATA-001
+    - speech outcome from WBS-AUDIO-DOM-001
+    outputs: [RoundAnswer events, RoundProgress, pass-ended and forget calls to the session host]
+  reuse: [TypeScript sealed classes and records, WBS-AUDIO-DOM-001 speech request model]
+  depends_on: [WBS-STUDY-DOM-001, WBS-AUDIO-DOM-001]
+  soft_depends_on: [WBS-SRS-DOM-002]
+  parallel: {eligible: false, note: Every other round task builds on this contract.}
+  priority: P0
+  complexity: M
+  acceptance:
+  - The contract has no React, PowerSync or Supabase import (the architecture tests)
+  - Speech wait tests cover not spoken, spoken with the flag off, spoken with the flag on then done, skipped, muted, unsupported
+    and screen resumed
+  - WBS-STUDY can implement RoundHostPort for Learn, Repeat, Check, Simple and AutoPlay without a kind-specific branch
+  test_scenarios:
+  - kind: positive
+    scenario: BR-GUES-010 - spoken with change-word-after-pronunciation on enters IS_STARTED and advances exactly once on
+      speech done.
+  - {kind: negative, scenario: BR-TTSE-034 - a speech error event in IS_STARTED does not advance.}
+  - kind: edge
+    scenario: A muted callback that arrives synchronously during the speak call advances once and leaves the state IS_CALLED,
+      so the later speech-started result does not enter IS_STARTED.
+  status: NOT_STARTED
+  notes: Alignment with study.yaml at writing time - StudyMode and StudyGameKind come from WBS-STUDY-DOM-001 (the contract
+    reuses them, no second enum); the mode answer policies (WBS-STUDY-DOM-017/019/021) turn a RoundAnswer into a StudyAnswerOutcome
+    applied by the study answer recorder (WBS-STUDY-DATA-006); RoundSettings is read from the device game preferences store
+    (WBS-STUDY-DATA-002) and the study settings repository (anchor WBS-STUDY-DATA-001).
+  decisions:
+  - ref: FEAT-SRS-BOX-ANSWER/Q1
+    blocking: false
+    note: Atomicity of the three writes of one answer is the session and SRS writers' concern; the contract emits one event
+      per answer either way.
+  - {ref: MDEC-001, blocking: false, note: Tests cite ARP BR/TC ids until docs/spec exists.}
+  - ref: MDEC-009
+    blocking: false
+    note: RoundSpeechPort and RoundCardView are declared here and bound in apps/web/src/app; no import of apps/web/src/features/audio,
+      cards or languages.
+- id: WBS-RND-DOM-002
+  package: WBS-RND-DOM-P01
+  title: Wrong-answer queue with the ever-added memory
+  description: 'GuessIt, RecallIt and TypeIt replay wrong answers after the first pass. Implement the queue as a value type:
+    FIFO, push appends only a card not already queued but always remembers the card in the ever-added set that wasAdded reads
+    (so the box penalty applies once per set, BR-SRS-012), pop takes the head, remove (TypeIt forget) deletes from the queue
+    but not from the memory, clear (every set build) empties both. ReviewIt and PairIt have no queue (BR-REVW-009, BR-PAIR-013).'
+  workstream: DOMAIN
+  features: [FEAT-GAME-GUESSIT, FEAT-GAME-RECALLIT, FEAT-GAME-TYPEIT]
+  trace:
+    rules: [BR-GUES-007, BR-RCLL-008, BR-TYPE-016, BR-SRS-012]
+    tests: [TC-GUES-014, TC-GUES-022, TC-RCLL-019, TC-TYPE-022]
+  objective: One tested queue type gives wasAdded, replay order and clear semantics identical for the three kinds.
+  scope:
+    in: [push, pop, remove, clear, wasAdded, isEmpty, order of the first wrong answer]
+    out: [When each kind pushes or pops (kind tasks), Persistence (the queue is not stored)]
+  deliverables: [apps/web/src/features/study/domain/round-wrong-queue.ts with unit tests]
+  files:
+  - apps/web/src/features/study/domain/round-wrong-queue.ts
+  - apps/web/src/features/study/domain/round-wrong-queue.test.ts
+  depends_on: []
+  soft_depends_on: [WBS-RND-DOM-001]
+  parallel: {eligible: true, note: Pure value type, independent of the contract.: null}
+  priority: P1
+  complexity: XS
+  acceptance:
+  - A card pushed twice is queued once and wasAdded stays true after its pop
+  - remove keeps wasAdded true; clear resets it
+  test_scenarios:
+  - {kind: positive, scenario: 'BR-GUES-007 - cards A then B tapped wrong replay in the order A, B.'}
+  - {kind: negative, scenario: Pushing A while A is queued does not enqueue a second copy.}
+  - kind: edge
+    scenario: BR-TYPE-016 - A removed by a forget is not replayed but wasAdded(A) is still true until clear.
+  status: PARTIAL
+  notes: 'Progress 2026-11-04 (checked at 7c7d52cd): Inline FIFO replay queue (once each, wrong replay to back) in the session
+    reducer; no standalone queue type, no wasAdded memory, remove/clear semantics absent.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/study/domain/new-learning-session.ts
+    note: FIFO replayQueue, card queued once
+  - kind: test
+    ref: apps/web/src/features/study/domain/new-learning-session.test.ts
+    note: replays wrong cards FIFO, once each
+- id: WBS-RND-DOM-003
+  package: WBS-RND-DOM-P01
+  title: Single-record round sequencer with replay and counters
+  description: 'GuessIt, RecallIt and TypeIt ask one card per round. Implement the shared sequencer over the session set (from
+    WBS-STUDY-DOM-001; Learn starts at 0, Repeat, Check and Simple at the done-prefix length, BR-WSEL-019): take set[lastIndex]
+    while lastIndex is below the set size, otherwise pop the wrong queue head with lastIndex decremented first so it ends
+    at the size again; TypeIt''s give-up card is re-asked first (mLastRecordGiveUp); report before-show counters with the
+    pre-increment index (first pass 1/S..S/S, every replay S/S, a null card for a set complete at build time); after an advance
+    decide next round or pass end (wrong queue empty and index at the end).'
+  workstream: DOMAIN
+  features: [FEAT-GAME-GUESSIT, FEAT-GAME-RECALLIT, FEAT-GAME-TYPEIT]
+  trace:
+    usecases: [UC-GUES-ADVANCE, UC-RCLL-ROUND]
+    rules: [BR-GUES-008, BR-GUES-011, BR-GUES-014, BR-RCLL-001, BR-RCLL-010, BR-TYPE-016, BR-GSES-034]
+    tests:
+    - TC-GUES-001
+    - TC-GUES-005
+    - TC-GUES-021
+    - TC-GUES-022
+    - TC-GUES-029
+    - TC-RCLL-001
+    - TC-RCLL-002
+    - TC-RCLL-003
+    - TC-RCLL-004
+    - TC-TYPE-037
+    - TC-TYPE-038
+  objective: A pure sequencer yields the same round order, replay order and counters as the ARP for the three single-card
+    kinds.
+  scope:
+    in:
+    - First pass in set order
+    - replays in queue order
+    - give-up re-ask hook
+    - before-show counters
+    - pass-end decision
+    - null card for a complete set
+    out: [What pass end does per host (WBS-STUDY), Set building and shuffling (WBS-STUDY-DOM-002)]
+  deliverables: [apps/web/src/features/study/domain/round-sequencer.ts with unit tests]
+  files:
+  - apps/web/src/features/study/domain/round-sequencer.ts
+  - apps/web/src/features/study/domain/round-sequencer.test.ts
+  depends_on: [WBS-RND-DOM-001, WBS-RND-DOM-002, WBS-STUDY-DOM-001]
+  parallel: {eligible: true, note: After the contract; independent of kind tasks.}
+  priority: P1
+  complexity: S
+  acceptance:
+  - Counters match BR-GUES-014 (replays show S/S) and BR-RCLL-010 (done prefix starts at its length)
+  - Pass end is reported only when the index reached the size and the queue is empty
+  test_scenarios:
+  - kind: positive
+    scenario: TC-GUES-005 - set of 3, card 2 wrong once; rounds are 1, 2, 3, 2 and counters 1/3, 2/3, 3/3, 3/3.
+  - kind: negative
+    scenario: TC-GUES-029 - a set complete at build time yields a null card with index S-1 (RECORD_ID, as the ARP) and no
+      round; the sequencer's own lastIndex stays S so no replay follows.
+  - kind: edge
+    scenario: BR-TYPE-016 - a give-up card is asked again at once and the counter does not move.
+  status: PARTIAL
+  notes: 'Progress 2026-11-04 (checked at 7c7d52cd): Pass end only when first pass done and replay queue empty is implemented
+    and tested; no S/S replay counters, no give-up re-ask, no null-card edge handling.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/study/domain/new-learning-session.ts
+    note: first pass, replay, end for guess/recall/fill
+  - kind: test
+    ref: apps/web/src/features/study/domain/new-learning-session.test.ts
+    note: finishes after replay empties
+- id: WBS-RND-DOM-004
+  package: WBS-RND-DOM-P01
+  title: Round sides - question side, answer side and spoken side per kind
+  description: 'Each kind shows one side of a card and asks for the other, and speaks the learning-language side. Implement
+    the pure rule: the deck pair wrapped with the stored direction, inverted for topic pseudo-language pairs (BR-GUES-004);
+    GuessIt and RecallIt ask the source side and answer the checking side; PairIt''s default columns are the other way round
+    and swap when the PAIR_IT visualization is IMAGE (BR-PAIR-003); ReviewIt shows the checking word on top and swaps for
+    IMAGE (BR-REVW-001, BR-REVW-011); TypeIt with ask-learning-language on, a non-topic pair and the native language in the
+    pair shows the native side and asks the other (BR-TYPE-008); the spoken side is the learning language (topic pair the
+    non-topic side, else the side that is not native, else the second slot), unchanged by the TypeIt swap.'
+  workstream: DOMAIN
+  features: [FEAT-GAME-GUESSIT, FEAT-GAME-PAIRIT, FEAT-GAME-RECALLIT, FEAT-GAME-REVIEWIT, FEAT-GAME-TYPEIT]
+  trace:
+    rules: [BR-GUES-004, BR-PAIR-003, BR-REVW-001, BR-REVW-011, BR-TYPE-008, BR-RCLL-006, BR-WAPP-010]
+    tests: [TC-GUES-007, TC-PAIR-004, TC-PAIR-005, TC-REVW-015, TC-TYPE-012]
+  objective: One function per kind returns question, answer and spoken sides of a card for a pair, direction, native language
+    and visualization.
+  scope:
+    in:
+    - Direction wrap and topic inversion
+    - per-kind side choice
+    - IMAGE swap of PairIt and ReviewIt
+    - TypeIt ask-learning-language swap
+    - learning-language speech target
+    out:
+    - Storing the direction or the native language (WBS-LANG-DATA-002)
+    - the visualization setting itself (WBS-STUDY-DATA-001)
+  deliverables: [apps/web/src/features/study/domain/round-sides.ts with unit tests]
+  files:
+  - apps/web/src/features/study/domain/round-sides.ts
+  - apps/web/src/features/study/domain/round-sides.test.ts
+  depends_on: [WBS-RND-DOM-001, WBS-LANG-DOM-001, WBS-CARD-DOM-001]
+  soft_depends_on: []
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance:
+  - Works on RoundCardView and a RoundLanguagePair value (language ids, topic flag, native language) declared in the study
+    domain; no import of apps/web/src/features/cards or apps/web/src/features/languages (the architecture tests)
+  - Every case of BR-GUES-004, BR-PAIR-003 and BR-TYPE-008 is a named test
+  - The spoken side never changes with the TypeIt swap or the IMAGE swap
+  test_scenarios:
+  - kind: positive
+    scenario: TC-TYPE-012 - pair (ENG, GER), native ENG, ask-learning-language on; the card shows ENG and asks GER whatever
+      the direction.
+  - kind: negative
+    scenario: A topic pair (History, ENG) ignores ask-learning-language and inverts the stored direction.
+  - kind: edge
+    scenario: Neither language is native; the spoken side is the second slot of the wrapped pair.
+  status: NOT_STARTED
+  notes: StudyBloom defers images (FEAT-WORD-IMAGE) but keeps the IMAGE field visualization value of FEAT-SETTINGS-WORD-APPEARANCE;
+    the column and card swaps tied to IMAGE are therefore text swaps with no picture. Reported to the coordinator.
+- id: WBS-RND-DOM-005
+  package: WBS-RND-DOM-P01
+  title: Speaker button visibility on round cards
+  description: 'Each kind decides which card shows a speaker icon from the two languages, the native language, topic pseudo-languages
+    and whether the speech engine can speak a side. Implement the formulas as one pure function per kind with the engine support
+    passed in as booleans: GuessIt question card (BR-GUES-016), RecallIt word and translation cards (BR-RCLL-015), ReviewIt
+    word and translate views (BR-REVW-013), TypeIt word and translation cards (BR-TYPE-027). PairIt has no speaker (BR-PAIR-013).'
+  workstream: DOMAIN
+  features: [FEAT-GAME-GUESSIT, FEAT-GAME-RECALLIT, FEAT-GAME-REVIEWIT, FEAT-GAME-TYPEIT]
+  trace:
+    usecases: [UC-RCLL-SAY]
+    rules: [BR-GUES-016, BR-RCLL-015, BR-REVW-013, BR-TYPE-027]
+    tests: [TC-GUES-010, TC-RCLL-028, TC-REVW-019, TC-TYPE-041]
+  objective: The speaker visibility of every round card is a tested pure function.
+  scope:
+    in: [Visibility formulas per kind and card, topic and native cases, engine-support inputs]
+    out: [Speaking on press (WBS-RND-INT-002), the icon widget (SpeakButton, WBS-FND-COM-005)]
+  deliverables: [apps/web/src/features/study/domain/round-speaker-visibility.ts with unit tests]
+  files:
+  - apps/web/src/features/study/domain/round-speaker-visibility.ts
+  - apps/web/src/features/study/domain/round-speaker-visibility.test.ts
+  depends_on: [WBS-RND-DOM-004]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: S
+  acceptance:
+  - In the common case (one side native) exactly the card holding the non-native side shows a speaker, in every kind
+  - Both flags are false when a side is missing
+  test_scenarios:
+  - kind: positive
+    scenario: TC-RCLL-028 - pair (VIE native, KOR); only the KOR card shows the speaker when the engine supports Korean.
+  - {kind: negative, scenario: Engine cannot speak Korean; no speaker is shown on either RecallIt card.}
+  - {kind: edge, scenario: BR-REVW-013 - a topic pair shows both ReviewIt speakers.}
+  status: NOT_STARTED
+- id: WBS-RND-DOM-006
+  package: WBS-RND-DOM-P02
+  title: ReviewIt pager model - pages, selection and per-host completion
+  description: 'ReviewIt is a card pager with no question. Implement the pager model: S card pages in set order plus one terminator
+    page; selection with direction (NOT_DEFINED for the first selection and non-user changes, NEXT or PREV by the sign of
+    the move); initial position on the resume index; and the completion semantics per host that the model expresses as RoundAnswer
+    events with cause review card left or shown - Learn counts the card LEFT once per round with no same-card guard and the
+    terminator ends the rung (change game); Simple toggles the single_game check mark of the card left (PREV clears), ignores
+    a re-selection of the current card and the terminator asks for the next round; AutoPlay flags the card SHOWN, cannot be
+    swiped and loops from the terminator to card 0 after clearing the flags; counters (Learn none, Simple and AutoPlay index
+    of the card, terminator -1); speech on selection (learning side, fallback to the checking word, no wait); forget visibility
+    (Simple only) and a Simple forget that does not move the pager; refresh after an edit or settings OK re-selecting the
+    current card.'
+  workstream: DOMAIN
+  features: [FEAT-GAME-REVIEWIT]
+  trace:
+    usecases:
+    - UC-REVW-OPEN
+    - UC-REVW-LEARN-PAGE
+    - UC-REVW-SIMPLE-PAGE
+    - UC-REVW-AUTOPLAY-PAGE
+    - UC-REVW-SIMPLE-FORGET
+    - UC-REVW-REFRESH
+    rules:
+    - BR-REVW-001
+    - BR-REVW-002
+    - BR-REVW-003
+    - BR-REVW-004
+    - BR-REVW-005
+    - BR-REVW-006
+    - BR-REVW-007
+    - BR-REVW-008
+    - BR-REVW-009
+    - BR-REVW-010
+    - BR-REVW-012
+    - BR-REVW-014
+    - BR-REVW-015
+    - BR-REVW-016
+    - BR-SRS-050
+    - BR-SRS-058
+    - BR-SRS-018
+    tests:
+    - TC-REVW-001
+    - TC-REVW-002
+    - TC-REVW-003
+    - TC-REVW-004
+    - TC-REVW-008
+    - TC-REVW-009
+    - TC-REVW-010
+    - TC-REVW-011
+    - TC-REVW-012
+    - TC-REVW-013
+    - TC-REVW-016
+    - TC-REVW-017
+    - TC-REVW-018
+    - TC-REVW-021
+    questions: [FEAT-GAME-REVIEWIT/Q1, FEAT-GAME-REVIEWIT/Q2]
+  objective: A pure pager model emits the right review events, counters and speech requests for every host and every selection
+    sequence of the ARP.
+  scope:
+    in:
+    - Page list with the terminator and the record of each page
+    - Selection dispatch, direction, same-card guard per host, resume position
+    - Learn, Simple and AutoPlay completion semantics as events; terminator behaviour per host
+    - Counters, speech requests on selection, forget visibility, refresh re-selection
+    out:
+    - What a review event writes (WBS-STUDY strategies and WBS-SRS-DOM-002, BR-SRS-050 and BR-SRS-058)
+    - AutoPlay timers, pause and speech chain (FEAT-GAME-AUTOPLAY, WBS-AUDIO)
+    - The Player's reuse of the pager widget (WBS-AUDIO)
+  deliverables: [apps/web/src/features/study/domain/review-it-pager.ts with unit tests per host]
+  files:
+  - apps/web/src/features/study/domain/review-it-pager.ts
+  - apps/web/src/features/study/domain/review-it-pager.test.ts
+  contracts:
+  - select(pageIndex, direction) returns the events (reviewLeft or reviewShown), the progress update and an optional speech
+    request; the terminator returns passEnded (Learn, Simple) or loopRestart (AutoPlay)
+  depends_on: [WBS-RND-DOM-001, WBS-RND-DOM-004, WBS-STUDY-DOM-001]
+  parallel: {eligible: true, note: Independent of the other kinds.}
+  priority: P1
+  complexity: L
+  acceptance:
+  - Learn - a card is counted when left, at most once per round, and a refresh of the current card counts it (BR-REVW-010)
+  - Simple - forward over an unflagged card flags it, forward over a flagged card clears it, backward always clears (BR-REVW-015)
+  - AutoPlay - the terminator clears the flags and restarts at card 0 with no end dialog
+  - Learn shows no index counter; the terminator fires no before-show in Learn
+  test_scenarios:
+  - kind: positive
+    scenario: TC-REVW-002 - Learn set of 3, swipe 0 to 1 to 2 to terminator; cards 0, 1, 2 counted once each in that order
+      and the rung ends.
+  - {kind: negative, scenario: TC-REVW-010 - Simple re-selection of the current card emits nothing.}
+  - kind: edge
+    scenario: TC-REVW-011 - Simple resumed at card 2, swipe back to 1 then forward; card 2 is cleared then card 1's flag is
+      toggled off.
+  status: NOT_STARTED
+  decisions:
+  - ref: FEAT-GAME-REVIEWIT/Q1
+    blocking: false
+    note: Registry policy only (rule-holder reached through ACT-SRS-024/028, SYS-USTAT-003, ACT-GAME-6500); no behaviour depends
+      on it. Recommended option A.
+  notes: BR-REVW-003's double selection is an artefact of the Android ViewPager; its observable consequences (a refresh at
+    k > 0 requests the speech twice, FEAT-GAME-REVIEWIT Q2) are recorded for the owner, not reproduced by default. The model
+    reproduces the refresh re-selection semantics of BR-REVW-010. Split with WBS-STUDY - the pager decides WHEN a card is
+    left or shown and with which direction; what the Simple leave writes (toggle or clear the single_game mark, BR-SRS-058)
+    is WBS-STUDY's review cards policy (WBS-STUDY-DOM-022 at writing time), which consumes these events. The ReviewIt pager
+    widget is WBS-RND-UI-005; study.yaml names a pager UI of its own (WBS-STUDY-UI-028) that the coordinator should reconcile
+    with it.
+- id: WBS-RND-DOM-007
+  package: WBS-RND-DOM-P03
+  title: PairIt block builder and column shuffle
+  description: A PairIt pass walks the session set in blocks of up to five cards (n = min(5, S - lastIndex), wrap to 0 only
+    on a refresh restart). Each block draws two independent permutations of its rows, one per column, so the columns have
+    no row relation; the word column shows the checking side and the translation column the source side by default, swapped
+    for the IMAGE visualization. Only the shuffled path exists (no debug reversed path). Rows beyond n are empty slots that
+    keep their space.
+  workstream: DOMAIN
+  features: [FEAT-GAME-PAIRIT]
+  trace:
+    usecases: [UC-PAIR-ROUND]
+    rules:
+    - BR-PAIR-001
+    - BR-PAIR-002
+    - BR-PAIR-003
+    - BR-PAIR-004
+    - BR-PAIR-010
+    - BR-PAIR-015
+    - BR-PAIR-017
+    - BR-WSEL-027
+    tests:
+    - TC-PAIR-001
+    - TC-PAIR-002
+    - TC-PAIR-003
+    - TC-PAIR-004
+    - TC-PAIR-005
+    - TC-PAIR-006
+    - TC-PAIR-026
+    - TC-PAIR-028
+    - TC-PAIR-030
+  objective: Blocks and column orders for any set size are produced by a seeded pure builder whose distribution tests match
+    BR-PAIR-001/002.
+  scope:
+    in:
+    - Block cutting
+    - wrap-around on restart
+    - two independent permutations with an injected Random
+    - column orientation
+    - empty slots
+    - current card for host actions (single-card block only)
+    out:
+    - Button picture assignment (images deferred
+    - FEAT-WORD-IMAGE)
+    - Selection and evaluation (WBS-RND-DOM-008)
+  deliverables: [apps/web/src/features/study/domain/pair-it-block.ts with unit tests]
+  files:
+  - apps/web/src/features/study/domain/pair-it-block.ts
+  - apps/web/src/features/study/domain/pair-it-block.test.ts
+  reuse:
+  - StudyRandom and sampleIndexes of WBS-STUDY (injected for deterministic tests)
+  - the session set of WBS-STUDY-DOM-001
+  depends_on: [WBS-RND-DOM-001, WBS-RND-DOM-004]
+  soft_depends_on: [WBS-STUDY-DOM-002]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance:
+  - A set of 6 gives blocks of 5 and 1; a set of 3 gives one block of 3
+  - Each column of a block is a full permutation of its cards
+  - No code path builds an unshuffled block (TC-PAIR-030)
+  test_scenarios:
+  - {kind: positive, scenario: 'TC-PAIR-001 - set of 12 gives blocks 5, 5, 2 in set order.'}
+  - {kind: negative, scenario: TC-PAIR-030 - no setting or flag yields the reversed debug order.}
+  - kind: edge
+    scenario: TC-PAIR-028 - a trailing block of one card exposes that card as the current card; a block of 2 to 5 exposes
+      none.
+  status: PARTIAL
+  notes: 'BR-WSEL-027''s walk-down bias after three collisions need not be copied (BR-PAIR-002 says so). Reuse WBS-STUDY''s
+    seedable StudyRandom.sampleIndexes (WBS-STUDY-DOM-004 at writing time) rather than a second sampler. Progress 2026-11-04
+    (checked at 7c7d52cd): Blocks of 5 and per-column shuffle exist; no seeded pure builder, no column-permutation test on
+    the board, no single-card-block current-card rule.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/study/domain/new-learning-session.ts
+    note: matchBlock / MATCH_BLOCK_SIZE=5
+  - kind: file
+    ref: apps/web/src/features/study/components/match-game.tsx
+    note: columns shuffled independently on mount
+  - kind: test
+    ref: apps/web/src/features/study/domain/new-learning-session.test.ts
+    note: splits the window into blocks of 5
+  - {kind: test, ref: apps/web/src/shared/lib/shuffle.test.ts, note: shuffle permutation}
+- id: WBS-RND-DOM-008
+  package: WBS-RND-DOM-P03
+  title: PairIt selection, match evaluation, lock and advance
+  description: 'Implement the PairIt reducer: at most one selection per column, a tap on a selected tile unselects it, a second
+    tap in the same column replaces the selection and is evaluated at once when the other column holds one; match iff the
+    two tiles belong to the same card (by card id, never by text, so duplicate texts are different pairs); every evaluation
+    emits a RoundAnswer for the word-column card before any feedback (no wrong queue, no already-wrong guard); a mismatch
+    marks both tiles wrong and locks every tile of the block for 700 ms, after which the selections clear (the lock IS enforced,
+    BR-PAIR-009); a match marks both right, speaks the learning side and advances through the speech wait, then hides the
+    pair; the block completes when every pair is matched, then the next block or pass end; counters are pairs matched in the
+    pass. No forget, no hide-word, no surrender.'
+  workstream: DOMAIN
+  features: [FEAT-GAME-PAIRIT]
+  trace:
+    usecases: [UC-PAIR-SELECT, UC-PAIR-ADVANCE]
+    rules:
+    - BR-PAIR-005
+    - BR-PAIR-006
+    - BR-PAIR-007
+    - BR-PAIR-008
+    - BR-PAIR-009
+    - BR-PAIR-010
+    - BR-PAIR-011
+    - BR-PAIR-012
+    - BR-PAIR-013
+    - BR-PAIR-014
+    tests:
+    - TC-PAIR-007
+    - TC-PAIR-008
+    - TC-PAIR-009
+    - TC-PAIR-010
+    - TC-PAIR-011
+    - TC-PAIR-012
+    - TC-PAIR-013
+    - TC-PAIR-014
+    - TC-PAIR-015
+    - TC-PAIR-016
+    - TC-PAIR-017
+    - TC-PAIR-018
+    - TC-PAIR-019
+    - TC-PAIR-020
+    - TC-PAIR-021
+    - TC-PAIR-022
+    - TC-PAIR-029
+  objective: The PairIt reducer reproduces the ARP selection, evaluation, lock and advance rules with a deterministic clock.
+  scope:
+    in:
+    - Selection toggle and replace
+    - card-id match
+    - one answer event per evaluation
+    - 700 ms mismatch lock as a timed state
+    - match advance through the speech wait
+    - block completion and pass end
+    - counters
+    out:
+    - Refresh on settings OK and late speech callbacks after a restart (WBS-RND-DOM-009)
+    - What each host writes (WBS-STUDY
+    - WBS-SRS-DOM-002)
+  deliverables: [apps/web/src/features/study/domain/pair-it-round.ts with unit tests]
+  files:
+  - apps/web/src/features/study/domain/pair-it-round.ts
+  - apps/web/src/features/study/domain/pair-it-round.test.ts
+  contracts:
+  - Lock = locked-until timestamp from the injected clock; taps while locked are ignored, the unlock clears both selections
+  depends_on: [WBS-RND-DOM-007, WBS-RND-DOM-001]
+  parallel: {eligible: true, note: Independent of the other kinds.}
+  priority: P1
+  complexity: M
+  acceptance:
+  - Every evaluation emits exactly one RoundAnswer for the word-column card, match or mismatch
+  - Taps during the 700 ms lock and during the speech wait change nothing
+  - Counters equal block start plus matches (BR-PAIR-014)
+  test_scenarios:
+  - kind: positive
+    scenario: TC-PAIR-008 - select word of card A then translation of card A; one correct answer event, both tiles right,
+      pair hidden after the advance.
+  - kind: negative
+    scenario: TC-PAIR-013 - two cards with identical translation text; tapping A's word and B's translation is a mismatch.
+  - kind: edge
+    scenario: TC-PAIR-010 - a tap 300 ms after a mismatch is ignored; at 700 ms both selections clear and tiles unlock.
+  status: PARTIAL
+  notes: 'Progress 2026-11-04 (checked at 7c7d52cd): One answer per pairing attempt and 700 ms wrong lock tested; no speech
+    wait, no counters (block start + matches), no pure reducer.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/study/components/match-game.tsx
+    note: selection, id-based match, 700 ms lock
+  - kind: test
+    ref: apps/web/src/features/study/components/games.test.tsx
+    note: MatchGame pairs by id; wrong pair locks 700 ms
+- id: WBS-RND-DOM-009
+  package: WBS-RND-DOM-P03
+  title: PairIt refresh on settings OK and late speech callbacks
+  description: In the original, closing the game settings dialog with OK abandons the block on screen and shows the next one
+    (or restarts the pass, re-asking matched cards), and a speech callback arriving after that restart crashes or counts a
+    pair without evaluation. Both behaviours are owner decisions (PairIt Q1, Q2). Implement the ruled policy as a separate
+    refresh function over the PairIt reducer, plus the Cancel path that leaves the block untouched.
+  workstream: DOMAIN
+  features: [FEAT-GAME-PAIRIT]
+  trace:
+    usecases: [UC-PAIR-REFRESH]
+    rules: [BR-PAIR-016, BR-PAIR-011]
+    tests: [TC-PAIR-023, TC-PAIR-024, TC-PAIR-025, TC-PAIR-027]
+    questions: [FEAT-GAME-PAIRIT/Q1, FEAT-GAME-PAIRIT/Q2]
+  objective: A settings OK during a PairIt block follows the owner's ruling and a late speech callback never crashes or counts
+    a pair.
+  scope:
+    in:
+    - Settings OK refresh per the Q1 ruling
+    - Cancel leaves the block
+    - late speech callback after a rebuild per the Q2 ruling
+    - move-next state reset on rebuild
+    out: [Word-edit refresh (none for PairIt; tiles carry no edit pencil, BR-PAIR-013)]
+  deliverables: [apps/web/src/features/study/domain/pair-it-refresh-policy.ts with unit tests]
+  files:
+  - apps/web/src/features/study/domain/pair-it-refresh-policy.ts
+  - apps/web/src/features/study/domain/pair-it-refresh-policy.test.ts
+  depends_on: [WBS-RND-DOM-008]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: S
+  acceptance:
+  - The refresh behaviour equals the option the owner chose for Q1, cited in the test names
+  - A speech-done callback after a rebuild is a no-op and leaves no stale selection
+  test_scenarios:
+  - kind: positive
+    scenario: TC-PAIR-025 - Cancel keeps block, matched pairs and selections unchanged.
+  - kind: negative
+    scenario: TC-PAIR-023 - speech-done after a rebuild with no selection does not throw and does not count a pair.
+  - kind: edge
+    scenario: TC-PAIR-024 - OK on the last block (option A) restarts at block 1; (option B) keeps the same block and its matches.
+  status: NOT_STARTED
+  decisions:
+  - ref: FEAT-GAME-PAIRIT/Q1
+    blocking: true
+    note: Reproduce the abandon-and-advance refresh (A) or keep the block and re-apply orientation (B, the GuessIt/RecallIt
+      behaviour). Recommended B.
+  - ref: FEAT-GAME-PAIRIT/Q2
+    blocking: true
+    note: The rebuild cannot reproduce a crash; proposed - late callback is a no-op and the move-next state resets on rebuild.
+      Needs confirmation.
+- id: WBS-RND-DOM-010
+  package: WBS-RND-DOM-P04
+  title: GuessIt option generation with the forced correct slot
+  description: 'A GuessIt round shows the source side of one card and n = min(S, 5) options: the checking sides of n distinct
+    cards drawn from the WHOLE session set (done and queued cards included); when the round card is not among them, one uniformly
+    chosen slot is overwritten with it, so the correct option is on screen exactly once. Correctness is identity of the card
+    side (the round card''s own side), not text; two cards with identical translation text are both shown and only the round
+    card''s option is right. Unused slots stay empty.'
+  workstream: DOMAIN
+  features: [FEAT-GAME-GUESSIT]
+  trace:
+    usecases: [UC-GUES-ROUND]
+    rules: [BR-GUES-001, BR-GUES-002, BR-GUES-003, BR-GUES-004, BR-GUES-015, BR-WSEL-027]
+    tests: [TC-GUES-001, TC-GUES-002, TC-GUES-003, TC-GUES-004, TC-GUES-006, TC-GUES-007, TC-GUES-028]
+  objective: Option lists for any set size contain the correct card side exactly once and come from a seeded, tested generator.
+  scope:
+    in:
+    - Option count
+    - distinct draw over the whole set with an injected Random
+    - forced correct slot
+    - side identity evaluation helper
+    out: [Tap handling (WBS-RND-DOM-011), Option widget (AnswerOption via WBS-RND-UI-009)]
+  deliverables: [apps/web/src/features/study/domain/guess-it-options.ts with unit tests]
+  files:
+  - apps/web/src/features/study/domain/guess-it-options.ts
+  - apps/web/src/features/study/domain/guess-it-options.test.ts
+  depends_on: [WBS-RND-DOM-001, WBS-RND-DOM-004]
+  reuse:
+  - StudyRandom and sampleIndexes of WBS-STUDY (WBS-STUDY-DOM-004 at writing time)
+  - injected for deterministic tests
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance:
+  - For S at most 5 the options are a permutation of the whole set
+  - For S above 5 the round card is present exactly once in every draw
+  - Equality is by card side id; identical texts of different cards are different options
+  test_scenarios:
+  - {kind: positive, scenario: TC-GUES-002 - set of 3 gives 3 options containing every card once.}
+  - kind: negative
+    scenario: TC-GUES-004 - a distractor with the same text as the answer but another card is wrong when tapped.
+  - {kind: edge, scenario: 'Set of 1 gives a single option, the round card itself.'}
+  status: PARTIAL
+  notes: 'Progress 2026-11-04 (checked at 7c7d52cd): Option builder tested for permutation of small sets and correct card
+    once; but dedupes by text, not card side id, so identical texts of different cards are dropped.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/study/domain/guess-options.ts
+    note: buildGuessOptions max 5, target once
+  - kind: test
+    ref: apps/web/src/features/study/domain/guess-options.test.ts
+    note: 5 options, correct once, small pool, varied slot
+- id: WBS-RND-DOM-011
+  package: WBS-RND-DOM-P04
+  title: GuessIt answer reducer - tap, wrong lock, advance and forget
+  description: 'Implement the GuessIt round reducer over the sequencer and the wrong queue: a tap emits one RoundAnswer with
+    wasAdded read before the push (Learn and the modes differ only in what the strategy writes, BR-GUES-005/006); a right
+    tap marks the option right and advances through the speech wait; a wrong tap marks it wrong, pushes the card (a later
+    right tap does not unqueue it) and keeps the same card on screen with a 700 ms lock; the forget press (Repeat, Check,
+    Simple only) calls the host forget and moves next directly with no speech and no answer, leaving a queued card queued;
+    refresh after an edit keeps the same options and order, settings OK only re-applies the visualization. Whether taps during
+    the 700 ms lock and the speech wait are evaluated is GuessIt Q1.'
+  workstream: DOMAIN
+  features: [FEAT-GAME-GUESSIT]
+  trace:
+    usecases: [UC-GUES-ANSWER, UC-GUES-ADVANCE, UC-GUES-FORGET]
+    rules:
+    - BR-GUES-005
+    - BR-GUES-006
+    - BR-GUES-007
+    - BR-GUES-009
+    - BR-GUES-010
+    - BR-GUES-012
+    - BR-GUES-013
+    - BR-GUES-017
+    - BR-GUES-018
+    - BR-SRS-018
+    tests:
+    - TC-GUES-008
+    - TC-GUES-011
+    - TC-GUES-012
+    - TC-GUES-013
+    - TC-GUES-014
+    - TC-GUES-015
+    - TC-GUES-016
+    - TC-GUES-017
+    - TC-GUES-018
+    - TC-GUES-019
+    - TC-GUES-020
+    - TC-GUES-023
+    - TC-GUES-024
+    - TC-GUES-025
+    - TC-GUES-026
+    - TC-GUES-027
+    - TC-GUES-030
+    - TC-GUES-031
+    - TC-GUES-032
+    - TC-GUES-033
+    - TC-GUES-034
+    questions: [FEAT-GAME-GUESSIT/Q1, FEAT-GAME-GUESSIT/Q2]
+  objective: The GuessIt reducer emits the ARP answer events, queue pushes and advances, with the lock behaviour the owner
+    rules.
+  scope:
+    in:
+    - Tap evaluation and answer event
+    - right and wrong feedback states
+    - 700 ms lock as a timed state
+    - wrong queue push
+    - speech-wait advance
+    - forget visibility per host and forget flow
+    - edit and settings refresh
+    out:
+    - Day counters and record status order (WBS-STUDY strategies
+    - BR-SRS-064)
+    - The forget box effect (BR-SRS-018
+    - WBS-SRS-DOM-002)
+  deliverables: [apps/web/src/features/study/domain/guess-it-round.ts with unit tests]
+  files:
+  - apps/web/src/features/study/domain/guess-it-round.ts
+  - apps/web/src/features/study/domain/guess-it-round.test.ts
+  depends_on: [WBS-RND-DOM-010, WBS-RND-DOM-003, WBS-RND-DOM-002]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance:
+  - A wrong then right tap on one card emits two answer events, the second with wasAdded true, and the card replays after
+    the pass
+  - The forget press emits no answer and does not change the queue
+  - Lock behaviour matches the Q1 ruling in named tests (TC-GUES-026, TC-GUES-027)
+  test_scenarios:
+  - kind: positive
+    scenario: TC-GUES-011 - Learn right tap emits a correct answer and advances after speech done.
+  - kind: negative
+    scenario: TC-GUES-012 - wrong tap keeps the card, locks options for 700 ms and queues the card once.
+  - kind: edge
+    scenario: TC-GUES-020 - forget pressed during the speech wait moves next once and the pending speech-done does not advance
+      again.
+  status: PARTIAL
+  decisions:
+  - ref: FEAT-GAME-GUESSIT/Q1
+    blocking: true
+    note: Reproduce (every tap evaluated, a second tap in the speech wait can move next twice) or enforce the lock. Recommended
+      B, consistent with PairIt BR-PAIR-009 and the locked AnswerOption of PR 24.
+  - ref: FEAT-GAME-GUESSIT/Q2
+    blocking: false
+    note: Action ownership of the forget button (registry only); the press semantics are BR-SRS-018 either way.
+  notes: 'Progress 2026-11-04 (checked at 7c7d52cd): Component locks after a tap and answers once; no wrong-then-right retry
+    events, no wasAdded, no forget, no Q1 lock-ruling named tests.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/study/components/guess-game.tsx
+    note: tap, 700 ms feedback lock, single delayed answer
+  - kind: test
+    ref: apps/web/src/features/study/components/games.test.tsx
+    note: GuessGame locks options, answers once
+- id: WBS-RND-DOM-012
+  package: WBS-RND-DOM-P05
+  title: RecallIt card state machine, self-assessment and advance
+  description: 'Implement SM-RCLL-CARD and the RecallIt reducer: waited (Show with countdown, answers hidden, translation
+    covered by a fixed-size placeholder that leaks nothing), Show moves to recalled (Recalled and Forgot), countdown run-out
+    moves to forgot (only Next, a wrong answer); a run-out is not an answer by itself; Recalled is correct, Forgot and Next
+    are wrong and push the card; the learning side is spoken once per round (at the end of the reveal or on the answer, guarded
+    by a per-round flag, the reveal setting JUST_SAY so the speech does not advance); the advance goes through the speech
+    wait with Recalled, Forgot and Show disabled; forget (Repeat, Check, Simple only, in the translation panel after the reveal)
+    calls the host forget and moves next; settings OK re-applies only the word card visualization; an edit during the speech
+    wait re-enables the buttons while the wait stays pending.'
+  workstream: DOMAIN
+  features: [FEAT-GAME-RECALLIT]
+  trace:
+    usecases:
+    - UC-RCLL-ROUND
+    - UC-RCLL-SHOW
+    - UC-RCLL-REVEAL
+    - UC-RCLL-ANSWER
+    - UC-RCLL-ADVANCE
+    - UC-RCLL-FORGET
+    - UC-RCLL-REFRESH
+    rules:
+    - BR-RCLL-001
+    - BR-RCLL-002
+    - BR-RCLL-003
+    - BR-RCLL-005
+    - BR-RCLL-006
+    - BR-RCLL-007
+    - BR-RCLL-008
+    - BR-RCLL-009
+    - BR-RCLL-012
+    - BR-RCLL-013
+    - BR-RCLL-016
+    - BR-RCLL-017
+    - BR-SRS-018
+    tests:
+    - TC-RCLL-005
+    - TC-RCLL-006
+    - TC-RCLL-008
+    - TC-RCLL-009
+    - TC-RCLL-010
+    - TC-RCLL-011
+    - TC-RCLL-012
+    - TC-RCLL-013
+    - TC-RCLL-014
+    - TC-RCLL-015
+    - TC-RCLL-016
+    - TC-RCLL-017
+    - TC-RCLL-018
+    - TC-RCLL-019
+    - TC-RCLL-020
+    - TC-RCLL-025
+    - TC-RCLL-026
+    - TC-RCLL-029
+    - TC-RCLL-030
+    - TC-RCLL-031
+    - TC-RCLL-032
+    questions: [FEAT-GAME-RECALLIT/Q1]
+  objective: The RecallIt reducer reproduces every transition of SM-RCLL-CARD and SM-RCLL-MOVE with one speech per round.
+  scope:
+    in:
+    - Card states and button sets
+    - reveal start and end events
+    - evaluation by answer button
+    - wrong queue push after the answer event
+    - speak-once flag
+    - speech-wait advance and lock
+    - forget per host
+    - edit and settings refresh
+    out:
+    - The countdown clock (WBS-RND-DOM-013)
+    - Speaker press during the wait (WBS-RND-DOM-014)
+    - The blur rendering (WBS-RND-UI-011)
+  deliverables: [apps/web/src/features/study/domain/recall-it-round.ts with unit tests]
+  files:
+  - apps/web/src/features/study/domain/recall-it-round.ts
+  - apps/web/src/features/study/domain/recall-it-round.test.ts
+  depends_on: [WBS-RND-DOM-001, WBS-RND-DOM-002, WBS-RND-DOM-003, WBS-RND-DOM-004, WBS-RND-DOM-013]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance:
+  - A run-out shows forgot and emits nothing until Next is pressed
+  - The learning side is requested to be spoken at most once per round
+  - Learn RecallIt has no forget; Repeat, Check and Simple show it only after the reveal
+  test_scenarios:
+  - kind: positive
+    scenario: TC-RCLL-010 - Show then Recalled emits a correct answer and advances after the reveal speech already ran (no
+      second speech).
+  - kind: negative
+    scenario: TC-RCLL-011 - Forgot emits a wrong answer, queues the card and replays it after the pass.
+  - kind: edge
+    scenario: TC-RCLL-032 - edit saved during the speech wait re-enables the buttons, and speech done still advances once.
+  status: NOT_STARTED
+  decisions:
+  - ref: FEAT-GAME-RECALLIT/Q1
+    blocking: false
+    note: Action ownership of the Recalled / Forgot / Next taps (registry only); behaviour unchanged.
+- id: WBS-RND-DOM-013
+  package: WBS-RND-DOM-P05
+  title: RecallIt countdown on a monotonic clock
+  description: 'The RecallIt Show button counts down from the limit stored for the host''s game type mode (Learn GAME, Repeat
+    and Check REPEAT, Simple SIMPLE_FLASHCARDS; default 10 s), read at every round so a changed setting applies from the next
+    round. Per DEC-0001 the countdown is NOT paused by app lifecycle: remaining time is measured against a monotonic clock,
+    so returning after the limit shows forgot at once. Host dialogs (settings, first-time hint, edit) pause it only in state
+    waited and resume from the last whole second (BR-SRS-060, BR-GSES-022).'
+  workstream: DOMAIN
+  features: [FEAT-GAME-RECALLIT]
+  trace:
+    usecases: [UC-RCLL-TIMEOUT]
+    rules: [BR-RCLL-004, BR-SRS-060, BR-SRS-061]
+    tests: [TC-RCLL-007, TC-SRS-101]
+    specs: [apk/lexilize/reconstruction/decisions/DEC-0001-recallit-timer-background.md]
+  objective: A pure countdown reports remaining whole seconds and expiry from an injected monotonic time source, with dialog
+    pause and no lifecycle pause.
+  scope:
+    in:
+    - Limit per host mode
+    - start
+    - pause and resume in waited only
+    - expiry
+    - whole-second display value
+    - no lifecycle pause (DEC-0001)
+    out: [The ticker that drives it (WBS-RND-UI-010), The settings value (WBS-STUDY-DATA-001)]
+  deliverables: [apps/web/src/features/study/domain/recall-it-countdown.ts with unit tests]
+  files:
+  - apps/web/src/features/study/domain/recall-it-countdown.ts
+  - apps/web/src/features/study/domain/recall-it-countdown.test.ts
+  reuse: [A monotonic elapsed-time source injected as a function (Stopwatch in production)]
+  depends_on: [WBS-RND-DOM-001]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance:
+  - Remaining time after a simulated 12 s background with a 10 s limit is zero and the round is in forgot
+  - A pause in waited freezes the value; resume continues from the last whole second
+  test_scenarios:
+  - kind: positive
+    scenario: TC-RCLL-007 - 10 s limit, no tap; at 10 s the countdown expires and the card moves to forgot.
+  - {kind: negative, scenario: A pause requested in recalled does nothing.}
+  - kind: edge
+    scenario: TC-SRS-101 run E (DEC-0001) - app sent to background at 4 s and resumed at 15 s shows forgot immediately.
+  status: PARTIAL
+  notes: 'Progress 2026-11-04 (checked at 7c7d52cd): Countdown fires wrong once at 0 (fake timers); wall-clock Date.now, no
+    pure monotonic countdown, no background-resume test, no pause.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/study/components/recall-game.tsx
+    note: Date.now based countdown, wrong at 0
+  - kind: test
+    ref: apps/web/src/features/study/components/games.test.tsx
+    note: counts running out of time as wrong, once
+- id: WBS-RND-DOM-014
+  package: WBS-RND-DOM-P05
+  title: RecallIt speaker press during a speech wait
+  description: 'In the original a speaker press sets the move-next state to JUST_SAY unconditionally, so pressing it while
+    the answer''s speech wait is pending loses the advance and leaves the round dead (RecallIt Q2). Implement the ruled policy
+    for card speaker presses: they always speak (ignoring say-word-automatically) and, per the ruling, either reproduce the
+    overwrite or leave the pending advance intact.'
+  workstream: DOMAIN
+  features: [FEAT-GAME-RECALLIT]
+  trace:
+    usecases: [UC-RCLL-SAY]
+    rules: [BR-RCLL-014]
+    tests: [TC-RCLL-021, TC-RCLL-027]
+    questions: [FEAT-GAME-RECALLIT/Q2]
+  objective: A speaker press during the RecallIt speech wait follows the owner's ruling and is pinned by a test.
+  scope:
+    in: [Speaker press in every move-next state, interaction with the pending advance]
+    out: [Speaker visibility (WBS-RND-DOM-005), Speaking itself (WBS-RND-INT-002)]
+  deliverables: [apps/web/src/features/study/domain/recall-it-speech-policy.ts with unit tests]
+  files:
+  - apps/web/src/features/study/domain/recall-it-speech-policy.ts
+  - apps/web/src/features/study/domain/recall-it-speech-policy.test.ts
+  depends_on: [WBS-RND-DOM-012]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: XS
+  acceptance: [The behaviour of TC-RCLL-021 matches the option the owner chose]
+  test_scenarios:
+  - kind: positive
+    scenario: TC-RCLL-027 - speaker press in waited speaks the learning side and changes no card state.
+  - kind: negative
+    scenario: TC-RCLL-021 option B - speaker press in IS_STARTED, then speech done; the round advances.
+  - {kind: edge, scenario: Speaker pressed twice during the wait; still exactly one advance (option B).}
+  status: NOT_STARTED
+  decisions:
+  - ref: FEAT-GAME-RECALLIT/Q2
+    blocking: true
+    note: Reproduce the dead end (A) or keep the pending advance (B, proposed by the ARP).
+- id: WBS-RND-DOM-015
+  package: WBS-RND-DOM-P06
+  title: TypeIt answer normalisation and comparison
+  description: 'Implement the TypeIt checker (StringEqualityChecker) in pure TypeScript against the stored text of the checking
+    side: guards (Check acts only in waited with a non-empty field; an all-space answer is wrong without comparison); no-break
+    spaces to spaces and trim; whole-string comparison, then split both strings by the separator set (default comma and semicolon,
+    empty pieces kept, an empty set keeps one piece) and accept when every typed piece matches some expected piece; cleaning
+    inside every comparison - remove bracket groups with the whitespace around them, remove Unicode punctuation, collapse
+    whitespace runs, trim, fold the English loan accents only when the checking language is English; then the language branch
+    selected by the checking language with the case flag of that language (default true only for German) - Hebrew and Arabic
+    case-insensitive, Turkish locale lowercasing, Russian lowercasing with the short-i and yo folds, Vietnamese always lowercased,
+    every other language exact or case-insensitive. Collator equivalences are a port filled by WBS-RND-DOM-016. Nothing else
+    is tolerated (no typo distance, no article stripping, BR-TYPE-029).'
+  workstream: DOMAIN
+  features: [FEAT-GAME-TYPEIT]
+  trace:
+    usecases: [UC-TYPE-CHECK]
+    rules:
+    - BR-TYPE-001
+    - BR-TYPE-002
+    - BR-TYPE-003
+    - BR-TYPE-004
+    - BR-TYPE-006
+    - BR-TYPE-029
+    - BR-GSET-012
+    - BR-GSET-013
+    tests:
+    - TC-TYPE-001
+    - TC-TYPE-002
+    - TC-TYPE-003
+    - TC-TYPE-004
+    - TC-TYPE-005
+    - TC-TYPE-006
+    - TC-TYPE-007
+    - TC-TYPE-008
+    - TC-TYPE-009
+    - TC-TYPE-010
+    - TC-TYPE-011
+    questions: [FEAT-GAME-TYPEIT/Q1, FEAT-GAME-SETTINGS/Q3]
+  objective: Every string case of BR-TYPE-001..004 is reproduced by a pure checker with the collator behind a port.
+  scope:
+    in:
+    - Input guards
+    - NBSP and trim
+    - separator split and piece matching
+    - cleaning steps in order
+    - English loan folding
+    - language branches with the case flag read for the checking language
+    - collator port
+    out:
+    - Collator equivalence tables (WBS-RND-DOM-016)
+    - Wrong-answer colouring (WBS-RND-DOM-017)
+    - Storing the case flag (WBS-STUDY-DATA-001)
+  deliverables: [apps/web/src/features/study/domain/type-it-answer-checker.ts with table-driven unit tests]
+  files:
+  - apps/web/src/features/study/domain/type-it-answer-checker.ts
+  - apps/web/src/features/study/domain/type-it-answer-checker.test.ts
+  contracts:
+  - isCorrect(expected, typed, checkingLanguage, sourceLanguage, caseFlagOf, separators, collator) - caseFlagOf is read for
+    the checking language on every call
+  reuse:
+  - 'TypeScript RegExp with unicode: true for the Unicode punctuation class (verify in a test that it matches the Java \p{P}
+    class of the original)'
+  depends_on: [WBS-LANG-DOM-001, WBS-RND-DOM-001]
+  soft_depends_on: []
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance:
+  - '"to (be) late" cleans to "tolate"; "a, b" equals "a b"; "house; home" accepts "home" alone'
+  - German "Haus" typed "haus" is rejected with the default flag and accepted with the flag off
+  - The checker never applies Unicode normalisation, case folding or accent folding not listed in BR-TYPE-003/004
+  - Language branches key on catalogue language ids passed as plain values (RoundLanguagePair), with no import of apps/web/src/features/languages
+  test_scenarios:
+  - {kind: positive, scenario: 'TC-TYPE-007 - expected "house, home", typed "home ; house" is correct.'}
+  - {kind: negative, scenario: TC-TYPE-002 - a field of only spaces is wrong without a comparison.}
+  - kind: edge
+    scenario: TC-TYPE-009 - Russian with case flag on still equates the short-i and yo pairs.
+  status: PARTIAL
+  decisions:
+  - ref: FEAT-GAME-TYPEIT/Q1
+    blocking: false
+    note: All options read the flag of the checking language; the store side (which language the settings dialog writes) is
+      WBS-STUDY-DATA-001 and the settings dialog.
+  - ref: FEAT-GAME-SETTINGS/Q3
+    blocking: false
+    note: Same question seen from the settings packet; the checker contract does not change.
+  notes: "Accepted deviation from the ARP (owner decision MDEC-028, 2026-11-07): StudyBloom behaviour is kept. See docs/product/business-rules.md section 8."
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/study/domain/fill-answer.ts
+    note: cleaning, separator subset, German case-sensitive
+  - kind: test
+    ref: apps/web/src/features/study/domain/fill-answer.test.ts
+    note: brackets/punctuation, subsets, German Hund
+- id: WBS-RND-DOM-016
+  package: WBS-RND-DOM-P06
+  title: TypeIt collation equivalence (Hebrew, Arabic, Vietnamese, Turkish, Russian, fallback)
+  description: The original compares with the platform collator (ICU on Android) at PRIMARY (Hebrew, Arabic), SECONDARY (Vietnamese)
+    and TERTIARY (Turkish, Russian with canonical decomposition, every other language as a fallback) strength; the equivalence
+    tables are library behaviour that only a device run reveals (BR-TYPE-005, TC-TYPE-049). Implement the collator port of
+    WBS-RND-DOM-015 per the owner's choice for TypeIt Q3 - NFC plus a documented accent policy, a platform collator through
+    a plugin, or recorded device vectors - and test it against the reference table. Library-first, to be verified - the intl
+    package ships no collator; ICU4X TypeScript bindings and a platform-channel adapter over java.text.Collator are candidates;
+    any new package is a package.json change the owner approves.
+  workstream: DOMAIN
+  features: [FEAT-GAME-TYPEIT]
+  trace:
+    usecases: [UC-TYPE-CHECK]
+    rules: [BR-TYPE-004, BR-TYPE-005]
+    tests: [TC-TYPE-049]
+    questions: [FEAT-GAME-TYPEIT/Q3]
+    specs: [apk/lexilize/reconstruction/coverage/core-residual-review.yaml]
+  objective: The collator port accepts exactly what the owner-approved acceptance table says for every language branch.
+  scope:
+    in:
+    - Collator port implementation for the chosen option
+    - Reference table of TC-TYPE-049 stored as test data
+    - Documented deviation when the option is not exact parity
+    out:
+    - Any comparison step of BR-TYPE-002/003 (WBS-RND-DOM-015)
+    - Collecting the device vectors (WBS-RND-QA-007)
+  deliverables:
+  - apps/web/src/features/study/domain/type-it-collation.ts with the reference-vector test
+  - A decision note in the PR naming the chosen option and its deviations
+  files:
+  - apps/web/src/features/study/domain/type-it-collation.ts
+  - apps/web/src/features/study/domain/type-it-collation.test.ts
+  depends_on: [WBS-RND-DOM-015, WBS-FND-COM-013]
+  soft_depends_on: [WBS-RND-QA-007]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: M
+  acceptance:
+  - Every row of the TC-TYPE-049 table passes, or the PR records the owner-approved deviation for that row
+  - No silent approximation (RES-CORE-PLAT-TYPE-COLLATION - no NFC, case-fold or accent replacement without reference data
+    or an approved decision)
+  test_scenarios:
+  - kind: positive
+    scenario: Vietnamese "ma" vs "má" is rejected at SECONDARY strength (tone marks count) and "MÃ" vs "mã" is accepted.
+  - kind: negative
+    scenario: An accent policy not in the approved table makes the reference test fail.
+  - {kind: edge, scenario: A string with a zero-width character follows the recorded device result.}
+  status: NOT_STARTED
+  decisions:
+  - ref: FEAT-GAME-TYPEIT/Q3
+    blocking: true
+    note: Choose A (NFC + fixed accent policy, documented deviation), B (platform collator plugin, package.json change) or
+      C (device reference vectors as acceptance data). The residual review gates the evaluator batch on reference data or
+      an approved decision.
+  notes: 'Option B adds a dependency and possibly a DATA adapter task (platform channel); it is added to the plan once the
+    owner rules. MDEC-011 (2026-11-01) answers FEAT-GAME-TYPEIT/Q3: Intl.Collator collation and String.prototype.normalize
+    normalisation after the gate WBS-FND-COM-013; a failed check goes back to the owner.'
+- id: WBS-RND-DOM-017
+  package: WBS-RND-DOM-P06
+  title: TypeIt wrong-answer difference
+  description: After a wrong Check the translation card shows the raw typed text coloured, a line break and the stored correct
+    text. With several typed pieces each unmatched piece is coloured and the pieces are rejoined with the separators found
+    plus one space; with one piece the longest prefix that still compares equal stays uncoloured and the rest is coloured.
+    Implement this as a pure function returning text spans with a matched or unmatched mark (the colour comes from the theme
+    in the widget).
+  workstream: DOMAIN
+  features: [FEAT-GAME-TYPEIT]
+  trace:
+    usecases: [UC-TYPE-WRONG-DISPLAY]
+    rules: [BR-TYPE-009]
+    tests: [TC-TYPE-013, TC-TYPE-014]
+  objective: The wrong-answer display spans of every BR-TYPE-009 case are produced by a tested pure function.
+  scope:
+    in: [Multi-piece rebuild with separators, single-piece common prefix, raw untrimmed typed text]
+    out: [Colours and the shake animation (WBS-RND-UI-014)]
+  deliverables: [apps/web/src/features/study/domain/type-it-answer-diff.ts with unit tests]
+  files:
+  - apps/web/src/features/study/domain/type-it-answer-diff.ts
+  - apps/web/src/features/study/domain/type-it-answer-diff.test.ts
+  depends_on: [WBS-RND-DOM-015]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: S
+  acceptance: ['"house;home" typed against "house" is rebuilt as "house; home" with "home" marked unmatched']
+  test_scenarios:
+  - kind: positive
+    scenario: TC-TYPE-013 - single piece "hous" against "house"; "hous" is unmatched only from the first differing comparison
+      step.
+  - {kind: negative, scenario: A fully matching piece in a multi-piece answer is never marked.}
+  - {kind: edge, scenario: 'TC-TYPE-014 - typed text with trailing spaces is shown raw, not trimmed.'}
+  status: NOT_STARTED
+- id: WBS-RND-DOM-018
+  package: WBS-RND-DOM-P07
+  title: TypeIt card state machine, outcomes and advance
+  description: 'Implement SM-TYPE-CARD and the TypeIt reducer: waited (field, Help, Check), a wrong Check stays waited during
+    the 440 ms shake and then enters wrong_answer (Right, Try again, translation card with the difference, speech); Help enters
+    surrender (answer shown, speech, only Try again; nothing written by Help itself); Try again from wrong_answer emits typed-finally-wrong
+    and keeps the same card; Try again from surrender emits surrendered, records the give-up card so it is asked again at
+    once; Right (after its hint, WBS-RND-UI-015) emits typed after the Right button and moves next at once without speech;
+    a right Check emits typed first try and advances through the speech wait, whose callbacks act only in waited; forget (all
+    four hosts, on the translation card, so only after Help or a wrong answer) removes the card from the queue and moves next;
+    refresh after an edit drops a surrender, keeps wrong_answer; settings OK re-applies the word card visualization. The per-host
+    write differences (Learn counts no wrong typed answer, modes do; only the Learn surrender counts a day answer) are carried
+    by the answer causes for the WBS-STUDY strategies.'
+  workstream: DOMAIN
+  features: [FEAT-GAME-TYPEIT]
+  trace:
+    usecases:
+    - UC-TYPE-ROUND
+    - UC-TYPE-CHECK
+    - UC-TYPE-TRY-AGAIN
+    - UC-TYPE-RIGHT-BUTTON
+    - UC-TYPE-SHOW
+    - UC-TYPE-FORGET
+    rules:
+    - BR-TYPE-010
+    - BR-TYPE-011
+    - BR-TYPE-012
+    - BR-TYPE-013
+    - BR-TYPE-015
+    - BR-TYPE-016
+    - BR-TYPE-017
+    - BR-TYPE-018
+    - BR-TYPE-019
+    - BR-TYPE-020
+    - BR-TYPE-028
+    - BR-SRS-018
+    tests:
+    - TC-TYPE-015
+    - TC-TYPE-016
+    - TC-TYPE-018
+    - TC-TYPE-019
+    - TC-TYPE-020
+    - TC-TYPE-021
+    - TC-TYPE-022
+    - TC-TYPE-023
+    - TC-TYPE-024
+    - TC-TYPE-027
+    - TC-TYPE-028
+    - TC-TYPE-030
+    - TC-TYPE-031
+    - TC-TYPE-032
+    - TC-TYPE-033
+    - TC-TYPE-035
+    - TC-TYPE-036
+    - TC-TYPE-037
+    - TC-TYPE-039
+    - TC-TYPE-040
+    - TC-TYPE-050
+    - TC-TYPE-051
+  objective: The TypeIt reducer reproduces every transition and emitted cause of SM-TYPE-CARD for the four hosts.
+  scope:
+    in:
+    - States waited
+    - surrender
+    - wrong_answer and their visible actions
+    - shake end as an event
+    - answer causes per path
+    - give-up re-ask
+    - Right without speech
+    - speech-wait advance only in waited
+    - forget and queue removal
+    - edit and settings refresh
+    - empty eligible set handled by the host
+    out:
+    - Races during the shake and the speech wait and resume after stop (WBS-RND-DOM-019)
+    - Keyboard behaviour (WBS-RND-DOM-020)
+    - Right-button hint dialog (WBS-RND-UI-015)
+  deliverables: [apps/web/src/features/study/domain/type-it-round.ts with unit tests]
+  files:
+  - apps/web/src/features/study/domain/type-it-round.ts
+  - apps/web/src/features/study/domain/type-it-round.test.ts
+  depends_on: [WBS-RND-DOM-015, WBS-RND-DOM-017, WBS-RND-DOM-003, WBS-RND-DOM-002, WBS-RND-DOM-004]
+  soft_depends_on: [WBS-RND-DOM-016]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: L
+  acceptance:
+  - Each path emits the cause listed in BR-TYPE-017/018 and nothing on a wrong Check before Try again
+  - A surrendered card is asked again immediately and the counter does not move
+  - Speech callbacks never advance outside waited
+  test_scenarios:
+  - kind: positive
+    scenario: TC-TYPE-018 - wrong Check, shake end, Try again; one typed-finally-wrong cause, same card in waited, card queued.
+  - {kind: negative, scenario: TC-TYPE-027 - Help writes nothing until Try again.}
+  - kind: edge
+    scenario: TC-TYPE-031 - forget on a queued card removes it from the queue and moves next; the pass ends when it was the
+      last card.
+  status: PARTIAL
+  notes: 'The reducer takes the Check outcome (TypeItCheck from checkTypeItAnswer) rather than the typed text, and emits the
+    same answer cause in every host; Learn''s not counting a finally wrong answer is the study strategy''s (BR-TYPE-017).
+    Progress 2026-11-04 (checked at 7c7d52cd): Fill phases and outcome table tested; give-up is counted wrong, not re-asked
+    at once; no Right/keyboard states, no speech-wait guard.'
+  evidence:
+  - {kind: file, ref: apps/web/src/features/study/domain/fill-answer.ts, note: fillOutcome table}
+  - {kind: file, ref: apps/web/src/features/study/components/fill-game.tsx, note: Fill card phases}
+  - {kind: test, ref: apps/web/src/features/study/domain/fill-answer.test.ts, note: fillOutcome table}
+  - kind: test
+    ref: apps/web/src/features/study/components/games.test.tsx
+    note: FillGame wrong/retry/I was right/revealed
+- id: WBS-RND-DOM-019
+  package: WBS-RND-DOM-P07
+  title: TypeIt input guard and resume policy
+  description: 'The original has no lock between a Check and the end of the shake or between a right answer and the end of
+    its speech: a second Check counts a second answer, Help during the shake is overwritten, Help during the speech wait lets
+    a later Try again count a wrong answer (TypeIt Q4). TypeIt also has no resume hook, so a right answer waiting for speech
+    is never continued after the screen stops (TypeIt Q7). Implement the guard and the resume behaviour the owner rules, as
+    a policy applied in front of the TypeIt reducer.'
+  workstream: DOMAIN
+  features: [FEAT-GAME-TYPEIT]
+  trace:
+    usecases: [UC-TYPE-CHECK, UC-TYPE-SHOW, UC-TYPE-WRONG-DISPLAY]
+    rules: [BR-TYPE-014, BR-TYPE-019]
+    tests: [TC-TYPE-017, TC-TYPE-029, TC-TYPE-034, TC-TYPE-035]
+    questions: [FEAT-GAME-TYPEIT/Q4, FEAT-GAME-TYPEIT/Q7, FEAT-GAME-LEARN-SEQUENCE/Q3]
+  objective: Check and Help during the shake and the speech wait, and a return to the screen during a wait, behave as the
+    owner rules.
+  scope:
+    in:
+    - Accept or ignore Check and Help during the shake
+    - accept or ignore them during the speech wait
+    - continue or not a pending advance on screen resume
+    out: [Normal transitions (WBS-RND-DOM-018)]
+  deliverables: [apps/web/src/features/study/domain/type-it-input-guard.ts with unit tests]
+  files:
+  - apps/web/src/features/study/domain/type-it-input-guard.ts
+  - apps/web/src/features/study/domain/type-it-input-guard.test.ts
+  depends_on: [WBS-RND-DOM-018]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: S
+  acceptance: ['TC-TYPE-017, TC-TYPE-034 and TC-TYPE-035 pass with the ruled option named in the test']
+  test_scenarios:
+  - kind: positive
+    scenario: Option B for Q4 - Check pressed again during the shake is ignored; one wrong_answer follows.
+  - kind: negative
+    scenario: Option B for Q4 - Help during the speech wait after a right answer is ignored; no wrong answer is counted later.
+  - kind: edge
+    scenario: Option B for Q7 - screen stopped during the speech wait and resumed; the round advances once.
+  status: NOT_STARTED
+  decisions:
+  - ref: FEAT-GAME-TYPEIT/Q4
+    blocking: true
+    note: Reproduce the races (A) or ignore Check and Help while the shake or the speech wait run (B).
+  - ref: FEAT-GAME-TYPEIT/Q7
+    blocking: true
+    note: Reproduce the missing resume (A) or continue the pending move on resume like GuessIt, PairIt and RecallIt (B).
+  - ref: FEAT-GAME-LEARN-SEQUENCE/Q3
+    blocking: false
+    note: Same resume question seen from the Learn sequence; answered together with TypeIt Q7.
+- id: WBS-RND-DOM-020
+  package: WBS-RND-DOM-P07
+  title: TypeIt keyboard choice rule
+  description: The stored keyboard type (system by default; unknown values read as the in-app keyboard) and the two languages
+    of the round decide which keyboard the answer field uses - the in-app keyboard only when both languages have a Lexilize
+    layout (19 languages). Implement the rule as a pure function; its existence depends on whether the in-app keyboard is
+    rebuilt at all (TypeIt Q5, option B maps the stored in-app value to the system keyboard).
+  workstream: DOMAIN
+  features: [FEAT-GAME-TYPEIT]
+  trace:
+    usecases: [UC-TYPE-KEYBOARD-CHOICE]
+    rules: [BR-TYPE-021, BR-GSCR-007]
+    tests: [TC-TYPE-042, TC-TYPE-047]
+    questions: [FEAT-GAME-TYPEIT/Q5, FEAT-GAME-TYPEIT/Q2]
+  objective: The keyboard used for a round is decided by one tested function consistent with the owner's Q5 ruling.
+  scope:
+    in: [Stored value mapping, supported-language set, decision per language pair]
+    out: [Layouts and key semantics (WBS-RND-DOM-021), Showing or hiding the keyboard (WBS-RND-UI-017)]
+  deliverables: [apps/web/src/features/study/domain/type-it-keyboard-choice.ts with unit tests]
+  files:
+  - apps/web/src/features/study/domain/type-it-keyboard-choice.ts
+  - apps/web/src/features/study/domain/type-it-keyboard-choice.test.ts
+  depends_on: [WBS-RND-DOM-001, WBS-LANG-DOM-001]
+  soft_depends_on: []
+  parallel: {eligible: true}
+  priority: P3
+  complexity: XS
+  acceptance:
+  - Stored in-app with pair (ENG, JPN) chooses the system keyboard; stored in-app with (ENG, GER) chooses the in-app keyboard
+    (option A)
+  - Under option B every stored value chooses the system keyboard
+  test_scenarios:
+  - {kind: positive, scenario: TC-TYPE-042 - stored system keyboard always gives the system keyboard.}
+  - kind: negative
+    scenario: An unknown stored string reads as the in-app keyboard (option A) and falls back to system for an unsupported
+      pair.
+  - kind: edge
+    scenario: TC-TYPE-047 - both languages supported but on the same layout; the switch only rebuilds.
+  status: NOT_STARTED
+  decisions:
+  - ref: FEAT-GAME-TYPEIT/Q5
+    blocking: true
+    note: Rebuild the in-app keyboard (A) or system keyboard only (B). The system-keyboard path of the round proceeds without
+      this task.
+- id: WBS-RND-DOM-021
+  package: WBS-RND-DOM-P07
+  title: Lexilize keyboard layout model and key semantics
+  description: Only if the owner keeps the in-app keyboard (TypeIt Q5 option A). Model a layout (4 rows of keys "main|extra"
+    with popup characters, shift, backspace, layout switch, space, widths) and the key semantics - tap emits the main label,
+    long press emits the extra symbol or opens a popup, shift is one-shot, layout switch swaps current and second layout -
+    and the field edits they produce (insert at caret or replace a selection, backspace one character, ignore other codes,
+    no normalisation).
+  workstream: DOMAIN
+  features: [FEAT-GAME-TYPEIT]
+  trace:
+    usecases: [UC-TYPE-KEY]
+    rules: [BR-TYPE-023, BR-TYPE-024, BR-TYPE-025]
+    tests: [TC-TYPE-045, TC-TYPE-046, TC-TYPE-048]
+    questions: [FEAT-GAME-TYPEIT/Q5]
+  objective: Key presses on any layout produce the same text edits as the ARP, tested without a widget.
+  scope:
+    in:
+    - Layout and key value types
+    - tap
+    - long press and popup selection
+    - one-shot shift
+    - layout switch
+    - text edits on a field value
+    out: [Layout data (WBS-RND-DATA-002), The keyboard widget (WBS-RND-UI-018)]
+  deliverables: [apps/web/src/features/study/domain/lexilize-keyboard-layout.ts with unit tests]
+  files:
+  - apps/web/src/features/study/domain/lexilize-keyboard-layout.ts
+  - apps/web/src/features/study/domain/lexilize-keyboard-layout.test.ts
+  depends_on: [WBS-RND-DOM-020]
+  parallel: {eligible: true}
+  priority: P3
+  complexity: M
+  acceptance:
+  - Shift resets after any forwarded action; backspace with a selection deletes it
+  - A long press on a key with popup characters and no extra symbol released without moving emits nothing
+  test_scenarios:
+  - kind: positive
+    scenario: TC-TYPE-045 - tap "e" emits "e"; shift then "e" emits "E" and shift resets.
+  - {kind: negative, scenario: 'A code other than shift, backspace or layout switch is ignored.'}
+  - kind: edge
+    scenario: TC-TYPE-048 - typing while the field is hidden in surrender edits the hidden value, cleared at the next round.
+  status: NOT_STARTED
+  decisions:
+  - ref: FEAT-GAME-TYPEIT/Q5
+    blocking: true
+    note: Exists only under option A; DEFERRED with a note if the owner chooses B.
+- id: WBS-RND-DATA-001
+  package: WBS-RND-DATA-P01
+  title: TypeIt Right-button hint flag in device preferences
+  description: The TypeIt Right-button hint (RIGHT_BUTTON_IN_TYPE_IT_GAME_HINT) is the one one-time hint that only a round
+    kind reads and writes - set when its never-show checkbox is ticked, on either dialog button. Add a small repository interface
+    in domain and a shared-preferences implementation in data with a named key, plus its hook. The other study hints are owned
+    by WBS-STUDY's study hint flags (at writing time WBS-STUDY-DATA-003) - the forget-button explanation shared by ReviewIt,
+    GuessIt, RecallIt and TypeIt and the RecallIt first-time hint (BR-GSES-026) - and the Lexilize keyboard message flag by
+    the game settings screen (BR-GSCR-009); rounds read them through WBS-STUDY and never duplicate those keys.
+  workstream: DATA
+  features: [FEAT-GAME-TYPEIT]
+  trace:
+    usecases: [UC-TYPE-RIGHT-HINT]
+    rules: [BR-TYPE-015]
+    tests: [TC-TYPE-025, TC-TYPE-026]
+  objective: The Right-button hint flag reads and persists through a tested repository; a cold start keeps it.
+  scope:
+    in: [Right-button hint flag, default false, immediate persistence]
+    out:
+    - Hint dialog (WBS-RND-UI-015)
+    - Forget-button explanation
+    - RecallIt first-time hint and keyboard message flags (WBS-STUDY)
+  deliverables:
+  - apps/web/src/features/study/domain/round-hint-repository.ts (interface)
+  - apps/web/src/features/study/data/round-hint-preferences-repository.ts and its hook
+  - Repository tests with an in-memory device preferences
+  files:
+  - apps/web/src/features/study/domain/round-hint-repository.ts
+  - apps/web/src/features/study/data/round-hint-preferences-repository.ts
+  - apps/web/src/features/study/hooks/use-round-hint-repository.ts
+  - apps/web/src/features/study/data/round-hint-preferences-repository.test.ts
+  reuse: [apps/web/src/shared/lib/device-id.ts, device preferences (installed)]
+  depends_on: []
+  parallel: {eligible: true, note: Independent of every other task.}
+  priority: P2
+  complexity: XS
+  acceptance:
+  - The flag defaults to false and is true after being set, across a hook container rebuild
+  - The key is per device, not synced (data model - other preferences stay device preferences)
+  - No key duplicates a study hint flag of WBS-STUDY
+  test_scenarios:
+  - kind: positive
+    scenario: Setting the Right-button hint flag then reading it in a new container returns true.
+  - kind: negative
+    scenario: TC-TYPE-026 - Cancel on the Right hint without the checkbox leaves the flag false.
+  - {kind: edge, scenario: 'A preferences read failure surfaces as an AppError, not a silent default.'}
+  status: NOT_STARTED
+- id: WBS-RND-DATA-002
+  package: WBS-RND-DATA-P01
+  title: Bundled Lexilize keyboard layouts
+  description: Only if the owner keeps the in-app keyboard (TypeIt Q5 option A). Ship the nine layouts of BR-TYPE-025 (layout_0,
+    13, 17, 25, 32, 38, 44, 45, scandinavian) and the language-to-layout map as a bundled JSON asset, loaded and parsed into
+    the domain layout model once.
+  workstream: DATA
+  features: [FEAT-GAME-TYPEIT]
+  trace:
+    usecases: [UC-TYPE-KEY]
+    rules: [BR-TYPE-025]
+    tests: [TC-TYPE-047]
+    questions: [FEAT-GAME-TYPEIT/Q5]
+  objective: Every Lexilize layout and the 19-language map load from one asset into the layout model, tested key by key.
+  scope:
+    in: [JSON asset with rows, keys, widths and popups, loader and its hook, language map]
+    out: [Key behaviour (WBS-RND-DOM-021), Keyboard widget (WBS-RND-UI-018)]
+  deliverables: [apps/web/src/features/study/data/lexilize-keyboard-layouts.json, Loader with tests]
+  files:
+  - apps/web/src/features/study/data/lexilize-keyboard-layouts.json
+  - apps/web/src/features/study/domain/lexilize-keyboard-layout-repository.ts
+  - apps/web/src/features/study/data/lexilize-keyboard-layout-asset-repository.ts
+  - apps/web/src/features/study/data/lexilize-keyboard-layout-asset-repository.test.ts
+  touches: [apps/web/package.json]
+  depends_on: [WBS-RND-DOM-021]
+  parallel: {eligible: true}
+  priority: P3
+  complexity: S
+  acceptance:
+  - The layout_0 first row reads q|1 w|2 e|3 with popups as BR-TYPE-025 lists
+  - Each of the 19 languages resolves to its layout
+  test_scenarios:
+  - {kind: positive, scenario: GER resolves to layout_0 and RUS to layout_32.}
+  - {kind: negative, scenario: JPN resolves to no layout.}
+  - {kind: edge, scenario: 'NOR, SWE, DAN and ISL share the scandinavian layout instance.'}
+  status: NOT_STARTED
+  decisions:
+  - {ref: FEAT-GAME-TYPEIT/Q5, blocking: true, note: Exists only under option A.}
+- id: WBS-RND-INT-001
+  package: WBS-RND-INT-P01
+  title: Bind round controllers to the session host port
+  description: Provide the RoundHostPort every round controller uses, adapting the session controller of WBS-STUDY-UI-001
+    - the answer event goes into the session's mode strategy (which calls the answer engine WBS-SRS-DOM-002 and the progress
+    and statistics writers), forget goes to the forgotten-word handler, before-show updates the session counters and learning-status
+    block, pass ended goes to the Learn ladder or the start-again / all-done dialogs. The hook is scoped to the running session
+    so a new set or a new session gives a fresh round.
+  workstream: INTEGRATION
+  features: [FEAT-GAME-REVIEWIT, FEAT-GAME-PAIRIT, FEAT-GAME-GUESSIT, FEAT-GAME-RECALLIT, FEAT-GAME-TYPEIT]
+  trace:
+    rules: [BR-GUES-011, BR-PAIR-012, BR-REVW-004, BR-REVW-005, BR-GSES-034, BR-SRS-064]
+    tests: [TC-GUES-021, TC-PAIR-020, TC-PAIR-021]
+    questions: [FEAT-SRS-BOX-ANSWER/Q1]
+  objective: Round controllers reach the session only through one hook, and an answer event reaches the mode strategy exactly
+    once.
+  scope:
+    in:
+    - useRoundHost adapting the session controller
+    - session-scoped lifetime
+    - forwarding of answer
+    - forget
+    - progress and pass end
+    out:
+    - Mode strategies and dialogs (WBS-STUDY)
+    - Writes (WBS-SRS-DATA-002
+    - WBS-STAT-DATA-001)
+    - Speech (WBS-RND-INT-002)
+  deliverables:
+  - apps/web/src/features/study/hooks/use-round-host.ts
+  - Hook tests (the test wrapper.test with a fake session) under apps/web/src/features/study/hooks/, written in this task
+  files: [apps/web/src/features/study/hooks/use-round-host.ts]
+  depends_on: [WBS-RND-DOM-001, WBS-STUDY-UI-001]
+  soft_depends_on: [WBS-SRS-DOM-002]
+  parallel: {eligible: false, note: Every round controller depends on it.}
+  priority: P0
+  complexity: S
+  acceptance:
+  - One answer event from a fake round produces one strategy call; disposing the session disposes the port
+  - The hook is auto-dispose and not keepAlive
+  test_scenarios:
+  - kind: positive
+    scenario: A GuessIt answer event reaches the fake Repeat strategy with wasAdded passed through unchanged.
+  - kind: negative
+    scenario: An event after the session was disposed is dropped (the mounted check) and nothing is written.
+  - kind: edge
+    scenario: Pass ended in Learn asks the session for the next rung; in Simple it opens the start-again dialog.
+  status: DEFERRED
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: DEFERRED, date: '2026-11-07', ref: MDEC-014}
+  notes: "Closed as not applicable (owner decision MDEC-014, 2026-11-07): features keep importing each other directly; no ports, bindings or controller/state layer is built. Earlier note: none"
+- id: WBS-RND-INT-002
+  package: WBS-RND-INT-P01
+  title: Bind round speech requests and callbacks to the TTS adapter
+  description: Rounds request speech (answer advance, ReviewIt selection, card speaker buttons) and react to its outcome.
+    Provide the binding from a round speech request to the TTS adapter (WBS-AUDIO-DATA-001) with the say-word-automatically
+    mute applied to automatic requests only, and route speech done, skipped, muted, language not supported and the screen-resumed
+    event (app lifecycle back to resumed after a stop) into the active round's speech wait. Stopping the screen stops speech;
+    a callback for a round that is gone is dropped. Per the MDEC-009 pattern the study side declares the RoundSpeechPort hook
+    (no import of apps/web/src/features/audio) and apps/web/src/app overrides it with an adapter over the speech feature's
+    TTS adapter.
+  workstream: INTEGRATION
+  features: [FEAT-GAME-REVIEWIT, FEAT-GAME-PAIRIT, FEAT-GAME-GUESSIT, FEAT-GAME-RECALLIT, FEAT-GAME-TYPEIT]
+  trace:
+    rules: [BR-TTSE-034, BR-GUES-010, BR-PAIR-011, BR-RCLL-007, BR-TYPE-019, BR-REVW-008, BR-CACT-006]
+    tests: [TC-REVW-005, TC-GUES-019, TC-PAIR-019, TC-RCLL-018, TC-TYPE-033]
+  objective: Every round speaks through one hook and its speech wait receives each engine callback once, never for a disposed
+    round.
+  scope:
+    in:
+    - useRoundSpeech
+    - automatic versus button requests
+    - callback routing
+    - lifecycle resume event
+    - stop on screen stop
+    out: [The TTS engine and voices (WBS-AUDIO), AutoPlay speech chain (FEAT-GAME-AUTOPLAY)]
+  deliverables:
+  - apps/web/src/features/study/hooks/use-round-speech.ts
+  - Hook tests with a fake TTS adapter under apps/web/src/features/study/hooks/, written in this task
+  files:
+  - apps/web/src/features/study/hooks/use-round-speech.ts
+  - apps/web/src/app/study/round-speech-port-binding.ts
+  depends_on: [WBS-RND-DOM-001, WBS-AUDIO-DOM-001, WBS-AUDIO-DATA-001, WBS-STUDY-DATA-001, WBS-STUDY-DATA-002]
+  soft_depends_on: []
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance:
+  - A muted automatic request reports muted synchronously; a button request ignores the mute
+  - A callback arriving after the round controller was disposed changes nothing
+  test_scenarios:
+  - {kind: positive, scenario: Speech done after a right GuessIt answer advances the round once.}
+  - kind: negative
+    scenario: TC-REVW-005 - unsupported learning language in Learn ReviewIt falls back to the checking word, and nothing waits.
+  - kind: edge
+    scenario: Screen stopped during IS_STARTED then resumed; the screen-resumed event reaches the round (its policy decides).
+  status: NOT_STARTED
+  decisions:
+  - ref: MDEC-004
+    blocking: false
+    note: The TTS package is decided for WBS-AUDIO-DATA-001; this binding codes against the adapter interface.
+  - ref: MDEC-009
+    blocking: false
+    note: Port in the study domain, binding in apps/web/src/app; the shape follows the owner's ruling on the cross-feature
+      pattern.
+- id: WBS-RND-INT-003
+  package: WBS-RND-INT-P01
+  title: Route word-edit and settings refresh events to the active round
+  description: The session emits two refresh events while a round is on screen - a word edit saved from a round card (FEAT-WORD-EDIT-IN-GAME)
+    and the game settings dialog closed with OK or Cancel (pause and resume). Route them to the active round controller so
+    each kind applies its own refresh - ReviewIt re-selects the current card, GuessIt re-binds the same options, PairIt follows
+    its refresh policy, RecallIt re-renders and re-reads only the word card visualization (countdown untouched), TypeIt drops
+    a surrender and keeps wrong_answer - and pause and resume reach the RecallIt countdown.
+  workstream: INTEGRATION
+  features: [FEAT-GAME-REVIEWIT, FEAT-GAME-PAIRIT, FEAT-GAME-GUESSIT, FEAT-GAME-RECALLIT, FEAT-GAME-TYPEIT]
+  trace:
+    usecases: [UC-REVW-REFRESH, UC-PAIR-REFRESH, UC-RCLL-REFRESH]
+    rules: [BR-REVW-010, BR-GUES-017, BR-PAIR-016, BR-RCLL-017, BR-TYPE-028, BR-CACT-005]
+    tests:
+    - TC-REVW-006
+    - TC-REVW-020
+    - TC-GUES-008
+    - TC-PAIR-024
+    - TC-RCLL-029
+    - TC-RCLL-030
+    - TC-TYPE-040
+    - TC-TYPE-051
+  objective: A saved edit or a settings OK on the session reaches the active round once and each kind refreshes as its rules
+    say.
+  scope:
+    in:
+    - useRoundRefresh listening to the session events
+    - dispatch to the active kind
+    - pause and resume forwarding
+    out:
+    - The edit dialog (WBS-CARD)
+    - the settings dialog (WBS-STUDY)
+    - the per-kind refresh logic (domain tasks)
+  deliverables:
+  - apps/web/src/features/study/hooks/use-round-refresh.ts
+  - Hook tests under apps/web/src/features/study/hooks/, written in this task
+  files: [apps/web/src/features/study/hooks/use-round-refresh.ts]
+  depends_on: [WBS-STUDY-UI-001]
+  soft_depends_on: [WBS-CARD-UI-001]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: S
+  acceptance:
+  - Each kind receives the edit event exactly once and no answer event is emitted by a refresh
+  - Settings Cancel only resumes
+  test_scenarios:
+  - kind: positive
+    scenario: TC-RCLL-029 - settings OK during a RecallIt round re-applies the word card visualization; the countdown keeps
+      its value.
+  - {kind: negative, scenario: A refresh event while no round is active is ignored.}
+  - kind: edge
+    scenario: TC-REVW-006 - an edit saved on the current Learn ReviewIt card counts that card (re-selection) without moving
+      the pager.
+  status: NOT_STARTED
+- id: WBS-RND-UI-001
+  package: WBS-RND-UI-P01
+  title: Round switcher inside the session host
+  description: The session host (WBS-STUDY-UI-001) shows one round at a time and changes it on a Learn rung change. Build
+    the feature widget that maps the active round kind of the session to its round widget, keyed by kind and set generation
+    so a new rung, a start-again or a new set always starts a fresh round controller, with a cross-fade under the user's motion
+    preference and a loading slot while the set is being built.
+  workstream: UI
+  features: [FEAT-GAME-REVIEWIT, FEAT-GAME-PAIRIT, FEAT-GAME-GUESSIT, FEAT-GAME-RECALLIT, FEAT-GAME-TYPEIT]
+  trace:
+    usecases: [UC-REVW-OPEN, UC-PAIR-ROUND, UC-GUES-ROUND, UC-RCLL-ROUND, UC-TYPE-ROUND]
+    rules: [BR-REVW-014, BR-TYPE-028]
+  objective: The session host body shows the round widget of the active kind and never reuses a stale round controller.
+  scope:
+    in:
+    - Kind to widget mapping for the five kinds
+    - fresh key per rung and set
+    - motion-aware transition
+    - loading slot
+    out: [Toolbar, progress bar, menus and end dialogs (WBS-STUDY-UI-001)]
+  deliverables:
+  - apps/web/src/features/study/components/round-switcher.tsx
+  - Widget test switching ReviewIt to PairIt to GuessIt with a fake session
+  files:
+  - apps/web/src/features/study/components/round-switcher.tsx
+  - apps/web/src/features/study/components/round-switcher.test.tsx
+  reuse: [AnimatedSwitcher (toolchain), AsyncView]
+  depends_on: [WBS-RND-DOM-001, WBS-STUDY-UI-001]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: S
+  acceptance:
+  - Changing the rung disposes the previous round controller (verified with tester.container)
+  - Reduced motion shows no transition animation
+  test_scenarios:
+  - kind: positive
+    scenario: Learn ReviewIt terminator ends the rung; the switcher shows PairIt with a fresh controller.
+  - kind: negative
+    scenario: A start-again with the same kind still creates a new controller (no stale wrong queue).
+  - kind: edge
+    scenario: Back pressed during the transition leaves the screen without an exception (async result after the screen is
+      gone).
+  status: NOT_STARTED
+- id: WBS-RND-UI-002
+  package: WBS-RND-UI-P01
+  title: Round card face widget
+  description: ReviewIt pages, the GuessIt question card, both RecallIt cards and both TypeIt cards show one card side the
+    same way. Build the feature widget that renders a side - gender-coloured text when the setting is on, the gender text,
+    transcription and sample when present, the per-language font modifier - with the optional edit pencil (opens the in-game
+    edit through the host) and the speaker (SpeakButton, visibility from WBS-RND-DOM-005), inside the SbFlashcardView face
+    where the kind uses a flashcard. The image slot is the boundary of the deferred FEAT-WORD-IMAGE and shows nothing until
+    images exist. Strings and semantics labels from message catalogue.
+  workstream: UI
+  features: [FEAT-GAME-REVIEWIT, FEAT-GAME-GUESSIT, FEAT-GAME-RECALLIT, FEAT-GAME-TYPEIT]
+  trace:
+    rules:
+    - BR-GUES-015
+    - BR-GUES-016
+    - BR-RCLL-015
+    - BR-RCLL-016
+    - BR-REVW-001
+    - BR-REVW-013
+    - BR-TYPE-027
+    - BR-CACT-006
+    tests: [TC-GUES-009, TC-RCLL-031, TC-TYPE-041]
+    deferred_boundary: [FEAT-WORD-IMAGE]
+  objective: One tested card-face widget renders every round card side in light and dark at 360px.
+  scope:
+    in:
+    - Side text with gender colour and gender text
+    - transcription
+    - sample
+    - font modifier
+    - edit pencil and speaker actions as callbacks
+    - semantics labels
+    - long text wrapping
+    out: [Images (FEAT-WORD-IMAGE deferred), The edit dialog (WBS-CARD), Speaking (WBS-RND-INT-002)]
+  deliverables:
+  - apps/web/src/features/study/components/round-card-face.tsx
+  - Widget tests and visual references (light, dark, long sample at 360x800)
+  - message ids for the pencil and speaker semantics labels (EN, VI)
+  files:
+  - apps/web/src/features/study/components/round-card-face.tsx
+  - apps/web/src/features/study/components/round-card-face.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [SbFlashcardView, SpeakButton, lucide icons, context.theme colors and typography, spacing tokens]
+  depends_on: [WBS-RND-DOM-005, WBS-FND-COM-005, WBS-CARD-DOM-001]
+  soft_depends_on: [WBS-FND-COM-007]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance:
+  - Renders RoundCardView (study domain); the in-game edit is a host callback, never an import of apps/web/src/features/cards
+  - No hardcoded colour, text style or dimension; gender colours come from the theme
+  - Speaker and pencil have 48px targets and screen-reader labels
+  - Visual references of light and dark at 360x800 pass on the reference rendering environment
+  test_scenarios:
+  - {kind: positive, scenario: 'A side with gender, transcription and sample renders all three rows.'}
+  - {kind: negative, scenario: Speaker visibility false hides the speaker and keeps the layout stable.}
+  - {kind: edge, scenario: A 200-character sample wraps without overflow at 360px.}
+  status: PARTIAL
+  evidence:
+  - {kind: file, ref: "apps/web/src/features/study/components/study-mode-frame.tsx", note: "implementation (renamed from study-game-layout.tsx in PR 197)"}
+  - {kind: doc, ref: docs/implementation/wbs/audit-gaps.md, note: "Audit 2026-11-06: StudyGameLayout and SbFlashcardView render a card face with lang/dir and an optional speak button from tokens; no gender colours, no pencil/in-game edit entry, no 48px target assertion."}
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: PARTIAL, date: '2026-11-06', ref: "audit 17da4c1f"}
+  notes: 'The SbFlashcardView wrap is the host''s: each round places the face inside its own card. The speaker shows when
+    the host passes onSpeak (WBS-RND-DOM-005 decides it); the pencil when the host passes onEdit.'
+- id: WBS-RND-UI-003
+  package: WBS-RND-UI-P01
+  title: Forget-word button with its first-time hint
+  description: 'Simple ReviewIt, Repeat, Check and Simple GuessIt and RecallIt, and TypeIt in all hosts show an "I forgot
+    this word" button (never in PairIt, Learn GuessIt, Learn RecallIt, Learn ReviewIt or AutoPlay). Build one feature widget
+    for it: visible per the host and kind rule given by the round state; the first press opens the one-time info message (showMxNoticeDialog)
+    whose OK sets the hint flag and then forgets; later presses forget at once; the press calls the round controller''s forget,
+    which is not an answer.'
+  workstream: UI
+  features: [FEAT-GAME-REVIEWIT, FEAT-GAME-GUESSIT, FEAT-GAME-RECALLIT, FEAT-GAME-TYPEIT]
+  trace:
+    usecases: [UC-REVW-SIMPLE-FORGET, UC-GUES-FORGET, UC-RCLL-FORGET, UC-TYPE-FORGET]
+    rules: [BR-REVW-009, BR-GUES-012, BR-GUES-013, BR-RCLL-012, BR-TYPE-020, BR-SRS-018]
+    tests:
+    - TC-REVW-012
+    - TC-REVW-022
+    - TC-GUES-023
+    - TC-GUES-024
+    - TC-GUES-025
+    - TC-RCLL-025
+    - TC-RCLL-026
+    - TC-TYPE-030
+    questions: [FEAT-GAME-GUESSIT/Q2]
+  objective: The forget button behaves the same in every kind that shows it, with its hint shown exactly once per device.
+  scope:
+    in:
+    - Visibility per host and kind
+    - first-press hint dialog
+    - flag write on OK
+    - forget callback
+    - message strings EN and VI
+    - semantics label
+    out:
+    - The forget effect on the card (WBS-SRS-DOM-002 through the session)
+    - The forget-explanation flag storage (WBS-STUDY study hint flags)
+  deliverables:
+  - apps/web/src/features/study/components/round-forget-button.tsx
+  - Widget tests (first press, later press, dialog dismissed) and visual references of the button and the hint in light and
+    dark
+  files:
+  - apps/web/src/features/study/components/round-forget-button.tsx
+  - apps/web/src/features/study/components/round-forget-button.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse:
+  - Button
+  - showMxNoticeDialog (WBS-FND-COM-004)
+  - study_hint_repository_provider of WBS-STUDY (forget-button explanation flag)
+  depends_on: [WBS-FND-COM-004, WBS-RND-DOM-001, WBS-STUDY-DATA-003]
+  soft_depends_on: [WBS-STUDY-DATA-001]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: S
+  acceptance:
+  - The hint appears on the first press only; its OK both sets the flag and forgets
+  - A second tap while the dialog is open does not forget twice
+  test_scenarios:
+  - {kind: positive, scenario: 'TC-GUES-023 - first press shows the message, OK forgets and moves next.'}
+  - {kind: negative, scenario: TC-GUES-024 - Learn GuessIt shows no forget button.}
+  - {kind: edge, scenario: Dialog dismissed by Back does not set the flag and does not forget.}
+  status: NOT_STARTED
+  notes: 'Visibility is the round''s showsForget (ReviewItPager, RecallItRound, TypeItRound, PairItRound), which the domain
+    tests cover per host and kind (TC-GUES-024 among them); each round view places this widget when its UI task lands (WBS-RND-UI-*).
+    The hint text is StudyBloom''s: the ARP records the flag (SHOW_FORGET_WORD_BUTTON_MESSAGE), not its wording. The forget-button
+    explanation flag lives in WBS-STUDY''s study hint flags (WBS-STUDY-DATA-003 at writing time, not an anchor id); the coordinator
+    should make it a hard dependency of this task.'
+  decisions:
+  - ref: FEAT-GAME-GUESSIT/Q2
+    blocking: false
+    note: Action ownership only; one widget serves every kind whatever the registry decides.
+- id: WBS-RND-UI-004
+  package: WBS-RND-UI-P02
+  title: ReviewIt round controller and state
+  description: The hook-based ReviewItRoundController holds the immutable ReviewItRoundState (pages, current page, swipe enabled,
+    forget visible, host kind) built from the pager model, forwards page changes from the widget with their direction, emits
+    the review events through the host port, requests speech on selection, applies the refresh events and exposes nextSlide
+    / hasNextSlide for AutoPlay and the Player. After every await it checks the mounted check.
+  workstream: UI
+  features: [FEAT-GAME-REVIEWIT]
+  trace:
+    usecases: [UC-REVW-OPEN, UC-REVW-LEARN-PAGE, UC-REVW-SIMPLE-PAGE, UC-REVW-AUTOPLAY-PAGE, UC-REVW-REFRESH]
+    rules: [BR-REVW-002, BR-REVW-003, BR-REVW-006, BR-REVW-008, BR-REVW-010, BR-REVW-012]
+    tests: [TC-REVW-007, TC-REVW-014, TC-REVW-018]
+    questions: [FEAT-GAME-REVIEWIT/Q2]
+  objective: The ReviewIt controller turns page changes into the pager model's events and is tested with the test wrapper.test
+    for each host.
+  scope:
+    in:
+    - Controller and state
+    - initial position on the resume index
+    - page change forwarding
+    - speech on selection
+    - refresh handling
+    - slide API for AutoPlay and the Player
+    out: [The pager widget (WBS-RND-UI-005), AutoPlay timers (WBS-AUDIO)]
+  deliverables:
+  - apps/web/src/features/study/hooks/use-review-it-round-controller.ts
+  - apps/web/src/features/study/hooks/use-review-it-round-controller.ts
+  - Controller tests per host (Learn, Simple, AutoPlay)
+  files:
+  - apps/web/src/features/study/hooks/use-review-it-round-controller.ts
+  - apps/web/src/features/study/hooks/use-review-it-round-controller.test.ts
+  reuse: [React codegen, Freezed only if the state needs copyWith]
+  depends_on: [WBS-RND-DOM-006, WBS-RND-INT-002]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance:
+  - Learn - opening at index 2 reports card 2 once (no double selection) and speaks it once
+  - AutoPlay - nextSlide on the terminator loops to card 0
+  - pnpm build leaves no diff
+  test_scenarios:
+  - {kind: positive, scenario: TC-REVW-007 - Simple resumed at card 3 opens on card 3 with counter 4/S.}
+  - kind: negative
+    scenario: A page change after the session was disposed emits nothing (the mounted check).
+  - kind: edge
+    scenario: TC-REVW-014 - AutoPlay rejects user page changes (swipe disabled) but accepts nextSlide.
+  status: DEFERRED
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: DEFERRED, date: '2026-11-07', ref: MDEC-014}
+  notes: "Closed as not applicable (owner decision MDEC-014, 2026-11-07): features keep importing each other directly; no ports, bindings or controller/state layer is built. Earlier note: none"
+- id: WBS-RND-UI-005
+  package: WBS-RND-UI-P02
+  title: ReviewIt pager widget
+  description: Build the ReviewIt round widget - a PageView of card pages (two faces per page, the checking side on top, the
+    source side below, swapped for the IMAGE visualization) and a final terminator page with a short message catalogue caption;
+    swipe enabled in Learn and Simple, disabled in AutoPlay and the Player; the edit pencil and speakers on every card except
+    AutoPlay; the forget button on the source-side card in Simple only; page semantics for screen readers (card n of S) and
+    keyboard-accessible previous / next actions. Visual references of each state in light and dark at 360x800.
+  workstream: UI
+  features: [FEAT-GAME-REVIEWIT]
+  trace:
+    usecases: [UC-REVW-OPEN, UC-REVW-AUTOPLAY-PAGE]
+    rules: [BR-REVW-001, BR-REVW-011, BR-REVW-012, BR-REVW-013]
+    tests: [TC-REVW-004, TC-REVW-015, TC-REVW-019, TC-REVW-023]
+  objective: The ReviewIt pager renders every host variant and page state, with visual references and an design audit.
+  scope:
+    in:
+    - PageView pages and terminator
+    - swipe on or off
+    - card buttons per host
+    - IMAGE swap of the two faces
+    - semantics and keyboard paging
+    - message strings EN and VI
+    - visual references
+    out: [The zoom-out page transform of the original (a plain page slide unless design.md asks otherwise)]
+  deliverables:
+  - apps/web/src/features/study/components/review-it-round.tsx
+  - Widget tests and visual references - Learn card, Simple card with forget, AutoPlay card, terminator, IMAGE swap, light
+    and dark
+  files:
+  - apps/web/src/features/study/components/review-it-round.tsx
+  - apps/web/src/features/study/components/review-it-round.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [PageView (toolchain), SbFlashcardView, round_card_face_widget, round_forget_button_widget]
+  depends_on: [WBS-RND-UI-002, WBS-RND-UI-003]
+  soft_depends_on: [WBS-FND-COM-007]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance:
+  - Every state of the ReviewIt States table (card, terminator, Simple with forget, AutoPlay without buttons) has a visual
+    reference
+  - A swipe in AutoPlay does not move the pager
+  - design critique and one audit of the changed states against design.md
+  test_scenarios:
+  - kind: positive
+    scenario: TC-REVW-019 - Learn card shows pencil and speaker; tapping the speaker requests button speech for that card.
+  - {kind: negative, scenario: 'AutoPlay card shows no pencil, speaker or forget button.'}
+  - kind: edge
+    scenario: TC-REVW-004 - a set of one card shows that card and the terminator; swiping past it ends the rung.
+  status: PARTIAL
+  subtasks:
+  - id: WBS-RND-UI-005.1
+    title: Card page and terminator page visual references (light, dark, 360x800)
+    acceptance: [Visual references pass on the reference rendering environment]
+  - id: WBS-RND-UI-005.2
+    title: Host variants (Simple forget, AutoPlay no buttons) and IMAGE swap visual references
+    acceptance: [Visual references pass on the reference rendering environment]
+  notes: >-
+    Progress 2026-11-04 (checked at 7c7d52cd): Single-card review with flip and Next only; no pager, swipe, Simple/AutoPlay variants, visual references or design audit.
+    2026-11-08: Review always shows both faces; compact centred desktop Next, mobile Next visually hidden with assistive access, downward wheel and left swipe navigation. Wheel cooldown survives keyed cards and scrolling long meanings is preserved. Tests: review-gestures.test.tsx and e2e/review-gestures.spec.ts.
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/study/components/review-game.tsx
+    note: flip card, Next, arrow key
+  - kind: test
+    ref: apps/web/src/features/study/components/games.test.tsx
+    note: ReviewGame flips and moves on
+
+- id: WBS-RND-UI-006
+  package: WBS-RND-UI-P03
+  title: PairIt round controller and state
+  description: The hook-based PairItRoundController holds the immutable PairItRoundState (two columns of up to five tiles
+    with card, side text and tile state idle / selected / correct / wrong / hidden, the lock, the counters) over the PairIt
+    reducer; it runs the 700 ms unlock with the injected clock (a Timer cancelled on dispose), forwards answer events, speaks
+    a match and advances on the speech wait, and applies the refresh policy.
+  workstream: UI
+  features: [FEAT-GAME-PAIRIT]
+  trace:
+    usecases: [UC-PAIR-SELECT, UC-PAIR-ADVANCE]
+    rules: [BR-PAIR-008, BR-PAIR-009, BR-PAIR-011, BR-PAIR-014]
+    tests: [TC-PAIR-009, TC-PAIR-011, TC-PAIR-018, TC-PAIR-022]
+  objective: The PairIt controller drives the reducer with real timers safely disposed and is tested for every tile transition.
+  scope:
+    in:
+    - Controller and state
+    - tap forwarding
+    - unlock timer
+    - speech advance
+    - counters to the host
+    - refresh policy hook
+    out: [The board widget (WBS-RND-UI-007)]
+  deliverables:
+  - apps/web/src/features/study/hooks/use-pair-it-round-controller.ts
+  - apps/web/src/features/study/hooks/use-pair-it-round-controller.ts
+  - Controller tests
+  files:
+  - apps/web/src/features/study/hooks/use-pair-it-round-controller.ts
+  - apps/web/src/features/study/hooks/use-pair-it-round-controller.test.ts
+  depends_on: [WBS-RND-DOM-008, WBS-RND-INT-002]
+  soft_depends_on: [WBS-RND-DOM-009]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance:
+  - The unlock timer is cancelled on dispose and never touches state after it
+  - Counters reported to the host equal BR-PAIR-014 after every evaluation
+  test_scenarios:
+  - kind: positive
+    scenario: TC-PAIR-018 - a match with speech on waits for speech done, then hides the pair.
+  - {kind: negative, scenario: TC-PAIR-011 - a tap during the speech wait is ignored.}
+  - {kind: edge, scenario: Controller disposed during the 700 ms lock; the timer fires nothing.}
+  status: DEFERRED
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: DEFERRED, date: '2026-11-07', ref: MDEC-014}
+  notes: "Closed as not applicable (owner decision MDEC-014, 2026-11-07): features keep importing each other directly; no ports, bindings or controller/state layer is built. Earlier note: none"
+- id: WBS-RND-UI-007
+  package: WBS-RND-UI-P03
+  title: PairIt board widget
+  description: Build the PairIt round widget - two columns of up to five AnswerOption tiles (idle, selected, correct, wrong,
+    locked), empty and matched-hidden slots keeping their space, the gender text appended to a tile label, no pencil or speaker;
+    screen-reader labels state the column and the tile state; the layout fits five rows of long labels at 360px without overflow.
+    Visual references of idle, one selected, pair correct, pair wrong (locked), partly matched block and a block of fewer
+    than five, in light and dark.
+  workstream: UI
+  features: [FEAT-GAME-PAIRIT]
+  trace:
+    usecases: [UC-PAIR-ROUND, UC-PAIR-SELECT]
+    rules: [BR-PAIR-010, BR-PAIR-013, BR-PAIR-015]
+    tests: [TC-PAIR-007, TC-PAIR-026, TC-PAIR-029]
+  objective: The PairIt board renders every tile state of the States table with visual references and passes an design audit.
+  scope:
+    in:
+    - Two-column layout
+    - tile states via AnswerOption
+    - hidden slots
+    - semantics
+    - message strings EN and VI
+    - visual references
+    out: [Tile pictures (FEAT-WORD-IMAGE deferred)]
+  deliverables:
+  - apps/web/src/features/study/components/pair-it-round.tsx
+  - Widget tests and visual references of the six states listed, light and dark, 360x800
+  files:
+  - apps/web/src/features/study/components/pair-it-round.tsx
+  - apps/web/src/features/study/components/pair-it-round.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [AnswerOption (WBS-FND-COM-005), spacing tokens]
+  depends_on: [WBS-FND-COM-005]
+  soft_depends_on: [WBS-FND-COM-007]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance:
+  - A tap on a locked tile does nothing (AnswerOption locked)
+  - Hidden matched tiles keep the grid stable
+  - design critique and one audit of the changed states against design.md
+  test_scenarios:
+  - {kind: positive, scenario: TC-PAIR-007 - tapping a selected tile unselects it.}
+  - kind: negative
+    scenario: TC-PAIR-029 - no forget button, pencil or speaker appears on the PairIt board.
+  - {kind: edge, scenario: Five rows of 40-character labels fit at 360x800 without overflow.}
+  status: PARTIAL
+  subtasks:
+  - id: WBS-RND-UI-007.1
+    title: Visual references idle, one selected, pair correct
+    acceptance: [Light and dark visual references pass]
+  - id: WBS-RND-UI-007.2
+    title: Visual references pair wrong (locked), partly matched, short block
+    acceptance: [Light and dark visual references pass]
+  notes: >-
+    Locked and matched tiles do nothing and layout order stays stable. 2026-11-08: five equal-height rows fit the learning viewport; long meanings truncate with ellipsis while retaining full accessible text/title. e2e/match-layout.spec.ts verifies equal heights, minimum touch targets, viewport fit at 360x640, no horizontal overflow, truncation and correct pair selection. Still missing: deselect test and the full set of light/dark visual references.
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/study/components/match-game.tsx
+    note: two-column tile board with five equal rows and truncated labels
+  - kind: test
+    ref: apps/web/src/features/study/components/games.test.tsx
+    note: MatchGame locked tiles disabled, order stable
+  - {kind: test, ref: apps/web/e2e/ui-kit.spec.ts, note: keyboard play incl. Match}
+  - {kind: test, ref: apps/web/e2e/match-layout.spec.ts, note: Five equal rows, viewport fit and long-label truncation.}
+- id: WBS-RND-UI-008
+  package: WBS-RND-UI-P04
+  title: GuessIt round controller and state
+  description: The hook-based GuessItRoundController holds the immutable GuessItRoundState (question card, up to five options
+    with state idle / correct / wrong, lock, forget visibility) over the GuessIt reducer; it runs the 700 ms unlock timer
+    (cancelled on dispose and on round change), forwards the answer event, advances through the speech wait, handles forget
+    and refresh, and reports counters to the host.
+  workstream: UI
+  features: [FEAT-GAME-GUESSIT]
+  trace:
+    usecases: [UC-GUES-ANSWER, UC-GUES-ADVANCE]
+    rules: [BR-GUES-009, BR-GUES-010, BR-GUES-014]
+    tests: [TC-GUES-012, TC-GUES-017, TC-GUES-026]
+  objective: The GuessIt controller drives the reducer safely across timers, speech and refresh and is tested per host.
+  scope:
+    in: [Controller and state, tap forwarding, unlock timer, speech advance, forget, refresh, counters]
+    out: [Widget (WBS-RND-UI-009)]
+  deliverables:
+  - apps/web/src/features/study/hooks/use-guess-it-round-controller.ts
+  - apps/web/src/features/study/hooks/use-guess-it-round-controller.ts
+  - Controller tests
+  files:
+  - apps/web/src/features/study/hooks/use-guess-it-round-controller.ts
+  - apps/web/src/features/study/hooks/use-guess-it-round-controller.test.ts
+  depends_on: [WBS-RND-DOM-011, WBS-RND-INT-002]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance:
+  - The old round's unlock timer never resets a button of the next round (the original's stale runnable is not reproduced)
+  - Controller tests cover Learn, Repeat, Check and Simple hosts
+  test_scenarios:
+  - kind: positive
+    scenario: TC-GUES-017 - a right tap with speech on advances only after speech done.
+  - kind: negative
+    scenario: TC-GUES-026 - the unlock of a wrong tap fires after a forget moved to the next round and changes nothing there.
+  - kind: edge
+    scenario: Back pressed during the speech wait disposes the controller; the later speech-done is dropped.
+  status: DEFERRED
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: DEFERRED, date: '2026-11-07', ref: MDEC-014}
+  notes: "Closed as not applicable (owner decision MDEC-014, 2026-11-07): features keep importing each other directly; no ports, bindings or controller/state layer is built. Earlier note: none"
+- id: WBS-RND-UI-009
+  package: WBS-RND-UI-P04
+  title: GuessIt question and options widget
+  description: Build the GuessIt round widget - the question card (round card face, pencil, speaker) above a list of up to
+    five AnswerOption options (label = gender-coloured side text plus gender text; no transcription or sample), unused slots
+    empty, a wrong option shown wrong and all options locked during the lock and the speech wait, the forget button in Repeat,
+    Check and Simple; screen-reader state labels (Correct, Wrong) from message catalogue. Visual references of waiting, right,
+    wrong-locked, speech-wait locked, a one-option set and Learn without forget, in light and dark at 360x800.
+  workstream: UI
+  features: [FEAT-GAME-GUESSIT]
+  trace:
+    usecases: [UC-GUES-ROUND, UC-GUES-ANSWER]
+    rules: [BR-GUES-015, BR-GUES-016, BR-GUES-018]
+    tests: [TC-GUES-009, TC-GUES-010, TC-GUES-027]
+    questions: [FEAT-GAME-GUESSIT/Q1]
+  objective: The GuessIt widget renders every state of its States table with visual references and passes an design audit.
+  scope:
+    in:
+    - Question card
+    - option list
+    - locked rendering
+    - forget button placement
+    - semantics
+    - message strings EN and VI
+    - visual references
+    out: [Option generation and evaluation (domain tasks)]
+  deliverables:
+  - apps/web/src/features/study/components/guess-it-round.tsx
+  - Widget tests and visual references of the six states listed
+  files:
+  - apps/web/src/features/study/components/guess-it-round.tsx
+  - apps/web/src/features/study/components/guess-it-round.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [AnswerOption, round_card_face_widget, round_forget_button_widget]
+  depends_on: [WBS-RND-UI-002, WBS-RND-UI-003, WBS-FND-COM-005]
+  soft_depends_on: [WBS-FND-COM-007]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance:
+  - The result never rests on colour alone (icon and semantics label on right and wrong)
+  - Long option labels wrap at 360px; five options and the forget button fit without overflow or scroll the list
+  - design critique and one audit of the changed states against design.md
+  test_scenarios:
+  - kind: positive
+    scenario: TC-GUES-010 - question card shows the speaker only on the non-native side per BR-GUES-016.
+  - kind: negative
+    scenario: TC-GUES-027 - a tap on a locked option (ruled option B) is not forwarded.
+  - {kind: edge, scenario: A set of one card shows one option and four empty slots without layout jump.}
+  status: PARTIAL
+  decisions:
+  - ref: FEAT-GAME-GUESSIT/Q1
+    blocking: false
+    note: The widget forwards taps as AnswerOption allows; the evaluation policy lives in WBS-RND-DOM-011.
+  subtasks:
+  - id: WBS-RND-UI-009.1
+    title: Visual references waiting, right, wrong-locked (light, dark)
+    acceptance: [Visual references pass on the reference rendering environment]
+  - id: WBS-RND-UI-009.2
+    title: Visual references speech-wait locked, one option, Learn without forget (light, dark)
+    acceptance: [Visual references pass on the reference rendering environment]
+  notes: 'Progress 2026-11-04 (checked at 7c7d52cd): Result shown by icon and status text (not colour only), number keys tested;
+    no forget button, no 360px overflow check, no design audit.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/study/components/guess-game.tsx
+    note: icons plus status text on right/wrong
+  - kind: test
+    ref: apps/web/src/features/study/components/games.test.tsx
+    note: GuessGame status text, locked options
+- id: WBS-RND-UI-010
+  package: WBS-RND-UI-P05
+  title: RecallIt round controller, state and countdown ticker
+  description: The hook-based RecallItRoundController holds the immutable RecallItRoundState (card state, countdown seconds,
+    buttons enabled, reveal pending, forget visible) over the RecallIt reducer and countdown; a periodic ticker reads the
+    monotonic countdown and moves to forgot on expiry; app lifecycle does not pause it (DEC-0001), host dialogs pause and
+    resume it through the session; reveal end and answer buttons go to the reducer; speech and refresh as for the other kinds.
+    Timers are cancelled on dispose.
+  workstream: UI
+  features: [FEAT-GAME-RECALLIT]
+  trace:
+    usecases: [UC-RCLL-SHOW, UC-RCLL-TIMEOUT, UC-RCLL-ANSWER, UC-RCLL-REFRESH]
+    rules: [BR-RCLL-004, BR-RCLL-007, BR-RCLL-013, BR-SRS-061]
+    tests: [TC-RCLL-007, TC-RCLL-015, TC-RCLL-020]
+    specs: [apk/lexilize/reconstruction/decisions/DEC-0001-recallit-timer-background.md]
+  objective: The RecallIt controller runs the countdown, reveal and answers without leaking timers and is tested with fake
+    time.
+  scope:
+    in:
+    - Controller and state
+    - ticker over the countdown
+    - lifecycle behaviour per DEC-0001
+    - dialog pause and resume
+    - reveal and answer forwarding
+    - speech advance
+    - refresh
+    out: [Widget and animations (WBS-RND-UI-011), First-time hint (WBS-RND-UI-012)]
+  deliverables:
+  - apps/web/src/features/study/hooks/use-recall-it-round-controller.ts
+  - apps/web/src/features/study/hooks/use-recall-it-round-controller.ts
+  - Controller tests with fake async
+  files:
+  - apps/web/src/features/study/hooks/use-recall-it-round-controller.ts
+  - apps/web/src/features/study/hooks/use-recall-it-round-controller.test.ts
+  depends_on: [WBS-RND-DOM-012, WBS-RND-DOM-013, WBS-RND-INT-002]
+  soft_depends_on: [WBS-RND-DOM-014]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance: [A simulated background longer than the limit returns in forgot, No timer survives dispose]
+  test_scenarios:
+  - kind: positive
+    scenario: Countdown at 10 s ticks to 0 in fake time and the state becomes forgot with only Next enabled.
+  - kind: negative
+    scenario: TC-RCLL-015 - answer buttons are disabled during the speech wait and a tap does nothing.
+  - kind: edge
+    scenario: Settings dialog opened at 6 s and closed after 20 s; countdown resumes at 4 s (pause in waited).
+  status: DEFERRED
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: DEFERRED, date: '2026-11-07', ref: MDEC-014}
+  notes: "Closed as not applicable (owner decision MDEC-014, 2026-11-07): features keep importing each other directly; no ports, bindings or controller/state layer is built. Earlier note: none"
+- id: WBS-RND-UI-011
+  package: WBS-RND-UI-P05
+  title: RecallIt round widget - blurred translation, reveal and answer buttons
+  description: Build the RecallIt round widget - word card on top (round card face with pencil and speaker), translation card
+    below covered by a blurred fixed-length placeholder (never a blur of the real text, so the length does not leak), the
+    Show button with the countdown in waited, a 500 ms reveal from blur to text after Show or expiry (instant under reduced
+    motion), then Recalled and Forgot (recalled) or a single Next (forgot) with the forget button in the translation panel
+    for Repeat, Check and Simple; buttons disabled during the speech wait. Visual references of waited, recalled, forgot,
+    speech-wait disabled and Learn without forget, light and dark, 360x800.
+  workstream: UI
+  features: [FEAT-GAME-RECALLIT]
+  trace:
+    usecases: [UC-RCLL-SHOW, UC-RCLL-REVEAL, UC-RCLL-ANSWER]
+    rules: [BR-RCLL-002, BR-RCLL-005, BR-RCLL-016]
+    tests: [TC-RCLL-005, TC-RCLL-006, TC-RCLL-031]
+  objective: The RecallIt widget renders the three card states and the reveal accessibly, with visual references and an design
+    audit.
+  scope:
+    in:
+    - Card layout
+    - blurred placeholder
+    - reveal animation
+    - countdown label
+    - answer buttons per state
+    - forget placement
+    - semantics (countdown announced politely
+    - hidden translation not read)
+    - message strings EN and VI
+    - visual references
+    out: [Pictures on the word card (FEAT-WORD-IMAGE deferred)]
+  deliverables:
+  - apps/web/src/features/study/components/recall-it-round.tsx
+  - Widget tests and visual references of the five states listed
+  files:
+  - apps/web/src/features/study/components/recall-it-round.tsx
+  - apps/web/src/features/study/components/recall-it-round.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [ImageFiltered blur (toolchain), Button, round_card_face_widget, round_forget_button_widget]
+  depends_on: [WBS-RND-UI-002, WBS-RND-UI-003]
+  soft_depends_on: [WBS-FND-COM-007]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance:
+  - The placeholder has the same size for every card; screen readers never read the hidden translation
+  - Reduced motion reveals without animation
+  - design critique and one audit of the changed states against design.md
+  test_scenarios:
+  - kind: positive
+    scenario: TC-RCLL-006 - Show reveals the translation and shows Recalled and Forgot.
+  - kind: negative
+    scenario: In waited the answer buttons are not in the semantics tree and cannot be tapped.
+  - kind: edge
+    scenario: Recalled tapped before the 500 ms reveal ends cancels the reveal and its speech.
+  status: PARTIAL
+  subtasks:
+  - id: WBS-RND-UI-011.1
+    title: Visual references waited, recalled, forgot (light, dark)
+    acceptance: [Visual references pass on the reference rendering environment]
+  - id: WBS-RND-UI-011.2
+    title: Visual references speech-wait disabled and Learn without forget (light, dark)
+    acceptance: [Visual references pass on the reference rendering environment]
+  notes: 'Progress 2026-11-04 (checked at 7c7d52cd): Hidden answer, reveal and grading buttons tested; no blurred placeholder,
+    reduced-motion handling, first-time hint, countdown pause or design audit.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/study/components/recall-game.tsx
+    note: hidden answer, reveal, remembered/forgot
+  - kind: test
+    ref: apps/web/src/features/study/components/games.test.tsx
+    note: RecallGame hides answer until revealed
+- id: WBS-RND-UI-012
+  package: WBS-RND-UI-P05
+  title: RecallIt first-time hint and countdown pause
+  description: RecallIt is the only kind that registers a first-time game hint with the session (help text per host - Learn,
+    Repeat and Check, Simple), shown once per installation in whichever host first runs RecallIt (dialog and flag owned by
+    the session, BR-GSES-026). In the original Learn host the first countdown keeps running under that dialog (RecallIt Q3).
+    Register the hint text per host with the session and apply the ruled pause behaviour to the countdown while the hint is
+    open.
+  workstream: UI
+  features: [FEAT-GAME-RECALLIT]
+  trace:
+    usecases: [UC-RCLL-HINT]
+    rules: [BR-RCLL-011, BR-RCLL-004, BR-GSES-026]
+    tests: [TC-RCLL-022, TC-RCLL-023, TC-RCLL-024]
+    questions: [FEAT-GAME-RECALLIT/Q3]
+  objective: The RecallIt first-time hint shows once per device with the right text per host and the countdown behaves as
+    the owner rules while it is open.
+  scope:
+    in:
+    - Hint text per host from message catalogue (EN
+    - VI)
+    - registration with the session hint mechanism
+    - countdown pause while the hint is open per the Q3 ruling
+    out: [Hint dialog widget and flag (WBS-STUDY-UI-001)]
+  deliverables:
+  - Hint registration in recall_it_round_controller via the session port, message ids
+  - Widget test of the first RecallIt round in Learn and in Repeat
+  files: [apps/web/src/features/study/components/recall-it-first-hint.test.tsx]
+  touches: [apps/web/src/features/study/hooks/use-recall-it-round-controller.ts, apps/web/src/l10n/messages.ts]
+  depends_on: [WBS-STUDY-UI-001]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: S
+  acceptance:
+  - The hint is shown at most once per device across hosts
+  - TC-RCLL-023 matches the Q3 ruling, named in the test
+  test_scenarios:
+  - kind: positive
+    scenario: TC-RCLL-022 - first RecallIt in Repeat shows the Repeat help text and pauses the countdown.
+  - {kind: negative, scenario: Second RecallIt session shows no hint.}
+  - kind: edge
+    scenario: TC-RCLL-023 option B - Learn first RecallIt with the hint open 12 s; the card is still waited at dismissal.
+  status: NOT_STARTED
+  decisions:
+  - ref: FEAT-GAME-RECALLIT/Q3
+    blocking: true
+    note: Reproduce the running countdown under the Learn hint (A) or pause the first countdown in every host (B, proposed).
+- id: WBS-RND-UI-013
+  package: WBS-RND-UI-P06
+  title: TypeIt round controller and state
+  description: The hook-based TypeItRoundController holds the immutable TypeItRoundState (card state waited / surrender /
+    wrong_answer, word and translation cards, wrong-answer spans, shake pending, visible actions, keyboard kind) over the
+    TypeIt reducer and its input guard; it evaluates Check with the round settings (case flag of the checking language, separators),
+    signals the shake to the widget and receives its end, forwards Help, Try again and Right (the latter after the hint flow),
+    handles forget, speech advance only in waited, refresh and the resume policy. The typed text stays in the widget's input
+    ref (ephemeral UI state) and is passed on Check.
+  workstream: UI
+  features: [FEAT-GAME-TYPEIT]
+  trace:
+    usecases: [UC-TYPE-ROUND, UC-TYPE-CHECK, UC-TYPE-TRY-AGAIN, UC-TYPE-SHOW, UC-TYPE-RIGHT-BUTTON]
+    rules: [BR-TYPE-001, BR-TYPE-010, BR-TYPE-012, BR-TYPE-019, BR-TYPE-028]
+    tests: [TC-TYPE-001, TC-TYPE-019, TC-TYPE-033, TC-TYPE-038]
+  objective: The TypeIt controller drives the reducer for all four hosts and is tested for every transition.
+  scope:
+    in:
+    - Controller and state
+    - Check with settings
+    - shake start and end events
+    - Help
+    - Try again
+    - Right forwarding
+    - forget
+    - speech advance
+    - refresh
+    - resume hook
+    out: [Widget, animations and keyboard (WBS-RND-UI-014, WBS-RND-UI-017)]
+  deliverables:
+  - apps/web/src/features/study/hooks/use-type-it-round-controller.ts
+  - apps/web/src/features/study/hooks/use-type-it-round-controller.ts
+  - Controller tests per host
+  files:
+  - apps/web/src/features/study/hooks/use-type-it-round-controller.ts
+  - apps/web/src/features/study/hooks/use-type-it-round-controller.test.ts
+  depends_on: [WBS-RND-DOM-018, WBS-RND-INT-002, WBS-STUDY-DATA-001, WBS-STUDY-DATA-002]
+  soft_depends_on: [WBS-RND-DOM-019, WBS-RND-DOM-016]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance:
+  - Check with an empty field does nothing; Check with spaces only is a wrong answer
+  - A setting change of the case flag applies to the next Check
+  test_scenarios:
+  - kind: positive
+    scenario: TC-TYPE-001 - Learn right Check emits typed first try and advances after speech done.
+  - kind: negative
+    scenario: TC-TYPE-019 - Learn wrong Check then Try again emits no answer for the day counters (cause typed finally wrong,
+      Learn strategy counts nothing).
+  - kind: edge
+    scenario: TC-TYPE-038 - the last card answered with a give-up is asked again before the pass ends.
+  status: DEFERRED
+  history:
+  - {status: NOT_STARTED, date: '2026-11-04', ref: baseline}
+  - {status: DEFERRED, date: '2026-11-07', ref: MDEC-014}
+  notes: "Closed as not applicable (owner decision MDEC-014, 2026-11-07): features keep importing each other directly; no ports, bindings or controller/state layer is built. Earlier note: none"
+- id: WBS-RND-UI-014
+  package: WBS-RND-UI-P06
+  title: TypeIt round widget - answer field, actions and wrong-answer display
+  description: Build the TypeIt round widget - word card (round card face), the answer field (Input, no suggestions, IME action
+    Done = Check, focus requested on every waited state), Help and Check in waited, Try again in surrender, Right and Try
+    again in wrong_answer (hidden actions keep their space), the translation card with the coloured wrong-answer spans (theme
+    destructive colour, never colour alone - also a semantics hint) or the answer in surrender, the forget button on the translation
+    card, the 440 ms shake of the field and the 750 ms colour fade after a wrong Check (instant under reduced motion), and
+    keyboard insets at 360px. Visual references of waited (keyboard open), wrong_answer, surrender, speech-wait in light and
+    dark.
+  workstream: UI
+  features: [FEAT-GAME-TYPEIT]
+  trace:
+    usecases: [UC-TYPE-CHECK, UC-TYPE-WRONG-DISPLAY, UC-TYPE-SHOW, UC-TYPE-RIGHT-BUTTON, UC-TYPE-TRY-AGAIN]
+    rules: [BR-TYPE-009, BR-TYPE-010, BR-TYPE-011, BR-TYPE-012, BR-TYPE-027]
+    tests: [TC-TYPE-013, TC-TYPE-015, TC-TYPE-027, TC-TYPE-041]
+    questions: [FEAT-GAME-TYPEIT/Q8]
+  objective: The TypeIt widget renders all card states with the keyboard open at 360px, with visual references and an design
+    audit.
+  scope:
+    in:
+    - Card layout
+    - answer field and Done action
+    - action buttons per state
+    - wrong-answer spans
+    - shake and colour animations
+    - forget placement
+    - insets and focus
+    - semantics
+    - message strings EN and VI
+    - visual references
+    out:
+    - In-app keyboard (WBS-RND-UI-018)
+    - Right hint dialog (WBS-RND-UI-015)
+    - Back with the keyboard (WBS-RND-UI-016)
+  deliverables:
+  - apps/web/src/features/study/components/type-it-round.tsx
+  - apps/web/src/features/study/components/type-it-answer-field.tsx
+  - Widget tests and visual references of the four states listed
+  files:
+  - apps/web/src/features/study/components/type-it-round.tsx
+  - apps/web/src/features/study/components/type-it-answer-field.tsx
+  - apps/web/src/features/study/components/type-it-round.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [Input, Button, AnimationController (toolchain), round_card_face_widget, round_forget_button_widget]
+  depends_on: [WBS-RND-UI-002, WBS-RND-UI-003]
+  soft_depends_on: [WBS-FND-COM-007]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: L
+  acceptance:
+  - Done on the keyboard and the Check button produce the same event
+  - With the keyboard open at 360x800 the field and the Check button stay visible
+  - design critique and one audit of the changed states against design.md
+  test_scenarios:
+  - kind: positive
+    scenario: TC-TYPE-015 - wrong Check shakes the field, then shows Right and Try again with the coloured difference.
+  - {kind: negative, scenario: Check while the field is empty does nothing visible.}
+  - kind: edge
+    scenario: A double tap on Check during the shake follows the input guard ruling (one wrong_answer under option B).
+  status: PARTIAL
+  decisions:
+  - ref: FEAT-GAME-TYPEIT/Q8
+    blocking: false
+    note: Action ownership (ACT-TYPE-001/002 versus ACT-SRS-001 covers) is registry-only; the widget is the same.
+  subtasks:
+  - id: WBS-RND-UI-014.1
+    title: Visual references waited with keyboard insets and wrong_answer (light, dark)
+    acceptance: [Visual references pass on the reference rendering environment]
+  - id: WBS-RND-UI-014.2
+    title: Visual references surrender and speech-wait (light, dark)
+    acceptance: [Visual references pass on the reference rendering environment]
+  notes: 'Progress 2026-11-04 (checked at 7c7d52cd): Field, Enter=Check, wrong-answer display and reveal tested; no Right-button
+    hint, keyboard choice, shake, coloured diff, keyboard-visible test or design audit.'
+  evidence:
+  - kind: file
+    ref: apps/web/src/features/study/components/fill-game.tsx
+    note: answer field, Check, wrong display, reveal
+  - kind: test
+    ref: apps/web/src/features/study/components/games.test.tsx
+    note: FillGame Enter and Check, wrong display
+- id: WBS-RND-UI-015
+  package: WBS-RND-UI-P06
+  title: TypeIt Right-button first-time hint dialog
+  description: Until its flag is set, pressing Right opens a non-cancellable hint (title Right answer, text explaining the
+    button accepts the answer as correct, a never-show checkbox, buttons Right answer and Cancel). Right answer sets the flag
+    when ticked and accepts the answer (without a state check); Cancel sets the flag when ticked and accepts nothing. Once
+    the flag is set Right accepts only in wrong_answer.
+  workstream: UI
+  features: [FEAT-GAME-TYPEIT]
+  trace:
+    usecases: [UC-TYPE-RIGHT-HINT, UC-TYPE-RIGHT-BUTTON]
+    rules: [BR-TYPE-015]
+    tests: [TC-TYPE-023, TC-TYPE-025, TC-TYPE-026]
+  objective: The Right hint dialog matches SCR-DLG-TYPEIT-RIGHT-HINT and its flag logic, with visual references in light and
+    dark.
+  scope:
+    in:
+    - Dialog content and buttons
+    - never-show checkbox
+    - flag writes
+    - accept or not
+    - Back and outside taps ignored
+    - message strings EN and VI
+    out: [The accept effect (WBS-RND-DOM-018)]
+  deliverables:
+  - apps/web/src/features/study/components/type-it-right-hint.tsx
+  - Widget tests and visual references (light, dark)
+  files:
+  - apps/web/src/features/study/components/type-it-right-hint.tsx
+  - apps/web/src/features/study/components/type-it-right-hint.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [Dialog (WBS-FND-COM-004), Checkbox, round_hint_repository_provider]
+  depends_on: [WBS-RND-UI-014, WBS-RND-DATA-001, WBS-FND-COM-004]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: S
+  acceptance:
+  - Back and an outside tap leave the dialog open
+  - The flag is written only when the checkbox is ticked
+  test_scenarios:
+  - kind: positive
+    scenario: TC-TYPE-025 - first Right press, tick, Right answer; the answer is accepted and the next press skips the dialog.
+  - kind: negative
+    scenario: TC-TYPE-026 - Cancel without the tick accepts nothing and the dialog shows again next time.
+  - {kind: edge, scenario: Right answer pressed twice quickly accepts once.}
+  status: NOT_STARTED
+- id: WBS-RND-UI-016
+  package: WBS-RND-UI-P06
+  title: TypeIt Back with the system keyboard visible
+  description: In the original, Back with the system keyboard open finishes the game screen with a cancelled result, skipping
+    the post-game prompts, instead of hiding the keyboard (TypeIt Q6, session Q5). Implement the ruled Back behaviour of the
+    TypeIt round with the session host's back handling.
+  workstream: UI
+  features: [FEAT-GAME-TYPEIT]
+  trace:
+    usecases: [UC-TYPE-KEYBOARD-CHOICE]
+    rules: [BR-TYPE-026]
+    tests: [TC-TYPE-044]
+    questions: [FEAT-GAME-TYPEIT/Q6, FEAT-GAME-SESSION/Q5]
+  objective: Back with the keyboard open behaves as the owner rules and is pinned by a component test.
+  scope:
+    in: [Back while the answer field has focus and the keyboard is shown, result reported to the session]
+    out: [Normal Back and Up of the session (WBS-STUDY-UI-001)]
+  deliverables: [Back handling in the TypeIt round widget with a component test]
+  files: [apps/web/src/features/study/components/type-it-back-key.test.tsx]
+  touches: [apps/web/src/features/study/components/type-it-answer-field.tsx]
+  reuse: [PopScope (toolchain)]
+  depends_on: [WBS-RND-UI-014, WBS-STUDY-UI-001]
+  parallel: {eligible: true}
+  priority: P3
+  complexity: XS
+  acceptance: [TC-TYPE-044 passes for the ruled option]
+  test_scenarios:
+  - kind: positive
+    scenario: Option B - Back with the keyboard open hides the keyboard; a second Back leaves the session normally.
+  - {kind: negative, scenario: Back with the keyboard closed is the session's normal Back.}
+  - kind: edge
+    scenario: Option A - Back with the keyboard open leaves with a cancelled result and no post-game prompts.
+  status: NOT_STARTED
+  decisions:
+  - {ref: FEAT-GAME-TYPEIT/Q6, blocking: true, note: Reproduce (A) or hide the keyboard first (B).}
+- id: WBS-RND-UI-017
+  package: WBS-RND-UI-P07
+  title: Keyboard choice in the TypeIt round
+  description: Apply the keyboard rule to the answer field - system keyboard requested on activation and on resume after a
+    dialog, or the in-app keyboard shown with the system keyboard suppressed - and the touch behaviour of the field (the original
+    hides the system keyboard on every touch when the stored type is the in-app keyboard but the pair has no layout, TypeIt
+    Q2).
+  workstream: UI
+  features: [FEAT-GAME-TYPEIT]
+  trace:
+    usecases: [UC-TYPE-KEYBOARD-CHOICE]
+    rules: [BR-TYPE-021, BR-TYPE-022]
+    tests: [TC-TYPE-042, TC-TYPE-043]
+    questions: [FEAT-GAME-TYPEIT/Q2, FEAT-GAME-TYPEIT/Q5]
+  objective: The answer field uses the keyboard the rule chooses and its touch behaviour follows the owner's Q2 ruling.
+  scope:
+    in:
+    - Show or suppress the system keyboard
+    - in-app keyboard slot
+    - re-request after dialogs
+    - field touch behaviour
+    out: [The in-app keyboard widget (WBS-RND-UI-018)]
+  deliverables: [Keyboard choice wiring in the answer field widget, component tests]
+  files: [apps/web/src/features/study/components/type-it-keyboard-choice.test.tsx]
+  touches: [apps/web/src/features/study/components/type-it-answer-field.tsx]
+  reuse: [TextField readOnly with keyboardType none for the in-app keyboard (toolchain, verify), focus ref]
+  depends_on: [WBS-RND-UI-014, WBS-RND-DOM-020]
+  parallel: {eligible: true}
+  priority: P3
+  complexity: S
+  acceptance: [TC-TYPE-042 and TC-TYPE-043 pass for the ruled options]
+  test_scenarios:
+  - kind: positive
+    scenario: Stored system keyboard - the system keyboard opens with the round and after a dialog closes.
+  - kind: negative
+    scenario: Option B for Q2 - stored in-app with (ENG, JPN); touching the field keeps the system keyboard usable.
+  - kind: edge
+    scenario: Option B for Q5 - the in-app value maps to the system keyboard and no in-app slot is built.
+  status: NOT_STARTED
+  decisions:
+  - ref: FEAT-GAME-TYPEIT/Q2
+    blocking: true
+    note: Reproduce the touch quirk (A) or test the effective keyboard on touch (B).
+  - ref: FEAT-GAME-TYPEIT/Q5
+    blocking: true
+    note: Scope of the in-app keyboard decides whether this task has an in-app branch.
+- id: WBS-RND-UI-018
+  package: WBS-RND-UI-P07
+  title: Lexilize in-app keyboard widget
+  description: Only if the owner keeps the in-app keyboard (TypeIt Q5 option A). Build the keyboard widget from the layout
+    model - four rows, key labels with the extra symbol, one-shot shift with its icon, long-press popup with a sliding highlight,
+    layout switch label, space and backspace - feeding the answer field's controller. Theme colours and dimensions only, 48px
+    keys where the row width allows, semantics labels per key.
+  workstream: UI
+  features: [FEAT-GAME-TYPEIT]
+  trace:
+    usecases: [UC-TYPE-KEY]
+    rules: [BR-TYPE-023, BR-TYPE-024, BR-TYPE-025]
+    tests: [TC-TYPE-045, TC-TYPE-046, TC-TYPE-047, TC-TYPE-048]
+    questions: [FEAT-GAME-TYPEIT/Q5]
+  objective: The in-app keyboard types every layout's characters into the answer field, with visual references per layout
+    family.
+  scope:
+    in:
+    - Keyboard widget
+    - popup overlay
+    - shift and layout switch
+    - key semantics
+    - visual references of layout_0 and layout_32 in light and dark
+    out: [Layout data (WBS-RND-DATA-002), key semantics logic (WBS-RND-DOM-021)]
+  deliverables: [apps/web/src/features/study/components/lexilize-keyboard.tsx, Widget tests and visual references]
+  files:
+  - apps/web/src/features/study/components/lexilize-keyboard.tsx
+  - apps/web/src/features/study/components/lexilize-keyboard.test.tsx
+  reuse: [OverlayPortal (toolchain) for the popup, lucide icons]
+  depends_on: [WBS-RND-UI-017, WBS-RND-DOM-021, WBS-RND-DATA-002]
+  parallel: {eligible: true}
+  priority: P3
+  complexity: L
+  acceptance:
+  - Long press on "e" shows its popup and releasing on "é" types "é"
+  - Visual references of layout_0 and layout_32 pass in light and dark at 360x800
+  test_scenarios:
+  - kind: positive
+    scenario: TC-TYPE-045 - typing "Haus" with shift on the first key fills the field with "Haus".
+  - kind: negative
+    scenario: TC-TYPE-046 - long press released without moving on a key with popup but no extra symbol types nothing.
+  - {kind: edge, scenario: TC-TYPE-047 - layout switch swaps to the source language's layout and back.}
+  status: NOT_STARTED
+  decisions:
+  - ref: FEAT-GAME-TYPEIT/Q5
+    blocking: true
+    note: Exists only under option A; DEFERRED with a note if the owner chooses B.
+- id: WBS-RND-UI-019
+  package: WBS-RND-UI-P07
+  title: Lexilize keyboard one-time info dialog
+  description: Only if the in-app keyboard exists (TypeIt Q5 option A). After the answer text animation of a surrender ends
+    for the second time in a round view, a one-time info dialog presents the Lexilize keyboard unless its flag (SHOW_LEXILIZE_KEYBOARD_MESSAGE,
+    owned by the game settings screen, BR-GSCR-009) exists.
+  workstream: UI
+  features: [FEAT-GAME-TYPEIT]
+  trace:
+    usecases: [UC-TYPE-SHOW]
+    rules: [BR-TYPE-011, BR-GSCR-009]
+    tests: [TC-TYPE-028]
+    questions: [FEAT-GAME-TYPEIT/Q5]
+  objective: The keyboard info dialog (SCR-DLG-TYPEIT-KEYBOARD-HINT) appears once per device at the original trigger.
+  scope:
+    in:
+    - Trigger count per view
+    - flag check and write through WBS-STUDY-DATA-001
+    - dialog content from message catalogue EN and VI
+    - visual reference
+    out: [The settings screen that also writes the flag (WBS-STUDY)]
+  deliverables: [apps/web/src/features/study/components/type-it-keyboard-hint.tsx, Widget test and visual reference]
+  files:
+  - apps/web/src/features/study/components/type-it-keyboard-hint.tsx
+  - apps/web/src/features/study/components/type-it-keyboard-hint.test.tsx
+  touches: [apps/web/src/l10n/messages.ts]
+  reuse: [showMxNoticeDialog (WBS-FND-COM-004)]
+  depends_on: [WBS-RND-UI-018, WBS-STUDY-DATA-001, WBS-FND-COM-004, WBS-STUDY-DATA-002]
+  parallel: {eligible: true}
+  priority: P3
+  complexity: XS
+  acceptance: ['Shown on the second surrender animation end of a round view only, once per device']
+  test_scenarios:
+  - kind: positive
+    scenario: TC-TYPE-028 - second surrender in the same view shows the dialog and sets the flag.
+  - {kind: negative, scenario: First surrender shows nothing.}
+  - {kind: edge, scenario: Flag already set by the settings screen - no dialog ever.}
+  status: NOT_STARTED
+  decisions:
+  - {ref: FEAT-GAME-TYPEIT/Q5, blocking: true, note: Exists only under option A.}
+- id: WBS-RND-QA-001
+  package: WBS-RND-QA-P01
+  title: ReviewIt acceptance suite
+  description: Map the 25 ReviewIt acceptance cases to StudyBloom tests (domain, controller, widget) through the session with
+    fake Learn, Simple and AutoPlay strategies, asserting the events the strategies receive (count when left, toggle on leave,
+    flag on show, terminator per host) and that no answer counter is touched.
+  workstream: QA
+  features: [FEAT-GAME-REVIEWIT]
+  trace:
+    usecases:
+    - UC-REVW-OPEN
+    - UC-REVW-LEARN-PAGE
+    - UC-REVW-SIMPLE-PAGE
+    - UC-REVW-AUTOPLAY-PAGE
+    - UC-REVW-SIMPLE-FORGET
+    - UC-REVW-REFRESH
+    tests: [TC-REVW-001, TC-REVW-005, TC-REVW-013, TC-REVW-020, TC-REVW-024, TC-REVW-025]
+  objective: Every TC-REVW case is executed by a named StudyBloom test that fails before and passes after the implementation.
+  scope:
+    in:
+    - TC-REVW-001 to TC-REVW-025 mapped one to one or with a stated reason
+    - events asserted at the session port
+    out:
+    - What the progress writer stores (WBS-SRS QA)
+    - Flag writers outside ReviewIt in TC-REVW-024/025 (asserted only as events here)
+  deliverables: [apps/web/e2e/study-review-it-acceptance.spec.ts with a TC id in every test name]
+  files: [apps/web/e2e/study-review-it-acceptance.spec.ts]
+  depends_on: [WBS-RND-UI-005, WBS-RND-INT-003]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance: [Each of the 25 TC ids appears in a test name or in a recorded not-applicable reason]
+  test_scenarios:
+  - kind: positive
+    scenario: TC-REVW-013 - AutoPlay loop over 3 cards flags each card when shown and restarts at card 0 after the terminator.
+  - {kind: negative, scenario: TC-REVW-008 - a Simple swipe writes no day answer counter.}
+  - kind: edge
+    scenario: TC-REVW-020 - settings OK on Simple re-selects the current card and emits nothing.
+  status: NOT_STARTED
+  decisions:
+  - {ref: MDEC-001, blocking: false, note: Tests cite ARP TC ids until docs/spec exists.}
+- id: WBS-RND-QA-002
+  package: WBS-RND-QA-P01
+  title: PairIt acceptance suite
+  description: Map the 30 PairIt acceptance cases to StudyBloom tests through the session with fake host strategies.
+  workstream: QA
+  features: [FEAT-GAME-PAIRIT]
+  trace:
+    usecases: [UC-PAIR-ROUND, UC-PAIR-SELECT, UC-PAIR-ADVANCE, UC-PAIR-REFRESH]
+    tests: [TC-PAIR-001, TC-PAIR-012, TC-PAIR-020, TC-PAIR-030]
+  objective: Every TC-PAIR case is executed by a named StudyBloom test.
+  scope:
+    in: [TC-PAIR-001 to TC-PAIR-030, refresh cases under the Q1 and Q2 rulings]
+    out: [Box math per host (WBS-SRS QA)]
+  deliverables: [apps/web/e2e/study-pair-it-acceptance.spec.ts]
+  files: [apps/web/e2e/study-pair-it-acceptance.spec.ts]
+  depends_on: [WBS-RND-UI-007, WBS-RND-INT-003]
+  soft_depends_on: [WBS-RND-DOM-009]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance: [Each of the 30 TC ids appears in a test name or in a recorded not-applicable reason]
+  test_scenarios:
+  - kind: positive
+    scenario: TC-PAIR-020 - completing the last block ends the pass and the Learn strategy is asked for the next rung.
+  - kind: negative
+    scenario: TC-PAIR-012 - Repeat mismatch emits one wrong answer event for the word-column card and nothing is queued.
+  - {kind: edge, scenario: TC-PAIR-021 - Simple pass end with remaining words opens start-again.}
+  status: NOT_STARTED
+- id: WBS-RND-QA-003
+  package: WBS-RND-QA-P01
+  title: GuessIt acceptance suite
+  description: Map the 34 GuessIt acceptance cases to StudyBloom tests through the session with fake Learn, Repeat, Check
+    and Simple strategies.
+  workstream: QA
+  features: [FEAT-GAME-GUESSIT]
+  trace:
+    usecases: [UC-GUES-ROUND, UC-GUES-ANSWER, UC-GUES-ADVANCE, UC-GUES-FORGET]
+    tests: [TC-GUES-001, TC-GUES-013, TC-GUES-027, TC-GUES-034]
+  objective: Every TC-GUES case is executed by a named StudyBloom test.
+  scope:
+    in: [TC-GUES-001 to TC-GUES-034, lock cases under the Q1 ruling]
+    out: [Day counter storage (WBS-STAT QA)]
+  deliverables: [apps/web/e2e/study-guess-it-acceptance.spec.ts]
+  files: [apps/web/e2e/study-guess-it-acceptance.spec.ts]
+  depends_on: [WBS-RND-UI-009, WBS-RND-INT-003]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance: [Each of the 34 TC ids appears in a test name or in a recorded not-applicable reason]
+  test_scenarios:
+  - kind: positive
+    scenario: TC-GUES-013 - Repeat wrong then right on replay emits wasAdded false then true.
+  - {kind: negative, scenario: TC-GUES-024 - no forget button in Learn.}
+  - {kind: edge, scenario: TC-GUES-034 - speech skipped in IS_STARTED advances exactly once.}
+  status: NOT_STARTED
+- id: WBS-RND-QA-004
+  package: WBS-RND-QA-P01
+  title: RecallIt acceptance suite
+  description: Map the 32 RecallIt acceptance cases to StudyBloom tests with fake time and fake host strategies.
+  workstream: QA
+  features: [FEAT-GAME-RECALLIT]
+  trace:
+    usecases:
+    - UC-RCLL-ROUND
+    - UC-RCLL-SHOW
+    - UC-RCLL-TIMEOUT
+    - UC-RCLL-REVEAL
+    - UC-RCLL-ANSWER
+    - UC-RCLL-ADVANCE
+    - UC-RCLL-HINT
+    - UC-RCLL-FORGET
+    - UC-RCLL-SAY
+    - UC-RCLL-REFRESH
+    tests: [TC-RCLL-001, TC-RCLL-021, TC-RCLL-023, TC-RCLL-032]
+  objective: Every TC-RCLL case is executed by a named StudyBloom test.
+  scope:
+    in: [TC-RCLL-001 to TC-RCLL-032, cases under the Q2 and Q3 rulings]
+    out: [Device timing of the countdown (WBS-RND-QA-008)]
+  deliverables: [apps/web/e2e/study-recall-it-acceptance.spec.ts]
+  files: [apps/web/e2e/study-recall-it-acceptance.spec.ts]
+  depends_on: [WBS-RND-UI-011, WBS-RND-INT-003]
+  soft_depends_on: [WBS-RND-UI-012, WBS-RND-DOM-014]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: M
+  acceptance: [Each of the 32 TC ids appears in a test name or in a recorded not-applicable reason]
+  test_scenarios:
+  - kind: positive
+    scenario: TC-RCLL-001 - a set of 3 with no wrong answer shows counters 1/3, 2/3, 3/3 and ends the pass.
+  - {kind: negative, scenario: TC-RCLL-007 - a run-out alone emits no answer.}
+  - kind: edge
+    scenario: TC-RCLL-032 - edit during the speech wait then a second answer before the speech ends.
+  status: NOT_STARTED
+- id: WBS-RND-QA-005
+  package: WBS-RND-QA-P01
+  title: TypeIt acceptance suite
+  description: Map the 51 TypeIt acceptance cases to StudyBloom tests - the string table of TC-TYPE-001..011 as a data-driven
+    checker test, the state machine and host cases through the session with fake strategies, the keyboard cases only when
+    Q5 keeps the in-app keyboard (otherwise recorded not applicable with the ruling).
+  workstream: QA
+  features: [FEAT-GAME-TYPEIT]
+  trace:
+    usecases:
+    - UC-TYPE-ROUND
+    - UC-TYPE-CHECK
+    - UC-TYPE-WRONG-DISPLAY
+    - UC-TYPE-TRY-AGAIN
+    - UC-TYPE-RIGHT-BUTTON
+    - UC-TYPE-RIGHT-HINT
+    - UC-TYPE-SHOW
+    - UC-TYPE-FORGET
+    - UC-TYPE-KEY
+    - UC-TYPE-KEYBOARD-CHOICE
+    tests: [TC-TYPE-011, TC-TYPE-020, TC-TYPE-050, TC-TYPE-051]
+    questions: [FEAT-GAME-TYPEIT/Q1]
+  objective: Every TC-TYPE case is executed by a named StudyBloom test or recorded not applicable by an owner ruling.
+  scope:
+    in: [TC-TYPE-001 to TC-TYPE-051, the case-recognition table of TC-TYPE-011 under the Q1 ruling]
+    out: [Collation device vectors (WBS-RND-QA-007)]
+  deliverables: [apps/web/e2e/study-type-it-acceptance.spec.ts, apps/web/e2e/study-type-it-string-cases.spec.ts]
+  files: [apps/web/e2e/study-type-it-acceptance.spec.ts, apps/web/e2e/study-type-it-string-cases.spec.ts]
+  depends_on: [WBS-RND-UI-014, WBS-RND-INT-003]
+  soft_depends_on: [WBS-RND-UI-015, WBS-RND-UI-016, WBS-RND-UI-017, WBS-RND-UI-018, WBS-RND-DOM-019]
+  parallel: {eligible: true}
+  priority: P1
+  complexity: L
+  acceptance:
+  - Each of the 51 TC ids appears in a test name or in a recorded not-applicable reason citing the ruling
+  test_scenarios:
+  - kind: positive
+    scenario: TC-TYPE-020 - Repeat wrong typed answer then Try again emits typed finally wrong with wasAdded false, then right
+      on replay with wasAdded true.
+  - {kind: negative, scenario: TC-TYPE-005 - a typo within one letter is wrong (no tolerance).}
+  - kind: edge
+    scenario: TC-TYPE-011 - case flag stored and read per the Q1 ruling for a pair with the native language in the second
+      slot.
+  status: NOT_STARTED
+  decisions:
+  - ref: FEAT-GAME-TYPEIT/Q1
+    blocking: false
+    note: TC-TYPE-011 is asserted for the ruled store side; the checker side is fixed.
+- id: WBS-RND-QA-006
+  package: WBS-RND-QA-P02
+  title: Mode x kind matrix and async race regression
+  description: Run every supported cell of the study-mode matrix (Learn x five kinds, Repeat, Check and Simple x PairIt, GuessIt,
+    RecallIt, TypeIt, Simple and AutoPlay x ReviewIt) through the session host with fake strategies and a fake TTS, and the
+    risky transitions of the round state machines - Back or a second tap while a speech wait or a lock runs, a speech callback
+    after the screen is gone, an edit or settings OK during a wait, the shown card deleted or hidden mid-round, an account
+    switch tearing down the session, and the matrix guards (no forget in PairIt, no hide-word in PairIt).
+  workstream: QA
+  features: [FEAT-GAME-REVIEWIT, FEAT-GAME-PAIRIT, FEAT-GAME-GUESSIT, FEAT-GAME-RECALLIT, FEAT-GAME-TYPEIT]
+  trace:
+    rules: [BR-PAIR-013, BR-GUES-012, BR-RCLL-012, BR-REVW-009, BR-TYPE-020, BR-TYPE-029]
+    specs: [apk/lexilize/reconstruction/discovery/study-mode-matrix.yaml]
+  objective: Every supported mode x kind cell runs a full pass and every risky round transition has a regression test.
+  scope:
+    in: [Each supported matrix cell, async races listed, data deleted or hidden mid-round, account switch]
+    out: [Cross-capability journeys Learn to SRS to statistics (WBS-INT)]
+  deliverables: [apps/web/e2e/study-round-matrix-regression.spec.ts]
+  files: [apps/web/e2e/study-round-matrix-regression.spec.ts]
+  depends_on: [WBS-RND-QA-001, WBS-RND-QA-002, WBS-RND-QA-003, WBS-RND-QA-004, WBS-RND-QA-005, WBS-RND-UI-001]
+  parallel: {eligible: false, note: Runs over the whole capability.}
+  priority: P1
+  complexity: L
+  acceptance:
+  - Each supported cell completes a pass; an unsupported cell is refused by the session guard
+  - No state change after dispose in any race test
+  test_scenarios:
+  - kind: positive
+    scenario: Simple x RecallIt pass of 5 cards with 2 wrong completes with 7 rounds and ends with start-again.
+  - {kind: negative, scenario: Repeat x ReviewIt is not hosted (matrix guard) and shows no round.}
+  - kind: edge
+    scenario: The shown card is deleted on another device mid-GuessIt round; the round advances or ends without an exception.
+  status: NOT_STARTED
+- id: WBS-RND-QA-007
+  package: WBS-RND-QA-P02
+  title: Collect TypeIt collation reference vectors on an Android device
+  description: Close the platform half of TypeIt Q3 - run the strings of TC-TYPE-049 (German sharp s, composed and decomposed
+    umlaut, Hebrew points, Arabic tashkeel, Vietnamese tones and case, Turkish dotless i, Russian with combining diaeresis,
+    a zero-width character) through java.text.Collator at the strengths of BR-TYPE-004 on Android and record the results as
+    the acceptance table used by WBS-RND-DOM-016.
+  workstream: QA
+  features: [FEAT-GAME-TYPEIT]
+  trace:
+    rules: [BR-TYPE-005]
+    tests: [TC-TYPE-049]
+    questions: [FEAT-GAME-TYPEIT/Q3]
+    specs: [apk/lexilize/reconstruction/coverage/core-residual-review.yaml]
+  objective: A recorded, versioned table of Android collator results exists for every TC-TYPE-049 string and strength.
+  scope:
+    in:
+    - Device run on at least one Android version
+    - table stored as test data with the API level
+    - notes on divergence across versions if seen
+    out: [Choosing the rebuild option (owner, Q3)]
+  deliverables:
+  - apps/web/src/features/study/domain/__fixtures__/type-it-collation-vectors.json with the device and API level recorded
+  files: [apps/web/src/features/study/domain/__fixtures__/type-it-collation-vectors.json]
+  depends_on: [EXT-ANDROID-DEVICE]
+  parallel: {eligible: true, note: Can run as soon as a device is available.}
+  priority: P2
+  complexity: S
+  acceptance: [Every string pair of TC-TYPE-049 has a recorded result per strength used by its language]
+  test_scenarios:
+  - {kind: positive, scenario: VIE "ma" vs "má" at SECONDARY recorded as not equal.}
+  - {kind: negative, scenario: A row without a device result fails the fixture check.}
+  - kind: edge
+    scenario: German "Straße" vs "Strasse" at TERTIARY recorded with the device's actual answer, whatever it is.
+  status: NOT_STARTED
+- id: WBS-RND-QA-008
+  package: WBS-RND-QA-P02
+  title: RecallIt countdown and speech-wait device check
+  description: Verify on an Android device what the component tests simulate - the RecallIt countdown keeps running in background
+    and shows forgot on return after the limit (DEC-0001, TC-SRS-101 run E), a dialog pauses it, and a round waiting for speech
+    continues when the screen returns (GuessIt, PairIt, RecallIt; TypeIt per Q7).
+  workstream: QA
+  features: [FEAT-GAME-RECALLIT, FEAT-GAME-TYPEIT, FEAT-GAME-GUESSIT, FEAT-GAME-PAIRIT]
+  trace:
+    rules: [BR-SRS-061, BR-RCLL-004, BR-RCLL-007, BR-GUES-010, BR-PAIR-011]
+    tests: [TC-SRS-101, TC-RCLL-007]
+    specs: [apk/lexilize/reconstruction/decisions/DEC-0001-recallit-timer-background.md]
+  objective: The background and resume behaviour of the rounds is confirmed on a device and recorded on the PR.
+  scope:
+    in: [Background and return during a countdown, dialog pause, return during a speech wait per kind]
+    out: [TTS voice quality (WBS-AUDIO)]
+  deliverables: [apps/web/e2e/study-rounds-lifecycle.spec.ts, Device run result recorded on the PR]
+  files: [apps/web/e2e/study-rounds-lifecycle.spec.ts]
+  depends_on: [WBS-RND-UI-011, WBS-RND-UI-009, WBS-RND-UI-007, EXT-ANDROID-DEVICE]
+  parallel: {eligible: true}
+  priority: P2
+  complexity: S
+  acceptance: [The device result of each scenario is recorded; a scenario not run is reported as not run]
+  test_scenarios:
+  - kind: positive
+    scenario: Countdown 10 s, background at 3 s, return at 15 s; the card shows forgot with Next.
+  - {kind: negative, scenario: Return at 5 s; the countdown shows 5 and has not been reset.}
+  - kind: edge
+    scenario: GuessIt right answer, home button during the speech, return; the round advances once.
+  status: NOT_STARTED

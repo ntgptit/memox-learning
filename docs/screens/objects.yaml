@@ -1,0 +1,314 @@
+# Business objects. One entry per object; `sites` lists, per site, what the actors there can really do (read from code, not assumed CRUD).
+# Screens point back with `object:`; the validator checks every in-scope object has a screen or `no_screen_reason`.
+schema_version: 1
+objects:
+- id: OBJ-ACCOUNT
+  name: Account & session
+  module: Auth
+  rules: [docs/product/business-rules.md, docs/product/features/admin-platform.md]
+  source: [apps/web/src/features/auth]
+  sites:
+  - {site: SITE-PUBLIC, roles: [anonymous], operations: [sign in, sign up, request password reset, reset password, complete email/OAuth callback, sign-in lockout wait]}
+  - {site: SITE-CLIENT, roles: [learner], operations: [view signed-in email, sign out]}
+  permissions: Supabase Auth; signed-out users are redirected to /login?next= by the _app/_admin layouts
+  lifecycle: EXISTING
+- id: OBJ-SITE-PREFERENCE
+  name: Default site choice (admin)
+  module: Auth
+  rules: [docs/runbooks/admin-site.md]
+  source: [apps/web/src/app/routing/home-redirect.tsx, apps/web/src/features/admin/ui/site-choice-dialog.tsx]
+  sites:
+  - {site: SITE-PUBLIC, roles: [admin], operations: [choose learner or admin site, remember choice]}
+  - {site: SITE-CLIENT, roles: [admin], operations: [change the remembered choice in Settings → Tài khoản]}
+  permissions: Only shown to admins; stored in user_metadata.default_site
+  lifecycle: EXISTING
+- id: OBJ-DECK
+  name: Deck (hierarchical)
+  module: Learning
+  rules: [docs/product/business-rules.md#6b]
+  source: [apps/web/src/features/decks, apps/web/src/features/catalogue]
+  sites:
+  - {site: SITE-CLIENT, roles: [learner], operations: [browse tree, filter by language pair, sort, open, create, create sub-deck, edit, change languages, copy, hide/show, select many, relearn, reset statistics, delete, export CSV, export hierarchical Excel, start learn/review/other modes]}
+  dependencies: [OBJ-CARD, OBJ-STUDY-SESSION, OBJ-LANGUAGE-PAIR]
+  permissions: Owner only (RLS owner_id); local-first via PowerSync
+  lifecycle: EXISTING
+- id: OBJ-CARD
+  name: Card (word pair)
+  module: Learning
+  rules: [docs/product/business-rules.md]
+  source: [apps/web/src/features/cards]
+  sites:
+  - {site: SITE-CLIENT, roles: [learner], operations: [list in deck, filter by stage, sort, search across decks, speak, exclude from review, create, edit, set part of speech/genders, move, copy, relearn, delete, bulk select/move/copy/relearn/delete, edit during a session]}
+  dependencies: [OBJ-DECK]
+  permissions: Owner only
+  lifecycle: EXISTING
+- id: OBJ-LANGUAGE-PAIR
+  name: Language pair
+  module: Learning
+  rules: [docs/product/business-rules.md]
+  source: [apps/web/src/features/languages]
+  sites:
+  - {site: SITE-CLIENT, roles: [learner], operations: [pick two languages for a deck, swap, filter decks/stats by pair]}
+  no_screen_reason: Edited only as fields of deck forms and filters; covered by SCR-C-DECK-CREATE, SCR-C-DECK-EDIT, SCR-C-DECK-LIST, SCR-C-STATS.
+  lifecycle: EXISTING
+- id: OBJ-STUDY-SESSION
+  name: Study session (learn, review, other modes, auto play)
+  module: Study
+  rules: [docs/product/business-rules.md]
+  source: [apps/web/src/features/study, apps/web/src/features/review, apps/web/src/features/autoplay, apps/web/src/features/srs]
+  sites:
+  - {site: SITE-CLIENT, roles: [learner], operations: [start learn new, start review, early review, check, single game, auto play, resume or restart saved session, answer in game (recall/guess/match/fill), edit/exclude/copy card mid-session, change card font, toggle auto read, finish and continue]}
+  dependencies: [OBJ-DECK, OBJ-CARD, OBJ-PREFERENCES]
+  permissions: Owner only; snapshot in study_sessions is only for resume
+  lifecycle: EXISTING
+- id: OBJ-STATS
+  name: Study statistics & streak
+  module: Progress
+  rules: [docs/product/business-rules.md]
+  source: [apps/web/src/features/stats, apps/web/src/features/home]
+  sites:
+  - {site: SITE-CLIENT, roles: [learner], operations: [view period summary, filter by pair/period, view metric chart and table, view streak calendar by month, view today's plan]}
+  permissions: Owner only
+  lifecycle: EXISTING
+- id: OBJ-PREFERENCES
+  name: Learner preferences
+  module: Settings
+  rules: [docs/product/business-rules.md]
+  source: [apps/web/src/features/settings, apps/web/src/features/preferences, apps/web/src/features/settings/ui/srs-intervals-dialog.tsx]
+  sites:
+  - {site: SITE-CLIENT, roles: [learner], operations: [edit learning window/shuffle/games, SRS intervals and wrong-answer action, reminders (native), game options, speech rate/voices/auto-read, auto play pauses, duplicate check, theme and UI language]}
+  permissions: Owner only; reminders only in native app
+  lifecycle: EXISTING
+- id: OBJ-SPEECH
+  name: Speech (text-to-speech availability)
+  module: Settings
+  source: [apps/web/src/features/audio, apps/web/src/app/shell/speech-problem-dialog.tsx]
+  sites:
+  - {site: SITE-CLIENT, roles: [learner], operations: [speak word, test voice, see speech problem notice]}
+  lifecycle: EXISTING
+- id: OBJ-CURATED-DECK
+  name: Curated (template) deck
+  module: Content
+  rules: [docs/product/features/admin-platform.md#6]
+  source: [apps/web/src/features/curated, apps/web/src/features/content/ui/content-page.tsx]
+  sites:
+  - {site: SITE-CLIENT, roles: [learner], operations: [browse published library, preview, add copy to my decks]}
+  - {site: SITE-ADMIN, roles: [admin, editor], operations: [list, create, edit details, add/edit/delete cards, import cards, submit for review, publish (another admin), unpublish, delete]}
+  dependencies: [OBJ-CONTENT-TAG, OBJ-CONTENT-SOURCE, OBJ-DECK]
+  permissions: ADM-CNT-01 (author cannot publish own deck)
+  lifecycle: EXISTING
+- id: OBJ-CONTENT-TAG
+  name: Content tag
+  module: Content
+  source: [apps/web/src/features/content/ui/content-page.tsx]
+  sites:
+  - {site: SITE-ADMIN, roles: [admin, editor], operations: [list, create, edit, archive, restore]}
+  lifecycle: EXISTING
+- id: OBJ-CONTENT-SOURCE
+  name: Content source (author/licence)
+  module: Content
+  source: [apps/web/src/features/content/ui/content-page.tsx]
+  sites:
+  - {site: SITE-ADMIN, roles: [admin, editor], operations: [list, create, edit, archive, restore]}
+  lifecycle: EXISTING
+- id: OBJ-MEDIA
+  name: Media file (Cloudflare R2)
+  module: Content
+  rules: [docs/runbooks/media-r2.md]
+  source: [apps/web/src/features/content/ui/content-page.tsx, apps/web/src/features/content/ui/taxonomy-dialogs.tsx]
+  sites:
+  - {site: SITE-ADMIN, roles: [admin, editor], operations: [list, upload, open, publish, unpublish, delete]}
+  lifecycle: EXISTING
+- id: OBJ-EXAM
+  name: Exam (TOPIK-style test)
+  module: Exams
+  rules: [docs/product/features/topik-exam-client.md, docs/product/features/topik-exam-domain.md, docs/product/features/edu-platform.md]
+  source: [apps/web/src/features/exams, apps/web/src/features/exam-authoring]
+  sites:
+  - {site: SITE-CLIENT, roles: [learner], operations: [browse formats and exams, download to device, remove download, view overview/history/words, copy words to a deck, start practice/mock attempt]}
+  - {site: SITE-CLIENT, roles: [teacher], operations: [create personal exam, author groups/questions, answer key, publish/reopen, review, trial]}
+  - {site: SITE-ADMIN, roles: [admin, editor], operations: [list, create, edit info, author groups/questions, answer key, link vocabulary deck, publish/reopen/unpublish, delete, review, report, trial]}
+  dependencies: [OBJ-QUESTION, OBJ-MEDIA, OBJ-EXAM-ATTEMPT]
+  lifecycle: EXISTING
+- id: OBJ-QUESTION
+  name: Question group & question
+  module: Exams
+  source: [apps/web/src/features/exams/ui/exam-question.tsx, apps/web/src/features/exams/ui/authoring-group-dialogs.tsx]
+  sites:
+  - {site: SITE-ADMIN, roles: [admin, editor], operations: [create/edit/delete group, create/edit/delete question, reorder]}
+  - {site: SITE-CLIENT, roles: [teacher], operations: [create/edit/delete group, create/edit/delete question]}
+  lifecycle: EXISTING
+- id: OBJ-EXAM-ATTEMPT
+  name: Exam attempt
+  module: Exams
+  rules: [docs/product/features/topik-exam-client.md]
+  source: [apps/web/src/features/exams/screens]
+  sites:
+  - {site: SITE-CLIENT, roles: [learner], operations: [answer, navigate, bookmark, note, check (practice), submit, exit, resume, view result, review answers, discard]}
+  - {site: SITE-ADMIN, roles: [admin, editor], operations: [trial attempt (excluded from learner stats)]}
+  - {site: SITE-CLIENT, roles: [teacher], operations: [trial attempt]}
+  permissions: Answers only revealed when a question is locked or the attempt is submitted (TPK-ATT-02)
+  lifecycle: EXISTING
+- id: OBJ-CLASS
+  name: Class
+  module: Education
+  rules: [docs/product/features/edu-platform.md]
+  source: [apps/web/src/features/classes]
+  sites:
+  - {site: SITE-CLIENT, roles: [teacher], operations: [list, create, rename, archive/unarchive, rotate code, manage invite links, remove member, toggle class list visibility]}
+  - {site: SITE-CLIENT, roles: [learner], operations: [join by code or link, view my class, see classmates, leave]}
+  - {site: SITE-ADMIN, roles: [admin], operations: [view classes of an organization]}
+  lifecycle: EXISTING
+- id: OBJ-ASSIGNMENT
+  name: Exam assignment
+  module: Education
+  rules: [docs/product/features/edu-platform.md#5.5]
+  source: [apps/web/src/features/classes/ui/assign-exam-sheet.tsx, apps/web/src/features/classes/screens/assignment-results-screen.tsx]
+  sites:
+  - {site: SITE-CLIENT, roles: [teacher], operations: [assign exam (wizard), edit targets, view results, filter, decide pending attempt, revoke]}
+  - {site: SITE-CLIENT, roles: [learner], operations: [see assignment on home / class / exam detail, start within window]}
+  lifecycle: EXISTING
+- id: OBJ-ORGANIZATION
+  name: Organization (centre)
+  module: Education
+  rules: [docs/product/features/edu-platform.md, docs/product/features/admin-platform.md]
+  source: [apps/web/src/features/organizations/screens/organizations-screen.tsx, apps/web/src/features/organizations/screens/organization-screen.tsx]
+  sites:
+  - {site: SITE-ADMIN, roles: [admin], operations: [list, create with owner, view members/classes/exams, transfer owner, suspend, reopen, toggle member rights]}
+  - {site: SITE-ORG, roles: [principal], operations: [planned only (EDU_PLATFORM §10)]}
+  lifecycle: EXISTING
+- id: OBJ-USER
+  name: User account (admin view)
+  module: Admin system
+  rules: [docs/product/features/admin-platform.md#5]
+  source: [apps/web/src/features/accounts/screens/user-detail-screen.tsx]
+  sites:
+  - {site: SITE-ADMIN, roles: [admin, super_admin], operations: [search, filter by status/role, view detail, deactivate with reason, reactivate, delete (type email), view roles]}
+  lifecycle: EXISTING
+- id: OBJ-CLIENT-LOG
+  name: Device log
+  module: Admin system
+  rules: [docs/runbooks/client-logging.md]
+  source: [apps/web/src/features/admin/screens/logs-screen.tsx]
+  sites:
+  - {site: SITE-ADMIN, roles: [admin], operations: [list accounts with logs, search, filter level/period/device/version, load more, refresh]}
+  lifecycle: EXISTING
+- id: OBJ-AUDIT-ENTRY
+  name: Admin audit entry
+  module: Admin system
+  source: [apps/web/src/features/admin/ui/audit-view.tsx]
+  sites:
+  - {site: SITE-ADMIN, roles: [admin], operations: [list, filter action/period/target, load more]}
+  lifecycle: EXISTING
+- id: OBJ-SYSTEM-SETTING
+  name: System setting
+  module: Admin system
+  source: [apps/web/src/features/admin/screens/settings-screen.tsx]
+  sites:
+  - {site: SITE-ADMIN, roles: [admin], operations: [view public/internal settings, edit value, save, edit description and default value]}
+  lifecycle: EXISTING
+- id: OBJ-REFERENCE-CATALOGUE
+  name: Shared reference catalogues (languages, parts of speech, genders)
+  module: Admin system
+  rules: [docs/product/features/admin-platform.md, docs/product/business-rules.md]
+  source: [apps/web/src/features/admin/screens/catalogue-screen.tsx, apps/web/src/features/languages]
+  sites:
+  - {site: SITE-ADMIN, roles: [admin], operations: [list languages, parts of speech and genders with usage, add or edit a language, stop or resume using a language, set the genders of a language, add or edit a part of speech or gender with its Vietnamese and English labels, stop or resume using one, list the study games with order and usage (read only), list media type rules with usage, add a MIME type, change a size limit, delete an unused MIME type]}
+  lifecycle: EXISTING
+- id: OBJ-COIN-PLAN
+  name: Premium plan (coins)
+  module: Admin system
+  source: [apps/web/src/features/wallet/screens/coin-plans-screen.tsx]
+  sites:
+  - {site: SITE-ADMIN, roles: [admin], operations: [list plans, create plan, edit plan, take a plan off sale]}
+  lifecycle: EXISTING
+- id: OBJ-ADMIN-METRICS
+  name: Admin dashboard metrics
+  module: Admin system
+  source: [apps/web/src/features/admin/screens/dashboard-screen.tsx]
+  sites:
+  - {site: SITE-ADMIN, roles: [admin], operations: [view content/learner/session metrics, switch chart, refresh, open review queue]}
+  lifecycle: EXISTING
+- id: OBJ-SYNC
+  name: Sync status
+  module: Platform
+  rules: [docs/architecture/offline-sync.md]
+  source: [apps/web/src/app/providers/sync-provider.tsx]
+  sites:
+  - {site: SITE-CLIENT, roles: [learner], operations: [see offline/syncing/synced/failed status]}
+  - {site: SITE-ADMIN, roles: [admin], operations: [see status in sidebar]}
+  no_screen_reason: Presentation lives in shell screens (SCR-C-SHELL, SCR-A-SHELL) as connectivity states.
+  lifecycle: EXISTING
+- id: OBJ-APP-BUILD
+  name: App build (PWA install / update)
+  module: Platform
+  source: [apps/web/src/app/pwa]
+  sites:
+  - {site: SITE-CLIENT, roles: [learner], operations: [install PWA, reload to update, reload stale build]}
+  lifecycle: EXISTING
+- id: OBJ-PREMIUM
+  name: Premium / purchases / ads
+  module: Monetization
+  rules: [docs/product/features/monetization.md, docs/product/features/ads.md]
+  source: [docs/implementation/wbs/tasks/premium.yaml]
+  sites: []
+  no_screen_reason: No screen exists; WBS-PREM tasks are DEFERRED.
+  lifecycle: PLANNED
+- id: OBJ-NOTIFICATION
+  name: Notification inbox
+  module: Platform
+  rules: [docs/product/features/notifications.md]
+  source: [supabase/migrations/20261120101400_create_notifications_tables.sql]
+  sites:
+  - {site: SITE-CLIENT, roles: [learner], operations: [list notifications, see unseen badge, open the source of a notification, mark read, mark all read, filter by group, switch a notification group on or off]}
+  permissions: A recipient reads only their own rows (RLS); rows are written only by server functions in the same transaction as the event (notify); nobody else reads them, an admin included
+  no_screen_reason: Planned (WBS-NTF-UI-001..004); the inbox screen is designed through the full concept process before any feature code.
+  lifecycle: PLANNED
+- id: OBJ-SUPPORT-CONVERSATION
+  name: Support conversation (user and support team)
+  module: Platform
+  rules: [docs/product/features/support-chat.md]
+  source: [docs/product/features/support-chat.md]
+  sites:
+  - {site: SITE-CLIENT, roles: [learner], operations: [read own conversation, read history offline, write a draft offline, send a message online, retry a failed message, see sent and seen state, open from a reply notification]}
+  - {site: SITE-ADMIN, roles: [admin], operations: [list conversations, filter by status, search, open a conversation, reply, start a conversation from a user page, close and reopen, hide a message with a reason, block a user for a period with a reason, see who else is viewing]}
+  permissions: A user reads only their own conversation (RLS and sync rules); only admin and super_admin read every conversation and reply, through RPCs that check the role in the database; message text is never written to logs, audit rows, notifications or Broadcast payloads
+  no_screen_reason: Planned (support-chat.md steps C3, C4, C5); screens are registered below as PLANNED and designed through the full concept process before any feature code.
+  lifecycle: PLANNED
+- id: OBJ-STORY
+  name: Story (admin-written, read chapter by chapter)
+  module: Stories
+  rules: [docs/product/features/stories.md]
+  source: [apps/web/src/features/stories/screens/admin-story-screen.tsx, apps/web/src/features/stories/data/story-editor-rpc.ts]
+  sites:
+  - {site: SITE-ADMIN, roles: [admin, editor], operations: [list, create, edit details and cover, publish, hide, delete]}
+  dependencies: [OBJ-STORY-CHAPTER, OBJ-MEDIA]
+  lifecycle: EXISTING
+- id: OBJ-STORY-CHAPTER
+  name: Story chapter and its blocks
+  module: Stories
+  rules: [docs/product/features/stories.md]
+  source: [apps/web/src/features/stories/screens/admin-chapter-screen.tsx, apps/web/src/features/stories/hooks/use-chapter-editor.ts]
+  sites:
+  - {site: SITE-ADMIN, roles: [admin, editor], operations: [add, rename, reorder, write blocks, preview, publish, hide, delete]}
+  dependencies: [OBJ-MEDIA]
+  lifecycle: EXISTING
+- id: OBJ-STORY-COMMENT
+  name: Story paragraph comment (with one reply level and reports)
+  module: Stories
+  rules: [docs/product/features/stories.md]
+  source: [apps/web/src/features/stories/data/story-comment-rpc.ts, supabase/migrations/20261207130000_create_story_comments_tables.sql]
+  sites:
+  - {site: SITE-CLIENT, roles: [learner], operations: [read a paragraph or chapter thread, post, reply, edit own, delete own, report another reader's comment]}
+  permissions: Read and written only through fc_stories_* RPCs (security definer) while online; a reader sees visible comments and their own hidden ones; banned accounts and rate limits are refused on the server (STY-34, STY-37)
+  dependencies: [OBJ-STORY-CHAPTER]
+  lifecycle: EXISTING
+- id: OBJ-EBOOK
+  name: Interactive ebook (series, books, chapters, revisions, offline library, progress, and answers)
+  module: Ebooks
+  rules: [docs/product/features/ebooks/README.md, docs/product/features/ebooks/architecture.md]
+  source: [apps/web/src/features/ebooks/data/ebook-repository.ts, apps/web/src/features/ebooks/screens/ebook-shelf-screen.tsx, apps/web/src/features/ebooks/screens/ebook-detail-screen.tsx, apps/web/src/features/ebooks/screens/ebook-reader-screen.tsx, powersync/sync-config.yaml]
+  sites:
+  - {site: SITE-CLIENT, roles: [learner, teacher], operations: [browse published series and books, filter library, add or remove book from library, pick translation language, browse chapter TOC and resume reading, read chapters in crafted or reading mode, switch pages, play or toast pending audio, answer and reset exercises offline, save vocab chips to personal SRS deck]}
+  permissions: Signed-in learner or teacher; catalogue and user progress/answers sync via PowerSync streams (global_ebook_catalogue, ebook_content, user_ebooks) with server merge via fc_ebooks_upsert_* RPCs
+  lifecycle: EXISTING

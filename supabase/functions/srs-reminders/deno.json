@@ -1,0 +1,7 @@
+{
+  "imports": {
+    "@date-fns/tz": "npm:@date-fns/tz@1.5.0",
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@2.45.4",
+    "web-push": "npm:web-push@3.6.7"
+  }
+}
