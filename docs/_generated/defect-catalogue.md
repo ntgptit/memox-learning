@@ -14,13 +14,17 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 1 | 1 | 0 | 0 | 0 | 2 |
+| Lỗi kỹ thuật | 1 | 1 | 0 | 0 | 1 | 3 |
 | Lỗi nghiệp vụ | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Tổng** | **1** | **1** | **0** | **0** | **0** | **2** |
+| **Tổng** | **1** | **1** | **0** | **0** | **1** | **3** |
 
-Chưa sửa (`OPEN`): **0**.
+Chưa sửa (`OPEN`): **1**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **2/2** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **3/3** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+
+| Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
+|---|---|---|---|---|---|
+| [2026-12-21-r2-images-blocked-by-media-cors-new-origin](#2026-12-21-r2-images-blocked-by-media-cors-new-origin) | Ảnh R2 không load trên domain Vercel mới (Edge Function media không cho origin qua CORS) | compat | major | OPEN | user |
 
 ## 1. Lỗi kỹ thuật
 
@@ -28,6 +32,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 |---|---|---|---|---|---|
 | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter) | Workflow APK vẫn chọn package web cũ sau khi đổi tên MemoX | other | major | FIXED | agent |
 | [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout) | Build APK thiếu ebook-templates do checkout bỏ sót packages | other | major | FIXED | test |
+| [2026-12-21-r2-images-blocked-by-media-cors-new-origin](#2026-12-21-r2-images-blocked-by-media-cors-new-origin) | Ảnh R2 không load trên domain Vercel mới (Edge Function media không cho origin qua CORS) | compat | major | OPEN | user |
 
 ## 2. Lỗi nghiệp vụ
 
@@ -35,7 +40,9 @@ Chưa có mục nào. Một lỗi nghiệp vụ phải dẫn được luật nó
 
 ## 3. Lỗi do người dùng bắt được
 
-Chưa có mục nào.
+| Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi | Người dùng nói | Vì sao lọt |
+|---|---|---|---|---|---|---|---|
+| [2026-12-21-r2-images-blocked-by-media-cors-new-origin](#2026-12-21-r2-images-blocked-by-media-cors-new-origin) | Ảnh R2 không load trên domain Vercel mới (Edge Function media không cho origin qua CORS) | compat | major | OPEN | user | Đang thấy không load được ảnh từ R2, hãy kiểm tra | Không test hay gate nào chạm tới secret và CORS thật của Supabase hoặc R2 (test dùng R2 và fetch giả, e2e đang tắt); kiểm tra sau khi tạo project Vercel chỉ dừ… |
 
 ## Pattern kỹ thuật
 
@@ -48,7 +55,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `transient-state-as-stable` | 0 | — |
 | `unstable-dependency-loop` | 0 | — |
 | `shared-change-unchecked-consumers` | 0 | — |
-| `partial-rollout` | 2 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout) |
+| `partial-rollout` | 3 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-21-r2-images-blocked-by-media-cors-new-origin](#2026-12-21-r2-images-blocked-by-media-cors-new-origin) |
 | `bulk-edit-collateral` | 0 | — |
 | `contract-mismatch` | 0 | — |
 | `access-control-gap` | 0 | — |
@@ -127,13 +134,17 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 
 ### Chỗ tương tự còn mở (`follow_up`)
 
-Không có.
+- [2026-12-21-r2-images-blocked-by-media-cors-new-origin](#2026-12-21-r2-images-blocked-by-media-cors-new-origin): `supabase/functions/admin-users` — Cùng lỗi, ADMIN_USERS_ALLOWED_ORIGINS thiếu domain mới. (theo dõi: docs/defects/2026-12-21-r2-images-blocked-by-media-cors-new-origin.yaml)
 
 ## Checklist phòng ngừa
 
 Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mục của nhóm liên quan trước khi báo xong.
 
 ### Lỗi kỹ thuật
+
+**`compat`** — Trình duyệt, thiết bị, môi trường chạy
+
+- [ ] `process`: Thêm vào docs/runbooks/vercel-setup.md danh sách mọi nơi giữ origin của web (MEDIA_ALLOWED_ORIGINS, ADMIN_USERS_ALLOWED_ORIGINS, CORS bucket R2, Redirect URLs Auth) và bước đo preflight sau khi đổi hoặc thêm domain. ([2026-12-21-r2-images-blocked-by-media-cors-new-origin](#2026-12-21-r2-images-blocked-by-media-cors-new-origin))
 
 **`other`** — Không thuộc nhóm nào ở trên (dùng hiếm, thêm nhóm nếu lặp lại)
 
@@ -208,6 +219,45 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **Phòng ngừa:**
   - `tooling`: Checkout toàn bộ cây Git để tự lấy các package mới.
 - **File liên quan:** `.github/workflows/build-apk.yml`, `.github/workflows/ci.yml`
+
+<a id="2026-12-21-r2-images-blocked-by-media-cors-new-origin"></a>
+### 2026-12-21-r2-images-blocked-by-media-cors-new-origin — Ảnh R2 không load trên domain Vercel mới (Edge Function media không cho origin qua CORS)
+
+- **Loại:** Lỗi kỹ thuật · nhóm `compat` · mức `major` · OPEN
+- **Pattern kỹ thuật:** `partial-rollout`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** media
+- **Người dùng nói:**
+  > Đang thấy không load được ảnh từ R2, hãy kiểm tra
+- **Triệu chứng:**
+  Trên https://memox-learning.vercel.app ảnh lưu ở R2 không hiện. Web không nhận được URL ảnh vì lời gọi read-urls tới Edge Function media bị trình duyệt chặn.
+- **Nguyên nhân trực tiếp:**
+  Secret MEDIA_ALLOWED_ORIGINS của function media (và ADMIN_USERS_ALLOWED_ORIGINS của admin-users) chỉ liệt kê domain cũ study-bloom-mu.vercel.app; handler chỉ trả CORS cho origin có trong danh sách.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Trình duyệt chặn phản hồi của read-urls vì thiếu Access-Control-Allow-Origin cho origin mới, nên web không có URL ảnh.
+  2. Allowlist origin là secret trên Supabase đặt theo domain Vercel cũ khi dựng media-r2 và admin-users.
+  3. Khi tạo project Vercel memox-learning (2026-12-21) danh sách việc theo sau chỉ nhắc Redirect URLs của Supabase Auth, không nhắc các allowlist origin của Edge Function và CORS của R2.
+  4. Runbook vercel-setup.md chỉ có mục Supabase Auth cho domain mới, không có danh sách mọi nơi giữ origin của web, nên việc đổi domain bỏ sót chúng.
+- **Nguyên nhân gốc:**
+  Domain của web được ghi rải rác ở nhiều nơi (secret Supabase của từng Edge Function, CORS bucket R2, Redirect URLs Auth) và không có danh sách duy nhất nào liệt kê chúng khi đổi hoặc thêm domain.
+- **Cách sửa:**
+  Chưa sửa. Cần đặt MEDIA_ALLOWED_ORIGINS và ADMIN_USERS_ALLOWED_ORIGINS thêm https://memox-learning.vercel.app (giữ domain cũ) và thêm origin vào CORS của bucket studybloom-media-draft; chờ chủ dự án đồng ý vì đây là secret dùng chung với bản study-bloom.
+- **Phát hiện thế nào:**
+  Preflight OPTIONS tới https://zrzibcjffwozemjlmdcp.supabase.co/functions/v1/media (và admin-users) với Origin https://memox-learning.vercel.app không trả Access-Control-Allow-Origin; cùng lệnh với Origin https://study-bloom-mu.vercel.app trả 204 kèm header. class-invite trả * cho cả hai origin.
+- **Vì sao lọt qua các kiểm tra:**
+  Không test hay gate nào chạm tới secret và CORS thật của Supabase hoặc R2 (test dùng R2 và fetch giả, e2e đang tắt); kiểm tra sau khi tạo project Vercel chỉ dừng ở trạng thái build READY, chưa mở app trên domain mới.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Chưa có thay đổi mã.
+  - Đã kiểm: Chưa có bản sửa để kiểm.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `curl -X OPTIONS tới mọi function trong supabase/functions với Origin của domain mới (admin-users, class-invite, media)`
+  - `follow_up` supabase/functions/admin-users: Cùng lỗi, ADMIN_USERS_ALLOWED_ORIGINS thiếu domain mới. → docs/defects/2026-12-21-r2-images-blocked-by-media-cors-new-origin.yaml
+  - `not_applicable` supabase/functions/class-invite: Trả Access-Control-Allow-Origin * cho cả hai origin.
+  - Kết luận: Chưa đo exam-coach, push, srs-reminders (chưa gửi preflight); cần đo khi sửa.
+- **Phòng ngừa:**
+  - `process`: Thêm vào docs/runbooks/vercel-setup.md danh sách mọi nơi giữ origin của web (MEDIA_ALLOWED_ORIGINS, ADMIN_USERS_ALLOWED_ORIGINS, CORS bucket R2, Redirect URLs Auth) và bước đo preflight sau khi đổi hoặc thêm domain.
+- **File liên quan:** `supabase/functions/media/core`, `supabase/functions/admin-users/core/config.ts`, `docs/runbooks/vercel-setup.md`
+- **Thẻ:** `cors`, `r2`, `media`, `vercel`, `allowed-origins`
 
 ## Ý nghĩa các giá trị
 

@@ -1,0 +1,49 @@
+id: 2026-12-21-r2-images-blocked-by-media-cors-new-origin
+analysis_version: 2
+title: Ảnh R2 không load trên domain Vercel mới (Edge Function media không cho origin qua CORS)
+status: OPEN
+kind: technical
+found_by: user
+severity: major
+area: [media]
+class: compat
+pattern: partial-rollout
+symptom: |
+  Trên https://memox-learning.vercel.app ảnh lưu ở R2 không hiện. Web không nhận được URL ảnh vì lời gọi read-urls tới Edge Function media bị trình duyệt chặn.
+detection: |
+  Preflight OPTIONS tới https://zrzibcjffwozemjlmdcp.supabase.co/functions/v1/media (và admin-users) với Origin https://memox-learning.vercel.app không trả Access-Control-Allow-Origin; cùng lệnh với Origin https://study-bloom-mu.vercel.app trả 204 kèm header. class-invite trả * cho cả hai origin.
+direct_cause: |
+  Secret MEDIA_ALLOWED_ORIGINS của function media (và ADMIN_USERS_ALLOWED_ORIGINS của admin-users) chỉ liệt kê domain cũ study-bloom-mu.vercel.app; handler chỉ trả CORS cho origin có trong danh sách.
+why_chain:
+  - Trình duyệt chặn phản hồi của read-urls vì thiếu Access-Control-Allow-Origin cho origin mới, nên web không có URL ảnh.
+  - Allowlist origin là secret trên Supabase đặt theo domain Vercel cũ khi dựng media-r2 và admin-users.
+  - Khi tạo project Vercel memox-learning (2026-12-21) danh sách việc theo sau chỉ nhắc Redirect URLs của Supabase Auth, không nhắc các allowlist origin của Edge Function và CORS của R2.
+  - Runbook vercel-setup.md chỉ có mục Supabase Auth cho domain mới, không có danh sách mọi nơi giữ origin của web, nên việc đổi domain bỏ sót chúng.
+root_cause: |
+  Domain của web được ghi rải rác ở nhiều nơi (secret Supabase của từng Edge Function, CORS bucket R2, Redirect URLs Auth) và không có danh sách duy nhất nào liệt kê chúng khi đổi hoặc thêm domain.
+reported: |
+  Đang thấy không load được ảnh từ R2, hãy kiểm tra
+escape: |
+  Không test hay gate nào chạm tới secret và CORS thật của Supabase hoặc R2 (test dùng R2 và fetch giả, e2e đang tắt); kiểm tra sau khi tạo project Vercel chỉ dừng ở trạng thái build READY, chưa mở app trên domain mới.
+fix: |
+  Chưa sửa. Cần đặt MEDIA_ALLOWED_ORIGINS và ADMIN_USERS_ALLOWED_ORIGINS thêm https://memox-learning.vercel.app (giữ domain cũ) và thêm origin vào CORS của bucket studybloom-media-draft; chờ chủ dự án đồng ý vì đây là secret dùng chung với bản study-bloom.
+regression:
+  risk: low
+  affected: Chưa có thay đổi mã.
+  verified: Chưa có bản sửa để kiểm.
+similar:
+  query: curl -X OPTIONS tới mọi function trong supabase/functions với Origin của domain mới (admin-users, class-invite, media)
+  results:
+    - where: supabase/functions/admin-users
+      action: follow_up
+      note: Cùng lỗi, ADMIN_USERS_ALLOWED_ORIGINS thiếu domain mới.
+      ref: docs/defects/2026-12-21-r2-images-blocked-by-media-cors-new-origin.yaml
+    - where: supabase/functions/class-invite
+      action: not_applicable
+      note: Trả Access-Control-Allow-Origin * cho cả hai origin.
+  note: Chưa đo exam-coach, push, srs-reminders (chưa gửi preflight); cần đo khi sửa.
+prevention:
+  - type: process
+    what: Thêm vào docs/runbooks/vercel-setup.md danh sách mọi nơi giữ origin của web (MEDIA_ALLOWED_ORIGINS, ADMIN_USERS_ALLOWED_ORIGINS, CORS bucket R2, Redirect URLs Auth) và bước đo preflight sau khi đổi hoặc thêm domain.
+files: [supabase/functions/media/core, supabase/functions/admin-users/core/config.ts, docs/runbooks/vercel-setup.md]
+tags: [cors, r2, media, vercel, allowed-origins]
