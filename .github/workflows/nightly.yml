@@ -78,7 +78,7 @@ jobs:
       - name: Install Chromium
         id: chromium
         if: steps.recent.outputs.run == 'true'
-        run: pnpm --filter @studybloom/web exec playwright install --with-deps chromium
+        run: pnpm --filter @memox/web --fail-if-no-match exec playwright install --with-deps chromium
 
       # tools/ui-inventory (ui_inventory stale) calls rg, which ubuntu-latest does not ship.
       - name: Install ripgrep

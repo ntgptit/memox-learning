@@ -1,0 +1,32 @@
+id: 2026-12-21-apk-sparse-checkout
+analysis_version: 2
+title: Build APK thiếu ebook-templates do checkout bỏ sót packages
+status: FIXED
+kind: technical
+found_by: test
+severity: major
+area: [android]
+class: other
+pattern: partial-rollout
+symptom: TypeScript báo TS2307 khi build web trong workflow APK.
+detection: GitHub Actions run 50740519009.
+direct_cause: Danh sách sparse-checkout bỏ qua packages chứa ebook-templates.
+why_chain:
+  - Module ebook-templates không có trên runner.
+  - Workflow duy trì danh sách thư mục riêng từ khi repo còn chứa apk.
+  - Kiểm tra cục bộ dùng cả repo nên không kiểm được danh sách này khi workspace mở rộng.
+root_cause: Workflow sao chép phạm vi workspace thủ công và không có kiểm tra đồng bộ.
+fix: Bỏ sparse-checkout trong workflow APK và CI.
+escape: Build trên máy có đủ packages.
+regression:
+  risk: low
+  affected: Dung lượng checkout trên runner.
+  verified: Đối chiếu pnpm-workspace.yaml với cây Git và kiểm tra không còn sparse-checkout.
+similar:
+  query: rg -n sparse-checkout .github/workflows
+  results:
+    - {where: .github/workflows/ci.yml, action: fixed, note: Bỏ cả hai danh sách cũ.}
+prevention:
+  - type: tooling
+    what: Checkout toàn bộ cây Git để tự lấy các package mới.
+files: [.github/workflows/build-apk.yml, .github/workflows/ci.yml]
