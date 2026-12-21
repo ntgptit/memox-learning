@@ -1,0 +1,17 @@
+id: 2026-12-21-home-empty-run-measures-launch-screen
+analysis_version: 2
+title: Lượt đo empty của trang Học chụp màn khởi động, không phải trang Học của người mới
+status: OPEN
+kind: technical
+found_by: agent
+severity: major
+area: [home, scripts]
+class: verification-gap
+pattern: evidence-misleading
+symptom: Hai dòng /study có state empty báo lệch mép 6 px và cảnh báo sync-watchdog; ảnh là màn "Đang chuẩn bị dữ liệu…" với nút Tải lại.
+detection: Mở ảnh 360-light-empty.png của pnpm verify:site --route /study --final yes; lỗi đã có ở lượt đo trước khi sửa trang Học.
+prevention:
+  - type: guard
+    what: Khi sửa, cho dòng đo đỏ với lý do rõ khi trang còn ở màn khởi động, và cho lượt empty đánh dấu đã đồng bộ lần đầu để vẽ đúng trang của người mới.
+files: [scripts/verify-screen.mjs]
+tags: [verify-screen, empty, launch]

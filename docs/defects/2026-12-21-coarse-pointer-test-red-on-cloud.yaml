@@ -1,0 +1,17 @@
+id: 2026-12-21-coarse-pointer-test-red-on-cloud
+analysis_version: 2
+title: Test pointerMatches của browser-check đỏ trên máy cloud, làm gate dừng
+status: OPEN
+kind: technical
+found_by: gate
+severity: minor
+area: [scripts]
+class: tooling
+pattern: environment-assumption
+symptom: '"pointerMatches tells a phone page whose coarse pointer a full-page screenshot turned off" chờ false nhưng nhận true, nên pnpm gate dừng ở bước scripts.'
+detection: node --test scripts/browser-check.test.mjs, đỏ 2/2 lần khi chạy riêng; file test và browser-check.mjs giống hệt origin/main.
+prevention:
+  - type: test
+    what: Khi sửa, tách phần giả định ảnh cả trang làm mất con trỏ thô khỏi phần kiểm pointerMatches, để test không phụ thuộc bản Chromium.
+files: [scripts/browser-check.test.mjs, scripts/browser-check.mjs]
+tags: [playwright, chromium, gate]

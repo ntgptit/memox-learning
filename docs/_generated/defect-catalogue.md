@@ -14,17 +14,19 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 3 | 1 | 0 | 0 | 0 | 4 |
+| Lỗi kỹ thuật | 4 | 1 | 1 | 0 | 0 | 6 |
 | Lỗi nghiệp vụ | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Tổng** | **3** | **1** | **0** | **0** | **0** | **4** |
+| **Tổng** | **4** | **1** | **1** | **0** | **0** | **6** |
 
-Chưa sửa (`OPEN`): **1**.
+Chưa sửa (`OPEN`): **3**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **4/4** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **6/6** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
+| [2026-12-21-home-empty-run-measures-launch-screen](#2026-12-21-home-empty-run-measures-launch-screen) | Lượt đo empty của trang Học chụp màn khởi động, không phải trang Học của người mới | verification-gap | major | OPEN | agent |
 | [2026-12-21-truncate-clips-stacked-vietnamese-marks](#2026-12-21-truncate-clips-stacked-vietnamese-marks) | Tên cắt bằng dấu ba chấm mất dấu trên, "Ẩm thực" đọc thành "Ấm thực" | ui-regression | major | OPEN | agent |
+| [2026-12-21-coarse-pointer-test-red-on-cloud](#2026-12-21-coarse-pointer-test-red-on-cloud) | Test pointerMatches của browser-check đỏ trên máy cloud, làm gate dừng | tooling | minor | OPEN | gate |
 
 ## 1. Lỗi kỹ thuật
 
@@ -33,7 +35,9 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter) | Workflow APK vẫn chọn package web cũ sau khi đổi tên MemoX | other | major | FIXED | agent |
 | [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout) | Build APK thiếu ebook-templates do checkout bỏ sót packages | other | major | FIXED | test |
 | [2026-12-21-display-title-clips-vietnamese-marks](#2026-12-21-display-title-clips-vietnamese-marks) | Tiêu đề lớn trang Học bị cắt mũ chữ Ô và dấu nặng trên máy tính | ui-regression | major | FIXED | agent |
+| [2026-12-21-home-empty-run-measures-launch-screen](#2026-12-21-home-empty-run-measures-launch-screen) | Lượt đo empty của trang Học chụp màn khởi động, không phải trang Học của người mới | verification-gap | major | OPEN | agent |
 | [2026-12-21-truncate-clips-stacked-vietnamese-marks](#2026-12-21-truncate-clips-stacked-vietnamese-marks) | Tên cắt bằng dấu ba chấm mất dấu trên, "Ẩm thực" đọc thành "Ấm thực" | ui-regression | major | OPEN | agent |
+| [2026-12-21-coarse-pointer-test-red-on-cloud](#2026-12-21-coarse-pointer-test-red-on-cloud) | Test pointerMatches của browser-check đỏ trên máy cloud, làm gate dừng | tooling | minor | OPEN | gate |
 
 ## 2. Lỗi nghiệp vụ
 
@@ -58,8 +62,8 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `bulk-edit-collateral` | 0 | — |
 | `contract-mismatch` | 0 | — |
 | `access-control-gap` | 0 | — |
-| `environment-assumption` | 0 | — |
-| `evidence-misleading` | 0 | — |
+| `environment-assumption` | 1 | [2026-12-21-coarse-pointer-test-red-on-cloud](#2026-12-21-coarse-pointer-test-red-on-cloud) |
+| `evidence-misleading` | 1 | [2026-12-21-home-empty-run-measures-launch-screen](#2026-12-21-home-empty-run-measures-launch-screen) |
 | `unmeasured-assumption` | 2 · **lặp lại** | [2026-12-21-display-title-clips-vietnamese-marks](#2026-12-21-display-title-clips-vietnamese-marks), [2026-12-21-truncate-clips-stacked-vietnamese-marks](#2026-12-21-truncate-clips-stacked-vietnamese-marks) |
 | `requirement-misread` | 0 | — |
 | `visual-hierarchy-gap` | 0 | — |
@@ -147,6 +151,14 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Test quét mọi className có type-display hoặc type-title kèm line-clamp và đỏ khi thiếu khoảng đệm cho dấu tiếng Việt. ([2026-12-21-display-title-clips-vietnamese-marks](#2026-12-21-display-title-clips-vietnamese-marks))
 - [ ] `guard`: Khi sửa: sửa ở lớp truncate dùng chung (cắt ngang, không cắt dọc), kiểm mọi phần tử flex đang dựa vào overflow hidden để co lại, rồi thêm test hợp đồng cho lớp này. ([2026-12-21-truncate-clips-stacked-vietnamese-marks](#2026-12-21-truncate-clips-stacked-vietnamese-marks))
 
+**`verification-gap`** — Kiểm chứng sai hoặc thiếu: ảnh gây hiểu lầm, chưa chụp, đo sai, báo xong khi chưa kiểm
+
+- [ ] `guard`: Khi sửa, cho dòng đo đỏ với lý do rõ khi trang còn ở màn khởi động, và cho lượt empty đánh dấu đã đồng bộ lần đầu để vẽ đúng trang của người mới. ([2026-12-21-home-empty-run-measures-launch-screen](#2026-12-21-home-empty-run-measures-launch-screen))
+
+**`tooling`** — Dùng sai công cụ, lệnh, môi trường
+
+- [ ] `test`: Khi sửa, tách phần giả định ảnh cả trang làm mất con trỏ thô khỏi phần kiểm pointerMatches, để test không phụ thuộc bản Chromium. ([2026-12-21-coarse-pointer-test-red-on-cloud](#2026-12-21-coarse-pointer-test-red-on-cloud))
+
 **`other`** — Không thuộc nhóm nào ở trên (dùng hiếm, thêm nhóm nếu lặp lại)
 
 - [ ] `guard`: Dùng --fail-if-no-match để dừng khi bộ lọc không chọn package. ([2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter))
@@ -221,6 +233,22 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `tooling`: Checkout toàn bộ cây Git để tự lấy các package mới.
 - **File liên quan:** `.github/workflows/build-apk.yml`, `.github/workflows/ci.yml`
 
+<a id="2026-12-21-coarse-pointer-test-red-on-cloud"></a>
+### 2026-12-21-coarse-pointer-test-red-on-cloud — Test pointerMatches của browser-check đỏ trên máy cloud, làm gate dừng
+
+- **Loại:** Lỗi kỹ thuật · nhóm `tooling` · mức `minor` · OPEN
+- **Pattern kỹ thuật:** `environment-assumption`
+- **Phát hiện bởi:** Gate (typecheck, lint, build, CI)
+- **Khu vực:** scripts
+- **Triệu chứng:**
+  "pointerMatches tells a phone page whose coarse pointer a full-page screenshot turned off" chờ false nhưng nhận true, nên pnpm gate dừng ở bước scripts.
+- **Phát hiện thế nào:**
+  node --test scripts/browser-check.test.mjs, đỏ 2/2 lần khi chạy riêng; file test và browser-check.mjs giống hệt origin/main.
+- **Phòng ngừa:**
+  - `test`: Khi sửa, tách phần giả định ảnh cả trang làm mất con trỏ thô khỏi phần kiểm pointerMatches, để test không phụ thuộc bản Chromium.
+- **File liên quan:** `scripts/browser-check.test.mjs`, `scripts/browser-check.mjs`
+- **Thẻ:** `playwright`, `chromium`, `gate`
+
 <a id="2026-12-21-display-title-clips-vietnamese-marks"></a>
 ### 2026-12-21-display-title-clips-vietnamese-marks — Tiêu đề lớn trang Học bị cắt mũ chữ Ô và dấu nặng trên máy tính
 
@@ -256,6 +284,22 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `test`: Test quét mọi className có type-display hoặc type-title kèm line-clamp và đỏ khi thiếu khoảng đệm cho dấu tiếng Việt. (`apps/web/src/shared/styles/clamped-title-ink.contract.test.ts`)
 - **File liên quan:** `apps/web/src/features/home/ui/home-next.tsx`, `apps/web/src/shared/styles/clamped-title-ink.contract.test.ts`
 - **Thẻ:** `line-clamp`, `tieng-viet`, `dau`, `line-height`
+
+<a id="2026-12-21-home-empty-run-measures-launch-screen"></a>
+### 2026-12-21-home-empty-run-measures-launch-screen — Lượt đo empty của trang Học chụp màn khởi động, không phải trang Học của người mới
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `major` · OPEN
+- **Pattern kỹ thuật:** `evidence-misleading`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** home, scripts
+- **Triệu chứng:**
+  Hai dòng /study có state empty báo lệch mép 6 px và cảnh báo sync-watchdog; ảnh là màn "Đang chuẩn bị dữ liệu…" với nút Tải lại.
+- **Phát hiện thế nào:**
+  Mở ảnh 360-light-empty.png của pnpm verify:site --route /study --final yes; lỗi đã có ở lượt đo trước khi sửa trang Học.
+- **Phòng ngừa:**
+  - `guard`: Khi sửa, cho dòng đo đỏ với lý do rõ khi trang còn ở màn khởi động, và cho lượt empty đánh dấu đã đồng bộ lần đầu để vẽ đúng trang của người mới.
+- **File liên quan:** `scripts/verify-screen.mjs`
+- **Thẻ:** `verify-screen`, `empty`, `launch`
 
 <a id="2026-12-21-truncate-clips-stacked-vietnamese-marks"></a>
 ### 2026-12-21-truncate-clips-stacked-vietnamese-marks — Tên cắt bằng dấu ba chấm mất dấu trên, "Ẩm thực" đọc thành "Ấm thực"
