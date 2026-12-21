@@ -13,7 +13,7 @@ import { speak } from '@/shared/lib/speech'
 import { createLogger } from '@/shared/logging/logger'
 
 import { useDeckCards } from '../hooks/use-deck-cards'
-import { filterSubDecks, type DeckNode } from '../domain/deck-list-model'
+import { filterSubDecks, isFolderNode, type DeckNode } from '../domain/deck-list-model'
 import type { DeckFilter } from '../domain/deck-study-group'
 import { useDeckNode } from '../hooks/use-deck-node'
 import { useDeckOperations } from '../hooks/use-deck-operations'
@@ -131,6 +131,8 @@ export function DeckDetailScreen({ deckId, filter, sort, onViewChange, onDeleted
             deckName={node.name}
             pair={node.pairLabel}
             illustrationKey={node.illustrationKey}
+            cardCount={node.cardCount}
+            isFolder={isFolderNode(node)}
             newCount={node.newCount}
             learningCount={node.learningCount}
             playableCount={node.playableCount}

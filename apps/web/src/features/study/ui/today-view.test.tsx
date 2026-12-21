@@ -98,11 +98,11 @@ describe('TodayView', () => {
     expect(screen.getByRole('link', { name: 'Học' })).toHaveAttribute('href', '/study')
   })
 
-  it('draws the obsidian aurora deck cover thumbnail on every deck row (M34, SC47)', async () => {
+  it('draws the light-paper deck cover thumbnail with CoverIllustration on every deck row (M34, SC47)', async () => {
     const { container } = await draw(ready)
     const thumbs = container.querySelectorAll('[data-slot="deck-cover-thumb"][data-object=""]')
     expect(thumbs).toHaveLength(3)
-    for (const thumb of thumbs) expect(thumb.querySelector('[data-slot="aurora-artwork"]')).not.toBeNull()
+    for (const thumb of thumbs) expect(thumb.querySelector('[data-slot="cover-illustration"]')).not.toBeNull()
   })
 
   it('shows multi-pair pills and 2-layer progress bars when deck metadata is enriched', async () => {

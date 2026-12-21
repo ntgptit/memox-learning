@@ -99,7 +99,7 @@ function OfflineShelfSection({
       <ul
         data-part="books"
         aria-label={t('ebooks.shelf.downloadedSection')}
-        className="-mx-4 flex scrollbar-none gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-4 md:gap-6 md:overflow-visible md:px-0 lg:grid-cols-5"
+        className="-mx-4 flex scrollbar-none gap-4 overflow-x-auto px-4 pt-3 pb-2 md:mx-0 md:grid md:grid-cols-4 md:gap-6 md:overflow-visible md:px-0 md:pt-0 lg:grid-cols-5"
       >
         {books.map((book, index) => (
           <EbookShelfCard

@@ -2,6 +2,17 @@ export { ActionGroup } from './action-group'
 export { AppLink } from './app-link'
 export { Logo, LogoMark, type LogoTone } from './brand/logo'
 export { ConfirmDialog, type ConfirmDialogProps } from './confirm-dialog'
+export {
+  ResponsiveOverlay,
+  ResponsiveOverlayBody,
+  ResponsiveOverlayClose,
+  ResponsiveOverlayContent,
+  ResponsiveOverlayDescription,
+  ResponsiveOverlayFooter,
+  ResponsiveOverlayHeader,
+  ResponsiveOverlayTitle,
+  ResponsiveOverlayTrigger,
+} from './responsive-overlay'
 export { ProgressRing } from './progress-ring'
 export { AppFrame, NotificationDot } from './app/app-frame'
 export { tabBarLinkVariants, topBarLinkVariants, topBarSearchVariants } from './app/frame-variants'
@@ -25,7 +36,6 @@ export { DaypartIcon, type Daypart } from './objects/daypart'
 export { StreakDay, StreakIcon } from './objects/streak'
 export { StudyCard, StudyCardDeck, StudyCardFooter, StudyCardHeader, StudyCardReading, StudyCardWord, type StudyCardSize } from './objects/study-card'
 export { Illustration, type IllustrationKind } from './illustration/illustration'
-export { AuroraArtwork } from './illustration/aurora-artwork'
 export { CoverIllustration } from './illustration/cover-illustration'
 export { IllustrationPicker, type IllustrationPickerProps } from './illustration/illustration-picker'
 export { EMPTY_STATE_ILLUSTRATION, type EmptyStateWithIllustration } from './illustration/empty-state-illustration'

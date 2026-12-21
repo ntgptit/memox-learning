@@ -6,7 +6,7 @@ import { Progress } from '@/components/ui/progress'
 import { useT } from '@/shared/hooks/use-t'
 import { clampPercent } from '@/shared/lib/percent'
 import { cn } from '@/shared/lib/utils'
-import { AppLink, MiniSheet, MiniTrophy } from '@/shared/ui'
+import { AppLink, DeckCoverThumb, MiniSheet, MiniTrophy } from '@/shared/ui'
 
 import type { HomeCuratedState } from '../domain/home-blocks'
 import type { HomeExamRow } from '../domain/home-exam-rows'
@@ -132,11 +132,6 @@ export function HomeExams({ part, head, rows, strip = false }: { part: string; h
   )
 }
 
-const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
-const firstLetter = (name: string) => (graphemes.segment(name.trim())[Symbol.iterator]().next().value?.segment ?? '').toLocaleUpperCase()
-
-const SYLLABLE_TILE = 'bg-pillar-vocab text-pillar-vocab-foreground'
-
 export function HomeCurated({ part, head, curated, onNear, strip = false }: { part: string; head: string; curated: HomeCuratedState; onNear: () => void; strip?: boolean }) {
   const t = useT()
   const ref = useRef<HTMLElement>(null)
@@ -173,11 +168,7 @@ export function HomeCurated({ part, head, curated, onNear, strip = false }: { pa
               part={`${part}/rows/${nth('row', index)}`}
               strip={strip}
               target={{ to: '/curated/$deckId', params: { deckId: deck.id } }}
-              lead={
-                <span aria-hidden="true" lang={deck.nameLang || undefined} className={cn(TILE, 'type-item', SYLLABLE_TILE)}>
-                  {firstLetter(deck.name)}
-                </span>
-              }
+              lead={<DeckCoverThumb size="sm" kind="curated" illustration={{ seed: deck.id }} />}
               title={deck.name}
               titleLang={deck.nameLang || undefined}
               detail={deck.detail === null ? t('home.curated.cards', { count: deck.cardCount }) : t('home.curated.detail', { detail: deck.detail, count: deck.cardCount })}

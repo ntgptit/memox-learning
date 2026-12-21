@@ -98,6 +98,16 @@ describe('homeDecksOf', () => {
   it('reads nothing learnt without decks', () => {
     expect(homeDecksOf([], 'vi', codes).learned).toEqual({ count: 0, learningCount: 0, percent: 0 })
   })
+
+  it('derives folder role consistently for hidden-only children and legacy mixed parents with own cards', () => {
+    const folder = deck('folder', 'Mẹ chuẩn', { dueCount: 2, cardCount: 4 })
+    const hiddenChild = deck('hidden-child', 'Con ẩn', { parentId: 'folder', isHidden: true, dueCount: 2, cardCount: 4 })
+    const legacy = deck('legacy', 'Mẹ hỗn hợp', { dueCount: 1, cardCount: 5 })
+    const legacyChild = deck('legacy-child', 'Con hỗn hợp', { parentId: 'legacy', cardCount: 2 })
+    const { studying } = homeDecksOf([folder, hiddenChild, legacy, legacyChild], 'vi', codes, new Set(['hidden-child', 'legacy', 'legacy-child']))
+    expect(studying.find((item) => item.id === 'folder')?.isFolder).toBe(true)
+    expect(studying.find((item) => item.id === 'legacy')?.isFolder).toBe(false)
+  })
 })
 
 describe('homeExamOf', () => {

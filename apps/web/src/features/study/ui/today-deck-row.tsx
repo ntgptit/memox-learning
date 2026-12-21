@@ -17,7 +17,7 @@ export function TodayDeckRow({ part, row, kind }: { part: string; row: TodayRow;
   const showProgress = row.cardCount !== undefined && row.cardCount > 0 && learnedPercent !== undefined
   return (
     <li data-part={part} className="flex min-h-18 items-center gap-3.5 py-3 first:pt-0 last:pb-0">
-      <DeckCoverThumb size="md" part={`${part}/rlead/cv`} illustration={{ key: row.illustrationKey, seed: row.id }} />
+      <DeckCoverThumb size="md" kind={row.isFolder ? 'folder' : 'deck'} cardCount={row.cardCount} part={`${part}/rlead/cv`} illustration={{ key: row.illustrationKey, seed: row.id }} />
       <div data-part={`${part}/rb`} className="flex min-w-0 flex-1 flex-col gap-1">
         <AppLink
           to="/decks/$deckId"

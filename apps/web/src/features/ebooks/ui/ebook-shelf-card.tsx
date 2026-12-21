@@ -17,7 +17,7 @@ export function EbookBookCover({
   decorative = false,
   className,
 }: {
-  book: Pick<EbookSummary, 'id' | 'title' | 'level'>
+  book: Pick<EbookSummary, 'id' | 'title' | 'level'> & { seriesTitle?: string }
   coverUrl?: string
   size?: StoryBookSize
   hideLevel?: boolean
@@ -26,9 +26,12 @@ export function EbookBookCover({
 }) {
   return (
     <StoryBook
+      kind="book"
       title={book.title}
       titleLang=""
-      level={hideLevel ? '' : (book.level ?? '')}
+      level={book.level ?? ''}
+      hideLevelChip={hideLevel}
+      seriesLabel={book.seriesTitle}
       image={coverUrl}
       illustration={{ seed: book.id }}
       size={size}
@@ -65,7 +68,7 @@ export function EbookShelfCard({
             className="aspect-5/7 h-auto w-full md:h-auto md:w-full"
           />
           {isDownloaded ? (
-            <span className="pointer-events-none absolute right-2 bottom-2 inline-flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-surface-tint shadow-card-rest">
+            <span className="pointer-events-none absolute -top-1.5 -left-1.5 inline-flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-surface-tint shadow-card-rest transition duration-200 ease-out motion-safe:lift:-translate-y-1 motion-safe:lift:-rotate-1 motion-safe:press:translate-y-0 motion-safe:press:rotate-0 motion-reduce:transition-none">
               <CheckIcon aria-hidden="true" className="size-4" />
               <span className="sr-only type-label">{t('ebooks.shelf.inLibrary')}</span>
             </span>

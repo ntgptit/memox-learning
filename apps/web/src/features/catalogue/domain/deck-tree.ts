@@ -92,6 +92,14 @@ export function visibleBranchIds(rootId: string, decks: readonly (DeckNodeRef & 
   return result
 }
 
+export function folderDeckIds(decks: readonly DeckNodeRef[], deckIdsWithCards: ReadonlySet<string> = new Set()): Set<string> {
+  const folders = new Set<string>()
+  for (const deck of decks) {
+    if (deck.parentId !== null && !deckIdsWithCards.has(deck.parentId)) folders.add(deck.parentId)
+  }
+  return folders
+}
+
 export function isInParentCycle(deckId: string, decks: readonly DeckNodeRef[]): boolean {
   const parentOf = existingParents(decks)
   const seen = new Set<string>()

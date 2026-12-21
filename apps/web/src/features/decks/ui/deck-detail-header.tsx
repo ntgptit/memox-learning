@@ -10,7 +10,7 @@ import { cn } from '@/shared/lib/utils'
 import { deckCoverTransitionName, sharedObjectProps } from '@/shared/lib/view-transition'
 import { ActionGroup, AppLink, DeckCover } from '@/shared/ui'
 
-import type { DeckNode } from '../domain/deck-list-model'
+import { isFolderNode, type DeckNode } from '../domain/deck-list-model'
 
 import { DECK_BENTO_TRAY, DeckStageFrame } from './deck-blocks'
 
@@ -125,7 +125,7 @@ export function DeckDetailHeader({ deck, meta, menu, onResume, backPath = '/deck
   const t = useT()
   const total = deck.stages.learned + deck.stages.late + deck.stages.early + deck.stages.fresh
   const percent = deck.learnedPercent
-  const holdsDecks = !deck.hasOwnCards && deck.children.length > 0
+  const holdsDecks = isFolderNode(deck)
   const tray = (
     <div className={cn(DECK_BENTO_TRAY, 'flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between lg:gap-8')}>
       <div className="flex min-w-0 flex-1 flex-col gap-4">
@@ -172,6 +172,7 @@ export function DeckDetailHeader({ deck, meta, menu, onResume, backPath = '/deck
         >
           <div data-part="dhead/cvw" className="w-48 shrink-0 md:w-72 lg:w-auto" {...sharedObjectProps(deckCoverTransitionName(deck.id), [backPath])}>
             <DeckCover
+              kind={holdsDecks ? 'folder' : 'deck'}
               pair={deck.pairLabel}
               illustration={{ key: deck.illustrationKey, seed: deck.id }}
               size="hero"

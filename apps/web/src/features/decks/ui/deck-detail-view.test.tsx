@@ -83,12 +83,12 @@ describe('DeckDetailHeader (S16, SCR-C-DECK-DETAIL)', () => {
     expect(screen.queryByRole('link', { name: 'Thêm thẻ' })).not.toBeInTheDocument()
   })
 
-  it('shows the default aurora artwork of the deck on its cover, taken from its id (ADR 0008)', async () => {
+  it('shows the default clay CoverIllustration of the deck on its cover, taken from its id (ADR 0008)', async () => {
     const { container } = await renderWithRouter(header(deck()))
-    const art = container.querySelector('[data-slot="deck-cover"] [data-slot="aurora-artwork"]')
+    const art = container.querySelector('[data-slot="deck-cover"] [data-slot="cover-illustration"]')
     expect(art).not.toBeNull()
     const again = await renderWithRouter(header(deck()))
-    expect(again.container.querySelector('[data-slot="aurora-artwork"]')).toHaveAttribute('data-key', art?.getAttribute('data-key'))
+    expect(again.container.querySelector('[data-slot="cover-illustration"]')).toHaveAttribute('data-key', art?.getAttribute('data-key'))
   })
 
   it('draws the pencil of an empty deck inside a bento card with the way to a sub-deck (ST-C-DECK-DETAIL-EMPTY)', async () => {

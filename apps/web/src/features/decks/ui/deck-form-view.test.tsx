@@ -43,7 +43,7 @@ describe('DeckFormView (S17, SCR-C-DECK-CREATE, SCR-C-DECK-EDIT)', () => {
     const { container } = await renderWithRouter(<Harness onSubmit={onSubmit} initial={{ firstName: 'Bộ mới', firstLanguageId: '1', secondLanguageId: '2' }} />)
     await userEvent.click(await screen.findByRole('button', { name: /Hình minh hoạ/ }))
     await userEvent.click(screen.getByRole('radio', { name: 'Xe buýt' }))
-    expect(container.querySelector('aside [data-slot="aurora-artwork"]')).toHaveAttribute('data-key', '30')
+    expect(container.querySelector('aside [data-slot="cover-illustration"]')).toHaveAttribute('data-key', '30')
     await userEvent.click(screen.getByRole('button', { name: 'Tạo bộ thẻ' }))
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ illustrationKey: 30 }), expect.anything())
   })
@@ -87,7 +87,7 @@ describe('DeckFormView (S17, SCR-C-DECK-CREATE, SCR-C-DECK-EDIT)', () => {
   it('previews the cover with the default picture, seeded like its tone (ADR 0008)', async () => {
     const { container } = await renderWithRouter(<Harness onSubmit={vi.fn()} />)
     await screen.findByRole('textbox', { name: 'Tên bộ thẻ' })
-    expect(container.querySelector('[data-slot="deck-cover"] [data-slot="aurora-artwork"]')).not.toBeNull()
+    expect(container.querySelector('[data-slot="deck-cover"] [data-slot="cover-illustration"]')).not.toBeNull()
   })
 
   it('keeps the details folded until asked (ACT-C-DECK-CREATE-DETAILS)', async () => {

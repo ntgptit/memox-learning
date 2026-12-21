@@ -34,7 +34,7 @@ describe('DeckActionsMenu below md: a bottom sheet', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Thao tác cho Món ăn Hàn Quốc' }))
     const sheet = await screen.findByRole('dialog', { name: 'Món ăn Hàn Quốc' })
     expect(sheet).toHaveAccessibleDescription('KO → VI')
-    expect(sheet.querySelector('[data-slot="aurora-artwork"]')).not.toBeNull()
+    expect(sheet.querySelector('[data-slot="cover-illustration"]')).not.toBeNull()
     expect(within(sheet).getByRole('button', { name: 'Đóng' })).toBeInTheDocument()
   })
 

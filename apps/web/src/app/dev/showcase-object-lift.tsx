@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 
 import { ClassTicket, DeckCover, DeckCoverCaption, DeckCoverThumb, ExamPaper, ObjectCompact, StoryBook, StoryBookCaption, StudyCard, StudyCardDeck, StudyCardFooter, StudyCardHeader, StudyCardReading, StudyCardWord } from '@/shared/ui'
 
-import trainTicket from './assets/train-ticket.png'
 import { Sample, ShowcaseSection } from './showcase-section'
 
 const STATES = [
@@ -55,7 +54,7 @@ function Deck() {
 function Book() {
   return (
     <div className="flex w-30 flex-col md:w-40">
-      <StoryBook title="강릉행 기차표" titleLang="ko" level="Sơ cấp 2" image={trainTicket} />
+      <StoryBook binding="paperback" title="강릉행 기차표" titleLang="ko" level="Sơ cấp 2" />
       <StoryBookCaption title="Tấm vé đi Gangneung" progressLabel="Chương 3 trên 12" progressPercent={25} />
     </div>
   )
@@ -110,6 +109,28 @@ export function ShowcaseObjectLift() {
       <div className="flex flex-col gap-12">
         <Matrix />
         <div className="flex flex-wrap items-start gap-x-14 gap-y-10">
+          <Sample label="StudyCard laptop & compact, nhấc" className="items-end gap-8">
+            <div data-preview="hover">
+              <StudyCard size="laptop">
+                <StudyCardHeader>
+                  <StudyCardDeck>Món ăn Hàn Quốc</StudyCardDeck>
+                </StudyCardHeader>
+                <StudyCardWord lang="ko">국수</StudyCardWord>
+                <StudyCardReading>guk-su</StudyCardReading>
+                <StudyCardFooter>
+                  <span className="text-object-muted-foreground">Nhớ nghĩa không?</span>
+                </StudyCardFooter>
+              </StudyCard>
+            </div>
+            <div data-preview="hover">
+              <StudyCard size="compact">
+                <StudyCardWord lang="ko">국수</StudyCardWord>
+              </StudyCard>
+            </div>
+            <div data-preview="hover">
+              <ExamPaper size="xs" selected={2} lang="ko" label="Tờ đề TOPIK II thu gọn" />
+            </div>
+          </Sample>
           <Sample label="DeckCover hero, nhấc" className="w-full max-w-110 *:block">
             <div data-preview="hover">
               <DeckCover size="hero" pair="KO → VI" illustration={{ seed: 'deck-hero' }} />
@@ -121,7 +142,7 @@ export function ShowcaseObjectLift() {
             </div>
           </Sample>
           <Sample label="StoryBook s (đầu hàng, không nhấc)">
-            <StoryBook title="노란 우산" titleLang="ko" level="Sơ cấp 1" size="s" image={trainTicket} />
+            <StoryBook binding="tome" title="노란 우산" titleLang="ko" level="Sơ cấp 1" size="s" />
           </Sample>
         </div>
         <Sample label="Trên nền tối: giấy vật thể vẫn sáng, bóng sâu hơn" className="w-full *:block">

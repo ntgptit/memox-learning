@@ -40,10 +40,10 @@ function Tile({ tile, part }: { tile: CuratedTile; part: string }) {
         className={DECK_TILE_SURFACE}
       >
         <div className="shrink-0" {...sharedObjectProps(deckCoverTransitionName(tile.id), [`/curated/${tile.id}`])}>
-          <DeckCoverThumb size="lg" part={`${part}/cv`} illustration={{ seed: tile.id }} />
+          <DeckCoverThumb size="lg" kind="curated" part={`${part}/cv`} illustration={{ seed: tile.id }} />
         </div>
         <div data-slot="deck-tile-body" className="flex min-w-0 flex-1 flex-col gap-2">
-          <div className="flex min-h-6 items-center justify-between gap-2">
+          <div className="flex min-h-7 items-center justify-between gap-2">
             <span data-part={`${part}/cv-t`} data-free-name="" className="min-w-0 flex-1 truncate text-foreground type-item">
               {tile.title}
             </span>

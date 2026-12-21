@@ -33,6 +33,8 @@ export interface DeckActionsMenuProps {
   deckName: string
   pair?: string
   illustrationKey?: number | null
+  cardCount?: number
+  isFolder?: boolean
   newCount: number
   learningCount: number
   playableCount: number
@@ -213,7 +215,7 @@ export function DeckActionsMenu(props: DeckActionsMenuProps) {
       </SheetTrigger>
       <SheetContent side="bottom" closeLabel={t('common.close')}>
         <SheetHeader className="flex-row items-center gap-3">
-          <DeckCoverThumb illustration={{ key: illustrationKey, seed: deckId }} />
+          <DeckCoverThumb kind={props.isFolder ? 'folder' : 'deck'} cardCount={props.cardCount} illustration={{ key: illustrationKey, seed: deckId }} />
           <div className="flex min-w-0 flex-col">
             <SheetTitle className="truncate">{deckName}</SheetTitle>
             {pair === undefined ? null : <SheetDescription>{pair}</SheetDescription>}

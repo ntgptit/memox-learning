@@ -5,7 +5,6 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { masteryLevel } from '@/shared/lib/mastery-level'
 import {
-  AuroraArtwork,
   ClassTicket,
   DeckCover,
   DeckCoverCaption,
@@ -34,12 +33,24 @@ import {
 } from '@/shared/ui'
 
 import noodles from './assets/noodles.png'
-import trainTicket from './assets/train-ticket.png'
-import umbrella from './assets/umbrella.png'
 import { SAMPLE } from './showcase-samples'
 import { Sample, ShowcaseSection } from './showcase-section'
 
 const OPTIONS = ['가는데', '가려고', '가거나', '가더니'] as const
+const EBOOK_SAMPLES = [
+  { label: 'Ebook Sơ cấp (gáy Sage, 1 nấc)', title: '한국어 첫걸음 문법', level: 'Sơ cấp 1', series: 'LEVEL 1', caption: 'Ngữ pháp nhập môn', progress: 'Chương 2 trên 10', percent: 20 },
+  { label: 'Ebook Trung cấp (gáy Terracotta, 2 nấc)', title: '실전 한국어 회화와 표현', level: 'Trung cấp 2', series: 'LEVEL 2', caption: 'Hội thoại thực chiến', progress: 'Chương 6 trên 12', percent: 50 },
+  { label: 'Ebook Cao cấp (gáy Navy chỉ đồng, 3 nấc)', title: '학술 읽기 및 고급 논술', level: 'Cao cấp', series: 'LEVEL 3', caption: 'Đọc học thuật & Nghị luận', progress: '14 chương, cao cấp' },
+  { label: 'Ebook TOPIK (gáy Đỏ rượu kẻ đôi)', title: 'TOPIK II 쓰기 핵심 전략', level: 'TOPIK II', series: 'TOPIK II', caption: 'Chiến lược Viết câu 53–54', progress: 'Đã đọc hết', percent: 100 },
+] as const
+const STORY_SAMPLES = [
+  { binding: 'tome', label: 'StoryBook · 1. Classic Tome', title: '할머니의 찻집', level: 'Trung cấp 1', caption: 'Tiệm trà của bà', progress: '15 chương, trung cấp 1' },
+  { binding: 'paperback', label: 'StoryBook · 2. Cloth Paperback', title: '강릉행 기차표', level: 'Sơ cấp 2', caption: 'Tấm vé đi Gangneung', progress: 'Chương 3 trên 12', percent: 25 },
+  { binding: 'journal', label: 'StoryBook · 3. Stitched Journal', title: '서울의 아침 시장', level: 'Sơ cấp 1', caption: 'Chợ sáng Seoul', progress: 'Đã đọc hết', percent: 100 },
+  { binding: 'stab', label: 'StoryBook · 4. Thread-Bound 선장본', title: '세 번째 나무 문', level: 'Trung cấp 2', caption: 'Cánh cửa thứ ba', progress: 'Chương 6 trên 20', percent: 30 },
+  { binding: 'obi', label: 'StoryBook · 5. Obi Belly-Band', title: '한강 밤산책 이야기', level: 'Sơ cấp 2', caption: 'Đêm dạo bước sông Hàn', progress: '8 chương, sơ cấp 2' },
+  { binding: 'slipcase', label: 'StoryBook · 6. Slipcase', title: '도서관의 비밀 기록', level: 'Cao cấp', caption: 'Bí mật thư viện', progress: '14 chương, cao cấp' },
+] as const
 
 function HeroCard({ deck = 'Món ăn Hàn Quốc', word = '국수', lang = 'ko', reading = 'guk-su' }: { deck?: string; word?: string; lang?: string; reading?: string }) {
   return (
@@ -108,15 +119,22 @@ export function ShowcaseObjects() {
           </Sample>
           <Sample label="StudyCard small, nằm phẳng">
             <StudyCard size="small" stacked={false}>
-              <StudyCardHeader>
-                <StudyCardDeck>Món ăn Hàn Quốc</StudyCardDeck>
-              </StudyCardHeader>
+              <StudyCardHeader><StudyCardDeck>Món ăn Hàn Quốc</StudyCardDeck></StudyCardHeader>
               <StudyCardWord lang="ko">국수</StudyCardWord>
               <StudyCardReading>guk-su</StudyCardReading>
-              <StudyCardFooter>
-                <span className="text-object-muted-foreground">Nhớ nghĩa không?</span>
-              </StudyCardFooter>
+              <StudyCardFooter><span className="text-object-muted-foreground">Nhớ nghĩa không?</span></StudyCardFooter>
             </StudyCard>
+          </Sample>
+          <Sample label="StudyCard laptop (Hero gọn 1280–1366×768)">
+            <StudyCard size="laptop">
+              <StudyCardHeader><StudyCardDeck>Món ăn Hàn Quốc</StudyCardDeck></StudyCardHeader>
+              <StudyCardWord lang="ko">국수</StudyCardWord>
+              <StudyCardReading>guk-su</StudyCardReading>
+              <StudyCardFooter><span className="text-object-muted-foreground">Nhớ nghĩa không?</span></StudyCardFooter>
+            </StudyCard>
+          </Sample>
+          <Sample label="StudyCard compact (1:1 khe di động, một từ rõ nét)">
+            <StudyCard size="compact"><StudyCardWord lang="ko">국수</StudyCardWord></StudyCard>
           </Sample>
         </div>
         <Sample label="StudyCard session, từ dài cắt trong thẻ" className="w-full gap-10">
@@ -135,49 +153,50 @@ export function ShowcaseObjects() {
           </StudyCard>
         </Sample>
         <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 md:gap-x-6">
-          <Sample label="DeckCover có ảnh, đã thuộc 33 %" className="*:flex-col *:flex-nowrap *:items-stretch">
-            <DeckCover pair="KO → VI" image={noodles} />
+          <Sample label="DeckCover kind=deck (D1 xấp 3 thẻ xòe quạt, có ảnh)" className="*:flex-col *:flex-nowrap *:items-stretch">
+            <DeckCover kind="deck" pair="KO → VI" image={noodles} />
             <DeckCoverCaption name="Món ăn Hàn Quốc" summary="12 thẻ, 6 cần ôn" learnedLabel="Đã thuộc 33%" learnedPercent={33} />
           </Sample>
-          <Sample label="DeckCover Obsidian Aurora, 0 %" className="*:flex-col *:flex-nowrap *:items-stretch">
-            <DeckCover pair="JA → EN" illustration={{ key: 2, seed: 'dev-ja' }} />
+          <Sample label="DeckCover kind=deck (D1 xấp 3 thẻ xòe quạt, CoverIllustration)" className="*:flex-col *:flex-nowrap *:items-stretch">
+            <DeckCover kind="deck" pair="JA → EN" illustration={{ key: 2, seed: 'dev-ja' }} />
             <DeckCoverCaption name="Japanese N3" summary="3 thẻ, 3 cần ôn" learnedLabel="Đã thuộc 0%" learnedPercent={0} />
           </Sample>
-          <Sample label="DeckCover tên dài, 100 %" className="*:flex-col *:flex-nowrap *:items-stretch">
-            <DeckCover pair="KO → VI" illustration={{ key: 3, seed: 'dev-long' }} />
-            <DeckCoverCaption name={SAMPLE.unbroken} summary="5 thẻ, đã ôn xong" learnedLabel="Đã thuộc 100%" learnedPercent={100} />
+          <Sample label="DeckCover kind=folder (D1 bìa hồ sơ cho bộ mẹ)" className="*:flex-col *:flex-nowrap *:items-stretch">
+            <DeckCover kind="folder" pair="KO → VI" illustration={{ key: 3, seed: 'dev-folder' }} />
+            <DeckCoverCaption name="Tiếng Hàn Tổng hợp" summary="3 bộ con, 360 thẻ" learnedLabel="Đã thuộc 60%" learnedPercent={60} />
           </Sample>
-          <Sample label="DeckCover vocab, progress" className="*:flex-col *:flex-nowrap *:items-stretch">
-            <DeckCover pair="KO → VI" illustration={{ key: 5, seed: 'dev-travel' }} />
-            <DeckCoverCaption name="Du lịch Seoul" summary="24 thẻ, 10 thẻ mới" learnedLabel="Đã thuộc 33%" learnedPercent={33} />
+          <Sample label="DeckCover kind=curated (D2 thẻ Index kẻ dòng + tem răng cưa)" className="*:flex-col *:flex-nowrap *:items-stretch">
+            <DeckCover kind="curated" pair="KO → VI" illustration={{ key: 5, seed: 'dev-curated' }} />
+            <DeckCoverCaption name="Du lịch Seoul (Bộ mẫu)" summary="24 thẻ, 10 thẻ mới" learnedLabel="Đã thuộc 33%" learnedPercent={33} />
           </Sample>
-          <Sample label="DeckCoverThumb (md 56 px & lg 64 px Bento)">
-            <DeckCoverThumb illustration={{ key: 1, seed: 'deck-1' }} />
-            <DeckCoverThumb illustration={{ key: 4, seed: 'deck-2' }} size="lg" />
-          </Sample>
-          <Sample label="AuroraArtwork (6 bảng màu & 6 hình học trừu tượng)" className="col-span-2 md:col-span-3">
-            <span className="flex flex-wrap items-center gap-3">
-              {[1, 2, 3, 4, 5, 6].map((key) => (
-                <AuroraArtwork key={key} illustrationKey={key} seed={`aurora-${key}`} className="size-16 rounded-2xl" />
-              ))}
-            </span>
+          <Sample label="DeckCoverThumb: tiến độ lớp D3 cùng cỡ lg (0 / 12 / 120 thẻ) · cỡ sm/md · folder · curated" className="col-span-2 md:col-span-4">
+            <DeckCoverThumb kind="deck" cardCount={0} illustration={{ key: 6, seed: 'deck-0' }} size="lg" />
+            <DeckCoverThumb kind="deck" cardCount={12} illustration={{ key: 1, seed: 'deck-12' }} size="lg" />
+            <DeckCoverThumb kind="deck" cardCount={120} illustration={{ key: 4, seed: 'deck-120' }} size="lg" />
+            <DeckCoverThumb kind="deck" cardCount={12} illustration={{ key: 2, seed: 'deck-sm' }} size="sm" />
+            <DeckCoverThumb kind="deck" cardCount={120} illustration={{ key: 7, seed: 'deck-md' }} size="md" />
+            <DeckCoverThumb kind="folder" illustration={{ key: 3, seed: 'folder-1' }} size="lg" />
+            <DeckCoverThumb kind="curated" illustration={{ key: 5, seed: 'curated-1' }} size="lg" />
           </Sample>
         </div>
-        <div className="flex flex-wrap items-start gap-x-10 gap-y-10">
-          <Sample label="StoryBook m, đang đọc" className="*:flex-col *:flex-nowrap *:items-start">
-            <StoryBook title="강릉행 기차표" titleLang="ko" level="Sơ cấp 2" image={trainTicket} />
-            <StoryBookCaption title="Tấm vé đi Gangneung" progressLabel="Chương 3 trên 12" progressPercent={25} />
-          </Sample>
-          <Sample label="StoryBook m, đọc hết" className="*:flex-col *:flex-nowrap *:items-start">
-            <StoryBook title="노란 우산" titleLang="ko" level="Sơ cấp 1" image={umbrella} />
-            <StoryBookCaption title="Chiếc ô vàng" progressLabel="Đã đọc hết" progressPercent={100} />
-          </Sample>
-          <Sample label="StoryBook l, chưa đọc, tên dài" className="*:flex-col *:flex-nowrap *:items-start">
-            <StoryBook title="할머니의 찻집에서 보낸 마지막 여름 이야기" titleLang="ko" level="Trung cấp 1" size="l" />
-            <StoryBookCaption title="Tiệm trà của bà" progressLabel="15 chương, trung cấp 1" />
-          </Sample>
-          <Sample label="StoryBook s (đầu hàng)">
-            <StoryBook title="노란 우산" titleLang="ko" level="Sơ cấp 1" size="s" image={umbrella} />
+        <div className="flex flex-wrap items-start gap-x-8 gap-y-10">
+          {EBOOK_SAMPLES.map((item) => (
+            <Sample key={item.level} label={item.label} className="*:flex-col *:flex-nowrap *:items-start">
+              <StoryBook kind="book" title={item.title} titleLang="ko" level={item.level} seriesLabel={item.series} />
+              <StoryBookCaption title={item.caption} progressLabel={item.progress} progressPercent={'percent' in item ? item.percent : undefined} />
+            </Sample>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-start gap-x-8 gap-y-10">
+          {STORY_SAMPLES.map((item) => (
+            <Sample key={item.binding} label={item.label} className="*:flex-col *:flex-nowrap *:items-start">
+              <StoryBook binding={item.binding} title={item.title} titleLang="ko" level={item.level} />
+              <StoryBookCaption title={item.caption} progressLabel={item.progress} progressPercent={'percent' in item ? item.percent : undefined} />
+            </Sample>
+          ))}
+          <Sample label="StoryBook s (đầu hàng: Ebook & Story)">
+            <StoryBook kind="book" title="한국어 첫걸음" titleLang="ko" level="Sơ cấp 1" size="s" />
+            <StoryBook binding="tome" title="노란 우산" titleLang="ko" level="Sơ cấp 1" size="s" />
           </Sample>
         </div>
         <div className="flex flex-wrap items-start gap-x-16 gap-y-14">
@@ -208,22 +227,17 @@ export function ShowcaseObjects() {
           <Sample label="ExamPaper md, trang trí (không câu: vạch xám)" className="gap-10">
             <ExamPaper size="md" format="TOPIK II" heading="Nghe · Đọc" lang="vi" label="Tờ đề TOPIK II" />
           </Sample>
+          <Sample label="ExamPaper xs (1:1 hàng di động, 4 chấm đáp án)">
+            <ExamPaper size="xs" selected={1} lang="ko" label="Tờ đề TOPIK II thu gọn" />
+          </Sample>
           <Sample label="ObjectCompact (cỡ gọn trên điện thoại, cạnh chữ của dải đầu trang; M24 r2 P6): tờ đề wide, sách upright" className="items-center gap-6">
             <div className="flex h-24 w-30 items-center justify-center">
-              <ObjectCompact>
-                <ExamPaper size="md" format="Nghe" heading="TOPIK II 제102회 듣기" lang="vi" label="Tờ đề TOPIK II" />
-              </ObjectCompact>
+              <ObjectCompact><ExamPaper size="md" format="Nghe" heading="TOPIK II 제102회 듣기" lang="vi" label="Tờ đề TOPIK II" /></ObjectCompact>
             </div>
-            <ObjectCompact fit="upright">
-              <StoryBook title="강릉행 기차표" titleLang="ko" level="Sơ cấp 2" image={trainTicket} size="l" />
-            </ObjectCompact>
+            <ObjectCompact fit="upright"><StoryBook binding="paperback" title="강릉행 기차표" titleLang="ko" level="Sơ cấp 2" size="l" /></ObjectCompact>
           </Sample>
           <Sample label="MiniSheet, MiniTrophy, MiniKey (ô 44 đầu hàng link: đề thi, lịch sử thi, vào lớp)">
-            <span className="flex items-center gap-3">
-              <MiniSheet />
-              <MiniTrophy />
-              <MiniKey />
-            </span>
+            <span className="flex items-center gap-3"><MiniSheet /><MiniTrophy /><MiniKey /></span>
           </Sample>
         </div>
         <div className="grid gap-x-6 gap-y-10 md:grid-cols-2">

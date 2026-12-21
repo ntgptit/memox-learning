@@ -275,7 +275,7 @@ describe('HomeView', () => {
     expect(within(studying).getByText('6 cần ôn')).toBeInTheDocument()
     expect(within(studying).getByRole('progressbar', { name: 'Đã thuộc 33%' })).toHaveAttribute('aria-valuenow', '33')
     expect(within(studying).queryByText(/Tiến độ|70/)).toBeNull()
-    expect(studying.querySelector('[data-slot="deck-cover-thumb"][data-size="lg"] [data-slot="aurora-artwork"]')).not.toBeNull()
+    expect(studying.querySelector('[data-slot="deck-cover-thumb"][data-size="lg"] [data-slot="cover-illustration"]')).not.toBeNull()
     expect(studying.querySelector('[class*="snap-"]')).toBeNull()
     unmount()
     const empty = await draw({ studying: [] })
@@ -464,13 +464,13 @@ describe('HomeView', () => {
     expect(screen.queryByRole('link', { name: 'Tạo bộ' })).toBeNull()
   })
 
-  it('draws the shared objects: the real card on the review slide, the class code on the ticket, the aurora artwork on the deck tile', async () => {
+  it('draws the shared objects: the real card on the review slide, the class code on the ticket, the clay cover illustration on the deck tile', async () => {
     const withCard: HomeSlide = { ...review, next: { kind: 'review', count: 14, deckCount: 4, target: { kind: 'today' }, decks: [], card: { deckName: 'Món ăn Hàn Quốc', text: '국수', transcription: 'guk-su', lang: 'ko' } } }
     const { container } = await draw({ slides: [withCard] })
     expect(screen.getAllByText('국수')[0]).toHaveAttribute('lang', 'ko')
     expect(screen.getAllByText('Bạn còn nhớ nghĩa không?').length).toBeGreaterThan(0)
     expect(container.querySelector('[data-slot="class-ticket"]')).toHaveTextContent('2A')
-    expect(container.querySelector('[data-slot="deck-cover-thumb"][data-size="lg"] [data-slot="aurora-artwork"]')).not.toBeNull()
+    expect(container.querySelector('[data-slot="deck-cover-thumb"][data-size="lg"] [data-slot="cover-illustration"]')).not.toBeNull()
     expect(container.querySelector('[data-slot="story-book"]')).not.toBeNull()
     expect(container.querySelectorAll('[data-slot="mini-sheet"]')).toHaveLength(2)
   })

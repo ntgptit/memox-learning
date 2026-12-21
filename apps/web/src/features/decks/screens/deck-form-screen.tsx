@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form'
 import { useIntl } from 'react-intl'
 
 import { useAuth } from '@/features/auth'
-import { DeckHasCardsError, DeckLanguagesLockedError, DeckRepository, deckDisplayName, selectableParentIds, useDeckList, type Deck } from '@/features/catalogue'
+import { DeckHasCardsError, DeckLanguagesLockedError, DeckRepository, deckDisplayName, folderDeckIds, selectableParentIds, useDeckList, type Deck } from '@/features/catalogue'
 import { activeChoices, languageOptions } from '@/features/languages'
 import { useLocalDatabase } from '@/infrastructure/powersync/use-local-database'
 import { useLeaveGuard } from '@/shared/hooks/use-leave-guard'
@@ -76,6 +76,7 @@ function DeckFormEditor({ data, ...props }: DeckFormScreenProps & { data: DeckLi
   }, [data, editedId, edited])
 
   const hasSubDecks = editedId !== null && data.decks.some((deck) => deck.parentId === editedId)
+  const folderIds = folderDeckIds(data.decks, new Set(data.deckIdsWithCards))
   const parentLocked = props.mode === 'create' && props.parentId !== null && data.deckIdsWithCards.includes(props.parentId)
   const notice: MessageId | null = data.languages.length === 0 ? 'deck.create.noLanguages' : parentLocked ? 'deck.create.hasCards' : null
 
@@ -122,6 +123,7 @@ function DeckFormEditor({ data, ...props }: DeckFormScreenProps & { data: DeckLi
         previewMeta={cardCount === 0 ? t('deck.row.empty') : t('deck.home.cards', { count: cardCount })}
         previewTerms={editedId === null ? [] : (coverTerms.get(editedId) ?? [])}
         previewSeedId={editedId ?? 'new-deck'}
+        previewKind={editedId !== null && folderIds.has(editedId) ? 'folder' : 'deck'}
         deckId={editedId}
       />
       <DeckFormDialogs

@@ -72,6 +72,23 @@ describe('ExamPaper, room for the sheets behind', () => {
     expect(container.querySelector('[data-slot="exam-paper-rule"]')).toHaveClass('mt-1.5', 'mb-2')
     expect(screen.getByText('4')).toHaveClass('size-5')
   })
+
+  it('supports 1:1 xs size for mobile rows with exam header bar, double rule, blank lines and 4 crisp answer dots', () => {
+    const { container } = renderWithIntl(<ExamPaper {...SHEET} size="xs" selected={2} />)
+    const paper = screen.getByRole('img', { name: 'TOPIK I, câu 23' })
+    expect(paper).toHaveAttribute('data-size', 'xs')
+    expect(paper).toHaveAttribute('data-reserve', 'stack')
+    expect(paper).toHaveClass('scheme-paper', 'pt-1', 'pr-2', 'pb-3', 'pl-3')
+    expect(paper.firstElementChild).toHaveClass('h-22', 'w-26')
+    expect(container.querySelector('[data-slot="exam-paper-header-bar"]')).not.toBeNull()
+    expect(container.querySelector('[data-slot="exam-paper-rule"]')).not.toBeNull()
+    expect(container.querySelectorAll('[data-blank-line]').length).toBeGreaterThanOrEqual(6)
+    const dots = container.querySelectorAll('[data-slot="exam-paper-dot"]')
+    expect(dots).toHaveLength(4)
+    expect(dots[2]).toHaveAttribute('data-chosen', '')
+    expect(paper).not.toHaveTextContent('제102회 읽기')
+    expect(paper).not.toHaveTextContent('가는데')
+  })
 })
 
 describe('MiniSheet', () => {

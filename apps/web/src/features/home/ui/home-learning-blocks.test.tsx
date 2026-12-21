@@ -122,7 +122,7 @@ describe('HomeStudying', () => {
     expect(chips[0]).toHaveClass('bg-chip', 'text-muted-foreground')
   })
 
-  it('draws 64x64 zero-text aurora thumbs, AA due badge once, fresh summary on non-due tiles, 2-layer progress, and hides progressPercent', async () => {
+  it('draws 64x64 light-paper clay thumbs, AA due badge once, fresh summary on non-due tiles, 2-layer progress, and hides progressPercent', async () => {
     const { container } = await renderWithRouter(
       <HomeStudying part="sec" decks={[dueDeck, freshDeck]} tools={null} />,
     )
@@ -137,7 +137,7 @@ describe('HomeStudying', () => {
 
     const thumbs = container.querySelectorAll('[data-slot="deck-cover-thumb"][data-size="lg"]')
     expect(thumbs).toHaveLength(2)
-    expect(container.querySelectorAll('[data-slot="deck-cover-thumb"] [data-slot="aurora-artwork"]')).toHaveLength(2)
+    expect(container.querySelectorAll('[data-slot="deck-cover-thumb"] [data-slot="cover-illustration"]')).toHaveLength(2)
     expect(container.querySelectorAll('[data-slot="progress-secondary"]')).toHaveLength(2)
     expect(within(section).queryByText(/Tiến độ|70|45/)).toBeNull()
   })

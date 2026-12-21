@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/shared/lib/utils"
 
 const badgeVariants = cva(
-  "group/badge inline-flex h-7 w-fit shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-full [a&]:overflow-visible [button&]:overflow-visible border border-transparent px-2.5 type-label whitespace-nowrap transition-[color,background-color,border-color] duration-150 ease-out focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-4!",
+  "group/badge inline-flex h-7 w-fit shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-full [a&]:overflow-visible [button&]:overflow-visible border border-transparent px-2.5 type-label whitespace-nowrap transition-[color,background-color,border-color] duration-150 ease-out aria-invalid:border-destructive [&>svg]:pointer-events-none [&>svg]:size-4!",
   {
     variants: {
       variant: {
@@ -12,7 +12,7 @@ const badgeVariants = cva(
         secondary:
           "border-secondary-foreground/10 bg-chip text-secondary-foreground [a]:hover:bg-chip/80",
         destructive:
-          "border-destructive/20 bg-destructive-muted text-destructive focus-visible:ring-destructive/20",
+          "border-destructive/20 bg-destructive-muted text-destructive",
         outline:
           "border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground",
         ghost:

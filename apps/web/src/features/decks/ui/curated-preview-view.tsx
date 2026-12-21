@@ -150,7 +150,7 @@ function Ready(props: CuratedPreviewViewProps & { model: CuratedPreviewModel }) 
             className="flex flex-col gap-4 lg:grid lg:grid-cols-4 lg:items-start lg:gap-x-8 lg:gap-y-0"
           >
             <div data-part="dhead/cvw" className="w-48 shrink-0 md:w-72 lg:w-auto" {...sharedObjectProps(deckCoverTransitionName(model.id), ['/curated'])}>
-              <DeckCover part="dhead/cvw" size="hero" pair={model.pair} illustration={{ seed: model.id }} />
+              <DeckCover kind="curated" part="dhead/cvw" size="hero" pair={model.pair} illustration={{ seed: model.id }} />
             </div>
             <div data-part="dhead/txt" className="flex min-w-0 flex-1 flex-col gap-2 lg:col-span-3">
               <h1 id="curated-title" lang={model.wordLang} data-part="dhead/txt/h1" data-free-name="" aria-label={model.title} className="text-balance break-keep type-display text-foreground">

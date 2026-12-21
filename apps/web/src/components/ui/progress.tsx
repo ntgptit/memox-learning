@@ -36,13 +36,20 @@ function Progress({
             aria-hidden="true"
             data-slot="progress-secondary"
             className={cn(
-              "absolute inset-y-0 start-0 bg-rail-fill-soft motion-safe:transition-all motion-reduce:transition-none",
+              "absolute inset-y-0 start-0 bg-rail-fill-soft opacity-45 motion-safe:transition-all motion-reduce:transition-none",
               size !== "default" && "rounded-full"
             )}
             style={{ inlineSize: `${secondary}%` }}
           />
         ) : null}
-        <ProgressIndicator className={cn("relative", size !== "default" && "rounded-full", tone === "story" && "bg-rail-fill-story")} />
+        <ProgressIndicator
+          className={cn(
+            "relative",
+            size !== "default" && "rounded-full",
+            showSecondary && primary > 0 && "ring-2 ring-rail",
+            tone === "story" && "bg-rail-fill-story"
+          )}
+        />
       </ProgressTrack>
     </ProgressPrimitive.Root>
   )
@@ -52,7 +59,7 @@ function ProgressTrack({ className, ...props }: ProgressPrimitive.Track.Props) {
   return (
     <ProgressPrimitive.Track
       className={cn(
-        "relative flex h-3 w-full items-center overflow-x-hidden rounded-full bg-rail",
+        "relative flex h-3 w-full items-center overflow-hidden rounded-full bg-rail",
         className
       )}
       data-slot="progress-track"

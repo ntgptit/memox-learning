@@ -74,7 +74,7 @@ function DeckResultRow({ deck, query }: { deck: SearchDeckRow; query: string }) 
         params={{ deckId: deck.id }}
         className="flex min-h-18 min-w-0 items-center gap-4 px-4 py-3 motion-safe:transition motion-safe:duration-150 motion-safe:ease-out hover:bg-secondary/60 md:px-6"
       >
-        <DeckCoverThumb illustration={{ key: deck.illustrationKey, seed: deck.id }} />
+        <DeckCoverThumb kind={deck.isFolder ? 'folder' : 'deck'} cardCount={deck.cardCount} illustration={{ key: deck.illustrationKey, seed: deck.id }} />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="truncate type-item text-foreground">
             <Marked text={deck.name} query={query} />

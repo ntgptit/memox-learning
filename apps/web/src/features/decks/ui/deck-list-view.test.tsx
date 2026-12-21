@@ -126,7 +126,7 @@ describe('DeckListView (S15, SCR-C-DECK-LIST)', () => {
     expect(within(list).getByText('6 cần ôn')).toBeInTheDocument()
     expect(within(list).getByRole('progressbar', { name: 'Đã thuộc 33%' })).toHaveAttribute('aria-valuenow', '33')
     expect(link.querySelector('[data-slot="progress-secondary"]')).not.toBeNull()
-    expect(link.querySelector('[data-slot="deck-cover-thumb"] [data-slot="aurora-artwork"]')).not.toBeNull()
+    expect(link.querySelector('[data-slot="deck-cover-thumb"] [data-slot="cover-illustration"]')).not.toBeNull()
   })
 
   it('puts each deck\'s "⋯" menu beside its link, not inside it (ACT-C-DECK-LIST-ROW-MENU)', async () => {

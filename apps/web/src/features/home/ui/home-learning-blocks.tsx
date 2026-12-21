@@ -127,7 +127,7 @@ function StudyingDeckTile({ deck, cvw, multiPair }: { deck: HomeStudyingDeck; cv
         aria-describedby={metaId}
         className={DECK_TILE_SURFACE}
       >
-        <DeckCoverThumb size="lg" part={`${cvw}/cv`} illustration={{ key: deck.illustrationKey, seed: deck.id }} />
+        <DeckCoverThumb size="lg" kind={deck.isFolder ? 'folder' : 'deck'} cardCount={deck.cardCount} part={`${cvw}/cv`} illustration={{ key: deck.illustrationKey, seed: deck.id }} />
         <div data-slot="deck-tile-body" className="flex min-w-0 flex-1 flex-col gap-2">
           <div className="flex min-h-6 items-center justify-between gap-2">
             <p data-part={`${cvw}/cv-t`} data-free-name="" className="min-w-0 flex-1 truncate text-foreground type-item">

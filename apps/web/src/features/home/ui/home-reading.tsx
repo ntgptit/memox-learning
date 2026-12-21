@@ -110,6 +110,7 @@ export function HomeReading({
                   className="flex flex-col rounded-3xl type-meta"
                 >
                   <StoryBook
+                    kind="book"
                     title={ebook.title}
                     titleLang=""
                     level={ebook.level ?? ''}

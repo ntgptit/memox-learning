@@ -9,10 +9,10 @@ import { cn } from '@/shared/lib/utils'
 import { deckCoverTransitionName, sharedObjectProps } from '@/shared/lib/view-transition'
 import { AppLink, DECK_TILE_SURFACE, DeckCoverThumb } from '@/shared/ui'
 
-import type { DeckNode } from '../domain/deck-list-model'
+import { isFolderNode, type DeckNode } from '../domain/deck-list-model'
 
-const holdsDecks = (deck: DeckNode) => !deck.hasOwnCards && deck.children.length > 0
-const hasNoCards = (deck: DeckNode) => !holdsDecks(deck) && deck.cardCount === 0
+const holdsVisibleDecks = (deck: DeckNode) => isFolderNode(deck) && deck.children.length > 0
+const hasNoCards = (deck: DeckNode) => !holdsVisibleDecks(deck) && deck.cardCount === 0
 
 export interface DeckTileSelection {
   active: boolean
@@ -41,14 +41,15 @@ export function DeckTile({
   const empty = hasNoCards(deck)
   const isDue = deck.dueCount > 0
   const hasTrailingControl = selecting || menu !== undefined
-  const sizeLabel = holdsDecks(deck)
+  const isFolder = isFolderNode(deck)
+  const sizeLabel = holdsVisibleDecks(deck)
     ? t('deck.cover.subDecks', { count: deck.children.length })
     : t('deck.home.cards', { count: deck.cardCount })
 
   const body = (
     <>
       <div className="shrink-0" {...sharedObjectProps(deckCoverTransitionName(deck.id), [`/decks/${deck.id}`])}>
-        <DeckCoverThumb size="lg" part={part ? `${part}/cv` : undefined} illustration={{ key: deck.illustrationKey, seed: deck.id }} />
+        <DeckCoverThumb size="lg" kind={isFolder ? 'folder' : 'deck'} cardCount={deck.cardCount} part={part ? `${part}/cv` : undefined} illustration={{ key: deck.illustrationKey, seed: deck.id }} />
       </div>
       <div data-slot="deck-tile-body" className={cn('flex min-w-0 flex-1 flex-col gap-2', hasTrailingControl && 'pr-8')}>
         <div className="flex min-h-6 items-center justify-between gap-2">

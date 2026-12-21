@@ -35,6 +35,7 @@ export interface DeckFormViewProps {
   previewMeta: string
   previewTerms?: readonly string[]
   previewSeedId: string
+  previewKind?: 'deck' | 'folder'
   deckId: string | null
 }
 
@@ -63,7 +64,7 @@ function OptionSelect({ id, options, value, onChange, disabled, invalid, placeho
   )
 }
 
-export function DeckFormView({ mode, form, languages, parents, languagesLocked, submitting, onSubmit, backDeckId, notice, previewMeta, previewSeedId, deckId }: DeckFormViewProps) {
+export function DeckFormView({ mode, form, languages, parents, languagesLocked, submitting, onSubmit, backDeckId, notice, previewMeta, previewSeedId, previewKind = 'deck', deckId }: DeckFormViewProps) {
   const t = useT()
   const { locale } = useIntl()
   const { control, register, handleSubmit, formState, getValues, setValue } = form
@@ -199,6 +200,7 @@ export function DeckFormView({ mode, form, languages, parents, languagesLocked, 
             <aside data-part="ftwo/sticky" aria-label={t('deck.form.preview')} className={cn(DECK_BENTO_TRAY, 'flex flex-col gap-4 max-lg:hidden lg:sticky lg:top-24 lg:w-95 lg:shrink-0')}>
               <p data-part="ftwo/sticky/meta" className="type-label text-muted-foreground">{t('deck.form.preview')}</p>
               <DeckCover
+                kind={previewKind}
                 pair={pairLabel}
                 illustration={{ key: illustrationKey, seed: deckId ?? previewSeedId }}
               />
