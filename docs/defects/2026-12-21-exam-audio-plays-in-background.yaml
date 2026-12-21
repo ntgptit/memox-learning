@@ -1,0 +1,66 @@
+id: 2026-12-21-exam-audio-plays-in-background
+analysis_version: 2
+title: Âm thanh bài nghe luyện thi vẫn chạy khi chuyển sang app khác
+status: FIXED
+kind: technical
+found_by: user
+severity: major
+area: [exams]
+class: compat
+pattern: default-behaviour-unoverridden
+symptom: |
+  Đang nghe trong khu luyện thi, chuyển sang app khác thì không nghe thấy gì nhưng trình phát vẫn chạy; quay lại đã mất một đoạn.
+detection: |
+  Người dùng báo. Tái hiện bằng Chromium thật với ExamAudio và tệp WAV, giả lập visibilityState = hidden: bản cũ chạy tiếp từ 1,55 s tới 3,06 s, bản sửa đứng ở 1,45 s.
+reported: |
+  Ở chức năng luyện thi ở client site, khi đang nghe mà chuyển app, Audio nó vẫn chạy mặc dù không hề nghe đc gì cả.
+direct_cause: |
+  Trình duyệt và WebView không tự dừng thẻ audio khi trang bị ẩn. ExamAudio chỉ gọi pause() khi prop paused bật (hộp Thoát/Nộp bài), không nghe visibilitychange.
+why_chain:
+  - Âm thanh chạy tiếp vì không có code nào gọi pause() khi trang chuyển sang hidden.
+  - ExamAudio dựa vào mặc định của thẻ audio; đồng hồ luyện tập và thời gian từng câu có xử lý trang ẩn, trình phát thì không.
+  - Đặc tả khu thi chỉ nói đồng hồ dừng khi rời app, không nói âm thanh, nên không có luật và không có test cho tình huống này.
+root_cause: |
+  Đặc tả và test của trình phát thiếu tình huống rời app, nên mặc định "phát tiếp khi ẩn" của nền tảng không được ghi đè.
+fix: |
+  Hook use-audio-hold tạm dừng và lưu vị trí khi trang ẩn; onPlay lúc đang ẩn thì dừng ngay và không tính lượt nghe; play() bị pause() ngắt (AbortError) không còn bị coi là lỗi tệp. Thêm luật TPK-CLI-58.
+escape: |
+  Test của ExamAudio chỉ phủ tải, tua, lặp, giới hạn lượt; không test nào đổi visibilityState, và kiểm màn chụp ảnh tĩnh không phát âm thanh.
+regression:
+  risk: medium
+  affected: Sáu màn dùng ExamAudio (làm bài, luyện nghe, luyện câu sai, sprint, xếp trình độ, xem lại); trên máy tính, đổi tab cũng tạm dừng.
+  verified: Toàn bộ test của features/exams; Chromium thật (ẩn, hiện lại, phát tiếp, lượt nghe giữ 1/2). Chưa kiểm trên điện thoại thật.
+  ref: apps/web/src/features/exams/ui/exam-audio.test.tsx
+similar:
+  query: rg -n "new Audio\(|<audio|autoPlay|\.speak\(" apps/web/src --glob '!*.test.*'
+  results:
+    - where: apps/web/src/features/ebooks/hooks/use-ebook-audio.ts
+      action: follow_up
+      note: Cùng cơ chế, cũng không dừng khi ẩn. Nghe sách lúc tắt màn hình có thể là điều người học muốn, cần chủ dự án quyết.
+      ref: docs/defects/2026-12-21-exam-audio-plays-in-background.yaml
+    - where: apps/web/src/features/ebooks/hooks/use-admin-ebook-audio.ts
+      action: not_applicable
+      note: Nghe thử của quản trị, không có vị trí nghe hay lượt nghe để mất.
+    - where: apps/web/src/features/media/ui/media-inline-audio.tsx
+      action: not_applicable
+      note: Nghe thử tệp trong trang quản trị, không có vị trí nghe hay lượt nghe để mất.
+    - where: apps/web/src/features/exams/ui/authoring-group-panel.tsx
+      action: not_applicable
+      note: Trình phát gốc của trình duyệt trên màn soạn đề.
+    - where: apps/web/src/shared/lib/speech.ts
+      action: not_applicable
+      note: Giọng đọc của máy đọc từng câu ngắn, không có vị trí nghe để mất.
+    - where: apps/web/src/features/exams/ui/exam-vocab-popover.tsx
+      action: not_applicable
+      note: Giọng đọc của máy đọc một từ, không có vị trí nghe để mất.
+prevention:
+  - type: test
+    what: Nhóm test "when the app goes to the background" giữ việc dừng khi ẩn, giữ vị trí, không tự phát lúc ẩn, không mất thêm lượt nghe, không báo lỗi khi play() bị ngắt.
+    ref: apps/web/src/features/exams/ui/exam-audio.test.tsx
+  - type: convention
+    what: Luật TPK-CLI-58 ghi rõ âm thanh khu thi làm gì khi rời app và khi quay lại.
+    ref: docs/product/features/topik-exam-client.md
+files:
+  - apps/web/src/features/exams/ui/exam-audio.tsx
+  - apps/web/src/features/exams/ui/use-audio-hold.ts
+tags: [audio, background, visibilitychange, capacitor]
