@@ -1,7 +1,7 @@
 id: 2026-12-21-r2-images-blocked-by-media-cors-new-origin
 analysis_version: 2
 title: Ảnh R2 không load trên domain Vercel mới (Edge Function media không cho origin qua CORS)
-status: OPEN
+status: FIXED
 kind: technical
 found_by: user
 severity: major
@@ -26,22 +26,21 @@ reported: |
 escape: |
   Không test hay gate nào chạm tới secret và CORS thật của Supabase hoặc R2 (test dùng R2 và fetch giả, e2e đang tắt); kiểm tra sau khi tạo project Vercel chỉ dừng ở trạng thái build READY, chưa mở app trên domain mới.
 fix: |
-  Chưa sửa. Cần đặt MEDIA_ALLOWED_ORIGINS và ADMIN_USERS_ALLOWED_ORIGINS thêm https://memox-learning.vercel.app (giữ domain cũ) và thêm origin vào CORS của bucket studybloom-media-draft; chờ chủ dự án đồng ý vì đây là secret dùng chung với bản study-bloom.
+  Chủ dự án đặt MEDIA_ALLOWED_ORIGINS và ADMIN_USERS_ALLOWED_ORIGINS gồm cả study-bloom-mu.vercel.app và memox-learning.vercel.app trên Supabase, và thêm origin vào CORS bucket R2 (2026-12-21). Không đổi mã.
 regression:
   risk: low
-  affected: Chưa có thay đổi mã.
-  verified: Chưa có bản sửa để kiểm.
+  affected: Chỉ cấu hình secret và CORS; domain cũ vẫn được giữ trong danh sách.
+  verified: Preflight OPTIONS 2026-12-21 trả 204 kèm Access-Control-Allow-Origin đúng origin cho media và admin-users với memox-learning.vercel.app; media với study-bloom-mu.vercel.app vẫn đúng. Chưa mở ảnh trên trình duyệt thật.
 similar:
   query: curl -X OPTIONS tới mọi function trong supabase/functions với Origin của domain mới (admin-users, class-invite, media)
   results:
     - where: supabase/functions/admin-users
-      action: follow_up
-      note: Cùng lỗi, ADMIN_USERS_ALLOWED_ORIGINS thiếu domain mới.
-      ref: docs/defects/2026-12-21-r2-images-blocked-by-media-cors-new-origin.yaml
+      action: fixed
+      note: Cùng lỗi, đã thêm domain mới vào ADMIN_USERS_ALLOWED_ORIGINS; preflight đã đúng.
     - where: supabase/functions/class-invite
       action: not_applicable
       note: Trả Access-Control-Allow-Origin * cho cả hai origin.
-  note: Chưa đo exam-coach, push, srs-reminders (chưa gửi preflight); cần đo khi sửa.
+  note: exam-coach trả * cho cả hai origin; push (405) và srs-reminders (503) không trả CORS cho origin nào, không phải function cho trình duyệt gọi.
 prevention:
   - type: process
     what: Thêm vào docs/runbooks/vercel-setup.md danh sách mọi nơi giữ origin của web (MEDIA_ALLOWED_ORIGINS, ADMIN_USERS_ALLOWED_ORIGINS, CORS bucket R2, Redirect URLs Auth) và bước đo preflight sau khi đổi hoặc thêm domain.
