@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "771649632713",
+    "project_id": "study-bloom-4fd59",
+    "storage_bucket": "study-bloom-4fd59.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:771649632713:android:d46808a6d88cb24aadd018",
+        "android_client_info": {
+          "package_name": "com.memox.learning"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDaCL-qhEyB4sIIbBdLzCaLKZb4fO5xNeE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
