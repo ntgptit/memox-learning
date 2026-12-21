@@ -44,15 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      # Skip apk/ (third-party analysis material, ~2k files since step 26.14 of M26): the app build reads nothing from it.
       - uses: actions/checkout@v4
-        with:
-          filter: blob:none
-          sparse-checkout: |
-            apps
-            powersync
-            scripts
-            supabase
 
       - name: Check release signing secrets
         if: (inputs.build_type || 'release') == 'release'

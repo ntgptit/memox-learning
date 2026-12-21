@@ -28,17 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      # Skip apk/ (third-party analysis material, ~2k files since step 26.14 of M26):
-      # nothing the app builds or tests reads from it.
       - uses: actions/checkout@v4
-        with:
-          filter: blob:none
-          sparse-checkout: |
-            apps
-            docs
-            powersync
-            scripts
-            supabase
 
       # Version comes from "packageManager" in package.json.
       - uses: pnpm/action-setup@v4
@@ -71,13 +61,6 @@ jobs:
         with:
           # Full history (blobless, cheap): e2e:affected needs origin/main and the merge base.
           fetch-depth: 0
-          filter: blob:none
-          sparse-checkout: |
-            apps
-            docs
-            powersync
-            scripts
-            supabase
 
       - uses: pnpm/action-setup@v4
 
