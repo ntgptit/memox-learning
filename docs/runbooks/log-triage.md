@@ -66,4 +66,4 @@ Mỗi dòng `warn`/`error` của `client_logs` có một **vân tay**: `logger �
 
 ## Lịch
 
-Phiên chạy theo scheduled task của chủ dự án (phiên mới mỗi lần, có connector Supabase), lời nhắc: "Làm theo docs/runbooks/log-triage.md trên nhánh main của ntgptit/study-bloom". Chỉ chủ dự án tạo, sửa hay tắt task này.
+Phiên chạy theo scheduled task của chủ dự án (phiên mới mỗi lần, có connector Supabase), lời nhắc: "Làm theo docs/runbooks/log-triage.md trên nhánh main của ntgptit/memox-learning". Chỉ chủ dự án tạo, sửa hay tắt task này.

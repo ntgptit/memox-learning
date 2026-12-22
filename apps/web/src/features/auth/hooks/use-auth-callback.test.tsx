@@ -2,11 +2,13 @@ import { renderHook, waitFor } from '@testing-library/react'
 import { StrictMode, type ReactNode } from 'react'
 import { describe, expect, it } from 'vitest'
 
-import { authError, fakeSupabase } from '../../../../tests/auth'
+import { authError, fakeSession, fakeSupabase } from '../../../../tests/auth'
 
 import type { AuthService } from '../data/auth-service'
 import { AuthContext } from './auth-context'
 import { useAuthCallback } from './use-auth-callback'
+
+const INVITE = { accessToken: 'a', refreshToken: 'r' }
 
 function wrapperFor(service: AuthService | null) {
   return function Wrapper({ children }: { children: ReactNode }) {
@@ -57,5 +59,27 @@ describe('useAuthCallback (SCR-S-AUTH-CALLBACK)', () => {
     const noService = renderHook(() => useAuthCallback({ code: 'c0de', next: '/study' }), { wrapper: wrapperFor(null) })
     await waitFor(() => expect(noService.result.current).toEqual({ status: 'failed' }))
     expect(auth.exchangeCodeForSession).not.toHaveBeenCalled()
+  })
+
+  it('opens the session of an invitation once and goes on to set a password, whatever `next` says', async () => {
+    const { auth, service } = fakeSupabase()
+    const { result } = renderHook(() => useAuthCallback({ code: undefined, next: '/study', invite: INVITE }), { wrapper: wrapperFor(service) })
+    await waitFor(() => expect(result.current).toEqual({ status: 'done', to: '/reset-password' }))
+    expect(auth.setSession).toHaveBeenCalledTimes(1)
+    expect(auth.setSession).toHaveBeenCalledWith({ access_token: 'a', refresh_token: 'r' })
+  })
+
+  it('never replaces the account already signed in with the one of an invitation', async () => {
+    const { auth, service } = fakeSupabase(fakeSession())
+    const { result } = renderHook(() => useAuthCallback({ code: undefined, next: undefined, invite: INVITE }), { wrapper: wrapperFor(service) })
+    await waitFor(() => expect(result.current).toEqual({ status: 'failed' }))
+    expect(auth.setSession).not.toHaveBeenCalled()
+  })
+
+  it('fails when the server refuses the invitation session', async () => {
+    const { auth, service } = fakeSupabase()
+    auth.setSession.mockResolvedValue({ data: {}, error: authError('invalid token', 'bad_jwt', 403) })
+    const { result } = renderHook(() => useAuthCallback({ code: undefined, next: undefined, invite: INVITE }), { wrapper: wrapperFor(service) })
+    await waitFor(() => expect(result.current).toEqual({ status: 'failed' }))
   })
 })

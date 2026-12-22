@@ -89,6 +89,10 @@ Giao diện chỉ ẩn/hiện; quyền thật do DB quyết định. Hàm `servi
 - Không bị báo thiếu: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`. `MEDIA_CLEANUP_SECRET` hoặc chưa đặt, hoặc đã đặt và đủ 32 ký tự. `CF_ZONE_ID`/`CF_API_TOKEN` hoặc đặt đủ cả hai, hoặc không đặt cái nào. Chưa biết khoá R2 có đúng không: phải đặt xong hai biến trên thì function mới gọi tới R2.
 - Đã tạo bucket `studybloom-media-draft` và `studybloom-media-public` (vị trí ENAM, chưa bật public access, chưa có CORS và lifecycle). Bucket cũ `study-bloom` không được dùng. Web app ở `https://study-bloom-mu.vercel.app`.
 
+### Đổi domain production (2026-12-22)
+
+App chuyển sang `https://memox-learning.vercel.app`. `MEDIA_ALLOWED_ORIGINS` đã có domain mới, domain cũ và hai origin của app native (preflight đo đúng). CORS của bucket nháp do chủ dự án đổi và báo xong, agent chưa đo được. Các phép đo dưới đây làm với domain cũ.
+
 ### Kiểm tra sau khi đặt secret (2026-11-11)
 
 - Function nạp đủ cấu hình (hết 503). Preflight CORS từ `https://study-bloom-mu.vercel.app` trả 204 với đúng `access-control-allow-origin`. Gọi bằng khoá anon trả 401 `unauthenticated` (đúng thiết kế).
