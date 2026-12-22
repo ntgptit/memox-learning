@@ -1,0 +1,228 @@
+/* Korean Grammar in Use — Beginning (Beginner) palette & print surface tokens.
+   Every selector is strictly scoped under [data-book="korean-grammar-in-use/beginner"]. */
+
+[data-book="korean-grammar-in-use/beginner"] {
+  --eb-paper: #fffdf9;
+  --eb-paper-edge: #dfd8cd;
+  --eb-surface-soft: #f4f1ea;
+  --eb-ink: #1f1d1a;
+  --eb-ink-muted: #5a5349;
+  --eb-accent: #7a4f2b;
+  --eb-ink-accent: #6e4528;
+  --eb-accent-soft: #f7da68;
+  --eb-badge-bg: #6b432c;
+  --eb-badge-ink: #ffffff;
+  --eb-field-edge: #8d8478;
+
+  --kgiu-beg-gold: #e8c652;
+  --kgiu-beg-gold-edge: #caa535;
+  --kgiu-beg-gold-ink: #3b2414;
+  --kgiu-beg-band: #f7da68;
+  --kgiu-beg-band-ink: #231c14;
+  --kgiu-beg-brown: #6b432c;
+  --kgiu-beg-brown-mid: #7a5130;
+  --kgiu-beg-heading-ink: #6e4528;
+  --kgiu-beg-rule-dot: #a88764;
+  --kgiu-beg-pin: #b52b27;
+
+  --kgiu-note-bg: #ebf1f8;
+  --kgiu-note-edge: #c7d6e8;
+  --kgiu-compare-bg: #e4e8ee;
+  --kgiu-compare-edge: #c7ced8;
+  --kgiu-exercise-bg: #efece0;
+  --kgiu-exercise-edge: #d8d1bc;
+  --kgiu-formula-bg: #e2e7f0;
+  --kgiu-formula-edge: #c4cde0;
+  --kgiu-bogi-edge: #8c6543;
+  --kgiu-bogi-pill-bg: #6b432c;
+  --kgiu-bogi-pill-ink: #ffffff;
+
+  --kgiu-table-edge: #cfc8bc;
+  --kgiu-table-head-bg: #46687c;
+  --kgiu-table-head-ink: #ffffff;
+  --kgiu-table-rowhead-bg: #ebe6de;
+  --kgiu-table-rowhead-ink: #231f1b;
+  --kgiu-table-pattern-bg: #f6ead2;
+  --kgiu-ref-ink: #2a5b7c;
+}
+
+.dark [data-book="korean-grammar-in-use/beginner"] {
+  --eb-paper: #1c1a17;
+  --eb-paper-edge: #38332c;
+  --eb-surface-soft: #26231e;
+  --eb-ink: #f4f1ec;
+  --eb-ink-muted: #b8b1a6;
+  --eb-accent: #e0b36c;
+  --eb-ink-accent: #f0c684;
+  --eb-accent-soft: #4d3f18;
+  --eb-badge-bg: #7c4e2e;
+  --eb-badge-ink: #ffffff;
+  --eb-field-edge: #7d756b;
+
+  --kgiu-beg-gold: #332a14;
+  --kgiu-beg-gold-edge: #5c4b22;
+  --kgiu-beg-gold-ink: #f7e49e;
+  --kgiu-beg-band: #544417;
+  --kgiu-beg-band-ink: #fff8dc;
+  --kgiu-beg-brown: #5a3724;
+  --kgiu-beg-brown-mid: #754a2b;
+  --kgiu-beg-heading-ink: #f0c684;
+  --kgiu-beg-rule-dot: #876c4d;
+  --kgiu-beg-pin: #f07167;
+
+  --kgiu-note-bg: #1d2633;
+  --kgiu-note-edge: #33455e;
+  --kgiu-compare-bg: #22262e;
+  --kgiu-compare-edge: #3a404d;
+  --kgiu-exercise-bg: #26241c;
+  --kgiu-exercise-edge: #423e2e;
+  --kgiu-formula-bg: #222733;
+  --kgiu-formula-edge: #3a4357;
+  --kgiu-bogi-edge: #b08458;
+  --kgiu-bogi-pill-bg: #7c4e2e;
+  --kgiu-bogi-pill-ink: #ffffff;
+
+  --kgiu-table-edge: #423c34;
+  --kgiu-table-head-bg: #2b4657;
+  --kgiu-table-head-ink: #f4f8fb;
+  --kgiu-table-rowhead-bg: #2e2a25;
+  --kgiu-table-rowhead-ink: #f4f1ec;
+  --kgiu-table-pattern-bg: #3b3220;
+  --kgiu-ref-ink: #88c2e8;
+}
+
+/* Chapter opener warm gold frame */
+[data-book="korean-grammar-in-use/beginner"] .kgiu-beg-opener-sheet {
+  background-color: var(--kgiu-beg-gold);
+  border-color: var(--kgiu-beg-gold-edge);
+  color: var(--kgiu-beg-gold-ink);
+}
+
+[data-book="korean-grammar-in-use/beginner"] .kgiu-beg-opener-card {
+  background-color: var(--kgiu-beg-brown);
+  color: #ffffff;
+}
+
+[data-book="korean-grammar-in-use/beginner"] .kgiu-beg-opener-card .kgiu-beg-opener-rule {
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+[data-book="korean-grammar-in-use/beginner"] .kgiu-beg-opener-card [lang="en"],
+[data-book="korean-grammar-in-use/beginner"] .kgiu-beg-opener-card [lang="vi"],
+[data-book="korean-grammar-in-use/beginner"] .kgiu-beg-opener-card .kgiu-translation-line {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* Opener contents table inside white rounded inner card */
+[data-book="korean-grammar-in-use/beginner"] [data-page-kind="chapter-opener"] [data-block-kind="cue-table"][data-appearance="contents"] {
+  background-color: var(--eb-paper);
+  border: 2px solid var(--kgiu-beg-brown);
+  border-radius: 1rem;
+  padding: 1rem;
+  color: var(--eb-ink);
+}
+
+[data-book="korean-grammar-in-use/beginner"] [data-page-kind="chapter-opener"] [data-appearance="contents"] tbody td:first-child {
+  font-weight: 800;
+  color: var(--kgiu-beg-heading-ink);
+}
+
+[data-book="korean-grammar-in-use/beginner"] [data-page-kind="chapter-opener"] [data-appearance="contents"] [lang="en"],
+[data-book="korean-grammar-in-use/beginner"] [data-page-kind="chapter-opener"] [data-appearance="contents"] [lang="vi"] {
+  color: var(--eb-ink-muted);
+}
+
+/* Lesson header: warm yellow band + espresso circle badge */
+[data-book="korean-grammar-in-use/beginner"] .kgiu-beg-lesson-band {
+  background-color: var(--kgiu-beg-band);
+  color: var(--kgiu-beg-band-ink);
+}
+
+[data-book="korean-grammar-in-use/beginner"] .kgiu-beg-lesson-badge {
+  background-color: var(--kgiu-beg-brown);
+  color: #ffffff;
+}
+
+/* Section labels: Grammar Focus & In Conversation */
+[data-book="korean-grammar-in-use/beginner"] .kgiu-beg-label-plain {
+  color: var(--kgiu-beg-heading-ink);
+}
+
+[data-book="korean-grammar-in-use/beginner"] .kgiu-beg-label-rule {
+  border-color: var(--kgiu-beg-rule-dot);
+}
+
+/* Check It Out! brown oval badge + pushpin */
+[data-book="korean-grammar-in-use/beginner"] .kgiu-beg-more-pill {
+  background-color: var(--kgiu-beg-brown-mid);
+  color: #ffffff;
+  font-family: var(--kgiu-hand);
+}
+
+[data-book="korean-grammar-in-use/beginner"] .kgiu-beg-pin {
+  color: var(--kgiu-beg-pin);
+}
+
+/* What's the Difference? yellow folder tab */
+[data-book="korean-grammar-in-use/beginner"] .kgiu-beg-compare-tab {
+  background-color: var(--kgiu-beg-band);
+  color: var(--kgiu-beg-band-ink);
+  border-color: var(--kgiu-beg-gold-edge);
+}
+
+/* On Your Own kraft-brown handwriting ribbon */
+[data-book="korean-grammar-in-use/beginner"] .kgiu-beg-practice-ribbon {
+  background-color: var(--kgiu-beg-brown-mid);
+  color: #ffffff;
+  font-family: var(--kgiu-hand);
+}
+
+/* Column header bar inside compare frames */
+[data-book="korean-grammar-in-use/beginner"] .kgiu-beg-column-bar {
+  background-color: var(--kgiu-beg-brown-mid);
+  color: #ffffff;
+}
+
+/* Compare frame inner white cards */
+[data-book="korean-grammar-in-use/beginner"] [data-frame-kind="compare"] [data-frame-column] {
+  background-color: var(--eb-paper);
+  border: 1px solid var(--kgiu-compare-edge);
+  border-radius: 0.5rem;
+  padding: 1rem;
+}
+
+/* Warmup example box */
+[data-book="korean-grammar-in-use/beginner"] .kgiu-warmup-box {
+  background-color: var(--eb-surface-soft);
+  border: 1px solid var(--eb-paper-edge);
+}
+
+/* Cue-table appearances specific to Beginner */
+[data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="rule"] thead tr:not(.sr-only) th {
+  background-color: var(--kgiu-table-head-bg);
+  color: var(--kgiu-table-head-ink);
+}
+
+[data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="forms"] thead tr:not(.sr-only) th,
+[data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="picture-verbs"] thead tr:not(.sr-only) th {
+  background-color: var(--kgiu-table-rowhead-bg);
+  color: var(--kgiu-table-rowhead-ink);
+}
+
+[data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="picture-verbs"] tbody td:last-child {
+  background-color: var(--eb-surface-soft);
+}
+
+[data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="sentence"] table,
+[data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="sentence"] th,
+[data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="sentence"] td {
+  border-color: transparent;
+  background-color: transparent;
+}
+
+/* Numbered diagram hotspot pins (p. 294) */
+[data-book="korean-grammar-in-use/beginner"] [data-appearance="numbers"] [data-hotspot-marker] {
+  background-color: var(--kgiu-beg-brown);
+  color: #ffffff;
+  border-color: #ffffff;
+}
