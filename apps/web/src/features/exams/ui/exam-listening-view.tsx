@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { EXAM_AUDIO_RATES } from '@/features/preferences'
 import { useT } from '@/shared/hooks/use-t'
 import { glueLastWord } from '@/shared/lib/glue-last-word'
 import { cn } from '@/shared/lib/utils'
@@ -28,8 +29,6 @@ const DIFFICULTY_LABEL: Record<
   medium: 'exam.listening.difficulty.medium',
   hard: 'exam.listening.difficulty.hard',
 }
-
-const DEFAULT_AUDIO_RATES: readonly number[] = [0.75, 1, 1.25, 1.5]
 
 function blankWidthClass(length: number): string {
   if (length <= 4) return 'w-24'
@@ -165,7 +164,7 @@ export function ExamListeningView(props: ExamListeningViewProps) {
               src={props.audio.src}
               startSeconds={props.audio.startSeconds}
               rate={activeRate}
-              rates={props.audio.rates ?? DEFAULT_AUDIO_RATES}
+              rates={props.audio.rates ?? EXAM_AUDIO_RATES}
               onRateChange={props.audio.onRateChange ?? setLocalRate}
               playVariant="secondary"
               autoplay={false}

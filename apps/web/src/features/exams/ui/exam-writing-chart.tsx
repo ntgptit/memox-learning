@@ -94,7 +94,7 @@ export function ExamWritingChart({ data }: ExamWritingChartProps) {
       surface="outlined"
       role="region"
       aria-label={title ?? t('exam.writing.chartTitle')}
-      className="@container flex min-w-0 flex-col gap-3 overflow-x-auto bg-surface-tint p-4"
+      className="@container flex min-w-0 flex-col gap-3 overflow-x-auto scrollbar-none bg-surface-tint p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
