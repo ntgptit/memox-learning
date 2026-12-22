@@ -946,6 +946,7 @@ export const exerciseFillBlockSchema = exerciseBaseSchema.extend({
     layout: z.enum(['sentences', 'dialogue']).optional(),
     surface: z.string().trim().min(1).optional(),
     mediaSize: z.literal('large').optional(),
+    materialBlockIds: z.array(scopedIdSchema).min(1).optional(),
     wordBank: z.array(z.string().trim().min(1)).optional(),
     items: z.array(exerciseFillItemSchema).min(1).optional(),
     groups: z.array(exerciseItemGroupSchema(exerciseFillItemSchema)).optional(),
@@ -1049,6 +1050,7 @@ export const exerciseChoiceBlockSchema = exerciseBaseSchema.extend({
     prompt: z.string().trim().min(1).optional(),
     audioCue: ebookAudioCueSchema.optional(),
     mediaSize: z.literal('large').optional(),
+    materialBlockIds: z.array(scopedIdSchema).min(1).optional(),
     items: z.array(exerciseChoiceItemSchema).min(1).optional(),
     groups: z.array(exerciseItemGroupSchema(exerciseChoiceItemSchema)).optional(),
   }),
@@ -1067,6 +1069,7 @@ export const exerciseMatchBlockSchema = exerciseBaseSchema.extend({
       prompt: z.string().trim().min(1).optional(),
       audioCue: ebookAudioCueSchema.optional(),
       mediaSize: z.literal('large').optional(),
+      materialBlockIds: z.array(scopedIdSchema).min(1).optional(),
       leftItems: z
         .array(
           z
@@ -1232,6 +1235,7 @@ export const exerciseOrderBlockSchema = exerciseBaseSchema.extend({
     prompt: z.string().trim().min(1).optional(),
     audioCue: ebookAudioCueSchema.optional(),
     mediaSize: z.literal('large').optional(),
+    materialBlockIds: z.array(scopedIdSchema).min(1).optional(),
     items: z.array(exerciseOrderItemSchema).min(1),
   }),
 })
@@ -1270,6 +1274,7 @@ export const exerciseWriteBlockSchema = exerciseBaseSchema.extend({
     prompt: z.string().trim().min(1).optional(),
     audioCue: ebookAudioCueSchema.optional(),
     mediaSize: z.literal('large').optional(),
+    materialBlockIds: z.array(scopedIdSchema).min(1).optional(),
     surface: z.enum(['default', 'notebook', 'translation', 'email', 'letter-pad']).optional(),
     replayOf: z.object({ blockId: scopedIdSchema }).strict().optional(),
     responseLanguage: z.string().regex(TRANSLATION_SOURCE_LANGUAGE_REGEX, 'responseLanguage must be a language code such as "vi"').optional(),
@@ -1549,6 +1554,7 @@ export const labeledDiagramBlockSchema = blockBaseSchema.extend({
         z.object({
           itemId: scopedIdSchema,
           label: z.string().trim().min(1),
+          marker: z.string().trim().min(1).max(4).optional(),
           x: z.number().min(0).max(100),
           y: z.number().min(0).max(100),
           audioCue: ebookAudioCueSchema.optional(),

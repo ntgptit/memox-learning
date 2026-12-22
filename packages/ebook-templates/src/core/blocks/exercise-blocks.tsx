@@ -10,6 +10,7 @@ import { ExerciseOrderView } from './exercise-order.tsx'
 import { useExerciseSession, type ExerciseEmbed } from './exercise-session.tsx'
 import { ExerciseTableView } from './exercise-table.tsx'
 import { ExerciseWriteView } from './exercise-write.tsx'
+import { ItemMaterials } from './page-materials.tsx'
 import { WriteReplayButton } from './write-cues.tsx'
 
 export type { ExerciseEmbed }
@@ -24,6 +25,8 @@ export function ExerciseBlockView({
   const session = useExerciseSession(block, embed)
   const { host, strategies, blockPrompt, blockPromptParts, anyOutdated } = session
   const replayTarget = block.kind === 'exercise-write' ? block.payload.replayOf?.blockId : undefined
+  const blockMaterials =
+    block.kind !== 'exercise-fill' && 'materialBlockIds' in block.payload ? block.payload.materialBlockIds : undefined
 
   return (
     <section className="flex flex-col gap-4">
@@ -36,6 +39,8 @@ export function ExerciseBlockView({
           outdatedLabel={anyOutdated ? host.t('ebook.exercise.outdated') : undefined}
         />
       ) : null}
+
+      {blockMaterials !== undefined && blockMaterials.length > 0 ? <ItemMaterials ids={blockMaterials} /> : null}
 
       {block.kind === 'exercise-fill' ? <ExerciseFillView block={block} session={session} /> : null}
       {block.kind === 'exercise-choice' ? <ExerciseChoiceView block={block} session={session} /> : null}

@@ -14,7 +14,7 @@ import { ExerciseFillDialogue } from './exercise-fill-dialogue.tsx'
 import { OpenBlankSamples, renderContextSegments, renderFillLines, renderFillSegments } from './exercise-fill-segments.tsx'
 import { computeItemLabels, computeItemNumbers, ExerciseItemGroups } from './exercise-groups.tsx'
 import { BilingualPrompt, extractLeadingPunctuation, renderItemMedia, type ExerciseSession } from './exercise-session.tsx'
-import { sourceItemNumber } from './page-materials.tsx'
+import { ItemMaterials, sourceItemNumber } from './page-materials.tsx'
 
 type FillBlock = Extract<EbookExerciseBlock, { kind: 'exercise-fill' }>
 
@@ -327,6 +327,9 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
       }
     >
       {block.payload.wordBank && block.payload.wordBank.length > 0 ? <capabilities.WordBank words={block.payload.wordBank} /> : null}
+      {block.payload.materialBlockIds && block.payload.materialBlockIds.length > 0 ? (
+        <ItemMaterials ids={block.payload.materialBlockIds} />
+      ) : null}
       {groups === undefined ? sentenceRows : <ExerciseItemGroups blockId={block.blockId} groups={groups} itemIds={items.map((item) => item.itemId)} rows={sentenceRows} />}
     </div>
   )

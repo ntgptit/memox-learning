@@ -258,14 +258,25 @@ function collectBlockIds(
 function collectBlockMaterialRefs(
   block: EbookBlock,
   basePath: (string | number)[],
-): Array<{ id: string; path: (string | number)[] }> {
-  const refs: Array<{ id: string; path: (string | number)[] }> = []
+): Array<{ id: string; path: (string | number)[]; level: 'block' | 'item' }> {
+  const refs: Array<{ id: string; path: (string | number)[]; level: 'block' | 'item' }> = []
+  if (
+    block.kind === 'exercise-fill' ||
+    block.kind === 'exercise-choice' ||
+    block.kind === 'exercise-match' ||
+    block.kind === 'exercise-order' ||
+    block.kind === 'exercise-write'
+  ) {
+    block.payload.materialBlockIds?.forEach((id, idx) => {
+      refs.push({ id, path: [...basePath, 'payload', 'materialBlockIds', idx], level: 'block' })
+    })
+  }
   if (block.kind === 'exercise-choice') {
     const itemPaths = exerciseBlockItemPaths(block.payload)
     exerciseBlockItems(block.payload).forEach((item, idx) => {
       const itemPath = [...basePath, ...(itemPaths[idx] ?? [])]
       for (const id of item.materialBlockIds ?? []) {
-        refs.push({ id, path: [...itemPath, 'materialBlockIds'] })
+        refs.push({ id, path: [...itemPath, 'materialBlockIds'], level: 'item' })
       }
     })
     return refs
@@ -273,7 +284,7 @@ function collectBlockMaterialRefs(
   if (block.kind === 'exercise-write') {
     block.payload.items.forEach((item, itemIdx) => {
       for (const id of item.materialBlockIds ?? []) {
-        refs.push({ id, path: [...basePath, 'payload', 'items', itemIdx, 'materialBlockIds'] })
+        refs.push({ id, path: [...basePath, 'payload', 'items', itemIdx, 'materialBlockIds'], level: 'item' })
       }
     })
     return refs
@@ -340,18 +351,60 @@ export function collectImplicitArtifactMaterialPairs(blocks: ReadonlyArray<Ebook
   return { materialBlocks, ownerByMaterialId, materialIdsByExerciseId }
 }
 
+const BLOCK_MATERIAL_KINDS: ReadonlySet<EbookBlock['kind']> = new Set([
+  'illustration',
+  'illustration-gallery',
+  'labeled-diagram',
+  'cue-table',
+  'example-box',
+])
+
 function refineMaterialBlocks(page: { blocks: ReadonlyArray<EbookBlock> }, pageIdx: number, ctx: z.RefinementCtx): void {
-  const kinds = new Map(page.blocks.map((block) => [block.blockId, block.kind]))
+  const blockById = new Map(page.blocks.map((block) => [block.blockId, block]))
+  const indexById = new Map(page.blocks.map((block, idx) => [block.blockId, idx]))
   const used = new Set<string>()
   page.blocks.forEach((block, blockIdx) => {
-    for (const { id, path } of collectBlockMaterialRefs(block, ['pages', pageIdx, 'blocks', blockIdx])) {
-      const kind = kinds.get(id)
-      if (kind === undefined) ctx.addIssue({ code: 'custom', path, message: `material block "${id}" is not on the same page` })
-      else if (kind !== 'chart' && kind !== 'cue-table' && kind !== 'illustration') {
+    const refs = collectBlockMaterialRefs(block, ['pages', pageIdx, 'blocks', blockIdx])
+    const blockLevelRefs: Array<{ id: string; path: (string | number)[]; matIdx: number }> = []
+    for (const { id, path, level } of refs) {
+      const target = blockById.get(id)
+      if (target === undefined) {
+        ctx.addIssue({ code: 'custom', path, message: `material block "${id}" is not on the same page` })
+      } else if (level === 'block') {
+        if (!BLOCK_MATERIAL_KINDS.has(target.kind)) {
+          ctx.addIssue({
+            code: 'custom',
+            path,
+            message: `block material "${id}" must be illustration, illustration-gallery, labeled-diagram, cue-table or example-box`,
+          })
+        }
+        if (target.frame?.frameId !== block.frame?.frameId) {
+          ctx.addIssue({
+            code: 'custom',
+            path,
+            message: `block material "${id}" must be in the same frame as its exercise`,
+          })
+        }
+        const matIdx = indexById.get(id)
+        if (matIdx !== undefined) blockLevelRefs.push({ id, path, matIdx })
+      } else if (target.kind !== 'chart' && target.kind !== 'cue-table' && target.kind !== 'illustration') {
         ctx.addIssue({ code: 'custom', path, message: `material block "${id}" must be a chart, cue-table or illustration` })
       }
       if (used.has(id)) ctx.addIssue({ code: 'custom', path, message: `material block "${id}" is used by two items` })
       used.add(id)
+    }
+    if (blockLevelRefs.length > 0) {
+      const uniqueIndices = new Set(blockLevelRefs.map((r) => r.matIdx))
+      const expectedStart = blockIdx - uniqueIndices.size
+      for (const ref of blockLevelRefs) {
+        if (ref.matIdx < expectedStart || ref.matIdx >= blockIdx) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ref.path,
+            message: `block material "${ref.id}" must stand immediately before its exercise`,
+          })
+        }
+      }
     }
   })
 }

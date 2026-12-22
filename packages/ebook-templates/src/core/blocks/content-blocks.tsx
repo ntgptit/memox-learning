@@ -1479,6 +1479,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
       const diagramSrc = host.resolveMediaUrl(block.payload.assetId)
       const diagramCaption = captionText(host, block.blockId, block.payload.caption)
       const isOverlay = block.appearance === 'overlay'
+      const isNumbers = block.appearance === 'numbers'
       return (
         <div data-appearance={block.appearance} className="flex flex-col gap-3">
           <capabilities.LabeledDiagramOverlay
@@ -1487,30 +1488,34 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
             appearance={block.appearance}
           >
             {diagramSrc !== null
-              ? block.payload.hotspots.map((spot, idx) => (
-                  <button
-                    key={`pin-${spot.itemId}`}
-                    type="button"
-                    data-diagram-pin={spot.itemId}
-                    aria-label={`${idx + 1}. ${stripInlineEmphasis(spot.label)}`}
-                    style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
-                    onClick={() => handleSpotSelect(spot)}
-                    className={
-                      isOverlay
-                        ? 'eb-diagram-pin absolute z-10 inline-flex min-h-7 min-w-7 px-1.5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-xs font-extrabold shadow-sm transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:rounded-md sm:px-2'
-                        : 'eb-diagram-pin absolute z-10 inline-flex min-h-7 min-w-7 px-1 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-sm font-extrabold shadow-sm transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
-                    }
-                  >
-                    {isOverlay ? (
-                      <>
-                        <span className="sm:hidden">{idx + 1}</span>
-                        <span className="hidden whitespace-nowrap sm:inline">{renderInlineEmphasis(spot.label)}</span>
-                      </>
-                    ) : (
-                      idx + 1
-                    )}
-                  </button>
-                ))
+              ? block.payload.hotspots.map((spot, idx) => {
+                  const pinText = spot.marker ?? String(idx + 1)
+                  const pinAriaLabel = isNumbers ? stripInlineEmphasis(spot.label) : `${pinText}. ${stripInlineEmphasis(spot.label)}`
+                  return (
+                    <button
+                      key={`pin-${spot.itemId}`}
+                      type="button"
+                      data-diagram-pin={spot.itemId}
+                      aria-label={pinAriaLabel}
+                      style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
+                      onClick={() => handleSpotSelect(spot)}
+                      className={
+                        isOverlay
+                          ? 'eb-diagram-pin absolute z-10 inline-flex min-h-7 min-w-7 px-1.5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-xs font-extrabold shadow-sm transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:rounded-md sm:px-2'
+                          : 'eb-diagram-pin absolute z-10 inline-flex min-h-7 min-w-7 px-1 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-sm font-extrabold shadow-sm transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+                      }
+                    >
+                      {isOverlay ? (
+                        <>
+                          <span className="sm:hidden">{pinText}</span>
+                          <span className="hidden whitespace-nowrap sm:inline">{renderInlineEmphasis(spot.label)}</span>
+                        </>
+                      ) : (
+                        pinText
+                      )}
+                    </button>
+                  )
+                })
               : null}
           </capabilities.LabeledDiagramOverlay>
           {diagramCaption ? (
@@ -1518,21 +1523,23 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
               {renderInlineEmphasis(diagramCaption)}
             </p>
           ) : null}
-          <div className={isOverlay ? 'grid grid-cols-1 gap-2 sm:hidden' : 'grid grid-cols-1 gap-2 sm:grid-cols-2'}>
-            {block.payload.hotspots.map((spot, idx) => {
-              const meaning = spot.vocabId ? host.translations[translationKey.vocab(spot.vocabId)] : undefined
-              return (
-                <coreKit.VocabChip
-                  key={spot.itemId}
-                  term={spot.label}
-                  subtext={meaning}
-                  media={<coreKit.ItemNumber value={idx + 1} />}
-                  saved={spot.vocabId !== undefined && host.savedVocabKeys.has(spot.vocabId)}
-                  onSelect={() => handleSpotSelect(spot)}
-                />
-              )
-            })}
-          </div>
+          {isNumbers ? null : (
+            <div className={isOverlay ? 'grid grid-cols-1 gap-2 sm:hidden' : 'grid grid-cols-1 gap-2 sm:grid-cols-2'}>
+              {block.payload.hotspots.map((spot, idx) => {
+                const meaning = spot.vocabId ? host.translations[translationKey.vocab(spot.vocabId)] : undefined
+                return (
+                  <coreKit.VocabChip
+                    key={spot.itemId}
+                    term={spot.label}
+                    subtext={meaning}
+                    media={<coreKit.ItemNumber value={spot.marker ?? idx + 1} />}
+                    saved={spot.vocabId !== undefined && host.savedVocabKeys.has(spot.vocabId)}
+                    onSelect={() => handleSpotSelect(spot)}
+                  />
+                )
+              })}
+            </div>
+          )}
         </div>
       )
     }

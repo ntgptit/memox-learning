@@ -10,6 +10,7 @@ import {
 import { AudioTrigger } from './audio-trigger.tsx'
 import { OpenBlankSamples, renderContextSegments, renderFillLines, renderFillSegments } from './exercise-fill-segments.tsx'
 import { BilingualPrompt, extractLeadingPunctuation, renderItemMedia, type ExerciseSession } from './exercise-session.tsx'
+import { ItemMaterials } from './page-materials.tsx'
 
 type FillBlock = Extract<EbookExerciseBlock, { kind: 'exercise-fill' }>
 type FillItem = NonNullable<FillBlock['payload']['items']>[number]
@@ -189,6 +190,9 @@ export function ExerciseFillDialogue({
       className="flex flex-col gap-3"
     >
       {block.payload.wordBank && block.payload.wordBank.length > 0 ? <capabilities.WordBank words={block.payload.wordBank} /> : null}
+      {block.payload.materialBlockIds && block.payload.materialBlockIds.length > 0 ? (
+        <ItemMaterials ids={block.payload.materialBlockIds} />
+      ) : null}
       <coreKit.ExampleFrame>
         {hasSpeakers ? (
           <div data-fill-dialogue-grid="" className="grid grid-cols-[minmax(2.5rem,auto)_minmax(0,1fr)] items-baseline gap-x-3 gap-y-2 text-base leading-relaxed">

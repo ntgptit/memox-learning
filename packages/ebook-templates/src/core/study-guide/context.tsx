@@ -71,10 +71,14 @@ function blockCanBeChecked(block: EbookBlock): boolean {
 
 function materialBlockIdsOf(block: EbookBlock): string[] {
   switch (block.kind) {
+    case 'exercise-fill':
+    case 'exercise-match':
+    case 'exercise-order':
+      return [...(block.payload.materialBlockIds ?? [])]
     case 'exercise-choice':
-      return exerciseBlockItems(block.payload).flatMap((item) => item.materialBlockIds ?? [])
+      return [...(block.payload.materialBlockIds ?? []), ...exerciseBlockItems(block.payload).flatMap((item) => item.materialBlockIds ?? [])]
     case 'exercise-write':
-      return block.payload.items.flatMap((item) => item.materialBlockIds ?? [])
+      return [...(block.payload.materialBlockIds ?? []), ...block.payload.items.flatMap((item) => item.materialBlockIds ?? [])]
     case 'exercise-set':
       return exerciseSetPartBlocks(block).flatMap(materialBlockIdsOf)
     default:

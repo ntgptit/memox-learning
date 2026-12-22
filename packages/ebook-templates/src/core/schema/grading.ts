@@ -213,11 +213,12 @@ export function gradeExerciseBlock(
   switch (block.kind) {
     case 'exercise-fill': {
       const groupAssets = groupAssetByItem(exerciseBlockGroups(block.payload))
+      const blockMatMedia = materialMediaOf(block.payload.materialBlockIds, options)
       for (const item of exerciseBlockItems(block.payload)) {
         const isContext = isExerciseFillContextItem(item)
         const missingMedia = hasMissingCueOrAsset(
-          [block.payload.audioCue, item.audioCue],
-          [item.assetId, groupAssets.get(item.itemId)],
+          [block.payload.audioCue, item.audioCue, ...blockMatMedia.cues],
+          [item.assetId, groupAssets.get(item.itemId), ...blockMatMedia.assets],
           options,
         )
         const normOpts = {
@@ -279,12 +280,13 @@ export function gradeExerciseBlock(
 
     case 'exercise-choice': {
       const groupAssets = groupAssetByItem(exerciseBlockGroups(block.payload))
+      const blockMatMedia = materialMediaOf(block.payload.materialBlockIds, options)
       for (const item of exerciseBlockItems(block.payload)) {
         if (item.given === true) continue
         const optionAssets = item.options.flatMap((opt) => [opt.assetId, ...(opt.assetIds ?? [])])
         const matMedia = materialMediaOf(item.materialBlockIds, options)
-        const required = [item.assetId, groupAssets.get(item.itemId), ...optionAssets, ...matMedia.assets]
-        const missingMedia = hasMissingCueOrAsset([block.payload.audioCue, item.audioCue, ...matMedia.cues], required, options)
+        const required = [item.assetId, groupAssets.get(item.itemId), ...optionAssets, ...blockMatMedia.assets, ...matMedia.assets]
+        const missingMedia = hasMissingCueOrAsset([block.payload.audioCue, item.audioCue, ...blockMatMedia.cues, ...matMedia.cues], required, options)
         const answer = answersByItemId[item.itemId]
         pushGraded(items, {
           itemId: item.itemId,
@@ -304,6 +306,7 @@ export function gradeExerciseBlock(
 
     case 'exercise-match': {
       const rightAssets = block.payload.rightOptions.map((opt) => opt.assetId)
+      const blockMatMedia = materialMediaOf(block.payload.materialBlockIds, options)
       const pairsByItem = new Map<string, Set<string>>()
       for (const pair of block.payload.pairs) {
         const set = pairsByItem.get(pair.itemId) ?? new Set<string>()
@@ -312,7 +315,11 @@ export function gradeExerciseBlock(
       }
       for (const left of block.payload.leftItems) {
         if (left.given === true) continue
-        const missingMedia = hasMissingCueOrAsset([block.payload.audioCue, left.audioCue], [left.assetId, ...rightAssets], options)
+        const missingMedia = hasMissingCueOrAsset(
+          [block.payload.audioCue, left.audioCue, ...blockMatMedia.cues],
+          [left.assetId, ...rightAssets, ...blockMatMedia.assets],
+          options,
+        )
         const answer = answersByItemId[left.itemId]
         pushGraded(items, {
           itemId: left.itemId,
@@ -330,9 +337,14 @@ export function gradeExerciseBlock(
     }
 
     case 'exercise-order': {
+      const blockMatMedia = materialMediaOf(block.payload.materialBlockIds, options)
       for (const item of block.payload.items) {
         const tokenAssets = item.tokens.map((token) => token.assetId)
-        const missingMedia = hasMissingCueOrAsset([block.payload.audioCue, item.audioCue], [item.assetId, ...tokenAssets], options)
+        const missingMedia = hasMissingCueOrAsset(
+          [block.payload.audioCue, item.audioCue, ...blockMatMedia.cues],
+          [item.assetId, ...tokenAssets, ...blockMatMedia.assets],
+          options,
+        )
         const answer = answersByItemId[item.itemId]
         pushGraded(items, {
           itemId: item.itemId,
@@ -352,9 +364,14 @@ export function gradeExerciseBlock(
     case 'exercise-write': {
       const replayTarget = block.payload.replayOf?.blockId
       const replayCue = replayTarget === undefined ? undefined : options.replayCues?.get(replayTarget)
+      const blockMatMedia = materialMediaOf(block.payload.materialBlockIds, options)
       for (const item of block.payload.items) {
         const matMedia = materialMediaOf(item.materialBlockIds, options)
-        const missingMedia = hasMissingCueOrAsset([block.payload.audioCue, item.audioCue, replayCue, ...matMedia.cues], [item.assetId, ...matMedia.assets], options)
+        const missingMedia = hasMissingCueOrAsset(
+          [block.payload.audioCue, item.audioCue, replayCue, ...blockMatMedia.cues, ...matMedia.cues],
+          [item.assetId, ...blockMatMedia.assets, ...matMedia.assets],
+          options,
+        )
         const answer = answersByItemId[item.itemId]
         pushGraded(items, {
           itemId: item.itemId,
