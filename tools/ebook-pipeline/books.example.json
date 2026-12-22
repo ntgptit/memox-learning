@@ -5,6 +5,10 @@
     "imageWaitMs": 20000,
     "cueWaitMs": 30000,
     "baseUrl": "https://memox-learning.vercel.app",
+    "allowedOrigins": [
+      "https://memox-learning.vercel.app"
+    ],
+    "supabaseProjectRef": "replace-with-your-supabase-project-ref",
     "adminEnv": "admin-test.env"
   },
   "books": {
@@ -17,9 +21,14 @@
     "2": {
       "slug": "sample-textbook-2",
       "seriesSlug": "sample-series",
+      "seriesTitle": "Sample Textbook Series",
       "templateKey": "sample-series/book-2",
       "title": "Sample Textbook Volume 2",
       "level": "Intermediate",
+      "sourceLanguageCode": "ko",
+      "fidelityTier": "crafted",
+      "accessMode": "public_authenticated",
+      "translationLanguages": ["vi"],
       "chapterCount": 2,
       "workDir": "sample-textbook-2",
       "scansDir": "sample-textbook-2/scans",
@@ -70,9 +79,14 @@
     "3": {
       "slug": "sample-exam-prep",
       "seriesSlug": "topik",
+      "seriesTitle": "TOPIK Exam Prep Series",
       "templateKey": "topik/sample-exam-prep",
       "title": "Sample Exam Prep Book",
       "level": "TOPIK II 3-6급",
+      "sourceLanguageCode": "ko",
+      "fidelityTier": "crafted",
+      "accessMode": "public_authenticated",
+      "translationLanguages": ["vi"],
       "chapterCount": 2,
       "workDir": "sample-exam-prep",
       "scansDir": "sample-exam-prep/scans",

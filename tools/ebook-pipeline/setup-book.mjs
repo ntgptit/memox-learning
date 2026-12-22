@@ -1,13 +1,29 @@
 // Create Book N on Supabase: ebooks row in "draft", cover on R2, translation languages,
 // draft chapters, and one ebook_audio_tracks slot per track of track-map.json (cdX-track-NN).
-// Idempotent: a rerun creates only what is missing and never alters existing rows.
+// Idempotent: a rerun creates only what is missing and verifies existing series & languages.
 // Usage: node tools/ebook-pipeline/setup-book.mjs --book N [--series-slug SLUG] [--dry-run]
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { resolveCoverId } from './cover-id.mjs'
-import { DEFAULTS, TRACK_KEY_RE, adminClient, bookFromArgs, callMedia, chapterPageRange, need, parseArgs, readJsonIfExists, readTrackMap, runMain, trackFileName } from './books.mjs'
+import {
+  DEFAULTS,
+  TRACK_KEY_RE,
+  adminClient,
+  assertOutsideRepo,
+  bookFromArgs,
+  callMedia,
+  chapterPageRange,
+  need,
+  parseArgs,
+  readJsonIfExists,
+  readTrackMap,
+  resolveSafeAudioPath,
+  runMain,
+  trackFileName,
+  writeJsonAtomic,
+} from './books.mjs'
 
 export function checkTrackMap(book, trackMap, audioFiles) {
   const problems = []
@@ -39,8 +55,20 @@ export function checkTrackMap(book, trackMap, audioFiles) {
   return { problems, warnings }
 }
 
+export function diffTranslationLanguages(desired, existing) {
+  const byId = new Map((existing ?? []).map((r) => [Number(r.language_id), r]))
+  const toApply = []
+  for (const d of desired) {
+    const cur = byId.get(Number(d.language_id))
+    if (!cur || cur.status !== d.status || cur.position !== d.position) {
+      toApply.push(d)
+    }
+  }
+  return toApply
+}
+
 async function main() {
-  const args = parseArgs(process.argv.slice(2))
+  const args = parseArgs(process.argv.slice(2), { known: ['book', 'series-slug'], boolean: ['dry-run'] })
   const book = bookFromArgs(args)
   const dryRun = args['dry-run'] === 'true'
   const seriesSlug = args['series-slug'] ?? book.seriesSlug ?? null
@@ -57,13 +85,17 @@ async function main() {
   const audioFiles = fs.existsSync(book.audioPath) ? fs.readdirSync(book.audioPath).filter((f) => fileRe.test(f)).sort() : []
   const { problems, warnings } = checkTrackMap(book, trackMap, audioFiles)
   if (problems.length) throw new Error(`track-map check failed:\n${problems.join('\n')}`)
+  for (const t of trackMap.tracks ?? []) {
+    if (t.file !== null) resolveSafeAudioPath(book.audioPath, trackFileName(book, t))
+  }
   for (const w of warnings) console.warn(`WARN ${w}`)
   if (!fs.existsSync(book.coverPath)) throw new Error(`missing cover ${book.coverPath}`)
+  assertOutsideRepo(book.dbFile, 'book dbFile')
   const coverBytes = fs.readFileSync(book.coverPath)
   const coverSha = crypto.createHash('sha256').update(coverBytes).digest('hex')
   console.log(`inputs ok: ${CHAPTERS.length} chapters, ${trackMap.tracks.length} tracks (${audioFiles.length} audio files), cover ${coverBytes.byteLength} bytes`)
 
-  const { sb } = await adminClient()
+  const { sb, projectRef } = await adminClient({ book, requireExplicitTarget: !dryRun })
   const write = async (what, fn) => {
     if (dryRun) {
       console.log(`[dry-run] would ${what}`)
@@ -72,18 +104,58 @@ async function main() {
     return fn()
   }
 
-  const refSlug = book.copyDefaultsFromSlug ?? 'korean-general-book-1'
-  const { data: refBook, error: refErr } = await sb.from('ebooks').select('id, series_id, source_language_id, fidelity_tier, access_mode').eq('slug', refSlug).single()
-  if (refErr) throw refErr
-  const { data: langs, error: lErr } = await sb.from('ebook_translation_languages').select('language_id, status, position').eq('ebook_id', refBook.id)
-  if (lErr) throw lErr
+  const { data: allLangs, error: allLangErr } = await sb.from('languages').select('id, code, name')
+  if (allLangErr) throw allLangErr
+  const langByCode = new Map((allLangs ?? []).map((l) => [l.code, l]))
 
-  let targetSeriesId = refBook.series_id
+  let refBook = null
+  let desiredLangs = null
+  if (book.copyDefaultsFromSlug) {
+    const { data, error } = await sb
+      .from('ebooks')
+      .select('id, series_id, source_language_id, fidelity_tier, access_mode')
+      .eq('slug', book.copyDefaultsFromSlug)
+      .is('deleted_at', null)
+      .single()
+    if (error) throw new Error(`copyDefaultsFromSlug "${book.copyDefaultsFromSlug}" lookup failed: ${error.message}`)
+    refBook = data
+    const { data: rLangs, error: lErr } = await sb.from('ebook_translation_languages').select('language_id, status, position').eq('ebook_id', refBook.id)
+    if (lErr) throw lErr
+    desiredLangs = rLangs ?? []
+  }
+
+  const sourceCode = book.sourceLanguageCode ?? 'ko'
+  const sourceLangId = refBook?.source_language_id ?? langByCode.get(sourceCode)?.id
+  if (!sourceLangId) throw new Error(`Missing source language "${sourceCode}" in languages table`)
+  const fidelityTier = book.fidelityTier ?? refBook?.fidelity_tier ?? 'crafted'
+  const accessMode = book.accessMode ?? refBook?.access_mode ?? 'public_authenticated'
+
+  if (!desiredLangs) {
+    const cfgLangs = Array.isArray(book.translationLanguages) ? book.translationLanguages : [{ code: 'vi', status: 'published', position: 1 }]
+    desiredLangs = cfgLangs.map((entry, idx) => {
+      const code = typeof entry === 'string' ? entry : entry.code
+      const row = langByCode.get(code)
+      if (!row) throw new Error(`Missing translation language "${code}" in languages table`)
+      return {
+        language_id: row.id,
+        status: typeof entry === 'string' ? 'published' : (entry.status ?? 'published'),
+        position: typeof entry === 'string' ? idx + 1 : (entry.position ?? idx + 1),
+      }
+    })
+  }
+
+  let targetSeriesId = refBook?.series_id ?? null
   if (seriesSlug) {
-    const { data: seriesRow, error: sErr } = await sb.from('ebook_series').select('id, slug').eq('slug', seriesSlug).is('deleted_at', null).maybeSingle()
+    const { data: seriesRow, error: sErr } = await sb.from('ebook_series').select('id, slug, status').eq('slug', seriesSlug).is('deleted_at', null).maybeSingle()
     if (sErr) throw sErr
     if (!seriesRow) throw new Error(`ebook_series slug "${seriesSlug}" not found on Supabase; create the series first`)
+    if (seriesRow.status !== 'published') {
+      console.warn(`WARN ebook_series "${seriesSlug}" has status "${seriesRow.status}" (learners cannot see chapters until the series is published)`)
+    }
     targetSeriesId = seriesRow.id
+  }
+  if (!targetSeriesId) {
+    throw new Error('Missing target series: set book.seriesSlug (or pass --series-slug SLUG, or configure copyDefaultsFromSlug)')
   }
 
   const { data: existing, error: exErr } = await sb
@@ -93,7 +165,12 @@ async function main() {
     .is('deleted_at', null)
     .maybeSingle()
   if (exErr) throw exErr
-  if (existing && existing.template_key !== book.templateKey) throw new Error(`${book.slug} exists with template_key ${existing.template_key}, expected ${book.templateKey}`)
+  if (existing && existing.template_key !== book.templateKey) {
+    throw new Error(`${book.slug} exists with template_key ${existing.template_key}, expected ${book.templateKey}`)
+  }
+  if (existing && seriesSlug && existing.series_id !== targetSeriesId) {
+    throw new Error(`${book.slug} exists in series ${existing.series_id}, but requested --series-slug "${seriesSlug}" (${targetSeriesId}). Refusing to continue.`)
+  }
 
   let bookId = existing?.id ?? null
   if (!bookId) {
@@ -105,26 +182,36 @@ async function main() {
         p_title: book.title,
         p_level: book.level,
         p_template_key: book.templateKey,
-        p_fidelity_tier: refBook.fidelity_tier,
-        p_source_language_id: refBook.source_language_id,
+        p_fidelity_tier: fidelityTier,
+        p_source_language_id: sourceLangId,
         p_cover_media_id: null,
-        p_access_mode: refBook.access_mode,
+        p_access_mode: accessMode,
         p_status: 'draft',
       })
       if (error) throw error
       console.log(`created Book ${book.number}:`, String(data))
       return String(data)
     })
-  } else console.log(`Book ${book.number} exists, its fields are left as they are:`, bookId, existing.status)
+  } else {
+    console.log(`Book ${book.number} exists, its fields are left as they are:`, bookId, existing.status)
+  }
 
+  const unifiedCache = readJsonIfExists(book.assetCachePath, {})
   const assetMap = readJsonIfExists(book.assetMapPath, {})
   const hashMap = readJsonIfExists(book.hashMapPath, {})
   const coverSlot = book.cover.slot
   let coverId = existing?.cover_media_id ?? null
   if (!coverId) {
+    const cachedRec = unifiedCache[coverSlot]
+    const reusableId =
+      cachedRec && cachedRec.projectRef === projectRef && cachedRec.ebookId === bookId && cachedRec.sha256 === coverSha
+        ? cachedRec.assetId
+        : assetMap[`${coverSlot}-ebook`] === bookId && hashMap[coverSlot] === coverSha
+          ? (assetMap[coverSlot] ?? null)
+          : null
     coverId = await write(`upload cover ${path.basename(book.coverPath)} and set it on the book`, async () => {
       const id = await resolveCoverId({
-        reusedId: assetMap[`${coverSlot}-ebook`] === bookId && hashMap[coverSlot] === coverSha ? (assetMap[coverSlot] ?? null) : null,
+        reusedId: reusableId,
         publish: (x) => callMedia(sb, { action: 'publish-batch', ids: [x] }),
         upload: async () => {
           const grant = await callMedia(sb, {
@@ -142,12 +229,8 @@ async function main() {
           return String(done.assetId).toLowerCase()
         },
         saveId: async (x) => {
-          assetMap[coverSlot] = x
-          assetMap[`${coverSlot}-ebook`] = bookId
-          hashMap[coverSlot] = coverSha
-          fs.mkdirSync(path.dirname(book.assetMapPath), { recursive: true })
-          fs.writeFileSync(book.assetMapPath, JSON.stringify(assetMap, null, 2) + '\n', 'utf8')
-          fs.writeFileSync(book.hashMapPath, JSON.stringify(hashMap, null, 2) + '\n', 'utf8')
+          unifiedCache[coverSlot] = { assetId: x, sha256: coverSha, projectRef, ebookId: bookId, published: true }
+          writeJsonAtomic(book.assetCachePath, unifiedCache)
           console.log('cover uploaded:', x)
         },
         log: console.log,
@@ -185,14 +268,23 @@ async function main() {
     return data
   }
 
-  const haveLangs = await readRows('ebook_translation_languages', 'language_id')
-  if (haveLangs.length === 0) {
-    await write(`copy ${langs.length} translation language(s) from ${refSlug}`, async () => {
-      for (const lang of langs) {
-        const { error } = await sb.rpc('fc_ebooks_set_translation_language', { p_ebook_id: bookId, p_language_id: lang.language_id, p_status: lang.status, p_position: lang.position })
+  const haveLangs = await readRows('ebook_translation_languages', 'language_id, status, position')
+  const missingOrChangedLangs = diffTranslationLanguages(desiredLangs, haveLangs)
+  if (missingOrChangedLangs.length > 0) {
+    await write(`set ${missingOrChangedLangs.length} translation language(s) on Book ${book.number}`, async () => {
+      for (const lang of missingOrChangedLangs) {
+        const { error } = await sb.rpc('fc_ebooks_set_translation_language', {
+          p_ebook_id: bookId,
+          p_language_id: lang.language_id,
+          p_status: lang.status,
+          p_position: lang.position,
+        })
         if (error) throw error
       }
-      console.log(`translation languages copied from ${refSlug}:`, langs.length)
+      const verified = await readRows('ebook_translation_languages', 'language_id, status, position')
+      const remaining = diffTranslationLanguages(desiredLangs, verified)
+      if (remaining.length > 0) throw new Error(`Translation languages still incomplete after upsert: ${JSON.stringify(remaining)}`)
+      console.log(`translation languages synced: ${verified.length}/${desiredLangs.length}`)
     })
   }
 
@@ -234,10 +326,10 @@ async function main() {
   if (extraSlots.length) console.warn(`WARN slots in DB but not in track-map.json: ${extraSlots.map((t) => t.track_key).join(', ')}`)
 
   if (dryRun) {
-    console.log(`dry-run done (base ${book.baseUrl ?? DEFAULTS.baseUrl}); nothing written`)
+    console.log(`dry-run done (project ${projectRef}, base ${book.baseUrl ?? DEFAULTS.baseUrl}); nothing written`)
     return
   }
-  fs.writeFileSync(book.dbFile, JSON.stringify({ bookId, coverId, chapters: Object.fromEntries(chapterIds) }, null, 2) + '\n', 'utf8')
+  writeJsonAtomic(book.dbFile, { projectRef, bookId, coverId, chapters: Object.fromEntries(chapterIds) })
   console.log('done')
 }
 

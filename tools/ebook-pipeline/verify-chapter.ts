@@ -1,13 +1,27 @@
 // Chapter verifier (Gate 5A): validates chapter document JSON, VI translations, audio manifest,
-// slot grammar, track map parity, language purity, duplicate item indices, custom blocks and grading.
+// exact page identity, slot grammar/ownership, track map parity, language purity, duplicate item indices,
+// custom blocks (via shared strict validator), and grading.
 // Usage: node --experimental-strip-types tools/ebook-pipeline/verify-chapter.ts --book N --unit unit-01
 //   [--accent primary|secondary|tertiary|quaternary] [--start-page N] [--page-count N]
-//   [--unit-dir DIR] [--manifest path.yaml] [--skip-asset-check]
+//   [--unit-dir DIR] [--manifest path.yaml] [--skip-asset-check] [--strict-warnings]
 // Self-test: node tools/ebook-pipeline/fixtures/run-fixtures.mjs
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { BOOK_NUMBERS, DIGITIZED_BOOKS, PendingValueError, getBook, loadAssetMaps, need, resolveRepo, unitSpec } from './books.mjs'
-import { loadKitSchema } from './strict-schema-guard.mjs'
+import {
+  BOOK_NUMBERS,
+  ConfigMissingError,
+  DIGITIZED_BOOKS,
+  PendingValueError,
+  TRACK_KEY_RE,
+  extractPrintedPageNumber,
+  getBook,
+  getDeclaredSlotPrefixes,
+  loadAssetMaps,
+  need,
+  resolveRepo,
+  unitSpec,
+} from './books.mjs'
+import { loadKitSchema, validateStrictDocument } from './strict-schema-guard.mjs'
 
 const REPO = resolveRepo()
 if (!existsSync(join(REPO, 'packages', 'ebook-templates', 'src', 'core', 'schema', 'index.ts'))) {
@@ -19,29 +33,19 @@ const schema = await loadKitSchema(REPO)
 
 const {
   checkTranslationKeyCoverage,
-  ebookChapterDocumentSchema,
   extractMediaAssetIds,
   extractGradableItems,
+  extractRequiredTranslationKeys,
   findDuplicateItemIndexIssues,
   findUnexpectedLocalizedText,
   gradeExerciseBlock,
   isExerciseBlock,
   parseTranslationKey,
   translationKey,
-  validateCustomBlockPayload,
 } = schema
 const findReplayReferenceIssues: ((d: unknown) => Array<{ path: string; blockId: string; targetBlockId: string; reason: string }>) | undefined =
   schema.findReplayReferenceIssues
 const EXERCISE_TABLE_CHECKED: string = schema.EXERCISE_TABLE_CHECKED ?? 'checked'
-
-if (typeof findDuplicateItemIndexIssues !== 'function') {
-  console.error(`EBOOK_REPO=${REPO} does not export findDuplicateItemIndexIssues.`)
-  process.exit(2)
-}
-if (typeof extractGradableItems !== 'function') {
-  console.error(`EBOOK_REPO=${REPO} does not export extractGradableItems.`)
-  process.exit(2)
-}
 
 interface UnitSpec {
   accent: 'primary' | 'secondary' | 'tertiary' | 'quaternary'
@@ -59,25 +63,33 @@ function pending(err: unknown): never {
 }
 
 function parseArgs(argv: string[]) {
+  const known = new Set(['book', 'unit', 'accent', 'start-page', 'page-count', 'unit-dir', 'manifest', 'skip-asset-check', 'strict-warnings'])
+  const bools = new Set(['skip-asset-check', 'strict-warnings'])
   const args: Record<string, string | string[]> = { manifest: [] }
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!
     if (!a.startsWith('--')) continue
     let key = a.slice(2)
+    let val: string
     const eq = key.indexOf('=')
     if (eq !== -1) {
-      const val = key.slice(eq + 1)
+      val = key.slice(eq + 1)
       key = key.slice(0, eq)
-      if (key === 'manifest') (args.manifest as string[]).push(val)
-      else args[key] = val
-      continue
+    } else if (bools.has(key)) {
+      val = 'true'
+    } else {
+      const next = argv[i + 1]
+      if (next === undefined || next.startsWith('--')) {
+        console.error(`Flag --${key} requires a value`)
+        process.exit(1)
+      }
+      val = next
+      i++
     }
-    const val = argv[i + 1]
-    if (val === undefined || val.startsWith('--')) {
-      args[key] = 'true'
-      continue
+    if (!known.has(key)) {
+      console.error(`Unknown flag: --${key}`)
+      process.exit(1)
     }
-    i++
     if (key === 'manifest') (args.manifest as string[]).push(val)
     else args[key] = val
   }
@@ -86,12 +98,18 @@ function parseArgs(argv: string[]) {
 
 const args = parseArgs(process.argv.slice(2))
 const unit = String(args.unit ?? '')
+const strictWarnings = args['strict-warnings'] === 'true'
 const bookChoices = DIGITIZED_BOOKS.length ? DIGITIZED_BOOKS.join('|') : 'N'
-const USAGE = `Usage: verify-chapter.ts --book ${bookChoices} --unit unit-01..unit-NN [--accent primary|secondary|tertiary|quaternary] [--start-page N] [--page-count N] [--unit-dir DIR] [--manifest path.yaml] [--skip-asset-check]`
+const USAGE = `Usage: verify-chapter.ts --book ${bookChoices} --unit unit-01..unit-NN [--accent primary|secondary|tertiary|quaternary] [--start-page N] [--page-count N] [--unit-dir DIR] [--manifest path.yaml] [--skip-asset-check] [--strict-warnings]`
+
 let book: any
 try {
   book = getBook(String(args.book ?? ''))
 } catch (err) {
+  if (err instanceof ConfigMissingError) {
+    console.error(err.message)
+    process.exit(2)
+  }
   console.error(err instanceof Error ? err.message : USAGE)
   console.error(USAGE)
   process.exit(1)
@@ -100,8 +118,10 @@ if (!/^unit-\d{2}$/.test(unit) || Number(unit.slice(5)) < 1 || Number(unit.slice
   console.error(USAGE)
   process.exit(1)
 }
+
 const BOOK_NO: number = book.number
 const P = book.slotPrefix as string
+const escP = P.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 let spec: UnitSpec
 let RESERVED_OWNERS: Record<string, string>
 try {
@@ -113,14 +133,10 @@ try {
 const reservedAlt = Object.keys(RESERVED_OWNERS).join('|')
 const BOOK_SLOT_REGEX = book.slotGrammar
   ? new RegExp(book.slotGrammar)
-  : new RegExp(`^${P.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(cover|cast|u(?:0[1-9]|[1-9][0-9])${reservedAlt ? `|${reservedAlt}` : ''})-[a-z0-9]+(?:-[a-z0-9]+)*$`)
-const OTHER_PREFIXES = BOOK_NUMBERS.filter((n: number) => n !== BOOK_NO).map((n: number) => {
-  try {
-    return (getBook(n).slotPrefix as string | undefined) ?? `b${n}-`
-  } catch {
-    return `b${n}-`
-  }
-})
+  : new RegExp(`^${escP}(cover|cast|u(?:0[1-9]|[1-9][0-9])${reservedAlt ? `|${reservedAlt}` : ''})-[a-z0-9]+(?:-[a-z0-9]+)*$`)
+// Chapter-ownership regex: supports both textbook uNN and exam cNN prefixes (or custom book.unitSlotRegex) (B28)
+const UNIT_SLOT_REGEX = book.unitSlotRegex ? new RegExp(book.unitSlotRegex) : new RegExp(`^${escP}(?:u|c)(\\d{2})-`)
+const OTHER_PREFIXES = getDeclaredSlotPrefixes(BOOK_NO)
 const trackRangeText = spec.tracks.map((r) => `cd${r.cd}-track-${String(r.from).padStart(2, '0')}..${String(r.to).padStart(2, '0')}`).join(', ')
 
 const expectedAccent = args.accent ? String(args.accent) : spec.accent
@@ -145,6 +161,7 @@ const rawAudio = readJson(`${unit}.audio-tracks.json`)
 const SET_SUBPART_SUFFIX = /[—–-]\s*\(\s*\d+\s*\)\s*$/
 const rawViRecord: Record<string, string> = rawVi && typeof rawVi === 'object' && !Array.isArray(rawVi) ? (rawVi as Record<string, string>) : {}
 const hasColon = (id: unknown): boolean => typeof id === 'string' && id.includes(':')
+
 for (const page of rawDoc.pages ?? []) {
   for (const block of page.blocks ?? []) {
     if (block?.kind !== 'exercise-set') continue
@@ -225,26 +242,29 @@ const supportedFlags = existsSync(flagsPath)
   ? new Set<string>([...readFileSync(flagsPath, 'utf8').matchAll(/'([a-z]{2})'/g)].map((m) => m[1]!))
   : null
 
-const parsed = ebookChapterDocumentSchema.safeParse(rawDoc)
-if (!parsed.success) {
-  for (const issue of parsed.error.issues) errors.push(`SCHEMA: ${issue.path.join('.')}: ${issue.message}`)
+const strict = validateStrictDocument(rawDoc, schema)
+if (!strict.data) {
+  for (const issue of strict.errors) errors.push(`SCHEMA: ${issue}`)
   console.error(errors.join('\n'))
   process.exit(1)
 }
-const doc = parsed.data
+const doc = strict.data
+for (const e of strict.errors) errors.push(e)
 
 if (doc.schemaVersion !== 1) errors.push(`Expected schemaVersion 1, got ${doc.schemaVersion}`)
 if (doc.templateKey !== book.templateKey) errors.push(`Expected templateKey ${book.templateKey}, got ${doc.templateKey}`)
 if (doc.chapterAccent !== expectedAccent) errors.push(`Expected chapterAccent "${expectedAccent}", got "${String(doc.chapterAccent)}"`)
 if (doc.pages.length !== expectedPageCount) errors.push(`Expected ${expectedPageCount} pages, got ${doc.pages.length}`)
 
+// Exact printed page identity and required side verification (B27)
 doc.pages.forEach((p: any, idx: number) => {
   const expectedOrder = idx + 1
   if (p.pageOrder !== expectedOrder) errors.push(`PAGE_ORDER: ${p.pageId} pageOrder=${p.pageOrder}, expected ${expectedOrder}`)
   const bookPage = expectedStartPage + idx
-  if (!p.pageLabel.includes(String(bookPage))) errors.push(`PAGE_LABEL: ${p.pageId} pageLabel="${p.pageLabel}" does not contain "${bookPage}"`)
+  const parsedPage = extractPrintedPageNumber(p.pageLabel)
+  if (parsedPage !== bookPage) errors.push(`PAGE_LABEL: ${p.pageId} pageLabel="${p.pageLabel}" parsed as ${String(parsedPage)}, expected exact page ${bookPage}`)
   const expectedSide = bookPage % 2 === 1 ? 'right' : 'left'
-  if (p.side !== undefined && p.side !== expectedSide) errors.push(`PAGE_SIDE: ${p.pageId} side="${p.side}", book page ${bookPage} is ${expectedSide}`)
+  if (p.side !== expectedSide) errors.push(`PAGE_SIDE: ${p.pageId} side="${String(p.side)}", book page ${bookPage} must be "${expectedSide}"`)
   if (idx === 0 && p.pageKind !== 'chapter-opener' && p.pageKind !== 'exam-cover') {
     errors.push(`PAGE_KIND: first page must be "chapter-opener" or "exam-cover", got "${p.pageKind}"`)
   }
@@ -325,12 +345,12 @@ for (const mp of [...manifestFiles, ...(args.manifest as string[])]) {
     const previous = slotOwners.get(slot)
     if (previous !== undefined && previous !== fileName) errors.push(`SLOT_COLLISION: "${slot}" defined in ${previous} and ${fileName}`)
     slotOwners.set(slot, fileName)
-    const reserved = new RegExp(`^${P}([a-z]+)-`).exec(slot)?.[1]
+    const reserved = new RegExp(`^${escP}([a-z]+)-`).exec(slot)?.[1]
     const owner = reserved ? RESERVED_OWNERS[reserved] : undefined
     if (owner && !fileName.startsWith(`${owner}-`)) {
       errors.push(`RESERVED_PREFIX_OWNER: "${slot}" is reserved for ${owner} but defined in ${fileName}`)
     }
-    const unitScoped = new RegExp(`^${P}u(\\d{2})-`).exec(slot)?.[1]
+    const unitScoped = UNIT_SLOT_REGEX.exec(slot)?.[1]
     if (unitScoped && fileName.startsWith('unit-') && !fileName.startsWith(`unit-${unitScoped}-`)) {
       errors.push(`UNIT_PREFIX_OWNER: "${slot}" belongs to unit-${unitScoped} but defined in ${fileName}`)
     }
@@ -340,7 +360,7 @@ for (const mp of [...manifestFiles, ...(args.manifest as string[])]) {
 const usedAssets: string[] = extractMediaAssetIds(doc)
 for (const assetId of usedAssets) {
   if (assetId.startsWith(P) && !BOOK_SLOT_REGEX.test(assetId)) errors.push(`SLOT_NAME: assetId "${assetId}" does not match the Book ${BOOK_NO} slot grammar`)
-  const unitScoped = new RegExp(`^${P}u(\\d{2})-`).exec(assetId)?.[1]
+  const unitScoped = UNIT_SLOT_REGEX.exec(assetId)?.[1]
   if (unitScoped && unitScoped !== unitNumber) errors.push(`FOREIGN_UNIT_SLOT: "${assetId}" belongs to unit-${unitScoped}`)
   if (!allowMissingAssetSlots && !knownSlots.has(assetId)) {
     errors.push(`MISSING_ASSET_SLOT: "${assetId}" not in the R2 maps of books ${BOOK_NUMBERS.join('/')}, ${book.workDir}/art manifests or the repo manifest of Book ${BOOK_NO}`)
@@ -365,27 +385,45 @@ interface FoundCue {
   cueId: string
   trackKey?: string
   assetId?: string | null
+  hasAssetIdKey: boolean
+  isCustomTranscript: boolean
   label?: string
   transcriptFallback?: string
+  startMs?: number
+  endMs?: number
+  blockId: string
+  bookPage: number
 }
 const foundCues: FoundCue[] = []
-function collectCues(val: unknown): void {
-  if (Array.isArray(val)) val.forEach(collectCues)
-  else if (val && typeof val === 'object') {
-    const rec = val as Record<string, unknown>
-    if (typeof rec.cueId === 'string') {
-      foundCues.push({
-        cueId: rec.cueId,
-        trackKey: typeof rec.trackKey === 'string' ? rec.trackKey : undefined,
-        assetId: rec.assetId === null ? null : typeof rec.assetId === 'string' ? rec.assetId : undefined,
-        label: typeof rec.label === 'string' ? rec.label : undefined,
-        transcriptFallback: typeof rec.transcriptFallback === 'string' ? rec.transcriptFallback : undefined,
-      })
+doc.pages.forEach((page: any, idx: number) => {
+  const bookPage = expectedStartPage + idx
+  for (const block of page.blocks ?? []) {
+    const isCustomTranscript = block.kind === 'custom' && block.payload?.customTypeId === 'topik/topik-2-recipe:listening-transcript'
+    const walk = (val: unknown): void => {
+      if (Array.isArray(val)) val.forEach(walk)
+      else if (val && typeof val === 'object') {
+        const rec = val as Record<string, unknown>
+        if (typeof rec.cueId === 'string') {
+          foundCues.push({
+            cueId: rec.cueId,
+            trackKey: typeof rec.trackKey === 'string' ? rec.trackKey : undefined,
+            assetId: rec.assetId === null ? null : typeof rec.assetId === 'string' ? rec.assetId : undefined,
+            hasAssetIdKey: 'assetId' in rec && rec.assetId !== undefined,
+            isCustomTranscript,
+            label: typeof rec.label === 'string' ? rec.label : undefined,
+            transcriptFallback: typeof rec.transcriptFallback === 'string' ? rec.transcriptFallback : undefined,
+            startMs: typeof rec.startMs === 'number' ? rec.startMs : undefined,
+            endMs: typeof rec.endMs === 'number' ? rec.endMs : undefined,
+            blockId: block.blockId,
+            bookPage,
+          })
+        }
+        for (const [k, v] of Object.entries(rec)) if (k !== 'replayOf') walk(v)
+      }
     }
-    for (const v of Object.values(rec)) collectCues(v)
+    walk(block.kind === 'exercise-set' ? { audioCue: block.payload?.audioCue } : block.payload)
   }
-}
-collectCues(doc.pages)
+})
 
 const missingTracks = new Set<string>(Array.isArray(book.missingTracks) ? book.missingTracks : [])
 const audioPending = book.audioPending === true
@@ -403,29 +441,49 @@ for (const cue of foundCues) {
     } else if (!expectedTracks.has(cue.trackKey)) {
       errors.push(`AUDIO_TRACK_OUT_OF_UNIT: ${cue.cueId} uses ${cue.trackKey}; ${unit} owns ${trackRangeText}`)
     }
-    const m = /^cd(\d)-track-(\d{2})$/.exec(cue.trackKey)
+    const m = TRACK_KEY_RE.exec(cue.trackKey)
     const expectedLabel = m ? `CD${m[1]} TRACK ${m[2]}` : undefined
     if (expectedLabel && cue.label !== expectedLabel) errors.push(`AUDIO_CUE_LABEL: ${cue.cueId} label="${String(cue.label)}", expected "${expectedLabel}"`)
   }
-  if (cue.assetId !== null) errors.push(`AUDIO_CUE_ASSET_NOT_NULL: ${cue.cueId} assetId=${String(cue.assetId)}`)
+  // Standard blocks require assetId: null; custom listening-transcript audioCue forbids assetId (z.never().optional()) (B41).
+  if (cue.isCustomTranscript) {
+    if (cue.hasAssetIdKey) errors.push(`AUDIO_CUE_ASSET_NOT_NULL: ${cue.cueId} inside listening-transcript must omit assetId`)
+  } else if (cue.assetId !== null) {
+    errors.push(`AUDIO_CUE_ASSET_NOT_NULL: ${cue.cueId} assetId=${String(cue.assetId)}`)
+  }
   if (!cue.label) errors.push(`AUDIO_CUE_NO_LABEL: ${cue.cueId}`)
   if (!cue.transcriptFallback || !/[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(cue.transcriptFallback)) errors.push(`AUDIO_CUE_BAD_TRANSCRIPT: ${cue.cueId}`)
 }
 for (const tk of expectedTracks) if (!foundTrackKeys.has(tk)) errors.push(`AUDIO_TRACK_MISSING: ${tk} (printed in ${unit}) has no audioCue`)
 
-const audioList: Array<{ trackKey?: string; track_key?: string }> = Array.isArray(rawAudio)
-  ? rawAudio
-  : Array.isArray(rawAudio?.tracks)
-    ? rawAudio.tracks
-    : []
-const manifestTrackKeys = new Set(audioList.map((a) => a.trackKey ?? a.track_key ?? '').filter(Boolean))
+// Strict audio-tracks.json validation: unique valid trackKeys, exact labels, exact set equality (B09)
+const audioListRaw: unknown = Array.isArray(rawAudio) ? rawAudio : Array.isArray(rawAudio?.tracks) ? rawAudio.tracks : null
+const manifestTrackKeys = new Set<string>()
+if (!Array.isArray(audioListRaw)) {
+  errors.push('AUDIO_MANIFEST_INVALID: audio-tracks.json must be an array or { tracks: [...] }')
+} else {
+  audioListRaw.forEach((entry: any, i: number) => {
+    const tk = typeof (entry?.trackKey ?? entry?.track_key) === 'string' ? String(entry.trackKey ?? entry.track_key).trim() : ''
+    const m = TRACK_KEY_RE.exec(tk)
+    if (!m) {
+      errors.push(`AUDIO_MANIFEST_INVALID: entry[${i}] has invalid trackKey "${tk}"`)
+      return
+    }
+    if (manifestTrackKeys.has(tk)) errors.push(`AUDIO_MANIFEST_DUPLICATE: ${tk} listed twice in audio-tracks.json`)
+    manifestTrackKeys.add(tk)
+    const expectedLabel = `CD${m[1]} TRACK ${m[2]}`
+    const actualLabel = typeof entry?.label === 'string' ? entry.label.trim() : ''
+    if (actualLabel !== expectedLabel) errors.push(`AUDIO_MANIFEST_BAD_LABEL: ${tk} label="${actualLabel}", expected "${expectedLabel}"`)
+  })
+}
 for (const tk of foundTrackKeys) if (!manifestTrackKeys.has(tk)) errors.push(`AUDIO_MANIFEST_MISSING_USED_TRACK: ${tk}`)
-for (const tk of manifestTrackKeys) if (!foundTrackKeys.has(tk)) warnings.push(`AUDIO_MANIFEST_UNUSED_TRACK: ${tk}`)
+for (const tk of manifestTrackKeys) if (!foundTrackKeys.has(tk)) errors.push(`AUDIO_MANIFEST_UNUSED_TRACK: ${tk} declared in audio-tracks.json but unused in document`)
 
 const rawBlocks = new Map<string, any>()
 for (const page of rawDoc.pages ?? []) for (const block of page.blocks ?? []) if (typeof block?.blockId === 'string') rawBlocks.set(block.blockId, block)
 
-const requiredKeys = new Set<string>()
+// Start from the kit's baseline required translation keys (line:* and vocab:*), NEVER drop them! (B26)
+const requiredKeys = new Set<string>(typeof extractRequiredTranslationKeys === 'function' ? extractRequiredTranslationKeys(doc) : [])
 let totalBlocks = 0
 let totalExercises = 0
 let totalVocabEntries = 0
@@ -442,7 +500,7 @@ for (const page of doc.pages) {
 
     switch (block.kind) {
       case 'section-heading':
-        if (!block.payload.subtitle) requiredKeys.add(translationKey.block(block.blockId))
+        requiredKeys.add(translationKey.block(block.blockId))
         break
       case 'page-note':
         if (!block.payload.body) requiredKeys.add(translationKey.note(block.blockId))
@@ -517,20 +575,14 @@ for (const page of doc.pages) {
         charts += 1
         if (block.payload.title) requiredKeys.add(translationKey.block(block.blockId))
         if (block.payload.sourceNote) requiredKeys.add(translationKey.caption(block.blockId))
+        if (block.payload.captionBadge) requiredKeys.add(translationKey.chartCaptionBadge(block.blockId))
         if (block.payload.series.length >= 2) for (const s of block.payload.series) requiredKeys.add(translationKey.chartSeries(block.blockId, s.seriesId))
         break
       }
       case 'custom': {
-        const customTypeId = block.payload.customTypeId
-        if (typeof schema.isCustomTypeIdInVolume === 'function' && !schema.isCustomTypeIdInVolume(customTypeId, doc.templateKey)) {
-          errors.push(`CROSS_VOLUME_CUSTOM_TYPE(${block.blockId}): ${customTypeId} does not belong to ${doc.templateKey}`)
-          break
-        }
-        const check = validateCustomBlockPayload(customTypeId, block.payload.payloadVersion, block.payload.data)
-        if (check.status === 'unregistered') {
-          errors.push(`UNKNOWN_CUSTOM_TYPE(${block.blockId}): ${customTypeId}@v${String(block.payload.payloadVersion)}`)
-        } else if (check.status === 'invalid') {
-          errors.push(`INVALID_CUSTOM_PAYLOAD(${block.blockId}): ${check.issues.join('; ')}`)
+        const data = block.payload.data as Record<string, unknown>
+        if (typeof data?.title === 'string' && data.title.trim().length > 0) {
+          requiredKeys.add(translationKey.customField(block.blockId, 'title'))
         }
         break
       }
@@ -591,30 +643,29 @@ for (const page of rawDoc.pages ?? []) {
   }
 }
 
-const trackBlocks = new Map<string, Array<{ blockId: string; bookPage: number; hasPrompt: boolean }>>()
-rawDoc.pages?.forEach((page: any, idx: number) => {
-  for (const block of page.blocks ?? []) {
-    const keys = new Set<string>()
-    const walk = (v: unknown): void => {
-      if (Array.isArray(v)) v.forEach(walk)
-      else if (v && typeof v === 'object') {
-        const r = v as Record<string, unknown>
-        if (typeof r.cueId === 'string' && typeof r.trackKey === 'string') keys.add(r.trackKey)
-        for (const [k, x] of Object.entries(r)) if (k !== 'replayOf') walk(x)
-      }
-    }
-    walk(block?.kind === 'exercise-set' ? { audioCue: block.payload?.audioCue } : block.payload)
-    const hasPrompt = typeof block?.payload?.prompt === 'string' || `prompt:${block.blockId}` in viRecord
-    for (const tk of keys) {
-      const list = trackBlocks.get(tk) ?? []
-      list.push({ blockId: block.blockId, bookPage: expectedStartPage + idx, hasPrompt })
-      trackBlocks.set(tk, list)
-    }
+// Multi-block track check: reject multiple full-track or overlapping cues on the same trackKey across blocks,
+// while permitting distinct non-overlapping [startMs, endMs] clip segments of the same track (B31).
+const cuesByTrack = new Map<string, FoundCue[]>()
+for (const c of foundCues) {
+  if (!c.trackKey) continue
+  const list = cuesByTrack.get(c.trackKey) ?? []
+  list.push(c)
+  cuesByTrack.set(c.trackKey, list)
+}
+for (const [tk, list] of cuesByTrack) {
+  const blocks = [...new Set(list.map((c) => c.blockId))]
+  if (blocks.length <= 1) continue
+  const anyWhole = list.some((c) => c.startMs === undefined || c.endMs === undefined)
+  if (anyWhole) {
+    errors.push(`AUDIO_TRACK_MULTI_BLOCK(${tk}): full-track audioCue appears on ${blocks.length} blocks (${blocks.join(', ')}); use groups, exercise-set, replayOf, or non-overlapping [startMs, endMs] clips`)
+    continue
   }
-})
-for (const [tk, list] of trackBlocks) {
-  if (list.length > 1) {
-    errors.push(`AUDIO_TRACK_MULTI_BLOCK(${tk}): one printed exercise has one audio button, but ${list.length} blocks carry it (${list.map((b) => `${b.blockId}${b.hasPrompt ? '' : ' [no prompt]'}`).join(', ')}), dialogue and reading-passage included; use groups or one exercise-set`)
+  const sorted = [...list].sort((a, b) => (a.startMs ?? 0) - (b.startMs ?? 0))
+  for (let i = 1; i < sorted.length; i++) {
+    if ((sorted[i]!.startMs ?? 0) < (sorted[i - 1]!.endMs ?? 0)) {
+      errors.push(`AUDIO_TRACK_MULTI_BLOCK(${tk}): overlapping clip bounds [${sorted[i - 1]!.startMs},${sorted[i - 1]!.endMs}] and [${sorted[i]!.startMs},${sorted[i]!.endMs}] across blocks`)
+      break
+    }
   }
 }
 
@@ -624,32 +675,27 @@ if (!existsSync(trackMapPath)) {
 } else {
   const trackMap = JSON.parse(readFileSync(trackMapPath, 'utf8').replace(/^\uFEFF/, ''))
   const unitNo = Number(unitNumber)
-  const mine = (trackMap.tracks as Array<{ trackKey: string; chapter: number; page: number }>).filter((t) => t.chapter === unitNo)
+  const mine = (trackMap.tracks as Array<{ trackKey: string; chapter: number; page: number; pages?: number[]; dur_ms?: number }>).filter((t) => t.chapter === unitNo)
   const mapKeys = new Set(mine.map((t) => t.trackKey))
   for (const tk of expectedTracks) if (!mapKeys.has(tk)) errors.push(`TRACK_MAP_MISMATCH: ${tk} is in the unit range but not mapped to ${unit} in track-map.json`)
   for (const t of mine) {
     if (!expectedTracks.has(t.trackKey) && !(missingTracks.has(t.trackKey) && spec.trackKeys.includes(t.trackKey))) {
       errors.push(`TRACK_MAP_MISMATCH: track-map.json maps ${t.trackKey} to ${unit}, outside the unit range`)
     }
-    const placed = trackBlocks.get(t.trackKey) ?? []
-    if (placed.length > 0 && !placed.some((b) => b.bookPage === t.page)) {
-      errors.push(`TRACK_MAP_MISMATCH: ${t.trackKey} is printed on p.${t.page} but its cue sits on p.${placed.map((b) => b.bookPage).join('/')}`)
+    const placed = cuesByTrack.get(t.trackKey) ?? []
+    const allowedPages = Array.isArray(t.pages) ? t.pages : [t.page]
+    if (placed.length > 0 && !placed.every((c) => allowedPages.includes(c.bookPage))) {
+      errors.push(`TRACK_MAP_MISMATCH: ${t.trackKey} is mapped to p.${allowedPages.join('/')} but its cue sits on p.${[...new Set(placed.map((c) => c.bookPage))].join('/')}`)
     }
   }
   for (const tk of foundTrackKeys) if (!mapKeys.has(tk)) errors.push(`TRACK_MAP_MISMATCH: cue uses ${tk}, which track-map.json does not map to ${unit}`)
   const durByKey = new Map<string, number>((trackMap.tracks as Array<{ trackKey: string; dur_ms: number }>).map((t) => [t.trackKey, t.dur_ms]))
-  const checkCueEnd = (v: unknown): void => {
-    if (Array.isArray(v)) v.forEach(checkCueEnd)
-    else if (v && typeof v === 'object') {
-      const r = v as Record<string, unknown>
-      if (typeof r.cueId === 'string' && typeof r.trackKey === 'string' && typeof r.endMs === 'number') {
-        const dur = durByKey.get(r.trackKey)
-        if (dur !== undefined && r.endMs > dur) errors.push(`CUE_END_AFTER_TRACK(${r.cueId}): endMs ${r.endMs} > ${r.trackKey} dur_ms ${dur}`)
-      }
-      Object.values(r).forEach(checkCueEnd)
+  for (const c of foundCues) {
+    if (c.trackKey && c.endMs !== undefined) {
+      const dur = durByKey.get(c.trackKey)
+      if (dur !== undefined && c.endMs > dur) errors.push(`CUE_END_AFTER_TRACK(${c.cueId}): endMs ${c.endMs} > ${c.trackKey} dur_ms ${dur}`)
     }
   }
-  checkCueEnd(rawDoc.pages)
 }
 
 for (const page of rawDoc.pages ?? []) {
@@ -678,11 +724,13 @@ if (rawVi === null || typeof rawVi !== 'object' || Array.isArray(rawVi)) {
   for (const k of coverage.missing) errors.push(`VI_MISSING_REQUIRED_KEY: ${k}`)
 }
 
+const passed = errors.length === 0 && (!strictWarnings || warnings.length === 0)
 const summary = {
   unit,
   templateKey: doc.templateKey,
   repo: REPO,
-  passed: errors.length === 0,
+  passed,
+  strictWarnings,
   errorCount: errors.length,
   warningCount: warnings.length,
   pages: doc.pages.length,
@@ -718,5 +766,9 @@ console.log(JSON.stringify(summary, null, 2))
 if (warnings.length > 0) console.warn('\nWARNINGS:\n' + warnings.join('\n'))
 if (errors.length > 0) {
   console.error('\nERRORS:\n' + errors.join('\n'))
+  process.exit(1)
+}
+if (strictWarnings && warnings.length > 0) {
+  console.error('\nSTRICT_WARNINGS: exiting 1 because --strict-warnings is enabled and warningCount > 0')
   process.exit(1)
 }

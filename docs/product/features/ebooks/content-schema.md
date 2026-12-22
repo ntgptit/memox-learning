@@ -131,7 +131,7 @@ Chủ dự án báo Bài 01 Tập 2 hiện `(1) (1) …`, `(2) (2) …`: templat
 - **Guard (máy kiểm, không dựa vào lời dặn):**
   - `findDuplicateItemIndexIssues(document, translations?)` trong `@memox/ebook-templates/schema` (`packages/ebook-templates/src/core/schema/item-index.ts`, test `tests/item-index.test.ts`) trả mọi vi phạm kèm đường dẫn.
   - Admin Ebook Studio (`apps/web/src/features/ebooks/domain/chapter-validation.ts`) báo mỗi vi phạm trong tài liệu và trong từng bản dịch là lỗi chặn lưu và xuất bản.
-  - Script kiểm chương của đợt số hóa (`verify-chapter-b2.ts`) báo `DUPLICATE_ITEM_INDEX` là lỗi.
+  - Script kiểm chương của đợt số hóa (`tools/ebook-pipeline/verify-chapter.ts`) báo `DUPLICATE_ITEM_INDEX` là lỗi.
 
 ### 3.3 Mở rộng chung Tập 4–6, phần B (`WBS-EBK-V456-02` S4, S6, S7, S8; chốt 2026-12-17)
 
@@ -169,12 +169,26 @@ Mọi trường thêm mới đều là `optional()` trên `schemaVersion: 1` (0%
 - **Cấp khối & mục bài tập:**
   - `page-note.payload.continuation?: boolean` (đường kẻ dọc nối tiếp cột `해설` trên trang sau mà không lặp viên thuốc).
   - `exerciseItem`: `sourceCitation?: string` (chú thích kỳ thi `TOPIK Ⅱ 〈...〉` căn phải đáy cột trái), `choiceLayout?: 'stack' | 'row'` (xếp 4 phương án ngắn trên 1 hàng), `displayModelInGrid?: boolean` (điền `sampleAnswer` trực tiếp vào lưới 원고지 khi Study Guide mở).
-  - `chart.payload.captionBadge?: string` (nhãn đối tượng góc dưới phải biểu đồ, khoá dịch `chart:<blockId>:captionBadge`).
+  - `chart.payload.captionBadge?: string` (nhãn đối tượng góc dưới phải biểu đồ, khoá dịch **`chartCaptionBadge:<blockId>`** trong `core/schema/ids.ts`).
   - Cú pháp nội tuyến mở rộng trong `book-inline-text.tsx`: `==text==`, `==a|b|c:text==`, `@A`/`@B`/`@C` (ẩn hoàn toàn khi Study Guide khóa), `[[anchorId|text]]` (tạo neo `inline:<anchorId>`), và chỗ trống chuẩn `({{blank}})` / `({{blank:㉠}})`.
-- **Custom blocks của `topik/topik-2-recipe` (`templateVersion: 3`, validator thuần trong `volumes/topik/topik-2-recipe/model/custom-blocks.schema.ts`):**
-  - `topik/topik-2-recipe:recipe-pattern`: thẻ công thức giải đề / mẫu hội thoại chat-pattern.
-  - `topik/topik-2-recipe:q53-infographic`: hộp dữ liệu tổng hợp (bảng + biểu đồ + thông tin khảo sát) cho câu viết 53 (`rounded` / `split-grid`).
-  - `topik/topik-2-recipe:listening-transcript`: kịch bản lời thoại nghe gắn `trackKey` (không mang `audioCue` hay `assetId`, luôn đặt `fallbackText` giữ chỗ an toàn `"듣기 대본은 정답을 확인한 후에 볼 수 있습니다."` để không lộ ở chế độ `volume=null`).
+- **4 Custom blocks của `topik/topik-2-recipe` (`templateVersion: 3`, validator thuần trong `volumes/topik/topik-2-recipe/model/custom-blocks.schema.ts`, tất cả dùng `payloadVersion: 1`):**
+  1. `topik/topik-2-recipe:level-opener`: bìa mở đầu cấp độ (`levelNumber`, `levelUnit?`, `scoreLabel`, `scoreValue`, `groups: [{ groupId, rows: [{ nodes: [{ label, sublabel? }] }] }]`).
+  2. `topik/topik-2-recipe:recipe-pattern`: thẻ công thức giải đề hoặc mẫu hội thoại phân nhánh theo `variant`:
+     - `variant: 'formula'`: `{ variant, lead?, formula, choices?, steps? }`.
+     - `variant: 'chat-pattern'`: `{ variant, title, summaryPair?, turns: [{ speaker: 'male' | 'female', expressions? }], tip? }`.
+  3. `topik/topik-2-recipe:q53-infographic`: hộp dữ liệu tổng hợp cho câu viết 53 (`layout?: 'rounded' | 'split-grid'`, `meta?: [{ label, value }]`, `panels[]` gồm `kind: 'chart' | 'ranked-table' | 'bullets'`; `split-grid` bắt buộc đúng 2 panel).
+  4. `topik/topik-2-recipe:listening-transcript`: kịch bản lời thoại nghe (`data: { title?, audioCue?, speakers: [{ speakerId, name }], lines: [{ lineId, speakerId, text, audioCue?, highlightedTerms? }] }`).
+     - **Hợp đồng schema:** `data` **không** có trường `trackKey` ở cấp đỉnh; `trackKey` chỉ nằm bên trong trường tuỳ chọn `data.audioCue` (hoặc `lines[].audioCue`), và schema cấm `assetId` trên cue này (`assetId: z.never().optional()`, tức phải bỏ hẳn trường `assetId`, **không** ghi `assetId: null`).
+     - **Quy ước biên soạn cho trang `after-check`:** bỏ hẳn `data.audioCue` trên `listening-transcript` (giữ `audioCue` duy nhất trên khối bài tập cha để mỗi track thuộc đúng một bài tập). Luôn đặt chuỗi giữ chỗ an toàn `"듣기 대본은 정답을 확인한 후에 볼 수 있습니다."` vào **`payload.fallbackText`** của khối `custom` ngoài cùng — vì `core/blocks/content-blocks.tsx` dùng chính `payload.fallbackText` khi `!studyGuide.isProtectedBlockUnlocked(block.blockId)` và chế độ đọc dự phòng (`volume=null`) in thẳng `payload.fallbackText` ra màn hình.
+     - **Chống lộ lời thoại khi mất mạng (`AudioTrigger`):** `core/blocks/audio-trigger.tsx` tự động ẩn `audioCue.transcriptFallback` trên trang `studyGuideMode === 'after-check'` khi `!studyGuide.isBlockGuideVisible(ownerBlockId)` (các khối bài tập `exercise-blocks.tsx`, `exercise-choice.tsx` truyền `ownerBlockId={block.blockId}`).
+
+Ví dụ tối thiểu hợp lệ cho cả 4 custom block (khớp `validateCustomBlockPayload` tại `custom-blocks.schema.ts`):
+```json
+{ "blockId": "u01-lvl", "kind": "custom", "payload": { "customTypeId": "topik/topik-2-recipe:level-opener", "payloadVersion": 1, "fallbackText": "3급 목표", "data": { "levelNumber": "3", "levelUnit": "급", "scoreLabel": "목표 점수", "scoreValue": "120점", "groups": [{ "groupId": "g1", "rows": [{ "nodes": [{ "label": "문법·어휘" }] }] }] } } }
+{ "blockId": "u01-rec", "kind": "custom", "payload": { "customTypeId": "topik/topik-2-recipe:recipe-pattern", "payloadVersion": 1, "fallbackText": "합격 공식", "data": { "variant": "formula", "lead": "핵심 전략", "formula": "A + B", "steps": ["1단계 확인"] } } }
+{ "blockId": "u07-q53", "kind": "custom", "payload": { "customTypeId": "topik/topik-2-recipe:q53-infographic", "payloadVersion": 1, "fallbackText": "조사 결과", "data": { "layout": "rounded", "panels": [{ "kind": "bullets", "title": "원인", "items": ["항목 1"] }] } } }
+{ "blockId": "u07-tr",  "kind": "custom", "payload": { "customTypeId": "topik/topik-2-recipe:listening-transcript", "payloadVersion": 1, "fallbackText": "듣기 대본은 정답을 확인한 후에 볼 수 있습니다.", "data": { "title": "듣기 대본", "speakers": [{ "speakerId": "w", "name": "여자" }], "lines": [{ "lineId": "u07-tr-l1", "speakerId": "w", "text": "가 나" }] } } }
+```
 
 ---
 

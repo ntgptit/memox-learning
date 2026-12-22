@@ -1,10 +1,10 @@
-// Appendix reconciliation for textbook books (tracks, answers, culture translations, glossary vs vocab index, schema).
+// Appendix reconciliation for textbook books (tracks, answers, non-blank culture translations, glossary vs vocab index, schema).
 // Usage: node --experimental-strip-types tools/ebook-pipeline/reconcile-appendix.ts --book N [--root DIR] [--track-map FILE] [--vocab-index FILE] [unit-01 ...]
 // Self-test: node tools/ebook-pipeline/reconcile-fixtures/run.mjs
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { DIGITIZED_BOOKS, getBook, resolveRepo } from './books.mjs'
-import { loadKitSchema } from './strict-schema-guard.mjs'
+import { ConfigMissingError, DIGITIZED_BOOKS, extractPrintedPageNumber, getBook, resolveRepo } from './books.mjs'
+import { loadKitSchema, validateStrictDocument } from './strict-schema-guard.mjs'
 
 const REPO = resolveRepo()
 if (!existsSync(join(REPO, 'packages', 'ebook-templates', 'src', 'core', 'schema', 'index.ts'))) {
@@ -12,7 +12,7 @@ if (!existsSync(join(REPO, 'packages', 'ebook-templates', 'src', 'core', 'schema
   process.exit(2)
 }
 const schema = await loadKitSchema(REPO)
-const { ebookChapterDocumentSchema, extractGradableItems, extractTranslationKeys, isExerciseBlock } = schema
+const { extractGradableItems, extractTranslationKeys, isExerciseBlock } = schema
 
 const argv = process.argv.slice(2)
 const bookArgAt = argv.findIndex((a) => a === '--book' || a.startsWith('--book='))
@@ -20,7 +20,11 @@ const bookArg = bookArgAt === -1 ? '' : argv[bookArgAt]!.includes('=') ? argv[bo
 let book: any
 try {
   book = getBook(bookArg)
-} catch {
+} catch (err) {
+  if (err instanceof ConfigMissingError) {
+    console.error(err.message)
+    process.exit(2)
+  }
   console.error(`Usage: reconcile-appendix.ts --book ${DIGITIZED_BOOKS.length ? DIGITIZED_BOOKS.join('|') : 'N'} [--root DIR] [--track-map FILE] [--vocab-index FILE] [unit-01 ...]`)
   process.exit(2)
 }
@@ -37,7 +41,15 @@ for (let i = 0; i < argv.length; i++) {
   else if (argv[i] === '--vocab-index') vocabIndexPath = argv[++i]!
   else units.push(argv[i]!)
 }
+if (!existsSync(root)) {
+  console.error(`Root directory does not exist: ${root}`)
+  process.exit(2)
+}
 if (units.length === 0) units.push(...readdirSync(root).filter((n) => /^unit-\d{2}$/.test(n)).sort())
+if (units.length === 0) {
+  console.error(`No unit-NN directories found in ${root}; refusing to report empty reconciliation as PASS.`)
+  process.exit(1)
+}
 
 const readJson = (p: string) => JSON.parse(readFileSync(p, 'utf8').replace(/^\uFEFF/, ''))
 const trackMap = readJson(trackMapPath)
@@ -95,12 +107,12 @@ const reports = units.map((unit) => {
   const vi: Record<string, string> = readJson(join(dir, `${unit}.vi.translations.json`))
   const noAnswerPath = join(dir, 'no-answer.txt')
   const noAnswer = new Set(existsSync(noAnswerPath) ? readFileSync(noAnswerPath, 'utf8').split(/\s+/).filter(Boolean) : [])
-  const parsed = ebookChapterDocumentSchema.safeParse(raw)
-  if (!parsed.success) {
-    gaps.schema.push(...parsed.error.issues.map((i: any) => `${i.path.join('.')}: ${i.message}`))
+  const strict = validateStrictDocument(raw, schema)
+  if (!strict.ok || !strict.data) {
+    gaps.schema.push(...strict.errors)
     return { unit, ...summarize(gaps), glossaryEntries: null }
   }
-  const doc = parsed.data
+  const doc = strict.data
 
   const cues = new Map<string, any>()
   const walk = (v: unknown): void => {
@@ -141,16 +153,16 @@ const reports = units.map((unit) => {
       if (page.pageKind === 'culture') {
         const keys: string[] = extractTranslationKeys({ ...doc, pages: [{ ...page, blocks: [block] }] })
         const required = requiredCultureKeys(block, keys)
-        for (const k of required) if (!(k in vi)) gaps.culture.push(`${block.blockId} missing ${k}`)
-        if (required.length === 0 && keys.length > 0 && !keys.some((k) => k in vi)) gaps.culture.push(`${block.blockId} (none of ${keys.join(', ')})`)
+        for (const k of required) if (!hasText(vi[k])) gaps.culture.push(`${block.blockId} missing or blank ${k}`)
+        if (required.length === 0 && keys.length > 0 && !keys.some((k) => hasText(vi[k]))) gaps.culture.push(`${block.blockId} (none of ${keys.join(', ')})`)
       }
     }
   }
   let indexOmissions = 0
-  const glossaryPage = Number(doc.pages.find((p: any) => p.pageKind === 'glossary')?.pageLabel)
+  const glossaryPage = extractPrintedPageNumber(doc.pages.find((p: any) => p.pageKind === 'glossary')?.pageLabel)
   gaps.vocab.push(...vocabIndexErrors)
   if (!vocabIndex) gaps.vocab.push(`${vocabIndexPath} not found (transcribe the page numbers of the vocabulary appendix ${vocabPages})`)
-  else if (!Number.isInteger(glossaryPage)) gaps.vocab.push('chapter has no pageKind "glossary" page with a numeric pageLabel')
+  else if (glossaryPage === null) gaps.vocab.push('chapter has no pageKind "glossary" page with a numeric pageLabel')
   else {
     const listed = vocabIndex.filter((pages) => pages.includes(glossaryPage)).length
     const omissionsPath = join(dir, 'index-omissions.json')

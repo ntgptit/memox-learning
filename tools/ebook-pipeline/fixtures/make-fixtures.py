@@ -599,12 +599,70 @@ def _(doc, vi, audio):
     vi["line:u01-news-l1"] = "dòng"
 
 
+@case("b09-unused-manifest-track", ["AUDIO_MANIFEST_UNUSED_TRACK"])
+def _(doc, vi, audio):
+    audio.append({
+        "trackKey": "cd1-track-09",
+        "label": "CD1 TRACK 09",
+        "bookPage": 24,
+        "cueIds": [],
+        "mediaAssetId": None,
+        "status": "pending",
+    })
+
+
+@case("b09-duplicate-manifest-track", ["AUDIO_MANIFEST_DUPLICATE"])
+def _(doc, vi, audio):
+    audio.append(dict(audio[0]))
+
+
+@case("b26-missing-subtitle-heading-vi", ["VI_MISSING_REQUIRED_KEY"])
+def _(doc, vi, audio):
+    p = page(doc, 18)
+    p["blocks"][0]["payload"]["subtitle"] = "부제"
+    del vi[f"block:{p['blocks'][0]['blockId']}"]
+
+
+@case("b26-missing-dialogue-line-vi", ["VI_MISSING_REQUIRED_KEY"])
+def _(doc, vi, audio):
+    page(doc, 20)["blocks"].append({
+        "blockId": "u01-p20-dlg",
+        "kind": "dialogue",
+        "payload": {
+            "speakers": [{"speakerId": "a", "name": "가"}],
+            "lines": [{"lineId": "u01-p20-l1", "speakerId": "a", "text": "안녕하세요."}],
+        },
+    })
+
+
+@case("b27-page-label-substring", ["PAGE_LABEL"])
+def _(doc, vi, audio):
+    page(doc, 17)["pageLabel"] = "117"
+
+
+MARKER = ".memox-ebook-fixtures-owned"
+
+
+def ensure_safe_out_root(out_root: pathlib.Path):
+    if out_root.exists():
+        if not out_root.is_dir():
+            raise SystemExit(f"Refusing to write fixtures: {out_root} is not a directory")
+        entries = list(out_root.iterdir())
+        if entries and not (out_root / MARKER).exists():
+            raise SystemExit(
+                f"Refusing to delete/overwrite preexisting non-empty directory without {MARKER}: {out_root}"
+            )
+    else:
+        out_root.mkdir(parents=True, exist_ok=True)
+    (out_root / MARKER).write_text("owned-by-make-fixtures\n", encoding="utf-8")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
     out_root = pathlib.Path(args.out).resolve()
-    out_root.mkdir(parents=True, exist_ok=True)
+    ensure_safe_out_root(out_root)
     manifest = {}
     for name, (fn, expect, tolerate, warning_only) in CASES.items():
         doc, vi, audio = valid()

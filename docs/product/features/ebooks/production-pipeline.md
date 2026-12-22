@@ -59,9 +59,10 @@ Tách rõ **3 cổng tuần tự** để không bao giờ đưa nội dung chưa
      5. Kiểm khớp toàn bộ khóa bản dịch (`block:*`, `line:*`, `vocab:*`…) đúng với bản ứng viên.
      6. Xác minh nguồn dữ liệu và quyền phát hành hợp lệ.
 2. **Cổng 5B — Nghiệm thu sau xuất bản trên môi trường thử nghiệm (Staging / Test, CHƯA phát hành cho người học thật):**
+   - Khóa tường minh backend mục tiêu qua `EBOOK_SUPABASE_ENV` + `EBOOK_TARGET_PROJECT` (hoặc `supabaseProjectRef` trong `books.json`) để mọi lệnh deploy/verify/audio Staging tuyệt đối không ghi nhầm lên Supabase production.
    - Xuất bản thành `revision 1`, kiểm màn sản phẩm thật qua `verify:screen`/`verify:site`, mở đọc & làm bài **ngoại tuyến** trên máy thật.
    - Riêng ở **Chặng 2a (nghiệm thu hệ thống)**: chạy kịch bản thử sửa chính tả (`r1 → r2`) và đổi đáp án tăng `exerciseVersion` (`r2 → r3`) **chỉ trên môi trường thử nghiệm**, kiểm tra bài làm gửi muộn và thu hồi quyền.
-3. **Cổng 5C — Phát hành chính thức:** chỉ phát hành cho người học thật sau khi Cổng 5A và 5B đạt. *(Khi lặp lại Bước 5 ở Chặng 2b cho Chương 2..N, chỉ cần chạy Cổng 5A và kiểm hiển thị Cổng 5B cho từng chương, không cần cố tình tạo revision sửa đáp án giả trên từng chương.)*
+3. **Cổng 5C — Phát hành chính thức:** chỉ chuyển `EBOOK_TARGET_PROJECT` sang production và công bố sách (`deploy-chapter.mjs --publish-book` sau khi mọi chương và audio đã hoàn tất) sau khi Cổng 5A và 5B đạt. *(Khi lặp lại Bước 5 ở Chặng 2b cho Chương 2..N, chỉ cần chạy Cổng 5A và kiểm hiển thị Cổng 5B cho từng chương, không cần cố tình tạo revision sửa đáp án giả trên từng chương.)*
 
 ### Bước 6 — Đóng băng `v1` (Freeze sau Chặng 2a) → Nhân bản
 - Nếu cần chốt khung sớm trước Chặng 2a để đẩy nhanh công việc, chỉ gọi đó là **bản ứng viên `v1`** (bắt buộc chạy thử với dữ liệu thật ngoài git); **đóng băng chính thức `Content Schema v1` và `Kit Contract v1` chỉ thực hiện sau khi Chương 1 dữ liệu thật vượt qua Bước 5 ở Chặng 2a**.

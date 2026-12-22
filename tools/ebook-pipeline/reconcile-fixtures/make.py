@@ -226,6 +226,12 @@ def case_ungraded_write_part_without_sample():
     return doc, vi, audio, None
 
 
+def case_blank_culture_translation():
+    doc, vi, audio = valid()
+    vi["prompt:u01-p33-q"] = "   "
+    return doc, vi, audio, None
+
+
 CASES = {
     "valid": (lambda: (*valid(), None), []),
     "ungraded-items": (case_ungraded_items, []),
@@ -233,6 +239,7 @@ CASES = {
     "no-answer-exempt": (case_no_answer_exempt, []),
     "missing-sample-answer": (case_missing_sample, ["answersGaps"]),
     "untranslated-culture": (case_untranslated_culture, ["cultureGaps"]),
+    "blank-culture-translation": (case_blank_culture_translation, ["cultureGaps"]),
     "missing-track-cue": (case_missing_track_cue, ["tracksGaps"]),
     "untranslated-culture-subquestion": (case_untranslated_culture_subquestion, ["cultureGaps"]),
     "vocab-count-mismatch": (case_vocab_count_mismatch, ["vocabGaps"]),
@@ -250,12 +257,29 @@ CASES = {
 }
 
 
+MARKER = ".memox-ebook-reconcile-fixtures-owned"
+
+
+def ensure_safe_out_root(out_root: pathlib.Path):
+    if out_root.exists():
+        if not out_root.is_dir():
+            raise SystemExit(f"Refusing to write fixtures: {out_root} is not a directory")
+        entries = list(out_root.iterdir())
+        if entries and not (out_root / MARKER).exists():
+            raise SystemExit(
+                f"Refusing to delete/overwrite preexisting non-empty directory without {MARKER}: {out_root}"
+            )
+    else:
+        out_root.mkdir(parents=True, exist_ok=True)
+    (out_root / MARKER).write_text("owned-by-reconcile-make\n", encoding="utf-8")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
     out_root = pathlib.Path(args.out).resolve()
-    out_root.mkdir(parents=True, exist_ok=True)
+    ensure_safe_out_root(out_root)
     expected = {}
     for name, (build, gaps) in CASES.items():
         shutil.rmtree(out_root / name, ignore_errors=True)

@@ -38,7 +38,7 @@ Bài học đắt giá từ đợt hoàn thiện TOPIK II (PR #931–#936): **tu
 
 1. **Phân tách vai trò họ chữ (Sans vs Serif):**
    - **Nội dung đề thi / đoạn đọc / phương án câu hỏi / đoạn văn mẫu bản in (`--tr-serif` / Noto Serif KR):** giữ đúng họ chữ có chân nếu bản in dùng chữ có chân (như đề thi TOPIK II), để người học quen mặt chữ khi đi thi thật.
-   - **Điều khiển UI, nhãn mục lục, lời giải `해설`, công thức, bảng biểu, ghi chú, bản dịch tiếng Việt (`--eb-sans` / `--tr-sans`):** luôn dùng chữ không chân (`sans-serif`), **không để bản dịch tiếng Việt thừa hưởng `serif`** từ đoạn đọc hay hội thoại.
+   - **Điều khiển UI, nhãn mục lục, lời giải `해설`, công thức, bảng biểu, ghi chú, bản dịch tiếng Việt (stack sans kế thừa của app / `--tr-sans` trong `topik/topik-2-recipe`):** luôn dùng chữ không chân (`sans-serif`), **không để bản dịch tiếng Việt thừa hưởng `serif`** từ đoạn đọc hay hội thoại.
 2. **Phân cấp cỡ chữ & trục căn chỉnh câu hỏi (UI-01 → UI-10):**
    - **Số thứ tự câu hỏi:** vừa tầm với nội dung câu hỏi (không phóng quá to gây lệch trục), **căn thẳng đường cơ sở / mép trên** với dòng đầu của nội dung câu hỏi, khoảng cách số → chữ gọn gàng.
    - **Đáp án không được lớn hơn câu hỏi:** cỡ chữ phương án ≤ cỡ chữ thân câu hỏi để giữ đúng phân cấp thị giác (câu hỏi là chủ thể, phương án là tầng con).
@@ -125,7 +125,7 @@ Mọi kit và màn Ebook bắt buộc thỏa mãn 8 quy tắc đã kiểm chứn
 7. **Trang Chi tiết sách (`/ebooks/$ebookId`) & Danh mục chương:**
    - Không cắt cụt metadata chương trên hàng mục lục mobile; nút *"Tải về đọc ngoại tuyến"* căn thẳng trục với nút chính.
    - Hiển thị rõ mô tả đúng theo **bộ sách (`ebook_series.description`)**, không gán nhầm bộ giáo trình cho sách luyện thi.
-   - Tiến độ hoàn thành chương tính **kết hợp đọc + làm bài tập** (chương có bài tập chấm điểm chỉ đạt 100% hoàn thành khi người học vừa đọc hết vừa hoàn thành bài tập, không chỉ cuộn chạm đáy).
+   - Tiến độ hoàn thành chương tính **kết hợp đọc + làm bài tập** theo quy tắc `core/schema/practice-items.ts` (`collectPracticeExerciseItems`): đếm mọi mục có thể kiểm tra ở đúng `exerciseVersion` hiện tại (bao gồm bài tập chấm tự động, câu `exercise-write` có `sampleAnswer`, và chỗ trống `open` có `sampleAnswer`), đồng thời **loại trừ** trang bài mẫu (`studyGuideMode === 'worked-example'`), dòng ngữ cảnh (`isContext`) và mục không chấm không có câu mẫu. Chương có mục thực hành chỉ đạt 100% hoàn thành khi vừa đọc xong vừa hoàn thành đủ các mục đó.
 8. **Chế độ Đọc tập trung (`reading`) & Nền tối (`dark`):**
    - Giấy nền Sáng và Tối bắt buộc khác màu nhau và mọi cặp màu chữ/biểu đồ đạt chuẩn tương phản ở cả 2 chế độ.
    - Biểu đồ tuân thủ bộ kiểm `chart-palette.test.ts` (khoảng cách màu OKLab ≥ 0,08, tránh trùng màu cụm chương, độ tương phản ≥ 3:1 trên cả giấy sáng lẫn giấy tối).
