@@ -10,6 +10,8 @@ Tài liệu này lấp các chỗ còn thiếu trong xử lý nghiệp vụ (cá
 
 ---
 
+> **Thuật ngữ (chủ dự án 2026-12-22):** khu Luyện thi chỉ có **Làm bài thi** (`mock`) và **Luyện tập** (`practice`). Chữ "thi thử", "Phòng thi" ở các mục cũ bên dưới đọc là "Làm bài thi"; giao diện không còn dùng hai chữ đó. "Thử đề" của admin và giáo viên là việc khác.
+
 ## 1. Hộp SRS (giải Q1)
 
 ### 1.1 Bộ hộp mặc định

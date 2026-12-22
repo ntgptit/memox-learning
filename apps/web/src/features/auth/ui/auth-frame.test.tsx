@@ -15,7 +15,7 @@ describe('AuthFrame (SCR-S-AUTH-LAYOUT, ST-S-AUTH-LAYOUT-FRAME)', () => {
     expect(screen.getByRole('img', { name: 'MemoX' })).toBeInTheDocument()
     expect(screen.getByText('Từ vựng, đề thi, truyện và lớp học ở cùng một nơi.')).toBeInTheDocument()
     const chips = screen.getByRole('list', { name: 'Trong MemoX có' })
-    expect(within(chips).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Thẻ ôn đúng lúc', 'Thi thử TOPIK', 'Truyện dịch song song', 'Lớp học'])
+    expect(within(chips).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Thẻ ôn đúng lúc', 'Làm bài thi TOPIK', 'Truyện dịch song song', 'Lớp học'])
     expect(screen.getByRole('heading', { level: 1, name: 'Đăng nhập' })).toBeInTheDocument()
   })
 
@@ -24,7 +24,7 @@ describe('AuthFrame (SCR-S-AUTH-LAYOUT, ST-S-AUTH-LAYOUT-FRAME)', () => {
     const desk = container.querySelector('[data-part="authbox/authl/deskbox/desk"]')
     expect(desk).toHaveAttribute('aria-hidden', 'true')
     for (const slot of ['exam-paper', 'story-book', 'study-card', 'class-ticket']) expect(desk?.querySelector(`[data-slot="${slot}"]`)).not.toBeNull()
-    for (const pin of ['Thẻ ôn đúng lúc', 'Thi thử TOPIK', 'Truyện dịch song song', 'Lớp học']) expect(desk).toHaveTextContent(pin)
+    for (const pin of ['Thẻ ôn đúng lúc', 'Làm bài thi TOPIK', 'Truyện dịch song song', 'Lớp học']) expect(desk).toHaveTextContent(pin)
     expect(desk).toHaveTextContent('강릉행 기차표')
     expect(desk).not.toHaveTextContent('벚꽃')
   })

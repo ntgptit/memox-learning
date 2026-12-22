@@ -53,7 +53,7 @@ describe('StatsView (S37, SCR-C-STATS)', () => {
     expect(screen.getByRole('listitem', { name: '5 nấc: 18 thẻ' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /15 ngày liên tiếp/ })).toHaveAttribute('href', '/stats/streak')
     expect(screen.getByRole('link', { name: /Luyện thi/ })).toHaveAttribute('href', '/exams/history')
-    expect(screen.getByText('3 lượt thi thử trong khoảng này, gần nhất 168/200, tăng 13 điểm')).toBeInTheDocument()
+    expect(screen.getByText('3 lượt làm bài thi trong khoảng này, gần nhất 168/200, tăng 13 điểm')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Học' })).toHaveAttribute('href', '/study')
   })
 
