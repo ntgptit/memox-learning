@@ -39,12 +39,12 @@ export function KgiuImagePlaceholder({ alt, aspect = '4/3' }: { alt: string; asp
 export function KgiuFrameGroup({ frame, ariaLabel, children }: FrameRenderProps): ReactNode {
   const kindClass =
     frame.kind === 'exercise'
-      ? 'kgiu-frame-exercise rounded-2xl border p-4 sm:p-6'
+      ? 'kgiu-frame-exercise gap-8 rounded-2xl border p-4 sm:p-6'
       : frame.kind === 'note'
-        ? 'kgiu-frame-note rounded-2xl border p-4 sm:p-6'
+        ? 'kgiu-frame-note gap-6 rounded-2xl border p-4 sm:p-6'
         : frame.kind === 'compare'
-          ? 'kgiu-frame-compare rounded-2xl border p-4 sm:p-6'
-          : 'rounded-2xl border border-[var(--eb-paper-edge)] bg-[var(--eb-surface-soft)]/50 p-4 sm:p-6'
+          ? 'kgiu-frame-compare gap-8 rounded-2xl border p-4 sm:p-6'
+          : 'gap-6 rounded-2xl border border-[var(--eb-paper-edge)] bg-[var(--eb-surface-soft)]/50 p-4 sm:p-6'
   return (
     <section
       role="group"
@@ -52,7 +52,7 @@ export function KgiuFrameGroup({ frame, ariaLabel, children }: FrameRenderProps)
       data-frame-id={frame.frameId}
       data-frame-kind={frame.kind}
       data-frame-continued={frame.continued ? 'true' : undefined}
-      className={`kgiu-frame flex flex-col gap-3 ${kindClass}`}
+      className={`kgiu-frame flex flex-col ${kindClass}`}
     >
       {children}
     </section>
@@ -167,6 +167,7 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
   VocabChip: ({ term, subtext, media, saved, onSelect }) => (
     <button
       type="button"
+      data-slot="tile"
       onClick={onSelect}
       aria-pressed={saved}
       className="eb-chip-surface relative flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-sm transition-colors hover:border-[var(--eb-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"

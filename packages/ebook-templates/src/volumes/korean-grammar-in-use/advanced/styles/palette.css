@@ -119,6 +119,8 @@
 [data-book="korean-grammar-in-use/advanced"] .kgiu-adv-opener-sheet {
   background-color: var(--kgiu-adv-indigo);
   color: #ffffff;
+  --eb-ink: #ffffff;
+  --eb-ink-muted: rgba(255, 255, 255, 0.92);
 }
 
 [data-book="korean-grammar-in-use/advanced"] .kgiu-adv-opener-ring-text {
@@ -133,12 +135,12 @@
   color: rgba(255, 255, 255, 0.92);
 }
 
-[data-book="korean-grammar-in-use/advanced"] .kgiu-adv-opener-sheet [data-appearance="contents"] table,
-[data-book="korean-grammar-in-use/advanced"] .kgiu-adv-opener-sheet [data-appearance="contents"] td {
+[data-book="korean-grammar-in-use/advanced"] .kgiu-adv-opener-sheet [data-kgiu-table="contents"] table,
+[data-book="korean-grammar-in-use/advanced"] .kgiu-adv-opener-sheet [data-kgiu-table="contents"] td {
   color: #ffffff;
 }
 
-[data-book="korean-grammar-in-use/advanced"] .kgiu-adv-opener-sheet [data-appearance="contents"] td:first-child {
+[data-book="korean-grammar-in-use/advanced"] .kgiu-adv-opener-sheet [data-kgiu-table="contents"] td:first-child {
   font-weight: 800;
   color: #dce3ff;
 }
@@ -217,6 +219,11 @@
 [data-book="korean-grammar-in-use/advanced"] [data-dialogue-translation-box] .eb-dialogue-translation {
   color: var(--eb-ink);
   font-size: 0.875rem;
+}
+
+[data-book="korean-grammar-in-use/advanced"] [data-dialogue-translation-box] strong {
+  color: var(--kgiu-adv-trbox-pill);
+  font-weight: 700;
 }
 
 /* Chapter test top accent bar and cool lilac exercise surfaces */

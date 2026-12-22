@@ -122,13 +122,26 @@
   color: var(--eb-ink);
 }
 
-[data-book="korean-grammar-in-use/beginner"] [data-page-kind="chapter-opener"] [data-appearance="contents"] tbody td:first-child {
+[data-book="korean-grammar-in-use/beginner"] [data-page-kind="chapter-opener"] [data-kgiu-table="contents"] tbody td:first-child {
   font-weight: 800;
   color: var(--kgiu-beg-heading-ink);
 }
 
-[data-book="korean-grammar-in-use/beginner"] [data-page-kind="chapter-opener"] [data-appearance="contents"] [lang="en"],
-[data-book="korean-grammar-in-use/beginner"] [data-page-kind="chapter-opener"] [data-appearance="contents"] [lang="vi"] {
+[data-book="korean-grammar-in-use/beginner"] [data-page-kind="chapter-opener"] [data-kgiu-table="contents"] .kgiu-toc-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background-color: var(--kgiu-beg-brown);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+[data-book="korean-grammar-in-use/beginner"] [data-page-kind="chapter-opener"] [data-kgiu-table="contents"] [lang="en"],
+[data-book="korean-grammar-in-use/beginner"] [data-page-kind="chapter-opener"] [data-kgiu-table="contents"] [lang="vi"] {
   color: var(--eb-ink-muted);
 }
 
@@ -183,12 +196,17 @@
   color: #ffffff;
 }
 
-/* Compare frame inner white cards */
+/* Compare frame inner white cards & print-faithful bold ink emphasis (ui-gaps p.288) */
 [data-book="korean-grammar-in-use/beginner"] [data-frame-kind="compare"] [data-frame-column] {
   background-color: var(--eb-paper);
   border: 1px solid var(--kgiu-compare-edge);
   border-radius: 0.5rem;
   padding: 1rem;
+}
+
+[data-book="korean-grammar-in-use/beginner"] [data-frame-kind="compare"] [data-block-kind="example-box"] strong:not(.kgiu-speaker):not(.eb-accent-ink) {
+  color: var(--eb-ink);
+  font-weight: 700;
 }
 
 /* Warmup example box */
@@ -199,14 +217,28 @@
 
 /* Cue-table appearances specific to Beginner */
 [data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="rule"] thead tr:not(.sr-only) th {
-  background-color: var(--kgiu-table-head-bg);
-  color: var(--kgiu-table-head-ink);
+  background-color: var(--kgiu-table-head-bg) !important;
+  color: var(--kgiu-table-head-ink) !important;
 }
 
 [data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="forms"] thead tr:not(.sr-only) th,
 [data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="picture-verbs"] thead tr:not(.sr-only) th {
-  background-color: var(--kgiu-table-rowhead-bg);
-  color: var(--kgiu-table-rowhead-ink);
+  background-color: var(--kgiu-table-rowhead-bg) !important;
+  color: var(--kgiu-table-rowhead-ink) !important;
+}
+
+[data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="picture-verbs"] tbody td:first-child > div > div {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 16px;
+}
+
+[data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="picture-verbs"] tbody td:first-child > div > div > div {
+  min-width: 72px;
+  align-items: center;
+  text-align: center;
 }
 
 [data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="picture-verbs"] tbody td:last-child {

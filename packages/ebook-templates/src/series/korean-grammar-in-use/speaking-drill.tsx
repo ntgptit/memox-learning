@@ -133,6 +133,7 @@ export function KgiuSpeakingDrill({
               <button
                 key={pair.itemId}
                 type="button"
+                data-slot="row"
                 aria-pressed={isActive}
                 onClick={toggleRow}
                 className="kgiu-drill-row flex min-h-11 w-full cursor-pointer items-stretch border-b text-left transition-colors last:border-b-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring"

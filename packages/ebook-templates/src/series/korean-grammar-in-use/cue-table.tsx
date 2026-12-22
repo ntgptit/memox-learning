@@ -10,9 +10,17 @@ type CueTableProps = Parameters<NonNullable<EbookOptionalCapabilities['CueTable'
 export function KgiuCueTable(props: CueTableProps): ReactNode {
   const host = useHost()
   const fallbackLabel = host.t('ebook.table.label') || DEFAULT_EBOOK_I18N['ebook.table.label']
+  const rows =
+    props.appearance === 'contents'
+      ? props.rows.map((row) =>
+          row.length > 0
+            ? [<span key="toc-num" className="kgiu-toc-num">{row[0]}</span>, ...row.slice(1)]
+            : row,
+        )
+      : props.rows
   return (
     <div data-kgiu-table={props.appearance ?? 'default'} className="kgiu-table-shell">
-      <DefaultCueTable {...props} fallbackLabel={fallbackLabel} />
+      <DefaultCueTable {...props} rows={rows} fallbackLabel={fallbackLabel} />
     </div>
   )
 }

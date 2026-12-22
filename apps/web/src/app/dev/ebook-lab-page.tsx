@@ -398,7 +398,7 @@ export function EbookLabPage() {
               accept=".json,application/json"
               multiple
               data-ebook-lab-file-input=""
-              className="sr-only"
+              className="hidden"
               onChange={(event) => {
                 void handleLoadExternalFiles(event)
               }}
