@@ -18,13 +18,9 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 | Lỗi nghiệp vụ | 0 | 0 | 0 | 0 | 0 | 0 |
 | **Tổng** | **1** | **1** | **1** | **0** | **2** | **5** |
 
-Chưa sửa (`OPEN`): **1**.
+Chưa sửa (`OPEN`): **0**.
 
 Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **5/5** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
-
-| Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
-|---|---|---|---|---|---|
-| [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain) | Đăng nhập Google ở project Vercel mới quay về domain cũ study-bloom-mu | compat | major | OPEN | user |
 
 ## 1. Lỗi kỹ thuật
 
@@ -33,7 +29,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter) | Workflow APK vẫn chọn package web cũ sau khi đổi tên MemoX | other | major | FIXED | agent |
 | [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout) | Build APK thiếu ebook-templates do checkout bỏ sót packages | other | major | FIXED | test |
 | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background) | Âm thanh bài nghe luyện thi vẫn chạy khi chuyển sang app khác | compat | major | FIXED | user |
-| [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain) | Đăng nhập Google ở project Vercel mới quay về domain cũ study-bloom-mu | compat | major | OPEN | user |
+| [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain) | Đăng nhập Google ở project Vercel mới quay về domain cũ study-bloom-mu | compat | major | FIXED | user |
 | [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug) | Test pointerMatches đỏ vì Chromium mới không còn làm mất pointer coarse sau khi chụp fullPage | compat | minor | FIXED | gate |
 
 ## 2. Lỗi nghiệp vụ
@@ -45,7 +41,7 @@ Chưa có mục nào. Một lỗi nghiệp vụ phải dẫn được luật nó
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi | Người dùng nói | Vì sao lọt |
 |---|---|---|---|---|---|---|---|
 | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background) | Âm thanh bài nghe luyện thi vẫn chạy khi chuyển sang app khác | compat | major | FIXED | user | Ở chức năng luyện thi ở client site, khi đang nghe mà chuyển app, Audio nó vẫn chạy mặc dù không hề nghe đc gì cả. | Test của ExamAudio chỉ phủ tải, tua, lặp, giới hạn lượt; không test nào đổi visibilityState, và kiểm màn chụp ảnh tĩnh không phát âm thanh. |
-| [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain) | Đăng nhập Google ở project Vercel mới quay về domain cũ study-bloom-mu | compat | major | OPEN | user | Vì đã deploy sang 1 project vercel mới, nhưng có vẻ chưa chuyển hết, chức năng google authen thì đang trỏ về link cũ | Lần chuyển project ngày 2026-12-21 không chạy lại mục Supabase Auth của vercel-setup.md và không thử đăng nhập trên domain mới. |
+| [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain) | Đăng nhập Google ở project Vercel mới quay về domain cũ study-bloom-mu | compat | major | FIXED | user | Vì đã deploy sang 1 project vercel mới, nhưng có vẻ chưa chuyển hết, chức năng google authen thì đang trỏ về link cũ | Lần chuyển project ngày 2026-12-21 không chạy lại mục Supabase Auth của vercel-setup.md và không thử đăng nhập trên domain mới. |
 
 ## Pattern kỹ thuật
 
@@ -137,7 +133,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 
 ### Chỗ tương tự còn mở (`follow_up`)
 
-Không có.
+- [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain): `CORS của bucket R2 nháp và secret INVITE_REDIRECT_URL` — Agent không đọc được hai cấu hình này; cần thử tải tệp lên và gửi một thư mời ở domain mới. (theo dõi: docs/runbooks/vercel-setup.md)
 
 ## Checklist phòng ngừa
 
@@ -273,7 +269,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 <a id="2026-12-22-google-sign-in-returns-to-old-domain"></a>
 ### 2026-12-22-google-sign-in-returns-to-old-domain — Đăng nhập Google ở project Vercel mới quay về domain cũ study-bloom-mu
 
-- **Loại:** Lỗi kỹ thuật · nhóm `compat` · mức `major` · OPEN
+- **Loại:** Lỗi kỹ thuật · nhóm `compat` · mức `major` · FIXED
 - **Pattern kỹ thuật:** `partial-rollout`
 - **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
 - **Khu vực:** auth
@@ -283,10 +279,26 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   Bấm đăng nhập Google ở https://memox-learning.vercel.app, xong bị đưa về https://study-bloom-mu.vercel.app.
 - **Nguyên nhân trực tiếp:**
   Domain mới chưa có trong Redirect URLs của Supabase Auth nên Supabase bỏ redirect_to và dùng Site URL, vẫn là domain cũ. App gửi đúng origin đang mở (auth-service.ts).
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Google xong quay về domain cũ vì Supabase dùng Site URL thay cho redirect_to.
+  2. Redirect URLs chỉ có domain cũ vì cấu hình Auth không được đổi khi tạo project Vercel mới.
+  3. Việc chuyển project không có danh sách các nơi giữ domain phải đổi cùng lúc, và không có phép thử sau khi chuyển.
+- **Nguyên nhân gốc:**
+  Quy trình đổi project Vercel không nêu Supabase Auth và các danh sách origin phải đổi cùng lúc, cũng không có bước đo lại.
+- **Cách sửa:**
+  Chủ dự án đổi Site URL và Redirect URLs trong Dashboard ngày 2026-12-22. Đo lại: domain mới (đăng nhập, đặt lại mật khẩu), scheme của app và localhost đều về đúng /auth/callback. Không đổi code.
 - **Phát hiện thế nào:**
   Gọi /auth/v1/authorize với redirect_to của domain mới, rồi /auth/v1/callback?error=access_denied kèm state: location trả về https://study-bloom-mu.vercel.app/. Cùng phép thử với domain cũ trả về đúng /auth/callback của domain cũ.
 - **Vì sao lọt qua các kiểm tra:**
   Lần chuyển project ngày 2026-12-21 không chạy lại mục Supabase Auth của vercel-setup.md và không thử đăng nhập trên domain mới.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Domain cũ study-bloom-mu không còn trong Redirect URLs, nên đăng nhập Google ở trang cũ nay về domain mới.
+  - Đã kiểm: Gọi authorize rồi callback với từng địa chỉ; chưa đăng nhập bằng tài khoản Google thật.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `OPTIONS tới từng Edge Function với origin mới; rg -n "vercel\.app" apps packages supabase powersync scripts`
+  - `fixed` secret MEDIA_ALLOWED_ORIGINS: Đã có domain mới; chủ dự án thêm hai origin của app native (https://localhost, capacitor://localhost), đo lại đều được phép.
+  - `not_applicable` secret ADMIN_USERS_ALLOWED_ORIGINS: Đã có domain mới từ trước khi đo.
+  - `follow_up` CORS của bucket R2 nháp và secret INVITE_REDIRECT_URL: Agent không đọc được hai cấu hình này; cần thử tải tệp lên và gửi một thư mời ở domain mới. → docs/runbooks/vercel-setup.md
 - **Phòng ngừa:**
   - `process`: vercel-setup.md mục 4 ghi việc phải làm lại khi đổi domain, phép thử không cần đăng nhập, và danh sách các chỗ khác giữ origin. (`docs/runbooks/vercel-setup.md`)
 - **File liên quan:** `docs/runbooks/vercel-setup.md`, `docs/runbooks/google-sign-in.md`, `docs/runbooks/supabase-auth-setup.md`
