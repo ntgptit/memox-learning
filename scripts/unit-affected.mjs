@@ -48,6 +48,7 @@ export const ALWAYS = [
   'src/features/accounts/screens/user-detail-screen.test.tsx',
   'src/features/admin/domain/admin-nav.test.ts',
   'src/features/admin/domain/audit-actions.contract.test.ts',
+  'src/shared/hooks/audio-background.contract.test.ts',
   'src/shared/lib/ui-choice-lists.contract.test.ts',
   'src/shared/lib/app-locale-dates.contract.test.ts',
   'src/app/admin/table-searches.test.ts',

@@ -130,7 +130,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 
 ### Chỗ tương tự còn mở (`follow_up`)
 
-- [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background): `apps/web/src/features/ebooks/hooks/use-ebook-audio.ts` — Cùng cơ chế, cũng không dừng khi ẩn. Nghe sách lúc tắt màn hình có thể là điều người học muốn, cần chủ dự án quyết. (theo dõi: docs/defects/2026-12-21-exam-audio-plays-in-background.yaml)
+Không có.
 
 ## Checklist phòng ngừa
 
@@ -141,6 +141,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 **`compat`** — Trình duyệt, thiết bị, môi trường chạy
 
 - [ ] `test`: Nhóm test "when the app goes to the background" giữ việc dừng khi ẩn, giữ vị trí, không tự phát lúc ẩn, không mất thêm lượt nghe, không báo lỗi khi play() bị ngắt. ([2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background))
+- [ ] `guard`: Quét toàn app, đỏ khi có trình phát (<audio> hoặc new Audio) không khai báo chính sách nền qua useAudioBackground. ([2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background))
 - [ ] `convention`: Luật TPK-CLI-58 ghi rõ âm thanh khu thi làm gì khi rời app và khi quay lại. ([2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background))
 
 **`other`** — Không thuộc nhóm nào ở trên (dùng hiếm, thêm nhóm nếu lặp lại)
@@ -237,7 +238,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **Nguyên nhân gốc:**
   Đặc tả và test của trình phát thiếu tình huống rời app, nên mặc định "phát tiếp khi ẩn" của nền tảng không được ghi đè.
 - **Cách sửa:**
-  Hook use-audio-hold tạm dừng và lưu vị trí khi trang ẩn; onPlay lúc đang ẩn thì dừng ngay và không tính lượt nghe; play() bị pause() ngắt (AbortError) không còn bị coi là lỗi tệp. Thêm luật TPK-CLI-58.
+  Hook use-audio-hold tạm dừng và lưu vị trí khi trang ẩn; onPlay lúc đang ẩn thì dừng ngay và không tính lượt nghe; play() bị pause() ngắt (AbortError) không còn bị coi là lỗi tệp. Thêm luật TPK-CLI-58. Từ 2026-12-22 cách xử lý khi ẩn chọn qua factory createAudioBackgroundStrategy, khu thi override bằng pause-and-hold.
 - **Phát hiện thế nào:**
   Người dùng báo. Tái hiện bằng Chromium thật với ExamAudio và tệp WAV, giả lập visibilityState = hidden: bản cũ chạy tiếp từ 1,55 s tới 3,06 s, bản sửa đứng ở 1,45 s.
 - **Vì sao lọt qua các kiểm tra:**
@@ -247,16 +248,17 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - Đã kiểm: Toàn bộ test của features/exams; Chromium thật (ẩn, hiện lại, phát tiếp, lượt nghe giữ 1/2). Chưa kiểm trên điện thoại thật. (`apps/web/src/features/exams/ui/exam-audio.test.tsx`)
 - **Kiểm tra chỗ tương tự (横展開):**
   - Truy vấn: `rg -n "new Audio\(|<audio|autoPlay|\.speak\(" apps/web/src --glob '!*.test.*'`
-  - `follow_up` apps/web/src/features/ebooks/hooks/use-ebook-audio.ts: Cùng cơ chế, cũng không dừng khi ẩn. Nghe sách lúc tắt màn hình có thể là điều người học muốn, cần chủ dự án quyết. → docs/defects/2026-12-21-exam-audio-plays-in-background.yaml
-  - `not_applicable` apps/web/src/features/ebooks/hooks/use-admin-ebook-audio.ts: Nghe thử của quản trị, không có vị trí nghe hay lượt nghe để mất.
+  - `not_applicable` apps/web/src/features/ebooks/hooks/use-ebook-audio.ts: Chủ dự án chốt 2026-12-22 ebook giữ luồng cũ (phát tiếp khi ẩn); nay khai báo qua useAudioBackground với chính sách mặc định keep-playing.
+  - `not_applicable` apps/web/src/features/ebooks/hooks/use-admin-ebook-audio.ts: Chỉ đọc độ dài tệp vừa chọn, không phát.
   - `not_applicable` apps/web/src/features/media/ui/media-inline-audio.tsx: Nghe thử tệp trong trang quản trị, không có vị trí nghe hay lượt nghe để mất.
   - `not_applicable` apps/web/src/features/exams/ui/authoring-group-panel.tsx: Trình phát gốc của trình duyệt trên màn soạn đề.
   - `not_applicable` apps/web/src/shared/lib/speech.ts: Giọng đọc của máy đọc từng câu ngắn, không có vị trí nghe để mất.
   - `not_applicable` apps/web/src/features/exams/ui/exam-vocab-popover.tsx: Giọng đọc của máy đọc một từ, không có vị trí nghe để mất.
 - **Phòng ngừa:**
   - `test`: Nhóm test "when the app goes to the background" giữ việc dừng khi ẩn, giữ vị trí, không tự phát lúc ẩn, không mất thêm lượt nghe, không báo lỗi khi play() bị ngắt. (`apps/web/src/features/exams/ui/exam-audio.test.tsx`)
+  - `guard`: Quét toàn app, đỏ khi có trình phát (<audio> hoặc new Audio) không khai báo chính sách nền qua useAudioBackground. (`apps/web/src/shared/hooks/audio-background.contract.test.ts`)
   - `convention`: Luật TPK-CLI-58 ghi rõ âm thanh khu thi làm gì khi rời app và khi quay lại. (`docs/product/features/topik-exam-client.md`)
-- **File liên quan:** `apps/web/src/features/exams/ui/exam-audio.tsx`, `apps/web/src/features/exams/ui/use-audio-hold.ts`
+- **File liên quan:** `apps/web/src/features/exams/ui/exam-audio.tsx`, `apps/web/src/features/exams/ui/use-audio-hold.ts`, `apps/web/src/shared/lib/audio-background.ts`, `apps/web/src/shared/hooks/use-audio-background.ts`
 - **Thẻ:** `audio`, `background`, `visibilitychange`, `capacitor`
 
 ## Ý nghĩa các giá trị

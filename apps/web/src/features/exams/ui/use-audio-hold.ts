@@ -1,5 +1,7 @@
 import { useCallback, useEffect, type RefObject } from 'react'
 
+import { useAudioBackground } from '@/shared/hooks/use-audio-background'
+
 export interface AudioHoldOptions {
   audio: RefObject<HTMLAudioElement | null>
   readyRef: RefObject<boolean>
@@ -7,15 +9,11 @@ export interface AudioHoldOptions {
   paused: boolean
 }
 
-export function isAppHidden(): boolean {
-  return document.visibilityState === 'hidden'
-}
-
 export function isInterruptedPlay(error: unknown): boolean {
   return error instanceof DOMException && error.name === 'AbortError'
 }
 
-export function useAudioHold({ audio, readyRef, onPositionChangeRef, paused }: AudioHoldOptions): void {
+export function useAudioHold({ audio, readyRef, onPositionChangeRef, paused }: AudioHoldOptions): { mayStart: () => boolean } {
   const hold = useCallback(() => {
     const element = audio.current
     if (element === null) return
@@ -27,11 +25,5 @@ export function useAudioHold({ audio, readyRef, onPositionChangeRef, paused }: A
     if (paused) hold()
   }, [paused, hold])
 
-  useEffect(() => {
-    const onVisibility = () => {
-      if (isAppHidden()) hold()
-    }
-    document.addEventListener('visibilitychange', onVisibility)
-    return () => document.removeEventListener('visibilitychange', onVisibility)
-  }, [hold])
+  return useAudioBackground({ hold, policy: 'pause-and-hold' })
 }

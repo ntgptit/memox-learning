@@ -8,7 +8,7 @@ import { formatClock } from '../domain/exam-clock'
 import { canPlayAudio } from '../domain/strict-mock'
 
 import { ExamAudioTrack, ExamAudioTrailing, ExamAudioTransport } from './exam-audio-controls'
-import { isAppHidden, isInterruptedPlay, useAudioHold } from './use-audio-hold'
+import { isInterruptedPlay, useAudioHold } from './use-audio-hold'
 import { useAudioPlayCount } from './use-audio-play-count'
 
 export type AudioStatus = 'loading' | 'ready' | 'failed'
@@ -107,7 +107,7 @@ export function ExamAudio(props: ExamAudioProps) {
     if (audio.current !== null) audio.current.playbackRate = rate
   }, [rate, src])
 
-  useAudioHold({ audio, readyRef, onPositionChangeRef, paused })
+  const { mayStart } = useAudioHold({ audio, readyRef, onPositionChangeRef, paused })
 
   const allowedToPlay = runActive || canPlayAudio(playCount, playLimit)
   const canStartNewPlay = canPlayAudio(playCount, playLimit)
@@ -251,7 +251,7 @@ export function ExamAudio(props: ExamAudioProps) {
             if (readyRef.current) onPositionChangeRef.current?.(now, false)
           }}
           onPlay={(event) => {
-            if (isAppHidden()) {
+            if (!mayStart()) {
               event.currentTarget.pause()
               return
             }
