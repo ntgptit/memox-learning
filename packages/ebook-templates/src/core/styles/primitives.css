@@ -170,7 +170,7 @@
 @media (max-width: 639px), (pointer: coarse) {
   [data-ebook-root] .eb-blank-input {
     min-height: 44px;
-    padding-block: 0.35rem;
+    padding-block: 0.25rem;
   }
 
   [data-ebook-root] .eb-blank-input:focus,
@@ -195,7 +195,7 @@
 [data-ebook-root] .eb-f-item {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 0.6rem;
+  column-gap: 0.5rem;
   align-items: baseline;
 }
 
@@ -206,7 +206,7 @@
 [data-ebook-root] .eb-f-lines {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 0.35rem 0.75rem;
+  gap: 0.25rem 0.75rem;
   align-items: baseline;
   min-width: 0;
   flex: 1 1 0%;
@@ -235,7 +235,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.25em;
+  gap: 0.25rem;
 }
 
 [data-ebook-root] .eb-f-glue {
@@ -270,7 +270,7 @@
   white-space: normal;
   text-align: center;
   color: var(--eb-ink-muted);
-  margin-top: 0.15rem;
+  margin-top: 0.25rem;
 }
 
 [data-ebook-root] .eb-f-given {
@@ -288,7 +288,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
-  margin-top: 0.2rem;
+  margin-top: 0.25rem;
 }
 
 [data-ebook-root] .eb-f-lines[data-solo="true"] .eb-f-status {
@@ -297,7 +297,7 @@
 
 [data-ebook-root] .eb-f-tr {
   grid-column: 2;
-  margin-top: 0.15rem;
+  margin-top: 0.25rem;
 }
 
 [data-ebook-root] .eb-f-lines[data-solo="true"] .eb-f-tr {

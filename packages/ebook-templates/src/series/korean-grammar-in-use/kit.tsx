@@ -73,7 +73,7 @@ export function KgiuLessonBand({
   const showTr = Boolean(translation) && shouldShowKgiuHeadingTranslation(host.translationLang, { level: 2 })
   return (
     <div data-kgiu-heading="lesson" className="flex flex-col gap-2">
-      <div className={`${bandClassName} flex flex-col justify-center gap-1`}>
+      <div data-kgiu-lesson-band="" className={`${bandClassName} flex flex-col justify-center gap-1`}>
         <div className="flex min-w-0 items-center gap-4">
           {badgeNode}
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -383,37 +383,42 @@ function KgiuIllustrationGallery({
         className="kgiu-seq-4 rounded-xl border border-[var(--eb-paper-edge)] bg-[var(--eb-paper)] p-3 sm:p-4"
       >
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-          {items.map((item, idx) => (
-            <div key={item.itemId} className="kgiu-seq-4-cell relative flex flex-col gap-1.5">
-              <span className="kgiu-seq-4-num absolute top-1.5 left-1.5 z-10 inline-flex size-6 items-center justify-center rounded-full bg-[var(--eb-paper)]/90 font-sans text-xs font-extrabold tabular-nums shadow-2xs">
-                {String(idx + 1)}
-              </span>
-              {idx > 0 && idx % 4 !== 0 ? (
-                <span aria-hidden="true" className="kgiu-seq-4-arrow hidden font-sans text-sm font-bold sm:inline">
-                  →
+          {items.map((item, idx) => {
+            const rawCaption = (item.caption ?? '').trim()
+            const isNumericCaption = /^\(?\d+\)?$/.test(rawCaption)
+            const cornerLabel = isNumericCaption ? rawCaption : `(${String(idx + 1)})`
+            return (
+              <div key={item.itemId} className="kgiu-seq-4-cell relative flex flex-col gap-1.5">
+                <span className="kgiu-seq-4-num absolute top-1.5 left-1.5 z-10 inline-flex min-w-6 items-center justify-center rounded-full bg-[var(--eb-paper)]/95 px-1.5 py-0.5 font-sans text-xs font-extrabold tabular-nums shadow-2xs">
+                  {cornerLabel}
                 </span>
-              ) : null}
-              {item.src ? (
-                <img
-                  src={item.src}
-                  alt={stripInlineEmphasis(item.alt)}
-                  className="aspect-4/3 w-full rounded-lg object-contain"
-                />
-              ) : (
-                <div
-                  role="img"
-                  aria-label={stripInlineEmphasis(item.alt)}
-                  lang={host.showTranslation ? host.translationLang : undefined}
-                  className="kgiu-img-placeholder flex aspect-4/3 w-full items-center justify-center rounded-lg border border-dashed p-2 text-center text-xs"
-                >
-                  {renderInlineEmphasis(item.alt)}
-                </div>
-              )}
-              {item.caption ? (
-                <p className="text-center text-xs text-[var(--eb-ink-muted)]">{renderInlineEmphasis(item.caption)}</p>
-              ) : null}
-            </div>
-          ))}
+                {idx > 0 && idx % 4 !== 0 ? (
+                  <span aria-hidden="true" className="kgiu-seq-4-arrow hidden font-sans text-sm font-bold sm:inline">
+                    →
+                  </span>
+                ) : null}
+                {item.src ? (
+                  <img
+                    src={item.src}
+                    alt={stripInlineEmphasis(item.alt)}
+                    className="aspect-4/3 w-full rounded-lg object-contain"
+                  />
+                ) : (
+                  <div
+                    role="img"
+                    aria-label={stripInlineEmphasis(item.alt)}
+                    lang={host.showTranslation ? host.translationLang : undefined}
+                    className="kgiu-img-placeholder flex aspect-4/3 w-full items-center justify-center rounded-lg border border-dashed p-2 text-center text-xs"
+                  >
+                    {renderInlineEmphasis(item.alt)}
+                  </div>
+                )}
+                {item.caption && !isNumericCaption ? (
+                  <p className="text-center text-xs text-[var(--eb-ink-muted)]">{renderInlineEmphasis(item.caption)}</p>
+                ) : null}
+              </div>
+            )
+          })}
         </div>
       </div>
     )

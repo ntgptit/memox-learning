@@ -321,7 +321,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
             key={item.itemId}
             data-numbered-row={!hideNumber ? '' : undefined}
             data-given-item={allGiven ? 'true' : undefined}
-            data-no-num={numberCell === null || allGiven ? 'true' : undefined}
+            data-no-num={numberCell === null ? 'true' : undefined}
             className="eb-f-item text-base leading-relaxed"
           >
             {numberCell}

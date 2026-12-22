@@ -130,7 +130,7 @@
 
 [data-book="korean-grammar-in-use/intermediate"] .kgiu-int-opener-sheet [data-kgiu-table="contents"] td:first-child {
   font-weight: 800;
-  color: #ffe3f3;
+  color: #ffffff;
 }
 
 /* Chapter test outer periwinkle wrapper & irregular white deckle sheet */
@@ -229,7 +229,7 @@
 
 [data-book="korean-grammar-in-use/intermediate"] [data-kgiu-table="verb-pairs"] th,
 [data-book="korean-grammar-in-use/intermediate"] [data-kgiu-table="verb-pairs"] td {
-  padding: 5px 4px;
+  padding: 4px 4px;
   text-align: center;
   vertical-align: top;
   border-right: 1px dotted var(--kgiu-table-edge);

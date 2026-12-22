@@ -248,7 +248,7 @@ export function createKgiuQuestionStrategy(options?: {
           aria-label={ariaLabel ? stripInlineEmphasis(ariaLabel) : undefined}
           disabled={disabled}
           onClick={onSelect}
-          className="kgiu-choice-opt flex min-h-9 w-full cursor-pointer items-baseline gap-2 rounded-lg px-3 py-1.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default"
+          className="kgiu-choice-opt flex min-h-11 w-full cursor-pointer items-baseline gap-2 rounded-lg px-3 py-1.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default sm:min-h-10"
         >
           {needsCircled ? (
             <span aria-hidden="true" className="shrink-0 font-sans text-base font-semibold">

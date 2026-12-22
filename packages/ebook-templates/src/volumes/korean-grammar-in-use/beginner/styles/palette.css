@@ -306,24 +306,28 @@
 }
 
 /* Picture-verbs compact 1-row thumbnails (UO-26 / US-13) */
+[data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="picture-verbs"] tbody td:first-child {
+  padding: 8px 4px;
+}
+
 [data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="picture-verbs"] tbody td:first-child > div > div {
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 8px 12px;
+  gap: 8px 4px;
 }
 
 [data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="picture-verbs"] tbody td:first-child > div > div > div {
-  width: 64px;
+  width: 56px;
   align-items: center;
   text-align: center;
 }
 
 [data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="picture-verbs"] tbody td:first-child [data-media-slot] {
-  max-height: 60px;
-  width: 60px;
+  max-height: 52px;
+  width: 52px;
 }
 
 [data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="picture-verbs"] tbody td:last-child {

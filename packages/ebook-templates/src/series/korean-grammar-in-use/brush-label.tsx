@@ -47,14 +47,14 @@ export function KgiuBrushBanner({
         </svg>
         {chapterBadge ? (
           <span
-            className={`kgiu-brush-chapter-badge relative z-10 inline-flex shrink-0 items-center justify-center rounded-full border-2 border-white/85 font-serif font-extrabold leading-none tabular-nums ${
+            className={`kgiu-brush-chapter-badge relative z-10 inline-flex shrink-0 items-center justify-center rounded-full border-2 border-white/85 font-serif font-extrabold leading-none text-white tabular-nums ${
               compactBadge ? 'size-11 text-[16px]' : 'size-11 text-[20px]'
             }`}
           >
             {renderInlineEmphasis(chapterBadge)}
           </span>
         ) : null}
-        <span className="kgiu-brush-text relative z-10 inline-flex items-baseline gap-1">
+        <span className="kgiu-brush-text relative z-10 inline-flex items-baseline gap-1 text-white">
           <span className="kgiu-brush-head font-extrabold leading-tight">{renderInlineEmphasis(head)}</span>
           {tail ? (
             <span className="kgiu-brush-tail font-bold leading-tight opacity-95">{renderInlineEmphasis(tail)}</span>
