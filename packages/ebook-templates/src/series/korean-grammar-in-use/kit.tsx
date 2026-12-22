@@ -37,13 +37,15 @@ export function KgiuImagePlaceholder({
   const resolvedAspect =
     meta?.width && meta?.height ? `${String(meta.width)} / ${String(meta.height)}` : aspect
   const resolvedAlt = alt || meta?.alt || ''
+  const isPortrait = meta?.width !== undefined && meta?.height !== undefined && meta.height > meta.width
+  const widthLimit = isPortrait ? 'max-w-xs' : 'max-w-xl'
   return (
     <div
       role="img"
       aria-label={stripInlineEmphasis(resolvedAlt)}
       data-media-slot={assetId}
       style={{ aspectRatio: resolvedAspect }}
-      className="kgiu-img-placeholder flex min-h-28 w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-4 text-center"
+      className={`kgiu-img-placeholder mx-auto flex min-h-28 w-full ${widthLimit} flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-4 text-center`}
     >
       <svg
         aria-hidden="true"
@@ -71,7 +73,7 @@ export function KgiuFrameGroup({ frame, ariaLabel, children }: FrameRenderProps)
       : frame.kind === 'note'
         ? 'kgiu-frame-note gap-4 rounded-lg border p-4 sm:p-6'
         : frame.kind === 'compare'
-          ? 'kgiu-frame-compare gap-6 rounded-lg border p-4 sm:p-6'
+          ? 'kgiu-frame-compare gap-8 rounded-lg border p-4 sm:p-6'
           : 'gap-4 rounded-lg border border-[var(--eb-paper-edge)] bg-[var(--eb-surface-soft)]/50 p-4 sm:p-6'
   return (
     <section

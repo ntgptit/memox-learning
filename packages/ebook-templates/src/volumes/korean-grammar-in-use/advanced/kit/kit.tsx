@@ -167,10 +167,20 @@ const advancedCoreKit: EbookCoreKit = {
     }
 
     if (appearance === 'label-check') {
+      const splitCheck = /^(\d+장)\s+(.+)$/.exec(title.trim())
       return (
         <div data-kgiu-heading="label-check" className="flex flex-col gap-1">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <KgiuBrushBanner title={title} variant="violet-brush" />
+            <div className="flex flex-wrap items-center gap-3">
+              {splitCheck ? (
+                <>
+                  <LessonBrushCircle badge={splitCheck[1]!} />
+                  <KgiuBrushBanner title={splitCheck[2]!} variant="violet-brush" />
+                </>
+              ) : (
+                <KgiuBrushBanner title={title} variant="violet-brush" />
+              )}
+            </div>
             {audioCue}
           </div>
           {showTr && translation ? <p className="kgiu-translation-line text-pretty">{renderInlineEmphasis(translation)}</p> : null}

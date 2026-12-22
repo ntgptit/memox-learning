@@ -7,7 +7,7 @@ export type BrushBannerVariant = 'plum-brush' | 'olive-brush' | 'wine-brush' | '
 function splitBannerCadence(title: string): { head: string; tail: string } {
   const idx = title.lastIndexOf(' ')
   if (idx <= 0 || idx >= title.length - 2) return { head: title, tail: '' }
-  return { head: title.slice(0, idx), tail: title.slice(idx) }
+  return { head: title.slice(0, idx), tail: title.slice(idx + 1) }
 }
 
 export function KgiuBrushBanner({
@@ -34,7 +34,7 @@ export function KgiuBrushBanner({
             fill="currentColor"
           />
         </svg>
-        <span className="relative z-10 inline-flex items-baseline font-sans tracking-tight text-white">
+        <span className="relative z-10 inline-flex items-baseline gap-1 font-sans tracking-tight text-white">
           <span className="text-[20px] font-extrabold leading-tight sm:text-[22px]">{renderInlineEmphasis(head)}</span>
           {tail ? (
             <span className="text-[16px] font-bold leading-tight opacity-95 sm:text-[18px]">

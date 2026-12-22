@@ -86,7 +86,9 @@ export interface QuestionItemFrameProps {
 export interface ChoiceOptionRenderProps {
   itemId?: string
   optionId: string
+  optionIndex?: number
   label: ReactNode
+  rawLabel?: string
   selected: boolean
   disabled: boolean
   compact?: boolean

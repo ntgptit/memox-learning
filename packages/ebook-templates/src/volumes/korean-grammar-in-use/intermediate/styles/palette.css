@@ -183,6 +183,10 @@
   color: var(--kgiu-int-slate);
 }
 
+.dark [data-book="korean-grammar-in-use/intermediate"] .kgiu-int-check-tab {
+  color: var(--kgiu-ref-ink);
+}
+
 [data-book="korean-grammar-in-use/intermediate"] .kgiu-int-column-bar {
   background-color: var(--kgiu-int-col-bg);
   color: var(--kgiu-int-col-ink);

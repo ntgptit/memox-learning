@@ -86,7 +86,7 @@ export function KgiuSpeakingDrill({
   const isCompactSideTip = pairedTip !== undefined && !block.payload.modelAssetId && pairedTip.payload.entries.length <= 3
 
   return (
-    <div data-kgiu-speaking-drill={block.blockId} className="flex flex-col gap-4">
+    <div data-kgiu-speaking-drill={block.blockId} className="flex flex-col gap-6">
       {promptSource || promptTr || block.payload.audioCue ? (
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -101,7 +101,7 @@ export function KgiuSpeakingDrill({
         </div>
       ) : null}
 
-      <div className="kgiu-drill-model flex flex-col gap-4 sm:flex-row sm:items-start">
+      <div className="kgiu-drill-model flex flex-col gap-3 sm:flex-row sm:items-start">
         {block.payload.modelLabel ? (
           <span data-kgiu-drill-num="" className="kgiu-drill-num shrink-0 font-sans text-xl font-extrabold tabular-nums">
             {renderInlineEmphasis(block.payload.modelLabel)}

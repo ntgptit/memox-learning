@@ -5,6 +5,9 @@ import { renderInlineEmphasis, stripInlineEmphasis } from '../../core/primitives
 import type { QuestionPresentationStrategy } from '../../core/strategies/contracts.ts'
 import { textbookQuestionStrategy } from '../../core/strategies/question-textbook.tsx'
 
+const CIRCLED_NUMS = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'] as const
+const HAS_CIRCLED_PREFIX_RE = /^\s*[①-⑩]/
+
 function KgiuExerciseTranslationScope({
   blockId,
   children,
@@ -105,7 +108,7 @@ export function createKgiuQuestionStrategy(options?: {
         gradeBadge !== undefined ||
         cueChips !== undefined
       return (
-        <div data-item-label={sourceLabel} data-item-continued={continuedFrom} className="kgiu-choice-item flex flex-col gap-3">
+        <div data-item-label={sourceLabel} data-item-continued={continuedFrom} className="kgiu-choice-item flex flex-col gap-2">
           {hasHeader ? (
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div data-numbered-row="" className="flex min-w-0 flex-1 items-baseline gap-3">
@@ -144,20 +147,31 @@ export function createKgiuQuestionStrategy(options?: {
         </div>
       )
     },
-    ChoiceOption: ({ optionId, label, selected, disabled, ariaLabel, onSelect }) => (
-      <button
-        type="button"
-        data-slot="row"
-        data-choice-option={optionId}
-        data-choice-selected={selected ? 'true' : undefined}
-        aria-pressed={selected}
-        aria-label={ariaLabel ? stripInlineEmphasis(ariaLabel) : undefined}
-        disabled={disabled}
-        onClick={onSelect}
-        className="kgiu-choice-opt flex min-h-11 w-full cursor-pointer items-baseline rounded-lg px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default"
-      >
-        <span className="min-w-0 flex-1 text-pretty">{label}</span>
-      </button>
-    ),
+    ChoiceOption: ({ optionId, optionIndex, rawLabel, label, selected, disabled, ariaLabel, onSelect }) => {
+      const needsCircled =
+        optionIndex !== undefined &&
+        optionIndex < CIRCLED_NUMS.length &&
+        (rawLabel === undefined || !HAS_CIRCLED_PREFIX_RE.test(rawLabel))
+      return (
+        <button
+          type="button"
+          data-slot="row"
+          data-choice-option={optionId}
+          data-choice-selected={selected ? 'true' : undefined}
+          aria-pressed={selected}
+          aria-label={ariaLabel ? stripInlineEmphasis(ariaLabel) : undefined}
+          disabled={disabled}
+          onClick={onSelect}
+          className="kgiu-choice-opt flex min-h-11 w-full cursor-pointer items-baseline gap-2 rounded-lg px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default"
+        >
+          {needsCircled ? (
+            <span aria-hidden="true" className="shrink-0 font-sans text-base font-semibold">
+              {CIRCLED_NUMS[optionIndex]}
+            </span>
+          ) : null}
+          <span className="min-w-0 flex-1 text-pretty">{label}</span>
+        </button>
+      )
+    },
   }
 }

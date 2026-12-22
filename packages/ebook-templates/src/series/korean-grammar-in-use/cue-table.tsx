@@ -14,7 +14,13 @@ export function KgiuCueTable(props: CueTableProps): ReactNode {
   const host = useHost()
   const fallbackLabel = host.t('ebook.table.label') || DEFAULT_EBOOK_I18N['ebook.table.label']
   const hideContentsEn = props.appearance === 'contents' && host.translationLang === 'en'
-  const sideCaption = props.caption !== undefined && SIDE_NUMBER_CAPTION_RE.test(props.caption.trim()) ? props.caption.trim() : null
+  const captionSide =
+    props.caption !== undefined && SIDE_NUMBER_CAPTION_RE.test(props.caption.trim()) ? props.caption.trim() : null
+  const badgeSide =
+    captionSide === null && props.badge !== undefined && SIDE_NUMBER_CAPTION_RE.test(props.badge.trim())
+      ? props.badge.trim()
+      : null
+  const sideNumber = captionSide ?? badgeSide
 
   const rows =
     props.appearance === 'contents'
@@ -33,18 +39,19 @@ export function KgiuCueTable(props: CueTableProps): ReactNode {
     >
       <DefaultCueTable
         {...props}
-        caption={sideCaption ? undefined : props.caption}
+        caption={captionSide ? undefined : props.caption}
+        badge={badgeSide ? undefined : props.badge}
         rows={rows}
         fallbackLabel={fallbackLabel}
       />
     </div>
   )
 
-  if (sideCaption) {
+  if (sideNumber) {
     return (
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
         <span className="kgiu-table-side-num shrink-0 pt-2 text-base font-bold tabular-nums text-[var(--eb-ink)]">
-          {renderInlineEmphasis(sideCaption)}
+          {renderInlineEmphasis(sideNumber)}
         </span>
         {tableEl}
       </div>

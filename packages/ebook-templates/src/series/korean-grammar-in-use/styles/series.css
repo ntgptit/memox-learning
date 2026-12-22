@@ -144,7 +144,8 @@
     max-height: none;
   }
 
-  [data-book^="korean-grammar-in-use/"] [data-media-size="large"] {
+  [data-book^="korean-grammar-in-use/"] img[data-media-size="large"],
+  [data-book^="korean-grammar-in-use/"] [role="img"][data-media-size="large"] {
     width: 26%;
     min-width: 192px;
     max-height: none;
@@ -169,22 +170,29 @@
   border: 0;
 }
 
-/* Requirement #12: bullet dot on prose example-box Korean lines, suppressed on → or = lines */
+/* Requirement #12: bullet dot on prose example-box Korean lines, suppressed on → or = lines, zero left-edge jitter */
+[data-book^="korean-grammar-in-use/"] [data-kgiu-example="prose"] .eb-example-line:not([data-line-prefix="arrow"]) .eb-example-line-source > p {
+  position: relative;
+  padding-left: 16px;
+}
+
 [data-book^="korean-grammar-in-use/"] [data-kgiu-example="prose"] .eb-example-line:not([data-line-prefix="arrow"]) .eb-example-line-source > p::before {
-  content: '• ';
+  content: '•';
+  position: absolute;
+  left: 0;
   color: var(--eb-ink-muted);
   font-weight: 700;
 }
 
 [data-book^="korean-grammar-in-use/"] [data-kgiu-example="prose"] .eb-example-line[data-line-prefix="arrow"] .eb-example-line-source > p {
-  padding-left: 1rem;
+  padding-left: 16px;
 }
 
 [data-book^="korean-grammar-in-use/"] [data-kgiu-example="prose"] .eb-example-line-translation {
-  padding-left: 1rem;
+  padding-left: 16px;
 }
 
-/* D11 inline emphasis: **x** is grammar red everywhere EXCEPT page-note (bold ink), dark table headers, and boxed dialogue translations */
+/* D11 inline emphasis: **x** is grammar red everywhere EXCEPT page-note (bold ink), dark table headers, Tip bubbles, and boxed dialogue translations */
 [data-book^="korean-grammar-in-use/"] [data-block-kind="dialogue"] strong:not(.kgiu-speaker):not(.eb-accent-ink),
 [data-book^="korean-grammar-in-use/"] [data-block-kind="example-box"] strong:not(.kgiu-speaker):not(.eb-accent-ink),
 [data-book^="korean-grammar-in-use/"] [data-block-kind="cue-table"] tbody strong,
@@ -194,8 +202,13 @@
   font-weight: 700;
 }
 
-[data-book^="korean-grammar-in-use/"] [data-dialogue-translation-box] strong {
-  color: var(--eb-ink-muted);
+[data-book^="korean-grammar-in-use/"] [data-block-kind="speaking-drill"] .kgiu-tip-bubble strong {
+  color: var(--eb-ink) !important;
+  font-weight: 700;
+}
+
+[data-book^="korean-grammar-in-use/"] [data-block-kind="dialogue"] [data-dialogue-translation-box] strong {
+  color: var(--eb-ink-muted) !important;
   font-weight: 700;
 }
 
@@ -489,10 +502,10 @@
 
 /* Appearance: contents (chapter opener TOC list) */
 [data-book^="korean-grammar-in-use/"] [data-kgiu-table="contents"],
-[data-book^="korean-grammar-in-use/"] [data-kgiu-table="contents"] > div,
+[data-book^="korean-grammar-in-use/"] [data-kgiu-table="contents"] div,
 [data-book^="korean-grammar-in-use/"] [data-kgiu-table="contents"] table,
 [data-book^="korean-grammar-in-use/"] [data-kgiu-table="contents"] td {
-  border: 0;
+  border: 0 !important;
   background-color: transparent !important;
   position: static !important;
 }
@@ -573,22 +586,27 @@
     align-items: baseline;
   }
 
-  /* Beginner: Check It Out short examples inline EN on desktop */
-  [data-book="korean-grammar-in-use/beginner"] .kgiu-frame-note [data-kgiu-example="prose"] .eb-example-line {
+  /* Beginner: short examples inline EN on desktop */
+  [data-book="korean-grammar-in-use/beginner"] [data-kgiu-example="prose"] .eb-example-line {
     flex-direction: row;
     flex-wrap: wrap;
     align-items: baseline;
     column-gap: 1rem;
   }
 
-  [data-book="korean-grammar-in-use/beginner"] .kgiu-frame-note [data-kgiu-example="prose"] .eb-example-line-translation {
+  [data-book="korean-grammar-in-use/beginner"] [data-kgiu-example="prose"] .eb-example-line-translation {
     padding-left: 0;
   }
 
-  /* Intermediate & Advanced: right-indented borderless opener TOC */
+  /* Beginner: chapter opener white TOC offset on 8px grid */
+  [data-book="korean-grammar-in-use/beginner"] [data-page-kind="chapter-opener"] [data-block-kind="cue-table"][data-appearance="contents"] {
+    margin-left: 6rem;
+  }
+
+  /* Intermediate & Advanced: right-indented borderless opener TOC on 8px grid */
   [data-book="korean-grammar-in-use/intermediate"] [data-page-kind="chapter-opener"] [data-kgiu-table="contents"],
   [data-book="korean-grammar-in-use/advanced"] [data-page-kind="chapter-opener"] [data-kgiu-table="contents"] {
-    padding-left: 28%;
+    padding-left: 14rem;
   }
 
   /* Advanced: full-bleed ice-blue warmup dialogue band */

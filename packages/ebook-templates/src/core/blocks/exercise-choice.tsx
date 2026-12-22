@@ -260,11 +260,13 @@ export function ExerciseChoiceView({ block, session }: { block: ChoiceBlock; ses
         optionCount={item.options.length}
         allShort={item.options.every((opt) => stripInlineEmphasis(opt.label).trim().length <= 18)}
       >
-        {item.options.map((opt) => (
+        {item.options.map((opt, optIdx) => (
           <question.ChoiceOption
             key={opt.optionId}
             itemId={item.itemId}
             optionId={opt.optionId}
+            optionIndex={optIdx}
+            rawLabel={opt.label}
             choiceLayout={item.choiceLayout}
             label={renderInlineEmphasis(opt.label)}
             selected={picked.has(opt.optionId)}
