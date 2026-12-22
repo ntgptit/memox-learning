@@ -91,9 +91,20 @@ export interface EbookOptionalCapabilities {
     cellMeta?: readonly (readonly { rowSpan?: number; colSpan?: number; tone?: string }[])[]
     headerHidden?: boolean
     rowHeader?: boolean
+    headerColumns?: number
+    cellEmpty?: readonly (readonly boolean[])[]
     translationLang?: string
   }) => ReactNode
   MatchConnector?: (props: { children: ReactNode }) => ReactNode
+  ExerciseMatch?: (props: {
+    block: Extract<EbookBlock, { kind: 'exercise-match' }>
+    mode: EbookRenderMode
+    answersByItem: Readonly<Record<string, import('../schema/index.ts').EbookAnswerValue | undefined>>
+    statusOf: (itemId: string) => import('../schema/index.ts').EbookItemGradeStatus | undefined
+    lockedOf: (itemId: string) => boolean
+    isAnswerRevealed: (itemId: string) => boolean
+    onMatch: (itemId: string, optionId: string | null) => void
+  }) => ReactNode
   IllustrationGallery?: (props: {
     items: readonly EbookIllustrationGalleryItem[]
     columns?: 2 | 3
@@ -106,8 +117,8 @@ export interface EbookOptionalCapabilities {
   }) => ReactNode
 }
 
-export type ResolvedOptionalCapabilities = Required<Omit<EbookOptionalCapabilities, 'SpeakingDrill'>> &
-  Pick<EbookOptionalCapabilities, 'SpeakingDrill'>
+export type ResolvedOptionalCapabilities = Required<Omit<EbookOptionalCapabilities, 'SpeakingDrill' | 'ExerciseMatch'>> &
+  Pick<EbookOptionalCapabilities, 'SpeakingDrill' | 'ExerciseMatch'>
 
 export interface EbookTemplateKit {
   readonly coreKit: EbookCoreKit

@@ -64,6 +64,8 @@ export interface QuestionBlockPromptProps {
   audioCue?: ReactNode
   replayControl?: ReactNode
   outdatedLabel?: string
+  continued?: boolean
+  headerControl?: ReactNode
 }
 
 export interface QuestionItemFrameProps {
@@ -91,6 +93,8 @@ export interface ChoiceOptionRenderProps {
   rawLabel?: string
   selected: boolean
   disabled: boolean
+  isCorrectRevealed?: boolean
+  isWrongSelected?: boolean
   compact?: boolean
   choiceLayout?: 'stack' | 'row'
   ariaLabel?: string
@@ -107,13 +111,17 @@ export interface VisualOptionCardRenderProps {
   chartId?: string
   selected: boolean
   disabled: boolean
+  isCorrectRevealed?: boolean
+  isWrongSelected?: boolean
   ariaLabel: string
   onSelect: () => void
 }
 
 export interface QuestionPresentationStrategy {
   readonly id: string
-  readonly ExerciseScope?: (props: { blockId: string; blockKind: string; children: ReactNode }) => ReactNode
+  readonly retryIncorrectAndReveal?: boolean
+  readonly inlineFlowFill?: boolean
+  readonly ExerciseScope?: (props: { blockId: string; blockKind: string; hasTranslations?: boolean; children: ReactNode }) => ReactNode
   readonly BlockPrompt: (props: QuestionBlockPromptProps) => ReactNode
   readonly ItemFrame: (props: QuestionItemFrameProps) => ReactNode
   readonly ChoiceList: (props: {

@@ -11,7 +11,13 @@ import {
 } from '../schema/index.ts'
 import { AudioTrigger } from './audio-trigger.tsx'
 import { ExerciseFillDialogue } from './exercise-fill-dialogue.tsx'
-import { OpenBlankSamples, renderContextSegments, renderFillLines, renderFillSegments } from './exercise-fill-segments.tsx'
+import {
+  OpenBlankSamples,
+  renderContextSegments,
+  renderFillLines,
+  renderFillSegments,
+  renderInlineFlowSegments,
+} from './exercise-fill-segments.tsx'
 import { computeItemLabels, computeItemNumbers, ExerciseItemGroups } from './exercise-groups.tsx'
 import { BilingualPrompt, extractLeadingPunctuation, renderItemMedia, type ExerciseSession } from './exercise-session.tsx'
 import { ItemMaterials, sourceItemNumber } from './page-materials.tsx'
@@ -24,11 +30,14 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
     answerHost,
     coreKit,
     capabilities,
+    strategies,
     blockPrompt,
     answersByItem,
     statusOf,
     lockedOf,
     isRevealed,
+    isAnswerRevealed,
+    referenceAnswerOf,
     refOf,
     hintIdOf,
     itemPromptPartsOf,
@@ -39,6 +48,12 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
   const fillItemNumbers = computeItemNumbers(items, groups)
   const fillItemLabels = computeItemLabels(items, groups)
   const hasNumberedFillItems = fillItemNumbers.some((num) => num !== null)
+  const inlineFlow = strategies.question.inlineFlowFill === true
+  const surface = block.payload.surface
+  const appearance = block.appearance
+  const isSpeechBubble = inlineFlow && (appearance === 'speech-bubble' || appearance === 'speech-bubble-arrow')
+  const hasSpeechArrow = appearance === 'speech-bubble-arrow'
+  const preserveNewlines = Boolean(surface)
 
   if (block.payload.layout === 'dialogue') {
     return (
@@ -77,6 +92,21 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
     const media = hintHead === null ? itemMediaNode : null
 
     if (isContext) {
+      const isBubbleColHeader = isSpeechBubble && idx === 0 && item.lines !== undefined && item.lines.length >= 2
+      if (isBubbleColHeader && item.lines) {
+        return (
+          <div
+            key={item.itemId}
+            data-fill-context="true"
+            data-speech-bubble-header="true"
+            className="kgiu-speech-col-header grid grid-cols-1 gap-2 rounded-lg px-4 py-2 text-center text-sm font-semibold sm:grid-cols-2"
+          >
+            {item.lines.map((line) => (
+              <div key={line.lineId}>{renderContextSegments(line.segments)}</div>
+            ))}
+          </div>
+        )
+      }
       return (
         <div key={item.itemId} data-fill-context="true" className="flex items-baseline gap-2 text-base leading-relaxed text-[var(--eb-ink)]">
           {hasNumberedFillItems ? <span aria-hidden="true" data-fill-context-spacer="" className="inline-block min-w-7 shrink-0" /> : null}
@@ -94,6 +124,8 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
                 {renderFillLines({
                   lines: item.lines,
                   isContext: true,
+                  inlineFlow,
+                  preserveNewlines,
                   blockPrompt,
                   itemNumber: '',
                   answersByItem,
@@ -103,10 +135,24 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
                   lockedOf,
                 })}
               </div>
+            ) : inlineFlow ? (
+              <div className="eb-f-lines" data-solo={!item.speaker ? 'true' : undefined}>
+                {media}
+                {item.speaker ? <span className="eb-f-who">{renderInlineEmphasis(item.speaker)}</span> : null}
+                <p className={`eb-f-text${preserveNewlines ? ' whitespace-pre-line' : ''}`}>
+                  {item.audioCue ? <AudioTrigger cue={item.audioCue} /> : null}
+                  {renderContextSegments(item.segments ?? [])}
+                </p>
+              </div>
             ) : (
               <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1.5">
                 {media}
-                {item.speaker ? <strong className="eb-accent-ink shrink-0 text-base font-bold">{renderInlineEmphasis(item.speaker)}:</strong> : null}
+                {item.speaker ? (
+                  <strong className="eb-accent-ink shrink-0 text-base font-bold">
+                    {renderInlineEmphasis(item.speaker)}
+                    <span data-speaker-colon="">:</span>
+                  </strong>
+                ) : null}
                 {item.audioCue ? <AudioTrigger cue={item.audioCue} /> : null}
                 {renderContextSegments(item.segments ?? [])}
               </div>
@@ -127,6 +173,172 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
     const numLabel = item.sourceLabel ?? fillItemLabels[idx] ?? (resolvedNum !== null ? String(resolvedNum) : String(idx + 1))
 
     if (item.segments !== undefined || item.lines !== undefined) {
+      if (inlineFlow) {
+        const numberCell = !hideNumber && resolvedNum !== null ? (
+          <span className="shrink-0">
+            <coreKit.ItemNumber value={resolvedNum} sourceLabel={item.sourceLabel} />
+          </span>
+        ) : allGiven ? (
+          <span className="eb-given-badge shrink-0 rounded-full border px-2 py-0.5 text-xs font-semibold">
+            {host.t('ebook.exercise.givenLabel')}
+          </span>
+        ) : null
+
+        const renderBody = () => {
+          if (item.lines !== undefined) {
+            if (isSpeechBubble && media) {
+              const lastIdx = item.lines.length - 1
+              const leadLines = item.lines.slice(0, lastIdx)
+              const bubbleLines = item.lines.slice(lastIdx)
+              return (
+                <div data-speech-bubble-row="" className="kgiu-speech-row flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:gap-3">
+                  <div className="flex min-w-0 flex-col gap-2 sm:w-5/12 sm:shrink-0">
+                    {media}
+                    {leadLines.length > 0
+                      ? renderFillLines({
+                          lines: leadLines,
+                          isContext: false,
+                          inlineFlow: true,
+                          preserveNewlines,
+                          blockPrompt,
+                          itemNumber: numLabel,
+                          answersByItem,
+                          statusOf,
+                          isAnswerRevealed,
+                          referenceAnswerOf,
+                          refOf,
+                          host: answerHost,
+                          lockedOf,
+                          describedBy,
+                        })
+                      : null}
+                  </div>
+                  {hasSpeechArrow ? (
+                    <span aria-hidden="true" className="kgiu-speech-arrow hidden shrink-0 text-lg font-bold sm:inline">
+                      →
+                    </span>
+                  ) : null}
+                  <div data-speech-bubble-box="" className="kgiu-speech-bubble min-w-0 flex-1">
+                    {item.audioCue ? <AudioTrigger cue={item.audioCue} /> : null}
+                    {renderFillLines({
+                      lines: bubbleLines,
+                      isContext: false,
+                      inlineFlow: true,
+                      preserveNewlines,
+                      blockPrompt,
+                      itemNumber: numLabel,
+                      answersByItem,
+                      statusOf,
+                      isAnswerRevealed,
+                      referenceAnswerOf,
+                      refOf,
+                      host: answerHost,
+                      lockedOf,
+                      describedBy,
+                    })}
+                  </div>
+                </div>
+              )
+            }
+            return (
+              <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
+                {media}
+                {item.audioCue ? <AudioTrigger cue={item.audioCue} /> : null}
+                {renderFillLines({
+                  lines: item.lines,
+                  isContext: false,
+                  inlineFlow: true,
+                  preserveNewlines,
+                  blockPrompt,
+                  itemNumber: numLabel,
+                  answersByItem,
+                  statusOf,
+                  isAnswerRevealed,
+                  referenceAnswerOf,
+                  refOf,
+                  host: answerHost,
+                  lockedOf,
+                  describedBy,
+                })}
+              </div>
+            )
+          }
+
+          const rendered = renderInlineFlowSegments({
+            segments: item.segments ?? [],
+            blockPrompt,
+            itemNumber: numLabel,
+            answersByItem,
+            statusOf,
+            isAnswerRevealed,
+            referenceAnswerOf,
+            refOf,
+            host: answerHost,
+            lockedOf,
+            describedBy,
+          })
+          const segmentBox = (
+            <div data-solo={!item.speaker ? 'true' : undefined} className="eb-f-lines">
+              {item.speaker ? <span className="eb-f-who">{renderInlineEmphasis(item.speaker)}</span> : null}
+              <p
+                data-fill={rendered.hasLineBlank ? 'line' : undefined}
+                className={`eb-f-text${preserveNewlines ? ' whitespace-pre-line' : ''}`}
+              >
+                {item.audioCue ? <AudioTrigger cue={item.audioCue} /> : null}
+                {rendered.content}
+              </p>
+              {rendered.statusNodes.length > 0 ? <div className="eb-f-status">{rendered.statusNodes}</div> : null}
+            </div>
+          )
+          if (isSpeechBubble && media) {
+            return (
+              <div data-speech-bubble-row="" className="kgiu-speech-row flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:gap-3">
+                <div className="sm:w-5/12 sm:shrink-0">{media}</div>
+                {hasSpeechArrow ? (
+                  <span aria-hidden="true" className="kgiu-speech-arrow hidden shrink-0 text-lg font-bold sm:inline">
+                    →
+                  </span>
+                ) : null}
+                <div data-speech-bubble-box="" className="kgiu-speech-bubble min-w-0 flex-1">
+                  {segmentBox}
+                </div>
+              </div>
+            )
+          }
+          if (media) {
+            return (
+              <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
+                {media}
+                {segmentBox}
+              </div>
+            )
+          }
+          return segmentBox
+        }
+
+        return (
+          <div
+            key={item.itemId}
+            data-numbered-row={!hideNumber ? '' : undefined}
+            data-given-item={allGiven ? 'true' : undefined}
+            data-no-num={numberCell === null || allGiven ? 'true' : undefined}
+            className="eb-f-item text-base leading-relaxed"
+          >
+            {numberCell}
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              {hasPrompt ? (
+                <div data-fill-item-prompt={item.itemId}>
+                  <BilingualPrompt {...promptParts} className="text-pretty text-sm font-medium" />
+                </div>
+              ) : null}
+              {hintHead}
+              {renderBody()}
+              <OpenBlankSamples segments={allSegs} isRevealed={isRevealed} host={host} />
+            </div>
+          </div>
+        )
+      }
+
       return (
         <div
           key={item.itemId}
@@ -170,7 +382,12 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
             ) : (
               <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-2">
                 {media}
-                {item.speaker ? <strong className="eb-accent-ink shrink-0 text-base font-bold">{renderInlineEmphasis(item.speaker)}:</strong> : null}
+                {item.speaker ? (
+                  <strong className="eb-accent-ink shrink-0 text-base font-bold">
+                    {renderInlineEmphasis(item.speaker)}
+                    <span data-speaker-colon="">:</span>
+                  </strong>
+                ) : null}
                 {item.audioCue ? <AudioTrigger cue={item.audioCue} /> : null}
                 {renderFillSegments({
                   segments: item.segments ?? [],
@@ -193,11 +410,16 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
 
     const num = resolvedNum ?? idx + 1
     const longestSingleAccepted = (item.acceptedAnswers ?? []).reduce((max, ans) => Math.max(max, ans.trim().length), 0)
-    const singleMinChars = longestSingleAccepted > 0 ? Math.max(7, Math.min(34, Math.round(longestSingleAccepted * 1.45) + 3)) : undefined
+    const singleMinChars =
+      !inlineFlow && longestSingleAccepted > 0 ? Math.max(7, Math.min(34, Math.round(longestSingleAccepted * 1.45) + 3)) : undefined
 
     const answer = answersByItem[item.itemId]
     const val = answer?.kind === 'text' ? answer.value : ''
     const st = statusOf(item.itemId)
+    const singleRevealed = isAnswerRevealed(item.itemId)
+    const singleRefAnswer = singleRevealed ? referenceAnswerOf(item.itemId) : undefined
+    const singleAnsId = singleRefAnswer !== undefined ? `seg-ans-${item.itemId}` : undefined
+    const singleDescribedBy = [describedBy, singleAnsId].filter((id): id is string => id !== undefined).join(' ') || undefined
     const hasAfter = Boolean(item.promptAfter && item.promptAfter.trim().length > 0)
     const hasBefore = Boolean(item.promptBefore && item.promptBefore.trim().length > 0)
 
@@ -216,12 +438,17 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
             {hintHead}
             <div className="flex items-center gap-3">
               {media}
-              {item.speaker ? <strong className="eb-accent-ink shrink-0 text-base font-bold">{renderInlineEmphasis(item.speaker)}:</strong> : null}
+              {item.speaker ? (
+                <strong className="eb-accent-ink shrink-0 text-base font-bold">
+                  {renderInlineEmphasis(item.speaker)}
+                  <span data-speaker-colon="">:</span>
+                </strong>
+              ) : null}
               <div className="min-w-0 flex-1 pr-3 sm:pr-7">
                 <BookBlankInput
                   value={val}
                   ariaLabel={`${promptParts.source ?? promptParts.translated ?? blockPrompt ?? ''} #${fillItemLabels[idx] ?? String(num)}`.trim()}
-                  describedBy={describedBy}
+                  describedBy={singleDescribedBy}
                   status={st}
                   disabled={lockedOf(item.itemId)}
                   fullWidth
@@ -231,6 +458,11 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
               {item.audioCue ? <AudioTrigger cue={item.audioCue} /> : null}
               <BookGradeBadge status={st} label={st ? host.t(`ebook.grade.${st}`) : undefined} />
             </div>
+            {singleRefAnswer !== undefined ? (
+              <p id={singleAnsId} data-revealed-answer={item.itemId} className="eb-revealed-answer">
+                {host.t('ebook.exercise.answerPrefix')}: {renderInlineEmphasis(singleRefAnswer)}
+              </p>
+            ) : null}
           </div>
         </div>
       )
@@ -251,7 +483,12 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-2">
                 {itemMediaNode}
-                {item.speaker ? <strong className="eb-accent-ink shrink-0 text-base font-bold">{renderInlineEmphasis(item.speaker)}:</strong> : null}
+                {item.speaker ? (
+                  <strong className="eb-accent-ink shrink-0 text-base font-bold">
+                    {renderInlineEmphasis(item.speaker)}
+                    <span data-speaker-colon="">:</span>
+                  </strong>
+                ) : null}
                 <span className="text-pretty text-base">{renderInlineEmphasis(item.promptBefore ?? '')}</span>
                 {item.audioCue ? <AudioTrigger cue={item.audioCue} /> : null}
               </div>
@@ -262,13 +499,18 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
               <BookBlankInput
                 value={val}
                 ariaLabel={`${item.promptBefore ?? blockPrompt ?? ''} #${fillItemLabels[idx] ?? String(num)}`.trim()}
-                describedBy={describedBy}
+                describedBy={singleDescribedBy}
                 status={st}
                 disabled={lockedOf(item.itemId)}
                 fullWidth
                 onChange={(nextVal) => changeAnswer(refOf(item.itemId), { kind: 'text', value: nextVal })}
               />
             </div>
+            {singleRefAnswer !== undefined ? (
+              <p id={singleAnsId} data-revealed-answer={item.itemId} className="eb-revealed-answer">
+                {host.t('ebook.exercise.answerPrefix')}: {renderInlineEmphasis(singleRefAnswer)}
+              </p>
+            ) : null}
           </div>
         </div>
       )
@@ -289,19 +531,25 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
           {hintHead}
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-2">
             {media}
-            {item.speaker ? <strong className="eb-accent-ink shrink-0 text-base font-bold">{renderInlineEmphasis(item.speaker)}:</strong> : null}
+            {item.speaker ? (
+              <strong className="eb-accent-ink shrink-0 text-base font-bold">
+                {renderInlineEmphasis(item.speaker)}
+                <span data-speaker-colon="">:</span>
+              </strong>
+            ) : null}
             <coreKit.AnswerLine
               before={item.promptBefore}
               after={rest || undefined}
               status={st}
               input={
-                <span className="inline-flex max-w-full items-baseline">
+                <span className="inline-flex max-w-full items-baseline whitespace-nowrap">
                   <BookBlankInput
                     value={val}
                     ariaLabel={`${blockPrompt ?? ''} #${fillItemLabels[idx] ?? String(num)}`.trim()}
-                    describedBy={describedBy}
+                    describedBy={singleDescribedBy}
                     status={st}
                     minChars={singleMinChars}
+                    useEmUnits={inlineFlow}
                     disabled={lockedOf(item.itemId)}
                     onChange={(nextVal) => changeAnswer(refOf(item.itemId), { kind: 'text', value: nextVal })}
                   />
@@ -312,16 +560,21 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
             {item.audioCue ? <AudioTrigger cue={item.audioCue} /> : null}
             <BookGradeBadge status={st} label={st ? host.t(`ebook.grade.${st}`) : undefined} />
           </div>
+          {singleRefAnswer !== undefined ? (
+            <p id={singleAnsId} data-revealed-answer={item.itemId} className="eb-revealed-answer">
+              {host.t('ebook.exercise.answerPrefix')}: {renderInlineEmphasis(singleRefAnswer)}
+            </p>
+          ) : null}
         </div>
       </div>
     )
   })
 
-  const surface = block.payload.surface
   return (
     <div
       data-fill-layout={block.payload.layout ?? 'sentences'}
       data-fill-surface={surface}
+      data-fill-appearance={appearance}
       data-media-size={block.payload.mediaSize}
       className={
         surface
@@ -333,7 +586,17 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
       {block.payload.materialBlockIds && block.payload.materialBlockIds.length > 0 ? (
         <ItemMaterials ids={block.payload.materialBlockIds} />
       ) : null}
-      {groups === undefined ? sentenceRows : <ExerciseItemGroups blockId={block.blockId} groups={groups} itemIds={items.map((item) => item.itemId)} rows={sentenceRows} />}
+      {groups === undefined ? (
+        sentenceRows
+      ) : (
+        <ExerciseItemGroups
+          blockId={block.blockId}
+          appearance={appearance}
+          groups={groups}
+          itemIds={items.map((item) => item.itemId)}
+          rows={sentenceRows}
+        />
+      )}
     </div>
   )
 }

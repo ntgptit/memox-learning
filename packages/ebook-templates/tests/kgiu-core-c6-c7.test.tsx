@@ -24,8 +24,15 @@ function makeHost(overrides: Partial<EbookRuntimeHost> = {}): EbookRuntimeHost {
     sessionContext: { ebookId: 'eb-67', chapterId: 'ch-67', revisionId: 'rev-67' },
     t: (key, values) => formatDefaultEbookMessage(key as EbookHostMessageKey, values),
     controls: {
-      Button: ({ children, onClick, disabled, type = 'button', ariaLabel }) => (
-        <button type={type} onClick={onClick} disabled={disabled} aria-label={ariaLabel}>
+      Button: ({ children, onClick, disabled, ariaDisabled, dataAction, type = 'button', ariaLabel }) => (
+        <button
+          type={type}
+          onClick={ariaDisabled ? undefined : onClick}
+          disabled={disabled}
+          aria-disabled={ariaDisabled || undefined}
+          data-action={dataAction}
+          aria-label={ariaLabel}
+        >
           {children}
         </button>
       ),
@@ -460,9 +467,9 @@ describe('C6 & C7: exercise-fill lines/hints/labels/surface and given worked exa
     expect(blankInputs[0]?.getAttribute('aria-label')).toContain('①')
     expect(fillEl.querySelector('[data-segment-label]')?.textContent).toBe('①')
     expect(fillEl.querySelector('[data-segment-hint]')?.textContent).toContain('맑다')
-    // Check button disabled and no Reset button when unanswered
+    // Check button aria-disabled and no Reset button when unanswered
     const checkBtn = fillEl.querySelector('[data-exercise-footer] button') as HTMLButtonElement | null
-    expect(checkBtn?.disabled).toBe(true)
+    expect(checkBtn?.getAttribute('aria-disabled')).toBe('true')
     expect(fillEl.textContent).not.toContain('Reset')
 
     // Choice given item renders non-button spans, only real item has clickable buttons

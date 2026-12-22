@@ -49,8 +49,15 @@ function makeHost(overrides: Partial<EbookRuntimeHost> = {}): EbookRuntimeHost {
     sessionContext: { ebookId: 'eb-1', chapterId: 'ch-1', revisionId: 'rev-1' },
     t: (key) => key,
     controls: {
-      Button: ({ children, onClick, disabled, ariaLabel, type = 'button' }) => (
-        <button type={type} onClick={onClick} disabled={disabled} aria-label={ariaLabel}>
+      Button: ({ children, onClick, disabled, ariaDisabled, dataAction, ariaLabel, type = 'button' }) => (
+        <button
+          type={type}
+          onClick={ariaDisabled ? undefined : onClick}
+          disabled={disabled}
+          aria-disabled={ariaDisabled || undefined}
+          data-action={dataAction}
+          aria-label={ariaLabel}
+        >
           {children}
         </button>
       ),
@@ -124,7 +131,7 @@ describe('exercise-write sampleAnswer reveal', () => {
     const { getByText } = render(
       <EbookChapterRenderer document={docOf(writeBlock())} host={makeHost({ answers: answer('ws', 'ws-2', '봄이에요.', false) })} />,
     )
-    expect((getByText('ebook.exercise.check') as HTMLButtonElement).disabled).toBe(true)
+    expect((getByText('ebook.exercise.check') as HTMLButtonElement).getAttribute('aria-disabled')).toBe('true')
   })
 
   it('shows dialogue samples line by line with their speakers', () => {

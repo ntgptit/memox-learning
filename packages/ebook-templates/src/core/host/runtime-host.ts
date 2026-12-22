@@ -37,6 +37,8 @@ export interface EbookUiButtonProps {
   children: ReactNode
   onClick?: () => void
   disabled?: boolean
+  ariaDisabled?: boolean
+  dataAction?: string
   variant?: 'primary' | 'secondary' | 'ghost' | 'outline' | 'destructive' | 'quiet'
   size?: 'sm' | 'md'
   ariaLabel?: string
@@ -70,6 +72,7 @@ export const EBOOK_HOST_MESSAGE_KEYS = [
   'ebook.audio.comingSoon',
   'ebook.drill.showSample',
   'ebook.drill.hideSample',
+  'ebook.drill.label',
   'ebook.custom.fallbackTitle',
   'ebook.exercise.check',
   'ebook.exercise.reset',
@@ -82,6 +85,16 @@ export const EBOOK_HOST_MESSAGE_KEYS = [
   'ebook.exercise.givenLabel',
   'ebook.exercise.showTranslation',
   'ebook.exercise.hideTranslation',
+  'ebook.exercise.showAnswers',
+  'ebook.exercise.answersRevealed',
+  'ebook.exercise.answerPrefix',
+  'ebook.exercise.correctOptionMark',
+  'ebook.exercise.statusSummary',
+  'ebook.exercise.statusIncorrectList',
+  'ebook.match.pairedAnnouncement',
+  'ebook.match.unpairedAnnouncement',
+  'ebook.match.promptSelectRight',
+  'ebook.table.scrollHint',
   'ebook.grade.correct',
   'ebook.grade.incorrect',
   'ebook.grade.draft',
@@ -128,6 +141,7 @@ export const DEFAULT_EBOOK_I18N: Readonly<Record<EbookHostMessageKey, string>> =
   'ebook.audio.comingSoon': 'Audio for this track is coming soon.',
   'ebook.drill.showSample': 'Show sample',
   'ebook.drill.hideSample': 'Hide sample',
+  'ebook.drill.label': 'Speaking drill',
   'ebook.custom.fallbackTitle': 'Supplemental Note',
   'ebook.exercise.check': 'Check',
   'ebook.exercise.reset': 'Reset',
@@ -140,6 +154,16 @@ export const DEFAULT_EBOOK_I18N: Readonly<Record<EbookHostMessageKey, string>> =
   'ebook.exercise.givenLabel': 'Example',
   'ebook.exercise.showTranslation': 'Show translation',
   'ebook.exercise.hideTranslation': 'Hide translation',
+  'ebook.exercise.showAnswers': 'Show answers',
+  'ebook.exercise.answersRevealed': 'Answers shown for {count} item(s).',
+  'ebook.exercise.answerPrefix': 'Answer',
+  'ebook.exercise.correctOptionMark': 'Correct answer',
+  'ebook.exercise.statusSummary': '{correct}/{total} correct.',
+  'ebook.exercise.statusIncorrectList': 'Incorrect: {items}.',
+  'ebook.match.pairedAnnouncement': 'Paired {left} with {right}.',
+  'ebook.match.unpairedAnnouncement': 'Unpaired {left}.',
+  'ebook.match.promptSelectRight': 'Selected {left}. Choose a match on the right.',
+  'ebook.table.scrollHint': 'Scroll horizontally to see more columns',
   'ebook.grade.correct': 'Correct',
   'ebook.grade.incorrect': 'Incorrect',
   'ebook.grade.draft': 'Draft',

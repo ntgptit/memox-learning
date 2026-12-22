@@ -135,8 +135,15 @@ function makeHost(overrides: Partial<EbookRuntimeHost> = {}): EbookRuntimeHost {
     sessionContext: { ebookId: 'eb-1', chapterId: 'ch-1', revisionId: 'rev-1' },
     t: (key) => key,
     controls: {
-      Button: ({ children, onClick, disabled, ariaLabel, type = 'button' }) => (
-        <button type={type} onClick={onClick} disabled={disabled} aria-label={ariaLabel}>
+      Button: ({ children, onClick, disabled, ariaDisabled, dataAction, ariaLabel, type = 'button' }) => (
+        <button
+          type={type}
+          onClick={ariaDisabled ? undefined : onClick}
+          disabled={disabled}
+          aria-disabled={ariaDisabled || undefined}
+          data-action={dataAction}
+          aria-label={ariaLabel}
+        >
           {children}
         </button>
       ),
@@ -389,7 +396,7 @@ describe('Book 3 exercise-set: renderer', () => {
       t: (key, values) => (values ? `${key}:${JSON.stringify(values)}` : key),
     })
     const { container, getByText } = render(<EbookChapterRenderer document={docOf(set)} host={host} />)
-    expect((getByText('ebook.exercise.check') as HTMLButtonElement).disabled).toBe(true)
+    expect((getByText('ebook.exercise.check') as HTMLButtonElement).getAttribute('aria-disabled')).toBe('true')
     expect(container.textContent).not.toContain('ebook.exercise.score')
     expect(container.textContent).not.toContain('ebook.grade.draft')
     const writePart = container.querySelector('[data-exercise-part="p2"]')!

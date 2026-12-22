@@ -125,8 +125,15 @@ function makeHost(overrides: Partial<EbookRuntimeHost> = {}): EbookRuntimeHost {
     sessionContext: { ebookId: 'eb-1', chapterId: 'ch-1', revisionId: 'rev-1' },
     t: (key) => key,
     controls: {
-      Button: ({ children, onClick, disabled, ariaLabel, type = 'button' }) => (
-        <button type={type} onClick={onClick} disabled={disabled} aria-label={ariaLabel}>
+      Button: ({ children, onClick, disabled, ariaDisabled, dataAction, ariaLabel, type = 'button' }) => (
+        <button
+          type={type}
+          onClick={ariaDisabled ? undefined : onClick}
+          disabled={disabled}
+          aria-disabled={ariaDisabled || undefined}
+          data-action={dataAction}
+          aria-label={ariaLabel}
+        >
           {children}
         </button>
       ),
@@ -210,7 +217,7 @@ describe('S2 ungraded choice item', () => {
   it('shows no grade badge for an ungraded item and keeps Check off when only it is answered', () => {
     const answered = makeHost({ answers: { 'sv:sv-1': { value: { kind: 'choice', optionIds: ['sv-1-y'] }, exerciseVersion: 1, checked: false } } })
     const first = render(<EbookChapterRenderer document={docOf(surveyChoice())} host={answered} />)
-    expect((first.getByText('ebook.exercise.check') as HTMLButtonElement).disabled).toBe(true)
+    expect((first.getByText('ebook.exercise.check') as HTMLButtonElement).getAttribute('aria-disabled')).toBe('true')
     first.unmount()
 
     const checked = makeHost({ answers: { 'sv:sv-1': { value: { kind: 'choice', optionIds: ['sv-1-y'] }, exerciseVersion: 1, checked: true } } })

@@ -90,8 +90,15 @@ function makeHost(overrides: Partial<EbookRuntimeHost> = {}): EbookRuntimeHost {
     sessionContext: { ebookId: 'eb-1', chapterId: 'ch-1', revisionId: 'rev-1' },
     t: (key) => key,
     controls: {
-      Button: ({ children, onClick, ariaLabel, disabled }) => (
-        <button type="button" onClick={onClick} aria-label={ariaLabel} disabled={disabled}>
+      Button: ({ children, onClick, ariaLabel, disabled, ariaDisabled, dataAction }) => (
+        <button
+          type="button"
+          onClick={ariaDisabled ? undefined : onClick}
+          aria-label={ariaLabel}
+          disabled={disabled}
+          aria-disabled={ariaDisabled || undefined}
+          data-action={dataAction}
+        >
           {children}
         </button>
       ),
@@ -263,13 +270,13 @@ describe('S6 replayOf and responseLanguage: renderer', () => {
       <EbookChapterRenderer document={docOf(listeningBlock(), interpretBlock())} host={makeHost({ answers })} availableTrackKeys={new Set()} />,
     )
     const missingCheck = missing.container.querySelector('[data-block="q4"]')!
-    expect((within(missingCheck as HTMLElement).getByText('ebook.exercise.check') as HTMLButtonElement).disabled).toBe(true)
+    expect((within(missingCheck as HTMLElement).getByText('ebook.exercise.check') as HTMLButtonElement).getAttribute('aria-disabled')).toBe('true')
     missing.unmount()
     const present = render(
       <EbookChapterRenderer document={docOf(listeningBlock(), interpretBlock())} host={makeHost({ answers })} availableTrackKeys={new Set(['cd1-track-04'])} />,
     )
     const presentCheck = present.container.querySelector('[data-block="q4"]')!
-    expect((within(presentCheck as HTMLElement).getByText('ebook.exercise.check') as HTMLButtonElement).disabled).toBe(false)
+    expect((within(presentCheck as HTMLElement).getByText('ebook.exercise.check') as HTMLButtonElement).hasAttribute('aria-disabled')).toBe(false)
   })
 
   it('finds the target on another page even when only the replay page is rendered', () => {

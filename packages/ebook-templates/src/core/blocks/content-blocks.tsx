@@ -133,7 +133,9 @@ function renderCueTableCell(host: EbookRuntimeHost, blockId: string, cell: Ebook
           {cell.lines.map((line) => {
             const lineImg = line.assetId ? host.resolveMediaUrl(line.assetId) : null
             const lineMeta = line.assetId ? host.resolveMediaMeta?.(line.assetId) : undefined
-            const lineAlt = stripInlineEmphasis(line.alt ?? lineMeta?.alt ?? line.text)
+            const useMetaAlt = host.showTranslation && Boolean(lineMeta?.alt)
+            const rawLineAlt = useMetaAlt ? lineMeta!.alt! : (line.alt ?? lineMeta?.alt ?? line.text)
+            const lineAlt = stripInlineEmphasis(rawLineAlt)
             const lineAspect =
               lineMeta?.width && lineMeta?.height
                 ? { aspectRatio: `${String(lineMeta.width)} / ${String(lineMeta.height)}` }
@@ -148,11 +150,12 @@ function renderCueTableCell(host: EbookRuntimeHost, blockId: string, cell: Ebook
                     <div
                       role="img"
                       aria-label={lineAlt}
+                      lang={useMetaAlt ? host.translationLang : undefined}
                       data-media-slot={line.assetId}
                       style={lineAspect}
                       className="eb-image-placeholder flex items-center justify-center rounded border border-dashed border-border px-2 py-1 text-xs"
                     >
-                      {renderInlineEmphasis(line.alt ?? lineMeta?.alt ?? '')}
+                      {renderInlineEmphasis(rawLineAlt)}
                     </div>
                   )
                 ) : null}
@@ -1025,7 +1028,9 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
               {scenes.map((scene, sceneIdx) => {
                 const imgSrc = scene.assetId ? host.resolveMediaUrl(scene.assetId) : null
                 const meta = scene.assetId ? host.resolveMediaMeta?.(scene.assetId) : undefined
-                const alt = stripInlineEmphasis(scene.alt ?? meta?.alt ?? '')
+                const useMetaAlt = host.showTranslation && Boolean(meta?.alt)
+                const rawAlt = useMetaAlt ? meta!.alt! : (scene.alt ?? meta?.alt ?? '')
+                const alt = stripInlineEmphasis(rawAlt)
                 const aspectStyle =
                   meta?.width && meta?.height
                     ? { aspectRatio: `${String(meta.width)} / ${String(meta.height)}` }
@@ -1051,11 +1056,12 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
                         <div
                           role="img"
                           aria-label={alt}
+                          lang={useMetaAlt ? host.translationLang : undefined}
                           data-media-slot={scene.assetId}
                           style={aspectStyle}
                           className="eb-image-placeholder flex min-h-24 w-full shrink-0 items-center justify-center rounded-xl border border-dashed border-border p-3 text-center text-xs sm:w-44"
                         >
-                          {renderInlineEmphasis(scene.alt ?? meta?.alt ?? '')}
+                          {renderInlineEmphasis(rawAlt)}
                         </div>
                       )
                     ) : null}
@@ -1237,6 +1243,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
           <div
             key={line.lineId}
             data-line-role={line.role}
+            data-line-speaker={line.speaker ? 'true' : undefined}
             data-line-prefix={/^\s*[→=]/.test(line.text) ? 'arrow' : undefined}
             className={callout || caption ? 'eb-example-line flex flex-col items-center gap-0.5 text-center' : 'eb-example-line flex flex-col gap-0.5'}
           >
@@ -1250,7 +1257,12 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
               }
             >
               <p className="whitespace-pre-line text-pretty">
-                {line.speaker ? <strong className="mr-2 font-semibold">{renderInlineEmphasis(line.speaker)}:</strong> : null}
+                {line.speaker ? (
+                  <strong data-example-speaker="" className="mr-2 font-semibold">
+                    {renderInlineEmphasis(line.speaker)}
+                    <span data-speaker-colon="">:</span>
+                  </strong>
+                ) : null}
                 {renderInlineEmphasis(line.text)}
               </p>
               {line.audioCue ? <AudioTrigger cue={line.audioCue} /> : null}
@@ -1282,7 +1294,9 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
           {groupLinesByScene(framed).map((scene, sceneIdx) => {
             const imgSrc = scene.assetId ? host.resolveMediaUrl(scene.assetId) : null
             const meta = scene.assetId ? host.resolveMediaMeta?.(scene.assetId) : undefined
-            const alt = stripInlineEmphasis(scene.alt ?? meta?.alt ?? '')
+            const useMetaAlt = host.showTranslation && Boolean(meta?.alt)
+            const rawAlt = useMetaAlt ? meta!.alt! : (scene.alt ?? meta?.alt ?? '')
+            const alt = stripInlineEmphasis(rawAlt)
             const aspectStyle =
               meta?.width && meta?.height
                 ? { aspectRatio: `${String(meta.width)} / ${String(meta.height)}` }
@@ -1303,11 +1317,12 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
                     <div
                       role="img"
                       aria-label={alt}
+                      lang={useMetaAlt ? host.translationLang : undefined}
                       data-media-slot={scene.assetId}
                       style={aspectStyle}
                       className="eb-image-placeholder flex min-h-24 w-full shrink-0 items-center justify-center rounded-xl border border-dashed border-border p-3 text-center text-xs sm:w-44"
                     >
-                      {renderInlineEmphasis(scene.alt ?? meta?.alt ?? '')}
+                      {renderInlineEmphasis(rawAlt)}
                     </div>
                   )
                 ) : null}
@@ -1385,6 +1400,18 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
             : { rowSpan: cell.rowSpan, colSpan: cell.colSpan, tone: cell.tone },
         ),
       )
+      const cellEmpty = block.payload.rows.map((row) =>
+        row.cells.map((cell) => {
+          if (typeof cell === 'string') return cell.trim().length === 0
+          const hasText = cell.text.trim().length > 0
+          const hasAsset = Boolean(cell.assetId)
+          const hasLines = Boolean(cell.lines && cell.lines.length > 0)
+          const hasCellTr =
+            cell.cellId !== undefined &&
+            Boolean(host.translations[translationKey.cell(block.blockId, cell.cellId)]?.trim())
+          return !hasText && !hasAsset && !hasLines && !hasCellTr
+        }),
+      )
       return (
         <capabilities.CueTable
           caption={captionText(host, block.blockId, block.payload.caption)}
@@ -1395,6 +1422,8 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
           appearance={block.appearance}
           headers={block.payload.headers}
           headerCells={resolvedHeaderCells}
+          headerColumns={block.payload.headerColumns}
+          cellEmpty={cellEmpty}
           rows={block.payload.rows.map((row, rowIdx) => {
             const rowHasCellId = row.cells.some((cell) => typeof cell !== 'string' && cell.cellId !== undefined)
             const rowTr = rowHasCellId ? undefined : tr(translationKey.line(row.lineId))

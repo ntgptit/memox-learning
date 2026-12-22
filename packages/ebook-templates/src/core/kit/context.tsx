@@ -71,7 +71,7 @@ function DefaultIllustrationGallery({
   const ctx = useContext(EbookRenderContext)
   const IllustrationFrame = ctx?.kit.coreKit.IllustrationFrame ?? fallbackReadingKit.coreKit.IllustrationFrame
   const gridCols =
-    appearance === 'grid-4'
+    appearance === 'grid-4' || appearance === 'sequence-4'
       ? 'grid-cols-2 sm:grid-cols-4'
       : appearance === 'grid-5' || appearance === 'grid-6'
         ? 'grid-cols-2 sm:grid-cols-3'
@@ -89,7 +89,7 @@ function DefaultIllustrationGallery({
   )
 }
 
-export const defaultOptionalCapabilities: Required<Omit<EbookOptionalCapabilities, 'SpeakingDrill'>> = {
+export const defaultOptionalCapabilities: Required<Omit<EbookOptionalCapabilities, 'SpeakingDrill' | 'ExerciseMatch'>> = {
   WritingGridCell: ({ glyph, guide, trace }) => (
     <div
       data-trace={trace ? 'true' : undefined}

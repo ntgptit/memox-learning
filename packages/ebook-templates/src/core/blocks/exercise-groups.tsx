@@ -79,22 +79,59 @@ function numberItems(
   })
 }
 
-function GroupStimulus({ blockId, group, groupNumber }: { blockId: string; group: ExerciseItemGroup; groupNumber: number }): ReactNode {
+function GroupStimulus({
+  blockId,
+  group,
+  groupNumber,
+  pictureLeft = false,
+}: {
+  blockId: string
+  group: ExerciseItemGroup
+  groupNumber: number
+  pictureLeft?: boolean
+}): ReactNode {
   const host = useHost()
   const parts = group.prompt === undefined ? {} : bilingualText(host, group.prompt, translationKey.groupPrompt(blockId, group.groupId))
   const src = group.assetId ? host.resolveMediaUrl(group.assetId) : null
+  const meta = group.assetId ? host.resolveMediaMeta?.(group.assetId) : undefined
+  const useMetaAlt = host.showTranslation && Boolean(meta?.alt)
+  const rawAlt =
+    (host.showTranslation ? host.translations[translationKey.groupAlt(blockId, group.groupId)] : undefined) ??
+    (useMetaAlt ? meta!.alt! : undefined) ??
+    group.alt ??
+    meta?.alt
+  const resolvedAlt = stripInlineEmphasis(rawAlt) ?? host.t('ebook.exercise.groupPicture', { n: groupNumber })
+  const aspectStyle =
+    meta?.width && meta?.height ? { aspectRatio: `${String(meta.width)} / ${String(meta.height)}` } : undefined
   if (!parts.source && !parts.translated && !group.assetId) return null
   return (
-    <div data-group-stimulus={group.groupId} className="eb-group-stimulus flex flex-col gap-2 rounded-xl border p-3 sm:p-4">
+    <div
+      data-group-stimulus={group.groupId}
+      className={
+        pictureLeft
+          ? 'eb-group-stimulus flex flex-col gap-2'
+          : 'eb-group-stimulus flex flex-col gap-2 rounded-xl border p-3 sm:p-4'
+      }
+    >
       {group.assetId ? (
         src ? (
           <img
             src={src}
-            alt={stripInlineEmphasis((host.showTranslation ? host.translations[translationKey.groupAlt(blockId, group.groupId)] : undefined) ?? group.alt) ?? host.t('ebook.exercise.groupPicture', { n: groupNumber })}
+            alt={resolvedAlt}
+            data-media-slot={group.assetId}
             className="mx-auto max-h-80 w-auto max-w-full rounded-lg object-contain"
           />
         ) : (
-          <div className="eb-image-placeholder h-24 w-full rounded-lg" aria-hidden="true" />
+          <div
+            role="img"
+            aria-label={resolvedAlt}
+            lang={host.showTranslation && (host.translations[translationKey.groupAlt(blockId, group.groupId)] || useMetaAlt) ? host.translationLang : undefined}
+            data-media-slot={group.assetId}
+            style={aspectStyle}
+            className="eb-image-placeholder flex min-h-24 w-full items-center justify-center rounded-lg border border-dashed border-border p-3 text-center text-xs"
+          >
+            {rawAlt ? renderInlineEmphasis(rawAlt) : null}
+          </div>
         )
       ) : null}
       {parts.source ? <p className="whitespace-pre-line text-pretty text-base leading-relaxed">{renderInlineEmphasis(parts.source)}</p> : null}
@@ -112,21 +149,39 @@ function GroupStimulus({ blockId, group, groupNumber }: { blockId: string; group
 
 export function ExerciseItemGroups({
   blockId,
+  appearance,
   groups,
   itemIds,
   rows,
 }: {
   blockId: string
+  appearance?: string
   groups: readonly ExerciseItemGroup[]
   itemIds: readonly string[]
   rows: readonly ReactNode[]
 }): ReactNode {
   const { coreKit } = useKit()
   const rowById = new Map(itemIds.map((itemId, idx) => [itemId, rows[idx]]))
+  const isPictureLeft = appearance === 'picture-left'
   return (
-    <div className="flex flex-col gap-6">
+    <div data-groups-appearance={appearance} className="flex flex-col gap-6">
       {groups.map((group, groupIdx) => {
         const numberId = `${blockId}-group-${String(groupIdx + 1)}`
+        if (isPictureLeft) {
+          return (
+            <div
+              key={group.groupId}
+              data-item-group={group.groupId}
+              data-picture-left="true"
+              role="group"
+              aria-label={group.alt ?? `#${String(groupIdx + 1)}`}
+              className="flex flex-col gap-3 sm:grid sm:grid-cols-[minmax(11rem,28%)_minmax(0,1fr)] sm:items-start sm:gap-5"
+            >
+              <GroupStimulus blockId={blockId} group={group} groupNumber={groupIdx + 1} pictureLeft />
+              <div className="flex min-w-0 flex-col gap-2.5">{group.itemIds.map((itemId) => rowById.get(itemId))}</div>
+            </div>
+          )
+        }
         return (
           <div key={group.groupId} data-item-group={group.groupId} role="group" aria-labelledby={numberId} className="flex flex-col gap-3">
             <div className="flex items-start gap-2">
@@ -150,6 +205,8 @@ export function FillChoiceSegment({
   options,
   answer,
   status,
+  hideInlineBadge = false,
+  correctOptionId,
   disabled,
   ariaLabel,
   trailing,
@@ -161,6 +218,8 @@ export function FillChoiceSegment({
   options: ReadonlyArray<{ optionId: string; label: string }>
   answer: EbookAnswerValue | undefined
   status: EbookItemGradeStatus | undefined
+  hideInlineBadge?: boolean
+  correctOptionId?: string
   disabled: boolean
   ariaLabel: string
   trailing?: string
@@ -174,16 +233,23 @@ export function FillChoiceSegment({
       <span className="inline-flex max-w-full items-baseline">
         <span role="group" aria-label={stripInlineEmphasis(ariaLabel)} aria-describedby={describedBy} className="inline-flex min-w-0 flex-wrap items-center gap-1">
           {options.map((opt, optIdx) => {
+            const isCorrectRevealed = correctOptionId === opt.optionId
             const button = (
-              <BookChoiceButton
-                key={opt.optionId}
-                compact
-                disabled={disabled}
-                selected={picked === opt.optionId}
-                onClick={() => onPick(opt.optionId)}
-              >
-                {renderInlineEmphasis(opt.label)}
-              </BookChoiceButton>
+              <span key={opt.optionId} data-correct-answer={isCorrectRevealed ? 'true' : undefined} className="inline-flex items-center">
+                <BookChoiceButton
+                  compact
+                  disabled={disabled}
+                  selected={picked === opt.optionId}
+                  onClick={() => onPick(opt.optionId)}
+                >
+                  {renderInlineEmphasis(opt.label)}
+                  {isCorrectRevealed ? (
+                    <span className="ml-1 font-bold text-[var(--eb-grade-correct-ink)]">
+                      ✓<span className="sr-only"> ({host.t('ebook.exercise.correctOptionMark')})</span>
+                    </span>
+                  ) : null}
+                </BookChoiceButton>
+              </span>
             )
             if (!trailing || optIdx !== options.length - 1) return button
             return (
@@ -195,7 +261,9 @@ export function FillChoiceSegment({
           })}
         </span>
       </span>
-      {status && status !== 'unavailable_media' ? <BookGradeBadge status={status} label={host.t(`ebook.grade.${status}`)} /> : null}
+      {!hideInlineBadge && status && status !== 'unavailable_media' ? (
+        <BookGradeBadge status={status} label={host.t(`ebook.grade.${status}`)} />
+      ) : null}
     </span>
   )
 }

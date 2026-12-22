@@ -30,6 +30,8 @@ export interface DefaultCueTableProps {
   cellMeta?: readonly (readonly CueTableCellMeta[])[]
   headerHidden?: boolean
   rowHeader?: boolean
+  headerColumns?: number
+  cellEmpty?: readonly (readonly boolean[])[]
   translationLang?: string
   fallbackLabel: string
 }
@@ -74,6 +76,53 @@ export function detectRepeatingColumnGroups(
   }
 }
 
+function computeRealColumns(
+  rows: readonly (readonly ReactNode[])[],
+  numCols: number,
+  firstCellSpans?: readonly number[],
+  secondCellSpans?: readonly number[],
+  cellMeta?: readonly (readonly CueTableCellMeta[])[],
+): number[][] {
+  const occupied: boolean[][] = Array.from({ length: rows.length }, () =>
+    Array.from({ length: numCols }, () => false),
+  )
+  const result: number[][] = []
+  for (let rIdx = 0; rIdx < rows.length; rIdx += 1) {
+    const cells = rows[rIdx]!
+    const rowCols: number[] = []
+    let col = 0
+    const span0 = firstCellSpans?.[rIdx] ?? 1
+    const span1 = secondCellSpans?.[rIdx] ?? 1
+    for (let cIdx = 0; cIdx < cells.length; cIdx += 1) {
+      if ((cIdx === 0 && span0 === 0) || (cIdx === 1 && span1 === 0)) {
+        rowCols.push(-1)
+        continue
+      }
+      while (col < numCols && occupied[rIdx]![col]) col += 1
+      const assigned = col
+      const meta = cellMeta?.[rIdx]?.[cIdx]
+      const rs =
+        meta?.rowSpan && meta.rowSpan > 1
+          ? meta.rowSpan
+          : cIdx === 0 && span0 > 1
+            ? span0
+            : cIdx === 1 && span1 > 1
+              ? span1
+              : 1
+      const cs = meta?.colSpan && meta.colSpan > 1 ? meta.colSpan : 1
+      for (let r = rIdx; r < Math.min(rows.length, rIdx + rs); r += 1) {
+        for (let c = assigned; c < Math.min(numCols, assigned + cs); c += 1) {
+          occupied[r]![c] = true
+        }
+      }
+      col = assigned + cs
+      rowCols.push(assigned)
+    }
+    result.push(rowCols)
+  }
+  return result
+}
+
 export function DefaultCueTable({
   caption,
   badge,
@@ -89,10 +138,13 @@ export function DefaultCueTable({
   cellMeta,
   headerHidden = false,
   rowHeader = false,
+  headerColumns,
+  cellEmpty,
   translationLang,
   fallbackLabel,
 }: DefaultCueTableProps): ReactNode {
   const label = caption ?? fallbackLabel
+  const headerColCount = headerColumns !== undefined ? headerColumns : rowHeader ? 1 : 0
   const hasExplicitSpans =
     cellMeta?.some((row) => row.some((meta) => (meta.rowSpan ?? 1) > 1 || (meta.colSpan ?? 1) > 1)) ?? false
   const hasRowGroups = (firstCellSpans !== undefined && firstCellSpans.some((s) => s !== 1)) ||
@@ -101,9 +153,16 @@ export function DefaultCueTable({
     ? null
     : detectRepeatingColumnGroups(headers, columnGroups, hasExplicitSpans)
 
+  const realCols = computeRealColumns(rows, headers.length, firstCellSpans, secondCellSpans, cellMeta)
+
   const renderDesktopTable = (wrapperClassName: string) => (
     <div className={wrapperClassName}>
-      <div className="overflow-x-auto rounded-xl border border-border">
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label={stripInlineEmphasis(label)}
+        className="eb-cue-table-scroll overflow-x-auto rounded-xl border border-border"
+      >
         <table
           data-sticky-first-col={repeatingPlan === null && !hasExplicitSpans ? 'true' : undefined}
           className={`w-full border-collapse text-left text-sm ${
@@ -168,14 +227,16 @@ export function DefaultCueTable({
                             ? span1
                             : undefined
                     const colSpan = meta?.colSpan && meta.colSpan > 1 ? meta.colSpan : undefined
-                    const isRowHead = rowHeader && cellIdx === 0
+                    const realCol = realCols[rowIdx]?.[cellIdx] ?? cellIdx
+                    const isRowHead = realCol >= 0 && realCol < headerColCount
                     if (isRowHead) {
                       return (
                         <th
                           key={cellIdx}
-                          scope="row"
+                          scope={rowSpan !== undefined && rowSpan > 1 ? 'rowgroup' : 'row'}
                           rowSpan={rowSpan}
                           colSpan={colSpan}
+                          data-row-header="true"
                           data-cell-tone={meta?.tone}
                           className="px-3 py-2 text-left font-semibold text-foreground"
                         >
@@ -205,7 +266,7 @@ export function DefaultCueTable({
   )
 
   return (
-    <div tabIndex={0} role="region" aria-label={stripInlineEmphasis(label)} data-appearance={appearance} className="flex flex-col gap-1.5">
+    <div data-appearance={appearance} className="flex flex-col gap-1.5">
       {audioCue && !caption && !badge ? <div className="flex justify-end">{audioCue}</div> : null}
       {repeatingPlan !== null ? (
         <>
@@ -225,8 +286,17 @@ export function DefaultCueTable({
                 ...(repeatingPlan.leadCols === 1 ? [0] : []),
                 ...Array.from({ length: group.span }, (_, i) => group.startCol + i),
               ]
+              const visibleRowIndices = rows
+                .map((_, rIdx) => rIdx)
+                .filter((rIdx) => !cellEmpty || colIndices.some((ci) => cellEmpty[rIdx]?.[ci] !== true))
               return (
-                <div key={`mg-${String(gIdx)}`} className="overflow-x-auto rounded-xl border border-border">
+                <div
+                  key={`mg-${String(gIdx)}`}
+                  tabIndex={0}
+                  role="region"
+                  aria-label={`${stripInlineEmphasis(label)} ${stripInlineEmphasis(group.label)}`.trim()}
+                  className="eb-cue-table-scroll overflow-x-auto rounded-xl border border-border"
+                >
                   <div className="border-b border-border bg-muted/50 px-3 py-2 text-sm font-semibold text-foreground">
                     <span>{renderInlineEmphasis(group.label)}</span>
                     {group.translated ? (
@@ -246,25 +316,28 @@ export function DefaultCueTable({
                       </tr>
                     </thead>
                     <tbody>
-                      {rows.map((cells, rIdx) => (
-                        <tr key={`mr-${String(rIdx)}`} className="border-b border-border last:border-b-0">
-                          {colIndices.map((ci, pos) => {
-                            const meta = cellMeta?.[rIdx]?.[ci]
-                            if (rowHeader && pos === 0 && ci === 0) {
+                      {visibleRowIndices.map((rIdx) => {
+                        const cells = rows[rIdx]!
+                        return (
+                          <tr key={`mr-${String(rIdx)}`} className="border-b border-border last:border-b-0">
+                            {colIndices.map((ci, pos) => {
+                              const meta = cellMeta?.[rIdx]?.[ci]
+                              if (headerColCount > 0 && pos === 0 && ci === 0) {
+                                return (
+                                  <th key={`mc-${String(ci)}`} scope="row" data-row-header="true" data-cell-tone={meta?.tone} className="px-3 py-2 text-left font-semibold text-foreground">
+                                    {cells[ci]}
+                                  </th>
+                                )
+                              }
                               return (
-                                <th key={`mc-${String(ci)}`} scope="row" data-cell-tone={meta?.tone} className="px-3 py-2 text-left font-semibold text-foreground">
+                                <td key={`mc-${String(ci)}`} data-cell-tone={meta?.tone} className="px-3 py-2 text-foreground">
                                   {cells[ci]}
-                                </th>
+                                </td>
                               )
-                            }
-                            return (
-                              <td key={`mc-${String(ci)}`} data-cell-tone={meta?.tone} className="px-3 py-2 text-foreground">
-                                {cells[ci]}
-                              </td>
-                            )
-                          })}
-                        </tr>
-                      ))}
+                            })}
+                          </tr>
+                        )
+                      })}
                     </tbody>
                   </table>
                 </div>
@@ -273,7 +346,7 @@ export function DefaultCueTable({
           </div>
         </>
       ) : (
-        renderDesktopTable('overflow-x-auto')
+        renderDesktopTable('')
       )}
       {footnote ? <p className="text-xs text-muted-foreground">{renderInlineEmphasis(footnote)}</p> : null}
     </div>

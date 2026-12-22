@@ -32,7 +32,20 @@ function ImagePlaceholder(): ReactNode {
 }
 
 export function ExerciseChoiceView({ block, session }: { block: ChoiceBlock; session: ExerciseSession }): ReactNode {
-  const { host, coreKit, strategies, answersByItem, statusOf, lockedOf, isRevealed, refOf, hintIdOf, itemPromptPartsOf, changeAnswer } = session
+  const {
+    host,
+    coreKit,
+    strategies,
+    answersByItem,
+    statusOf,
+    lockedOf,
+    isRevealed,
+    isAnswerRevealed,
+    refOf,
+    hintIdOf,
+    itemPromptPartsOf,
+    changeAnswer,
+  } = session
   const items = exerciseBlockItems(block.payload)
   const groups = exerciseBlockGroups(block.payload)
   const choiceItemNumbers = computeItemNumbers(items, groups)
@@ -70,13 +83,18 @@ export function ExerciseChoiceView({ block, session }: { block: ChoiceBlock; ses
     const itemMedia = renderItemMedia(host, item, promptText ?? `#${itemLabel}`, block.payload.mediaSize)
     const linesNode =
       item.lines && item.lines.length > 0 ? (
-        <div data-choice-lines={item.itemId} className="flex min-w-0 flex-col gap-1 text-base leading-relaxed">
+        <div data-choice-lines={item.itemId} data-choice-dialogue-stem="" className="flex min-w-0 flex-col gap-1 text-base leading-relaxed">
           {item.lines.map((line) => {
             const tr = resolveTranslation(host, translationKey.line(line.lineId), line.text)
             return (
               <div key={line.lineId} className="flex flex-col gap-0.5">
                 <p className="text-pretty">
-                  {line.speaker ? <strong className="eb-accent-ink mr-2 font-bold">{renderInlineEmphasis(line.speaker)}:</strong> : null}
+                  {line.speaker ? (
+                    <strong className="eb-accent-ink mr-2 font-bold">
+                      {renderInlineEmphasis(line.speaker)}
+                      <span data-speaker-colon="">:</span>
+                    </strong>
+                  ) : null}
                   {renderInlineEmphasis(line.text)}
                 </p>
                 {tr ? (
@@ -91,7 +109,7 @@ export function ExerciseChoiceView({ block, session }: { block: ChoiceBlock; ses
       ) : null
     const correctionNode =
       item.correction !== undefined && isRevealed(item.itemId) ? (
-        <p data-choice-correction={item.itemId} className="eb-muted-ink text-pretty text-sm font-medium">
+        <p data-choice-correction={item.itemId} className="eb-muted-ink whitespace-pre-line text-pretty text-sm font-medium">
           {renderInlineEmphasis(item.correction)}
         </p>
       ) : null
@@ -192,10 +210,14 @@ export function ExerciseChoiceView({ block, session }: { block: ChoiceBlock; ses
       )
     }
 
+    const answerRevealed = isAnswerRevealed(item.itemId)
+    const correctSet = new Set(item.correctOptionIds)
     const answerArea = hasVisualOptions ? (
       <question.VisualOptionGrid groupProps={optionGroup} optionCount={item.options.length}>
         {item.options.map((opt, optIdx) => {
           const { badge, caption } = splitOptionBadge(opt.label, optIdx)
+          const isCorrectRevealed = answerRevealed && correctSet.has(opt.optionId)
+          const isWrongSelected = st === 'incorrect' && picked.has(opt.optionId) && !correctSet.has(opt.optionId)
           if (opt.chart !== undefined) {
             const chartBlockId = `${block.blockId}-${item.itemId}-${opt.optionId}`
             return (
@@ -210,6 +232,8 @@ export function ExerciseChoiceView({ block, session }: { block: ChoiceBlock; ses
                 media={<ChartBlockView compact block={{ blockId: chartBlockId, kind: 'chart', fallbackText: opt.chart.title ?? opt.label, payload: opt.chart }} />}
                 selected={picked.has(opt.optionId)}
                 disabled={isLocked}
+                isCorrectRevealed={isCorrectRevealed}
+                isWrongSelected={isWrongSelected}
                 ariaLabel={caption ? `${badge} ${caption}` : badge}
                 onSelect={() => toggle(opt.optionId)}
               />
@@ -247,6 +271,8 @@ export function ExerciseChoiceView({ block, session }: { block: ChoiceBlock; ses
               media={mediaNode}
               selected={picked.has(opt.optionId)}
               disabled={isLocked}
+              isCorrectRevealed={isCorrectRevealed}
+              isWrongSelected={isWrongSelected}
               ariaLabel={caption ? `${badge} ${caption}` : `${badge} ${alt}`.trim()}
               onSelect={() => toggle(opt.optionId)}
             />
@@ -271,6 +297,8 @@ export function ExerciseChoiceView({ block, session }: { block: ChoiceBlock; ses
             label={renderInlineEmphasis(opt.label)}
             selected={picked.has(opt.optionId)}
             disabled={isLocked}
+            isCorrectRevealed={answerRevealed && correctSet.has(opt.optionId)}
+            isWrongSelected={st === 'incorrect' && picked.has(opt.optionId) && !correctSet.has(opt.optionId)}
             onSelect={() => toggle(opt.optionId)}
           />
         ))}

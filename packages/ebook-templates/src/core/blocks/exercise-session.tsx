@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 
 import type { EbookRuntimeHost } from '../host/runtime-host.ts'
 import { useEbookRenderContext, useHost, useKit } from '../kit/context.tsx'
@@ -9,6 +9,7 @@ import {
   exerciseBlockItems,
   exerciseFillItemSegments,
   exerciseRevealOnCheckIds,
+  extractGradableItems,
   gradeExerciseBlock,
   isExerciseFillContextItem,
   translationKey,
@@ -136,7 +137,9 @@ export function renderItemMedia(
   if (media.assetId) {
     const src = host.resolveMediaUrl(media.assetId)
     const meta = host.resolveMediaMeta?.(media.assetId)
-    const resolvedAlt = stripInlineEmphasis(media.alt ?? meta?.alt ?? alt)
+    const useMetaAlt = host.showTranslation && Boolean(meta?.alt)
+    const rawAlt = useMetaAlt ? meta!.alt! : (media.alt ?? meta?.alt ?? alt)
+    const resolvedAlt = stripInlineEmphasis(rawAlt)
     const aspectStyle =
       meta?.width && meta?.height ? { aspectRatio: `${String(meta.width)} / ${String(meta.height)}` } : undefined
     if (size === 'large') {
@@ -155,12 +158,13 @@ export function renderItemMedia(
         <div
           role="img"
           aria-label={resolvedAlt}
+          lang={useMetaAlt ? host.translationLang : undefined}
           data-media-size="large"
           data-media-slot={media.assetId}
           style={aspectStyle}
           className="eb-image-placeholder flex min-h-24 w-40 shrink-0 items-center justify-center rounded-lg border border-dashed border-border p-3 text-center text-xs"
         >
-          {renderInlineEmphasis(media.alt ?? meta?.alt ?? alt)}
+          {renderInlineEmphasis(rawAlt)}
         </div>
       )
     }
@@ -212,12 +216,18 @@ export interface ExerciseSession {
   showCheckButton: boolean
   pendingCheckableCount: number
   grade: EbookBlockGradeResult | null
+  scoreOverride: { correct: number; total: number } | null
+  hasUnrevealedWrong: boolean
+  revealWrongAnswers: () => void
+  statusAnnouncement: string
   unavailableMediaCount: number
   reset: ReturnType<typeof useResetConfirm>
   blockRef: { blockId: string; exerciseVersion: number }
   statusOf: (itemId: string) => EbookItemGradeStatus | undefined
   lockedOf: (itemId: string) => boolean
   isRevealed: (itemId: string) => boolean
+  isAnswerRevealed: (itemId: string) => boolean
+  referenceAnswerOf: (itemId: string) => string | undefined
   refOf: (itemId: string) => { blockId: string; itemId: string; exerciseVersion: number }
   hintIdOf: (item: { itemId: string; hint?: string }) => string | undefined
   itemPromptPartsOf: (itemId: string, inlinePrompt?: string) => { source?: string; translated?: string }
@@ -343,6 +353,94 @@ export function useExerciseSession(
   const blockRef = { blockId: block.blockId, exerciseVersion: block.exerciseVersion }
   const blockPromptParts = bilingualText(host, block.payload.prompt, translationKey.prompt(block.blockId))
   const blockPrompt = embed ? embed.label : (blockPromptParts.source ?? blockPromptParts.translated)
+  const retryMode = strategies.question.retryIncorrectAndReveal === true
+  const [revealedWrongIds, setRevealedWrongIds] = useState<ReadonlySet<string>>(() => new Set())
+  const [lastRevealedCount, setLastRevealedCount] = useState<number>(0)
+  const activeRevealedWrongIds = canReset ? revealedWrongIds : new Set<string>()
+  const activeRevealedCount = canReset ? lastRevealedCount : 0
+
+  const referenceById = useMemo(() => {
+    const map = new Map<string, string>()
+    for (const entry of extractGradableItems(block)) {
+      if (entry.referenceAnswer?.kind === 'text') map.set(entry.itemId, entry.referenceAnswer.value)
+    }
+    return map
+  }, [block])
+
+  const incorrectCheckedIds: string[] = []
+  for (const id of checkedIds) {
+    if (liveStatusOf(id) === 'incorrect') incorrectCheckedIds.push(id)
+  }
+
+  const hasUnrevealedWrong = retryMode && incorrectCheckedIds.some((id) => !activeRevealedWrongIds.has(id))
+  const revealWrongAnswers = () => {
+    if (!retryMode || incorrectCheckedIds.length === 0) return
+    const next = new Set(activeRevealedWrongIds)
+    let added = 0
+    for (const id of incorrectCheckedIds) {
+      if (!next.has(id)) {
+        next.add(id)
+        added += 1
+      }
+    }
+    setRevealedWrongIds(next)
+    setLastRevealedCount(added > 0 ? added : next.size)
+  }
+
+  const isAnswerRevealed = (itemId: string) =>
+    retryMode && activeRevealedWrongIds.has(itemId) && statusOf(itemId) === 'incorrect'
+
+  let scoreOverride: { correct: number; total: number } | null = null
+  if (retryMode && anyChecked && block.kind === 'exercise-fill') {
+    const fillItems = exerciseBlockItems(block.payload)
+    let totalQuestions = 0
+    let correctQuestions = 0
+    let hasMultiBlank = false
+    for (const item of fillItems) {
+      if (isExerciseFillContextItem(item)) continue
+      const targetIds =
+        item.segments !== undefined || item.lines !== undefined
+          ? exerciseFillItemSegments(item).flatMap((seg) => {
+              if (seg.kind === 'text' || seg.given === true) return []
+              if (seg.kind === 'blank' && seg.open === true) return []
+              return [seg.kind === 'blank' ? seg.blankId : seg.choiceId]
+            })
+          : [item.itemId]
+      if (targetIds.length === 0) continue
+      if (targetIds.length > 1) hasMultiBlank = true
+      if (targetIds.some((id) => liveStatusOf(id) === 'unavailable_media')) continue
+      totalQuestions += 1
+      if (targetIds.every((id) => checkedIds.has(id) && liveStatusOf(id) === 'correct')) {
+        correctQuestions += 1
+      }
+    }
+    if (hasMultiBlank && totalQuestions > 0) {
+      scoreOverride = { correct: correctQuestions, total: totalQuestions }
+    }
+  }
+
+  let statusAnnouncement = ''
+  if (activeRevealedCount > 0 && activeRevealedWrongIds.size > 0) {
+    statusAnnouncement = host.t('ebook.exercise.answersRevealed', { count: activeRevealedCount })
+  } else if (anyChecked && liveGrade.gradableCount > 0) {
+    const total = scoreOverride ? scoreOverride.total : liveGrade.gradableCount
+    const correct = scoreOverride ? scoreOverride.correct : liveGrade.correctCount
+    const summary = host.t('ebook.exercise.statusSummary', { correct, total })
+    if (incorrectCheckedIds.length === 0) {
+      statusAnnouncement = summary
+    } else {
+      const wrongLabels: string[] = []
+      liveGrade.items.forEach((entry, idx) => {
+        if (checkedIds.has(entry.itemId) && entry.status === 'incorrect') {
+          wrongLabels.push(String(idx + 1))
+        }
+      })
+      statusAnnouncement =
+        wrongLabels.length > 0
+          ? `${summary} ${host.t('ebook.exercise.statusIncorrectList', { items: wrongLabels.join(', ') })}`
+          : summary
+    }
+  }
 
   return {
     host,
@@ -363,18 +461,33 @@ export function useExerciseSession(
     showCheckButton,
     pendingCheckableCount,
     grade: anyChecked ? liveGrade : null,
+    scoreOverride,
+    hasUnrevealedWrong,
+    revealWrongAnswers,
+    statusAnnouncement,
     unavailableMediaCount: liveGrade.unavailableMediaCount,
     reset,
     blockRef,
     statusOf,
-    lockedOf: (itemId) => showCheckButton && checkedIds.has(itemId),
+    lockedOf: (itemId) => {
+      if (!showCheckButton || !checkedIds.has(itemId)) return false
+      if (!retryMode) return true
+      return liveStatusOf(itemId) !== 'incorrect' || activeRevealedWrongIds.has(itemId)
+    },
     isRevealed: (itemId) => checkedIds.has(itemId),
+    isAnswerRevealed,
+    referenceAnswerOf: (itemId) => referenceById.get(itemId),
     refOf: (itemId) => ({ blockId: block.blockId, itemId, exerciseVersion: block.exerciseVersion }),
     hintIdOf: (item) => itemHintId(domIdPrefix, item),
     itemPromptPartsOf: (itemId, inlinePrompt) => bilingualText(host, inlinePrompt, translationKey.itemPrompt(block.blockId, itemId)),
-    changeAnswer,
+    changeAnswer: (ref, value) => {
+      if (lastRevealedCount > 0) setLastRevealedCount(0)
+      changeAnswer(ref, value)
+    },
     handleResetConfirm: () => {
       reset.clearReset()
+      setRevealedWrongIds(new Set())
+      setLastRevealedCount(0)
       if (host.onResetBlockImmediate) {
         host.onResetBlockImmediate(blockRef)
         return

@@ -20,8 +20,15 @@ import { CORE_BLOCK_KINDS, type EbookChapterDocument } from '../src/core/schema/
 afterEach(cleanup)
 
 const testControls: EbookUiControls = {
-  Button: ({ children, onClick, disabled, ariaLabel, type = 'button' }) => (
-    <button type={type} onClick={onClick} disabled={disabled} aria-label={ariaLabel}>
+  Button: ({ children, onClick, disabled, ariaDisabled, dataAction, ariaLabel, type = 'button' }) => (
+    <button
+      type={type}
+      onClick={ariaDisabled ? undefined : onClick}
+      disabled={disabled}
+      aria-disabled={ariaDisabled || undefined}
+      data-action={dataAction}
+      aria-label={ariaLabel}
+    >
       {children}
     </button>
   ),
@@ -1049,7 +1056,7 @@ describe('EbookChapterRenderer & Core Blocks (WBS-EBK-FND-03)', () => {
 
     const emptyBlock = container.querySelector('[data-block="b-obj-empty"]')!
     const emptyCheckBtn = emptyBlock.querySelector('button')!
-    expect(emptyCheckBtn.disabled).toBe(true)
+    expect(emptyCheckBtn.getAttribute('aria-disabled')).toBe('true')
     expect(emptyBlock.textContent).not.toContain('ebook.exercise.reset')
 
     const filledBlock = container.querySelector('[data-block="b-obj-filled"]')!
@@ -1170,7 +1177,7 @@ describe('EbookChapterRenderer & Core Blocks (WBS-EBK-FND-03)', () => {
     const checkBtn = Array.from(choiceBlock.querySelectorAll('button')).find(
       (b) => b.textContent === 'ebook.exercise.check',
     )!
-    expect(checkBtn.disabled).toBe(true)
+    expect(checkBtn.getAttribute('aria-disabled')).toBe('true')
 
     const nbTextarea = container.querySelector('textarea[data-ebook-write="notebook"]')
     expect(nbTextarea).not.toBeNull()

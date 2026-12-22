@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { createContext, useContext, useState, type ReactNode } from 'react'
 
 import { EbookHostOverrideProvider, useHost } from '../../core/kit/context.tsx'
 import { renderInlineEmphasis, stripInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
@@ -8,38 +8,41 @@ import { textbookQuestionStrategy } from '../../core/strategies/question-textboo
 const CIRCLED_NUMS = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'] as const
 const HAS_CIRCLED_PREFIX_RE = /^\s*[①-⑩]/
 
+const KgiuExerciseToggleContext = createContext<ReactNode>(null)
+
 function KgiuExerciseTranslationScope({
   blockId,
+  hasTranslations = true,
   children,
 }: {
   blockId: string
+  hasTranslations?: boolean
   children: ReactNode
 }): ReactNode {
   const host = useHost()
   const [revealed, setRevealed] = useState(false)
-  const showLabel = host.t('ebook.exercise.showTranslation')
-  const hideLabel = host.t('ebook.exercise.hideTranslation')
   const effectiveShow = host.showTranslation && revealed
+  const showToggle = host.showTranslation && hasTranslations
+  const toggleControl = showToggle ? (
+    <button
+      type="button"
+      data-slot="row"
+      data-kgiu-tr-toggle={blockId}
+      aria-pressed={revealed}
+      onClick={() => setRevealed((prev) => !prev)}
+      className="kgiu-ex-tr-toggle inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
+      {host.t('ebook.exercise.showTranslation')}
+    </button>
+  ) : null
 
   return (
     <div data-kgiu-exercise-scope={blockId} className="flex flex-col gap-3">
-      {host.showTranslation ? (
-        <div className="flex justify-end">
-          <button
-            type="button"
-            data-slot="row"
-            data-kgiu-tr-toggle={blockId}
-            aria-pressed={revealed}
-            onClick={() => setRevealed((prev) => !prev)}
-            className="kgiu-ex-tr-toggle inline-flex min-h-11 items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            {revealed ? hideLabel : showLabel}
-          </button>
-        </div>
-      ) : null}
-      <EbookHostOverrideProvider host={{ ...host, showTranslation: effectiveShow }}>
-        {children}
-      </EbookHostOverrideProvider>
+      <KgiuExerciseToggleContext.Provider value={toggleControl}>
+        <EbookHostOverrideProvider host={{ ...host, showTranslation: effectiveShow }}>
+          {children}
+        </EbookHostOverrideProvider>
+      </KgiuExerciseToggleContext.Provider>
     </div>
   )
 }
@@ -51,32 +54,47 @@ export function createKgiuQuestionStrategy(options?: {
   return {
     ...textbookQuestionStrategy,
     id: hideByDefault ? 'kgiu-korean-only-exercise' : 'kgiu-bilingual-exercise',
+    retryIncorrectAndReveal: true,
+    inlineFlowFill: true,
     ExerciseScope: hideByDefault
-      ? ({ blockId, children }) => <KgiuExerciseTranslationScope blockId={blockId}>{children}</KgiuExerciseTranslationScope>
+      ? ({ blockId, hasTranslations, children }) => (
+          <KgiuExerciseTranslationScope blockId={blockId} hasTranslations={hasTranslations}>
+            {children}
+          </KgiuExerciseTranslationScope>
+        )
       : undefined,
-    BlockPrompt: ({ source, translated, audioCue, replayControl, outdatedLabel }) => (
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
-          {source || translated ? (
-            <div className="flex min-w-0 flex-1 flex-col gap-1">
-              {source ? (
-                <p className="kgiu-ex-prompt text-pretty font-bold leading-snug text-[var(--eb-ink)]">
-                  {renderInlineEmphasis(source)}
-                </p>
-              ) : null}
-              {translated ? (
-                <p className={source ? 'kgiu-translation-line text-pretty' : 'kgiu-ex-prompt text-pretty font-semibold text-[var(--eb-ink)]'}>
-                  {renderInlineEmphasis(translated)}
-                </p>
-              ) : null}
-            </div>
-          ) : null}
-          {audioCue}
-          {replayControl}
+    BlockPrompt: ({ source, translated, audioCue, replayControl, outdatedLabel, continued, headerControl }) => {
+      const host = useHost()
+      const scopedToggle = useContext(KgiuExerciseToggleContext)
+      const trailingControl = headerControl ?? scopedToggle
+      return (
+        <div className={continued ? 'flex flex-wrap items-center justify-end gap-2' : 'flex flex-wrap items-start justify-between gap-2'}>
+          <div className={continued ? 'sr-only' : 'flex min-w-0 flex-1 flex-wrap items-center gap-3'}>
+            {source || translated ? (
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                {source ? (
+                  <p className="kgiu-ex-prompt text-pretty font-semibold leading-snug text-[var(--eb-ink)]">
+                    {renderInlineEmphasis(source)}
+                  </p>
+                ) : null}
+                {translated ? (
+                  <p
+                    lang={host.translationLang}
+                    className={source ? 'kgiu-translation-line text-pretty' : 'kgiu-ex-prompt text-pretty font-semibold text-[var(--eb-ink)]'}
+                  >
+                    {renderInlineEmphasis(translated)}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+            {audioCue}
+            {replayControl}
+          </div>
+          {trailingControl}
+          {outdatedLabel ? <span className="eb-muted-ink text-sm font-medium">{outdatedLabel}</span> : null}
         </div>
-        {outdatedLabel ? <span className="eb-muted-ink text-sm font-medium">{outdatedLabel}</span> : null}
-      </div>
-    ),
+      )
+    },
     ItemFrame: ({
       sourceLabel,
       continuedFrom,
@@ -92,25 +110,48 @@ export function createKgiuQuestionStrategy(options?: {
       sourceCitation,
       children,
     }) => {
-      const displayNumber = sourceLabel !== undefined ? (
-        <span className="kgiu-item-num inline-flex shrink-0 items-baseline font-bold tabular-nums">
-          {renderInlineEmphasis(sourceLabel)}
-        </span>
-      ) : (
-        number
-      )
-      const hasHeader =
-        displayNumber !== null ||
+      const displayNumber =
+        sourceLabel !== undefined ? (
+          <span className="kgiu-item-num inline-flex shrink-0 items-baseline tabular-nums">
+            {renderInlineEmphasis(sourceLabel)}
+          </span>
+        ) : number !== null ? (
+          <span className="kgiu-item-num inline-flex shrink-0 items-baseline tabular-nums">{number}</span>
+        ) : null
+      const hasStemHeader =
         prompt !== undefined ||
         media !== null ||
         audioCue !== undefined ||
-        gradeBadge !== undefined ||
         cueChips !== undefined
+
+      if (!hasStemHeader && displayNumber !== null) {
+        return (
+          <div data-item-label={sourceLabel} data-item-continued={continuedFrom} className="kgiu-choice-item flex flex-col gap-2">
+            <div className="flex items-start gap-2.5">
+              <span className="shrink-0 pt-2">{displayNumber}</span>
+              <div className="flex min-w-0 flex-1 flex-col gap-2">
+                {translationSource}
+                {hint}
+                {materials}
+                {children}
+              </div>
+              {gradeBadge}
+            </div>
+            {sourceCitation ? (
+              <p data-source-citation="" className="eb-muted-ink mt-1 text-right text-xs">
+                {renderInlineEmphasis(sourceCitation)}
+              </p>
+            ) : null}
+          </div>
+        )
+      }
+
+      const hasHeader = displayNumber !== null || hasStemHeader || gradeBadge !== undefined
       return (
         <div data-item-label={sourceLabel} data-item-continued={continuedFrom} className="kgiu-choice-item flex flex-col gap-2">
           {hasHeader ? (
             <div className="flex flex-wrap items-start justify-between gap-2">
-              <div data-numbered-row="" className="flex min-w-0 flex-1 items-baseline gap-3">
+              <div data-numbered-row="" className="flex min-w-0 flex-1 items-baseline gap-2.5">
                 {displayNumber ? <span className="shrink-0">{displayNumber}</span> : null}
                 <div className="kgiu-choice-stem flex min-w-0 flex-1 flex-col gap-2">
                   {media}
@@ -140,13 +181,25 @@ export function createKgiuQuestionStrategy(options?: {
         <div
           {...groupProps}
           data-choice-layout={twoCols ? 'kgiu-2col' : 'kgiu-1col'}
-          className={twoCols ? 'grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2 sm:pl-6' : 'flex flex-col gap-2 sm:pl-6'}
+          className={twoCols ? 'grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2 sm:pl-6' : 'flex flex-col gap-1 sm:pl-6'}
         >
           {children}
         </div>
       )
     },
-    ChoiceOption: ({ optionId, optionIndex, rawLabel, label, selected, disabled, ariaLabel, onSelect }) => {
+    ChoiceOption: ({
+      optionId,
+      optionIndex,
+      rawLabel,
+      label,
+      selected,
+      disabled,
+      isCorrectRevealed,
+      isWrongSelected,
+      ariaLabel,
+      onSelect,
+    }) => {
+      const host = useHost()
       const needsCircled =
         optionIndex !== undefined &&
         optionIndex < CIRCLED_NUMS.length &&
@@ -157,11 +210,13 @@ export function createKgiuQuestionStrategy(options?: {
           data-slot="row"
           data-choice-option={optionId}
           data-choice-selected={selected ? 'true' : undefined}
+          data-choice-correct-revealed={isCorrectRevealed ? 'true' : undefined}
+          data-choice-wrong={isWrongSelected ? 'true' : undefined}
           aria-pressed={selected}
           aria-label={ariaLabel ? stripInlineEmphasis(ariaLabel) : undefined}
           disabled={disabled}
           onClick={onSelect}
-          className="kgiu-choice-opt flex min-h-11 w-full cursor-pointer items-baseline gap-2 rounded-lg px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default"
+          className="kgiu-choice-opt flex min-h-9 w-full cursor-pointer items-baseline gap-2 rounded-lg px-3 py-1.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default"
         >
           {needsCircled ? (
             <span aria-hidden="true" className="shrink-0 font-sans text-base font-semibold">
@@ -169,6 +224,11 @@ export function createKgiuQuestionStrategy(options?: {
             </span>
           ) : null}
           <span className="min-w-0 flex-1 text-pretty">{label}</span>
+          {isCorrectRevealed ? (
+            <span data-revealed-correct="" className="shrink-0 font-sans text-xs font-bold text-[var(--eb-grade-correct-ink)]">
+              ✓ {host.t('ebook.exercise.correctOptionMark')}
+            </span>
+          ) : null}
         </button>
       )
     },

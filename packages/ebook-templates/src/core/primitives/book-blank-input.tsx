@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
 
-import type { EbookItemGradeStatus } from '../schema/index.ts'
+import type { EbookItemGradeStatus, ExerciseFillBlankSize } from '../schema/index.ts'
 import { stripInlineEmphasis } from './book-inline-text.tsx'
 
 export interface BookBlankInputProps {
@@ -12,7 +12,15 @@ export interface BookBlankInputProps {
   status?: EbookItemGradeStatus
   fullWidth?: boolean
   minChars?: number
+  sizePreset?: ExerciseFillBlankSize
+  useEmUnits?: boolean
   describedBy?: string
+}
+
+const PRESET_EM: Readonly<Record<Exclude<ExerciseFillBlankSize, 'line'>, number>> = {
+  s: 6.5,
+  m: 9.5,
+  l: 14,
 }
 
 export function BookBlankInput({
@@ -24,18 +32,62 @@ export function BookBlankInput({
   status,
   fullWidth = false,
   minChars,
+  sizePreset,
+  useEmUnits = false,
   describedBy,
 }: BookBlankInputProps): ReactNode {
-  const baseChars = minChars !== undefined ? Math.max(7, Math.min(36, minChars)) : 7
-  const widthStyle = fullWidth
-    ? undefined
-    : { width: `${Math.max(baseChars, Math.min(36, value.length + 3))}ch` }
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null)
+  const isLineTextarea = sizePreset === 'line'
+
+  useLayoutEffect(() => {
+    if (!isLineTextarea) return
+    const el = textareaRef.current
+    if (!el) return
+    el.style.height = 'auto'
+    if (el.scrollHeight > 0) el.style.height = `${String(el.scrollHeight)}px`
+  }, [isLineTextarea, value])
+
+  if (isLineTextarea) {
+    return (
+      <textarea
+        ref={textareaRef}
+        rows={1}
+        data-hit="inline"
+        data-ebook-blank=""
+        data-blank-size="line"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={stripInlineEmphasis(placeholder)}
+        disabled={disabled}
+        aria-label={stripInlineEmphasis(ariaLabel)}
+        aria-describedby={describedBy}
+        aria-invalid={status === 'incorrect' || undefined}
+        data-grade-status={status}
+        autoComplete="off"
+        spellCheck={false}
+        className="eb-blank-input eb-blank-textarea block w-full min-w-24 resize-none overflow-hidden rounded-none border-0 border-b-[1.5px] bg-transparent px-1 py-0.5 text-base leading-normal align-baseline outline-none disabled:cursor-default disabled:opacity-85"
+      />
+    )
+  }
+
+  let widthStyle: { width: string } | undefined
+  if (!fullWidth) {
+    if (useEmUnits) {
+      const baseEm = PRESET_EM[sizePreset ?? 'm']
+      const contentEm = value.length > 0 ? Math.min(36, Math.ceil(value.length * 1.1) + 1.5) : 0
+      widthStyle = { width: `${String(Math.max(baseEm, contentEm))}em` }
+    } else {
+      const baseChars = minChars !== undefined ? Math.max(7, Math.min(36, minChars)) : 7
+      widthStyle = { width: `${Math.max(baseChars, Math.min(36, value.length + 3))}ch` }
+    }
+  }
 
   return (
     <input
       type="text"
       data-hit="inline"
       data-ebook-blank=""
+      data-blank-size={sizePreset}
       value={value}
       onChange={(event) => onChange(event.target.value)}
       placeholder={stripInlineEmphasis(placeholder)}
