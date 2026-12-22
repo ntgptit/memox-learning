@@ -39,6 +39,7 @@ export {
 export { defineEbookKit, extendEbookKit, type EbookKitInput, type EbookKitOverrides } from '../kit/builder.ts'
 export { EbookRenderProvider, defaultOptionalCapabilities, useEbookRenderContext, useHost, useKit, useRenderMode } from '../kit/context.tsx'
 export { AsideContinuationProvider, useAsideContinuation, type AsideContinuationState } from '../strategies/aside-context.tsx'
+export { createStackedPageLayout, DefaultFrameGroup, groupFrameRuns, type FrameRenderProps } from '../strategies/page-layout.tsx'
 export type {
   AudioTriggerRenderProps,
   AudioTriggerStrategy,
@@ -60,6 +61,7 @@ export type {
   EbookCoreKit,
   EbookCustomBlockRenderProps,
   EbookCustomBlockRenderer,
+  EbookIllustrationGalleryItem,
   EbookOptionalCapabilities,
   EbookRenderMode,
   EbookTemplateKit,

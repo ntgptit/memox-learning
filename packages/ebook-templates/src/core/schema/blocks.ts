@@ -9,10 +9,20 @@ export const BLOCK_REGIONS = ['header', 'main', 'left-col', 'right-col', 'sideba
 export type EbookBlockRegion = (typeof BLOCK_REGIONS)[number]
 export const blockRegionSchema = z.enum(BLOCK_REGIONS)
 
+export const blockFrameSchema = z.object({
+  frameId: scopedIdSchema,
+  kind: z.string().trim().min(1),
+  column: z.union([z.literal(1), z.literal(2)]).optional(),
+  label: z.string().trim().min(1).optional(),
+  continued: z.boolean().optional(),
+})
+export type EbookBlockFrame = z.infer<typeof blockFrameSchema>
+
 const blockBaseSchema = z.object({
   blockId: scopedIdSchema,
   region: blockRegionSchema.optional(),
   appearance: z.string().trim().min(1).optional(),
+  frame: blockFrameSchema.optional(),
   fallbackText: z.string().trim().min(1).optional(),
 })
 

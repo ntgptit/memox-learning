@@ -397,6 +397,29 @@ function blockHasCheckableExercise(block: EbookBlock): boolean {
   }
 }
 
+function refineBlockFrames(
+  page: { blocks: ReadonlyArray<EbookBlock> },
+  pageIdx: number,
+  ctx: z.RefinementCtx,
+): void {
+  const closedFrameIds = new Set<string>()
+  let previousFrameId: string | undefined
+  page.blocks.forEach((block, blockIdx) => {
+    const frameId = block.frame?.frameId
+    if (frameId !== undefined && frameId !== previousFrameId && closedFrameIds.has(frameId)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['pages', pageIdx, 'blocks', blockIdx, 'frame', 'frameId'],
+        message: `blocks with frameId "${frameId}" must be adjacent within the page`,
+      })
+    }
+    if (previousFrameId !== undefined && previousFrameId !== frameId) {
+      closedFrameIds.add(previousFrameId)
+    }
+    previousFrameId = frameId
+  })
+}
+
 function refineProtectedTranscriptPages(
   page: { blocks: ReadonlyArray<EbookBlock> },
   pageIdx: number,
@@ -459,6 +482,7 @@ export const ebookChapterDocumentSchema = z
       seen.pageOrder.add(page.pageOrder)
 
       refineMaterialBlocks(page, pageIdx, ctx)
+      refineBlockFrames(page, pageIdx, ctx)
       refineEvidenceLinks(page, pageIdx, ctx)
       refineProtectedTranscriptPages(page, pageIdx, ctx)
 
