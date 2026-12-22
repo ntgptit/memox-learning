@@ -40,6 +40,7 @@ export {
   exampleBoxBlockSchema,
   exerciseChoiceBlockSchema,
   exerciseChoiceItemSchema,
+  exerciseChoiceLineSchema,
   exerciseChoiceOptionSchema,
   exerciseFillBlockSchema,
   exerciseFillItemSchema,

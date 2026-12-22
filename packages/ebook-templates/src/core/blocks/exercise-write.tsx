@@ -55,7 +55,7 @@ export function ExerciseWriteView({
         const promptParts = itemPromptPartsOf(item.itemId, item.prompt)
         const promptText = promptParts.source ?? promptParts.translated
         const writeNumber = sourceItemNumber(item, idx + 1)
-        const itemMedia = renderItemMedia(host, item, promptText ?? `#${String(writeNumber)}`)
+        const itemMedia = renderItemMedia(host, item, promptText ?? `#${String(writeNumber)}`, block.payload.mediaSize)
         const sourceId = item.translationSource !== undefined ? `${block.blockId}-${item.itemId}-source` : undefined
         const hintId = hintIdOf(item)
         const showingModelGrid =

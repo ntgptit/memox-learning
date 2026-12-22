@@ -200,7 +200,9 @@ export const BOOK_VISUAL_LEGEND_FRAME = 'mx-auto w-full max-w-2xl px-2 sm:px-4'
 export interface BookVisualLegendOption {
   optionId: string
   label: string
+  labelHidden?: boolean
   assetId?: string
+  alt?: string
   flagCode?: string
 }
 
@@ -231,14 +233,14 @@ export function BookVisualLegend({ options, resolveMediaUrl }: BookVisualLegendP
               {opt.flagCode ? (
                 <EbookFlagSvg code={opt.flagCode} className="h-auto w-2/3 max-w-28 rounded border border-border/60 shadow-2xs" />
               ) : src ? (
-                <img src={src} alt={stripInlineEmphasis(caption ?? opt.label)} className="size-full object-contain" />
+                <img src={src} alt={stripInlineEmphasis(opt.alt ?? caption ?? opt.label)} className="size-full object-contain" />
               ) : (
                 <div className="eb-image-placeholder flex size-full items-center justify-center rounded-lg">
                   <ImagePlaceholderIcon />
                 </div>
               )}
             </div>
-            {caption ? <span className="mt-1.5 w-full text-center text-pretty text-sm font-medium">{renderInlineEmphasis(caption)}</span> : null}
+            {caption && !opt.labelHidden ? <span className="mt-1.5 w-full text-center text-pretty text-sm font-medium">{renderInlineEmphasis(caption)}</span> : null}
           </div>
         )
       })}

@@ -11,6 +11,7 @@ import {
 import type { EbookExerciseBlock } from '../schema/index.ts'
 import { AudioTrigger } from './audio-trigger.tsx'
 import { NumberedRow, renderItemMedia, type ExerciseSession } from './exercise-session.tsx'
+import { sourceItemNumber } from './page-materials.tsx'
 
 type MatchBlock = Extract<EbookExerciseBlock, { kind: 'exercise-match' }>
 
@@ -23,7 +24,7 @@ export function ExerciseMatchView({ block, session }: { block: MatchBlock; sessi
   const renderMatchRow = (
     left: (typeof block.payload.leftItems)[number],
     options: typeof rightOptions,
-    number: number | null,
+    number: number | string | null,
   ): ReactNode => {
     const hasVisualOptions = options.some((opt) => Boolean(opt.assetId || opt.flagCode))
     const labelColumn = hasVisualOptions ? 'sm:max-w-1/2 sm:shrink-0' : 'sm:w-1/3 sm:shrink-0'
@@ -31,11 +32,12 @@ export function ExerciseMatchView({ block, session }: { block: MatchBlock; sessi
     const selectedOpt = answer?.kind === 'match' ? answer.optionId : null
     const st = statusOf(left.itemId)
     const isLocked = lockedOf(left.itemId)
-    const leftMedia = renderItemMedia(host, left, left.label)
+    const leftMedia = renderItemMedia(host, left, left.label, block.payload.mediaSize)
+    const resolvedNumber = number === null ? (left.sourceLabel !== undefined ? sourceItemNumber(left, '') : null) : sourceItemNumber(left, number)
     const leftContent = (
       <>
         {leftMedia}
-        <span className="text-pretty text-sm font-medium">{renderInlineEmphasis(left.label)}</span>
+        <span className={left.labelHidden ? 'sr-only' : 'text-pretty text-sm font-medium'}>{renderInlineEmphasis(left.label)}</span>
         {left.audioCue ? <AudioTrigger cue={left.audioCue} /> : null}
         <BookGradeBadge status={st} label={st ? host.t(`ebook.grade.${st}`) : undefined} />
       </>
@@ -46,10 +48,10 @@ export function ExerciseMatchView({ block, session }: { block: MatchBlock; sessi
         data-match-row=""
         className="flex flex-col gap-2 border-b border-[var(--eb-paper-edge)]/60 pb-3 last:border-b-0 sm:flex-row sm:items-center sm:justify-between"
       >
-        {number === null ? (
+        {resolvedNumber === null ? (
           <div className={`flex min-w-0 flex-wrap items-center gap-2 ${labelColumn}`}>{leftContent}</div>
         ) : (
-          <NumberedRow number={<coreKit.ItemNumber value={number} />} className={`min-w-0 ${labelColumn}`}>
+          <NumberedRow number={<coreKit.ItemNumber value={resolvedNumber} />} className={`min-w-0 ${labelColumn}`}>
             {leftContent}
           </NumberedRow>
         )}
@@ -97,7 +99,7 @@ export function ExerciseMatchView({ block, session }: { block: MatchBlock; sessi
 
   if (block.payload.groups !== undefined) {
     return (
-      <div className="flex flex-col gap-6">
+      <div data-media-size={block.payload.mediaSize} className="flex flex-col gap-6">
         {block.payload.groups.map((group, groupIdx) => {
           const groupOptions = group.optionIds.flatMap((id) => {
             const opt = optionById.get(id)
@@ -127,7 +129,7 @@ export function ExerciseMatchView({ block, session }: { block: MatchBlock; sessi
 
   const hasVisualOptions = rightOptions.some((opt) => Boolean(opt.assetId || opt.flagCode))
   return (
-    <div className="flex flex-col gap-4">
+    <div data-media-size={block.payload.mediaSize} className="flex flex-col gap-4">
       {hasVisualOptions ? <BookVisualLegend options={rightOptions} resolveMediaUrl={host.resolveMediaUrl} /> : null}
       <div data-match-rows="" className={hasVisualOptions ? BOOK_VISUAL_LEGEND_FRAME : undefined}>
         <capabilities.MatchConnector>

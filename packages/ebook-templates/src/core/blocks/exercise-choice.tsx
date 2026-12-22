@@ -8,13 +8,14 @@ import {
   splitOptionBadge,
   stripInlineEmphasis,
 } from '../primitives/index.ts'
-import { exerciseBlockGroups, exerciseBlockItems, type EbookExerciseBlock } from '../schema/index.ts'
+import { exerciseBlockGroups, exerciseBlockItems, translationKey, type EbookExerciseBlock } from '../schema/index.ts'
 import { AudioTrigger } from './audio-trigger.tsx'
 import { ChartBlockView } from './chart-block.tsx'
 import { computeItemLabels, computeItemNumbers, ExerciseItemGroups } from './exercise-groups.tsx'
 import { BilingualPrompt, classifyExamStem, NumberedRow, renderItemMedia, type ExerciseSession } from './exercise-session.tsx'
 import { EbookFlagSvg } from './flags.tsx'
 import { ItemMaterials, sourceItemNumber, useImplicitExerciseMaterials } from './page-materials.tsx'
+import { resolveTranslation } from './translation-text.ts'
 
 type ChoiceBlock = Extract<EbookExerciseBlock, { kind: 'exercise-choice' }>
 
@@ -31,7 +32,7 @@ function ImagePlaceholder(): ReactNode {
 }
 
 export function ExerciseChoiceView({ block, session }: { block: ChoiceBlock; session: ExerciseSession }): ReactNode {
-  const { host, coreKit, strategies, answersByItem, statusOf, lockedOf, refOf, hintIdOf, itemPromptPartsOf, changeAnswer } = session
+  const { host, coreKit, strategies, answersByItem, statusOf, lockedOf, isRevealed, refOf, hintIdOf, itemPromptPartsOf, changeAnswer } = session
   const items = exerciseBlockItems(block.payload)
   const groups = exerciseBlockGroups(block.payload)
   const choiceItemNumbers = computeItemNumbers(items, groups)
@@ -55,7 +56,34 @@ export function ExerciseChoiceView({ block, session }: { block: ChoiceBlock; ses
     const isLocked = lockedOf(item.itemId)
     const promptParts = itemPromptPartsOf(item.itemId, item.prompt)
     const promptText = promptParts.source ?? promptParts.translated
-    const itemMedia = renderItemMedia(host, item, promptText ?? `#${itemLabel}`)
+    const itemMedia = renderItemMedia(host, item, promptText ?? `#${itemLabel}`, block.payload.mediaSize)
+    const linesNode =
+      item.lines && item.lines.length > 0 ? (
+        <div data-choice-lines={item.itemId} className="flex min-w-0 flex-col gap-1 text-base leading-relaxed">
+          {item.lines.map((line) => {
+            const tr = resolveTranslation(host, translationKey.line(line.lineId), line.text)
+            return (
+              <div key={line.lineId} className="flex flex-col gap-0.5">
+                <p className="text-pretty">
+                  {line.speaker ? <strong className="eb-accent-ink mr-2 font-bold">{renderInlineEmphasis(line.speaker)}:</strong> : null}
+                  {renderInlineEmphasis(line.text)}
+                </p>
+                {tr ? (
+                  <p lang={host.translationLang} className="eb-muted-ink text-pretty text-sm">
+                    {renderInlineEmphasis(tr)}
+                  </p>
+                ) : null}
+              </div>
+            )
+          })}
+        </div>
+      ) : null
+    const correctionNode =
+      item.correction !== undefined && isRevealed(item.itemId) ? (
+        <p data-choice-correction={item.itemId} className="eb-muted-ink text-pretty text-sm font-medium">
+          {renderInlineEmphasis(item.correction)}
+        </p>
+      ) : null
     const hasVisualOptions = item.options.some((opt) => Boolean(opt.assetId || opt.assetIds || opt.flagCode || opt.chart))
     const hintId = hintIdOf(item)
     const optionGroup: Record<string, unknown> =
@@ -93,7 +121,9 @@ export function ExerciseChoiceView({ block, session }: { block: ChoiceBlock; ses
                 {item.audioCue ? <AudioTrigger cue={item.audioCue} ownerBlockId={block.blockId} /> : null}
                 <BookGradeBadge status={st} label={st ? host.t(`ebook.grade.${st}`) : undefined} />
               </NumberedRow>
+              {linesNode}
               <BookItemHint id={hintId} text={item.hint} />
+              {correctionNode}
             </div>
             <div {...optionGroup} className="flex shrink-0 items-center gap-2">
               {item.options.map((opt) => (
@@ -208,13 +238,15 @@ export function ExerciseChoiceView({ block, session }: { block: ChoiceBlock; ses
         materials={itemMaterialIds !== undefined && itemMaterialIds.length > 0 ? <ItemMaterials ids={itemMaterialIds} /> : undefined}
         sourceCitation={item.sourceCitation}
       >
+        {linesNode}
         {answerArea}
+        {correctionNode}
       </question.ItemFrame>
     )
   })
 
   return (
-    <div className="flex flex-col gap-5">
+    <div data-media-size={block.payload.mediaSize} className="flex flex-col gap-5">
       {groups === undefined ? rows : <ExerciseItemGroups blockId={block.blockId} groups={groups} itemIds={items.map((item) => item.itemId)} rows={rows} />}
     </div>
   )

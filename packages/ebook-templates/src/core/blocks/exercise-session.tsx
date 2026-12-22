@@ -127,13 +127,37 @@ export function BilingualPrompt({
 
 export function renderItemMedia(
   host: EbookRuntimeHost,
-  media: { flagCode?: string; assetId?: string },
+  media: { flagCode?: string; assetId?: string; alt?: string },
   alt: string,
+  size?: 'large',
 ): ReactNode {
   if (media.flagCode) return <EbookFlagSvg code={media.flagCode} />
   if (media.assetId) {
     const src = host.resolveMediaUrl(media.assetId)
-    if (src) return <img src={src} alt={stripInlineEmphasis(alt)} className="size-8 shrink-0 rounded object-cover" />
+    const resolvedAlt = stripInlineEmphasis(media.alt ?? alt)
+    if (size === 'large') {
+      if (src) {
+        return (
+          <img
+            src={src}
+            alt={resolvedAlt}
+            data-media-size="large"
+            className="max-h-56 w-auto max-w-full shrink-0 rounded-lg object-contain"
+          />
+        )
+      }
+      return (
+        <div
+          role="img"
+          aria-label={resolvedAlt}
+          data-media-size="large"
+          className="eb-image-placeholder flex min-h-24 w-40 shrink-0 items-center justify-center rounded-lg border border-dashed border-border p-3 text-center text-xs"
+        >
+          {renderInlineEmphasis(media.alt ?? alt)}
+        </div>
+      )
+    }
+    if (src) return <img src={src} alt={resolvedAlt} className="size-8 shrink-0 rounded object-cover" />
   }
   return null
 }

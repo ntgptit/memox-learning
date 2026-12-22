@@ -47,7 +47,12 @@ export function ExerciseFillDialogue({
     const hintId = hintIdOf(item)
     const describedBy = isContext ? undefined : hintId
     const hint = <BookItemHint id={hintId} text={item.hint} />
-    const media = renderItemMedia(host, item, item.speaker ?? (itemNumber !== null ? `#${fillItemLabels[idx] ?? ''}` : ''))
+    const media = renderItemMedia(
+      host,
+      item,
+      item.speaker ?? (itemNumber !== null ? `#${fillItemLabels[idx] ?? ''}` : ''),
+      block.payload.mediaSize,
+    )
     const content = isContext
       ? renderContextSegments(item.segments ?? [])
       : item.segments !== undefined
@@ -133,7 +138,7 @@ export function ExerciseFillDialogue({
   })
 
   return (
-    <div data-fill-layout="dialogue" className="flex flex-col gap-3">
+    <div data-fill-layout="dialogue" data-media-size={block.payload.mediaSize} className="flex flex-col gap-3">
       {block.payload.wordBank && block.payload.wordBank.length > 0 ? <capabilities.WordBank words={block.payload.wordBank} /> : null}
       <coreKit.ExampleFrame>
         {hasSpeakers ? (

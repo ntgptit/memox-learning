@@ -49,7 +49,12 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
     const itemNumber = fillItemNumbers[idx]
     const promptParts = itemPromptPartsOf(item.itemId, item.prompt)
     const hasPrompt = Boolean(promptParts.source || promptParts.translated)
-    const itemMediaNode = renderItemMedia(host, item, item.speaker ?? (itemNumber !== null ? `#${fillItemLabels[idx] ?? ''}` : ''))
+    const itemMediaNode = renderItemMedia(
+      host,
+      item,
+      item.speaker ?? (itemNumber !== null ? `#${fillItemLabels[idx] ?? ''}` : ''),
+      block.payload.mediaSize,
+    )
     const hintId = hintIdOf(item)
     const describedBy = isContext ? undefined : hintId
     const hintHead =
@@ -243,7 +248,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
   })
 
   return (
-    <div data-fill-layout={block.payload.layout ?? 'sentences'} className="flex flex-col gap-3">
+    <div data-fill-layout={block.payload.layout ?? 'sentences'} data-media-size={block.payload.mediaSize} className="flex flex-col gap-3">
       {block.payload.wordBank && block.payload.wordBank.length > 0 ? <capabilities.WordBank words={block.payload.wordBank} /> : null}
       {groups === undefined ? sentenceRows : <ExerciseItemGroups blockId={block.blockId} groups={groups} itemIds={items.map((item) => item.itemId)} rows={sentenceRows} />}
     </div>

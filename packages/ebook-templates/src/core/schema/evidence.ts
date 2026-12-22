@@ -158,6 +158,8 @@ function collectAnchorsFromBlock(
       addInlineAnchorsFromText(block.payload.prompt, anchors, duplicateInlineIds, duplicateAnchors)
       for (const item of exerciseBlockItems(block.payload)) {
         addInlineAnchorsFromText(item.prompt, anchors, duplicateInlineIds, duplicateAnchors)
+        addInlineAnchorsFromText(item.correction, anchors, duplicateInlineIds, duplicateAnchors)
+        for (const line of item.lines ?? []) addInlineAnchorsFromText(line.text, anchors, duplicateInlineIds, duplicateAnchors)
         for (const opt of item.options) {
           registerAnchor(`option:${item.itemId}:${opt.optionId}`, anchors, duplicateAnchors)
           registerAnchor(`option-end:${item.itemId}:${opt.optionId}`, anchors, duplicateAnchors)

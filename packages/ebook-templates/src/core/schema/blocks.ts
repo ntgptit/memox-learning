@@ -809,10 +809,14 @@ export const exerciseFillItemSchema = z
     ignorePunctuation: z.boolean().optional(),
     hint: z.string().trim().min(1).optional(),
     assetId: mediaAssetIdSchema.optional(),
+    alt: z.string().trim().min(1).optional(),
     flagCode: flagCodeSchema.optional(),
     audioCue: ebookAudioCueSchema.optional(),
   })
   .superRefine((item, ctx) => {
+    if (item.alt !== undefined && item.assetId === undefined) {
+      ctx.addIssue({ code: 'custom', path: ['alt'], message: 'alt describes the item picture, so it needs assetId' })
+    }
     if (item.isContext === true) {
       refineExerciseFillContextItem(item, ctx)
       return
@@ -880,6 +884,7 @@ export const exerciseFillBlockSchema = exerciseBaseSchema.extend({
     prompt: z.string().trim().min(1).optional(),
     audioCue: ebookAudioCueSchema.optional(),
     layout: z.enum(['sentences', 'dialogue']).optional(),
+    mediaSize: z.literal('large').optional(),
     wordBank: z.array(z.string().trim().min(1)).optional(),
     items: z.array(exerciseFillItemSchema).min(1).optional(),
     groups: z.array(exerciseItemGroupSchema(exerciseFillItemSchema)).optional(),
@@ -900,22 +905,34 @@ export const exerciseChoiceOptionSchema = z.object({
   chart: chartPayloadSchema.optional(),
 })
 
+export const exerciseChoiceLineSchema = z.object({
+  lineId: scopedIdSchema,
+  speaker: z.string().trim().min(1).optional(),
+  text: z.string().trim().min(1),
+})
+
 export const exerciseChoiceItemSchema = z
   .object({
     itemId: scopedIdSchema,
     prompt: z.string().trim().min(1).optional(),
+    lines: z.array(exerciseChoiceLineSchema).min(1).optional(),
     multiple: z.boolean().optional(),
     ungraded: z.boolean().optional(),
     choiceLayout: z.enum(['stack', 'row']).optional(),
     options: z.array(exerciseChoiceOptionSchema).min(2),
     correctOptionIds: z.array(scopedIdSchema).min(1).optional(),
+    correction: z.string().trim().min(1).optional(),
     hint: z.string().trim().min(1).optional(),
     assetId: mediaAssetIdSchema.optional(),
+    alt: z.string().trim().min(1).optional(),
     flagCode: flagCodeSchema.optional(),
     audioCue: ebookAudioCueSchema.optional(),
     ...exerciseItemSourceFields,
   })
   .superRefine((item, ctx) => {
+    if (item.alt !== undefined && item.assetId === undefined) {
+      ctx.addIssue({ code: 'custom', path: ['alt'], message: 'alt describes the item picture, so it needs assetId' })
+    }
     const optionSet = new Set(item.options.map((opt) => opt.optionId))
     item.options.forEach((opt, optIdx) => {
       if (opt.chart !== undefined && (opt.assetId !== undefined || opt.assetIds !== undefined || opt.flagCode !== undefined)) {
@@ -962,6 +979,7 @@ export const exerciseChoiceBlockSchema = exerciseBaseSchema.extend({
   payload: z.object({
     prompt: z.string().trim().min(1).optional(),
     audioCue: ebookAudioCueSchema.optional(),
+    mediaSize: z.literal('large').optional(),
     items: z.array(exerciseChoiceItemSchema).min(1).optional(),
     groups: z.array(exerciseItemGroupSchema(exerciseChoiceItemSchema)).optional(),
   }),
@@ -973,25 +991,49 @@ export const exerciseMatchBlockSchema = exerciseBaseSchema.extend({
     .object({
       prompt: z.string().trim().min(1).optional(),
       audioCue: ebookAudioCueSchema.optional(),
+      mediaSize: z.literal('large').optional(),
       leftItems: z
         .array(
-          z.object({
-            itemId: scopedIdSchema,
-            label: z.string().trim().min(1),
-            assetId: mediaAssetIdSchema.optional(),
-            flagCode: flagCodeSchema.optional(),
-            audioCue: ebookAudioCueSchema.optional(),
-          }),
+          z
+            .object({
+              itemId: scopedIdSchema,
+              sourceLabel: z.string().trim().min(1).max(8).optional(),
+              label: z.string().trim().min(1),
+              labelHidden: z.boolean().optional(),
+              assetId: mediaAssetIdSchema.optional(),
+              alt: z.string().trim().min(1).optional(),
+              flagCode: flagCodeSchema.optional(),
+              audioCue: ebookAudioCueSchema.optional(),
+            })
+            .superRefine((item, ctx) => {
+              if (item.alt !== undefined && item.assetId === undefined) {
+                ctx.addIssue({ code: 'custom', path: ['alt'], message: 'alt describes the item picture, so it needs assetId' })
+              }
+              if (item.labelHidden === true && item.assetId === undefined && item.flagCode === undefined) {
+                ctx.addIssue({ code: 'custom', path: ['labelHidden'], message: 'labelHidden requires assetId or flagCode' })
+              }
+            }),
         )
         .min(2),
       rightOptions: z
         .array(
-          z.object({
-            optionId: scopedIdSchema,
-            label: z.string().trim().min(1),
-            assetId: mediaAssetIdSchema.optional(),
-            flagCode: flagCodeSchema.optional(),
-          }),
+          z
+            .object({
+              optionId: scopedIdSchema,
+              label: z.string().trim().min(1),
+              labelHidden: z.boolean().optional(),
+              assetId: mediaAssetIdSchema.optional(),
+              alt: z.string().trim().min(1).optional(),
+              flagCode: flagCodeSchema.optional(),
+            })
+            .superRefine((opt, ctx) => {
+              if (opt.alt !== undefined && opt.assetId === undefined) {
+                ctx.addIssue({ code: 'custom', path: ['alt'], message: 'alt describes the option picture, so it needs assetId' })
+              }
+              if (opt.labelHidden === true && opt.assetId === undefined && opt.flagCode === undefined) {
+                ctx.addIssue({ code: 'custom', path: ['labelHidden'], message: 'labelHidden requires assetId or flagCode' })
+              }
+            }),
         )
         .min(2),
       pairs: z
@@ -1078,9 +1120,13 @@ export const exerciseOrderItemSchema = z
     correctOrders: z.array(z.array(scopedIdSchema).min(2)).min(1),
     hint: z.string().trim().min(1).optional(),
     assetId: mediaAssetIdSchema.optional(),
+    alt: z.string().trim().min(1).optional(),
     audioCue: ebookAudioCueSchema.optional(),
   })
   .superRefine((item, ctx) => {
+    if (item.alt !== undefined && item.assetId === undefined) {
+      ctx.addIssue({ code: 'custom', path: ['alt'], message: 'alt describes the item picture, so it needs assetId' })
+    }
     const tokenIds = new Set(item.tokens.map((t) => t.optionId))
     for (const order of item.correctOrders) {
       if (order.length !== item.tokens.length || new Set(order).size !== item.tokens.length) {
@@ -1100,6 +1146,7 @@ export const exerciseOrderBlockSchema = exerciseBaseSchema.extend({
   payload: z.object({
     prompt: z.string().trim().min(1).optional(),
     audioCue: ebookAudioCueSchema.optional(),
+    mediaSize: z.literal('large').optional(),
     items: z.array(exerciseOrderItemSchema).min(1),
   }),
 })
@@ -1137,27 +1184,35 @@ export const exerciseWriteBlockSchema = exerciseBaseSchema.extend({
   payload: z.object({
     prompt: z.string().trim().min(1).optional(),
     audioCue: ebookAudioCueSchema.optional(),
+    mediaSize: z.literal('large').optional(),
     surface: z.enum(['default', 'notebook', 'translation', 'email', 'letter-pad']).optional(),
     replayOf: z.object({ blockId: scopedIdSchema }).strict().optional(),
     responseLanguage: z.string().regex(TRANSLATION_SOURCE_LANGUAGE_REGEX, 'responseLanguage must be a language code such as "vi"').optional(),
     items: z
       .array(
-        z.object({
-          itemId: scopedIdSchema,
-          prompt: z.string().trim().min(1).optional(),
-          minChars: z.number().int().min(1).optional(),
-          maxChars: z.number().int().min(1).optional(),
-          sampleAnswer: z.string().trim().min(1).optional(),
-          displayModelInGrid: z.boolean().optional(),
-          exampleGridLabel: z.string().trim().min(1).max(60).optional(),
-          exampleGridText: z.string().trim().min(1).max(160).optional(),
-          hint: z.string().trim().min(1).optional(),
-          assetId: mediaAssetIdSchema.optional(),
-          audioCue: ebookAudioCueSchema.optional(),
-          translationSource: translationSourceSchema.optional(),
-          cueChips: z.array(z.string().trim().min(1)).min(1).max(4).optional(),
-          ...exerciseItemSourceFields,
-        }),
+        z
+          .object({
+            itemId: scopedIdSchema,
+            prompt: z.string().trim().min(1).optional(),
+            minChars: z.number().int().min(1).optional(),
+            maxChars: z.number().int().min(1).optional(),
+            sampleAnswer: z.string().trim().min(1).optional(),
+            displayModelInGrid: z.boolean().optional(),
+            exampleGridLabel: z.string().trim().min(1).max(60).optional(),
+            exampleGridText: z.string().trim().min(1).max(160).optional(),
+            hint: z.string().trim().min(1).optional(),
+            assetId: mediaAssetIdSchema.optional(),
+            alt: z.string().trim().min(1).optional(),
+            audioCue: ebookAudioCueSchema.optional(),
+            translationSource: translationSourceSchema.optional(),
+            cueChips: z.array(z.string().trim().min(1)).min(1).max(4).optional(),
+            ...exerciseItemSourceFields,
+          })
+          .superRefine((item, ctx) => {
+            if (item.alt !== undefined && item.assetId === undefined) {
+              ctx.addIssue({ code: 'custom', path: ['alt'], message: 'alt describes the item picture, so it needs assetId' })
+            }
+          }),
       )
       .min(1),
   }),

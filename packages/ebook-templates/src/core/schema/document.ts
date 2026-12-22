@@ -137,6 +137,9 @@ function collectBlockIds(
           const itemPath = [...basePath, ...(itemPaths[idx] ?? [])]
           emit('item', item.itemId, [...itemPath, 'itemId'])
           if (item.audioCue) emit('cue', item.audioCue.cueId, [...itemPath, 'audioCue', 'cueId'])
+          item.lines?.forEach((line, lineIdx) => {
+            emit('line', line.lineId, [...itemPath, 'lines', lineIdx, 'lineId'])
+          })
           item.options.forEach((opt, optIdx) => {
             emit('option', opt.optionId, [...itemPath, 'options', optIdx, 'optionId'])
           })
@@ -319,6 +322,7 @@ export function collectImplicitArtifactMaterialPairs(blocks: ReadonlyArray<Ebook
     if (items.length !== 1) continue
     const item = items[0]!
     if (item.prompt !== undefined && item.prompt.trim().length > 0) continue
+    if (item.lines !== undefined && item.lines.length > 0) continue
     if (item.materialBlockIds !== undefined && item.materialBlockIds.length > 0) continue
     if (item.continuedFrom !== undefined) continue
     materialBlocks.set(prev.blockId, prev)

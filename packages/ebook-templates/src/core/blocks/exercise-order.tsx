@@ -22,7 +22,7 @@ function renderOrderToken(host: EbookRuntimeHost, token: { text: string; assetId
 export function ExerciseOrderView({ block, session }: { block: OrderBlock; session: ExerciseSession }): ReactNode {
   const { host, coreKit, answersByItem, statusOf, lockedOf, refOf, hintIdOf, itemPromptPartsOf, changeAnswer } = session
   return (
-    <div className="flex flex-col gap-4">
+    <div data-media-size={block.payload.mediaSize} className="flex flex-col gap-4">
       {block.payload.items.map((item, idx) => {
         const answer = answersByItem[item.itemId]
         const placed = answer?.kind === 'order' ? [...answer.optionIds] : []
@@ -30,7 +30,7 @@ export function ExerciseOrderView({ block, session }: { block: OrderBlock; sessi
         const isLocked = lockedOf(item.itemId)
         const promptParts = itemPromptPartsOf(item.itemId, item.prompt)
         const promptText = promptParts.source ?? promptParts.translated
-        const itemMedia = renderItemMedia(host, item, promptText ?? `#${idx + 1}`)
+        const itemMedia = renderItemMedia(host, item, promptText ?? `#${idx + 1}`, block.payload.mediaSize)
         const tokenMap = new Map(item.tokens.map((t) => [t.optionId, t]))
         const remaining = item.tokens.filter((t) => !placed.includes(t.optionId))
         const hintId = hintIdOf(item)

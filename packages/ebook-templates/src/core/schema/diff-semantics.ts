@@ -369,6 +369,7 @@ function visitBlockIds(block: EbookBlock, check: (id: string) => void): void {
   } else if (block.kind === 'exercise-choice') {
     for (const item of exerciseBlockItems(block.payload)) {
       check(item.itemId)
+      for (const line of item.lines ?? []) check(line.lineId)
       for (const opt of item.options) check(opt.optionId)
     }
   } else if (block.kind === 'exercise-order') {
