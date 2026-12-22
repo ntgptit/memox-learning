@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 1 | 1 | 0 | 0 | 1 | 3 |
+| Lỗi kỹ thuật | 1 | 1 | 1 | 0 | 1 | 4 |
 | Lỗi nghiệp vụ | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Tổng** | **1** | **1** | **0** | **0** | **1** | **3** |
+| **Tổng** | **1** | **1** | **1** | **0** | **1** | **4** |
 
 Chưa sửa (`OPEN`): **0**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **3/3** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **4/4** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 ## 1. Lỗi kỹ thuật
 
@@ -29,6 +29,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter) | Workflow APK vẫn chọn package web cũ sau khi đổi tên MemoX | other | major | FIXED | agent |
 | [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout) | Build APK thiếu ebook-templates do checkout bỏ sót packages | other | major | FIXED | test |
 | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background) | Âm thanh bài nghe luyện thi vẫn chạy khi chuyển sang app khác | compat | major | FIXED | user |
+| [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug) | Test pointerMatches đỏ vì Chromium mới không còn làm mất pointer coarse sau khi chụp fullPage | compat | minor | FIXED | gate |
 
 ## 2. Lỗi nghiệp vụ
 
@@ -55,7 +56,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `bulk-edit-collateral` | 0 | — |
 | `contract-mismatch` | 0 | — |
 | `access-control-gap` | 0 | — |
-| `environment-assumption` | 0 | — |
+| `environment-assumption` | 1 | [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug) |
 | `evidence-misleading` | 0 | — |
 | `unmeasured-assumption` | 0 | — |
 | `requirement-misread` | 0 | — |
@@ -143,6 +144,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Nhóm test "when the app goes to the background" giữ việc dừng khi ẩn, giữ vị trí, không tự phát lúc ẩn, không mất thêm lượt nghe, không báo lỗi khi play() bị ngắt. ([2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background))
 - [ ] `guard`: Quét toàn app, đỏ khi có trình phát (<audio> hoặc new Audio) không khai báo chính sách nền qua useAudioBackground. ([2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background))
 - [ ] `convention`: Luật TPK-CLI-58 ghi rõ âm thanh khu thi làm gì khi rời app và khi quay lại. ([2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background))
+- [ ] `test`: Test tự đặt trạng thái mất cảm ứng qua CDP nên không phụ thuộc phiên bản Chromium. ([2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug))
 
 **`other`** — Không thuộc nhóm nào ở trên (dùng hiếm, thêm nhóm nếu lặp lại)
 
@@ -260,6 +262,38 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `convention`: Luật TPK-CLI-58 ghi rõ âm thanh khu thi làm gì khi rời app và khi quay lại. (`docs/product/features/topik-exam-client.md`)
 - **File liên quan:** `apps/web/src/features/exams/ui/exam-audio.tsx`, `apps/web/src/features/exams/ui/use-audio-hold.ts`, `apps/web/src/shared/lib/audio-background.ts`, `apps/web/src/shared/hooks/use-audio-background.ts`
 - **Thẻ:** `audio`, `background`, `visibilitychange`, `capacitor`
+
+<a id="2026-12-22-pointer-test-relied-on-chromium-bug"></a>
+### 2026-12-22-pointer-test-relied-on-chromium-bug — Test pointerMatches đỏ vì Chromium mới không còn làm mất pointer coarse sau khi chụp fullPage
+
+- **Loại:** Lỗi kỹ thuật · nhóm `compat` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `environment-assumption`
+- **Phát hiện bởi:** Gate (typecheck, lint, build, CI)
+- **Khu vực:** scripts
+- **Triệu chứng:**
+  pnpm gate đỏ ở scripts/browser-check.test.mjs, test pointerMatches: mong false nhưng nhận true. Đỏ cả trên main.
+- **Nguyên nhân trực tiếp:**
+  Test tạo trạng thái "trang điện thoại mất pointer coarse" bằng cách chụp fullPage, dựa vào một lỗi của Chromium; Chromium 159 không còn lỗi đó nên trạng thái không xảy ra.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Test nhận true vì sau khi chụp fullPage trang vẫn giữ pointer coarse.
+  2. Test dùng lỗi của trình duyệt làm cách dựng tình huống, thay vì tự đặt trạng thái cần kiểm.
+  3. Khi viết test, lỗi trình duyệt và hàm phát hiện được kiểm chung một bước, nên nâng trình duyệt làm đỏ test của hàm dù hàm không sai.
+- **Nguyên nhân gốc:**
+  Test của công cụ phụ thuộc vào lỗi của một phiên bản trình duyệt thay vì tự dựng trạng thái đầu vào.
+- **Cách sửa:**
+  Test tắt cảm ứng qua CDP Emulation.setTouchEmulationEnabled rồi kiểm pointerMatches; tải lại trang vẫn khôi phục. pointerMatches giữ nguyên vì phiên bản Chromium khác có thể còn lỗi.
+- **Phát hiện thế nào:**
+  pnpm gate trước khi merge PR #4; chạy riêng file test trên origin/main cũng đỏ. Đo bằng Playwright 1.63.0, Chromium 159.0.8154.112: matchMedia('(pointer: coarse)') vẫn true ngay sau và 500 ms sau page.screenshot({ fullPage: true }).
+- **Kiểm tra suy giảm (デグレ):** rủi ro `none` — Không ảnh hưởng nơi nào khác (đã kiểm phạm vi sửa)
+  - Ảnh hưởng: Chỉ file test và chú thích của pointerMatches, không đổi code chạy.
+  - Đã kiểm: Chạy lại scripts/browser-check.test.mjs và pnpm gate.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "fullPage" scripts --glob '*.test.mjs'`
+  - Kết luận: Sau khi sửa, không còn test nào trong scripts/ dùng ảnh fullPage để dựng trạng thái.
+- **Phòng ngừa:**
+  - `test`: Test tự đặt trạng thái mất cảm ứng qua CDP nên không phụ thuộc phiên bản Chromium. (`scripts/browser-check.test.mjs`)
+- **File liên quan:** `scripts/browser-check.test.mjs`, `scripts/browser-check.mjs`
+- **Thẻ:** `playwright`, `chromium`, `pointer-coarse`, `gate`
 
 ## Ý nghĩa các giá trị
 
