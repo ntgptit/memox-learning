@@ -314,6 +314,23 @@
   color: var(--kgiu-opener-muted, rgba(255, 255, 255, 0.92));
 }
 
+/* Compare frame inner divider on desktop (Intermediate & Advanced opt-in via --kgiu-compare-divider) */
+[data-book="korean-grammar-in-use/intermediate"] [data-frame-kind="compare"] [data-frame-column="2"],
+[data-book="korean-grammar-in-use/advanced"] [data-frame-kind="compare"] [data-frame-column="2"] {
+  border-top: 1px dashed var(--kgiu-compare-edge);
+  padding-top: 1rem;
+}
+
+@media (min-width: 640px) {
+  [data-book="korean-grammar-in-use/intermediate"] [data-frame-kind="compare"] [data-frame-column="2"],
+  [data-book="korean-grammar-in-use/advanced"] [data-frame-kind="compare"] [data-frame-column="2"] {
+    border-top: 0;
+    padding-top: 0;
+    border-left: 1px dashed var(--kgiu-compare-edge);
+    padding-left: 1.5rem;
+  }
+}
+
 /* Ensure crisp word wrapping & zero horizontal overflow on 360px */
 [data-book^="korean-grammar-in-use/"] [data-block] {
   min-width: 0;

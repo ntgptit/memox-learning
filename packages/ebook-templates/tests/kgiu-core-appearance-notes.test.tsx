@@ -316,9 +316,15 @@ describe('C1, C13, D1, D2, D5, D11: appearance, page-note marker/level, translat
     expect(container.querySelector('[data-dialogue-translation-box]')).toBeNull()
   })
 
-  it('sets content-visibility: auto on page shells in primitives.css (D2) and supports nested ** and == both ways (D11)', () => {
-    const css = readFileSync(join(here, '..', 'src', 'core', 'styles', 'primitives.css'), 'utf8')
-    expect(css).toMatch(/\[data-page-id\][\s\S]*content-visibility:\s*auto/)
+  it('scopes content-visibility: auto to KGIU series CSS (never Core primitives.css) and supports nested ** and == both ways (D11)', () => {
+    const coreCss = readFileSync(join(here, '..', 'src', 'core', 'styles', 'primitives.css'), 'utf8')
+    expect(coreCss).not.toMatch(/content-visibility\s*:/)
+
+    const kgiuCss = readFileSync(
+      join(here, '..', 'src', 'series', 'korean-grammar-in-use', 'styles', 'series.css'),
+      'utf8',
+    )
+    expect(kgiuCss).toMatch(/\[data-book\^="korean-grammar-in-use\/"\][\s\S]*\[data-page-id\][\s\S]*content-visibility:\s*auto/)
 
     const { container: c1 } = render(<p>{renderInlineEmphasis('**==b:동사==**')}</p>)
     expect(c1.querySelector('strong mark[data-evidence="b"]')?.textContent).toBe('동사')
