@@ -18,7 +18,7 @@ export function useDeckCardSelection({
   deckId: string
   deckCards: ReturnType<typeof useDeckCards>
   targets: readonly Deck[]
-}): { selection: CardListSelection; dialogs: CardSelectionDialogsProps } {
+}): { selection: CardListSelection; dialogs: CardSelectionDialogsProps; toggleExcluded: (cardId: string, excluded: boolean) => void } {
   const state = useCardSelection()
   const visibleIds = deckCards.cards.map((card) => card.id)
   const selectedIds = [...state.selected]
@@ -39,6 +39,8 @@ export function useDeckCardSelection({
     onClear: state.clear,
     onMove: () => actions.setTransfer('move'),
     onCopy: () => actions.setTransfer('copy'),
+    onHide: () => actions.run((db, ids) => new ProgressMaintenanceRepository(db).setExcluded(ids, true), 'card.bulk.hidden', 'hiding the selected cards failed'),
+    onShow: () => actions.run((db, ids) => new ProgressMaintenanceRepository(db).setExcluded(ids, false), 'card.bulk.shown', 'showing the selected cards failed'),
     onRelearn: () => actions.setConfirm('relearn'),
     onDelete: () => actions.setConfirm('delete'),
   }
@@ -64,5 +66,5 @@ export function useDeckCardSelection({
       )
     },
   }
-  return { selection, dialogs }
+  return { selection, dialogs, toggleExcluded: actions.toggleExcluded }
 }

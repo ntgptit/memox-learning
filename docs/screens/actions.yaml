@@ -721,7 +721,7 @@ actions:
   kind: filter
 - id: ACT-C-DECK-DETAIL-FILTER-STAGE
   screen: SCR-C-DECK-DETAIL
-  action: Filter All/Due/New/Learned
+  action: Filter All/Due/New/Learned/Excluded
   expected: List filtered; count updated
   priority: secondary
   kind: filter
@@ -738,8 +738,8 @@ actions:
   priority: secondary
 - id: ACT-C-DECK-DETAIL-EXCLUDE
   screen: SCR-C-DECK-DETAIL
-  action: Toggle exclude from review
-  expected: Card excluded/included
+  action: Toggle hide/show card from study modes
+  expected: Card excluded/included with undo toast
   priority: secondary
 - id: ACT-C-DECK-DETAIL-OPEN-SUB
   screen: SCR-C-DECK-DETAIL
@@ -773,6 +773,11 @@ actions:
   screen: SCR-C-DECK-DETAIL
   action: Copy selected cards
   expected: SCR-C-CARD-TRANSFER (copy)
+  priority: secondary
+- id: ACT-C-DECK-DETAIL-BULK-EXCLUDE
+  screen: SCR-C-DECK-DETAIL
+  action: Hide or show selected cards
+  expected: Selected cards excluded/included from study modes
   priority: secondary
 - id: ACT-C-DECK-DETAIL-BULK-RELEARN
   screen: SCR-C-DECK-DETAIL

@@ -72,10 +72,11 @@ describe('viewDeckCards', () => {
     expect(view({})).toEqual(['cherry', 'Apple', 'banana', 'apricot', 'item 10', 'item 9', 'fig'])
   })
 
-  it('filters due, new and learned cards; an excluded card shows only without a filter', () => {
+  it('filters due, new, learned and excluded cards', () => {
     expect(view({ filter: 'due' })).toEqual(['Apple'])
     expect(view({ filter: 'new' })).toEqual(['cherry', 'item 10', 'item 9'])
     expect(view({ filter: 'learned' })).toEqual(['banana'])
+    expect(view({ filter: 'excluded' })).toEqual(['apricot'])
   })
 
   it('reverses for newest first without changing the input', () => {
@@ -99,6 +100,7 @@ describe('needsAllDeckCards', () => {
 describe('parseDeckCardViewSearch', () => {
   it('keeps a known filter and order, drops defaults, unknown values and the old stage param', () => {
     expect(parseDeckCardViewSearch({ filter: 'due', sort: 'alphabetical' })).toEqual({ filter: 'due', sort: 'alphabetical' })
+    expect(parseDeckCardViewSearch({ filter: 'excluded' })).toEqual({ filter: 'excluded' })
     expect(parseDeckCardViewSearch({ sort: 'original' })).toEqual({})
     expect(parseDeckCardViewSearch({ filter: 'learning', stage: 'new', sort: 'random', other: 1 })).toEqual({})
   })

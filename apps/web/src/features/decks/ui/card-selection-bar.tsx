@@ -1,4 +1,4 @@
-import { ArrowRightLeftIcon, CopyIcon, Trash2Icon, UndoIcon } from 'lucide-react'
+import { ArrowRightLeftIcon, CopyIcon, EyeIcon, EyeOffIcon, Trash2Icon, UndoIcon } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
@@ -19,6 +19,8 @@ export interface CardListSelection {
   onClear: () => void
   onMove: () => void
   onCopy: () => void
+  onHide: () => void
+  onShow: () => void
   onRelearn: () => void
   onDelete: () => void
 }
@@ -49,6 +51,14 @@ export function CardSelectionBar({ selection }: { selection: CardListSelection }
       moreTitle={t('card.bulk.menuTitle')}
       more={
         <>
+          <DropdownMenuItem disabled={none} onClick={selection.onHide}>
+            <EyeOffIcon aria-hidden="true" />
+            {t('card.bulk.hide')}
+          </DropdownMenuItem>
+          <DropdownMenuItem disabled={none} onClick={selection.onShow}>
+            <EyeIcon aria-hidden="true" />
+            {t('card.bulk.show')}
+          </DropdownMenuItem>
           <DropdownMenuItem disabled={none} onClick={selection.onRelearn}>
             <UndoIcon aria-hidden="true" />
             {t('card.bulk.relearn')}

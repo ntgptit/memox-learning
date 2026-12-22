@@ -2,11 +2,11 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { CardRepository, DeckRepository } from '@/features/catalogue'
+import { CardRepository, DeckRepository, type DeckCardFilter } from '@/features/catalogue'
 import { ProgressMaintenanceRepository, ReviewRepository } from '@/features/srs'
 import { StudySessionRepository } from '@/features/study'
 import { clearReadCache } from '@/shared/hooks/use-live-read'
-import { resetToasts } from '@/shared/hooks/use-toast'
+import { resetToasts, useToasts } from '@/shared/hooks/use-toast'
 
 import { LiveSqliteTestDatabase } from '../../../../tests/live-sqlite-database'
 import { localSchemaSql } from '../../../../tests/local-schema'
@@ -77,9 +77,30 @@ describe('DeckDetailScreen DB -> UI study, SRS, maintenance & card edit reflecti
     local.current = null
   })
 
-  async function renderDetail(deckId: string) {
-    await renderWithRouter(
-      <DeckDetailScreen deckId={deckId} filter={null} sort="original" onViewChange={vi.fn()} onDeleted={vi.fn()} onLearn={vi.fn()} />,
+  function TestToasts() {
+    const toasts = useToasts()
+    return (
+      <>
+        {toasts.map((item) => (
+          <div key={item.id} role="status">
+            <span>{item.title}</span>
+            {item.actionProps === undefined ? null : (
+              <button type="button" onClick={item.actionProps.onClick}>
+                {item.actionProps.children}
+              </button>
+            )}
+          </div>
+        ))}
+      </>
+    )
+  }
+
+  async function renderDetail(deckId: string, filter: DeckCardFilter | null = null) {
+    return renderWithRouter(
+      <>
+        <DeckDetailScreen deckId={deckId} filter={filter} sort="original" onViewChange={vi.fn()} onDeleted={vi.fn()} onLearn={vi.fn()} />
+        <TestToasts />
+      </>,
       `/decks/${deckId}`,
     )
   }
@@ -162,7 +183,7 @@ describe('DeckDetailScreen DB -> UI study, SRS, maintenance & card edit reflecti
 
     await maintenance.setExcluded([c2.id], true)
     await waitFor(() => expect(statFigure('thẻ mới')).toHaveTextContent('0'))
-    expect(screen.getByRole('link', { name: /국수/ })).toHaveAccessibleDescription('Bị loại')
+    expect(screen.getByRole('link', { name: /국수/ })).toHaveAccessibleDescription('Đã ẩn')
 
     await maintenance.setExcluded([c2.id], false)
     await waitFor(() => expect(statFigure('thẻ mới')).toHaveTextContent('1'))
@@ -197,5 +218,32 @@ describe('DeckDetailScreen DB -> UI study, SRS, maintenance & card edit reflecti
     expect(within(cardList).getByText('bulgogi')).toBeInTheDocument()
     expect(within(cardList).getByText('thịt nướng')).toBeInTheDocument()
     expect(within(cardList).queryByText('김치')).not.toBeInTheDocument()
+  })
+
+  it('hides and restores a card directly from the list with an undo toast and filters hidden cards', async () => {
+    const deck = await decks.create(OWNER, { firstName: 'Từ vựng', secondName: '', firstLanguageId: 1, secondLanguageId: 2, parentId: null })
+    await cards.create(OWNER, { deckId: deck.id, first: { text: '김치' }, second: { text: 'kim chi' } })
+    await cards.create(OWNER, { deckId: deck.id, first: { text: '국수' }, second: { text: 'mì sợi' } })
+
+    const { unmount } = await renderDetail(deck.id)
+    expect(await screen.findByRole('link', { name: 'Học 2 thẻ mới' })).toBeInTheDocument()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Ẩn thẻ: 국수' }))
+    await waitFor(() => expect(statFigure('thẻ mới')).toHaveTextContent('1'))
+    expect(screen.getByRole('link', { name: /국수/ })).toHaveAccessibleDescription('Đã ẩn')
+    expect(screen.getByRole('button', { name: 'Hiện lại thẻ: 국수' })).toHaveAttribute('aria-pressed', 'true')
+
+    const undo = await screen.findByRole('button', { name: 'Hoàn tác' })
+    await userEvent.click(undo)
+    await waitFor(() => expect(statFigure('thẻ mới')).toHaveTextContent('2'))
+    expect(screen.getByRole('link', { name: /국수/ })).toHaveAccessibleDescription('Mới')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Ẩn thẻ: 국수' }))
+    await waitFor(() => expect(statFigure('thẻ mới')).toHaveTextContent('1'))
+    unmount()
+
+    await renderDetail(deck.id, 'excluded')
+    expect(await screen.findByRole('link', { name: /국수/ })).toHaveAccessibleDescription('Đã ẩn')
+    expect(screen.queryByRole('link', { name: /김치/ })).not.toBeInTheDocument()
   })
 })

@@ -13,13 +13,13 @@ mỗi màn hình liệt kê route, vai trò, **state** (data / interaction / acc
 
 ## Tổng quan
 
-6 site · 35 đối tượng · 237 màn hình · 1348 state (access 37, connectivity 75, data 483, domain 204, interaction 549) · 923 hành động.
+6 site · 35 đối tượng · 237 màn hình · 1348 state (access 37, connectivity 75, data 483, domain 204, interaction 549) · 924 hành động.
 
 Loại màn hình: dialog 76, layout 3, popover 3, route 126, sheet 14, tab 4, toast 2, view 7, wizard 2.
 
 | Site | Đối tượng sử dụng | Vòng đời | Màn hình | State | Hành động |
 |---|---|---|---|---|---|
-| [SITE-CLIENT](#site-client) | Signed-in learners; teachers (any account that teaches a class or owns exams) see the extra "Teach" tab | EXISTING | 127 | 791 | 531 |
+| [SITE-CLIENT](#site-client) | Signed-in learners; teachers (any account that teaches a class or owns exams) see the extra "Teach" tab | EXISTING | 127 | 791 | 532 |
 | [SITE-ADMIN](#site-admin) | Accounts with app_metadata role admin / super_admin; editor sees content + exams only (admin-nav.ts) | EXISTING | 91 | 519 | 372 |
 | [SITE-PUBLIC](#site-public) | Anyone (signed out); the root redirect also routes signed-in users | EXISTING | 9 | 38 | 20 |
 | [SITE-NATIVE](#site-native) | Learners on the installed native app | EXISTING | 0 | 0 | 0 |
@@ -2006,16 +2006,17 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | ACT-C-DECK-DETAIL-SEARCH | Search in deck | secondary | filter | Top-bar field filters list in place |
 | ACT-C-DECK-DETAIL-MENU | Open ⋮ menu | secondary | — | SCR-C-DECK-MENU |
 | ACT-C-DECK-DETAIL-SORT | Sort cards | secondary | filter | Order changes |
-| ACT-C-DECK-DETAIL-FILTER-STAGE | Filter All/Due/New/Learned | secondary | filter | List filtered; count updated |
+| ACT-C-DECK-DETAIL-FILTER-STAGE | Filter All/Due/New/Learned/Excluded | secondary | filter | List filtered; count updated |
 | ACT-C-DECK-DETAIL-OPEN-CARD | Open card | secondary | navigation | /decks/$id/cards/$cardId |
 | ACT-C-DECK-DETAIL-SPEAK | Speak word | secondary | — | TTS plays |
-| ACT-C-DECK-DETAIL-EXCLUDE | Toggle exclude from review | secondary | — | Card excluded/included |
+| ACT-C-DECK-DETAIL-EXCLUDE | Toggle hide/show card from study modes | secondary | — | Card excluded/included with undo toast |
 | ACT-C-DECK-DETAIL-OPEN-SUB | Open sub-deck | secondary | navigation | /decks/$subId |
 | ACT-C-DECK-DETAIL-SUB-MENU | Open a sub-deck's ⋯ menu | secondary | — | Since 2026-12-12 each sub-deck tile has the same ⋯ menu as on the deck list (SCR-C-DECK-LIST-DETAIL): study step, copy, export, hide, relearn, reset, delete |
 | ACT-C-DECK-DETAIL-SUB-FILTER | Filter sub-decks All/Due/New/Learned | secondary | filter | Since 2026-12-12, from two sub-decks: the same state chips as the deck list (filter sheet on a phone), counted over the sub-decks; a filter with none says so |
 | ACT-C-DECK-DETAIL-SUB-SORT | Sort sub-decks | secondary | filter | Since 2026-12-12, from two sub-decks: the same order menu as the deck list, sharing its saved order (deck.list.sort) |
 | ACT-C-DECK-DETAIL-BULK-MOVE | Move selected cards | secondary | — | SCR-C-CARD-TRANSFER (move) |
 | ACT-C-DECK-DETAIL-BULK-COPY | Copy selected cards | secondary | — | SCR-C-CARD-TRANSFER (copy) |
+| ACT-C-DECK-DETAIL-BULK-EXCLUDE | Hide or show selected cards | secondary | — | Selected cards excluded/included from study modes |
 | ACT-C-DECK-DETAIL-BULK-RELEARN | Relearn selected | secondary | destructive | Confirm then reset to new |
 | ACT-C-DECK-DETAIL-BULK-DELETE | Delete selected | secondary | destructive | Confirm then removed |
 | ACT-C-DECK-DETAIL-TAB | Switch tab "Bộ con" / "Thẻ" | secondary | navigation | SCR-C-DECK-TREE-CARDS or the sub-deck list; the tab stays in the URL |

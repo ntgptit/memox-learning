@@ -3,8 +3,8 @@ import { differenceInCalendarDays } from 'date-fns/differenceInCalendarDays'
 import type { LearningStage } from '@/shared/lib/learning-stage'
 import { SRS_LEARNED_POSITION, SRS_NEW_POSITION, isDue, isLateLearningPosition, type SrsBoxPosition } from '@/features/srs'
 
-export type DeckCardFilter = 'due' | 'new' | 'learned'
-export const DECK_CARD_FILTERS: readonly DeckCardFilter[] = ['due', 'new', 'learned']
+export type DeckCardFilter = 'due' | 'new' | 'learned' | 'excluded'
+export const DECK_CARD_FILTERS: readonly DeckCardFilter[] = ['due', 'new', 'learned', 'excluded']
 
 export type DeckCardSort = 'original' | 'newest' | 'alphabetical' | 'study'
 export const DECK_CARD_SORTS: readonly DeckCardSort[] = ['original', 'newest', 'alphabetical', 'study']
@@ -41,6 +41,7 @@ export function isDeckCardDue(card: ListedCard, now: Date): boolean {
 }
 
 export function deckCardMatchesFilter(card: ListedCard, filter: DeckCardFilter, now: Date): boolean {
+  if (filter === 'excluded') return card.isExcluded
   if (filter === 'due') return isDeckCardDue(card, now)
   const group = deckCardGroup(card)
   return filter === 'new' ? group === 'new' : group === 'learned'
