@@ -77,7 +77,7 @@ async function auditOneTarget(browser, grid, { book, unit, baseUrl, widths, mode
       page.on('pageerror', (e) => errors.push(e.message))
 
       await page.goto(`${baseUrl}/dev/ebook-lab`, { waitUntil: 'networkidle' })
-      await page.setInputFiles('input[data-ebook-lab-file-input]', files)
+      await page.setInputFiles('#ebook-lab-file-input', files)
       await page.waitForFunction(
         (ids) => ids.every((id) => document.querySelector(`[data-page-id="${id}"]`)),
         pageIds,
