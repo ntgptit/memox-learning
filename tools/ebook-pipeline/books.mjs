@@ -42,7 +42,7 @@ function realOrResolved(targetPath) {
 function isSubPath(child, parent) {
   const norm = (p) => (process.platform === 'win32' ? p.toLowerCase() : p)
   const rel = path.relative(norm(parent), norm(child))
-  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel))
+  return rel === '' || (rel !== '..' && !rel.startsWith(`..${path.sep}`) && !rel.startsWith('../') && !path.isAbsolute(rel))
 }
 
 export function assertOutsideRepo(targetPath, label = 'path', repo = resolveRepo()) {
@@ -353,9 +353,67 @@ export function parseEnv(filePath) {
     const line = raw.trim()
     if (!line || line.startsWith('#')) continue
     const eq = line.indexOf('=')
-    if (eq > 0) out[line.slice(0, eq).trim()] = line.slice(eq + 1).trim()
+    if (eq > 0) {
+      let val = line.slice(eq + 1).trim()
+      if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+        val = val.slice(1, -1)
+      }
+      out[line.slice(0, eq).trim()] = val
+    }
   }
   return out
+}
+
+// Strict bidirectional + ownership audio track parity check shared by deploy-chapter.mjs and compare-deploy-payload.mjs (B22).
+// Single-chapter tracks MUST be owned by chapterId (never null); only tracks explicitly shared across multiple units allow null.
+export function verifyAudioTrackParity(requestedTracks, dbTracks, chapterId, book = null) {
+  const sharedTrackKeys = new Set()
+  if (book?.units && typeof book.units === 'object') {
+    const claimCount = new Map()
+    for (const spec of Object.values(book.units)) {
+      const seenInUnit = new Set()
+      for (const r of spec?.tracks ?? []) {
+        for (let t = r.from; t <= r.to; t++) seenInUnit.add(`cd${r.cd}-track-${pad2(t)}`)
+      }
+      for (const tk of seenInUnit) claimCount.set(tk, (claimCount.get(tk) ?? 0) + 1)
+    }
+    for (const [tk, count] of claimCount.entries()) {
+      if (count > 1) sharedTrackKeys.add(tk)
+    }
+  } else if (book?.trackMapPath && fs.existsSync(book.trackMapPath)) {
+    const tm = readJsonIfExists(book.trackMapPath, null)
+    for (const t of tm?.tracks ?? []) {
+      if (t?.trackKey && (t.chapter === null || t.shared === true)) sharedTrackKeys.add(t.trackKey)
+    }
+  }
+
+  const requested = Array.isArray(requestedTracks) ? requestedTracks : []
+  const requestedKeySet = new Set(requested.map((t) => t.trackKey))
+  const dbByKey = new Map((dbTracks ?? []).map((t) => [t.track_key, t]))
+  const mismatches = []
+
+  for (const t of requested) {
+    const row = dbByKey.get(t.trackKey)
+    if (!row) {
+      mismatches.push(`missing:${t.trackKey}`)
+      continue
+    }
+    if (row.label !== t.label) {
+      mismatches.push(`label:${t.trackKey}(${t.label}!=${row.label})`)
+    }
+    const isShared = sharedTrackKeys.has(t.trackKey)
+    const ownerOk = isShared ? row.chapter_id === null || row.chapter_id === chapterId : row.chapter_id === chapterId
+    if (!ownerOk) {
+      mismatches.push(`owner:${t.trackKey}(expected=${isShared ? `null|${chapterId}` : chapterId},actual=${row.chapter_id})`)
+    }
+  }
+
+  for (const row of dbTracks ?? []) {
+    if (row.chapter_id === chapterId && !requestedKeySet.has(row.track_key)) {
+      mismatches.push(`extra-db-chapter-track:${row.track_key}`)
+    }
+  }
+  return mismatches
 }
 
 export function extractSupabaseProjectRef(supabaseUrl) {
@@ -387,7 +445,7 @@ export function resolveBackendProfile(book = null) {
       `Backend project mismatch: ${envFile} targets "${actualRef}" (${pubEnv.VITE_SUPABASE_URL}), but expected "${expectedRef}" (EBOOK_TARGET_PROJECT / books.json supabaseProjectRef). Refusing to continue.`,
     )
   }
-  return { repo, envFile, pubEnv, projectRef: actualRef }
+  return { repo, envFile, pubEnv, projectRef: actualRef, expectedRef }
 }
 
 export function repoRequire() {
@@ -402,9 +460,9 @@ export function repoRequire() {
 export async function adminClient({ book = null, requireExplicitTarget = false } = {}) {
   const { repo, require } = repoRequire()
   const profile = resolveBackendProfile(book)
-  if (requireExplicitTarget && !(process.env.EBOOK_TARGET_PROJECT || book?.supabaseProjectRef || DEFAULTS.supabaseProjectRef)) {
+  if (requireExplicitTarget && !profile.expectedRef) {
     throw new Error(
-      `Write protection: set EBOOK_TARGET_PROJECT=<supabase-project-ref> (or defaults.supabaseProjectRef in books.json) matching "${profile.projectRef}" before running mutating DB/R2 commands.`,
+      `Write protection: set non-blank EBOOK_TARGET_PROJECT=<supabase-project-ref> (or defaults.supabaseProjectRef in books.json) matching "${profile.projectRef}" before running mutating DB/R2 commands.`,
     )
   }
   const { createClient } = require('@supabase/supabase-js')
@@ -472,6 +530,16 @@ export function parseArgs(argv, { multi = [], known = null, boolean = [] } = {})
     else args[key] = val
   }
   return args
+}
+
+export function parseStrictPositiveInt(raw, label, { min = 1, max = Number.MAX_SAFE_INTEGER } = {}) {
+  const s = String(raw ?? '').trim()
+  if (!/^\d+$/.test(s)) throw new Error(`${label}: "${raw}" is not a valid integer (${min}..${max})`)
+  const n = Number.parseInt(s, 10)
+  if (!Number.isSafeInteger(n) || n < min || n > max) {
+    throw new Error(`${label}: ${n} out of range (${min}..${max})`)
+  }
+  return n
 }
 
 export function bookFromArgs(args) {

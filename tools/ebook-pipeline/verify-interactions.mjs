@@ -1,6 +1,6 @@
 // Interaction check of one published chapter (Gate 5B): offline audio fallback & anti-spoiler lock,
-// cue bounds (two-sided), graded/open/ungraded/order/table/write/set verification against exact DB rows,
-// clean baseline enforcement, and guaranteed scoped cleanup in finally.
+// cue bounds (two-sided + short-clip event capture), graded/open/ungraded/order/table/write/set verification
+// against exact DB rows, clean baseline enforcement, and scoped cleanup of only tested answers in finally.
 // Usage: node tools/ebook-pipeline/verify-interactions.mjs --book N --chapters N [--base-url URL] [--out-dir DIR] [--allow-missing cdX-track-NN[,...]]
 import fs from 'node:fs'
 import path from 'node:path'
@@ -18,7 +18,7 @@ import {
   unitTag as tagOf,
 } from './books.mjs'
 import { launch, login, waitForPlaying } from './browser.mjs'
-import { progressState, resetChapterAnswers, resetProgress } from './reset-progress.mjs'
+import { answerKey, progressState, resetChapterAnswers, resetProgress } from './reset-progress.mjs'
 import { buildExpectedInventory, resolveButtonCue, sampleText } from './interaction-cues.mjs'
 
 const OFFLINE_TOAST_TEXTS = [
@@ -74,7 +74,7 @@ runMain(async () => {
   const durByKey = Object.fromEntries(readTrackMap(book).tracks.map((t) => [t.trackKey, t.dur_ms]))
   const inventory = buildExpectedInventory(doc)
 
-  // Clean-baseline guard: refuse to mutate a dirty account (never wipe a real learner's preexisting answers).
+  // Clean-baseline guard (includes shared book resume pointer check — B33).
   const baseline = await progressState(sb, user.id, bookRow.id, { chapterId: chapter.id })
   if (!baseline.ok) {
     throw new Error(
@@ -97,7 +97,8 @@ runMain(async () => {
     audioLeftOut: [],
     failures: [],
   }
-
+  // Track exact (blockId, itemId, exerciseVersion) touched by THIS run so finally only tombstones our own test rows (B33).
+  const testedAnswerKeys = new Set()
   const cueKey = (c) => `${c.trackKey}:${c.startMs ?? ''}:${c.endMs ?? ''}:${c.transcriptFallback}`
 
   const { browser, context, page, pageErrors } = await launch(require, { audio: true })
@@ -123,11 +124,11 @@ runMain(async () => {
         }))
         const idx = meta.hostBlockId ? (blockSeenCount.get(meta.hostBlockId) ?? 0) : 0
         if (meta.hostBlockId) blockSeenCount.set(meta.hostBlockId, idx + 1)
+        // R6: do NOT pass DOM replayOfAttr into resolver — expectation comes solely from the document!
         const info = resolveButtonCue({
           blocks: inventory.blocks,
           cueEntries: inventory.cueEntries,
           hostBlockId: meta.hostBlockId,
-          replayOfAttr: meta.replayOfAttr,
           cueIndexInBlock: idx,
           label: meta.label,
         })
@@ -160,7 +161,7 @@ runMain(async () => {
     await context.setOffline(true)
     let lastOfflineCue = null
     for (const { btn, meta, info } of offlineButtons) {
-      const { cue, replayOf, lockedBeforeCheck } = info
+      const { cue, expectedReplayOf, lockedBeforeCheck } = info
       if (cue && allowMissingKeys.has(cue.trackKey)) {
         if (!report.audioLeftOut.includes(cue.trackKey)) report.audioLeftOut.push(cue.trackKey)
         continue
@@ -187,7 +188,7 @@ runMain(async () => {
       const status = (await btn.getAttribute('data-audio-status')) ?? 'idle'
       const domReplayOf = meta.replayOfAttr
       const sharedFallback =
-        replayOf !== undefined &&
+        expectedReplayOf !== undefined &&
         cue !== null &&
         lastOfflineCue !== null &&
         (lastOfflineCue.cueId ?? cueKey(lastOfflineCue)) === (cue.cueId ?? cueKey(cue))
@@ -198,7 +199,7 @@ runMain(async () => {
       const row = {
         blockId: meta.hostBlockId,
         label: meta.label,
-        ...(replayOf === undefined ? {} : { replayOf, domReplayOf, sharedFallback }),
+        ...(expectedReplayOf === undefined && domReplayOf === null ? {} : { expectedReplayOf: expectedReplayOf ?? null, domReplayOf, sharedFallback }),
         trackKey: cue?.trackKey ?? null,
         lockedBeforeCheck,
         status,
@@ -211,7 +212,7 @@ runMain(async () => {
       lastOfflineCue = cue
 
       if (!cue) report.failures.push({ check: 'unresolved-cue', ...row })
-      if ((replayOf ?? null) !== domReplayOf) report.failures.push({ check: 'replay-target', ...row })
+      if ((expectedReplayOf ?? null) !== domReplayOf) report.failures.push({ check: 'replay-target', ...row })
       if (status === 'playing') {
         await btn.click()
         report.failures.push({ check: 'offline-played', ...row })
@@ -231,11 +232,11 @@ runMain(async () => {
     await page.screenshot({ path: path.join(shotDir, `${shortTag}-offline.png`), fullPage: false })
     await context.setOffline(false)
 
-    // --- 2. Online audio playback & two-sided cue bounds ---
+    // --- 2. Online audio playback & two-sided cue bounds (handles short <250ms clips via __ebAudio events — B31) ---
     await openChapter()
     const onlineButtons = await resolveDomAudioButtons()
     for (const { btn, meta, info } of onlineButtons) {
-      const { cue, replayOf } = info
+      const { cue, expectedReplayOf } = info
       if (cue && allowMissingKeys.has(cue.trackKey)) {
         if (!report.audioLeftOut.includes(cue.trackKey)) report.audioLeftOut.push(cue.trackKey)
         continue
@@ -243,47 +244,90 @@ runMain(async () => {
       await btn.scrollIntoViewIfNeeded()
       const before = await page.evaluate(() => window.__ebAudio.length)
       await btn.click()
-      const status = await waitForPlaying(page, btn)
+      // Poll until either UI shows playing/error OR __ebAudio records playback (catches sub-250ms clips cleanly!)
+      let status = (await btn.getAttribute('data-audio-status')) ?? 'idle'
+      let media = null
+      const maxSteps = Math.ceil(DEFAULTS.cueWaitMs / 100)
+      for (let i = 0; i < maxSteps; i++) {
+        media = await page.evaluate((idx) => {
+          if (window.__ebAudio.length <= idx) return null
+          const rec = window.__ebAudio[window.__ebAudio.length - 1]
+          return {
+            startAt: rec.startAt,
+            played: rec.played,
+            ended: rec.ended,
+            pausedAt: rec.pausedAt,
+            maxTime: rec.maxTime,
+            currentTime: rec.el.currentTime,
+            duration: rec.el.duration,
+            paused: rec.el.paused,
+          }
+        }, before)
+        status = (await btn.getAttribute('data-audio-status')) ?? 'idle'
+        if (status === 'playing' || status === 'error' || (media && (media.played || media.ended))) break
+        await page.waitForTimeout(100)
+      }
+
       const expectStart = cue?.startMs !== undefined ? cue.startMs / 1000 : 0
       const expectEnd = cue?.endMs !== undefined ? cue.endMs / 1000 : cue && durByKey[cue.trackKey] !== undefined ? durByKey[cue.trackKey] / 1000 : null
-      const segmentLen = expectEnd !== null ? Math.max(0.2, expectEnd - expectStart) : 5
-      await page.waitForTimeout(Math.min(1200, Math.max(250, Math.floor((segmentLen * 1000) / 3))))
-      const media = await page.evaluate((idx) => {
-        const rec = window.__ebAudio[window.__ebAudio.length - 1]
-        if (!rec || window.__ebAudio.length <= idx) return null
-        return { startAt: rec.startAt, currentTime: rec.el.currentTime, duration: rec.el.duration, paused: rec.el.paused }
-      }, before)
+      const segmentLen = expectEnd !== null ? Math.max(0.05, expectEnd - expectStart) : 5
+
+      if (media && !media.paused && !media.ended) {
+        await page.waitForTimeout(Math.min(1000, Math.max(150, Math.floor((segmentLen * 1000) / 3))))
+        media = await page.evaluate((idx) => {
+          const rec = window.__ebAudio[window.__ebAudio.length - 1]
+          if (!rec || window.__ebAudio.length <= idx) return null
+          return {
+            startAt: rec.startAt,
+            played: rec.played,
+            ended: rec.ended,
+            pausedAt: rec.pausedAt,
+            maxTime: rec.maxTime,
+            currentTime: rec.el.currentTime,
+            duration: rec.el.duration,
+            paused: rec.el.paused,
+          }
+        }, before)
+      }
+
       const row = {
         blockId: meta.hostBlockId,
         label: meta.label,
-        ...(replayOf === undefined ? {} : { replayOf }),
+        ...(expectedReplayOf === undefined ? {} : { expectedReplayOf }),
         trackKey: cue?.trackKey ?? null,
         status,
         media,
         expectStart,
         expectEnd,
       }
+      const playedObserved = status === 'playing' || Boolean(media?.played) || Boolean(media?.ended)
       const startOk =
         Boolean(cue) &&
-        status === 'playing' &&
+        playedObserved &&
         media !== null &&
         Math.abs(media.startAt - expectStart) < 0.5 &&
-        media.currentTime >= expectStart &&
+        media.maxTime >= expectStart &&
         (cue?.endMs !== undefined || (expectEnd !== null && Math.abs(media.duration - expectEnd) < 1))
+
       if (startOk && cue?.endMs !== undefined) {
         const endSec = cue.endMs / 1000
-        const lead = Math.min(1.5, Math.max(0.35, segmentLen / 2))
-        const seekTarget = Math.max(expectStart, endSec - lead)
-        const waitMs = Math.ceil((endSec - seekTarget + 1.5) * 1000)
-        const endCheck = await page.evaluate(
-          async ({ seekTo, wait }) => {
-            const rec = window.__ebAudio[window.__ebAudio.length - 1]
-            if (!rec.el.paused && rec.el.currentTime < seekTo) rec.el.currentTime = seekTo
-            await new Promise((r) => setTimeout(r, wait))
-            return { paused: rec.el.paused, currentTime: rec.el.currentTime }
-          },
-          { seekTo: seekTarget, wait: waitMs },
-        )
+        let endCheck
+        if (media.paused || media.ended) {
+          endCheck = { paused: true, currentTime: media.pausedAt ?? media.currentTime }
+        } else {
+          const lead = Math.min(1.5, Math.max(0.25, segmentLen / 2))
+          const seekTarget = Math.max(expectStart, endSec - lead)
+          const waitMs = Math.ceil((endSec - seekTarget + 1.5) * 1000)
+          endCheck = await page.evaluate(
+            async ({ seekTo, wait }) => {
+              const rec = window.__ebAudio[window.__ebAudio.length - 1]
+              if (!rec.el.paused && rec.el.currentTime < seekTo) rec.el.currentTime = seekTo
+              await new Promise((r) => setTimeout(r, wait))
+              return { paused: rec.el.paused, currentTime: rec.pausedAt ?? rec.el.currentTime }
+            },
+            { seekTo: seekTarget, wait: waitMs },
+          )
+        }
         row.endCheck = endCheck
         row.ok = endCheck.paused && endCheck.currentTime >= endSec - 0.6 && endCheck.currentTime <= endSec + 0.6
       } else {
@@ -291,10 +335,9 @@ runMain(async () => {
       }
       report.cues.push(row)
       if (!row.ok) report.failures.push({ check: 'cue', ...row })
-      // Re-read live audio button status before toggling stop so auto-stopped cues are never restarted!
       const liveStatus = (await btn.getAttribute('data-audio-status')) ?? 'idle'
       if (liveStatus === 'playing' || liveStatus === 'loading') await btn.click()
-      await page.waitForTimeout(300)
+      await page.waitForTimeout(250)
     }
 
     // --- 3. Exercise grading, persistence (exact item/version/checked) & reset ---
@@ -310,13 +353,14 @@ runMain(async () => {
       return data ?? []
     }
     const waitForExactAnswer = async (blockId, itemId, expectedVersion, expectedChecked) => {
+      testedAnswerKeys.add(answerKey(blockId, itemId, expectedVersion))
       for (let i = 0; i < 24; i++) {
         const rows = await queryBlockAnswers(blockId)
         const match = rows.find(
           (r) =>
             r.item_id === itemId &&
             r.exercise_version === expectedVersion &&
-            (expectedChecked === null || r.is_checked === expectedChecked),
+            r.is_checked === expectedChecked,
         )
         if (match) return { found: true, count: rows.length, row: match }
         await page.waitForTimeout(400)
@@ -352,7 +396,7 @@ runMain(async () => {
     }
 
     const scopeOf = (block, part) => (part === undefined ? block : block.locator(`[data-exercise-part="${part}"]`))
-    const clickTargets = (scope) => scope.locator('button[aria-pressed]:not([data-audio-status])')
+    const clickTargets = (scope) => scope.locator('button[aria-pressed]:not([data-audio-status]):not([data-table-check])')
     const blankInputs = (scope) => scope.locator('input[data-ebook-blank]')
 
     const markTarget = async (loc) => {
@@ -433,13 +477,14 @@ runMain(async () => {
         open.push({ ...o, inputFound: (await input.count()) > 0 })
       }
       const ungraded = []
-      for (const u of plan.ungraded.slice(0, 1)) {
+      for (const u of plan.ungraded) {
         const scope = scopeOf(block, u.part)
         if (u.mode === 'table-check') {
-          const cb = scope.locator('button[role="checkbox"], input[type="checkbox"]').nth(u.checkIndex)
-          await cb.click()
-          await markTarget(cb)
-          const pressed = (await cb.getAttribute('aria-checked')) === 'true' || (await cb.isChecked().catch(() => false))
+          // B32: BookCheckToggle renders <button data-table-check="" aria-pressed={checked}>
+          const toggleBtn = scope.locator('button[data-table-check]').nth(u.checkIndex)
+          await toggleBtn.click()
+          await markTarget(toggleBtn)
+          const pressed = (await toggleBtn.getAttribute('aria-pressed')) === 'true'
           ungraded.push({ ...u, pressed })
         } else {
           const btn = clickTargets(scope).nth(u.click)
@@ -478,7 +523,9 @@ runMain(async () => {
       for (const u of ungraded) {
         u.checkEnabled = checkEnabled
         u.marks = await itemStates(block)
-        const persisted = await waitForExactAnswer(ex.blockId, u.itemId, ex.exerciseVersion, null)
+        // B32: exact boolean checked expectation (true if check ran, false otherwise — no wildcard null!)
+        const expectedChecked = Boolean(checkEnabled)
+        const persisted = await waitForExactAnswer(ex.blockId, u.itemId, ex.exerciseVersion, expectedChecked)
         u.persisted = persisted.found
         u.ok = u.pressed && persisted.found && !u.marks.some((m) => m === 'correct' || m === 'incorrect')
       }
@@ -527,6 +574,7 @@ runMain(async () => {
         kind: ex.kind,
         blockId: ex.blockId,
         itemId: itemPlan.itemId,
+        ...(itemPlan.part === undefined ? {} : { part: itemPlan.part }),
         mode: 'autosave',
         persisted: persisted.found,
         resetDone,
@@ -557,10 +605,11 @@ runMain(async () => {
         report.grading.push({ kind, absent: 'not present in active published revision' })
         continue
       }
-      let done = false
+      let gradedDone = false
       let openDone = false
+      let autosaveDone = false
       for (const ex of expectedOfKind) {
-        if (done && openDone) break
+        if (gradedDone && openDone && autosaveDone) break
         if (ex.plan.unsupported.length > 0) {
           report.failures.push({ check: 'unsupported-exercise-plan', kind, blockId: ex.blockId, reasons: ex.plan.unsupported })
           continue
@@ -569,53 +618,56 @@ runMain(async () => {
         await block.scrollIntoViewIfNeeded().catch(() => {})
         const check = block.getByRole('button', { name: 'Kiểm tra', exact: true })
         const hasCheck = (await check.count()) > 0
-        const key = done ? null : ex.plan.graded
+        const gradedTargets = ex.plan.gradedParts?.length ? ex.plan.gradedParts : ex.plan.graded ? [ex.plan.graded] : []
 
-        if (key) {
+        if (!gradedDone && gradedTargets.length > 0) {
           if (!hasCheck) {
             report.failures.push({ check: 'missing-check-button', kind, blockId: ex.blockId })
           } else {
-            const tries = {}
-            for (const which of ['right', 'wrong']) {
-              await answer(block, key, which)
-              await check.first().click()
-              const persisted = await waitForExactAnswer(ex.blockId, key.itemId, ex.exerciseVersion, true)
-              await page.waitForTimeout(400)
-              const statuses = await itemStates(block)
-              if (which === 'right') await block.screenshot({ path: path.join(shotDir, `${shortTag}-grade-${kind}.png`) })
-              const resetDone = await resetBlock(block)
-              const after = await gradeStates(block)
-              const savedAfter = await waitForBlockCleared(ex.blockId)
-              tries[which] = {
-                itemId: key.itemId,
-                statuses,
-                persisted: persisted.found,
-                resetDone,
-                cleared: !after.some((st) => st === 'correct' || st === 'incorrect') && savedAfter === 0,
+            // B32: exercise EVERY graded part in an exercise-set (not just the first)!
+            for (const key of gradedTargets) {
+              const tries = {}
+              for (const which of ['right', 'wrong']) {
+                await answer(block, key, which)
+                await check.first().click()
+                const persisted = await waitForExactAnswer(ex.blockId, key.itemId, ex.exerciseVersion, true)
+                await page.waitForTimeout(400)
+                const statuses = await itemStates(block)
+                if (which === 'right') await block.screenshot({ path: path.join(shotDir, `${shortTag}-grade-${kind}.png`) })
+                const resetDone = await resetBlock(block)
+                const after = await gradeStates(block)
+                const savedAfter = await waitForBlockCleared(ex.blockId)
+                tries[which] = {
+                  itemId: key.itemId,
+                  statuses,
+                  persisted: persisted.found,
+                  resetDone,
+                  cleared: !after.some((st) => st === 'correct' || st === 'incorrect') && savedAfter === 0,
+                }
               }
+              const ok =
+                tries.right.statuses.includes('correct') &&
+                tries.wrong.statuses.includes('incorrect') &&
+                tries.right.persisted &&
+                tries.wrong.persisted &&
+                tries.right.resetDone &&
+                tries.wrong.resetDone &&
+                tries.right.cleared &&
+                tries.wrong.cleared
+              const row = {
+                kind,
+                blockId: ex.blockId,
+                mode: 'check',
+                key: key.mode,
+                itemId: key.itemId,
+                ...(key.part === undefined ? {} : { part: key.part }),
+                tries,
+                ok,
+              }
+              report.grading.push(row)
+              if (!ok) report.failures.push({ check: 'grade', ...row })
             }
-            const ok =
-              tries.right.statuses.includes('correct') &&
-              tries.wrong.statuses.includes('incorrect') &&
-              tries.right.persisted &&
-              tries.wrong.persisted &&
-              tries.right.resetDone &&
-              tries.wrong.resetDone &&
-              tries.right.cleared &&
-              tries.wrong.cleared
-            const row = {
-              kind,
-              blockId: ex.blockId,
-              mode: 'check',
-              key: key.mode,
-              itemId: key.itemId,
-              ...(key.part === undefined ? {} : { part: key.part }),
-              tries,
-              ok,
-            }
-            report.grading.push(row)
-            if (!ok) report.failures.push({ check: 'grade', ...row })
-            done = true
+            gradedDone = true
           }
         }
         if (!openDone && (ex.plan.open.length > 0 || ex.plan.ungraded.length > 0)) {
@@ -625,12 +677,15 @@ runMain(async () => {
           }
           openDone = true
         }
-        if (!done && ex.plan.autosave.length > 0) {
-          await autosaveCheck(block, ex, ex.plan.autosave[0])
-          done = true
+        // B32: run autosave independently of gradedDone so mixed blocks (e.g. table/set with graded + open inputs) test BOTH!
+        if (!autosaveDone && ex.plan.autosave.length > 0) {
+          for (const autoItem of ex.plan.autosave) {
+            await autosaveCheck(block, ex, autoItem)
+          }
+          autosaveDone = true
         }
       }
-      if (!done && !openDone) {
+      if (!gradedDone && !openDone && !autosaveDone) {
         report.grading.push({ kind, skipped: 'no supported answer plan executed' })
         report.failures.push({ check: 'grade-incomplete-coverage', kind })
       }
@@ -639,7 +694,8 @@ runMain(async () => {
     runError = err
   } finally {
     await browser.close().catch(() => {})
-    const ansCleanup = await resetChapterAnswers(sb, user.id, bookRow.id, chapter.id)
+    // B33: tombstone ONLY answers touched by this run, never wiping unrelated concurrent rows.
+    const ansCleanup = await resetChapterAnswers(sb, user.id, bookRow.id, chapter.id, { onlyKeys: testedAnswerKeys })
     const progCleanup = await resetProgress(sb, user.id, bookRow.id, { chapterId: chapter.id })
     const afterState = await progressState(sb, user.id, bookRow.id, { chapterId: chapter.id })
     report.cleanup = { ansCleanup, progCleanup, afterState }

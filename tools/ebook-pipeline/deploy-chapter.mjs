@@ -1,19 +1,21 @@
 // Deploy one chapter of Book N: validate candidate strictly (Zod + migrator + custom blocks +
-// semantic diff + retired IDs + multi-language preservation + audio manifest), upload/publish
-// referenced art with unified locked sha256 cache, save draft, and atomically publish revision.
+// semantic diff + retired IDs + multi-language preservation + strict C1 audio manifest + full
+// preflight media resolution) BEFORE any DB/R2 write; upload/publish referenced art with unified
+// locked sha256 cache; save draft & atomically publish revision; verify full live DB readback.
 // Usage:
 //   node tools/ebook-pipeline/deploy-chapter.mjs --book N --unit unit-XX
 //       [--chapter-number N --allow-chapter-override] [--title "..."] [--page-range "A–B"]
 //       [--art-dir DIR ...] [--min-template-version V] [--expected-revision UUID|null]
-//       [--force-reupload] [--publish-book] [--allow-drop-languages] [--trust-legacy-cache]
-//       [--dry-run [--out FILE]]
+//       [--force-reupload] [--publish-book [--allow-partial-book]] [--allow-drop-languages]
+//       [--trust-legacy-cache] [--dry-run [--out FILE]]
+//   node tools/ebook-pipeline/deploy-chapter.mjs --book N --publish-book [--allow-partial-book] [--dry-run]
 //   node tools/ebook-pipeline/deploy-chapter.mjs --book N --upload-only --art-dir DIR [--dry-run]
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { isDeepStrictEqual } from 'node:util'
 import {
-  BOOK_NUMBERS,
   DEFAULTS,
   TRACK_KEY_RE,
   adminClient,
@@ -25,15 +27,20 @@ import {
   loadAssetMaps,
   need,
   parseArgs,
+  parseStrictPositiveInt,
   readJson,
   readJsonIfExists,
   resolveRepo,
   runMain,
   slotOwnerBook,
+  verifyAudioTrackParity,
   withFileLock,
   writeJsonAtomic,
 } from './books.mjs'
 import { loadKitSchema, remapDocumentMedia, validateStrictDocument } from './strict-schema-guard.mjs'
+import { collectCueEntries } from './interaction-cues.mjs'
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 function canonicalValue(value) {
   if (Array.isArray(value)) return value.map(canonicalValue)
@@ -120,27 +127,26 @@ async function runPool(items, concurrency, worker) {
   )
 }
 
-// Decide per file whether to upload or reuse using same-owner records (never pairing ID from owner A with hash from book B).
+function getCacheRecord(cache, bookNo, slotKey, projectRef = null) {
+  const rec = cache.records?.[bookNo]?.[slotKey]
+  if (rec && rec.assetId) {
+    if (projectRef && rec.projectRef && rec.projectRef !== projectRef) return null
+    return rec
+  }
+  const id = cache.maps?.[bookNo]?.[slotKey]
+  if (!id) return null
+  const sha = cache.hashes?.[bookNo]?.[slotKey] ?? null
+  return { assetId: id.toLowerCase(), sha256: sha, projectRef: null, published: null, legacy: true }
+}
+
+// Decide per local file whether to upload or reuse using same-owner records (never pairing ID from owner A with hash from book B).
 export function planAssets(book, files, cache, { forceReupload = false, projectRef = null, trustLegacyCache = false } = {}) {
-  const { maps = {}, hashes = {}, records = {} } = cache
   const index = buildHashIndex(cache, book.number)
   const plan = []
 
-  const getRecord = (bookNo, slotKey) => {
-    const rec = records[bookNo]?.[slotKey]
-    if (rec && rec.assetId) {
-      if (projectRef && rec.projectRef && rec.projectRef !== projectRef) return null
-      return rec
-    }
-    const id = maps[bookNo]?.[slotKey]
-    if (!id) return null
-    const sha = hashes[bookNo]?.[slotKey] ?? null
-    return { assetId: id.toLowerCase(), sha256: sha, projectRef: null, published: null, legacy: true }
-  }
-
   for (const f of files) {
     const owner = slotOwnerBook(f.slotKey) ?? book.number
-    const rec = getRecord(owner, f.slotKey) ?? (owner !== book.number ? getRecord(book.number, f.slotKey) : null)
+    const rec = getCacheRecord(cache, owner, f.slotKey, projectRef) ?? (owner !== book.number ? getCacheRecord(cache, book.number, f.slotKey, projectRef) : null)
     if (forceReupload) {
       plan.push({ ...f, action: 'upload', reason: 'force-reupload', needsPublish: true })
     } else if (rec && rec.sha256 === f.sha256) {
@@ -157,7 +163,35 @@ export function planAssets(book, files, cache, { forceReupload = false, projectR
   return plan
 }
 
-export function validateAudioManifestRows(audioTracksRaw) {
+// Resolve referenced slots that have no local WebP file in artDirs:
+// enforce same-owner cache verification, refuse unhashed legacy records unless --trust-legacy-cache,
+// and surface unpublished cached IDs so publish-batch publishes every required media asset (B15, B16).
+export function resolveReferencedCacheOnlySlots(book, referencedSlots, localSlotSet, cache, { projectRef = null, trustLegacyCache = false } = {}) {
+  const resolved = {}
+  const needPublish = []
+  for (const slot of referencedSlots ?? []) {
+    if (UUID_RE.test(slot) || localSlotSet.has(slot)) continue
+    const owner = slotOwnerBook(slot) ?? book.number
+    const rec = getCacheRecord(cache, owner, slot, projectRef) ?? (owner !== book.number ? getCacheRecord(cache, book.number, slot, projectRef) : null)
+    if (!rec) {
+      throw new Error(`Unresolved media slot "${slot}": no local WebP in art dirs and no verified cache record for project ${projectRef ?? 'current'}`)
+    }
+    if (rec.sha256 === null && !trustLegacyCache) {
+      throw new Error(
+        `Unverified legacy slot "${slot}" (owner book ${owner}): no local WebP and no recorded sha256; provide the WebP file or pass --trust-legacy-cache`,
+      )
+    }
+    resolved[slot] = rec.assetId.toLowerCase()
+    if (rec.published !== true) {
+      needPublish.push({ slotKey: slot, assetId: rec.assetId.toLowerCase(), sha256: rec.sha256 })
+    }
+  }
+  return { resolved, needPublish }
+}
+
+// Strict C1 audio manifest contract (B09): require exact explicit label (never invent missing label),
+// reject duplicate/invalid trackKeys, and enforce exact set equality against cues used in the document.
+export function validateAudioManifestRows(audioTracksRaw, usedTrackKeys = null) {
   const list = Array.isArray(audioTracksRaw) ? audioTracksRaw : Array.isArray(audioTracksRaw?.tracks) ? audioTracksRaw.tracks : null
   if (!list) throw new Error('audio-tracks.json must be an array or an object with a "tracks" array')
   const seen = new Set()
@@ -170,9 +204,22 @@ export function validateAudioManifestRows(audioTracksRaw) {
     if (seen.has(trackKey)) throw new Error(`audio-tracks.json[${i}]: duplicate trackKey "${trackKey}"`)
     seen.add(trackKey)
     const expectedLabel = `CD${m[1]} TRACK ${m[2]}`
-    const label = typeof t?.label === 'string' ? t.label.trim() : expectedLabel
-    if (label !== expectedLabel) throw new Error(`audio-tracks.json[${i}]: label "${label}", expected "${expectedLabel}"`)
-    normalized.push({ trackKey, label })
+    if (typeof t?.label !== 'string' || t.label.trim() !== expectedLabel) {
+      throw new Error(`audio-tracks.json[${i}]: label ${JSON.stringify(t?.label)}, expected "${expectedLabel}"`)
+    }
+    normalized.push({ trackKey, label: expectedLabel })
+  }
+  if (usedTrackKeys instanceof Set) {
+    for (const tk of seen) {
+      if (!usedTrackKeys.has(tk)) {
+        throw new Error(`AUDIO_MANIFEST_UNUSED_TRACK: "${tk}" declared in audio-tracks.json but unused by any cue in the document`)
+      }
+    }
+    for (const tk of usedTrackKeys) {
+      if (!seen.has(tk)) {
+        throw new Error(`AUDIO_MANIFEST_MISSING_TRACK: "${tk}" used by document cue(s) but absent from audio-tracks.json`)
+      }
+    }
   }
   return normalized
 }
@@ -197,6 +244,53 @@ async function publishAndVerifyMediaBatch(sb, ids, onPublished) {
   if (failed.length > 0) throw new Error(`publish-batch failed for ${failed.length} asset(s): ${JSON.stringify(failed)}`)
 }
 
+// Unified parent-book readiness & publish helper used by BOTH standalone --publish-book and combined --unit --publish-book (B12).
+async function publishParentBookIfReady(sb, book, existingBook, { allowPartialBook = false, dryRun = false } = {}) {
+  const { data: chs, error: chErr } = await sb
+    .from('ebook_chapters')
+    .select('chapter_number, status, published_revision_id')
+    .eq('ebook_id', existingBook.id)
+    .is('deleted_at', null)
+  if (chErr) throw chErr
+  const ready = (chs ?? []).filter((c) => c.status === 'published' && c.published_revision_id)
+  if (!allowPartialBook && ready.length < book.chapterCount) {
+    throw new Error(
+      `Refusing --publish-book: only ${ready.length}/${book.chapterCount} chapter(s) have a published revision (pass --allow-partial-book to override).`,
+    )
+  }
+  const { data: langs, error: lErr } = await sb
+    .from('ebook_translation_languages')
+    .select('language_id, status')
+    .eq('ebook_id', existingBook.id)
+  if (lErr) throw lErr
+  if (!(langs ?? []).some((l) => l.status === 'published')) {
+    throw new Error(`Refusing --publish-book: ${book.slug} has no published translation language`)
+  }
+  if (dryRun) {
+    console.log(`DRY RUN: would publish Book ${book.number} (${existingBook.id}) with ${ready.length}/${book.chapterCount} published chapters`)
+    return
+  }
+  if (existingBook.status === 'published') {
+    console.log(`Book ${book.number} (${existingBook.id}) is already published`)
+    return
+  }
+  const { error: pbErr } = await sb.rpc('fc_ebooks_upsert_book', {
+    p_id: existingBook.id,
+    p_series_id: existingBook.series_id,
+    p_slug: existingBook.slug,
+    p_title: existingBook.title,
+    p_level: existingBook.level,
+    p_template_key: existingBook.template_key,
+    p_fidelity_tier: existingBook.fidelity_tier,
+    p_source_language_id: existingBook.source_language_id,
+    p_cover_media_id: existingBook.cover_media_id,
+    p_access_mode: existingBook.access_mode,
+    p_status: 'published',
+  })
+  if (pbErr) throw pbErr
+  console.log(`Published Book ${book.number}: ${existingBook.id} (${ready.length}/${book.chapterCount} chapters ready)`)
+}
+
 function collectUnitTranslationFiles(unitDir, unit) {
   const re = new RegExp(`^${unit}\\.([a-z]{2,8})\\.translations\\.json$`, 'i')
   const out = {}
@@ -205,6 +299,22 @@ function collectUnitTranslationFiles(unitDir, unit) {
     if (m) out[m[1].toLowerCase()] = readJson(path.join(unitDir, entry))
   }
   return out
+}
+
+function remapAndVerifyParity(rawDoc, slotResolver, schema) {
+  const docCopy = structuredClone(rawDoc)
+  const mediaAssetIds = remapDocumentMedia(docCopy, slotResolver)
+  const postStrict = validateStrictDocument(docCopy, schema)
+  if (!postStrict.ok) {
+    throw new Error(`Remapped document fails strict schema:\n  ${postStrict.errors.slice(0, 10).join('\n  ')}`)
+  }
+  const kitIds = new Set(schema.extractMediaAssetIds(postStrict.data).map((x) => x.toLowerCase()))
+  const missingFromRemap = [...kitIds].filter((x) => !mediaAssetIds.includes(x))
+  const extraInRemap = mediaAssetIds.filter((x) => !kitIds.has(x))
+  if (missingFromRemap.length > 0 || extraInRemap.length > 0) {
+    throw new Error(`Media parity mismatch: missing=[${missingFromRemap.join(', ')}] extra=[${extraInRemap.join(', ')}]`)
+  }
+  return { doc: docCopy, mediaAssetIds }
 }
 
 async function main() {
@@ -231,6 +341,7 @@ async function main() {
   if (!uploadOnly && !publishBookOnly && !/^unit-\d{2}$/.test(unit ?? '')) {
     throw new Error('Usage: deploy-chapter.mjs --book N (--unit unit-XX | --publish-book | --upload-only --art-dir DIR) [--min-template-version V] [--expected-revision UUID|null] [--dry-run [--out FILE]]')
   }
+
   if (publishBookOnly) {
     const { sb, user, projectRef } = await adminClient({ book, requireExplicitTarget: !dryRun })
     console.log(`Signed in: ${user.id} role: ${user.app_metadata?.role} project: ${projectRef} (--publish-book${dryRun ? ' DRY RUN' : ''})`)
@@ -243,58 +354,17 @@ async function main() {
     if (bookErr) throw bookErr
     if (!existingBook) throw new Error(`${book.slug} not found on Supabase; run setup-book.mjs --book ${book.number} first`)
     if (existingBook.template_key !== book.templateKey) throw new Error(`${book.slug} template_key mismatch`)
-    const { data: chs, error: chErr } = await sb
-      .from('ebook_chapters')
-      .select('chapter_number, status, published_revision_id')
-      .eq('ebook_id', existingBook.id)
-      .is('deleted_at', null)
-    if (chErr) throw chErr
-    const ready = (chs ?? []).filter((c) => c.status === 'published' && c.published_revision_id)
-    if (!allowPartialBook && ready.length < book.chapterCount) {
-      throw new Error(`Refusing --publish-book: only ${ready.length}/${book.chapterCount} chapter(s) have a published revision (pass --allow-partial-book to override).`)
-    }
-    const { data: langs, error: lErr } = await sb
-      .from('ebook_translation_languages')
-      .select('language_id, status')
-      .eq('ebook_id', existingBook.id)
-    if (lErr) throw lErr
-    if (!(langs ?? []).some((l) => l.status === 'published')) {
-      throw new Error(`Refusing --publish-book: ${book.slug} has no published translation language`)
-    }
-    if (dryRun) {
-      console.log(`DRY RUN: would publish Book ${book.number} (${existingBook.id}) with ${ready.length}/${book.chapterCount} published chapters`)
-      return
-    }
-    if (existingBook.status === 'published') {
-      console.log(`Book ${book.number} (${existingBook.id}) is already published`)
-      return
-    }
-    const { error: pbErr } = await sb.rpc('fc_ebooks_upsert_book', {
-      p_id: existingBook.id,
-      p_series_id: existingBook.series_id,
-      p_slug: existingBook.slug,
-      p_title: existingBook.title,
-      p_level: existingBook.level,
-      p_template_key: existingBook.template_key,
-      p_fidelity_tier: existingBook.fidelity_tier,
-      p_source_language_id: existingBook.source_language_id,
-      p_cover_media_id: existingBook.cover_media_id,
-      p_access_mode: existingBook.access_mode,
-      p_status: 'published',
-    })
-    if (pbErr) throw pbErr
-    console.log(`Published Book ${book.number}: ${existingBook.id} (${ready.length}/${book.chapterCount} chapters ready)`)
+    await publishParentBookIfReady(sb, book, existingBook, { allowPartialBook, dryRun })
     return
   }
-  const unitChapter = unit ? Number.parseInt(unit.slice(5), 10) : null
-  const chapterNumber = args['chapter-number'] !== undefined ? Number.parseInt(args['chapter-number'], 10) : unitChapter
-  if (!uploadOnly) {
-    if (!Number.isInteger(chapterNumber) || chapterNumber < 1 || chapterNumber > book.chapterCount) {
-      throw new Error(`Invalid chapter number ${chapterNumber} (expected 1..${book.chapterCount})`)
-    }
-    if (chapterNumber !== unitChapter && !allowChapterOverride) {
-      throw new Error(`--chapter-number ${chapterNumber} differs from ${unit}; pass --allow-chapter-override if intentional`)
-    }
+
+  const unitChapter = unit ? parseStrictPositiveInt(unit.slice(5), '--unit', { min: 1, max: book.chapterCount }) : null
+  const chapterNumber =
+    args['chapter-number'] !== undefined
+      ? parseStrictPositiveInt(args['chapter-number'], '--chapter-number', { min: 1, max: book.chapterCount })
+      : unitChapter
+  if (!uploadOnly && chapterNumber !== unitChapter && !allowChapterOverride) {
+    throw new Error(`--chapter-number ${chapterNumber} differs from ${unit}; pass --allow-chapter-override if intentional`)
   }
   const title = args.title ?? (unit ? need(book, 'chapterTitles')[chapterNumber - 1] : null)
   const pageRange = args['page-range'] ?? (unit ? chapterPageRange(book, chapterNumber).label : null)
@@ -308,13 +378,13 @@ async function main() {
   if (!manifest) throw new Error(`Volume manifest not registered for templateKey "${book.templateKey}"`)
 
   const defaultMinTpl = book.minTemplateVersion ?? manifest.templateVersion
-  const minTemplateVersionNum = args['min-template-version'] !== undefined ? Number.parseInt(args['min-template-version'], 10) : Number(defaultMinTpl)
-  if (!Number.isInteger(minTemplateVersionNum) || minTemplateVersionNum < 1 || minTemplateVersionNum > manifest.templateVersion) {
-    throw new Error(`Invalid --min-template-version "${args['min-template-version'] ?? defaultMinTpl}": expected integer 1..${manifest.templateVersion}`)
-  }
+  const minTemplateVersionNum =
+    args['min-template-version'] !== undefined
+      ? parseStrictPositiveInt(args['min-template-version'], '--min-template-version', { min: 1, max: manifest.templateVersion })
+      : parseStrictPositiveInt(defaultMinTpl, 'minTemplateVersion', { min: 1, max: manifest.templateVersion })
   const minTemplateVersion = String(minTemplateVersionNum)
 
-  // --- PREFLIGHT: validate ALL local files BEFORE authenticating or mutating DB/R2 ---
+  // --- PHASE 1 PREFLIGHT (LOCAL): validate ALL local files BEFORE authenticating or mutating DB/R2 ---
   let unitDir = null
   let rawDoc = null
   let translationsByCode = null
@@ -331,10 +401,12 @@ async function main() {
     if (!preStrict.ok) {
       throw new Error(`${unit}.document.json fails strict validation before deploy:\n  ${preStrict.errors.slice(0, 15).join('\n  ')}`)
     }
-    audioTracks = validateAudioManifestRows(audioTracksRaw)
+    const usedTrackKeys = new Set(collectCueEntries(preStrict.data).map((e) => e.cue.trackKey))
+    audioTracks = validateAudioManifestRows(audioTracksRaw, usedTrackKeys)
     referencedSlots = new Set(schema.extractMediaAssetIds(preStrict.data))
   }
 
+  // --- PHASE 2 PREFLIGHT (READ-ONLY DB + ASSET RESOLUTION): ZERO WRITES YET ---
   const { sb, user, projectRef } = await adminClient({ book, requireExplicitTarget: !dryRun })
   console.log(`Signed in: ${user.id} role: ${user.app_metadata?.role} project: ${projectRef}${dryRun ? ' (DRY RUN: zero DB/R2/cache writes)' : ''}`)
 
@@ -378,7 +450,7 @@ async function main() {
     if (actualPrevRevId) {
       const { data: revRow, error: revErr } = await sb
         .from('ebook_chapter_revisions')
-        .select('id, document_json, content_hash')
+        .select('id, document_json, content_hash, media_asset_ids, schema_version, min_template_version, template_key')
         .eq('id', actualPrevRevId)
         .single()
       if (revErr) throw revErr
@@ -425,25 +497,6 @@ async function main() {
         `Refusing to drop previously published translation language(s): ${dropped.join(', ')}. Provide ${unit}.<lang>.translations.json or pass --allow-drop-languages.`,
       )
     }
-
-    // Studio semantic diff + historical retired ID check (B20)
-    if (prevRevision && typeof schema.diffExerciseSemantics === 'function') {
-      const violations = schema.diffExerciseSemantics(prevRevision.document_json, rawDoc, {
-        previousTranslationsByCode: prevTranslationsByCode,
-        nextTranslationsByCode: translationsByCode,
-      })
-      if (violations.length > 0) {
-        throw new Error(
-          `Exercise semantics changed without bumping exerciseVersion (${violations.length} violation(s)):\n  ${violations.slice(0, 10).map((v) => JSON.stringify(v)).join('\n  ')}`,
-        )
-      }
-    }
-    if (historicalDeletedIds.size > 0 && typeof schema.checkNoReusedDeletedIds === 'function') {
-      const reused = schema.checkNoReusedDeletedIds(rawDoc, historicalDeletedIds)
-      if (reused.length > 0) {
-        throw new Error(`Candidate reuses retired ID(s) from prior revisions: ${reused.slice(0, 10).join(', ')}`)
-      }
-    }
   }
 
   // Discover art files — in chapter deploy, filter to ONLY slots referenced by the validated document (B13)
@@ -463,48 +516,113 @@ async function main() {
   if (dupSlots.length > 0) throw new Error(`Slot found in more than one art dir: ${[...new Set(dupSlots)].join(', ')}`)
 
   const cache = loadAssetMaps(projectRef)
-  const combinedMap = {}
-  for (const n of [...BOOK_NUMBERS.filter((n) => n !== book.number), book.number]) Object.assign(combinedMap, cache.maps[n])
   const plan = planAssets(book, files, cache, { forceReupload, projectRef, trustLegacyCache })
+  const localSlotSet = new Set(files.map((f) => f.slotKey))
+  const cacheOnly = uploadOnly
+    ? { resolved: {}, needPublish: [] }
+    : resolveReferencedCacheOnlySlots(book, referencedSlots, localSlotSet, cache, { projectRef, trustLegacyCache })
+
   const toUpload = plan.filter((p) => p.action === 'upload')
   const reusedNeedPublish = plan.filter((p) => p.action === 'reuse' && p.needsPublish)
   console.log(
-    `Art: ${files.length} referenced file(s); upload ${toUpload.length}, reuse ${plan.length - toUpload.length} (re-publish needed: ${reusedNeedPublish.length})`,
+    `Art: ${files.length} local referenced file(s), ${Object.keys(cacheOnly.resolved).length} cached-only; upload ${toUpload.length}, reuse ${plan.length - toUpload.length} (re-publish needed: ${reusedNeedPublish.length + cacheOnly.needPublish.length})`,
   )
+
+  // Build verified preflight map (real UUIDs for reused/cached-only slots, provisional UUIDs for planned uploads)
+  const verifiedMap = { ...cacheOnly.resolved }
+  const preflightMap = { ...cacheOnly.resolved }
   for (const p of plan) {
-    if (p.action === 'reuse') combinedMap[p.slotKey] = p.assetId
-    else if (dryRun) combinedMap[p.slotKey] = provisionalUuid(p.sha256)
+    if (p.action === 'reuse') {
+      verifiedMap[p.slotKey] = p.assetId
+      preflightMap[p.slotKey] = p.assetId
+    } else {
+      preflightMap[p.slotKey] = provisionalUuid(p.sha256)
+    }
   }
 
-  const assetPlan = plan.map(({ slotKey, sha256, action, reason, assetId, needsPublish }) => ({
-    slotKey,
-    sha256,
-    action,
-    reason,
-    assetId: assetId ?? (dryRun ? provisionalUuid(sha256) : null),
-    provisional: dryRun && action === 'upload',
-    needsPublish,
-  }))
+  const assetPlan = [
+    ...plan.map(({ slotKey, sha256, action, reason, assetId, needsPublish }) => ({
+      slotKey,
+      sha256,
+      action,
+      reason,
+      assetId: assetId ?? (dryRun ? provisionalUuid(sha256) : null),
+      provisional: dryRun && action === 'upload',
+      needsPublish,
+    })),
+    ...Object.entries(cacheOnly.resolved).map(([slotKey, assetId]) => ({
+      slotKey,
+      sha256: null,
+      action: 'reuse',
+      reason: 'cached-only-verified',
+      assetId,
+      provisional: false,
+      needsPublish: cacheOnly.needPublish.some((x) => x.slotKey === slotKey),
+    })),
+  ]
 
-  // Dry-run path: zero DB/R2/cache writes, strict validation on remapped candidate (B14)
+  // Complete preflight remap, schema/parity, semantic diff (with resolved UUIDs & correct previous/next keys!),
+  // historical retired-ID check, and pending-publish pointer conflict check BEFORE ANY DB OR R2 MUTATION (B13, B18, B20, B21, R2, R3)!
+  let preflightResult = null
+  let preflightCandidateHash = null
+  const pendingPath = unitDir ? path.join(unitDir, 'deploy-pending.json') : null
+  const existingPending = pendingPath ? readJsonIfExists(pendingPath, null) : null
+  if (!uploadOnly) {
+    preflightResult = remapAndVerifyParity(rawDoc, (slot) => preflightMap[slot], schema)
+    preflightCandidateHash = computeCandidateHash({
+      schemaVersion: preflightResult.doc.schemaVersion ?? 1,
+      minTemplateVersion,
+      document: preflightResult.doc,
+      translations: draftTranslationsJson,
+      mediaAssetIds: preflightResult.mediaAssetIds,
+    })
+
+    // B21: refuse to silently mint a new retry key if deploy-pending.json exists for a different active pointer!
+    const currentActiveRevId = existingChapter?.published_revision_id ?? null
+    if (
+      !dryRun &&
+      existingPending &&
+      existingChapter &&
+      existingPending.chapterId === existingChapter.id &&
+      existingPending.expectedPubRevId !== currentActiveRevId &&
+      prevRevision?.content_hash !== preflightCandidateHash &&
+      args['expected-revision'] === undefined
+    ) {
+      throw new Error(
+        `Pending publish conflict (B21): deploy-pending.json recorded expectedPubRevId=${existingPending.expectedPubRevId}, ` +
+          `but active DB revision moved to ${currentActiveRevId} with a different content_hash. ` +
+          `Inspect the concurrent revision before retrying, then pass --expected-revision ${currentActiveRevId ?? 'null'} explicitly to confirm.`,
+      )
+    }
+
+    if (prevRevision && typeof schema.diffExerciseSemantics === 'function') {
+      const violations = schema.diffExerciseSemantics(prevRevision.document_json, preflightResult.doc, {
+        previous: prevTranslationsByCode,
+        next: translationsByCode,
+      })
+      if (violations.length > 0) {
+        throw new Error(
+          `Exercise semantics changed without bumping exerciseVersion (${violations.length} violation(s)):\n  ${violations.slice(0, 10).map((v) => JSON.stringify(v)).join('\n  ')}`,
+        )
+      }
+    }
+    if (historicalDeletedIds.size > 0 && typeof schema.checkNoReusedDeletedIds === 'function') {
+      // R2: checkNoReusedDeletedIds takes (historicalDeletedIds: Set, nextDoc: Document)
+      const reused = schema.checkNoReusedDeletedIds(historicalDeletedIds, preflightResult.doc)
+      if (reused.length > 0) {
+        throw new Error(`Candidate reuses retired ID(s) from prior revisions: ${reused.slice(0, 10).join(', ')}`)
+      }
+    }
+  }
+
+  // Dry-run path: zero DB/R2/cache writes (B14)
   if (dryRun) {
     if (uploadOnly) {
       writeJsonAtomic(outPath, { mode: 'dry-run', projectRef, book: book.number, uploadOnly: true, artDirs, assetPlan })
       console.log(`DRY RUN (upload-only) written: ${outPath}`)
       return
     }
-    const docCopy = structuredClone(rawDoc)
-    const mediaAssetIds = remapDocumentMedia(docCopy, (slot) => combinedMap[slot])
-    const postStrict = validateStrictDocument(docCopy, schema)
-    if (!postStrict.ok) {
-      throw new Error(`Remapped dry-run document fails strict schema:\n  ${postStrict.errors.slice(0, 10).join('\n  ')}`)
-    }
-    const kitIds = new Set(schema.extractMediaAssetIds(postStrict.data).map((x) => x.toLowerCase()))
-    const missingFromRemap = [...kitIds].filter((x) => !mediaAssetIds.includes(x))
-    const extraInRemap = mediaAssetIds.filter((x) => !kitIds.has(x))
-    if (missingFromRemap.length || extraInRemap.length) {
-      throw new Error(`Media parity mismatch: missing=[${missingFromRemap.join(', ')}] extra=[${extraInRemap.join(', ')}]`)
-    }
+    const { doc: docCopy, mediaAssetIds } = preflightResult
     const provisionalMedia = toUpload.length > 0
     const schemaVersion = docCopy.schemaVersion ?? 1
     const candidateHash = computeCandidateHash({ schemaVersion, minTemplateVersion, document: docCopy, translations: draftTranslationsJson, mediaAssetIds })
@@ -530,9 +648,20 @@ async function main() {
     return
   }
 
-  // --- MUTATING PATH: only reached after all preflight checks passed ---
+  // --- PHASE 3 MUTATING PATH: only reached after ALL preflight checks passed cleanly ---
   let chapterId = existingChapter?.id ?? null
-  if (!uploadOnly) {
+  const chapterMetaUnchanged =
+    Boolean(existingChapter) &&
+    existingChapter.title === title &&
+    existingChapter.page_label_range === pageRange
+  const alreadyAppliedBeforeMutate =
+    !uploadOnly &&
+    toUpload.length === 0 &&
+    Boolean(prevRevision) &&
+    prevRevision.content_hash === preflightCandidateHash &&
+    chapterMetaUnchanged
+
+  if (!uploadOnly && !alreadyAppliedBeforeMutate) {
     const { data: upsertedChId, error: chErr } = await sb.rpc('fc_ebooks_upsert_chapter', {
       p_id: chapterId,
       p_ebook_id: ebookId,
@@ -546,7 +675,6 @@ async function main() {
     console.log(`Book ${book.number} Chapter ${chapterNumber} (${title}) ID:`, chapterId, 'prev rev:', existingChapter?.published_revision_id ?? null)
   }
 
-  // Locked atomic cache updater (B15 + B16)
   const lockPath = `${book.assetCachePath}.lock`
   const updateCacheRecord = (slotKey, patch) => {
     withFileLock(lockPath, () => {
@@ -563,25 +691,34 @@ async function main() {
       entityType: chapterId ? 'ebook_chapter' : 'ebook',
       entityId: chapterId ?? ebookId,
     })
-    combinedMap[item.slotKey] = assetId
+    verifiedMap[item.slotKey] = assetId
     newlyUploadedIds.push(assetId)
     updateCacheRecord(item.slotKey, { assetId, sha256: item.sha256, published: false })
     console.log(`  uploaded ${item.slotKey} -> ${assetId}`)
   })
 
-  // Publish ALL newly uploaded AND any reused asset whose cache record is not confirmed published (B15)
+  // Publish ALL newly uploaded AND any reused/cached-only asset whose record is not confirmed published (B15)
   const idToSlots = new Map()
-  for (const p of plan) {
-    const id = combinedMap[p.slotKey]
-    if (!id) continue
-    if (!idToSlots.has(id)) idToSlots.set(id, [])
-    idToSlots.get(id).push({ slotKey: p.slotKey, sha256: p.sha256 })
+  const addIdSlot = (id, entry) => {
+    if (!id) return
+    const key = id.toLowerCase()
+    if (!idToSlots.has(key)) idToSlots.set(key, [])
+    idToSlots.get(key).push(entry)
   }
-  const toPublish = [...new Set([...newlyUploadedIds, ...reusedNeedPublish.map((p) => p.assetId)])]
+  for (const p of plan) addIdSlot(verifiedMap[p.slotKey], { slotKey: p.slotKey, sha256: p.sha256 })
+  for (const c of cacheOnly.needPublish) addIdSlot(c.assetId, { slotKey: c.slotKey, sha256: c.sha256 })
+
+  const toPublish = [
+    ...new Set([
+      ...newlyUploadedIds,
+      ...reusedNeedPublish.map((p) => p.assetId),
+      ...cacheOnly.needPublish.map((c) => c.assetId),
+    ]),
+  ]
   if (toPublish.length > 0) {
     await publishAndVerifyMediaBatch(sb, toPublish, (publishedId) => {
       for (const entry of idToSlots.get(publishedId) ?? []) {
-        updateCacheRecord(entry.slotKey, { assetId: publishedId, sha256: entry.sha256, published: true })
+        updateCacheRecord(entry.slotKey, { assetId: publishedId, ...(entry.sha256 ? { sha256: entry.sha256 } : {}), published: true })
       }
     })
   }
@@ -591,80 +728,61 @@ async function main() {
     return
   }
 
-  const doc = structuredClone(rawDoc)
-  const mediaAssetIds = remapDocumentMedia(doc, (slot) => combinedMap[slot])
-  const postStrict = validateStrictDocument(doc, schema)
-  if (!postStrict.ok) {
-    throw new Error(`${unit}.document.json fails strict schema after media remap:\n  ${postStrict.errors.slice(0, 10).join('\n  ')}`)
-  }
-  const kitIds = new Set(schema.extractMediaAssetIds(postStrict.data).map((x) => x.toLowerCase()))
-  const missingFromRemap = [...kitIds].filter((x) => !mediaAssetIds.includes(x))
-  const extraInRemap = mediaAssetIds.filter((x) => !kitIds.has(x))
-  if (missingFromRemap.length > 0 || extraInRemap.length > 0) {
-    throw new Error(`Media parity mismatch: missing=[${missingFromRemap.join(', ')}] extra=[${extraInRemap.join(', ')}]`)
-  }
-
+  const { doc, mediaAssetIds } = remapAndVerifyParity(rawDoc, (slot) => verifiedMap[slot], schema)
   const schemaVersion = doc.schemaVersion ?? 1
   const candidateHash = computeCandidateHash({ schemaVersion, minTemplateVersion, document: doc, translations: draftTranslationsJson, mediaAssetIds })
   const expectedPubRevId = existingChapter?.published_revision_id ?? null
 
-  // Retry recovery after a lost publish response (B21)
-  const pendingPath = path.join(unitDir, 'deploy-pending.json')
+  let revisionId = null
+  let skippedDuplicatePublish = false
+
+  // B21: if active published revision already matches candidateHash (e.g. rerun after lost response), skip draft/publish RPCs completely!
   if (prevRevision && prevRevision.content_hash === candidateHash) {
-    console.log(`Active published revision ${prevRevision.id} already matches candidateHash ${candidateHash.slice(0, 16)}...; skipping duplicate publish.`)
-  }
-  const pending = readJsonIfExists(pendingPath, null)
-  const idempotencyKey =
-    pending && pending.chapterId === chapterId && pending.expectedPubRevId === expectedPubRevId && pending.candidateHash === candidateHash
-      ? pending.idempotencyKey
-      : `publish:${chapterId}:${expectedPubRevId ?? 'initial'}:${candidateHash}`
+    console.log(`Active published revision ${prevRevision.id} already matches candidateHash ${candidateHash.slice(0, 16)}...; skipping duplicate draft/publish.`)
+    revisionId = prevRevision.id
+    skippedDuplicatePublish = true
+    if (fs.existsSync(pendingPath)) fs.unlinkSync(pendingPath)
+  } else {
+    const pending = readJsonIfExists(pendingPath, null)
+    const idempotencyKey =
+      pending && pending.chapterId === chapterId && pending.expectedPubRevId === expectedPubRevId && pending.candidateHash === candidateHash
+        ? pending.idempotencyKey
+        : `publish:${chapterId}:${expectedPubRevId ?? 'initial'}:${candidateHash}`
 
-  writeJsonAtomic(pendingPath, { projectRef, chapterId, expectedPubRevId, candidateHash, idempotencyKey, startedAt: new Date().toISOString() })
-  writeJsonAtomic(path.join(unitDir, `${unit}.live-remapped.document.json`), doc)
+    writeJsonAtomic(pendingPath, { projectRef, chapterId, expectedPubRevId, candidateHash, idempotencyKey, startedAt: new Date().toISOString() })
+    writeJsonAtomic(path.join(unitDir, `${unit}.live-remapped.document.json`), doc)
 
-  const { error: draftErr } = await sb.rpc('fc_ebooks_save_chapter_draft', {
-    p_chapter_id: chapterId,
-    p_schema_version: schemaVersion,
-    p_min_template_version: minTemplateVersion,
-    p_document_json: doc,
-    p_draft_translations_json: draftTranslationsJson,
-    p_media_asset_ids: mediaAssetIds,
-    p_candidate_hash: candidateHash,
-  })
-  if (draftErr) throw draftErr
-  console.log('Saved chapter draft! mediaAssetIds:', mediaAssetIds.length, 'candidateHash:', candidateHash.slice(0, 16) + '...')
-
-  const { data: revisionId, error: pubErr } = await sb.rpc('fc_ebooks_publish_chapter_revision', {
-    p_chapter_id: chapterId,
-    p_expected_published_revision_id: expectedPubRevId,
-    p_candidate_hash: candidateHash,
-    p_idempotency_key: idempotencyKey,
-    p_audio_tracks: audioTracks,
-  })
-  if (pubErr) throw pubErr
-  console.log('PUBLISHED CHAPTER REVISION:', revisionId)
-  if (fs.existsSync(pendingPath)) fs.unlinkSync(pendingPath)
-
-  // Publish parent book ONLY AFTER chapter revision succeeded (B13)
-  if (publishBook && existingBook.status !== 'published') {
-    const { error: pbErr } = await sb.rpc('fc_ebooks_upsert_book', {
-      p_id: ebookId,
-      p_series_id: existingBook.series_id,
-      p_slug: existingBook.slug,
-      p_title: existingBook.title,
-      p_level: existingBook.level,
-      p_template_key: existingBook.template_key,
-      p_fidelity_tier: existingBook.fidelity_tier,
-      p_source_language_id: existingBook.source_language_id,
-      p_cover_media_id: existingBook.cover_media_id,
-      p_access_mode: existingBook.access_mode,
-      p_status: 'published',
+    const { error: draftErr } = await sb.rpc('fc_ebooks_save_chapter_draft', {
+      p_chapter_id: chapterId,
+      p_schema_version: schemaVersion,
+      p_min_template_version: minTemplateVersion,
+      p_document_json: doc,
+      p_draft_translations_json: draftTranslationsJson,
+      p_media_asset_ids: mediaAssetIds,
+      p_candidate_hash: candidateHash,
     })
-    if (pbErr) throw pbErr
-    console.log(`Published Book ${book.number}:`, ebookId)
+    if (draftErr) throw draftErr
+    console.log('Saved chapter draft OK')
+
+    const { data: publishedId, error: pubErr } = await sb.rpc('fc_ebooks_publish_chapter_revision', {
+      p_chapter_id: chapterId,
+      p_expected_published_revision_id: expectedPubRevId,
+      p_candidate_hash: candidateHash,
+      p_idempotency_key: idempotencyKey,
+      p_audio_tracks: audioTracks,
+    })
+    if (pubErr) throw pubErr
+    revisionId = publishedId
+    console.log('PUBLISHED CHAPTER REVISION:', revisionId)
+    if (fs.existsSync(pendingPath)) fs.unlinkSync(pendingPath)
   }
 
-  // Strict DB readback verification (B22)
+  // Publish parent book ONLY AFTER chapter revision succeeded AND passes unified readiness check (B12, B13)
+  if (publishBook) {
+    await publishParentBookIfReady(sb, book, existingBook, { allowPartialBook, dryRun: false })
+  }
+
+  // Strict full DB readback verification (B22): pointer, chapter metadata, revision document/hash/media/version, translations, AND bidirectional audio tracks!
   const { data: verifyCh, error: vChErr } = await sb
     .from('ebook_chapters')
     .select('id, chapter_number, title, page_label_range, status, is_visible, published_revision_id, estimated_size_bytes')
@@ -674,9 +792,33 @@ async function main() {
   if (verifyCh.published_revision_id !== revisionId) {
     throw new Error(`Post-publish pointer mismatch: chapter has ${verifyCh.published_revision_id}, expected ${revisionId}`)
   }
+  if (verifyCh.title !== title || verifyCh.page_label_range !== pageRange) {
+    throw new Error(`Post-publish chapter metadata mismatch: title="${verifyCh.title}"/"${title}" range="${verifyCh.page_label_range}"/"${pageRange}"`)
+  }
+
+  const { data: verifyRev, error: vRevErr } = await sb
+    .from('ebook_chapter_revisions')
+    .select('id, document_json, content_hash, media_asset_ids, schema_version, min_template_version, template_key')
+    .eq('id', revisionId)
+    .single()
+  if (vRevErr) throw new Error(`Post-publish revision readback failed: ${vRevErr.message}`)
+  if (verifyRev.content_hash !== candidateHash) {
+    throw new Error(`Post-publish content_hash mismatch: DB has ${verifyRev.content_hash}, expected ${candidateHash}`)
+  }
+  if (!isDeepStrictEqual(verifyRev.document_json, doc)) {
+    throw new Error('Post-publish document_json mismatch against published candidate')
+  }
+  const dbMediaSorted = [...(verifyRev.media_asset_ids ?? [])].map((x) => String(x).toLowerCase()).sort()
+  if (!isDeepStrictEqual(dbMediaSorted, [...mediaAssetIds].sort())) {
+    throw new Error(`Post-publish media_asset_ids mismatch: DB has ${dbMediaSorted.length}, expected ${mediaAssetIds.length}`)
+  }
+  if (verifyRev.schema_version !== schemaVersion || String(verifyRev.min_template_version) !== String(minTemplateVersion) || verifyRev.template_key !== book.templateKey) {
+    throw new Error(`Post-publish version/template mismatch: schema=${verifyRev.schema_version}/${schemaVersion} minTemplate=${verifyRev.min_template_version}/${minTemplateVersion} tpl=${verifyRev.template_key}`)
+  }
+
   const { data: verifyTr, error: vTrErr } = await sb
     .from('ebook_chapter_translation_revisions')
-    .select('revision_id, language_id')
+    .select('revision_id, language_id, translations_json')
     .eq('revision_id', revisionId)
   if (vTrErr) throw new Error(`Post-publish translation readback failed: ${vTrErr.message}`)
   const expectedLangIds = Object.keys(draftTranslationsJson).map(Number).sort()
@@ -684,6 +826,23 @@ async function main() {
   if (JSON.stringify(expectedLangIds) !== JSON.stringify(actualLangIds)) {
     throw new Error(`Post-publish translation languages mismatch: got [${actualLangIds}], expected [${expectedLangIds}]`)
   }
+  for (const [langIdStr, expectedMap] of Object.entries(draftTranslationsJson)) {
+    const row = (verifyTr ?? []).find((r) => Number(r.language_id) === Number(langIdStr))
+    if (!row || !isDeepStrictEqual(row.translations_json, expectedMap)) {
+      throw new Error(`Post-publish translation payload mismatch for language_id=${langIdStr}`)
+    }
+  }
+
+  const { data: verifyTracks, error: vTrkErr } = await sb
+    .from('ebook_audio_tracks')
+    .select('track_key, label, chapter_id')
+    .eq('ebook_id', ebookId)
+  if (vTrkErr) throw new Error(`Post-publish audio track readback failed: ${vTrkErr.message}`)
+  const trackMismatches = verifyAudioTrackParity(audioTracks, verifyTracks, chapterId, book)
+  if (trackMismatches.length > 0) {
+    throw new Error(`Post-publish audio track parity mismatch: ${trackMismatches.join(', ')}`)
+  }
+
   let sampleMediaHttpStatus = null
   if (mediaAssetIds.length > 0) {
     const sampleRead = await callMedia(sb, { action: 'read-url', id: mediaAssetIds[0] })
@@ -698,8 +857,9 @@ async function main() {
     ebookId,
     chapterId,
     revisionId,
+    skippedDuplicatePublish,
     chapter: verifyCh,
-    translationRevisions: verifyTr,
+    translationLanguageIds: actualLangIds,
     newlyUploadedCount: newlyUploadedIds.length,
     chapterUsedMediaCount: mediaAssetIds.length,
     audioTracksDeclared: audioTracks.length,

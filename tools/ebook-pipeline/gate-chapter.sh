@@ -60,6 +60,7 @@ fi
 # Parse book metadata, chapters (base-10), steps, and per-chapter --allow-missing safely via Node (B06, B07, B08, B23).
 META_OUT="$(cd "$HERE" && node --input-type=module -e "
 import fs from 'node:fs'
+import path from 'node:path'
 import { assertOutsideRepo, getBook, readTrackMap } from './books.mjs'
 
 const [bookArg, chaptersRaw, stepsRaw, dryFlag, allowMissingRaw, logDirArg] = process.argv.slice(1)
@@ -78,7 +79,21 @@ if (dry && steps.some((s) => s === 'live' || s === 'interactions')) {
   process.exit(2)
 }
 
-const chTokens = chaptersRaw.split(/[\s,]+/).filter(Boolean)
+// Reject empty comma-separated fields such as '1,,2', ',1', '1,' or ',' (B07).
+const chTokens = []
+if (chaptersRaw.includes(',')) {
+  const parts = chaptersRaw.split(',')
+  for (const part of parts) {
+    const sub = part.trim().split(/\s+/).filter(Boolean)
+    if (sub.length === 0) {
+      console.error('empty chapter item in --chapters list: ' + JSON.stringify(chaptersRaw))
+      process.exit(2)
+    }
+    chTokens.push(...sub)
+  }
+} else {
+  chTokens.push(...chaptersRaw.trim().split(/\s+/).filter(Boolean))
+}
 if (chTokens.length === 0) {
   console.error('--chapters requires at least one chapter number')
   process.exit(2)
@@ -111,8 +126,9 @@ if (allowKeys.length > 0) {
   }
 }
 
-if (logDirArg) assertOutsideRepo(logDirArg, '--log-dir')
 assertOutsideRepo(b.dir, 'book workDir')
+const effectiveLogDir = logDirArg || path.join(b.dir, 'gate', 'runs')
+assertOutsideRepo(effectiveLogDir, 'gate log dir')
 
 console.log(b.dir)
 console.log(String(b.chapterCount))

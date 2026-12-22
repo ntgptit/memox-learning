@@ -1,6 +1,8 @@
 // Reset or verify cleanliness of reading progress AND exercise answers for the signed-in test account.
 // authenticated has no DELETE on progress tables, so rows are updated to an empty position instead;
 // active user_ebook_answers rows are tombstoned via fc_ebooks_record_answer_event when requested.
+// Note: user_ebook_book_progress has one shared resume pointer per (user_id, ebook_id), so ANY dirty
+// book resume pointer on the book makes progressState dirty even on single-chapter checks (B33).
 // Usage:
 //   node tools/ebook-pipeline/reset-progress.mjs --book N [--chapter-id UUID] [--check] [--clear-answers]
 import crypto from 'node:crypto'
@@ -12,7 +14,11 @@ function normalizeChapterIds({ chapterId = null, chapterIds = null } = {}) {
   return list.length > 0 ? [...new Set(list)] : null
 }
 
-export async function resetChapterAnswers(sb, userId, ebookId, chapterIdsOrSingle) {
+export function answerKey(blockId, itemId, exerciseVersion) {
+  return `${blockId}:${itemId}:${String(exerciseVersion)}`
+}
+
+export async function resetChapterAnswers(sb, userId, ebookId, chapterIdsOrSingle, { onlyKeys = null } = {}) {
   const ids = normalizeChapterIds(
     Array.isArray(chapterIdsOrSingle) ? { chapterIds: chapterIdsOrSingle } : { chapterId: chapterIdsOrSingle },
   )
@@ -24,11 +30,16 @@ export async function resetChapterAnswers(sb, userId, ebookId, chapterIdsOrSingl
     .is('deleted_at', null)
   if (ids) q = q.in('chapter_id', ids)
   const { data: rows, error } = await q
-  if (error) return { ok: false, cleared: 0, errors: [error.message] }
+  if (error) return { ok: false, cleared: 0, skippedUntested: 0, errors: [error.message] }
   const errors = []
   let cleared = 0
+  let skippedUntested = 0
   const now = new Date(Date.now() + 5000).toISOString()
   for (const row of rows ?? []) {
+    if (onlyKeys instanceof Set && !onlyKeys.has(answerKey(row.block_id, row.item_id, row.exercise_version))) {
+      skippedUntested++
+      continue
+    }
     const { error: rpcErr } = await sb.rpc('fc_ebooks_record_answer_event', {
       p_ebook_id: ebookId,
       p_chapter_id: row.chapter_id,
@@ -46,7 +57,7 @@ export async function resetChapterAnswers(sb, userId, ebookId, chapterIdsOrSingl
     if (rpcErr) errors.push(`${row.block_id}:${row.item_id}: ${rpcErr.message}`)
     else cleared++
   }
-  return { ok: errors.length === 0, cleared, errors }
+  return { ok: errors.length === 0, cleared, skippedUntested, errors }
 }
 
 export async function resetProgress(sb, userId, ebookId, { minRows = 0, chapterId = null, chapterIds = null } = {}) {
@@ -102,12 +113,8 @@ export async function progressState(sb, userId, ebookId, { chapterId = null, cha
   const dirtyChapters = (ch.data ?? []).filter(
     (r) => r.completion_pct !== 0 || r.revision_id !== null || r.page_id !== null || r.block_id !== null || r.char_offset !== 0 || r.block_position !== 0,
   )
-  const dirtyBook = (bk.data ?? []).filter((r) => {
-    const isDirty = r.chapter_id !== null || r.page_id !== null || r.block_id !== null
-    if (!isDirty) return false
-    if (ids && r.chapter_id !== null) return ids.includes(r.chapter_id)
-    return true
-  })
+  // Book resume pointer is shared across all chapters of the ebook: ANY non-null pointer is dirty (B33).
+  const dirtyBook = (bk.data ?? []).filter((r) => r.chapter_id !== null || r.page_id !== null || r.block_id !== null)
   const activeAnswers = ans.data ?? []
   return {
     ok: dirtyChapters.length === 0 && dirtyBook.length === 0 && activeAnswers.length === 0,

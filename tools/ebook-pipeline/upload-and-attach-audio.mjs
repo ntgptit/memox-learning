@@ -16,6 +16,7 @@ import {
   findBook,
   pad2,
   parseArgs,
+  parseStrictPositiveInt,
   readJsonIfExists,
   readTrackMap,
   resolveSafeAudioPath,
@@ -85,9 +86,9 @@ export function checkTracks(book, tracks, { probe = probeMs, resolveFile = null,
 async function main() {
   const args = parseArgs(process.argv.slice(2), { known: ['book', 'chapter', 'steps', 'allow-missing'] })
   const book = bookFromArgs(args)
-  const chapter = Number.parseInt(String(args.chapter ?? ''), 10)
+  const chapter = parseStrictPositiveInt(args.chapter, '--chapter', { min: 1, max: book.chapterCount })
   const steps = String(args.steps ?? 'check').split(',').filter(Boolean)
-  if (!Number.isInteger(chapter) || chapter < 1 || chapter > book.chapterCount || steps.length === 0) {
+  if (steps.length === 0) {
     throw new Error('Usage: upload-and-attach-audio.mjs --book N --chapter N --steps check|upload|publish|attach[,...]')
   }
   for (const s of steps) if (!VALID_STEPS.includes(s)) throw new Error(`Unknown step ${s}`)

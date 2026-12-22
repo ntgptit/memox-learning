@@ -1,7 +1,7 @@
 // Live visual/media/layout check of published chapters (Gate 5B), signed in as a clean test account.
-// Checks all 3 viewports (1440/768/360) for overflow, clipping, rowOverlap, and image health against active DB revisions,
-// resolves shared + chapter-owned audio slots by exact trackKey, and cleans scoped progress in finally.
-// Usage: node tools/ebook-pipeline/verify-live.mjs --book N [--chapters "1 2"] [--base-url URL] [--out-dir DIR] [--allow-missing cdX-track-NN[,...]]
+// Checks all 3 viewports (1440/768/360) for overflow, clipping, rowOverlap, and per-owner image health
+// against active DB revisions; reconciles per-block cues & replays with multiplicity; cleans progress in finally.
+// Usage: node tools/ebook-pipeline/verify-live.mjs --book N (--chapters "1 2" | --all-chapters) [--base-url URL] [--out-dir DIR] [--allow-missing cdX-track-NN[,...]]
 import fs from 'node:fs'
 import path from 'node:path'
 import {
@@ -23,10 +23,19 @@ import { buildExpectedInventory, resolveButtonCue } from './interaction-cues.mjs
 runMain(async () => {
   const args = parseArgs(process.argv.slice(2), {
     known: ['book', 'chapters', 'base-url', 'out-dir', 'allow-missing'],
+    boolean: ['all-chapters'],
   })
   const book = bookFromArgs(args)
   const BASE = baseUrlFromArgs(args, book)
+  const allChapters = args['all-chapters'] === 'true'
   const onlyChapters = chaptersFromArgs(args, book.chapterCount)
+  // B33: require explicit chapter selection (or explicit --all-chapters) — never silently run/reset the whole book!
+  if (!allChapters && onlyChapters.length === 0) {
+    throw new Error('verify-live.mjs requires explicit --chapters "1 2" (or pass --all-chapters intentionally)')
+  }
+  if (allChapters && onlyChapters.length > 0) {
+    throw new Error('verify-live.mjs: cannot combine --chapters with --all-chapters')
+  }
   const allowMissing = new Set(
     String(args['allow-missing'] ?? '')
       .split(',')
@@ -48,8 +57,8 @@ runMain(async () => {
     .is('deleted_at', null)
     .order('chapter_number')
   if (cErr) throw cErr
-  const targets = onlyChapters.length ? chapters.filter((c) => onlyChapters.includes(c.chapter_number)) : chapters
-  const missing = onlyChapters.filter((n) => !chapters.some((c) => c.chapter_number === n))
+  const targets = allChapters ? chapters : chapters.filter((c) => onlyChapters.includes(c.chapter_number))
+  const missing = allChapters ? [] : onlyChapters.filter((n) => !chapters.some((c) => c.chapter_number === n))
   if (targets.length === 0 || missing.length > 0) {
     console.error('LIVE VERIFY FAILED: requested chapter(s) not visible', JSON.stringify({ missing, visible: chapters.map((c) => c.chapter_number) }))
     process.exit(1)
@@ -64,7 +73,6 @@ runMain(async () => {
     )
   }
 
-  // Load active published revision document for every target chapter from Supabase (never local files).
   const revIds = targets.map((c) => c.published_revision_id).filter(Boolean)
   if (revIds.length !== targets.length) {
     throw new Error('LIVE VERIFY FAILED: one or more visible chapters have no published_revision_id')
@@ -80,7 +88,7 @@ runMain(async () => {
   if (tErr) throw tErr
   fs.mkdirSync(shotDir, { recursive: true })
 
-  const { browser, page, pageErrors } = await launch(require)
+  const { browser, page, pageErrors } = await launch(require, { audio: true })
   const report = { base: BASE, book: book.number, bookId: bookRow.id, chapters: [], failures: [] }
   let runError = null
   try {
@@ -144,6 +152,17 @@ runMain(async () => {
         }
       })
 
+    const missingOwnersFor = (expectedMedia, snap) => {
+      const missingOwners = []
+      for (const [bid, refs] of expectedMedia.byBlock.entries()) {
+        const renderedCount = snap.imgsByBlock[bid] ?? 0
+        if (renderedCount < refs.length) {
+          missingOwners.push({ blockId: bid, expected: refs.length, rendered: renderedCount })
+        }
+      }
+      return missingOwners
+    }
+
     for (const ch of targets) {
       const doc = docByRevId.get(ch.published_revision_id)
       if (!doc) throw new Error(`Missing document_json for revision ${ch.published_revision_id}`)
@@ -167,15 +186,7 @@ runMain(async () => {
       }
       await page.screenshot({ path: path.join(shotDir, `${tag}-1440.png`), fullPage: true })
 
-      const missingImageOwners = []
-      for (const [bid, refs] of expectedMedia.byBlock.entries()) {
-        const renderedCount = wide.imgsByBlock[bid] ?? 0
-        if (renderedCount < refs.length) {
-          missingImageOwners.push({ blockId: bid, expected: refs.length, rendered: renderedCount })
-        }
-      }
-
-      // Resolve audio controls by block + cue index + replayOf (never deduplicate away distinct trackKeys by label).
+      // Resolve audio controls by exact (blockId, cueIndexInBlock, expectedReplayOf) with multiplicity (B36, R6).
       const audio = []
       const blockSeen = new Map()
       for (const btn of await page.locator('[data-audio-status]').all()) {
@@ -190,14 +201,23 @@ runMain(async () => {
           blocks: inventory.blocks,
           cueEntries: inventory.cueEntries,
           hostBlockId: meta.hostBlockId,
-          replayOfAttr: meta.replayOfAttr,
           cueIndexInBlock: idx,
           label: meta.label,
         })
         await btn.scrollIntoViewIfNeeded()
+        const prevAudioCount = await page.evaluate(() => (Array.isArray(window.__ebAudio) ? window.__ebAudio.length : 0))
         await btn.click()
-        const status = await waitForPlaying(page, btn)
-        audio.push({ blockId: meta.hostBlockId, trackKey: info.cue?.trackKey ?? null, replayOf: info.replayOf ?? null, label: meta.label, status })
+        const status = await waitForPlaying(page, btn, { prevAudioCount })
+        audio.push({
+          blockId: meta.hostBlockId,
+          cueIndexInBlock: idx,
+          trackKey: info.cue?.trackKey ?? null,
+          cueId: info.cue?.cueId ?? null,
+          expectedReplayOf: info.expectedReplayOf ?? null,
+          domReplayOf: meta.replayOfAttr,
+          label: meta.label,
+          status,
+        })
         const liveStatus = (await btn.getAttribute('data-audio-status')) ?? 'idle'
         if (liveStatus === 'playing' || liveStatus === 'loading') await btn.click()
         await page.waitForTimeout(300)
@@ -214,19 +234,38 @@ runMain(async () => {
       const narrow = await measure()
       await page.screenshot({ path: path.join(shotDir, `${tag}-360.png`), fullPage: true })
 
-      // Join expected trackKeys from active revision against chapter-owned OR shared (chapter_id IS NULL) DB slots!
-      const expectedTrackKeys = [...new Set(inventory.expectedCues.map((e) => e.cue.trackKey))]
+      // B35: reconcile complete expected image owners at ALL THREE widths (1440, 768, 360)!
+      const missingImageOwners = {
+        w1440: missingOwnersFor(expectedMedia, wide),
+        w768: missingOwnersFor(expectedMedia, tablet),
+        w360: missingOwnersFor(expectedMedia, narrow),
+      }
+
+      // B36: reconcile EVERY expected cue/replay owner with multiplicity (no Set collapse hiding missing segments/replays!).
       const slotFor = (key) =>
         (tracks ?? []).find((t) => t.track_key === key && t.chapter_id === ch.id) ??
         (tracks ?? []).find((t) => t.track_key === key && t.chapter_id === null) ??
         null
 
-      const leftOut = expectedTrackKeys.filter((k) => allowMissing.has(k) && !slotFor(k)?.media_asset_id)
-      const requiredTrackKeys = expectedTrackKeys.filter((k) => !leftOut.includes(k))
-      const unattachedTrackKeys = requiredTrackKeys.filter((k) => !slotFor(k)?.media_asset_id)
-      const playedTrackKeys = new Set(audio.filter((a) => a.status === 'playing' && a.trackKey).map((a) => a.trackKey))
-      const unplayedTrackKeys = requiredTrackKeys.filter((k) => !playedTrackKeys.has(k))
+      const expectedCueDescriptors = inventory.expectedCues.map((e) => ({
+        sig: `${e.blockId}#${e.cueIndexInBlock}#${e.replayOf ?? ''}#${e.cue.trackKey}`,
+        blockId: e.blockId,
+        cueIndexInBlock: e.cueIndexInBlock,
+        replayOf: e.replayOf ?? null,
+        trackKey: e.cue.trackKey,
+      }))
+      const leftOut = [...new Set(expectedCueDescriptors.filter((d) => allowMissing.has(d.trackKey) && !slotFor(d.trackKey)?.media_asset_id).map((d) => d.trackKey))]
+      const requiredDescriptors = expectedCueDescriptors.filter((d) => !leftOut.includes(d.trackKey))
+      const unattachedTrackKeys = [...new Set(requiredDescriptors.filter((d) => !slotFor(d.trackKey)?.media_asset_id).map((d) => d.trackKey))]
+
+      const playedSigs = new Set(
+        audio
+          .filter((a) => a.status === 'playing' && a.trackKey && (a.expectedReplayOf ?? null) === a.domReplayOf)
+          .map((a) => `${a.blockId}#${a.cueIndexInBlock}#${a.expectedReplayOf ?? ''}#${a.trackKey}`),
+      )
+      const unplayedCues = requiredDescriptors.filter((d) => !playedSigs.has(d.sig)).map((d) => d.sig)
       const unresolvedAudioButtons = audio.filter((a) => !a.trackKey)
+      const badReplayButtons = audio.filter((a) => (a.expectedReplayOf ?? null) !== a.domReplayOf)
       const failedAudioButtons = audio.filter((a) => a.status !== 'playing' && (!a.trackKey || !leftOut.includes(a.trackKey)))
 
       const row = {
@@ -247,11 +286,12 @@ runMain(async () => {
         rowOverlap: { w1440: wide.rowOverlap, w768: tablet.rowOverlap, w360: narrow.rowOverlap },
         unsupported: wide.unsupported,
         fallbacks: wide.fallbacks,
-        expectedTrackKeys,
+        expectedCueCount: expectedCueDescriptors.length,
         tracksLeftOut: leftOut,
         unattachedTrackKeys,
-        unplayedTrackKeys,
+        unplayedCues,
         unresolvedAudioButtonsCount: unresolvedAudioButtons.length,
+        badReplayButtonsCount: badReplayButtons.length,
         audio,
       }
       report.chapters.push(row)
@@ -260,7 +300,9 @@ runMain(async () => {
         !wideImgsOk ||
         !tabletImgsOk ||
         !narrowImgsOk ||
-        missingImageOwners.length > 0 ||
+        missingImageOwners.w1440.length > 0 ||
+        missingImageOwners.w768.length > 0 ||
+        missingImageOwners.w360.length > 0 ||
         wide.broken.length > 0 ||
         tablet.broken.length > 0 ||
         narrow.broken.length > 0 ||
@@ -279,8 +321,9 @@ runMain(async () => {
         wide.unsupported > 0 ||
         wide.fallbacks > 0 ||
         unattachedTrackKeys.length > 0 ||
-        unplayedTrackKeys.length > 0 ||
+        unplayedCues.length > 0 ||
         unresolvedAudioButtons.length > 0 ||
+        badReplayButtons.length > 0 ||
         failedAudioButtons.length > 0
       if (bad) report.failures.push(row)
       console.log(JSON.stringify(row))

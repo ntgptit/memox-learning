@@ -1,4 +1,5 @@
 // Strict schema + migrator + custom-block validator & schema-aware media remapper (Gate 5A / deploy preflight).
+// Field coverage matches packages/ebook-templates/src/core/schema/document.ts:extractMediaAssetIds 1-to-1.
 // Usage: node tools/ebook-pipeline/strict-schema-guard.mjs <chapter.document.json> [...]
 import fs from 'node:fs'
 import path from 'node:path'
@@ -63,8 +64,149 @@ export function validateStrictDocument(doc, schema) {
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
+// Shared exact non-custom media traversal matching core/schema/document.ts:extractMediaAssetIds 1-to-1.
+// Calls visitImage(ownerBlockId, obj, key) for image-bearing fields, visitImageArray(ownerBlockId, obj, key) for assetIds,
+// and visitCue(ownerBlockId, cue) for audioCue objects.
+function walkDocumentMedia(doc, { onImageField, onImageArrayField, onCue }) {
+  const visitBlock = (ownerBlockId, kind, p) => {
+    if (!p || typeof p !== 'object') return
+    switch (kind) {
+      case 'vocab-grid':
+      case 'vocab-strip':
+      case 'glossary-box':
+        for (const e of p.entries ?? []) {
+          onImageField(ownerBlockId, e, 'assetId')
+          onCue(ownerBlockId, e?.audioCue)
+        }
+        break
+      case 'dialogue':
+        onCue(ownerBlockId, p.audioCue)
+        for (const s of p.speakers ?? []) onImageField(ownerBlockId, s, 'avatarAssetId')
+        for (const l of p.lines ?? []) onCue(ownerBlockId, l?.audioCue)
+        break
+      case 'reading-passage':
+        onCue(ownerBlockId, p.audioCue)
+        for (const para of p.paragraphs ?? []) {
+          onImageField(ownerBlockId, para, 'avatarAssetId')
+          onCue(ownerBlockId, para?.audioCue)
+        }
+        break
+      case 'grammar-box':
+        for (const ex of p.examples ?? []) onCue(ownerBlockId, ex?.audioCue)
+        break
+      case 'example-box':
+        for (const l of p.lines ?? []) onCue(ownerBlockId, l?.audioCue)
+        break
+      case 'speaking-drill':
+        onCue(ownerBlockId, p.audioCue)
+        onImageField(ownerBlockId, p, 'modelAssetId')
+        for (const l of p.modelLines ?? []) onCue(ownerBlockId, l?.audioCue)
+        for (const pair of p.cuePairs ?? []) onImageField(ownerBlockId, pair, 'assetId')
+        break
+      case 'exercise-fill':
+        onCue(ownerBlockId, p.audioCue)
+        if (Array.isArray(p.groups)) {
+          for (const g of p.groups) {
+            onImageField(ownerBlockId, g, 'assetId')
+            for (const it of g.items ?? []) {
+              onImageField(ownerBlockId, it, 'assetId')
+              onCue(ownerBlockId, it?.audioCue)
+            }
+          }
+        } else {
+          for (const it of p.items ?? []) {
+            onImageField(ownerBlockId, it, 'assetId')
+            onCue(ownerBlockId, it?.audioCue)
+          }
+        }
+        break
+      case 'exercise-choice': {
+        onCue(ownerBlockId, p.audioCue)
+        const visitItems = (items) => {
+          for (const it of items ?? []) {
+            onImageField(ownerBlockId, it, 'assetId')
+            onCue(ownerBlockId, it?.audioCue)
+            for (const opt of it?.options ?? []) {
+              onImageField(ownerBlockId, opt, 'assetId')
+              onImageArrayField(ownerBlockId, opt, 'assetIds')
+            }
+          }
+        }
+        if (Array.isArray(p.groups)) {
+          for (const g of p.groups) {
+            onImageField(ownerBlockId, g, 'assetId')
+            visitItems(g.items)
+          }
+        } else visitItems(p.items)
+        break
+      }
+      case 'exercise-match':
+        onCue(ownerBlockId, p.audioCue)
+        for (const it of p.leftItems ?? []) {
+          onImageField(ownerBlockId, it, 'assetId')
+          onCue(ownerBlockId, it?.audioCue)
+        }
+        for (const opt of p.rightOptions ?? []) onImageField(ownerBlockId, opt, 'assetId')
+        break
+      case 'exercise-order':
+        onCue(ownerBlockId, p.audioCue)
+        for (const it of p.items ?? []) {
+          onImageField(ownerBlockId, it, 'assetId')
+          onCue(ownerBlockId, it?.audioCue)
+          for (const tok of it?.tokens ?? []) onImageField(ownerBlockId, tok, 'assetId')
+        }
+        break
+      case 'exercise-write':
+        onCue(ownerBlockId, p.audioCue)
+        for (const it of p.items ?? []) {
+          onImageField(ownerBlockId, it, 'assetId')
+          onCue(ownerBlockId, it?.audioCue)
+        }
+        break
+      case 'exercise-table':
+        onCue(ownerBlockId, p.audioCue)
+        break
+      case 'exercise-set':
+        onCue(ownerBlockId, p.audioCue)
+        onImageField(ownerBlockId, p, 'assetId')
+        for (const part of p.parts ?? []) visitBlock(ownerBlockId, part.kind, part.payload)
+        break
+      case 'artifact-card':
+        onImageField(ownerBlockId, p, 'avatarAssetId')
+        break
+      case 'illustration':
+        onImageField(ownerBlockId, p, 'assetId')
+        break
+      case 'illustration-gallery':
+        for (const it of p.items ?? []) onImageField(ownerBlockId, it, 'assetId')
+        break
+      case 'labeled-diagram':
+        onImageField(ownerBlockId, p, 'assetId')
+        for (const spot of p.hotspots ?? []) onCue(ownerBlockId, spot?.audioCue)
+        break
+      case 'cue-table':
+        for (const row of p.rows ?? []) {
+          for (const cell of row.cells ?? []) {
+            if (cell && typeof cell === 'object') onCue(ownerBlockId, cell.audioCue)
+          }
+        }
+        break
+      case 'hangeul-stroke-table':
+        for (const row of p.rows ?? []) onCue(ownerBlockId, row?.audioCue)
+        break
+      default:
+        break
+    }
+  }
+  for (const page of doc?.pages ?? []) {
+    for (const block of page?.blocks ?? []) {
+      visitBlock(block.blockId, block.kind, block.payload)
+    }
+  }
+}
+
 // Schema-aware media remapper: rewrites ONLY the exact non-custom media fields that
-// extractMediaAssetIds() and the SQL publish guard recognize (never opaque custom.payload.data or unknown metadata).
+// extractMediaAssetIds() and the SQL publish guard recognize (never opaque custom.payload.data).
 export function remapDocumentMedia(doc, resolveSlot) {
   const used = new Set()
   const remapField = (obj, key) => {
@@ -77,156 +219,27 @@ export function remapDocumentMedia(doc, resolveSlot) {
     obj[key] = lower
     used.add(lower)
   }
-  const remapCue = (cue) => {
-    if (cue && typeof cue === 'object') remapField(cue, 'assetId')
-  }
-  const remapBlock = (block) => {
-    if (!block || typeof block !== 'object' || !block.payload) return
-    const p = block.payload
-    switch (block.kind) {
-      case 'vocab-grid':
-      case 'vocab-strip':
-      case 'glossary-box':
-        for (const e of p.entries ?? []) {
-          remapField(e, 'assetId')
-          remapCue(e?.audioCue)
-        }
-        break
-      case 'dialogue':
-        remapCue(p.audioCue)
-        for (const s of p.speakers ?? []) remapField(s, 'avatarAssetId')
-        for (const l of p.lines ?? []) remapCue(l?.audioCue)
-        break
-      case 'reading-passage':
-        remapCue(p.audioCue)
-        for (const para of p.paragraphs ?? []) remapCue(para?.audioCue)
-        break
-      case 'grammar-box':
-        for (const ex of p.examples ?? []) remapCue(ex?.audioCue)
-        break
-      case 'example-box':
-        remapField(p, 'assetId')
-        remapCue(p.audioCue)
-        for (const l of p.lines ?? []) remapCue(l?.audioCue)
-        break
-      case 'speaking-drill':
-        remapField(p, 'modelAssetId')
-        remapCue(p.audioCue)
-        for (const pair of p.cuePairs ?? []) remapField(pair, 'assetId')
-        break
-      case 'exercise-fill': {
-        remapField(p, 'assetId')
-        remapCue(p.audioCue)
-        const groups = Array.isArray(p.groups) ? p.groups : null
-        if (groups) {
-          for (const g of groups) {
-            remapField(g, 'assetId')
-            for (const it of g.items ?? []) {
-              remapField(it, 'assetId')
-              remapCue(it?.audioCue)
-            }
-          }
-        } else {
-          for (const it of p.items ?? []) {
-            remapField(it, 'assetId')
-            remapCue(it?.audioCue)
-          }
-        }
-        break
-      }
-      case 'exercise-choice': {
-        remapField(p, 'assetId')
-        remapCue(p.audioCue)
-        const remapItems = (items) => {
-          for (const it of items ?? []) {
-            remapField(it, 'assetId')
-            remapCue(it?.audioCue)
-            for (const opt of it?.options ?? []) {
-              remapField(opt, 'assetId')
-              if (Array.isArray(opt?.assetIds)) {
-                opt.assetIds = opt.assetIds.map((x) => {
-                  if (typeof x !== 'string' || x.length === 0) return x
-                  const resolved = UUID_RE.test(x) ? x : resolveSlot(x)
-                  if (!resolved || !UUID_RE.test(resolved)) throw new Error(`Missing or invalid uploaded UUID for slot "${x}"`)
-                  const lower = resolved.toLowerCase()
-                  used.add(lower)
-                  return lower
-                })
-              }
-            }
-          }
-        }
-        if (Array.isArray(p.groups)) {
-          for (const g of p.groups) {
-            remapField(g, 'assetId')
-            remapItems(g.items)
-          }
-        } else remapItems(p.items)
-        break
-      }
-      case 'exercise-match':
-        remapField(p, 'assetId')
-        remapCue(p.audioCue)
-        for (const it of p.leftItems ?? []) remapField(it, 'assetId')
-        for (const opt of p.rightOptions ?? []) remapField(opt, 'assetId')
-        break
-      case 'exercise-order':
-        remapField(p, 'assetId')
-        remapCue(p.audioCue)
-        for (const it of p.items ?? []) {
-          remapField(it, 'assetId')
-          for (const tok of it?.tokens ?? []) remapField(tok, 'assetId')
-        }
-        break
-      case 'exercise-write':
-        remapField(p, 'assetId')
-        remapCue(p.audioCue)
-        for (const it of p.items ?? []) remapField(it, 'assetId')
-        break
-      case 'exercise-table':
-        remapField(p, 'assetId')
-        remapCue(p.audioCue)
-        break
-      case 'exercise-set':
-        remapField(p, 'assetId')
-        remapCue(p.audioCue)
-        for (const part of p.parts ?? []) remapBlock({ kind: part.kind, payload: part.payload })
-        break
-      case 'artifact-card':
-        remapField(p, 'avatarAssetId')
-        break
-      case 'illustration':
-        remapField(p, 'assetId')
-        break
-      case 'illustration-gallery':
-        for (const it of p.items ?? []) remapField(it, 'assetId')
-        break
-      case 'labeled-diagram':
-        remapField(p, 'assetId')
-        for (const spot of p.hotspots ?? []) remapCue(spot?.audioCue)
-        break
-      case 'cue-table':
-        for (const row of p.rows ?? []) {
-          for (const cell of row.cells ?? []) {
-            if (cell && typeof cell === 'object') remapCue(cell.audioCue)
-          }
-        }
-        break
-      case 'hangeul-stroke-table':
-        for (const row of p.rows ?? []) remapCue(row?.audioCue)
-        break
-      default:
-        break
-    }
-  }
-
-  for (const page of doc.pages ?? []) {
-    for (const block of page.blocks ?? []) remapBlock(block)
-  }
+  walkDocumentMedia(doc, {
+    onImageField: (_bid, obj, key) => remapField(obj, key),
+    onImageArrayField: (_bid, obj, key) => {
+      if (!obj || !Array.isArray(obj[key])) return
+      obj[key] = obj[key].map((x) => {
+        if (typeof x !== 'string' || x.length === 0) return x
+        const resolved = UUID_RE.test(x) ? x : resolveSlot(x)
+        if (!resolved || !UUID_RE.test(resolved)) throw new Error(`Missing or invalid uploaded UUID for slot "${x}"`)
+        const lower = resolved.toLowerCase()
+        used.add(lower)
+        return lower
+      })
+    },
+    onCue: (_bid, cue) => {
+      if (cue && typeof cue === 'object') remapField(cue, 'assetId')
+    },
+  })
   return [...used].sort()
 }
 
-// Collect expected rendered <img> media references per block from a chapter document (excludes audioCue.assetId).
+// Collect expected rendered <img> media references per block (excludes audioCue.assetId).
 export function collectExpectedImageRefs(doc) {
   const byBlock = new Map()
   let total = 0
@@ -237,98 +250,14 @@ export function collectExpectedImageRefs(doc) {
     arr.push(value)
     byBlock.set(blockId, arr)
   }
-  const visit = (ownerBlockId, kind, p) => {
-    if (!p || typeof p !== 'object') return
-    switch (kind) {
-      case 'vocab-grid':
-      case 'vocab-strip':
-      case 'glossary-box':
-        for (const e of p.entries ?? []) record(ownerBlockId, e?.assetId)
-        break
-      case 'dialogue':
-        for (const s of p.speakers ?? []) record(ownerBlockId, s?.avatarAssetId)
-        break
-      case 'example-box':
-        record(ownerBlockId, p.assetId)
-        break
-      case 'speaking-drill':
-        record(ownerBlockId, p.modelAssetId)
-        for (const pair of p.cuePairs ?? []) record(ownerBlockId, pair?.assetId)
-        break
-      case 'exercise-fill':
-        record(ownerBlockId, p.assetId)
-        if (Array.isArray(p.groups)) {
-          for (const g of p.groups) {
-            record(ownerBlockId, g?.assetId)
-            for (const it of g?.items ?? []) record(ownerBlockId, it?.assetId)
-          }
-        } else {
-          for (const it of p.items ?? []) record(ownerBlockId, it?.assetId)
-        }
-        break
-      case 'exercise-choice': {
-        record(ownerBlockId, p.assetId)
-        const scanItems = (items) => {
-          for (const it of items ?? []) {
-            record(ownerBlockId, it?.assetId)
-            for (const opt of it?.options ?? []) {
-              record(ownerBlockId, opt?.assetId)
-              if (Array.isArray(opt?.assetIds)) {
-                for (const id of opt.assetIds) record(ownerBlockId, id)
-              }
-            }
-          }
-        }
-        if (Array.isArray(p.groups)) {
-          for (const g of p.groups) {
-            record(ownerBlockId, g?.assetId)
-            scanItems(g?.items)
-          }
-        } else scanItems(p.items)
-        break
-      }
-      case 'exercise-match':
-        record(ownerBlockId, p.assetId)
-        for (const it of p.leftItems ?? []) record(ownerBlockId, it?.assetId)
-        for (const opt of p.rightOptions ?? []) record(ownerBlockId, opt?.assetId)
-        break
-      case 'exercise-order':
-        record(ownerBlockId, p.assetId)
-        for (const it of p.items ?? []) {
-          record(ownerBlockId, it?.assetId)
-          for (const tok of it?.tokens ?? []) record(ownerBlockId, tok?.assetId)
-        }
-        break
-      case 'exercise-write':
-        record(ownerBlockId, p.assetId)
-        for (const it of p.items ?? []) record(ownerBlockId, it?.assetId)
-        break
-      case 'exercise-table':
-        record(ownerBlockId, p.assetId)
-        break
-      case 'exercise-set':
-        record(ownerBlockId, p.assetId)
-        for (const part of p.parts ?? []) visit(ownerBlockId, part.kind, part.payload)
-        break
-      case 'artifact-card':
-        record(ownerBlockId, p.avatarAssetId)
-        break
-      case 'illustration':
-        record(ownerBlockId, p.assetId)
-        break
-      case 'illustration-gallery':
-        for (const it of p.items ?? []) record(ownerBlockId, it?.assetId)
-        break
-      case 'labeled-diagram':
-        record(ownerBlockId, p.assetId)
-        break
-      default:
-        break
-    }
-  }
-  for (const page of doc.pages ?? []) {
-    for (const block of page.blocks ?? []) visit(block.blockId, block.kind, block.payload)
-  }
+  walkDocumentMedia(doc, {
+    onImageField: (bid, obj, key) => record(bid, obj?.[key]),
+    onImageArrayField: (bid, obj, key) => {
+      if (!obj || !Array.isArray(obj[key])) return
+      for (const id of obj[key]) record(bid, id)
+    },
+    onCue: () => {},
+  })
   return { total, byBlock }
 }
 

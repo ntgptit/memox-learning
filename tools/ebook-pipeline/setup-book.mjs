@@ -22,6 +22,7 @@ import {
   resolveSafeAudioPath,
   runMain,
   trackFileName,
+  withFileLock,
   writeJsonAtomic,
 } from './books.mjs'
 
@@ -196,6 +197,14 @@ async function main() {
     console.log(`Book ${book.number} exists, its fields are left as they are:`, bookId, existing.status)
   }
 
+  const lockPath = `${book.assetCachePath}.lock`
+  const updateCoverCache = (patch) => {
+    withFileLock(lockPath, () => {
+      const cur = readJsonIfExists(book.assetCachePath, {})
+      cur[coverSlot] = { ...(cur[coverSlot] ?? {}), ...patch, projectRef, ebookId: bookId }
+      writeJsonAtomic(book.assetCachePath, cur)
+    })
+  }
   const unifiedCache = readJsonIfExists(book.assetCachePath, {})
   const assetMap = readJsonIfExists(book.assetMapPath, {})
   const hashMap = readJsonIfExists(book.hashMapPath, {})
@@ -229,12 +238,14 @@ async function main() {
           return String(done.assetId).toLowerCase()
         },
         saveId: async (x) => {
-          unifiedCache[coverSlot] = { assetId: x, sha256: coverSha, projectRef, ebookId: bookId, published: true }
-          writeJsonAtomic(book.assetCachePath, unifiedCache)
+          // Record published: false until publish-batch actually succeeds (B16).
+          updateCoverCache({ assetId: x, sha256: coverSha, published: false })
           console.log('cover uploaded:', x)
         },
         log: console.log,
       })
+      // resolveCoverId only returns after publish-batch confirms the cover asset is published.
+      updateCoverCache({ assetId: id, sha256: coverSha, published: true })
       const { data: cur, error: curErr } = await sb
         .from('ebooks')
         .select('series_id, slug, title, level, template_key, fidelity_tier, source_language_id, access_mode, status')

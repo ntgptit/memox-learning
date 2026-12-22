@@ -22,7 +22,7 @@ description: "Use when designing a new ebook volume/kit, extending @memox/ebook-
 1. **EB8 — Tuyệt đối không đưa nội dung bản quyền vào git:** PDF, trang scan JPG, file MP3, `books.json` thật, `admin-test.env`, `track-map.json`, bản số hóa `unit-XX/*.json`, ảnh chụp kiểm định và cache UUID R2 **phải nằm ngoài repo** trong `EBOOK_WORKSPACE`.
 2. **Luật 13 — Trung thực bản in:** Đáp án chỉ chấp nhận đúng dạng in trên sách và sách đáp án. Không tự bịa đáp án phụ, không tự sửa chính tả bản in; mọi lỗi in của sách gốc ghi vào `ui-gaps.md`.
 3. **Fail-Closed Anti-Spoiler (Sách luyện thi / `after-check`):**
-   - Trên trang `after-check`, `listening-transcript` bỏ hẳn `data.audioCue` (lưu ý schema cấm `assetId` trên cue của `listening-transcript`) và luôn đặt **`payload.fallbackText`** của khối `custom` ngoài cùng là câu giữ chỗ an toàn `"듣기 대본은 정답을 확인한 후에 볼 수 있습니다."` (vì `content-blocks.tsx` và chế độ `volume=null` dùng đúng trường này).
+   - Trên trang `after-check`, `listening-transcript` bỏ hẳn `data.audioCue` (lưu ý schema cấm `assetId` trên cue của `listening-transcript`). Trong nhánh `volume=null` của `content-blocks.tsx:1244–1249`, khi khối đang khóa renderer in gợi ý ẩn (`hiddenHintForNote` / `ebook.studyGuide.afterCheckHint`), còn `payload.fallbackText` được dùng khi mở khóa hoặc trên client cũ — vì vậy luôn đặt **`payload.fallbackText`** của khối `custom` ngoài cùng là câu giữ chỗ an toàn `"듣기 대본은 정답을 확인한 후에 볼 수 있습니다."`.
    - Không lộ `@A`/`@B`/`@C` hay `audioCue.transcriptFallback` (bị khóa bởi `audio-trigger.tsx` theo `ownerBlockId`) trước khi kiểm ở cả 4 chế độ SSR (`crafted`/`reading` × `volume`/`null`, offline, partial check).
    - Track trải nhiều trang phải tách lời thoại theo từng trang.
 4. **Core v2 Architecture Guard:** Mọi kit khởi tạo bằng `defineEbookKit` / `extendEbookKit` với đủ 5 `strategies` tường minh; không thêm cờ đặc thù sách vào Core; không viết `:has(> div` chọc DOM Core; mọi CSS và `@media` trong volume phải scope dưới `[data-book="<templateKey>"]`.
@@ -62,11 +62,13 @@ description: "Use when designing a new ebook volume/kit, extending @memox/ebook-
 ### Nhánh D — Triển khai & Kiểm định Cổng 5B (Supabase + R2 + Trình duyệt thật)
 Luôn truyền `EBOOK_TARGET_PROJECT=<project-ref>` (và `EBOOK_SUPABASE_ENV` khi nhắm Staging) cùng tài khoản test sạch riêng biệt:
 
-1. **Cài đặt sách lần đầu (First-Time Install):**
-   - `setup-book.mjs --book N --series-slug <slug> --dry-run` → kiểm xong bỏ `--dry-run` (sách được tạo ở trạng thái **`draft`**, chưa công bố ra người học).
-   - Đẩy từng chương (`deploy-chapter.mjs --dry-run` → `deploy-chapter.mjs`) và gắn audio (`upload-and-attach-audio.mjs`).
-   - Dựng bản preview local (`SERVE_PORT=4180 bash tools/ebook-pipeline/serve-branch.sh build && start`) nếu nhánh chưa gộp `main`, chạy `verify-live.mjs`, `verify-interactions.mjs`, `grid-ebook.mjs`, `capture-pages.mjs` + `compose-compare.py`.
-   - Chỉ khi mọi chương & audio đã qua Cổng 5B mới công bố sách: `deploy-chapter.mjs --book N --publish-book`.
+1. **Cài đặt sách lần đầu (Staging trước → Production sau):**
+   - *Trên Staging (`EBOOK_SUPABASE_ENV` + `EBOOK_TARGET_PROJECT=<staging-ref>`):*
+     1. Xác nhận `ebook_series` đã `published`, chạy `setup-book.mjs --book N --series-slug <slug> --dry-run` rồi chạy thật (sách ở trạng thái **`draft`**).
+     2. Đẩy các chương (`deploy-chapter.mjs --dry-run` → `deploy-chapter.mjs`) và gắn audio (`upload-and-attach-audio.mjs`).
+     3. Công bố sách **trên Staging** (`deploy-chapter.mjs --book N --publish-book`, thêm `--allow-partial-book` chỉ khi test pilot lẻ chương trên Staging) để kích hoạt `ebook_chapters.is_visible = true` theo trigger SQL.
+     4. Dựng bản preview local cùng `EBOOK_SUPABASE_ENV` (`SERVE_PORT=4180 bash tools/ebook-pipeline/serve-branch.sh build && start`) nếu nhánh chưa gộp `main`, rồi chạy `verify-live.mjs`, `verify-interactions.mjs`, `grid-ebook.mjs`, `capture-pages.mjs` + `compose-compare.py`.
+   - *Cổng 5C trên Production (`EBOOK_TARGET_PROJECT=<prod-ref>`):* chỉ sau khi Staging vượt 100% Cổng 5B mới lặp bước `setup-book` → đẩy đủ mọi chương & audio khi sách còn `draft` → chạy `deploy-chapter.mjs --book N --publish-book` cuối cùng để công bố ra người học.
 2. **Cập nhật chương đã xuất bản (Update Flow):**
    - `deploy-chapter.mjs --book N --unit unit-XX --dry-run` → so khớp với bản DB đang chạy qua `compare-deploy-payload.mjs`.
    - Chạy trọn chuỗi Cổng 5B: `bash tools/ebook-pipeline/gate-chapter.sh --book N --chapters "1 2"` (mặc định `--strict-warnings`, chạy tuần tự `verify → deploy → audio → live → interactions`). Khi chạy `deploy-chapter.mjs` lẻ, truyền thêm `--expected-revision <uuid>` để chặn ghi đè đồng thời.

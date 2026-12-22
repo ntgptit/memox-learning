@@ -16,6 +16,7 @@ export function effectivePageStudyGuideMode(page) {
   return hasProtected ? 'after-check' : null
 }
 
+// Enumerate ALL audioCue owners matching core/schema/blocks.ts and core/schema/document.ts in rendering order (R4).
 function collectBlockCues(block, page, out) {
   let cueIndexInBlock = 0
   const pushCue = (cue, ownerPath) => {
@@ -49,6 +50,9 @@ function collectBlockCues(block, page, out) {
       case 'grammar-box':
         ;(p.examples ?? []).forEach((ex, i) => isCueObject(ex?.audioCue) && pushCue(ex.audioCue, `${prefix}.examples[${i}].audioCue`))
         break
+      case 'speaking-drill':
+        ;(p.modelLines ?? []).forEach((line, i) => isCueObject(line?.audioCue) && pushCue(line.audioCue, `${prefix}.modelLines[${i}].audioCue`))
+        break
       case 'labeled-diagram':
         ;(p.hotspots ?? []).forEach((spot, i) => isCueObject(spot?.audioCue) && pushCue(spot.audioCue, `${prefix}.hotspots[${i}].audioCue`))
         break
@@ -70,7 +74,11 @@ function collectBlockCues(block, page, out) {
         items.forEach((it, i) => isCueObject(it?.audioCue) && pushCue(it.audioCue, `${prefix}.items[${i}].audioCue`))
         break
       }
+      case 'exercise-match':
+        ;(p.leftItems ?? []).forEach((it, i) => isCueObject(it?.audioCue) && pushCue(it.audioCue, `${prefix}.leftItems[${i}].audioCue`))
+        break
       case 'exercise-order':
+      case 'exercise-write':
         ;(p.items ?? []).forEach((it, i) => isCueObject(it?.audioCue) && pushCue(it.audioCue, `${prefix}.items[${i}].audioCue`))
         break
       case 'exercise-set':
@@ -78,6 +86,11 @@ function collectBlockCues(block, page, out) {
         break
       case 'custom':
         if (isCueObject(p.data?.audioCue)) pushCue(p.data.audioCue, `${prefix}.data.audioCue`)
+        if (Array.isArray(p.data?.lines)) {
+          p.data.lines.forEach((line, i) => {
+            if (isCueObject(line?.audioCue)) pushCue(line.audioCue, `${prefix}.data.lines[${i}].audioCue`)
+          })
+        }
         break
       default:
         break
@@ -113,29 +126,33 @@ export function indexBlocks(doc) {
   return blocks
 }
 
-export function resolveButtonCue({ blocks, cues = [], cueEntries = null, blockPage = null, hostBlockId = null, replayOfAttr = null, cueIndexInBlock = 0, label = '' }) {
+// Derive expected replayOf SOLELY from the document (NEVER let DOM replayOfAttr override it — R6).
+export function resolveButtonCue({ blocks, cues = [], cueEntries = null, blockPage = null, hostBlockId = null, cueIndexInBlock = 0, label = '' }) {
   const pageMap = blockPage ?? blocks?.blockPage ?? new Map()
   const host = hostBlockId ? blocks.get(hostBlockId) : undefined
   const hostPage = hostBlockId ? pageMap.get(hostBlockId) : undefined
   const hostMode = effectivePageStudyGuideMode(hostPage)
-  const replayOf = replayOfAttr || host?.payload?.replayOf?.blockId || undefined
-  if (replayOf !== undefined) {
-    const target = blocks.get(replayOf)
+  const docReplayOf = host?.payload?.replayOf?.blockId
+  if (docReplayOf !== undefined && cueIndexInBlock === 0) {
+    const target = blocks.get(docReplayOf)
     const cue = target?.payload?.audioCue
     const ok = isCueObject(cue)
     return {
       cue: ok ? cue : null,
-      replayOf,
+      replayOf: docReplayOf,
+      expectedReplayOf: docReplayOf,
       blockId: hostBlockId,
+      cueIndexInBlock,
       lockedBeforeCheck: hostMode === 'after-check',
     }
   }
+  const effectiveOwnIndex = docReplayOf !== undefined ? Math.max(0, cueIndexInBlock - 1) : cueIndexInBlock
   const cueLabel = (label ?? '').split(' — ')[0].trim()
   const entries = Array.isArray(cueEntries) ? cueEntries : []
   if (hostBlockId && entries.length > 0) {
     const owned = entries.filter((e) => e.blockId === hostBlockId)
     if (owned.length > 0) {
-      const byIndex = owned[cueIndexInBlock]
+      const byIndex = owned[effectiveOwnIndex]
       const byLabel = cueLabel ? owned.find((e) => (e.cue.label ?? '').trim() === cueLabel) : null
       const picked =
         byIndex && (!cueLabel || !byIndex.cue.label || byIndex.cue.label.trim() === cueLabel)
@@ -144,7 +161,9 @@ export function resolveButtonCue({ blocks, cues = [], cueEntries = null, blockPa
       return {
         cue: picked?.cue ?? null,
         replayOf: undefined,
+        expectedReplayOf: undefined,
         blockId: hostBlockId,
+        cueIndexInBlock,
         lockedBeforeCheck: hostMode === 'after-check',
       }
     }
@@ -154,7 +173,9 @@ export function resolveButtonCue({ blocks, cues = [], cueEntries = null, blockPa
   return {
     cue: found,
     replayOf: undefined,
+    expectedReplayOf: undefined,
     blockId: hostBlockId,
+    cueIndexInBlock,
     lockedBeforeCheck: hostMode === 'after-check',
   }
 }
@@ -196,19 +217,21 @@ function choicePlan(payload, part) {
     }
     offset += n
   }
-  return { graded, open: [], ungraded, autosave: [], unsupported: [] }
+  return { graded, gradedParts: graded ? [graded] : [], open: [], ungraded, autosave: [], unsupported: [] }
 }
 
 function matchPlan(payload, part) {
   const left = payload.leftItems?.[0]
-  if (!left) return { graded: null, open: [], ungraded: [], autosave: [], unsupported: [] }
+  if (!left) return { graded: null, gradedParts: [], open: [], ungraded: [], autosave: [], unsupported: [] }
   const group = payload.groups?.find((g) => g.itemIds.includes(left.itemId))
   const opts = group ? payload.rightOptions.filter((o) => group.optionIds.includes(o.optionId)) : payload.rightOptions
   const pair = payload.pairs.find((pr) => pr.itemId === left.itemId)
   const right = opts.findIndex((o) => o.optionId === pair?.optionId)
-  const wrong = opts.findIndex((o, i) => i !== right)
+  const wrong = opts.findIndex((_o, i) => i !== right)
+  const graded = right < 0 || wrong < 0 ? null : { mode: 'click', part, itemId: left.itemId, right, wrong }
   return {
-    graded: right < 0 || wrong < 0 ? null : { mode: 'click', part, itemId: left.itemId, right, wrong },
+    graded,
+    gradedParts: graded ? [graded] : [],
     open: [],
     ungraded: [],
     autosave: [],
@@ -232,22 +255,31 @@ function orderPlan(payload, part) {
     }
     const rightLabels = rightSeq.map((i) => tokens[i].text)
     const wrongLabels = wrongSeq.map((i) => tokens[i].text)
+    const graded = {
+      mode: 'order',
+      part,
+      itemId: item.itemId,
+      itemIndex: idx,
+      right: rightLabels,
+      wrong: wrongLabels,
+    }
     return {
-      graded: {
-        mode: 'order',
-        part,
-        itemId: item.itemId,
-        itemIndex: idx,
-        right: rightLabels,
-        wrong: wrongLabels,
-      },
+      graded,
+      gradedParts: [graded],
       open: [],
       ungraded: [],
       autosave: [],
       unsupported: [],
     }
   }
-  return { graded: null, open: [], ungraded: [], autosave: [], unsupported: items.length > 0 ? ['exercise-order: no multi-token orderable item'] : [] }
+  return {
+    graded: null,
+    gradedParts: [],
+    open: [],
+    ungraded: [],
+    autosave: [],
+    unsupported: items.length > 0 ? ['exercise-order: no multi-token orderable item'] : [],
+  }
 }
 
 const isContextItem = (item) => item.isContext === true
@@ -291,7 +323,7 @@ function fillPlan(payload, part) {
       }
     }
   }
-  return { graded, open, ungraded: [], autosave: [], unsupported: [] }
+  return { graded, gradedParts: graded ? [graded] : [], open, ungraded: [], autosave: [], unsupported: [] }
 }
 
 function tablePlan(payload, part) {
@@ -317,17 +349,17 @@ function tablePlan(payload, part) {
       }
     }
   }
-  return { graded, open: [], ungraded, autosave, unsupported: [] }
+  return { graded, gradedParts: graded ? [graded] : [], open: [], ungraded, autosave, unsupported: [] }
 }
 
 function writePlan(payload, part) {
   const first = payload.items?.[0]
   const autosave = first ? [{ mode: 'write', part, itemId: first.itemId }] : []
-  return { graded: null, open: [], ungraded: [], autosave, unsupported: [] }
+  return { graded: null, gradedParts: [], open: [], ungraded: [], autosave, unsupported: [] }
 }
 
 export function gradePlanOf(kind, payload, part = undefined) {
-  if (!payload) return { graded: null, open: [], ungraded: [], autosave: [], unsupported: [] }
+  if (!payload) return { graded: null, gradedParts: [], open: [], ungraded: [], autosave: [], unsupported: [] }
   if (kind === 'exercise-choice') return choicePlan(payload, part)
   if (kind === 'exercise-match') return matchPlan(payload, part)
   if (kind === 'exercise-order') return orderPlan(payload, part)
@@ -335,10 +367,11 @@ export function gradePlanOf(kind, payload, part = undefined) {
   if (kind === 'exercise-table') return tablePlan(payload, part)
   if (kind === 'exercise-write') return writePlan(payload, part)
   if (kind === 'exercise-set') {
-    const plan = { graded: null, open: [], ungraded: [], autosave: [], unsupported: [] }
+    const plan = { graded: null, gradedParts: [], open: [], ungraded: [], autosave: [], unsupported: [] }
     for (const p of payload.parts ?? []) {
       const sub = gradePlanOf(p.kind, p.payload, p.partId)
       if (!plan.graded && sub.graded) plan.graded = sub.graded
+      plan.gradedParts.push(...sub.gradedParts)
       plan.open.push(...sub.open)
       plan.ungraded.push(...sub.ungraded)
       plan.autosave.push(...sub.autosave)
@@ -346,19 +379,21 @@ export function gradePlanOf(kind, payload, part = undefined) {
     }
     return plan
   }
-  return { graded: null, open: [], ungraded: [], autosave: [], unsupported: [`unsupported kind ${kind}`] }
+  return { graded: null, gradedParts: [], open: [], ungraded: [], autosave: [], unsupported: [`unsupported kind ${kind}`] }
 }
 
 export function buildExpectedInventory(doc) {
   const cueEntries = collectCueEntries(doc)
   const blocks = indexBlocks(doc)
-  const expectedCues = [...cueEntries]
+  const replayBlocks = new Set()
+  const expectedCues = []
   for (const page of doc.pages ?? []) {
     for (const block of page.blocks ?? []) {
       const replayTargetId = block.payload?.replayOf?.blockId
       if (replayTargetId) {
         const target = blocks.get(replayTargetId)
         if (target && isCueObject(target.payload?.audioCue)) {
+          replayBlocks.add(block.blockId)
           expectedCues.push({
             cue: target.payload.audioCue,
             blockId: block.blockId,
@@ -371,6 +406,12 @@ export function buildExpectedInventory(doc) {
         }
       }
     }
+  }
+  for (const entry of cueEntries) {
+    expectedCues.push({
+      ...entry,
+      cueIndexInBlock: replayBlocks.has(entry.blockId) ? entry.cueIndexInBlock + 1 : entry.cueIndexInBlock,
+    })
   }
   const exercises = []
   const EXERCISE_KINDS = new Set([

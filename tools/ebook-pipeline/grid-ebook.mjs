@@ -13,6 +13,7 @@ import {
   bookFromArgs,
   findBook,
   parseArgs,
+  parseStrictPositiveInt,
   runMain,
   unitTag,
 } from './books.mjs'
@@ -24,8 +25,11 @@ runMain(async () => {
     known: ['book', 'chapter', 'base', 'base-url', 'widths', 'modes', 'out', 'pages', 'shots', 'min-chart-font', 'min-target', 'print'],
   })
   const book = bookFromArgs(args)
-  const chapterNo = Number.parseInt(String(args.chapter ?? ''), 10)
-  if (!Number.isSafeInteger(chapterNo) || chapterNo < 1 || chapterNo > book.chapterCount) {
+  let chapterNo
+  try {
+    chapterNo = parseStrictPositiveInt(args.chapter, '--chapter', { min: 1, max: book.chapterCount })
+  } catch (err) {
+    console.error(err.message)
     console.error(
       'usage: node tools/ebook-pipeline/grid-ebook.mjs --book N --chapter N [--base URL | --base-url URL] [--widths 360,1440] [--modes light,dark] [--out DIR] [--pages all|id,id] [--shots yes|no]',
     )
@@ -39,8 +43,15 @@ runMain(async () => {
   if (modes.some((m) => m !== 'light' && m !== 'dark')) throw new Error(`Invalid --modes: ${args.modes} (expected light,dark)`)
   const out = path.resolve(args.out ?? path.join(book.gateDir, 'grid', unitTag(chapterNo)))
   assertOutsideRepo(out, 'grid-ebook --out')
-  const requestedPages = !args.pages || args.pages === 'all' ? null : args.pages.split(',').map((s) => s.trim()).filter(Boolean)
-  const pageFilter = requestedPages ? new Set(requestedPages) : null
+  let pageFilter = null
+  if (args.pages !== undefined && args.pages !== 'all') {
+    const rawParts = String(args.pages).split(',').map((s) => s.trim())
+    if (rawParts.length === 0 || rawParts.some((s) => !s)) {
+      console.error(`Invalid --pages value "${args.pages}": empty page ID or empty filter is not allowed (use "all" or comma-separated page IDs).`)
+      process.exit(2)
+    }
+    pageFilter = new Set(rawParts)
+  }
   const shots = args.shots !== 'no'
   const MIN_FONT = Number(args['min-chart-font'] ?? 12)
   const MIN_TARGET = Number(args['min-target'] ?? 44)

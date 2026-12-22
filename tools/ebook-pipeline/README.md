@@ -71,26 +71,35 @@ EBOOK_WORKSPACE=/path/to/workspace \
   node --experimental-strip-types tools/ebook-pipeline/reconcile-appendix.ts --book 2 unit-01
 ```
 
-### Luồng A — Cài đặt sách lần đầu (First-Time Install, giữ `draft` cho tới khi kiểm xong)
+### Luồng A — Cài đặt sách lần đầu (Staging trước, Production sau)
+
+> **Lưu ý về trạng thái hiển thị (SQL `fc_ebooks_set_chapter_visibility_trigger`):** `verify-live.mjs` chỉ kiểm các chương có `is_visible = true`, và trigger DB chỉ đặt `is_visible = true` khi cả chuỗi cha (`ebook_series` → `ebooks` → `ebook_chapters`) đều ở trạng thái `published`. Vì vậy hãy chạy trọn Luồng A trên **môi trường Staging tách biệt** trước (`EBOOK_SUPABASE_ENV` + `EBOOK_TARGET_PROJECT=<staging-ref>`), chỉ chuyển sang Production (Cổng 5C) sau khi Staging đạt 100%.
 
 ```bash
-# 1. Tạo sách ở trạng thái DRAFT, tải bìa R2, tạo ngôn ngữ dịch, danh sách chương và khe track audio (idempotent)
-EBOOK_WORKSPACE=/path/to/workspace EBOOK_TARGET_PROJECT=<project-ref> \
+# 1. Tạo sách ở trạng thái DRAFT trên Staging (xác nhận ebook_series trên Staging đã published),
+#    tải bìa R2, tạo ngôn ngữ dịch, danh sách chương và khe track audio (idempotent)
+EBOOK_WORKSPACE=/path/to/workspace EBOOK_SUPABASE_ENV=/path/to/staging.env EBOOK_TARGET_PROJECT=<staging-ref> \
   node tools/ebook-pipeline/setup-book.mjs --book 3 --series-slug topik --dry-run
-EBOOK_WORKSPACE=/path/to/workspace EBOOK_TARGET_PROJECT=<project-ref> \
+EBOOK_WORKSPACE=/path/to/workspace EBOOK_SUPABASE_ENV=/path/to/staging.env EBOOK_TARGET_PROJECT=<staging-ref> \
   node tools/ebook-pipeline/setup-book.mjs --book 3 --series-slug topik
 
-# 2. Đẩy và kiểm định từng chương + audio (vẫn ẩn với người học vì sách đang là draft)
-EBOOK_WORKSPACE=/path/to/workspace EBOOK_TARGET_PROJECT=<project-ref> \
+# 2. Đẩy toàn bộ chương và gắn audio trên Staging (sách vẫn là draft trong lúc nạp đủ chương)
+EBOOK_WORKSPACE=/path/to/workspace EBOOK_SUPABASE_ENV=/path/to/staging.env EBOOK_TARGET_PROJECT=<staging-ref> \
   node tools/ebook-pipeline/deploy-chapter.mjs --book 3 --unit unit-01 --dry-run
-EBOOK_WORKSPACE=/path/to/workspace EBOOK_TARGET_PROJECT=<project-ref> \
+EBOOK_WORKSPACE=/path/to/workspace EBOOK_SUPABASE_ENV=/path/to/staging.env EBOOK_TARGET_PROJECT=<staging-ref> \
   node tools/ebook-pipeline/deploy-chapter.mjs --book 3 --unit unit-01
-EBOOK_WORKSPACE=/path/to/workspace EBOOK_TARGET_PROJECT=<project-ref> \
+EBOOK_WORKSPACE=/path/to/workspace EBOOK_SUPABASE_ENV=/path/to/staging.env EBOOK_TARGET_PROJECT=<staging-ref> \
+  node tools/ebook-pipeline/deploy-chapter.mjs --book 3 --unit unit-02
+EBOOK_WORKSPACE=/path/to/workspace EBOOK_SUPABASE_ENV=/path/to/staging.env EBOOK_TARGET_PROJECT=<staging-ref> \
   node tools/ebook-pipeline/upload-and-attach-audio.mjs --book 3 --chapter 2 --steps check,upload,publish,attach
 
-# 3. Chỉ công bố sách ra người học SAU KHI mọi chương và audio đã đẩy xong & vượt Cổng 5B
-EBOOK_WORKSPACE=/path/to/workspace EBOOK_TARGET_PROJECT=<project-ref> \
+# 3. Công bố sách trên Staging để bật is_visible = true cho bước kiểm trình duyệt Cổng 5B
+#    (mặc định chặn nếu chưa đủ book.chapterCount chương đã published; chỉ thêm --allow-partial-book khi test pilot 1 chương trên Staging)
+EBOOK_WORKSPACE=/path/to/workspace EBOOK_SUPABASE_ENV=/path/to/staging.env EBOOK_TARGET_PROJECT=<staging-ref> \
   node tools/ebook-pipeline/deploy-chapter.mjs --book 3 --publish-book
+
+# 4. Chạy kiểm trình duyệt Cổng 5B trên Staging (verify-live.mjs, verify-interactions.mjs, grid-ebook.mjs, capture-pages.mjs)
+# 5. Cổng 5C (Production): lặp lại bước 1 -> 2 -> 3 với EBOOK_TARGET_PROJECT=<prod-ref> sau khi Staging đạt 100%.
 ```
 
 ### Luồng B — Cập nhật chương đã xuất bản (Update Flow)

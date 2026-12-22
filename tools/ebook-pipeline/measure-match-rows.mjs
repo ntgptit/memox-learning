@@ -1,5 +1,7 @@
 // Measure exercise-match rows (overlap, text overflow, option alignment) at 1440/1024/768/640/360 px on published chapters.
-// Usage: node tools/ebook-pipeline/measure-match-rows.mjs --book N | --books 3,4 [--chapters "1 2"] [--base-url URL]
+// Requires explicit --chapters (or --all-chapters), reconciles every expected match block owner from the active revision,
+// and cleans scoped progress in finally.
+// Usage: node tools/ebook-pipeline/measure-match-rows.mjs --book N | --books 3,4 (--chapters "1 2" | --all-chapters) [--base-url URL]
 //   env FONT_SCALE=1.2 (sets --eb-font-scale), SHOT_DIR=<dir> (block screenshots at 1440 and 768)
 import fs from 'node:fs'
 import path from 'node:path'
@@ -16,27 +18,32 @@ import {
 import { launch, login } from './browser.mjs'
 import { progressState, resetProgress } from './reset-progress.mjs'
 
-function countMatchBlocksInDoc(doc) {
-  let count = 0
+function extractExpectedMatchOwners(doc) {
+  const owners = []
   for (const page of doc?.pages ?? []) {
     for (const block of page.blocks ?? []) {
-      if (block.kind === 'exercise-match') count++
-      else if (block.kind === 'exercise-set') {
+      if (block.kind === 'exercise-match') {
+        owners.push({ blockId: block.blockId, partId: null, expectedRows: (block.payload?.leftItems ?? []).length })
+      } else if (block.kind === 'exercise-set') {
         for (const p of block.payload?.parts ?? []) {
-          if (p.kind === 'exercise-match') count++
+          if (p.kind === 'exercise-match') {
+            owners.push({ blockId: block.blockId, partId: p.partId, expectedRows: (p.payload?.leftItems ?? []).length })
+          }
         }
       }
     }
   }
-  return count
+  return owners
 }
 
 runMain(async () => {
   const args = parseArgs(process.argv.slice(2), {
     known: ['book', 'books', 'chapters', 'base-url'],
+    boolean: ['all-chapters'],
   })
   const list = String(args.books ?? args.book ?? '').split(',').filter(Boolean)
-  if (list.length === 0) throw new Error('Usage: measure-match-rows.mjs --book N | --books 3,4 [--chapters ...] [--base-url URL]')
+  if (list.length === 0) throw new Error('Usage: measure-match-rows.mjs --book N | --books 3,4 (--chapters "1 2" | --all-chapters) [--base-url URL]')
+  const allChapters = args['all-chapters'] === 'true'
   if (process.env.SHOT_DIR) {
     assertOutsideRepo(process.env.SHOT_DIR, 'SHOT_DIR')
     fs.mkdirSync(process.env.SHOT_DIR, { recursive: true })
@@ -47,6 +54,13 @@ runMain(async () => {
   const BASE = bases[0]
   const maxChapters = Math.max(...books.map((b) => b.chapterCount))
   const onlyChapters = chaptersFromArgs(args, maxChapters)
+  // B33: require explicit chapter selection (or --all-chapters).
+  if (!allChapters && onlyChapters.length === 0) {
+    throw new Error('measure-match-rows.mjs requires explicit --chapters "1 2" (or pass --all-chapters intentionally)')
+  }
+  if (allChapters && onlyChapters.length > 0) {
+    throw new Error('measure-match-rows.mjs: cannot combine --chapters with --all-chapters')
+  }
 
   const { sb, user, admin, require, projectRef } = await adminClient({ book: books[0], requireExplicitTarget: true })
   const targets = []
@@ -61,8 +75,8 @@ runMain(async () => {
       .is('deleted_at', null)
       .order('chapter_number')
     if (error) throw error
-    const chosen = onlyChapters.length ? (chs ?? []).filter((c) => onlyChapters.includes(c.chapter_number)) : (chs ?? [])
-    const missingChs = onlyChapters.filter((n) => !(chs ?? []).some((c) => c.chapter_number === n))
+    const chosen = allChapters ? (chs ?? []) : (chs ?? []).filter((c) => onlyChapters.includes(c.chapter_number))
+    const missingChs = allChapters ? [] : onlyChapters.filter((n) => !(chs ?? []).some((c) => c.chapter_number === n))
     if (missingChs.length > 0) {
       throw new Error(`${book.slug}: requested chapter(s) not visible: ${missingChs.join(', ')}`)
     }
@@ -86,7 +100,7 @@ runMain(async () => {
         slug: book.slug,
         templateKey: book.templateKey,
         chapter: ch.chapter_number,
-        expectedMatchBlocks: countMatchBlocksInDoc(doc),
+        expectedOwners: extractExpectedMatchOwners(doc),
         url: `${BASE}/ebooks/${row.id}/chapters/${ch.id}`,
       })
     }
@@ -95,7 +109,7 @@ runMain(async () => {
 
   const { browser, page, pageErrors } = await launch(require)
   const out = []
-  const vanished = []
+  const missingOwners = []
   let runError = null
   const resets = []
   const afterStates = []
@@ -112,14 +126,19 @@ runMain(async () => {
         }, process.env.FONT_SCALE)
         await page.waitForTimeout(300)
       }
-      const rows = await page.locator('[data-match-row]').count()
-      if (rows === 0) {
-        if (t.expectedMatchBlocks > 0) {
-          vanished.push({ slug: t.slug, chapter: t.chapter, expectedMatchBlocks: t.expectedMatchBlocks, renderedRows: 0 })
+      // B40: reconcile EVERY expected match owner (blockId + optional partId) against rendered [data-match-row] counts!
+      for (const owner of t.expectedOwners) {
+        const sel = owner.partId
+          ? `[data-block="${owner.blockId}"] [data-exercise-part="${owner.partId}"] [data-match-row]`
+          : `[data-block="${owner.blockId}"] [data-match-row]`
+        const rendered = await page.locator(sel).count()
+        if (rendered < owner.expectedRows) {
+          missingOwners.push({ slug: t.slug, chapter: t.chapter, ...owner, rendered })
         }
-        continue
       }
-      const res = { slug: t.slug, chapter: t.chapter, rows, expectedMatchBlocks: t.expectedMatchBlocks, bad: {} }
+      const rows = await page.locator('[data-match-row]').count()
+      if (rows === 0) continue
+      const res = { slug: t.slug, chapter: t.chapter, rows, expectedMatchBlocks: t.expectedOwners.length, bad: {} }
       for (const w of [1440, 1024, 768, 640, 360]) {
         await page.setViewportSize({ width: w, height: 900 })
         await page.waitForTimeout(400)
@@ -193,12 +212,12 @@ runMain(async () => {
 
   for (const r of out) console.log(JSON.stringify(r))
   const bad = out.filter((r) => Object.keys(r.bad).length > 0 || Object.values(r.align ?? {}).some((a) => a.length > 0))
-  if (out.length === 0 || vanished.length > 0 || bad.length > 0 || pageErrors.length > 0 || resets.some((r) => !r.ok) || afterStates.some((s) => !s.ok)) {
+  if (out.length === 0 || missingOwners.length > 0 || bad.length > 0 || pageErrors.length > 0 || resets.some((r) => !r.ok) || afterStates.some((s) => !s.ok)) {
     console.error(
       'MATCH ROWS FAILED',
       JSON.stringify({
         measuredChapters: out.length,
-        vanished,
+        missingOwners,
         chapters: bad.map((r) => `${r.slug}#${r.chapter}`),
         pageErrors,
         resets,
