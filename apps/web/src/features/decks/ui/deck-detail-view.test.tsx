@@ -490,4 +490,22 @@ describe('DeckCardList (S16 cards)', () => {
     expect(screen.queryByRole('button', { name: 'Ẩn thẻ: 김치찌개' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Hiện lại thẻ: 국수' })).not.toBeInTheDocument()
   })
+
+  it('shows descriptive tooltips on hover for icon actions and mastery bars in the card list', async () => {
+    const cards = [
+      { id: 'c1', word: '김치찌개', meaning: 'canh kim chi', status: { kind: 'due' as const }, masteryPercent: 45 },
+      { id: 'c2', word: '국수', meaning: 'mì sợi', status: { kind: 'excluded' as const }, masteryPercent: 0 },
+    ]
+    await renderWithRouter(<DeckCardList {...listProps({ cards, onToggleExcluded: vi.fn(), onSpeak: vi.fn() })} />)
+    await userEvent.hover(await screen.findByRole('button', { name: 'Ẩn thẻ: 김치찌개' }))
+    expect(await screen.findByText('Ẩn khỏi các chế độ học')).toBeInTheDocument()
+    await userEvent.hover(screen.getByRole('button', { name: 'Hiện lại thẻ: 국수' }))
+    expect(await screen.findByText('Hiện lại trong các chế độ học')).toBeInTheDocument()
+    await userEvent.hover(screen.getByRole('button', { name: 'Đọc to: 김치찌개' }))
+    expect(await screen.findByText('Đọc to')).toBeInTheDocument()
+    await userEvent.hover(screen.getByRole('button', { name: 'Lọc và thứ tự thẻ' }))
+    expect(await screen.findByText('Lọc và thứ tự thẻ')).toBeInTheDocument()
+    await userEvent.hover(screen.getByRole('img', { name: 'Mức thuộc 2 nấc' }))
+    expect(await screen.findByText('Mức thuộc 2 nấc')).toBeInTheDocument()
+  })
 })

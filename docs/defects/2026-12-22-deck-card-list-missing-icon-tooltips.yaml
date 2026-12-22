@@ -1,0 +1,60 @@
+id: 2026-12-22-deck-card-list-missing-icon-tooltips
+analysis_version: 2
+title: Icon buttons and mastery indicator in deck card list had no visible tooltips on hover
+status: FIXED
+kind: technical
+found_by: user
+severity: minor
+area: [decks]
+class: a11y
+pattern: visual-hierarchy-gap
+symptom: |
+  Hovering over icon-only controls on the deck detail screen (hide/show card eye icon, speak icon, filter/sort icon, deck menu icon, and the 5-bar mastery indicator) displayed no tooltip, leaving sighted desktop users unsure what each icon does.
+detection: |
+  Reported directly by the user after PR #11 was deployed.
+reported: |
+  item icon trong màn hình chả có tooltip gì? đọc người dùng cả hiểu gì
+escape: |
+  Unit tests and axe checks only verified `aria-label` (for screen readers) and click handlers, never checking whether sighted users get visible tooltips on hover for icon-only buttons.
+direct_cause: |
+  Icon-only `<Button size="icon-sm">` controls and `CardMastery` in `DeckCardList` / `DeckActionsMenu` only set `aria-label` and were not wrapped in `@/components/ui/tooltip` (`Tooltip` + `TooltipTrigger` + `TooltipContent`).
+why_chain:
+  - Sighted users saw no explanation when hovering over the eye, speaker, filter, menu, or mastery icons.
+  - Those controls only carried `aria-label` without a shadcn `Tooltip` wrapper.
+  - When adding the new hide/show icon button and redesigning `CardMastery` into 5 signal bars, we followed the existing icon-button pattern in `deck-card-list.tsx` without checking hover discoverability on desktop.
+root_cause: |
+  Icon-only controls and compact visual indicators on `SCR-C-DECK-DETAIL` relied solely on `aria-label` without visible tooltips, and no test asserted hover tooltip visibility.
+fix: |
+  Extracted `DeckCardRow` to `deck-card-row.tsx` (keeping both files under the 300-line limit), wrapped icon-only controls (hide/show card, speak, filter/sort, close search, desktop deck actions menu) and `CardMastery` in `TooltipProvider` + `Tooltip` with localized vi/en/ko tooltip text, and added hover tooltip tests in `deck-detail-view.test.tsx`.
+regression:
+  risk: low
+  affected: DeckCardList, DeckCardRow, and DeckActionsMenu on SCR-C-DECK-DETAIL (including dropdown menu trigger composition and link clicks on card rows)
+  verified: Verified via unit tests (hover tooltips, dropdown open/filter, card link, hide/show click), integration test, typecheck, and lint
+  ref: apps/web/src/features/decks/ui/deck-detail-view.test.tsx
+similar:
+  query: rg -n 'size="icon' apps/web/src/features/decks/ui
+  results:
+    - where: apps/web/src/features/decks/ui/deck-card-row.tsx
+      action: fixed
+      note: Added tooltips to hide/show card button, speak button, and CardMastery bars
+      ref: apps/web/src/features/decks/ui/deck-detail-view.test.tsx
+    - where: apps/web/src/features/decks/ui/deck-card-list.tsx
+      action: fixed
+      note: Added tooltips to filter/sort menu button and search close button
+      ref: apps/web/src/features/decks/ui/deck-detail-view.test.tsx
+    - where: apps/web/src/features/decks/ui/deck-actions-menu.tsx
+      action: fixed
+      note: Added tooltip to desktop deck actions trigger button
+      ref: apps/web/src/features/decks/ui/deck-detail-view.test.tsx
+  note: Checked all icon-only buttons in features/decks/ui; remaining icon buttons in other features can be audited separately if needed.
+prevention:
+  - type: test
+    what: Hover tooltip assertions in deck-detail-view.test.tsx cover every icon-only action and mastery indicator in the deck card list.
+    ref: apps/web/src/features/decks/ui/deck-detail-view.test.tsx
+files:
+  - apps/web/src/features/decks/ui/deck-card-row.tsx
+  - apps/web/src/features/decks/ui/deck-card-list.tsx
+  - apps/web/src/features/decks/ui/deck-actions-menu.tsx
+  - apps/web/src/l10n/messages/cards.ts
+  - apps/web/src/features/decks/ui/deck-detail-view.test.tsx
+tags: [tooltips, decks, ux, a11y]

@@ -22,6 +22,7 @@ import { cloneElement, useState, type ReactElement, type ReactNode } from 'react
 import { Button, buttonVariants } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Sheet, SheetBody, SheetContent, SheetDescription, SheetHeader, SheetList, SheetTitle, SheetTrigger, sheetRowClassName } from '@/components/ui/sheet'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { useFormFactor } from '@/shared/hooks/use-form-factor'
 import { useT } from '@/shared/hooks/use-t'
 import { AppLink, DeckCoverThumb } from '@/shared/ui'
@@ -189,21 +190,26 @@ export function DeckActionsMenu(props: DeckActionsMenuProps) {
 
   if (desktop) {
     return (
-      <DropdownMenu>
-        <DropdownMenuTrigger render={trigger}>
-          {triggerIcon}
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-72">
-          {[modes, manage, danger].map((group, index) => (
-            <DropdownMenuGroup key={index}>
-              {index === 0 ? null : <DropdownMenuSeparator />}
-              {group.map((entry) => (
-                <DropdownEntry key={entry.label} entry={entry} />
-              ))}
-            </DropdownMenuGroup>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <TooltipProvider delay={200}>
+        <DropdownMenu>
+          <Tooltip>
+            <DropdownMenuTrigger render={<TooltipTrigger render={trigger} />}>
+              {triggerIcon}
+            </DropdownMenuTrigger>
+            <TooltipContent>{label}</TooltipContent>
+          </Tooltip>
+          <DropdownMenuContent align="end" className="w-72">
+            {[modes, manage, danger].map((group, index) => (
+              <DropdownMenuGroup key={index}>
+                {index === 0 ? null : <DropdownMenuSeparator />}
+                {group.map((entry) => (
+                  <DropdownEntry key={entry.label} entry={entry} />
+                ))}
+              </DropdownMenuGroup>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </TooltipProvider>
     )
   }
 
