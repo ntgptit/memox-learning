@@ -1,0 +1,81 @@
+---
+name: ebook-production
+description: "Use when designing a new ebook volume/kit, extending @memox/ebook-templates, digitizing PDF books into MemoX chapters, generating ebook art, or verifying and deploying ebook chapters via tools/ebook-pipeline."
+---
+
+# Sản xuất, Thiết kế & Triển khai Ebook trên MemoX
+
+## 1. Bản đồ nguồn sự thật (Đọc đúng phần cần trước khi làm)
+
+| Nhiệm vụ bạn sắp làm | Tài liệu bắt buộc đọc |
+|---|---|
+| Thiết kế sách mới, dựng `Volume` kit, sửa Core v2, CSS/font/mobile | [`docs/product/features/ebooks/book-design-guide.md`](../../../docs/product/features/ebooks/book-design-guide.md) + [ADR-0011](../../../docs/architecture/decisions/0011-ebook-core-factory-and-strategy.md) |
+| Số hóa PDF → JSON/dịch/audio, chống lộ đáp án, artwork, điều phối Wave | [`docs/product/features/ebooks/digitization-rules.md`](../../../docs/product/features/ebooks/digitization-rules.md) |
+| Tránh lặp 83+ lỗi lịch sử (Sync, RPC, Schema, R2, Biểu đồ, Lưới 8px) | [`docs/product/features/ebooks/lessons-learned.md`](../../../docs/product/features/ebooks/lessons-learned.md) |
+| Schema v1, Study-Guide Annotations, DB/PowerSync/EB12 | [`docs/product/features/ebooks/content-schema.md`](../../../docs/product/features/ebooks/content-schema.md), [`data-and-sync.md`](../../../docs/product/features/ebooks/data-and-sync.md) |
+| Chạy CLI kiểm định, đẩy R2/Supabase, kiểm live & lưới 8px | [`tools/ebook-pipeline/README.md`](../../../tools/ebook-pipeline/README.md) |
+
+---
+
+## 2. Đường ray bất di bất dịch (Vi phạm = Dừng ngay)
+
+1. **EB8 — Tuyệt đối không đưa nội dung bản quyền vào git:** PDF, trang scan JPG, file MP3, `books.json` thật, `admin-test.env`, `track-map.json`, bản số hóa `unit-XX/*.json` và cache UUID R2 **phải nằm ngoài repo** trong `EBOOK_WORKSPACE`.
+2. **Luật 13 — Trung thực bản in:** Đáp án chỉ chấp nhận đúng dạng in trên sách và sách đáp án. Không tự bịa đáp án phụ, không tự sửa chính tả bản in; mọi lỗi in của sách gốc ghi vào `ui-gaps.md`.
+3. **Fail-Closed Anti-Spoiler (Sách luyện thi / `after-check`):**
+   - `listening-transcript` không có `audioCue`/`assetId`, `fallbackText` luôn dùng câu giữ chỗ `"듣기 대본은 정답을 확인한 후에 볼 수 있습니다."` (không chứa lời thoại).
+   - Không lộ `@A`/`@B`/`@C` hay `transcriptFallback` trước khi kiểm ở cả 4 chế độ SSR (`crafted`/`reading` × `volume`/`null`, offline, partial check).
+   - Track trải nhiều trang phải tách lời thoại theo từng trang.
+4. **Core v2 Architecture Guard:** Mọi kit khởi tạo bằng `defineEbookKit` / `extendEbookKit` với đủ 5 `strategies` tường minh; không thêm cờ đặc thù sách vào Core; không viết `:has(> div` chọc DOM Core; mọi CSS và `@media` trong volume phải scope dưới `[data-book="<templateKey>"]`.
+5. **Builder-First:** Mọi chương sinh từ `build/build.py` (UTF-8 không BOM). Khi sửa lỗi review, sửa `build.py` và build lại — không vá tay trực tiếp vào `.document.json`.
+6. **Không tin số liệu từ ghi chú hay bằng chứng thiếu đo:** Không đếm câu/trang từ ghi chú; kiểm live phải có ảnh thật > 0 khi JSON có `assetId`; kiểm lưới 8px phải xác nhận giấy Sáng ≠ Tối và SVG `getScreenCTM ≥ 0.99`.
+
+---
+
+## 3. Lộ trình thực thi theo 4 nhánh công việc
+
+### Nhánh A — Khảo sát & Dựng Volume Kit mới (PDF → `@memox/ebook-templates`)
+1. **Macro Audit 100% trang sách** (đếm từ trang thật: `pageKind`, dạng bài, track, màu cụm, khoảng trống schema) → lưu `docs/product/features/ebooks/<book>-macro-audit.md` (không trích văn bản bản quyền dài).
+2. **Đo bản in trên lưới 8px/32px & lấy mẫu RGB → WCAG AA** (chữ ≥ 4.5:1, viền/UI ≥ 3:1 trên cả Sáng & Tối; tách rõ Sans UI vs Serif đề thi).
+3. **Chọn cơ chế mở rộng sạch:**
+   - Dựng `volumes/<series>/<volume>/` (`palette.css`, `tokens.ts`, `kit/`, `custom-blocks/` nếu cần). Webfont riêng cài ở `packages/ebook-templates/package.json`, chỉ import trong volume đó và khai báo lazy chunk trong `apps/web/vite.config.ts`.
+   - Nếu mở rộng `./schema`: giữ tương thích ngược 100% Tập 1–6 (`core-regression-baseline.test.tsx`), cập nhật `inline-emphasis-guard`, `text-field-reach`, `migrator.ts`, và tăng `templateVersion` nếu thêm thành viên union đóng.
+4. **Chạy kiểm định Kit:** `pnpm --filter @memox/ebook-templates run typecheck`, `run lint`, `run test`; sau khi có chương pilot thì chạy `grid-ebook.mjs` (360/1440px × Sáng/Tối) và `capture-pages.mjs` + `compose-compare.py` đối chiếu bản in.
+
+### Nhánh B — Số hóa Chương theo Wave & Review Đối kháng
+1. **Chuẩn bị ngoài git (`EBOOK_WORKSPACE`):** cập nhật `books.json` (theo `books.example.json`) và `track-map.json` (đo `dur_ms` bằng `ffprobe`).
+2. **Chia Wave 2–4 chương song song** cho worker số hóa (mỗi worker giữ riêng thư mục `unit-XX` và `art/unit-XX-manifest.yaml`, không ghi chéo tệp chia sẻ):
+   - Đọc 100% ảnh scan trang chính + sách đáp án; viết `build/build.py` + `ui-gaps.md` (bảng đáp án đủ 100% câu + ghi chú Luật 13).
+   - Tự chạy **Cổng 5A** (`C1–C4`, `C6–C8`):
+     - `EBOOK_WORKSPACE=<dir> node --experimental-strip-types tools/ebook-pipeline/verify-chapter.ts --book N --unit unit-XX` → `0 error, 0 warning`
+     - `node tools/ebook-pipeline/strict-schema-guard.mjs <unit>.document.json` → `OK`, `replacedBlocks = []`
+     - Giáo trình có phụ lục: `reconcile-appendix.ts --book N unit-XX` → `gapCount = 0`
+3. **Review đối kháng độc lập (tối đa 2 vòng — không lặp vô tận):**
+   - Dùng reviewer chỉ-đọc khác worker số hóa: **Codex `gpt-6.3-astra` mức `high`** (không `xhigh` để tránh cạn trần 5 giờ; dự phòng **Gemini 4 Helium `high`** nếu hết hạn mức).
+   - **Vòng 1 (Exhaustive Single-Pass Audit):** bắt buộc `Inspection Log` (đọc đủ ảnh scan + đáp án + JSON/VI), chạy lại C1/C2 + **C5 (ma trận SSR 4 chế độ chống lộ đáp án + partial check + offline)**, phân loại chặt `[BLOCKER]` vs `[NIT]`. Không chặn vì `[NIT]`.
+   - **Vòng 2 (Verification Only):** chỉ xác minh bản sửa các `[BLOCKER]` Vòng 1 và hồi quy `[BLOCKER]` mới; cấm mở rộng phạm vi hay thêm `[NIT]`. Nếu vẫn còn `[BLOCKER]` sau Vòng 2 → **dừng và hỏi chủ dự án**.
+
+### Nhánh C — Sản xuất Artwork (EB15)
+1. Lập **Style Bible + Cast Table** trước khi sinh ảnh.
+2. Prompt tiếng Anh mô tả chính xác chi tiết phân biệt đúng/sai của câu hỏi (độ tuổi, hành động, đồ vật), luôn kèm `NO TEXT, NO LETTERS, NO NUMBERS, NO WATERMARK`.
+3. Hậu xử lý WebP (2×, mục tiêu ≤ 60–160 KB), kiểm tự động bằng `tools/art-check/check_art.py`, rà soát contact sheet trên nền Sáng & Tối.
+
+### Nhánh D — Triển khai & Kiểm định Cổng 5B (Supabase + R2 + Trình duyệt thật)
+1. **Khởi tạo sách (1 lần/cuốn, idempotent):**
+   `EBOOK_WORKSPACE=<dir> node tools/ebook-pipeline/setup-book.mjs --book N --series-slug <slug> --dry-run` → kiểm xong bỏ `--dry-run`.
+2. **Nếu nhánh chưa gộp `main`:** dựng bản preview local (`serve-branch.sh build && serve-branch.sh start`, `browser.mjs` tự bắc cầu CORS Edge Function chỉ cho `localhost`).
+3. **Chạy trọn chuỗi Cổng 5B cho từng chương (đủ `C9–C10`):**
+   - Thử trước: `deploy-chapter.mjs --book N --unit unit-XX --min-template-version V --dry-run` (+ `compare-deploy-payload.mjs` khi cập nhật chương đã xuất bản).
+   - Chạy thật: `EBOOK_WORKSPACE=<dir> bash tools/ebook-pipeline/gate-chapter.sh --book N --chapters "1 2" --min-template-version V` (bật `pipefail`, chạy tuần tự `verify → deploy → audio → live → interactions`).
+   - Kiểm lưới 8px + đối chiếu trang quét trên chương đại diện: `grid-ebook.mjs`, `capture-pages.mjs` + `compose-compare.py` (và `measure-match-rows.mjs` nếu có bài nối).
+4. **Kiểm sạch cuối đợt (`C10`):** `reset-progress.mjs --book N --check` xác nhận sạch tiến độ/đáp án tài khoản test, và `git status` trong repo sạch dữ liệu bản quyền.
+
+---
+
+## 4. Tự kiểm công cụ Pipeline (khi sửa `tools/ebook-pipeline/` hoặc `./schema`)
+
+```bash
+node tools/ebook-pipeline/cover-id.test.mjs
+node tools/ebook-pipeline/selftest.mjs
+node tools/ebook-pipeline/fixtures/run-fixtures.mjs
+node tools/ebook-pipeline/reconcile-fixtures/run.mjs
+```

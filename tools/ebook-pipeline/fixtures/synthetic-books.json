@@ -1,0 +1,146 @@
+{
+  "defaults": {
+    "chapterCount": 15,
+    "audioDurationToleranceMs": 50,
+    "imageWaitMs": 20000,
+    "cueWaitMs": 30000,
+    "baseUrl": "https://memox-learning.vercel.app",
+    "adminEnv": "admin-test.env"
+  },
+  "books": {
+    "1": {
+      "legacy": true,
+      "slotPrefix": "b1-",
+      "assetMap": "book-1/r2-assets.json",
+      "hashMap": "book-1/r2-hashes.json"
+    },
+    "3": {
+      "slug": "korean-general-book-3",
+      "templateKey": "korean-general/book-3",
+      "title": "Synthetic Book 3",
+      "level": "Synthetic",
+      "workDir": "book-3",
+      "scansDir": "book-3/scans",
+      "slotPrefix": "b3-",
+      "assetMap": "book-3/book-3-r2-assets.json",
+      "hashMap": "book-3/book-3-r2-asset-hashes.json",
+      "cover": {
+        "slot": "b3-cover-front",
+        "file": "book-3/cover.webp"
+      },
+      "audio": {
+        "dir": "book-3/audio",
+        "fileNaming": "track-map",
+        "fileRegex": "^\\d+\\.mp3$"
+      },
+      "pageFileOffset": 1,
+      "chapterPages": {
+        "firstPage": 17,
+        "pagesPerChapter": 18
+      },
+      "chapterTitles": [
+        "Unit 1", "Unit 2", "Unit 3", "Unit 4", "Unit 5",
+        "Unit 6", "Unit 7", "Unit 8", "Unit 9", "Unit 10",
+        "Unit 11", "Unit 12", "Unit 13", "Unit 14", "Unit 15"
+      ],
+      "reservedOwners": {
+        "cast": "cast"
+      },
+      "appendix": {
+        "vocabIndexPages": "pp.324-335"
+      },
+      "units": {
+        "unit-01": {
+          "accent": "primary",
+          "tracks": [
+            { "cd": 1, "from": 1, "to": 4 }
+          ]
+        },
+        "unit-07": {
+          "accent": "secondary",
+          "tracks": [
+            { "cd": 1, "from": 25, "to": 29 }
+          ]
+        }
+      }
+    },
+    "4": {
+      "slug": "korean-general-book-4",
+      "templateKey": "korean-general/book-4",
+      "title": "Synthetic Book 4",
+      "level": "Synthetic",
+      "workDir": "book-4",
+      "scansDir": "book-4/scans",
+      "slotPrefix": "b4-",
+      "assetMap": "book-4/book-4-r2-assets.json",
+      "hashMap": "book-4/book-4-r2-asset-hashes.json",
+      "cover": {
+        "slot": "b4-cover-front",
+        "file": "book-4/cover.webp"
+      },
+      "audio": {
+        "dir": "book-4/audio",
+        "fileNaming": "cd-track",
+        "fileRegex": "^cd\\d+-\\d+\\.mp3$"
+      },
+      "pageFileOffset": 1,
+      "chapterPages": {
+        "firstPage": 17,
+        "pagesPerChapter": 18
+      },
+      "chapterTitles": null,
+      "reservedOwners": null,
+      "units": null
+    },
+    "7": {
+      "slug": "topik-2-recipe",
+      "seriesSlug": "topik",
+      "templateKey": "topik/topik-2-recipe",
+      "title": "Synthetic Exam Prep",
+      "level": "TOPIK II",
+      "chapterCount": 23,
+      "workDir": "book-7",
+      "scansDir": "book-7/scans",
+      "slotPrefix": "tr-",
+      "slotGrammar": "^tr-(cover|c\\d{2}|m\\d)-[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "assetMap": "book-7/book-7-r2-assets.json",
+      "hashMap": "book-7/book-7-r2-asset-hashes.json",
+      "cover": {
+        "slot": "tr-cover-front",
+        "file": "book-7/cover.webp"
+      },
+      "audio": {
+        "dir": "book-7/audio",
+        "fileNaming": "track-map",
+        "fileRegex": "\\.mp3$"
+      },
+      "audioPending": true,
+      "pageFileOffset": 0,
+      "chapterRanges": [
+        [14, 42], [43, 72], [73, 95], [96, 103], [104, 108],
+        [109, 125], [126, 137], [139, 152], [154, 169], [170, 175],
+        [176, 181], [182, 185], [186, 192], [193, 200], [202, 217],
+        [218, 230], [231, 238], [240, 243], [244, 255], [256, 268],
+        [269, 272], [273, 277], [279, 288]
+      ],
+      "chapterTitles": [
+        "U1", "U2", "U3", "U4", "U5", "U6", "U7", "U8", "U9", "U10",
+        "U11", "U12", "U13", "U14", "U15", "U16", "U17", "U18", "U19", "U20",
+        "U21", "U22", "U23"
+      ],
+      "reservedOwners": {},
+      "units": {
+        "unit-01": {
+          "accent": "primary",
+          "tracks": []
+        },
+        "unit-07": {
+          "accent": "primary",
+          "tracks": [
+            { "cd": 1, "from": 18, "to": 18 }
+          ]
+        }
+      }
+    }
+  }
+}

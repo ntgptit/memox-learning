@@ -1,6 +1,8 @@
 # Ebook — Dây chuyền sản xuất PDF → Template + Dữ liệu
 
-> Tài liệu thuộc bộ [`docs/product/features/ebooks/`](README.md). Xem trước: [Dữ liệu, PowerSync & Media](data-and-sync.md) · Xem tiếp: [Lộ trình & Rủi ro](roadmap-and-risks.md).
+> Tài liệu thuộc bộ [`docs/product/features/ebooks/`](README.md). Xem trước: [Dữ liệu, PowerSync & Media](data-and-sync.md) · Xem tiếp: [Sổ tay Thiết kế Sách](book-design-guide.md) · [Quy tắc & Checklist Số hóa](digitization-rules.md) · [Lộ trình & Rủi ro](roadmap-and-risks.md).
+
+> **Thực thi thực tế:** Bộ quy tắc số hóa chi tiết (Luật 1–13, chống lộ đáp án, Checklist `C1–C10`, điều phối Wave song song + Review đối kháng tối đa 2 vòng) nằm tại [`digitization-rules.md`](digitization-rules.md); bộ công cụ CLI tự động hóa Cổng 5A/5B nằm tại [`tools/ebook-pipeline/README.md`](../../../../tools/ebook-pipeline/README.md); quy trình cho agent nằm ở skill [`ebook-production`](../../../../.claude/skills/ebook-production/SKILL.md).
 
 ## 1. Nguyên tắc tách 2 dây chuyền & Tách chi phí (EB7)
 

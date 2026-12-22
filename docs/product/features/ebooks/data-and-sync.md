@@ -2,7 +2,7 @@
 
 > Tài liệu thuộc bộ [`docs/product/features/ebooks/`](README.md). Xem trước: [Schema nội dung](content-schema.md) · Xem tiếp: [Dây chuyền sản xuất PDF](production-pipeline.md).
 
-Mô hình bảng dưới đây là **đề xuất kiến trúc** (chưa phải migration; chi tiết cột, index, RLS và routine `fc_ebooks_*` / `fc_media_*` sẽ chốt theo `database-conventions` ở các WP nền DB tương ứng).
+> **Trạng thái (2026-12-22):** Toàn bộ bảng dữ liệu, RLS, RPC (`fc_ebooks_*`, `fc_media_*`), 3 luồng PowerSync và Tiền đề Quản lý Media (EB12) dưới đây **đã triển khai**; nguồn sự thật SQL nằm tại `supabase/migrations/` và `supabase/schemas/`. Lưu ý: định danh bucket R2 (`studybloom-media-public`) là tên tài nguyên vật lý đang dùng chung trên hạ tầng Cloudflare R2.
 
 ---
 
@@ -25,8 +25,10 @@ Mô hình bảng dưới đây là **đề xuất kiến trúc** (chưa phải m
 - **`user_ebook_library`**: sách trong thư viện cá nhân (`id`, `user_id`, `ebook_id`, `added_at`, `deleted_at`) — khóa duy nhất `(user_id, ebook_id)`, dùng tombstone `deleted_at` khi bỏ khỏi thư viện.
 - **`user_ebook_book_progress`** và **`user_ebook_chapter_progress`**: tách hai cấp tiến độ như `Stories`:
   - Cấp sách (`id = <user_id>:<ebook_id>`): vị trí đọc gần nhất của cuốn (`chapter_id`, `page_id`, `block_id`, `read_at`).
-  - Cấp chương (`id = <user_id>:<chapter_id>`): vị trí đọc gần nhất của chương (`revision_id`, `page_id`, `block_id`, `char_offset`, `block_position`, `read_at`) và tỷ lệ hoàn thành (`completion_pct`, tính theo quy tắc giữ giá trị lớn nhất / hợp nhất đã hoàn thành, tách rời với `read_at` gần nhất).
+  - Cấp chương (`id = <user_id>:<chapter_id>`): vị trí đọc gần nhất của chương (`revision_id`, `page_id`, `block_id`, `char_offset`, `block_position`, `read_at`) và tỷ lệ hoàn thành đọc (`completion_pct`, tính theo quy tắc giữ giá trị lớn nhất / chạm đáy cuộn = 100%, tách rời với `read_at` gần nhất).
+  - **Hoàn thành tách Đọc + Bài tập (bổ sung 2026-12-21):** ở trang Chi tiết sách và danh mục chương, với chương có bài tập chấm điểm, trạng thái hoàn thành kết hợp cả **tiến độ đọc (`completion_pct`)** lẫn **số câu bài tập đã hoàn thành từ `user_ebook_answers`** (không đánh dấu xong chương chỉ vì đã cuộn xuống cuối trang).
 - **`user_ebook_answers`**: **trạng thái mới nhất** của một bài tập theo từng phiên bản bài (`id = <user_id>:<chapter_id>:<block_id>:<item_id>:<exercise_version>`, `user_id`, `ebook_id`, `chapter_id`, `revision_id`, `exercise_version`, `block_id`, `item_id`, `answer_json`, `is_checked`, `is_correct`, `client_event_at`, `deleted_at`, `client_event_id`) — không lưu lịch sử từng lần gõ; giữ `exercise_version` qua các lần sửa chính tả để không mất bài cũ, dùng `deleted_at` khi reset bài làm.
+- **Bộ sách đang vận hành trên DB:** `korean-general` (Giáo trình Tiếng Hàn tổng hợp Tập 1–6) và `topik` (*Luyện thi TOPIK*, gồm `TOPIK II 합격 레시피` 23 chương). Khi tạo sách mới qua `tools/ebook-pipeline/setup-book.mjs`, truyền `--series-slug <slug>` (hoặc khai báo `seriesSlug` trong `books.json`) để gắn đúng bộ sách ngay từ đầu.
 - **`user_ebook_bookmarks`** *(Chặng 4)*: đánh dấu trang/khối và ghi chú cá nhân.
 
 ---

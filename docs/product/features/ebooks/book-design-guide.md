@@ -1,0 +1,155 @@
+# Ebook — Sổ tay Thiết kế Sách & Dựng Template Kit (`@memox/ebook-templates`)
+
+> Tài liệu thuộc bộ [`docs/product/features/ebooks/`](README.md). Áp dụng khi thiết kế ngôn ngữ thị giác cho tập/bộ sách mới, mở rộng Core v2, hoặc tinh chỉnh giao diện đọc trên Desktop và Mobile. Xem thêm: [Kiến trúc 4 cấp](architecture.md) · [ADR-0011](../../../architecture/decisions/0011-ebook-core-factory-and-strategy.md) · [Bài học & Cạm bẫy](lessons-learned.md).
+
+---
+
+## 1. Quy trình phân tích bản in nguồn (PDF Design Analysis)
+
+Trước khi viết một dòng CSS hay React nào cho một cuốn sách mới, luôn thực hiện **Phân tích bản in định lượng** thay vì ước lượng bằng mắt:
+
+1. **Phân loại PDF nguồn ngay từ đầu:**
+   - **PDF bản số có lớp chữ (born-digital, ví dụ Tập 6):** dùng `pdftotext` / `PyMuPDF` kiểm tra lớp chữ, màu vector và font gốc; cẩn thận các ký tự PUA / số đóng khung bị ánh xạ font riêng.
+   - **PDF chỉ có trang quét (scan-only, ví dụ Tập 1–5, TOPIK II):** xuất toàn bộ trang thành JPG nhất quán (`p001.jpg…`), đặt `pageFileOffset` trong `books.json` ngoài git (EB8).
+2. **Đo thực địa trên lưới 8px/32px:**
+   - Chọn 12–20 trang đại diện phủ hết mọi `pageKind` (bìa chương, lý thuyết/công thức, bảng từ vựng/Ranking, hội thoại, bài đọc, bài tập, đề thi thử, phụ lục).
+   - Quy chuẩn khung trang về bề rộng mục tiêu Desktop (thường `860px`, ví dụ `max-w-215`) và phủ lưới `8px` nhỏ / `32px` lớn để đo chính xác tỉ lệ cột, chiều cao dải tiêu đề, kích thước huy hiệu, khoảng cách dọc giữa câu hỏi.
+3. **Lấy mẫu RGB trực tiếp & ánh xạ sang WCAG AA (Sáng & Tối):**
+   - Đo RGB của màu nhận diện từng cụm chương (`primary`, `secondary`, `tertiary`, `quaternary`), màu mực chính, mực phụ, màu dẫn chứng, màu viền bảng/ô lưới.
+   - Không bê nguyên màu scan nhạt lên chữ web: điều chỉnh độ tối vừa đủ để mọi chữ thường đạt **≥ 4,5:1**, chữ lớn (≥ 24px hoặc đậm ≥ 18,66px) và viền ô nhập/khung bài tập đạt **≥ 3:1** trên **cả nền Sáng lẫn nền Tối**.
+   - Nếu chữ nằm trên nền họa tiết trang trí (`svg`/`img` tuyệt đối như băng hanji đầu chương), bắt buộc kiểm tương phản **theo từng pixel** (`grid-ebook.mjs`) chứ không chỉ đo trên màu nền phẳng.
+4. **Phân tách ngôn ngữ hình học theo thể loại sách:**
+
+| Chiều thiết kế | Giáo trình nhiều tập (`korean-general/book-1..6`) | Sách luyện thi song song lời giải (`topik/topik-2-recipe`) |
+|---|---|---|
+| Hệ màu cụm | 3 cụm (`primary`, `secondary`, `tertiary`) xoay theo bài | 4 cấp (`primary` 3급 · `secondary` 4급 · `tertiary` 5급 · `quaternary` 6급) |
+| Bố cục trang Desktop | Khung trang đơn xếp dọc (`stackedPageLayout`) | Lưới 2 cột bất đối xứng **`2.1fr : 1fr`** (`createSplitAsidePageLayout`, ~68% : 32%, `gap: 24px`) đặt cột `해설` bên phải câu hỏi |
+| Khung lời giải | Không có cột bên; ghi chú đặt trong `NoteCallout` | Khung chữ L bo góc trên trái `╭── [해설] ────`, nét liền mảnh `1px solid`, nối dọc xuyên nhiều hàng, hỗ trợ `continuation: true` trên trang tiếp nối |
+| Phong cách câu hỏi | `textbookQuestionStrategy` (nút chọn, nối cặp, điền khuyết, bảng) | `examPaperQuestionStrategy` (đề thi TOPIK sạch, số câu chuẩn đề, lựa chọn 1 cột hoặc 4 cột ngang `choiceLayout: 'row'`, dòng nguồn `TOPIK Ⅱ 〈...〉` căn phải đáy cột trái) |
+| Biểu đồ | `screenChartStrategy` (đa sắc hài hòa màu cụm, có kiểm khoảng cách OKLab) | `printChartStrategy` (tông mực in xám/đậm dịu, nhãn đối tượng góc dưới phải `captionBadge`, hỗ trợ thẻ phương án là biểu đồ `options[].chart`) |
+| Mặt viết | `notebookWriteStrategy` (vở kẻ dòng, email, thư, dịch) | `wongojiWriteStrategy` (ô vuông 원고지 20 cột cho câu 53–54, ô gọn 2 dòng cho câu 51–52, hỗ trợ chế độ bài mẫu `displayModelInGrid`) |
+| Nút nghe | `capsuleAudioStrategy` (viên thuốc có nhãn track) | `headphoneAudioStrategy` (biểu tượng tai nghe 2 tông màu: vòm & số track màu than, 2 ốp tai màu đỏ gạch) |
+
+---
+
+## 2. Hệ chữ & Phân cấp thị giác (Typography Rules)
+
+Bài học đắt giá từ đợt hoàn thiện TOPIK II (PR #931–#936): **tuyệt đối không đánh đổi họ chữ (font-family) đặc trưng của bản in khi sửa cỡ chữ (font-size) hay căn chỉnh**.
+
+1. **Phân tách vai trò họ chữ (Sans vs Serif):**
+   - **Nội dung đề thi / đoạn đọc / phương án câu hỏi / đoạn văn mẫu bản in (`--tr-serif` / Noto Serif KR):** giữ đúng họ chữ có chân nếu bản in dùng chữ có chân (như đề thi TOPIK II), để người học quen mặt chữ khi đi thi thật.
+   - **Điều khiển UI, nhãn mục lục, lời giải `해설`, công thức, bảng biểu, ghi chú, bản dịch tiếng Việt (`--eb-sans` / `--tr-sans`):** luôn dùng chữ không chân (`sans-serif`), **không để bản dịch tiếng Việt thừa hưởng `serif`** từ đoạn đọc hay hội thoại.
+2. **Phân cấp cỡ chữ & trục căn chỉnh câu hỏi (UI-01 → UI-10):**
+   - **Số thứ tự câu hỏi:** vừa tầm với nội dung câu hỏi (không phóng quá to gây lệch trục), **căn thẳng đường cơ sở / mép trên** với dòng đầu của nội dung câu hỏi, khoảng cách số → chữ gọn gàng.
+   - **Đáp án không được lớn hơn câu hỏi:** cỡ chữ phương án ≤ cỡ chữ thân câu hỏi để giữ đúng phân cấp thị giác (câu hỏi là chủ thể, phương án là tầng con).
+   - **Câu hỏi và phương án đồng nhất họ chữ** trong cùng một bài tập (không để câu hỏi sans còn phương án serif trừ khi bản in cố ý phân biệt đề chung và bài đọc).
+   - **Không ngắt dòng giữa cặp ngoặc trống:** cụm `(     )` hoặc `(  ㉠  )` phải bọc `whitespace-nowrap` để không bao giờ tách `(` cuối dòng và `)` đầu dòng sau trên màn 360px.
+   - **Phân tách giữa các câu hỏi & trạng thái đang chọn:** khoảng cách giữa 2 câu hỏi liên tiếp phải lớn hơn rõ rệt khoảng cách giữa các hàng phương án (ví dụ `mt-8` đến `mt-10` giữa câu hỏi vs `gap-2` giữa các phương án); đáp án đang chọn phải có viền rõ nét (≥ 1,5px, màu nhấn đậm, không giống trạng thái disabled) và màu chữ đủ nổi bật (đạt AA).
+   - **Gạch chân trong câu (`__text__`):** độ dày gạch chân mảnh, sắc nét (`text-decoration-thickness: 1px` hoặc `1.5px`, `text-underline-offset` thoáng), không dùng gạch chân dày cộm gây đè chân chữ Hangul/tiếng Việt.
+
+---
+
+## 3. Kiến trúc Core v2 & Hợp đồng dựng Volume Kit (`ADR-0011`)
+
+Toàn bộ mã template nằm trong workspace package `packages/ebook-templates/src/` (`@memox/ebook-templates`) và phải tuân thủ kiến trúc 4 cấp `Core → Series → Volume → Chapter`:
+
+### 3.1. Headless Core + Abstract Factory + 5 Strategy
+- **Core là Headless cho hành vi:** mọi Zod schema (`./schema`), chấm điểm, lưu đáp án qua `EbookRuntimeHost`, kiểm tra thiếu media, i18n, ARIA và điều hướng đều sống ở `core/`. **Không** nhân bản logic bài tập vào từng `volume/`.
+- **Khởi tạo Kit qua Functional Builder (`defineEbookKit` / `extendEbookKit`):**
+  - Mỗi `EbookTemplateKit` gồm đúng 3 phần tường minh:
+    1. `coreKit` (bắt buộc): `PageFrame`, `ChapterHeader`, `SectionHeading`, `ExampleFrame`, `DialogueItem`, `VocabChip`, `AnswerLine`, `ItemNumber`, `NoteCallout`, `IllustrationFrame`.
+    2. `optionalCapabilities` (tùy chọn): chỉ khai báo những capability tập sách dùng (`WritingGridCell`, `WordBank`, `CueTable`, `MatchConnector`, `LabeledDiagramOverlay`…). Nếu tập không cung cấp, Core rơi về bản mặc định sạch.
+    3. `strategies` (**bắt buộc khai báo tường minh trên 100% kit**, gồm `koreanGeneralSeriesKit`, `topikRecipeKit`, `fallbackReadingKit`): `pageLayout`, `chart`, `question`, `writeSurface`, `audioTrigger`.
+- **Grading Guard Chain (`core/schema/grading.ts`):** mọi dạng bài tập đi qua đúng thứ tự bất biến:
+  `context → missing media (unavailable_media) → ungraded (draft/omit) → unanswered → evaluate`.
+  Nhờ đó khi mất mạng thiếu ảnh/audio, bài tập không bao giờ bị chấm sai oan.
+
+### 3.2. 4 luật khóa tự động của `architecture-guard.test.ts`
+Mọi PR đụng `packages/ebook-templates/` phải đi qua bộ guard tĩnh (không dựa vào trí nhớ):
+1. **Cấm `core/strategies/` import ngược `series/` hoặc `volumes/`.**
+2. **100% kit phải khai báo đầy đủ `strategies` tường minh** (không ngầm định cờ rẽ nhánh).
+3. **Cấm cờ đặc thù sách trên `EbookTemplateKit`** (như `asideColumn`, `chartStyle`) — muốn khác hành vi dàn trang/biểu đồ/câu hỏi thì cắm Strategy.
+4. **Cấm CSS hack `:has(> div` chọc vào DOM nội bộ của Core.** Ngoài ra, cấm `Core` import tĩnh `registry`/`volumes`, cấm import chéo giữa các `Volume`, cấm `./schema` import React, cấm chuỗi UI cứng không qua `t()`, và cấm `@media` không được scope dưới `[data-book="<templateKey>"]`.
+
+### 3.3. Quy tắc chống trừu tượng hóa sớm & Tách Series
+- Cuốn đầu tiên của một bộ sách viết độc lập trong `volumes/<series>/<volume>/`.
+- Chỉ khi có từ **2 cuốn cùng bộ** mới rút phần thật sự giống nhau lên `series/<series>/kit.tsx` và ghép bằng composition/spread (`extendEbookKit(seriesKit, { ... })`). **Cấm tuyệt đối kế thừa OOP `class extends`** ở tầng React UI.
+- Mọi thay đổi ở Core phải giữ **0% hồi quy cho Tập 1–6 đã xuất bản** (`core-regression-baseline.test.tsx`).
+
+### 3.4. Bảng chọn: Thêm Core Block vs Optional Capability vs Strategy vs Custom Block
+
+| Nhu cầu gặp trong sách mới | Chọn cơ chế nào | Điều kiện bắt buộc |
+|---|---|---|
+| Dạng cấu trúc xuất hiện ở nhiều bộ sách (biểu đồ, bộ bài tập nhiều phần, lời giải) | Mở rộng `Core Block` / `optional()` trên `schemaVersion: 1` | Kiểm tương thích client cũ (`migrator.ts`), `inline-emphasis-guard`, `text-field-reach`, tăng `templateVersion` nếu thêm thành viên union đóng |
+| Khác hẳn cách trình bày 1 khối đã có (bố cục 2 cột, đề thi, 원고지, tai nghe) | Viết `Strategy` mới trong `volume/kit/` hoặc `core/strategies/` | Không đổi Zod schema nếu không cần; không đụng kit sách cũ |
+| Khối đặc thù chỉ có ở đúng 1 đầu sách (ví dụ `q53-infographic`, `recipe-pattern`, `listening-transcript`) | `custom-block` trong `volumes/<series>/<vol>/custom-blocks/` | `customTypeId` đúng namespace `<series>/<vol>:<name>`, `payloadVersion`, validator Zod thuần trong `model/custom-blocks.schema.ts`, có bản `reading` dự phòng và `fallbackText` an toàn (không lộ đáp án!) |
+| Biến thể thẻ tư liệu (`artifact-card.variant`) | Thêm vào danh sách mở `ARTIFACT_CARD_VARIANTS` ở Core | Chỉ tận dụng các trường có sẵn (`title`, `fields`, `lines`, `avatarAssetId`, `placement`), app cũ rơi về thẻ mặc định |
+
+---
+
+## 4. Thiết kế Study-Guide Annotations & Trải nghiệm Luyện thi
+
+Đúc kết từ bộ TOPIK II (`docs/architecture/ebook-study-guide-annotations-design.md` và 7 vòng phản biện + thực chiến người dùng):
+
+1. **Tách chế độ sư phạm (`studyGuideMode`):**
+   - **`worked-example` (`기출문제`):** mặc định hiện `해설`, dẫn chứng màu, mũi tên; cho phép người học ẩn đi để tự làm lại.
+   - **`after-check` (`예상문제`, `실전모의고사`):** mặc định **ẩn hoàn toàn** (fail-closed) cả cột `해설`, lời thoại `listening-transcript`, dẫn chứng màu `==...==`, huy hiệu `@A/@B/@C`, mũi tên và `transcriptFallback` khi offline. Chỉ mở khóa **đúng khối/câu đã được kiểm tra** (`checked === true` đúng `exerciseVersion`, không `outdated`).
+2. **Đặt điều khiển "Ẩn/Hiện hướng dẫn" gọn vào thanh menu trình đọc:**
+   - Không lặp nút "Ẩn hướng dẫn để tự làm" to nổi trên từng trang sách làm nhiễu không gian đọc (phản hồi người dùng PR #936); gom công tắc cấp chương/trang vào menu hoặc thanh điều khiển gọn của trình đọc.
+3. **Đồng bộ lời thoại nghe (`listening-transcript`) với `해설`:**
+   - Lời thoại phải cùng thang cỡ chữ, khoảng cách và phong cách hộp gọn với khu `해설` — không để lời thoại nằm lạc quẻ với cỡ chữ lớn hơn cả bài giải.
+4. **Hành vi nút Kiểm tra & Thông điệp rõ ràng (PR #935–#938):**
+   - Nếu khối nhiều câu đòi làm đủ mới mở lời giải chung (hoặc mở theo từng câu đã kiểm), thông điệp phải khớp 100% hành vi thực tế; **ngay khi đã hiển thị đáp án/lời giải**, lời nhắc *"Hãy hoàn thành bài làm để xem đáp án"* bắt buộc phải ẩn đi.
+5. **Chế độ bài tập viết theo độ dài câu:**
+   - Câu viết ngắn điền 1 câu (TOPIK Q51/52): ô nhập gọn **2 dòng** (`rows={2}`), không để khung textarea cao lãng phí màn hình mobile.
+   - Câu viết đoạn/bài luận (TOPIK Q53 200–300 chữ, Q54 600–700 chữ): dùng lưới **원고지** 20 cột trên Desktop (và khung nhập + đếm ký tự thân thiện trên Mobile), viền dọc và viền ngang **mỏng đều `1px`** (tuyệt đối không làm viền dọc dày hơn viền ngang — lên mobile bị thô và rối).
+6. **Thẻ quảng cáo / Biển hiệu & Bảng Ranking:**
+   - Các câu đọc dạng biển quảng cáo/thông báo (TOPIK Q5–8) dùng thẻ `artifact-card` (`ad-banner`, `notice-banner`, `flyer`) có khung và bố cục đúng chất biển quảng cáo thay vì đổ chữ phẳng.
+   - Bảng `Ranking` kích hoạt kiểu ruy-băng khi `caption` khớp `/^Ranking\b/` và **không đặt `badge` góc**; cột 0 **chỉ chứa số thứ tự 2 chữ số** (`01`, `02`…) để nằm gọn trong vòng tròn `28×28px`, tuyệt đối không nhét thêm chữ như `01 집` vào cột 0.
+
+---
+
+## 5. Chuẩn Responsive Mobile (360px) & Desktop (1440px)
+
+Mọi kit và màn Ebook bắt buộc thỏa mãn 8 quy tắc đã kiểm chứng thực tế trên điện thoại thật:
+
+1. **Tận dụng tối đa chiều ngang 360px:** trên màn hình hẹp, không thụt lề cả khối nội dung câu hỏi theo độ rộng của cột số thứ tự; căn mép nội dung sát lề tiêu chuẩn của điện thoại để mỗi dòng chữ rộng và dễ đọc.
+2. **0px tràn ngang ở mọi bề rộng (`360 / 768 / 1280 / 1440 px`):**
+   - Bảng rộng và biểu đồ đặt trong khung cuộn ngang độc lập (`overflow-x: auto`, `role="region"`, `tabIndex={0}`), không làm `document.documentElement.scrollWidth > window.innerWidth`.
+   - Tiêu đề căn giữa (`h3` trong `artifact-card`) luôn có `max-w-full` và `break-words` để chuỗi không khoảng trắng không tràn mép thẻ.
+   - Bảng số liệu `.sr-only` của biểu đồ phải có kích thước 1px và bị loại trừ đúng cách khỏi phép đo tràn ngang/clipping.
+3. **Mũi tên dẫn chứng trên Mobile:** SVG `EvidenceOverlay` chỉ hiện từ `sm:` (`≥ 640px`); dưới `640px` tự chuyển sang chip dẫn chứng gọn ngay dưới phương án khi Study Guide bật.
+4. **Thứ tự Bản dịch → Nút nghe:** trong khối hội thoại / câu nghe có dịch, đặt dòng dịch tự nhiên trước hoặc tách hàng hợp lý với biểu tượng nghe để không chen ngang dòng chữ; mọi nút tương tác đạt vùng chạm tối thiểu **`44×44px`** (kể cả bằng pseudo-element hit area).
+5. **Bài nối (`exercise-match`):** hàng tên + lựa chọn thẳng mép với lưới ảnh, không để nhãn chữ dài bên trái bị cột nút đáp án bên phải đè cắt ở `768px` / `640px` / `360px` (đo bằng `measure-match-rows.mjs`).
+6. **Biểu đồ SVG 1:1:** không bao giờ đặt `max-height` ép SVG co nhỏ hơn `viewBox` (`getScreenCTM().a/d ≥ 0.99`), chữ nhỏ nhất trong SVG ≥ `12px` ở kích thước vẽ thật, nhãn giá trị đi qua `placeValueLabels` chống đè và tự hiện bảng số liệu nếu hết chỗ.
+7. **Trang Chi tiết sách (`/ebooks/$ebookId`) & Danh mục chương:**
+   - Không cắt cụt metadata chương trên hàng mục lục mobile; nút *"Tải về đọc ngoại tuyến"* căn thẳng trục với nút chính.
+   - Hiển thị rõ mô tả đúng theo **bộ sách (`ebook_series.description`)**, không gán nhầm bộ giáo trình cho sách luyện thi.
+   - Tiến độ hoàn thành chương tính **kết hợp đọc + làm bài tập** (chương có bài tập chấm điểm chỉ đạt 100% hoàn thành khi người học vừa đọc hết vừa hoàn thành bài tập, không chỉ cuộn chạm đáy).
+8. **Chế độ Đọc tập trung (`reading`) & Nền tối (`dark`):**
+   - Giấy nền Sáng và Tối bắt buộc khác màu nhau và mọi cặp màu chữ/biểu đồ đạt chuẩn tương phản ở cả 2 chế độ.
+   - Biểu đồ tuân thủ bộ kiểm `chart-palette.test.ts` (khoảng cách màu OKLab ≥ 0,08, tránh trùng màu cụm chương, độ tương phản ≥ 3:1 trên cả giấy sáng lẫn giấy tối).
+
+---
+
+## 6. Chuẩn CSS Scoping & Tải lười Webfont PWA
+
+1. **Phạm vi CSS tuyệt đối:** mọi selector trong `palette.css` và `recipe.css` của một volume phải được scope dưới `[data-book="<templateKey>"]` — kể cả quy tắc bên trong `@media (...) { [data-book="..."] ... }`. Không viết selector toàn cục hay `@media` trần (gây đỏ guard phạm vi CSS).
+2. **Không đụng ID giữa nhiều instance:** tên `@keyframes`, `@font-face` gắn tiền tố theo `templateKey`; mọi `<defs>`, `<pattern>`, `<clipPath>` trong `<svg>` sinh `id` qua `useId()` của React.
+3. **Webfont riêng tải lười theo chunk tập sách:**
+   - Cài gói font nguồn mở (ví dụ `@fontsource/noto-serif-kr`) trong `packages/ebook-templates/package.json` và **chỉ import ở điểm vào của volume dùng nó** (ví dụ `volumes/topik/topik-2-recipe/index.ts`).
+   - Trong `apps/web/vite.config.ts`, gom vào nhóm chunk `ebook-vol-font-*` (khớp `EBOOK_VOLUME_CHUNKS`) và loại các tệp `.woff2` tùy chọn (`OPTIONAL_FONT_FILES`) khỏi Workbox `globPatterns` để không làm phình dung lượng tải đầu của toàn ứng dụng.
+
+---
+
+## 7. Cổng kiểm định thị giác trước khi đóng băng Kit
+
+Một Volume Kit mới **chỉ được coi là đạt chuẩn sản xuất** khi vượt qua đủ 4 lớp đo thực (không duyệt bằng cảm tính):
+
+1. **Test tự động trong `@memox/ebook-templates`:** `pnpm --filter @memox/ebook-templates run typecheck`, `run lint`, `run test` (gồm `architecture-guard`, `chart-palette`, `inline-emphasis-guard`, `text-field-reach`, `core-regression-baseline`, và test riêng của volume).
+2. **Đo lưới 8px & Tương phản tự động (`tools/ebook-pipeline/grid-ebook.mjs`):**
+   - Chạy ở `360px` và `1440px` × `light` và `dark` trên chương pilot thật (dựng qua `serve-branch.sh` nếu chưa gộp `main`).
+   - Bắt buộc `0` lỗi ở mọi hạng mục: `grid` (`A-odd`, `B`, `C`, `D` = 0), `theme` (Sáng ≠ Tối, `html.dark` không trôi), `chart` (CTM ≥ 0.99, chữ ≥ 12px), `frame` (không cắt dọc/ngang), `target` (vùng chạm ≥ 44px), `contrast` (WCAG AA + đo từng pixel trên nền trang trí), `docScrollWidth ≤ width`.
+3. **Đối chiếu song song Bản in ↔ App (`capture-pages.mjs` + `compose-compare.py`):**
+   - Chụp từng `[data-page-id]` và ghép cạnh trang quét gốc để rà soát nhịp điệu trang, tỉ lệ khối, bảng biểu, dấu nhấn và sắc độ màu.
+4. **Kiểm thực tế trên di động / 360px thật:** mở đọc 1 chương tiêu biểu có đủ loại bài (đọc hiểu, nghe, bảng, biểu đồ, viết) trên mobile để soát độ dễ đọc, độ thoáng và tương tác chạm.

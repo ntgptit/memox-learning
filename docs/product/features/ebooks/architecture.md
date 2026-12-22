@@ -1,6 +1,6 @@
 # Ebook — Kiến trúc 4 cấp, Tích hợp MemoX & Hợp đồng PWA
 
-> Tài liệu thuộc bộ [`docs/product/features/ebooks/`](README.md). Xem trước: [Tầm nhìn & Phương án](vision-and-approaches.md) · Xem tiếp: [Schema nội dung](content-schema.md).
+> Tài liệu thuộc bộ [`docs/product/features/ebooks/`](README.md). Xem trước: [Tầm nhìn & Phương án](vision-and-approaches.md) · Xem tiếp: [Schema nội dung](content-schema.md) · [Sổ tay Thiết kế Sách](book-design-guide.md).
 
 ## 1. Sơ đồ tổng thể
 
@@ -57,6 +57,7 @@ flowchart TD
   - **`optionalCapabilities` (tùy chọn theo năng lực):** các primitive chỉ xuất hiện ở một số thể loại sách (ví dụ `WritingGridCell`, `WordBank`, `CueTable`, `MatchConnector`, `LabeledDiagramOverlay`). Tách nhóm tùy chọn giúp **thêm một dạng bài mới không buộc phải sửa toàn bộ các tập cũ đã xuất bản**; nếu tập không cung cấp capability đó thì Core rơi về triển khai mặc định sạch của capability.
   - **`strategies` (bắt buộc khai báo tường minh trên 100% kit qua `defineEbookKit` / `extendEbookKit`):** 5 Strategy độc lập (`pageLayout`, `chart`, `question`, `writeSurface`, `audioTrigger`) thay thế hoàn toàn cờ đặc thù sách (`asideColumn`, `chartStyle`) và CSS hack `:has(> div > ...)`. Bộ mặc định nằm ở `core/strategies/` (`stackedPageLayout`, `screenChartStrategy`, `textbookQuestionStrategy`, `notebookWriteStrategy`, `capsuleAudioStrategy`); sách luyện thi có thể cắm strategy riêng (`createSplitAsidePageLayout`, `printChartStrategy`, `examPaperQuestionStrategy`, `wongojiWriteStrategy`, `headphoneAudioStrategy`) mà không đụng Core hay Tập 1–6.
 - **Grading Guard Chain (`core/schema/grading.ts`):** chuỗi bảo vệ thuần chạy theo thứ tự bất biến `context → missing media (unavailable_media) → ungraded (draft/omit) → unanswered → evaluate` cho mọi dạng bài tập, ngăn tuyệt đối việc chấm sai khi thiếu tài nguyên ngoại tuyến.
+- **Study-Guide Annotations (`core/study-guide/`):** hệ thống hướng dẫn giải đề song song không tạo vòng import (`StudyGuideProvider`, `EvidenceOverlay` vẽ 3 dạng cung Bézier + ngoặc gộp trên Desktop và chip dẫn chứng trên Mobile `< 640px`), hỗ trợ `worked-example` vs `after-check` fail-closed theo từng khối/tài liệu/chủ sở hữu lời giải (đặc tả chi tiết tại [`ebook-study-guide-annotations-design.md`](../../../architecture/ebook-study-guide-annotations-design.md)).
 - **Core Blocks (`core/blocks/`):** Mỗi loại khối chuẩn viết một lần, ghép primitive qua `useKit()` và dùng hook từ `core/behaviors/`. Block không tự vẽ màu, viền hay mũi tên cứng.
 - **Behaviors (`core/behaviors/`):** Logic tương tác & chấm bài thuần (chuẩn hóa đáp án, nhiều đáp án đúng, nối cặp, trắc nghiệm, quản lý trạng thái câu/audio) — nhận cổng lưu bền vững từ `EbookRuntimeHost`.
 - **Fallback Reading Kit (`core/kit/reading/`):** Bộ hiển thị tối giản, độ tương phản cao, nằm trong bundle lõi để phục vụ 2 mục đích: (1) chế độ đọc tập trung/chữ lớn/dark mode, và (2) **bản dự phòng khi mất mạng mà chunk của tập sách chưa kịp tải về máy**.

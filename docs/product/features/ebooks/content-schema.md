@@ -158,6 +158,24 @@ Chủ dự án báo Bài 01 Tập 2 hiện `(1) (1) …`, `(2) (2) …`: templat
   - App cũ không biết `chart`: migrator đổi khối thành khối giữ chỗ hiện `fallbackText`. App cũ bỏ các trường tuỳ chọn `marker`, `cueChips`, `replayOf`, `responseLanguage`: đoạn văn không có nhãn, câu không có chip, bài thông dịch không có nút nghe lại (người học dùng nút của khối nghe phía trên). Câu hỏi nhắc tới nhãn đoạn mất nghĩa trên app cũ; chấp nhận vì `minTemplateVersion` không chặn được quyển app cũ chưa có kit (§3.1).
   - Dữ liệu đã xuất bản của Tập 1–3 hiển thị như cũ (không dùng các trường mới).
 
+### 3.4 Mở rộng Study-Guide Annotations & Bộ Luyện thi TOPIK II (`templateVersion: 3`, đã triển khai 2026-12-20)
+
+Mọi trường thêm mới đều là `optional()` trên `schemaVersion: 1` (0% ảnh hưởng tới Tập 1–6); đặc tả thiết kế đầy đủ nằm ở [`ebook-study-guide-annotations-design.md`](../../../architecture/ebook-study-guide-annotations-design.md) và quy tắc nhập liệu ở [`digitization-rules.md`](digitization-rules.md):
+
+- **Bốn cụm màu (`CHAPTER_ACCENTS`):** bổ sung `quaternary` bên cạnh `primary`/`secondary`/`tertiary` cho sách 4 cấp (3급–6급).
+- **Cấp trang (`ebookPageSchema`):**
+  - `studyGuideMode?: 'worked-example' | 'after-check'` — tách trang bài mẫu (mặc định mở lời giải, cho phép ẩn để tự làm) với trang tự luyện/thi thử (mặc định khóa fail-closed toàn bộ lời giải, lời thoại, dẫn chứng màu, mũi tên và `transcriptFallback` khi offline cho tới khi người học bấm Kiểm tra).
+  - `evidenceLinks?: EbookEvidenceLink[]` — danh sách tối đa 20 liên kết mũi tên cong có hướng (`left` / `right` / `top`), hỗ trợ gom nhiều đích `toAnchors` (1–4) kèm ngoặc `{`, nhãn `(O)`/`(X)` và `targetSummary` cho chip Mobile `< 640px`. `migrator.ts` tự lọc liên kết mồ côi khi block đích bị thay thành `unsupported-block`.
+- **Cấp khối & mục bài tập:**
+  - `page-note.payload.continuation?: boolean` (đường kẻ dọc nối tiếp cột `해설` trên trang sau mà không lặp viên thuốc).
+  - `exerciseItem`: `sourceCitation?: string` (chú thích kỳ thi `TOPIK Ⅱ 〈...〉` căn phải đáy cột trái), `choiceLayout?: 'stack' | 'row'` (xếp 4 phương án ngắn trên 1 hàng), `displayModelInGrid?: boolean` (điền `sampleAnswer` trực tiếp vào lưới 원고지 khi Study Guide mở).
+  - `chart.payload.captionBadge?: string` (nhãn đối tượng góc dưới phải biểu đồ, khoá dịch `chart:<blockId>:captionBadge`).
+  - Cú pháp nội tuyến mở rộng trong `book-inline-text.tsx`: `==text==`, `==a|b|c:text==`, `@A`/`@B`/`@C` (ẩn hoàn toàn khi Study Guide khóa), `[[anchorId|text]]` (tạo neo `inline:<anchorId>`), và chỗ trống chuẩn `({{blank}})` / `({{blank:㉠}})`.
+- **Custom blocks của `topik/topik-2-recipe` (`templateVersion: 3`, validator thuần trong `volumes/topik/topik-2-recipe/model/custom-blocks.schema.ts`):**
+  - `topik/topik-2-recipe:recipe-pattern`: thẻ công thức giải đề / mẫu hội thoại chat-pattern.
+  - `topik/topik-2-recipe:q53-infographic`: hộp dữ liệu tổng hợp (bảng + biểu đồ + thông tin khảo sát) cho câu viết 53 (`rounded` / `split-grid`).
+  - `topik/topik-2-recipe:listening-transcript`: kịch bản lời thoại nghe gắn `trackKey` (không mang `audioCue` hay `assetId`, luôn đặt `fallbackText` giữ chỗ an toàn `"듣기 대본은 정답을 확인한 후에 볼 수 있습니다."` để không lộ ở chế độ `volume=null`).
+
 ---
 
 ## 4. Tách bản dịch đa ngôn ngữ & Cấu trúc Audio (EB13)
