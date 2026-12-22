@@ -54,7 +54,7 @@ const UI_SKILL_MAX_LINES = 90
 /** Skill folders allowed besides the ones a package links in (listed in .claude/skills/.gitignore). A new skill is an owner decision: add it here. */
 export const ALLOWED_SKILLS = {
   '.claude/skills': [
-    'agent-browser', 'agent-team', 'codebase-design', 'database-conventions', 'defect-log', 'ebook-production', 'folder-architecture',
+    'agent-browser', 'agent-team', 'baoyu-translate', 'codebase-design', 'database-conventions', 'defect-log', 'ebook-production', 'folder-architecture',
     'improve-codebase-architecture', 'refactoring-workflow', 'screen-registry', 'shadcn', 'supabase-postgres-best-practices', 'supabase-routine-conventions', 'tactile-clay-svg',
     'ui', 'vercel-composition-patterns', 'vercel-react-best-practices', 'wbs-update', 'webapp-testing',
   ],
