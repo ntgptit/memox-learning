@@ -34,6 +34,7 @@ import { ExamLoadError, ExamRowsSkeleton } from './exam-blocks'
 import { PlacementFormatSelector, StudyTaskLink, type PlacementFormatOption } from './exam-placement-parts'
 import { ExamAnswers, ExamGroupBlock, ExamQuestionHead, ExamSolution } from './exam-question'
 import { ExamSkillRadar } from './exam-skill-radar'
+import { usePageTopOnChange } from './use-question-scroll'
 
 export interface ExamPlacementViewProps {
   status: PlacementStatus
@@ -64,6 +65,7 @@ export function ExamPlacementView(props: ExamPlacementViewProps) {
   const [started, setStarted] = useState(false)
 
   const isComplete = props.status === 'complete' && props.report !== null
+  usePageTopOnChange(isComplete ? 'report' : props.current === null ? null : `${props.current.versionId}:${props.current.ref}`)
   const shellWidth = isComplete ? 'standard' : 'narrow'
   const barMeasure = isComplete ? 'max-w-240' : 'max-w-180'
   const totalPlanned = Math.min(PLACEMENT_MAX_ITEMS, Math.max(1, props.poolSize))

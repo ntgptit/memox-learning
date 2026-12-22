@@ -28,6 +28,7 @@ import type { ExamLink } from '../hooks/use-exam-routes'
 import { ExamAudio } from './exam-audio'
 import { ExamLoadError, ExamRowsSkeleton } from './exam-blocks'
 import { ExamAnswers, ExamGroupBlock, ExamQuestionHead, ExamSolution } from './exam-question'
+import { usePageTopOnChange } from './use-question-scroll'
 
 const SCOPE_LABEL: Readonly<Record<WrongDrillScope, MessageId>> = {
   wrong: 'exam.drill.scope.wrong',
@@ -66,6 +67,7 @@ export function ExamDrillView(props: ExamDrillViewProps) {
     setFinished(false)
   }
   const { status, summary, current } = props
+  usePageTopOnChange(current?.step.question.ref ?? null)
 
   if (status !== 'ready') {
     return (

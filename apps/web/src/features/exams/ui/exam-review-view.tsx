@@ -216,6 +216,7 @@ export function ExamReviewView(props: ExamReviewViewProps) {
           context={shared && group !== null ? <ExamContextSheet group={group} mediaUrls={props.mediaUrls} /> : null}
           contextKey={shared && group !== null ? group.ref : null}
           questionKey={multi ? (group?.ref ?? null) : (question?.step.question.ref ?? null)}
+          activeRef={question?.step.question.ref ?? null}
           rail={<ExamPalette cells={props.cells} current={props.current} onJump={jump} heading={t('exam.palette.title')} graded />}
           railLabel={t('exam.palette.title')}
         >
@@ -232,6 +233,7 @@ export function ExamReviewView(props: ExamReviewViewProps) {
                   return (
                     <section
                       key={ref}
+                      data-question-ref={ref}
                       aria-label={t('exam.result.questionNumber', { number: item.step.question.number })}
                       className={idx === 0 ? 'flex min-w-0 flex-col gap-5' : 'flex min-w-0 flex-col gap-5 border-t border-border pt-6'}
                     >

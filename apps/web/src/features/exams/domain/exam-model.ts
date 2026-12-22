@@ -272,6 +272,16 @@ export function adjacentStepIndex(steps: readonly QuestionStep[], index: number,
   return prevVisible[0] ?? prevEnd
 }
 
+export function autoAdvanceIndex(steps: readonly QuestionStep[], answered: number, isAnswered: (index: number) => boolean, wasAnswered: boolean): number | null {
+  const visible = visibleStepIndices(steps, answered)
+  const waiting = visible.filter((index) => index !== answered && !isAnswered(index))
+  const inGroup = waiting.find((index) => index > answered) ?? waiting[0]
+  if (inGroup !== undefined) return inGroup
+  const last = visible[visible.length - 1]
+  if (wasAnswered && answered !== last) return null
+  return adjacentStepIndex(steps, answered, 1)
+}
+
 export function mediaIds(groups: readonly ExamGroup[]): string[] {
   const ids = new Set<string>()
   for (const group of groups) {

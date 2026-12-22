@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 16 | 1 | 3 | 0 | 4 | 24 |
-| Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 0 | 2 |
-| **Tổng** | **18** | **1** | **3** | **0** | **4** | **26** |
+| Lỗi kỹ thuật | 16 | 1 | 3 | 0 | 5 | 25 |
+| Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 1 | 3 |
+| **Tổng** | **18** | **1** | **3** | **0** | **6** | **28** |
 
 Chưa sửa (`OPEN`): **1**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **26/26** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **28/28** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -39,6 +39,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background) | Âm thanh bài nghe luyện thi vẫn chạy khi chuyển sang app khác | compat | major | FIXED | user |
 | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus) | Vạch ngang StudyCard cắt xuyên chữ khi không có Header và ô nhập hiện viền focus kép | ui-regression | major | FIXED | user |
 | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin) | exam-coach từ chối cả cấu hình khi danh sách origin có app iOS | compat | major | FIXED | agent |
+| [2026-12-22-exam-page-keeps-scroll-on-next-question](#2026-12-22-exam-page-keeps-scroll-on-next-question) | Sang câu mới mà trang không cuộn lên đầu trên điện thoại | compat | major | FIXED | user |
 | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong) | Điền: đáp án có ngoặc bị chấm sai | other | major | FIXED | agent |
 | [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain) | Đăng nhập Google ở project Vercel mới quay về domain cũ study-bloom-mu | compat | major | FIXED | user |
 | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) | Đoán: mở lại phiên thì lựa chọn của câu cũ hiện cho câu mới, không có đáp án đúng | async-state | major | FIXED | agent |
@@ -59,6 +60,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi | Luật |
 |---|---|---|---|---|---|---|
+| [2026-12-22-auto-advance-ignores-question-pairs](#2026-12-22-auto-advance-ignores-question-pairs) | Tự chuyển câu không theo nhóm hai câu | rule-gap | major | FIXED | user | TPK-CLI-65 |
 | [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking) | Bấm Back thoát bài thi mà không hỏi | rule-violation | major | FIXED | agent | Đặc tả khu luyện thi §6.1: thoát giữa chừng có xác nhận (docs/product/features/topik-exam-client.md) |
 | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt) | Chọn cài đặt mới nhưng app lặng lẽ mở lại lượt cũ | rule-violation | major | FIXED | agent | TPK-CLI-11 (docs/product/features/topik-exam-client.md) |
 
@@ -68,6 +70,8 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 |---|---|---|---|---|---|---|---|
 | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background) | Âm thanh bài nghe luyện thi vẫn chạy khi chuyển sang app khác | compat | major | FIXED | user | Ở chức năng luyện thi ở client site, khi đang nghe mà chuyển app, Audio nó vẫn chạy mặc dù không hề nghe đc gì cả. | Test của ExamAudio chỉ phủ tải, tua, lặp, giới hạn lượt; không test nào đổi visibilityState, và kiểm màn chụp ảnh tĩnh không phát âm thanh. |
 | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus) | Vạch ngang StudyCard cắt xuyên chữ khi không có Header và ô nhập hiện viền focus kép | ui-regression | major | FIXED | user | Luật toàn cục :focus-visible đang vẽ ra 2 đường viền tím đồng tâm tách nhau bởi khe trắng 2px; data-slot="study-card-ru… | Unit test JSDOM không đo giao cắt hình học giữa vạch absolute với chữ trên thẻ vắng Header, còn verify-screen-surface chỉ kiểm tra độ tương phản vòng focus >=… |
+| [2026-12-22-auto-advance-ignores-question-pairs](#2026-12-22-auto-advance-ignores-question-pairs) | Tự chuyển câu không theo nhóm hai câu | rule-gap | major | FIXED | user | Ở chức năng thi TOPIK: Với những câu 2 ý đừng tự động chuyển câu, có thể nhảy sang phần đáp án của đáp án bên dưới nhưn… | Test tự chuyển câu chỉ dùng nhóm hiện từng câu. |
+| [2026-12-22-exam-page-keeps-scroll-on-next-question](#2026-12-22-exam-page-keeps-scroll-on-next-question) | Sang câu mới mà trang không cuộn lên đầu trên điện thoại | compat | major | FIXED | user | chuyển sang trang mới cũng k scroll lên đầu trang ở mobile | Test chạy trong jsdom không có bố cục; verify:screen đo từng màn đứng yên, không bấm sang câu kế từ giữa trang. |
 | [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain) | Đăng nhập Google ở project Vercel mới quay về domain cũ study-bloom-mu | compat | major | FIXED | user | Vì đã deploy sang 1 project vercel mới, nhưng có vẻ chưa chuyển hết, chức năng google authen thì đang trỏ về link cũ | Lần chuyển project ngày 2026-12-21 không chạy lại mục Supabase Auth của vercel-setup.md và không thử đăng nhập trên domain mới. |
 | [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) | Icon buttons and mastery indicator in deck card list had no visible tooltips on hover | a11y | minor | FIXED | user | item icon trong màn hình chả có tooltip gì? đọc người dùng cả hiểu gì | Unit tests and axe checks only verified `aria-label` (for screen readers) and click handlers, never checking whether sighted users get visible tooltips on hove… |
 
@@ -78,7 +82,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 
 | Pattern | Đã gặp | Mục |
 |---|---|---|
-| `default-behaviour-unoverridden` | 2 · **lặp lại** | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background), [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking) |
+| `default-behaviour-unoverridden` | 3 · **lặp lại** | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background), [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking), [2026-12-22-exam-page-keeps-scroll-on-next-question](#2026-12-22-exam-page-keeps-scroll-on-next-question) |
 | `transient-state-as-stable` | 3 · **lặp lại** | [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused), [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card), [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers) |
 | `unstable-dependency-loop` | 0 | — |
 | `shared-change-unchecked-consumers` | 0 | — |
@@ -93,7 +97,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `visual-hierarchy-gap` | 2 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) |
 | `implicit-state-clobbered` | 1 | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) |
 | `verification-scope-gap` | 2 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list) |
-| `spec-rule-gap` | 5 · **lặp lại** | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave) |
+| `spec-rule-gap` | 6 · **lặp lại** | [2026-12-22-auto-advance-ignores-question-pairs](#2026-12-22-auto-advance-ignores-question-pairs), [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave) |
 
 **`default-behaviour-unoverridden`** — Một mặc định của framework/trình duyệt/thư viện làm việc không mong muốn và code không ghi đè (router cuộn lên đầu, thanh cuộn hiện, vai trò ARIA mặc định).
 
@@ -214,6 +218,9 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `guard`: Quét toàn app, đỏ khi có trình phát (<audio> hoặc new Audio) không khai báo chính sách nền qua useAudioBackground. ([2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background))
 - [ ] `convention`: Luật TPK-CLI-58 ghi rõ âm thanh khu thi làm gì khi rời app và khi quay lại. ([2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background))
 - [ ] `test`: readConfig với danh sách có https://localhost và capacitor://localhost. ([2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin))
+- [ ] `test`: Nhóm mới bắt đầu ở đầu trang, câu cùng bài đọc bắt đầu ở phần câu hỏi, câu thứ hai của cặp được cuộn tới. ([2026-12-22-exam-page-keeps-scroll-on-next-question](#2026-12-22-exam-page-keeps-scroll-on-next-question))
+- [ ] `guard`: Đỏ khi một màn của khu thi thay câu tại chỗ mà không gọi hook cuộn. ([2026-12-22-exam-page-keeps-scroll-on-next-question](#2026-12-22-exam-page-keeps-scroll-on-next-question))
+- [ ] `convention`: Luật TPK-CLI-66. ([2026-12-22-exam-page-keeps-scroll-on-next-question](#2026-12-22-exam-page-keeps-scroll-on-next-question))
 - [ ] `process`: vercel-setup.md mục 4 ghi việc phải làm lại khi đổi domain, phép thử không cần đăng nhập, và danh sách các chỗ khác giữ origin. ([2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain))
 - [ ] `test`: Test nhận phiên lời mời, từ chối khi đang đăng nhập, từ chối fragment loại khác. ([2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback))
 - [ ] `test`: Test tự đặt trạng thái mất cảm ứng qua CDP nên không phụ thuộc phiên bản Chromium. ([2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug))
@@ -233,6 +240,11 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Back khi đang làm hiện hộp hỏi; đồng ý thì đi đúng nơi Back định tới. ([2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking))
 - [ ] `convention`: Luật TPK-CLI-61. ([2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking))
 - [ ] `test`: Có lượt đang làm thì hỏi; làm tiếp giữ lượt, làm lại tạo lượt mới. ([2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt))
+
+**`rule-gap`** — Luật chưa có cho tình huống này
+
+- [ ] `test`: Cặp chung màn đi câu một, câu hai, rồi mới sang nhóm kế. ([2026-12-22-auto-advance-ignores-question-pairs](#2026-12-22-auto-advance-ignores-question-pairs))
+- [ ] `convention`: Luật TPK-CLI-65. ([2026-12-22-auto-advance-ignores-question-pairs](#2026-12-22-auto-advance-ignores-question-pairs))
 
 ## Chi tiết từng lỗi
 
@@ -419,6 +431,44 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **File liên quan:** `apps/web/src/features/exams/screens/exam-attempt-screen.tsx`, `apps/web/src/features/exams/screens/attempt-clock.tsx`
 - **Thẻ:** `rerender`, `clock`
 
+<a id="2026-12-22-auto-advance-ignores-question-pairs"></a>
+### 2026-12-22-auto-advance-ignores-question-pairs — Tự chuyển câu không theo nhóm hai câu
+
+- **Loại:** Lỗi nghiệp vụ · nhóm `rule-gap` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `spec-rule-gap`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** exams
+- **Luật liên quan:** TPK-CLI-65
+- **Người dùng nói:**
+  > Ở chức năng thi TOPIK: Với những câu 2 ý đừng tự động chuyển câu, có thể nhảy sang phần đáp án của đáp án bên dưới nhưng đừng chuyển sang nhóm câu khác khi câu thứ 2 thì mới chuyển sang nhóm câu khác
+- **Triệu chứng:**
+  Bật Tự chuyển câu: nhóm hai câu hiện chung màn không chuyển gì cả, kể cả khi đã trả lời đủ; nhóm hai câu hiện từng câu thì đổi trang ngay sau câu đầu và mất chỗ đang đọc.
+- **Nguyên nhân trực tiếp:**
+  answerQuestion chỉ tự chuyển khi màn có đúng một câu, và luôn chuyển tới adjacentStepIndex, không biết nhóm còn câu trống hay không.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Cặp câu không được dẫn tới câu thứ hai rồi sang nhóm kế vì điều kiện tự chuyển loại mọi màn có hơn một câu.
+  2. Khi thêm show_together, tự chuyển câu chỉ được tắt cho nhóm chung màn thay vì định nghĩa lại.
+  3. Đặc tả mô tả exam.auto_advance bằng một dòng "Tự chuyển câu sau khi chọn", không nói nhóm nhiều câu làm gì, nên không có luật và test cho trường hợp này.
+- **Nguyên nhân gốc:**
+  Đặc tả thiếu luật tự chuyển câu cho nhóm nhiều câu khi show_together được thêm.
+- **Cách sửa:**
+  autoAdvanceIndex ở domain chọn câu còn trống trong nhóm trước, đủ nhóm mới sang nhóm khác; màn cuộn tới câu đó. Menu của cặp gắn với câu đầu, nơi nó được vẽ. Thêm luật TPK-CLI-65.
+- **Phát hiện thế nào:**
+  Người dùng báo. Đọc nội dung đề đang xuất bản: chỉ cặp Nghe TOPIK II có show_together, cặp Đọc và TOPIK I hiện từng câu. Chromium thật ở 360 và 1440 px xác nhận cặp chung màn đứng yên sau câu thứ hai.
+- **Vì sao lọt qua các kiểm tra:**
+  Test tự chuyển câu chỉ dùng nhóm hiện từng câu.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Màn làm bài của người học và lượt thử của admin, khi bật Tự chuyển câu và không kiểm tra từng câu.
+  - Đã kiểm: Test domain, màn và view; Chromium thật ở 360 và 1440 px. Chưa kiểm trên điện thoại thật. (`apps/web/src/features/exams/screens/exam-attempt-screen.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "autoAdvance|AUTO_ADVANCE" apps/web/src --glob '!*.test.*'`
+  - `fixed` apps/web/src/features/exams/screens/exam-attempt-screen.tsx: Nơi duy nhất tự chuyển câu; các màn luyện khác chuyển bằng nút.
+- **Phòng ngừa:**
+  - `test`: Cặp chung màn đi câu một, câu hai, rồi mới sang nhóm kế. (`apps/web/src/features/exams/screens/exam-attempt-screen.test.tsx`)
+  - `convention`: Luật TPK-CLI-65. (`docs/product/features/topik-exam-client.md`)
+- **File liên quan:** `apps/web/src/features/exams/domain/exam-model.ts`, `apps/web/src/features/exams/screens/exam-attempt-screen.tsx`, `apps/web/src/features/exams/ui/exam-attempt-view.tsx`
+- **Thẻ:** `auto-advance`, `show-together`
+
 <a id="2026-12-22-back-leaves-exam-without-asking"></a>
 ### 2026-12-22-back-leaves-exam-without-asking — Bấm Back thoát bài thi mà không hỏi
 
@@ -564,6 +614,47 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `test`: Thời gian dừng được báo trong lúc còn đang dừng và khi rời màn. (`apps/web/src/features/exams/hooks/use-exam-clock.test.tsx`)
 - **File liên quan:** `apps/web/src/features/exams/hooks/use-exam-clock.ts`, `apps/web/src/features/exams/hooks/use-attempt-timer.ts`
 - **Thẻ:** `clock`, `deadline`
+
+<a id="2026-12-22-exam-page-keeps-scroll-on-next-question"></a>
+### 2026-12-22-exam-page-keeps-scroll-on-next-question — Sang câu mới mà trang không cuộn lên đầu trên điện thoại
+
+- **Loại:** Lỗi kỹ thuật · nhóm `compat` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `default-behaviour-unoverridden`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** exams
+- **Người dùng nói:**
+  > chuyển sang trang mới cũng k scroll lên đầu trang ở mobile
+- **Triệu chứng:**
+  Làm bài thi TOPIK trên điện thoại, sang câu hay nhóm khác thì trang mới vẫn đứng ở vị trí cuộn của trang cũ.
+- **Nguyên nhân trực tiếp:**
+  ExamRoomPanes chỉ đặt scrollTop = 0 cho khung câu hỏi và khung bài đọc. Các khung đó không cuộn (paneMax đo được là 0); cửa sổ mới là nơi cuộn, nên lệnh không có tác dụng.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Trang giữ vị trí cũ vì không có lệnh cuộn cửa sổ khi đổi câu.
+  2. Đổi câu chỉ đổi state, không đổi route, nên phần khôi phục cuộn của router không chạy; code dựa vào scrollTop của khung con.
+  3. Test cũ chỉ kiểm scrollTop của khung trong jsdom, nơi không có bố cục, nên không ai thấy khung đó không phải nơi cuộn; đặc tả cũng không có luật về vị trí cuộn khi đổi câu.
+- **Nguyên nhân gốc:**
+  Đặc tả và bước kiểm thiếu luật vị trí cuộn khi đổi câu trong cùng một route, và test khoá cài đặt (scrollTop của khung) thay vì nơi thật sự cuộn.
+- **Cách sửa:**
+  Hook useRoomScroll (làm bài, xem lại) và usePageTopOnChange (luyện câu sai, sprint, xếp trình độ) cuộn cửa sổ về đầu khi đổi câu; cùng bài đọc thì cuộn tới phần câu hỏi, trừ chiều cao thanh trên. Thêm luật TPK-CLI-66.
+- **Phát hiện thế nào:**
+  Người dùng báo. Đo bằng Chromium thật trên bản build e2e: bản cũ giữ nguyên scrollY khi đổi câu (360 px giữ 587, 1440 px giữ 24), bản sửa về 0 khi đổi nhóm.
+- **Vì sao lọt qua các kiểm tra:**
+  Test chạy trong jsdom không có bố cục; verify:screen đo từng màn đứng yên, không bấm sang câu kế từ giữa trang.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Năm màn làm câu của khu thi, cả trên máy tính (cửa sổ cũng là nơi cuộn).
+  - Đã kiểm: Test của features/exams; Chromium thật ở 360 và 1440 px cho màn làm bài. Chưa kiểm trên điện thoại thật. (`apps/web/src/features/exams/ui/exam-attempt-view.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "ExamRoomPanes|<AnimatePresence mode=.wait.|scrollTop = 0" apps/web/src --glob '!*.test.*'`
+  - `fixed` apps/web/src/features/exams/ui/exam-review-view.tsx: Dùng chung ExamRoomPanes.
+  - `fixed` apps/web/src/features/exams/ui/exam-drill-view.tsx: Không có lệnh cuộn nào khi đổi câu.
+  - `fixed` apps/web/src/features/exams/ui/exam-sprint-view.tsx: Không có lệnh cuộn nào khi đổi câu.
+  - `fixed` apps/web/src/features/exams/ui/exam-placement-view.tsx: Không có lệnh cuộn nào khi đổi câu.
+- **Phòng ngừa:**
+  - `test`: Nhóm mới bắt đầu ở đầu trang, câu cùng bài đọc bắt đầu ở phần câu hỏi, câu thứ hai của cặp được cuộn tới. (`apps/web/src/features/exams/ui/exam-attempt-view.test.tsx`)
+  - `guard`: Đỏ khi một màn của khu thi thay câu tại chỗ mà không gọi hook cuộn. (`apps/web/src/features/exams/ui/use-question-scroll.contract.test.ts`)
+  - `convention`: Luật TPK-CLI-66. (`docs/product/features/topik-exam-client.md`)
+- **File liên quan:** `apps/web/src/features/exams/ui/use-question-scroll.ts`, `apps/web/src/features/exams/ui/exam-room.tsx`, `apps/web/src/features/exams/ui/exam-drill-view.tsx`, `apps/web/src/features/exams/ui/exam-sprint-view.tsx`, `apps/web/src/features/exams/ui/exam-placement-view.tsx`
+- **Thẻ:** `scroll`, `mobile`
 
 <a id="2026-12-22-fill-brackets-graded-wrong"></a>
 ### 2026-12-22-fill-brackets-graded-wrong — Điền: đáp án có ngoặc bị chấm sai

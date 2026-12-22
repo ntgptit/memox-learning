@@ -125,6 +125,8 @@ Mã mới dùng tiền tố `TPK-CLI-`. Luật đã có chỉ dẫn lại, khôn
 - **TPK-CLI-59.** (Chủ dự án chốt 2026-12-22: "Cứ làm theo quy tắc của đề topik thôi".) Khi làm bài thi, âm thanh phát liền từ đầu tới cuối ở tốc độ thường: không tạm dừng, tua, nghe lại, lặp hay đổi tốc độ. Câu nào nghe hai lần thì phần lặp đã nằm trong tệp của đề; app không đếm lượt và không có tuỳ chọn giới hạn lượt nghe. Chỉ TPK-CLI-58 (rời app) làm âm thanh dừng. Luyện tập và xem lại nghe tự do.
 - **TPK-CLI-60.** (Chủ dự án chốt 2026-12-22.) Tại một thời điểm, một tài khoản chỉ làm bài trên **một thiết bị**, kể cả hai lượt khác nhau, ở cả hai chế độ. Thiết bị mở màn làm bài trước giữ chỗ trên server (`exam_device_leases`), gia hạn định kỳ, và trả chỗ khi rời màn; chỗ tự hết hạn nếu thiết bị tắt đột ngột. Thiết bị thứ hai thấy hộp báo, không nhập được, âm thanh và đồng hồ của màn không chạy; có nút kiểm tra lại và nút rời bài. Hai tab của cùng trình duyệt tính là một thiết bị; lượt thử của admin không bị chặn. Không có mạng thì không hỏi được server: thiết bị vẫn làm bài (luật offline), nên hai máy cùng mất mạng không chặn được nhau. Khi đó bài nộp đúng hạn thay bản hết giờ của máy kia, và bài đã nộp không bị ghi đè nữa.
 - **TPK-CLI-61.** (Chủ dự án chốt 2026-12-22.) Đang làm bài mà bấm Back (trình duyệt hoặc máy) thì hiện hộp xác nhận thoát như nút Thoát.
+- **TPK-CLI-65.** (Chủ dự án yêu cầu 2026-12-22.) Tự chuyển câu không rời một nhóm hiện chung màn (`show_together`) khi nhóm còn câu trống: chọn xong một câu thì màn cuộn tới câu còn trống trong nhóm (câu bên dưới trước); câu cuối cùng của nhóm được trả lời thì mới sang nhóm khác. Nhóm đã trả lời đủ mà đổi đáp án thì chỉ câu cuối của nhóm mới chuyển tiếp. Nhóm hiện từng câu một thì sang câu kế như trước.
+- **TPK-CLI-66.** (Chủ dự án báo lỗi 2026-12-22.) Sang câu hay nhóm khác (tự chuyển, nút, vuốt, bảng câu) thì trang bắt đầu lại từ đầu, ở mọi màn làm câu của khu thi. Câu kế dùng chung bài đọc thì màn bắt đầu từ phần câu hỏi, không quay lại đầu bài đọc.
 - **TPK-CLI-16.** Nộp bài có xác nhận, nêu số câu chưa trả lời. Sau khi nộp, lượt không sửa được (TPK-GRD-03).
 - **TPK-CLI-17.** Thời gian từng câu là thời gian câu đó đang mở và tab đang hiện, do client đo và gửi kèm lúc lưu. Đây là số tham khảo cho biểu đồ; thời lượng chính thức của lượt Thi thử là `submitted_at − started_at` của server.
 - **TPK-CLI-18.** Câu `fill` nhập bằng ô chữ; so khớp với các đáp án chấp nhận làm ở server. Quy tắc chuẩn hoá (khoảng trắng, chuẩn Unicode) do 9.6 chốt; client không tự chấm.
@@ -173,7 +175,7 @@ Lưu trong `user_preferences` (đồng bộ như các tuỳ chọn khác), khoá
 | `exam.practice.auto_submit` | bật / tắt (chưa lưu đọc là tắt) | tắt | Luyện tập có giờ: hết giờ thì tự nộp (TPK-CLI-52) |
 | `exam.practice.check_each` | bật / tắt (chưa lưu đọc là tắt) | tắt | Luyện tập kiểm tra từng câu (TPK-CLI-53) |
 | ~~`exam.strict_audio`~~ | | | **Bỏ 2026-12-22** (TPK-CLI-59: nghe theo đúng tệp của đề). Lượt cũ còn mang `strict_audio` trong `settings` vẫn đọc được, giá trị bị bỏ qua |
-| `exam.auto_advance` | bật / tắt | tắt | Tự chuyển câu sau khi chọn (trước 2026-12-17 lưu trên máy) |
+| `exam.auto_advance` | bật / tắt | tắt | Tự chuyển câu sau khi chọn, theo TPK-CLI-65 (trước 2026-12-17 lưu trên máy) |
 
 **Bảng cài đặt bài thi (chủ dự án 2026-12-17; thiết kế [`2026-12-17-exam-attempt-settings-design.md`](2026-12-17-exam-attempt-settings-design.md)):**
 

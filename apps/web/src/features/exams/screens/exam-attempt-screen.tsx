@@ -10,7 +10,7 @@ import { useT } from '@/shared/hooks/use-t'
 import { reportQuestionIssue, type QuestionReportReason } from '../data/exam-reports'
 import { attemptRulesOf } from '../domain/attempt-settings'
 import { isEliminated } from '../domain/exam-annotations'
-import { adjacentStepIndex, hasAnswer, recordingStartSeconds, stepAudio, visibleStepIndices, type AnswerValue } from '../domain/exam-model'
+import { adjacentStepIndex, autoAdvanceIndex, hasAnswer, recordingStartSeconds, stepAudio, visibleStepIndices, type AnswerValue } from '../domain/exam-model'
 import { AttemptKeys } from '../hooks/attempt-keys'
 import { pruneAttemptAnnotations, useExamAnnotations } from '../hooks/use-exam-annotations'
 import { useAttemptDeadline } from '../hooks/use-attempt-deadline'
@@ -190,22 +190,17 @@ function AttemptScreen({ attemptId, onNavigate, onRetry }: ExamAttemptScreenProp
     const ref = targetRef ?? step?.question.ref
     if (ref === undefined) return
     cancelAutoAdvance()
+    const wasAnswered = hasAnswer(attempt.answerOf(ref).answer)
     attempt.select(ref, answer)
-    if (
-      running &&
-      !inputLocked &&
-      rules.interaction === 'save' &&
-      preferences.autoAdvance &&
-      visibleQuestions.length === 1 &&
-      step?.question.type === 'mcq' &&
-      typeof answer === 'number' &&
-      nextIndex !== null
-    ) {
-      autoAdvanceTimer.current = window.setTimeout(() => {
-        autoAdvanceTimer.current = null
-        attempt.goTo(nextIndex)
-      }, AUTO_ADVANCE_DELAY_MS)
-    }
+    if (!running || inputLocked || rules.interaction !== 'save' || !preferences.autoAdvance || typeof answer !== 'number') return
+    const answered = attempt.steps.findIndex((candidate) => candidate.question.ref === ref)
+    if (attempt.steps[answered]?.question.type !== 'mcq') return
+    const target = autoAdvanceIndex(attempt.steps, answered, (index) => hasAnswer(attempt.answerOf(attempt.steps[index]?.question.ref ?? '').answer), wasAnswered)
+    if (target === null) return
+    autoAdvanceTimer.current = window.setTimeout(() => {
+      autoAdvanceTimer.current = null
+      attempt.goTo(target)
+    }, AUTO_ADVANCE_DELAY_MS)
   }
   const answerByDigit = (position: number) => {
     if (step === null || step.question.type !== 'mcq' || position > step.question.options.length) return

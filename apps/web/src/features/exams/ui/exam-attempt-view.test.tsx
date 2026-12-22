@@ -128,6 +128,40 @@ describe('ExamAttemptView (S27, SCR-C-EXAM-ATTEMPT)', () => {
     expect(contextPane.scrollTop).toBe(0)
   })
 
+  it('starts a new group at the top of the page, and the next question of the same passage at the question', () => {
+    const toTop = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
+    const intoView = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => undefined)
+    const view = renderWithIntl(<ExamAttemptView {...props()} />)
+    const show = (next: QuestionStep, index: number) => view.rerender(<ExamAttemptView {...props({ index, question: { ...props().question!, step: next } })} />)
+    expect(toTop).not.toHaveBeenCalled()
+    show({ ...step, question: { ...step.question, ref: 'q42', number: 42 } }, 1)
+    expect(toTop).not.toHaveBeenCalled()
+    expect(intoView.mock.contexts).toEqual([view.container.querySelector('[data-part="att/question"]')])
+    show({ group: { ...group, ref: 'g2' }, question: { ...step.question, ref: 'q43', number: 43 } }, 2)
+    expect(toTop).toHaveBeenCalledExactlyOnceWith({ top: 0, behavior: 'instant' })
+    expect(intoView).toHaveBeenCalledOnce()
+    vi.restoreAllMocks()
+  })
+
+  it('scrolls to the current question of a pair shown together, and keeps the menu on the first one', async () => {
+    const toTop = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
+    const intoView = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => undefined)
+    const onAnswer = vi.fn()
+    const base = props().question!
+    const pair = [
+      { ...base, answer: 1 },
+      { ...base, step: { ...step, question: { ...step.question, ref: 'q42', number: 42 } } },
+    ]
+    const view = renderWithIntl(<ExamAttemptView {...props({ onAnswer, questions: pair, question: pair[0] })} />)
+    view.rerender(<ExamAttemptView {...props({ onAnswer, questions: pair, question: pair[1], index: 1 })} />)
+    expect(intoView.mock.contexts).toEqual([screen.getByRole('region', { name: 'Câu 42' })])
+    expect(toTop).not.toHaveBeenCalled()
+    vi.restoreAllMocks()
+    await userEvent.click(screen.getByRole('button', { name: 'Thao tác' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Xoá lựa chọn' }))
+    expect(onAnswer).toHaveBeenCalledWith(null, 'q41')
+  })
+
   it('keeps a question with nothing shared in the middle column, with no passage pane', () => {
     const lone: QuestionStep = { ...step, group: { ...group, kind: 'none', body: '' } }
     renderWithIntl(<ExamAttemptView {...props({ question: { step: lone, answer: null, checked: false, isCorrect: null, revealed: null, bookmarked: false, note: '' } })} />)

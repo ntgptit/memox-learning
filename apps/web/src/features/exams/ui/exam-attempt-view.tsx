@@ -128,7 +128,6 @@ export function ExamAttemptView(props: ExamAttemptViewProps) {
   const items = props.questions !== undefined && props.questions.length > 0 ? props.questions : [question]
   const multi = items.length > 1
   const roomLocked = props.locked === true
-  const locked = roomLocked || question.checked
   const { group } = question.step
   const shared = hasSharedContext(group, props.mediaUrls)
   const options = question.step.question.type === 'mcq' ? question.step.question.options.length : 0
@@ -138,15 +137,17 @@ export function ExamAttemptView(props: ExamAttemptViewProps) {
     props.onGoTo(index)
   }
   const openNote = (item: AttemptQuestion) => setNoteTarget({ ref: item.step.question.ref, number: item.step.question.number, note: item.note })
+  const menuItem = items[0] ?? question
+  const menuRef = multi ? menuItem.step.question.ref : undefined
   const menu: AttemptMenuProps = {
     ...props.menu,
-    canClear: question.answer !== null && !locked,
-    onClear: () => props.onAnswer(null),
-    bookmarked: question.bookmarked,
-    onToggleBookmark: () => props.onToggleBookmark(),
-    onNote: () => openNote(question),
-    hasNote: question.note !== '',
-    onReport: props.onReportQuestion === undefined ? undefined : () => setReportTarget({ ref: question.step.question.ref, number: question.step.question.number }),
+    canClear: menuItem.answer !== null && !roomLocked && !menuItem.checked,
+    onClear: () => (menuRef === undefined ? props.onAnswer(null) : props.onAnswer(null, menuRef)),
+    bookmarked: menuItem.bookmarked,
+    onToggleBookmark: () => (menuRef === undefined ? props.onToggleBookmark() : props.onToggleBookmark(menuRef)),
+    onNote: () => openNote(menuItem),
+    hasNote: menuItem.note !== '',
+    onReport: props.onReportQuestion === undefined ? undefined : () => setReportTarget({ ref: menuItem.step.question.ref, number: menuItem.step.question.number }),
   }
   const passageScope = `group:${group.ref}`
   const passageHighlights = props.annotations?.data.highlights[passageScope]
@@ -240,6 +241,7 @@ export function ExamAttemptView(props: ExamAttemptViewProps) {
           context={shared ? <ExamContextSheet group={group} mediaUrls={props.mediaUrls} highlights={passageHighlights} onAddHighlight={onAddHighlight} onRemoveHighlight={onRemoveHighlight} /> : null}
           contextKey={shared ? group.ref : null}
           questionKey={stepKey}
+          activeRef={question.step.question.ref}
           rail={rail}
           railLabel={props.paletteHeading}
           onSwipePrevious={allowPrev ? onPrev : undefined}

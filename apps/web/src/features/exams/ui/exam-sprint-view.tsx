@@ -29,6 +29,7 @@ import { MISTAKE_MAX_BOX } from '../domain/mistake-srs'
 import { ExamAudio } from './exam-audio'
 import { ExamLoadError, ExamRowsSkeleton } from './exam-blocks'
 import { ExamAnswers, ExamGroupBlock, ExamQuestionHead, ExamSolution } from './exam-question'
+import { usePageTopOnChange } from './use-question-scroll'
 
 type SkillTab = 'all' | Skill
 
@@ -72,6 +73,7 @@ export function ExamSprintView(props: ExamSprintViewProps) {
   const allChecked = summary.total > 0 && summary.answered === summary.total
   const complete = allChecked && finished
   const stepKey = current === null ? '' : sprintStepKey(current)
+  usePageTopOnChange(current === null ? null : stepKey)
   const activeAnswer = current === null ? undefined : props.answers[stepKey]
   const canCheck = activeAnswer !== undefined && hasAnswer(activeAnswer.value)
   const isLast = props.index >= props.steps.length - 1

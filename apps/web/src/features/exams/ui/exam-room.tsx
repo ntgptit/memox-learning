@@ -1,4 +1,5 @@
 import { AlertCircleIcon, FlagIcon, PencilIcon } from 'lucide-react'
+import { useReducedMotion } from 'motion/react'
 import { useEffect, useRef, type ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -10,6 +11,7 @@ import type { ExamGroup } from '../domain/exam-model'
 
 import { AttemptMenu, type AttemptMenuProps } from './exam-attempt-bars'
 import { ExamGroupExample, ExamGroupInstruction, ExamGroupPassage, ExamGroupPicture, type PassageHighlightProps } from './exam-question'
+import { useRoomScroll } from './use-question-scroll'
 
 const SWIPE_HORIZONTAL_MIN = 64
 const SWIPE_VERTICAL_MAX = 48
@@ -17,7 +19,8 @@ const SWIPE_VERTICAL_MAX = 48
 export interface ExamRoomPanesProps {
   context: ReactNode
   contextKey?: string | null
-  questionKey?: string | number | null
+  questionKey?: string | null
+  activeRef?: string | null
   rail: ReactNode
   railLabel: string
   onSwipePrevious?: () => void
@@ -25,7 +28,7 @@ export interface ExamRoomPanesProps {
   children: ReactNode
 }
 
-export function ExamRoomPanes({ context, contextKey, questionKey, rail, railLabel, onSwipePrevious, onSwipeNext, children }: ExamRoomPanesProps) {
+export function ExamRoomPanes({ context, contextKey = null, questionKey = null, activeRef = null, rail, railLabel, onSwipePrevious, onSwipeNext, children }: ExamRoomPanesProps) {
   const t = useT()
   const contextRef = useRef<HTMLElement>(null)
   const questionRef = useRef<HTMLDivElement>(null)
@@ -36,6 +39,7 @@ export function ExamRoomPanes({ context, contextKey, questionKey, rail, railLabe
   useEffect(() => {
     if (contextRef.current !== null) contextRef.current.scrollTop = 0
   }, [contextKey])
+  useRoomScroll(questionRef, { contextKey, questionKey, activeRef }, useReducedMotion() === true)
 
   const handleTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
     const touch = event.touches[0]

@@ -89,7 +89,7 @@ export function AttemptQuestionCard({
             ? (items.find((candidate) => candidate.revealed !== null && candidate.revealed.transcript !== '')?.revealed?.transcript ?? '')
             : ''
           return (
-            <section key={ref} aria-label={t('exam.result.questionNumber', { number: item.step.question.number })} className={position === 0 ? 'flex min-w-0 flex-col gap-5' : 'flex min-w-0 flex-col gap-5 border-t border-border pt-6'}>
+            <section key={ref} data-question-ref={ref} aria-label={t('exam.result.questionNumber', { number: item.step.question.number })} className={position === 0 ? 'flex min-w-0 flex-col gap-5' : 'flex min-w-0 flex-col gap-5 border-t border-border pt-6'}>
               <div className="border-b border-border pb-4">
                 <QuestionTools bookmarked={item.bookmarked} onToggleBookmark={() => onToggleBookmark(ref)} hasNote={item.note !== ''} onNote={() => onOpenNote(item)} trailing={position === 0 ? toolsTrailing : undefined} menu={position === 0 ? menu : undefined} />
               </div>

@@ -1,0 +1,52 @@
+id: 2026-12-22-auto-advance-ignores-question-pairs
+analysis_version: 2
+title: Tự chuyển câu không theo nhóm hai câu
+status: FIXED
+kind: business
+found_by: user
+severity: major
+area: [exams]
+class: rule-gap
+pattern: spec-rule-gap
+rules: [TPK-CLI-65]
+symptom: |
+  Bật Tự chuyển câu: nhóm hai câu hiện chung màn không chuyển gì cả, kể cả khi đã trả lời đủ; nhóm hai câu hiện từng câu thì đổi trang ngay sau câu đầu và mất chỗ đang đọc.
+detection: |
+  Người dùng báo. Đọc nội dung đề đang xuất bản: chỉ cặp Nghe TOPIK II có show_together, cặp Đọc và TOPIK I hiện từng câu. Chromium thật ở 360 và 1440 px xác nhận cặp chung màn đứng yên sau câu thứ hai.
+reported: |
+  Ở chức năng thi TOPIK: Với những câu 2 ý đừng tự động chuyển câu, có thể nhảy sang phần đáp án của đáp án bên dưới nhưng đừng chuyển sang nhóm câu khác khi câu thứ 2 thì mới chuyển sang nhóm câu khác
+direct_cause: |
+  answerQuestion chỉ tự chuyển khi màn có đúng một câu, và luôn chuyển tới adjacentStepIndex, không biết nhóm còn câu trống hay không.
+why_chain:
+  - Cặp câu không được dẫn tới câu thứ hai rồi sang nhóm kế vì điều kiện tự chuyển loại mọi màn có hơn một câu.
+  - Khi thêm show_together, tự chuyển câu chỉ được tắt cho nhóm chung màn thay vì định nghĩa lại.
+  - Đặc tả mô tả exam.auto_advance bằng một dòng "Tự chuyển câu sau khi chọn", không nói nhóm nhiều câu làm gì, nên không có luật và test cho trường hợp này.
+root_cause: |
+  Đặc tả thiếu luật tự chuyển câu cho nhóm nhiều câu khi show_together được thêm.
+fix: |
+  autoAdvanceIndex ở domain chọn câu còn trống trong nhóm trước, đủ nhóm mới sang nhóm khác; màn cuộn tới câu đó. Menu của cặp gắn với câu đầu, nơi nó được vẽ. Thêm luật TPK-CLI-65.
+escape: |
+  Test tự chuyển câu chỉ dùng nhóm hiện từng câu.
+regression:
+  risk: low
+  affected: Màn làm bài của người học và lượt thử của admin, khi bật Tự chuyển câu và không kiểm tra từng câu.
+  verified: Test domain, màn và view; Chromium thật ở 360 và 1440 px. Chưa kiểm trên điện thoại thật.
+  ref: apps/web/src/features/exams/screens/exam-attempt-screen.test.tsx
+similar:
+  query: rg -n "autoAdvance|AUTO_ADVANCE" apps/web/src --glob '!*.test.*'
+  results:
+    - where: apps/web/src/features/exams/screens/exam-attempt-screen.tsx
+      action: fixed
+      note: Nơi duy nhất tự chuyển câu; các màn luyện khác chuyển bằng nút.
+prevention:
+  - type: test
+    what: Cặp chung màn đi câu một, câu hai, rồi mới sang nhóm kế.
+    ref: apps/web/src/features/exams/screens/exam-attempt-screen.test.tsx
+  - type: convention
+    what: Luật TPK-CLI-65.
+    ref: docs/product/features/topik-exam-client.md
+files:
+  - apps/web/src/features/exams/domain/exam-model.ts
+  - apps/web/src/features/exams/screens/exam-attempt-screen.tsx
+  - apps/web/src/features/exams/ui/exam-attempt-view.tsx
+tags: [auto-advance, show-together]

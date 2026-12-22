@@ -183,6 +183,22 @@ it('answers by digit like a click: auto-advances in mock and skips a struck-out 
   await waitFor(() => expect(view().index).toBe(1))
 })
 
+it('auto-advances inside a pair shown together to its unanswered question, and leaves the pair after the second answer', async () => {
+  autoAdvance = true
+  backend.getAttempt.mockResolvedValue({ ...payload, attempt: { ...attempt, mode: 'mock', trial: false, deadlineAt: new Date(Date.now() + 3_600_000).toISOString() }, groups: [
+    { ref: 'g', showTogether: true, media: null, questions: [step('1'), step('2')] },
+    { ref: 'h', media: null, questions: [step('3')] },
+  ] })
+  mount()
+  await ready()
+  await run(() => view().onAnswer(1, '1'))
+  await waitFor(() => expect(view().index).toBe(1))
+  expect(view().questions?.map((item) => item.step.question.ref)).toEqual(['1', '2'])
+  await run(() => view().onAnswer(2, '2'))
+  await waitFor(() => expect(view().index).toBe(2))
+  expect(view().questions).toBeUndefined()
+})
+
 it('moving to another question saves only its time, so an answer given in another tab is not overwritten', async () => {
   backend.getAttempt.mockResolvedValue({ ...payload, answers: [{ ref: '1', answer: 1, timeMs: 500, checked: false, isCorrect: null, revealed: null }] })
   mount()

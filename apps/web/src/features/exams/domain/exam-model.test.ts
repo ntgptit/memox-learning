@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { adjacentStepIndex, modeOfKind, questionSteps, stepAudio, visibleStepIndices, type ExamGroup, type ExamQuestion, type MediaRef } from './exam-model'
+import { adjacentStepIndex, autoAdvanceIndex, modeOfKind, questionSteps, stepAudio, visibleStepIndices, type ExamGroup, type ExamQuestion, type MediaRef } from './exam-model'
 
 const audio = (id: string): MediaRef => ({ id, kind: 'audio' })
 const question = (media: MediaRef | null) => ({ ref: 'q1', number: 1, media }) as unknown as ExamQuestion
@@ -54,5 +54,22 @@ describe('showTogether group navigation', () => {
     expect(adjacentStepIndex(steps, 4, -1)).toBe(2)
     expect(adjacentStepIndex(steps, 2, -1)).toBe(1)
     expect(adjacentStepIndex(steps, 4, 1)).toBeNull()
+  })
+
+  it('stays in a group shown together until every question of it is answered (TPK-CLI-65)', () => {
+    const none = () => false
+    expect(autoAdvanceIndex(steps, 0, none, false)).toBe(1)
+    expect(autoAdvanceIndex(steps, 2, none, false)).toBe(3)
+    expect(autoAdvanceIndex(steps, 3, none, false)).toBe(2)
+    expect(autoAdvanceIndex(steps, 3, (index) => index === 2, false)).toBe(4)
+    expect(autoAdvanceIndex(steps, 2, (index) => index === 3, false)).toBe(4)
+  })
+
+  it('leaves the group on a changed answer only from its last question', () => {
+    const all = () => true
+    expect(autoAdvanceIndex(steps, 2, all, true)).toBeNull()
+    expect(autoAdvanceIndex(steps, 3, all, true)).toBe(4)
+    expect(autoAdvanceIndex(steps, 0, all, true)).toBe(1)
+    expect(autoAdvanceIndex(steps, 4, all, false)).toBeNull()
   })
 })

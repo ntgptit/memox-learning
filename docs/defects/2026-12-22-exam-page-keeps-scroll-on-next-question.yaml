@@ -1,0 +1,65 @@
+id: 2026-12-22-exam-page-keeps-scroll-on-next-question
+analysis_version: 2
+title: Sang câu mới mà trang không cuộn lên đầu trên điện thoại
+status: FIXED
+kind: technical
+found_by: user
+severity: major
+area: [exams]
+class: compat
+pattern: default-behaviour-unoverridden
+symptom: |
+  Làm bài thi TOPIK trên điện thoại, sang câu hay nhóm khác thì trang mới vẫn đứng ở vị trí cuộn của trang cũ.
+detection: |
+  Người dùng báo. Đo bằng Chromium thật trên bản build e2e: bản cũ giữ nguyên scrollY khi đổi câu (360 px giữ 587, 1440 px giữ 24), bản sửa về 0 khi đổi nhóm.
+reported: |
+  chuyển sang trang mới cũng k scroll lên đầu trang ở mobile
+direct_cause: |
+  ExamRoomPanes chỉ đặt scrollTop = 0 cho khung câu hỏi và khung bài đọc. Các khung đó không cuộn (paneMax đo được là 0); cửa sổ mới là nơi cuộn, nên lệnh không có tác dụng.
+why_chain:
+  - Trang giữ vị trí cũ vì không có lệnh cuộn cửa sổ khi đổi câu.
+  - Đổi câu chỉ đổi state, không đổi route, nên phần khôi phục cuộn của router không chạy; code dựa vào scrollTop của khung con.
+  - Test cũ chỉ kiểm scrollTop của khung trong jsdom, nơi không có bố cục, nên không ai thấy khung đó không phải nơi cuộn; đặc tả cũng không có luật về vị trí cuộn khi đổi câu.
+root_cause: |
+  Đặc tả và bước kiểm thiếu luật vị trí cuộn khi đổi câu trong cùng một route, và test khoá cài đặt (scrollTop của khung) thay vì nơi thật sự cuộn.
+fix: |
+  Hook useRoomScroll (làm bài, xem lại) và usePageTopOnChange (luyện câu sai, sprint, xếp trình độ) cuộn cửa sổ về đầu khi đổi câu; cùng bài đọc thì cuộn tới phần câu hỏi, trừ chiều cao thanh trên. Thêm luật TPK-CLI-66.
+escape: |
+  Test chạy trong jsdom không có bố cục; verify:screen đo từng màn đứng yên, không bấm sang câu kế từ giữa trang.
+regression:
+  risk: medium
+  affected: Năm màn làm câu của khu thi, cả trên máy tính (cửa sổ cũng là nơi cuộn).
+  verified: Test của features/exams; Chromium thật ở 360 và 1440 px cho màn làm bài. Chưa kiểm trên điện thoại thật.
+  ref: apps/web/src/features/exams/ui/exam-attempt-view.test.tsx
+similar:
+  query: rg -n "ExamRoomPanes|<AnimatePresence mode=.wait.|scrollTop = 0" apps/web/src --glob '!*.test.*'
+  results:
+    - where: apps/web/src/features/exams/ui/exam-review-view.tsx
+      action: fixed
+      note: Dùng chung ExamRoomPanes.
+    - where: apps/web/src/features/exams/ui/exam-drill-view.tsx
+      action: fixed
+      note: Không có lệnh cuộn nào khi đổi câu.
+    - where: apps/web/src/features/exams/ui/exam-sprint-view.tsx
+      action: fixed
+      note: Không có lệnh cuộn nào khi đổi câu.
+    - where: apps/web/src/features/exams/ui/exam-placement-view.tsx
+      action: fixed
+      note: Không có lệnh cuộn nào khi đổi câu.
+prevention:
+  - type: test
+    what: Nhóm mới bắt đầu ở đầu trang, câu cùng bài đọc bắt đầu ở phần câu hỏi, câu thứ hai của cặp được cuộn tới.
+    ref: apps/web/src/features/exams/ui/exam-attempt-view.test.tsx
+  - type: guard
+    what: Đỏ khi một màn của khu thi thay câu tại chỗ mà không gọi hook cuộn.
+    ref: apps/web/src/features/exams/ui/use-question-scroll.contract.test.ts
+  - type: convention
+    what: Luật TPK-CLI-66.
+    ref: docs/product/features/topik-exam-client.md
+files:
+  - apps/web/src/features/exams/ui/use-question-scroll.ts
+  - apps/web/src/features/exams/ui/exam-room.tsx
+  - apps/web/src/features/exams/ui/exam-drill-view.tsx
+  - apps/web/src/features/exams/ui/exam-sprint-view.tsx
+  - apps/web/src/features/exams/ui/exam-placement-view.tsx
+tags: [scroll, mobile]
