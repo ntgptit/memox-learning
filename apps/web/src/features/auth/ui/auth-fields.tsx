@@ -110,7 +110,7 @@ export function PasswordField<Values extends FieldValues>({
 
 export function SubmitButton({ label, busyLabel, pending, disabled }: { label: string; busyLabel: string; pending: boolean; disabled?: boolean }) {
   return (
-    <Button type="submit" size="lg" data-part="authbox/authr/authf/btn" className="mt-1.5 w-full" disabled={pending || disabled}>
+    <Button type="submit" size="lg" data-part="authbox/authr/authf/btn" className="w-full" disabled={pending || disabled}>
       {pending ? <Spinner data-icon="inline-start" /> : null}
       {pending ? busyLabel : label}
     </Button>

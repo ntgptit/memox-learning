@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../tests/render'
+import { assertScreenContracts } from '../../../tests/ui-contracts'
 
 import { SpeechProblemDialog } from './speech-problem-dialog'
 
@@ -44,6 +45,7 @@ describe('SpeechProblemDialog', () => {
     act(() => void speak('leaf', 'en-US'))
     act(() => spoken.at(-1)?.onerror?.({ error: 'synthesis-failed' }))
     const dialog = await screen.findByRole('alertdialog')
+    assertScreenContracts(dialog)
     expect(dialog).toHaveTextContent('Không đọc được')
     expect(dialog).toHaveTextContent('gặp lỗi')
     await userEvent.setup().click(screen.getByRole('button', { name: 'Mở cài đặt giọng đọc' }))

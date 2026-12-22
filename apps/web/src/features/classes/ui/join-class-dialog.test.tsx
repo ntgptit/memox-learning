@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { JoinClassDialog, type JoinClassDialogProps } from './join-class-dialog'
 
@@ -29,6 +30,7 @@ describe('JoinClassDialog (SCR-C-JOIN-CLASS)', () => {
     const onCodeChange = vi.fn()
     renderWithIntl(<JoinClassDialog {...props({ onCodeChange, code: 'K7MQ', missing: 4 })} />)
     expect(screen.getByRole('heading', { name: 'Vào lớp bằng mã' })).toBeInTheDocument()
+    assertScreenContracts(document.body)
     expect(screen.getByText('Còn 4 ký tự')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Vào lớp' })).toBeDisabled()
     await userEvent.type(screen.getByRole('textbox', { name: 'Mã lớp' }), 'x')

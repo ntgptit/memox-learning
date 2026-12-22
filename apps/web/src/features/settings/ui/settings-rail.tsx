@@ -16,7 +16,7 @@ import {
 import { buttonVariants } from '@/components/ui/button'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
-import { AppLink } from '@/shared/ui'
+import { AppLink, SectionSurface } from '@/shared/ui'
 
 import { availableSettingsGroups, SETTINGS_HOME_CLUSTERS, type SettingsGroup } from '../domain/settings-groups'
 
@@ -37,7 +37,7 @@ export function SettingsRail({ activeGroup, nativeApp }: { activeGroup: Settings
   const t = useT()
   return (
     <div className="hidden lg:flex lg:flex-col lg:gap-6">
-      <nav aria-label={t('settings.rail.label')} className="flex flex-col gap-4 rounded-4xl border border-border bg-surface-raised p-4 shadow-card-rest">
+      <SectionSurface as="nav" aria-label={t('settings.rail.label')} className="flex flex-col gap-4 p-4">
         {SETTINGS_HOME_CLUSTERS.map((cluster) => {
           const groups = availableSettingsGroups(cluster.groups, nativeApp)
           if (groups.length === 0) return null
@@ -69,8 +69,8 @@ export function SettingsRail({ activeGroup, nativeApp }: { activeGroup: Settings
             </div>
           )
         })}
-      </nav>
-      <div className="flex flex-col gap-3 rounded-4xl border border-border bg-surface-raised p-5 shadow-card-rest">
+      </SectionSurface>
+      <SectionSurface className="flex flex-col gap-3 p-5">
         <div className="flex items-start gap-3">
           <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">
             <CircleHelpIcon className="size-5" />
@@ -83,7 +83,7 @@ export function SettingsRail({ activeGroup, nativeApp }: { activeGroup: Settings
         <AppLink to="/help" className={buttonVariants({ variant: 'outline', size: 'sm', className: 'w-fit' })}>
           {t('settings.rail.helpLink')}
         </AppLink>
-      </div>
+      </SectionSurface>
     </div>
   )
 }

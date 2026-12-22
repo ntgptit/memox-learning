@@ -2,6 +2,7 @@ import { fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import { CardEditDialog, FillRightDialog } from './game-dialogs'
 
 const face = (text: string, lang: string) => ({ text, lang, dir: 'ltr' as const, languageLabel: lang.toUpperCase() })
@@ -21,6 +22,7 @@ describe('the dialogs of the games', () => {
     const onSave = vi.fn(() => Promise.resolve(true))
     renderWithIntl(<CardEditDialog card={CARD} onClose={onClose} onSave={onSave} />)
     const dialog = screen.getByRole('dialog', { name: 'Sửa thẻ' })
+    assertScreenContracts(dialog)
     expect(within(dialog).getByRole('button', { name: 'Lưu' })).toBeDisabled()
     expect(within(dialog).getByLabelText('Tiếng Việt')).toHaveValue('cơm trộn')
     fireEvent.change(within(dialog).getByLabelText('Tiếng Hàn'), { target: { value: '비빔밥 ' } })

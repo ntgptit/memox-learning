@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useAppearanceStore } from '@/shared/stores/appearance-store'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { SettingsHomeScreen } from './settings-home-screen'
 
@@ -32,8 +33,9 @@ afterEach(() => {
 
 describe('SettingsHomeScreen (S41, SCR-C-SETTINGS)', () => {
   it('lists the ten groups in two labelled boxes, each opening its own page', async () => {
-    await renderWithRouter(<SettingsHomeScreen nativeApp />)
+    const { container } = await renderWithRouter(<SettingsHomeScreen nativeApp />)
     const study = await screen.findByRole('region', { name: 'Học và ôn' })
+    assertScreenContracts(container)
     const app = screen.getByRole('region', { name: 'Ứng dụng' })
     const names = (region: HTMLElement) => within(region).getAllByRole('link').map((link) => link.querySelector('[data-slot="settings-row-text"] span')?.textContent)
     expect(names(study)).toEqual(['Học mới', 'Ôn tập và hộp nhớ', 'Luyện tập và game', 'Nhắc học', 'Bàn phím', 'Âm thanh', 'Thẻ'])

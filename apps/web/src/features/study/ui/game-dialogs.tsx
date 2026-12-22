@@ -4,13 +4,22 @@ import { useIntl } from 'react-intl'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Spinner } from '@/components/ui/spinner'
 import { useT } from '@/shared/hooks/use-t'
-import { ConfirmDialog } from '@/shared/ui'
+import {
+  ActionGroup,
+  ConfirmDialog,
+  ResponsiveOverlay,
+  ResponsiveOverlayBody,
+  ResponsiveOverlayContent,
+  ResponsiveOverlayDescription,
+  ResponsiveOverlayFooter,
+  ResponsiveOverlayHeader,
+  ResponsiveOverlayTitle,
+} from '@/shared/ui'
 
 import type { SessionCard } from '../domain/session-card'
 import { languageName } from './use-language-name'
@@ -97,33 +106,37 @@ export function CardEditDialog({ card, onClose, onSave }: { card: SessionCard | 
   }
   return (
     <>
-      <Dialog open onOpenChange={(open) => !open && close()}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('study.card.editTitle')}</DialogTitle>
-            <DialogDescription>{t('study.card.editDescription')}</DialogDescription>
-          </DialogHeader>
-          <FieldGroup>
-            <Field>
-              <FieldLabel htmlFor={firstId}>{languageName(card.front.lang, locale)}</FieldLabel>
-              <Input id={firstId} lang={card.front.lang} dir={card.front.dir} value={texts.first} onChange={(event) => setTexts({ ...texts, first: event.target.value })} required />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor={secondId}>{languageName(card.back.lang, locale)}</FieldLabel>
-              <Input id={secondId} lang={card.back.lang} dir={card.back.dir} value={texts.second} onChange={(event) => setTexts({ ...texts, second: event.target.value })} required />
-            </Field>
-          </FieldGroup>
-          <DialogFooter>
-            <Button variant="outline" onClick={close}>
-              {t('common.cancel')}
-            </Button>
-            <Button onClick={save} disabled={!dirty || empty || saving}>
-              {saving ? <Spinner data-icon="inline-start" /> : null}
-              {t('study.card.save')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ResponsiveOverlay open onOpenChange={(open) => !open && close()}>
+        <ResponsiveOverlayContent closeLabel={t('common.close')}>
+          <ResponsiveOverlayHeader>
+            <ResponsiveOverlayTitle>{t('study.card.editTitle')}</ResponsiveOverlayTitle>
+            <ResponsiveOverlayDescription>{t('study.card.editDescription')}</ResponsiveOverlayDescription>
+          </ResponsiveOverlayHeader>
+          <ResponsiveOverlayBody>
+            <FieldGroup>
+              <Field>
+                <FieldLabel htmlFor={firstId}>{languageName(card.front.lang, locale)}</FieldLabel>
+                <Input id={firstId} lang={card.front.lang} dir={card.front.dir} value={texts.first} onChange={(event) => setTexts({ ...texts, first: event.target.value })} required />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor={secondId}>{languageName(card.back.lang, locale)}</FieldLabel>
+                <Input id={secondId} lang={card.back.lang} dir={card.back.dir} value={texts.second} onChange={(event) => setTexts({ ...texts, second: event.target.value })} required />
+              </Field>
+            </FieldGroup>
+          </ResponsiveOverlayBody>
+          <ResponsiveOverlayFooter>
+            <ActionGroup className="sm:justify-end">
+              <Button variant="outline" onClick={close}>
+                {t('common.cancel')}
+              </Button>
+              <Button onClick={save} disabled={!dirty || empty || saving}>
+                {saving ? <Spinner data-icon="inline-start" /> : null}
+                {t('study.card.save')}
+              </Button>
+            </ActionGroup>
+          </ResponsiveOverlayFooter>
+        </ResponsiveOverlayContent>
+      </ResponsiveOverlay>
       <ConfirmDialog
         open={askDiscard}
         onOpenChange={setAskDiscard}

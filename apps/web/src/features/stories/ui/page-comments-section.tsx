@@ -111,7 +111,7 @@ export function PageCommentsSection(props: PageCommentsSectionProps) {
           </h2>
           {props.totalCount > 0 ? <Badge variant="secondary">{props.totalCount}</Badge> : null}
         </div>
-        <div role="group" aria-label={t('story.comments.sortLabel')} className="flex items-center gap-1">
+        <div role="group" aria-label={t('story.comments.sortLabel')} className="flex items-center gap-2">
           <Button
             variant={props.sort === 'newest' ? 'secondary' : 'ghost'}
             size="sm"

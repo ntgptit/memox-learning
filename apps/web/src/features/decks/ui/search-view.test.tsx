@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import type { SearchRow } from '../screens/search-model'
 
@@ -16,6 +17,7 @@ const draw = (props: Partial<SearchViewProps> = {}) =>
 describe('SearchView (S22, SCR-C-SEARCH)', () => {
   it('gives tips in a bento card inside the obsidian stage shell before a query (ST-C-SEARCH-INITIAL)', async () => {
     const { container } = await draw({ query: '', results: { status: 'idle' } })
+    assertScreenContracts(container)
     expect(container.firstElementChild).toHaveClass('bg-surface-tint')
     const band = container.querySelector('[data-part="band"]')
     expect(band).toHaveClass('bg-stage')
@@ -40,9 +42,10 @@ describe('SearchView (S22, SCR-C-SEARCH)', () => {
 
   it('lists the matching cards in a bento list, the match marked, each opening the card (ST-C-SEARCH-LOADED, ACT-C-SEARCH-OPEN)', async () => {
     const { container } = await draw()
+    assertScreenContracts(container)
     expect(screen.getByRole('heading', { name: '2 thẻ khớp' })).toBeInTheDocument()
     const list = screen.getByRole('list', { name: 'Kết quả tìm kiếm' })
-    expect(list).toHaveClass('rounded-4xl', 'bg-surface-raised', 'divide-y')
+    expect(list).toHaveClass('rounded-3xl', 'md:rounded-4xl', 'bg-surface-raised', 'divide-y')
     expect(container.querySelector('[data-part="sec"]')?.parentElement).toHaveClass('gap-8', 'md:gap-10')
     expect(container.querySelector('[data-part="sec/rows"]')).toBe(list)
     const rows = within(list).getAllByRole('link')
@@ -92,7 +95,7 @@ describe('SearchView (S22, SCR-C-SEARCH)', () => {
     expect(screen.getByRole('status')).toHaveTextContent('1 bộ thẻ khớp, 1 thẻ khớp')
     expect(screen.getByRole('heading', { name: '1 bộ thẻ khớp' })).toBeInTheDocument()
     const deckList = screen.getByRole('list', { name: 'Bộ thẻ khớp' })
-    expect(deckList).toHaveClass('rounded-4xl', 'bg-surface-raised', 'divide-y')
+    expect(deckList).toHaveClass('rounded-3xl', 'md:rounded-4xl', 'bg-surface-raised', 'divide-y')
     const deckLinks = within(deckList).getAllByRole('link')
     expect(deckLinks[0]).toHaveAttribute('href', '/decks/soups')
     expect(within(deckLinks[0]!).getByText('canh', { selector: 'mark' })).toBeInTheDocument()

@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { daysToMs } from '@/features/srs'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { SrsIntervalsDialog } from './srs-intervals-dialog'
 
@@ -15,6 +16,8 @@ describe('SrsIntervalsDialog (SCR-C-SRS-INTERVALS)', () => {
     const user = userEvent.setup()
     const onSave = vi.fn(async () => {})
     renderWithIntl(<SrsIntervalsDialog open onOpenChange={vi.fn()} intervals={INTERVALS} onSave={onSave} />)
+    const dialog = await screen.findByRole('dialog', { name: 'Khoảng ôn' })
+    assertScreenContracts(dialog)
     await waitFor(() => expect(screen.getByRole('textbox', { name: 'Hộp 1' })).toHaveFocus())
     const box3 = screen.getByRole('textbox', { name: 'Hộp 3' })
     await user.clear(box3)

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { InboxView, type InboxViewProps } from './inbox-view'
 
@@ -34,8 +35,9 @@ describe('InboxView (S40, SCR-C-NOTIFICATIONS)', () => {
   it('lists the rows in three sections, the waiting one first, and opens a row (ACT-C-NOTIFICATIONS-OPEN)', async () => {
     const user = userEvent.setup()
     const p = props()
-    await renderWithRouter(<InboxView {...p} />)
+    const { container } = await renderWithRouter(<InboxView {...p} />)
     const waiting = await screen.findByRole('region', { name: 'Cần xử lý' })
+    assertScreenContracts(container)
     expect(within(waiting).getByRole('button', { name: /Tin a, Chưa đọc/ })).toHaveTextContent('Cần xử lý')
     expect(screen.getByRole('region', { name: 'Trước đó' })).toHaveTextContent('Tin c')
     await user.click(screen.getByRole('button', { name: /Tin b/ }))
@@ -71,6 +73,7 @@ describe('InboxView (S40, SCR-C-NOTIFICATIONS)', () => {
     const p = props({ gone: true })
     await renderWithRouter(<InboxView {...p} />)
     const dialog = await screen.findByRole('dialog', { name: 'Nội dung không còn' })
+    assertScreenContracts(dialog)
     await user.click(within(dialog).getByRole('button', { name: 'Đóng' }))
     expect(p.onCloseGone).toHaveBeenCalled()
   })

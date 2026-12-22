@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { ExamFormat } from '../data/exam-catalogue'
 
 import { ExamTargetDialog } from './exam-target-dialog'
@@ -17,6 +18,7 @@ describe('ExamTargetDialog (SCR-C-EXAM-TARGET, WBS-EXM-P2-06)', () => {
     const onOpenChange = vi.fn()
 
     renderWithIntl(<ExamTargetDialog open onOpenChange={onOpenChange} format={format} formats={[format]} targets={[]} onSave={onSave} />)
+    assertScreenContracts(screen.getByRole('dialog'))
 
     fireEvent.click(screen.getByRole('button', { name: 'Cấp 4' }))
     fireEvent.change(screen.getByLabelText('Ngày thi dự kiến'), { target: { value: '2027-04-12' } })

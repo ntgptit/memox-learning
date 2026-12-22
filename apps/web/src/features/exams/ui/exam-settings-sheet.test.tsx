@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { StartDraft } from '../domain/start-settings'
 
 import { ExamSettingsSheet } from './exam-settings-sheet'
@@ -26,6 +27,7 @@ describe('ExamSettingsSheet (SCR-C-EXAM-START)', () => {
   it('preselects no mode and keeps Start locked until the learner picks one (ST-C-EXAM-START-INCOMPLETE)', async () => {
     sheet()
     expect(await screen.findByText('Chọn chế độ để bắt đầu')).toBeInTheDocument()
+    assertScreenContracts(screen.getByRole('dialog'))
     expect(start()).toBeDisabled()
     expect(screen.getByRole('button', { name: /^Phòng thi/ })).toHaveAttribute('aria-pressed', 'false')
     expect(screen.getByRole('button', { name: /^Luyện tập/ })).toHaveAttribute('aria-pressed', 'false')

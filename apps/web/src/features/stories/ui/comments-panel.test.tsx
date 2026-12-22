@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import type { StoryComment } from '../domain/story-comments'
 
@@ -78,7 +79,8 @@ describe('CommentsPanel (SCR-C-STORY-COMMENTS)', () => {
   })
 
   it('quotes the paragraph and lists the comments with their time (ST-C-STORY-COMMENTS-READY)', () => {
-    renderWithIntl(<CommentsPanel {...props()} />)
+    const { container } = renderWithIntl(<CommentsPanel {...props()} />)
+    assertScreenContracts(container)
     expect(screen.getByText('할머니는 창밖을 보며')).toHaveAttribute('lang', 'ko')
     expect(screen.getByText('Câu này hay quá.')).toBeInTheDocument()
     expect(screen.getByText('2 giờ trước')).toBeInTheDocument()
@@ -165,6 +167,7 @@ describe('comment dialogs', () => {
   it('needs a note for the reason Khác (ST-C-STORY-REPORT-COMMENT-NOTE-REQUIRED, ACT-C-STORY-REPORT-COMMENT-SEND)', async () => {
     const onSend = vi.fn()
     renderWithIntl(<ReportCommentDialog open busy={false} onClose={vi.fn()} onSend={onSend} />)
+    assertScreenContracts(screen.getByRole('dialog'))
     await userEvent.click(screen.getByRole('button', { name: 'Khác' }))
     expect(screen.getByRole('button', { name: 'Gửi báo cáo' })).toBeDisabled()
     await userEvent.type(screen.getByRole('textbox', { name: 'Ghi chú' }), 'Quảng cáo')
@@ -175,6 +178,7 @@ describe('comment dialogs', () => {
   it('asks before deleting and keeps the dialog while busy (SCR-C-STORY-DELETE-COMMENT, ST-C-STORY-DELETE-COMMENT-BUSY)', async () => {
     const onConfirm = vi.fn()
     renderWithIntl(<DeleteCommentDialog open busy={false} onClose={vi.fn()} onConfirm={onConfirm} />)
+    assertScreenContracts(screen.getByRole('alertdialog'))
     expect(screen.getByRole('alertdialog', { name: 'Xoá bình luận này?' })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Xoá bình luận' }))
     expect(onConfirm).toHaveBeenCalled()

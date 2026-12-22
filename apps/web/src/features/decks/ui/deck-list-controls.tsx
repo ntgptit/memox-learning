@@ -16,6 +16,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { DECK_SORT_CHOICES } from '@/features/preferences'
 import { useFormFactor } from '@/shared/hooks/use-form-factor'
 import { useT } from '@/shared/hooks/use-t'
+import { SectionSurface } from '@/shared/ui'
 
 import { DECK_FILTERS, type DeckFilter } from '../domain/deck-study-group'
 
@@ -93,10 +94,12 @@ export function DeckListControls(props: DeckListControlsProps) {
   const { pairChoices, pair, onPairChange } = props
   if (!desktop) {
     return (
-      <div
+      <SectionSurface
         data-part="cl"
         data-filter-bar=""
-        className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-border bg-surface-raised px-4 py-3 shadow-card-rest md:px-5"
+        density="compact"
+        radius="lg"
+        className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-5"
       >
         <DeckFilterSheet {...props} />
         {props.onStartSelect === undefined ? null : (
@@ -105,14 +108,16 @@ export function DeckListControls(props: DeckListControlsProps) {
             {t('deck.select.start')}
           </Button>
         )}
-      </div>
+      </SectionSurface>
     )
   }
   return (
-    <div
+    <SectionSurface
       data-part="cl"
       data-filter-bar=""
-      className="flex flex-wrap items-center gap-3 rounded-3xl border border-border bg-surface-raised px-4 py-3 shadow-card-rest md:px-5"
+      density="compact"
+      radius="lg"
+      className="flex flex-wrap items-center gap-3 px-4 py-3 md:px-5"
     >
       <StateChips filter={props.stateFilter} counts={props.filterCounts} onChange={props.onStateFilterChange} />
       {pairChoices.length > 1 ? (
@@ -141,6 +146,6 @@ export function DeckListControls(props: DeckListControlsProps) {
           {t('deck.select.start')}
         </Button>
       )}
-    </div>
+    </SectionSurface>
   )
 }

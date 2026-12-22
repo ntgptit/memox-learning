@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { MessageId } from '@/l10n/messages'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import { deckFormSchema, toFormValues, type DeckFormValues } from '../domain/deck-form-schema'
 
 import { DeckFormView } from './deck-form-view'
@@ -139,6 +140,7 @@ describe('DeckFormView (S17, SCR-C-DECK-CREATE, SCR-C-DECK-EDIT)', () => {
   it('frames the form, sticky preview and action dock on raised Bento cards over the tinted canvas', async () => {
     const { container } = await renderWithRouter(<Harness onSubmit={vi.fn()} initial={{ firstName: 'Từ vựng TOPIK', firstLanguageId: '1', secondLanguageId: '2' }} />)
     await screen.findByRole('textbox', { name: 'Tên bộ thẻ' })
+    assertScreenContracts(container)
     expect(container.firstElementChild).toHaveClass('bg-surface-tint')
     expect(container.querySelector('[data-part="ftwo/fstack"]')?.parentElement).toHaveClass('bg-surface-raised')
     expect(screen.getByRole('complementary', { name: 'Xem trước' })).toHaveClass('bg-surface-raised', 'shadow-popover-elevated')

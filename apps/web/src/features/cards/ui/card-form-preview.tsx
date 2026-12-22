@@ -1,6 +1,6 @@
 import { Badge } from '@/components/ui/badge'
 import { useT } from '@/shared/hooks/use-t'
-import { StudyCard, StudyCardFooter, StudyCardHeader, StudyCardReading, StudyCardWord } from '@/shared/ui'
+import { SectionSurface, StudyCard, StudyCardFooter, StudyCardHeader, StudyCardReading, StudyCardWord } from '@/shared/ui'
 
 export interface CardFormPreviewProps {
   deckName: string
@@ -13,10 +13,12 @@ export interface CardFormPreviewProps {
 export function CardFormPreview({ deckName, firstCode, word, reading, meaning }: CardFormPreviewProps) {
   const t = useT()
   return (
-    <aside
+    <SectionSurface
+      as="aside"
+      surface="tray"
       data-part="ftwo/sticky"
       aria-label={t('card.editor.preview')}
-      className="flex flex-col rounded-4xl border border-border bg-surface-raised p-5 shadow-popover-elevated max-lg:hidden md:p-6 lg:w-120 lg:shrink-0"
+      className="@container flex flex-col p-5 max-lg:hidden md:p-6 lg:w-120 lg:shrink-0"
     >
       <div className="flex flex-col gap-4 lg:sticky lg:top-24">
         <p data-part="ftwo/sticky/meta" className="type-label text-muted-foreground">
@@ -37,6 +39,6 @@ export function CardFormPreview({ deckName, firstCode, word, reading, meaning }:
           </StudyCard>
         </div>
       </div>
-    </aside>
+    </SectionSurface>
   )
 }

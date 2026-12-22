@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { renderWithRouter } from '../../../tests/router'
+import { assertScreenContracts } from '../../../tests/ui-contracts'
 
 import { MeView, type MeViewProps } from './me-view'
 
@@ -25,8 +26,9 @@ describe('MeView (S39, SCR-C-MENU)', () => {
   })
 
   it('names who is signed in and lists the learner’s pages with their state', async () => {
-    await renderWithRouter(<MeView {...BASE} />)
+    const { container } = await renderWithRouter(<MeView {...BASE} />)
     expect(await screen.findByRole('heading', { level: 1, name: 'Hoa' })).toBeInTheDocument()
+    assertScreenContracts(container)
     const study = screen.getByRole('region', { name: 'Học' })
     expect(within(study).getByRole('link', { name: /Chuỗi ngày học/ })).toHaveTextContent('15 ngày liên tiếp')
     expect(within(study).getByRole('link', { name: /Lớp học/ })).toHaveAttribute('href', '/classes')

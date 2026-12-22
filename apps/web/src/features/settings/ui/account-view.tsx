@@ -2,7 +2,7 @@ import { KeyRoundIcon, LogInIcon, UserRoundIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { useT } from '@/shared/hooks/use-t'
-import { ProfileHeader } from '@/shared/ui'
+import { ProfileHeader, SectionSurface } from '@/shared/ui'
 
 import { ActionSettingRow, SelectSettingRow, SettingSection, type SettingChoice } from './setting-rows'
 
@@ -30,9 +30,9 @@ export function AccountView({ name, email, initial, pictureUrl, profileLine, can
   const t = useT()
   return (
     <>
-      <div className="rounded-4xl border border-border bg-surface-raised p-5 shadow-card-rest md:p-6">
+      <SectionSurface className="p-5 md:p-6">
         <ProfileHeader as="h2" data-part="prof" name={name} email={email} initial={initial} pictureUrl={pictureUrl} />
-      </div>
+      </SectionSurface>
       <SettingSection label={t('account.section.profile')} part="sgl" groupPart="settings-group">
         <ActionSettingRow part="settings-group/row" icon={UserRoundIcon} tone="vocab" title={t('account.profile.open')} description={profileLine} disabled={!canEditProfile} onClick={onEditProfile} />
       </SettingSection>

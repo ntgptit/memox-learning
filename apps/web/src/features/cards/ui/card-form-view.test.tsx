@@ -9,6 +9,7 @@ import type { MessageId } from '@/l10n/messages'
 
 import { renderWithIntl } from '../../../../tests/render'
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import { cardFormSchema, toFormValues, type CardFormValues } from '../domain/card-form-schema'
 
 import { CardEditorDialogs, type CardEditorDialogsProps } from './card-editor-dialogs'
@@ -124,6 +125,7 @@ describe('CardFormView (S18, SCR-C-CARD-NEW, SCR-C-CARD-EDIT)', () => {
     const { container } = await renderWithRouter(<Harness addedCount={2} />)
     await userEvent.type(await screen.findByRole('textbox', { name: 'Mặt trước · Korean' }), '비빔밥')
     await userEvent.type(screen.getByRole('textbox', { name: 'Mặt sau · Vietnamese' }), 'cơm trộn')
+    assertScreenContracts(container)
     expect(container.firstElementChild).toHaveClass('bg-surface-tint')
     expect(container.querySelector('[data-part="cl"]')).toHaveClass('bg-surface-raised')
     const headerChip = container.querySelector('[data-part="cl/chip"]')
@@ -168,25 +170,40 @@ describe('CardEditorDialogs', () => {
     const onDelete = vi.fn()
     renderWithIntl(<CardEditorDialogs {...dialogs({ dialog: 'delete', onDelete })} />)
     const dialog = await screen.findByRole('alertdialog', { name: 'Xoá thẻ này?' })
+    assertScreenContracts(dialog)
     await userEvent.click(within(dialog).getByRole('button', { name: 'Xoá thẻ' }))
     expect(onDelete).toHaveBeenCalled()
   })
 
+  it('asks before relearning the card (SCR-C-CARD-RELEARN)', async () => {
+    const onRelearn = vi.fn()
+    renderWithIntl(<CardEditorDialogs {...dialogs({ dialog: 'relearn', onRelearn })} />)
+    const dialog = await screen.findByRole('alertdialog', { name: 'Học lại 1 thẻ?' })
+    assertScreenContracts(dialog)
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Học lại' }))
+    expect(onRelearn).toHaveBeenCalled()
+  })
+
   it('says there is nowhere to move when no deck of the pair can take it (ST-C-CARD-MOVE-NONE)', async () => {
     renderWithIntl(<CardEditorDialogs {...dialogs({ dialog: 'move', moveTargets: [] })} />)
-    expect(await screen.findByText('Chưa có bộ thẻ nào khác cùng cặp ngôn ngữ để chuyển tới.')).toBeInTheDocument()
+    const dialog = await screen.findByRole('dialog', { name: 'Chuyển sang bộ thẻ khác' })
+    assertScreenContracts(dialog)
+    expect(within(dialog).getByText('Chưa có bộ thẻ nào khác cùng cặp ngôn ngữ để chuyển tới.')).toBeInTheDocument()
   })
 
   it('warns that moving drops unsaved changes (ST-C-CARD-MOVE-UNSAVED)', async () => {
     renderWithIntl(<CardEditorDialogs {...dialogs({ dialog: 'move', dirty: true })} />)
-    expect(await screen.findByText(/Chuyển bộ thẻ thì các thay đổi này bị bỏ/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Bỏ thay đổi và chuyển' })).toBeDisabled()
+    const dialog = await screen.findByRole('dialog', { name: 'Chuyển sang bộ thẻ khác' })
+    assertScreenContracts(dialog)
+    expect(within(dialog).getByText(/Chuyển bộ thẻ thì các thay đổi này bị bỏ/)).toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: 'Bỏ thay đổi và chuyển' })).toBeDisabled()
   })
 
   it('asks before leaving with unsaved changes (SCR-C-UNSAVED-GUARD, ACT-C-UNSAVED-GUARD-DISCARD)', async () => {
     const onLeave = vi.fn()
     renderWithIntl(<CardEditorDialogs {...dialogs({ leaving: true, onLeave })} />)
     const dialog = await screen.findByRole('alertdialog', { name: 'Bỏ thay đổi?' })
+    assertScreenContracts(dialog)
     await userEvent.click(within(dialog).getByRole('button', { name: 'Bỏ thay đổi' }))
     expect(onLeave).toHaveBeenCalled()
   })

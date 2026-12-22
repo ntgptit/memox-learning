@@ -1,6 +1,5 @@
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
@@ -10,7 +9,18 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import type { ReactNode } from 'react'
 
 import { useT } from '@/shared/hooks/use-t'
-import { ConfirmDialog } from '@/shared/ui'
+import {
+  ActionGroup,
+  ConfirmDialog,
+  ResponsiveOverlay,
+  ResponsiveOverlayBody,
+  ResponsiveOverlayClose,
+  ResponsiveOverlayContent,
+  ResponsiveOverlayDescription,
+  ResponsiveOverlayFooter,
+  ResponsiveOverlayHeader,
+  ResponsiveOverlayTitle,
+} from '@/shared/ui'
 import type { ExamKind } from '@/shared/lib/exam-kind'
 
 export interface NewExamDialogProps {
@@ -48,13 +58,13 @@ export function NewExamDialog(props: NewExamDialogProps) {
   const t = useT()
   const close = (open: boolean) => !props.pending && props.onOpenChange(open)
   return (
-    <Dialog open={props.open} onOpenChange={close}>
-      <DialogContent closeLabel={t('common.close')}>
-        <DialogHeader>
-          <DialogTitle>{t('class.newExam.title')}</DialogTitle>
-          <DialogDescription>{t(props.code === undefined ? 'class.newExam.description' : 'admin.exams.new.description')}</DialogDescription>
-        </DialogHeader>
-        <DialogBody>
+    <ResponsiveOverlay open={props.open} onOpenChange={close}>
+      <ResponsiveOverlayContent closeLabel={t('common.close')}>
+        <ResponsiveOverlayHeader>
+          <ResponsiveOverlayTitle>{t('class.newExam.title')}</ResponsiveOverlayTitle>
+          <ResponsiveOverlayDescription>{t(props.code === undefined ? 'class.newExam.description' : 'admin.exams.new.description')}</ResponsiveOverlayDescription>
+        </ResponsiveOverlayHeader>
+        <ResponsiveOverlayBody>
           {props.status === 'loading' ? (
             <div role="status" aria-label={t('common.loading')} className="flex flex-col gap-3">
               <Skeleton className="h-13" />
@@ -146,21 +156,23 @@ export function NewExamDialog(props: NewExamDialogProps) {
               <AlertDescription>{props.error}</AlertDescription>
             </Alert>
           )}
-        </DialogBody>
-        <DialogFooter>
-          <DialogClose render={<Button variant="outline" disabled={props.pending} />}>{t('common.cancel')}</DialogClose>
-          {props.onCreateEmpty === undefined ? null : (
-            <Button variant="outline" onClick={props.onCreateEmpty} disabled={!props.ready || props.pending}>
-              {t('admin.exams.newFlow.createEmpty')}
+        </ResponsiveOverlayBody>
+        <ResponsiveOverlayFooter>
+          <ActionGroup className="sm:justify-end">
+            <ResponsiveOverlayClose render={<Button variant="outline" disabled={props.pending} />}>{t('common.cancel')}</ResponsiveOverlayClose>
+            {props.onCreateEmpty === undefined ? null : (
+              <Button variant="outline" onClick={props.onCreateEmpty} disabled={!props.ready || props.pending}>
+                {t('admin.exams.newFlow.createEmpty')}
+              </Button>
+            )}
+            <Button onClick={props.onCreate} disabled={!props.ready || props.pending}>
+              {props.pending ? <Spinner data-icon="inline-start" /> : null}
+              {props.pending ? t('class.newExam.creating') : t(props.onCreateEmpty === undefined ? 'class.newExam.create' : 'admin.exams.newFlow.create')}
             </Button>
-          )}
-          <Button onClick={props.onCreate} disabled={!props.ready || props.pending}>
-            {props.pending ? <Spinner data-icon="inline-start" /> : null}
-            {props.pending ? t('class.newExam.creating') : t(props.onCreateEmpty === undefined ? 'class.newExam.create' : 'admin.exams.newFlow.create')}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          </ActionGroup>
+        </ResponsiveOverlayFooter>
+      </ResponsiveOverlayContent>
+    </ResponsiveOverlay>
   )
 }
 

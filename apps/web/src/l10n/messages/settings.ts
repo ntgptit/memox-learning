@@ -107,7 +107,7 @@ export const vi = {
   'settings.input.mode.system.hint': 'Dùng bàn phím của hệ thống hoặc bàn phím rời.',
   'settings.input.languages': 'Ngôn ngữ được hỗ trợ',
   'settings.input.languagesHint': 'Ngôn ngữ khác luôn dùng bàn phím của thiết bị.',
-  'settings.input.korean': 'Tiếng Hàn — 한국어 · 두벌식',
+  'settings.input.korean': 'Tiếng Hàn — 한국어\u00A0· 두벌식',
   'settings.tab.audio': 'Âm thanh',
   'settings.group.audio.hint': 'Tốc độ đọc, tự đọc, Tự phát',
   'settings.tab.cards': 'Thẻ',

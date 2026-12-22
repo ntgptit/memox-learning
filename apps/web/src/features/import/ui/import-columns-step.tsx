@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import { Switch } from '@/components/ui/switch'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useT } from '@/shared/hooks/use-t'
+import { SectionSurface } from '@/shared/ui'
 
 import type { ColumnRole } from '../screens/import-model'
 
@@ -28,7 +29,7 @@ export function ImportColumnsStep({ dataLabel, rowCount, onChangeData, roles, on
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
-      <div data-part="ftwo/row" className="flex flex-wrap items-center gap-4 rounded-3xl border border-border bg-surface-raised px-5 py-3.5 shadow-card-rest">
+      <SectionSurface data-part="ftwo/row" radius="lg" className="flex flex-wrap items-center gap-4 px-5 py-3.5">
         <span data-part="ftwo/row/lic" aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-success/15 text-success">
           <FileSpreadsheetIcon className="size-5" />
         </span>
@@ -39,12 +40,12 @@ export function ImportColumnsStep({ dataLabel, rowCount, onChangeData, roles, on
         <Button data-part="ftwo/row/btn" type="button" variant="link" onClick={onChangeData}>
           {t('import.changeFile')}
         </Button>
-      </div>
+      </SectionSurface>
       <section aria-labelledby={titleId} className="flex min-w-0 flex-col gap-3">
         <h2 data-part="ftwo/h3" id={titleId} className="type-item text-balance text-foreground">
           {t('import.columns.title')}
         </h2>
-        <div className="min-w-0 overflow-hidden rounded-3xl border border-border bg-surface-raised shadow-card-rest">
+        <SectionSurface radius="lg" density="flush" className="min-w-0 overflow-hidden">
           <Table data-part="ftwo/table" aria-labelledby={titleId}>
             <TableHeader>
               <TableRow data-part="ftwo/table/tr">
@@ -83,7 +84,7 @@ export function ImportColumnsStep({ dataLabel, rowCount, onChangeData, roles, on
               ))}
             </TableBody>
           </Table>
-        </div>
+        </SectionSurface>
       </section>
     </div>
   )

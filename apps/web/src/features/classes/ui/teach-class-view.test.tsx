@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { renderWithIntl } from '../../../../tests/render'
 import { illustrationKeyOf } from '@/shared/lib/illustration-key'
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { AssignExamSheet, type AssignExamSheetProps } from './assign-exam-sheet'
 import { InviteLinksSheet, type InviteLinksSheetProps } from './invite-links-sheet'
@@ -48,6 +49,7 @@ const props = (patch: Partial<Parameters<typeof TeachClassView>[0]> = {}): Param
 describe('TeachClassView (S47, SCR-C-TEACH-CLASS)', () => {
   it('draws the class picture at the head of the page, the chosen key or the picture of the class id (ADR 0008 point 2, 0009)', async () => {
     const { container, unmount } = await renderWithRouter(<TeachClassView {...props()} />)
+    assertScreenContracts(container)
     expect(container.querySelector('[data-part="band/cbanner/cmono"] [data-slot="cover-illustration"]')).toHaveAttribute('data-key', '7')
     unmount()
     const fallback = await renderWithRouter(<TeachClassView {...props({ illustration: { key: null, seed: 'c1' } })} />)
@@ -180,6 +182,7 @@ describe('InviteLinksSheet (SCR-C-INVITE-LINKS)', () => {
   it('lists the live links, copies the one just made, revokes, and makes a new one', async () => {
     const props = inviteProps()
     renderWithIntl(<InviteLinksSheet {...props} />)
+    assertScreenContracts(screen.getByRole('dialog'))
     expect(screen.getByRole('heading', { name: 'Link mời' })).toBeInTheDocument()
     expect(screen.getByText('memox.app/join/abc')).toBeInTheDocument()
     expect(screen.getByText(/4\/30 người/)).toBeInTheDocument()
@@ -220,6 +223,7 @@ describe('AssignExamSheet (SCR-C-ASSIGN-EXAM)', () => {
   it('picks an exam on step 1, then sets the due date and gives it to the class on step 2', async () => {
     const first = assignProps()
     const view = renderWithIntl(<AssignExamSheet {...first} />)
+    assertScreenContracts(screen.getByRole('dialog'))
     expect(screen.getByRole('button', { name: 'Tiếp' })).toBeDisabled()
     await userEvent.click(screen.getByRole('radio', { name: /TOPIK I đề 91/ }))
     expect(first.onVersionChange).toHaveBeenCalledWith('v1')

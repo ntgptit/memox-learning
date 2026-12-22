@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { TestToasts } from '../../../tests/toast'
 import { renderWithIntl } from '../../../tests/render'
+import { assertScreenContracts } from '../../../tests/ui-contracts'
 
 import { INSTALL_SNOOZE_MS, PwaInstallPrompt, type PwaInstallEnvironment } from './pwa-install-prompt'
 
@@ -55,6 +56,7 @@ describe('PwaInstallPrompt', () => {
 
     expect(event.defaultPrevented).toBe(true)
     expect(await screen.findByText(TITLE)).toBeInTheDocument()
+    assertScreenContracts(document.body)
     await user.click(screen.getByRole('button', { name: 'Cài đặt', hidden: true }))
     expect(prompt).toHaveBeenCalledTimes(1)
     await waitFor(() => {
@@ -102,6 +104,7 @@ describe('PwaInstallPrompt', () => {
     renderPrompt(expired.environment)
     act(() => void expired.target.dispatchEvent(installEvent().event))
     expect(await screen.findByText(TITLE)).toBeInTheDocument()
+    assertScreenContracts(document.body)
   })
 
   it('closes the offer once the app is installed', async () => {

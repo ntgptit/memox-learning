@@ -10,11 +10,11 @@ import { Switch } from '@/components/ui/switch'
 import { useT } from '@/shared/hooks/use-t'
 import { glueLastWord } from '@/shared/lib/glue-last-word'
 import { cn } from '@/shared/lib/utils'
-import { ActionGroup, AppLink, ConfirmDialog } from '@/shared/ui'
+import { ActionGroup, AppLink, ConfirmDialog, SectionSurface, StagePageShell } from '@/shared/ui'
 
 import { ClassMarkTile } from './class-mark-tile'
 import { ClassMenu, type ClassMenuEntry } from './class-menu'
-import { CLASS_STAGE_PILL, ClassStage } from './class-stage'
+import { CLASS_STAGE_PILL } from './class-stage'
 import { TeachClassAssignments } from './teach-class-assignments'
 import { TeachClassMembers } from './teach-class-members'
 import type { TeachAssignmentRow, TeachConfirm, TeachMemberRow } from './teach-class-types'
@@ -47,14 +47,12 @@ export interface TeachClassViewProps {
   sheets: ReactNode
 }
 
-const PAGE_SHELL = 'relative isolate flex flex-1 flex-col bg-surface-tint pb-12 md:pb-16'
-
 function CodeCard({ props }: { props: TeachClassViewProps & { classId: string } }) {
   const t = useT()
   const { code, codeEnabled, copied, onCopy, archived, onToggleCode, onInvite } = props
   const switchLabel = useId()
   return (
-    <div data-part="band/code" className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-4xl border border-border bg-surface-raised p-4 shadow-popover-elevated md:gap-y-4 md:px-6 md:py-5">
+    <SectionSurface surface="tray" data-part="band/code" className="flex flex-wrap items-center gap-x-6 gap-y-3 p-4 md:gap-y-4 md:px-6 md:py-5">
       <div className="flex flex-col gap-1">
         <span className="type-meta text-muted-foreground">{t('class.detail.code')}</span>
         <span data-part="band/code/mono" className={cn('type-title tabular-nums', codeEnabled ? 'text-foreground' : 'text-muted-foreground line-through')} aria-label={t('class.detail.codeLabel', { code })}>
@@ -86,7 +84,7 @@ function CodeCard({ props }: { props: TeachClassViewProps & { classId: string } 
       <p role="status" className="basis-full border-t border-border pt-3 text-pretty type-meta text-muted-foreground">
         {copied ? t('class.detail.copied') : archived ? t('class.detail.archivedNote') : codeEnabled ? t('class.detail.codeHint') : t('class.detail.codeOff')}
       </p>
-    </div>
+    </SectionSurface>
   )
 }
 
@@ -136,79 +134,86 @@ export function TeachClassView(props: TeachClassViewProps & { classId: string })
   )
   if (props.status !== 'ready') {
     return (
-      <div className={PAGE_SHELL}>
-        <div className="mx-auto flex w-full max-w-312 flex-col gap-6 px-4 pt-6 md:px-6">
-          {back}
-          {props.status === 'loading' ? (
-            <div role="status" aria-label={t('common.loading')} className="flex flex-col gap-4 rounded-4xl border border-border bg-surface-raised p-6 shadow-card-rest">
-              <Skeleton className="h-32" />
-              <Skeleton className="h-24" />
-            </div>
-          ) : props.status === 'notFound' ? (
-            <div className="rounded-4xl border border-border bg-surface-raised p-6 shadow-card-rest">
-              <Empty>
-                <EmptyHeader>
-                  <EmptyTitle>{t('class.detail.notFoundTitle')}</EmptyTitle>
-                  <EmptyDescription>{t('class.detail.notFoundBody')}</EmptyDescription>
-                </EmptyHeader>
-                <EmptyContent>
-                  <AppLink to="/teach/classes" className={buttonVariants({ variant: 'outline' })}>
-                    {t('class.teach.title')}
-                  </AppLink>
-                </EmptyContent>
-              </Empty>
-            </div>
-          ) : (
-            <Alert variant={props.status === 'offline' ? 'default' : 'destructive'}>
-              {props.status === 'offline' ? <WifiOffIcon aria-hidden="true" /> : null}
-              <AlertTitle>{t(props.status === 'offline' ? 'class.myClasses.offlineTitle' : 'class.teach.errorTitle')}</AlertTitle>
-              <AlertDescription>{t(props.status === 'offline' ? 'class.myClasses.offlineBody' : 'class.teach.errorBody')}</AlertDescription>
-              <AlertAction>
-                <Button variant="outline" size="sm" onClick={props.onRetry}>
-                  <RotateCcwIcon data-icon="inline-start" aria-hidden="true" />
-                  {t('common.retry')}
-                </Button>
-              </AlertAction>
-            </Alert>
-          )}
-        </div>
-      </div>
+      <StagePageShell
+        tone="class"
+        band={<div className="flex flex-col gap-3 px-4 pt-4 pb-6 md:px-10 md:pt-7 md:pb-8">{back}</div>}
+        bodyClassName="gap-6 pt-6 md:pt-8"
+      >
+        {props.status === 'loading' ? (
+          <SectionSurface role="status" aria-label={t('common.loading')} className="flex flex-col gap-4 p-6">
+            <Skeleton className="h-32" />
+            <Skeleton className="h-24" />
+          </SectionSurface>
+        ) : props.status === 'notFound' ? (
+          <SectionSurface density="flush">
+            <Empty>
+              <EmptyHeader>
+                <EmptyTitle>{t('class.detail.notFoundTitle')}</EmptyTitle>
+                <EmptyDescription>{t('class.detail.notFoundBody')}</EmptyDescription>
+              </EmptyHeader>
+              <EmptyContent>
+                <AppLink to="/teach/classes" className={buttonVariants({ variant: 'outline' })}>
+                  {t('class.teach.title')}
+                </AppLink>
+              </EmptyContent>
+            </Empty>
+          </SectionSurface>
+        ) : (
+          <Alert variant={props.status === 'offline' ? 'default' : 'destructive'}>
+            {props.status === 'offline' ? <WifiOffIcon aria-hidden="true" /> : null}
+            <AlertTitle>{t(props.status === 'offline' ? 'class.myClasses.offlineTitle' : 'class.teach.errorTitle')}</AlertTitle>
+            <AlertDescription>{t(props.status === 'offline' ? 'class.myClasses.offlineBody' : 'class.teach.errorBody')}</AlertDescription>
+            <AlertAction>
+              <Button variant="outline" size="sm" onClick={props.onRetry}>
+                <RotateCcwIcon data-icon="inline-start" aria-hidden="true" />
+                {t('common.retry')}
+              </Button>
+            </AlertAction>
+          </Alert>
+        )}
+      </StagePageShell>
     )
   }
   const activeAssignments = props.assignments.status === 'ready' ? props.assignments.rows.filter((row) => row.kind !== 'revoked') : []
   const pendingTotal = activeAssignments.reduce((sum, row) => sum + row.pending, 0)
   return (
-    <div className={PAGE_SHELL}>
-      <ClassStage part="band" labelledBy="teach-class-title" glow="class" bandClassName="pb-12 md:pb-16" tray={<CodeCard props={props} />}>
-        <div className="flex flex-col gap-3 md:gap-4">
-          {back}
-          <div data-part="band/cbanner" className="flex items-start gap-4 md:items-center md:gap-7">
-            <ClassMarkTile part="band/cbanner/cmono" mark={props.mark} illustration={props.illustration} />
-            <div className="flex min-w-0 flex-1 flex-col gap-2">
-              <h1 id="teach-class-title" data-part="band/cbanner/h1" data-free-name="" aria-label={props.name} className="max-w-3xl text-balance type-display text-foreground">
-                {glueLastWord(props.name)}
-              </h1>
-              <div className="flex flex-wrap items-center gap-2">
-                <p data-part="band/cbanner/lead" className="type-lead text-muted-foreground tabular-nums">{t('class.detail.lead', { count: props.studentCount })}</p>
-                {activeAssignments.length > 0 ? (
-                  <span className={CLASS_STAGE_PILL}>{t('class.detail.assignmentsCount', { count: activeAssignments.length })}</span>
-                ) : null}
-                {pendingTotal > 0 ? (
-                  <Badge variant="accent">{t('class.detail.needsReview', { count: pendingTotal })}</Badge>
-                ) : null}
-                {props.archived ? <span className={CLASS_STAGE_PILL}>{t('class.detail.archived')}</span> : null}
+    <>
+      <StagePageShell
+        tone="class"
+        band={
+          <div className="flex flex-col gap-3 px-4 pt-4 pb-6 md:gap-4 md:px-10 md:pt-7 md:pb-10">
+            {back}
+            <div data-part="band/cbanner" className="flex items-start gap-4 md:items-center md:gap-7">
+              <ClassMarkTile part="band/cbanner/cmono" mark={props.mark} illustration={props.illustration} />
+              <div className="flex min-w-0 flex-1 flex-col gap-2">
+                <h1 id="teach-class-title" data-part="band/cbanner/h1" data-free-name="" aria-label={props.name} className="max-w-3xl text-balance type-display text-foreground">
+                  {glueLastWord(props.name)}
+                </h1>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p data-part="band/cbanner/lead" className="type-lead text-muted-foreground tabular-nums">{t('class.detail.lead', { count: props.studentCount })}</p>
+                  {activeAssignments.length > 0 ? (
+                    <span className={CLASS_STAGE_PILL}>{t('class.detail.assignmentsCount', { count: activeAssignments.length })}</span>
+                  ) : null}
+                  {pendingTotal > 0 ? (
+                    <Badge variant="accent">{t('class.detail.needsReview', { count: pendingTotal })}</Badge>
+                  ) : null}
+                  {props.archived ? <span className={CLASS_STAGE_PILL}>{t('class.detail.archived')}</span> : null}
+                </div>
               </div>
+              {entries.length === 0 ? null : <ClassMenu part="band/cbanner/rbtn" label={t('class.detail.manage')} entries={entries} />}
             </div>
-            {entries.length === 0 ? null : <ClassMenu part="band/cbanner/rbtn" label={t('class.detail.manage')} entries={entries} />}
           </div>
+        }
+        bodyClassName="gap-6 pt-6 md:pt-8"
+      >
+        <CodeCard props={props} />
+        <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-12">
+          <TeachClassAssignments assignments={props.assignments} archived={props.archived} onAssign={props.onAssign} classId={props.classId} className="@container h-full lg:col-span-7" />
+          <TeachClassMembers members={props.members} showList={props.showList} onShowListChange={props.onShowListChange} archived={props.archived} onRemove={(row) => props.confirm.onChange({ kind: 'remove', userId: row.userId, name: row.name })} className="@container h-full lg:col-span-5" />
         </div>
-      </ClassStage>
-      <div className="mx-auto grid w-full max-w-312 grid-cols-1 gap-6 px-4 pt-6 md:px-6 md:pt-8 lg:grid-cols-12">
-        <TeachClassAssignments assignments={props.assignments} archived={props.archived} onAssign={props.onAssign} classId={props.classId} className="lg:col-span-7" />
-        <TeachClassMembers members={props.members} showList={props.showList} onShowListChange={props.onShowListChange} archived={props.archived} onRemove={(row) => props.confirm.onChange({ kind: 'remove', userId: row.userId, name: row.name })} className="lg:col-span-5" />
-      </div>
+      </StagePageShell>
       <Confirm props={props} />
       {props.sheets}
-    </div>
+    </>
   )
 }

@@ -8,6 +8,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useT } from '@/shared/hooks/use-t'
 import {
+  ActionGroup,
   ConfirmDialog,
   ResponsiveOverlay,
   ResponsiveOverlayBody,
@@ -178,16 +179,18 @@ function TargetForm({
       </ResponsiveOverlayBody>
 
       <ResponsiveOverlayFooter>
-        {initial !== null && onClear !== undefined ? (
-          <Button variant="ghost" disabled={pending} onClick={() => setConfirmClear(true)} className="sm:mr-auto">
-            {t('exam.target.clear')}
+        <ActionGroup className="w-full sm:justify-end">
+          {initial !== null && onClear !== undefined ? (
+            <Button variant="ghost" disabled={pending} onClick={() => setConfirmClear(true)} className="sm:mr-auto">
+              {t('exam.target.clear')}
+            </Button>
+          ) : null}
+          <ResponsiveOverlayClose render={<Button variant="outline" disabled={pending} />}>{t('common.cancel')}</ResponsiveOverlayClose>
+          <Button onClick={() => void handleSave()} disabled={pending || scoreInvalid || levelInvalid}>
+            {pending ? <Spinner data-icon="inline-start" /> : null}
+            {t('exam.target.save')}
           </Button>
-        ) : null}
-        <ResponsiveOverlayClose render={<Button variant="outline" disabled={pending} />}>{t('common.cancel')}</ResponsiveOverlayClose>
-        <Button onClick={() => void handleSave()} disabled={pending || scoreInvalid || levelInvalid}>
-          {pending ? <Spinner data-icon="inline-start" /> : null}
-          {t('exam.target.save')}
-        </Button>
+        </ActionGroup>
       </ResponsiveOverlayFooter>
 
       <ConfirmDialog

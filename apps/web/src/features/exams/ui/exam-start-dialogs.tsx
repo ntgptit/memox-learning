@@ -6,6 +6,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Spinner } from '@/components/ui/spinner'
 import { useT } from '@/shared/hooks/use-t'
 import {
+  ActionGroup,
   ResponsiveOverlay,
   ResponsiveOverlayBody,
   ResponsiveOverlayClose,
@@ -71,11 +72,13 @@ export function ExamStartDialog({ open, onOpenChange, choices, initial, onStart,
           )}
         </ResponsiveOverlayBody>
         <ResponsiveOverlayFooter>
-          <ResponsiveOverlayClose render={<Button variant="outline" disabled={pending} />}>{t('common.cancel')}</ResponsiveOverlayClose>
-          <Button disabled={pending || chosen === null} onClick={() => chosen !== null && onStart(chosen)}>
-            {pending ? <Spinner data-icon="inline-start" /> : null}
-            {pending ? t('exam.detail.pending') : t('exam.start.confirm')}
-          </Button>
+          <ActionGroup className="sm:justify-end">
+            <ResponsiveOverlayClose render={<Button variant="outline" disabled={pending} />}>{t('common.cancel')}</ResponsiveOverlayClose>
+            <Button disabled={pending || chosen === null} onClick={() => chosen !== null && onStart(chosen)}>
+              {pending ? <Spinner data-icon="inline-start" /> : null}
+              {pending ? t('exam.detail.pending') : t('exam.start.confirm')}
+            </Button>
+          </ActionGroup>
         </ResponsiveOverlayFooter>
       </ResponsiveOverlayContent>
     </ResponsiveOverlay>
@@ -99,12 +102,14 @@ export function ExamDownloadDialog({ open, onOpenChange, onFetch, online }: Exam
           <ResponsiveOverlayDescription>{online ? t('exam.download.body') : t('exam.download.offline')}</ResponsiveOverlayDescription>
         </ResponsiveOverlayHeader>
         <ResponsiveOverlayFooter>
-          <Button variant="outline" disabled={!online} onClick={() => onFetch(false)}>
-            {t('exam.download.passing')}
-          </Button>
-          <Button disabled={!online} onClick={() => onFetch(true)}>
-            {t('exam.download.keep')}
-          </Button>
+          <ActionGroup className="sm:justify-end">
+            <Button variant="outline" disabled={!online} onClick={() => onFetch(false)}>
+              {t('exam.download.passing')}
+            </Button>
+            <Button disabled={!online} onClick={() => onFetch(true)}>
+              {t('exam.download.keep')}
+            </Button>
+          </ActionGroup>
         </ResponsiveOverlayFooter>
       </ResponsiveOverlayContent>
     </ResponsiveOverlay>

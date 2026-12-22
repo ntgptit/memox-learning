@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { SyncStatusPopover, type SyncStatusPopoverLabels } from './sync-status-popover'
 
@@ -48,6 +49,7 @@ describe('SyncStatusPopover', () => {
     renderWithIntl(<Harness status="offline" pendingChanges={3} />)
     await user.click(screen.getByRole('button', { name: LABELS.triggerLabel }))
     expect(await screen.findByText('Thay đổi chờ đồng bộ')).toBeInTheDocument()
+    assertScreenContracts(document.body)
     expect(screen.getByText('Đề thi')).toBeInTheDocument()
     expect(screen.getByText('2')).toBeInTheDocument()
     expect(screen.getByText('Sách')).toBeInTheDocument()

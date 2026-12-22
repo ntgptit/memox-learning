@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { useFrameTitle } from '@/shared/hooks/use-frame-title'
 
 import { renderWithIntl } from '../../../tests/render'
+import { assertScreenContracts } from '../../../tests/ui-contracts'
 
 import { LearnerFrame } from './learner-frame'
 
@@ -36,13 +37,14 @@ function openAt(path: string, staticData: StaticDataRouteOption, Page: () => Rea
   })
   const page = createRoute({ getParentRoute: () => site, path, staticData, component: Page })
   const router = createRouter({ routeTree: root.addChildren([site.addChildren([page])]), history: createMemoryHistory({ initialEntries: [path] }) })
-  renderWithIntl(<RouterProvider router={router} />)
+  return renderWithIntl(<RouterProvider router={router} />)
 }
 
 describe('LearnerFrame', () => {
   it('lists the six areas in the top bar and the five phone tabs, the page’s area marked current', async () => {
-    openAt('/decks/abc', { nav: 'decks' })
+    const { container } = openAt('/decks/abc', { nav: 'decks' })
     await screen.findByText('page body')
+    assertScreenContracts(container)
     const [topNav, tabs] = screen.getAllByRole('navigation', { name: 'Điều hướng chính' })
     expect(within(topNav!).getAllByRole('link').map((link) => link.textContent)).toEqual(['Học', 'Bộ thẻ', 'Luyện thi', 'Sách', 'Truyện', 'Lớp học'])
     expect(within(topNav!).getByRole('link', { name: 'Bộ thẻ' })).toHaveAttribute('aria-current', 'page')

@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { ClassNameDialog } from './class-name-dialog'
 import { TeachingClassesView, type TeachingClassRow } from './teaching-classes-view'
@@ -15,8 +16,9 @@ const base = { onRetry: vi.fn(), onCreate: vi.fn(), dialog: null }
 
 describe('TeachingClassesView (S46, SCR-C-TEACH-CLASSES)', () => {
   it('lists the classes with learners and code, a code turned off as a chip, the archived ones folded (ST-C-TEACH-CLASSES-LOADED, -ARCHIVED, ACT-C-TEACH-CLASSES-OPEN, -EXAMS)', async () => {
-    await renderWithRouter(<TeachingClassesView {...base} status="ready" classes={[lan, off]} archived={[old]} />)
+    const { container } = await renderWithRouter(<TeachingClassesView {...base} status="ready" classes={[lan, off]} archived={[old]} />)
     expect(await screen.findByRole('link', { name: /Lớp Sơ cấp 2A.*18 học viên\. Mã K7Q2 M9XA/s })).toHaveAttribute('href', '/teach/classes/c1')
+    assertScreenContracts(container)
     expect(screen.getByRole('link', { name: /Luyện thi TOPIK II tối thứ Ba.*24 học viên.*Mã đang tắt/s })).toHaveAttribute('href', '/teach/classes/c2')
     expect(screen.queryByText('Lớp cũ 2025')).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: /Lớp đã lưu trữ, 1/ }))
@@ -65,6 +67,7 @@ describe('ClassNameDialog (SCR-C-CLASS-NAME)', () => {
     const onNameChange = vi.fn()
     const view = renderWithIntl(<ClassNameDialog open onOpenChange={vi.fn()} mode="create" name="" onNameChange={onNameChange} illustration={{ value: null, onChange: vi.fn() }} error="Nhập tên lớp." pending={false} onSubmit={onSubmit} />)
     expect(screen.getByRole('heading', { name: 'Tạo lớp' })).toBeInTheDocument()
+    assertScreenContracts(screen.getByRole('dialog'))
     const field = screen.getByRole('textbox', { name: 'Tên lớp' })
     expect(field).toHaveAttribute('aria-invalid', 'true')
     await userEvent.type(field, 'A')

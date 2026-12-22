@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { TestToasts } from '../../../tests/toast'
 import { renderWithIntl } from '../../../tests/render'
+import { assertScreenContracts } from '../../../tests/ui-contracts'
 
 import { PwaUpdatePrompt, RELOAD_FALLBACK_MS, type PwaRegistration } from './pwa-update-prompt'
 
@@ -36,6 +37,7 @@ describe('PwaUpdatePrompt', () => {
     renderPrompt(useRegistration)
 
     expect(await screen.findByText('Đã có phiên bản mới')).toBeInTheDocument()
+    assertScreenContracts(document.body)
     expect(screen.getAllByText('Đã có phiên bản mới')).toHaveLength(1)
     expect(updateServiceWorker).not.toHaveBeenCalled()
     await user.click(screen.getByRole('button', { name: 'Tải lại', hidden: true }))

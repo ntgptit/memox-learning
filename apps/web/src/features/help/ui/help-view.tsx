@@ -8,7 +8,7 @@ import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '
 import type { MessageId } from '@/l10n/messages'
 import { useT } from '@/shared/hooks/use-t'
 import { glueLastWord } from '@/shared/lib/glue-last-word'
-import { AppLink, SettingsGroup, SettingsGroupLabel, SettingsRowIcon, SettingsRowItem, SettingsRowText } from '@/shared/ui'
+import { AppLink, SectionSurface, SettingsGroup, SettingsGroupLabel, SettingsRowIcon, SettingsRowItem, SettingsRowText, StagePageShell } from '@/shared/ui'
 
 import { helpTopicIcon } from './help-topic-icons'
 
@@ -62,52 +62,49 @@ export function HelpView({ topics, firstTopic, chatEnabled }: HelpViewProps) {
   }
 
   return (
-    <div className="relative isolate flex flex-1 flex-col bg-surface-tint pb-12 md:pb-16">
-      <div className="relative mx-auto w-full max-w-312 md:px-6 md:pt-4">
-        <section
-          data-part="band"
-          className="dark scheme-stage overflow-x-clip rounded-b-4xl bg-stage px-4 pt-4 pb-8 text-foreground shadow-paper-lift md:rounded-4xl md:px-10 md:pt-8 md:pb-14"
-        >
-          <div className="flex max-w-3xl flex-col gap-2">
-            <h1 data-part="h1" aria-label={t('help.title')} className="text-balance type-display text-foreground">
-              {glueLastWord(t('help.title'))}
-            </h1>
-            <p className="text-pretty text-muted-foreground type-lead">{t('help.intro')}</p>
-          </div>
-        </section>
-        <div className="relative mx-4 -mt-6 rounded-4xl border border-border bg-surface-raised p-4 shadow-popover-elevated md:mx-10 md:-mt-10 md:p-5">
-          <div role="search" className="w-full">
-            <label htmlFor={searchId} className="sr-only type-meta">
-              {t('help.search.label')}
-            </label>
-            <InputGroup size="compact">
-              <InputGroupAddon align="inline-start">
-                <SearchIcon aria-hidden="true" />
-              </InputGroupAddon>
-              <InputGroupInput
-                id={searchId}
-                type="text"
-                enterKeyHint="search"
-                value={query}
-                onChange={(event) => handleQuery(event.target.value)}
-                placeholder={t('help.search.placeholder')}
-              />
-              {query === '' ? null : (
-                <InputGroupAddon align="inline-end">
-                  <InputGroupButton size="icon-sm" aria-label={t('common.table.clearSearch')} onClick={() => handleQuery('')}>
-                    <XIcon aria-hidden="true" />
-                  </InputGroupButton>
-                </InputGroupAddon>
-              )}
-            </InputGroup>
-          </div>
+    <StagePageShell
+      band={
+        <div className="flex max-w-3xl flex-col gap-2 px-4 pt-4 pb-6 md:px-10 md:pt-8 md:pb-10">
+          <h1 data-part="h1" aria-label={t('help.title')} className="text-balance type-display text-foreground">
+            {glueLastWord(t('help.title'))}
+          </h1>
+          <p className="text-pretty text-muted-foreground type-lead">{t('help.intro')}</p>
         </div>
-      </div>
+      }
+      bodyClassName="gap-6 pt-6 md:pt-8"
+    >
+      <SectionSurface className="p-4 md:p-5">
+        <div role="search" className="w-full">
+          <label htmlFor={searchId} className="sr-only type-meta">
+            {t('help.search.label')}
+          </label>
+          <InputGroup size="compact">
+            <InputGroupAddon align="inline-start">
+              <SearchIcon aria-hidden="true" />
+            </InputGroupAddon>
+            <InputGroupInput
+              id={searchId}
+              type="text"
+              enterKeyHint="search"
+              value={query}
+              onChange={(event) => handleQuery(event.target.value)}
+              placeholder={t('help.search.placeholder')}
+            />
+            {query === '' ? null : (
+              <InputGroupAddon align="inline-end">
+                <InputGroupButton size="icon-sm" aria-label={t('common.table.clearSearch')} onClick={() => handleQuery('')}>
+                  <XIcon aria-hidden="true" />
+                </InputGroupButton>
+              </InputGroupAddon>
+            )}
+          </InputGroup>
+        </div>
+      </SectionSurface>
 
-      <div className="mx-auto grid w-full max-w-312 grid-cols-1 gap-6 px-4 pt-6 md:px-6 md:pt-8 lg:grid-cols-12 lg:items-start">
-        <div className="flex min-w-0 flex-col lg:col-span-8">
+      <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+        <div className="@container flex min-w-0 flex-col lg:col-span-8">
           {filtered.length === 0 ? (
-            <div className="rounded-4xl border border-border bg-surface-raised p-6 shadow-card-rest">
+            <SectionSurface surface="outlined" density="flush">
               <Empty>
                 <EmptyHeader>
                   <EmptyTitle>{t('help.search.empty')}</EmptyTitle>
@@ -117,7 +114,7 @@ export function HelpView({ topics, firstTopic, chatEnabled }: HelpViewProps) {
                   {t('help.search.clear')}
                 </Button>
               </Empty>
-            </div>
+            </SectionSurface>
           ) : (
             <section aria-labelledby="help-topics" className="flex flex-col">
               <SettingsGroupLabel id="help-topics" data-part="sgl" className="mt-0 mb-3">
@@ -150,9 +147,9 @@ export function HelpView({ topics, firstTopic, chatEnabled }: HelpViewProps) {
           )}
         </div>
 
-        <div className="flex min-w-0 flex-col gap-6 lg:col-span-4">
+        <div className="@container flex min-w-0 flex-col gap-6 lg:col-span-4">
           {chatEnabled ? (
-            <section data-part="panel" aria-labelledby="help-more" className="flex flex-col gap-4 rounded-4xl border border-border bg-surface-raised p-5 shadow-card-rest md:p-6">
+            <SectionSurface as="section" data-part="panel" aria-labelledby="help-more" className="flex flex-col gap-4 p-5 md:p-6">
               <div className="flex flex-col gap-1">
                 <h2 id="help-more" className="type-item text-foreground">
                   {t('help.more.title')}
@@ -163,9 +160,9 @@ export function HelpView({ topics, firstTopic, chatEnabled }: HelpViewProps) {
                 <MessageCircleIcon data-icon="inline-start" aria-hidden="true" />
                 {t('help.more.chat')}
               </AppLink>
-            </section>
+            </SectionSurface>
           ) : (
-            <section aria-labelledby="help-offline" className="flex flex-col gap-3 rounded-4xl border border-border bg-surface-raised p-5 shadow-card-rest md:p-6">
+            <SectionSurface as="section" aria-labelledby="help-offline" className="flex flex-col gap-3 p-5 md:p-6">
               <div className="flex items-start gap-3">
                 <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground">
                   <WifiOffIcon className="size-5" />
@@ -177,10 +174,10 @@ export function HelpView({ topics, firstTopic, chatEnabled }: HelpViewProps) {
                   <p className="type-meta text-pretty text-muted-foreground">{t('help.offlineCard.body')}</p>
                 </div>
               </div>
-            </section>
+            </SectionSurface>
           )}
 
-          <section aria-labelledby="help-shortcuts" className="flex flex-col gap-4 rounded-4xl border border-border bg-surface-raised p-5 shadow-card-rest md:p-6">
+          <SectionSurface as="section" aria-labelledby="help-shortcuts" className="flex flex-col gap-4 p-5 md:p-6">
             <div className="flex flex-col gap-1">
               <h2 id="help-shortcuts" className="type-item text-foreground">
                 {t('help.shortcuts.title')}
@@ -201,9 +198,9 @@ export function HelpView({ topics, firstTopic, chatEnabled }: HelpViewProps) {
                 </li>
               ))}
             </ul>
-          </section>
+          </SectionSurface>
         </div>
       </div>
-    </div>
+    </StagePageShell>
   )
 }

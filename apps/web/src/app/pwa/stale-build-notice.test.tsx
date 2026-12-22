@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createStaleBuildSignal } from '@/infrastructure/supabase/stale-build'
 
 import { renderWithIntl } from '../../../tests/render'
+import { assertScreenContracts } from '../../../tests/ui-contracts'
 
 import { reloadIntoNewBuild } from './reload-latest'
 import { StaleBuildNotice } from './stale-build-notice'
@@ -18,6 +19,7 @@ describe('StaleBuildNotice', () => {
 
     act(() => signal.raise())
     const notice = await screen.findByRole('alertdialog', { name: 'Ứng dụng vừa được cập nhật' })
+    assertScreenContracts(notice)
     await userEvent.setup().keyboard('{Escape}')
     expect(notice).toBeInTheDocument()
     await userEvent.setup().click(screen.getByRole('button', { name: 'Tải lại ngay' }))

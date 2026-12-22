@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { ExamPalette, type PaletteCell } from './exam-palette'
 
@@ -29,6 +30,7 @@ describe('ExamPalette legend', () => {
 
   it('fits the columns to the box it sits in instead of a fixed ten', () => {
     const { container } = renderWithIntl(<ExamPalette cells={[cell(1, 'empty')]} current={0} onJump={() => {}} />)
+    assertScreenContracts(container)
     expect(container.querySelector('ol')).toHaveClass('grid-cols-5', '@xs:grid-cols-6', '@md:grid-cols-10')
   })
 })

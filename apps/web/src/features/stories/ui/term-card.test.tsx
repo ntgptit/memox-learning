@@ -1,6 +1,7 @@
 import { fireEvent } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import { TermCard } from './term-card'
 
 it('shows context, navigation and save controls only for actionable terms', () => {
@@ -11,7 +12,8 @@ it('shows context, navigation and save controls only for actionable terms', () =
   }
   const saving = { saved: false, shortcut: true, deckName: 'Story', onSave: vi.fn(), onChooseDeck: vi.fn() }
   const place = { number: 1, onGo: vi.fn() }
-  const { rerender, queryByText, getAllByRole, queryAllByRole } = renderWithIntl(<TermCard term={term} lang="ko" saving={saving} place={place} />)
+  const { container, rerender, queryByText, getAllByRole, queryAllByRole } = renderWithIntl(<TermCard term={term} lang="ko" saving={saving} place={place} />)
+  assertScreenContracts(container)
   expect(queryByText('mal · noun')).toBeInTheDocument()
   expect(queryByText('S')).toBeInTheDocument()
   getAllByRole('button').forEach(button => fireEvent.click(button))

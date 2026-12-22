@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { DeckActionsMenu, type DeckActionsMenuProps } from './deck-actions-menu'
 
@@ -33,6 +34,7 @@ describe('DeckActionsMenu below md: a bottom sheet', () => {
     await renderWithRouter(<DeckActionsMenu {...props()} />)
     await userEvent.click(await screen.findByRole('button', { name: 'Thao tác cho Món ăn Hàn Quốc' }))
     const sheet = await screen.findByRole('dialog', { name: 'Món ăn Hàn Quốc' })
+    assertScreenContracts(sheet)
     expect(sheet).toHaveAccessibleDescription('KO → VI')
     expect(sheet.querySelector('[data-slot="cover-illustration"]')).not.toBeNull()
     expect(within(sheet).getByRole('button', { name: 'Đóng' })).toBeInTheDocument()

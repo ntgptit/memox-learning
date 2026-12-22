@@ -22,7 +22,7 @@ export function InputView({ modes, mode, onMode }: { modes: readonly KeyboardMod
         />
       </SettingSection>
       <SettingSection label={t('settings.input.languages')} part="sgl-2" groupPart="settings-group-2" footer={t('settings.input.languagesHint')}>
-        <SettingsRow data-part="settings-group-2/row">
+        <SettingsRow data-size="row" data-part="settings-group-2/row" className="**:break-keep">
           <SettingsRowIcon icon={LanguagesIcon} />
           <SettingsRowText title={t('settings.input.korean')} />
         </SettingsRow>

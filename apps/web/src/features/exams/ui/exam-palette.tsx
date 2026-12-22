@@ -77,9 +77,9 @@ export function ExamPalette({ cells, current, onJump, heading, headingEnd, grade
       )}
       <div data-filter-bar="" className="-my-1 min-w-0 max-w-full scrollbar-none overflow-x-auto py-1">
         <Tabs value={filter} onValueChange={(value: PaletteFilter) => setFilter(value)} className="w-full">
-          <TabsList aria-label={t('exam.palette.title')} className="min-w-full">
+          <TabsList aria-label={t('exam.palette.title')} className="grid min-w-full grid-cols-3">
             {FILTERS.map((item) => (
-              <TabsTrigger key={item.id} value={item.id} className="flex-auto px-1.5 @xs:px-2.5">
+              <TabsTrigger key={item.id} value={item.id} className="px-1.5 @xs:px-2.5">
                 {t(item.label)}
               </TabsTrigger>
             ))}

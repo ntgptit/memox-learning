@@ -3,7 +3,8 @@ import { useId } from 'react'
 import { Switch } from '@/components/ui/switch'
 import type { MessageId } from '@/l10n/messages'
 import { useT } from '@/shared/hooks/use-t'
-import { SettingsRow, SettingsRowEnd, SettingsRowText } from '@/shared/ui'
+import { glueLastWord } from '@/shared/lib/glue-last-word'
+import { SectionSurface, SettingsRow, SettingsRowEnd, SettingsRowText } from '@/shared/ui'
 
 import { CategoryTile } from './category-tile'
 
@@ -16,9 +17,9 @@ function CategoryRow({ category, enabled, onToggle }: { category: string; enable
   const t = useT()
   const titleId = useId()
   return (
-    <SettingsRow>
+    <SettingsRow data-size="row">
       <CategoryTile category={category} />
-      <SettingsRowText titleId={titleId} title={t(`notification.category.${category}` as MessageId)} description={t(`notification.settings.${category}` as MessageId)} />
+      <SettingsRowText titleId={titleId} title={t(`notification.category.${category}` as MessageId)} description={glueLastWord(t(`notification.settings.${category}` as MessageId))} />
       <SettingsRowEnd>
         <Switch aria-labelledby={titleId} checked={enabled} onCheckedChange={(next) => onToggle(next)} />
       </SettingsRowEnd>
@@ -30,7 +31,7 @@ export function NotificationSettingsView({ categories, onToggle }: NotificationS
   const t = useT()
   const labelId = useId()
   return (
-    <section aria-labelledby={labelId} className="overflow-hidden rounded-4xl border border-border bg-surface-raised shadow-card-rest">
+    <SectionSurface as="section" aria-labelledby={labelId} density="flush" className="overflow-hidden">
       <div className="flex flex-col gap-1 border-b border-border px-4 py-3.5 md:px-5 md:py-4">
         <h2 id={labelId} data-part="sgl" className="type-heading text-foreground">
           {t('notification.settings.groups')}
@@ -45,6 +46,6 @@ export function NotificationSettingsView({ categories, onToggle }: NotificationS
       <p className="border-t border-border px-4 py-3 type-meta text-pretty text-muted-foreground md:px-5">
         {t('notification.settings.mandatory')} {t('notification.settings.reminders')}
       </p>
-    </section>
+    </SectionSurface>
   )
 }
