@@ -192,8 +192,11 @@
   display: none;
 }
 
-/* Beginner exercise prompt normal weight like print (US-40) */
-[data-book="korean-grammar-in-use/beginner"] .kgiu-ex-prompt {
+/* Beginner exercise prompt normal weight like print (US-40 / B5 uniform across all Beginner prompts) */
+[data-book="korean-grammar-in-use/beginner"] .kgiu-ex-prompt,
+[data-book="korean-grammar-in-use/beginner"] .kgiu-ex-prompt[lang="en"],
+[data-book="korean-grammar-in-use/beginner"] .kgiu-ex-prompt[lang="vi"],
+[data-book="korean-grammar-in-use/beginner"] [data-frame-kind="exercise"] [data-block-kind="page-note"] p:not([lang="en"]):not([lang="vi"]) {
   font-weight: 400;
 }
 

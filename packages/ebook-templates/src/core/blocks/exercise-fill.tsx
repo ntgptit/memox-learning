@@ -55,6 +55,35 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
   const isSpeechBubble = inlineFlow && (appearance === 'speech-bubble' || appearance === 'speech-bubble-arrow')
   const hasSpeechArrow = appearance === 'speech-bubble-arrow'
   const preserveNewlines = Boolean(surface)
+  const hasDiagramMaterial = (block.payload.materialBlockIds ?? []).some((id) => pageMaterials.get(id)?.kind === 'labeled-diagram')
+  const isPictureCardGrid =
+    inlineFlow &&
+    !appearance &&
+    groups === undefined &&
+    items.length >= 6 &&
+    items.every((it) => {
+      if (isExerciseFillContextItem(it) || !it.assetId || it.lines !== undefined || !it.segments) return false
+      const textLen = it.segments.filter((s) => s.kind === 'text').reduce((n, s) => n + s.text.trim().length, 0)
+      const hasLineSize = it.segments.some((s) => s.kind === 'blank' && s.size === 'line')
+      return textLen <= 14 && !hasLineSize
+    })
+  const isCompactTwoCol =
+    inlineFlow &&
+    !appearance &&
+    groups === undefined &&
+    hasDiagramMaterial &&
+    items.length >= 4 &&
+    items.every((it) => {
+      if (isExerciseFillContextItem(it) || it.assetId || it.lines !== undefined || !it.segments) return false
+      const blanks = it.segments.filter((s) => s.kind === 'blank')
+      if (blanks.length !== 1) return false
+      const b = blanks[0]!
+      if (b.size === 'l' || b.size === 'line') return false
+      const maxAns = (b.acceptedAnswers ?? []).reduce((m, a) => Math.max(m, a.trim().length), 0)
+      if (b.size === undefined && maxAns > 6) return false
+      const textLen = it.segments.filter((s) => s.kind === 'text').reduce((n, s) => n + s.text.trim().length, 0)
+      return textLen <= 24
+    })
 
   if (block.payload.layout === 'dialogue') {
     return (
@@ -175,6 +204,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
 
     if (item.segments !== undefined || item.lines !== undefined) {
       if (inlineFlow) {
+        const isBogiGiven = allGiven && item.sourceLabel?.trim() === '보기'
         const numberCell = !hideNumber && resolvedNum !== null ? (
           <span className="shrink-0">
             <coreKit.ItemNumber value={resolvedNum} sourceLabel={item.sourceLabel} />
@@ -306,6 +336,14 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
               </div>
             )
           }
+          if (media && isPictureCardGrid) {
+            return (
+              <div className="kgiu-pic-card-body flex min-w-0 flex-col items-center gap-2">
+                <div className="w-full">{media}</div>
+                <div className="w-full text-center">{segmentBox}</div>
+              </div>
+            )
+          }
           if (media) {
             return (
               <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
@@ -315,6 +353,31 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
             )
           }
           return segmentBox
+        }
+
+        if (isBogiGiven) {
+          return (
+            <div
+              key={item.itemId}
+              data-given-item="true"
+              data-bogi-item="true"
+              className="kgiu-bogi-box flex flex-wrap items-baseline gap-3 rounded-lg border border-dotted px-4 py-3 text-base leading-relaxed"
+            >
+              <span className="kgiu-bogi-pill shrink-0 rounded px-2 py-0.5 font-sans text-xs font-bold leading-none">
+                보기
+              </span>
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                {hasPrompt ? (
+                  <div data-fill-item-prompt={item.itemId}>
+                    <BilingualPrompt {...promptParts} className="text-pretty text-sm font-medium" />
+                  </div>
+                ) : null}
+                {hintHead}
+                {renderBody()}
+                <OpenBlankSamples segments={allSegs} isRevealed={isRevealed} host={host} />
+              </div>
+            </div>
+          )
         }
 
         return (
@@ -585,9 +648,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
     }
   }
   const rowsBody =
-    groups === undefined ? (
-      sentenceRows
-    ) : (
+    groups !== undefined ? (
       <ExerciseItemGroups
         blockId={block.blockId}
         appearance={appearance}
@@ -595,6 +656,16 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
         itemIds={items.map((item) => item.itemId)}
         rows={sentenceRows}
       />
+    ) : isPictureCardGrid ? (
+      <div data-fill-grid="3col-cards" className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+        {sentenceRows}
+      </div>
+    ) : isCompactTwoCol ? (
+      <div data-fill-grid="2col" className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
+        {sentenceRows}
+      </div>
+    ) : (
+      sentenceRows
     )
 
   return (

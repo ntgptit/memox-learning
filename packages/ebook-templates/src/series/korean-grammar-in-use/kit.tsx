@@ -534,12 +534,16 @@ export function createKgiuPageLayout(options?: {
                     {body}
                   </FrameRenderer>
                 )
-                if (joinedNextCompare || joinedPrevNote) {
+                const isFirstExercise = runIdx === 0 && run.frame.kind === 'exercise'
+                const isLastExercise = runIdx === runs.length - 1 && run.frame.kind === 'exercise'
+                if (joinedNextCompare || joinedPrevNote || isFirstExercise || isLastExercise) {
                   return (
                     <div
                       key={run.frame.frameId}
                       data-kgiu-joined-note={joinedNextCompare ? 'next-compare' : undefined}
                       data-kgiu-joined-compare={joinedPrevNote ? 'prev-note' : undefined}
+                      data-kgiu-first-exercise={isFirstExercise ? 'true' : undefined}
+                      data-kgiu-last-exercise={isLastExercise ? 'true' : undefined}
                     >
                       {rendered}
                     </div>
@@ -614,22 +618,29 @@ function KgiuIllustrationGallery({
       </div>
     )
   }
+  const isCompactGrid = appearance === 'grid-4' || appearance === 'grid-5' || appearance === 'grid-6'
   const gridCols =
     appearance === 'grid-4'
       ? 'grid-cols-2 sm:grid-cols-4'
-      : appearance === 'grid-5' || appearance === 'grid-6'
-        ? 'grid-cols-2 sm:grid-cols-3'
-        : columns === 3
-          ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
-          : 'grid-cols-1 sm:grid-cols-2'
+      : appearance === 'grid-5'
+        ? 'grid-cols-2 sm:grid-cols-5'
+        : appearance === 'grid-6'
+          ? 'grid-cols-2 sm:grid-cols-6'
+          : columns === 3
+            ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+            : 'grid-cols-1 sm:grid-cols-2'
   return (
-    <div data-appearance={appearance} className={`grid gap-4 ${gridCols}`}>
+    <div data-appearance={appearance} className={`grid ${isCompactGrid ? 'gap-3' : 'gap-4'} ${gridCols}`}>
       {items.map((item) => (
         <figure key={item.itemId} className="flex flex-col items-center gap-1.5">
           {item.src ? (
-            <img src={item.src} alt={stripInlineEmphasis(item.alt)} className="max-h-56 w-auto max-w-full rounded-lg object-contain" />
+            <img
+              src={item.src}
+              alt={stripInlineEmphasis(item.alt)}
+              className={isCompactGrid ? 'max-h-36 w-full rounded-lg object-contain' : 'max-h-56 w-auto max-w-full rounded-lg object-contain'}
+            />
           ) : (
-            <KgiuImagePlaceholder alt={item.alt} />
+            <KgiuImagePlaceholder alt={item.alt} aspect={isCompactGrid ? '1 / 1' : undefined} />
           )}
           {item.caption ? (
             <figcaption className="text-center text-pretty text-xs text-[var(--eb-ink-muted)]">
@@ -879,11 +890,16 @@ export const kgiuSeriesOptionalCapabilities: EbookOptionalCapabilities = {
     </div>
   ),
   LabeledDiagramOverlay: ({ src, alt, appearance, assetId, children }) => (
-    <div data-appearance={appearance} className="relative overflow-hidden rounded-lg border border-[var(--eb-paper-edge)] bg-[var(--eb-paper)]">
+    <div
+      data-appearance={appearance}
+      className={`kgiu-diagram-frame relative mx-auto w-full overflow-hidden rounded-lg border border-[var(--eb-paper-edge)] bg-[var(--eb-paper)] ${
+        appearance === 'numbers' ? 'max-w-2xl' : 'max-w-md'
+      }`}
+    >
       {src ? (
         <img src={src} alt={stripInlineEmphasis(alt)} data-media-slot={assetId} className="block h-auto w-full object-contain" />
       ) : (
-        <KgiuImagePlaceholder alt={alt} aspect="1 / 1" assetId={assetId} />
+        <KgiuImagePlaceholder alt={alt} aspect="4 / 3" assetId={assetId} />
       )}
       {children}
     </div>

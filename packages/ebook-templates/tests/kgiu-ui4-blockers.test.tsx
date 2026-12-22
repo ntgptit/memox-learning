@@ -1003,5 +1003,65 @@ describe('UI-4 blockers (UO-1..UO-4, UO-8, UO-33, K2..K5, Q3, Q4)', () => {
       />,
     )
     expect(advC.querySelector('[data-note-example-with-tip]')).not.toBeNull()
+
+    // K14 & K15: plain ==x== in example-box + 보기 given-with-hint item rendered as bogi box and skipped in grading
+    const k1415Doc: EbookChapterDocument = {
+      schemaVersion: 1,
+      templateKey: 'korean-grammar-in-use/beginner',
+      pages: [
+        {
+          pageId: 'p-k1415',
+          pageOrder: 1,
+          pageLabel: '328',
+          pageKind: 'lesson',
+          blocks: [
+            {
+              blockId: 'ex-k14',
+              kind: 'example-box',
+              payload: { lines: [{ lineId: 'k14-1', text: '이 단어는 ==강조==입니다.' }] },
+            },
+            {
+              blockId: 'fill-k15',
+              kind: 'exercise-fill',
+              exerciseVersion: 1,
+              payload: {
+                items: [
+                  {
+                    itemId: 'i-bogi',
+                    sourceLabel: '보기',
+                    segments: [
+                      { kind: 'text', text: '날씨가 ' },
+                      { kind: 'blank', blankId: 'bk-bogi', acceptedAnswers: ['더워요'], hint: '덥다', given: true },
+                      { kind: 'text', text: '.' },
+                    ],
+                  },
+                  {
+                    itemId: 'i-q1',
+                    sourceLabel: '(1)',
+                    segments: [{ kind: 'blank', blankId: 'bk-q1', acceptedAnswers: ['추워요'], hint: '춥다' }],
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    }
+    const { container: k1415C } = render(
+      <EbookChapterRenderer
+        document={k1415Doc}
+        host={makeHost({
+          answers: { 'fill-k15:bk-q1': { value: { kind: 'text', value: '오답' }, exerciseVersion: 1, checked: true } },
+        })}
+        volume={begVol}
+        mode="crafted"
+      />,
+    )
+    const plainMark = k1415C.querySelector('[data-block="ex-k14"] .eb-ev-mark')
+    expect(plainMark).not.toBeNull()
+    expect(plainMark?.textContent).toBe('강조')
+    expect(k1415C.querySelector('[data-bogi-item="true"] .kgiu-bogi-pill')?.textContent).toBe('보기')
+    expect(k1415C.querySelector('[data-bogi-item="true"] [data-segment-hint]')?.textContent).toContain('덥다')
+    expect(k1415C.querySelector('[data-block="fill-k15"] [role="status"]')?.textContent).toContain('"total":1')
   })
 })

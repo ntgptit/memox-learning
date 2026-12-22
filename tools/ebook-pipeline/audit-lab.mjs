@@ -147,6 +147,7 @@ async function auditOneTarget(browser, grid, { book, unit, baseUrl, widths, mode
           }
           return { scaled, total: before.length, pct: before.length ? Number(((scaled / before.length) * 100).toFixed(1)) : 100 }
         })
+        await page.waitForTimeout(220)
         if (fontScaleRatio.total > 0 && fontScaleRatio.pct < 90) {
           pageErrors.push(`font-scale 1.3 only scaled ${fontScaleRatio.scaled}/${fontScaleRatio.total} (${fontScaleRatio.pct}%)`)
         }
