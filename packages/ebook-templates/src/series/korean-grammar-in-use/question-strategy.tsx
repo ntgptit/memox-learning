@@ -1,0 +1,163 @@
+import { useState, type ReactNode } from 'react'
+
+import { EbookHostOverrideProvider, useHost } from '../../core/kit/context.tsx'
+import { renderInlineEmphasis, stripInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
+import type { QuestionPresentationStrategy } from '../../core/strategies/contracts.ts'
+import { textbookQuestionStrategy } from '../../core/strategies/question-textbook.tsx'
+
+function KgiuExerciseTranslationScope({
+  blockId,
+  children,
+}: {
+  blockId: string
+  children: ReactNode
+}): ReactNode {
+  const host = useHost()
+  const [revealed, setRevealed] = useState(false)
+  const isVi = host.translationLang === 'vi'
+  const showLabel = isVi ? 'Hiện bản dịch' : 'Show translation'
+  const hideLabel = isVi ? 'Ẩn bản dịch' : 'Hide translation'
+  const effectiveShow = host.showTranslation && revealed
+
+  return (
+    <div data-kgiu-exercise-scope={blockId} className="flex flex-col gap-3">
+      {host.showTranslation ? (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            data-slot="row"
+            data-kgiu-tr-toggle={blockId}
+            aria-pressed={revealed}
+            onClick={() => setRevealed((prev) => !prev)}
+            className="kgiu-ex-tr-toggle inline-flex min-h-11 items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            {revealed ? hideLabel : showLabel}
+          </button>
+        </div>
+      ) : null}
+      <EbookHostOverrideProvider host={{ ...host, showTranslation: effectiveShow }}>
+        {children}
+      </EbookHostOverrideProvider>
+    </div>
+  )
+}
+
+export function createKgiuQuestionStrategy(options?: {
+  hideExerciseTranslationsByDefault?: boolean
+}): QuestionPresentationStrategy {
+  const hideByDefault = options?.hideExerciseTranslationsByDefault === true
+  return {
+    ...textbookQuestionStrategy,
+    id: hideByDefault ? 'kgiu-korean-only-exercise' : 'kgiu-bilingual-exercise',
+    ExerciseScope: hideByDefault
+      ? ({ blockId, children }) => <KgiuExerciseTranslationScope blockId={blockId}>{children}</KgiuExerciseTranslationScope>
+      : undefined,
+    BlockPrompt: ({ source, translated, audioCue, replayControl, outdatedLabel }) => (
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
+          {source || translated ? (
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              {source ? (
+                <p className="kgiu-ex-prompt text-pretty font-bold leading-snug text-[var(--eb-ink)]">
+                  {renderInlineEmphasis(source)}
+                </p>
+              ) : null}
+              {translated ? (
+                <p className={source ? 'kgiu-translation-line text-pretty' : 'kgiu-ex-prompt text-pretty font-semibold text-[var(--eb-ink)]'}>
+                  {renderInlineEmphasis(translated)}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+          {audioCue}
+          {replayControl}
+        </div>
+        {outdatedLabel ? <span className="eb-muted-ink text-sm font-medium">{outdatedLabel}</span> : null}
+      </div>
+    ),
+    ItemFrame: ({
+      sourceLabel,
+      continuedFrom,
+      number,
+      prompt,
+      media,
+      audioCue,
+      gradeBadge,
+      cueChips,
+      translationSource,
+      hint,
+      materials,
+      sourceCitation,
+      children,
+    }) => {
+      const displayNumber = sourceLabel !== undefined ? (
+        <span className="kgiu-item-num inline-flex shrink-0 items-baseline font-bold tabular-nums">
+          {renderInlineEmphasis(sourceLabel)}
+        </span>
+      ) : (
+        number
+      )
+      const hasHeader =
+        displayNumber !== null ||
+        prompt !== undefined ||
+        media !== null ||
+        audioCue !== undefined ||
+        gradeBadge !== undefined ||
+        cueChips !== undefined
+      return (
+        <div data-item-label={sourceLabel} data-item-continued={continuedFrom} className="kgiu-choice-item flex flex-col gap-3">
+          {hasHeader ? (
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div data-numbered-row="" className="flex min-w-0 flex-1 items-baseline gap-3">
+                {displayNumber ? <span className="shrink-0">{displayNumber}</span> : null}
+                <div className="kgiu-choice-stem flex min-w-0 flex-1 flex-col gap-2">
+                  {media}
+                  {prompt}
+                  {audioCue}
+                  {cueChips}
+                </div>
+              </div>
+              {gradeBadge}
+            </div>
+          ) : null}
+          {translationSource}
+          {hint}
+          {materials}
+          {children}
+          {sourceCitation ? (
+            <p data-source-citation="" className="eb-muted-ink mt-1 text-right text-xs">
+              {renderInlineEmphasis(sourceCitation)}
+            </p>
+          ) : null}
+        </div>
+      )
+    },
+    ChoiceList: ({ groupProps, choiceLayout, allShort, children }) => {
+      const twoCols = choiceLayout === 'row' || allShort === true
+      return (
+        <div
+          {...groupProps}
+          data-choice-layout={twoCols ? 'kgiu-2col' : 'kgiu-1col'}
+          className={twoCols ? 'grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2 sm:pl-6' : 'flex flex-col gap-2 sm:pl-6'}
+        >
+          {children}
+        </div>
+      )
+    },
+    ChoiceOption: ({ optionId, label, selected, disabled, ariaLabel, onSelect }) => (
+      <button
+        type="button"
+        data-slot="row"
+        data-choice-option={optionId}
+        data-choice-selected={selected ? 'true' : undefined}
+        aria-pressed={selected}
+        aria-label={ariaLabel ? stripInlineEmphasis(ariaLabel) : undefined}
+        disabled={disabled}
+        onClick={onSelect}
+        className="kgiu-choice-opt flex min-h-11 w-full cursor-pointer items-baseline rounded-lg px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default"
+      >
+        <span className="min-w-0 flex-1 text-pretty">{label}</span>
+      </button>
+    ),
+  }
+}

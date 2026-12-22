@@ -4,12 +4,18 @@ import { DEFAULT_EBOOK_I18N } from '../../core/host/runtime-host.ts'
 import { useHost } from '../../core/kit/context.tsx'
 import type { EbookOptionalCapabilities } from '../../core/kit/contract.ts'
 import { DefaultCueTable } from '../../core/primitives/book-cue-table.tsx'
+import { renderInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
 
 type CueTableProps = Parameters<NonNullable<EbookOptionalCapabilities['CueTable']>>[0]
+
+const SIDE_NUMBER_CAPTION_RE = /^\(\d+\)$/
 
 export function KgiuCueTable(props: CueTableProps): ReactNode {
   const host = useHost()
   const fallbackLabel = host.t('ebook.table.label') || DEFAULT_EBOOK_I18N['ebook.table.label']
+  const hideContentsEn = props.appearance === 'contents' && host.translationLang === 'en'
+  const sideCaption = props.caption !== undefined && SIDE_NUMBER_CAPTION_RE.test(props.caption.trim()) ? props.caption.trim() : null
+
   const rows =
     props.appearance === 'contents'
       ? props.rows.map((row) =>
@@ -18,9 +24,32 @@ export function KgiuCueTable(props: CueTableProps): ReactNode {
             : row,
         )
       : props.rows
-  return (
-    <div data-kgiu-table={props.appearance ?? 'default'} className="kgiu-table-shell">
-      <DefaultCueTable {...props} rows={rows} fallbackLabel={fallbackLabel} />
+
+  const tableEl = (
+    <div
+      data-kgiu-table={props.appearance ?? 'default'}
+      data-kgiu-hide-en={hideContentsEn ? 'true' : undefined}
+      className="kgiu-table-shell min-w-0 flex-1"
+    >
+      <DefaultCueTable
+        {...props}
+        caption={sideCaption ? undefined : props.caption}
+        rows={rows}
+        fallbackLabel={fallbackLabel}
+      />
     </div>
   )
+
+  if (sideCaption) {
+    return (
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
+        <span className="kgiu-table-side-num shrink-0 pt-2 text-base font-bold tabular-nums text-[var(--eb-ink)]">
+          {renderInlineEmphasis(sideCaption)}
+        </span>
+        {tableEl}
+      </div>
+    )
+  }
+
+  return tableEl
 }
