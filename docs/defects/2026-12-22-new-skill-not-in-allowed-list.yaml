@@ -1,0 +1,38 @@
+id: 2026-12-22-new-skill-not-in-allowed-list
+analysis_version: 2
+title: pnpm lint trên main đỏ V5 vì skill ebook-production chưa có trong danh sách cho phép
+status: FIXED
+kind: technical
+found_by: gate
+severity: minor
+area: [ci, tooling]
+class: verification-gap
+pattern: verification-scope-gap
+symptom: |
+  Bước lint của pnpm gate đỏ trên main với "[V5] Not an allowed skill" cho .claude/skills/ebook-production và .agents/skills/ebook-production.
+direct_cause: PR #6 thêm hai thư mục skill mà không thêm tên vào ALLOWED_SKILLS của scripts/check-ui.mjs.
+why_chain:
+  - Lint đỏ vì check-ui.mjs so thư mục skill với ALLOWED_SKILLS và không thấy ebook-production.
+  - Tên bị thiếu vì PR #6 chỉ thêm thư mục skill, không sửa danh sách.
+  - Thiếu mà vẫn vào main vì bảng bước kiểm theo loại diff không kéo lint cho file trong .claude/ và .agents/, và CI trên PR chỉ chạy tay.
+root_cause: Luật V5 kiểm thư mục skill trong pnpm lint, nhưng loại diff .claude/ được miễn gate, nên người thêm skill không gặp luật này trước merge.
+fix: |
+  Chủ dự án đồng ý ngày 2026-12-22; thêm ebook-production vào cả hai danh sách của ALLOWED_SKILLS.
+escape: Lỗi chỉ lộ khi một nhánh khác merge main rồi chạy pnpm gate.
+detection: pnpm gate trên nhánh của PR #7 sau khi merge main; node scripts/check-ui.mjs lặp lại được.
+regression:
+  risk: none
+  affected: Chỉ danh sách tên skill mà luật V5 của check-ui.mjs đọc
+  verified: pnpm lint thoát 0.
+similar:
+  query: node scripts/check-ui.mjs (V5 quét mọi thư mục của .claude/skills và .agents/skills)
+  results: []
+  note: Sau khi sửa không còn thư mục skill nào ngoài danh sách.
+prevention:
+  - type: process
+    what: Thêm hoặc đổi tên thư mục skill thì chạy node scripts/check-ui.mjs trước merge và hỏi chủ dự án để thêm tên vào ALLOWED_SKILLS.
+    ref: scripts/check-ui.mjs
+files:
+  - scripts/check-ui.mjs
+refs: ["PR #6", "PR #7"]
+tags: [skill, lint, gate]

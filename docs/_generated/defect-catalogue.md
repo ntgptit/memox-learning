@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 10 | 1 | 2 | 0 | 2 | 15 |
+| Lỗi kỹ thuật | 10 | 1 | 3 | 0 | 2 | 16 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 0 | 2 |
-| **Tổng** | **12** | **1** | **2** | **0** | **2** | **17** |
+| **Tổng** | **12** | **1** | **3** | **0** | **2** | **18** |
 
 Chưa sửa (`OPEN`): **1**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **17/17** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **18/18** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -43,6 +43,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment) | Nghe sai đoạn khi hai câu dùng chung một tệp âm thanh | async-state | major | FIXED | agent |
 | [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off) | Số chữ 원고지 không khớp tờ giấy, dấu nháy sai chỗ ở mép dòng | data-integrity | major | FIXED | agent |
 | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second) | Cả màn làm bài vẽ lại mỗi giây theo đồng hồ | performance | minor | FIXED | agent |
+| [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list) | pnpm lint trên main đỏ V5 vì skill ebook-production chưa có trong danh sách cho phép | verification-gap | minor | FIXED | gate |
 | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size) | Lượt đêm 2026-12-22 đỏ ở test đo thời gian, ebook-art-gen và 59 dòng đo giao diện | verification-gap | minor | OPEN | gate |
 | [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug) | Test pointerMatches đỏ vì Chromium mới không còn làm mất pointer coarse sau khi chụp fullPage | compat | minor | FIXED | gate |
 
@@ -81,7 +82,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `requirement-misread` | 0 | — |
 | `visual-hierarchy-gap` | 0 | — |
 | `implicit-state-clobbered` | 0 | — |
-| `verification-scope-gap` | 1 | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt) |
+| `verification-scope-gap` | 2 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list) |
 | `spec-rule-gap` | 3 · **lặp lại** | [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave) |
 
 **`default-behaviour-unoverridden`** — Một mặc định của framework/trình duyệt/thư viện làm việc không mong muốn và code không ghi đè (router cuộn lên đầu, thanh cuộn hiện, vai trò ARIA mặc định).
@@ -164,6 +165,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 
 **`verification-gap`** — Kiểm chứng sai hoặc thiếu: ảnh gây hiểu lầm, chưa chụp, đo sai, báo xong khi chưa kiểm
 
+- [ ] `process`: Thêm hoặc đổi tên thư mục skill thì chạy node scripts/check-ui.mjs trước merge và hỏi chủ dự án để thêm tên vào ALLOWED_SKILLS. ([2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list))
 - [ ] `process`: Điều tra riêng từng nhóm; không nới ngưỡng hay tắt test để lượt đêm xanh. ([2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size))
 
 **`performance`** — Hiệu năng: giả định nhanh hơn mà đo không đúng, hoặc chậm đi
@@ -605,6 +607,41 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `test`: Có lượt đang làm thì hỏi; làm tiếp giữ lượt, làm lại tạo lượt mới. (`apps/web/src/features/exams/screens/exam-detail-screen.test.tsx`)
 - **File liên quan:** `apps/web/src/features/exams/screens/use-exam-start.ts`, `apps/web/src/features/exams/data/exam-local-store.ts`, `apps/web/src/features/exams/ui/exam-running-dialog.tsx`
 - **Thẻ:** `settings`, `resume`
+
+<a id="2026-12-22-new-skill-not-in-allowed-list"></a>
+### 2026-12-22-new-skill-not-in-allowed-list — pnpm lint trên main đỏ V5 vì skill ebook-production chưa có trong danh sách cho phép
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Gate (typecheck, lint, build, CI)
+- **Khu vực:** ci, tooling
+- **Triệu chứng:**
+  Bước lint của pnpm gate đỏ trên main với "[V5] Not an allowed skill" cho .claude/skills/ebook-production và .agents/skills/ebook-production.
+- **Nguyên nhân trực tiếp:**
+  PR
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Lint đỏ vì check-ui.mjs so thư mục skill với ALLOWED_SKILLS và không thấy ebook-production.
+  2. Tên bị thiếu vì PR
+  3. Thiếu mà vẫn vào main vì bảng bước kiểm theo loại diff không kéo lint cho file trong .claude/ và .agents/, và CI trên PR chỉ chạy tay.
+- **Nguyên nhân gốc:**
+  Luật V5 kiểm thư mục skill trong pnpm lint, nhưng loại diff .claude/ được miễn gate, nên người thêm skill không gặp luật này trước merge.
+- **Cách sửa:**
+  Chủ dự án đồng ý ngày 2026-12-22; thêm ebook-production vào cả hai danh sách của ALLOWED_SKILLS.
+- **Phát hiện thế nào:**
+  pnpm gate trên nhánh của PR
+- **Vì sao lọt qua các kiểm tra:**
+  Lỗi chỉ lộ khi một nhánh khác merge main rồi chạy pnpm gate.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `none` — Không ảnh hưởng nơi nào khác (đã kiểm phạm vi sửa)
+  - Ảnh hưởng: Chỉ danh sách tên skill mà luật V5 của check-ui.mjs đọc
+  - Đã kiểm: pnpm lint thoát 0.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `node scripts/check-ui.mjs (V5 quét mọi thư mục của .claude/skills và .agents/skills)`
+  - Kết luận: Sau khi sửa không còn thư mục skill nào ngoài danh sách.
+- **Phòng ngừa:**
+  - `process`: Thêm hoặc đổi tên thư mục skill thì chạy node scripts/check-ui.mjs trước merge và hỏi chủ dự án để thêm tên vào ALLOWED_SKILLS. (`scripts/check-ui.mjs`)
+- **File liên quan:** `scripts/check-ui.mjs`
+- **Tham chiếu:** PR #6; PR #7
+- **Thẻ:** `skill`, `lint`, `gate`
 
 <a id="2026-12-22-nightly-red-timing-art-gen-tap-size"></a>
 ### 2026-12-22-nightly-red-timing-art-gen-tap-size — Lượt đêm 2026-12-22 đỏ ở test đo thời gian, ebook-art-gen và 59 dòng đo giao diện
