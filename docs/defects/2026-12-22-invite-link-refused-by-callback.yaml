@@ -1,0 +1,48 @@
+id: 2026-12-22-invite-link-refused-by-callback
+analysis_version: 2
+title: Người được mời bấm link trong thư thì bị đưa về trang đăng nhập với báo lỗi link không hợp lệ
+status: FIXED
+kind: technical
+found_by: agent
+severity: major
+area: [auth]
+class: compat
+pattern: contract-mismatch
+symptom: |
+  Link mời (admin-users, class-invite) về /auth/callback rồi sang /login?error=callback; người được mời chưa có mật khẩu nên không vào được app.
+detection: |
+  Đọc use-auth-callback.ts khi kiểm INVITE_REDIRECT_URL: màn callback chỉ nhận `code`, trong khi tài liệu của auth-js ghi inviteUserByEmail không hỗ trợ PKCE.
+direct_cause: |
+  Supabase trả phiên của lời mời trong fragment (`#access_token=…&type=invite`). Client đặt flowType pkce và detectSessionInUrl false, nên không phần nào đọc fragment.
+why_chain:
+  - Màn callback báo lỗi vì search không có `code`.
+  - Lời mời không có `code` vì inviteUserByEmail dùng luồng implicit, không phải PKCE.
+  - Tính năng mời được dựng và test ở phía server, không ai đi hết luồng từ link tới lúc vào app.
+root_cause: |
+  Tiêu chí xong của tính năng mời dừng ở lúc gửi thư; không có test nào nối dạng link Supabase trả về với màn callback của app.
+fix: |
+  parseInviteTokens đọc fragment chỉ khi type=invite; AuthService.acceptInvite mở phiên khi máy chưa đăng nhập (link lạ không thay được tài khoản đang mở); màn callback đưa tới /reset-password để đặt mật khẩu.
+regression:
+  risk: low
+  affected: Đăng nhập Google, xác nhận đăng ký và quên mật khẩu vẫn đi đường `code` như cũ.
+  verified: Unit test; trình duyệt trên bản build với phiên thật của tài khoản test (mời, type khác, link hết hạn, đang đăng nhập). Chưa gửi thư mời thật.
+similar:
+  query: rg -n "detectSessionInUrl|exchangeCode|inviteUserByEmail|generateLink|signInWithOtp" apps/web/src supabase/functions
+  results:
+    - where: supabase/functions/admin-users/index.ts, supabase/functions/class-invite/index.ts
+      action: fixed
+      note: Hai nơi duy nhất gọi inviteUserByEmail; cùng dùng INVITE_REDIRECT_URL nên cùng được sửa.
+    - where: đăng ký, quên mật khẩu, Google
+      action: not_applicable
+      note: Gọi từ client PKCE nên link về có `code`.
+escape: |
+  Test của function giả Auth API, test của màn callback chỉ có trường hợp `code`.
+prevention:
+  - type: test
+    what: Test nhận phiên lời mời, từ chối khi đang đăng nhập, từ chối fragment loại khác.
+    ref: apps/web/src/features/auth/hooks/use-auth-callback.test.tsx
+files:
+  - apps/web/src/features/auth/hooks/use-auth-callback.ts
+  - apps/web/src/features/auth/data/auth-service.ts
+  - apps/web/src/features/auth/domain/auth-search.ts
+tags: [invite, supabase-auth, pkce, callback]

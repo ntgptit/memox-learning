@@ -27,6 +27,7 @@ Hạn mức mỗi giáo viên lấy bằng một câu `insert … on conflict do
 ## Việc của chủ dự án trước khi dùng thật (agent không làm)
 
 - Deploy: `supabase functions deploy class-invite --project-ref zrzibcjffwozemjlmdcp` (đã deploy bản đầu ngày 2026-12-22, `deno check` qua).
+- Link trong thư mời về `/auth/callback` với phiên trong fragment (`type=invite`); app mở phiên rồi đưa tới `/reset-password` để đặt mật khẩu, và từ chối khi máy đang đăng nhập.
 - Secret: `CLASS_INVITE_ALLOWED_ORIGINS` (các origin của app, không `*`); `INVITE_REDIRECT_URL` đã có cho `admin-users` (dùng chung).
 - SMTP riêng trong cấu hình Auth: SMTP mặc định của Supabase gửi rất ít thư mỗi giờ (spec §5.4). Chưa có SMTP thì chỉ lời mời cho tài khoản đã có chạy tốt.
 - Kiểm hành vi `inviteUserByEmail` với e-mail đã đăng ký trên project thật (tiêu chí chấp nhận của `WBS-EDU-BE-027`; code xử lý cả hai kiểu trả lời: lỗi 422/"already registered" thì coi như có tài khoản).

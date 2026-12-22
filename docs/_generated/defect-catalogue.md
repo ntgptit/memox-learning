@@ -14,13 +14,17 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 1 | 1 | 1 | 0 | 2 | 5 |
+| Lỗi kỹ thuật | 3 | 1 | 2 | 0 | 2 | 8 |
 | Lỗi nghiệp vụ | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Tổng** | **1** | **1** | **1** | **0** | **2** | **5** |
+| **Tổng** | **3** | **1** | **2** | **0** | **2** | **8** |
 
-Chưa sửa (`OPEN`): **0**.
+Chưa sửa (`OPEN`): **1**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **5/5** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **8/8** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+
+| Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
+|---|---|---|---|---|---|
+| [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size) | Lượt đêm 2026-12-22 đỏ ở test đo thời gian, ebook-art-gen và 59 dòng đo giao diện | verification-gap | minor | OPEN | gate |
 
 ## 1. Lỗi kỹ thuật
 
@@ -29,7 +33,10 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter) | Workflow APK vẫn chọn package web cũ sau khi đổi tên MemoX | other | major | FIXED | agent |
 | [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout) | Build APK thiếu ebook-templates do checkout bỏ sót packages | other | major | FIXED | test |
 | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background) | Âm thanh bài nghe luyện thi vẫn chạy khi chuyển sang app khác | compat | major | FIXED | user |
+| [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin) | exam-coach từ chối cả cấu hình khi danh sách origin có app iOS | compat | major | FIXED | agent |
 | [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain) | Đăng nhập Google ở project Vercel mới quay về domain cũ study-bloom-mu | compat | major | FIXED | user |
+| [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback) | Người được mời bấm link trong thư thì bị đưa về trang đăng nhập với báo lỗi link không hợp lệ | compat | major | FIXED | agent |
+| [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size) | Lượt đêm 2026-12-22 đỏ ở test đo thời gian, ebook-art-gen và 59 dòng đo giao diện | verification-gap | minor | OPEN | gate |
 | [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug) | Test pointerMatches đỏ vì Chromium mới không còn làm mất pointer coarse sau khi chụp fullPage | compat | minor | FIXED | gate |
 
 ## 2. Lỗi nghiệp vụ
@@ -56,9 +63,9 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `shared-change-unchecked-consumers` | 0 | — |
 | `partial-rollout` | 3 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain) |
 | `bulk-edit-collateral` | 0 | — |
-| `contract-mismatch` | 0 | — |
+| `contract-mismatch` | 2 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback) |
 | `access-control-gap` | 0 | — |
-| `environment-assumption` | 1 | [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug) |
+| `environment-assumption` | 2 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug) |
 | `evidence-misleading` | 0 | — |
 | `unmeasured-assumption` | 0 | — |
 | `requirement-misread` | 0 | — |
@@ -141,12 +148,18 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 
 ### Lỗi kỹ thuật
 
+**`verification-gap`** — Kiểm chứng sai hoặc thiếu: ảnh gây hiểu lầm, chưa chụp, đo sai, báo xong khi chưa kiểm
+
+- [ ] `process`: Điều tra riêng từng nhóm; không nới ngưỡng hay tắt test để lượt đêm xanh. ([2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size))
+
 **`compat`** — Trình duyệt, thiết bị, môi trường chạy
 
 - [ ] `test`: Nhóm test "when the app goes to the background" giữ việc dừng khi ẩn, giữ vị trí, không tự phát lúc ẩn, không mất thêm lượt nghe, không báo lỗi khi play() bị ngắt. ([2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background))
 - [ ] `guard`: Quét toàn app, đỏ khi có trình phát (<audio> hoặc new Audio) không khai báo chính sách nền qua useAudioBackground. ([2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background))
 - [ ] `convention`: Luật TPK-CLI-58 ghi rõ âm thanh khu thi làm gì khi rời app và khi quay lại. ([2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background))
+- [ ] `test`: readConfig với danh sách có https://localhost và capacitor://localhost. ([2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin))
 - [ ] `process`: vercel-setup.md mục 4 ghi việc phải làm lại khi đổi domain, phép thử không cần đăng nhập, và danh sách các chỗ khác giữ origin. ([2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain))
+- [ ] `test`: Test nhận phiên lời mời, từ chối khi đang đăng nhập, từ chối fragment loại khác. ([2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback))
 - [ ] `test`: Test tự đặt trạng thái mất cảm ứng qua CDP nên không phụ thuộc phiên bản Chromium. ([2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug))
 
 **`other`** — Không thuộc nhóm nào ở trên (dùng hiếm, thêm nhóm nếu lặp lại)
@@ -266,6 +279,40 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **File liên quan:** `apps/web/src/features/exams/ui/exam-audio.tsx`, `apps/web/src/features/exams/ui/use-audio-hold.ts`, `apps/web/src/shared/lib/audio-background.ts`, `apps/web/src/shared/hooks/use-audio-background.ts`
 - **Thẻ:** `audio`, `background`, `visibilitychange`, `capacitor`
 
+<a id="2026-12-22-exam-coach-refuses-capacitor-origin"></a>
+### 2026-12-22-exam-coach-refuses-capacitor-origin — exam-coach từ chối cả cấu hình khi danh sách origin có app iOS
+
+- **Loại:** Lỗi kỹ thuật · nhóm `compat` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `contract-mismatch`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** exams, edge-functions
+- **Triệu chứng:**
+  Với MEDIA_ALLOWED_ORIGINS có `capacitor://localhost`, function sẽ trả 503 cho mọi người, kể cả web.
+- **Nguyên nhân trực tiếp:**
+  Biểu thức kiểm origin chỉ nhận http và https, một origin sai làm hỏng cả cấu hình.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Function báo chưa cấu hình vì một origin không khớp mẫu http(s).
+  2. Origin đó đến từ MEDIA_ALLOWED_ORIGINS, biến mà exam-coach dùng lại khi thiếu biến riêng.
+  3. Function dùng lại biến của function khác nhưng tự đặt luật kiểm chặt hơn, không có test với giá trị thật của biến đó.
+- **Nguyên nhân gốc:**
+  Mỗi function tự viết luật kiểm origin; biến dùng chung không có một luật chung hay một test với giá trị của app native.
+- **Cách sửa:**
+  Nhận thêm scheme capacitor và bỏ dấu `/` cuối như function media.
+- **Phát hiện thế nào:**
+  Đọc core/config.ts trước lần deploy đầu, ngay sau khi chủ dự án thêm origin của app native; test mới đỏ với ConfigError.
+- **Vì sao lọt qua các kiểm tra:**
+  Function chưa deploy lần nào nên chưa chạy với giá trị thật của MEDIA_ALLOWED_ORIGINS.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Chỉ phần đọc cấu hình của exam-coach.
+  - Đã kiểm: Unit test; deploy rồi đo preflight (web và capacitor được phép, origin lạ không) và gọi quota bằng tài khoản test trả 200.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "ALLOWED_ORIGINS" supabase/functions/*/core/config.ts`
+  - `not_applicable` media, admin-users, class-invite: Chỉ cấm `*`, không kiểm scheme.
+- **Phòng ngừa:**
+  - `test`: readConfig với danh sách có https://localhost và capacitor://localhost. (`supabase/functions/exam-coach/core/handler.test.ts`)
+- **File liên quan:** `supabase/functions/exam-coach/core/config.ts`
+- **Thẻ:** `cors`, `capacitor`, `edge-function`
+
 <a id="2026-12-22-google-sign-in-returns-to-old-domain"></a>
 ### 2026-12-22-google-sign-in-returns-to-old-domain — Đăng nhập Google ở project Vercel mới quay về domain cũ study-bloom-mu
 
@@ -303,6 +350,57 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `process`: vercel-setup.md mục 4 ghi việc phải làm lại khi đổi domain, phép thử không cần đăng nhập, và danh sách các chỗ khác giữ origin. (`docs/runbooks/vercel-setup.md`)
 - **File liên quan:** `docs/runbooks/vercel-setup.md`, `docs/runbooks/google-sign-in.md`, `docs/runbooks/supabase-auth-setup.md`
 - **Thẻ:** `google`, `oauth`, `redirect-url`, `vercel`, `supabase-auth`
+
+<a id="2026-12-22-invite-link-refused-by-callback"></a>
+### 2026-12-22-invite-link-refused-by-callback — Người được mời bấm link trong thư thì bị đưa về trang đăng nhập với báo lỗi link không hợp lệ
+
+- **Loại:** Lỗi kỹ thuật · nhóm `compat` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `contract-mismatch`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** auth
+- **Triệu chứng:**
+  Link mời (admin-users, class-invite) về /auth/callback rồi sang /login?error=callback; người được mời chưa có mật khẩu nên không vào được app.
+- **Nguyên nhân trực tiếp:**
+  Supabase trả phiên của lời mời trong fragment (`#access_token=…&type=invite`). Client đặt flowType pkce và detectSessionInUrl false, nên không phần nào đọc fragment.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Màn callback báo lỗi vì search không có `code`.
+  2. Lời mời không có `code` vì inviteUserByEmail dùng luồng implicit, không phải PKCE.
+  3. Tính năng mời được dựng và test ở phía server, không ai đi hết luồng từ link tới lúc vào app.
+- **Nguyên nhân gốc:**
+  Tiêu chí xong của tính năng mời dừng ở lúc gửi thư; không có test nào nối dạng link Supabase trả về với màn callback của app.
+- **Cách sửa:**
+  parseInviteTokens đọc fragment chỉ khi type=invite; AuthService.acceptInvite mở phiên khi máy chưa đăng nhập (link lạ không thay được tài khoản đang mở); màn callback đưa tới /reset-password để đặt mật khẩu.
+- **Phát hiện thế nào:**
+  Đọc use-auth-callback.ts khi kiểm INVITE_REDIRECT_URL: màn callback chỉ nhận `code`, trong khi tài liệu của auth-js ghi inviteUserByEmail không hỗ trợ PKCE.
+- **Vì sao lọt qua các kiểm tra:**
+  Test của function giả Auth API, test của màn callback chỉ có trường hợp `code`.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Đăng nhập Google, xác nhận đăng ký và quên mật khẩu vẫn đi đường `code` như cũ.
+  - Đã kiểm: Unit test; trình duyệt trên bản build với phiên thật của tài khoản test (mời, type khác, link hết hạn, đang đăng nhập). Chưa gửi thư mời thật.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "detectSessionInUrl|exchangeCode|inviteUserByEmail|generateLink|signInWithOtp" apps/web/src supabase/functions`
+  - `fixed` supabase/functions/admin-users/index.ts, supabase/functions/class-invite/index.ts: Hai nơi duy nhất gọi inviteUserByEmail; cùng dùng INVITE_REDIRECT_URL nên cùng được sửa.
+  - `not_applicable` đăng ký, quên mật khẩu, Google: Gọi từ client PKCE nên link về có `code`.
+- **Phòng ngừa:**
+  - `test`: Test nhận phiên lời mời, từ chối khi đang đăng nhập, từ chối fragment loại khác. (`apps/web/src/features/auth/hooks/use-auth-callback.test.tsx`)
+- **File liên quan:** `apps/web/src/features/auth/hooks/use-auth-callback.ts`, `apps/web/src/features/auth/data/auth-service.ts`, `apps/web/src/features/auth/domain/auth-search.ts`
+- **Thẻ:** `invite`, `supabase-auth`, `pkce`, `callback`
+
+<a id="2026-12-22-nightly-red-timing-art-gen-tap-size"></a>
+### 2026-12-22-nightly-red-timing-art-gen-tap-size — Lượt đêm 2026-12-22 đỏ ở test đo thời gian, ebook-art-gen và 59 dòng đo giao diện
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · OPEN
+- **Pattern kỹ thuật:** `environment-assumption`
+- **Phát hiện bởi:** Gate (typecheck, lint, build, CI)
+- **Khu vực:** ci, ebooks, shared-ui
+- **Triệu chứng:**
+  nightly.yml trên main 6d30a74 đỏ ở cả hai bước. Gate: study-guide-schema-and-inline.test.tsx đo 118,6 ms so với ngưỡng 100 ms; unittest của tools/ebook-art-gen không nạp được vì runner thiếu Pillow (`No module named 'PIL'`). verify:site: 139/198 dòng sạch, phần lớn dòng đỏ là ô tìm kiếm cao 36 đến 37 px ở khổ 360 (ngưỡng 44 px).
+- **Phát hiện thế nào:**
+  Đọc log job 157266840587 qua gh api. Mới rõ nguyên nhân của nhóm ebook-art-gen; hai nhóm còn lại chưa điều tra, chưa tái hiện ở local.
+- **Phòng ngừa:**
+  - `process`: Điều tra riêng từng nhóm; không nới ngưỡng hay tắt test để lượt đêm xanh.
+- **File liên quan:** `packages/ebook-templates/tests/study-guide-schema-and-inline.test.tsx`
+- **Thẻ:** `nightly`, `tap-target`, `flaky`
 
 <a id="2026-12-22-pointer-test-relied-on-chromium-bug"></a>
 ### 2026-12-22-pointer-test-relied-on-chromium-bug — Test pointerMatches đỏ vì Chromium mới không còn làm mất pointer coarse sau khi chụp fullPage

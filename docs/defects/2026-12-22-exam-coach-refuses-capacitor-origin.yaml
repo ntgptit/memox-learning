@@ -1,0 +1,43 @@
+id: 2026-12-22-exam-coach-refuses-capacitor-origin
+analysis_version: 2
+title: exam-coach từ chối cả cấu hình khi danh sách origin có app iOS
+status: FIXED
+kind: technical
+found_by: agent
+severity: major
+area: [exams, edge-functions]
+class: compat
+pattern: contract-mismatch
+symptom: |
+  Với MEDIA_ALLOWED_ORIGINS có `capacitor://localhost`, function sẽ trả 503 cho mọi người, kể cả web.
+detection: |
+  Đọc core/config.ts trước lần deploy đầu, ngay sau khi chủ dự án thêm origin của app native; test mới đỏ với ConfigError.
+direct_cause: |
+  Biểu thức kiểm origin chỉ nhận http và https, một origin sai làm hỏng cả cấu hình.
+why_chain:
+  - Function báo chưa cấu hình vì một origin không khớp mẫu http(s).
+  - Origin đó đến từ MEDIA_ALLOWED_ORIGINS, biến mà exam-coach dùng lại khi thiếu biến riêng.
+  - Function dùng lại biến của function khác nhưng tự đặt luật kiểm chặt hơn, không có test với giá trị thật của biến đó.
+root_cause: |
+  Mỗi function tự viết luật kiểm origin; biến dùng chung không có một luật chung hay một test với giá trị của app native.
+fix: |
+  Nhận thêm scheme capacitor và bỏ dấu `/` cuối như function media.
+regression:
+  risk: low
+  affected: Chỉ phần đọc cấu hình của exam-coach.
+  verified: Unit test; deploy rồi đo preflight (web và capacitor được phép, origin lạ không) và gọi quota bằng tài khoản test trả 200.
+similar:
+  query: rg -n "ALLOWED_ORIGINS" supabase/functions/*/core/config.ts
+  results:
+    - where: media, admin-users, class-invite
+      action: not_applicable
+      note: Chỉ cấm `*`, không kiểm scheme.
+escape: |
+  Function chưa deploy lần nào nên chưa chạy với giá trị thật của MEDIA_ALLOWED_ORIGINS.
+prevention:
+  - type: test
+    what: readConfig với danh sách có https://localhost và capacitor://localhost.
+    ref: supabase/functions/exam-coach/core/handler.test.ts
+files:
+  - supabase/functions/exam-coach/core/config.ts
+tags: [cors, capacitor, edge-function]
