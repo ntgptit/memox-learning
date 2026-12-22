@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 16 | 1 | 3 | 0 | 3 | 23 |
+| Lỗi kỹ thuật | 16 | 1 | 3 | 0 | 4 | 24 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 0 | 2 |
-| **Tổng** | **18** | **1** | **3** | **0** | **3** | **25** |
+| **Tổng** | **18** | **1** | **3** | **0** | **4** | **26** |
 
 Chưa sửa (`OPEN`): **1**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **25/25** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **26/26** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -47,6 +47,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment) | Nghe sai đoạn khi hai câu dùng chung một tệp âm thanh | async-state | major | FIXED | agent |
 | [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off) | Số chữ 원고지 không khớp tờ giấy, dấu nháy sai chỗ ở mép dòng | data-integrity | major | FIXED | agent |
 | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second) | Cả màn làm bài vẽ lại mỗi giây theo đồng hồ | performance | minor | FIXED | agent |
+| [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) | Icon buttons and mastery indicator in deck card list had no visible tooltips on hover | a11y | minor | FIXED | user |
 | [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row) | Điền ở Học mới: "Tôi quên" không lưu khi thẻ thiếu dòng card_progress | data-integrity | minor | FIXED | agent |
 | [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers) | Học mới: câu cuối hiện lại, bấm thêm thì báo lỗi lưu giả | async-state | minor | FIXED | agent |
 | [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list) | pnpm lint trên main đỏ V5 vì skill ebook-production chưa có trong danh sách cho phép | verification-gap | minor | FIXED | gate |
@@ -68,6 +69,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background) | Âm thanh bài nghe luyện thi vẫn chạy khi chuyển sang app khác | compat | major | FIXED | user | Ở chức năng luyện thi ở client site, khi đang nghe mà chuyển app, Audio nó vẫn chạy mặc dù không hề nghe đc gì cả. | Test của ExamAudio chỉ phủ tải, tua, lặp, giới hạn lượt; không test nào đổi visibilityState, và kiểm màn chụp ảnh tĩnh không phát âm thanh. |
 | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus) | Vạch ngang StudyCard cắt xuyên chữ khi không có Header và ô nhập hiện viền focus kép | ui-regression | major | FIXED | user | Luật toàn cục :focus-visible đang vẽ ra 2 đường viền tím đồng tâm tách nhau bởi khe trắng 2px; data-slot="study-card-ru… | Unit test JSDOM không đo giao cắt hình học giữa vạch absolute với chữ trên thẻ vắng Header, còn verify-screen-surface chỉ kiểm tra độ tương phản vòng focus >=… |
 | [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain) | Đăng nhập Google ở project Vercel mới quay về domain cũ study-bloom-mu | compat | major | FIXED | user | Vì đã deploy sang 1 project vercel mới, nhưng có vẻ chưa chuyển hết, chức năng google authen thì đang trỏ về link cũ | Lần chuyển project ngày 2026-12-21 không chạy lại mục Supabase Auth của vercel-setup.md và không thử đăng nhập trên domain mới. |
+| [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) | Icon buttons and mastery indicator in deck card list had no visible tooltips on hover | a11y | minor | FIXED | user | item icon trong màn hình chả có tooltip gì? đọc người dùng cả hiểu gì | Unit tests and axe checks only verified `aria-label` (for screen readers) and click handlers, never checking whether sighted users get visible tooltips on hove… |
 
 ## Pattern kỹ thuật
 
@@ -88,7 +90,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `evidence-misleading` | 0 | — |
 | `unmeasured-assumption` | 1 | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second) |
 | `requirement-misread` | 0 | — |
-| `visual-hierarchy-gap` | 1 | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus) |
+| `visual-hierarchy-gap` | 2 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) |
 | `implicit-state-clobbered` | 1 | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) |
 | `verification-scope-gap` | 2 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list) |
 | `spec-rule-gap` | 5 · **lặp lại** | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave) |
@@ -201,6 +203,10 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `convention`: Luật TPK-CLI-62. ([2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off))
 - [ ] `test`: Rời màn rồi mở lại vẫn còn bài; lưu xong thì nháp trên máy được xoá. ([2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave))
 - [ ] `convention`: Luật TPK-CLI-63. ([2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave))
+
+**`a11y`** — Truy cập: nhãn, focus, tương phản
+
+- [ ] `test`: Hover tooltip assertions in deck-detail-view.test.tsx cover every icon-only action and mastery indicator in the deck card list. ([2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips))
 
 **`compat`** — Trình duyệt, thiết bị, môi trường chạy
 
@@ -450,6 +456,45 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `convention`: Luật TPK-CLI-61. (`docs/product/features/topik-exam-client.md`)
 - **File liên quan:** `apps/web/src/features/exams/screens/exam-attempt-screen.tsx`, `apps/web/src/shared/hooks/use-leave-guard.ts`
 - **Thẻ:** `back`, `navigation`
+
+<a id="2026-12-22-deck-card-list-missing-icon-tooltips"></a>
+### 2026-12-22-deck-card-list-missing-icon-tooltips — Icon buttons and mastery indicator in deck card list had no visible tooltips on hover
+
+- **Loại:** Lỗi kỹ thuật · nhóm `a11y` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `visual-hierarchy-gap`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** decks
+- **Người dùng nói:**
+  > item icon trong màn hình chả có tooltip gì? đọc người dùng cả hiểu gì
+- **Triệu chứng:**
+  Hovering over icon-only controls on the deck detail screen (hide/show card eye icon, speak icon, filter/sort icon, deck menu icon, and the 5-bar mastery indicator) displayed no tooltip, leaving sighted desktop users unsure what each icon does.
+- **Nguyên nhân trực tiếp:**
+  Icon-only `<Button size="icon-sm">` controls and `CardMastery` in `DeckCardList` / `DeckActionsMenu` only set `aria-label` and were not wrapped in `@/components/ui/tooltip` (`Tooltip` + `TooltipTrigger` + `TooltipContent`).
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Sighted users saw no explanation when hovering over the eye, speaker, filter, menu, or mastery icons.
+  2. Those controls only carried `aria-label` without a shadcn `Tooltip` wrapper.
+  3. When adding the new hide/show icon button and redesigning `CardMastery` into 5 signal bars, we followed the existing icon-button pattern in `deck-card-list.tsx` without checking hover discoverability on desktop.
+- **Nguyên nhân gốc:**
+  Icon-only controls and compact visual indicators on `SCR-C-DECK-DETAIL` relied solely on `aria-label` without visible tooltips, and no test asserted hover tooltip visibility.
+- **Cách sửa:**
+  Extracted `DeckCardRow` to `deck-card-row.tsx` (keeping both files under the 300-line limit), wrapped icon-only controls (hide/show card, speak, filter/sort, close search, desktop deck actions menu) and `CardMastery` in `TooltipProvider` + `Tooltip` with localized vi/en/ko tooltip text, and added hover tooltip tests in `deck-detail-view.test.tsx`.
+- **Phát hiện thế nào:**
+  Reported directly by the user after PR #11 was deployed.
+- **Vì sao lọt qua các kiểm tra:**
+  Unit tests and axe checks only verified `aria-label` (for screen readers) and click handlers, never checking whether sighted users get visible tooltips on hover for icon-only buttons.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: DeckCardList, DeckCardRow, and DeckActionsMenu on SCR-C-DECK-DETAIL (including dropdown menu trigger composition and link clicks on card rows)
+  - Đã kiểm: Verified via unit tests (hover tooltips, dropdown open/filter, card link, hide/show click), integration test, typecheck, and lint (`apps/web/src/features/decks/ui/deck-detail-view.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'size="icon' apps/web/src/features/decks/ui`
+  - `fixed` apps/web/src/features/decks/ui/deck-card-row.tsx: Added tooltips to hide/show card button, speak button, and CardMastery bars → apps/web/src/features/decks/ui/deck-detail-view.test.tsx
+  - `fixed` apps/web/src/features/decks/ui/deck-card-list.tsx: Added tooltips to filter/sort menu button and search close button → apps/web/src/features/decks/ui/deck-detail-view.test.tsx
+  - `fixed` apps/web/src/features/decks/ui/deck-actions-menu.tsx: Added tooltip to desktop deck actions trigger button → apps/web/src/features/decks/ui/deck-detail-view.test.tsx
+  - Kết luận: Checked all icon-only buttons in features/decks/ui; remaining icon buttons in other features can be audited separately if needed.
+- **Phòng ngừa:**
+  - `test`: Hover tooltip assertions in deck-detail-view.test.tsx cover every icon-only action and mastery indicator in the deck card list. (`apps/web/src/features/decks/ui/deck-detail-view.test.tsx`)
+- **File liên quan:** `apps/web/src/features/decks/ui/deck-card-row.tsx`, `apps/web/src/features/decks/ui/deck-card-list.tsx`, `apps/web/src/features/decks/ui/deck-actions-menu.tsx`, `apps/web/src/l10n/messages/cards.ts`, `apps/web/src/features/decks/ui/deck-detail-view.test.tsx`
+- **Thẻ:** `tooltips`, `decks`, `ux`, `a11y`
 
 <a id="2026-12-22-exam-coach-refuses-capacitor-origin"></a>
 ### 2026-12-22-exam-coach-refuses-capacitor-origin — exam-coach từ chối cả cấu hình khi danh sách origin có app iOS
