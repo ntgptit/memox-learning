@@ -169,7 +169,7 @@ const advancedCoreKit: EbookCoreKit = {
 
     if (appearance === 'label-more' || appearance === 'label-compare') {
       return (
-        <div data-kgiu-heading={appearance} className="-mt-6 flex flex-col gap-1">
+        <div data-kgiu-heading={appearance} className="kgiu-adv-note-heading flex flex-col gap-1">
           <div className="flex flex-nowrap items-center justify-between gap-2">
             <h3 className="kgiu-adv-olive-tab inline-flex -rotate-2 items-center px-4 py-1 font-extrabold tracking-tight shadow-2xs">
               {renderInlineEmphasis(title)}

@@ -221,6 +221,15 @@
   font-size: calc(1.25rem * var(--eb-font-scale, 1));
 }
 
+/* E11: Only lift olive tab over frame top when it is the FIRST block of its frame (never overlap preceding blocks in same note frame, e.g. p237) */
+[data-book="korean-grammar-in-use/advanced"] .kgiu-frame > [data-block]:first-child .kgiu-adv-note-heading {
+  margin-top: -1.5rem;
+}
+
+[data-book="korean-grammar-in-use/advanced"] .kgiu-frame > [data-block]:not(:first-child) .kgiu-adv-note-heading {
+  margin-top: 0.75rem;
+}
+
 [data-book="korean-grammar-in-use/advanced"] .kgiu-adv-column-bar {
   background-color: var(--kgiu-adv-col-bg);
   color: var(--kgiu-adv-col-ink);

@@ -1323,6 +1323,28 @@
   color: var(--kgiu-tbl-situation-ink);
 }
 
+/* E12: situation-table (Adv p254) — left-aligned text cells, dotted dividers, keep short name col clean on desktop */
+[data-book^="korean-grammar-in-use/"] [data-kgiu-table="situation-table"] tbody td,
+[data-book^="korean-grammar-in-use/"] [data-kgiu-table="situation-table"] tbody th {
+  vertical-align: top;
+  border-bottom: 1px dotted var(--kgiu-table-edge);
+  border-right: 1px dotted var(--kgiu-table-edge);
+}
+
+[data-book^="korean-grammar-in-use/"] [data-kgiu-table="situation-table"] tbody td {
+  text-align: left;
+}
+
+[data-book^="korean-grammar-in-use/"] [data-kgiu-table="situation-table"] tbody td:last-child {
+  border-right: 0;
+}
+
+@media (min-width: 640px) {
+  [data-book^="korean-grammar-in-use/"] [data-kgiu-table="situation-table"] tbody td:nth-child(3) {
+    white-space: nowrap;
+  }
+}
+
 /* K11 / C7: label-column (Intermediate p173) — borderless, transparent, per-row bullet aligned with line 1 */
 [data-book^="korean-grammar-in-use/"] [data-kgiu-table="label-column"] {
   margin-top: 0;
