@@ -23,8 +23,13 @@ import {
   type EbookUiControls,
   type EbookVolumeDefinition,
 } from '@memox/ebook-templates/renderer'
-import type { EbookAnswerValue, EbookAudioCue } from '@memox/ebook-templates/schema'
-import { useEffect, useState } from 'react'
+import {
+  ebookChapterDocumentSchema,
+  type EbookAnswerValue,
+  type EbookAudioCue,
+  type EbookChapterDocument,
+} from '@memox/ebook-templates/schema'
+import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -138,22 +143,81 @@ const SHADCN_CONTROLS: EbookUiControls = {
   Textarea: EbookShadcnTextarea,
 }
 
+interface ExternalLabBundle {
+  label: string
+  document: EbookChapterDocument
+  translationsByLang: Readonly<Record<string, Readonly<Record<string, string>>>>
+}
+
 export function EbookLabPage() {
   const toast = useToast()
   const volumes = listRegisteredVolumes()
+  const fileInputRef = useRef<HTMLInputElement | null>(null)
   const [selectedKey, setSelectedKey] = useState<string>(volumes[0]?.templateKey ?? 'korean-general/book-1')
   const [loadedVolume, setLoadedVolume] = useState<EbookVolumeDefinition | null>(null)
   const [mode, setMode] = useState<'crafted' | 'reading'>('crafted')
   const [accent, setAccent] = useState<LabAccent>('primary')
   const [showTranslation, setShowTranslation] = useState(true)
+  const [translationLang, setTranslationLang] = useState<string>('vi')
+  const [externalBundle, setExternalBundle] = useState<ExternalLabBundle | null>(null)
   const [activePageId, setActivePageId] = useState<string | null>(null)
   const [answers, setAnswers] = useState<Record<string, EbookAnswerState>>({})
   const [savedVocabKeys, setSavedVocabKeys] = useState<Set<string>>(() => new Set(['u1-v-kr', 'u1-v-vn']))
   const [audioState, setAudioState] = useState<EbookAudioPlaybackState>({ activeCueId: null, status: 'idle' })
   const [pendingResetBlockId, setPendingResetBlockId] = useState<string | null>(null)
   const brokenNotice = useLabBrokenNotice()
-  const labDocument = brokenNotice?.document ?? LAB_CONTENT[selectedKey]?.document ?? KOREAN_GENERAL_UNIT1_DOCUMENT
-  const labTranslations = LAB_CONTENT[selectedKey]?.translations ?? KOREAN_GENERAL_UNIT1_TRANSLATIONS_VI
+  const builtinDoc = LAB_CONTENT[selectedKey]?.document ?? KOREAN_GENERAL_UNIT1_DOCUMENT
+  const builtinTranslations = LAB_CONTENT[selectedKey]?.translations ?? KOREAN_GENERAL_UNIT1_TRANSLATIONS_VI
+  const availableLangs = externalBundle !== null ? Object.keys(externalBundle.translationsByLang) : ['vi']
+  const effectiveLang = availableLangs.includes(translationLang) ? translationLang : (availableLangs[0] ?? 'vi')
+  const labDocument = brokenNotice?.document ?? externalBundle?.document ?? builtinDoc
+  const labTranslations =
+    externalBundle !== null
+      ? (externalBundle.translationsByLang[effectiveLang] ?? {})
+      : builtinTranslations
+  const labSourceTranslations =
+    externalBundle !== null ? externalBundle.translationsByLang : { vi: builtinTranslations }
+
+  const handleLoadExternalFiles = async (event: ChangeEvent<HTMLInputElement>) => {
+    const fileList = event.target.files
+    if (!fileList || fileList.length === 0) return
+    const files = [...fileList]
+    event.target.value = ''
+    let nextDoc: EbookChapterDocument | null = null
+    let nextLabel = ''
+    const nextTranslations: Record<string, Readonly<Record<string, string>>> = {}
+    for (const file of files) {
+      try {
+        const text = (await file.text()).replace(/^\uFEFF/, '')
+        const parsed: unknown = JSON.parse(text)
+        const langMatch = /\.([a-z]{2,8})\.translations\.json$/i.exec(file.name)
+        if (langMatch !== null && parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          nextTranslations[langMatch[1]!.toLowerCase()] = parsed as Record<string, string>
+          continue
+        }
+        const docParsed = ebookChapterDocumentSchema.safeParse(parsed)
+        if (docParsed.success) {
+          nextDoc = docParsed.data
+          nextLabel = file.name
+        }
+      } catch {
+        toast.add({ title: `Không đọc được tệp ${file.name}`, type: 'error' })
+      }
+    }
+    if (nextDoc === null) {
+      toast.add({ title: 'Không tìm thấy tệp *.document.json hợp lệ', type: 'error' })
+      return
+    }
+    const orderedLangs = Object.keys(nextTranslations).sort((a, b) => (a === 'en' ? -1 : b === 'en' ? 1 : a.localeCompare(b)))
+    const orderedMap: Record<string, Readonly<Record<string, string>>> = {}
+    for (const lang of orderedLangs) orderedMap[lang] = nextTranslations[lang]!
+    setExternalBundle({ label: nextLabel, document: nextDoc, translationsByLang: orderedMap })
+    setSelectedKey(nextDoc.templateKey)
+    setAccent(nextDoc.chapterAccent ?? 'primary')
+    setTranslationLang(orderedLangs[0] ?? 'en')
+    setActivePageId(null)
+    setAnswers({})
+  }
 
   useEffect(() => {
     let active = true
@@ -230,9 +294,9 @@ export function EbookLabPage() {
     },
     audioState,
     showTranslation,
-    translationLang: 'vi',
+    translationLang: effectiveLang,
     translations: labTranslations,
-    sourceTranslations: { vi: labTranslations },
+    sourceTranslations: labSourceTranslations,
   }
 
   const volumeItems = volumes.map((item) => ({ value: item.templateKey, label: item.templateKey }))
@@ -313,8 +377,49 @@ export function EbookLabPage() {
               Chế độ đọc (Fallback)
             </Button>
             <Button size="sm" variant={showTranslation ? 'secondary' : 'outline'} onClick={() => setShowTranslation((prev) => !prev)}>
-              {showTranslation ? 'Đang bật dịch Việt' : 'Đang ẩn dịch Việt'}
+              {showTranslation ? `Đang bật dịch (${effectiveLang.toUpperCase()})` : `Đang ẩn dịch (${effectiveLang.toUpperCase()})`}
             </Button>
+            {availableLangs.length > 1
+              ? availableLangs.map((lang) => (
+                  <Button
+                    key={lang}
+                    size="sm"
+                    variant={effectiveLang === lang ? 'default' : 'outline'}
+                    aria-pressed={effectiveLang === lang}
+                    onClick={() => setTranslationLang(lang)}
+                  >
+                    {lang.toUpperCase()}
+                  </Button>
+                ))
+              : null}
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".json,application/json"
+              multiple
+              data-ebook-lab-file-input=""
+              className="sr-only"
+              onChange={(event) => {
+                void handleLoadExternalFiles(event)
+              }}
+            />
+            <Button size="sm" variant="outline" onClick={() => fileInputRef.current?.click()}>
+              Nạp JSON ngoài git
+            </Button>
+            {externalBundle !== null ? (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setExternalBundle(null)
+                  setTranslationLang('vi')
+                  setActivePageId(null)
+                  setAnswers({})
+                }}
+              >
+                Về mẫu tích hợp ({externalBundle.label})
+              </Button>
+            ) : null}
           </ActionGroup>
           <ActionGroup>
             {LAB_ACCENTS.map((item) => (
