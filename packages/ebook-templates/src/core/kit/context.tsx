@@ -9,6 +9,7 @@ import type {
   EbookRenderMode,
   EbookTemplateKit,
   HangeulStrokeRow,
+  ResolvedOptionalCapabilities,
 } from './contract.ts'
 import { DefaultCueTable } from '../primitives/book-cue-table.tsx'
 import { renderInlineEmphasis, stripInlineEmphasis } from '../primitives/book-inline-text.tsx'
@@ -88,7 +89,7 @@ function DefaultIllustrationGallery({
   )
 }
 
-export const defaultOptionalCapabilities: Required<EbookOptionalCapabilities> = {
+export const defaultOptionalCapabilities: Required<Omit<EbookOptionalCapabilities, 'SpeakingDrill'>> = {
   WritingGridCell: ({ glyph, guide, trace }) => (
     <div
       data-trace={trace ? 'true' : undefined}
@@ -140,7 +141,7 @@ export const defaultOptionalCapabilities: Required<EbookOptionalCapabilities> = 
 
 export interface EbookRenderContextValue {
   kit: EbookTemplateKit
-  capabilities: Required<EbookOptionalCapabilities>
+  capabilities: ResolvedOptionalCapabilities
   strategies: EbookStrategies
   host: EbookRuntimeHost
   mode: EbookRenderMode
@@ -175,7 +176,7 @@ export function EbookRenderProvider({
   children: ReactNode
 }) {
   const effectiveKit = kit ?? fallbackReadingKit
-  const capabilities: Required<EbookOptionalCapabilities> = {
+  const capabilities: ResolvedOptionalCapabilities = {
     ...defaultOptionalCapabilities,
     ...(effectiveKit.optionalCapabilities ?? {}),
   }
@@ -206,7 +207,7 @@ export function useEbookRenderContext(): EbookRenderContextValue {
   return ctx
 }
 
-export function useKit(): EbookTemplateKit & { capabilities: Required<EbookOptionalCapabilities>; strategies: EbookStrategies } {
+export function useKit(): EbookTemplateKit & { capabilities: ResolvedOptionalCapabilities; strategies: EbookStrategies } {
   const ctx = useEbookRenderContext()
   return { ...ctx.kit, capabilities: ctx.capabilities, strategies: ctx.strategies }
 }

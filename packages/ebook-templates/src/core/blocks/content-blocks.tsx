@@ -1537,6 +1537,9 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
     }
 
     case 'speaking-drill':
+      if (capabilities.SpeakingDrill !== undefined) {
+        return <capabilities.SpeakingDrill block={block} mode={mode} />
+      }
       return <SpeakingDrillView block={block} />
 
     case 'artifact-card':

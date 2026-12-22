@@ -3,7 +3,7 @@ import { useMemo, type ReactNode } from 'react'
 import type { EbookRuntimeHost } from '../host/runtime-host.ts'
 import { useEbookRenderContext, useHost, useKit } from '../kit/context.tsx'
 import { useStudyGuide } from '../study-guide/index.ts'
-import type { EbookCoreKit, EbookOptionalCapabilities } from '../kit/contract.ts'
+import type { EbookCoreKit, ResolvedOptionalCapabilities } from '../kit/contract.ts'
 import { itemHintId, renderInlineEmphasis, stripInlineEmphasis } from '../primitives/index.ts'
 import {
   exerciseBlockItems,
@@ -191,7 +191,7 @@ export interface ExerciseSession {
   host: EbookRuntimeHost
   answerHost: EbookRuntimeHost
   coreKit: EbookCoreKit
-  capabilities: Required<EbookOptionalCapabilities>
+  capabilities: ResolvedOptionalCapabilities
   strategies: EbookStrategies
   mode: 'crafted' | 'reading' | 'sheet'
   domIdPrefix: string

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 
 import type { EbookRuntimeHost } from '../host/runtime-host.ts'
 import type {
+  EbookBlock,
   EbookBlockKind,
   EbookCueTableLayout,
   EbookExampleBoxVariant,
@@ -99,7 +100,14 @@ export interface EbookOptionalCapabilities {
     appearance?: string
   }) => ReactNode
   LabeledDiagramOverlay?: (props: { src: string | null; alt: string; appearance?: string; children: ReactNode }) => ReactNode
+  SpeakingDrill?: (props: {
+    block: Extract<EbookBlock, { kind: 'speaking-drill' }>
+    mode: EbookRenderMode
+  }) => ReactNode
 }
+
+export type ResolvedOptionalCapabilities = Required<Omit<EbookOptionalCapabilities, 'SpeakingDrill'>> &
+  Pick<EbookOptionalCapabilities, 'SpeakingDrill'>
 
 export interface EbookTemplateKit {
   readonly coreKit: EbookCoreKit
