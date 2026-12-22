@@ -2,13 +2,23 @@ import { useId, useState, type FormEvent } from 'react'
 import { useIntl } from 'react-intl'
 
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
 import { useT } from '@/shared/hooks/use-t'
+import {
+  ActionGroup,
+  ResponsiveOverlay,
+  ResponsiveOverlayBody,
+  ResponsiveOverlayClose,
+  ResponsiveOverlayContent,
+  ResponsiveOverlayDescription,
+  ResponsiveOverlayFooter,
+  ResponsiveOverlayHeader,
+  ResponsiveOverlayTitle,
+} from '@/shared/ui'
 
 import { checkPremiumGrant, PREMIUM_GRANT_MAX_DAYS, PREMIUM_REASON_MAX, premiumUntilAfterGrant, type PremiumGrantMode, type PremiumGrantProblem } from '../domain/premium-grant'
 
@@ -31,7 +41,7 @@ const MODES = ['days', 'lifetime'] as const satisfies readonly PremiumGrantMode[
 export function PremiumGrantDialog({ open, onOpenChange, premiumUntil, pending, onSubmit }: PremiumGrantDialogProps) {
   const t = useT()
   const { formatDate } = useIntl()
-  const ids = { days: useId(), reason: useId() }
+  const ids = { form: useId(), days: useId(), reason: useId() }
   const [now] = useState(() => new Date())
   const [mode, setMode] = useState<PremiumGrantMode>('days')
   const [days, setDays] = useState('30')
@@ -59,14 +69,14 @@ export function PremiumGrantDialog({ open, onOpenChange, premiumUntil, pending, 
   }
 
   return (
-    <Dialog open={open} onOpenChange={(next) => !pending && onOpenChange(next)}>
-      <DialogContent closeLabel={t('common.cancel')}>
-        <DialogHeader>
-          <DialogTitle>{t('admin.coins.grant.title')}</DialogTitle>
-          <DialogDescription>{t('admin.coins.grant.body')}</DialogDescription>
-        </DialogHeader>
-        <form onSubmit={submit} noValidate className="flex min-h-0 min-w-0 flex-col gap-6">
-          <DialogBody>
+    <ResponsiveOverlay open={open} onOpenChange={(next) => !pending && onOpenChange(next)}>
+      <ResponsiveOverlayContent closeLabel={t('common.cancel')}>
+        <ResponsiveOverlayHeader>
+          <ResponsiveOverlayTitle>{t('admin.coins.grant.title')}</ResponsiveOverlayTitle>
+          <ResponsiveOverlayDescription>{t('admin.coins.grant.body')}</ResponsiveOverlayDescription>
+        </ResponsiveOverlayHeader>
+        <ResponsiveOverlayBody>
+          <form id={ids.form} onSubmit={submit} noValidate className="flex min-w-0 flex-col gap-6">
             <FieldGroup>
               <FieldSet className="min-w-0 gap-3">
                 <FieldLegend>{t('admin.coins.grant.mode')}</FieldLegend>
@@ -98,16 +108,18 @@ export function PremiumGrantDialog({ open, onOpenChange, premiumUntil, pending, 
                 {reasonError === null ? <FieldDescription>{t('admin.coins.grant.reasonHint', { max: PREMIUM_REASON_MAX })}</FieldDescription> : <FieldError>{reasonError}</FieldError>}
               </Field>
             </FieldGroup>
-          </DialogBody>
-          <DialogFooter>
-            <DialogClose render={<Button type="button" variant="outline" disabled={pending} />}>{t('common.cancel')}</DialogClose>
-            <Button type="submit" disabled={pending}>
+          </form>
+        </ResponsiveOverlayBody>
+        <ResponsiveOverlayFooter>
+          <ActionGroup className="w-full sm:w-auto sm:justify-end">
+            <ResponsiveOverlayClose render={<Button type="button" variant="outline" disabled={pending} />}>{t('common.cancel')}</ResponsiveOverlayClose>
+            <Button type="submit" form={ids.form} disabled={pending}>
               {pending ? <Spinner data-icon="inline-start" /> : null}
               {t('admin.coins.grant.confirm')}
             </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+          </ActionGroup>
+        </ResponsiveOverlayFooter>
+      </ResponsiveOverlayContent>
+    </ResponsiveOverlay>
   )
 }

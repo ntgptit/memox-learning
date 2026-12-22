@@ -8,10 +8,9 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useT } from '@/shared/hooks/use-t'
 import { languageDisplayName } from '@/shared/lib/language-name'
-import { ActionGroup, adminPageVariants, AppLink } from '@/shared/ui'
+import { ActionGroup, AdminPageShell, AppLink, DataTable, SectionSurface, type DataTableColumn } from '@/shared/ui'
 
 import type {
   AdminEbookChapterRow,
@@ -56,16 +55,16 @@ export function AdminEbookDetailView({
 
   if (status === 'loading') {
     return (
-      <div className={adminPageVariants()}>
+      <AdminPageShell>
         <Skeleton className="h-24" />
         <Skeleton className="h-64" />
-      </div>
+      </AdminPageShell>
     )
   }
 
   if (status === 'error') {
     return (
-      <div className={adminPageVariants()}>
+      <AdminPageShell>
         <Alert variant="destructive">
           <AlertTitle>{t('ebooks.admin.title')}</AlertTitle>
           <AlertDescription>{t('ebooks.admin.loadError')}</AlertDescription>
@@ -73,28 +72,30 @@ export function AdminEbookDetailView({
             <Button size="sm" variant="outline" onClick={onRetry}>{t('ebooks.shelf.retry')}</Button>
           </AlertAction>
         </Alert>
-      </div>
+      </AdminPageShell>
     )
   }
 
   if (status === 'notFound' || data === null || data.book === null) {
     return (
-      <div className={adminPageVariants()}>
-        <Empty>
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <BookOpenIcon aria-hidden="true" />
-            </EmptyMedia>
-            <EmptyTitle>{t('ebooks.admin.notFoundTitle')}</EmptyTitle>
-            <EmptyDescription>{t('ebooks.admin.notFoundBody')}</EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent>
-            <AppLink to="/admin/ebooks" className={buttonVariants({ variant: 'default', size: 'default' })}>
-              {t('ebooks.admin.backToList')}
-            </AppLink>
-          </EmptyContent>
-        </Empty>
-      </div>
+      <AdminPageShell>
+        <SectionSurface surface="outlined" className="py-10">
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <BookOpenIcon aria-hidden="true" />
+              </EmptyMedia>
+              <EmptyTitle>{t('ebooks.admin.notFoundTitle')}</EmptyTitle>
+              <EmptyDescription>{t('ebooks.admin.notFoundBody')}</EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <AppLink to="/admin/ebooks" className={buttonVariants({ variant: 'default', size: 'default' })}>
+                {t('ebooks.admin.backToList')}
+              </AppLink>
+            </EmptyContent>
+          </Empty>
+        </SectionSurface>
+      </AdminPageShell>
     )
   }
 
@@ -112,8 +113,51 @@ export function AdminEbookDetailView({
     ? newLangId
     : (availableLangItems[0]?.value ?? '')
 
+  const revisionLabel = (chapter: AdminEbookChapterRow) =>
+    chapter.publishedRevisionNumber !== null
+      ? t('ebooks.admin.detail.publishedRev', { rev: chapter.publishedRevisionNumber })
+      : t('ebooks.admin.detail.unpublished')
+
+  const renderChapterActions = (chapter: AdminEbookChapterRow, end = false) => (
+    <ActionGroup className={end ? 'justify-end' : undefined}>
+      <Button type="button" size="sm" variant="outline" onClick={() => onEditChapter(chapter)}>
+        {t('ebooks.admin.edit')}
+      </Button>
+      <AppLink
+        to="/admin/ebooks/$ebookId/chapters/$chapterId"
+        params={{ ebookId: book.id, chapterId: chapter.id }}
+        className={buttonVariants({ variant: 'outline', size: 'sm' })}
+      >
+        <FileCodeIcon data-icon="inline-start" aria-hidden="true" />
+        {t('ebooks.admin.detail.openStudio')}
+      </AppLink>
+    </ActionGroup>
+  )
+
+  const chapterColumns: readonly DataTableColumn<AdminEbookChapterRow>[] = [
+    { id: 'number', header: t('ebooks.admin.detail.colNumber'), cell: (ch) => t('ebooks.detail.chapterNumber', { number: ch.chapterNumber }) },
+    {
+      id: 'title',
+      header: t('ebooks.admin.detail.colTitle'),
+      cell: (ch) => (
+        <AppLink
+          to="/admin/ebooks/$ebookId/chapters/$chapterId"
+          params={{ ebookId: book.id, chapterId: ch.id }}
+          data-free-name=""
+          className="type-item text-foreground underline-offset-4 hover:underline"
+        >
+          {ch.title}
+        </AppLink>
+      ),
+    },
+    { id: 'pages', header: t('ebooks.admin.detail.colPages'), cell: (ch) => ch.pageLabelRange || '—' },
+    { id: 'status', header: t('ebooks.admin.col.status'), cell: (ch) => <Badge variant={statusVariant(ch.status)}>{t(`ebooks.admin.status.${ch.status}`)}</Badge> },
+    { id: 'revision', header: t('ebooks.admin.detail.colRevision'), cell: revisionLabel },
+    { id: 'actions', header: t('ebooks.admin.col.actions'), align: 'end', cell: (ch) => renderChapterActions(ch, true) },
+  ]
+
   return (
-    <div className={adminPageVariants()}>
+    <AdminPageShell>
       <AppLink
         to="/admin/ebooks"
         className="inline-flex min-h-11 items-center gap-1 self-start type-label text-muted-foreground hover:text-foreground"
@@ -128,12 +172,13 @@ export function AdminEbookDetailView({
           <h1 data-free-name="" className="text-balance type-title text-foreground">{book.title}</h1>
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <Badge variant={statusVariant(book.status)}>{t(`ebooks.admin.status.${book.status}`)}</Badge>
-            <span className="type-meta text-muted-foreground">
-              {[book.level, book.templateKey, t(`ebooks.admin.access.${book.accessMode}`), langLabel(book.sourceLanguageId)]
-                .filter(Boolean)
-                .join(' · ')}
-            </span>
+            <span className="font-mono type-meta text-muted-foreground">{book.templateKey}</span>
           </div>
+          <p className="type-meta text-muted-foreground">
+            {[book.level, t(`ebooks.admin.access.${book.accessMode}`), langLabel(book.sourceLanguageId)]
+              .filter(Boolean)
+              .join('\u00A0· ')}
+          </p>
         </div>
         <ActionGroup>
           <Button type="button" variant="outline" onClick={onEditBook}>
@@ -151,7 +196,7 @@ export function AdminEbookDetailView({
         </ActionGroup>
       </header>
 
-      <section aria-labelledby="admin-ebook-translations" className="flex flex-col gap-4 rounded-2xl border border-border bg-surface-raised p-4 md:p-5">
+      <SectionSurface as="section" aria-labelledby="admin-ebook-translations" className="flex flex-col gap-4 p-4 md:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="admin-ebook-translations" className="type-heading text-foreground">
             {t('ebooks.admin.detail.translationsTitle')}
@@ -187,9 +232,9 @@ export function AdminEbookDetailView({
         {translations.length === 0 ? (
           <p className="type-meta text-muted-foreground">{t('ebooks.admin.detail.translationsEmpty')}</p>
         ) : (
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col divide-y divide-border rounded-2xl border border-border">
             {translations.map((row) => (
-              <li key={row.languageId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-3">
+              <li key={row.languageId} className="flex flex-wrap items-center justify-between gap-3 p-3">
                 <div className="flex items-center gap-2">
                   <span className="type-item text-foreground">{langLabel(row.languageId)}</span>
                   <Badge variant={statusVariant(row.status)}>{t(`ebooks.admin.status.${row.status}`)}</Badge>
@@ -218,116 +263,50 @@ export function AdminEbookDetailView({
             ))}
           </ul>
         )}
-      </section>
+      </SectionSurface>
 
       <section aria-labelledby="admin-ebook-chapters" className="flex flex-col gap-3">
         <h2 id="admin-ebook-chapters" className="type-heading text-foreground">
           {t('ebooks.admin.detail.chaptersTitle')}
         </h2>
         {chapters.length === 0 ? (
-          <Empty>
-            <EmptyHeader>
-              <EmptyTitle>{t('ebooks.admin.detail.chaptersTitle')}</EmptyTitle>
-              <EmptyDescription>{t('ebooks.admin.detail.chaptersEmpty')}</EmptyDescription>
-            </EmptyHeader>
-          </Empty>
+          <SectionSurface surface="outlined" className="py-8">
+            <Empty>
+              <EmptyHeader>
+                <EmptyTitle>{t('ebooks.admin.detail.chaptersTitle')}</EmptyTitle>
+                <EmptyDescription>{t('ebooks.admin.detail.chaptersEmpty')}</EmptyDescription>
+              </EmptyHeader>
+            </Empty>
+          </SectionSurface>
         ) : (
-          <>
-            <ul className="flex flex-col gap-3 md:hidden">
-              {chapters.map((chapter) => (
-                <li key={chapter.id} className="flex flex-col gap-3 rounded-2xl border border-border bg-surface-raised p-4">
-                  <div className="flex flex-col gap-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="secondary">{t('ebooks.detail.chapterNumber', { number: chapter.chapterNumber })}</Badge>
-                      <Badge variant={statusVariant(chapter.status)}>{t(`ebooks.admin.status.${chapter.status}`)}</Badge>
-                      {chapter.pageLabelRange !== '' ? (
-                        <span className="type-meta text-muted-foreground">{chapter.pageLabelRange}</span>
-                      ) : null}
-                    </div>
-                    <span data-free-name="" className="type-item text-foreground">{chapter.title}</span>
-                    <span className="type-meta text-muted-foreground">
-                      {chapter.publishedRevisionNumber !== null
-                        ? t('ebooks.admin.detail.publishedRev', { rev: chapter.publishedRevisionNumber })
-                        : t('ebooks.admin.detail.unpublished')}
-                    </span>
+          <DataTable
+            label={t('ebooks.admin.detail.chaptersTitle')}
+            columns={chapterColumns}
+            rows={chapters}
+            rowKey={(ch) => ch.id}
+            status="ready"
+            emptyLabel={t('ebooks.admin.detail.chaptersEmpty')}
+            errorLabel={t('ebooks.admin.loadError')}
+            onRetry={onRetry}
+            phoneRow={(chapter) => (
+              <div className="flex min-w-0 flex-col gap-6 p-4">
+                <div className="flex min-w-0 flex-col gap-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Badge variant="secondary">{t('ebooks.detail.chapterNumber', { number: chapter.chapterNumber })}</Badge>
+                    <Badge variant={statusVariant(chapter.status)}>{t(`ebooks.admin.status.${chapter.status}`)}</Badge>
+                    {chapter.pageLabelRange !== '' ? <span className="type-meta text-muted-foreground">{chapter.pageLabelRange}</span> : null}
                   </div>
-                  <ActionGroup>
-                    <Button type="button" size="sm" variant="outline" onClick={() => onEditChapter(chapter)}>
-                      {t('ebooks.admin.edit')}
-                    </Button>
-                    <AppLink
-                      to="/admin/ebooks/$ebookId/chapters/$chapterId"
-                      params={{ ebookId: book.id, chapterId: chapter.id }}
-                      className={buttonVariants({ variant: 'outline', size: 'sm' })}
-                    >
-                      <FileCodeIcon data-icon="inline-start" aria-hidden="true" />
-                      {t('ebooks.admin.detail.openStudio')}
-                    </AppLink>
-                  </ActionGroup>
-                </li>
-              ))}
-            </ul>
-
-            <div className="hidden overflow-x-auto scrollbar-none rounded-2xl border border-border bg-surface-raised md:block">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{t('ebooks.admin.detail.colNumber')}</TableHead>
-                    <TableHead>{t('ebooks.admin.detail.colTitle')}</TableHead>
-                    <TableHead>{t('ebooks.admin.detail.colPages')}</TableHead>
-                    <TableHead>{t('ebooks.admin.col.status')}</TableHead>
-                    <TableHead>{t('ebooks.admin.detail.colRevision')}</TableHead>
-                    <TableHead className="text-right">{t('ebooks.admin.col.actions')}</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {chapters.map((chapter) => (
-                    <TableRow key={chapter.id}>
-                      <TableCell>{t('ebooks.detail.chapterNumber', { number: chapter.chapterNumber })}</TableCell>
-                      <TableCell>
-                        <AppLink
-                          to="/admin/ebooks/$ebookId/chapters/$chapterId"
-                          params={{ ebookId: book.id, chapterId: chapter.id }}
-                          data-free-name=""
-                          className="type-item text-foreground underline-offset-4 hover:underline"
-                        >
-                          {chapter.title}
-                        </AppLink>
-                      </TableCell>
-                      <TableCell>{chapter.pageLabelRange || '—'}</TableCell>
-                      <TableCell>
-                        <Badge variant={statusVariant(chapter.status)}>{t(`ebooks.admin.status.${chapter.status}`)}</Badge>
-                      </TableCell>
-                      <TableCell>
-                        {chapter.publishedRevisionNumber !== null
-                          ? t('ebooks.admin.detail.publishedRev', { rev: chapter.publishedRevisionNumber })
-                          : t('ebooks.admin.detail.unpublished')}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <ActionGroup className="justify-end">
-                          <Button type="button" size="sm" variant="outline" onClick={() => onEditChapter(chapter)}>
-                            {t('ebooks.admin.edit')}
-                          </Button>
-                          <AppLink
-                            to="/admin/ebooks/$ebookId/chapters/$chapterId"
-                            params={{ ebookId: book.id, chapterId: chapter.id }}
-                            className={buttonVariants({ variant: 'outline', size: 'sm' })}
-                          >
-                            <FileCodeIcon data-icon="inline-start" aria-hidden="true" />
-                            {t('ebooks.admin.detail.openStudio')}
-                          </AppLink>
-                        </ActionGroup>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          </>
+                  <span data-free-name="" className="truncate type-item text-foreground">{chapter.title}</span>
+                  <span className="type-meta text-muted-foreground">{revisionLabel(chapter)}</span>
+                </div>
+                {renderChapterActions(chapter)}
+              </div>
+            )}
+          />
         )}
       </section>
 
       {dialog}
-    </div>
+    </AdminPageShell>
   )
 }

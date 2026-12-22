@@ -85,7 +85,7 @@ export function MatchGame({ block, matched, progress, onPair, onRight, onBusyCha
     const id = card.cardId
     if (paired.has(id)) {
       return (
-        <div aria-hidden="true" className="flex h-full min-h-14 items-center justify-center rounded-2xl border border-dashed border-field-edge/40 bg-surface-raised/45 px-4 py-3 text-center text-muted-foreground md:min-h-16">
+        <div aria-hidden="true" className="flex h-full min-h-16 min-w-0 items-center justify-center rounded-2xl border border-dashed border-field-edge/40 bg-surface-raised/45 px-3 py-3 text-center text-muted-foreground">
           <span lang={face.lang} className="truncate break-keep text-scaled-base">
             {face.text}
           </span>
@@ -97,7 +97,7 @@ export function MatchGame({ block, matched, progress, onPair, onRight, onBusyCha
     return (
       <div
         className={cn(
-          'flex h-full rounded-2xl motion-safe:transition-opacity',
+          'flex h-full min-w-0 rounded-2xl motion-safe:transition-opacity',
           !inFlash && !pressed && 'shadow-card-rest hover:shadow-card-hover motion-card-lift',
           fading.has(id) && 'opacity-0',
         )}
@@ -108,10 +108,10 @@ export function MatchGame({ block, matched, progress, onPair, onRight, onBusyCha
           pressed={pressed}
           onPressedChange={() => choose(side, id)}
           data-feedback={inFlash ? (flash.correct ? 'correct' : 'wrong') : undefined}
-          className={inFlash ? ANSWER_ANIMATION_CLASS[flash.correct ? 'correct' : 'wrong'] : undefined}
+          className={cn('h-full w-full min-w-0', inFlash && ANSWER_ANIMATION_CLASS[flash.correct ? 'correct' : 'wrong'])}
           title={face.text}
         >
-          <span lang={face.lang} dir={face.dir} style={side === 'word' ? wordStyle : meaningStyle} className="line-clamp-2 break-keep text-scaled-base">
+          <span lang={face.lang} dir={face.dir} style={side === 'word' ? wordStyle : meaningStyle} className="line-clamp-2 min-w-0 break-keep text-scaled-base">
             {face.text}
           </span>
         </Toggle>
@@ -125,7 +125,7 @@ export function MatchGame({ block, matched, progress, onPair, onRight, onBusyCha
         <h2 data-part="focusmain/h1" className="type-title">{t('study.match.title')}</h2>
         <p data-part="focusmain/meta" className="text-muted-foreground type-meta">{progress(paired.size)}</p>
       </div>
-      <div data-part="focusmain/match" className="grid w-full max-w-155 grid-cols-2 gap-3" role="group" aria-label={t('study.match.board')}>
+      <div data-part="focusmain/match" className="grid w-full max-w-155 grid-cols-2 items-stretch gap-3" role="group" aria-label={t('study.match.board')}>
         {rows.map((index) => (
           <div key={index} className="contents">
             {tile('word', words[index])}

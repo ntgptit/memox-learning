@@ -4,6 +4,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useT } from '@/shared/hooks/use-t'
+import { SectionSurface } from '@/shared/ui'
 
 export interface ImportLanguageOption {
   value: string
@@ -25,14 +26,17 @@ export interface ImportDeckStepProps {
   previewTotal: number
 }
 
-function LanguageSelect({ id, label, options, value, onChange, invalid }: { id: string; label: string; options: readonly ImportLanguageOption[]; value: string; onChange: (value: string) => void; invalid: boolean }) {
+function LanguageSelect({ id, label, shortLabel, options, value, onChange, invalid }: { id: string; label: string; shortLabel: string; options: readonly ImportLanguageOption[]; value: string; onChange: (value: string) => void; invalid: boolean }) {
   const t = useT()
   const items = [{ value: null, label: t('deck.form.languagePlaceholder') }, ...options]
   return (
     <Field data-invalid={invalid || undefined} className="min-w-0 flex-1">
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <FieldLabel htmlFor={id}>
+        <span className="large-type:max-sm:hidden">{label}</span>
+        <span className="hidden large-type:max-sm:inline">{shortLabel}</span>
+      </FieldLabel>
       <Select items={items} value={value === '' ? null : value} onValueChange={(next: string | null) => onChange(next ?? '')}>
-        <SelectTrigger id={id} className="w-full" aria-invalid={invalid || undefined}>
+        <SelectTrigger id={id} className="w-full" aria-label={label} aria-invalid={invalid || undefined}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -59,7 +63,7 @@ export function ImportDeckStep(props: ImportDeckStepProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="rounded-4xl border border-border bg-surface-raised p-5 shadow-card-rest md:p-8">
+      <SectionSurface className="p-5 md:p-8">
         <FieldGroup>
           <Field data-invalid={props.nameError === null ? undefined : true}>
             <FieldLabel htmlFor={nameId}>{t('import.deckName')}</FieldLabel>
@@ -76,14 +80,14 @@ export function ImportDeckStep(props: ImportDeckStepProps) {
           </Field>
           <div className="flex flex-col gap-2">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-              <LanguageSelect id={firstId} label={t('deck.form.firstLanguage')} options={props.languages} value={props.firstLanguageId} onChange={(id) => props.onLanguageChange('first', id)} invalid={props.languageError !== null && props.firstLanguageId === ''} />
-              <LanguageSelect id={secondId} label={t('deck.form.secondLanguage')} options={props.languages} value={props.secondLanguageId} onChange={(id) => props.onLanguageChange('second', id)} invalid={props.languageError !== null && props.secondLanguageId === ''} />
+              <LanguageSelect id={firstId} label={t('deck.form.firstLanguage')} shortLabel={t('card.editor.frontSide')} options={props.languages} value={props.firstLanguageId} onChange={(id) => props.onLanguageChange('first', id)} invalid={props.languageError !== null && props.firstLanguageId === ''} />
+              <LanguageSelect id={secondId} label={t('deck.form.secondLanguage')} shortLabel={t('card.editor.backSide')} options={props.languages} value={props.secondLanguageId} onChange={(id) => props.onLanguageChange('second', id)} invalid={props.languageError !== null && props.secondLanguageId === ''} />
             </div>
             {props.languageError === null ? null : <FieldError>{props.languageError}</FieldError>}
           </div>
         </FieldGroup>
-      </div>
-      <section aria-labelledby={previewId} className="flex flex-col gap-4 rounded-4xl border border-border bg-surface-raised p-5 shadow-card-rest md:p-6">
+      </SectionSurface>
+      <SectionSurface as="section" aria-labelledby={previewId} className="flex flex-col gap-4 p-5 md:p-6">
         <h2 id={previewId} className="type-item text-foreground">
           {t('import.preview.cards')}
         </h2>
@@ -96,7 +100,7 @@ export function ImportDeckStep(props: ImportDeckStepProps) {
           ))}
         </ul>
         {more > 0 ? <p className="type-meta text-muted-foreground">{t('import.preview.more', { count: more })}</p> : null}
-      </section>
+      </SectionSurface>
     </div>
   )
 }

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { AccountView, type AccountViewProps } from './account-view'
 
@@ -20,7 +21,12 @@ function setup(overrides: Partial<AccountViewProps> = {}) {
     signOut: <li>sign-out</li>,
     ...overrides,
   }
-  renderWithIntl(<AccountView {...props} />)
+  const { container } = renderWithIntl(
+    <div className="flex flex-col gap-6">
+      <AccountView {...props} />
+    </div>,
+  )
+  assertScreenContracts(container)
   return props
 }
 

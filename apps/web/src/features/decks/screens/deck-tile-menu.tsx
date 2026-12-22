@@ -1,7 +1,7 @@
 import type { Deck } from '@/features/catalogue'
 import type { LocalDatabase } from '@/infrastructure/powersync/use-local-database'
 
-import type { DeckNode } from '../domain/deck-list-model'
+import { isFolderNode, type DeckNode } from '../domain/deck-list-model'
 import type { DeckOperations } from '../hooks/use-deck-operations'
 import { DeckActionsMenu } from '../ui/deck-actions-menu'
 import { DeckMenuDialogs } from '../ui/deck-menu-dialogs'
@@ -27,6 +27,8 @@ export function DeckTileMenu({ database, deck, operations, copyTargets, language
         deckName={deck.name}
         pair={deck.pairLabel}
         illustrationKey={deck.illustrationKey}
+        cardCount={deck.cardCount}
+        isFolder={isFolderNode(deck)}
         newCount={deck.newCount}
         learningCount={deck.learningCount}
         playableCount={deck.playableCount}

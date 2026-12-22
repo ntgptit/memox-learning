@@ -47,7 +47,7 @@ describe('HomeExams', () => {
   it('renders strip mode as a multi-column elevated strip', async () => {
     const { container } = await renderWithRouter(<HomeExams part="sec-3/blk-2" head="sh" rows={examRows} strip />)
     const list = container.querySelector('ul')!
-    expect(list).toHaveClass('lg:grid', 'lg:grid-cols-3', 'lg:bg-surface-raised', 'lg:rounded-4xl')
+    expect(list).toHaveClass('lg:grid', 'lg:grid-cols-3', 'lg:bg-surface-raised', 'md:rounded-4xl')
   })
 })
 

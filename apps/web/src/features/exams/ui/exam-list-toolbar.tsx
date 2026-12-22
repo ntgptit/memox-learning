@@ -2,11 +2,12 @@ import { ArrowUpDownIcon, CheckIcon, ListFilterIcon, RotateCcwIcon, SearchIcon, 
 
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { Input } from '@/components/ui/input'
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group'
 import { TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
+import { ActionGroup, SectionSurface } from '@/shared/ui'
 
 import type { ExamKind, Skill } from '../domain/exam-model'
 import type { ExamListSort, ExamStatusFilter } from '../domain/exam-list-filter'
@@ -53,42 +54,18 @@ export interface ExamListToolbarProps {
 export function ExamListToolbar(props: ExamListToolbarProps) {
   const t = useT()
   return (
-    <div data-filter-bar="" className="flex flex-col gap-3 rounded-3xl border border-border bg-surface-raised p-4 shadow-popover-elevated md:p-5">
+    <SectionSurface surface="tray" data-filter-bar="" className="flex flex-col gap-3 p-4 md:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <TabsList aria-label={t('exam.list.kindTabs')} data-part="seg">
-          {KINDS.map((option, index) => (
-            <TabsTrigger key={option} value={option} data-part={`seg/${nth('a', index)}`}>
-              {t('exam.list.kindTab', { kind: t(KIND_LABEL[option]), count: props.kindCounts[option] })}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-        <div className="relative min-w-52 flex-1 sm:max-w-80">
-          <SearchIcon aria-hidden="true" className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            type="search"
-            value={props.query}
-            onChange={(event) => props.onQueryChange(event.target.value)}
-            placeholder={t('exam.list.searchPlaceholder')}
-            aria-label={t('exam.list.searchPlaceholder')}
-            className="pr-10 pl-10"
-          />
-          {props.query !== '' ? (
-            <Button
-              type="button"
-              variant="quiet"
-              size="icon-sm"
-              aria-label={t('exam.list.searchClear')}
-              onClick={() => props.onQueryChange('')}
-              className="absolute top-1/2 right-1.5 -translate-y-1/2"
-            >
-              <XIcon aria-hidden="true" className="size-4" />
-            </Button>
-          ) : null}
+        <div className="-my-1 max-w-full scrollbar-none overflow-x-auto py-1">
+          <TabsList aria-label={t('exam.list.kindTabs')} data-part="seg">
+            {KINDS.map((option, index) => (
+              <TabsTrigger key={option} value={option} data-part={`seg/${nth('a', index)}`}>
+                {t('exam.list.kindTab', { kind: t(KIND_LABEL[option]), count: props.kindCounts[option] })}
+              </TabsTrigger>
+            ))}
+          </TabsList>
         </div>
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-3">
-        <SkillFilter options={props.skillOptions} skill={props.skill} onSkillChange={props.onSkillChange} />
-        <div className="flex flex-wrap items-center gap-1">
+        <ActionGroup className="w-full sm:w-auto">
           <DropdownMenu>
             <DropdownMenuTrigger
               render={
@@ -134,8 +111,36 @@ export function ExamListToolbar(props: ExamListToolbarProps) {
               {t('exam.list.resetFilters')}
             </Button>
           ) : null}
-        </div>
+        </ActionGroup>
       </div>
-    </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-3">
+        <SkillFilter options={props.skillOptions} skill={props.skill} onSkillChange={props.onSkillChange} />
+        <InputGroup className="w-full basis-full sm:w-auto sm:min-w-56 sm:max-w-80 sm:flex-1 sm:basis-auto">
+          <InputGroupAddon align="inline-start">
+            <SearchIcon aria-hidden="true" className="size-4" />
+          </InputGroupAddon>
+          <InputGroupInput
+            type="search"
+            value={props.query}
+            onChange={(event) => props.onQueryChange(event.target.value)}
+            placeholder={t('exam.list.searchPlaceholder')}
+            aria-label={t('exam.list.searchPlaceholder')}
+          />
+          {props.query !== '' ? (
+            <InputGroupAddon align="inline-end">
+              <InputGroupButton
+                type="button"
+                variant="quiet"
+                size="icon-xs"
+                aria-label={t('exam.list.searchClear')}
+                onClick={() => props.onQueryChange('')}
+              >
+                <XIcon aria-hidden="true" className="size-4" />
+              </InputGroupButton>
+            </InputGroupAddon>
+          ) : null}
+        </InputGroup>
+      </div>
+    </SectionSurface>
   )
 }

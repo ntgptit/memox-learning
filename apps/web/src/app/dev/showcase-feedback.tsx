@@ -179,6 +179,12 @@ export function ShowcaseFeedback() {
             <Progress value={0} aria-label={SAMPLE.shortLabel} />
             <Progress value={45} aria-label={SAMPLE.shortLabel} />
             <Progress value={100} aria-label={SAMPLE.shortLabel} />
+            <Progress value={25} secondaryValue={75} aria-label="Đã thuộc 25%, đang học 75%">
+              <span className="w-full text-muted-foreground type-meta">Đã thuộc 25% · Đang học 75%</span>
+            </Progress>
+            <Progress value={0} secondaryValue={100} aria-label="Đã thuộc 0%, đang học 100%">
+              <span className="w-full text-muted-foreground type-meta">Đã thuộc 0% · Đang học 100%</span>
+            </Progress>
             <Separator />
           </div>
         </div>

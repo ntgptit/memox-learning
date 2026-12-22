@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { CuratedDeckDetail } from '../data/curated-decks-admin'
 
 import { CuratedDeckScreen } from './curated-deck-screen'
@@ -63,8 +64,9 @@ describe('CuratedDeckScreen (SCR-A-CURATED-DECK)', () => {
   it('shows the deck, its facts and cards, and sends a draft for review (ST-A-CURATED-DECK-LOADED, -DRAFT, ACT-A-CURATED-DECK-SUBMIT)', async () => {
     rpc.getCuratedDeck.mockResolvedValue(deck())
     rpc.setCuratedDeckStatus.mockResolvedValue(undefined)
-    await render()
+    const { container } = await render()
     expect(await screen.findByRole('heading', { name: 'Chào hỏi', level: 1 })).toBeInTheDocument()
+    assertScreenContracts(container)
     expect(screen.getByText('안녕하세요')).toBeInTheDocument()
     expect(await screen.findByText('Korean → Vietnamese')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Gửi duyệt' }))
@@ -103,6 +105,7 @@ describe('CuratedDeckScreen (SCR-A-CURATED-DECK)', () => {
     await render()
     await userEvent.click(await screen.findByRole('button', { name: 'Thêm thẻ' }))
     const dialog = screen.getByRole('dialog', { name: 'Thẻ mới' })
+    assertScreenContracts(dialog)
     const [first, second] = within(dialog).getAllByLabelText('Chữ')
     await userEvent.type(first as HTMLElement, '감사합니다')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Lưu' }))

@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { signInSchema } from '../domain/auth-forms'
 import { SignInView, type SignInViewProps } from './sign-in-view'
@@ -20,7 +21,8 @@ function Harness(props: Partial<Props>) {
 
 describe('SignInView (SCR-S-LOGIN)', () => {
   it('ST-S-LOGIN-DEFAULT: the title, e-mail and password, one primary button, links to forgot password and to sign up', async () => {
-    await renderWithRouter(<Harness next="/decks" />)
+    const { container } = await renderWithRouter(<Harness next="/decks" />)
+    assertScreenContracts(container)
     expect(screen.getByRole('heading', { level: 1, name: 'Đăng nhập' })).toBeInTheDocument()
     expect(screen.getByLabelText('Email')).toHaveAttribute('type', 'email')
     expect(screen.getByLabelText('Mật khẩu')).toHaveAttribute('autocomplete', 'current-password')

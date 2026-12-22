@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { VocabularyDialog, type VocabularyDialogProps } from './authoring-vocabulary-dialog'
 
@@ -20,6 +21,7 @@ describe('VocabularyDialog (SCR-A-EXAM-VOCABULARY)', () => {
     const onSave = vi.fn()
     renderWithIntl(<VocabularyDialog {...props({ onSave })} />)
     const dialog = await screen.findByRole('dialog', { name: 'Bộ từ vựng của đề' })
+    assertScreenContracts(document.body)
     await userEvent.click(within(dialog).getByRole('combobox', { name: 'Bộ thẻ mẫu' }))
     await userEvent.click(await screen.findByRole('option', { name: 'Từ vựng Nghe (120 thẻ)' }))
     await userEvent.click(within(dialog).getByRole('button', { name: 'Lưu' }))

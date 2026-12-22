@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { useT } from '@/shared/hooks/use-t'
-import { ActionGroup } from '@/shared/ui'
+import { ActionGroup, SectionSurface, sectionSurfaceClassName } from '@/shared/ui'
 
 import type { ImportStep } from '../screens/import-model'
 import { ImportColumnOptions, ImportColumnsStep, type ImportColumnOptionsProps, type ImportColumnsStepProps } from './import-columns-step'
@@ -36,7 +36,7 @@ function Stepper({ step }: { step: ImportStep }) {
   const t = useT()
   const current = IMPORT_STEPS.indexOf(step)
   return (
-    <ol data-part="wiz" aria-label={t('import.wizard.label')} className="flex items-center gap-3 rounded-3xl border border-border bg-surface-raised px-5 py-3.5 shadow-card-rest">
+    <ol data-slot="section-surface" data-surface="raised" data-part="wiz" aria-label={t('import.wizard.label')} className={sectionSurfaceClassName({ radius: 'lg', density: 'flush', className: 'flex items-center gap-3 px-5 py-3.5' })}>
       {IMPORT_STEPS.map((item, index) => {
         const state = index < current ? 'done' : index === current ? 'current' : 'next'
         return (
@@ -74,7 +74,7 @@ export function ImportView(props: ImportViewProps) {
   const { step } = props
   const frame = (children: ReactNode) => (
     <div className="flex flex-1 flex-col bg-surface-tint pb-10 md:pb-16">
-      <div className="mx-auto flex w-full max-w-260 flex-col gap-6 px-4 pt-5 md:gap-8 md:px-6 md:pt-8">
+      <div className="@container mx-auto flex w-full max-w-260 min-w-0 flex-col gap-6 px-4 pt-5 md:gap-8 md:px-6 md:pt-8">
         <h1 data-part="h1" className="type-heading text-foreground max-md:sr-only md:type-title">{t('import.title')}</h1>
         {children}
       </div>
@@ -83,13 +83,13 @@ export function ImportView(props: ImportViewProps) {
 
   if (props.status === 'loading')
     return frame(
-      <div aria-busy="true" className="flex flex-col gap-4 rounded-4xl border border-border bg-surface-raised p-6 shadow-card-rest">
+      <SectionSurface aria-busy="true" className="flex flex-col gap-4 p-6">
         <p role="status" aria-busy="true" aria-label={t('common.loading')} className="sr-only type-meta">
           {t('common.loading')}
         </p>
         <Skeleton className="h-11 w-72 max-w-full" />
         <Skeleton className="h-60 w-full" />
-      </div>,
+      </SectionSurface>,
     )
   if (props.status === 'error') return frame(<Notice tone="destructive">{t('import.loadFailed')}</Notice>)
   if (props.status === 'noLanguages') return frame(<Notice>{t('deck.create.noLanguages')}</Notice>)
@@ -100,22 +100,22 @@ export function ImportView(props: ImportViewProps) {
   return frame(
     <>
       <Stepper step={step} />
-      <div data-part="ftwo" className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
-        <div className="flex min-w-0 flex-col gap-6 lg:flex-1">
+      <div data-part="ftwo" className="flex min-w-0 flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
+        <div className="@container flex min-w-0 flex-col gap-6 lg:flex-1">
           {main}
           {step === 'data' ? null : message}
         </div>
-        <div data-part="ftwo/fstack" className="flex flex-col gap-4 rounded-4xl border border-border bg-surface-raised p-5 shadow-card-rest md:p-6 lg:w-95 lg:shrink-0">
+        <SectionSurface data-part="ftwo/fstack" className="@container flex min-w-0 flex-col gap-4 p-5 md:p-6 lg:w-95 lg:shrink-0">
           {step === 'columns' ? <ImportColumnOptions {...props.columns} /> : null}
           {props.summary === null || step === 'data' ? null : <p className="type-body text-pretty text-foreground">{props.summary}</p>}
           <div data-part="ftwo/fstack/tip" className="flex items-start gap-3">
             <InfoIcon aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
             <p className="type-meta text-pretty text-muted-foreground">{t('import.intro')}</p>
           </div>
-        </div>
+        </SectionSurface>
       </div>
-      <div data-part="actbar" className="flex flex-col gap-3 rounded-3xl border border-border bg-surface-raised px-5 py-4 shadow-card-rest md:flex-row md:items-center md:justify-end md:px-6">
-        <ActionGroup className="w-full justify-between md:w-auto md:justify-end">
+      <SectionSurface data-part="actbar" radius="lg" className="flex flex-col gap-3 px-4 py-4 md:flex-row md:items-center md:justify-end md:px-6">
+        <ActionGroup className="w-full flex-wrap justify-between md:w-auto md:justify-end">
           {step === 'data' ? null : (
             <Button data-part="actbar/btn" type="button" variant="outline" size="lg" onClick={props.onPrevious} disabled={props.importing}>
               {t('import.wizard.previous')}
@@ -133,7 +133,7 @@ export function ImportView(props: ImportViewProps) {
             </Button>
           )}
         </ActionGroup>
-      </div>
+      </SectionSurface>
     </>,
   )
 }

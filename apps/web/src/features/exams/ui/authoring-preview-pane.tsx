@@ -2,6 +2,7 @@ import { EyeIcon } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
 import { useT } from '@/shared/hooks/use-t'
+import { SectionSurface } from '@/shared/ui'
 
 import type { GroupPreview } from './authoring-group-panel'
 import { ExamText } from './exam-text'
@@ -23,7 +24,7 @@ export function AuthoringPreviewPane({ preview, mediaUrls, label }: AuthoringPre
   const imageUrl = group.media?.kind === 'image' ? mediaUrls[group.media.id] : undefined
 
   return (
-    <div className="flex min-w-0 flex-col gap-4 rounded-3xl border border-border bg-surface-raised p-4 shadow-card-rest">
+    <SectionSurface slot="workbench-preview-surface" radius="lg" density="compact" className="flex flex-col gap-6 p-4">
       <div className="flex items-start justify-between gap-2 border-b border-border pb-3">
         <div className="flex min-w-0 flex-col gap-0.5">
           <h2 className="flex items-center gap-1.5 type-label text-foreground">
@@ -35,9 +36,9 @@ export function AuthoringPreviewPane({ preview, mediaUrls, label }: AuthoringPre
         <Badge variant="outline" className="shrink-0">{label}</Badge>
       </div>
 
-      <div lang="ko" className="flex min-w-0 flex-col gap-4">
+      <div lang="ko" className="flex min-w-0 flex-col gap-3">
         {group.instruction !== '' ? (
-          <p className="type-label break-keep text-foreground">
+          <p className="text-balance type-label break-keep text-foreground">
             <ExamText text={group.instruction} />
           </p>
         ) : null}
@@ -91,6 +92,6 @@ export function AuthoringPreviewPane({ preview, mediaUrls, label }: AuthoringPre
           })}
         </ol>
       </div>
-    </div>
+    </SectionSurface>
   )
 }

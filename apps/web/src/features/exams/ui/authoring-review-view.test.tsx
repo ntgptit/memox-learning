@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { QuestionStep } from '../domain/exam-model'
 
 import { useCheckLines } from './use-check-lines'
@@ -42,8 +43,9 @@ function props(overrides: Partial<AuthoringReviewViewProps> = {}): AuthoringRevi
 
 describe('AuthoringReviewView (S51, SCR-C-TEACH-EXAM-REVIEW)', () => {
   it('shows the question with its answer and explanation, and the check (ST-C-TEACH-EXAM-REVIEW-LOADED)', async () => {
-    await renderWithRouter(<AuthoringReviewView {...props()} />)
+    const { container } = await renderWithRouter(<AuthoringReviewView {...props()} />)
     expect(await screen.findByRole('radio', { name: /나.*Đáp án đúng/ })).toBeInTheDocument()
+    assertScreenContracts(container)
     expect(screen.getByText('Câu thứ ba nói về thời tiết.')).toBeInTheDocument()
     expect(screen.getByText('Câu 52, 66: chưa có đáp án')).toBeInTheDocument()
     const levels = screen.getAllByRole('heading').map((heading) => heading.tagName)

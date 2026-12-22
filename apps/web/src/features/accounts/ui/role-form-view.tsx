@@ -11,7 +11,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
 import type { MessageId } from '@/l10n/messages'
 import { useT } from '@/shared/hooks/use-t'
-import { ActionGroup, adminPageVariants, AppLink } from '@/shared/ui'
+import { ActionGroup, AdminPageShell, AppLink, SectionSurface } from '@/shared/ui'
 
 import type { PermissionGroup } from '../domain/role-cover'
 import { validateRoleDraft, type RoleDraft, type RoleDraftErrors } from '../domain/role-form'
@@ -127,7 +127,9 @@ function RoleForm({ mode, system, initial, groups, pending, failure, onEdit, onS
                   <Field key={permission} orientation="horizontal" data-disabled={pending || undefined}>
                     <Checkbox id={id} checked={draft.permissions.includes(permission)} disabled={pending} onCheckedChange={(checked) => toggle(permission, checked === true)} />
                     <FieldContent>
-                      <FieldLabel htmlFor={id}>{t(`admin.roles.permission.${permission}`)}</FieldLabel>
+                      <FieldLabel htmlFor={id} data-size="row" className="text-balance">
+                        {t(`admin.roles.permission.${permission}`)}
+                      </FieldLabel>
                     </FieldContent>
                   </Field>
                 )
@@ -158,7 +160,7 @@ export function RoleFormView(props: RoleFormViewProps) {
   const t = useT()
   const { mode, status, block, roleName } = props
   return (
-    <div className={adminPageVariants({ kind: 'detail', measure: 'form' })}>
+    <AdminPageShell kind="detail" measure="form">
       <BackLink />
       <header data-part="ph" className="flex min-w-0 flex-col gap-1">
         <h1 data-free-name="" className="text-balance break-words type-title text-foreground md:max-lg:type-heading">
@@ -185,8 +187,10 @@ export function RoleFormView(props: RoleFormViewProps) {
           <AlertTitle>{t(BLOCK_LABEL[block])}</AlertTitle>
         </Alert>
       ) : (
-        <RoleForm {...props} />
+        <SectionSurface>
+          <RoleForm {...props} />
+        </SectionSurface>
       )}
-    </div>
+    </AdminPageShell>
   )
 }

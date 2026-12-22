@@ -75,7 +75,7 @@ export function MediaField({ id, label, kind, space, value, onChange, dropTarget
       ) : dropTarget ? (
         <div
           data-image-box=""
-          className={cn('flex min-h-13 flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-2xl border border-dashed border-field-edge px-2 py-1', dragging && 'border-primary bg-accent')}
+          className={cn('flex min-h-11 flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-2xl border border-dashed border-field-edge px-2 py-1', dragging && 'border-primary bg-accent')}
           title={t('admin.exams.author.question.dropImage')}
           onDragOver={(event) => {
             event.preventDefault()

@@ -1,12 +1,21 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from '@/components/ui/input-group'
 import { daysToMs, msToDays, SRS_LEARNING_POSITIONS, validateIntervals, type IntervalIssue, type SrsLearningPosition } from '@/features/srs'
 import type { MessageId } from '@/l10n/messages'
 import { useT } from '@/shared/hooks/use-t'
+import {
+  ActionGroup,
+  ResponsiveOverlay,
+  ResponsiveOverlayBody,
+  ResponsiveOverlayContent,
+  ResponsiveOverlayDescription,
+  ResponsiveOverlayFooter,
+  ResponsiveOverlayHeader,
+  ResponsiveOverlayTitle,
+} from '@/shared/ui'
 
 type Intervals = Readonly<Record<SrsLearningPosition, number>>
 
@@ -34,11 +43,16 @@ export interface SrsIntervalsDialogProps {
 }
 
 export function SrsIntervalsDialog({ open, onOpenChange, intervals, onSave }: SrsIntervalsDialogProps) {
-  return <Dialog open={open} onOpenChange={onOpenChange}>{open ? <IntervalsForm intervals={intervals} onOpenChange={onOpenChange} onSave={onSave} /> : null}</Dialog>
+  return (
+    <ResponsiveOverlay open={open} onOpenChange={onOpenChange}>
+      {open ? <IntervalsForm intervals={intervals} onOpenChange={onOpenChange} onSave={onSave} /> : null}
+    </ResponsiveOverlay>
+  )
 }
 
 function IntervalsForm({ intervals, onOpenChange, onSave }: Omit<SrsIntervalsDialogProps, 'open'>) {
   const t = useT()
+  const formId = useId()
   const [days, setDays] = useState(() => daysOf(intervals))
   const [checked, setChecked] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -59,21 +73,21 @@ function IntervalsForm({ intervals, onOpenChange, onSave }: Omit<SrsIntervalsDia
   }
 
   return (
-    <DialogContent>
-      <DialogHeader>
-        <DialogTitle>{t('settings.srs.intervals')}</DialogTitle>
-        <DialogDescription>{t('settings.srs.intervalsHint')}</DialogDescription>
-      </DialogHeader>
-      <form
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault()
-          void submit()
-        }}
-        className="flex min-h-0 flex-col gap-6"
-      >
-        <DialogBody>
-          <FieldGroup className="grid grid-cols-1 sm:grid-cols-2">
+    <ResponsiveOverlayContent closeLabel={t('common.close')}>
+      <ResponsiveOverlayHeader>
+        <ResponsiveOverlayTitle>{t('settings.srs.intervals')}</ResponsiveOverlayTitle>
+        <ResponsiveOverlayDescription>{t('settings.srs.intervalsHint')}</ResponsiveOverlayDescription>
+      </ResponsiveOverlayHeader>
+      <ResponsiveOverlayBody>
+        <form
+          id={formId}
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault()
+            void submit()
+          }}
+        >
+          <FieldGroup className="grid grid-cols-2 gap-6 large-type:max-sm:grid-cols-1">
             {SRS_LEARNING_POSITIONS.map((position) => {
               const issue = issues[position]
               const id = `srs-interval-${position}`
@@ -98,16 +112,18 @@ function IntervalsForm({ intervals, onOpenChange, onSave }: Omit<SrsIntervalsDia
               )
             })}
           </FieldGroup>
-        </DialogBody>
-        <DialogFooter>
+        </form>
+      </ResponsiveOverlayBody>
+      <ResponsiveOverlayFooter>
+        <ActionGroup className="sm:justify-end">
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
             {t('common.cancel')}
           </Button>
-          <Button type="submit" disabled={saving}>
+          <Button type="submit" form={formId} disabled={saving}>
             {t('settings.srs.done')}
           </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
+        </ActionGroup>
+      </ResponsiveOverlayFooter>
+    </ResponsiveOverlayContent>
   )
 }

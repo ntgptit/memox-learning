@@ -6,7 +6,7 @@ import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { useT } from '@/shared/hooks/use-t'
-import { FileField } from '@/shared/ui'
+import { FileField, SectionSurface } from '@/shared/ui'
 
 export type ImportSource = 'file' | 'paste'
 
@@ -37,9 +37,9 @@ export function ImportDataStep({ source, onSourceChange, fileName, reading, file
   }
 
   return (
-    <div className="rounded-4xl border border-border bg-surface-raised p-5 shadow-card-rest md:p-8">
+    <SectionSurface className="p-4 md:p-8">
       <Tabs value={source} onValueChange={(next: ImportSource) => onSourceChange(next)} className="gap-6">
-        <TabsList aria-label={t('import.source.label')} className="w-full sm:w-fit">
+        <TabsList aria-label={t('import.source.label')} className="grid w-full grid-cols-2 sm:w-fit">
           <TabsTrigger value="file">{t('import.source.file')}</TabsTrigger>
           <TabsTrigger value="paste">{t('import.source.paste')}</TabsTrigger>
         </TabsList>
@@ -53,13 +53,13 @@ export function ImportDataStep({ source, onSourceChange, fileName, reading, file
             }}
             onDragLeave={() => setDragging(false)}
             onDrop={drop}
-            className="flex flex-col items-center gap-4 rounded-box border-2 border-dashed border-field-edge bg-surface-tint/60 px-6 py-10 text-center motion-safe:transition motion-safe:duration-150 motion-safe:ease-out hover:border-primary/60 data-dragging:border-primary data-dragging:bg-accent/40"
+            className="flex flex-col items-center gap-4 rounded-box border-2 border-dashed border-field-edge bg-surface-tint/60 px-4 py-8 text-center motion-safe:transition motion-safe:duration-150 motion-safe:ease-out hover:border-primary/60 data-dragging:border-primary data-dragging:bg-accent/40 md:px-6 md:py-10"
           >
             <span aria-hidden="true" className="flex size-14 items-center justify-center rounded-2xl bg-pillar-vocab text-pillar-vocab-foreground">
               <FileUpIcon className="size-7" />
             </span>
             <div className="flex flex-col gap-1">
-              <p className="type-item text-balance text-foreground">{dragging ? t('import.drop.release') : fileName === null ? t('import.drop.title') : fileName}</p>
+              <p className="type-body text-balance text-foreground">{dragging ? t('import.drop.release') : fileName === null ? t('import.drop.title') : fileName}</p>
               <p id={hintId} className="type-meta text-pretty text-muted-foreground">
                 {fileName === null ? t('import.fileHint') : t('import.drop.replace')}
               </p>
@@ -80,6 +80,6 @@ export function ImportDataStep({ source, onSourceChange, fileName, reading, file
           </Field>
         </TabsContent>
       </Tabs>
-    </div>
+    </SectionSurface>
   )
 }

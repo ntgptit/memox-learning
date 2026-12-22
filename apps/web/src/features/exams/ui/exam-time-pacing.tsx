@@ -4,14 +4,15 @@ import { motion, useReducedMotion } from 'motion/react'
 import { Badge } from '@/components/ui/badge'
 import type { MessageId } from '@/l10n/messages'
 import { useT } from '@/shared/hooks/use-t'
+import { glueLastWord } from '@/shared/lib/glue-last-word'
 import { cn } from '@/shared/lib/utils'
-import { AppLink } from '@/shared/ui'
+import { AppLink, SectionSurface } from '@/shared/ui'
 
 import type { ResultQuestion } from '../domain/exam-model'
 import { analyzeTimePacing, type OutcomeFilter, type PacingQuadrant, type SectionBudgets } from '../domain/result-summary'
 import type { ExamLink } from '../hooks/use-exam-routes'
 
-import { EXAM_BENTO_CARD, ExamGroupHeading } from './exam-blocks'
+import { ExamGroupHeading } from './exam-blocks'
 import { shareStyle } from './exam-ui'
 import { SKILL_LABEL } from './use-exam-text'
 
@@ -53,7 +54,7 @@ export function ExamTimePacing({ questions, sectionBudgets, review }: ExamTimePa
   const total = questions.length
 
   return (
-    <section aria-labelledby="exam-result-pacing" data-part="pacing" className={cn(EXAM_BENTO_CARD, '@container flex h-full flex-col gap-4')}>
+    <SectionSurface as="section" slot="result-pacing-card" aria-labelledby="exam-result-pacing" data-part="pacing" className="@container flex h-full flex-col gap-4 p-5 md:p-6">
       <ExamGroupHeading id="exam-result-pacing" title={t('exam.pacing.title')} hint={headline} />
       <div aria-hidden="true" className="flex h-3 w-full overflow-hidden rounded-full bg-rail">
         {BUCKETS.map((bucket) => {
@@ -74,7 +75,7 @@ export function ExamTimePacing({ questions, sectionBudgets, review }: ExamTimePa
       <ul className="grid grid-cols-1 gap-2 @xs:grid-cols-2">
         {BUCKETS.filter((bucket) => bucket.id !== 'unanswered' || pacing.counts.unanswered > 0).map((bucket) => (
           <li key={bucket.id} className={cn('flex items-center justify-between gap-2 rounded-2xl px-3 py-2', bucket.pillClass)}>
-            <span className="type-meta">{t(bucket.label)}</span>
+            <span className="type-meta">{glueLastWord(t(bucket.label))}</span>
             <span className="type-item tabular-nums">{pacing.counts[bucket.id]}</span>
           </li>
         ))}
@@ -105,6 +106,6 @@ export function ExamTimePacing({ questions, sectionBudgets, review }: ExamTimePa
           </ul>
         </div>
       )}
-    </section>
+    </SectionSurface>
   )
 }

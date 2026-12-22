@@ -9,14 +9,14 @@ import { ActionGroup, AppLink, ObjectCompact, StoryBook } from '@/shared/ui'
 
 import type { StoryShelfItem } from '../screens/stories-model'
 
-import { STAGE_PILL, StoryStage } from './story-stage'
+import { STAGE_PILL } from './story-stage'
 
 export function StoriesHero({ story, header }: { story: StoryShelfItem & { reading: NonNullable<StoryShelfItem['reading']> }; header?: ReactNode }) {
   const t = useT()
   const { reading } = story
   const book = <StoryBook title={story.title} titleLang={story.titleLang} level={story.level} image={story.image} illustration={{ key: story.illustrationKey, seed: story.id }} size="l" />
   return (
-    <StoryStage part="band" labelledBy="stories-hero-title">
+    <section aria-labelledby="stories-hero-title">
       {header}
       <div data-part="band/shero" className={cn('flex flex-col gap-4 px-4 pb-5 md:flex-row md:items-center md:gap-10 md:px-10 md:pt-8 md:pb-10 lg:gap-12', header === undefined ? 'pt-5' : 'pt-3')}>
         <AppLink to="/stories/$storyId" params={{ storyId: story.id }} data-part="band/shero/bkw" tabIndex={-1} aria-hidden="true" className="hidden shrink-0 rounded-2xl md:block">
@@ -43,22 +43,22 @@ export function StoriesHero({ story, header }: { story: StoryShelfItem & { readi
           <p data-part="band/shero/meta-2" aria-hidden="true" className="mt-1.5 text-muted-foreground type-meta md:mt-2">
             {t('story.continue.read', { percent: reading.percent })}
           </p>
-          <ActionGroup data-part="band/shero/cl" className="mt-4 md:mt-6">
+          <ActionGroup data-part="band/shero/cl" className="mt-4 w-full min-w-0 gap-3 md:mt-6 md:w-auto">
             <AppLink
               data-part="band/shero/cl/btn"
               to="/stories/$storyId/chapters/$chapterId"
               params={{ storyId: story.id, chapterId: reading.chapterId }}
-              className={buttonVariants({ size: 'lg' })}
+              className={buttonVariants({ size: 'lg', className: 'grow md:grow-0' })}
             >
               {t('story.detail.continue', { number: reading.chapterNumber })}
               <ChevronRightIcon data-icon="inline-end" aria-hidden="true" />
             </AppLink>
-            <AppLink data-part="band/shero/cl/btn-2" to="/stories/$storyId" params={{ storyId: story.id }} className={buttonVariants({ variant: 'outline', className: 'max-md:hidden' })}>
+            <AppLink data-part="band/shero/cl/btn-2" to="/stories/$storyId" params={{ storyId: story.id }} className={buttonVariants({ variant: 'outline', size: 'lg', className: 'max-md:hidden' })}>
               {t('story.continue.storyPage')}
             </AppLink>
           </ActionGroup>
         </div>
       </div>
-    </StoryStage>
+    </section>
   )
 }

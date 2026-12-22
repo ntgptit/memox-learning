@@ -3,12 +3,18 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { AppearanceView, type AppearanceViewProps } from './appearance-view'
 
 function setup(overrides: Partial<AppearanceViewProps> = {}) {
   const props: AppearanceViewProps = { theme: 'light', textSize: 'md', locale: 'vi', dueToday: 14, onTheme: vi.fn(), onTextSize: vi.fn(), onLocale: vi.fn(), ...overrides }
-  renderWithIntl(<AppearanceView {...props} />)
+  const { container } = renderWithIntl(
+    <div className="flex flex-col gap-6">
+      <AppearanceView {...props} />
+    </div>,
+  )
+  assertScreenContracts(container)
   return props
 }
 

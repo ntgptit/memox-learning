@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { resetToasts, useToasts } from '@/shared/hooks/use-toast'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { AdminAudioManagerData } from '../domain/ebook-admin-models'
 
 import { AdminEbookAudioScreen } from './admin-ebook-audio-screen'
@@ -111,8 +112,9 @@ describe('AdminEbookAudioScreen', () => {
       .mockResolvedValueOnce(makeAudioData('pending'))
       .mockResolvedValueOnce(makeAudioData('published'))
 
-    renderWithRouter(<AdminEbookAudioScreen ebookId="eb-1" />)
+    const { container } = await renderWithRouter(<AdminEbookAudioScreen ebookId="eb-1" />)
     await screen.findAllByText('cd1-track-05')
+    assertScreenContracts(container)
     expect(screen.getAllByText('Đang chờ MP3').length).toBeGreaterThan(0)
 
     const fileInputs = screen.getAllByLabelText('Gắn MP3 cd1-track-05')
@@ -143,7 +145,7 @@ describe('AdminEbookAudioScreen', () => {
       .mockResolvedValueOnce(makeAudioData('published'))
       .mockResolvedValueOnce(makeAudioData('pending'))
 
-    renderWithRouter(<AdminEbookAudioScreen ebookId="eb-1" />)
+    await renderWithRouter(<AdminEbookAudioScreen ebookId="eb-1" />)
     await screen.findAllByText('Đã gắn MP3')
 
     const detachButtons = screen.getAllByRole('button', { name: 'Gỡ MP3' })
@@ -188,7 +190,7 @@ describe('AdminEbookAudioScreen', () => {
       .mockResolvedValueOnce('media-audio-5')
       .mockRejectedValueOnce(new Error('network error'))
 
-    renderWithRouter(
+    await renderWithRouter(
       <>
         <AdminEbookAudioScreen ebookId="eb-1" />
         <ToastProbe />

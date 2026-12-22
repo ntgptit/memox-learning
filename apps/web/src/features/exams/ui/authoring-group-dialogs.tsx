@@ -63,7 +63,12 @@ function GroupForm({ editing, skill, space, busy, onClose, onSave }: GroupDialog
           />
           <FieldSet className="min-w-0">
             <FieldLegend>{t('admin.exams.author.group.columns')}</FieldLegend>
-            <ToggleGroup aria-label={t('admin.exams.author.group.columns')} value={[String(draft.optionColumns)]} onValueChange={(value: string[]) => value[0] !== undefined && set({ optionColumns: Number(value[0]) as GroupDraft['optionColumns'] })}>
+            <ToggleGroup
+              aria-label={t('admin.exams.author.group.columns')}
+              value={[String(draft.optionColumns)]}
+              onValueChange={(value: string[]) => value[0] !== undefined && set({ optionColumns: Number(value[0]) as GroupDraft['optionColumns'] })}
+              className="grid w-full max-w-56 grid-cols-3"
+            >
               {['1', '2', '4'].map((columns) => (
                 <ToggleGroupItem key={columns} value={columns}>
                   {columns}

@@ -4,6 +4,7 @@ import { useIntl } from 'react-intl'
 import type { MessageId } from '@/l10n/messages'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
+import { sectionSurfaceClassName } from '@/shared/ui'
 
 import type { DashboardStats } from '../data/dashboard-reader'
 import type { DashboardKpi, DeltaDirection } from '../domain/dashboard-metrics'
@@ -65,7 +66,7 @@ export function DashboardKpiGrid({ kpis, stats }: { kpis: readonly DashboardKpi[
                 ? null
                 : t('admin.dash.kpi.prev7d', { count: formatNumber(kpi.previous) })
           return (
-            <li key={kpi.id} className="flex h-full min-w-0 flex-col justify-between gap-2 rounded-2xl border border-border bg-surface-raised p-4 shadow-card-rest">
+            <li key={kpi.id} data-slot="section-surface" data-surface="raised" className={sectionSurfaceClassName({ density: 'compact', radius: 'lg', className: 'flex h-full min-w-0 flex-col justify-between gap-2' })}>
               <div className="flex items-start justify-between gap-2">
                 <span className="text-pretty type-meta text-muted-foreground">{t(KPI_LABEL[kpi.id])}</span>
                 <DeltaPill kpi={kpi} />

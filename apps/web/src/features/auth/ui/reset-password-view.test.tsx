@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { resetPasswordSchema } from '../domain/auth-forms'
 import { ResetPasswordView, type ResetPasswordViewProps } from './reset-password-view'
@@ -30,7 +31,8 @@ describe('ResetPasswordView (SCR-S-RESET)', () => {
   })
 
   it('ST-S-RESET-DEFAULT: the new password with its hint and the confirmation', async () => {
-    await renderWithRouter(<Harness />)
+    const { container } = await renderWithRouter(<Harness />)
+    assertScreenContracts(container)
     expect(screen.getByLabelText('Mật khẩu mới')).toHaveAccessibleDescription('Ít nhất 8 ký tự.')
     expect(screen.getByLabelText('Nhập lại mật khẩu')).toHaveAttribute('autocomplete', 'new-password')
   })

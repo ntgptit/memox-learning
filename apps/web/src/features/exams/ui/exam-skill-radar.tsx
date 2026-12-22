@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'motion/react'
 import { Badge } from '@/components/ui/badge'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
+import { SectionSurface } from '@/shared/ui'
 
 import { SKILL_RADAR_RINGS, type ExamSkillGraph, type SkillAxisId } from '../domain/skill-graph'
 
@@ -51,9 +52,10 @@ export function ExamSkillRadar({ graph, title, className }: ExamSkillRadarProps)
   const heading = title ?? t('exam.radar.title')
 
   return (
-    <section
+    <SectionSurface
+      as="section"
       aria-label={heading}
-      className={cn('flex flex-col gap-5 rounded-4xl border border-border bg-surface-raised p-5 shadow-card-rest md:p-6', className)}
+      className={cn('flex min-w-0 flex-col gap-5 p-5 md:p-6', className)}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="type-heading text-foreground">{heading}</h2>
@@ -136,6 +138,6 @@ export function ExamSkillRadar({ graph, title, className }: ExamSkillRadarProps)
           ) : null}
         </div>
       </div>
-    </section>
+    </SectionSurface>
   )
 }

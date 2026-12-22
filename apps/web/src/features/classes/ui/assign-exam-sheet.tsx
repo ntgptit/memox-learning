@@ -9,12 +9,13 @@ import { Field, FieldDescription, FieldError, FieldLabel, FieldLegend, FieldSet 
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { Sheet, SheetBody, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useFormFactor } from '@/shared/hooks/use-form-factor'
 import { useT } from '@/shared/hooks/use-t'
+import { ActionGroup } from '@/shared/ui'
 
 import type { AssignForm } from '../domain/assignment-form'
 
@@ -188,12 +189,12 @@ export function AssignExamSheet(props: AssignExamSheetProps) {
             {t('class.assign.stepOf', { step })} · {t(step === 1 ? 'class.assign.stepExam' : 'class.assign.stepSettings')}
           </SheetDescription>
         </SheetHeader>
-        <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-4 pb-4">{step === 1 ? <ExamStep {...props} /> : <SettingsStep {...props} />}</div>
-        <div className="flex flex-col gap-3 border-t border-border px-4 py-4">
+        <SheetBody className="gap-5">{step === 1 ? <ExamStep {...props} /> : <SettingsStep {...props} />}</SheetBody>
+        <SheetFooter className="flex-col gap-3">
           {error === null ? null : <FieldError>{error}</FieldError>}
-          <div className="flex items-center gap-3">
+          <ActionGroup className="w-full sm:justify-end">
             {step === 2 ? (
-              <Button variant="outline" onClick={() => onStepChange(1)}>
+              <Button variant="outline" size="lg" onClick={() => onStepChange(1)}>
                 <ChevronLeftIcon data-icon="inline-start" aria-hidden="true" />
                 {t('class.assign.back')}
               </Button>
@@ -208,8 +209,8 @@ export function AssignExamSheet(props: AssignExamSheetProps) {
                 {t('class.assign.give', { count })}
               </Button>
             )}
-          </div>
-        </div>
+          </ActionGroup>
+        </SheetFooter>
       </SheetContent>
     </Sheet>
   )

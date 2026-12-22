@@ -4,6 +4,8 @@ import { useState } from 'react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Toggle } from '@/components/ui/toggle'
 import { useT } from '@/shared/hooks/use-t'
+import { glueLastWord } from '@/shared/lib/glue-last-word'
+import { FocusPageShell, SectionSurface } from '@/shared/ui'
 
 import type { QuestionReportReason } from '../data/exam-reports'
 import type { AttemptAnnotations, HighlightTone } from '../domain/exam-annotations'
@@ -15,7 +17,7 @@ import { AttemptQuestionCard } from './exam-attempt-card'
 import { AttemptDialogs, SaveLine, type AttemptNoteTarget, type AttemptQuestion, type SaveState } from './exam-attempt-dialogs'
 import { ExamDeviceDialog, type ExamDeviceDialogProps } from './exam-device-dialog'
 import { ExamAudio, type AudioStatus } from './exam-audio'
-import { ExamFramedRowsSkeleton, ExamLoadError } from './exam-blocks'
+import { ExamLoadError, ExamRowsSkeleton } from './exam-blocks'
 import { ExamPalette, type PaletteCell } from './exam-palette'
 import { ExamContextSheet, ExamRoomPanes, RoomShortcuts } from './exam-room'
 import { ExamRubyProvider } from './exam-text'
@@ -111,15 +113,15 @@ export function ExamAttemptView(props: ExamAttemptViewProps) {
 
   if (props.status !== 'ready' || question === null) {
     return (
-      <div className="flex min-h-dvh flex-col bg-surface-tint">
-        <div className="mx-auto flex w-full max-w-200 flex-col gap-6 px-4 pt-8 pb-12">
+      <FocusPageShell slot="exam-attempt-shell" width="narrow" mainPart="focusmain" mainClassName="gap-6">
+        <SectionSurface className="p-5 md:p-6">
           {props.status === 'error' || (props.status === 'ready' && question === null) ? (
             <ExamLoadError title="exam.attempt.errorTitle" online={props.online} description={props.errorReason === 'not-downloaded' ? t('exam.attempt.notDownloaded') : undefined} onRetry={props.onRetry} />
           ) : (
-            <ExamFramedRowsSkeleton count={4} label={t('common.loading')} />
+            <ExamRowsSkeleton rows={4} label={t('common.loading')} />
           )}
-        </div>
-      </div>
+        </SectionSurface>
+      </FocusPageShell>
     )
   }
 
@@ -201,106 +203,118 @@ export function ExamAttemptView(props: ExamAttemptViewProps) {
 
   return (
     <ExamRubyProvider showRuby={showRuby}>
-    <div className="flex min-h-dvh flex-col bg-surface-tint lg:h-dvh lg:min-h-0">
-      <AttemptTopBar {...props.top} audio={audioBar} rubyToggle={rubyToggle} progress={answeredPercent} progressLabel={props.summary} submitPrimary={mode === 'mock'} onSubmit={() => setConfirm('submit')} onExit={() => setConfirm('exit')} />
-      {props.trialScope === null ? null : (
-        <div className="border-b border-border bg-surface-raised">
-          <p className="mx-auto w-full max-w-360 px-4 py-2 type-meta text-muted-foreground md:px-6">
-            <span className="type-label text-foreground">{props.trialScope}</span> · {t('exam.trial.note')}
-          </p>
-        </div>
-      )}
-      <p aria-live="assertive" className="sr-only">{props.warning ?? ''}</p>
-      <ExamRoomPanes
-        context={shared ? <ExamContextSheet group={group} mediaUrls={props.mediaUrls} highlights={passageHighlights} onAddHighlight={onAddHighlight} onRemoveHighlight={onRemoveHighlight} /> : null}
-        contextKey={shared ? group.ref : null}
-        questionKey={stepKey}
-        rail={rail}
-        railLabel={props.paletteHeading}
-        onSwipePrevious={allowPrev ? onPrev : undefined}
-        onSwipeNext={allowNext ? onNext : undefined}
-      >
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={stepKey}
-            initial={reduced ? false : { opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduced ? undefined : { opacity: 0, y: -4 }}
-            transition={{ duration: reduced ? 0 : 0.16 }}
-            className="flex flex-col gap-6"
-          >
-            <AttemptQuestionCard
-              interaction={props.interaction}
-              items={items}
-              question={question}
-              shared={shared}
-              roomLocked={roomLocked}
-              checking={props.checking}
-              checkingRef={props.checkingRef}
-              mediaUrls={props.mediaUrls}
-              toolsTrailing={
-                <div className="shrink-0 lg:hidden">
-                  <SaveLine save={props.save} />
-                </div>
-              }
-              menu={menu}
-              annotations={props.annotations}
-              onAnswer={props.onAnswer}
-              onToggleBookmark={props.onToggleBookmark}
-              onOpenNote={openNote}
-              onCheck={props.onCheck}
-            />
-          </motion.div>
-        </AnimatePresence>
-        {props.checkError === null ? null : (
-          <Alert variant="destructive">
-            <AlertDescription>{props.checkError}</AlertDescription>
-          </Alert>
-        )}
-        {props.submitError === null ? null : (
-          <Alert variant="destructive">
-            <AlertTitle>{t('exam.attempt.submit')}</AlertTitle>
-            <AlertDescription>{props.submitError}</AlertDescription>
-          </Alert>
-        )}
-      </ExamRoomPanes>
-      <AttemptFooter
-        index={props.index}
-        total={props.total}
-        canPrevious={props.canPrevious}
-        canNext={props.canNext}
-        summary={props.summary}
-        position={props.position ?? t('exam.attempt.position', { number: props.index + 1, total: props.total })}
-        onPrevious={onPrev}
-        onNext={onNext}
-        onPalette={() => setPaletteOpen(true)}
-      />
-      <AttemptDialogs
-        mode={mode}
-        paletteOpen={paletteOpen}
-        onPaletteOpenChange={setPaletteOpen}
-        cells={props.cells}
-        current={props.index}
-        summary={props.summary}
-        onJump={jump}
-        noteTarget={noteTarget}
-        onCloseNote={() => setNoteTarget(null)}
-        onSaveNote={(note) => (noteTarget === null ? Promise.resolve() : multi ? props.onSaveNote(note, noteTarget.ref) : props.onSaveNote(note))}
-        reportTarget={reportTarget}
-        onCloseReport={() => setReportTarget(null)}
-        onSubmitReport={
-          props.onReportQuestion === undefined
-            ? undefined
-            : (reason, detail) => (reportTarget === null ? Promise.resolve() : props.onReportQuestion!(reportTarget.ref, reason, detail))
+      <FocusPageShell
+        slot="exam-attempt-shell"
+        width="wide"
+        mainPart="focusmain"
+        mainClassName="max-w-none px-0 pt-0 pb-0 md:px-0 md:pt-0 md:pb-0 lg:min-h-0"
+        topBar={
+          <>
+            <AttemptTopBar {...props.top} audio={audioBar} rubyToggle={rubyToggle} progress={answeredPercent} progressLabel={props.summary} submitPrimary={mode === 'mock'} onSubmit={() => setConfirm('submit')} onExit={() => setConfirm('exit')} />
+            {props.trialScope === null ? null : (
+              <div className="border-b border-border bg-surface-raised">
+                <p className="mx-auto w-full max-w-360 px-4 py-2 text-pretty type-meta text-muted-foreground md:px-6">
+                  <span className="type-label text-foreground">{props.trialScope}</span>
+                  {`\u00A0· ${glueLastWord(t('exam.trial.note'))}`}
+                </p>
+              </div>
+            )}
+          </>
         }
-        confirm={confirm}
-        onConfirmChange={setConfirm}
-        unanswered={props.unanswered}
-        onSubmitConfirmed={props.onSubmitConfirmed}
-        onExitConfirmed={props.onExitConfirmed}
-      />
-      {props.device === undefined ? null : <ExamDeviceDialog {...props.device} />}
-    </div>
+        bottomBar={
+          <AttemptFooter
+            index={props.index}
+            total={props.total}
+            canPrevious={props.canPrevious}
+            canNext={props.canNext}
+            summary={props.summary}
+            position={props.position ?? t('exam.attempt.position', { number: props.index + 1, total: props.total })}
+            onPrevious={onPrev}
+            onNext={onNext}
+            onPalette={() => setPaletteOpen(true)}
+          />
+        }
+      >
+        <p aria-live="assertive" className="sr-only type-meta">{props.warning ?? ''}</p>
+        <ExamRoomPanes
+          context={shared ? <ExamContextSheet group={group} mediaUrls={props.mediaUrls} highlights={passageHighlights} onAddHighlight={onAddHighlight} onRemoveHighlight={onRemoveHighlight} /> : null}
+          contextKey={shared ? group.ref : null}
+          questionKey={stepKey}
+          rail={rail}
+          railLabel={props.paletteHeading}
+          onSwipePrevious={allowPrev ? onPrev : undefined}
+          onSwipeNext={allowNext ? onNext : undefined}
+        >
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={stepKey}
+              initial={reduced ? false : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduced ? undefined : { opacity: 0, y: -4 }}
+              transition={{ duration: reduced ? 0 : 0.16 }}
+              className="flex flex-col gap-6"
+            >
+              <AttemptQuestionCard
+                interaction={props.interaction}
+                items={items}
+                question={question}
+                shared={shared}
+                roomLocked={roomLocked}
+                checking={props.checking}
+                checkingRef={props.checkingRef}
+                mediaUrls={props.mediaUrls}
+                toolsTrailing={
+                  <div className="shrink-0 lg:hidden">
+                    <SaveLine save={props.save} />
+                  </div>
+                }
+                menu={menu}
+                annotations={props.annotations}
+                onAnswer={props.onAnswer}
+                onToggleBookmark={props.onToggleBookmark}
+                onOpenNote={openNote}
+                onCheck={props.onCheck}
+              />
+            </motion.div>
+          </AnimatePresence>
+          {props.checkError === null ? null : (
+            <Alert variant="destructive">
+              <AlertDescription>{props.checkError}</AlertDescription>
+            </Alert>
+          )}
+          {props.submitError === null ? null : (
+            <Alert variant="destructive">
+              <AlertTitle>{t('exam.attempt.submit')}</AlertTitle>
+              <AlertDescription>{props.submitError}</AlertDescription>
+            </Alert>
+          )}
+        </ExamRoomPanes>
+        <AttemptDialogs
+          mode={mode}
+          paletteOpen={paletteOpen}
+          onPaletteOpenChange={setPaletteOpen}
+          cells={props.cells}
+          current={props.index}
+          summary={props.summary}
+          onJump={jump}
+          noteTarget={noteTarget}
+          onCloseNote={() => setNoteTarget(null)}
+          onSaveNote={(note) => (noteTarget === null ? Promise.resolve() : multi ? props.onSaveNote(note, noteTarget.ref) : props.onSaveNote(note))}
+          reportTarget={reportTarget}
+          onCloseReport={() => setReportTarget(null)}
+          onSubmitReport={
+            props.onReportQuestion === undefined
+              ? undefined
+              : (reason, detail) => (reportTarget === null ? Promise.resolve() : props.onReportQuestion!(reportTarget.ref, reason, detail))
+          }
+          confirm={confirm}
+          onConfirmChange={setConfirm}
+          unanswered={props.unanswered}
+          onSubmitConfirmed={props.onSubmitConfirmed}
+          onExitConfirmed={props.onExitConfirmed}
+        />
+        {props.device === undefined ? null : <ExamDeviceDialog {...props.device} />}
+      </FocusPageShell>
     </ExamRubyProvider>
   )
 }

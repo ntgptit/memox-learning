@@ -6,7 +6,7 @@ import { Progress } from '@/components/ui/progress'
 import { useT } from '@/shared/hooks/use-t'
 import { clampPercent } from '@/shared/lib/percent'
 import { cn } from '@/shared/lib/utils'
-import { AppLink, MiniSheet, MiniTrophy } from '@/shared/ui'
+import { AppLink, DeckCoverThumb, MiniSheet, MiniTrophy, sectionSurfaceClassName } from '@/shared/ui'
 
 import type { HomeCuratedState } from '../domain/home-blocks'
 import type { HomeExamRow } from '../domain/home-exam-rows'
@@ -17,12 +17,10 @@ const STRIP_CELL = cn(LINK_ROW, 'lg:h-full lg:border-b-0 lg:px-6 lg:py-5 lg:befo
 const STRIP_COLUMNS = { 1: 'lg:grid-cols-1', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3' } as const
 
 function rowsClass(strip: boolean, count: number): string {
-  if (!strip) return 'flex flex-col rounded-3xl border border-border bg-surface-raised px-4 py-1 shadow-card-rest'
+  const base = sectionSurfaceClassName({ surface: 'raised', density: 'flush', className: 'flex flex-col px-4 py-1' })
+  if (!strip) return base
   const columns = STRIP_COLUMNS[Math.min(3, Math.max(1, count)) as keyof typeof STRIP_COLUMNS]
-  return cn(
-    'flex flex-col rounded-3xl border border-border bg-surface-raised px-4 py-1 shadow-card-rest lg:grid lg:divide-x lg:divide-border lg:rounded-4xl lg:border lg:border-border lg:bg-surface-raised lg:p-0 lg:shadow-card-rest',
-    columns,
-  )
+  return cn(base, 'lg:grid lg:divide-x lg:divide-border lg:bg-surface-raised lg:p-0', columns)
 }
 
 function LinkRow({
@@ -82,7 +80,7 @@ export function HomeExams({ part, head, rows, strip = false }: { part: string; h
   return (
     <section aria-labelledby="home-exams" className="flex h-full min-w-0 flex-col gap-4">
       <HomeSectionHead id="home-exams" part={`${part}/${head}`} title={t('home.exam.title')} more={<MoreLink part={`${part}/${head}/more`} target={{ to: '/exams' }}>{t('home.exam.more')}</MoreLink>} />
-      <ul data-part={`${part}/rows`} className={rowsClass(strip, rows.length)}>
+      <ul data-slot="section-surface" data-surface="raised" data-part={`${part}/rows`} className={rowsClass(strip, rows.length)}>
         {rows.map((row, index) => {
           const rowPart = `${part}/rows/${nth('row', index)}`
           const sheet = <MiniSheet />
@@ -132,11 +130,6 @@ export function HomeExams({ part, head, rows, strip = false }: { part: string; h
   )
 }
 
-const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
-const firstLetter = (name: string) => (graphemes.segment(name.trim())[Symbol.iterator]().next().value?.segment ?? '').toLocaleUpperCase()
-
-const SYLLABLE_TILE = 'bg-pillar-vocab text-pillar-vocab-foreground'
-
 export function HomeCurated({ part, head, curated, onNear, strip = false }: { part: string; head: string; curated: HomeCuratedState; onNear: () => void; strip?: boolean }) {
   const t = useT()
   const ref = useRef<HTMLElement>(null)
@@ -166,18 +159,14 @@ export function HomeCurated({ part, head, curated, onNear, strip = false }: { pa
       ) : curated.status === 'error' ? (
         <p className="text-muted-foreground type-body">{t('home.curated.offline')}</p>
       ) : (
-        <ul data-part={`${part}/rows`} className={rowsClass(strip, curated.decks.length + 1)}>
+        <ul data-slot="section-surface" data-surface="raised" data-part={`${part}/rows`} className={rowsClass(strip, curated.decks.length + 1)}>
           {curated.decks.map((deck, index) => (
             <LinkRow
               key={deck.id}
               part={`${part}/rows/${nth('row', index)}`}
               strip={strip}
               target={{ to: '/curated/$deckId', params: { deckId: deck.id } }}
-              lead={
-                <span aria-hidden="true" lang={deck.nameLang || undefined} className={cn(TILE, 'type-item', SYLLABLE_TILE)}>
-                  {firstLetter(deck.name)}
-                </span>
-              }
+              lead={<DeckCoverThumb size="sm" kind="curated" illustration={{ seed: deck.id }} />}
               title={deck.name}
               titleLang={deck.nameLang || undefined}
               detail={deck.detail === null ? t('home.curated.cards', { count: deck.cardCount }) : t('home.curated.detail', { detail: deck.detail, count: deck.cardCount })}

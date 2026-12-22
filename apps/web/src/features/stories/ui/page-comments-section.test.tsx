@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import type { StoryComment } from '../domain/story-comments'
 import { PageCommentsSection, type PageCommentsSectionProps } from './page-comments-section'
@@ -55,7 +56,12 @@ function section(extra: Partial<PageCommentsSectionProps> = {}) {
     onReport: vi.fn(),
     ...extra,
   }
-  renderWithIntl(<PageCommentsSection {...props} />)
+  const { container } = renderWithIntl(
+    <div className="flex flex-col">
+      <PageCommentsSection {...props} />
+    </div>,
+  )
+  assertScreenContracts(container)
   return props
 }
 

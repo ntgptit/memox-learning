@@ -68,29 +68,34 @@ export function ExamPalette({ cells, current, onJump, heading, headingEnd, grade
     .filter(({ cell }) => (filter === 'all' ? true : filter === 'unanswered' ? cell.state === 'empty' : cell.bookmarked))
 
   return (
-    <div className="@container flex min-w-0 flex-1 flex-col gap-4">
+    <div className={cn('@container flex min-w-0 flex-col gap-4', roomy && 'flex-1')}>
       {heading === undefined && headingEnd === undefined ? null : (
         <div className="flex items-center justify-between gap-2">
           {heading === undefined ? null : <h2 className="min-w-0 truncate type-item text-foreground">{heading}</h2>}
           {headingEnd === undefined ? null : <div className="shrink-0">{headingEnd}</div>}
         </div>
       )}
-      <div data-filter-bar="" className="min-w-0">
+      <div data-filter-bar="" className="-my-1 min-w-0 max-w-full scrollbar-none overflow-x-auto py-1">
         <Tabs value={filter} onValueChange={(value: PaletteFilter) => setFilter(value)} className="w-full">
-          <TabsList aria-label={t('exam.palette.title')} className="grid w-full grid-cols-3 gap-1">
+          <TabsList aria-label={t('exam.palette.title')} className="grid min-w-full grid-cols-3">
             {FILTERS.map((item) => (
-              <TabsTrigger key={item.id} value={item.id} className="min-w-0 px-2">
+              <TabsTrigger key={item.id} value={item.id} className="px-1.5 @xs:px-2.5">
                 {t(item.label)}
               </TabsTrigger>
             ))}
           </TabsList>
         </Tabs>
       </div>
-      <div className="min-h-48 flex-1">
+      <div className={cn(roomy && 'min-h-48 flex-1')}>
         {visible.length === 0 ? (
           <p className="py-6 text-center type-meta text-muted-foreground">{t('exam.palette.filterEmpty')}</p>
         ) : (
-          <ol className={cn('grid grid-cols-5 @xs:grid-cols-6 @sm:grid-cols-8 @md:grid-cols-10', roomy ? 'gap-1.5' : 'gap-1')}>
+          <ol
+            className={cn(
+              'grid grid-cols-5 @xs:grid-cols-6',
+              roomy ? '@lg:grid-cols-8 @2xl:grid-cols-10 gap-1.5' : '@sm:grid-cols-8 @md:grid-cols-10 gap-1 pointer-coarse:gap-2',
+            )}
+          >
             {visible.map(({ cell, index }) => {
               const label = t(LABEL[cell.state], { number: cell.number })
               const here = index === current

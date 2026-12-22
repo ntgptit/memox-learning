@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import type { StoryPageModel } from '../screens/story-page-model'
 
@@ -55,8 +56,9 @@ function props(overrides: Partial<StoryPageViewProps> = {}): StoryPageViewProps 
 
 describe('StoryPageView (S32, SCR-C-STORY)', () => {
   it('shows skeletons while reading (ST-C-STORY-LOADING)', async () => {
-    await renderWithRouter(<StoryPageView {...props({ status: 'loading', model: null })} />)
+    const { container } = await renderWithRouter(<StoryPageView {...props({ status: 'loading', model: null })} />)
     expect(screen.getByRole('status')).toHaveAttribute('aria-busy', 'true')
+    assertScreenContracts(container)
   })
 
   it('says the story is gone (ST-C-STORY-NOT-FOUND)', async () => {
@@ -72,13 +74,14 @@ describe('StoryPageView (S32, SCR-C-STORY)', () => {
   })
 
   it('continues the chapter being read and lists the chapters with their marks (ST-C-STORY-LOADED, ACT-C-STORY-READ, ACT-C-STORY-CHAPTER)', async () => {
-    await renderWithRouter(<StoryPageView {...props()} />)
+    const { container } = await renderWithRouter(<StoryPageView {...props()} />)
     expect(screen.getByRole('heading', { level: 1, name: '강릉행 기차표' })).toHaveAttribute('lang', 'ko')
     expect(screen.getByRole('link', { name: 'Đọc tiếp chương 2' })).toHaveAttribute('href', '/stories/s1/chapters/c2')
     const chapters = within(screen.getByRole('list', { name: 'Các chương' })).getAllByRole('link')
     expect(chapters[0]).toHaveAccessibleName(/Chương 1: 봄방학.*Đã đọc/)
     expect(chapters[1]).toHaveAttribute('href', '/stories/s1/chapters/c2')
     expect(screen.getByText('봄방학')).toHaveAttribute('lang', 'ko')
+    assertScreenContracts(container)
   })
 
   it('shows the like count, hidden at zero (ST-C-STORY-LIKES)', async () => {

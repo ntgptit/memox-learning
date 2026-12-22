@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { ExamFrame } from '../domain/exam-frame'
 
 import { ExamFramesScreen } from './exam-frames-screen'
@@ -67,7 +68,8 @@ beforeEach(() => {
 
 describe('ExamFramesScreen (SCR-A-EXAM-FRAMES)', () => {
   it('lists the frames of each format with their numbers, bands, templates, use and status (ST-A-EXAM-FRAMES-LOADED)', () => {
-    renderWithIntl(<ExamFramesScreen />)
+    const { container } = renderWithIntl(<ExamFramesScreen />)
+    assertScreenContracts(container)
     const list = screen.getByRole('list', { name: 'TOPIK II (PBT)' })
     expect(within(list).getByText('Đọc · 83– · phiên bản 1')).toBeInTheDocument()
     expect(within(list).getAllByText('4 câu · 10 phút · 8 điểm · từ câu 1')).toHaveLength(3)
@@ -88,6 +90,7 @@ describe('ExamFramesScreen (SCR-A-EXAM-FRAMES)', () => {
     renderWithIntl(<ExamFramesScreen />)
     await userEvent.click(screen.getByRole('button', { name: 'Thêm khung' }))
     const dialog = screen.getByRole('dialog', { name: 'Thêm khung' })
+    assertScreenContracts(dialog)
     await userEvent.type(within(dialog).getByLabelText('Số câu'), '2')
     await userEvent.type(within(dialog).getByLabelText('Thời gian (phút)'), '5')
     await userEvent.type(within(dialog).getByLabelText('Điểm tối đa'), '4')
@@ -143,6 +146,7 @@ describe('ExamFramesScreen (SCR-A-EXAM-FRAMES)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Thao tác với khung Đọc · 83– · phiên bản 2' }))
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Kích hoạt' }))
     const dialog = screen.getByRole('alertdialog', { name: 'Kích hoạt khung?' })
+    assertScreenContracts(dialog)
     expect(within(dialog).getByText('Đề mới sẽ dùng khung này. Khung TOPIK II (PBT) · Đọc · 83– · phiên bản 1 chuyển sang ngừng dùng; đề đã có giữ khung của mình.')).toBeInTheDocument()
     await userEvent.click(within(dialog).getByRole('button', { name: 'Kích hoạt' }))
     await waitFor(() => expect(rpc.setFrameStatus).toHaveBeenCalledWith(client, 'b2', 'active'))
@@ -159,7 +163,9 @@ describe('ExamFramesScreen (SCR-A-EXAM-FRAMES)', () => {
     expect(screen.queryByRole('button', { name: 'Thao tác với khung Đọc · 35–64 · phiên bản 3' })).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: 'Thao tác với khung Đọc · 83– · phiên bản 2' }))
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Xoá' }))
-    await userEvent.click(within(screen.getByRole('alertdialog', { name: 'Xoá khung nháp?' })).getByRole('button', { name: 'Xoá khung' }))
+    const deleteDialog = screen.getByRole('alertdialog', { name: 'Xoá khung nháp?' })
+    assertScreenContracts(deleteDialog)
+    await userEvent.click(within(deleteDialog).getByRole('button', { name: 'Xoá khung' }))
     await waitFor(() => expect(rpc.deleteFrame).toHaveBeenCalledWith(client, 'b2'))
     await waitFor(() => expect(toast.add).toHaveBeenCalledWith(expect.objectContaining({ title: 'Không xoá được: chỉ xoá bản nháp chưa có đề.' })))
     expect(state.reload).toHaveBeenCalled()

@@ -3,9 +3,6 @@ import type { ReactNode } from 'react'
 import { cn } from '@/shared/lib/utils'
 
 export const DECK_PAGE_SHELL = 'relative isolate flex flex-1 flex-col bg-surface-tint pb-12 md:pb-16'
-export const DECK_BENTO_CARD = 'rounded-4xl border border-border bg-surface-raised p-5 shadow-card-rest md:p-6'
-export const DECK_BENTO_TRAY = 'rounded-4xl border border-border bg-surface-raised p-5 shadow-popover-elevated md:p-6'
-export const DECK_BENTO_LIST = 'overflow-hidden rounded-4xl border border-border bg-surface-raised shadow-card-rest'
 
 const DECK_STAGE_COLUMN = 'relative mx-auto w-full max-w-312 md:px-6 md:pt-4'
 const DECK_STAGE_BAND = 'dark scheme-stage overflow-x-clip bg-stage rounded-b-4xl text-foreground shadow-paper-lift md:rounded-4xl'

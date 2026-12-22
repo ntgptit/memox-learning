@@ -10,9 +10,16 @@ import { StudyCard, StudyCardWord } from './study-card'
 
 const OBJECTS = [
   { name: 'StudyCard', slot: 'study-card-face', shadow: 'lift:shadow-object-lift', node: <StudyCard><StudyCardWord lang="ko">국수</StudyCardWord></StudyCard> },
+  { name: 'StudyCard laptop', slot: 'study-card-face', shadow: 'lift:shadow-object-lift', node: <StudyCard size="laptop"><StudyCardWord lang="ko">국수</StudyCardWord></StudyCard> },
+  { name: 'StudyCard compact', slot: 'study-card-face', shadow: 'lift:shadow-object-lift', node: <StudyCard size="compact"><StudyCardWord lang="ko">국수</StudyCardWord></StudyCard> },
   { name: 'DeckCover', slot: 'deck-cover', shadow: 'lift:deck-stack-lifted', node: <DeckCover pair="KO → VI" illustration={{ seed: 'deck-1' }} /> },
-  { name: 'StoryBook', slot: 'story-book', shadow: 'lift:shadow-book-lift', node: <StoryBook title="노란 우산" titleLang="ko" level="Sơ cấp 1" /> },
+  { name: 'DeckCover folder', slot: 'deck-cover', shadow: 'lift:deck-stack-lifted', node: <DeckCover kind="folder" pair="KO → VI" illustration={{ seed: 'deck-2' }} /> },
+  { name: 'DeckCover curated', slot: 'deck-cover', shadow: 'lift:deck-stack-lifted', node: <DeckCover kind="curated" pair="KO → VI" illustration={{ seed: 'deck-3' }} /> },
+  { name: 'StoryBook paperback', slot: 'story-book', shadow: 'lift:shadow-book-lift', node: <StoryBook binding="paperback" title="노란 우산" titleLang="ko" level="Sơ cấp 1" /> },
+  { name: 'StoryBook slipcase', slot: 'story-book', shadow: 'lift:shadow-book-lift', node: <StoryBook binding="slipcase" title="노란 우산" titleLang="ko" level="Sơ cấp 1" /> },
+  { name: 'StoryBook ebook', slot: 'story-book', shadow: 'lift:shadow-book-lift', node: <StoryBook kind="book" title="한국어 교재" titleLang="ko" level="Cao cấp" /> },
   { name: 'ExamPaper', slot: 'exam-paper', shadow: 'lift:shadow-sheet-lift', node: <ExamPaper lang="ko" label="TOPIK" /> },
+  { name: 'ExamPaper xs', slot: 'exam-paper', shadow: 'lift:shadow-sheet-lift', node: <ExamPaper size="xs" lang="ko" label="TOPIK" /> },
   { name: 'ClassTicket', slot: 'class-ticket', shadow: 'lift:ticket-shadow-lifted', node: <ClassTicket code="2A" name="Lớp" meta="Cô Lan" /> },
 ] as const
 

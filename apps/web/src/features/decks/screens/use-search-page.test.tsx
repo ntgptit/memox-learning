@@ -7,7 +7,7 @@ import { useCuratedPreviewPage } from './use-curated-preview-page'
 let client: object | null = {}
 vi.mock('@/infrastructure/supabase/client', () => ({ getSupabaseClient: () => client }))
 const deck = { id: 'd', firstName: 'Travel', secondName: 'Du lịch', firstLanguageId: 1, secondLanguageId: 2, parentId: null, isHidden: false, cards: [] }
-const data = { decks: [deck], languages: [{ id: 1, code: 'en' }] }
+const data = { decks: [deck], languages: [{ id: 1, code: 'en' }], deckIdsWithCards: [] }
 let list = { status: 'loading', data }
 let rows = { status: 'loading', data: [] }
 const preview = { state: { status: 'loading', value: null as null | typeof deck }, reload: vi.fn() }
@@ -20,7 +20,7 @@ let readCards: (db: object) => unknown
 
 vi.mock('@/features/catalogue', () => ({
   useDeckList: () => list, CardRepository: class { search = search }, visibleBranchIds: () => ['d'],
-  deckDisplayName: () => 'Travel', languagePairLabel: () => 'en-vi',
+  deckDisplayName: () => 'Travel', languagePairLabel: () => 'en-vi', folderDeckIds: () => new Set(),
 }))
 vi.mock('@/features/curated', () => ({ listLibrary: vi.fn(), cloneDeck: (...args: unknown[]) => clone(...args) }))
 vi.mock('@/infrastructure/powersync/use-local-database', () => ({ useLocalDatabase: () => ({}) }))

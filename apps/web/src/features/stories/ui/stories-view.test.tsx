@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { NO_FILTER } from '../domain/story-catalogue'
 import type { StoriesModel, StoryShelfItem } from '../screens/stories-model'
@@ -39,8 +40,9 @@ function props(overrides: Partial<StoriesViewProps> = {}): StoriesViewProps {
 
 describe('StoriesView (S31, SCR-C-STORIES)', () => {
   it('shows skeletons while reading (ST-C-STORIES-LOADING)', async () => {
-    await renderWithRouter(<StoriesView {...props({ status: 'loading', model: null })} />)
+    const { container } = await renderWithRouter(<StoriesView {...props({ status: 'loading', model: null })} />)
     expect(screen.getByRole('status')).toHaveAttribute('aria-busy', 'true')
+    assertScreenContracts(container)
   })
 
   it('says the read failed and tries again (ST-C-STORIES-ERROR)', async () => {
@@ -71,6 +73,7 @@ describe('StoriesView (S31, SCR-C-STORIES)', () => {
     expect(within(library).getAllByRole('link')[0]).toHaveAttribute('href', '/stories/a')
     expect(screen.getByRole('link', { name: /Tất cả 2/ })).toHaveAttribute('href', '/stories?tab=library')
     expect(within(screen.getByRole('list', { name: 'Khám phá' })).getAllByRole('link')).toHaveLength(3)
+    assertScreenContracts(container)
   })
 
   it('without a story being read renders a compact Obsidian stage header with catalogue telemetry', async () => {
@@ -130,6 +133,7 @@ describe('StoriesView (S31, SCR-C-STORIES)', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Thư viện của tôi' })).toBeInTheDocument()
     expect(screen.getByText('2 trong thư viện')).toBeInTheDocument()
     expect(within(screen.getByRole('list', { name: 'Thư viện của tôi' })).getAllByRole('link')).toHaveLength(2)
+    assertScreenContracts(container)
   })
 
   it('sends an empty library to the catalogue (ST-C-STORIES-LIBRARY-EMPTY)', async () => {

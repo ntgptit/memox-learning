@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { MESSAGES } from '@/l10n/messages'
 
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { CoachQuota } from '../data/exam-coach'
 import type { CoachEntry } from '../hooks/use-exam-coach'
 
@@ -52,6 +53,7 @@ describe('ExamCoachSheet (SCR-C-EXAM-COACH)', () => {
     )
 
     expect(screen.getByText('Còn 3/5 lượt hỏi tuần này')).toBeInTheDocument()
+    assertScreenContracts(screen.getByRole('dialog'))
     expect(screen.getByText('Bẫy bạn vừa mắc')).toBeInTheDocument()
     expect(screen.getByText('Dấu hiệu nhận biết trong đề')).toBeInTheDocument()
     expect(screen.getByText('Mẹo ghi nhớ nhanh')).toBeInTheDocument()

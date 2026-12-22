@@ -110,7 +110,7 @@ export function RecallGame({ card, deckName, position, timerSeconds, onAnswer, o
           <p data-part="focusmain/cl/meta" className="text-muted-foreground type-label">{position}</p>
           {maturity === undefined ? null : <SrsMaturityBadge index={maturity.index} label={maturity.label} size="sm" />}
         </div>
-        <span className="inline-flex rounded-full bg-surface-raised shadow-xs">
+        <span className="inline-flex shrink-0 rounded-full bg-surface-raised shadow-xs">
           <Badge data-part="focusmain/cl/chip" variant="outline" aria-live="off">
             <TimerIcon aria-hidden="true" />
             {shown === 'hidden' ? t('study.recall.timeLeft', { seconds: left }) : t('study.recall.shown')}
@@ -125,7 +125,7 @@ export function RecallGame({ card, deckName, position, timerSeconds, onAnswer, o
         front={
           <GameCard deckName={deckName} onEdit={onEdit} stacked={false}>
             <GameCardMeaning face={card.back} divided={false} />
-            <p className="mt-5 flex h-24 shrink-0 items-center justify-center rounded-2xl border border-dashed border-object-line px-4 text-center text-object-muted-foreground type-label md:mt-6">
+            <p className="mt-5 flex min-h-24 shrink-0 items-center justify-center rounded-2xl border border-dashed border-object-line px-4 py-3 text-center text-object-muted-foreground type-label md:mt-6">
               {t('study.recall.hiddenShort')}
             </p>
           </GameCard>
@@ -152,15 +152,15 @@ export function RecallGame({ card, deckName, position, timerSeconds, onAnswer, o
         </Button>
       ) : (
         <div data-part="focusmain/grade" className="flex w-full max-w-155 flex-col items-center gap-3">
-          <div className="grid w-full grid-cols-2 gap-3">
-            <Button data-part="focusmain/grade/a" variant="forgot" size="tile" data-preview={lean === 'forgot' ? 'hover' : undefined} onClick={() => answer(false)}>
-              <span className="flex flex-col items-center">
+          <div className="grid w-full grid-cols-2 items-stretch gap-3">
+            <Button data-part="focusmain/grade/a" variant="forgot" size="tile" data-preview={lean === 'forgot' ? 'hover' : undefined} onClick={() => answer(false)} className="h-full min-w-0">
+              <span className="flex min-w-0 flex-col items-center gap-0.5 text-center">
                 <span>{t('study.recall.forgot')}</span>
                 {gradeHints === undefined ? null : <span className="type-meta">{gradeHints.forgot}</span>}
               </span>
             </Button>
-            <Button data-part="focusmain/grade/a-2" variant="remembered" size="tile" data-preview={lean === 'remembered' ? 'hover' : undefined} onClick={() => answer(true)}>
-              <span className="flex flex-col items-center">
+            <Button data-part="focusmain/grade/a-2" variant="remembered" size="tile" data-preview={lean === 'remembered' ? 'hover' : undefined} onClick={() => answer(true)} className="h-full min-w-0">
+              <span className="flex min-w-0 flex-col items-center gap-0.5 text-center">
                 <span>{t('study.recall.remembered')}</span>
                 {gradeHints === undefined ? null : <span className="type-meta">{gradeHints.remembered}</span>}
               </span>
@@ -169,23 +169,25 @@ export function RecallGame({ card, deckName, position, timerSeconds, onAnswer, o
           <p className="text-center text-muted-foreground type-meta md:hidden motion-reduce:hidden">{t('study.recall.swipeHint')}</p>
         </div>
       )}
-      <KeyHints
-        hints={[
-          ...(shown === 'hidden' ? [{ cap: 'Space', label: t('study.keys.flip') }] : []),
-          ...(shown === 'timeUp'
-            ? [{ cap: 'Space', label: t('study.recall.next') }]
-            : [
-                { cap: '1', label: t('study.keys.forgot') },
-                { cap: '2', label: t('study.keys.remembered') },
-              ]),
-          ...(onSpeak === undefined ? [] : [{ cap: 'R', label: t('study.keys.listen') }]),
-        ]}
-      />
-      {shown === 'hidden' || onForget === undefined ? null : (
-        <Button variant="ghost" size="sm" onClick={onForget}>
-          {t('study.forget.button')}
-        </Button>
-      )}
+      <div className="flex flex-col items-center gap-1.5">
+        <KeyHints
+          hints={[
+            ...(shown === 'hidden' ? [{ cap: 'Space', label: t('study.keys.flip') }] : []),
+            ...(shown === 'timeUp'
+              ? [{ cap: 'Space', label: t('study.recall.next') }]
+              : [
+                  { cap: '1', label: t('study.keys.forgot') },
+                  { cap: '2', label: t('study.keys.remembered') },
+                ]),
+            ...(onSpeak === undefined ? [] : [{ cap: 'R', label: t('study.keys.listen') }]),
+          ]}
+        />
+        {shown === 'hidden' || onForget === undefined ? null : (
+          <Button variant="ghost" size="sm" onClick={onForget}>
+            {t('study.forget.button')}
+          </Button>
+        )}
+      </div>
     </>
   )
 }

@@ -23,11 +23,13 @@ import { cn } from '@/shared/lib/utils'
 import {
   AppLink,
   ProfileHeader,
+  SectionSurface,
   SettingsRowEnd,
   SettingsRowIcon,
   SettingsRowItem,
   SettingsRowText,
   settingsRowLinkClassName,
+  StagePageShell,
   type SettingsTileTone,
 } from '@/shared/ui'
 import type { SyncStatus } from '@/shared/ui/app/sync-status'
@@ -67,9 +69,11 @@ function Section({
   className?: string
 }) {
   return (
-    <section
+    <SectionSurface
+      as="section"
       aria-labelledby={id}
-      className={cn('flex flex-col overflow-hidden rounded-4xl border border-border bg-surface-raised shadow-card-rest', className)}
+      density="flush"
+      className={cn('flex flex-col overflow-hidden', className)}
     >
       <div className="border-b border-border px-4 py-4 md:px-5">
         <h2 id={id} data-part={part === 'settings-group' ? 'sgl' : part.replace('settings-group', 'sgl')} className="type-heading text-foreground">
@@ -98,7 +102,7 @@ function Section({
           </SettingsRowItem>
         ))}
       </ul>
-    </section>
+    </SectionSurface>
   )
 }
 
@@ -143,79 +147,71 @@ export function MeView(props: MeViewProps) {
     ...(props.isAdmin ? [{ to: '/admin' as const, icon: ShieldIcon, tone: 'gray' as const, title: t('nav.adminSite'), description: t('nav.hint.admin') }] : []),
   ]
   return (
-    <div className="relative isolate flex flex-1 flex-col bg-surface-tint pb-12 md:pb-16">
-      <div className="relative mx-auto w-full max-w-312 md:px-6 md:pt-4">
-        <section
-          data-part="band"
-          className="dark scheme-stage overflow-x-clip rounded-b-4xl bg-stage px-4 pt-4 pb-8 text-foreground shadow-paper-lift md:rounded-4xl md:px-10 md:pt-8 md:pb-14"
-        >
-          <div className="flex flex-col gap-3">
-            <ProfileHeader
-              data-part="prof"
-              name={props.name}
-              email={props.email}
-              initial={props.initial}
-              pictureUrl={props.pictureUrl}
-              action={
-                <AppLink to="/settings/$group" params={{ group: 'account' }} className={buttonVariants({ variant: 'outline', className: 'hidden md:inline-flex' })}>
-                  {t('account.profile.open')}
-                </AppLink>
-              }
-            />
-            <div className="flex flex-wrap items-center gap-2">
-              <span className={ROLE_PILL}>{t('nav.me.role.learner')}</span>
-              {props.canTeach ? <span className={ROLE_PILL}>{t('nav.me.role.teacher')}</span> : null}
-              {props.isAdmin ? <span className={ROLE_PILL}>{t('nav.me.role.admin')}</span> : null}
-            </div>
-            <p className="max-w-3xl text-pretty text-muted-foreground type-meta">{t('nav.me.subtitle')}</p>
+    <StagePageShell
+      band={
+        <div className="flex flex-col gap-3 px-4 pt-4 pb-6 md:px-10 md:pt-8 md:pb-10">
+          <ProfileHeader
+            data-part="prof"
+            name={props.name}
+            email={props.email}
+            initial={props.initial}
+            pictureUrl={props.pictureUrl}
+            action={
+              <AppLink to="/settings/$group" params={{ group: 'account' }} className={buttonVariants({ variant: 'outline', className: 'hidden md:inline-flex' })}>
+                {t('account.profile.open')}
+              </AppLink>
+            }
+          />
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={ROLE_PILL}>{t('nav.me.role.learner')}</span>
+            {props.canTeach ? <span className={ROLE_PILL}>{t('nav.me.role.teacher')}</span> : null}
+            {props.isAdmin ? <span className={ROLE_PILL}>{t('nav.me.role.admin')}</span> : null}
           </div>
-        </section>
-        <section
-          aria-label={t('nav.me.statusLabel')}
-          className="relative mx-4 -mt-6 rounded-4xl border border-border bg-surface-raised p-4 shadow-popover-elevated md:mx-10 md:-mt-10 md:p-5"
-        >
-          <div className="grid grid-cols-1 divide-y divide-border md:grid-cols-3 md:divide-x md:divide-y-0">
-            <AppLink
-              to="/study/today"
-              className="flex min-h-14 min-w-0 items-center gap-3 rounded-2xl py-3 first:pt-0 motion-safe:transition-colors hover:bg-surface-tint md:px-4 md:py-1 md:first:pl-0"
-            >
-              <SettingsRowIcon icon={CalendarCheck2Icon} tone="vocab" />
-              <span className="flex min-w-0 flex-1 flex-col gap-1">
-                <span className="type-meta text-muted-foreground">{t('nav.me.todayTitle')}</span>
-                <span className="text-pretty type-item text-foreground">{t('nav.me.todayDue', { count: props.dueCount ?? 0 })}</span>
-              </span>
-            </AppLink>
-            <AppLink
-              to="/stats/streak"
-              className="flex min-h-14 min-w-0 items-center gap-3 rounded-2xl py-3 motion-safe:transition-colors hover:bg-surface-tint md:px-4 md:py-1"
-            >
-              <SettingsRowIcon icon={CalendarDaysIcon} tone="progress" />
-              <span className="flex min-w-0 flex-1 flex-col gap-1">
-                <span className="type-meta text-muted-foreground">{t('nav.streak')}</span>
-                <span className="text-pretty type-item text-foreground">{streakTrayValue}</span>
-              </span>
-            </AppLink>
-            <AppLink
-              to="/notifications"
-              className="flex min-h-14 min-w-0 items-center gap-3 rounded-2xl py-3 last:pb-0 motion-safe:transition-colors hover:bg-surface-tint md:px-4 md:py-1 md:last:pr-0"
-            >
-              <SettingsRowIcon icon={showSyncState ? CloudCheckIcon : BellIcon} tone="story" />
-              <span className="flex min-w-0 flex-1 flex-col gap-1">
-                <span className="type-meta text-muted-foreground">{thirdTileLabel}</span>
-                <span className="text-pretty type-item text-foreground">{thirdTileValue}</span>
-              </span>
-            </AppLink>
-          </div>
-        </section>
-      </div>
-      <div className="mx-auto flex w-full max-w-312 flex-col gap-6 px-4 pt-6 md:px-6 md:pt-8">
-        <nav aria-label={t('nav.me.sections')} className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <Section id="me-study" label={t('nav.area.study')} part="settings-group" rows={study} />
-          <Section id="me-app" label={t('nav.area.app')} part={props.canTeach ? 'settings-group-3' : 'settings-group-2'} rows={app} />
-          {props.canTeach ? <Section id="me-teach" label={t('nav.area.teach')} part="settings-group-2" rows={teach} className="lg:col-span-2" /> : null}
-        </nav>
-        <div>{props.signOut}</div>
-      </div>
-    </div>
+          <p className="max-w-3xl text-pretty text-muted-foreground type-meta">{t('nav.me.subtitle')}</p>
+        </div>
+      }
+      bodyClassName="gap-6 pt-6 md:pt-8"
+    >
+      <SectionSurface as="section" aria-label={t('nav.me.statusLabel')} className="p-4 md:p-5">
+        <div className="grid grid-cols-1 divide-y divide-border md:grid-cols-3 md:divide-x md:divide-y-0">
+          <AppLink
+            to="/study/today"
+            className="flex min-h-14 min-w-0 items-center gap-3 rounded-2xl py-3 first:pt-0 motion-safe:transition-colors hover:bg-surface-tint md:px-4 md:py-1 md:first:pl-0"
+          >
+            <SettingsRowIcon icon={CalendarCheck2Icon} tone="vocab" />
+            <span className="flex min-w-0 flex-1 flex-col gap-1">
+              <span className="type-meta text-muted-foreground">{t('nav.me.todayTitle')}</span>
+              <span className="text-pretty type-item text-foreground">{t('nav.me.todayDue', { count: props.dueCount ?? 0 })}</span>
+            </span>
+          </AppLink>
+          <AppLink
+            to="/stats/streak"
+            className="flex min-h-14 min-w-0 items-center gap-3 rounded-2xl py-3 motion-safe:transition-colors hover:bg-surface-tint md:px-4 md:py-1"
+          >
+            <SettingsRowIcon icon={CalendarDaysIcon} tone="progress" />
+            <span className="flex min-w-0 flex-1 flex-col gap-1">
+              <span className="type-meta text-muted-foreground">{t('nav.streak')}</span>
+              <span className="text-pretty type-item text-foreground">{streakTrayValue}</span>
+            </span>
+          </AppLink>
+          <AppLink
+            to="/notifications"
+            className="flex min-h-14 min-w-0 items-center gap-3 rounded-2xl py-3 last:pb-0 motion-safe:transition-colors hover:bg-surface-tint md:px-4 md:py-1 md:last:pr-0"
+          >
+            <SettingsRowIcon icon={showSyncState ? CloudCheckIcon : BellIcon} tone="story" />
+            <span className="flex min-w-0 flex-1 flex-col gap-1">
+              <span className="type-meta text-muted-foreground">{thirdTileLabel}</span>
+              <span className="text-pretty type-item text-foreground">{thirdTileValue}</span>
+            </span>
+          </AppLink>
+        </div>
+      </SectionSurface>
+      <nav aria-label={t('nav.me.sections')} className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2">
+        <Section id="me-study" label={t('nav.area.study')} part="settings-group" rows={study} />
+        <Section id="me-app" label={t('nav.area.app')} part={props.canTeach ? 'settings-group-3' : 'settings-group-2'} rows={app} />
+        {props.canTeach ? <Section id="me-teach" label={t('nav.area.teach')} part="settings-group-2" rows={teach} className="lg:col-span-2" /> : null}
+      </nav>
+      <div>{props.signOut}</div>
+    </StagePageShell>
   )
 }

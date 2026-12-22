@@ -9,7 +9,7 @@ import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdow
 import { Skeleton } from '@/components/ui/skeleton'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
-import { ActionGroup, adminPageVariants, AppLink, DataTableRowMenu } from '@/shared/ui'
+import { ActionGroup, AdminPageHeader, AdminPageShell, AppLink, DataTableRowMenu, SectionSurface, sectionSurfaceClassName } from '@/shared/ui'
 
 import { REPORT_REASON_MESSAGES } from '../domain/story-comments'
 import { reasonsByCount, writerName, type ReportedComment } from '../domain/story-moderation'
@@ -81,7 +81,7 @@ function ReportedRow({
       <div className="flex min-w-0 flex-1 flex-col gap-3 lg:grid lg:grid-cols-12 lg:gap-5">
         <div className="flex min-w-0 flex-col gap-1.5 lg:col-span-4">
           <div className="flex flex-wrap items-center gap-2">
-            <span data-free-name="" className="text-pretty type-item text-foreground">
+            <span data-free-name="" className="min-w-0 text-pretty break-words type-item text-foreground">
               {name}
             </span>
             {item.status === 'auto_hidden' ? <Badge variant="outline">{t('admin.stories.comments.autoHidden')}</Badge> : null}
@@ -195,16 +195,16 @@ export function CommentModerationView({ status, items, busy, onReload, ...action
   }, [items, status])
 
   return (
-    <div className={adminPageVariants({ measure: 'standard', density: 'compact' })}>
-      <header data-part="ph" className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-balance type-title text-foreground max-md:sr-only">{t('admin.stories.comments.title')}</h1>
-          <p className="text-pretty type-meta text-muted-foreground">{t('admin.stories.comments.subtitle')}</p>
-        </div>
-        {status === 'ready' && items.length > 0 ? (
-          <p className="hidden type-meta text-muted-foreground lg:block">{t('admin.stories.comments.shortcutHint')}</p>
-        ) : null}
-      </header>
+    <AdminPageShell measure="standard" density="compact">
+      <AdminPageHeader
+        title={t('admin.stories.comments.title')}
+        subtitle={t('admin.stories.comments.subtitle')}
+        actions={
+          status === 'ready' && items.length > 0 ? (
+            <p className="hidden type-meta text-muted-foreground lg:block">{t('admin.stories.comments.shortcutHint')}</p>
+          ) : undefined
+        }
+      />
       {status === 'loading' ? (
         <div role="status" aria-label={t('common.loading')} className="flex flex-col gap-2">
           <Skeleton className="h-36" />
@@ -223,12 +223,18 @@ export function CommentModerationView({ status, items, busy, onReload, ...action
           </AlertAction>
         </Alert>
       ) : items.length === 0 ? (
-        <div className="flex flex-col gap-1 rounded-3xl border border-dashed border-border px-5 py-10 text-center">
+        <SectionSurface surface="outlined" className="flex flex-col gap-1 border-dashed px-5 py-10 text-center">
           <p className="type-body text-foreground">{t('admin.stories.comments.empty')}</p>
           <p className="text-pretty type-meta text-muted-foreground">{t('admin.stories.comments.emptyBody')}</p>
-        </div>
+        </SectionSurface>
       ) : (
-        <ul aria-label={t('admin.stories.comments.title')} aria-busy={busy || undefined} className="flex flex-col divide-y divide-border overflow-hidden rounded-3xl border border-border bg-surface-raised shadow-card-rest">
+        <ul
+          aria-label={t('admin.stories.comments.title')}
+          aria-busy={busy || undefined}
+          data-slot="section-surface"
+          data-surface="raised"
+          className={sectionSurfaceClassName({ density: 'flush', className: 'flex flex-col divide-y divide-border overflow-hidden' })}
+        >
           {items.map((item) => (
             <ReportedRow
               key={item.id}
@@ -245,6 +251,6 @@ export function CommentModerationView({ status, items, busy, onReload, ...action
           ))}
         </ul>
       )}
-    </div>
+    </AdminPageShell>
   )
 }

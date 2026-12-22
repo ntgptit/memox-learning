@@ -256,6 +256,10 @@ describe('the dark stage of the Learn hero (DESIGN.md "Màu", owner 2026-12-12),
     expect(contrast(colour('rail-fill-story'), track), 'rail-fill-story').toBeGreaterThanOrEqual(3)
   })
 
+  it.each(GROUNDS)('shows the focus ring clearly on %s', (_ground, ground) => {
+    expect(contrast(colour('ring'), ground), 'stage ring').toBeGreaterThanOrEqual(3)
+  })
+
   it('stands apart from the dark page by its own colour, as any surface must (ΔEok 5, scripts/verify-screen-surface.mjs)', () => {
     expect(deltaE(base, parse(dark.get('background')!))).toBeGreaterThanOrEqual(5)
   })
@@ -475,61 +479,70 @@ describe.each([
   })
 })
 
-describe('the Obsidian Aurora deck covers and Obsidian Hardcover story books (M30 Architecture 1)', () => {
+describe('the 5 Ebook tiers, 6 Story bindings, and 3 DeckCover roles (.scheme-paper + actual binding/tier surfaces)', () => {
   const light = tokensOf(':root')
   const dark = tokensOf('.dark')
+  const paper = tokensOf('.scheme-paper')
   const colour = (map: Map<string, string>, name: string) => parse(map.get(name) ?? light.get(name)!)
+  const utilityBody = (name: string) => {
+    const match = new RegExp(`@utility\\s+${name}\\s*\\{([\\s\\S]*?)\\n\\}`).exec(css)
+    return match?.[1] ?? ''
+  }
+  const propOf = (body: string, prop: string) => {
+    const match = new RegExp(`(?:^|;|\\s)${prop}:\\s*([^;]+);`).exec(body)
+    return match?.[1]?.trim()
+  }
 
-  it('keeps obsidian ink at AAA on obsidian base and on every Aurora 1..6 ground and frosted pill', () => {
-    const ink = colour(light, 'obsidian-ink')
-    const base = colour(light, 'obsidian-base')
-    expect(contrast(ink, base)).toBeGreaterThanOrEqual(7)
-    expect(contrast(colour(light, 'obsidian-ink-muted'), base)).toBeGreaterThanOrEqual(4.5)
-    for (const index of [1, 2, 3, 4, 5, 6]) {
-      const bg = colour(light, `aurora-${index}-bg`)
-      const lit = over(colour(light, `aurora-${index}-glow`), bg)
-      const pill = over([base[0], base[1], base[2], 0.75], lit)
-      expect(contrast(ink, bg), `aurora-${index}-bg`).toBeGreaterThanOrEqual(7)
-      expect(contrast(ink, pill), `aurora-${index}-pill`).toBeGreaterThanOrEqual(7)
+  it('keeps DeckCover vocab ink and frosted pills at AAA on light-paper surfaces in both light and dark modes', () => {
+    const vocabBg = colour(paper, 'pillar-vocab')
+    const vocabInk = colour(paper, 'pillar-vocab-foreground')
+    expect(contrast(vocabInk, vocabBg)).toBeGreaterThanOrEqual(7)
+    for (const objectFill of [colour(light, 'object'), colour(dark, 'object')]) {
+      const pill = over([objectFill[0], objectFill[1], objectFill[2], 0.9], vocabBg)
+      expect(contrast(vocabInk, pill)).toBeGreaterThanOrEqual(7)
     }
   })
 
-  it('keeps book ink and book level chip readable at AA/AAA across the obsidian hardcover gradients', () => {
-    const ink = colour(light, 'book-ink')
-    const top = colour(light, 'book-cover-top')
-    const bottom = colour(light, 'book-cover-bottom')
-    const lit = over(colour(light, 'book-cover-glow'), top)
-    const chip = over(colour(light, 'book-chip-bg'), top)
-    const chipLit = over(colour(light, 'book-chip-bg'), lit)
-    expect(contrast(ink, top)).toBeGreaterThanOrEqual(7)
-    expect(contrast(ink, bottom)).toBeGreaterThanOrEqual(7)
-    expect(contrast(ink, lit)).toBeGreaterThanOrEqual(7)
-    expect(contrast(ink, chip)).toBeGreaterThanOrEqual(7)
-    expect(contrast(ink, chipLit)).toBeGreaterThanOrEqual(4.5)
-    expect(contrast(chip, top)).toBeGreaterThanOrEqual(1.1)
-    expect(contrast(over(colour(light, 'book-chip-edge'), top), top)).toBeGreaterThanOrEqual(1.5)
+  it.each(['beginner', 'intermediate', 'advanced', 'topik', 'default'] as const)('keeps Ebook tier %s board ink and level pill at AA/AAA', (tier) => {
+    const body = utilityBody(`book-tier-${tier}`)
+    const board = parse(propOf(body, '--eb-board')!)
+    const tint = parse(propOf(body, '--eb-tint')!)
+    const ink = parse(propOf(body, '--eb-ink')!)
+    const titleInk = colour(light, 'object-foreground')
+    expect(contrast(titleInk, board)).toBeGreaterThanOrEqual(12)
+    expect(contrast(ink, tint)).toBeGreaterThanOrEqual(4.5)
   })
 
-  it('separates obsidian covers from dark raised Bento surfaces via --obsidian-edge and keeps dark accent badges at AA', () => {
+  it('keeps all 6 StoryBook bindings readable at AA/AAA on their actual painted surfaces and over uploaded covers', () => {
+    const titleInk = colour(light, 'object-foreground')
+    const pairs: readonly [string, string, string][] = [
+      ['tome title', propOf(utilityBody('book-bind-tome'), 'color')!, '#102c34'],
+      ['tome pill', propOf(utilityBody('book-bind-tome-pill'), 'color')!, '#102c34'],
+      ['paperback title', propOf(utilityBody('book-bind-paperback'), 'color')!, propOf(utilityBody('book-bind-paperback'), 'background-color')!],
+      ['paperback pill', propOf(utilityBody('book-bind-paperback-pill'), 'color')!, propOf(utilityBody('book-bind-paperback-pill'), 'background-color')!],
+      ['journal patch', propOf(utilityBody('book-bind-journal-patch'), 'color')!, propOf(utilityBody('book-bind-journal-patch'), 'background-color')!],
+      ['journal pill', propOf(utilityBody('book-bind-journal-pill'), 'color')!, propOf(utilityBody('book-bind-journal-pill'), 'background-color')!],
+      ['stab slip', propOf(utilityBody('book-bind-stab-slip'), 'color')!, propOf(utilityBody('book-bind-stab-slip'), 'background-color')!],
+      ['stab pill', propOf(utilityBody('book-bind-stab-pill'), 'color')!, '#fbf3e4'],
+      ['obi band', propOf(utilityBody('book-bind-obi-band'), 'color')!, propOf(utilityBody('book-bind-obi-band'), 'background-color')!],
+      ['obi pill', propOf(utilityBody('book-bind-obi-pill'), 'color')!, '#fbf5e8'],
+      ['slipcase title', propOf(utilityBody('book-bind-slipcase-box'), 'color')!, '#b83b24'],
+      ['slipcase pill', propOf(utilityBody('book-bind-slipcase-pill'), 'color')!, propOf(utilityBody('book-bind-slipcase-pill'), 'background-color')!],
+    ]
+    for (const [label, fg, bg] of pairs) expect(contrast(parse(fg), parse(bg)), label).toBeGreaterThanOrEqual(4.5)
+    for (const objectFill of [colour(light, 'object'), colour(dark, 'object')]) {
+      const onWhite = over([objectFill[0], objectFill[1], objectFill[2], 0.9], [255, 255, 255, 1])
+      const onBlack = over([objectFill[0], objectFill[1], objectFill[2], 0.9], [0, 0, 0, 1])
+      expect(contrast(titleInk, onWhite)).toBeGreaterThanOrEqual(7)
+      expect(contrast(titleInk, onBlack)).toBeGreaterThanOrEqual(7)
+    }
+    expect(utilityBody('shadow-book-lift')).not.toContain('box-shadow:')
+  })
+
+  it('keeps dark accent badges at AA over dark raised Bento surfaces and forbids opacity modifiers on custom @utility bg-* classes', () => {
     const raised = colour(dark, 'surface-raised')
-    const edge = over(colour(dark, 'obsidian-edge'), raised)
-    expect(contrast(edge, raised)).toBeGreaterThanOrEqual(1.1)
     const accentBg = over(colour(dark, 'accent'), raised)
     expect(contrast(colour(dark, 'accent-foreground'), accentBg)).toBeGreaterThanOrEqual(4.5)
-  })
-
-  it('registers obsidian and book tokens in @theme inline for Tailwind utilities', () => {
-    for (const name of ['obsidian-base', 'obsidian-ink', 'obsidian-ink-muted', 'obsidian-edge', 'obsidian-rim', 'book-ink', 'book-cover-bottom', 'book-chip', 'book-chip-edge']) {
-      expect(css).toContain(`--color-${name}:`)
-    }
-  })
-
-  it('keeps the full-cover level chip at AAA even over a white cover and forbids opacity modifiers on custom @utility bg-* classes', () => {
-    const ink = colour(light, 'book-ink')
-    const bottom = colour(light, 'book-cover-bottom')
-    const white: Rgba = [255, 255, 255, 1]
-    const chipOnWhite = over([bottom[0], bottom[1], bottom[2], 0.85], white)
-    expect(contrast(ink, chipOnWhite)).toBeGreaterThanOrEqual(7)
 
     const srcDir = fileURLToPath(new URL('../../', import.meta.url))
     const walk = (dir: string): string[] =>
@@ -539,7 +552,7 @@ describe('the Obsidian Aurora deck covers and Obsidian Hardcover story books (M3
       .flatMap((file) =>
         readFileSync(file, 'utf8')
           .split('\n')
-          .flatMap((line, index) => (/\bbg-(?:story-cover|aurora|stage|spotlight)\/\d+/.test(line) ? [`${relative(srcDir, file)}:${index + 1}: ${line.trim().slice(0, 120)}`] : [])),
+          .flatMap((line, index) => (/\bbg-(?:stage|spotlight)\/\d+/.test(line) ? [`${relative(srcDir, file)}:${index + 1}: ${line.trim().slice(0, 120)}`] : [])),
       )
     expect(offenders).toEqual([])
   })

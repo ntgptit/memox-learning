@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { clearRemoteReadCache } from '@/shared/hooks/remote-read-cache'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import { permissionsOf } from '../../../../tests/system-role-permissions'
 import type { AdminRole, RoleHolder } from '../data/role-admin'
 import type { AdminUserRow } from '../data/user-admin'
@@ -45,8 +46,9 @@ beforeEach(() => {
 
 describe('RolesScreen (SCR-A-ROLES)', () => {
   it('shows the roles with their holders, what the chosen role may do, and its holders (ST-A-ROLES-LOADED, ACT-A-ROLES-OPEN)', async () => {
-    await renderWithRouter(<RolesScreen />, '/admin/roles')
+    const { container } = await renderWithRouter(<RolesScreen />, '/admin/roles')
     expect(await screen.findByRole('button', { name: 'Quản trị viên · 2' })).toHaveAttribute('aria-pressed', 'true')
+    assertScreenContracts(container)
     expect(screen.getByRole('heading', { name: 'Quyền Quản trị viên' })).toBeInTheDocument()
     expect(screen.getByText('Chỉ Super admin gán hoặc thu hồi vai trò Quản trị viên.')).toBeInTheDocument()
     const table = await screen.findByRole('table', { name: 'Danh sách người giữ vai trò' })
@@ -85,6 +87,7 @@ describe('RolesScreen (SCR-A-ROLES)', () => {
     await renderWithRouter(<RolesScreen />, '/admin/roles?role=editor')
     await userEvent.click(await screen.findByRole('button', { name: 'Gán vai trò' }))
     const dialog = screen.getByRole('dialog', { name: 'Gán vai trò' })
+    assertScreenContracts(dialog)
     await waitFor(() => expect(rpc.searchUsers).toHaveBeenCalledWith(client, '', 8))
     await userEvent.click(within(dialog).getByRole('button', { name: 'Gán' }))
     expect(within(dialog).getByText('Chọn một tài khoản.')).toBeInTheDocument()
@@ -104,6 +107,7 @@ describe('RolesScreen (SCR-A-ROLES)', () => {
     await renderWithRouter(<RolesScreen />, '/admin/roles?role=editor')
     await userEvent.click(await screen.findByRole('button', { name: 'Gán vai trò' }))
     const dialog = screen.getByRole('dialog', { name: 'Gán vai trò' })
+    assertScreenContracts(dialog)
     await userEvent.click(within(dialog).getByRole('combobox', { name: 'Tài khoản' }))
     await userEvent.click(await screen.findByRole('option', { name: /An Nguyễn/ }))
     await userEvent.click(within(dialog).getByRole('button', { name: 'Gán' }))

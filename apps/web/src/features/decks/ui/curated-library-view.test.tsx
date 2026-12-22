@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import type { CuratedTile } from '../screens/curated-model'
 
@@ -20,23 +21,26 @@ describe('CuratedLibraryView (S20, SCR-C-CURATED-LIBRARY)', () => {
     expect(status).toBeInTheDocument()
     expect(status).toHaveClass('sr-only', 'type-meta')
     expect(container.querySelectorAll('.bg-surface-raised [data-slot="skeleton"]').length).toBeGreaterThan(0)
+    assertScreenContracts(container)
   })
 
   it('says the library needs a connection and retries, keeping the area tabs (ST-C-CURATED-LIBRARY-ERROR, -OFFLINE, ACT-C-CURATED-LIBRARY-RETRY)', async () => {
     const onRetry = vi.fn()
-    await library({ status: 'error', offline: true, onRetry, tiles: [] })
+    const { container } = await library({ status: 'error', offline: true, onRetry, tiles: [] })
     expect(screen.getByText('Không tải được bộ thẻ mẫu')).toBeInTheDocument()
     expect(screen.getByText('Cần có kết nối mạng. Kiểm tra mạng rồi thử lại.')).toBeInTheDocument()
     expect(screen.getByRole('alert').parentElement).toHaveClass('bg-surface-raised')
     await userEvent.click(screen.getByRole('button', { name: 'Thử lại' }))
     expect(onRetry).toHaveBeenCalled()
     expect(screen.getByRole('link', { name: 'Của tôi' })).toHaveAttribute('href', '/decks')
+    assertScreenContracts(container)
   })
 
   it('says when nothing is published (ST-C-CURATED-LIBRARY-EMPTY)', async () => {
     const { container } = await library({ tiles: [] })
     expect(screen.getByText('Chưa có bộ thẻ mẫu nào')).toBeInTheDocument()
     expect(container.querySelector('.bg-surface-raised [data-slot="empty"]')).not.toBeNull()
+    assertScreenContracts(container)
   })
 
   it('lists the decks as equal-height bento cards with their card counts, each opening its preview (ST-C-CURATED-LIBRARY-LOADED, ACT-C-CURATED-LIBRARY-OPEN)', async () => {
@@ -50,6 +54,7 @@ describe('CuratedLibraryView (S20, SCR-C-CURATED-LIBRARY)', () => {
     expect(screen.getByRole('link', { name: 'Bộ thẻ mẫu' })).toHaveAttribute('aria-current', 'page')
     expect(document.querySelector('[data-part="band"]')).toHaveClass('bg-stage')
     expect(screen.getByText('2 bộ thẻ')).toBeInTheDocument()
+    assertScreenContracts(container)
   })
 
   it('filters by tag inside a raised filter bar, and shows no chips without tags (ACT-C-CURATED-LIBRARY-TAG)', async () => {
@@ -62,6 +67,7 @@ describe('CuratedLibraryView (S20, SCR-C-CURATED-LIBRARY)', () => {
     expect(screen.getByRole('button', { name: 'Tất cả', pressed: true })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'TOPIK I' }))
     expect(onTagChange).toHaveBeenCalledWith('TOPIK I')
+    assertScreenContracts(container)
   })
 })
 

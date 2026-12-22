@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { ExamFormat, PublishedExam } from '../data/exam-catalogue'
 
 import { ExamHubView, type ExamHubViewProps } from './exam-hub-view'
@@ -114,15 +115,19 @@ describe('ExamHubView (S23, SCR-C-EXAM-HUB)', () => {
     expect(statuses.length).toBeGreaterThan(0)
     expect(statuses[0]).toHaveAttribute('aria-busy', 'true')
     expect(container.querySelectorAll('.bg-surface-raised [data-slot="skeleton"]').length).toBeGreaterThan(0)
+    assertScreenContracts(container)
     unmount()
     const second = await renderWithRouter(<ExamHubView {...props({ status: 'error', online: false, onRetry })} />)
     expect(await screen.findByText('Không tải được khu luyện thi')).toBeInTheDocument()
     expect(screen.getByText('Cần có kết nối mạng. Kiểm tra mạng rồi thử lại.')).toBeInTheDocument()
     screen.getByRole('button', { name: 'Thử lại' }).click()
     expect(onRetry).toHaveBeenCalled()
+    assertScreenContracts(second.container)
     second.unmount()
-    await renderWithRouter(<ExamHubView {...props({ formats: [] })} />)
+    const empty = await renderWithRouter(<ExamHubView {...props({ formats: [] })} />)
     expect(await screen.findByText('Chưa có đề thi nào')).toBeInTheDocument()
+    expect(empty.container.querySelector('[data-slot="cover-illustration"][data-key="12"]')).not.toBeNull()
+    assertScreenContracts(empty.container)
   })
 
   it('frames the hub on surface-tint under an Obsidian Sapphire stage with floating native-sm ExamPaper format cards and no scale-75 hacks', async () => {
@@ -168,5 +173,19 @@ describe('ExamHubView (S23, SCR-C-EXAM-HUB)', () => {
     }
     const historyLink = screen.getByRole('link', { name: /Lịch sử thi/ })
     expect(historyLink.querySelector('[data-slot="mini-trophy"]')).not.toBeNull()
+    assertScreenContracts(container)
+  })
+
+  it('renders native 1:1 ExamPaper size="xs" for mobile and size="sm" for desktop without ObjectCompact zoom', async () => {
+    const { container } = await renderWithRouter(<ExamHubView {...props()} />)
+    await screen.findByRole('link', { name: /TOPIK I\b.*Cấp 1–2/s })
+    const xsSheet = container.querySelector('[data-slot="exam-paper"][data-size="xs"]')
+    const smSheet = container.querySelector('[data-slot="exam-paper"][data-size="sm"]')
+    expect(xsSheet).not.toBeNull()
+    expect(xsSheet?.parentElement).toHaveClass('md:hidden')
+    expect(smSheet).not.toBeNull()
+    expect(smSheet?.parentElement).toHaveClass('max-md:hidden')
+    expect(container.querySelector('[data-slot="object-compact"]')).toBeNull()
+    assertScreenContracts(container)
   })
 })

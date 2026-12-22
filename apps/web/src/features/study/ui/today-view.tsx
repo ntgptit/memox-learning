@@ -7,48 +7,51 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { Skeleton } from '@/components/ui/skeleton'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
-import { ActionGroup, AppLink, CoverIllustration, EMPTY_STATE_ILLUSTRATION } from '@/shared/ui'
+import { ActionGroup, AppLink, CoverIllustration, EMPTY_STATE_ILLUSTRATION, SectionSurface, StagePageShell } from '@/shared/ui'
 
 import { TodayDeckRow } from './today-deck-row'
 import { TodayProgressPanel } from './today-progress-panel'
 import type { TodayAllAction, TodayLists, TodayRow, TodayViewProps } from './today-view-types'
 
-const BENTO_CARD = 'rounded-4xl border border-border bg-surface-raised p-5 shadow-card-rest md:p-6'
-
 export function TodayView({ dateLabel, lists, panel }: TodayViewProps) {
   const t = useT()
   return (
-    <div data-part="side" className="relative isolate flex flex-1 flex-col bg-surface-tint pb-12 md:pb-16">
-      <TodayStage dateLabel={dateLabel} lists={lists} />
-      <div className="mx-auto grid w-full max-w-312 gap-6 px-4 pt-6 md:gap-8 md:px-6 md:pt-8 lg:grid-cols-12">
-        <section
+    <StagePageShell
+      launchState={lists.status}
+      band={<TodayStageContent dateLabel={dateLabel} lists={lists} />}
+      bandClassName="px-4 pt-4 pb-6 md:px-10 md:pt-8 md:pb-8"
+      bodyClassName="pt-6 md:pt-8"
+    >
+      <div data-part="side" className="grid gap-6 md:gap-8 lg:grid-cols-12">
+        <SectionSurface
+          as="section"
           aria-labelledby="today-title"
           aria-busy={lists.status === 'loading' || undefined}
           className={cn(
-            BENTO_CARD,
-            'flex min-w-0 flex-col',
+            'flex flex-col p-5 md:p-6',
             lists.status === 'loading' ? 'gap-4' : 'gap-8',
             panel === 'unavailable' ? 'lg:col-span-12' : 'lg:col-span-7 xl:col-span-8',
           )}
         >
           <TodayBody lists={lists} />
-        </section>
+        </SectionSurface>
         {panel === 'unavailable' ? null : (
-          <aside
+          <SectionSurface
+            as="aside"
             aria-label={t('today.progress.title')}
             aria-busy={panel === null || undefined}
             data-part="side/panel"
-            className={cn(BENTO_CARD, 'flex min-w-0 flex-col gap-6 lg:col-span-5 xl:col-span-4')}
+            className="flex flex-col gap-6 p-5 md:p-6 lg:col-span-5 xl:col-span-4"
           >
             {panel === null ? <PanelSkeleton /> : <TodayProgressPanel panel={panel} />}
-          </aside>
+          </SectionSurface>
         )}
       </div>
-    </div>
+    </StagePageShell>
   )
 }
 
-function TodayStage({ dateLabel, lists }: { dateLabel: string; lists: TodayLists }) {
+function TodayStageContent({ dateLabel, lists }: { dateLabel: string; lists: TodayLists }) {
   const t = useT()
   const intl = useIntl()
   const hasWork = lists.status === 'ready' && (lists.due.length > 0 || lists.fresh.length > 0)
@@ -61,58 +64,54 @@ function TodayStage({ dateLabel, lists }: { dateLabel: string; lists: TodayLists
       : []
   const showKpis = lists.status === 'ready' && (lists.dueTotal > 0 || lists.newTotal > 0)
   return (
-    <div className="relative mx-auto w-full max-w-312 md:px-6 md:pt-4">
-      <div data-part="band" className="dark scheme-stage overflow-x-clip rounded-b-4xl bg-stage px-4 pt-4 pb-6 text-foreground shadow-paper-lift md:rounded-4xl md:px-10 md:pt-8 md:pb-8">
-        <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
-          <div className="flex min-w-0 flex-col gap-3 lg:col-span-8">
-            <AppLink
-              to="/study"
-              data-part="more"
-              className="hidden min-h-11 w-fit items-center gap-1 rounded-lg type-label text-muted-foreground hover:text-foreground md:inline-flex"
-            >
-              <ChevronLeftIcon aria-hidden="true" className="size-4" />
-              {t('nav.area.study')}
-            </AppLink>
-            <h1 id="today-title" data-part="side/h1" className="type-display text-foreground max-md:sr-only">
-              {t('today.title')}
-            </h1>
-            {lists.status === 'loading' ? (
-              <div aria-hidden="true" className="flex flex-col gap-3">
-                <Skeleton className="h-6 w-3/4" />
-                <Skeleton className="h-12 w-56" />
-              </div>
-            ) : hasWork ? (
-              <>
-                <p data-part="side/lead" className="type-lead text-muted-foreground">
-                  {t('today.lead', { date: dateLabel, parts: parts.join(', ') })}
-                </p>
-                <ActionGroup data-part="side/cl" className="mt-2">
-                  {lists.reviewAll === null ? null : <AllLink action={lists.reviewAll} kind="review" primary part="side/cl/btn" />}
-                  {lists.learnAll === null ? null : (
-                    <AllLink action={lists.learnAll} kind="learn" primary={lists.reviewAll === null} part={lists.reviewAll === null ? 'side/cl/btn' : 'side/cl/btn-2'} />
-                  )}
-                </ActionGroup>
-              </>
-            ) : (
-              <p data-part="side/lead" className="type-lead text-muted-foreground">
-                {dateLabel}
-              </p>
-            )}
+    <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
+      <div className="flex min-w-0 flex-col gap-3 lg:col-span-8">
+        <AppLink
+          to="/study"
+          data-part="more"
+          className="hidden min-h-11 w-fit items-center gap-1 rounded-lg type-label text-muted-foreground hover:text-foreground md:inline-flex"
+        >
+          <ChevronLeftIcon aria-hidden="true" className="size-4" />
+          {t('nav.area.study')}
+        </AppLink>
+        <h1 id="today-title" data-part="side/h1" className="type-display text-foreground max-md:sr-only">
+          {t('today.title')}
+        </h1>
+        {lists.status === 'loading' ? (
+          <div aria-hidden="true" className="flex flex-col gap-3">
+            <Skeleton className="h-6 w-3/4" />
+            <Skeleton className="h-12 w-56" />
           </div>
-          {showKpis ? (
-            <dl className="hidden lg:col-span-4 lg:grid lg:grid-cols-2 lg:gap-3">
-              <div className="flex flex-col-reverse justify-between gap-1 rounded-2xl border border-border bg-card p-4">
-                <dt className="type-meta text-muted-foreground">{t('today.stage.due')}</dt>
-                <dd className="type-stat text-foreground tabular-nums">{intl.formatNumber(lists.dueTotal)}</dd>
-              </div>
-              <div className="flex flex-col-reverse justify-between gap-1 rounded-2xl border border-border bg-card p-4">
-                <dt className="type-meta text-muted-foreground">{t('today.stage.new')}</dt>
-                <dd className="type-stat text-foreground tabular-nums">{intl.formatNumber(lists.newTotal)}</dd>
-              </div>
-            </dl>
-          ) : null}
-        </div>
+        ) : hasWork ? (
+          <>
+            <p data-part="side/lead" className="type-lead text-muted-foreground">
+              {t('today.lead', { date: dateLabel, parts: parts.join(', ') })}
+            </p>
+            <ActionGroup data-part="side/cl" className="pt-1">
+              {lists.reviewAll === null ? null : <AllLink action={lists.reviewAll} kind="review" primary part="side/cl/btn" />}
+              {lists.learnAll === null ? null : (
+                <AllLink action={lists.learnAll} kind="learn" primary={lists.reviewAll === null} part={lists.reviewAll === null ? 'side/cl/btn' : 'side/cl/btn-2'} />
+              )}
+            </ActionGroup>
+          </>
+        ) : (
+          <p data-part="side/lead" className="type-lead text-muted-foreground">
+            {dateLabel}
+          </p>
+        )}
       </div>
+      {showKpis ? (
+        <dl className="hidden lg:col-span-4 lg:grid lg:grid-cols-2 lg:gap-3">
+          <div className="flex flex-col-reverse justify-between gap-1 rounded-2xl border border-border bg-card p-4">
+            <dt className="type-meta text-muted-foreground">{t('today.stage.due')}</dt>
+            <dd className="type-stat text-foreground tabular-nums">{intl.formatNumber(lists.dueTotal)}</dd>
+          </div>
+          <div className="flex flex-col-reverse justify-between gap-1 rounded-2xl border border-border bg-card p-4">
+            <dt className="type-meta text-muted-foreground">{t('today.stage.new')}</dt>
+            <dd className="type-stat text-foreground tabular-nums">{intl.formatNumber(lists.newTotal)}</dd>
+          </div>
+        </dl>
+      ) : null}
     </div>
   )
 }

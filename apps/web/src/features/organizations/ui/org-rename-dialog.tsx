@@ -1,11 +1,21 @@
 import { useId, useState, type FormEvent } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/ui/spinner'
 import { useT } from '@/shared/hooks/use-t'
+import {
+  ActionGroup,
+  ResponsiveOverlay,
+  ResponsiveOverlayBody,
+  ResponsiveOverlayClose,
+  ResponsiveOverlayContent,
+  ResponsiveOverlayDescription,
+  ResponsiveOverlayFooter,
+  ResponsiveOverlayHeader,
+  ResponsiveOverlayTitle,
+} from '@/shared/ui'
 
 import { checkOrgName, ORG_NAME_MAX } from '../domain/org-name'
 
@@ -19,6 +29,7 @@ export interface OrgRenameDialogProps {
 
 export function OrgRenameDialog({ open, onOpenChange, currentName, pending, onSubmit }: OrgRenameDialogProps) {
   const t = useT()
+  const formId = useId()
   const nameId = useId()
   const [draft, setDraft] = useState(currentName)
   const check = checkOrgName(draft, currentName)
@@ -31,14 +42,14 @@ export function OrgRenameDialog({ open, onOpenChange, currentName, pending, onSu
   }
 
   return (
-    <Dialog open={open} onOpenChange={(next) => !pending && onOpenChange(next)}>
-      <DialogContent closeLabel={t('common.cancel')}>
-        <DialogHeader>
-          <DialogTitle>{t('admin.orgs.rename.title')}</DialogTitle>
-          <DialogDescription>{t('admin.orgs.rename.body')}</DialogDescription>
-        </DialogHeader>
-        <form onSubmit={submit} noValidate className="flex min-h-0 min-w-0 flex-col gap-6">
-          <DialogBody>
+    <ResponsiveOverlay open={open} onOpenChange={(next) => !pending && onOpenChange(next)}>
+      <ResponsiveOverlayContent closeLabel={t('common.cancel')}>
+        <ResponsiveOverlayHeader>
+          <ResponsiveOverlayTitle>{t('admin.orgs.rename.title')}</ResponsiveOverlayTitle>
+          <ResponsiveOverlayDescription>{t('admin.orgs.rename.body')}</ResponsiveOverlayDescription>
+        </ResponsiveOverlayHeader>
+        <ResponsiveOverlayBody>
+          <form id={formId} onSubmit={submit} noValidate className="flex min-w-0 flex-col gap-6">
             <FieldGroup>
               <Field data-invalid={error === null ? undefined : true} data-disabled={pending || undefined}>
                 <FieldLabel htmlFor={nameId}>{t('admin.orgs.name')}</FieldLabel>
@@ -55,16 +66,18 @@ export function OrgRenameDialog({ open, onOpenChange, currentName, pending, onSu
                 {error === null ? <FieldDescription>{t('admin.orgs.rename.hint', { max: ORG_NAME_MAX })}</FieldDescription> : <FieldError>{error}</FieldError>}
               </Field>
             </FieldGroup>
-          </DialogBody>
-          <DialogFooter>
-            <DialogClose render={<Button type="button" variant="outline" disabled={pending} />}>{t('common.cancel')}</DialogClose>
-            <Button type="submit" disabled={pending || !check.ok}>
+          </form>
+        </ResponsiveOverlayBody>
+        <ResponsiveOverlayFooter>
+          <ActionGroup className="w-full sm:w-auto sm:justify-end">
+            <ResponsiveOverlayClose render={<Button type="button" variant="outline" disabled={pending} />}>{t('common.cancel')}</ResponsiveOverlayClose>
+            <Button type="submit" form={formId} disabled={pending || !check.ok}>
               {pending ? <Spinner data-icon="inline-start" /> : null}
               {t('admin.orgs.rename.confirm')}
             </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+          </ActionGroup>
+        </ResponsiveOverlayFooter>
+      </ResponsiveOverlayContent>
+    </ResponsiveOverlay>
   )
 }

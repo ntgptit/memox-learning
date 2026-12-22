@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { MediaAsset } from '../data/media-admin'
 
 import { MediaScreen } from './media-screen'
@@ -74,8 +75,9 @@ const openMenu = async (name: string) => {
 describe('MediaScreen (SCR-A-CONTENT-MEDIA)', () => {
   it('lists the files with kind, size and state (ST-A-CONTENT-MEDIA-LOADED, -STATUS)', async () => {
     rpc.listMediaPage.mockResolvedValue({ rows: [asset('a'), asset('b', { published: true })], total: 2 })
-    await renderWithRouter(<MediaScreen />, '/admin/content/media')
+    const { container } = await renderWithRouter(<MediaScreen />, '/admin/content/media')
     const table = await screen.findByRole('table', { name: 'Thư viện media' })
+    assertScreenContracts(container)
     expect(within(table).getByText('anh-a.png')).toBeInTheDocument()
     expect(within(table).getAllByText('625 KB')).toHaveLength(2)
     expect(within(table).getByText('Bản nháp')).toBeInTheDocument()
@@ -95,6 +97,7 @@ describe('MediaScreen (SCR-A-CONTENT-MEDIA)', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Tải lên' })).toBeEnabled())
     await userEvent.click(screen.getByRole('button', { name: 'Tải lên' }))
     const dialog = screen.getByRole('dialog', { name: 'Tải tệp lên' })
+    assertScreenContracts(within(dialog).getByText('Tệp').closest('[role="dialog"]') as HTMLElement)
     const input = within(dialog).getByLabelText('Tệp')
     await userEvent.upload(input, new File(['x'], 'ghi-chu.txt', { type: 'text/plain' }), { applyAccept: false })
     expect(within(dialog).getByText('Loại tệp này không được phép.')).toBeInTheDocument()

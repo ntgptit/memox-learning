@@ -3,17 +3,26 @@ import { useId, useState, type ReactNode } from 'react'
 
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { FieldDescription } from '@/components/ui/field'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import { Sheet, SheetBody, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Spinner } from '@/components/ui/spinner'
 import { Switch } from '@/components/ui/switch'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { useIsMobile } from '@/shared/hooks/use-mobile'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
-import { SettingsGroup, SettingsRow, SettingsRowIcon, SettingsRowText } from '@/shared/ui'
+import {
+  ResponsiveOverlay,
+  ResponsiveOverlayBody,
+  ResponsiveOverlayContent,
+  ResponsiveOverlayDescription,
+  ResponsiveOverlayFooter,
+  ResponsiveOverlayHeader,
+  ResponsiveOverlayTitle,
+  SettingsGroup,
+  SettingsRow,
+  SettingsRowIcon,
+  SettingsRowText,
+} from '@/shared/ui'
 
 import type { AttemptMode, Skill } from '../domain/exam-model'
 import { missingChoices, modesOf, skillFor, type StartDraft } from '../domain/start-settings'
@@ -54,7 +63,7 @@ function SwitchRow({ label, hint, checked, onChange, disabled, nested = false }:
   const id = useId()
   const titleId = useId()
   return (
-    <SettingsRow data-part="settings/row" className={cn(nested && 'bg-surface-tint')}>
+    <SettingsRow data-size="row" data-part="settings/row" className={cn(nested && 'bg-surface-tint')}>
       {nested ? <CornerDownRightIcon aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" /> : null}
       <label htmlFor={id} className="flex min-w-0 flex-1 cursor-pointer">
         <SettingsRowText titleId={titleId} title={label} description={hint} />
@@ -182,32 +191,17 @@ function SettingsFooter({ t, draft, option, pending, error, onStart }: { t: Tran
 
 function Frame({ open, onOpenChange, title, description, footer, children }: { open: boolean; onOpenChange: (open: boolean) => void; title: string; description: string; footer: ReactNode; children: ReactNode }) {
   const t = useT()
-  const isMobile = useIsMobile()
-  if (isMobile) {
-    return (
-      <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent side="bottom" closeLabel={t('common.close')}>
-          <SheetHeader>
-            <SheetTitle>{title}</SheetTitle>
-            <SheetDescription>{description}</SheetDescription>
-          </SheetHeader>
-          <SheetBody>{children}</SheetBody>
-          <SheetFooter>{footer}</SheetFooter>
-        </SheetContent>
-      </Sheet>
-    )
-  }
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent closeLabel={t('common.close')} className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
-        </DialogHeader>
-        <DialogBody>{children}</DialogBody>
-        <DialogFooter>{footer}</DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ResponsiveOverlay open={open} onOpenChange={onOpenChange}>
+      <ResponsiveOverlayContent closeLabel={t('common.close')} className="sm:max-w-lg">
+        <ResponsiveOverlayHeader>
+          <ResponsiveOverlayTitle>{title}</ResponsiveOverlayTitle>
+          <ResponsiveOverlayDescription>{description}</ResponsiveOverlayDescription>
+        </ResponsiveOverlayHeader>
+        <ResponsiveOverlayBody>{children}</ResponsiveOverlayBody>
+        <ResponsiveOverlayFooter>{footer}</ResponsiveOverlayFooter>
+      </ResponsiveOverlayContent>
+    </ResponsiveOverlay>
   )
 }
 

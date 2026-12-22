@@ -2,7 +2,9 @@ import { fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import { SessionComplete } from './session-complete'
+import { SessionFrame } from './session-frame'
 
 const face = (text: string, lang: string) => ({ text, lang, dir: 'ltr' as const, languageLabel: lang })
 const forgotten = (id: string, word: string, meaning: string) => ({ id, front: face(word, 'ko'), back: face(meaning, 'vi') })
@@ -42,6 +44,41 @@ describe('SessionComplete (S13)', () => {
     expect(screen.getByRole('link', { name: 'Xong' })).toHaveAttribute('href', '/decks')
     fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu vòng mới' }))
     expect(onNewRound).toHaveBeenCalledTimes(1)
+  })
+
+  it('satisfies Layer 3/4 DOM screen contracts inside SessionFrame for both review and learn completion (SCR-C-REVIEW-COMPLETE, SCR-C-LEARN-COMPLETE)', async () => {
+    const reviewRender = await renderWithRouter(
+      <SessionFrame title="Món ăn Hàn Quốc" exitLabel="Thoát phiên học" onExit={vi.fn()} progress={100} progressLabel="Hoàn thành">
+        <SessionComplete
+          title="Xong vòng ôn, 3 thẻ"
+          body="1 thẻ lên hộp cao hơn · 1 thẻ đã thuộc · 1 thẻ về hộp 1 để được hỏi lại sớm"
+          mood={{ streakDays: 5, minutes: 4 }}
+          moves={[
+            { id: 'c1', from: 3, to: 1 },
+            { id: 'c2', from: 2, to: 3 },
+          ]}
+          attention={[forgotten('c1', '잡채', 'miến trộn')]}
+          primary={{ label: 'Bắt đầu vòng mới', onClick: vi.fn() }}
+          secondary={{ label: 'Xong', link: { label: 'Xong', to: '/decks' } }}
+        />
+      </SessionFrame>,
+    )
+    assertScreenContracts(reviewRender.container)
+    reviewRender.unmount()
+
+    const learnRender = await renderWithRouter(
+      <SessionFrame title="Du lịch Seoul" exitLabel="Thoát phiên học" onExit={vi.fn()} progress={100} progressLabel="Hoàn thành">
+        <SessionComplete
+          title="Đã học xong 5 thẻ mới"
+          body="5 thẻ đã vào hộp 1 để ôn tiếp vào ngày mai."
+          mood={{ streakDays: 6, minutes: 3 }}
+          moves={[{ id: 'c1', from: 0, to: 1 }]}
+          primary={{ label: 'Học tiếp bộ khác', link: { label: 'Học tiếp bộ khác', to: '/study/today' } }}
+          secondary={{ label: 'Về bộ thẻ', link: { label: 'Về bộ thẻ', to: '/decks' } }}
+        />
+      </SessionFrame>,
+    )
+    assertScreenContracts(learnRender.container)
   })
 
   it('keeps the list short, shows the minutes alone without a streak and the body under the title without a ladder', async () => {

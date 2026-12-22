@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { ExamOpenView, type ExamOpenViewProps } from './exam-open-view'
 
@@ -41,12 +42,15 @@ describe('ExamOpenView (S26, SCR-C-EXAM-OPEN)', () => {
   })
 
   it('shows the empty state with the way back, and a failed read (ST-C-EXAM-OPEN-EMPTY, -ERROR, ACT-C-EXAM-OPEN-BACK)', async () => {
-    const { unmount } = await renderWithRouter(<ExamOpenView {...props({ attempts: [] })} />)
+    const empty = await renderWithRouter(<ExamOpenView {...props({ attempts: [] })} />)
     expect(await screen.findByText('Không còn bài nào đang làm dở')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Về trang Luyện thi' })).toHaveAttribute('href', '/exams')
-    unmount()
-    await renderWithRouter(<ExamOpenView {...props({ status: 'error' })} />)
+    expect(empty.container.querySelector('[data-slot="cover-illustration"][data-key="9"]')).not.toBeNull()
+    assertScreenContracts(empty.container)
+    empty.unmount()
+    const error = await renderWithRouter(<ExamOpenView {...props({ status: 'error' })} />)
     expect(await screen.findByText('Không tải được các bài đang làm dở')).toBeInTheDocument()
+    assertScreenContracts(error.container)
   })
 
   it('frames open attempts under an Obsidian Sapphire stage in Bento cards with running badges and framed loading skeleton', async () => {
@@ -56,8 +60,10 @@ describe('ExamOpenView (S26, SCR-C-EXAM-OPEN)', () => {
     expect(container.querySelector('[data-part="band"]')).toHaveClass('dark', 'scheme-stage', 'bg-stage', 'bg-stage-exam')
     expect(container.querySelectorAll('[data-part="rows"] [data-slot="badge"]')).toHaveLength(2)
     expect(container.querySelector('[data-part="rows/row"]')).toHaveClass('bg-surface-raised', 'shadow-card-rest')
+    assertScreenContracts(container)
     unmount()
     const loading = await renderWithRouter(<ExamOpenView {...props({ status: 'loading' })} />)
     expect(loading.container.querySelector('.bg-surface-raised [data-slot="skeleton"]')).not.toBeNull()
+    assertScreenContracts(loading.container)
   })
 })

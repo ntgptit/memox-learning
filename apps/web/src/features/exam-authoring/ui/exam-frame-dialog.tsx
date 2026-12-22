@@ -2,7 +2,7 @@ import { PlusIcon, XIcon } from 'lucide-react'
 import { useId, useRef, type FormEvent } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -11,6 +11,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import type { MessageId } from '@/l10n/messages'
 import { useT } from '@/shared/hooks/use-t'
+import { ActionGroup } from '@/shared/ui'
 
 import { FRAME_COUNT_MAX, FRAME_EDITION_MAX, FRAME_FIRST_MAX, FRAME_LEVEL_MAX, FRAME_MINUTES_MAX, FRAME_NOTE_MAX, FRAME_SCORE_MAX, type ExamFrameDraft, type ExamFrameProblem, type FrameSkill } from '../domain/exam-frame'
 
@@ -32,7 +33,7 @@ const POINT_PROBLEMS: readonly ExamFrameProblem[] = ['points_invalid', 'points_c
 
 export function ExamFrameDialog({ open, onOpenChange, draft, onDraftChange, formats, problems, pending, onSubmit }: ExamFrameDialogProps) {
   const t = useT()
-  const ids = { format: useId(), skill: useId(), edition: useId(), effectiveFrom: useId(), questionCount: useId(), minutes: useId(), maxScore: useId(), firstNumber: useId(), points: useId(), note: useId(), bands: useId() }
+  const ids = { form: useId(), format: useId(), skill: useId(), edition: useId(), effectiveFrom: useId(), questionCount: useId(), minutes: useId(), maxScore: useId(), firstNumber: useId(), points: useId(), note: useId(), bands: useId() }
   const titleRef = useRef<HTMLHeadingElement>(null)
   const creating = draft.id === null
   const versioning = draft.status === 'active'
@@ -68,8 +69,9 @@ export function ExamFrameDialog({ open, onOpenChange, draft, onDraftChange, form
           </DialogTitle>
           <DialogDescription>{t(creating ? 'admin.exams.frames.dialog.createBody' : versioning ? 'admin.exams.frames.dialog.versionNote' : 'admin.exams.frames.dialog.editBody')}</DialogDescription>
         </DialogHeader>
-        <form onSubmit={submit} noValidate className="flex min-w-0 flex-col gap-6">
-          <FieldGroup>
+        <DialogBody>
+          <form id={ids.form} onSubmit={submit} noValidate className="flex min-w-0 flex-col gap-6">
+            <FieldGroup>
             {creating ? (
               <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
                 <Field data-invalid={problems.includes('format_required') || undefined} data-disabled={pending || undefined}>
@@ -161,14 +163,17 @@ export function ExamFrameDialog({ open, onOpenChange, draft, onDraftChange, form
               {problems.includes('note_invalid') ? <FieldError>{message('note_invalid')}</FieldError> : null}
             </Field>
           </FieldGroup>
-          <DialogFooter>
-            <DialogClose render={<Button variant="outline" disabled={pending} />}>{t('common.cancel')}</DialogClose>
-            <Button type="submit" disabled={pending}>
+          </form>
+        </DialogBody>
+        <DialogFooter>
+          <ActionGroup className="w-full sm:w-auto sm:justify-end">
+            <DialogClose render={<Button type="button" variant="outline" disabled={pending} />}>{t('common.cancel')}</DialogClose>
+            <Button type="submit" form={ids.form} disabled={pending}>
               {pending ? <Spinner data-icon="inline-start" /> : null}
               {t(creating ? 'admin.exams.frames.create' : 'admin.exams.frames.save')}
             </Button>
-          </DialogFooter>
-        </form>
+          </ActionGroup>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   )

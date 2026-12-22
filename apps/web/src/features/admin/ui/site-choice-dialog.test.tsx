@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { SiteChoiceDialog } from './site-choice-dialog'
 
@@ -10,6 +11,7 @@ describe('SiteChoiceDialog (SCR-S-SITE-CHOICE)', () => {
   it('ST-S-SITE-CHOICE-OPEN: a titled dialog with the two sites, the learner site focused first', async () => {
     renderWithIntl(<SiteChoiceDialog onChoose={vi.fn()} />)
     const dialog = await screen.findByRole('dialog', { name: 'Bạn muốn vào trang nào?' })
+    assertScreenContracts(dialog)
     expect(dialog).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Trang học' })).toHaveFocus()
     expect(screen.getByRole('button', { name: 'Trang quản trị' })).toBeInTheDocument()

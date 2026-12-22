@@ -52,7 +52,7 @@ export function ExamGroupInstruction({ group }: { group: ExamGroup }) {
       as="p"
       text={group.instruction}
       freeText
-      className="type-item text-pillar-exam-foreground"
+      className="min-w-0 break-keep type-item text-pillar-exam-foreground"
       trailing={shared === null ? undefined : <span className="whitespace-nowrap">{` (${SHARED_POINTS}${shared}${POINTS_UNIT})`}</span>}
     />
   )
@@ -176,7 +176,7 @@ export function ExamAnswers({ step, mediaUrls, answer, onAnswer, locked = false,
     )
   }
   return (
-    <div className="@container">
+    <div className="@container min-w-0">
       <RadioGroup
         aria-label={t('exam.question.heading', { number: question.number, points: question.points })}
         value={typeof answer === 'number' ? String(answer) : ''}
@@ -186,7 +186,7 @@ export function ExamAnswers({ step, mediaUrls, answer, onAnswer, locked = false,
           onAnswer?.(next)
         }}
         disabled={frozen}
-        className={cn('grid gap-3', question.optionColumns === 2 && '@lg:grid-cols-2', question.optionColumns === 4 && '@lg:grid-cols-2 @3xl:grid-cols-4')}
+        className={cn('grid items-stretch gap-3', question.optionColumns === 2 && '@lg:grid-cols-2', question.optionColumns === 4 && '@lg:grid-cols-2 @3xl:grid-cols-4')}
       >
         {question.options.map((option) => {
           const tone = optionTone(option, answer, right)
@@ -211,7 +211,7 @@ export function ExamAnswers({ step, mediaUrls, answer, onAnswer, locked = false,
                 ) : option.body.trim() === '' ? (
                   <span className="sr-only type-body">{t('admin.exams.author.question.optionText', { index: option.position })}</span>
                 ) : (
-                  <ExamText text={option.body} className="type-body" />
+                  <ExamText text={option.body} freeText className="block min-w-0 text-balance type-body" />
                 )}
                 {tone === 'right' ? <span className="type-label">{t('exam.question.right')}</span> : tone === 'wrong' ? <span className="type-label">{t('exam.question.yoursWrong')}</span> : null}
               </span>
@@ -250,14 +250,14 @@ export function ExamQuestionHead({ step, mediaUrls }: { step: QuestionStep; medi
   const hidden = group.format?.promptMode === 'hidden'
   return (
     <div className="flex flex-col gap-3">
-      <p className="flex gap-2 type-item text-foreground">
+      <p className="flex min-w-0 gap-2 type-item text-foreground">
         <span className="shrink-0 tabular-nums">{question.number}.</span>
-        {hidden || question.prompt === '' ? null : <ExamText text={question.prompt} />}
+        {hidden || question.prompt === '' ? null : <ExamText text={question.prompt} freeText className="min-w-0" />}
         {groupPoints(group).perQuestion ? <span lang="ko" className="shrink-0 whitespace-nowrap">{`(${question.points}${POINTS_UNIT})`}</span> : null}
       </p>
       {question.stemBoxes.map((box, index) => (
-        <div key={index} className={cn('type-body', isPassageText(box) ? 'rounded-2xl border border-border bg-surface-tint px-5 py-4' : 'rounded-xl border border-border bg-surface-tint px-4 py-2.5')}>
-          <ExamText text={box} />
+        <div key={index} className={cn('min-w-0 type-body', isPassageText(box) ? 'rounded-2xl border border-border bg-surface-tint px-5 py-4' : 'rounded-xl border border-border bg-surface-tint px-4 py-2.5')}>
+          <ExamText text={box} freeText className="min-w-0" />
         </div>
       ))}
       {pictureMedia === null ? null : <ExamPicture src={mediaUrls[pictureMedia.id]} alt={t('exam.question.picture', { number: question.number })} className={cn('self-start rounded-xl object-contain', REVIEW_PICTURE_CLASS.stem)} />}

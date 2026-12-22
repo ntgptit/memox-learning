@@ -9,6 +9,7 @@ import { Sheet, SheetBody, SheetContent, SheetDescription, SheetHeader, SheetTit
 import { Skeleton } from '@/components/ui/skeleton'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
+import { sectionSurfaceClassName } from '@/shared/ui'
 
 import type { CoachQuota } from '../data/exam-coach'
 import type { CoachEntry } from '../hooks/use-exam-coach'
@@ -136,10 +137,12 @@ export function ExamCoachSheet({
                 return (
                   <motion.section
                     key={card.id}
+                    data-slot="section-surface"
+                    data-surface="raised"
                     initial={reduced ? false : { opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: reduced ? 0 : 0.22, delay: reduced ? 0 : index * 0.05 }}
-                    className="flex flex-col gap-2.5 rounded-3xl border border-border bg-surface-raised p-4 shadow-card-rest"
+                    className={sectionSurfaceClassName({ radius: 'lg', density: 'compact', className: 'flex flex-col gap-2.5 p-4' })}
                   >
                     <div className="flex items-center gap-2.5">
                       <span aria-hidden="true" className={cn('grid size-8 shrink-0 place-items-center rounded-xl', card.tone)}>
@@ -154,10 +157,12 @@ export function ExamCoachSheet({
 
               {entry.explanation.payload.vocabulary.length > 0 ? (
                 <motion.section
+                  data-slot="section-surface"
+                  data-surface="raised"
                   initial={reduced ? false : { opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: reduced ? 0 : 0.22, delay: reduced ? 0 : 0.15 }}
-                  className="flex flex-col gap-3 rounded-3xl border border-border bg-surface-raised p-4 shadow-card-rest"
+                  className={sectionSurfaceClassName({ radius: 'lg', density: 'compact', className: 'flex flex-col gap-3 p-4' })}
                 >
                   <div className="flex flex-col gap-0.5">
                     <h3 className="type-item text-foreground">{t('exam.coach.vocabulary')}</h3>

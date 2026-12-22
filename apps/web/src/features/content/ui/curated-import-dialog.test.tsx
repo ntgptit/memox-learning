@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { useTableFile } from '@/infrastructure/spreadsheet/use-table-file'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { CuratedImportDialog } from './curated-import-dialog'
 
@@ -28,6 +29,7 @@ describe('CuratedImportDialog', () => {
   it('previews the cards and lists the rows that cannot be used with their line numbers', async () => {
     const user = userEvent.setup({ applyAccept: false })
     renderDialog()
+    assertScreenContracts(document.body)
     expect(screen.getByRole('button', { name: 'Nhập' })).toBeDisabled()
     await pick(user, csv('word,meaning\nhello,xin chào\nlonely,\n,chỉ có nghĩa\ngoodbye,tạm biệt\n\n'))
     expect(await screen.findByText(/1 thẻ hợp lệ|2 thẻ hợp lệ/)).toHaveTextContent('2 thẻ hợp lệ · 2 dòng lỗi')

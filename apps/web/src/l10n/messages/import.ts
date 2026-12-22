@@ -23,7 +23,7 @@ export const vi = {
   'import.title': 'Nhập thẻ',
   'import.intro': 'Mỗi lần nhập tạo một bộ thẻ mới, mỗi dòng thành một thẻ mới.',
   'import.file': 'Tệp CSV, TSV hoặc Excel',
-  'import.fileHint': 'CSV hoặc TSV mã hoá UTF-8, hoặc tệp Excel .xlsx/.xls (đọc trang tính đầu tiên).',
+  'import.fileHint': 'CSV hoặc TSV mã hoá UTF-8, hoặc tệp Excel\u00A0(.xlsx,\u00A0.xls, đọc trang tính đầu\u00A0tiên).',
   'import.drop.title': 'Chọn tệp hoặc kéo thả vào đây',
   'import.drop.release': 'Thả tệp để đọc',
   'import.step.data': 'Dữ liệu',

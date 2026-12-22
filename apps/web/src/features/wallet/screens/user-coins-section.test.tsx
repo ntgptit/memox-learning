@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { AdminCoinTransaction, AdminWallet } from '../data/coin-admin'
 
 import { UserCoinsSection } from './user-coins-section'
@@ -36,8 +37,9 @@ beforeEach(() => {
 
 describe('UserCoinsSection (SCR-A-USER, Coin và Premium)', () => {
   it('shows the balance, Premium and the ledger, and loads the next page (ACT-A-USER-COINS-HISTORY)', async () => {
-    renderWithIntl(<UserCoinsSection userId="u1" canAdjustCoins canGrantPremium />)
+    const { container } = renderWithIntl(<UserCoinsSection userId="u1" canAdjustCoins canGrantPremium />)
     expect(await screen.findByText('120 coin')).toBeInTheDocument()
+    assertScreenContracts(container)
     expect(screen.getByText('Không có')).toBeInTheDocument()
     const ledger = await screen.findByRole('list', { name: 'Lịch sử' })
     expect(within(ledger).getAllByRole('listitem')).toHaveLength(2)
@@ -132,6 +134,7 @@ describe('UserCoinsSection (SCR-A-USER, Coin và Premium)', () => {
     expect(screen.queryByRole('button', { name: 'Thu hồi Premium' })).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: 'Cấp Premium' }))
     const dialog = screen.getByRole('dialog', { name: 'Cấp Premium' })
+    assertScreenContracts(dialog)
     expect(within(dialog).getByRole('radio', { name: /Số ngày/ })).toBeChecked()
     expect(within(dialog).getByLabelText('Số ngày')).toHaveValue('30')
     expect(within(dialog).getByRole('status')).toHaveTextContent('Hạn mới')
@@ -171,6 +174,7 @@ describe('UserCoinsSection (SCR-A-USER, Coin và Premium)', () => {
     expect(await screen.findByRole('button', { name: 'Cấp Premium' })).toBeDisabled()
     await userEvent.click(screen.getByRole('button', { name: 'Thu hồi Premium' }))
     const dialog = screen.getByRole('alertdialog', { name: 'Thu hồi Premium?' })
+    assertScreenContracts(dialog)
     expect(within(dialog).getByText(/không hoàn coin/)).toBeInTheDocument()
     const confirm = within(dialog).getByRole('button', { name: 'Thu hồi' })
     expect(confirm).toBeDisabled()

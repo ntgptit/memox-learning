@@ -1,4 +1,4 @@
-import { deckDisplayName, deckLearnedPercent, deckListRows, languagePairLabel, type DeckWithSummary } from '@/features/catalogue'
+import { deckDisplayName, deckLearnedPercent, deckListRows, folderDeckIds, languagePairLabel, type DeckWithSummary } from '@/features/catalogue'
 import { classMark, type MyAssignment, type MyClass } from '@/features/classes'
 import type { ExamHomeState } from '@/features/exams'
 
@@ -38,7 +38,13 @@ export function languageCodesOf(languages: readonly { id: number; code: string }
   return new Map(languages.map((language) => [Number(language.id), language.code]))
 }
 
-export function homeDecksOf(decks: readonly DeckWithSummary[], locale: string, codes: ReadonlyMap<number, string>): HomeDecks {
+export function homeDecksOf(
+  decks: readonly DeckWithSummary[],
+  locale: string,
+  codes: ReadonlyMap<number, string>,
+  deckIdsWithCards: ReadonlySet<string> = new Set(),
+): HomeDecks {
+  const folderIds = folderDeckIds(decks, deckIdsWithCards)
   const rows = deckListRows(decks, new Set(), locale).filter((row) => row.depth === 0)
   const roots = rows.map(({ deck }) => ({ id: deck.id, name: deckDisplayName(deck), dueCount: deck.summary.dueCount, newCount: deck.summary.newCount, cardCount: deck.summary.cardCount }))
   const studying = studyingDecks(
@@ -49,6 +55,7 @@ export function homeDecksOf(decks: readonly DeckWithSummary[], locale: string, c
       termLang: codes.get(deck.firstLanguageId) ?? '',
       illustrationKey: deck.illustrationKey,
       cardCount: deck.summary.cardCount,
+      isFolder: folderIds.has(deck.id),
       progressPercent: deck.summary.progressPercent,
       learnedPercent: deckLearnedPercent(deck.summary),
       inProgressPercent: deckInProgressPercent(deck.summary),

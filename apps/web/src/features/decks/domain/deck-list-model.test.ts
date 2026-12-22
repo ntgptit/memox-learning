@@ -218,3 +218,26 @@ describe('filterSubDecks', () => {
     expect(filterSubDecks(children, 'all').shown).toBe(children)
   })
 })
+
+describe('folder role and cardCount parity across hidden-only, mixed-legacy and excluded-card decks', () => {
+  it('keeps hidden-only parents as folders, treats legacy mixed parents as decks, and preserves total cardCount with excluded cards', () => {
+    const hiddenOnlyParent = deck('FolderHiddenOnly')
+    const hiddenChild = deck('HiddenSub', { parentId: 'FolderHiddenOnly', isHidden: true, fresh: 3 })
+    const mixedParent = deck('LegacyMixed', { fresh: 5 })
+    const mixedChild = deck('MixedSub', { parentId: 'LegacyMixed', fresh: 2 })
+    const excludedDeck = deck('FortyNinePlusOne', { fresh: 49 })
+    excludedDeck.summary.cardCount = 50
+    const model = buildDeckListModel(
+      source([hiddenOnlyParent, hiddenChild, mixedParent, mixedChild, excludedDeck], {
+        deckIdsWithCards: new Set(['HiddenSub', 'LegacyMixed', 'MixedSub', 'FortyNinePlusOne']),
+      }),
+      VIEW,
+    )
+    expect(findDeck(model.roots, 'FolderHiddenOnly')?.children).toEqual([])
+    expect(findDeck(model.roots, 'FolderHiddenOnly')?.isFolder).toBe(true)
+    expect(findDeck(model.roots, 'LegacyMixed')?.isFolder).toBe(false)
+    const excludedNode = findDeck(model.roots, 'FortyNinePlusOne')!
+    expect(excludedNode.cardCount).toBe(50)
+    expect(excludedNode.stages.fresh).toBe(49)
+  })
+})

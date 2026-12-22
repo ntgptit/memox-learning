@@ -3,11 +3,9 @@ import type { ComponentProps } from 'react'
 
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
-import { AppLink } from '@/shared/ui'
+import { AppLink, SectionSurface } from '@/shared/ui'
 
 import type { StatsModel } from '../screens/stats-model'
-
-import { STATS_BENTO_CARD } from './stats-blocks'
 
 const ROW_LINK = '-mx-2 flex min-h-18 min-w-0 items-center gap-4 rounded-2xl px-2 py-3.5 motion-safe:transition-colors hover:bg-muted/60 md:-mx-3 md:px-3'
 
@@ -51,7 +49,7 @@ export function StatsLinks({ streak, exams }: { streak: StatsModel['streak']; ex
       : t('stats.links.examDetail', { count: exams.count, score: exams.latest.score, max: exams.latest.max }) +
         (exams.change === null || exams.change === 0 ? '' : t(exams.change > 0 ? 'stats.links.examUp' : 'stats.links.examDown', { points: Math.abs(exams.change) }))
   return (
-    <section aria-labelledby="stats-links-title" className={cn(STATS_BENTO_CARD, 'flex h-full min-w-0 flex-col gap-4')}>
+    <SectionSurface as="section" slot="stats-links-card" aria-labelledby="stats-links-title" className="@container flex h-full flex-col gap-4 p-5 md:p-6">
       <div data-part="sec-2/g2/sh-2">
         <h2 id="stats-links-title" data-part="sec-2/g2/sh-2/h2" className="type-heading text-foreground">
           {t('stats.links.title')}
@@ -77,6 +75,6 @@ export function StatsLinks({ streak, exams }: { streak: StatsModel['streak']; ex
           </li>
         )}
       </Rows>
-    </section>
+    </SectionSurface>
   )
 }

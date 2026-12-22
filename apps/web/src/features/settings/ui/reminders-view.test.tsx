@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { RemindersView, type RemindersViewProps } from './reminders-view'
 
@@ -20,7 +21,12 @@ function setup(overrides: Partial<RemindersViewProps> = {}) {
     onOpenSettings: vi.fn(),
     ...overrides,
   }
-  renderWithIntl(<RemindersView {...props} />)
+  const { container } = renderWithIntl(
+    <div className="flex flex-col gap-6">
+      <RemindersView {...props} />
+    </div>,
+  )
+  assertScreenContracts(container)
   return props
 }
 

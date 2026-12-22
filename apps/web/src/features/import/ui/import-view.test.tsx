@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { ImportView, type ImportViewProps } from './import-view'
 
@@ -185,6 +186,7 @@ describe('ImportView (S19, SCR-C-IMPORT)', () => {
 
   it('frames stepper, drop well, tip panel, deck preview and action dock without box-in-box nesting', () => {
     const { container, rerender } = renderWithIntl(<ImportView {...props({ step: 'data' })} />)
+    assertScreenContracts(container)
     expect(container.firstElementChild).toHaveClass('bg-surface-tint')
     expect(screen.getByRole('list', { name: 'Các bước nhập' })).toHaveClass('bg-surface-raised')
     const drop = container.querySelector('[data-part="drop"]')
@@ -199,11 +201,13 @@ describe('ImportView (S19, SCR-C-IMPORT)', () => {
     expect(screen.getByRole('button', { name: 'Tiếp' })).toHaveClass('w-full', 'md:w-fit')
 
     rerender(<ImportView {...props({ step: 'columns' })} />)
+    assertScreenContracts(container)
     expect(container.querySelector('[data-part="ftwo/row"]')).toHaveClass('bg-surface-raised')
     expect(container.querySelector('[data-part="ftwo/table"]')?.closest('.bg-surface-raised')).not.toBeNull()
     expect(screen.getByRole('button', { name: 'Tiếp' })).not.toHaveClass('w-full')
 
     rerender(<ImportView {...props({ step: 'deck' })} />)
+    assertScreenContracts(container)
     const previewHeading = screen.getByRole('heading', { level: 2, name: 'Thẻ sẽ tạo' })
     expect(previewHeading.parentElement).toHaveClass('bg-surface-raised')
     const previewList = within(previewHeading.parentElement!).getByRole('list')

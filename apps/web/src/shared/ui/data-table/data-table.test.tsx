@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { DataTable, type DataTableColumn } from './data-table'
 import { DataTablePager } from './data-table-pager'
@@ -96,7 +97,9 @@ describe('DataTableRowView navigation', () => {
         <p>Chi tiết</p>
       </DataTableRowView>,
     )
-    const prev = await screen.findByRole('button', { name: 'Dòng trước' })
+    const dialog = await screen.findByRole('dialog', { name: 'Bản ghi 2' })
+    assertScreenContracts(dialog)
+    const prev = within(dialog).getByRole('button', { name: 'Dòng trước' })
     const next = screen.getByRole('button', { name: 'Dòng sau' })
     expect(prev).toBeEnabled()
     expect(next).toBeDisabled()
@@ -164,6 +167,7 @@ describe('DataTableToolbar', () => {
     expect(screen.getAllByRole('searchbox', { name: 'Tìm' })).toHaveLength(1)
     await userEvent.click(screen.getByRole('button', { name: 'Bộ lọc và sắp xếp, 2 đang bật' }))
     const sheet = await screen.findByRole('dialog', { name: 'Bộ lọc và sắp xếp' })
+    assertScreenContracts(sheet)
     expect(within(sheet).getByText('Trạng thái')).toBeInTheDocument()
     expect(within(sheet).getByText('Sắp xếp')).toBeInTheDocument()
     await userEvent.click(within(sheet).getByRole('button', { name: 'Bỏ lọc' }))

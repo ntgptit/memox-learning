@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { ExamReportDialog } from './exam-report-dialog'
 
@@ -10,6 +11,7 @@ describe('ExamReportDialog', () => {
     const onSubmit = vi.fn(() => Promise.resolve())
     const onOpenChange = vi.fn()
     renderWithIntl(<ExamReportDialog number={12} onOpenChange={onOpenChange} onSubmit={onSubmit} />)
+    assertScreenContracts(screen.getByRole('dialog'))
 
     expect(screen.getByText('Báo lỗi câu 12')).toBeInTheDocument()
     expect(screen.getByText('Sai đáp án')).toBeInTheDocument()

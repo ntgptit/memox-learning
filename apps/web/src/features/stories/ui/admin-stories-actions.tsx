@@ -3,7 +3,7 @@ import { EllipsisIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { useT } from '@/shared/hooks/use-t'
-import { ActionGroup, AppLink } from '@/shared/ui'
+import { ActionGroup, AppLink, SectionSurface } from '@/shared/ui'
 
 import type { EditorStoryRow } from '../data/story-editor-rpc'
 import { hasUnpublishedChapters, type StoryStatus } from '../domain/story-editing'
@@ -50,7 +50,7 @@ export function StoryBulkBar({ ticked, onClear, onAction }: { ticked: readonly E
   const toHide = ticked.filter((story) => story.status === 'published')
   const withDrafts = ticked.filter(hasUnpublishedChapters)
   return (
-    <div role="region" aria-label={t('common.table.bulkActions')} className="flex flex-col gap-2 rounded-3xl bg-muted px-4 py-2 md:flex-row md:items-center md:gap-4">
+    <SectionSurface surface="outlined" density="compact" role="region" aria-label={t('common.table.bulkActions')} className="flex flex-col gap-2 bg-muted md:flex-row md:items-center md:gap-4">
       <p className="type-meta text-foreground md:flex-1">{t('common.table.selected', { count: ticked.length })}</p>
       <ActionGroup className="flex-wrap gap-2 md:w-auto">
         <Button variant="ghost" onClick={onClear}>
@@ -69,6 +69,6 @@ export function StoryBulkBar({ ticked, onClear, onAction }: { ticked: readonly E
           {t('admin.stories.delete')}
         </Button>
       </ActionGroup>
-    </div>
+    </SectionSurface>
   )
 }

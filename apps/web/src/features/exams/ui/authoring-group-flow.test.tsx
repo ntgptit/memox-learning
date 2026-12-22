@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { useGroupFlow, type FlowDrafts, type FlowStep, type TemplateGroup } from '@/features/exam-authoring'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { GroupFlowDialog } from './authoring-group-flow'
 
@@ -28,6 +29,7 @@ describe('GroupFlowDialog (SCR-A-QUESTION-GROUP)', () => {
     const onComplete = vi.fn()
     renderWithIntl(<Harness save={save} onComplete={onComplete} onExit={vi.fn()} />)
     const dialog = await screen.findByRole('dialog', { name: 'Nhóm câu 1～2' })
+    assertScreenContracts(document.body)
     expect(within(dialog).getByText('Bước 2/2 · Câu 2')).toBeInTheDocument()
     expect(within(dialog).getByText('Còn thiếu: Đáp án đúng')).toBeInTheDocument()
     const finish = within(dialog).getByRole('button', { name: 'Hoàn tất nhóm' })

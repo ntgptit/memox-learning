@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { AttemptResult } from '../domain/exam-model'
 
 import { ExamResultView, type ExamResultViewProps } from './exam-result-view'
@@ -63,6 +64,7 @@ describe('ExamResultView (S28, SCR-C-EXAM-RESULT)', () => {
     expect(container.querySelector('#exam-result-sections')).toHaveClass('sr-only', 'type-heading')
     expect(container.querySelector('[data-part="map"]')).toHaveClass('h-full', 'bg-surface-raised')
     expect(container.querySelector('[data-part="map"] [data-filter-bar]')).not.toBeNull()
+    assertScreenContracts(container)
   })
 
   it('reviews the attempt and opens one question (ACT-C-EXAM-RESULT-REVIEW, -OPEN-Q)', async () => {
@@ -83,14 +85,17 @@ describe('ExamResultView (S28, SCR-C-EXAM-RESULT)', () => {
   it('says time ran out, loading skeleton, and a failed read (ST-C-EXAM-RESULT-EXPIRED, -LOADING, -ERROR)', async () => {
     const first = await renderWithRouter(<ExamResultView {...props({ result: { ...result, attempt: { ...result.attempt, status: 'expired' } } })} />)
     expect(await screen.findByText('Hết giờ: chấm theo các câu đã lưu')).toBeInTheDocument()
+    assertScreenContracts(first.container)
     first.unmount()
     const loadingView = await renderWithRouter(<ExamResultView {...props({ status: 'loading', result: null })} />)
     const loading = await screen.findByRole('status', { name: 'Đang tải…' })
     expect(loading).toHaveAttribute('aria-busy', 'true')
     expect(loading.parentElement).toHaveClass('bg-surface-raised')
+    assertScreenContracts(loadingView.container)
     loadingView.unmount()
-    await renderWithRouter(<ExamResultView {...props({ status: 'error', result: null })} />)
+    const errorView = await renderWithRouter(<ExamResultView {...props({ status: 'error', result: null })} />)
     expect(await screen.findByText('Không tải được kết quả')).toBeInTheDocument()
+    assertScreenContracts(errorView.container)
   })
 
   it('says whether a timed practice kept to its time, and nothing for an untimed one or the exam room', async () => {

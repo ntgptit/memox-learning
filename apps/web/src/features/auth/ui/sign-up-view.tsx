@@ -45,7 +45,7 @@ export function SignUpView(props: SignUpViewProps) {
       <AuthHeading title={t('auth.signUp.title')} description={t('auth.signUp.description')} />
       {unavailable ? <AuthNotice>{t('auth.notice.unavailable')}</AuthNotice> : null}
       {lockout.total !== null ? <LockoutNotice secondsLeft={lockout.secondsLeft} /> : errorText === null ? null : <AuthNotice>{errorText}</AuthNotice>}
-      <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4.5">
+      <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5">
         <EmailField control={control} name="email" label={t('auth.field.email')} error={emailError} part={'authbox/authr/authf/field'} />
         <PasswordField control={control} name="password" label={t('auth.field.password')} hint={t('auth.signUp.passwordHint')} error={passwordError} autoComplete="new-password" part={'authbox/authr/authf/field-2'} />
         <SubmitButton label={t('auth.signUp.submit')} busyLabel={t('auth.signUp.submitting')} pending={pending} disabled={lockout.locked} />

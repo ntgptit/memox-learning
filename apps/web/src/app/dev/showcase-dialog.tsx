@@ -3,6 +3,17 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import {
+  ResponsiveOverlay,
+  ResponsiveOverlayBody,
+  ResponsiveOverlayClose,
+  ResponsiveOverlayContent,
+  ResponsiveOverlayDescription,
+  ResponsiveOverlayFooter,
+  ResponsiveOverlayHeader,
+  ResponsiveOverlayTitle,
+  ResponsiveOverlayTrigger,
+} from '@/shared/ui'
 
 import { SAMPLE } from './showcase-samples'
 import { Sample, ShowcaseSection } from './showcase-section'
@@ -70,6 +81,33 @@ export function ShowcaseDialog() {
               </DialogFooter>
             </DialogContent>
           </Dialog>
+        </Sample>
+        <Sample label="ResponsiveOverlay (Dialog ≥ 768 px, bottom Sheet < 768 px)">
+          <ResponsiveOverlay>
+            <ResponsiveOverlayTrigger render={<Button variant="outline" />}>Mở ResponsiveOverlay</ResponsiveOverlayTrigger>
+            <ResponsiveOverlayContent closeLabel={SAMPLE.close}>
+              <ResponsiveOverlayHeader>
+                <ResponsiveOverlayTitle>Tuỳ chọn phiên học</ResponsiveOverlayTitle>
+                <ResponsiveOverlayDescription>Tự chuyển giữa hộp thoại trên máy tính và ngăn kéo dưới trên điện thoại.</ResponsiveOverlayDescription>
+              </ResponsiveOverlayHeader>
+              <ResponsiveOverlayBody>
+                <FieldGroup>
+                  <Field>
+                    <FieldLabel htmlFor="overlay-new-cards">Số thẻ mới mỗi ngày</FieldLabel>
+                    <Input id="overlay-new-cards" defaultValue="15" />
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="overlay-review-limit">Giới hạn thẻ ôn</FieldLabel>
+                    <Input id="overlay-review-limit" defaultValue="100" />
+                  </Field>
+                </FieldGroup>
+              </ResponsiveOverlayBody>
+              <ResponsiveOverlayFooter>
+                <ResponsiveOverlayClose render={<Button variant="outline" />}>{SAMPLE.cancel}</ResponsiveOverlayClose>
+                <ResponsiveOverlayClose render={<Button />}>Lưu tuỳ chọn</ResponsiveOverlayClose>
+              </ResponsiveOverlayFooter>
+            </ResponsiveOverlayContent>
+          </ResponsiveOverlay>
         </Sample>
       </div>
     </ShowcaseSection>

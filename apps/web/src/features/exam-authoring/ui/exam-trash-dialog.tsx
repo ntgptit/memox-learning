@@ -36,8 +36,8 @@ export function ExamTrashDialog({ asking, busy, onClose, onConfirm }: ExamTrashD
       pending={busy}
       onConfirm={onConfirm}
     >
-      <div className="flex flex-col gap-2">
-        <p data-free-name="" className="text-pretty break-words type-body text-foreground">
+      <div className="flex min-w-0 flex-col gap-2">
+        <p data-free-name="" className="min-w-0 text-pretty break-words type-body text-foreground">
           {names}
         </p>
         {live === 0 ? null : <p className="type-meta text-muted-foreground">{t('admin.exams.trash.liveSkipped', { count: live })}</p>}

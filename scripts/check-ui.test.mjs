@@ -8,7 +8,7 @@ const tsx = (source, path = VIEW) => checkTsx(source, path)
 const UI_IMPORT = "import { Button } from '@/components/ui/button'\nimport { Input } from '@/components/ui/input'\nimport { Card } from '@/components/ui/card'\n"
 
 test('every code rule of shadcn-rules section 9 that check-ui owns has a line', () => {
-  assert.deepEqual(Object.keys(RULES), ['SC1', 'SC10', 'SC16', 'SC17', 'SC19', 'SC20', 'SC21', 'SC22', 'SC23', 'SC24', 'SC25', 'SC26', 'SC27', 'SC28', 'SC29', 'SC31', 'SC35', 'SC45', 'SC46', 'SC47', 'SC48', 'SC49'])
+  assert.deepEqual(Object.keys(RULES), ['SC1', 'SC10', 'SC16', 'SC17', 'SC19', 'SC20', 'SC21', 'SC22', 'SC23', 'SC24', 'SC25', 'SC26', 'SC27', 'SC28', 'SC29', 'SC31', 'SC35', 'SC45', 'SC46', 'SC47', 'SC48', 'SC49', 'SC50'])
 })
 
 test('classStrings reads className literals, templates and the literals of cn(), cva() and …Variants()', () => {
@@ -469,4 +469,22 @@ test('SC49: a comment in apps/web/src is red, a comment that does something is n
     'SC49 index.css line 1',
   ])
   assert.deepEqual(commentProblems(), [])
+})
+
+test('SC50: no raised SectionSurface inside another raised SectionSurface, unless isolated by data-preview-frame', () => {
+  const bad = [
+    '<SectionSurface><SectionSurface>inner</SectionSurface></SectionSurface>',
+    '<SectionSurface surface="raised"><div className="flex flex-col gap-3"><SectionSurface density="compact">inner</SectionSurface></div></SectionSurface>',
+    "<SectionSurface id={row.id} surface={'raised'}><SectionSurface surface={`raised`}>inner</SectionSurface></SectionSurface>",
+  ]
+  for (const source of bad) assert.equal(tsx(source).SC50, 1, source)
+  assert.equal(tsx('<SectionSurface><SectionSurface><SectionSurface>deep</SectionSurface></SectionSurface></SectionSurface>').SC50, 2)
+
+  const ok = [
+    '<div className="grid gap-4"><SectionSurface>a</SectionSurface><SectionSurface surface="raised">b</SectionSurface></div>',
+    '<SectionSurface><SectionSurface id={a === 1 ? "x" : "y"} surface="outlined">sub</SectionSurface><SectionSurface surface="plain">text</SectionSurface></SectionSurface>',
+    '<SectionSurface surface="tray"><SectionSurface>card</SectionSurface></SectionSurface>',
+    '<SectionSurface><div data-preview-frame=""><SectionSurface>preview</SectionSurface></div></SectionSurface>',
+  ]
+  for (const source of ok) assert.equal(tsx(source).SC50, undefined, source)
 })

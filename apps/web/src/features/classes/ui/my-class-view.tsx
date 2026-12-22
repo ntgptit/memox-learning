@@ -9,15 +9,14 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useT } from '@/shared/hooks/use-t'
 import { glueLastWord } from '@/shared/lib/glue-last-word'
 import { leadingSyllable } from '@/shared/lib/leading-syllable'
-import { cn } from '@/shared/lib/utils'
-import { AppLink, ConfirmDialog, CoverIllustration, EMPTY_STATE_ILLUSTRATION } from '@/shared/ui'
+import { AppLink, ConfirmDialog, CoverIllustration, EMPTY_STATE_ILLUSTRATION, SectionSurface, StagePageShell } from '@/shared/ui'
 
 import { classCompletionOf, type AssignmentSummary, type ClassmateStrip } from '../domain/my-class-page'
 
 import { ClassMarkTile } from './class-mark-tile'
 import { ClassMenu } from './class-menu'
-import { CLASS_STAGE_PILL, ClassStage } from './class-stage'
-import { MyClassAssignments, type MyClassRowItem } from './my-class-assignments'
+import { CLASS_STAGE_PILL } from './class-stage'
+import { MyClassAssignments, MyClassAssignmentsTray, type AssignmentFilter, type MyClassRowItem } from './my-class-assignments'
 import { useDueWords } from './use-due-words'
 
 export type { MyClassRowItem }
@@ -39,7 +38,6 @@ export interface MyClassViewProps {
 }
 
 const nth = (base: string, index: number) => (index === 0 ? base : `${base}-${index + 1}`)
-const BENTO_CARD = 'rounded-4xl border border-border bg-surface-raised p-5 shadow-card-rest md:p-6'
 
 function MatesStrip({ strip, count }: { strip: ClassmateStrip; count: number }) {
   const t = useT()
@@ -64,7 +62,7 @@ function Classmates({ mates }: { mates: ClassmatesState }) {
   if (mates.status === 'hidden' || mates.status === 'loading') return null
   if (mates.status === 'error') {
     return (
-      <section aria-labelledby="my-class-mates" className={cn('flex flex-col gap-3', BENTO_CARD)}>
+      <SectionSurface as="section" aria-labelledby="my-class-mates" className="flex flex-col gap-3 rounded-4xl p-5 md:p-6">
         <h2 id="my-class-mates" className="type-heading text-foreground">{t('class.mates.titlePlain')}</h2>
         <Alert variant="destructive">
           <AlertTitle>{t('class.teach.errorTitle')}</AlertTitle>
@@ -75,18 +73,18 @@ function Classmates({ mates }: { mates: ClassmatesState }) {
             </Button>
           </AlertAction>
         </Alert>
-      </section>
+      </SectionSurface>
     )
   }
   const shown = all ? mates.names : mates.names.slice(0, 4)
   return (
-    <section aria-labelledby="my-class-mates" className={cn('flex flex-col gap-3', BENTO_CARD)}>
+    <SectionSurface as="section" aria-labelledby="my-class-mates" className="flex flex-col gap-3 rounded-4xl p-5 md:p-6">
       <h2 id="my-class-mates" className="type-heading text-foreground">{t('class.mates.title', { count: mates.names.length })}</h2>
       <ul className="flex flex-wrap items-center gap-2">
         {shown.map((name, index) => (
           <li
             key={`${name}-${index}`}
-            className="inline-flex max-w-full items-center gap-2 rounded-full border border-border bg-chip px-3 py-1.5 type-label text-foreground"
+            className="inline-flex max-w-full min-w-0 items-center gap-2 rounded-full border border-border bg-chip px-3 py-1.5 type-label text-foreground"
           >
             <span aria-hidden="true" className="grid size-5 shrink-0 place-items-center rounded-full bg-pillar-class text-pillar-class-foreground type-meta">
               {leadingSyllable(name)}
@@ -104,7 +102,7 @@ function Classmates({ mates }: { mates: ClassmatesState }) {
           </li>
         )}
       </ul>
-    </section>
+    </SectionSurface>
   )
 }
 
@@ -149,6 +147,7 @@ function NotFound() {
 export function MyClassView(props: MyClassViewProps) {
   const t = useT()
   const words = useDueWords()
+  const [filter, setFilter] = useState<AssignmentFilter>('all')
   const { status, onRetry, name, mark, illustration, teacher, joinedOn, rows, summary, mates, leave } = props
   const completion = classCompletionOf(rows)
   const before = summary.next === null ? null : words.before(summary.next)
@@ -161,78 +160,102 @@ export function MyClassView(props: MyClassViewProps) {
   )
   if (status !== 'ready') {
     return (
-      <div className="flex flex-1 flex-col bg-surface-tint pb-12 md:pb-16">
-        <div className="mx-auto flex w-full max-w-312 flex-col gap-6 px-4 pt-6 md:px-6 md:pt-6">
-          {back}
-          {status === 'loading' ? (
-            <div aria-busy="true" className="flex flex-col gap-4 rounded-4xl border border-border bg-surface-raised p-6 shadow-card-rest">
-              <p role="status" aria-label={t('common.loading')} className="sr-only type-meta">
-                {t('common.loading')}
-              </p>
-              <Skeleton className="h-32" />
-              <Skeleton className="h-18" />
-              <Skeleton className="h-18" />
-            </div>
-          ) : status === 'notFound' ? (
-            <div className="rounded-4xl border border-border bg-surface-raised p-6 shadow-card-rest">
-              <NotFound />
-            </div>
-          ) : (
-            <div className="rounded-4xl border border-border bg-surface-raised p-6 shadow-card-rest">
-              <Failed status={status} onRetry={onRetry} />
-            </div>
-          )}
-        </div>
-      </div>
+      <StagePageShell
+        tone="class"
+        launchState={status === 'notFound' ? 'ready' : status === 'offline' ? 'error' : status}
+        bandClassName="px-4 pt-4 pb-6 md:px-10 md:pt-7 md:pb-10"
+        band={
+          <div className="flex flex-col gap-3 md:gap-4">
+            {back}
+            {status === 'loading' ? (
+              <div aria-hidden="true" className="flex items-center gap-4 md:gap-7">
+                <Skeleton className="size-16 shrink-0 md:size-20" />
+                <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+                  <Skeleton className="h-8 w-48 max-w-full" />
+                  <Skeleton className="h-5 w-64 max-w-full" />
+                </div>
+              </div>
+            ) : (
+              <h1 className="text-balance type-display text-foreground">{t('class.myClasses.title')}</h1>
+            )}
+          </div>
+        }
+        bodyClassName="gap-6 pt-6 md:gap-8 md:pt-8"
+      >
+        {status === 'loading' ? (
+          <SectionSurface aria-busy="true" className="flex flex-col gap-4 rounded-4xl p-6">
+            <p role="status" aria-label={t('common.loading')} className="sr-only type-meta">
+              {t('common.loading')}
+            </p>
+            <Skeleton className="h-28" />
+            <Skeleton className="h-18" />
+            <Skeleton className="h-18" />
+          </SectionSurface>
+        ) : status === 'notFound' ? (
+          <SectionSurface className="rounded-4xl p-6">
+            <NotFound />
+          </SectionSurface>
+        ) : (
+          <SectionSurface className="rounded-4xl p-6">
+            <Failed status={status} onRetry={onRetry} />
+          </SectionSurface>
+        )}
+      </StagePageShell>
     )
   }
   const showMetaRow = completion.totalCount > 0 || (mates.status === 'ready' && mates.names.length > 0)
   return (
-    <div className="flex flex-1 flex-col bg-surface-tint pb-12 md:pb-16">
-      <ClassStage part="band" labelledBy="my-class-title">
-        <div className="flex flex-col gap-3 md:gap-4">
-          {back}
-          <div data-part="band/cbanner" className="flex flex-col gap-4">
-            <div className="flex items-start gap-4 md:items-center md:gap-7">
-              <ClassMarkTile part="band/cbanner/cmono" mark={mark} illustration={illustration} />
-              <div className="flex min-w-0 flex-1 flex-col gap-2">
-                <h1
-                  id="my-class-title"
-                  data-part="band/cbanner/h1"
-                  data-free-name=""
-                  aria-label={name}
-                  className="text-balance type-display text-foreground"
-                >
-                  {glueLastWord(name)}
-                </h1>
-                <p data-part="band/cbanner/lead" className="type-lead text-muted-foreground">
-                  {teacher === null ? t('class.mine.leadNoTeacher', { date: joinedOn }) : t('class.mine.lead', { name: teacher, date: joinedOn })}
-                </p>
+    <>
+      <StagePageShell
+        tone="class"
+        launchState="ready"
+        bandClassName="px-4 pt-4 pb-10 md:px-10 md:pt-7 md:pb-14"
+        band={
+          <section aria-labelledby="my-class-title" className="flex flex-col gap-3 md:gap-4">
+            {back}
+            <div data-part="band/cbanner" className="flex flex-col gap-4">
+              <div className="flex items-start gap-4 md:items-center md:gap-7">
+                <ClassMarkTile part="band/cbanner/cmono" mark={mark} illustration={illustration} />
+                <div className="flex min-w-0 flex-1 flex-col gap-2">
+                  <h1
+                    id="my-class-title"
+                    data-part="band/cbanner/h1"
+                    data-free-name=""
+                    aria-label={name}
+                    className="text-balance type-display text-foreground"
+                  >
+                    {glueLastWord(name)}
+                  </h1>
+                  <p data-part="band/cbanner/lead" className="type-lead text-muted-foreground">
+                    {teacher === null ? t('class.mine.leadNoTeacher', { date: joinedOn }) : t('class.mine.lead', { name: teacher, date: joinedOn })}
+                  </p>
+                </div>
+                <ClassMenu part="band/cbanner/rbtn" label={t('class.mine.menu')} entries={[{ icon: LogOutIcon, label: t('class.mine.leave'), onSelect: () => leave.onOpenChange(true), destructive: true }]} />
               </div>
-              <ClassMenu part="band/cbanner/rbtn" label={t('class.mine.menu')} entries={[{ icon: LogOutIcon, label: t('class.mine.leave'), onSelect: () => leave.onOpenChange(true), destructive: true }]} />
+              {showMetaRow ? (
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border pt-3 md:pt-4">
+                  {completion.totalCount > 0 ? (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className={CLASS_STAGE_PILL}>{t('class.mine.heroTotal', { count: completion.totalCount })}</span>
+                      {completion.todoCount > 0 ? (
+                        <span className={CLASS_STAGE_PILL}>{t('class.mine.heroTodo', { count: completion.todoCount })}</span>
+                      ) : completion.doneCount > 0 ? (
+                        <span className={CLASS_STAGE_PILL}>{t('class.mine.heroAllDone')}</span>
+                      ) : null}
+                    </div>
+                  ) : null}
+                  {mates.status === 'ready' && mates.names.length > 0 ? <MatesStrip strip={mates.strip} count={mates.names.length} /> : null}
+                </div>
+              ) : null}
             </div>
-            {showMetaRow ? (
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border pt-3 md:pt-4">
-                {completion.totalCount > 0 ? (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className={CLASS_STAGE_PILL}>{t('class.mine.heroTotal', { count: completion.totalCount })}</span>
-                    {completion.todoCount > 0 ? (
-                      <span className={CLASS_STAGE_PILL}>{t('class.mine.heroTodo', { count: completion.todoCount })}</span>
-                    ) : completion.doneCount > 0 ? (
-                      <span className={CLASS_STAGE_PILL}>{t('class.mine.heroAllDone')}</span>
-                    ) : null}
-                  </div>
-                ) : null}
-                {mates.status === 'ready' && mates.names.length > 0 ? <MatesStrip strip={mates.strip} count={mates.names.length} /> : null}
-              </div>
-            ) : null}
-          </div>
-        </div>
-      </ClassStage>
-      <div className="mx-auto flex w-full max-w-312 flex-col gap-6 px-4 pt-6 md:gap-8 md:px-6 md:pt-8">
-        <MyClassAssignments rows={rows} summaryText={summaryText} />
+          </section>
+        }
+        tray={<MyClassAssignmentsTray rows={rows} summaryText={summaryText} filter={filter} onFilterChange={setFilter} />}
+        bodyClassName="gap-6 pt-6 md:gap-8 md:pt-8"
+      >
+        <MyClassAssignments rows={rows} filter={filter} onFilterChange={setFilter} />
         <Classmates mates={mates} />
-      </div>
+      </StagePageShell>
       <ConfirmDialog
         open={leave.open}
         onOpenChange={leave.onOpenChange}
@@ -244,6 +267,6 @@ export function MyClassView(props: MyClassViewProps) {
         destructive
         pending={leave.pending}
       />
-    </div>
+    </>
   )
 }

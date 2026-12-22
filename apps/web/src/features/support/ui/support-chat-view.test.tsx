@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { SupportChatView, type SupportChatViewProps } from './support-chat-view'
 
@@ -94,6 +95,7 @@ describe('SupportChatView (S44, SCR-C-SUPPORT-CHAT)', () => {
     expect(thread.compareDocumentPosition(composer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(thread.firstElementChild).toHaveClass('mt-auto')
     expect(thread).not.toHaveClass('justify-end')
+    assertScreenContracts(container)
   })
 
   it('lets a keyboard reach and scroll the thread: a named region in the tab order', async () => {

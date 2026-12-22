@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { ContentSource } from '../data/content-admin'
 
 import { SourcesScreen } from './sources-screen'
@@ -23,8 +24,9 @@ beforeEach(() => {
 describe('SourcesScreen (SCR-A-CONTENT-SOURCES)', () => {
   it('lists the sources with author, licence and the archived chip (ST-A-CONTENT-SOURCES-LOADED, -ARCHIVED)', async () => {
     rpc.listSourcesPage.mockResolvedValue({ rows: [source('a'), source('b', { license: 'licensed', archived: true, author: null })], total: 2 })
-    await renderWithRouter(<SourcesScreen />, '/admin/content/sources')
+    const { container } = await renderWithRouter(<SourcesScreen />, '/admin/content/sources')
     const table = await screen.findByRole('table', { name: 'Nguồn nội dung' })
+    assertScreenContracts(container)
     expect(within(table).getByText('Tác giả a')).toBeInTheDocument()
     expect(within(table).getByText('Có giấy phép')).toBeInTheDocument()
     expect(within(table).getByText('Đã lưu trữ')).toBeInTheDocument()
@@ -42,6 +44,7 @@ describe('SourcesScreen (SCR-A-CONTENT-SOURCES)', () => {
     await renderWithRouter(<SourcesScreen />, '/admin/content/sources')
     await userEvent.click(await screen.findByRole('button', { name: 'Thêm nguồn' }))
     const dialog = screen.getByRole('dialog', { name: 'Nguồn nội dung mới' })
+    assertScreenContracts(dialog)
     await userEvent.type(within(dialog).getByLabelText('Tên'), 'Từ điển')
     await userEvent.type(within(dialog).getByLabelText('Liên kết'), 'krdict.korean.go.kr')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Lưu' }))

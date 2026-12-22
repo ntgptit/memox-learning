@@ -3,6 +3,7 @@ import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { renderWithIntl } from '../../../tests/render'
+import { assertScreenContracts } from '../../../tests/ui-contracts'
 
 import { NotFoundView } from './not-found-view'
 
@@ -14,8 +15,9 @@ function routerAt(path: string) {
 
 describe('NotFoundView', () => {
   it('ST-S-NOT-FOUND-DEFAULT: an unknown address shows the message as the page heading, in its own main landmark', async () => {
-    renderWithIntl(<RouterProvider router={routerAt('/no-such-page')} />)
+    const { container } = renderWithIntl(<RouterProvider router={routerAt('/no-such-page')} />)
     expect(await screen.findByRole('heading', { level: 1, name: 'Không tìm thấy trang này' })).toBeInTheDocument()
+    assertScreenContracts(container)
     expect(screen.getByRole('main')).toHaveAttribute('data-state', 'not-found')
     expect(screen.getByText('Đường dẫn có thể đã cũ hoặc gõ nhầm. Về trang chủ để học tiếp.')).toBeInTheDocument()
   })

@@ -139,7 +139,7 @@ export function SupportChatView(props: SupportChatViewProps) {
         </MessageHistory>
         <form
           data-part="composer"
-          className="flex flex-col gap-2 border-t border-border bg-surface-raised px-4 py-3 md:px-6 md:py-4"
+          className="@container flex min-w-0 flex-col gap-2 border-t border-border bg-surface-raised px-4 py-3 md:px-6 md:py-4"
           onSubmit={(event) => {
             event.preventDefault()
             if (props.canSend) props.onSend()
@@ -151,7 +151,7 @@ export function SupportChatView(props: SupportChatViewProps) {
               placeholder={t('support.composer.placeholder')}
               autoComplete="off"
               rows={1}
-              className="min-h-11 max-h-32"
+              className="min-h-12 max-h-32 py-3 md:min-h-12"
               enterKeyHint="send"
               onKeyDown={(event) => {
                 if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
@@ -162,7 +162,7 @@ export function SupportChatView(props: SupportChatViewProps) {
               value={props.draft}
               onChange={(event) => props.onDraft(event.target.value)}
             />
-            <InputGroupAddon align="inline-end" className="self-end">
+            <InputGroupAddon align="inline-end" className="self-end py-0.5 pr-1.5">
               <InputGroupButton type="submit" variant="default" size="icon-sm" aria-label={t('support.composer.send')} disabled={!props.canSend}>
                 <SendHorizontalIcon aria-hidden="true" />
               </InputGroupButton>
@@ -176,6 +176,7 @@ export function SupportChatView(props: SupportChatViewProps) {
               {props.lockedReason}
             </p>
           )}
+          <div aria-hidden="true" className="-mt-2 pb-safe" />
         </form>
       </div>
     </div>

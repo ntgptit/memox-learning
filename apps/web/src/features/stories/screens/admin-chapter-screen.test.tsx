@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { EditorChapterContent } from '../data/story-editor-rpc'
 
 import { AdminChapterScreen } from './admin-chapter-screen'
@@ -48,8 +49,9 @@ describe('AdminChapterScreen (SCR-A-STORY-CHAPTER)', () => {
   it('shows the blocks with their translation; Lưu waits for an edit, then sends the whole chapter (ST-A-STORY-CHAPTER-LOADED, -TRANSLATION, -SUBMITTING)', async () => {
     rpc.getEditorChapter.mockResolvedValue(content())
     rpc.saveChapterContent.mockResolvedValue({ blocks: 2, words: 4 })
-    await render()
+    const { container } = await render()
     expect(await screen.findByRole('heading', { name: 'Người ngồi bên cửa sổ', level: 1 })).toBeInTheDocument()
+    assertScreenContracts(container)
     expect(screen.getByText('Đã dịch 1/1 đoạn. Đoạn chưa dịch không chặn việc đăng.')).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: 'Nội dung khối 1' })).toHaveTextContent('창밖으로 눈이 내리기 시작했다.')
     const save = screen.getByRole('button', { name: 'Lưu' })
@@ -126,6 +128,7 @@ describe('AdminChapterScreen (SCR-A-STORY-CHAPTER)', () => {
       await userEvent.type(field, '---')
       await userEvent.click(screen.getByRole('button', { name: 'Theo khối' }))
       const confirm = await screen.findByRole('alertdialog', { name: 'Áp dụng thay đổi?' })
+      assertScreenContracts(confirm)
       expect(confirm).toHaveTextContent('Giữ 1 khối, sửa 0, thêm 0, bỏ 1.')
       await userEvent.click(within(confirm).getByRole('button', { name: 'Sửa tiếp' }))
       expect(screen.getByRole('textbox', { name: 'Nội dung chương' })).toHaveValue('---')
@@ -152,6 +155,7 @@ describe('AdminChapterScreen (SCR-A-STORY-CHAPTER)', () => {
     await render()
     await userEvent.click(await screen.findByRole('button', { name: 'Đánh dấu từ' }))
     const dialog = await screen.findByRole('dialog', { name: 'Đánh dấu từ' })
+    assertScreenContracts(dialog)
     await userEvent.type(within(dialog).getByLabelText('Từ trong đoạn'), '눈이')
     await userEvent.type(within(dialog).getByLabelText('Nghĩa (Tiếng Việt)'), 'tuyết')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Lưu' }))
@@ -195,6 +199,7 @@ describe('AdminChapterScreen (SCR-A-STORY-CHAPTER)', () => {
     leave.useLeaveGuard.mockReturnValue({ blocked: true, stay: leave.stay, leave: leave.leave })
     await userEvent.type(screen.getByLabelText('Bản dịch khối 1 (Tiếng Việt)'), '!')
     const dialog = await screen.findByRole('alertdialog', { name: 'Rời trang khi chưa lưu?' })
+    assertScreenContracts(dialog)
     await userEvent.click(within(dialog).getByRole('button', { name: 'Ở lại' }))
     expect(leave.stay).toHaveBeenCalledOnce()
     expect(leave.leave).not.toHaveBeenCalled()
@@ -205,6 +210,7 @@ describe('AdminChapterScreen (SCR-A-STORY-CHAPTER)', () => {
     const importFile = async () => {
       await userEvent.click(await screen.findByRole('button', { name: 'Nhập bảng tính' }))
       const dialog = await screen.findByRole('dialog', { name: 'Nhập chương từ bảng tính' })
+      assertScreenContracts(dialog)
       await userEvent.upload(within(dialog).getByLabelText('Chọn file bảng tính'), file)
       return dialog
     }

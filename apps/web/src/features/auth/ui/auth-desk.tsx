@@ -8,7 +8,6 @@ import { cn } from '@/shared/lib/utils'
 import { ClassTicket, ExamPaper, StoryBook, StudyCard, StudyCardDeck, StudyCardFooter, StudyCardHeader, StudyCardReading, StudyCardWord } from '@/shared/ui'
 
 import { AUTH_PILLARS } from './auth-pillar-icons'
-import trainTicket from './assets/train-ticket.png'
 
 const SAMPLE_CLASSMATES = ['H', 'T', 'N', 'Q'] as const
 
@@ -37,7 +36,7 @@ export function AuthDesk() {
           />
         </div>
         <div data-part={`${DESK}/bkw`} className="absolute top-2 left-103 rotate-6">
-          <StoryBook title={t('auth.showcase.story.title')} titleLang="ko" level={t('auth.showcase.story.level')} image={trainTicket} imageStyle="inset" />
+          <StoryBook binding="paperback" title={t('auth.showcase.story.title')} titleLang="ko" level={t('auth.showcase.story.level')} />
         </div>
         <div data-part={`${DESK}/fc`} className="absolute top-72.5 left-81.5 -rotate-3">
           <StudyCard size="small" stacked={false}>

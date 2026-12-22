@@ -13,7 +13,8 @@ import { languageDisplayName } from '@/shared/lib/language-name'
 import { parseTableState, withTableChange, type TableState } from '@/shared/lib/table-state'
 import {
   ActionGroup,
-  adminPageVariants,
+  AdminPageHeader,
+  AdminPageShell,
   AppLink,
   DataTable,
   DataTableFilter,
@@ -21,6 +22,8 @@ import {
   DataTableSearch,
   DataTableSort,
   DataTableToolbar,
+  SectionSurface,
+  sectionSurfaceClassName,
   type DataTableColumn,
 } from '@/shared/ui'
 
@@ -78,16 +81,16 @@ export function AdminEbooksListView({
 
   if (status === 'loading') {
     return (
-      <div className={adminPageVariants({ measure: 'wide', density: 'compact' })}>
+      <AdminPageShell measure="wide" density="compact">
         <Skeleton className="h-20" />
         <Skeleton className="h-64" />
-      </div>
+      </AdminPageShell>
     )
   }
 
   if (status === 'error' || data === null) {
     return (
-      <div className={adminPageVariants({ measure: 'wide', density: 'compact' })}>
+      <AdminPageShell measure="wide" density="compact">
         <Alert variant="destructive">
           <AlertTitle>{t('ebooks.admin.title')}</AlertTitle>
           <AlertDescription>{t('ebooks.admin.loadError')}</AlertDescription>
@@ -97,7 +100,7 @@ export function AdminEbooksListView({
             </Button>
           </AlertAction>
         </Alert>
-      </div>
+      </AdminPageShell>
     )
   }
 
@@ -194,26 +197,26 @@ export function AdminEbooksListView({
   ]
 
   return (
-    <div className={adminPageVariants({ measure: 'wide', density: 'compact' })}>
-      <header data-part="ph" className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-balance type-title text-foreground max-md:sr-only">{t('ebooks.admin.title')}</h1>
-          <p className="text-pretty type-meta text-muted-foreground">{t('ebooks.admin.subtitle')}</p>
-        </div>
-        <ActionGroup>
-          <Button type="button" variant="outline" onClick={onNewSeries}>
-            <PlusIcon data-icon="inline-start" aria-hidden="true" />
-            {t('ebooks.admin.newSeries')}
-          </Button>
-          <Button type="button" disabled={data.series.length === 0} onClick={onNewBook}>
-            <PlusIcon data-icon="inline-start" aria-hidden="true" />
-            {t('ebooks.admin.newBook')}
-          </Button>
-        </ActionGroup>
-      </header>
+    <AdminPageShell measure="wide">
+      <AdminPageHeader
+        title={t('ebooks.admin.title')}
+        subtitle={t('ebooks.admin.subtitle')}
+        actions={
+          <ActionGroup>
+            <Button type="button" variant="outline" onClick={onNewSeries}>
+              <PlusIcon data-icon="inline-start" aria-hidden="true" />
+              {t('ebooks.admin.newSeries')}
+            </Button>
+            <Button type="button" disabled={data.series.length === 0} onClick={onNewBook}>
+              <PlusIcon data-icon="inline-start" aria-hidden="true" />
+              {t('ebooks.admin.newBook')}
+            </Button>
+          </ActionGroup>
+        }
+      />
 
       {isEmpty ? (
-        <div className="pt-2">
+        <SectionSurface>
           <Empty>
             <EmptyHeader>
               <EmptyMedia variant="icon">
@@ -229,7 +232,7 @@ export function AdminEbooksListView({
               </Button>
             </EmptyContent>
           </Empty>
-        </div>
+        </SectionSurface>
       ) : (
         <>
           <section aria-labelledby="admin-ebooks-series" className="flex flex-col gap-2">
@@ -238,7 +241,12 @@ export function AdminEbooksListView({
             </h2>
             <ul className="grid grid-cols-1 gap-2.5 md:grid-cols-2 lg:grid-cols-3">
               {data.series.map((series) => (
-                <li key={series.id} className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface-raised px-3.5 py-2.5">
+                <li
+                  key={series.id}
+                  data-slot="section-surface"
+                  data-surface="raised"
+                  className={sectionSurfaceClassName({ density: 'compact', radius: 'lg', className: 'flex items-center justify-between gap-3' })}
+                >
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
                     <span data-free-name="" className="truncate type-label text-foreground">{series.title}</span>
                     <div className="flex flex-wrap items-center gap-2">
@@ -309,9 +317,9 @@ export function AdminEbooksListView({
               errorLabel={t('ebooks.admin.loadError')}
               onRetry={onRetry}
               phoneRow={({ book, series }) => (
-                <div className="flex flex-col gap-6 p-4">
-                  <div className="flex flex-col gap-1">
-                    <span data-free-name="" className="type-item text-foreground">{book.title}</span>
+                <div className="flex min-w-0 flex-col gap-6 p-4">
+                  <div className="flex min-w-0 flex-col gap-1">
+                    <span data-free-name="" className="min-w-0 text-pretty break-words type-item text-foreground">{book.title}</span>
                     <p className="type-meta text-muted-foreground">{[series?.title, book.level].filter(Boolean).join(' · ')}</p>
                     <p className="truncate type-meta text-muted-foreground">{book.templateKey}</p>
                     <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -346,6 +354,6 @@ export function AdminEbooksListView({
       )}
 
       {dialog}
-    </div>
+    </AdminPageShell>
   )
 }

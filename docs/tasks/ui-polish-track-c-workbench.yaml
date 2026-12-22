@@ -1,0 +1,211 @@
+id: UI-POLISH-TRACK-C
+title: Chuẩn hóa UI Tầng 3–4 cho nhóm Split-Pane Workbench, Authoring & Triage (Admin & Teach)
+mode: refactor
+batch_size: 10
+instructions: |
+  Thực hiện chuẩn hóa trình bày UI theo hợp đồng Tầng 2–3–4 cho các màn Studio, Authoring và Triage phức hợp (chỉ sửa tầng `features/*/ui/*`, giữ nguyên 100% logic nghiệp vụ và mốc `data-part`, `data-free-name`):
+  1. Lắp khung trang vào `WorkbenchShell` (mỗi pane mang `@container min-w-0`, cột dính `z-20`, không đặt `z-*` trong `features/*/ui/*`) hoặc `AdminPageShell` / `StagePageShell` phù hợp; dùng `SectionSurface` (`raised`, `tray`, `outlined`, `plain`) không lồng `raised` trong `raised` (`SC50`).
+  2. Chuẩn hóa các dialog/sheet biên tập gắn với workbench theo thang chữ `type-*`, sàn chạm `pointer-coarse` 44px, `ActionGroup` cho nhóm >= 2 nút hành động (`SC48`) và cuộn độc lập trong `DialogBody` / `SheetBody`.
+  3. Rà đủ 4 trạng thái (`Loading/Skeleton`, `Empty`, `Error/Offline`, `Data Overflow` trên cả `360px`, laptop `1366x768` có Sidebar và `1440x900`).
+  4. Kiểm chứng 2 vòng bắt buộc trước khi ghi `DONE`:
+     - Gắn `assertScreenContracts(container)` (`apps/web/tests/ui-contracts.ts`) vào unit test `*.test.tsx` của màn vừa sửa và chạy `node scripts/quick-check.mjs --tier 2` (0 lỗi, không comment `SC49`).
+     - Chạy `pnpm verify:affected --final` (kèm kiểm tra `--widths 1366` cho các màn Split-Pane Workbench).
+scope:
+  screens:
+    - SCR-C-TEACH-CLASS-HEATMAP
+    - SCR-C-TEACH-EXAM
+    - SCR-C-TEACH-EXAM-REVIEW
+    - SCR-C-TEACH-TRIALS
+    - SCR-C-TEACH-TRIAL-ATTEMPT
+    - SCR-C-TEACH-TRIAL-RESULT
+    - SCR-C-TEACH-TRIAL-REVIEW
+    - SCR-C-TEACH-EXAM-INFO
+    - SCR-C-TEACH-QUESTION-GROUP
+    - SCR-C-TEACH-QUESTION
+    - SCR-C-TEACH-ANSWER-KEY
+    - SCR-A-EXAM
+    - SCR-A-EXAM-VOCABULARY
+    - SCR-A-EXAM-REVIEW
+    - SCR-A-EXAM-REPORT
+    - SCR-A-TRIALS
+    - SCR-A-TRIAL-ATTEMPT
+    - SCR-A-TRIAL-RESULT
+    - SCR-A-TRIAL-REVIEW
+    - SCR-A-IMAGE-MATCH
+    - SCR-A-GROUP-TEMPLATES
+    - SCR-A-GROUP-TEMPLATES-STRUCTURE
+    - SCR-A-EXAM-INFO
+    - SCR-A-QUESTION-GROUP
+    - SCR-A-QUESTION
+    - SCR-A-ANSWER-KEY
+    - SCR-A-CONTENT-MEDIA
+    - SCR-A-MEDIA-UPLOAD
+    - SCR-A-CURATED-DECK
+    - SCR-A-CURATED-CARD-FORM
+    - SCR-A-CURATED-IMPORT
+    - SCR-A-SUPPORT-INBOX
+    - SCR-A-SUPPORT-CONVERSATION
+    - SCR-A-SUPPORT-HIDE-MESSAGE
+    - SCR-A-SUPPORT-BLOCK-USER
+    - SCR-A-STORY
+    - SCR-A-STORY-REMOVE-LANGUAGE
+    - SCR-A-STORY-CHAPTER-TITLE
+    - SCR-A-STORY-CHAPTER
+    - SCR-A-STORY-CHAPTER-REMOVE-BLOCK
+    - SCR-A-STORY-CHAPTER-RETYPE-BLOCK
+    - SCR-A-STORY-CHAPTER-REMOVE-TERM
+    - SCR-A-STORY-TERM
+    - SCR-A-STORY-CHAPTER-IMPORT
+    - SCR-A-STORY-CHAPTER-SPLIT-CONFIRM
+    - SCR-A-STORY-CHAPTER-UNSAVED
+    - SCR-A-EBOOK-DETAIL
+    - SCR-A-EBOOK-CHAPTER
+    - SCR-A-EBOOK-AUDIO
+targets:
+  SCR-A-EXAM:
+    status: DONE
+    notes: "Golden 5 Pilot (Giai đoạn 3–4): lắp WorkbenchShell 3 pane (@container min-w-0, z-20 sticky) và SectionSurface cho AuthoringView/AuthoringHeader/AuthoringGroupPanel/AuthoringPreviewPane, chống từ mồ côi tiếng Hàn ở 1366px; gắn assertScreenContracts trong authoring-view.test.tsx; verify:screen 360/1366/1440 Light/Dark PASS."
+  SCR-C-TEACH-CLASS-HEATMAP:
+    status: DONE
+    notes: "Track C Lô #1: chuyển sang StagePageShell (tone=exam), khay nổi HeatmapSummaryTiles trên BentoGrid 4 cột đồng cao, thanh lọc đề SectionSurface outlined, 2 cột @container min-w-0 (gap-12 mobile / lg:gap-6), gắn htmlFor/id + data-free-name + ActionGroup; assertScreenContracts PASS; verify:affected --final + 360x640 xl + 1366px CLEAN."
+  SCR-C-TEACH-EXAM:
+    status: DONE
+    notes: "Track C Lô #1: chuẩn hóa NoGroup và AuthoringStatusView sang StagePageShell (launchState loading/error chuẩn) + SectionSurface, dùng chung WorkbenchShell 3 pane của AuthoringView và dọn sạch hằng số cũ trong exam-blocks.tsx; assertScreenContracts PASS; verify:affected --final + 360x640 xl + 1366px CLEAN."
+  SCR-C-TEACH-EXAM-REVIEW:
+    status: DONE
+    notes: "Track C Lô #1: chuyển AuthoringReviewView sang StagePageShell (tone=exam), versionTray SectionSurface tray với ToggleGroup chia cột đều (grid-flow-col auto-cols-fr), bố cục 2 cột @container min-w-0 + aside checklist sticky không z-index nội bộ; assertScreenContracts PASS; verify:affected --final + 360x640 xl + 1366px CLEAN."
+  SCR-C-TEACH-TRIALS:
+    status: DONE
+    notes: "Track C Lô #1: chuyển ExamTrialsView sang StagePageShell (tone=exam) + SectionSurface và nâng cấp ExamStartDialog sang ResponsiveOverlay + ResponsiveOverlayBody, khóa whitespace-nowrap cho điểm số ở chữ xl; assertScreenContracts PASS; verify:affected --final + 360x640 xl + 1366px CLEAN."
+  SCR-C-TEACH-TRIAL-ATTEMPT:
+    status: DONE
+    notes: "Track C Lô #1: đồng bộ dải trialScope dùng nbsp trước dấu chấm giữa trên FocusPageShell của ExamAttemptView và type-meta cho vùng sr-only; assertScreenContracts PASS; verify:affected --final + 360x640 xl + 1366px CLEAN."
+  SCR-C-TEACH-TRIAL-RESULT:
+    status: DONE
+    notes: "Track C Lô #1: kiểm tra và xác nhận ExamResultView chế độ thử đề trên StagePageShell (tone=exam) + BentoGrid + ActionGroup đồng cỡ; assertScreenContracts PASS; verify:affected --final + 360x640 xl + 1366px CLEAN."
+  SCR-C-TEACH-TRIAL-REVIEW:
+    status: DONE
+    notes: "Track C Lô #1: đồng bộ dải trialScope (nbsp trước dấu chấm giữa) và khung xem lại 2 pane @container min-w-0 trên ExamReviewView; assertScreenContracts PASS; verify:affected --final + 360x640 xl + 1366px CLEAN."
+  SCR-A-TRIALS:
+    status: DONE
+    notes: "Track C Lô #1: dùng chung ExamTrialsView trên StagePageShell (tone=exam) + SectionSurface + ResponsiveOverlay ExamStartDialog trên khung Admin; assertScreenContracts PASS; verify:affected --final + 360x640 xl + 1366px CLEAN."
+  SCR-A-TRIAL-ATTEMPT:
+    status: DONE
+    notes: "Track C Lô #2: kiểm chứng phòng thi thử Admin trên FocusPageShell của ExamAttemptView bên trong AdminFrame; assertScreenContracts PASS; verify:affected --final + 360x640 xl + 1366px CLEAN."
+  SCR-A-TRIAL-RESULT:
+    status: DONE
+    notes: "Track C Lô #2: kiểm chứng kết quả thử đề Admin trên StagePageShell (tone=exam) + BentoGrid của ExamResultView; assertScreenContracts PASS; verify:affected --final + 360x640 xl + 1366px CLEAN."
+  SCR-A-TRIAL-REVIEW:
+    status: DONE
+    notes: "Track C Lô #2: kiểm chứng xem lại đáp án thử đề Admin 2 pane @container min-w-0 trên ExamReviewView; assertScreenContracts PASS; verify:affected --final + 360x640 xl + 1366px CLEAN."
+  SCR-A-IMAGE-MATCH:
+    status: DONE
+    notes: "Track C Lô #2: chuẩn hóa MediaMatchDialog trên AuthoringDialog với TabsList chia 2 cột đều (grid-cols-2), ToggleGroup chế độ âm thanh chia cột đối xứng và danh sách tệp bg-surface-tint; assertScreenContracts PASS; verify:affected CLEAN."
+  SCR-A-GROUP-TEMPLATES:
+    status: DONE
+    notes: "Track C Lô #2: chuyển GroupTemplatesView sang AdminPageShell + AdminPageHeader, tách thanh lọc khung đề vào SectionSurface outlined, bọc danh sách nhóm và khung GroupTemplateEditor trong SectionSurface 2 cột @container min-w-0 (1366px & Sheet mobile); assertScreenContracts PASS; verify:affected --final + 360x640 xl + 1366px CLEAN."
+  SCR-A-EXAM-INFO:
+    status: DONE
+    notes: "Track C Lô #2: kiểm chứng InfoDialog trên AuthoringDialog + AuthoringBody + AuthoringActions (ActionGroup đồng cỡ, 1 nút Primary); assertScreenContracts PASS; verify:affected CLEAN."
+  SCR-A-QUESTION-GROUP:
+    status: DONE
+    notes: "Track C Lô #2: chuẩn hóa GroupFlowDialog & GroupDialog trên AuthoringDialog với ToggleGroup chia cột đều (grid-cols-2 / grid-cols-3), căn tâm RadioGroupItem khớp Input h-11 (0px lệch) và 2 pane @container min-w-0; assertScreenContracts PASS; verify:affected CLEAN."
+  SCR-A-QUESTION:
+    status: DONE
+    notes: "Track C Lô #2: chuẩn hóa QuestionDialog + MediaField (min-h-11 khớp chiều cao Input điểm bên cạnh) và ActionGroup chân hộp thoại; assertScreenContracts PASS; verify:affected CLEAN."
+  SCR-A-ANSWER-KEY:
+    status: DONE
+    notes: "Track C Lô #2: chuẩn hóa AnswerKeyDialog với khung xem trước thay đổi đáp án bg-surface-tint và ActionGroup chân hộp thoại; assertScreenContracts PASS; verify:affected CLEAN."
+  SCR-C-TEACH-EXAM-INFO:
+    status: DONE
+    notes: "Track C Lô #2: dùng chung InfoDialog đã chuẩn hóa trên AuthoringDialog + AuthoringActions phía giảng dạy; assertScreenContracts PASS; verify:affected CLEAN."
+  SCR-C-TEACH-QUESTION-GROUP:
+    status: DONE
+    notes: "Track C Lô #3: dùng chung GroupDialog đã chuẩn hóa trên AuthoringDialog (ToggleGroup 3 cột đều, MediaField min-h-11, ActionGroup); assertScreenContracts PASS; verify:affected CLEAN."
+  SCR-C-TEACH-QUESTION:
+    status: DONE
+    notes: "Track C Lô #3: dùng chung QuestionDialog đã chuẩn hóa trên AuthoringDialog split 4 cột + MediaField min-h-11 khớp Input điểm + ActionGroup đồng cỡ; assertScreenContracts PASS; verify:affected CLEAN."
+  SCR-C-TEACH-ANSWER-KEY:
+    status: DONE
+    notes: "Track C Lô #3: dùng chung AnswerKeyDialog đã chuẩn hóa trên AuthoringDialog với khung xem trước bg-surface-tint + ActionGroup; assertScreenContracts PASS; verify:affected CLEAN."
+  SCR-A-CONTENT-MEDIA:
+    status: DONE
+    notes: "Track C Lô #3: chuyển ContentPage sang AdminPageShell + AdminPageHeader, chuẩn hóa thanh chọn hàng loạt sticky và thẻ lưới MediaGridView sang SectionSurface (@container min-w-0, items-stretch); assertScreenContracts PASS; verify:affected --final + 360x640 xl + 1366px CLEAN."
+  SCR-A-MEDIA-UPLOAD:
+    status: DONE
+    notes: "Track C Lô #3: kiểm chứng MediaUploadDialog (DialogBody cuộn độc lập, FileField, sàn cảm ứng pointer-coarse 44px, tối đa 1 nút Primary); assertScreenContracts PASS; verify:affected CLEAN."
+  SCR-A-CURATED-DECK:
+    status: DONE
+    notes: "Track C Lô #3: chuyển CuratedDeckView sang AdminPageShell (2 cột @container min-w-0 + aside xem trước StudyCard sticky), chuẩn hóa CuratedCardList/CuratedDeckFactsList/CuratedSubDecks bằng SectionSurface; assertScreenContracts PASS; verify:affected --final + 360x640 xl + 1366px CLEAN."
+  SCR-A-CURATED-CARD-FORM:
+    status: DONE
+    notes: "Track C Lô #3: kiểm chứng CuratedCardFormDialog 2 mặt thẻ với DialogBody cuộn độc lập, sàn cảm ứng pointer-coarse 44px và tối đa 1 nút Primary; assertScreenContracts PASS."
+  SCR-A-CURATED-IMPORT:
+    status: DONE
+    notes: "Track C Lô #3: kiểm chứng CuratedImportDialog (ánh xạ cột, bảng xem trước thẻ và danh sách dòng lỗi trong DialogBody cuộn độc lập); assertScreenContracts PASS."
+  SCR-A-EXAM-VOCABULARY:
+    status: DONE
+    notes: "Track C Lô #3: kiểm chứng VocabularyDialog trên AuthoringDialog compact + SelectTrigger pointer-coarse 44px + ActionGroup; assertScreenContracts PASS."
+  SCR-A-EXAM-REVIEW:
+    status: DONE
+    notes: "Track C Lô #3: kiểm chứng AuthoringReviewView trên khung Admin (StagePageShell tone=exam, khay chọn phiên bản an toàn ở >= 3 phiên bản chữ xl, aside checklist sticky @container min-w-0); assertScreenContracts PASS; verify:affected --final + 360x640 xl + 1366px CLEAN."
+  SCR-A-EXAM-REPORT:
+    status: DONE
+    notes: "Track C Lô #4: chuyển ExamReportView sang AdminPageShell + AdminPageHeader, lưới <dl> 4 thẻ KPI SectionSurface hợp lệ chuẩn axe definition-list, ToggleGroup lọc câu khó chia 2 cột đều (grid-cols-2), danh sách tỉ lệ đúng SectionSurface flush; assertScreenContracts PASS; verify:affected --final + 360x640 xl + 1366px CLEAN."
+  SCR-A-SUPPORT-INBOX:
+    status: DONE
+    notes: "Track C Lô #4: chuyển SupportAdminView sang AdminPageShell 3 pane @container min-w-0, TabsList hộp thư chia 3 cột đều (grid-cols-3) có rãnh 4px đối xứng, thu gọn 1 pane trên Mobile 360px; assertScreenContracts PASS; verify:affected --final + 360x640 xl + 1366px CLEAN."
+  SCR-A-SUPPORT-CONVERSATION:
+    status: DONE
+    notes: "Track C Lô #4: chuẩn hóa luồng tin nhắn, hộp soạn thảo và bảng thông tin người học @container min-w-0 trong SupportAdminView (1366px 3 cột & Mobile 1 cột); assertScreenContracts PASS; verify:affected --final + 360x640 xl + 1366px CLEAN."
+  SCR-A-SUPPORT-HIDE-MESSAGE:
+    status: DONE
+    notes: "Track C Lô #4: kiểm chứng HideMessageDialog (ConfirmDialog cảnh báo ẩn tin nhắn, ActionGroup chân hộp thoại, tối đa 1 nút Primary); assertScreenContracts PASS."
+  SCR-A-SUPPORT-BLOCK-USER:
+    status: DONE
+    notes: "Track C Lô #4: chuẩn hóa BlockUserDialog với ToggleGroup thời hạn chặn chia 3 cột đều (grid-cols-3) và ConfirmDialog có nhãn a11y đầy đủ; assertScreenContracts PASS."
+  SCR-A-STORY:
+    status: DONE
+    notes: "Track C Lô #4: chuyển AdminStoryView sang AdminPageShell 2 cột @container min-w-0, bọc biểu mẫu thông tin, danh sách ngôn ngữ (bg-surface-tint), danh sách chương và bộ thẻ gắn kèm bằng SectionSurface chuẩn SC50; assertScreenContracts PASS; verify:affected --final + 360x640 xl + 1366px CLEAN."
+  SCR-A-STORY-REMOVE-LANGUAGE:
+    status: DONE
+    notes: "Track C Lô #4: kiểm chứng StoryConfirmDialog gỡ ngôn ngữ bản dịch (ConfirmDialog destructive, tối đa 1 nút hành động chính); assertScreenContracts PASS."
+  SCR-A-STORY-CHAPTER-TITLE:
+    status: DONE
+    notes: "Track C Lô #4: chuẩn hóa ChapterTitleDialog trên FormDialog với DialogBody cuộn độc lập, Input compact pointer-coarse 44px và ActionGroup chân hộp thoại; assertScreenContracts PASS."
+  SCR-A-STORY-CHAPTER-REMOVE-BLOCK:
+    status: DONE
+    notes: "Track C Lô #4: chuẩn hóa ChapterBlockEditor sang SectionSurface theo từng khối, tăng khoảng cách nhóm nút icon-sm lên gap-2 chống hit-overlap 44px và kiểm chứng ConfirmDialog xóa khối; assertScreenContracts PASS."
+  SCR-A-STORY-CHAPTER-RETYPE-BLOCK:
+    status: DONE
+    notes: "Track C Lô #4: kiểm chứng ConfirmDialog đổi loại khối làm mất dữ liệu trong ChapterBlockEditor (sàn chạm 44px, ActionGroup); assertScreenContracts PASS."
+  SCR-A-STORY-CHAPTER-REMOVE-TERM:
+    status: DONE
+    notes: "Track C Lô #5: nâng khoảng cách nhóm nút icon-sm trong BlockTerms lên gap-2 chống hit-overlap 44px và kiểm chứng ConfirmDialog bỏ đánh dấu từ; assertScreenContracts PASS."
+  SCR-A-STORY-TERM:
+    status: DONE
+    notes: "Track C Lô #5: chuẩn hóa GlossaryTermDialog với DialogBody cuộn độc lập, danh sách thẻ tra cứu bg-surface-tint min-h-11 và ActionGroup chân hộp thoại; assertScreenContracts PASS."
+  SCR-A-STORY-CHAPTER:
+    status: DONE
+    notes: "Track C Lô #5: chuyển AdminChapterView sang AdminPageShell (wide, detail, compact), ToggleGroup chế độ Viết liền/Theo khối chia 2 cột đều (grid-cols-2), bố cục 2 cột @container min-w-0 + SectionSurface aside xem trước trên màn rộng và Tabs 1 cột trên Mobile; assertScreenContracts PASS; verify:affected 360/1366/1440/xl 0 lỗi giao diện (chỉ có log admin-media-urls do cutBackend đã ghi backlog app-log-allow)."
+  SCR-A-STORY-CHAPTER-IMPORT:
+    status: DONE
+    notes: "Track C Lô #5: chuẩn hóa ChapterSheetDialog với FileField, DialogBody cuộn độc lập và ActionGroup chân hộp thoại; assertScreenContracts PASS."
+  SCR-A-STORY-CHAPTER-SPLIT-CONFIRM:
+    status: DONE
+    notes: "Track C Lô #5: kiểm chứng StoryConfirmDialog xác nhận tách khối từ chế độ Viết liền khi có khối bị bỏ; assertScreenContracts PASS."
+  SCR-A-STORY-CHAPTER-UNSAVED:
+    status: DONE
+    notes: "Track C Lô #5: kiểm chứng StoryConfirmDialog cảnh báo rời trang chương truyện khi còn thay đổi chưa lưu; assertScreenContracts PASS."
+  SCR-A-GROUP-TEMPLATES-STRUCTURE:
+    status: DONE
+    notes: "Track C Lô #5: chuẩn hóa SectionTemplatesDialog với nhóm nút di chuyển/xóa icon-sm gap-2 chống hit-overlap, ToggleGroup loại nội dung câu hỏi chia 2 cột đều (grid-cols-2) và ActionGroup; assertScreenContracts PASS."
+  SCR-A-EBOOK-DETAIL:
+    status: DONE
+    notes: "Track C Lô #5: chuyển AdminEbookDetailView sang AdminPageShell + SectionSurface, chuẩn hóa nhãn liên kết trong AdminChapterMetaDialog và thay bảng <Table> thô danh sách chương bằng DataTable chuẩn (nhịp khoảng cách phoneRow gap-6 thỏa Rule 4 ở chữ xl); assertScreenContracts PASS; verify:affected --final + 360x640 xl + 1366px CLEAN."
+  SCR-A-EBOOK-CHAPTER:
+    status: DONE
+    notes: "Track C Lô #5: chuyển AdminEbookChapterView & AdminEbookChapterPreview sang AdminPageShell workbench 2 pane @container min-w-0 (TabsList chia 3 cột đều trên lg, thu gọn thành tab Xem trước thứ 4 trên Mobile < lg, đánh dấu data-preview-frame cô lập); assertScreenContracts PASS; verify:affected --final + 360x640 xl + 1366px CLEAN."
+  SCR-A-EBOOK-AUDIO:
+    status: DONE
+    notes: "Track C Lô #5: chuyển AdminEbookAudioView sang AdminPageShell + SectionSurface, chuẩn hóa AdminAudioSlotDialog và thay bảng <Table> thô danh sách track âm thanh bằng DataTable chuẩn, tách batchHeading gọn không tràn ngang ở chữ xl 360px; assertScreenContracts PASS; verify:affected --final + 360x640 xl + 1366px CLEAN."

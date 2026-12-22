@@ -1,4 +1,4 @@
-import { ChevronLeftIcon, ClockIcon, PlayIcon, TrophyIcon, UsersIcon } from 'lucide-react'
+import { ClockIcon, PlayIcon, UsersIcon } from 'lucide-react'
 import { useId, useState } from 'react'
 
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -10,8 +10,19 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { useT } from '@/shared/hooks/use-t'
+import { glueLastWord } from '@/shared/lib/glue-last-word'
 import { cn } from '@/shared/lib/utils'
-import { ActionGroup, AppLink } from '@/shared/ui'
+import {
+  ActionGroup,
+  AppLink,
+  BentoGrid,
+  BentoGridItem,
+  CoverIllustration,
+  EMPTY_STATE_ILLUSTRATION,
+  SectionHeading,
+  SectionSurface,
+  StagePageShell,
+} from '@/shared/ui'
 
 import type { ArenaEvent, ArenaJoinOptions, ArenaStandings, ArenaSubmitted } from '../data/exam-arena'
 import type { ArenaCertificateData, ArenaPhase, ArenaStatus, PercentileSummary } from '../domain/exam-arena'
@@ -20,7 +31,7 @@ import type { ArenaAction } from '../hooks/use-exam-arena'
 
 import { ExamArenaCertificate } from './exam-arena-certificate'
 import { ExamArenaStandings } from './exam-arena-standings'
-import { EXAM_BENTO_CARD, EXAM_PAGE_SHELL, EXAM_STAGE_BAND, EXAM_STAGE_COLUMN, ExamFramedRowsSkeleton, ExamLoadError } from './exam-blocks'
+import { BACK_LINK, BackLinkContent, ExamLoadError, ExamRowsSkeleton } from './exam-blocks'
 
 export interface ArenaEligibleAttempt {
   attemptId: string
@@ -88,125 +99,145 @@ export function ExamArenaView(props: ExamArenaViewProps) {
           : t('exam.arena.ended')
 
   return (
-    <div data-launch-state={status} className={EXAM_PAGE_SHELL}>
-      <div className={EXAM_STAGE_COLUMN}>
-        <section aria-labelledby="exam-arena-title" data-part="band" className={EXAM_STAGE_BAND}>
-          <div className="flex flex-col gap-3 px-4 pt-4 pb-6 md:px-10 md:pt-7 md:pb-9">
-            <div className="flex items-center gap-2">
-              <AppLink to="/exams" aria-label={t('exam.backToExams')} className={buttonVariants({ variant: 'quiet', size: 'icon' })}>
-                <ChevronLeftIcon aria-hidden="true" />
-              </AppLink>
-              <h1 id="exam-arena-title" className="type-title text-foreground md:type-display">
-                {t('exam.arena.title')}
-              </h1>
-            </div>
-            <p className="max-w-2xl type-lead text-muted-foreground">{t('exam.arena.description')}</p>
-          </div>
+    <StagePageShell
+      launchState={status}
+      ariaBusy={status === 'loading' || undefined}
+      tone="exam"
+      bandClassName="px-4 pt-3 pb-6 md:px-10 md:pt-7 md:pb-9"
+      band={
+        <section aria-labelledby="exam-arena-title" className="flex flex-col gap-3">
+          <AppLink to="/exams" className={cn(BACK_LINK, 'self-start max-md:hidden')}>
+            <BackLinkContent label={t('exam.backToExams')} />
+          </AppLink>
+          <h1 id="exam-arena-title" className="text-balance type-title text-foreground md:type-display">
+            {t('exam.arena.title')}
+          </h1>
+          <p className="max-w-2xl text-pretty type-lead text-muted-foreground">{glueLastWord(t('exam.arena.description'))}</p>
         </section>
-      </div>
-
-      <main className="mx-auto flex w-full max-w-312 flex-col gap-8 px-4 pt-6 md:px-6 md:pt-8">
-        {status === 'loading' ? (
-          <ExamFramedRowsSkeleton count={4} label={t('common.loading')} />
-        ) : status === 'error' ? (
+      }
+      bodyClassName="gap-8 pt-6 md:gap-10 md:pt-8"
+    >
+      {status === 'loading' ? (
+        <SectionSurface className="p-5 md:p-6">
+          <ExamRowsSkeleton rows={4} label={t('common.loading')} />
+        </SectionSurface>
+      ) : status === 'error' ? (
+        <SectionSurface className="p-5 md:p-6">
           <ExamLoadError title="exam.arena.errorTitle" online={props.online} onRetry={props.onRetry} />
-        ) : events.length === 0 ? (
-          <div className={EXAM_BENTO_CARD}>
-            <Empty>
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <TrophyIcon aria-hidden="true" />
-                </EmptyMedia>
-                <EmptyTitle>{t('exam.arena.emptyTitle')}</EmptyTitle>
-                <EmptyDescription>{t('exam.arena.emptyBody')}</EmptyDescription>
-              </EmptyHeader>
-              <EmptyContent>
-                <AppLink to="/exams" className={buttonVariants({ variant: 'outline' })}>
-                  {t('exam.backToExams')}
-                </AppLink>
-              </EmptyContent>
-            </Empty>
-          </div>
-        ) : (
-          <>
-            <section aria-labelledby="arena-events-heading" className="flex flex-col gap-3">
-              <h2 id="arena-events-heading" className="type-heading text-foreground">
-                {t('exam.arena.eventsHeading')}
-              </h2>
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {events.map((event) => {
-                  const active = event.id === selectedEvent?.id
-                  const eventStatus: ArenaStatus = active && phase !== null ? phase.status : event.status
-                  return (
+        </SectionSurface>
+      ) : events.length === 0 ? (
+        <SectionSurface className="p-6 md:p-10">
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia>
+                <CoverIllustration illustrationKey={EMPTY_STATE_ILLUSTRATION['ST-C-EXAM-HUB-EMPTY']} seed="ST-C-EXAM-ARENA-EMPTY" className="size-24" />
+              </EmptyMedia>
+              <EmptyTitle>{t('exam.arena.emptyTitle')}</EmptyTitle>
+              <EmptyDescription>{glueLastWord(t('exam.arena.emptyBody'))}</EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <AppLink to="/exams" className={buttonVariants({ variant: 'outline' })}>
+                {t('exam.backToExams')}
+              </AppLink>
+            </EmptyContent>
+          </Empty>
+        </SectionSurface>
+      ) : (
+        <>
+          <section aria-labelledby="arena-events-heading" className="flex min-w-0 flex-col gap-4">
+            <SectionHeading id="arena-events-heading" title={t('exam.arena.eventsHeading')} />
+            <BentoGrid columns={3} className="md:grid-cols-2 lg:grid-cols-3">
+              {events.map((event) => {
+                const active = event.id === selectedEvent?.id
+                const eventStatus: ArenaStatus = active && phase !== null ? phase.status : event.status
+                return (
+                  <BentoGridItem key={event.id}>
                     <Button
-                      key={event.id}
                       type="button"
                       variant="outline"
                       aria-pressed={active}
                       onClick={() => props.onSelectEvent(event.id)}
                       className={cn(
-                        'flex h-auto flex-col items-stretch gap-2 rounded-3xl border bg-surface-raised p-5 text-left whitespace-normal shadow-card-rest transition duration-200 hover:shadow-card-hover',
+                        'flex h-full min-h-0 w-full flex-col items-stretch justify-between gap-2.5 rounded-3xl border bg-surface-raised p-5 text-left whitespace-normal shadow-card-rest transition duration-200 hover:shadow-card-hover',
                         active ? 'border-primary ring-2 ring-ring/30' : 'border-border',
                       )}
                     >
-                      <span className="flex w-full items-center justify-between gap-2">
+                      <span className="flex w-full flex-wrap items-center justify-between gap-2">
                         <Badge variant={STATUS_BADGE[eventStatus]}>{t(`exam.arena.status.${eventStatus}`)}</Badge>
                         <span className="inline-flex items-center gap-1 type-meta text-muted-foreground tabular-nums">
                           <UsersIcon aria-hidden="true" className="size-4" />
                           {t('exam.arena.participants', { count: event.participantCount })}
                         </span>
                       </span>
-                      <span className="type-item text-foreground">{event.title}</span>
-                      <span className="type-meta text-muted-foreground">{event.examTitle}</span>
-                    </Button>
-                  )
-                })}
-              </div>
-            </section>
-
-            {selectedEvent === null ? null : (
-              <div className="grid gap-6 lg:grid-cols-12">
-                <div className="flex flex-col gap-6 lg:col-span-5">
-                  <section aria-labelledby="arena-join-heading" className={cn(EXAM_BENTO_CARD, 'flex flex-col gap-4')}>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h2 id="arena-join-heading" className="type-heading text-foreground">
-                        {t('exam.arena.joinTitle')}
-                      </h2>
-                      {countdownText === null ? null : (
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-tint px-3 py-1 type-label text-foreground tabular-nums">
-                          <ClockIcon aria-hidden="true" className="size-4" />
-                          {countdownText}
-                        </span>
-                      )}
-                    </div>
-                    <p className="type-meta text-muted-foreground">{t('exam.arena.joinHint')}</p>
-
-                    <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface-tint px-4 py-3">
-                      <span id={switchLabel} className="type-label text-foreground">
-                        {t('exam.arena.publicSwitch')}
+                      <span className="flex min-w-0 flex-col gap-1">
+                        <span data-free-name="" className="min-w-0 break-keep type-item text-foreground">{event.title}</span>
+                        <span data-free-name="" className="min-w-0 break-keep type-meta text-muted-foreground">{event.examTitle}</span>
                       </span>
-                      <Switch aria-labelledby={switchLabel} checked={publicOptIn} onCheckedChange={setPublicOptIn} disabled={action !== 'idle'} />
+                    </Button>
+                  </BentoGridItem>
+                )
+              })}
+            </BentoGrid>
+          </section>
+
+          {selectedEvent === null ? null : (
+            <div className="grid items-start gap-8 lg:grid-cols-12">
+              <div className="@container flex min-w-0 flex-col gap-4 lg:col-span-5">
+                <SectionSurface as="section" aria-labelledby="arena-join-heading" className="flex min-w-0 flex-col gap-4 p-4 sm:p-5 md:p-6">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 id="arena-join-heading" className="type-item text-foreground md:type-heading">
+                      {t('exam.arena.joinTitle')}
+                    </h2>
+                    {countdownText === null ? null : (
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-tint px-3 py-1 type-label text-foreground tabular-nums">
+                        <ClockIcon aria-hidden="true" className="size-4" />
+                        {countdownText}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-pretty type-meta text-muted-foreground">{glueLastWord(t('exam.arena.joinHint'))}</p>
+
+                  <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface-tint px-4 py-3">
+                    <span id={switchLabel} className="text-pretty type-label text-foreground">
+                      {glueLastWord(t('exam.arena.publicSwitch'))}
+                    </span>
+                    <Switch aria-labelledby={switchLabel} checked={publicOptIn} onCheckedChange={setPublicOptIn} disabled={action !== 'idle'} />
+                  </div>
+
+                  {publicOptIn ? (
+                    <Field>
+                      <FieldLabel>{t('exam.arena.displayNameLabel')}</FieldLabel>
+                      <Input
+                        value={displayName}
+                        maxLength={props.maxDisplayNameLength ?? 60}
+                        placeholder={t('exam.arena.displayNamePlaceholder')}
+                        onChange={(event) => setDisplayName(event.target.value)}
+                        disabled={action !== 'idle'}
+                      />
+                    </Field>
+                  ) : null}
+
+                  {failed ? (
+                    <Alert variant="destructive">
+                      <AlertDescription>{t('exam.arena.actionError')}</AlertDescription>
+                    </Alert>
+                  ) : null}
+
+                  {liveStatus === 'scheduled' ? (
+                    <div className="flex flex-col gap-3">
+                      <Button
+                        size="lg"
+                        disabled={action !== 'idle'}
+                        onClick={() => void props.onJoin({ publicOptIn, displayName })}
+                      >
+                        {selectedEvent.myEntry === null ? t('exam.arena.joinCta') : t('exam.arena.updateDisplayCta')}
+                      </Button>
+                      <span className="inline-flex items-center gap-1.5 type-meta text-muted-foreground tabular-nums">
+                        <ClockIcon aria-hidden="true" className="size-4 shrink-0" />
+                        {countdownText ?? t('exam.arena.status.scheduled')}
+                      </span>
                     </div>
-
-                    {publicOptIn ? (
-                      <Field>
-                        <FieldLabel>{t('exam.arena.displayNameLabel')}</FieldLabel>
-                        <Input
-                          value={displayName}
-                          maxLength={props.maxDisplayNameLength ?? 60}
-                          placeholder={t('exam.arena.displayNamePlaceholder')}
-                          onChange={(event) => setDisplayName(event.target.value)}
-                          disabled={action !== 'idle'}
-                        />
-                      </Field>
-                    ) : null}
-
-                    {failed ? (
-                      <Alert variant="destructive">
-                        <AlertDescription>{t('exam.arena.actionError')}</AlertDescription>
-                      </Alert>
-                    ) : null}
-
+                  ) : (
                     <ActionGroup>
                       <Button
                         size="lg"
@@ -215,66 +246,59 @@ export function ExamArenaView(props: ExamArenaViewProps) {
                       >
                         {selectedEvent.myEntry === null ? t('exam.arena.joinCta') : t('exam.arena.updateDisplayCta')}
                       </Button>
-                      {liveStatus === 'scheduled' ? (
-                        <span className="inline-flex items-center gap-1.5 type-meta text-muted-foreground tabular-nums">
-                          <ClockIcon aria-hidden="true" className="size-4" />
-                          {countdownText ?? t('exam.arena.status.scheduled')}
-                        </span>
-                      ) : (
-                        <AppLink to="/exams/$examId" params={{ examId: selectedEvent.examId }} className={buttonVariants({ variant: 'outline', size: 'lg' })}>
-                          <PlayIcon data-icon="inline-start" aria-hidden="true" />
-                          {t('exam.arena.takeExamCta')}
-                        </AppLink>
-                      )}
+                      <AppLink to="/exams/$examId" params={{ examId: selectedEvent.examId }} className={buttonVariants({ variant: 'outline', size: 'lg' })}>
+                        <PlayIcon data-icon="inline-start" aria-hidden="true" />
+                        {t('exam.arena.takeExamCta')}
+                      </AppLink>
                     </ActionGroup>
-                  </section>
+                  )}
+                </SectionSurface>
 
-                  {liveStatus === 'live' ? (
-                    <section aria-labelledby="arena-submit-heading" className={cn(EXAM_BENTO_CARD, 'flex flex-col gap-4')}>
-                      <h2 id="arena-submit-heading" className="type-heading text-foreground">
-                        {t('exam.arena.submitTitle')}
-                      </h2>
-                      <p className="type-meta text-muted-foreground">{t('exam.arena.submitHint')}</p>
-                      {selectedEvent.myEntry?.submittedAt !== null && selectedEvent.myEntry !== null ? (
-                        <p className="type-label text-success">{t('exam.arena.submitDone')}</p>
-                      ) : eligibleAttempts.length === 0 ? (
-                        <p className="type-meta text-muted-foreground">{t('exam.arena.submitNoAttempts')}</p>
-                      ) : (
-                        <>
-                          <Select value={effectiveAttemptId} onValueChange={(value) => value !== null && setAttemptId(value)}>
-                            <SelectTrigger aria-label={t('exam.arena.submitSelectLabel')} className="w-full">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {eligibleAttempts.map((item) => (
-                                <SelectItem key={item.attemptId} value={item.attemptId}>
-                                  {item.submittedAt.slice(0, 10)} · {item.totalScore ?? 0}/{item.maxScore ?? 0}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <Button
-                            variant="outline"
-                            disabled={action !== 'idle' || effectiveAttemptId === ''}
-                            onClick={() => void props.onSubmitAttempt(effectiveAttemptId)}
-                          >
-                            {t('exam.arena.submitCta')}
-                          </Button>
-                        </>
-                      )}
-                    </section>
-                  ) : null}
-                </div>
-
-                <div className="flex flex-col gap-6 lg:col-span-7">
-                  <ExamArenaStandings standingsStatus={standingsStatus} standings={standings} summary={summary} online={props.online} onRetry={props.onRetry} />
-                  {certificate === null ? null : <ExamArenaCertificate certificate={certificate} />}
-                </div>
+                {liveStatus === 'live' ? (
+                  <SectionSurface as="section" aria-labelledby="arena-submit-heading" className="flex min-w-0 flex-col gap-4 p-4 sm:p-5 md:p-6">
+                    <h2 id="arena-submit-heading" className="type-item text-foreground md:type-heading">
+                      {t('exam.arena.submitTitle')}
+                    </h2>
+                    <p className="text-pretty type-meta text-muted-foreground">{glueLastWord(t('exam.arena.submitHint'))}</p>
+                    {selectedEvent.myEntry?.submittedAt !== null && selectedEvent.myEntry !== null ? (
+                      <p className="text-pretty type-label text-success">{glueLastWord(t('exam.arena.submitDone'))}</p>
+                    ) : eligibleAttempts.length === 0 ? (
+                      <p className="text-pretty type-meta text-muted-foreground">{glueLastWord(t('exam.arena.submitNoAttempts'))}</p>
+                    ) : (
+                      <>
+                        <Select value={effectiveAttemptId} onValueChange={(value) => value !== null && setAttemptId(value)}>
+                          <SelectTrigger aria-label={t('exam.arena.submitSelectLabel')} className="w-full">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {eligibleAttempts.map((item) => (
+                              <SelectItem key={item.attemptId} value={item.attemptId}>
+                                {item.submittedAt.slice(0, 10)} · {item.totalScore ?? 0}/{item.maxScore ?? 0}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <Button
+                          variant="outline"
+                          disabled={action !== 'idle' || effectiveAttemptId === ''}
+                          onClick={() => void props.onSubmitAttempt(effectiveAttemptId)}
+                        >
+                          {t('exam.arena.submitCta')}
+                        </Button>
+                      </>
+                    )}
+                  </SectionSurface>
+                ) : null}
               </div>
-            )}
-          </>
-        )}
-      </main>
-    </div>
+
+              <div className="@container flex min-w-0 flex-col gap-4 lg:col-span-7">
+                <ExamArenaStandings standingsStatus={standingsStatus} standings={standings} summary={summary} online={props.online} onRetry={props.onRetry} />
+                {certificate === null ? null : <ExamArenaCertificate certificate={certificate} />}
+              </div>
+            </div>
+          )}
+        </>
+      )}
+    </StagePageShell>
   )
 }

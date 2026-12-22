@@ -28,7 +28,7 @@ export function BlockTerms({ text, terms, number, languageId, onAdd, onEdit, onC
                   </span>
                   {term.needsReview ? <Badge variant="outline">{t('admin.stories.term.needsReview')}</Badge> : null}
                 </span>
-                <span className="flex shrink-0 items-center gap-1">
+                <span className="flex shrink-0 items-center gap-2">
                   {term.needsReview ? (
                     <Button variant="ghost" size="icon-sm" aria-label={t('admin.stories.term.confirm', { word })} onClick={() => onConfirm(term.id)}>
                       <CheckIcon aria-hidden="true" />

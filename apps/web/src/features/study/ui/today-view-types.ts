@@ -14,6 +14,7 @@ export interface TodayRow {
   illustrationKey?: number | null
   pair?: string | null
   cardCount?: number
+  isFolder?: boolean
   learnedPercent?: number
   inProgressPercent?: number
 }

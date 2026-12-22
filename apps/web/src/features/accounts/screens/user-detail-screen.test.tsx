@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { clearRemoteReadCache } from '@/shared/hooks/remote-read-cache'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import { permissionsOf } from '../../../../tests/system-role-permissions'
 import type { AdminRole } from '../data/role-admin'
 import type { AdminUserDetail } from '../data/user-admin'
@@ -59,8 +60,8 @@ const ROLES: AdminRole[] = [
 
 const render = async () => {
   const onDeleted = vi.fn()
-  await renderWithRouter(<UserDetailScreen userId="u1" onDeleted={onDeleted} />, '/admin/users/u1')
-  return { onDeleted }
+  const rendered = await renderWithRouter(<UserDetailScreen userId="u1" onDeleted={onDeleted} />, '/admin/users/u1')
+  return { onDeleted, container: rendered.container }
 }
 const openMenu = async () => userEvent.click(await screen.findByRole('button', { name: 'Quản lý tài khoản' }))
 
@@ -119,8 +120,9 @@ describe('UserDetailScreen (SCR-A-USER)', () => {
   })
 
   it('shows who the account is, when it was used, what it holds and its roles (ST-A-USER-LOADED, ACT-A-USER-BACK)', async () => {
-    await render()
+    const { container } = await render()
     expect(await screen.findByRole('heading', { level: 1, name: 'Nguyễn Thị Lan' })).toBeInTheDocument()
+    assertScreenContracts(container)
     expect(screen.getByText('lan@example.com')).toBeInTheDocument()
     expect(screen.getByText('Chưa đăng nhập')).toBeInTheDocument()
     expect(screen.getByText('1.480')).toBeInTheDocument()
@@ -140,6 +142,7 @@ describe('UserDetailScreen (SCR-A-USER)', () => {
     await openMenu()
     await userEvent.click((await screen.findByRole('menuitem', { name: 'Vô hiệu hoá tài khoản' })))
     const dialog = screen.getByRole('alertdialog', { name: 'Vô hiệu hoá tài khoản?' })
+    assertScreenContracts(dialog)
     await userEvent.click(within(dialog).getByRole('button', { name: 'Vô hiệu hoá' }))
     expect(within(dialog).getByText('Gõ lý do.')).toBeInTheDocument()
     const reason = within(dialog).getByLabelText('Lý do')
@@ -165,6 +168,7 @@ describe('UserDetailScreen (SCR-A-USER)', () => {
     expect((await screen.findByRole('menuitem', { name: 'Kích hoạt lại' }))).toBeInTheDocument()
     await userEvent.click((await screen.findByRole('menuitem', { name: 'Xoá vĩnh viễn' })))
     const dialog = screen.getByRole('alertdialog', { name: 'Xoá vĩnh viễn tài khoản?' })
+    assertScreenContracts(dialog)
     const confirm = within(dialog).getByRole('button', { name: 'Xoá vĩnh viễn' })
     expect(confirm).toBeDisabled()
     await userEvent.type(within(dialog).getByLabelText('Gõ lại e-mail lan@example.com để xác nhận'), 'LAN@example.com')

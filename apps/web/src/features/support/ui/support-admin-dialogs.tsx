@@ -71,7 +71,7 @@ export function BlockUserDialog({ period, onPeriodChange, ...props }: ReasonDial
             const next = periods.find((candidate) => candidate === value[0])
             if (next !== undefined) onPeriodChange(next)
           }}
-          className="flex-wrap"
+          className="grid w-full grid-cols-3"
         >
           {periods.map((value) => (
             <ToggleGroupItem key={value} value={value} disabled={props.pending}>

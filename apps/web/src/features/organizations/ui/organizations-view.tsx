@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useT } from '@/shared/hooks/use-t'
 import type { TableState } from '@/shared/lib/table-state'
-import { adminPageVariants, AppLink, DataTable, DataTableFilter, DataTablePager, DataTableSearch, DataTableSort, DataTableToolbar, type DataTableColumn, type DataTableStatus } from '@/shared/ui'
+import { AdminPageHeader, AdminPageShell, AppLink, DataTable, DataTableFilter, DataTablePager, DataTableSearch, DataTableSort, DataTableToolbar, type DataTableColumn, type DataTableStatus } from '@/shared/ui'
 
 import type { AdminOrgRow } from '../data/org-admin'
 import { ORG_STATES, ORGS_TABLE, type OrgState } from '../domain/org-table'
@@ -61,17 +61,17 @@ export function OrganizationsView({ status, rows, total, refreshing, query, onQu
   const sorted = query.sort.key !== ORGS_TABLE.defaultSort.key || query.sort.dir !== ORGS_TABLE.defaultSort.dir
   const sortColumns = columns.flatMap((column) => (column.sortKey === undefined ? [] : [{ key: column.sortKey, label: column.header }]))
   return (
-    <div className={adminPageVariants({ density: 'compact' })}>
-      <header data-part="ph" className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-balance type-title text-foreground max-md:sr-only">{t('admin.orgs.title')}</h1>
-          <p className="text-pretty type-meta text-muted-foreground">{t('admin.orgs.subtitle')}</p>
-        </div>
-        <Button onClick={onCreate}>
-          <BuildingIcon data-icon="inline-start" aria-hidden="true" />
-          {t('admin.orgs.create.open')}
-        </Button>
-      </header>
+    <AdminPageShell density="compact">
+      <AdminPageHeader
+        title={t('admin.orgs.title')}
+        subtitle={t('admin.orgs.subtitle')}
+        actions={
+          <Button onClick={onCreate}>
+            <BuildingIcon data-icon="inline-start" aria-hidden="true" />
+            {t('admin.orgs.create.open')}
+          </Button>
+        }
+      />
       <DataTableToolbar
         search={<DataTableSearch value={query.search} label={t('admin.orgs.search')} onSearch={(search) => onQueryChange({ search })} />}
         activeCount={Object.keys(query.filters).length + (sorted ? 1 : 0)}
@@ -118,6 +118,6 @@ export function OrganizationsView({ status, rows, total, refreshing, query, onQu
         <DataTablePager page={query.page} size={query.size} total={total} noun={t('admin.orgs.noun')} onPageChange={(page) => onQueryChange({ page })} onSizeChange={(size) => onQueryChange({ size })} />
       ) : null}
       {dialog}
-    </div>
+    </AdminPageShell>
   )
 }

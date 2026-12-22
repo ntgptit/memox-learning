@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { ChangePasswordValues } from '@/features/auth'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { ChangePasswordDialog } from './change-password-dialog'
 
@@ -18,6 +19,8 @@ describe('ChangePasswordDialog (SCR-C-CHANGE-PASSWORD)', () => {
   it('asks the current password and the new one twice, each a password field', async () => {
     const user = userEvent.setup()
     renderWithIntl(<Harness />)
+    const dialog = await screen.findByRole('dialog', { name: 'Đổi mật khẩu' })
+    assertScreenContracts(dialog)
     const current = await screen.findByLabelText('Mật khẩu hiện tại')
     expect(current).toHaveAttribute('type', 'password')
     expect(current).toHaveAttribute('autocomplete', 'current-password')

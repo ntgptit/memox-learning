@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { ExamTrialsView, type ExamTrialsViewProps } from './exam-trials-view'
 
@@ -31,8 +32,9 @@ function props(overrides: Partial<ExamTrialsViewProps> = {}): ExamTrialsViewProp
 
 describe('ExamTrialsView (S52, SCR-C-TEACH-TRIALS)', () => {
   it('lists the trials with their version tag, reviewing a closed one and resuming a running one (ST-C-TEACH-TRIALS-LOADED, -VERSION-TAG, ACT-C-TEACH-TRIALS-OPEN)', async () => {
-    await renderWithRouter(<ExamTrialsView {...props()} />)
+    const { container } = await renderWithRouter(<ExamTrialsView {...props()} />)
     expect(await screen.findByRole('link', { name: /Lượt thử 2.*Bản nháp.*61 \/ 70.*Xem lại/s })).toHaveAttribute('href', '/teach/exams/e1/trials/t2/result')
+    assertScreenContracts(container)
     expect(screen.getByRole('link', { name: /Lượt thử 1.*Bản 2.*Làm tiếp/s })).toHaveAttribute('href', '/teach/exams/e1/trials/t1')
     expect(screen.getByRole('link', { name: 'Đề kiểm tra giữa kỳ' })).toHaveAttribute('href', '/teach/exams/e1')
     expect(screen.getByRole('heading', { level: 2, name: 'Lịch sử thử đề' })).toBeInTheDocument()

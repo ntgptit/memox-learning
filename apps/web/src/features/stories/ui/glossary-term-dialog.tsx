@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { useT } from '@/shared/hooks/use-t'
+import { ActionGroup } from '@/shared/ui'
 
 import type { DeckCardLookup } from '../hooks/use-deck-card-lookup'
 import type { GlossaryTermForm } from '../hooks/use-glossary-term-form'
@@ -61,9 +62,9 @@ function CardLookup({ word, lookup, onLookup, onTake }: { word: string; lookup: 
         </p>
       ) : null}
       {lookup.status === 'ready' && lookup.cards.length > 0 ? (
-        <ul aria-label={t('admin.stories.term.lookupResults')} className="flex min-w-0 flex-col divide-y divide-border rounded-2xl bg-muted">
+        <ul aria-label={t('admin.stories.term.lookupResults')} className="flex min-w-0 flex-col divide-y divide-border rounded-2xl border border-border bg-surface-tint">
           {lookup.cards.map((card) => (
-            <li key={card.id} className="flex min-w-0 items-center gap-3 py-1 pr-1 pl-4">
+            <li key={card.id} className="flex min-h-11 min-w-0 items-center gap-3 py-1.5 pr-1.5 pl-4">
               <span className="min-w-0 flex-1 text-pretty break-words type-body text-foreground">
                 <strong>{card.front}</strong>
                 {` · ${card.meaning} `}
@@ -147,10 +148,12 @@ export function GlossaryTermDialog({ form, partsOfSpeech, lookup, onLookup, onCl
             </FieldGroup>
           </DialogBody>
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" />}>{t('common.cancel')}</DialogClose>
-            <Button type="submit" disabled={!form.canSubmit}>
-              {t('admin.stories.save')}
-            </Button>
+            <ActionGroup className="sm:justify-end">
+              <DialogClose render={<Button variant="outline" />}>{t('common.cancel')}</DialogClose>
+              <Button type="submit" disabled={!form.canSubmit}>
+                {t('admin.stories.save')}
+              </Button>
+            </ActionGroup>
           </DialogFooter>
         </form>
       </DialogContent>

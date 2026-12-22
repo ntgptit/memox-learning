@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { AssignmentResultsView, type AssignmentResultsViewProps, type ResultRow } from './assignment-results-view'
 import { DecideAttemptSheet } from './decide-attempt-sheet'
@@ -40,8 +41,9 @@ describe('AssignmentResultsView (S48, SCR-C-ASSIGNMENT-RESULTS)', () => {
   it('shows the three figures, the filter and each learner: score, waiting with Duyệt, not started, left (ST-C-ASSIGNMENT-RESULTS-LOADED, -PENDING, ACT-…-DECIDE)', async () => {
     const onDecide = vi.fn()
     const onFilterChange = vi.fn()
-    await renderWithRouter(<AssignmentResultsView {...props({ onDecide, onFilterChange })} />)
+    const { container } = await renderWithRouter(<AssignmentResultsView {...props({ onDecide, onFilterChange })} />)
     expect(await screen.findByRole('heading', { level: 1, name: 'Đề luyện tập 05, phần Đọc' })).toBeInTheDocument()
+    assertScreenContracts(container)
     expect(screen.getByText(/Luyện tập\. .*\. Tính lượt cao nhất\./)).toBeInTheDocument()
     const stats = screen.getByRole('region', { name: 'Tổng quan bài giao' })
     expect(within(stats).getByText('12')).toBeInTheDocument()
@@ -131,6 +133,7 @@ describe('DecideAttemptSheet (SCR-C-DECIDE-ATTEMPT)', () => {
   it('says why the attempt waits and decides it (ST-C-DECIDE-ATTEMPT-OPEN, -SUBMITTING, ACT-…-COUNT, -PERSONAL)', async () => {
     const onDecide = vi.fn()
     const view = renderWithIntl(<DecideAttemptSheet open onOpenChange={vi.fn()} name="Tuấn" note="left_class" receivedAt="2026-12-09T14:07:00Z" score="33 / 40" pending={null} onDecide={onDecide} />)
+    assertScreenContracts(screen.getByRole('dialog'))
     expect(screen.getByRole('heading', { name: 'Duyệt lượt của Tuấn' })).toBeInTheDocument()
     expect(screen.getByText(/học viên đã rời lớp trước khi máy gửi lên/)).toBeInTheDocument()
     expect(screen.getByText('33 / 40')).toBeInTheDocument()
@@ -152,6 +155,7 @@ describe('EditTargetsSheet (SCR-C-EDIT-TARGETS)', () => {
     const view = renderWithIntl(
       <EditTargetsSheet open onOpenChange={vi.fn()} status="ready" onRetry={vi.fn()} members={[{ userId: 'u1', name: 'Tuấn' }, { userId: 'u2', name: 'Ngọc' }]} chosen={new Set(['u1'])} onChosenChange={onChosenChange} error="Không đổi được" pending={false} onSave={onSave} />,
     )
+    assertScreenContracts(screen.getByRole('dialog'))
     await userEvent.click(screen.getByRole('checkbox', { name: 'Ngọc' }))
     expect(onChosenChange).toHaveBeenCalledWith(new Set(['u1', 'u2']))
     expect(screen.getByRole('alert')).toHaveTextContent('Không đổi được')

@@ -96,5 +96,8 @@ export function storiesRpcAnswer(name, _body, state = 'data') {
   if (name === 'fc_stories_toggle_comment_like') {
     return { like_count: 1, is_liked: true }
   }
+  if (name === 'fc_stories_get_chapter') {
+    return { paragraphs: [] }
+  }
   return undefined
 }

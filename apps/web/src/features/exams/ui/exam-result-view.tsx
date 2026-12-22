@@ -1,12 +1,14 @@
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useT } from '@/shared/hooks/use-t'
+import { BentoGrid, SectionSurface, StagePageShell } from '@/shared/ui'
 
 import type { AttemptResult } from '../domain/exam-model'
 import { levelRuler, weakestGroups, type OutcomeFilter } from '../domain/result-summary'
 import type { ExamLink } from '../hooks/use-exam-routes'
 import type { TrendPoint } from '../screens/exam-result-model'
 
-import { EXAM_FLOAT_TRAY, EXAM_PAGE_SHELL, EXAM_STAGE_COLUMN, ExamFramedRowsSkeleton, ExamLoadError } from './exam-blocks'
+import { ExamLoadError, ExamRowsSkeleton } from './exam-blocks'
 import { QuestionMap } from './exam-question-map'
 import { LevelRulerBlock, RecentAttempts, SectionScores, WeakGroups } from './exam-result-parts'
 import { ExamScoreSheet } from './exam-score-sheet'
@@ -31,15 +33,28 @@ export function ExamResultView({ status, online, onRetry, result, recent, trialS
   const t = useT()
   if (status !== 'ready' || result === null) {
     return (
-      <div data-launch-state={status} className={EXAM_PAGE_SHELL}>
-        <div className="mx-auto flex w-full max-w-312 flex-col gap-6 px-4 pt-6 md:px-6 md:pt-8">
+      <StagePageShell
+        launchState={status}
+        ariaBusy={status === 'loading' || undefined}
+        tone="exam"
+        bandClassName="px-4 pt-4 pb-8 md:px-10 md:pt-8 md:pb-12"
+        band={
+          <div aria-hidden="true" className="flex flex-col gap-3">
+            <Skeleton className="h-5 w-48" />
+            <Skeleton className="h-14 w-40" />
+            <Skeleton className="h-11 w-64" />
+          </div>
+        }
+        bodyClassName="gap-6 pt-6 md:pt-8"
+      >
+        <SectionSurface className="p-5 md:p-6">
           {status === 'error' ? (
             <ExamLoadError title="exam.result.errorTitle" online={online} onRetry={onRetry} />
           ) : (
-            <ExamFramedRowsSkeleton count={4} label={t('common.loading')} />
+            <ExamRowsSkeleton rows={4} label={t('common.loading')} />
           )}
-        </div>
-      </div>
+        </SectionSurface>
+      </StagePageShell>
     )
   }
   const { attempt } = result
@@ -50,31 +65,31 @@ export function ExamResultView({ status, online, onRetry, result, recent, trialS
   const missedCount = Math.max(0, result.questionCount - result.correctCount)
   const hasTiming = result.questions.some((question) => question.timeMs > 0)
   return (
-    <div data-launch-state={status} className={EXAM_PAGE_SHELL}>
-      <div className={EXAM_STAGE_COLUMN}>
+    <StagePageShell
+      launchState={status}
+      tone="exam"
+      bandClassName={hasTray ? 'px-4 pt-4 pb-10 md:px-10 md:pt-8 md:pb-14' : 'px-4 pt-4 pb-6 md:px-10 md:pt-8 md:pb-8'}
+      band={
         <ExamScoreSheet
           result={result}
           change={recent.change}
           hasRuler={ruler !== null}
-          hasTray={hasTray}
           trialScope={trialScope}
           review={review()}
           drill={drill !== null && missedCount > 0 ? { link: drill, count: missedCount } : null}
           again={again}
         />
-        {hasTray ? (
-          <div className={EXAM_FLOAT_TRAY}>
-            <SectionScores sections={result.sections} />
-          </div>
-        ) : null}
-      </div>
-      <div data-part="analysis" className="mx-auto flex w-full max-w-312 flex-col gap-6 px-4 pt-8 md:px-6 md:pt-10">
+      }
+      tray={hasTray ? <SectionScores sections={result.sections} /> : undefined}
+      bodyClassName="gap-6 pt-8 md:pt-10"
+    >
+      <div data-part="analysis" className="flex flex-col gap-6">
         {result.isCurrentVersion ? null : (
           <Alert>
             <AlertDescription>{t('exam.result.olderVersion', { version: result.version })}</AlertDescription>
           </Alert>
         )}
-        <div className="grid gap-6 lg:grid-cols-2 lg:*:last:odd:col-span-2">
+        <BentoGrid columns={2} stretchOddLast className="gap-6 md:grid-cols-1 lg:grid-cols-2 md:*:last:odd:col-span-1 lg:*:last:odd:col-span-2">
           {ruler === null ? null : <LevelRulerBlock ruler={ruler} />}
           {hasTiming ? <ExamTimePacing questions={result.questions} sectionBudgets={result.sectionBudgets} review={review} /> : null}
           <QuestionMap questions={result.questions} review={review} />
@@ -82,8 +97,8 @@ export function ExamResultView({ status, online, onRetry, result, recent, trialS
           {recent.points.length < 2 ? null : (
             <RecentAttempts points={recent.points} attemptId={attempt.id} hint={t('exam.result.recentHint', { scope: scopeName(t, attempt.skill ?? 'full') })} />
           )}
-        </div>
+        </BentoGrid>
       </div>
-    </div>
+    </StagePageShell>
   )
 }

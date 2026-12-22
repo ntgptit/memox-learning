@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { clearRemoteReadCache } from '@/shared/hooks/remote-read-cache'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import { permissionsOf } from '../../../../tests/system-role-permissions'
 import type { AdminRole } from '../data/role-admin'
 
@@ -39,8 +40,9 @@ beforeEach(() => {
 
 describe('RoleFormScreen (SCR-A-ROLE-FORM)', () => {
   it('makes a role of the permissions the viewer holds and opens it on the Roles page (ACT-A-ROLE-FORM-SAVE)', async () => {
-    const { router } = await renderWithRouter(<RoleFormScreen code={null} />, '/admin/roles/new')
+    const { router, container } = await renderWithRouter(<RoleFormScreen code={null} />, '/admin/roles/new')
     await userEvent.type(await screen.findByLabelText('Tên vai trò'), 'Story team')
+    assertScreenContracts(container)
     const stories = screen.getByRole('group', { name: 'Truyện' })
     await userEvent.click(within(stories).getByRole('checkbox', { name: 'Soạn và xuất bản truyện' }))
     expect(screen.queryByRole('checkbox', { name: 'Cấp và thu hồi Premium' })).toBeNull()

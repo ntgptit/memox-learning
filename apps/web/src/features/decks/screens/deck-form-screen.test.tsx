@@ -15,6 +15,8 @@ vi.mock('@/infrastructure/powersync/use-local-database', () => ({ useLocalDataba
 const { HasCards, Locked } = vi.hoisted(() => ({ HasCards: class extends Error {}, Locked: class extends Error {} }))
 vi.mock('@/features/catalogue', () => ({ useDeckList: () => list, DeckRepository: class { create = create; update = update },
   deckDisplayName: (deck: typeof parent) => deck.firstName,
+  folderDeckIds: (decks: readonly { parentId: string | null }[], withCards: ReadonlySet<string> = new Set()) =>
+    new Set(decks.map((item) => item.parentId).filter((id): id is string => id !== null && !withCards.has(id))),
   selectableParentIds: () => ['p', 'busy'], DeckHasCardsError: HasCards, DeckLanguagesLockedError: Locked }))
 vi.mock('@/features/languages', () => ({ activeChoices: vi.fn(), languageOptions: () => [{ id: '1' }] }))
 vi.mock('@/shared/hooks/use-leave-guard', () => ({ useLeaveGuard: (shouldBlock: () => boolean) => ({ blocked: shouldBlock() }) }))

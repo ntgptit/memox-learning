@@ -4,8 +4,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { KeyboardMode } from '@/shared/lib/keyboard-mode'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { SessionCard } from '../domain/session-card'
 import { FillGame } from './fill-game'
+import { SessionFrame } from './session-frame'
 
 const face = (text: string, lang: string) => ({ text, lang, dir: 'ltr' as const, languageLabel: lang.toUpperCase() })
 const KOREAN: SessionCard = { cardId: 'c1', front: face('한국', 'ko'), back: face('Hàn Quốc', 'vi') }
@@ -188,5 +190,46 @@ describe('FillGame answer feedback', () => {
     type('ㅎ', 'ㅏ', 'ㄴ')
     fireEvent.click(screen.getByRole('button', { name: 'Kiểm tra' }))
     expect(field().closest('[data-answer]')!.className).toContain('animate-shake')
+  })
+
+  it('satisfies Layer 3/4 DOM screen contracts inside SessionFrame for docked and system keyboard modes (SCR-C-GAME-FILL)', () => {
+    const dockedView = renderWithIntl(
+      <SessionFrame title="Món ăn Hàn Quốc" exitLabel="Thoát phiên học" onExit={vi.fn()} counter="1 / 3" progress={33} progressLabel="Tiến độ phiên học">
+        <FillGame
+          card={KOREAN}
+          deckName="Món ăn Hàn Quốc"
+          position="Thẻ 1 trên 3"
+          label="Câu trả lời của bạn"
+          check={(typed) => typed === KOREAN.front.text}
+          wrongParts={(typed) => [{ text: typed, wrong: true }]}
+          onResolve={vi.fn()}
+          onRight={vi.fn()}
+          onBusyChange={vi.fn()}
+          keyboardMode="custom"
+        />
+      </SessionFrame>,
+    )
+    assertScreenContracts(dockedView.container)
+    fireEvent.click(screen.getByRole('button', { name: 'Trợ giúp' }))
+    assertScreenContracts(dockedView.container)
+    dockedView.unmount()
+
+    const systemView = renderWithIntl(
+      <SessionFrame title="Món ăn Hàn Quốc" exitLabel="Thoát phiên học" onExit={vi.fn()} counter="1 / 3" progress={33} progressLabel="Tiến độ phiên học">
+        <FillGame
+          card={ENGLISH}
+          deckName="Business English"
+          position="Thẻ 1 trên 3"
+          label="Câu trả lời của bạn"
+          check={(typed) => typed === ENGLISH.front.text}
+          wrongParts={(typed) => [{ text: typed, wrong: true }]}
+          onResolve={vi.fn()}
+          onRight={vi.fn()}
+          onBusyChange={vi.fn()}
+          keyboardMode="system"
+        />
+      </SessionFrame>,
+    )
+    assertScreenContracts(systemView.container)
   })
 })

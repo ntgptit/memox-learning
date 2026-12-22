@@ -12,17 +12,18 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useT } from '@/shared/hooks/use-t'
 import { glueLastWord } from '@/shared/lib/glue-last-word'
-import { AppLink, ExamPaper, MiniSheet, ObjectCompact } from '@/shared/ui'
+import { AppLink, ExamPaper, MiniSheet, ObjectCompact, SectionSurface, StagePageShell, sectionSurfaceClassName } from '@/shared/ui'
 
 import type { MyExam } from '../data/my-content-rpc'
 
-import { ClassStage } from './class-stage'
 import { TeachAreaTabs } from './teach-area-tabs'
 
 type ExamStatusFilter = 'all' | 'draft' | 'published'
 
-const PAGE_SHELL = 'relative isolate flex flex-1 flex-col bg-surface-tint pb-12 md:pb-16'
-const CARD_ROW = 'flex h-full min-w-0 flex-col gap-3 rounded-4xl border border-border bg-surface-raised p-5 shadow-card-rest motion-safe:transition motion-safe:duration-200 motion-safe:ease-out hover:border-ring hover:shadow-card-hover motion-safe:hover:-translate-y-0.5'
+const CARD_ROW = sectionSurfaceClassName({
+  className:
+    'flex h-full flex-col gap-3 p-5 motion-safe:transition motion-safe:duration-200 motion-safe:ease-out hover:border-ring hover:shadow-card-hover motion-safe:hover:-translate-y-0.5',
+})
 const ARCHIVED_ROW = 'flex min-h-18 min-w-0 items-center gap-4 rounded-2xl py-3 motion-safe:transition-colors hover:bg-muted/60'
 
 export interface TeachExamsViewProps {
@@ -58,8 +59,8 @@ function ExamCard({ exam }: { exam: MyExam }) {
   const missing = Math.max(0, exam.totalQuestions - exam.questionCount)
   const meta = [t('class.exams.rowMeta', { format: exam.formatName, count: exam.questionCount, total: exam.totalQuestions }), missing > 0 ? t('class.exams.missing', { count: missing }) : null].filter((part) => part !== null).join('. ')
   return (
-    <li className="min-w-0">
-      <AppLink to="/teach/exams/$examId" params={{ examId: exam.id }} className={CARD_ROW}>
+    <li className="@container min-w-0">
+      <AppLink data-slot="section-surface" data-surface="raised" to="/teach/exams/$examId" params={{ examId: exam.id }} className={CARD_ROW}>
         <span aria-hidden="true" className="h-1 self-stretch border-t-2 border-b border-t-pillar-exam-foreground/50 border-b-pillar-exam-foreground/25" />
         <span className="flex min-w-0 items-start gap-3">
           <MiniSheet />
@@ -70,7 +71,7 @@ function ExamCard({ exam }: { exam: MyExam }) {
           </span>
           <ChevronRightIcon aria-hidden="true" className="mt-1 size-5 shrink-0 text-link" />
         </span>
-        <span className="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <span className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-1">
           <span aria-hidden="true" className="relative block h-2 min-w-28 flex-1 overflow-hidden rounded-full bg-rail">
             {exam.questionCount <= 0 || exam.totalQuestions <= 0 ? null : <span style={progressStyle(exam.questionCount, exam.totalQuestions)} className="absolute inset-y-0 left-0 w-(--fill) rounded-full bg-rail-fill" />}
           </span>
@@ -152,74 +153,77 @@ export function TeachExamsView({ status, onRetry, exams, onCreate, dialog }: Tea
   const normalizedQuery = normalizeSearch(query)
   const filtered = current.filter((exam) => matchesExam(exam, normalizedQuery, statusFilter))
   const areaTitle = t('class.exams.areaTitle')
-  const tray = (
-    <div className="flex flex-col gap-6 rounded-4xl border border-border bg-surface-raised p-4 shadow-popover-elevated md:p-5">
-      <ExamSummaryStrip exams={current} />
-      <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-3">
-        <div role="search" className="w-full md:max-w-xs md:flex-1">
-          <InputGroup size="compact">
-            <InputGroupAddon>
-              <SearchIcon aria-hidden="true" />
-            </InputGroupAddon>
-            <InputGroupInput
-              type="text"
-              enterKeyHint="search"
-              aria-label={t('class.exams.searchLabel')}
-              placeholder={t('class.exams.searchPlaceholder')}
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-            {query === '' ? null : (
-              <InputGroupAddon align="inline-end">
-                <InputGroupButton size="icon-sm" aria-label={t('common.table.clearSearch')} onClick={() => setQuery('')}>
-                  <XIcon aria-hidden="true" />
-                </InputGroupButton>
-              </InputGroupAddon>
-            )}
-          </InputGroup>
-        </div>
-        <div data-filter-bar="">
-          <ToggleGroup
-            aria-label={t('class.exams.filterLabel')}
-            value={[statusFilter]}
-            onValueChange={(value: string[]) => {
-              const next = value[0]
-              if (next === 'all' || next === 'draft' || next === 'published') setStatusFilter(next)
-            }}
-            className="flex-wrap"
-          >
-            <ToggleGroupItem value="all">{t('class.exams.filterAll')}</ToggleGroupItem>
-            <ToggleGroupItem value="draft">{t('class.exams.statusDraft')}</ToggleGroupItem>
-            <ToggleGroupItem value="published">{t('class.exams.statusPublished')}</ToggleGroupItem>
-          </ToggleGroup>
-        </div>
-      </div>
-    </div>
-  )
   return (
-    <div className={PAGE_SHELL}>
-      <ClassStage part="band" glow="exam" tray={showTray ? tray : undefined}>
-        <header className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-4 md:gap-6">
-            <h1 aria-label={areaTitle} className="max-w-3xl text-balance type-display text-foreground max-md:sr-only">
-              {glueLastWord(areaTitle)}
-            </h1>
-            <TeachAreaTabs current="exams" />
-          </div>
-          {empty ? null : (
-            <Button size="lg" onClick={onCreate}>
-              <PlusIcon data-icon="inline-start" aria-hidden="true" />
-              {t('class.exams.createShort')}
-            </Button>
-          )}
-        </header>
-      </ClassStage>
-      <div className="mx-auto flex w-full max-w-312 flex-col gap-6 px-4 pt-6 md:gap-8 md:px-6 md:pt-8">
+    <>
+      <StagePageShell
+        tone="exam"
+        band={
+          <header className="flex flex-wrap items-center justify-between gap-4 px-4 pt-4 pb-6 md:px-10 md:pt-7 md:pb-10">
+            <div className="flex flex-wrap items-center gap-4 md:gap-6">
+              <h1 aria-label={areaTitle} className="max-w-3xl text-balance type-display text-foreground max-md:sr-only">
+                {glueLastWord(areaTitle)}
+              </h1>
+              <TeachAreaTabs current="exams" />
+            </div>
+            {empty ? null : (
+              <Button size="lg" onClick={onCreate}>
+                <PlusIcon data-icon="inline-start" aria-hidden="true" />
+                {t('class.exams.createShort')}
+              </Button>
+            )}
+          </header>
+        }
+        bodyClassName="gap-6 pt-6 md:gap-8 md:pt-8"
+      >
+        {showTray ? (
+          <SectionSurface surface="tray" className="flex flex-col gap-6 p-4 md:p-5">
+            <ExamSummaryStrip exams={current} />
+            <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-3">
+              <div role="search" className="w-full md:max-w-xs md:flex-1">
+                <InputGroup size="compact">
+                  <InputGroupAddon>
+                    <SearchIcon aria-hidden="true" />
+                  </InputGroupAddon>
+                  <InputGroupInput
+                    type="text"
+                    enterKeyHint="search"
+                    aria-label={t('class.exams.searchLabel')}
+                    placeholder={t('class.exams.searchPlaceholder')}
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                  />
+                  {query === '' ? null : (
+                    <InputGroupAddon align="inline-end">
+                      <InputGroupButton size="icon-sm" aria-label={t('common.table.clearSearch')} onClick={() => setQuery('')}>
+                        <XIcon aria-hidden="true" />
+                      </InputGroupButton>
+                    </InputGroupAddon>
+                  )}
+                </InputGroup>
+              </div>
+              <div data-filter-bar="">
+                <ToggleGroup
+                  aria-label={t('class.exams.filterLabel')}
+                  value={[statusFilter]}
+                  onValueChange={(value: string[]) => {
+                    const next = value[0]
+                    if (next === 'all' || next === 'draft' || next === 'published') setStatusFilter(next)
+                  }}
+                  className="flex-wrap"
+                >
+                  <ToggleGroupItem value="all">{t('class.exams.filterAll')}</ToggleGroupItem>
+                  <ToggleGroupItem value="draft">{t('class.exams.statusDraft')}</ToggleGroupItem>
+                  <ToggleGroupItem value="published">{t('class.exams.statusPublished')}</ToggleGroupItem>
+                </ToggleGroup>
+              </div>
+            </div>
+          </SectionSurface>
+        ) : null}
         {status === 'loading' ? (
-          <div role="status" aria-label={t('common.loading')} className="grid gap-4 rounded-4xl border border-border bg-surface-raised p-5 shadow-card-rest lg:grid-cols-2 md:p-6">
+          <SectionSurface role="status" aria-label={t('common.loading')} className="grid gap-4 p-5 md:p-6 lg:grid-cols-2">
             <Skeleton className="h-32" />
             <Skeleton className="h-32" />
-          </div>
+          </SectionSurface>
         ) : status === 'error' ? (
           <Alert variant="destructive">
             <AlertTitle>{t('class.exams.errorTitle')}</AlertTitle>
@@ -232,7 +236,7 @@ export function TeachExamsView({ status, onRetry, exams, onCreate, dialog }: Tea
             </AlertAction>
           </Alert>
         ) : exams.length === 0 ? (
-          <div className="rounded-4xl border border-border bg-surface-raised px-4 shadow-card-rest md:px-6">
+          <SectionSurface density="flush">
             <Empty>
               <EmptyHeader>
                 <EmptyMedia>
@@ -250,11 +254,11 @@ export function TeachExamsView({ status, onRetry, exams, onCreate, dialog }: Tea
                 </Button>
               </EmptyContent>
             </Empty>
-          </div>
+          </SectionSurface>
         ) : (
           <>
             {current.length === 0 ? null : filtered.length === 0 ? (
-              <div className="flex flex-col items-start gap-3 rounded-4xl border border-border bg-surface-raised p-6 shadow-card-rest">
+              <SectionSurface className="flex flex-col items-start gap-3 p-6">
                 <p className="type-body text-muted-foreground">{t('class.exams.noMatch')}</p>
                 <Button
                   variant="outline"
@@ -266,16 +270,16 @@ export function TeachExamsView({ status, onRetry, exams, onCreate, dialog }: Tea
                 >
                   {t('class.mine.filterReset')}
                 </Button>
-              </div>
+              </SectionSurface>
             ) : (
-              <ul aria-label={t('class.exams.title')} className="grid gap-6 lg:grid-cols-2 lg:*:last:odd:col-span-2 large-type:lg:grid-cols-1 large-type:lg:*:last:odd:col-span-1">
+              <ul aria-label={t('class.exams.title')} className="grid min-w-0 items-stretch gap-6 lg:grid-cols-2 lg:*:last:odd:col-span-2 large-type:lg:grid-cols-1 large-type:lg:*:last:odd:col-span-1">
                 {filtered.map((exam) => (
                   <ExamCard key={exam.id} exam={exam} />
                 ))}
               </ul>
             )}
             {archived.length === 0 ? null : (
-              <div className="rounded-4xl border border-border bg-surface-raised px-5 py-2 shadow-card-rest md:px-6">
+              <SectionSurface density="flush" className="px-5 py-2 md:px-6">
                 <Collapsible>
                   <CollapsibleTrigger className="group flex min-h-11 items-center gap-2">
                     <span className="type-label text-muted-foreground">{t('class.exams.archived', { count: archived.length })}</span>
@@ -289,12 +293,12 @@ export function TeachExamsView({ status, onRetry, exams, onCreate, dialog }: Tea
                     </ul>
                   </CollapsibleContent>
                 </Collapsible>
-              </div>
+              </SectionSurface>
             )}
           </>
         )}
-      </div>
+      </StagePageShell>
       {dialog}
-    </div>
+    </>
   )
 }

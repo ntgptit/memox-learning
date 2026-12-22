@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import type { StoryBlock } from '../domain/story-blocks'
 
@@ -113,12 +114,13 @@ describe('ReaderView (S33, SCR-C-STORY-READER)', () => {
   })
 
   it('reads the chapter in the story language with its place and the next chapter (ST-C-STORY-READER-LOADED, ACT-C-STORY-READER-NEXT)', async () => {
-    await renderWithRouter(<ReaderView {...props()} />)
+    const { container } = await renderWithRouter(<ReaderView {...props()} />)
     expect(screen.getByRole('heading', { level: 1, name: '기차 안에서' })).toHaveAttribute('lang', 'ko')
     expect(screen.getByText(/chương 3 trên 12/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Chương 4' })).toHaveAttribute('href', '/stories/s1/chapters/c4')
     expect(screen.getByRole('link', { name: 'Chương trước' })).toHaveAttribute('href', '/stories/s1/chapters/c2')
     expect(screen.getByRole('link', { name: 'Về trang truyện' })).toHaveAttribute('href', '/stories/s1')
+    assertScreenContracts(container)
   })
 
   it('says the story ends or more is coming at the last chapter (ST-C-STORY-READER-END)', async () => {

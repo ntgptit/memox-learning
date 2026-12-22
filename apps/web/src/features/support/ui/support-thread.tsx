@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
+import { ActionGroup } from '@/shared/ui'
 
 export type ThreadItem =
   | { kind: 'time'; id: string; label: string }
@@ -27,7 +28,7 @@ export function MessageHistory({ latest, children, center = false }: { latest?: 
       aria-label={t('support.thread.label')}
       className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain bg-surface-tint p-4 md:p-6"
     >
-      <div className={cn('mt-auto flex shrink-0 flex-col gap-4', center && 'mb-auto')}>{children}</div>
+      <div className={cn('mt-auto flex min-w-0 shrink-0 flex-col gap-4', center && 'mb-auto')}>{children}</div>
     </div>
   )
 }
@@ -36,7 +37,7 @@ export function Bubble({ own, children }: { own: boolean; children: ReactNode })
   return (
     <p
       className={cn(
-        'w-fit max-w-4/5 rounded-2xl px-4 py-3 type-body whitespace-pre-wrap wrap-anywhere',
+        'w-fit max-w-4/5 min-w-0 rounded-2xl px-4 py-3 type-body break-words whitespace-pre-wrap wrap-anywhere',
         own ? 'self-end rounded-br-sm bg-primary text-primary-foreground' : 'self-start rounded-bl-sm border border-border bg-surface-raised text-foreground',
       )}
     >
@@ -72,7 +73,7 @@ export function SupportThread({ items, onRetry, onDiscard }: { items: readonly T
             )
           case 'own':
             return (
-              <li key={item.id} className="flex flex-col items-end gap-1">
+              <li key={item.id} className="flex min-w-0 flex-col items-end gap-1">
                 <Bubble own>{item.text}</Bubble>
                 {item.hidden ? <span className="type-meta text-muted-foreground">{t('support.hiddenOwn')}</span> : null}
                 {item.status === null ? null : (
@@ -82,17 +83,17 @@ export function SupportThread({ items, onRetry, onDiscard }: { items: readonly T
                   </span>
                 )}
                 {item.failed ? (
-                  <span className="flex flex-col items-end gap-1">
+                  <div className="flex min-w-0 flex-col items-end gap-1">
                     {item.failure === null ? null : <span className="text-right type-meta text-destructive">{item.failure}</span>}
-                    <span className="flex gap-2">
+                    <ActionGroup className="justify-end gap-2">
                       <Button variant="outline" size="sm" onClick={() => onRetry(item.id)}>
                         {t('support.retry')}
                       </Button>
                       <Button variant="ghost" size="sm" onClick={() => onDiscard(item.id)}>
                         {t('support.discard')}
                       </Button>
-                    </span>
-                  </span>
+                    </ActionGroup>
+                  </div>
                 ) : null}
               </li>
             )

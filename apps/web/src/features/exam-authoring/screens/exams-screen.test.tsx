@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { ExamSummary } from '../data/exam-builder-admin'
 import type { TemplateFrame } from '../domain/exam-templates'
 
@@ -55,8 +56,9 @@ beforeEach(() => {
 describe('ExamsScreen (SCR-A-EXAMS)', () => {
   it('lists the exams with their state and kind, each title opening its page (ST-A-EXAMS-LOADED, ACT-A-EXAMS-OPEN)', async () => {
     rpc.listExamsPage.mockResolvedValue({ rows: [exam('a'), exam('b', { liveVersion: 2, status: 'published', kind: 'test' }), exam('c', { liveVersion: 1, versionCount: 1 })], total: 3 })
-    await renderWithRouter(<ExamsScreen onCreated={vi.fn()} />, '/admin/exams')
+    const { container } = await renderWithRouter(<ExamsScreen onCreated={vi.fn()} />, '/admin/exams')
     const table = await screen.findByRole('table', { name: 'Đề thi' })
+    assertScreenContracts(container)
     expect(within(table).getByRole('link', { name: 'Đề a' })).toHaveAttribute('href', '/admin/exams/a')
     expect(within(table).getByText('Bản nháp')).toBeInTheDocument()
     expect(within(table).getByText('Đang phát hành bản 2')).toBeInTheDocument()
@@ -100,6 +102,7 @@ describe('ExamsScreen (SCR-A-EXAMS)', () => {
     await userEvent.click(within(table).getByRole('checkbox', { name: 'Chọn mọi dòng trên trang' }))
     await userEvent.click(screen.getByRole('button', { name: 'Xoá đề đã chọn' }))
     const ask = await screen.findByRole('alertdialog', { name: 'Xoá 2 đề?' })
+    assertScreenContracts(ask)
     await userEvent.click(within(ask).getByRole('button', { name: 'Xoá 2 đề' }))
     await waitFor(() => expect(rpc.softDeleteExams).toHaveBeenCalledWith(client, ['a', 'b']))
     await waitFor(() => expect(rpc.listExamsPage).toHaveBeenCalledTimes(2))
@@ -112,7 +115,9 @@ describe('ExamsScreen (SCR-A-EXAMS)', () => {
     const table = await screen.findByRole('table', { name: 'Đề thi' })
     await userEvent.click(within(table).getByRole('checkbox', { name: 'Chọn Đề gone' }))
     await userEvent.click(screen.getByRole('button', { name: 'Khôi phục đề đã chọn' }))
-    await userEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Khôi phục 1 đề' }))
+    const restoreDialog = await screen.findByRole('alertdialog')
+    assertScreenContracts(restoreDialog)
+    await userEvent.click(within(restoreDialog).getByRole('button', { name: 'Khôi phục 1 đề' }))
     await waitFor(() => expect(rpc.restoreExams).toHaveBeenCalledWith(client, ['gone']))
   })
 
@@ -133,6 +138,7 @@ describe('NewExamFlow (SCR-A-NEW-EXAM)', () => {
     await renderWithRouter(<ExamsScreen onCreated={onCreated} />, '/admin/exams')
     await userEvent.click(await screen.findByRole('button', { name: 'Tạo đề' }))
     const dialog = await screen.findByRole('dialog', { name: 'Soạn đề mới' })
+    assertScreenContracts(dialog)
     await userEvent.type(within(dialog).getByLabelText('Tên đề'), 'Đề đọc 1')
     await userEvent.click(within(dialog).getByRole('radio', { name: /Đề luyện tập/ }))
     return { dialog, onCreated }

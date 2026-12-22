@@ -2,13 +2,22 @@ import { useState } from 'react'
 
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Spinner } from '@/components/ui/spinner'
 import { useResetOnOpen } from '@/shared/hooks/use-reset-on-open'
 import { useT } from '@/shared/hooks/use-t'
-import { ConfirmDialog } from '@/shared/ui'
+import {
+  ActionGroup,
+  ConfirmDialog,
+  ResponsiveOverlay,
+  ResponsiveOverlayBody,
+  ResponsiveOverlayContent,
+  ResponsiveOverlayDescription,
+  ResponsiveOverlayFooter,
+  ResponsiveOverlayHeader,
+  ResponsiveOverlayTitle,
+} from '@/shared/ui'
 
 export type CardEditorDialog = 'move' | 'relearn' | 'delete' | null
 
@@ -33,51 +42,55 @@ function MoveCardDialog({ open, onOpenChange, targets, dirty, pending, onMove }:
   useResetOnOpen(open, () => setTarget(null))
   const items = [{ value: null, label: t('card.move.placeholder') }, ...targets.map((deck) => ({ value: deck.id, label: deck.name }))]
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent closeLabel={t('common.close')}>
-        <DialogHeader>
-          <DialogTitle>{t('card.move.title')}</DialogTitle>
-          <DialogDescription>{t('card.move.hint')}</DialogDescription>
-        </DialogHeader>
-        {targets.length === 0 ? (
-          <p className="type-body text-muted-foreground">{t('card.move.none')}</p>
-        ) : (
-          <Field>
-            <FieldLabel htmlFor="card-move-target">{t('card.move.label')}</FieldLabel>
-            <Select items={items} value={target} onValueChange={(value: string | null) => setTarget(value)}>
-              <SelectTrigger id="card-move-target" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  {targets.map((deck) => (
-                    <SelectItem key={deck.id} value={deck.id}>
-                      {deck.name}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </Field>
-        )}
-        {dirty && targets.length > 0 ? (
-          <Alert>
-            <AlertDescription>{t('card.move.discardBody')}</AlertDescription>
-          </Alert>
-        ) : null}
-        <DialogFooter>
-          <Button variant="outline" disabled={pending} onClick={() => onOpenChange(false)}>
-            {t('common.cancel')}
-          </Button>
-          {targets.length === 0 ? null : (
-            <Button disabled={pending || target === null} onClick={() => target !== null && onMove(target)}>
-              {pending ? <Spinner data-icon="inline-start" /> : null}
-              {t(dirty ? 'card.move.discardConfirm' : 'card.move.action')}
-            </Button>
+    <ResponsiveOverlay open={open} onOpenChange={onOpenChange}>
+      <ResponsiveOverlayContent closeLabel={t('common.close')}>
+        <ResponsiveOverlayHeader>
+          <ResponsiveOverlayTitle>{t('card.move.title')}</ResponsiveOverlayTitle>
+          <ResponsiveOverlayDescription>{t('card.move.hint')}</ResponsiveOverlayDescription>
+        </ResponsiveOverlayHeader>
+        <ResponsiveOverlayBody className="gap-4">
+          {targets.length === 0 ? (
+            <p className="type-body text-muted-foreground">{t('card.move.none')}</p>
+          ) : (
+            <Field>
+              <FieldLabel htmlFor="card-move-target">{t('card.move.label')}</FieldLabel>
+              <Select items={items} value={target} onValueChange={(value: string | null) => setTarget(value)}>
+                <SelectTrigger id="card-move-target" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    {targets.map((deck) => (
+                      <SelectItem key={deck.id} value={deck.id}>
+                        {deck.name}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </Field>
           )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          {dirty && targets.length > 0 ? (
+            <Alert>
+              <AlertDescription>{t('card.move.discardBody')}</AlertDescription>
+            </Alert>
+          ) : null}
+        </ResponsiveOverlayBody>
+        <ResponsiveOverlayFooter>
+          <ActionGroup className="sm:justify-end">
+            <Button variant="outline" disabled={pending} onClick={() => onOpenChange(false)}>
+              {t('common.cancel')}
+            </Button>
+            {targets.length === 0 ? null : (
+              <Button disabled={pending || target === null} onClick={() => target !== null && onMove(target)}>
+                {pending ? <Spinner data-icon="inline-start" /> : null}
+                {t(dirty ? 'card.move.discardConfirm' : 'card.move.action')}
+              </Button>
+            )}
+          </ActionGroup>
+        </ResponsiveOverlayFooter>
+      </ResponsiveOverlayContent>
+    </ResponsiveOverlay>
   )
 }
 

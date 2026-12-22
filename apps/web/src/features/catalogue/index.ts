@@ -18,6 +18,6 @@ export { deckListRows, decksOfPair, languagePairLabel, pairKey, visibleRootDecks
 export type { LanguagePairRef } from './domain/deck-list'
 export { deckLearnedPercent } from './domain/deck-summary'
 export type { DeckSummary } from './domain/deck-summary'
-export { deckCopyTargets, selectableParentIds, visibleBranchIds } from './domain/deck-tree'
+export { deckCopyTargets, folderDeckIds, selectableParentIds, visibleBranchIds } from './domain/deck-tree'
 export { useDeckLevel, useDeckList, useWarmDeckList } from './hooks/use-deck-list'
 export { readDeckTargets, type DeckTargetData } from './data/deck-list-reader'

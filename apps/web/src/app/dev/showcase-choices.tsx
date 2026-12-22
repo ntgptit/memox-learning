@@ -67,13 +67,13 @@ function LanguageCombobox({ size }: { size?: 'default' | 'compact' }) {
 export function ShowcaseChoices() {
   return (
     <>
-      <ShowcaseSection id="select" title="Select" note="Ô chọn là ô nhập của kit.css: cao 52 ở site học, sm 44 ở site quản trị, bo 14, chữ 16; truyền items cho gốc, ô trống là value null.">
+      <ShowcaseSection id="select" title="Select" note="Ô chọn là ô nhập: mặc định 44, bản sm 36 trên màn chuột và tự nâng lên 44 trên cảm ứng, bo 14, chữ 16; truyền items cho gốc, ô trống là value null.">
         <StateMatrix rows={['select'] as const} states={CHOICE_STATES} render={(_row, state) => <LanguageSelect state={state} />} />
         <div className="grid max-w-3xl gap-4 sm:grid-cols-2">
           <Sample label="chưa chọn">
             <LanguageSelect value={null} />
           </Sample>
-          <Sample label="quản trị · sm 44">
+          <Sample label="quản trị · sm 36 (44 cảm ứng)">
             <LanguageSelect size="sm" />
           </Sample>
           <Sample label="chữ dài">
@@ -87,12 +87,12 @@ export function ShowcaseChoices() {
         </div>
       </ShowcaseSection>
 
-      <ShowcaseSection id="combobox" title="Combobox" note="Ô chọn có gõ để lọc: ô nhập của InputGroup (52, compact 44 ở site quản trị) và danh sách như Select; tìm trên máy chủ thì filter null và tự đưa items.">
+      <ShowcaseSection id="combobox" title="Combobox" note="Ô chọn có gõ để lọc: ô nhập của InputGroup (mặc định 44, compact 36 trên chuột / 44 trên cảm ứng) và danh sách như Select; tìm trên máy chủ thì filter null và tự đưa items.">
         <div className="grid max-w-3xl gap-4 sm:grid-cols-2">
           <Sample label="gõ để lọc">
             <LanguageCombobox />
           </Sample>
-          <Sample label="quản trị · compact 44">
+          <Sample label="quản trị · compact 36 (44 cảm ứng)">
             <LanguageCombobox size="compact" />
           </Sample>
         </div>

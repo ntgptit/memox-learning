@@ -4,11 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { DeckNode } from '../domain/deck-list-model'
 
 import { DeckActionsMenu, type DeckActionsMenuProps } from './deck-actions-menu'
 import { DeckCardList, type CardListSelection, type DeckCardListProps } from './deck-card-list'
-import { DeckDetailEmpty, DeckDetailHeader, DeckDetailStatus, DeckSubDecks } from './deck-detail-view'
+import { DeckDetailEmpty, DeckDetailHeader, DeckDetailStatus, DeckPageFrame, DeckSubDecks } from './deck-detail-view'
 import { DeckMenuDialogs, type DeckMenuDialogsProps } from './deck-menu-dialogs'
 
 function deck(overrides: Partial<DeckNode> = {}): DeckNode {
@@ -83,12 +84,12 @@ describe('DeckDetailHeader (S16, SCR-C-DECK-DETAIL)', () => {
     expect(screen.queryByRole('link', { name: 'Thêm thẻ' })).not.toBeInTheDocument()
   })
 
-  it('shows the default aurora artwork of the deck on its cover, taken from its id (ADR 0008)', async () => {
+  it('shows the default clay CoverIllustration of the deck on its cover, taken from its id (ADR 0008)', async () => {
     const { container } = await renderWithRouter(header(deck()))
-    const art = container.querySelector('[data-slot="deck-cover"] [data-slot="aurora-artwork"]')
+    const art = container.querySelector('[data-slot="deck-cover"] [data-slot="cover-illustration"]')
     expect(art).not.toBeNull()
     const again = await renderWithRouter(header(deck()))
-    expect(again.container.querySelector('[data-slot="aurora-artwork"]')).toHaveAttribute('data-key', art?.getAttribute('data-key'))
+    expect(again.container.querySelector('[data-slot="cover-illustration"]')).toHaveAttribute('data-key', art?.getAttribute('data-key'))
   })
 
   it('draws the pencil of an empty deck inside a bento card with the way to a sub-deck (ST-C-DECK-DETAIL-EMPTY)', async () => {
@@ -131,6 +132,7 @@ describe('DeckDetailHeader (S16, SCR-C-DECK-DETAIL)', () => {
     expect(container.querySelector('[data-part="dhead/h1"]')?.textContent).toBe('Món ăn Hàn\u00a0Quốc')
     expect(container.querySelector('[data-part="dhead/cl"]')).toHaveClass('items-end', 'sm:items-center')
     expect(container.querySelector('[data-part="dhead/cl"]')?.parentElement).toHaveClass('bg-surface-raised', 'shadow-popover-elevated')
+    assertScreenContracts(container)
   })
 })
 
@@ -149,6 +151,7 @@ describe('DeckSubDecks (ST-C-DECK-DETAIL-SUBDECKS)', () => {
     expect(head).toHaveAttribute('data-part', 'sec/head')
     expect(head).toHaveClass('gap-y-3')
     expect(head).toContainElement(screen.getByText('Bộ lọc bộ con'))
+    assertScreenContracts(container)
   })
 
   it('says so when the filter leaves no sub-deck, keeping the count of all of them in the heading (ST-C-DECK-DETAIL-SUBDECKS-FILTERED-EMPTY)', async () => {
@@ -156,16 +159,18 @@ describe('DeckSubDecks (ST-C-DECK-DETAIL-SUBDECKS)', () => {
     expect(await screen.findByRole('heading', { level: 2, name: '2 bộ con' })).toBeInTheDocument()
     expect(screen.getByText('Không có bộ thẻ nào khớp bộ lọc này.')).toBeInTheDocument()
     expect(container.querySelector('.bg-surface-raised [data-slot="empty"]')).not.toBeNull()
+    assertScreenContracts(container)
   })
 })
 
 describe('DeckDetailStatus', () => {
   it('says the deck is gone, with a way back (ST-C-DECK-DETAIL-NOT-FOUND)', async () => {
-    await renderWithRouter(<DeckDetailStatus status="missing" />)
+    const { container } = await renderWithRouter(<DeckDetailStatus status="missing" />)
     const alert = await screen.findByRole('alert')
     expect(alert).toHaveTextContent('Không tìm thấy bộ thẻ')
     expect(alert.parentElement).toHaveClass('bg-surface-raised')
     expect(screen.getAllByRole('link', { name: 'Bộ thẻ' }).at(-1)).toHaveAttribute('href', '/decks')
+    assertScreenContracts(container)
   })
 
   it('shows a loading status with framed skeletons, and an error (ST-C-DECK-DETAIL-LOADING, -ERROR)', async () => {
@@ -174,9 +179,11 @@ describe('DeckDetailStatus', () => {
     expect(status).toHaveAttribute('aria-busy', 'true')
     expect(status).toHaveClass('sr-only', 'type-meta')
     expect(container.querySelectorAll('.bg-surface-raised [data-slot="skeleton"]').length).toBeGreaterThan(0)
+    assertScreenContracts(container)
     unmount()
-    await renderWithRouter(<DeckDetailStatus status="error" />)
+    const errorRender = await renderWithRouter(<DeckDetailStatus status="error" />)
     expect(await screen.findByRole('alert')).toHaveTextContent('Không đọc được danh sách bộ thẻ')
+    assertScreenContracts(errorRender.container)
   })
 })
 
@@ -435,8 +442,14 @@ describe('DeckCardList (S16 cards)', () => {
 
   it('reads a word aloud when the device can (ACT-C-DECK-DETAIL-SPEAK)', async () => {
     const onSpeak = vi.fn()
-    await renderWithRouter(<DeckCardList {...listProps({ onSpeak })} />)
+    const { container } = await renderWithRouter(
+      <DeckPageFrame>
+        {header(deck())}
+        <DeckCardList {...listProps({ onSpeak })} />
+      </DeckPageFrame>,
+    )
     await userEvent.click(await screen.findByRole('button', { name: 'Đọc to: 김치찌개' }))
     expect(onSpeak).toHaveBeenCalledWith(expect.objectContaining({ id: 'c1' }))
+    assertScreenContracts(container)
   })
 })

@@ -1,4 +1,4 @@
-import { cardLearningStage, deckDisplayName, languagePairLabel, visibleBranchIds, type CardWithSides } from '@/features/catalogue'
+import { cardLearningStage, deckDisplayName, folderDeckIds, languagePairLabel, visibleBranchIds, type CardWithSides } from '@/features/catalogue'
 
 import { cardMasteryPercent } from '../domain/card-mastery'
 
@@ -30,6 +30,7 @@ export interface SearchDeckRow {
   name: string
   pairLabel: string
   cardCount: number
+  isFolder?: boolean
   illustrationKey: number | null
 }
 
@@ -74,12 +75,14 @@ export function searchDecks(
   decks: readonly DeckRef[],
   languages: readonly { id: number; code: string }[],
   allowedDeckIds?: readonly string[],
+  deckIdsWithCards: ReadonlySet<string> = new Set(),
 ): SearchDeckMatches {
   const words = foldSearchText(query)
     .split(' ')
     .filter((word) => word !== '')
   if (words.length === 0) return { decks: [], moreDecks: false }
   const allowed = allowedDeckIds === undefined ? null : new Set(allowedDeckIds)
+  const folderIds = folderDeckIds(decks, deckIdsWithCards)
   const codes = new Map(languages.map((language) => [Number(language.id), language.code]))
   const matches: SearchDeckRow[] = []
   let moreDecks = false
@@ -98,6 +101,7 @@ export function searchDecks(
       name,
       pairLabel: deck.secondLanguageId === undefined ? '' : languagePairLabel(codes, deck.firstLanguageId, deck.secondLanguageId),
       cardCount: deck.summary?.cardCount ?? 0,
+      isFolder: folderIds.has(deck.id),
       illustrationKey: deck.illustrationKey ?? null,
     })
   }

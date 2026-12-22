@@ -4,14 +4,13 @@ import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import type { ExamEditor } from '@/features/exam-authoring'
 import { useT } from '@/shared/hooks/use-t'
-
-import { EXAM_BENTO_CARD } from './exam-blocks'
+import { SectionSurface } from '@/shared/ui'
 
 export function NoGroup({ editor }: { editor: ExamEditor }) {
   const t = useT()
   return (
-    <div className={EXAM_BENTO_CARD}>
-      <Empty>
+    <SectionSurface radius="lg" className="p-5 md:p-8">
+      <Empty className="p-0 text-wrap md:p-0">
         <EmptyHeader>
           <EmptyMedia variant="icon">
             <LayersIcon aria-hidden="true" />
@@ -28,6 +27,6 @@ export function NoGroup({ editor }: { editor: ExamEditor }) {
           </EmptyContent>
         ) : null}
       </Empty>
-    </div>
+    </SectionSurface>
   )
 }

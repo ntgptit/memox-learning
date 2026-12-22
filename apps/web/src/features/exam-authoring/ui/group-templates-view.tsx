@@ -11,7 +11,7 @@ import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle } from '@/compo
 import { Skeleton } from '@/components/ui/skeleton'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
-import { adminPageVariants } from '@/shared/ui'
+import { AdminPageHeader, AdminPageShell, SectionSurface } from '@/shared/ui'
 
 import type { ManagedTemplate, TemplateFrame } from '../domain/exam-templates'
 
@@ -43,7 +43,7 @@ function Ranges({ frame, templates }: { frame: TemplateFrame; templates: readonl
   const done = templates.reduce((sum, one) => sum + one.questionCount, 0)
   const ok = templates.every((one) => one.consistent) && done === frame.questionCount
   return (
-    <section aria-label={t('admin.exams.templates.ranges.label')} className="flex flex-col gap-3">
+    <SectionSurface as="section" surface="outlined" density="compact" aria-label={t('admin.exams.templates.ranges.label')} className="flex flex-col gap-3 px-4 py-3.5 md:px-5">
       <p className={cn('type-meta', ok ? 'text-muted-foreground' : 'text-destructive')}>{t(ok ? 'admin.exams.templates.ranges.ok' : 'admin.exams.templates.ranges.bad', { done, total: frame.questionCount })}</p>
       <ol className="flex flex-wrap gap-2">
         {templates.map((one) => (
@@ -52,7 +52,7 @@ function Ranges({ frame, templates }: { frame: TemplateFrame; templates: readonl
           </li>
         ))}
       </ol>
-    </section>
+    </SectionSurface>
   )
 }
 
@@ -80,22 +80,22 @@ export function GroupTemplatesView({ status, frames, frame, onFrameChange, templ
   const active = templates.find((one) => one.id === chosen)
   const items = frames.map((one) => ({ value: one.blueprintId, label: frameName(one) }))
   return (
-    <div className={adminPageVariants({ spacing: 'relaxed' })}>
-      <header data-part="ph" className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-balance type-title text-foreground max-md:sr-only">{t('admin.exams.templates.title')}</h1>
-          <p className="text-pretty type-meta text-muted-foreground">
-            {frame === undefined || status !== 'ready' ? t('admin.exams.templates.subtitleBare') : t('admin.exams.templates.subtitle', { frame: frameName(frame), count: templates.length })}
-          </p>
-        </div>
-        {onEditStructure === null ? null : (
-          <Button variant="outline" onClick={onEditStructure}>
-            <ListOrderedIcon data-icon="inline-start" aria-hidden="true" />
-            {t('admin.exams.templates.structure.open')}
-          </Button>
-        )}
-        {items.length > 1 ? (
-          <Field className="w-full sm:w-72">
+    <AdminPageShell spacing="relaxed">
+      <AdminPageHeader
+        title={t('admin.exams.templates.title')}
+        subtitle={frame === undefined || status !== 'ready' ? t('admin.exams.templates.subtitleBare') : t('admin.exams.templates.subtitle', { frame: frameName(frame), count: templates.length })}
+        actions={
+          onEditStructure === null ? undefined : (
+            <Button variant="outline" onClick={onEditStructure}>
+              <ListOrderedIcon data-icon="inline-start" aria-hidden="true" />
+              {t('admin.exams.templates.structure.open')}
+            </Button>
+          )
+        }
+      />
+      {items.length > 1 && status === 'ready' ? (
+        <SectionSurface surface="outlined" density="compact" data-filter-bar="" className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-5">
+          <Field className="w-full sm:w-80">
             <FieldLabel htmlFor="template-frame">{t('admin.exams.templates.frame')}</FieldLabel>
             <Select items={items} value={frame?.blueprintId ?? null} onValueChange={(value: string | null) => value !== null && onFrameChange(value)}>
               <SelectTrigger id="template-frame" size="sm" className="w-full">
@@ -112,18 +112,18 @@ export function GroupTemplatesView({ status, frames, frame, onFrameChange, templ
               </SelectContent>
             </Select>
           </Field>
-        ) : null}
-      </header>
+        </SectionSurface>
+      ) : null}
       {status === 'forbidden' ? (
         <Alert>
           <AlertTitle>{t('admin.exams.templates.forbidden')}</AlertTitle>
         </Alert>
       ) : status === 'loading' ? (
-        <div role="status" aria-label={t('common.loading')} className="flex flex-col gap-3">
+        <SectionSurface role="status" aria-label={t('common.loading')} className="flex flex-col gap-3 p-5 md:p-6">
           <Skeleton className="h-8 w-2/3" />
           <Skeleton className="h-16" />
           <Skeleton className="h-16" />
-        </div>
+        </SectionSurface>
       ) : status === 'error' || status === 'offline' ? (
         <Alert variant={status === 'offline' ? 'default' : 'destructive'}>
           {status === 'offline' ? <WifiOffIcon aria-hidden="true" /> : null}
@@ -137,33 +137,39 @@ export function GroupTemplatesView({ status, frames, frame, onFrameChange, templ
           </AlertAction>
         </Alert>
       ) : templates.length === 0 || frame === undefined ? (
-        <Empty>
-          <EmptyHeader>
-            <EmptyTitle>{t('admin.exams.templates.empty')}</EmptyTitle>
-          </EmptyHeader>
-        </Empty>
+        <SectionSurface density="flush" className="px-0 py-6 max-sm:border-0 max-sm:bg-transparent max-sm:shadow-none sm:p-6 md:p-10">
+          <Empty className="p-0 text-wrap md:p-0">
+            <EmptyHeader>
+              <EmptyTitle>{t('admin.exams.templates.empty')}</EmptyTitle>
+            </EmptyHeader>
+          </Empty>
+        </SectionSurface>
       ) : (
         <>
           <Ranges frame={frame} templates={templates} />
-          <div className="flex min-w-0 flex-col gap-10 xl:flex-row xl:items-start">
-            <section aria-labelledby="template-groups" className="flex min-w-0 flex-col gap-3 xl:w-96 xl:shrink-0">
+          <div className="flex min-w-0 flex-col gap-6 xl:flex-row xl:items-start xl:gap-8">
+            <section aria-labelledby="template-groups" className="@container flex min-w-0 flex-col gap-3 xl:w-84 xl:shrink-0 2xl:w-96">
               <h2 id="template-groups" className="type-heading text-foreground">
                 {t('admin.exams.templates.groups')}
               </h2>
-              <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-3xl border border-border bg-surface-raised shadow-card-rest">
-                {templates.map((one) => (
-                  <li key={one.id} className={cn('border-l-4 border-transparent', one.id === chosen && 'border-l-primary bg-accent')}>
-                    <TemplateRow template={one} active={one.id === chosen} onChoose={() => onChoose(one.id)} />
-                  </li>
-                ))}
-              </ul>
+              <SectionSurface density="flush" radius="lg" className="overflow-hidden">
+                <ul className="flex flex-col divide-y divide-border">
+                  {templates.map((one) => (
+                    <li key={one.id} className={cn('border-l-4 border-transparent', one.id === chosen && 'border-l-primary bg-accent')}>
+                      <TemplateRow template={one} active={one.id === chosen} onChoose={() => onChoose(one.id)} />
+                    </li>
+                  ))}
+                </ul>
+              </SectionSurface>
             </section>
             {active === undefined || phone ? null : (
-              <section aria-labelledby="template-editor" className="flex min-w-0 flex-1 flex-col gap-4">
+              <section aria-labelledby="template-editor" className="@container flex min-w-0 flex-1 flex-col gap-3">
                 <h2 id="template-editor" className="type-heading text-foreground">
                   {t('admin.exams.templates.group', { label: active.label })}
                 </h2>
-                {editor}
+                <SectionSurface radius="lg" className="p-5 md:p-6">
+                  {editor}
+                </SectionSurface>
               </section>
             )}
           </div>
@@ -180,6 +186,6 @@ export function GroupTemplatesView({ status, frames, frame, onFrameChange, templ
         </>
       )}
       {dialog}
-    </div>
+    </AdminPageShell>
   )
 }

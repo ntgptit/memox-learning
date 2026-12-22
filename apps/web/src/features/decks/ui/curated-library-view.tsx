@@ -8,12 +8,21 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useT } from '@/shared/hooks/use-t'
 import { deckCoverTransitionName, sharedObjectProps } from '@/shared/lib/view-transition'
-import { AppLink, CoverIllustration, DECK_TILE_GRID, DECK_TILE_SURFACE, DeckCoverThumb, EMPTY_STATE_ILLUSTRATION } from '@/shared/ui'
+import {
+  AppLink,
+  BentoGrid,
+  CoverIllustration,
+  DECK_TILE_SURFACE,
+  DeckCoverThumb,
+  EMPTY_STATE_ILLUSTRATION,
+  SectionSurface,
+  StagePageShell,
+  sectionSurfaceClassName,
+} from '@/shared/ui'
 
 import type { CuratedTile } from '../screens/curated-model'
 
-import { DECK_BENTO_CARD, DECK_PAGE_SHELL, DeckMist } from './deck-blocks'
-import { DeckListStage } from './deck-list-stage'
+import { DeckListStageContent } from './deck-list-stage'
 
 const nth = (name: string, index: number) => (index === 0 ? name : `${name}-${index + 1}`)
 const ALL = '__all'
@@ -31,7 +40,7 @@ export interface CuratedLibraryViewProps {
 function Tile({ tile, part }: { tile: CuratedTile; part: string }) {
   const t = useT()
   return (
-    <li className="flex h-full min-w-0 flex-col">
+    <li className="@container flex h-full min-w-0 flex-col">
       <AppLink
         to="/curated/$deckId"
         params={{ deckId: tile.id }}
@@ -40,10 +49,10 @@ function Tile({ tile, part }: { tile: CuratedTile; part: string }) {
         className={DECK_TILE_SURFACE}
       >
         <div className="shrink-0" {...sharedObjectProps(deckCoverTransitionName(tile.id), [`/curated/${tile.id}`])}>
-          <DeckCoverThumb size="lg" part={`${part}/cv`} illustration={{ seed: tile.id }} />
+          <DeckCoverThumb size="lg" kind="curated" part={`${part}/cv`} illustration={{ seed: tile.id }} />
         </div>
         <div data-slot="deck-tile-body" className="flex min-w-0 flex-1 flex-col gap-2">
-          <div className="flex min-h-6 items-center justify-between gap-2">
+          <div className="flex min-h-7 items-center justify-between gap-2">
             <span data-part={`${part}/cv-t`} data-free-name="" className="min-w-0 flex-1 truncate text-foreground type-item">
               {tile.title}
             </span>
@@ -77,9 +86,14 @@ function Body(props: CuratedLibraryViewProps) {
         <p role="status" className="sr-only type-meta">
           {t('common.loading')}
         </p>
-        <ul aria-hidden="true" className={DECK_TILE_GRID}>
+        <BentoGrid as="ul" columns={3} aria-hidden="true">
           {[0, 1, 2].map((index) => (
-            <li key={index} className="flex items-center gap-3.5 rounded-3xl border border-border bg-surface-raised p-3.5 shadow-card-rest">
+            <li
+              key={index}
+              data-slot="section-surface"
+              data-surface="raised"
+              className={sectionSurfaceClassName({ density: 'compact', radius: 'lg', className: 'flex items-center gap-3.5 p-3.5' })}
+            >
               <div className="shrink-0 overflow-hidden rounded-2xl">
                 <Skeleton className="size-15" />
               </div>
@@ -89,13 +103,13 @@ function Body(props: CuratedLibraryViewProps) {
               </div>
             </li>
           ))}
-        </ul>
+        </BentoGrid>
       </div>
     )
   }
   if (props.status === 'error') {
     return (
-      <div className={DECK_BENTO_CARD}>
+      <SectionSurface className="p-5 md:p-6">
         <Alert variant="destructive">
           <AlertTitle>{t('curated.errorTitle')}</AlertTitle>
           <AlertDescription>{t(props.offline ? 'curated.errorOffline' : 'curated.errorBody')}</AlertDescription>
@@ -105,13 +119,13 @@ function Body(props: CuratedLibraryViewProps) {
             </Button>
           </AlertAction>
         </Alert>
-      </div>
+      </SectionSurface>
     )
   }
   if (props.tiles.length === 0) {
     if (props.tag !== null) {
       return (
-        <div className={DECK_BENTO_CARD}>
+        <SectionSurface className="p-5 md:p-6">
           <Empty>
             <EmptyHeader>
               <EmptyMedia variant="icon">
@@ -125,11 +139,11 @@ function Body(props: CuratedLibraryViewProps) {
               </Button>
             </EmptyContent>
           </Empty>
-        </div>
+        </SectionSurface>
       )
     }
     return (
-      <div className={DECK_BENTO_CARD}>
+      <SectionSurface className="p-5 md:p-6">
         <Empty>
           <EmptyHeader>
             <EmptyMedia>
@@ -139,50 +153,53 @@ function Body(props: CuratedLibraryViewProps) {
             <EmptyDescription>{t('curated.emptyBody')}</EmptyDescription>
           </EmptyHeader>
         </Empty>
-      </div>
+      </SectionSurface>
     )
   }
   return (
-    <ul data-part="g4" aria-label={t('curated.title')} className={DECK_TILE_GRID}>
+    <BentoGrid as="ul" columns={3} part="g4" aria-label={t('curated.title')}>
       {props.tiles.map((tile, index) => (
         <Tile key={tile.id} tile={tile} part={`g4/${nth('cvw', index)}`} />
       ))}
-    </ul>
+    </BentoGrid>
   )
 }
 
 export function CuratedLibraryView(props: CuratedLibraryViewProps) {
   const t = useT()
   return (
-    <div className={DECK_PAGE_SHELL}>
-      <DeckMist />
-      <DeckListStage
-        current="curated"
-        showSummary={props.status === 'ready' && props.tiles.length > 0}
-        rootCount={props.tiles.length}
-        lead={t('curated.description')}
-      />
-      <div className="relative mx-auto flex w-full max-w-312 flex-col gap-6 px-4 pt-6 md:gap-8 md:px-6 md:pt-8">
-        {props.status === 'ready' && props.tags.length > 0 ? (
-          <div data-part="cl" data-filter-bar="" className="rounded-3xl border border-border bg-surface-raised px-4 py-3 shadow-card-rest md:w-fit md:px-5">
-            <ToggleGroup
-              aria-label={t('curated.tagLabel')}
-              value={[props.tag ?? ALL]}
-              onValueChange={(value: string[]) => {
-                if (value[0] !== undefined) props.onTagChange(value[0] === ALL ? null : value[0])
-              }}
-              className="flex-wrap"
-            >
-              {[ALL, ...props.tags].map((tag, index) => (
-                <ToggleGroupItem key={tag} value={tag} data-part={`cl/${nth('chip', index)}`}>
-                  {tag === ALL ? t('curated.tagAll') : tag}
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
-          </div>
-        ) : null}
-        <Body {...props} />
-      </div>
-    </div>
+    <StagePageShell
+      launchState={props.status}
+      band={
+        <DeckListStageContent
+          current="curated"
+          showSummary={props.status === 'ready' && props.tiles.length > 0}
+          rootCount={props.tiles.length}
+          lead={t('curated.description')}
+          hasTray={false}
+        />
+      }
+      bodyClassName="gap-6 pt-6 md:gap-8 md:pt-8"
+    >
+      {props.status === 'ready' && props.tags.length > 0 ? (
+        <SectionSurface data-part="cl" data-filter-bar="" density="compact" radius="lg" className="px-4 py-3 md:w-fit md:px-5">
+          <ToggleGroup
+            aria-label={t('curated.tagLabel')}
+            value={[props.tag ?? ALL]}
+            onValueChange={(value: string[]) => {
+              if (value[0] !== undefined) props.onTagChange(value[0] === ALL ? null : value[0])
+            }}
+            className="flex-wrap"
+          >
+            {[ALL, ...props.tags].map((tag, index) => (
+              <ToggleGroupItem key={tag} value={tag} data-part={`cl/${nth('chip', index)}`}>
+                {tag === ALL ? t('curated.tagAll') : tag}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </SectionSurface>
+      ) : null}
+      <Body {...props} />
+    </StagePageShell>
   )
 }

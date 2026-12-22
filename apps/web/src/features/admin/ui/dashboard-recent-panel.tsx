@@ -4,7 +4,7 @@ import { useIntl } from 'react-intl'
 import { Badge } from '@/components/ui/badge'
 import type { MessageId } from '@/l10n/messages'
 import { useT } from '@/shared/hooks/use-t'
-import { AppLink } from '@/shared/ui'
+import { AppLink, SectionSurface } from '@/shared/ui'
 
 import type { DashboardRecentItem, DashboardRecentKind } from '../data/dashboard-reader'
 
@@ -53,8 +53,9 @@ export function DashboardRecentPanel({ items }: { items: readonly DashboardRecen
   const { formatDate } = useIntl()
 
   return (
-    <section aria-labelledby="dash-recent" className="flex h-full min-w-0 flex-col gap-3 rounded-3xl border border-border bg-surface-raised p-4 shadow-card-rest md:p-5">
-      <h2 id="dash-recent" className="type-item text-foreground">
+    <SectionSurface as="section" aria-labelledby="dash-recent" className="h-full">
+      <div className="flex h-full min-w-0 flex-col gap-3">
+        <h2 id="dash-recent" className="type-item text-foreground large-type:max-sm:type-label">
         {t('admin.dash.recentTitle')}
       </h2>
       {items.length === 0 ? (
@@ -110,6 +111,7 @@ export function DashboardRecentPanel({ items }: { items: readonly DashboardRecen
           })}
         </ul>
       )}
-    </section>
+      </div>
+    </SectionSurface>
   )
 }

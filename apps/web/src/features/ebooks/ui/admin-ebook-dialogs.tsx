@@ -3,7 +3,6 @@ import { useState } from 'react'
 import { useIntl } from 'react-intl'
 
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -11,7 +10,16 @@ import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
 import { useT } from '@/shared/hooks/use-t'
 import { languageDisplayName } from '@/shared/lib/language-name'
-import { ActionGroup } from '@/shared/ui'
+import {
+  ActionGroup,
+  ResponsiveOverlay,
+  ResponsiveOverlayBody,
+  ResponsiveOverlayContent,
+  ResponsiveOverlayDescription,
+  ResponsiveOverlayFooter,
+  ResponsiveOverlayHeader,
+  ResponsiveOverlayTitle,
+} from '@/shared/ui'
 
 import type { UpsertBookInput, UpsertSeriesInput } from '../data/ebook-admin-api'
 import type {
@@ -71,73 +79,75 @@ export function AdminSeriesDialog({
   }
 
   return (
-    <Dialog open onOpenChange={(open) => { if (!open && !busy) onClose() }}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t(initial === null ? 'ebooks.admin.newSeries' : 'ebooks.admin.editSeries')}</DialogTitle>
-          <DialogDescription>{t('ebooks.admin.subtitle')}</DialogDescription>
-        </DialogHeader>
-        <div className="flex flex-col gap-4">
-          <Field>
-            <FieldLabel>{t('ebooks.admin.field.slug')}</FieldLabel>
-            <Input value={slug} onChange={(e) => setSlug(e.target.value)} disabled={busy} />
-          </Field>
-          <Field>
-            <FieldLabel>{t('ebooks.admin.field.title')}</FieldLabel>
-            <Input value={title} onChange={(e) => setTitle(e.target.value)} disabled={busy} />
-          </Field>
-          <Field>
-            <FieldLabel>{t('ebooks.admin.field.description')}</FieldLabel>
-            <Textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} disabled={busy} />
-          </Field>
-          <Field>
-            <FieldLabel>{t('ebooks.admin.field.language')}</FieldLabel>
-            <Select items={languageItems} value={languageId} onValueChange={(next: string | null) => { if (next !== null) setLanguageId(next) }}>
-              <SelectTrigger aria-label={t('ebooks.admin.field.language')} className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  {languageItems.map((item) => (
-                    <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </Field>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <ResponsiveOverlay open onOpenChange={(open) => { if (!open && !busy) onClose() }}>
+      <ResponsiveOverlayContent closeLabel={t('common.cancel')}>
+        <ResponsiveOverlayHeader>
+          <ResponsiveOverlayTitle>{t(initial === null ? 'ebooks.admin.newSeries' : 'ebooks.admin.editSeries')}</ResponsiveOverlayTitle>
+          <ResponsiveOverlayDescription>{t('ebooks.admin.subtitle')}</ResponsiveOverlayDescription>
+        </ResponsiveOverlayHeader>
+        <ResponsiveOverlayBody>
+          <div className="flex flex-col gap-4">
             <Field>
-              <FieldLabel>{t('ebooks.admin.field.status')}</FieldLabel>
-              <Select items={statusItems} value={status} onValueChange={(next: string | null) => { if (next !== null) setStatus(next as AdminEbookStatus) }}>
-                <SelectTrigger aria-label={t('ebooks.admin.field.status')} className="w-full">
+              <FieldLabel>{t('ebooks.admin.field.slug')}</FieldLabel>
+              <Input size="compact" value={slug} onChange={(e) => setSlug(e.target.value)} disabled={busy} />
+            </Field>
+            <Field>
+              <FieldLabel>{t('ebooks.admin.field.title')}</FieldLabel>
+              <Input size="compact" value={title} onChange={(e) => setTitle(e.target.value)} disabled={busy} />
+            </Field>
+            <Field>
+              <FieldLabel>{t('ebooks.admin.field.description')}</FieldLabel>
+              <Textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} disabled={busy} />
+            </Field>
+            <Field>
+              <FieldLabel>{t('ebooks.admin.field.language')}</FieldLabel>
+              <Select items={languageItems} value={languageId} onValueChange={(next: string | null) => { if (next !== null) setLanguageId(next) }}>
+                <SelectTrigger size="sm" aria-label={t('ebooks.admin.field.language')} className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
-                    {statusItems.map((item) => (
+                    {languageItems.map((item) => (
                       <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>
                     ))}
                   </SelectGroup>
                 </SelectContent>
               </Select>
             </Field>
-            <Field>
-              <FieldLabel>{t('ebooks.admin.field.sortOrder')}</FieldLabel>
-              <Input type="number" value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} disabled={busy} />
-            </Field>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field>
+                <FieldLabel>{t('ebooks.admin.field.status')}</FieldLabel>
+                <Select items={statusItems} value={status} onValueChange={(next: string | null) => { if (next !== null) setStatus(next as AdminEbookStatus) }}>
+                  <SelectTrigger size="sm" aria-label={t('ebooks.admin.field.status')} className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      {statusItems.map((item) => (
+                        <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </Field>
+              <Field>
+                <FieldLabel>{t('ebooks.admin.field.sortOrder')}</FieldLabel>
+                <Input size="compact" type="number" value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} disabled={busy} />
+              </Field>
+            </div>
           </div>
-        </div>
-        <DialogFooter>
-          <ActionGroup>
+        </ResponsiveOverlayBody>
+        <ResponsiveOverlayFooter>
+          <ActionGroup className="w-full sm:w-auto sm:justify-end">
             <Button type="button" variant="outline" disabled={busy} onClick={onClose}>{t('common.cancel')}</Button>
             <Button type="button" disabled={busy || slug.trim() === '' || title.trim() === ''} onClick={() => void handleSubmit()}>
               {busy ? <Spinner data-icon="inline-start" /> : null}
               {t('ebooks.admin.save')}
             </Button>
           </ActionGroup>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ResponsiveOverlayFooter>
+      </ResponsiveOverlayContent>
+    </ResponsiveOverlay>
   )
 }
 
@@ -198,84 +208,86 @@ export function AdminBookDialog({
   }
 
   return (
-    <Dialog open onOpenChange={(open) => { if (!open && !busy) onClose() }}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t(initial === null ? 'ebooks.admin.newBook' : 'ebooks.admin.editBook')}</DialogTitle>
-          <DialogDescription>{t('ebooks.admin.subtitle')}</DialogDescription>
-        </DialogHeader>
-        <div className="flex flex-col gap-4">
-          <Field>
-            <FieldLabel>{t('ebooks.admin.field.series')}</FieldLabel>
-            <Select items={seriesItems} value={seriesId} onValueChange={(next: string | null) => { if (next !== null) setSeriesId(next) }}>
-              <SelectTrigger aria-label={t('ebooks.admin.field.series')} className="w-full"><SelectValue /></SelectTrigger>
-              <SelectContent><SelectGroup>{seriesItems.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectGroup></SelectContent>
-            </Select>
-          </Field>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <ResponsiveOverlay open onOpenChange={(open) => { if (!open && !busy) onClose() }}>
+      <ResponsiveOverlayContent closeLabel={t('common.cancel')}>
+        <ResponsiveOverlayHeader>
+          <ResponsiveOverlayTitle>{t(initial === null ? 'ebooks.admin.newBook' : 'ebooks.admin.editBook')}</ResponsiveOverlayTitle>
+          <ResponsiveOverlayDescription>{t('ebooks.admin.subtitle')}</ResponsiveOverlayDescription>
+        </ResponsiveOverlayHeader>
+        <ResponsiveOverlayBody>
+          <div className="flex flex-col gap-4">
             <Field>
-              <FieldLabel>{t('ebooks.admin.field.slug')}</FieldLabel>
-              <Input value={slug} onChange={(e) => setSlug(e.target.value)} disabled={busy} />
+              <FieldLabel>{t('ebooks.admin.field.series')}</FieldLabel>
+              <Select items={seriesItems} value={seriesId} onValueChange={(next: string | null) => { if (next !== null) setSeriesId(next) }}>
+                <SelectTrigger size="sm" aria-label={t('ebooks.admin.field.series')} className="w-full"><SelectValue /></SelectTrigger>
+                <SelectContent><SelectGroup>{seriesItems.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectGroup></SelectContent>
+              </Select>
             </Field>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field>
+                <FieldLabel>{t('ebooks.admin.field.slug')}</FieldLabel>
+                <Input size="compact" value={slug} onChange={(e) => setSlug(e.target.value)} disabled={busy} />
+              </Field>
+              <Field>
+                <FieldLabel>{t('ebooks.admin.field.level')}</FieldLabel>
+                <Input size="compact" value={level} onChange={(e) => setLevel(e.target.value)} disabled={busy} />
+              </Field>
+            </div>
             <Field>
-              <FieldLabel>{t('ebooks.admin.field.level')}</FieldLabel>
-              <Input value={level} onChange={(e) => setLevel(e.target.value)} disabled={busy} />
+              <FieldLabel>{t('ebooks.admin.field.title')}</FieldLabel>
+              <Input size="compact" value={title} onChange={(e) => setTitle(e.target.value)} disabled={busy} />
             </Field>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field>
+                <FieldLabel>{t('ebooks.admin.field.templateKey')}</FieldLabel>
+                <Select items={templateItems} value={templateKey} onValueChange={(next: string | null) => { if (next !== null) setTemplateKey(next) }}>
+                  <SelectTrigger size="sm" aria-label={t('ebooks.admin.field.templateKey')} className="w-full"><SelectValue /></SelectTrigger>
+                  <SelectContent><SelectGroup>{templateItems.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectGroup></SelectContent>
+                </Select>
+              </Field>
+              <Field>
+                <FieldLabel>{t('ebooks.admin.field.language')}</FieldLabel>
+                <Select items={languageItems} value={sourceLanguageId} onValueChange={(next: string | null) => { if (next !== null) setSourceLanguageId(next) }}>
+                  <SelectTrigger size="sm" aria-label={t('ebooks.admin.field.language')} className="w-full"><SelectValue /></SelectTrigger>
+                  <SelectContent><SelectGroup>{languageItems.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectGroup></SelectContent>
+                </Select>
+              </Field>
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <Field>
+                <FieldLabel>{t('ebooks.admin.field.fidelityTier')}</FieldLabel>
+                <Select items={fidelityItems} value={fidelityTier} onValueChange={(next: string | null) => { if (next !== null) setFidelityTier(next as AdminEbookFidelityTier) }}>
+                  <SelectTrigger size="sm" aria-label={t('ebooks.admin.field.fidelityTier')} className="w-full"><SelectValue /></SelectTrigger>
+                  <SelectContent><SelectGroup>{fidelityItems.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectGroup></SelectContent>
+                </Select>
+              </Field>
+              <Field>
+                <FieldLabel>{t('ebooks.admin.field.accessMode')}</FieldLabel>
+                <Select items={accessItems} value={accessMode} onValueChange={(next: string | null) => { if (next !== null) setAccessMode(next as AdminEbookAccessMode) }}>
+                  <SelectTrigger size="sm" aria-label={t('ebooks.admin.field.accessMode')} className="w-full"><SelectValue /></SelectTrigger>
+                  <SelectContent><SelectGroup>{accessItems.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectGroup></SelectContent>
+                </Select>
+              </Field>
+              <Field>
+                <FieldLabel>{t('ebooks.admin.field.status')}</FieldLabel>
+                <Select items={statusItems} value={status} onValueChange={(next: string | null) => { if (next !== null) setStatus(next as AdminEbookStatus) }}>
+                  <SelectTrigger size="sm" aria-label={t('ebooks.admin.field.status')} className="w-full"><SelectValue /></SelectTrigger>
+                  <SelectContent><SelectGroup>{statusItems.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectGroup></SelectContent>
+                </Select>
+              </Field>
+            </div>
           </div>
-          <Field>
-            <FieldLabel>{t('ebooks.admin.field.title')}</FieldLabel>
-            <Input value={title} onChange={(e) => setTitle(e.target.value)} disabled={busy} />
-          </Field>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field>
-              <FieldLabel>{t('ebooks.admin.field.templateKey')}</FieldLabel>
-              <Select items={templateItems} value={templateKey} onValueChange={(next: string | null) => { if (next !== null) setTemplateKey(next) }}>
-                <SelectTrigger aria-label={t('ebooks.admin.field.templateKey')} className="w-full"><SelectValue /></SelectTrigger>
-                <SelectContent><SelectGroup>{templateItems.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectGroup></SelectContent>
-              </Select>
-            </Field>
-            <Field>
-              <FieldLabel>{t('ebooks.admin.field.language')}</FieldLabel>
-              <Select items={languageItems} value={sourceLanguageId} onValueChange={(next: string | null) => { if (next !== null) setSourceLanguageId(next) }}>
-                <SelectTrigger aria-label={t('ebooks.admin.field.language')} className="w-full"><SelectValue /></SelectTrigger>
-                <SelectContent><SelectGroup>{languageItems.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectGroup></SelectContent>
-              </Select>
-            </Field>
-          </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <Field>
-              <FieldLabel>{t('ebooks.admin.field.fidelityTier')}</FieldLabel>
-              <Select items={fidelityItems} value={fidelityTier} onValueChange={(next: string | null) => { if (next !== null) setFidelityTier(next as AdminEbookFidelityTier) }}>
-                <SelectTrigger aria-label={t('ebooks.admin.field.fidelityTier')} className="w-full"><SelectValue /></SelectTrigger>
-                <SelectContent><SelectGroup>{fidelityItems.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectGroup></SelectContent>
-              </Select>
-            </Field>
-            <Field>
-              <FieldLabel>{t('ebooks.admin.field.accessMode')}</FieldLabel>
-              <Select items={accessItems} value={accessMode} onValueChange={(next: string | null) => { if (next !== null) setAccessMode(next as AdminEbookAccessMode) }}>
-                <SelectTrigger aria-label={t('ebooks.admin.field.accessMode')} className="w-full"><SelectValue /></SelectTrigger>
-                <SelectContent><SelectGroup>{accessItems.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectGroup></SelectContent>
-              </Select>
-            </Field>
-            <Field>
-              <FieldLabel>{t('ebooks.admin.field.status')}</FieldLabel>
-              <Select items={statusItems} value={status} onValueChange={(next: string | null) => { if (next !== null) setStatus(next as AdminEbookStatus) }}>
-                <SelectTrigger aria-label={t('ebooks.admin.field.status')} className="w-full"><SelectValue /></SelectTrigger>
-                <SelectContent><SelectGroup>{statusItems.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectGroup></SelectContent>
-              </Select>
-            </Field>
-          </div>
-        </div>
-        <DialogFooter>
-          <ActionGroup>
+        </ResponsiveOverlayBody>
+        <ResponsiveOverlayFooter>
+          <ActionGroup className="w-full sm:w-auto sm:justify-end">
             <Button type="button" variant="outline" disabled={busy} onClick={onClose}>{t('common.cancel')}</Button>
             <Button type="button" disabled={busy || seriesId === '' || slug.trim() === '' || title.trim() === ''} onClick={() => void handleSubmit()}>
               {busy ? <Spinner data-icon="inline-start" /> : null}
               {t('ebooks.admin.save')}
             </Button>
           </ActionGroup>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ResponsiveOverlayFooter>
+      </ResponsiveOverlayContent>
+    </ResponsiveOverlay>
   )
 }

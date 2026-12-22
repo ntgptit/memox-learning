@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { signUpSchema } from '../domain/auth-forms'
 import { SignUpView, type SignUpViewProps } from './sign-up-view'
@@ -31,7 +32,8 @@ function Harness(props: Partial<Props>) {
 
 describe('SignUpView (SCR-S-REGISTER)', () => {
   it('ST-S-REGISTER-DEFAULT: e-mail and a new password with its hint, one primary button, the way back to sign in', async () => {
-    await renderWithRouter(<Harness />)
+    const { container } = await renderWithRouter(<Harness />)
+    assertScreenContracts(container)
     expect(screen.getByRole('heading', { level: 1, name: 'Tạo tài khoản' })).toBeInTheDocument()
     expect(screen.getByLabelText('Mật khẩu')).toHaveAttribute('autocomplete', 'new-password')
     expect(screen.getByLabelText('Mật khẩu')).toHaveAccessibleDescription('Ít nhất 8 ký tự.')

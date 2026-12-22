@@ -1,4 +1,4 @@
-import { BookOpenIcon, WifiOffIcon } from 'lucide-react'
+import { BookOpenIcon, ChevronLeftIcon, WifiOffIcon } from 'lucide-react'
 import { useIntl } from 'react-intl'
 
 import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -8,18 +8,12 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import { Skeleton } from '@/components/ui/skeleton'
 import { useT } from '@/shared/hooks/use-t'
 import { languageDisplayName } from '@/shared/lib/language-name'
-import { cn } from '@/shared/lib/utils'
-import { ActionGroup, AppLink, ConfirmDialog } from '@/shared/ui'
+import { ActionGroup, AppLink, ConfirmDialog, SectionSurface, StagePageShell } from '@/shared/ui'
 
 import type { EbookDetailData } from '../domain/ebook-models'
 
 import { EbookChapterList } from './ebook-chapter-list'
 import { EbookDetailBand } from './ebook-detail-band'
-import { EbookStage } from './ebook-stage'
-
-const SHELL = 'relative isolate flex flex-1 flex-col bg-surface-tint pb-12 md:pb-16'
-const PAGE = 'mx-auto flex w-full max-w-312 flex-col px-4 md:px-6'
-const BENTO_CARD = 'rounded-4xl border border-border bg-surface-raised shadow-card-rest'
 
 export interface EbookDetailViewProps {
   status: 'loading' | 'ready' | 'notFound' | 'offline' | 'error'
@@ -42,9 +36,11 @@ export interface EbookDetailViewProps {
 function EbookDetailSkeleton() {
   const t = useT()
   return (
-    <div data-launch-state="loading" role="status" aria-busy="true" aria-label={t('common.loading')} className={SHELL}>
-      <EbookStage>
-        <div className="flex flex-col gap-5 px-4 pt-5 pb-6 md:flex-row md:items-center md:gap-10 md:px-10 md:pt-8 md:pb-10 lg:gap-12">
+    <StagePageShell
+      launchState="loading"
+      ariaBusy
+      band={
+        <div aria-hidden="true" className="flex flex-col gap-5 px-4 pt-5 pb-6 md:flex-row md:items-center md:gap-10 md:px-10 md:pt-8 md:pb-10 lg:gap-12">
           <Skeleton className="hidden h-84 w-60 shrink-0 md:block" />
           <div className="flex min-w-0 flex-1 flex-col gap-4">
             <Skeleton className="h-7 w-32" />
@@ -53,15 +49,15 @@ function EbookDetailSkeleton() {
             <Skeleton className="h-12 w-48" />
           </div>
         </div>
-      </EbookStage>
-      <div className={cn(PAGE, 'gap-6 pt-6 md:pt-8')}>
-        <div className={cn(BENTO_CARD, 'flex flex-col gap-3 p-4 md:p-6')}>
-          <Skeleton className="h-7 w-44" />
-          <Skeleton className="h-16" />
-          <Skeleton className="h-16" />
-        </div>
-      </div>
-    </div>
+      }
+      bodyClassName="gap-6 pt-6 md:pt-8"
+    >
+      <SectionSurface role="status" aria-busy="true" aria-label={t('common.loading')} className="flex flex-col gap-3 rounded-4xl p-4 md:p-6">
+        <Skeleton className="h-7 w-44" />
+        <Skeleton className="h-16" />
+        <Skeleton className="h-16" />
+      </SectionSurface>
+    </StagePageShell>
   )
 }
 
@@ -87,80 +83,82 @@ export function EbookDetailView({
 
   if (status === 'loading') return <EbookDetailSkeleton />
 
+  const fallbackBand = (
+    <div className="flex flex-col gap-2 px-4 py-5 md:px-10 md:py-8">
+      <AppLink to="/ebooks" className="inline-flex min-h-11 items-center gap-1 self-start text-muted-foreground type-label hover:text-foreground">
+        <ChevronLeftIcon aria-hidden="true" className="size-4" />
+        {t('ebooks.detail.backToShelf')}
+      </AppLink>
+      <h1 className="type-display text-foreground">{t('ebooks.title')}</h1>
+    </div>
+  )
+
   if (status === 'error') {
     return (
-      <div data-launch-state="error" className={SHELL}>
-        <div className={cn(PAGE, 'pt-6')}>
-          <div className={cn(BENTO_CARD, 'p-6')}>
-            <Alert variant="destructive">
-              <AlertTitle>{t('ebooks.detail.loadError')}</AlertTitle>
-              <AlertDescription>{t('ebooks.detail.loadErrorBody')}</AlertDescription>
-              <AlertAction>
-                <Button size="sm" variant="outline" onClick={onRetry}>
-                  {t('ebooks.shelf.retry')}
-                </Button>
-              </AlertAction>
-            </Alert>
-          </div>
-        </div>
-      </div>
+      <StagePageShell launchState="error" band={fallbackBand} bodyClassName="pt-6 md:pt-8">
+        <SectionSurface className="rounded-4xl p-6">
+          <Alert variant="destructive">
+            <AlertTitle>{t('ebooks.detail.loadError')}</AlertTitle>
+            <AlertDescription>{t('ebooks.detail.loadErrorBody')}</AlertDescription>
+            <AlertAction>
+              <Button size="sm" variant="outline" onClick={onRetry}>
+                {t('ebooks.shelf.retry')}
+              </Button>
+            </AlertAction>
+          </Alert>
+        </SectionSurface>
+      </StagePageShell>
     )
   }
 
   if (status === 'offline') {
     return (
-      <div data-launch-state="ready" className={SHELL}>
-        <div className={cn(PAGE, 'pt-6')}>
-          <h1 className="sr-only type-title">{t('ebooks.title')}</h1>
-          <div className="md:rounded-4xl md:border md:border-border md:bg-surface-raised md:p-10 md:shadow-card-rest">
-            <Empty className="md:p-0">
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <WifiOffIcon aria-hidden="true" />
-                </EmptyMedia>
-                <EmptyTitle>{t('ebooks.detail.offlineRequiredTitle')}</EmptyTitle>
-                <EmptyDescription>{t('ebooks.detail.offlineRequiredBody')}</EmptyDescription>
-              </EmptyHeader>
-              <EmptyContent>
-                <ActionGroup>
-                  <Button variant="default" onClick={onRetry}>
-                    {t('ebooks.shelf.retry')}
-                  </Button>
-                  <AppLink to="/ebooks" className={buttonVariants({ variant: 'outline', size: 'default' })}>
-                    {t('ebooks.detail.backToShelf')}
-                  </AppLink>
-                </ActionGroup>
-              </EmptyContent>
-            </Empty>
-          </div>
-        </div>
-      </div>
+      <StagePageShell launchState="ready" band={fallbackBand} bodyClassName="pt-6 md:pt-8">
+        <SectionSurface density="flush" className="rounded-4xl px-0 py-6 max-sm:border-0 max-sm:bg-transparent max-sm:shadow-none sm:p-6 md:p-10">
+          <Empty className="p-0 text-wrap md:p-0">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <WifiOffIcon aria-hidden="true" />
+              </EmptyMedia>
+              <EmptyTitle>{t('ebooks.detail.offlineRequiredTitle')}</EmptyTitle>
+              <EmptyDescription>{t('ebooks.detail.offlineRequiredBody')}</EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <ActionGroup className="gap-3">
+                <Button variant="default" size="default" onClick={onRetry}>
+                  {t('ebooks.shelf.retry')}
+                </Button>
+                <AppLink to="/ebooks" className={buttonVariants({ variant: 'outline', size: 'default' })}>
+                  {t('ebooks.detail.backToShelf')}
+                </AppLink>
+              </ActionGroup>
+            </EmptyContent>
+          </Empty>
+        </SectionSurface>
+      </StagePageShell>
     )
   }
 
   if (status === 'notFound' || detail === null) {
     return (
-      <div data-launch-state="ready" className={SHELL}>
-        <div className={cn(PAGE, 'pt-6')}>
-          <h1 className="sr-only type-title">{t('ebooks.title')}</h1>
-          <div className="md:rounded-4xl md:border md:border-border md:bg-surface-raised md:p-10 md:shadow-card-rest">
-            <Empty className="md:p-0">
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <BookOpenIcon aria-hidden="true" />
-                </EmptyMedia>
-                <EmptyTitle>{t('ebooks.detail.notFoundTitle')}</EmptyTitle>
-                <EmptyDescription>{t('ebooks.detail.notFoundBody')}</EmptyDescription>
-              </EmptyHeader>
-              <EmptyContent>
-                <AppLink to="/ebooks" className={buttonVariants({ variant: 'outline', size: 'default' })}>
-                  {t('ebooks.detail.backToShelf')}
-                </AppLink>
-              </EmptyContent>
-            </Empty>
-          </div>
-        </div>
-      </div>
+      <StagePageShell launchState="ready" band={fallbackBand} bodyClassName="pt-6 md:pt-8">
+        <SectionSurface density="flush" className="rounded-4xl px-0 py-6 max-sm:border-0 max-sm:bg-transparent max-sm:shadow-none sm:p-6 md:p-10">
+          <Empty className="p-0 text-wrap md:p-0">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <BookOpenIcon aria-hidden="true" />
+              </EmptyMedia>
+              <EmptyTitle>{t('ebooks.detail.notFoundTitle')}</EmptyTitle>
+              <EmptyDescription>{t('ebooks.detail.notFoundBody')}</EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <AppLink to="/ebooks" className={buttonVariants({ variant: 'outline', size: 'default' })}>
+                {t('ebooks.detail.backToShelf')}
+              </AppLink>
+            </EmptyContent>
+          </Empty>
+        </SectionSurface>
+      </StagePageShell>
     )
   }
 
@@ -171,20 +169,24 @@ export function EbookDetailView({
   }))
 
   return (
-    <div data-launch-state="ready" className={SHELL}>
-      <EbookDetailBand
-        detail={detail}
-        coverUrl={coverUrl}
-        libraryBusy={libraryBusy}
-        downloadedOnDevice={downloadedOnDevice}
-        resumeChapterId={resumeChapterId}
-        isResuming={isResuming}
-        onDownloadOffline={onDownloadOffline}
-        onRequestRemoveDownload={onRequestRemoveDownload}
-      />
-
-      <div className={cn(PAGE, 'gap-6 pt-6 md:gap-8 md:pt-8')}>
-        <section aria-labelledby="ebook-toc-heading" className={cn(BENTO_CARD, 'p-4 md:p-6')}>
+    <>
+      <StagePageShell
+        launchState="ready"
+        band={
+          <EbookDetailBand
+            detail={detail}
+            coverUrl={coverUrl}
+            libraryBusy={libraryBusy}
+            downloadedOnDevice={downloadedOnDevice}
+            resumeChapterId={resumeChapterId}
+            isResuming={isResuming}
+            onDownloadOffline={onDownloadOffline}
+            onRequestRemoveDownload={onRequestRemoveDownload}
+          />
+        }
+        bodyClassName="gap-6 pt-6 md:gap-8 md:pt-8"
+      >
+        <SectionSurface as="section" aria-labelledby="ebook-toc-heading" className="rounded-4xl p-4 md:p-6">
           <div className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between md:pb-5">
             <h2 id="ebook-toc-heading" className="type-heading text-foreground">
               {t('ebooks.detail.tocTitle')}
@@ -235,8 +237,8 @@ export function EbookDetailView({
               activeChapterId={isResuming ? resumeChapterId : null}
             />
           )}
-        </section>
-      </div>
+        </SectionSurface>
+      </StagePageShell>
 
       <ConfirmDialog
         open={removeConfirmOpen}
@@ -250,6 +252,6 @@ export function EbookDetailView({
         destructive
         onConfirm={onConfirmRemoveDownload}
       />
-    </div>
+    </>
   )
 }

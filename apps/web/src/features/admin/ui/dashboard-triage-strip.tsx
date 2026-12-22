@@ -4,7 +4,7 @@ import { useIntl } from 'react-intl'
 import type { MessageId } from '@/l10n/messages'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
-import { AppLink } from '@/shared/ui'
+import { AppLink, sectionSurfaceClassName } from '@/shared/ui'
 
 import type { QueueItem, QueueTone, TriageItemId } from '../domain/dashboard-queue'
 
@@ -69,7 +69,11 @@ export function DashboardTriageStrip({ items }: { items: readonly QueueItem<Tria
                 to={link.to}
                 search={link.search}
                 data-part={`queue/${item.id}`}
-                className="flex h-full min-w-0 items-center gap-3 rounded-2xl border border-border bg-surface-raised p-3.5 shadow-card-rest motion-safe:transition-colors hover:bg-secondary/60"
+                className={sectionSurfaceClassName({
+                  density: 'compact',
+                  radius: 'lg',
+                  className: 'flex h-full min-w-0 items-center gap-3 motion-safe:transition-colors hover:bg-secondary/60',
+                })}
               >
                 <span className={cn('inline-flex min-w-10 shrink-0 items-center justify-center gap-1 rounded-xl px-2.5 py-1.5 type-item tabular-nums', TONE_BADGE[item.tone])}>
                   {item.tone === 'danger' ? <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" /> : null}

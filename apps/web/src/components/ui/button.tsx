@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/shared/lib/utils"
 
 const buttonVariantClasses = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-full border border-transparent bg-clip-padding type-button whitespace-nowrap transition-[color,background-color,border-color,box-shadow,translate,scale,opacity] duration-150 ease-out outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 motion-safe:active:not-aria-[haspopup]:translate-y-px motion-safe:active:not-aria-[haspopup]:scale-98 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-full border border-transparent bg-clip-padding type-button whitespace-nowrap transition-[color,background-color,border-color,box-shadow,translate,scale,opacity] duration-150 ease-out outline-none select-none motion-safe:active:not-aria-[haspopup]:translate-y-px motion-safe:active:not-aria-[haspopup]:scale-98 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -17,7 +17,7 @@ const buttonVariantClasses = cva(
         quiet:
           "text-muted-foreground hover:bg-secondary hover:text-foreground aria-expanded:bg-secondary",
         destructive:
-          "border-destructive/30 bg-card text-destructive hover:bg-destructive-muted focus-visible:border-destructive/40 focus-visible:ring-destructive/20",
+          "border-destructive/30 bg-card text-destructive hover:bg-destructive-muted",
         link: "text-link underline-offset-4 hover:underline motion-safe:active:not-aria-[haspopup]:scale-100",
         right: "bg-success-muted text-success hover:bg-success-muted/80",
         wrong: "bg-destructive-muted text-destructive hover:bg-destructive-muted/80",
@@ -26,7 +26,7 @@ const buttonVariantClasses = cva(
         remembered: "rounded-2xl border-success/25 bg-success-muted text-success hover:bg-success-muted/80",
         forgot: "rounded-2xl border-destructive/25 bg-destructive-muted text-destructive hover:bg-destructive-muted/80",
         day: "rounded-lg type-label text-muted-foreground tabular-nums hover:bg-secondary data-studied:bg-accent data-studied:not-data-selected:text-accent-foreground data-selected:border-primary data-selected:text-foreground data-selected:inset-ring data-selected:inset-ring-primary",
-        row: "w-full justify-start rounded-none text-left text-foreground whitespace-normal hover:bg-accent/60 focus-visible:border-transparent focus-visible:ring-inset motion-safe:active:not-aria-[haspopup]:scale-100",
+        row: "w-full justify-start rounded-none text-left text-foreground whitespace-normal hover:bg-accent/60 motion-safe:active:not-aria-[haspopup]:scale-100",
         key: "rounded-sm bg-key text-foreground shadow-key active:bg-accent motion-safe:active:not-aria-[haspopup]:scale-100",
         "key-number": "rounded-sm bg-key-number text-foreground shadow-key active:bg-accent motion-safe:active:not-aria-[haspopup]:scale-100",
         "key-modifier": "rounded-sm bg-key-modifier text-foreground shadow-key active:bg-accent motion-safe:active:not-aria-[haspopup]:scale-100",

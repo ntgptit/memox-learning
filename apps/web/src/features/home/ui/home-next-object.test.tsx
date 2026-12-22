@@ -81,7 +81,7 @@ describe('HomeNextObject', () => {
     })
     const { container, rerender } = renderWithIntl(<HomeNextObject next={reviewWithCard} interactive />)
     const card = container.querySelector('[data-slot="study-card"]')
-    expect(card).toHaveAttribute('data-size', 'stage')
+    expect(card).toHaveAttribute('data-size', 'laptop')
     expect(card).toHaveClass('motion-hero-preview')
     expect(card).not.toHaveAttribute('aria-hidden')
 
@@ -167,7 +167,7 @@ describe('HomeNextBlock carousel DOM order and peek reset with interactive deskt
     expect(obj).toHaveClass('xl:order-2')
     expect(txt).toHaveClass('xl:order-1')
     expect(obj.querySelector('.zoom-hero-desk')).toBeNull()
-    expect(obj.querySelector('[data-slot="study-card"]')).toHaveAttribute('data-size', 'stage')
+    expect(obj.querySelector('[data-slot="study-card"]')).toHaveAttribute('data-size', 'laptop')
     const buttons = within(active).getAllByRole('button')
     expect(buttons.at(-1)).toHaveAccessibleName('Việc sau')
     const meta = active.querySelector('[data-part="band/hero2/txt/meta"]')!

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { AdminOrgRow } from '../data/org-admin'
 
 import { OrganizationsScreen } from './organizations-screen'
@@ -30,8 +31,9 @@ beforeEach(() => {
 describe('OrganizationsScreen (SCR-A-ORGS)', () => {
   it('lists the organisations with owner, state and members, each opening its page (ST-A-ORGS-LOADED, -SUSPENDED, ACT-A-ORGS-OPEN)', async () => {
     rpc.listOrganizationsPage.mockResolvedValue({ rows: [org('a'), org('b', { status: 'suspended' }), org('c', { owners: [], hasActiveOwner: false })], total: 3 })
-    await renderWithRouter(<OrganizationsScreen onCreated={vi.fn()} />, '/admin/organizations')
+    const { container } = await renderWithRouter(<OrganizationsScreen onCreated={vi.fn()} />, '/admin/organizations')
     const table = await screen.findByRole('table', { name: 'Trung tâm' })
+    assertScreenContracts(container)
     expect(within(table).getByRole('link', { name: 'Trung tâm a' })).toHaveAttribute('href', '/admin/organizations/a')
     expect(within(table).getByText('Hiệu trưởng a')).toBeInTheDocument()
     expect(within(table).getByText('Đình chỉ')).toBeInTheDocument()
@@ -54,6 +56,7 @@ describe('OrganizationsScreen (SCR-A-ORGS)', () => {
     await renderWithRouter(<OrganizationsScreen onCreated={onCreated} />, '/admin/organizations')
     await userEvent.click(await screen.findByRole('button', { name: 'Tạo trung tâm' }))
     const dialog = screen.getByRole('dialog', { name: 'Tạo trung tâm' })
+    assertScreenContracts(dialog)
     await userEvent.click(within(dialog).getByRole('button', { name: 'Tạo' }))
     expect(within(dialog).getByText('Nhập tên trung tâm.')).toBeInTheDocument()
     expect(within(dialog).getByText('Nhập một địa chỉ e-mail.')).toBeInTheDocument()

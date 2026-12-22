@@ -14,6 +14,7 @@ export function ExamAudioTransport({
   playThrough,
   ended,
   controlSize,
+  playVariant = 'default',
   playing,
   ready,
   onRewind,
@@ -23,6 +24,7 @@ export function ExamAudioTransport({
   playThrough: boolean
   ended: boolean
   controlSize: 'icon' | 'icon-sm'
+  playVariant?: 'default' | 'secondary'
   playing: boolean
   ready: boolean
   onRewind: () => void
@@ -46,7 +48,7 @@ export function ExamAudioTransport({
     )
   }
   return (
-    <div className="flex shrink-0 items-center gap-0.5">
+    <div className={cn('flex shrink-0 items-center', controlSize === 'icon-sm' ? 'gap-0.5 pointer-coarse:gap-2' : 'gap-1')}>
       <Button
         variant="quiet"
         size={controlSize}
@@ -58,7 +60,7 @@ export function ExamAudioTransport({
         <RewindIcon aria-hidden="true" />
       </Button>
       <Button
-        variant="default"
+        variant={playVariant}
         size={controlSize}
         aria-label={playing ? t('exam.audio.pause') : t('exam.audio.play')}
         onClick={onToggle}
@@ -168,7 +170,7 @@ export function ExamAudioTrailing({
 }) {
   const t = useT()
   return (
-    <div className="flex shrink-0 items-center gap-0.5 text-muted-foreground">
+    <div className={cn('flex shrink-0 items-center text-muted-foreground', controlSize === 'icon-sm' ? 'gap-0.5 pointer-coarse:gap-2' : 'gap-1')}>
       {onRateChange !== undefined && rates !== undefined && rates.length > 0 ? (
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger

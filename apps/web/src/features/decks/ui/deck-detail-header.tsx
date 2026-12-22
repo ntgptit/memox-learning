@@ -8,11 +8,11 @@ import { useT } from '@/shared/hooks/use-t'
 import { glueLastWord } from '@/shared/lib/glue-last-word'
 import { cn } from '@/shared/lib/utils'
 import { deckCoverTransitionName, sharedObjectProps } from '@/shared/lib/view-transition'
-import { ActionGroup, AppLink, DeckCover } from '@/shared/ui'
+import { ActionGroup, AppLink, DeckCover, SectionSurface } from '@/shared/ui'
 
-import type { DeckNode } from '../domain/deck-list-model'
+import { isFolderNode, type DeckNode } from '../domain/deck-list-model'
 
-import { DECK_BENTO_TRAY, DeckStageFrame } from './deck-blocks'
+import { DeckStageFrame } from './deck-blocks'
 
 function BackLink({ backPath = '/decks' }: { backPath?: string }) {
   const t = useT()
@@ -125,9 +125,9 @@ export function DeckDetailHeader({ deck, meta, menu, onResume, backPath = '/deck
   const t = useT()
   const total = deck.stages.learned + deck.stages.late + deck.stages.early + deck.stages.fresh
   const percent = deck.learnedPercent
-  const holdsDecks = !deck.hasOwnCards && deck.children.length > 0
+  const holdsDecks = isFolderNode(deck)
   const tray = (
-    <div className={cn(DECK_BENTO_TRAY, 'flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between lg:gap-8')}>
+    <SectionSurface surface="tray" className="flex flex-col gap-5 p-5 md:p-6 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
       <div className="flex min-w-0 flex-1 flex-col gap-4">
         <dl data-part="dhead/stats" className="flex flex-wrap gap-x-8 gap-y-2 md:gap-x-10">
           <Stat part="dhead/stats/stat" value={deck.dueCount} label={t('deck.detail.statDue')} emphasis={deck.dueCount > 0} />
@@ -159,7 +159,7 @@ export function DeckDetailHeader({ deck, meta, menu, onResume, backPath = '/deck
         </ActionGroup>
         {menu}
       </div>
-    </div>
+    </SectionSurface>
   )
   return (
     <DeckStageFrame tray={tray}>
@@ -172,6 +172,7 @@ export function DeckDetailHeader({ deck, meta, menu, onResume, backPath = '/deck
         >
           <div data-part="dhead/cvw" className="w-48 shrink-0 md:w-72 lg:w-auto" {...sharedObjectProps(deckCoverTransitionName(deck.id), [backPath])}>
             <DeckCover
+              kind={holdsDecks ? 'folder' : 'deck'}
               pair={deck.pairLabel}
               illustration={{ key: deck.illustrationKey, seed: deck.id }}
               size="hero"

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { PracticeView, type PracticeViewProps } from './practice-view'
 
@@ -21,7 +22,12 @@ function setup(overrides: Partial<PracticeViewProps> = {}) {
     onCaseSensitive: vi.fn(),
     ...overrides,
   }
-  renderWithIntl(<PracticeView {...props} />)
+  const { container } = renderWithIntl(
+    <div className="flex flex-col gap-6">
+      <PracticeView {...props} />
+    </div>,
+  )
+  assertScreenContracts(container)
   return props
 }
 

@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useT } from '@/shared/hooks/use-t'
-import { ActionGroup, adminPageVariants } from '@/shared/ui'
+import { ActionGroup, AdminPageHeader, AdminPageShell, SectionSurface, sectionSurfaceClassName } from '@/shared/ui'
 
 import type { AdminCoinPlan } from '../domain/coin-plan'
 
@@ -26,21 +26,23 @@ function PlanCard({ plan, onEdit, onDelete }: { plan: AdminCoinPlan; onEdit: () 
   const { formatNumber } = useIntl()
   const duration = plan.durationDays === null ? t('admin.premium.lifetime') : t('admin.premium.days', { days: formatNumber(plan.durationDays) })
   return (
-    <li className="flex min-w-0 flex-col gap-4 rounded-3xl border border-border bg-surface-raised p-5 shadow-card-rest">
-      <div className="flex items-start justify-between gap-3">
-        <h2 className="text-balance type-heading text-foreground">{duration}</h2>
-        <Badge variant={plan.isActive ? 'secondary' : 'outline'}>{t(plan.isActive ? 'admin.premium.onSale' : 'admin.premium.offSale')}</Badge>
+    <li data-slot="section-surface" data-surface="raised" className={sectionSurfaceClassName({ className: 'flex h-full flex-col justify-between gap-4' })}>
+      <div className="flex min-w-0 flex-col gap-4">
+        <div className="flex items-start justify-between gap-3">
+          <h2 className="text-balance type-heading text-foreground">{duration}</h2>
+          <Badge variant={plan.isActive ? 'secondary' : 'outline'}>{t(plan.isActive ? 'admin.premium.onSale' : 'admin.premium.offSale')}</Badge>
+        </div>
+        <p className="flex flex-wrap items-baseline gap-x-2">
+          <span className="type-heading text-link tabular-nums">{formatNumber(plan.priceCoins)}</span>
+          <span className="type-body text-muted-foreground">{t('admin.premium.coin')}</span>
+        </p>
+        <p className="flex flex-col gap-0.5 type-meta text-muted-foreground tabular-nums">
+          <span>{plan.durationDays === null ? t('admin.premium.noExpiry') : t('admin.premium.perDay', { value: formatNumber(plan.priceCoins / plan.durationDays, { maximumFractionDigits: 1 }) })}</span>
+          <span>{t('admin.premium.purchases', { count: plan.purchaseCount })}</span>
+          <span className="break-words">{plan.name}</span>
+          <span className="break-all">{plan.code}</span>
+        </p>
       </div>
-      <p className="flex flex-wrap items-baseline gap-x-2">
-        <span className="type-heading text-link tabular-nums">{formatNumber(plan.priceCoins)}</span>
-        <span className="type-body text-muted-foreground">{t('admin.premium.coin')}</span>
-      </p>
-      <p className="flex flex-col gap-0.5 type-meta text-muted-foreground tabular-nums">
-        <span>{plan.durationDays === null ? t('admin.premium.noExpiry') : t('admin.premium.perDay', { value: formatNumber(plan.priceCoins / plan.durationDays, { maximumFractionDigits: 1 }) })}</span>
-        <span>{t('admin.premium.purchases', { count: plan.purchaseCount })}</span>
-        <span className="break-words">{plan.name}</span>
-        <span className="break-all">{plan.code}</span>
-      </p>
       <ActionGroup className="gap-2">
         <Button variant="outline" size="sm" aria-label={t('admin.premium.edit', { name: plan.name })} onClick={onEdit}>
           <PencilIcon data-icon="inline-start" aria-hidden="true" />
@@ -64,17 +66,17 @@ export function CoinPlansView({ status, plans, onRetry, onAdd, onEdit, onDelete,
   const purchases = plans.reduce((sum, plan) => sum + plan.purchaseCount, 0)
   const coins = plans.reduce((sum, plan) => sum + plan.purchaseCount * plan.priceCoins, 0)
   return (
-    <div className={adminPageVariants({ density: 'compact' })}>
-      <header data-part="ph" className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-balance type-title text-foreground max-md:sr-only">{t('admin.premium.title')}</h1>
-          <p className="max-w-2xl text-pretty type-meta text-muted-foreground">{t('admin.premium.description')}</p>
-        </div>
-        <Button onClick={onAdd}>
-          <PlusIcon data-icon="inline-start" aria-hidden="true" />
-          {t('admin.premium.add')}
-        </Button>
-      </header>
+    <AdminPageShell spacing="relaxed">
+      <AdminPageHeader
+        title={t('admin.premium.title')}
+        subtitle={t('admin.premium.description')}
+        actions={
+          <Button onClick={onAdd}>
+            <PlusIcon data-icon="inline-start" aria-hidden="true" />
+            {t('admin.premium.add')}
+          </Button>
+        }
+      />
       {status === 'loading' ? (
         <div role="status" aria-label={t('common.loading')} className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
           <Skeleton className="h-56" />
@@ -94,7 +96,9 @@ export function CoinPlansView({ status, plans, onRetry, onAdd, onEdit, onDelete,
           </AlertAction>
         </Alert>
       ) : plans.length === 0 ? (
-        <p className="rounded-3xl border border-dashed border-border px-5 py-10 text-center type-body text-muted-foreground">{t('admin.premium.empty')}</p>
+        <SectionSurface surface="outlined" className="border-dashed px-5 py-10 text-center">
+          <p className="type-body text-muted-foreground">{t('admin.premium.empty')}</p>
+        </SectionSurface>
       ) : (
         <>
           <dl className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-3">
@@ -109,7 +113,7 @@ export function CoinPlansView({ status, plans, onRetry, onAdd, onEdit, onDelete,
               </div>
             ))}
           </dl>
-          <ul aria-label={t('admin.premium.title')} className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
+          <ul aria-label={t('admin.premium.title')} className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2 xl:grid-cols-3">
             {plans.map((plan) => (
               <PlanCard key={plan.id} plan={plan} onEdit={() => onEdit(plan)} onDelete={() => onDelete(plan)} />
             ))}
@@ -117,6 +121,6 @@ export function CoinPlansView({ status, plans, onRetry, onAdd, onEdit, onDelete,
         </>
       )}
       {dialog}
-    </div>
+    </AdminPageShell>
   )
 }

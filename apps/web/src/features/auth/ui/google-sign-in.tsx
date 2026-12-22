@@ -11,7 +11,7 @@ export interface GoogleSignInProps {
 export function GoogleSignIn({ pending, onStart }: GoogleSignInProps) {
   const t = useT()
   return (
-    <div data-part="authbox/authr/authf/google" className="flex flex-col gap-4.5">
+    <div data-part="authbox/authr/authf/google" className="flex flex-col gap-5">
       <div className="flex items-center gap-3 text-muted-foreground type-meta">
         <Separator className="flex-1" />
         <span>{t('auth.google.divider')}</span>

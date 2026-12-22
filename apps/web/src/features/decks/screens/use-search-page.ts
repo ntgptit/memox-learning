@@ -41,7 +41,7 @@ export function useSearchPage({ query: initialQuery, deckId, scope, onQueryChang
     if (query.trim() === '') return { status: 'idle' }
     if (list.status === 'error' || read.status === 'error') return { status: 'error' }
     if (list.status !== 'ready' || read.status !== 'ready') return { status: 'loading' }
-    const deckMatches = searchDecks(deferred, list.data.decks, list.data.languages, where.deckIds)
+    const deckMatches = searchDecks(deferred, list.data.decks, list.data.languages, where.deckIds, new Set(list.data.deckIdsWithCards))
     return {
       status: 'ready',
       decks: deckMatches.decks,

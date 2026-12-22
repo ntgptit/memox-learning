@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { ManagedTemplate, TemplateFrame } from '../domain/exam-templates'
 
 import { GroupTemplatesScreen } from './group-templates-screen'
@@ -32,8 +33,9 @@ beforeEach(() => {
 
 describe('GroupTemplatesScreen (SCR-A-GROUP-TEMPLATES)', () => {
   it('shows the ranges, one row per group, and the first group open (ST-A-GROUP-TEMPLATES-READY, ACT-A-GROUP-TEMPLATES-SELECT)', async () => {
-    renderWithIntl(<GroupTemplatesScreen />)
+    const { container } = renderWithIntl(<GroupTemplatesScreen />)
     expect(await screen.findByText('6/6 câu, các dải liền nhau')).toBeInTheDocument()
+    assertScreenContracts(container)
     expect(screen.getByRole('button', { name: /Nhóm 5～6.*Chưa đề nào dùng/ })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Nhóm 1～4', level: 2 })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: /Nhóm 5～6/ }))
@@ -109,6 +111,7 @@ describe('GroupTemplatesScreen (SCR-A-GROUP-TEMPLATES)', () => {
     renderWithIntl(<GroupTemplatesScreen />)
     await userEvent.click(await screen.findByRole('button', { name: 'Sửa cấu trúc' }))
     const dialog = screen.getByRole('dialog', { name: 'Sửa cấu trúc template' })
+    assertScreenContracts(dialog)
     expect(within(dialog).getByText('Câu 5–6')).toBeInTheDocument()
     await userEvent.click(within(dialog).getByRole('button', { name: 'Đưa nhóm 2 lên' }))
     expect(within(dialog).getByLabelText('Nhãn nhóm 1')).toHaveValue('5～6')
@@ -134,6 +137,7 @@ describe('GroupTemplatesScreen (SCR-A-GROUP-TEMPLATES)', () => {
     renderWithIntl(<GroupTemplatesScreen />)
     await userEvent.click(await screen.findByRole('button', { name: 'Sửa cấu trúc' }))
     const dialog = screen.getByRole('dialog', { name: 'Sửa cấu trúc template' })
+    assertScreenContracts(dialog)
     expect(within(dialog).getByText('3 đề đang dùng nhóm này.')).toBeInTheDocument()
     await userEvent.clear(within(dialog).getByLabelText('Số câu nhóm 1'))
     await userEvent.type(within(dialog).getByLabelText('Số câu nhóm 1'), '3')
@@ -149,6 +153,7 @@ describe('GroupTemplatesScreen (SCR-A-GROUP-TEMPLATES)', () => {
     renderWithIntl(<GroupTemplatesScreen />)
     await userEvent.click(await screen.findByRole('button', { name: 'Sửa cấu trúc' }))
     const dialog = screen.getByRole('dialog', { name: 'Sửa cấu trúc template' })
+    assertScreenContracts(dialog)
     await userEvent.click(within(dialog).getByRole('button', { name: 'Bỏ nhóm 2' }))
     await userEvent.clear(within(dialog).getByLabelText('Số câu nhóm 1'))
     await userEvent.type(within(dialog).getByLabelText('Số câu nhóm 1'), '6')

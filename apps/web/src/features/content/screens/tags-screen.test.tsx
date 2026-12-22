@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { ContentTag } from '../data/content-admin'
 
 import { TagsScreen } from './tags-screen'
@@ -23,8 +24,9 @@ beforeEach(() => {
 describe('TagsScreen (SCR-A-CONTENT-TAGS)', () => {
   it('lists the tags with kind, slug and the archived chip (ST-A-CONTENT-TAGS-LOADED, -ARCHIVED)', async () => {
     rpc.listTagsPage.mockResolvedValue({ rows: [tag('a'), tag('b', { kind: 'exam', archived: true })], total: 2 })
-    await renderWithRouter(<TagsScreen />, '/admin/content/tags')
+    const { container } = await renderWithRouter(<TagsScreen />, '/admin/content/tags')
     const table = await screen.findByRole('table', { name: 'Thẻ phân loại' })
+    assertScreenContracts(container)
     expect(within(table).getByText('Chủ đề a')).toBeInTheDocument()
     expect(within(table).getByText('tag-a')).toBeInTheDocument()
     expect(within(table).getByText('Kỳ thi')).toBeInTheDocument()
@@ -45,6 +47,7 @@ describe('TagsScreen (SCR-A-CONTENT-TAGS)', () => {
     await renderWithRouter(<TagsScreen />, '/admin/content/tags')
     await userEvent.click(await screen.findByRole('button', { name: 'Thêm thẻ' }))
     const dialog = screen.getByRole('dialog', { name: 'Thẻ phân loại mới' })
+    assertScreenContracts(dialog)
     await userEvent.type(within(dialog).getByLabelText('Tên'), 'Du lịch biển')
     const slug = within(dialog).getByLabelText('Mã')
     expect(slug).toHaveValue('du-lich-bien')

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { AdminCoinPlan } from '../domain/coin-plan'
 
 import { CoinPlansScreen } from './coin-plans-screen'
@@ -31,7 +32,8 @@ beforeEach(() => {
 
 describe('CoinPlansScreen (SCR-A-COIN-PLANS)', () => {
   it('shows a card per plan with duration, price, purchases and sale state, and the totals (ST-A-COIN-PLANS-LOADED)', () => {
-    renderWithIntl(<CoinPlansScreen />)
+    const { container } = renderWithIntl(<CoinPlansScreen />)
+    assertScreenContracts(container)
     const list = screen.getByRole('list', { name: 'Gói Premium' })
     expect(within(list).getByText('Gói m')).not.toHaveClass('break-all')
     expect(within(list).getByText('p_m')).toBeInTheDocument()
@@ -47,6 +49,7 @@ describe('CoinPlansScreen (SCR-A-COIN-PLANS)', () => {
     renderWithIntl(<CoinPlansScreen />)
     await userEvent.click(screen.getByRole('button', { name: 'Thêm gói' }))
     const dialog = screen.getByRole('dialog', { name: 'Thêm gói Premium' })
+    assertScreenContracts(dialog)
     await userEvent.type(within(dialog).getByLabelText('Mã gói'), 'Gói Tết')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Thêm gói' }))
     expect(within(dialog).getByText('Mã chỉ gồm chữ thường, số và dấu gạch dưới (tối đa 40 ký tự).')).toBeInTheDocument()
@@ -82,6 +85,7 @@ describe('CoinPlansScreen (SCR-A-COIN-PLANS)', () => {
     expect(screen.queryByRole('button', { name: 'Xoá gói Gói m' })).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: 'Xoá gói Tạo nhầm' }))
     const dialog = screen.getByRole('alertdialog', { name: 'Xoá gói Premium này?' })
+    assertScreenContracts(dialog)
     expect(within(dialog).getByText(/Gói “Tạo nhầm” chưa có lượt mua/)).toBeInTheDocument()
     await userEvent.click(within(dialog).getByRole('button', { name: 'Huỷ' }))
     expect(rpc.deleteCoinPlan).not.toHaveBeenCalled()

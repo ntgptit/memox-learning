@@ -5,6 +5,7 @@ export interface HomeStudyingDeck {
   termLang: string
   illustrationKey: number | null
   cardCount: number
+  isFolder?: boolean
   progressPercent: number
   learnedPercent: number
   inProgressPercent: number
