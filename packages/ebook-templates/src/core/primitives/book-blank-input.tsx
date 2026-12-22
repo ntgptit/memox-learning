@@ -14,10 +14,12 @@ export interface BookBlankInputProps {
   minChars?: number
   sizePreset?: ExerciseFillBlankSize
   useEmUnits?: boolean
+  inlineLineMode?: boolean
   describedBy?: string
 }
 
 const PRESET_EM: Readonly<Record<Exclude<ExerciseFillBlankSize, 'line'>, number>> = {
+  xs: 4,
   s: 6.5,
   m: 9.5,
   l: 14,
@@ -34,10 +36,11 @@ export function BookBlankInput({
   minChars,
   sizePreset,
   useEmUnits = false,
+  inlineLineMode = false,
   describedBy,
 }: BookBlankInputProps): ReactNode {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
-  const isLineTextarea = sizePreset === 'line'
+  const isLineTextarea = sizePreset === 'line' && !inlineLineMode
 
   useLayoutEffect(() => {
     if (!isLineTextarea) return
@@ -73,7 +76,7 @@ export function BookBlankInput({
   let widthStyle: { width: string } | undefined
   if (!fullWidth) {
     if (useEmUnits) {
-      const baseEm = PRESET_EM[sizePreset ?? 'm']
+      const baseEm = sizePreset === 'line' ? 12 : PRESET_EM[sizePreset ?? 'm']
       const contentEm = value.length > 0 ? Math.min(36, Math.ceil(value.length * 1.1) + 1.5) : 0
       widthStyle = { width: `${String(Math.max(baseEm, contentEm))}em` }
     } else {
@@ -100,7 +103,7 @@ export function BookBlankInput({
       spellCheck={false}
       style={widthStyle}
       className={`eb-blank-input inline-block h-7 rounded-none border-0 border-b-[1.5px] bg-transparent px-1 py-0 text-base leading-normal align-baseline outline-none disabled:cursor-default disabled:opacity-85 ${
-        fullWidth ? 'w-full min-w-20' : 'min-w-[6ch] max-w-full'
+        fullWidth ? 'w-full min-w-20' : sizePreset === 'xs' ? 'min-w-[3.5em] max-w-full' : 'min-w-[6ch] max-w-full'
       }`}
     />
   )

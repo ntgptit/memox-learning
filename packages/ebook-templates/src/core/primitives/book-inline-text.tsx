@@ -28,9 +28,14 @@ function renderGrammarSafeText(text: string, keyPrefix: string): ReactNode {
   )
 }
 
-function renderBlankNode(node: Extract<InlineNode, { kind: 'blank' }>, key: string): ReactNode {
+function renderBlankNode(node: Extract<InlineNode, { kind: 'blank' }>, key: string, bare = false): ReactNode {
   return (
-    <span key={key} data-inline-blank={node.label ?? ''} className="eb-inline-blank">
+    <span
+      key={key}
+      data-inline-blank={node.label ?? ''}
+      data-inline-blank-bare={bare ? 'true' : undefined}
+      className="eb-inline-blank"
+    >
       {node.label ?? '\u00A0'}
     </span>
   )
@@ -116,7 +121,7 @@ function renderNodes(nodes: readonly InlineNode[], prefix: string): ReactNode[] 
           const closeText = closeMatch[1] ?? ''
           out.push(
             <span key={`${key}-blank-wrap`} data-inline-blank-wrap="" className="inline-flex items-baseline whitespace-nowrap">
-              {renderBlankNode(node, key)}
+              {renderBlankNode(node, key, true)}
               {closeText}
             </span>,
           )
@@ -125,7 +130,7 @@ function renderNodes(nodes: readonly InlineNode[], prefix: string): ReactNode[] 
           idx += 2
           continue
         }
-        out.push(renderBlankNode(node, key))
+        out.push(renderBlankNode(node, key, true))
         break
       }
     }

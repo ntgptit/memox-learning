@@ -91,6 +91,24 @@ export function renderContextSegments(segments: FillSegments): ReactNode {
   })
 }
 
+export function splitSegmentsByNewline(segments: FillSegments): FillSegments[] {
+  const hasNewline = segments.some((seg) => seg.kind === 'text' && seg.text.includes('\n'))
+  if (!hasNewline) return [segments]
+  const out: ExerciseFillSegment[][] = [[]]
+  for (const seg of segments) {
+    if (seg.kind !== 'text' || !seg.text.includes('\n')) {
+      out[out.length - 1]!.push(seg)
+      continue
+    }
+    const parts = seg.text.split('\n')
+    parts.forEach((part, idx) => {
+      if (idx > 0) out.push([])
+      if (part.length > 0) out[out.length - 1]!.push({ kind: 'text', text: part })
+    })
+  }
+  return out.filter((line) => line.length > 0)
+}
+
 export interface InlineFlowRenderResult {
   content: ReactNode
   statusNodes: ReactNode[]
@@ -109,6 +127,7 @@ export function renderInlineFlowSegments({
   host,
   lockedOf,
   describedBy,
+  inlineLineBlanks = false,
 }: {
   segments: FillSegments
   blockPrompt: string | undefined
@@ -121,6 +140,7 @@ export function renderInlineFlowSegments({
   host: EbookRuntimeHost
   lockedOf: (itemId: string) => boolean
   describedBy?: string
+  inlineLineBlanks?: boolean
 }): InlineFlowRenderResult {
   const answerSegmentCount = segments.filter((segment) => segment.kind !== 'text' && segment.given !== true).length
   let answerOrdinal = 0
@@ -265,7 +285,8 @@ export function renderInlineFlowSegments({
     const val = answer?.kind === 'text' ? answer.value : ''
     const st = statusOf(segment.blankId)
     const blankSize = segment.size ?? 'm'
-    if (blankSize === 'line') hasLineBlank = true
+    const useFlexLine = blankSize === 'line' && !inlineLineBlanks
+    if (useFlexLine) hasLineBlank = true
 
     if (st && st !== 'unavailable_media') {
       statusNodes.push(
@@ -284,11 +305,11 @@ export function renderInlineFlowSegments({
       <span
         key={segment.blankId}
         data-grade-status={st}
-        data-has-line={blankSize === 'line' ? 'true' : undefined}
+        data-has-line={useFlexLine ? 'true' : undefined}
         className="eb-f-glue"
       >
         {labelNode}
-        <span className="eb-f-slot" data-size={blankSize} style={blankSize === 'line' ? undefined : slotStyle}>
+        <span className="eb-f-slot" data-size={useFlexLine ? 'line' : blankSize} style={useFlexLine ? undefined : slotStyle}>
           <BookBlankInput
             value={val}
             ariaLabel={ariaLabel}
@@ -296,6 +317,7 @@ export function renderInlineFlowSegments({
             status={st}
             sizePreset={blankSize}
             useEmUnits
+            inlineLineMode={inlineLineBlanks}
             disabled={lockedOf(segment.blankId)}
             onChange={(nextVal) => host.onAnswerChange(refOf(segment.blankId), { kind: 'text', value: nextVal })}
           />
@@ -523,6 +545,7 @@ export function renderFillLines({
             trimmedLine.startsWith('〈') &&
             trimmedLine.endsWith('〉')
           const isPassageBullet = isPassageBox && !hasSpeaker && !isPassageHeading && /^\s*•\s/.test(lineText)
+          const lineBlankCount = line.segments.filter((s) => s.kind !== 'text').length
           const rendered = isContext
             ? { content: renderContextSegments(line.segments), statusNodes: [] as ReactNode[], hasLineBlank: false }
             : renderInlineFlowSegments({
@@ -537,6 +560,7 @@ export function renderFillLines({
                 host,
                 lockedOf,
                 describedBy,
+                inlineLineBlanks: isPassageBox || lineBlankCount >= 2,
               })
           return (
             <div key={line.lineId} className="contents">

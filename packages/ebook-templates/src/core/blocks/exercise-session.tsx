@@ -162,19 +162,30 @@ export function renderItemMedia(
           data-media-size="large"
           data-media-slot={media.assetId}
           style={aspectStyle}
-          className="eb-image-placeholder flex min-h-24 w-40 shrink-0 items-center justify-center rounded-lg border border-dashed border-border p-3 text-center text-xs"
+          className="eb-image-placeholder flex min-h-24 w-40 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-dashed border-border p-3 text-center text-xs"
         >
-          {renderInlineEmphasis(rawAlt)}
+          <span className="line-clamp-4">{renderInlineEmphasis(rawAlt)}</span>
         </div>
       )
     }
-    if (src) return <img src={src} alt={resolvedAlt} data-media-slot={media.assetId} className="size-8 shrink-0 rounded object-cover" />
+    if (src) {
+      return (
+        <img
+          src={src}
+          alt={resolvedAlt}
+          data-media-size="default"
+          data-media-slot={media.assetId}
+          className="size-8 shrink-0 rounded object-cover"
+        />
+      )
+    }
     if (media.alt || meta?.alt) {
       return (
         <div
           role="img"
           aria-label={resolvedAlt}
           lang={useMetaAlt ? host.translationLang : undefined}
+          data-media-size="default"
           data-media-slot={media.assetId}
           style={aspectStyle}
           className="eb-image-placeholder flex min-h-20 w-28 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-dashed border-border p-2 text-center text-xs sm:w-32"

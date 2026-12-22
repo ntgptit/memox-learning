@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 16 | 1 | 3 | 7 | 4 | 31 |
+| Lỗi kỹ thuật | 16 | 1 | 3 | 8 | 4 | 32 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 0 | 2 |
-| **Tổng** | **18** | **1** | **3** | **7** | **4** | **33** |
+| **Tổng** | **18** | **1** | **3** | **8** | **4** | **34** |
 
 Chưa sửa (`OPEN`): **1**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **33/33** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **34/34** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -49,6 +49,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off) | Số chữ 원고지 không khớp tờ giấy, dấu nháy sai chỗ ở mép dòng | data-integrity | major | FIXED | agent |
 | [2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility) | CSS chung của Core đặt content-visibility: auto lên mọi sách gây paint containment cắt tràn | ui-regression | major | FIXED | review |
 | [2026-12-23-ebook-core-cue-table-cell-lines-row-key](#2026-12-23-ebook-core-cue-table-cell-lines-row-key) | cue-table có ô dùng lines nhưng không có cellId vẫn bị đòi khoá line:<row.lineId> | data-integrity | major | FIXED | review |
+| [2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip) | Đoạn văn nhiều ô trống bị ép flex ngắt dòng, mất xuống dòng \n trong segments, bóng cuộn bảng bị che và khung ảnh thiếu bị tràn chữ | ui-regression | major | FIXED | review |
 | [2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading) | exercise-session đọc sai số câu theo chỉ số ô trống, còn lựa chọn trong câu (FillChoiceSegment) thiếu viền đỏ/xanh sau khi chấm | a11y | major | FIXED | review |
 | [2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics](#2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics) | Core bảng dùng chỉ số mảng bỏ qua rowSpan làm sai thẻ th, còn chân bài dùng disabled và selector :first-child gây mất focus và tô nhầm nút | ui-regression | major | FIXED | review |
 | [2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale) | Stylesheet KGIU dùng font-size rem cố định không nhân --eb-font-scale khiến nút cỡ chữ trình đọc không có tác dụng | ui-regression | major | FIXED | review |
@@ -95,7 +96,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `access-control-gap` | 0 | — |
 | `environment-assumption` | 2 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug) |
 | `evidence-misleading` | 0 | — |
-| `unmeasured-assumption` | 2 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width) |
+| `unmeasured-assumption` | 3 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width), [2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip) |
 | `requirement-misread` | 0 | — |
 | `visual-hierarchy-gap` | 2 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) |
 | `implicit-state-clobbered` | 1 | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) |
@@ -193,6 +194,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `guard`: Guard trong architecture-guard.test.ts chặn content-visibility và contain: paint|strict|content trong mọi tệp src/core/styles/*.css, buộc volume tự bật dưới [data-book=<templateKey>]. ([2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility))
 - [ ] `test`: Test trong `kgiu-ui4-blockers.test.tsx` kiểm nhánh `given` không có `whitespace-nowrap`, `.eb-f-glue` dính đuôi không khoảng trắng, và `size: line` vẽ `<textarea>`. ([2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width))
 - [ ] `guard`: Bổ sung đo tràn chữ `input`/`textarea` (`scrollWidth > clientWidth`) và vùng chạm ≥ 44 px vào `tools/ebook-pipeline/audit-lab.mjs`. ([2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width))
+- [ ] `test`: Unit test trong `kgiu-ui4-blockers.test.tsx` kiểm `xs` blank, `passage-box` không bật flex, tách dòng ` ` ở `segments`, `columns-2`/`columns-3` và `{{blank}}` trần vs ngoặc. ([2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip))
+- [ ] `guard`: 5 phép đo `UI6-A1..A5` trong `tools/ebook-pipeline/audit-lab.mjs` chạy trên cả 8 chương. ([2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip))
 - [ ] `test`: Test trong `kgiu-ui4-blockers.test.tsx` xác minh `<th scope=rowgroup|row>` sau `rowSpan` với `headerColumns: 2`, `aria-disabled`, `data-action` và `role="status"`. ([2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics](#2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics))
 - [ ] `guard`: Kiểm tự động trong `audit-lab.mjs` đặt `--eb-font-scale: 1.3` và báo lỗi nếu tỷ lệ đoạn chữ co giãn dưới ngưỡng. ([2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale))
 
@@ -1275,6 +1278,44 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `guard`: Bổ sung đo tràn chữ `input`/`textarea` (`scrollWidth > clientWidth`) và vùng chạm ≥ 44 px vào `tools/ebook-pipeline/audit-lab.mjs`. (`tools/ebook-pipeline/audit-lab.mjs`)
 - **File liên quan:** `packages/ebook-templates/src/core/schema/blocks.ts`, `packages/ebook-templates/src/core/blocks/exercise-fill-segments.tsx`, `packages/ebook-templates/src/core/primitives/book-blank-input.tsx`, `packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx`
 - **Thẻ:** `ebook`, `core`, `exercise-fill`, `hangul`, `mobile-overflow`
+
+<a id="2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip"></a>
+### 2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip — Đoạn văn nhiều ô trống bị ép flex ngắt dòng, mất xuống dòng \n trong segments, bóng cuộn bảng bị che và khung ảnh thiếu bị tràn chữ
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `unmeasured-assumption`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Sau khi Lead soát UI-5 (UI-6 A2, A3, A4, A5): (1) đoạn văn `passage-box` CC tr. 239 và đoạn nhiều ô trống bật `display: flex` khi có ô `size: "line"`, làm ngắt dòng và tạo hở quanh ô trống; (2) `\n` trong `segments` ở CC tr. 254 bị gộp thành một dòng thay vì hai dòng có gạch chân thẳng mép phải; (3) bóng cuộn của `.eb-cue-table-scroll` vẽ bằng `background-image` trên container bị che kín bởi `table` nền đục nên bảng số 360 px không có dấu hiệu cuộn; (4) khung `.eb-image-placeholder` trong `content-blocks.tsx` và `exercise-session.tsx` thiếu `overflow-hidden` khiến `alt` dài ở SC tr. 329 tràn 46 px đè sang tranh kế.
+- **Nguyên nhân trực tiếp:**
+  (1) `exercise-fill-segments.tsx` luôn bật `data-fill="line"` (flex) bất kể đoạn có nhiều ô hay nằm trong `passage-box`; (2) `exercise-fill.tsx` chỉ giữ `\n` khi có `surface` thay vì tách dòng cho mọi `segments` chứa `\n`; (3) `book-cue-table.tsx` dựa vào `background-image` phía sau `table` thay vì lớp phủ trên bề mặt khi `scrollWidth > clientWidth`; (4) `KgiuImagePlaceholder` đã thêm `overflow-hidden` ở UI-5 nhưng bỏ sót các `.eb-image-placeholder` của Core trong `content-blocks.tsx` và `exercise-session.tsx`.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Khi làm K16 và E5 ở UI-5, chỉ sửa ở nhánh kit (`KgiuImagePlaceholder`, `.kgiu-passage-box`) mà không kiểm các nhánh vẽ gốc trong Core (`content-blocks.tsx`, `exercise-fill-segments.tsx`, `book-cue-table.tsx`).
+  2. Phép đo D4 ở `audit-lab.mjs` chỉ kiểm `getComputedStyle(wrap).backgroundImage !== 'none'`, không kiểm xem `table` đục bên trong có che mất bóng hay không.
+  3. Không có phép đo tự động cho `display: flex` trong `passage-box`, tách dòng ` ` ở `segments`, và tràn chữ `scrollHeight > clientHeight` ở mọi `[role=img][data-media-slot]`.
+- **Nguyên nhân gốc:**
+  Sửa lỗi giao diện cục bộ theo từng chỗ thấy trên 3 chương thử đầu tiên mà chưa tổng quát hoá thành quy tắc Core và chưa có phép đo DOM kiểm đúng điều người học nhìn thấy trên cả 8 chương.
+- **Cách sửa:**
+  (1) Trong `book-blank-input.tsx` và `exercise-fill-segments.tsx`, thêm `inlineLineMode` để ô `size: "line"` trong `passage-box` và đoạn nhiều ô luôn chảy liền trong dòng (không bật flex); (2) tách `item.segments` theo `\n` bằng `splitSegmentsByNewline` trong `exercise-fill.tsx` để mỗi dòng con tự giữ `data-fill="line"` thẳng mép phải; (3) bọc bảng cuộn trong `ScrollableTableBox` (`book-cue-table.tsx`) đặt `data-scroll-right`/`data-scroll-left` vẽ lớp phủ bóng trên bề mặt bảng; (4) thêm `overflow-hidden` và `line-clamp` cho toàn bộ `.eb-image-placeholder` trong `content-blocks.tsx` và `exercise-session.tsx`.
+- **Phát hiện thế nào:**
+  Lead mở ảnh ghép trên cả 8 chương ở 1440 px và 360 px (`tmp/ui5v/p6.jpg`, `p14.jpg`, `p15.jpg`, `m1.jpg`).
+- **Vì sao lọt qua các kiểm tra:**
+  `audit-lab.mjs` UI-5 chỉ chạy đầy đủ trên 3 chương cũ và phép đo D4 không phát hiện bảng đục che bóng cuộn.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Mọi `exercise-fill` có ` ` tách dòng sạch, `passage-box` chảy chữ tự nhiên, bảng cuộn ngang có bóng mép rõ trên mọi nền ô, và khung giữ chỗ ảnh không tràn chữ; `core-regression-baseline.test.tsx` của Tập 1–6 và TOPIK II không đổi.
+  - Đã kiểm: Chạy unit test mới trong `kgiu-ui4-blockers.test.tsx`, `core-regression-baseline.test.tsx` và 5 phép đo UI-6 A1–A5 trong `audit-lab.mjs` (đều đỏ trên `095c592` và đạt 0 lỗi sau sửa). (`packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "eb-image-placeholder|data-fill=\"line\"|eb-cue-table-scroll" packages/ebook-templates/src`
+  - `fixed` packages/ebook-templates/src/core/blocks/content-blocks.tsx:1063: Bổ sung `overflow-hidden` và `line-clamp` cho tất cả 4 nhánh `.eb-image-placeholder`.
+  - `fixed` packages/ebook-templates/src/core/blocks/exercise-session.tsx:165: Bổ sung `overflow-hidden` và `line-clamp-4` cho cả `large` lẫn `default`.
+  - `fixed` packages/ebook-templates/src/core/blocks/exercise-fill-segments.tsx:266: Tắt flex `data-fill=line` khi `inlineLineBlanks` (trong `passage-box` hoặc dòng >= 2 ô).
+  - `fixed` packages/ebook-templates/src/core/primitives/book-cue-table.tsx:16: Thêm `ScrollableTableBox` với `ResizeObserver` phát `data-scroll-right`/`data-scroll-left`.
+- **Phòng ngừa:**
+  - `test`: Unit test trong `kgiu-ui4-blockers.test.tsx` kiểm `xs` blank, `passage-box` không bật flex, tách dòng ` ` ở `segments`, `columns-2`/`columns-3` và `{{blank}}` trần vs ngoặc. (`packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx`)
+  - `guard`: 5 phép đo `UI6-A1..A5` trong `tools/ebook-pipeline/audit-lab.mjs` chạy trên cả 8 chương. (`tools/ebook-pipeline/audit-lab.mjs`)
+- **File liên quan:** `packages/ebook-templates/src/core/schema/blocks.ts`, `packages/ebook-templates/src/core/primitives/book-blank-input.tsx`, `packages/ebook-templates/src/core/primitives/book-inline-text.tsx`, `packages/ebook-templates/src/core/primitives/book-cue-table.tsx`, `packages/ebook-templates/src/core/blocks/exercise-fill-segments.tsx`, `packages/ebook-templates/src/core/blocks/exercise-fill.tsx`, `packages/ebook-templates/src/core/blocks/exercise-session.tsx`, `packages/ebook-templates/src/core/blocks/content-blocks.tsx`, `packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx`
+- **Thẻ:** `ebook`, `core`, `layout`, `cue-table`, `exercise-fill`
 
 <a id="2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading"></a>
 ### 2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading — exercise-session đọc sai số câu theo chỉ số ô trống, còn lựa chọn trong câu (FillChoiceSegment) thiếu viền đỏ/xanh sau khi chấm

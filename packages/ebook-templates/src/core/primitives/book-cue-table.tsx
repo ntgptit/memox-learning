@@ -1,7 +1,58 @@
-import type { ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { renderInlineEmphasis, stripInlineEmphasis } from './book-inline-text.tsx'
 import { BookTableColumnGroupRow, type BookTableColumnGroup } from './book-table-groups.tsx'
+
+function ScrollableTableBox({
+  ariaLabel,
+  children,
+}: {
+  ariaLabel: string
+  children: ReactNode
+}): ReactNode {
+  const scrollRef = useRef<HTMLDivElement | null>(null)
+  const [cue, setCue] = useState<{ left: boolean; right: boolean }>({ left: false, right: false })
+
+  const measure = useCallback(() => {
+    const el = scrollRef.current
+    if (!el) return
+    const overflow = el.scrollWidth - el.clientWidth
+    const left = el.scrollLeft > 2
+    const right = overflow > 2 && el.scrollLeft < overflow - 2
+    setCue((prev) => (prev.left === left && prev.right === right ? prev : { left, right }))
+  }, [])
+
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    const table = el.querySelector('table')
+    if (table) ro.observe(table)
+    return () => ro.disconnect()
+  }, [measure])
+
+  return (
+    <div
+      data-scroll-left={cue.left ? 'true' : undefined}
+      data-scroll-right={cue.right ? 'true' : undefined}
+      className="eb-cue-table-scroll-wrap relative"
+    >
+      <div
+        ref={scrollRef}
+        tabIndex={0}
+        role="region"
+        aria-label={ariaLabel}
+        onScroll={measure}
+        className="eb-cue-table-scroll overflow-x-auto rounded-xl border border-border"
+      >
+        {children}
+      </div>
+    </div>
+  )
+}
 
 export interface CueTableHeaderCellView {
   content: ReactNode
@@ -154,15 +205,28 @@ export function DefaultCueTable({
     : detectRepeatingColumnGroups(headers, columnGroups, hasExplicitSpans)
 
   const realCols = computeRealColumns(rows, headers.length, firstCellSpans, secondCellSpans, cellMeta)
+  const rowHasMergedSubgroupBelow: boolean[] = rows.map((_, rIdx) => {
+    if (rIdx >= rows.length - 1) return false
+    const rowMeta = cellMeta?.[rIdx]
+    const nextMeta = cellMeta?.[rIdx + 1]
+    const span1 = secondCellSpans?.[rIdx] ?? 1
+    if (span1 > 1) return true
+    if (rowMeta?.some((m, cIdx) => {
+      const col = realCols[rIdx]?.[cIdx] ?? cIdx
+      return col >= 1 && (m.rowSpan ?? 1) > 1
+    })) {
+      return true
+    }
+    const nextCols = realCols[rIdx + 1] ?? []
+    const col1CoveredByEarlierRow = headerColCount >= 2 && !nextCols.includes(1)
+    if (col1CoveredByEarlierRow) return true
+    void nextMeta
+    return false
+  })
 
   const renderDesktopTable = (wrapperClassName: string) => (
     <div className={wrapperClassName}>
-      <div
-        tabIndex={0}
-        role="region"
-        aria-label={stripInlineEmphasis(label)}
-        className="eb-cue-table-scroll overflow-x-auto rounded-xl border border-border"
-      >
+      <ScrollableTableBox ariaLabel={stripInlineEmphasis(label)}>
         <table
           data-sticky-first-col={repeatingPlan === null && !hasExplicitSpans ? 'true' : undefined}
           data-has-col-groups={columnGroups && columnGroups.length > 0 ? 'true' : undefined}
@@ -214,7 +278,7 @@ export function DefaultCueTable({
               const span1 = secondCellSpans?.[rowIdx] ?? 1
               const rowMeta = cellMeta?.[rowIdx]
               return (
-                <tr key={rowIdx} className="border-b border-border last:border-b-0">
+                <tr key={rowIdx} data-group-mid={rowHasMergedSubgroupBelow[rowIdx] ? 'true' : undefined} className="border-b border-border last:border-b-0">
                   {cells.map((cell, cellIdx) => {
                     if (cellIdx === 0 && span0 === 0) return null
                     if (cellIdx === 1 && span1 === 0) return null
@@ -262,13 +326,13 @@ export function DefaultCueTable({
             })}
           </tbody>
         </table>
-      </div>
+      </ScrollableTableBox>
     </div>
   )
 
   return (
     <div data-appearance={appearance} className="flex flex-col gap-1.5">
-      {audioCue && !caption && !badge ? <div className="flex justify-end">{audioCue}</div> : null}
+      {audioCue && !caption && !badge ? <div className="eb-table-audio flex justify-end">{audioCue}</div> : null}
       {repeatingPlan !== null ? (
         <>
           {renderDesktopTable('hidden sm:block')}

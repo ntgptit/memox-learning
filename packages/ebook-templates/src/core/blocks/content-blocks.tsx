@@ -123,14 +123,14 @@ function renderCueTableCell(host: EbookRuntimeHost, blockId: string, cell: Ebook
         imgSrc ? (
           <img src={imgSrc} alt={imgAlt} className="max-h-24 w-auto self-start rounded object-contain" />
         ) : (
-          <div role="img" aria-label={imgAlt} className="eb-image-placeholder rounded border border-dashed border-border px-2 py-1 text-xs">
-            {renderInlineEmphasis(cell.alt ?? '')}
+          <div role="img" aria-label={imgAlt} className="eb-image-placeholder overflow-hidden rounded border border-dashed border-border px-2 py-1 text-xs">
+            <span className="line-clamp-3">{renderInlineEmphasis(cell.alt ?? '')}</span>
           </div>
         )
       ) : null}
       {mainLine}
       {cell.lines && cell.lines.length > 0 ? (
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1.5">
           {cell.lines.map((line) => {
             const lineImg = line.assetId ? host.resolveMediaUrl(line.assetId) : null
             const lineMeta = line.assetId ? host.resolveMediaMeta?.(line.assetId) : undefined
@@ -142,8 +142,13 @@ function renderCueTableCell(host: EbookRuntimeHost, blockId: string, cell: Ebook
                 ? { aspectRatio: `${String(lineMeta.width)} / ${String(lineMeta.height)}` }
                 : undefined
             const lineTr = resolveTranslation(host, translationKey.line(line.lineId), line.text)
+            const bulletMatch = line.text ? /^\s*(•)\s+(.*)$/.exec(line.text) : null
+            const numMatch = !bulletMatch && line.text ? /^\s*(\(\d+\))\s+(.*)$/.exec(line.text) : null
+            const leadMarker = bulletMatch?.[1] ?? numMatch?.[1]
+            const bodyText = bulletMatch?.[2] ?? numMatch?.[2] ?? line.text
+            const lineKind = bulletMatch ? 'bullet' : numMatch ? 'numbered' : undefined
             return (
-              <div key={line.lineId} className="flex flex-col gap-0.5">
+              <div key={line.lineId} data-cell-line-kind={lineKind} className="flex flex-col gap-0.5">
                 {line.assetId ? (
                   lineImg ? (
                     <img src={lineImg} alt={lineAlt} data-media-slot={line.assetId} className="max-h-24 w-auto self-start rounded object-contain" />
@@ -154,18 +159,34 @@ function renderCueTableCell(host: EbookRuntimeHost, blockId: string, cell: Ebook
                       lang={useMetaAlt ? host.translationLang : undefined}
                       data-media-slot={line.assetId}
                       style={lineAspect}
-                      className="eb-image-placeholder flex items-center justify-center rounded border border-dashed border-border px-2 py-1 text-xs"
+                      className="eb-image-placeholder flex items-center justify-center overflow-hidden rounded border border-dashed border-border px-2 py-1 text-xs"
                     >
-                      {renderInlineEmphasis(rawLineAlt)}
+                      <span className="line-clamp-3">{renderInlineEmphasis(rawLineAlt)}</span>
                     </div>
                   )
                 ) : null}
-                {line.text ? <p className="text-pretty">{renderInlineEmphasis(line.text)}</p> : null}
-                {lineTr ? (
-                  <p lang={host.translationLang} className="eb-muted-ink text-pretty text-xs font-normal">
-                    {renderInlineEmphasis(lineTr)}
-                  </p>
-                ) : null}
+                {leadMarker ? (
+                  <div className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-1.5">
+                    <span className="eb-cell-line-marker shrink-0">{leadMarker}</span>
+                    <div className="flex min-w-0 flex-col gap-0.5">
+                      {bodyText ? <p className="text-pretty">{renderInlineEmphasis(bodyText)}</p> : null}
+                      {lineTr ? (
+                        <p lang={host.translationLang} className="eb-muted-ink text-pretty text-xs font-normal">
+                          {renderInlineEmphasis(lineTr)}
+                        </p>
+                      ) : null}
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    {line.text ? <p className="text-pretty">{renderInlineEmphasis(line.text)}</p> : null}
+                    {lineTr ? (
+                      <p lang={host.translationLang} className="eb-muted-ink text-pretty text-xs font-normal">
+                        {renderInlineEmphasis(lineTr)}
+                      </p>
+                    ) : null}
+                  </>
+                )}
               </div>
             )
           })}
@@ -1060,9 +1081,9 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
                           lang={useMetaAlt ? host.translationLang : undefined}
                           data-media-slot={scene.assetId}
                           style={aspectStyle}
-                          className="eb-image-placeholder flex min-h-24 w-full shrink-0 items-center justify-center rounded-xl border border-dashed border-border p-3 text-center text-xs sm:w-44"
+                          className="eb-image-placeholder flex min-h-24 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-border p-3 text-center text-xs sm:w-44"
                         >
-                          {renderInlineEmphasis(rawAlt)}
+                          <span className="line-clamp-4">{renderInlineEmphasis(rawAlt)}</span>
                         </div>
                       )
                     ) : null}
@@ -1343,9 +1364,9 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
                       lang={useMetaAlt ? host.translationLang : undefined}
                       data-media-slot={scene.assetId}
                       style={aspectStyle}
-                      className="eb-image-placeholder flex min-h-24 w-full shrink-0 items-center justify-center rounded-xl border border-dashed border-border p-3 text-center text-xs sm:w-44"
+                      className="eb-image-placeholder flex min-h-24 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-border p-3 text-center text-xs sm:w-44"
                     >
-                      {renderInlineEmphasis(rawAlt)}
+                      <span className="line-clamp-4">{renderInlineEmphasis(rawAlt)}</span>
                     </div>
                   )
                 ) : null}
@@ -1562,6 +1583,11 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
       const isNumbers = block.appearance === 'numbers'
       return (
         <div data-appearance={block.appearance} className="flex flex-col gap-3">
+          {diagramCaption && isOverlay ? (
+            <p data-diagram-caption="top" className="eb-diagram-caption-top text-center text-pretty text-base font-bold">
+              {renderInlineEmphasis(diagramCaption)}
+            </p>
+          ) : null}
           <capabilities.LabeledDiagramOverlay
             src={diagramSrc}
             alt={tr(translationKey.alt(block.blockId)) ?? block.payload.alt}
@@ -1599,7 +1625,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
                 })
               : null}
           </capabilities.LabeledDiagramOverlay>
-          {diagramCaption ? (
+          {diagramCaption && !isOverlay ? (
             <p data-diagram-caption="" className="eb-muted-ink text-center text-pretty text-sm font-medium">
               {renderInlineEmphasis(diagramCaption)}
             </p>

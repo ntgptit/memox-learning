@@ -1149,4 +1149,154 @@ describe('UI-4 blockers (UO-1..UO-4, UO-8, UO-33, K2..K5, Q3, Q4)', () => {
     expect(k16C.querySelector('[data-block="pb-bul"] [data-passage-heading="true"]')?.textContent).toBe('〈등산 시 유의점〉')
     expect(k16C.querySelector('[data-block="pb-bul"] [data-passage-bullet="true"]')).not.toBeNull()
   })
+
+  it('UI-6 Core contracts: K2b xs blank, A2 inline multi-blank passage, A3 newline split segments, K17 columns-2/3, K22 bare vs parenthesized blank', async () => {
+    const advVol = await loadVolumeDefinition('korean-grammar-in-use/advanced')
+    const begVol = await loadVolumeDefinition('korean-grammar-in-use/beginner')
+
+    const doc: EbookChapterDocument = {
+      schemaVersion: 1,
+      templateKey: 'korean-grammar-in-use/advanced',
+      pages: [
+        {
+          pageId: 'p-ui6-core',
+          pageOrder: 1,
+          pageLabel: '254',
+          pageKind: 'lesson',
+          blocks: [
+            {
+              blockId: 'ex-a2',
+              kind: 'exercise-fill',
+              exerciseVersion: 1,
+              appearance: 'passage-box',
+              payload: {
+                items: [
+                  {
+                    itemId: 'a2-i1',
+                    segments: [
+                      { kind: 'text', text: '앞 문장 ' },
+                      { kind: 'blank', blankId: 'a2-b1', acceptedAnswers: ['일'], size: 'line' },
+                      { kind: 'text', text: ' 중간 문장 ' },
+                      { kind: 'blank', blankId: 'a2-b2', acceptedAnswers: ['이'], size: 'xs' },
+                      { kind: 'text', text: ' 끝.' },
+                    ],
+                  },
+                ],
+              },
+            },
+            {
+              blockId: 'ex-a3',
+              kind: 'exercise-fill',
+              exerciseVersion: 1,
+              payload: {
+                items: [
+                  {
+                    itemId: 'a3-i1',
+                    segments: [
+                      { kind: 'blank', blankId: 'a3-b1', acceptedAnswers: ['첫째 줄'], size: 'line' },
+                      { kind: 'text', text: '\n윤 변호사는 ' },
+                      { kind: 'blank', blankId: 'a3-b2', acceptedAnswers: ['둘째 줄'], size: 'line' },
+                      { kind: 'text', text: '.' },
+                    ],
+                  },
+                ],
+              },
+            },
+            {
+              blockId: 'ex-k22',
+              kind: 'exercise-choice',
+              exerciseVersion: 1,
+              payload: {
+                items: [
+                  {
+                    itemId: 'k22-1',
+                    prompt: '괄호 ({{blank}}) 와 밑줄 {{blank}}.',
+                    options: [
+                      { optionId: 'o1', label: '① 가' },
+                      { optionId: 'o2', label: '② 나' },
+                    ],
+                    correctOptionIds: ['o1'],
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    }
+
+    const { container } = render(<EbookChapterRenderer document={doc} host={makeHost()} volume={advVol} mode="crafted" />)
+    // A2: passage-box with size="line" must NOT set data-fill="line" flex mode, renders inline input
+    const a2P = container.querySelector('[data-block="ex-a2"] .eb-f-text')!
+    expect(a2P.getAttribute('data-fill')).toBeNull()
+    expect(a2P.querySelector('input[data-blank-size="line"]')).not.toBeNull()
+    // K2b: xs blank input rendered
+    expect(a2P.querySelector('input[data-blank-size="xs"]')).not.toBeNull()
+    // A3: newline splits segments into 2 separate .eb-f-text lines, each with data-fill="line"
+    const a3Lines = container.querySelectorAll('[data-block="ex-a3"] .eb-f-text')
+    expect(a3Lines.length).toBe(2)
+    expect(a3Lines[0]!.getAttribute('data-fill')).toBe('line')
+    expect(a3Lines[1]!.getAttribute('data-fill')).toBe('line')
+    // K22: parenthesized blank is not bare; bare blank carries data-inline-blank-bare="true"
+    expect(container.querySelectorAll('[data-block="ex-k22"] [data-inline-blank-bare="true"]').length).toBe(1)
+    expect(container.querySelectorAll('[data-block="ex-k22"] [data-inline-blank]').length).toBe(2)
+
+    // K17: explicit columns-2 and columns-3 (with bogi without white card box)
+    const k17Doc: EbookChapterDocument = {
+      schemaVersion: 1,
+      templateKey: 'korean-grammar-in-use/beginner',
+      pages: [
+        {
+          pageId: 'p-k17',
+          pageOrder: 1,
+          pageLabel: '40',
+          pageKind: 'lesson',
+          blocks: [
+            {
+              blockId: 'ex-c2',
+              kind: 'exercise-fill',
+              exerciseVersion: 1,
+              appearance: 'columns-2',
+              payload: {
+                items: [
+                  { itemId: 'c2-1', segments: [{ kind: 'blank', blankId: 'cb-1', acceptedAnswers: ['일'], size: 'xs' }] },
+                  { itemId: 'c2-2', segments: [{ kind: 'blank', blankId: 'cb-2', acceptedAnswers: ['이'], size: 'xs' }] },
+                ],
+              },
+            },
+            {
+              blockId: 'ex-c3',
+              kind: 'exercise-fill',
+              exerciseVersion: 1,
+              appearance: 'columns-3',
+              payload: {
+                items: [
+                  {
+                    itemId: 'c3-bogi',
+                    sourceLabel: '보기',
+                    assetId: 'img-bogi',
+                    alt: 'Bogi clock',
+                    segments: [{ kind: 'blank', blankId: 'cb-g', acceptedAnswers: ['오전 일곱 시'], given: true }],
+                  },
+                  {
+                    itemId: 'c3-1',
+                    sourceLabel: '(1)',
+                    assetId: 'img-1',
+                    alt: 'Clock 1',
+                    segments: [{ kind: 'blank', blankId: 'cb-3', acceptedAnswers: ['오후 한 시'] }],
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    }
+    const { container: begC } = render(<EbookChapterRenderer document={k17Doc} host={makeHost()} volume={begVol} mode="crafted" />)
+    expect(begC.querySelector('[data-fill-grid="columns-2"]')).not.toBeNull()
+    expect(begC.querySelector('[data-fill-grid="columns-3"]')).not.toBeNull()
+    // Inside columns-3, 보기 item has pill without .kgiu-bogi-box card
+    expect(begC.querySelector('[data-block="ex-c3"] .kgiu-bogi-box')).toBeNull()
+    expect(begC.querySelector('[data-block="ex-c3"] [data-bogi-item="true"] .kgiu-bogi-pill')?.textContent).toBe('보기')
+  })
 })

@@ -618,7 +618,7 @@ export const hangeulStrokeTableBlockSchema = blockBaseSchema.extend({
   }),
 })
 
-export const EXERCISE_FILL_BLANK_SIZES = ['s', 'm', 'l', 'line'] as const
+export const EXERCISE_FILL_BLANK_SIZES = ['xs', 's', 'm', 'l', 'line'] as const
 export type ExerciseFillBlankSize = (typeof EXERCISE_FILL_BLANK_SIZES)[number]
 
 export const exerciseFillSegmentSchema = z.discriminatedUnion('kind', [

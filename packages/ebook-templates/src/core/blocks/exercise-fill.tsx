@@ -17,6 +17,7 @@ import {
   renderFillLines,
   renderFillSegments,
   renderInlineFlowSegments,
+  splitSegmentsByNewline,
 } from './exercise-fill-segments.tsx'
 import { computeItemLabels, computeItemNumbers, ExerciseItemGroups } from './exercise-groups.tsx'
 import { BilingualPrompt, extractLeadingPunctuation, renderItemMedia, type ExerciseSession } from './exercise-session.tsx'
@@ -55,36 +56,9 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
   const isSpeechBubble = inlineFlow && (appearance === 'speech-bubble' || appearance === 'speech-bubble-arrow')
   const hasSpeechArrow = appearance === 'speech-bubble-arrow'
   const isPassageBox = inlineFlow && appearance === 'passage-box'
+  const isColumns2 = inlineFlow && appearance === 'columns-2'
+  const isColumns3 = inlineFlow && appearance === 'columns-3'
   const preserveNewlines = Boolean(surface)
-  const hasDiagramMaterial = (block.payload.materialBlockIds ?? []).some((id) => pageMaterials.get(id)?.kind === 'labeled-diagram')
-  const isPictureCardGrid =
-    inlineFlow &&
-    !appearance &&
-    groups === undefined &&
-    items.length >= 6 &&
-    items.every((it) => {
-      if (isExerciseFillContextItem(it) || !it.assetId || it.lines !== undefined || !it.segments) return false
-      const textLen = it.segments.filter((s) => s.kind === 'text').reduce((n, s) => n + s.text.trim().length, 0)
-      const hasLineSize = it.segments.some((s) => s.kind === 'blank' && s.size === 'line')
-      return textLen <= 14 && !hasLineSize
-    })
-  const isCompactTwoCol =
-    inlineFlow &&
-    !appearance &&
-    groups === undefined &&
-    hasDiagramMaterial &&
-    items.length >= 4 &&
-    items.every((it) => {
-      if (isExerciseFillContextItem(it) || it.assetId || it.lines !== undefined || !it.segments) return false
-      const blanks = it.segments.filter((s) => s.kind === 'blank')
-      if (blanks.length !== 1) return false
-      const b = blanks[0]!
-      if (b.size === 'l' || b.size === 'line') return false
-      const maxAns = (b.acceptedAnswers ?? []).reduce((m, a) => Math.max(m, a.trim().length), 0)
-      if (b.size === undefined && maxAns > 6) return false
-      const textLen = it.segments.filter((s) => s.kind === 'text').reduce((n, s) => n + s.text.trim().length, 0)
-      return textLen <= 24
-    })
 
   if (block.payload.layout === 'dialogue') {
     return (
@@ -297,31 +271,42 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
             )
           }
 
-          const rendered = renderInlineFlowSegments({
-            segments: item.segments ?? [],
-            blockPrompt,
-            itemNumber: numLabel,
-            answersByItem,
-            statusOf,
-            isAnswerRevealed,
-            referenceAnswerOf,
-            refOf,
-            host: answerHost,
-            lockedOf,
-            describedBy,
+          const subLineSegments = splitSegmentsByNewline(item.segments ?? [])
+          const renderedSubLines = subLineSegments.map((subSegs) => {
+            const subBlankCount = subSegs.filter((s) => s.kind !== 'text').length
+            const inlineLineBlanks = isPassageBox || subBlankCount >= 2
+            return renderInlineFlowSegments({
+              segments: subSegs,
+              blockPrompt,
+              itemNumber: numLabel,
+              answersByItem,
+              statusOf,
+              isAnswerRevealed,
+              referenceAnswerOf,
+              refOf,
+              host: answerHost,
+              lockedOf,
+              describedBy,
+              inlineLineBlanks,
+            })
           })
+          const allStatusNodes = renderedSubLines.flatMap((r) => r.statusNodes)
           const segmentBox = (
             <div data-solo={!item.speaker ? 'true' : undefined} className="eb-f-lines">
-              {item.speaker ? <span className="eb-f-who">{renderInlineEmphasis(item.speaker)}</span> : null}
-              <p
-                data-fill={rendered.hasLineBlank ? 'line' : undefined}
-                data-passage-prose={isPassageBox && !item.speaker ? 'true' : undefined}
-                className={`eb-f-text${preserveNewlines ? ' whitespace-pre-line' : ''}`}
-              >
-                {item.audioCue ? <AudioTrigger cue={item.audioCue} /> : null}
-                {rendered.content}
-              </p>
-              {rendered.statusNodes.length > 0 ? <div className="eb-f-status">{rendered.statusNodes}</div> : null}
+              {renderedSubLines.map((rendered, subIdx) => (
+                <div key={`sub-${String(subIdx)}`} className="contents">
+                  {subIdx === 0 && item.speaker ? <span className="eb-f-who">{renderInlineEmphasis(item.speaker)}</span> : null}
+                  <p
+                    data-fill={rendered.hasLineBlank ? 'line' : undefined}
+                    data-passage-prose={isPassageBox && !item.speaker ? 'true' : undefined}
+                    className={`eb-f-text${preserveNewlines ? ' whitespace-pre-line' : ''}`}
+                  >
+                    {subIdx === 0 && item.audioCue ? <AudioTrigger cue={item.audioCue} /> : null}
+                    {rendered.content}
+                  </p>
+                </div>
+              ))}
+              {allStatusNodes.length > 0 ? <div className="eb-f-status">{allStatusNodes}</div> : null}
             </div>
           )
           if (isSpeechBubble && media) {
@@ -339,7 +324,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
               </div>
             )
           }
-          if (media && isPictureCardGrid) {
+          if (media && isColumns3) {
             return (
               <div className="kgiu-pic-card-body flex min-w-0 flex-col items-center gap-2">
                 <div className="w-full">{media}</div>
@@ -356,6 +341,32 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
             )
           }
           return segmentBox
+        }
+
+        if (isBogiGiven && isColumns3) {
+          return (
+            <div
+              key={item.itemId}
+              data-given-item="true"
+              data-bogi-item="true"
+              data-has-media={media !== null ? 'true' : undefined}
+              className="eb-f-item text-base leading-relaxed"
+            >
+              <span className="kgiu-bogi-pill shrink-0 rounded px-2 py-0.5 font-sans text-xs font-bold leading-none">
+                보기
+              </span>
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                {hasPrompt ? (
+                  <div data-fill-item-prompt={item.itemId}>
+                    <BilingualPrompt {...promptParts} className="text-pretty text-sm font-medium" />
+                  </div>
+                ) : null}
+                {hintHead}
+                {renderBody()}
+                <OpenBlankSamples segments={allSegs} isRevealed={isRevealed} host={host} />
+              </div>
+            </div>
+          )
         }
 
         if (isBogiGiven) {
@@ -389,6 +400,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
             data-numbered-row={!hideNumber ? '' : undefined}
             data-given-item={allGiven ? 'true' : undefined}
             data-no-num={numberCell === null ? 'true' : undefined}
+            data-has-media={media !== null ? 'true' : undefined}
             className="eb-f-item text-base leading-relaxed"
           >
             {numberCell}
@@ -659,12 +671,12 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
         itemIds={items.map((item) => item.itemId)}
         rows={sentenceRows}
       />
-    ) : isPictureCardGrid ? (
-      <div data-fill-grid="3col-cards" className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+    ) : isColumns3 ? (
+      <div data-fill-grid="columns-3" className="grid grid-cols-1 gap-5 sm:grid-cols-3">
         {sentenceRows}
       </div>
-    ) : isCompactTwoCol ? (
-      <div data-fill-grid="2col" className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
+    ) : isColumns2 ? (
+      <div data-fill-grid="columns-2" className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
         {sentenceRows}
       </div>
     ) : (
