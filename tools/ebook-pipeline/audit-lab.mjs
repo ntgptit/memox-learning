@@ -65,6 +65,7 @@ async function auditOneTarget(browser, grid, { book, unit, baseUrl, widths, mode
   let totalFails = 0
   let langSwitchOk = false
   let fontScaleRatio = null
+  const a1Checks = []
 
   for (const width of widths) {
     for (const mode of modes) {
@@ -184,10 +185,9 @@ async function auditOneTarget(browser, grid, { book, unit, baseUrl, widths, mode
           .slice(0, 20)
           .map((e) => `${locate(e.box)}: ${grid.describeGrid(e)}`)
 
-        // Run Layer 3 + UI-4 geometric probe: paper lum, scroll frames, >=44px hit targets (incl. inputs/textareas on 360),
-        // WCAG AA contrast, full-bleed bands, note translation < Korean, clipping, table fit & a11y, document overflow
+        // Run Layer 3 + UI-4 + UI-5 geometric probe
         const probe = await page.evaluate(
-          async ({ vw }) => {
+          async ({ vw, workDir }) => {
             const inPage = (el) => el.closest('[data-page-id]')?.dataset.pageId ?? null
             const colorCanvas = new OffscreenCanvas(1, 1)
             const colorCtx = colorCanvas.getContext('2d', { willReadFrequently: true })
@@ -237,8 +237,9 @@ async function auditOneTarget(browser, grid, { book, unit, baseUrl, widths, mode
                 return { pid: inPage(e), fails }
               })
 
-            // UI-4 geometry checks
+            // UI-4 & UI-5 geometry checks
             const ui4Fails = []
+            const ui5Metrics = { B1: [], B2: [], B5: [], B7: [], B9: [], D2: [], D3: [], D4: [] }
 
             // 1. Full-bleed lesson bands at 1440px (UO-5 / US-6)
             if (vw >= 1024) {
@@ -249,6 +250,209 @@ async function auditOneTarget(browser, grid, { book, unit, baseUrl, widths, mode
                 const pr = pg.getBoundingClientRect()
                 if (Math.abs(br.left - pr.left) > 3 || Math.abs(br.right - pr.right) > 3) {
                   ui4Fails.push(`band ${inPage(band)}: gap L=${(br.left - pr.left).toFixed(1)} R=${(pr.right - br.right).toFixed(1)}`)
+                }
+              }
+            }
+
+            // UI-5 B1: Exercise frame flush to page bottom (when last content block) and top (when first content block)
+            for (const sheet of document.querySelectorAll('[data-page-id] [data-object]')) {
+              const pid = inPage(sheet)
+              const sr = sheet.getBoundingClientRect()
+              const exFrames = [...sheet.querySelectorAll('.kgiu-frame-exercise, .kgiu-beg-exercise-wrap, .kgiu-int-exercise-wrap')]
+                .filter((el) => !el.parentElement?.closest('.kgiu-beg-exercise-wrap, .kgiu-int-exercise-wrap'))
+              if (exFrames.length === 0) continue
+              const firstEx = exFrames[0]
+              const lastEx = exFrames[exFrames.length - 1]
+              // Check if firstEx is the first block on the page (no visible block before it inside content wrapper)
+              const blocksInPage = [...sheet.querySelectorAll('[data-block]')]
+              const firstBlock = blocksInPage[0]
+              const lastBlock = blocksInPage[blocksInPage.length - 1]
+              if (firstBlock && firstEx.contains(firstBlock)) {
+                const topGap = firstEx.getBoundingClientRect().top - sr.top
+                ui5Metrics.B1.push({ pid, edge: 'top', gap: Number(topGap.toFixed(1)) })
+                if (topGap > 2) {
+                  ui4Fails.push(`B1 ${pid}: top gap ${topGap.toFixed(1)}px > 2px`)
+                }
+              }
+              if (lastBlock && lastEx.contains(lastBlock)) {
+                const bottomGap = sr.bottom - lastEx.getBoundingClientRect().bottom
+                ui5Metrics.B1.push({ pid, edge: 'bottom', gap: Number(bottomGap.toFixed(1)) })
+                if (bottomGap > 2) {
+                  ui4Fails.push(`B1 ${pid}: bottom gap ${bottomGap.toFixed(1)}px > 2px`)
+                }
+              }
+            }
+
+            // UI-5 B2: Tip badge must not intersect first vocab entry (0px overlap)
+            for (const tip of document.querySelectorAll('[data-page-id] [data-kgiu-tip-bubble]')) {
+              const pid = inPage(tip)
+              const badge = tip.querySelector('h4, .kgiu-tip-badge')
+              const entry = tip.querySelector('.kgiu-tip-entry')
+              if (!badge || !entry) continue
+              const br = badge.getBoundingClientRect()
+              const er = entry.getBoundingClientRect()
+              const overlapX = Math.max(0, Math.min(br.right, er.right) - Math.max(br.left, er.left))
+              const overlapY = Math.max(0, Math.min(br.bottom, er.bottom) - Math.max(br.top, er.top))
+              ui5Metrics.B2.push({ pid, overlapX: Number(overlapX.toFixed(1)), overlapY: Number(overlapY.toFixed(1)) })
+              if (overlapX > 0.5 && overlapY > 0.5) {
+                ui4Fails.push(`B2 ${pid}: Tip badge overlaps entry (${overlapX.toFixed(1)}x${overlapY.toFixed(1)}px)`)
+              }
+            }
+
+            // UI-5 B5: Exercise prompts within a chapter share one consistent style (fontSize, fontWeight, color)
+            if (vw >= 1024) {
+              const promptStyles = new Map()
+              const promptEls = [
+                ...document.querySelectorAll('[data-page-id] .kgiu-ex-prompt'),
+                ...document.querySelectorAll('[data-page-id] [data-frame-kind="exercise"] [data-block-kind="page-note"] p:not([lang="en"]):not([lang="vi"])'),
+              ].filter((el) => !el.closest('.sr-only') && el.getBoundingClientRect().height > 0 && el.textContent.trim().length > 0)
+              for (const el of promptEls) {
+                const cs = getComputedStyle(el)
+                const sig = `${Math.round(parseFloat(cs.fontSize))}px/${cs.fontWeight}/${cs.color}`
+                const list = promptStyles.get(sig) ?? []
+                list.push(`${inPage(el)}:${el.textContent.trim().slice(0, 18)}`)
+                promptStyles.set(sig, list)
+              }
+              ui5Metrics.B5 = [...promptStyles.entries()].map(([sig, items]) => ({ sig, count: items.length, sample: items[0] }))
+              if (promptStyles.size > 1) {
+                ui4Fails.push(`B5 ${workDir}: ${promptStyles.size} distinct prompt styles (${[...promptStyles.keys()].join(' vs ')})`)
+              }
+            }
+
+            // UI-5 B7: Compare frame columns equal width and (n) markers aligned <= 1.5px at 1440px
+            if (vw >= 1024) {
+              for (const cmp of document.querySelectorAll('[data-page-id] [data-frame-kind="compare"]')) {
+                const pid = inPage(cmp)
+                // Only check 2-column compare frames with (1)/(2) notes (TC 177, CC 35)
+                const col1 = cmp.querySelector('[data-frame-column="1"]')
+                const col2 = cmp.querySelector('[data-frame-column="2"]')
+                const gridRows = cmp.querySelectorAll('[data-compare-aligned-row]')
+                if (gridRows.length > 0) {
+                  for (const row of gridRows) {
+                    const cells = [...row.children]
+                    if (cells.length >= 2) {
+                      const r1 = cells[0].getBoundingClientRect()
+                      const r2 = cells[1].getBoundingClientRect()
+                      const topDiff = Math.abs(r1.top - r2.top)
+                      const widthDiff = Math.abs(r1.width - r2.width)
+                      ui5Metrics.B7.push({ pid, topDiff: Number(topDiff.toFixed(1)), widthDiff: Number(widthDiff.toFixed(1)) })
+                      if (topDiff > 1.5) ui4Fails.push(`B7 ${pid}: compare row top diff ${topDiff.toFixed(1)}px > 1.5px`)
+                      if (widthDiff > 4) ui4Fails.push(`B7 ${pid}: compare col width diff ${widthDiff.toFixed(1)}px > 4px`)
+                    }
+                  }
+                } else if (col1 && col2) {
+                  const r1 = col1.getBoundingClientRect()
+                  const r2 = col2.getBoundingClientRect()
+                  const widthDiff = Math.abs(r1.width - r2.width)
+                  const m1 = [...col1.querySelectorAll('[data-block-kind="page-note"]')].filter((n) => /^\(\d+\)/.test(n.textContent.trim()))
+                  const m2 = [...col2.querySelectorAll('[data-block-kind="page-note"]')].filter((n) => /^\(\d+\)/.test(n.textContent.trim()))
+                  if (m1.length > 0 && m1.length === m2.length) {
+                    for (let idx = 0; idx < m1.length; idx++) {
+                      const topDiff = Math.abs(m1[idx].getBoundingClientRect().top - m2[idx].getBoundingClientRect().top)
+                      ui5Metrics.B7.push({ pid, item: idx + 1, topDiff: Number(topDiff.toFixed(1)), widthDiff: Number(widthDiff.toFixed(1)) })
+                      if (topDiff > 1.5) ui4Fails.push(`B7 ${pid}: compare (${idx + 1}) top diff ${topDiff.toFixed(1)}px > 1.5px`)
+                    }
+                    if (widthDiff > 4) ui4Fails.push(`B7 ${pid}: compare col width diff ${widthDiff.toFixed(1)}px > 4px`)
+                  }
+                }
+              }
+            }
+
+            // UI-5 B9: SpeakingDrill left-column % within <= 4pp of print targets (TC 174: 50, TC 178: 44, CC 32: 45)
+            if (vw >= 1024) {
+              const B9_TARGETS = {
+                'ki-p174': 50,
+                'ki-p178': 44,
+                'ka-p032': 45,
+              }
+              for (const drill of document.querySelectorAll('[data-page-id] [data-kgiu-speaking-drill]')) {
+                const pid = inPage(drill)
+                const row = drill.querySelector('.kgiu-drill-row')
+                if (!row) continue
+                const cells = row.querySelectorAll('.kgiu-drill-cell-a, .kgiu-drill-cell-b')
+                if (cells.length < 2) continue
+                const rr = row.getBoundingClientRect()
+                const c0 = cells[0].getBoundingClientRect()
+                const leftPct = rr.width > 0 ? Number(((c0.width / rr.width) * 100).toFixed(1)) : 0
+                const target = B9_TARGETS[pid]
+                ui5Metrics.B9.push({ pid, leftPct, target: target ?? null })
+                if (target !== undefined && Math.abs(leftPct - target) > 4) {
+                  ui4Fails.push(`B9 ${pid}: drill left col ${leftPct}% vs print ${target}% (diff ${Math.abs(leftPct - target).toFixed(1)}pp > 4pp)`)
+                }
+              }
+            }
+
+            // UI-5 D2: 360px blank underline vertical offset vs adjacent text baseline <= 6px
+            if (vw < 640) {
+              for (const inp of document.querySelectorAll('[data-page-id] .eb-f-slot input[data-ebook-blank]')) {
+                const pid = inPage(inp)
+                const ir = inp.getBoundingClientRect()
+                if (ir.width === 0 || ir.height === 0) continue
+                const pEl = inp.closest('.eb-f-text')
+                if (!pEl) continue
+                // Find a text node in the same paragraph to measure actual text line bottom
+                const range = document.createRange()
+                const walker = document.createTreeWalker(pEl, NodeFilter.SHOW_TEXT)
+                let textBottom = null
+                for (let tn = walker.nextNode(); tn; tn = walker.nextNode()) {
+                  if (!tn.textContent.trim() || tn.parentElement?.closest('.eb-f-slot')) continue
+                  range.selectNodeContents(tn)
+                  const rects = [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0)
+                  const sameLine = rects.find((r) => r.top >= ir.top - 12 && r.bottom <= ir.bottom + 12)
+                  if (sameLine) {
+                    textBottom = sameLine.bottom
+                    break
+                  }
+                }
+                if (textBottom !== null) {
+                  // Effective underline Y: border-bottom sits at ir.bottom unless custom baseline-line is drawn via background
+                  const cs = getComputedStyle(inp)
+                  const hasBorderBottom = parseFloat(cs.borderBottomWidth) > 0 && cs.borderBottomColor !== 'rgba(0, 0, 0, 0)'
+                  const underlineY = hasBorderBottom ? ir.bottom : ir.top + ir.height * 0.5 + parseFloat(cs.fontSize) * 0.65
+                  const diff = Math.abs(underlineY - textBottom)
+                  ui5Metrics.D2.push({ pid, diff: Number(diff.toFixed(1)) })
+                  if (diff > 6) {
+                    ui4Fails.push(`D2 ${pid}: blank underline offset ${diff.toFixed(1)}px > 6px`)
+                  }
+                }
+              }
+            }
+
+            // UI-5 D3: 360px Hiện bản dịch button must be on separate row from prompt
+            if (vw < 640) {
+              for (const toggle of document.querySelectorAll('[data-page-id] [data-kgiu-tr-toggle]')) {
+                const pid = inPage(toggle)
+                const tr = toggle.getBoundingClientRect()
+                if (tr.width === 0 || tr.height === 0) continue
+                const prompt = toggle.parentElement?.querySelector('.kgiu-ex-prompt')
+                if (!prompt || prompt.closest('.sr-only')) continue
+                const pr = prompt.getBoundingClientRect()
+                if (pr.width === 0 || pr.height === 0) continue
+                const sameRow = !(tr.top >= pr.bottom - 2 || pr.top >= tr.bottom - 2)
+                ui5Metrics.D3.push({ pid, promptW: Number(pr.width.toFixed(1)), sameRow })
+                if (sameRow) {
+                  ui4Fails.push(`D3 ${pid}: toggle on same row as prompt (promptW=${pr.width.toFixed(1)}px)`)
+                }
+              }
+            }
+
+            // UI-5 D4: 360px tables SC 290, SC 293, TC 170 must fit without horizontal clipping
+            if (vw < 640) {
+              const mustFitPages = new Set(['kb-p290', 'kb-p293', 'ki-p170'])
+              for (const wrap of document.querySelectorAll('[data-page-id] .eb-cue-table-scroll')) {
+                const pid = inPage(wrap)
+                const overflowPx = wrap.scrollWidth - wrap.clientWidth
+                if (mustFitPages.has(pid)) {
+                  ui5Metrics.D4.push({ pid, scrollW: wrap.scrollWidth, clientW: wrap.clientWidth, overflowPx })
+                  if (overflowPx > 1) {
+                    ui4Fails.push(`D4 ${pid}: table clipped ${wrap.scrollWidth}>${wrap.clientWidth} (+${overflowPx}px)`)
+                  }
+                } else if (overflowPx > 2) {
+                  const bgImg = getComputedStyle(wrap).backgroundImage
+                  ui5Metrics.D4.push({ pid, scrollW: wrap.scrollWidth, clientW: wrap.clientWidth, hasCue: bgImg !== 'none' })
+                  if (!bgImg || bgImg === 'none') {
+                    ui4Fails.push(`D4 ${pid}: scrollable table missing scroll shadow cue`)
+                  }
                 }
               }
             }
@@ -386,12 +590,13 @@ async function auditOneTarget(browser, grid, { book, unit, baseUrl, widths, mode
               paper,
               frames: frames.filter((f) => f.fails.length > 0),
               ui4Fails,
+              ui5Metrics,
               targets,
               contrast,
               scrollWidth: document.documentElement.scrollWidth,
             }
           },
-          { vw: width },
+          { vw: width, workDir: book.workDir },
         )
 
         const themeFails = []
@@ -413,7 +618,7 @@ async function auditOneTarget(browser, grid, { book, unit, baseUrl, widths, mode
           ...(probe.scrollWidth > width ? [`overflow scrollWidth=${probe.scrollWidth}>${width}`] : []),
         ]
         totalFails += fails.length
-        results.push({ width, mode, lang, counts, fails, gridDetails, docScrollWidth: probe.scrollWidth })
+        results.push({ width, mode, lang, counts, fails, ui5Metrics: probe.ui5Metrics, gridDetails, docScrollWidth: probe.scrollWidth })
 
         console.log(
           `[${tag}] grid ${KINDS.map((k) => `${k}=${counts[k]}`).join(' ')} | ui4=${probe.ui4Fails.length} | contrast=${probe.contrast.length} | targets=${probe.targets.length} | overflow=${probe.scrollWidth}/${width} | fails=${fails.length}`,
@@ -492,6 +697,48 @@ async function auditOneTarget(browser, grid, { book, unit, baseUrl, widths, mode
         }
       }
 
+      // UI-5 A1: interactive check on a given-first / multi-blank exercise block (once per target at 1440-light)
+      if (width === widths[widths.length - 1] && mode === 'light') {
+        const A1_TARGETS = {
+          beginner: { pageId: 'kb-p294', expectedWrong: ['1', '2', '3', '4', '5', '6'], expectedRevealedCount: 6 },
+          intermediate: { pageId: 'ki-p180', expectedWrong: ['2', '3', '4', '5'], expectedRevealedCount: 4 },
+          advanced: { pageId: 'ka-p040', expectedWrong: ['2', '3', '4', '5'], expectedRevealedCount: 4 },
+        }
+        const cfg = A1_TARGETS[book.workDir]
+        if (cfg) {
+          const blk = page.locator(`[data-page-id="${cfg.pageId}"] [data-block-kind="exercise-fill"]`).first()
+          if ((await blk.count()) > 0) {
+            const blanks = blk.locator('input[data-ebook-blank]:not([disabled]), textarea[data-ebook-blank]:not([disabled])')
+            const count = await blanks.count()
+            for (let i = 0; i < count; i++) {
+              await blanks.nth(i).fill('오답테스트')
+            }
+            const checkBtn = blk.locator('[data-action="check"] button').first()
+            await checkBtn.click()
+            await page.waitForTimeout(150)
+            const statusAfterCheck = (await blk.locator('[role="status"]').first().textContent())?.trim() ?? ''
+            const revealBtn = blk.locator('[data-action="reveal-answers"] button').first()
+            let statusAfterReveal = ''
+            if ((await revealBtn.count()) > 0) {
+              await revealBtn.click()
+              await page.waitForTimeout(150)
+              statusAfterReveal = (await blk.locator('[role="status"]').first().textContent())?.trim() ?? ''
+            }
+            const expectedListStr = cfg.expectedWrong.join(', ')
+            const hasExpectedWrong = statusAfterCheck.includes(expectedListStr) && !statusAfterCheck.includes(`${expectedListStr},`)
+            const hasExpectedReveal = statusAfterReveal.includes(String(cfg.expectedRevealedCount))
+            const ok = hasExpectedWrong && hasExpectedReveal
+            a1Checks.push({ pageId: cfg.pageId, statusAfterCheck, statusAfterReveal, expectedListStr, expectedRevealedCount: cfg.expectedRevealedCount, ok })
+            if (!ok) {
+              totalFails++
+              console.log(`  x [A1 ${book.workDir}/${cfg.pageId}] check="${statusAfterCheck}" (expected "${expectedListStr}") | reveal="${statusAfterReveal}" (expected ${cfg.expectedRevealedCount})`)
+            } else {
+              console.log(`  ok [A1 ${book.workDir}/${cfg.pageId}] check="${statusAfterCheck}" | reveal="${statusAfterReveal}"`)
+            }
+          }
+        }
+      }
+
       await page.close()
     }
   }
@@ -505,7 +752,7 @@ async function auditOneTarget(browser, grid, { book, unit, baseUrl, widths, mode
 
   fs.writeFileSync(
     path.join(targetOut, 'audit-summary.json'),
-    JSON.stringify({ book: book.workDir, unit, langSwitchOk, fontScaleRatio, totalFails, results }, null, 2),
+    JSON.stringify({ book: book.workDir, unit, langSwitchOk, fontScaleRatio, a1Checks, totalFails, results }, null, 2),
   )
 
   // Compose side-by-side compare PNGs: compare/<workDir>/pNNN-<width>.png
