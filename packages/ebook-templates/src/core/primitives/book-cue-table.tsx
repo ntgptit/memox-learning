@@ -5,12 +5,15 @@ import { BookTableColumnGroupRow, type BookTableColumnGroup } from './book-table
 
 function ScrollableTableBox({
   ariaLabel,
+  measureKey,
   children,
 }: {
   ariaLabel: string
+  measureKey?: string
   children: ReactNode
 }): ReactNode {
   const scrollRef = useRef<HTMLDivElement | null>(null)
+  const mountedKeyRef = useRef(measureKey)
   const [cue, setCue] = useState<{ left: boolean; right: boolean }>({ left: false, right: false })
 
   const measure = useCallback(() => {
@@ -47,6 +50,13 @@ function ScrollableTableBox({
       ro.disconnect()
     }
   }, [measure])
+
+  useEffect(() => {
+    if (mountedKeyRef.current === measureKey) return
+    mountedKeyRef.current = measureKey
+    const id = requestAnimationFrame(measure)
+    return () => cancelAnimationFrame(id)
+  }, [measure, measureKey])
 
   return (
     <div
@@ -240,7 +250,7 @@ export function DefaultCueTable({
 
   const renderDesktopTable = (wrapperClassName: string) => (
     <div className={wrapperClassName}>
-      <ScrollableTableBox ariaLabel={stripInlineEmphasis(label)}>
+      <ScrollableTableBox ariaLabel={stripInlineEmphasis(label)} measureKey={translationLang}>
         <table
           data-sticky-first-col={repeatingPlan === null && !hasExplicitSpans ? 'true' : undefined}
           data-has-col-groups={columnGroups && columnGroups.length > 0 ? 'true' : undefined}

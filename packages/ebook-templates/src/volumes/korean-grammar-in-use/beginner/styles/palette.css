@@ -38,8 +38,9 @@
   --kgiu-bogi-pill-ink: #ffffff;
 
   --kgiu-table-edge: #c6bfb3;
-  --kgiu-table-head-bg: #4f768c;
+  --kgiu-table-head-bg: #3d6074;
   --kgiu-table-head-ink: #ffffff;
+  --kgiu-head-strong: #fff0ad;
   --kgiu-table-rowhead-bg: #e8e2d9;
   --kgiu-table-rowhead-ink: #231f1b;
   --kgiu-table-pattern-bg: #f6ead2;
@@ -407,7 +408,15 @@
 
 [data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="picture-verbs"] tbody td:first-child [data-media-slot] {
   max-height: 52px;
+  min-height: 44px;
   width: 52px;
+  padding: 2px;
+  font-size: 10px;
+  line-height: 1.15;
+}
+
+[data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="picture-verbs"] tbody td:first-child [data-media-slot] > span {
+  -webkit-line-clamp: 2;
 }
 
 [data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="picture-verbs"] tbody td:last-child {

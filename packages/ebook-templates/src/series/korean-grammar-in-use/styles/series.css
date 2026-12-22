@@ -778,8 +778,8 @@
 }
 
 [data-book^="korean-grammar-in-use/"] .kgiu-passage-box [data-passage-bullet="true"] {
-  padding-left: 1em;
-  text-indent: -1em;
+  padding-left: 1rem;
+  text-indent: -1rem;
 }
 
 /* Dotted dividers between large-picture fill items & speech-bubble styles (UO-22 / K3) */
@@ -1098,6 +1098,12 @@
   background-color: var(--eb-surface-soft);
   border-color: var(--eb-paper-edge);
   color: var(--eb-ink-muted);
+  overflow: hidden;
+}
+
+[data-book^="korean-grammar-in-use/"] .kgiu-img-placeholder > span,
+[data-book^="korean-grammar-in-use/"] .eb-image-placeholder > span {
+  max-height: 100%;
   overflow: hidden;
 }
 
