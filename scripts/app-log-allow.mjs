@@ -17,6 +17,16 @@ export const APP_LOG_ALLOW = [
     signedInOnly: true,
   },
   {
+    pattern: /^\[server-read\] reading (the display name|the class|the class members|the class assignments|the assignment results|my exams) failed ClassError: class rpc failed: unknown/,
+    reason: 'error recipes for /join/$token, /teach/classes/* and /teach/exams intentionally run without their RPC fixture, so browser-check.mjs cutBackend fails the class RPC without a code',
+    signedInOnly: true,
+  },
+  {
+    pattern: /^\[admin-media-urls\] reading the address of a file failed MediaRequestError: The media service could not be reached\.$/,
+    reason: 'the fake signed-in session cuts Edge Function requests (browser-check.mjs cutBackend), so admin media URL resolution throws MediaRequestError("unreachable") on seeded image blocks',
+    signedInOnly: true,
+  },
+  {
     pattern: /^\[teaching-access\] reading the capabilities failed ClassError: class rpc failed: unknown/,
     reason: 'the teaching capabilities RPC has no fixture in a fake session; the cut request fails without a code and the hook falls back to no teaching access',
     signedInOnly: true,

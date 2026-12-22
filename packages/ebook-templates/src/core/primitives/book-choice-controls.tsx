@@ -53,8 +53,8 @@ export function BookChoiceButton({
       data-choice-selected={selected ? '' : undefined}
       className={`eb-choice-btn inline-flex items-center gap-2 border shadow-2xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default disabled:opacity-75 ${
         compact
-          ? 'min-h-8 min-w-9 justify-center rounded-md px-2.5 py-1 text-sm font-semibold'
-          : 'min-h-8 rounded-md px-3 py-1.5 text-left text-sm font-medium'
+          ? 'min-h-11 min-w-11 justify-center rounded-md px-3 py-1.5 text-sm font-semibold'
+          : 'min-h-11 rounded-md px-3 py-1.5 text-left text-sm font-medium'
       } ${selected ? 'eb-choice-selected font-semibold' : ''}`}
     >
       {children}

@@ -1101,12 +1101,12 @@
     3px 2px 0 -1px #cfc3a9;
 }
 @utility book-bind-tome-pad {
-  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 2) calc(var(--spacing) * 2) calc(var(--spacing) * 4);
   @container (width >= 10rem) {
-    padding: 0.75rem 0.75rem 0.75rem 1.25rem;
+    padding: calc(var(--spacing) * 3) calc(var(--spacing) * 3) calc(var(--spacing) * 3) calc(var(--spacing) * 5);
   }
   @container (width >= 13.5rem) {
-    padding: 1rem 1rem 1rem 1.75rem;
+    padding: calc(var(--spacing) * 4) calc(var(--spacing) * 4) calc(var(--spacing) * 4) calc(var(--spacing) * 7);
   }
 }
 @utility book-bind-tome-rib-rail {
@@ -1129,12 +1129,12 @@
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 68%, 0 100%);
 }
 @utility book-bind-paperback {
-  --paperback-spine: 0.75rem;
+  --paperback-spine: calc(var(--spacing) * 3);
   @container (width >= 10rem) {
-    --paperback-spine: 1rem;
+    --paperback-spine: calc(var(--spacing) * 4);
   }
   @container (width >= 13.5rem) {
-    --paperback-spine: 1.5rem;
+    --paperback-spine: calc(var(--spacing) * 6);
   }
   background-color: #fbf3e6;
   color: #172542;
@@ -1159,7 +1159,7 @@
     3px 2px 0 -1px #dfd6c7;
 }
 @utility book-bind-paperback-pad {
-  padding-left: var(--paperback-spine, 0.75rem);
+  padding-left: var(--paperback-spine, calc(var(--spacing) * 3));
 }
 @utility book-bind-paperback-pill {
   background-color: #f5d8c3;
@@ -1198,12 +1198,12 @@
     3px 2px 0 -1px #cfc6b4;
 }
 @utility book-bind-journal-pad {
-  padding: 0.5rem 1.25rem 0.5rem 0.75rem;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 5) calc(var(--spacing) * 2) calc(var(--spacing) * 3);
   @container (width >= 10rem) {
-    padding: 0.75rem 1.5rem 0.75rem 1rem;
+    padding: calc(var(--spacing) * 3) calc(var(--spacing) * 6) calc(var(--spacing) * 3) calc(var(--spacing) * 4);
   }
   @container (width >= 13.5rem) {
-    padding: 1rem 2rem 1rem 1.25rem;
+    padding: calc(var(--spacing) * 4) calc(var(--spacing) * 8) calc(var(--spacing) * 4) calc(var(--spacing) * 5);
   }
 }
 @utility book-bind-journal-stitch {
@@ -1262,12 +1262,12 @@
     3px 2px 0 -1px #d9cbb6;
 }
 @utility book-bind-stab-pad {
-  padding: 0.5rem 0.5rem 0.5rem 1.25rem;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 2) calc(var(--spacing) * 2) calc(var(--spacing) * 5);
   @container (width >= 10rem) {
-    padding: 0.75rem 0.75rem 0.75rem 1.5rem;
+    padding: calc(var(--spacing) * 3) calc(var(--spacing) * 3) calc(var(--spacing) * 3) calc(var(--spacing) * 6);
   }
   @container (width >= 13.5rem) {
-    padding: 1rem 1rem 1rem 2rem;
+    padding: calc(var(--spacing) * 4) calc(var(--spacing) * 4) calc(var(--spacing) * 4) calc(var(--spacing) * 8);
   }
 }
 @utility book-bind-stab-rail {

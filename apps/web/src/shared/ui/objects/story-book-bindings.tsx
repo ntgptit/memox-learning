@@ -60,7 +60,7 @@ export function StoryBindingFace({
                 ))}
               </span>
             ) : null}
-            <div className={cn('book-bind-tome-frame flex min-h-0 flex-1 flex-col items-center text-center', small ? 'rounded-xs p-1' : 'rounded-r-lg rounded-l-xs p-2 md:p-3')}>
+            <div className={cn('book-bind-tome-frame flex min-h-0 flex-1 flex-col items-center text-center', small ? 'rounded-sm p-1' : 'rounded-r-lg rounded-l-sm p-2 md:p-3')}>
               {showChip ? (
                 <span data-chip="" className="book-bind-tome-pill inline-flex min-h-5 max-w-full shrink-0 items-center truncate rounded-full px-1.5 py-0.5 type-book-meta md:min-h-6 md:px-2">
                   {level}
@@ -97,7 +97,7 @@ export function StoryBindingFace({
             {!small ? <span aria-hidden="true" className="book-bind-journal-stitch pointer-events-none absolute inset-1.5 rounded-r-xl rounded-l-sm" /> : null}
             <span aria-hidden="true" className={cn('book-bind-journal-strap pointer-events-none absolute inset-y-0 z-10', small && 'right-1.5 w-1')} />
             {small ? (
-              <div className="book-bind-journal-patch mt-auto mb-auto flex h-8 w-full items-center justify-center overflow-hidden rounded-xs p-0.5">
+              <div className="book-bind-journal-patch mt-auto mb-auto flex h-8 w-full items-center justify-center overflow-hidden rounded-sm p-0.5">
                 {customArt ?? <span aria-hidden="true" className="block h-0.75 w-4 rounded-full bg-current/55" />}
               </div>
             ) : (
@@ -112,8 +112,8 @@ export function StoryBindingFace({
                     {title}
                   </p>
                 </div>
-                <div className="book-bind-journal-stamp relative mt-auto h-1/4 w-3/4 shrink-0 overflow-hidden rounded-xs p-1">
-                  {customArt ?? <div data-slot="story-book-photo" aria-hidden="true" className="book-bind-journal-photo size-full rounded-xs" />}
+                <div className="book-bind-journal-stamp relative mt-auto h-1/4 w-3/4 shrink-0 overflow-hidden rounded-sm p-1">
+                  {customArt ?? <div data-slot="story-book-photo" aria-hidden="true" className="book-bind-journal-photo size-full rounded-sm" />}
                 </div>
               </>
             )}
@@ -133,7 +133,7 @@ export function StoryBindingFace({
             ))}
           </span>
           {small ? (
-            <div className="book-bind-stab-slip mt-auto mb-auto flex h-8 w-full items-center justify-center overflow-hidden rounded-xs p-0.5">
+            <div className="book-bind-stab-slip mt-auto mb-auto flex h-8 w-full items-center justify-center overflow-hidden rounded-sm p-0.5">
               {customArt ?? <span aria-hidden="true" className="block h-0.75 w-4 rounded-full bg-current/55" />}
             </div>
           ) : (
@@ -233,7 +233,7 @@ export function StoryBindingFace({
         {small ? (
           <div className="flex size-full flex-col justify-between p-1.5">
             <span aria-hidden="true" className="block h-0.75 w-5 rounded-full bg-current/70" />
-            <div className="h-6 w-full overflow-hidden rounded-xs">{customArt ?? <PaperbackScene />}</div>
+            <div className="h-6 w-full overflow-hidden rounded-sm">{customArt ?? <PaperbackScene />}</div>
           </div>
         ) : (
           <>

@@ -16,7 +16,7 @@ export type StoryBookBinding = 'tome' | 'paperback' | 'journal' | 'stab' | 'obi'
 
 const BINDINGS: readonly StoryBookBinding[] = ['tome', 'paperback', 'journal', 'stab', 'obi', 'slipcase']
 const SIZE: Readonly<Record<StoryBookSize, string>> = { m: 'h-42 w-30 md:h-56 md:w-40', l: 'h-52.5 w-37.5 md:h-84 md:w-60', s: 'h-15.5 w-11.5' }
-const RADIUS: Readonly<Record<StoryBookSize, string>> = { m: 'rounded-l-sm rounded-r-2xl', l: 'rounded-l-sm rounded-r-2xl', s: 'rounded-l-xs rounded-r-md' }
+const RADIUS: Readonly<Record<StoryBookSize, string>> = { m: 'rounded-l-sm rounded-r-2xl', l: 'rounded-l-sm rounded-r-2xl', s: 'rounded-l-sm rounded-r-md' }
 const LIFT: Readonly<Record<StoryBookSize, string>> = {
   m: 'transition duration-200 ease-out lift:shadow-book-lift motion-safe:lift:-translate-y-1 motion-safe:lift:-rotate-1 motion-safe:press:translate-y-0 motion-safe:press:rotate-0 motion-reduce:transition-none',
   l: 'transition duration-200 ease-out lift:shadow-book-lift motion-safe:lift:-translate-y-1 motion-safe:lift:-rotate-1 motion-safe:press:translate-y-0 motion-safe:press:rotate-0 motion-reduce:transition-none',
@@ -124,7 +124,7 @@ function EduBookFace({
         </span>
       </div>
       <div className={cn('relative flex min-w-0 flex-1 flex-col', small ? 'p-1' : size === 'l' ? 'p-3 md:p-4' : 'p-2 md:p-3')}>
-        {tier === 'advanced' && !small ? <span aria-hidden="true" className="book-edu-frame pointer-events-none absolute inset-1.5 rounded-r-xl rounded-l-xs" /> : null}
+        {tier === 'advanced' && !small ? <span aria-hidden="true" className="book-edu-frame pointer-events-none absolute inset-1.5 rounded-r-xl rounded-l-sm" /> : null}
         {!small ? <span aria-hidden="true" className="book-edu-ribbon pointer-events-none absolute top-0 right-1.5 md:right-2.5" /> : null}
         {small ? (
           customArt !== null ? (

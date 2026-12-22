@@ -51,12 +51,12 @@ export function HomeView({ data }: HomeViewProps) {
           <HomeNextBlock slides={data.slides} />
         </div>
       }
-      bodyClassName="gap-8 pt-6 md:gap-10 md:pt-8"
+      bodyClassName="gap-10 pt-6 md:pt-8"
     >
       <HomeStudying part="sec" decks={data.studying} tools={<HomeDeckTools part="sec/sh/cl" withCreate={data.studying.length > 0} className={HEAD_TOOLS} />} />
       {ticketed ? <HomeClasses part="sec-2" classes={data.classes ?? []} /> : null}
       {blocks.length === 0 ? null : (
-        <BentoGrid columns="auto" part={pairs}>
+        <BentoGrid columns="auto" part={pairs} className="gap-10">
           {blocks.map((block, index) => {
             const lone = index === blocks.length - 1 && blocks.length % 2 === 1
             return (
@@ -112,7 +112,7 @@ function HomeSkeleton() {
       }
       band={
         <div className={cn(BAND, 'gap-5')}>
-          <Skeleton className="h-10 w-60" />
+          <Skeleton className="h-10 w-48 md:w-60" />
           <Skeleton className="h-9 w-3/4 md:h-12" />
           <Skeleton className="h-5 w-2/3" />
           <Skeleton className="h-12 w-40" />
