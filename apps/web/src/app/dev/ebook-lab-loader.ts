@@ -18,10 +18,17 @@ import { ebookChapterDocumentSchema, type EbookChapterDocument } from '@memox/eb
 
 export type LabAccent = 'primary' | 'secondary' | 'tertiary' | 'quaternary'
 
+export interface LabMediaMetaEntry {
+  width?: number
+  height?: number
+  altByLang: Readonly<Record<string, string>>
+}
+
 export interface ExternalLabBundle {
   label: string
   document: EbookChapterDocument
   translationsByLang: Readonly<Record<string, Readonly<Record<string, string>>>>
+  mediaMetaBySlot: Readonly<Record<string, LabMediaMetaEntry>>
 }
 
 export const LAB_ACCENTS: ReadonlyArray<{ value: LabAccent; label: string }> = [
@@ -120,16 +127,86 @@ export const LAB_CONTENT: Readonly<
   },
 }
 
+function unquoteYaml(raw: string): string {
+  const trimmed = raw.trim()
+  if ((trimmed.startsWith("'") && trimmed.endsWith("'")) || (trimmed.startsWith('"') && trimmed.endsWith('"'))) {
+    return trimmed.slice(1, -1).replace(/''/g, "'")
+  }
+  return trimmed
+}
+
+function parseArtManifestYaml(text: string): Record<string, LabMediaMetaEntry> {
+  const out: Record<string, LabMediaMetaEntry> = {}
+  let currentSlot: string | null = null
+  let inAlt = false
+  let width: number | undefined
+  let height: number | undefined
+  let altByLang: Record<string, string> = {}
+
+  const flush = () => {
+    if (currentSlot !== null) {
+      out[currentSlot] = { width, height, altByLang }
+    }
+  }
+
+  for (const rawLine of text.split(/\r?\n/)) {
+    const slotMatch = /^\s*-\s+slot_key:\s*(.+)$/.exec(rawLine)
+    if (slotMatch !== null) {
+      flush()
+      currentSlot = unquoteYaml(slotMatch[1]!)
+      width = undefined
+      height = undefined
+      altByLang = {}
+      inAlt = false
+      continue
+    }
+    if (currentSlot === null) continue
+    const widthMatch = /^\s+width:\s*(\d+)\s*$/.exec(rawLine)
+    if (widthMatch !== null) {
+      width = Number(widthMatch[1])
+      inAlt = false
+      continue
+    }
+    const heightMatch = /^\s+height:\s*(\d+)\s*$/.exec(rawLine)
+    if (heightMatch !== null) {
+      height = Number(heightMatch[1])
+      inAlt = false
+      continue
+    }
+    if (/^\s+alt:\s*$/.test(rawLine)) {
+      inAlt = true
+      continue
+    }
+    if (inAlt) {
+      const langMatch = /^\s{6,}(ko|en|vi):\s*(.+)$/.exec(rawLine)
+      if (langMatch !== null) {
+        altByLang[langMatch[1]!] = unquoteYaml(langMatch[2]!)
+        continue
+      }
+      if (/^\s{4}\S/.test(rawLine)) {
+        inAlt = false
+      }
+    }
+  }
+  flush()
+  return out
+}
+
 export async function parseExternalLabFiles(
   files: readonly File[],
 ): Promise<{ bundle: ExternalLabBundle | null; errors: string[] }> {
   let nextDoc: EbookChapterDocument | null = null
   let nextLabel = ''
   const nextTranslations: Record<string, Readonly<Record<string, string>>> = {}
+  let nextMediaMeta: Record<string, LabMediaMetaEntry> = {}
   const errors: string[] = []
   for (const file of files) {
     try {
       const text = (await file.text()).replace(/^\uFEFF/, '')
+      if (/\.ya?ml$/i.test(file.name)) {
+        nextMediaMeta = { ...nextMediaMeta, ...parseArtManifestYaml(text) }
+        continue
+      }
       const parsed: unknown = JSON.parse(text)
       const langMatch = /\.([a-z]{2,8})\.translations\.json$/i.exec(file.name)
       if (langMatch !== null && parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed)) {
@@ -152,7 +229,12 @@ export async function parseExternalLabFiles(
   const orderedMap: Record<string, Readonly<Record<string, string>>> = {}
   for (const lang of orderedLangs) orderedMap[lang] = nextTranslations[lang]!
   return {
-    bundle: { label: nextLabel, document: nextDoc, translationsByLang: orderedMap },
+    bundle: {
+      label: nextLabel,
+      document: nextDoc,
+      translationsByLang: orderedMap,
+      mediaMetaBySlot: nextMediaMeta,
+    },
     errors,
   }
 }

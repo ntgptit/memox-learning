@@ -136,6 +136,15 @@ export function EbookLabPage() {
     t: formatLabMessage,
     controls: SHADCN_CONTROLS,
     resolveMediaUrl: (assetId) => LAB_MEDIA[assetId] ?? null,
+    resolveMediaMeta: (assetId) => {
+      const entry = externalBundle?.mediaMetaBySlot[assetId]
+      if (!entry) return undefined
+      return {
+        width: entry.width,
+        height: entry.height,
+        alt: entry.altByLang[effectiveLang] ?? entry.altByLang.ko,
+      }
+    },
     resolveAudioTrackUrl: () => null,
     answers,
     onAnswerChange: handleAnswerChange,
@@ -257,7 +266,7 @@ export function EbookLabPage() {
             <div className="relative overflow-hidden">
               <FileField
                 id="ebook-lab-file-input"
-                accept=".json,application/json"
+                accept=".json,.yaml,.yml,application/json"
                 multiple
                 size="sm"
                 name="hidden"

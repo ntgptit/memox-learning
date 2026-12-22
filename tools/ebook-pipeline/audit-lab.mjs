@@ -51,7 +51,8 @@ async function auditOneTarget(browser, grid, { book, unit, baseUrl, widths, mode
   const docPath = path.join(unitDir, `${unit}.document.json`)
   const enPath = path.join(unitDir, `${unit}.en.translations.json`)
   const viPath = path.join(unitDir, `${unit}.vi.translations.json`)
-  const files = [docPath, enPath, viPath].filter((f) => fs.existsSync(f))
+  const manifestPath = path.join(WORKSPACE, book.workDir, 'art', `${unit}-manifest.yaml`)
+  const files = [docPath, enPath, viPath, manifestPath].filter((f) => fs.existsSync(f))
   if (!fs.existsSync(docPath)) throw new Error(`Missing document JSON: ${docPath}`)
 
   const doc = JSON.parse(fs.readFileSync(docPath, 'utf8').replace(/^\uFEFF/, ''))
@@ -306,7 +307,7 @@ async function auditOneTarget(browser, grid, { book, unit, baseUrl, widths, mode
       for (const f of fails.slice(0, 12)) console.log(`  x ${f}`)
       for (const d of gridDetails.slice(0, 10)) console.log(`    grid: ${d}`)
 
-      // Capture clean page screenshots in Light mode for side-by-side compare
+      // Capture clean page screenshots in Light mode for side-by-side compare, plus representative Dark & VI shots
       if (shots && mode === 'light') {
         await page.evaluate(() => {
           for (const el of document.querySelectorAll('body *')) {
@@ -314,7 +315,6 @@ async function auditOneTarget(browser, grid, { book, unit, baseUrl, widths, mode
               el.style.visibility = 'hidden'
             }
           }
-          // Temporarily disable content-visibility during screenshot loop so every element paints immediately
           for (const pg of document.querySelectorAll('[data-page-id]')) {
             pg.style.contentVisibility = 'visible'
           }
@@ -331,6 +331,50 @@ async function auditOneTarget(browser, grid, { book, unit, baseUrl, widths, mode
           manifest.push({ id: p.pageId, label: p.pageLabel, pageNum, file: fileName })
         }
         fs.writeFileSync(path.join(shotsDir, 'pages.json'), JSON.stringify(manifest, null, 2))
+
+        // At 1440px Light, also capture 1 representative page per pageKind in VI mode
+        if (width === 1440 && compareRoot && fs.existsSync(viPath)) {
+          const extraDir = path.join(compareRoot, book.workDir, 'extra')
+          fs.mkdirSync(extraDir, { recursive: true })
+          const viBtn = page.locator('button', { hasText: /^VI$/i })
+          if ((await viBtn.count()) > 0) {
+            await viBtn.first().click()
+            await page.waitForTimeout(200)
+            const seenKinds = new Set()
+            for (const p of doc.pages) {
+              if (seenKinds.has(p.pageKind)) continue
+              seenKinds.add(p.pageKind)
+              const pageNum = parsePageNumber(p.pageLabel)
+              const loc = page.locator(`[data-page-id="${p.pageId}"]`)
+              await loc.scrollIntoViewIfNeeded()
+              await loc.screenshot({ path: path.join(extraDir, `p${String(pageNum ?? p.pageOrder).padStart(3, '0')}-vi.png`) })
+            }
+            const enBtn = page.locator('button', { hasText: /^EN$/i })
+            if ((await enBtn.count()) > 0) await enBtn.first().click()
+          }
+        }
+      } else if (shots && mode === 'dark' && width === 1440 && compareRoot) {
+        const extraDir = path.join(compareRoot, book.workDir, 'extra')
+        fs.mkdirSync(extraDir, { recursive: true })
+        await page.evaluate(() => {
+          for (const el of document.querySelectorAll('body *')) {
+            if (!el.closest('[data-page-id]') && ['sticky', 'fixed'].includes(getComputedStyle(el).position)) {
+              el.style.visibility = 'hidden'
+            }
+          }
+          for (const pg of document.querySelectorAll('[data-page-id]')) {
+            pg.style.contentVisibility = 'visible'
+          }
+        })
+        const seenKinds = new Set()
+        for (const p of doc.pages) {
+          if (seenKinds.has(p.pageKind)) continue
+          seenKinds.add(p.pageKind)
+          const pageNum = parsePageNumber(p.pageLabel)
+          const loc = page.locator(`[data-page-id="${p.pageId}"]`)
+          await loc.scrollIntoViewIfNeeded()
+          await loc.screenshot({ path: path.join(extraDir, `p${String(pageNum ?? p.pageOrder).padStart(3, '0')}-dark.png`) })
+        }
       }
 
       await page.close()
