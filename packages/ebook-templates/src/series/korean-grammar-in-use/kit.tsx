@@ -1,16 +1,26 @@
-import type { ReactNode } from 'react'
+import { useContext, useState, type ReactNode } from 'react'
 
 import { defineEbookKit } from '../../core/kit/builder.ts'
-import { useHost } from '../../core/kit/context.tsx'
-import type { EbookCoreKit, EbookOptionalCapabilities, EbookTemplateKit } from '../../core/kit/contract.ts'
+import { EbookHostOverrideProvider, useHost } from '../../core/kit/context.tsx'
+import type {
+  EbookCoreKit,
+  EbookIllustrationGalleryItem,
+  EbookOptionalCapabilities,
+  EbookTemplateKit,
+} from '../../core/kit/contract.ts'
 import { renderInlineEmphasis, stripInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
-import type { EbookBlock } from '../../core/schema/index.ts'
+import { isExerciseBlock, type EbookBlock } from '../../core/schema/index.ts'
 import type { PageLayoutStrategy } from '../../core/strategies/contracts.ts'
 import { defaultStrategies } from '../../core/strategies/defaults.tsx'
 import { createStackedPageLayout, type FrameRenderProps } from '../../core/strategies/page-frames.tsx'
 import { kgiuDiscAudioStrategy } from './audio-disc.tsx'
 import { KgiuCueTable } from './cue-table.tsx'
-import { createKgiuQuestionStrategy } from './question-strategy.tsx'
+import { KgiuExerciseMatch } from './match-exercise.tsx'
+import {
+  createKgiuQuestionStrategy,
+  KgiuContinuedFirstContext,
+  KgiuSharedExerciseTranslationContext,
+} from './question-strategy.tsx'
 import { KgiuDrillTipContext, KgiuSpeakingDrill } from './speaking-drill.tsx'
 
 export function shouldShowKgiuHeadingTranslation(
@@ -21,6 +31,67 @@ export function shouldShowKgiuHeadingTranslation(
   if (opts.appearance?.startsWith('label-')) return false
   if (opts.level === 2) return false
   return true
+}
+
+export function KgiuHeadingTranslation({
+  translation,
+  level,
+  appearance,
+  className = 'kgiu-translation-line text-pretty',
+}: {
+  translation?: string
+  level?: number
+  appearance?: string
+  className?: string
+}): ReactNode {
+  const host = useHost()
+  if (!translation) return null
+  if (!shouldShowKgiuHeadingTranslation(host.translationLang, { level, appearance })) return null
+  return (
+    <p lang={host.translationLang} className={className}>
+      {renderInlineEmphasis(translation)}
+    </p>
+  )
+}
+
+export function KgiuLessonBand({
+  title,
+  subtitle,
+  translation,
+  audioCue,
+  bandClassName,
+  badgeNode,
+}: {
+  title: string
+  subtitle?: string
+  translation?: string
+  audioCue?: ReactNode
+  bandClassName: string
+  badgeNode?: ReactNode
+}): ReactNode {
+  const host = useHost()
+  const showTr = Boolean(translation) && shouldShowKgiuHeadingTranslation(host.translationLang, { level: 2 })
+  return (
+    <div data-kgiu-heading="lesson" className="flex flex-col gap-2">
+      <div className={`${bandClassName} flex flex-col justify-center gap-1`}>
+        <div className="flex min-w-0 items-center gap-4">
+          {badgeNode}
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <h2 className="kgiu-lesson-title min-w-0 text-balance font-extrabold leading-tight tracking-tight">
+              {renderInlineEmphasis(title)}
+            </h2>
+            {subtitle ? <p className="text-sm opacity-90">{renderInlineEmphasis(subtitle)}</p> : null}
+            {showTr && translation ? (
+              <p lang={host.translationLang} className="kgiu-translation-line kgiu-band-tr text-pretty">
+                {renderInlineEmphasis(translation)}
+              </p>
+            ) : null}
+          </div>
+        </div>
+      </div>
+      {audioCue ? <div className="kgiu-band-audio flex justify-end">{audioCue}</div> : null}
+    </div>
+  )
 }
 
 export function KgiuImagePlaceholder({
@@ -36,16 +107,18 @@ export function KgiuImagePlaceholder({
   const meta = assetId ? host.resolveMediaMeta?.(assetId) : undefined
   const resolvedAspect =
     meta?.width && meta?.height ? `${String(meta.width)} / ${String(meta.height)}` : aspect
-  const resolvedAlt = alt || meta?.alt || ''
+  const useMetaAlt = host.showTranslation && Boolean(meta?.alt)
+  const resolvedAlt = useMetaAlt ? meta!.alt! : (alt || meta?.alt || '')
   const isPortrait = meta?.width !== undefined && meta?.height !== undefined && meta.height > meta.width
-  const widthLimit = isPortrait ? 'max-w-xs' : 'max-w-xl'
+  const widthLimit = isPortrait ? 'max-w-xs' : 'kgiu-illustration-max'
   return (
     <div
       role="img"
       aria-label={stripInlineEmphasis(resolvedAlt)}
+      lang={useMetaAlt ? host.translationLang : undefined}
       data-media-slot={assetId}
       style={{ aspectRatio: resolvedAspect }}
-      className={`kgiu-img-placeholder mx-auto flex min-h-28 w-full ${widthLimit} flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-4 text-center`}
+      className={`kgiu-img-placeholder mx-auto flex min-h-24 w-full ${widthLimit} flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-3 text-center`}
     >
       <svg
         aria-hidden="true"
@@ -73,7 +146,7 @@ export function KgiuFrameGroup({ frame, ariaLabel, children }: FrameRenderProps)
       : frame.kind === 'note'
         ? 'kgiu-frame-note gap-4 rounded-lg border p-4 sm:p-6'
         : frame.kind === 'compare'
-          ? 'kgiu-frame-compare gap-8 rounded-lg border p-4 sm:p-6'
+          ? 'kgiu-frame-compare gap-6 rounded-lg border p-4 sm:p-6'
           : 'gap-4 rounded-lg border border-[var(--eb-paper-edge)] bg-[var(--eb-surface-soft)]/50 p-4 sm:p-6'
   return (
     <section
@@ -89,32 +162,288 @@ export function KgiuFrameGroup({ frame, ariaLabel, children }: FrameRenderProps)
   )
 }
 
-const stackedKgiuBaseLayout = createStackedPageLayout({ renderFrame: KgiuFrameGroup })
+function hasNonEchoTranslation(
+  source: string | undefined,
+  translated: string | undefined,
+): boolean {
+  if (!translated || !translated.trim()) return false
+  if (source && translated.trim() === source.trim()) return false
+  return true
+}
 
-export const kgiuPageLayout: PageLayoutStrategy = {
-  id: 'kgiu-stacked-with-drill-tips',
-  Render: ({ page, blocks, renderBlock }) => {
-    const tipMap = new Map<string, Extract<EbookBlock, { kind: 'glossary-box' }>>()
-    const consumedTipIds = new Set<string>()
-    for (let i = 0; i < blocks.length - 1; i += 1) {
-      const curr = blocks[i]!
-      const next = blocks[i + 1]!
-      if (
-        curr.kind === 'speaking-drill' &&
-        next.kind === 'glossary-box' &&
-        (next.payload.title ?? '').trim().toLowerCase() === 'tip'
-      ) {
-        tipMap.set(curr.blockId, next)
-        consumedTipIds.add(next.blockId)
-      }
-    }
-    const visibleBlocks = consumedTipIds.size > 0 ? blocks.filter((b) => !consumedTipIds.has(b.blockId)) : blocks
+function leadBlockHasTranslation(
+  blk: EbookBlock,
+  translations: Readonly<Record<string, string | undefined>>,
+): boolean {
+  if (blk.kind === 'page-note') {
     return (
-      <KgiuDrillTipContext.Provider value={tipMap}>
-        <stackedKgiuBaseLayout.Render page={page} blocks={visibleBlocks} renderBlock={renderBlock} />
-      </KgiuDrillTipContext.Provider>
+      hasNonEchoTranslation(blk.payload.body, translations[`note:${blk.blockId}`]) ||
+      hasNonEchoTranslation(blk.payload.title, translations[`block:${blk.blockId}`])
     )
-  },
+  }
+  if (blk.kind === 'reading-passage') {
+    if (hasNonEchoTranslation(blk.payload.title, translations[`block:${blk.blockId}`])) return true
+    return blk.payload.paragraphs.some((p) => hasNonEchoTranslation(p.text, translations[`line:${p.lineId}`]))
+  }
+  return false
+}
+
+function KgiuSharedExerciseLeadWrapper({
+  ownerKey,
+  showOwnToggle,
+  groupBlocks,
+  children,
+}: {
+  ownerKey: string
+  showOwnToggle: boolean
+  groupBlocks: readonly EbookBlock[]
+  children: ReactNode
+}): ReactNode {
+  const host = useHost()
+  const shared = useContext(KgiuSharedExerciseTranslationContext)
+  const revealed = shared?.revealedByExerciseId[ownerKey] === true
+  const effectiveShow = host.showTranslation && revealed
+  const hasAny = showOwnToggle && groupBlocks.some((b) => leadBlockHasTranslation(b, host.translations))
+  return (
+    <div className="flex flex-col gap-2">
+      {showOwnToggle && host.showTranslation && hasAny ? (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            lang={host.uiLang}
+            data-slot="row"
+            data-kgiu-tr-toggle={ownerKey}
+            aria-pressed={revealed}
+            onClick={() => shared?.toggleExercise(ownerKey)}
+            className="kgiu-ex-tr-toggle inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:min-h-9"
+          >
+            {host.t('ebook.exercise.showTranslation')}
+          </button>
+        </div>
+      ) : null}
+      <EbookHostOverrideProvider host={{ ...host, showTranslation: effectiveShow }}>
+        {children}
+      </EbookHostOverrideProvider>
+    </div>
+  )
+}
+
+export function createKgiuPageLayout(options?: {
+  id?: string
+  renderFrame?: (props: FrameRenderProps) => ReactNode
+  hideExerciseTranslationsByDefault?: boolean
+}): PageLayoutStrategy {
+  const stackedBase = createStackedPageLayout({ renderFrame: options?.renderFrame ?? KgiuFrameGroup })
+  const hideByDefault = options?.hideExerciseTranslationsByDefault === true
+
+  return {
+    id: options?.id ?? 'kgiu-stacked-with-drill-tips',
+    Render: ({ page, blocks, renderBlock }) => {
+      const [revealedByExerciseId, setRevealedByExerciseId] = useState<Record<string, boolean>>({})
+      const tipMap = new Map<string, Extract<EbookBlock, { kind: 'glossary-box' }>>()
+      const consumedTipIds = new Set<string>()
+      for (let i = 0; i < blocks.length - 1; i += 1) {
+        const curr = blocks[i]!
+        const next = blocks[i + 1]!
+        if (
+          curr.kind === 'speaking-drill' &&
+          next.kind === 'glossary-box' &&
+          (next.payload.title ?? '').trim().toLowerCase() === 'tip'
+        ) {
+          tipMap.set(curr.blockId, next)
+          consumedTipIds.add(next.blockId)
+        }
+      }
+      const visibleBlocks = consumedTipIds.size > 0 ? blocks.filter((b) => !consumedTipIds.has(b.blockId)) : blocks
+
+      const firstContinuedBlockIds = new Set<string>()
+      const seenContinuedFrames = new Set<string>()
+      for (const blk of visibleBlocks) {
+        if (blk.frame?.continued === true && isExerciseBlock(blk) && !seenContinuedFrames.has(blk.frame.frameId)) {
+          seenContinuedFrames.add(blk.frame.frameId)
+          firstContinuedBlockIds.add(blk.blockId)
+        }
+      }
+
+      const leadBindingByBlockId = new Map<string, { ownerKey: string; showOwnToggle: boolean; groupBlocks: EbookBlock[] }>()
+      const leadBlocksByExerciseId = new Map<string, EbookBlock[]>()
+      if (hideByDefault) {
+        let i = 0
+        while (i < visibleBlocks.length) {
+          const blk = visibleBlocks[i]!
+          const inExerciseRegion =
+            blk.frame?.kind === 'exercise' || page.pageKind === 'chapter-test' || page.pageKind === 'exercise'
+          const isLead = inExerciseRegion && (blk.kind === 'reading-passage' || blk.kind === 'page-note')
+          if (!isLead) {
+            i += 1
+            continue
+          }
+          const run: EbookBlock[] = [blk]
+          let j = i + 1
+          while (j < visibleBlocks.length) {
+            const nextBlk = visibleBlocks[j]!
+            if (nextBlk.frame?.frameId !== blk.frame?.frameId) break
+            if (nextBlk.kind === 'reading-passage' || nextBlk.kind === 'page-note') {
+              run.push(nextBlk)
+              j += 1
+              continue
+            }
+            break
+          }
+          let ownerExercise: EbookBlock | undefined
+          for (let k = j; k < visibleBlocks.length; k += 1) {
+            const cand = visibleBlocks[k]!
+            if (cand.frame?.frameId !== blk.frame?.frameId) break
+            if (isExerciseBlock(cand)) {
+              ownerExercise = cand
+              break
+            }
+          }
+          if (ownerExercise) {
+            const existing = leadBlocksByExerciseId.get(ownerExercise.blockId) ?? []
+            existing.push(...run)
+            leadBlocksByExerciseId.set(ownerExercise.blockId, existing)
+            for (const member of run) {
+              leadBindingByBlockId.set(member.blockId, {
+                ownerKey: ownerExercise.blockId,
+                showOwnToggle: false,
+                groupBlocks: run,
+              })
+            }
+          } else {
+            const groupKey = run[0]!.blockId
+            run.forEach((member, idx) => {
+              leadBindingByBlockId.set(member.blockId, {
+                ownerKey: groupKey,
+                showOwnToggle: idx === 0,
+                groupBlocks: run,
+              })
+            })
+          }
+          i = j
+        }
+      }
+
+      const toggleExercise = (exerciseId: string) => {
+        setRevealedByExerciseId((prev) => ({ ...prev, [exerciseId]: !prev[exerciseId] }))
+      }
+
+      const wrappedRenderBlock = (blk: EbookBlock): ReactNode => {
+        const binding = leadBindingByBlockId.get(blk.blockId)
+        if (binding !== undefined) {
+          return (
+            <KgiuSharedExerciseLeadWrapper
+              key={blk.blockId}
+              ownerKey={binding.ownerKey}
+              showOwnToggle={binding.showOwnToggle}
+              groupBlocks={binding.groupBlocks}
+            >
+              {renderBlock(blk)}
+            </KgiuSharedExerciseLeadWrapper>
+          )
+        }
+        return renderBlock(blk)
+      }
+
+      return (
+        <KgiuContinuedFirstContext.Provider value={firstContinuedBlockIds}>
+          <KgiuSharedExerciseTranslationContext.Provider
+            value={{
+              revealedByExerciseId,
+              toggleExercise,
+              hasLeadBlock: (exerciseId) => (leadBlocksByExerciseId.get(exerciseId)?.length ?? 0) > 0,
+            }}
+          >
+            <KgiuDrillTipContext.Provider value={tipMap}>
+              <stackedBase.Render page={page} blocks={visibleBlocks} renderBlock={wrappedRenderBlock} />
+            </KgiuDrillTipContext.Provider>
+          </KgiuSharedExerciseTranslationContext.Provider>
+        </KgiuContinuedFirstContext.Provider>
+      )
+    },
+  }
+}
+
+export const kgiuPageLayout: PageLayoutStrategy = createKgiuPageLayout()
+
+function KgiuIllustrationGallery({
+  items,
+  columns,
+  appearance,
+}: {
+  items: readonly EbookIllustrationGalleryItem[]
+  columns?: 2 | 3
+  appearance?: string
+}): ReactNode {
+  const host = useHost()
+  if (appearance === 'sequence-4') {
+    return (
+      <div
+        data-appearance="sequence-4"
+        className="kgiu-seq-4 rounded-xl border border-[var(--eb-paper-edge)] bg-[var(--eb-paper)] p-3 sm:p-4"
+      >
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+          {items.map((item, idx) => (
+            <div key={item.itemId} className="kgiu-seq-4-cell relative flex flex-col gap-1.5">
+              <span className="kgiu-seq-4-num absolute top-1.5 left-1.5 z-10 inline-flex size-6 items-center justify-center rounded-full bg-[var(--eb-paper)]/90 font-sans text-xs font-extrabold tabular-nums shadow-2xs">
+                {String(idx + 1)}
+              </span>
+              {idx > 0 && idx % 4 !== 0 ? (
+                <span aria-hidden="true" className="kgiu-seq-4-arrow hidden font-sans text-sm font-bold sm:inline">
+                  →
+                </span>
+              ) : null}
+              {item.src ? (
+                <img
+                  src={item.src}
+                  alt={stripInlineEmphasis(item.alt)}
+                  className="aspect-4/3 w-full rounded-lg object-contain"
+                />
+              ) : (
+                <div
+                  role="img"
+                  aria-label={stripInlineEmphasis(item.alt)}
+                  lang={host.showTranslation ? host.translationLang : undefined}
+                  className="kgiu-img-placeholder flex aspect-4/3 w-full items-center justify-center rounded-lg border border-dashed p-2 text-center text-xs"
+                >
+                  {renderInlineEmphasis(item.alt)}
+                </div>
+              )}
+              {item.caption ? (
+                <p className="text-center text-xs text-[var(--eb-ink-muted)]">{renderInlineEmphasis(item.caption)}</p>
+              ) : null}
+            </div>
+          ))}
+        </div>
+      </div>
+    )
+  }
+  const gridCols =
+    appearance === 'grid-4'
+      ? 'grid-cols-2 sm:grid-cols-4'
+      : appearance === 'grid-5' || appearance === 'grid-6'
+        ? 'grid-cols-2 sm:grid-cols-3'
+        : columns === 3
+          ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+          : 'grid-cols-1 sm:grid-cols-2'
+  return (
+    <div data-appearance={appearance} className={`grid gap-4 ${gridCols}`}>
+      {items.map((item) => (
+        <figure key={item.itemId} className="flex flex-col items-center gap-1.5">
+          {item.src ? (
+            <img src={item.src} alt={stripInlineEmphasis(item.alt)} className="max-h-56 w-auto max-w-full rounded-lg object-contain" />
+          ) : (
+            <KgiuImagePlaceholder alt={item.alt} />
+          )}
+          {item.caption ? (
+            <figcaption className="text-center text-pretty text-xs text-[var(--eb-ink-muted)]">
+              {renderInlineEmphasis(item.caption)}
+            </figcaption>
+          ) : null}
+        </figure>
+      ))}
+    </div>
+  )
 }
 
 export const kgiuSeriesCoreKit: EbookCoreKit = {
@@ -133,23 +462,28 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
       ) : null}
     </section>
   ),
-  ChapterHeader: ({ title, subtitle, translation, badge, audioCue }) => (
-    <header className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-baseline gap-3">
-          {badge ? <span className="kgiu-chapter-badge rounded-full px-3 py-1 text-sm font-extrabold">{renderInlineEmphasis(badge)}</span> : null}
-          <h1 className="text-balance text-3xl font-extrabold tracking-tight sm:text-4xl">{renderInlineEmphasis(title)}</h1>
-        </div>
-        {audioCue}
-      </div>
-      {subtitle ? <p className="text-base opacity-90">{renderInlineEmphasis(subtitle)}</p> : null}
-      {translation ? <p className="kgiu-translation-line text-pretty">{renderInlineEmphasis(translation)}</p> : null}
-    </header>
-  ),
-  SectionHeading: ({ title, subtitle, translation, badge, level = 2, appearance, audioCue }) => {
+  ChapterHeader: ({ title, subtitle, translation, badge, audioCue }) => {
     const host = useHost()
+    return (
+      <header className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-baseline gap-3">
+            {badge ? <span className="kgiu-chapter-badge rounded-full px-3 py-1 text-sm font-extrabold">{renderInlineEmphasis(badge)}</span> : null}
+            <h1 className="text-balance text-3xl font-extrabold tracking-tight sm:text-4xl">{renderInlineEmphasis(title)}</h1>
+          </div>
+          {audioCue}
+        </div>
+        {subtitle ? <p className="text-base opacity-90">{renderInlineEmphasis(subtitle)}</p> : null}
+        {translation ? (
+          <p lang={host.translationLang} className="kgiu-translation-line text-pretty">
+            {renderInlineEmphasis(translation)}
+          </p>
+        ) : null}
+      </header>
+    )
+  },
+  SectionHeading: ({ title, subtitle, translation, badge, level = 2, appearance, audioCue }) => {
     const Tag = level === 1 ? 'h1' : level === 3 ? 'h3' : 'h2'
-    const showTr = Boolean(translation) && shouldShowKgiuHeadingTranslation(host.translationLang, { level, appearance })
     return (
       <div data-kgiu-heading={appearance ?? `level-${String(level)}`} className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -158,13 +492,14 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
             <Tag className="text-balance text-xl font-bold tracking-tight">{renderInlineEmphasis(title)}</Tag>
           </div>
           {subtitle ? <p className="text-sm text-[var(--eb-ink-muted)]">{renderInlineEmphasis(subtitle)}</p> : null}
-          {showTr && translation ? <p className="kgiu-translation-line text-pretty">{renderInlineEmphasis(translation)}</p> : null}
+          <KgiuHeadingTranslation translation={translation} level={level} appearance={appearance} />
         </div>
         {audioCue}
       </div>
     )
   },
   ExampleFrame: ({ label, variant, appearance, children }) => {
+    const cleanLabel = label?.replace(/\s*·\s*Example\s*$/i, '')
     if (appearance === 'prose') {
       return (
         <div data-kgiu-example="prose" className="flex flex-col gap-2">
@@ -182,7 +517,7 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
     if (appearance === 'formula') {
       return (
         <div data-kgiu-example="formula" className="kgiu-formula-box grid grid-cols-1 gap-2 rounded-lg border px-4 py-3 font-medium sm:grid-cols-2 sm:gap-6">
-          {label ? <span className="col-span-full text-xs font-bold uppercase tracking-wide text-[var(--eb-ink-muted)]">{renderInlineEmphasis(label)}</span> : null}
+          {cleanLabel ? <span className="col-span-full text-xs font-bold uppercase tracking-wide text-[var(--eb-ink-muted)]">{renderInlineEmphasis(cleanLabel)}</span> : null}
           {children}
         </div>
       )
@@ -190,9 +525,9 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
     if (variant === 'bogi') {
       return (
         <div data-kgiu-example="bogi" className="kgiu-bogi-box flex flex-col gap-2 rounded-lg border px-4 py-3">
-          {label ? (
+          {cleanLabel ? (
             <span className="kgiu-bogi-pill inline-flex self-start rounded px-3 py-1 text-xs font-bold leading-none">
-              {renderInlineEmphasis(label)}
+              {renderInlineEmphasis(cleanLabel)}
             </span>
           ) : null}
           <div className="flex flex-col gap-2">{children}</div>
@@ -204,14 +539,14 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
         data-kgiu-example={appearance ?? variant ?? 'default'}
         className="flex flex-col gap-2 rounded-lg border border-[var(--eb-paper-edge)] bg-[var(--eb-paper)]/80 px-4 py-3"
       >
-        {label ? <span className="text-xs font-bold text-[var(--eb-ink-muted)]">{renderInlineEmphasis(label)}</span> : null}
+        {cleanLabel ? <span className="text-xs font-bold text-[var(--eb-ink-muted)]">{renderInlineEmphasis(cleanLabel)}</span> : null}
         {children}
       </div>
     )
   },
   DialogueItem: ({ speaker, children, translation, translationLang, appearance }) => (
-    <div data-kgiu-dialogue-item={appearance} className="grid grid-cols-[minmax(1.75rem,auto)_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1">
-      <strong className="kgiu-speaker eb-accent-ink font-bold">{renderInlineEmphasis(speaker)}</strong>
+    <div data-kgiu-dialogue-item={appearance} className="grid grid-cols-[minmax(1.5rem,auto)_minmax(0,1fr)] items-baseline gap-x-2.5 gap-y-1">
+      <span className="kgiu-speaker">{renderInlineEmphasis(speaker)}</span>
       <div className="flex min-w-0 flex-col gap-1">
         <div className="text-pretty leading-relaxed">{children}</div>
         {translation ? (
@@ -222,22 +557,29 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
       </div>
     </div>
   ),
-  VocabChip: ({ term, subtext, media, saved, onSelect }) => (
-    <button
-      type="button"
-      data-slot="row"
-      onClick={onSelect}
-      aria-pressed={saved}
-      className="kgiu-vocab-row flex min-h-11 w-full cursor-pointer items-baseline justify-between gap-2 rounded-lg px-2 py-1 text-left text-sm transition-colors hover:bg-[var(--eb-surface-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-    >
-      <span className="flex min-w-0 flex-1 items-baseline gap-2">
-        {media}
-        <strong className="shrink-0 font-bold text-[var(--eb-ink)]">{renderInlineEmphasis(term)}</strong>
-        {subtext ? <span className="min-w-0 flex-1 text-pretty text-[var(--eb-ink-muted)]">{renderInlineEmphasis(subtext)}</span> : null}
-      </span>
-      {saved ? <span className="eb-accent-ink shrink-0 text-xs font-bold">✓</span> : null}
-    </button>
-  ),
+  VocabChip: ({ term, subtext, media, saved, onSelect }) => {
+    const host = useHost()
+    return (
+      <button
+        type="button"
+        data-slot="row"
+        onClick={onSelect}
+        aria-pressed={saved}
+        className="kgiu-vocab-row flex min-h-11 w-full cursor-pointer items-baseline justify-between gap-2 rounded-lg px-2 py-1 text-left text-sm transition-colors hover:bg-[var(--eb-surface-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        <span className="flex min-w-0 flex-1 items-baseline gap-2">
+          {media}
+          <strong className="shrink-0 font-bold text-[var(--eb-ink)]">{renderInlineEmphasis(term)}</strong>
+          {subtext ? (
+            <span lang={host.translationLang} className="min-w-0 flex-1 text-pretty font-sans text-[var(--eb-ink-muted)]">
+              {renderInlineEmphasis(subtext)}
+            </span>
+          ) : null}
+        </span>
+        {saved ? <span className="eb-accent-ink shrink-0 text-xs font-bold">✓</span> : null}
+      </button>
+    )
+  },
   AnswerLine: ({ before, after, input }) => (
     <span className="inline-flex max-w-full flex-wrap items-baseline gap-x-1 gap-y-1 leading-relaxed">
       {before ? <span>{renderInlineEmphasis(before)}</span> : null}
@@ -253,7 +595,7 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
           ? `(${String(value)})`
           : String(value)
     return (
-      <span className="kgiu-item-num inline-flex shrink-0 items-baseline font-bold tabular-nums">
+      <span className="kgiu-item-num inline-flex shrink-0 items-baseline tabular-nums">
         {renderInlineEmphasis(display)}
       </span>
     )
@@ -280,7 +622,9 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
           data-note-source-empty={sourceEmpty}
           className="kgiu-note-reference flex items-start gap-2 py-1 font-medium"
         >
-          <span aria-hidden="true" className="shrink-0">☞</span>
+          <span data-kgiu-ref-icon="" aria-hidden="true" className="shrink-0">
+            ☞
+          </span>
           <div className="min-w-0 flex-1">{children}</div>
         </div>
       )
@@ -302,15 +646,15 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
         data-note-source-empty={sourceEmpty}
         className="kgiu-frame-note flex flex-col gap-2 rounded-lg border p-4"
       >
-        {title ? <p className="font-bold text-[var(--eb-ink)]">{renderInlineEmphasis(title)}</p> : null}
+        {title ? <h4 className="font-bold text-[var(--eb-ink)]">{renderInlineEmphasis(title)}</h4> : null}
         <div className="text-pretty leading-relaxed">{children}</div>
       </aside>
     )
   },
   IllustrationFrame: ({ src, alt, caption, assetId }) => (
-    <figure className="flex flex-col items-center gap-2">
+    <figure className="kgiu-illustration-fig flex flex-col items-center gap-2">
       {src ? (
-        <img src={src} alt={stripInlineEmphasis(alt)} data-media-slot={assetId} className="max-h-96 w-auto max-w-full rounded-lg object-contain" />
+        <img src={src} alt={stripInlineEmphasis(alt)} data-media-slot={assetId} className="kgiu-illustration-img max-h-96 w-auto max-w-full rounded-lg object-contain" />
       ) : (
         <KgiuImagePlaceholder alt={alt} assetId={assetId} />
       )}
@@ -322,13 +666,20 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
 export const kgiuSeriesOptionalCapabilities: EbookOptionalCapabilities = {
   CueTable: (props) => <KgiuCueTable {...props} />,
   SpeakingDrill: (props) => <KgiuSpeakingDrill {...props} />,
+  ExerciseMatch: (props) => <KgiuExerciseMatch {...props} />,
+  IllustrationGallery: (props) => <KgiuIllustrationGallery {...props} />,
   WordBank: ({ words }) => (
-    <div className="kgiu-word-bank flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg border border-[var(--eb-paper-edge)] bg-[var(--eb-paper)] px-4 py-3 text-base font-medium">
-      {words.map((word) => (
-        <span key={word} className="text-[var(--eb-ink)]">
-          {renderInlineEmphasis(word)}
-        </span>
-      ))}
+    <div className="kgiu-word-bank flex flex-wrap items-center gap-x-5 gap-y-2 rounded-lg border border-[var(--eb-paper-edge)] bg-[var(--eb-paper)] px-4 py-2.5">
+      <span className="kgiu-word-bank-badge shrink-0 rounded px-2 py-0.5 font-sans text-xs font-bold leading-none">
+        보기
+      </span>
+      <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-6 gap-y-1.5 font-medium">
+        {words.map((word) => (
+          <span key={word} className="text-[var(--eb-ink)]">
+            {renderInlineEmphasis(word)}
+          </span>
+        ))}
+      </div>
     </div>
   ),
   LabeledDiagramOverlay: ({ src, alt, appearance, assetId, children }) => (
@@ -336,7 +687,7 @@ export const kgiuSeriesOptionalCapabilities: EbookOptionalCapabilities = {
       {src ? (
         <img src={src} alt={stripInlineEmphasis(alt)} data-media-slot={assetId} className="block h-auto w-full object-contain" />
       ) : (
-        <KgiuImagePlaceholder alt={alt} aspect="16 / 9" assetId={assetId} />
+        <KgiuImagePlaceholder alt={alt} aspect="1 / 1" assetId={assetId} />
       )}
       {children}
     </div>

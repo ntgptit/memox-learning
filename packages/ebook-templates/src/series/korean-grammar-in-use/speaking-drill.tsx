@@ -12,16 +12,29 @@ type GlossaryBoxBlock = Extract<EbookBlock, { kind: 'glossary-box' }>
 
 export const KgiuDrillTipContext = createContext<ReadonlyMap<string, GlossaryBoxBlock>>(new Map())
 
+function normalizeLinesForMatch(lines: ReadonlyArray<{ speaker?: string; text: string }>): string {
+  return lines
+    .map((line) => `${(line.speaker ?? '').trim()}:${stripInlineEmphasis(line.text).replace(/\s+/g, '')}`)
+    .join('|')
+}
+
 export function KgiuTipBubble({ block }: { block: GlossaryBoxBlock }): ReactNode {
   const host = useHost()
   const entries = block.payload.entries
   const twoCols = entries.length >= 4
+  const tipTitle = block.payload.title ?? 'Tip'
   return (
-    <aside data-kgiu-tip-bubble={block.blockId} className="kgiu-tip-bubble relative flex flex-col gap-2 rounded-lg border px-4 py-3">
-      <span className="kgiu-tip-badge inline-flex self-start rounded-full px-3 py-1 text-xs font-extrabold leading-none">
-        {renderInlineEmphasis(block.payload.title ?? 'Tip')}
-      </span>
-      <div className={twoCols ? 'grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2' : 'flex flex-col gap-1'}>
+    <aside
+      data-kgiu-tip-bubble={block.blockId}
+      className="kgiu-tip-bubble relative mt-2 w-fit max-w-full rounded-xl border px-3.5 pt-3 pb-2"
+    >
+      <h4
+        lang="en"
+        className="kgiu-tip-badge absolute -top-2.5 left-3 inline-flex items-center rounded-full px-2.5 py-0.5 font-sans text-xs font-extrabold leading-none"
+      >
+        {renderInlineEmphasis(tipTitle)}
+      </h4>
+      <div className={twoCols ? 'grid grid-cols-1 gap-x-5 gap-y-0.5 sm:grid-cols-2' : 'flex flex-col gap-0.5'}>
         {entries.map((entry) => {
           const meaning = host.translations[translationKey.vocab(entry.vocabId)]
           const saved = host.savedVocabKeys.has(entry.vocabId)
@@ -40,11 +53,16 @@ export function KgiuTipBubble({ block }: { block: GlossaryBoxBlock }): ReactNode
                   audioCue: entry.audioCue,
                 })
               }
-              className="flex min-h-11 w-full cursor-pointer items-baseline gap-2 rounded-lg px-2 py-1 text-left text-sm transition-colors hover:bg-[var(--eb-surface-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="kgiu-tip-entry flex w-full cursor-pointer items-baseline gap-2 rounded px-1.5 py-0.5 text-left transition-colors hover:bg-[var(--eb-surface-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
-              <strong className="shrink-0 font-bold text-[var(--eb-ink)]">{renderInlineEmphasis(entry.term)}</strong>
+              <strong className="shrink-0 font-sans font-bold text-[var(--eb-ink)]">
+                {renderInlineEmphasis(entry.term)}
+              </strong>
               {meaning ? (
-                <span className="min-w-0 flex-1 text-pretty text-[var(--eb-ink-muted)]">
+                <span
+                  lang={host.translationLang}
+                  className="kgiu-tip-meaning min-w-0 flex-1 text-pretty font-sans text-[var(--eb-ink-muted)]"
+                >
                   {renderInlineEmphasis(meaning)}
                 </span>
               ) : null}
@@ -80,13 +98,32 @@ export function KgiuSpeakingDrill({
 
   const pairs = block.payload.cuePairs ?? []
   const activePair = selectedIdx !== null ? pairs[selectedIdx] : undefined
-  const activeSampleLines = activePair?.sampleLines && activePair.sampleLines.length > 0 ? activePair.sampleLines : null
-  const activeSampleAnswer = activeSampleLines === null ? activePair?.sampleAnswer : undefined
+  const modelNorm = normalizeLinesForMatch(block.payload.modelLines)
+  const rawSampleLines =
+    activePair?.sampleLines && activePair.sampleLines.length > 0 ? activePair.sampleLines : null
+  const activeMatchesModel =
+    rawSampleLines !== null && normalizeLinesForMatch(rawSampleLines) === modelNorm
+  const activeSampleLines = activeMatchesModel ? null : rawSampleLines
+  const activeSampleAnswer =
+    activeMatchesModel || activeSampleLines !== null ? undefined : activePair?.sampleAnswer
 
   const isCompactSideTip = pairedTip !== undefined && !block.payload.modelAssetId && pairedTip.payload.entries.length <= 3
 
+  let colAWeight = 38
+  const twoColPairs = pairs.filter((pair) => pair.chips.length > 1)
+  if (twoColPairs.length > 0) {
+    const avgA =
+      twoColPairs.reduce((sum, pair) => sum + stripInlineEmphasis(pair.chips[0] ?? '').length, 0) / twoColPairs.length
+    const avgB =
+      twoColPairs.reduce((sum, pair) => sum + stripInlineEmphasis(pair.chips.slice(1).join(' ')).length, 0) /
+      twoColPairs.length
+    const ratio = avgA + avgB > 0 ? Math.round((avgA / (avgA + avgB)) * 100) : 40
+    colAWeight = Math.max(33, Math.min(46, ratio))
+  }
+  const colSplitStyle = { '--kgiu-drill-col-a': `${String(colAWeight)}%` } as React.CSSProperties
+
   return (
-    <div data-kgiu-speaking-drill={block.blockId} className="flex flex-col gap-6">
+    <div data-kgiu-speaking-drill={block.blockId} className="flex flex-col gap-5">
       {promptSource || promptTr || block.payload.audioCue ? (
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -120,6 +157,7 @@ export function KgiuSpeakingDrill({
             <div
               role="img"
               aria-label={stripInlineEmphasis(modelAltText) || block.payload.modelAssetId}
+              lang={host.showTranslation && modelAltText ? host.translationLang : undefined}
               data-media-slot={block.payload.modelAssetId}
               style={{ aspectRatio: modelAspect }}
               className="kgiu-img-placeholder flex w-full shrink-0 flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-3 text-center text-xs sm:w-[30%]"
@@ -143,15 +181,15 @@ export function KgiuSpeakingDrill({
           )
         ) : null}
 
-        <div className="flex min-w-0 flex-1 flex-col gap-3">
-          <div className="flex min-w-0 flex-col gap-2">
+        <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+          <div className="flex min-w-0 flex-col gap-1.5">
             {activeSampleLines !== null ? (
               activeSampleLines.map((line, idx) => (
-                <div key={`sample-${String(idx)}`} data-drill-active-sample="true" className="flex items-baseline gap-3 leading-relaxed">
+                <div key={`sample-${String(idx)}`} data-drill-active-sample="true" className="grid grid-cols-[minmax(1.5rem,auto)_minmax(0,1fr)] items-baseline gap-x-2.5 leading-relaxed">
                   {line.speaker ? (
-                    <strong className="kgiu-speaker eb-accent-ink w-6 shrink-0 font-bold">{renderInlineEmphasis(line.speaker)}</strong>
+                    <span className="kgiu-speaker">{renderInlineEmphasis(line.speaker)}</span>
                   ) : null}
-                  <p className="min-w-0 flex-1 text-pretty">{renderInlineEmphasis(line.text)}</p>
+                  <p className="col-start-2 min-w-0 text-pretty">{renderInlineEmphasis(line.text)}</p>
                 </div>
               ))
             ) : activeSampleAnswer ? (
@@ -162,18 +200,18 @@ export function KgiuSpeakingDrill({
               block.payload.modelLines.map((line) => {
                 const tr = resolveTranslation(host, translationKey.line(line.lineId), line.text)
                 return (
-                  <div key={line.lineId} className="flex flex-col gap-1">
+                  <div key={line.lineId} className="flex flex-col gap-0.5">
                     <div className="flex items-baseline justify-between gap-2 leading-relaxed">
-                      <div className="flex min-w-0 flex-1 items-baseline gap-3">
+                      <div className="grid min-w-0 flex-1 grid-cols-[minmax(1.5rem,auto)_minmax(0,1fr)] items-baseline gap-x-2.5">
                         {line.speaker ? (
-                          <strong className="kgiu-speaker eb-accent-ink w-6 shrink-0 font-bold">{renderInlineEmphasis(line.speaker)}</strong>
+                          <span className="kgiu-speaker">{renderInlineEmphasis(line.speaker)}</span>
                         ) : null}
-                        <p className="min-w-0 flex-1 text-pretty">{renderInlineEmphasis(line.text)}</p>
+                        <p className="col-start-2 min-w-0 text-pretty">{renderInlineEmphasis(line.text)}</p>
                       </div>
                       {line.audioCue ? <AudioTrigger cue={line.audioCue} /> : null}
                     </div>
                     {tr ? (
-                      <p lang={host.translationLang} className="kgiu-translation-line text-pretty pl-9">
+                      <p lang={host.translationLang} className="kgiu-translation-line text-pretty pl-7">
                         {renderInlineEmphasis(tr)}
                       </p>
                     ) : null}
@@ -186,7 +224,7 @@ export function KgiuSpeakingDrill({
         </div>
 
         {pairedTip && isCompactSideTip ? (
-          <div className="w-full shrink-0 sm:w-56">
+          <div className="shrink-0">
             <KgiuTipBubble block={pairedTip} />
           </div>
         ) : null}
@@ -195,7 +233,8 @@ export function KgiuSpeakingDrill({
       {pairs.length > 0 ? (
         <div
           role="group"
-          aria-label={stripInlineEmphasis(promptSource ?? block.payload.modelLines[0]?.text) ?? 'drill'}
+          aria-label={stripInlineEmphasis(promptSource ?? block.payload.modelLines[0]?.text) || host.t('ebook.drill.label')}
+          style={colSplitStyle}
           className="kgiu-drill-table flex flex-col overflow-hidden"
         >
           {pairs.map((pair, idx) => {
@@ -207,15 +246,15 @@ export function KgiuSpeakingDrill({
               setSelectedIdx((prev) => (prev === idx ? null : idx))
             }
             const content = singleSlot ? (
-              <span className="kgiu-drill-cell-b block w-full px-4 py-3 text-left font-medium leading-snug">
+              <span className="kgiu-drill-cell-b block w-full px-3.5 py-1.5 text-left font-medium leading-snug">
                 {renderInlineEmphasis(pair.chips[0]!)}
               </span>
             ) : (
-              <span className="grid w-full grid-cols-1 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-                <span className="kgiu-drill-cell-a block px-4 py-3 text-left font-medium leading-snug">
+              <span className="kgiu-drill-two-col grid w-full grid-cols-1">
+                <span className="kgiu-drill-cell-a block px-3.5 py-1.5 text-left font-medium leading-snug">
                   {renderInlineEmphasis(pair.chips[0]!)}
                 </span>
-                <span className="kgiu-drill-cell-b block px-4 py-3 text-left font-medium leading-snug">
+                <span className="kgiu-drill-cell-b block px-3.5 py-1.5 text-left font-medium leading-snug">
                   {pair.chips.slice(1).map((chip, cIdx) => (
                     <span key={cIdx} className={cIdx > 0 ? 'ml-2' : undefined}>
                       {renderInlineEmphasis(chip)}
@@ -231,12 +270,12 @@ export function KgiuSpeakingDrill({
                 data-slot="row"
                 aria-pressed={isActive}
                 onClick={toggleRow}
-                className="kgiu-drill-row flex min-h-11 w-full cursor-pointer items-stretch text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring"
+                className="kgiu-drill-row flex w-full cursor-pointer items-stretch text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring"
               >
                 {content}
               </button>
             ) : (
-              <div key={pair.itemId} className="kgiu-drill-row flex min-h-11 w-full items-stretch">
+              <div key={pair.itemId} className="kgiu-drill-row flex w-full items-stretch">
                 {content}
               </div>
             )

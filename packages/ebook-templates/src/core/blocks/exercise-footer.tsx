@@ -102,7 +102,7 @@ export function ExerciseFooter({
   if (!showCheckButton && !canReset && !grade && unavailableMediaCount === 0) return null
   const checkDisabled = pendingCheckableCount === 0
   return (
-    <div data-exercise-footer="" className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--eb-paper-edge)]/70 pt-3">
+    <div data-exercise-footer="" lang={host.uiLang} className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--eb-paper-edge)]/70 pt-3">
       <div className="flex flex-wrap items-center gap-2">
         {showCheckButton ? (
           <span data-action="check" data-disabled={checkDisabled ? 'true' : undefined} className="inline-flex">

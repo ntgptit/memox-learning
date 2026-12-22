@@ -369,4 +369,411 @@ describe('UI-4 blockers (UO-1..UO-4, UO-8, UO-33, K2..K5, Q3, Q4)', () => {
     const row1Ths = Array.from(bodyRows[1]!.querySelectorAll('th'))
     expect(row1Ths.map((el) => [el.textContent, el.getAttribute('scope')])).toEqual([['현재', 'row']])
   })
+
+  it('UO-42: renders two-column keyboard-accessible KGIU match exercise with given pair, role=status announcements, and Show answers reveal', async () => {
+    const vol = await loadVolumeDefinition('korean-grammar-in-use/beginner')
+    const onAnswerChange = vi.fn()
+    const doc: EbookChapterDocument = {
+      schemaVersion: 1,
+      templateKey: 'korean-grammar-in-use/beginner',
+      pages: [
+        {
+          pageId: 'p-match',
+          pageOrder: 1,
+          pageLabel: '295',
+          pageKind: 'lesson',
+          blocks: [
+            {
+              blockId: 'b-match',
+              kind: 'exercise-match',
+              exerciseVersion: 1,
+              payload: {
+                prompt: '알맞은 것끼리 연결하세요.',
+                leftItems: [
+                  { itemId: 'ml-g', label: '보기 항목', given: true },
+                  { itemId: 'ml-1', label: '첫 번째' },
+                ],
+                rightOptions: [
+                  { optionId: 'mo-a', label: '보기 짝' },
+                  { optionId: 'mo-b', label: '정답 짝' },
+                ],
+                pairs: [
+                  { itemId: 'ml-g', optionId: 'mo-a' },
+                  { itemId: 'ml-1', optionId: 'mo-b' },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    }
+
+    const { container, rerender } = render(
+      <EbookChapterRenderer document={doc} host={makeHost({ onAnswerChange })} volume={vol} mode="crafted" />,
+    )
+    expect(container.querySelector('[data-kgiu-match="two-column"]')).not.toBeNull()
+    expect(container.querySelector('[data-match-left="ml-g"]')?.textContent).toContain('ⓐ')
+
+    const leftBtn = container.querySelector('[data-match-left="ml-1"] button') as HTMLButtonElement
+    const wrongRightBtn = container.querySelector('[data-match-right="mo-a"] button') as HTMLButtonElement
+    fireEvent.click(leftBtn)
+    expect(leftBtn.getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(wrongRightBtn)
+    expect(onAnswerChange).toHaveBeenCalledWith(
+      { blockId: 'b-match', itemId: 'ml-1', exerciseVersion: 1 },
+      { kind: 'match', optionId: 'mo-a' },
+    )
+    expect(container.querySelector('[data-kgiu-match] [role="status"]')?.textContent).toContain('ebook.match.pairedAnnouncement')
+
+    // Re-render with checked wrong answer and trigger Show answers
+    rerender(
+      <EbookChapterRenderer
+        document={doc}
+        host={makeHost({
+          answers: {
+            'b-match:ml-1': { value: { kind: 'match', optionId: 'mo-a' }, exerciseVersion: 1, checked: true },
+          },
+        })}
+        volume={vol}
+        mode="crafted"
+      />,
+    )
+    const revealBtn = container.querySelector('[data-action="reveal-answers"] button') as HTMLButtonElement
+    fireEvent.click(revealBtn)
+    expect(container.querySelector('[data-revealed-answer="ml-1"]')?.textContent).toContain('ⓑ')
+    expect(container.querySelector('[data-revealed-answer="ml-1"]')?.textContent).toContain('정답 짝')
+  })
+
+  it('UO-35, UO-37, UO-38, UO-41, K6, K9, K10, K11, US-16, US-35, UO-17, UO-28/US-37: verifies shared 75-chapter contracts', async () => {
+    const intVol = await loadVolumeDefinition('korean-grammar-in-use/intermediate')
+    const advVol = await loadVolumeDefinition('korean-grammar-in-use/advanced')
+    const begVol = await loadVolumeDefinition('korean-grammar-in-use/beginner')
+
+    const intDoc: EbookChapterDocument = {
+      schemaVersion: 1,
+      templateKey: 'korean-grammar-in-use/intermediate',
+      pages: [
+        {
+          pageId: 'p-opener',
+          pageOrder: 1,
+          pageLabel: '169',
+          side: 'right',
+          pageKind: 'chapter-opener',
+          blocks: [
+            {
+              blockId: 'h-open',
+              kind: 'section-heading',
+              payload: { level: 1, badge: '10장', title: '피동 표현' },
+            },
+          ],
+        },
+        {
+          pageId: 'p-lesson',
+          pageOrder: 2,
+          pageLabel: '173',
+          side: 'right',
+          pageKind: 'lesson',
+          blocks: [
+            {
+              blockId: 'h-les',
+              kind: 'section-heading',
+              payload: {
+                level: 2,
+                badge: '01',
+                title: 'V-이/히/리/기',
+                audioCue: { cueId: 'ac-1', trackKey: 'track-012', label: 'Track 12' },
+              },
+            },
+            {
+              blockId: 'h-sec',
+              kind: 'section-heading',
+              appearance: 'label-grammar',
+              payload: { level: 3, title: '문법을 알아볼까요?' },
+            },
+            {
+              blockId: 'note-gram',
+              kind: 'page-note',
+              payload: { tone: 'info', body: '동사에 –(느)ㄴ다고 붙입니다.' },
+            },
+            {
+              blockId: 'tbl-label-col',
+              kind: 'cue-table',
+              appearance: 'label-column',
+              payload: {
+                headers: ['Sentence', 'Label'],
+                headerHidden: true,
+                rows: [
+                  { lineId: 'lc-1', cells: [{ text: '문이 열렸어요.', cellId: 'c1' }, { text: '— 피동사', cellId: 'c2' }] },
+                ],
+              },
+            },
+            {
+              blockId: 'tbl-irreg',
+              kind: 'cue-table',
+              appearance: 'irregular-table',
+              payload: {
+                headers: ['Base', 'Form'],
+                rows: [
+                  {
+                    lineId: 'ir-1',
+                    cells: [
+                      { text: '1', tone: 'head' },
+                      { text: '걸어요', tone: 'changed' },
+                    ],
+                  },
+                ],
+              },
+            },
+            {
+              blockId: 'gal-seq',
+              kind: 'illustration-gallery',
+              appearance: 'sequence-4',
+              payload: {
+                items: [
+                  { itemId: 'sq-1', assetId: 'sq-1', alt: 'Step 1', caption: '1' },
+                  { itemId: 'sq-2', assetId: 'sq-2', alt: 'Step 2', caption: '2' },
+                ],
+              },
+            },
+            {
+              blockId: 'drill-1',
+              kind: 'speaking-drill',
+              payload: {
+                modelLines: [{ lineId: 'dm-1', speaker: '가', text: '==a:창문==이 ==b:열렸어요==.' }],
+                cuePairs: [
+                  {
+                    itemId: 'dcp-1',
+                    chips: ['창문', '열리다'],
+                    sampleLines: [{ speaker: '가', text: '==a:창문==이 ==b:열렸어요==.' }],
+                  },
+                ],
+              },
+            },
+            {
+              blockId: 'tip-1',
+              kind: 'glossary-box',
+              payload: { title: 'Tip', entries: [{ vocabId: 'tv-1', term: '표현' }] },
+            },
+          ],
+        },
+        {
+          pageId: 'p-test-even',
+          pageOrder: 3,
+          pageLabel: '180',
+          side: 'left',
+          pageKind: 'chapter-test',
+          blocks: [
+            {
+              blockId: 'ex-no-tr',
+              kind: 'exercise-fill',
+              exerciseVersion: 1,
+              payload: {
+                prompt: '쓰세요.',
+                items: [{ itemId: 'nt-1', segments: [{ kind: 'blank', blankId: 'nt-b1', acceptedAnswers: ['답'] }] }],
+              },
+            },
+          ],
+        },
+      ],
+    }
+
+    const { container } = render(
+      <EbookChapterRenderer
+        document={intDoc}
+        host={makeHost({
+          uiLang: 'vi',
+          translationLang: 'en',
+          translations: {
+            'note:note-gram': 'Attached to a verb.',
+            'line:dm-1': 'The window opened.',
+            'vocab:tv-1': 'expression',
+          },
+        })}
+        volume={intVol}
+        mode="crafted"
+      />,
+    )
+
+    // UO-28 / US-37: no footer on opener; chapter title formatted "10. 피동 표현" without "장"; even chapter-test omits book title
+    expect(container.querySelector('[data-page-id="p-opener"] .kgiu-running-footer')).toBeNull()
+    expect(container.querySelector('[data-page-id="p-lesson"] .kgiu-running-footer')?.textContent).toContain('10. 피동 표현')
+    expect(container.querySelector('[data-page-id="p-test-even"] .kgiu-running-footer .kgiu-footer-in-use')).toBeNull()
+
+    // UO-37: brush banner uses h3, Tip uses h4
+    expect(container.querySelector('h3[data-kgiu-brush]')).not.toBeNull()
+    expect(container.querySelector('[data-kgiu-tip-bubble] h4')).not.toBeNull()
+
+    // UO-35: grammar form wrapped in nowrap span
+    expect(container.querySelector('[data-kgiu-note] [data-grammar-form="true"]')?.textContent).toBe('–(느)ㄴ다고')
+
+    // UO-38: translation carries lang="en", footer buttons carry lang="vi"
+    expect(container.querySelector('[data-kgiu-note] [lang="en"]')?.textContent).toContain('Attached to a verb.')
+    expect(container.querySelector('[data-exercise-footer][lang="vi"]')).not.toBeNull()
+
+    // UO-48 / US-34: audio disc has space between Track and number and headphone icon
+    const discBtn = container.querySelector('.kgiu-disc-btn')!
+    expect(discBtn.textContent).toContain('Track 12')
+    expect(discBtn.getAttribute('data-audio-style')).toBe('headphone')
+    expect(discBtn.querySelector('svg')).not.toBeNull()
+
+    // K6 / K11 / K9: label-column, irregular-table head/changed tones, sequence-4 gallery
+    expect(container.querySelector('[data-kgiu-table="label-column"]')).not.toBeNull()
+    expect(container.querySelector('[data-kgiu-table="irregular-table"] [data-cell-tone="head"]')).not.toBeNull()
+    expect(container.querySelector('[data-kgiu-table="irregular-table"] [data-cell-tone="changed"]')).not.toBeNull()
+    expect(container.querySelector('[data-appearance="sequence-4"]')).not.toBeNull()
+
+    // UO-17: clicking row matching model keeps model dialogue + translation
+    const drillRow = container.querySelector('.kgiu-drill-row') as HTMLButtonElement
+    fireEvent.click(drillRow)
+    expect(container.querySelector('.kgiu-drill-model')?.textContent).toContain('The window opened.')
+
+    // US-35: exercise with no translations hides toggle button
+    expect(container.querySelector('[data-kgiu-tr-toggle="ex-no-tr"]')).toBeNull()
+
+    // K10 + US-16 on Advanced: continued frame hides ONLY first block prompt; reading-passage shares exercise translation toggle
+    const advDoc: EbookChapterDocument = {
+      schemaVersion: 1,
+      templateKey: 'korean-grammar-in-use/advanced',
+      pages: [
+        {
+          pageId: 'pa-cont',
+          pageOrder: 1,
+          pageLabel: '37',
+          pageKind: 'lesson',
+          blocks: [
+            {
+              blockId: 'ex-c1',
+              kind: 'exercise-fill',
+              exerciseVersion: 1,
+              frame: { frameId: 'f-cont', kind: 'exercise', continued: true },
+              payload: {
+                prompt: '이전 페이지 이어지는 문제',
+                items: [{ itemId: 'ic-1', segments: [{ kind: 'blank', blankId: 'bc-1', acceptedAnswers: ['일'] }] }],
+              },
+            },
+            {
+              blockId: 'ex-c2',
+              kind: 'exercise-fill',
+              exerciseVersion: 1,
+              frame: { frameId: 'f-cont', kind: 'exercise', continued: true },
+              payload: {
+                prompt: '2. 같은 프레임의 새 문제',
+                items: [{ itemId: 'ic-2', segments: [{ kind: 'blank', blankId: 'bc-2', acceptedAnswers: ['이'] }] }],
+              },
+            },
+          ],
+        },
+        {
+          pageId: 'pa-40',
+          pageOrder: 2,
+          pageLabel: '40',
+          pageKind: 'exercise',
+          blocks: [
+            {
+              blockId: 'rp-40',
+              kind: 'reading-passage',
+              frame: { frameId: 'f-40', kind: 'exercise' },
+              payload: { paragraphs: [{ lineId: 'rp-l1', text: '읽기 본문입니다.' }] },
+            },
+            {
+              blockId: 'ex-40',
+              kind: 'exercise-fill',
+              exerciseVersion: 1,
+              frame: { frameId: 'f-40', kind: 'exercise' },
+              payload: {
+                prompt: '답을 쓰세요.',
+                items: [{ itemId: 'i40-1', segments: [{ kind: 'blank', blankId: 'b40-1', acceptedAnswers: ['네'] }] }],
+              },
+            },
+            {
+              blockId: 'tail-note',
+              kind: 'page-note',
+              frame: { frameId: 'f-40', kind: 'exercise' },
+              payload: { tone: 'info', body: '다음 글을 읽고 답하세요.' },
+            },
+            {
+              blockId: 'tail-read',
+              kind: 'reading-passage',
+              frame: { frameId: 'f-40', kind: 'exercise' },
+              payload: { paragraphs: [{ lineId: 'tr-l1', text: '기사 본문입니다.' }] },
+            },
+          ],
+        },
+      ],
+    }
+
+    const { container: advC } = render(
+      <EbookChapterRenderer
+        document={advDoc}
+        host={makeHost({
+          translations: {
+            'line:rp-l1': 'This is the reading passage.',
+            'prompt:ex-40': 'Write your answer.',
+            'note:tail-note': 'Read the following article.',
+            'line:tr-l1': 'This is the article body.',
+          },
+        })}
+        volume={advVol}
+        mode="crafted"
+      />,
+    )
+    // K10: first continued block prompt is sr-only, second continued block prompt is visible
+    expect(advC.querySelector('[data-block="ex-c1"] [data-continued-prompt="hidden"]')).not.toBeNull()
+    expect(advC.querySelector('[data-block="ex-c2"] [data-continued-prompt="hidden"]')).toBeNull()
+    expect(advC.querySelector('[data-block="ex-c2"]')?.textContent).toContain('2. 같은 프레임의 새 문제')
+
+    // US-16: reading-passage translation hidden by default, revealed when exercise toggle clicked
+    expect(advC.querySelector('[data-block="rp-40"]')?.textContent).not.toContain('This is the reading passage.')
+    const ex40Toggle = advC.querySelector('[data-kgiu-tr-toggle="ex-40"]') as HTMLButtonElement
+    expect(ex40Toggle).not.toBeNull()
+    fireEvent.click(ex40Toggle)
+    expect(advC.querySelector('[data-block="rp-40"]')?.textContent).toContain('This is the reading passage.')
+    expect(advC.querySelector('[data-block="ex-40"]')?.textContent).toContain('Write your answer.')
+
+    // US-16 trailing exercise lead (Adv p40 note1 + read1): hidden by default, revealed together by own toggle
+    expect(advC.querySelector('[data-block="tail-note"]')?.textContent).not.toContain('Read the following article.')
+    expect(advC.querySelector('[data-block="tail-read"]')?.textContent).not.toContain('This is the article body.')
+    const tailToggle = advC.querySelector('[data-kgiu-tr-toggle="tail-note"]') as HTMLButtonElement
+    expect(tailToggle).not.toBeNull()
+    fireEvent.click(tailToggle)
+    expect(advC.querySelector('[data-block="tail-note"]')?.textContent).toContain('Read the following article.')
+    expect(advC.querySelector('[data-block="tail-read"]')?.textContent).toContain('This is the article body.')
+
+    // UO-28 Beginner even page omits book title; N-4 Beginner hides item translations by default
+    const begDoc: EbookChapterDocument = {
+      schemaVersion: 1,
+      templateKey: 'korean-grammar-in-use/beginner',
+      pages: [
+        {
+          pageId: 'pb-even',
+          pageOrder: 1,
+          pageLabel: '284',
+          side: 'left',
+          pageKind: 'lesson',
+          blocks: [
+            {
+              blockId: 'beg-ex',
+              kind: 'exercise-fill',
+              exerciseVersion: 1,
+              payload: {
+                prompt: 'Complete the sentence.',
+                items: [{ itemId: 'bi-1', segments: [{ kind: 'blank', blankId: 'bb-1', acceptedAnswers: ['네'] }] }],
+              },
+            },
+          ],
+        },
+      ],
+    }
+    const { container: begC } = render(
+      <EbookChapterRenderer
+        document={begDoc}
+        host={makeHost({ translations: { 'item:bi-1': 'Self-translated sentence.' } })}
+        volume={begVol}
+        mode="crafted"
+      />,
+    )
+    expect(begC.querySelector('.kgiu-running-footer .kgiu-footer-in-use')).toBeNull()
+    expect(begC.textContent).not.toContain('Self-translated sentence.')
+    expect(begC.querySelector('[data-kgiu-tr-toggle="beg-ex"]')).not.toBeNull()
+  })
 })

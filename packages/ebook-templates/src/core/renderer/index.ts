@@ -7,6 +7,7 @@ export {
   type EbookAudioPlaybackState,
   type EbookBlockRef,
   type EbookHostMessageKey,
+  type EbookMediaMeta,
   type EbookRuntimeHost,
   type EbookSessionContext,
   type EbookUiButtonProps,

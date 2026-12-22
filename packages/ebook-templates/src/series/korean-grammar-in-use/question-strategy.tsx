@@ -8,38 +8,57 @@ import { textbookQuestionStrategy } from '../../core/strategies/question-textboo
 const CIRCLED_NUMS = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'] as const
 const HAS_CIRCLED_PREFIX_RE = /^\s*[①-⑩]/
 
-const KgiuExerciseToggleContext = createContext<ReactNode>(null)
+const KgiuExerciseToggleContext = createContext<{ blockId: string; toggleControl: ReactNode } | null>(null)
+export const KgiuContinuedFirstContext = createContext<ReadonlySet<string>>(new Set())
+export const KgiuSharedExerciseTranslationContext = createContext<{
+  revealedByExerciseId: Readonly<Record<string, boolean>>
+  toggleExercise: (exerciseId: string) => void
+  hasLeadBlock: (exerciseId: string) => boolean
+} | null>(null)
 
 function KgiuExerciseTranslationScope({
   blockId,
   hasTranslations = true,
+  keepEnglishPrompt = false,
   children,
 }: {
   blockId: string
   hasTranslations?: boolean
+  keepEnglishPrompt?: boolean
   children: ReactNode
 }): ReactNode {
   const host = useHost()
-  const [revealed, setRevealed] = useState(false)
+  const shared = useContext(KgiuSharedExerciseTranslationContext)
+  const [localRevealed, setLocalRevealed] = useState(false)
+  const revealed = shared ? shared.revealedByExerciseId[blockId] === true : localRevealed
+  const toggle = () => {
+    if (shared) shared.toggleExercise(blockId)
+    else setLocalRevealed((prev) => !prev)
+  }
+  const hasAny = hasTranslations || (shared?.hasLeadBlock(blockId) === true)
   const effectiveShow = host.showTranslation && revealed
-  const showToggle = host.showTranslation && hasTranslations
+  const showToggle = host.showTranslation && hasAny
   const toggleControl = showToggle ? (
     <button
       type="button"
+      lang={host.uiLang}
       data-slot="row"
       data-kgiu-tr-toggle={blockId}
       aria-pressed={revealed}
-      onClick={() => setRevealed((prev) => !prev)}
-      className="kgiu-ex-tr-toggle inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      onClick={toggle}
+      className="kgiu-ex-tr-toggle inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:min-h-9"
     >
       {host.t('ebook.exercise.showTranslation')}
     </button>
   ) : null
 
+  const scopedHost = { ...host, showTranslation: effectiveShow }
+  void keepEnglishPrompt
+
   return (
     <div data-kgiu-exercise-scope={blockId} className="flex flex-col gap-3">
-      <KgiuExerciseToggleContext.Provider value={toggleControl}>
-        <EbookHostOverrideProvider host={{ ...host, showTranslation: effectiveShow }}>
+      <KgiuExerciseToggleContext.Provider value={{ blockId, toggleControl }}>
+        <EbookHostOverrideProvider host={scopedHost}>
           {children}
         </EbookHostOverrideProvider>
       </KgiuExerciseToggleContext.Provider>
@@ -49,8 +68,10 @@ function KgiuExerciseTranslationScope({
 
 export function createKgiuQuestionStrategy(options?: {
   hideExerciseTranslationsByDefault?: boolean
+  keepEnglishPrompt?: boolean
 }): QuestionPresentationStrategy {
   const hideByDefault = options?.hideExerciseTranslationsByDefault === true
+  const keepEnglishPrompt = options?.keepEnglishPrompt === true
   return {
     ...textbookQuestionStrategy,
     id: hideByDefault ? 'kgiu-korean-only-exercise' : 'kgiu-bilingual-exercise',
@@ -58,29 +79,40 @@ export function createKgiuQuestionStrategy(options?: {
     inlineFlowFill: true,
     ExerciseScope: hideByDefault
       ? ({ blockId, hasTranslations, children }) => (
-          <KgiuExerciseTranslationScope blockId={blockId} hasTranslations={hasTranslations}>
+          <KgiuExerciseTranslationScope
+            blockId={blockId}
+            hasTranslations={hasTranslations}
+            keepEnglishPrompt={keepEnglishPrompt}
+          >
             {children}
           </KgiuExerciseTranslationScope>
         )
       : undefined,
     BlockPrompt: ({ source, translated, audioCue, replayControl, outdatedLabel, continued, headerControl }) => {
       const host = useHost()
-      const scopedToggle = useContext(KgiuExerciseToggleContext)
-      const trailingControl = headerControl ?? scopedToggle
+      const scopeInfo = useContext(KgiuExerciseToggleContext)
+      const firstContinued = useContext(KgiuContinuedFirstContext)
+      const hidePromptVisually =
+        continued === true && (scopeInfo ? firstContinued.has(scopeInfo.blockId) : true)
+      const trailingControl = headerControl ?? scopeInfo?.toggleControl ?? null
+      const sourceIsAscii = source !== undefined && !/[가-힣]/.test(source)
       return (
-        <div className={continued ? 'flex flex-wrap items-center justify-end gap-2' : 'flex flex-wrap items-start justify-between gap-2'}>
-          <div className={continued ? 'sr-only' : 'flex min-w-0 flex-1 flex-wrap items-center gap-3'}>
+        <div className={hidePromptVisually ? 'flex flex-wrap items-center justify-end gap-2' : 'flex flex-wrap items-start justify-between gap-2'}>
+          <div
+            data-continued-prompt={hidePromptVisually ? 'hidden' : undefined}
+            className={hidePromptVisually ? 'sr-only' : 'flex min-w-0 flex-1 flex-wrap items-center gap-3'}
+          >
             {source || translated ? (
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 {source ? (
-                  <p className="kgiu-ex-prompt text-pretty font-semibold leading-snug text-[var(--eb-ink)]">
+                  <p lang={sourceIsAscii ? 'en' : undefined} className="kgiu-ex-prompt text-pretty leading-snug text-[var(--eb-ink)]">
                     {renderInlineEmphasis(source)}
                   </p>
                 ) : null}
                 {translated ? (
                   <p
                     lang={host.translationLang}
-                    className={source ? 'kgiu-translation-line text-pretty' : 'kgiu-ex-prompt text-pretty font-semibold text-[var(--eb-ink)]'}
+                    className={source ? 'kgiu-translation-line text-pretty' : 'kgiu-ex-prompt text-pretty text-[var(--eb-ink)]'}
                   >
                     {renderInlineEmphasis(translated)}
                   </p>
@@ -91,7 +123,7 @@ export function createKgiuQuestionStrategy(options?: {
             {replayControl}
           </div>
           {trailingControl}
-          {outdatedLabel ? <span className="eb-muted-ink text-sm font-medium">{outdatedLabel}</span> : null}
+          {outdatedLabel ? <span lang={host.uiLang} className="eb-muted-ink text-sm font-medium">{outdatedLabel}</span> : null}
         </div>
       )
     },

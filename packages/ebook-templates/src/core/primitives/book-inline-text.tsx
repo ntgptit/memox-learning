@@ -11,6 +11,22 @@ export { stripInlineEmphasis }
 
 const OPEN_PAREN_END = /([(\uFF08])$/
 const CLOSE_PAREN_START = /^([)\uFF09][.,\u3002\uFF0C]?)/
+const GRAMMAR_FORM_RE = /((?:★)?[–~](?:\([^)\s]{1,5}\))?[가-힣ㄱ-ㅎㅏ-ㅣ/]{1,6})/g
+
+function renderGrammarSafeText(text: string, keyPrefix: string): ReactNode {
+  if (!text.includes('–') && !text.includes('~')) return text
+  const parts = text.split(GRAMMAR_FORM_RE)
+  if (parts.length <= 1) return text
+  return parts.map((part, idx) =>
+    idx % 2 === 1 ? (
+      <span key={`${keyPrefix}-gf-${String(idx)}`} data-grammar-form="true" className="whitespace-nowrap">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  )
+}
 
 function renderBlankNode(node: Extract<InlineNode, { kind: 'blank' }>, key: string): ReactNode {
   return (
@@ -52,7 +68,7 @@ function renderNodes(nodes: readonly InlineNode[], prefix: string): ReactNode[] 
         }
         continue
       }
-      out.push(node.text)
+      out.push(renderGrammarSafeText(node.text, key))
       idx += 1
       continue
     }
@@ -120,6 +136,6 @@ function renderNodes(nodes: readonly InlineNode[], prefix: string): ReactNode[] 
 
 export function renderInlineEmphasis(text: string | undefined): ReactNode {
   if (text === undefined) return null
-  if (!hasFastInlineSyntax(text)) return text
+  if (!hasFastInlineSyntax(text)) return renderGrammarSafeText(text, 't')
   return renderNodes(parseInlineNodes(text), 'n')
 }

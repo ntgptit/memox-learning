@@ -235,6 +235,7 @@ export interface EbookRuntimeHost {
   showTranslation: boolean
   sourceLang?: string
   translationLang?: string
+  uiLang?: string
   translations: Readonly<Record<string, string | undefined>>
   sourceTranslations?: Readonly<Record<string, Readonly<Record<string, string | undefined>> | undefined>>
 }

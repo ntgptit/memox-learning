@@ -28,6 +28,7 @@ function blockHasToggleableTranslations(
   if (block.kind === 'exercise-fill') {
     for (const item of exerciseBlockItems(block.payload)) {
       if (item.prompt && resolveTranslation(probeHost, translationKey.itemPrompt(block.blockId, item.itemId), item.prompt)) return true
+      if (item.segments && resolveTranslation(probeHost, translationKey.item(item.itemId))) return true
       for (const line of item.lines ?? []) {
         const txt = line.segments.map((s) => (s.kind === 'text' ? s.text : '')).join('')
         if (resolveTranslation(probeHost, translationKey.line(line.lineId), txt || undefined)) return true
@@ -41,6 +42,9 @@ function blockHasToggleableTranslations(
       if (item.prompt && resolveTranslation(probeHost, translationKey.itemPrompt(block.blockId, item.itemId), item.prompt)) return true
       for (const line of item.lines ?? []) {
         if (resolveTranslation(probeHost, translationKey.line(line.lineId), line.text)) return true
+      }
+      for (const opt of item.options) {
+        if (resolveTranslation(probeHost, translationKey.item(opt.optionId), opt.label)) return true
       }
     }
   } else if (block.kind === 'exercise-write' || block.kind === 'exercise-order') {

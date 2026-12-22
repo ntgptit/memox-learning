@@ -165,6 +165,7 @@ export function DefaultCueTable({
       >
         <table
           data-sticky-first-col={repeatingPlan === null && !hasExplicitSpans ? 'true' : undefined}
+          data-has-col-groups={columnGroups && columnGroups.length > 0 ? 'true' : undefined}
           className={`w-full border-collapse text-left text-sm ${
             repeatingPlan === null && !hasExplicitSpans ? 'eb-cue-table-sticky' : ''
           }`}
