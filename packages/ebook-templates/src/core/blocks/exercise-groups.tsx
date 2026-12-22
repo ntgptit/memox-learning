@@ -254,7 +254,7 @@ export function FillChoiceSegment({
                 >
                   {renderInlineEmphasis(opt.label)}
                   {isWrongSelected ? (
-                    <span className="sr-only"> ({host.t('ebook.grade.incorrect')})</span>
+                    <span className="sr-only"> {host.t('ebook.grade.incorrect')}</span>
                   ) : null}
                   {isCorrectSelected ? (
                     <span aria-hidden="true" className="ml-1 font-bold text-[var(--eb-grade-correct-ink)]">
@@ -263,7 +263,7 @@ export function FillChoiceSegment({
                   ) : null}
                   {isCorrectRevealed ? (
                     <span data-revealed-correct="" className="ml-1 font-bold text-[var(--eb-grade-correct-ink)]">
-                      ✓<span className="sr-only"> ({host.t('ebook.exercise.correctOptionMark')})</span>
+                      ✓<span className="sr-only"> {host.t('ebook.exercise.correctOptionMark')}</span>
                     </span>
                   ) : null}
                 </BookChoiceButton>
