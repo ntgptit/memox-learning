@@ -82,7 +82,10 @@ function walkDocumentMedia(doc, { onImageField, onImageArrayField, onCue }) {
       case 'dialogue':
         onCue(ownerBlockId, p.audioCue)
         for (const s of p.speakers ?? []) onImageField(ownerBlockId, s, 'avatarAssetId')
-        for (const l of p.lines ?? []) onCue(ownerBlockId, l?.audioCue)
+        for (const l of p.lines ?? []) {
+          onImageField(ownerBlockId, l, 'assetId')
+          onCue(ownerBlockId, l?.audioCue)
+        }
         break
       case 'reading-passage':
         onCue(ownerBlockId, p.audioCue)
@@ -95,7 +98,10 @@ function walkDocumentMedia(doc, { onImageField, onImageArrayField, onCue }) {
         for (const ex of p.examples ?? []) onCue(ownerBlockId, ex?.audioCue)
         break
       case 'example-box':
-        for (const l of p.lines ?? []) onCue(ownerBlockId, l?.audioCue)
+        for (const l of p.lines ?? []) {
+          onImageField(ownerBlockId, l, 'assetId')
+          onCue(ownerBlockId, l?.audioCue)
+        }
         break
       case 'speaking-drill':
         onCue(ownerBlockId, p.audioCue)
@@ -185,14 +191,29 @@ function walkDocumentMedia(doc, { onImageField, onImageArrayField, onCue }) {
         for (const spot of p.hotspots ?? []) onCue(ownerBlockId, spot?.audioCue)
         break
       case 'cue-table':
+        onCue(ownerBlockId, p.audioCue)
+        for (const cell of p.headerCells ?? []) {
+          if (cell && typeof cell === 'object') {
+            onImageField(ownerBlockId, cell, 'assetId')
+            onCue(ownerBlockId, cell.audioCue)
+            for (const l of cell.lines ?? []) onImageField(ownerBlockId, l, 'assetId')
+          }
+        }
         for (const row of p.rows ?? []) {
           for (const cell of row.cells ?? []) {
-            if (cell && typeof cell === 'object') onCue(ownerBlockId, cell.audioCue)
+            if (cell && typeof cell === 'object') {
+              onImageField(ownerBlockId, cell, 'assetId')
+              onCue(ownerBlockId, cell.audioCue)
+              for (const l of cell.lines ?? []) onImageField(ownerBlockId, l, 'assetId')
+            }
           }
         }
         break
       case 'hangeul-stroke-table':
         for (const row of p.rows ?? []) onCue(ownerBlockId, row?.audioCue)
+        break
+      case 'section-heading':
+        onCue(ownerBlockId, p.audioCue)
         break
       default:
         break

@@ -29,10 +29,14 @@ try {
     PendingValueError,
     DEFAULT_REPO,
     assertOutsideRepo,
+    bookTranslationLanguages,
     chapterPageRange,
     chaptersFromArgs,
+    expectedTrackLabel,
     extractPrintedPageNumber,
     extractSupabaseProjectRef,
+    formatTrackKey,
+    formatTrackRange,
     getBook,
     need,
     parseArgs,
@@ -1310,6 +1314,292 @@ if (cmd === 'build') {
     const src = fs.readFileSync(new URL('./verify-live.mjs', import.meta.url), 'utf8')
     const loop = src.slice(src.indexOf('const clipped = []'), src.indexOf('const rowOverlap = []'))
     assert.match(loop, /if \(el\.closest\('\.sr-only'\)\) continue/)
+  })
+
+  await t('KGIU track-NNN format, {from, to} without cd, expectedTrackLabel, and multi-lang helpers', () => {
+    assert.equal(expectedTrackLabel('cd1-track-01'), 'CD1 TRACK 01')
+    assert.equal(expectedTrackLabel('track-001'), 'Track 01')
+    assert.equal(expectedTrackLabel('track-099'), 'Track 99')
+    assert.equal(expectedTrackLabel('track-100'), 'Track 100')
+    assert.equal(expectedTrackLabel('track-226'), 'Track 226')
+    assert.equal(expectedTrackLabel('track-000'), null)
+    assert.equal(expectedTrackLabel('track-01'), null)
+    assert.equal(formatTrackKey(undefined, 7), 'track-007')
+    assert.equal(formatTrackKey(null, 100), 'track-100')
+    assert.equal(formatTrackKey(2, 5), 'cd2-track-05')
+    assert.equal(formatTrackRange({ from: 74, to: 77 }), 'track-074..077')
+    assert.equal(formatTrackRange({ cd: 1, from: 1, to: 4 }), 'cd1-track-01..04')
+    assert.deepEqual(bookTranslationLanguages({ translationLanguages: ['en', 'vi'] }), ['en', 'vi'])
+    assert.deepEqual(bookTranslationLanguages({}), ['vi'])
+
+    const kgiuBook = {
+      number: 9,
+      chapterCount: 2,
+      audio: { fileNaming: 'track-map', fileRegex: '^\\d{3}\\.mp3$' },
+      audioPath: '/virtual/audio',
+      chapterRanges: [[13, 24], [25, 36]],
+      units: { 'unit-01': { accent: 'primary', tracks: [{ from: 1, to: 2 }, { from: 100, to: 100 }] } },
+    }
+    assert.deepEqual(
+      unitSpec(kgiuBook, 'unit-01').trackKeys,
+      ['track-001', 'track-002', 'track-100'],
+    )
+    assert.deepEqual(
+      validateAudioManifestRows(
+        [
+          { trackKey: 'track-001', label: 'Track 01' },
+          { trackKey: 'track-100', label: 'Track 100' },
+        ],
+        new Set(['track-001', 'track-100']),
+      ),
+      [
+        { trackKey: 'track-001', label: 'Track 01' },
+        { trackKey: 'track-100', label: 'Track 100' },
+      ],
+    )
+    assert.throws(() => validateAudioManifestRows([{ trackKey: 'track-000', label: 'Track 00' }], new Set(['track-000'])), /invalid trackKey/)
+    assert.throws(() => validateAudioManifestRows([{ trackKey: 'track-001', label: 'Track 1' }], new Set(['track-001'])), /expected "Track 01"/)
+
+    const tmRes = checkTrackMap(
+      kgiuBook,
+      {
+        tracks: [
+          { trackKey: 'track-001', label: 'Track 01', chapter: 1, dur_ms: 1000, file: '001.mp3' },
+          { trackKey: 'track-100', label: 'Track 100', chapter: 1, dur_ms: 2000, file: '100.mp3' },
+        ],
+      },
+      ['001.mp3', '100.mp3'],
+    )
+    assert.deepEqual(tmRes.problems, [])
+
+    const ctRes = checkTracks(
+      kgiuBook,
+      [
+        { trackKey: 'track-001', label: 'Track 01', dur_ms: 1000, file: '001.mp3' },
+        { trackKey: 'track-100', label: 'Track 100', dur_ms: 1000, file: '100.mp3' },
+      ],
+      { resolveFile: (_d, f) => `/virtual/${f}`, probe: () => 1000 },
+    )
+    assert.deepEqual(ctRes.problems, [])
+
+    const parity = verifyAudioTrackParity(
+      [{ trackKey: 'track-001', label: 'Track 01' }],
+      [{ track_key: 'track-001', label: 'Track 01', chapter_id: 'ch-1' }],
+      'ch-1',
+      kgiuBook,
+    )
+    assert.deepEqual(parity, [])
+  })
+
+  await t('KGIU cross-walker media parity: extractMediaAssetIds matches remapDocumentMedia on every new media field (C3, C4, C10)', () => {
+    const doc = {
+      schemaVersion: 1,
+      templateKey: 'korean-grammar-in-use/beginner',
+      chapterAccent: 'primary',
+      pages: [
+        {
+          pageId: 'p1',
+          pageOrder: 1,
+          pageLabel: '14',
+          side: 'left',
+          pageKind: 'lesson',
+          blocks: [
+            {
+              blockId: 'h-1',
+              kind: 'section-heading',
+              payload: {
+                title: '문법',
+                level: 2,
+                audioCue: { cueId: 'cue-h1', trackKey: 'track-001', assetId: 'aud-h1', label: 'Track 01', transcriptFallback: '가' },
+              },
+            },
+            {
+              blockId: 'd-1',
+              kind: 'dialogue',
+              payload: {
+                speakers: [{ speakerId: 's1', name: '민수', avatarAssetId: 'img-avatar-1' }],
+                lines: [
+                  {
+                    lineId: 'dl-1',
+                    speakerId: 's1',
+                    text: '안녕하세요.',
+                    assetId: 'img-dl-1',
+                    alt: '인사 그림',
+                    audioCue: { cueId: 'cue-dl1', trackKey: 'track-002', assetId: 'aud-dl1', label: 'Track 02', transcriptFallback: '안녕하세요' },
+                  },
+                ],
+              },
+            },
+            {
+              blockId: 'ex-1',
+              kind: 'example-box',
+              payload: {
+                lines: [
+                  {
+                    lineId: 'el-1',
+                    text: '학교에 가요.',
+                    assetId: 'img-el-1',
+                    alt: '학교 그림',
+                    audioCue: { cueId: 'cue-el1', trackKey: 'track-003', assetId: 'aud-el1', label: 'Track 03', transcriptFallback: '학교' },
+                  },
+                ],
+              },
+            },
+            {
+              blockId: 'tbl-1',
+              kind: 'cue-table',
+              payload: {
+                audioCue: { cueId: 'cue-tbl1', trackKey: 'track-004', assetId: 'aud-tbl1', label: 'Track 04', transcriptFallback: '표' },
+                headers: ['A', 'B'],
+                headerCells: [
+                  {
+                    cellId: 'hc-1',
+                    text: 'A',
+                    assetId: 'img-hc-1',
+                    alt: '헤더 그림',
+                    audioCue: { cueId: 'cue-hc1', trackKey: 'track-005', assetId: 'aud-hc1', label: 'Track 05', transcriptFallback: '에이' },
+                    lines: [{ lineId: 'hcl-1', text: '보조', assetId: 'img-hcl-1', alt: '헤더 줄 그림' }],
+                  },
+                  { cellId: 'hc-2', text: 'B' },
+                ],
+                rows: [
+                  {
+                    lineId: 'r-1',
+                    cells: [
+                      {
+                        cellId: 'c-1',
+                        text: '가다',
+                        assetId: 'img-c-1',
+                        alt: '셀 그림',
+                        audioCue: { cueId: 'cue-c1', trackKey: 'track-006', assetId: 'aud-c1', label: 'Track 06', transcriptFallback: '가다' },
+                      },
+                      {
+                        cellId: 'c-2',
+                        text: '',
+                        lines: [{ lineId: 'cl-1', text: '가요', assetId: 'img-cl-1', alt: '셀 줄 그림' }],
+                      },
+                    ],
+                  },
+                ],
+              },
+            },
+            {
+              blockId: 'ill-1',
+              kind: 'illustration',
+              payload: { assetId: 'img-ill-1', alt: '단독 그림' },
+            },
+          ],
+        },
+      ],
+    }
+
+    const parsed = kitSchema.ebookChapterDocumentSchema.safeParse(doc)
+    assert.equal(parsed.success, true, parsed.success ? '' : JSON.stringify(parsed.error.issues))
+
+    const slotToUuid = new Map()
+    let seq = 1
+    const resolveSlot = (slot) => {
+      if (!slotToUuid.has(slot)) {
+        slotToUuid.set(slot, `00000000-0000-4000-8000-${String(seq++).padStart(12, '0')}`)
+      }
+      return slotToUuid.get(slot)
+    }
+
+    const schemaIds = kitSchema.extractMediaAssetIds(parsed.data)
+    const cloned = structuredClone(parsed.data)
+    const remappedIds = remapDocumentMedia(cloned, resolveSlot)
+    const schemaIdsAfterRemap = kitSchema.extractMediaAssetIds(cloned)
+
+    assert.equal(schemaIds.length, 14)
+    assert.deepEqual(remappedIds, schemaIdsAfterRemap)
+    assert.deepEqual(schemaIds, [
+      'aud-c1',
+      'aud-dl1',
+      'aud-el1',
+      'aud-h1',
+      'aud-hc1',
+      'aud-tbl1',
+      'img-avatar-1',
+      'img-c-1',
+      'img-cl-1',
+      'img-dl-1',
+      'img-el-1',
+      'img-hc-1',
+      'img-hcl-1',
+      'img-ill-1',
+    ])
+    assert.equal(schemaIds.includes('aud-h1'), true)
+    assert.equal(schemaIds.includes('img-dl-1'), true)
+    assert.equal(schemaIds.includes('img-el-1'), true)
+    assert.equal(schemaIds.includes('aud-tbl1'), true)
+    assert.equal(schemaIds.includes('img-hc-1'), true)
+    assert.equal(schemaIds.includes('img-hcl-1'), true)
+    assert.equal(schemaIds.includes('img-c-1'), true)
+    assert.equal(schemaIds.includes('img-cl-1'), true)
+
+    const expectedImages = collectExpectedImageRefs(parsed.data)
+    assert.equal(expectedImages.total, 8)
+    const cueEntries = collectCueEntries(parsed.data)
+    assert.deepEqual(
+      cueEntries.map((e) => e.cue.cueId),
+      ['cue-h1', 'cue-dl1', 'cue-el1', 'cue-tbl1', 'cue-hc1', 'cue-c1'],
+    )
+  })
+
+  await t('KGIU interaction-cues skips given items and plans exercise-fill lines without shifting indices', () => {
+    const choice = gradePlanOf('exercise-choice', {
+      items: [
+        {
+          itemId: 'c-ex',
+          given: true,
+          options: [{ optionId: 'o1', label: 'A' }, { optionId: 'o2', label: 'B' }],
+          correctOptionIds: ['o1'],
+        },
+        {
+          itemId: 'c-real',
+          options: [{ optionId: 'o3', label: 'C' }, { optionId: 'o4', label: 'D' }],
+          correctOptionIds: ['o4'],
+        },
+      ],
+    })
+    assert.deepEqual(choice.graded, { mode: 'click', part: undefined, itemId: 'c-real', right: 1, wrong: 0 })
+
+    const match = gradePlanOf('exercise-match', {
+      leftItems: [
+        { itemId: 'm-ex', label: '보기', given: true },
+        { itemId: 'm-real', label: '질문' },
+      ],
+      rightOptions: [{ optionId: 'r1', label: 'ⓐ' }, { optionId: 'r2', label: 'ⓑ' }],
+      pairs: [{ itemId: 'm-ex', optionId: 'r1' }, { itemId: 'm-real', optionId: 'r2' }],
+    })
+    assert.deepEqual(match.graded, { mode: 'click', part: undefined, itemId: 'm-real', right: 1, wrong: 0 })
+
+    const fill = gradePlanOf('exercise-fill', {
+      items: [
+        {
+          itemId: 'f-ex',
+          lines: [
+            {
+              lineId: 'fl-1',
+              segments: [{ kind: 'blank', blankId: 'b-ex', acceptedAnswers: ['가요'], given: true }],
+            },
+          ],
+        },
+        {
+          itemId: 'f-real',
+          lines: [
+            {
+              lineId: 'fl-2',
+              segments: [
+                { kind: 'text', text: '책을 ' },
+                { kind: 'blank', blankId: 'b-real', acceptedAnswers: ['읽어요'] },
+              ],
+            },
+          ],
+        },
+      ],
+    })
+    assert.deepEqual(fill.graded, { mode: 'type', part: undefined, itemId: 'b-real', input: 0, right: '읽어요', wrong: '테스트' })
   })
 
   console.log(`selftest: ${n} groups passed`)
