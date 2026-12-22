@@ -1413,7 +1413,12 @@
   [data-book^="korean-grammar-in-use/"] [data-kgiu-table="number-table"] table {
     table-layout: fixed;
     width: 100%;
-    font-size: calc(0.9375rem * var(--eb-font-scale, 1));
+    font-size: calc(0.8125rem * var(--eb-font-scale, 1));
+  }
+
+  [data-book^="korean-grammar-in-use/"] [data-kgiu-table="number-table"] td,
+  [data-book^="korean-grammar-in-use/"] [data-kgiu-table="number-table"] th {
+    padding: 0.25rem 0.125rem;
   }
 }
 
@@ -1428,7 +1433,8 @@
   font-weight: 700;
 }
 
-[data-book^="korean-grammar-in-use/"] [data-kgiu-table="number-table"] thead .eb-ev-mark[data-evidence="b"] {
+[data-book^="korean-grammar-in-use/"] [data-kgiu-table="number-table"] .eb-ev-mark[data-evidence="b"],
+[data-book^="korean-grammar-in-use/"] [data-kgiu-table="number-table"] .eb-ev-mark[data-evidence="c"] {
   color: var(--kgiu-blue);
   font-weight: 700;
 }
