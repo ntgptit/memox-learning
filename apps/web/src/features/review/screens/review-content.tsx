@@ -3,9 +3,9 @@ import { fillChecks, summarizeBoxMoves, type BoxMove, type SessionCard, type Ses
 import type { useT } from '@/shared/hooks/use-t'
 import type { KeyboardMode } from '@/shared/lib/keyboard-mode'
 
-import { roundProgress, roundScore } from '../domain/review-round'
+import { roundProgress, roundScore, type ForgetGame } from '../domain/review-round'
 import { ReviewGamePicker } from '../ui/review-game-picker'
-import { REVIEW_MATCH_BLOCK, type ReviewSession } from './use-review-session'
+import { REVIEW_MATCH_BLOCK, type AskedQuestion, type ReviewSession } from './use-review-session'
 
 export type Held = { shown: Pick<ReviewSession, 'round' | 'match' | 'serial'>; holding: boolean; onBusyChange: (busy: boolean) => void }
 
@@ -19,7 +19,7 @@ export type ReviewTools = {
   mode: ReviewMode
   keyboardMode: KeyboardMode | null
   streakDays: number | null
-  flow: { onEdit: (card: SessionCard) => void; recallPaused: boolean; resolveFill: (resolution: StudyFillResolution) => void; forget: (game: 'guess' | 'recall' | 'fill') => void }
+  flow: { onEdit: (card: SessionCard) => void; recallPaused: boolean; resolveFill: (resolution: StudyFillResolution) => void; forget: (game: ForgetGame, asked: AskedQuestion) => void }
 }
 
 export function progressOf(session: ReviewSession): number {
@@ -118,13 +118,14 @@ function gameContent(session: ReviewSession, tools: ReviewTools): SessionContent
   const boxPosition = session.boxPositions.get(card.cardId) ?? SRS_NEW_POSITION
   const maturity = { index: srsBoxMaturity(boxPosition).index, label: boxLabel(session, card.cardId, t) }
   const key = `${session.game}:${serial}`
+  const asked = { cardId: card.cardId, serial }
   const onSpeak = () => speech.speakWord(card)
   switch (session.game) {
     case 'guess':
       return {
         kind: 'game',
         key,
-        game: { game: 'guess', card, deckName, position, maturity, options: tools.guessOptions(key, card), onPick: session.pickGuess, onRight: (done) => speech.readAndGo(card, done), onBusyChange: hold.onBusyChange, onSpeak, onEdit: () => flow.onEdit(card), onForget: () => flow.forget('guess') },
+        game: { game: 'guess', card, deckName, position, maturity, options: tools.guessOptions(key, card), onPick: session.pickGuess, onRight: (done) => speech.readAndGo(card, done), onBusyChange: hold.onBusyChange, onSpeak, onEdit: () => flow.onEdit(card), onForget: () => flow.forget('guess', asked) },
       }
     case 'fill':
       return {
@@ -143,7 +144,7 @@ function gameContent(session: ReviewSession, tools: ReviewTools): SessionContent
           onBusyChange: hold.onBusyChange,
           keyboardMode: tools.keyboardMode,
           onShown: () => speech.readShown(card),
-          onForget: () => flow.forget('fill'),
+          onForget: () => flow.forget('fill', asked),
           onSpeak,
           onEdit: () => flow.onEdit(card),
         },
@@ -152,7 +153,7 @@ function gameContent(session: ReviewSession, tools: ReviewTools): SessionContent
       return {
         kind: 'game',
         key,
-        game: { game: 'recall', card, deckName, position, maturity, timerSeconds: tools.options.recallTimerSeconds, onAnswer: session.answerRecall, onRevealed: () => speech.readShown(card), onSpeak, onEdit: () => flow.onEdit(card), paused: flow.recallPaused, onForget: () => flow.forget('recall'), gradeHints: gradeHints(session, tools.mode, card.cardId, t) },
+        game: { game: 'recall', card, deckName, position, maturity, timerSeconds: tools.options.recallTimerSeconds, onAnswer: session.answerRecall, onRevealed: () => speech.readShown(card), onSpeak, onEdit: () => flow.onEdit(card), paused: flow.recallPaused, onForget: () => flow.forget('recall', asked), gradeHints: gradeHints(session, tools.mode, card.cardId, t) },
       }
   }
 }

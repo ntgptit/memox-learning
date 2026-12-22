@@ -25,6 +25,11 @@ export type ReviewPhase =
   | { kind: 'running' }
   | { kind: 'complete'; minutes: number }
 
+export interface AskedQuestion {
+  cardId: string
+  serial: number
+}
+
 export interface ReviewMatch {
   blockIndex: number
   block: MatchBlockState
@@ -49,10 +54,9 @@ export interface ReviewSession {
   pickGuess: (correct: boolean, hadWrong: boolean) => void
   answerRecall: (remembered: boolean) => void
   resolveFill: (resolution: FillResolution) => void
-  forgetFill: () => void
   pairMatch: (cardId: string, correct: boolean) => void
   newRound: () => void
-  forget: (game: ForgetGame) => void
+  forget: (game: ForgetGame, asked: AskedQuestion) => void
   boxPositions: ReadonlyMap<string, SrsBoxPosition>
   startPositions: ReadonlyMap<string, SrsBoxPosition>
   boxPercents: ReadonlyMap<number, number>
@@ -214,19 +218,21 @@ export function useReviewSession(database: SqlDatabase | null, ownerId: string, 
   const openedCards = opened?.cards
   const cards = useMemo(() => (cardsOverride.size === 0 ? (openedCards ?? EMPTY_CARDS) : new Map([...(openedCards ?? EMPTY_CARDS), ...cardsOverride])), [openedCards, cardsOverride])
 
-  const forget = (game: ForgetGame) => {
+  const forget = (game: ForgetGame, { cardId, serial: askedSerial }: AskedQuestion) => {
     const state = roundRef.current
-    if (database === null || state === null || state.current === null) return
-    const cardId = state.current
-    const result = forgetInRound(state, cardId, game)
-    roundRef.current = result.state
-    setRound(result.state)
-    setSerial((value) => value + 1)
+    if (database === null || state === null) return
+    const stillAsked = askedSerial === serial && state.current === cardId
+    const result = stillAsked ? forgetInRound(state, cardId, game) : null
+    if (result !== null) {
+      roundRef.current = result.state
+      setRound(result.state)
+      setSerial((value) => value + 1)
+    }
     write(async () => {
       const effect = await forgetReviewCard(database, { ...answerBase(), cardId, now: new Date() })
       setBoxPositions((current) => new Map(current).set(cardId, effect.boxPosition))
     })
-    if (result.finished) finish()
+    if (result?.finished) finish()
   }
 
   return {
@@ -255,7 +261,6 @@ export function useReviewSession(database: SqlDatabase | null, ownerId: string, 
       const outcome = resolution === 'typed_correct' || resolution === 'typed_wrong_then_i_was_right' ? 'correct' : 'wrong'
       attempt({ outcome, stay: stays, ...(resolution === 'revealed' ? { countDay: false } : {}) }, 'fill', !stays)
     },
-    forgetFill: () => forget('fill'),
     forget,
     pairMatch,
     boxPositions,

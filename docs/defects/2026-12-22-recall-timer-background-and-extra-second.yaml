@@ -1,0 +1,51 @@
+id: 2026-12-22-recall-timer-background-and-extra-second
+analysis_version: 2
+title: 'Nhớ lại: đồng hồ chạy khi app bị ẩn, có lúc hiện 11 giây'
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area:
+- study
+- review
+class: async-state
+pattern: spec-rule-gap
+symptom: Rời app giữa câu rồi quay lại thì đã hết giờ và thẻ bị tính quên. Vừa mở câu có lúc hiện "Còn 11 giây".
+detection: Đọc code trong đợt đánh giá 5 game flashcard 2026-12-22, tái hiện bằng test tạm; test chính thức viết trước và đỏ trước khi sửa.
+direct_cause: Đồng hồ chỉ dừng theo prop paused; giờ hiện tại (now) lấy lúc dựng game còn hạn chót lấy lúc đồng hồ chạy nên hiệu lớn hơn giới
+  hạn.
+why_chain:
+- Thẻ bị tính quên vì setTimeout vẫn chạy khi app bị ẩn.
+- Không dừng vì paused chỉ gồm các hộp thoại trong màn.
+- Luật §3.4 liệt kê các lúc dừng nhưng không nói tới app bị ẩn, nên không ai xét.
+root_cause: Luật §3.4 thiếu trường hợp app bị ẩn.
+fix: Dừng theo usePageVisible và chạy tiếp từ giây đang dừng; đặt now cùng lúc với hạn chót. Luật ghi ở §3.4.
+escape: Không test nào có tình huống này; nhánh chính của game đều xanh.
+regression:
+  risk: low
+  affected: Đồng hồ của Nhớ lại ở mọi chế độ
+  verified: Test ẩn 60 giây; test chạy muộn.
+  ref: apps/web/src/features/study/ui/session-view.integration.test.tsx
+similar:
+  query: rg -n "setInterval\(" apps/web/src --glob "!*.test.*"
+  results:
+  - where: apps/web/src/shared/hooks/use-countdown.ts
+    action: not_applicable
+    note: Đặt now cùng lúc với hạn chót.
+  - where: apps/web/src/features/exams/hooks/use-practice-clock.ts
+    action: not_applicable
+    note: Đã dừng khi trang bị ẩn.
+  - where: apps/web/src/features/exams/screens/exam-arena-screen.tsx
+    action: not_applicable
+    note: Giờ sự kiện thật, không được dừng.
+prevention:
+- type: test
+  what: Ẩn app thì đồng hồ đứng; không bao giờ hiện quá giới hạn
+  ref: apps/web/src/features/study/ui/session-view.integration.test.tsx
+files:
+- apps/web/src/features/study/ui/recall-game.tsx
+- apps/web/src/shared/hooks/use-page-visible.ts
+tags:
+- recall
+- timer
+- visibility

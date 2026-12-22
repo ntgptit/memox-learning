@@ -10,10 +10,11 @@ import { CardFontContext } from '@/shared/hooks/use-card-font'
 import { useGoBack } from '@/shared/hooks/use-go-back'
 import { useT } from '@/shared/hooks/use-t'
 
+import type { ForgetGame } from '../domain/review-round'
 import { CheckHintDialog } from '../ui/check-hint-dialog'
 import { contentOf, progressOf } from './review-content'
 import { useNewRoundFailedNotice } from './use-new-round-notice'
-import { useReviewSession } from './use-review-session'
+import { useReviewSession, type AskedQuestion } from './use-review-session'
 
 export interface ReviewScreenProps {
   scope: LearningScope
@@ -61,7 +62,13 @@ export function ReviewScreen({ scope, mode, game }: ReviewScreenProps) {
     onCardSaved: session.updateCard,
   })
   const [askRight, setAskRight] = useState(false)
-  const [askForget, setAskForget] = useState<'guess' | 'recall' | 'fill' | null>(null)
+  const [askForget, setAskForget] = useState<{ game: ForgetGame; asked: AskedQuestion } | null>(null)
+  const forget = (forgotIn: ForgetGame, asked: AskedQuestion) => {
+    session.forget(forgotIn, asked)
+    if (!hold.holding || hold.shown.serial !== asked.serial) return
+    speech.dropReading()
+    hold.onBusyChange(false)
+  }
   const flow = {
     onEdit: (card: SessionCard) => kit.edit.open(card),
     recallPaused: kit.menuDialogOpen || kit.hints.recall.shown || kit.edit.card !== null || session.checkHint !== null,
@@ -69,7 +76,7 @@ export function ReviewScreen({ scope, mode, game }: ReviewScreenProps) {
       if (resolution === 'typed_wrong_then_i_was_right' && kit.hints.fillRight.needed) return setAskRight(true)
       session.resolveFill(resolution)
     },
-    forget: (forgotIn: 'guess' | 'recall' | 'fill') => (kit.hints.forget.needed ? setAskForget(forgotIn) : session.forget(forgotIn)),
+    forget: (forgotIn: ForgetGame, asked: AskedQuestion) => (kit.hints.forget.needed ? setAskForget({ game: forgotIn, asked }) : forget(forgotIn, asked)),
   }
   const checkAction = session.checkHint?.action ?? null
 
@@ -104,7 +111,7 @@ export function ReviewScreen({ scope, mode, game }: ReviewScreenProps) {
         onOpenChange={(open) => !open && setAskForget(null)}
         onConfirm={() => {
           kit.hints.forget.markSeen()
-          if (askForget !== null) session.forget(askForget)
+          if (askForget !== null) forget(askForget.game, askForget.asked)
           setAskForget(null)
         }}
       />

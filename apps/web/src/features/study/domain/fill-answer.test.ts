@@ -103,6 +103,44 @@ describe('isFillAnswerCorrect — several meanings', () => {
   })
 })
 
+describe('isFillAnswerCorrect — brackets', () => {
+  const ko = { lang: 'ko' }
+
+  it('drops a note in brackets before it splits the meanings, so a comma inside the note splits nothing', () => {
+    expect(isFillAnswerCorrect('사과', '사과 (과일, 빨간), 배', ko)).toBe(true)
+    expect(isFillAnswerCorrect('배, 사과', '사과 (과일, 빨간), 배', ko)).toBe(true)
+    expect(isFillAnswerCorrect('빨간', '사과 (과일, 빨간), 배', ko)).toBe(false)
+    expect(isFillAnswerCorrect('사과 (과일, 빨간)', '사과, 배', ko)).toBe(true)
+  })
+
+  it('reads full-width brackets as brackets', () => {
+    expect(isFillAnswerCorrect('사과', '사과（과일）', ko)).toBe(true)
+    expect(isFillAnswerCorrect('사과', '사과 ［과일, 빨간］, 배', ko)).toBe(true)
+  })
+
+  it('compares the text itself when the whole answer is in brackets or is punctuation', () => {
+    expect(isFillAnswerCorrect('주', '(주)', ko)).toBe(true)
+    expect(isFillAnswerCorrect('(주)', '(주)', ko)).toBe(true)
+    expect(isFillAnswerCorrect('유', '(주)', ko)).toBe(false)
+    expect(isFillAnswerCorrect('?', '?')).toBe(true)
+    expect(isFillAnswerCorrect('!', '?')).toBe(false)
+    expect(isFillAnswerCorrect('', '?')).toBe(false)
+  })
+
+  it('takes a grammar form with or without its optional syllable', () => {
+    for (const typed of ['로', '으로', '(으)로']) expect(isFillAnswerCorrect(typed, '(으)로', ko)).toBe(true)
+    expect(isFillAnswerCorrect('이로', '(으)로', ko)).toBe(false)
+    expect(isFillAnswerCorrect('먹다', '먹(었)다', ko)).toBe(true)
+    expect(isFillAnswerCorrect('먹었다', '먹(었)다', ko)).toBe(true)
+    expect(isFillAnswerCorrect('이나', '(으)로, (이)나', ko)).toBe(true)
+  })
+
+  it('still leaves out a Korean note that no syllable follows', () => {
+    expect(isFillAnswerCorrect('사과과일', '사과(과일)', ko)).toBe(false)
+    expect(isFillAnswerCorrect('과일 사과', '(과일) 사과', ko)).toBe(false)
+  })
+})
+
 describe('fillCaseSensitive (Q-B6, Q-C1, AC-F12)', () => {
   it('uses the language\'s own choice first, matching the base of the code', () => {
     expect(fillCaseSensitive('de', { de: false })).toBe(false)
@@ -196,6 +234,14 @@ describe('fillWrongParts — what the wrong-answer card marks (BR-TYPE-014)', ()
       { text: 'FLOUris', wrong: false },
       { text: 'k', wrong: true },
     ])
+  })
+
+  it('marks against the optional form that fits best, and does not split inside brackets', () => {
+    expect(fillWrongParts('으러', '(으)로', { lang: 'ko' })).toEqual([
+      { text: '으', wrong: false },
+      { text: '러', wrong: true },
+    ])
+    expect(wrongText(fillWrongParts('사과, 빨간', '사과 (과일, 빨간), 배', { lang: 'ko' }))).toEqual([' 빨간'])
   })
 
   it('several typed parts: each part that is no meaning of the answer is wrong, the separators stay', () => {

@@ -1,0 +1,41 @@
+id: 2026-12-22-learn-last-question-still-takes-answers
+analysis_version: 2
+title: 'Học mới: câu cuối hiện lại, bấm thêm thì báo lỗi lưu giả'
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area:
+- study
+class: async-state
+pattern: transient-state-as-stable
+symptom: Trong 0,6 giây sau câu cuối, câu đó hiện lại từ đầu và vẫn bấm được; bấm thì hiện "Chưa lưu được tiến độ" dù dữ liệu đã lưu đúng.
+detection: Đọc code trong đợt đánh giá 5 game flashcard 2026-12-22, tái hiện bằng test tạm; test chính thức viết trước và đỏ trước khi sửa.
+direct_cause: apply() tăng serial cả ở câu kết thúc nên game dựng lại, và không hành động nào kiểm finishing; lần lưu thứ hai gặp phiên đã đóng.
+why_chain:
+- Báo lỗi vì có lần lưu sau khi phiên đã đóng.
+- Có lần lưu đó vì màn còn nhận thao tác trong khoảng chờ.
+- Khoảng chờ được thêm cho thanh 100% mà luật "không nhận thao tác" không có test.
+root_cause: Trạng thái chờ kết thúc bị coi như đang chơi; phần "không nhận thao tác" của §2.5 không có test giữ.
+fix: Sau câu cuối mọi hành động bị bỏ qua và serial không đổi nên câu cuối đứng yên; mở phiên mới thì đặt lại.
+escape: Không test nào có tình huống này; nhánh chính của game đều xanh.
+regression:
+  risk: low
+  affected: Kết thúc phiên Học mới ở mọi game
+  verified: Unit của useLearnSession; integration của learn-screen.
+  ref: apps/web/src/features/study/screens/use-learn-session.test.tsx
+similar:
+  query: rg -n "_HOLD_MS|finishing|finish\(" apps/web/src/features --glob "!*.test.*"
+  results:
+  - where: apps/web/src/features/review/screens/use-review-session.ts
+    action: not_applicable
+    note: Hết vòng thì current là null nên không còn câu để trả lời; Ghép đôi khoá bàn.
+prevention:
+- type: test
+  what: Thao tác sau câu cuối không đổi gì và không báo lỗi lưu
+  ref: apps/web/src/features/study/screens/use-learn-session.test.tsx
+files:
+- apps/web/src/features/study/screens/use-learn-session.ts
+tags:
+- finish
+- save-failed

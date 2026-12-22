@@ -139,6 +139,14 @@ describe('ReviewRepository (local SQLite, client schema)', () => {
     await expect(database.writeTransaction((transaction) => forgetCardProgress(transaction, { cardId: 'missing', now }))).rejects.toBeInstanceOf(CardProgressMissingError)
   })
 
+  it('forgetCardProgress writes the missing progress row of a card that exists: Box 0, one attempt', async () => {
+    await database.execute("INSERT INTO cards (id, owner_id, deck_id) VALUES ('new', ?, 'd')", [OWNER])
+    await database.execute("INSERT INTO card_completed_games (id, card_id, game_id) VALUES ('g1', 'new', 1)")
+    await database.writeTransaction((transaction) => forgetCardProgress(transaction, { cardId: 'new', now }))
+    expect(await database.getAll('SELECT id, owner_id, box_id, attempt_count, success_count, is_excluded FROM card_progress')).toEqual([{ id: 'new', owner_id: OWNER, box_id: 'box-0', attempt_count: 1, success_count: 0, is_excluded: 0 }])
+    expect(await database.getAll('SELECT id FROM card_completed_games')).toEqual([])
+  })
+
   it('follows the box action, and starts a new round by clearing marks', async () => {
     await database.execute("UPDATE srs_boxes SET wrong_answer_action = 'move_to_previous_box'")
     await card('c', 4, daysAgo(7))

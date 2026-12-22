@@ -1,0 +1,45 @@
+id: 2026-12-22-forget-fails-without-progress-row
+analysis_version: 2
+title: 'Điền ở Học mới: "Tôi quên" không lưu khi thẻ thiếu dòng card_progress'
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area:
+- srs
+- study
+class: data-integrity
+pattern: partial-rollout
+symptom: 'Thẻ chưa có dòng card_progress trên máy: bấm "Tôi quên" thì hiện lỗi lưu và lượt đó không được ghi.'
+detection: Đọc code trong đợt đánh giá 5 game flashcard 2026-12-22, tái hiện bằng test tạm; test chính thức viết trước và đỏ trước khi sửa.
+direct_cause: forgetCardProgress ném CardProgressMissingError khi không có dòng.
+why_chain:
+- Không lưu vì transaction bị huỷ bởi lỗi thiếu dòng.
+- 'Thiếu dòng là hợp lệ ở Học mới: hàng thẻ mới nhận cả thẻ chưa có tiến độ.'
+- Luật cho thẻ thiếu dòng (BR-SRS-037) chỉ được áp ở đường lên hộp 1, không rà đường "quên" cùng ghi bảng đó.
+root_cause: Xử lý thẻ chưa có tiến độ được thêm ở một đường ghi, bỏ sót đường còn lại.
+fix: Thẻ còn tồn tại thì tạo dòng ở hộp 0 với một lượt; thẻ không tồn tại vẫn báo lỗi.
+escape: Không test nào có tình huống này; nhánh chính của game đều xanh.
+regression:
+  risk: low
+  affected: '"Tôi quên" ở Điền của Học mới'
+  verified: Test repository với SQLite.
+  ref: apps/web/src/features/srs/data/review-repository.test.ts
+similar:
+  query: rg -n "CardProgressMissingError|insertCardProgress" apps/web/src --glob "!*.test.*"
+  results:
+  - where: apps/web/src/features/study/data/new-learning-progress.ts
+    action: not_applicable
+    note: Đã tạo dòng khi thiếu.
+  - where: apps/web/src/features/srs/data/review-repository.ts
+    action: not_applicable
+    note: 'ReviewRepository.answer: hàng ôn chỉ gồm thẻ có dòng card_progress.'
+prevention:
+- type: test
+  what: Tạo dòng còn thiếu, thẻ không tồn tại vẫn lỗi
+  ref: apps/web/src/features/srs/data/review-repository.test.ts
+files:
+- apps/web/src/features/srs/data/review-repository.ts
+tags:
+- card-progress
+- forget
