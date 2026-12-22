@@ -574,6 +574,7 @@ export const cueTableBlockSchema = blockBaseSchema.extend({
       headerCells: z.array(cueTableCellSchema).min(1).optional(),
       headerHidden: z.boolean().optional(),
       rowHeader: z.boolean().optional(),
+      headerColumns: z.number().int().min(0).optional(),
       rows: z
         .array(
           z.object({
@@ -586,6 +587,13 @@ export const cueTableBlockSchema = blockBaseSchema.extend({
         .min(1),
     })
     .superRefine((payload, ctx) => {
+      if (payload.headerColumns !== undefined && payload.headerColumns > payload.headers.length) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['headerColumns'],
+          message: `headerColumns (${String(payload.headerColumns)}) cannot exceed the ${String(payload.headers.length)} table columns`,
+        })
+      }
       refineTableGroups(payload, ctx, () => true)
       refineCueTableSubGroups(payload, ctx)
       refineCueTableSpans(payload, ctx)
@@ -610,6 +618,9 @@ export const hangeulStrokeTableBlockSchema = blockBaseSchema.extend({
   }),
 })
 
+export const EXERCISE_FILL_BLANK_SIZES = ['s', 'm', 'l', 'line'] as const
+export type ExerciseFillBlankSize = (typeof EXERCISE_FILL_BLANK_SIZES)[number]
+
 export const exerciseFillSegmentSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('text'),
@@ -624,6 +635,7 @@ export const exerciseFillSegmentSchema = z.discriminatedUnion('kind', [
     hint: z.string().trim().min(1).optional(),
     label: z.string().trim().min(1).optional(),
     given: z.boolean().optional(),
+    size: z.enum(EXERCISE_FILL_BLANK_SIZES).optional(),
   }),
   z.object({
     kind: z.literal('choice'),

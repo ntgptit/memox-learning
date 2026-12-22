@@ -312,7 +312,7 @@ const ID_KEYS = new Set([
   'assetId', 'avatarAssetId', 'modelAssetId', 'blockId', 'pageId', 'itemId', 'optionId', 'lineId', 'vocabId', 'cueId',
   'rowId', 'fieldId', 'blankId', 'trackKey', 'pageKind', 'templateKey', 'customTypeId', 'speakerId', 'variant', 'flagCode',
   'romanization', 'categoryId', 'seriesId', 'chartType', 'render', 'axis', 'exclusiveGroup', 'responseLanguage', 'partId', 'groupId', 'choiceId',
-  'cellId', 'frameId', 'appearance', 'surface', 'mediaSize', 'sourceLabel', 'marker', 'tone',
+  'cellId', 'frameId', 'appearance', 'surface', 'mediaSize', 'sourceLabel', 'marker', 'tone', 'size',
 ])
 function checkExtraVi(val: unknown, p: string, keyName?: string, foreignAnswer = false): void {
   if (keyName && ID_KEYS.has(keyName)) return
