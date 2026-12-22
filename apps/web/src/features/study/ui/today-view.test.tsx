@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { TodayScreen } from '../screens/today-screen'
 
@@ -54,14 +55,16 @@ describe('TodayView', () => {
     expect(status.closest('[aria-busy="true"]')).not.toBeNull()
     expect(container.querySelectorAll('.bg-surface-raised [data-slot="skeleton"]').length).toBeGreaterThan(0)
     expect(screen.queryByRole('list')).toBeNull()
+    assertScreenContracts(container)
   })
 
   it('shows the read error in a bento card and no partial list (ST-C-TODAY-ERROR)', async () => {
-    await draw({ status: 'error' })
+    const { container } = await draw({ status: 'error' })
     expect(screen.getByText(/Không đọc được bộ thẻ trên máy/)).toBeInTheDocument()
     expect(screen.getByRole('alert').parentElement).toHaveClass('bg-surface-raised')
     expect(screen.queryByRole('link', { name: /Ôn tất cả/ })).toBeNull()
     expect(screen.getByRole('link', { name: /ngày liên tiếp/ })).toBeInTheDocument()
+    assertScreenContracts(container)
   })
 
   it('says there is nothing today inside a bento card with a direct link to decks (ST-C-TODAY-EMPTY, ACT-C-TODAY-DECKS)', async () => {
@@ -69,6 +72,7 @@ describe('TodayView', () => {
     expect(screen.getByText('Hôm nay chưa có gì để học')).toBeInTheDocument()
     expect(container.querySelector('.bg-surface-raised [data-slot="empty"]')).not.toBeNull()
     expect(screen.getByRole('link', { name: 'Mở Bộ thẻ' })).toHaveAttribute('href', '/decks')
+    assertScreenContracts(container)
   })
 
   it('lists the decks due and new in a unified bento card under the obsidian stage with direct deck links and study actions (ST-C-TODAY-LOADED, ACT-C-TODAY-OPEN-DECK)', async () => {
@@ -96,13 +100,14 @@ describe('TodayView', () => {
     expect(within(fresh).getByRole('link', { name: 'Du lịch Seoul' })).toHaveAttribute('href', '/decks/c')
     expect(within(fresh).getByRole('link', { name: 'Học mới — Du lịch Seoul' })).toHaveAttribute('href', '/decks/c/learn')
     expect(screen.getByRole('link', { name: 'Học' })).toHaveAttribute('href', '/study')
+    assertScreenContracts(container)
   })
 
-  it('draws the obsidian aurora deck cover thumbnail on every deck row (M34, SC47)', async () => {
+  it('draws the light-paper deck cover thumbnail with CoverIllustration on every deck row (M34, SC47)', async () => {
     const { container } = await draw(ready)
     const thumbs = container.querySelectorAll('[data-slot="deck-cover-thumb"][data-object=""]')
     expect(thumbs).toHaveLength(3)
-    for (const thumb of thumbs) expect(thumb.querySelector('[data-slot="aurora-artwork"]')).not.toBeNull()
+    for (const thumb of thumbs) expect(thumb.querySelector('[data-slot="cover-illustration"]')).not.toBeNull()
   })
 
   it('shows multi-pair pills and 2-layer progress bars when deck metadata is enriched', async () => {

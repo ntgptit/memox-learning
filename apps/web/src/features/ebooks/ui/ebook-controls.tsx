@@ -49,7 +49,7 @@ export function EbookControlInput({ value, onChange, placeholder, disabled, aria
       disabled={disabled}
       aria-label={ariaLabel}
       aria-invalid={invalid || undefined}
-      className="w-40"
+      className="w-40 max-w-full"
     />
   )
 }

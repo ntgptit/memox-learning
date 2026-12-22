@@ -12,12 +12,13 @@ export interface ReadHubSwitcherProps {
   className?: string
 }
 
-const ITEM_BASE = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-3 type-label motion-safe:transition-colors'
+const ITEM_BASE =
+  'relative inline-flex h-full min-w-0 items-center justify-center gap-1.5 rounded-full px-3 type-label motion-safe:transition-colors before:absolute before:-inset-y-1 before:inset-x-0'
 
 export function ReadHubSwitcher({ active, booksLabel, storiesLabel, navLabel, className }: ReadHubSwitcherProps) {
   return (
     <div data-slot="read-hub-switcher" className={cn('px-4 pt-3 pb-2 md:hidden', className)}>
-      <nav aria-label={navLabel} className="grid grid-cols-2 gap-1 rounded-2xl bg-chip p-1">
+      <nav aria-label={navLabel} className="grid h-11 grid-cols-2 items-stretch gap-1 rounded-full bg-chip p-1 inset-shadow-groove">
         <AppLink
           to="/ebooks"
           aria-current={active === 'ebooks' ? 'page' : undefined}

@@ -8,7 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useT } from '@/shared/hooks/use-t'
 import { formatBytes } from '@/shared/lib/format-bytes'
 import { cn } from '@/shared/lib/utils'
-import type { DataTableStatus } from '@/shared/ui'
+import { SectionSurface, type DataTableStatus } from '@/shared/ui'
 
 import type { MediaAsset } from '../data/media-admin'
 
@@ -109,7 +109,11 @@ export function MediaGridView({
   }
 
   if (rows.length === 0) {
-    return <p className="rounded-3xl border border-dashed border-border bg-surface-raised/60 px-5 py-10 text-center text-pretty type-body text-muted-foreground">{emptyLabel}</p>
+    return (
+      <SectionSurface surface="outlined" className="px-5 py-10 text-center">
+        <p className="text-pretty type-body text-muted-foreground">{emptyLabel}</p>
+      </SectionSurface>
+    )
   }
 
   const toggleSelect = (id: string, checked: boolean) => {
@@ -123,19 +127,22 @@ export function MediaGridView({
     <ul
       aria-label={t('admin.media.title')}
       aria-busy={refreshing || undefined}
-      className={cn('grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 motion-safe:transition-opacity', refreshing && 'opacity-60')}
+      className={cn('grid items-stretch grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 motion-safe:transition-opacity', refreshing && 'opacity-60')}
     >
       {rows.map((asset) => {
         const picked = selectedIds.has(asset.id)
         return (
-          <li
-            key={asset.id}
-            data-selected={picked ? '' : undefined}
-            className={cn(
-              'flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-surface-raised shadow-card-rest motion-safe:transition-colors',
-              picked && 'border-primary bg-accent/40',
-            )}
-          >
+          <li key={asset.id} className="@container flex min-w-0 flex-col">
+            <SectionSurface
+              as="article"
+              density="flush"
+              radius="lg"
+              data-selected={picked ? '' : undefined}
+              className={cn(
+                'flex min-w-0 flex-1 flex-col overflow-hidden motion-safe:transition-colors',
+                picked && 'border-primary bg-accent/40',
+              )}
+            >
             <div className="relative aspect-4/3 w-full overflow-hidden border-b border-border bg-muted">
               {asset.kind === 'image' ? (
                 <ImageThumbnail key={asset.id} asset={asset} resolveUrl={resolveUrl} />
@@ -178,6 +185,7 @@ export function MediaGridView({
                 {renderUsage(asset)}
               </div>
             </div>
+            </SectionSurface>
           </li>
         )
       })}

@@ -2,10 +2,12 @@ import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { SessionCard } from '../domain/session-card'
 import { createWheelPager } from '../hooks/wheel-pager'
 
 import { ReviewStep } from './review-step'
+import { SessionFrame } from './session-frame'
 
 const CARD = { cardId: 'c1', front: { text: '사과', lang: 'ko' }, back: { text: 'quả táo', lang: 'vi' } } as unknown as SessionCard
 
@@ -41,5 +43,15 @@ describe('ReviewStep, the mouse wheel (ACT-C-LEARN-REVIEW-WHEEL)', () => {
     expect(onNext).not.toHaveBeenCalled()
     wheel(area, -100, 2000)
     expect(onBack).not.toHaveBeenCalled()
+  })
+
+  it('satisfies Layer 3/4 DOM screen contracts inside SessionFrame (SCR-C-LEARN)', () => {
+    const { container } = renderWithIntl(
+      <SessionFrame title="Món ăn Hàn Quốc" exitLabel="Thoát phiên học" onExit={vi.fn()} counter="2 / 5" progress={40} progressLabel="Tiến độ phiên học">
+        <ReviewStep card={CARD} deckName="Món ăn Hàn Quốc" position="Thẻ 2 trên 5" canGoBack onBack={vi.fn()} onNext={vi.fn()} />
+      </SessionFrame>,
+    )
+    expect(container.querySelector('[data-slot="action-group"][data-part="focusmain/cl"]')).not.toBeNull()
+    assertScreenContracts(container)
   })
 })

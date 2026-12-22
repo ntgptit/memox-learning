@@ -52,7 +52,7 @@ function StatusForm({ issue, onSave }: { issue: ClientLogIssue; onSave: LogIssue
         <Field data-disabled={pending || undefined}>
           <FieldLabel htmlFor={ids.status}>{t('admin.logIssues.statusLabel')}</FieldLabel>
           <Select items={items} value={status} onValueChange={(next: LogIssueStatus | null) => next !== null && setStatus(next)} disabled={pending}>
-            <SelectTrigger id={ids.status} className="w-full">
+            <SelectTrigger id={ids.status} size="sm" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

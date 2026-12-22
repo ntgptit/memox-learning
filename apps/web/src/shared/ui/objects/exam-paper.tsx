@@ -1,32 +1,43 @@
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/shared/lib/utils'
 
-export type ExamPaperSize = 'hero' | 'md' | 'sm'
+export type ExamPaperSize = 'hero' | 'md' | 'sm' | 'xs'
 
 const SIZE: Readonly<Record<ExamPaperSize, string>> = {
   hero: 'h-56 w-77 md:h-110 md:w-95 large-type:h-auto large-type:min-h-56 large-type:md:h-auto large-type:md:min-h-110',
   md: 'h-56 w-77 md:h-75 md:w-80 large-type:h-auto large-type:min-h-56 large-type:md:h-auto large-type:md:min-h-75',
   sm: 'h-38 w-48',
+  xs: 'h-22 w-26 large-type:h-auto large-type:min-h-22',
+}
+const RADIUS: Readonly<Record<ExamPaperSize, string>> = {
+  hero: 'rounded-2xl',
+  md: 'rounded-2xl',
+  sm: 'rounded-2xl',
+  xs: 'rounded-lg',
 }
 const SHEET: Readonly<Record<ExamPaperSize, string>> = {
   hero: 'px-4.5 py-4 md:px-6.5 md:py-6',
   md: 'px-4.5 py-4 md:px-5 md:py-4.5',
   sm: 'px-3.5 py-3',
+  xs: 'px-3 py-2',
 }
 const RULE: Readonly<Record<ExamPaperSize, string>> = {
   hero: 'mt-2.5 mb-3 md:mt-3.5 md:mb-4',
   md: 'mt-2.5 mb-3 md:mt-3.5 md:mb-4',
   sm: 'mt-1.5 mb-2',
+  xs: 'mt-1.5 mb-1.5',
 }
 const PASSAGE: Readonly<Record<ExamPaperSize, string>> = {
   hero: 'md:mt-3.5',
   md: 'md:mt-2.5',
   sm: 'md:hidden',
+  xs: 'md:hidden',
 }
 const OPTIONS: Readonly<Record<ExamPaperSize, string>> = {
   hero: 'mt-3 gap-x-2.5 gap-y-2 md:mt-4 md:gap-x-3.5 md:gap-y-2.5',
   md: 'mt-3 gap-x-2.5 gap-y-2 md:mt-3 md:gap-x-3.5 md:gap-y-2.5',
   sm: 'mt-1.5 gap-x-2 gap-y-1.5',
+  xs: 'mt-auto gap-x-2 gap-y-1',
 }
 
 export interface ExamPaperQuestion {
@@ -53,6 +64,7 @@ const RESERVE: Readonly<Record<ExamPaperSize, string>> = {
   hero: 'pr-5 pb-8 pl-6 md:pr-7 md:pb-12 md:pl-12',
   md: 'pr-5 pb-8 pl-6 md:pr-6 md:pb-11 md:pl-10',
   sm: 'pr-3 pb-5 pl-4',
+  xs: 'pt-1 pr-2 pb-3 pl-3',
 }
 
 const BACK: Readonly<Record<ExamPaperSize, { far: string; near: string }>> = {
@@ -67,6 +79,10 @@ const BACK: Readonly<Record<ExamPaperSize, { far: string; near: string }>> = {
   sm: {
     far: '-translate-x-2.5 translate-y-3 -rotate-4',
     near: 'translate-x-2 translate-y-2 rotate-3',
+  },
+  xs: {
+    far: '-translate-x-1.5 translate-y-1.5 -rotate-4',
+    near: 'translate-x-1 translate-y-1 rotate-3',
   },
 }
 
@@ -126,56 +142,88 @@ export function ExamPaper({ format, heading, question, options, selected, passag
       className={cn('scheme-paper shrink-0', RESERVE[size], className)}
     >
       <div className={cn('relative flex', SIZE[size])}>
-        <div aria-hidden="true" className={cn('absolute inset-0 rounded-2xl bg-object-sheet-back shadow-sheet-back', BACK[size].far)} />
-        <div aria-hidden="true" className={cn('absolute inset-0 rounded-2xl border border-object-sheet-line bg-object shadow-sheet-back', BACK[size].near)} />
+        <div aria-hidden="true" className={cn('absolute inset-0 bg-object-sheet-back shadow-sheet-back', RADIUS[size], BACK[size].far)} />
+        <div aria-hidden="true" className={cn('absolute inset-0 border border-object-sheet-line bg-object shadow-sheet-back', RADIUS[size], BACK[size].near)} />
         <div
           lang={lang}
           className={cn(
-            'absolute inset-0 flex flex-col overflow-hidden rounded-2xl border border-object-sheet-line border-t-object bg-object text-object-foreground shadow-sheet large-type:relative large-type:min-w-0 large-type:flex-1',
+            'absolute inset-0 flex flex-col overflow-hidden border border-object-sheet-line border-t-object bg-object text-object-foreground shadow-sheet large-type:relative large-type:min-w-0 large-type:flex-1',
             'transition duration-200 ease-out lift:shadow-sheet-lift motion-safe:lift:-translate-y-1 motion-safe:press:translate-y-0 motion-reduce:transition-none',
+            RADIUS[size],
             SHEET[size],
           )}
         >
-          <div className="flex items-center justify-between gap-2.5">
-            {format === undefined ? <BlankLine className="w-16" /> : <Badge variant="exam">{format}</Badge>}
-            {heading === undefined ? <BlankLine className="w-20" /> : <span className="truncate break-keep text-pillar-exam-foreground type-item">{heading}</span>}
-          </div>
-          <div aria-hidden="true" data-slot="exam-paper-rule" className={cn('h-1.25 shrink-0 border-t-2 border-b border-t-pillar-exam-foreground/60 border-b-pillar-exam-foreground/35', RULE[size])} />
-          {question === undefined ? <BlankQuestion /> : <QuestionLine question={question} />}
-          <div className={cn('hidden rounded-md border border-object-sheet-line px-3.5 py-3 md:flex md:flex-col md:gap-2', PASSAGE[size])}>
-            {passage === undefined ? (
-              PASSAGE_LINES.map((width) => <i key={width} aria-hidden="true" className={cn('block h-1.75 rounded-full bg-object-sheet-rule', width)} />)
-            ) : (
-              <p className="line-clamp-3 text-object-muted-foreground type-meta">{passage}</p>
-            )}
-          </div>
-          <div className={cn('grid grid-cols-2', OPTIONS[size])}>
-            {options === undefined
-              ? BLANK_OPTIONS.map((index) => (
-                  <span key={index} className="flex min-w-0 items-center gap-2">
-                    <Bubble index={index} chosen={false} compact={size === 'sm'} />
-                    <BlankLine className="w-7/10" />
-                  </span>
-                ))
-              : options.map((option, index) => (
-                  <span key={index} className="flex min-w-0 items-center gap-2 type-body">
-                    <Bubble index={index} chosen={selected === index} compact={size === 'sm'} />
-                    <span className="truncate break-keep">{option}</span>
-                  </span>
-                ))}
-          </div>
-          {next === undefined ? null : (
-            <div className="mt-4.5 hidden opacity-45 md:block large-type:md:hidden">
-              <QuestionLine question={next} />
-              <div aria-hidden="true" className="mt-2.5 grid grid-cols-2 gap-x-3.5 gap-y-2.5">
-                {[0, 1, 2, 3].map((index) => (
-                  <span key={index} className="flex items-center gap-2">
-                    <Bubble index={index} chosen={false} />
-                    <i className="block h-1.75 w-7/10 rounded-full bg-object-sheet-rule" />
+          {size === 'xs' ? (
+            <>
+              <div className="flex items-center justify-between gap-2">
+                <i data-slot="exam-paper-header-bar" aria-hidden="true" className="block h-1.5 w-8 rounded-full bg-pillar-exam-foreground/70" />
+                <BlankLine className="h-1.5 w-5" />
+              </div>
+              <div aria-hidden="true" data-slot="exam-paper-rule" className={cn('h-1 shrink-0 border-t-2 border-b border-t-pillar-exam-foreground/60 border-b-pillar-exam-foreground/35', RULE.xs)} />
+              <div className="flex flex-col gap-1">
+                <BlankLine className="h-1.5 w-full" />
+                <BlankLine className="h-1.5 w-3/4" />
+              </div>
+              <div className={cn('grid grid-cols-2', OPTIONS.xs)}>
+                {BLANK_OPTIONS.map((index) => (
+                  <span key={index} className="flex min-w-0 items-center gap-1.5">
+                    <span
+                      data-slot="exam-paper-dot"
+                      data-chosen={selected === index ? '' : undefined}
+                      className={cn(
+                        'size-2.5 shrink-0 rounded-full border',
+                        selected === index ? 'border-primary bg-primary shadow-bubble-on' : 'border-object-sheet-mark bg-object shadow-bubble',
+                      )}
+                    />
+                    <BlankLine className="h-1.5 flex-1" />
                   </span>
                 ))}
               </div>
-            </div>
+            </>
+          ) : (
+            <>
+              <div className="flex items-center justify-between gap-2.5">
+                {format === undefined ? <BlankLine className="w-16" /> : <Badge variant="exam">{format}</Badge>}
+                {heading === undefined ? <BlankLine className="w-20" /> : <span className="truncate break-keep text-pillar-exam-foreground type-item">{heading}</span>}
+              </div>
+              <div aria-hidden="true" data-slot="exam-paper-rule" className={cn('h-1.25 shrink-0 border-t-2 border-b border-t-pillar-exam-foreground/60 border-b-pillar-exam-foreground/35', RULE[size])} />
+              {question === undefined ? <BlankQuestion /> : <QuestionLine question={question} />}
+              <div className={cn('hidden rounded-md border border-object-sheet-line px-3.5 py-3 md:flex md:flex-col md:gap-2', PASSAGE[size])}>
+                {passage === undefined ? (
+                  PASSAGE_LINES.map((width) => <i key={width} aria-hidden="true" className={cn('block h-1.75 rounded-full bg-object-sheet-rule', width)} />)
+                ) : (
+                  <p className="line-clamp-3 text-object-muted-foreground type-meta">{passage}</p>
+                )}
+              </div>
+              <div className={cn('grid grid-cols-2', OPTIONS[size])}>
+                {options === undefined
+                  ? BLANK_OPTIONS.map((index) => (
+                      <span key={index} className="flex min-w-0 items-center gap-2">
+                        <Bubble index={index} chosen={false} compact={size === 'sm'} />
+                        <BlankLine className="w-7/10" />
+                      </span>
+                    ))
+                  : options.map((option, index) => (
+                      <span key={index} className="flex min-w-0 items-center gap-2 type-body">
+                        <Bubble index={index} chosen={selected === index} compact={size === 'sm'} />
+                        <span className="truncate break-keep">{option}</span>
+                      </span>
+                    ))}
+              </div>
+              {next === undefined ? null : (
+                <div className="mt-4.5 hidden opacity-45 md:block large-type:md:hidden">
+                  <QuestionLine question={next} />
+                  <div aria-hidden="true" className="mt-2.5 grid grid-cols-2 gap-x-3.5 gap-y-2.5">
+                    {[0, 1, 2, 3].map((index) => (
+                      <span key={index} className="flex items-center gap-2">
+                        <Bubble index={index} chosen={false} />
+                        <i className="block h-1.75 w-7/10 rounded-full bg-object-sheet-rule" />
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>

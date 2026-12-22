@@ -2,6 +2,7 @@ import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { ExamGroup } from '../domain/exam-model'
 import type { WrongDrillStep } from '../domain/wrong-drill'
 
@@ -59,7 +60,7 @@ describe('ExamDrillView', () => {
   it('renders active question, allows checking, and reveals explanation', () => {
     const onSelect = vi.fn()
     const onCheck = vi.fn(() => true)
-    renderWithIntl(
+    const { container } = renderWithIntl(
       <ExamDrillView
         status="ready"
         online
@@ -82,13 +83,14 @@ describe('ExamDrillView', () => {
       />,
     )
     expect(screen.getByText('Đã chinh phục 0/1 câu')).toBeInTheDocument()
+    assertScreenContracts(container)
     fireEvent.click(screen.getByRole('button', { name: 'Kiểm tra' }))
     expect(onCheck).toHaveBeenCalledOnce()
   })
 
   it('shows completion summary with restart button when all questions are checked', () => {
     const onReset = vi.fn()
-    renderWithIntl(
+    const { container } = renderWithIntl(
       <ExamDrillView
         status="ready"
         online
@@ -112,12 +114,13 @@ describe('ExamDrillView', () => {
     )
     fireEvent.click(screen.getByRole('button', { name: 'Hoàn thành lượt luyện lại!' }))
     expect(screen.getByText('Hoàn thành lượt luyện lại!')).toBeInTheDocument()
+    assertScreenContracts(container)
     fireEvent.click(screen.getByRole('button', { name: 'Luyện lại lần nữa' }))
     expect(onReset).toHaveBeenCalledOnce()
   })
 
-  it('shows encouraging empty state when no questions match scope', () => {
-    renderWithIntl(
+  it('shows encouraging empty state, loading skeleton, and error alert cleanly', () => {
+    const empty = renderWithIntl(
       <ExamDrillView
         status="ready"
         online
@@ -140,5 +143,58 @@ describe('ExamDrillView', () => {
       />,
     )
     expect(screen.getByText('Không có câu nào cần luyện')).toBeInTheDocument()
+    assertScreenContracts(empty.container)
+    empty.unmount()
+
+    const loading = renderWithIntl(
+      <ExamDrillView
+        status="loading"
+        online
+        onRetry={vi.fn()}
+        title="TOPIK I"
+        toResult={{ to: '/exams/attempts/$attemptId/result', params: { attemptId: 'att-1' } }}
+        scope="wrong"
+        onScopeChange={vi.fn()}
+        steps={[]}
+        index={0}
+        current={null}
+        answers={{}}
+        summary={{ total: 0, answered: 0, conquered: 0, remaining: 0, accuracyPercent: 0 }}
+        mediaUrls={{}}
+        audio={null}
+        onGoTo={vi.fn()}
+        onSelect={vi.fn()}
+        onCheck={vi.fn()}
+        onReset={vi.fn()}
+      />,
+    )
+    expect(screen.getByRole('status')).toBeInTheDocument()
+    assertScreenContracts(loading.container)
+    loading.unmount()
+
+    const errorView = renderWithIntl(
+      <ExamDrillView
+        status="error"
+        online
+        onRetry={vi.fn()}
+        title="TOPIK I"
+        toResult={{ to: '/exams/attempts/$attemptId/result', params: { attemptId: 'att-1' } }}
+        scope="wrong"
+        onScopeChange={vi.fn()}
+        steps={[]}
+        index={0}
+        current={null}
+        answers={{}}
+        summary={{ total: 0, answered: 0, conquered: 0, remaining: 0, accuracyPercent: 0 }}
+        mediaUrls={{}}
+        audio={null}
+        onGoTo={vi.fn()}
+        onSelect={vi.fn()}
+        onCheck={vi.fn()}
+        onReset={vi.fn()}
+      />,
+    )
+    expect(screen.getByText('Không tải được kết quả')).toBeInTheDocument()
+    assertScreenContracts(errorView.container)
   })
 })

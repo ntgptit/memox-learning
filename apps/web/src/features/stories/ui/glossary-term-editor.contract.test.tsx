@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import type { EditorTerm } from '../domain/story-glossary'
 import { useGlossaryTermForm } from '../hooks/use-glossary-term-form'
@@ -59,6 +60,7 @@ describe('GlossaryTermDialog', () => {
       return <GlossaryTermDialog form={form} partsOfSpeech={[{ id: 3, label: 'n.' }]} lookup={{ status: 'ready', word: 'sun', cards: [card] }} onLookup={onLookup} onClose={vi.fn()} />
     }
     renderWithIntl(<Harness />)
+    assertScreenContracts(document.body)
     const user = userEvent.setup()
     await user.type(screen.getByRole('textbox', { name: /Từ trong đoạn/ }), 'sun')
     await user.click(screen.getByRole('button', { name: 'Tìm trong bộ thẻ gắn kèm' }))

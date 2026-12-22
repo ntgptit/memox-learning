@@ -9,7 +9,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import type { MessageId } from '@/l10n/messages'
 import { useT } from '@/shared/hooks/use-t'
 import type { TableState } from '@/shared/lib/table-state'
-import { adminPageVariants, ActionGroup, AppLink, DataTable, type DataTableColumn, DataTableFilter, DataTablePager, DataTableSearch, DataTableSort, type DataTableStatus, DataTableToolbar } from '@/shared/ui'
+import { ActionGroup, AdminPageHeader, AdminPageShell, AppLink, DataTable, type DataTableColumn, DataTableFilter, DataTablePager, DataTableSearch, DataTableSort, type DataTableStatus, DataTableToolbar, SectionSurface } from '@/shared/ui'
 
 import type { ExamSummary } from '../data/exam-builder-admin'
 import { EXAM_KINDS, EXAM_STATES, EXAMS_TABLE, whyNotDeletable } from '../domain/exam-table'
@@ -117,7 +117,7 @@ function BulkBar({ rows, trash, deletedView }: { rows: readonly ExamSummary[]; t
   const ticked = rows.filter((row) => trash.selected.has(row.id))
   if (ticked.length === 0) return null
   return (
-    <div role="region" aria-label={t('common.table.bulkActions')} className="flex flex-col gap-2 rounded-3xl bg-muted px-4 py-2 md:flex-row md:items-center md:gap-4">
+    <SectionSurface surface="outlined" density="compact" role="region" aria-label={t('common.table.bulkActions')} className="flex flex-col gap-2 bg-muted md:flex-row md:items-center md:gap-4">
       <p className="type-meta text-foreground md:flex-1">{t('common.table.selected', { count: ticked.length })}</p>
       <ActionGroup className="gap-2 md:w-auto">
         <Button variant="ghost" onClick={() => trash.onSelectedChange(new Set())}>
@@ -135,7 +135,7 @@ function BulkBar({ rows, trash, deletedView }: { rows: readonly ExamSummary[]; t
           </Button>
         )}
       </ActionGroup>
-    </div>
+    </SectionSurface>
   )
 }
 
@@ -183,17 +183,17 @@ export function ExamsView({ status, rows, total, refreshing, query, onQueryChang
   }
   const activeState = query.filters.state ?? null
   return (
-    <div className={adminPageVariants({ measure: 'wide', density: 'compact' })}>
-      <header data-part="ph" className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-balance type-title text-foreground max-md:sr-only">{t('admin.exams.title')}</h1>
-          <p className="text-pretty type-meta text-muted-foreground">{t('admin.exams.subtitle')}</p>
-        </div>
-        <Button onClick={onCreate}>
-          <PlusIcon data-icon="inline-start" aria-hidden="true" />
-          {t('admin.exams.exam.add')}
-        </Button>
-      </header>
+    <AdminPageShell measure="wide" density="compact">
+      <AdminPageHeader
+        title={t('admin.exams.title')}
+        subtitle={t('admin.exams.subtitle')}
+        actions={
+          <Button onClick={onCreate}>
+            <PlusIcon data-icon="inline-start" aria-hidden="true" />
+            {t('admin.exams.exam.add')}
+          </Button>
+        }
+      />
       <ToggleGroup
         variant="outline"
         size="sm"
@@ -235,8 +235,9 @@ export function ExamsView({ status, rows, total, refreshing, query, onQueryChang
               <span data-free-name="" className="text-pretty break-words type-item text-foreground">
                 {exam.title}
               </span>
-              <span className="type-meta text-muted-foreground">
-                <span className="break-all">{exam.code}</span>{'\u00a0·'} <span className="whitespace-nowrap">{t(KIND_LABEL[exam.kind])}</span>
+              <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 type-meta text-muted-foreground">
+                <span className="max-w-full truncate">{exam.code}</span>
+                <span className="whitespace-nowrap">{t(KIND_LABEL[exam.kind])}</span>
               </span>
               {sort?.key === 'groups' ? <span className="type-meta text-muted-foreground">{t('admin.exams.exam.meta', { format: exam.formatName, count: exam.groupCount })}</span> : null}
               {sort?.key === 'updated' ? <span className="type-meta text-muted-foreground">{t('admin.exams.updatedOn', { date: updated(exam) })}</span> : null}
@@ -259,6 +260,6 @@ export function ExamsView({ status, rows, total, refreshing, query, onQueryChang
         <DataTablePager page={query.page} size={query.size} total={total} noun={t('admin.exams.noun')} onPageChange={(page) => onQueryChange({ page })} onSizeChange={(size) => onQueryChange({ size })} />
       ) : null}
       {dialogs}
-    </div>
+    </AdminPageShell>
   )
 }

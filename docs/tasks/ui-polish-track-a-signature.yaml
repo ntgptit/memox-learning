@@ -1,0 +1,199 @@
+id: UI-POLISH-TRACK-A
+title: Chuẩn hóa UI Tầng 3–4 cho nhóm Signature & Focus Screens (SITE-CLIENT)
+mode: refactor
+batch_size: 10
+instructions: |
+  Thực hiện chuẩn hóa trình bày UI theo hợp đồng Tầng 2–3–4 trên từng màn trong lô (chỉ sửa tầng `features/*/ui/*`, giữ nguyên 100% logic `domain/`, `data/`, `hooks/`, `stores/` và các mốc `data-part`, `data-slide-anchor`, `data-filter-bar`, `data-free-name`):
+  1. Lắp khung trang vào đúng Screen Blueprint (`StagePageShell` cho màn Bắt đầu/Danh sách có dải `bg-stage`; `FocusPageShell` cho màn Tập trung học/thi/đọc/chat) và dùng `SectionSurface` (`raised`, `tray`, `outlined`, `plain`), `SectionHeading`, `BentoGrid` (`items-stretch` + `@container min-w-0`, không lồng `raised` trong `raised` — `SC50`).
+  2. Xóa margin ngoài ở thẻ gốc Feature Component; dùng đúng biến thể vật thể 3D giấy sáng đã đóng băng ở Giai đoạn 2 (`StudyCard compact/laptop`, `ExamPaper sm/xs`, `DeckCover` & `DeckCoverThumb` đúng `kind="deck" | "folder" | "curated"`, `StoryBook` 6 kiểu đóng quyển / Ebook 4 cấp). Giữ nguyên `<Table>` cho bảng dữ liệu đề viết TOPIK Q53 (`exam-writing-chart.tsx`).
+  3. Rà đủ 4 trạng thái (`Loading/Skeleton` đồng bộ nền không nháy sáng-tối, `Empty` với `EMPTY_STATE_ILLUSTRATION`, `Error/Offline` với `Alert`, `Data Overflow & Mobile 360px` không tràn ở cỡ chữ `md`/`xl`, `fold-budget >= 48px` ở `360x640`, `tap<44 = 0`, `hit-overlap = 0`).
+  4. Kiểm chứng 2 vòng bắt buộc trước khi ghi `DONE`:
+     - Gắn `assertScreenContracts(container)` (`apps/web/tests/ui-contracts.ts`) vào unit test `*.test.tsx` của màn vừa sửa và chạy `node scripts/quick-check.mjs --tier 2` (0 lỗi, không viết comment theo `SC49`).
+     - Chạy `pnpm verify:affected --final` trên tập file của lô (kèm kiểm tra `--phone-height 640 --text-size xl` cho các route trong lô).
+scope:
+  screens:
+    - SCR-C-HOME
+    - SCR-C-TODAY
+    - SCR-C-STREAK
+    - SCR-C-DECK-LIST
+    - SCR-C-DECK-DETAIL
+    - SCR-C-CURATED-LIBRARY
+    - SCR-C-CURATED-PREVIEW
+    - SCR-C-LEARN
+    - SCR-C-REVIEW
+    - SCR-C-REVIEW-GAME-PICKER
+    - SCR-C-REVIEW-COMPLETE
+    - SCR-C-LEARN-COMPLETE
+    - SCR-C-GAME-RECALL
+    - SCR-C-GAME-GUESS
+    - SCR-C-GAME-MATCH
+    - SCR-C-GAME-FILL
+    - SCR-C-AUTOPLAY
+    - SCR-C-STATS
+    - SCR-C-EXAM-HUB
+    - SCR-C-EXAM-OPEN
+    - SCR-C-EXAM-LIST
+    - SCR-C-EXAM-DETAIL
+    - SCR-C-EXAM-TAB-OVERVIEW
+    - SCR-C-EXAM-TAB-HISTORY
+    - SCR-C-EXAM-TAB-WORDS
+    - SCR-C-EXAM-ATTEMPT
+    - SCR-C-EXAM-RESULT
+    - SCR-C-EXAM-DRILL
+    - SCR-C-EXAM-REVIEW
+    - SCR-C-EXAM-HISTORY
+    - SCR-C-EXAM-MISTAKES
+    - SCR-C-EXAM-SPRINT
+    - SCR-C-EXAM-PLACEMENT
+    - SCR-C-EXAM-WRITING
+    - SCR-C-EXAM-LISTENING-LAB
+    - SCR-C-EXAM-ARENA
+    - SCR-C-JOIN-LINK
+    - SCR-C-MY-CLASSES
+    - SCR-C-MY-CLASS
+    - SCR-C-SUPPORT-CHAT
+    - SCR-C-STORIES
+    - SCR-C-STORY
+    - SCR-C-STORY-READER
+    - SCR-C-EBOOKS
+    - SCR-C-EBOOK-DETAIL
+    - SCR-C-EBOOK-READER
+targets:
+  SCR-C-HOME:
+    status: DONE
+    notes: "Golden 1 Pilot (Giai đoạn 3–4): lắp StagePageShell, SectionSurface, SectionHeading, BentoGrid, StudyCard compact/laptop, giảm chiếm dụng 1366x768 từ 88.7% xuống 73.3% và 360x640 từ 91.7% xuống 79.2%; gắn assertScreenContracts trong home-view.test.tsx; verify:screen 360/640/1366/1440 Light/Dark & verify:affected PASS."
+  SCR-C-DECK-LIST:
+    status: DONE
+    notes: "Golden 2 Pilot (Giai đoạn 3–4): lắp StagePageShell, SectionSurface (tray + raised), BentoGrid cho danh sách bộ thẻ; gắn assertScreenContracts trong deck-list-view.test.tsx; verify:site /decks 10/10 dòng PASS."
+  SCR-C-REVIEW:
+    status: DONE
+    notes: "Golden 3 Pilot (Giai đoạn 3–4): lắp FocusPageShell vào SessionFrame, chuẩn hóa SectionSurface cho session-blocks/session-complete/fill-game; gắn assertScreenContracts trong session-frame.test.tsx; verify:site /decks/$deckId/review PASS."
+  SCR-C-REVIEW-GAME-PICKER:
+    status: DONE
+    notes: "Golden 3 Pilot (Giai đoạn 3–4): kiểm tra bố cục chọn game ôn tập trong FocusPageShell, gắn assertScreenContracts trong review-game-picker.test.tsx; unit test & verify:site /decks/$deckId/review PASS."
+  SCR-C-TODAY:
+    status: DONE
+    notes: "Lô #1 (Giai đoạn 5.1): lắp StagePageShell + SectionSurface cho today-view.tsx, tinh chỉnh DeckCoverThumb sm/md theo useIsMobile trong today-deck-row.tsx; gắn assertScreenContracts trong today-view.test.tsx (ready/empty/error/loading); verify:affected --final & 360x640 xl trên /study/today CLEAN."
+  SCR-C-STREAK:
+    status: DONE
+    notes: "Lô #1 (Giai đoạn 5.1): lắp StagePageShell + SectionSurface cho streak-view.tsx và streak-calendar.tsx, đồng bộ skeleton 3 KPI ngay trong dải bg-stage khi loading, khóa glueLastWord chống chữ mồ côi ở cỡ chữ xl trong streak-day-detail.tsx; gắn assertScreenContracts trong streak-view.test.tsx; verify:affected --final & 360x640 xl trên /stats/streak CLEAN."
+  SCR-C-DECK-DETAIL:
+    status: DONE
+    notes: "Lô #1 (Giai đoạn 5.1): chuyển khay nổi DeckDetailHeader sang SectionSurface surface=tray, lắp BentoGrid columns=3 + @container min-w-0 + SectionSurface cho DeckSubDecks/DeckDetailEmpty/DeckCardList, đồng bộ skeleton dải tối bg-stage khi loading trong DeckDetailStatus; gắn assertScreenContracts trong deck-detail-view.test.tsx; verify:affected --final & 360x640 xl trên /decks/$deckId CLEAN."
+  SCR-C-CURATED-LIBRARY:
+    status: DONE
+    notes: "Lô #1 (Giai đoạn 5.1): chuyển CuratedLibraryView sang StagePageShell + DeckListStageContent + SectionSurface filter bar + BentoGrid columns=3 (@container min-w-0), dọn export thừa DeckListStage và DECK_TILE_GRID; gắn assertScreenContracts trong curated-library-view.test.tsx; verify:affected --final & 360x640 xl trên /curated CLEAN."
+  SCR-C-CURATED-PREVIEW:
+    status: DONE
+    notes: "Lô #1 (Giai đoạn 5.1): chuyển CuratedPreviewView sang StagePageShell (cả ready và loading đồng bộ dải bg-stage + SectionSurface surface=tray), chuẩn hóa danh sách thẻ flush SectionSurface + glueLastWord/data-free-name ở cỡ chữ xl; gắn assertScreenContracts trong curated-preview-view.test.tsx; verify:affected --final & 360x640 xl trên /curated/$deckId CLEAN."
+  SCR-C-LEARN:
+    status: DONE
+    notes: "Lô #1 (Giai đoạn 5.1): chuẩn hóa nhóm nút điều hướng ReviewStep bằng ActionGroup đồng bộ size=lg (0px chênh mép ở 360px & 1440px), cân đệm ngang SessionEmpty trên lưới 4px cho cỡ chữ xl trên /decks/learn; gắn assertScreenContracts trong review-step.test.tsx & no-pair-view.test.tsx; verify:affected --final & 360x640 xl trên /decks/$deckId/learn và /decks/learn CLEAN."
+  SCR-C-REVIEW-COMPLETE:
+    status: DONE
+    notes: "Lô #1 (Giai đoạn 5.1): xác nhận SessionComplete lắp SectionSurface (tray + raised) bên trong SessionFrame (FocusPageShell), gắn assertScreenContracts trong session-complete.test.tsx cho luồng hoàn thành ôn tập; quick-check --tier 2 PASS."
+  SCR-C-LEARN-COMPLETE:
+    status: DONE
+    notes: "Lô #1 (Giai đoạn 5.1): xác nhận SessionComplete lắp SectionSurface (tray + raised) bên trong SessionFrame (FocusPageShell), gắn assertScreenContracts trong session-complete.test.tsx cho luồng hoàn thành học mới; quick-check --tier 2 PASS."
+  SCR-C-GAME-RECALL:
+    status: DONE
+    notes: "Lô #2 (Giai đoạn 5.2): chuẩn hóa bố cục RecallGame/FlipCard/KeyHints trong SessionFrame (FocusPageShell), khóa min-h-24 cho khung gợi ý ẩn, items-stretch + h-full cho 2 ô chấm Quên/Nhớ và flex-wrap cho KeyHints; tạo mới recall-game.test.tsx kèm assertScreenContracts (hidden/revealed/timeUp); verify-affected --final & 360x640 xl CLEAN."
+  SCR-C-GAME-GUESS:
+    status: DONE
+    notes: "Lô #2 (Giai đoạn 5.2): chuẩn hóa lưới đáp án GuessGame items-stretch + min-w-0 + h-full bằng đáy tuyệt đối trong SessionFrame; gắn assertScreenContracts trong guess-game.test.tsx; verify-affected --final & 360x640 xl CLEAN."
+  SCR-C-GAME-MATCH:
+    status: DONE
+    notes: "Lô #2 (Giai đoạn 5.2): đồng bộ chiều cao min-h-16 giữa ô đã ghép và Toggle size=tile, items-stretch + min-w-0 trên bàn ghép cặp MatchGame; gắn assertScreenContracts trong match-game.test.tsx; verify-affected --final & 360x640 xl CLEAN."
+  SCR-C-GAME-FILL:
+    status: DONE
+    notes: "Lô #2 (Giai đoạn 5.2): chuẩn hóa hợp đồng SectionSurface (data-slot/data-surface=raised không lồng nhau) cho biểu mẫu nhập liệu và FillFeedbackDock revealed, giữ nguyên khóa chiều cao keysHeight + useVisualViewportHeight (--vvh); gắn assertScreenContracts cho cả chế độ HangulKeyboard và bàn phím hệ thống trong fill-game.test.tsx; verify-affected --final & 360x640 xl CLEAN."
+  SCR-C-AUTOPLAY:
+    status: DONE
+    notes: "Lô #2 (Giai đoạn 5.2): cân lại đệm đỉnh Half tránh đè nhãn ngôn ngữ, co chiều cao min-h-80/md:min-h-104 và hạ bậc chữ large-type:max-md:type-title để không ngắt từ ở 360x640 xl trên AutoPlayCard; gắn assertScreenContracts cho playing/stalled/loading/empty trong auto-play-view.test.tsx; verify-affected --final & 360x640 xl trên /decks/$deckId/auto-play CLEAN."
+  SCR-C-STATS:
+    status: DONE
+    notes: "Lô #2 (Giai đoạn 5.2): chuyển StatsView sang StagePageShell + SectionSurface surface=tray cho thanh lọc + SectionSurface/BentoGrid cho StudyTimeChart/MasteryLevelRows/StatsLinks, đặt skeleton 4 chỉ số ngay trong dải bg-stage khi loading, xếp 1 cột large-type:max-sm:grid-cols-1 ở cỡ xl và dọn sạch 5 export khung cũ trong stats-blocks.tsx; gắn assertScreenContracts trong stats-view.test.tsx; verify-affected --final & 360x640 xl trên /stats CLEAN."
+  SCR-C-EXAM-HUB:
+    status: DONE
+    notes: "Lô #2 (Giai đoạn 5.2): chuyển ExamHubView sang StagePageShell tone=exam + SectionSurface + BentoGrid + CoverIllustration ST-C-EXAM-HUB-EMPTY, thay ObjectCompact zoom 0.27 trên ExamFormatCard bằng ExamPaper 1:1 (xs trên mobile, sm từ md+), chuyển ExamHubQuickCards sang BentoGrid columns=3 (chia 3 cột từ lg:, items-start + glueLastWord), nâng ExamTargetDialog lên ResponsiveOverlay và flex-wrap cho ExamGroupHeading; gắn assertScreenContracts trong exam-hub-view.test.tsx; verify-affected --final (cả seed exams & exams-formats) và 360x640 xl trên /exams CLEAN."
+  SCR-C-EXAM-OPEN:
+    status: DONE
+    notes: "Lô #2 (Giai đoạn 5.2): chuyển ExamOpenView sang StagePageShell tone=exam + SectionSurface cho danh sách lượt đang mở (1 nút Primary duy nhất ở dòng đầu), loading, error và empty với CoverIllustration ST-C-EXAM-OPEN-EMPTY; gắn assertScreenContracts trong exam-open-view.test.tsx; verify-affected --final & 360x640 xl trên /exams/open CLEAN."
+  SCR-C-EXAM-LIST:
+    status: DONE
+    notes: "Lô #3 (Giai đoạn 5.3): chuyển ExamListView sang StagePageShell tone=exam + ExamPaper 1:1 (xs/sm) + SectionSurface surface=tray hai tầng cho ExamListToolbar (tách InputGroup xuống hàng 2 tránh bg-stage, basis-full trên 360px) + BentoGrid columns=2 bằng đáy + CoverIllustration ST-C-EXAM-LIST-EMPTY; gắn assertScreenContracts trong exam-list-view.test.tsx; verify-affected --final & 360x640 xl trên /exams/formats/$formatId CLEAN."
+  SCR-C-EXAM-DETAIL:
+    status: DONE
+    notes: "Lô #3 (Giai đoạn 5.3): chuyển ExamDetailView sang StagePageShell tone=exam + SectionSurface surface=tray cho ExamDetailTray (tách DownloadStatusNotice khỏi ActionGroup, giữ tối đa 1 nút Primary size=lg), gỡ khung bg-surface-raised bọc ngoài Tabs để triệt tiêu hộp nổi lồng hộp nổi (SC50); gắn assertScreenContracts trong exam-detail-view.test.tsx; verify-affected --final & 360x640 xl trên /exams/$examId CLEAN."
+  SCR-C-EXAM-TAB-OVERVIEW:
+    status: DONE
+    notes: "Lô #3 (Giai đoạn 5.3): chuẩn hóa ExamOverviewTab với 8 ô chỉ số SectionSurface căn thẳng đỉnh (0px lệch P7 cả khi có thanh Progress) và BentoGrid columns=2 stretchOddLast trực tiếp trên SectionSurface (@container min-w-0); gắn assertScreenContracts trong exam-detail-view.test.tsx; verify-affected --final & run-extra (--seed exam-design) CLEAN."
+  SCR-C-EXAM-TAB-HISTORY:
+    status: DONE
+    notes: "Lô #3 (Giai đoạn 5.3): chuẩn hóa ExamAttemptsTab với SectionSurface density=flush cho danh sách lượt làm, glueLastWord chống chữ mồ côi trên dòng thời gian ở 360px và CoverIllustration ST-C-EXAM-HISTORY-EMPTY cho trạng thái rỗng; gắn assertScreenContracts trong exam-detail-view.test.tsx; verify:screen ?tab=history CLEAN."
+  SCR-C-EXAM-TAB-WORDS:
+    status: DONE
+    notes: "Lô #3 (Giai đoạn 5.3): chuẩn hóa ExamWordsTab trên SectionSurface, bổ sung ô tìm kiếm từ vựng InputGroup (basis-full trên 360px) + trạng thái lọc rỗng có nút đặt lại, giữ lang và data-free-name min-w-0 break-keep cho từ tiếng Hàn; bổ sung unit test lọc từ + assertScreenContracts trong exam-detail-view.test.tsx."
+  SCR-C-EXAM-ATTEMPT:
+    status: DONE
+    notes: "Lô #3 (Giai đoạn 5.3): lắp ExamAttemptView vào FocusPageShell width=wide, gắn @container min-w-0 cho ExamRoomPanes (att/context, att/question, att/panel lg:w-80 xl:w-88), chuẩn hóa SectionSurface cho ExamAttemptCard và ExamWritingChart (surface=outlined giữ nguyên Table TOPIK Q53), khóa 1 nút Primary khi multi=true, thêm block text-balance cho đáp án trắc nghiệm ở 360x640 xl và pointer-coarse:gap-2 + px-1.5 @xs:px-2.5 cho ExamPalette; gắn assertScreenContracts trong exam-attempt-view.test.tsx; verify-affected --final (14/14), 360x640 xl, 1366px split-pane & 360px Palette Sheet (tap<44=0, hit-overlap=0) CLEAN."
+  SCR-C-EXAM-RESULT:
+    status: DONE
+    notes: "Lô #3 (Giai đoạn 5.3): chuyển ExamResultView sang StagePageShell tone=exam + ExamScoreSheet (ActionGroup tối đa 1 nút Primary) + SectionSurface surface=tray cho SectionScores + BentoGrid trực tiếp trên các khối phân tích (@container min-w-0, slot riêng cho LevelRuler/TimePacing/QuestionMap/WeakGroups/RecentAttempts); gắn assertScreenContracts trong exam-result-view.test.tsx; verify-affected --final & 360x640 xl trên /exams/attempts/$attemptId/result và trials/*/result CLEAN."
+  SCR-C-EXAM-DRILL:
+    status: DONE
+    notes: "Lô #3 (Giai đoạn 5.3): chuyển ExamDrillView sang FocusPageShell width=narrow + SectionSurface cho câu hỏi/loading/error/empty/complete + CoverIllustration ST-C-REVIEW-EMPTY + max-sm:sr-only/whitespace-nowrap trên thanh điều hướng dưới 360px; gắn assertScreenContracts trong exam-drill-view.test.tsx; verify-affected --final & 360x640 xl trên /exams/attempts/$attemptId/drill CLEAN."
+  SCR-C-EXAM-REVIEW:
+    status: DONE
+    notes: "Lô #4 (Giai đoạn 5.4): chuẩn hóa ExamReviewView với thanh đỉnh bg-stage bg-stage-exam (data-part=xbar), thanh lọc bg-surface-raised (data-filter-bar), bố cục chia đôi ExamRoomPanes (@container min-w-0) và SectionSurface radius=lg không lồng raised trong raised (SC50); giữ data-free-name trên câu dẫn tiếng Hàn, glueLastWord trên trialScope; gắn assertScreenContracts trong exam-review-view.test.tsx; verify-affected --final, 1366px, palette sheet 360px & 360x640 xl trên /exams/attempts/$attemptId/review và teach/admin trials/*/review CLEAN."
+  SCR-C-EXAM-HISTORY:
+    status: DONE
+    notes: "Lô #4 (Giai đoạn 5.4): chuyển ExamHistoryView sang StagePageShell tone=exam, đồng bộ skeleton dải stage + SectionSurface surface=tray thanh lọc định dạng/phạm vi, SectionSurface density=flush + ExamRows (MiniTrophy, data-free-name, glueLastWord) và EMPTY_STATE_ILLUSTRATION ST-C-EXAM-HISTORY-EMPTY; giữ đúng 1 nút Primary trên lượt làm dở đầu tiên; gắn assertScreenContracts trong exam-history-view.test.tsx; verify-affected --final, --seed exam-design & 360x640 xl trên /exams/history CLEAN."
+  SCR-C-EXAM-MISTAKES:
+    status: DONE
+    notes: "Lô #4 (Giai đoạn 5.4): chuyển ExamMistakesView sang StagePageShell tone=exam + BACK_LINK desktop, SectionSurface surface=tray cho tab lọc, BentoGrid columns=2 (@container min-w-0) cho thẻ kỹ năng, SectionSurface radius=lg + ActionGroup (SC48) cho danh sách câu lỗi (data-free-name + break-keep, sr-only type-heading giữ <=4 cỡ chữ trên 360px); gắn assertScreenContracts trong exam-mistakes-view.test.tsx; verify-affected --final, dữ liệu đầy đủ 360px & 360x640 xl trên /exams/mistakes CLEAN."
+  SCR-C-EXAM-SPRINT:
+    status: DONE
+    notes: "Lô #4 (Giai đoạn 5.4): chuyển ExamSprintView sang FocusPageShell width=narrow, StickyBar lược bỏ nút quay lại/tiêu đề trùng PhoneBar trên mobile (top-13 md:top-16) + dải lọc bg-surface-raised, thanh điều hướng đáy đồng cỡ lg + SectionSurface cho active/loading/error/empty/complete, ExamAudio playVariant=secondary; gắn assertScreenContracts trong exam-sprint-view.test.tsx; verify-affected --final, --seed exam-design & 360x640 xl trên /exams/sprint CLEAN."
+  SCR-C-EXAM-PLACEMENT:
+    status: DONE
+    notes: "Lô #4 (Giai đoạn 5.4): chuyển ExamPlacementView sang FocusPageShell (narrow khi intro/runner, standard khi complete), StickyBar đồng bộ PhoneBar trên mobile, thanh đáy ActionGroup, SectionSurface cho intro/runner/loading/error/empty, ExamSkillRadar và BentoGrid columns=2 stretchOddLast cho lộ trình 7 ngày; gắn assertScreenContracts trong exam-placement-view.test.tsx; verify-affected --final, --seed exam-design & 360x640 xl trên /exams/placement CLEAN."
+  SCR-C-EXAM-WRITING:
+    status: DONE
+    notes: "Lô #4 (Giai đoạn 5.4): chuyển ExamWritingView sang FocusPageShell width=standard, StickyBar đồng bộ PhoneBar + dải TabsList bg-surface-raised (câu 51-54), SectionSurface cho đề bài (giữ Table dữ liệu Q53 trong ExamWritingChart surface=outlined), khung soạn thảo Textarea min-h-32 md:min-h-48 / ExamWongojiGrid + ActionGroup, ExamWritingRubricCard và lịch sử bài nộp; bổ sung fixture RPC exam-rpc; gắn assertScreenContracts trong exam-writing-view.test.tsx; verify-affected --final & 360x640 xl trên /exams/writing CLEAN."
+  SCR-C-EXAM-LISTENING-LAB:
+    status: DONE
+    notes: "Lô #4 + OCD Geometry (Giai đoạn 5.4): FocusPageShell width=standard, StickyBar đồng bộ PhoneBar, TabsList grid-flow-col auto-cols-fr đối xứng 50%:50% (147px:147px ở 360px, rãnh 4px đều 4 phía), bố cục thoại 2 cột với badge người nói cố định min-w-14 (56px), Inline Cloze Blank (Input size=inline h-8 bọc label min-h-11 đạt tap>=44px, ΔcenterY=0.00px so với chữ Hàn cùng dòng), ActionGroup 1 hàng cân trục ở 360px (Δtop=0.00px, Δheight=0.00px, 0 tràn ở 320/360/xl/1440); gắn assertScreenContracts trong exam-listening-view.test.tsx; verify-affected --final, measure-listening.mjs & 360x640 xl CLEAN."
+  SCR-C-EXAM-ARENA:
+    status: DONE
+    notes: "Lô #4 (Giai đoạn 5.4): chuyển ExamArenaView sang StagePageShell tone=exam + BACK_LINK desktop, SectionHeading + BentoGrid columns=3 cho thẻ đợt thi, SectionSurface cho khung đăng ký/nộp bài, ExamArenaStandings và ExamArenaCertificate (đổi ô KPI thứ 3 sang bg-pillar-award đạt chuẩn tương phản axe Dark Mode, khóa điểm ngắt dấu · và glueLastWord); bổ sung fixture RPC exam-rpc; gắn assertScreenContracts trong exam-arena-view.test.tsx; verify-affected --final & 360x640 xl trên /exams/arena CLEAN."
+  SCR-C-JOIN-LINK:
+    status: DONE
+    notes: "Lô #5 (Giai đoạn 5.5 — Chốt Track A): chuyển JoinByLinkView sang StagePageShell tone=class với khay nổi ClassTicket (data-part=tk aria-hidden) và thẻ mời SectionSurface surface=tray căn tâm max-w-140, chuẩn hóa ActionGroup Vào lớp + Để sau đồng cỡ lg (48px mobile / 52px desktop, Δtop=0.00px, Δheight=0.00px) và large-type:max-md:type-heading chống gãy tiêu đề ngắn ở chữ xl; gắn assertScreenContracts trong join-by-link-screen.test.tsx; verify-affected --final, 360x640 & 360x640 xl CLEAN."
+  SCR-C-MY-CLASSES:
+    status: DONE
+    notes: "Lô #5 (Giai đoạn 5.5 — Chốt Track A): chuyển MyClassesView & MyClassesHero sang StagePageShell tone=class (đồng bộ skeleton dải bg-stage), khay bài giao nổi SectionSurface surface=tray, lưới vé lớp BentoGrid columns=2 stretchOddLast (@container min-w-0, hai ClassTicket cùng hàng bằng đáy Δbottom=0.00px), bảo toàn SC47 trụ cột class và tối đa 1 nút Primary; gắn assertScreenContracts trong my-classes-view.test.tsx; verify-affected --final, 360x640 & 360x640 xl CLEAN."
+  SCR-C-MY-CLASS:
+    status: DONE
+    notes: "Lô #5 (Giai đoạn 5.5 — Chốt Track A): chuyển MyClassView (loading/notFound/error/offline/ready) sang StagePageShell tone=class, tách MyClassAssignmentsTray vào khay nổi SectionSurface surface=tray với ToggleGroup 3 chip lọc chia cột đều (grid-cols-3 / auto-cols-fr), SectionSurface cho spotlight/danh sách bài giao/bạn cùng lớp, bảo toàn CoverIllustration ADR 0008/0009; gắn assertScreenContracts trong my-class-view.test.tsx; verify-affected --final, 360x640 & 360x640 xl CLEAN."
+  SCR-C-SUPPORT-CHAT:
+    status: DONE
+    notes: "Lô #5 (Giai đoạn 5.5 — Chốt Track A): chuẩn hóa hình học OCD cho thanh soạn tin SupportChatView (InputGroupTextarea min-h-12 md:min-h-12 py-3 khớp 48.00px với InputGroupAddon py-0.5 pr-1.5 + nút Gửi 44x44, Δheight=0.00px, ΔcenterY=0.00px ở cả 360px & 1440px, tôn trọng pb-safe mà không triệt tiêu đệm đáy 12px/16px), Bubble min-w-0 break-words wrap-anywhere (0px tràn ngang) và ActionGroup cho Thử lại/Xoá; gắn assertScreenContracts trong support-chat-view.test.tsx; verify-affected --final, 360x640 & 360x640 xl CLEAN."
+  SCR-C-STORIES:
+    status: DONE
+    notes: "Lô #5 (Giai đoạn 5.5 — Chốt Track A): chuẩn hóa ReadHubSwitcher rãnh đối xứng 4.00px 4 phía và rộng bằng nhau tuyệt đối 158.00px:158.00px (Δwidth=0.00px, Δheight=0.00px, khớp 0.00px giữa /stories và /ebooks), chuyển StoriesView/StoriesHero sang StagePageShell tone=story (xoá dead export StoryStage), SectionSurface cho thanh lọc cấp độ & trạng thái rỗng/skeleton, đồng bộ ActionGroup hero đồng cỡ lg (52px:52px, Δheight=0.00px) và pt-2 cho hàng kệ cuộn ngang; gắn assertScreenContracts trong stories-view.test.tsx; verify-affected --final & 360x640 fold-budget CLEAN."
+  SCR-C-STORY:
+    status: DONE
+    notes: "Lô #5 (Giai đoạn 5.5 — Chốt Track A): chuyển StoryPageView (loading/error/notFound/ready) sang StagePageShell tone=story, đồng bộ ActionGroup Đọc tiếp + Thư viện đồng cỡ lg, SectionSurface cho thẻ Tabs Chương/Từ vựng và khung bình luận PageCommentsSection (0 lồng raised SC50, cân composer bình luận 48px:48px), đồng cỡ ActionGroup trong StoryWordsPanel; gắn assertScreenContracts trong story-page-view.test.tsx; verify-affected --final, 360x640 & 360x640 xl CLEAN."
+  SCR-C-STORY-READER:
+    status: DONE
+    notes: "Lô #5 (Giai đoạn 5.5 — Chốt Track A): chuẩn hóa ChapterEnd (sectionSurfaceClassName radius=lg + ActionGroup Chương trước/Chương tiếp đồng cỡ 44px Δheight=0.00px, 0px tràn ngang), ReaderState và khung bình luận chương bằng SectionSurface radius=lg, bảo toàn .scheme-sepia và ngoại lệ duy nhất data-hit=inline tại reader-blocks.tsx (SC17); gắn assertScreenContracts trong reader-view.test.tsx; verify-affected 360/1440, 360x640 & 360x640 xl CLEAN."
+  SCR-C-EBOOKS:
+    status: DONE
+    notes: "Lô #5 (Giai đoạn 5.5 — Chốt Track A): chuyển EbookShelfView & EbookContinueHero/EbookCatalogueStage sang StagePageShell tone=default (xoá dead export EbookStage), đồng bộ ReadHubSwitcher 158.00px:158.00px với /stories, SectionSurface cho thanh lọc & trạng thái rỗng/skeleton, giữ nhịp nhóm Luật 4 gap-12 md:gap-16, đồng cỡ lg cho ActionGroup hero (52px:52px), pt-2/pt-3 bảo toàn badge tải ngoại tuyến không xén và khóa điểm ngắt dấu · ở chữ xl; gắn assertScreenContracts trong ebook-shelf-screen.test.tsx; verify-affected --final, 360x640 & 360x640 xl CLEAN."
+  SCR-C-EBOOK-DETAIL:
+    status: DONE
+    notes: "Lô #5 (Giai đoạn 5.5 — Chốt Track A): chuyển EbookDetailView & EbookDetailBand (loading/error/offline/notFound/ready) sang StagePageShell tone=default, SectionSurface cho mục lục bài học kèm SelectTrigger ngôn ngữ bản dịch (sàn chạm 44px trên cảm ứng), giữ nguyên data-size=default trên cặp nút tải/xoá ngoại tuyến trong ActionGroup, khóa điểm ngắt dấu · & glueLastWord ở chữ xl; gắn assertScreenContracts trong ebook-detail-screen.test.tsx; verify-affected --final, 360x640 & 360x640 xl CLEAN."
+  SCR-C-EBOOK-READER:
+    status: DONE
+    notes: "Lô #5 (Giai đoạn 5.5 — Chốt Track A): chuẩn hóa EbookReaderStateView bằng SectionSurface radius=lg (không gãy tiêu đề ngắn trên 360px), khóa trần max-w-full cho EbookControlInput (w-40 max-w-full) chống tràn ngang trên 360px, bảo toàn hoàn toàn EbookChapterRenderer (crafted/reading, .scheme-sepia, audio cue, popover cỡ chữ/chương/trang); gắn assertScreenContracts trong ebook-reader-screen.test.tsx; verify-affected --final & 360x640 CLEAN."

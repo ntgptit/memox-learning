@@ -11,8 +11,9 @@ import { useMediaQuery } from '@/shared/hooks/use-media-query'
 import { useT } from '@/shared/hooks/use-t'
 import {
   ActionGroup,
-  adminPageVariants,
+  AdminPageShell,
   AppLink,
+  SectionSurface,
   StudyCard,
   StudyCardDeck,
   StudyCardFooter,
@@ -101,20 +102,22 @@ export function CuratedDeckView(props: CuratedDeckViewProps) {
   const { status, deck, node, parent, root, facts, isAdmin, busy } = props
   if (status !== 'ready' || deck === null) {
     return (
-      <div className={adminPageVariants({ measure: 'wide', kind: 'detail', density: 'compact' })}>
+      <AdminPageShell measure="wide" kind="detail" density="compact">
         <BackLink parent={null} />
         {status === 'loading' ? (
-          <div role="status" aria-label={t('common.loading')} className="flex flex-col gap-4">
+          <SectionSurface role="status" aria-label={t('common.loading')} className="flex flex-col gap-4 p-5 md:p-6">
             <Skeleton className="h-12 w-2/3" />
             <Skeleton className="h-64" />
-          </div>
+          </SectionSurface>
         ) : status === 'notFound' ? (
-          <Empty>
-            <EmptyHeader>
-              <EmptyTitle>{t('admin.decks.notFound')}</EmptyTitle>
-              <EmptyDescription>{t('admin.content.subtitle.decks')}</EmptyDescription>
-            </EmptyHeader>
-          </Empty>
+          <SectionSurface density="flush" className="px-0 py-6 max-sm:border-0 max-sm:bg-transparent max-sm:shadow-none sm:p-6 md:p-10">
+            <Empty className="p-0 text-wrap md:p-0">
+              <EmptyHeader>
+                <EmptyTitle>{t('admin.decks.notFound')}</EmptyTitle>
+                <EmptyDescription>{t('admin.content.subtitle.decks')}</EmptyDescription>
+              </EmptyHeader>
+            </Empty>
+          </SectionSurface>
         ) : (
           <Alert variant={status === 'offline' ? 'default' : 'destructive'}>
             {status === 'offline' ? <WifiOffIcon aria-hidden="true" /> : null}
@@ -128,7 +131,7 @@ export function CuratedDeckView(props: CuratedDeckViewProps) {
             </AlertAction>
           </Alert>
         )}
-      </div>
+      </AdminPageShell>
     )
   }
   const draft = deck.status === 'draft'
@@ -139,7 +142,7 @@ export function CuratedDeckView(props: CuratedDeckViewProps) {
   const canAddSub = draft && deck.cards.length === 0
   const previewCard = deck.cards.find((card) => card.id === selectedCardId) ?? deck.cards[0] ?? null
   return (
-    <div className={adminPageVariants({ measure: 'wide', kind: 'detail', density: 'compact' })}>
+    <AdminPageShell measure="wide" kind="detail" density="compact">
       <BackLink parent={parent} />
       <header data-part="ph" className="flex flex-col items-start gap-4 xl:flex-row xl:items-end xl:justify-between xl:gap-6">
         <div className="flex min-w-0 flex-col gap-2">
@@ -192,8 +195,8 @@ export function CuratedDeckView(props: CuratedDeckViewProps) {
           </DropdownMenu>
         </ActionGroup>
       </header>
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-        <div className="flex min-w-0 flex-col gap-6 lg:col-span-8">
+      <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+        <div className="@container flex min-w-0 flex-col gap-6 lg:col-span-8">
           <CuratedCardList
             cards={deck.cards}
             editable={draft && !holdsSubDecks}
@@ -208,9 +211,9 @@ export function CuratedDeckView(props: CuratedDeckViewProps) {
           />
           {node === null ? null : <CuratedSubDecks node={node} />}
         </div>
-        <aside className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-16 lg:col-span-4">
+        <aside className="@container flex min-w-0 flex-col gap-5 lg:sticky lg:top-16 lg:col-span-4">
           {splitPreview ? (
-            <section aria-label={t('admin.content.cardPreview')} className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-surface-raised p-4 shadow-card-rest">
+            <SectionSurface as="section" density="compact" radius="lg" aria-label={t('admin.content.cardPreview')} className="flex flex-col items-center gap-3 p-4">
               <h2 className="self-start type-label text-foreground">{t('admin.content.cardPreview')}</h2>
               {previewCard === null ? (
                 <p className="type-meta text-muted-foreground">{t('admin.content.cardPreviewEmpty')}</p>
@@ -226,12 +229,12 @@ export function CuratedDeckView(props: CuratedDeckViewProps) {
                   </StudyCardFooter>
                 </StudyCard>
               )}
-            </section>
+            </SectionSurface>
           ) : null}
           <CuratedDeckFactsList deck={deck} facts={facts} />
         </aside>
       </div>
       {props.dialogs}
-    </div>
+    </AdminPageShell>
   )
 }

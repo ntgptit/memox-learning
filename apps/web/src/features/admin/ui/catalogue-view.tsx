@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useT } from '@/shared/hooks/use-t'
-import { adminPageVariants, type DataTableStatus } from '@/shared/ui'
+import { AdminPageHeader, AdminPageShell, type DataTableStatus } from '@/shared/ui'
 
 import type { CatalogueEntry, CatalogueLanguage, CatalogueMediaRule, CatalogueTab, EntryKind } from '../domain/catalogue'
 import { CATALOGUE_TABS, ENTRY_KIND_OF_TAB } from '../domain/catalogue'
@@ -67,19 +67,19 @@ export function CatalogueView(props: CatalogueViewProps) {
   const tabItems = CATALOGUE_TABS.map((value) => ({ value, label: t(TAB_LABEL[value]) }))
   const genderAbbreviations = new Map(props.genders.map(({ entry }) => [entry.id, entry.abbreviation]))
   return (
-    <div className={adminPageVariants({ density: 'compact' })}>
-      <header data-part="ph" className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-balance type-title text-foreground max-md:sr-only">{t('admin.catalogue.title')}</h1>
-          <p className="text-pretty type-meta text-muted-foreground">{t(TAB_DESCRIPTION[tab])}</p>
-        </div>
-        {action === null ? null : (
-          <Button onClick={action.run} disabled={status !== 'ready'}>
-            <PlusIcon data-icon="inline-start" aria-hidden="true" />
-            {action.label}
-          </Button>
-        )}
-      </header>
+    <AdminPageShell>
+      <AdminPageHeader
+        title={t('admin.catalogue.title')}
+        subtitle={t(TAB_DESCRIPTION[tab])}
+        actions={
+          action === null ? undefined : (
+            <Button onClick={action.run} disabled={status !== 'ready'}>
+              <PlusIcon data-icon="inline-start" aria-hidden="true" />
+              {action.label}
+            </Button>
+          )
+        }
+      />
       <Tabs value={tab} onValueChange={(value: CatalogueTab) => onTabChange(value)} className="gap-3">
         <Select items={tabItems} value={tab} onValueChange={(next: CatalogueTab | null) => next !== null && onTabChange(next)}>
           <SelectTrigger aria-label={t('admin.catalogue.tabs')} className="w-full md:hidden">
@@ -119,6 +119,6 @@ export function CatalogueView(props: CatalogueViewProps) {
         </TabsContent>
       </Tabs>
       {dialog}
-    </div>
+    </AdminPageShell>
   )
 }

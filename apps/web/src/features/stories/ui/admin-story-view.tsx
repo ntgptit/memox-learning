@@ -6,7 +6,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useT } from '@/shared/hooks/use-t'
-import { adminPageVariants, AppLink } from '@/shared/ui'
+import { AdminPageShell, AppLink, SectionSurface } from '@/shared/ui'
 
 import type { EditorStory } from '../data/story-editor-rpc'
 import { allowedStatuses, type StoryStatus } from '../domain/story-editing'
@@ -31,13 +31,13 @@ export interface AdminStoryViewProps {
 function Frame({ children }: { children: ReactNode }) {
   const t = useT()
   return (
-    <div className={adminPageVariants({ kind: 'detail' })}>
+    <AdminPageShell kind="detail">
       <AppLink to="/admin/stories" className={buttonVariants({ variant: 'ghost', size: 'sm', className: 'self-start' })}>
         <ArrowLeftIcon data-icon="inline-start" aria-hidden="true" />
         {t('admin.stories.backToList')}
       </AppLink>
       {children}
-    </div>
+    </AdminPageShell>
   )
 }
 
@@ -47,10 +47,10 @@ export function AdminStoryView({ status, story, busy, onRetry, onStatus, onDelet
     return (
       <Frame>
         {status === 'loading' ? (
-          <div role="status" aria-label={t('common.loading')} className="flex flex-col gap-4">
+          <SectionSurface role="status" aria-label={t('common.loading')} className="flex flex-col gap-4 p-5 md:p-6">
             <Skeleton className="h-12 w-2/3" />
             <Skeleton className="h-96" />
-          </div>
+          </SectionSurface>
         ) : (
           <Alert variant={status === 'offline' ? 'default' : 'destructive'}>
             {status === 'offline' ? <WifiOffIcon aria-hidden="true" /> : null}
@@ -98,9 +98,13 @@ export function AdminStoryView({ status, story, busy, onRetry, onStatus, onDelet
           </DropdownMenuContent>
         </DropdownMenu>
       </header>
-      <div className="grid grid-cols-1 gap-10 xl:grid-cols-12">
-        <div className="min-w-0 xl:col-span-7">{form}</div>
-        <div className="flex min-w-0 flex-col gap-10 xl:col-span-5">
+      <div className="grid min-w-0 grid-cols-1 gap-8 xl:grid-cols-12 xl:items-start">
+        <div className="@container min-w-0 xl:col-span-7">
+          <SectionSurface radius="lg" className="p-5 md:p-6">
+            {form}
+          </SectionSurface>
+        </div>
+        <div className="@container flex min-w-0 flex-col gap-8 xl:col-span-5">
           {chapters}
           {decks}
         </div>

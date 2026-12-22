@@ -122,7 +122,7 @@ describe('HomeStudying', () => {
     expect(chips[0]).toHaveClass('bg-chip', 'text-muted-foreground')
   })
 
-  it('draws 64x64 zero-text aurora thumbs, AA due badge once, fresh summary on non-due tiles, 2-layer progress, and hides progressPercent', async () => {
+  it('draws 64x64 light-paper clay thumbs, AA due badge once, fresh summary on non-due tiles, 2-layer progress, and hides progressPercent', async () => {
     const { container } = await renderWithRouter(
       <HomeStudying part="sec" decks={[dueDeck, freshDeck]} tools={null} />,
     )
@@ -137,7 +137,7 @@ describe('HomeStudying', () => {
 
     const thumbs = container.querySelectorAll('[data-slot="deck-cover-thumb"][data-size="lg"]')
     expect(thumbs).toHaveLength(2)
-    expect(container.querySelectorAll('[data-slot="deck-cover-thumb"] [data-slot="aurora-artwork"]')).toHaveLength(2)
+    expect(container.querySelectorAll('[data-slot="deck-cover-thumb"] [data-slot="cover-illustration"]')).toHaveLength(2)
     expect(container.querySelectorAll('[data-slot="progress-secondary"]')).toHaveLength(2)
     expect(within(section).queryByText(/Tiến độ|70|45/)).toBeNull()
   })
@@ -183,7 +183,7 @@ describe('HomeReading', () => {
     expect(section).toHaveClass('h-full')
     const list = container.querySelector('ul')!
     expect(list).not.toHaveClass('lg:grid')
-    expect(list).toHaveClass('flex', 'overflow-x-auto')
+    expect(list).toHaveClass('grid', 'grid-cols-2', 'md:flex')
 
     const firstLink = screen.getByRole('link', { name: /Tấm vé đi Gangneung.*25%/ })
     expect(firstLink).toHaveAttribute('href', '/stories/s1/chapters/ch3')

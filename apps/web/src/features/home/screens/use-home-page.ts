@@ -109,7 +109,7 @@ export function useHomePage(): HomeViewData {
   const [hour] = useState(() => new Date().getHours())
 
   const codes = useMemo(() => languageCodesOf(list.status === 'ready' ? list.data.languages : []), [list])
-  const decks = useMemo(() => (list.status === 'ready' ? homeDecksOf(list.data.decks, locale, codes) : null), [list, locale, codes])
+  const decks = useMemo(() => (list.status === 'ready' ? homeDecksOf(list.data.decks, locale, codes, new Set(list.data.deckIdsWithCards)) : null), [list, locale, codes])
   const exam = useMemo(() => homeExamOf(examSummary, examSamples), [examSummary, examSamples])
   const myClasses = classes.status === 'ready' ? classes.value : null
   const myAssignments = assignments.status === 'ready' ? assignments.value : null

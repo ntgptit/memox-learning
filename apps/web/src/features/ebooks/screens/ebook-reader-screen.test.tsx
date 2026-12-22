@@ -10,6 +10,7 @@ import { resetToasts, useToasts } from '@/shared/hooks/use-toast'
 import { localSchemaSql } from '../../../../tests/local-schema'
 import { renderWithRouter } from '../../../../tests/router'
 import { SqliteTestDatabase } from '../../../../tests/sqlite-test-database'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import type { AudioElementLike } from '../hooks/use-ebook-audio'
 
@@ -353,8 +354,9 @@ describe('EbookReaderScreen (SCR-C-EBOOK-READER)', () => {
     testDb = createReaderDb()
     Object.defineProperty(window, 'scrollY', { value: 0, writable: true, configurable: true })
 
-    await renderWithRouter(<EbookReaderScreen ebookId="eb-1" chapterId="ch-1" fetchUrls={async () => ({})} />, '/ebooks/eb-1/chapters/ch-1')
+    const { container } = await renderWithRouter(<EbookReaderScreen ebookId="eb-1" chapterId="ch-1" fetchUrls={async () => ({})} />, '/ebooks/eb-1/chapters/ch-1')
     await screen.findByText('한국')
+    assertScreenContracts(container, { allowMultiplePrimaryIn: '[data-ebook-page]' })
 
     const bar = document.querySelector('[data-part="rbar"]')
     expect(bar).not.toBeNull()

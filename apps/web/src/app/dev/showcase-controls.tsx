@@ -84,7 +84,7 @@ export function ShowcaseControls() {
         </Sample>
       </ShowcaseSection>
 
-      <ShowcaseSection id="field" title="Field, Input, InputGroup, Textarea, Label" note="Ô nhập của site học cao 52, bo 14, chữ 16 trên mọi màn; site quản trị dùng size compact (44); lỗi bằng aria-invalid trên ô và data-invalid trên Field.">
+      <ShowcaseSection id="field" title="Field, Input, InputGroup, Textarea, Label" note="Ô nhập mặc định cao 44, bo 14, chữ 16 trên mọi màn; bản compact (dùng cho site quản trị và thanh tìm kiếm gọn) cao 36 trên màn chuột và tự nâng lên 44 trên màn cảm ứng; lỗi bằng aria-invalid trên ô và data-invalid trên Field.">
         <StateMatrix
           rows={['input', 'group'] as const}
           states={FIELD_STATES}
@@ -102,7 +102,7 @@ export function ShowcaseControls() {
           }
         />
         <div className="grid max-w-3xl gap-4 sm:grid-cols-2">
-          <Sample label="site học · 52">
+          <Sample label="mặc định · 44">
             <Input aria-label={SAMPLE.fieldLabel} placeholder={SAMPLE.placeholder} />
             <InputGroup>
               <InputGroupAddon>
@@ -111,7 +111,7 @@ export function ShowcaseControls() {
               <InputGroupInput aria-label={SAMPLE.search} placeholder={SAMPLE.search} />
             </InputGroup>
           </Sample>
-          <Sample label="quản trị · compact 44">
+          <Sample label="compact · 36 (44 cảm ứng)">
             <Input size="compact" aria-label={SAMPLE.fieldLabel} placeholder={SAMPLE.placeholder} />
             <InputGroup size="compact">
               <InputGroupAddon>
@@ -119,6 +119,15 @@ export function ShowcaseControls() {
               </InputGroupAddon>
               <InputGroupInput aria-label={SAMPLE.search} placeholder={SAMPLE.search} />
             </InputGroup>
+          </Sample>
+          <Sample label="inline cloze · 32 trong label 44">
+            <p className="flex flex-wrap items-center gap-1.5 type-body text-foreground">
+              <span>네,</span>
+              <label className="relative inline-flex min-h-11 items-center align-middle">
+                <Input size="inline" aria-label={SAMPLE.fieldLabel} placeholder="(1)" className="w-24 text-center" />
+              </label>
+              <span>도서관 열어요?</span>
+            </p>
           </Sample>
         </div>
         <FieldGroup className="max-w-md">

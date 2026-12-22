@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { AudioView, type AudioViewProps } from './audio-view'
 
@@ -30,7 +31,12 @@ function setup(overrides: Partial<AudioViewProps> = {}) {
     onRepeat: vi.fn(),
     ...overrides,
   }
-  renderWithIntl(<AudioView {...props} />)
+  const { container } = renderWithIntl(
+    <div className="flex flex-col gap-6">
+      <AudioView {...props} />
+    </div>,
+  )
+  assertScreenContracts(container)
   return props
 }
 

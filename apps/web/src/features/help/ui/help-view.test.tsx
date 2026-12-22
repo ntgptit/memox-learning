@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import { FIRST_TOPIC, HELP_TOPICS } from '../domain/help-topics'
 
 import { HelpView } from './help-view'
@@ -10,8 +11,9 @@ import { HelpView } from './help-view'
 describe('HelpView (S43, SCR-C-HELP)', () => {
   it('opens the first topic and opens another in place', async () => {
     const user = userEvent.setup()
-    await renderWithRouter(<HelpView topics={HELP_TOPICS} firstTopic={FIRST_TOPIC} chatEnabled />)
+    const { container } = await renderWithRouter(<HelpView topics={HELP_TOPICS} firstTopic={FIRST_TOPIC} chatEnabled />)
     const first = await screen.findByRole('button', { name: 'Học thẻ mới' })
+    assertScreenContracts(container)
     expect(first).toHaveAttribute('aria-expanded', 'true')
     const offline = screen.getByRole('button', { name: 'Dùng khi không có mạng' })
     expect(offline).toHaveAttribute('aria-expanded', 'false')

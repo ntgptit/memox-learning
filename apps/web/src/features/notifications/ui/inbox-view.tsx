@@ -3,7 +3,6 @@ import type { ReactNode } from 'react'
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button, buttonVariants } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -11,8 +10,22 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import type { MessageId } from '@/l10n/messages'
 import { useT } from '@/shared/hooks/use-t'
 import { glueLastWord } from '@/shared/lib/glue-last-word'
-import { cn } from '@/shared/lib/utils'
-import { ActionGroup, AppLink, CoverIllustration, EMPTY_STATE_ILLUSTRATION, SettingsGroupLabel } from '@/shared/ui'
+import {
+  ActionGroup,
+  AppLink,
+  CoverIllustration,
+  EMPTY_STATE_ILLUSTRATION,
+  ResponsiveOverlay,
+  ResponsiveOverlayContent,
+  ResponsiveOverlayDescription,
+  ResponsiveOverlayFooter,
+  ResponsiveOverlayHeader,
+  ResponsiveOverlayTitle,
+  SectionSurface,
+  SettingsGroupLabel,
+  StagePageShell,
+  sectionSurfaceClassName,
+} from '@/shared/ui'
 
 import { NotificationRow, type NotificationRowModel } from './notification-row'
 
@@ -38,7 +51,6 @@ export interface InboxViewProps {
 }
 
 const ALL = 'all'
-const CARD = 'rounded-4xl border border-border bg-surface-raised p-5 shadow-card-rest md:p-6'
 const SECTION_LABEL: Readonly<Record<InboxSection, MessageId>> = {
   waiting: 'notification.section.waiting',
   unread: 'notification.section.unread',
@@ -98,27 +110,27 @@ export function InboxView(props: InboxViewProps) {
   let body: ReactNode
   if (props.status === 'loading') {
     body = (
-      <div role="status" aria-busy="true" aria-label={t('common.loading')} className={cn('flex flex-col gap-3', CARD)}>
+      <SectionSurface role="status" aria-busy="true" aria-label={t('common.loading')} className="flex flex-col gap-3 p-5 md:p-6">
         <span className="sr-only type-meta">{t('common.loading')}</span>
         <Skeleton className="h-16 w-full" />
         <Skeleton className="h-16 w-full" />
         <Skeleton className="h-16 w-full" />
-      </div>
+      </SectionSurface>
     )
   } else if (props.status === 'error') {
     body = (
-      <div className={CARD}>
+      <SectionSurface density="flush">
         <Empty>
           <EmptyHeader>
             <EmptyTitle>{t('notification.error.title')}</EmptyTitle>
             <EmptyDescription>{t('notification.error.body')}</EmptyDescription>
           </EmptyHeader>
         </Empty>
-      </div>
+      </SectionSurface>
     )
   } else if (total === 0 && !isFiltered) {
     body = (
-      <div className={CARD}>
+      <SectionSurface density="flush">
         <Empty>
           <EmptyHeader>
             <EmptyMedia>
@@ -128,11 +140,11 @@ export function InboxView(props: InboxViewProps) {
             <EmptyDescription>{t('notification.empty.body')}</EmptyDescription>
           </EmptyHeader>
         </Empty>
-      </div>
+      </SectionSurface>
     )
   } else if (total === 0) {
     body = (
-      <div className={CARD}>
+      <SectionSurface density="flush">
         <Empty>
           <EmptyHeader>
             <EmptyTitle>{t('notification.empty.filtered')}</EmptyTitle>
@@ -142,17 +154,21 @@ export function InboxView(props: InboxViewProps) {
             {t('notification.action.resetFilter')}
           </Button>
         </Empty>
-      </div>
+      </SectionSurface>
     )
   } else {
     body = props.sections
       .filter((section) => section.rows.length > 0)
       .map((section, index) => (
-        <section key={section.id} aria-labelledby={`inbox-${section.id}`} className="flex flex-col">
+        <section key={section.id} aria-labelledby={`inbox-${section.id}`} className="flex min-w-0 flex-col">
           <SettingsGroupLabel id={`inbox-${section.id}`} data-part={index === 0 ? 'sgl' : `sgl-${index + 1}`} className="mt-0 mb-3">
             {t(SECTION_LABEL[section.id])}
           </SettingsGroupLabel>
-          <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-4xl border border-border bg-surface-raised shadow-card-rest">
+          <ul
+            data-slot="section-surface"
+            data-surface="raised"
+            className={sectionSurfaceClassName({ density: 'flush', className: 'flex flex-col divide-y divide-border overflow-hidden' })}
+          >
             {section.rows.map((row, rowIndex) => (
               <NotificationRow key={row.id} row={row} part={`notif-${index + 1}-${rowIndex + 1}`} onOpen={() => props.onOpen(row.id)} />
             ))}
@@ -162,16 +178,10 @@ export function InboxView(props: InboxViewProps) {
   }
 
   return (
-    <div className="relative isolate flex flex-1 flex-col bg-surface-tint pb-12 md:pb-16">
-      <div className="relative mx-auto w-full max-w-312 md:px-6 md:pt-4">
-        <section
-          data-part="band"
-          className={cn(
-            'dark scheme-stage overflow-x-clip rounded-b-4xl bg-stage text-foreground shadow-paper-lift md:rounded-4xl',
-            showTray ? 'px-4 pt-4 pb-8 md:px-10 md:pt-8 md:pb-14' : 'px-4 pt-4 pb-6 md:px-10 md:pt-8 md:pb-8',
-          )}
-        >
-          <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-6">
+    <>
+      <StagePageShell
+        band={
+          <div className="flex flex-col gap-3 px-4 pt-4 pb-6 md:flex-row md:items-end md:justify-between md:gap-6 md:px-10 md:pt-8 md:pb-8">
             <div className="flex min-w-0 max-w-3xl flex-1 flex-col gap-2">
               <h1 data-part="h1" aria-label={t('notification.title')} className="max-md:sr-only type-display text-foreground">
                 {glueLastWord(t('notification.title'))}
@@ -180,7 +190,7 @@ export function InboxView(props: InboxViewProps) {
                 {t('notification.summary.unread', { count: unreadCount })}
               </p>
             </div>
-            <div className="flex shrink-0 items-center gap-2">
+            <ActionGroup className="shrink-0">
               <Button data-part="more" variant="outline" size="sm" disabled={!props.hasUnread} onClick={props.onReadAll}>
                 <CheckIcon data-icon="inline-start" aria-hidden="true" />
                 {t('notification.action.read_all')}
@@ -193,11 +203,13 @@ export function InboxView(props: InboxViewProps) {
               >
                 <SettingsIcon aria-hidden="true" />
               </AppLink>
-            </div>
+            </ActionGroup>
           </div>
-        </section>
+        }
+        bodyClassName="gap-6 pt-6 md:pt-8"
+      >
         {showTray ? (
-          <div className="relative mx-4 -mt-6 rounded-4xl border border-border bg-surface-raised p-4 shadow-popover-elevated md:mx-10 md:-mt-10 md:p-5">
+          <SectionSurface surface="tray" className="p-4 md:p-5">
             <div className="hidden md:flex md:flex-wrap md:items-center md:justify-between md:gap-3">
               {props.categories.length > 1 ? (
                 <CategoryChips categories={props.categories} category={props.category} unreadBy={props.unreadBy} onCategory={props.onCategory} className="flex flex-wrap" />
@@ -229,10 +241,8 @@ export function InboxView(props: InboxViewProps) {
                 {t('notification.filter.unreadOnly')}
               </Button>
             </ActionGroup>
-          </div>
+          </SectionSurface>
         ) : null}
-      </div>
-      <div className="mx-auto flex w-full max-w-312 flex-col gap-6 px-4 pt-6 md:px-6 md:pt-8">
         {props.online ? null : (
           <Alert>
             <WifiOffIcon aria-hidden="true" />
@@ -247,18 +257,18 @@ export function InboxView(props: InboxViewProps) {
           </Alert>
         )}
         {body}
-      </div>
-      <Dialog open={props.gone} onOpenChange={(open) => !open && props.onCloseGone()}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('notification.gone.title')}</DialogTitle>
-            <DialogDescription>{t('notification.gone.body')}</DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
+      </StagePageShell>
+      <ResponsiveOverlay open={props.gone} onOpenChange={(open) => !open && props.onCloseGone()}>
+        <ResponsiveOverlayContent showCloseButton={false}>
+          <ResponsiveOverlayHeader>
+            <ResponsiveOverlayTitle>{t('notification.gone.title')}</ResponsiveOverlayTitle>
+            <ResponsiveOverlayDescription>{t('notification.gone.body')}</ResponsiveOverlayDescription>
+          </ResponsiveOverlayHeader>
+          <ResponsiveOverlayFooter>
             <Button onClick={props.onCloseGone}>{t('common.close')}</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </div>
+          </ResponsiveOverlayFooter>
+        </ResponsiveOverlayContent>
+      </ResponsiveOverlay>
+    </>
   )
 }

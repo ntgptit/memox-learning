@@ -2,12 +2,22 @@ import { useId, type FormEvent } from 'react'
 
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Spinner } from '@/components/ui/spinner'
 import { useT } from '@/shared/hooks/use-t'
-import { ConfirmDialog } from '@/shared/ui'
+import {
+  ActionGroup,
+  ConfirmDialog,
+  ResponsiveOverlay,
+  ResponsiveOverlayBody,
+  ResponsiveOverlayClose,
+  ResponsiveOverlayContent,
+  ResponsiveOverlayDescription,
+  ResponsiveOverlayFooter,
+  ResponsiveOverlayHeader,
+  ResponsiveOverlayTitle,
+} from '@/shared/ui'
 
 import { UserPicker, type UserPickerProps } from './user-picker'
 
@@ -26,6 +36,7 @@ export interface GrantRoleDialogProps {
 
 export function GrantRoleDialog({ open, onOpenChange, picker, userError, roles, role, onRoleChange, formError, pending, onSubmit }: GrantRoleDialogProps) {
   const t = useT()
+  const formId = useId()
   const userId = useId()
   const userHintId = useId()
   const roleId = useId()
@@ -34,14 +45,14 @@ export function GrantRoleDialog({ open, onOpenChange, picker, userError, roles, 
     onSubmit()
   }
   return (
-    <Dialog open={open} onOpenChange={(next) => !pending && onOpenChange(next)}>
-      <DialogContent closeLabel={t('common.cancel')}>
-        <DialogHeader>
-          <DialogTitle>{t('admin.roles.grantTitle')}</DialogTitle>
-          <DialogDescription>{t('admin.roles.grantBody')}</DialogDescription>
-        </DialogHeader>
-        <form onSubmit={submit} noValidate className="flex min-h-0 flex-col gap-6">
-          <DialogBody>
+    <ResponsiveOverlay open={open} onOpenChange={(next) => !pending && onOpenChange(next)}>
+      <ResponsiveOverlayContent closeLabel={t('common.cancel')}>
+        <ResponsiveOverlayHeader>
+          <ResponsiveOverlayTitle>{t('admin.roles.grantTitle')}</ResponsiveOverlayTitle>
+          <ResponsiveOverlayDescription>{t('admin.roles.grantBody')}</ResponsiveOverlayDescription>
+        </ResponsiveOverlayHeader>
+        <ResponsiveOverlayBody>
+          <form id={formId} onSubmit={submit} noValidate className="flex flex-col gap-6">
             <FieldGroup>
               <Field data-invalid={userError === null ? undefined : true} data-disabled={pending || undefined}>
                 <FieldLabel htmlFor={userId}>{t('admin.roles.userField')}</FieldLabel>
@@ -71,17 +82,19 @@ export function GrantRoleDialog({ open, onOpenChange, picker, userError, roles, 
                 </Alert>
               )}
             </FieldGroup>
-          </DialogBody>
-          <DialogFooter>
-            <DialogClose render={<Button variant="outline" disabled={pending} />}>{t('common.cancel')}</DialogClose>
-            <Button type="submit" disabled={pending || roles.length === 0}>
+          </form>
+        </ResponsiveOverlayBody>
+        <ResponsiveOverlayFooter>
+          <ActionGroup className="w-full sm:w-auto sm:justify-end">
+            <ResponsiveOverlayClose render={<Button type="button" variant="outline" disabled={pending} />}>{t('common.cancel')}</ResponsiveOverlayClose>
+            <Button type="submit" form={formId} disabled={pending || roles.length === 0}>
               {pending ? <Spinner data-icon="inline-start" /> : null}
               {t('admin.roles.grantConfirm')}
             </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+          </ActionGroup>
+        </ResponsiveOverlayFooter>
+      </ResponsiveOverlayContent>
+    </ResponsiveOverlay>
   )
 }
 

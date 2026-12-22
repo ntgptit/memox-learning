@@ -1,13 +1,23 @@
 import { useId, useState, type FormEvent } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
 import { useT } from '@/shared/hooks/use-t'
+import {
+  ActionGroup,
+  ResponsiveOverlay,
+  ResponsiveOverlayBody,
+  ResponsiveOverlayClose,
+  ResponsiveOverlayContent,
+  ResponsiveOverlayDescription,
+  ResponsiveOverlayFooter,
+  ResponsiveOverlayHeader,
+  ResponsiveOverlayTitle,
+} from '@/shared/ui'
 
 import type { AppSetting } from '../data/settings-admin'
 import { checkSettingDetails, SETTING_DESCRIPTION_MAX, settingDetailsDraftOf, type SettingDetailsInput, type SettingDetailsProblem } from '../domain/setting-details'
@@ -21,7 +31,7 @@ export interface SettingDetailsDialogProps {
 
 export function SettingDetailsDialog({ setting, pending, onSubmit, onClose }: SettingDetailsDialogProps) {
   const t = useT()
-  const ids = { description: useId(), defaultValue: useId() }
+  const ids = { form: useId(), description: useId(), defaultValue: useId() }
   const [draft, setDraft] = useState(() => settingDetailsDraftOf(setting))
   const [tried, setTried] = useState(false)
   const check = checkSettingDetails(setting.type, draft)
@@ -42,15 +52,15 @@ export function SettingDetailsDialog({ setting, pending, onSubmit, onClose }: Se
     { value: 'false', label: t('admin.settings.off') },
   ]
   return (
-    <Dialog open onOpenChange={(open) => !open && !pending && onClose()}>
-      <DialogContent closeLabel={t('admin.catalogue.cancel')}>
-        <DialogHeader>
-          <DialogTitle>{t('admin.settings.details.title')}</DialogTitle>
-          <DialogDescription>{t('admin.settings.details.hint')}</DialogDescription>
+    <ResponsiveOverlay open onOpenChange={(open) => !open && !pending && onClose()}>
+      <ResponsiveOverlayContent closeLabel={t('admin.catalogue.cancel')}>
+        <ResponsiveOverlayHeader>
+          <ResponsiveOverlayTitle>{t('admin.settings.details.title')}</ResponsiveOverlayTitle>
+          <ResponsiveOverlayDescription>{t('admin.settings.details.hint')}</ResponsiveOverlayDescription>
           <p className="break-words type-meta text-foreground">{setting.key}</p>
-        </DialogHeader>
-        <form onSubmit={submit} noValidate className="flex min-h-0 min-w-0 flex-col gap-6">
-          <DialogBody>
+        </ResponsiveOverlayHeader>
+        <ResponsiveOverlayBody>
+          <form id={ids.form} onSubmit={submit} noValidate className="flex min-w-0 flex-col gap-6">
             <FieldGroup>
               <Field data-invalid={problems.includes('description') || undefined} data-disabled={pending || undefined}>
                 <FieldLabel htmlFor={ids.description}>{t('admin.settings.details.description')}</FieldLabel>
@@ -89,16 +99,18 @@ export function SettingDetailsDialog({ setting, pending, onSubmit, onClose }: Se
                 {invalidDefault ? <FieldError>{t('admin.settings.invalid')}</FieldError> : null}
               </Field>
             </FieldGroup>
-          </DialogBody>
-          <DialogFooter>
-            <DialogClose render={<Button variant="outline" disabled={pending} />}>{t('admin.catalogue.cancel')}</DialogClose>
-            <Button type="submit" disabled={pending}>
+          </form>
+        </ResponsiveOverlayBody>
+        <ResponsiveOverlayFooter>
+          <ActionGroup className="w-full sm:w-auto sm:justify-end">
+            <ResponsiveOverlayClose render={<Button type="button" variant="outline" disabled={pending} />}>{t('admin.catalogue.cancel')}</ResponsiveOverlayClose>
+            <Button type="submit" form={ids.form} disabled={pending}>
               {pending ? <Spinner data-icon="inline-start" /> : null}
               {t('admin.settings.save')}
             </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+          </ActionGroup>
+        </ResponsiveOverlayFooter>
+      </ResponsiveOverlayContent>
+    </ResponsiveOverlay>
   )
 }

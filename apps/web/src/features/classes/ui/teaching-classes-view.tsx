@@ -12,10 +12,9 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useT } from '@/shared/hooks/use-t'
 import { glueLastWord } from '@/shared/lib/glue-last-word'
-import { AppLink, CoverIllustration, EMPTY_STATE_ILLUSTRATION } from '@/shared/ui'
+import { AppLink, CoverIllustration, EMPTY_STATE_ILLUSTRATION, SectionSurface, StagePageShell, sectionSurfaceClassName } from '@/shared/ui'
 
 import { ClassMarkTile } from './class-mark-tile'
-import { ClassStage } from './class-stage'
 import { TeachAreaTabs } from './teach-area-tabs'
 
 export interface TeachingClassRow {
@@ -37,9 +36,11 @@ export interface TeachingClassesViewProps {
 
 type CodeFilter = 'all' | 'open' | 'off'
 
-const PAGE_SHELL = 'relative isolate flex flex-1 flex-col bg-surface-tint pb-12 md:pb-16'
 const nth = (base: string, index: number) => (index === 0 ? base : `${base}-${index + 1}`)
-const CARD_ROW = 'flex h-full min-w-0 flex-col gap-3 rounded-4xl border border-border bg-surface-raised p-5 shadow-card-rest motion-safe:transition motion-safe:duration-200 motion-safe:ease-out hover:border-ring hover:shadow-card-hover motion-safe:hover:-translate-y-0.5'
+const CARD_ROW = sectionSurfaceClassName({
+  className:
+    'flex h-full flex-col gap-3 p-5 motion-safe:transition motion-safe:duration-200 motion-safe:ease-out hover:border-ring hover:shadow-card-hover motion-safe:hover:-translate-y-0.5',
+})
 const ARCHIVED_ROW = 'flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl py-3 motion-safe:transition-colors hover:bg-muted/60 md:flex-nowrap'
 
 function normalizeSearch(value: string) {
@@ -67,8 +68,8 @@ function ClassLine({ row, part, variant }: { row: TeachingClassRow; part: string
   const students = t('class.row.students', { count: row.studentCount })
   if (variant === 'card') {
     return (
-      <li className="min-w-0">
-        <AppLink data-part={part} to="/teach/classes/$classId" params={{ classId: row.id }} className={CARD_ROW}>
+      <li className="@container min-w-0">
+        <AppLink data-slot="section-surface" data-surface="raised" data-part={part} to="/teach/classes/$classId" params={{ classId: row.id }} className={CARD_ROW}>
           <span className="flex min-w-0 items-start gap-4">
             <ClassMarkTile part={`${part}/rlead`} size="sm" mark={row.mark} />
             <span data-part={`${part}/rb`} className="flex min-w-0 flex-1 flex-col gap-1">
@@ -144,74 +145,77 @@ export function TeachingClassesView({ status, onRetry, classes, archived, onCrea
   const normalizedQuery = normalizeSearch(query)
   const filtered = classes.filter((row) => matchesClass(row, normalizedQuery, codeFilter))
   const areaTitle = t('class.exams.areaTitle')
-  const tray = (
-    <div className="flex flex-col gap-6 rounded-4xl border border-border bg-surface-raised p-4 shadow-popover-elevated md:p-5">
-      <SummaryStrip classes={classes} />
-      <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-3">
-        <div role="search" className="w-full md:max-w-xs md:flex-1">
-          <InputGroup size="compact">
-            <InputGroupAddon>
-              <SearchIcon aria-hidden="true" />
-            </InputGroupAddon>
-            <InputGroupInput
-              type="text"
-              enterKeyHint="search"
-              aria-label={t('class.teach.searchLabel')}
-              placeholder={t('class.teach.searchPlaceholder')}
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-            {query === '' ? null : (
-              <InputGroupAddon align="inline-end">
-                <InputGroupButton size="icon-sm" aria-label={t('common.table.clearSearch')} onClick={() => setQuery('')}>
-                  <XIcon aria-hidden="true" />
-                </InputGroupButton>
-              </InputGroupAddon>
-            )}
-          </InputGroup>
-        </div>
-        <div data-filter-bar="">
-          <ToggleGroup
-            aria-label={t('class.teach.codeFilterLabel')}
-            value={[codeFilter]}
-            onValueChange={(value: string[]) => {
-              const next = value[0]
-              if (next === 'all' || next === 'open' || next === 'off') setCodeFilter(next)
-            }}
-            className="flex-wrap"
-          >
-            <ToggleGroupItem value="all">{t('class.teach.codeFilterAll')}</ToggleGroupItem>
-            <ToggleGroupItem value="open">{t('class.teach.codeFilterOpen')}</ToggleGroupItem>
-            <ToggleGroupItem value="off">{t('class.teach.codeFilterOff')}</ToggleGroupItem>
-          </ToggleGroup>
-        </div>
-      </div>
-    </div>
-  )
   return (
-    <div className={PAGE_SHELL}>
-      <ClassStage part="band" glow="class" tray={showTray ? tray : undefined}>
-        <header data-part="ph" className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-4 md:gap-6">
-            <h1 data-part="ph/h1" aria-label={areaTitle} className="max-w-3xl text-balance type-display text-foreground max-md:sr-only">
-              {glueLastWord(areaTitle)}
-            </h1>
-            <TeachAreaTabs current="classes" />
-          </div>
-          {empty ? null : (
-            <Button data-part="panel/create" size="lg" onClick={onCreate}>
-              <PlusIcon data-icon="inline-start" aria-hidden="true" />
-              {t('class.teach.create')}
-            </Button>
-          )}
-        </header>
-      </ClassStage>
-      <div className="mx-auto flex w-full max-w-312 flex-col gap-6 px-4 pt-6 md:gap-8 md:px-6 md:pt-8">
+    <>
+      <StagePageShell
+        tone="class"
+        band={
+          <header data-part="ph" className="flex flex-wrap items-center justify-between gap-4 px-4 pt-4 pb-6 md:px-10 md:pt-7 md:pb-10">
+            <div className="flex flex-wrap items-center gap-4 md:gap-6">
+              <h1 data-part="ph/h1" aria-label={areaTitle} className="max-w-3xl text-balance type-display text-foreground max-md:sr-only">
+                {glueLastWord(areaTitle)}
+              </h1>
+              <TeachAreaTabs current="classes" />
+            </div>
+            {empty ? null : (
+              <Button data-part="panel/create" size="lg" onClick={onCreate}>
+                <PlusIcon data-icon="inline-start" aria-hidden="true" />
+                {t('class.teach.create')}
+              </Button>
+            )}
+          </header>
+        }
+        bodyClassName="gap-6 pt-6 md:gap-8 md:pt-8"
+      >
+        {showTray ? (
+          <SectionSurface surface="tray" className="flex flex-col gap-6 p-4 md:p-5">
+            <SummaryStrip classes={classes} />
+            <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-3">
+              <div role="search" className="w-full md:max-w-xs md:flex-1">
+                <InputGroup size="compact">
+                  <InputGroupAddon>
+                    <SearchIcon aria-hidden="true" />
+                  </InputGroupAddon>
+                  <InputGroupInput
+                    type="text"
+                    enterKeyHint="search"
+                    aria-label={t('class.teach.searchLabel')}
+                    placeholder={t('class.teach.searchPlaceholder')}
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                  />
+                  {query === '' ? null : (
+                    <InputGroupAddon align="inline-end">
+                      <InputGroupButton size="icon-sm" aria-label={t('common.table.clearSearch')} onClick={() => setQuery('')}>
+                        <XIcon aria-hidden="true" />
+                      </InputGroupButton>
+                    </InputGroupAddon>
+                  )}
+                </InputGroup>
+              </div>
+              <div data-filter-bar="">
+                <ToggleGroup
+                  aria-label={t('class.teach.codeFilterLabel')}
+                  value={[codeFilter]}
+                  onValueChange={(value: string[]) => {
+                    const next = value[0]
+                    if (next === 'all' || next === 'open' || next === 'off') setCodeFilter(next)
+                  }}
+                  className="flex-wrap"
+                >
+                  <ToggleGroupItem value="all">{t('class.teach.codeFilterAll')}</ToggleGroupItem>
+                  <ToggleGroupItem value="open">{t('class.teach.codeFilterOpen')}</ToggleGroupItem>
+                  <ToggleGroupItem value="off">{t('class.teach.codeFilterOff')}</ToggleGroupItem>
+                </ToggleGroup>
+              </div>
+            </div>
+          </SectionSurface>
+        ) : null}
         {status === 'loading' ? (
-          <div role="status" aria-label={t('common.loading')} className="grid gap-4 rounded-4xl border border-border bg-surface-raised p-5 shadow-card-rest md:grid-cols-2 md:p-6">
+          <SectionSurface role="status" aria-label={t('common.loading')} className="grid gap-4 p-5 md:grid-cols-2 md:p-6">
             <Skeleton className="h-24" />
             <Skeleton className="h-24" />
-          </div>
+          </SectionSurface>
         ) : status === 'error' || status === 'offline' ? (
           <Alert variant={status === 'offline' ? 'default' : 'destructive'}>
             {status === 'offline' ? <WifiOffIcon aria-hidden="true" /> : null}
@@ -227,7 +231,7 @@ export function TeachingClassesView({ status, onRetry, classes, archived, onCrea
         ) : (
           <>
             {empty ? (
-              <div className="rounded-4xl border border-border bg-surface-raised px-4 shadow-card-rest md:px-6">
+              <SectionSurface density="flush">
                 <Empty>
                   <EmptyHeader>
                     <EmptyMedia>
@@ -243,9 +247,9 @@ export function TeachingClassesView({ status, onRetry, classes, archived, onCrea
                     </Button>
                   </EmptyContent>
                 </Empty>
-              </div>
+              </SectionSurface>
             ) : filtered.length === 0 ? (
-              <div className="flex flex-col items-start gap-3 rounded-4xl border border-border bg-surface-raised p-6 shadow-card-rest">
+              <SectionSurface className="flex flex-col items-start gap-3 p-6">
                 <p className="type-body text-muted-foreground">{t('class.teach.noMatch')}</p>
                 <Button
                   variant="outline"
@@ -257,18 +261,18 @@ export function TeachingClassesView({ status, onRetry, classes, archived, onCrea
                 >
                   {t('class.mine.filterReset')}
                 </Button>
-              </div>
+              </SectionSurface>
             ) : (
-              <ul data-part="panel" aria-label={t('class.teach.listLabel')} className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 large-type:lg:grid-cols-2">
+              <ul data-part="panel" aria-label={t('class.teach.listLabel')} className="grid min-w-0 grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3 large-type:lg:grid-cols-2">
                 {filtered.map((row, index) => (
                   <ClassLine key={row.id} row={row} part={`panel/${nth('row', index)}`} variant="card" />
                 ))}
               </ul>
             )}
             {archived.length === 0 ? null : (
-              <div data-part="arch" className="rounded-4xl border border-border bg-surface-raised px-5 py-2 shadow-card-rest md:px-6">
+              <SectionSurface data-part="arch" density="flush" className="px-5 py-2 md:px-6">
                 <Collapsible>
-                  <CollapsibleTrigger className="group flex w-full min-w-0 items-center gap-4 py-3 text-left">
+                  <CollapsibleTrigger render={<Button type="button" variant="row" size="row" className="group gap-4 px-0 py-3" />}>
                     <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-2xl bg-secondary text-muted-foreground">
                       <ArchiveIcon className="size-5" />
                     </span>
@@ -276,7 +280,7 @@ export function TeachingClassesView({ status, onRetry, classes, archived, onCrea
                       <span className="type-item text-foreground">{t('class.teach.archivedRow', { count: archived.length })}</span>
                       <span className="type-meta text-muted-foreground">{t('class.teach.archivedHint')}</span>
                     </span>
-                    <ChevronDownIcon aria-hidden="true" className="size-5 text-link group-data-panel-open:rotate-180 motion-safe:transition-transform" />
+                    <ChevronDownIcon aria-hidden="true" className="size-5 shrink-0 text-link group-data-panel-open:rotate-180 motion-safe:transition-transform" />
                   </CollapsibleTrigger>
                   <CollapsibleContent>
                     <ul aria-label={t('class.teach.archivedLabel')} className="flex flex-col divide-y divide-border border-t border-border">
@@ -286,12 +290,12 @@ export function TeachingClassesView({ status, onRetry, classes, archived, onCrea
                     </ul>
                   </CollapsibleContent>
                 </Collapsible>
-              </div>
+              </SectionSurface>
             )}
           </>
         )}
-      </div>
+      </StagePageShell>
       {dialog}
-    </div>
+    </>
   )
 }

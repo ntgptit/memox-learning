@@ -21,9 +21,9 @@ export function AccountRoles({ roles, isSuperAdmin, names }: { roles: readonly s
   const all = isSuperAdmin ? ['super_admin', ...roles.filter((role) => role !== 'super_admin')] : roles
   if (all.length === 0) return null
   return (
-    <span className="flex flex-wrap gap-1.5">
+    <span className="flex flex-wrap gap-1.5 large-type:gap-1">
       {all.map((role) => (
-        <Badge key={role} variant={role === 'super_admin' ? 'accent' : 'secondary'}>
+        <Badge key={role} variant={role === 'super_admin' ? 'accent' : 'secondary'} className="large-type:px-2">
           {isNamedRole(role) ? t(`admin.users.roles.${role}`) : (names.get(role) ?? role)}
         </Badge>
       ))}

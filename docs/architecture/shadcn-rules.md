@@ -213,6 +213,7 @@
 | SC47 | `check-ui` | token `pillar-*`, `deck-stack-*` của trụ cột khác trong file vật thể của `OBJECT_PILLARS`; `tone=` trên thẻ của `FIXED_TONE_TAGS`; `variant=`/`tone=` của trụ cột khác trong file vật thể; mảng hằng chứa từ hai trụ cột được chọn theo vị trí (`% NAME.length`, `NAME[… % …]`, `NAME.at(… % …)`); ở mọi TS/TSX của `apps/web/src` (không tính test) |
 | SC48 | `check-ui` | phần tử có `flex-wrap` trong class mà con trực tiếp có từ 2 nút hành động (`Button`, link `buttonVariants`, component `…Button`/`…Action`/`…Link`, lớp lấy từ `const x = buttonVariants(…)`), không tính nút icon; nút sinh từ `.map()` tính là hai; trừ chính `ActionGroup` |
 | SC49 | `check-ui` (bộ tìm của `scripts/strip-comments.mjs`) | comment dòng, khối, JSDoc, `{/* … */}` trong JSX, comment CSS ở mọi `.ts`/`.tsx`/`.css` của `apps/web/src` (bỏ file sinh và comment trong `KEEP`) |
+| SC50 | `check-ui` | `<SectionSurface` mang bề mặt nổi (`surface="raised"` hoặc mặc định không truyền `surface`) lồng bên trong một `<SectionSurface` `raised` khác trong cùng cây JSX của file (trừ phần tử nằm trong khung xem trước cô lập `data-preview-frame`) |
 
 ## Nguồn
 

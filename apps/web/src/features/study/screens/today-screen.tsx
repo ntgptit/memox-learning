@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useIntl } from 'react-intl'
 
-import { deckLearnedPercent, languagePairLabel, useDeckList, type DeckSummary, type DeckWithSummary } from '@/features/catalogue'
+import { deckLearnedPercent, folderDeckIds, languagePairLabel, useDeckList, type DeckSummary, type DeckWithSummary } from '@/features/catalogue'
 import { formatElapsedClock, LATEST_DAY_SUMMARY_TABLES, readCardsStudiedOnDay, readLatestDaySummary, readStudyStreak, STUDY_STREAK_TABLES, TODAY_CARDS_TABLES, todayProgress } from '@/features/stats'
 import { useLocalDatabase } from '@/infrastructure/powersync/use-local-database'
 import { useLiveRead } from '@/shared/hooks/use-live-read'
@@ -34,6 +34,7 @@ function rowOf(
   source: DeckWithSummary | undefined,
   codes: ReadonlyMap<number, string>,
   multiPair: boolean,
+  isFolder: boolean,
 ): TodayRow {
   const summary = source?.summary
   const cardCount = summary?.cardCount
@@ -49,6 +50,7 @@ function rowOf(
     illustrationKey: source?.illustrationKey ?? null,
     pair: pairLabel === '' ? null : pairLabel,
     cardCount,
+    isFolder,
     learnedPercent,
     inProgressPercent,
   }
@@ -77,13 +79,14 @@ export function TodayScreen() {
     if (list.status === 'loading' || decks === null) return { status: 'loading' }
     const codes = new Map(list.data.languages.map((language) => [Number(language.id), language.code]))
     const deckById = new Map(list.data.decks.map((deck) => [deck.id, deck]))
+    const folderIds = folderDeckIds(list.data.decks, new Set(list.data.deckIdsWithCards))
     const plan = todayPlan(decks)
     const pairs = new Set([...plan.due, ...plan.fresh].map((deck) => `${deck.firstLanguageId}-${deck.secondLanguageId}`))
     const multiPair = pairs.size > 1
     return {
       status: 'ready',
-      due: plan.due.map((deck) => rowOf(deck, 'review', deckById.get(deck.id), codes, multiPair)),
-      fresh: plan.fresh.map((deck) => rowOf(deck, 'learn', deckById.get(deck.id), codes, multiPair)),
+      due: plan.due.map((deck) => rowOf(deck, 'review', deckById.get(deck.id), codes, multiPair, folderIds.has(deck.id))),
+      fresh: plan.fresh.map((deck) => rowOf(deck, 'learn', deckById.get(deck.id), codes, multiPair, folderIds.has(deck.id))),
       dueTotal: plan.dueTotal,
       newTotal: plan.newTotal,
       reviewAll: allOf(plan.review, 'review', codes),

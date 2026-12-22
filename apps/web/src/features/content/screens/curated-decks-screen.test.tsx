@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { CuratedRoot } from '../data/curated-roots-admin'
 
 import { CuratedDecksScreen } from './curated-decks-screen'
@@ -34,8 +35,9 @@ beforeEach(() => {
 describe('CuratedDecksScreen (SCR-A-CONTENT-DECKS)', () => {
   it('lists the top decks with status and counts, each opening its page (ST-A-CONTENT-DECKS-LOADED, ACT-A-CONTENT-DECKS-OPEN)', async () => {
     roots.listCuratedRootsPage.mockResolvedValue({ rows: [root('a', {}, 2), root('b', { status: 'published' })], total: 2 })
-    await renderWithRouter(<CuratedDecksScreen onOpen={vi.fn()} />, '/admin/content/decks')
+    const { container } = await renderWithRouter(<CuratedDecksScreen onOpen={vi.fn()} />, '/admin/content/decks')
     const table = await screen.findByRole('table', { name: 'Bộ thẻ mẫu' })
+    assertScreenContracts(container)
     expect(within(table).getByRole('link', { name: 'Bộ a' })).toHaveAttribute('href', '/admin/content/decks/a')
     expect(within(table).getByText('10 thẻ · 2 bộ con')).toBeInTheDocument()
     expect(within(table).getByText('Đã xuất bản')).toBeInTheDocument()
@@ -55,6 +57,7 @@ describe('CuratedDecksScreen (SCR-A-CONTENT-DECKS)', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Tạo bộ thẻ mẫu' })).toBeEnabled())
     await userEvent.click(screen.getByRole('button', { name: 'Tạo bộ thẻ mẫu' }))
     const dialog = screen.getByRole('dialog', { name: 'Bộ thẻ mẫu mới' })
+    assertScreenContracts(dialog)
     await userEvent.type(within(dialog).getByLabelText('Tên (mặt 1)'), 'Sân bay')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Lưu' }))
     expect(decks.saveCuratedDeck).not.toHaveBeenCalled()
@@ -74,6 +77,7 @@ describe('CuratedDecksScreen (SCR-A-CONTENT-DECKS)', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Nhập bộ thẻ' })).toBeEnabled())
     await user.click(screen.getByRole('button', { name: 'Nhập bộ thẻ' }))
     const dialog = screen.getByRole('dialog', { name: 'Nhập bộ thẻ mẫu từ tệp' })
+    assertScreenContracts(dialog)
     await user.upload(dialog.querySelector('input[type="file"]') as HTMLInputElement, new File([new TextEncoder().encode('#Topik,\n*Bài 1,\n사과,quả táo\n')], 'topik.csv', { type: 'text/csv' }))
     await user.click(within(dialog).getByRole('combobox', { name: 'Nguồn' }))
     await user.click(await screen.findByRole('option', { name: 'MemoX' }))

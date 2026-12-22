@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { ExamCatalogue } from '../domain/exam-catalogue'
 
 import { ExamFormatsScreen } from './exam-formats-screen'
@@ -41,7 +42,8 @@ beforeEach(() => {
 
 describe('ExamFormatsScreen (SCR-A-EXAM-FORMATS)', () => {
   it('shows each exam type with its formats, their use and counts (ST-A-EXAM-FORMATS-LOADED)', () => {
-    renderWithIntl(<ExamFormatsScreen />)
+    const { container } = renderWithIntl(<ExamFormatsScreen />)
+    assertScreenContracts(container)
     expect(screen.getByRole('heading', { name: 'TOPIK' })).toBeInTheDocument()
     const formats = screen.getByRole('list', { name: 'TOPIK' })
     expect(within(formats).getByText('TOPIK II · Thi giấy · 4 khung · 3 đề')).toBeInTheDocument()
@@ -61,6 +63,7 @@ describe('ExamFormatsScreen (SCR-A-EXAM-FORMATS)', () => {
     renderWithIntl(<ExamFormatsScreen />)
     await userEvent.click(screen.getByRole('button', { name: 'Thêm kỳ thi' }))
     const dialog = screen.getByRole('dialog', { name: 'Thêm kỳ thi' })
+    assertScreenContracts(dialog)
     expect(within(dialog).getByLabelText('Thứ tự')).toHaveValue('3')
     await userEvent.type(within(dialog).getByLabelText('Mã kỳ thi'), 'HSK Mới')
     await userEvent.type(within(dialog).getByLabelText('Tên'), 'HSK')
@@ -95,6 +98,7 @@ describe('ExamFormatsScreen (SCR-A-EXAM-FORMATS)', () => {
     renderWithIntl(<ExamFormatsScreen />)
     await userEvent.click(screen.getByRole('button', { name: 'Thêm hình thức cho TOPIK' }))
     const dialog = screen.getByRole('dialog', { name: 'Thêm hình thức' })
+    assertScreenContracts(dialog)
     await userEvent.type(within(dialog).getByLabelText('Mã cấp'), 'iii')
     expect(within(dialog).getByText('Để trống nếu kỳ thi không chia cấp; tối đa 16 ký tự. Mã hình thức: topik-iii.')).toBeInTheDocument()
     await userEvent.click(within(dialog).getByRole('button', { name: 'Tạo' }))

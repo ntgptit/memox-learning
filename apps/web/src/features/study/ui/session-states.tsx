@@ -28,8 +28,8 @@ export function SessionLoading() {
 export function SessionEmpty({ title, body, emptyState, action }: { title: string; body: string; emptyState?: EmptyStateWithIllustration; action: SessionStateAction }) {
   const illustrationKey = emptyState === undefined ? undefined : EMPTY_STATE_ILLUSTRATION[emptyState]
   return (
-    <SessionBentoCard className="w-full max-w-155 p-6 md:p-10">
-      <Empty className="w-full py-4 md:p-4">
+    <SessionBentoCard className="w-full max-w-155 px-2 py-6 md:p-10">
+      <Empty className="w-full px-0 py-4 md:p-4">
         <EmptyHeader>
           {illustrationKey === undefined ? null : (
             <EmptyMedia>

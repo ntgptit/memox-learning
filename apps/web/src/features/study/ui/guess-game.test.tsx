@@ -2,10 +2,12 @@ import { fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { GuessOption } from '../domain/guess-options'
 import type { SessionCard } from '../domain/session-card'
 
 import { GuessGame } from './guess-game'
+import { SessionFrame } from './session-frame'
 
 const card = (id: string, front: string, back: string) => ({ cardId: id, front: { text: front, lang: 'ko' }, back: { text: back, lang: 'vi' } }) as unknown as SessionCard
 const APPLE = card('c1', '사과', 'quả táo')
@@ -40,5 +42,14 @@ describe('GuessGame, the feel of an answer (answer-feedback)', () => {
     fireEvent.click(right)
     expect(vibrate).toHaveBeenLastCalledWith(20)
     expect(right.className).toContain('motion-safe:animate-pop')
+  })
+
+  it('satisfies Layer 3/4 DOM screen contracts inside SessionFrame (SCR-C-GAME-GUESS)', () => {
+    const { container } = renderWithIntl(
+      <SessionFrame title="Món ăn Hàn Quốc" exitLabel="Thoát phiên học" onExit={vi.fn()} counter="1 / 2" progress={50} progressLabel="Tiến độ phiên học">
+        <GuessGame card={APPLE} deckName="Món ăn Hàn Quốc" position="1/2" options={OPTIONS} onPick={vi.fn()} onRight={vi.fn()} onBusyChange={vi.fn()} />
+      </SessionFrame>,
+    )
+    assertScreenContracts(container)
   })
 })

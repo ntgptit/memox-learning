@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { QuestionStep } from '../domain/exam-model'
 
 import { ExamReviewView, type ExamReviewViewProps } from './exam-review-view'
@@ -63,6 +64,7 @@ describe('ExamReviewView (S29, SCR-C-EXAM-REVIEW)', () => {
     expect(header).not.toHaveClass('sticky')
     expect(container.querySelector('[data-filter-bar]')).toHaveClass('bg-surface-raised')
     expect(container.querySelector('[data-part="att/qsheet"]')?.parentElement).toHaveClass('bg-surface-raised')
+    assertScreenContracts(container)
   })
 
   it('filters with counts and moves within the filter (ACT-C-EXAM-REVIEW-FILTER, -NEXT)', async () => {
@@ -92,17 +94,21 @@ describe('ExamReviewView (S29, SCR-C-EXAM-REVIEW)', () => {
   it('says a filter keeps nothing, loading skeleton, a failed mark and a failed read (ST-C-EXAM-REVIEW-FILTERED-EMPTY, -LOADING, -MARK-FAILED, -ERROR)', async () => {
     const first = await renderWithRouter(<ExamReviewView {...props({ question: null, kept: 0, position: -1 })} />)
     expect(await screen.findByText('Không có câu nào trong nhóm này.')).toBeInTheDocument()
+    assertScreenContracts(first.container)
     first.unmount()
     const loadingView = await renderWithRouter(<ExamReviewView {...props({ status: 'loading' })} />)
     const loading = await screen.findByRole('status', { name: 'Đang tải…' })
     expect(loading).toHaveAttribute('aria-busy', 'true')
     expect(loading.parentElement).toHaveClass('bg-surface-raised')
+    assertScreenContracts(loadingView.container)
     loadingView.unmount()
     const second = await renderWithRouter(<ExamReviewView {...props({ markError: 'Không lưu được. Kiểm tra mạng rồi thử lại.' })} />)
     expect(await screen.findByText('Không lưu được. Kiểm tra mạng rồi thử lại.')).toBeInTheDocument()
+    assertScreenContracts(second.container)
     second.unmount()
-    await renderWithRouter(<ExamReviewView {...props({ status: 'error' })} />)
+    const errorView = await renderWithRouter(<ExamReviewView {...props({ status: 'error' })} />)
     expect(await screen.findByText('Không tải được kết quả')).toBeInTheDocument()
+    assertScreenContracts(errorView.container)
   })
 
   it('keeps the same audio element across groups that share one listening track', async () => {

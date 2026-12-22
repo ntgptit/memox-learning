@@ -1,12 +1,20 @@
-import { ChevronRightIcon, FileTextIcon } from 'lucide-react'
+import { ChevronRightIcon } from 'lucide-react'
 import { useState } from 'react'
 
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useT } from '@/shared/hooks/use-t'
-import { cn } from '@/shared/lib/utils'
-import { AppLink, MiniTrophy } from '@/shared/ui'
+import {
+  AppLink,
+  BentoGrid,
+  CoverIllustration,
+  EMPTY_STATE_ILLUSTRATION,
+  MiniTrophy,
+  SectionSurface,
+  StagePageShell,
+  sectionSurfaceClassName,
+} from '@/shared/ui'
 
 import type { ExamFormat } from '../data/exam-catalogue'
 import type { MyRemediation } from '../data/exam-class-heatmap'
@@ -22,10 +30,6 @@ import { ExamReadinessCard } from './exam-readiness-card'
 import { ExamTargetDialog } from './exam-target-dialog'
 import { OpenAttemptRowContent, type OpenAttemptItem } from './open-attempt-row'
 import { nth } from './use-part-names'
-
-const COLUMN = 'mx-auto w-full max-w-312 md:px-6'
-const STAGE = 'dark scheme-stage overflow-x-clip bg-stage bg-stage-exam rounded-b-4xl text-foreground shadow-paper-lift md:rounded-4xl'
-const FLOAT_TRAY = 'relative mx-4 -mt-6 md:mx-10 md:-mt-10'
 
 const HINT = {
   test: { plain: 'exam.hub.tests.hint', more: 'exam.hub.tests.hintMore' },
@@ -81,7 +85,7 @@ function ExamGroup({ id, kind, group, index }: { id: string; kind: 'test' | 'pra
       </AppLink>
     )
   return (
-    <section aria-labelledby={id} className="flex h-full min-w-0 flex-col gap-3 rounded-4xl border border-border bg-surface-raised p-5 shadow-card-rest md:p-6">
+    <SectionSurface as="section" aria-labelledby={id} className="@container flex h-full flex-col gap-3 rounded-4xl p-5 md:p-6">
       <ExamGroupHeading part={`g2/${nth('sh', index)}`} id={id} title={t(kind === 'test' ? 'exam.hub.tests.title' : 'exam.kind.practice')} hint={t(HINT[kind][more === undefined && group.hidden > 0 ? 'more' : 'plain'])} link={more} />
       {availableSkills.length >= 2 ? (
         <div data-filter-bar="">
@@ -108,7 +112,7 @@ function ExamGroup({ id, kind, group, index }: { id: string; kind: 'test' | 'pra
           <ExamListRow key={item.examId} item={item} chevron part={`g2/${nth('rows', index)}/${nth('row', row)}`} />
         ))}
       </ExamRows>
-    </section>
+    </SectionSurface>
   )
 }
 
@@ -117,7 +121,7 @@ function HubBody(props: ExamHubViewProps) {
   const [targetOpen, setTargetOpen] = useState(false)
   const { open, openTotal, tests, practices, closedCount, mistakeSummary, remediations, formats, readinessFormat, readinessTarget, targets, scaleLevels, readiness, onSaveTarget, onClearTarget } = props
   return (
-    <div className="relative mx-auto flex w-full max-w-312 flex-col gap-10 px-4 pt-8 pb-16 md:gap-12 md:px-6 md:pt-12">
+    <>
       <ExamHubQuickCards mistakeSummary={mistakeSummary} remediations={remediations} />
       {readinessFormat != null && onSaveTarget !== undefined ? (
         <>
@@ -153,11 +157,13 @@ function HubBody(props: ExamHubViewProps) {
               )
             }
           />
-          <ul data-part="rows" className="flex flex-col gap-2">
+          <ul data-part="rows" className="flex flex-col gap-3">
             {open.map((item, index) => (
               <li
                 key={item.attemptId}
-                className="min-w-0 rounded-3xl border border-border bg-surface-raised px-5 py-4 shadow-card-rest"
+                data-slot="section-surface"
+                data-surface="raised"
+                className={sectionSurfaceClassName({ radius: 'lg', className: 'px-5 py-4' })}
               >
                 <OpenAttemptRowContent item={item} part={`rows/${nth('row', index)}`} primary={index === 0} className="py-0" />
               </li>
@@ -166,12 +172,15 @@ function HubBody(props: ExamHubViewProps) {
         </section>
       )}
       {tests.items.length + practices.items.length === 0 ? null : (
-        <div data-part="g2" className="grid gap-6 lg:grid-cols-2 lg:*:last:odd:col-span-2">
+        <BentoGrid columns={2} stretchOddLast part="g2">
           <ExamGroup id="exam-hub-tests" kind="test" group={tests} index={0} />
           <ExamGroup id="exam-hub-practices" kind="practice" group={practices} index={tests.items.length === 0 ? 0 : 1} />
-        </div>
+        </BentoGrid>
       )}
-      <div className="rounded-3xl border border-border bg-surface-raised px-5 py-1 shadow-card-rest transition duration-200 ease-out hover:shadow-card-hover motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none">
+      <SectionSurface
+        radius="lg"
+        className="px-5 py-1 transition duration-200 ease-out hover:shadow-card-hover motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none"
+      >
         <AppLink to="/exams/history" data-part="row" className={EXAM_ROW_LINK}>
           <MiniTrophy part="row/rlead/lic" />
           <span data-part="row/rb" className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -180,8 +189,8 @@ function HubBody(props: ExamHubViewProps) {
           </span>
           <ChevronRightIcon aria-hidden="true" data-part="row/end/go" className="size-5 shrink-0 text-link motion-safe:transition-transform motion-safe:group-hover/row:translate-x-0.5" />
         </AppLink>
-      </div>
-    </div>
+      </SectionSurface>
+    </>
   )
 }
 
@@ -189,72 +198,67 @@ export function ExamHubView(props: ExamHubViewProps) {
   const t = useT()
   const { status, formats } = props
   const hasFormats = status === 'loading' || (status === 'ready' && formats.length > 0)
-  return (
-    <div data-launch-state={status} className="relative isolate flex flex-col bg-surface-tint">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-24 h-200 bg-linear-to-b from-muted/60 via-surface-tint/60 to-transparent" />
-      <div className={cn(COLUMN, 'relative md:pt-4')}>
-        <section aria-labelledby="exam-hub-title" data-part="band" className={STAGE}>
-          <div className={cn('flex flex-col gap-2', hasFormats ? 'px-4 pt-5 pb-10 md:px-10 md:pt-8 md:pb-16' : 'px-4 py-6 md:px-10 md:py-10')}>
-            <div data-part="band/ph" className="flex flex-col gap-2">
-              <h1 id="exam-hub-title" data-part="band/ph/h1" className="type-display text-foreground max-md:sr-only">
-                {t('exam.hub.title')}
-              </h1>
-              <p data-part="band/ph/lead" className="max-w-2xl type-lead text-muted-foreground">{t('exam.hub.description')}</p>
-            </div>
-          </div>
-        </section>
-        {status === 'loading' ? (
-          <div className={FLOAT_TRAY}>
-            <div role="status" aria-busy="true" aria-label={t('common.loading')} className="grid gap-6 lg:grid-cols-2">
-              <div className="rounded-4xl border border-border bg-surface-raised p-4 shadow-popover-elevated md:p-6">
-                <Skeleton className="h-36" />
-              </div>
-              <div className="rounded-4xl border border-border bg-surface-raised p-4 shadow-popover-elevated max-md:hidden md:p-6">
-                <Skeleton className="h-36" />
-              </div>
-            </div>
-          </div>
-        ) : status === 'ready' && formats.length > 0 ? (
-          <div className={FLOAT_TRAY}>
-            <ul
-              aria-label={t('exam.hub.formats')}
-              data-part="band/g2"
-              className="-mx-4 flex scrollbar-none gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:gap-6 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-2 lg:*:last:odd:col-span-2 large-type:lg:grid-cols-1 large-type:lg:*:last:odd:col-span-1"
-            >
-              {formats.map((format, index) => (
-                <ExamFormatCard key={format.id} format={format} part={`band/g2/${nth('fmt', index)}`} />
-              ))}
-            </ul>
-          </div>
-        ) : null}
+  const tray =
+    status === 'loading' ? (
+      <div role="status" aria-busy="true" aria-label={t('common.loading')} className="grid gap-6 lg:grid-cols-2">
+        <SectionSurface surface="tray" className="p-4 md:p-6">
+          <Skeleton className="h-36" />
+        </SectionSurface>
+        <SectionSurface surface="tray" className="p-4 max-md:hidden md:p-6">
+          <Skeleton className="h-36" />
+        </SectionSurface>
       </div>
+    ) : status === 'ready' && formats.length > 0 ? (
+      <ul
+        aria-label={t('exam.hub.formats')}
+        data-part="band/g2"
+        className="-mx-4 flex scrollbar-none gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:gap-6 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-2 lg:*:last:odd:col-span-2 large-type:lg:grid-cols-1 large-type:lg:*:last:odd:col-span-1"
+      >
+        {formats.map((format, index) => (
+          <ExamFormatCard key={format.id} format={format} part={`band/g2/${nth('fmt', index)}`} />
+        ))}
+      </ul>
+    ) : null
+
+  return (
+    <StagePageShell
+      launchState={status}
+      tone="exam"
+      band={
+        <div data-part="band/ph" className="flex flex-col gap-2">
+          <h1 id="exam-hub-title" data-part="band/ph/h1" className="type-display text-foreground max-md:sr-only">
+            {t('exam.hub.title')}
+          </h1>
+          <p data-part="band/ph/lead" className="max-w-2xl type-lead text-muted-foreground">{t('exam.hub.description')}</p>
+        </div>
+      }
+      bandClassName={hasFormats ? 'px-4 pt-5 pb-10 md:px-10 md:pt-8 md:pb-16' : 'px-4 py-6 md:px-10 md:py-10'}
+      tray={tray}
+      bodyClassName="gap-8 pt-8 md:gap-12 md:pt-12"
+    >
       {status === 'loading' ? (
-        <div aria-busy="true" className="relative mx-auto w-full max-w-312 px-4 pt-8 pb-16 md:px-6 md:pt-12">
-          <div className="rounded-4xl border border-border bg-surface-raised p-5 shadow-card-rest md:p-6">
-            <ExamRowsSkeleton />
-          </div>
-        </div>
+        <SectionSurface aria-busy="true" className="p-5 md:p-6">
+          <ExamRowsSkeleton />
+        </SectionSurface>
       ) : status === 'error' ? (
-        <div className="relative mx-auto w-full max-w-312 px-4 pt-8 pb-16 md:px-6 md:pt-12">
+        <SectionSurface className="p-5 md:p-6">
           <ExamLoadError title="exam.hub.errorTitle" online={props.online} onRetry={props.onRetry} />
-        </div>
+        </SectionSurface>
       ) : formats.length === 0 ? (
-        <div className="relative mx-auto w-full max-w-312 px-4 pt-8 pb-16 md:px-6 md:pt-12">
-          <div className="rounded-4xl border border-border bg-surface-raised p-6 shadow-card-rest md:p-10">
-            <Empty>
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <FileTextIcon aria-hidden="true" />
-                </EmptyMedia>
-                <EmptyTitle>{t('exam.hub.emptyTitle')}</EmptyTitle>
-                <EmptyDescription>{t('exam.hub.emptyBody')}</EmptyDescription>
-              </EmptyHeader>
-            </Empty>
-          </div>
-        </div>
+        <SectionSurface className="p-6 md:p-10">
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia>
+                <CoverIllustration illustrationKey={EMPTY_STATE_ILLUSTRATION['ST-C-EXAM-HUB-EMPTY']} seed="ST-C-EXAM-HUB-EMPTY" className="size-28" />
+              </EmptyMedia>
+              <EmptyTitle>{t('exam.hub.emptyTitle')}</EmptyTitle>
+              <EmptyDescription>{t('exam.hub.emptyBody')}</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        </SectionSurface>
       ) : (
         <HubBody {...props} />
       )}
-    </div>
+    </StagePageShell>
   )
 }

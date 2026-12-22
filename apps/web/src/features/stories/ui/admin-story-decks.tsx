@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useT } from '@/shared/hooks/use-t'
+import { SectionSurface } from '@/shared/ui'
 
 import type { LinkedDeck, StoryDecks } from '../data/story-deck-rpc'
 
@@ -18,7 +19,7 @@ export function AdminStoryDecks({ decks, languages, isLearnable, busy, onChange 
   const languageOf = (deck: LinkedDeck) => languages.find((language) => language.id === deck.languageId)?.name
   const label = (deck: LinkedDeck) => [deck.name, languageOf(deck), t('admin.stories.decks.cards', { count: deck.cardCount })].filter((part) => part !== undefined).join(' · ')
   return (
-    <section aria-labelledby="story-decks" className="flex min-w-0 flex-col gap-4">
+    <SectionSurface as="section" radius="lg" aria-labelledby="story-decks" className="flex min-w-0 flex-col gap-4 p-5 md:p-6">
       <div className="flex min-w-0 flex-col gap-1">
         <h2 id="story-decks" className="type-heading text-foreground">
           {t('admin.stories.decks.heading')}
@@ -28,7 +29,7 @@ export function AdminStoryDecks({ decks, languages, isLearnable, busy, onChange 
       {!isLearnable ? null : decks.linked.length === 0 ? (
         <p className="type-body text-muted-foreground">{t(free.length === 0 ? 'admin.stories.decks.noOptions' : 'admin.stories.decks.empty')}</p>
       ) : (
-        <ul aria-label={t('admin.stories.decks.list')} className="flex flex-col divide-y divide-border overflow-hidden rounded-3xl border border-border bg-card">
+        <ul aria-label={t('admin.stories.decks.list')} className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface-tint">
           {decks.linked.map((deck) => (
             <li key={deck.id} className="flex min-w-0 items-center gap-3 py-2 pr-2 pl-4 md:pl-5">
               <span data-free-name="" className="min-w-0 flex-1 text-pretty type-body text-foreground">{label(deck)}</span>
@@ -60,6 +61,7 @@ export function AdminStoryDecks({ decks, languages, isLearnable, busy, onChange 
           </Field>
           <Button
             variant="outline"
+            size="sm"
             disabled={busy || choice === null}
             onClick={() => {
               if (choice === null) return
@@ -72,6 +74,6 @@ export function AdminStoryDecks({ decks, languages, isLearnable, busy, onChange 
           </Button>
         </div>
       ) : null}
-    </section>
+    </SectionSurface>
   )
 }

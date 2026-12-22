@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import { ClassError } from '../data/class-rpc'
 
 import { JoinByLinkScreen } from './join-by-link-screen'
@@ -17,8 +18,8 @@ vi.mock('../data/invite-rpc', () => ({ joinClassByToken: rpc.joinClassByToken })
 const render = () => {
   const onJoined = vi.fn()
   const onLater = vi.fn()
-  renderWithIntl(<JoinByLinkScreen token="tok-1" onJoined={onJoined} onLater={onLater} />)
-  return { onJoined, onLater }
+  const { container } = renderWithIntl(<JoinByLinkScreen token="tok-1" onJoined={onJoined} onLater={onLater} />)
+  return { container, onJoined, onLater }
 }
 
 beforeEach(() => {
@@ -55,8 +56,9 @@ describe('JoinByLinkScreen (S36, SCR-C-JOIN-LINK)', () => {
   it('joins without a field when the learner has a name (ST-C-JOIN-LINK-HAS-NAME), and Để sau leaves (ACT-C-JOIN-LINK-LATER)', async () => {
     rpc.getMyDisplayName.mockResolvedValue('Maya')
     rpc.joinClassByToken.mockResolvedValue({ id: 'c1', name: 'Lớp Sơ cấp 2A', alreadyMember: true })
-    const { onJoined, onLater } = render()
+    const { container, onJoined, onLater } = render()
     expect(await screen.findByText('Bạn vào lớp với tên Maya.')).toBeInTheDocument()
+    assertScreenContracts(container)
     const band = document.querySelector('[data-part="band"]')
     expect(band).toHaveClass('bg-stage', 'bg-stage-class')
     expect(band?.querySelector('[data-part="h1"]')?.parentElement).toHaveClass('max-w-3xl')

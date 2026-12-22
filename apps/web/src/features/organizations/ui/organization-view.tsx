@@ -10,7 +10,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/u
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useT } from '@/shared/hooks/use-t'
-import { adminPageVariants, AppLink } from '@/shared/ui'
+import { AdminPageShell, AppLink, SectionSurface, sectionSurfaceClassName } from '@/shared/ui'
 
 import type { AdminOrgDetail, AdminOrgMember } from '../data/org-admin'
 
@@ -33,9 +33,20 @@ export interface OrganizationViewProps {
 const ROW = 'flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 md:px-5'
 
 function Rows({ label, empty, children, count }: { label: string; empty: string; children: ReactNode; count: number }) {
-  if (count === 0) return <p className="rounded-3xl border border-dashed border-border bg-surface-raised/60 px-5 py-8 text-center type-body text-muted-foreground">{empty}</p>
+  if (count === 0) {
+    return (
+      <SectionSurface surface="outlined" className="border-dashed bg-surface-raised/60 px-5 py-8 text-center">
+        <p className="type-body text-muted-foreground">{empty}</p>
+      </SectionSurface>
+    )
+  }
   return (
-    <ul aria-label={label} className="flex flex-col divide-y divide-border overflow-hidden rounded-3xl border border-border bg-surface-raised shadow-card-rest">
+    <ul
+      aria-label={label}
+      data-slot="section-surface"
+      data-surface="raised"
+      className={sectionSurfaceClassName({ density: 'flush', className: 'flex flex-col divide-y divide-border overflow-hidden' })}
+    >
       {children}
     </ul>
   )
@@ -47,7 +58,7 @@ function MemberRow({ member }: { member: AdminOrgMember }) {
   return (
     <li className={ROW}>
       <span className="flex min-w-0 flex-col gap-0.5">
-        <AppLink to="/admin/users/$userId" params={{ userId: member.userId }} className="inline-flex min-h-11 w-fit items-center rounded-md type-item text-foreground underline-offset-4 hover:underline">
+        <AppLink to="/admin/users/$userId" params={{ userId: member.userId }} data-free-name="" className="inline-flex min-h-11 w-fit items-center rounded-md text-balance break-words type-item text-foreground underline-offset-4 hover:underline">
           {member.displayName ?? member.email}
         </AppLink>
         <span className="text-pretty type-meta text-muted-foreground">
@@ -64,7 +75,7 @@ export function OrganizationView({ status, org, tab, onTabChange, busy, onRetry,
   const { formatDate } = useIntl()
   const date = (at: string) => formatDate(at, { day: 'numeric', month: 'numeric', year: 'numeric' })
   return (
-    <div className={adminPageVariants({ kind: 'detail' })}>
+    <AdminPageShell kind="detail">
       <AppLink to="/admin/organizations" className={buttonVariants({ variant: 'ghost', size: 'sm', className: 'self-start' })}>
         <ArrowLeftIcon data-icon="inline-start" aria-hidden="true" />
         {t('admin.orgs.backToList')}
@@ -75,12 +86,14 @@ export function OrganizationView({ status, org, tab, onTabChange, busy, onRetry,
           <Skeleton className="h-40" />
         </div>
       ) : status === 'notFound' ? (
-        <Empty>
-          <EmptyHeader>
-            <EmptyTitle>{t('admin.orgs.notFound')}</EmptyTitle>
-            <EmptyDescription>{t('admin.orgs.backToList')}</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+        <SectionSurface>
+          <Empty>
+            <EmptyHeader>
+              <EmptyTitle>{t('admin.orgs.notFound')}</EmptyTitle>
+              <EmptyDescription>{t('admin.orgs.backToList')}</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        </SectionSurface>
       ) : status === 'error' || status === 'offline' || org === null ? (
         <Alert variant={status === 'offline' ? 'default' : 'destructive'}>
           {status === 'offline' ? <WifiOffIcon aria-hidden="true" /> : null}
@@ -137,7 +150,7 @@ export function OrganizationView({ status, org, tab, onTabChange, busy, onRetry,
             </Alert>
           ) : null}
           <Tabs value={tab} onValueChange={(value: OrgTab) => onTabChange(value)} className="min-w-0 gap-5">
-            <TabsList aria-label={t('admin.orgs.tabs')} className="max-w-full flex-wrap">
+            <TabsList aria-label={t('admin.orgs.tabs')} className="grid w-full grid-cols-3 sm:w-fit">
               <TabsTrigger value="members">{t('admin.orgs.tab.members')}</TabsTrigger>
               <TabsTrigger value="classes">{t('admin.orgs.tab.classes')}</TabsTrigger>
               <TabsTrigger value="exams">{t('admin.orgs.tab.exams')}</TabsTrigger>
@@ -179,6 +192,6 @@ export function OrganizationView({ status, org, tab, onTabChange, busy, onRetry,
         </>
       )}
       {dialogs}
-    </div>
+    </AdminPageShell>
   )
 }

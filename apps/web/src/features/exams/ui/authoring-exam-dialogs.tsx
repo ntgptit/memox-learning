@@ -111,7 +111,7 @@ function AnswerKeyForm({ authoring, busy, onApply }: Omit<AnswerKeyDialogProps, 
               <Textarea id="answer-key-text" rows={5} value={text} onChange={(event) => setText(event.target.value)} disabled={busy} />
               <FieldDescription>{t('admin.exams.answerKey.textHint')}</FieldDescription>
             </Field>
-            <section aria-label={t('admin.exams.answerKey.preview')} className="flex min-w-0 max-w-prose flex-col gap-2 break-words type-meta text-muted-foreground">
+            <section aria-label={t('admin.exams.answerKey.preview')} className="flex min-w-0 max-w-prose flex-col gap-2 rounded-2xl border border-border bg-surface-tint p-4 break-words type-meta text-muted-foreground">
               {preview.changes.length === 0 ? <p>{t('admin.exams.answerKey.nothing')}</p> : <p className="type-label text-foreground">{t('admin.exams.answerKey.changes', { count: preview.changes.length })}</p>}
               {preview.changes.length === 0 ? null : (
                 <ul className="grid grid-cols-2 gap-2 text-foreground sm:grid-cols-3">

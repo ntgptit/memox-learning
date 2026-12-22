@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { MessageId } from '@/l10n/messages'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import { deckFormSchema, toFormValues, type DeckFormValues } from '../domain/deck-form-schema'
 
 import { DeckFormView } from './deck-form-view'
@@ -43,7 +44,7 @@ describe('DeckFormView (S17, SCR-C-DECK-CREATE, SCR-C-DECK-EDIT)', () => {
     const { container } = await renderWithRouter(<Harness onSubmit={onSubmit} initial={{ firstName: 'Bộ mới', firstLanguageId: '1', secondLanguageId: '2' }} />)
     await userEvent.click(await screen.findByRole('button', { name: /Hình minh hoạ/ }))
     await userEvent.click(screen.getByRole('radio', { name: 'Xe buýt' }))
-    expect(container.querySelector('aside [data-slot="aurora-artwork"]')).toHaveAttribute('data-key', '30')
+    expect(container.querySelector('aside [data-slot="cover-illustration"]')).toHaveAttribute('data-key', '30')
     await userEvent.click(screen.getByRole('button', { name: 'Tạo bộ thẻ' }))
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ illustrationKey: 30 }), expect.anything())
   })
@@ -87,7 +88,7 @@ describe('DeckFormView (S17, SCR-C-DECK-CREATE, SCR-C-DECK-EDIT)', () => {
   it('previews the cover with the default picture, seeded like its tone (ADR 0008)', async () => {
     const { container } = await renderWithRouter(<Harness onSubmit={vi.fn()} />)
     await screen.findByRole('textbox', { name: 'Tên bộ thẻ' })
-    expect(container.querySelector('[data-slot="deck-cover"] [data-slot="aurora-artwork"]')).not.toBeNull()
+    expect(container.querySelector('[data-slot="deck-cover"] [data-slot="cover-illustration"]')).not.toBeNull()
   })
 
   it('keeps the details folded until asked (ACT-C-DECK-CREATE-DETAILS)', async () => {
@@ -139,6 +140,7 @@ describe('DeckFormView (S17, SCR-C-DECK-CREATE, SCR-C-DECK-EDIT)', () => {
   it('frames the form, sticky preview and action dock on raised Bento cards over the tinted canvas', async () => {
     const { container } = await renderWithRouter(<Harness onSubmit={vi.fn()} initial={{ firstName: 'Từ vựng TOPIK', firstLanguageId: '1', secondLanguageId: '2' }} />)
     await screen.findByRole('textbox', { name: 'Tên bộ thẻ' })
+    assertScreenContracts(container)
     expect(container.firstElementChild).toHaveClass('bg-surface-tint')
     expect(container.querySelector('[data-part="ftwo/fstack"]')?.parentElement).toHaveClass('bg-surface-raised')
     expect(screen.getByRole('complementary', { name: 'Xem trước' })).toHaveClass('bg-surface-raised', 'shadow-popover-elevated')

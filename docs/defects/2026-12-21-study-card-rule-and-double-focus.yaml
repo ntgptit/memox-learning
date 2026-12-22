@@ -1,0 +1,71 @@
+id: 2026-12-21-study-card-rule-and-double-focus
+analysis_version: 2
+title: Vạch ngang StudyCard cắt xuyên chữ khi không có Header và ô nhập hiện viền focus kép
+status: FIXED
+kind: technical
+found_by: user
+severity: major
+area: [shared-ui]
+class: ui-regression
+pattern: visual-hierarchy-gap
+reported: >-
+  Luật toàn cục :focus-visible đang vẽ ra 2 đường viền tím đồng tâm tách nhau bởi khe trắng 2px;
+  data-slot="study-card-rule" đặt absolute inset-x-0 top-* cố định nên khi StudyCard không có
+  StudyCardHeader chữ trồi lên bị đường kẻ cắt xuyên qua.
+symptom: >-
+  Trên /dev, ô Input/InputGroup/Select khi focus hiện hai đường viền tím trong-ngoài tách nhau bởi khe
+  trắng 2px; thẻ StudyCard session không có StudyCardHeader bị vạch tím cắt ngang giữa dòng từ vựng.
+detection: Kiểm tra trực quan ảnh chụp 100% trên /dev ở 360x800 và 1440x900 (Light & Dark).
+direct_cause: >-
+  study-card-rule định vị tuyệt đối top-* bất kể có StudyCardHeader hay không; đồng thời quy tắc
+  :focus-visible không phân tầng (unlayered) trong index.css đặt outline-offset: 2px + box-shadow nền
+  chồng lên focus-visible:border-ring của trường nhập và nút bấm.
+why_chain:
+  - 'Vạch phân cách của StudyCard tách khỏi luồng flex của StudyCardHeader nên không biến mất khi thẻ không truyền Header.'
+  - 'Quy tắc :focus-visible toàn cục dùng chung một kiểu outline-offset: 2px cho cả nút đặc lẫn ô nhập có sẵn border-ring.'
+  - 'Unit test cũ chỉ kiểm tra sự tồn tại của class trên từng slot riêng lẻ mà chưa kiểm tra trường hợp thẻ vắng Header và xung đột giữa outline toàn cục với focus-visible:ring/border.'
+root_cause: >-
+  Vạch trang trí đặt ngoài luồng bố cục của phần tử điều kiện (Header) và hai cơ chế focus (CSS toàn cục
+  không layer vs utility focus-visible của shadcn) cùng vẽ viền trên một phần tử.
+fix: >-
+  Đưa study-card-rule tràn mép (-mx-*) vào trong luồng flex của StudyCardHeader (giữ nguyên diện mạo
+  gốc khi có Header, tự ẩn khi không có Header và căn giữa từ bằng first:mt-auto/last:mb-auto; giữ
+  vạch tím đỉnh + căn giữa chữ trên size compact); chuyển các trường nhập sang cơ chế 1 viền sắc nét
+  (outline-offset: -1px) + hào quang 4px mềm trong index.css và bỏ focus-visible:border-ring/ring-*
+  dư trên Button, TabsTrigger, Toggle, Badge.
+escape: >-
+  Unit test JSDOM không đo giao cắt hình học giữa vạch absolute với chữ trên thẻ vắng Header, còn
+  verify-screen-surface chỉ kiểm tra độ tương phản vòng focus >= 3:1 chứ không phạt hai vòng đồng tâm.
+regression:
+  risk: medium
+  affected: Vòng focus của toàn bộ điều khiển và bố cục các biến thể StudyCard.
+  verified: >-
+    554/554 vitest (components/ui, shared/ui, shared/styles), 18/18 verify-screen-surface.test.mjs,
+    verify:screen sạch trên /study và /decks (Light & Dark), kiểm ảnh 100% trên /dev.
+  ref: apps/web/src/shared/ui/objects/study-card.test.tsx
+similar:
+  query: rg -n 'absolute.*inset-x-0' apps/web/src/shared/ui/objects
+  results: []
+  note: Không còn vật thể nào trong shared/ui/objects đặt vạch phân cách bằng absolute inset-x-0.
+prevention:
+  - type: test
+    what: Kiểm tra StudyCard có Header giữ vạch trong luồng flex và thẻ không có Header không sinh study-card-rule.
+    ref: apps/web/src/shared/ui/objects/study-card.test.tsx
+  - type: test
+    what: Cấm các class focus-visible:ring-* cạnh tranh trên trường nhập và focus-visible:border-ring trên Button/TabsTrigger/Toggle/Badge.
+    ref: apps/web/src/components/ui/input.test.tsx
+files:
+  - apps/web/src/index.css
+  - apps/web/src/shared/ui/objects/study-card.tsx
+  - apps/web/src/shared/ui/objects/study-card.test.tsx
+  - apps/web/src/components/ui/input.tsx
+  - apps/web/src/components/ui/input-group.tsx
+  - apps/web/src/components/ui/select.tsx
+  - apps/web/src/components/ui/textarea.tsx
+  - apps/web/src/components/ui/combobox.tsx
+  - apps/web/src/components/ui/button.tsx
+  - apps/web/src/components/ui/tabs.tsx
+  - apps/web/src/components/ui/toggle.tsx
+  - apps/web/src/components/ui/badge.tsx
+  - apps/web/src/components/ui/input.test.tsx
+tags: [study-card, focus-ring, double-border, tactile-stationery]

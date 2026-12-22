@@ -6,8 +6,9 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useT } from '@/shared/hooks/use-t'
+import { glueLastWord } from '@/shared/lib/glue-last-word'
 import { cn } from '@/shared/lib/utils'
-import { AppLink, ClassTicket, CoverIllustration, EMPTY_STATE_ILLUSTRATION } from '@/shared/ui'
+import { AppLink, BentoGrid, BentoGridItem, ClassTicket, CoverIllustration, EMPTY_STATE_ILLUSTRATION, SectionSurface, StagePageShell } from '@/shared/ui'
 
 import type { AssignmentMode } from '../data/assignment-rpc'
 import type { DueOf } from '../domain/my-classes-page'
@@ -110,17 +111,19 @@ function AssignmentRow({ row, part, filled }: { row: MyAssignmentRow; part: stri
 function AssignmentsCard({ rows, firstTodo }: { rows: readonly MyAssignmentRow[]; firstTodo: number }) {
   const t = useT()
   return (
-    <section
+    <SectionSurface
+      as="section"
+      surface="tray"
       data-part="sec"
       aria-labelledby="my-classes-todo"
-      className="flex flex-col gap-4 rounded-3xl border border-border bg-surface-raised px-5 py-5 shadow-popover-elevated md:rounded-4xl md:px-7 md:py-6"
+      className="flex flex-col gap-4 px-5 py-5 md:px-7 md:py-6"
     >
       <div data-part="sec/sh" className="flex flex-col gap-1">
         <h2 id="my-classes-todo" data-part="sec/sh/h2" className="type-heading text-foreground">
           {t('class.myClasses.todoTitle')}
         </h2>
-        <p data-part="sec/sh/meta" className="type-meta text-muted-foreground">
-          {t('class.myClasses.todoHint')}
+        <p data-part="sec/sh/meta" className="text-pretty type-meta text-muted-foreground">
+          {glueLastWord(t('class.myClasses.todoHint'))}
         </p>
       </div>
       {rows.length === 0 ? (
@@ -132,27 +135,34 @@ function AssignmentsCard({ rows, firstTodo }: { rows: readonly MyAssignmentRow[]
           ))}
         </ul>
       )}
-    </section>
+    </SectionSurface>
   )
 }
 
 function Tickets({ tickets }: { tickets: readonly MyClassTicketItem[] }) {
   const t = useT()
   return (
-    <ul data-part="sec-2/g2" className="grid gap-4 md:gap-6 lg:grid-cols-2 lg:*:last:odd:col-span-2 large-type:lg:grid-cols-1 large-type:lg:*:last:odd:col-span-1">
+    <BentoGrid
+      as="ul"
+      columns={2}
+      stretchOddLast
+      part="sec-2/g2"
+      className="large-type:lg:grid-cols-1 large-type:lg:*:last:odd:col-span-1"
+    >
       {tickets.map((ticket, index) => (
-        <li key={ticket.id} className="min-w-0">
+        <BentoGridItem key={ticket.id} as="li">
           <AppLink
             to="/classes/$classId"
             params={{ classId: ticket.id }}
             aria-label={t('class.myClasses.ticket', { name: ticket.name })}
             data-part={`sec-2/g2/${nth('tk', index)}`}
-            className="block h-full rounded-3xl"
+            className="flex h-full flex-1 flex-col rounded-3xl"
           >
             <ClassTicket
               code={ticket.mark}
               name={ticket.name}
               meta={ticket.teacher ?? ''}
+              className="flex-1"
               task={
                 ticket.next === null ? undefined : (
                   <>
@@ -165,51 +175,53 @@ function Tickets({ tickets }: { tickets: readonly MyClassTicketItem[] }) {
               }
             />
           </AppLink>
-        </li>
+        </BentoGridItem>
       ))}
-    </ul>
+    </BentoGrid>
   )
 }
 
 function Loading() {
   const t = useT()
   return (
-    <div role="status" aria-busy="true" aria-label={t('common.loading')} className="flex flex-col gap-6 rounded-3xl border border-border bg-surface-raised p-5 shadow-card-rest md:rounded-4xl md:p-7">
+    <SectionSurface role="status" aria-busy="true" aria-label={t('common.loading')} className="flex flex-col gap-6 p-5 md:p-7">
       <Skeleton className="h-20" />
       <Skeleton className="h-20" />
       <Skeleton className="h-44" />
-    </div>
+    </SectionSurface>
   )
 }
 
 function Failed({ offline, onRetry }: { offline: boolean; onRetry: () => void }) {
   const t = useT()
   return (
-    <Alert variant={offline ? 'default' : 'destructive'}>
-      {offline ? <WifiOffIcon aria-hidden="true" /> : null}
-      <AlertTitle>{t(offline ? 'class.myClasses.offlineTitle' : 'class.teach.errorTitle')}</AlertTitle>
-      <AlertDescription>{t(offline ? 'class.myClasses.offlineBody' : 'class.teach.errorBody')}</AlertDescription>
-      <AlertAction>
-        <Button variant="outline" size="sm" onClick={onRetry}>
-          <RotateCcwIcon data-icon="inline-start" aria-hidden="true" />
-          {t('common.retry')}
-        </Button>
-      </AlertAction>
-    </Alert>
+    <SectionSurface className="p-5 md:p-6">
+      <Alert variant={offline ? 'default' : 'destructive'}>
+        {offline ? <WifiOffIcon aria-hidden="true" /> : null}
+        <AlertTitle>{t(offline ? 'class.myClasses.offlineTitle' : 'class.teach.errorTitle')}</AlertTitle>
+        <AlertDescription>{t(offline ? 'class.myClasses.offlineBody' : 'class.teach.errorBody')}</AlertDescription>
+        <AlertAction>
+          <Button variant="outline" size="sm" onClick={onRetry}>
+            <RotateCcwIcon data-icon="inline-start" aria-hidden="true" />
+            {t('common.retry')}
+          </Button>
+        </AlertAction>
+      </Alert>
+    </SectionSurface>
   )
 }
 
 function NoClass({ onJoin }: { onJoin: () => void }) {
   const t = useT()
   return (
-    <div className="rounded-4xl border border-border bg-surface-raised p-6 shadow-card-rest md:p-10">
+    <SectionSurface className="rounded-4xl p-6 md:p-10">
       <Empty className="py-2 md:p-0">
         <EmptyHeader>
           <EmptyMedia>
             <CoverIllustration illustrationKey={EMPTY_STATE_ILLUSTRATION['ST-C-MY-CLASSES-EMPTY']} seed="ST-C-MY-CLASSES-EMPTY" className="size-28" />
           </EmptyMedia>
           <EmptyTitle>{t('class.myClasses.emptyTitle')}</EmptyTitle>
-          <EmptyDescription>{t('class.myClasses.emptyBody')}</EmptyDescription>
+          <EmptyDescription>{glueLastWord(t('class.myClasses.emptyBody'))}</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           <Button size="lg" onClick={onJoin}>
@@ -218,7 +230,7 @@ function NoClass({ onJoin }: { onJoin: () => void }) {
           </Button>
         </EmptyContent>
       </Empty>
-    </div>
+    </SectionSurface>
   )
 }
 
@@ -230,23 +242,30 @@ export function MyClassesView({ status, rows, tickets, onRetry, onJoin, dialog }
   const todoCount = rows.filter((row) => row.kind === 'todo').length
   const joinFilled = status === 'ready' && firstTodo === -1
   return (
-    <div data-launch-state={status === 'offline' ? 'error' : status} className="relative isolate flex flex-1 flex-col bg-surface-tint">
-      <MyClassesHero
-        loaded={loaded}
-        empty={empty}
-        joinFilled={joinFilled}
-        classCount={tickets.length}
-        todoCount={todoCount}
-        onJoin={onJoin}
+    <>
+      <StagePageShell
+        tone="class"
+        launchState={status === 'offline' ? 'error' : status}
+        band={
+          <MyClassesHero
+            loading={status === 'loading'}
+            loaded={loaded}
+            empty={empty}
+            joinFilled={joinFilled}
+            classCount={tickets.length}
+            todoCount={todoCount}
+            onJoin={onJoin}
+          />
+        }
         tray={loaded ? <AssignmentsCard rows={rows} firstTodo={firstTodo} /> : null}
-      />
-      <div className="mx-auto flex w-full max-w-312 flex-col gap-10 px-4 pt-10 pb-12 md:gap-12 md:px-6 md:pt-12 md:pb-16">
+        bodyClassName="gap-8 pt-6 md:gap-10 md:pt-10"
+      >
         {status === 'loading' ? <Loading /> : null}
         {status === 'error' || status === 'offline' ? <Failed offline={status === 'offline'} onRetry={onRetry} /> : null}
         {empty ? <NoClass onJoin={onJoin} /> : null}
         {loaded ? (
           <>
-            <section data-part="sec-2" aria-labelledby="my-classes-list" className="flex flex-col gap-4">
+            <section data-part="sec-2" aria-labelledby="my-classes-list" className="flex min-w-0 flex-col gap-4">
               <div data-part="sec-2/sh">
                 <h2 id="my-classes-list" data-part="sec-2/sh/h2" className="type-heading text-foreground">
                   {t('class.myClasses.classesTitle')}
@@ -256,12 +275,12 @@ export function MyClassesView({ status, rows, tickets, onRetry, onJoin, dialog }
             </section>
             <p data-part="tip" className="flex items-start gap-3 rounded-2xl border border-pillar-class-foreground/15 bg-pillar-class px-4 py-4 type-meta text-pillar-class-foreground">
               <ShieldIcon aria-hidden="true" className="size-5 shrink-0" />
-              {t('class.myClasses.privacy')}
+              <span>{glueLastWord(t('class.myClasses.privacy'))}</span>
             </p>
           </>
         ) : null}
-      </div>
+      </StagePageShell>
       {dialog}
-    </div>
+    </>
   )
 }

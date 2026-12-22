@@ -10,7 +10,7 @@ import { PERMISSION_CODES } from '@/features/auth'
 import type { MessageId } from '@/l10n/messages'
 import { useT } from '@/shared/hooks/use-t'
 import type { TableState } from '@/shared/lib/table-state'
-import { ActionGroup, adminPageVariants, AppLink, DataTable, DataTablePager, DataTableSearch, DataTableSort, DataTableToolbar, type DataTableColumn, type DataTableStatus } from '@/shared/ui'
+import { ActionGroup, AdminPageHeader, AdminPageShell, AppLink, DataTable, DataTablePager, DataTableSearch, DataTableSort, DataTableToolbar, SectionSurface, type DataTableColumn, type DataTableStatus } from '@/shared/ui'
 
 import type { AdminRole, RoleHolder } from '../data/role-admin'
 import { isSystemRole } from '../domain/role-permissions'
@@ -87,7 +87,7 @@ function PermissionsCard({ role, name, current, loading, manage, editable, cover
   const custom = current !== undefined && !current.isSystem
   const note: MessageId | null = role === 'super_admin' ? 'admin.roles.superAdminNote' : role === 'admin' ? 'admin.roles.adminNote' : null
   return (
-    <section aria-labelledby="role-permissions" className="flex min-w-0 flex-col gap-4 rounded-3xl border border-border bg-surface-raised p-5 shadow-card-rest md:p-6">
+    <SectionSurface as="section" aria-labelledby="role-permissions" className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <h2 id="role-permissions" className="flex flex-col gap-0.5">
           <span className="type-meta text-muted-foreground">{t('admin.roles.permissions')}</span>{' '}
@@ -123,7 +123,7 @@ function PermissionsCard({ role, name, current, loading, manage, editable, cover
         <p className="type-body text-muted-foreground">{t('admin.roles.noPermissions')}</p>
       )}
       {note === null ? null : <p className="text-pretty type-meta text-muted-foreground">{t(note)}</p>}
-    </section>
+    </SectionSurface>
   )
 }
 
@@ -167,25 +167,25 @@ export function RolesView(props: RolesViewProps) {
   ]
   const sorted = query.sort.key !== ROLES_TABLE.defaultSort.key || query.sort.dir !== ROLES_TABLE.defaultSort.dir
   return (
-    <div className={adminPageVariants({ density: 'compact' })}>
-      <header data-part="ph" className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-balance type-title text-foreground max-md:sr-only">{t('admin.roles.title')}</h1>
-          <p className="max-w-2xl text-pretty type-meta text-muted-foreground">{t('admin.roles.subtitle')}</p>
-        </div>
-        <ActionGroup className="gap-2 md:w-auto">
-          {props.canManageRoles ? (
-            <AppLink to="/admin/roles/new" className={buttonVariants({ variant: 'outline' })}>
-              <PlusIcon data-icon="inline-start" aria-hidden="true" />
-              {t('admin.roles.create')}
-            </AppLink>
-          ) : null}
-          <Button onClick={props.onGrant}>
-            <ShieldPlusIcon data-icon="inline-start" aria-hidden="true" />
-            {t('admin.roles.grant')}
-          </Button>
-        </ActionGroup>
-      </header>
+    <AdminPageShell spacing="relaxed">
+      <AdminPageHeader
+        title={t('admin.roles.title')}
+        subtitle={t('admin.roles.subtitle')}
+        actions={
+          <ActionGroup className="gap-2 md:w-auto">
+            {props.canManageRoles ? (
+              <AppLink to="/admin/roles/new" className={buttonVariants({ variant: 'outline' })}>
+                <PlusIcon data-icon="inline-start" aria-hidden="true" />
+                {t('admin.roles.create')}
+              </AppLink>
+            ) : null}
+            <Button onClick={props.onGrant}>
+              <ShieldPlusIcon data-icon="inline-start" aria-hidden="true" />
+              {t('admin.roles.grant')}
+            </Button>
+          </ActionGroup>
+        }
+      />
       {rolesStatus === 'loading' ? (
         <Skeleton role="status" aria-label={t('common.loading')} className="h-11 w-full max-w-xl" />
       ) : rolesStatus === 'error' ? (
@@ -198,7 +198,7 @@ export function RolesView(props: RolesViewProps) {
           </AlertAction>
         </Alert>
       ) : (
-        <ToggleGroup aria-label={t('admin.roles.choose')} value={[role]} onValueChange={(value: string[]) => value[0] !== undefined && onRoleChange(value[0])} className="flex-wrap">
+        <ToggleGroup aria-label={t('admin.roles.choose')} value={[role]} onValueChange={(value: string[]) => value[0] !== undefined && onRoleChange(value[0])} className="flex-wrap large-type:max-sm:grid large-type:max-sm:w-full large-type:max-sm:grid-cols-1">
           {roles.map((entry) => (
             <ToggleGroupItem key={entry.code} value={entry.code}>
               {`${roleName(entry, entry.code)} · ${formatNumber(entry.holderCount)}`}
@@ -206,9 +206,9 @@ export function RolesView(props: RolesViewProps) {
           ))}
         </ToggleGroup>
       )}
-      <div className="grid grid-cols-1 gap-10 xl:grid-cols-12">
-        <section aria-labelledby="role-holders" className="flex min-w-0 flex-col gap-4 xl:col-span-7">
-          <h2 id="role-holders" className="text-balance type-heading text-foreground">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12 xl:gap-10">
+        <section aria-labelledby="role-holders" className="@container flex min-w-0 flex-col gap-4 xl:col-span-7">
+          <h2 id="role-holders" className="text-balance type-heading text-foreground large-type:max-sm:type-meta">
             {t('admin.roles.holdersOf', { role: name })}
           </h2>
           <DataTableToolbar
@@ -249,11 +249,11 @@ export function RolesView(props: RolesViewProps) {
             <DataTablePager page={query.page} size={query.size} total={props.total} noun={t('admin.roles.noun')} onPageChange={(page) => onQueryChange({ page })} onSizeChange={(size) => onQueryChange({ size })} />
           ) : null}
         </section>
-        <div className="min-w-0 xl:col-span-5">
+        <div className="@container min-w-0 xl:col-span-5">
           <PermissionsCard role={role} name={name} current={current} loading={rolesStatus === 'loading'} manage={props.canManageRoles} editable={props.canEditPermissions} covered={props.covered} onDelete={props.onDelete} />
         </div>
       </div>
       {props.dialogs}
-    </div>
+    </AdminPageShell>
   )
 }

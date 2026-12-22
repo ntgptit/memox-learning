@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useT } from '@/shared/hooks/use-t'
 import { clampPercent } from '@/shared/lib/percent'
-import { AppLink } from '@/shared/ui'
+import { AppLink, BentoGrid, SectionSurface } from '@/shared/ui'
 
 import type { ExamReadiness, ExamTarget } from '../domain/readiness'
 
@@ -32,7 +32,7 @@ export function ExamReadinessCard({ formatName, target, readiness, onConfigure }
 
   if (target === null || readiness === null) {
     return (
-      <section aria-labelledby="exam-readiness-invite" className="flex flex-col gap-4 rounded-4xl border border-border bg-surface-raised p-5 shadow-card-rest md:flex-row md:items-center md:justify-between md:p-6">
+      <SectionSurface as="section" aria-labelledby="exam-readiness-invite" className="flex flex-col gap-4 p-5 md:flex-row md:items-center md:justify-between md:p-6">
         <div className="flex min-w-0 items-start gap-3">
           <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-2xl bg-pillar-exam text-pillar-exam-foreground">
             <TargetIcon className="size-5" />
@@ -47,14 +47,14 @@ export function ExamReadinessCard({ formatName, target, readiness, onConfigure }
         <Button variant="outline" onClick={onConfigure} className="shrink-0 self-start md:self-auto">
           {t('exam.readiness.setGoal')}
         </Button>
-      </section>
+      </SectionSurface>
     )
   }
 
   const percent = clampPercent(readiness.readinessPercent)
   const measured = readiness.currentScore !== null && readiness.targetScore !== null
   return (
-    <section aria-labelledby="exam-readiness-title" className="flex flex-col gap-5 rounded-4xl border border-border bg-surface-raised p-5 shadow-card-rest md:p-6">
+    <SectionSurface as="section" aria-labelledby="exam-readiness-title" className="flex flex-col gap-5 p-5 md:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-2">
@@ -109,9 +109,9 @@ export function ExamReadinessCard({ formatName, target, readiness, onConfigure }
       {readiness.topLeverages.length > 0 ? (
         <div className="flex flex-col gap-3 border-t border-border pt-4">
           <h3 className="type-label text-foreground">{t('exam.readiness.leveragesTitle')}</h3>
-          <ul className="grid gap-3 md:grid-cols-2">
+          <BentoGrid as="ul" columns={2}>
             {readiness.topLeverages.map((leverage) => (
-              <li key={leverage.ref} className="flex h-full items-center justify-between gap-3 rounded-2xl border border-border bg-surface-tint px-4 py-3">
+              <li key={leverage.ref} className="flex h-full min-w-0 items-center justify-between gap-3 rounded-2xl border border-border bg-surface-tint px-4 py-3">
                 <div className="flex min-w-0 flex-col gap-0.5">
                   <span className="truncate type-item text-foreground">{leverage.instruction}</span>
                   <span className="type-meta text-muted-foreground">
@@ -128,9 +128,9 @@ export function ExamReadinessCard({ formatName, target, readiness, onConfigure }
                 </AppLink>
               </li>
             ))}
-          </ul>
+          </BentoGrid>
         </div>
       ) : null}
-    </section>
+    </SectionSurface>
   )
 }

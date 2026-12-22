@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { AuthoringGroup, ExamAuthoring, ExamEditor } from '@/features/exam-authoring'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import { previewGroupOf } from '../screens/authoring-review-model'
 
 import { AnswerKeyDialog, InfoDialog } from './authoring-exam-dialogs'
@@ -77,8 +78,9 @@ const links = { back: { to: '/teach/exams' as const }, review: { to: '/teach/exa
 
 describe('AuthoringView (S50, SCR-C-TEACH-EXAM)', () => {
   it('renders the loading state before any groups are available', async () => {
-    await renderWithRouter(<AuthoringStatusView status="loading" online onRetry={vi.fn()} back={links.back} backLabel="Đề thi" />)
+    const { container } = await renderWithRouter(<AuthoringStatusView status="loading" online onRetry={vi.fn()} back={links.back} backLabel="Đề thi" />)
     expect(await screen.findByRole('status')).toBeInTheDocument()
+    assertScreenContracts(container)
   })
 
   it('opens the draft editor for a review issue and consumes the link once', async () => {
@@ -237,6 +239,7 @@ describe('the authoring dialogs', () => {
     const onSaveAndNext = vi.fn()
     await renderWithRouter(<QuestionDialog editing={{ key: 'q7', title: 'Sửa câu 7', draft: { ...question, correct: null }, existing: true, optionKind: 'text' }} space="personal" busy={false} onClose={vi.fn()} onSave={onSave} onSaveAndNext={onSaveAndNext} onDelete={vi.fn()} />)
     const dialog = await screen.findByRole('dialog', { name: 'Sửa câu 7' })
+    assertScreenContracts(document.body)
     await userEvent.click(within(dialog).getByRole('radio', { name: 'Lựa chọn 1 là đáp án đúng' }))
     const points = within(dialog).getByRole('textbox', { name: 'Điểm' })
     const next = within(dialog).getByRole('button', { name: 'Lưu và sang câu tiếp' })
@@ -263,6 +266,7 @@ describe('the authoring dialogs', () => {
   it('takes the group audio, the question picture and the option pictures as files (ACT-C-TEACH-QUESTION-GROUP-MEDIA, ACT-C-TEACH-QUESTION-MEDIA)', async () => {
     const view = await renderWithRouter(<GroupDialog editing={{ key: 'g2', title: 'Sửa nhóm', draft: { ...groupB, media: { id: 'a1', name: 'bai-7-8.mp3', kind: 'audio', status: 'draft' } } }} skill="listening" space="personal" busy={false} onClose={vi.fn()} onSave={vi.fn()} />)
     expect(await screen.findByText('bai-7-8.mp3')).toBeInTheDocument()
+    assertScreenContracts(document.body)
     expect(screen.getByRole('button', { name: 'Bỏ tệp khỏi Âm thanh của nhóm' })).toBeInTheDocument()
     view.unmount()
 
@@ -276,6 +280,7 @@ describe('the authoring dialogs', () => {
     const onSave = vi.fn()
     await renderWithRouter(<InfoDialog open exam={{ ...authoring.exam, kindLocked: true }} busy={false} onClose={vi.fn()} onSave={onSave} />)
     const dialog = await screen.findByRole('dialog')
+    assertScreenContracts(document.body)
     expect(within(dialog).getByText('Đề đã xuất bản nên không đổi được loại đề.')).toBeInTheDocument()
     await userEvent.click(within(dialog).getByRole('button', { name: 'Lưu' }))
     expect(onSave).toHaveBeenCalledWith({ title: 'Đề luyện tập 06', code: 'de-06', audioMode: 'single', kind: 'practice' })
@@ -285,6 +290,7 @@ describe('the authoring dialogs', () => {
     const onApply = vi.fn()
     await renderWithRouter(<AnswerKeyDialog open authoring={authoring} busy={false} onClose={vi.fn()} onApply={onApply} />)
     const dialog = await screen.findByRole('dialog', { name: 'Dán đáp án cả đề' })
+    assertScreenContracts(document.body)
     await userEvent.type(within(dialog).getByRole('textbox', { name: 'Bảng đáp án' }), '7-1')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Áp dụng 1 đáp án' }))
     expect(onApply).toHaveBeenCalledWith([{ number: 7, correct: 1 }])
@@ -330,8 +336,9 @@ describe('the authoring dialogs', () => {
   })
 
   it('in the admin site a role with exams.publish but not exams.delete publishes a draft and cannot delete it', async () => {
-    await renderWithRouter(<AuthoringView editor={editor({ ownSpace: false, permits: { publish: true, delete: false, viewReport: false }, linksVocabulary: true })} previews={previews} checks={[]} links={links} mediaUrls={{}} />)
+    const { container } = await renderWithRouter(<AuthoringView editor={editor({ ownSpace: false, permits: { publish: true, delete: false, viewReport: false }, linksVocabulary: true })} previews={previews} checks={[]} links={links} mediaUrls={{}} />)
     expect(await screen.findByRole('button', { name: /Xuất bản phiên bản/ })).toBeInTheDocument()
+    assertScreenContracts(container)
     await userEvent.click(screen.getByRole('button', { name: 'Thao tác' }))
     await screen.findByRole('menuitem', { name: 'Bộ từ vựng của đề' })
     expect(screen.queryByRole('menuitem', { name: 'Xoá đề' })).toBeNull()

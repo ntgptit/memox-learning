@@ -10,6 +10,7 @@ import { Switch } from '@/components/ui/switch'
 import { useT } from '@/shared/hooks/use-t'
 import { glueLastWord } from '@/shared/lib/glue-last-word'
 import { cn } from '@/shared/lib/utils'
+import { SectionSurface } from '@/shared/ui'
 
 import { SectionError } from './teach-class-assignments'
 import type { TeachMemberRow } from './teach-class-types'
@@ -78,8 +79,9 @@ export function TeachClassMembers(props: {
       ? members.rows
       : members.rows.slice(0, STUDENTS_SHOWN)
   return (
-    <section aria-labelledby="teach-class-students" className={cn('flex min-w-0 flex-col gap-4 rounded-4xl border border-border bg-surface-raised p-5 shadow-card-rest md:p-6', className)}>
-      <div data-part="sec-2/sh" className="flex flex-col gap-2">
+    <SectionSurface as="section" aria-labelledby="teach-class-students" className={cn('p-5 md:p-6', className)}>
+      <div className="flex min-w-0 flex-col gap-4">
+        <div data-part="sec-2/sh" className="flex flex-col gap-2">
         <h2 id="teach-class-students" data-part="sec-2/sh/h2" className="flex min-h-11 items-center type-heading text-foreground">{t('class.detail.students', { count: members.rows.length })}</h2>
         <div data-part="sec-2/sh/switch" className="flex items-center justify-between gap-4">
           <span className="flex min-w-0 flex-col gap-0.5">
@@ -141,6 +143,7 @@ export function TeachClassMembers(props: {
           )}
         </>
       )}
-    </section>
+      </div>
+    </SectionSurface>
   )
 }

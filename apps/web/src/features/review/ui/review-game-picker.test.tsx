@@ -2,6 +2,7 @@ import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import { ReviewGamePicker } from './review-game-picker'
 
 describe('ReviewGamePicker (S08, SCR-C-REVIEW-GAME-PICKER)', () => {
@@ -24,7 +25,8 @@ describe('ReviewGamePicker (S08, SCR-C-REVIEW-GAME-PICKER)', () => {
 
   it('starts the round with the game the learner picks (ACT-C-REVIEW-GAME-PICKER-PICK)', () => {
     const onStart = vi.fn()
-    renderWithIntl(<ReviewGamePicker count={3} lastGame={null} onStart={onStart} />)
+    const { container } = renderWithIntl(<ReviewGamePicker count={3} lastGame={null} onStart={onStart} />)
+    assertScreenContracts(container)
     fireEvent.click(screen.getByRole('button', { name: /Điền/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu với Điền' }))
     expect(onStart).toHaveBeenCalledWith('fill')

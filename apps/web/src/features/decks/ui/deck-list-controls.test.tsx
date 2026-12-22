@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { DEFAULT_DECK_SORT } from '@/features/preferences'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { DeckListControls, type DeckListControlsProps } from './deck-list-controls'
 
@@ -32,6 +33,7 @@ function props(overrides: Partial<DeckListControlsProps> = {}): DeckListControls
 describe('DeckListControls below md: the filter sheet', () => {
   it('shows one filter button and "Chọn bộ thẻ" instead of the chips and the order menu', () => {
     const { container } = renderWithIntl(<DeckListControls {...props()} />)
+    assertScreenContracts(container)
     expect(container.querySelector('[data-part="cl"]')).toHaveClass('bg-surface-raised', 'border-border')
     expect(screen.getByRole('button', { name: 'Lọc bộ thẻ' })).toBeInTheDocument()
     const select = screen.getByRole('button', { name: 'Chọn bộ thẻ' })
@@ -50,6 +52,7 @@ describe('DeckListControls below md: the filter sheet', () => {
     renderWithIntl(<DeckListControls {...all} />)
     await userEvent.click(screen.getByRole('button', { name: 'Lọc bộ thẻ' }))
     const sheet = await screen.findByRole('dialog', { name: 'Lọc bộ thẻ' })
+    assertScreenContracts(sheet)
     await userEvent.click(within(within(sheet).getByRole('group', { name: 'Trạng thái học' })).getByRole('button', { name: 'Cần ôn 4' }))
     expect(all.onStateFilterChange).toHaveBeenCalledWith('due')
     await userEvent.click(within(within(sheet).getByRole('group', { name: 'Cặp ngôn ngữ' })).getByRole('button', { name: 'EN → VI' }))
@@ -64,6 +67,7 @@ describe('DeckListControls below md: the filter sheet', () => {
     renderWithIntl(<DeckListControls {...props({ pairChoices: [{ key: '1-2', label: 'KO → VI' }], hiddenCount: 0 })} />)
     await userEvent.click(screen.getByRole('button', { name: 'Lọc bộ thẻ' }))
     const sheet = await screen.findByRole('dialog', { name: 'Lọc bộ thẻ' })
+    assertScreenContracts(sheet)
     expect(within(sheet).queryByRole('group', { name: 'Cặp ngôn ngữ' })).not.toBeInTheDocument()
     expect(within(sheet).queryByRole('checkbox')).not.toBeInTheDocument()
   })

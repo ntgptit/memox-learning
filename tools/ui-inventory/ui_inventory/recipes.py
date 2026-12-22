@@ -60,9 +60,9 @@ def counted_states(inv: Inventory, categories: tuple[str, ...] | None = ('data',
 
 
 # The --rpc fixtures whose answers follow the run's state (an empty list in the empty state): scripts/admin-rpc-fixture.mjs adminAnswer,
-# scripts/profile-rpc-fixture.mjs profileAnswer and scripts/curated-rpc-fixture.mjs curatedAnswer (M24 P5a) take the state; classes, teach-exams and
-# support answer the same data in both runs.
-STATEFUL_RPCS = ('admin', 'profile', 'curated', 'stories')
+# scripts/profile-rpc-fixture.mjs profileAnswer, scripts/curated-rpc-fixture.mjs curatedAnswer (M24 P5a), stories and teach-exams take the state;
+# classes and support answer the same data in both runs.
+STATEFUL_RPCS = ('admin', 'profile', 'curated', 'stories', 'teach-exams')
 
 
 def _empty_run_is_empty(flags: str) -> bool:

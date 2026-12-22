@@ -1,7 +1,7 @@
 import { useIntl } from 'react-intl'
 
 import { Button } from '@/components/ui/button'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { Sheet, SheetBody, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Spinner } from '@/components/ui/spinner'
 import { useFormFactor } from '@/shared/hooks/use-form-factor'
 import { useT } from '@/shared/hooks/use-t'
@@ -38,24 +38,28 @@ export function DecideAttemptSheet({ open, onOpenChange, name, note, receivedAt,
           <SheetTitle>{t('class.results.reviewOf', { name })}</SheetTitle>
           <SheetDescription>{t('class.decide.hint')}</SheetDescription>
         </SheetHeader>
-        <dl className="grid grid-cols-3 gap-x-4 gap-y-2 px-4">
-          {facts.map(([term, value]) => (
-            <div key={term} className="col-span-3 grid grid-cols-subgrid">
-              <dt className="type-meta text-muted-foreground">{term}</dt>
-              <dd className="col-span-2 type-body text-foreground">{value}</dd>
-            </div>
-          ))}
-        </dl>
-        <ActionGroup className="px-4 pt-6 pb-5">
-          <Button variant="outline" size="lg" className="max-md:flex-1" disabled={pending !== null} onClick={() => onDecide('personal')}>
-            {pending === 'personal' ? <Spinner data-icon="inline-start" /> : null}
-            {t('class.decide.personal')}
-          </Button>
-          <Button size="lg" className="max-md:flex-1" disabled={pending !== null} onClick={() => onDecide('count')}>
-            {pending === 'count' ? <Spinner data-icon="inline-start" /> : null}
-            {t('class.decide.count')}
-          </Button>
-        </ActionGroup>
+        <SheetBody>
+          <dl className="grid grid-cols-3 gap-x-4 gap-y-2">
+            {facts.map(([term, value]) => (
+              <div key={term} className="col-span-3 grid grid-cols-subgrid">
+                <dt className="type-meta text-muted-foreground">{term}</dt>
+                <dd className="col-span-2 type-body text-foreground">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </SheetBody>
+        <SheetFooter>
+          <ActionGroup className="w-full sm:justify-end">
+            <Button variant="outline" size="lg" className="max-md:flex-1" disabled={pending !== null} onClick={() => onDecide('personal')}>
+              {pending === 'personal' ? <Spinner data-icon="inline-start" /> : null}
+              {t('class.decide.personal')}
+            </Button>
+            <Button size="lg" className="max-md:flex-1" disabled={pending !== null} onClick={() => onDecide('count')}>
+              {pending === 'count' ? <Spinner data-icon="inline-start" /> : null}
+              {t('class.decide.count')}
+            </Button>
+          </ActionGroup>
+        </SheetFooter>
       </SheetContent>
     </Sheet>
   )

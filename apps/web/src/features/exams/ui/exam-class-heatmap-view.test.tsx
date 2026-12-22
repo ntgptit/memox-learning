@@ -2,6 +2,7 @@ import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { ClassExamVersion } from '../data/exam-class-heatmap'
 import { heatmapCells, pickRemediationRefs, summarizeClassHeatmap } from '../domain/class-heatmap'
 
@@ -42,13 +43,14 @@ function makeProps(overrides: Partial<ExamClassHeatmapViewProps> = {}): ExamClas
 describe('ExamClassHeatmapView (SCR-C-TEACH-CLASS-HEATMAP)', () => {
   it('renders heatmap tiles, localized skill labels, and submits 1-click remediation drill', async () => {
     const onAssign = vi.fn(async () => 'rem-1')
-    await renderWithRouter(<ExamClassHeatmapView {...makeProps({ onAssign })} />)
+    const { container } = await renderWithRouter(<ExamClassHeatmapView {...makeProps({ onAssign })} />)
 
-    expect(await screen.findByText('Bản đồ điểm yếu của lớp')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Bản đồ điểm yếu của lớp' })).toBeInTheDocument()
+    assertScreenContracts(container)
     expect(screen.getByText('Trần Bảo')).toBeInTheDocument()
     expect(screen.getByLabelText('TOPIK I Đề 1 (v1) · Câu 1, sai 70%')).toBeInTheDocument()
 
-    const titleInput = screen.getByPlaceholderText('Ví dụ: Ôn tập câu hay sai tuần này')
+    const titleInput = screen.getByPlaceholderText('VD: Ôn câu hay sai')
     fireEvent.change(titleInput, { target: { value: 'Ôn câu 1-2' } })
     fireEvent.click(screen.getByRole('button', { name: 'Giao bộ ôn tập ngay' }))
 
@@ -65,7 +67,7 @@ describe('ExamClassHeatmapView (SCR-C-TEACH-CLASS-HEATMAP)', () => {
       { versionId: 'v-1', ref: 'q1', number: 1, skill: 'reading', attemptCount: 10, wrongCount: 8, blankCount: 0, wrongRate: 0.8 },
       { versionId: 'v-2', ref: 'q1', number: 1, skill: 'reading', attemptCount: 10, wrongCount: 5, blankCount: 0, wrongRate: 0.5 },
     ]
-    await renderWithRouter(
+    const { container } = await renderWithRouter(
       <ExamClassHeatmapView
         {...makeProps({
           cells: heatmapCells(multiVersionQuestions),
@@ -76,6 +78,7 @@ describe('ExamClassHeatmapView (SCR-C-TEACH-CLASS-HEATMAP)', () => {
     )
 
     const v1Cell = await screen.findByLabelText('TOPIK I Đề 1 (v1) · Câu 1, sai 80%')
+    assertScreenContracts(container)
     const v2Cell = screen.getByLabelText('TOPIK I Đề 2 (v2) · Đã ngừng xuất bản · Câu 1, sai 50%')
     expect(v1Cell).toHaveAttribute('aria-pressed', 'true')
     expect(v2Cell).toHaveAttribute('aria-pressed', 'false')
@@ -88,7 +91,7 @@ describe('ExamClassHeatmapView (SCR-C-TEACH-CLASS-HEATMAP)', () => {
 
   it('fails closed and disables assignment when selected version metadata is missing', async () => {
     const onAssign = vi.fn(async () => 'rem-1')
-    await renderWithRouter(
+    const { container } = await renderWithRouter(
       <ExamClassHeatmapView
         {...makeProps({
           versions: [],
@@ -97,7 +100,8 @@ describe('ExamClassHeatmapView (SCR-C-TEACH-CLASS-HEATMAP)', () => {
       />,
     )
 
-    const titleInput = await screen.findByPlaceholderText('Ví dụ: Ôn tập câu hay sai tuần này')
+    const titleInput = await screen.findByPlaceholderText('VD: Ôn câu hay sai')
+    assertScreenContracts(container)
     fireEvent.change(titleInput, { target: { value: 'Ôn câu 1-2' } })
     const assignBtn = screen.getByRole('button', { name: 'Giao bộ ôn tập ngay' })
     expect(assignBtn).toBeDisabled()
@@ -106,7 +110,7 @@ describe('ExamClassHeatmapView (SCR-C-TEACH-CLASS-HEATMAP)', () => {
   })
 
   it('keeps readable version selector visible even when filtered result is empty', async () => {
-    await renderWithRouter(
+    const { container } = await renderWithRouter(
       <ExamClassHeatmapView
         {...makeProps({
           versionId: 'v-2',
@@ -117,6 +121,7 @@ describe('ExamClassHeatmapView (SCR-C-TEACH-CLASS-HEATMAP)', () => {
       />,
     )
     expect(await screen.findByText('Chưa có dữ liệu bài thi của lớp')).toBeInTheDocument()
+    assertScreenContracts(container)
     const trigger = screen.getByRole('combobox', { name: 'Lọc theo đề thi' })
     expect(trigger).toHaveTextContent('TOPIK I Đề 2 (v2)')
     expect(trigger).not.toHaveTextContent('v-2')

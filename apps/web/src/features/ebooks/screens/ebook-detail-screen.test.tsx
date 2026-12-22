@@ -9,6 +9,7 @@ import { resetToasts } from '@/shared/hooks/use-toast'
 import { localSchemaSql } from '../../../../tests/local-schema'
 import { renderWithRouter } from '../../../../tests/router'
 import { SqliteTestDatabase } from '../../../../tests/sqlite-test-database'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { EbookDetailScreen } from './ebook-detail-screen'
 
@@ -269,12 +270,13 @@ describe('EbookDetailScreen (SCR-C-EBOOK-DETAIL)', () => {
     testDb = createDb({ withBook: true, inLibrary: true, downloaded: false })
     testSupabaseClient = null
 
-    await renderWithRouter(<EbookDetailScreen ebookId="eb-1" />, '/ebooks/eb-1')
+    const { container } = await renderWithRouter(<EbookDetailScreen ebookId="eb-1" />, '/ebooks/eb-1')
 
     expect(await screen.findByText('Trong tủ · chưa tải xong')).toBeInTheDocument()
     expect(screen.queryByText('Đã tải ngoại tuyến')).toBeNull()
     expect(screen.getByRole('button', { name: 'Tải về máy' })).toHaveAttribute('data-size', 'default')
     expect(screen.getByRole('button', { name: 'Xóa bản tải về' })).toHaveAttribute('data-size', 'default')
+    assertScreenContracts(container)
   })
 
   it('requires both reading 100% and all practice exercises checked before showing a chapter as done', async () => {

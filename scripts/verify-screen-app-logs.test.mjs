@@ -39,6 +39,24 @@ describe('APP_LOG_ALLOW', () => {
       assert.ok(typeof entry.reason === 'string' && entry.reason.length > 10, String(entry.pattern))
     }
   })
+
+  it('allows cut-backend error-recipe class RPC warnings and admin media-url unreachable warnings only when signed in', () => {
+    const allowed = [
+      '[server-read] reading the display name failed ClassError: class rpc failed: unknown',
+      '[server-read] reading the class failed ClassError: class rpc failed: unknown',
+      '[server-read] reading the class members failed ClassError: class rpc failed: unknown',
+      '[server-read] reading the class assignments failed ClassError: class rpc failed: unknown',
+      '[server-read] reading the assignment results failed ClassError: class rpc failed: unknown',
+      '[server-read] reading my exams failed ClassError: class rpc failed: unknown',
+      '[admin-media-urls] reading the address of a file failed MediaRequestError: The media service could not be reached.',
+    ].map((text) => ({ type: 'warning', text }))
+    assert.deepEqual(appLogFailures(allowed, APP_LOG_ALLOW, { signedIn: true }), [])
+    assert.equal(appLogFailures(allowed, APP_LOG_ALLOW, { signedIn: false }).length, allowed.length)
+    assert.deepEqual(
+      appLogFailures([{ type: 'warning', text: '[admin-media-urls] reading the address of a file failed MediaRequestError: forbidden' }], APP_LOG_ALLOW, { signedIn: true }),
+      ['[admin-media-urls] reading the address of a file failed MediaRequestError: forbidden'],
+    )
+  })
 })
 
 describe('logRunId', () => {

@@ -4,7 +4,7 @@ import { useIntl } from 'react-intl'
 import { Alert, AlertAction, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Field, FieldLabel } from '@/components/ui/field'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { Sheet, SheetBody, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
@@ -75,7 +75,7 @@ export function InviteLinksSheet(props: InviteLinksSheetProps) {
           <SheetTitle>{t('class.invite.title')}</SheetTitle>
           <SheetDescription>{t('class.invite.body')}</SheetDescription>
         </SheetHeader>
-        <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-4 pb-6">
+        <SheetBody className="gap-6">
           <section aria-label={t('class.invite.listLabel')} className="flex flex-col gap-2">
             {status === 'loading' ? (
               <Skeleton className="h-16" />
@@ -125,7 +125,7 @@ export function InviteLinksSheet(props: InviteLinksSheetProps) {
               {t('class.invite.create')}
             </Button>
           </div>
-        </div>
+        </SheetBody>
       </SheetContent>
     </Sheet>
   )

@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { useT } from '@/shared/hooks/use-t'
-import { ActionGroup, FileField } from '@/shared/ui'
+import { ActionGroup, FileField, SectionSurface } from '@/shared/ui'
 
 import type { BlockKind } from '../domain/story-blocks'
 import { MAX_CAPTION_LENGTH } from '../domain/story-editing'
@@ -73,7 +73,7 @@ function BlockHeader({ block, number, last, onRetype, onMove, onRemove }: { bloc
           </SelectGroup>
         </SelectContent>
       </Select>
-      <div className="flex shrink-0 items-center gap-1">
+      <div className="flex shrink-0 items-center gap-2">
         <Button variant="ghost" size="icon-sm" aria-label={t('admin.stories.block.moveUp', { number })} disabled={number === 1} onClick={() => onMove(block.id, -1)}>
           <ArrowUpIcon aria-hidden="true" />
         </Button>
@@ -185,18 +185,22 @@ export function ChapterBlockEditor(props: ChapterBlockEditorProps) {
   return (
     <div className="flex min-w-0 flex-col gap-8">
       {blocks.length === 0 ? (
-        <p className="rounded-3xl border border-dashed border-border bg-surface-raised/60 px-5 py-10 text-center text-pretty type-body text-muted-foreground">{t('admin.stories.block.empty')}</p>
+        <SectionSurface surface="outlined" className="px-5 py-10 text-center">
+          <p className="text-pretty type-body text-muted-foreground">{t('admin.stories.block.empty')}</p>
+        </SectionSurface>
       ) : (
         <ol className="flex min-w-0 flex-col gap-4">
           {blocks.map((block, index) => {
             const number = index + 1
             const problem = problemOf(block.id)
             return (
-              <li key={block.id} className="flex min-w-0 flex-col gap-6 rounded-3xl border border-border bg-surface-raised p-4 shadow-card-rest md:p-5">
-                <BlockHeader block={block} number={number} last={index === blocks.length - 1} onRetype={props.onRetype} onMove={props.onMove} onRemove={props.onRemove} />
-                {block.kind === 'divider' ? <p className="type-meta text-muted-foreground">{t('admin.stories.block.dividerNote')}</p> : null}
-                {block.kind === 'image' ? <ImageBlock block={block} number={number} url={block.assetId === null ? undefined : imageUrls[block.assetId]} image={image} problem={problem} onUpdate={onUpdate} /> : null}
-                {block.kind === 'text' || block.kind === 'heading' || block.kind === 'quote' ? <TextBlock block={block} number={number} problem={problem} props={props} /> : null}
+              <li key={block.id} className="min-w-0">
+                <SectionSurface radius="lg" className="flex min-w-0 flex-col gap-6 p-4 md:p-5">
+                  <BlockHeader block={block} number={number} last={index === blocks.length - 1} onRetype={props.onRetype} onMove={props.onMove} onRemove={props.onRemove} />
+                  {block.kind === 'divider' ? <p className="type-meta text-muted-foreground">{t('admin.stories.block.dividerNote')}</p> : null}
+                  {block.kind === 'image' ? <ImageBlock block={block} number={number} url={block.assetId === null ? undefined : imageUrls[block.assetId]} image={image} problem={problem} onUpdate={onUpdate} /> : null}
+                  {block.kind === 'text' || block.kind === 'heading' || block.kind === 'quote' ? <TextBlock block={block} number={number} problem={problem} props={props} /> : null}
+                </SectionSurface>
               </li>
             )
           })}

@@ -8,7 +8,10 @@ import { SettingsGroupPage } from './settings-group-page'
 
 const auth = vi.hoisted(() => ({ setUserData: vi.fn(async () => Promise.reject(new Error('offline'))) }))
 const toast = vi.hoisted(() => ({ add: vi.fn() }))
-vi.mock('@tanstack/react-router', () => ({ useNavigate: () => vi.fn() }))
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@tanstack/react-router')>()),
+  useNavigate: () => vi.fn(),
+}))
 vi.mock('@/features/auth', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/features/auth')>()),
   useAuth: () => ({ state: { status: 'signedIn', session: { user: { id: 'me', user_metadata: { default_site: 'client' }, app_metadata: { role: 'admin' } } } }, service: auth }),

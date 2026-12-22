@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { useT } from '@/shared/hooks/use-t'
 import { clampPercent } from '@/shared/lib/percent'
+import { cn } from '@/shared/lib/utils'
 import { AppLink, StoryBook, StoryBookCaption } from '@/shared/ui'
 
 import { mergeReadingItems } from '../domain/home-reading-items'
@@ -79,6 +80,10 @@ export function HomeReading({
       </MoreLink>
     )
 
+  const compactGrid = entries.length <= 2
+  const itemClass = compactGrid ? 'min-w-0 md:w-40 md:shrink-0' : 'w-40 shrink-0'
+  const coverClass = compactGrid ? 'aspect-5/7 h-auto w-full md:h-56 md:w-40' : undefined
+
   return (
     <section aria-labelledby={headingId} className="flex h-full min-w-0 flex-col gap-4">
       <HomeSectionHead id={headingId} part={`${part}/${head}`} title={t(titleKey)} more={more} />
@@ -87,7 +92,11 @@ export function HomeReading({
           ref={listRef}
           onScroll={syncScroll}
           data-part={`${part}/cl`}
-          className="-mx-4 -mt-2 flex scrollbar-none gap-6 overflow-x-auto px-4 pt-2 pb-2 md:-mx-1 md:px-1"
+          className={cn(
+            compactGrid
+              ? 'grid grid-cols-2 gap-4 pt-1 pb-2 md:-mx-1 md:flex md:gap-6 md:px-1'
+              : '-mx-4 -mt-2 flex scrollbar-none gap-6 overflow-x-auto px-4 pt-2 pb-2 md:-mx-1 md:px-1',
+          )}
         >
         {entries.map((entry) => {
           if (entry.kind === 'ebook') {
@@ -102,7 +111,7 @@ export function HomeReading({
                 : t('home.reading.ebookChapter', { number: ebook.chapterNumber, total: ebook.chapterCount })
 
             return (
-              <li key={`ebook-${ebook.ebookId}`} className="w-40 shrink-0">
+              <li key={`ebook-${ebook.ebookId}`} className={itemClass}>
                 <AppLink
                   {...(ebook.notStarted
                     ? { to: '/ebooks/$ebookId' as const, params: { ebookId: ebook.ebookId } }
@@ -110,12 +119,14 @@ export function HomeReading({
                   className="flex flex-col rounded-3xl type-meta"
                 >
                   <StoryBook
+                    kind="book"
                     title={ebook.title}
                     titleLang=""
                     level={ebook.level ?? ''}
                     image={ebook.image}
                     illustration={{ seed: ebook.ebookId }}
                     decorative
+                    className={coverClass}
                   />
                   <StoryBookCaption title={ebook.title} progressLabel={progressLabel} progressPercent={ebook.notStarted ? undefined : percent} />
                 </AppLink>
@@ -130,7 +141,7 @@ export function HomeReading({
               ? t('home.reading.finished')
               : t('home.reading.chapter', { number: story.chapterNumber, total: story.chapterCount })
           return (
-            <li key={`story-${story.storyId}`} className="w-40 shrink-0">
+            <li key={`story-${story.storyId}`} className={itemClass}>
               <AppLink
                 {...(story.notStarted
                   ? { to: '/stories/$storyId' as const, params: { storyId: story.storyId } }
@@ -144,6 +155,7 @@ export function HomeReading({
                   image={story.image}
                   illustration={{ key: story.illustrationKey, seed: story.storyId }}
                   decorative
+                  className={coverClass}
                 />
                 <StoryBookCaption
                   title={story.title}
@@ -156,14 +168,17 @@ export function HomeReading({
           )
         })}
         {entries.length < 3 && (hasStories !== hasEbooks) ? (
-          <li className="w-30 shrink-0 md:w-40">
+          <li className={compactGrid ? 'min-w-0 md:w-40 md:shrink-0' : 'w-30 shrink-0 md:w-40'}>
             <AppLink
               to={hasEbooks ? '/ebooks' : '/stories'}
               className="group flex flex-col rounded-3xl type-meta"
             >
               <div
                 aria-hidden="true"
-                className="flex h-42 w-30 items-center justify-center rounded-l-sm rounded-r-2xl border-2 border-dashed border-rail bg-surface-raised/65 transition duration-200 ease-out group-hover:border-ring/40 group-hover:bg-surface-raised group-hover:shadow-card-hover motion-safe:group-hover:-translate-y-1 motion-reduce:transition-none md:h-56 md:w-40"
+                className={cn(
+                  'flex items-center justify-center rounded-l-sm rounded-r-2xl border-2 border-dashed border-rail bg-surface-raised/65 transition duration-200 ease-out group-hover:border-ring/40 group-hover:bg-surface-raised group-hover:shadow-card-hover motion-safe:group-hover:-translate-y-1 motion-reduce:transition-none',
+                  compactGrid ? 'aspect-5/7 w-full md:h-56 md:w-40' : 'h-42 w-30 md:h-56 md:w-40',
+                )}
               >
                 <span className="flex size-11 items-center justify-center rounded-2xl bg-secondary text-link transition-transform duration-200 motion-safe:group-hover:scale-105">
                   <PlusIcon aria-hidden="true" className="size-5" />

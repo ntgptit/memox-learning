@@ -8,6 +8,7 @@ import { clearReadCache } from '@/shared/hooks/use-live-read'
 import { localSchemaSql } from '../../../../tests/local-schema'
 import { renderWithRouter } from '../../../../tests/router'
 import { SqliteTestDatabase } from '../../../../tests/sqlite-test-database'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { EbookShelfScreen } from './ebook-shelf-screen'
 
@@ -141,13 +142,14 @@ describe('EbookShelfScreen (SCR-C-EBOOKS)', () => {
 
   it('renders Continue Reading Hero with page-level h1, h2 book title, and direct chapter resume CTA', async () => {
     testDb = createMockDb({ withBooks: true, withProgress: true })
-    await renderWithRouter(<EbookShelfScreen />, '/ebooks')
+    const { container } = await renderWithRouter(<EbookShelfScreen />, '/ebooks')
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Sách giáo trình' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: 'Sơ cấp 1' })).toBeInTheDocument()
     const resumeLink = screen.getByRole('link', { name: 'Đọc tiếp' })
     expect(resumeLink).toHaveAttribute('href', '/ebooks/eb-1/chapters/ch-1')
     expect(screen.getByRole('link', { name: 'Xem mục lục' })).toHaveAttribute('href', '/ebooks/eb-1')
+    assertScreenContracts(container)
   })
 
   it('loads online-first with local downloaded merge and falls back to local SQLite offline', async () => {

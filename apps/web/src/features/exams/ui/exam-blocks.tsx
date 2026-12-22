@@ -11,12 +11,9 @@ import { MiniSheet, ROW_LIST } from '@/shared/ui'
 
 import { partOf } from './use-part-names'
 
-export const EXAM_PAGE_SHELL = 'flex flex-1 flex-col bg-surface-tint pb-12 md:pb-16'
 export const EXAM_STAGE_COLUMN = 'relative mx-auto w-full max-w-312 md:px-6 md:pt-4'
 export const EXAM_STAGE_BAND = 'dark scheme-stage overflow-x-clip bg-stage bg-stage-exam rounded-b-4xl text-foreground shadow-paper-lift md:rounded-4xl'
 export const EXAM_FLOAT_TRAY = 'relative mx-4 -mt-6 md:mx-10 md:-mt-10'
-export const EXAM_BENTO_CARD = 'rounded-4xl border border-border bg-surface-raised p-5 shadow-card-rest md:p-6'
-export const EXAM_CARD_SURFACE = 'rounded-3xl border border-border bg-surface-raised p-3.5 shadow-card-rest sm:p-5 md:p-8'
 
 export const EXAM_ROW_LINK = 'group/row flex min-h-18 min-w-0 items-center gap-4 rounded-2xl py-3.5'
 
@@ -61,7 +58,7 @@ export function ExamRows({ className, ...props }: ComponentProps<'ul'>) {
 
 export function ExamGroupHeading({ part, id, title, hint, link }: { part?: string; id: string; title: string; hint?: string; link?: ReactNode }) {
   return (
-    <div data-part={part} className="flex items-end justify-between gap-4 pb-4">
+    <div data-part={part} className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 pb-4">
       <div className="flex min-w-0 flex-col gap-1">
         <h2 id={id} data-part={partOf(part, 'h2')} className="type-heading text-foreground">
           {title}
@@ -74,21 +71,6 @@ export function ExamGroupHeading({ part, id, title, hint, link }: { part?: strin
 }
 
 export const GROUP_LINK = 'inline-flex min-h-11 shrink-0 items-center gap-1 type-label text-link hover:underline'
-
-export function ExamPageHeading({ back, title, description, actions, titleOnPhone = true, display = false }: { back?: ReactNode; title: string; description?: string; actions?: ReactNode; titleOnPhone?: boolean; display?: boolean }) {
-  return (
-    <header className="flex flex-col gap-2">
-      {back === undefined ? null : <div className="max-md:hidden">{back}</div>}
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex min-w-0 flex-col gap-2">
-          <h1 data-part="h1" className={cn(display ? 'type-display' : 'type-title', 'text-foreground', !titleOnPhone && 'max-md:sr-only')}>{title}</h1>
-          {description === undefined ? null : <p data-part="lead" className="max-w-2xl type-lead text-muted-foreground">{description}</p>}
-        </div>
-        {actions}
-      </div>
-    </header>
-  )
-}
 
 export const BACK_LINK = 'inline-flex min-h-11 items-center gap-1 type-label text-muted-foreground hover:text-foreground'
 
@@ -114,14 +96,6 @@ export function ExamRowsSkeleton({ rows = 3, label }: { rows?: number; label?: s
           </div>
         </div>
       ))}
-    </div>
-  )
-}
-
-export function ExamFramedRowsSkeleton({ count = 3, label }: { count?: number; label: string }) {
-  return (
-    <div className={EXAM_BENTO_CARD}>
-      <ExamRowsSkeleton rows={count} label={label} />
     </div>
   )
 }

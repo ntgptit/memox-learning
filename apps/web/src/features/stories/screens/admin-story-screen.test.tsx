@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { EditorStory } from '../data/story-editor-rpc'
 
 import { AdminStoryScreen } from './admin-story-screen'
@@ -42,8 +43,9 @@ describe('AdminStoryScreen (SCR-A-STORY)', () => {
   it('shows the story and its chapters, with no condition before publishing (ST-A-STORY-LOADED, -DECKS-NOT-LEARNABLE)', async () => {
     const draftChapter = { status: 'draft' as const, firstPublishedAt: null }
     rpc.getEditorStory.mockResolvedValue({ ...story(), chapters: [chapter(1, draftChapter), chapter(2, draftChapter)] })
-    await render()
+    const { container } = await render()
     expect(await screen.findByRole('heading', { name: 'Vé tàu', level: 1 })).toBeInTheDocument()
+    assertScreenContracts(container)
     expect(screen.queryByText(/Để xuất bản truyện/)).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Chương 2/ })).toHaveAttribute('href', '/admin/stories/s1/chapters/c2')
     expect(screen.getByText('Bật "Truyện học được" ở phần thông tin để gắn bộ thẻ.')).toBeInTheDocument()
@@ -82,6 +84,7 @@ describe('AdminStoryScreen (SCR-A-STORY)', () => {
     await render()
     await userEvent.click(await screen.findByRole('button', { name: 'Thêm chương' }))
     const dialog = screen.getByRole('dialog', { name: 'Chương mới' })
+    assertScreenContracts(dialog)
     await userEvent.click(within(dialog).getByRole('button', { name: 'Thêm chương' }))
     expect(within(dialog).getByLabelText('Tên chương')).toHaveAttribute('aria-invalid', 'true')
     await userEvent.type(within(dialog).getByLabelText('Tên chương'), 'Biển mùa đông')

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { ExamVersionReport } from '../data/exam-report-admin'
 
 import { ExamReportScreen } from './exam-report-screen'
@@ -25,8 +26,9 @@ beforeEach(() => {
 describe('ExamReportScreen (SCR-A-EXAM-REPORT)', () => {
   it('shows the totals of the newest version and the right answers per question, each opening the review there (ST-A-EXAM-REPORT-LOADED, ACT-A-EXAM-REPORT-OPEN)', async () => {
     rpc.readExamReport.mockResolvedValue([version('v2', 2), version('v1', 1, { unpublishedAt: '2026-12-01T00:00:00Z' })])
-    await renderWithRouter(<ExamReportScreen examId="e1" />, '/admin/exams/e1/report')
+    const { container } = await renderWithRouter(<ExamReportScreen examId="e1" />, '/admin/exams/e1/report')
     expect(await screen.findByText('70,3')).toBeInTheDocument()
+    assertScreenContracts(container)
     expect(screen.getByText('95')).toBeInTheDocument()
     const rows = screen.getByRole('heading', { name: 'Tỉ lệ đúng từng câu' }).closest('section')
     expect(rows).not.toBeNull()

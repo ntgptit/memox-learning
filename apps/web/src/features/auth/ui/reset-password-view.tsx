@@ -44,7 +44,7 @@ export function ResetPasswordView({ control, session, pending, errorText, passwo
     <>
       <AuthHeading title={t('auth.reset.title')} description={t('auth.reset.description')} />
       {errorText === null ? null : <AuthNotice>{errorText}</AuthNotice>}
-      <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4.5">
+      <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5">
         <PasswordField control={control} name="password" label={t('auth.reset.password')} hint={t('auth.signUp.passwordHint')} error={passwordError} autoComplete="new-password" part={'authbox/authr/authf/field'} />
         <PasswordField control={control} name="confirmPassword" label={t('auth.reset.confirm')} error={confirmError} autoComplete="new-password" part={'authbox/authr/authf/field-2'} />
         <SubmitButton label={t('auth.reset.submit')} busyLabel={t('auth.reset.submitting')} pending={pending} />

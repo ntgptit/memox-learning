@@ -6,6 +6,7 @@ import { ChartContainer, ChartTooltip, type ChartConfig } from '@/components/ui/
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
+import { sectionSurfaceClassName } from '@/shared/ui'
 
 import type { DashboardDay } from '../data/dashboard-reader'
 
@@ -95,10 +96,11 @@ export function DashboardChart({ days }: { days: readonly DashboardDay[] }) {
   const total = singleKey === null ? null : sliced.reduce((sum, day) => sum + day[singleKey], 0)
 
   return (
-    <figure data-part="chart" className="flex h-full min-w-0 flex-col gap-4 rounded-3xl border border-border bg-surface-raised p-4 shadow-card-rest md:p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <figcaption className="flex min-w-0 flex-col gap-0.5">
-          <span className="text-balance type-item text-foreground">{heading}</span>
+    <figure data-slot="section-surface" data-surface="raised" data-part="chart" className={sectionSurfaceClassName({ className: 'h-full' })}>
+      <div className="flex h-full min-w-0 flex-col gap-4">
+        <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <figcaption className="flex min-w-0 flex-col gap-0.5">
+            <span className="text-balance type-label text-foreground md:type-item">{heading}</span>
           {total === null ? null : (
             <span className="type-meta text-muted-foreground tabular-nums">{t('admin.dash.chartTotal', { count: formatNumber(total) })}</span>
           )}
@@ -152,6 +154,7 @@ export function DashboardChart({ days }: { days: readonly DashboardDay[] }) {
           ))}
         </ul>
       ) : null}
+      </div>
     </figure>
   )
 }

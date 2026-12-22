@@ -3,12 +3,10 @@ import { useId } from 'react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { useT } from '@/shared/hooks/use-t'
 import type { FlashcardFace } from '@/shared/lib/card-typography'
-import { cn } from '@/shared/lib/utils'
-import { ActionGroup, AppLink, StreakIcon } from '@/shared/ui'
+import { ActionGroup, AppLink, SectionSurface, StreakIcon } from '@/shared/ui'
 
 import type { BoxMove } from '../domain/box-moves'
 import { BoxLadder } from './box-ladder'
-import { SESSION_BENTO_CARD, SESSION_SHOWCASE_CARD } from './session-blocks'
 import type { SessionStateLink } from './session-states'
 import { useBoxName } from './use-box-name'
 
@@ -83,7 +81,7 @@ function Attention({ cards, moves }: { cards: readonly AttentionCard[]; moves: r
     return move.from === move.to ? boxName(move.to) : t('study.complete.moved', { from: boxName(move.from), to: boxName(move.to) })
   }
   return (
-    <section aria-labelledby={headingId} data-part="focusmain/attention" className={cn(SESSION_BENTO_CARD, 'flex w-full flex-col gap-3 text-left')}>
+    <SectionSurface as="section" aria-labelledby={headingId} data-part="focusmain/attention" className="flex w-full flex-col gap-3 text-left">
       <div className="flex items-baseline justify-between gap-3">
         <h3 id={headingId} className="text-foreground type-label">
           {t('study.complete.attention')}
@@ -106,7 +104,7 @@ function Attention({ cards, moves }: { cards: readonly AttentionCard[]; moves: r
         ))}
       </ul>
       {cards.length > shown.length ? <p className="text-muted-foreground type-meta">{t('study.complete.attentionMore', { count: cards.length - shown.length })}</p> : null}
-    </section>
+    </SectionSurface>
   )
 }
 
@@ -114,7 +112,7 @@ export function SessionComplete({ title, body, mood, moves = [], attention = [],
   const ladder = moves.length > 0
   return (
     <div className="flex w-full max-w-155 flex-col gap-6">
-      <section aria-labelledby="session-complete-title" className={cn(SESSION_SHOWCASE_CARD, 'flex w-full flex-col items-center gap-7 text-center md:gap-8')}>
+      <SectionSurface as="section" surface="tray" density="flush" aria-labelledby="session-complete-title" className="flex w-full flex-col items-center gap-7 p-6 text-center md:gap-8 md:p-8">
         <div className="flex flex-col items-center gap-2">
           <h2 id="session-complete-title" data-part="focusmain/h1" className="text-foreground type-title">
             {title}
@@ -127,7 +125,7 @@ export function SessionComplete({ title, body, mood, moves = [], attention = [],
           <ActionButton action={primary} primary />
           {secondary === undefined ? null : <ActionButton action={secondary} primary={false} />}
         </ActionGroup>
-      </section>
+      </SectionSurface>
       {attention.length === 0 ? null : <Attention cards={attention} moves={moves} />}
     </div>
   )

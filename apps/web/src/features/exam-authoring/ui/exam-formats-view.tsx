@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useT } from '@/shared/hooks/use-t'
-import { ActionGroup, adminPageVariants } from '@/shared/ui'
+import { ActionGroup, AdminPageHeader, AdminPageShell, SectionSurface, sectionSurfaceClassName } from '@/shared/ui'
 
 import type { ExamCatalogue, ExamFormat, ExamType } from '../domain/exam-catalogue'
 
@@ -85,9 +85,16 @@ function TypeSection({ type, formats, canEdit, onEdit, onAddFormat, onEditFormat
         ) : null}
       </div>
       {formats.length === 0 ? (
-        <p className="rounded-3xl border border-dashed border-border px-5 py-6 text-pretty type-body text-muted-foreground">{t('admin.exams.catalogue.noFormats')}</p>
+        <SectionSurface surface="outlined" className="border-dashed px-5 py-6">
+          <p className="text-pretty type-body text-muted-foreground">{t('admin.exams.catalogue.noFormats')}</p>
+        </SectionSurface>
       ) : (
-        <ul aria-label={type.name} className="flex flex-col divide-y divide-border overflow-hidden rounded-3xl border border-border bg-surface-raised shadow-card-rest">
+        <ul
+          aria-label={type.name}
+          data-slot="section-surface"
+          data-surface="raised"
+          className={sectionSurfaceClassName({ density: 'flush', className: 'flex flex-col divide-y divide-border overflow-hidden' })}
+        >
           {formats.map((format) => (
             <FormatRow key={format.id} format={format} canEdit={canEdit} onEdit={() => onEditFormat(format)} />
           ))}
@@ -100,19 +107,19 @@ function TypeSection({ type, formats, canEdit, onEdit, onAddFormat, onEditFormat
 export function ExamFormatsView({ status, catalogue, canEdit, onRetry, onAddType, onEditType, onAddFormat, onEditFormat, dialog }: ExamFormatsViewProps) {
   const t = useT()
   return (
-    <div className={adminPageVariants({ spacing: 'relaxed' })}>
-      <header data-part="ph" className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-balance type-title text-foreground max-md:sr-only">{t('admin.exams.catalogue.title')}</h1>
-          <p className="max-w-2xl text-pretty type-meta text-muted-foreground">{t(canEdit ? 'admin.exams.catalogue.description' : 'admin.exams.catalogue.readOnly')}</p>
-        </div>
-        {canEdit ? (
-          <Button onClick={onAddType}>
-            <PlusIcon data-icon="inline-start" aria-hidden="true" />
-            {t('admin.exams.catalogue.addType')}
-          </Button>
-        ) : null}
-      </header>
+    <AdminPageShell spacing="relaxed">
+      <AdminPageHeader
+        title={t('admin.exams.catalogue.title')}
+        subtitle={t(canEdit ? 'admin.exams.catalogue.description' : 'admin.exams.catalogue.readOnly')}
+        actions={
+          canEdit ? (
+            <Button onClick={onAddType}>
+              <PlusIcon data-icon="inline-start" aria-hidden="true" />
+              {t('admin.exams.catalogue.addType')}
+            </Button>
+          ) : undefined
+        }
+      />
       {status === 'loading' ? (
         <div role="status" aria-label={t('common.loading')} className="flex flex-col gap-4">
           <Skeleton className="h-8 w-1/3" />
@@ -132,7 +139,9 @@ export function ExamFormatsView({ status, catalogue, canEdit, onRetry, onAddType
           </AlertAction>
         </Alert>
       ) : catalogue.types.length === 0 ? (
-        <p className="rounded-3xl border border-dashed border-border px-5 py-10 text-center type-body text-muted-foreground">{t('admin.exams.catalogue.empty')}</p>
+        <SectionSurface surface="outlined" className="border-dashed px-5 py-10 text-center">
+          <p className="type-body text-muted-foreground">{t('admin.exams.catalogue.empty')}</p>
+        </SectionSurface>
       ) : (
         <div className="flex min-w-0 flex-col gap-12">
           {catalogue.types.map((type) => (
@@ -149,6 +158,6 @@ export function ExamFormatsView({ status, catalogue, canEdit, onRetry, onAddType
         </div>
       )}
       {dialog}
-    </div>
+    </AdminPageShell>
   )
 }

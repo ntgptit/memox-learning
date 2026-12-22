@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { forgotPasswordSchema } from '../domain/auth-forms'
 import { ForgotPasswordView, type ForgotPasswordViewProps } from './forgot-password-view'
@@ -31,7 +32,8 @@ function Harness(props: Partial<Props>) {
 
 describe('ForgotPasswordView (SCR-S-FORGOT)', () => {
   it('ST-S-FORGOT-DEFAULT: the back link above the title, the e-mail, one primary button and the note on what happens after', async () => {
-    await renderWithRouter(<Harness />)
+    const { container } = await renderWithRouter(<Harness />)
+    assertScreenContracts(container)
     const back = screen.getByRole('link', { name: 'Quay lại đăng nhập' })
     expect(back).toHaveAttribute('href', '/login')
     expect(back.compareDocumentPosition(screen.getByRole('heading', { level: 1, name: 'Quên mật khẩu' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()

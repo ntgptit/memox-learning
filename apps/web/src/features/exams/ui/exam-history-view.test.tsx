@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { AttemptRow, ExamFormat } from '../data/exam-catalogue'
 
 import { ExamHistoryView, type ExamHistoryViewProps } from './exam-history-view'
@@ -87,11 +88,13 @@ describe('ExamHistoryView (S30, SCR-C-EXAM-HISTORY)', () => {
   })
 
   it('shows the empty and error states (ST-C-EXAM-HISTORY-EMPTY, -ERROR)', async () => {
-    const { unmount } = await renderWithRouter(<ExamHistoryView {...props({ closed: [], running: [], figures: null })} />)
+    const emptyView = await renderWithRouter(<ExamHistoryView {...props({ closed: [], running: [], figures: null })} />)
     expect(await screen.findByText('Chưa có lượt thi nào')).toBeInTheDocument()
-    unmount()
-    await renderWithRouter(<ExamHistoryView {...props({ status: 'error' })} />)
+    assertScreenContracts(emptyView.container)
+    emptyView.unmount()
+    const errorView = await renderWithRouter(<ExamHistoryView {...props({ status: 'error' })} />)
     expect(await screen.findByText('Không tải được lịch sử thi')).toBeInTheDocument()
+    assertScreenContracts(errorView.container)
   })
 
   it('uses an Obsidian Sapphire stage with KPI tiles, floating filter bar, MiniTrophy rows, and framed loading skeleton', async () => {
@@ -101,8 +104,10 @@ describe('ExamHistoryView (S30, SCR-C-EXAM-HISTORY)', () => {
     expect(container.querySelector('[data-part="band"]')).toHaveClass('dark', 'scheme-stage', 'bg-stage', 'bg-stage-exam')
     expect(container.querySelector('[data-filter-bar]')).toHaveClass('bg-surface-raised', 'shadow-popover-elevated')
     expect(container.querySelector('[data-part="sec/rows"] [data-slot="mini-trophy"]')).not.toBeNull()
+    assertScreenContracts(container)
     unmount()
     const loading = await renderWithRouter(<ExamHistoryView {...props({ status: 'loading' })} />)
     expect(loading.container.querySelector('.bg-surface-raised [data-slot="skeleton"]')).not.toBeNull()
+    assertScreenContracts(loading.container)
   })
 })

@@ -12,13 +12,12 @@ import { isKoreanLanguage } from '@/shared/lib/hangul-input'
 import type { KeyboardMode } from '@/shared/lib/keyboard-mode'
 import { ANSWER_ANIMATION_CLASS, answerHaptic, type AnswerResult } from '@/shared/lib/answer-feedback'
 import { cn } from '@/shared/lib/utils'
-import { ActionGroup, HangulKeyboard, HangulKeyboardToggle, SrsMaturityBadge, type SrsMaturityIndex } from '@/shared/ui'
+import { ActionGroup, HangulKeyboard, HangulKeyboardToggle, sectionSurfaceClassName, SrsMaturityBadge, type SrsMaturityIndex } from '@/shared/ui'
 
 import type { FillResolution, FillTextSegment } from '../domain/fill-answer'
 import type { SessionCard } from '../domain/session-card'
 import { FillFeedbackDock } from './fill-feedback-dock'
 import { GameCard, GameCardMeaning } from './game-card'
-import { SESSION_BENTO_CARD } from './session-blocks'
 
 export interface FillGameProps {
   card: SessionCard
@@ -207,8 +206,18 @@ export function FillGame({ card, deckName, position, label, check, wrongParts, o
         </div>
       ) : null}
       {fieldShown ? (
-        <form ref={formRef} onSubmit={submit} className={cn('flex w-full max-w-155 flex-col items-center', docked ? 'flex-1 gap-3' : cn(SESSION_BENTO_CARD, 'gap-5'))}>
-          <div className={cn('w-full', docked && 'rounded-3xl border border-border bg-surface-raised p-2.5 shadow-card-rest')}>
+        <form
+          ref={formRef}
+          data-slot={docked ? undefined : 'section-surface'}
+          data-surface={docked ? undefined : 'raised'}
+          onSubmit={submit}
+          className={cn('flex w-full max-w-155 flex-col items-center', docked ? 'flex-1 gap-3' : sectionSurfaceClassName({ className: 'gap-5 p-5 md:p-6' }))}
+        >
+          <div
+            data-slot={docked ? 'section-surface' : undefined}
+            data-surface={docked ? 'raised' : undefined}
+            className={cn('w-full', docked && sectionSurfaceClassName({ density: 'compact', radius: 'lg' }))}
+          >
             <Field data-part="focusmain/field" data-answer={result ?? undefined} className={cn('w-full', result !== null && ANSWER_ANIMATION_CLASS[result])}>
               <FieldLabel data-part="focusmain/field/fl" htmlFor={inputId} className={cn(docked && 'sr-only')}>
                 {label}

@@ -103,7 +103,7 @@ function CommentBubble({
             <div className="flex min-w-0 items-start gap-1">
               <div className="relative min-w-0 w-fit max-w-full rounded-2xl bg-muted px-3.5 py-2.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p data-free-name="" className="type-item text-foreground">
+                  <p data-free-name="" className="min-w-0 truncate type-item text-foreground">
                     {name}
                   </p>
                   {comment.status === 'auto_hidden' ? <Badge variant="outline">{t('story.comments.underReview')}</Badge> : null}

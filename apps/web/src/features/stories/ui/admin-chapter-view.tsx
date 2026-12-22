@@ -12,7 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
 import { useT } from '@/shared/hooks/use-t'
-import { adminPageVariants, ActionGroup, AppLink } from '@/shared/ui'
+import { ActionGroup, AdminPageShell, AppLink, SectionSurface } from '@/shared/ui'
 
 import type { EditorChapter } from '../data/story-editor-rpc'
 import type { ChapterEditMode } from '../domain/chapter-text'
@@ -49,13 +49,13 @@ export interface AdminChapterViewProps {
 function Frame({ storyId, children }: { storyId: string; children: ReactNode }) {
   const t = useT()
   return (
-    <div className={adminPageVariants({ measure: 'wide', kind: 'detail', density: 'compact' })}>
+    <AdminPageShell measure="wide" kind="detail" density="compact">
       <AppLink to="/admin/stories/$storyId" params={{ storyId }} className={buttonVariants({ variant: 'ghost', size: 'sm', className: 'self-start' })}>
         <ArrowLeftIcon data-icon="inline-start" aria-hidden="true" />
         {t('admin.stories.chapter.backToStory')}
       </AppLink>
       {children}
-    </div>
+    </AdminPageShell>
   )
 }
 
@@ -90,7 +90,7 @@ function ChapterModeSwitch({ value, blocksLocked, onChange }: NonNullable<AdminC
     <ToggleGroup
       aria-label={t('admin.stories.chapter.wholeText.mode')}
       value={[value]}
-      className="flex-wrap"
+      className="grid w-full grid-cols-2 sm:w-fit"
       onValueChange={(next: string[]) => {
         if (next[0] === 'text' || next[0] === 'blocks') onChange(next[0])
       }}
@@ -194,11 +194,15 @@ export function AdminChapterView(props: AdminChapterViewProps) {
       ))}
       {wide ? (
         <div className="grid min-w-0 grid-cols-12 items-start gap-6">
-          <div className="col-span-7 min-w-0">{writeColumn}</div>
-          <aside aria-label={t('admin.stories.chapter.preview')} className="sticky top-16 col-span-5 flex max-h-admin-workbench min-w-0 flex-col gap-3 overflow-y-auto rounded-3xl border border-border bg-surface-raised p-5 shadow-card-rest">
+          <div className="@container col-span-7 min-w-0">{writeColumn}</div>
+          <SectionSurface
+            as="aside"
+            aria-label={t('admin.stories.chapter.preview')}
+            className="sticky top-16 @container col-span-5 flex max-h-admin-workbench min-w-0 flex-col gap-3 overflow-y-auto p-5"
+          >
             <h2 className="border-b border-border pb-2.5 type-label text-foreground">{t('admin.stories.chapter.preview')}</h2>
             <div className="min-w-0 pl-10">{props.preview}</div>
-          </aside>
+          </SectionSurface>
         </div>
       ) : (
         <Tabs defaultValue="write" className="min-w-0 gap-6">
@@ -206,11 +210,11 @@ export function AdminChapterView(props: AdminChapterViewProps) {
             <TabsTrigger value="write">{t('admin.stories.chapter.write')}</TabsTrigger>
             <TabsTrigger value="preview">{t('admin.stories.chapter.preview')}</TabsTrigger>
           </TabsList>
-          <TabsContent value="write" className="min-w-0">
+          <TabsContent value="write" className="@container min-w-0">
             {writeColumn}
           </TabsContent>
-          <TabsContent value="preview" className="min-w-0">
-            <div className="max-w-180 rounded-3xl border border-border bg-surface-raised p-4 shadow-card-rest md:p-6">{props.preview}</div>
+          <TabsContent value="preview" className="@container min-w-0">
+            <SectionSurface className="max-w-180 p-4 md:p-6">{props.preview}</SectionSurface>
           </TabsContent>
         </Tabs>
       )}

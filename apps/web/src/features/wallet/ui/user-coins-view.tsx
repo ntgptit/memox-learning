@@ -13,7 +13,7 @@ import type { ServerRead } from '@/infrastructure/supabase/use-server-read'
 
 import type { AdminCoinTransaction, AdminWallet } from '../data/coin-admin'
 import type { CoinDirection } from '../domain/coin-adjustment'
-import { ActionGroup } from '@/shared/ui'
+import { ActionGroup, SectionSurface, sectionSurfaceClassName } from '@/shared/ui'
 
 export interface UserCoinsViewProps {
   wallet: ServerRead<AdminWallet>
@@ -82,7 +82,12 @@ function Ledger({ state, onLoadMore, onRetry }: { state: PagedListState<AdminCoi
   if (state.rows.length === 0) return <p className="type-body text-muted-foreground">{t('admin.coins.historyEmpty')}</p>
   return (
     <div className="flex min-w-0 flex-col items-start gap-3">
-      <ul aria-label={t('admin.coins.history')} className="flex w-full min-w-0 flex-col divide-y divide-border overflow-hidden rounded-3xl border border-border bg-surface-raised shadow-card-rest">
+      <ul
+        aria-label={t('admin.coins.history')}
+        data-slot="section-surface"
+        data-surface="raised"
+        className={sectionSurfaceClassName({ density: 'flush', className: 'flex w-full min-w-0 flex-col divide-y divide-border overflow-hidden' })}
+      >
         {state.rows.map((row) => (
           <LedgerRow key={row.id} row={row} />
         ))}
@@ -108,7 +113,7 @@ export function UserCoinsView({ wallet, transactions, canAdjustCoins, canGrantPr
       {wallet.status === 'error' ? <LoadFailed onRetry={onRetry} /> : null}
       {wallet.status === 'ready' ? (
         <>
-          <div className="flex flex-col items-start gap-4 rounded-3xl border border-border bg-surface-raised p-4 shadow-card-rest md:p-5">
+          <SectionSurface className="flex flex-col items-start gap-4">
             <dl className="flex min-w-0 flex-wrap items-end gap-x-8 gap-y-3">
               <div className="flex min-w-0 flex-col gap-0.5">
                 <dt className="type-meta text-muted-foreground">{t('admin.coins.balance')}</dt>
@@ -151,7 +156,7 @@ export function UserCoinsView({ wallet, transactions, canAdjustCoins, canGrantPr
                 ) : null}
               </ActionGroup>
             ) : null}
-          </div>
+          </SectionSurface>
           <div className="flex min-w-0 flex-col gap-3">
             <h3 className="type-item text-foreground">{t('admin.coins.history')}</h3>
             <Ledger state={transactions} onLoadMore={onLoadMore} onRetry={onRetry} />

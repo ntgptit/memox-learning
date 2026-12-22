@@ -5,14 +5,15 @@ import { buttonVariants } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useT } from '@/shared/hooks/use-t'
+import { glueLastWord } from '@/shared/lib/glue-last-word'
 import { clampPercent } from '@/shared/lib/percent'
 import { cn } from '@/shared/lib/utils'
-import { ActionGroup, AppLink, ObjectCompact } from '@/shared/ui'
+import { ActionGroup, AppLink, ObjectCompact, SectionSurface, StagePageShell } from '@/shared/ui'
 
 import type { EbookSummary } from '../domain/ebook-models'
 
 import { EbookBookCover } from './ebook-shelf-card'
-import { EBOOK_STAGE_PILL, EbookStage } from './ebook-stage'
+import { EBOOK_STAGE_PILL } from './ebook-stage'
 
 export function EbookContinueHero({ book, coverUrl, header }: { book: EbookSummary; coverUrl?: string; header?: ReactNode }) {
   const t = useT()
@@ -21,9 +22,11 @@ export function EbookContinueHero({ book, coverUrl, header }: { book: EbookSumma
   const hasResumeChapter = book.lastChapterId !== null
   const isDownloaded = book.inLibrary && book.downloadedOnDevice
   const chapterMeta = t('ebooks.shelf.chapterCount', { count: book.chapterCount })
+  const displayTitle = glueLastWord(book.title.replace(/ · /g, '\u00A0· '))
 
   return (
-    <EbookStage part="band" labelledBy="ebooks-hero-title">
+    <section aria-labelledby="ebooks-hero-title">
+      <h1 className="sr-only type-title">{t('ebooks.title')}</h1>
       {header}
       <div
         data-part="band/shero"
@@ -70,9 +73,10 @@ export function EbookContinueHero({ book, coverUrl, header }: { book: EbookSumma
                 data-part="band/shero/h1"
                 id="ebooks-hero-title"
                 data-free-name=""
+                aria-label={book.title}
                 className="mt-2 break-keep type-display text-foreground"
               >
-                {book.title}
+                {displayTitle}
               </h2>
               <p data-part="band/shero/lead" className="mt-2 text-muted-foreground type-lead">
                 {isDownloaded ? `${chapterMeta} · ${t('ebooks.shelf.inLibrary')}` : chapterMeta}
@@ -98,13 +102,13 @@ export function EbookContinueHero({ book, coverUrl, header }: { book: EbookSumma
               </p>
             </>
           ) : null}
-          <ActionGroup data-part="band/shero/cl" className="mt-4 md:mt-6">
+          <ActionGroup data-part="band/shero/cl" className="mt-4 w-full min-w-0 gap-3 md:mt-6 md:w-auto">
             {hasResumeChapter && book.lastChapterId !== null ? (
               <AppLink
                 data-part="band/shero/cl/btn"
                 to="/ebooks/$ebookId/chapters/$chapterId"
                 params={{ ebookId: book.id, chapterId: book.lastChapterId }}
-                className={buttonVariants({ size: 'lg' })}
+                className={buttonVariants({ size: 'lg', className: 'grow md:grow-0' })}
               >
                 {t('ebooks.detail.resumeReading')}
                 <ChevronRightIcon data-icon="inline-end" aria-hidden="true" />
@@ -114,7 +118,7 @@ export function EbookContinueHero({ book, coverUrl, header }: { book: EbookSumma
                 data-part="band/shero/cl/btn"
                 to="/ebooks/$ebookId"
                 params={{ ebookId: book.id }}
-                className={buttonVariants({ size: 'lg' })}
+                className={buttonVariants({ size: 'lg', className: 'grow md:grow-0' })}
               >
                 {t('ebooks.shelf.openBook')}
                 <ChevronRightIcon data-icon="inline-end" aria-hidden="true" />
@@ -125,7 +129,7 @@ export function EbookContinueHero({ book, coverUrl, header }: { book: EbookSumma
                 data-part="band/shero/cl/btn-2"
                 to="/ebooks/$ebookId"
                 params={{ ebookId: book.id }}
-                className={buttonVariants({ variant: 'outline', size: 'default', className: 'max-md:hidden' })}
+                className={buttonVariants({ variant: 'outline', size: 'lg', className: 'max-md:hidden' })}
               >
                 {t('ebooks.shelf.viewContents')}
               </AppLink>
@@ -133,7 +137,7 @@ export function EbookContinueHero({ book, coverUrl, header }: { book: EbookSumma
           </ActionGroup>
         </div>
       </div>
-    </EbookStage>
+    </section>
   )
 }
 
@@ -141,56 +145,65 @@ export function EbookCatalogueStage({
   totalCount,
   libraryCount,
   header,
+  showPills = true,
 }: {
   totalCount: number
   libraryCount: number
   header?: ReactNode
+  showPills?: boolean
 }) {
   const t = useT()
   return (
-    <EbookStage part="band" labelledBy="ebooks-catalogue-title">
+    <section aria-labelledby="ebooks-catalogue-title">
       {header}
       <div className={cn('flex flex-col gap-4 px-4 pb-6 md:px-10 md:pt-8 md:pb-10', header === undefined ? 'pt-5' : 'pt-3')}>
         <h1 id="ebooks-catalogue-title" className="type-display text-foreground max-md:sr-only">
           {t('ebooks.title')}
         </h1>
         <p className="max-w-2xl text-muted-foreground type-lead">{t('ebooks.shelf.subtitle')}</p>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className={EBOOK_STAGE_PILL}>{t('ebooks.shelf.totalCount', { count: totalCount })}</span>
-          <span className={EBOOK_STAGE_PILL}>{t('ebooks.shelf.filterLibrary', { count: libraryCount })}</span>
-        </div>
+        {showPills ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={EBOOK_STAGE_PILL}>{t('ebooks.shelf.totalCount', { count: totalCount })}</span>
+            <span className={EBOOK_STAGE_PILL}>{t('ebooks.shelf.filterLibrary', { count: libraryCount })}</span>
+          </div>
+        ) : null}
       </div>
-    </EbookStage>
+    </section>
   )
 }
 
-export function EbookShelfSkeleton() {
+export function EbookShelfSkeleton({ header }: { header?: ReactNode }) {
   const t = useT()
   return (
-    <div data-launch-state="loading" role="status" aria-busy="true" aria-label={t('common.loading')} className="relative isolate flex flex-1 flex-col bg-surface-tint">
-      <EbookStage>
-        <div className="flex flex-col gap-5 px-4 pt-5 pb-6 md:flex-row md:items-center md:gap-10 md:px-10 md:pt-8 md:pb-10 lg:gap-12">
-          <Skeleton className="hidden h-84 w-60 shrink-0 md:block" />
-          <div className="flex min-w-0 flex-1 flex-col gap-4">
-            <Skeleton className="h-7 w-28" />
-            <Skeleton className="h-9 w-3/4 md:h-12" />
-            <Skeleton className="h-5 w-48" />
-            <Skeleton className="h-12 w-44" />
+    <StagePageShell
+      launchState="loading"
+      ariaBusy
+      band={
+        <div>
+          {header}
+          <div className={cn('flex flex-col gap-5 px-4 pb-6 md:flex-row md:items-center md:gap-10 md:px-10 md:pt-8 md:pb-10 lg:gap-12', header === undefined ? 'pt-5' : 'pt-3')}>
+            <Skeleton className="hidden h-84 w-60 shrink-0 md:block" />
+            <div className="flex min-w-0 flex-1 flex-col gap-4">
+              <Skeleton className="h-7 w-28" />
+              <Skeleton className="h-9 w-3/4 md:h-12" />
+              <Skeleton className="h-5 w-48" />
+              <Skeleton className="h-12 w-44" />
+            </div>
           </div>
         </div>
-      </EbookStage>
-      <div className="mx-auto flex w-full max-w-312 flex-col gap-8 px-4 pt-8 pb-12 md:px-6 md:pt-14 md:pb-16">
-        <div className="rounded-4xl border border-border bg-surface-raised p-5 shadow-card-rest md:p-6">
-          <ul aria-hidden="true" className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 md:gap-x-6 lg:grid-cols-5">
-            {[0, 1, 2, 3, 4].map((index) => (
-              <li key={index} className="flex flex-col gap-3">
-                <Skeleton className="aspect-5/7" />
-                <Skeleton className="h-4 w-3/4" />
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </div>
+      }
+      bodyClassName="gap-8 pt-8 md:pt-12"
+    >
+      <SectionSurface role="status" aria-busy="true" aria-label={t('common.loading')} className="rounded-4xl p-5 md:p-6">
+        <ul aria-hidden="true" className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 md:gap-x-6 lg:grid-cols-5">
+          {[0, 1, 2, 3, 4].map((index) => (
+            <li key={index} className="flex flex-col gap-3">
+              <Skeleton className="aspect-5/7" />
+              <Skeleton className="h-4 w-3/4" />
+            </li>
+          ))}
+        </ul>
+      </SectionSurface>
+    </StagePageShell>
   )
 }

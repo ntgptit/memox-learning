@@ -3,7 +3,7 @@ import { extendTailwindMerge } from 'tailwind-merge'
 
 const TYPE_ROLES = [
   'display', 'title', 'heading', 'item', 'body', 'lead', 'meta', 'label', 'button', 'nav', 'stat', 'input', 'tab', 'logo',
-  'card-word-hero', 'card-word-session', 'card-word-small', 'card-meaning', 'object-word', 'object-word-lg', 'object-word-hero', 'object-title', 'object-code',
+  'card-word-hero', 'card-word-session', 'card-word-small', 'card-meaning', 'object-word', 'object-word-lg', 'object-word-hero', 'object-title', 'object-code', 'book-meta',
   'cover-word',
   'score',
   'key',

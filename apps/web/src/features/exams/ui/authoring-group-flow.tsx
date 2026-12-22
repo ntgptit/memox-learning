@@ -100,7 +100,7 @@ function StepFields({ flow, space }: Pick<GroupFlowDialogProps, 'flow' | 'space'
         <RadioGroup aria-label={t('admin.exams.flow.field.options')} value={draft.correct === null ? '' : String(draft.correct)} onValueChange={(value: string) => flow.setQuestion(index, { correct: Number(value) })} disabled={busy} className="gap-3">
           {draft.options.map((option, at) => (
             <div key={at} className="flex items-start gap-4">
-              <span className="flex h-13 shrink-0 items-center">
+              <span className="flex h-11 shrink-0 items-center">
                 <RadioGroupItem value={String(at + 1)} aria-label={t('admin.exams.flow.field.correct', { number: at + 1 })} />
               </span>
               <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -139,7 +139,12 @@ function StepPreview({ flow, skill, mediaUrls }: Pick<GroupFlowDialogProps, 'flo
         </label>
       </div>
       {flow.step.kind === 'question' ? (
-        <ToggleGroup aria-label={t('admin.exams.flow.preview.scope')} value={[flow.scope]} onValueChange={(value: string[]) => value[0] !== undefined && flow.setScope(value[0] as PreviewScope)}>
+        <ToggleGroup
+          aria-label={t('admin.exams.flow.preview.scope')}
+          value={[flow.scope]}
+          onValueChange={(value: string[]) => value[0] !== undefined && flow.setScope(value[0] as PreviewScope)}
+          className="grid w-full grid-cols-2 sm:w-fit"
+        >
           <ToggleGroupItem value="one">{t('admin.exams.flow.preview.one')}</ToggleGroupItem>
           <ToggleGroupItem value="upto">{t('admin.exams.flow.preview.upto')}</ToggleGroupItem>
         </ToggleGroup>
@@ -188,15 +193,15 @@ export function GroupFlowDialog({ flow, skill, space, mediaUrls, onExit }: Group
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>
-            <ToggleGroup aria-label={t('admin.exams.flow.mode')} value={[mode]} onValueChange={(value: string[]) => value[0] !== undefined && setMode(value[0] as 'edit' | 'preview')} className="lg:hidden">
+            <ToggleGroup aria-label={t('admin.exams.flow.mode')} value={[mode]} onValueChange={(value: string[]) => value[0] !== undefined && setMode(value[0] as 'edit' | 'preview')} className="grid w-full grid-cols-2 lg:hidden">
               <ToggleGroupItem value="edit">{t('admin.exams.flow.modeEdit')}</ToggleGroupItem>
               <ToggleGroupItem value="preview">{t('admin.exams.flow.modePreview')}</ToggleGroupItem>
             </ToggleGroup>
             <div className="flex min-w-0 flex-col gap-8 lg:flex-row lg:items-start">
-              <div className={mode === 'edit' ? 'min-w-0 lg:flex-1' : 'min-w-0 max-lg:hidden lg:flex-1'}>
+              <div className={mode === 'edit' ? '@container min-w-0 lg:flex-1' : '@container min-w-0 max-lg:hidden lg:flex-1'}>
                 <StepFields flow={flow} space={space} />
               </div>
-              <div className={mode === 'preview' ? 'min-w-0 lg:flex-1 lg:border-l lg:pl-8' : 'min-w-0 max-lg:hidden lg:flex-1 lg:border-l lg:pl-8'}>
+              <div className={mode === 'preview' ? '@container min-w-0 lg:flex-1 lg:border-l lg:pl-8' : '@container min-w-0 max-lg:hidden lg:flex-1 lg:border-l lg:pl-8'}>
                 <StepPreview flow={flow} skill={skill} mediaUrls={mediaUrls} />
               </div>
             </div>

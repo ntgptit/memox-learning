@@ -52,12 +52,14 @@ describe('searchDecks (S22, SCR-C-SEARCH)', () => {
   it('finds visible decks matching the query without accents and respects deck scope', () => {
     const found = searchDecks('mon an', decks, languages)
     expect(found).toEqual({
-      decks: [{ id: 'food', name: 'Món ăn Hàn Quốc', pairLabel: 'KO → VI', cardCount: 0, illustrationKey: null }],
+      decks: [{ id: 'food', name: 'Món ăn Hàn Quốc', pairLabel: 'KO → VI', cardCount: 0, isFolder: true, illustrationKey: null }],
       moreDecks: false,
     })
     expect(searchDecks('an', decks, languages).decks.map((item) => item.id)).toEqual(['food'])
     expect(searchDecks('seoul', decks, languages, ['food', 'soups'])).toEqual({ decks: [], moreDecks: false })
-    expect(searchDecks('seoul', decks, languages).decks.map((item) => item.id)).toEqual(['trip'])
+    expect(searchDecks('seoul', decks, languages).decks).toEqual([
+      { id: 'trip', name: 'Seoul trip', pairLabel: 'KO → VI', cardCount: 0, isFolder: false, illustrationKey: null },
+    ])
   })
 
   it('matches letter boundaries after digits like catalogue search (AB in Bài 3ABC)', () => {
@@ -80,5 +82,17 @@ describe('searchDecks (S22, SCR-C-SEARCH)', () => {
     const result = searchDecks('topik', many, languages)
     expect(result.decks).toHaveLength(DECK_SEARCH_LIMIT)
     expect(result.moreDecks).toBe(true)
+  })
+
+  it('keeps hidden-only parents as folders and treats legacy mixed parents with own cards as decks', () => {
+    const mixed = [
+      { id: 'hidden-parent', parentId: null, isHidden: false, firstName: 'Bộ ẩn con', secondName: '', firstLanguageId: 1, secondLanguageId: 2 },
+      { id: 'hidden-child', parentId: 'hidden-parent', isHidden: true, firstName: 'Con ẩn', secondName: '', firstLanguageId: 1, secondLanguageId: 2 },
+      { id: 'legacy-parent', parentId: null, isHidden: false, firstName: 'Bộ hỗn hợp', secondName: '', firstLanguageId: 1, secondLanguageId: 2 },
+      { id: 'legacy-child', parentId: 'legacy-parent', isHidden: false, firstName: 'Con hỗn hợp', secondName: '', firstLanguageId: 1, secondLanguageId: 2 },
+    ]
+    const withCards = new Set(['hidden-child', 'legacy-parent', 'legacy-child'])
+    expect(searchDecks('an con', mixed, languages, undefined, withCards).decks[0]?.isFolder).toBe(true)
+    expect(searchDecks('hon hop', mixed, languages, undefined, withCards).decks[0]?.isFolder).toBe(false)
   })
 })

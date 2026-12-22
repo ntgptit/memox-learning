@@ -2,6 +2,7 @@ import { fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import { CardFontButton, SpeechRateButton } from './session-tools'
 
 describe('the tools of a session bar (BR §2.5)', () => {
@@ -31,6 +32,7 @@ describe('the tools of a session bar (BR §2.5)', () => {
     renderWithIntl(<CardFontButton languages={['ko', 'vi', 'ko']} modifierOf={() => 0} onChange={vi.fn()} disabled={false} />)
     fireEvent.click(screen.getByRole('button', { name: 'Cỡ chữ thẻ' }))
     const sheet = await screen.findByRole('dialog', { name: 'Cỡ chữ thẻ' })
+    assertScreenContracts(sheet)
     expect(within(sheet).getAllByText(/^Cỡ chữ Tiếng (Hàn|Việt)$/)).toHaveLength(2)
     expect(within(sheet).getByRole('button', { name: 'Đóng' })).toBeInTheDocument()
   })
@@ -57,6 +59,7 @@ describe('the tools of a session bar (BR §2.5)', () => {
       renderWithIntl(<CardFontButton languages={['ko', 'vi']} modifierOf={() => 0} onChange={vi.fn()} disabled={false} />)
       fireEvent.click(screen.getByRole('button', { name: 'Cỡ chữ thẻ' }))
       const popover = await screen.findByRole('dialog', { name: 'Cỡ chữ thẻ' })
+      assertScreenContracts(popover)
       expect(within(popover).getAllByText(/^Cỡ chữ Tiếng (Hàn|Việt)$/)).toHaveLength(2)
       expect(within(popover).queryByRole('button', { name: 'Đóng' })).not.toBeInTheDocument()
     })

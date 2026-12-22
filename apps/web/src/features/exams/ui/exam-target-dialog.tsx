@@ -1,14 +1,24 @@
 import { useCallback, useId, useRef, useState, type ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Spinner } from '@/components/ui/spinner'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useT } from '@/shared/hooks/use-t'
-import { ConfirmDialog } from '@/shared/ui'
+import {
+  ActionGroup,
+  ConfirmDialog,
+  ResponsiveOverlay,
+  ResponsiveOverlayBody,
+  ResponsiveOverlayClose,
+  ResponsiveOverlayContent,
+  ResponsiveOverlayDescription,
+  ResponsiveOverlayFooter,
+  ResponsiveOverlayHeader,
+  ResponsiveOverlayTitle,
+} from '@/shared/ui'
 
 import type { ExamFormat } from '../data/exam-catalogue'
 import type { ExamTargetInput } from '../data/exam-mistake-store'
@@ -101,12 +111,12 @@ function TargetForm({
 
   return (
     <>
-      <DialogHeader>
-        <DialogTitle>{t('exam.target.title')}</DialogTitle>
-        <DialogDescription>{t('exam.target.description', { format: format.name })}</DialogDescription>
-      </DialogHeader>
+      <ResponsiveOverlayHeader>
+        <ResponsiveOverlayTitle>{t('exam.target.title')}</ResponsiveOverlayTitle>
+        <ResponsiveOverlayDescription>{t('exam.target.description', { format: format.name })}</ResponsiveOverlayDescription>
+      </ResponsiveOverlayHeader>
 
-      <div className="flex flex-col gap-4">
+      <ResponsiveOverlayBody contentClassName="flex flex-col gap-4">
         {formatField}
         <Field>
           <FieldLabel>{t('exam.target.levelLabel')}</FieldLabel>
@@ -117,6 +127,7 @@ function TargetForm({
               if (first !== undefined) setTargetLevel(Number(first))
             }}
             aria-label={t('exam.target.levelLabel')}
+            className="flex-wrap"
           >
             {levels.map((level) => (
               <ToggleGroupItem key={level} value={String(level)}>
@@ -142,6 +153,7 @@ function TargetForm({
               if (first !== undefined) setDailyMinutes(Number(first))
             }}
             aria-label={t('exam.target.dailyLabel')}
+            className="flex-wrap"
           >
             {DAILY_MINUTE_OPTIONS.map((minutes) => (
               <ToggleGroupItem key={minutes} value={String(minutes)}>
@@ -164,20 +176,22 @@ function TargetForm({
             disabled={pending}
           />
         </Field>
-      </div>
+      </ResponsiveOverlayBody>
 
-      <DialogFooter>
-        {initial !== null && onClear !== undefined ? (
-          <Button variant="ghost" disabled={pending} onClick={() => setConfirmClear(true)} className="sm:mr-auto">
-            {t('exam.target.clear')}
+      <ResponsiveOverlayFooter>
+        <ActionGroup className="w-full sm:justify-end">
+          {initial !== null && onClear !== undefined ? (
+            <Button variant="ghost" disabled={pending} onClick={() => setConfirmClear(true)} className="sm:mr-auto">
+              {t('exam.target.clear')}
+            </Button>
+          ) : null}
+          <ResponsiveOverlayClose render={<Button variant="outline" disabled={pending} />}>{t('common.cancel')}</ResponsiveOverlayClose>
+          <Button onClick={() => void handleSave()} disabled={pending || scoreInvalid || levelInvalid}>
+            {pending ? <Spinner data-icon="inline-start" /> : null}
+            {t('exam.target.save')}
           </Button>
-        ) : null}
-        <DialogClose render={<Button variant="outline" disabled={pending} />}>{t('common.cancel')}</DialogClose>
-        <Button onClick={() => void handleSave()} disabled={pending || scoreInvalid || levelInvalid}>
-          {pending ? <Spinner data-icon="inline-start" /> : null}
-          {t('exam.target.save')}
-        </Button>
-      </DialogFooter>
+        </ActionGroup>
+      </ResponsiveOverlayFooter>
 
       <ConfirmDialog
         open={confirmClear}
@@ -255,10 +269,10 @@ function TargetDialogBody({ format, formats, targets, scaleLevels = NO_SCALE_LEV
 export function ExamTargetDialog({ open, onOpenChange, format, formats, targets, scaleLevels, onSave, onClear }: ExamTargetDialogProps) {
   const t = useT()
   return (
-    <Dialog open={open && format !== null} onOpenChange={onOpenChange}>
-      <DialogContent closeLabel={t('common.close')}>
+    <ResponsiveOverlay open={open && format !== null} onOpenChange={onOpenChange}>
+      <ResponsiveOverlayContent closeLabel={t('common.close')}>
         {format === null ? null : <TargetDialogBody key={format.id} format={format} formats={formats} targets={targets} scaleLevels={scaleLevels} onSave={onSave} onClear={onClear} onDone={() => onOpenChange(false)} />}
-      </DialogContent>
-    </Dialog>
+      </ResponsiveOverlayContent>
+    </ResponsiveOverlay>
   )
 }

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import type { CuratedPreviewModel } from '../screens/curated-model'
 
@@ -42,15 +43,17 @@ describe('CuratedPreviewView (S21, SCR-C-CURATED-PREVIEW)', () => {
     expect(status).toHaveClass('sr-only', 'type-meta')
     expect(container.querySelectorAll('.bg-surface-raised [data-slot="skeleton"]').length).toBeGreaterThan(0)
     expect(screen.getByRole('link', { name: 'Bộ thẻ mẫu' })).toHaveAttribute('href', '/curated')
+    assertScreenContracts(container)
   })
 
   it('says the deck needs a connection and retries (ST-C-CURATED-PREVIEW-ERROR, -OFFLINE)', async () => {
     const onRetry = vi.fn()
-    await preview({ status: 'error', model: null, offline: true, onRetry })
+    const { container } = await preview({ status: 'error', model: null, offline: true, onRetry })
     expect(screen.getByText('Cần có kết nối mạng. Kiểm tra mạng rồi thử lại.')).toBeInTheDocument()
     expect(screen.getByRole('alert').parentElement).toHaveClass('bg-surface-raised')
     await userEvent.click(screen.getByRole('button', { name: 'Thử lại' }))
     expect(onRetry).toHaveBeenCalled()
+    assertScreenContracts(container)
   })
 
   it('says a withdrawn deck is gone, with a way back (ST-C-CURATED-PREVIEW-NOT-FOUND)', async () => {
@@ -58,6 +61,7 @@ describe('CuratedPreviewView (S21, SCR-C-CURATED-PREVIEW)', () => {
     expect(screen.getByText('Không tìm thấy bộ thẻ này')).toBeInTheDocument()
     expect(container.querySelector('.bg-surface-raised [data-slot="empty"]')).not.toBeNull()
     expect(screen.getAllByRole('link', { name: 'Bộ thẻ mẫu' }).every((link) => link.getAttribute('href') === '/curated')).toBe(true)
+    assertScreenContracts(container)
   })
 
   it('draws the stage hero, floating command tray, and bento preview card list (ST-C-CURATED-PREVIEW-LOADED)', async () => {
@@ -74,6 +78,7 @@ describe('CuratedPreviewView (S21, SCR-C-CURATED-PREVIEW)', () => {
     expect(screen.getByText('Phiên bản 2')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Thẻ (2/40)' })).toBeInTheDocument()
     expect(screen.getByText('hộ chiếu')).toBeInTheDocument()
+    assertScreenContracts(container)
   })
 
   it('copies the deck (ACT-C-CURATED-PREVIEW-ADD), locked while it runs (ST-C-CURATED-PREVIEW-SUBMITTING)', async () => {

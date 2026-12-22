@@ -71,7 +71,7 @@ function Uploads({ id, label, accept, files, batch, empty }: { id: string; label
       ) : (
         <ul className="flex min-w-0 flex-col gap-2">
           {files.map((file, index) => (
-            <li key={file.id} className="flex min-w-0 items-center gap-3 rounded-2xl border border-border bg-surface-raised py-1 pr-1 pl-4">
+            <li key={file.id} className="flex min-w-0 items-center gap-3 rounded-2xl border border-border bg-surface-tint py-1 pr-1 pl-4">
               <span className="min-w-0 flex-1 truncate type-body text-foreground">{file.name}</span>
               <Button variant="ghost" size="icon-sm" aria-label={t('admin.exams.newFlow.audio.remove', { name: file.name })} onClick={() => batch.onRemove(index)}>
                 <XIcon aria-hidden="true" />
@@ -173,7 +173,7 @@ function AudioPart({ audio, space }: { audio: NonNullable<MediaMatchDialogProps[
     <div className="flex min-w-0 flex-col gap-8">
       <FieldSet className="min-w-0 gap-3">
         <FieldLegend>{t('admin.exams.media.mode')}</FieldLegend>
-        <ToggleGroup aria-label={t('admin.exams.media.mode')} value={[audio.mode]} onValueChange={(value: string[]) => value[0] !== undefined && audio.onModeChange(value[0] as AudioMode)} className="flex-wrap">
+        <ToggleGroup aria-label={t('admin.exams.media.mode')} value={[audio.mode]} onValueChange={(value: string[]) => value[0] !== undefined && audio.onModeChange(value[0] as AudioMode)} className="grid w-full grid-cols-1 sm:w-fit sm:grid-flow-col sm:auto-cols-fr">
           {MODES.map((mode) => (
             <ToggleGroupItem key={mode.value} value={mode.value}>
               {t(mode.label)}
@@ -262,7 +262,7 @@ export function MediaMatchDialog({ skill, space, images, audio, pending, replace
               <ImagesPart images={images} />
             ) : (
               <Tabs defaultValue="audio" className="min-w-0 gap-6">
-                <TabsList aria-label={t('admin.exams.media.title')} className="max-w-full flex-wrap">
+                <TabsList aria-label={t('admin.exams.media.title')} className="grid w-full grid-cols-2 sm:w-fit sm:min-w-72">
                   <TabsTrigger value="audio">{t('admin.exams.media.tabAudio')}</TabsTrigger>
                   <TabsTrigger value="images">{t('admin.exams.media.tabImages')}</TabsTrigger>
                 </TabsList>

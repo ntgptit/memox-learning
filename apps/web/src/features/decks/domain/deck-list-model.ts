@@ -1,4 +1,4 @@
-import { deckDisplayName, deckLearnedPercent, deckListRows, decksOfPair, languagePairLabel, pairKey, visibleRootDecksOfPair, type DeckWithSummary, type LanguagePairRef } from '@/features/catalogue'
+import { deckDisplayName, deckLearnedPercent, deckListRows, decksOfPair, folderDeckIds, languagePairLabel, pairKey, visibleRootDecksOfPair, type DeckWithSummary, type LanguagePairRef } from '@/features/catalogue'
 import type { DeckSort } from '@/features/preferences'
 
 import { deckStudyAction, type DeckStudyActionKind } from './deck-study-action'
@@ -31,6 +31,7 @@ export interface DeckNode {
   action: DeckStudyActionKind | null
   learned: boolean
   hasOwnCards: boolean
+  isFolder?: boolean
   author: string | null
   note: string | null
   createdAt: string
@@ -109,7 +110,11 @@ function deckInProgressPercent(summary: Pick<DeckWithSummary['summary'], 'learne
   return total <= 0 ? 0 : Math.min(100, Math.round((touched * 100) / total))
 }
 
-function toNode(deck: DeckWithSummary, rootPair: LanguagePairRef, source: DeckListSource, children: DeckNode[]): DeckNode {
+export function isFolderNode(deck: Pick<DeckNode, 'hasOwnCards' | 'children' | 'isFolder'>): boolean {
+  return deck.isFolder ?? (!deck.hasOwnCards && deck.children.length > 0)
+}
+
+function toNode(deck: DeckWithSummary, rootPair: LanguagePairRef, source: DeckListSource, children: DeckNode[], isFolder: boolean): DeckNode {
   const { summary } = deck
   const hasOpenSession = source.openSessionIds.has(deck.id)
   return {
@@ -132,6 +137,7 @@ function toNode(deck: DeckWithSummary, rootPair: LanguagePairRef, source: DeckLi
     action: deckStudyAction(summary, hasOpenSession),
     learned: deckMatchesFilter(summary, 'learned'),
     hasOwnCards: source.deckIdsWithCards.has(deck.id),
+    isFolder,
     author: deck.author,
     note: deck.note,
     createdAt: deck.createdAt,
@@ -148,13 +154,14 @@ export function buildDeckListModel(source: DeckListSource, view: DeckListView): 
     sort: view.sort,
     studyRank: (deck) => deckStudyRank(deck.summary, source.openSessionIds.has(deck.id)),
   })
+  const folderIds = folderDeckIds(source.decks, source.deckIdsWithCards)
   const roots: DeckNode[] = []
   const stack: { depth: number; children: DeckNode[]; pair: LanguagePairRef }[] = []
   for (const row of rows) {
     while (stack.length > 0 && stack[stack.length - 1]!.depth >= row.depth) stack.pop()
     const rootPair = row.depth === 0 ? row.deck : stack[0]!.pair
     const children: DeckNode[] = []
-    const node = toNode(row.deck, rootPair, source, children)
+    const node = toNode(row.deck, rootPair, source, children, folderIds.has(row.deck.id))
     if (row.depth === 0) roots.push(node)
     else stack[stack.length - 1]!.children.push(node)
     stack.push({ depth: row.depth, children, pair: rootPair })

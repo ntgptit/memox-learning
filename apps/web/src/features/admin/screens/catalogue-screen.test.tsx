@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { Catalogue } from '../domain/catalogue'
 import type { CatalogueState } from '../hooks/use-catalogue'
 
@@ -61,7 +62,8 @@ async function openRowAction(name: string, action: string) {
 
 describe('CatalogueScreen (SCR-A-CATALOGUE)', () => {
   it('shows the languages tab with state and usage (ST-A-CATALOGUE-LOADED)', () => {
-    renderWithIntl(<CatalogueScreen tab="languages" onTabChange={onTabChange} />)
+    const { container } = renderWithIntl(<CatalogueScreen tab="languages" onTabChange={onTabChange} />)
+    assertScreenContracts(container)
     expect(screen.getByRole('tab', { name: 'Ngôn ngữ', selected: true })).toBeInTheDocument()
     expect(screen.getAllByText('Tiếng Ả Rập').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Ngừng dùng').length).toBeGreaterThan(0)
@@ -79,6 +81,7 @@ describe('CatalogueScreen (SCR-A-CATALOGUE)', () => {
     renderWithIntl(<CatalogueScreen tab="parts-of-speech" onTabChange={onTabChange} />)
     await user.click(screen.getByRole('button', { name: 'Thêm từ loại' }))
     const dialog = await screen.findByRole('dialog')
+    assertScreenContracts(dialog)
     await user.type(within(dialog).getByRole('textbox', { name: 'Mã' }), 'particle')
     await user.type(within(dialog).getByRole('textbox', { name: 'Viết tắt' }), 'part.')
     await user.type(within(dialog).getByRole('textbox', { name: 'Nhãn tiếng Việt' }), 'Trợ từ')
@@ -116,6 +119,7 @@ describe('CatalogueScreen (SCR-A-CATALOGUE)', () => {
     renderWithIntl(<CatalogueScreen tab="languages" onTabChange={onTabChange} />)
     const user = await openRowAction('Tiếng Ả Rập', 'Chọn giống')
     const dialog = await screen.findByRole('dialog', { name: 'Giống của Tiếng Ả Rập' })
+    assertScreenContracts(dialog)
     expect(within(dialog).getByRole('checkbox', { name: /Giống cái/ })).toHaveAttribute('aria-disabled', 'true')
     expect(within(dialog).getByText('3 mặt thẻ đang dùng')).toBeInTheDocument()
     await user.click(within(dialog).getByRole('checkbox', { name: /Giống đực/ }))
@@ -128,6 +132,7 @@ describe('CatalogueScreen (SCR-A-CATALOGUE)', () => {
     renderWithIntl(<CatalogueScreen tab="languages" onTabChange={onTabChange} />)
     const user = await openRowAction('Tiếng Đức', 'Sửa')
     const dialog = await screen.findByRole('dialog', { name: 'Sửa ngôn ngữ' })
+    assertScreenContracts(dialog)
     await user.click(within(dialog).getByRole('switch', { name: 'Đang dùng' }))
     await user.click(within(dialog).getByRole('button', { name: 'Lưu' }))
     await waitFor(() => expect(rpc.saveLanguage).toHaveBeenCalledWith(client, expect.objectContaining({ id: 1000, code: 'de', isActive: true, locale: 'de-DE' })))
@@ -159,6 +164,7 @@ describe('CatalogueScreen (SCR-A-CATALOGUE)', () => {
     expect(screen.queryByText(/chỉ ngừng dùng/)).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Thêm loại tệp' }))
     const dialog = await screen.findByRole('dialog')
+    assertScreenContracts(dialog)
     await user.type(within(dialog).getByRole('textbox', { name: 'Loại MIME' }), 'image/svg+xml')
     await user.type(within(dialog).getByRole('textbox', { name: 'Đuôi tệp' }), 'png')
     await user.click(within(dialog).getByRole('combobox', { name: 'Định dạng kiểm nội dung' }))
@@ -200,6 +206,7 @@ describe('CatalogueScreen (SCR-A-CATALOGUE)', () => {
     await user.click(screen.getAllByRole('button', { name: 'Thao tác với audio/ogg' })[0] as HTMLElement)
     await user.click(await screen.findByRole('menuitem', { name: 'Xoá' }))
     const confirm = await screen.findByRole('alertdialog')
+    assertScreenContracts(confirm)
     expect(rpc.deleteMediaRule).not.toHaveBeenCalled()
     await user.click(within(confirm).getByRole('button', { name: 'Xoá' }))
     await waitFor(() => expect(rpc.deleteMediaRule).toHaveBeenCalledWith(client, 'audio/ogg'))

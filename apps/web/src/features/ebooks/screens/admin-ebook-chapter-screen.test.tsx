@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { resetToasts, useToasts } from '@/shared/hooks/use-toast'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import { computeCandidateHash } from '../domain/candidate-hash'
 import type { AdminChapterStudioData } from '../domain/ebook-admin-models'
 
@@ -199,8 +200,9 @@ describe('AdminEbookChapterScreen', () => {
   })
 
   it('blocks save and publish when Vietnamese diacritics leak into source JSON', async () => {
-    renderWithRouter(<AdminEbookChapterScreen ebookId="eb-1" chapterId="ch-1" />)
+    const { container } = await renderWithRouter(<AdminEbookChapterScreen ebookId="eb-1" chapterId="ch-1" />)
     await screen.findByText('제1과 소개')
+    assertScreenContracts(container)
 
     const sourceArea = screen.getAllByRole('textbox')[0]!
     const leakyDoc = structuredClone(PURE_DOC)

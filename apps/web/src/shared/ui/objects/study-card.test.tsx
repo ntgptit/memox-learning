@@ -55,6 +55,78 @@ describe('StudyCard', () => {
     expect(container.querySelector('[data-slot="study-card-face"]')).toHaveClass('px-6', 'pt-6', 'pb-5', 'rounded-5xl')
   })
 
+  it('supports compact 1:1 mobile slot sizing with top violet rule, centered crisp word and no micro-text (size compact)', () => {
+    const { container } = renderWithIntl(
+      <StudyCard size="compact">
+        <StudyCardHeader>
+          <StudyCardDeck>Món ăn Hàn Quốc</StudyCardDeck>
+        </StudyCardHeader>
+        <StudyCardWord lang="ko">국수</StudyCardWord>
+        <StudyCardReading>guk-su</StudyCardReading>
+        <StudyCardFooter>Bạn còn nhớ nghĩa không?</StudyCardFooter>
+      </StudyCard>,
+    )
+    const card = container.querySelector('[data-slot="study-card"]')!
+    expect(card).toHaveAttribute('data-size', 'compact')
+    expect(card).toHaveClass('scheme-paper', 'pt-1', 'pr-3', 'pb-4', 'pl-3')
+    expect(card.firstElementChild).toHaveClass('h-20', 'w-28')
+    expect(container.querySelector('[data-slot="study-card-face"]')).toHaveClass('rounded-2xl', 'px-3', 'pt-4', 'pb-2')
+    expect(container.querySelector('[data-slot="study-card-rule"]')).toHaveClass('top-3', 'bg-primary/70')
+    expect(screen.getByText('국수')).toHaveClass('type-object-word', 'text-center', 'my-auto')
+    expect(container.querySelector('[data-slot="study-card-header"]')).toBeNull()
+    expect(container.querySelector('[data-slot="study-card-reading"]')).toBeNull()
+    expect(container.querySelector('[data-slot="study-card-footer"]')).toBeNull()
+  })
+
+  it('draws the edge-to-edge violet rule inside StudyCardHeader flow and omits it when StudyCardHeader is absent so headerless cards never cut words', () => {
+    const withHeader = renderWithIntl(
+      <StudyCard size="hero">
+        <StudyCardHeader>
+          <StudyCardDeck>Món ăn</StudyCardDeck>
+        </StudyCardHeader>
+        <StudyCardWord lang="ko">국수</StudyCardWord>
+      </StudyCard>,
+    )
+    const rule = withHeader.container.querySelector('[data-slot="study-card-rule"]')
+    expect(rule).not.toBeNull()
+    expect(rule).not.toHaveClass('absolute')
+    expect(rule).toHaveClass('h-0.5', 'bg-primary/70', '-mx-5.5')
+    const backs = withHeader.container.querySelectorAll('[data-slot="study-card-back"]')
+    expect(backs[0]).toHaveClass('bg-object-stack-back', '-rotate-5')
+    expect(backs[1]).toHaveClass('bg-object-stack-front', 'rotate-3')
+    withHeader.unmount()
+
+    const headerless = renderWithIntl(
+      <StudyCard size="session">
+        <StudyCardWord lang="de">Donaudampfschifffahrtsgesellschaft</StudyCardWord>
+        <StudyCardReading>Tàu hơi nước sông Danube</StudyCardReading>
+      </StudyCard>,
+    )
+    expect(headerless.container.querySelector('[data-slot="study-card-rule"]')).toBeNull()
+    expect(screen.getByText('Donaudampfschifffahrtsgesellschaft')).toHaveClass('first:mt-auto')
+  })
+
+  it('supports shorter 1:1 laptop hero sizing while preserving header, word, reading and footer (size laptop)', () => {
+    const { container } = renderWithIntl(
+      <StudyCard size="laptop">
+        <StudyCardHeader>
+          <StudyCardDeck>Món ăn</StudyCardDeck>
+        </StudyCardHeader>
+        <StudyCardWord lang="ko">국수</StudyCardWord>
+        <StudyCardReading>guk-su</StudyCardReading>
+        <StudyCardFooter>Nhớ nghĩa không?</StudyCardFooter>
+      </StudyCard>,
+    )
+    const card = container.querySelector('[data-slot="study-card"]')!
+    expect(card).toHaveAttribute('data-size', 'laptop')
+    expect(card).toHaveClass('pt-2', 'pr-4', 'pb-6', 'pl-4')
+    expect(card.firstElementChild).toHaveClass('h-56', 'w-80')
+    expect(container.querySelector('[data-slot="study-card-face"]')).toHaveClass('rounded-4xl', 'px-5', 'pt-5', 'pb-4')
+    expect(container.querySelector('[data-slot="study-card-header"]')).toHaveClass('h-11')
+    expect(screen.getByText('guk-su')).toHaveClass('type-meta')
+    expect(screen.getByText('Nhớ nghĩa không?')).toHaveClass('type-meta')
+  })
+
   it('is lower on a phone in a game that has options or a field under it (size game, 24.2d), and as tall as the session card on a desktop', () => {
     const { container } = renderWithIntl(
       <StudyCard size="game">

@@ -41,7 +41,7 @@ export function ClassNameDialog({ open, onOpenChange, mode, name, onNameChange, 
           {error === null ? null : <FieldError>{error}</FieldError>}
           {error === null && create ? <FieldDescription>{t('class.teach.createHint')}</FieldDescription> : null}
         </Field>
-        <IllustrationPicker value={illustration.value} onValueChange={illustration.onChange} disabled={pending} {...(illustration.seed === undefined ? {} : { seed: illustration.seed })} />
+        <IllustrationPicker className="**:max-w-full" value={illustration.value} onValueChange={illustration.onChange} disabled={pending} {...(illustration.seed === undefined ? {} : { seed: illustration.seed })} />
       </FieldGroup>
     </FormSheet>
   )

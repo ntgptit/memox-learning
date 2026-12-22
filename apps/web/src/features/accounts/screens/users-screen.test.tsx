@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { clearRemoteReadCache } from '@/shared/hooks/remote-read-cache'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { AdminUserRow } from '../data/user-admin'
 import { InviteError } from '../data/user-invite'
 
@@ -40,7 +41,7 @@ beforeEach(() => {
 describe('UsersScreen (SCR-A-USERS)', () => {
   it('lists the accounts with their state, roles and last sign-in, each opening its page (ST-A-USERS-LOADED, ACT-A-USERS-OPEN)', async () => {
     rpc.listUsersPage.mockResolvedValue({ rows: [row('lan', { roles: ['editor'] }), row('minh', { status: 'deactivated', lastSignInAt: null, displayName: null }), row('root', { isSuperAdmin: true })], total: 3 })
-    await renderWithRouter(<UsersScreen />, '/admin/users')
+    const { container } = await renderWithRouter(<UsersScreen />, '/admin/users')
     const table = await screen.findByRole('table', { name: 'Người dùng' })
     expect(within(table).getByRole('link', { name: 'Người lan' })).toHaveAttribute('href', '/admin/users/lan')
     expect(within(table).getByText('Biên tập viên')).toBeInTheDocument()
@@ -49,6 +50,7 @@ describe('UsersScreen (SCR-A-USERS)', () => {
     expect(within(table).getByText('Super admin')).toBeInTheDocument()
     expect(within(screen.getByRole('list', { name: 'Người dùng' })).getAllByRole('link')).toHaveLength(3)
     expect(screen.getByText('1–3 / 3 tài khoản')).toBeInTheDocument()
+    assertScreenContracts(container)
   })
 
   it('pages through with the true total and sends the search on Enter (ST-A-USERS-MORE, ACT-A-USERS-MORE, ACT-A-USERS-SEARCH)', async () => {

@@ -32,7 +32,7 @@ export function AdminStoryLanguages({ value, textLanguageId, languages, max, bus
     <FieldSet data-invalid={missing || undefined} data-disabled={busy || undefined} className="min-w-0">
       <FieldLegend variant="label">{t('admin.stories.field.translationLanguages')}</FieldLegend>
       {value.length > 0 ? (
-        <ul aria-label={t('admin.stories.field.translationLanguages')} className="flex flex-col divide-y divide-border overflow-hidden rounded-3xl border border-border bg-card">
+        <ul aria-label={t('admin.stories.field.translationLanguages')} className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface-tint">
           {value.map((id, index) => (
             <li key={id} className="flex min-w-0 items-center gap-3 py-2 pr-2 pl-4 md:pl-5">
               <span data-free-name="" className="min-w-0 flex-1 text-pretty type-body text-foreground">

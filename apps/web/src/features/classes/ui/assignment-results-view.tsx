@@ -13,7 +13,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useT } from '@/shared/hooks/use-t'
 import { glueLastWord } from '@/shared/lib/glue-last-word'
 import { cn } from '@/shared/lib/utils'
-import { AppLink, ConfirmDialog } from '@/shared/ui'
+import { AppLink, ConfirmDialog, SectionSurface, StagePageShell } from '@/shared/ui'
 
 import type { AssignmentMode, GradingPolicy } from '../data/assignment-rpc'
 import { assignmentInsightsOf, parseScoreText, type AssignmentInsights } from '../domain/assignment-insights'
@@ -21,7 +21,6 @@ import type { DueOf } from '../domain/my-classes-page'
 
 import { AssignmentInsightsPanel } from './assignment-insights-panel'
 import { ClassMenu, type ClassMenuEntry } from './class-menu'
-import { ClassStage } from './class-stage'
 import { useDueWords } from './use-due-words'
 
 export type ResultFilter = 'all' | 'pending' | 'done' | 'not_started'
@@ -61,7 +60,6 @@ export interface AssignmentResultsViewProps {
   sheets: ReactNode
 }
 
-const PAGE_SHELL = 'relative isolate flex flex-1 flex-col bg-surface-tint pb-12 md:pb-16'
 const nth = (base: string, index: number) => (index === 0 ? base : `${base}-${index + 1}`)
 const upperFirst = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1)
 const lowerFirst = (text: string) => text.charAt(0).toLocaleLowerCase() + text.slice(1)
@@ -170,71 +168,76 @@ export function AssignmentResultsView(props: AssignmentResultsViewProps) {
   ]
   if (status !== 'ready') {
     return (
-      <div className={PAGE_SHELL}>
-        <div className="mx-auto flex w-full max-w-312 flex-col gap-6 px-4 pt-6 md:px-6">
-          {back}
-          {status === 'loading' ? (
-            <div role="status" aria-label={t('common.loading')} className="flex flex-col gap-4 rounded-4xl border border-border bg-surface-raised p-6 shadow-card-rest">
-              <Skeleton className="h-16" />
-              <Skeleton className="h-44" />
-              <Skeleton className="h-18" />
-            </div>
-          ) : status === 'notFound' ? (
-            <div className="rounded-4xl border border-border bg-surface-raised p-6 shadow-card-rest">
-              <Empty>
-                <EmptyHeader>
-                  <EmptyTitle>{t('class.results.notFoundTitle')}</EmptyTitle>
-                  <EmptyDescription>{t('class.results.notFoundBody')}</EmptyDescription>
-                </EmptyHeader>
-                <EmptyContent>
-                  <AppLink to="/teach/classes" className={buttonVariants({ variant: 'outline' })}>
-                    {t('class.teach.title')}
-                  </AppLink>
-                </EmptyContent>
-              </Empty>
-            </div>
-          ) : (
-            <Alert variant={status === 'offline' ? 'default' : 'destructive'}>
-              {status === 'offline' ? <WifiOffIcon aria-hidden="true" /> : null}
-              <AlertTitle>{t(status === 'offline' ? 'class.myClasses.offlineTitle' : 'class.results.errorTitle')}</AlertTitle>
-              <AlertDescription>{t(status === 'offline' ? 'class.myClasses.offlineBody' : 'class.teach.errorBody')}</AlertDescription>
-              <AlertAction>
-                <Button variant="outline" size="sm" onClick={onRetry}>
-                  <RotateCcwIcon data-icon="inline-start" aria-hidden="true" />
-                  {t('common.retry')}
-                </Button>
-              </AlertAction>
-            </Alert>
-          )}
-        </div>
-      </div>
+      <StagePageShell
+        tone="class"
+        band={<div className="flex flex-col gap-3 px-4 pt-4 pb-6 md:px-10 md:pt-7 md:pb-8">{back}</div>}
+        bodyClassName="gap-6 pt-6 md:pt-8"
+      >
+        {status === 'loading' ? (
+          <SectionSurface role="status" aria-label={t('common.loading')} className="flex flex-col gap-4 p-6">
+            <Skeleton className="h-16" />
+            <Skeleton className="h-44" />
+            <Skeleton className="h-18" />
+          </SectionSurface>
+        ) : status === 'notFound' ? (
+          <SectionSurface density="flush">
+            <Empty>
+              <EmptyHeader>
+                <EmptyTitle>{t('class.results.notFoundTitle')}</EmptyTitle>
+                <EmptyDescription>{t('class.results.notFoundBody')}</EmptyDescription>
+              </EmptyHeader>
+              <EmptyContent>
+                <AppLink to="/teach/classes" className={buttonVariants({ variant: 'outline' })}>
+                  {t('class.teach.title')}
+                </AppLink>
+              </EmptyContent>
+            </Empty>
+          </SectionSurface>
+        ) : (
+          <Alert variant={status === 'offline' ? 'default' : 'destructive'}>
+            {status === 'offline' ? <WifiOffIcon aria-hidden="true" /> : null}
+            <AlertTitle>{t(status === 'offline' ? 'class.myClasses.offlineTitle' : 'class.results.errorTitle')}</AlertTitle>
+            <AlertDescription>{t(status === 'offline' ? 'class.myClasses.offlineBody' : 'class.teach.errorBody')}</AlertDescription>
+            <AlertAction>
+              <Button variant="outline" size="sm" onClick={onRetry}>
+                <RotateCcwIcon data-icon="inline-start" aria-hidden="true" />
+                {t('common.retry')}
+              </Button>
+            </AlertAction>
+          </Alert>
+        )}
+      </StagePageShell>
     )
   }
   return (
-    <div className={PAGE_SHELL}>
-      <ClassStage part="band" labelledBy="assignment-results-title" glow="class" tray={<AssignmentInsightsPanel stats={stats} insights={insights} />}>
-        <div className="flex flex-col gap-3 md:gap-4">
-          {back}
-          <header data-part="ph" className="flex items-start justify-between gap-4">
-            <div className="flex min-w-0 flex-1 flex-col gap-2">
-              <h1 id="assignment-results-title" data-part="ph/h1" data-free-name="" aria-label={title} className="max-w-3xl text-balance type-title text-foreground">
-                {glueLastWord(title)}
-              </h1>
-              <p data-part="ph/lead" className="type-lead text-muted-foreground">
-                {t(mode === 'mock' ? 'class.assign.mock' : 'class.assign.practice')}. {words.chip(due)}. {upperFirst(t(POLICY_LINE[policy]))}.
-              </p>
-            </div>
-            {entries.length === 0 ? null : <ClassMenu part="ph/more" label={t('class.results.menu')} entries={entries} />}
-          </header>
-        </div>
-      </ClassStage>
-      <div className="mx-auto flex w-full max-w-312 flex-col gap-6 px-4 pt-6 md:px-6 md:pt-8">
+    <>
+      <StagePageShell
+        tone="class"
+        band={
+          <div className="flex flex-col gap-3 px-4 pt-4 pb-6 md:gap-4 md:px-10 md:pt-7 md:pb-10">
+            {back}
+            <header data-part="ph" className="flex items-start justify-between gap-4">
+              <div className="flex min-w-0 flex-1 flex-col gap-2">
+                <h1 id="assignment-results-title" data-part="ph/h1" data-free-name="" aria-label={title} className="max-w-3xl text-balance type-title text-foreground">
+                  {glueLastWord(title)}
+                </h1>
+                <p data-part="ph/lead" className="type-lead text-muted-foreground">
+                  {t(mode === 'mock' ? 'class.assign.mock' : 'class.assign.practice')}. {words.chip(due)}. {upperFirst(t(POLICY_LINE[policy]))}.
+                </p>
+              </div>
+              {entries.length === 0 ? null : <ClassMenu part="ph/more" label={t('class.results.menu')} entries={entries} />}
+            </header>
+          </div>
+        }
+        bodyClassName="gap-6 pt-6 md:pt-8"
+      >
+        <AssignmentInsightsPanel stats={stats} insights={insights} />
         {revoked ? (
           <Alert>
             <AlertTitle>{t('class.results.revokedNote')}</AlertTitle>
           </Alert>
         ) : null}
-        <section aria-label={t('class.results.listLabel')} className="flex flex-col gap-4 rounded-4xl border border-border bg-surface-raised p-5 shadow-card-rest md:p-6">
+        <SectionSurface as="section" aria-label={t('class.results.listLabel')} className="flex flex-col gap-4 p-5 md:p-6">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div data-filter-bar="">
               <ToggleGroup data-part="filter" aria-label={t('class.results.filter')} value={[filter]} onValueChange={(value: string[]) => pickFilter(filters, value, onFilterChange)} className="flex-wrap">
@@ -274,10 +277,10 @@ export function AssignmentResultsView(props: AssignmentResultsViewProps) {
               </ul>
             </div>
           )}
-        </section>
-      </div>
+        </SectionSurface>
+      </StagePageShell>
       <ConfirmDialog open={revoke.open} onOpenChange={revoke.onOpenChange} title={t('class.results.revokeTitle')} description={t('class.results.revokeBody')} confirmLabel={t('class.results.revoke')} cancelLabel={t('common.cancel')} onConfirm={revoke.onConfirm} destructive pending={revoke.pending} />
       {sheets}
-    </div>
+    </>
   )
 }

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { AppSetting } from '../data/settings-admin'
 import type { SettingsState } from '../hooks/use-settings'
 
@@ -33,7 +34,8 @@ beforeEach(() => {
 
 describe('SettingsScreen (SCR-A-SETTINGS)', () => {
   it('groups the settings the app reads apart from the internal ones (ST-A-SETTINGS-LOADED)', () => {
-    renderWithIntl(<SettingsScreen />)
+    const { container } = renderWithIntl(<SettingsScreen />)
+    assertScreenContracts(container)
     const app = screen.getByRole('region', { name: 'Ứng dụng đọc được' })
     expect(within(app).getByRole('switch', { name: 'support.chat_enabled' })).toBeChecked()
     expect(within(app).getByRole('textbox', { name: 'study.new_cards_per_day' })).toHaveValue('20')
@@ -103,6 +105,7 @@ describe('SettingsScreen (SCR-A-SETTINGS)', () => {
     renderWithIntl(<SettingsScreen />)
     await user.click(screen.getByRole('button', { name: 'Sửa mô tả study.new_cards_per_day' }))
     const dialog = await screen.findByRole('dialog')
+    assertScreenContracts(dialog)
     await user.clear(within(dialog).getByRole('textbox', { name: 'Mô tả' }))
     await user.type(within(dialog).getByRole('textbox', { name: 'Mô tả' }), 'Thẻ mới mỗi ngày')
     await user.clear(within(dialog).getByRole('textbox', { name: 'Giá trị mặc định' }))

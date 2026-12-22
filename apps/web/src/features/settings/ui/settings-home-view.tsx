@@ -21,11 +21,22 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group'
 import type { MessageId } from '@/l10n/messages'
 import { useT } from '@/shared/hooks/use-t'
-import { AppLink, SettingsRow, SettingsRowEnd, SettingsRowIcon, SettingsRowItem, SettingsRowText, settingsRowLinkClassName, type SettingsTileTone } from '@/shared/ui'
+import {
+  AppLink,
+  SectionSurface,
+  SettingsRow,
+  SettingsRowEnd,
+  SettingsRowIcon,
+  SettingsRowItem,
+  SettingsRowText,
+  StagePageShell,
+  settingsRowLinkClassName,
+  type SettingsTileTone,
+} from '@/shared/ui'
 
 import type { SettingsGroup } from '../domain/settings-groups'
 
-import { SETTINGS_PAGE_SHELL, SettingsStage } from './settings-stage'
+import { SettingsStageBand } from './settings-stage'
 
 export interface SettingsHomeRow {
   group: SettingsGroup
@@ -92,9 +103,11 @@ function ClusterCard({ cluster, clusterIndex }: { cluster: SettingsHomeCluster; 
   const part = clusterIndex === 0 ? 'settings-group' : `settings-group-${clusterIndex + 1}`
   const headingId = `settings-cluster-${cluster.id}`
   return (
-    <section
+    <SectionSurface
+      as="section"
       aria-labelledby={headingId}
-      className="flex flex-col overflow-hidden rounded-4xl border border-border bg-surface-raised shadow-card-rest"
+      density="flush"
+      className="flex flex-col overflow-hidden"
     >
       <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-4 md:px-5">
         <h2 id={headingId} data-part={clusterIndex === 0 ? 'sgl' : `sgl-${clusterIndex + 1}`} className="type-heading text-foreground">
@@ -136,14 +149,14 @@ function ClusterCard({ cluster, clusterIndex }: { cluster: SettingsHomeCluster; 
           )
         })}
       </ul>
-    </section>
+    </SectionSurface>
   )
 }
 
 function HelpShortcutCard() {
   const t = useT()
   return (
-    <section aria-labelledby="settings-home-help" className="flex flex-col gap-3 rounded-4xl border border-border bg-surface-raised p-5 shadow-card-rest md:p-6">
+    <SectionSurface as="section" aria-labelledby="settings-home-help" className="flex flex-col gap-3 p-5 md:p-6">
       <div className="flex items-start gap-3">
         <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">
           <CircleHelpIcon className="size-5" />
@@ -158,7 +171,7 @@ function HelpShortcutCard() {
       <AppLink to="/help" className={buttonVariants({ variant: 'outline', size: 'sm', className: 'w-fit' })}>
         {t('settings.rail.helpLink')}
       </AppLink>
-    </section>
+    </SectionSurface>
   )
 }
 
@@ -174,73 +187,76 @@ export function SettingsHomeView({ clusters }: { clusters: readonly SettingsHome
     }))
     .filter((cluster) => cluster.rows.length > 0)
 
-  const searchTray = (
-    <div role="search" className="w-full">
-      <label htmlFor={searchId} className="sr-only type-meta">
-        {t('settings.home.searchLabel')}
-      </label>
-      <InputGroup size="compact">
-        <InputGroupAddon align="inline-start">
-          <SearchIcon aria-hidden="true" />
-        </InputGroupAddon>
-        <InputGroupInput
-          id={searchId}
-          type="text"
-          enterKeyHint="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder={t('settings.home.searchPlaceholder')}
-        />
-        {query === '' ? null : (
-          <InputGroupAddon align="inline-end">
-            <InputGroupButton size="icon-sm" aria-label={t('settings.home.searchClear')} onClick={() => setQuery('')}>
-              <XIcon aria-hidden="true" />
-            </InputGroupButton>
-          </InputGroupAddon>
-        )}
-      </InputGroup>
-    </div>
-  )
-
   const twoColumnUnfiltered = needle === '' && visibleClusters.length === 2
 
   return (
-    <div className={SETTINGS_PAGE_SHELL}>
-      <SettingsStage title={t('nav.settings')} subtitle={t('settings.home.subtitle')} tray={searchTray} />
-      <div className="mx-auto w-full max-w-312 px-4 pt-6 md:px-6 md:pt-8">
-        {visibleClusters.length === 0 ? (
-          <div className="rounded-4xl border border-border bg-surface-raised p-6 shadow-card-rest">
-            <Empty>
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <SearchIcon aria-hidden="true" />
-                </EmptyMedia>
-                <EmptyTitle>{t('settings.home.searchEmpty')}</EmptyTitle>
-                <EmptyDescription>{t('settings.home.searchEmptyBody')}</EmptyDescription>
-              </EmptyHeader>
-              <EmptyContent>
-                <Button type="button" variant="outline" onClick={() => setQuery('')}>
-                  {t('settings.home.searchClear')}
-                </Button>
-              </EmptyContent>
-            </Empty>
-          </div>
-        ) : twoColumnUnfiltered ? (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
+    <StagePageShell
+      band={<SettingsStageBand title={t('nav.settings')} subtitle={t('settings.home.subtitle')} />}
+      bodyClassName="gap-6 pt-6 md:pt-8"
+    >
+      <SectionSurface className="p-4 md:p-5">
+        <div role="search" className="w-full">
+          <label htmlFor={searchId} className="sr-only type-meta">
+            {t('settings.home.searchLabel')}
+          </label>
+          <InputGroup size="compact">
+            <InputGroupAddon align="inline-start">
+              <SearchIcon aria-hidden="true" />
+            </InputGroupAddon>
+            <InputGroupInput
+              id={searchId}
+              type="text"
+              enterKeyHint="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={t('settings.home.searchPlaceholder')}
+            />
+            {query === '' ? null : (
+              <InputGroupAddon align="inline-end">
+                <InputGroupButton size="icon-sm" aria-label={t('settings.home.searchClear')} onClick={() => setQuery('')}>
+                  <XIcon aria-hidden="true" />
+                </InputGroupButton>
+              </InputGroupAddon>
+            )}
+          </InputGroup>
+        </div>
+      </SectionSurface>
+      {visibleClusters.length === 0 ? (
+        <SectionSurface surface="outlined" density="flush">
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <SearchIcon aria-hidden="true" />
+              </EmptyMedia>
+              <EmptyTitle>{t('settings.home.searchEmpty')}</EmptyTitle>
+              <EmptyDescription>{t('settings.home.searchEmptyBody')}</EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <Button type="button" variant="outline" onClick={() => setQuery('')}>
+                {t('settings.home.searchClear')}
+              </Button>
+            </EmptyContent>
+          </Empty>
+        </SectionSurface>
+      ) : twoColumnUnfiltered ? (
+        <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
+          <div className="@container min-w-0">
             <ClusterCard cluster={visibleClusters[0]!} clusterIndex={0} />
-            <div className="flex min-w-0 flex-col gap-6">
-              <ClusterCard cluster={visibleClusters[1]!} clusterIndex={1} />
-              <HelpShortcutCard />
+          </div>
+          <div className="@container flex min-w-0 flex-col gap-6">
+            <ClusterCard cluster={visibleClusters[1]!} clusterIndex={1} />
+            <HelpShortcutCard />
+          </div>
+        </div>
+      ) : (
+        <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2">
+          {visibleClusters.map((cluster, clusterIndex) => (
+            <div key={cluster.id} className="@container min-w-0">
+              <ClusterCard cluster={cluster} clusterIndex={clusterIndex} />
             </div>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            {visibleClusters.map((cluster, clusterIndex) => (
-              <ClusterCard key={cluster.id} cluster={cluster} clusterIndex={clusterIndex} />
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
+          ))}
+        </div>
+      )}
+    </StagePageShell>
   )
 }

@@ -1,0 +1,294 @@
+id: UI-POLISH-TRACK-B-CLIENT
+title: Chuẩn hóa UI Tầng 3–4 cho nhóm Biểu mẫu, Cài đặt, Giảng dạy & Hộp thoại phía Client/Public
+mode: refactor
+batch_size: 10
+instructions: |
+  Thực hiện chuẩn hóa trình bày UI theo hợp đồng Tầng 2–3–4 cho các màn hình vận hành cá nhân, biểu mẫu, cài đặt, giảng dạy và overlay phía `SITE-PUBLIC` & `SITE-CLIENT` (chỉ sửa tầng UI trình bày, giữ nguyên 100% logic nghiệp vụ và mốc `data-part`, `data-free-name`):
+  1. Lắp các màn route vào đúng Blueprint (`StagePageShell` hoặc khung Vận hành chuẩn), dùng `SectionSurface` (`raised`, `tray`, `outlined`, `plain`), `SectionHeading`, `BentoGrid` (`SC50` không lồng `raised` trong `raised`), xóa margin ngoài ở gốc Feature Component. Giữ nguyên `<Table>` cho bảng ánh xạ cột Excel trong `import-columns-step.tsx` (chỉ bọc bề mặt chuẩn bên ngoài).
+  2. Với `dialog` / `sheet` / `popover` / `toast`: chuẩn hóa vai trò chữ `type-*`, sàn chạm `pointer-coarse` 44px, nhóm hành động qua `ActionGroup` (`SC48`), chuyển các hộp chọn lọc/xem nhanh cần thao tác ngón cái trên Mobile sang `ResponsiveOverlay` khi phù hợp (giữ `ConfirmDialog` cho xác nhận xóa/hủy). Màn thuần chuyển hướng không có UI riêng (`SCR-S-ROOT-REDIRECT`, `SCR-S-AUTH-CALLBACK`) kiểm tra nhanh và ghi `SKIPPED` kèm lý do rõ ràng.
+  3. Rà đủ 4 trạng thái (`Loading/Skeleton`, `Empty`, `Error/Offline`, `Data Overflow & Mobile 360px` ở cả chữ `md`/`xl`, `fold-budget >= 48px` ở `360x640`, `tap<44 = 0`, `hit-overlap = 0`).
+  4. Kiểm chứng 2 vòng bắt buộc trước khi ghi `DONE`:
+     - Gắn `assertScreenContracts(container)` (`apps/web/tests/ui-contracts.ts`) vào unit test `*.test.tsx` của màn vừa sửa và chạy `node scripts/quick-check.mjs --tier 2` (0 lỗi, không comment `SC49`).
+     - Chạy `pnpm verify:affected --final` trên tập file của lô.
+scope:
+  site:
+    - SITE-PUBLIC
+    - SITE-CLIENT
+  exclude:
+    - SCR-C-HOME
+    - SCR-C-TODAY
+    - SCR-C-STREAK
+    - SCR-C-DECK-LIST
+    - SCR-C-DECK-DETAIL
+    - SCR-C-CURATED-LIBRARY
+    - SCR-C-CURATED-PREVIEW
+    - SCR-C-LEARN
+    - SCR-C-REVIEW
+    - SCR-C-REVIEW-GAME-PICKER
+    - SCR-C-REVIEW-COMPLETE
+    - SCR-C-LEARN-COMPLETE
+    - SCR-C-GAME-RECALL
+    - SCR-C-GAME-GUESS
+    - SCR-C-GAME-MATCH
+    - SCR-C-GAME-FILL
+    - SCR-C-AUTOPLAY
+    - SCR-C-STATS
+    - SCR-C-EXAM-HUB
+    - SCR-C-EXAM-OPEN
+    - SCR-C-EXAM-LIST
+    - SCR-C-EXAM-DETAIL
+    - SCR-C-EXAM-TAB-OVERVIEW
+    - SCR-C-EXAM-TAB-HISTORY
+    - SCR-C-EXAM-TAB-WORDS
+    - SCR-C-EXAM-ATTEMPT
+    - SCR-C-EXAM-RESULT
+    - SCR-C-EXAM-DRILL
+    - SCR-C-EXAM-REVIEW
+    - SCR-C-EXAM-HISTORY
+    - SCR-C-EXAM-MISTAKES
+    - SCR-C-EXAM-SPRINT
+    - SCR-C-EXAM-PLACEMENT
+    - SCR-C-EXAM-WRITING
+    - SCR-C-EXAM-LISTENING-LAB
+    - SCR-C-EXAM-ARENA
+    - SCR-C-JOIN-LINK
+    - SCR-C-MY-CLASSES
+    - SCR-C-MY-CLASS
+    - SCR-C-SUPPORT-CHAT
+    - SCR-C-STORIES
+    - SCR-C-STORY
+    - SCR-C-STORY-READER
+    - SCR-C-EBOOKS
+    - SCR-C-EBOOK-DETAIL
+    - SCR-C-EBOOK-READER
+    - SCR-C-TEACH-CLASS-HEATMAP
+    - SCR-C-TEACH-EXAM
+    - SCR-C-TEACH-EXAM-REVIEW
+    - SCR-C-TEACH-TRIALS
+    - SCR-C-TEACH-TRIAL-ATTEMPT
+    - SCR-C-TEACH-TRIAL-RESULT
+    - SCR-C-TEACH-TRIAL-REVIEW
+    - SCR-C-TEACH-EXAM-INFO
+    - SCR-C-TEACH-QUESTION-GROUP
+    - SCR-C-TEACH-QUESTION
+    - SCR-C-TEACH-ANSWER-KEY
+targets:
+  SCR-S-ROOT-REDIRECT:
+    status: SKIPPED
+    notes: "Route thuần chuyển hướng (/ -> /login, /study hoặc /admin theo HomeRedirect; khớp skip trong docs/screens/route-samples.yaml). Hộp thoại chọn site khi admin chưa lưu mặc định được chuẩn hóa riêng tại SCR-S-SITE-CHOICE."
+  SCR-S-SITE-CHOICE:
+    status: DONE
+    notes: "Track B-Client Lô #1: nâng cấp SiteChoiceDialog sang ResponsiveOverlay + ResponsiveOverlayBody (Dialog trên Desktop, bottom Sheet trên Mobile < 768px) và ActionGroup đồng cỡ (1 nút Primary); assertScreenContracts PASS."
+  SCR-S-AUTH-LAYOUT:
+    status: DONE
+    notes: "Track B-Client Lô #1: bổ sung @container min-w-0 cho cả 2 cột authbox/authl và authbox/authr, đồng bộ nhịp lưới 4px (gap-5, bỏ mb-3 lẻ trên AuthHeading và mt-1.5 lẻ trên SubmitButton) giữ nguyên 100% mốc data-part và AuthDesk 4 vật thể 3D; assertScreenContracts PASS."
+  SCR-S-LOGIN:
+    status: DONE
+    notes: "Track B-Client Lô #1: chuẩn hóa nhịp lưới 4px (gap-5) trên SignInView và GoogleSignIn, kiểm tra đủ 7 trạng thái; assertScreenContracts PASS; verify:affected --final + 360x640 xl CLEAN."
+  SCR-S-REGISTER:
+    status: DONE
+    notes: "Track B-Client Lô #1: chuẩn hóa nhịp lưới 4px (gap-5) trên SignUpView (cả biểu mẫu đăng ký và bước xác nhận email), kiểm tra đủ trạng thái; assertScreenContracts PASS; verify:affected --final + 360x640 xl CLEAN."
+  SCR-S-FORGOT:
+    status: DONE
+    notes: "Track B-Client Lô #1: chuẩn hóa nhịp lưới 4px (gap-5) và ActionGroup trên ForgotPasswordView; assertScreenContracts PASS; verify:affected --final + 360x640 xl CLEAN."
+  SCR-S-RESET:
+    status: DONE
+    notes: "Track B-Client Lô #1: chuẩn hóa nhịp lưới 4px (gap-5) trên ResetPasswordView (loading, invalid link, biểu mẫu đặt lại); assertScreenContracts PASS; verify:affected --final + 360x640 xl CLEAN."
+  SCR-S-AUTH-CALLBACK:
+    status: SKIPPED
+    notes: "Route callback xác thực tạm thời (/auth/callback xử lý liên kết đăng nhập rồi chuyển hướng ngay; khớp skip trong docs/screens/route-samples.yaml và hướng dẫn task)."
+  SCR-S-NOT-FOUND:
+    status: DONE
+    notes: "Track B-Client Lô #1: bọc NotFoundView trong SectionSurface (outlined, flush) giữ nguyên main[data-state=not-found], minh họa CoverIllustration 10 và không vỡ tiêu đề ở 360x640 chữ xl; assertScreenContracts PASS; verify:affected --final + 360x640 xl CLEAN."
+  SCR-S-PWA-UPDATE:
+    status: DONE
+    notes: "Track B-Client Lô #1: kiểm chứng PwaUpdatePrompt qua hệ thống Toast chuẩn với chuỗi i18n đầy đủ và nút tải lại an toàn; assertScreenContracts PASS."
+  SCR-S-PWA-INSTALL:
+    status: DONE
+    notes: "Track B-Client Lô #2: kiểm chứng PwaInstallPrompt qua hệ thống Toast chuẩn với chuỗi i18n đầy đủ, lưu hạn snooze 30 ngày và nút cài đặt gọn; assertScreenContracts PASS."
+  SCR-S-STALE-BUILD:
+    status: DONE
+    notes: "Track B-Client Lô #2: kiểm chứng StaleBuildNotice trên AlertDialog chặn tương tác với 1 nút Primary duy nhất có trạng thái loading; assertScreenContracts PASS."
+  SCR-C-SHELL:
+    status: DONE
+    notes: "Track B-Client Lô #2: kiểm chứng LearnerFrame (TopBar, PhoneBar, TabBar, CommandPaletteTrigger, AccountMenu, NotificationBell, vùng chạm >= 44px cho logo và nút icon); assertScreenContracts PASS."
+  SCR-C-SYNC-POPOVER:
+    status: DONE
+    notes: "Track B-Client Lô #2: kiểm chứng SyncStatusPopover (trạng thái đang đồng bộ/ngoại tuyến/lỗi/chỉ lưu trên máy, số thay đổi chờ và kho ngoại tuyến); assertScreenContracts PASS."
+  SCR-C-MENU:
+    status: DONE
+    notes: "Track B-Client Lô #2: chuyển MeView (/menu) sang StagePageShell + SectionSurface (bảng 3 ô tổng quan tài khoản và các nhóm điều hướng flush không chồng focus-ring lên dải bg-stage); assertScreenContracts PASS; verify:affected --final + 360x640 xl CLEAN."
+  SCR-C-SPEECH-PROBLEM:
+    status: DONE
+    notes: "Track B-Client Lô #2: kiểm chứng SpeechProblemDialog trên AlertDialog với nút mở cài đặt giọng đọc và đóng an toàn; assertScreenContracts PASS."
+  SCR-C-JOIN-CLASS:
+    status: DONE
+    notes: "Track B-Client Lô #2: nâng cấp FormSheet dùng cho JoinClassDialog sang ResponsiveOverlay + ResponsiveOverlayBody + ActionGroup đồng cỡ (sửa lệch chiều cao 44px/48px giữa nút Huỷ và Vào lớp, bổ sung closeLabel i18n); assertScreenContracts PASS."
+  SCR-C-HELP:
+    status: DONE
+    notes: "Track B-Client Lô #2: chuyển HelpView (/help) sang StagePageShell + SectionSurface (tách thanh tìm kiếm khỏi vùng đè bg-stage sửa dứt điểm lỗi focus-ring 2.74:1, 2 cột @container min-w-0); assertScreenContracts PASS; verify:affected --final + 360x640 xl CLEAN."
+  SCR-C-DECK-LIST-DETAIL:
+    status: DONE
+    notes: "Track B-Client Lô #2: kiểm chứng DeckActionsMenu ở chế độ tile (DropdownMenu trên Desktop, bottom Sheet kèm DeckCoverThumb và lưới chế độ học 2 cột trên Mobile); assertScreenContracts PASS."
+  SCR-C-DECK-MENU:
+    status: DONE
+    notes: "Track B-Client Lô #2: kiểm chứng DeckActionsMenu ở chế độ trang chi tiết bộ thẻ và DeckMenuDialogs (ConfirmDialog cho xóa/đặt lại/học lại); assertScreenContracts PASS."
+  SCR-C-DECK-COPY:
+    status: DONE
+    notes: "Track B-Client Lô #3: nâng cấp CopyDeckDialog sang ResponsiveOverlay + ResponsiveOverlayBody + ActionGroup đồng cỡ (1 nút Primary, closeLabel i18n); assertScreenContracts PASS."
+  SCR-C-DECK-EXPORT:
+    status: DONE
+    notes: "Track B-Client Lô #3: nâng cấp ExportCsvDialog sang ResponsiveOverlay + ResponsiveOverlayBody + ActionGroup đồng cỡ; assertScreenContracts PASS."
+  SCR-C-DECK-RELEARN:
+    status: DONE
+    notes: "Track B-Client Lô #3: kiểm chứng RelearnConfirmDialog (ConfirmDialog) qua deck-selection-dialogs.test.tsx; assertScreenContracts PASS."
+  SCR-C-SESSION-RESUME:
+    status: DONE
+    notes: "Track B-Client Lô #3: nâng cấp SessionResumeDialog sang ResponsiveOverlay + ResponsiveOverlayBody + ActionGroup đồng cỡ (1 nút Primary tiếp tục học); assertScreenContracts PASS."
+  SCR-C-DECK-FILTER:
+    status: DONE
+    notes: "Track B-Client Lô #3: chuẩn hóa DeckListControls (thanh tìm kiếm + lọc mobile bottom Sheet có closeLabel i18n và nút xóa bộ lọc); assertScreenContracts PASS."
+  SCR-C-CARD-TRANSFER:
+    status: DONE
+    notes: "Track B-Client Lô #3: nâng cấp CardTransferDialog sang ResponsiveOverlay + ResponsiveOverlayBody + ActionGroup đồng cỡ; assertScreenContracts PASS."
+  SCR-C-DECK-CREATE:
+    status: DONE
+    notes: "Track B-Client Lô #3: chuẩn hóa DeckFormView (/decks/new) sang SectionSurface + @container min-w-0, CollapsibleTrigger Button size=row, ActionGroup actbar và nhãn ngôn ngữ thích ứng 360x640 chữ xl; assertScreenContracts PASS; verify:affected --final + 360x640 xl CLEAN."
+  SCR-C-DECK-EDIT:
+    status: DONE
+    notes: "Track B-Client Lô #3: chuẩn hóa DeckFormView (/decks/$deckId/edit) sang SectionSurface + @container min-w-0, IllustrationPicker **:max-w-full không cắt chữ ở 360x640 chữ xl; assertScreenContracts PASS; verify:affected --final + 360x640 xl CLEAN."
+  SCR-C-UNSAVED-GUARD:
+    status: DONE
+    notes: "Track B-Client Lô #3: kiểm chứng hộp xác nhận thay đổi chưa lưu (ConfirmDialog) trong card-editor-dialogs.tsx; assertScreenContracts PASS."
+  SCR-C-CARD-NEW:
+    status: DONE
+    notes: "Track B-Client Lô #3: chuẩn hóa CardFormView (/decks/$deckId/cards/new), CardFormPreview và CardEditorStatus sang SectionSurface + @container min-w-0, CollapsibleTrigger Button size=row, ActionGroup actbar; assertScreenContracts PASS; verify:affected --final + 360x640 xl CLEAN."
+  SCR-C-CARD-EDIT:
+    status: DONE
+    notes: "Track B-Client Lô #4: chuẩn hóa CardFormView chế độ sửa thẻ (/decks/$deckId/cards/$cardId) trên SectionSurface + @container min-w-0 và ActionGroup actbar; assertScreenContracts PASS; verify:affected --final + 360x640 xl CLEAN."
+  SCR-C-CARD-MOVE:
+    status: DONE
+    notes: "Track B-Client Lô #4: nâng cấp MoveCardDialog sang ResponsiveOverlay + ResponsiveOverlayBody + ActionGroup đồng cỡ (cả trạng thái rỗng và có thay đổi chưa lưu); assertScreenContracts PASS."
+  SCR-C-CARD-RELEARN:
+    status: DONE
+    notes: "Track B-Client Lô #4: kiểm chứng hộp xác nhận học lại thẻ (ConfirmDialog) trong card-editor-dialogs.tsx; assertScreenContracts PASS."
+  SCR-C-SEARCH:
+    status: DONE
+    notes: "Track B-Client Lô #4: chuyển SearchView (/search) và SearchResultsPanel sang StagePageShell + SectionSurface (tách thanh tìm kiếm khỏi vùng đè bg-stage bảo toàn focus-ring > 5.8:1, dọn hằng DECK_BENTO_* thừa trong deck-blocks.tsx); assertScreenContracts PASS; verify:affected --final + 360x640 xl CLEAN."
+  SCR-C-IMPORT:
+    status: DONE
+    notes: "Track B-Client Lô #4: chuẩn hóa ImportView (/decks/import) sang SectionSurface + @container min-w-0, TabsList 2 cột đối xứng ở bước nạp dữ liệu, giữ nguyên <Table> ánh xạ cột Excel trong SectionSurface flush, ActionGroup actbar và tránh ngắt dòng xấu ở 360x640 chữ xl; assertScreenContracts PASS; verify:affected --final + 360x640 xl CLEAN."
+  SCR-C-STUDY-CARD-EDIT:
+    status: DONE
+    notes: "Track B-Client Lô #4: nâng cấp CardEditDialog trong phiên học sang ResponsiveOverlay + ResponsiveOverlayBody + ActionGroup đồng cỡ (giữ ConfirmDialog xác nhận bỏ sửa); assertScreenContracts PASS."
+  SCR-C-CARD-FONT:
+    status: DONE
+    notes: "Track B-Client Lô #4: kiểm chứng CardFontButton (Popover trên Desktop, bottom Sheet có closeLabel i18n trên Mobile); assertScreenContracts PASS."
+  SCR-C-SETTINGS:
+    status: DONE
+    notes: "Track B-Client Lô #4: chuyển SettingsHomeView (/settings), SettingsPage, SettingsRail và SettingSection sang StagePageShell + SectionSurface + @container min-w-0 (tách thanh tìm kiếm khỏi vùng đè bg-stage sửa dứt điểm lỗi focus-ring 2.74:1); assertScreenContracts PASS; verify:affected --final + 360x640 xl CLEAN."
+  SCR-C-SETTINGS-LEARNING:
+    status: DONE
+    notes: "Track B-Client Lô #4: chuẩn hóa LearningView (/settings/learning) trên StagePageShell + SectionSurface và gắn data-size=row trên SwitchSettingRow/SelectSettingRow; assertScreenContracts PASS; verify:affected --final + 360x640 xl CLEAN."
+  SCR-C-SETTINGS-REVIEW:
+    status: DONE
+    notes: "Track B-Client Lô #4: chuẩn hóa ReviewView (/settings/review) trên StagePageShell + SectionSurface kèm review-view.test.tsx; assertScreenContracts PASS; verify:affected --final + 360x640 xl CLEAN."
+  SCR-C-SETTINGS-REMINDERS:
+    status: SKIPPED
+    notes: "Route chỉ chạy trên ứng dụng gốc Capacitor (/settings/reminders chuyển hướng về /settings trên web; khớp skip trong docs/screens/route-samples.yaml). Đã gắn assertScreenContracts PASS cho RemindersView trong reminders-view.test.tsx."
+  SCR-C-SETTINGS-PRACTICE:
+    status: DONE
+    notes: "Track B-Client Lô #5: chuẩn hóa PracticeView (/settings/practice) trên StagePageShell + SectionSurface, khóa chữ mồ côi mô tả ở 360x640 chữ xl; assertScreenContracts PASS; verify:affected --final + 360x640 xl CLEAN."
+  SCR-C-SETTINGS-INPUT:
+    status: DONE
+    notes: "Track B-Client Lô #5: chuẩn hóa InputView (/settings/input) trên StagePageShell + SectionSurface, giữ liền từ tiếng Hàn break-keep và dấu phân cách không rớt đầu dòng ở 360x640 chữ xl; assertScreenContracts PASS; verify:affected --final + 360x640 xl CLEAN."
+  SCR-C-SETTINGS-AUDIO:
+    status: DONE
+    notes: "Track B-Client Lô #5: chuẩn hóa AudioView (/settings/audio) trên StagePageShell + SectionSurface; assertScreenContracts PASS; verify:affected --final + 360x640 xl CLEAN."
+  SCR-C-SETTINGS-CARDS:
+    status: DONE
+    notes: "Track B-Client Lô #5: chuẩn hóa CardsView (/settings/cards) trên StagePageShell + SectionSurface kèm cards-view.test.tsx; assertScreenContracts PASS; verify:affected --final + 360x640 xl CLEAN."
+  SCR-C-SETTINGS-APPEARANCE:
+    status: DONE
+    notes: "Track B-Client Lô #5: chuẩn hóa AppearanceView (/settings/appearance) trên StagePageShell + SectionSurface; assertScreenContracts PASS; verify:affected --final + 360x640 xl CLEAN."
+  SCR-C-SETTINGS-ACCOUNT:
+    status: DONE
+    notes: "Track B-Client Lô #5: chuẩn hóa AccountView (/settings/account) sang StagePageShell + SectionSurface cho ProfileHeader và các nhóm cài đặt; assertScreenContracts PASS; verify:affected --final + 360x640 xl CLEAN."
+  SCR-C-SRS-INTERVALS:
+    status: DONE
+    notes: "Track B-Client Lô #5: nâng cấp SrsIntervalsDialog sang ResponsiveOverlay + ResponsiveOverlayBody (lưới 2 cột gap-6 đúng Rule 4, tách form cuộn khỏi footer sửa dứt điểm lỗi focus-ring 1:1 đè nút Xong trên 360px) + ActionGroup; assertScreenContracts PASS; verify:affected --final CLEAN."
+  SCR-C-CHANGE-PASSWORD:
+    status: DONE
+    notes: "Track B-Client Lô #5: nâng cấp ChangePasswordDialog sang ResponsiveOverlay + ResponsiveOverlayBody + ActionGroup đồng cỡ; assertScreenContracts PASS."
+  SCR-C-EXAM-DOWNLOAD:
+    status: DONE
+    notes: "Track B-Client Lô #5: chuẩn hóa ExamDownloadDialog trên ResponsiveOverlay + ActionGroup đồng cỡ kèm exam-start-dialogs.test.tsx; assertScreenContracts PASS."
+  SCR-C-EXAM-START:
+    status: DONE
+    notes: "Track B-Client Lô #6: chuẩn hóa ExamSettingsSheet và ExamStartDialog trên ResponsiveOverlay + ResponsiveOverlayBody + ActionGroup, gắn data-size=row trên SwitchRow; assertScreenContracts PASS."
+  SCR-C-EXAM-PALETTE:
+    status: DONE
+    notes: "Track B-Client Lô #6: khóa đối xứng TabsList grid-cols-3 trên ExamPalette (@container min-w-0, gap cảm ứng >= 8px); assertScreenContracts PASS."
+  SCR-C-EXAM-NOTE:
+    status: DONE
+    notes: "Track B-Client Lô #6: nâng cấp ExamNoteDialog sang ResponsiveOverlay + ResponsiveOverlayBody + ActionGroup đồng cỡ kèm exam-note-dialog.test.tsx; assertScreenContracts PASS."
+  SCR-C-EXAM-REPORT:
+    status: DONE
+    notes: "Track B-Client Lô #6: nâng cấp ExamReportDialog sang ResponsiveOverlay + ResponsiveOverlayBody + ActionGroup đồng cỡ; assertScreenContracts PASS."
+  SCR-C-EXAM-TARGET:
+    status: DONE
+    notes: "Track B-Client Lô #6: chuẩn hóa ExamTargetDialog trên ResponsiveOverlay + ResponsiveOverlayBody + ActionGroup đồng cỡ (giữ ConfirmDialog xác nhận xóa mục tiêu); assertScreenContracts PASS."
+  SCR-C-EXAM-COACH:
+    status: DONE
+    notes: "Track B-Client Lô #6: chuẩn hóa ExamCoachSheet sang sectionSurfaceClassName (data-slot=section-surface) cho các thẻ giải thích và từ vựng; assertScreenContracts PASS."
+  SCR-C-TEACH-CLASSES:
+    status: DONE
+    notes: "Track B-Client Lô #6: chuyển TeachingClassesView (/teach/classes) sang StagePageShell (tone=class) + SectionSurface + CollapsibleTrigger Button size=row, khóa đối xứng TeachAreaTabs grid-cols-2; assertScreenContracts PASS; verify:affected --final + 360x640 xl CLEAN."
+  SCR-C-CLASS-NAME:
+    status: DONE
+    notes: "Track B-Client Lô #6: chuẩn hóa ClassNameDialog trên FormSheet (ResponsiveOverlay + ActionGroup) và IllustrationPicker **:max-w-full; assertScreenContracts PASS."
+  SCR-C-TEACH-CLASS:
+    status: DONE
+    notes: "Track B-Client Lô #6: chuyển TeachClassView (/teach/classes/$classId), TeachClassAssignments và TeachClassMembers sang StagePageShell (tone=class) + SectionSurface (@container min-w-0, h-full bằng đáy card-row-bottom = 0px, P7 = 0; ghi nhận log [server-read] dưới cutBackend ở recipe error cho Phase 6); assertScreenContracts PASS; verify:affected + 360x640 xl CLEAN."
+  SCR-C-INVITE-LINKS:
+    status: DONE
+    notes: "Track B-Client Lô #6: chuẩn hóa InviteLinksSheet với SheetBody + closeLabel i18n; assertScreenContracts PASS."
+  SCR-C-ASSIGN-EXAM:
+    status: DONE
+    notes: "Track B-Client Lô #7: chuẩn hóa AssignExamSheet với SheetBody, SheetFooter và ActionGroup đồng cỡ size=lg (sửa lệch chiều cao nút Quay lại 44px vs Giao bài 48px); assertScreenContracts PASS."
+  SCR-C-ASSIGNMENT-RESULTS:
+    status: DONE
+    notes: "Track B-Client Lô #7: chuyển AssignmentResultsView (/teach/classes/$classId/assignments/$assignmentId) và AssignmentInsightsPanel sang StagePageShell (tone=class) + SectionSurface (@container min-w-0, h-full bằng đáy 0px, P7 = 0; ghi nhận log [server-read] dưới cutBackend ở recipe error cho Phase 6); assertScreenContracts PASS; verify:affected --final + 360x640 xl CLEAN."
+  SCR-C-DECIDE-ATTEMPT:
+    status: DONE
+    notes: "Track B-Client Lô #7: chuẩn hóa DecideAttemptSheet với SheetBody, SheetFooter và ActionGroup đồng cỡ size=lg; assertScreenContracts PASS."
+  SCR-C-EDIT-TARGETS:
+    status: DONE
+    notes: "Track B-Client Lô #7: chuẩn hóa EditTargetsSheet với SheetBody và SheetFooter chuẩn; assertScreenContracts PASS."
+  SCR-C-TEACH-EXAMS:
+    status: DONE
+    notes: "Track B-Client Lô #7: chuyển TeachExamsView (/teach/exams) sang StagePageShell (tone=exam) + SectionSurface + @container min-w-0, dọn ClassStage không còn nơi dùng trong class-stage.tsx (ghi nhận log [server-read] dưới cutBackend ở recipe error cho Phase 6); assertScreenContracts PASS; verify:affected --final + 360x640 xl CLEAN."
+  SCR-C-NEW-EXAM:
+    status: DONE
+    notes: "Track B-Client Lô #7: nâng cấp NewExamDialog (new-exam-form.tsx) sang ResponsiveOverlay + ResponsiveOverlayBody + ActionGroup đồng cỡ; assertScreenContracts PASS."
+  SCR-C-NOTIFICATIONS:
+    status: DONE
+    notes: "Track B-Client Lô #7: chuyển InboxView (/notifications) sang StagePageShell + SectionSurface (tách khay lọc khỏi vùng đè bg-stage bảo toàn focus-ring, ActionGroup ở band, nâng cấp hộp thoại nội dung đã xóa sang ResponsiveOverlay); assertScreenContracts PASS; verify:affected --final + 360x640 xl CLEAN."
+  SCR-C-SETTINGS-NOTIFICATIONS:
+    status: DONE
+    notes: "Track B-Client Lô #7: chuyển NotificationSettingsView (/settings/notifications) sang SectionSurface + data-size=row và khóa chữ mồ côi mô tả ở 360x640 chữ xl; assertScreenContracts PASS; verify:affected --final + 360x640 xl CLEAN."
+  SCR-C-STORY-ADD-WORDS:
+    status: DONE
+    notes: "Track B-Client Lô #7: nâng cấp AddWordsDialog sang ResponsiveOverlay + ResponsiveOverlayBody + ActionGroup đồng cỡ kèm add-words-dialog.test.tsx; assertScreenContracts PASS."
+  SCR-C-STORY-COMMENTS:
+    status: DONE
+    notes: "Track B-Client Lô #7: chuẩn hóa PageCommentsSection (nâng gap-2 cho nhóm nút sắp xếp tránh hit-overlap mobile), vá free-name-overflow-guard (min-w-0 truncate) trên tên tác giả trong PageCommentItem, kiểm chứng CommentsPanel; assertScreenContracts PASS."
+  SCR-C-STORY-REPORT-COMMENT:
+    status: DONE
+    notes: "Track B-Client Lô #8: nâng cấp ReportCommentDialog sang ResponsiveOverlay + ResponsiveOverlayBody + ActionGroup đồng cỡ; assertScreenContracts PASS."
+  SCR-C-STORY-DELETE-COMMENT:
+    status: DONE
+    notes: "Track B-Client Lô #8: kiểm chứng DeleteCommentDialog (ConfirmDialog) trong comment-dialogs.tsx; assertScreenContracts PASS."
+  SCR-C-STORY-TERM:
+    status: DONE
+    notes: "Track B-Client Lô #8: kiểm chứng TermCard trong term-card.test.tsx với ngữ cảnh tiếng Hàn break-keep và các nút lưu/chọn bộ thẻ; assertScreenContracts PASS."

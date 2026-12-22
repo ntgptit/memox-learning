@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { studyStreakOf } from '../domain/study-streak'
 import { moveDay, streakModel } from '../screens/streak-model'
@@ -37,11 +38,13 @@ function Harness(props: Partial<StreakViewProps>) {
 
 describe('StreakView (S38, SCR-C-STREAK)', () => {
   it('announces loading (ST-C-STREAK-LOADING) and says when the days cannot be read (ST-C-STREAK-ERROR)', async () => {
-    const { unmount } = await renderWithRouter(<StreakView status="loading" model={null} onPrevious={vi.fn()} onNext={vi.fn()} onSelect={vi.fn()} onKey={() => null} />)
+    const loadingView = await renderWithRouter(<StreakView status="loading" model={null} onPrevious={vi.fn()} onNext={vi.fn()} onSelect={vi.fn()} onKey={() => null} />)
     expect(screen.getByRole('status')).toBeInTheDocument()
-    unmount()
-    await renderWithRouter(<StreakView status="error" model={null} onPrevious={vi.fn()} onNext={vi.fn()} onSelect={vi.fn()} onKey={() => null} />)
+    assertScreenContracts(loadingView.container)
+    loadingView.unmount()
+    const errorView = await renderWithRouter(<StreakView status="error" model={null} onPrevious={vi.fn()} onNext={vi.fn()} onSelect={vi.fn()} onKey={() => null} />)
     expect(screen.getByText('Chưa đọc được thống kê trên máy này.')).toBeInTheDocument()
+    assertScreenContracts(errorView.container)
   })
 
   it('names the month in English', async () => {
@@ -50,7 +53,7 @@ describe('StreakView (S38, SCR-C-STREAK)', () => {
   })
 
   it('draws the three figures, the month and the rule (ST-C-STREAK-LOADED)', async () => {
-    await renderWithRouter(<Harness />)
+    const { container } = await renderWithRouter(<Harness />)
     expect(screen.getByRole('heading', { level: 1, name: 'Chuỗi ngày học' })).toBeInTheDocument()
     expect(screen.getByText('Chuỗi hiện tại').nextSibling).toHaveTextContent('2 ngày')
     expect(screen.getByText('Học trong tháng 12').nextSibling).toHaveTextContent('4 ngày')
@@ -64,6 +67,7 @@ describe('StreakView (S38, SCR-C-STREAK)', () => {
     expect(screen.queryByRole('button', { name: 'Hôm nay' })).toBeNull()
     expect(screen.getByText(/Một ngày được tính khi/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Tiến độ' })).toHaveAttribute('href', '/stats')
+    assertScreenContracts(container)
   })
 
   it('details the chosen day (ACT-C-STREAK-SELECT-DAY, ST-C-STREAK-DAY-DETAIL)', async () => {
@@ -115,7 +119,7 @@ describe('StreakView (S38, SCR-C-STREAK)', () => {
 
   it('links to Today when today has no activity yet (ACT-C-STREAK-STUDY-TODAY)', async () => {
     const idleRead = { streak: studyStreakOf(['2026-12-08'], TODAY), activity: new Map([['2026-12-08', { answers: 3, studyMs: 60_000, exam: false }]]), firstStudyDay: '2026-12-08' }
-    await renderWithRouter(
+    const { container } = await renderWithRouter(
       <StreakView
         status="ready"
         model={streakModel(idleRead, december, TODAY, TODAY)}
@@ -128,5 +132,6 @@ describe('StreakView (S38, SCR-C-STREAK)', () => {
     )
     expect(screen.getByText('Hôm nay chưa học')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Bắt đầu học hôm nay' })).toHaveAttribute('href', '/study/today')
+    assertScreenContracts(container)
   })
 })

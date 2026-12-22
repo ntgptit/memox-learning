@@ -1,4 +1,4 @@
-import { EllipsisIcon, FileTextIcon, Trash2Icon, WifiIcon } from 'lucide-react'
+import { EllipsisIcon, Trash2Icon, WifiIcon } from 'lucide-react'
 import { useState } from 'react'
 
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -11,9 +11,18 @@ import { toast } from '@/components/ui/toast'
 import { useT } from '@/shared/hooks/use-t'
 import { clampPercent } from '@/shared/lib/percent'
 import { cn } from '@/shared/lib/utils'
-import { AppLink, ConfirmDialog, MiniSheet } from '@/shared/ui'
+import {
+  AppLink,
+  ConfirmDialog,
+  CoverIllustration,
+  EMPTY_STATE_ILLUSTRATION,
+  MiniSheet,
+  SectionSurface,
+  StagePageShell,
+  sectionSurfaceClassName,
+} from '@/shared/ui'
 
-import { BACK_LINK, BackLinkContent, EXAM_BENTO_CARD, EXAM_PAGE_SHELL, EXAM_STAGE_BAND, EXAM_STAGE_COLUMN, ExamFramedRowsSkeleton, ExamLoadError } from './exam-blocks'
+import { BACK_LINK, BackLinkContent, ExamLoadError, ExamRowsSkeleton } from './exam-blocks'
 import { nth } from './use-part-names'
 import { openAttemptLines, type OpenAttemptItem } from './use-exam-text'
 
@@ -29,7 +38,12 @@ function OpenAttemptCard({ item, primary, onDiscard, part }: { item: OpenAttempt
   const t = useT()
   const lines = openAttemptLines(t, item)
   return (
-    <li data-part={part} className="rounded-3xl border border-border bg-surface-raised px-5 py-4 shadow-card-rest">
+    <li
+      data-slot="section-surface"
+      data-surface="raised"
+      data-part={part}
+      className={sectionSurfaceClassName({ radius: 'lg', className: 'px-5 py-4' })}
+    >
       <div className="flex min-w-0 items-start gap-3.5 sm:gap-4">
         <span data-part={`${part}/span`} className="shrink-0">
           <MiniSheet />
@@ -92,62 +106,70 @@ export function ExamOpenView({ status, online, onRetry, attempts, onDiscard }: E
   }
 
   return (
-    <div className={EXAM_PAGE_SHELL}>
-      <div className={EXAM_STAGE_COLUMN}>
-        <section aria-labelledby="exam-open-title" data-part="band" className={EXAM_STAGE_BAND}>
-          <div className="flex flex-col gap-3 px-4 pt-4 pb-6 md:px-10 md:pt-8 md:pb-10">
-            <AppLink to="/exams" className={cn(BACK_LINK, 'self-start max-md:hidden')}>
-              <BackLinkContent label={t('exam.hub.title')} />
-            </AppLink>
-            <div className="flex flex-wrap items-center gap-3">
-              <h1 id="exam-open-title" data-part="h1" className="type-display text-foreground max-md:sr-only">
-                {t('exam.open.title')}
-              </h1>
-              {status === 'ready' && attempts.length > 0 ? (
-                <Badge variant="secondary">{t('exam.hub.allOpen', { count: attempts.length })}</Badge>
-              ) : null}
-            </div>
+    <StagePageShell
+      launchState={status}
+      tone="exam"
+      band={
+        <div className="flex flex-col gap-3">
+          <AppLink to="/exams" className={cn(BACK_LINK, 'self-start max-md:hidden')}>
+            <BackLinkContent label={t('exam.hub.title')} />
+          </AppLink>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 id="exam-open-title" data-part="h1" className="type-display text-foreground max-md:sr-only">
+              {t('exam.open.title')}
+            </h1>
+            {status === 'ready' && attempts.length > 0 ? (
+              <Badge variant="secondary">{t('exam.hub.allOpen', { count: attempts.length })}</Badge>
+            ) : null}
           </div>
-        </section>
-      </div>
-      <div className="mx-auto flex w-full max-w-312 flex-col gap-6 px-4 pt-6 md:px-6 md:pt-8">
-        {status === 'loading' ? (
-          <ExamFramedRowsSkeleton count={3} label={t('common.loading')} />
-        ) : status === 'error' ? (
-          <div className={EXAM_BENTO_CARD}>
-            <ExamLoadError title="exam.open.errorTitle" online={online} onRetry={onRetry} />
-          </div>
-        ) : attempts.length === 0 ? (
-          <div className={EXAM_BENTO_CARD}>
-            <Empty>
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <FileTextIcon aria-hidden="true" />
-                </EmptyMedia>
-                <EmptyTitle>{t('exam.open.emptyTitle')}</EmptyTitle>
-                <EmptyDescription>{t('exam.open.emptyBody')}</EmptyDescription>
-              </EmptyHeader>
-              <EmptyContent>
-                <AppLink to="/exams" className={buttonVariants({ variant: 'outline' })}>
-                  {t('exam.open.toHub')}
-                </AppLink>
-              </EmptyContent>
-            </Empty>
-          </div>
-        ) : (
-          <>
-            <ul data-part="rows" className="flex flex-col gap-3">
-              {attempts.map((item, index) => (
-                <OpenAttemptCard key={item.attemptId} item={item} primary={index === 0} onDiscard={() => setDiscarding(item)} part={`rows/${nth('row', index)}`} />
-              ))}
-            </ul>
-            <Alert data-part="tip">
-              <WifiIcon aria-hidden="true" />
-              <AlertDescription data-part="tip/span">{t('exam.open.note')}</AlertDescription>
-            </Alert>
-          </>
-        )}
-      </div>
+          {attempts.length === 0 ? (
+            <p className="max-w-160 text-pretty type-body text-muted-foreground">
+              {t('exam.open.note')}
+            </p>
+          ) : null}
+        </div>
+      }
+      bandClassName="px-4 pt-4 pb-6 md:px-10 md:pt-8 md:pb-10"
+      bodyClassName="gap-6 pt-6 md:pt-8"
+    >
+      {status === 'loading' ? (
+        <SectionSurface className="p-5 md:p-6">
+          <ExamRowsSkeleton rows={3} label={t('common.loading')} />
+        </SectionSurface>
+      ) : status === 'error' ? (
+        <SectionSurface className="p-5 md:p-6">
+          <ExamLoadError title="exam.open.errorTitle" online={online} onRetry={onRetry} />
+        </SectionSurface>
+      ) : attempts.length === 0 ? (
+        <SectionSurface className="p-6 md:p-10">
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia>
+                <CoverIllustration illustrationKey={EMPTY_STATE_ILLUSTRATION['ST-C-EXAM-OPEN-EMPTY']} seed="ST-C-EXAM-OPEN-EMPTY" className="size-28" />
+              </EmptyMedia>
+              <EmptyTitle>{t('exam.open.emptyTitle')}</EmptyTitle>
+              <EmptyDescription>{t('exam.open.emptyBody')}</EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <AppLink to="/exams" className={buttonVariants({ variant: 'outline' })}>
+                {t('exam.open.toHub')}
+              </AppLink>
+            </EmptyContent>
+          </Empty>
+        </SectionSurface>
+      ) : (
+        <>
+          <ul data-part="rows" className="flex flex-col gap-3">
+            {attempts.map((item, index) => (
+              <OpenAttemptCard key={item.attemptId} item={item} primary={index === 0} onDiscard={() => setDiscarding(item)} part={`rows/${nth('row', index)}`} />
+            ))}
+          </ul>
+          <Alert data-part="tip">
+            <WifiIcon aria-hidden="true" />
+            <AlertDescription data-part="tip/span">{t('exam.open.note')}</AlertDescription>
+          </Alert>
+        </>
+      )}
       <ConfirmDialog
         open={discarding !== null}
         onOpenChange={(open) => !open && !pending && setDiscarding(null)}
@@ -159,6 +181,6 @@ export function ExamOpenView({ status, online, onRetry, attempts, onDiscard }: E
         destructive
         pending={pending}
       />
-    </div>
+    </StagePageShell>
   )
 }

@@ -1,48 +1,73 @@
-import { screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
 
 import { DeckCover, DeckCoverCaption, DeckCoverThumb } from './deck-cover'
 
-describe('DeckCover (Obsidian Aurora zero-text cover)', () => {
-  it('renders an obsidian stacked cover with full-bleed AuroraArtwork and zero word text on the cover', () => {
+describe('DeckCover (3 semantic kinds: deck, folder, curated)', () => {
+  it('renders a fanned 3-card stack by default (kind="deck") with CoverIllustration and zero word text', () => {
     const { container } = renderWithIntl(<DeckCover pair="KO → VI" illustration={{ key: 7, seed: 'deck-1' }} />)
     const cover = container.querySelector('[data-slot="deck-cover"]')!
-    expect(cover).toHaveClass('deck-stack-vocab', 'text-obsidian-ink')
-    expect(cover).not.toHaveClass('scheme-paper')
+    expect(cover).toHaveClass('scheme-paper', 'text-pillar-vocab-foreground')
+    expect(cover).toHaveAttribute('data-kind', 'deck')
     expect(cover).toHaveAttribute('data-object')
+    expect(cover.querySelector('.deck-fan-left')).toHaveClass('-rotate-8')
+    expect(cover.querySelector('.deck-fan-right')).toHaveClass('rotate-7')
+    expect(cover.querySelector('.deck-fan-front')).toHaveClass('transition-shadow')
     expect(screen.getByText('KO → VI')).toBeInTheDocument()
     expect(cover.querySelector('p')).toBeNull()
-    const art = container.querySelector('[data-slot="aurora-artwork"]')!
+    const art = container.querySelector('[data-slot="cover-illustration"]')!
     expect(art).toHaveAttribute('data-key', '7')
     expect(art).toHaveAttribute('aria-hidden', 'true')
-    expect(container.querySelector('[data-slot="cover-illustration"]')).toBeNull()
   })
 
-  it('draws an uploaded image without mix-blend-multiply and omits AuroraArtwork', () => {
-    const { container } = renderWithIntl(<DeckCover pair="KO → VI" image="/noodles.png" illustration={{ seed: 'deck-1' }} />)
+  it('renders a properly layered tabbed folder (kind="folder") and a ruled index card + postage stamp (kind="curated")', () => {
+    const { container, rerender } = renderWithIntl(<DeckCover kind="folder" pair="KO → VI" illustration={{ key: 3, seed: 'parent-1' }} />)
+    const folder = container.querySelector('[data-slot="deck-cover"]')!
+    expect(folder).toHaveAttribute('data-kind', 'folder')
+    expect(folder.querySelector('[data-slot="deck-folder-tab"]')).toHaveClass('top-0')
+    expect(folder.querySelector('[data-slot="deck-folder-back"]')).toHaveClass('top-3')
+    expect(folder.querySelector('[data-slot="deck-folder-sheet"]')).toHaveClass('top-4.5')
+    expect(folder.querySelector('.deck-folder-front')).toHaveClass('mt-6.5')
+
+    rerender(<DeckCover kind="curated" pair="KO → VI" illustration={{ key: 5, seed: 'curated-1' }} />)
+    const curated = container.querySelector('[data-slot="deck-cover"]')!
+    expect(curated).toHaveAttribute('data-kind', 'curated')
+    expect(curated.querySelector('.deck-index-clip')).not.toBeNull()
+    expect(curated.querySelector('.deck-index-surface-lg')).toHaveClass('transition-shadow')
+    expect(curated.querySelector('.deck-index-stamp')).toHaveClass('aspect-square')
+  })
+
+  it('draws an uploaded image, ignores blank URLs, and falls back to CoverIllustration on error with retry on src change', () => {
+    const { container, rerender } = renderWithIntl(<DeckCover pair="KO → VI" image="   " illustration={{ key: 4, seed: 'deck-1' }} />)
+    expect(container.querySelector('img')).toBeNull()
+    expect(container.querySelector('[data-slot="cover-illustration"]')).toHaveAttribute('data-key', '4')
+
+    rerender(<DeckCover pair="KO → VI" image="/noodles.png" illustration={{ key: 4, seed: 'deck-1' }} />)
     const img = container.querySelector('img')!
     expect(img).toHaveAttribute('alt', '')
     expect(img).toHaveClass('object-contain')
-    expect(img).not.toHaveClass('mix-blend-multiply')
-    expect(container.querySelector('[data-slot="aurora-artwork"]')).toBeNull()
+    expect(container.querySelector('[data-slot="cover-illustration"]')).toBeNull()
+
+    fireEvent.error(img)
+    expect(container.querySelector('img')).toBeNull()
+    expect(container.querySelector('[data-slot="cover-illustration"]')).toHaveAttribute('data-key', '4')
+
+    rerender(<DeckCover pair="KO → VI" image="/noodles-v2.png" illustration={{ key: 4, seed: 'deck-1' }} />)
+    expect(container.querySelector('img')).toHaveAttribute('src', '/noodles-v2.png')
   })
 
-  it('draws the hero cover larger for deck detail pages', () => {
-    const { container } = renderWithIntl(<DeckCover size="hero" pair="KO → VI" illustration={{ seed: 'deck-1' }} />)
+  it('draws the hero cover larger for deck detail pages and supports dueBadge or reserveTopRow', () => {
+    const { container, rerender } = renderWithIntl(<DeckCover size="hero" dueBadge="6 cần ôn" illustration={{ seed: 'deck-2' }} part="sec/g5/cvw" />)
     const cover = container.querySelector('[data-slot="deck-cover"]')!
     expect(cover).toHaveAttribute('data-size', 'hero')
-    expect(cover).toHaveClass('h-36', 'md:h-58')
-    expect(cover.querySelector('[data-slot="aurora-artwork"]')).not.toBeNull()
-  })
-
-  it('renders a due badge pill on obsidian ground and supports hiding the pair chip or reserving the top row', () => {
-    const { container, rerender } = renderWithIntl(<DeckCover dueBadge="6 cần ôn" illustration={{ seed: 'deck-2' }} part="sec/g5/cvw" />)
+    expect(cover).toHaveClass('scheme-paper', 'h-36', 'md:h-58')
     expect(container.querySelector('[data-part="sec/g5/cvw/cv/pr"]')).toBeNull()
     const due = container.querySelector('[data-part="sec/g5/cvw/cv/due"]')!
     expect(due).toHaveTextContent('6 cần ôn')
-    expect(due).toHaveClass('bg-obsidian-base/75', 'text-obsidian-ink', 'backdrop-blur-sm')
+    expect(due).toHaveClass('bg-object/90', 'text-pillar-vocab-foreground', 'backdrop-blur-sm')
+
     rerender(<DeckCover reserveTopRow illustration={{ seed: 'deck-2' }} />)
     const topRow = container.querySelector('[data-slot="deck-cover-top"]')!
     expect(topRow).toHaveClass('min-h-6', 'md:min-h-6.5')
@@ -51,24 +76,52 @@ describe('DeckCover (Obsidian Aurora zero-text cover)', () => {
 })
 
 describe('DeckCoverThumb', () => {
-  it('renders a zero-text Obsidian Aurora thumbnail at 56 px (md) or 64 px (lg), or an uploaded image', () => {
-    const { container, rerender } = renderWithIntl(<DeckCoverThumb illustration={{ key: 3, seed: 'd1' }} />)
+  it.each([
+    [0, '1'],
+    [1, '2'],
+    [49, '2'],
+    [50, '3'],
+    [undefined, '3'],
+  ] as const)('maps cardCount=%s to %s cascade layer(s) with clear top reveal', (cardCount, layers) => {
+    const { container } = renderWithIntl(<DeckCoverThumb cardCount={cardCount} illustration={{ key: 3, seed: 'd1' }} size="lg" />)
     const thumb = container.querySelector('[data-slot="deck-cover-thumb"]')!
-    expect(thumb).toHaveClass('size-14', 'rounded-2xl', 'bg-obsidian-base')
-    expect(thumb).not.toHaveClass('scheme-paper')
+    expect(thumb).toHaveClass('scheme-paper', 'size-16')
+    expect(thumb).toHaveAttribute('data-kind', 'deck')
+    expect(thumb).toHaveAttribute('data-layers', layers)
     expect(thumb).toHaveAttribute('aria-hidden', 'true')
-    expect(thumb.querySelector('[data-slot="aurora-artwork"]')).toHaveAttribute('data-key', '3')
-    expect(thumb.querySelector('[data-slot="cover-illustration"]')).toBeNull()
+    if (layers === '1') {
+      expect(thumb.querySelector('.deck-cascade-near')).toBeNull()
+      expect(thumb.querySelector('.deck-cascade-face')).toHaveClass('mt-0')
+    } else if (layers === '2') {
+      expect(thumb.querySelector('.deck-cascade-far')).toBeNull()
+      expect(thumb.querySelector('.deck-cascade-near')).toHaveClass('top-0')
+      expect(thumb.querySelector('.deck-cascade-face')).toHaveClass('mt-1.5')
+    } else {
+      expect(thumb.querySelector('.deck-cascade-far')).toHaveClass('top-0')
+      expect(thumb.querySelector('.deck-cascade-near')).toHaveClass('top-1.25')
+      expect(thumb.querySelector('.deck-cascade-face')).toHaveClass('mt-2.75')
+    }
+  })
 
-    rerender(<DeckCoverThumb illustration={{ seed: 'd1' }} size="lg" part="sec/g5/cvw/cv/co" />)
-    expect(container.querySelector('[data-slot="deck-cover-thumb"]')).toHaveClass('size-16', 'rounded-2xl')
-    expect(container.querySelector('[data-slot="deck-cover-thumb"]')).toHaveAttribute('data-part', 'sec/g5/cvw/cv/co')
+  it('renders folder, curated, and image error fallback cleanly', () => {
+    const { container, rerender } = renderWithIntl(<DeckCoverThumb kind="folder" illustration={{ seed: 'f1' }} size="lg" />)
+    const folder = container.querySelector('[data-slot="deck-cover-thumb"]')!
+    expect(folder).toHaveAttribute('data-kind', 'folder')
+    expect(folder.querySelector('[data-slot="deck-folder-tab"]')).toHaveClass('top-0')
+    expect(folder.querySelector('[data-slot="deck-folder-back"]')).toHaveClass('top-1.5')
+    expect(folder.querySelector('[data-slot="deck-folder-sheet"]')).toHaveClass('top-2.5')
+    expect(folder.querySelector('.deck-folder-front')).toHaveClass('mt-4')
 
-    rerender(<DeckCoverThumb illustration={{ seed: 'd1' }} image="/deck.png" size="lg" />)
-    const img = container.querySelector('img')!
-    expect(img).toHaveAttribute('src', '/deck.png')
-    expect(img).toHaveClass('object-cover')
-    expect(container.querySelector('[data-slot="aurora-artwork"]')).toBeNull()
+    rerender(<DeckCoverThumb kind="curated" illustration={{ seed: 'c1' }} size="lg" />)
+    const curated = container.querySelector('[data-slot="deck-cover-thumb"]')!
+    expect(curated).toHaveAttribute('data-kind', 'curated')
+    expect(curated.querySelector('.deck-index-clip')).toHaveClass('left-2.5')
+    expect(curated.querySelector('.deck-index-stamp')).not.toBeNull()
+
+    rerender(<DeckCoverThumb illustration={{ key: 6, seed: 'd1' }} image="/broken-thumb.png" size="lg" />)
+    fireEvent.error(container.querySelector('img')!)
+    expect(container.querySelector('img')).toBeNull()
+    expect(container.querySelector('[data-slot="cover-illustration"]')).toHaveAttribute('data-key', '6')
   })
 })
 

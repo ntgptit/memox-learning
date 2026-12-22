@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { useTableFile } from '@/infrastructure/spreadsheet/use-table-file'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { ContentSource } from '../data/content-admin'
 
 import { CuratedTreeImportDialog, type TreeImportChoice } from './curated-tree-import-dialog'
@@ -40,7 +41,9 @@ const TREE = '#Topik,\n*Bài 1,\n사과,quả táo\n*Bài 2,\n물,nước\n불,l
 describe('CuratedTreeImportDialog (SCR-A-CURATED-TREE-IMPORT)', () => {
   it('shows the format and its example before a file, and waits (ST-A-CURATED-TREE-IMPORT-OPEN)', () => {
     renderWithIntl(<Harness onImport={vi.fn()} />)
-    expect(screen.getByRole('dialog', { name: 'Nhập bộ thẻ mẫu từ tệp' })).toBeInTheDocument()
+    const dialog = screen.getByRole('dialog', { name: 'Nhập bộ thẻ mẫu từ tệp' })
+    expect(dialog).toBeInTheDocument()
+    assertScreenContracts(dialog)
     expect(screen.getByLabelText('Ví dụ định dạng')).toHaveTextContent('#Bộ gốc')
     expect(screen.getByRole('button', { name: 'Nhập' })).toBeDisabled()
   })

@@ -36,7 +36,7 @@ export function SignInView({ control, next, callbackFailed = false, unavailable,
       ) : errorText === null ? null : (
         <AuthNotice>{errorText}</AuthNotice>
       )}
-      <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4.5">
+      <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5">
         <EmailField control={control} name="email" label={t('auth.field.email')} error={emailError} part={'authbox/authr/authf/field'} />
         <PasswordField control={control} name="password" label={t('auth.field.password')} error={passwordError} autoComplete="current-password" part={'authbox/authr/authf/field-2'} />
         <AuthTextLink to="/forgot-password" data-part="authbox/authr/authf/more" className="self-end">

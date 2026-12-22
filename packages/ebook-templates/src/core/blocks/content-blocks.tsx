@@ -881,7 +881,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
       return (
         <article className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            {block.payload.title ? <h3 className="text-base font-semibold text-foreground">{renderInlineEmphasis(block.payload.title)}</h3> : null}
+            {block.payload.title ? <h3 data-free-name="" className="text-balance text-base font-semibold text-foreground">{renderInlineEmphasis(block.payload.title)}</h3> : null}
             {block.payload.audioCue ? <AudioTrigger cue={block.payload.audioCue} /> : null}
           </div>
           <div className="flex flex-col gap-3">

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { ClientLogIssue } from '../data/client-log-issues'
 
 import { LogIssuesScreen } from './log-issues-screen'
@@ -47,8 +48,9 @@ beforeEach(() => {
 
 describe('LogIssuesScreen (SCR-A-LOG-ISSUES)', () => {
   it('lists the issues in the order of the server with their flags and week (ST-A-LOG-ISSUES-LOADED)', async () => {
-    await renderWithRouter(<LogIssuesScreen />, '/admin/logs/issues')
+    const { container } = await renderWithRouter(<LogIssuesScreen />, '/admin/logs/issues')
     const table = await screen.findByRole('table', { name: 'Vấn đề từ thiết bị' })
+    assertScreenContracts(container)
     const rows = within(table).getAllByRole('row').slice(1)
     expect(within(rows[0]!).getByText('Tái phát')).toBeInTheDocument()
     expect(within(rows[0]!).getByText('Đã sửa')).toBeInTheDocument()
@@ -72,6 +74,7 @@ describe('LogIssuesScreen (SCR-A-LOG-ISSUES)', () => {
     await renderWithRouter(<LogIssuesScreen />, '/admin/logs/issues')
     await user.click(within(await screen.findByRole('table', { name: 'Vấn đề từ thiết bị' })).getByRole('button', { name: 'Xem vấn đề: reading the exams failed' }))
     const dialog = await screen.findByRole('dialog')
+    assertScreenContracts(dialog)
     expect(within(dialog).getByText('Error: socket closed')).toBeInTheDocument()
     await user.type(within(dialog).getByLabelText('Mã sổ lỗi'), '2026-12-18-exam-read')
     await user.click(within(dialog).getByRole('button', { name: 'Lưu trạng thái' }))

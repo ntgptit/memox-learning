@@ -68,7 +68,7 @@ export function ForgotPasswordView(props: ForgotPasswordViewProps) {
       <AuthHeading title={t('auth.forgot.title')} description={t('auth.forgot.description')} />
       {unavailable ? <AuthNotice>{t('auth.notice.unavailable')}</AuthNotice> : null}
       {lockout.total !== null ? <LockoutNotice secondsLeft={lockout.secondsLeft} /> : errorText === null ? null : <AuthNotice>{errorText}</AuthNotice>}
-      <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4.5">
+      <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5">
         <EmailField control={control} name="email" label={t('auth.field.email')} error={emailError} part={'authbox/authr/authf/field'} />
         <SubmitButton label={t('auth.forgot.submit')} busyLabel={t('auth.forgot.submitting')} pending={pending} disabled={lockout.locked} />
       </form>

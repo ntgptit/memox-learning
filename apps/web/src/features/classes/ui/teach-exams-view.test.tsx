@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { MyExam } from '../data/my-content-rpc'
 
 import { NewExamDialog, type NewExamDialogProps } from '@/features/exam-authoring'
@@ -12,8 +13,9 @@ const exam: MyExam = { id: 'e1', code: 'de-luyen-tap-06', title: 'Đề luyện 
 
 describe('TeachExamsView (S49, SCR-C-TEACH-EXAMS)', () => {
   it('lists the exams with their state and what is left to write, the archived ones folded (ST-C-TEACH-EXAMS-LOADED, -ARCHIVED, ACT-C-TEACH-EXAMS-OPEN)', async () => {
-    await renderWithRouter(<TeachExamsView status="ready" onRetry={vi.fn()} exams={[exam, { ...exam, id: 'e2', title: 'Đề cũ', status: 'published', archivedAt: '2026-11-01' }]} onCreate={vi.fn()} dialog={null} />)
+    const { container } = await renderWithRouter(<TeachExamsView status="ready" onRetry={vi.fn()} exams={[exam, { ...exam, id: 'e2', title: 'Đề cũ', status: 'published', archivedAt: '2026-11-01' }]} onCreate={vi.fn()} dialog={null} />)
     expect(await screen.findByRole('link', { name: /Đề luyện tập 06, phần Nghe.*TOPIK I, 27\/30 câu\. Còn 3 câu chưa soạn.*Nháp/s })).toHaveAttribute('href', '/teach/exams/e1')
+    assertScreenContracts(container)
     await userEvent.click(screen.getByRole('button', { name: /Đề đã lưu trữ \(1\)/ }))
     expect(screen.getByRole('link', { name: /Đề cũ.*Đã xuất bản/s })).toHaveAttribute('href', '/teach/exams/e2')
     expect(screen.getByRole('link', { name: 'Đề của tôi' })).toHaveAttribute('aria-current', 'page')
@@ -93,6 +95,7 @@ describe('NewExamDialog (SCR-C-NEW-EXAM)', () => {
     const onTitleChange = vi.fn()
     await renderWithRouter(<NewExamDialog {...dialogProps({ onKindChange, onTitleChange })} />)
     const dialog = await screen.findByRole('dialog', { name: 'Soạn đề mới' })
+    assertScreenContracts(dialog)
     expect(within(dialog).getByText('40 câu · 60 phút · 100 điểm')).toBeInTheDocument()
     expect(within(dialog).getByRole('button', { name: 'Tạo và soạn' })).toBeDisabled()
     await userEvent.type(within(dialog).getByRole('textbox', { name: 'Tên đề' }), 'A')
@@ -117,6 +120,7 @@ describe('NewExamDialog (SCR-C-NEW-EXAM)', () => {
   it('says when the frames do not load (ST-C-TEACH-EXAMS-FRAMES-ERROR) and when creating fails, keeping the fields to try again (ST-C-TEACH-EXAMS-CREATE-FAILED)', async () => {
     const first = await renderWithRouter(<NewExamDialog {...dialogProps({ status: 'error' })} />)
     const dialog = await screen.findByRole('dialog', { name: 'Soạn đề mới' })
+    assertScreenContracts(dialog)
     expect(within(dialog).getByText('Không tải được khung đề.')).toBeInTheDocument()
     expect(within(dialog).queryByRole('textbox', { name: 'Tên đề' })).toBeNull()
     first.unmount()

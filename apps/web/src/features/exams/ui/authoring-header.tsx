@@ -8,7 +8,7 @@ import type { ExamEditor } from '@/features/exam-authoring'
 import { useT } from '@/shared/hooks/use-t'
 import { glueLastWord } from '@/shared/lib/glue-last-word'
 import { cn } from '@/shared/lib/utils'
-import { ActionGroup, AppLink } from '@/shared/ui'
+import { ActionGroup, AppLink, SectionSurface } from '@/shared/ui'
 
 import type { ExamLink } from '../hooks/use-exam-routes'
 
@@ -37,7 +37,7 @@ export function AuthoringHeader({ editor, checks, links, matchesMedia }: Authori
   const questionFill = t('exam.authoring.questionFill', { count: authoredCount, total: targetTotal })
 
   const readinessTray = (
-    <div className="flex flex-col gap-3 rounded-4xl border border-border bg-surface-raised p-4 shadow-popover-elevated md:p-5">
+    <SectionSurface surface="tray" density="compact" className="flex flex-col gap-3 p-4 md:p-5">
       <div className="flex flex-col gap-2">
         <div className="flex items-baseline justify-between gap-2">
           <span aria-label={t('exam.authoring.progressLabel')} className="text-pretty type-label text-foreground">
@@ -73,7 +73,7 @@ export function AuthoringHeader({ editor, checks, links, matchesMedia }: Authori
           </p>
         )}
       </div>
-    </div>
+    </SectionSurface>
   )
 
   return (
@@ -160,7 +160,7 @@ export function AuthoringHeader({ editor, checks, links, matchesMedia }: Authori
               {questionFill}
             </span>
             {editor.exam.kind === 'practice' ? <span>{t('admin.exams.kind.practice')}</span> : null}
-            <span>{editor.frame.formatName} · {skillName}</span>
+            <span>{editor.frame.formatName}{'\u00A0· '}{skillName}</span>
           </div>
         </div>
         {editor.draft && !publishes ? (

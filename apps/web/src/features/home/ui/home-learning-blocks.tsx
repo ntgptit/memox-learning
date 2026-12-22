@@ -5,10 +5,11 @@ import { useIntl } from 'react-intl'
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
+import { useIsMobile } from '@/shared/hooks/use-mobile'
 import { useT } from '@/shared/hooks/use-t'
 import { clampPercent } from '@/shared/lib/percent'
 import { cn } from '@/shared/lib/utils'
-import { ActionGroup, AppLink, ClassTicket, CoverIllustration, DECK_TILE_GRID, DECK_TILE_SURFACE, DeckCoverThumb, EMPTY_STATE_ILLUSTRATION, MiniKey } from '@/shared/ui'
+import { ActionGroup, AppLink, BentoGrid, ClassTicket, CoverIllustration, DECK_TILE_SURFACE, DeckCoverThumb, EMPTY_STATE_ILLUSTRATION, MiniKey, SectionHeading, SectionSurface } from '@/shared/ui'
 
 import type { HomeStudyingDeck } from '../domain/home-blocks'
 import type { HomeLink } from '../domain/home-links'
@@ -24,15 +25,7 @@ const QUICK_ACTION = buttonVariants({
 })
 
 export function HomeSectionHead({ id, part, title, tools, more }: { id: string; part: string; title: string; tools?: ReactNode; more?: ReactNode }) {
-  return (
-    <div data-part={part} className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2">
-      <h2 id={id} data-part={`${part}/h2`} className="type-heading md:flex-1">
-        {title}
-      </h2>
-      {tools}
-      {more}
-    </div>
-  )
+  return <SectionHeading id={id} part={part} title={title} tools={tools} more={more} />
 }
 
 export function MoreLink({ part, target, children }: { part: string; target: HomeLink; children: ReactNode }) {
@@ -110,6 +103,7 @@ const nth = (name: string, index: number) => (index === 0 ? name : `${name}-${in
 
 function StudyingDeckTile({ deck, cvw, multiPair }: { deck: HomeStudyingDeck; cvw: string; multiPair: boolean }) {
   const t = useT()
+  const isMobile = useIsMobile()
   const metaId = useId()
   const isDue = deck.dueCount > 0
   const hasQuickAction = isDue || deck.newCount > 0
@@ -127,7 +121,7 @@ function StudyingDeckTile({ deck, cvw, multiPair }: { deck: HomeStudyingDeck; cv
         aria-describedby={metaId}
         className={DECK_TILE_SURFACE}
       >
-        <DeckCoverThumb size="lg" part={`${cvw}/cv`} illustration={{ key: deck.illustrationKey, seed: deck.id }} />
+        <DeckCoverThumb size={isMobile ? 'sm' : 'lg'} kind={deck.isFolder ? 'folder' : 'deck'} cardCount={deck.cardCount} part={`${cvw}/cv`} illustration={{ key: deck.illustrationKey, seed: deck.id }} />
         <div data-slot="deck-tile-body" className="flex min-w-0 flex-1 flex-col gap-2">
           <div className="flex min-h-6 items-center justify-between gap-2">
             <p data-part={`${cvw}/cv-t`} data-free-name="" className="min-w-0 flex-1 truncate text-foreground type-item">
@@ -185,7 +179,7 @@ export function HomeStudying({ part, decks, tools }: { part: string; decks: Home
     <section aria-labelledby="home-studying" data-part={part} className="flex flex-col gap-4">
       <HomeSectionHead id="home-studying" part={`${part}/sh`} title={t('home.studying.title')} tools={tools} more={<MoreLink part={`${part}/sh/more`} target={{ to: '/decks' }}>{t('home.studying.all')}</MoreLink>} />
       {decks.length === 0 ? (
-        <div data-part={`${part}/empty`} className="flex flex-col items-start gap-4 rounded-3xl border border-border bg-surface-raised p-5 shadow-card-rest sm:flex-row sm:items-center md:p-6">
+        <SectionSurface data-part={`${part}/empty`} className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
           <CoverIllustration illustrationKey={EMPTY_STATE_ILLUSTRATION['ST-C-HOME-STUDYING-EMPTY']} seed="ST-C-HOME-STUDYING-EMPTY" className="size-20 shrink-0" />
           <div className="flex min-w-0 flex-col gap-2">
             <p className="text-muted-foreground type-body">{t('home.empty.body')}</p>
@@ -198,13 +192,13 @@ export function HomeStudying({ part, decks, tools }: { part: string; decks: Home
               </AppLink>
             </ActionGroup>
           </div>
-        </div>
+        </SectionSurface>
       ) : (
-        <ul data-part={`${part}/g5`} className={DECK_TILE_GRID}>
+        <BentoGrid as="ul" columns={3} part={`${part}/g5`}>
           {decks.map((deck, index) => (
             <StudyingDeckTile key={deck.id} deck={deck} cvw={`${part}/g5/${nth('cvw', index)}`} multiPair={multiPair} />
           ))}
-        </ul>
+        </BentoGrid>
       )}
     </section>
   )
@@ -212,7 +206,8 @@ export function HomeStudying({ part, decks, tools }: { part: string; decks: Home
 
 export function HomeDeckTools({ part, withCreate, className }: { part: string; withCreate: boolean; className?: string }) {
   const t = useT()
-  const tool = buttonVariants({ variant: 'outline' })
+  const isMobile = useIsMobile()
+  const tool = buttonVariants({ variant: 'outline', size: isMobile ? 'default' : 'sm' })
   return (
     <ActionGroup data-part={part} className={className}>
       <AppLink to="/decks/import" data-part={`${part}/btn`} className={tool}>

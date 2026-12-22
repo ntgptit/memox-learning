@@ -9,13 +9,12 @@ import { Spinner } from '@/components/ui/spinner'
 import { useT } from '@/shared/hooks/use-t'
 import { glueLastWord } from '@/shared/lib/glue-last-word'
 import { leadingSyllable } from '@/shared/lib/leading-syllable'
-import { cn } from '@/shared/lib/utils'
 import { deckCoverTransitionName, sharedObjectProps } from '@/shared/lib/view-transition'
-import { AppLink, ConfirmDialog, DeckCover } from '@/shared/ui'
+import { AppLink, ConfirmDialog, DeckCover, SectionSurface, StagePageShell, sectionSurfaceClassName } from '@/shared/ui'
 
 import type { CuratedPreviewModel } from '../screens/curated-model'
 
-import { DECK_BENTO_CARD, DECK_BENTO_LIST, DECK_BENTO_TRAY, DECK_PAGE_SHELL, DeckMist, DeckStageFrame } from './deck-blocks'
+import { DECK_PAGE_SHELL, DeckMist } from './deck-blocks'
 
 const nth = (name: string, index: number) => (index === 0 ? name : `${name}-${index + 1}`)
 
@@ -53,7 +52,15 @@ function CardRows({ model, onSpeak }: { model: CuratedPreviewModel; onSpeak?: (w
           {t('curated.previewTitle', { shown: model.cards.length, total: model.cardCount })}
         </h2>
       </div>
-      <ul data-part="sec/rows" className={cn(DECK_BENTO_LIST, 'divide-y divide-border')}>
+      <ul
+        data-slot="section-surface"
+        data-surface="raised"
+        data-part="sec/rows"
+        className={sectionSurfaceClassName({
+          density: 'flush',
+          className: 'divide-y divide-border overflow-hidden rounded-4xl',
+        })}
+      >
         {model.cards.map((card, index) => {
           const part = `sec/rows/${nth('row', index)}`
           return (
@@ -63,8 +70,8 @@ function CardRows({ model, onSpeak }: { model: CuratedPreviewModel; onSpeak?: (w
                   {leadingSyllable(card.word)}
                 </span>
                 <span data-part={`${part}/rb`} className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span lang={model.wordLang} data-part={`${part}/rb/tt`} className="break-keep type-item text-foreground">
-                    {card.word}
+                  <span lang={model.wordLang} data-part={`${part}/rb/tt`} data-free-name="" className="break-keep type-item text-foreground">
+                    {glueLastWord(card.word)}
                   </span>
                   <span lang={model.meaningLang} data-part={`${part}/rb/st`} className="type-meta text-muted-foreground">
                     {card.meaning}
@@ -117,8 +124,30 @@ function Ready(props: CuratedPreviewViewProps & { model: CuratedPreviewModel }) 
   const t = useT()
   const { model, copy } = props
   const copying = copy.status === 'copying'
+  const band = (
+    <div className="flex flex-col gap-3 md:gap-4">
+      <BackLink />
+      <section
+        aria-labelledby="curated-title"
+        data-part="dhead"
+        className="flex flex-col gap-4 lg:grid lg:grid-cols-4 lg:items-start lg:gap-x-8 lg:gap-y-0"
+      >
+        <div data-part="dhead/cvw" className="w-48 shrink-0 md:w-72 lg:w-auto" {...sharedObjectProps(deckCoverTransitionName(model.id), ['/curated'])}>
+          <DeckCover kind="curated" part="dhead/cvw" size="hero" pair={model.pair} illustration={{ seed: model.id }} />
+        </div>
+        <div data-part="dhead/txt" className="flex min-w-0 flex-1 flex-col gap-2 lg:col-span-3">
+          <h1 id="curated-title" lang={model.wordLang} data-part="dhead/txt/h1" data-free-name="" aria-label={model.title} className="text-balance break-keep type-display text-foreground">
+            {glueLastWord(model.title)}
+          </h1>
+          <p data-part="dhead/txt/lead" className="type-lead text-muted-foreground">
+            {t('curated.summary', { name: model.subtitle, count: model.cardCount })}
+          </p>
+        </div>
+      </section>
+    </div>
+  )
   const tray = (
-    <div className={cn(DECK_BENTO_TRAY, 'flex flex-col gap-4')}>
+    <SectionSurface surface="tray" className="flex flex-col gap-4 p-4 md:p-6">
       <div data-part="dhead/cl" className="flex flex-wrap items-center gap-2">
         {model.tags.map((tag) => (
           <Badge key={tag} variant="secondary">
@@ -137,35 +166,17 @@ function Ready(props: CuratedPreviewViewProps & { model: CuratedPreviewModel }) 
           {t(copying ? 'curated.adding' : 'curated.add')}
         </Button>
       </div>
-    </div>
+    </SectionSurface>
   )
   return (
-    <>
-      <DeckStageFrame tray={tray}>
-        <div className="flex flex-col gap-3 md:gap-4">
-          <BackLink />
-          <section
-            aria-labelledby="curated-title"
-            data-part="dhead"
-            className="flex flex-col gap-4 lg:grid lg:grid-cols-4 lg:items-start lg:gap-x-8 lg:gap-y-0"
-          >
-            <div data-part="dhead/cvw" className="w-48 shrink-0 md:w-72 lg:w-auto" {...sharedObjectProps(deckCoverTransitionName(model.id), ['/curated'])}>
-              <DeckCover part="dhead/cvw" size="hero" pair={model.pair} illustration={{ seed: model.id }} />
-            </div>
-            <div data-part="dhead/txt" className="flex min-w-0 flex-1 flex-col gap-2 lg:col-span-3">
-              <h1 id="curated-title" lang={model.wordLang} data-part="dhead/txt/h1" data-free-name="" aria-label={model.title} className="text-balance break-keep type-display text-foreground">
-                {glueLastWord(model.title)}
-              </h1>
-              <p data-part="dhead/txt/lead" className="type-lead text-muted-foreground">
-                {t('curated.summary', { name: model.subtitle, count: model.cardCount })}
-              </p>
-            </div>
-          </section>
-        </div>
-      </DeckStageFrame>
-      <div className="relative mx-auto flex w-full max-w-312 flex-col gap-8 px-4 pt-8 md:gap-10 md:px-6 md:pt-10">
-        <CardRows model={model} onSpeak={props.onSpeak} />
-      </div>
+    <StagePageShell
+      launchState="ready"
+      band={band}
+      bandClassName="px-4 pt-4 pb-14 md:px-10 md:pt-8 md:pb-20"
+      tray={tray}
+      bodyClassName="gap-8 pt-8 md:gap-10 md:pt-10"
+    >
+      <CardRows model={model} onSpeak={props.onSpeak} />
       <ConfirmDialog
         open={props.confirmOpen}
         onOpenChange={props.onConfirmOpenChange}
@@ -175,64 +186,88 @@ function Ready(props: CuratedPreviewViewProps & { model: CuratedPreviewModel }) 
         cancelLabel={t('common.cancel')}
         onConfirm={props.onConfirmAdd}
       />
-    </>
+    </StagePageShell>
   )
 }
 
 export function CuratedPreviewView(props: CuratedPreviewViewProps) {
   const t = useT()
+  if (props.status === 'ready' && props.model !== null) {
+    return <Ready {...props} model={props.model} />
+  }
+  if (props.status === 'loading') {
+    return (
+      <StagePageShell
+        launchState="loading"
+        ariaBusy
+        bandClassName="px-4 pt-4 pb-14 md:px-10 md:pt-8 md:pb-20"
+        band={
+          <div className="flex flex-col gap-3 md:gap-4">
+            <BackLink />
+            <div aria-hidden="true" className="flex flex-col gap-4 lg:grid lg:grid-cols-4 lg:items-start lg:gap-x-8 lg:gap-y-0">
+              <Skeleton className="aspect-7/5 w-48 shrink-0 md:w-72 lg:w-auto" />
+              <div className="flex min-w-0 flex-1 flex-col gap-3 lg:col-span-3">
+                <Skeleton className="h-10 w-2/3" />
+                <Skeleton className="h-5 w-1/2" />
+              </div>
+            </div>
+          </div>
+        }
+        tray={
+          <SectionSurface surface="tray" className="flex flex-col gap-4 p-4 md:p-6">
+            <Skeleton aria-hidden="true" className="h-12 w-full" />
+          </SectionSurface>
+        }
+        bodyClassName="gap-8 pt-8 md:gap-10 md:pt-10"
+      >
+        <div aria-busy="true">
+          <p role="status" className="sr-only type-meta">
+            {t('common.loading')}
+          </p>
+          <SectionSurface className="flex flex-col gap-3 p-5 md:p-6">
+            <Skeleton aria-hidden="true" className="h-14 w-full" />
+            <Skeleton aria-hidden="true" className="h-14 w-full" />
+          </SectionSurface>
+        </div>
+      </StagePageShell>
+    )
+  }
   return (
     <div className={DECK_PAGE_SHELL}>
       <DeckMist />
-      {props.status === 'ready' && props.model !== null ? (
-        <Ready {...props} model={props.model} />
-      ) : (
-        <div className="relative mx-auto flex w-full max-w-312 flex-col gap-6 px-4 pt-4 md:px-6 md:pt-6">
-          <BackLink />
-          {props.status === 'loading' ? (
-            <div aria-busy="true" className={cn(DECK_BENTO_CARD, 'flex flex-col gap-6 lg:flex-row lg:gap-8')}>
-              <p role="status" className="sr-only type-meta">
-                {t('common.loading')}
-              </p>
-              <Skeleton className="h-36 w-32 shrink-0 md:h-58 md:w-72" />
-              <div className="flex flex-1 flex-col gap-4">
-                <Skeleton className="h-10 w-2/3" />
-                <Skeleton className="h-5 w-1/2" />
-                <Skeleton className="h-12 w-60" />
-              </div>
-            </div>
-          ) : props.status === 'error' ? (
-            <div className={DECK_BENTO_CARD}>
-              <Alert variant="destructive">
-                <AlertTitle>{t('curated.errorTitle')}</AlertTitle>
-                <AlertDescription>{t(props.offline ? 'curated.errorOffline' : 'curated.errorBody')}</AlertDescription>
-                <AlertAction>
-                  <Button variant="outline" size="sm" onClick={props.onRetry}>
-                    {t('common.retry')}
-                  </Button>
-                </AlertAction>
-              </Alert>
-            </div>
-          ) : (
-            <div className={DECK_BENTO_CARD}>
-              <Empty>
-                <EmptyHeader>
-                  <EmptyMedia variant="icon">
-                    <BookOpenIcon aria-hidden="true" />
-                  </EmptyMedia>
-                  <EmptyTitle>{t('curated.notFoundTitle')}</EmptyTitle>
-                  <EmptyDescription>{t('curated.notFoundBody')}</EmptyDescription>
-                </EmptyHeader>
-                <EmptyContent>
-                  <AppLink to="/curated" className={buttonVariants({ variant: 'outline' })}>
-                    {t('curated.title')}
-                  </AppLink>
-                </EmptyContent>
-              </Empty>
-            </div>
-          )}
-        </div>
-      )}
+      <div className="@container relative mx-auto flex w-full max-w-312 min-w-0 flex-col gap-6 px-4 pt-4 md:px-6 md:pt-6">
+        <BackLink />
+        {props.status === 'error' ? (
+          <SectionSurface className="p-5 md:p-6">
+            <Alert variant="destructive">
+              <AlertTitle>{t('curated.errorTitle')}</AlertTitle>
+              <AlertDescription>{t(props.offline ? 'curated.errorOffline' : 'curated.errorBody')}</AlertDescription>
+              <AlertAction>
+                <Button variant="outline" size="sm" onClick={props.onRetry}>
+                  {t('common.retry')}
+                </Button>
+              </AlertAction>
+            </Alert>
+          </SectionSurface>
+        ) : (
+          <SectionSurface className="p-5 md:p-6">
+            <Empty>
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <BookOpenIcon aria-hidden="true" />
+                </EmptyMedia>
+                <EmptyTitle>{t('curated.notFoundTitle')}</EmptyTitle>
+                <EmptyDescription>{t('curated.notFoundBody')}</EmptyDescription>
+              </EmptyHeader>
+              <EmptyContent>
+                <AppLink to="/curated" className={buttonVariants({ variant: 'outline' })}>
+                  {t('curated.title')}
+                </AppLink>
+              </EmptyContent>
+            </Empty>
+          </SectionSurface>
+        )}
+      </div>
     </div>
   )
 }

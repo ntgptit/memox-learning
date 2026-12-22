@@ -10,7 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
-import { AppLink, MiniSheet } from '@/shared/ui'
+import { AppLink, MiniSheet, SectionSurface } from '@/shared/ui'
 
 import type { TeachAssignmentRow } from './teach-class-types'
 import { useDueWords } from './use-due-words'
@@ -129,8 +129,9 @@ export function TeachClassAssignments({
     return normalizeSearch(row.title).includes(normalizedQuery)
   })
   return (
-    <section aria-labelledby="teach-class-assignments" className={cn('flex min-w-0 flex-col gap-4 rounded-4xl border border-border bg-surface-raised p-5 shadow-card-rest md:p-6', className)}>
-      <div data-part="sec/sh" className="flex items-center justify-between gap-4">
+    <SectionSurface as="section" aria-labelledby="teach-class-assignments" className={cn('p-5 md:p-6', className)}>
+      <div className="flex min-w-0 flex-col gap-4">
+        <div data-part="sec/sh" className="flex items-center justify-between gap-4">
         <h2 id="teach-class-assignments" data-part="sec/sh/h2" className="type-heading text-foreground">{t('class.assignments.title')}</h2>
         {archived ? null : (
           <Button data-part="sec/sh/btn" onClick={onAssign}>
@@ -222,6 +223,7 @@ export function TeachClassAssignments({
           </CollapsibleContent>
         </Collapsible>
       )}
-    </section>
+      </div>
+    </SectionSurface>
   )
 }

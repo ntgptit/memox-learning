@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { useCanSpeak } from '@/shared/hooks/use-can-speak'
 import { useT } from '@/shared/hooks/use-t'
 import { speak } from '@/shared/lib/speech'
-import { ClassTicket, CoverIllustration, ExamPaper, StudyCard, StudyCardDeck, StudyCardFooter, StudyCardHeader, StudyCardReading, StudyCardWord } from '@/shared/ui'
+import { ClassTicket, CoverIllustration, ExamPaper, ObjectCompact, StudyCard, StudyCardDeck, StudyCardFooter, StudyCardHeader, StudyCardReading, StudyCardWord } from '@/shared/ui'
 
 import type { HomeNext, HomeNextCard } from '../domain/home-plan'
 import { isDueSoon } from '../domain/next-carousel'
@@ -23,12 +23,14 @@ function HeroStudyCard({
   card,
   prompt,
   interactive,
+  compact,
   active,
 }: {
   deckName: string
   card: HomeNextCard
   prompt: string
   interactive: boolean
+  compact: boolean
   active: boolean
 }) {
   const t = useT()
@@ -44,7 +46,7 @@ function HeroStudyCard({
   const hasControls = interactive && (canSpeak || hasMeaning)
   return (
     <StudyCard
-      size={interactive ? 'stage' : 'hero'}
+      size={compact ? 'compact' : interactive ? 'laptop' : 'hero'}
       aria-hidden={hasControls ? undefined : true}
       className={interactive ? 'motion-hero-preview' : undefined}
     >
@@ -103,11 +105,11 @@ function HeroStudyCard({
   )
 }
 
-export function HomeNextObject({ next, interactive = false, active = true }: { next: HomeNext; interactive?: boolean; active?: boolean }) {
+export function HomeNextObject({ next, interactive = false, compact = false, active = true }: { next: HomeNext; interactive?: boolean; compact?: boolean; active?: boolean }) {
   const t = useT()
   const { formatDate, locale } = useIntl()
   const [now] = useState(() => new Date())
-  const cardSize = interactive ? 'stage' : 'hero'
+  const cardSize = compact ? 'compact' : interactive ? 'laptop' : 'hero'
   switch (next.kind) {
     case 'review':
     case 'learn': {
@@ -123,7 +125,7 @@ export function HomeNextObject({ next, interactive = false, active = true }: { n
           </StudyCard>
         )
       }
-      return <HeroStudyCard deckName={next.card.deckName} card={next.card} prompt={prompt} interactive={interactive} active={active} />
+      return <HeroStudyCard deckName={next.card.deckName} card={next.card} prompt={prompt} interactive={interactive} compact={compact} active={active} />
     }
     case 'resume':
       if (next.card !== undefined) {
@@ -133,6 +135,7 @@ export function HomeNextObject({ next, interactive = false, active = true }: { n
             card={next.card}
             prompt={t('home.next.resume.cardPrompt', { game: t(`study.step.${next.session.step as 'review'}`) })}
             interactive={interactive}
+            compact={compact}
             active={active}
           />
         )
@@ -148,7 +151,7 @@ export function HomeNextObject({ next, interactive = false, active = true }: { n
       )
     case 'assignment': {
       const { assignment } = next
-      return (
+      const ticket = (
         <div aria-hidden="true" className="w-full max-w-md">
           <ClassTicket
             code={assignment.classMark ?? ''}
@@ -169,13 +172,14 @@ export function HomeNextObject({ next, interactive = false, active = true }: { n
           />
         </div>
       )
+      return compact ? <ObjectCompact>{ticket}</ObjectCompact> : ticket
     }
     case 'exam': {
       const { attempt } = next
       return (
         <div aria-hidden="true">
           <ExamPaper
-            size="md"
+            size={compact ? 'xs' : 'md'}
             format={attempt.skill === null ? t('home.next.exam.sheetAll') : t(`exam.skill.${attempt.skill}`)}
             heading={attempt.examTitle}
             lang={locale}
@@ -184,11 +188,13 @@ export function HomeNextObject({ next, interactive = false, active = true }: { n
         </div>
       )
     }
-    case 'start':
-      return (
+    case 'start': {
+      const art = (
         <div aria-hidden="true" className="flex justify-center">
-          <CoverIllustration illustrationKey={START_ILLUSTRATION} seed="ST-C-HOME-NEXT-START" className="size-76" />
+          <CoverIllustration illustrationKey={START_ILLUSTRATION} seed="ST-C-HOME-NEXT-START" className={interactive ? 'size-60' : 'size-76'} />
         </div>
       )
+      return compact ? <ObjectCompact>{art}</ObjectCompact> : art
+    }
   }
 }

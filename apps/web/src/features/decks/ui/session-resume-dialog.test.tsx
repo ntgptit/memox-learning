@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { SessionResumeDialog, type SessionResumeDialogProps } from './session-resume-dialog'
 
@@ -22,6 +23,7 @@ describe('SessionResumeDialog (SCR-C-SESSION-RESUME)', () => {
   it('shows the saved session\'s progress and resumes it on the learn screen (ST-C-SESSION-RESUME-OPEN, ACT-C-SESSION-RESUME-RESUME)', async () => {
     await renderWithRouter(<SessionResumeDialog {...props()} />)
     const dialog = await screen.findByRole('dialog', { name: 'Tiếp tục phiên học?' })
+    assertScreenContracts(dialog)
     expect(dialog).toHaveTextContent('Bạn đang học dở Món ăn Hàn Quốc ở bước Đoán, đã xong 40%.')
     expect(screen.getByRole('link', { name: 'Tiếp tục' })).toHaveAttribute('href', '/decks/d1/learn?session=continue')
   })

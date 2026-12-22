@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 16 | 1 | 3 | 0 | 2 | 22 |
+| Lỗi kỹ thuật | 16 | 1 | 3 | 0 | 3 | 23 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 0 | 2 |
-| **Tổng** | **18** | **1** | **3** | **0** | **2** | **24** |
+| **Tổng** | **18** | **1** | **3** | **0** | **3** | **25** |
 
 Chưa sửa (`OPEN`): **1**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **24/24** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **25/25** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -37,6 +37,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter) | Workflow APK vẫn chọn package web cũ sau khi đổi tên MemoX | other | major | FIXED | agent |
 | [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout) | Build APK thiếu ebook-templates do checkout bỏ sót packages | other | major | FIXED | test |
 | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background) | Âm thanh bài nghe luyện thi vẫn chạy khi chuyển sang app khác | compat | major | FIXED | user |
+| [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus) | Vạch ngang StudyCard cắt xuyên chữ khi không có Header và ô nhập hiện viền focus kép | ui-regression | major | FIXED | user |
 | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin) | exam-coach từ chối cả cấu hình khi danh sách origin có app iOS | compat | major | FIXED | agent |
 | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong) | Điền: đáp án có ngoặc bị chấm sai | other | major | FIXED | agent |
 | [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain) | Đăng nhập Google ở project Vercel mới quay về domain cũ study-bloom-mu | compat | major | FIXED | user |
@@ -65,6 +66,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi | Người dùng nói | Vì sao lọt |
 |---|---|---|---|---|---|---|---|
 | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background) | Âm thanh bài nghe luyện thi vẫn chạy khi chuyển sang app khác | compat | major | FIXED | user | Ở chức năng luyện thi ở client site, khi đang nghe mà chuyển app, Audio nó vẫn chạy mặc dù không hề nghe đc gì cả. | Test của ExamAudio chỉ phủ tải, tua, lặp, giới hạn lượt; không test nào đổi visibilityState, và kiểm màn chụp ảnh tĩnh không phát âm thanh. |
+| [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus) | Vạch ngang StudyCard cắt xuyên chữ khi không có Header và ô nhập hiện viền focus kép | ui-regression | major | FIXED | user | Luật toàn cục :focus-visible đang vẽ ra 2 đường viền tím đồng tâm tách nhau bởi khe trắng 2px; data-slot="study-card-ru… | Unit test JSDOM không đo giao cắt hình học giữa vạch absolute với chữ trên thẻ vắng Header, còn verify-screen-surface chỉ kiểm tra độ tương phản vòng focus >=… |
 | [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain) | Đăng nhập Google ở project Vercel mới quay về domain cũ study-bloom-mu | compat | major | FIXED | user | Vì đã deploy sang 1 project vercel mới, nhưng có vẻ chưa chuyển hết, chức năng google authen thì đang trỏ về link cũ | Lần chuyển project ngày 2026-12-21 không chạy lại mục Supabase Auth của vercel-setup.md và không thử đăng nhập trên domain mới. |
 
 ## Pattern kỹ thuật
@@ -86,7 +88,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `evidence-misleading` | 0 | — |
 | `unmeasured-assumption` | 1 | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second) |
 | `requirement-misread` | 0 | — |
-| `visual-hierarchy-gap` | 0 | — |
+| `visual-hierarchy-gap` | 1 | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus) |
 | `implicit-state-clobbered` | 1 | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) |
 | `verification-scope-gap` | 2 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list) |
 | `spec-rule-gap` | 5 · **lặp lại** | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave) |
@@ -174,6 +176,11 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Thao tác sau câu cuối không đổi gì và không báo lỗi lưu ([2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers))
 - [ ] `test`: Ẩn app thì đồng hồ đứng; không bao giờ hiện quá giới hạn ([2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second))
 - [ ] `guard`: Đỏ khi một ExamAudio có key không gồm startSeconds. ([2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment))
+
+**`ui-regression`** — Giao diện lệch sau khi sửa: cỡ, khoảng cách, căn chỉnh, tràn, dính viền
+
+- [ ] `test`: Kiểm tra StudyCard có Header giữ vạch trong luồng flex và thẻ không có Header không sinh study-card-rule. ([2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus))
+- [ ] `test`: Cấm các class focus-visible:ring-* cạnh tranh trên trường nhập và focus-visible:border-ring trên Button/TabsTrigger/Toggle/Badge. ([2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus))
 
 **`verification-gap`** — Kiểm chứng sai hoặc thiếu: ảnh gây hiểu lầm, chưa chụp, đo sai, báo xong khi chưa kiểm
 
@@ -332,6 +339,43 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `convention`: Luật TPK-CLI-58 ghi rõ âm thanh khu thi làm gì khi rời app và khi quay lại. (`docs/product/features/topik-exam-client.md`)
 - **File liên quan:** `apps/web/src/features/exams/ui/exam-audio.tsx`, `apps/web/src/features/exams/ui/use-audio-hold.ts`, `apps/web/src/shared/lib/audio-background.ts`, `apps/web/src/shared/hooks/use-audio-background.ts`
 - **Thẻ:** `audio`, `background`, `visibilitychange`, `capacitor`
+
+<a id="2026-12-21-study-card-rule-and-double-focus"></a>
+### 2026-12-21-study-card-rule-and-double-focus — Vạch ngang StudyCard cắt xuyên chữ khi không có Header và ô nhập hiện viền focus kép
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `visual-hierarchy-gap`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** shared-ui
+- **Người dùng nói:**
+  > Luật toàn cục :focus-visible đang vẽ ra 2 đường viền tím đồng tâm tách nhau bởi khe trắng 2px; data-slot="study-card-rule" đặt absolute inset-x-0 top-* cố định nên khi StudyCard không có StudyCardHeader chữ trồi lên bị đường kẻ cắt xuyên qua.
+- **Triệu chứng:**
+  Trên /dev, ô Input/InputGroup/Select khi focus hiện hai đường viền tím trong-ngoài tách nhau bởi khe trắng 2px; thẻ StudyCard session không có StudyCardHeader bị vạch tím cắt ngang giữa dòng từ vựng.
+- **Nguyên nhân trực tiếp:**
+  study-card-rule định vị tuyệt đối top-* bất kể có StudyCardHeader hay không; đồng thời quy tắc :focus-visible không phân tầng (unlayered) trong index.css đặt outline-offset: 2px + box-shadow nền chồng lên focus-visible:border-ring của trường nhập và nút bấm.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vạch phân cách của StudyCard tách khỏi luồng flex của StudyCardHeader nên không biến mất khi thẻ không truyền Header.
+  2. Quy tắc :focus-visible toàn cục dùng chung một kiểu outline-offset: 2px cho cả nút đặc lẫn ô nhập có sẵn border-ring.
+  3. Unit test cũ chỉ kiểm tra sự tồn tại của class trên từng slot riêng lẻ mà chưa kiểm tra trường hợp thẻ vắng Header và xung đột giữa outline toàn cục với focus-visible:ring/border.
+- **Nguyên nhân gốc:**
+  Vạch trang trí đặt ngoài luồng bố cục của phần tử điều kiện (Header) và hai cơ chế focus (CSS toàn cục không layer vs utility focus-visible của shadcn) cùng vẽ viền trên một phần tử.
+- **Cách sửa:**
+  Đưa study-card-rule tràn mép (-mx-*) vào trong luồng flex của StudyCardHeader (giữ nguyên diện mạo gốc khi có Header, tự ẩn khi không có Header và căn giữa từ bằng first:mt-auto/last:mb-auto; giữ vạch tím đỉnh + căn giữa chữ trên size compact); chuyển các trường nhập sang cơ chế 1 viền sắc nét (outline-offset: -1px) + hào quang 4px mềm trong index.css và bỏ focus-visible:border-ring/ring-* dư trên Button, TabsTrigger, Toggle, Badge.
+- **Phát hiện thế nào:**
+  Kiểm tra trực quan ảnh chụp 100% trên /dev ở 360x800 và 1440x900 (Light & Dark).
+- **Vì sao lọt qua các kiểm tra:**
+  Unit test JSDOM không đo giao cắt hình học giữa vạch absolute với chữ trên thẻ vắng Header, còn verify-screen-surface chỉ kiểm tra độ tương phản vòng focus >= 3:1 chứ không phạt hai vòng đồng tâm.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Vòng focus của toàn bộ điều khiển và bố cục các biến thể StudyCard.
+  - Đã kiểm: 554/554 vitest (components/ui, shared/ui, shared/styles), 18/18 verify-screen-surface.test.mjs, verify:screen sạch trên /study và /decks (Light & Dark), kiểm ảnh 100% trên /dev. (`apps/web/src/shared/ui/objects/study-card.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'absolute.*inset-x-0' apps/web/src/shared/ui/objects`
+  - Kết luận: Không còn vật thể nào trong shared/ui/objects đặt vạch phân cách bằng absolute inset-x-0.
+- **Phòng ngừa:**
+  - `test`: Kiểm tra StudyCard có Header giữ vạch trong luồng flex và thẻ không có Header không sinh study-card-rule. (`apps/web/src/shared/ui/objects/study-card.test.tsx`)
+  - `test`: Cấm các class focus-visible:ring-* cạnh tranh trên trường nhập và focus-visible:border-ring trên Button/TabsTrigger/Toggle/Badge. (`apps/web/src/components/ui/input.test.tsx`)
+- **File liên quan:** `apps/web/src/index.css`, `apps/web/src/shared/ui/objects/study-card.tsx`, `apps/web/src/shared/ui/objects/study-card.test.tsx`, `apps/web/src/components/ui/input.tsx`, `apps/web/src/components/ui/input-group.tsx`, `apps/web/src/components/ui/select.tsx`, `apps/web/src/components/ui/textarea.tsx`, `apps/web/src/components/ui/combobox.tsx`, `apps/web/src/components/ui/button.tsx`, `apps/web/src/components/ui/tabs.tsx`, `apps/web/src/components/ui/toggle.tsx`, `apps/web/src/components/ui/badge.tsx`, `apps/web/src/components/ui/input.test.tsx`
+- **Thẻ:** `study-card`, `focus-ring`, `double-border`, `tactile-stationery`
 
 <a id="2026-12-22-attempt-screen-redraws-every-second"></a>
 ### 2026-12-22-attempt-screen-redraws-every-second — Cả màn làm bài vẽ lại mỗi giây theo đồng hồ

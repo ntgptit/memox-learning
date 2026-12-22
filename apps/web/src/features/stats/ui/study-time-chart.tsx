@@ -3,11 +3,10 @@ import { useId, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import { buttonVariants } from '@/components/ui/button'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
-import { AppLink } from '@/shared/ui'
+import { AppLink, SectionSurface } from '@/shared/ui'
 
 import type { StatsModel } from '../screens/stats-model'
 
-import { STATS_BENTO_CARD } from './stats-blocks'
 import { useBucketLabels, useShortDate } from './use-bucket-labels'
 
 const nth = (name: string, index: number) => (index === 0 ? name : `${name}-${index + 1}`)
@@ -44,7 +43,7 @@ export function StudyTimeChart({ chart }: { chart: StatsModel['chart'] }) {
     }
   }
   return (
-    <section aria-labelledby="stats-chart-title" data-part="sec" className={cn(STATS_BENTO_CARD, 'flex flex-col gap-6')}>
+    <SectionSurface as="section" aria-labelledby="stats-chart-title" data-part="sec" className="flex flex-col gap-6 p-5 md:p-6">
       <div data-part="sec/sh" className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="flex min-w-0 flex-col gap-1">
           <h2 id="stats-chart-title" data-part="sec/sh/h2" className="type-heading text-foreground">
@@ -108,6 +107,6 @@ export function StudyTimeChart({ chart }: { chart: StatsModel['chart'] }) {
           </AppLink>
         </div>
       ) : null}
-    </section>
+    </SectionSurface>
   )
 }

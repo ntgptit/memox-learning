@@ -5,7 +5,7 @@ import { useIntl } from 'react-intl'
 import { Button } from '@/components/ui/button'
 import { useT } from '@/shared/hooks/use-t'
 import type { TableState } from '@/shared/lib/table-state'
-import { adminPageVariants, AppLink, DataTable, DataTableFilter, DataTablePager, DataTableSearch, DataTableToolbar, type DataTableColumn, type DataTableStatus } from '@/shared/ui'
+import { AdminPageHeader, AdminPageShell, AppLink, DataTable, DataTableFilter, DataTablePager, DataTableSearch, DataTableToolbar, type DataTableColumn, type DataTableStatus } from '@/shared/ui'
 
 import type { EditorStoryRow } from '../data/story-editor-rpc'
 import { STORY_STATUSES } from '../domain/story-table'
@@ -52,17 +52,17 @@ export function AdminStoriesView({ status, rows, total, refreshing, query, onQue
   ]
   const statusItems = [{ value: null, label: t('admin.stories.status.all') }, ...STORY_STATUSES.map((value) => ({ value, label: t(`admin.stories.status.${value}`) }))]
   return (
-    <div className={adminPageVariants()}>
-      <header data-part="ph" className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-balance type-title text-foreground max-md:sr-only">{t('admin.stories.title')}</h1>
-          <p className="text-pretty type-meta text-muted-foreground">{t('admin.stories.subtitle')}</p>
-        </div>
-        <Button onClick={onCreate}>
-          <PlusIcon data-icon="inline-start" aria-hidden="true" />
-          {t('admin.stories.new')}
-        </Button>
-      </header>
+    <AdminPageShell>
+      <AdminPageHeader
+        title={t('admin.stories.title')}
+        subtitle={t('admin.stories.subtitle')}
+        actions={
+          <Button onClick={onCreate}>
+            <PlusIcon data-icon="inline-start" aria-hidden="true" />
+            {t('admin.stories.new')}
+          </Button>
+        }
+      />
       <DataTableToolbar
         search={<DataTableSearch value={query.search} label={t('admin.stories.search')} onSearch={(search) => onQueryChange({ search })} />}
         activeCount={Object.keys(query.filters).length}
@@ -104,6 +104,6 @@ export function AdminStoriesView({ status, rows, total, refreshing, query, onQue
         <DataTablePager page={query.page} size={query.size} total={total} noun={t('admin.stories.noun')} onPageChange={(page) => onQueryChange({ page })} onSizeChange={(size) => onQueryChange({ size })} />
       ) : null}
       {dialog}
-    </div>
+    </AdminPageShell>
   )
 }

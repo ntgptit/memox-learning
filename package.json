@@ -26,6 +26,7 @@
     "cf:deploy": "wrangler deploy",
     "verify:screen": "node scripts/verify-screen.mjs",
     "verify:site": "node scripts/verify-site.mjs",
+    "verify:affected": "node scripts/verify-affected.mjs",
     "check:serve": "node scripts/check-serve.mjs",
     "brand:icons": "node scripts/brand-icons.mjs"
   },

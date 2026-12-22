@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { EditorBlock } from '../domain/story-editor-blocks'
 
 import { ChapterBlockEditor, type ChapterBlockEditorProps } from './chapter-block-editor'
@@ -40,9 +41,11 @@ function renderEditor(onRemove: (blockId: string) => void, { blocks = BLOCKS, on
 describe('ChapterBlockEditor (SCR-A-STORY-CHAPTER-REMOVE-BLOCK)', () => {
   it('asks again before removing a block; cancel keeps it (ST-A-STORY-CHAPTER-REMOVE-BLOCK-OPEN)', async () => {
     const onRemove = vi.fn()
-    renderEditor(onRemove)
+    const { container } = renderEditor(onRemove)
+    assertScreenContracts(container)
     await userEvent.click(screen.getByRole('button', { name: 'Bỏ khối 2' }))
     const dialog = await screen.findByRole('alertdialog', { name: 'Bỏ khối 2?' })
+    assertScreenContracts(dialog)
     expect(dialog).toHaveTextContent('Nội dung, bản dịch và từ đánh dấu của khối này bị xoá khi bạn lưu chương.')
     expect(onRemove).not.toHaveBeenCalled()
     await userEvent.click(within(dialog).getByRole('button', { name: 'Huỷ' }))
@@ -75,6 +78,7 @@ describe('ChapterBlockEditor (SCR-A-STORY-CHAPTER-RETYPE-BLOCK)', () => {
     renderEditor(vi.fn(), { blocks: PICTURE, onRetype })
     await pick(1, 'Ngăn cách')
     const dialog = await screen.findByRole('alertdialog', { name: 'Đổi khối 1 thành Ngăn cách?' })
+    assertScreenContracts(dialog)
     expect(dialog).toHaveTextContent('Ảnh và chú thích của khối này bị xoá khi bạn lưu chương.')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Huỷ' }))
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
