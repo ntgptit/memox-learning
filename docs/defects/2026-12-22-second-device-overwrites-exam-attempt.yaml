@@ -1,0 +1,56 @@
+id: 2026-12-22-second-device-overwrites-exam-attempt
+analysis_version: 2
+title: Thiết bị thứ hai ghi đè bài thi đã nộp
+status: FIXED
+kind: technical
+found_by: agent
+severity: critical
+area:
+- exams
+class: data-integrity
+pattern: spec-rule-gap
+symptom: |
+  Cùng một lượt mở trên hai máy: máy để quên tự đóng lượt khi hết giờ và đẩy bản expired lên trước, bài nộp đúng hạn của máy kia bị bỏ; hai máy cũng sửa đè đáp án của nhau.
+detection: |
+  Đọc code trong đợt rà lỗi khu luyện thi 2026-12-22, viết test tái hiện (đỏ) trước khi sửa. Test SQL đỏ vì chưa có hàm giữ chỗ và vì save_attempt giữ bản expired.
+direct_cause: |
+  fc_exams_save_attempt coi mọi lượt đã đóng là cuối cùng, bất kể đóng do hết giờ hay do nộp; không có nơi nào ghi thiết bị nào đang làm bài.
+why_chain:
+- Bài nộp bị bỏ vì server đã có bản expired do máy kia gửi trước.
+- Hai máy làm cùng lúc được vì server không biết thiết bị nào đang làm.
+- Đặc tả offline chỉ ghi "bản tải lên sau thắng theo từng câu", không nói gì về hai máy cùng làm một bài có giờ.
+root_cause: |
+  Đặc tả đồng bộ thiếu luật cho hai thiết bị cùng làm bài, nên cả server lẫn app không có bước chặn.
+fix: |
+  Bảng exam_device_leases và hai RPC claim/release; màn làm bài giữ chỗ, gia hạn, khoá nhập và báo khi máy khác đang làm (TPK-CLI-60). save_attempt: bài nộp đúng hạn thay bản expired, bài submitted là cuối cùng.
+escape: |
+  Test SQL cũ chỉ dựng một máy; test màn làm bài không có thiết bị thứ hai.
+regression:
+  risk: high
+  affected: Mọi lượt làm bài của người học (cả Luyện tập). Lỗi khi hỏi server thì vẫn cho làm, nên mất mạng không bị chặn.
+  verified: test:db; test hook và màn làm bài. Chưa kiểm trên hai máy thật.
+  ref: supabase/tests/sql/exam-device-leases.test.sql
+similar:
+  query: rg -n 'exam_attempts' supabase/schemas/public/functions/exams -l
+  results:
+  - where: supabase/schemas/public/functions/exams/fc_exams_save_attempt.sql
+    action: fixed
+    note: Đường duy nhất app người học đẩy lượt lên.
+  - where: supabase/schemas/public/functions/exams/fc_exams_submit_attempt.sql
+    action: not_applicable
+    note: Chỉ lượt thử của admin và giáo viên dùng; chấm ở server trong một transaction.
+prevention:
+- type: test
+  what: Hai thiết bị giành chỗ, hết hạn, trả chỗ; bài nộp đúng hạn thay bản expired; bài đã nộp không bị ghi đè.
+  ref: supabase/tests/sql/exam-device-leases.test.sql
+- type: convention
+  what: Luật TPK-CLI-60 ghi rõ một tài khoản một thiết bị và giới hạn khi mất mạng.
+  ref: docs/product/features/topik-exam-client.md
+files:
+- supabase/schemas/public/functions/exams/fc_exams_save_attempt.sql
+- apps/web/src/features/exams/hooks/use-exam-device.ts
+- apps/web/src/features/exams/screens/exam-attempt-screen.tsx
+tags:
+- device
+- offline
+- lease

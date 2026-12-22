@@ -1,0 +1,59 @@
+id: 2026-12-22-back-leaves-exam-without-asking
+analysis_version: 2
+title: Bấm Back thoát bài thi mà không hỏi
+status: FIXED
+kind: business
+found_by: agent
+severity: major
+area:
+- exams
+class: rule-violation
+pattern: default-behaviour-unoverridden
+rules:
+- 'Đặc tả khu luyện thi §6.1: thoát giữa chừng có xác nhận (docs/product/features/topik-exam-client.md)'
+symptom: |
+  Nút Thoát có hộp xác nhận nhưng nút Back của trình duyệt hay điện thoại thoát thẳng, đồng hồ vẫn chạy.
+detection: |
+  Đọc code trong đợt rà lỗi khu luyện thi 2026-12-22, viết test tái hiện (đỏ) trước khi sửa.
+direct_cause: |
+  Màn làm bài chỉ gắn xác nhận vào nút Thoát, không chặn điều hướng của router.
+why_chain:
+- Thoát thẳng vì không có bộ chặn điều hướng.
+- Không có vì xác nhận được viết cho một nút, không cho hành động rời màn.
+- Đặc tả ghi "thoát giữa chừng có xác nhận" nhưng không liệt kê Back, và không test nào bấm Back.
+root_cause: |
+  Luật thoát giữa chừng không nêu đường Back và không có test.
+fix: |
+  Dùng useLeaveGuard sẵn có, dùng chung hộp Thoát; đi tới kết quả thì không hỏi.
+escape: |
+  Test chỉ bấm nút Thoát.
+regression:
+  risk: medium
+  affected: Mọi điều hướng rời màn làm bài đang chạy; mở kết quả và khi máy khác đang làm thì không hỏi.
+  verified: Test màn làm bài.
+  ref: apps/web/src/features/exams/screens/exam-attempt-screen.test.tsx
+similar:
+  query: 'rg -l ''immersive: true'' apps/web/src/routes'
+  results:
+  - where: apps/web/src/routes/_app/exams.attempts.$attemptId.index.tsx
+    action: fixed
+    note: Màn làm bài; lượt thử của admin và giáo viên dùng cùng màn.
+  - where: apps/web/src/routes/_app/decks/learn.tsx
+    action: not_applicable
+    note: Phiên học thẻ lưu sau mỗi thẻ và không có đồng hồ, rời đi không mất gì.
+  - where: apps/web/src/routes/_app/exams.attempts.$attemptId.review.tsx
+    action: not_applicable
+    note: Xem lại bài đã nộp, không có gì để mất.
+prevention:
+- type: test
+  what: Back khi đang làm hiện hộp hỏi; đồng ý thì đi đúng nơi Back định tới.
+  ref: apps/web/src/features/exams/screens/exam-attempt-screen.test.tsx
+- type: convention
+  what: Luật TPK-CLI-61.
+  ref: docs/product/features/topik-exam-client.md
+files:
+- apps/web/src/features/exams/screens/exam-attempt-screen.tsx
+- apps/web/src/shared/hooks/use-leave-guard.ts
+tags:
+- back
+- navigation

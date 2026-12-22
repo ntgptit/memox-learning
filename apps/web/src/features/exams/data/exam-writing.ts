@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 
-import { WRITING_MAX_BODY_CHARS } from '../domain/wongoji'
+import { wongojiCellCount, WRITING_MAX_BODY_CHARS } from '../domain/wongoji'
 import { callExamCoach, coachQuotaSchema, type CoachLocale } from './exam-coach'
 
 export const WRITING_TEACHER_MAX_SCORE = 50
@@ -90,7 +90,7 @@ export async function saveWritingSubmission(client: SupabaseClient, draft: Writi
   if ([...body].length > WRITING_MAX_BODY_CHARS) throw new WritingInputError('the writing is too long')
   if (draft.submit === true && body.trim() === '') throw new WritingInputError('write something before submitting')
   const { data, error } = await client.rpc('fc_exams_save_writing_submission', {
-    p_submission: { id: draft.id ?? null, prompt_id: draft.promptId, assignment_id: draft.assignmentId ?? null, body, submit: draft.submit === true },
+    p_submission: { id: draft.id ?? null, prompt_id: draft.promptId, assignment_id: draft.assignmentId ?? null, body, char_count: wongojiCellCount(body), submit: draft.submit === true },
   })
   if (error) throw error
   return submissionSchema.parse(data)

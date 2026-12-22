@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { draftFromPreferences, missingChoices, settingsOf, type StartDraft, type StartPreferences } from './start-settings'
 
-const UNCHOSEN: StartPreferences = { startMode: null, practiceTimed: null, practiceAutoSubmit: null, practiceCheckEach: null, strictAudio: false, autoAdvance: false }
+const UNCHOSEN: StartPreferences = { startMode: null, practiceTimed: null, practiceAutoSubmit: null, practiceCheckEach: null, autoAdvance: false }
 const TEST_EXAM = [
   { mode: 'mock' as const, skill: null },
   { mode: 'mock' as const, skill: 'reading' as const },
@@ -10,7 +10,7 @@ const TEST_EXAM = [
 ]
 const PRACTICE_EXAM = [{ mode: 'practice' as const, skill: 'reading' as const }, { mode: 'practice' as const, skill: 'listening' as const }]
 
-const draft = (change: Partial<StartDraft>): StartDraft => ({ mode: 'practice', skill: 'reading', timed: false, autoSubmit: false, checkEach: false, strictAudio: false, autoAdvance: false, ...change })
+const draft = (change: Partial<StartDraft>): StartDraft => ({ mode: 'practice', skill: 'reading', timed: false, autoSubmit: false, checkEach: false, autoAdvance: false, ...change })
 
 describe('draftFromPreferences', () => {
   it('picks no mode and leaves every switch off for an account that never chose', () => {
@@ -29,7 +29,6 @@ describe('draftFromPreferences', () => {
       timed: true,
       autoSubmit: false,
       checkEach: true,
-      strictAudio: false,
       autoAdvance: true,
     })
   })
@@ -55,15 +54,14 @@ describe('missingChoices', () => {
 })
 
 describe('settingsOf', () => {
-  it('keeps the practice choices and leaves strict audio off for practice', () => {
-    expect(settingsOf(draft({ timed: true, autoSubmit: true, checkEach: false, strictAudio: true }))).toEqual({
-      strictAudio: false,
+  it('keeps the practice choices', () => {
+    expect(settingsOf(draft({ timed: true, autoSubmit: true, checkEach: false }))).toEqual({
       practice: { timed: true, autoSubmit: true, checkEach: false },
     })
   })
 
-  it('drops time up when untimed, and keeps only strict audio for the exam room', () => {
+  it('drops time up when untimed, and keeps no practice choice for the exam', () => {
     expect(settingsOf(draft({ timed: false, autoSubmit: true, checkEach: true })).practice).toEqual({ timed: false, autoSubmit: false, checkEach: true })
-    expect(settingsOf(draft({ mode: 'mock', skill: null, strictAudio: true, timed: true }))).toEqual({ strictAudio: true, practice: null })
+    expect(settingsOf(draft({ mode: 'mock', skill: null, timed: true }))).toEqual({ practice: null })
   })
 })

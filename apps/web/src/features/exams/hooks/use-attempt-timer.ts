@@ -15,7 +15,7 @@ export interface AttemptTimerInput {
   deadlineAt: string | null
   onTimeUp: () => void
   saveActiveTime: (activeMs: number) => Promise<void> | void
-  onPauseEnd?: (deltaMs: number) => void
+  onPaused?: (deltaMs: number) => void
 }
 
 export type TimerDisplay = { kind: 'remaining'; ms: number; urgency: ClockUrgency } | { kind: 'overtime'; ms: number } | { kind: 'untimed' }
@@ -31,12 +31,20 @@ export interface AttemptTimer {
 
 const NO_SETTINGS: Pick<AttemptInfo, 'mode' | 'settings'> = { mode: 'mock', settings: null }
 
-export function useAttemptTimer({ info, offsetMs, running, paused, deadlineAt, onTimeUp, saveActiveTime, onPauseEnd }: AttemptTimerInput): AttemptTimer {
+export interface TimerStatus {
+  timedOut: boolean
+  timeUp: boolean
+  warningMs: number | null
+}
+
+export const TIMER_RUNNING: TimerStatus = { timedOut: false, timeUp: false, warningMs: null }
+
+export function useAttemptTimer({ info, offsetMs, running, paused, deadlineAt, onTimeUp, saveActiveTime, onPaused }: AttemptTimerInput): AttemptTimer {
   const rules = attemptRulesOf(info ?? NO_SETTINGS)
   const limitMs = info?.timeLimitMs ?? null
   const counting = rules.clock === 'countdown' && limitMs !== null
   const [timeUp, setTimeUp] = useState(false)
-  const deadline = useExamClock(rules.clock === 'deadline' ? deadlineAt : null, offsetMs, running && rules.clock === 'deadline', onTimeUp, paused, onPauseEnd)
+  const deadline = useExamClock(rules.clock === 'deadline' ? deadlineAt : null, offsetMs, running && rules.clock === 'deadline', onTimeUp, paused, onPaused)
   const practice = usePracticeClock({
     limitMs: limitMs ?? 0,
     initialActiveMs: info?.activeMs ?? 0,

@@ -223,7 +223,7 @@ export function ExamPlacementView(props: ExamPlacementViewProps) {
             >
               {props.audio === null ? null : (
                 <ExamAudio
-                  key={props.audio.mediaId}
+                  key={`${props.audio.mediaId}:${props.audio.startSeconds ?? 0}`}
                   src={props.audio.src}
                   startSeconds={props.audio.startSeconds}
                   rate={props.audio.rate}

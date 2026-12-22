@@ -175,6 +175,16 @@ begin
   assert public.fc_exams_save_attempt(v_mock || '{"id": "10000000-0000-4000-8000-000000000003"}') = 'saved', 'a second open one of the same scope is stored too';
   assert public.fc_exams_save_attempt(v_mock || jsonb_build_object('id', '10000000-0000-4000-8000-000000000003', 'status', 'expired', 'submitted_at', '2026-11-12T09:02:30Z', 'result', v_result)) = 'saved',
     'once closed it is stored';
+  -- 5b. The other device closed it as expired with fewer answers, then the device that submitted in time comes online: its paper counts.
+  assert public.fc_exams_save_attempt(v_mock || jsonb_build_object('id', '10000000-0000-4000-8000-000000000003', 'status', 'submitted', 'submitted_at', '2026-11-12T09:30:00Z',
+    'result', v_result || '{"total_score": 2, "correct_count": 1, "answered_count": 1}')) = 'closed', 'a paper submitted after the deadline does not replace an expired one';
+  assert public.fc_exams_save_attempt(v_mock || jsonb_build_object('id', '10000000-0000-4000-8000-000000000003', 'status', 'submitted', 'submitted_at', '2026-11-12T09:02:00Z',
+    'answers', jsonb_build_array(jsonb_build_object('question_ref', 'q1', 'answer', 1, 'time_ms', 4000, 'saved_at', '2026-11-12T09:01:00Z')),
+    'result', v_result || '{"total_score": 2, "correct_count": 1, "answered_count": 1}')) = 'saved', 'a paper submitted in time replaces an expired one';
+  assert public.fc_exams_save_attempt(v_mock || jsonb_build_object('id', '10000000-0000-4000-8000-000000000003', 'status', 'submitted', 'submitted_at', '2026-11-12T09:02:00Z',
+    'result', v_result)) = 'closed', 'a submitted paper is final';
+  assert public.fc_exams_save_attempt(v_mock || jsonb_build_object('id', '10000000-0000-4000-8000-000000000003', 'status', 'expired', 'submitted_at', '2026-11-12T09:02:30Z',
+    'result', v_result)) = 'closed', 'also against a late expiry';
   -- Another learner cannot touch it.
   perform set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-0000000000a4', true);
   perform t.expect_error(format('select public.fc_exams_save_attempt(%L)', v_mock || '{"id": "10000000-0000-4000-8000-000000000002"}'), '42501');
@@ -183,6 +193,11 @@ begin
 end $$;
 
 reset role;
+do $$ begin
+  assert (select status from public.exam_attempts where id = '10000000-0000-4000-8000-000000000003') = 'submitted', 'the paper submitted in time is kept';
+  assert (select (total_score, answered_count) from public.exam_results where attempt_id = '10000000-0000-4000-8000-000000000003') = (2, 1), 'with its own result';
+  assert (select count(*) from public.exam_attempt_answers where attempt_id = '10000000-0000-4000-8000-000000000003') = 1, 'and its own answers';
+end $$;
 do $$ begin
   assert (select level from public.exam_results where attempt_id = '10000000-0000-4000-8000-000000000003') = 0, 'a mock result keeps its level';
   assert (select count(*) from public.exam_attempts where user_id = '00000000-0000-4000-8000-0000000000a3' and mode = 'mock') = 2, 'both attempts are on the server';

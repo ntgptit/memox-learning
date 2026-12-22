@@ -90,7 +90,7 @@ describe('ExamArenaView (SCR-C-EXAM-ARENA)', () => {
     const onJoin = vi.fn(async () => true)
     await renderWithRouter(<ExamArenaView {...makeProps({ onJoin })} />)
 
-    expect(await screen.findByText('Đấu trường thi thử')).toBeInTheDocument()
+    expect(await screen.findByText('Đấu trường thi')).toBeInTheDocument()
     expect(screen.queryByPlaceholderText('Nhập tên muốn hiển thị…')).not.toBeInTheDocument()
 
     const optIn = screen.getByRole('switch')
@@ -125,6 +125,6 @@ describe('ExamArenaView (SCR-C-EXAM-ARENA)', () => {
 
   it('renders empty state when no events exist', async () => {
     await renderWithRouter(<ExamArenaView {...makeProps({ events: [], selectedEvent: null, standings: null, summary: null, certificate: null })} />)
-    expect(await screen.findByText('Chưa có đợt thi thử nào đang mở')).toBeInTheDocument()
+    expect(await screen.findByText('Chưa có đợt thi nào đang mở')).toBeInTheDocument()
   })
 })

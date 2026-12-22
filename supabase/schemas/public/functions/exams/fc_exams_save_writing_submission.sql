@@ -37,7 +37,10 @@ begin
   if v_submit and btrim(v_body) = '' then
     raise exception 'write something before submitting' using errcode = '22023';
   end if;
-  v_count := char_length(replace(v_body, E'\n', ''));
+  v_count := case when p_submission->>'char_count' ~ '^[0-9]{1,5}$' then (p_submission->>'char_count')::integer end;
+  if v_count is null or v_count > 2 * char_length(v_body) + 1 then
+    v_count := char_length(replace(v_body, E'\n', ''));
+  end if;
   if v_id is not null then
     select * into v_row from public.exam_writing_submissions s where s.id = v_id for update;
     if v_row.id is not null and v_row.user_id <> v_user then
@@ -71,7 +74,7 @@ GRANT ALL ON FUNCTION public.fc_exams_save_writing_submission(p_submission jsonb
 comment on function public.fc_exams_save_writing_submission(p_submission jsonb) is '
 domain: exams
 primary_entity: writing_submission
-purpose: Save a draft or submit a TOPIK II writing submission of the signed-in learner; the server counts the characters
+purpose: Save a draft or submit a TOPIK II writing submission of the signed-in learner; keeps the 원고지 square count the app sends when it fits the body, else counts the characters
 reads: exam_writing_prompts, class_assignments, class_members, exam_writing_submissions
 writes: exam_writing_submissions
 access: authenticated

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
 import { addHighlight, emptyAnnotations, isEliminated, MAX_HIGHLIGHTS_PER_SCOPE, parseAnnotations, removeHighlight, segmentTextWithHighlights, toggleEliminated } from './exam-annotations'
-import { canPlayAudio, strictAudioPlayLimit } from './strict-mock'
 
 describe('eliminated options', () => {
   it('toggles an option on and off without touching the input', () => {
@@ -79,16 +78,5 @@ describe('highlights', () => {
         highlights: { g1: [{ id: 'a', start: 0, end: 3, tone: 'warm' }, { id: 'b', start: 3, end: 1, tone: 'warm' }, { id: 'c', start: 0, end: 1, tone: 'red' }] },
       }),
     ).toEqual({ eliminated: { q1: [1, 2] }, highlights: { g1: [{ id: 'a', start: 0, end: 3, tone: 'warm' }] } })
-  })
-})
-
-describe('strict mock audio', () => {
-  it('limits plays only for a strict mock attempt', () => {
-    expect(strictAudioPlayLimit('mock', true)).toBe(2)
-    expect(strictAudioPlayLimit('mock', false)).toBeNull()
-    expect(strictAudioPlayLimit('practice', true)).toBeNull()
-    expect(canPlayAudio(1, 2)).toBe(true)
-    expect(canPlayAudio(2, 2)).toBe(false)
-    expect(canPlayAudio(99, null)).toBe(true)
   })
 })

@@ -10,9 +10,9 @@ describe('takeLegacyRoomSettings', () => {
     expect(takeLegacyRoomSettings()).toBeNull()
   })
 
-  it('reads the room settings of the device once and forgets them', () => {
+  it('reads auto advance once and drops the removed listening limit', () => {
     localStorage.setItem(LEGACY_EXAM_ROOM_SETTINGS_KEY, JSON.stringify({ strictMock: true, autoAdvance: false }))
-    expect(takeLegacyRoomSettings()).toEqual({ strictAudio: true, autoAdvance: false })
+    expect(takeLegacyRoomSettings()).toEqual({ autoAdvance: false })
     expect(localStorage.getItem(LEGACY_EXAM_ROOM_SETTINGS_KEY)).toBeNull()
     expect(takeLegacyRoomSettings()).toBeNull()
   })

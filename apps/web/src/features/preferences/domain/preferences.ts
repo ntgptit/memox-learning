@@ -89,7 +89,6 @@ export interface PreferenceValues {
   'exam.practice.timed': boolean | null
   'exam.practice.auto_submit': boolean | null
   'exam.practice.check_each': boolean | null
-  'exam.strict_audio': boolean
   'exam.auto_advance': boolean
   'reminder.enabled': boolean
   'reminder.windows': ReminderWindowSetting[]
@@ -160,7 +159,6 @@ const DEFINITIONS: {
   'exam.practice.timed': { fallback: null, accepts: isChoice },
   'exam.practice.auto_submit': { fallback: null, accepts: isChoice },
   'exam.practice.check_each': { fallback: null, accepts: isChoice },
-  'exam.strict_audio': { fallback: false, accepts: (value): value is boolean => typeof value === 'boolean' },
   'exam.auto_advance': { fallback: false, accepts: (value): value is boolean => typeof value === 'boolean' },
   'reminder.enabled': { fallback: true, accepts: (value): value is boolean => typeof value === 'boolean' },
   'reminder.windows': { fallback: DEFAULT_REMINDER_WINDOWS_SETTING.map((window) => ({ ...window })), accepts: isReminderWindowsSetting },
@@ -238,7 +236,6 @@ export function preferenceValues(stored: ReadonlyMap<string, string>): Preferenc
     'exam.practice.timed': parsePreference('exam.practice.timed', stored.get('exam.practice.timed')),
     'exam.practice.auto_submit': parsePreference('exam.practice.auto_submit', stored.get('exam.practice.auto_submit')),
     'exam.practice.check_each': parsePreference('exam.practice.check_each', stored.get('exam.practice.check_each')),
-    'exam.strict_audio': parsePreference('exam.strict_audio', stored.get('exam.strict_audio')),
     'exam.auto_advance': parsePreference('exam.auto_advance', stored.get('exam.auto_advance')),
     'reminder.enabled': parsePreference('reminder.enabled', stored.get('reminder.enabled')),
     'reminder.windows': parsePreference('reminder.windows', stored.get('reminder.windows')),

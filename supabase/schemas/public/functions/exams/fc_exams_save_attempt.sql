@@ -80,11 +80,17 @@ begin
   if found and v_attempt.trial then
     raise exception 'a trial attempt is saved in the admin site only' using errcode = '23514';
   end if;
-  if found and v_attempt.status <> 'in_progress' then
+  -- TPK-CLI-60: another device may have closed the attempt as expired before the paper submitted in time could be uploaded; that paper counts.
+  if found and v_attempt.status = 'expired' and v_status = 'submitted'
+     and (p_attempt ->> 'submitted_at')::timestamptz
+         <= greatest(v_attempt.deadline_at, coalesce((p_attempt ->> 'deadline_at')::timestamptz, v_attempt.deadline_at)) + public.fc_exams_get_grace() then
+    delete from public.exam_results where attempt_id = v_id;
+    delete from public.exam_attempt_answers where attempt_id = v_id;
+  elsif found and v_attempt.status <> 'in_progress' then
     return 'closed';
   end if;
 
-  if not found then
+  if v_attempt.id is null then
     select * into v_version from public.exam_versions where id = (p_attempt ->> 'version_id')::uuid;
     if not found then
       raise exception 'unknown exam version' using errcode = '22023';
@@ -223,7 +229,7 @@ domain: exams
 primary_entity: attempt
 purpose: Save attempt
 reads: exam_attempts, exam_versions, exams, class_assignments, exam_version_index, exam_attempt_registrations
-writes: exam_attempt_registrations, exam_attempts
+writes: exam_attempt_registrations, exam_attempts, exam_attempt_answers, exam_results
 access: authenticated
 sync_impact: exam_attempts
 ';

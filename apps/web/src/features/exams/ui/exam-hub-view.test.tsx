@@ -65,7 +65,7 @@ describe('ExamHubView (S23, SCR-C-EXAM-HUB)', () => {
   it('offers to resume a running attempt and to see them all (ST-C-EXAM-HUB-IN-PROGRESS, ACT-C-EXAM-HUB-RESUME, -SEE-ALL-OPEN)', async () => {
     await renderWithRouter(<ExamHubView {...props()} />)
     expect(await screen.findByRole('link', { name: 'Làm tiếp TOPIK I kỳ 101' })).toHaveAttribute('href', '/exams/attempts/a1')
-    expect(screen.getByText(/Thi thử cả đề, đã trả lời 23 trên 70\. Còn 38 phút/)).toBeInTheDocument()
+    expect(screen.getByText(/Làm bài thi cả đề, đã trả lời 23 trên 70\. Còn 38 phút/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Xem tất cả bài đang làm dở' })).toHaveAttribute('href', '/exams/open')
   })
 
@@ -116,7 +116,7 @@ describe('ExamHubView (S23, SCR-C-EXAM-HUB)', () => {
     expect(container.querySelectorAll('.bg-surface-raised [data-slot="skeleton"]').length).toBeGreaterThan(0)
     unmount()
     const second = await renderWithRouter(<ExamHubView {...props({ status: 'error', online: false, onRetry })} />)
-    expect(await screen.findByText('Không tải được khu thi thử')).toBeInTheDocument()
+    expect(await screen.findByText('Không tải được khu luyện thi')).toBeInTheDocument()
     expect(screen.getByText('Cần có kết nối mạng. Kiểm tra mạng rồi thử lại.')).toBeInTheDocument()
     screen.getByRole('button', { name: 'Thử lại' }).click()
     expect(onRetry).toHaveBeenCalled()
@@ -158,7 +158,7 @@ describe('ExamHubView (S23, SCR-C-EXAM-HUB)', () => {
     expect(openItem).not.toHaveClass('hover:shadow-card-hover')
     const openBadges = [...container.querySelectorAll('[data-part="rows"] [data-slot="badge"]')]
     expect(openBadges.map((badge) => badge.textContent)).toEqual(['Đang làm dở', 'Đang làm dở'])
-    expect(screen.getByRole('progressbar', { name: 'Thi thử cả đề, đã trả lời 23 trên 70' })).toHaveAttribute('aria-valuenow', '33')
+    expect(screen.getByRole('progressbar', { name: 'Làm bài thi cả đề, đã trả lời 23 trên 70' })).toHaveAttribute('aria-valuenow', '33')
 
     const groupGrid = container.querySelector('[data-part="g2"]')!
     const groupCards = [...groupGrid.querySelectorAll(':scope > section')]

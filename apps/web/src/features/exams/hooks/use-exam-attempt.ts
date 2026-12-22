@@ -44,6 +44,7 @@ export interface ExamAttemptController {
   clockOffsetMs: number
   setTimePaused: (paused: boolean) => void
   audioPositionOf: (mediaId: string) => number | undefined
+  lastAudioPositionOf: (mediaId: string) => number | undefined
   saveAudioPosition: (mediaId: string, seconds: number, immediate?: boolean) => void
   prepareExit: () => Promise<void> | void
   counts: { answered: number; correct: number; wrong: number; total: number }
@@ -74,7 +75,7 @@ export function useExamAttempt(attemptId: string): ExamAttemptController {
   useEffect(() => {
     latest.current = { answers, steps, index, closed, submitting }
   })
-  const { seed: seedResume, persist: persistResume, audioPositionOf, saveAudioPosition } = useExamResume(
+  const { seed: seedResume, persist: persistResume, audioPositionOf, lastAudioPositionOf, saveAudioPosition } = useExamResume(
     attemptId, backend, () => currentRef.current, () => latest.current.closed !== null,
   )
 
@@ -321,5 +322,5 @@ export function useExamAttempt(attemptId: string): ExamAttemptController {
 
   const answerOf = useCallback((ref: string) => answers.get(ref) ?? NO_ANSWER, [answers])
 
-  return { load, steps, index, goTo, answerOf, select, check, checking: checkingRef !== null, checkingRef, pendingCount, submit, submitting, closed, markOf, setMark, clockOffsetMs, setTimePaused, audioPositionOf, saveAudioPosition, prepareExit, counts }
+  return { load, steps, index, goTo, answerOf, select, check, checking: checkingRef !== null, checkingRef, pendingCount, submit, submitting, closed, markOf, setMark, clockOffsetMs, setTimePaused, audioPositionOf, lastAudioPositionOf, saveAudioPosition, prepareExit, counts }
 }

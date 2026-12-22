@@ -55,7 +55,7 @@ describe('ExamHistoryView (S30, SCR-C-EXAM-HISTORY)', () => {
     await renderWithRouter(<ExamHistoryView {...props()} />)
     expect(await screen.findByText('+13')).toBeInTheDocument()
     expect(screen.getByText('168/200')).toBeInTheDocument()
-    const link = screen.getByRole('link', { name: /TOPIK I kỳ 99.*Thi thử cả đề, 1 giờ 40 phút.*Bản đề cũ.*Cấp 2.*142 \/ 200/s })
+    const link = screen.getByRole('link', { name: /TOPIK I kỳ 99.*Làm bài thi cả đề, 1 giờ 40 phút.*Bản đề cũ.*Cấp 2.*142 \/ 200/s })
     expect(link).toHaveAttribute('href', '/exams/attempts/a1/result')
   })
 

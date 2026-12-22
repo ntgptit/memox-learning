@@ -1,0 +1,63 @@
+id: 2026-12-22-shared-recording-plays-previous-segment
+analysis_version: 2
+title: Nghe sai đoạn khi hai câu dùng chung một tệp âm thanh
+status: FIXED
+kind: technical
+found_by: agent
+severity: major
+area:
+- exams
+class: async-state
+pattern: partial-rollout
+symptom: |
+  Ở màn xem lại, sang câu kế dùng chung tệp nghe thì trình phát vẫn đứng ở đoạn của câu trước.
+detection: |
+  Đọc code trong đợt rà lỗi khu luyện thi 2026-12-22, viết test tái hiện (đỏ) trước khi sửa. Quét chỗ tương tự thấy ba màn khác cùng lỗi, guard đỏ trước khi sửa.
+direct_cause: |
+  ExamAudio chỉ áp startSeconds khi nạp tệp; key là mediaId nên hai câu cùng tệp dùng lại một trình phát.
+why_chain:
+- Sai đoạn vì startSeconds mới không được áp.
+- Không được áp vì trình phát không được tạo lại khi chỉ đổi đoạn.
+- Màn luyện nghe đã đưa đoạn vào key, các màn khác chép lại trình phát mà không có luật hay máy kiểm nào bắt theo.
+root_cause: |
+  Ràng buộc "key phải gồm vị trí bắt đầu" chỉ nằm ở một nơi dùng, không có guard cho mọi nơi dùng ExamAudio.
+fix: |
+  Key gồm mediaId và startSeconds ở xem lại, luyện tập, sprint, luyện câu sai, xếp trình độ. Bài thi giữ một trình phát cho cả tệp vì phát liền (TPK-CLI-59).
+escape: |
+  Dữ liệu mẫu của test cho mỗi nhóm một tệp riêng.
+regression:
+  risk: low
+  affected: Đổi câu cùng tệp khác đoạn thì trình phát được tạo lại, mất vòng lặp A–B đang đặt.
+  verified: Unit của các màn; guard quét mọi ExamAudio.
+  ref: apps/web/src/features/exams/ui/exam-audio-key.contract.test.ts
+similar:
+  query: rg -n -A2 '<ExamAudio' apps/web/src --glob '!*.test.*'
+  results:
+  - where: apps/web/src/features/exams/ui/exam-review-view.tsx
+    action: fixed
+    note: Chỗ phát hiện đầu tiên.
+  - where: apps/web/src/features/exams/ui/exam-sprint-view.tsx
+    action: fixed
+    note: Cùng lỗi, thấy khi quét.
+  - where: apps/web/src/features/exams/ui/exam-drill-view.tsx
+    action: fixed
+    note: Cùng lỗi, thấy khi quét.
+  - where: apps/web/src/features/exams/ui/exam-placement-view.tsx
+    action: fixed
+    note: Cùng lỗi, thấy khi quét.
+  - where: apps/web/src/features/exams/ui/exam-listening-view.tsx
+    action: not_applicable
+    note: Đã có vị trí bắt đầu trong key.
+prevention:
+- type: guard
+  what: Đỏ khi một ExamAudio có key không gồm startSeconds.
+  ref: apps/web/src/features/exams/ui/exam-audio-key.contract.test.ts
+files:
+- apps/web/src/features/exams/ui/exam-review-view.tsx
+- apps/web/src/features/exams/ui/exam-sprint-view.tsx
+- apps/web/src/features/exams/ui/exam-drill-view.tsx
+- apps/web/src/features/exams/ui/exam-placement-view.tsx
+- apps/web/src/features/exams/ui/exam-attempt-view.tsx
+tags:
+- audio
+- react-key
