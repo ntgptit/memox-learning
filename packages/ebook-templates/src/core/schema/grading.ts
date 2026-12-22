@@ -110,6 +110,13 @@ function materialMediaOf(
         cues.push(block.payload.audioCue)
         for (const line of block.payload.lines) {
           cues.push(line.audioCue)
+          assets.push(line.assetId)
+        }
+        break
+      case 'example-box':
+        for (const line of block.payload.lines) {
+          cues.push(line.audioCue)
+          assets.push(line.assetId)
         }
         break
       case 'artifact-card':

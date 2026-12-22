@@ -27,6 +27,26 @@ export { bilingualText, resolveTranslation }
 
 type SpeakingDrillBlock = Extract<EbookBlock, { kind: 'speaking-drill' }>
 
+function groupLinesByScene<T extends { lineId: string; assetId?: string; alt?: string; groupStart?: boolean }>(
+  lines: readonly T[],
+): Array<{ key: string; assetId?: string; alt?: string; groupStart: boolean; lines: T[] }> {
+  const scenes: Array<{ key: string; assetId?: string; alt?: string; groupStart: boolean; lines: T[] }> = []
+  for (const line of lines) {
+    if (line.assetId !== undefined || line.groupStart === true || scenes.length === 0) {
+      scenes.push({
+        key: line.lineId,
+        assetId: line.assetId,
+        alt: line.alt,
+        groupStart: line.groupStart === true,
+        lines: [line],
+      })
+    } else {
+      scenes[scenes.length - 1]!.lines.push(line)
+    }
+  }
+  return scenes
+}
+
 function BilingualLine({
   source,
   translated,
@@ -725,7 +745,8 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
   const tr = (key: string, source?: string) => resolveTranslation(host, key, source)
 
   switch (block.kind) {
-    case 'section-heading':
+    case 'section-heading': {
+      const headingAudio = block.payload.audioCue ? <AudioTrigger cue={block.payload.audioCue} /> : undefined
       return block.payload.level === 1 ? (
         <coreKit.ChapterHeader
           title={block.payload.title}
@@ -733,6 +754,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
           translation={tr(translationKey.block(block.blockId), block.payload.title)}
           badge={block.payload.badge}
           appearance={block.appearance}
+          audioCue={headingAudio}
         />
       ) : (
         <coreKit.SectionHeading
@@ -742,8 +764,10 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
           badge={block.payload.badge}
           level={block.payload.level ?? 2}
           appearance={block.appearance}
+          audioCue={headingAudio}
         />
       )
+    }
 
     case 'page-note': {
       const isStudyGuideNote =
@@ -876,6 +900,34 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
             return [{ lineId: line.lineId, speaker: speakerMap.get(line.speakerId) ?? line.speakerId, text }]
           })
         : []
+      const hasSceneImages = block.payload.lines.some((line) => line.assetId !== undefined)
+      const renderDialogueLine = (line: (typeof block.payload.lines)[number], idx: number) => {
+        const item = (
+          <coreKit.DialogueItem
+            key={line.lineId}
+            speaker={speakerMap.get(line.speakerId) ?? line.speakerId}
+            translation={isTranslationBox ? undefined : tr(translationKey.line(line.lineId), line.text)}
+            translationLang={host.translationLang}
+            appearance={block.appearance}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-pretty">{renderInlineEmphasis(line.text)}</p>
+              {line.audioCue ? <AudioTrigger cue={line.audioCue} /> : null}
+            </div>
+          </coreKit.DialogueItem>
+        )
+        if (!line.groupStart || hasSceneImages) return item
+        return (
+          <div
+            key={line.lineId}
+            data-group-start="true"
+            className={idx > 0 ? 'mt-2 border-t border-[var(--eb-paper-edge)]/60 pt-3' : undefined}
+          >
+            {item}
+          </div>
+        )
+      }
+      const scenes = hasSceneImages ? groupLinesByScene(block.payload.lines) : null
       return (
         <div data-appearance={block.appearance} className="eb-dialogue flex flex-col gap-3">
           {hasHeader ? (
@@ -884,22 +936,49 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
               {block.payload.audioCue ? <AudioTrigger cue={block.payload.audioCue} /> : null}
             </div>
           ) : null}
-          <div className="flex flex-col gap-2">
-            {block.payload.lines.map((line) => (
-              <coreKit.DialogueItem
-                key={line.lineId}
-                speaker={speakerMap.get(line.speakerId) ?? line.speakerId}
-                translation={isTranslationBox ? undefined : tr(translationKey.line(line.lineId), line.text)}
-                translationLang={host.translationLang}
-                appearance={block.appearance}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-pretty">{renderInlineEmphasis(line.text)}</p>
-                  {line.audioCue ? <AudioTrigger cue={line.audioCue} /> : null}
-                </div>
-              </coreKit.DialogueItem>
-            ))}
-          </div>
+          {scenes ? (
+            <div className="flex flex-col gap-3">
+              {scenes.map((scene, sceneIdx) => {
+                const imgSrc = scene.assetId ? host.resolveMediaUrl(scene.assetId) : null
+                const alt = stripInlineEmphasis(scene.alt ?? '')
+                return (
+                  <div
+                    key={scene.key}
+                    data-line-scene={scene.assetId ? '' : undefined}
+                    data-group-start={scene.groupStart ? 'true' : undefined}
+                    className={`eb-line-scene flex flex-col gap-2.5 sm:flex-row sm:items-start sm:gap-4 ${
+                      scene.groupStart && sceneIdx > 0 ? 'border-t border-[var(--eb-paper-edge)]/60 pt-3' : ''
+                    }`}
+                  >
+                    {scene.assetId ? (
+                      imgSrc ? (
+                        <img
+                          src={imgSrc}
+                          alt={alt}
+                          className="max-h-48 w-auto shrink-0 rounded-xl object-contain sm:w-44"
+                        />
+                      ) : (
+                        <div
+                          role="img"
+                          aria-label={alt}
+                          className="eb-image-placeholder flex min-h-24 w-full shrink-0 items-center justify-center rounded-xl border border-dashed border-border p-3 text-center text-xs sm:w-44"
+                        >
+                          {renderInlineEmphasis(scene.alt ?? '')}
+                        </div>
+                      )
+                    ) : null}
+                    <div className="flex min-w-0 flex-1 flex-col gap-2">
+                      {scene.lines.map((line, idx) => renderDialogueLine(line, idx))}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {block.payload.lines.map((line, idx) => renderDialogueLine(line, idx))}
+            </div>
+          )}
           {boxedTranslations.length > 0 ? (
             <div
               data-dialogue-translation-box=""
@@ -1095,9 +1174,57 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
       const captions = block.payload.lines.filter((line) => line.role === 'caption')
       const resolvedLabel =
         block.payload.label ?? (variant === 'ordering' || block.appearance !== undefined ? undefined : host.t('ebook.example.defaultLabel'))
+      const hasFramedScenes = framed.some((line) => line.assetId !== undefined)
+      const framedBody = hasFramedScenes ? (
+        <div className="flex flex-col gap-3">
+          {groupLinesByScene(framed).map((scene, sceneIdx) => {
+            const imgSrc = scene.assetId ? host.resolveMediaUrl(scene.assetId) : null
+            const alt = stripInlineEmphasis(scene.alt ?? '')
+            return (
+              <div
+                key={scene.key}
+                data-line-scene={scene.assetId ? '' : undefined}
+                data-group-start={scene.groupStart ? 'true' : undefined}
+                className={`eb-line-scene flex flex-col gap-2.5 sm:flex-row sm:items-start sm:gap-4 ${
+                  scene.groupStart && sceneIdx > 0 ? 'border-t border-[var(--eb-paper-edge)]/60 pt-3' : ''
+                }`}
+              >
+                {scene.assetId ? (
+                  imgSrc ? (
+                    <img src={imgSrc} alt={alt} className="max-h-48 w-auto shrink-0 rounded-xl object-contain sm:w-44" />
+                  ) : (
+                    <div
+                      role="img"
+                      aria-label={alt}
+                      className="eb-image-placeholder flex min-h-24 w-full shrink-0 items-center justify-center rounded-xl border border-dashed border-border p-3 text-center text-xs sm:w-44"
+                    >
+                      {renderInlineEmphasis(scene.alt ?? '')}
+                    </div>
+                  )
+                ) : null}
+                <div className="flex min-w-0 flex-1 flex-col gap-2">{scene.lines.map(renderLine)}</div>
+              </div>
+            )
+          })}
+        </div>
+      ) : (
+        framed.map((line, idx) =>
+          line.groupStart ? (
+            <div
+              key={line.lineId}
+              data-group-start="true"
+              className={idx > 0 ? 'mt-2 border-t border-[var(--eb-paper-edge)]/60 pt-3' : undefined}
+            >
+              {renderLine(line)}
+            </div>
+          ) : (
+            renderLine(line)
+          ),
+        )
+      )
       const frame = (
         <coreKit.ExampleFrame label={resolvedLabel} variant={variant} appearance={block.appearance}>
-          {framed.map(renderLine)}
+          {framedBody}
         </coreKit.ExampleFrame>
       )
       if (captions.length === 0) return frame
@@ -1121,6 +1248,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
           caption={captionText(host, block.blockId, block.payload.caption)}
           badge={block.payload.badge}
           footnote={block.payload.footnote}
+          audioCue={block.payload.audioCue ? <AudioTrigger cue={block.payload.audioCue} /> : undefined}
           layout={block.payload.layout}
           appearance={block.appearance}
           headers={block.payload.headers}

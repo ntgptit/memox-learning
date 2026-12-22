@@ -62,6 +62,7 @@ function DefaultCueTable({
   caption,
   badge,
   footnote,
+  audioCue,
   appearance,
   headers,
   rows,
@@ -73,6 +74,7 @@ function DefaultCueTable({
   caption?: string
   badge?: string
   footnote?: string
+  audioCue?: ReactNode
   appearance?: string
   headers: readonly string[]
   rows: readonly (readonly ReactNode[])[]
@@ -85,13 +87,17 @@ function DefaultCueTable({
   const label = caption ?? (ctx ? ctx.host.t('ebook.table.label') : DEFAULT_EBOOK_I18N['ebook.table.label'])
   return (
     <div tabIndex={0} role="region" aria-label={stripInlineEmphasis(label)} data-appearance={appearance} className="flex flex-col gap-1.5 overflow-x-auto">
+      {audioCue && !caption && !badge ? <div className="flex justify-end">{audioCue}</div> : null}
       <div className="overflow-x-auto rounded-xl border border-border">
         <table className="w-full border-collapse text-left text-sm">
           {caption || badge ? (
             <caption className="border-b border-border bg-muted/40 px-3 py-2 text-left font-semibold text-foreground">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 {caption ? <span>{renderInlineEmphasis(caption)}</span> : null}
-                {badge ? <span className="text-xs font-medium text-muted-foreground">{renderInlineEmphasis(badge)}</span> : null}
+                <div className="flex flex-wrap items-center gap-2">
+                  {badge ? <span className="text-xs font-medium text-muted-foreground">{renderInlineEmphasis(badge)}</span> : null}
+                  {audioCue}
+                </div>
               </div>
             </caption>
           ) : null}
@@ -194,11 +200,12 @@ export const defaultOptionalCapabilities: Required<EbookOptionalCapabilities> = 
       ))}
     </div>
   ),
-  CueTable: ({ caption, badge, footnote, appearance, headers, rows, columnGroups, firstCellSpans, secondCellSpans, headerHidden }) => (
+  CueTable: ({ caption, badge, footnote, audioCue, appearance, headers, rows, columnGroups, firstCellSpans, secondCellSpans, headerHidden }) => (
     <DefaultCueTable
       caption={caption}
       badge={badge}
       footnote={footnote}
+      audioCue={audioCue}
       appearance={appearance}
       headers={headers}
       rows={rows}

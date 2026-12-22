@@ -82,6 +82,7 @@ function collectBlockIds(
       })
       break
     case 'cue-table':
+      if (block.payload.audioCue) emit('cue', block.payload.audioCue.cueId, [...basePath, 'payload', 'audioCue', 'cueId'])
       block.payload.rows.forEach((row, idx) => {
         emit('line', row.lineId, [...basePath, 'payload', 'rows', idx, 'lineId'])
         row.cells.forEach((cell, cellIdx) => {
@@ -204,6 +205,8 @@ function collectBlockIds(
       exerciseSetPartBlocks(block).forEach((part, partIdx) => collectBlockIds(part, emit, [...basePath, 'payload', 'parts', partIdx]))
       break
     case 'section-heading':
+      if (block.payload.audioCue) emit('cue', block.payload.audioCue.cueId, [...basePath, 'payload', 'audioCue', 'cueId'])
+      break
     case 'page-note':
     case 'divider':
     case 'illustration':
@@ -562,7 +565,10 @@ export function extractMediaAssetIds(doc: EbookChapterDocument): string[] {
         case 'dialogue':
           add(block.payload.audioCue?.assetId)
           for (const speaker of block.payload.speakers) add(speaker.avatarAssetId)
-          for (const line of block.payload.lines) add(line.audioCue?.assetId)
+          for (const line of block.payload.lines) {
+            add(line.assetId)
+            add(line.audioCue?.assetId)
+          }
           break
         case 'reading-passage':
           add(block.payload.audioCue?.assetId)
@@ -575,7 +581,10 @@ export function extractMediaAssetIds(doc: EbookChapterDocument): string[] {
           for (const ex of block.payload.examples) add(ex.audioCue?.assetId)
           break
         case 'example-box':
-          for (const line of block.payload.lines) add(line.audioCue?.assetId)
+          for (const line of block.payload.lines) {
+            add(line.assetId)
+            add(line.audioCue?.assetId)
+          }
           break
         case 'exercise-fill':
         case 'exercise-order':
@@ -635,6 +644,7 @@ export function extractMediaAssetIds(doc: EbookChapterDocument): string[] {
           for (const spot of block.payload.hotspots) add(spot.audioCue?.assetId)
           break
         case 'cue-table':
+          add(block.payload.audioCue?.assetId)
           for (const row of block.payload.rows) {
             for (const cell of row.cells) {
               if (typeof cell !== 'string') add(cell.audioCue?.assetId)
@@ -645,6 +655,8 @@ export function extractMediaAssetIds(doc: EbookChapterDocument): string[] {
           for (const row of block.payload.rows) add(row.audioCue?.assetId)
           break
         case 'section-heading':
+          add(block.payload.audioCue?.assetId)
+          break
         case 'page-note':
         case 'divider':
         case 'chart':

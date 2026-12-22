@@ -12,22 +12,28 @@ export const fallbackReadingCoreKit: EbookCoreKit = {
       {children}
     </section>
   ),
-  ChapterHeader: ({ title, subtitle, translation, badge, appearance }) => {
+  ChapterHeader: ({ title, subtitle, translation, badge, appearance, audioCue }) => {
     const resolvedSub = subtitle ?? translation
     return (
       <header data-appearance={appearance} className="flex flex-col gap-1 border-b border-border pb-4">
         {badge ? <span className="text-sm font-semibold uppercase tracking-wide text-primary">{renderInlineEmphasis(badge)}</span> : null}
-        <h1 className="text-2xl font-bold text-foreground">{renderInlineEmphasis(title)}</h1>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className="text-2xl font-bold text-foreground">{renderInlineEmphasis(title)}</h1>
+          {audioCue}
+        </div>
         {resolvedSub ? <p className="text-sm text-muted-foreground">{renderInlineEmphasis(resolvedSub)}</p> : null}
       </header>
     )
   },
-  SectionHeading: ({ title, subtitle, translation, badge, appearance }) => {
+  SectionHeading: ({ title, subtitle, translation, badge, appearance, audioCue }) => {
     const resolvedSub = subtitle ?? translation
     return (
       <div data-appearance={appearance} className="flex flex-col gap-1 pt-2">
         {badge ? <span className="text-sm font-semibold text-primary">{renderInlineEmphasis(badge)}</span> : null}
-        <h2 className="text-lg font-semibold text-foreground">{renderInlineEmphasis(title)}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-semibold text-foreground">{renderInlineEmphasis(title)}</h2>
+          {audioCue}
+        </div>
         {resolvedSub ? <p className="text-sm text-muted-foreground">{renderInlineEmphasis(resolvedSub)}</p> : null}
       </div>
     )

@@ -42,8 +42,8 @@ export interface EbookCoreKit {
     pageCount?: number
     children: ReactNode
   }) => ReactNode
-  ChapterHeader: (props: { title: string; subtitle?: string; translation?: string; badge?: string; appearance?: string }) => ReactNode
-  SectionHeading: (props: { title: string; subtitle?: string; translation?: string; badge?: string; level?: 1 | 2 | 3; appearance?: string }) => ReactNode
+  ChapterHeader: (props: { title: string; subtitle?: string; translation?: string; badge?: string; appearance?: string; audioCue?: ReactNode }) => ReactNode
+  SectionHeading: (props: { title: string; subtitle?: string; translation?: string; badge?: string; level?: 1 | 2 | 3; appearance?: string; audioCue?: ReactNode }) => ReactNode
   ExampleFrame: (props: { label?: string; variant?: EbookExampleBoxVariant; appearance?: string; children: ReactNode }) => ReactNode
   DialogueItem: (props: { speaker: string; children: ReactNode; translation?: string; translationLang?: string; appearance?: string }) => ReactNode
   VocabChip: (props: { term: string; subtext?: string; media?: ReactNode; saved?: boolean; onSelect?: () => void }) => ReactNode
@@ -78,6 +78,7 @@ export interface EbookOptionalCapabilities {
     caption?: string
     badge?: string
     footnote?: string
+    audioCue?: ReactNode
     layout?: EbookCueTableLayout
     appearance?: string
     headers: readonly string[]

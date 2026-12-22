@@ -65,6 +65,7 @@ export const sectionHeadingBlockSchema = blockBaseSchema.extend({
     title: z.string().trim().min(1),
     subtitle: z.string().trim().min(1).optional(),
     level: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
+    audioCue: ebookAudioCueSchema.optional(),
   }),
 })
 
@@ -117,13 +118,22 @@ export const glossaryBoxBlockSchema = blockBaseSchema.extend({
   }),
 })
 
-export const dialogueLineSchema = z.object({
-  lineId: scopedIdSchema,
-  speakerId: scopedIdSchema,
-  text: z.string().trim().min(1),
-  audioCue: ebookAudioCueSchema.optional(),
-  highlightedTerms: z.array(highlightedTermSchema).optional(),
-})
+export const dialogueLineSchema = z
+  .object({
+    lineId: scopedIdSchema,
+    speakerId: scopedIdSchema,
+    text: z.string().trim().min(1),
+    audioCue: ebookAudioCueSchema.optional(),
+    highlightedTerms: z.array(highlightedTermSchema).optional(),
+    assetId: mediaAssetIdSchema.optional(),
+    alt: z.string().trim().min(1).optional(),
+    groupStart: z.boolean().optional(),
+  })
+  .superRefine((line, ctx) => {
+    if (line.alt !== undefined && line.assetId === undefined) {
+      ctx.addIssue({ code: 'custom', path: ['alt'], message: 'alt describes the line picture, so it needs assetId' })
+    }
+  })
 
 export const dialogueBlockSchema = blockBaseSchema.extend({
   kind: z.literal('dialogue'),
@@ -208,13 +218,22 @@ export const exampleBoxBlockSchema = blockBaseSchema.extend({
     variant: z.enum(EXAMPLE_BOX_VARIANTS).optional(),
     lines: z
       .array(
-        z.object({
-          lineId: scopedIdSchema,
-          speaker: z.string().trim().min(1).optional(),
-          text: z.string().trim().min(1),
-          audioCue: ebookAudioCueSchema.optional(),
-          role: z.enum(['callout', 'caption']).optional(),
-        }),
+        z
+          .object({
+            lineId: scopedIdSchema,
+            speaker: z.string().trim().min(1).optional(),
+            text: z.string().trim().min(1),
+            audioCue: ebookAudioCueSchema.optional(),
+            role: z.enum(['callout', 'caption']).optional(),
+            assetId: mediaAssetIdSchema.optional(),
+            alt: z.string().trim().min(1).optional(),
+            groupStart: z.boolean().optional(),
+          })
+          .superRefine((line, ctx) => {
+            if (line.alt !== undefined && line.assetId === undefined) {
+              ctx.addIssue({ code: 'custom', path: ['alt'], message: 'alt describes the line picture, so it needs assetId' })
+            }
+          }),
       )
       .min(1),
   }),
@@ -400,6 +419,7 @@ export const cueTableBlockSchema = blockBaseSchema.extend({
       caption: z.string().trim().min(1).optional(),
       badge: z.string().trim().min(1).max(60).optional(),
       footnote: z.string().trim().min(1).max(200).optional(),
+      audioCue: ebookAudioCueSchema.optional(),
       layout: z.enum(CUE_TABLE_LAYOUTS).optional(),
       columnGroups: z.array(tableColumnGroupSchema).min(1).optional(),
       headers: z.array(z.string().trim().min(1)).min(1),
