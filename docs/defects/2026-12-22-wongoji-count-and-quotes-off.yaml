@@ -1,0 +1,55 @@
+id: 2026-12-22-wongoji-count-and-quotes-off
+analysis_version: 2
+title: Số chữ 원고지 không khớp tờ giấy, dấu nháy sai chỗ ở mép dòng
+status: FIXED
+kind: technical
+found_by: agent
+severity: major
+area:
+- exams
+class: data-integrity
+pattern: spec-rule-gap
+symptom: |
+  Bộ đếm và số ở lề tờ giấy khác nhau; dấu nháy đứng sai đầu hoặc cuối dòng.
+detection: |
+  Đọc code trong đợt rà lỗi khu luyện thi 2026-12-22, viết test tái hiện (đỏ) trước khi sửa. Đối chiếu với hướng dẫn viết 원고지 của TOPIK (nguồn thứ cấp).
+direct_cause: |
+  Bộ đếm đếm ký tự của chuỗi còn lưới đếm ô; phần xếp ô coi dấu nháy mở và đóng như nhau.
+why_chain:
+- Hai con số khác nhau vì tính từ hai nguồn.
+- Mỗi nơi tự tính vì luật đếm 원고지 không được viết ra.
+- Phần Viết được dựng mà đặc tả không có mục nào về 원고지.
+root_cause: |
+  Không có luật 원고지 trong đặc tả nên từng hàm tự chọn cách đếm.
+fix: |
+  Một hàm layoutWongoji cho cả lưới, số ở lề và bộ đếm: số ô đã dùng; dấu câu vào chung ô cuối dòng, nháy mở chuyển xuống dòng sau. Server giữ con số app gửi khi hợp lý.
+escape: |
+  Test cũ chỉ kiểm chuỗi ngắn, không có dấu ở ô thứ 20 và không so bộ đếm với lưới.
+regression:
+  risk: medium
+  affected: Số chữ của bài cũ giữ cách đếm cũ; mức đủ chữ của bài mới tính theo ô nên khác trước.
+  verified: Test wongoji, màn Viết và SQL.
+  ref: apps/web/src/features/exams/domain/wongoji.test.ts
+similar:
+  query: rg -l 'wongoji|charCount|char_count' apps/web/src --glob '!*.test.*'
+  results:
+  - where: apps/web/src/features/exams/domain/writing-rubric.ts
+    action: fixed
+    note: Đếm theo cùng hàm.
+  - where: apps/web/src/features/stories/data/sql/select-story-terms.sql
+    action: not_applicable
+    note: Độ dài thuật ngữ của truyện, không liên quan 원고지.
+prevention:
+- type: test
+  what: Dấu ở ô cuối dòng, nháy mở và đóng, bộ đếm bằng số ở lề cuối.
+  ref: apps/web/src/features/exams/domain/wongoji.test.ts
+- type: convention
+  what: Luật TPK-CLI-62.
+  ref: docs/product/features/topik-exam-client.md
+files:
+- apps/web/src/features/exams/domain/wongoji.ts
+- apps/web/src/features/exams/ui/exam-wongoji-grid.tsx
+- supabase/schemas/public/functions/exams/fc_exams_save_writing_submission.sql
+tags:
+- wongoji
+- writing

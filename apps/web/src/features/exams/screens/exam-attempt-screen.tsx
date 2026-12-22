@@ -1,33 +1,36 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { createStore } from 'zustand'
 
 import { EXAM_AUDIO_RATES } from '@/features/preferences'
 import { getSupabaseClient } from '@/infrastructure/supabase/client'
+import { useLeaveGuard } from '@/shared/hooks/use-leave-guard'
 import { useOnlineStatus } from '@/shared/hooks/use-online-status'
 import { useT } from '@/shared/hooks/use-t'
 
 import { reportQuestionIssue, type QuestionReportReason } from '../data/exam-reports'
-import { formatClock, type ClockUrgency } from '../domain/exam-clock'
+import { attemptRulesOf } from '../domain/attempt-settings'
 import { isEliminated } from '../domain/exam-annotations'
-import { adjacentStepIndex, hasAnswer, stepAudio, visibleStepIndices, type AnswerValue } from '../domain/exam-model'
-import { strictAudioPlayLimit } from '../domain/strict-mock'
+import { adjacentStepIndex, hasAnswer, recordingStartSeconds, stepAudio, visibleStepIndices, type AnswerValue } from '../domain/exam-model'
 import { AttemptKeys } from '../hooks/attempt-keys'
 import { pruneAttemptAnnotations, useExamAnnotations } from '../hooks/use-exam-annotations'
 import { useAttemptDeadline } from '../hooks/use-attempt-deadline'
-import { useAttemptTimer, type TimerDisplay } from '../hooks/use-attempt-timer'
+import { TIMER_RUNNING } from '../hooks/use-attempt-timer'
+import { useAudioWait } from '../hooks/use-audio-wait'
+import { useExamDevice } from '../hooks/use-exam-device'
 import { useExamBackend } from '../hooks/use-exam-backend'
 import { useExamAttempt } from '../hooks/use-exam-attempt'
 import { clearPracticeTime } from '../hooks/use-practice-clock'
 import { useExamPreferences } from '../hooks/use-exam-preferences'
 import { useExamRoutes, type ExamLink } from '../hooks/use-exam-routes'
 import { useMediaRead } from '../hooks/use-media-urls'
-import type { AudioStatus } from '../ui/exam-audio'
 import { ExamAttemptView, type SaveState } from '../ui/exam-attempt-view'
 import type { PaletteCell } from '../ui/exam-palette'
 import { scopeLine, SKILL_LABEL } from '../ui/use-exam-text'
 import { ExamMediaProvider } from '../ui/exam-picture'
 
+import { AttemptClock, AttemptTicker, type ClockFace } from './attempt-clock'
+
 const SAVING_SHOWN_AFTER_MS = 350
-const AUDIO_WAIT_LIMIT_MS = 30_000
 const AUTO_ADVANCE_DELAY_MS = 280
 
 interface ExamAttemptScreenProps {
@@ -56,21 +59,12 @@ function AttemptScreen({ attemptId, onNavigate, onRetry }: ExamAttemptScreenProp
   const [markError, setMarkError] = useState(false)
   const [savingShown, setSavingShown] = useState(false)
   const [confirm, setConfirm] = useState<'submit' | 'exit' | null>(null)
-  const [audioStatus, setAudioStatus] = useState<{ mediaId: string; status: AudioStatus } | null>(null)
-  const [audioTimedOutId, setAudioTimedOutId] = useState<string | null>(null)
+  const [clockFace] = useState(() => createStore<ClockFace>(() => ({ display: null })))
+  const [timer, setTimer] = useState(TIMER_RUNNING)
 
   const step = attempt.steps[attempt.index] ?? null
   const audio = step === null ? null : stepAudio(step)
-  const audioId = audio?.media.id ?? null
-  const audioFailed = audio !== null && audioStatus !== null && audioStatus.mediaId === audio.media.id && audioStatus.status === 'failed'
-  const audioReady = audio === null || (audioStatus !== null && audioStatus.mediaId === audio.media.id && audioStatus.status === 'ready')
-  const audioWaiting = audio !== null && !audioReady && !audioFailed && audioTimedOutId !== audioId
-
-  useEffect(() => {
-    if (!audioWaiting || audioId === null) return
-    const timer = window.setTimeout(() => setAudioTimedOutId(audioId), AUDIO_WAIT_LIMIT_MS)
-    return () => window.clearTimeout(timer)
-  }, [audioWaiting, audioId])
+  const { audioWaiting, setAudioStatus } = useAudioWait(audio?.media.id ?? null)
 
   useEffect(
     () => () => {
@@ -80,6 +74,15 @@ function AttemptScreen({ attemptId, onNavigate, onRetry }: ExamAttemptScreenProp
   )
 
   const running = info !== null && attempt.closed === null
+  const leaving = useRef(false)
+  const device = useExamDevice(running && info.trial !== true ? attemptId : null, onRetry)
+  const working = running && !device.taken
+  const guard = useLeaveGuard(() => working && !leaving.current, { warnOnReload: false })
+  const shownConfirm = device.taken ? null : (confirm ?? (guard.blocked ? 'exit' : null))
+  const closeConfirm = () => {
+    setConfirm(null)
+    if (guard.blocked) guard.stay()
+  }
   const cancelAutoAdvance = () => {
     if (autoAdvanceTimer.current !== null) {
       window.clearTimeout(autoAdvanceTimer.current)
@@ -101,28 +104,18 @@ function AttemptScreen({ attemptId, onNavigate, onRetry }: ExamAttemptScreenProp
   }
   const deadline = useAttemptDeadline(attemptId, info)
   const backend = useExamBackend()
-  const timer = useAttemptTimer({
-    info,
-    offsetMs: attempt.clockOffsetMs,
-    running,
-    paused: audioWaiting,
-    deadlineAt: deadline.deadlineAt,
-    onTimeUp: submit,
-    onPauseEnd: deadline.extendBy,
-    saveActiveTime: (activeMs) => backend?.saveActiveTime?.(attemptId, activeMs).catch(() => undefined),
-  })
-  useEffect(() => {
-    saveActiveTimeNow.current = timer.saveActiveTimeNow
-  })
-  const rules = timer.rules
+  const rules = attemptRulesOf({ mode: info?.mode ?? 'mock', settings: info?.settings })
+  const examMode = info?.mode === 'mock'
 
   const { setTimePaused } = attempt
   useEffect(() => {
-    setTimePaused(audioWaiting)
-  }, [setTimePaused, audioWaiting])
+    setTimePaused(audioWaiting || device.taken)
+  }, [setTimePaused, audioWaiting, device.taken])
 
   useEffect(() => {
-    if (attempt.closed !== null) onNavigate(routes.result(attemptId), true)
+    if (attempt.closed === null) return
+    leaving.current = true
+    onNavigate(routes.result(attemptId), true)
   }, [attempt.closed, attemptId, onNavigate, routes])
 
   useEffect(() => {
@@ -150,14 +143,15 @@ function AttemptScreen({ attemptId, onNavigate, onRetry }: ExamAttemptScreenProp
   const firstOrdinal = ordinalOf(visibleQuestions[0]?.step.question.ref)
   const lastOrdinal = ordinalOf(visibleQuestions[visibleQuestions.length - 1]?.step.question.ref)
   const rangeNumber = firstOrdinal === 0 ? undefined : lastOrdinal > firstOrdinal ? `${firstOrdinal}–${lastOrdinal}` : firstOrdinal
+  const { steps, answerOf, markOf } = attempt
   const cells = useMemo<PaletteCell[]>(
     () =>
-      attempt.steps.map((candidate) => {
-        const answer = attempt.answerOf(candidate.question.ref)
+      steps.map((candidate) => {
+        const answer = answerOf(candidate.question.ref)
         const state = answer.isCorrect === true ? 'right' : answer.isCorrect === false ? 'wrong' : hasAnswer(answer.answer) ? 'answered' : 'empty'
-        return { number: candidate.question.number, state, bookmarked: attempt.markOf(candidate.question.ref)?.bookmarked === true }
+        return { number: candidate.question.number, state, bookmarked: markOf(candidate.question.ref)?.bookmarked === true }
       }),
-    [attempt],
+    [steps, answerOf, markOf],
   )
 
   const setMark = (targetRef: string | undefined, bookmarked: boolean, note: string) => {
@@ -173,7 +167,7 @@ function AttemptScreen({ attemptId, onNavigate, onRetry }: ExamAttemptScreenProp
   const save: SaveState =
     attempt.pendingCount === 0 || !savingShown ? { status: 'saved' } : online ? { status: 'saving', count: attempt.pendingCount } : { status: 'unsaved', count: attempt.pendingCount }
   const nextRate = EXAM_AUDIO_RATES[(EXAM_AUDIO_RATES.indexOf(preferences.audioRate) + 1) % EXAM_AUDIO_RATES.length] ?? 1
-  const inputLocked = attempt.submitting || timer.timedOut
+  const inputLocked = attempt.submitting || timer.timedOut || device.taken
   const part = info?.skill ?? null
 
   const handleCheck = (targetRef?: string) => {
@@ -219,10 +213,33 @@ function AttemptScreen({ attemptId, onNavigate, onRetry }: ExamAttemptScreenProp
     answerQuestion(position)
   }
 
+  const leaveToExam = () => onNavigate(info === null ? routes.fallback : routes.exam(info.examId, 'attempt'), true)
+  const exitConfirmed = () => {
+    const leave = guard.blocked ? guard.leave : leaveToExam
+    leaving.current = true
+    setConfirm(null)
+    const pending = attempt.prepareExit()
+    if (pending !== undefined) void pending.finally(leave)
+    else leave()
+  }
+
   return (
     <ExamMediaProvider status={media.status} retry={media.retry}>
+      <AttemptTicker
+        info={info}
+        offsetMs={attempt.clockOffsetMs}
+        running={working}
+        paused={audioWaiting}
+        deadlineAt={deadline.deadlineAt}
+        onTimeUp={submit}
+        onPaused={deadline.extendBy}
+        saveActiveTime={(activeMs) => backend?.saveActiveTime?.(attemptId, activeMs).catch(() => undefined)}
+        face={clockFace}
+        onStatus={setTimer}
+        saveNowRef={saveActiveTimeNow}
+      />
       <AttemptKeys
-        enabled={running && !inputLocked && confirm === null}
+        enabled={running && !inputLocked && shownConfirm === null}
         onDigit={answerByDigit}
         onPrimary={() => (rules.interaction === 'check' && local !== null && !local.checked ? handleCheck() : nextIndex !== null && navigateTo(nextIndex))}
         onPrevious={() => prevIndex !== null && navigateTo(prevIndex)}
@@ -239,16 +256,17 @@ function AttemptScreen({ attemptId, onNavigate, onRetry }: ExamAttemptScreenProp
         mode={info?.mode ?? 'mock'}
         interaction={rules.interaction}
         locked={inputLocked}
-        confirm={confirm}
-        onConfirmChange={setConfirm}
+        device={{ open: device.taken, checking: device.checking, onRetry: device.retry, onLeave: leaveToExam }}
+        confirm={shownConfirm}
+        onConfirmChange={(next) => (next === null ? closeConfirm() : setConfirm(next))}
         top={{
           title: payload?.exam.title ?? '',
           part: part === null ? null : t(SKILL_LABEL[part]),
-          clock: clockOf(t, timer.display),
+          clock: <AttemptClock face={clockFace} />,
           submitting: attempt.submitting,
         }}
         menu={{
-          audio: audio === null ? null : { autoplay: preferences.audioAutoplay, onToggleAutoplay: () => savePreference('exam.audio_autoplay', !preferences.audioAutoplay), nextRate, onNextRate: () => savePreference('exam.audio_rate', nextRate) },
+          audio: audio === null ? null : { autoplay: preferences.audioAutoplay, onToggleAutoplay: () => savePreference('exam.audio_autoplay', !preferences.audioAutoplay), rate: examMode ? null : { next: nextRate, onNext: () => savePreference('exam.audio_rate', nextRate) } },
           autoAdvance: rules.interaction === 'save' ? { checked: preferences.autoAdvance, onToggle: () => savePreference('exam.auto_advance', !preferences.autoAdvance) } : null,
         }}
         question={
@@ -295,21 +313,20 @@ function AttemptScreen({ attemptId, onNavigate, onRetry }: ExamAttemptScreenProp
         warning={timer.timeUp ? t('exam.attempt.timeUp') : timer.warningMs === null ? null : t('exam.attempt.warning', { minutes: Math.round(timer.warningMs / 60_000) })}
         mediaUrls={media.urls}
         audio={
-          audio === null
+          audio === null || device.taken
             ? null
             : {
                 mediaId: audio.media.id,
                 src: media.urls[audio.media.id],
-                startSeconds: audio.startSeconds,
-                resumeSeconds: attempt.audioPositionOf(audio.media.id),
-                rate: preferences.audioRate,
+                playThrough: examMode,
+                startSeconds: examMode ? recordingStartSeconds(attempt.steps, audio.media.id) : audio.startSeconds,
+                resumeSeconds: examMode ? attempt.lastAudioPositionOf(audio.media.id) : attempt.audioPositionOf(audio.media.id),
+                rate: examMode ? 1 : preferences.audioRate,
                 rates: EXAM_AUDIO_RATES,
                 onRateChange: (rate) => savePreference('exam.audio_rate', rate),
                 autoplay: preferences.audioAutoplay,
-                allowScrub: info?.mode === 'practice',
-                allowLoop: info?.mode === 'practice',
-                playLimit: strictAudioPlayLimit(info?.mode ?? 'mock', rules.strictAudio),
-                playStorageKey: rules.strictAudio ? `${attemptId}:${audio.media.id}` : undefined,
+                allowScrub: !examMode,
+                allowLoop: !examMode,
                 unavailable: media.status !== 'loading',
                 onRetry: media.retry,
                 onStatusChange: (status) => setAudioStatus({ mediaId: audio.media.id, status }),
@@ -322,20 +339,8 @@ function AttemptScreen({ attemptId, onNavigate, onRetry }: ExamAttemptScreenProp
         unanswered={attempt.counts.total - attempt.counts.answered}
         onSubmitConfirmed={submit}
         submitError={submitError}
-        onExitConfirmed={() => {
-          const target = info === null ? routes.fallback : routes.exam(info.examId, 'attempt')
-          const pending = attempt.prepareExit()
-          if (pending !== undefined) void pending.finally(() => onNavigate(target))
-          else onNavigate(target)
-        }}
+        onExitConfirmed={exitConfirmed}
       />
     </ExamMediaProvider>
   )
-}
-
-function clockOf(t: ReturnType<typeof useT>, display: TimerDisplay | null): { text: string; label: string; urgency: ClockUrgency } | null {
-  if (display === null) return null
-  if (display.kind === 'untimed') return { text: t('exam.attempt.untimed'), label: t('exam.attempt.untimed'), urgency: 'normal' }
-  if (display.kind === 'overtime') return { text: `+${formatClock(display.ms)}`, label: t('exam.attempt.overtime'), urgency: 'last' }
-  return { text: formatClock(display.ms, 'up'), label: t('exam.attempt.timeLeft'), urgency: display.urgency }
 }

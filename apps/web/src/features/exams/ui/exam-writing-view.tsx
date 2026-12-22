@@ -44,6 +44,7 @@ export interface ExamWritingViewProps {
   editable: boolean
   action: WritingAction
   failed: boolean
+  overBy: number
   aiFeedback: WritingFeedback | null
   displayedRubric: WritingAiRubric | null
   onSaveDraft: () => void
@@ -73,6 +74,7 @@ export function ExamWritingView(props: ExamWritingViewProps) {
 
   const prompt = props.prompt
   const busy = props.action !== 'idle'
+  const tooLong = props.overBy > 0
   const activeAiRubric = props.displayedRubric
   const shouldShowRubric = showLocalRubric || activeAiRubric !== null || (props.current !== null && props.current.status !== 'draft')
 
@@ -182,6 +184,12 @@ export function ExamWritingView(props: ExamWritingViewProps) {
                 <ExamWongojiGrid sheet={props.sheet} />
               ) : null}
 
+              {props.overBy > 0 ? (
+                <Alert variant="destructive">
+                  <AlertDescription>{t('exam.writing.tooLong', { count: props.overBy })}</AlertDescription>
+                </Alert>
+              ) : null}
+
               {props.failed ? (
                 <Alert variant="destructive">
                   <AlertDescription>{t('exam.writing.saveFailed')}</AlertDescription>
@@ -197,11 +205,11 @@ export function ExamWritingView(props: ExamWritingViewProps) {
               <ActionGroup>
                 {props.editable ? (
                   <>
-                    <Button size="lg" disabled={busy || !props.editable || props.body.trim() === ''} onClick={props.onSubmit}>
+                    <Button size="lg" disabled={busy || tooLong || !props.editable || props.body.trim() === ''} onClick={props.onSubmit}>
                       {props.action === 'submitting' ? <Spinner data-icon="inline-start" /> : <SendIcon data-icon="inline-start" aria-hidden="true" />}
                       {props.action === 'submitting' ? t('exam.writing.submitting') : t('exam.writing.submit')}
                     </Button>
-                    <Button variant="outline" size="lg" disabled={busy || !props.editable} onClick={props.onSaveDraft}>
+                    <Button variant="outline" size="lg" disabled={busy || tooLong || !props.editable} onClick={props.onSaveDraft}>
                       {props.action === 'saving' ? <Spinner data-icon="inline-start" /> : <SaveIcon data-icon="inline-start" aria-hidden="true" />}
                       {props.action === 'saving' ? t('exam.writing.saving') : t('exam.writing.saveDraft')}
                     </Button>

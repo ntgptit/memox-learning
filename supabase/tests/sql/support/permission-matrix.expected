@@ -24,6 +24,7 @@
 # Added on 6e5f529 by PERMISSION_MATRIX=record-new: 14 cells of routines new since the snapshot.
 # Added on 3f9077e9a by PERMISSION_MATRIX=record-new: 16 cells of routines new since the snapshot.
 # Added on b4a4ca861 by PERMISSION_MATRIX=record-new: 1 cells of routines new since the snapshot.
+# Added on 19c4d6f by PERMISSION_MATRIX=record-new: 14 cells of routines new since the snapshot.
 create_exam(personal)|admin|42501
 create_exam(personal)|deactivated_admin|42501
 create_exam(personal)|editor|42501
@@ -1034,6 +1035,13 @@ fc_exams_check_view_attempt(p_attempt uuid)|editor+teacher|00000
 fc_exams_check_view_attempt(p_attempt uuid)|none|00000
 fc_exams_check_view_attempt(p_attempt uuid)|super_admin|00000
 fc_exams_check_view_attempt(p_attempt uuid)|teacher|00000
+fc_exams_claim_device_lease(p_device_id text, p_attempt_id uuid)|admin|22023
+fc_exams_claim_device_lease(p_device_id text, p_attempt_id uuid)|deactivated_admin|22023
+fc_exams_claim_device_lease(p_device_id text, p_attempt_id uuid)|editor|22023
+fc_exams_claim_device_lease(p_device_id text, p_attempt_id uuid)|editor+teacher|22023
+fc_exams_claim_device_lease(p_device_id text, p_attempt_id uuid)|none|22023
+fc_exams_claim_device_lease(p_device_id text, p_attempt_id uuid)|super_admin|22023
+fc_exams_claim_device_lease(p_device_id text, p_attempt_id uuid)|teacher|22023
 fc_exams_create_exam(p_title text, p_code text, p_blueprint_id uuid, p_audio_mode text, p_personal boolean, p_kind text)|admin|23503
 fc_exams_create_exam(p_title text, p_code text, p_blueprint_id uuid, p_audio_mode text, p_personal boolean, p_kind text)|deactivated_admin|42501
 fc_exams_create_exam(p_title text, p_code text, p_blueprint_id uuid, p_audio_mode text, p_personal boolean, p_kind text)|editor|23503
@@ -1336,6 +1344,13 @@ fc_exams_publish_exam(p_id uuid)|none|42501
 fc_exams_publish_exam(p_id uuid)|super_admin|22023
 fc_exams_publish_exam(p_id uuid)|teacher|42501
 fc_exams_release_coach_usage(p_usage_id uuid) as service_role|-|00000
+fc_exams_release_device_lease(p_device_id text, p_attempt_id uuid)|admin|00000
+fc_exams_release_device_lease(p_device_id text, p_attempt_id uuid)|deactivated_admin|00000
+fc_exams_release_device_lease(p_device_id text, p_attempt_id uuid)|editor|00000
+fc_exams_release_device_lease(p_device_id text, p_attempt_id uuid)|editor+teacher|00000
+fc_exams_release_device_lease(p_device_id text, p_attempt_id uuid)|none|00000
+fc_exams_release_device_lease(p_device_id text, p_attempt_id uuid)|super_admin|00000
+fc_exams_release_device_lease(p_device_id text, p_attempt_id uuid)|teacher|00000
 fc_exams_reopen_exam(p_id uuid)|admin|22023
 fc_exams_reopen_exam(p_id uuid)|deactivated_admin|42501
 fc_exams_reopen_exam(p_id uuid)|editor|22023

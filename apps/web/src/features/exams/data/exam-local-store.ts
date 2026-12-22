@@ -202,9 +202,9 @@ export function createLocalExamStore(database: SqlDatabase, userId: string, now:
       if (skill !== null && !(await index(versionId)).some((question) => question.skill === skill)) throw new ExamRuleError('the exam has no such section', '22023')
       await history()
       const assignmentId = assignment?.id ?? null
-      const attemptId = await database.writeTransaction(async (transaction) => {
+      const opened = await database.writeTransaction(async (transaction) => {
         const [running] = await transaction.getAll<{ id: string }>(sql.selectRunningExamAttempt.sql, [userId, versionId, mode, skill, assignmentId])
-        if (running !== undefined) return running.id
+        if (running !== undefined) return { id: running.id, resumed: true }
         if (assignment === undefined && found.unpublishedAt !== null) throw new ExamRuleError('this exam is closed for new attempts')
         if (assignment === undefined && !modesOfKind(examKindOf(found.exam.kind)).includes(mode)) throw new ExamRuleError('this exam is not taken in this mode')
         const opensAt = assignment?.opensAt ?? null
@@ -216,9 +216,9 @@ export function createLocalExamStore(database: SqlDatabase, userId: string, now:
         const seconds = skill === null ? found.totalSeconds : found.sections.filter((section) => section.skill === skill).reduce((sum, section) => sum + Number(section.duration_seconds ?? 0), 0)
         const deadlineAt = mode === 'mock' ? new Date(now().getTime() + seconds * 1000).toISOString() : null
         await transaction.execute(sql.insertExamAttempt.sql, [id, userId, versionId, mode, skill, startedAt, deadlineAt, assignmentId, settings === undefined ? null : serializeAttemptSettings(settings)])
-        return id
+        return { id, resumed: false }
       })
-      return payloadOf(attemptId)
+      return { ...(await payloadOf(opened.id)), resumed: opened.resumed }
     },
 
     async getAttempt(attemptId: string): Promise<AttemptPayload> {

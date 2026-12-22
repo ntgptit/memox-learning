@@ -1,4 +1,4 @@
-import { writingCharCount, writingParagraphs, writingZone, type WritingTarget, type WritingZone } from './wongoji'
+import { wongojiCellCount, writingParagraphs, writingZone, type WritingTarget, type WritingZone } from './wongoji'
 
 export type WritingCriterion = 'taskFulfillment' | 'coherence' | 'vocabularyGrammar' | 'mechanics'
 
@@ -101,7 +101,7 @@ function mechanicsIssues(body: string): WritingIssueCode[] {
 
 export function evaluateWritingRubricLocal(body: string, prompt: WritingPromptTarget): WritingRubricResult {
   const text = body.normalize('NFC')
-  const charCount = writingCharCount(text)
+  const charCount = wongojiCellCount(text)
   const zone = writingZone(charCount, prompt)
   const paragraphCount = writingParagraphs(text).length
   const connectors = connectorsIn(text)

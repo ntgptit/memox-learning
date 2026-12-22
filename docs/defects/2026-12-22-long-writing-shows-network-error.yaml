@@ -1,0 +1,58 @@
+id: 2026-12-22-long-writing-shows-network-error
+analysis_version: 2
+title: Bài viết quá dài lại báo lỗi mạng
+status: FIXED
+kind: technical
+found_by: agent
+severity: major
+area:
+- exams
+class: other
+pattern: contract-mismatch
+symptom: |
+  Bài dài hơn mức server nhận thì màn Viết báo như mất mạng, người học thử lại mãi không được.
+detection: |
+  Đọc code trong đợt rà lỗi khu luyện thi 2026-12-22, viết test tái hiện (đỏ) trước khi sửa.
+direct_cause: |
+  Mọi lỗi khi lưu đều hiện một câu về kết nối; giới hạn dài không được kiểm trước ở màn.
+why_chain:
+- Báo sai vì hook gộp mọi lỗi thành một.
+- Hook không biết giới hạn vì con số chỉ nằm ở tầng data và SQL.
+- Giới hạn của server không được đưa vào hợp đồng giữa tầng data và màn khi dựng phần Viết.
+root_cause: |
+  Giới hạn độ dài là hợp đồng hai phía nhưng màn không biết tới nó.
+fix: |
+  WRITING_MAX_BODY_CHARS ở domain, đếm như server (NFC, xuống dòng); màn báo vượt bao nhiêu ký tự và không gửi.
+escape: |
+  Test chỉ có bài ngắn và lỗi mạng.
+regression:
+  risk: low
+  affected: Màn Viết; chuẩn hoá NFC trước khi gửi.
+  verified: Test data, hook và view.
+  ref: apps/web/src/features/exams/ui/exam-writing-view.test.tsx
+similar:
+  query: rg -n 'maxLength|MAX_BODY|MAX_LENGTH' apps/web/src/features/exams --glob '!*.test.*'
+  results:
+  - where: apps/web/src/features/exams/ui/exam-arena-view.tsx
+    action: not_applicable
+    note: Ô nhập chặn bằng maxLength.
+  - where: apps/web/src/features/exams/ui/exam-note-dialog.tsx
+    action: not_applicable
+    note: Ô nhập chặn bằng maxLength và hiện số ký tự.
+  - where: apps/web/src/features/exams/ui/exam-report-dialog.tsx
+    action: not_applicable
+    note: Ô nhập chặn bằng maxLength.
+prevention:
+- type: test
+  what: Bài quá dài hiện đúng lý do và không gọi lưu.
+  ref: apps/web/src/features/exams/ui/exam-writing-view.test.tsx
+- type: convention
+  what: Luật TPK-CLI-64.
+  ref: docs/product/features/topik-exam-client.md
+files:
+- apps/web/src/features/exams/hooks/use-exam-writing.ts
+- apps/web/src/features/exams/ui/exam-writing-view.tsx
+- apps/web/src/features/exams/data/exam-writing.ts
+tags:
+- error-message
+- limit

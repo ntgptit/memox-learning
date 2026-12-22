@@ -153,10 +153,7 @@ export function AttemptDialogs({
         description={mode === 'mock' ? t('exam.attempt.exitMock') : t('exam.attempt.exitPractice')}
         confirmLabel={t('exam.attempt.exitConfirm')}
         cancelLabel={t('common.cancel')}
-        onConfirm={() => {
-          onConfirmChange(null)
-          onExitConfirmed()
-        }}
+        onConfirm={onExitConfirmed}
       />
     </>
   )

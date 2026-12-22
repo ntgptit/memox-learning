@@ -20,7 +20,7 @@ const BASE: AttemptInfo = {
 
 const timed = (autoSubmit: boolean): AttemptInfo => ({
   ...BASE,
-  settings: { strictAudio: false, practice: { timed: true, autoSubmit, checkEach: false } },
+  settings: { practice: { timed: true, autoSubmit, checkEach: false } },
   activeMs: 50_000,
   timeLimitMs: 60_000,
 })
@@ -39,7 +39,7 @@ describe('useAttemptTimer', () => {
   afterEach(() => vi.useRealTimers())
 
   it('shows no clock for an untimed practice', () => {
-    const { result } = render({ ...BASE, settings: { strictAudio: false, practice: { timed: false, autoSubmit: false, checkEach: true } } })
+    const { result } = render({ ...BASE, settings: { practice: { timed: false, autoSubmit: false, checkEach: true } } })
     expect(result.current).toMatchObject({ display: { kind: 'untimed' }, timedOut: false, timeUp: false })
     expect(result.current.rules.interaction).toBe('check')
   })

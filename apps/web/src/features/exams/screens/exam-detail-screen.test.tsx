@@ -25,7 +25,7 @@ vi.mock('@/infrastructure/powersync/sync-streams', () => ({ useSyncStreams: () =
 vi.mock('@/infrastructure/powersync/use-local-database', () => ({ useLocalDatabase: () => null }))
 vi.mock('@/shared/hooks/use-live-read', () => ({ useLiveRead: () => size }))
 vi.mock('../hooks/use-my-assignment', () => ({ useMyAssignment: () => assignment }))
-vi.mock('../hooks/use-exam-preferences', () => ({ useExamPreferences: () => ({ preferences: { audioRate: 1, startMode: null, practiceTimed: null, practiceAutoSubmit: null, practiceCheckEach: null, strictAudio: false, autoAdvance: false }, save: savedPreference }) }))
+vi.mock('../hooks/use-exam-preferences', () => ({ useExamPreferences: () => ({ preferences: { audioRate: 1, startMode: null, practiceTimed: null, practiceAutoSubmit: null, practiceCheckEach: null, autoAdvance: false }, save: savedPreference }) }))
 vi.mock('../hooks/use-media-urls', () => ({ useMediaRead: () => ({ urls: { m: 'clip' }, status: 'ready' }) }))
 vi.mock('../hooks/use-vocab-bridge', () => ({
   useVocabBridge: () => ({
@@ -109,16 +109,15 @@ it('restricts assignment choices and retries a failed download before starting',
   act(() => detail().onStartRequest(choice))
   await act(async () => { detail().downloadDialog.onFetch(true) })
   expect(detail().startDialog.open).toBe(true)
-  backend.startAttempt.mockRejectedValueOnce(new Error()).mockResolvedValueOnce({ attempt: { id: 'new' } })
+  backend.startAttempt.mockRejectedValueOnce(new Error()).mockResolvedValueOnce({ attempt: { id: 'new' }, resumed: false })
   expect(detail().startDialog.initial).toMatchObject({ mode: 'mock', skill: null, timed: false })
-  const draft = { ...detail().startDialog.initial, strictAudio: true }
+  const draft = detail().startDialog.initial
   await act(async () => { detail().startDialog.onStart(draft, choice) })
   expect(detail().startDialog.error).toBeTruthy()
   await act(async () => { detail().startDialog.onStart(draft, choice) })
   expect(started).toHaveBeenCalledWith('new')
-  expect(backend.startAttempt).toHaveBeenCalledWith('v', 'mock', null, { id: 'g', mode: 'mock', opensAt: null }, { strictAudio: true, practice: null })
+  expect(backend.startAttempt).toHaveBeenCalledWith('v', 'mock', null, { id: 'g', mode: 'mock', opensAt: null }, { practice: null })
   expect(savedPreference).toHaveBeenCalledWith('exam.start.mode', 'mock')
-  expect(savedPreference).toHaveBeenCalledWith('exam.strict_audio', true)
   size.data.bytes = 123
   rerender(screen())
   expect(detail().download.status).toBe('onDevice')
@@ -126,6 +125,53 @@ it('restricts assignment choices and retries a failed download before starting',
   expect(streams.evict).toHaveBeenCalled()
   size.data.bytes = null
   assignment = { status: 'none' }
+})
+
+it('asks before a start reopens a running attempt, then continues it or starts again with the new settings', async () => {
+  size.data.bytes = 123
+  backend.startAttempt.mockReset().mockResolvedValue({ attempt: { id: 'old', assignmentId: null }, resumed: true })
+  backend.discardAttempt.mockReset().mockResolvedValue(undefined)
+  started.mockClear()
+  renderWithIntl(screen())
+  await waitFor(() => expect(detail().status).toBe('ready'))
+  const choice = detail().choices[0]!
+  act(() => detail().onStartRequest(choice))
+  const draft = { ...detail().startDialog.initial, autoAdvance: true }
+  const press = () => act(async () => { detail().startDialog.onStart(draft, choice) })
+  await press()
+  expect(started).not.toHaveBeenCalled()
+  expect(detail().runningDialog).toMatchObject({ open: true, canRestart: true })
+  act(() => detail().runningDialog.onCancel())
+  expect(detail().runningDialog.open).toBe(false)
+  expect(detail().startDialog.open).toBe(true)
+  await press()
+  act(() => detail().runningDialog.onResume())
+  expect(started).toHaveBeenLastCalledWith('old')
+  expect(backend.discardAttempt).not.toHaveBeenCalled()
+  act(() => detail().onStartRequest(choice))
+  await press()
+  backend.discardAttempt.mockRejectedValueOnce(new Error())
+  await act(async () => { detail().runningDialog.onRestart() })
+  expect(detail().runningDialog).toMatchObject({ open: true, error: expect.any(String) })
+  backend.startAttempt.mockResolvedValueOnce({ attempt: { id: 'new', assignmentId: null }, resumed: false })
+  await act(async () => { detail().runningDialog.onRestart() })
+  expect(backend.discardAttempt).toHaveBeenLastCalledWith('old')
+  expect(started).toHaveBeenLastCalledWith('new')
+  size.data.bytes = null
+})
+
+it('only continues a running attempt of an assignment', async () => {
+  size.data.bytes = 123
+  assignment = { status: 'ready', assignment: given }
+  backend.startAttempt.mockReset().mockResolvedValue({ attempt: { id: 'old' }, resumed: true })
+  renderWithIntl(screen())
+  await waitFor(() => expect(detail().choices).toHaveLength(1))
+  const choice = detail().choices[0]!
+  act(() => detail().onStartRequest(choice))
+  await act(async () => { detail().startDialog.onStart(detail().startDialog.initial, choice) })
+  expect(detail().runningDialog).toMatchObject({ open: true, canRestart: false })
+  assignment = { status: 'none' }
+  size.data.bytes = null
 })
 
 const questions = [1, 2, 3, 4].map(number => ({ number, ref: String(number), media: null, answered: number !== 4, correct: number === 1 }))

@@ -1792,7 +1792,7 @@ actions:
 - id: ACT-C-EXAM-DETAIL-START
   screen: SCR-C-EXAM-DETAIL
   action: Start attempt
-  expected: SCR-C-EXAM-START; a test offers Phòng thi and Luyện tập, a practice exam and a class assignment only their mode (TPK-KIND-02 as changed 2026-12-17)
+  expected: SCR-C-EXAM-START; a test offers Làm bài thi and Luyện tập, a practice exam and a class assignment only their mode (TPK-KIND-02 as changed 2026-12-17)
   priority: primary
 - id: ACT-C-EXAM-DETAIL-RESUME
   screen: SCR-C-EXAM-DETAIL
@@ -1872,7 +1872,7 @@ actions:
 - id: ACT-C-EXAM-START-MODE
   screen: SCR-C-EXAM-START
   action: Choose mode
-  expected: Phòng thi or Luyện tập set; practice items shown or hidden (TPK-CLI-50)
+  expected: Làm bài thi or Luyện tập set; practice items shown or hidden (TPK-CLI-50)
   priority: secondary
   kind: form
 - id: ACT-C-EXAM-START-PRACTICE-OPTIONS
@@ -1893,6 +1893,18 @@ actions:
   expected: Attempt created → attempt route
   priority: primary
   kind: form
+- id: ACT-C-EXAM-START-RESUME
+  screen: SCR-C-EXAM-START
+  action: Continue the running attempt
+  expected: Running attempt opened with its own settings
+  priority: primary
+  kind: navigation
+- id: ACT-C-EXAM-START-RESTART
+  screen: SCR-C-EXAM-START
+  action: Drop the running attempt and start again
+  expected: Running attempt discarded; new attempt created with the chosen settings
+  priority: secondary
+  kind: destructive
 - id: ACT-C-EXAM-START-CANCEL
   screen: SCR-C-EXAM-START
   action: Cancel
@@ -1938,7 +1950,7 @@ actions:
   priority: secondary
 - id: ACT-C-EXAM-ATTEMPT-RATE
   screen: SCR-C-EXAM-ATTEMPT
-  action: Audio rate option
+  action: Audio rate option (practice only)
   expected: Playback rate
   priority: secondary
 - id: ACT-C-EXAM-ATTEMPT-SUBMIT
@@ -1949,10 +1961,15 @@ actions:
   kind: destructive
 - id: ACT-C-EXAM-ATTEMPT-EXIT
   screen: SCR-C-EXAM-ATTEMPT
-  action: Exit
+  action: Exit (button or Back)
   expected: Confirm then back
   priority: secondary
   kind: navigation
+- id: ACT-C-EXAM-ATTEMPT-DEVICE-RETRY
+  screen: SCR-C-EXAM-ATTEMPT
+  action: Check the other device again
+  expected: Attempt unlocked once no other device holds it
+  priority: secondary
 - id: ACT-C-EXAM-PALETTE-JUMP
   screen: SCR-C-EXAM-PALETTE
   action: Jump to question

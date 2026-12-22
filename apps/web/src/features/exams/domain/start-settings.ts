@@ -11,7 +11,6 @@ export interface StartPreferences {
   practiceTimed: boolean | null
   practiceAutoSubmit: boolean | null
   practiceCheckEach: boolean | null
-  strictAudio: boolean
   autoAdvance: boolean
 }
 
@@ -21,7 +20,6 @@ export interface StartDraft {
   timed: boolean
   autoSubmit: boolean
   checkEach: boolean
-  strictAudio: boolean
   autoAdvance: boolean
 }
 
@@ -48,7 +46,6 @@ export function draftFromPreferences(preferences: StartPreferences, options: rea
     timed: preferences.practiceTimed ?? false,
     autoSubmit: preferences.practiceAutoSubmit ?? false,
     checkEach: preferences.practiceCheckEach ?? false,
-    strictAudio: preferences.strictAudio,
     autoAdvance: preferences.autoAdvance,
   }
 }
@@ -58,6 +55,6 @@ export function missingChoices(draft: StartDraft): MissingChoice[] {
 }
 
 export function settingsOf(draft: StartDraft): AttemptSettings {
-  if (draft.mode !== 'practice') return { strictAudio: draft.strictAudio, practice: null }
-  return { strictAudio: false, practice: { timed: draft.timed, autoSubmit: draft.timed && draft.autoSubmit, checkEach: draft.checkEach } }
+  if (draft.mode !== 'practice') return { practice: null }
+  return { practice: { timed: draft.timed, autoSubmit: draft.timed && draft.autoSubmit, checkEach: draft.checkEach } }
 }

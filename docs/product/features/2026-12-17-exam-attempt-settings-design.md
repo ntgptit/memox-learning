@@ -2,6 +2,8 @@
 
 Sửa luật của khu thi ([`topik-exam-client.md`](topik-exam-client.md)) theo quyết định của chủ dự án ngày 2026-12-17. Bối cảnh: một người học làm dở đề Đọc ở chế độ Thi thử, rời app, quay lại sau hạn và thấy lượt đã hết giờ, tưởng mất bài (sổ lỗi `2026-12-16-exam-mock-attempt-reported-lost-after-timer-expired`). Câu trả lời không mất, nhưng người học không biết trước Thi thử không dừng giờ, và Luyện tập không có lựa chọn "tính giờ như thi thật mà vẫn dừng được".
 
+> **Sửa 2026-12-22 (chủ dự án):** "Phòng thi" đổi tên thành **Làm bài thi**, "Tính giờ như thi thật" thành **Tính giờ**. Bỏ công tắc "Nghe tối đa 2 lần"; âm thanh của bài thi phát liền một mạch, không đổi tốc độ. Luật hiện hành: TPK-CLI-50..54, TPK-CLI-59 ở [`topik-exam-client.md`](topik-exam-client.md).
+
 ## 1. Mục đích
 
 Trước mỗi lần làm đề, người học tự chọn cách làm trong một bảng cài đặt: chế độ, phần làm, tính giờ hay không, kiểm tra từng câu hay không. Lựa chọn nhớ theo tài khoản; mỗi lần làm chỉ cần xem lại và bấm Bắt đầu. Chủ dự án: "đẩy phần trách nhiệm nghiệp vụ cho user, đỡ phải nghĩ nhiều".

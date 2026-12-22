@@ -108,6 +108,8 @@ export function useExamResume(
     [],
   )
 
+  const lastAudioPositionOf = useCallback((mediaId: string) => audioPositions.current[mediaId], [])
+
   const saveAudioPosition = useCallback(
     (mediaId: string, seconds: number, immediate = false) => {
       if (!Number.isFinite(seconds) || seconds < 0) return
@@ -118,5 +120,5 @@ export function useExamResume(
     [persist],
   )
 
-  return { seed, persist, audioPositionOf, saveAudioPosition }
+  return { seed, persist, audioPositionOf, lastAudioPositionOf, saveAudioPosition }
 }

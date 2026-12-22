@@ -53,7 +53,6 @@ describe('user preferences (local SQLite)', () => {
       'exam.practice.timed': null,
       'exam.practice.auto_submit': null,
       'exam.practice.check_each': null,
-      'exam.strict_audio': false,
       'exam.auto_advance': false,
       'reminder.enabled': true,
       'reminder.windows': [{ start: '08:00', end: '21:00' }],
@@ -75,7 +74,7 @@ describe('user preferences (local SQLite)', () => {
     }
     expect(parsePreference('exam.start.mode', '"practice"')).toBe('practice')
     expect(parsePreference('exam.start.mode', '"exam"')).toBeNull()
-    expect(parsePreference('exam.strict_audio', '1')).toBe(false)
+    expect(parsePreference('exam.auto_advance', '1')).toBe(false)
     await savePreference(database, OWNER, 'exam.practice.timed', true)
     expect((await readPreferences(database))['exam.practice.timed']).toBe(true)
   })

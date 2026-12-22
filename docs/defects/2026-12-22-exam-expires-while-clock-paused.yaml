@@ -1,0 +1,51 @@
+id: 2026-12-22-exam-expires-while-clock-paused
+analysis_version: 2
+title: Bài thi hết hạn trong lúc đồng hồ đang dừng chờ âm thanh
+status: FIXED
+kind: technical
+found_by: agent
+severity: critical
+area:
+- exams
+class: data-integrity
+pattern: transient-state-as-stable
+symptom: |
+  Mạng chậm, đồng hồ dừng chờ tải âm thanh; rời màn hoặc app bị tắt lúc đó thì lượt bị đóng hết giờ dù màn hình còn thời gian.
+detection: |
+  Đọc code trong đợt rà lỗi khu luyện thi 2026-12-22, viết test tái hiện (đỏ) trước khi sửa.
+direct_cause: |
+  useExamClock chỉ báo thời gian dừng khi hết dừng, nên hạn nộp ghi trên máy chưa được nâng trong lúc đang dừng.
+why_chain:
+- Lượt bị đóng vì hạn đã lưu còn là hạn cũ.
+- Hạn chưa nâng vì chỉ được ghi khi lần dừng kết thúc.
+- Hợp đồng của hook tên là onPauseEnd, mặc định lần dừng nào cũng kết thúc bình thường.
+root_cause: |
+  Trạng thái đang dừng chỉ nằm trong bộ nhớ cho tới khi kết thúc; không có test cho việc rời màn giữa lúc dừng.
+fix: |
+  Trong lúc dừng, đồng hồ báo phần đã dừng đều đặn và khi unmount; hạn trên máy được nâng theo.
+escape: |
+  Test đồng hồ luôn cho lần dừng kết thúc rồi mới kiểm.
+regression:
+  risk: medium
+  affected: Hạn nộp của mọi bài thi có âm thanh; ghi máy vài giây một lần khi đang chờ.
+  verified: Test đồng hồ và màn làm bài.
+  ref: apps/web/src/features/exams/hooks/use-exam-clock.test.tsx
+similar:
+  query: rg -n 'onPaused|onPauseEnd' apps/web/src --glob '!*.test.*'
+  results:
+  - where: apps/web/src/features/exams/hooks/use-attempt-timer.ts
+    action: fixed
+    note: Chuyển tiếp cùng hợp đồng mới.
+  - where: apps/web/src/features/exams/hooks/use-practice-clock.ts
+    action: not_applicable
+    note: Luyện tập không có hạn nộp, giờ đã làm được lưu định kỳ.
+prevention:
+- type: test
+  what: Thời gian dừng được báo trong lúc còn đang dừng và khi rời màn.
+  ref: apps/web/src/features/exams/hooks/use-exam-clock.test.tsx
+files:
+- apps/web/src/features/exams/hooks/use-exam-clock.ts
+- apps/web/src/features/exams/hooks/use-attempt-timer.ts
+tags:
+- clock
+- deadline

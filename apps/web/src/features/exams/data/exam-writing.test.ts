@@ -29,7 +29,7 @@ describe('the writing studio client', () => {
   it('saves a draft with line breaks normalised and submits it', async () => {
     const { client, rpc } = clientAnswering({ data: SUBMISSION, error: null })
     await saveWritingSubmission(client, { promptId: 'p1', body: '가\r\n나', submit: true })
-    expect(rpc).toHaveBeenCalledWith('fc_exams_save_writing_submission', { p_submission: { id: null, prompt_id: 'p1', assignment_id: null, body: '가\n나', submit: true } })
+    expect(rpc).toHaveBeenCalledWith('fc_exams_save_writing_submission', { p_submission: { id: null, prompt_id: 'p1', assignment_id: null, body: '가\n나', char_count: 4, submit: true } })
   })
 
   it('refuses a too long or empty submission and an out-of-range grade before calling the server', async () => {

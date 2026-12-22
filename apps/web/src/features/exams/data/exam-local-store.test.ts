@@ -126,7 +126,8 @@ describe('createLocalExamStore', () => {
     expect(started.attempt).toMatchObject({ mode: 'mock', skill: null, status: 'in_progress', deadlineAt: '2026-11-12T08:02:00.000Z' })
     expect(started.groups.flatMap((group) => group.questions.map((item) => item.number))).toEqual([1, 2])
 
-    expect((await store.startAttempt(VERSION, 'mock', null)).attempt.id).toBe(started.attempt.id)
+    expect(started.resumed).toBe(false)
+    expect(await store.startAttempt(VERSION, 'mock', null)).toMatchObject({ resumed: true, attempt: { id: started.attempt.id } })
 
     advance(5_000)
     expect(await store.saveAnswer(started.attempt.id, 'q1', 1, 4_000)).toBe('saved')
@@ -310,11 +311,11 @@ describe('createLocalExamStore', () => {
   it('keeps the settings chosen at the start on the attempt, with the time limit of its section when timed', async () => {
     const { store, download, rows } = device()
     download()
-    const settings = { strictAudio: false, practice: { timed: true, autoSubmit: false, checkEach: false } }
+    const settings = { practice: { timed: true, autoSubmit: false, checkEach: false } }
     const started = await store.startAttempt(VERSION, 'practice', 'reading', undefined, settings)
     expect(started.attempt).toMatchObject({ settings, activeMs: 0, timeLimitMs: 60_000, deadlineAt: null })
     expect(rows<{ settings: string }>(`SELECT settings FROM exam_attempts`)[0]?.settings).toBe(
-      JSON.stringify({ timed: true, auto_submit: false, check_each: false, strict_audio: false }),
+      JSON.stringify({ timed: true, auto_submit: false, check_each: false }),
     )
     expect((await store.getAttempt(started.attempt.id)).attempt.settings).toEqual(settings)
   })
@@ -322,7 +323,7 @@ describe('createLocalExamStore', () => {
   it('has no time limit for an untimed practice, and reads an attempt made before settings as null', async () => {
     const { store, download, run } = device()
     download()
-    const untimed = await store.startAttempt(VERSION, 'practice', 'listening', undefined, { strictAudio: false, practice: { timed: false, autoSubmit: false, checkEach: true } })
+    const untimed = await store.startAttempt(VERSION, 'practice', 'listening', undefined, { practice: { timed: false, autoSubmit: false, checkEach: true } })
     expect(untimed.attempt.timeLimitMs).toBeNull()
     run(`UPDATE exam_attempts SET settings = NULL`)
     expect((await store.getAttempt(untimed.attempt.id)).attempt).toMatchObject({ settings: null, timeLimitMs: null })
@@ -331,7 +332,7 @@ describe('createLocalExamStore', () => {
   it('only grows the time a practice has run, and only while it runs', async () => {
     const { store, download } = device()
     download()
-    const started = await store.startAttempt(VERSION, 'practice', 'reading', undefined, { strictAudio: false, practice: { timed: true, autoSubmit: false, checkEach: true } })
+    const started = await store.startAttempt(VERSION, 'practice', 'reading', undefined, { practice: { timed: true, autoSubmit: false, checkEach: true } })
     await store.saveActiveTime(started.attempt.id, 5_000)
     await store.saveActiveTime(started.attempt.id, 3_000)
     expect((await store.getAttempt(started.attempt.id)).attempt.activeMs).toBe(5_000)
@@ -345,7 +346,7 @@ describe('createLocalExamStore', () => {
   it('refuses to check an answer when the learner chose no check per question', async () => {
     const { store, download } = device()
     download()
-    const started = await store.startAttempt(VERSION, 'practice', 'reading', undefined, { strictAudio: false, practice: { timed: false, autoSubmit: false, checkEach: false } })
+    const started = await store.startAttempt(VERSION, 'practice', 'reading', undefined, { practice: { timed: false, autoSubmit: false, checkEach: false } })
     const refused = await store.checkAnswer(started.attempt.id, 'q2', 'Seoul', 1_000).catch((error: unknown) => error)
     expect(isRuleViolation(refused)).toBe(true)
     expect(await store.saveAnswer(started.attempt.id, 'q2', 'Seoul', 1_000)).toBe('saved')

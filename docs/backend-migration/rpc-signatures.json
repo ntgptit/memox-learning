@@ -1,6 +1,6 @@
 {
   "source": "/home/user/study-bloom-v1/src/shared/db/supabase/database.type.ts",
-  "count": 454,
+  "count": 456,
   "routines": {
     "fc_notifications_register_push_device": {
       "overloads": [
@@ -6126,6 +6126,34 @@
         [
           {
             "name": "p_submission",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_exams_claim_device_lease": {
+      "overloads": [
+        [
+          {
+            "name": "p_device_id",
+            "optional": false
+          },
+          {
+            "name": "p_attempt_id",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_exams_release_device_lease": {
+      "overloads": [
+        [
+          {
+            "name": "p_device_id",
+            "optional": false
+          },
+          {
+            "name": "p_attempt_id",
             "optional": false
           }
         ]

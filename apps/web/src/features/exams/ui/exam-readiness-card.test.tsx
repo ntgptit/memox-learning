@@ -66,7 +66,7 @@ describe('ExamReadinessCard (WBS-EXM-P2-06)', () => {
 
     it('asks for a mock exam and shows no readiness bar when there is no result yet', async () => {
       await renderWithRouter(<ExamReadinessCard formatName="TOPIK II" target={target} readiness={{ ...base, currentScore: null, targetScore: 150 }} onConfigure={vi.fn()} />)
-      expect(await screen.findByText('Làm 1 đề thi thử để MemoX ước tính điểm hiện tại (mục tiêu 150 điểm).')).toBeInTheDocument()
+      expect(await screen.findByText('Làm 1 đề thi để MemoX ước tính điểm hiện tại (mục tiêu 150 điểm).')).toBeInTheDocument()
       expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
     })
 
@@ -79,7 +79,7 @@ describe('ExamReadinessCard (WBS-EXM-P2-06)', () => {
 
     it('names both gaps when there is neither a result nor a threshold', async () => {
       await renderWithRouter(<ExamReadinessCard formatName="TOPIK II" target={target} readiness={{ ...base, currentScore: null, targetScore: null }} onConfigure={vi.fn()} />)
-      expect(await screen.findByText(/Chưa có kết quả thi thử và chưa có ngưỡng điểm cho cấp 4/)).toBeInTheDocument()
+      expect(await screen.findByText(/Chưa có kết quả bài thi và chưa có ngưỡng điểm cho cấp 4/)).toBeInTheDocument()
       expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
     })
   })

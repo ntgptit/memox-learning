@@ -40,6 +40,7 @@ function props(overrides: Partial<ExamWritingViewProps> = {}): ExamWritingViewPr
     editable: true,
     action: 'idle',
     failed: false,
+    overBy: 0,
     aiFeedback: null,
     displayedRubric: null,
     onSaveDraft: vi.fn(),
@@ -60,6 +61,14 @@ describe('ExamWritingView (SCR-C-EXAM-WRITING)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Chấm nhanh offline' }))
     expect(screen.getByText('Bảng đánh giá 4 tiêu chí')).toBeInTheDocument()
+  })
+
+  it('says a writing is too long in place of a network error and holds both save buttons', async () => {
+    await renderWithRouter(<ExamWritingView {...props({ overBy: 12 })} />)
+    expect(await screen.findByText(/Bài dài hơn mức lưu được 12 ký tự/)).toBeInTheDocument()
+    expect(screen.queryByText(/Kiểm tra mạng/)).toBeNull()
+    expect(screen.getByRole('button', { name: 'Nộp bài' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Lưu nháp' })).toBeDisabled()
   })
 
   it('renders source chart data when prompt includes chartData and locks textarea when not editable', async () => {

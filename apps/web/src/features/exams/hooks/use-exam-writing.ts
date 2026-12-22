@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useCallback, useMemo, useRef, useState } from 'react'
 
+import { useAuth } from '@/features/auth'
 import { getSupabaseClient } from '@/infrastructure/supabase/client'
 import { useServerRead } from '@/infrastructure/supabase/use-server-read'
 
@@ -15,7 +16,8 @@ import {
   type WritingPrompt,
   type WritingSubmission,
 } from '../data/exam-writing'
-import { layoutWongoji, type WongojiSheet } from '../domain/wongoji'
+import { keepWritingDraft, promptsWithNewDraft, readWritingDrafts, settleWritingDraft, writingDraftKey } from '../data/writing-drafts'
+import { layoutWongoji, WRITING_MAX_BODY_CHARS, writingBodyLength, type WongojiSheet } from '../domain/wongoji'
 import { evaluateWritingRubricLocal, type WritingRubricResult } from '../domain/writing-rubric'
 
 export type WritingAction = 'idle' | 'saving' | 'submitting' | 'grading'
@@ -35,6 +37,7 @@ export interface ExamWritingStudio {
   dirty: boolean
   action: WritingAction
   failed: boolean
+  overBy: number
   aiFeedback: WritingFeedback | null
   displayedRubric: WritingAiRubric | null
   saveDraft: () => Promise<WritingSubmission | null>
@@ -57,7 +60,6 @@ interface DraftEdit {
 const NO_PROMPTS: readonly WritingPrompt[] = []
 const NO_SUBMISSIONS: readonly WritingSubmission[] = []
 
-const writingDraftKey = (promptId: string, submissionId: string | null): string => `${promptId}:${submissionId ?? 'new'}`
 const writingFeedbackKey = (submissionId: string, locale: CoachLocale): string => `${submissionId}:${locale}`
 
 function withoutKey<T>(record: Readonly<Record<string, T>>, key: string): Record<string, T> {
@@ -80,7 +82,15 @@ function settleDraft(drafts: Readonly<Record<string, DraftEdit>>, key: string, s
   return { ...withoutKey(drafts, key), [savedKey]: pending }
 }
 
+const draftsOnDevice = (userId: string | null): Record<string, DraftEdit> =>
+  Object.fromEntries(Object.entries(readWritingDrafts(userId)).map(([key, text]) => [key, { text, revision: 0 }]))
+
+const freshPromptsOf = (drafts: Readonly<Record<string, DraftEdit>>): Record<string, boolean> =>
+  Object.fromEntries(promptsWithNewDraft(drafts).map((promptId) => [promptId, true]))
+
 export function useExamWriting(formatId: string | null, locale: CoachLocale, assignmentId: string | null = null): ExamWritingStudio {
+  const { state: auth } = useAuth()
+  const userId = auth.status === 'signedIn' ? auth.session.user.id : null
   const read = useCallback(
     async (client: SupabaseClient): Promise<WritingData> => ({ prompts: await listWritingPrompts(client, formatId), submissions: await listMyWritingSubmissions(client) }),
     [formatId],
@@ -88,8 +98,15 @@ export function useExamWriting(formatId: string | null, locale: CoachLocale, ass
   const loaded = useServerRead(read, 'the writing studio')
   const [chosenPromptId, setChosenPromptId] = useState<string | null>(null)
   const [saved, setSaved] = useState<readonly WritingSubmission[]>([])
-  const [drafts, setDrafts] = useState<Readonly<Record<string, DraftEdit>>>({})
-  const [freshPromptIds, setFreshPromptIds] = useState<Readonly<Record<string, boolean>>>({})
+  const [drafts, setDrafts] = useState<Readonly<Record<string, DraftEdit>>>(() => draftsOnDevice(userId))
+  const [freshPromptIds, setFreshPromptIds] = useState<Readonly<Record<string, boolean>>>(() => freshPromptsOf(drafts))
+  const [draftOwner, setDraftOwner] = useState(userId)
+  if (draftOwner !== userId) {
+    const restored = draftsOnDevice(userId)
+    setDraftOwner(userId)
+    setDrafts(restored)
+    setFreshPromptIds(freshPromptsOf(restored))
+  }
   const [busy, setBusy] = useState<Readonly<Record<string, WritingAction>>>({})
   const [failedKeys, setFailedKeys] = useState<Readonly<Record<string, boolean>>>({})
   const [feedbacks, setFeedbacks] = useState<Readonly<Record<string, WritingFeedback>>>({})
@@ -106,7 +123,7 @@ export function useExamWriting(formatId: string | null, locale: CoachLocale, ass
   const ofPrompt = submissions.filter((submission) => submission.promptId === prompt?.id)
   const current = prompt !== null && freshPromptIds[prompt.id] === true ? null : (ofPrompt[0] ?? null)
   const editKey = prompt === null ? '' : writingDraftKey(prompt.id, current?.id ?? null)
-  const draft = drafts[editKey]
+  const draft = current === null || current.status === 'draft' ? drafts[editKey] : undefined
   const body = draft?.text ?? current?.body ?? ''
   const action = busy[editKey] ?? 'idle'
   const locked = action === 'submitting'
@@ -116,6 +133,7 @@ export function useExamWriting(formatId: string | null, locale: CoachLocale, ass
   const aiFeedback = current === null ? null : (feedbacks[writingFeedbackKey(current.id, locale)] ?? null)
   const displayedRubric = rubricForLocale(aiFeedback, current, locale)
   const failed = failedKeys[editKey] === true
+  const overBy = Math.max(0, writingBodyLength(body) - WRITING_MAX_BODY_CHARS)
 
   const setBody = useCallback(
     (next: string) => {
@@ -123,8 +141,9 @@ export function useExamWriting(formatId: string | null, locale: CoachLocale, ass
       revisionRef.current += 1
       const revision = revisionRef.current
       setDrafts((all) => ({ ...all, [editKey]: { text: next, revision } }))
+      keepWritingDraft(userId, editKey, next)
     },
-    [editKey, locked],
+    [editKey, locked, userId],
   )
   const selectPrompt = useCallback((promptId: string) => setChosenPromptId(promptId), [])
   const startNew = useCallback(() => {
@@ -136,7 +155,7 @@ export function useExamWriting(formatId: string | null, locale: CoachLocale, ass
   const persist = useCallback(
     async (submit: boolean): Promise<WritingSubmission | null> => {
       const client = getSupabaseClient()
-      if (client === null || prompt === null || current?.status === 'submitted' || current?.status === 'graded' || busy[editKey] !== undefined) return null
+      if (client === null || prompt === null || current?.status === 'submitted' || current?.status === 'graded' || busy[editKey] !== undefined || overBy > 0) return null
       const key = editKey
       const promptId = prompt.id
       const revision = draft?.revision ?? 0
@@ -144,6 +163,7 @@ export function useExamWriting(formatId: string | null, locale: CoachLocale, ass
       setFailedKeys((all) => withoutKey(all, key))
       try {
         const next = await saveWritingSubmission(client, { id: current?.id ?? null, promptId, assignmentId: current?.assignmentId ?? assignmentId, body, submit })
+        settleWritingDraft(userId, key, writingDraftKey(promptId, next.id), body)
         setSaved((list) => [...list.filter((item) => item.id !== next.id), next])
         setFreshPromptIds((all) => withoutKey(all, promptId))
         setDrafts((all) => settleDraft(all, key, writingDraftKey(promptId, next.id), revision))
@@ -155,7 +175,7 @@ export function useExamWriting(formatId: string | null, locale: CoachLocale, ass
         setBusy((all) => withoutKey(all, key))
       }
     },
-    [assignmentId, body, busy, current, draft, editKey, prompt],
+    [assignmentId, body, busy, current, draft, editKey, overBy, prompt, userId],
   )
 
   const saveDraft = useCallback(() => persist(false), [persist])
@@ -203,6 +223,7 @@ export function useExamWriting(formatId: string | null, locale: CoachLocale, ass
     dirty: body !== (current?.body ?? ''),
     action,
     failed,
+    overBy,
     aiFeedback,
     displayedRubric,
     saveDraft,
