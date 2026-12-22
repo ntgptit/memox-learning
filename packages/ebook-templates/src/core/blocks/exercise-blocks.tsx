@@ -115,6 +115,7 @@ function ExerciseBlockBody({
           label={blockPrompt ?? host.t('ebook.exercise.tableLabel')}
           answersByItem={session.answersByItem}
           statusOf={session.statusOf}
+          spacingNoteOf={session.spacingNoteOf}
           lockedOf={session.lockedOf}
           onAnswer={(itemId, value) => session.changeAnswer(session.refOf(itemId), value)}
         />

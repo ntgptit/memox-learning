@@ -24,6 +24,7 @@ export type EbookItemGradeStatus = 'correct' | 'incorrect' | 'unanswered' | 'dra
 export interface EbookItemGradeResult {
   itemId: string
   status: EbookItemGradeStatus
+  matchedNormalizedForm?: string
 }
 
 export interface EbookBlockGradeResult {
@@ -45,17 +46,44 @@ export interface GradeOptions {
 
 export function normalizeAnswerText(
   input: string,
-  options: { caseSensitive?: boolean; ignorePunctuation?: boolean } = {},
+  options: { caseSensitive?: boolean; ignorePunctuation?: boolean; ignoreWhitespace?: boolean } = {},
 ): string {
-  const { caseSensitive = false, ignorePunctuation = true } = options
+  const { caseSensitive = false, ignorePunctuation = true, ignoreWhitespace = false } = options
   let text = input.normalize('NFC').trim().replace(/\s+/g, ' ')
   if (ignorePunctuation) {
     text = text.replace(/[\p{P}\p{S}]+/gu, '').replace(/\s+/g, ' ').trim()
+  }
+  if (ignoreWhitespace) {
+    text = text.replace(/\s+/g, '')
   }
   if (!caseSensitive) {
     text = text.toLocaleLowerCase()
   }
   return text
+}
+
+function evaluateTextAnswer(
+  rawValue: string,
+  acceptedAnswers: readonly string[],
+  options: { caseSensitive: boolean; ignorePunctuation: boolean; ignoreWhitespace: boolean },
+): { matched: boolean; matchedNormalizedForm?: string } {
+  const strictOpts = { caseSensitive: options.caseSensitive, ignorePunctuation: options.ignorePunctuation, ignoreWhitespace: false }
+  const strictCandidate = normalizeAnswerText(rawValue, strictOpts)
+  for (const accepted of acceptedAnswers) {
+    if (normalizeAnswerText(stripInlineEmphasis(accepted), strictOpts) === strictCandidate) {
+      return { matched: true }
+    }
+  }
+  if (!options.ignoreWhitespace) return { matched: false }
+  const wsOpts = { ...strictOpts, ignoreWhitespace: true }
+  const wsCandidate = normalizeAnswerText(rawValue, wsOpts)
+  for (const accepted of acceptedAnswers) {
+    const cleanAccepted = stripInlineEmphasis(accepted)
+    if (normalizeAnswerText(cleanAccepted, wsOpts) === wsCandidate) {
+      return { matched: true, matchedNormalizedForm: cleanAccepted }
+    }
+  }
+  return { matched: false }
 }
 
 function hasMissingAsset(
@@ -187,7 +215,7 @@ export interface GradeGuardInput {
   missingMedia: boolean
   ungraded: boolean
   isEmpty: boolean
-  evaluate: () => boolean
+  evaluate: () => boolean | { matched: boolean; matchedNormalizedForm?: string }
 }
 
 export function evaluateGradeGuardChain(input: GradeGuardInput): EbookItemGradeResult | null {
@@ -195,7 +223,14 @@ export function evaluateGradeGuardChain(input: GradeGuardInput): EbookItemGradeR
   if (input.missingMedia) return { itemId: input.itemId, status: 'unavailable_media' }
   if (input.ungraded) return input.isEmpty ? null : { itemId: input.itemId, status: 'draft' }
   if (input.isEmpty) return { itemId: input.itemId, status: 'unanswered' }
-  return { itemId: input.itemId, status: input.evaluate() ? 'correct' : 'incorrect' }
+  const outcome = input.evaluate()
+  if (typeof outcome === 'boolean') {
+    return { itemId: input.itemId, status: outcome ? 'correct' : 'incorrect' }
+  }
+  if (!outcome.matched) return { itemId: input.itemId, status: 'incorrect' }
+  return outcome.matchedNormalizedForm !== undefined
+    ? { itemId: input.itemId, status: 'correct', matchedNormalizedForm: outcome.matchedNormalizedForm }
+    : { itemId: input.itemId, status: 'correct' }
 }
 
 function pushGraded(items: EbookItemGradeResult[], input: GradeGuardInput): void {
@@ -224,6 +259,7 @@ export function gradeExerciseBlock(
         const normOpts = {
           caseSensitive: item.caseSensitive ?? false,
           ignorePunctuation: item.ignorePunctuation ?? true,
+          ignoreWhitespace: item.ignoreWhitespace ?? false,
         }
         if (item.segments !== undefined || item.lines !== undefined) {
           for (const segment of exerciseFillItemSegments(item)) {
@@ -250,10 +286,7 @@ export function gradeExerciseBlock(
               isEmpty: !answer || answer.kind !== 'text' || answer.value.trim().length === 0,
               evaluate: () => {
                 if (!answer || answer.kind !== 'text') return false
-                const candidate = normalizeAnswerText(answer.value, normOpts)
-                return (segment.acceptedAnswers ?? []).some(
-                  (accepted) => normalizeAnswerText(stripInlineEmphasis(accepted), normOpts) === candidate,
-                )
+                return evaluateTextAnswer(answer.value, segment.acceptedAnswers ?? [], normOpts)
               },
             })
           }
@@ -268,10 +301,7 @@ export function gradeExerciseBlock(
           isEmpty: !answer || answer.kind !== 'text' || answer.value.trim().length === 0,
           evaluate: () => {
             if (!answer || answer.kind !== 'text') return false
-            const candidate = normalizeAnswerText(answer.value, normOpts)
-            return (item.acceptedAnswers ?? []).some(
-              (accepted) => normalizeAnswerText(stripInlineEmphasis(accepted), normOpts) === candidate,
-            )
+            return evaluateTextAnswer(answer.value, item.acceptedAnswers ?? [], normOpts)
           },
         })
       }
@@ -405,6 +435,7 @@ export function gradeExerciseBlock(
           const normOpts = {
             caseSensitive: cell.caseSensitive ?? false,
             ignorePunctuation: cell.ignorePunctuation ?? true,
+            ignoreWhitespace: cell.ignoreWhitespace ?? false,
           }
           pushGraded(items, {
             itemId: cell.itemId,
@@ -413,10 +444,7 @@ export function gradeExerciseBlock(
             isEmpty: !answer || answer.kind !== 'text' || answer.value.trim().length === 0,
             evaluate: () => {
               if (!answer || answer.kind !== 'text') return false
-              const candidate = normalizeAnswerText(answer.value, normOpts)
-              return (cell.acceptedAnswers ?? []).some(
-                (accepted) => normalizeAnswerText(stripInlineEmphasis(accepted), normOpts) === candidate,
-              )
+              return evaluateTextAnswer(answer.value, cell.acceptedAnswers ?? [], normOpts)
             },
           })
         }

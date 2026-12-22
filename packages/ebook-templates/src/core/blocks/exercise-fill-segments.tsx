@@ -123,6 +123,7 @@ export function renderInlineFlowSegments({
   statusOf,
   isAnswerRevealed,
   referenceAnswerOf,
+  spacingNoteOf,
   refOf,
   host,
   lockedOf,
@@ -136,6 +137,7 @@ export function renderInlineFlowSegments({
   statusOf: (itemId: string) => EbookItemGradeStatus | undefined
   isAnswerRevealed?: (itemId: string) => boolean
   referenceAnswerOf?: (itemId: string) => string | undefined
+  spacingNoteOf?: (itemId: string) => string | undefined
   refOf: (itemId: string) => { blockId: string; itemId: string; exerciseVersion: number }
   host: EbookRuntimeHost
   lockedOf: (itemId: string) => boolean
@@ -245,8 +247,10 @@ export function renderInlineFlowSegments({
     const revealed = isAnswerRevealed?.(segId) === true
     const refAnswer = revealed ? referenceAnswerOf?.(segId) : undefined
     const ansId = refAnswer !== undefined ? `seg-ans-${segId}` : undefined
+    const spacingNote = segment.kind === 'blank' ? spacingNoteOf?.(segment.blankId) : undefined
+    const spacingId = spacingNote !== undefined ? `seg-space-${segId}` : undefined
     const segDescribedBy =
-      [describedBy, segHintId, ansId].filter((id): id is string => id !== undefined).join(' ') || undefined
+      [describedBy, segHintId, ansId, spacingId].filter((id): id is string => id !== undefined).join(' ') || undefined
 
     if (segment.kind === 'choice') {
       const st = statusOf(segment.choiceId)
@@ -300,6 +304,13 @@ export function renderInlineFlowSegments({
         </span>,
       )
     }
+    if (spacingNote !== undefined) {
+      statusNodes.push(
+        <span key={`sp-${segment.blankId}`} id={spacingId} data-spacing-note={segment.blankId} className="eb-revealed-answer">
+          {host.t('ebook.exercise.spacingNote')}: {renderInlineEmphasis(spacingNote)}
+        </span>,
+      )
+    }
 
     return (
       <span
@@ -341,6 +352,7 @@ export function renderFillSegments({
   itemNumber,
   answersByItem,
   statusOf,
+  spacingNoteOf,
   refOf,
   host,
   lockedOf,
@@ -351,6 +363,7 @@ export function renderFillSegments({
   itemNumber: string
   answersByItem: Record<string, EbookAnswerValue | undefined>
   statusOf: (itemId: string) => EbookItemGradeStatus | undefined
+  spacingNoteOf?: (itemId: string) => string | undefined
   refOf: (itemId: string) => { blockId: string; itemId: string; exerciseVersion: number }
   host: EbookRuntimeHost
   lockedOf: (itemId: string) => boolean
@@ -468,6 +481,9 @@ export function renderFillSegments({
     const answer = answersByItem[segment.blankId]
     const val = answer?.kind === 'text' ? answer.value : ''
     const st = statusOf(segment.blankId)
+    const spacingNote = spacingNoteOf?.(segment.blankId)
+    const spacingId = spacingNote !== undefined ? `seg-space-${segment.blankId}` : undefined
+    const blankDescribedBy = [segDescribedBy, spacingId].filter((id): id is string => id !== undefined).join(' ') || undefined
     const longestAccepted = (segment.acceptedAnswers ?? []).reduce((max, ans) => Math.max(max, ans.trim().length), 0)
     const minChars =
       segment.size === undefined && longestAccepted > 0
@@ -481,7 +497,7 @@ export function renderFillSegments({
           <BookBlankInput
             value={val}
             ariaLabel={ariaLabel}
-            describedBy={segDescribedBy}
+            describedBy={blankDescribedBy}
             status={st}
             minChars={minChars}
             sizePreset={segment.size}
@@ -492,6 +508,11 @@ export function renderFillSegments({
         </span>
         {segHintNode}
         {st && st !== 'unavailable_media' ? <BookGradeBadge status={st} label={host.t(`ebook.grade.${st}`)} /> : null}
+        {spacingNote !== undefined ? (
+          <span id={spacingId} data-spacing-note={segment.blankId} className="eb-revealed-answer">
+            {host.t('ebook.exercise.spacingNote')}: {renderInlineEmphasis(spacingNote)}
+          </span>
+        ) : null}
       </span>
     )
   })
@@ -508,6 +529,7 @@ export function renderFillLines({
   statusOf,
   isAnswerRevealed,
   referenceAnswerOf,
+  spacingNoteOf,
   refOf,
   host,
   lockedOf,
@@ -524,6 +546,7 @@ export function renderFillLines({
   statusOf: (itemId: string) => EbookItemGradeStatus | undefined
   isAnswerRevealed?: (itemId: string) => boolean
   referenceAnswerOf?: (itemId: string) => string | undefined
+  spacingNoteOf?: (itemId: string) => string | undefined
   refOf: (itemId: string) => { blockId: string; itemId: string; exerciseVersion: number }
   host: EbookRuntimeHost
   lockedOf: (itemId: string) => boolean
@@ -556,6 +579,7 @@ export function renderFillLines({
                 statusOf,
                 isAnswerRevealed,
                 referenceAnswerOf,
+                spacingNoteOf,
                 refOf,
                 host,
                 lockedOf,
@@ -612,6 +636,7 @@ export function renderFillLines({
                     itemNumber,
                     answersByItem,
                     statusOf,
+                    spacingNoteOf,
                     refOf,
                     host,
                     lockedOf,

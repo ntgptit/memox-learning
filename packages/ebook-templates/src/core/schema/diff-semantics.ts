@@ -125,6 +125,7 @@ function itemSemanticSignature(
                   acceptedAnswers: seg.acceptedAnswers,
                   caseSensitive: item.caseSensitive ?? false,
                   ignorePunctuation: item.ignorePunctuation ?? true,
+                  ...(item.ignoreWhitespace === true ? { ignoreWhitespace: true } : {}),
                   ...(seg.given === true ? { given: true } : {}),
                 }),
                 options: wordBankJson,
@@ -145,6 +146,7 @@ function itemSemanticSignature(
               acceptedAnswers: item.acceptedAnswers ?? [],
               caseSensitive: item.caseSensitive ?? false,
               ignorePunctuation: item.ignorePunctuation ?? true,
+              ...(item.ignoreWhitespace === true ? { ignoreWhitespace: true } : {}),
             }),
             options: wordBankJson,
           })
@@ -234,6 +236,7 @@ function itemSemanticSignature(
               acceptedAnswers: cell.acceptedAnswers ?? [],
               caseSensitive: cell.caseSensitive ?? false,
               ignorePunctuation: cell.ignorePunctuation ?? true,
+              ...(cell.ignoreWhitespace === true ? { ignoreWhitespace: true } : {}),
             }),
             options: '',
           })

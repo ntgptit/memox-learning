@@ -1414,4 +1414,79 @@ describe('UI-4 blockers (UO-1..UO-4, UO-8, UO-33, K2..K5, Q3, Q4)', () => {
     expect(diaChildren[0]?.getAttribute('data-diagram-caption')).toBe('top')
     expect(diaChildren[0]?.textContent).toBe('2026년 5월 7일 목요일')
   })
+
+  it('K24: shows book-spacing note with eb-revealed-answer when correct only by ignoreWhitespace, hides on exact match', async () => {
+    const begVol = await loadVolumeDefinition('korean-grammar-in-use/beginner')
+    const k24Doc: EbookChapterDocument = {
+      schemaVersion: 1,
+      templateKey: 'korean-grammar-in-use/beginner',
+      pages: [
+        {
+          pageId: 'p-k24',
+          pageOrder: 1,
+          pageLabel: '38',
+          pageKind: 'exercise',
+          blocks: [
+            {
+              blockId: 'ex-k24-fill',
+              kind: 'exercise-fill',
+              exerciseVersion: 1,
+              payload: {
+                items: [
+                  {
+                    itemId: 'q1',
+                    sourceLabel: '(1)',
+                    ignoreWhitespace: true,
+                    segments: [{ kind: 'blank', blankId: 'b1', acceptedAnswers: ['이천구 년 유월 육일'] }],
+                  },
+                  {
+                    itemId: 'q2',
+                    sourceLabel: '(2)',
+                    ignoreWhitespace: true,
+                    segments: [{ kind: 'blank', blankId: 'b2', acceptedAnswers: ['이천구 년 유월 육일'] }],
+                  },
+                ],
+              },
+            },
+            {
+              blockId: 'ex-k24-tbl',
+              kind: 'exercise-table',
+              exerciseVersion: 1,
+              payload: {
+                headers: ['날짜', '읽기'],
+                rows: [
+                  {
+                    rowId: 'tr1',
+                    cells: [
+                      { kind: 'static', text: '2009.6.6' },
+                      { kind: 'input', itemId: 'tc1', acceptedAnswers: ['이천구 년 유월 육일'], ignoreWhitespace: true },
+                    ],
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    }
+    const checkedHost = makeHost({
+      answers: {
+        'ex-k24-fill:b1': { value: { kind: 'text', value: '이천 구년 유월 육 일' }, exerciseVersion: 1, checked: true },
+        'ex-k24-fill:b2': { value: { kind: 'text', value: '이천구 년 유월 육일' }, exerciseVersion: 1, checked: true },
+        'ex-k24-tbl:tc1': { value: { kind: 'text', value: '이천 구년 유월 육 일' }, exerciseVersion: 1, checked: true },
+      },
+    })
+    const { container } = render(<EbookChapterRenderer document={k24Doc} host={checkedHost} volume={begVol} mode="crafted" />)
+    const noteB1 = container.querySelector('[data-spacing-note="b1"]')
+    expect(noteB1).not.toBeNull()
+    expect(noteB1?.classList.contains('eb-revealed-answer')).toBe(true)
+    expect(noteB1?.textContent).toContain('이천구 년 유월 육일')
+    const inputB1 = container.querySelector('[data-block="ex-k24-fill"] input[data-ebook-blank]')
+    expect(inputB1?.getAttribute('aria-describedby')).toContain(noteB1?.id ?? '')
+    expect(container.querySelector('[data-spacing-note="b2"]')).toBeNull()
+    const noteTc1 = container.querySelector('[data-spacing-note="tc1"]')
+    expect(noteTc1).not.toBeNull()
+    expect(noteTc1?.classList.contains('eb-revealed-answer')).toBe(true)
+    expect(noteTc1?.textContent).toContain('이천구 년 유월 육일')
+  })
 })

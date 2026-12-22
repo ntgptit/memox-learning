@@ -35,6 +35,7 @@ export const EBOOK_HOST_MESSAGE_MAP: Readonly<Record<string, MessageId>> = {
   'ebook.exercise.showAnswers': 'ebooks.exercise.showAnswers',
   'ebook.exercise.answersRevealed': 'ebooks.exercise.answersRevealed',
   'ebook.exercise.answerPrefix': 'ebooks.exercise.answerPrefix',
+  'ebook.exercise.spacingNote': 'ebooks.exercise.spacingNote',
   'ebook.exercise.correctOptionMark': 'ebooks.exercise.correctOptionMark',
   'ebook.exercise.statusSummary': 'ebooks.exercise.statusSummary',
   'ebook.exercise.statusIncorrectList': 'ebooks.exercise.statusIncorrectList',

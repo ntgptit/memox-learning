@@ -39,6 +39,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
     isRevealed,
     isAnswerRevealed,
     referenceAnswerOf,
+    spacingNoteOf,
     refOf,
     hintIdOf,
     itemPromptPartsOf,
@@ -212,6 +213,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
                           statusOf,
                           isAnswerRevealed,
                           referenceAnswerOf,
+                          spacingNoteOf,
                           refOf,
                           host: answerHost,
                           lockedOf,
@@ -237,6 +239,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
                       statusOf,
                       isAnswerRevealed,
                       referenceAnswerOf,
+                      spacingNoteOf,
                       refOf,
                       host: answerHost,
                       lockedOf,
@@ -261,6 +264,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
                   statusOf,
                   isAnswerRevealed,
                   referenceAnswerOf,
+                  spacingNoteOf,
                   refOf,
                   host: answerHost,
                   lockedOf,
@@ -283,6 +287,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
               statusOf,
               isAnswerRevealed,
               referenceAnswerOf,
+              spacingNoteOf,
               refOf,
               host: answerHost,
               lockedOf,
@@ -476,6 +481,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
                   itemNumber: numLabel,
                   answersByItem,
                   statusOf,
+                  spacingNoteOf,
                   refOf,
                   host: answerHost,
                   lockedOf,
@@ -500,7 +506,10 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
     const singleRevealed = isAnswerRevealed(item.itemId)
     const singleRefAnswer = singleRevealed ? referenceAnswerOf(item.itemId) : undefined
     const singleAnsId = singleRefAnswer !== undefined ? `seg-ans-${item.itemId}` : undefined
-    const singleDescribedBy = [describedBy, singleAnsId].filter((id): id is string => id !== undefined).join(' ') || undefined
+    const singleSpacingNote = spacingNoteOf(item.itemId)
+    const singleSpacingId = singleSpacingNote !== undefined ? `seg-space-${item.itemId}` : undefined
+    const singleDescribedBy =
+      [describedBy, singleAnsId, singleSpacingId].filter((id): id is string => id !== undefined).join(' ') || undefined
     const hasAfter = Boolean(item.promptAfter && item.promptAfter.trim().length > 0)
     const hasBefore = Boolean(item.promptBefore && item.promptBefore.trim().length > 0)
 
@@ -542,6 +551,11 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
             {singleRefAnswer !== undefined ? (
               <p id={singleAnsId} data-revealed-answer={item.itemId} className="eb-revealed-answer">
                 {host.t('ebook.exercise.answerPrefix')}: {renderInlineEmphasis(singleRefAnswer)}
+              </p>
+            ) : null}
+            {singleSpacingNote !== undefined ? (
+              <p id={singleSpacingId} data-spacing-note={item.itemId} className="eb-revealed-answer">
+                {host.t('ebook.exercise.spacingNote')}: {renderInlineEmphasis(singleSpacingNote)}
               </p>
             ) : null}
           </div>
@@ -590,6 +604,11 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
             {singleRefAnswer !== undefined ? (
               <p id={singleAnsId} data-revealed-answer={item.itemId} className="eb-revealed-answer">
                 {host.t('ebook.exercise.answerPrefix')}: {renderInlineEmphasis(singleRefAnswer)}
+              </p>
+            ) : null}
+            {singleSpacingNote !== undefined ? (
+              <p id={singleSpacingId} data-spacing-note={item.itemId} className="eb-revealed-answer">
+                {host.t('ebook.exercise.spacingNote')}: {renderInlineEmphasis(singleSpacingNote)}
               </p>
             ) : null}
           </div>
@@ -644,6 +663,11 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
           {singleRefAnswer !== undefined ? (
             <p id={singleAnsId} data-revealed-answer={item.itemId} className="eb-revealed-answer">
               {host.t('ebook.exercise.answerPrefix')}: {renderInlineEmphasis(singleRefAnswer)}
+            </p>
+          ) : null}
+          {singleSpacingNote !== undefined ? (
+            <p id={singleSpacingId} data-spacing-note={item.itemId} className="eb-revealed-answer">
+              {host.t('ebook.exercise.spacingNote')}: {renderInlineEmphasis(singleSpacingNote)}
             </p>
           ) : null}
         </div>

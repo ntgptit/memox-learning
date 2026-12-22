@@ -860,6 +860,7 @@ export const exerciseFillItemSchema = z
     speaker: z.string().trim().min(1).optional(),
     caseSensitive: z.boolean().optional(),
     ignorePunctuation: z.boolean().optional(),
+    ignoreWhitespace: z.boolean().optional(),
     hint: z.string().trim().min(1).optional(),
     assetId: mediaAssetIdSchema.optional(),
     alt: z.string().trim().min(1).optional(),
@@ -1378,6 +1379,7 @@ export const exerciseTableCellSchema = z.discriminatedUnion('kind', [
     acceptedAnswers: z.array(z.string().trim().min(1)).optional(),
     caseSensitive: z.boolean().optional(),
     ignorePunctuation: z.boolean().optional(),
+    ignoreWhitespace: z.boolean().optional(),
   }),
   z.object({
     kind: z.literal('check'),

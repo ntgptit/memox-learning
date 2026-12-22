@@ -62,6 +62,7 @@ const LAB_MESSAGES: Readonly<Record<string, string>> = {
   'ebook.exercise.showAnswers': 'Xem đáp án',
   'ebook.exercise.answersRevealed': 'Đã hiện đáp án của {count} câu.',
   'ebook.exercise.answerPrefix': 'Đáp án',
+  'ebook.exercise.spacingNote': 'Cách viết trong sách',
   'ebook.exercise.correctOptionMark': 'Đáp án đúng',
   'ebook.exercise.statusSummary': 'Đúng {correct}/{total} câu.',
   'ebook.exercise.statusIncorrectList': 'Câu {items} chưa đúng.',

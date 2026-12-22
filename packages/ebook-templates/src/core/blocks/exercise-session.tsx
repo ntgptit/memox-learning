@@ -253,6 +253,7 @@ export interface ExerciseSession {
   isRevealed: (itemId: string) => boolean
   isAnswerRevealed: (itemId: string) => boolean
   referenceAnswerOf: (itemId: string) => string | undefined
+  spacingNoteOf: (itemId: string) => string | undefined
   refOf: (itemId: string) => { blockId: string; itemId: string; exerciseVersion: number }
   hintIdOf: (item: { itemId: string; hint?: string }) => string | undefined
   itemPromptPartsOf: (itemId: string, inlinePrompt?: string) => { source?: string; translated?: string }
@@ -559,6 +560,10 @@ export function useExerciseSession(
     isRevealed: (itemId) => checkedIds.has(itemId),
     isAnswerRevealed,
     referenceAnswerOf: (itemId) => referenceById.get(itemId),
+    spacingNoteOf: (itemId) => {
+      if (!checkedIds.has(itemId) || liveStatusOf(itemId) !== 'correct') return undefined
+      return liveGrade.items.find((entry) => entry.itemId === itemId)?.matchedNormalizedForm
+    },
     refOf: (itemId) => ({ blockId: block.blockId, itemId, exerciseVersion: block.exerciseVersion }),
     hintIdOf: (item) => itemHintId(domIdPrefix, item),
     itemPromptPartsOf: (itemId, inlinePrompt) => bilingualText(host, inlinePrompt, translationKey.itemPrompt(block.blockId, itemId)),
