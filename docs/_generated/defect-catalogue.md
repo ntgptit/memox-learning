@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 10 | 1 | 3 | 0 | 2 | 16 |
+| Lỗi kỹ thuật | 16 | 1 | 3 | 0 | 2 | 22 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 0 | 2 |
-| **Tổng** | **12** | **1** | **3** | **0** | **2** | **18** |
+| **Tổng** | **18** | **1** | **3** | **0** | **2** | **24** |
 
 Chưa sửa (`OPEN`): **1**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **18/18** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **24/24** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -31,21 +31,27 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
 | [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused) | Bài thi hết hạn trong lúc đồng hồ đang dừng chờ âm thanh | data-integrity | critical | FIXED | agent |
+| [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card) | Đoán: bấm "Tôi quên từ này" lúc đang giữ thẻ đúng thì thẻ kế bị quên | async-state | critical | FIXED | agent |
 | [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt) | Thiết bị thứ hai ghi đè bài thi đã nộp | data-integrity | critical | FIXED | agent |
 | [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave) | Mất bài viết TOPIK đang gõ khi bấm Back hoặc tải lại | data-integrity | critical | FIXED | agent |
 | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter) | Workflow APK vẫn chọn package web cũ sau khi đổi tên MemoX | other | major | FIXED | agent |
 | [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout) | Build APK thiếu ebook-templates do checkout bỏ sót packages | other | major | FIXED | test |
 | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background) | Âm thanh bài nghe luyện thi vẫn chạy khi chuyển sang app khác | compat | major | FIXED | user |
 | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin) | exam-coach từ chối cả cấu hình khi danh sách origin có app iOS | compat | major | FIXED | agent |
+| [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong) | Điền: đáp án có ngoặc bị chấm sai | other | major | FIXED | agent |
 | [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain) | Đăng nhập Google ở project Vercel mới quay về domain cũ study-bloom-mu | compat | major | FIXED | user |
+| [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) | Đoán: mở lại phiên thì lựa chọn của câu cũ hiện cho câu mới, không có đáp án đúng | async-state | major | FIXED | agent |
 | [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback) | Người được mời bấm link trong thư thì bị đưa về trang đăng nhập với báo lỗi link không hợp lệ | compat | major | FIXED | agent |
 | [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error) | Bài viết quá dài lại báo lỗi mạng | other | major | FIXED | agent |
 | [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment) | Nghe sai đoạn khi hai câu dùng chung một tệp âm thanh | async-state | major | FIXED | agent |
 | [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off) | Số chữ 원고지 không khớp tờ giấy, dấu nháy sai chỗ ở mép dòng | data-integrity | major | FIXED | agent |
 | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second) | Cả màn làm bài vẽ lại mỗi giây theo đồng hồ | performance | minor | FIXED | agent |
+| [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row) | Điền ở Học mới: "Tôi quên" không lưu khi thẻ thiếu dòng card_progress | data-integrity | minor | FIXED | agent |
+| [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers) | Học mới: câu cuối hiện lại, bấm thêm thì báo lỗi lưu giả | async-state | minor | FIXED | agent |
 | [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list) | pnpm lint trên main đỏ V5 vì skill ebook-production chưa có trong danh sách cho phép | verification-gap | minor | FIXED | gate |
 | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size) | Lượt đêm 2026-12-22 đỏ ở test đo thời gian, ebook-art-gen và 59 dòng đo giao diện | verification-gap | minor | OPEN | gate |
 | [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug) | Test pointerMatches đỏ vì Chromium mới không còn làm mất pointer coarse sau khi chụp fullPage | compat | minor | FIXED | gate |
+| [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second) | Nhớ lại: đồng hồ chạy khi app bị ẩn, có lúc hiện 11 giây | async-state | minor | FIXED | agent |
 
 ## 2. Lỗi nghiệp vụ
 
@@ -69,10 +75,10 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | Pattern | Đã gặp | Mục |
 |---|---|---|
 | `default-behaviour-unoverridden` | 2 · **lặp lại** | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background), [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking) |
-| `transient-state-as-stable` | 1 | [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused) |
+| `transient-state-as-stable` | 3 · **lặp lại** | [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused), [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card), [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers) |
 | `unstable-dependency-loop` | 0 | — |
 | `shared-change-unchecked-consumers` | 0 | — |
-| `partial-rollout` | 4 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment) |
+| `partial-rollout` | 5 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment) |
 | `bulk-edit-collateral` | 0 | — |
 | `contract-mismatch` | 3 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error) |
 | `access-control-gap` | 0 | — |
@@ -81,9 +87,9 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `unmeasured-assumption` | 1 | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second) |
 | `requirement-misread` | 0 | — |
 | `visual-hierarchy-gap` | 0 | — |
-| `implicit-state-clobbered` | 0 | — |
+| `implicit-state-clobbered` | 1 | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) |
 | `verification-scope-gap` | 2 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list) |
-| `spec-rule-gap` | 3 · **lặp lại** | [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave) |
+| `spec-rule-gap` | 5 · **lặp lại** | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave) |
 
 **`default-behaviour-unoverridden`** — Một mặc định của framework/trình duyệt/thư viện làm việc không mong muốn và code không ghi đè (router cuộn lên đầu, thanh cuộn hiện, vai trò ARIA mặc định).
 
@@ -161,6 +167,12 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 
 **`async-state`** — Trạng thái bất đồng bộ: đang tải bị coi là rỗng, race, dữ liệu cũ hiện ra, thứ tự các lần đọc
 
+- [ ] `test`: Quên trong lúc giữ chỉ đổi thẻ đang hiện, kể cả qua hộp thoại ([2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card))
+- [ ] `test`: Câu đang hỏi và hàng làm lại không đổi ([2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card))
+- [ ] `test`: Đáp án của thẻ đang hỏi luôn có mặt dù số câu trùng; chữ đã sửa hiện ngay ([2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card))
+- [ ] `test`: Lựa chọn trùng nghĩa với đáp án sau khi sửa bị bỏ ([2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card))
+- [ ] `test`: Thao tác sau câu cuối không đổi gì và không báo lỗi lưu ([2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers))
+- [ ] `test`: Ẩn app thì đồng hồ đứng; không bao giờ hiện quá giới hạn ([2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second))
 - [ ] `guard`: Đỏ khi một ExamAudio có key không gồm startSeconds. ([2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment))
 
 **`verification-gap`** — Kiểm chứng sai hoặc thiếu: ảnh gây hiểu lầm, chưa chụp, đo sai, báo xong khi chưa kiểm
@@ -175,6 +187,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 **`data-integrity`** — Dữ liệu sai, mất, trùng, không đồng bộ
 
 - [ ] `test`: Thời gian dừng được báo trong lúc còn đang dừng và khi rời màn. ([2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused))
+- [ ] `test`: Tạo dòng còn thiếu, thẻ không tồn tại vẫn lỗi ([2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row))
 - [ ] `test`: Hai thiết bị giành chỗ, hết hạn, trả chỗ; bài nộp đúng hạn thay bản expired; bài đã nộp không bị ghi đè. ([2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt))
 - [ ] `convention`: Luật TPK-CLI-60 ghi rõ một tài khoản một thiết bị và giới hạn khi mất mạng. ([2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt))
 - [ ] `test`: Dấu ở ô cuối dòng, nháy mở và đóng, bộ đếm bằng số ở lề cuối. ([2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off))
@@ -196,6 +209,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 
 - [ ] `guard`: Dùng --fail-if-no-match để dừng khi bộ lọc không chọn package. ([2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter))
 - [ ] `tooling`: Checkout toàn bộ cây Git để tự lấy các package mới. ([2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout))
+- [ ] `test`: Bảng ca ngoặc, ngoặc toàn góc, đáp án chỉ có ngoặc, phần tuỳ chọn ([2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong))
 - [ ] `test`: Bài quá dài hiện đúng lý do và không gọi lưu. ([2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error))
 - [ ] `convention`: Luật TPK-CLI-64. ([2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error))
 
@@ -462,6 +476,75 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **File liên quan:** `apps/web/src/features/exams/hooks/use-exam-clock.ts`, `apps/web/src/features/exams/hooks/use-attempt-timer.ts`
 - **Thẻ:** `clock`, `deadline`
 
+<a id="2026-12-22-fill-brackets-graded-wrong"></a>
+### 2026-12-22-fill-brackets-graded-wrong — Điền: đáp án có ngoặc bị chấm sai
+
+- **Loại:** Lỗi kỹ thuật · nhóm `other` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `spec-rule-gap`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** study, review
+- **Triệu chứng:**
+  "사과 (과일, 빨간), 배": gõ 사과 bị sai, gõ 빨간 được đúng. Ngoặc toàn góc không được coi là ngoặc; "(주)" không gõ cách nào đúng; "(으)로" không nhận 으로.
+- **Nguyên nhân trực tiếp:**
+  Tách theo dấu phẩy trên chuỗi còn ngoặc nên phần trong ngoặc bị cắt đôi; BRACKETED chỉ có ngoặc nửa góc; bỏ ngoặc xong rỗng thì không còn gì để so.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Chấm sai vì dấu phẩy trong ngoặc cắt đáp án thành các mảnh lạ.
+  2. Cắt nhầm vì bước tách chạy trên chuỗi gốc, bước bỏ ngoặc chạy sau trên từng mảnh.
+  3. Luật so khớp ở §3.5 không nói thứ tự hai bước, không nói về ngoặc tiếng Hàn, nên code và test chỉ phủ ghi chú tiếng Anh cuối từ.
+- **Nguyên nhân gốc:**
+  Luật §3.5 thiếu cho dấu phân cách trong ngoặc, ngoặc toàn góc, đáp án chỉ có ngoặc và phần tuỳ chọn của ngữ pháp tiếng Hàn.
+- **Cách sửa:**
+  Tách bỏ qua phần trong ngoặc, thêm ngoặc toàn góc, đáp án rỗng thì so chữ trong ngoặc, phần Hangul tuỳ chọn nhận cả hai dạng; phần tô lỗi dùng cùng bộ so. Luật ghi ở business-rules §3.5.
+- **Phát hiện thế nào:**
+  Đọc code trong đợt đánh giá 5 game flashcard 2026-12-22, tái hiện bằng test tạm; test chính thức viết trước và đỏ trước khi sửa.
+- **Vì sao lọt qua các kiểm tra:**
+  Không test nào có tình huống này; nhánh chính của game đều xanh.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Mọi lần chấm và tô lỗi của Điền
+  - Đã kiểm: Toàn bộ test cũ của fill-answer giữ nguyên và xanh. (`apps/web/src/features/study/domain/fill-answer.test.ts`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "isFillAnswerCorrect|fillWrongParts|split\(" apps/web/src/features/study apps/web/src/features/review --glob "!*.test.*"`
+  - `fixed` apps/web/src/features/study/domain/fill-answer.ts: Chấm và tô lỗi dùng chung matcherOf.
+- **Phòng ngừa:**
+  - `test`: Bảng ca ngoặc, ngoặc toàn góc, đáp án chỉ có ngoặc, phần tuỳ chọn (`apps/web/src/features/study/domain/fill-answer.test.ts`)
+- **File liên quan:** `apps/web/src/features/study/domain/fill-answer.ts`
+- **Thẻ:** `fill`, `brackets`, `korean`
+
+<a id="2026-12-22-forget-fails-without-progress-row"></a>
+### 2026-12-22-forget-fails-without-progress-row — Điền ở Học mới: "Tôi quên" không lưu khi thẻ thiếu dòng card_progress
+
+- **Loại:** Lỗi kỹ thuật · nhóm `data-integrity` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `partial-rollout`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** srs, study
+- **Triệu chứng:**
+  Thẻ chưa có dòng card_progress trên máy: bấm "Tôi quên" thì hiện lỗi lưu và lượt đó không được ghi.
+- **Nguyên nhân trực tiếp:**
+  forgetCardProgress ném CardProgressMissingError khi không có dòng.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Không lưu vì transaction bị huỷ bởi lỗi thiếu dòng.
+  2. Thiếu dòng là hợp lệ ở Học mới: hàng thẻ mới nhận cả thẻ chưa có tiến độ.
+  3. Luật cho thẻ thiếu dòng (BR-SRS-037) chỉ được áp ở đường lên hộp 1, không rà đường "quên" cùng ghi bảng đó.
+- **Nguyên nhân gốc:**
+  Xử lý thẻ chưa có tiến độ được thêm ở một đường ghi, bỏ sót đường còn lại.
+- **Cách sửa:**
+  Thẻ còn tồn tại thì tạo dòng ở hộp 0 với một lượt; thẻ không tồn tại vẫn báo lỗi.
+- **Phát hiện thế nào:**
+  Đọc code trong đợt đánh giá 5 game flashcard 2026-12-22, tái hiện bằng test tạm; test chính thức viết trước và đỏ trước khi sửa.
+- **Vì sao lọt qua các kiểm tra:**
+  Không test nào có tình huống này; nhánh chính của game đều xanh.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: "Tôi quên" ở Điền của Học mới
+  - Đã kiểm: Test repository với SQLite. (`apps/web/src/features/srs/data/review-repository.test.ts`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "CardProgressMissingError|insertCardProgress" apps/web/src --glob "!*.test.*"`
+  - `not_applicable` apps/web/src/features/study/data/new-learning-progress.ts: Đã tạo dòng khi thiếu.
+  - `not_applicable` apps/web/src/features/srs/data/review-repository.ts: ReviewRepository.answer: hàng ôn chỉ gồm thẻ có dòng card_progress.
+- **Phòng ngừa:**
+  - `test`: Tạo dòng còn thiếu, thẻ không tồn tại vẫn lỗi (`apps/web/src/features/srs/data/review-repository.test.ts`)
+- **File liên quan:** `apps/web/src/features/srs/data/review-repository.ts`
+- **Thẻ:** `card-progress`, `forget`
+
 <a id="2026-12-22-google-sign-in-returns-to-old-domain"></a>
 ### 2026-12-22-google-sign-in-returns-to-old-domain — Đăng nhập Google ở project Vercel mới quay về domain cũ study-bloom-mu
 
@@ -500,6 +583,80 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **File liên quan:** `docs/runbooks/vercel-setup.md`, `docs/runbooks/google-sign-in.md`, `docs/runbooks/supabase-auth-setup.md`
 - **Thẻ:** `google`, `oauth`, `redirect-url`, `vercel`, `supabase-auth`
 
+<a id="2026-12-22-guess-forget-hits-next-card"></a>
+### 2026-12-22-guess-forget-hits-next-card — Đoán: bấm "Tôi quên từ này" lúc đang giữ thẻ đúng thì thẻ kế bị quên
+
+- **Loại:** Lỗi kỹ thuật · nhóm `async-state` · mức `critical` · FIXED
+- **Pattern kỹ thuật:** `transient-state-as-stable`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** review
+- **Triệu chứng:**
+  Ở các chế độ ôn, chọn đúng rồi bấm "Tôi quên từ này" trong lúc màn còn giữ thẻ: thẻ kế chưa được hỏi bị đưa về hộp 0, tăng lượt, xoá tiến độ game.
+- **Nguyên nhân trực tiếp:**
+  forget() lấy thẻ từ roundRef.current, đã sang thẻ kế ngay khi chọn đúng, còn useBusyHold vẫn vẽ thẻ cũ.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Thẻ kế bị quên vì hành động đọc thẻ đang hỏi của vòng chứ không đọc thẻ đang hiện.
+  2. Hai thứ khác nhau vì câu đúng được ghi ngay còn màn giữ thẻ tới khi đọc xong.
+  3. Hợp đồng của forget không nhận thẻ nào nên nơi gọi không có cách nói thẻ đang hiện, và không test nào bấm nút trong lúc giữ.
+- **Nguyên nhân gốc:**
+  Hành động trên màn có giữ trạng thái cũ được gọi mà không mang danh tính của câu đang hiện.
+- **Cách sửa:**
+  forget nhận {cardId, serial} của câu đang hiện, cả khi qua hộp thoại lần đầu; câu đã trả lời thì chỉ ghi "quên" cho đúng thẻ, bỏ lượt đọc và nhả màn ngay.
+- **Phát hiện thế nào:**
+  Đọc code trong đợt đánh giá 5 game flashcard 2026-12-22, tái hiện bằng test tạm; test chính thức viết trước và đỏ trước khi sửa.
+- **Vì sao lọt qua các kiểm tra:**
+  Không test nào có tình huống này; nhánh chính của game đều xanh.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Nút quên ở Đoán, Nhớ lại, Điền của mọi chế độ ôn
+  - Đã kiểm: Unit và integration của review, study. (`apps/web/src/features/review/screens/review-flow.integration.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "onBusyChange|onForget" apps/web/src/features --glob "!*.test.*"`
+  - `not_applicable` apps/web/src/features/study/ui/fill-game.tsx: Khi gõ đúng, Trợ giúp và Kiểm tra bị khoá, ô gõ chỉ đọc, nút quên không hiện.
+  - `not_applicable` apps/web/src/features/study/ui/match-game.tsx: Bàn khoá trong lúc giữ; không có nút quên.
+  - `not_applicable` apps/web/src/features/study/screens/learn-screen.tsx: Đoán ở Học mới không có nút quên; Điền chỉ hiện nút khi chưa trả lời xong.
+- **Phòng ngừa:**
+  - `test`: Quên trong lúc giữ chỉ đổi thẻ đang hiện, kể cả qua hộp thoại (`apps/web/src/features/review/screens/review-flow.integration.test.tsx`)
+  - `test`: Câu đang hỏi và hàng làm lại không đổi (`apps/web/src/features/review/screens/use-review-session.test.tsx`)
+- **File liên quan:** `apps/web/src/features/review/screens/use-review-session.ts`, `apps/web/src/features/review/screens/review-screen.tsx`, `apps/web/src/features/review/screens/review-content.tsx`, `apps/web/src/features/study/screens/session-games.ts`
+- **Thẻ:** `guess`, `forget`, `srs`, `hold`
+
+<a id="2026-12-22-guess-options-of-another-card"></a>
+### 2026-12-22-guess-options-of-another-card — Đoán: mở lại phiên thì lựa chọn của câu cũ hiện cho câu mới, không có đáp án đúng
+
+- **Loại:** Lỗi kỹ thuật · nhóm `async-state` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `implicit-state-clobbered`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** study, review
+- **Triệu chứng:**
+  Lấy lại phiên từ tab khác giữa game Đoán: câu mới dùng lựa chọn của câu trước, chọn gì cũng sai. Sửa nghĩa thẻ trong lúc Đoán thì lựa chọn vẫn hiện chữ cũ.
+- **Nguyên nhân trực tiếp:**
+  useGuessOptions nhớ lựa chọn theo khoá "guess:<serial>"; serial không đổi khi mở lại phiên, và chữ được chép vào bộ nhớ lúc rút.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Thiếu đáp án đúng vì bộ nhớ trả lựa chọn của thẻ khác.
+  2. Trả nhầm vì khoá chỉ là số thứ tự câu, không có thẻ.
+  3. Khoá do nơi gọi đặt và hook tin khoá đó là duy nhất, trong khi luồng mở lại phiên thêm sau không tạo số mới và không có test nối hai thứ.
+- **Nguyên nhân gốc:**
+  Bộ nhớ đệm có khoá không chứa mọi đầu vào quyết định nội dung.
+- **Cách sửa:**
+  Khoá gồm cả id thẻ; mỗi lần đọc thì chữ lấy lại từ thẻ hiện tại (refreshGuessOptions).
+- **Phát hiện thế nào:**
+  Đọc code trong đợt đánh giá 5 game flashcard 2026-12-22, tái hiện bằng test tạm; test chính thức viết trước và đỏ trước khi sửa.
+- **Vì sao lọt qua các kiểm tra:**
+  Không test nào có tình huống này; nhánh chính của game đều xanh.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Đoán ở Học mới và các chế độ ôn
+  - Đã kiểm: Test 20 thẻ cùng một khoá; test sửa chữ. (`apps/web/src/features/study/screens/session-games.test.ts`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "useRef(<[^>]*>+)?\(new Map" apps/web/src --glob "!*.test.*"`
+  - `not_applicable` apps/web/src/features/media/screens/media-screen.tsx: Đệm URL theo id tệp, có hạn dùng.
+  - `not_applicable` apps/web/src/features/exams/hooks/use-exam-attempt.ts: Đếm giờ theo id câu.
+  - `not_applicable` apps/web/src/features/preferences/hooks/use-preferences.ts: Số thứ tự ghi theo khoá cài đặt.
+- **Phòng ngừa:**
+  - `test`: Đáp án của thẻ đang hỏi luôn có mặt dù số câu trùng; chữ đã sửa hiện ngay (`apps/web/src/features/study/screens/session-games.test.ts`)
+  - `test`: Lựa chọn trùng nghĩa với đáp án sau khi sửa bị bỏ (`apps/web/src/features/study/domain/guess-options.test.ts`)
+- **File liên quan:** `apps/web/src/features/study/screens/session-games.ts`, `apps/web/src/features/study/domain/guess-options.ts`
+- **Thẻ:** `guess`, `cache`, `multitab`
+
 <a id="2026-12-22-invite-link-refused-by-callback"></a>
 ### 2026-12-22-invite-link-refused-by-callback — Người được mời bấm link trong thư thì bị đưa về trang đăng nhập với báo lỗi link không hợp lệ
 
@@ -534,6 +691,40 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `test`: Test nhận phiên lời mời, từ chối khi đang đăng nhập, từ chối fragment loại khác. (`apps/web/src/features/auth/hooks/use-auth-callback.test.tsx`)
 - **File liên quan:** `apps/web/src/features/auth/hooks/use-auth-callback.ts`, `apps/web/src/features/auth/data/auth-service.ts`, `apps/web/src/features/auth/domain/auth-search.ts`
 - **Thẻ:** `invite`, `supabase-auth`, `pkce`, `callback`
+
+<a id="2026-12-22-learn-last-question-still-takes-answers"></a>
+### 2026-12-22-learn-last-question-still-takes-answers — Học mới: câu cuối hiện lại, bấm thêm thì báo lỗi lưu giả
+
+- **Loại:** Lỗi kỹ thuật · nhóm `async-state` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `transient-state-as-stable`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** study
+- **Triệu chứng:**
+  Trong 0,6 giây sau câu cuối, câu đó hiện lại từ đầu và vẫn bấm được; bấm thì hiện "Chưa lưu được tiến độ" dù dữ liệu đã lưu đúng.
+- **Nguyên nhân trực tiếp:**
+  apply() tăng serial cả ở câu kết thúc nên game dựng lại, và không hành động nào kiểm finishing; lần lưu thứ hai gặp phiên đã đóng.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Báo lỗi vì có lần lưu sau khi phiên đã đóng.
+  2. Có lần lưu đó vì màn còn nhận thao tác trong khoảng chờ.
+  3. Khoảng chờ được thêm cho thanh 100% mà luật "không nhận thao tác" không có test.
+- **Nguyên nhân gốc:**
+  Trạng thái chờ kết thúc bị coi như đang chơi; phần "không nhận thao tác" của §2.5 không có test giữ.
+- **Cách sửa:**
+  Sau câu cuối mọi hành động bị bỏ qua và serial không đổi nên câu cuối đứng yên; mở phiên mới thì đặt lại.
+- **Phát hiện thế nào:**
+  Đọc code trong đợt đánh giá 5 game flashcard 2026-12-22, tái hiện bằng test tạm; test chính thức viết trước và đỏ trước khi sửa.
+- **Vì sao lọt qua các kiểm tra:**
+  Không test nào có tình huống này; nhánh chính của game đều xanh.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Kết thúc phiên Học mới ở mọi game
+  - Đã kiểm: Unit của useLearnSession; integration của learn-screen. (`apps/web/src/features/study/screens/use-learn-session.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "_HOLD_MS|finishing|finish\(" apps/web/src/features --glob "!*.test.*"`
+  - `not_applicable` apps/web/src/features/review/screens/use-review-session.ts: Hết vòng thì current là null nên không còn câu để trả lời; Ghép đôi khoá bàn.
+- **Phòng ngừa:**
+  - `test`: Thao tác sau câu cuối không đổi gì và không báo lỗi lưu (`apps/web/src/features/study/screens/use-learn-session.test.tsx`)
+- **File liên quan:** `apps/web/src/features/study/screens/use-learn-session.ts`
+- **Thẻ:** `finish`, `save-failed`
 
 <a id="2026-12-22-long-writing-shows-network-error"></a>
 ### 2026-12-22-long-writing-shows-network-error — Bài viết quá dài lại báo lỗi mạng
@@ -690,6 +881,42 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `test`: Test tự đặt trạng thái mất cảm ứng qua CDP nên không phụ thuộc phiên bản Chromium. (`scripts/browser-check.test.mjs`)
 - **File liên quan:** `scripts/browser-check.test.mjs`, `scripts/browser-check.mjs`
 - **Thẻ:** `playwright`, `chromium`, `pointer-coarse`, `gate`
+
+<a id="2026-12-22-recall-timer-background-and-extra-second"></a>
+### 2026-12-22-recall-timer-background-and-extra-second — Nhớ lại: đồng hồ chạy khi app bị ẩn, có lúc hiện 11 giây
+
+- **Loại:** Lỗi kỹ thuật · nhóm `async-state` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `spec-rule-gap`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** study, review
+- **Triệu chứng:**
+  Rời app giữa câu rồi quay lại thì đã hết giờ và thẻ bị tính quên. Vừa mở câu có lúc hiện "Còn 11 giây".
+- **Nguyên nhân trực tiếp:**
+  Đồng hồ chỉ dừng theo prop paused; giờ hiện tại (now) lấy lúc dựng game còn hạn chót lấy lúc đồng hồ chạy nên hiệu lớn hơn giới hạn.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Thẻ bị tính quên vì setTimeout vẫn chạy khi app bị ẩn.
+  2. Không dừng vì paused chỉ gồm các hộp thoại trong màn.
+  3. Luật §3.4 liệt kê các lúc dừng nhưng không nói tới app bị ẩn, nên không ai xét.
+- **Nguyên nhân gốc:**
+  Luật §3.4 thiếu trường hợp app bị ẩn.
+- **Cách sửa:**
+  Dừng theo usePageVisible và chạy tiếp từ giây đang dừng; đặt now cùng lúc với hạn chót. Luật ghi ở §3.4.
+- **Phát hiện thế nào:**
+  Đọc code trong đợt đánh giá 5 game flashcard 2026-12-22, tái hiện bằng test tạm; test chính thức viết trước và đỏ trước khi sửa.
+- **Vì sao lọt qua các kiểm tra:**
+  Không test nào có tình huống này; nhánh chính của game đều xanh.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Đồng hồ của Nhớ lại ở mọi chế độ
+  - Đã kiểm: Test ẩn 60 giây; test chạy muộn. (`apps/web/src/features/study/ui/session-view.integration.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "setInterval\(" apps/web/src --glob "!*.test.*"`
+  - `not_applicable` apps/web/src/shared/hooks/use-countdown.ts: Đặt now cùng lúc với hạn chót.
+  - `not_applicable` apps/web/src/features/exams/hooks/use-practice-clock.ts: Đã dừng khi trang bị ẩn.
+  - `not_applicable` apps/web/src/features/exams/screens/exam-arena-screen.tsx: Giờ sự kiện thật, không được dừng.
+- **Phòng ngừa:**
+  - `test`: Ẩn app thì đồng hồ đứng; không bao giờ hiện quá giới hạn (`apps/web/src/features/study/ui/session-view.integration.test.tsx`)
+- **File liên quan:** `apps/web/src/features/study/ui/recall-game.tsx`, `apps/web/src/shared/hooks/use-page-visible.ts`
+- **Thẻ:** `recall`, `timer`, `visibility`
 
 <a id="2026-12-22-second-device-overwrites-exam-attempt"></a>
 ### 2026-12-22-second-device-overwrites-exam-attempt — Thiết bị thứ hai ghi đè bài thi đã nộp

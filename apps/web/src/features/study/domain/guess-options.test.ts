@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { buildGuessOptions, GUESS_MAX_OPTIONS } from './guess-options'
+import { buildGuessOptions, GUESS_MAX_OPTIONS, refreshGuessOptions } from './guess-options'
 
 const option = (cardId: string, text = `answer ${cardId}`) => ({ cardId, text })
 const pool = Array.from({ length: 12 }, (_, index) => option(`c${index}`))
@@ -47,5 +47,17 @@ describe('buildGuessOptions', () => {
     const target = option('t', 'Run')
     const options = buildGuessOptions(target, [], Math.random, [option('a', ' run '), option('b', 'walk'), option('c', 'Walk'), option('t', 'Run')])
     expect(options.map((item) => item.text.trim().toLowerCase()).sort()).toEqual(['run', 'walk'])
+  })
+})
+
+describe('refreshGuessOptions', () => {
+  const drawn = [option('a', 'cũ'), option('b', 'khác'), option('extra', 'ngoài phiên')]
+
+  it('shows the edited text in the same places and keeps the options from outside the session', () => {
+    expect(refreshGuessOptions(drawn, option('a', 'mới'), [option('a', 'mới'), option('b', 'khác')])).toEqual([option('a', 'mới'), option('b', 'khác'), option('extra', 'ngoài phiên')])
+  })
+
+  it('drops an option that now reads the same as the answer', () => {
+    expect(refreshGuessOptions(drawn, option('a', ' Khác '), [option('a', ' Khác '), option('b', 'khác')]).map((item) => item.cardId)).toEqual(['a', 'extra'])
   })
 })

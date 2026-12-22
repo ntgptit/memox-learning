@@ -1,0 +1,46 @@
+id: 2026-12-22-fill-brackets-graded-wrong
+analysis_version: 2
+title: 'Điền: đáp án có ngoặc bị chấm sai'
+status: FIXED
+kind: technical
+found_by: agent
+severity: major
+area:
+- study
+- review
+class: other
+pattern: spec-rule-gap
+symptom: '"사과 (과일, 빨간), 배": gõ 사과 bị sai, gõ 빨간 được đúng. Ngoặc toàn góc không được coi là ngoặc; "(주)" không gõ cách nào đúng; "(으)로" không
+  nhận 으로.'
+detection: Đọc code trong đợt đánh giá 5 game flashcard 2026-12-22, tái hiện bằng test tạm; test chính thức viết trước và đỏ trước khi sửa.
+direct_cause: Tách theo dấu phẩy trên chuỗi còn ngoặc nên phần trong ngoặc bị cắt đôi; BRACKETED chỉ có ngoặc nửa góc; bỏ ngoặc xong rỗng thì
+  không còn gì để so.
+why_chain:
+- Chấm sai vì dấu phẩy trong ngoặc cắt đáp án thành các mảnh lạ.
+- Cắt nhầm vì bước tách chạy trên chuỗi gốc, bước bỏ ngoặc chạy sau trên từng mảnh.
+- Luật so khớp ở §3.5 không nói thứ tự hai bước, không nói về ngoặc tiếng Hàn, nên code và test chỉ phủ ghi chú tiếng Anh cuối từ.
+root_cause: Luật §3.5 thiếu cho dấu phân cách trong ngoặc, ngoặc toàn góc, đáp án chỉ có ngoặc và phần tuỳ chọn của ngữ pháp tiếng Hàn.
+fix: Tách bỏ qua phần trong ngoặc, thêm ngoặc toàn góc, đáp án rỗng thì so chữ trong ngoặc, phần Hangul tuỳ chọn nhận cả hai dạng; phần tô lỗi
+  dùng cùng bộ so. Luật ghi ở business-rules §3.5.
+escape: Không test nào có tình huống này; nhánh chính của game đều xanh.
+regression:
+  risk: medium
+  affected: Mọi lần chấm và tô lỗi của Điền
+  verified: Toàn bộ test cũ của fill-answer giữ nguyên và xanh.
+  ref: apps/web/src/features/study/domain/fill-answer.test.ts
+similar:
+  query: rg -n "isFillAnswerCorrect|fillWrongParts|split\(" apps/web/src/features/study apps/web/src/features/review --glob "!*.test.*"
+  results:
+  - where: apps/web/src/features/study/domain/fill-answer.ts
+    action: fixed
+    note: Chấm và tô lỗi dùng chung matcherOf.
+prevention:
+- type: test
+  what: Bảng ca ngoặc, ngoặc toàn góc, đáp án chỉ có ngoặc, phần tuỳ chọn
+  ref: apps/web/src/features/study/domain/fill-answer.test.ts
+files:
+- apps/web/src/features/study/domain/fill-answer.ts
+tags:
+- fill
+- brackets
+- korean

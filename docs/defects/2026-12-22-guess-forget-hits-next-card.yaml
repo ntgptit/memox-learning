@@ -1,0 +1,57 @@
+id: 2026-12-22-guess-forget-hits-next-card
+analysis_version: 2
+title: 'Đoán: bấm "Tôi quên từ này" lúc đang giữ thẻ đúng thì thẻ kế bị quên'
+status: FIXED
+kind: technical
+found_by: agent
+severity: critical
+area:
+- review
+class: async-state
+pattern: transient-state-as-stable
+symptom: 'Ở các chế độ ôn, chọn đúng rồi bấm "Tôi quên từ này" trong lúc màn còn giữ thẻ: thẻ kế chưa được hỏi bị đưa về hộp 0, tăng lượt, xoá
+  tiến độ game.'
+detection: Đọc code trong đợt đánh giá 5 game flashcard 2026-12-22, tái hiện bằng test tạm; test chính thức viết trước và đỏ trước khi sửa.
+direct_cause: forget() lấy thẻ từ roundRef.current, đã sang thẻ kế ngay khi chọn đúng, còn useBusyHold vẫn vẽ thẻ cũ.
+why_chain:
+- Thẻ kế bị quên vì hành động đọc thẻ đang hỏi của vòng chứ không đọc thẻ đang hiện.
+- Hai thứ khác nhau vì câu đúng được ghi ngay còn màn giữ thẻ tới khi đọc xong.
+- Hợp đồng của forget không nhận thẻ nào nên nơi gọi không có cách nói thẻ đang hiện, và không test nào bấm nút trong lúc giữ.
+root_cause: Hành động trên màn có giữ trạng thái cũ được gọi mà không mang danh tính của câu đang hiện.
+fix: forget nhận {cardId, serial} của câu đang hiện, cả khi qua hộp thoại lần đầu; câu đã trả lời thì chỉ ghi "quên" cho đúng thẻ, bỏ lượt đọc
+  và nhả màn ngay.
+escape: Không test nào có tình huống này; nhánh chính của game đều xanh.
+regression:
+  risk: medium
+  affected: Nút quên ở Đoán, Nhớ lại, Điền của mọi chế độ ôn
+  verified: Unit và integration của review, study.
+  ref: apps/web/src/features/review/screens/review-flow.integration.test.tsx
+similar:
+  query: rg -n "onBusyChange|onForget" apps/web/src/features --glob "!*.test.*"
+  results:
+  - where: apps/web/src/features/study/ui/fill-game.tsx
+    action: not_applicable
+    note: Khi gõ đúng, Trợ giúp và Kiểm tra bị khoá, ô gõ chỉ đọc, nút quên không hiện.
+  - where: apps/web/src/features/study/ui/match-game.tsx
+    action: not_applicable
+    note: Bàn khoá trong lúc giữ; không có nút quên.
+  - where: apps/web/src/features/study/screens/learn-screen.tsx
+    action: not_applicable
+    note: Đoán ở Học mới không có nút quên; Điền chỉ hiện nút khi chưa trả lời xong.
+prevention:
+- type: test
+  what: Quên trong lúc giữ chỉ đổi thẻ đang hiện, kể cả qua hộp thoại
+  ref: apps/web/src/features/review/screens/review-flow.integration.test.tsx
+- type: test
+  what: Câu đang hỏi và hàng làm lại không đổi
+  ref: apps/web/src/features/review/screens/use-review-session.test.tsx
+files:
+- apps/web/src/features/review/screens/use-review-session.ts
+- apps/web/src/features/review/screens/review-screen.tsx
+- apps/web/src/features/review/screens/review-content.tsx
+- apps/web/src/features/study/screens/session-games.ts
+tags:
+- guess
+- forget
+- srs
+- hold

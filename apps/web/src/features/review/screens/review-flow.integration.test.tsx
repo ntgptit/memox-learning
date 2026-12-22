@@ -166,6 +166,26 @@ describe('ReviewScreen integration (live SQLite -> UI)', () => {
     })
   })
 
+  it.each([false, true])('Guess: "Tôi quên từ này" while the right pick is held forgets the card on screen and moves on at once (dialog first: %s)', { timeout: 10_000 }, async (dialogFirst) => {
+    const database = await seedReviewDb()
+    if (dialogFirst) await savePreference(database, OWNER, 'game.forget_hint_seen', false)
+    local.current = database
+    await renderWithRouter(<ReviewScreen scope={DECK} mode="repeat" game="guess" />)
+    expect(await screen.findByRole('list', { name: 'Các đáp án' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /cơm trộn/ }))
+    expect(screen.getByText('비빔밥')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Tôi quên từ này' }))
+    if (dialogFirst) fireEvent.click(await screen.findByRole('button', { name: 'Quên từ này' }))
+    expect(screen.getByText('김치')).toBeInTheDocument()
+    expect(screen.queryByText('비빔밥')).not.toBeInTheDocument()
+    await waitFor(async () =>
+      expect(await database.getAll('SELECT id, box_id, attempt_count FROM card_progress ORDER BY id')).toEqual([
+        { id: CARD_1, box_id: 'box-0', attempt_count: 3 },
+        { id: CARD_2, box_id: 'box-1', attempt_count: 1 },
+      ]),
+    )
+  })
+
   it('plays Guess and Fill in Ôn tập', { timeout: 15_000 }, async () => {
     const guessDb = await seedReviewDb()
     local.current = guessDb
