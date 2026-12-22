@@ -75,9 +75,16 @@ export function BilingualPrompt({
   preserveLines?: boolean
   stemKind?: ExamStemKind
 }): ReactNode {
+  const host = useHost()
   if (!source && !translated) return null
   const lines = preserveLines ? 'whitespace-pre-line ' : ''
-  if (!source) return <span className={`${lines}${className}`}>{translated ? renderInlineEmphasis(translated) : null}</span>
+  if (!source) {
+    return (
+      <span lang={host.translationLang} className={`${lines}${className}`}>
+        {translated ? renderInlineEmphasis(translated) : null}
+      </span>
+    )
+  }
   if (preserveLines && source.includes('\n\n')) {
     const paragraphs = source.split(/\n{2,}/)
     return (
@@ -96,7 +103,11 @@ export function BilingualPrompt({
             </span>
           )
         })}
-        {translated ? <span className={`${lines}eb-muted-ink text-pretty text-sm`}>{renderInlineEmphasis(translated)}</span> : null}
+        {translated ? (
+          <span lang={host.translationLang} className={`${lines}eb-muted-ink text-pretty text-sm`}>
+            {renderInlineEmphasis(translated)}
+          </span>
+        ) : null}
       </span>
     )
   }
@@ -105,7 +116,11 @@ export function BilingualPrompt({
       <span data-exam-stem={stemKind} className={`${lines}${className}`}>
         {renderInlineEmphasis(source)}
       </span>
-      {translated ? <span className={`${lines}eb-muted-ink text-pretty text-sm`}>{renderInlineEmphasis(translated)}</span> : null}
+      {translated ? (
+        <span lang={host.translationLang} className={`${lines}eb-muted-ink text-pretty text-sm`}>
+          {renderInlineEmphasis(translated)}
+        </span>
+      ) : null}
     </span>
   )
 }

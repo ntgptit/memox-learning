@@ -196,6 +196,7 @@ export interface EbookRuntimeHost {
   onAudioPending?: (cue: EbookAudioCue) => void
   audioState: EbookAudioPlaybackState
   showTranslation: boolean
+  sourceLang?: string
   translationLang?: string
   translations: Readonly<Record<string, string | undefined>>
   sourceTranslations?: Readonly<Record<string, Readonly<Record<string, string | undefined>> | undefined>>

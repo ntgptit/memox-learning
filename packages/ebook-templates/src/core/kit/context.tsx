@@ -4,6 +4,7 @@ import { DEFAULT_EBOOK_I18N, type EbookRuntimeHost } from '../host/runtime-host.
 import type { EbookAudioCue } from '../schema/index.ts'
 import type {
   EbookCustomBlockRenderer,
+  EbookIllustrationGalleryItem,
   EbookOptionalCapabilities,
   EbookRenderMode,
   EbookTemplateKit,
@@ -61,6 +62,7 @@ function DefaultCueTable({
   caption,
   badge,
   footnote,
+  appearance,
   headers,
   rows,
   columnGroups,
@@ -71,6 +73,7 @@ function DefaultCueTable({
   caption?: string
   badge?: string
   footnote?: string
+  appearance?: string
   headers: readonly string[]
   rows: readonly (readonly ReactNode[])[]
   columnGroups?: readonly BookTableColumnGroup[]
@@ -81,7 +84,7 @@ function DefaultCueTable({
   const ctx = useContext(EbookRenderContext)
   const label = caption ?? (ctx ? ctx.host.t('ebook.table.label') : DEFAULT_EBOOK_I18N['ebook.table.label'])
   return (
-    <div tabIndex={0} role="region" aria-label={stripInlineEmphasis(label)} className="flex flex-col gap-1.5 overflow-x-auto">
+    <div tabIndex={0} role="region" aria-label={stripInlineEmphasis(label)} data-appearance={appearance} className="flex flex-col gap-1.5 overflow-x-auto">
       <div className="overflow-x-auto rounded-xl border border-border">
         <table className="w-full border-collapse text-left text-sm">
           {caption || badge ? (
@@ -134,6 +137,36 @@ function DefaultCueTable({
   )
 }
 
+function DefaultIllustrationGallery({
+  items,
+  columns,
+  appearance,
+}: {
+  items: readonly EbookIllustrationGalleryItem[]
+  columns?: 2 | 3
+  appearance?: string
+}) {
+  const ctx = useContext(EbookRenderContext)
+  const IllustrationFrame = ctx?.kit.coreKit.IllustrationFrame ?? fallbackReadingKit.coreKit.IllustrationFrame
+  const gridCols =
+    appearance === 'grid-4'
+      ? 'grid-cols-2 sm:grid-cols-4'
+      : appearance === 'grid-5' || appearance === 'grid-6'
+        ? 'grid-cols-2 sm:grid-cols-3'
+        : columns === 3
+          ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+          : 'grid-cols-1 sm:grid-cols-2'
+  return (
+    <div data-appearance={appearance} className={`grid gap-4 ${gridCols}`}>
+      {items.map((item) => (
+        <div key={item.itemId}>
+          <IllustrationFrame src={item.src} alt={item.alt} caption={item.caption} />
+        </div>
+      ))}
+    </div>
+  )
+}
+
 export const defaultOptionalCapabilities: Required<EbookOptionalCapabilities> = {
   WritingGridCell: ({ glyph, guide, trace }) => (
     <div
@@ -161,11 +194,12 @@ export const defaultOptionalCapabilities: Required<EbookOptionalCapabilities> = 
       ))}
     </div>
   ),
-  CueTable: ({ caption, badge, footnote, headers, rows, columnGroups, firstCellSpans, secondCellSpans, headerHidden }) => (
+  CueTable: ({ caption, badge, footnote, appearance, headers, rows, columnGroups, firstCellSpans, secondCellSpans, headerHidden }) => (
     <DefaultCueTable
       caption={caption}
       badge={badge}
       footnote={footnote}
+      appearance={appearance}
       headers={headers}
       rows={rows}
       columnGroups={columnGroups}
@@ -175,8 +209,11 @@ export const defaultOptionalCapabilities: Required<EbookOptionalCapabilities> = 
     />
   ),
   MatchConnector: ({ children }) => <div className="flex flex-col gap-3">{children}</div>,
-  LabeledDiagramOverlay: ({ src, alt, children }) => (
-    <div className="relative overflow-hidden rounded-xl border border-border bg-muted/20">
+  IllustrationGallery: ({ items, columns, appearance }) => (
+    <DefaultIllustrationGallery items={items} columns={columns} appearance={appearance} />
+  ),
+  LabeledDiagramOverlay: ({ src, alt, appearance, children }) => (
+    <div data-appearance={appearance} className="relative overflow-hidden rounded-xl border border-border bg-muted/20">
       {src ? (
         <img src={src} alt={stripInlineEmphasis(alt)} className="block h-auto w-full object-contain" />
       ) : (

@@ -7,13 +7,13 @@ import { translationKey, type EbookBlock, type EbookChartSeries } from '../schem
 import type { ChartPayload, ChartPreparedData, ChartSvgA11yProps } from '../strategies/contracts.ts'
 import { formatChartValue } from './chart-geometry.ts'
 import { useFitWidth } from './chart-marks.tsx'
+import { resolveTranslation } from './translation-text.ts'
 
 type ChartBlock = Extract<EbookBlock, { kind: 'chart' }>
 
 function translated(host: EbookRuntimeHost, key: string, source: string): string | undefined {
-  const raw = host.showTranslation ? host.translations[key] : undefined
-  const text = stripInlineEmphasis(raw)
-  return text !== undefined && text !== source ? text : undefined
+  const raw = resolveTranslation(host, key, source)
+  return raw === undefined ? undefined : stripInlineEmphasis(raw)
 }
 
 function plainChartPayload(payload: ChartPayload): ChartPayload {

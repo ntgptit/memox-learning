@@ -78,7 +78,10 @@ function GroupStimulus({ blockId, group, groupNumber }: { blockId: string; group
       ) : null}
       {parts.source ? <p className="whitespace-pre-line text-pretty text-base leading-relaxed">{renderInlineEmphasis(parts.source)}</p> : null}
       {parts.translated ? (
-        <p className={parts.source ? 'eb-muted-ink whitespace-pre-line text-pretty text-sm' : 'whitespace-pre-line text-pretty text-base leading-relaxed'}>
+        <p
+          lang={host.translationLang}
+          className={parts.source ? 'eb-muted-ink whitespace-pre-line text-pretty text-sm' : 'whitespace-pre-line text-pretty text-base leading-relaxed'}
+        >
           {renderInlineEmphasis(parts.translated)}
         </p>
       ) : null}

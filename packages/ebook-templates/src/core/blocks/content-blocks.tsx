@@ -21,33 +21,32 @@ import { renderArtifactVariant } from './artifact-variants.tsx'
 import { AudioTrigger, triggerAudioCue } from './audio-trigger.tsx'
 import { ChartBlockView } from './chart-block.tsx'
 import { EbookFlagSvg } from './flags.tsx'
+import { bilingualText, resolveTranslation } from './translation-text.ts'
+
+export { bilingualText, resolveTranslation }
 
 type SpeakingDrillBlock = Extract<EbookBlock, { kind: 'speaking-drill' }>
-
-export function bilingualText(
-  host: EbookRuntimeHost,
-  source: string | undefined,
-  key: string,
-): { source?: string; translated?: string } {
-  const translated = host.showTranslation ? host.translations[key] : undefined
-  if (source === undefined) return { translated }
-  return { source, translated: translated !== source ? translated : undefined }
-}
 
 function BilingualLine({
   source,
   translated,
+  translationLang,
   sourceClassName,
 }: {
   source?: string
   translated?: string
+  translationLang?: string
   sourceClassName: string
 }): ReactNode {
   if (!source && !translated) return null
   return (
     <div className="flex flex-col gap-0.5">
       {source ? <p className={sourceClassName}>{renderInlineEmphasis(source)}</p> : null}
-      {translated ? <p className="eb-muted-ink max-w-prose text-pretty text-sm">{renderInlineEmphasis(translated)}</p> : null}
+      {translated ? (
+        <p lang={translationLang} className="eb-muted-ink max-w-prose text-pretty text-sm">
+          {renderInlineEmphasis(translated)}
+        </p>
+      ) : null}
     </div>
   )
 }
@@ -86,7 +85,7 @@ function SpeakingDrillView({ block }: { block: SpeakingDrillBlock }): ReactNode 
   const { coreKit } = useKit()
   const host = useHost()
   const { mode } = useEbookRenderContext()
-  const tr = (key: string) => (host.showTranslation ? host.translations[key] : undefined)
+  const tr = (key: string, source?: string) => resolveTranslation(host, key, source)
 
   const prompt = bilingualText(host, block.payload.prompt, translationKey.prompt(block.blockId))
   const modelLabel = block.payload.modelLabel ?? host.t('ebook.example.defaultLabel')
@@ -100,6 +99,7 @@ function SpeakingDrillView({ block }: { block: SpeakingDrillBlock }): ReactNode 
           <BilingualLine
             source={prompt.source}
             translated={prompt.translated}
+            translationLang={host.translationLang}
             sourceClassName="max-w-prose text-pretty text-sm font-semibold"
           />
           {block.payload.audioCue ? <AudioTrigger cue={block.payload.audioCue} /> : null}
@@ -111,7 +111,7 @@ function SpeakingDrillView({ block }: { block: SpeakingDrillBlock }): ReactNode 
           <img src={modelImgSrc} alt={stripInlineEmphasis(modelLabel)} className="max-h-56 w-auto self-start rounded-xl object-contain" />
         ) : null}
         {block.payload.modelLines.map((line) => {
-          const translated = tr(translationKey.line(line.lineId))
+          const translated = tr(translationKey.line(line.lineId), line.text)
           return (
             <div key={line.lineId} className="flex flex-col gap-0.5">
               <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
@@ -121,7 +121,11 @@ function SpeakingDrillView({ block }: { block: SpeakingDrillBlock }): ReactNode 
                 </p>
                 {line.audioCue ? <AudioTrigger cue={line.audioCue} /> : null}
               </div>
-              {translated ? <span className="eb-muted-ink text-pretty text-sm">{renderInlineEmphasis(translated)}</span> : null}
+              {translated ? (
+                <span lang={host.translationLang} className="eb-muted-ink text-pretty text-sm">
+                  {renderInlineEmphasis(translated)}
+                </span>
+              ) : null}
             </div>
           )
         })}
@@ -191,7 +195,7 @@ function SpeakingDrillView({ block }: { block: SpeakingDrillBlock }): ReactNode 
 function ArtifactCardView({ block }: { block: ArtifactCardBlock }): ReactNode {
   const host = useHost()
   const { mode } = useEbookRenderContext()
-  const tr = (key: string) => (host.showTranslation ? host.translations[key] : undefined)
+  const tr = (key: string, source?: string) => resolveTranslation(host, key, source)
   const avatarSrc = block.payload.avatarAssetId ? host.resolveMediaUrl(block.payload.avatarAssetId) : null
   const { title, fields, lines } = block.payload
   const variant = block.payload.variant
@@ -718,7 +722,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
   const aside = useAsideContinuation()
   const studyGuide = useStudyGuide()
   const showTr = host.showTranslation
-  const tr = (key: string) => (showTr ? host.translations[key] : undefined)
+  const tr = (key: string, source?: string) => resolveTranslation(host, key, source)
 
   switch (block.kind) {
     case 'section-heading':
@@ -726,16 +730,18 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
         <coreKit.ChapterHeader
           title={block.payload.title}
           subtitle={block.payload.subtitle}
-          translation={tr(translationKey.block(block.blockId))}
+          translation={tr(translationKey.block(block.blockId), block.payload.title)}
           badge={block.payload.badge}
+          appearance={block.appearance}
         />
       ) : (
         <coreKit.SectionHeading
           title={block.payload.title}
           subtitle={block.payload.subtitle}
-          translation={tr(translationKey.block(block.blockId))}
+          translation={tr(translationKey.block(block.blockId), block.payload.title)}
           badge={block.payload.badge}
           level={block.payload.level ?? 2}
+          appearance={block.appearance}
         />
       )
 
@@ -756,6 +762,9 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
             tone={block.payload.tone}
             title={noteTitle}
             continuation={block.payload.continuation}
+            appearance={block.appearance}
+            marker={block.payload.marker}
+            level={block.payload.level}
           >
             {hint ? (
               <p data-study-guide-masked="true" className="eb-muted-ink text-xs leading-5">
@@ -768,8 +777,8 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
         )
       }
       const translated = block.payload.body
-        ? tr(translationKey.note(block.blockId))
-        : host.translations[translationKey.note(block.blockId)]
+        ? tr(translationKey.note(block.blockId), block.payload.body)
+        : resolveTranslation(host, translationKey.note(block.blockId), undefined, { alwaysShow: true })
       return (
         <coreKit.NoteCallout
           tone={block.payload.tone}
@@ -777,10 +786,14 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
           body={block.payload.body}
           translation={translated}
           continuation={block.payload.continuation}
+          appearance={block.appearance}
+          marker={block.payload.marker}
+          level={block.payload.level}
         >
           {block.payload.body ? <p className="max-w-prose whitespace-pre-line text-pretty">{renderInlineEmphasis(block.payload.body)}</p> : null}
           {translated ? (
             <p
+              lang={host.translationLang}
               className={
                 block.payload.body
                   ? 'mt-1 max-w-prose whitespace-pre-line text-pretty text-sm text-muted-foreground'
@@ -855,8 +868,16 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
     case 'dialogue': {
       const speakerMap = new Map(block.payload.speakers.map((s) => [s.speakerId, s.name]))
       const hasHeader = Boolean(block.payload.title || block.payload.audioCue)
+      const isTranslationBox = block.appearance === 'translation-box'
+      const boxedTranslations = isTranslationBox
+        ? block.payload.lines.flatMap((line) => {
+            const text = tr(translationKey.line(line.lineId), line.text)
+            if (!text) return []
+            return [{ lineId: line.lineId, speaker: speakerMap.get(line.speakerId) ?? line.speakerId, text }]
+          })
+        : []
       return (
-        <div className="flex flex-col gap-3">
+        <div data-appearance={block.appearance} className="eb-dialogue flex flex-col gap-3">
           {hasHeader ? (
             <div className="flex flex-wrap items-center justify-between gap-2">
               {block.payload.title ? <h3 className="text-sm font-semibold text-foreground">{renderInlineEmphasis(block.payload.title)}</h3> : null}
@@ -865,7 +886,13 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
           ) : null}
           <div className="flex flex-col gap-2">
             {block.payload.lines.map((line) => (
-              <coreKit.DialogueItem key={line.lineId} speaker={speakerMap.get(line.speakerId) ?? line.speakerId} translation={tr(translationKey.line(line.lineId))}>
+              <coreKit.DialogueItem
+                key={line.lineId}
+                speaker={speakerMap.get(line.speakerId) ?? line.speakerId}
+                translation={isTranslationBox ? undefined : tr(translationKey.line(line.lineId), line.text)}
+                translationLang={host.translationLang}
+                appearance={block.appearance}
+              >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-pretty">{renderInlineEmphasis(line.text)}</p>
                   {line.audioCue ? <AudioTrigger cue={line.audioCue} /> : null}
@@ -873,6 +900,20 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
               </coreKit.DialogueItem>
             ))}
           </div>
+          {boxedTranslations.length > 0 ? (
+            <div
+              data-dialogue-translation-box=""
+              lang={host.translationLang}
+              className="eb-dialogue-translation-box flex flex-col gap-1.5 rounded-xl border p-3 text-sm"
+            >
+              {boxedTranslations.map((entry) => (
+                <p key={entry.lineId} className="eb-dialogue-translation text-pretty">
+                  <strong className="mr-1.5 font-semibold">{renderInlineEmphasis(entry.speaker)}:</strong>
+                  {renderInlineEmphasis(entry.text)}
+                </p>
+              ))}
+            </div>
+          ) : null}
         </div>
       )
     }
@@ -886,7 +927,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
           </div>
           <div className="flex flex-col gap-3">
             {block.payload.paragraphs.map((para) => {
-              const translated = tr(translationKey.line(para.lineId))
+              const translated = tr(translationKey.line(para.lineId), para.text)
               const avatarSrc = para.avatarAssetId ? host.resolveMediaUrl(para.avatarAssetId) : null
               return (
                 <div key={para.lineId} data-paragraph={para.lineId} className="flex items-start gap-3">
@@ -913,7 +954,11 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
                       </p>
                       {para.audioCue ? <AudioTrigger cue={para.audioCue} /> : null}
                     </div>
-                    {translated ? <p className="max-w-prose whitespace-pre-line text-pretty text-sm text-muted-foreground">{renderInlineEmphasis(translated)}</p> : null}
+                    {translated ? (
+                      <p lang={host.translationLang} className="max-w-prose whitespace-pre-line text-pretty text-sm text-muted-foreground">
+                        {renderInlineEmphasis(translated)}
+                      </p>
+                    ) : null}
                   </div>
                 </div>
               )
@@ -924,7 +969,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
 
     case 'grammar-box': {
       const explainSource = block.payload.explanation
-      const explainTranslated = showTr ? host.translations[translationKey.explain(block.blockId)] : undefined
+      const explainTranslated = resolveTranslation(host, translationKey.explain(block.blockId), explainSource)
       const rawTitle = block.payload.title.replace(/^[•·●]\s*/, '').trim()
       return (
         <section data-grammar-box={block.blockId} className="flex flex-col gap-3">
@@ -944,13 +989,15 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
               {renderInlineEmphasis(explainSource)}
             </p>
           ) : null}
-          {explainTranslated && explainTranslated !== explainSource ? (
-            <p className="eb-muted-ink max-w-prose text-pretty text-sm leading-relaxed sm:pl-5">{renderInlineEmphasis(explainTranslated)}</p>
+          {explainTranslated ? (
+            <p lang={host.translationLang} className="eb-muted-ink max-w-prose text-pretty text-sm leading-relaxed sm:pl-5">
+              {renderInlineEmphasis(explainTranslated)}
+            </p>
           ) : null}
           {block.payload.examples.length > 0 ? (
             <div className="eb-soft-panel flex flex-col gap-2 rounded-xl px-4 py-3.5 sm:ml-5 sm:px-5 sm:py-4">
               {block.payload.examples.map((ex) => {
-                const translated = tr(translationKey.line(ex.lineId))
+                const translated = tr(translationKey.line(ex.lineId), ex.text)
                 return (
                   <div
                     key={ex.lineId}
@@ -961,7 +1008,11 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
                       {renderInlineEmphasis(ex.text)}
                     </span>
                     <div className="flex items-center gap-2">
-                      {translated ? <span className="eb-muted-ink text-pretty text-sm">{renderInlineEmphasis(translated)}</span> : null}
+                      {translated ? (
+                        <span lang={host.translationLang} className="eb-muted-ink text-pretty text-sm">
+                          {renderInlineEmphasis(translated)}
+                        </span>
+                      ) : null}
                       {ex.audioCue ? <AudioTrigger cue={ex.audioCue} /> : null}
                     </div>
                   </div>
@@ -976,42 +1027,54 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
     case 'example-box': {
       const variant = block.payload.variant ?? 'default'
       const renderLine = (line: (typeof block.payload.lines)[number]) => {
-        const translated = tr(translationKey.line(line.lineId))
+        const translated = tr(translationKey.line(line.lineId), line.text)
         const callout = line.role === 'callout'
         const caption = line.role === 'caption'
         if (variant === 'ordering' && !callout && !caption) {
           return (
-            <div key={line.lineId} className="flex flex-col gap-0.5">
-              <div className="flex items-start gap-2 text-base text-foreground">
+            <div key={line.lineId} className="eb-example-line flex flex-col gap-0.5">
+              <div className="eb-example-line-source flex items-start gap-2 text-base text-foreground">
                 {line.speaker ? <span className="shrink-0 font-medium">{renderInlineEmphasis(line.speaker)}</span> : null}
                 <p className="min-w-0 flex-1 whitespace-pre-line text-pretty">{renderInlineEmphasis(line.text)}</p>
                 {line.audioCue ? <AudioTrigger cue={line.audioCue} /> : null}
               </div>
-              {translated ? <span className="pl-7 text-pretty text-sm text-muted-foreground">{renderInlineEmphasis(translated)}</span> : null}
+              {translated ? (
+                <span lang={host.translationLang} className="eb-example-line-translation pl-7 text-pretty text-sm text-muted-foreground">
+                  {renderInlineEmphasis(translated)}
+                </span>
+              ) : null}
             </div>
           )
         }
         if (variant === 'spiral-outline' && !callout && !caption) {
           return (
-            <div key={line.lineId} className="flex flex-col gap-0.5">
+            <div key={line.lineId} className="eb-example-line flex flex-col gap-0.5">
               {line.speaker ? <p className="font-semibold text-foreground">{renderInlineEmphasis(line.speaker)}</p> : null}
-              <div className="flex flex-wrap items-start justify-between gap-2 pl-3 text-sm text-foreground sm:pl-4">
+              <div className="eb-example-line-source flex flex-wrap items-start justify-between gap-2 pl-3 text-sm text-foreground sm:pl-4">
                 <p className="whitespace-pre-line text-pretty">{renderInlineEmphasis(line.text)}</p>
                 {line.audioCue ? <AudioTrigger cue={line.audioCue} /> : null}
               </div>
-              {translated ? <span className="pl-3 text-pretty text-sm text-muted-foreground sm:pl-4">{renderInlineEmphasis(translated)}</span> : null}
+              {translated ? (
+                <span lang={host.translationLang} className="eb-example-line-translation pl-3 text-pretty text-sm text-muted-foreground sm:pl-4">
+                  {renderInlineEmphasis(translated)}
+                </span>
+              ) : null}
             </div>
           )
         }
         return (
-          <div key={line.lineId} data-line-role={line.role} className={callout || caption ? 'flex flex-col items-center gap-0.5 text-center' : 'flex flex-col gap-0.5'}>
+          <div
+            key={line.lineId}
+            data-line-role={line.role}
+            className={callout || caption ? 'eb-example-line flex flex-col items-center gap-0.5 text-center' : 'eb-example-line flex flex-col gap-0.5'}
+          >
             <div
               className={
                 callout
-                  ? 'eb-callout-ink flex flex-wrap items-center justify-center gap-2 text-xl font-bold'
+                  ? 'eb-example-line-source eb-callout-ink flex flex-wrap items-center justify-center gap-2 text-xl font-bold'
                   : caption
-                    ? 'flex flex-wrap items-center justify-center gap-2 text-base text-foreground'
-                    : 'flex flex-wrap items-center justify-between gap-2 text-sm text-foreground'
+                    ? 'eb-example-line-source flex flex-wrap items-center justify-center gap-2 text-base text-foreground'
+                    : 'eb-example-line-source flex flex-wrap items-center justify-between gap-2 text-sm text-foreground'
               }
             >
               <p className="whitespace-pre-line text-pretty">
@@ -1020,16 +1083,20 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
               </p>
               {line.audioCue ? <AudioTrigger cue={line.audioCue} /> : null}
             </div>
-            {translated ? <span className="text-pretty text-sm text-muted-foreground">{renderInlineEmphasis(translated)}</span> : null}
+            {translated ? (
+              <span lang={host.translationLang} className="eb-example-line-translation text-pretty text-sm text-muted-foreground">
+                {renderInlineEmphasis(translated)}
+              </span>
+            ) : null}
           </div>
         )
       }
       const framed = block.payload.lines.filter((line) => line.role !== 'caption')
       const captions = block.payload.lines.filter((line) => line.role === 'caption')
       const resolvedLabel =
-        block.payload.label ?? (variant === 'ordering' ? undefined : host.t('ebook.example.defaultLabel'))
+        block.payload.label ?? (variant === 'ordering' || block.appearance !== undefined ? undefined : host.t('ebook.example.defaultLabel'))
       const frame = (
-        <coreKit.ExampleFrame label={resolvedLabel} variant={variant}>
+        <coreKit.ExampleFrame label={resolvedLabel} variant={variant} appearance={block.appearance}>
           {framed.map(renderLine)}
         </coreKit.ExampleFrame>
       )
@@ -1055,6 +1122,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
           badge={block.payload.badge}
           footnote={block.payload.footnote}
           layout={block.payload.layout}
+          appearance={block.appearance}
           headers={block.payload.headers}
           rows={block.payload.rows.map((row, rowIdx) => {
             const rowTr = tr(translationKey.line(row.lineId))
@@ -1072,7 +1140,8 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
                 cellIdx === 0 && row.group !== undefined ? (
                   <BookTableGroupLabel
                     key={`group-${row.lineId}`}
-                    translated={host.showTranslation ? host.translations[translationKey.rowGroup(block.blockId, row.group)] : undefined}
+                    translated={showTr ? resolveTranslation(host, translationKey.rowGroup(block.blockId, row.group)) : undefined}
+                    translationLang={host.translationLang}
                   >
                     {renderCueTableCell(host, cell)}
                   </BookTableGroupLabel>
@@ -1083,7 +1152,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
                 return (
                   <div key={`row-tr-${row.lineId}`} className="flex flex-col gap-0.5">
                     <div>{rendered}</div>
-                    <p className="tr-translation-vi eb-muted-ink text-pretty text-xs font-normal leading-5">
+                    <p lang={host.translationLang} className="tr-translation-vi eb-muted-ink text-pretty text-xs font-normal leading-5">
                       {renderInlineEmphasis(rowTr)}
                     </p>
                   </div>
@@ -1129,25 +1198,22 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
       )
     }
 
-    case 'illustration-gallery': {
-      const gridCols = block.payload.columns === 3 ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2'
+    case 'illustration-gallery':
       return (
-        <div className={`grid gap-4 ${gridCols}`}>
-          {block.payload.items.map((item) => (
-            <div key={item.itemId}>
-              <coreKit.IllustrationFrame
-                src={host.resolveMediaUrl(item.assetId)}
-                alt={item.alt}
-                caption={(() => {
-                  const { source, translated } = bilingualText(host, item.caption, translationKey.item(item.itemId))
-                  return source && translated ? `${source} · ${translated}` : (source ?? translated)
-                })()}
-              />
-            </div>
-          ))}
-        </div>
+        <capabilities.IllustrationGallery
+          columns={block.payload.columns}
+          appearance={block.appearance}
+          items={block.payload.items.map((item) => {
+            const { source, translated } = bilingualText(host, item.caption, translationKey.item(item.itemId))
+            return {
+              itemId: item.itemId,
+              src: host.resolveMediaUrl(item.assetId),
+              alt: item.alt,
+              caption: source && translated ? `${source} · ${translated}` : (source ?? translated),
+            }
+          })}
+        />
       )
-    }
 
     case 'labeled-diagram': {
       const handleSpotSelect = (spot: (typeof block.payload.hotspots)[number]) => {
@@ -1164,11 +1230,13 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
       }
       const diagramSrc = host.resolveMediaUrl(block.payload.assetId)
       const diagramCaption = captionText(host, block.blockId, block.payload.caption)
+      const isOverlay = block.appearance === 'overlay'
       return (
-        <div className="flex flex-col gap-3">
+        <div data-appearance={block.appearance} className="flex flex-col gap-3">
           <capabilities.LabeledDiagramOverlay
             src={diagramSrc}
             alt={tr(translationKey.alt(block.blockId)) ?? block.payload.alt}
+            appearance={block.appearance}
           >
             {diagramSrc !== null
               ? block.payload.hotspots.map((spot, idx) => (
@@ -1179,9 +1247,20 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
                     aria-label={`${idx + 1}. ${stripInlineEmphasis(spot.label)}`}
                     style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
                     onClick={() => handleSpotSelect(spot)}
-                    className="eb-diagram-pin absolute z-10 inline-flex min-h-7 min-w-7 px-1 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-sm font-extrabold shadow-sm transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    className={
+                      isOverlay
+                        ? 'eb-diagram-pin absolute z-10 inline-flex min-h-7 min-w-7 px-1.5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-xs font-extrabold shadow-sm transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:rounded-md sm:px-2'
+                        : 'eb-diagram-pin absolute z-10 inline-flex min-h-7 min-w-7 px-1 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-sm font-extrabold shadow-sm transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+                    }
                   >
-                    {idx + 1}
+                    {isOverlay ? (
+                      <>
+                        <span className="sm:hidden">{idx + 1}</span>
+                        <span className="hidden whitespace-nowrap sm:inline">{renderInlineEmphasis(spot.label)}</span>
+                      </>
+                    ) : (
+                      idx + 1
+                    )}
                   </button>
                 ))
               : null}
@@ -1191,7 +1270,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
               {renderInlineEmphasis(diagramCaption)}
             </p>
           ) : null}
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <div className={isOverlay ? 'grid grid-cols-1 gap-2 sm:hidden' : 'grid grid-cols-1 gap-2 sm:grid-cols-2'}>
             {block.payload.hotspots.map((spot, idx) => {
               const meaning = spot.vocabId ? host.translations[translationKey.vocab(spot.vocabId)] : undefined
               return (

@@ -41,6 +41,7 @@ function BlockView({ block }: { block: EbookBlock }) {
       data-block={block.blockId}
       data-block-kind={block.kind}
       data-region={block.region}
+      data-appearance={block.appearance}
       data-study-guide-block={blockGuideAttr}
     >
       {block.kind === 'exercise-set' ? (
@@ -151,6 +152,7 @@ export function EbookChapterRenderer({
   return (
     <div
       dir={document.direction ?? 'ltr'}
+      lang={host.sourceLang ?? 'ko'}
       data-ebook-root=""
       data-book={effectiveMode === 'crafted' && volume !== null ? volume.templateKey : undefined}
       data-chapter-accent={document.chapterAccent ?? 'primary'}

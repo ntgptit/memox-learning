@@ -89,6 +89,17 @@
   --eb-evidence-badge-ink: #18181b;
 }
 
+[data-ebook-root] [data-page-id] {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 960px;
+}
+
+[data-ebook-root] .eb-dialogue-translation-box {
+  background-color: var(--eb-surface-soft);
+  border-color: var(--eb-paper-edge);
+  color: var(--eb-ink-muted);
+}
+
 [data-ebook-root] .eb-accent-ink {
   color: var(--eb-ink-accent);
 }

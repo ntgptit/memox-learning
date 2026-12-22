@@ -138,7 +138,10 @@ export function ExerciseSetView({ block }: { block: EbookExerciseSetBlock }): Re
                 <div id={promptId} className="flex min-w-0 flex-col gap-0.5">
                   {partPromptParts.source ? <p className="text-pretty text-sm font-medium">{renderInlineEmphasis(partPromptParts.source)}</p> : null}
                   {partPromptParts.translated ? (
-                    <p className={partPromptParts.source ? 'eb-muted-ink text-pretty text-sm' : 'text-pretty text-sm font-medium'}>
+                    <p
+                      lang={host.translationLang}
+                      className={partPromptParts.source ? 'eb-muted-ink text-pretty text-sm' : 'text-pretty text-sm font-medium'}
+                    >
                       {renderInlineEmphasis(partPromptParts.translated)}
                     </p>
                   ) : null}

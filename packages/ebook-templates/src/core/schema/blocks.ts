@@ -12,6 +12,7 @@ export const blockRegionSchema = z.enum(BLOCK_REGIONS)
 const blockBaseSchema = z.object({
   blockId: scopedIdSchema,
   region: blockRegionSchema.optional(),
+  appearance: z.string().trim().min(1).optional(),
   fallbackText: z.string().trim().min(1).optional(),
 })
 
@@ -64,6 +65,13 @@ export const pageNoteBlockSchema = blockBaseSchema.extend({
     title: z.string().trim().min(1).optional(),
     body: z.string().optional(),
     continuation: z.boolean().optional(),
+    marker: z
+      .string()
+      .trim()
+      .min(1)
+      .refine((marker) => Array.from(marker).length <= 4, 'marker is 1 to 4 characters')
+      .optional(),
+    level: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
   }),
 })
 

@@ -42,15 +42,32 @@ export interface EbookCoreKit {
     pageCount?: number
     children: ReactNode
   }) => ReactNode
-  ChapterHeader: (props: { title: string; subtitle?: string; translation?: string; badge?: string }) => ReactNode
-  SectionHeading: (props: { title: string; subtitle?: string; translation?: string; badge?: string; level?: 1 | 2 | 3 }) => ReactNode
-  ExampleFrame: (props: { label?: string; variant?: EbookExampleBoxVariant; children: ReactNode }) => ReactNode
-  DialogueItem: (props: { speaker: string; children: ReactNode; translation?: string }) => ReactNode
+  ChapterHeader: (props: { title: string; subtitle?: string; translation?: string; badge?: string; appearance?: string }) => ReactNode
+  SectionHeading: (props: { title: string; subtitle?: string; translation?: string; badge?: string; level?: 1 | 2 | 3; appearance?: string }) => ReactNode
+  ExampleFrame: (props: { label?: string; variant?: EbookExampleBoxVariant; appearance?: string; children: ReactNode }) => ReactNode
+  DialogueItem: (props: { speaker: string; children: ReactNode; translation?: string; translationLang?: string; appearance?: string }) => ReactNode
   VocabChip: (props: { term: string; subtext?: string; media?: ReactNode; saved?: boolean; onSelect?: () => void }) => ReactNode
   AnswerLine: (props: { index?: number; before?: string; after?: string; input: ReactNode; status?: string }) => ReactNode
   ItemNumber: (props: { value: number | string }) => ReactNode
-  NoteCallout: (props: { tone: 'info' | 'tip' | 'culture' | 'pronunciation' | 'warning'; title?: string; body?: string; translation?: string; continuation?: boolean; children: ReactNode }) => ReactNode
+  NoteCallout: (props: {
+    tone: 'info' | 'tip' | 'culture' | 'pronunciation' | 'warning'
+    title?: string
+    body?: string
+    translation?: string
+    continuation?: boolean
+    appearance?: string
+    marker?: string
+    level?: 1 | 2 | 3
+    children: ReactNode
+  }) => ReactNode
   IllustrationFrame: (props: { src: string | null; alt: string; caption?: string }) => ReactNode
+}
+
+export interface EbookIllustrationGalleryItem {
+  itemId: string
+  src: string | null
+  alt: string
+  caption?: string
 }
 
 export interface EbookOptionalCapabilities {
@@ -62,6 +79,7 @@ export interface EbookOptionalCapabilities {
     badge?: string
     footnote?: string
     layout?: EbookCueTableLayout
+    appearance?: string
     headers: readonly string[]
     rows: readonly (readonly ReactNode[])[]
     columnGroups?: readonly { label: string; span: number }[]
@@ -70,7 +88,12 @@ export interface EbookOptionalCapabilities {
     headerHidden?: boolean
   }) => ReactNode
   MatchConnector?: (props: { children: ReactNode }) => ReactNode
-  LabeledDiagramOverlay?: (props: { src: string | null; alt: string; children: ReactNode }) => ReactNode
+  IllustrationGallery?: (props: {
+    items: readonly EbookIllustrationGalleryItem[]
+    columns?: 2 | 3
+    appearance?: string
+  }) => ReactNode
+  LabeledDiagramOverlay?: (props: { src: string | null; alt: string; appearance?: string; children: ReactNode }) => ReactNode
 }
 
 export interface EbookTemplateKit {

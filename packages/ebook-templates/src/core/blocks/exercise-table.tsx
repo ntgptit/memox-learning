@@ -11,6 +11,7 @@ import {
   type EbookItemGradeStatus,
   type ExerciseTableCell,
 } from '../schema/index.ts'
+import { resolveTranslation } from './translation-text.ts'
 
 type ExerciseTableBlock = Extract<EbookExerciseBlock, { kind: 'exercise-table' }>
 type CheckCell = Extract<ExerciseTableCell, { kind: 'check' }>
@@ -85,12 +86,12 @@ export function ExerciseTableView({
                   if (cell.kind === 'static') {
                     const merged = cellIdx === 0 && row.group !== undefined
                     const translated =
-                      merged && host.showTranslation && row.group !== undefined
-                        ? host.translations[translationKey.rowGroup(block.blockId, row.group)]
+                      merged && row.group !== undefined
+                        ? resolveTranslation(host, translationKey.rowGroup(block.blockId, row.group), cell.text)
                         : undefined
                     return (
                       <td key={`s-${String(cellIdx)}`} rowSpan={merged && span > 1 ? span : undefined} className={`${CELL_CLASS} font-medium`}>
-                        {merged ? <BookTableGroupLabel translated={translated}>{renderInlineEmphasis(cell.text)}</BookTableGroupLabel> : renderInlineEmphasis(cell.text)}
+                        {merged ? <BookTableGroupLabel translated={translated} translationLang={host.translationLang}>{renderInlineEmphasis(cell.text)}</BookTableGroupLabel> : renderInlineEmphasis(cell.text)}
                       </td>
                     )
                   }

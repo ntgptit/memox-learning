@@ -32,12 +32,22 @@ export function BookTableColumnGroupRow({
   )
 }
 
-export function BookTableGroupLabel({ children, translated }: { children: ReactNode; translated?: string }): ReactNode {
+export function BookTableGroupLabel({
+  children,
+  translated,
+  translationLang,
+}: {
+  children: ReactNode
+  translated?: string
+  translationLang?: string
+}): ReactNode {
   if (!translated) return children
   return (
     <span className="flex flex-col gap-0.5">
       <span>{children}</span>
-      <span className="eb-muted-ink text-pretty text-xs font-normal">{renderInlineEmphasis(translated)}</span>
+      <span lang={translationLang} className="eb-muted-ink text-pretty text-xs font-normal">
+        {renderInlineEmphasis(translated)}
+      </span>
     </span>
   )
 }
