@@ -22,6 +22,40 @@ export function KgiuCueTable(props: CueTableProps): ReactNode {
       : null
   const sideNumber = captionSide ?? badgeSide
 
+  if (props.appearance === 'split-columns') {
+    const rightIdx = props.headers.length >= 3 ? props.headers.length - 1 : 1
+    return (
+      <div
+        data-kgiu-table="split-columns"
+        className="kgiu-split-cols mx-auto grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 sm:w-3/4 sm:gap-6"
+      >
+        <div className="kgiu-split-col-box flex flex-col border border-[var(--kgiu-table-edge)]">
+          {props.rows.map((row, idx) => (
+            <div
+              key={`sl-${String(idx)}`}
+              className="kgiu-split-col-cell border-b border-[var(--kgiu-table-edge)] px-3 py-1.5 text-center last:border-b-0"
+            >
+              {row[0]}
+            </div>
+          ))}
+        </div>
+        <span aria-hidden="true" className="kgiu-split-arrow text-xl font-bold text-[var(--eb-ink)]">
+          →
+        </span>
+        <div className="kgiu-split-col-box flex flex-col border border-[var(--kgiu-table-edge)]">
+          {props.rows.map((row, idx) => (
+            <div
+              key={`sr-${String(idx)}`}
+              className="kgiu-split-col-cell border-b border-[var(--kgiu-table-edge)] px-3 py-1.5 text-center last:border-b-0"
+            >
+              {row[rightIdx]}
+            </div>
+          ))}
+        </div>
+      </div>
+    )
+  }
+
   const rows =
     props.appearance === 'contents'
       ? props.rows.map((row) =>

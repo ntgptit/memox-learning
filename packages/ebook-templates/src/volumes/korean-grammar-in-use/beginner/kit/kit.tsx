@@ -159,6 +159,9 @@ const beginnerCoreKit: EbookCoreKit = {
   ),
 
   SectionHeading: ({ title, subtitle, translation, badge, level = 2, appearance, audioCue }) => {
+    if (appearance === 'question') {
+      return kgiuSeriesCoreKit.SectionHeading({ title, subtitle, translation, badge, level, appearance, audioCue })
+    }
     const titleIsEnglish = !/[가-힣]/.test(title)
 
     if (appearance === 'label-grammar' || appearance === 'label-talk') {

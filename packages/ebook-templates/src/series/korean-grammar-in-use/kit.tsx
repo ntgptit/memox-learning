@@ -690,6 +690,19 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
     )
   },
   SectionHeading: ({ title, subtitle, translation, badge, level = 2, appearance, audioCue }) => {
+    if (appearance === 'question') {
+      return (
+        <div data-kgiu-heading="question" className="flex flex-col gap-1">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="kgiu-question-heading text-pretty font-bold tracking-tight">
+              {renderInlineEmphasis(title)}
+            </h3>
+            {audioCue}
+          </div>
+          <KgiuHeadingTranslation translation={translation} level={level} appearance={appearance} />
+        </div>
+      )
+    }
     const Tag = level === 1 ? 'h1' : level === 3 ? 'h3' : 'h2'
     return (
       <div data-kgiu-heading={appearance ?? `level-${String(level)}`} className="flex flex-wrap items-center justify-between gap-2">

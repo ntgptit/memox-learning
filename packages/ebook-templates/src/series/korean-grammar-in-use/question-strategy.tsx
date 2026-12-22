@@ -96,6 +96,9 @@ export function createKgiuQuestionStrategy(options?: {
         continued === true && (scopeInfo ? firstContinued.has(scopeInfo.blockId) : true)
       const trailingControl = headerControl ?? scopeInfo?.toggleControl ?? null
       const sourceIsAscii = source !== undefined && !/[가-힣]/.test(source)
+      const numPrefixMatch = source !== undefined ? /^(\d+)\.\s+([\s\S]+)$/.exec(source.trim()) : null
+      const promptNum = numPrefixMatch?.[1]
+      const promptBody = numPrefixMatch?.[2] ?? source
       return (
         <div
           className={
@@ -109,21 +112,41 @@ export function createKgiuQuestionStrategy(options?: {
             className={hidePromptVisually ? 'sr-only' : 'flex min-w-0 flex-1 flex-wrap items-center gap-3'}
           >
             {source || translated ? (
-              <div className="flex min-w-0 flex-1 flex-col gap-1">
-                {source ? (
-                  <p lang={sourceIsAscii ? 'en' : undefined} className="kgiu-ex-prompt text-pretty leading-snug text-[var(--eb-ink)]">
-                    {renderInlineEmphasis(source)}
-                  </p>
-                ) : null}
-                {translated ? (
-                  <p
-                    lang={host.translationLang}
-                    className={source ? 'kgiu-translation-line text-pretty' : 'kgiu-ex-prompt text-pretty text-[var(--eb-ink)]'}
-                  >
-                    {renderInlineEmphasis(translated)}
-                  </p>
-                ) : null}
-              </div>
+              promptNum ? (
+                <div className="grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2.5 gap-y-1">
+                  <span data-prompt-num={promptNum} className="kgiu-prompt-num shrink-0 font-bold tabular-nums">
+                    {promptNum}
+                  </span>
+                  <div className="flex min-w-0 flex-col gap-1">
+                    {promptBody ? (
+                      <p lang={sourceIsAscii ? 'en' : undefined} className="kgiu-ex-prompt text-pretty leading-snug text-[var(--eb-ink)]">
+                        {renderInlineEmphasis(promptBody)}
+                      </p>
+                    ) : null}
+                    {translated ? (
+                      <p lang={host.translationLang} className="kgiu-translation-line text-pretty">
+                        {renderInlineEmphasis(translated)}
+                      </p>
+                    ) : null}
+                  </div>
+                </div>
+              ) : (
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                  {source ? (
+                    <p lang={sourceIsAscii ? 'en' : undefined} className="kgiu-ex-prompt text-pretty leading-snug text-[var(--eb-ink)]">
+                      {renderInlineEmphasis(source)}
+                    </p>
+                  ) : null}
+                  {translated ? (
+                    <p
+                      lang={host.translationLang}
+                      className={source ? 'kgiu-translation-line text-pretty' : 'kgiu-ex-prompt text-pretty text-[var(--eb-ink)]'}
+                    >
+                      {renderInlineEmphasis(translated)}
+                    </p>
+                  ) : null}
+                </div>
+              )
             ) : null}
             {audioCue}
             {replayControl}

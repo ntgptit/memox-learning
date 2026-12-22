@@ -717,10 +717,11 @@ describe('UI-4 blockers (UO-1..UO-4, UO-8, UO-33, K2..K5, Q3, Q4)', () => {
         mode="crafted"
       />,
     )
-    // K10: first continued block prompt is sr-only, second continued block prompt is visible
+    // K10: first continued block prompt is sr-only, second continued block prompt is visible (K23 splits "2. ")
     expect(advC.querySelector('[data-block="ex-c1"] [data-continued-prompt="hidden"]')).not.toBeNull()
     expect(advC.querySelector('[data-block="ex-c2"] [data-continued-prompt="hidden"]')).toBeNull()
-    expect(advC.querySelector('[data-block="ex-c2"]')?.textContent).toContain('2. 같은 프레임의 새 문제')
+    expect(advC.querySelector('[data-block="ex-c2"] [data-prompt-num="2"]')?.textContent).toBe('2')
+    expect(advC.querySelector('[data-block="ex-c2"] .kgiu-ex-prompt')?.textContent).toBe('같은 프레임의 새 문제')
 
     // US-16: reading-passage translation hidden by default, revealed when exercise toggle clicked
     expect(advC.querySelector('[data-block="rp-40"]')?.textContent).not.toContain('This is the reading passage.')
@@ -1298,5 +1299,51 @@ describe('UI-4 blockers (UO-1..UO-4, UO-8, UO-33, K2..K5, Q3, Q4)', () => {
     // Inside columns-3, 보기 item has pill without .kgiu-bogi-box card
     expect(begC.querySelector('[data-block="ex-c3"] .kgiu-bogi-box')).toBeNull()
     expect(begC.querySelector('[data-block="ex-c3"] [data-bogi-item="true"] .kgiu-bogi-pill')?.textContent).toBe('보기')
+
+    // K20 question heading, K21 split-columns, K23 prompt number without dot, A6 chapter-test solid white circle
+    const kitDoc: EbookChapterDocument = {
+      schemaVersion: 1,
+      templateKey: 'korean-grammar-in-use/beginner',
+      pages: [
+        {
+          pageId: 'p-kit6',
+          pageOrder: 1,
+          pageLabel: '37',
+          pageKind: 'lesson',
+          blocks: [
+            {
+              blockId: 'hq-1',
+              kind: 'section-heading',
+              appearance: 'question',
+              payload: { level: 3, title: '몇 년? (What Year?)' },
+            },
+            {
+              blockId: 'tbl-split',
+              kind: 'cue-table',
+              appearance: 'split-columns',
+              payload: {
+                headers: ['수 + 개', '→', '세는 말'],
+                headerHidden: true,
+                rows: [{ lineId: 'sp-1', cells: ['하나 + 개', '', '**한** 개'] }],
+              },
+            },
+            {
+              blockId: 'ex-k23',
+              kind: 'exercise-fill',
+              exerciseVersion: 1,
+              payload: {
+                prompt: '1. 다음 문장을 완성하십시오.',
+                items: [{ itemId: 'k23-1', segments: [{ kind: 'blank', blankId: 'k23-b1', acceptedAnswers: ['답'] }] }],
+              },
+            },
+          ],
+        },
+      ],
+    }
+    const { container: kitC } = render(<EbookChapterRenderer document={kitDoc} host={makeHost()} volume={begVol} mode="crafted" />)
+    expect(kitC.querySelector('[data-kgiu-heading="question"] .kgiu-question-heading')?.textContent).toBe('몇 년? (What Year?)')
+    expect(kitC.querySelector('[data-kgiu-table="split-columns"] .kgiu-split-arrow')?.textContent).toBe('→')
+    expect(kitC.querySelector('[data-block="ex-k23"] [data-prompt-num="1"]')?.textContent).toBe('1')
+    expect(kitC.querySelector('[data-block="ex-k23"] .kgiu-ex-prompt')?.textContent).toBe('다음 문장을 완성하십시오.')
   })
 })

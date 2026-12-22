@@ -22,7 +22,56 @@ export function KgiuBrushBanner({
   showSplatter?: boolean
 }): ReactNode {
   const { head, tail } = splitBannerCadence(title)
-  const compactBadge = chapterBadge !== undefined && chapterBadge.trim().length >= 3
+  if (chapterBadge) {
+    const badgeParts = /^(\d+)(.*)$/.exec(chapterBadge.trim())
+    const numPart = badgeParts?.[1] ?? chapterBadge.trim()
+    const unitPart = badgeParts?.[2] ?? ''
+    const isLongNum = numPart.length >= 2
+    return (
+      <span className="kgiu-chapter-test-banner-wrap inline-flex max-w-full items-center">
+        <h3
+          data-kgiu-brush={variant}
+          data-chapter-test-banner="true"
+          className="kgiu-brush-banner kgiu-chapter-test-banner relative inline-flex min-h-[76px] items-center gap-4 px-5 py-3 pr-10 font-sans tracking-tight text-white sm:min-h-[92px] sm:gap-5 sm:px-6 sm:pr-12"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 360 96"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-0 size-full"
+          >
+            <path
+              d="M16 14 C72 4, 210 3, 318 11 C344 13, 355 24, 352 44 C350 66, 338 82, 304 85 C224 91, 96 92, 24 84 C6 81, 3 62, 5 42 C6 24, 8 17, 16 14 Z"
+              fill="currentColor"
+            />
+          </svg>
+          <span className="kgiu-chapter-test-circle relative z-10 inline-flex size-14 shrink-0 items-baseline justify-center rounded-full bg-white pt-2.5 shadow-2xs sm:size-[68px] sm:pt-3">
+            <span
+              className={`font-serif font-extrabold leading-none tracking-tight text-[#1a1a1f] tabular-nums ${
+                isLongNum ? 'text-[26px] sm:text-[34px]' : 'text-[30px] sm:text-[38px]'
+              }`}
+            >
+              {numPart}
+            </span>
+            {unitPart ? (
+              <span className="ml-0.5 font-sans text-[12px] font-bold leading-none text-[#1a1a1f] sm:text-[14px]">
+                {unitPart}
+              </span>
+            ) : null}
+          </span>
+          <span className="kgiu-brush-text relative z-10 inline text-white">
+            <span className="kgiu-brush-head font-extrabold leading-tight">{renderInlineEmphasis(head)}</span>
+            {tail ? (
+              <>
+                {' '}
+                <span className="kgiu-brush-tail font-bold leading-tight opacity-95">{renderInlineEmphasis(tail)}</span>
+              </>
+            ) : null}
+          </span>
+        </h3>
+      </span>
+    )
+  }
   return (
     <span className="inline-flex max-w-full items-center gap-1.5">
       <h3
@@ -45,15 +94,6 @@ export function KgiuBrushBanner({
             opacity="0.72"
           />
         </svg>
-        {chapterBadge ? (
-          <span
-            className={`kgiu-brush-chapter-badge relative z-10 inline-flex shrink-0 items-center justify-center rounded-full border-2 border-white/85 font-serif font-extrabold leading-none text-white tabular-nums ${
-              compactBadge ? 'size-11 text-[16px]' : 'size-11 text-[20px]'
-            }`}
-          >
-            {renderInlineEmphasis(chapterBadge)}
-          </span>
-        ) : null}
         <span className="kgiu-brush-text relative z-10 inline text-white">
           <span className="kgiu-brush-head font-extrabold leading-tight">{renderInlineEmphasis(head)}</span>
           {tail ? (
