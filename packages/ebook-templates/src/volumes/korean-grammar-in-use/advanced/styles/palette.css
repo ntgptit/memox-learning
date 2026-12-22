@@ -7,21 +7,21 @@
   --eb-surface-soft: #f2f3f8;
   --eb-ink: #1d1e24;
   --eb-ink-muted: #535563;
-  --eb-accent: #434778;
-  --eb-ink-accent: #3d4173;
+  --eb-accent: #5f6294;
+  --eb-ink-accent: #474a7d;
   --eb-accent-soft: #d5dceb;
-  --eb-badge-bg: #434778;
+  --eb-badge-bg: #5f6294;
   --eb-badge-ink: #ffffff;
   --eb-field-edge: #868999;
 
-  --kgiu-adv-indigo: #434778;
+  --kgiu-adv-indigo: #5f6294;
   --kgiu-adv-band: #d5dceb;
   --kgiu-adv-band-ink: #1d2033;
   --kgiu-adv-circle: #644b7c;
   --kgiu-adv-warmup-bg: #eef4fb;
   --kgiu-adv-wine: #7b396b;
-  --kgiu-adv-olive: #525d19;
-  --kgiu-adv-slate: #4b568a;
+  --kgiu-adv-olive: #567221;
+  --kgiu-adv-slate: #5c709e;
   --kgiu-adv-violet: #6b4c7d;
   --kgiu-adv-sub-badge: #754970;
   --kgiu-adv-tip-bg: #851f56;
@@ -29,13 +29,13 @@
   --kgiu-adv-col-ink: #262b52;
   --kgiu-adv-trbox-edge: #9da8bf;
   --kgiu-adv-trbox-pill: #5b688a;
-  --kgiu-adv-test-band: #e4e7f2;
+  --kgiu-adv-test-band: #d5dceb;
   --kgiu-adv-test-card: #f0f1f6;
 
   --kgiu-note-bg: #fdfde5;
   --kgiu-note-edge: #e0dea4;
-  --kgiu-compare-bg: #fdfde5;
-  --kgiu-compare-edge: #e0dea4;
+  --kgiu-compare-bg: #ffffff;
+  --kgiu-compare-edge: #c8ccd9;
   --kgiu-exercise-bg: #fdf1fb;
   --kgiu-exercise-edge: #e5c6e0;
   --kgiu-formula-bg: #eef1f9;
@@ -51,7 +51,7 @@
   --kgiu-table-rowhead-ink: #26210e;
   --kgiu-table-pattern-bg: #faf4dc;
   --kgiu-head-strong: #8b1e29;
-  --kgiu-ref-ink: #434778;
+  --kgiu-ref-ink: #474a7d;
 
   --kgiu-slot-a-bg: #f7f4c8;
   --kgiu-slot-b-bg: #e8ebf7;
@@ -72,14 +72,14 @@
   --eb-badge-ink: #ffffff;
   --eb-field-edge: #777b8f;
 
-  --kgiu-adv-indigo: #252847;
+  --kgiu-adv-indigo: #2e3254;
   --kgiu-adv-band: #2b304d;
   --kgiu-adv-band-ink: #eef1fa;
   --kgiu-adv-circle: #644b7c;
   --kgiu-adv-warmup-bg: #1c2233;
   --kgiu-adv-wine: #6e3360;
-  --kgiu-adv-olive: #444e15;
-  --kgiu-adv-slate: #3d4773;
+  --kgiu-adv-olive: #445a1a;
+  --kgiu-adv-slate: #435378;
   --kgiu-adv-violet: #573e66;
   --kgiu-adv-sub-badge: #6c4367;
   --kgiu-adv-tip-bg: #7a1c4f;
@@ -92,8 +92,8 @@
 
   --kgiu-note-bg: #2a2a1a;
   --kgiu-note-edge: #4c4b2a;
-  --kgiu-compare-bg: #2a2a1a;
-  --kgiu-compare-edge: #4c4b2a;
+  --kgiu-compare-bg: #1d1e26;
+  --kgiu-compare-edge: #3d4152;
   --kgiu-exercise-bg: #2d1f2b;
   --kgiu-exercise-edge: #52374e;
   --kgiu-formula-bg: #222638;
@@ -122,7 +122,7 @@
   background-color: var(--kgiu-adv-indigo);
   color: #ffffff;
   --eb-ink: #ffffff;
-  --eb-ink-muted: rgba(255, 255, 255, 0.92);
+  --eb-ink-muted: rgba(255, 255, 255, 0.94);
 }
 
 [data-book="korean-grammar-in-use/advanced"] .kgiu-adv-opener-ring-text {
@@ -134,7 +134,7 @@
 [data-book="korean-grammar-in-use/advanced"] .kgiu-adv-opener-sheet [lang="vi"],
 [data-book="korean-grammar-in-use/advanced"] .kgiu-adv-opener-sheet .kgiu-translation-line,
 [data-book="korean-grammar-in-use/advanced"] .kgiu-adv-opener-sheet .eb-muted-ink {
-  color: rgba(255, 255, 255, 0.92);
+  color: rgba(255, 255, 255, 0.94);
 }
 
 [data-book="korean-grammar-in-use/advanced"] .kgiu-adv-opener-sheet [data-kgiu-table="contents"] table,
@@ -147,14 +147,11 @@
   color: #dce3ff;
 }
 
-/* Full-bleed lesson periwinkle-silver band + organic purple brush circle */
+/* Lesson periwinkle-silver band colors (full-bleed spacing handled in series.css) */
 [data-book="korean-grammar-in-use/advanced"] .kgiu-adv-lesson-band {
   background-color: var(--kgiu-adv-band);
   color: var(--kgiu-adv-band-ink);
   font-family: var(--kgiu-serif);
-  margin-inline: -1rem;
-  margin-top: -1.5rem;
-  padding: 1rem 1rem;
 }
 
 [data-book="korean-grammar-in-use/advanced"] .kgiu-adv-circle-svg {
@@ -166,12 +163,40 @@
   color: #ffffff;
 }
 
-/* Warmup dialogue on full-bleed pale ice-blue background */
+/* Warmup dialogue background (full-bleed spacing handled in series.css) */
 [data-book="korean-grammar-in-use/advanced"] [data-block-kind="dialogue"][data-appearance="translation-box"] .eb-dialogue > div:first-child {
   background-color: var(--kgiu-adv-warmup-bg);
-  margin-inline: -1rem;
-  margin-top: -1.5rem;
-  padding: 1.5rem 1rem;
+}
+
+/* UO-20 / US-31: Suppress bullet dot on prose examples OUTSIDE note/compare frames in Advanced */
+[data-book="korean-grammar-in-use/advanced"] [data-kgiu-example="prose"] .eb-example-line:not([data-line-prefix="arrow"]):not([data-line-speaker="true"]) .eb-example-line-source > p {
+  padding-left: 0;
+}
+
+[data-book="korean-grammar-in-use/advanced"] [data-kgiu-example="prose"] .eb-example-line:not([data-line-prefix="arrow"]):not([data-line-speaker="true"]) .eb-example-line-source > p::before {
+  content: none;
+}
+
+[data-book="korean-grammar-in-use/advanced"] [data-kgiu-example="prose"] .eb-example-line-translation {
+  padding-left: 0;
+}
+
+[data-book="korean-grammar-in-use/advanced"] .kgiu-frame-note [data-kgiu-example="prose"] .eb-example-line:not([data-line-prefix="arrow"]):not([data-line-speaker="true"]) .eb-example-line-source > p {
+  padding-left: 16px;
+}
+
+[data-book="korean-grammar-in-use/advanced"] .kgiu-frame-note [data-kgiu-example="prose"] .eb-example-line:not([data-line-prefix="arrow"]):not([data-line-speaker="true"]) .eb-example-line-source > p::before {
+  content: '•';
+}
+
+[data-book="korean-grammar-in-use/advanced"] .kgiu-frame-note [data-kgiu-example="prose"] .eb-example-line-translation {
+  padding-left: 16px;
+}
+
+/* Advanced borderless pale-blue word bank (UO-12) */
+[data-book="korean-grammar-in-use/advanced"] .kgiu-word-bank {
+  background-color: var(--kgiu-adv-warmup-bg);
+  border-color: transparent;
 }
 
 /* Section labels */
@@ -190,14 +215,16 @@
 [data-book="korean-grammar-in-use/advanced"] .kgiu-adv-olive-tab {
   background-color: var(--kgiu-adv-olive);
   color: #ffffff;
+  font-size: calc(1.25rem * var(--eb-font-scale, 1));
 }
 
 [data-book="korean-grammar-in-use/advanced"] .kgiu-adv-column-bar {
   background-color: var(--kgiu-adv-col-bg);
   color: var(--kgiu-adv-col-ink);
+  font-size: calc(1.0625rem * var(--eb-font-scale, 1));
 }
 
-/* Print-faithful 도입 대화문 번역: NO rounded box, flat pill sitting on top dotted rule, muted grey text & speakers */
+/* Print-faithful 도입 대화문 번역: flat pill on top dotted rule, muted grey text & speakers */
 [data-book="korean-grammar-in-use/advanced"] [data-dialogue-translation-box] {
   display: flex;
   flex-direction: column;
@@ -216,7 +243,7 @@
   background-color: var(--kgiu-adv-trbox-pill);
   color: #ffffff;
   font-family: var(--kgiu-sans);
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--eb-font-scale, 1));
   font-weight: 700;
   line-height: 1.25;
   padding: 4px 12px;
@@ -226,16 +253,16 @@
 
 [data-book="korean-grammar-in-use/advanced"] [data-dialogue-translation-box] .eb-dialogue-translation {
   color: var(--eb-ink-muted);
-  font-size: 0.875rem;
+  font-size: calc(0.875rem * var(--eb-font-scale, 1));
   line-height: 1.5;
 }
 
 [data-book="korean-grammar-in-use/advanced"] [data-dialogue-translation-box] strong {
   color: var(--eb-ink-muted);
-  font-weight: 700;
+  font-weight: 500;
 }
 
-/* Chapter test top accent bar */
+/* Chapter test top & bottom accent bar (UO-27) */
 [data-book="korean-grammar-in-use/advanced"] .kgiu-adv-test-header {
   background-color: var(--kgiu-adv-test-band);
 }

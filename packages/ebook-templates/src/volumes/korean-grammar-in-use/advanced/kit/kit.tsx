@@ -9,36 +9,48 @@ import { kgiuDiscAudioStrategy } from '../../../../series/korean-grammar-in-use/
 import { KgiuBrushBanner } from '../../../../series/korean-grammar-in-use/brush-label.tsx'
 import { KgiuRunningFooter } from '../../../../series/korean-grammar-in-use/footer.tsx'
 import {
-  kgiuPageLayout,
+  createKgiuPageLayout,
+  KgiuHeadingTranslation,
+  KgiuLessonBand,
   kgiuSeriesCoreKit,
   kgiuSeriesOptionalCapabilities,
-  shouldShowKgiuHeadingTranslation,
 } from '../../../../series/korean-grammar-in-use/kit.tsx'
 import { createKgiuQuestionStrategy } from '../../../../series/korean-grammar-in-use/question-strategy.tsx'
 
 function OpenerBrushRing({ badge }: { badge: string }): ReactNode {
   const numMatch = /^(\d+)(.*)$/.exec(badge.trim())
   return (
-    <div className="relative inline-flex size-36 shrink-0 items-center justify-center sm:size-44">
-      <svg aria-hidden="true" viewBox="0 0 140 140" className="absolute inset-0 size-full">
-        <circle cx="70" cy="70" r="62" fill="#f5f6fb" />
+    <div className="kgiu-adv-opener-ring relative inline-flex shrink-0 items-center justify-center">
+      <svg aria-hidden="true" viewBox="0 0 240 240" className="absolute inset-0 size-full">
         <path
-          d="M70 10c32-2 58 22 60 56 2 34-24 62-58 64-35 2-62-24-62-58 0-35 26-60 60-62Z"
+          d="M122 14c58-4 102 36 106 98 4 62-38 112-102 114-64 3-112-38-114-100-2-60 46-108 110-112Z"
+          fill="#f6f7fc"
+        />
+        <path
+          d="M124 22c52-3 94 34 96 88 2 56-36 100-92 104-58 4-102-32-106-88-3-54 44-100 102-104Z"
           fill="none"
-          stroke="#434778"
-          strokeWidth="3.5"
-          strokeDasharray="10 6 4 6"
-          opacity="0.32"
+          stroke="#5f6294"
+          strokeWidth="6"
+          strokeLinecap="round"
+          opacity="0.22"
+        />
+        <path
+          d="M188 44c22 18 34 48 30 82 M42 184c-18-22-24-54-16-86"
+          fill="none"
+          stroke="#ffffff"
+          strokeWidth="7"
+          strokeLinecap="round"
+          opacity="0.85"
         />
       </svg>
       <span className="kgiu-adv-opener-ring-text relative z-10 inline-flex items-baseline leading-none">
         {numMatch ? (
           <>
-            <span className="text-5xl font-extrabold tracking-tight sm:text-[68px]">{numMatch[1]}</span>
-            <span className="text-xl font-bold sm:text-2xl">{numMatch[2]}</span>
+            <span className="kgiu-adv-opener-num font-extrabold tracking-tight">{numMatch[1]}</span>
+            <span className="kgiu-adv-opener-unit font-bold">{numMatch[2]}</span>
           </>
         ) : (
-          <span className="text-4xl font-extrabold sm:text-5xl">{renderInlineEmphasis(badge)}</span>
+          <span className="kgiu-adv-opener-num font-extrabold">{renderInlineEmphasis(badge)}</span>
         )}
       </span>
     </div>
@@ -47,19 +59,24 @@ function OpenerBrushRing({ badge }: { badge: string }): ReactNode {
 
 function LessonBrushCircle({ badge }: { badge: string }): ReactNode {
   return (
-    <span className="relative inline-flex size-14 shrink-0 items-center justify-center sm:size-16">
-      <svg aria-hidden="true" viewBox="0 0 64 64" className="kgiu-adv-circle-svg absolute inset-0 size-full">
+    <span className="kgiu-adv-lesson-circle relative inline-flex shrink-0 items-center justify-center">
+      <svg aria-hidden="true" viewBox="0 0 96 96" className="kgiu-adv-circle-svg absolute inset-0 size-full">
         <path
-          d="M33 4c16-1 28 11 28 27 0 17-12 29-29 29-16 0-28-11-28-27C4 16 17 5 33 4Z"
+          d="M50 5c24-2 42 16 42 40 0 26-18 44-44 44-24 0-42-16-42-40C6 24 26 7 50 5Z"
           fill="currentColor"
         />
       </svg>
-      <span className="relative z-10 font-sans text-2xl font-extrabold tabular-nums text-white sm:text-[28px]">
+      <span className="kgiu-adv-circle-num relative z-10 font-sans font-extrabold tabular-nums text-white">
         {renderInlineEmphasis(badge)}
       </span>
     </span>
   )
 }
+
+const advancedPageLayout = createKgiuPageLayout({
+  id: 'kgiu-advanced-layout',
+  hideExerciseTranslationsByDefault: true,
+})
 
 const advancedCoreKit: EbookCoreKit = {
   ...kgiuSeriesCoreKit,
@@ -87,11 +104,12 @@ const advancedCoreKit: EbookCoreKit = {
           data-page-kind={pageKind}
           className="kgiu-page relative mx-auto flex w-full max-w-215 break-keep flex-col overflow-hidden rounded-none border-0 border-b border-[var(--eb-paper-edge)] bg-[var(--eb-paper)] sm:rounded-lg sm:border sm:shadow-xs"
         >
-          <div aria-hidden="true" className="kgiu-adv-test-header h-3 w-full" />
+          <div aria-hidden="true" className="kgiu-adv-test-header h-4 w-full" />
           <div className="flex flex-1 flex-col gap-6 px-4 py-6 sm:px-8 sm:py-8">
             {children}
             <KgiuRunningFooter pageLabel={pageLabel} side={side} runningText={runningText} levelLabel="Advanced" />
           </div>
+          <div aria-hidden="true" className="kgiu-adv-test-header h-4 w-full" />
         </section>
       )
     }
@@ -108,48 +126,56 @@ const advancedCoreKit: EbookCoreKit = {
     )
   },
 
-  ChapterHeader: ({ title, subtitle, translation, badge, audioCue }) => (
-    <header className="flex flex-col gap-6">
-      <div className="flex items-start justify-between gap-4">
-        {badge ? <OpenerBrushRing badge={badge} /> : null}
-        {audioCue}
-      </div>
-      <div className="flex flex-col items-start gap-2 sm:items-end sm:text-right">
-        <h1 className="text-balance font-serif text-3xl font-extrabold leading-tight tracking-tight sm:text-[42px]">
-          {renderInlineEmphasis(title)}
-        </h1>
-        {subtitle ? <p className="font-serif text-lg font-medium opacity-95 sm:text-xl">{renderInlineEmphasis(subtitle)}</p> : null}
-        {translation ? <p className="kgiu-translation-line text-pretty">{renderInlineEmphasis(translation)}</p> : null}
-      </div>
-    </header>
-  ),
+  ChapterHeader: ({ title, subtitle, translation, badge, audioCue }) => {
+    const host = useHost()
+    return (
+      <header className="flex flex-col gap-6">
+        <div className="flex items-start justify-between gap-4">
+          {badge ? <OpenerBrushRing badge={badge} /> : null}
+          {audioCue}
+        </div>
+        <div className="flex flex-col items-start gap-2 sm:items-end sm:text-right">
+          <h1 className="kgiu-opener-title text-balance font-serif font-extrabold leading-tight tracking-tight">
+            {renderInlineEmphasis(title)}
+          </h1>
+          {subtitle ? (
+            <p lang="en" className="kgiu-opener-subtitle font-serif font-medium opacity-95">
+              {renderInlineEmphasis(subtitle)}
+            </p>
+          ) : null}
+          {translation ? (
+            <p lang={host.translationLang} className="kgiu-opener-subtitle kgiu-translation-line text-pretty font-serif">
+              {renderInlineEmphasis(translation)}
+            </p>
+          ) : null}
+        </div>
+      </header>
+    )
+  },
 
   SectionHeading: ({ title, subtitle, translation, badge, level = 2, appearance, audioCue }) => {
-    const host = useHost()
-    const showTr = Boolean(translation) && shouldShowKgiuHeadingTranslation(host.translationLang, { level, appearance })
-
     if (appearance === 'label-grammar' || appearance === 'label-situation') {
       return (
         <div data-kgiu-heading={appearance} className="flex flex-col gap-1">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-nowrap items-center justify-between gap-2">
             <KgiuBrushBanner title={title} variant="wine-brush" />
             {audioCue}
           </div>
-          {showTr && translation ? <p className="kgiu-translation-line text-pretty">{renderInlineEmphasis(translation)}</p> : null}
+          <KgiuHeadingTranslation translation={translation} level={level} appearance={appearance} />
         </div>
       )
     }
 
     if (appearance === 'label-more' || appearance === 'label-compare') {
       return (
-        <div data-kgiu-heading={appearance} className="flex flex-col gap-1">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="kgiu-adv-olive-tab inline-flex -rotate-2 items-center px-4 py-1 text-xl font-extrabold tracking-tight shadow-2xs">
+        <div data-kgiu-heading={appearance} className="-mt-6 flex flex-col gap-1">
+          <div className="flex flex-nowrap items-center justify-between gap-2">
+            <h3 className="kgiu-adv-olive-tab inline-flex -rotate-2 items-center px-4 py-1 font-extrabold tracking-tight shadow-2xs">
               {renderInlineEmphasis(title)}
             </h3>
             {audioCue}
           </div>
-          {showTr && translation ? <p className="kgiu-translation-line text-pretty">{renderInlineEmphasis(translation)}</p> : null}
+          <KgiuHeadingTranslation translation={translation} level={level} appearance={appearance} />
         </div>
       )
     }
@@ -157,11 +183,11 @@ const advancedCoreKit: EbookCoreKit = {
     if (appearance === 'label-practice') {
       return (
         <div data-kgiu-heading="label-practice" className="flex flex-col gap-1">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-nowrap items-center justify-between gap-2">
             <KgiuBrushBanner title={title} variant="slate-brush" />
             {audioCue}
           </div>
-          {showTr && translation ? <p className="kgiu-translation-line text-pretty">{renderInlineEmphasis(translation)}</p> : null}
+          <KgiuHeadingTranslation translation={translation} level={level} appearance={appearance} />
         </div>
       )
     }
@@ -170,20 +196,15 @@ const advancedCoreKit: EbookCoreKit = {
       const splitCheck = /^(\d+장)\s+(.+)$/.exec(title.trim())
       return (
         <div data-kgiu-heading="label-check" className="flex flex-col gap-1">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-3">
-              {splitCheck ? (
-                <>
-                  <LessonBrushCircle badge={splitCheck[1]!} />
-                  <KgiuBrushBanner title={splitCheck[2]!} variant="violet-brush" />
-                </>
-              ) : (
-                <KgiuBrushBanner title={title} variant="violet-brush" />
-              )}
-            </div>
+          <div className="flex flex-nowrap items-center justify-between gap-2">
+            <KgiuBrushBanner
+              chapterBadge={splitCheck ? splitCheck[1] : undefined}
+              title={splitCheck ? splitCheck[2]! : title}
+              variant="violet-brush"
+            />
             {audioCue}
           </div>
-          {showTr && translation ? <p className="kgiu-translation-line text-pretty">{renderInlineEmphasis(translation)}</p> : null}
+          <KgiuHeadingTranslation translation={translation} level={level} appearance={appearance} />
         </div>
       )
     }
@@ -191,10 +212,10 @@ const advancedCoreKit: EbookCoreKit = {
     if (appearance === 'column') {
       return (
         <div data-kgiu-heading="column" className="flex flex-col gap-1">
-          <h4 className="kgiu-adv-column-bar rounded px-3 py-2 text-center text-base font-extrabold tracking-tight">
+          <h4 className="kgiu-adv-column-bar rounded px-3 py-2 text-center font-extrabold tracking-tight">
             {renderInlineEmphasis(title)}
           </h4>
-          {translation ? <p className="kgiu-translation-line text-center text-pretty">{renderInlineEmphasis(translation)}</p> : null}
+          <KgiuHeadingTranslation translation={translation} level={level} appearance={appearance} className="kgiu-translation-line text-center text-pretty" />
         </div>
       )
     }
@@ -202,7 +223,7 @@ const advancedCoreKit: EbookCoreKit = {
     if (level === 3 && badge) {
       return (
         <div data-kgiu-heading="sub-numbered" className="flex flex-col gap-1">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-nowrap items-center justify-between gap-2">
             <div className="flex min-w-0 flex-1 items-center gap-3">
               <span className="kgiu-adv-sub-badge inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-sm font-extrabold tabular-nums">
                 {renderInlineEmphasis(badge)}
@@ -213,26 +234,21 @@ const advancedCoreKit: EbookCoreKit = {
             </div>
             {audioCue}
           </div>
-          {showTr && translation ? <p className="kgiu-translation-line text-pretty">{renderInlineEmphasis(translation)}</p> : null}
+          <KgiuHeadingTranslation translation={translation} level={level} appearance={appearance} />
         </div>
       )
     }
 
     if (level === 2 && (badge || !appearance)) {
       return (
-        <div data-kgiu-heading="lesson" className="flex flex-col gap-1">
-          <div className="kgiu-adv-lesson-band flex flex-wrap items-center justify-between gap-3">
-            <div className="flex min-w-0 flex-1 items-center gap-4">
-              {badge ? <LessonBrushCircle badge={badge} /> : null}
-              <h2 className="min-w-0 text-balance text-2xl font-extrabold leading-tight tracking-tight sm:text-[38px]">
-                {renderInlineEmphasis(title)}
-              </h2>
-            </div>
-            {audioCue}
-          </div>
-          {subtitle ? <p className="text-sm text-[var(--eb-ink-muted)]">{renderInlineEmphasis(subtitle)}</p> : null}
-          {showTr && translation ? <p className="kgiu-translation-line text-pretty">{renderInlineEmphasis(translation)}</p> : null}
-        </div>
+        <KgiuLessonBand
+          title={title}
+          subtitle={subtitle}
+          translation={translation}
+          audioCue={audioCue}
+          bandClassName="kgiu-adv-lesson-band"
+          badgeNode={badge ? <LessonBrushCircle badge={badge} /> : undefined}
+        />
       )
     }
 
@@ -247,7 +263,7 @@ const advancedCoreKit: EbookCoreKit = {
           data-note-source-empty={!props.body ? 'true' : undefined}
           className="kgiu-frame-note flex flex-col gap-2 rounded-lg border p-4"
         >
-          <span className="kgiu-adv-tip-pill inline-flex self-start rounded-full px-3 py-1 text-xs font-extrabold uppercase tracking-wider">
+          <span lang="en" className="kgiu-adv-tip-pill inline-flex self-start rounded-full px-3 py-1 text-xs font-extrabold uppercase tracking-wider">
             {props.title ? renderInlineEmphasis(props.title) : 'Tip'}
           </span>
           <div className="text-pretty leading-relaxed">{props.children}</div>
@@ -263,7 +279,7 @@ export const kgiuAdvancedKit: EbookTemplateKit = defineEbookKit({
   optionalCapabilities: kgiuSeriesOptionalCapabilities,
   strategies: {
     ...defaultStrategies,
-    pageLayout: kgiuPageLayout,
+    pageLayout: advancedPageLayout,
     question: createKgiuQuestionStrategy({ hideExerciseTranslationsByDefault: true }),
     audioTrigger: kgiuDiscAudioStrategy,
   },
