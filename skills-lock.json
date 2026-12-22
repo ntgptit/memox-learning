@@ -7,6 +7,12 @@
       "skillPath": "skills/agent-browser/SKILL.md",
       "computedHash": "60a9cbe5af176150582c019e16e5d3703a41bb02d88438e881349876120d7944"
     },
+    "baoyu-translate": {
+      "source": "JimLiu/baoyu-skills",
+      "sourceType": "github",
+      "skillPath": "skills/baoyu-translate/SKILL.md",
+      "computedHash": "5ee9b697cc5949eb6eaf6cce3a3c801091bd66d881d2d09e1d2d0167ed1cf49a"
+    },
     "codebase-design": {
       "source": "mattpocock/skills",
       "sourceType": "github",
