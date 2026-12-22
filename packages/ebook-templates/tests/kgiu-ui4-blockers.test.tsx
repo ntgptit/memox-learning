@@ -861,4 +861,147 @@ describe('UI-4 blockers (UO-1..UO-4, UO-8, UO-33, K2..K5, Q3, Q4)', () => {
     expect(revealedOpt?.textContent).toContain('✓')
     expect(revealedOpt?.textContent).toContain('ebook.exercise.correctOptionMark')
   })
+
+  it('UI-5 K12, K13, B7, B2: renders picture-right layout, word-forms continuation indent, aligned compare table with note join, and note example+Tip pairing', async () => {
+    const begVol = await loadVolumeDefinition('korean-grammar-in-use/beginner')
+    const intVol = await loadVolumeDefinition('korean-grammar-in-use/intermediate')
+    const advVol = await loadVolumeDefinition('korean-grammar-in-use/advanced')
+
+    // K12: exercise-fill appearance="picture-right" splits illustration to right column and keeps bogi/sentences on left
+    const k12Doc: EbookChapterDocument = {
+      schemaVersion: 1,
+      templateKey: 'korean-grammar-in-use/beginner',
+      pages: [
+        {
+          pageId: 'p-k12',
+          pageOrder: 1,
+          pageLabel: '286',
+          pageKind: 'lesson',
+          blocks: [
+            {
+              blockId: 'mat-bogi',
+              kind: 'page-note',
+              appearance: 'bogi',
+              payload: { title: '보기', tone: 'info', body: '가다 / 오다' },
+            },
+            {
+              blockId: 'mat-pic',
+              kind: 'illustration',
+              payload: { assetId: 'pic-k12', alt: 'Synthetic picture right' },
+            },
+            {
+              blockId: 'ex-k12',
+              kind: 'exercise-fill',
+              exerciseVersion: 1,
+              appearance: 'picture-right',
+              payload: {
+                prompt: 'Complete using the picture.',
+                materialBlockIds: ['mat-bogi', 'mat-pic'],
+                items: [{ itemId: 'ik-1', segments: [{ kind: 'blank', blankId: 'bk-1', acceptedAnswers: ['가요'] }] }],
+              },
+            },
+          ],
+        },
+      ],
+    }
+    const { container: begC } = render(<EbookChapterRenderer document={k12Doc} host={makeHost()} volume={begVol} mode="crafted" />)
+    expect(begC.querySelector('[data-picture-right="true"]')).not.toBeNull()
+    expect(begC.querySelector('.kgiu-pic-right-media')?.textContent).toContain('Synthetic picture right')
+    expect(begC.querySelectorAll('[data-block="mat-pic"]').length).toBe(1)
+
+    // K13 + B7: word-forms prefix indent + aligned compare table joined directly after note frame
+    const k13Doc: EbookChapterDocument = {
+      schemaVersion: 1,
+      templateKey: 'korean-grammar-in-use/intermediate',
+      pages: [
+        {
+          pageId: 'p-k13',
+          pageOrder: 1,
+          pageLabel: '177',
+          pageKind: 'lesson',
+          blocks: [
+            {
+              blockId: 'n-top',
+              kind: 'page-note',
+              frame: { frameId: 'f-note', kind: 'note', label: '알아두세요!' },
+              payload: { tone: 'info', body: '참고 설명입니다.' },
+            },
+            {
+              blockId: 'cmp-l1',
+              kind: 'page-note',
+              frame: { frameId: 'f-cmp', kind: 'compare', column: 1, label: 'A형' },
+              payload: { tone: 'info', body: '(1) 왼쪽 첫 항목' },
+            },
+            {
+              blockId: 'cmp-l2',
+              kind: 'example-box',
+              appearance: 'word-forms',
+              frame: { frameId: 'f-cmp', kind: 'compare', column: 1 },
+              payload: {
+                lines: [
+                  { lineId: 'wf-1', text: '가다 – 갔어요' },
+                  { lineId: 'wf-2', text: '갈 거예요' },
+                ],
+              },
+            },
+            {
+              blockId: 'cmp-r1',
+              kind: 'page-note',
+              frame: { frameId: 'f-cmp', kind: 'compare', column: 2, label: 'B형' },
+              payload: { tone: 'info', body: '(1) 오른쪽 첫 항목' },
+            },
+            {
+              blockId: 'cmp-r2',
+              kind: 'page-note',
+              frame: { frameId: 'f-cmp', kind: 'compare', column: 2 },
+              payload: { tone: 'info', body: '(2) 오른쪽 둘째 항목' },
+            },
+          ],
+        },
+      ],
+    }
+    const { container: intC } = render(<EbookChapterRenderer document={k13Doc} host={makeHost()} volume={intVol} mode="crafted" />)
+    expect(intC.querySelector('[data-kgiu-joined-compare="prev-note"]')).not.toBeNull()
+    expect(intC.querySelector('.kgiu-compare-table')).not.toBeNull()
+    const wfIndent = intC.querySelector('[data-kgiu-example="word-forms"] [data-wf-indent]')
+    expect(wfIndent).not.toBeNull()
+    expect(wfIndent?.textContent).toBe('가다 – ')
+
+    // B2: Advanced note frame pairs example-box + Tip side-by-side
+    const b2Doc: EbookChapterDocument = {
+      schemaVersion: 1,
+      templateKey: 'korean-grammar-in-use/advanced',
+      pages: [
+        {
+          pageId: 'p-b2',
+          pageOrder: 1,
+          pageLabel: '35',
+          pageKind: 'lesson',
+          blocks: [
+            {
+              blockId: 'ex-tip-pair',
+              kind: 'example-box',
+              frame: { frameId: 'f-adv-note', kind: 'note', label: '더 알아볼까요?' },
+              payload: { lines: [{ lineId: 'et-1', text: '예문입니다.' }] },
+            },
+            {
+              blockId: 'tip-pair',
+              kind: 'glossary-box',
+              frame: { frameId: 'f-adv-note', kind: 'note' },
+              payload: { title: 'Tip', entries: [{ vocabId: 'vp-1', term: '단어' }] },
+            },
+          ],
+        },
+      ],
+    }
+    const { container: advC } = render(
+      <EbookChapterRenderer
+        document={b2Doc}
+        host={makeHost({ translations: { 'vocab:vp-1': 'word' } })}
+        volume={advVol}
+        mode="crafted"
+      />,
+    )
+    expect(advC.querySelector('[data-note-example-with-tip]')).not.toBeNull()
+  })
 })

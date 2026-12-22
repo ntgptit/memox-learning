@@ -20,7 +20,7 @@ import {
 } from './exercise-fill-segments.tsx'
 import { computeItemLabels, computeItemNumbers, ExerciseItemGroups } from './exercise-groups.tsx'
 import { BilingualPrompt, extractLeadingPunctuation, renderItemMedia, type ExerciseSession } from './exercise-session.tsx'
-import { ItemMaterials, sourceItemNumber } from './page-materials.tsx'
+import { ItemMaterials, sourceItemNumber, usePageMaterials } from './page-materials.tsx'
 
 type FillBlock = Extract<EbookExerciseBlock, { kind: 'exercise-fill' }>
 
@@ -43,6 +43,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
     itemPromptPartsOf,
     changeAnswer,
   } = session
+  const pageMaterials = usePageMaterials()
   const items = exerciseBlockItems(block.payload)
   const groups = exerciseBlockGroups(block.payload)
   const fillItemNumbers = computeItemNumbers(items, groups)
@@ -192,7 +193,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
               const bubbleLines = item.lines.slice(lastIdx)
               return (
                 <div data-speech-bubble-row="" className="kgiu-speech-row flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:gap-3">
-                  <div className="flex min-w-0 flex-col gap-2 sm:w-5/12 sm:shrink-0">
+                  <div className="kgiu-speech-media flex min-w-0 flex-col gap-2 sm:w-[30%] sm:shrink-0">
                     {media}
                     {leadLines.length > 0
                       ? renderFillLines({
@@ -293,7 +294,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
           if (isSpeechBubble && media) {
             return (
               <div data-speech-bubble-row="" className="kgiu-speech-row flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:gap-3">
-                <div className="sm:w-5/12 sm:shrink-0">{media}</div>
+                <div className="kgiu-speech-media sm:w-[30%] sm:shrink-0">{media}</div>
                 {hasSpeechArrow ? (
                   <span aria-hidden="true" className="kgiu-speech-arrow hidden shrink-0 text-lg font-bold sm:inline">
                     →
@@ -570,32 +571,66 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
     )
   })
 
+  const isPictureRight = appearance === 'picture-right' && block.payload.materialBlockIds && block.payload.materialBlockIds.length > 0
+  const rightPicIds: string[] = []
+  const leftMatIds: string[] = []
+  if (isPictureRight) {
+    for (const id of block.payload.materialBlockIds ?? []) {
+      const mat = pageMaterials.get(id)
+      if (mat && (mat.kind === 'illustration' || mat.kind === 'labeled-diagram')) {
+        rightPicIds.push(id)
+      } else {
+        leftMatIds.push(id)
+      }
+    }
+  }
+  const rowsBody =
+    groups === undefined ? (
+      sentenceRows
+    ) : (
+      <ExerciseItemGroups
+        blockId={block.blockId}
+        appearance={appearance}
+        groups={groups}
+        itemIds={items.map((item) => item.itemId)}
+        rows={sentenceRows}
+      />
+    )
+
   return (
     <div
       data-fill-layout={block.payload.layout ?? 'sentences'}
       data-fill-surface={surface}
       data-fill-appearance={appearance}
       data-media-size={block.payload.mediaSize}
+      data-picture-right={isPictureRight && rightPicIds.length > 0 ? 'true' : undefined}
       className={
         surface
           ? 'eb-fill-surface flex flex-col gap-3 rounded-xl border border-[var(--eb-paper-edge)] bg-[var(--eb-paper)] p-4'
           : 'flex flex-col gap-3'
       }
     >
-      {block.payload.wordBank && block.payload.wordBank.length > 0 ? <capabilities.WordBank words={block.payload.wordBank} /> : null}
-      {block.payload.materialBlockIds && block.payload.materialBlockIds.length > 0 ? (
-        <ItemMaterials ids={block.payload.materialBlockIds} />
-      ) : null}
-      {groups === undefined ? (
-        sentenceRows
+      {isPictureRight && rightPicIds.length > 0 ? (
+        <div className="kgiu-pic-right-layout flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+          <div className="kgiu-pic-right-media order-first mx-auto w-3/5 shrink-0 sm:order-last sm:mx-0 sm:w-1/3">
+            <ItemMaterials ids={rightPicIds} />
+          </div>
+          <div className="kgiu-pic-right-body flex min-w-0 flex-1 flex-col gap-3 sm:w-2/3">
+            {block.payload.wordBank && block.payload.wordBank.length > 0 ? (
+              <capabilities.WordBank words={block.payload.wordBank} />
+            ) : null}
+            {leftMatIds.length > 0 ? <ItemMaterials ids={leftMatIds} /> : null}
+            {rowsBody}
+          </div>
+        </div>
       ) : (
-        <ExerciseItemGroups
-          blockId={block.blockId}
-          appearance={appearance}
-          groups={groups}
-          itemIds={items.map((item) => item.itemId)}
-          rows={sentenceRows}
-        />
+        <>
+          {block.payload.wordBank && block.payload.wordBank.length > 0 ? <capabilities.WordBank words={block.payload.wordBank} /> : null}
+          {block.payload.materialBlockIds && block.payload.materialBlockIds.length > 0 ? (
+            <ItemMaterials ids={block.payload.materialBlockIds} />
+          ) : null}
+          {rowsBody}
+        </>
       )}
     </div>
   )

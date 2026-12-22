@@ -243,7 +243,7 @@
 }
 
 [data-ebook-root] .eb-f-text[data-fill="line"] .eb-f-glue[data-has-line="true"] {
-  flex: 1 1 12em;
+  flex: 1 1 6em;
   display: inline-flex;
   align-items: baseline;
   min-width: 0;

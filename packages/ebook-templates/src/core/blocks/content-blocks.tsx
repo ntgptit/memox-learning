@@ -1084,10 +1084,13 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
               className="eb-dialogue-translation-box flex flex-col gap-1.5 rounded-xl border p-3 text-sm"
             >
               {boxedTranslations.map((entry) => (
-                <p key={entry.lineId} className="eb-dialogue-translation text-pretty">
-                  <strong className="mr-1.5 font-semibold">{renderInlineEmphasis(entry.speaker)}:</strong>
-                  {renderInlineEmphasis(entry.text)}
-                </p>
+                <div key={entry.lineId} className="eb-dialogue-tr-row grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2.5">
+                  <span className="eb-dialogue-tr-who shrink-0 font-semibold">
+                    {renderInlineEmphasis(entry.speaker)}
+                    <span data-speaker-colon="">:</span>
+                  </span>
+                  <p className="eb-dialogue-translation min-w-0 text-pretty">{renderInlineEmphasis(entry.text)}</p>
+                </div>
               ))}
             </div>
           ) : null}
@@ -1203,10 +1206,24 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
 
     case 'example-box': {
       const variant = block.payload.variant ?? 'default'
+      const isWordForms = block.appearance === 'word-forms'
+      const wordFormIndentByLineId = new Map<string, string>()
+      if (isWordForms) {
+        let lastLeftPrefix = ''
+        for (const line of block.payload.lines) {
+          const splitMatch = /^(.+?\s+[–-]\s+)(.*)$/.exec(line.text)
+          if (splitMatch) {
+            lastLeftPrefix = splitMatch[1]!
+          } else if (lastLeftPrefix.length > 0) {
+            wordFormIndentByLineId.set(line.lineId, lastLeftPrefix)
+          }
+        }
+      }
       const renderLine = (line: (typeof block.payload.lines)[number]) => {
         const translated = tr(translationKey.line(line.lineId), line.text)
         const callout = line.role === 'callout'
         const caption = line.role === 'caption'
+        const wfIndent = isWordForms ? wordFormIndentByLineId.get(line.lineId) : undefined
         if (variant === 'ordering' && !callout && !caption) {
           return (
             <div key={line.lineId} className="eb-example-line flex flex-col gap-0.5">
@@ -1257,6 +1274,11 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
               }
             >
               <p className="whitespace-pre-line text-pretty">
+                {wfIndent ? (
+                  <span aria-hidden="true" data-wf-indent="" className="invisible select-none">
+                    {renderInlineEmphasis(wfIndent)}
+                  </span>
+                ) : null}
                 {line.speaker ? (
                   <strong data-example-speaker="" className="mr-2 font-semibold">
                     {renderInlineEmphasis(line.speaker)}

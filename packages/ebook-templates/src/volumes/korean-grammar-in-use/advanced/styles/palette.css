@@ -258,11 +258,16 @@
   color: var(--eb-ink-muted);
   font-size: calc(0.875rem * var(--eb-font-scale, 1));
   line-height: 1.5;
+  margin: 0;
 }
 
+/* C12: normal-weight speaker without colon, hanging column alignment */
+[data-book="korean-grammar-in-use/advanced"] [data-dialogue-translation-box] .eb-dialogue-tr-who,
 [data-book="korean-grammar-in-use/advanced"] [data-dialogue-translation-box] strong {
   color: var(--eb-ink-muted);
-  font-weight: 500;
+  font-family: var(--kgiu-sans);
+  font-size: calc(0.875rem * var(--eb-font-scale, 1));
+  font-weight: 400;
 }
 
 /* Chapter test top & bottom accent bar (UO-27) */

@@ -147,9 +147,9 @@ const beginnerCoreKit: EbookCoreKit = {
       </div>
       {translation ? (
         <div className="grid grid-cols-[minmax(1.5rem,auto)_minmax(0,1fr)] items-baseline gap-x-2">
-          <strong aria-hidden="true" className="hidden font-sans text-xs font-bold text-[var(--eb-ink-muted)] sm:inline">
+          <span aria-hidden="true" className="kgiu-speaker eb-accent-ink hidden font-sans font-extrabold sm:inline">
             {renderInlineEmphasis(speaker)}
-          </strong>
+          </span>
           <p lang={translationLang} className="kgiu-translation-line min-w-0 text-pretty">
             {renderInlineEmphasis(translation)}
           </p>
@@ -211,8 +211,19 @@ const beginnerCoreKit: EbookCoreKit = {
       return (
         <div data-kgiu-heading="label-practice" className="flex flex-col gap-1">
           <div className="flex flex-nowrap items-center justify-between gap-2">
-            <h3 lang={titleIsEnglish ? 'en' : undefined} className="kgiu-beg-practice-ribbon inline-flex -rotate-2 items-center rounded px-6 py-1.5 font-bold leading-tight shadow-xs">
-              {renderInlineEmphasis(title)}
+            <h3 lang={titleIsEnglish ? 'en' : undefined} className="kgiu-beg-practice-ribbon relative inline-flex -rotate-2 items-center px-7 py-2 font-bold leading-tight">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 240 52"
+                preserveAspectRatio="none"
+                className="kgiu-beg-practice-torn pointer-events-none absolute inset-0 size-full"
+              >
+                <path
+                  d="M4 6 L34 3 L66 7 L102 2 L144 6 L186 3 L236 7 L232 18 L238 30 L231 44 L192 48 L150 44 L108 49 L62 45 L24 49 L6 43 L2 28 L8 16 Z"
+                  fill="currentColor"
+                />
+              </svg>
+              <span className="kgiu-beg-practice-text relative z-10">{renderInlineEmphasis(title)}</span>
             </h3>
             {audioCue}
           </div>

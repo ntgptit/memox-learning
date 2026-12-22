@@ -257,12 +257,23 @@
   font-weight: 700;
 }
 
-/* On Your Own torn-paper kraft ribbon */
+/* On Your Own torn-paper kraft ribbon (C6: torn kraft strip, tilted white text with crisp brown outline) */
 [data-book="korean-grammar-in-use/beginner"] .kgiu-beg-practice-ribbon {
-  background-color: var(--kgiu-beg-brown-mid);
-  color: #ffffff;
+  background-color: transparent;
+  color: #8b6546;
   font-family: var(--kgiu-hand);
   font-size: calc(1.875rem * var(--eb-font-scale, 1));
+  filter: drop-shadow(0 2px 3px rgba(74, 46, 26, 0.2));
+}
+
+[data-book="korean-grammar-in-use/beginner"] .kgiu-beg-practice-text {
+  color: #ffffff;
+  text-shadow:
+    -1px -1px 0 #5b3820,
+     1px -1px 0 #5b3820,
+    -1px  1px 0 #5b3820,
+     1px  1px 0 #5b3820,
+     0    2px 2px rgba(74, 46, 26, 0.35);
 }
 
 [data-book="korean-grammar-in-use/beginner"] .kgiu-beg-torn-edge {
