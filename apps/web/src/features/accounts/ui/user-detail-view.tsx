@@ -11,7 +11,7 @@ import type { MessageId } from '@/l10n/messages'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
 import { isLearningGoal } from '@/shared/lib/learning-goal'
-import { adminPageVariants, AppLink } from '@/shared/ui'
+import { AdminPageShell, AppLink, SectionSurface, sectionSurfaceClassName } from '@/shared/ui'
 
 import type { AdminUserDetail } from '../data/user-admin'
 import type { ManageBlock } from '../domain/user-filter'
@@ -149,7 +149,7 @@ function RolesSection({ user, roleRows, roleNames, blocked, busy, onToggleRole }
   return (
     <Section id="user-roles" title={t('admin.users.rolesHeading')}>
       <AccountRoles roles={user.roles.filter((role) => !listed.has(role))} isSuperAdmin={user.isSuperAdmin} names={roleNames} />
-      <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-3xl border border-border bg-surface-raised shadow-card-rest">
+      <ul data-slot="section-surface" data-surface="raised" className={sectionSurfaceClassName({ density: 'flush', className: 'flex flex-col divide-y divide-border overflow-hidden' })}>
         {roleRows.map(({ code, name, covered }) => {
           const held = user.roles.includes(code)
           return (
@@ -182,7 +182,7 @@ export function UserDetailView(props: UserDetailViewProps) {
   const { status, user, blocked, onRetry, dialogs } = props
   const when = (at: string | null, never: string) => (at === null ? never : formatDate(at, { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }))
   return (
-    <div className={adminPageVariants({ kind: 'detail' })}>
+    <AdminPageShell kind="detail">
       <BackLink />
       {status === 'loading' ? (
         <div role="status" aria-label={t('common.loading')} className="flex flex-col gap-4">
@@ -190,12 +190,14 @@ export function UserDetailView(props: UserDetailViewProps) {
           <Skeleton className="h-40" />
         </div>
       ) : status === 'notFound' ? (
-        <Empty>
-          <EmptyHeader>
-            <EmptyTitle>{t('admin.users.notFound')}</EmptyTitle>
-            <EmptyDescription>{t('admin.users.backToList')}</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+        <SectionSurface>
+          <Empty>
+            <EmptyHeader>
+              <EmptyTitle>{t('admin.users.notFound')}</EmptyTitle>
+              <EmptyDescription>{t('admin.users.backToList')}</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        </SectionSurface>
       ) : status === 'error' || status === 'offline' || user === null ? (
         <Alert variant={status === 'offline' ? 'default' : 'destructive'}>
           {status === 'offline' ? <WifiOffIcon aria-hidden="true" /> : null}
@@ -227,7 +229,7 @@ export function UserDetailView(props: UserDetailViewProps) {
             </Alert>
           )}
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-            <div className="flex min-w-0 flex-col gap-10 lg:col-span-7">
+            <div className="@container flex min-w-0 flex-col gap-10 lg:col-span-7">
               <Section id="user-profile" title={t('admin.users.profile.title')}>
                 <div className="flex flex-col items-start gap-4">
                   <div className="w-full min-w-0">
@@ -266,7 +268,7 @@ export function UserDetailView(props: UserDetailViewProps) {
                 />
               </Section>
             </div>
-            <div className="flex min-w-0 flex-col gap-10 lg:col-span-5">
+            <div className="@container flex min-w-0 flex-col gap-10 lg:col-span-5">
               <RolesSection {...props} user={user} />
               {props.coins}
             </div>
@@ -274,6 +276,6 @@ export function UserDetailView(props: UserDetailViewProps) {
         </>
       )}
       {dialogs}
-    </div>
+    </AdminPageShell>
   )
 }

@@ -1,7 +1,7 @@
 id: UI-POLISH-TRACK-B-ADMIN
 title: Chuẩn hóa UI Tầng 3–4 cho nhóm Vận hành CRUD, Danh mục, Nhật ký & Hộp thoại Quản trị (SITE-ADMIN)
 mode: refactor
-batch_size: 10
+batch_size: 11
 instructions: |
   Thực hiện chuẩn hóa trình bày UI theo hợp đồng Tầng 2–3–4 cho các màn hình quản trị CRUD, bảng dữ liệu, cấu hình và hộp thoại của `SITE-ADMIN` (chỉ sửa tầng UI trình bày, giữ nguyên 100% logic nghiệp vụ và mốc `data-part`, `data-free-name`):
   1. Lắp các màn route vào `AdminPageShell` + `AdminPageHeader` với bề rộng chuẩn (`form` 720px, `standard` 1248px, `wide` 1440px), dùng `SectionSurface` (`raised`, `outlined`, `plain`), `SectionHeading`, `BentoGrid` (`SC50` không lồng `raised` trong `raised`), xóa margin ngoài ở gốc Feature Component. Chuyển bảng danh sách thực thể CRUD sang `DataTable` / `ROW_LIST` đồng bộ.
@@ -55,3 +55,156 @@ targets:
   SCR-A-USERS:
     status: DONE
     notes: "Golden 4 Pilot (Giai đoạn 3–4): lắp AdminPageShell (wide, compact) + AdminPageHeader cho UsersView, chống split-word e-mail ở chữ xl 360px; gắn assertScreenContracts trong users-screen.test.tsx; verify:site /admin/users PASS."
+  SCR-A-NEW-EXAM:
+    status: DONE
+    notes: "NewExamForm đã chuẩn hoá ResponsiveOverlay + ActionGroup, giữ sạch NewExamAudio (SelectTrigger size=sm, FileField); gắn assertScreenContracts(dialog) trong exams-screen.test.tsx; vitest + typecheck + lint PASS."
+  SCR-A-SHELL:
+    status: DONE
+    notes: "AdminFrame và AdminLayout chuẩn hoá Tầng 3 + command palette dialog; gắn assertScreenContracts(dialog) trong admin-frame.test.tsx; vitest + typecheck + lint PASS."
+  SCR-A-DASHBOARD:
+    status: DONE
+    notes: "Chuyển DashboardView sang AdminPageShell (standard, relaxed) + AdminPageHeader + SectionSurface (ContentSection, DashboardKpiGrid, DashboardTriageStrip, DashboardChart + DashboardRecentPanel 1 inner div chống P7, chống short-heading-wraps 360xl); gắn assertScreenContracts trong dashboard-screen.test.tsx; verify:affected 360xl + --final 100% clean."
+  SCR-A-USER:
+    status: DONE
+    notes: "Chuyển UserDetailView sang AdminPageShell (detail) + SectionSurface (Empty, RolesSection, UserCoinsView wallet & ledger) + @container cột; gắn assertScreenContracts trong user-detail-screen.test.tsx & user-coins-section.test.tsx; verify:affected 360xl + --final 100% clean."
+  SCR-A-USER-DEACTIVATE:
+    status: DONE
+    notes: "DeactivateDialog dùng ConfirmDialog destructive + ReasonField chuẩn hoá; gắn assertScreenContracts(dialog) trong user-detail-screen.test.tsx; verify:affected --final recipe PASS."
+  SCR-A-USER-DELETE:
+    status: DONE
+    notes: "DeleteDialog dùng ConfirmDialog destructive + e-mail & ReasonField; gắn assertScreenContracts(dialog) trong user-detail-screen.test.tsx; verify:affected --final recipe PASS."
+  SCR-A-USER-PREMIUM-GRANT:
+    status: DONE
+    notes: "Nâng cấp PremiumGrantDialog sang ResponsiveOverlay + ResponsiveOverlayBody (<form id>) + ActionGroup; gắn assertScreenContracts(dialog) trong user-coins-section.test.tsx; vitest + typecheck + lint + verify:affected PASS."
+  SCR-A-USER-PREMIUM-REVOKE:
+    status: DONE
+    notes: "PremiumRevokeDialog dùng ConfirmDialog destructive + ReasonField; gắn assertScreenContracts(dialog) trong user-coins-section.test.tsx; vitest + typecheck + lint + verify:affected PASS."
+  SCR-A-ORGS:
+    status: DONE
+    notes: "Chuyển OrganizationsView sang AdminPageShell (compact) + AdminPageHeader + DataTable; gắn assertScreenContracts trong organizations-screen.test.tsx; verify:affected 360xl + --final 100% clean."
+  SCR-A-ORG-OWNER:
+    status: DONE
+    notes: "Nâng cấp OrgOwnerDialog sang ResponsiveOverlay + ResponsiveOverlayBody (<form id>) + ActionGroup; gắn assertScreenContracts(dialog) trong organizations-screen.test.tsx; verify:affected --final recipe PASS."
+  SCR-A-ORG:
+    status: DONE
+    notes: "Chuyển OrganizationView sang AdminPageShell (detail) + SectionSurface (Empty, Rows empty/list) + TabsList grid-cols-3 đối xứng + data-free-name cho link thành viên; gắn assertScreenContracts trong organization-screen.test.tsx; verify:affected 360xl + --final 100% clean."
+  SCR-A-ORG-RENAME:
+    status: DONE
+    notes: "Nâng cấp OrgRenameDialog sang ResponsiveOverlay + ResponsiveOverlayBody (<form id>) + ActionGroup; gắn assertScreenContracts(dialog) trong organization-screen.test.tsx; verify:affected --final PASS."
+  SCR-A-ROLES:
+    status: DONE
+    notes: "Chuyển RolesView sang AdminPageShell (spacing=relaxed) + AdminPageHeader + SectionSurface (PermissionsCard) + @container cột + GrantRoleDialog ResponsiveOverlay + ActionGroup, chỉnh ToggleGroup/Rule 4 cho 360xl; gắn assertScreenContracts trong roles-screen.test.tsx; verify:affected 360xl + --final 100% clean."
+  SCR-A-ROLE-FORM:
+    status: DONE
+    notes: "Chuyển RoleFormView sang AdminPageShell (detail, form) + SectionSurface + data-size=row text-balance cho nhãn quyền dài 360xl; gắn assertScreenContracts trong role-form-screen.test.tsx; verify:affected 360xl + --final 100% clean."
+  SCR-A-CONTENT:
+    status: SKIPPED
+    notes: "Route thuần chuyển hướng (/admin/content -> ContentIndexRedirect) khớp mục skip trong docs/screens/route-samples.yaml, không có giao diện riêng."
+  SCR-A-CONTENT-DECKS:
+    status: DONE
+    notes: "CuratedDecksView dùng ContentPage (AdminPageShell + AdminPageHeader) + DataTable + ActionGroup; gắn assertScreenContracts trong curated-decks-screen.test.tsx; verify:affected 360xl + --final 100% clean."
+  SCR-A-CONTENT-TAGS:
+    status: DONE
+    notes: "TagsView dùng ContentPage (AdminPageShell + AdminPageHeader) + DataTable + DataTableRowView; gắn assertScreenContracts trong tags-screen.test.tsx; verify:affected 360xl + --final 100% clean."
+  SCR-A-TAG-FORM:
+    status: DONE
+    notes: "Nâng cấp ContentFormDialog (TagFormDialog) sang ResponsiveOverlay + ResponsiveOverlayBody (<form id>) + ActionGroup; gắn assertScreenContracts(dialog) trong tags-screen.test.tsx; vitest + typecheck + lint PASS."
+  SCR-A-CONTENT-SOURCES:
+    status: DONE
+    notes: "SourcesView dùng ContentPage (AdminPageShell + AdminPageHeader) + DataTable + DataTableRowView; gắn assertScreenContracts trong sources-screen.test.tsx; verify:affected 360xl + --final 100% clean."
+  SCR-A-SOURCE-FORM:
+    status: DONE
+    notes: "Nâng cấp ContentFormDialog (SourceFormDialog) sang ResponsiveOverlay + ResponsiveOverlayBody (<form id>) + ActionGroup; gắn assertScreenContracts(dialog) trong sources-screen.test.tsx; vitest + typecheck + lint PASS."
+  SCR-A-CURATED-DECK-FORM:
+    status: DONE
+    notes: "Nâng cấp CuratedDeckFormDialog sang ResponsiveOverlay + ResponsiveOverlayBody (<form id>) + ActionGroup; gắn assertScreenContracts(dialog) trong curated-decks-screen.test.tsx; vitest + typecheck + lint PASS."
+  SCR-A-CURATED-TREE-IMPORT:
+    status: DONE
+    notes: "Nâng cấp CuratedTreeImportDialog sang ResponsiveOverlay + ResponsiveOverlayBody (<form id>) + ActionGroup; gắn assertScreenContracts(dialog) trong curated-tree-import-dialog.test.tsx & curated-decks-screen.test.tsx; vitest + typecheck + lint PASS."
+  SCR-A-EXAMS:
+    status: DONE
+    notes: "Chuyển ExamsView sang AdminPageShell (wide, compact) + AdminPageHeader + SectionSurface (BulkBar) + chống split-word/bad-break mã đề trên phoneRow 360xl; gắn assertScreenContracts trong exams-screen.test.tsx; verify:affected 360xl + --final 100% clean."
+  SCR-A-EXAMS-DELETE:
+    status: DONE
+    notes: "ExamTrashDialog (delete) dùng ConfirmDialog destructive, thêm min-w-0 bảo vệ free-name-overflow-guard; gắn assertScreenContracts(alertdialog) trong exams-screen.test.tsx; vitest + typecheck + lint PASS."
+  SCR-A-EXAMS-RESTORE:
+    status: DONE
+    notes: "ExamTrashDialog (restore) dùng ConfirmDialog, thêm min-w-0 bảo vệ free-name-overflow-guard; gắn assertScreenContracts(alertdialog) trong exams-screen.test.tsx; vitest + typecheck + lint PASS."
+  SCR-A-LOGS:
+    status: DONE
+    notes: "Chuyển LogAccountsView và LogEntriesView sang AdminPageShell (wide, compact); gắn assertScreenContracts trong logs-screen.test.tsx; verify:affected 360xl + --final 100% clean."
+  SCR-A-LOG-ISSUES:
+    status: DONE
+    notes: "Chuyển LogIssuesView sang AdminPageShell (wide, compact) + AdminPageHeader + đồng bộ SelectTrigger size=sm trong LogIssueDialog; gắn assertScreenContracts trong log-issues-screen.test.tsx; verify:affected 360xl + --final 100% clean."
+  SCR-A-AUDIT:
+    status: DONE
+    notes: "Chuyển AuditView sang AdminPageShell (wide, compact) + AdminPageHeader + chuẩn hoá phoneRow data-size=row chống short-heading-wraps/split-word/bad-break 360xl; gắn assertScreenContracts trong audit-screen.test.tsx; verify:affected 360xl + --final 100% clean."
+  SCR-A-SETTINGS:
+    status: DONE
+    notes: "Chuyển SettingsView sang AdminPageShell (form, compact) + AdminPageHeader + SectionSurface (empty, lists) + data-size=row truncate cho key dài ở 360xl; gắn assertScreenContracts trong settings-screen.test.tsx; verify:affected 360xl + --final 100% clean."
+  SCR-A-CATALOGUE:
+    status: DONE
+    notes: "Chuyển CatalogueView sang AdminPageShell + AdminPageHeader (giữ tỷ lệ Rule 4 24px/12px); gắn assertScreenContracts trong catalogue-screen.test.tsx; verify:affected 360xl + --final (mọi tab + dialog recipes) 100% clean."
+  SCR-A-CATALOGUE-LANGUAGE-DIALOG:
+    status: DONE
+    notes: "Nâng cấp CatalogueFormDialog dùng chung sang ResponsiveOverlay + ResponsiveOverlayBody (<form id>) + ActionGroup; gắn assertScreenContracts(dialog) trong catalogue-screen.test.tsx; verify:affected --final recipe PASS."
+  SCR-A-CATALOGUE-GENDERS-DIALOG:
+    status: DONE
+    notes: "CatalogueGendersDialog kế thừa CatalogueFormDialog (ResponsiveOverlay + ActionGroup); gắn assertScreenContracts(dialog) trong catalogue-screen.test.tsx; verify:affected --final recipe PASS."
+  SCR-A-CATALOGUE-ENTRY-DIALOG:
+    status: DONE
+    notes: "CatalogueEntryDialog kế thừa CatalogueFormDialog (ResponsiveOverlay + ActionGroup); gắn assertScreenContracts(dialog) trong catalogue-screen.test.tsx; verify:affected --final recipe PASS."
+  SCR-A-CATALOGUE-MEDIA-RULE-DIALOG:
+    status: DONE
+    notes: "CatalogueMediaRuleDialog kế thừa CatalogueFormDialog (ResponsiveOverlay + ActionGroup); gắn assertScreenContracts(dialog) trong catalogue-screen.test.tsx; verify:affected --final recipe PASS."
+  SCR-A-CATALOGUE-MEDIA-RULE-DELETE:
+    status: DONE
+    notes: "CatalogueMediaRuleDeleteDialog dùng ConfirmDialog destructive chuẩn hoá; gắn assertScreenContracts(alertdialog) trong catalogue-screen.test.tsx; verify:affected --final recipe PASS."
+  SCR-A-COIN-PLANS:
+    status: DONE
+    notes: "Chuyển CoinPlansView sang AdminPageShell (spacing=relaxed) + AdminPageHeader + SectionSurface (empty, PlanCard items-stretch bằng đáy hàng) + nâng cấp CoinPlanDialog sang ResponsiveOverlay + ActionGroup; gắn assertScreenContracts trong coin-plans-screen.test.tsx; verify:affected 360xl + --final 100% clean."
+  SCR-A-COIN-PLAN-DELETE:
+    status: DONE
+    notes: "CoinPlanDeleteDialog dùng ConfirmDialog destructive; gắn assertScreenContracts(alertdialog) trong coin-plans-screen.test.tsx; verify:affected --final PASS."
+  SCR-A-SETTINGS-DETAILS-DIALOG:
+    status: DONE
+    notes: "Nâng cấp SettingDetailsDialog sang ResponsiveOverlay + ResponsiveOverlayBody (<form id>) + ActionGroup; gắn assertScreenContracts(dialog) trong settings-screen.test.tsx; verify:affected --final recipe PASS."
+  SCR-A-TABLE-ROW-VIEW:
+    status: DONE
+    notes: "DataTableRowView (shared/ui đóng băng) đã đạt chuẩn dialog cuộn + điều hướng dòng trước/sau; gắn assertScreenContracts(dialog) trong data-table.test.tsx & audit-screen.test.tsx; vitest + typecheck + lint PASS."
+  SCR-A-TABLE-FILTERS:
+    status: DONE
+    notes: "DataTableToolbar filter sheet (shared/ui đóng băng) đã đạt chuẩn sheet + ActionGroup; gắn assertScreenContracts(sheet) trong data-table.test.tsx; vitest + typecheck + lint PASS."
+  SCR-A-STORIES:
+    status: DONE
+    notes: "Chuyển AdminStoriesView sang AdminPageShell + AdminPageHeader + SectionSurface (StoryBulkBar) + DataTable; gắn assertScreenContracts trong admin-stories-screen.test.tsx; verify:affected 360xl + --final 100% clean."
+  SCR-A-STORY-NEW:
+    status: DONE
+    notes: "Nâng cấp FormDialog (NewStoryDialog) sang ResponsiveOverlay + ResponsiveOverlayBody (<form id>) + ActionGroup + IllustrationPicker max-w-full; gắn assertScreenContracts(dialog) trong admin-stories-screen.test.tsx; vitest + typecheck + lint PASS."
+  SCR-A-STORY-COMMENTS:
+    status: DONE
+    notes: "Chuyển CommentModerationView sang AdminPageShell (standard, compact) + AdminPageHeader + SectionSurface (empty, list) + thêm min-w-0 break-words bảo vệ free-name-overflow-guard; gắn assertScreenContracts trong admin-comment-moderation-screen.test.tsx; verify:affected 360xl + --final 100% clean."
+  SCR-A-STORY-HIDE-COMMENT:
+    status: DONE
+    notes: "HideCommentDialog dùng ConfirmDialog destructive + ReasonField; gắn assertScreenContracts(alertdialog) trong admin-comment-moderation-screen.test.tsx; vitest + typecheck + lint PASS."
+  SCR-A-STORY-DELETE-COMMENT:
+    status: DONE
+    notes: "DeleteCommentDialog dùng ConfirmDialog destructive chuẩn hoá; xác nhận trong moderation-dialogs.tsx; vitest + typecheck + lint PASS."
+  SCR-A-STORY-BAN-COMMENTER:
+    status: DONE
+    notes: "BanCommenterDialog dùng ConfirmDialog destructive + RadioGroup thời hạn + ReasonField; gắn assertScreenContracts(alertdialog) trong admin-comment-moderation-screen.test.tsx; vitest + typecheck + lint PASS."
+  SCR-A-EXAM-FORMATS:
+    status: DONE
+    notes: "Chuyển ExamFormatsView sang AdminPageShell (spacing=relaxed) + AdminPageHeader + SectionSurface (empty, list) + nâng cấp ExamTypeDialog & ExamFormatDialog sang ResponsiveOverlay + ActionGroup; gắn assertScreenContracts trong exam-formats-screen.test.tsx; verify:affected 360xl + --final 100% clean."
+  SCR-A-EXAM-FRAMES:
+    status: DONE
+    notes: "Chuyển ExamFramesView sang AdminPageShell (spacing=relaxed) + AdminPageHeader + SectionSurface (empty, list) + chuẩn hoá ExamFrameDialog (DialogBody + <form id> + ActionGroup); gắn assertScreenContracts trong exam-frames-screen.test.tsx; verify:affected 360xl + --final 100% clean."
+  SCR-A-EXAM-FRAME-STATUS:
+    status: DONE
+    notes: "ExamFrameConfirm (activate/retire) dùng ConfirmDialog chuẩn hoá; gắn assertScreenContracts(alertdialog) trong exam-frames-screen.test.tsx; verify:affected --final PASS."
+  SCR-A-EXAM-FRAME-DELETE:
+    status: DONE
+    notes: "ExamFrameConfirm (delete) dùng ConfirmDialog destructive; gắn assertScreenContracts(alertdialog) trong exam-frames-screen.test.tsx; verify:affected --final PASS."
+  SCR-A-EBOOKS:
+    status: DONE
+    notes: "Chuyển AdminEbooksListView sang AdminPageShell (wide) + AdminPageHeader + SectionSurface (Empty, series cards) + sửa free-name-overflow-guard trên phoneRow + nâng cấp AdminSeriesDialog & AdminBookDialog sang ResponsiveOverlay + ActionGroup; thêm admin-ebooks-list-view.test.tsx gắn assertScreenContracts; verify:affected 360xl + --final 100% clean."

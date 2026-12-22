@@ -10,7 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { Switch } from '@/components/ui/switch'
 import { useT } from '@/shared/hooks/use-t'
-import { adminPageVariants, DataTableSearch } from '@/shared/ui'
+import { AdminPageHeader, AdminPageShell, DataTableSearch, SectionSurface, sectionSurfaceClassName } from '@/shared/ui'
 
 import type { AppSetting } from '../data/settings-admin'
 import { draftOf, parseDraft, type SettingValue } from '../domain/setting-draft'
@@ -45,7 +45,7 @@ function FlagRow({ setting, onSave, onEditDetails }: { setting: AppSetting; onSa
   return (
     <li className="flex min-w-0 items-start justify-between gap-4 px-4 py-4 md:px-5">
       <span className="flex min-w-0 flex-col gap-0.5">
-        <Label htmlFor={id} className="break-all">
+        <Label htmlFor={id} data-size="row" className="max-w-full truncate">
           {setting.key}
         </Label>
         <span className="text-pretty type-meta text-muted-foreground">{setting.description}</span>
@@ -90,7 +90,7 @@ function ValueRow({ setting, onSave, onEditDetails }: { setting: AppSetting; onS
     <li className="flex flex-col gap-2 px-4 py-4 md:px-5">
       <form onSubmit={submit} noValidate className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start">
         <Field data-invalid={invalid || undefined} data-disabled={pending || undefined} className="min-w-0 flex-1">
-          <FieldLabel htmlFor={id} className="break-all">
+          <FieldLabel htmlFor={id} data-size="row" className="max-w-full truncate">
             {setting.key}
           </FieldLabel>
           <Input
@@ -128,7 +128,7 @@ function Group({ id, title, hint, settings, onSave, onEditDetails }: { id: strin
         </h2>
         <p className="text-pretty type-meta text-muted-foreground">{hint}</p>
       </div>
-      <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-3xl border border-border bg-surface-raised shadow-card-rest">
+      <ul data-slot="section-surface" data-surface="raised" className={sectionSurfaceClassName({ density: 'flush', className: 'flex flex-col divide-y divide-border overflow-hidden' })}>
         {settings.map((setting) => (setting.type === 'boolean' ? <FlagRow key={setting.key} setting={setting} onSave={onSave} onEditDetails={onEditDetails} /> : <ValueRow key={setting.key} setting={setting} onSave={onSave} onEditDetails={onEditDetails} />))}
       </ul>
     </section>
@@ -141,11 +141,8 @@ export function SettingsView({ status, settings, onRetry, onSave, onEditDetails,
   const needle = search.trim().toLowerCase()
   const shown = needle === '' ? settings : settings.filter((setting) => setting.key.toLowerCase().includes(needle) || setting.description.toLowerCase().includes(needle))
   return (
-    <div className={adminPageVariants({ measure: 'form', density: 'compact' })}>
-      <header data-part="ph" className="flex min-w-0 flex-col gap-1">
-        <h1 className="text-balance type-title text-foreground max-md:sr-only md:max-lg:type-heading">{t('admin.settings.title')}</h1>
-        <p className="text-pretty type-meta text-muted-foreground">{t('admin.settings.description')}</p>
-      </header>
+    <AdminPageShell measure="form" density="compact">
+      <AdminPageHeader title={t('admin.settings.title')} subtitle={t('admin.settings.description')} />
       {status === 'loading' ? (
         <div role="status" aria-label={t('common.loading')} className="flex flex-col gap-3">
           <Skeleton className="h-24" />
@@ -166,12 +163,16 @@ export function SettingsView({ status, settings, onRetry, onSave, onEditDetails,
       ) : (
         <>
           <DataTableSearch value={search} label={t('admin.settings.search')} onSearch={setSearch} />
-          {shown.length === 0 ? <p className="rounded-3xl border border-dashed border-border bg-surface-raised/60 px-5 py-10 text-center type-body text-muted-foreground">{t('admin.settings.none')}</p> : null}
+          {shown.length === 0 ? (
+            <SectionSurface surface="outlined" className="border-dashed bg-surface-raised/60 px-5 py-10 text-center">
+              <p className="type-body text-muted-foreground">{t('admin.settings.none')}</p>
+            </SectionSurface>
+          ) : null}
           <Group id="settings-public" title={t('admin.settings.publicGroup')} hint={t('admin.settings.publicHint')} settings={shown.filter((setting) => setting.isPublic)} onSave={onSave} onEditDetails={onEditDetails} />
           <Group id="settings-internal" title={t('admin.settings.internalGroup')} hint={t('admin.settings.internalHint')} settings={shown.filter((setting) => !setting.isPublic)} onSave={onSave} onEditDetails={onEditDetails} />
         </>
       )}
       {dialog}
-    </div>
+    </AdminPageShell>
   )
 }

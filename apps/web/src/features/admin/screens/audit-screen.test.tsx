@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { AuditLogRow } from '../data/audit-log-reader'
 
 import { AuditScreen } from './audit-screen'
@@ -33,8 +34,9 @@ beforeEach(() => {
 
 describe('AuditScreen (SCR-A-AUDIT)', () => {
   it('lists who did what to which account, the system when there is no actor (ST-A-AUDIT-LOADED)', async () => {
-    await renderWithRouter(<AuditScreen />, '/admin/audit')
+    const { container } = await renderWithRouter(<AuditScreen />, '/admin/audit')
     const table = await screen.findByRole('table', { name: 'Lịch sử thao tác quản trị' })
+    assertScreenContracts(container)
     expect(within(table).getByText('Cấp vai trò Biên tập viên')).toBeInTheDocument()
     expect(within(table).getByText('admin@memox.app')).toBeInTheDocument()
     expect(within(table).getByText('Hệ thống')).toBeInTheDocument()
@@ -46,6 +48,7 @@ describe('AuditScreen (SCR-A-AUDIT)', () => {
     const table = await screen.findByRole('table', { name: 'Lịch sử thao tác quản trị' })
     await userEvent.click(within(table).getByRole('button', { name: /^Xem chi tiết: Vô hiệu hoá tài khoản/ }))
     const dialog = await screen.findByRole('dialog', { name: 'Vô hiệu hoá tài khoản' })
+    assertScreenContracts(dialog)
     expect(within(dialog).getByText('Spam')).toBeInTheDocument()
     expect(within(dialog).getByText('Đang hoạt động')).toBeInTheDocument()
     expect(within(dialog).getByText('Đã vô hiệu hoá')).toBeInTheDocument()

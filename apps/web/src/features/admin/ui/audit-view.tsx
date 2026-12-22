@@ -6,6 +6,8 @@ import { useT } from '@/shared/hooks/use-t'
 import { useTableRowNavigation } from '@/shared/hooks/use-table-row-navigation'
 import type { TableState } from '@/shared/lib/table-state'
 import {
+  AdminPageHeader,
+  AdminPageShell,
   DataTable,
   DataTableFilter,
   DataTablePager,
@@ -16,7 +18,6 @@ import {
   DataTableToolbar,
   type DataTableColumn,
   type DataTableStatus,
-  adminPageVariants,
 } from '@/shared/ui'
 
 import type { AuditLogRow } from '../data/audit-log-reader'
@@ -122,17 +123,17 @@ export function AuditView({ status, rows, total, refreshing, query, onQueryChang
   const sorted = query.sort.key !== AUDIT_TABLE.defaultSort.key || query.sort.dir !== AUDIT_TABLE.defaultSort.dir
   const sortColumns = columns.flatMap((column) => (column.sortKey === undefined ? [] : [{ key: column.sortKey, label: column.header }]))
   return (
-    <div className={adminPageVariants({ measure: 'wide', density: 'compact' })}>
-      <header data-part="ph" className="flex flex-col items-start gap-3 xl:flex-row xl:items-end xl:justify-between xl:gap-6">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-balance type-title text-foreground max-md:sr-only md:max-lg:type-heading">{t('admin.audit.title')}</h1>
-          <p className="text-pretty type-meta text-muted-foreground">{t('admin.audit.description')}</p>
-        </div>
-        <Button variant="outline" onClick={onRetry}>
-          <RotateCcwIcon data-icon="inline-start" aria-hidden="true" />
-          {t('admin.dash.refresh')}
-        </Button>
-      </header>
+    <AdminPageShell measure="wide" density="compact">
+      <AdminPageHeader
+        title={t('admin.audit.title')}
+        subtitle={t('admin.audit.description')}
+        actions={
+          <Button variant="outline" onClick={onRetry}>
+            <RotateCcwIcon data-icon="inline-start" aria-hidden="true" />
+            {t('admin.dash.refresh')}
+          </Button>
+        }
+      />
       <DataTableToolbar
         search={<DataTableSearch value={query.search} label={t('admin.audit.search')} onSearch={(search) => onQueryChange({ search })} />}
         activeCount={Object.keys(query.filters).filter((id) => id !== 'target').length + (sorted ? 1 : 0)}
@@ -156,10 +157,11 @@ export function AuditView({ status, rows, total, refreshing, query, onQueryChang
         rows={rows}
         rowKey={(row) => String(row.id)}
         phoneRow={(row) => (
-          <div className="flex min-w-0 items-center gap-3 px-4 py-3">
+          <div data-size="row" className="flex min-w-0 items-center gap-3 px-4 py-3">
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="text-pretty type-item text-foreground">{words.action(row)}</span>
-              <span className="text-pretty break-words type-meta text-muted-foreground">{`${words.actor(row)} · ${words.when(row)}`}</span>
+              <span className="text-balance type-item text-foreground">{words.action(row)}</span>
+              <span className="max-w-full truncate type-meta text-muted-foreground">{words.actor(row)}</span>
+              <span className="type-meta text-muted-foreground tabular-nums">{words.when(row)}</span>
             </span>
             <Button variant="ghost" size="icon" aria-label={viewLabel(row)} onClick={() => onView(row)}>
               <EyeIcon aria-hidden="true" />
@@ -208,6 +210,6 @@ export function AuditView({ status, rows, total, refreshing, query, onQueryChang
           />
         )}
       </DataTableRowView>
-    </div>
+    </AdminPageShell>
   )
 }

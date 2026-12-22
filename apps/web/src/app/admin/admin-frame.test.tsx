@@ -9,6 +9,7 @@ import { useFrameTitle } from '@/shared/hooks/use-frame-title'
 import { useAppearanceStore } from '@/shared/stores/appearance-store'
 
 import { renderWithIntl } from '../../../tests/render'
+import { assertScreenContracts } from '../../../tests/ui-contracts'
 import { permissionsOf } from '../../../tests/system-role-permissions'
 
 import { AdminFrame } from './admin-frame'
@@ -150,6 +151,7 @@ describe('AdminFrame command palette (ST-A-SHELL-COMMAND-PALETTE, ACT-A-SHELL-CO
 
     fireEvent.keyDown(window, { key: 'k', code: 'KeyK', ctrlKey: true })
     const dialog = await screen.findByRole('dialog', { name: 'Bảng lệnh nhanh' })
+    assertScreenContracts(dialog)
     const combobox = within(dialog).getByRole('combobox', { name: 'Bảng lệnh nhanh' })
 
     await user.type(combobox, 'Người dùng')

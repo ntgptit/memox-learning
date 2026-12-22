@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { ReportedComment } from '../domain/story-moderation'
 
 import { AdminCommentModerationScreen } from './admin-comment-moderation-screen'
@@ -31,10 +32,12 @@ describe('AdminCommentModerationScreen (SCR-A-STORY-COMMENTS)', () => {
   it('hides a comment with its reason and takes it out of the queue; a refusal keeps the dialog (ST-A-STORY-COMMENTS-DECIDED, -ACTION-FAILED)', async () => {
     rpc.listReportedComments.mockResolvedValue([reported('k1'), reported('k2', { authorName: 'Minh', authorId: 'u2' })])
     rpc.moderateComment.mockRejectedValueOnce({ code: '42501' }).mockResolvedValue(undefined)
-    await renderWithRouter(<AdminCommentModerationScreen />, '/admin/stories/comments')
+    const { container } = await renderWithRouter(<AdminCommentModerationScreen />, '/admin/stories/comments')
     await userEvent.click(await screen.findByRole('button', { name: 'Xử lý bình luận của Lan' }))
+    assertScreenContracts(container)
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Ẩn bình luận' }))
     const dialog = await screen.findByRole('alertdialog', { name: 'Ẩn bình luận' })
+    assertScreenContracts(dialog)
     await userEvent.type(within(dialog).getByRole('textbox', { name: /Lý do/ }), 'Tiết lộ kết truyện')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Ẩn' }))
     await waitFor(() => expect(toast.add).toHaveBeenCalledWith(expect.objectContaining({ title: 'Bạn không có quyền soạn truyện.', type: 'error' })))
@@ -52,6 +55,7 @@ describe('AdminCommentModerationScreen (SCR-A-STORY-COMMENTS)', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Xử lý bình luận của Lan' }))
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Chặn người viết bình luận' }))
     const dialog = await screen.findByRole('alertdialog', { name: 'Chặn Lan bình luận' })
+    assertScreenContracts(dialog)
     await userEvent.click(within(dialog).getByRole('radio', { name: 'Vĩnh viễn' }))
     await userEvent.type(within(dialog).getByRole('textbox', { name: /Lý do/ }), 'Xúc phạm nhiều lần')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Chặn' }))

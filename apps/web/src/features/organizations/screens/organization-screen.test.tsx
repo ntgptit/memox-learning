@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { AdminOrgDetail } from '../data/org-admin'
 
 import { OrganizationScreen } from './organization-screen'
@@ -42,8 +43,9 @@ beforeEach(() => {
 
 describe('OrganizationScreen (SCR-A-ORG)', () => {
   it('shows the members with their role and rights, then classes and exams in tabs (ST-A-ORG-LOADED, -EMPTY, ACT-A-ORG-TAB)', async () => {
-    await renderWithRouter(<OrganizationScreen orgId="o1" />, '/admin/organizations/o1')
+    const { container } = await renderWithRouter(<OrganizationScreen orgId="o1" />, '/admin/organizations/o1')
     expect(await screen.findByRole('heading', { level: 1, name: 'Trung tâm Hàn ngữ Sao Mai' })).toBeInTheDocument()
+    assertScreenContracts(container)
     const members = screen.getByRole('list', { name: 'Thành viên' })
     expect(within(members).getByRole('link', { name: 'Cô Lan' })).toHaveAttribute('href', '/admin/users/u1')
     expect(within(members).getByText('Quyền: tạo lớp')).toBeInTheDocument()
@@ -90,6 +92,7 @@ describe('OrganizationScreen (SCR-A-ORG)', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Quản lý trung tâm' }))
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Đổi tên' }))
     const dialog = screen.getByRole('dialog', { name: 'Đổi tên trung tâm' })
+    assertScreenContracts(dialog)
     const field = within(dialog).getByLabelText('Tên trung tâm')
     expect(field).toHaveValue('Trung tâm Hàn ngữ Sao Mai')
     const save = within(dialog).getByRole('button', { name: 'Lưu' })
@@ -117,6 +120,7 @@ describe('OrganizationScreen (SCR-A-ORG)', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Quản lý trung tâm' }))
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Đổi tên' }))
     const dialog = screen.getByRole('dialog', { name: 'Đổi tên trung tâm' })
+    assertScreenContracts(dialog)
     await userEvent.type(within(dialog).getByLabelText('Tên trung tâm'), ' 2')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Lưu' }))
     await waitFor(() => expect(toast.add).toHaveBeenCalledWith(expect.objectContaining({ title: 'Bạn không có quyền đổi tên trung tâm này.', type: 'error' })))

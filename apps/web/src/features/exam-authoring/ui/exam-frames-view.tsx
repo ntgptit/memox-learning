@@ -8,7 +8,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem,
 import { Skeleton } from '@/components/ui/skeleton'
 import type { MessageId } from '@/l10n/messages'
 import { useT } from '@/shared/hooks/use-t'
-import { ActionGroup, adminPageVariants } from '@/shared/ui'
+import { ActionGroup, AdminPageHeader, AdminPageShell, SectionSurface, sectionSurfaceClassName } from '@/shared/ui'
 
 import type { ExamFrame, FrameStatus } from '../domain/exam-frame'
 import { ExamFrameDetail } from './exam-frame-detail'
@@ -117,19 +117,19 @@ export function ExamFramesView({ status, frames, formats, filter, onFilterChange
   const t = useT()
   const actions = { onEdit, onActivate, onRetire, onDelete }
   return (
-    <div className={adminPageVariants({ spacing: 'relaxed' })}>
-      <header data-part="ph" className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-balance type-title text-foreground max-md:sr-only">{t('admin.exams.frames.title')}</h1>
-          <p className="max-w-2xl text-pretty type-meta text-muted-foreground">{t(canEdit ? 'admin.exams.frames.description' : 'admin.exams.frames.readOnly')}</p>
-        </div>
-        {canEdit ? (
-          <Button onClick={onAdd}>
-            <PlusIcon data-icon="inline-start" aria-hidden="true" />
-            {t('admin.exams.frames.add')}
-          </Button>
-        ) : null}
-      </header>
+    <AdminPageShell spacing="relaxed">
+      <AdminPageHeader
+        title={t('admin.exams.frames.title')}
+        subtitle={t(canEdit ? 'admin.exams.frames.description' : 'admin.exams.frames.readOnly')}
+        actions={
+          canEdit ? (
+            <Button onClick={onAdd}>
+              <PlusIcon data-icon="inline-start" aria-hidden="true" />
+              {t('admin.exams.frames.add')}
+            </Button>
+          ) : undefined
+        }
+      />
       {status === 'loading' ? (
         <div role="status" aria-label={t('common.loading')} className="flex flex-col gap-4">
           <Skeleton className="h-8 w-1/3" />
@@ -149,12 +149,16 @@ export function ExamFramesView({ status, frames, formats, filter, onFilterChange
           </AlertAction>
         </Alert>
       ) : formats.length === 0 ? (
-        <p className="rounded-3xl border border-dashed border-border px-5 py-10 text-center type-body text-muted-foreground">{t('admin.exams.frames.empty')}</p>
+        <SectionSurface surface="outlined" className="border-dashed px-5 py-10 text-center">
+          <p className="type-body text-muted-foreground">{t('admin.exams.frames.empty')}</p>
+        </SectionSurface>
       ) : (
         <ExamFramesFilter value={filter} formats={formats} onChange={onFilterChange} />
       )}
       {status !== 'ready' || formats.length === 0 ? null : frames.length === 0 ? (
-        <p className="rounded-3xl border border-dashed border-border px-5 py-10 text-center type-body text-muted-foreground">{t('admin.exams.frames.filter.none')}</p>
+        <SectionSurface surface="outlined" className="border-dashed px-5 py-10 text-center">
+          <p className="type-body text-muted-foreground">{t('admin.exams.frames.filter.none')}</p>
+        </SectionSurface>
       ) : (
         <div className="flex min-w-0 flex-col gap-12">
           {byFormat(frames).map((group) => {
@@ -171,7 +175,12 @@ export function ExamFramesView({ status, frames, formats, filter, onFilterChange
                     {t('admin.exams.frames.formatMeta', { code: first.formatCode, delivery: t(first.delivery === 'ibt' ? 'admin.exams.catalogue.delivery.ibt' : 'admin.exams.catalogue.delivery.pbt') })}
                   </p>
                 </div>
-                <ul aria-label={first.formatName} className="flex flex-col divide-y divide-border overflow-hidden rounded-3xl border border-border bg-surface-raised shadow-card-rest">
+                <ul
+                  aria-label={first.formatName}
+                  data-slot="section-surface"
+                  data-surface="raised"
+                  className={sectionSurfaceClassName({ density: 'flush', className: 'flex flex-col divide-y divide-border overflow-hidden' })}
+                >
                   {group.map((frame) => (
                     <FrameRow key={frame.id} frame={frame} canEdit={canEdit} actions={actions} />
                   ))}
@@ -182,6 +191,6 @@ export function ExamFramesView({ status, frames, formats, filter, onFilterChange
         </div>
       )}
       {dialog}
-    </div>
+    </AdminPageShell>
   )
 }

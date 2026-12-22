@@ -1,14 +1,24 @@
 import { useId, useState, type FormEvent } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
-import { Checkbox } from '@/components/ui/checkbox'
 import { useT } from '@/shared/hooks/use-t'
+import {
+  ActionGroup,
+  ResponsiveOverlay,
+  ResponsiveOverlayBody,
+  ResponsiveOverlayClose,
+  ResponsiveOverlayContent,
+  ResponsiveOverlayDescription,
+  ResponsiveOverlayFooter,
+  ResponsiveOverlayHeader,
+  ResponsiveOverlayTitle,
+} from '@/shared/ui'
 
 import type { ContentSource, ContentTag } from '../data/content-admin'
 import type { LanguageOption } from '../data/curated-decks-admin'
@@ -60,7 +70,7 @@ function TagCheckbox({ id, name, checked, disabled, onChange }: { id: string; na
 
 export function CuratedDeckFormDialog({ initial, languages, sources, tags, pending, onSubmit, onClose }: CuratedDeckFormDialogProps) {
   const t = useT()
-  const ids = { first: useId(), second: useId(), firstName: useId(), secondName: useId(), description: useId(), source: useId() }
+  const ids = { form: useId(), first: useId(), second: useId(), firstName: useId(), secondName: useId(), description: useId(), source: useId() }
   const [draft, setDraft] = useState(initial)
   const [tried, setTried] = useState(false)
   const problems = tried ? deckProblems(draft) : []
@@ -80,14 +90,14 @@ export function CuratedDeckFormDialog({ initial, languages, sources, tags, pendi
     onSubmit({ ...draft, firstName: draft.firstName.trim(), secondName: draft.secondName.trim() })
   }
   return (
-    <Dialog open onOpenChange={(open) => !open && !pending && onClose()}>
-      <DialogContent closeLabel={t('common.cancel')} className="sm:max-w-xl">
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{t(subDeck ? 'admin.decks.subDialogHint' : 'admin.decks.dialogHint')}</DialogDescription>
-        </DialogHeader>
-        <form onSubmit={submit} noValidate className="flex min-h-0 min-w-0 flex-col gap-6">
-          <DialogBody>
+    <ResponsiveOverlay open onOpenChange={(open) => !open && !pending && onClose()}>
+      <ResponsiveOverlayContent closeLabel={t('common.cancel')} className="sm:max-w-xl">
+        <ResponsiveOverlayHeader>
+          <ResponsiveOverlayTitle>{title}</ResponsiveOverlayTitle>
+          <ResponsiveOverlayDescription>{t(subDeck ? 'admin.decks.subDialogHint' : 'admin.decks.dialogHint')}</ResponsiveOverlayDescription>
+        </ResponsiveOverlayHeader>
+        <ResponsiveOverlayBody>
+          <form id={ids.form} onSubmit={submit} noValidate className="flex min-w-0 flex-col gap-6">
             <FieldGroup>
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                 <Field data-disabled={pending || undefined}>
@@ -128,16 +138,18 @@ export function CuratedDeckFormDialog({ initial, languages, sources, tags, pendi
                 </FieldSet>
               ) : null}
             </FieldGroup>
-          </DialogBody>
-          <DialogFooter>
-            <DialogClose render={<Button variant="outline" disabled={pending} />}>{t('common.cancel')}</DialogClose>
-            <Button type="submit" disabled={pending}>
+          </form>
+        </ResponsiveOverlayBody>
+        <ResponsiveOverlayFooter>
+          <ActionGroup className="w-full sm:w-auto sm:justify-end">
+            <ResponsiveOverlayClose render={<Button type="button" variant="outline" disabled={pending} />}>{t('common.cancel')}</ResponsiveOverlayClose>
+            <Button type="submit" form={ids.form} disabled={pending}>
               {pending ? <Spinner data-icon="inline-start" /> : null}
               {t('admin.settings.save')}
             </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+          </ActionGroup>
+        </ResponsiveOverlayFooter>
+      </ResponsiveOverlayContent>
+    </ResponsiveOverlay>
   )
 }

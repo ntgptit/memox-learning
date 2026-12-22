@@ -2,46 +2,58 @@ import { useId, useState, type FormEvent, type ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Spinner } from '@/components/ui/spinner'
 import { useT } from '@/shared/hooks/use-t'
-import { ActionGroup, ConfirmDialog, IllustrationPicker } from '@/shared/ui'
+import {
+  ActionGroup,
+  ConfirmDialog,
+  IllustrationPicker,
+  ResponsiveOverlay,
+  ResponsiveOverlayBody,
+  ResponsiveOverlayClose,
+  ResponsiveOverlayContent,
+  ResponsiveOverlayDescription,
+  ResponsiveOverlayFooter,
+  ResponsiveOverlayHeader,
+  ResponsiveOverlayTitle,
+} from '@/shared/ui'
 
 export const STORY_TITLE_MAX = 200
 export const CHAPTER_TITLE_MAX = 200
 
 function FormDialog({ title, description, confirm, pending, onSubmit, onClose, children }: { title: string; description?: string; confirm: string; pending: boolean; onSubmit: () => void; onClose: () => void; children: ReactNode }) {
   const t = useT()
+  const formId = useId()
   const submit = (event: FormEvent) => {
     event.preventDefault()
     onSubmit()
   }
   return (
-    <Dialog open onOpenChange={(open) => !open && !pending && onClose()}>
-      <DialogContent closeLabel={t('common.cancel')}>
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          {description === undefined ? null : <DialogDescription>{description}</DialogDescription>}
-        </DialogHeader>
-        <form onSubmit={submit} noValidate className="flex min-h-0 min-w-0 flex-col gap-6">
-          <DialogBody>
+    <ResponsiveOverlay open onOpenChange={(open) => !open && !pending && onClose()}>
+      <ResponsiveOverlayContent closeLabel={t('common.cancel')}>
+        <ResponsiveOverlayHeader>
+          <ResponsiveOverlayTitle>{title}</ResponsiveOverlayTitle>
+          {description === undefined ? null : <ResponsiveOverlayDescription>{description}</ResponsiveOverlayDescription>}
+        </ResponsiveOverlayHeader>
+        <ResponsiveOverlayBody>
+          <form id={formId} onSubmit={submit} noValidate className="flex min-w-0 flex-col gap-6">
             <FieldGroup>{children}</FieldGroup>
-          </DialogBody>
-          <DialogFooter>
-            <ActionGroup className="sm:justify-end">
-              <DialogClose render={<Button variant="outline" disabled={pending} />}>{t('common.cancel')}</DialogClose>
-              <Button type="submit" disabled={pending}>
-                {pending ? <Spinner data-icon="inline-start" /> : null}
-                {confirm}
-              </Button>
-            </ActionGroup>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+          </form>
+        </ResponsiveOverlayBody>
+        <ResponsiveOverlayFooter>
+          <ActionGroup className="w-full sm:w-auto sm:justify-end">
+            <ResponsiveOverlayClose render={<Button type="button" variant="outline" disabled={pending} />}>{t('common.cancel')}</ResponsiveOverlayClose>
+            <Button type="submit" form={formId} disabled={pending}>
+              {pending ? <Spinner data-icon="inline-start" /> : null}
+              {confirm}
+            </Button>
+          </ActionGroup>
+        </ResponsiveOverlayFooter>
+      </ResponsiveOverlayContent>
+    </ResponsiveOverlay>
   )
 }
 
@@ -92,7 +104,7 @@ export function NewStoryDialog({ languages, pending, onSubmit, onClose }: { lang
           </SelectContent>
         </Select>
       </Field>
-      <IllustrationPicker value={illustrationKey} onValueChange={setIllustrationKey} disabled={pending} />
+      <IllustrationPicker value={illustrationKey} onValueChange={setIllustrationKey} disabled={pending} className="**:max-w-full" />
     </FormDialog>
   )
 }

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { DashboardStats } from '../data/dashboard-reader'
 import type { DashboardState } from '../hooks/use-dashboard-stats'
 
@@ -84,8 +85,9 @@ describe('DashboardScreen (SCR-A-DASHBOARD, ADM-102)', () => {
 
   it('leads with the triage strip, most urgent first, each card linking to its route (ST-A-DASHBOARD-LOADED, ACT-A-DASHBOARD-QUEUE)', async () => {
     hook.state = { status: 'ready', stats: STATS }
-    await renderWithRouter(<DashboardScreen />, '/admin')
+    const { container } = await renderWithRouter(<DashboardScreen />, '/admin')
     const queue = within(await screen.findByRole('region', { name: 'Cần xử lý' }))
+    assertScreenContracts(container)
     const rows = queue.getAllByRole('listitem').map((row) => within(row).getByRole('link'))
     expect(rows.map((row) => row.getAttribute('href'))).toEqual([
       '/admin/logs?level=error',

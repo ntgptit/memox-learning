@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { ClientLogAccount, ClientLogRow } from '../data/client-log-reader'
 import { logsHistogramFromCounts, type LogsHistogram } from '../domain/logs-histogram'
 
@@ -60,8 +61,9 @@ beforeEach(() => {
 
 describe('LogsScreen (SCR-A-LOGS)', () => {
   it('lists the accounts that sent lines and shows the 24h histogram on landing (ST-A-LOGS-LOADED, ST-A-LOGS-HISTOGRAM, ACT-A-LOGS-ACCOUNT)', async () => {
-    await renderWithRouter(<LogsScreen />, '/admin/logs')
+    const { container } = await renderWithRouter(<LogsScreen />, '/admin/logs')
     const table = await screen.findByRole('table', { name: 'Người dùng có nhật ký' })
+    assertScreenContracts(container)
     expect(within(table).getByRole('link', { name: 'lan@example.com' })).toHaveAttribute('href', '/admin/logs?owner=u1')
     expect(within(table).getByText('Android · App, Windows · Edge')).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Biến động lỗi 24 giờ' })).toBeInTheDocument()
@@ -69,8 +71,9 @@ describe('LogsScreen (SCR-A-LOGS)', () => {
   })
 
   it('shows one account\'s lines with level, offline mark, device and version (ST-A-LOGS-LOADED, ST-A-LOGS-OFFLINE-ENTRY)', async () => {
-    await renderWithRouter(<LogsScreen />, '/admin/logs?owner=u1')
+    const { container } = await renderWithRouter(<LogsScreen />, '/admin/logs?owner=u1')
     expect(await screen.findByRole('heading', { level: 1, name: 'lan@example.com' })).toBeInTheDocument()
+    assertScreenContracts(container)
     const table = await screen.findByRole('table', { name: 'Nhật ký thiết bị' })
     expect(within(table).getByText('Lỗi')).toBeInTheDocument()
     expect(within(table).getByText('ngoại tuyến')).toBeInTheDocument()

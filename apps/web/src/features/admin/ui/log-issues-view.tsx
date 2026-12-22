@@ -6,7 +6,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import type { MessageId } from '@/l10n/messages'
 import { useT } from '@/shared/hooks/use-t'
 import type { TableState } from '@/shared/lib/table-state'
-import { AppLink, DataTable, DataTableFilter, DataTableToolbar, adminPageVariants, type DataTableColumn, type DataTableStatus } from '@/shared/ui'
+import { AdminPageHeader, AdminPageShell, AppLink, DataTable, DataTableFilter, DataTableToolbar, type DataTableColumn, type DataTableStatus } from '@/shared/ui'
 
 import type { ClientLogIssue, ClientLogIssueStatusInput } from '../data/client-log-issues'
 import type { ClientLogLevel } from '../domain/client-log-filter'
@@ -14,8 +14,6 @@ import { LOG_ISSUE_ENVS, LOG_ISSUE_PERIOD_FILTER_VALUES, LOG_ISSUE_SOURCE_FILTER
 
 import { LogIssueDialog } from './log-issue-dialog'
 import { ISSUE_ENV_WORD, ISSUE_STATUS_WORD } from '../domain/log-issue-words'
-
-const PAGE = adminPageVariants({ measure: 'wide', density: 'compact' })
 
 const LEVEL_BADGE: Readonly<Record<ClientLogLevel, 'destructive' | 'secondary' | 'outline'>> = { error: 'destructive', warn: 'secondary', info: 'outline' }
 const LEVEL_WORD: Readonly<Record<ClientLogLevel, MessageId>> = { error: 'admin.logs.level.error', warn: 'admin.logs.level.warn', info: 'admin.logs.level.info' }
@@ -102,21 +100,21 @@ export function LogIssuesView({ status, issues, query, onQueryChange, onRetry, v
   ]
   const filterCount = Object.keys(query.filters).length
   return (
-    <div className={PAGE}>
+    <AdminPageShell measure="wide" density="compact">
       <AppLink to="/admin/logs" className={buttonVariants({ variant: 'ghost', size: 'sm', className: 'self-start' })}>
         <ArrowLeftIcon data-icon="inline-start" aria-hidden="true" />
         {t('admin.logIssues.byAccount')}
       </AppLink>
-      <header data-part="ph" className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-balance type-title text-foreground md:max-lg:type-heading">{t('admin.logIssues.title')}</h1>
-          <p className="text-pretty type-meta text-muted-foreground">{t('admin.logIssues.subtitle')}</p>
-        </div>
-        <Button variant="outline" onClick={onRetry}>
-          <RotateCcwIcon data-icon="inline-start" aria-hidden="true" />
-          {t('admin.logs.refresh')}
-        </Button>
-      </header>
+      <AdminPageHeader
+        title={t('admin.logIssues.title')}
+        subtitle={t('admin.logIssues.subtitle')}
+        actions={
+          <Button variant="outline" onClick={onRetry}>
+            <RotateCcwIcon data-icon="inline-start" aria-hidden="true" />
+            {t('admin.logs.refresh')}
+          </Button>
+        }
+      />
       <DataTableToolbar search={null} activeCount={filterCount} onClear={filterCount > 0 ? () => onQueryChange({ filters: {} }) : undefined}>
         <Filters query={query} onQueryChange={onQueryChange} />
       </DataTableToolbar>
@@ -145,6 +143,6 @@ export function LogIssuesView({ status, issues, query, onQueryChange, onRetry, v
         onRetry={onRetry}
       />
       <LogIssueDialog issue={viewing} when={when} onClose={() => onView(null)} onSave={onSave} />
-    </div>
+    </AdminPageShell>
   )
 }

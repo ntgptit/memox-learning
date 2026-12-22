@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { EditorStoryRow } from '../data/story-editor-rpc'
 
 import { AdminStoriesScreen } from './admin-stories-screen'
@@ -26,8 +27,9 @@ beforeEach(() => {
 describe('AdminStoriesScreen (SCR-A-STORIES)', () => {
   it('lists the stories with status and chapters, each opening its page (ST-A-STORIES-LOADED)', async () => {
     rpc.listEditorStoriesPage.mockResolvedValue({ rows: [story('a'), story('b', { status: 'published', isLearnable: true })], total: 2 })
-    await renderWithRouter(<AdminStoriesScreen onOpen={vi.fn()} />, '/admin/stories')
+    const { container } = await renderWithRouter(<AdminStoriesScreen onOpen={vi.fn()} />, '/admin/stories')
     const table = await screen.findByRole('table', { name: 'Truyện' })
+    assertScreenContracts(container)
     expect(within(table).getByRole('link', { name: 'Truyện a' })).toHaveAttribute('href', '/admin/stories/a')
     expect(within(table).getAllByText('1/4 chương đã xuất bản')).toHaveLength(2)
     expect(within(table).getByText('Đã xuất bản')).toBeInTheDocument()
@@ -47,6 +49,7 @@ describe('AdminStoriesScreen (SCR-A-STORIES)', () => {
     await renderWithRouter(<AdminStoriesScreen onOpen={onOpen} />, '/admin/stories')
     await userEvent.click(await screen.findByRole('button', { name: 'Tạo truyện' }))
     const dialog = await screen.findByRole('dialog', { name: 'Tạo truyện' })
+    assertScreenContracts(dialog)
     await userEvent.click(within(dialog).getByRole('button', { name: 'Tạo truyện' }))
     expect(within(dialog).getByLabelText('Tên truyện')).toHaveAttribute('aria-invalid', 'true')
     expect(rpc.createStoryWithIllustration).not.toHaveBeenCalled()
@@ -63,6 +66,7 @@ describe('AdminStoriesScreen (SCR-A-STORIES)', () => {
     await renderWithRouter(<AdminStoriesScreen onOpen={onOpen} />, '/admin/stories')
     await userEvent.click(await screen.findByRole('button', { name: 'Tạo truyện' }))
     const dialog = await screen.findByRole('dialog', { name: 'Tạo truyện' })
+    assertScreenContracts(dialog)
     await userEvent.type(within(dialog).getByLabelText('Tên truyện'), '강릉행 기차표')
     await userEvent.click(within(dialog).getByRole('button', { name: /Hình minh hoạ/ }))
     await userEvent.click(within(dialog).getByRole('radio', { name: 'Xe buýt' }))

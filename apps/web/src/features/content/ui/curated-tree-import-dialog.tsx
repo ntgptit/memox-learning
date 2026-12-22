@@ -3,11 +3,21 @@ import { useId, useMemo, useState, type FormEvent } from 'react'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Spinner } from '@/components/ui/spinner'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
+import {
+  ActionGroup,
+  ResponsiveOverlay,
+  ResponsiveOverlayBody,
+  ResponsiveOverlayClose,
+  ResponsiveOverlayContent,
+  ResponsiveOverlayDescription,
+  ResponsiveOverlayFooter,
+  ResponsiveOverlayHeader,
+  ResponsiveOverlayTitle,
+} from '@/shared/ui'
 
 import type { ContentSource } from '../data/content-admin'
 import type { LanguageOption } from '../data/curated-decks-admin'
@@ -71,7 +81,7 @@ function TreePreview({ decks, cardTotal, skippedRows }: { decks: readonly Planne
 
 export function CuratedTreeImportDialog({ busy, fileName, rows, readFailed, onFile, languages, sources, defaultLanguages, onImport, onClose }: CuratedTreeImportDialogProps) {
   const t = useT()
-  const ids = { first: useId(), second: useId(), source: useId() }
+  const ids = { form: useId(), first: useId(), second: useId(), source: useId() }
   const [firstLanguageId, setFirst] = useState(defaultLanguages.firstLanguageId)
   const [secondLanguageId, setSecond] = useState(defaultLanguages.secondLanguageId)
   const [sourceId, setSource] = useState('')
@@ -90,14 +100,14 @@ export function CuratedTreeImportDialog({ busy, fileName, rows, readFailed, onFi
     if (plan !== null && plan.ok && !sameLanguage) onImport({ decks: plan.decks, firstLanguageId, secondLanguageId, sourceId })
   }
   return (
-    <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
-      <DialogContent closeLabel={t('common.cancel')} className="sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>{t('admin.treeImport.title')}</DialogTitle>
-          <DialogDescription>{t('admin.treeImport.hint')}</DialogDescription>
-        </DialogHeader>
-        <form onSubmit={submit} noValidate className="flex min-h-0 min-w-0 flex-col gap-6">
-          <DialogBody>
+    <ResponsiveOverlay open onOpenChange={(open) => !open && !busy && onClose()}>
+      <ResponsiveOverlayContent closeLabel={t('common.cancel')} className="sm:max-w-2xl">
+        <ResponsiveOverlayHeader>
+          <ResponsiveOverlayTitle>{t('admin.treeImport.title')}</ResponsiveOverlayTitle>
+          <ResponsiveOverlayDescription>{t('admin.treeImport.hint')}</ResponsiveOverlayDescription>
+        </ResponsiveOverlayHeader>
+        <ResponsiveOverlayBody>
+          <form id={ids.form} onSubmit={submit} noValidate className="flex min-w-0 flex-col gap-6">
             <FieldGroup>
               <ImportFileField fileName={fileName} readFailed={readFailed} problem={plan !== null && !plan.ok ? [t(`admin.treeImport.error.${plan.error}`), ...(plan.row > 0 ? [t('admin.treeImport.atRow', { row: plan.row })] : [])].join(' ') : null} disabled={busy} onFile={onFile} />
               {rows === null ? (
@@ -126,16 +136,18 @@ export function CuratedTreeImportDialog({ busy, fileName, rows, readFailed, onFi
                 {sourceMissing ? <FieldError>{t('admin.media.upload.sourceHint')}</FieldError> : <FieldDescription>{t('admin.media.upload.sourceHint')}</FieldDescription>}
               </Field>
             </FieldGroup>
-          </DialogBody>
-          <DialogFooter>
-            <DialogClose render={<Button variant="outline" disabled={busy} />}>{t('common.cancel')}</DialogClose>
-            <Button type="submit" disabled={busy || plan === null || !plan.ok || sameLanguage}>
+          </form>
+        </ResponsiveOverlayBody>
+        <ResponsiveOverlayFooter>
+          <ActionGroup className="w-full sm:w-auto sm:justify-end">
+            <ResponsiveOverlayClose render={<Button type="button" variant="outline" disabled={busy} />}>{t('common.cancel')}</ResponsiveOverlayClose>
+            <Button type="submit" form={ids.form} disabled={busy || plan === null || !plan.ok || sameLanguage}>
               {busy ? <Spinner data-icon="inline-start" /> : null}
               {plan !== null && plan.ok ? t('admin.treeImport.confirm', { decks: plan.decks.length, cards: plan.cardTotal }) : t('admin.import.confirmNone')}
             </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+          </ActionGroup>
+        </ResponsiveOverlayFooter>
+      </ResponsiveOverlayContent>
+    </ResponsiveOverlay>
   )
 }

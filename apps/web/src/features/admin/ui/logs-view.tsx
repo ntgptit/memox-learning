@@ -10,6 +10,7 @@ import type { TableState } from '@/shared/lib/table-state'
 import { cn } from '@/shared/lib/utils'
 import {
   ActionGroup,
+  AdminPageShell,
   AppLink,
   DataTable,
   DataTableFilter,
@@ -19,7 +20,6 @@ import {
   DataTableToolbar,
   type DataTableColumn,
   type DataTableStatus,
-  adminPageVariants,
 } from '@/shared/ui'
 
 import type { ClientLogAccount, ClientLogRow } from '../data/client-log-reader'
@@ -83,8 +83,6 @@ function Header({ title, subtitle, onRefresh, titleOnPhone = false }: { title: s
   )
 }
 
-const PAGE = adminPageVariants({ measure: 'wide', density: 'compact' })
-
 export interface LogAccountsViewProps extends TableProps<ClientLogAccount> {
   histogram: LogsHistogram | null
 }
@@ -110,7 +108,7 @@ export function LogAccountsView({ status, rows, total, refreshing, query, onQuer
   ]
   const sorted = query.sort.key !== LOG_ACCOUNTS_TABLE.defaultSort.key || query.sort.dir !== LOG_ACCOUNTS_TABLE.defaultSort.dir
   return (
-    <div className={PAGE}>
+    <AdminPageShell measure="wide" density="compact">
       <Header title={t('admin.logs.title')} subtitle={t('admin.logs.subtitle')} onRefresh={onRetry} />
       <AppLink to="/admin/logs/issues" className={buttonVariants({ variant: 'secondary', size: 'sm', className: 'self-start' })}>
         <ListTreeIcon data-icon="inline-start" aria-hidden="true" />
@@ -157,7 +155,7 @@ export function LogAccountsView({ status, rows, total, refreshing, query, onQuer
       {status === 'ready' && total > 0 ? (
         <DataTablePager page={query.page} size={query.size} total={total} noun={t('admin.logs.accountsNoun')} onPageChange={(page) => onQueryChange({ page })} onSizeChange={(size) => onQueryChange({ size })} />
       ) : null}
-    </div>
+    </AdminPageShell>
   )
 }
 
@@ -220,7 +218,7 @@ export function LogEntriesView(props: LogEntriesViewProps) {
   }
   const selectedHourLabel = selectedHour === null ? '' : formatDate(selectedHour, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
   return (
-    <div className={PAGE}>
+    <AdminPageShell measure="wide" density="compact">
       <AppLink to="/admin/logs" className={buttonVariants({ variant: 'ghost', size: 'sm', className: 'self-start' })}>
         <ArrowLeftIcon data-icon="inline-start" aria-hidden="true" />
         {t('admin.logs.allAccounts')}
@@ -289,6 +287,6 @@ export function LogEntriesView(props: LogEntriesViewProps) {
         onClose={() => onView(null)}
         onOnlyVersion={props.onOnlyVersion}
       />
-    </div>
+    </AdminPageShell>
   )
 }
