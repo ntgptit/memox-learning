@@ -4,10 +4,13 @@ import type { EbookRuntimeHost } from '../host/runtime-host.ts'
 import { useHost, useKit } from '../kit/context.tsx'
 import { BookChoiceButton, BookGradeBadge, renderInlineEmphasis, stripInlineEmphasis } from '../primitives/index.ts'
 import {
+  exerciseFillItemSegments,
+  isExerciseFillAllGivenItem,
   isExerciseFillContextItem,
   translationKey,
   type EbookAnswerValue,
   type EbookItemGradeStatus,
+  type ExerciseFillSegment,
   type ExerciseItemGroup,
 } from '../schema/index.ts'
 import { bilingualText } from './content-blocks.tsx'
@@ -19,15 +22,33 @@ export function circledNumber(value: number): string {
   return value >= 1 && value <= CIRCLED_MAX ? String.fromCodePoint(CIRCLED_ONE + value - 1) : String(value)
 }
 
+type NumberableExerciseItem = {
+  itemId: string
+  isContext?: boolean
+  given?: boolean
+  segments?: readonly ExerciseFillSegment[]
+  lines?: ReadonlyArray<{ lineId?: string; segments?: readonly ExerciseFillSegment[] }>
+}
+
+function isUnnumberedExerciseItem(item: NumberableExerciseItem): boolean {
+  const fillLines = item.lines?.filter((line): line is { segments: readonly ExerciseFillSegment[] } => line.segments !== undefined)
+  const fillShape = { isContext: item.isContext, segments: item.segments, lines: fillLines }
+  if (isExerciseFillContextItem(fillShape) || item.given === true || isExerciseFillAllGivenItem(fillShape)) return true
+  if (item.segments !== undefined || (fillLines !== undefined && fillLines.length > 0)) {
+    return exerciseFillItemSegments(fillShape).some((seg) => seg.kind !== 'text' && seg.label !== undefined)
+  }
+  return false
+}
+
 export function computeItemNumbers(
-  items: ReadonlyArray<{ itemId: string; isContext?: boolean }>,
+  items: ReadonlyArray<NumberableExerciseItem>,
   groups: readonly ExerciseItemGroup[] | undefined,
 ): Array<number | string | null> {
   return numberItems(items, groups).map((entry) => (entry === null ? null : entry.group === null ? entry.number : circledNumber(entry.number)))
 }
 
 export function computeItemLabels(
-  items: ReadonlyArray<{ itemId: string; isContext?: boolean }>,
+  items: ReadonlyArray<NumberableExerciseItem>,
   groups: readonly ExerciseItemGroup[] | undefined,
 ): Array<string | null> {
   return numberItems(items, groups).map((entry) =>
@@ -36,7 +57,7 @@ export function computeItemLabels(
 }
 
 function numberItems(
-  items: ReadonlyArray<{ itemId: string; isContext?: boolean }>,
+  items: ReadonlyArray<NumberableExerciseItem>,
   groups: readonly ExerciseItemGroup[] | undefined,
 ): Array<{ group: number | null; number: number } | null> {
   const groupOf = new Map<string, number>()
@@ -46,7 +67,7 @@ function numberItems(
   const counters = new Map<number, number>()
   let ungrouped = 0
   return items.map((item) => {
-    if (isExerciseFillContextItem(item)) return null
+    if (isUnnumberedExerciseItem(item)) return null
     const group = groupOf.get(item.itemId)
     if (group === undefined) {
       ungrouped += 1

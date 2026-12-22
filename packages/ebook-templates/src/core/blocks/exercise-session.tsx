@@ -7,6 +7,7 @@ import type { EbookCoreKit, EbookOptionalCapabilities } from '../kit/contract.ts
 import { itemHintId, renderInlineEmphasis, stripInlineEmphasis } from '../primitives/index.ts'
 import {
   exerciseBlockItems,
+  exerciseFillItemSegments,
   exerciseRevealOnCheckIds,
   gradeExerciseBlock,
   isExerciseFillContextItem,
@@ -168,7 +169,9 @@ function ungradedAnswerIds(block: Exclude<EbookExerciseBlock, { kind: 'exercise-
     for (const item of exerciseBlockItems(block.payload)) if (item.ungraded === true) ids.add(item.itemId)
   } else if (block.kind === 'exercise-fill') {
     for (const item of exerciseBlockItems(block.payload)) {
-      for (const segment of item.segments ?? []) if (segment.kind === 'blank' && segment.open === true) ids.add(segment.blankId)
+      for (const segment of exerciseFillItemSegments(item)) {
+        if (segment.kind === 'blank' && segment.open === true && segment.given !== true) ids.add(segment.blankId)
+      }
     }
   } else if (block.kind === 'exercise-table') {
     for (const row of block.payload.rows) for (const cell of row.cells) if (cell.kind === 'check') ids.add(cell.itemId)
@@ -251,7 +254,10 @@ export function useExerciseSession(
   }
 
   if (block.kind === 'exercise-match') {
-    for (const item of block.payload.leftItems) answersByItem[item.itemId] = readAnswer(item.itemId)
+    for (const item of block.payload.leftItems) {
+      if (item.given === true) continue
+      answersByItem[item.itemId] = readAnswer(item.itemId)
+    }
   } else if (block.kind === 'exercise-table') {
     for (const row of block.payload.rows) {
       for (const cell of row.cells) if (cell.kind !== 'static') answersByItem[cell.itemId] = readAnswer(cell.itemId)
@@ -259,14 +265,20 @@ export function useExerciseSession(
   } else if (block.kind === 'exercise-fill') {
     for (const item of exerciseBlockItems(block.payload)) {
       if (isExerciseFillContextItem(item)) continue
-      if (item.segments !== undefined) {
-        for (const segment of item.segments) {
+      if (item.segments !== undefined || item.lines !== undefined) {
+        for (const segment of exerciseFillItemSegments(item)) {
+          if (segment.kind === 'text' || segment.given === true) continue
           if (segment.kind === 'blank') answersByItem[segment.blankId] = readAnswer(segment.blankId)
           if (segment.kind === 'choice') answersByItem[segment.choiceId] = readAnswer(segment.choiceId)
         }
       } else {
         answersByItem[item.itemId] = readAnswer(item.itemId)
       }
+    }
+  } else if (block.kind === 'exercise-choice') {
+    for (const item of exerciseBlockItems(block.payload)) {
+      if (item.given === true) continue
+      answersByItem[item.itemId] = readAnswer(item.itemId)
     }
   } else {
     for (const item of exerciseBlockItems(block.payload)) answersByItem[item.itemId] = readAnswer(item.itemId)

@@ -1,6 +1,7 @@
 import {
   exerciseBlockGroups,
   exerciseBlockItems,
+  exerciseFillItemSegments,
   exerciseSetPartBlocks,
   isExerciseBlock,
   type EbookBlock,
@@ -81,7 +82,7 @@ function addItemOwners(block: EbookExerciseBlock, itemOwners: Map<string, string
   } else if (block.kind === 'exercise-fill') {
     for (const item of exerciseBlockItems(block.payload)) {
       itemOwners.set(item.itemId, block.blockId)
-      for (const seg of item.segments ?? []) {
+      for (const seg of exerciseFillItemSegments(item)) {
         if (seg.kind === 'blank') itemOwners.set(seg.blankId, block.blockId)
         if (seg.kind === 'choice') itemOwners.set(seg.choiceId, block.blockId)
       }
@@ -114,8 +115,8 @@ function itemSemanticSignature(
       const groupOf = groupSignatureByItem(exerciseBlockGroups(block.payload))
       for (const item of exerciseBlockItems(block.payload)) {
         const wordBankJson = withGroup(stableJson(block.payload.wordBank ?? []), groupOf.get(item.itemId))
-        if (item.segments !== undefined) {
-          for (const seg of item.segments) {
+        if (item.segments !== undefined || item.lines !== undefined) {
+          for (const seg of exerciseFillItemSegments(item)) {
             if (seg.kind === 'blank' && seg.open === true) {
               map.set(seg.blankId, { answers: stableJson({ open: true }), options: wordBankJson })
             } else if (seg.kind === 'blank') {
@@ -124,12 +125,16 @@ function itemSemanticSignature(
                   acceptedAnswers: seg.acceptedAnswers,
                   caseSensitive: item.caseSensitive ?? false,
                   ignorePunctuation: item.ignorePunctuation ?? true,
+                  ...(seg.given === true ? { given: true } : {}),
                 }),
                 options: wordBankJson,
               })
             } else if (seg.kind === 'choice') {
               map.set(seg.choiceId, {
-                answers: stableJson({ correctOptionId: seg.correctOptionId }),
+                answers: stableJson({
+                  correctOptionId: seg.correctOptionId,
+                  ...(seg.given === true ? { given: true } : {}),
+                }),
                 options: withGroup(stableJson(seg.options.map((opt) => opt.optionId)), groupOf.get(item.itemId)),
               })
             }
@@ -154,7 +159,11 @@ function itemSemanticSignature(
           answers: stableJson(
             item.ungraded === true
               ? { multiple: item.multiple ?? false, ungraded: true }
-              : { multiple: item.multiple ?? false, correctOptionIds: [...(item.correctOptionIds ?? [])].sort() },
+              : {
+                  multiple: item.multiple ?? false,
+                  correctOptionIds: [...(item.correctOptionIds ?? [])].sort(),
+                  ...(item.given === true ? { given: true } : {}),
+                },
           ),
           options: withGroup(stableJson(item.options.map((opt) => opt.optionId)), groupOf.get(item.itemId)),
         })
@@ -175,8 +184,9 @@ function itemSemanticSignature(
         for (const itemId of group.itemIds) groupOptionsByItem.set(itemId, groupIds)
       }
       for (const item of block.payload.leftItems) {
+        const sortedPairs = (pairsByItem.get(item.itemId) ?? []).sort()
         map.set(item.itemId, {
-          answers: stableJson((pairsByItem.get(item.itemId) ?? []).sort()),
+          answers: item.given === true ? stableJson({ pairs: sortedPairs, given: true }) : stableJson(sortedPairs),
           options: groupOptionsByItem.get(item.itemId) ?? rightIds,
         })
       }
@@ -380,7 +390,8 @@ function visitBlockIds(block: EbookBlock, check: (id: string) => void): void {
   } else if (block.kind === 'exercise-fill') {
     for (const item of exerciseBlockItems(block.payload)) {
       check(item.itemId)
-      for (const seg of item.segments ?? []) {
+      for (const line of item.lines ?? []) check(line.lineId)
+      for (const seg of exerciseFillItemSegments(item)) {
         if (seg.kind === 'blank') check(seg.blankId)
         if (seg.kind !== 'choice') continue
         check(seg.choiceId)

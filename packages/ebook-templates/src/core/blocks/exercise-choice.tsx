@@ -47,13 +47,22 @@ export function ExerciseChoiceView({ block, session }: { block: ChoiceBlock; ses
         : items.length === 1
           ? implicitMaterialIds
           : undefined
-    const itemNumber = sourceItemNumber(item, choiceItemNumbers[idx] ?? idx + 1)
-    const itemLabel = item.sourceLabel ?? choiceItemLabels[idx] ?? String(itemNumber)
-    const numberNode = item.continuedFrom === undefined ? <coreKit.ItemNumber value={itemNumber} /> : null
+    const isGiven = item.given === true
+    const rawNumber = choiceItemNumbers[idx]
+    const itemNumber = rawNumber !== null && rawNumber !== undefined ? sourceItemNumber(item, rawNumber) : item.sourceLabel
+    const itemLabel = item.sourceLabel ?? choiceItemLabels[idx] ?? String(itemNumber ?? idx + 1)
+    const numberNode =
+      item.continuedFrom !== undefined || itemNumber === undefined ? null : <coreKit.ItemNumber value={itemNumber} />
     const answer = answersByItem[item.itemId]
     const picked = new Set(answer?.kind === 'choice' ? answer.optionIds : [])
-    const st = statusOf(item.itemId)
-    const isLocked = lockedOf(item.itemId)
+    const givenCorrectSet = isGiven ? new Set(item.correctOptionIds) : null
+    const st = isGiven ? undefined : statusOf(item.itemId)
+    const isLocked = isGiven || lockedOf(item.itemId)
+    const givenBadge = isGiven ? (
+      <span data-given-badge="" className="eb-given-badge inline-flex items-center rounded px-1.5 py-0.5 text-xs font-semibold">
+        {host.t('ebook.exercise.givenLabel')}
+      </span>
+    ) : null
     const promptParts = itemPromptPartsOf(item.itemId, item.prompt)
     const promptText = promptParts.source ?? promptParts.translated
     const itemMedia = renderItemMedia(host, item, promptText ?? `#${itemLabel}`, block.payload.mediaSize)
@@ -103,6 +112,50 @@ export function ExerciseChoiceView({ block, session }: { block: ChoiceBlock; ses
       if (picked.has(optionId) && item.multiple) next.delete(optionId)
       else next.add(optionId)
       changeAnswer(refOf(item.itemId), { kind: 'choice', optionIds: [...next] })
+    }
+
+    if (isGiven) {
+      return (
+        <div
+          key={item.itemId}
+          data-given="true"
+          className="flex flex-col gap-2 rounded-lg border border-[var(--eb-paper-edge)]/80 bg-[var(--eb-surface-soft)]/50 p-3"
+        >
+          {itemMaterialIds !== undefined && itemMaterialIds.length > 0 ? <ItemMaterials ids={itemMaterialIds} /> : null}
+          <div className="flex flex-wrap items-center gap-2">
+            {numberNode}
+            {givenBadge}
+            {itemMedia}
+            {promptText !== undefined ? <BilingualPrompt {...promptParts} className="text-pretty text-sm font-medium" /> : null}
+            {item.audioCue ? <AudioTrigger cue={item.audioCue} ownerBlockId={block.blockId} /> : null}
+          </div>
+          {linesNode}
+          <div className="flex flex-wrap items-center gap-2">
+            {item.options.map((opt) => {
+              const isSelected = givenCorrectSet?.has(opt.optionId) ?? false
+              return (
+                <span
+                  key={opt.optionId}
+                  data-given-option={opt.optionId}
+                  data-given-selected={isSelected ? 'true' : undefined}
+                  className={
+                    isSelected
+                      ? 'eb-given-choice-selected inline-flex items-center rounded-md border px-2.5 py-1 text-sm font-semibold'
+                      : 'inline-flex items-center rounded-md border border-[var(--eb-paper-edge)] px-2.5 py-1 text-sm opacity-75'
+                  }
+                >
+                  {renderInlineEmphasis(opt.label)}
+                </span>
+              )
+            })}
+          </div>
+          {item.correction !== undefined ? (
+            <p data-choice-correction={item.itemId} className="eb-muted-ink text-pretty text-sm font-medium">
+              {renderInlineEmphasis(item.correction)}
+            </p>
+          ) : null}
+        </div>
+      )
     }
 
     if (isBinaryCompact) {

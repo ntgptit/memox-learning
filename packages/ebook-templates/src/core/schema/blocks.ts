@@ -621,16 +621,49 @@ export const exerciseFillSegmentSchema = z.discriminatedUnion('kind', [
     acceptedAnswers: z.array(z.string().trim().min(1)).min(1).optional(),
     open: z.boolean().optional(),
     sampleAnswer: z.string().trim().min(1).optional(),
+    hint: z.string().trim().min(1).optional(),
+    label: z.string().trim().min(1).optional(),
+    given: z.boolean().optional(),
   }),
   z.object({
     kind: z.literal('choice'),
     choiceId: scopedIdSchema.refine((id) => !id.includes(':'), 'choiceId cannot use ":"'),
     options: z.array(z.object({ optionId: scopedIdSchema, label: z.string().trim().min(1) })).min(2),
     correctOptionId: scopedIdSchema,
+    hint: z.string().trim().min(1).optional(),
+    label: z.string().trim().min(1).optional(),
+    given: z.boolean().optional(),
   }),
 ])
 
 export type ExerciseFillSegment = z.infer<typeof exerciseFillSegmentSchema>
+
+export const exerciseFillLineSchema = z.object({
+  lineId: scopedIdSchema,
+  speaker: z.string().trim().min(1).optional(),
+  segments: z.array(exerciseFillSegmentSchema).min(1),
+})
+
+export type ExerciseFillLine = z.infer<typeof exerciseFillLineSchema>
+
+export function exerciseFillItemSegments(item: {
+  segments?: readonly ExerciseFillSegment[]
+  lines?: ReadonlyArray<{ segments: readonly ExerciseFillSegment[] }>
+}): readonly ExerciseFillSegment[] {
+  if (item.lines !== undefined) return item.lines.flatMap((line) => line.segments)
+  return item.segments ?? []
+}
+
+export function isExerciseFillAllGivenItem(item: {
+  isContext?: boolean
+  segments?: readonly ExerciseFillSegment[]
+  lines?: ReadonlyArray<{ segments: readonly ExerciseFillSegment[] }>
+}): boolean {
+  if (item.isContext === true) return false
+  if (item.segments === undefined && item.lines === undefined) return false
+  const answerSegs = exerciseFillItemSegments(item).filter((seg) => seg.kind !== 'text')
+  return answerSegs.length > 0 && answerSegs.every((seg) => seg.given === true)
+}
 
 export function exerciseFillSegmentAnswerId(segment: ExerciseFillSegment): string | null {
   if (segment.kind === 'blank') return segment.blankId
@@ -733,28 +766,31 @@ interface ExerciseFillContextCandidate {
   itemId: string
   acceptedAnswers?: readonly string[]
   segments?: readonly ExerciseFillSegment[]
+  lines?: ReadonlyArray<{ segments: readonly ExerciseFillSegment[] }>
 }
 
 function refineExerciseFillContextItem(item: ExerciseFillContextCandidate, ctx: z.RefinementCtx): void {
-  if (item.segments === undefined) {
+  if (item.segments === undefined && item.lines === undefined) {
     ctx.addIssue({
       code: 'custom',
       path: ['segments'],
       message: `Context exercise-fill item "${item.itemId}" requires text-only segments`,
     })
   } else {
-    if (item.segments.some((segment) => segment.kind !== 'text')) {
+    const segs = exerciseFillItemSegments(item)
+    const targetPath = item.lines !== undefined ? ['lines'] : ['segments']
+    if (segs.some((segment) => segment.kind !== 'text')) {
       ctx.addIssue({
         code: 'custom',
-        path: ['segments'],
+        path: targetPath,
         message: `Context exercise-fill item "${item.itemId}" must not contain blank or choice segments`,
       })
     }
-    const hasText = item.segments.some((segment) => segment.kind === 'text' && segment.text.trim().length > 0)
+    const hasText = segs.some((segment) => segment.kind === 'text' && segment.text.trim().length > 0)
     if (!hasText) {
       ctx.addIssue({
         code: 'custom',
-        path: ['segments'],
+        path: targetPath,
         message: `Context exercise-fill item "${item.itemId}" requires at least one non-empty text segment`,
       })
     }
@@ -781,6 +817,9 @@ function refineFillBlankSegment(
   path: Array<string | number>,
   ctx: z.RefinementCtx,
 ): void {
+  if (segment.given === true && segment.open === true) {
+    ctx.addIssue({ code: 'custom', path: [...path, 'given'], message: 'a given blank cannot be open' })
+  }
   if (segment.open === true) {
     if (segment.acceptedAnswers !== undefined) {
       ctx.addIssue({ code: 'custom', path: [...path, 'acceptedAnswers'], message: 'an open blank is not graded, so it has no acceptedAnswers' })
@@ -799,11 +838,13 @@ export const exerciseFillItemSchema = z
   .object({
     itemId: scopedIdSchema,
     isContext: z.boolean().optional(),
+    sourceLabel: z.string().trim().min(1).max(8).optional(),
     prompt: z.string().trim().min(1).optional(),
     promptBefore: z.string().optional(),
     promptAfter: z.string().optional(),
     acceptedAnswers: z.array(z.string().trim().min(1)).min(1).optional(),
     segments: z.array(exerciseFillSegmentSchema).min(1).optional(),
+    lines: z.array(exerciseFillLineSchema).min(1).optional(),
     speaker: z.string().trim().min(1).optional(),
     caseSensitive: z.boolean().optional(),
     ignorePunctuation: z.boolean().optional(),
@@ -817,19 +858,29 @@ export const exerciseFillItemSchema = z
     if (item.alt !== undefined && item.assetId === undefined) {
       ctx.addIssue({ code: 'custom', path: ['alt'], message: 'alt describes the item picture, so it needs assetId' })
     }
+    if (item.lines !== undefined && item.segments !== undefined) {
+      ctx.addIssue({ code: 'custom', path: ['lines'], message: 'an exercise-fill item cannot define both lines and segments' })
+      return
+    }
     if (item.isContext === true) {
       refineExerciseFillContextItem(item, ctx)
       return
     }
-    if (item.segments !== undefined) {
-      const answerIds = item.segments.flatMap((segment) => {
+    if (item.segments !== undefined || item.lines !== undefined) {
+      const segEntries: Array<{ segment: ExerciseFillSegment; path: Array<string | number> }> =
+        item.lines !== undefined
+          ? item.lines.flatMap((line, lineIdx) =>
+              line.segments.map((segment, segIdx) => ({ segment, path: ['lines', lineIdx, 'segments', segIdx] })),
+            )
+          : (item.segments ?? []).map((segment, segIdx) => ({ segment, path: ['segments', segIdx] }))
+      const answerIds = segEntries.flatMap(({ segment }) => {
         const id = exerciseFillSegmentAnswerId(segment)
         return id === null ? [] : [id]
       })
       if (answerIds.length === 0) {
         ctx.addIssue({
           code: 'custom',
-          path: ['segments'],
+          path: [item.lines !== undefined ? 'lines' : 'segments'],
           message: 'segments must include at least one blank or choice segment',
         })
       }
@@ -838,27 +889,27 @@ export const exerciseFillItemSchema = z
         if (seenAnswerIds.has(answerId)) {
           ctx.addIssue({
             code: 'custom',
-            path: ['segments'],
+            path: [item.lines !== undefined ? 'lines' : 'segments'],
             message: `Duplicate blankId or choiceId "${answerId}" within item "${item.itemId}"`,
           })
         }
         seenAnswerIds.add(answerId)
       }
-      item.segments.forEach((segment, segIdx) => {
-        if (segment.kind === 'blank') refineFillBlankSegment(segment, ['segments', segIdx], ctx)
-        if (segment.kind !== 'choice') return
+      for (const { segment, path } of segEntries) {
+        if (segment.kind === 'blank') refineFillBlankSegment(segment, path, ctx)
+        if (segment.kind !== 'choice') continue
         const optionIds = segment.options.map((opt) => opt.optionId)
         if (new Set(optionIds).size !== optionIds.length) {
-          ctx.addIssue({ code: 'custom', path: ['segments', segIdx, 'options'], message: 'choice segment options must have unique optionIds' })
+          ctx.addIssue({ code: 'custom', path: [...path, 'options'], message: 'choice segment options must have unique optionIds' })
         }
         if (!optionIds.includes(segment.correctOptionId)) {
           ctx.addIssue({
             code: 'custom',
-            path: ['segments', segIdx, 'correctOptionId'],
+            path: [...path, 'correctOptionId'],
             message: `correctOptionId "${segment.correctOptionId}" does not exist in the choice segment options`,
           })
         }
-      })
+      }
       return
     }
 
@@ -878,12 +929,22 @@ export const exerciseFillItemSchema = z
     }
   })
 
+function hasNonGivenFillTarget(items: ReadonlyArray<z.infer<typeof exerciseFillItemSchema>>): boolean {
+  for (const item of items) {
+    if (item.isContext === true) continue
+    if (item.segments === undefined && item.lines === undefined) return true
+    if (exerciseFillItemSegments(item).some((seg) => seg.kind !== 'text' && seg.given !== true)) return true
+  }
+  return false
+}
+
 export const exerciseFillBlockSchema = exerciseBaseSchema.extend({
   kind: z.literal('exercise-fill'),
   payload: z.object({
     prompt: z.string().trim().min(1).optional(),
     audioCue: ebookAudioCueSchema.optional(),
     layout: z.enum(['sentences', 'dialogue']).optional(),
+    surface: z.string().trim().min(1).optional(),
     mediaSize: z.literal('large').optional(),
     wordBank: z.array(z.string().trim().min(1)).optional(),
     items: z.array(exerciseFillItemSchema).min(1).optional(),
@@ -893,6 +954,10 @@ export const exerciseFillBlockSchema = exerciseBaseSchema.extend({
   refineExerciseItemGroups(block, ctx)
   if (block.payload.groups !== undefined && block.payload.layout === 'dialogue') {
     ctx.addIssue({ code: 'custom', path: ['payload', 'groups'], message: 'groups cannot be used with the dialogue layout' })
+  }
+  const items = exerciseBlockItems(block.payload)
+  if (items.length > 0 && !hasNonGivenFillTarget(items)) {
+    ctx.addIssue({ code: 'custom', path: ['payload'], message: 'exercise-fill block must have at least one non-given item to answer' })
   }
 })
 
@@ -918,6 +983,7 @@ export const exerciseChoiceItemSchema = z
     lines: z.array(exerciseChoiceLineSchema).min(1).optional(),
     multiple: z.boolean().optional(),
     ungraded: z.boolean().optional(),
+    given: z.boolean().optional(),
     choiceLayout: z.enum(['stack', 'row']).optional(),
     options: z.array(exerciseChoiceOptionSchema).min(2),
     correctOptionIds: z.array(scopedIdSchema).min(1).optional(),
@@ -946,6 +1012,9 @@ export const exerciseChoiceItemSchema = z
         ctx.addIssue({ code: 'custom', path: ['options', optIdx, 'assetIds'], message: 'assetIds must not repeat an asset' })
       }
     })
+    if (item.given === true && item.ungraded === true) {
+      ctx.addIssue({ code: 'custom', path: ['given'], message: 'a given choice item cannot be ungraded' })
+    }
     if (item.ungraded === true) {
       if (item.correctOptionIds !== undefined) {
         ctx.addIssue({ code: 'custom', path: ['correctOptionIds'], message: 'an ungraded item has no correctOptionIds' })
@@ -983,7 +1052,13 @@ export const exerciseChoiceBlockSchema = exerciseBaseSchema.extend({
     items: z.array(exerciseChoiceItemSchema).min(1).optional(),
     groups: z.array(exerciseItemGroupSchema(exerciseChoiceItemSchema)).optional(),
   }),
-}).superRefine(refineExerciseItemGroups)
+}).superRefine((block, ctx) => {
+  refineExerciseItemGroups(block, ctx)
+  const items = exerciseBlockItems(block.payload)
+  if (items.length > 0 && items.every((item) => item.given === true)) {
+    ctx.addIssue({ code: 'custom', path: ['payload'], message: 'exercise-choice block must have at least one non-given item to answer' })
+  }
+})
 
 export const exerciseMatchBlockSchema = exerciseBaseSchema.extend({
   kind: z.literal('exercise-match'),
@@ -1000,6 +1075,7 @@ export const exerciseMatchBlockSchema = exerciseBaseSchema.extend({
               sourceLabel: z.string().trim().min(1).max(8).optional(),
               label: z.string().trim().min(1),
               labelHidden: z.boolean().optional(),
+              given: z.boolean().optional(),
               assetId: mediaAssetIdSchema.optional(),
               alt: z.string().trim().min(1).optional(),
               flagCode: flagCodeSchema.optional(),
@@ -1057,6 +1133,15 @@ export const exerciseMatchBlockSchema = exerciseBaseSchema.extend({
     .superRefine((payload, ctx) => {
       const leftSet = new Set(payload.leftItems.map((item) => item.itemId))
       const rightSet = new Set(payload.rightOptions.map((opt) => opt.optionId))
+      const pairedLeftIds = new Set(payload.pairs.map((pair) => pair.itemId))
+      if (payload.leftItems.every((item) => item.given === true)) {
+        ctx.addIssue({ code: 'custom', path: ['leftItems'], message: 'exercise-match block must have at least one non-given item to answer' })
+      }
+      payload.leftItems.forEach((item, idx) => {
+        if (item.given === true && !pairedLeftIds.has(item.itemId)) {
+          ctx.addIssue({ code: 'custom', path: ['leftItems', idx, 'given'], message: `given leftItem "${item.itemId}" must have a matching pair` })
+        }
+      })
       for (const pair of payload.pairs) {
         if (!leftSet.has(pair.itemId)) {
           ctx.addIssue({ code: 'custom', path: ['pairs'], message: `pair itemId "${pair.itemId}" not found in leftItems` })
@@ -1558,8 +1643,8 @@ export function exerciseSetPartAnswerIds(part: ExerciseSetPart): string[] {
     case 'exercise-fill':
       return part.payload.items.flatMap((item) => {
         if (isExerciseFillContextItem(item)) return []
-        if (item.segments === undefined) return [item.itemId]
-        return item.segments.flatMap((segment) => {
+        if (item.segments === undefined && item.lines === undefined) return [item.itemId]
+        return exerciseFillItemSegments(item).flatMap((segment) => {
           const id = exerciseFillSegmentAnswerId(segment)
           return id === null ? [] : [id]
         })
@@ -1569,6 +1654,30 @@ export function exerciseSetPartAnswerIds(part: ExerciseSetPart): string[] {
     case 'exercise-table':
       return exerciseTableAnswerCells(part.payload.rows).map((cell) => cell.itemId)
     case 'exercise-choice':
+    case 'exercise-order':
+    case 'exercise-write':
+      return part.payload.items.map((item) => item.itemId)
+  }
+}
+
+export function exerciseSetPartAnswerableIds(part: ExerciseSetPart): string[] {
+  switch (part.kind) {
+    case 'exercise-fill':
+      return part.payload.items.flatMap((item) => {
+        if (isExerciseFillContextItem(item)) return []
+        if (item.segments === undefined && item.lines === undefined) return [item.itemId]
+        return exerciseFillItemSegments(item).flatMap((segment) => {
+          if (segment.kind !== 'text' && segment.given === true) return []
+          const id = exerciseFillSegmentAnswerId(segment)
+          return id === null ? [] : [id]
+        })
+      })
+    case 'exercise-choice':
+      return part.payload.items.filter((item) => item.given !== true).map((item) => item.itemId)
+    case 'exercise-match':
+      return part.payload.leftItems.filter((item) => item.given !== true).map((item) => item.itemId)
+    case 'exercise-table':
+      return exerciseTableAnswerCells(part.payload.rows).map((cell) => cell.itemId)
     case 'exercise-order':
     case 'exercise-write':
       return part.payload.items.map((item) => item.itemId)
@@ -1610,6 +1719,15 @@ function refineExerciseSet(
     })
     for (const answerId of exerciseSetPartAnswerIds(part)) {
       if (answerId.includes(':')) ctx.addIssue({ code: 'custom', path: partPath, message: `answer id "${answerId}" of an exercise-set cannot use ":"` })
+    }
+    if (part.kind === 'exercise-fill' && !hasNonGivenFillTarget(part.payload.items)) {
+      ctx.addIssue({ code: 'custom', path: partPath, message: 'exercise-fill part must have at least one non-given item to answer' })
+    }
+    if (part.kind === 'exercise-choice' && part.payload.items.every((item) => item.given === true)) {
+      ctx.addIssue({ code: 'custom', path: partPath, message: 'exercise-choice part must have at least one non-given item to answer' })
+    }
+    if (part.kind === 'exercise-match' && part.payload.leftItems.every((item) => item.given === true)) {
+      ctx.addIssue({ code: 'custom', path: partPath, message: 'exercise-match part must have at least one non-given item to answer' })
     }
     if (part.kind === 'exercise-write') {
       part.payload.items.forEach((item, itemIdx) => {

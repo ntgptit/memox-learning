@@ -26,16 +26,30 @@ export function ExerciseMatchView({ block, session }: { block: MatchBlock; sessi
     options: typeof rightOptions,
     number: number | string | null,
   ): ReactNode => {
+    const isGiven = left.given === true
     const hasVisualOptions = options.some((opt) => Boolean(opt.assetId || opt.flagCode))
     const labelColumn = hasVisualOptions ? 'sm:max-w-1/2 sm:shrink-0' : 'sm:w-1/3 sm:shrink-0'
     const answer = answersByItem[left.itemId]
     const selectedOpt = answer?.kind === 'match' ? answer.optionId : null
-    const st = statusOf(left.itemId)
-    const isLocked = lockedOf(left.itemId)
+    const givenPairedOptionIds = isGiven
+      ? new Set(block.payload.pairs.filter((pair) => pair.itemId === left.itemId).map((pair) => pair.optionId))
+      : null
+    const st = isGiven ? undefined : statusOf(left.itemId)
+    const isLocked = isGiven || lockedOf(left.itemId)
     const leftMedia = renderItemMedia(host, left, left.label, block.payload.mediaSize)
-    const resolvedNumber = number === null ? (left.sourceLabel !== undefined ? sourceItemNumber(left, '') : null) : sourceItemNumber(left, number)
+    const resolvedNumber =
+      number === null
+        ? left.sourceLabel !== undefined
+          ? sourceItemNumber(left, '')
+          : null
+        : sourceItemNumber(left, number)
     const leftContent = (
       <>
+        {isGiven ? (
+          <span data-given-badge="" className="eb-given-badge inline-flex items-center rounded px-1.5 py-0.5 text-xs font-semibold">
+            {host.t('ebook.exercise.givenLabel')}
+          </span>
+        ) : null}
         {leftMedia}
         <span className={left.labelHidden ? 'sr-only' : 'text-pretty text-sm font-medium'}>{renderInlineEmphasis(left.label)}</span>
         {left.audioCue ? <AudioTrigger cue={left.audioCue} /> : null}
@@ -46,6 +60,7 @@ export function ExerciseMatchView({ block, session }: { block: MatchBlock; sessi
       <div
         key={left.itemId}
         data-match-row=""
+        data-given={isGiven ? 'true' : undefined}
         className="flex flex-col gap-2 border-b border-[var(--eb-paper-edge)]/60 pb-3 last:border-b-0 sm:flex-row sm:items-center sm:justify-between"
       >
         {resolvedNumber === null ? (
@@ -55,7 +70,28 @@ export function ExerciseMatchView({ block, session }: { block: MatchBlock; sessi
             {leftContent}
           </NumberedRow>
         )}
-        {hasVisualOptions ? (
+        {isGiven ? (
+          <div className="flex flex-wrap items-center gap-2 sm:min-w-0 sm:flex-1">
+            {options.map((opt, optIdx) => {
+              const isSelected = givenPairedOptionIds?.has(opt.optionId) ?? false
+              const display = hasVisualOptions ? splitOptionBadge(opt.label, optIdx).badge : renderInlineEmphasis(opt.label)
+              return (
+                <span
+                  key={opt.optionId}
+                  data-given-option={opt.optionId}
+                  data-given-selected={isSelected ? 'true' : undefined}
+                  className={
+                    isSelected
+                      ? 'eb-given-choice-selected inline-flex items-center rounded-md border px-2.5 py-1 text-sm font-semibold'
+                      : 'inline-flex items-center rounded-md border border-[var(--eb-paper-edge)] px-2.5 py-1 text-sm opacity-75'
+                  }
+                >
+                  {display}
+                </span>
+              )
+            })}
+          </div>
+        ) : hasVisualOptions ? (
           <div className="grid grid-cols-3 gap-3 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
             {options.map((opt, optIdx) => {
               const { badge, caption } = splitOptionBadge(opt.label, optIdx)
@@ -128,12 +164,22 @@ export function ExerciseMatchView({ block, session }: { block: MatchBlock; sessi
   }
 
   const hasVisualOptions = rightOptions.some((opt) => Boolean(opt.assetId || opt.flagCode))
+  const matchNumbers: Array<number | null> = []
+  let nextMatchNumber = 0
+  for (const left of block.payload.leftItems) {
+    if (left.given === true) {
+      matchNumbers.push(null)
+    } else {
+      nextMatchNumber += 1
+      matchNumbers.push(nextMatchNumber)
+    }
+  }
   return (
     <div data-media-size={block.payload.mediaSize} className="flex flex-col gap-4">
       {hasVisualOptions ? <BookVisualLegend options={rightOptions} resolveMediaUrl={host.resolveMediaUrl} /> : null}
       <div data-match-rows="" className={hasVisualOptions ? BOOK_VISUAL_LEGEND_FRAME : undefined}>
         <capabilities.MatchConnector>
-          {block.payload.leftItems.map((left, idx) => renderMatchRow(left, rightOptions, idx + 1))}
+          {block.payload.leftItems.map((left, idx) => renderMatchRow(left, rightOptions, matchNumbers[idx] ?? null))}
         </capabilities.MatchConnector>
       </div>
     </div>

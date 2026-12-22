@@ -28,6 +28,7 @@ export const EBOOK_HOST_MESSAGE_MAP: Readonly<Record<string, MessageId>> = {
   'ebook.exercise.resetCancelAction': 'ebooks.exercise.resetCancelAction',
   'ebook.exercise.outdated': 'ebooks.exercise.outdated',
   'ebook.exercise.score': 'ebooks.exercise.score',
+  'ebook.exercise.givenLabel': 'ebooks.exercise.givenLabel',
   'ebook.exercise.unavailableMedia': 'ebooks.exercise.unavailableMedia',
   'ebook.grade.correct': 'ebooks.grade.correct',
   'ebook.grade.incorrect': 'ebooks.grade.incorrect',

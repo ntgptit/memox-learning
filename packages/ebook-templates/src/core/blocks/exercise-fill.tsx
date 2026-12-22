@@ -1,12 +1,20 @@
 import type { ReactNode } from 'react'
 
 import { BookBlankInput, BookGradeBadge, BookItemHint, renderInlineEmphasis } from '../primitives/index.ts'
-import { exerciseBlockGroups, exerciseBlockItems, isExerciseFillContextItem, type EbookExerciseBlock } from '../schema/index.ts'
+import {
+  exerciseBlockGroups,
+  exerciseBlockItems,
+  exerciseFillItemSegments,
+  isExerciseFillAllGivenItem,
+  isExerciseFillContextItem,
+  type EbookExerciseBlock,
+} from '../schema/index.ts'
 import { AudioTrigger } from './audio-trigger.tsx'
 import { ExerciseFillDialogue } from './exercise-fill-dialogue.tsx'
-import { OpenBlankSamples, renderContextSegments, renderFillSegments } from './exercise-fill-segments.tsx'
+import { OpenBlankSamples, renderContextSegments, renderFillLines, renderFillSegments } from './exercise-fill-segments.tsx'
 import { computeItemLabels, computeItemNumbers, ExerciseItemGroups } from './exercise-groups.tsx'
 import { BilingualPrompt, extractLeadingPunctuation, renderItemMedia, type ExerciseSession } from './exercise-session.tsx'
+import { sourceItemNumber } from './page-materials.tsx'
 
 type FillBlock = Extract<EbookExerciseBlock, { kind: 'exercise-fill' }>
 
@@ -79,24 +87,62 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
               </div>
             ) : null}
             {hintHead}
-            <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1.5">
-              {media}
-              {item.speaker ? <strong className="eb-accent-ink shrink-0 text-base font-bold">{renderInlineEmphasis(item.speaker)}:</strong> : null}
-              {item.audioCue ? <AudioTrigger cue={item.audioCue} /> : null}
-              {renderContextSegments(item.segments ?? [])}
-            </div>
+            {item.lines !== undefined ? (
+              <div className="flex flex-wrap items-start gap-2">
+                {media}
+                {item.audioCue ? <AudioTrigger cue={item.audioCue} /> : null}
+                {renderFillLines({
+                  lines: item.lines,
+                  isContext: true,
+                  blockPrompt,
+                  itemNumber: '',
+                  answersByItem,
+                  statusOf,
+                  refOf,
+                  host: answerHost,
+                  lockedOf,
+                })}
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1.5">
+                {media}
+                {item.speaker ? <strong className="eb-accent-ink shrink-0 text-base font-bold">{renderInlineEmphasis(item.speaker)}:</strong> : null}
+                {item.audioCue ? <AudioTrigger cue={item.audioCue} /> : null}
+                {renderContextSegments(item.segments ?? [])}
+              </div>
+            )}
           </div>
         </div>
       )
     }
 
-    const num = itemNumber ?? idx + 1
-    if (item.segments !== undefined) {
+    const allGiven = isExerciseFillAllGivenItem(item)
+    const allSegs = exerciseFillItemSegments(item)
+    const hasSegmentLabel = allSegs.some((seg) => seg.kind !== 'text' && seg.label !== undefined)
+    const resolvedNum =
+      item.sourceLabel !== undefined
+        ? sourceItemNumber(item, '')
+        : itemNumber ?? null
+    const hideNumber = hasSegmentLabel || (allGiven && item.sourceLabel === undefined)
+    const numLabel = item.sourceLabel ?? fillItemLabels[idx] ?? (resolvedNum !== null ? String(resolvedNum) : String(idx + 1))
+
+    if (item.segments !== undefined || item.lines !== undefined) {
       return (
-        <div key={item.itemId} data-numbered-row="" className="flex items-baseline gap-2 text-base leading-relaxed">
-          <span className="shrink-0">
-            <coreKit.ItemNumber value={num} />
-          </span>
+        <div
+          key={item.itemId}
+          data-numbered-row={!hideNumber ? '' : undefined}
+          data-given-item={allGiven ? 'true' : undefined}
+          className="flex items-baseline gap-2 text-base leading-relaxed"
+        >
+          {!hideNumber && resolvedNum !== null ? (
+            <span className="shrink-0">
+              <coreKit.ItemNumber value={resolvedNum} />
+            </span>
+          ) : allGiven ? (
+            <span className="eb-given-badge shrink-0 rounded-full border px-2 py-0.5 text-xs font-semibold">
+              {host.t('ebook.exercise.givenLabel')}
+            </span>
+          ) : null}
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             {hasPrompt ? (
               <div data-fill-item-prompt={item.itemId}>
@@ -104,27 +150,48 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
               </div>
             ) : null}
             {hintHead}
-            <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-2">
-              {media}
-              {item.speaker ? <strong className="eb-accent-ink shrink-0 text-base font-bold">{renderInlineEmphasis(item.speaker)}:</strong> : null}
-              {item.audioCue ? <AudioTrigger cue={item.audioCue} /> : null}
-              {renderFillSegments({
-                segments: item.segments,
-                blockPrompt,
-                itemNumber: fillItemLabels[idx] ?? String(num),
-                answersByItem,
-                statusOf,
-                refOf,
-                host: answerHost,
-                lockedOf,
-                describedBy,
-              })}
-            </div>
-            <OpenBlankSamples segments={item.segments} isRevealed={isRevealed} host={host} />
+            {item.lines !== undefined ? (
+              <div className="flex min-w-0 flex-wrap items-start gap-2">
+                {media}
+                {item.audioCue ? <AudioTrigger cue={item.audioCue} /> : null}
+                {renderFillLines({
+                  lines: item.lines,
+                  isContext: false,
+                  blockPrompt,
+                  itemNumber: numLabel,
+                  answersByItem,
+                  statusOf,
+                  refOf,
+                  host: answerHost,
+                  lockedOf,
+                  describedBy,
+                })}
+              </div>
+            ) : (
+              <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-2">
+                {media}
+                {item.speaker ? <strong className="eb-accent-ink shrink-0 text-base font-bold">{renderInlineEmphasis(item.speaker)}:</strong> : null}
+                {item.audioCue ? <AudioTrigger cue={item.audioCue} /> : null}
+                {renderFillSegments({
+                  segments: item.segments ?? [],
+                  blockPrompt,
+                  itemNumber: numLabel,
+                  answersByItem,
+                  statusOf,
+                  refOf,
+                  host: answerHost,
+                  lockedOf,
+                  describedBy,
+                })}
+              </div>
+            )}
+            <OpenBlankSamples segments={allSegs} isRevealed={isRevealed} host={host} />
           </div>
         </div>
       )
     }
+
+    const num = resolvedNum ?? idx + 1
 
     const answer = answersByItem[item.itemId]
     const val = answer?.kind === 'text' ? answer.value : ''
@@ -247,8 +314,18 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
     )
   })
 
+  const surface = block.payload.surface
   return (
-    <div data-fill-layout={block.payload.layout ?? 'sentences'} data-media-size={block.payload.mediaSize} className="flex flex-col gap-3">
+    <div
+      data-fill-layout={block.payload.layout ?? 'sentences'}
+      data-fill-surface={surface}
+      data-media-size={block.payload.mediaSize}
+      className={
+        surface
+          ? 'eb-fill-surface flex flex-col gap-3 rounded-xl border border-[var(--eb-paper-edge)] bg-[var(--eb-paper)] p-4'
+          : 'flex flex-col gap-3'
+      }
+    >
       {block.payload.wordBank && block.payload.wordBank.length > 0 ? <capabilities.WordBank words={block.payload.wordBank} /> : null}
       {groups === undefined ? sentenceRows : <ExerciseItemGroups blockId={block.blockId} groups={groups} itemIds={items.map((item) => item.itemId)} rows={sentenceRows} />}
     </div>

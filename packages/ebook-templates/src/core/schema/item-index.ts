@@ -1,4 +1,12 @@
-import { exerciseBlockItemPaths, exerciseBlockItems, exerciseSetPartBlocks, formatEbookPath, type EbookBlock } from './blocks.ts'
+import {
+  exerciseBlockItemPaths,
+  exerciseBlockItems,
+  exerciseFillItemSegments,
+  exerciseSetPartBlocks,
+  formatEbookPath,
+  isExerciseFillAllGivenItem,
+  type EbookBlock,
+} from './blocks.ts'
 import type { EbookChapterDocument } from './document.ts'
 import { translationKey } from './ids.ts'
 
@@ -70,22 +78,34 @@ function numberedItemsOf(block: EbookBlock, basePath: string): NumberedItemText[
       const rows: NumberedItemText[] = []
       const itemPaths = exerciseBlockItemPaths(block.payload)
       exerciseBlockItems(block.payload).forEach((item, idx) => {
-        if (item.isContext === true) return
+        if (item.isContext === true || isExerciseFillAllGivenItem(item)) return
+        const segs = exerciseFillItemSegments(item)
+        if (segs.some((seg) => seg.kind !== 'text' && seg.label !== undefined)) return
         const itemPath = `${basePath}.${formatEbookPath(itemPaths[idx] ?? [])}`
-        const first = item.segments?.[0]
+        const first = item.lines !== undefined ? item.lines[0]?.segments[0] : item.segments?.[0]
+        const firstPath = item.lines !== undefined ? `${itemPath}.lines[0].segments[0].text` : `${itemPath}.segments[0].text`
         rows.push({
           itemId: item.itemId,
           path: itemPath,
           texts: [
             { path: `${itemPath}.prompt`, text: item.prompt },
             { path: `${itemPath}.promptBefore`, text: item.promptBefore },
-            { path: `${itemPath}.segments[0].text`, text: first?.kind === 'text' ? first.text : undefined },
+            { path: firstPath, text: first?.kind === 'text' ? first.text : undefined },
           ],
         })
       })
       return rows
     }
-    case 'exercise-choice':
+    case 'exercise-choice': {
+      const itemPaths = exerciseBlockItemPaths(block.payload)
+      const rows: NumberedItemText[] = []
+      exerciseBlockItems(block.payload).forEach((item, idx) => {
+        if (item.given === true) return
+        const itemPath = `${basePath}.${formatEbookPath(itemPaths[idx] ?? [])}`
+        rows.push({ itemId: item.itemId, path: itemPath, texts: [{ path: `${itemPath}.prompt`, text: item.prompt }] })
+      })
+      return rows
+    }
     case 'exercise-order':
     case 'exercise-write': {
       const itemPaths = exerciseBlockItemPaths(block.payload)
@@ -95,9 +115,10 @@ function numberedItemsOf(block: EbookBlock, basePath: string): NumberedItemText[
       })
     }
     case 'exercise-match':
-      return block.payload.leftItems.map((item, idx) => {
+      return block.payload.leftItems.flatMap((item, idx) => {
+        if (item.given === true) return []
         const itemPath = `${basePath}.payload.leftItems[${String(idx)}]`
-        return { itemId: item.itemId, path: itemPath, texts: [{ path: `${itemPath}.label`, text: item.label }] }
+        return [{ itemId: item.itemId, path: itemPath, texts: [{ path: `${itemPath}.label`, text: item.label }] }]
       })
     case 'speaking-drill':
       return (block.payload.cuePairs ?? []).map((pair, idx) => {

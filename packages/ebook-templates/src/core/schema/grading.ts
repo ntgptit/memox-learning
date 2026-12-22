@@ -3,6 +3,7 @@ import {
   EXERCISE_TABLE_CHECKED,
   exerciseBlockGroups,
   exerciseBlockItems,
+  exerciseFillItemSegments,
   exerciseFillSegmentAnswerId,
   exerciseSetPartBlocks,
   isExerciseFillContextItem,
@@ -223,9 +224,9 @@ export function gradeExerciseBlock(
           caseSensitive: item.caseSensitive ?? false,
           ignorePunctuation: item.ignorePunctuation ?? true,
         }
-        if (item.segments !== undefined) {
-          for (const segment of item.segments) {
-            if (segment.kind === 'text') continue
+        if (item.segments !== undefined || item.lines !== undefined) {
+          for (const segment of exerciseFillItemSegments(item)) {
+            if (segment.kind === 'text' || segment.given === true) continue
             if (segment.kind === 'choice') {
               const picked = answersByItemId[segment.choiceId]
               pushGraded(items, {
@@ -279,6 +280,7 @@ export function gradeExerciseBlock(
     case 'exercise-choice': {
       const groupAssets = groupAssetByItem(exerciseBlockGroups(block.payload))
       for (const item of exerciseBlockItems(block.payload)) {
+        if (item.given === true) continue
         const optionAssets = item.options.flatMap((opt) => [opt.assetId, ...(opt.assetIds ?? [])])
         const matMedia = materialMediaOf(item.materialBlockIds, options)
         const required = [item.assetId, groupAssets.get(item.itemId), ...optionAssets, ...matMedia.assets]
@@ -309,6 +311,7 @@ export function gradeExerciseBlock(
         pairsByItem.set(pair.itemId, set)
       }
       for (const left of block.payload.leftItems) {
+        if (left.given === true) continue
         const missingMedia = hasMissingCueOrAsset([block.payload.audioCue, left.audioCue], [left.assetId, ...rightAssets], options)
         const answer = answersByItemId[left.itemId]
         pushGraded(items, {
@@ -448,8 +451,9 @@ export function extractGradableItems(block: EbookExerciseBlock): EbookGradableIt
     case 'exercise-fill':
       for (const item of exerciseBlockItems(block.payload)) {
         if (isExerciseFillContextItem(item)) continue
-        if (item.segments !== undefined) {
-          for (const segment of item.segments) {
+        if (item.segments !== undefined || item.lines !== undefined) {
+          for (const segment of exerciseFillItemSegments(item)) {
+            if (segment.kind === 'text' || segment.given === true) continue
             if (segment.kind === 'blank' && segment.open === true) {
               push(
                 segment.blankId,
@@ -471,6 +475,7 @@ export function extractGradableItems(block: EbookExerciseBlock): EbookGradableIt
       break
     case 'exercise-choice':
       for (const item of exerciseBlockItems(block.payload)) {
+        if (item.given === true) continue
         if (item.ungraded === true || item.correctOptionIds === undefined) push(item.itemId, 'choice', false, null)
         else push(item.itemId, 'choice', true, { kind: 'choice', optionIds: [...item.correctOptionIds] })
       }
@@ -481,6 +486,7 @@ export function extractGradableItems(block: EbookExerciseBlock): EbookGradableIt
         if (!firstPair.has(pair.itemId)) firstPair.set(pair.itemId, pair.optionId)
       }
       for (const left of block.payload.leftItems) {
+        if (left.given === true) continue
         const optionId = firstPair.get(left.itemId)
         push(left.itemId, 'match', true, optionId === undefined ? null : { kind: 'match', optionId })
       }
@@ -532,8 +538,10 @@ export function exerciseRevealOnCheckIds(block: EbookExerciseBlock): Set<string>
   }
   if (block.kind !== 'exercise-fill') return ids
   for (const item of exerciseBlockItems(block.payload)) {
-    for (const segment of item.segments ?? []) {
-      if (segment.kind === 'blank' && segment.open === true && segment.sampleAnswer !== undefined) ids.add(segment.blankId)
+    for (const segment of exerciseFillItemSegments(item)) {
+      if (segment.kind === 'blank' && segment.given !== true && segment.open === true && segment.sampleAnswer !== undefined) {
+        ids.add(segment.blankId)
+      }
     }
   }
   return ids

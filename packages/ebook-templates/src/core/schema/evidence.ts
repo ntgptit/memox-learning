@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 import {
   exerciseBlockItems,
+  exerciseFillItemSegments,
   exerciseSetPartBlocks,
   tableRowGroupSpans,
   tableRowSubGroupSpans,
@@ -181,7 +182,7 @@ function collectAnchorsFromBlock(
       for (const item of exerciseBlockItems(block.payload)) {
         addInlineAnchorsFromText(item.promptBefore, anchors, duplicateInlineIds, duplicateAnchors)
         addInlineAnchorsFromText(item.promptAfter, anchors, duplicateInlineIds, duplicateAnchors)
-        for (const seg of item.segments ?? []) {
+        for (const seg of exerciseFillItemSegments(item)) {
           if (seg.kind === 'text') addInlineAnchorsFromText(seg.text, anchors, duplicateInlineIds, duplicateAnchors)
         }
       }

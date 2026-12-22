@@ -6,6 +6,7 @@ import {
   exerciseBlockGroups,
   exerciseBlockItemPaths,
   exerciseBlockItems,
+  exerciseFillItemSegments,
   exerciseSetPartBlocks,
   isExerciseBlock,
   type EbookBlock,
@@ -115,16 +116,21 @@ function collectBlockIds(
           const itemPath = [...basePath, ...(itemPaths[idx] ?? [])]
           emit('item', item.itemId, [...itemPath, 'itemId'])
           if (item.audioCue) emit('cue', item.audioCue.cueId, [...itemPath, 'audioCue', 'cueId'])
-          item.segments?.forEach((segment, segIdx) => {
+          const emitFillSegment = (segment: ReturnType<typeof exerciseFillItemSegments>[number], segPath: (string | number)[]) => {
             if (segment.kind === 'blank') {
-              emit('item', segment.blankId, [...itemPath, 'segments', segIdx, 'blankId'])
+              emit('item', segment.blankId, [...segPath, 'blankId'])
             }
             if (segment.kind === 'choice') {
-              emit('item', segment.choiceId, [...itemPath, 'segments', segIdx, 'choiceId'])
+              emit('item', segment.choiceId, [...segPath, 'choiceId'])
               segment.options.forEach((opt, optIdx) => {
-                emit('option', opt.optionId, [...itemPath, 'segments', segIdx, 'options', optIdx, 'optionId'])
+                emit('option', opt.optionId, [...segPath, 'options', optIdx, 'optionId'])
               })
             }
+          }
+          item.segments?.forEach((segment, segIdx) => emitFillSegment(segment, [...itemPath, 'segments', segIdx]))
+          item.lines?.forEach((line, lineIdx) => {
+            emit('line', line.lineId, [...itemPath, 'lines', lineIdx, 'lineId'])
+            line.segments.forEach((segment, segIdx) => emitFillSegment(segment, [...itemPath, 'lines', lineIdx, 'segments', segIdx]))
           })
         })
       }
@@ -386,19 +392,22 @@ function refineEvidenceLinks(
 function blockHasCheckableExercise(block: EbookBlock): boolean {
   switch (block.kind) {
     case 'exercise-choice':
-      return exerciseBlockItems(block.payload).some((item) => item.ungraded !== true)
+      return exerciseBlockItems(block.payload).some((item) => item.ungraded !== true && item.given !== true)
     case 'exercise-fill':
       return exerciseBlockItems(block.payload).some((item) => {
         if (item.isContext === true) return false
-        if (item.segments !== undefined) {
-          return item.segments.some(
-            (seg) => (seg.kind === 'blank' && !(seg.open === true && seg.sampleAnswer === undefined)) || seg.kind === 'choice',
+        if (item.segments !== undefined || item.lines !== undefined) {
+          return exerciseFillItemSegments(item).some(
+            (seg) =>
+              seg.kind !== 'text' &&
+              seg.given !== true &&
+              ((seg.kind === 'blank' && !(seg.open === true && seg.sampleAnswer === undefined)) || seg.kind === 'choice'),
           )
         }
         return true
       })
     case 'exercise-match':
-      return block.payload.leftItems.length > 0
+      return block.payload.leftItems.some((item) => item.given !== true)
     case 'exercise-order':
       return block.payload.items.length > 0
     case 'exercise-write':

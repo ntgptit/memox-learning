@@ -701,6 +701,23 @@
   color: var(--eb-paper);
 }
 
+[data-ebook-root] .eb-given-answer {
+  color: var(--eb-ink-accent);
+  border-color: var(--eb-accent);
+}
+
+[data-ebook-root] .eb-given-choice-selected {
+  background-color: var(--eb-accent-soft);
+  border-color: var(--eb-accent);
+  color: var(--eb-ink-accent);
+}
+
+[data-ebook-root] .eb-given-badge {
+  background-color: var(--eb-surface-soft);
+  border: 1px solid var(--eb-paper-edge);
+  color: var(--eb-ink-muted);
+}
+
 @media (min-width: 640px) {
   [data-ebook-root] [data-region-aside] > [data-block] + [data-block] .tr-haeseol[data-aside-continuation="true"] {
     margin-top: calc(var(--spacing) * -4);

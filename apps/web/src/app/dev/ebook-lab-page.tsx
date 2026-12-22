@@ -48,6 +48,7 @@ const LAB_MESSAGES: Readonly<Record<string, string>> = {
   'ebook.custom.fallbackTitle': 'Chế độ đọc dự phòng',
   'ebook.exercise.check': 'Kiểm tra',
   'ebook.exercise.reset': 'Làm lại',
+  'ebook.exercise.givenLabel': 'Câu mẫu',
   'ebook.exercise.outdated': 'Bài tập đã cập nhật phiên bản mới',
   'ebook.grade.correct': 'Đúng',
   'ebook.grade.incorrect': 'Chưa đúng',
