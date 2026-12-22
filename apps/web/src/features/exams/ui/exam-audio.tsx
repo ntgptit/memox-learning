@@ -8,6 +8,7 @@ import { formatClock } from '../domain/exam-clock'
 import { canPlayAudio } from '../domain/strict-mock'
 
 import { ExamAudioTrack, ExamAudioTrailing, ExamAudioTransport } from './exam-audio-controls'
+import { isInterruptedPlay, useAudioHold } from './use-audio-hold'
 import { useAudioPlayCount } from './use-audio-play-count'
 
 export type AudioStatus = 'loading' | 'ready' | 'failed'
@@ -106,16 +107,14 @@ export function ExamAudio(props: ExamAudioProps) {
     if (audio.current !== null) audio.current.playbackRate = rate
   }, [rate, src])
 
-  useEffect(() => {
-    if (!paused) return
-    const element = audio.current
-    if (element === null) return
-    if (!element.paused) element.pause()
-    if (readyRef.current && element.currentTime > 0) onPositionChangeRef.current?.(element.currentTime, true)
-  }, [paused])
+  const { mayStart } = useAudioHold({ audio, readyRef, onPositionChangeRef, paused })
 
   const allowedToPlay = runActive || canPlayAudio(playCount, playLimit)
   const canStartNewPlay = canPlayAudio(playCount, playLimit)
+
+  const failUnlessInterrupted = (error: unknown) => {
+    if (!isInterruptedPlay(error)) setStatus('failed')
+  }
 
   const consumePlay = (force = false) => {
     if (playLimit === null || (!force && runActive)) return
@@ -153,7 +152,7 @@ export function ExamAudio(props: ExamAudioProps) {
       () => {
         if (alreadyPlaying) consumePlay(true)
       },
-      () => setStatus('failed'),
+      failUnlessInterrupted,
     )
   }
 
@@ -170,7 +169,7 @@ export function ExamAudio(props: ExamAudioProps) {
     if (element === null) return
     if (element.paused) {
       if (!allowedToPlay) return
-      void element.play().catch(() => setStatus('failed'))
+      void element.play().catch(failUnlessInterrupted)
     } else {
       element.pause()
     }
@@ -252,6 +251,10 @@ export function ExamAudio(props: ExamAudioProps) {
             if (readyRef.current) onPositionChangeRef.current?.(now, false)
           }}
           onPlay={(event) => {
+            if (!mayStart()) {
+              event.currentTarget.pause()
+              return
+            }
             if (!readyRef.current && event.currentTarget.readyState >= 1) applyLoadedMetadata(event.currentTarget)
             setPlaying(true)
             consumePlay()

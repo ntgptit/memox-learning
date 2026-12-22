@@ -1,0 +1,40 @@
+id: 2026-12-22-pointer-test-relied-on-chromium-bug
+analysis_version: 2
+title: Test pointerMatches đỏ vì Chromium mới không còn làm mất pointer coarse sau khi chụp fullPage
+status: FIXED
+kind: technical
+found_by: gate
+severity: minor
+area: [scripts]
+class: compat
+pattern: environment-assumption
+symptom: |
+  pnpm gate đỏ ở scripts/browser-check.test.mjs, test pointerMatches: mong false nhưng nhận true. Đỏ cả trên main.
+detection: |
+  pnpm gate trước khi merge PR #4; chạy riêng file test trên origin/main cũng đỏ. Đo bằng Playwright 1.63.0, Chromium 159.0.8154.112: matchMedia('(pointer: coarse)') vẫn true ngay sau và 500 ms sau page.screenshot({ fullPage: true }).
+direct_cause: |
+  Test tạo trạng thái "trang điện thoại mất pointer coarse" bằng cách chụp fullPage, dựa vào một lỗi của Chromium; Chromium 159 không còn lỗi đó nên trạng thái không xảy ra.
+why_chain:
+  - Test nhận true vì sau khi chụp fullPage trang vẫn giữ pointer coarse.
+  - Test dùng lỗi của trình duyệt làm cách dựng tình huống, thay vì tự đặt trạng thái cần kiểm.
+  - Khi viết test, lỗi trình duyệt và hàm phát hiện được kiểm chung một bước, nên nâng trình duyệt làm đỏ test của hàm dù hàm không sai.
+root_cause: |
+  Test của công cụ phụ thuộc vào lỗi của một phiên bản trình duyệt thay vì tự dựng trạng thái đầu vào.
+fix: |
+  Test tắt cảm ứng qua CDP Emulation.setTouchEmulationEnabled rồi kiểm pointerMatches; tải lại trang vẫn khôi phục. pointerMatches giữ nguyên vì phiên bản Chromium khác có thể còn lỗi.
+regression:
+  risk: none
+  affected: Chỉ file test và chú thích của pointerMatches, không đổi code chạy.
+  verified: Chạy lại scripts/browser-check.test.mjs và pnpm gate.
+similar:
+  query: rg -n "fullPage" scripts --glob '*.test.mjs'
+  results: []
+  note: Sau khi sửa, không còn test nào trong scripts/ dùng ảnh fullPage để dựng trạng thái.
+prevention:
+  - type: test
+    what: Test tự đặt trạng thái mất cảm ứng qua CDP nên không phụ thuộc phiên bản Chromium.
+    ref: scripts/browser-check.test.mjs
+files:
+  - scripts/browser-check.test.mjs
+  - scripts/browser-check.mjs
+tags: [playwright, chromium, pointer-coarse, gate]

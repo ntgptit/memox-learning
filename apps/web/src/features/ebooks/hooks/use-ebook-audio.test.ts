@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { MESSAGES } from '@/l10n/messages'
 import { resetToasts, useToasts } from '@/shared/hooks/use-toast'
+import type { AudioBackgroundPolicy } from '@/shared/lib/audio-background'
 
 import type { EbookAudioTrack } from '../domain/ebook-models'
 
@@ -244,5 +245,45 @@ describe('useEbookAudio', () => {
     expect(fakeAudio.src).toBe('https://r2.test/second.mp3')
     expect(fakeAudio.playSpy).toHaveBeenCalledTimes(1)
     expect(result.current.audioState).toEqual({ activeCueId: 'cue-second', status: 'playing' })
+  })
+})
+
+describe('useEbookAudio when the app is hidden', () => {
+  const setVisibility = (state: DocumentVisibilityState) => {
+    Object.defineProperty(document, 'visibilityState', { value: state, configurable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+  }
+
+  const renderReader = (backgroundPolicy?: AudioBackgroundPolicy) => {
+    const audio = createFakeAudio()
+    const createAudio = () => audio
+    const fetchUrls = async () => ({ 'asset-ready-1': 'https://r2.test/ready.mp3' })
+    const { result } = renderHook(() => useEbookAudio({ tracks: TRACKS, mediaAssetIds: [], createAudio, fetchUrls, backgroundPolicy }), { wrapper: IntlWrapper })
+    const play = () => act(() => result.current.playCue({ cueId: 'cue-1', trackKey: 'track-ready' }))
+    return { audio, result, play }
+  }
+
+  afterEach(() => {
+    Reflect.deleteProperty(document, 'visibilityState')
+  })
+
+  it('keeps playing by default', async () => {
+    const { audio, result, play } = renderReader()
+    await play()
+    act(() => setVisibility('hidden'))
+    expect(audio.pauseSpy).not.toHaveBeenCalled()
+    expect(result.current.audioState.status).toBe('playing')
+  })
+
+  it('stops and refuses a hidden start once the policy is overridden', async () => {
+    const { audio, result, play } = renderReader('pause-and-hold')
+    await play()
+    act(() => setVisibility('hidden'))
+    expect(audio.pauseSpy).toHaveBeenCalled()
+    expect(result.current.audioState.status).toBe('idle')
+    audio.playSpy.mockClear()
+    await play()
+    expect(audio.playSpy).not.toHaveBeenCalled()
+    expect(result.current.audioState.status).toBe('idle')
   })
 })

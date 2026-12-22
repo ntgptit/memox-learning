@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 1 | 1 | 0 | 0 | 0 | 2 |
+| Lỗi kỹ thuật | 1 | 1 | 1 | 0 | 1 | 4 |
 | Lỗi nghiệp vụ | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Tổng** | **1** | **1** | **0** | **0** | **0** | **2** |
+| **Tổng** | **1** | **1** | **1** | **0** | **1** | **4** |
 
 Chưa sửa (`OPEN`): **0**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **2/2** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **4/4** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 ## 1. Lỗi kỹ thuật
 
@@ -28,6 +28,8 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 |---|---|---|---|---|---|
 | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter) | Workflow APK vẫn chọn package web cũ sau khi đổi tên MemoX | other | major | FIXED | agent |
 | [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout) | Build APK thiếu ebook-templates do checkout bỏ sót packages | other | major | FIXED | test |
+| [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background) | Âm thanh bài nghe luyện thi vẫn chạy khi chuyển sang app khác | compat | major | FIXED | user |
+| [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug) | Test pointerMatches đỏ vì Chromium mới không còn làm mất pointer coarse sau khi chụp fullPage | compat | minor | FIXED | gate |
 
 ## 2. Lỗi nghiệp vụ
 
@@ -35,7 +37,9 @@ Chưa có mục nào. Một lỗi nghiệp vụ phải dẫn được luật nó
 
 ## 3. Lỗi do người dùng bắt được
 
-Chưa có mục nào.
+| Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi | Người dùng nói | Vì sao lọt |
+|---|---|---|---|---|---|---|---|
+| [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background) | Âm thanh bài nghe luyện thi vẫn chạy khi chuyển sang app khác | compat | major | FIXED | user | Ở chức năng luyện thi ở client site, khi đang nghe mà chuyển app, Audio nó vẫn chạy mặc dù không hề nghe đc gì cả. | Test của ExamAudio chỉ phủ tải, tua, lặp, giới hạn lượt; không test nào đổi visibilityState, và kiểm màn chụp ảnh tĩnh không phát âm thanh. |
 
 ## Pattern kỹ thuật
 
@@ -44,7 +48,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 
 | Pattern | Đã gặp | Mục |
 |---|---|---|
-| `default-behaviour-unoverridden` | 0 | — |
+| `default-behaviour-unoverridden` | 1 | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background) |
 | `transient-state-as-stable` | 0 | — |
 | `unstable-dependency-loop` | 0 | — |
 | `shared-change-unchecked-consumers` | 0 | — |
@@ -52,7 +56,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `bulk-edit-collateral` | 0 | — |
 | `contract-mismatch` | 0 | — |
 | `access-control-gap` | 0 | — |
-| `environment-assumption` | 0 | — |
+| `environment-assumption` | 1 | [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug) |
 | `evidence-misleading` | 0 | — |
 | `unmeasured-assumption` | 0 | — |
 | `requirement-misread` | 0 | — |
@@ -135,6 +139,13 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 
 ### Lỗi kỹ thuật
 
+**`compat`** — Trình duyệt, thiết bị, môi trường chạy
+
+- [ ] `test`: Nhóm test "when the app goes to the background" giữ việc dừng khi ẩn, giữ vị trí, không tự phát lúc ẩn, không mất thêm lượt nghe, không báo lỗi khi play() bị ngắt. ([2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background))
+- [ ] `guard`: Quét toàn app, đỏ khi có trình phát (<audio> hoặc new Audio) không khai báo chính sách nền qua useAudioBackground. ([2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background))
+- [ ] `convention`: Luật TPK-CLI-58 ghi rõ âm thanh khu thi làm gì khi rời app và khi quay lại. ([2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background))
+- [ ] `test`: Test tự đặt trạng thái mất cảm ứng qua CDP nên không phụ thuộc phiên bản Chromium. ([2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug))
+
 **`other`** — Không thuộc nhóm nào ở trên (dùng hiếm, thêm nhóm nếu lặp lại)
 
 - [ ] `guard`: Dùng --fail-if-no-match để dừng khi bộ lọc không chọn package. ([2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter))
@@ -208,6 +219,81 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **Phòng ngừa:**
   - `tooling`: Checkout toàn bộ cây Git để tự lấy các package mới.
 - **File liên quan:** `.github/workflows/build-apk.yml`, `.github/workflows/ci.yml`
+
+<a id="2026-12-21-exam-audio-plays-in-background"></a>
+### 2026-12-21-exam-audio-plays-in-background — Âm thanh bài nghe luyện thi vẫn chạy khi chuyển sang app khác
+
+- **Loại:** Lỗi kỹ thuật · nhóm `compat` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `default-behaviour-unoverridden`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** exams
+- **Người dùng nói:**
+  > Ở chức năng luyện thi ở client site, khi đang nghe mà chuyển app, Audio nó vẫn chạy mặc dù không hề nghe đc gì cả.
+- **Triệu chứng:**
+  Đang nghe trong khu luyện thi, chuyển sang app khác thì không nghe thấy gì nhưng trình phát vẫn chạy; quay lại đã mất một đoạn.
+- **Nguyên nhân trực tiếp:**
+  Trình duyệt và WebView không tự dừng thẻ audio khi trang bị ẩn. ExamAudio chỉ gọi pause() khi prop paused bật (hộp Thoát/Nộp bài), không nghe visibilitychange.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Âm thanh chạy tiếp vì không có code nào gọi pause() khi trang chuyển sang hidden.
+  2. ExamAudio dựa vào mặc định của thẻ audio; đồng hồ luyện tập và thời gian từng câu có xử lý trang ẩn, trình phát thì không.
+  3. Đặc tả khu thi chỉ nói đồng hồ dừng khi rời app, không nói âm thanh, nên không có luật và không có test cho tình huống này.
+- **Nguyên nhân gốc:**
+  Đặc tả và test của trình phát thiếu tình huống rời app, nên mặc định "phát tiếp khi ẩn" của nền tảng không được ghi đè.
+- **Cách sửa:**
+  Hook use-audio-hold tạm dừng và lưu vị trí khi trang ẩn; onPlay lúc đang ẩn thì dừng ngay và không tính lượt nghe; play() bị pause() ngắt (AbortError) không còn bị coi là lỗi tệp. Thêm luật TPK-CLI-58. Từ 2026-12-22 cách xử lý khi ẩn chọn qua factory createAudioBackgroundStrategy, khu thi override bằng pause-and-hold.
+- **Phát hiện thế nào:**
+  Người dùng báo. Tái hiện bằng Chromium thật với ExamAudio và tệp WAV, giả lập visibilityState = hidden: bản cũ chạy tiếp từ 1,55 s tới 3,06 s, bản sửa đứng ở 1,45 s.
+- **Vì sao lọt qua các kiểm tra:**
+  Test của ExamAudio chỉ phủ tải, tua, lặp, giới hạn lượt; không test nào đổi visibilityState, và kiểm màn chụp ảnh tĩnh không phát âm thanh.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Sáu màn dùng ExamAudio (làm bài, luyện nghe, luyện câu sai, sprint, xếp trình độ, xem lại); trên máy tính, đổi tab cũng tạm dừng.
+  - Đã kiểm: Toàn bộ test của features/exams; Chromium thật (ẩn, hiện lại, phát tiếp, lượt nghe giữ 1/2). Chưa kiểm trên điện thoại thật. (`apps/web/src/features/exams/ui/exam-audio.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "new Audio\(|<audio|autoPlay|\.speak\(" apps/web/src --glob '!*.test.*'`
+  - `not_applicable` apps/web/src/features/ebooks/hooks/use-ebook-audio.ts: Chủ dự án chốt 2026-12-22 ebook giữ luồng cũ (phát tiếp khi ẩn); nay khai báo qua useAudioBackground với chính sách mặc định keep-playing.
+  - `not_applicable` apps/web/src/features/ebooks/hooks/use-admin-ebook-audio.ts: Chỉ đọc độ dài tệp vừa chọn, không phát.
+  - `not_applicable` apps/web/src/features/media/ui/media-inline-audio.tsx: Nghe thử tệp trong trang quản trị, không có vị trí nghe hay lượt nghe để mất.
+  - `not_applicable` apps/web/src/features/exams/ui/authoring-group-panel.tsx: Trình phát gốc của trình duyệt trên màn soạn đề.
+  - `not_applicable` apps/web/src/shared/lib/speech.ts: Giọng đọc của máy đọc từng câu ngắn, không có vị trí nghe để mất.
+  - `not_applicable` apps/web/src/features/exams/ui/exam-vocab-popover.tsx: Giọng đọc của máy đọc một từ, không có vị trí nghe để mất.
+- **Phòng ngừa:**
+  - `test`: Nhóm test "when the app goes to the background" giữ việc dừng khi ẩn, giữ vị trí, không tự phát lúc ẩn, không mất thêm lượt nghe, không báo lỗi khi play() bị ngắt. (`apps/web/src/features/exams/ui/exam-audio.test.tsx`)
+  - `guard`: Quét toàn app, đỏ khi có trình phát (<audio> hoặc new Audio) không khai báo chính sách nền qua useAudioBackground. (`apps/web/src/shared/hooks/audio-background.contract.test.ts`)
+  - `convention`: Luật TPK-CLI-58 ghi rõ âm thanh khu thi làm gì khi rời app và khi quay lại. (`docs/product/features/topik-exam-client.md`)
+- **File liên quan:** `apps/web/src/features/exams/ui/exam-audio.tsx`, `apps/web/src/features/exams/ui/use-audio-hold.ts`, `apps/web/src/shared/lib/audio-background.ts`, `apps/web/src/shared/hooks/use-audio-background.ts`
+- **Thẻ:** `audio`, `background`, `visibilitychange`, `capacitor`
+
+<a id="2026-12-22-pointer-test-relied-on-chromium-bug"></a>
+### 2026-12-22-pointer-test-relied-on-chromium-bug — Test pointerMatches đỏ vì Chromium mới không còn làm mất pointer coarse sau khi chụp fullPage
+
+- **Loại:** Lỗi kỹ thuật · nhóm `compat` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `environment-assumption`
+- **Phát hiện bởi:** Gate (typecheck, lint, build, CI)
+- **Khu vực:** scripts
+- **Triệu chứng:**
+  pnpm gate đỏ ở scripts/browser-check.test.mjs, test pointerMatches: mong false nhưng nhận true. Đỏ cả trên main.
+- **Nguyên nhân trực tiếp:**
+  Test tạo trạng thái "trang điện thoại mất pointer coarse" bằng cách chụp fullPage, dựa vào một lỗi của Chromium; Chromium 159 không còn lỗi đó nên trạng thái không xảy ra.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Test nhận true vì sau khi chụp fullPage trang vẫn giữ pointer coarse.
+  2. Test dùng lỗi của trình duyệt làm cách dựng tình huống, thay vì tự đặt trạng thái cần kiểm.
+  3. Khi viết test, lỗi trình duyệt và hàm phát hiện được kiểm chung một bước, nên nâng trình duyệt làm đỏ test của hàm dù hàm không sai.
+- **Nguyên nhân gốc:**
+  Test của công cụ phụ thuộc vào lỗi của một phiên bản trình duyệt thay vì tự dựng trạng thái đầu vào.
+- **Cách sửa:**
+  Test tắt cảm ứng qua CDP Emulation.setTouchEmulationEnabled rồi kiểm pointerMatches; tải lại trang vẫn khôi phục. pointerMatches giữ nguyên vì phiên bản Chromium khác có thể còn lỗi.
+- **Phát hiện thế nào:**
+  pnpm gate trước khi merge PR #4; chạy riêng file test trên origin/main cũng đỏ. Đo bằng Playwright 1.63.0, Chromium 159.0.8154.112: matchMedia('(pointer: coarse)') vẫn true ngay sau và 500 ms sau page.screenshot({ fullPage: true }).
+- **Kiểm tra suy giảm (デグレ):** rủi ro `none` — Không ảnh hưởng nơi nào khác (đã kiểm phạm vi sửa)
+  - Ảnh hưởng: Chỉ file test và chú thích của pointerMatches, không đổi code chạy.
+  - Đã kiểm: Chạy lại scripts/browser-check.test.mjs và pnpm gate.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "fullPage" scripts --glob '*.test.mjs'`
+  - Kết luận: Sau khi sửa, không còn test nào trong scripts/ dùng ảnh fullPage để dựng trạng thái.
+- **Phòng ngừa:**
+  - `test`: Test tự đặt trạng thái mất cảm ứng qua CDP nên không phụ thuộc phiên bản Chromium. (`scripts/browser-check.test.mjs`)
+- **File liên quan:** `scripts/browser-check.test.mjs`, `scripts/browser-check.mjs`
+- **Thẻ:** `playwright`, `chromium`, `pointer-coarse`, `gate`
 
 ## Ý nghĩa các giá trị
 
