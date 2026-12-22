@@ -26,6 +26,7 @@ Bản đồ thư mục `docs/` và quy ước đặt tên. Máy kiểm `scripts/
 |---|---|
 | Sản phẩm | `product/project-brief.md` |
 | Luật nghiệp vụ | `product/business-rules.md`, `product/features/` |
+| Thiết kế, số hóa & vận hành Ebook | `product/features/ebooks/README.md` (`book-design-guide.md`, `digitization-rules.md`, `lessons-learned.md`), [ADR-0011](architecture/decisions/0011-ebook-core-factory-and-strategy.md), CLI `tools/ebook-pipeline/README.md` và skill `ebook-production` |
 | Giao diện | `DESIGN.md` (gốc repo) + skill `ui`; luật viết code shadcn ở `architecture/shadcn-rules.md`; chụp và đo màn ở `runbooks/verify-screen.md` |
 | Danh mục màn, state, hành động | `screens/*.yaml` → `_generated/screen-registry.md` |
 | Kiểm thử theo đặc tả | `qa/` → `_generated/qa/` |

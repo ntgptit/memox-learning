@@ -2,7 +2,7 @@
 
 > Tài liệu thuộc bộ [`docs/product/features/ebooks/`](README.md). Xem trước: [Schema nội dung](content-schema.md) · Xem tiếp: [Dây chuyền sản xuất PDF](production-pipeline.md).
 
-Mô hình bảng dưới đây là **đề xuất kiến trúc** (chưa phải migration; chi tiết cột, index, RLS và routine `fc_ebooks_*` / `fc_media_*` sẽ chốt theo `database-conventions` ở các WP nền DB tương ứng).
+> **Trạng thái (2026-12-22):** Các bảng lõi đã triển khai (`ebook_series`, `ebooks`, `ebook_translation_languages`, `ebook_deck_links`, `ebook_chapters`, `ebook_chapter_drafts`, `ebook_chapter_revisions`, `ebook_chapter_translation_revisions`, `ebook_sheet_profiles`, `ebook_audio_tracks`, `user_ebook_library`, `user_ebook_book_progress`, `user_ebook_chapter_progress`, `user_ebook_answers`, `user_ebook_answer_events`), RLS, RPC (`fc_ebooks_*`, `fc_media_*`), 3 luồng PowerSync (`global_ebook_catalogue`, `ebook_content`, `user_ebooks`) và Tiền đề Quản lý Media (EB12) đã hoạt động; nguồn sự thật SQL nằm tại `supabase/migrations/` và `supabase/schemas/`. Bảng `user_ebook_bookmarks` vẫn là hạng mục dự kiến của Chặng 4 (chưa tạo migration). Lưu ý: định danh bucket R2 (`studybloom-media-public`) là tên tài nguyên vật lý đang dùng chung trên hạ tầng Cloudflare R2.
 
 ---
 
@@ -25,8 +25,10 @@ Mô hình bảng dưới đây là **đề xuất kiến trúc** (chưa phải m
 - **`user_ebook_library`**: sách trong thư viện cá nhân (`id`, `user_id`, `ebook_id`, `added_at`, `deleted_at`) — khóa duy nhất `(user_id, ebook_id)`, dùng tombstone `deleted_at` khi bỏ khỏi thư viện.
 - **`user_ebook_book_progress`** và **`user_ebook_chapter_progress`**: tách hai cấp tiến độ như `Stories`:
   - Cấp sách (`id = <user_id>:<ebook_id>`): vị trí đọc gần nhất của cuốn (`chapter_id`, `page_id`, `block_id`, `read_at`).
-  - Cấp chương (`id = <user_id>:<chapter_id>`): vị trí đọc gần nhất của chương (`revision_id`, `page_id`, `block_id`, `char_offset`, `block_position`, `read_at`) và tỷ lệ hoàn thành (`completion_pct`, tính theo quy tắc giữ giá trị lớn nhất / hợp nhất đã hoàn thành, tách rời với `read_at` gần nhất).
+  - Cấp chương (`id = <user_id>:<chapter_id>`): vị trí đọc gần nhất của chương (`revision_id`, `page_id`, `block_id`, `char_offset`, `block_position`, `read_at`) và tỷ lệ hoàn thành đọc (`completion_pct`, tính theo quy tắc giữ giá trị lớn nhất / chạm đáy cuộn = 100%, tách rời với `read_at` gần nhất).
+  - **Hoàn thành tách Đọc + Bài tập (bổ sung 2026-12-21):** ở trang Chi tiết sách và danh mục chương, với chương có bài tập chấm điểm, trạng thái hoàn thành kết hợp cả **tiến độ đọc (`completion_pct`)** lẫn **số câu bài tập đã hoàn thành từ `user_ebook_answers`** (không đánh dấu xong chương chỉ vì đã cuộn xuống cuối trang).
 - **`user_ebook_answers`**: **trạng thái mới nhất** của một bài tập theo từng phiên bản bài (`id = <user_id>:<chapter_id>:<block_id>:<item_id>:<exercise_version>`, `user_id`, `ebook_id`, `chapter_id`, `revision_id`, `exercise_version`, `block_id`, `item_id`, `answer_json`, `is_checked`, `is_correct`, `client_event_at`, `deleted_at`, `client_event_id`) — không lưu lịch sử từng lần gõ; giữ `exercise_version` qua các lần sửa chính tả để không mất bài cũ, dùng `deleted_at` khi reset bài làm.
+- **Bộ sách đang vận hành trên DB:** `korean-general` (Giáo trình Tiếng Hàn tổng hợp Tập 1–6) và `topik` (*Luyện thi TOPIK*, gồm `TOPIK II 합격 레시피` 23 chương). Khi tạo sách mới qua `tools/ebook-pipeline/setup-book.mjs`, truyền `--series-slug <slug>` (hoặc khai báo `seriesSlug` trong `books.json`) để gắn đúng bộ sách ngay từ đầu.
 - **`user_ebook_bookmarks`** *(Chặng 4)*: đánh dấu trang/khối và ghi chú cá nhân.
 
 ---
@@ -34,11 +36,11 @@ Mô hình bảng dưới đây là **đề xuất kiến trúc** (chưa phải m
 ## 2. Hợp đồng bảo mật PowerSync, Ngân sách & Hợp nhất ghi Offline (EB9, EB14)
 
 ### 2.1 Ma trận quyền & 3 luồng PowerSync (`powersync/sync-config.yaml`)
-Tham số subscription PowerSync (`ebook_id`, `language_id`) do client gửi lên — vì vậy **thư viện cá nhân chỉ là lựa chọn tải về, không chứng minh quyền đọc**. Mọi nhánh của `ebook_catalogue` và `ebook_content` **bắt buộc dùng chung điều kiện hiển thị của toàn bộ các cấp cha liên quan** (tương tự `is_visible` và lọc theo cha của `Stories` trong `powersync/sync-config.yaml`):
+Tham số subscription PowerSync (`ebook_id`, `language_id`) do client gửi lên — vì vậy **thư viện cá nhân chỉ là lựa chọn tải về, không chứng minh quyền đọc**. Mọi nhánh của `global_ebook_catalogue` và `ebook_content` **bắt buộc dùng chung điều kiện hiển thị của toàn bộ các cấp cha liên quan** (tương tự `is_visible` và lọc theo cha của `Stories` trong `powersync/sync-config.yaml`):
 
 - **Phạm vi baseline Chặng 2a:** baseline Chặng 2a **chỉ hỗ trợ `access_mode = 'public_authenticated'`** (mọi tài khoản đã đăng nhập); mọi giá trị `access_mode` khác bị từ chối mặc định trong cả Sync Stream lẫn RLS. Việc mở quyền theo lớp ngay ở Chặng 2a (nếu chủ dự án yêu cầu) là **yêu cầu thay đổi phạm vi phải duyệt trước khi khóa WBS Chặng 2a** (và bổ sung bảng quyền lọc theo `auth.user_id()`).
 - **Quyền phía Admin & ghi dữ liệu người học (RPC + RLS):** đọc/ghi `ebook_chapter_drafts` và lệnh xuất bản chỉ cho vai trò soạn học liệu/admin; mọi RPC ghi tiến độ/bài làm lấy `user_id` từ phiên đăng nhập (`auth.uid()`), không tin `user_id` client gửi lên.
-- **Luồng 1 — `ebook_catalogue` (tự đồng bộ nhẹ cho mọi tài khoản đăng nhập):**
+- **Luồng 1 — `global_ebook_catalogue` (tự đồng bộ nhẹ cho mọi tài khoản đăng nhập):**
   - Mọi nhánh (`ebook_series`, `ebooks`, `ebook_translation_languages`, `ebook_deck_links`, `ebook_chapters`) đều phải ràng buộc **đầy đủ trạng thái `published` và quyền `access_mode` của mọi cấp cha liên quan** (ví dụ gỡ xuất bản một `ebook_series` phải ẩn đồng thời sách, ngôn ngữ, `ebook_deck_links`, ảnh bìa và mục lục chương của bộ đó). `ebook_chapters` chỉ chiếu khi `published_revision_id IS NOT NULL` và không gồm `document_json`.
   - **`ebook_deck_links.is_visible` (chốt 2026-12-16):** cờ do DB duy trì, chỉ `true` khi **chính cuốn sách của liên kết** đang hiển thị, ở `access_mode = 'public_authenticated'`, và **chính cuốn đó** đang hiện ngôn ngữ `translation_language_id`. Trigger tính lại cờ khi ghi liên kết, khi sách đổi hiển thị hoặc `access_mode`, và khi ngôn ngữ dịch của sách được ghi hoặc xoá. Sync chỉ lọc `WHERE is_visible = true`; không lọc theo ngôn ngữ của sách khác (lỗi cũ: sách A ẩn ngôn ngữ X vẫn lộ liên kết X khi sách B hiện X).
 - **Luồng 2 — `ebook_content` (chỉ đăng ký khi người dùng chủ động Tải về đọc ngoại tuyến):**
@@ -48,7 +50,7 @@ Tham số subscription PowerSync (`ebook_id`, `language_id`) do client gửi lê
   - **Chiếu bản dịch (`ebook_chapter_translation_revisions`):** bắt buộc thỏa mãn **đồng thời** chuỗi cha đã xuất bản + đúng `published_revision_id` + **ngôn ngữ `language_id` đang ở trạng thái `published` trong `ebook_translation_languages` của đúng cuốn `ebook_id`** (nếu gỡ một ngôn ngữ dịch khỏi danh mục, client gửi lại tham số `language_id` cũ lập tức không còn nhận được bản dịch đó).
   - **Vòng đời đăng ký & đổi ngôn ngữ:** bám đúng kiến trúc hiện có trong `apps/web/src/infrastructure/powersync/sync-streams.ts` (chỉ đăng ký `ebook_content` khi người dùng chủ động tải sách về thư viện ngoại tuyến với TTL dài và chủ động `evict` khi xóa bản tải về). Quy định rõ: khi cuốn sách chưa có bản dịch cho ngôn ngữ giao diện thì hiện thông báo thiếu bản dịch và vẫn đọc nguyên văn bình thường; khi đổi ngôn ngữ lúc offline thì hiển thị cảnh báo cần mạng để tải ngôn ngữ mới; khi xóa bản tải về thì giữ nguyên toàn bộ `user_ebook_answers` và tiến độ.
   - **Trạng thái nguồn dữ liệu khi đọc:** phân biệt rõ trạng thái *"Đã tải ngoại tuyến"* (`offline`, đang đọc từ bản PowerSync SQLite đã tải) với trạng thái *"Trực tuyến"* (`online`, đang đọc trực tiếp từ Supabase qua mạng, kèm nút tải nhanh về máy).
-- **Luồng 3 — `user_ebook_data` (theo `auth.user_id()`):**
+- **Luồng 3 — `user_ebooks` (theo `auth.user_id()`):**
   - `user_ebook_library`, `user_ebook_book_progress`, `user_ebook_chapter_progress`, `user_ebook_answers` (tất cả đều lọc `user_id = auth.user_id()`).
 - **Ma trận kiểm thử bảo mật bắt buộc trước Chặng 2a:** client tự truyền `ebook_id` chưa xuất bản / ngoài quyền; gỡ một `ebook_series` (kiểm tra mục lục, bìa, `ebook_deck_links` biến mất sạch); gỡ riêng một ngôn ngữ dịch rồi đăng ký lại bằng `language_id` cũ; tài khoản khác đọc/ghi bài làm; thu hồi quyền và kết nối lại sau khi offline. Ghi nhận rõ giới hạn thực tế: **không thu hồi tức thời bản đã đồng bộ trên máy khi đang mất mạng** (chỉ thu hồi khi kết nối lại).
 

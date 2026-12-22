@@ -82,6 +82,7 @@ function baseAreasOf(file) {
   // Task files of the screen registry: tools/ui-inventory/tests/test_tasks.py validates docs/tasks/_template.yaml against the real registry.
   if (/^docs\/tasks\/[^/]+\.yaml$/.test(file)) return ['tools:ui-inventory']
   const tool = /^tools\/([^/]+)\//.exec(file)?.[1]
+  if (tool === 'ebook-pipeline') return ['tools:ebook-pipeline']
   if (tool !== undefined && PYTHON_TOOLS.includes(tool)) return [`tools:${tool}`]
   return []
 }
@@ -143,6 +144,9 @@ export function planGate(areas, { unitArgs = [], webBuild = true } = {}) {
       steps.push(step(`tool-${tool}`, `tools/${tool}: unittest`, 'python3', ['-m', 'unittest', 'discover', '-s', `tools/${tool}/tests`], { env: { PYTHONPATH: `tools/${tool}` } }))
     }
   }
+  if (has('tools:ebook-pipeline')) {
+    steps.push(step('tool-ebook-pipeline', 'tools/ebook-pipeline: offline suites', 'node', ['tools/ebook-pipeline/test-all.mjs']))
+  }
   // About 4 s, beside the other steps: the real registry against the code, which the unittests (a registry built in a temp folder) never read.
   if (has('registry')) steps.push(step('registry-validate', 'registry: ui_inventory validate (docs/screens vs the code)', 'python3', ['-m', 'ui_inventory', 'validate'], { env: { PYTHONPATH: 'tools/ui-inventory' } }))
   return steps
@@ -168,7 +172,7 @@ export function webNeedsBuild(changedFiles) {
 
 /** Areas for a diff; `null` changedFiles (no base) means every area. */
 export function areasFor(changedFiles) {
-  const all = new Set(['web', 'ebook-templates', 'srs-reminder', 'edge', 'db', 'scripts', 'verify-screen', ...PYTHON_TOOLS.map((tool) => `tools:${tool}`), 'registry'])
+  const all = new Set(['web', 'ebook-templates', 'srs-reminder', 'edge', 'db', 'scripts', 'verify-screen', ...PYTHON_TOOLS.map((tool) => `tools:${tool}`), 'tools:ebook-pipeline', 'registry'])
   if (changedFiles === null) return all
   return new Set(changedFiles.flatMap(areasOf))
 }

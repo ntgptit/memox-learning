@@ -1,6 +1,8 @@
 # Ebook — Dây chuyền sản xuất PDF → Template + Dữ liệu
 
-> Tài liệu thuộc bộ [`docs/product/features/ebooks/`](README.md). Xem trước: [Dữ liệu, PowerSync & Media](data-and-sync.md) · Xem tiếp: [Lộ trình & Rủi ro](roadmap-and-risks.md).
+> Tài liệu thuộc bộ [`docs/product/features/ebooks/`](README.md). Xem trước: [Dữ liệu, PowerSync & Media](data-and-sync.md) · Xem tiếp: [Sổ tay Thiết kế Sách](book-design-guide.md) · [Quy tắc & Checklist Số hóa](digitization-rules.md) · [Lộ trình & Rủi ro](roadmap-and-risks.md).
+
+> **Thực thi thực tế:** Bộ quy tắc số hóa chi tiết (Luật 1–13, chống lộ đáp án, Checklist `C1–C10`, điều phối Wave song song + Review đối kháng tối đa 2 vòng) nằm tại [`digitization-rules.md`](digitization-rules.md); bộ công cụ CLI tự động hóa Cổng 5A/5B nằm tại [`tools/ebook-pipeline/README.md`](../../../../tools/ebook-pipeline/README.md); quy trình cho agent nằm ở skill [`ebook-production`](../../../../.claude/skills/ebook-production/SKILL.md).
 
 ## 1. Nguyên tắc tách 2 dây chuyền & Tách chi phí (EB7)
 
@@ -57,9 +59,10 @@ Tách rõ **3 cổng tuần tự** để không bao giờ đưa nội dung chưa
      5. Kiểm khớp toàn bộ khóa bản dịch (`block:*`, `line:*`, `vocab:*`…) đúng với bản ứng viên.
      6. Xác minh nguồn dữ liệu và quyền phát hành hợp lệ.
 2. **Cổng 5B — Nghiệm thu sau xuất bản trên môi trường thử nghiệm (Staging / Test, CHƯA phát hành cho người học thật):**
+   - Khóa tường minh backend mục tiêu qua `EBOOK_SUPABASE_ENV` + `EBOOK_TARGET_PROJECT` (hoặc `supabaseProjectRef` trong `books.json`) để mọi lệnh deploy/verify/audio Staging tuyệt đối không ghi nhầm lên Supabase production.
    - Xuất bản thành `revision 1`, kiểm màn sản phẩm thật qua `verify:screen`/`verify:site`, mở đọc & làm bài **ngoại tuyến** trên máy thật.
    - Riêng ở **Chặng 2a (nghiệm thu hệ thống)**: chạy kịch bản thử sửa chính tả (`r1 → r2`) và đổi đáp án tăng `exerciseVersion` (`r2 → r3`) **chỉ trên môi trường thử nghiệm**, kiểm tra bài làm gửi muộn và thu hồi quyền.
-3. **Cổng 5C — Phát hành chính thức:** chỉ phát hành cho người học thật sau khi Cổng 5A và 5B đạt. *(Khi lặp lại Bước 5 ở Chặng 2b cho Chương 2..N, chỉ cần chạy Cổng 5A và kiểm hiển thị Cổng 5B cho từng chương, không cần cố tình tạo revision sửa đáp án giả trên từng chương.)*
+3. **Cổng 5C — Phát hành chính thức:** chỉ chuyển `EBOOK_TARGET_PROJECT` sang production và công bố sách (`deploy-chapter.mjs --publish-book` sau khi mọi chương và audio đã hoàn tất) sau khi Cổng 5A và 5B đạt. *(Khi lặp lại Bước 5 ở Chặng 2b cho Chương 2..N, chỉ cần chạy Cổng 5A và kiểm hiển thị Cổng 5B cho từng chương, không cần cố tình tạo revision sửa đáp án giả trên từng chương.)*
 
 ### Bước 6 — Đóng băng `v1` (Freeze sau Chặng 2a) → Nhân bản
 - Nếu cần chốt khung sớm trước Chặng 2a để đẩy nhanh công việc, chỉ gọi đó là **bản ứng viên `v1`** (bắt buộc chạy thử với dữ liệu thật ngoài git); **đóng băng chính thức `Content Schema v1` và `Kit Contract v1` chỉ thực hiện sau khi Chương 1 dữ liệu thật vượt qua Bước 5 ở Chặng 2a**.
