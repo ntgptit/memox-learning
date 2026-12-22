@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 16 | 1 | 3 | 1 | 4 | 25 |
+| Lỗi kỹ thuật | 16 | 1 | 3 | 5 | 4 | 29 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 0 | 2 |
-| **Tổng** | **18** | **1** | **3** | **1** | **4** | **27** |
+| **Tổng** | **18** | **1** | **3** | **5** | **4** | **31** |
 
 Chưa sửa (`OPEN`): **1**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **27/27** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **31/31** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -34,6 +34,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card) | Đoán: bấm "Tôi quên từ này" lúc đang giữ thẻ đúng thì thẻ kế bị quên | async-state | critical | FIXED | agent |
 | [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt) | Thiết bị thứ hai ghi đè bài thi đã nộp | data-integrity | critical | FIXED | agent |
 | [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave) | Mất bài viết TOPIK đang gõ khi bấm Back hoặc tải lại | data-integrity | critical | FIXED | agent |
+| [2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width) | Core exercise-fill đặt nowrap cho câu mẫu, dùng flex-wrap chèn khoảng trắng giả trước đuôi tiếng Hàn và đo ô bằng đơn vị ch làm cắt chữ Hangul | ui-regression | critical | FIXED | review |
 | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter) | Workflow APK vẫn chọn package web cũ sau khi đổi tên MemoX | other | major | FIXED | agent |
 | [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout) | Build APK thiếu ebook-templates do checkout bỏ sót packages | other | major | FIXED | test |
 | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background) | Âm thanh bài nghe luyện thi vẫn chạy khi chuyển sang app khác | compat | major | FIXED | user |
@@ -47,6 +48,9 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment) | Nghe sai đoạn khi hai câu dùng chung một tệp âm thanh | async-state | major | FIXED | agent |
 | [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off) | Số chữ 원고지 không khớp tờ giấy, dấu nháy sai chỗ ở mép dòng | data-integrity | major | FIXED | agent |
 | [2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility) | CSS chung của Core đặt content-visibility: auto lên mọi sách gây paint containment cắt tràn | ui-regression | major | FIXED | review |
+| [2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics](#2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics) | Core bảng dùng chỉ số mảng bỏ qua rowSpan làm sai thẻ th, còn chân bài dùng disabled và selector :first-child gây mất focus và tô nhầm nút | ui-regression | major | FIXED | review |
+| [2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale) | Stylesheet KGIU dùng font-size rem cố định không nhân --eb-font-scale khiến nút cỡ chữ trình đọc không có tác dụng | ui-regression | major | FIXED | review |
+| [2026-12-23-ebook-reader-missing-resolve-media-meta](#2026-12-23-ebook-reader-missing-resolve-media-meta) | Trình đọc thật và trang xem trước admin không truyền resolveMediaMeta vào EbookRuntimeHost | a11y | major | FIXED | review |
 | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second) | Cả màn làm bài vẽ lại mỗi giây theo đồng hồ | performance | minor | FIXED | agent |
 | [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) | Icon buttons and mastery indicator in deck card list had no visible tooltips on hover | a11y | minor | FIXED | user |
 | [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row) | Điền ở Học mới: "Tôi quên" không lưu khi thẻ thiếu dòng card_progress | data-integrity | minor | FIXED | agent |
@@ -79,17 +83,17 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 
 | Pattern | Đã gặp | Mục |
 |---|---|---|
-| `default-behaviour-unoverridden` | 2 · **lặp lại** | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background), [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking) |
+| `default-behaviour-unoverridden` | 3 · **lặp lại** | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background), [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking), [2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics](#2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics) |
 | `transient-state-as-stable` | 3 · **lặp lại** | [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused), [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card), [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers) |
 | `unstable-dependency-loop` | 0 | — |
 | `shared-change-unchecked-consumers` | 1 | [2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility) |
-| `partial-rollout` | 5 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment) |
+| `partial-rollout` | 7 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment), [2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale), [2026-12-23-ebook-reader-missing-resolve-media-meta](#2026-12-23-ebook-reader-missing-resolve-media-meta) |
 | `bulk-edit-collateral` | 0 | — |
 | `contract-mismatch` | 3 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error) |
 | `access-control-gap` | 0 | — |
 | `environment-assumption` | 2 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug) |
 | `evidence-misleading` | 0 | — |
-| `unmeasured-assumption` | 1 | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second) |
+| `unmeasured-assumption` | 2 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width) |
 | `requirement-misread` | 0 | — |
 | `visual-hierarchy-gap` | 2 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) |
 | `implicit-state-clobbered` | 1 | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) |
@@ -185,6 +189,10 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Kiểm tra StudyCard có Header giữ vạch trong luồng flex và thẻ không có Header không sinh study-card-rule. ([2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus))
 - [ ] `test`: Cấm các class focus-visible:ring-* cạnh tranh trên trường nhập và focus-visible:border-ring trên Button/TabsTrigger/Toggle/Badge. ([2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus))
 - [ ] `guard`: Guard trong architecture-guard.test.ts chặn content-visibility và contain: paint|strict|content trong mọi tệp src/core/styles/*.css, buộc volume tự bật dưới [data-book=<templateKey>]. ([2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility))
+- [ ] `test`: Test trong `kgiu-ui4-blockers.test.tsx` kiểm nhánh `given` không có `whitespace-nowrap`, `.eb-f-glue` dính đuôi không khoảng trắng, và `size: line` vẽ `<textarea>`. ([2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width))
+- [ ] `guard`: Bổ sung đo tràn chữ `input`/`textarea` (`scrollWidth > clientWidth`) và vùng chạm ≥ 44 px vào `tools/ebook-pipeline/audit-lab.mjs`. ([2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width))
+- [ ] `test`: Test trong `kgiu-ui4-blockers.test.tsx` xác minh `<th scope=rowgroup|row>` sau `rowSpan` với `headerColumns: 2`, `aria-disabled`, `data-action` và `role="status"`. ([2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics](#2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics))
+- [ ] `guard`: Kiểm tự động trong `audit-lab.mjs` đặt `--eb-font-scale: 1.3` và báo lỗi nếu tỷ lệ đoạn chữ co giãn dưới ngưỡng. ([2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale))
 
 **`verification-gap`** — Kiểm chứng sai hoặc thiếu: ảnh gây hiểu lầm, chưa chụp, đo sai, báo xong khi chưa kiểm
 
@@ -209,6 +217,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 **`a11y`** — Truy cập: nhãn, focus, tương phản
 
 - [ ] `test`: Hover tooltip assertions in deck-detail-view.test.tsx cover every icon-only action and mastery indicator in the deck card list. ([2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips))
+- [ ] `test`: Unit test `ebook-media-meta.test.ts` xác nhận `buildDocumentMediaMetaResolver` ưu tiên bản dịch `alt` khi bật dịch và trả `alt` gốc khi tắt dịch. ([2026-12-23-ebook-reader-missing-resolve-media-meta](#2026-12-23-ebook-reader-missing-resolve-media-meta))
 
 **`compat`** — Trình duyệt, thiết bị, môi trường chạy
 
@@ -1189,6 +1198,148 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `guard`: Guard trong architecture-guard.test.ts chặn content-visibility và contain: paint|strict|content trong mọi tệp src/core/styles/*.css, buộc volume tự bật dưới [data-book=<templateKey>]. (`packages/ebook-templates/tests/architecture-guard.test.ts`)
 - **File liên quan:** `packages/ebook-templates/src/core/styles/primitives.css`, `packages/ebook-templates/tests/architecture-guard.test.ts`, `docs/product/features/ebooks/content-schema.md`
 - **Thẻ:** `ebook`, `content-visibility`, `paint-containment`, `css-scoping`
+
+<a id="2026-12-23-ebook-core-fill-layout-and-hangul-width"></a>
+### 2026-12-23-ebook-core-fill-layout-and-hangul-width — Core exercise-fill đặt nowrap cho câu mẫu, dùng flex-wrap chèn khoảng trắng giả trước đuôi tiếng Hàn và đo ô bằng đơn vị ch làm cắt chữ Hangul
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `critical` · FIXED
+- **Pattern kỹ thuật:** `unmeasured-assumption`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Trong vòng soát UI-3 (UO-1, UO-2, US-9, N-2): (1) nhánh `given` của `exercise-fill-segments.tsx` dùng `whitespace-nowrap` khiến câu mẫu dài tràn 170–223 px khỏi khung 328 px ở 360 px; (2) bố cục `flex-wrap gap-1.5` tạo khoảng trắng giả giữa ô trống và đuôi tiếng Hàn (`고`, `에서`) gây sai chính tả và rớt dòng vụn; (3) ô điền dùng đơn vị `ch` (đo theo số `0` Latin) và trần `36ch` khiến 9/24 đáp án Hangul cả dòng bị cắt ngang.
+- **Nguyên nhân trực tiếp:**
+  `exercise-fill-segments.tsx` bọc đoạn `given` bằng `whitespace-nowrap`, trải các phân đoạn câu trong container `flex-wrap gap-1.5`, và `book-blank-input.tsx` tính bề rộng ô theo ký tự `ch` với trần cứng `36ch`.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Core giả định mọi câu điền ngắn (một cụm từ) nên dùng flex-wrap + gap và đặt nowrap cho cả nhánh `given` lẫn phần điền.
+  2. Tính bề rộng ô từ số ký tự `ch` mà không đo thực tế trên câu Hangul dài (một âm tiết Hangul rộng gần 2ch) nên câu viết cả dòng bị cắt chữ.
+  3. Bộ kiểm thử tự động `audit-lab.mjs` chưa đo `input`/`textarea` bị tràn (`scrollWidth > clientWidth`) và chưa kiểm clipping trên văn bản nội tuyến dài ở 360 px.
+- **Nguyên nhân gốc:**
+  Thiết kế bố cục điền chỗ trống dựa trên giả định chiều rộng ký tự Latin và câu ngắn, thiếu phép đo hình học trực tiếp trên trình duyệt cho ô nhập và câu mẫu dài tiếng Hàn.
+- **Cách sửa:**
+  Gỡ `whitespace-nowrap` khỏi nhánh `given` và dùng `box-decoration-break: clone` để gạch chân theo từng dòng; bổ sung trường tuỳ chọn `blank.size` (`s|m|l|line`) trong schema và nhánh chiến lược `inlineFlowFill` (bật cho KGIU, giữ nguyên sách cũ) vẽ câu chảy inline trong `<p>`, dán đuôi tiếng Hàn bằng `.eb-f-glue`, đặt bề rộng theo `em` và dùng `<textarea>` tự cao cho ô cả dòng (`size: "line"`).
+- **Phát hiện thế nào:**
+  Người soát Opus và Sonnet đo hình học DOM ở 360 px và 1440 px trên ba chương thử KGIU (UO-1, UO-2, US-9, N-2).
+- **Vì sao lọt qua các kiểm tra:**
+  Unit test jsdom không chạy layout engine nên không thấy overflow của `whitespace-nowrap`, khoảng trắng do `gap-1.5`, hay `input.scrollWidth > clientWidth`; `audit-lab.mjs` bản cũ bỏ qua `input` và `textarea`.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Nhánh `inlineFlowFill` chỉ bật qua chiến lược câu hỏi của KGIU; Tập 1–6 và TOPIK II giữ nguyên DOM và mốc hồi quy, ngoại trừ gỡ `whitespace-nowrap` ở nhánh `given` giúp tránh tràn màn nhỏ.
+  - Đã kiểm: Chạy `kgiu-ui4-blockers.test.tsx`, `core-regression-baseline.test.tsx`, `pnpm --filter @memox/ebook-templates run test` và kiểm đo `input`/`textarea` trong `audit-lab.mjs`. (`packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "whitespace-nowrap|ch\b" packages/ebook-templates/src/core/blocks/exercise-fill-segments.tsx packages/ebook-templates/src/core/primitives/book-blank-input.tsx`
+  - `not_applicable` packages/ebook-templates/src/core/blocks/exercise-fill-segments.tsx:458: Chỉ giữ nowrap trên nhóm ô + đuôi ngắn ở nhánh sách cũ; nhánh `given` không còn nowrap.
+  - `fixed` packages/ebook-templates/src/core/primitives/book-blank-input.tsx:81: Bổ sung nhánh `size` dùng đơn vị `em` và `textarea` tự cao khi `size === 'line'`.
+- **Phòng ngừa:**
+  - `test`: Test trong `kgiu-ui4-blockers.test.tsx` kiểm nhánh `given` không có `whitespace-nowrap`, `.eb-f-glue` dính đuôi không khoảng trắng, và `size: line` vẽ `<textarea>`. (`packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx`)
+  - `guard`: Bổ sung đo tràn chữ `input`/`textarea` (`scrollWidth > clientWidth`) và vùng chạm ≥ 44 px vào `tools/ebook-pipeline/audit-lab.mjs`. (`tools/ebook-pipeline/audit-lab.mjs`)
+- **File liên quan:** `packages/ebook-templates/src/core/schema/blocks.ts`, `packages/ebook-templates/src/core/blocks/exercise-fill-segments.tsx`, `packages/ebook-templates/src/core/primitives/book-blank-input.tsx`, `packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx`
+- **Thẻ:** `ebook`, `core`, `exercise-fill`, `hangul`, `mobile-overflow`
+
+<a id="2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics"></a>
+### 2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics — Core bảng dùng chỉ số mảng bỏ qua rowSpan làm sai thẻ th, còn chân bài dùng disabled và selector :first-child gây mất focus và tô nhầm nút
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `default-behaviour-unoverridden`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Trong vòng soát UI-3 (UO-33, UO-40, N-3): (1) ở bảng có `rowSpan` hai cột đầu (Cao cấp tr. 31, 34), hàng kế dưới không khai ô bị gộp nên `cellIdx === 0` gán nhầm cột 2 thành `<th>` ở hàng dưới nhưng lại để `<td>` ở hàng trên; (2) nút `Làm lại` nằm trong `<span>` riêng nên khớp `button:first-child` và bị tô kiểu nút `Kiểm tra`; (3) bấm `Kiểm tra` bằng bàn phím khiến thuộc tính HTML `disabled` khoá nút và làm focus rơi về `<body>`.
+- **Nguyên nhân trực tiếp:**
+  `book-cue-table.tsx` kiểm `cellIdx === 0` thay vì tính chỉ số cột thật qua lưới `rowSpan`/`colSpan`; `exercise-footer.tsx` dùng thuộc tính `disabled` mà không gán `data-action` rõ ràng cho từng nút.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Khi hỗ trợ `rowSpan`/`colSpan` trong `book-cue-table.tsx`, tác giả vẫn giữ điều kiện `cellIdx === 0` cho đầu hàng mà không theo dõi ma trận ô đã chiếm.
+  2. Chân bài tập không đặt thuộc tính định danh hành động (`data-action`) nên kit phải dựa vào `button:first-child`, vốn dễ gãy khi nút có wrapper `<span>`.
+  3. Dùng mặc định HTML `disabled` cho nút `Kiểm tra` sau khi bấm mà không xét hành vi trình duyệt đánh rơi focus bàn phím về `<body>`.
+- **Nguyên nhân gốc:**
+  Core thiếu hợp đồng tường minh cho số cột đầu hàng sau gộp ô (`headerColumns`) và cho định danh/trạng thái trợ năng của các nút hành động trong chân bài tập.
+- **Cách sửa:**
+  Thêm trường `headerColumns?: number` vào `cue-table` và tính chỉ số cột thật qua `rowSpan`/`colSpan` trong `book-cue-table.tsx` để phát `<th scope="row|rowgroup">`; thêm `data-action="check|reveal-answers|reset"` và `aria-disabled` (thay `disabled`) ở `exercise-footer.tsx` kèm vùng `role="status"` cho mọi sách.
+- **Phát hiện thế nào:**
+  Người soát Opus và Sonnet kiểm DOM bảng `cue-table`, CSS chân bài và thử điều hướng bàn phím trên `/dev/ebook-lab` (UO-33, UO-40, N-3).
+- **Vì sao lọt qua các kiểm tra:**
+  Các test cũ không có ca `rowSpan` nhiều cột đầu và không kiểm hành vi giữ focus khi bấm `Kiểm tra` hay chọn nút bằng `data-action`.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Mọi sách nhận thêm `data-action`, `aria-disabled` ở nút `Kiểm tra` và `role="status"` (ngoại lệ đã duyệt trong `ui-4-fix.md`); bảng không khai `headerColumns` vẫn giữ mặc định 1 cột đầu như cũ nhưng tính đúng cột thật khi có `rowSpan`.
+  - Đã kiểm: Cập nhật 6 test kiểm thuộc tính `aria-disabled` và thêm test hồi quy trong `kgiu-ui4-blockers.test.tsx`; toàn bộ 60 tệp test `@memox/ebook-templates` đạt. (`packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "button:first-child|disabled=" packages/ebook-templates/src/core/blocks/exercise-footer.tsx packages/ebook-templates/src/series/korean-grammar-in-use/styles/`
+  - `fixed` packages/ebook-templates/src/core/blocks/exercise-footer.tsx:108: Đã thay bằng `data-action="check"` và `ariaDisabled`.
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/styles/series.css:845: Đã chọn nút theo `[data-action="check"]` thay vì `button:first-child`.
+- **Phòng ngừa:**
+  - `test`: Test trong `kgiu-ui4-blockers.test.tsx` xác minh `<th scope=rowgroup|row>` sau `rowSpan` với `headerColumns: 2`, `aria-disabled`, `data-action` và `role="status"`. (`packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx`)
+- **File liên quan:** `packages/ebook-templates/src/core/schema/blocks.ts`, `packages/ebook-templates/src/core/primitives/book-cue-table.tsx`, `packages/ebook-templates/src/core/blocks/exercise-footer.tsx`, `packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx`
+- **Thẻ:** `ebook`, `core`, `a11y`, `table-rowspan`, `keyboard-focus`
+
+<a id="2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale"></a>
+### 2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale — Stylesheet KGIU dùng font-size rem cố định không nhân --eb-font-scale khiến nút cỡ chữ trình đọc không có tác dụng
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `partial-rollout`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Khi người học chỉnh cỡ chữ trình đọc lên 1,3× hoặc 1,5× (`--eb-font-scale`), 66%–85% đoạn chữ trên cả ba cuốn KGIU (Sơ cấp 78%, Trung cấp 85%, Cao cấp 66%) giữ nguyên kích thước không đổi (US-8, UO-54).
+- **Nguyên nhân trực tiếp:**
+  Các tệp `series.css` và ba `palette.css` của bộ `korean-grammar-in-use` khai báo trực tiếp `font-size: <số>rem` (hoặc `clamp(<rem>, <vw>, <rem>)`) mà không nhân với `var(--eb-font-scale, 1)`.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Trình đọc MemoX điều chỉnh cỡ chữ bằng biến CSS `--eb-font-scale` thay vì đổi `font-size` trên `html`.
+  2. Khi tinh chỉnh tỉ lệ cỡ chữ bản in trong UI-3, các luật mới trong `series.css` và ba `palette.css` viết thẳng đơn vị `rem` mà không bọc `calc(... * var(--eb-font-scale, 1))`.
+  3. Bộ kiểm `audit-lab.mjs` chỉ đo ở `--eb-font-scale: 1`, không thử đổi `--eb-font-scale` để phát hiện văn bản không co giãn.
+- **Nguyên nhân gốc:**
+  Thiếu phép kiểm tự động xác minh phản hồi của văn bản khi thay đổi `--eb-font-scale`, nên các quy tắc cỡ chữ cố định bằng `rem` dễ dàng lọt vào stylesheet của volume.
+- **Cách sửa:**
+  Nhân `var(--eb-font-scale, 1)` vào mọi khai báo `font-size` trong `series/korean-grammar-in-use/styles/series.css` và cả ba `volumes/korean-grammar-in-use/*/styles/palette.css`; đồng thời bổ sung phép kiểm `--eb-font-scale: 1.3` trong `tools/ebook-pipeline/audit-lab.mjs`.
+- **Phát hiện thế nào:**
+  Người soát Opus và Sonnet kiểm thực tế thanh trượt cỡ chữ trên `/dev/ebook-lab` với `--eb-font-scale: 1.3` và `1.5` (US-8, UO-54).
+- **Vì sao lọt qua các kiểm tra:**
+  `audit-lab.mjs` và unit test jsdom chỉ kiểm ở tỉ lệ mặc định 1.0, không đo tỷ số `fontSize(1.3) / fontSize(1.0)` trên DOM thật.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Chỉ đổi stylesheet của bộ `korean-grammar-in-use`; ở `--eb-font-scale: 1` kích thước tính ra giống hệt thiết kế bản in, còn khi tăng cỡ chữ toàn bộ nội dung co giãn đồng bộ.
+  - Đã kiểm: Chạy truy vấn `rg` xác nhận 0 khai báo `font-size: <số>rem` cố định còn sót trong bộ KGIU và chạy kiểm `--eb-font-scale: 1.3` trong `audit-lab.mjs`. (`tools/ebook-pipeline/audit-lab.mjs`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "font-size:\s*[0-9.]+rem" packages/ebook-templates/src/series/korean-grammar-in-use/styles/ packages/ebook-templates/src/volumes/korean-grammar-in-use/`
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/styles/series.css: 0 khai báo `font-size` cố định không nhân `--eb-font-scale`.
+  - `fixed` packages/ebook-templates/src/volumes/korean-grammar-in-use/: Cả 3 `palette.css` đều nhân `var(--eb-font-scale, 1)`.
+- **Phòng ngừa:**
+  - `guard`: Kiểm tự động trong `audit-lab.mjs` đặt `--eb-font-scale: 1.3` và báo lỗi nếu tỷ lệ đoạn chữ co giãn dưới ngưỡng. (`tools/ebook-pipeline/audit-lab.mjs`)
+- **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/styles/series.css`, `packages/ebook-templates/src/volumes/korean-grammar-in-use/beginner/styles/palette.css`, `packages/ebook-templates/src/volumes/korean-grammar-in-use/intermediate/styles/palette.css`, `packages/ebook-templates/src/volumes/korean-grammar-in-use/advanced/styles/palette.css`, `tools/ebook-pipeline/audit-lab.mjs`
+- **Thẻ:** `ebook`, `font-scale`, `typography`, `accessibility`
+
+<a id="2026-12-23-ebook-reader-missing-resolve-media-meta"></a>
+### 2026-12-23-ebook-reader-missing-resolve-media-meta — Trình đọc thật và trang xem trước admin không truyền resolveMediaMeta vào EbookRuntimeHost
+
+- **Loại:** Lỗi kỹ thuật · nhóm `a11y` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `partial-rollout`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Khi thêm `resolveMediaMeta` ở UI-2/UI-3 để cung cấp `alt` đã dịch và tỉ lệ khung ảnh cho ô trống khi thiếu tranh (UO-36), hàm này chỉ được nối ở `/dev/ebook-lab`, còn hai màn hình thật `EbookReaderScreen` và `AdminEbookChapterScreen` bỏ trống, khiến trình đọc thật mất mô tả ảnh đã dịch và thông tin khung ảnh.
+- **Nguyên nhân trực tiếp:**
+  Chỉ truyền `resolveMediaMeta` trong `apps/web/src/app/dev/ebook-lab-page.tsx`, không xây dựng bộ giải metadata chung từ tài liệu chương để gắn cho `ebook-reader-screen.tsx` và `admin-ebook-chapter-screen.tsx`.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. `resolveMediaMeta` được khai báo tuỳ chọn (`?`) trên `EbookRuntimeHost` để không làm gãy các bài test cũ.
+  2. Khi thêm tính năng cho vòng kiểm thử lab, chỉ nối `resolveMediaMeta` vào `ebook-lab-page.tsx` mà quên rà soát toàn bộ nơi khởi tạo `EbookRuntimeHost`.
+  3. Vòng kiểm UI-2/UI-3 chỉ chạy trên `/dev/ebook-lab`, không kiểm các màn hình thật `EbookReaderScreen` và `AdminEbookChapterScreen`.
+- **Nguyên nhân gốc:**
+  Thiếu kiểm tra danh sách toàn bộ nơi khởi tạo `EbookRuntimeHost` khi mở rộng hợp đồng tuỳ chọn giữa trình đọc web và `@memox/ebook-templates`.
+- **Cách sửa:**
+  Tạo helper dùng chung `buildDocumentMediaMetaResolver` trong `apps/web/src/features/ebooks/domain/ebook-media-meta.ts` (trích xuất `alt` ưu tiên bản dịch theo `showTranslation` cho mọi loại khối) và nối vào cả `EbookReaderScreen` lẫn `AdminEbookChapterScreen` (cùng `uiLang` cho nút giao diện).
+- **Phát hiện thế nào:**
+  Người soát Opus kiểm mọi nơi dựng `EbookRuntimeHost` trong `apps/web/src` (UO-36) và Sonnet xác nhận lại ở vòng 2.
+- **Vì sao lọt qua các kiểm tra:**
+  TypeScript không báo lỗi vì `resolveMediaMeta` là thuộc tính tuỳ chọn, còn bài kiểm trình duyệt chỉ mở `/dev/ebook-lab`.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: `EbookReaderScreen` và `AdminEbookChapterScreen` nhận thêm `resolveMediaMeta` và `uiLang`; không đổi truy vấn DB hay đường tải ảnh.
+  - Đã kiểm: Chạy `ebook-media-meta.test.ts`, `ebook-reader-screen.test.tsx`, `admin-ebook-chapter-screen.test.tsx` và `pnpm --filter @memox/web run typecheck`. (`apps/web/src/features/ebooks/domain/ebook-media-meta.test.ts`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "resolveMediaMeta" apps/web/src packages/ebook-templates/src`
+  - `fixed` apps/web/src/features/ebooks/screens/ebook-reader-screen.tsx:60: Đã nối `buildDocumentMediaMetaResolver` vào `EbookReaderScreen`.
+  - `fixed` apps/web/src/features/ebooks/screens/admin-ebook-chapter-screen.tsx:38: Đã nối `buildDocumentMediaMetaResolver` vào `AdminEbookChapterScreen`.
+  - `not_applicable` apps/web/src/app/dev/ebook-lab-page.tsx:139: Lab giữ resolver từ manifest + tài liệu.
+- **Phòng ngừa:**
+  - `test`: Unit test `ebook-media-meta.test.ts` xác nhận `buildDocumentMediaMetaResolver` ưu tiên bản dịch `alt` khi bật dịch và trả `alt` gốc khi tắt dịch. (`apps/web/src/features/ebooks/domain/ebook-media-meta.test.ts`)
+- **File liên quan:** `apps/web/src/features/ebooks/domain/ebook-media-meta.ts`, `apps/web/src/features/ebooks/domain/ebook-media-meta.test.ts`, `apps/web/src/features/ebooks/screens/ebook-reader-screen.tsx`, `apps/web/src/features/ebooks/screens/admin-ebook-chapter-screen.tsx`
+- **Thẻ:** `ebook`, `reader`, `admin-preview`, `media-meta`
 
 ## Ý nghĩa các giá trị
 

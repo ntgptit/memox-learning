@@ -1,0 +1,58 @@
+id: 2026-12-23-ebook-reader-missing-resolve-media-meta
+analysis_version: 2
+title: "Trình đọc thật và trang xem trước admin không truyền resolveMediaMeta vào EbookRuntimeHost"
+status: FIXED
+kind: technical
+found_by: review
+severity: major
+area:
+- ebooks
+class: a11y
+pattern: partial-rollout
+symptom: |
+  Khi thêm `resolveMediaMeta` ở UI-2/UI-3 để cung cấp `alt` đã dịch và tỉ lệ khung ảnh cho ô trống khi thiếu tranh (UO-36), hàm này chỉ được nối ở `/dev/ebook-lab`, còn hai màn hình thật `EbookReaderScreen` và `AdminEbookChapterScreen` bỏ trống, khiến trình đọc thật mất mô tả ảnh đã dịch và thông tin khung ảnh.
+detection: |
+  Người soát Opus kiểm mọi nơi dựng `EbookRuntimeHost` trong `apps/web/src` (UO-36) và Sonnet xác nhận lại ở vòng 2.
+direct_cause: |
+  Chỉ truyền `resolveMediaMeta` trong `apps/web/src/app/dev/ebook-lab-page.tsx`, không xây dựng bộ giải metadata chung từ tài liệu chương để gắn cho `ebook-reader-screen.tsx` và `admin-ebook-chapter-screen.tsx`.
+why_chain:
+- "`resolveMediaMeta` được khai báo tuỳ chọn (`?`) trên `EbookRuntimeHost` để không làm gãy các bài test cũ."
+- "Khi thêm tính năng cho vòng kiểm thử lab, chỉ nối `resolveMediaMeta` vào `ebook-lab-page.tsx` mà quên rà soát toàn bộ nơi khởi tạo `EbookRuntimeHost`."
+- "Vòng kiểm UI-2/UI-3 chỉ chạy trên `/dev/ebook-lab`, không kiểm các màn hình thật `EbookReaderScreen` và `AdminEbookChapterScreen`."
+root_cause: |
+  Thiếu kiểm tra danh sách toàn bộ nơi khởi tạo `EbookRuntimeHost` khi mở rộng hợp đồng tuỳ chọn giữa trình đọc web và `@memox/ebook-templates`.
+fix: |
+  Tạo helper dùng chung `buildDocumentMediaMetaResolver` trong `apps/web/src/features/ebooks/domain/ebook-media-meta.ts` (trích xuất `alt` ưu tiên bản dịch theo `showTranslation` cho mọi loại khối) và nối vào cả `EbookReaderScreen` lẫn `AdminEbookChapterScreen` (cùng `uiLang` cho nút giao diện).
+escape: |
+  TypeScript không báo lỗi vì `resolveMediaMeta` là thuộc tính tuỳ chọn, còn bài kiểm trình duyệt chỉ mở `/dev/ebook-lab`.
+regression:
+  risk: low
+  affected: "`EbookReaderScreen` và `AdminEbookChapterScreen` nhận thêm `resolveMediaMeta` và `uiLang`; không đổi truy vấn DB hay đường tải ảnh."
+  verified: "Chạy `ebook-media-meta.test.ts`, `ebook-reader-screen.test.tsx`, `admin-ebook-chapter-screen.test.tsx` và `pnpm --filter @memox/web run typecheck`."
+  ref: apps/web/src/features/ebooks/domain/ebook-media-meta.test.ts
+similar:
+  query: 'rg -n "resolveMediaMeta" apps/web/src packages/ebook-templates/src'
+  results:
+  - where: apps/web/src/features/ebooks/screens/ebook-reader-screen.tsx:60
+    action: fixed
+    note: "Đã nối `buildDocumentMediaMetaResolver` vào `EbookReaderScreen`."
+  - where: apps/web/src/features/ebooks/screens/admin-ebook-chapter-screen.tsx:38
+    action: fixed
+    note: "Đã nối `buildDocumentMediaMetaResolver` vào `AdminEbookChapterScreen`."
+  - where: apps/web/src/app/dev/ebook-lab-page.tsx:139
+    action: not_applicable
+    note: "Lab giữ resolver từ manifest + tài liệu."
+prevention:
+- type: test
+  what: "Unit test `ebook-media-meta.test.ts` xác nhận `buildDocumentMediaMetaResolver` ưu tiên bản dịch `alt` khi bật dịch và trả `alt` gốc khi tắt dịch."
+  ref: apps/web/src/features/ebooks/domain/ebook-media-meta.test.ts
+files:
+- apps/web/src/features/ebooks/domain/ebook-media-meta.ts
+- apps/web/src/features/ebooks/domain/ebook-media-meta.test.ts
+- apps/web/src/features/ebooks/screens/ebook-reader-screen.tsx
+- apps/web/src/features/ebooks/screens/admin-ebook-chapter-screen.tsx
+tags:
+- ebook
+- reader
+- admin-preview
+- media-meta
