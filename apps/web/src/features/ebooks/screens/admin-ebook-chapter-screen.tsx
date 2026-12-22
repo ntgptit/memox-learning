@@ -1,8 +1,11 @@
 import type { EbookRuntimeHost } from '@memox/ebook-templates/renderer'
 import { useMemo } from 'react'
+import { useIntl } from 'react-intl'
 
 import { useFrameTitle } from '@/shared/hooks/use-frame-title'
 import { useT } from '@/shared/hooks/use-t'
+
+import { buildDocumentMediaMetaResolver } from '../domain/ebook-media-meta'
 
 import { useAdminEbookChapter } from '../hooks/use-admin-ebook-chapter'
 import { AdminEbookChapterView } from '../ui/admin-ebook-chapter-view'
@@ -15,6 +18,7 @@ const EMPTY_TRANSLATIONS: Readonly<Record<string, string>> = {}
 
 export function AdminEbookChapterScreen({ ebookId, chapterId }: { ebookId: string; chapterId: string }) {
   const t = useT()
+  const { locale } = useIntl()
   const chapter = useAdminEbookChapter(ebookId, chapterId)
   useFrameTitle(chapter.studio?.chapter?.title)
 
@@ -31,6 +35,11 @@ export function AdminEbookChapterScreen({ ebookId, chapterId }: { ebookId: strin
     [chapter.selectedTranslationLang, chapter.validation.translations],
   )
 
+  const resolveMediaMeta = useMemo(
+    () => buildDocumentMediaMetaResolver(chapter.validation.document, activeTranslations, chapter.showTranslation),
+    [activeTranslations, chapter.showTranslation, chapter.validation.document],
+  )
+
   const host = useMemo((): EbookRuntimeHost | null => {
     if (chapter.validation.document === null) return null
     return {
@@ -45,6 +54,7 @@ export function AdminEbookChapterScreen({ ebookId, chapterId }: { ebookId: strin
       },
       controls: EBOOK_HOST_CONTROLS,
       resolveMediaUrl: (assetId) => chapter.signedMediaUrls[assetId] ?? null,
+      resolveMediaMeta,
       resolveAudioTrackUrl: () => null,
       answers: EMPTY_ANSWERS,
       onAnswerChange: () => undefined,
@@ -57,6 +67,7 @@ export function AdminEbookChapterScreen({ ebookId, chapterId }: { ebookId: strin
       audioState: { activeCueId: null, status: 'idle' },
       showTranslation: chapter.showTranslation,
       translationLang: chapter.selectedTranslationLang,
+      uiLang: locale,
       translations: activeTranslations,
       sourceTranslations: chapter.sourceTranslations,
     }
@@ -70,6 +81,8 @@ export function AdminEbookChapterScreen({ ebookId, chapterId }: { ebookId: strin
     chapter.validation.document,
     chapterId,
     ebookId,
+    locale,
+    resolveMediaMeta,
     t,
   ])
 

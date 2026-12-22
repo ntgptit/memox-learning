@@ -166,6 +166,7 @@ export function EbookLabPage() {
     audioState,
     showTranslation,
     translationLang: effectiveLang,
+    uiLang: 'vi',
     translations: labTranslations,
     sourceTranslations: labSourceTranslations,
   }

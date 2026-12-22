@@ -1,12 +1,15 @@
 import type { EbookRuntimeHost } from '@memox/ebook-templates/renderer'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { useMemo } from 'react'
+import { useIntl } from 'react-intl'
 
 import { useAuth } from '@/features/auth'
 import { usePreferenceValues, useSavePreference } from '@/features/preferences'
 import { useLocalDatabase } from '@/infrastructure/powersync/use-local-database'
 import { useFrameTitle } from '@/shared/hooks/use-frame-title'
 import { useT } from '@/shared/hooks/use-t'
+
+import { buildDocumentMediaMetaResolver } from '../domain/ebook-media-meta'
 
 import type { AudioElementLike } from '../hooks/use-ebook-audio'
 import { useEbookFontScale } from '../hooks/use-ebook-font-scale'
@@ -28,6 +31,7 @@ export function EbookReaderScreen({
   fetchUrls,
 }: EbookReaderScreenProps = {}) {
   const t = useT()
+  const { locale } = useIntl()
   const navigate = useNavigate()
   const params = useParams({ strict: false }) as { ebookId?: string; chapterId?: string }
   const ebookId = propEbookId ?? params.ebookId ?? ''
@@ -53,6 +57,11 @@ export function EbookReaderScreen({
 
   const revisionId = reader.bundle?.revision?.id ?? ''
 
+  const resolveMediaMeta = useMemo(
+    () => buildDocumentMediaMetaResolver(reader.document, reader.translations, reader.showTranslation),
+    [reader.document, reader.showTranslation, reader.translations],
+  )
+
   const host = useMemo((): EbookRuntimeHost | null => {
     if (reader.document === null || reader.bundle === null) return null
     return {
@@ -67,6 +76,7 @@ export function EbookReaderScreen({
       },
       controls: EBOOK_HOST_CONTROLS,
       resolveMediaUrl: reader.audio.resolveMediaUrl,
+      resolveMediaMeta,
       resolveAudioTrackUrl: reader.audio.resolveAudioTrackUrl,
       answers: reader.answers,
       onAnswerChange: reader.onAnswerChange,
@@ -82,12 +92,14 @@ export function EbookReaderScreen({
       audioState: reader.audio.audioState,
       showTranslation: reader.showTranslation,
       translationLang: reader.selectedLanguageCode,
+      uiLang: locale,
       translations: reader.translations,
       sourceTranslations: reader.sourceTranslations,
     }
   }, [
     chapterId,
     ebookId,
+    locale,
     reader.answers,
     reader.audio,
     reader.bundle,
@@ -102,6 +114,7 @@ export function EbookReaderScreen({
     reader.showTranslation,
     reader.sourceTranslations,
     reader.translations,
+    resolveMediaMeta,
     revisionId,
     t,
   ])

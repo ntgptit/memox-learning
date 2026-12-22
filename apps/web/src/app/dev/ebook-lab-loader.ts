@@ -177,29 +177,29 @@ function parseArtManifestYaml(text: string): Record<string, LabMediaMetaEntry> {
       continue
     }
     if (currentSlot === null) continue
-    const widthMatch = /^\s+width:\s*(\d+)\s*$/.exec(rawLine)
+    const widthMatch = /^ {4}width:\s*(\d+)\s*$/.exec(rawLine)
     if (widthMatch !== null) {
       width = Number(widthMatch[1])
       inAlt = false
       continue
     }
-    const heightMatch = /^\s+height:\s*(\d+)\s*$/.exec(rawLine)
+    const heightMatch = /^ {4}height:\s*(\d+)\s*$/.exec(rawLine)
     if (heightMatch !== null) {
       height = Number(heightMatch[1])
       inAlt = false
       continue
     }
-    if (/^\s+alt:\s*$/.test(rawLine)) {
+    if (/^ {4}alt:\s*$/.test(rawLine)) {
       inAlt = true
       continue
     }
     if (inAlt) {
-      const langMatch = /^\s{6,}(ko|en|vi):\s*(.+)$/.exec(rawLine)
+      const langMatch = /^ {6}(ko|en|vi):\s*(.+)$/.exec(rawLine)
       if (langMatch !== null) {
         altByLang[langMatch[1]!] = unquoteYaml(langMatch[2]!)
         continue
       }
-      if (/^\s{4}\S/.test(rawLine)) {
+      if (/^ {0,4}\S/.test(rawLine)) {
         inAlt = false
       }
     }
