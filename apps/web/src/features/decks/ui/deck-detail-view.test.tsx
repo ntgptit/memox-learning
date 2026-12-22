@@ -336,6 +336,8 @@ function cardSelection(overrides: Partial<CardListSelection> = {}): CardListSele
     onClear: vi.fn(),
     onMove: vi.fn(),
     onCopy: vi.fn(),
+    onHide: vi.fn(),
+    onShow: vi.fn(),
     onRelearn: vi.fn(),
     onDelete: vi.fn(),
     ...overrides,
@@ -373,7 +375,7 @@ describe('DeckCardList (S16 cards)', () => {
     expect(link).toHaveAttribute('href', '/decks/d1/cards/c1')
     expect(link).toHaveAccessibleDescription('Đến hạn')
     expect(within(link).getByRole('img', { name: 'Mức thuộc 2 nấc' })).toBeInTheDocument()
-    expect(within(link).getByText('2 nấc')).toBeVisible()
+    expect(within(link).getByText('2/5')).toBeVisible()
     expect(within(link).getByText('김치찌개')).toHaveAttribute('lang', 'ko')
     expect(screen.getByRole('link', { name: /국수/ })).toHaveAccessibleDescription('Hộp 3')
   })
@@ -390,12 +392,14 @@ describe('DeckCardList (S16 cards)', () => {
     expect(container.querySelector('.bg-surface-raised [data-slot="empty"]')).not.toBeNull()
   })
 
-  it('filters by stage and orders the cards (ACT-C-DECK-DETAIL-FILTER-STAGE, -SORT)', async () => {
+  it('filters by stage including hidden cards and orders the cards (ACT-C-DECK-DETAIL-FILTER-STAGE, -SORT)', async () => {
     const onFilterChange = vi.fn()
     await renderWithRouter(<DeckCardList {...listProps({ onFilterChange })} />)
     await userEvent.click(await screen.findByRole('button', { name: 'Lọc và thứ tự thẻ' }))
     await userEvent.click(await screen.findByRole('menuitemradio', { name: 'Cần ôn' }))
     expect(onFilterChange).toHaveBeenCalledWith('due')
+    await userEvent.click(await screen.findByRole('menuitemradio', { name: 'Đã ẩn' }))
+    expect(onFilterChange).toHaveBeenCalledWith('excluded')
   })
 
   it('starts selecting from "Chọn thẻ" (ACT-C-DECK-DETAIL-BULK-*)', async () => {
@@ -420,6 +424,12 @@ describe('DeckCardList (S16 cards)', () => {
     expect(selection.onMove).toHaveBeenCalled()
     await userEvent.click(within(bar).getByRole('button', { name: 'Sao chép' }))
     expect(selection.onCopy).toHaveBeenCalled()
+    await userEvent.click(within(bar).getByRole('button', { name: 'Thao tác' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Ẩn khỏi học' }))
+    expect(selection.onHide).toHaveBeenCalled()
+    await userEvent.click(within(bar).getByRole('button', { name: 'Thao tác' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Hiện lại' }))
+    expect(selection.onShow).toHaveBeenCalled()
     await userEvent.click(within(bar).getByRole('button', { name: 'Thao tác' }))
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Học lại' }))
     expect(selection.onRelearn).toHaveBeenCalled()
@@ -451,5 +461,33 @@ describe('DeckCardList (S16 cards)', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Đọc to: 김치찌개' }))
     expect(onSpeak).toHaveBeenCalledWith(expect.objectContaining({ id: 'c1' }))
     assertScreenContracts(container)
+  })
+
+  it('toggles hiding a card on each row, dims hidden rows, and hides the button while selecting (ACT-C-DECK-DETAIL-EXCLUDE)', async () => {
+    const onToggleExcluded = vi.fn()
+    const cards = [
+      { id: 'c1', word: '김치찌개', meaning: 'canh kim chi', status: { kind: 'due' as const }, masteryPercent: 45 },
+      { id: 'c2', word: '국수', meaning: 'mì sợi', status: { kind: 'excluded' as const }, masteryPercent: 0 },
+    ]
+    const { container, unmount } = await renderWithRouter(<DeckCardList {...listProps({ cards, onToggleExcluded })} />)
+    const hideBtn = await screen.findByRole('button', { name: 'Ẩn thẻ: 김치찌개' })
+    expect(hideBtn).toHaveAttribute('aria-pressed', 'false')
+    await userEvent.click(hideBtn)
+    expect(onToggleExcluded).toHaveBeenCalledWith(expect.objectContaining({ id: 'c1' }))
+
+    const showBtn = screen.getByRole('button', { name: 'Hiện lại thẻ: 국수' })
+    expect(showBtn).toHaveAttribute('aria-pressed', 'true')
+    const hiddenLink = screen.getByRole('link', { name: /국수/ })
+    expect(hiddenLink).toHaveAccessibleDescription('Đã ẩn')
+    expect(hiddenLink).toHaveClass('opacity-60')
+    expect(container.querySelector('#card-c2')).toHaveAttribute('data-excluded')
+    await userEvent.click(showBtn)
+    expect(onToggleExcluded).toHaveBeenCalledWith(expect.objectContaining({ id: 'c2' }))
+
+    unmount()
+    await renderWithRouter(<DeckCardList {...listProps({ cards, onToggleExcluded, selection: cardSelection() })} />)
+    expect(await screen.findByRole('list', { name: 'Thẻ trong bộ' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Ẩn thẻ: 김치찌개' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Hiện lại thẻ: 국수' })).not.toBeInTheDocument()
   })
 })

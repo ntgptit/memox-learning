@@ -13,7 +13,7 @@ import { useDeckCards } from '../hooks/use-deck-cards'
 
 const log = createLogger('deck-bulk-cards')
 
-type DoneMessage = 'card.bulk.moved' | 'card.bulk.copied' | 'card.bulk.deleted' | 'card.bulk.relearned'
+type DoneMessage = 'card.bulk.moved' | 'card.bulk.copied' | 'card.bulk.deleted' | 'card.bulk.relearned' | 'card.bulk.hidden' | 'card.bulk.shown'
 
 export function useBulkCardActions({ database, deckId, branch = false, selection, selectedIds, deckCards, visibleIds }: { database: LocalDatabase | null; deckId: string; branch?: boolean; selection: ReturnType<typeof useCardSelection>; selectedIds: string[]; deckCards: ReturnType<typeof useDeckCards>; visibleIds: string[] }) {
   const t = useT()
@@ -48,10 +48,26 @@ export function useBulkCardActions({ database, deckId, branch = false, selection
   }
   const toggleExcluded = (cardId: string, excluded: boolean) => {
     if (database === null) return
-    new ProgressMaintenanceRepository(database).setExcluded([cardId], excluded).catch((error: unknown) => {
-      log.error('excluding the card failed', error)
+    const write = (next: boolean) => new ProgressMaintenanceRepository(database).setExcluded([cardId], next)
+    const fail = (message: string, error: unknown) => {
+      log.error(message, error)
       toast.add({ title: t('card.bulk.failed'), type: 'error', priority: 'high' })
-    })
+    }
+    write(excluded).then(
+      () => {
+        toast.add({
+          title: t(excluded ? 'card.list.hiddenToast' : 'card.list.shownToast'),
+          type: 'info',
+          actionProps: {
+            children: t('card.list.undo'),
+            onClick: () => {
+              write(!excluded).catch((error: unknown) => fail('undoing the hiding of the card failed', error))
+            },
+          },
+        })
+      },
+      (error: unknown) => fail('excluding the card failed', error),
+    )
   }
   return { run, busy, transfer, setTransfer, confirm, setConfirm, selectAll, toggleExcluded }
 }

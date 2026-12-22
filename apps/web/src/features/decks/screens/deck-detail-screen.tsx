@@ -163,6 +163,7 @@ export function DeckDetailScreen({ deckId, filter, sort, onViewChange, onDeleted
           onSortChange={(next) => changeView({ filter, sort: next })}
           narrowed={deckCards.narrowed}
           onSpeak={canSpeak ? (card) => void speak(card.word, termLang) : undefined}
+          onToggleExcluded={(card) => cardSelection.toggleExcluded(card.id, card.status?.kind !== 'excluded')}
           justAdded={deckCards.justAdded}
           endOfList={deckCards.endOfList}
           selection={cardSelection.selection}
