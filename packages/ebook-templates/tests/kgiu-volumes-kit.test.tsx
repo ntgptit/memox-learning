@@ -368,8 +368,8 @@ describe('Korean Grammar in Use volume kits (Beginner, Intermediate, Advanced)',
     expect(container.querySelector('[data-book="korean-grammar-in-use/intermediate"]')).not.toBeNull()
     expect(container.querySelector('.kgiu-int-opener-sheet')).not.toBeNull()
     expect(container.querySelector('.kgiu-int-lesson-band')).not.toBeNull()
-    expect(container.querySelector('.kgiu-int-brush-plum')).not.toBeNull()
-    expect(container.querySelector('.kgiu-int-brush-olive')).not.toBeNull()
+    expect(container.querySelector('[data-kgiu-brush="plum-brush"]')).not.toBeNull()
+    expect(container.querySelector('[data-kgiu-brush="olive-brush"]')).not.toBeNull()
     expect(container.querySelector('.kgiu-int-test-outer')).not.toBeNull()
     expect(container.querySelector('.kgiu-int-check-tab')).not.toBeNull()
 
@@ -485,6 +485,117 @@ describe('Korean Grammar in Use volume kits (Beginner, Intermediate, Advanced)',
     expect(container.querySelector('[data-dialogue-translation-box]')).not.toBeNull()
     expect(container.querySelector('.kgiu-adv-tip-pill')?.textContent).toBe('Tip')
     expect(container.querySelector('.kgiu-adv-test-header')).not.toBeNull()
-    expect(container.querySelector('.kgiu-adv-brush-violet')).not.toBeNull()
+    expect(container.querySelector('[data-kgiu-brush="violet-brush"]')).not.toBeNull()
+  })
+
+  it('enforces UI-3 rules: per-exercise translation toggle, paired Tip inside SpeakingDrill, media alt without dialogue fallback, verbatim sourceLabel, and EN/VI heading suppression', async () => {
+    const advVol = await loadVolumeDefinition('korean-grammar-in-use/advanced')
+    expect(advVol).not.toBeNull()
+
+    const doc: EbookChapterDocument = {
+      schemaVersion: 1,
+      templateKey: 'korean-grammar-in-use/advanced',
+      pages: [
+        {
+          pageId: 'p-even',
+          pageOrder: 1,
+          pageLabel: '30',
+          side: 'left',
+          pageKind: 'chapter-test',
+          blocks: [
+            {
+              blockId: 'h-sec',
+              kind: 'section-heading',
+              appearance: 'label-practice',
+              payload: { level: 3, title: '연습해 볼까요?' },
+            },
+            {
+              blockId: 'drill-tip',
+              kind: 'speaking-drill',
+              payload: {
+                modelLabel: '1',
+                modelAssetId: 'synth-scene',
+                modelLines: [{ lineId: 'ml-a', speaker: '가', text: '첫 번째 대사입니다.' }],
+                cuePairs: [{ itemId: 'cp-a', chips: ['표현 A', '표현 B'] }],
+              },
+            },
+            {
+              blockId: 'tip-after',
+              kind: 'glossary-box',
+              payload: {
+                title: 'Tip',
+                entries: [{ vocabId: 'v-tip-1', term: '단어' }],
+              },
+            },
+            {
+              blockId: 'ex-ch',
+              kind: 'exercise-choice',
+              exerciseVersion: 1,
+              payload: {
+                prompt: '알맞은 것을 고르십시오.',
+                items: [
+                  {
+                    itemId: 'q-6',
+                    sourceLabel: '6',
+                    prompt: '문장을 고르세요.',
+                    options: [
+                      { optionId: 'o1', label: '① 짧은 보기' },
+                      { optionId: 'o2', label: '② 짧은 선택' },
+                    ],
+                    correctOptionIds: ['o1'],
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    }
+
+    const host = makeHost({
+      translationLang: 'en',
+      showTranslation: true,
+      resolveMediaMeta: (id) => (id === 'synth-scene' ? { width: 960, height: 720, alt: 'Synthetic scene alt' } : undefined),
+      translations: {
+        'block:h-sec': "Let's practice",
+        'vocab:v-tip-1': 'word meaning',
+        'prompt:ex-ch': 'Choose the correct answer.',
+      },
+    })
+
+    const { container, rerender } = render(
+      <EbookChapterRenderer document={doc} host={host} volume={advVol} mode="crafted" />,
+    )
+
+    // #3: synthetic EN hidden under section label in EN mode
+    expect(container.textContent).not.toContain("Let's practice")
+    // #8 & #9: modelLabel shown, Tip paired inside SpeakingDrill (not rendered twice), alt from resolveMediaMeta (not dialogue line!)
+    expect(container.querySelector('[data-kgiu-drill-num]')?.textContent).toBe('1')
+    expect(container.querySelectorAll('[data-kgiu-tip-bubble]').length).toBe(1)
+    expect(container.querySelector('[data-kgiu-speaking-drill="drill-tip"] [data-kgiu-tip-bubble]')).not.toBeNull()
+    expect(container.querySelector('[data-media-slot="synth-scene"]')?.textContent).toContain('Synthetic scene alt')
+    expect(container.querySelector('[data-media-slot="synth-scene"]')?.textContent).not.toContain('첫 번째 대사입니다.')
+    // #4: exercise translation hidden by default, toggle reveals it
+    expect(container.textContent).not.toContain('Choose the correct answer.')
+    const toggleBtn = container.querySelector('[data-kgiu-tr-toggle="ex-ch"]') as HTMLButtonElement
+    expect(toggleBtn).not.toBeNull()
+    fireEvent.click(toggleBtn)
+    expect(container.textContent).toContain('Choose the correct answer.')
+    // #5 & #7: verbatim sourceLabel '6' without parens + 2-col short MCQ
+    expect(container.querySelector('.kgiu-item-num')?.textContent).toBe('6')
+    expect(container.querySelector('[data-choice-layout="kgiu-2col"]')).not.toBeNull()
+    // #10: even footer has italic "in Use"
+    expect(container.querySelector('.kgiu-footer-in-use')?.textContent).toBe('in Use')
+
+    // #3: VI mode shows section label translation
+    rerender(
+      <EbookChapterRenderer
+        document={doc}
+        host={{ ...host, translationLang: 'vi', translations: { ...host.translations, 'block:h-sec': 'Hãy luyện tập' } }}
+        volume={advVol}
+        mode="crafted"
+      />,
+    )
+    expect(container.textContent).toContain('Hãy luyện tập')
   })
 })
