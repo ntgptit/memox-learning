@@ -17,6 +17,7 @@ import type { StartChoice } from '../screens/exam-detail-model'
 
 import { BACK_LINK, BackLinkContent, ExamLoadError, ExamRowsSkeleton } from './exam-blocks'
 import { ExamDetailBand, ExamDetailTray, type AssignmentNotice } from './exam-detail-stage'
+import { ExamRunningDialog, type ExamRunningDialogProps } from './exam-running-dialog'
 import { ExamSettingsSheet, type ExamSettingsSheetProps } from './exam-settings-sheet'
 import { ExamDownloadDialog, type ExamDownloadDialogProps } from './exam-start-dialogs'
 import { formatExamBytes } from './exam-ui'
@@ -52,6 +53,7 @@ export interface ExamDetailViewProps {
   historyTab: ReactNode
   wordsTab: ReactNode
   startDialog: ExamSettingsSheetProps
+  runningDialog: ExamRunningDialogProps
   downloadDialog: ExamDownloadDialogProps
 }
 
@@ -175,6 +177,7 @@ export function ExamDetailView(props: ExamDetailViewProps) {
         </Tabs>
       </StagePageShell>
       <ExamSettingsSheet {...props.startDialog} />
+      <ExamRunningDialog {...props.runningDialog} />
       <ExamDownloadDialog {...props.downloadDialog} />
       {props.softLimitConfirm === undefined ? null : (
         <ConfirmDialog

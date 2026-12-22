@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { act, renderHook, waitFor } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const PROMPTS = [
   { id: 'p53', formatId: 'f1', taskNumber: 53, title: 'Chart', prompt: 'Describe.', chartData: null, minChars: 10, maxChars: 30, sampleBand5: '', sampleBand6: '', createdAt: '2026-12-01T00:00:00Z' },
@@ -13,6 +13,9 @@ const submission = (id: string, body: string, status: 'draft' | 'submitted', upd
 const QUOTA = { isPremium: false, coachWeeklyLimit: 3, writingWeeklyLimit: 1, coachUsed: 0, writingUsed: 0, coachRemaining: 3, writingRemaining: 1 }
 const current: { client: SupabaseClient | null } = { client: null }
 
+const account = { id: 'u1' }
+
+vi.mock('@/features/auth', () => ({ useAuth: () => ({ state: { status: 'signedIn', session: { user: { id: account.id } } } }) }))
 vi.mock('@/infrastructure/supabase/client', () => ({ getSupabaseClient: () => current.client }))
 
 const { useExamWriting } = await import('./use-exam-writing')
@@ -31,6 +34,11 @@ function fakeClient(mine: unknown[]) {
   return { rpc, invoke }
 }
 
+beforeEach(() => {
+  account.id = 'u1'
+  localStorage.clear()
+})
+
 describe('useExamWriting', () => {
   it('opens the latest draft of the first prompt with its 원고지 sheet and local rubric', async () => {
     fakeClient([submission('s-old', '옛 글이다.', 'submitted', '2026-12-01T00:00:00Z'), submission('s-draft', '저는 학생이다.', 'draft', '2026-12-10T00:00:00Z')])
@@ -40,7 +48,7 @@ describe('useExamWriting', () => {
     expect(result.current.current?.id).toBe('s-draft')
     expect(result.current.body).toBe('저는 학생이다.')
     expect(result.current.editable).toBe(true)
-    expect(result.current.sheet?.charCount).toBe(8)
+    expect(result.current.sheet?.charCount).toBe(9)
     expect(result.current.sheet?.zone).toBe('short')
     expect(result.current.localRubric?.source).toBe('local')
     act(() => result.current.setBody('저는 대학생이다. 그리고 서울에 산다.'))
@@ -57,7 +65,7 @@ describe('useExamWriting', () => {
     await act(async () => {
       await result.current.saveDraft()
     })
-    expect(rpc).toHaveBeenCalledWith('fc_exams_save_writing_submission', { p_submission: { id: null, prompt_id: 'p53', assignment_id: 'as1', body: '첫 글이다.', submit: false } })
+    expect(rpc).toHaveBeenCalledWith('fc_exams_save_writing_submission', { p_submission: { id: null, prompt_id: 'p53', assignment_id: 'as1', body: '첫 글이다.', char_count: 7, submit: false } })
     expect(result.current.current?.id).toBe('s-new')
     expect(result.current.dirty).toBe(false)
     await act(async () => {
@@ -233,5 +241,84 @@ describe('useExamWriting scopes the rubric, the failure and a new draft', () => 
     act(() => result.current.selectPrompt('p53'))
     expect(result.current.current).toBeNull()
     expect(result.current.body).toBe('새 A 글이다.')
+  })
+})
+
+describe('useExamWriting keeps unsaved writing on the device', () => {
+  const openStudio = async () => {
+    const hook = renderHook(() => useExamWriting('f1', 'vi'))
+    await waitFor(() => expect(hook.result.current.status).toBe('ready'))
+    return hook
+  }
+
+  it('brings back the unsaved text after the screen was closed', async () => {
+    fakeClient([submission('s-draft', '저는 학생이다.', 'draft', '2026-12-10T00:00:00Z')])
+    const first = await openStudio()
+    act(() => first.result.current.setBody('저는 학생이다. 이어서 쓴다.'))
+    first.unmount()
+    const second = await openStudio()
+    expect(second.result.current.body).toBe('저는 학생이다. 이어서 쓴다.')
+    expect(second.result.current.dirty).toBe(true)
+  })
+
+  it('reopens a new writing that was started after a submitted one', async () => {
+    fakeClient([submission('s-old', '옛 글이다.', 'submitted', '2026-12-01T00:00:00Z')])
+    const first = await openStudio()
+    act(() => first.result.current.startNew())
+    act(() => first.result.current.setBody('새 글이다.'))
+    first.unmount()
+    const second = await openStudio()
+    expect(second.result.current.current).toBeNull()
+    expect(second.result.current.body).toBe('새 글이다.')
+  })
+
+  it('forgets the device copy once saved, even when the screen closed before the answer', async () => {
+    const { rpc } = fakeClient([])
+    const pending = deferred<{ data: unknown; error: null }>()
+    const first = await openStudio()
+    act(() => first.result.current.setBody('첫 글이다.'))
+    rpc.mockImplementationOnce(() => pending.promise)
+    let saving: Promise<unknown> = Promise.resolve()
+    act(() => {
+      saving = first.result.current.saveDraft()
+    })
+    first.unmount()
+    pending.resolve({ data: submission('s-new', '첫 글이다.', 'draft', '2026-12-16T10:00:00Z'), error: null })
+    await saving
+    const second = await openStudio()
+    expect(second.result.current.body).toBe('')
+  })
+
+  it('does not show the text of another account', async () => {
+    fakeClient([])
+    const first = await openStudio()
+    act(() => first.result.current.setBody('비밀 글이다.'))
+    first.unmount()
+    account.id = 'u2'
+    expect((await openStudio()).result.current.body).toBe('')
+  })
+
+  it('shows the submitted text, not an old edit, when the writing was submitted on another device', async () => {
+    fakeClient([submission('s1', '초안', 'draft', '2026-12-10T00:00:00Z')])
+    const first = await openStudio()
+    act(() => first.result.current.setBody('고친 초안'))
+    first.unmount()
+    fakeClient([submission('s1', '제출한 글', 'submitted', '2026-12-11T00:00:00Z')])
+    expect((await openStudio()).result.current.body).toBe('제출한 글')
+  })
+
+  it('says how far a too long writing is over the limit and does not send it', async () => {
+    const { rpc } = fakeClient([])
+    const { result } = await openStudio()
+    act(() => result.current.setBody('가'.repeat(2003)))
+    expect(result.current.overBy).toBe(3)
+    rpc.mockClear()
+    await act(async () => {
+      await result.current.submit()
+    })
+    expect(rpc).not.toHaveBeenCalled()
+    expect(result.current.failed).toBe(false)
+    act(() => result.current.setBody('가'.repeat(2000)))
+    expect(result.current.overBy).toBe(0)
   })
 })

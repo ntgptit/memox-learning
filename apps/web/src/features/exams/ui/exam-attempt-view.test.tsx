@@ -6,6 +6,7 @@ import { renderWithIntl } from '../../../../tests/render'
 import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { ExamGroup, QuestionStep } from '../domain/exam-model'
 
+import { AttemptClockChip } from './exam-attempt-bars'
 import { ExamAttemptView, type ExamAttemptViewProps } from './exam-attempt-view'
 
 const group: ExamGroup = {
@@ -44,7 +45,7 @@ function props(overrides: Partial<ExamAttemptViewProps> = {}): ExamAttemptViewPr
     interaction: 'save',
     confirm: null,
     onConfirmChange: vi.fn(),
-    top: { title: 'TOPIK I kỳ 102', part: 'Đọc', clock: { text: '38:20', label: 'Thời gian còn lại', urgency: 'normal' }, submitting: false },
+    top: { title: 'TOPIK I kỳ 102', part: 'Đọc', clock: <AttemptClockChip text="38:20" label="Thời gian còn lại" urgency="normal" />, submitting: false },
     menu: { audio: null, autoAdvance: null },
     question: { step, answer: null, checked: false, isCorrect: null, revealed: null, bookmarked: false, note: '' },
     index: 0,
@@ -226,9 +227,41 @@ describe('ExamAttemptView (S27, SCR-C-EXAM-ATTEMPT)', () => {
   })
 
   it('says a trial does not count (TPK-TRY-01)', () => {
-    renderWithIntl(<ExamAttemptView {...props({ trialScope: 'Lượt thử · Thi thử cả đề' })} />)
-    expect(screen.getByText('Lượt thử · Thi thử cả đề')).toBeInTheDocument()
+    renderWithIntl(<ExamAttemptView {...props({ trialScope: 'Lượt thử · Làm bài thi cả đề' })} />)
+    expect(screen.getByText('Lượt thử · Làm bài thi cả đề')).toBeInTheDocument()
     expect(screen.getByText(/Không tính vào số liệu của người học/)).toBeInTheDocument()
+  })
+
+  it('moves the player to the part of the question in practice, and lets an exam recording run on', () => {
+    const at = (startSeconds: number, playThrough: boolean) => ({ mediaId: 'audio-all', src: 'https://media.example/topik-ii.mp3', startSeconds, rate: 1, autoplay: false, playThrough })
+    for (const [playThrough, expected] of [[false, 600], [true, 30]] as const) {
+      const view = renderWithIntl(<ExamAttemptView {...props({ audio: at(30, playThrough) })} />)
+      const player = () => {
+        const audio = view.container.querySelector<HTMLAudioElement>('[data-part="xbar"] audio')
+        if (audio === null) throw new Error('missing audio element in top bar')
+        return audio
+      }
+      fireEvent.loadedMetadata(player())
+      view.rerender(<ExamAttemptView {...props({ index: 1, audio: at(600, playThrough) })} />)
+      fireEvent.loadedMetadata(player())
+      expect(player().currentTime).toBe(expected)
+      view.unmount()
+    }
+  })
+
+  it('says that the account takes an exam on another device and offers only to check again or leave (ST-C-EXAM-ATTEMPT-OTHER-DEVICE)', async () => {
+    const device = { open: true, checking: false, onRetry: vi.fn(), onLeave: vi.fn() }
+    const { rerender } = renderWithIntl(<ExamAttemptView {...props({ device })} />)
+    const dialog = screen.getByRole('alertdialog', { name: 'Đang thi trên thiết bị khác' })
+    expect(dialog).toHaveTextContent('không dùng đồng thời hai thiết bị')
+    await userEvent.keyboard('{Escape}')
+    expect(dialog).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Kiểm tra lại' }))
+    expect(device.onRetry).toHaveBeenCalledOnce()
+    await userEvent.click(screen.getByRole('button', { name: 'Thoát' }))
+    expect(device.onLeave).toHaveBeenCalledOnce()
+    rerender(<ExamAttemptView {...props({ device: { ...device, checking: true } })} />)
+    expect(screen.getByRole('button', { name: 'Kiểm tra lại' })).toBeDisabled()
   })
 
   it('keeps the same audio element playing across groups that share one listening track and remounts only when mediaId changes', () => {

@@ -6,13 +6,11 @@ Quyết định: hosting trên Vercel (chủ dự án chốt 2026-11-06). WBS 6.
 
 Repo đã chuyển sang `ntgptit/memox-learning`. Project hiện dùng là `memox-learning` (id `prj_kJ2B9L1vw5q21oCi8UkshtrnOAtF`), tạo ngày 2026-12-21 trong team `giapnt1994-2858`, liên kết với `ntgptit/memox-learning`, Production Branch `main`. Cấu hình build lấy từ `vercel.json`; bốn biến `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_POWERSYNC_URL`, `VITE_VAPID_PUBLIC_KEY` (mọi giá trị public, giống `apps/web/.env.local`) đã nhập cho Production và Preview. Mức bảo vệ để mặc định của team (`all_except_custom_domains`), xem mục 3. Project cũ `study-bloom` (`prj_sMAK5HBNeKnY6WmEy4GsJvSDpA4p`, nối với `ntgptit/study-bloom`) không còn là nguồn deploy của repo này.
 
-Bản production đầu của `memox-learning` build khi commit này vào `main`. Hook `.claude/hooks/vercel-preview-deploy.py` vẫn gắn cứng project và repo cũ nên chặn deploy bằng tool; deploy qua push lên `main`.
-
-Phần còn lại của tài liệu viết cho project cũ (tên `study-bloom`, ngày 2026-11-06); chỉ đổi tên project, repo và domain khi áp dụng.
+Bản production đầu của `memox-learning` build khi commit này vào `main`. Hook `.claude/hooks/vercel-preview-deploy.py` cho deploy preview của project và repo này từ 2026-12-22; production vẫn chỉ qua push lên `main`.
 
 ## 1. Import project (làm một lần)
 
-1. Vercel → **Add New → Project** → chọn repo `ntgptit/study-bloom`.
+1. Vercel → **Add New → Project** → chọn repo `ntgptit/memox-learning`.
 2. **Root Directory:** để trống (gốc repo). Build chạy từ gốc vì là pnpm workspace; `vercel.json` đã đặt `installCommand`, `buildCommand` và `outputDirectory` (`apps/web/dist`).
 3. **Framework Preset:** Other (`vercel.json` có `"framework": null`).
 4. **Production Branch:** `main`. Chỉ `main` được deploy tự động (chủ dự án, 2026-11-10): `vercel.json` đặt `git.deploymentEnabled` là `"**": false` và `"main": true` (cú pháp minimatch; `**` để khớp cả tên nhánh có `/` như `chore/…`; nhánh khớp nhiều luật mà có một luật `true` thì vẫn deploy). Lý do: gói miễn phí giới hạn 100 lượt deploy trong 24 giờ, mỗi lần push lên nhánh bất kỳ đều tạo một lượt (kể cả lượt bị "Ignored Build Step" huỷ), và ngày 2026-11-10 hạn mức cạn nên hai commit merge vào `main` bị Vercel từ chối ("Deployment rate limited — retry in 24 hours"), production đứng ở bản cũ. Không có bản preview cho nhánh hay PR: xem thử bằng `pnpm dev` hoặc build local; gate merge chạy ở local. Commit bị từ chối không tự deploy lại: bấm **Redeploy** bản mới nhất của `main` trên dashboard, hoặc push một commit mới lên `main`.
@@ -32,7 +30,7 @@ Mọi biến `VITE_*` nằm trong bundle gửi cho trình duyệt. **Không bao 
 
 ## 3. Deployment Protection
 
-Project `study-bloom` được tạo với mức mặc định của team: **`all_except_custom_domains`**. Mọi URL `*.vercel.app`, **kể cả domain production**, bắt đăng nhập Vercel; chỉ domain riêng của bạn là công khai. Người xem demo không có tài khoản Vercel sẽ bị chặn. Chọn một trong ba:
+Project `memox-learning` được tạo với mức mặc định của team: **`all_except_custom_domains`**. Mọi URL `*.vercel.app`, **kể cả domain production**, bắt đăng nhập Vercel; chỉ domain riêng của bạn là công khai. Người xem demo không có tài khoản Vercel sẽ bị chặn. Chọn một trong ba:
 
 - Settings → Deployment Protection → **Standard Protection**: domain production công khai, preview vẫn cần đăng nhập Vercel. Đơn giản nhất cho demo.
 - Gắn một **domain riêng** vào project (công khai theo mức hiện tại).
@@ -47,10 +45,14 @@ Làm thêm vào [`supabase-auth-setup.md`](supabase-auth-setup.md) §1, sau khi 
 - **Site URL:** `https://<domain-production>`.
 - **Redirect URLs**, thêm:
   - `https://<domain-production>/auth/callback**`
-  - `https://study-bloom-*-giapnt1994-2858.vercel.app/auth/callback**` cho các bản preview (kiểm tra lại dạng URL thật của lần deploy đầu tiên).
+  - `https://memox-learning-*-giapnt1994-2858.vercel.app/auth/callback**` cho các bản preview (kiểm tra lại dạng URL thật của lần deploy đầu tiên).
 - Bật **Confirm email**; cấu hình SMTP riêng trước khi mời người ngoài đăng ký (SMTP mặc định chỉ gửi vài thư mỗi giờ).
 
 Node: project dùng Node 26.x theo mặc định vì `engines.node` của repo là `>=22`. Nếu build lệch với máy dev (Node 22), đặt Node 22.x ở Settings → Build and Deployment.
+
+**Đổi project hoặc domain Vercel** thì làm lại mục này trong cùng ngày; code không cần đổi vì app gửi origin đang mở. Kiểm không cần đăng nhập: gọi `/auth/v1/authorize?provider=google&redirect_to=https://<domain>/auth/callback`, lấy `state` trong URL Google trả về, rồi gọi `/auth/v1/callback?error=access_denied&state=<state>`. Header `location` phải về `https://<domain>/auth/callback`; về domain khác nghĩa là domain chưa có trong Redirect URLs (Supabase rơi về Site URL).
+
+Các chỗ khác giữ origin của app: secret `MEDIA_ALLOWED_ORIGINS`, `ADMIN_USERS_ALLOWED_ORIGINS`, `CLASS_INVITE_ALLOWED_ORIGINS`, `EXAM_COACH_ALLOWED_ORIGINS`, `INVITE_REDIRECT_URL` của Edge Function, và CORS của bucket R2 nháp ([`media-r2.md`](media-r2.md)).
 
 ## 5. Kiểm tra sau lần deploy đầu
 

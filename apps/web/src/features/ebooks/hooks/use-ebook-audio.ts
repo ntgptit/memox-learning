@@ -4,8 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { readPublishedMediaUrls } from '@/features/media'
 import { getSupabaseClient } from '@/infrastructure/supabase/client'
+import { useAudioBackground } from '@/shared/hooks/use-audio-background'
 import { useT } from '@/shared/hooks/use-t'
 import { useToast } from '@/shared/hooks/use-toast'
+import type { AudioBackgroundPolicy } from '@/shared/lib/audio-background'
 
 import {
   assignAudioSource,
@@ -23,6 +25,7 @@ export interface UseEbookAudioOptions {
   mediaAssetIds: readonly string[]
   createAudio?: () => AudioElementLike
   fetchUrls?: (ids: readonly string[]) => Promise<Record<string, string>>
+  backgroundPolicy?: AudioBackgroundPolicy
 }
 
 export interface EbookAudioController {
@@ -47,6 +50,7 @@ export function useEbookAudio({
   mediaAssetIds,
   createAudio,
   fetchUrls = defaultFetchUrls,
+  backgroundPolicy,
 }: UseEbookAudioOptions): EbookAudioController {
   const t = useT()
   const toast = useToast()
@@ -125,6 +129,8 @@ export function useEbookAudio({
       setAudioState({ activeCueId: null, status: 'idle' })
     }
   }, [teardownPlayback])
+
+  const { mayStart } = useAudioBackground({ hold: stop, policy: backgroundPolicy })
 
   useEffect(() => {
     mountedRef.current = true
@@ -268,6 +274,10 @@ export function useEbookAudio({
       cleanupListenersRef.current = attachPlaybackListeners(element, { ended: handleEnd, timeupdate: handleTimeUpdate, error: handleError })
 
       seekAudioStart(element, startSeconds)
+      if (!mayStart()) {
+        stop()
+        return
+      }
 
       try {
         await element.play()
@@ -288,6 +298,7 @@ export function useEbookAudio({
       audioState.status,
       createAudio,
       failPlayback,
+      mayStart,
       notifyPending,
       resolveAssetIdForCue,
       stop,

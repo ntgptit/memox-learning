@@ -28,7 +28,7 @@ export interface AttemptMenuProps {
   onNote: () => void
   hasNote: boolean
   onReport?: () => void
-  audio: { autoplay: boolean; onToggleAutoplay: () => void; nextRate: number; onNextRate: () => void } | null
+  audio: { autoplay: boolean; onToggleAutoplay: () => void; rate: { next: number; onNext: () => void } | null } | null
   autoAdvance: { checked: boolean; onToggle: () => void } | null
 }
 
@@ -61,7 +61,7 @@ export function AttemptMenu(props: AttemptMenuProps) {
               {props.audio === null ? null : (
                 <>
                   <DropdownMenuItem onClick={props.audio.onToggleAutoplay}>{props.audio.autoplay ? t('exam.options.autoplayOff') : t('exam.options.autoplayOn')}</DropdownMenuItem>
-                  <DropdownMenuItem onClick={props.audio.onNextRate}>{t('exam.options.rate', { rate: props.audio.nextRate })}</DropdownMenuItem>
+                  {props.audio.rate === null ? null : <DropdownMenuItem onClick={props.audio.rate.onNext}>{t('exam.options.rate', { rate: props.audio.rate.next })}</DropdownMenuItem>}
                 </>
               )}
               {props.autoAdvance === null ? null : (
@@ -82,7 +82,7 @@ export interface AttemptTopBarProps {
   part: string | null
   audio?: ReactNode
   rubyToggle?: ReactNode
-  clock: { text: string; label: string; urgency: ClockUrgency } | null
+  clock: ReactNode
   progress?: number
   progressLabel?: string
   onExit: () => void
@@ -95,6 +95,15 @@ const CLOCK_TONE: Readonly<Record<ClockUrgency, string>> = {
   normal: 'bg-secondary text-foreground',
   soon: 'bg-destructive-muted text-destructive',
   last: 'bg-destructive text-destructive-foreground',
+}
+
+export function AttemptClockChip({ text, label, urgency }: { text: string; label: string; urgency: ClockUrgency }) {
+  return (
+    <span role="timer" aria-label={label} className={cn('inline-flex h-9 min-w-22 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 type-label tabular-nums', CLOCK_TONE[urgency])}>
+      <ClockIcon aria-hidden="true" className="size-4 max-md:hidden" />
+      {text}
+    </span>
+  )
 }
 
 export function AttemptTopBar({ title, part, audio = null, rubyToggle = null, clock, progress, progressLabel, onExit, onSubmit, submitPrimary, submitting }: AttemptTopBarProps) {
@@ -116,12 +125,7 @@ export function AttemptTopBar({ title, part, audio = null, rubyToggle = null, cl
           </div>
           <div className="flex shrink-0 items-center gap-2 lg:order-4 lg:ml-auto">
             {rubyToggle}
-            {clock === null ? null : (
-              <span role="timer" aria-label={clock.label} className={cn('inline-flex h-9 min-w-22 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 type-label tabular-nums', CLOCK_TONE[clock.urgency])}>
-                <ClockIcon aria-hidden="true" className="size-4 max-md:hidden" />
-                {clock.text}
-              </span>
-            )}
+            {clock}
             <Button variant={submitPrimary ? 'default' : 'outline'} size="sm" onClick={onSubmit} disabled={submitting}>
               {t('exam.attempt.submit')}
             </Button>

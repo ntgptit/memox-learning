@@ -13,7 +13,7 @@ const options = [
   { mode: 'mock' as const, skill: 'reading' as const, questions: 50, seconds: 4200, points: 100 },
   { mode: 'practice' as const, skill: 'reading' as const, questions: 50, seconds: 4200, points: 100 },
 ]
-const UNCHOSEN: StartDraft = { mode: null, skill: null, timed: false, autoSubmit: false, checkEach: false, strictAudio: false, autoAdvance: false }
+const UNCHOSEN: StartDraft = { mode: null, skill: null, timed: false, autoSubmit: false, checkEach: false, autoAdvance: false }
 
 function sheet(initial: StartDraft = UNCHOSEN, choices: typeof options = options) {
   const onStart = vi.fn()
@@ -29,19 +29,19 @@ describe('ExamSettingsSheet (SCR-C-EXAM-START)', () => {
     expect(await screen.findByText('Chọn chế độ để bắt đầu')).toBeInTheDocument()
     assertScreenContracts(screen.getByRole('dialog'))
     expect(start()).toBeDisabled()
-    expect(screen.getByRole('button', { name: /^Phòng thi/ })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('button', { name: /^Làm bài thi/ })).toHaveAttribute('aria-pressed', 'false')
     expect(screen.getByRole('button', { name: /^Luyện tập/ })).toHaveAttribute('aria-pressed', 'false')
-    expect(screen.queryByRole('switch', { name: 'Tính giờ như thi thật' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('switch', { name: 'Tính giờ' })).not.toBeInTheDocument()
   })
 
   it('turns practice items on and off with switches, time up only when timed (ST-C-EXAM-START-TIMED-CHILD)', async () => {
     const { onStart } = sheet()
     await userEvent.click(screen.getByRole('button', { name: /^Luyện tập/ }))
-    expect(screen.getByRole('switch', { name: 'Tính giờ như thi thật' })).not.toBeChecked()
+    expect(screen.getByRole('switch', { name: 'Tính giờ' })).not.toBeChecked()
     expect(screen.getByRole('switch', { name: 'Kiểm tra từng câu' })).not.toBeChecked()
     expect(screen.queryByRole('switch', { name: 'Hết giờ thì tự nộp' })).not.toBeInTheDocument()
     expect(start()).toHaveAccessibleName('Bắt đầu luyện tập · Không tính giờ')
-    await userEvent.click(screen.getByRole('switch', { name: 'Tính giờ như thi thật' }))
+    await userEvent.click(screen.getByRole('switch', { name: 'Tính giờ' }))
     await userEvent.click(screen.getByRole('switch', { name: 'Hết giờ thì tự nộp' }))
     await userEvent.click(screen.getByRole('switch', { name: 'Kiểm tra từng câu' }))
     expect(start()).toHaveAccessibleName('Bắt đầu luyện tập · 70 phút')
@@ -50,7 +50,7 @@ describe('ExamSettingsSheet (SCR-C-EXAM-START)', () => {
       expect.objectContaining({ mode: 'practice', skill: 'reading', timed: true, autoSubmit: true, checkEach: true }),
       options[2],
     )
-    await userEvent.click(screen.getByRole('switch', { name: 'Tính giờ như thi thật' }))
+    await userEvent.click(screen.getByRole('switch', { name: 'Tính giờ' }))
     expect(screen.queryByRole('switch', { name: 'Hết giờ thì tự nộp' })).not.toBeInTheDocument()
   })
 
@@ -59,9 +59,9 @@ describe('ExamSettingsSheet (SCR-C-EXAM-START)', () => {
     expect(await screen.findByText(/Đồng hồ chạy liên tục/)).toBeInTheDocument()
     expect(start()).toHaveAccessibleName('Bắt đầu · 130 phút, không dừng')
     await userEvent.click(screen.getByRole('radio', { name: /Đọc/ }))
-    await userEvent.click(screen.getByRole('switch', { name: 'Nghe tối đa 2 lần' }))
+    expect(screen.queryByRole('switch', { name: /Nghe tối đa/ })).toBeNull()
     await userEvent.click(start())
-    expect(onStart).toHaveBeenCalledWith(expect.objectContaining({ mode: 'mock', skill: 'reading', strictAudio: true }), options[1])
+    expect(onStart).toHaveBeenCalledWith(expect.objectContaining({ mode: 'mock', skill: 'reading' }), options[1])
   })
 
   it('states the questions, points and minutes of an exam of one part, where there is no part to choose (TPK-CLI-10)', async () => {

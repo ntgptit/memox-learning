@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { useAutoRead, useReadAloud } from '@/shared/hooks/use-auto-read'
-import { speak, type Speak } from '@/shared/lib/speech'
+import { speak, stopSpeech, type Speak } from '@/shared/lib/speech'
 
 import { fillWrongParts, isFillAnswerCorrect, type FillMatchOptions } from '../domain/fill-answer'
 import type { GameOptions } from '../domain/game-options'
-import { buildGuessOptions, type GuessOption } from '../domain/guess-options'
+import { buildGuessOptions, refreshGuessOptions, type GuessOption } from '../domain/guess-options'
 import type { SessionCard } from '../domain/session-card'
 
 export const RIGHT_MIN_MS = 700
@@ -47,9 +47,21 @@ export function useGameSpeech() {
   const speakWord = useCallback((card: SessionCard) => {
     track(card.front.text, card.front.lang)
   }, [track])
-  const readAndGo = useCallback((card: SessionCard, done: () => void) => readThen({ text: card.front.text, lang: card.front.lang }, done, RIGHT_MIN_MS), [readThen])
+  const goTurn = useRef(0)
+  const readAndGo = useCallback(
+    (card: SessionCard, done: () => void) => {
+      goTurn.current += 1
+      const mine = goTurn.current
+      readThen({ text: card.front.text, lang: card.front.lang }, () => goTurn.current === mine && done(), RIGHT_MIN_MS)
+    },
+    [readThen],
+  )
+  const dropReading = useCallback(() => {
+    goTurn.current += 1
+    stopSpeech()
+  }, [])
   const readShown = useCallback((card: SessionCard) => readThen({ text: card.front.text, lang: card.front.lang }), [readThen])
-  return { speakWord, readAndGo, readShown, speaking, track }
+  return { speakWord, readAndGo, dropReading, readShown, speaking, track }
 }
 
 export function useGuessOptions(cards: ReadonlyMap<string, SessionCard>, extras: readonly GuessOption[]) {
@@ -57,10 +69,12 @@ export function useGuessOptions(cards: ReadonlyMap<string, SessionCard>, extras:
   const pool = useMemo(() => [...cards.values()].map((card) => ({ cardId: card.cardId, text: card.back.text })), [cards])
   return useCallback(
     (key: string, card: SessionCard): GuessOption[] => {
-      const known = drawn.current.get(key)
-      if (known !== undefined) return known
-      const options = buildGuessOptions({ cardId: card.cardId, text: card.back.text }, pool, Math.random, extras)
-      drawn.current.set(key, options)
+      const target = { cardId: card.cardId, text: card.back.text }
+      const question = `${key}:${card.cardId}`
+      const known = drawn.current.get(question)
+      if (known !== undefined) return refreshGuessOptions(known, target, pool)
+      const options = buildGuessOptions(target, pool, Math.random, extras)
+      drawn.current.set(question, options)
       return options
     },
     [pool, extras],

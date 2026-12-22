@@ -1283,7 +1283,7 @@ screens:
   parent: SCR-C-EXAM-DETAIL
   roles: [learner]
   functional_source: [docs/product/features/2026-12-17-exam-attempt-settings-design.md, docs/product/features/topik-exam-client.md]
-  impl: [apps/web/src/features/exams/screens/exam-detail-screen.tsx, apps/web/src/features/exams/ui/exam-settings-sheet.tsx, apps/web/src/features/exams/screens/use-exam-start.ts, apps/web/src/features/exams/domain/start-settings.ts]
+  impl: [apps/web/src/features/exams/screens/exam-detail-screen.tsx, apps/web/src/features/exams/ui/exam-settings-sheet.tsx, apps/web/src/features/exams/ui/exam-running-dialog.tsx, apps/web/src/features/exams/screens/use-exam-start.ts, apps/web/src/features/exams/domain/start-settings.ts]
   layouts: [mobile, desktop]
   state_na: {access: 'inherited:parent screen', connectivity: 'inherited:parent screen', data: Opened with data from the parent screen; no fetch of its own.}
   lifecycle: EXISTING
@@ -1300,7 +1300,7 @@ screens:
   roles: [learner]
   primary_action: Answer and move on
   functional_source: [docs/product/features/topik-exam-client.md]
-  impl: [apps/web/src/features/exams/screens/exam-attempt-screen.tsx, apps/web/src/features/exams/ui/exam-attempt-view.tsx, apps/web/src/features/exams/ui/exam-attempt-dialogs.tsx, apps/web/src/features/exams/ui/exam-room.tsx, apps/web/src/features/exams/ui/exam-question.tsx, apps/web/src/features/exams/ui/exam-attempt-bars.tsx, apps/web/src/features/exams/ui/exam-palette.tsx, apps/web/src/features/exams/hooks/use-attempt-timer.ts]
+  impl: [apps/web/src/features/exams/screens/exam-attempt-screen.tsx, apps/web/src/features/exams/screens/attempt-clock.tsx, apps/web/src/features/exams/ui/exam-attempt-view.tsx, apps/web/src/features/exams/ui/exam-attempt-dialogs.tsx, apps/web/src/features/exams/ui/exam-room.tsx, apps/web/src/features/exams/ui/exam-question.tsx, apps/web/src/features/exams/ui/exam-attempt-bars.tsx, apps/web/src/features/exams/ui/exam-palette.tsx, apps/web/src/features/exams/hooks/use-attempt-timer.ts, apps/web/src/features/exams/hooks/use-exam-device.ts, apps/web/src/features/exams/hooks/use-audio-wait.ts, apps/web/src/features/exams/ui/exam-device-dialog.tsx]
   layouts: [mobile, desktop]
   state_na: {access: 'inherited:SCR-C-SHELL', connectivity: Graded on device; works offline once downloaded (audio still online — see AUDIO state).}
   lifecycle: EXISTING

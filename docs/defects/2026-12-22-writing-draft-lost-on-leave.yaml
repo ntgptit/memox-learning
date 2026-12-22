@@ -1,0 +1,57 @@
+id: 2026-12-22-writing-draft-lost-on-leave
+analysis_version: 2
+title: Mất bài viết TOPIK đang gõ khi bấm Back hoặc tải lại
+status: FIXED
+kind: technical
+found_by: agent
+severity: critical
+area:
+- exams
+class: data-integrity
+pattern: spec-rule-gap
+symptom: |
+  Đang viết ở màn Viết, bấm Back hoặc tải lại trang thì phần chưa lưu mất hết.
+detection: |
+  Đọc code trong đợt rà lỗi khu luyện thi 2026-12-22, viết test tái hiện (đỏ) trước khi sửa.
+direct_cause: |
+  Nội dung chỉ nằm trong state của useExamWriting tới khi bấm Lưu nháp hay Nộp.
+why_chain:
+- Bài mất vì state của React mất khi rời màn.
+- Không có bản sao trên máy vì hook chỉ có đường lưu lên server.
+- Đặc tả khu luyện thi không có mục nào cho phần Viết, nên không ai đặt câu hỏi rời màn thì sao.
+root_cause: |
+  Phần Viết được dựng mà không có luật giữ bài, trong khi repo đã có device-draft dùng cho bình luận truyện.
+fix: |
+  data/writing-drafts.ts giữ bài theo tài khoản và đề bài qua shared/lib/device-draft; mở lại thì khôi phục, lưu xong thì xoá.
+escape: |
+  Test của hook chỉ kiểm lưu và nộp, không unmount giữa chừng.
+regression:
+  risk: medium
+  affected: Màn Viết; bản nháp trên máy có thể mới hơn bản trên server và được ưu tiên.
+  verified: 'Test hook: rời màn, mở lại, lưu xong, đổi tài khoản.'
+  ref: apps/web/src/features/exams/hooks/use-exam-writing.test.tsx
+similar:
+  query: rg -n '<Textarea|useLeaveGuard|device-draft' apps/web/src --glob '!*.test.*'
+  results:
+  - where: apps/web/src/features/exams/ui/exam-note-dialog.tsx
+    action: not_applicable
+    note: Ghi chú ngắn trong hộp thoại, có nút Lưu và Huỷ rõ ràng.
+  - where: apps/web/src/features/stories/screens/admin-chapter-screen.tsx
+    action: not_applicable
+    note: Đã có useLeaveGuard hỏi trước khi rời.
+  - where: apps/web/src/features/stories/data/comment-draft.ts
+    action: not_applicable
+    note: Đã giữ nháp trên máy.
+prevention:
+- type: test
+  what: Rời màn rồi mở lại vẫn còn bài; lưu xong thì nháp trên máy được xoá.
+  ref: apps/web/src/features/exams/hooks/use-exam-writing.test.tsx
+- type: convention
+  what: Luật TPK-CLI-63.
+  ref: docs/product/features/topik-exam-client.md
+files:
+- apps/web/src/features/exams/hooks/use-exam-writing.ts
+- apps/web/src/features/exams/data/writing-drafts.ts
+tags:
+- draft
+- writing

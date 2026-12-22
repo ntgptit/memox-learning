@@ -1,0 +1,54 @@
+id: 2026-12-22-attempt-screen-redraws-every-second
+analysis_version: 2
+title: Cả màn làm bài vẽ lại mỗi giây theo đồng hồ
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area:
+- exams
+class: performance
+pattern: unmeasured-assumption
+symptom: |
+  Mỗi giây cả màn (đề, đáp án, trình phát) vẽ lại chỉ để đổi số đồng hồ.
+detection: |
+  Đọc code trong đợt rà lỗi khu luyện thi 2026-12-22, viết test tái hiện (đỏ) trước khi sửa. Test đếm số lần vẽ của view qua nhiều giây.
+direct_cause: |
+  State của đồng hồ nằm ở màn gốc nên mỗi tích tắc vẽ lại toàn bộ cây con.
+why_chain:
+- Vẽ lại vì state đổi ở component gốc.
+- Đồng hồ đặt ở gốc vì cảnh báo và tự nộp cũng cần nó.
+- Chi phí của một tích tắc chưa từng được đo hay có test.
+root_cause: |
+  Không có phép đo số lần vẽ nên chi phí không ai thấy.
+fix: |
+  AttemptTicker chạy đồng hồ và ghi vào một store nhỏ; chỉ chip đồng hồ đọc store, màn chỉ nhận thay đổi trạng thái.
+escape: |
+  Test cũ kiểm chữ của đồng hồ, không kiểm phần còn lại có vẽ lại không.
+regression:
+  risk: medium
+  affected: Đồng hồ, cảnh báo còn ít phút, tự nộp khi hết giờ.
+  verified: Test màn làm bài gồm hết giờ và tự nộp.
+  ref: apps/web/src/features/exams/screens/exam-attempt-screen.test.tsx
+similar:
+  query: rg -n 'setInterval\(' apps/web/src --glob '!*.test.*'
+  results:
+  - where: apps/web/src/features/exams/screens/exam-arena-screen.tsx
+    action: not_applicable
+    note: 'Màn đếm ngược nhẹ: danh sách đợt thi, không có trình phát hay ô nhập.'
+  - where: apps/web/src/features/study/ui/recall-game.tsx
+    action: not_applicable
+    note: Đồng hồ nằm trong chính trò chơi đang hiện nó.
+  - where: apps/web/src/features/notifications/hooks/use-minute-clock.ts
+    action: not_applicable
+    note: Một phút một lần.
+prevention:
+- type: test
+  what: View của màn làm bài không vẽ lại theo từng giây của đồng hồ.
+  ref: apps/web/src/features/exams/screens/exam-attempt-screen.test.tsx
+files:
+- apps/web/src/features/exams/screens/exam-attempt-screen.tsx
+- apps/web/src/features/exams/screens/attempt-clock.tsx
+tags:
+- rerender
+- clock

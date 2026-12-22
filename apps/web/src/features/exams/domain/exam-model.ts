@@ -105,6 +105,14 @@ export function stepAudio(step: QuestionStep): { media: MediaRef; startSeconds: 
   return null
 }
 
+export function recordingStartSeconds(steps: readonly QuestionStep[], mediaId: string): number {
+  const starts = steps.flatMap((step) => {
+    const audio = stepAudio(step)
+    return audio?.media.id === mediaId ? [audio.startSeconds ?? 0] : []
+  })
+  return starts.length === 0 ? 0 : Math.min(...starts)
+}
+
 export interface ExamSection {
   skill: Skill
   questionCount: number
@@ -176,6 +184,7 @@ export interface AttemptPayload {
   groups: readonly ExamGroup[]
   answers: readonly SavedAnswer[]
   marks: readonly Mark[]
+  resumed?: boolean
 }
 
 export interface SectionScore {

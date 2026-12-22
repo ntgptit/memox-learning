@@ -103,14 +103,14 @@ describe('ExamResultView (S28, SCR-C-EXAM-RESULT)', () => {
       ...result,
       attempt: { ...result.attempt, mode: 'practice' as const, skill: 'reading' as const, settings, activeMs, timeLimitMs },
     })
-    const timed = { strictAudio: false, practice: { timed: true, autoSubmit: false, checkEach: true } }
+    const timed = { practice: { timed: true, autoSubmit: false, checkEach: true } }
     const over = await renderWithRouter(<ExamResultView {...props({ result: practice(timed, 72_000, 60_000) })} />)
     expect(await screen.findByText('Vượt giờ 00:12')).toBeInTheDocument()
     over.unmount()
     const kept = await renderWithRouter(<ExamResultView {...props({ result: practice(timed, 45_000, 60_000) })} />)
     expect(await screen.findByText('Trong thời gian')).toBeInTheDocument()
     kept.unmount()
-    const untimed = await renderWithRouter(<ExamResultView {...props({ result: practice({ strictAudio: false, practice: { timed: false, autoSubmit: false, checkEach: true } }, 72_000, null) })} />)
+    const untimed = await renderWithRouter(<ExamResultView {...props({ result: practice({ practice: { timed: false, autoSubmit: false, checkEach: true } }, 72_000, null) })} />)
     await screen.findByRole('heading', { level: 1 })
     expect(screen.queryByText(/Vượt giờ|Trong thời gian/)).not.toBeInTheDocument()
     untimed.unmount()

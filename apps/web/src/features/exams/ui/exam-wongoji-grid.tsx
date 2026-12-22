@@ -5,7 +5,7 @@ import { useT } from '@/shared/hooks/use-t'
 import { clampPercent } from '@/shared/lib/percent'
 import { cn } from '@/shared/lib/utils'
 
-import { WONGOJI_COLS, type WongojiSheet, type WritingZone } from '../domain/wongoji'
+import { type WongojiSheet, type WritingZone } from '../domain/wongoji'
 
 const ZONE_LABEL: Record<WritingZone, 'exam.writing.zone.short' | 'exam.writing.zone.optimal' | 'exam.writing.zone.over'> = {
   short: 'exam.writing.zone.short',
@@ -77,7 +77,6 @@ export function ExamWongojiGrid({ sheet, className }: ExamWongojiGridProps) {
         >
           <div className="inline-flex flex-col gap-1.5">
             {sheet.rows.map((row, rowIndex) => {
-              const rowEnd = (rowIndex + 1) * WONGOJI_COLS
               return (
                 <div key={rowIndex} className="flex items-center gap-2">
                   <div className="flex border-t border-l border-border">
@@ -94,7 +93,7 @@ export function ExamWongojiGrid({ sheet, className }: ExamWongojiGridProps) {
                       </span>
                     ))}
                   </div>
-                  <span className="w-8 shrink-0 text-right type-meta text-muted-foreground tabular-nums">{rowEnd}</span>
+                  <span className="w-8 shrink-0 text-right type-meta text-muted-foreground tabular-nums">{sheet.rowEnds[rowIndex]}</span>
                 </div>
               )
             })}

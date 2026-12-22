@@ -1,6 +1,19 @@
-# Ebook — Lộ trình dài hơi, Tích hợp hệ sinh thái & Rủi ro
+# Ebook — Lộ trình dài hơi, Hiện trạng & Rủi ro
 
-> Tài liệu thuộc bộ [`docs/product/features/ebooks/`](README.md). Xem trước: [Dây chuyền sản xuất PDF](production-pipeline.md).
+> Tài liệu thuộc bộ [`docs/product/features/ebooks/`](README.md). Xem trước: [Bài học & Cạm bẫy](lessons-learned.md) · [Dây chuyền sản xuất PDF](production-pipeline.md).
+
+## 0. Hiện trạng đã hoàn thành (Cập nhật 2026-12-22)
+
+| Hạng mục / Chặng | Trạng thái | Kết quả đã xuất bản / triển khai |
+|---|---|---|
+| **Tiền đề Media (EB12)** | **Hoàn thành** | Quản lý media hệ thống theo `module` + `upload_context` + tham chiếu sử dụng N:N + trigger guard DB + upload/publish hàng loạt chịu lỗi. |
+| **Chặng 0–2 (Khung nền + Tập 1)** | **Hoàn thành** | `@memox/ebook-templates`, `features/ebooks/`, DB/RLS/RPC (`fc_ebooks_*`), 3 luồng PowerSync, Admin Ebook Studio, Dev Lab (`SITE-DEV`), Tập 1 (`korean-general/book-1`) xuất bản trọn bộ. |
+| **Chặng 3 (Nhân bản Series & Mở rộng Schema)** | **Hoàn thành** | Tách `series/korean-general/kit.tsx`, xuất bản trọn bộ **Tập 1–6** (`korean-general/book-1..6`, 90 chương) cùng mở rộng schema `VOL3-02` (`exercise-set`, `groups`, `translationSource`, `artifact-card` 12 biến thể) và `V456-02` (S1–S9: `chart`, `ungraded`, `open`, `replayOf`, `cueChips`, `marker`, nhóm bảng). |
+| **Core v2 & Bộ sách thứ 2 (`topik`)** | **Hoàn thành** | Tái cấu trúc Core v2 ([ADR-0011](../../../architecture/decisions/0011-ebook-core-factory-and-strategy.md): Abstract Factory + 5 Strategy + Grading Guard Chain + webfont lazy PWA), hệ thống **Study-Guide Annotations** (`worked-example`/`after-check` fail-closed), tách bộ sách `topik`, xuất bản trọn bộ **TOPIK II 합격 레시피** (23 chương, 289 trang, 506 câu, 68 track audio, 32 ảnh chọn tranh). |
+| **Tinh chỉnh Mobile UX & Hoàn thành tách Đọc/Bài tập** | **Hoàn thành** | Hoàn thiện typography Sans/Serif bản in, viền 원고지 mảnh 1px, ô 2 dòng Q51/52, hoàn thành chương kết hợp Đọc + Bài tập, và chuyển giao trọn bộ CLI [`tools/ebook-pipeline/`](../../../../tools/ebook-pipeline/README.md) + skill [`ebook-production`](../../../../.claude/skills/ebook-production/SKILL.md) sang `memox-learning`. |
+| **Chặng 4 (Hệ sinh thái dài hạn)** | **Tiếp theo** | Cache media offline đa nền tảng (Web + Capacitor), tích hợp SRS 2 chiều, Lớp học giao bài theo trang/chương, Mức 1 `sheetLayoutProfile`, audio follow-along, tìm kiếm toàn văn offline. |
+
+---
 
 ## 1. Lộ trình triển khai dài hơi (Đã đồng bộ thứ tự Pilot & Freeze — EB7, EB12)
 
@@ -87,15 +100,15 @@ flowchart LR
 
 ---
 
-## 3. Câu hỏi mở & Mốc phụ thuộc WBS
+## 3. Các quyết định đã chốt từ giai đoạn đầu
 
-| # | Câu hỏi cần chốt | Mốc bắt buộc chốt |
+| # | Câu hỏi ban đầu | Kết quả đã chốt & triển khai |
 |---|---|---|
-| 1 | **Bộ sách & Tập pilot đầu tiên:** đầu sách, nguồn hợp pháp, cặp ngôn ngữ, nguồn audio/đáp án/bản dịch và kế hoạch artwork. | **Trước Bước 1 (Macro Audit & Chặng 0)** |
-| 2 | **Phạm vi quyền truy cập Tập 1 ở Chặng 2a:** baseline Chặng 2a là `public_authenticated`; nếu muốn mở quyền theo lớp ngay ở Chặng 2a thì đây là **yêu cầu thay đổi phạm vi cần duyệt trước WBS Chặng 2a** (kèm bảng quyền lọc theo `auth.user_id()` trong Sync Stream PowerSync). | **Trước WBS Chặng 2a** |
-| 3 | **Vị trí trên thanh điều hướng site học (`_app`):** theo [ADR 0005](../../../architecture/decisions/0005-learner-site-five-areas.md) (`Học · Bộ thẻ · Luyện thi · Truyện · Lớp học`), Ebook gộp vào khu Đọc chung (hai tab Truyện + Ebook), đặt trong Menu, hay mở khu điều hướng riêng? | **Trước thiết kế màn sản phẩm Chặng 2a** |
+| 1 | **Bộ sách & Tập pilot đầu tiên** | Đã chốt và xuất bản trọn bộ **Giáo trình Tiếng Hàn tổng hợp Tập 1–6** (`korean-general`), sau đó mở rộng sang bộ thứ 2 **Luyện thi TOPIK** (`topik/topik-2-recipe`). |
+| 2 | **Phạm vi quyền truy cập baseline** | Đang vận hành ở `access_mode = 'public_authenticated'` (mặc định đọc trực tuyến, chủ động tải về đọc ngoại tuyến qua `ebook_content`). Quyền theo lớp/tổ chức để sang Chặng 4. |
+| 3 | **Vị trí trên thanh điều hướng site học (`_app`)** | Gộp vào khu **Đọc** chung (Truyện + Ebook) theo [ADR 0005](../../../architecture/decisions/0005-learner-site-five-areas.md). |
 
-## 4. Phần để lại cho giai đoạn triển khai chi tiết
-- Chi tiết cột SQL, index, trigger và tên routine cụ thể (`fc_ebooks_*`, `fc_media_*`) theo `database-conventions`.
-- Danh sách mã màn hình, state và hành động cụ thể đăng ký vào `docs/screens/*.yaml` (bao gồm `SITE-DEV / OUT_OF_SCOPE` cho Dev Lab ở Chặng 0 và màn sản phẩm ở Chặng 2a / Tiền đề Media).
-- Chi tiết mã lệnh bộ kiểm đồ thị phụ thuộc và bộ test tự động của `@memox/ebook-templates`.
+## 4. Phần còn mở cho Chặng 4
+- Thiết kế tầng cache media offline đa nền tảng (Web Cache Storage + `@capacitor/filesystem`, chia sẻ giữa Ebook, Truyện và Luyện thi).
+- Giao bài và báo cáo luyện tập theo phạm vi trang/chương trong `features/classes`.
+- Bổ sung renderer Mức 1 (`sheet/`) + `ebook_sheet_profiles` nếu triển khai cho đầu sách flagship.

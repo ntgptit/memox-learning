@@ -106,6 +106,8 @@ describe('the configuration', () => {
     expect(() => readConfig(() => undefined)).toThrow(/EXAM_COACH_ALLOWED_ORIGINS/)
     expect(() => readConfig((name) => (name === 'EXAM_COACH_ALLOWED_ORIGINS' ? 'app.example.test' : undefined))).toThrow()
     expect(readConfig((name) => (name === 'MEDIA_ALLOWED_ORIGINS' ? `${ORIGIN}, http://localhost:5173` : undefined))).toEqual({ allowedOrigins: [ORIGIN, 'http://localhost:5173'], anthropicApiKey: null, model: 'claude-opus-5-5' })
+    expect(readConfig((name) => (name === 'MEDIA_ALLOWED_ORIGINS' ? `${ORIGIN}/,https://localhost,capacitor://localhost` : undefined)).allowedOrigins).toEqual([ORIGIN, 'https://localhost', 'capacitor://localhost'])
+    expect(() => readConfig((name) => (name === 'EXAM_COACH_ALLOWED_ORIGINS' ? '*' : undefined))).toThrow()
     expect(readConfig((name) => ({ EXAM_COACH_ALLOWED_ORIGINS: ORIGIN, ANTHROPIC_API_KEY: ' k ', EXAM_COACH_MODEL: 'claude-sonnet-5-5' })[name])).toMatchObject({ anthropicApiKey: 'k', model: 'claude-sonnet-5-5' })
   })
 })

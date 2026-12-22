@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
+import { useAudioBackground } from '@/shared/hooks/use-audio-background'
 import { useT } from '@/shared/hooks/use-t'
 
 export interface MediaInlineAudioProps {
@@ -36,6 +37,15 @@ export function MediaInlineAudio({ assetId, name, activeId, onActivate, resolveU
   const [duration, setDuration] = useState<number | null>(null)
   const playing = activeId === assetId && !loading && !failed
 
+  const { mayStart } = useAudioBackground({
+    hold: () => {
+      if (activeIdRef.current !== assetId) return
+      generationRef.current += 1
+      setLoading(false)
+      onActivate(null)
+    },
+  })
+
   useEffect(() => {
     activeIdRef.current = activeId
   }, [activeId])
@@ -66,6 +76,10 @@ export function MediaInlineAudio({ assetId, name, activeId, onActivate, resolveU
     if (activeId !== assetId || url === null) return
     const el = audioRef.current
     if (el === null) return
+    if (!mayStart()) {
+      onActivate(null)
+      return
+    }
     const gen = generationRef.current
     void el.play().catch((error: unknown) => {
       if (isAbortError(error)) return
@@ -74,7 +88,7 @@ export function MediaInlineAudio({ assetId, name, activeId, onActivate, resolveU
       setFailed(true)
       onActivate(null)
     })
-  }, [activeId, assetId, onActivate, url])
+  }, [activeId, assetId, mayStart, onActivate, url])
 
   const toggle = () => {
     if (activeId === assetId) {

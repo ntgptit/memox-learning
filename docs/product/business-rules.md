@@ -10,6 +10,8 @@ Tài liệu này lấp các chỗ còn thiếu trong xử lý nghiệp vụ (cá
 
 ---
 
+> **Thuật ngữ (chủ dự án 2026-12-22):** khu Luyện thi chỉ có **Làm bài thi** (`mock`) và **Luyện tập** (`practice`). Chữ "thi thử", "Phòng thi" ở các mục cũ bên dưới đọc là "Làm bài thi"; giao diện không còn dùng hai chữ đó. "Thử đề" của admin và giáo viên là việc khác.
+
 ## 1. Hộp SRS (giải Q1)
 
 ### 1.1 Bộ hộp mặc định
@@ -83,6 +85,7 @@ Hành động khi sai:
     - **L** (BR-PAIR-007, BR-MREP-007, BR-MREP-008, BR-MCHK-007, BR-MCHK-009). Hai chỗ app không chép quirk của APK: ở Ôn sớm, ghép đúng đặt dấu `repeat_intermediate` (APK đặt nhầm dấu của Ôn tập); Ôn tập đặt dấu của vòng khi ghép đúng (APK không đặt, thẻ rời hàng đến hạn nhờ đổi hộp). **S** (nhỏ). Đặc tả: `docs/archive/work/reviews/study-modes-apk-checklist.md` §10.1.
 - Nút **"Tôi quên từ này"** (ở chế độ ôn/kiểm tra; ở Học mới **chỉ có trong Fill**, như APK, xem dưới): luôn về hộp 0, attempt +1, xoá tiến độ game, bỏ qua action đã cấu hình. **L** (BR-SRS-018)
   - **Vị trí và cách bấm (Q-AU3, chủ dự án 2026-11-18, như APK, chưa cài đặt):** có ở Đoán, Nhớ lại, Điền trong Ôn tập, Ôn sớm, Kiểm tra, Một game; **Điền ở Học mới cũng có** (APK `TypeItView.getShowForgetWordButton` = TRUE ở cả bốn host, BR-TYPE-020; Đoán và Nhớ lại ở Học mới không có, BR-GUES-012, BR-RCLL-012); Ghép đôi không có. Đoán: nút chữ nhỏ ở góc dưới ô câu hỏi (U-3, chủ dự án 2026-11-18; trước đó: vùng nút ở đáy), luôn hiện, ngoài các lựa chọn, bấm được cả trong 0,7 giây khoá sau khi chọn sai và trong lúc chờ đọc (chấp nhận màn chật ở 360 px). Nhớ lại: trên ô từ vựng, chỉ sau khi lộ (Hiện hoặc hết giờ). Điền: trên thẻ đáp án, chỉ sau khi gõ sai hoặc Hiện đáp án. **L** (BR-GUES-012, BR-RCLL-012, BR-TYPE-020)
+  - **Thẻ chịu "quên" là thẻ đang hiện trên màn (chủ dự án 2026-12-22):** bấm trong lúc chờ đọc sau khi chọn đúng thì thẻ vừa trả lời về hộp 0 (câu đúng đã ghi giữ nguyên), dừng đọc và sang thẻ kế ngay; thẻ kế không đổi gì. **S**
   - **Không phải câu trả lời:** không ghi thống kê ngày, không vào hàng đợi làm lại. Thẻ **đã** ở hàng đợi: Đoán và Nhớ lại **giữ** thẻ trong hàng đợi (được hỏi lại sau lượt đầu); Điền **gỡ** thẻ khỏi hàng đợi (như APK, BR-TYPE-020). Không đọc, không chờ; sang thẻ kế ngay. **L** (BR-SRS-018)
   - **Điền ở Học mới:** tác dụng như ở chế độ ôn với hộp: attempt +1 (không tính thành công), xoá tiến độ game, về hộp 0, gỡ khỏi hàng đợi; không ghi thống kê ngày. **L** (BR-TYPE-020, Learn `forgetWord`)
 - **Bàn phím của bài Điền (chủ dự án 2026-11-29):** chỉ ở bài Điền, không ở đâu khác (kể cả câu điền của đề thi: chủ dự án giới hạn phạm vi 2026-11-29). Đáp án tiếng Hàn gõ bằng bàn phím Hangul của ứng dụng (Dubeolsik, ghép jamo thành âm tiết bằng `es-hangul`; xoá từng jamo, giữ phím xoá xoá liên tục, phím chữ đôi, dấu cách); ô nhập đặt `inputmode="none"` khi bàn phím đang mở nên bàn phím hệ thống không hiện, bàn phím phần cứng vẫn gõ được. Phím gõ vào chỗ con trỏ hoặc thay vùng chọn; gõ liên tục (cuối chữ, hoặc đúng chỗ phím trước để con trỏ) thì ghép vào âm tiết đứng trước, con trỏ do người học đặt vào giữa chữ thì bắt đầu chữ mới. **Một cài đặt chung** `input.keyboard.mode` (Cài đặt → Nhập liệu): *Tự động* (mặc định: mở khi ngón tay là con trỏ chính, đóng với chuột, tự thu khi gõ phím cứng), *Bàn phím MemoX* (mở ở mọi thiết bị, không tự thu), *Bàn phím thiết bị*. Thu/mở bằng tay được giữ trong ngữ cảnh hiện tại. Khoá cũ `game.fill.device_keyboard` (bật = bàn phím thiết bị) vẫn được đọc khi khoá mới chưa từng lưu (→ *Bàn phím thiết bị*), không xoá, không đổi lựa chọn đã lưu. Ngôn ngữ khác tiếng Hàn luôn dùng bàn phím hệ thống. Mở lại một phiên học: ô Điền bắt đầu rỗng, nội dung gõ dở không được khôi phục (tiến độ, kết quả, SRS giữ nguyên). Chưa kiểm trên thiết bị thật. **L**
@@ -133,9 +136,10 @@ Thứ tự cố định: **Review → Match → Guess → Recall → Fill**. Tr�
 ### 2.2 Cửa sổ học (chọn thẻ)
 
 - `study_settings.window_size` ∈ {5, 10, 15, 20}, mặc định 5. **L** (BR-WSEL-001, BR-WSEL-026). Cần thêm validate ở tầng app; ràng buộc DB hiện chỉ là `> 0`.
-- Cách chọn cửa sổ: lấy các thẻ hộp 0 chưa bị loại, ưu tiên thẻ đã đi xa nhất trong chuỗi game, tối đa `window_size` thẻ. Nếu cửa sổ trống, hoặc chỉ toàn thẻ chưa bắt đầu, thì bổ sung thẻ mới cho đủ cửa sổ, theo thứ tự hoặc ngẫu nhiên. **L** (UC-SES-02, BR-WSEL-008/012)
+- Cách chọn cửa sổ: lấy các thẻ hộp 0 chưa bị loại, ưu tiên thẻ đã đi xa nhất trong chuỗi game, tối đa `window_size` thẻ. Còn chỗ trống thì **luôn** bổ sung thẻ chưa bắt đầu cho đủ cửa sổ, kể cả khi đã có thẻ học dở, theo thứ tự hoặc ngẫu nhiên. **S** (chủ dự án 2026-12-22, theo code hiện có; Lexilize chỉ bổ sung khi cửa sổ trống hoặc toàn thẻ chưa bắt đầu, UC-SES-02, BR-WSEL-008/012)
 - `study_settings.shuffle_cards` (mặc định bật): xáo trộn trong từng nhóm. **L** (BR-WSEL-001)
 - Mỗi game chạy **hết cửa sổ** rồi mới sang game kế tiếp (theo lô, không theo từng thẻ). **L** (FEAT-GAME-LEARN-SEQUENCE)
+- **Bắt đầu lại** một phiên dở: phiên mới chơi lại mọi game đang bật từ game đầu, kể cả game mà thẻ đã qua (`card_completed_games` giữ nguyên, không ghi thêm, thẻ không lên hộp hai lần); câu trả lời vẫn cộng thống kê ngày. **S** (chủ dự án 2026-12-22, theo code hiện có)
 - Hết cửa sổ (mọi thẻ đã vào hộp 1): hỏi người dùng học tiếp cửa sổ mới hay dừng. **L** (UC-SES-08)
 - Cài đặt: chọn cửa sổ ở `apps/web/src/features/study/domain/learning-window.ts`; tiến trình phiên (theo lô, khối Match 5 cặp, hàng đợi làm lại) ở `new-learning-session.ts`. Mỗi câu trả lời trả về snapshot kế tiếp và thẻ vừa qua game, để ghi `card_completed_games` cùng transaction (WBS 3.2). **S**
 
@@ -282,6 +286,7 @@ Chủ dự án chốt 2026-11-17: game Review của Học mới làm **giống L
 - Hiện **nghĩa**, **từ vựng** bị che (bảng ở đầu mục 3). Người dùng bấm **Hiện**, rồi tự đánh giá **Nhớ** (đúng) hoặc **Quên** (sai). **L** (BR-RCLL-002, BR-RCLL-003)
 - Có **đếm ngược** (mặc định 10 giây, chỉnh được theo chế độ học); hết giờ mà chưa trả lời thì từ vựng lộ ra và được đọc một lần, chỉ còn nút **Tiếp** (phím →); bấm Tiếp thì tính sai và sang thẻ kế, không tự chuyển (như APK, 2026-11-18). **L** (BR-RCLL-004, BR-RCLL-006, BR-GSET-008). Lưu ở `user_preferences` key `game.recall.timer_seconds` (giây; áp cho Học mới và mọi chế độ ôn từ phiên mở sau). **S**
   - **Theo Lexilize (Q-B6, chủ dự án 2026-11-17, chưa cài đặt; thay "0 = tắt, chọn 0/5/10/15/20/30/60"):** giá trị là số nguyên giây **từ 1 trở lên**, chỉnh bằng nút − / + từng 1 giây (− dừng ở 1, + không có trần), mặc định 10; chỉnh ở Cài đặt game của Recall (§2.5) và ở Cài đặt → Game, cùng một khoá. **Không còn tắt được đồng hồ.** Giá trị đã lưu không hợp lệ theo luật mới, gồm `0`, được **đọc thành 10** (không ghi đè dòng đã lưu cho tới khi người học lưu giá trị mới). **Đổi hành vi của người đang dùng:** ai đã tắt đồng hồ (0) sẽ có lại đếm ngược 10 giây ở phiên mở sau. Lexilize lưu theo từng chế độ học; MemoX giữ **một giá trị chung** cho mọi chế độ (Q-C2, chủ dự án 2026-11-17, lệch Lexilize). **L** (BR-GSET-008) / **S** (một giá trị chung)
+- **App bị ẩn (chủ dự án 2026-12-22):** đồng hồ dừng khi app xuống nền hoặc tab bị che, và chạy tiếp từ giây đang dừng khi hiện lại. **S** (`shared/hooks/use-page-visible.ts`)
 - **Hướng dẫn lần đầu (Q-AU4, chủ dự án 2026-11-18, như APK, chưa cài đặt):** lần đầu **tài khoản** gặp Recall, ở bất kỳ chế độ nào mở nó trước, hiện hộp thoại hướng dẫn; nội dung theo chế độ (Học mới; Ôn tập và Kiểm tra; Một game), viết bằng lời của app. Cờ `game.recall_hint_seen` (§2.5) ghi **trước** khi hộp thoại mở. Đếm ngược của thẻ đầu **dừng** khi hộp thoại mở và chạy tiếp từ giây đang dừng khi đóng. **L** (BR-RCLL-011, BR-GSES-026) / **S** (cờ theo tài khoản)
 - Sai thì vào hàng đợi làm lại như Guess và **sang thẻ kế** (không ở lại). Ở Học mới đã có; ở các chế độ ôn thì làm theo §4 "Làm lại thẻ sai ở các chế độ ôn" (chủ dự án 2026-11-18, chưa cài đặt). **L** (BR-RCLL-007, BR-RCLL-008)
 
@@ -318,6 +323,11 @@ Chủ dự án chốt 2026-11-17: game Review của Học mới làm **giống L
 3. So **toàn chuỗi** đã làm sạch; khớp thì đúng.
 4. Nếu không khớp: tách đáp án và chuỗi gõ theo **dấu phân cách** (mặc định `,` và `;`, chỉnh được). Đúng khi **mọi phần đã gõ** khớp với **một phần nào đó** của đáp án. Gõ một tập con các nghĩa thì đúng; gõ thêm nghĩa không có trong đáp án thì sai; thứ tự các nghĩa không quan trọng.
 5. Không chấp nhận gõ sai chính tả, không có điểm từng phần, không gợi ý từng chữ. **L** (BR-TYPE-029)
+
+Ngoặc (**S**, chủ dự án 2026-12-22):
+- Dấu phân cách nằm **trong ngoặc** không tách nghĩa: `사과 (과일, 빨간), 배` có hai nghĩa `사과` và `배`. Ngoặc toàn góc `（）［］｛｝＜＞` được coi như ngoặc thường.
+- Đáp án mà bỏ ngoặc và dấu câu thì rỗng (`(주)`, `?`): so chữ trong ngoặc (`주` hay `(주)` đều đúng), không còn chữ nào thì so nguyên chuỗi.
+- Phần Hangul trong ngoặc tròn đứng **liền trước** một chữ Hangul là phần tuỳ chọn: `(으)로` nhận cả `로` và `으로`; `먹(었)다` nhận `먹다` và `먹었다`. Ghi chú không có chữ Hangul liền sau (`사과(과일)`) vẫn bị bỏ như bước 2.
 
 Riêng MemoX (**S**), vì bản phân tích không chốt được cách xử lý dấu thanh tiếng Việt (BR-TYPE-005):
 - Chuẩn hoá Unicode **NFC** cho cả hai chuỗi trước khi so, để chữ có dấu gõ bằng các bộ gõ khác nhau (Telex, VNI, dựng sẵn hay tổ hợp) cho cùng kết quả.

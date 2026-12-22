@@ -239,6 +239,12 @@ begin
   v := public.fc_exams_save_writing_submission(jsonb_build_object('prompt_id', k.prompt, 'body', E'가 나\r\n다', 'assignment_id', k.assignment));
   v_id := (v ->> 'id')::uuid;
   assert v @> '{"status": "draft", "charCount": 4}' and v ->> 'body' = E'가 나\n다' and v ->> 'submittedAt' is null, format('a draft with its count: %s', v);
+  v := public.fc_exams_save_writing_submission(jsonb_build_object('id', v_id, 'prompt_id', k.prompt, 'body', '저는 학생이다.', 'char_count', 9));
+  assert v @> '{"charCount": 9}', format('the square count of the sheet is kept: %s', v);
+  v := public.fc_exams_save_writing_submission(jsonb_build_object('id', v_id, 'prompt_id', k.prompt, 'body', '가', 'char_count', 900));
+  assert v @> '{"charCount": 1}', format('a count that cannot fit the body is ignored: %s', v);
+  v := public.fc_exams_save_writing_submission(jsonb_build_object('id', v_id, 'prompt_id', k.prompt, 'body', '가', 'char_count', 'many'));
+  assert v @> '{"charCount": 1}', format('a count that is not a number is ignored: %s', v);
   v := public.fc_exams_save_writing_submission(jsonb_build_object('id', v_id, 'prompt_id', k.prompt, 'body', '저는 학생이다.', 'assignment_id', k.assignment, 'submit', true));
   assert (v ->> 'id')::uuid = v_id and v @> '{"status": "submitted", "charCount": 8}' and v ->> 'submittedAt' is not null, format('the same row is submitted: %s', v);
   update t.kept set submission = v_id;

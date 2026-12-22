@@ -67,11 +67,12 @@ function props(overrides: Partial<ExamDetailViewProps> = {}): ExamDetailViewProp
       onOpenChange: vi.fn(),
       title: 'TOPIK II kỳ 96',
       options: choices,
-      initial: { mode: null, skill: null, timed: false, autoSubmit: false, checkEach: false, strictAudio: false, autoAdvance: false },
+      initial: { mode: null, skill: null, timed: false, autoSubmit: false, checkEach: false, autoAdvance: false },
       onStart: vi.fn(),
       pending: false,
       error: null,
     },
+    runningDialog: { open: false, canRestart: true, pending: false, error: null, onCancel: vi.fn(), onResume: vi.fn(), onRestart: vi.fn() },
     downloadDialog: { open: false, onOpenChange: vi.fn(), onFetch: vi.fn(), online: true },
     ...overrides,
   }
@@ -82,9 +83,9 @@ describe('ExamDetailView (S25, SCR-C-EXAM-DETAIL)', () => {
     const onStartRequest = vi.fn()
     const onDownloadRequest = vi.fn()
     const { container } = await renderWithRouter(<ExamDetailView {...props({ onStartRequest, onDownloadRequest })} />)
-    await userEvent.click(await screen.findByRole('button', { name: 'Thi thử cả đề' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Làm bài thi cả đề' }))
     expect(onStartRequest).toHaveBeenLastCalledWith(choices[0])
-    await userEvent.click(screen.getByRole('button', { name: 'Thi một phần' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Làm một phần' }))
     expect(onStartRequest).toHaveBeenLastCalledWith(null)
     await userEvent.click(screen.getByRole('button', { name: 'Tải về máy' }))
     expect(onDownloadRequest).toHaveBeenCalled()
@@ -94,7 +95,7 @@ describe('ExamDetailView (S25, SCR-C-EXAM-DETAIL)', () => {
   it('resumes a running attempt as the one filled button with a running progress strip (ST-C-EXAM-DETAIL-IN-PROGRESS, ACT-C-EXAM-DETAIL-RESUME)', async () => {
     const { container } = await renderWithRouter(<ExamDetailView {...props({ running: { attemptId: 'a9', mode: 'mock', skill: null, startedAt: '', deadlineAt: null, answered: 12 } })} />)
     expect(await screen.findByRole('link', { name: 'Làm tiếp' })).toHaveAttribute('href', '/exams/attempts/a9')
-    expect(screen.queryByRole('button', { name: 'Thi thử cả đề' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Làm bài thi cả đề' })).not.toBeInTheDocument()
     expect(screen.getByText('Đang làm dở')).toHaveAttribute('data-slot', 'badge')
     expect(screen.getByRole('progressbar', { name: 'Đã trả lời 12/100 câu' })).toHaveAttribute('aria-valuenow', '12')
     expect(container.querySelector('[data-part="band"]')).toHaveClass('dark', 'scheme-stage', 'bg-stage', 'bg-stage-exam')
@@ -103,7 +104,7 @@ describe('ExamDetailView (S25, SCR-C-EXAM-DETAIL)', () => {
 
   it('waits while the content is fetched (ST-C-EXAM-DETAIL-FETCHING)', async () => {
     await renderWithRouter(<ExamDetailView {...props({ download: { status: 'fetching', keep: true, waiting: false } })} />)
-    expect(await screen.findByRole('button', { name: 'Thi thử cả đề' })).toBeDisabled()
+    expect(await screen.findByRole('button', { name: 'Làm bài thi cả đề' })).toBeDisabled()
     expect(screen.getByRole('status')).toHaveTextContent('Đang tải đề về máy…')
   })
 
@@ -206,7 +207,7 @@ describe('the tabs of the exam page', () => {
     )
     expect(await screen.findByRole('link', { name: /181 \/ 200/ })).toHaveAttribute('href', '/exams/attempts/c1/result')
     assertScreenContracts(container)
-    await userEvent.click(screen.getByRole('button', { name: 'Bỏ lượt đang làm: Thi thử cả đề' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Bỏ lượt đang làm: Làm bài thi cả đề' }))
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Bỏ lượt này' }))
     await userEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Bỏ lượt này' }))
     expect(onDiscard).toHaveBeenCalledWith('r1')
@@ -254,7 +255,7 @@ describe('the start dialogs (SCR-C-EXAM-START, SCR-C-EXAM-DOWNLOAD)', () => {
     const onStart = vi.fn()
     await renderWithRouter(<ExamStartDialog open onOpenChange={vi.fn()} choices={choices} initial={null} onStart={onStart} pending={false} error={null} />)
     expect(await screen.findByText(/Đồng hồ chạy liên tục/)).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('radio', { name: /Thi thử phần Nghe/ }))
+    await userEvent.click(screen.getByRole('radio', { name: /Làm bài thi phần Nghe/ }))
     await userEvent.click(screen.getByRole('button', { name: 'Bắt đầu' }))
     expect(onStart).toHaveBeenCalledWith(choices[1])
   })

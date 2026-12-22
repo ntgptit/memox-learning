@@ -1,0 +1,54 @@
+id: 2026-12-22-new-settings-reopen-old-attempt
+analysis_version: 2
+title: Chọn cài đặt mới nhưng app lặng lẽ mở lại lượt cũ
+status: FIXED
+kind: business
+found_by: agent
+severity: major
+area:
+- exams
+class: rule-violation
+pattern: verification-scope-gap
+rules:
+- TPK-CLI-11 (docs/product/features/topik-exam-client.md)
+symptom: |
+  Đổi cài đặt rồi bấm Bắt đầu, app vào lượt đang làm dở với cài đặt cũ mà không nói gì.
+detection: |
+  Đọc code trong đợt rà lỗi khu luyện thi 2026-12-22, viết test tái hiện (đỏ) trước khi sửa.
+direct_cause: |
+  startAttempt trả lượt đang mở cùng phạm vi và màn bắt đầu đi thẳng vào đó.
+why_chain:
+- Vào lượt cũ vì kho trả lượt đang mở.
+- Màn không biết vì kết quả không nói lượt mới hay cũ.
+- TPK-CLI-11 yêu cầu hỏi, nhưng khi thay hộp Bắt đầu bằng bảng cài đặt, luật không được đưa vào test.
+root_cause: |
+  Luật TPK-CLI-11 không có test giữ, nên mất khi đổi màn bắt đầu.
+fix: |
+  startAttempt trả thêm resumed; màn hỏi làm tiếp hay làm lại. Bài giao chỉ làm tiếp.
+escape: |
+  Test màn đề chỉ có trường hợp chưa có lượt đang làm.
+regression:
+  risk: medium
+  affected: Mọi lượt bắt đầu từ trang đề; làm lại xoá lượt đang làm sau khi người học chọn.
+  verified: Test màn đề và hộp hỏi.
+  ref: apps/web/src/features/exams/screens/exam-detail-screen.test.tsx
+similar:
+  query: rg -n '\.startAttempt\(' apps/web/src --glob '!*.test.*'
+  results:
+  - where: apps/web/src/features/exams/screens/use-exam-start.ts
+    action: fixed
+    note: Nơi duy nhất bắt đầu lượt của người học.
+  - where: apps/web/src/features/exams/data/exam-backend.ts
+    action: not_applicable
+    note: Chỉ chuyển tiếp lời gọi xuống kho hoặc RPC.
+prevention:
+- type: test
+  what: Có lượt đang làm thì hỏi; làm tiếp giữ lượt, làm lại tạo lượt mới.
+  ref: apps/web/src/features/exams/screens/exam-detail-screen.test.tsx
+files:
+- apps/web/src/features/exams/screens/use-exam-start.ts
+- apps/web/src/features/exams/data/exam-local-store.ts
+- apps/web/src/features/exams/ui/exam-running-dialog.tsx
+tags:
+- settings
+- resume

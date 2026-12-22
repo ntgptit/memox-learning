@@ -106,6 +106,34 @@ describe('the games of a session', () => {
     expect(onAnswer).not.toHaveBeenCalled()
   })
 
+  it('Recall never shows more seconds than its limit, even when the timer starts late', () => {
+    const props = { card: BIBIMBAP, deckName: null, position: '1', onAnswer: vi.fn(), timerSeconds: 10 }
+    const { rerender } = renderWithIntl(<RecallGame {...props} paused />)
+    act(() => vi.advanceTimersByTime(3_000))
+    rerender(<RecallGame {...props} />)
+    expect(screen.getByText('Còn 10 giây')).toBeInTheDocument()
+  })
+
+  it('Recall stops its timer while the app is hidden and goes on from there (§3.4)', () => {
+    let visibility: DocumentVisibilityState = 'visible'
+    const spy = vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => visibility)
+    const show = (next: DocumentVisibilityState) =>
+      act(() => {
+        visibility = next
+        document.dispatchEvent(new Event('visibilitychange'))
+      })
+    renderWithIntl(<RecallGame card={BIBIMBAP} deckName={null} position="1" onAnswer={vi.fn()} timerSeconds={10} />)
+    act(() => vi.advanceTimersByTime(3_000))
+    show('hidden')
+    act(() => vi.advanceTimersByTime(60_000))
+    show('visible')
+    expect(screen.queryByText('비빔밥')).not.toBeInTheDocument()
+    expect(screen.getByText('Còn 7 giây')).toBeInTheDocument()
+    act(() => vi.advanceTimersByTime(7_000))
+    expect(screen.getByText('비빔밥')).toBeInTheDocument()
+    spy.mockRestore()
+  })
+
   it('Recall resets a changed timer while hidden and preserves remaining time across pause and resume', () => {
     const onAnswer = vi.fn()
     const props = { card: BIBIMBAP, deckName: null, position: '1', onAnswer }

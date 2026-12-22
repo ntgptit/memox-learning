@@ -18,7 +18,6 @@ export interface ExamPreferences {
   practiceTimed: boolean | null
   practiceAutoSubmit: boolean | null
   practiceCheckEach: boolean | null
-  strictAudio: boolean
   autoAdvance: boolean
 }
 
@@ -29,7 +28,6 @@ const DEFAULTS: ExamPreferences = {
   practiceTimed: null,
   practiceAutoSubmit: null,
   practiceCheckEach: null,
-  strictAudio: false,
   autoAdvance: false,
 }
 
@@ -40,7 +38,6 @@ export type ExamPreferenceKey =
   | 'exam.practice.timed'
   | 'exam.practice.auto_submit'
   | 'exam.practice.check_each'
-  | 'exam.strict_audio'
   | 'exam.auto_advance'
 
 export type SaveExamPreference = <K extends ExamPreferenceKey>(key: K, value: PreferenceValues[K]) => void
@@ -53,7 +50,6 @@ function examPreferencesOf(values: PreferenceValues): ExamPreferences {
     practiceTimed: values['exam.practice.timed'],
     practiceAutoSubmit: values['exam.practice.auto_submit'],
     practiceCheckEach: values['exam.practice.check_each'],
-    strictAudio: values['exam.strict_audio'],
     autoAdvance: values['exam.auto_advance'],
   }
 }
@@ -77,7 +73,6 @@ export function useExamPreferences(): { preferences: ExamPreferences; ready: boo
   useEffect(() => {
     if (!ready) return
     const legacy = takeLegacyRoomSettings()
-    if (legacy?.strictAudio === true) save('exam.strict_audio', true)
     if (legacy?.autoAdvance === true) save('exam.auto_advance', true)
   }, [ready, save])
 

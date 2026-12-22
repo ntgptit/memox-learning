@@ -1,6 +1,6 @@
 import { act, fireEvent, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
 
@@ -100,7 +100,7 @@ describe('ExamAudio resume position', () => {
   })
 })
 
-describe('ExamAudio pro controls and strict play limit', () => {
+describe('ExamAudio pro controls', () => {
   it('names the speed button by the speed now playing and marks that speed in the menu', async () => {
     const onRateChange = vi.fn()
     const { container } = renderWithIntl(<ExamAudio src="https://media.example/a.mp3" rate={1.25} rates={[1, 1.25, 1.5]} onRateChange={onRateChange} autoplay={false} />)
@@ -179,24 +179,121 @@ describe('ExamAudio pro controls and strict play limit', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Tua lùi 10 giây' }))
     expect(audio.currentTime).toBe(10)
   })
+})
 
-  it('disables replay once strict playLimit is reached', () => {
+describe('ExamAudio playing straight through, as in the exam hall (TPK-CLI-59)', () => {
+  const mount = (props: { resumeSeconds?: number } = {}) => {
+    const onPositionChange = vi.fn()
     const { container } = renderWithIntl(
-      <ExamAudio src="https://media.example/a.mp3" rate={1} autoplay={false} playLimit={2} />,
+      <ExamAudio src="https://media.example/a.mp3" rate={1} rates={[1, 1.25]} onRateChange={vi.fn()} autoplay={false} allowScrub allowLoop playThrough onPositionChange={onPositionChange} {...props} />,
     )
     const audio = container.querySelector('audio')
     if (audio === null) throw new Error('no audio element')
     Object.defineProperty(audio, 'duration', { value: 60, configurable: true })
     fireEvent.loadedMetadata(audio)
+    return { audio, onPositionChange }
+  }
 
-    expect(screen.getByText('Lượt nghe 0/2')).toBeInTheDocument()
+  it('offers no way to rewind, skip, restart, loop, scrub or change the speed', () => {
+    mount()
+    expect(screen.getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual(['Phát âm thanh'])
+    expect(screen.queryByRole('slider')).toBeNull()
+  })
+
+  it('cannot be paused once it plays, and continues after an interruption', () => {
+    const { audio } = mount()
     fireEvent.play(audio)
-    expect(screen.getByText('Lượt nghe 1/2')).toBeInTheDocument()
-    fireEvent.ended(audio)
+    expect(screen.getByRole('button', { name: 'Âm thanh đang phát' })).toBeDisabled()
+    fireEvent.pause(audio)
+    expect(screen.getByRole('button', { name: 'Phát âm thanh' })).toBeEnabled()
+  })
+
+  it('does not play again after its end', () => {
+    const { audio, onPositionChange } = mount()
     fireEvent.play(audio)
+    audio.currentTime = 60
     fireEvent.ended(audio)
-    expect(screen.getByText('Đã hết lượt nghe')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Phát âm thanh' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Nghe lại từ đầu' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Đã phát hết âm thanh' })).toBeDisabled()
+    expect(onPositionChange).toHaveBeenLastCalledWith(60, true)
+  })
+
+  it('stays finished when the question is opened again', () => {
+    const { audio } = mount({ resumeSeconds: 60 })
+    expect(audio.currentTime).toBe(60)
+    expect(screen.getByRole('button', { name: 'Đã phát hết âm thanh' })).toBeDisabled()
+  })
+})
+
+describe('ExamAudio when the app goes to the background', () => {
+  const setVisibility = (state: DocumentVisibilityState) => {
+    Object.defineProperty(document, 'visibilityState', { value: state, configurable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+  }
+
+  const renderPlayer = (props: { playThrough?: boolean; onPositionChange?: (seconds: number, immediate: boolean) => void } = {}) => {
+    const { container } = renderWithIntl(<ExamAudio src="https://media.example/a.mp3" rate={1} autoplay {...props} />)
+    const audio = container.querySelector('audio')
+    if (audio === null) throw new Error('no audio element')
+    Object.defineProperty(audio, 'duration', { value: 120, configurable: true })
+    let paused = true
+    Object.defineProperty(audio, 'paused', { get: () => paused, configurable: true })
+    const pause = vi.spyOn(audio, 'pause').mockImplementation(() => {
+      paused = true
+      fireEvent.pause(audio)
+    })
+    const start = () => {
+      paused = false
+      fireEvent.play(audio)
+    }
+    vi.spyOn(audio, 'play').mockImplementation(() => {
+      start()
+      return Promise.resolve()
+    })
+    fireEvent.loadedMetadata(audio)
+    return { audio, pause, start }
+  }
+
+  afterEach(() => {
+    Reflect.deleteProperty(document, 'visibilityState')
+  })
+
+  it('pauses, keeps the position and waits for the learner to press play', () => {
+    const onPositionChange = vi.fn()
+    const { audio, pause, start } = renderPlayer({ onPositionChange })
+    start()
+    audio.currentTime = 37
+    act(() => setVisibility('hidden'))
+    expect(pause).toHaveBeenCalledOnce()
+    expect(onPositionChange).toHaveBeenLastCalledWith(37, true)
+
+    act(() => setVisibility('visible'))
+    expect(audio.paused).toBe(true)
+    expect(audio.currentTime).toBe(37)
+    expect(screen.getByRole('button', { name: 'Phát âm thanh' })).toBeEnabled()
+  })
+
+  it('continues a straight-through recording from the same place', () => {
+    const { audio, start } = renderPlayer({ playThrough: true })
+    start()
+    audio.currentTime = 21
+    act(() => setVisibility('hidden'))
+    act(() => setVisibility('visible'))
+    fireEvent.click(screen.getByRole('button', { name: 'Phát âm thanh' }))
+    expect(audio.paused).toBe(false)
+    expect(audio.currentTime).toBe(21)
+  })
+
+  it('stops a file that starts by itself while hidden', () => {
+    const { audio, start } = renderPlayer({ playThrough: true })
+    act(() => setVisibility('hidden'))
+    start()
+    expect(audio.paused).toBe(true)
+  })
+
+  it('does not report a failure when hiding interrupts a pending play', async () => {
+    const { audio } = renderPlayer()
+    vi.spyOn(audio, 'play').mockRejectedValue(new DOMException('interrupted by pause', 'AbortError'))
+    await act(async () => screen.getByRole('button', { name: 'Phát âm thanh' }).click())
+    expect(screen.queryByRole('alert')).toBeNull()
   })
 })

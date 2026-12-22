@@ -27,3 +27,11 @@ export function buildGuessOptions(
   }
   return shuffled([target, ...distractors], random)
 }
+
+export function refreshGuessOptions(drawn: readonly GuessOption[], target: GuessOption, pool: readonly GuessOption[]): GuessOption[] {
+  const texts = new Map([...pool, target].map((option) => [option.cardId, option.text]))
+  const answerKey = duplicateKey(target.text)
+  return drawn
+    .map((option) => ({ cardId: option.cardId, text: texts.get(option.cardId) ?? option.text }))
+    .filter((option) => option.cardId === target.cardId || duplicateKey(option.text) !== answerKey)
+}

@@ -214,15 +214,17 @@ describe('in the browser', () => {
     await context.close()
   })
 
-  // Chromium: a full-page screenshot on a touch context turns `(pointer: coarse)` off until the next load (defect
-  // 2026-12-10-playwright-fullpage-shot-drops-coarse-pointer); the next row measured on that page saw desktop hit areas and type sizes.
-  it('pointerMatches tells a phone page whose coarse pointer a full-page screenshot turned off; a load brings it back', async () => {
+  // Some Chromium versions turn `(pointer: coarse)` off after a full-page screenshot on a touch context, until the next load (defect
+  // 2026-12-10-playwright-fullpage-shot-drops-coarse-pointer); Chromium 159 no longer does. The test turns touch off itself, so it does not
+  // depend on the browser having that bug (defect 2026-12-22-pointer-test-relied-on-chromium-bug).
+  it('pointerMatches tells a phone page that lost its coarse pointer; a load brings it back', async () => {
     const context = await browser.newContext(contextOptions({ width: 360 }))
     await context.route('http://pointer.test/', (route) => route.fulfill({ contentType: 'text/html', body: '<p style="height:2000px">tall</p>' }))
     const page = await context.newPage()
     await page.goto('http://pointer.test/')
     assert.equal(await pointerMatches(page, 360), true)
-    await page.screenshot({ fullPage: true })
+    const devtools = await context.newCDPSession(page)
+    await devtools.send('Emulation.setTouchEmulationEnabled', { enabled: false })
     assert.equal(await pointerMatches(page, 360), false)
     await page.goto('http://pointer.test/')
     assert.equal(await pointerMatches(page, 360), true)

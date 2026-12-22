@@ -32,7 +32,7 @@ const scanned = files.filter((file) => !/infrastructure[\\/]supabase[\\/]rpc-nam
 
 describe('the routine names the app sends', () => {
   it('reads the live routine list and the mapping', () => {
-    expect(known.size).toBe(454)
+    expect(known.size).toBe(456)
     expect(oldNames.size).toBe(364)
     expect(scanned.length).toBeGreaterThan(200)
   })

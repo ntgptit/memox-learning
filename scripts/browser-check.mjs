@@ -117,8 +117,8 @@ export async function seed(page, statements) {
 }
 
 /**
- * Whether the page's `(pointer: coarse)` is the one of the device of `width` (touch on a phone). Chromium turns it off on a touch context after a
- * full-page screenshot, until the next load (defect 2026-12-10-playwright-fullpage-shot-drops-coarse-pointer): check before measuring, open again when false.
+ * Whether the page's `(pointer: coarse)` is the one of the device of `width` (touch on a phone). Some Chromium versions turn it off on a touch
+ * context after a full-page screenshot, until the next load (defect 2026-12-10-playwright-fullpage-shot-drops-coarse-pointer; not Chromium 159): check before measuring, open again when false.
  */
 export async function pointerMatches(page, width) {
   const coarse = await page.evaluate(() => matchMedia('(pointer: coarse)').matches)

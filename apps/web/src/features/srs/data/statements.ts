@@ -25,6 +25,8 @@ import selectLatestReminderSlotSql from './sql/select-latest-reminder-slot.sql?r
 
 import deleteCardCompletedGamesSql from './sql/delete-card-completed-games.sql?raw';
 import insertCardCheckMarkSql from './sql/insert-card-check-mark.sql?raw';
+import insertCardProgressForgottenSql from './sql/insert-card-progress-forgotten.sql?raw';
+import selectCardOwnerSql from './sql/select-card-owner.sql?raw';
 import insertCardCompletedGameSql from './sql/insert-card-completed-game.sql?raw';
 import updateSrsBoxIntervalSql from './sql/update-srs-box-interval.sql?raw';
 import updateSrsBoxesWrongAnswerActionSql from './sql/update-srs-boxes-wrong-answer-action.sql?raw';
@@ -48,6 +50,8 @@ export type SrsBoxRow = Readonly<{
 export const updateSrsBoxInterval = defineStatement(updateSrsBoxIntervalSql);
 export const updateSrsBoxesWrongAnswerAction = defineStatement(updateSrsBoxesWrongAnswerActionSql);
 
+export const selectCardOwner = defineStatement(selectCardOwnerSql);
+export const insertCardProgressForgotten = defineStatement(insertCardProgressForgottenSql);
 export const selectNewCardBox = defineStatement(selectNewCardBoxSql);
 
 export const selectBoxAtPosition = defineStatement(selectBoxAtPositionSql);

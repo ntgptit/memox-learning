@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { usePageVisible } from '@/shared/hooks/use-page-visible'
 import { useT } from '@/shared/hooks/use-t'
 import { SrsMaturityBadge, type SrsMaturityIndex } from '@/shared/ui'
 
@@ -56,7 +57,8 @@ export function RecallGame({ card, deckName, position, timerSeconds, onAnswer, o
 
   const previousTimer = useRef(timerSeconds)
 
-  const running = shown === 'hidden' && !paused
+  const visible = usePageVisible()
+  const running = shown === 'hidden' && !paused && visible
   useEffect(() => {
     if (!running) {
       if (shownRef.current === 'hidden' && previousTimer.current !== timerSeconds) {
@@ -67,7 +69,9 @@ export function RecallGame({ card, deckName, position, timerSeconds, onAnswer, o
     }
     const remaining = previousTimer.current === timerSeconds ? leftMs : Math.max(1, timerSeconds) * 1000
     previousTimer.current = timerSeconds
-    const until = Date.now() + remaining
+    const startedAt = Date.now()
+    const until = startedAt + remaining
+    setNow(startedAt)
     setDeadline(until)
     const tick = window.setInterval(() => setNow(Date.now()), 250)
     const end = window.setTimeout(() => reveal('timeUp'), remaining)

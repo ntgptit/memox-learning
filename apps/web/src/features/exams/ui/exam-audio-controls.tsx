@@ -1,4 +1,4 @@
-import { FastForwardIcon, PauseIcon, PlayIcon, RepeatIcon, RewindIcon, RotateCcwIcon } from 'lucide-react'
+import { FastForwardIcon, PauseIcon, PlayIcon, RepeatIcon, RewindIcon, RotateCcwIcon, Volume2Icon } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -11,63 +11,74 @@ import { cn } from '@/shared/lib/utils'
 import { formatClock } from '../domain/exam-clock'
 
 export function ExamAudioTransport({
-  canSkip,
+  playThrough,
+  ended,
   controlSize,
   playVariant = 'default',
   playing,
   ready,
-  allowedToPlay,
   onRewind,
   onToggle,
   onForward,
 }: {
-  canSkip: boolean
+  playThrough: boolean
+  ended: boolean
   controlSize: 'icon' | 'icon-sm'
   playVariant?: 'default' | 'secondary'
   playing: boolean
   ready: boolean
-  allowedToPlay: boolean
   onRewind: () => void
   onToggle: () => void
   onForward: () => void
 }) {
   const t = useT()
+  if (playThrough) {
+    const held = playing || ended
+    return (
+      <Button
+        variant="default"
+        size={controlSize}
+        aria-label={playing ? t('exam.audio.playing') : ended ? t('exam.audio.finished') : t('exam.audio.play')}
+        onClick={onToggle}
+        disabled={!ready || held}
+        className="shrink-0 active:translate-y-0 active:scale-100"
+      >
+        {held ? <Volume2Icon aria-hidden="true" /> : <PlayIcon aria-hidden="true" className="translate-x-0.5 fill-current" />}
+      </Button>
+    )
+  }
   return (
     <div className={cn('flex shrink-0 items-center', controlSize === 'icon-sm' ? 'gap-0.5 pointer-coarse:gap-2' : 'gap-1')}>
-      {canSkip ? (
-        <Button
-          variant="quiet"
-          size={controlSize}
-          aria-label={t('exam.audio.rewind5')}
-          onClick={onRewind}
-          disabled={!ready}
-          className="active:translate-y-0 active:scale-100"
-        >
-          <RewindIcon aria-hidden="true" />
-        </Button>
-      ) : null}
+      <Button
+        variant="quiet"
+        size={controlSize}
+        aria-label={t('exam.audio.rewind5')}
+        onClick={onRewind}
+        disabled={!ready}
+        className="active:translate-y-0 active:scale-100"
+      >
+        <RewindIcon aria-hidden="true" />
+      </Button>
       <Button
         variant={playVariant}
         size={controlSize}
         aria-label={playing ? t('exam.audio.pause') : t('exam.audio.play')}
         onClick={onToggle}
-        disabled={!ready || (!playing && !allowedToPlay)}
+        disabled={!ready}
         className="shrink-0 active:translate-y-0 active:scale-100"
       >
         {playing ? <PauseIcon aria-hidden="true" className="fill-current" /> : <PlayIcon aria-hidden="true" className="translate-x-0.5 fill-current" />}
       </Button>
-      {canSkip ? (
-        <Button
-          variant="quiet"
-          size={controlSize}
-          aria-label={t('exam.audio.forward5')}
-          onClick={onForward}
-          disabled={!ready}
-          className="active:translate-y-0 active:scale-100"
-        >
-          <FastForwardIcon aria-hidden="true" />
-        </Button>
-      ) : null}
+      <Button
+        variant="quiet"
+        size={controlSize}
+        aria-label={t('exam.audio.forward5')}
+        onClick={onForward}
+        disabled={!ready}
+        className="active:translate-y-0 active:scale-100"
+      >
+        <FastForwardIcon aria-hidden="true" />
+      </Button>
     </div>
   )
 }
@@ -78,9 +89,6 @@ export function ExamAudioTrack({
   total,
   compact,
   hasCompactBadges,
-  playLimit,
-  playCount,
-  allowedToPlay,
   loopBadge,
   offlineReady,
   onSeek,
@@ -90,9 +98,6 @@ export function ExamAudioTrack({
   total: number
   compact: boolean
   hasCompactBadges: boolean
-  playLimit: number | null
-  playCount: number
-  allowedToPlay: boolean
   loopBadge: string | null
   offlineReady: boolean
   onSeek: (value: number) => void
@@ -135,11 +140,6 @@ export function ExamAudioTrack({
         <span className={cn('type-meta text-muted-foreground tabular-nums', compact && 'truncate')}>
           {t('exam.audio.positionOf', { position: formatClock(shown * 1000), duration: formatClock(total * 1000) })}
         </span>
-        {playLimit === null ? null : (
-          <Badge variant={allowedToPlay ? 'secondary' : 'destructive'}>
-            {allowedToPlay ? t('exam.audio.playsLeft', { used: playCount, limit: playLimit }) : t('exam.audio.playLimitReached')}
-          </Badge>
-        )}
         {loopBadge === null ? null : <Badge variant="accent">{loopBadge}</Badge>}
         {offlineReady ? <Badge variant="success">{t('exam.audio.offlineReady')}</Badge> : null}
       </div>
@@ -156,7 +156,6 @@ export function ExamAudioTrailing({
   loopLabel,
   onToggleLoop,
   controlSize,
-  canStartNewPlay,
   onRestart,
 }: {
   rate: number
@@ -167,7 +166,6 @@ export function ExamAudioTrailing({
   loopLabel: string
   onToggleLoop: () => void
   controlSize: 'icon' | 'icon-sm'
-  canStartNewPlay: boolean
   onRestart: () => void
 }) {
   const t = useT()
@@ -209,7 +207,6 @@ export function ExamAudioTrailing({
         size={controlSize}
         aria-label={t('exam.audio.restart')}
         onClick={onRestart}
-        disabled={!canStartNewPlay}
         className="active:translate-y-0 active:scale-100"
       >
         <RotateCcwIcon aria-hidden="true" />

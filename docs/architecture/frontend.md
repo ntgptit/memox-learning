@@ -43,6 +43,20 @@ Trong feature không có thư mục `components/` (chỉ có `src/components/ui`
 
 Vật thể và khối dùng chung nhiều feature (thẻ học, tờ đề, bìa truyện, vé lớp, mức thuộc, khung màn, hộp thoại xác nhận…), dựng trên `components/ui` và Tailwind theo token; tên theo **vai trò**, không mang tên thư viện, không mang mô-típ hoa (`bloom`, `blossom`, `petal`; [ADR-0007](decisions/0007-remove-flower-motif.md)). Viết mới trong M24 ([ADR-0006](decisions/0006-shadcn-presentation-layer.md)). Không import từ `features/`.
 
+## Âm thanh khi app bị ẩn
+
+Chủ dự án chốt 2026-12-22: mỗi trình phát tệp âm thanh có một chính sách nền, chọn qua factory `createAudioBackgroundStrategy` (`shared/lib/audio-background.ts`) và nối vào React bằng hook `useAudioBackground` (`shared/hooks/use-audio-background.ts`).
+
+| Chính sách | Khi app bị ẩn | Đang dùng ở |
+|---|---|---|
+| `keep-playing` (mặc định) | Phát tiếp | Ebook, nghe thử tệp ở trang quản trị |
+| `pause-and-hold` | Gọi `hold()` của trình phát, không cho bắt đầu phát lúc đang ẩn | Khu thi (`ExamAudio` qua `useAudioHold`, luật TPK-CLI-58) |
+
+- **Trình phát mới:** gọi `useAudioBackground({ hold })`, `hold` là cách riêng của trình phát đó để dừng và lưu trạng thái; kiểm `mayStart()` trước khi phát.
+- **Đổi hành vi một chỗ:** truyền `policy`. Ebook nhận qua `useEbookAudio({ backgroundPolicy })`.
+- **Chính sách mới:** thêm tên vào `AudioBackgroundPolicy` và một mục trong `STRATEGIES`; thiếu mục thì typecheck đỏ.
+- Máy kiểm: `shared/hooks/audio-background.contract.test.ts` đỏ khi có `<audio>` hoặc `new Audio()` không qua hook; ngoại lệ ghi kèm lý do trong test. Giọng đọc của máy (`speechSynthesis`) chưa đi qua cơ chế này.
+
 ## Việc chưa xong (ghi để không quên)
 
 - `scripts/structure-baseline.json` còn 5 mục, đều do M24 bước 0b: bốn file chỉ chứa kiểu trong `ui/` (U3: `exam-authoring/ui/new-exam-dialog.ts`, `exams/ui/exam-ui.ts`, `study/ui/session-resume-dialog.ts`, `study/ui/study-game-settings-dialog.ts`) và `notifications/domain/sync-notification.ts` đọc bảng ở `shared/ui/app/sync-status-meta.ts` (U2). Chúng tồn tại vì `hooks/`, `domain/` không đổi trong M24; màn mới ở bước 2 thay các file giữ chỗ này.

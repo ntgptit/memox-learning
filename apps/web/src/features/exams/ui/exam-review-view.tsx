@@ -143,7 +143,7 @@ export function ExamReviewView(props: ExamReviewViewProps) {
     )
   const audioBar =
     props.audio === null ? null : (
-      <ExamAudio key={props.audio.mediaId} src={props.audio.src} startSeconds={props.audio.startSeconds} rate={props.audio.rate} unavailable={props.audio.unavailable} compact surface="stage" allowScrub allowLoop onRetry={props.audio.onRetry} autoplay={false} />
+      <ExamAudio key={`${props.audio.mediaId}:${props.audio.startSeconds ?? 0}`} src={props.audio.src} startSeconds={props.audio.startSeconds} rate={props.audio.rate} unavailable={props.audio.unavailable} compact surface="stage" allowScrub allowLoop onRetry={props.audio.onRetry} autoplay={false} />
     )
 
   return (

@@ -34,7 +34,7 @@ describe('MyClassesView (S34, SCR-C-MY-CLASSES)', () => {
     const { container } = await renderWithRouter(<MyClassesView {...base} onJoin={onJoin} status="ready" rows={[todo, second, notOpen]} tickets={[ticket, secondTicket]} />)
     const first = await screen.findByRole('link', { name: /Đề luyện tập 05, phần Đọc.*Lớp Sơ cấp 2A, cô Lan\. Luyện tập, còn 2 lượt\..*Hạn 21:00 hôm nay.*Làm bài/s })
     expect(first).toHaveAttribute('href', '/exams/e1?assignment=a1')
-    expect(screen.getByRole('link', { name: /Thi thử TOPIK II kỳ 96.*Thi thử\./s })).toHaveAttribute('href', '/exams/e2?assignment=a2')
+    expect(screen.getByRole('link', { name: /Thi thử TOPIK II kỳ 96.*Làm bài thi\./s })).toHaveAttribute('href', '/exams/e2?assignment=a2')
     const buttons = screen.getAllByText('Làm bài')
     expect(buttons).toHaveLength(2)
     expect(buttons[0]).toHaveClass('bg-primary')
@@ -66,7 +66,7 @@ describe('MyClassesView (S34, SCR-C-MY-CLASSES)', () => {
     const tiles = container.querySelectorAll('[data-part$="/rlead/dt"]')
     expect(tiles).toHaveLength(2)
     for (const tile of tiles) expect(tile).toHaveClass('bg-pillar-class')
-    expect(screen.getByText(/^Luyện thi TOPIK II tối thứ Ba\. Thi thử/)).toBeInTheDocument()
+    expect(screen.getByText(/^Luyện thi TOPIK II tối thứ Ba\. Làm bài thi/)).toBeInTheDocument()
     expect(screen.getByText('2A').parentElement).toHaveClass('bg-pillar-class')
   })
 

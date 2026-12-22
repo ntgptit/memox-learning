@@ -13,7 +13,7 @@ import { applySingleGameAnswer, DEFAULT_SINGLE_GAME_SELECTION, singleGamePriorit
 import { DomainError } from '@/shared/lib/errors'
 import { newId } from '@/shared/lib/ids'
 import type { SqlDatabase, SqlExecutor } from '@/shared/lib/sql-database'
-import { deleteCardCheckMarksBySource, deleteCardCompletedGames, deleteCheckMarksOfDeckCards, insertCardCheckMark, selectBoxAtPosition, selectCardCheckMarkBySource, selectCardProgressForAnswer, selectQueueProgressOfDecks, updateCardProgressAnswer } from './statements'
+import { deleteCardCheckMarksBySource, deleteCardCompletedGames, deleteCheckMarksOfDeckCards, insertCardCheckMark, insertCardProgressForgotten, selectBoxAtPosition, selectCardCheckMarkBySource, selectCardOwner, selectCardProgressForAnswer, selectQueueProgressOfDecks, updateCardProgressAnswer } from './statements'
 import { jsonIds } from '@/infrastructure/powersync/sql-statement'
 
 export const REPEAT_CHECK_MARK = 'repeat'
@@ -145,15 +145,18 @@ export class ReviewRepository {
 
 export async function forgetCardProgress(transaction: SqlExecutor, forget: { cardId: string; now: Date }): Promise<void> {
   const row = await transaction.getOptional<ProgressRow>(selectCardProgressForAnswer.sql, [forget.cardId])
-  if (row === null) throw new CardProgressMissingError(forget.cardId)
+  const owner = row === null ? await transaction.getOptional<{ owner_id: string }>(selectCardOwner.sql, [forget.cardId]) : null
+  if (row === null && owner === null) throw new CardProgressMissingError(forget.cardId)
   const effect = applyReviewAnswer(
-    { boxPosition: toPosition(row.position), attemptCount: Number(row.attempt_count), successCount: Number(row.success_count), wrongAnswerAction: DEFAULT_WRONG_ANSWER_ACTION },
+    { boxPosition: toPosition(row?.position ?? null), attemptCount: Number(row?.attempt_count ?? 0), successCount: Number(row?.success_count ?? 0), wrongAnswerAction: DEFAULT_WRONG_ANSWER_ACTION },
     'forgot',
     forget.now,
   )
   const box = await transaction.getOptional<{ id: string }>(selectBoxAtPosition.sql, [effect.boxPosition])
   if (box === null) throw new SrsBoxMissingError(effect.boxPosition)
-  await transaction.execute(updateCardProgressAnswer.sql, [box.id, effect.attemptCount, effect.successCount, effect.lastAnsweredAt, forget.now.toISOString(), forget.cardId])
+  const timestamp = forget.now.toISOString()
+  if (owner === null) await transaction.execute(updateCardProgressAnswer.sql, [box.id, effect.attemptCount, effect.successCount, effect.lastAnsweredAt, timestamp, forget.cardId])
+  else await transaction.execute(insertCardProgressForgotten.sql, [forget.cardId, owner.owner_id, box.id, effect.attemptCount, effect.successCount, effect.lastAnsweredAt, timestamp])
   await transaction.execute(deleteCardCompletedGames.sql, [forget.cardId])
 }
 

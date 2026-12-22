@@ -82,7 +82,9 @@ Cột "Quyết định": **Làm** = vào phạm vi; **Đổi** = làm theo cách
 
 Ảnh tham chiếu là chế độ luyện có phản hồi từng câu; tài liệu đã duyệt mô tả chế độ thi có đồng hồ server và không lộ đáp án. Cần cả hai, dùng **chung** đề, bảng lượt làm và màn làm bài.
 
-**Sửa 2026-12-17:** Thi thử hiện tên **Phòng thi** trên bảng cài đặt và màn làm bài; Luyện tập có các mục Tính giờ, Hết giờ thì tự nộp, Kiểm tra từng câu (TPK-CLI-50..54, ở §5.5). Bảng dưới là Luyện tập khi không tính giờ và kiểm tra từng câu.
+**Sửa 2026-12-22 (chủ dự án): thuật ngữ.** Giao diện chỉ nói **Làm bài thi** (`mock`) và **Luyện tập** (`practice`); không còn chữ "thi thử", "phòng thi" hay "như thi thật" (en: Exam / Practice; ko: 시험 / 연습). Giá trị `mock` trong mã và dữ liệu giữ nguyên. Các chữ "Thi thử", "Phòng thi" còn trong tài liệu này đọc là "Làm bài thi". "Thử đề" của admin và giáo viên là việc khác (xem trước đề của mình) nên giữ tên.
+
+**Sửa 2026-12-17:** Luyện tập có các mục Tính giờ, Hết giờ thì tự nộp, Kiểm tra từng câu (TPK-CLI-50..54, ở §5.5). Bảng dưới là Luyện tập khi không tính giờ và kiểm tra từng câu.
 
 | | **Luyện tập** (`practice`) | **Thi thử** (`mock`) |
 |---|---|---|
@@ -90,10 +92,10 @@ Cột "Quyết định": **Làm** = vào phạm vi; **Đổi** = làm theo cách
 | Đồng hồ | ~~Đếm lên, tạm dừng được, chỉ để tham khảo~~ Theo mục Tính giờ (TPK-CLI-51) | Đếm ngược tới `deadline_at` do server đặt; không tạm dừng |
 | Trả lời | Chọn rồi bấm "Kiểm tra": server chấm câu đó, **khoá** câu, trả đúng/sai, đáp án đúng, lời giải | Chọn là tự lưu; đổi được tới khi nộp; không có phản hồi nào |
 | Lời thoại, lời giải | Từng câu, sau khi câu đó đã kiểm tra | Sau khi nộp |
-| Kết thúc | Bấm "Nộp bài" (câu chưa kiểm tra tính là chưa trả lời) | Bấm "Nộp bài" hoặc hết giờ (server tự chuyển `expired` và chấm phần đã lưu) |
+| Kết thúc | Bấm "Nộp bài"; mọi đáp án đã chọn đều được chấm, dù câu đó đã bấm "Kiểm tra" hay chưa (**sửa 2026-12-22**, chủ dự án: Kiểm tra chỉ để người học xem phản hồi sớm) | Bấm "Nộp bài" hoặc hết giờ (server tự chuyển `expired` và chấm phần đã lưu) |
 | Kết quả | Số câu đúng, điểm của phần; **không** có cấp độ | Điểm từng phần, tổng điểm, cấp độ ước tính theo thang điểm của phiên bản |
 | Làm tiếp | Bất cứ lúc nào | Chỉ khi chưa quá hạn |
-| Âm thanh | Nghe lại, tua, đổi tốc độ | Nghe lại được (thiết kế dữ liệu §5); ~~không đổi tốc độ~~ đổi tốc độ được (**sửa 2026-12-17**, thiết kế bảng cài đặt: tốc độ dùng chung hai chế độ) |
+| Âm thanh | Nghe lại, tua, đổi tốc độ | Nghe lại được (thiết kế dữ liệu §5); ~~không đổi tốc độ~~ ~~đổi tốc độ được (sửa 2026-12-17)~~ **Sửa 2026-12-22:** phát liền một mạch như đề TOPIK, xem TPK-CLI-59 |
 
 **Vì sao Luyện tập không vi phạm TPK-ATT-02.** Luật nói đáp án không xuống trình duyệt "cho tới khi quyền xem kết quả mở". Ở Luyện tập, quyền đó mở **từng câu**, sau khi server đã ghi và khoá câu trả lời; đáp án của câu chưa kiểm tra không bao giờ xuống máy; việc chấm vẫn ở server. Cái giá: một người có thể luyện hết một phần rồi mới thi thử cùng đề đó. Điều này vốn đã đúng với thiết kế hiện tại (nộp bài xong được xem đáp án rồi làm lại, TPK-HIS-02, TPK-GRD-03), và kết quả là của riêng người học, không xếp hạng. Luật mới này đã chốt ở C1 (TPK-PRC-01).
 
@@ -113,12 +115,16 @@ Mã mới dùng tiền tố `TPK-CLI-`. Luật đã có chỉ dẫn lại, khôn
 
 - **Sửa 2026-12-08 (chủ dự án, TPK-KIND-01..05 ở [`topik-exam-domain.md`](topik-exam-domain.md) §4.4c):** mỗi đề chỉ một loại, Đề thi hoặc Đề luyện tập; trang đề chỉ có hành động của loại đó, khu thi chia hai mục "Đề thi" và "Đề luyện tập". Các luật dưới đây nói "chọn chế độ" nay đọc là "chế độ theo loại đề".
 - **TPK-CLI-10.** Bắt đầu một lượt = chọn chế độ, và phần (với Luyện tập). Số câu, điểm, thời lượng hiện trước khi bắt đầu, đọc từ phiên bản đề. Bắt đầu Thi thử có hỏi xác nhận vì đồng hồ không dừng được. **Sửa 2026-11-17 (chủ dự án):** Thi thử có hai phạm vi: **cả đề** (đồng hồ = tổng thời lượng) hoặc **một phần** (đồng hồ = thời lượng của phần đó, như đề TOPIK thật chia Nghe và Đọc). Lượt thi thử một phần có điểm của phần, **không** có cấp (thang cấp chỉ áp cho cả đề), và không tính vào điểm cao nhất của đề, biểu đồ tiến bộ hay điểm trung bình/cao nhất của báo cáo admin (các số đó so sánh cả đề với nhau). Bài giao của lớp và lượt thử của admin/giáo viên vẫn chỉ thi thử cả đề. Trang đề mở bằng phần giới thiệu theo từng phần (Nghe | Đọc): số câu, phút, điểm, cách làm của phần và nút "Làm phần …"; bên dưới là "Thi thử cả đề" và "Luyện tập phần …". Mọi lượt thi thử vẫn hỏi xác nhận trước khi bắt đầu, nêu số câu và thời lượng của phạm vi. Migration `20261120010000_exam_section_mock`.
-- **TPK-CLI-11.** Mỗi (người học, phiên bản đề, chế độ, phần) có nhiều nhất **một** lượt đang làm. Đã có thì hỏi: làm tiếp, hay bỏ lượt đó để làm lại.
+- **TPK-CLI-11.** Mỗi (người học, phiên bản đề, chế độ, phần) có nhiều nhất **một** lượt đang làm. Đã có thì hỏi: làm tiếp, hay bỏ lượt đó để làm lại. **Sửa 2026-12-22:** bấm Bắt đầu với cài đặt mới mà đã có lượt đang làm thì hộp hỏi hiện ra; làm tiếp dùng cài đặt cũ của lượt, làm lại xoá lượt cũ rồi bắt đầu với cài đặt mới. Lượt của bài giao chỉ làm tiếp được, không làm lại.
 - **TPK-CLI-12.** Người học bỏ được lượt **đang làm** (xoá hẳn, có xác nhận, nằm trong menu với `destructive`). Lượt đã nộp hoặc hết giờ không xoá được.
 - **TPK-CLI-13.** Mỗi câu một bước. Nội dung chung của nhóm (lời dẫn, bài đọc, âm thanh) hiện cùng từng câu của nhóm. Người học đi tới, lui và nhảy tới câu bất kỳ; không bắt trả lời theo thứ tự.
 - **TPK-CLI-14.** Câu trả lời lưu ngay khi chọn (Thi thử) hoặc khi kiểm tra (Luyện tập): xuống máy với người học (2026-11-13), lên server với lượt thử của admin. Màn hình luôn cho biết còn câu nào chưa lưu được (§6.4).
 - **TPK-CLI-15.** ~~Thời gian còn lại của Thi thử tính từ giờ server (`deadline_at` trừ giờ server trả về lúc tải lượt), không dùng đồng hồ máy.~~ **Sửa 2026-11-12:** tính theo giờ máy, `deadline_at` = `started_at` + thời lượng đề (D3 của [`offline-sync.md`](../../architecture/offline-sync.md), đã cài đặt 2026-11-13). Còn 5 phút và còn 1 phút có thông báo cho cả trình đọc màn hình. Hết giờ thì khoá nhập, gọi nộp, rồi sang kết quả.
 - **TPK-CLI-55.** (Chủ dự án chốt 2026-12-21.) Thi thử phần Nghe: khi biết độ dài tệp nghe, hạn nộp được nâng lên một mốc tuyệt đối `started_at` + độ dài tệp nếu mốc đó muộn hơn hạn hiện có; nâng đúng một lần, gọi lại với cùng độ dài không cộng thêm. Thời gian chờ tải âm thanh vẫn cộng vào hạn (TPK-CLI-15). Màn làm bài luôn đếm theo hạn đã ghi trên máy, không tự giữ một hạn riêng.
+- **TPK-CLI-58.** (Chủ dự án báo lỗi 2026-12-21.) Mọi màn có trình phát của khu thi (làm bài, luyện nghe, luyện câu sai, sprint, xếp trình độ, xem lại): rời app, tắt màn hình hoặc sang tab khác thì âm thanh tạm dừng và giữ vị trí. Quay lại thì không tự phát, người học bấm Phát để nghe tiếp từ chỗ đó và không mất thêm lượt nghe. Tệp tải xong lúc app đang ẩn cũng không tự phát. Hạn nộp của bài thi vẫn chạy (TPK-CLI-15).
+- **TPK-CLI-59.** (Chủ dự án chốt 2026-12-22: "Cứ làm theo quy tắc của đề topik thôi".) Khi làm bài thi, âm thanh phát liền từ đầu tới cuối ở tốc độ thường: không tạm dừng, tua, nghe lại, lặp hay đổi tốc độ. Câu nào nghe hai lần thì phần lặp đã nằm trong tệp của đề; app không đếm lượt và không có tuỳ chọn giới hạn lượt nghe. Chỉ TPK-CLI-58 (rời app) làm âm thanh dừng. Luyện tập và xem lại nghe tự do.
+- **TPK-CLI-60.** (Chủ dự án chốt 2026-12-22.) Tại một thời điểm, một tài khoản chỉ làm bài trên **một thiết bị**, kể cả hai lượt khác nhau, ở cả hai chế độ. Thiết bị mở màn làm bài trước giữ chỗ trên server (`exam_device_leases`), gia hạn định kỳ, và trả chỗ khi rời màn; chỗ tự hết hạn nếu thiết bị tắt đột ngột. Thiết bị thứ hai thấy hộp báo, không nhập được, âm thanh và đồng hồ của màn không chạy; có nút kiểm tra lại và nút rời bài. Hai tab của cùng trình duyệt tính là một thiết bị; lượt thử của admin không bị chặn. Không có mạng thì không hỏi được server: thiết bị vẫn làm bài (luật offline), nên hai máy cùng mất mạng không chặn được nhau. Khi đó bài nộp đúng hạn thay bản hết giờ của máy kia, và bài đã nộp không bị ghi đè nữa.
+- **TPK-CLI-61.** (Chủ dự án chốt 2026-12-22.) Đang làm bài mà bấm Back (trình duyệt hoặc máy) thì hiện hộp xác nhận thoát như nút Thoát.
 - **TPK-CLI-16.** Nộp bài có xác nhận, nêu số câu chưa trả lời. Sau khi nộp, lượt không sửa được (TPK-GRD-03).
 - **TPK-CLI-17.** Thời gian từng câu là thời gian câu đó đang mở và tab đang hiện, do client đo và gửi kèm lúc lưu. Đây là số tham khảo cho biểu đồ; thời lượng chính thức của lượt Thi thử là `submitted_at − started_at` của server.
 - **TPK-CLI-18.** Câu `fill` nhập bằng ô chữ; so khớp với các đáp án chấp nhận làm ở server. Quy tắc chuẩn hoá (khoảng trắng, chuẩn Unicode) do 9.6 chốt; client không tự chấm.
@@ -149,7 +155,7 @@ Giữ nguyên TPK-HIS-01..04. Bổ sung:
 ### 5.4 Đánh dấu, ghi chú, từ vựng
 
 - **TPK-CLI-30.** Người học đánh dấu và ghi chú một câu khi đang làm hoặc khi xem lại. Dấu và ghi chú gắn với (phiên bản đề, câu), là dữ liệu riêng tư của người học, mất khi tài khoản bị xoá. Ghi chú tối đa 1000 ký tự.
-- **TPK-CLI-31.** Ghi chú viết lúc đang thi thử là của người học, không phải bài làm: không được chấm, không ai khác đọc.
+- **TPK-CLI-31.** Ghi chú viết lúc đang làm bài thi là của người học, không phải bài làm: không được chấm, không ai khác đọc.
 - **TPK-CLI-32.** Trang đề liệt kê câu đã đánh dấu và ghi chú (số câu, trích đoạn câu hỏi, ghi chú); bấm một mục mở câu đó ở màn xem lại của lượt đã nộp gần nhất có câu ấy. Chưa có lượt nộp nào chứa câu đó thì mục chỉ để đọc, không mở được (không có màn "chỉ câu hỏi": TPK-ATT-02).
 - **TPK-CLI-33.** Từ vựng của đề là một bộ thẻ mẫu đã xuất bản do admin gắn vào đề. Trang đề hiện danh sách từ và nút sao chép về bộ thẻ cá nhân; sao chép theo đúng BUSINESS_RULES §6e. Đề không gắn bộ nào thì không có tab Từ vựng. Kết quả thi **không** đổi tiến độ SRS của bản sao (TPK-PRN-06).
 
@@ -160,22 +166,22 @@ Lưu trong `user_preferences` (đồng bộ như các tuỳ chọn khác), khoá
 | Khoá | Giá trị | Mặc định | Áp dụng |
 |---|---|---|---|
 | `exam.audio_autoplay` | bật / tắt | bật | Tự phát âm thanh khi mở câu nghe (trình duyệt vẫn đòi một lần chạm đầu tiên) |
-| `exam.audio_rate` | 0.75 / 1 / 1.25 | 1 | ~~Chỉ Luyện tập và xem lại~~ Cả hai chế độ và xem lại (**sửa 2026-12-17**, thiết kế bảng cài đặt) |
+| `exam.audio_rate` | 0.75 / 1 / 1.25 | 1 | ~~Chỉ Luyện tập và xem lại~~ Luyện tập và xem lại (**sửa 2026-12-22**, TPK-CLI-59) |
 | ~~`exam.practice_timer`~~ | ~~hiện / ẩn~~ | | **Bỏ 2026-12-17** (thay bằng mục Tính giờ của bảng cài đặt, TPK-CLI-51) |
 | `exam.start.mode` | `mock` / `practice` / chưa chọn | chưa chọn | Chế độ chọn lần trước trong bảng cài đặt (TPK-CLI-50) |
-| `exam.practice.timed` | bật / tắt (chưa lưu đọc là tắt) | tắt | Luyện tập tính giờ như thi thật (TPK-CLI-51) |
+| `exam.practice.timed` | bật / tắt (chưa lưu đọc là tắt) | tắt | Luyện tập tính giờ (TPK-CLI-51) |
 | `exam.practice.auto_submit` | bật / tắt (chưa lưu đọc là tắt) | tắt | Luyện tập có giờ: hết giờ thì tự nộp (TPK-CLI-52) |
 | `exam.practice.check_each` | bật / tắt (chưa lưu đọc là tắt) | tắt | Luyện tập kiểm tra từng câu (TPK-CLI-53) |
-| `exam.strict_audio` | bật / tắt | tắt | Phòng thi: mỗi âm thanh nghe tối đa 2 lần (trước 2026-12-17 lưu trên máy, khoá `memox:exam-room-settings:v1`) |
+| ~~`exam.strict_audio`~~ | | | **Bỏ 2026-12-22** (TPK-CLI-59: nghe theo đúng tệp của đề). Lượt cũ còn mang `strict_audio` trong `settings` vẫn đọc được, giá trị bị bỏ qua |
 | `exam.auto_advance` | bật / tắt | tắt | Tự chuyển câu sau khi chọn (trước 2026-12-17 lưu trên máy) |
 
 **Bảng cài đặt bài thi (chủ dự án 2026-12-17; thiết kế [`2026-12-17-exam-attempt-settings-design.md`](2026-12-17-exam-attempt-settings-design.md)):**
 
-- **TPK-CLI-50.** Mọi lượt của người học bắt đầu từ một bảng cài đặt (bottom sheet trên điện thoại, hộp thoại trên màn rộng) thay hộp Bắt đầu: chế độ (**Phòng thi** = `mock`, **Luyện tập** = `practice`), phần làm, các mục của Luyện tập, tuỳ chọn phụ và nút Bắt đầu ghi tóm tắt lựa chọn. Chế độ là hai thẻ chọn và **không có mặc định**: tài khoản chưa từng chọn thì không thẻ nào được chọn sẵn, nút Bắt đầu khoá tới khi chọn chế độ. Ba mục của Luyện tập là **công tắc bật/tắt** (chủ dự án 2026-12-17, thay cặp nút Có | Không), tài khoản chưa từng chọn thì công tắc ở trạng thái tắt; người học thấy đủ các công tắc trước khi bấm Bắt đầu. Lựa chọn lưu theo tài khoản khi bấm Bắt đầu và điền sẵn ở lần sau. Phòng thi hiện dòng ghi chú "đồng hồ chạy liên tục, không dừng khi rời app, hết giờ tự nộp" dưới nhóm cài đặt; bấm Bắt đầu là xác nhận (TPK-CLI-10).
-- **TPK-CLI-51.** Luyện tập **Tính giờ như thi thật = Có**: đồng hồ đếm ngược từ thời lượng thật của phần (đọc từ phiên bản đề). Đồng hồ chỉ chạy khi màn làm bài đang hiện và không chờ tải âm thanh; rời app, tắt màn hình, tắt app thì dừng, mở lại (kể cả trên máy khác) chạy tiếp từ giờ đã làm (`exam_attempts.active_ms`, chỉ tăng). Lượt Luyện tập không có hạn nộp (`deadline_at` trống) nên không bao giờ tự hết hạn khi người học vắng mặt. **= Không**: không có đồng hồ, thanh trên hiện "Không tính giờ".
+- **TPK-CLI-50.** Mọi lượt của người học bắt đầu từ một bảng cài đặt (bottom sheet trên điện thoại, hộp thoại trên màn rộng) thay hộp Bắt đầu: chế độ (**Làm bài thi** = `mock`, **Luyện tập** = `practice`), phần làm, các mục của Luyện tập, tuỳ chọn phụ và nút Bắt đầu ghi tóm tắt lựa chọn. Chế độ là hai thẻ chọn và **không có mặc định**: tài khoản chưa từng chọn thì không thẻ nào được chọn sẵn, nút Bắt đầu khoá tới khi chọn chế độ. Ba mục của Luyện tập là **công tắc bật/tắt** (chủ dự án 2026-12-17, thay cặp nút Có | Không), tài khoản chưa từng chọn thì công tắc ở trạng thái tắt; người học thấy đủ các công tắc trước khi bấm Bắt đầu. Lựa chọn lưu theo tài khoản khi bấm Bắt đầu và điền sẵn ở lần sau. Làm bài thi hiện dòng ghi chú "đồng hồ chạy liên tục, không dừng khi rời app, hết giờ tự nộp" dưới nhóm cài đặt; bấm Bắt đầu là xác nhận (TPK-CLI-10).
+- **TPK-CLI-51.** Luyện tập **Tính giờ = Có**: đồng hồ đếm ngược từ thời lượng thật của phần (đọc từ phiên bản đề). Đồng hồ chỉ chạy khi màn làm bài đang hiện và không chờ tải âm thanh; rời app, tắt màn hình, tắt app thì dừng, mở lại (kể cả trên máy khác) chạy tiếp từ giờ đã làm (`exam_attempts.active_ms`, chỉ tăng). Lượt Luyện tập không có hạn nộp (`deadline_at` trống) nên không bao giờ tự hết hạn khi người học vắng mặt. **= Không**: không có đồng hồ, thanh trên hiện "Không tính giờ".
 - **TPK-CLI-52.** Mục con **Hết giờ thì tự nộp** (chỉ hiện khi Tính giờ = Có). Có: về 0 thì khoá nhập, nộp, sang kết quả. Không: về 0 thì báo "Hết giờ" một lần (cả cho trình đọc màn hình), đồng hồ đếm phần vượt (`+mm:ss`), người học tự nộp; kết quả ghi trong giờ hay vượt bao lâu.
 - **TPK-CLI-53.** **Kiểm tra từng câu = Có**: như TPK-PRC-01 (nút Kiểm tra, khoá câu, đáp án, lời giải, lời thoại ngay). **= Không**: chọn là lưu, đổi được tới khi nộp, không có nút Kiểm tra; đáp án, lời giải, lời thoại chỉ hiện sau khi nộp (TPK-ATT-02); mọi câu đã trả lời được chấm khi nộp.
-- **TPK-CLI-54.** Chế độ, phần, các mục của Luyện tập và "nghe tối đa 2 lần" chốt trên lượt lúc bắt đầu (`exam_attempts.settings`, không đổi sau đó); làm tiếp dùng cài đặt của lượt. Trong lúc làm chỉ đổi được âm thanh và tự chuyển câu. Lượt Luyện tập có trước 2026-12-17 (`settings` trống) chạy như "không tính giờ, kiểm tra từng câu". Lượt thử của admin/giáo viên và bài giao giữ hành vi cũ (theo loại đề, không có mục Luyện tập).
+- **TPK-CLI-54.** Chế độ, phần, và các mục của Luyện tập chốt trên lượt lúc bắt đầu (`exam_attempts.settings`, không đổi sau đó); làm tiếp dùng cài đặt của lượt. Trong lúc làm chỉ đổi được tự chuyển câu và, ở Luyện tập, âm thanh. Lượt Luyện tập có trước 2026-12-17 (`settings` trống) chạy như "không tính giờ, kiểm tra từng câu". Lượt thử của admin/giáo viên và bài giao giữ hành vi cũ (theo loại đề, không có mục Luyện tập).
 
 Cỡ chữ của nội dung đề dùng lại cỡ chữ tiếng Hàn người học đã chọn cho thẻ (`useCardFontStyle('ko')`, `text-scaled-*`), không thêm tuỳ chọn mới.
 
@@ -184,6 +190,12 @@ Cỡ chữ của nội dung đề dùng lại cỡ chữ tiếng Hàn người h
 Mỗi bước vẫn là một câu. Nhóm theo dạng (`format` khác null trong bản đề) hiện từ trên xuống: lời dẫn ※ in đậm (gạch chân `__chữ__`) kèm `(각 n점)` khi mọi câu của nhóm cùng điểm; khung `< 보 기 >` với lựa chọn mẫu đúng gạch chân; bài đọc chung; dòng `n. (x점)` khi câu không có nội dung, hoặc `n. <nội dung> (x점)`; các khung đề riêng; lựa chọn theo 4, 2 hoặc 1 cột (4 cột xuống 2 trên màn hẹp, chữ xuống dòng, không cắt). Bản đề xuất bản trước khi có dạng hiện như cũ. Chi tiết: `docs/product/features/2026-11-15-topik-question-formats-design.md` §5.
 
 Từ 2026-11-15 (soạn trong đề, `docs/product/features/2026-11-15-exam-authoring-simple-design.md`): `format` của nhóm có thêm `option_kind` (`text` / `image` / `image_text`) và số cột lấy theo nhóm. `image_text` in chữ của lựa chọn dưới ảnh (ảnh khi đó `alt=""` vì chữ đã gọi tên lựa chọn); `image` chỉ hiện ảnh, chữ là `alt`. Bản đề không có `option_kind` suy từ `option_style`.
+
+### 5.7 Viết bài TOPIK II (2026-12-22)
+
+- **TPK-CLI-62.** Số chữ của bài viết đếm theo **số ô đã dùng trên giấy 원고지**, kể cả ô trống bắt buộc (thụt đầu đoạn, dấu cách), nên con số bên ngoài bằng số ghi ở lề tờ giấy. Hai chữ số hoặc hai chữ Latin thường vào một ô; dấu câu không đứng đầu dòng mà vào chung ô cuối của dòng trước; dấu nháy mở không đứng cuối dòng. App đếm và gửi con số này kèm bài; server giữ nó khi hợp lý với độ dài bài, không thì đếm ký tự.
+- **TPK-CLI-63.** Bài đang viết được giữ trên máy theo tài khoản và đề bài; bấm Back, tải lại trang hay mất mạng không mất bài. Nộp xong thì bản nháp được xoá.
+- **TPK-CLI-64.** Bài dài hơn mức server nhận thì báo rõ là bài quá dài và không gửi, không báo lỗi mạng.
 
 ## 6. Màn hình và luồng
 

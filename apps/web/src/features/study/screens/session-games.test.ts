@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAutoReadStore } from '@/shared/hooks/use-auto-read'
 
 import type { SessionCard } from '../domain/session-card'
-import { useReviewPageReading } from './session-games'
+import { useGuessOptions, useReviewPageReading } from './session-games'
 
 class FakeUtterance {
   lang = ''
@@ -52,5 +52,28 @@ describe('useReviewPageReading (AC-R18)', () => {
     rerender({ card: null })
     vi.runAllTimers()
     expect(spoken).toEqual([])
+  })
+})
+
+describe('useGuessOptions', () => {
+  const answer = (cardId: string, text: string) => ({ cardId, front: { text: cardId, lang: 'ko' }, back: { text, lang: 'vi' } }) as unknown as SessionCard
+  const NO_EXTRAS: never[] = []
+  const cardsOf = (...cards: SessionCard[]) => new Map(cards.map((card) => [card.cardId, card]))
+
+  it('offers the answer of the card asked when a reopened session asks another card under the same question number', () => {
+    const cards = Array.from({ length: 20 }, (_, index) => answer(`c${index}`, `nghĩa ${index}`))
+    const { result } = renderHook(() => useGuessOptions(cardsOf(...cards), NO_EXTRAS))
+    result.current('guess:0', cards[0]!)
+    for (const card of cards) expect(result.current('guess:0', card).map((option) => option.cardId)).toContain(card.cardId)
+  })
+
+  it('keeps the drawn options of a question, with the text of a card edited meanwhile (BR-WORD-02)', () => {
+    const other = answer('b', 'khác')
+    const { result, rerender } = renderHook(({ card }) => useGuessOptions(cardsOf(card, other), NO_EXTRAS), { initialProps: { card: answer('a', 'cũ') } })
+    const before = result.current('guess:0', answer('a', 'cũ'))
+    rerender({ card: answer('a', 'mới') })
+    const after = result.current('guess:0', answer('a', 'mới'))
+    expect(after.map((option) => option.cardId)).toEqual(before.map((option) => option.cardId))
+    expect(after.find((option) => option.cardId === 'a')?.text).toBe('mới')
   })
 })

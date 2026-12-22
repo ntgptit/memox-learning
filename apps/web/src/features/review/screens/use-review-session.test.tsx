@@ -80,13 +80,40 @@ describe('useReviewSession (S08 to S13, local SQLite)', () => {
     expect(result.current.match!.scored).toEqual({ [one!]: 'wrong', [two!]: 'correct' })
   })
 
+  it('forgets the question on screen after its right pick, not the next card, which stays the one asked (§1.4)', async () => {
+    const database = await seed()
+    const { result } = renderHook(() => useReviewSession(database, OWNER, DECK, 'repeat', 'guess'))
+    await waitFor(() => expect(result.current.phase.kind).toBe('running'))
+    const shown = { cardId: result.current.round!.current!, serial: result.current.serial }
+    act(() => result.current.pickGuess(true, false))
+    const next = result.current.round!.current!
+    act(() => result.current.forget('guess', shown))
+    expect(result.current.round!.current).toBe(next)
+    await waitFor(() => expect(result.current.boxPositions.get(shown.cardId)).toBe(0))
+    expect(result.current.boxPositions.get(next)).toBe(1)
+    expect(result.current.round!.firstOutcome).toEqual({ [shown.cardId]: 'correct' })
+  })
+
+  it('keeps the replay of a card forgotten during the hold when that same card is asked next', async () => {
+    const database = await seed()
+    await database.execute("DELETE FROM card_progress WHERE id LIKE '%c2'")
+    const { result } = renderHook(() => useReviewSession(database, OWNER, DECK, 'repeat', 'guess'))
+    await waitFor(() => expect(result.current.phase.kind).toBe('running'))
+    const shown = { cardId: result.current.round!.current!, serial: result.current.serial }
+    act(() => result.current.pickGuess(false, false))
+    act(() => result.current.pickGuess(true, true))
+    act(() => result.current.forget('guess', shown))
+    expect(result.current.round!.current).toBe(shown.cardId)
+    expect(result.current.phase.kind).toBe('running')
+  })
+
   it('"Tôi quên từ này" sends the card back to a new card and moves on; the box chip follows each answer (BR-SRS-018, U-1)', async () => {
     const database = await seed()
     const { result } = renderHook(() => useReviewSession(database, OWNER, DECK, 'repeat', 'guess'))
     await waitFor(() => expect(result.current.phase.kind).toBe('running'))
     const first = result.current.round!.current!
     expect(result.current.boxPositions.get(first)).toBe(1)
-    act(() => result.current.forget('guess'))
+    act(() => result.current.forget('guess', { cardId: first, serial: result.current.serial }))
     expect(result.current.round!.current).not.toBe(first)
     await waitFor(() => expect(result.current.boxPositions.get(first)).toBe(0))
     const second = result.current.round!.current!

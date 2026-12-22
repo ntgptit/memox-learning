@@ -1,0 +1,54 @@
+id: 2026-12-22-guess-options-of-another-card
+analysis_version: 2
+title: 'Đoán: mở lại phiên thì lựa chọn của câu cũ hiện cho câu mới, không có đáp án đúng'
+status: FIXED
+kind: technical
+found_by: agent
+severity: major
+area:
+- study
+- review
+class: async-state
+pattern: implicit-state-clobbered
+symptom: 'Lấy lại phiên từ tab khác giữa game Đoán: câu mới dùng lựa chọn của câu trước, chọn gì cũng sai. Sửa nghĩa thẻ trong lúc Đoán thì lựa
+  chọn vẫn hiện chữ cũ.'
+detection: Đọc code trong đợt đánh giá 5 game flashcard 2026-12-22, tái hiện bằng test tạm; test chính thức viết trước và đỏ trước khi sửa.
+direct_cause: useGuessOptions nhớ lựa chọn theo khoá "guess:<serial>"; serial không đổi khi mở lại phiên, và chữ được chép vào bộ nhớ lúc rút.
+why_chain:
+- Thiếu đáp án đúng vì bộ nhớ trả lựa chọn của thẻ khác.
+- Trả nhầm vì khoá chỉ là số thứ tự câu, không có thẻ.
+- Khoá do nơi gọi đặt và hook tin khoá đó là duy nhất, trong khi luồng mở lại phiên thêm sau không tạo số mới và không có test nối hai thứ.
+root_cause: Bộ nhớ đệm có khoá không chứa mọi đầu vào quyết định nội dung.
+fix: Khoá gồm cả id thẻ; mỗi lần đọc thì chữ lấy lại từ thẻ hiện tại (refreshGuessOptions).
+escape: Không test nào có tình huống này; nhánh chính của game đều xanh.
+regression:
+  risk: low
+  affected: Đoán ở Học mới và các chế độ ôn
+  verified: Test 20 thẻ cùng một khoá; test sửa chữ.
+  ref: apps/web/src/features/study/screens/session-games.test.ts
+similar:
+  query: rg -n "useRef(<[^>]*>+)?\(new Map" apps/web/src --glob "!*.test.*"
+  results:
+  - where: apps/web/src/features/media/screens/media-screen.tsx
+    action: not_applicable
+    note: Đệm URL theo id tệp, có hạn dùng.
+  - where: apps/web/src/features/exams/hooks/use-exam-attempt.ts
+    action: not_applicable
+    note: Đếm giờ theo id câu.
+  - where: apps/web/src/features/preferences/hooks/use-preferences.ts
+    action: not_applicable
+    note: Số thứ tự ghi theo khoá cài đặt.
+prevention:
+- type: test
+  what: Đáp án của thẻ đang hỏi luôn có mặt dù số câu trùng; chữ đã sửa hiện ngay
+  ref: apps/web/src/features/study/screens/session-games.test.ts
+- type: test
+  what: Lựa chọn trùng nghĩa với đáp án sau khi sửa bị bỏ
+  ref: apps/web/src/features/study/domain/guess-options.test.ts
+files:
+- apps/web/src/features/study/screens/session-games.ts
+- apps/web/src/features/study/domain/guess-options.ts
+tags:
+- guess
+- cache
+- multitab

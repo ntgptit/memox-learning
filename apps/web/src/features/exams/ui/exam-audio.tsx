@@ -5,10 +5,9 @@ import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
 
 import { formatClock } from '../domain/exam-clock'
-import { canPlayAudio } from '../domain/strict-mock'
 
 import { ExamAudioTrack, ExamAudioTrailing, ExamAudioTransport } from './exam-audio-controls'
-import { useAudioPlayCount } from './use-audio-play-count'
+import { isInterruptedPlay, useAudioHold } from './use-audio-hold'
 
 export type AudioStatus = 'loading' | 'ready' | 'failed'
 
@@ -27,8 +26,7 @@ export interface ExamAudioProps {
   playVariant?: 'default' | 'secondary'
   allowScrub?: boolean
   allowLoop?: boolean
-  playLimit?: number | null
-  playStorageKey?: string
+  playThrough?: boolean
   offlineReady?: boolean
   onRetry?: () => void
   onStatusChange?: (status: AudioStatus) => void
@@ -39,15 +37,16 @@ export interface ExamAudioProps {
 const SKIP_SECONDS = 10
 
 export function ExamAudio(props: ExamAudioProps) {
-  const { src, startSeconds = 0, resumeSeconds, rate, rates, onRateChange, autoplay, paused = false, unavailable = false, compact = false, surface = 'default', playVariant = 'default', allowScrub = false, allowLoop = false, playLimit = null, playStorageKey, offlineReady = false, onRetry, onStatusChange, onDurationReady, onPositionChange } = props
+  const { src, startSeconds = 0, resumeSeconds, rate, rates, onRateChange, autoplay, paused = false, unavailable = false, compact = false, surface = 'default', playVariant = 'default', playThrough = false, offlineReady = false, onRetry, onStatusChange, onDurationReady, onPositionChange } = props
   const t = useT()
+  const allowScrub = props.allowScrub === true && !playThrough
+  const allowLoop = props.allowLoop === true && !playThrough
   const audio = useRef<HTMLAudioElement>(null)
   const [status, setStatus] = useState<AudioStatus>('loading')
   const [playing, setPlaying] = useState(false)
   const [position, setPosition] = useState(0)
   const [duration, setDuration] = useState(0)
-  const [playCount, addPlay] = useAudioPlayCount(playStorageKey)
-  const [runActive, setRunActive] = useState(false)
+  const [finished, setFinished] = useState(false)
   const [loopA, setLoopA] = useState<number | null>(null)
   const [loopB, setLoopB] = useState<number | null>(null)
   const onStatusChangeRef = useRef(onStatusChange)
@@ -70,8 +69,10 @@ export function ExamAudio(props: ExamAudioProps) {
     if (!readyRef.current) {
       const targetResume = retryPositionRef.current ?? resumeSeconds
       retryPositionRef.current = null
-      const finished = hasDuration && targetResume !== undefined && targetResume >= mediaDuration - 1
-      const initial = !finished && targetResume !== undefined && targetResume > startSeconds ? targetResume : startSeconds
+      const atEnd = hasDuration && targetResume !== undefined && targetResume >= mediaDuration - 1
+      const resumed = targetResume !== undefined && targetResume > startSeconds && (!atEnd || playThrough)
+      const initial = resumed ? targetResume : startSeconds
+      setFinished(atEnd && playThrough)
       if (initial > 0 && element.currentTime < 1) {
         const clamped = hasDuration ? Math.min(initial, mediaDuration) : initial
         element.currentTime = clamped
@@ -107,21 +108,12 @@ export function ExamAudio(props: ExamAudioProps) {
     if (audio.current !== null) audio.current.playbackRate = rate
   }, [rate, src])
 
-  useEffect(() => {
-    if (!paused) return
-    const element = audio.current
-    if (element === null) return
-    if (!element.paused) element.pause()
-    if (readyRef.current && element.currentTime > 0) onPositionChangeRef.current?.(element.currentTime, true)
-  }, [paused])
+  const { mayStart } = useAudioHold({ audio, readyRef, onPositionChangeRef, paused })
 
-  const allowedToPlay = runActive || canPlayAudio(playCount, playLimit)
-  const canStartNewPlay = canPlayAudio(playCount, playLimit)
+  const ended = playThrough && finished
 
-  const consumePlay = (force = false) => {
-    if (playLimit === null || (!force && runActive)) return
-    setRunActive(true)
-    addPlay()
+  const failUnlessInterrupted = (error: unknown) => {
+    if (!isInterruptedPlay(error)) setStatus('failed')
   }
 
   const seekTo = (nextSeconds: number) => {
@@ -143,19 +135,12 @@ export function ExamAudio(props: ExamAudioProps) {
 
   const restart = () => {
     const element = audio.current
-    if (element === null || !canStartNewPlay) return
-    const alreadyPlaying = !element.paused
-    if (!alreadyPlaying) setRunActive(false)
+    if (element === null) return
     seekTargetRef.current = startSeconds
     element.currentTime = startSeconds
     setPosition(startSeconds)
     onPositionChangeRef.current?.(startSeconds, true)
-    void element.play().then(
-      () => {
-        if (alreadyPlaying) consumePlay(true)
-      },
-      () => setStatus('failed'),
-    )
+    void element.play().catch(failUnlessInterrupted)
   }
 
   const retry = () => {
@@ -170,9 +155,9 @@ export function ExamAudio(props: ExamAudioProps) {
     const element = audio.current
     if (element === null) return
     if (element.paused) {
-      if (!allowedToPlay) return
-      void element.play().catch(() => setStatus('failed'))
-    } else {
+      if (ended) return
+      void element.play().catch(failUnlessInterrupted)
+    } else if (!playThrough) {
       element.pause()
     }
   }
@@ -221,7 +206,7 @@ export function ExamAudio(props: ExamAudioProps) {
           ref={audio}
           src={src}
           preload="auto"
-          autoPlay={autoplay && allowedToPlay}
+          autoPlay={autoplay && !ended}
           onLoadedMetadata={(event) => applyLoadedMetadata(event.currentTarget)}
           onDurationChange={(event) => {
             const mediaDuration = event.currentTarget.duration
@@ -253,28 +238,32 @@ export function ExamAudio(props: ExamAudioProps) {
             if (readyRef.current) onPositionChangeRef.current?.(now, false)
           }}
           onPlay={(event) => {
+            if (!mayStart() || ended) {
+              event.currentTarget.pause()
+              return
+            }
             if (!readyRef.current && event.currentTarget.readyState >= 1) applyLoadedMetadata(event.currentTarget)
             setPlaying(true)
-            consumePlay()
           }}
           onPause={(event) => {
             setPlaying(false)
             if (readyRef.current) onPositionChangeRef.current?.(event.currentTarget.currentTime, true)
           }}
-          onEnded={() => {
+          onEnded={(event) => {
             setPlaying(false)
-            setRunActive(false)
+            setFinished(true)
+            if (readyRef.current) onPositionChangeRef.current?.(event.currentTarget.currentTime, true)
           }}
           onError={() => setStatus('failed')}
         />
       )}
       <ExamAudioTransport
-        canSkip={allowScrub || playLimit === null}
+        playThrough={playThrough}
+        ended={ended}
         controlSize={controlSize}
         playVariant={playVariant}
         playing={playing}
         ready={state === 'ready'}
-        allowedToPlay={allowedToPlay}
         onRewind={() => skipBy(-SKIP_SECONDS)}
         onToggle={toggle}
         onForward={() => skipBy(SKIP_SECONDS)}
@@ -295,17 +284,14 @@ export function ExamAudio(props: ExamAudioProps) {
             shown={shown}
             total={total}
             compact={compact}
-            hasCompactBadges={playLimit !== null || loopBadge !== null || offlineReady}
-            playLimit={playLimit}
-            playCount={playCount}
-            allowedToPlay={allowedToPlay}
+            hasCompactBadges={loopBadge !== null || offlineReady}
             loopBadge={loopBadge}
             offlineReady={offlineReady}
             onSeek={(value) => seekTo(startSeconds + value)}
           />
         )}
       </div>
-      {state === 'ready' ? (
+      {state === 'ready' && !playThrough ? (
         <ExamAudioTrailing
           rate={rate}
           rates={rates}
@@ -315,7 +301,6 @@ export function ExamAudio(props: ExamAudioProps) {
           loopLabel={loopLabel}
           onToggleLoop={toggleLoop}
           controlSize={controlSize}
-          canStartNewPlay={canStartNewPlay}
           onRestart={restart}
         />
       ) : null}

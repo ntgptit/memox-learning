@@ -84,6 +84,7 @@ export function useLearnSession(database: SqlDatabase | null, ownerId: string, s
   const startedAt = useRef(0)
   const fillHadWrong = useRef(false)
   const runId = useRef(0)
+  const finished = useRef(false)
 
   const show = useCallback((next: NewLearningState, fromStep: NewLearningState['currentStep'] | null) => {
     stateRef.current = next
@@ -104,11 +105,12 @@ export function useLearnSession(database: SqlDatabase | null, ownerId: string, s
       show(next, before.currentStep)
       if (options.newQuestion !== false) {
         fillHadWrong.current = false
-        setSerial((value) => value + 1)
+        if (!transition.finished) setSerial((value) => value + 1)
       }
       const passed = transition.passedCardId === null ? null : { cardId: transition.passedCardId, step: before.currentStep }
       const saved = writerRef.current?.saveAnswer({ state: next, passed, answer: transition.answer, forgotten: options.forgotten ?? null, finished: transition.finished })
       if (!transition.finished) return
+      finished.current = true
       setFinishing(true)
       const minutes = Math.max(1, Math.round((Date.now() - startedAt.current) / 60_000))
       const run = runId.current
@@ -162,6 +164,8 @@ export function useLearnSession(database: SqlDatabase | null, ownerId: string, s
         startedAt.current = Date.now()
         setCards(opened.cards)
         setLanguages(opened.languages)
+        finished.current = false
+        setFinishing(false)
         stateRef.current = opened.session.state
         show(opened.session.state, null)
         setPhase({ kind: 'running', resumed: opened.resumed && !silentReopen.current && choice === null })
@@ -183,7 +187,7 @@ export function useLearnSession(database: SqlDatabase | null, ownerId: string, s
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [database, ownerId, scopeKey, lock.status, lock.epoch, lock.mayWrite, openCount, show, apply])
 
-  const current = () => stateRef.current
+  const current = () => (finished.current ? null : stateRef.current)
 
   const moveReviewPage = (delta: 1 | -1) => {
     const now = current()

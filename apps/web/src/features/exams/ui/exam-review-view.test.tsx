@@ -131,6 +131,25 @@ describe('ExamReviewView (S29, SCR-C-EXAM-REVIEW)', () => {
     expect(view.container.querySelector<HTMLAudioElement>('[data-part="xbar"] audio')?.currentTime).toBe(42)
   })
 
+  it('starts at the part of the question when two groups share a recording but not a start time', async () => {
+    const at = (startSeconds: number) => ({ mediaId: 'audio-all', src: 'https://media.example/topik-ii.mp3', startSeconds, rate: 1 })
+    function Harness() {
+      const [start, setStart] = useState(30)
+      return <ExamReviewView {...props({ audio: at(start), onMove: () => setStart(600) })} />
+    }
+    const view = await renderWithRouter(<Harness />)
+    const player = () => {
+      const audio = view.container.querySelector<HTMLAudioElement>('[data-part="xbar"] audio')
+      if (audio === null) throw new Error('missing audio element in top bar')
+      return audio
+    }
+    fireEvent.loadedMetadata(player())
+    expect(player().currentTime).toBe(30)
+    await userEvent.click(screen.getByRole('button', { name: 'Câu sau' }))
+    fireEvent.loadedMetadata(player())
+    expect(player().currentTime).toBe(600)
+  })
+
   it('uses flex-1 without viewport-height lock when contained inside AdminFrame, and keeps min-h-dvh lg:h-dvh by default', async () => {
     const standalone = await renderWithRouter(<ExamReviewView {...props()} />)
     const defaultRoot = standalone.container.querySelector('[data-launch-state="ready"]')

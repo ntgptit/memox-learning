@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 
 import { crossedWarning, remainingMs } from '../domain/exam-clock'
 
+const PAUSE_REPORT_MS = 4_000
+
 export interface ExamClock {
   remainingMs: number | null
   warningMs: number | null
@@ -13,17 +15,17 @@ export function useExamClock(
   running: boolean,
   onTimeUp: () => void,
   paused = false,
-  onPauseEnd?: (deltaMs: number) => void,
+  onPaused?: (deltaMs: number) => void,
 ): ExamClock {
   const [clock, setClock] = useState<ExamClock>({ remainingMs: null, warningMs: null })
   const onTimeUpRef = useRef(onTimeUp)
-  const onPauseEndRef = useRef(onPauseEnd)
+  const onPausedRef = useRef(onPaused)
   const extraMsRef = useRef(0)
   const pausedAtRef = useRef<number | null>(null)
   const deadlineKeyRef = useRef<string | null>(deadlineAt)
   useEffect(() => {
     onTimeUpRef.current = onTimeUp
-    onPauseEndRef.current = onPauseEnd
+    onPausedRef.current = onPaused
   })
 
   useEffect(() => {
@@ -36,20 +38,22 @@ export function useExamClock(
       pausedAtRef.current = null
       return
     }
+    const reportPause = (next: number | null) => {
+      const deltaMs = pausedAtRef.current === null ? 0 : Math.max(0, Date.now() - pausedAtRef.current)
+      pausedAtRef.current = next
+      if (deltaMs === 0 || onPausedRef.current === undefined) return
+      extraMsRef.current += deltaMs
+      onPausedRef.current(deltaMs)
+    }
     if (paused) {
       if (pausedAtRef.current === null) pausedAtRef.current = Date.now()
       const frozen = remainingMs(deadlineAt, offsetMs - extraMsRef.current, pausedAtRef.current)
       setClock((before) => ({ remainingMs: frozen, warningMs: before.warningMs }))
-      return
+      if (onPausedRef.current === undefined) return
+      const report = window.setInterval(() => reportPause(Date.now()), PAUSE_REPORT_MS)
+      return () => window.clearInterval(report)
     }
-    if (pausedAtRef.current !== null) {
-      const deltaMs = Math.max(0, Date.now() - pausedAtRef.current)
-      pausedAtRef.current = null
-      if (deltaMs > 0 && onPauseEndRef.current !== undefined) {
-        extraMsRef.current += deltaMs
-        onPauseEndRef.current(deltaMs)
-      }
-    }
+    reportPause(null)
     const effectiveOffset = offsetMs - extraMsRef.current
     const run = { previous: remainingMs(deadlineAt, effectiveOffset, Date.now()), fired: false }
     const tick = () => {

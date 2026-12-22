@@ -15,6 +15,7 @@ import { hasRubyAnnotations } from '../domain/exam-script'
 import { AttemptFooter, AttemptTopBar, type AttemptMenuProps, type AttemptTopBarProps } from './exam-attempt-bars'
 import { AttemptQuestionCard } from './exam-attempt-card'
 import { AttemptDialogs, SaveLine, type AttemptNoteTarget, type AttemptQuestion, type SaveState } from './exam-attempt-dialogs'
+import { ExamDeviceDialog, type ExamDeviceDialogProps } from './exam-device-dialog'
 import { ExamAudio, type AudioStatus } from './exam-audio'
 import { ExamLoadError, ExamRowsSkeleton } from './exam-blocks'
 import { ExamPalette, type PaletteCell } from './exam-palette'
@@ -32,6 +33,7 @@ export interface ExamAttemptViewProps {
   mode: AttemptMode
   interaction: 'check' | 'save'
   locked?: boolean
+  device?: ExamDeviceDialogProps
   confirm: 'submit' | 'exit' | null
   onConfirmChange: (confirm: 'submit' | 'exit' | null) => void
   top: Omit<AttemptTopBarProps, 'submitPrimary' | 'onExit' | 'onSubmit'>
@@ -77,8 +79,7 @@ export interface ExamAttemptViewProps {
     unavailable?: boolean
     allowScrub?: boolean
     allowLoop?: boolean
-    playLimit?: number | null
-    playStorageKey?: string
+    playThrough?: boolean
     offlineReady?: boolean
     onRetry?: () => void
     autoplay: boolean
@@ -164,7 +165,7 @@ export function ExamAttemptView(props: ExamAttemptViewProps) {
   const audioBar =
     props.audio === null ? null : (
       <ExamAudio
-        key={props.audio.mediaId}
+        key={props.audio.playThrough === true ? props.audio.mediaId : `${props.audio.mediaId}:${props.audio.startSeconds ?? 0}`}
         src={props.audio.src}
         startSeconds={props.audio.startSeconds}
         resumeSeconds={props.audio.resumeSeconds}
@@ -172,12 +173,11 @@ export function ExamAttemptView(props: ExamAttemptViewProps) {
         rates={props.audio.rates}
         onRateChange={props.audio.onRateChange}
         autoplay={props.audio.autoplay}
-        paused={confirm === 'exit' || confirm === 'submit'}
+        paused={props.audio.playThrough !== true && (confirm === 'exit' || confirm === 'submit')}
         unavailable={props.audio.unavailable}
         allowScrub={props.audio.allowScrub}
         allowLoop={props.audio.allowLoop}
-        playLimit={props.audio.playLimit}
-        playStorageKey={props.audio.playStorageKey}
+        playThrough={props.audio.playThrough}
         offlineReady={props.audio.offlineReady}
         compact
         onRetry={props.audio.onRetry}
@@ -313,6 +313,7 @@ export function ExamAttemptView(props: ExamAttemptViewProps) {
           onSubmitConfirmed={props.onSubmitConfirmed}
           onExitConfirmed={props.onExitConfirmed}
         />
+        {props.device === undefined ? null : <ExamDeviceDialog {...props.device} />}
       </FocusPageShell>
     </ExamRubyProvider>
   )

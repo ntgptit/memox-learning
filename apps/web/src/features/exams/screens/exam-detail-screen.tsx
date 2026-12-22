@@ -160,6 +160,7 @@ export function ExamDetailScreen({ examId, tab, onTabChange, assignmentId, onSta
         pending: flow.pending,
         error: flow.error === null ? null : t(flow.error),
       }}
+      runningDialog={{ ...flow.running, error: flow.running.error === null ? null : t(flow.running.error) }}
       downloadDialog={{ open: flow.downloadOpen, onOpenChange: flow.setDownloadOpen, onFetch: flow.fetch, online }}
     />
   )

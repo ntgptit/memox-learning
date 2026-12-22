@@ -29,6 +29,7 @@ export function ExamWritingScreen() {
       editable={studio.editable}
       action={studio.action}
       failed={studio.failed}
+      overBy={studio.overBy}
       aiFeedback={studio.aiFeedback}
       displayedRubric={studio.displayedRubric}
       onSaveDraft={() => void studio.saveDraft()}

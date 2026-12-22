@@ -51,6 +51,7 @@ test('scripts and Python tools run their own tests only', () => {
   assert.deepEqual(ids(['scripts/gate.mjs']), ['scripts'])
   assert.deepEqual(ids(['tools/defect-log/defect_log/model.py']), ['tool-defect-log'])
   assert.deepEqual(ids(['tools/ebook-art-gen/manifest_loader.py']), ['tool-ebook-art-gen'])
+  assert.deepEqual(ids(['tools/ebook-pipeline/books.mjs']), ['tool-ebook-pipeline'])
 })
 
 test('no base means every area', () => {

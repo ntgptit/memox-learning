@@ -85,7 +85,7 @@ Trang đề có thêm mục quản lý: "Đã tải về máy · <dung lượng>
 - **Chấm trên máy**: chuyển luật của server (`exam_answer_is_correct`, `exam_normalize_text`, cộng điểm theo phần, cấp độ theo `exam_scoring_bands`, thời lượng) vào `features/exams/domain/`, có test dùng chung bộ case với SQL như validator snapshot đang làm, để kết quả trên máy khớp cách server từng chấm.
 - **Server nhận bài**: một RPC tải cả lượt làm (lượt, câu trả lời, kết quả), giống `save_study_session`. Nó kiểm tra lượt thuộc người gọi, phiên bản có thật, câu hỏi thuộc phiên bản, điểm không vượt điểm tối đa, rồi lưu. Server không chấm lại (D6), nên người dùng sửa dữ liệu trên máy thì sửa được điểm của chính mình (không xếp hạng).
 - **Thi thử**: hạn nộp = `started_at` + thời lượng đề, theo giờ máy (D3). Hết giờ thì khoá nhập, chấm phần đã lưu. Mở lại app sau hạn thì lượt được đóng và chấm.
-- **Hai máy cùng làm một lượt**: bản tải lên sau thắng theo từng câu; câu đã kiểm tra thì khoá.
+- **Hai máy cùng làm một lượt** (sửa 2026-12-22, TPK-CLI-60): server chỉ cho một thiết bị của tài khoản làm bài tại một thời điểm (`exam_device_leases`, RPC `fc_exams_claim_device_lease`, `fc_exams_release_device_lease`; bảng này chỉ ở server, không đồng bộ). Hai máy cùng mất mạng thì không chặn được: bản tải lên sau thắng theo từng câu, câu đã kiểm tra thì khoá, bài **nộp đúng hạn** thay bản hết giờ, bài đã nộp thì không bị ghi đè.
 - **RPC cũ** (`exam_start_attempt`, `exam_save_answer`, `exam_check_answer`, `exam_submit_attempt`, `exam_get_*`, `exam_list_*`): app thôi dùng; giữ ở server tới khi bản app mới đã chạy ổn, rồi gỡ bằng một migration riêng. Báo cáo admin (`admin_exam_report`) vẫn đọc bảng ở server như cũ.
 
 ## 6. Thứ tự làm (mỗi bước một PR, có test và gate)

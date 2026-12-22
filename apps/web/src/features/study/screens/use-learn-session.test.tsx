@@ -67,6 +67,36 @@ describe('useLearnSession (S07, local SQLite)', () => {
     expect(boxes.map((row) => row.box_id)).toEqual(['box-1', 'box-1'])
   })
 
+  it('takes no answer after the last one, keeps the last question as it was and reports no failed save (§2.5)', async () => {
+    const { result } = render()
+    await waitFor(() => expect(result.current.phase.kind).toBe('running'))
+    const answerCurrent = () => {
+      const state = result.current.state!
+      if (state.currentStep === 'review') result.current.moveReview(1)
+      else if (state.currentStep === 'match') result.current.pairMatch(state.queue.find((id) => state.results.match?.[id] !== 'correct')!, true)
+      else if (state.currentStep === 'guess') result.current.pickGuess(true, false)
+      else if (state.currentStep === 'recall') result.current.answerRecall(true)
+      else result.current.resolveFill('typed_correct')
+    }
+    let serial = result.current.serial
+    for (let guard = 0; guard < 20 && !result.current.finishing; guard += 1) {
+      serial = result.current.serial
+      act(answerCurrent)
+    }
+    expect(result.current.finishing).toBe(true)
+    expect(result.current.serial).toBe(serial)
+    const finished = result.current.state
+    act(() => {
+      result.current.resolveFill('typed_correct')
+      result.current.forgetFill()
+    })
+    expect(result.current.state).toBe(finished)
+    await waitFor(() => expect(result.current.phase).toMatchObject({ kind: 'complete', learned: 2 }), { timeout: 3_000 })
+    await act(() => result.current.flush())
+    expect(result.current.saveFailed).toBe(false)
+    expect(await world.database.getAll('SELECT attempt_count FROM card_progress')).toEqual([{ attempt_count: 1 }, { attempt_count: 1 }])
+  })
+
   it('waits for the final transaction and hold before completing with Box 1 persisted', async () => {
     const { result } = render()
     await waitFor(() => expect(result.current.phase.kind).toBe('running'))

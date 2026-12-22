@@ -1,0 +1,9 @@
+{
+  "book": "korean-general/book-3",
+  "tracks": [
+    { "trackKey": "cd1-track-01", "label": "CD1 TRACK 01", "chapter": 1, "page": 24, "file": "001.mp3", "dur_ms": 60000 },
+    { "trackKey": "cd1-track-02", "label": "CD1 TRACK 02", "chapter": 1, "page": 24, "file": "002.mp3", "dur_ms": 60000 },
+    { "trackKey": "cd1-track-03", "label": "CD1 TRACK 03", "chapter": 1, "page": 24, "file": "003.mp3", "dur_ms": 60000 },
+    { "trackKey": "cd1-track-04", "label": "CD1 TRACK 04", "chapter": 1, "page": 25, "file": "004.mp3", "dur_ms": 60000 }
+  ]
+}

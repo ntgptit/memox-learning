@@ -13,13 +13,13 @@ mỗi màn hình liệt kê route, vai trò, **state** (data / interaction / acc
 
 ## Tổng quan
 
-6 site · 35 đối tượng · 237 màn hình · 1346 state (access 37, connectivity 75, data 483, domain 202, interaction 549) · 920 hành động.
+6 site · 35 đối tượng · 237 màn hình · 1348 state (access 37, connectivity 75, data 483, domain 204, interaction 549) · 923 hành động.
 
 Loại màn hình: dialog 76, layout 3, popover 3, route 126, sheet 14, tab 4, toast 2, view 7, wizard 2.
 
 | Site | Đối tượng sử dụng | Vòng đời | Màn hình | State | Hành động |
 |---|---|---|---|---|---|
-| [SITE-CLIENT](#site-client) | Signed-in learners; teachers (any account that teaches a class or owns exams) see the extra "Teach" tab | EXISTING | 127 | 789 | 528 |
+| [SITE-CLIENT](#site-client) | Signed-in learners; teachers (any account that teaches a class or owns exams) see the extra "Teach" tab | EXISTING | 127 | 791 | 531 |
 | [SITE-ADMIN](#site-admin) | Accounts with app_metadata role admin / super_admin; editor sees content + exams only (admin-nav.ts) | EXISTING | 91 | 519 | 372 |
 | [SITE-PUBLIC](#site-public) | Anyone (signed out); the root redirect also routes signed-in users | EXISTING | 9 | 38 | 20 |
 | [SITE-NATIVE](#site-native) | Learners on the installed native app | EXISTING | 0 | 0 | 0 |
@@ -695,7 +695,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 
 | Action ID | Hành động | Mức | Loại | Kết quả |
 |---|---|---|---|---|
-| ACT-C-EXAM-DETAIL-START | Start attempt | primary | — | SCR-C-EXAM-START; a test offers Phòng thi and Luyện tập, a practice exam and a class assignment only their mode (TPK-KIND-02 as changed 2026-12-17) |
+| ACT-C-EXAM-DETAIL-START | Start attempt | primary | — | SCR-C-EXAM-START; a test offers Làm bài thi and Luyện tập, a practice exam and a class assignment only their mode (TPK-KIND-02 as changed 2026-12-17) |
 | ACT-C-EXAM-DETAIL-RESUME | Resume | primary | navigation | Attempt route |
 | ACT-C-EXAM-DETAIL-DOWNLOAD | Download | secondary | — | SCR-C-EXAM-DOWNLOAD |
 | ACT-C-EXAM-DETAIL-REMOVE | Remove download | secondary | destructive | exam.download.removed |
@@ -866,7 +866,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | ST-C-EXAM-WRITING-LOADING | data | Loading | Writing prompts and submissions query pending | Skeleton announced with role=status |
 | ST-C-EXAM-WRITING-ERROR | data | Error | Writing studio query fails | Error alert with retry action |
 | ST-C-EXAM-WRITING-EMPTY | data | Empty | No writing prompts available | Encouraging empty state showing exam.writing.emptyTitle and exam.writing.emptyBody with link back to Exam Hub |
-| ST-C-EXAM-WRITING-LOADED | interaction | Loaded | Writing prompts loaded | Task selector (51-54), free-type textarea and 20-column Wongoji grid toggle (exam.writing.wongojiEmpty when blank), optimal char zone meter, local instant rubric (exam.writing.issue.empty when blank), AI feedback trigger (exam.writing.aiUnavailable when unavailable, exam.writing.saveFailed on save error), Band 5/6 samples (exam.writing.sampleEmpty when missing), teacher feedback card when graded, and past submissions |
+| ST-C-EXAM-WRITING-LOADED | interaction | Loaded | Writing prompts loaded | Task selector (51-54), free-type textarea and 20-column Wongoji grid toggle (exam.writing.wongojiEmpty when blank), optimal char zone meter, local instant rubric (exam.writing.issue.empty when blank), draft kept on the device at every keystroke and restored on return, exam.writing.tooLong with both save buttons disabled when the text is over the limit, AI feedback trigger (exam.writing.aiUnavailable when unavailable, exam.writing.saveFailed on save error), Band 5/6 samples (exam.writing.sampleEmpty when missing), teacher feedback card when graded, and past submissions |
 | ST-C-EXAM-WRITING-SUBMITTED | domain | Submitted or graded | Current submission is submitted or teacher-graded | Read-only view with AI rubric, Band 5/6 comparison, teacher score and feedback card when present, and start new attempt action |
 
 **State không áp dụng:** access — inherited:SCR-C-SHELL; connectivity — Local rubric runs offline; saving, submitting, and AI feedback require network.
@@ -1065,7 +1065,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | ST-C-EXAM-ATTEMPT-ERROR | data | Error | Open fails | exam.attempt.errorTitle / exam.error.network |
 | ST-C-EXAM-ATTEMPT-SAVED | interaction | Saved | Answer stored locally | exam.attempt.saved indicator |
 | ST-C-EXAM-ATTEMPT-SUBMIT | interaction | Destructive confirmation | Submit pressed | exam.attempt.submitTitle with unanswered count |
-| ST-C-EXAM-ATTEMPT-EXIT | interaction | Destructive confirmation | Exit pressed | exam.attempt.exitTitle; progress kept |
+| ST-C-EXAM-ATTEMPT-EXIT | interaction | Destructive confirmation | Exit pressed, or Back (browser, Android, gesture) while the attempt is running | exam.attempt.exitTitle; progress kept; staying keeps the question open, leaving goes where Back was heading |
 | ST-C-EXAM-ATTEMPT-SUBMIT-FAILED | interaction | Error | Submit fails | exam.attempt.submitFailed |
 | ST-C-EXAM-ATTEMPT-PALETTE | interaction | Sheet | Palette opened | SCR-C-EXAM-PALETTE; filter chips show exam.palette.filterEmpty when no question matches |
 | ST-C-EXAM-ATTEMPT-MARK-FAILED | interaction | Error | Bookmark/note save fails | exam.mark.failed |
@@ -1077,8 +1077,9 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | ST-C-EXAM-ATTEMPT-PRACTICE-OVERTIME | domain | Practice overtime | Timed practice reaches 0 with auto submit = Không | exam.attempt.timeUp announced once; clock shows +mm:ss with exam.attempt.overtime; submit stays manual (TPK-CLI-52) |
 | ST-C-EXAM-ATTEMPT-UNTIMED | domain | Untimed | Practice attempt with timed = Không (or an attempt from before 2026-12-17) | No clock; exam.attempt.untimed label in the top bar |
 | ST-C-EXAM-ATTEMPT-EXPIRED | domain | Expired | Time ran out | Auto submit → result |
-| ST-C-EXAM-ATTEMPT-AUDIO | domain | Audio states | Listening question | Loading/position/restart/failed (exam.audio.*) |
+| ST-C-EXAM-ATTEMPT-AUDIO | domain | Audio states | Listening question | Loading/position/failed (exam.audio.*); in an exam the recording plays straight through at normal speed with no pause, rewind, skip, restart or loop and stays finished once it ends (TPK-CLI-59); practice keeps the free player and starts at the part of the question |
 | ST-C-EXAM-ATTEMPT-PICTURE-FAILED | domain | Picture failed | A question or task picture has no address or its file fails to load | exam.question.pictureFailed with an exam.retry button in place of the picture (only the message inside an answer option) |
+| ST-C-EXAM-ATTEMPT-OTHER-DEVICE | domain | Another device is taking an exam | The account already has an attempt open on another device (TPK-CLI-60) | exam.device.title dialog that cannot be dismissed; answers, keys and submit locked; exam.device.retry takes over once the other device has left, exam.device.leave goes back to the exam |
 
 **State không áp dụng:** access — inherited:SCR-C-SHELL; connectivity — Graded on device; works offline once downloaded (audio still online — see AUDIO state).
 
@@ -1093,9 +1094,10 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | ACT-C-EXAM-ATTEMPT-PALETTE | Open palette | secondary | — | Jump to question |
 | ACT-C-EXAM-ATTEMPT-BOOKMARK | Bookmark (flag toggle above the question, or the F key) | secondary | — | Marked |
 | ACT-C-EXAM-ATTEMPT-NOTE | Add note | secondary | — | SCR-C-EXAM-NOTE |
-| ACT-C-EXAM-ATTEMPT-RATE | Audio rate option | secondary | — | Playback rate |
+| ACT-C-EXAM-ATTEMPT-RATE | Audio rate option (practice only) | secondary | — | Playback rate |
 | ACT-C-EXAM-ATTEMPT-SUBMIT | Submit | primary | destructive | Confirm then result |
-| ACT-C-EXAM-ATTEMPT-EXIT | Exit | secondary | navigation | Confirm then back |
+| ACT-C-EXAM-ATTEMPT-EXIT | Exit (button or Back) | secondary | navigation | Confirm then back |
+| ACT-C-EXAM-ATTEMPT-DEVICE-RETRY | Check the other device again | secondary | — | Attempt unlocked once no other device holds it |
 
 ##### SCR-C-EXAM-COACH — AI Exam Coach distractor sheet (sheet)
 
@@ -1392,12 +1394,13 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 
 | State ID | Nhóm | State | Khi nào | Hiển thị / hành vi |
 |---|---|---|---|---|
-| ST-C-EXAM-START-OPEN | interaction | Open | Start pressed | Settings sheet (TPK-CLI-50): mode Phòng thi / Luyện tập, section scope (exam.settings.part.full for the whole paper), mode as two choice cards, practice items (timed, auto submit, check each), audio and auto-advance as switches in one settings group, start button summing up the choice |
+| ST-C-EXAM-START-OPEN | interaction | Open | Start pressed | Settings sheet (TPK-CLI-50): mode Làm bài thi / Luyện tập, section scope (exam.settings.part.full for the whole paper), mode as two choice cards, practice items (timed, auto submit, check each) and auto-advance as switches in one settings group, start button summing up the choice |
 | ST-C-EXAM-START-INCOMPLETE | interaction | Choices missing | The account has never chosen a mode | No mode card preselected; start disabled with exam.settings.incomplete under it; practice switches start off (owner 2026-12-17) |
 | ST-C-EXAM-START-TIMED-CHILD | interaction | Nested item | Practice, timed switch on | "Hết giờ thì tự nộp" switch shown as an indented row; timed off hides it (TPK-CLI-52) |
 | ST-C-EXAM-START-SUBMITTING | interaction | Submitting | Creating attempt | Submit control disabled with busy label; duplicate submit impossible |
-| ST-C-EXAM-START-MOCK-WARNING | domain | Mock warning | Phòng thi chosen | Quiet note under the settings group (clock never pauses, auto submit at time up); practice items hidden; strict audio switch shown |
+| ST-C-EXAM-START-MOCK-WARNING | domain | Mock warning | Làm bài thi chosen | Quiet note under the settings group (clock never pauses, the recording plays straight through, auto submit at time up); practice items hidden |
 | ST-C-EXAM-START-LOCKED-MODE | domain | Locked mode | Assignment or a practice exam fixes the mode | Only that mode is offered; the mode toggle is not shown (exam.settings.mode only with two modes) |
+| ST-C-EXAM-START-RUNNING | domain | Attempt already running | Start pressed while an attempt of the same exam, mode and part is still running (TPK-CLI-11) | exam.running.title over the settings sheet; continue the running attempt with the settings it was started with, or drop it and start again with the settings just chosen (exam.running.restart, destructive); an attempt of a class assignment can only be continued |
 
 **State không áp dụng:** access — inherited:parent screen; connectivity — inherited:parent screen; data — Opened with data from the parent screen; no fetch of its own.
 
@@ -1405,10 +1408,12 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 
 | Action ID | Hành động | Mức | Loại | Kết quả |
 |---|---|---|---|---|
-| ACT-C-EXAM-START-MODE | Choose mode | secondary | form | Phòng thi or Luyện tập set; practice items shown or hidden (TPK-CLI-50) |
+| ACT-C-EXAM-START-MODE | Choose mode | secondary | form | Làm bài thi or Luyện tập set; practice items shown or hidden (TPK-CLI-50) |
 | ACT-C-EXAM-START-PRACTICE-OPTIONS | Answer the practice items (timed, auto submit, check each) | secondary | form | Each item set to Có or Không; the start button unlocks once every shown item is answered (TPK-CLI-50..53) |
 | ACT-C-EXAM-START-SECTION | Choose sections | secondary | form | Scope set |
 | ACT-C-EXAM-START-CONFIRM | Start | primary | form | Attempt created → attempt route |
+| ACT-C-EXAM-START-RESUME | Continue the running attempt | primary | navigation | Running attempt opened with its own settings |
+| ACT-C-EXAM-START-RESTART | Drop the running attempt and start again | secondary | destructive | Running attempt discarded; new attempt created with the chosen settings |
 | ACT-C-EXAM-START-CANCEL | Cancel | secondary | — | Closes |
 
 ##### SCR-C-EXAM-TAB-HISTORY — Exam history tab (tab)

@@ -156,9 +156,7 @@ function SettingsBody({ t, draft, options, change, pending }: { t: Translate; dr
                 {draft.timed ? <SwitchRow nested label={t('exam.settings.autoSubmit')} checked={draft.autoSubmit} onChange={(autoSubmit) => change({ autoSubmit })} disabled={pending} /> : null}
                 <SwitchRow label={t('exam.settings.checkEach')} hint={t('exam.settings.checkEachHint')} checked={draft.checkEach} onChange={(checkEach) => change({ checkEach })} disabled={pending} />
               </>
-            ) : (
-              <SwitchRow label={t('exam.settings.strictAudio')} checked={draft.strictAudio} onChange={(strictAudio) => change({ strictAudio })} disabled={pending} />
-            )}
+            ) : null}
             <SwitchRow label={t('exam.options.autoAdvance')} checked={draft.autoAdvance} onChange={(autoAdvance) => change({ autoAdvance })} disabled={pending} />
           </SettingsGroup>
           {draft.mode === 'mock' ? (

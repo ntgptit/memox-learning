@@ -1,7 +1,7 @@
 ---
 name: tester
 description: Tester của MemoX. Dùng để viết/sửa unit test (Vitest) và e2e (Playwright), chạy test có mục tiêu, kiểm chứng trên browser thật, phân loại lỗi. Việc cơ học (thu thập kết quả test, phân loại lỗi, kiểm coverage) Lead có thể chạy agent này với model Haiku.
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 effort: medium
 tools: Read, Grep, Glob, Bash, Edit, Write, Skill
 ---

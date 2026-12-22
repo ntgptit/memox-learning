@@ -14,31 +14,60 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 1 | 1 | 0 | 0 | 1 | 3 |
-| Lỗi nghiệp vụ | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Tổng** | **1** | **1** | **0** | **0** | **1** | **3** |
+| Lỗi kỹ thuật | 16 | 1 | 3 | 0 | 3 | 23 |
+| Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 0 | 2 |
+| **Tổng** | **18** | **1** | **3** | **0** | **3** | **25** |
 
-Chưa sửa (`OPEN`): **0**.
+Chưa sửa (`OPEN`): **1**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **3/3** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **25/25** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+
+| Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
+|---|---|---|---|---|---|
+| [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size) | Lượt đêm 2026-12-22 đỏ ở test đo thời gian, ebook-art-gen và 59 dòng đo giao diện | verification-gap | minor | OPEN | gate |
 
 ## 1. Lỗi kỹ thuật
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
+| [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused) | Bài thi hết hạn trong lúc đồng hồ đang dừng chờ âm thanh | data-integrity | critical | FIXED | agent |
+| [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card) | Đoán: bấm "Tôi quên từ này" lúc đang giữ thẻ đúng thì thẻ kế bị quên | async-state | critical | FIXED | agent |
+| [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt) | Thiết bị thứ hai ghi đè bài thi đã nộp | data-integrity | critical | FIXED | agent |
+| [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave) | Mất bài viết TOPIK đang gõ khi bấm Back hoặc tải lại | data-integrity | critical | FIXED | agent |
 | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter) | Workflow APK vẫn chọn package web cũ sau khi đổi tên MemoX | other | major | FIXED | agent |
 | [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout) | Build APK thiếu ebook-templates do checkout bỏ sót packages | other | major | FIXED | test |
+| [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background) | Âm thanh bài nghe luyện thi vẫn chạy khi chuyển sang app khác | compat | major | FIXED | user |
 | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus) | Vạch ngang StudyCard cắt xuyên chữ khi không có Header và ô nhập hiện viền focus kép | ui-regression | major | FIXED | user |
+| [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin) | exam-coach từ chối cả cấu hình khi danh sách origin có app iOS | compat | major | FIXED | agent |
+| [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong) | Điền: đáp án có ngoặc bị chấm sai | other | major | FIXED | agent |
+| [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain) | Đăng nhập Google ở project Vercel mới quay về domain cũ study-bloom-mu | compat | major | FIXED | user |
+| [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) | Đoán: mở lại phiên thì lựa chọn của câu cũ hiện cho câu mới, không có đáp án đúng | async-state | major | FIXED | agent |
+| [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback) | Người được mời bấm link trong thư thì bị đưa về trang đăng nhập với báo lỗi link không hợp lệ | compat | major | FIXED | agent |
+| [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error) | Bài viết quá dài lại báo lỗi mạng | other | major | FIXED | agent |
+| [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment) | Nghe sai đoạn khi hai câu dùng chung một tệp âm thanh | async-state | major | FIXED | agent |
+| [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off) | Số chữ 원고지 không khớp tờ giấy, dấu nháy sai chỗ ở mép dòng | data-integrity | major | FIXED | agent |
+| [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second) | Cả màn làm bài vẽ lại mỗi giây theo đồng hồ | performance | minor | FIXED | agent |
+| [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row) | Điền ở Học mới: "Tôi quên" không lưu khi thẻ thiếu dòng card_progress | data-integrity | minor | FIXED | agent |
+| [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers) | Học mới: câu cuối hiện lại, bấm thêm thì báo lỗi lưu giả | async-state | minor | FIXED | agent |
+| [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list) | pnpm lint trên main đỏ V5 vì skill ebook-production chưa có trong danh sách cho phép | verification-gap | minor | FIXED | gate |
+| [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size) | Lượt đêm 2026-12-22 đỏ ở test đo thời gian, ebook-art-gen và 59 dòng đo giao diện | verification-gap | minor | OPEN | gate |
+| [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug) | Test pointerMatches đỏ vì Chromium mới không còn làm mất pointer coarse sau khi chụp fullPage | compat | minor | FIXED | gate |
+| [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second) | Nhớ lại: đồng hồ chạy khi app bị ẩn, có lúc hiện 11 giây | async-state | minor | FIXED | agent |
 
 ## 2. Lỗi nghiệp vụ
 
-Chưa có mục nào. Một lỗi nghiệp vụ phải dẫn được luật nó vi phạm (`rules`: mã BR, mục của `docs/product/business-rules.md`, hoặc quyết định đã chốt).
+| Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi | Luật |
+|---|---|---|---|---|---|---|
+| [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking) | Bấm Back thoát bài thi mà không hỏi | rule-violation | major | FIXED | agent | Đặc tả khu luyện thi §6.1: thoát giữa chừng có xác nhận (docs/product/features/topik-exam-client.md) |
+| [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt) | Chọn cài đặt mới nhưng app lặng lẽ mở lại lượt cũ | rule-violation | major | FIXED | agent | TPK-CLI-11 (docs/product/features/topik-exam-client.md) |
 
 ## 3. Lỗi do người dùng bắt được
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi | Người dùng nói | Vì sao lọt |
 |---|---|---|---|---|---|---|---|
+| [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background) | Âm thanh bài nghe luyện thi vẫn chạy khi chuyển sang app khác | compat | major | FIXED | user | Ở chức năng luyện thi ở client site, khi đang nghe mà chuyển app, Audio nó vẫn chạy mặc dù không hề nghe đc gì cả. | Test của ExamAudio chỉ phủ tải, tua, lặp, giới hạn lượt; không test nào đổi visibilityState, và kiểm màn chụp ảnh tĩnh không phát âm thanh. |
 | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus) | Vạch ngang StudyCard cắt xuyên chữ khi không có Header và ô nhập hiện viền focus kép | ui-regression | major | FIXED | user | Luật toàn cục :focus-visible đang vẽ ra 2 đường viền tím đồng tâm tách nhau bởi khe trắng 2px; data-slot="study-card-ru… | Unit test JSDOM không đo giao cắt hình học giữa vạch absolute với chữ trên thẻ vắng Header, còn verify-screen-surface chỉ kiểm tra độ tương phản vòng focus >=… |
+| [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain) | Đăng nhập Google ở project Vercel mới quay về domain cũ study-bloom-mu | compat | major | FIXED | user | Vì đã deploy sang 1 project vercel mới, nhưng có vẻ chưa chuyển hết, chức năng google authen thì đang trỏ về link cũ | Lần chuyển project ngày 2026-12-21 không chạy lại mục Supabase Auth của vercel-setup.md và không thử đăng nhập trên domain mới. |
 
 ## Pattern kỹ thuật
 
@@ -47,22 +76,22 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 
 | Pattern | Đã gặp | Mục |
 |---|---|---|
-| `default-behaviour-unoverridden` | 0 | — |
-| `transient-state-as-stable` | 0 | — |
+| `default-behaviour-unoverridden` | 2 · **lặp lại** | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background), [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking) |
+| `transient-state-as-stable` | 3 · **lặp lại** | [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused), [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card), [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers) |
 | `unstable-dependency-loop` | 0 | — |
 | `shared-change-unchecked-consumers` | 0 | — |
-| `partial-rollout` | 2 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout) |
+| `partial-rollout` | 5 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment) |
 | `bulk-edit-collateral` | 0 | — |
-| `contract-mismatch` | 0 | — |
+| `contract-mismatch` | 3 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error) |
 | `access-control-gap` | 0 | — |
-| `environment-assumption` | 0 | — |
+| `environment-assumption` | 2 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug) |
 | `evidence-misleading` | 0 | — |
-| `unmeasured-assumption` | 0 | — |
+| `unmeasured-assumption` | 1 | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second) |
 | `requirement-misread` | 0 | — |
 | `visual-hierarchy-gap` | 1 | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus) |
-| `implicit-state-clobbered` | 0 | — |
-| `verification-scope-gap` | 0 | — |
-| `spec-rule-gap` | 0 | — |
+| `implicit-state-clobbered` | 1 | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) |
+| `verification-scope-gap` | 2 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list) |
+| `spec-rule-gap` | 5 · **lặp lại** | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave) |
 
 **`default-behaviour-unoverridden`** — Một mặc định của framework/trình duyệt/thư viện làm việc không mong muốn và code không ghi đè (router cuộn lên đầu, thanh cuộn hiện, vai trò ARIA mặc định).
 
@@ -130,7 +159,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 
 ### Chỗ tương tự còn mở (`follow_up`)
 
-Không có.
+- [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain): `CORS của bucket R2 nháp và secret INVITE_REDIRECT_URL` — Agent không đọc được hai cấu hình này; cần thử tải tệp lên và gửi một thư mời ở domain mới. (theo dõi: docs/runbooks/vercel-setup.md)
 
 ## Checklist phòng ngừa
 
@@ -138,15 +167,66 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 
 ### Lỗi kỹ thuật
 
+**`async-state`** — Trạng thái bất đồng bộ: đang tải bị coi là rỗng, race, dữ liệu cũ hiện ra, thứ tự các lần đọc
+
+- [ ] `test`: Quên trong lúc giữ chỉ đổi thẻ đang hiện, kể cả qua hộp thoại ([2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card))
+- [ ] `test`: Câu đang hỏi và hàng làm lại không đổi ([2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card))
+- [ ] `test`: Đáp án của thẻ đang hỏi luôn có mặt dù số câu trùng; chữ đã sửa hiện ngay ([2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card))
+- [ ] `test`: Lựa chọn trùng nghĩa với đáp án sau khi sửa bị bỏ ([2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card))
+- [ ] `test`: Thao tác sau câu cuối không đổi gì và không báo lỗi lưu ([2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers))
+- [ ] `test`: Ẩn app thì đồng hồ đứng; không bao giờ hiện quá giới hạn ([2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second))
+- [ ] `guard`: Đỏ khi một ExamAudio có key không gồm startSeconds. ([2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment))
+
 **`ui-regression`** — Giao diện lệch sau khi sửa: cỡ, khoảng cách, căn chỉnh, tràn, dính viền
 
 - [ ] `test`: Kiểm tra StudyCard có Header giữ vạch trong luồng flex và thẻ không có Header không sinh study-card-rule. ([2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus))
 - [ ] `test`: Cấm các class focus-visible:ring-* cạnh tranh trên trường nhập và focus-visible:border-ring trên Button/TabsTrigger/Toggle/Badge. ([2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus))
 
+**`verification-gap`** — Kiểm chứng sai hoặc thiếu: ảnh gây hiểu lầm, chưa chụp, đo sai, báo xong khi chưa kiểm
+
+- [ ] `process`: Thêm hoặc đổi tên thư mục skill thì chạy node scripts/check-ui.mjs trước merge và hỏi chủ dự án để thêm tên vào ALLOWED_SKILLS. ([2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list))
+- [ ] `process`: Điều tra riêng từng nhóm; không nới ngưỡng hay tắt test để lượt đêm xanh. ([2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size))
+
+**`performance`** — Hiệu năng: giả định nhanh hơn mà đo không đúng, hoặc chậm đi
+
+- [ ] `test`: View của màn làm bài không vẽ lại theo từng giây của đồng hồ. ([2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second))
+
+**`data-integrity`** — Dữ liệu sai, mất, trùng, không đồng bộ
+
+- [ ] `test`: Thời gian dừng được báo trong lúc còn đang dừng và khi rời màn. ([2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused))
+- [ ] `test`: Tạo dòng còn thiếu, thẻ không tồn tại vẫn lỗi ([2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row))
+- [ ] `test`: Hai thiết bị giành chỗ, hết hạn, trả chỗ; bài nộp đúng hạn thay bản expired; bài đã nộp không bị ghi đè. ([2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt))
+- [ ] `convention`: Luật TPK-CLI-60 ghi rõ một tài khoản một thiết bị và giới hạn khi mất mạng. ([2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt))
+- [ ] `test`: Dấu ở ô cuối dòng, nháy mở và đóng, bộ đếm bằng số ở lề cuối. ([2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off))
+- [ ] `convention`: Luật TPK-CLI-62. ([2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off))
+- [ ] `test`: Rời màn rồi mở lại vẫn còn bài; lưu xong thì nháp trên máy được xoá. ([2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave))
+- [ ] `convention`: Luật TPK-CLI-63. ([2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave))
+
+**`compat`** — Trình duyệt, thiết bị, môi trường chạy
+
+- [ ] `test`: Nhóm test "when the app goes to the background" giữ việc dừng khi ẩn, giữ vị trí, không tự phát lúc ẩn, không mất thêm lượt nghe, không báo lỗi khi play() bị ngắt. ([2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background))
+- [ ] `guard`: Quét toàn app, đỏ khi có trình phát (<audio> hoặc new Audio) không khai báo chính sách nền qua useAudioBackground. ([2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background))
+- [ ] `convention`: Luật TPK-CLI-58 ghi rõ âm thanh khu thi làm gì khi rời app và khi quay lại. ([2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background))
+- [ ] `test`: readConfig với danh sách có https://localhost và capacitor://localhost. ([2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin))
+- [ ] `process`: vercel-setup.md mục 4 ghi việc phải làm lại khi đổi domain, phép thử không cần đăng nhập, và danh sách các chỗ khác giữ origin. ([2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain))
+- [ ] `test`: Test nhận phiên lời mời, từ chối khi đang đăng nhập, từ chối fragment loại khác. ([2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback))
+- [ ] `test`: Test tự đặt trạng thái mất cảm ứng qua CDP nên không phụ thuộc phiên bản Chromium. ([2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug))
+
 **`other`** — Không thuộc nhóm nào ở trên (dùng hiếm, thêm nhóm nếu lặp lại)
 
 - [ ] `guard`: Dùng --fail-if-no-match để dừng khi bộ lọc không chọn package. ([2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter))
 - [ ] `tooling`: Checkout toàn bộ cây Git để tự lấy các package mới. ([2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout))
+- [ ] `test`: Bảng ca ngoặc, ngoặc toàn góc, đáp án chỉ có ngoặc, phần tuỳ chọn ([2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong))
+- [ ] `test`: Bài quá dài hiện đúng lý do và không gọi lưu. ([2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error))
+- [ ] `convention`: Luật TPK-CLI-64. ([2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error))
+
+### Lỗi nghiệp vụ
+
+**`rule-violation`** — Hành vi trái với một luật nghiệp vụ đã có
+
+- [ ] `test`: Back khi đang làm hiện hộp hỏi; đồng ý thì đi đúng nơi Back định tới. ([2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking))
+- [ ] `convention`: Luật TPK-CLI-61. ([2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking))
+- [ ] `test`: Có lượt đang làm thì hỏi; làm tiếp giữ lượt, làm lại tạo lượt mới. ([2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt))
 
 ## Chi tiết từng lỗi
 
@@ -217,6 +297,49 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `tooling`: Checkout toàn bộ cây Git để tự lấy các package mới.
 - **File liên quan:** `.github/workflows/build-apk.yml`, `.github/workflows/ci.yml`
 
+<a id="2026-12-21-exam-audio-plays-in-background"></a>
+### 2026-12-21-exam-audio-plays-in-background — Âm thanh bài nghe luyện thi vẫn chạy khi chuyển sang app khác
+
+- **Loại:** Lỗi kỹ thuật · nhóm `compat` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `default-behaviour-unoverridden`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** exams
+- **Người dùng nói:**
+  > Ở chức năng luyện thi ở client site, khi đang nghe mà chuyển app, Audio nó vẫn chạy mặc dù không hề nghe đc gì cả.
+- **Triệu chứng:**
+  Đang nghe trong khu luyện thi, chuyển sang app khác thì không nghe thấy gì nhưng trình phát vẫn chạy; quay lại đã mất một đoạn.
+- **Nguyên nhân trực tiếp:**
+  Trình duyệt và WebView không tự dừng thẻ audio khi trang bị ẩn. ExamAudio chỉ gọi pause() khi prop paused bật (hộp Thoát/Nộp bài), không nghe visibilitychange.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Âm thanh chạy tiếp vì không có code nào gọi pause() khi trang chuyển sang hidden.
+  2. ExamAudio dựa vào mặc định của thẻ audio; đồng hồ luyện tập và thời gian từng câu có xử lý trang ẩn, trình phát thì không.
+  3. Đặc tả khu thi chỉ nói đồng hồ dừng khi rời app, không nói âm thanh, nên không có luật và không có test cho tình huống này.
+- **Nguyên nhân gốc:**
+  Đặc tả và test của trình phát thiếu tình huống rời app, nên mặc định "phát tiếp khi ẩn" của nền tảng không được ghi đè.
+- **Cách sửa:**
+  Hook use-audio-hold tạm dừng và lưu vị trí khi trang ẩn; onPlay lúc đang ẩn thì dừng ngay và không tính lượt nghe; play() bị pause() ngắt (AbortError) không còn bị coi là lỗi tệp. Thêm luật TPK-CLI-58. Từ 2026-12-22 cách xử lý khi ẩn chọn qua factory createAudioBackgroundStrategy, khu thi override bằng pause-and-hold.
+- **Phát hiện thế nào:**
+  Người dùng báo. Tái hiện bằng Chromium thật với ExamAudio và tệp WAV, giả lập visibilityState = hidden: bản cũ chạy tiếp từ 1,55 s tới 3,06 s, bản sửa đứng ở 1,45 s.
+- **Vì sao lọt qua các kiểm tra:**
+  Test của ExamAudio chỉ phủ tải, tua, lặp, giới hạn lượt; không test nào đổi visibilityState, và kiểm màn chụp ảnh tĩnh không phát âm thanh.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Sáu màn dùng ExamAudio (làm bài, luyện nghe, luyện câu sai, sprint, xếp trình độ, xem lại); trên máy tính, đổi tab cũng tạm dừng.
+  - Đã kiểm: Toàn bộ test của features/exams; Chromium thật (ẩn, hiện lại, phát tiếp, lượt nghe giữ 1/2). Chưa kiểm trên điện thoại thật. (`apps/web/src/features/exams/ui/exam-audio.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "new Audio\(|<audio|autoPlay|\.speak\(" apps/web/src --glob '!*.test.*'`
+  - `not_applicable` apps/web/src/features/ebooks/hooks/use-ebook-audio.ts: Chủ dự án chốt 2026-12-22 ebook giữ luồng cũ (phát tiếp khi ẩn); nay khai báo qua useAudioBackground với chính sách mặc định keep-playing.
+  - `not_applicable` apps/web/src/features/ebooks/hooks/use-admin-ebook-audio.ts: Chỉ đọc độ dài tệp vừa chọn, không phát.
+  - `not_applicable` apps/web/src/features/media/ui/media-inline-audio.tsx: Nghe thử tệp trong trang quản trị, không có vị trí nghe hay lượt nghe để mất.
+  - `not_applicable` apps/web/src/features/exams/ui/authoring-group-panel.tsx: Trình phát gốc của trình duyệt trên màn soạn đề.
+  - `not_applicable` apps/web/src/shared/lib/speech.ts: Giọng đọc của máy đọc từng câu ngắn, không có vị trí nghe để mất.
+  - `not_applicable` apps/web/src/features/exams/ui/exam-vocab-popover.tsx: Giọng đọc của máy đọc một từ, không có vị trí nghe để mất.
+- **Phòng ngừa:**
+  - `test`: Nhóm test "when the app goes to the background" giữ việc dừng khi ẩn, giữ vị trí, không tự phát lúc ẩn, không mất thêm lượt nghe, không báo lỗi khi play() bị ngắt. (`apps/web/src/features/exams/ui/exam-audio.test.tsx`)
+  - `guard`: Quét toàn app, đỏ khi có trình phát (<audio> hoặc new Audio) không khai báo chính sách nền qua useAudioBackground. (`apps/web/src/shared/hooks/audio-background.contract.test.ts`)
+  - `convention`: Luật TPK-CLI-58 ghi rõ âm thanh khu thi làm gì khi rời app và khi quay lại. (`docs/product/features/topik-exam-client.md`)
+- **File liên quan:** `apps/web/src/features/exams/ui/exam-audio.tsx`, `apps/web/src/features/exams/ui/use-audio-hold.ts`, `apps/web/src/shared/lib/audio-background.ts`, `apps/web/src/shared/hooks/use-audio-background.ts`
+- **Thẻ:** `audio`, `background`, `visibilitychange`, `capacitor`
+
 <a id="2026-12-21-study-card-rule-and-double-focus"></a>
 ### 2026-12-21-study-card-rule-and-double-focus — Vạch ngang StudyCard cắt xuyên chữ khi không có Header và ô nhập hiện viền focus kép
 
@@ -253,6 +376,738 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `test`: Cấm các class focus-visible:ring-* cạnh tranh trên trường nhập và focus-visible:border-ring trên Button/TabsTrigger/Toggle/Badge. (`apps/web/src/components/ui/input.test.tsx`)
 - **File liên quan:** `apps/web/src/index.css`, `apps/web/src/shared/ui/objects/study-card.tsx`, `apps/web/src/shared/ui/objects/study-card.test.tsx`, `apps/web/src/components/ui/input.tsx`, `apps/web/src/components/ui/input-group.tsx`, `apps/web/src/components/ui/select.tsx`, `apps/web/src/components/ui/textarea.tsx`, `apps/web/src/components/ui/combobox.tsx`, `apps/web/src/components/ui/button.tsx`, `apps/web/src/components/ui/tabs.tsx`, `apps/web/src/components/ui/toggle.tsx`, `apps/web/src/components/ui/badge.tsx`, `apps/web/src/components/ui/input.test.tsx`
 - **Thẻ:** `study-card`, `focus-ring`, `double-border`, `tactile-stationery`
+
+<a id="2026-12-22-attempt-screen-redraws-every-second"></a>
+### 2026-12-22-attempt-screen-redraws-every-second — Cả màn làm bài vẽ lại mỗi giây theo đồng hồ
+
+- **Loại:** Lỗi kỹ thuật · nhóm `performance` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `unmeasured-assumption`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** exams
+- **Triệu chứng:**
+  Mỗi giây cả màn (đề, đáp án, trình phát) vẽ lại chỉ để đổi số đồng hồ.
+- **Nguyên nhân trực tiếp:**
+  State của đồng hồ nằm ở màn gốc nên mỗi tích tắc vẽ lại toàn bộ cây con.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vẽ lại vì state đổi ở component gốc.
+  2. Đồng hồ đặt ở gốc vì cảnh báo và tự nộp cũng cần nó.
+  3. Chi phí của một tích tắc chưa từng được đo hay có test.
+- **Nguyên nhân gốc:**
+  Không có phép đo số lần vẽ nên chi phí không ai thấy.
+- **Cách sửa:**
+  AttemptTicker chạy đồng hồ và ghi vào một store nhỏ; chỉ chip đồng hồ đọc store, màn chỉ nhận thay đổi trạng thái.
+- **Phát hiện thế nào:**
+  Đọc code trong đợt rà lỗi khu luyện thi 2026-12-22, viết test tái hiện (đỏ) trước khi sửa. Test đếm số lần vẽ của view qua nhiều giây.
+- **Vì sao lọt qua các kiểm tra:**
+  Test cũ kiểm chữ của đồng hồ, không kiểm phần còn lại có vẽ lại không.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Đồng hồ, cảnh báo còn ít phút, tự nộp khi hết giờ.
+  - Đã kiểm: Test màn làm bài gồm hết giờ và tự nộp. (`apps/web/src/features/exams/screens/exam-attempt-screen.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'setInterval\(' apps/web/src --glob '!*.test.*'`
+  - `not_applicable` apps/web/src/features/exams/screens/exam-arena-screen.tsx: Màn đếm ngược nhẹ: danh sách đợt thi, không có trình phát hay ô nhập.
+  - `not_applicable` apps/web/src/features/study/ui/recall-game.tsx: Đồng hồ nằm trong chính trò chơi đang hiện nó.
+  - `not_applicable` apps/web/src/features/notifications/hooks/use-minute-clock.ts: Một phút một lần.
+- **Phòng ngừa:**
+  - `test`: View của màn làm bài không vẽ lại theo từng giây của đồng hồ. (`apps/web/src/features/exams/screens/exam-attempt-screen.test.tsx`)
+- **File liên quan:** `apps/web/src/features/exams/screens/exam-attempt-screen.tsx`, `apps/web/src/features/exams/screens/attempt-clock.tsx`
+- **Thẻ:** `rerender`, `clock`
+
+<a id="2026-12-22-back-leaves-exam-without-asking"></a>
+### 2026-12-22-back-leaves-exam-without-asking — Bấm Back thoát bài thi mà không hỏi
+
+- **Loại:** Lỗi nghiệp vụ · nhóm `rule-violation` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `default-behaviour-unoverridden`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** exams
+- **Luật liên quan:** Đặc tả khu luyện thi §6.1: thoát giữa chừng có xác nhận (docs/product/features/topik-exam-client.md)
+- **Triệu chứng:**
+  Nút Thoát có hộp xác nhận nhưng nút Back của trình duyệt hay điện thoại thoát thẳng, đồng hồ vẫn chạy.
+- **Nguyên nhân trực tiếp:**
+  Màn làm bài chỉ gắn xác nhận vào nút Thoát, không chặn điều hướng của router.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Thoát thẳng vì không có bộ chặn điều hướng.
+  2. Không có vì xác nhận được viết cho một nút, không cho hành động rời màn.
+  3. Đặc tả ghi "thoát giữa chừng có xác nhận" nhưng không liệt kê Back, và không test nào bấm Back.
+- **Nguyên nhân gốc:**
+  Luật thoát giữa chừng không nêu đường Back và không có test.
+- **Cách sửa:**
+  Dùng useLeaveGuard sẵn có, dùng chung hộp Thoát; đi tới kết quả thì không hỏi.
+- **Phát hiện thế nào:**
+  Đọc code trong đợt rà lỗi khu luyện thi 2026-12-22, viết test tái hiện (đỏ) trước khi sửa.
+- **Vì sao lọt qua các kiểm tra:**
+  Test chỉ bấm nút Thoát.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Mọi điều hướng rời màn làm bài đang chạy; mở kết quả và khi máy khác đang làm thì không hỏi.
+  - Đã kiểm: Test màn làm bài. (`apps/web/src/features/exams/screens/exam-attempt-screen.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -l 'immersive: true' apps/web/src/routes`
+  - `fixed` apps/web/src/routes/_app/exams.attempts.$attemptId.index.tsx: Màn làm bài; lượt thử của admin và giáo viên dùng cùng màn.
+  - `not_applicable` apps/web/src/routes/_app/decks/learn.tsx: Phiên học thẻ lưu sau mỗi thẻ và không có đồng hồ, rời đi không mất gì.
+  - `not_applicable` apps/web/src/routes/_app/exams.attempts.$attemptId.review.tsx: Xem lại bài đã nộp, không có gì để mất.
+- **Phòng ngừa:**
+  - `test`: Back khi đang làm hiện hộp hỏi; đồng ý thì đi đúng nơi Back định tới. (`apps/web/src/features/exams/screens/exam-attempt-screen.test.tsx`)
+  - `convention`: Luật TPK-CLI-61. (`docs/product/features/topik-exam-client.md`)
+- **File liên quan:** `apps/web/src/features/exams/screens/exam-attempt-screen.tsx`, `apps/web/src/shared/hooks/use-leave-guard.ts`
+- **Thẻ:** `back`, `navigation`
+
+<a id="2026-12-22-exam-coach-refuses-capacitor-origin"></a>
+### 2026-12-22-exam-coach-refuses-capacitor-origin — exam-coach từ chối cả cấu hình khi danh sách origin có app iOS
+
+- **Loại:** Lỗi kỹ thuật · nhóm `compat` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `contract-mismatch`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** exams, edge-functions
+- **Triệu chứng:**
+  Với MEDIA_ALLOWED_ORIGINS có `capacitor://localhost`, function sẽ trả 503 cho mọi người, kể cả web.
+- **Nguyên nhân trực tiếp:**
+  Biểu thức kiểm origin chỉ nhận http và https, một origin sai làm hỏng cả cấu hình.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Function báo chưa cấu hình vì một origin không khớp mẫu http(s).
+  2. Origin đó đến từ MEDIA_ALLOWED_ORIGINS, biến mà exam-coach dùng lại khi thiếu biến riêng.
+  3. Function dùng lại biến của function khác nhưng tự đặt luật kiểm chặt hơn, không có test với giá trị thật của biến đó.
+- **Nguyên nhân gốc:**
+  Mỗi function tự viết luật kiểm origin; biến dùng chung không có một luật chung hay một test với giá trị của app native.
+- **Cách sửa:**
+  Nhận thêm scheme capacitor và bỏ dấu `/` cuối như function media.
+- **Phát hiện thế nào:**
+  Đọc core/config.ts trước lần deploy đầu, ngay sau khi chủ dự án thêm origin của app native; test mới đỏ với ConfigError.
+- **Vì sao lọt qua các kiểm tra:**
+  Function chưa deploy lần nào nên chưa chạy với giá trị thật của MEDIA_ALLOWED_ORIGINS.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Chỉ phần đọc cấu hình của exam-coach.
+  - Đã kiểm: Unit test; deploy rồi đo preflight (web và capacitor được phép, origin lạ không) và gọi quota bằng tài khoản test trả 200.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "ALLOWED_ORIGINS" supabase/functions/*/core/config.ts`
+  - `not_applicable` media, admin-users, class-invite: Chỉ cấm `*`, không kiểm scheme.
+- **Phòng ngừa:**
+  - `test`: readConfig với danh sách có https://localhost và capacitor://localhost. (`supabase/functions/exam-coach/core/handler.test.ts`)
+- **File liên quan:** `supabase/functions/exam-coach/core/config.ts`
+- **Thẻ:** `cors`, `capacitor`, `edge-function`
+
+<a id="2026-12-22-exam-expires-while-clock-paused"></a>
+### 2026-12-22-exam-expires-while-clock-paused — Bài thi hết hạn trong lúc đồng hồ đang dừng chờ âm thanh
+
+- **Loại:** Lỗi kỹ thuật · nhóm `data-integrity` · mức `critical` · FIXED
+- **Pattern kỹ thuật:** `transient-state-as-stable`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** exams
+- **Triệu chứng:**
+  Mạng chậm, đồng hồ dừng chờ tải âm thanh; rời màn hoặc app bị tắt lúc đó thì lượt bị đóng hết giờ dù màn hình còn thời gian.
+- **Nguyên nhân trực tiếp:**
+  useExamClock chỉ báo thời gian dừng khi hết dừng, nên hạn nộp ghi trên máy chưa được nâng trong lúc đang dừng.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Lượt bị đóng vì hạn đã lưu còn là hạn cũ.
+  2. Hạn chưa nâng vì chỉ được ghi khi lần dừng kết thúc.
+  3. Hợp đồng của hook tên là onPauseEnd, mặc định lần dừng nào cũng kết thúc bình thường.
+- **Nguyên nhân gốc:**
+  Trạng thái đang dừng chỉ nằm trong bộ nhớ cho tới khi kết thúc; không có test cho việc rời màn giữa lúc dừng.
+- **Cách sửa:**
+  Trong lúc dừng, đồng hồ báo phần đã dừng đều đặn và khi unmount; hạn trên máy được nâng theo.
+- **Phát hiện thế nào:**
+  Đọc code trong đợt rà lỗi khu luyện thi 2026-12-22, viết test tái hiện (đỏ) trước khi sửa.
+- **Vì sao lọt qua các kiểm tra:**
+  Test đồng hồ luôn cho lần dừng kết thúc rồi mới kiểm.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Hạn nộp của mọi bài thi có âm thanh; ghi máy vài giây một lần khi đang chờ.
+  - Đã kiểm: Test đồng hồ và màn làm bài. (`apps/web/src/features/exams/hooks/use-exam-clock.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'onPaused|onPauseEnd' apps/web/src --glob '!*.test.*'`
+  - `fixed` apps/web/src/features/exams/hooks/use-attempt-timer.ts: Chuyển tiếp cùng hợp đồng mới.
+  - `not_applicable` apps/web/src/features/exams/hooks/use-practice-clock.ts: Luyện tập không có hạn nộp, giờ đã làm được lưu định kỳ.
+- **Phòng ngừa:**
+  - `test`: Thời gian dừng được báo trong lúc còn đang dừng và khi rời màn. (`apps/web/src/features/exams/hooks/use-exam-clock.test.tsx`)
+- **File liên quan:** `apps/web/src/features/exams/hooks/use-exam-clock.ts`, `apps/web/src/features/exams/hooks/use-attempt-timer.ts`
+- **Thẻ:** `clock`, `deadline`
+
+<a id="2026-12-22-fill-brackets-graded-wrong"></a>
+### 2026-12-22-fill-brackets-graded-wrong — Điền: đáp án có ngoặc bị chấm sai
+
+- **Loại:** Lỗi kỹ thuật · nhóm `other` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `spec-rule-gap`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** study, review
+- **Triệu chứng:**
+  "사과 (과일, 빨간), 배": gõ 사과 bị sai, gõ 빨간 được đúng. Ngoặc toàn góc không được coi là ngoặc; "(주)" không gõ cách nào đúng; "(으)로" không nhận 으로.
+- **Nguyên nhân trực tiếp:**
+  Tách theo dấu phẩy trên chuỗi còn ngoặc nên phần trong ngoặc bị cắt đôi; BRACKETED chỉ có ngoặc nửa góc; bỏ ngoặc xong rỗng thì không còn gì để so.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Chấm sai vì dấu phẩy trong ngoặc cắt đáp án thành các mảnh lạ.
+  2. Cắt nhầm vì bước tách chạy trên chuỗi gốc, bước bỏ ngoặc chạy sau trên từng mảnh.
+  3. Luật so khớp ở §3.5 không nói thứ tự hai bước, không nói về ngoặc tiếng Hàn, nên code và test chỉ phủ ghi chú tiếng Anh cuối từ.
+- **Nguyên nhân gốc:**
+  Luật §3.5 thiếu cho dấu phân cách trong ngoặc, ngoặc toàn góc, đáp án chỉ có ngoặc và phần tuỳ chọn của ngữ pháp tiếng Hàn.
+- **Cách sửa:**
+  Tách bỏ qua phần trong ngoặc, thêm ngoặc toàn góc, đáp án rỗng thì so chữ trong ngoặc, phần Hangul tuỳ chọn nhận cả hai dạng; phần tô lỗi dùng cùng bộ so. Luật ghi ở business-rules §3.5.
+- **Phát hiện thế nào:**
+  Đọc code trong đợt đánh giá 5 game flashcard 2026-12-22, tái hiện bằng test tạm; test chính thức viết trước và đỏ trước khi sửa.
+- **Vì sao lọt qua các kiểm tra:**
+  Không test nào có tình huống này; nhánh chính của game đều xanh.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Mọi lần chấm và tô lỗi của Điền
+  - Đã kiểm: Toàn bộ test cũ của fill-answer giữ nguyên và xanh. (`apps/web/src/features/study/domain/fill-answer.test.ts`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "isFillAnswerCorrect|fillWrongParts|split\(" apps/web/src/features/study apps/web/src/features/review --glob "!*.test.*"`
+  - `fixed` apps/web/src/features/study/domain/fill-answer.ts: Chấm và tô lỗi dùng chung matcherOf.
+- **Phòng ngừa:**
+  - `test`: Bảng ca ngoặc, ngoặc toàn góc, đáp án chỉ có ngoặc, phần tuỳ chọn (`apps/web/src/features/study/domain/fill-answer.test.ts`)
+- **File liên quan:** `apps/web/src/features/study/domain/fill-answer.ts`
+- **Thẻ:** `fill`, `brackets`, `korean`
+
+<a id="2026-12-22-forget-fails-without-progress-row"></a>
+### 2026-12-22-forget-fails-without-progress-row — Điền ở Học mới: "Tôi quên" không lưu khi thẻ thiếu dòng card_progress
+
+- **Loại:** Lỗi kỹ thuật · nhóm `data-integrity` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `partial-rollout`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** srs, study
+- **Triệu chứng:**
+  Thẻ chưa có dòng card_progress trên máy: bấm "Tôi quên" thì hiện lỗi lưu và lượt đó không được ghi.
+- **Nguyên nhân trực tiếp:**
+  forgetCardProgress ném CardProgressMissingError khi không có dòng.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Không lưu vì transaction bị huỷ bởi lỗi thiếu dòng.
+  2. Thiếu dòng là hợp lệ ở Học mới: hàng thẻ mới nhận cả thẻ chưa có tiến độ.
+  3. Luật cho thẻ thiếu dòng (BR-SRS-037) chỉ được áp ở đường lên hộp 1, không rà đường "quên" cùng ghi bảng đó.
+- **Nguyên nhân gốc:**
+  Xử lý thẻ chưa có tiến độ được thêm ở một đường ghi, bỏ sót đường còn lại.
+- **Cách sửa:**
+  Thẻ còn tồn tại thì tạo dòng ở hộp 0 với một lượt; thẻ không tồn tại vẫn báo lỗi.
+- **Phát hiện thế nào:**
+  Đọc code trong đợt đánh giá 5 game flashcard 2026-12-22, tái hiện bằng test tạm; test chính thức viết trước và đỏ trước khi sửa.
+- **Vì sao lọt qua các kiểm tra:**
+  Không test nào có tình huống này; nhánh chính của game đều xanh.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: "Tôi quên" ở Điền của Học mới
+  - Đã kiểm: Test repository với SQLite. (`apps/web/src/features/srs/data/review-repository.test.ts`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "CardProgressMissingError|insertCardProgress" apps/web/src --glob "!*.test.*"`
+  - `not_applicable` apps/web/src/features/study/data/new-learning-progress.ts: Đã tạo dòng khi thiếu.
+  - `not_applicable` apps/web/src/features/srs/data/review-repository.ts: ReviewRepository.answer: hàng ôn chỉ gồm thẻ có dòng card_progress.
+- **Phòng ngừa:**
+  - `test`: Tạo dòng còn thiếu, thẻ không tồn tại vẫn lỗi (`apps/web/src/features/srs/data/review-repository.test.ts`)
+- **File liên quan:** `apps/web/src/features/srs/data/review-repository.ts`
+- **Thẻ:** `card-progress`, `forget`
+
+<a id="2026-12-22-google-sign-in-returns-to-old-domain"></a>
+### 2026-12-22-google-sign-in-returns-to-old-domain — Đăng nhập Google ở project Vercel mới quay về domain cũ study-bloom-mu
+
+- **Loại:** Lỗi kỹ thuật · nhóm `compat` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `partial-rollout`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** auth
+- **Người dùng nói:**
+  > Vì đã deploy sang 1 project vercel mới, nhưng có vẻ chưa chuyển hết, chức năng google authen thì đang trỏ về link cũ
+- **Triệu chứng:**
+  Bấm đăng nhập Google ở https://memox-learning.vercel.app, xong bị đưa về https://study-bloom-mu.vercel.app.
+- **Nguyên nhân trực tiếp:**
+  Domain mới chưa có trong Redirect URLs của Supabase Auth nên Supabase bỏ redirect_to và dùng Site URL, vẫn là domain cũ. App gửi đúng origin đang mở (auth-service.ts).
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Google xong quay về domain cũ vì Supabase dùng Site URL thay cho redirect_to.
+  2. Redirect URLs chỉ có domain cũ vì cấu hình Auth không được đổi khi tạo project Vercel mới.
+  3. Việc chuyển project không có danh sách các nơi giữ domain phải đổi cùng lúc, và không có phép thử sau khi chuyển.
+- **Nguyên nhân gốc:**
+  Quy trình đổi project Vercel không nêu Supabase Auth và các danh sách origin phải đổi cùng lúc, cũng không có bước đo lại.
+- **Cách sửa:**
+  Chủ dự án đổi Site URL và Redirect URLs trong Dashboard ngày 2026-12-22. Đo lại: domain mới (đăng nhập, đặt lại mật khẩu), scheme của app và localhost đều về đúng /auth/callback. Không đổi code.
+- **Phát hiện thế nào:**
+  Gọi /auth/v1/authorize với redirect_to của domain mới, rồi /auth/v1/callback?error=access_denied kèm state: location trả về https://study-bloom-mu.vercel.app/. Cùng phép thử với domain cũ trả về đúng /auth/callback của domain cũ.
+- **Vì sao lọt qua các kiểm tra:**
+  Lần chuyển project ngày 2026-12-21 không chạy lại mục Supabase Auth của vercel-setup.md và không thử đăng nhập trên domain mới.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Domain cũ study-bloom-mu không còn trong Redirect URLs, nên đăng nhập Google ở trang cũ nay về domain mới.
+  - Đã kiểm: Gọi authorize rồi callback với từng địa chỉ; chưa đăng nhập bằng tài khoản Google thật.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `OPTIONS tới từng Edge Function với origin mới; rg -n "vercel\.app" apps packages supabase powersync scripts`
+  - `fixed` secret MEDIA_ALLOWED_ORIGINS: Đã có domain mới; chủ dự án thêm hai origin của app native (https://localhost, capacitor://localhost), đo lại đều được phép.
+  - `not_applicable` secret ADMIN_USERS_ALLOWED_ORIGINS: Đã có domain mới từ trước khi đo.
+  - `follow_up` CORS của bucket R2 nháp và secret INVITE_REDIRECT_URL: Agent không đọc được hai cấu hình này; cần thử tải tệp lên và gửi một thư mời ở domain mới. → docs/runbooks/vercel-setup.md
+- **Phòng ngừa:**
+  - `process`: vercel-setup.md mục 4 ghi việc phải làm lại khi đổi domain, phép thử không cần đăng nhập, và danh sách các chỗ khác giữ origin. (`docs/runbooks/vercel-setup.md`)
+- **File liên quan:** `docs/runbooks/vercel-setup.md`, `docs/runbooks/google-sign-in.md`, `docs/runbooks/supabase-auth-setup.md`
+- **Thẻ:** `google`, `oauth`, `redirect-url`, `vercel`, `supabase-auth`
+
+<a id="2026-12-22-guess-forget-hits-next-card"></a>
+### 2026-12-22-guess-forget-hits-next-card — Đoán: bấm "Tôi quên từ này" lúc đang giữ thẻ đúng thì thẻ kế bị quên
+
+- **Loại:** Lỗi kỹ thuật · nhóm `async-state` · mức `critical` · FIXED
+- **Pattern kỹ thuật:** `transient-state-as-stable`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** review
+- **Triệu chứng:**
+  Ở các chế độ ôn, chọn đúng rồi bấm "Tôi quên từ này" trong lúc màn còn giữ thẻ: thẻ kế chưa được hỏi bị đưa về hộp 0, tăng lượt, xoá tiến độ game.
+- **Nguyên nhân trực tiếp:**
+  forget() lấy thẻ từ roundRef.current, đã sang thẻ kế ngay khi chọn đúng, còn useBusyHold vẫn vẽ thẻ cũ.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Thẻ kế bị quên vì hành động đọc thẻ đang hỏi của vòng chứ không đọc thẻ đang hiện.
+  2. Hai thứ khác nhau vì câu đúng được ghi ngay còn màn giữ thẻ tới khi đọc xong.
+  3. Hợp đồng của forget không nhận thẻ nào nên nơi gọi không có cách nói thẻ đang hiện, và không test nào bấm nút trong lúc giữ.
+- **Nguyên nhân gốc:**
+  Hành động trên màn có giữ trạng thái cũ được gọi mà không mang danh tính của câu đang hiện.
+- **Cách sửa:**
+  forget nhận {cardId, serial} của câu đang hiện, cả khi qua hộp thoại lần đầu; câu đã trả lời thì chỉ ghi "quên" cho đúng thẻ, bỏ lượt đọc và nhả màn ngay.
+- **Phát hiện thế nào:**
+  Đọc code trong đợt đánh giá 5 game flashcard 2026-12-22, tái hiện bằng test tạm; test chính thức viết trước và đỏ trước khi sửa.
+- **Vì sao lọt qua các kiểm tra:**
+  Không test nào có tình huống này; nhánh chính của game đều xanh.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Nút quên ở Đoán, Nhớ lại, Điền của mọi chế độ ôn
+  - Đã kiểm: Unit và integration của review, study. (`apps/web/src/features/review/screens/review-flow.integration.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "onBusyChange|onForget" apps/web/src/features --glob "!*.test.*"`
+  - `not_applicable` apps/web/src/features/study/ui/fill-game.tsx: Khi gõ đúng, Trợ giúp và Kiểm tra bị khoá, ô gõ chỉ đọc, nút quên không hiện.
+  - `not_applicable` apps/web/src/features/study/ui/match-game.tsx: Bàn khoá trong lúc giữ; không có nút quên.
+  - `not_applicable` apps/web/src/features/study/screens/learn-screen.tsx: Đoán ở Học mới không có nút quên; Điền chỉ hiện nút khi chưa trả lời xong.
+- **Phòng ngừa:**
+  - `test`: Quên trong lúc giữ chỉ đổi thẻ đang hiện, kể cả qua hộp thoại (`apps/web/src/features/review/screens/review-flow.integration.test.tsx`)
+  - `test`: Câu đang hỏi và hàng làm lại không đổi (`apps/web/src/features/review/screens/use-review-session.test.tsx`)
+- **File liên quan:** `apps/web/src/features/review/screens/use-review-session.ts`, `apps/web/src/features/review/screens/review-screen.tsx`, `apps/web/src/features/review/screens/review-content.tsx`, `apps/web/src/features/study/screens/session-games.ts`
+- **Thẻ:** `guess`, `forget`, `srs`, `hold`
+
+<a id="2026-12-22-guess-options-of-another-card"></a>
+### 2026-12-22-guess-options-of-another-card — Đoán: mở lại phiên thì lựa chọn của câu cũ hiện cho câu mới, không có đáp án đúng
+
+- **Loại:** Lỗi kỹ thuật · nhóm `async-state` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `implicit-state-clobbered`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** study, review
+- **Triệu chứng:**
+  Lấy lại phiên từ tab khác giữa game Đoán: câu mới dùng lựa chọn của câu trước, chọn gì cũng sai. Sửa nghĩa thẻ trong lúc Đoán thì lựa chọn vẫn hiện chữ cũ.
+- **Nguyên nhân trực tiếp:**
+  useGuessOptions nhớ lựa chọn theo khoá "guess:<serial>"; serial không đổi khi mở lại phiên, và chữ được chép vào bộ nhớ lúc rút.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Thiếu đáp án đúng vì bộ nhớ trả lựa chọn của thẻ khác.
+  2. Trả nhầm vì khoá chỉ là số thứ tự câu, không có thẻ.
+  3. Khoá do nơi gọi đặt và hook tin khoá đó là duy nhất, trong khi luồng mở lại phiên thêm sau không tạo số mới và không có test nối hai thứ.
+- **Nguyên nhân gốc:**
+  Bộ nhớ đệm có khoá không chứa mọi đầu vào quyết định nội dung.
+- **Cách sửa:**
+  Khoá gồm cả id thẻ; mỗi lần đọc thì chữ lấy lại từ thẻ hiện tại (refreshGuessOptions).
+- **Phát hiện thế nào:**
+  Đọc code trong đợt đánh giá 5 game flashcard 2026-12-22, tái hiện bằng test tạm; test chính thức viết trước và đỏ trước khi sửa.
+- **Vì sao lọt qua các kiểm tra:**
+  Không test nào có tình huống này; nhánh chính của game đều xanh.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Đoán ở Học mới và các chế độ ôn
+  - Đã kiểm: Test 20 thẻ cùng một khoá; test sửa chữ. (`apps/web/src/features/study/screens/session-games.test.ts`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "useRef(<[^>]*>+)?\(new Map" apps/web/src --glob "!*.test.*"`
+  - `not_applicable` apps/web/src/features/media/screens/media-screen.tsx: Đệm URL theo id tệp, có hạn dùng.
+  - `not_applicable` apps/web/src/features/exams/hooks/use-exam-attempt.ts: Đếm giờ theo id câu.
+  - `not_applicable` apps/web/src/features/preferences/hooks/use-preferences.ts: Số thứ tự ghi theo khoá cài đặt.
+- **Phòng ngừa:**
+  - `test`: Đáp án của thẻ đang hỏi luôn có mặt dù số câu trùng; chữ đã sửa hiện ngay (`apps/web/src/features/study/screens/session-games.test.ts`)
+  - `test`: Lựa chọn trùng nghĩa với đáp án sau khi sửa bị bỏ (`apps/web/src/features/study/domain/guess-options.test.ts`)
+- **File liên quan:** `apps/web/src/features/study/screens/session-games.ts`, `apps/web/src/features/study/domain/guess-options.ts`
+- **Thẻ:** `guess`, `cache`, `multitab`
+
+<a id="2026-12-22-invite-link-refused-by-callback"></a>
+### 2026-12-22-invite-link-refused-by-callback — Người được mời bấm link trong thư thì bị đưa về trang đăng nhập với báo lỗi link không hợp lệ
+
+- **Loại:** Lỗi kỹ thuật · nhóm `compat` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `contract-mismatch`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** auth
+- **Triệu chứng:**
+  Link mời (admin-users, class-invite) về /auth/callback rồi sang /login?error=callback; người được mời chưa có mật khẩu nên không vào được app.
+- **Nguyên nhân trực tiếp:**
+  Supabase trả phiên của lời mời trong fragment (`#access_token=…&type=invite`). Client đặt flowType pkce và detectSessionInUrl false, nên không phần nào đọc fragment.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Màn callback báo lỗi vì search không có `code`.
+  2. Lời mời không có `code` vì inviteUserByEmail dùng luồng implicit, không phải PKCE.
+  3. Tính năng mời được dựng và test ở phía server, không ai đi hết luồng từ link tới lúc vào app.
+- **Nguyên nhân gốc:**
+  Tiêu chí xong của tính năng mời dừng ở lúc gửi thư; không có test nào nối dạng link Supabase trả về với màn callback của app.
+- **Cách sửa:**
+  parseInviteTokens đọc fragment chỉ khi type=invite; AuthService.acceptInvite mở phiên khi máy chưa đăng nhập (link lạ không thay được tài khoản đang mở); màn callback đưa tới /reset-password để đặt mật khẩu.
+- **Phát hiện thế nào:**
+  Đọc use-auth-callback.ts khi kiểm INVITE_REDIRECT_URL: màn callback chỉ nhận `code`, trong khi tài liệu của auth-js ghi inviteUserByEmail không hỗ trợ PKCE.
+- **Vì sao lọt qua các kiểm tra:**
+  Test của function giả Auth API, test của màn callback chỉ có trường hợp `code`.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Đăng nhập Google, xác nhận đăng ký và quên mật khẩu vẫn đi đường `code` như cũ.
+  - Đã kiểm: Unit test; trình duyệt trên bản build với phiên thật của tài khoản test (mời, type khác, link hết hạn, đang đăng nhập). Chưa gửi thư mời thật.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "detectSessionInUrl|exchangeCode|inviteUserByEmail|generateLink|signInWithOtp" apps/web/src supabase/functions`
+  - `fixed` supabase/functions/admin-users/index.ts, supabase/functions/class-invite/index.ts: Hai nơi duy nhất gọi inviteUserByEmail; cùng dùng INVITE_REDIRECT_URL nên cùng được sửa.
+  - `not_applicable` đăng ký, quên mật khẩu, Google: Gọi từ client PKCE nên link về có `code`.
+- **Phòng ngừa:**
+  - `test`: Test nhận phiên lời mời, từ chối khi đang đăng nhập, từ chối fragment loại khác. (`apps/web/src/features/auth/hooks/use-auth-callback.test.tsx`)
+- **File liên quan:** `apps/web/src/features/auth/hooks/use-auth-callback.ts`, `apps/web/src/features/auth/data/auth-service.ts`, `apps/web/src/features/auth/domain/auth-search.ts`
+- **Thẻ:** `invite`, `supabase-auth`, `pkce`, `callback`
+
+<a id="2026-12-22-learn-last-question-still-takes-answers"></a>
+### 2026-12-22-learn-last-question-still-takes-answers — Học mới: câu cuối hiện lại, bấm thêm thì báo lỗi lưu giả
+
+- **Loại:** Lỗi kỹ thuật · nhóm `async-state` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `transient-state-as-stable`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** study
+- **Triệu chứng:**
+  Trong 0,6 giây sau câu cuối, câu đó hiện lại từ đầu và vẫn bấm được; bấm thì hiện "Chưa lưu được tiến độ" dù dữ liệu đã lưu đúng.
+- **Nguyên nhân trực tiếp:**
+  apply() tăng serial cả ở câu kết thúc nên game dựng lại, và không hành động nào kiểm finishing; lần lưu thứ hai gặp phiên đã đóng.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Báo lỗi vì có lần lưu sau khi phiên đã đóng.
+  2. Có lần lưu đó vì màn còn nhận thao tác trong khoảng chờ.
+  3. Khoảng chờ được thêm cho thanh 100% mà luật "không nhận thao tác" không có test.
+- **Nguyên nhân gốc:**
+  Trạng thái chờ kết thúc bị coi như đang chơi; phần "không nhận thao tác" của §2.5 không có test giữ.
+- **Cách sửa:**
+  Sau câu cuối mọi hành động bị bỏ qua và serial không đổi nên câu cuối đứng yên; mở phiên mới thì đặt lại.
+- **Phát hiện thế nào:**
+  Đọc code trong đợt đánh giá 5 game flashcard 2026-12-22, tái hiện bằng test tạm; test chính thức viết trước và đỏ trước khi sửa.
+- **Vì sao lọt qua các kiểm tra:**
+  Không test nào có tình huống này; nhánh chính của game đều xanh.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Kết thúc phiên Học mới ở mọi game
+  - Đã kiểm: Unit của useLearnSession; integration của learn-screen. (`apps/web/src/features/study/screens/use-learn-session.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "_HOLD_MS|finishing|finish\(" apps/web/src/features --glob "!*.test.*"`
+  - `not_applicable` apps/web/src/features/review/screens/use-review-session.ts: Hết vòng thì current là null nên không còn câu để trả lời; Ghép đôi khoá bàn.
+- **Phòng ngừa:**
+  - `test`: Thao tác sau câu cuối không đổi gì và không báo lỗi lưu (`apps/web/src/features/study/screens/use-learn-session.test.tsx`)
+- **File liên quan:** `apps/web/src/features/study/screens/use-learn-session.ts`
+- **Thẻ:** `finish`, `save-failed`
+
+<a id="2026-12-22-long-writing-shows-network-error"></a>
+### 2026-12-22-long-writing-shows-network-error — Bài viết quá dài lại báo lỗi mạng
+
+- **Loại:** Lỗi kỹ thuật · nhóm `other` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `contract-mismatch`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** exams
+- **Triệu chứng:**
+  Bài dài hơn mức server nhận thì màn Viết báo như mất mạng, người học thử lại mãi không được.
+- **Nguyên nhân trực tiếp:**
+  Mọi lỗi khi lưu đều hiện một câu về kết nối; giới hạn dài không được kiểm trước ở màn.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Báo sai vì hook gộp mọi lỗi thành một.
+  2. Hook không biết giới hạn vì con số chỉ nằm ở tầng data và SQL.
+  3. Giới hạn của server không được đưa vào hợp đồng giữa tầng data và màn khi dựng phần Viết.
+- **Nguyên nhân gốc:**
+  Giới hạn độ dài là hợp đồng hai phía nhưng màn không biết tới nó.
+- **Cách sửa:**
+  WRITING_MAX_BODY_CHARS ở domain, đếm như server (NFC, xuống dòng); màn báo vượt bao nhiêu ký tự và không gửi.
+- **Phát hiện thế nào:**
+  Đọc code trong đợt rà lỗi khu luyện thi 2026-12-22, viết test tái hiện (đỏ) trước khi sửa.
+- **Vì sao lọt qua các kiểm tra:**
+  Test chỉ có bài ngắn và lỗi mạng.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Màn Viết; chuẩn hoá NFC trước khi gửi.
+  - Đã kiểm: Test data, hook và view. (`apps/web/src/features/exams/ui/exam-writing-view.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'maxLength|MAX_BODY|MAX_LENGTH' apps/web/src/features/exams --glob '!*.test.*'`
+  - `not_applicable` apps/web/src/features/exams/ui/exam-arena-view.tsx: Ô nhập chặn bằng maxLength.
+  - `not_applicable` apps/web/src/features/exams/ui/exam-note-dialog.tsx: Ô nhập chặn bằng maxLength và hiện số ký tự.
+  - `not_applicable` apps/web/src/features/exams/ui/exam-report-dialog.tsx: Ô nhập chặn bằng maxLength.
+- **Phòng ngừa:**
+  - `test`: Bài quá dài hiện đúng lý do và không gọi lưu. (`apps/web/src/features/exams/ui/exam-writing-view.test.tsx`)
+  - `convention`: Luật TPK-CLI-64. (`docs/product/features/topik-exam-client.md`)
+- **File liên quan:** `apps/web/src/features/exams/hooks/use-exam-writing.ts`, `apps/web/src/features/exams/ui/exam-writing-view.tsx`, `apps/web/src/features/exams/data/exam-writing.ts`
+- **Thẻ:** `error-message`, `limit`
+
+<a id="2026-12-22-new-settings-reopen-old-attempt"></a>
+### 2026-12-22-new-settings-reopen-old-attempt — Chọn cài đặt mới nhưng app lặng lẽ mở lại lượt cũ
+
+- **Loại:** Lỗi nghiệp vụ · nhóm `rule-violation` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** exams
+- **Luật liên quan:** TPK-CLI-11 (docs/product/features/topik-exam-client.md)
+- **Triệu chứng:**
+  Đổi cài đặt rồi bấm Bắt đầu, app vào lượt đang làm dở với cài đặt cũ mà không nói gì.
+- **Nguyên nhân trực tiếp:**
+  startAttempt trả lượt đang mở cùng phạm vi và màn bắt đầu đi thẳng vào đó.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vào lượt cũ vì kho trả lượt đang mở.
+  2. Màn không biết vì kết quả không nói lượt mới hay cũ.
+  3. TPK-CLI-11 yêu cầu hỏi, nhưng khi thay hộp Bắt đầu bằng bảng cài đặt, luật không được đưa vào test.
+- **Nguyên nhân gốc:**
+  Luật TPK-CLI-11 không có test giữ, nên mất khi đổi màn bắt đầu.
+- **Cách sửa:**
+  startAttempt trả thêm resumed; màn hỏi làm tiếp hay làm lại. Bài giao chỉ làm tiếp.
+- **Phát hiện thế nào:**
+  Đọc code trong đợt rà lỗi khu luyện thi 2026-12-22, viết test tái hiện (đỏ) trước khi sửa.
+- **Vì sao lọt qua các kiểm tra:**
+  Test màn đề chỉ có trường hợp chưa có lượt đang làm.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Mọi lượt bắt đầu từ trang đề; làm lại xoá lượt đang làm sau khi người học chọn.
+  - Đã kiểm: Test màn đề và hộp hỏi. (`apps/web/src/features/exams/screens/exam-detail-screen.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n '\.startAttempt\(' apps/web/src --glob '!*.test.*'`
+  - `fixed` apps/web/src/features/exams/screens/use-exam-start.ts: Nơi duy nhất bắt đầu lượt của người học.
+  - `not_applicable` apps/web/src/features/exams/data/exam-backend.ts: Chỉ chuyển tiếp lời gọi xuống kho hoặc RPC.
+- **Phòng ngừa:**
+  - `test`: Có lượt đang làm thì hỏi; làm tiếp giữ lượt, làm lại tạo lượt mới. (`apps/web/src/features/exams/screens/exam-detail-screen.test.tsx`)
+- **File liên quan:** `apps/web/src/features/exams/screens/use-exam-start.ts`, `apps/web/src/features/exams/data/exam-local-store.ts`, `apps/web/src/features/exams/ui/exam-running-dialog.tsx`
+- **Thẻ:** `settings`, `resume`
+
+<a id="2026-12-22-new-skill-not-in-allowed-list"></a>
+### 2026-12-22-new-skill-not-in-allowed-list — pnpm lint trên main đỏ V5 vì skill ebook-production chưa có trong danh sách cho phép
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Gate (typecheck, lint, build, CI)
+- **Khu vực:** ci, tooling
+- **Triệu chứng:**
+  Bước lint của pnpm gate đỏ trên main với "[V5] Not an allowed skill" cho .claude/skills/ebook-production và .agents/skills/ebook-production.
+- **Nguyên nhân trực tiếp:**
+  PR
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Lint đỏ vì check-ui.mjs so thư mục skill với ALLOWED_SKILLS và không thấy ebook-production.
+  2. Tên bị thiếu vì PR
+  3. Thiếu mà vẫn vào main vì bảng bước kiểm theo loại diff không kéo lint cho file trong .claude/ và .agents/, và CI trên PR chỉ chạy tay.
+- **Nguyên nhân gốc:**
+  Luật V5 kiểm thư mục skill trong pnpm lint, nhưng loại diff .claude/ được miễn gate, nên người thêm skill không gặp luật này trước merge.
+- **Cách sửa:**
+  Chủ dự án đồng ý ngày 2026-12-22; thêm ebook-production vào cả hai danh sách của ALLOWED_SKILLS.
+- **Phát hiện thế nào:**
+  pnpm gate trên nhánh của PR
+- **Vì sao lọt qua các kiểm tra:**
+  Lỗi chỉ lộ khi một nhánh khác merge main rồi chạy pnpm gate.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `none` — Không ảnh hưởng nơi nào khác (đã kiểm phạm vi sửa)
+  - Ảnh hưởng: Chỉ danh sách tên skill mà luật V5 của check-ui.mjs đọc
+  - Đã kiểm: pnpm lint thoát 0.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `node scripts/check-ui.mjs (V5 quét mọi thư mục của .claude/skills và .agents/skills)`
+  - Kết luận: Sau khi sửa không còn thư mục skill nào ngoài danh sách.
+- **Phòng ngừa:**
+  - `process`: Thêm hoặc đổi tên thư mục skill thì chạy node scripts/check-ui.mjs trước merge và hỏi chủ dự án để thêm tên vào ALLOWED_SKILLS. (`scripts/check-ui.mjs`)
+- **File liên quan:** `scripts/check-ui.mjs`
+- **Tham chiếu:** PR #6; PR #7
+- **Thẻ:** `skill`, `lint`, `gate`
+
+<a id="2026-12-22-nightly-red-timing-art-gen-tap-size"></a>
+### 2026-12-22-nightly-red-timing-art-gen-tap-size — Lượt đêm 2026-12-22 đỏ ở test đo thời gian, ebook-art-gen và 59 dòng đo giao diện
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · OPEN
+- **Pattern kỹ thuật:** `environment-assumption`
+- **Phát hiện bởi:** Gate (typecheck, lint, build, CI)
+- **Khu vực:** ci, ebooks, shared-ui
+- **Triệu chứng:**
+  nightly.yml trên main 6d30a74 đỏ ở cả hai bước. Gate: study-guide-schema-and-inline.test.tsx đo 118,6 ms so với ngưỡng 100 ms; unittest của tools/ebook-art-gen không nạp được vì runner thiếu Pillow (`No module named 'PIL'`). verify:site: 139/198 dòng sạch, phần lớn dòng đỏ là ô tìm kiếm cao 36 đến 37 px ở khổ 360 (ngưỡng 44 px).
+- **Phát hiện thế nào:**
+  Đọc log job 157266840587 qua gh api. Mới rõ nguyên nhân của nhóm ebook-art-gen; hai nhóm còn lại chưa điều tra, chưa tái hiện ở local.
+- **Phòng ngừa:**
+  - `process`: Điều tra riêng từng nhóm; không nới ngưỡng hay tắt test để lượt đêm xanh.
+- **File liên quan:** `packages/ebook-templates/tests/study-guide-schema-and-inline.test.tsx`
+- **Thẻ:** `nightly`, `tap-target`, `flaky`
+
+<a id="2026-12-22-pointer-test-relied-on-chromium-bug"></a>
+### 2026-12-22-pointer-test-relied-on-chromium-bug — Test pointerMatches đỏ vì Chromium mới không còn làm mất pointer coarse sau khi chụp fullPage
+
+- **Loại:** Lỗi kỹ thuật · nhóm `compat` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `environment-assumption`
+- **Phát hiện bởi:** Gate (typecheck, lint, build, CI)
+- **Khu vực:** scripts
+- **Triệu chứng:**
+  pnpm gate đỏ ở scripts/browser-check.test.mjs, test pointerMatches: mong false nhưng nhận true. Đỏ cả trên main.
+- **Nguyên nhân trực tiếp:**
+  Test tạo trạng thái "trang điện thoại mất pointer coarse" bằng cách chụp fullPage, dựa vào một lỗi của Chromium; Chromium 159 không còn lỗi đó nên trạng thái không xảy ra.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Test nhận true vì sau khi chụp fullPage trang vẫn giữ pointer coarse.
+  2. Test dùng lỗi của trình duyệt làm cách dựng tình huống, thay vì tự đặt trạng thái cần kiểm.
+  3. Khi viết test, lỗi trình duyệt và hàm phát hiện được kiểm chung một bước, nên nâng trình duyệt làm đỏ test của hàm dù hàm không sai.
+- **Nguyên nhân gốc:**
+  Test của công cụ phụ thuộc vào lỗi của một phiên bản trình duyệt thay vì tự dựng trạng thái đầu vào.
+- **Cách sửa:**
+  Test tắt cảm ứng qua CDP Emulation.setTouchEmulationEnabled rồi kiểm pointerMatches; tải lại trang vẫn khôi phục. pointerMatches giữ nguyên vì phiên bản Chromium khác có thể còn lỗi.
+- **Phát hiện thế nào:**
+  pnpm gate trước khi merge PR #4; chạy riêng file test trên origin/main cũng đỏ. Đo bằng Playwright 1.63.0, Chromium 159.0.8154.112: matchMedia('(pointer: coarse)') vẫn true ngay sau và 500 ms sau page.screenshot({ fullPage: true }).
+- **Kiểm tra suy giảm (デグレ):** rủi ro `none` — Không ảnh hưởng nơi nào khác (đã kiểm phạm vi sửa)
+  - Ảnh hưởng: Chỉ file test và chú thích của pointerMatches, không đổi code chạy.
+  - Đã kiểm: Chạy lại scripts/browser-check.test.mjs và pnpm gate.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "fullPage" scripts --glob '*.test.mjs'`
+  - Kết luận: Sau khi sửa, không còn test nào trong scripts/ dùng ảnh fullPage để dựng trạng thái.
+- **Phòng ngừa:**
+  - `test`: Test tự đặt trạng thái mất cảm ứng qua CDP nên không phụ thuộc phiên bản Chromium. (`scripts/browser-check.test.mjs`)
+- **File liên quan:** `scripts/browser-check.test.mjs`, `scripts/browser-check.mjs`
+- **Thẻ:** `playwright`, `chromium`, `pointer-coarse`, `gate`
+
+<a id="2026-12-22-recall-timer-background-and-extra-second"></a>
+### 2026-12-22-recall-timer-background-and-extra-second — Nhớ lại: đồng hồ chạy khi app bị ẩn, có lúc hiện 11 giây
+
+- **Loại:** Lỗi kỹ thuật · nhóm `async-state` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `spec-rule-gap`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** study, review
+- **Triệu chứng:**
+  Rời app giữa câu rồi quay lại thì đã hết giờ và thẻ bị tính quên. Vừa mở câu có lúc hiện "Còn 11 giây".
+- **Nguyên nhân trực tiếp:**
+  Đồng hồ chỉ dừng theo prop paused; giờ hiện tại (now) lấy lúc dựng game còn hạn chót lấy lúc đồng hồ chạy nên hiệu lớn hơn giới hạn.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Thẻ bị tính quên vì setTimeout vẫn chạy khi app bị ẩn.
+  2. Không dừng vì paused chỉ gồm các hộp thoại trong màn.
+  3. Luật §3.4 liệt kê các lúc dừng nhưng không nói tới app bị ẩn, nên không ai xét.
+- **Nguyên nhân gốc:**
+  Luật §3.4 thiếu trường hợp app bị ẩn.
+- **Cách sửa:**
+  Dừng theo usePageVisible và chạy tiếp từ giây đang dừng; đặt now cùng lúc với hạn chót. Luật ghi ở §3.4.
+- **Phát hiện thế nào:**
+  Đọc code trong đợt đánh giá 5 game flashcard 2026-12-22, tái hiện bằng test tạm; test chính thức viết trước và đỏ trước khi sửa.
+- **Vì sao lọt qua các kiểm tra:**
+  Không test nào có tình huống này; nhánh chính của game đều xanh.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Đồng hồ của Nhớ lại ở mọi chế độ
+  - Đã kiểm: Test ẩn 60 giây; test chạy muộn. (`apps/web/src/features/study/ui/session-view.integration.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "setInterval\(" apps/web/src --glob "!*.test.*"`
+  - `not_applicable` apps/web/src/shared/hooks/use-countdown.ts: Đặt now cùng lúc với hạn chót.
+  - `not_applicable` apps/web/src/features/exams/hooks/use-practice-clock.ts: Đã dừng khi trang bị ẩn.
+  - `not_applicable` apps/web/src/features/exams/screens/exam-arena-screen.tsx: Giờ sự kiện thật, không được dừng.
+- **Phòng ngừa:**
+  - `test`: Ẩn app thì đồng hồ đứng; không bao giờ hiện quá giới hạn (`apps/web/src/features/study/ui/session-view.integration.test.tsx`)
+- **File liên quan:** `apps/web/src/features/study/ui/recall-game.tsx`, `apps/web/src/shared/hooks/use-page-visible.ts`
+- **Thẻ:** `recall`, `timer`, `visibility`
+
+<a id="2026-12-22-second-device-overwrites-exam-attempt"></a>
+### 2026-12-22-second-device-overwrites-exam-attempt — Thiết bị thứ hai ghi đè bài thi đã nộp
+
+- **Loại:** Lỗi kỹ thuật · nhóm `data-integrity` · mức `critical` · FIXED
+- **Pattern kỹ thuật:** `spec-rule-gap`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** exams
+- **Triệu chứng:**
+  Cùng một lượt mở trên hai máy: máy để quên tự đóng lượt khi hết giờ và đẩy bản expired lên trước, bài nộp đúng hạn của máy kia bị bỏ; hai máy cũng sửa đè đáp án của nhau.
+- **Nguyên nhân trực tiếp:**
+  fc_exams_save_attempt coi mọi lượt đã đóng là cuối cùng, bất kể đóng do hết giờ hay do nộp; không có nơi nào ghi thiết bị nào đang làm bài.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Bài nộp bị bỏ vì server đã có bản expired do máy kia gửi trước.
+  2. Hai máy làm cùng lúc được vì server không biết thiết bị nào đang làm.
+  3. Đặc tả offline chỉ ghi "bản tải lên sau thắng theo từng câu", không nói gì về hai máy cùng làm một bài có giờ.
+- **Nguyên nhân gốc:**
+  Đặc tả đồng bộ thiếu luật cho hai thiết bị cùng làm bài, nên cả server lẫn app không có bước chặn.
+- **Cách sửa:**
+  Bảng exam_device_leases và hai RPC claim/release; màn làm bài giữ chỗ, gia hạn, khoá nhập và báo khi máy khác đang làm (TPK-CLI-60). save_attempt: bài nộp đúng hạn thay bản expired, bài submitted là cuối cùng.
+- **Phát hiện thế nào:**
+  Đọc code trong đợt rà lỗi khu luyện thi 2026-12-22, viết test tái hiện (đỏ) trước khi sửa. Test SQL đỏ vì chưa có hàm giữ chỗ và vì save_attempt giữ bản expired.
+- **Vì sao lọt qua các kiểm tra:**
+  Test SQL cũ chỉ dựng một máy; test màn làm bài không có thiết bị thứ hai.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `high` — Đổi hành vi cốt lõi: bắt buộc có test/ảnh và chủ dự án biết
+  - Ảnh hưởng: Mọi lượt làm bài của người học (cả Luyện tập). Lỗi khi hỏi server thì vẫn cho làm, nên mất mạng không bị chặn.
+  - Đã kiểm: test:db; test hook và màn làm bài. Chưa kiểm trên hai máy thật. (`supabase/tests/sql/exam-device-leases.test.sql`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'exam_attempts' supabase/schemas/public/functions/exams -l`
+  - `fixed` supabase/schemas/public/functions/exams/fc_exams_save_attempt.sql: Đường duy nhất app người học đẩy lượt lên.
+  - `not_applicable` supabase/schemas/public/functions/exams/fc_exams_submit_attempt.sql: Chỉ lượt thử của admin và giáo viên dùng; chấm ở server trong một transaction.
+- **Phòng ngừa:**
+  - `test`: Hai thiết bị giành chỗ, hết hạn, trả chỗ; bài nộp đúng hạn thay bản expired; bài đã nộp không bị ghi đè. (`supabase/tests/sql/exam-device-leases.test.sql`)
+  - `convention`: Luật TPK-CLI-60 ghi rõ một tài khoản một thiết bị và giới hạn khi mất mạng. (`docs/product/features/topik-exam-client.md`)
+- **File liên quan:** `supabase/schemas/public/functions/exams/fc_exams_save_attempt.sql`, `apps/web/src/features/exams/hooks/use-exam-device.ts`, `apps/web/src/features/exams/screens/exam-attempt-screen.tsx`
+- **Thẻ:** `device`, `offline`, `lease`
+
+<a id="2026-12-22-shared-recording-plays-previous-segment"></a>
+### 2026-12-22-shared-recording-plays-previous-segment — Nghe sai đoạn khi hai câu dùng chung một tệp âm thanh
+
+- **Loại:** Lỗi kỹ thuật · nhóm `async-state` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `partial-rollout`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** exams
+- **Triệu chứng:**
+  Ở màn xem lại, sang câu kế dùng chung tệp nghe thì trình phát vẫn đứng ở đoạn của câu trước.
+- **Nguyên nhân trực tiếp:**
+  ExamAudio chỉ áp startSeconds khi nạp tệp; key là mediaId nên hai câu cùng tệp dùng lại một trình phát.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Sai đoạn vì startSeconds mới không được áp.
+  2. Không được áp vì trình phát không được tạo lại khi chỉ đổi đoạn.
+  3. Màn luyện nghe đã đưa đoạn vào key, các màn khác chép lại trình phát mà không có luật hay máy kiểm nào bắt theo.
+- **Nguyên nhân gốc:**
+  Ràng buộc "key phải gồm vị trí bắt đầu" chỉ nằm ở một nơi dùng, không có guard cho mọi nơi dùng ExamAudio.
+- **Cách sửa:**
+  Key gồm mediaId và startSeconds ở xem lại, luyện tập, sprint, luyện câu sai, xếp trình độ. Bài thi giữ một trình phát cho cả tệp vì phát liền (TPK-CLI-59).
+- **Phát hiện thế nào:**
+  Đọc code trong đợt rà lỗi khu luyện thi 2026-12-22, viết test tái hiện (đỏ) trước khi sửa. Quét chỗ tương tự thấy ba màn khác cùng lỗi, guard đỏ trước khi sửa.
+- **Vì sao lọt qua các kiểm tra:**
+  Dữ liệu mẫu của test cho mỗi nhóm một tệp riêng.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Đổi câu cùng tệp khác đoạn thì trình phát được tạo lại, mất vòng lặp A–B đang đặt.
+  - Đã kiểm: Unit của các màn; guard quét mọi ExamAudio. (`apps/web/src/features/exams/ui/exam-audio-key.contract.test.ts`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n -A2 '<ExamAudio' apps/web/src --glob '!*.test.*'`
+  - `fixed` apps/web/src/features/exams/ui/exam-review-view.tsx: Chỗ phát hiện đầu tiên.
+  - `fixed` apps/web/src/features/exams/ui/exam-sprint-view.tsx: Cùng lỗi, thấy khi quét.
+  - `fixed` apps/web/src/features/exams/ui/exam-drill-view.tsx: Cùng lỗi, thấy khi quét.
+  - `fixed` apps/web/src/features/exams/ui/exam-placement-view.tsx: Cùng lỗi, thấy khi quét.
+  - `not_applicable` apps/web/src/features/exams/ui/exam-listening-view.tsx: Đã có vị trí bắt đầu trong key.
+- **Phòng ngừa:**
+  - `guard`: Đỏ khi một ExamAudio có key không gồm startSeconds. (`apps/web/src/features/exams/ui/exam-audio-key.contract.test.ts`)
+- **File liên quan:** `apps/web/src/features/exams/ui/exam-review-view.tsx`, `apps/web/src/features/exams/ui/exam-sprint-view.tsx`, `apps/web/src/features/exams/ui/exam-drill-view.tsx`, `apps/web/src/features/exams/ui/exam-placement-view.tsx`, `apps/web/src/features/exams/ui/exam-attempt-view.tsx`
+- **Thẻ:** `audio`, `react-key`
+
+<a id="2026-12-22-wongoji-count-and-quotes-off"></a>
+### 2026-12-22-wongoji-count-and-quotes-off — Số chữ 원고지 không khớp tờ giấy, dấu nháy sai chỗ ở mép dòng
+
+- **Loại:** Lỗi kỹ thuật · nhóm `data-integrity` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `spec-rule-gap`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** exams
+- **Triệu chứng:**
+  Bộ đếm và số ở lề tờ giấy khác nhau; dấu nháy đứng sai đầu hoặc cuối dòng.
+- **Nguyên nhân trực tiếp:**
+  Bộ đếm đếm ký tự của chuỗi còn lưới đếm ô; phần xếp ô coi dấu nháy mở và đóng như nhau.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Hai con số khác nhau vì tính từ hai nguồn.
+  2. Mỗi nơi tự tính vì luật đếm 원고지 không được viết ra.
+  3. Phần Viết được dựng mà đặc tả không có mục nào về 원고지.
+- **Nguyên nhân gốc:**
+  Không có luật 원고지 trong đặc tả nên từng hàm tự chọn cách đếm.
+- **Cách sửa:**
+  Một hàm layoutWongoji cho cả lưới, số ở lề và bộ đếm: số ô đã dùng; dấu câu vào chung ô cuối dòng, nháy mở chuyển xuống dòng sau. Server giữ con số app gửi khi hợp lý.
+- **Phát hiện thế nào:**
+  Đọc code trong đợt rà lỗi khu luyện thi 2026-12-22, viết test tái hiện (đỏ) trước khi sửa. Đối chiếu với hướng dẫn viết 원고지 của TOPIK (nguồn thứ cấp).
+- **Vì sao lọt qua các kiểm tra:**
+  Test cũ chỉ kiểm chuỗi ngắn, không có dấu ở ô thứ 20 và không so bộ đếm với lưới.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Số chữ của bài cũ giữ cách đếm cũ; mức đủ chữ của bài mới tính theo ô nên khác trước.
+  - Đã kiểm: Test wongoji, màn Viết và SQL. (`apps/web/src/features/exams/domain/wongoji.test.ts`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -l 'wongoji|charCount|char_count' apps/web/src --glob '!*.test.*'`
+  - `fixed` apps/web/src/features/exams/domain/writing-rubric.ts: Đếm theo cùng hàm.
+  - `not_applicable` apps/web/src/features/stories/data/sql/select-story-terms.sql: Độ dài thuật ngữ của truyện, không liên quan 원고지.
+- **Phòng ngừa:**
+  - `test`: Dấu ở ô cuối dòng, nháy mở và đóng, bộ đếm bằng số ở lề cuối. (`apps/web/src/features/exams/domain/wongoji.test.ts`)
+  - `convention`: Luật TPK-CLI-62. (`docs/product/features/topik-exam-client.md`)
+- **File liên quan:** `apps/web/src/features/exams/domain/wongoji.ts`, `apps/web/src/features/exams/ui/exam-wongoji-grid.tsx`, `supabase/schemas/public/functions/exams/fc_exams_save_writing_submission.sql`
+- **Thẻ:** `wongoji`, `writing`
+
+<a id="2026-12-22-writing-draft-lost-on-leave"></a>
+### 2026-12-22-writing-draft-lost-on-leave — Mất bài viết TOPIK đang gõ khi bấm Back hoặc tải lại
+
+- **Loại:** Lỗi kỹ thuật · nhóm `data-integrity` · mức `critical` · FIXED
+- **Pattern kỹ thuật:** `spec-rule-gap`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** exams
+- **Triệu chứng:**
+  Đang viết ở màn Viết, bấm Back hoặc tải lại trang thì phần chưa lưu mất hết.
+- **Nguyên nhân trực tiếp:**
+  Nội dung chỉ nằm trong state của useExamWriting tới khi bấm Lưu nháp hay Nộp.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Bài mất vì state của React mất khi rời màn.
+  2. Không có bản sao trên máy vì hook chỉ có đường lưu lên server.
+  3. Đặc tả khu luyện thi không có mục nào cho phần Viết, nên không ai đặt câu hỏi rời màn thì sao.
+- **Nguyên nhân gốc:**
+  Phần Viết được dựng mà không có luật giữ bài, trong khi repo đã có device-draft dùng cho bình luận truyện.
+- **Cách sửa:**
+  data/writing-drafts.ts giữ bài theo tài khoản và đề bài qua shared/lib/device-draft; mở lại thì khôi phục, lưu xong thì xoá.
+- **Phát hiện thế nào:**
+  Đọc code trong đợt rà lỗi khu luyện thi 2026-12-22, viết test tái hiện (đỏ) trước khi sửa.
+- **Vì sao lọt qua các kiểm tra:**
+  Test của hook chỉ kiểm lưu và nộp, không unmount giữa chừng.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Màn Viết; bản nháp trên máy có thể mới hơn bản trên server và được ưu tiên.
+  - Đã kiểm: Test hook: rời màn, mở lại, lưu xong, đổi tài khoản. (`apps/web/src/features/exams/hooks/use-exam-writing.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n '<Textarea|useLeaveGuard|device-draft' apps/web/src --glob '!*.test.*'`
+  - `not_applicable` apps/web/src/features/exams/ui/exam-note-dialog.tsx: Ghi chú ngắn trong hộp thoại, có nút Lưu và Huỷ rõ ràng.
+  - `not_applicable` apps/web/src/features/stories/screens/admin-chapter-screen.tsx: Đã có useLeaveGuard hỏi trước khi rời.
+  - `not_applicable` apps/web/src/features/stories/data/comment-draft.ts: Đã giữ nháp trên máy.
+- **Phòng ngừa:**
+  - `test`: Rời màn rồi mở lại vẫn còn bài; lưu xong thì nháp trên máy được xoá. (`apps/web/src/features/exams/hooks/use-exam-writing.test.tsx`)
+  - `convention`: Luật TPK-CLI-63. (`docs/product/features/topik-exam-client.md`)
+- **File liên quan:** `apps/web/src/features/exams/hooks/use-exam-writing.ts`, `apps/web/src/features/exams/data/writing-drafts.ts`
+- **Thẻ:** `draft`, `writing`
 
 ## Ý nghĩa các giá trị
 
