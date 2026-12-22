@@ -1369,7 +1369,8 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
           headers={block.payload.headers}
           headerCells={resolvedHeaderCells}
           rows={block.payload.rows.map((row, rowIdx) => {
-            const rowTr = tr(translationKey.line(row.lineId))
+            const rowHasCellId = row.cells.some((cell) => typeof cell !== 'string' && cell.cellId !== undefined)
+            const rowTr = rowHasCellId ? undefined : tr(translationKey.line(row.lineId))
             let lastVisibleIdx = row.cells.length - 1
             for (let idx = row.cells.length - 1; idx >= 0; idx -= 1) {
               const hiddenByFirst = idx === 0 && firstSpans?.[rowIdx] === 0

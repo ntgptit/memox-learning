@@ -11,6 +11,7 @@ import {
   isExerciseBlock,
   type EbookBlock,
   type EbookContentBlock,
+  type EbookCueTableCell,
 } from './blocks.ts'
 import {
   MAX_PAGE_EVIDENCE_LINKS,
@@ -865,16 +866,26 @@ function collectBlockTranslationKeys(block: EbookBlock, add: (key: string) => vo
   }
 }
 
+function cueTableRowHasCellId(row: { cells: ReadonlyArray<EbookCueTableCell> }): boolean {
+  return row.cells.some((cell) => typeof cell !== 'string' && cell.cellId !== undefined)
+}
+
 export function extractTranslationKeys(doc: EbookChapterDocument): string[] {
   const keys = new Set<string>()
+  const cellTranslatedRowIds = new Set<string>()
   for (const page of doc.pages) {
     for (const block of page.blocks) {
+      if (block.kind === 'cue-table') {
+        for (const row of block.payload.rows) {
+          if (cueTableRowHasCellId(row)) cellTranslatedRowIds.add(row.lineId)
+        }
+      }
       collectBlockTranslationKeys(block, (key) => keys.add(key))
       collectBlockIds(
         block,
         (scope, id) => {
           if (scope === 'item') keys.add(translationKey.item(id))
-          else if (scope === 'line') keys.add(translationKey.line(id))
+          else if (scope === 'line' && !cellTranslatedRowIds.has(id)) keys.add(translationKey.line(id))
           else if (scope === 'vocab') keys.add(translationKey.vocab(id))
         },
         [],

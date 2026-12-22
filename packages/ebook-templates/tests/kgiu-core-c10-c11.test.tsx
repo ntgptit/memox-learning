@@ -6,6 +6,7 @@ import {
   checkTranslationKeyCoverage,
   ebookChapterDocumentSchema,
   extractMediaAssetIds,
+  extractRequiredTranslationKeys,
   extractTranslationKeys,
   gradeExerciseBlock,
   parseTranslationKey,
@@ -103,6 +104,10 @@ describe('C10 & C11: cue-table rich cells, rowSpan/colSpan, responsive groups, a
                       { cellId: 'c-4', text: '갔어요' },
                     ],
                   },
+                  {
+                    lineId: 'r-2',
+                    cells: ['오다', '와요', '오다', '왔어요'],
+                  },
                 ],
               },
             },
@@ -123,8 +128,15 @@ describe('C10 & C11: cue-table rich cells, rowSpan/colSpan, responsive groups, a
         translationKey.columnGroup('tbl-1', 1),
         translationKey.cell('tbl-1', 'hc-1'),
         translationKey.cell('tbl-1', 'c-1'),
+        translationKey.line('r-2'),
       ]),
     )
+    // Cell-translated row r-1 does NOT require or emit line:r-1; row-translated r-2 still requires line:r-2
+    expect(keys).not.toContain(translationKey.line('r-1'))
+    const required = extractRequiredTranslationKeys(doc)
+    expect(required).not.toContain(translationKey.line('r-1'))
+    expect(required).toContain(translationKey.line('r-2'))
+
     const cov = checkTranslationKeyCoverage(doc, {
       'badge:h-1': 'Grammar 1',
       'label:ex-1': 'Example',
@@ -135,9 +147,18 @@ describe('C10 & C11: cue-table rich cells, rowSpan/colSpan, responsive groups, a
       'cell:tbl-1:hc-1': 'Stem',
       'cell:tbl-1:c-1': 'to go',
       'line:el-1': 'It is a book.',
-      'line:r-1': 'go',
+      'line:r-2': 'come',
     })
     expect(cov).toEqual({ missing: [], unexpected: [], malformed: [] })
+
+    // Providing both line:r-1 and cell:tbl-1:c-1 flags line:r-1 as unexpected
+    const conflictCov = checkTranslationKeyCoverage(doc, {
+      'cell:tbl-1:c-1': 'to go',
+      'line:el-1': 'It is a book.',
+      'line:r-1': 'duplicate row translation',
+      'line:r-2': 'come',
+    })
+    expect(conflictCov.unexpected).toEqual(['line:r-1'])
   })
 
   it('validates rowSpan/colSpan grid coverage, prevents overlap, and forbids combining with group/subGroup', () => {
@@ -318,5 +339,66 @@ describe('C10 & C11: cue-table rich cells, rowSpan/colSpan, responsive groups, a
     expect(container.querySelector('tbody th[scope="row"]')?.getAttribute('data-cell-tone')).toBe('accent')
     // Repeating columnGroups renders mobile stacked view
     expect(container.querySelector('[data-mobile-group-stack="true"]')).not.toBeNull()
+  })
+
+  it('keeps columnGroups visible when headerHidden is true and hides only the column-header row', () => {
+    const doc: EbookChapterDocument = {
+      schemaVersion: 1,
+      templateKey: 'korean-grammar-in-use/beginner',
+      pages: [
+        {
+          pageId: 'p1',
+          pageOrder: 1,
+          pageLabel: '26',
+          pageKind: 'lesson',
+          blocks: [
+            {
+              blockId: 't-hid',
+              kind: 'cue-table',
+              payload: {
+                headerHidden: true,
+                columnGroups: [
+                  { label: '-이-', span: 2 },
+                  { label: '-히-', span: 2 },
+                ],
+                headers: ['기본형', '사동형', '기본형', '사동형'],
+                rows: [
+                  {
+                    lineId: 'rh-1',
+                    cells: [
+                      { cellId: 'ch-1', text: '보다' },
+                      { cellId: 'ch-2', text: '보이다' },
+                      { cellId: 'ch-3', text: '먹다' },
+                      { cellId: 'ch-4', text: '먹히다' },
+                    ],
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    }
+
+    const { container } = render(
+      <EbookChapterRenderer
+        document={doc}
+        host={makeHost({
+          translations: {
+            'cell:t-hid:ch-1': 'see',
+            'line:rh-1': 'should not double print',
+          },
+        })}
+        volume={null}
+        mode="reading"
+      />,
+    )
+    const groupRow = container.querySelector('tr[data-table-column-groups]')
+    expect(groupRow).not.toBeNull()
+    expect(groupRow?.className).not.toContain('sr-only')
+    const headerRow = groupRow?.nextElementSibling
+    expect(headerRow?.className).toContain('sr-only')
+    expect(container.textContent).toContain('see')
+    expect(container.textContent).not.toContain('should not double print')
   })
 })
