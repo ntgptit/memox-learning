@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode } from 'react'
+import { createContext, useContext, useMemo, type ReactNode } from 'react'
 
 import { DEFAULT_EBOOK_I18N, type EbookRuntimeHost } from '../host/runtime-host.ts'
 import type { EbookAudioCue } from '../schema/index.ts'
@@ -184,30 +184,36 @@ export function EbookRenderProvider({
   children: ReactNode
 }) {
   const effectiveKit = kit ?? fallbackReadingKit
-  const capabilities: ResolvedOptionalCapabilities = {
-    ...defaultOptionalCapabilities,
-    ...(effectiveKit.optionalCapabilities ?? {}),
-  }
-  const strategies: EbookStrategies = effectiveKit.strategies
-  return (
-    <EbookRenderContext.Provider
-      value={{
-        kit: effectiveKit,
-        capabilities,
-        strategies,
-        host,
-        mode,
-        templateKey,
-        chapterMeta,
-        customBlockRenderers: customBlockRenderers ?? {},
-        availableMediaAssetIds,
-        availableTrackKeys,
-        replayCues,
-      }}
-    >
-      {children}
-    </EbookRenderContext.Provider>
-  )
+  const value = useMemo<EbookRenderContextValue>(() => {
+    const capabilities: ResolvedOptionalCapabilities = {
+      ...defaultOptionalCapabilities,
+      ...(effectiveKit.optionalCapabilities ?? {}),
+    }
+    return {
+      kit: effectiveKit,
+      capabilities,
+      strategies: effectiveKit.strategies,
+      host,
+      mode,
+      templateKey,
+      chapterMeta,
+      customBlockRenderers: customBlockRenderers ?? {},
+      availableMediaAssetIds,
+      availableTrackKeys,
+      replayCues,
+    }
+  }, [
+    availableMediaAssetIds,
+    availableTrackKeys,
+    chapterMeta,
+    customBlockRenderers,
+    effectiveKit,
+    host,
+    mode,
+    replayCues,
+    templateKey,
+  ])
+  return <EbookRenderContext.Provider value={value}>{children}</EbookRenderContext.Provider>
 }
 
 export function EbookHostOverrideProvider({

@@ -25,13 +25,27 @@ function ScrollableTableBox({
   useEffect(() => {
     const el = scrollRef.current
     if (!el) return
-    measure()
-    if (typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(measure)
+    if (typeof ResizeObserver === 'undefined') {
+      measure()
+      return
+    }
+    const frame = { id: 0 }
+    const schedule = (entries: ResizeObserverEntry[]) => {
+      if (!entries.some((entry) => entry.contentRect.width > 0)) return
+      if (frame.id !== 0) cancelAnimationFrame(frame.id)
+      frame.id = requestAnimationFrame(() => {
+        frame.id = 0
+        measure()
+      })
+    }
+    const ro = new ResizeObserver(schedule)
     ro.observe(el)
     const table = el.querySelector('table')
     if (table) ro.observe(table)
-    return () => ro.disconnect()
+    return () => {
+      if (frame.id !== 0) cancelAnimationFrame(frame.id)
+      ro.disconnect()
+    }
   }, [measure])
 
   return (

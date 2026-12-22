@@ -1,6 +1,6 @@
 import '../styles/primitives.css'
 
-import { useRef, type CSSProperties, type ReactNode } from 'react'
+import { memo, startTransition, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
 import { ContentBlockView } from '../blocks/content-blocks.tsx'
 import { ExerciseBlockView } from '../blocks/exercise-blocks.tsx'
@@ -119,6 +119,8 @@ function EbookPageView({
   )
 }
 
+const MemoEbookPageView = memo(EbookPageView)
+
 export interface EbookChapterRendererProps {
   document: EbookChapterDocument
   host: EbookRuntimeHost
@@ -129,6 +131,28 @@ export interface EbookChapterRendererProps {
   showStudyGuide?: boolean
   availableMediaAssetIds?: ReadonlySet<string>
   availableTrackKeys?: ReadonlySet<string>
+}
+
+function findChapterMeta(document: EbookChapterDocument): { badge?: string; title?: string } | undefined {
+  for (const page of document.pages) {
+    for (const block of page.blocks) {
+      if (block.kind === 'section-heading' && block.payload.level === 1) {
+        return { badge: block.payload.badge, title: block.payload.title }
+      }
+    }
+  }
+  return undefined
+}
+
+const PROGRESSIVE_PAGE_THRESHOLD = 16
+const PROGRESSIVE_INITIAL_PAGES = 3
+const PROGRESSIVE_BATCH_SIZE = 2
+
+function shouldMountProgressively(pageCount: number, activePageId: string | null): boolean {
+  if (activePageId !== null || pageCount <= PROGRESSIVE_PAGE_THRESHOLD) return false
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') return false
+  if (/jsdom/i.test(navigator.userAgent)) return false
+  return true
 }
 
 export function EbookChapterRenderer({
@@ -148,18 +172,51 @@ export function EbookChapterRenderer({
   const safeScale = Number.isFinite(fontScale) && fontScale > 0 ? fontScale : 1
   const rootStyle = safeScale === 1 ? undefined : ({ '--eb-font-scale': String(safeScale) } as CSSProperties)
   const pageCount = document.pages.length
-  let chapterBadge: string | undefined
-  let chapterTitle: string | undefined
-  for (const page of document.pages) {
-    for (const block of page.blocks) {
-      if (block.kind === 'section-heading' && block.payload.level === 1) {
-        chapterBadge = block.payload.badge
-        chapterTitle = block.payload.title
-        break
-      }
+  const docIdentity = pagesToRender[0]?.pageId ?? ''
+  const progressive = shouldMountProgressively(pagesToRender.length, activePageId)
+  const [mountedState, setMountedState] = useState<{ key: string; count: number }>(() => ({
+    key: `${docIdentity}:${String(pagesToRender.length)}`,
+    count: progressive ? PROGRESSIVE_INITIAL_PAGES : pagesToRender.length,
+  }))
+  const currentKey = `${docIdentity}:${String(pagesToRender.length)}`
+  const mountedCount = !progressive
+    ? pagesToRender.length
+    : mountedState.key === currentKey
+      ? Math.min(mountedState.count, pagesToRender.length)
+      : PROGRESSIVE_INITIAL_PAGES
+
+  useEffect(() => {
+    if (!progressive || mountedCount >= pagesToRender.length) return
+    let cancelled = false
+    let rafId = 0
+    let timerId: ReturnType<typeof setTimeout> | null = null
+    rafId = window.requestAnimationFrame(() => {
+      if (cancelled) return
+      timerId = setTimeout(() => {
+        if (cancelled) return
+        startTransition(() => {
+          setMountedState((prev) => {
+            const base = prev.key === currentKey ? prev.count : PROGRESSIVE_INITIAL_PAGES
+            return { key: currentKey, count: Math.min(pagesToRender.length, base + PROGRESSIVE_BATCH_SIZE) }
+          })
+        })
+      }, 16)
+    })
+    return () => {
+      cancelled = true
+      window.cancelAnimationFrame(rafId)
+      if (timerId !== null) clearTimeout(timerId)
     }
-    if (chapterTitle !== undefined) break
-  }
+  }, [currentKey, mountedCount, pagesToRender.length, progressive])
+
+  const replayCues = useMemo(() => collectReplayCues(document), [document])
+  const pageIndexById = useMemo(() => {
+    const map = new Map<string, number>()
+    document.pages.forEach((p, i) => map.set(p.pageId, i))
+    return map
+  }, [document])
+
+  const chapterMeta = useMemo(() => findChapterMeta(document), [document])
 
   return (
     <div
@@ -178,22 +235,34 @@ export function EbookChapterRenderer({
         host={host}
         mode={effectiveMode}
         templateKey={volume?.templateKey ?? document.templateKey}
-        chapterMeta={chapterTitle !== undefined || chapterBadge !== undefined ? { badge: chapterBadge, title: chapterTitle } : undefined}
+        chapterMeta={chapterMeta}
         customBlockRenderers={volume?.customBlockRenderers}
         availableMediaAssetIds={availableMediaAssetIds}
         availableTrackKeys={availableTrackKeys}
-        replayCues={collectReplayCues(document)}
+        replayCues={replayCues}
       >
-        {pagesToRender.map((page, idx) => (
-          <EbookPageView
-            key={page.pageId}
-            page={page}
-            pageIndex={document.pages.indexOf(page) >= 0 ? document.pages.indexOf(page) : idx}
-            pageCount={pageCount}
-            showStudyGuide={showStudyGuide}
-            runningText={page.side === 'left' ? document.runningFooter?.left : page.side === 'right' ? document.runningFooter?.right : undefined}
-          />
-        ))}
+        {pagesToRender.map((page, idx) =>
+          idx < mountedCount ? (
+            <MemoEbookPageView
+              key={page.pageId}
+              page={page}
+              pageIndex={pageIndexById.get(page.pageId) ?? idx}
+              pageCount={pageCount}
+              showStudyGuide={showStudyGuide}
+              runningText={page.side === 'left' ? document.runningFooter?.left : page.side === 'right' ? document.runningFooter?.right : undefined}
+            />
+          ) : (
+            <div
+              key={page.pageId}
+              data-page-id={page.pageId}
+              data-page-order={page.pageOrder}
+              data-page-label={page.pageLabel}
+              data-page-kind={page.pageKind}
+              data-page-pending="true"
+              style={{ minHeight: '960px' }}
+            />
+          ),
+        )}
       </EbookRenderProvider>
     </div>
   )
