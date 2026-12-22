@@ -238,9 +238,9 @@ async function auditOneTarget(browser, grid, { book, unit, baseUrl, widths, mode
                 return { pid: inPage(e), fails }
               })
 
-            // UI-4 & UI-5 geometry checks
+            // UI-4, UI-5 & UI-6 geometry checks
             const ui4Fails = []
-            const ui5Metrics = { B1: [], B2: [], B5: [], B7: [], B9: [], D2: [], D3: [], D4: [] }
+            const ui5Metrics = { B1: [], B2: [], B5: [], B7: [], B9: [], D2: [], D3: [], D4: [], A1_ref: [], A2_passage: [], A3_nl: [], A4_scroll: [], A5_img: [] }
 
             // 1. Full-bleed lesson bands at 1440px (UO-5 / US-6)
             if (vw >= 1024) {
@@ -448,13 +448,92 @@ async function auditOneTarget(browser, grid, { book, unit, baseUrl, widths, mode
                     ui4Fails.push(`D4 ${pid}: table clipped ${wrap.scrollWidth}>${wrap.clientWidth} (+${overflowPx}px)`)
                   }
                 } else if (overflowPx > 2) {
+                  // UI-6 A4: Scrollable table MUST have a visible non-occluded scroll cue above the table (not hidden under opaque table background)
+                  const hostWrap = wrap.closest('.eb-cue-table-scroll-wrap')
+                  const hasOverlayCue =
+                    hostWrap !== null &&
+                    hostWrap.dataset.scrollRight === 'true' &&
+                    getComputedStyle(hostWrap, '::after').backgroundImage !== 'none' &&
+                    parseFloat(getComputedStyle(hostWrap, '::after').width) >= 12
+                  const tbl = wrap.querySelector('table')
+                  const tblBg = tbl ? parseColor(getComputedStyle(tbl).backgroundColor) : { a: 0 }
                   const bgImg = getComputedStyle(wrap).backgroundImage
-                  ui5Metrics.D4.push({ pid, scrollW: wrap.scrollWidth, clientW: wrap.clientWidth, hasCue: bgImg !== 'none' })
-                  if (!bgImg || bgImg === 'none') {
-                    ui4Fails.push(`D4 ${pid}: scrollable table missing scroll shadow cue`)
+                  const visibleBgCue = bgImg !== 'none' && tblBg.a < 0.05
+                  const hasVisibleCue = hasOverlayCue || visibleBgCue
+                  ui5Metrics.D4.push({ pid, scrollW: wrap.scrollWidth, clientW: wrap.clientWidth, hasCue: hasVisibleCue })
+                  ui5Metrics.A4_scroll.push({ pid, scrollW: wrap.scrollWidth, clientW: wrap.clientWidth, hasVisibleCue })
+                  if (!hasVisibleCue) {
+                    ui4Fails.push(`UI6-A4 ${pid}: scrollable table (${wrap.scrollWidth}>${wrap.clientWidth}) has no visible unoccluded scroll cue`)
                   }
                 }
               }
+            }
+
+            // UI-6 A1: .kgiu-note-reference text element (<p>) must actually be blue (not dark ink)
+            for (const refNote of document.querySelectorAll('[data-page-id] .kgiu-note-reference')) {
+              const pid = inPage(refNote)
+              const textEl = refNote.querySelector('p') ?? refNote
+              const col = parseColor(getComputedStyle(textEl).color)
+              const blueDelta = Math.round(col.b - col.r)
+              const isBlue = blueDelta >= 20
+              ui5Metrics.A1_ref.push({ pid, tag: textEl.tagName, color: getComputedStyle(textEl).color, blueDelta, isBlue })
+              if (!isBlue) {
+                ui4Fails.push(`UI6-A1 ${pid}: reference note <${textEl.tagName}> color ${getComputedStyle(textEl).color} not blue`)
+              }
+            }
+
+            // UI-6 A2: passage-box / multi-blank paragraphs must stay inline flow (never display:flex)
+            for (const pEl of document.querySelectorAll('[data-page-id] .kgiu-passage-box .eb-f-text, [data-page-id] .eb-f-text')) {
+              const pid = inPage(pEl)
+              const inPassage = Boolean(pEl.closest('.kgiu-passage-box'))
+              const blankCount = pEl.querySelectorAll('[data-ebook-blank], .eb-f-given').length
+              if (!inPassage && blankCount < 2) continue
+              const disp = getComputedStyle(pEl).display
+              ui5Metrics.A2_passage.push({ pid, inPassage, blankCount, disp })
+              if (disp.includes('flex')) {
+                ui4Fails.push(`UI6-A2 ${pid}: multi-blank/passage paragraph uses display:${disp} (breaks inline flow)`)
+              }
+            }
+
+            // UI-6 A3: newline-separated segments (e.g. ka-p254) must render on separate vertical lines
+            for (const itemEl of document.querySelectorAll('[data-page-id="ka-p254"] .eb-f-item')) {
+              const pid = inPage(itemEl)
+              const lines = [...itemEl.querySelectorAll('.eb-f-text')]
+              const subLines = [...itemEl.querySelectorAll('.eb-f-subline')]
+              const blanks = [...itemEl.querySelectorAll('input[data-ebook-blank], textarea[data-ebook-blank], .eb-f-given')]
+              if (blanks.length >= 2) {
+                const r0 = blanks[0].getBoundingClientRect()
+                const r1 = blanks[1].getBoundingClientRect()
+                const separated = r1.top > r0.top + 14
+                ui5Metrics.A3_nl.push({ pid, lineCount: lines.length || subLines.length, dy: Number((r1.top - r0.top).toFixed(1)), separated })
+                if (!separated) {
+                  ui4Fails.push(`UI6-A3 ${pid}: newline-separated blanks rendered on same line (dy=${(r1.top - r0.top).toFixed(1)}px)`)
+                }
+              }
+            }
+
+            // UI-6 A5: missing-image placeholders must never overflow text or collide with adjacent placeholders
+            const placeholderRectsByPage = new Map()
+            for (const ph of document.querySelectorAll('[data-page-id] [role="img"][data-media-slot]')) {
+              const pid = inPage(ph)
+              const r = ph.getBoundingClientRect()
+              if (r.width === 0 || r.height === 0) continue
+              const overflowY = ph.scrollHeight - ph.clientHeight
+              if (overflowY > 3) {
+                ui5Metrics.A5_img.push({ pid, slot: ph.dataset.mediaSlot, overflowY })
+                ui4Fails.push(`UI6-A5 ${pid}: placeholder ${ph.dataset.mediaSlot} text overflows by ${overflowY}px`)
+              }
+              const list = placeholderRectsByPage.get(pid) ?? []
+              for (const prev of list) {
+                const ox = Math.max(0, Math.min(r.right, prev.r.right) - Math.max(r.left, prev.r.left))
+                const oy = Math.max(0, Math.min(r.bottom, prev.r.bottom) - Math.max(r.top, prev.r.top))
+                if (ox > 4 && oy > 2) {
+                  ui5Metrics.A5_img.push({ pid, slot: ph.dataset.mediaSlot, collideWith: prev.slot, oy: Number(oy.toFixed(1)) })
+                  ui4Fails.push(`UI6-A5 ${pid}: placeholder ${ph.dataset.mediaSlot} overlaps ${prev.slot} by ${oy.toFixed(1)}px`)
+                }
+              }
+              list.push({ slot: ph.dataset.mediaSlot, r })
+              placeholderRectsByPage.set(pid, list)
             }
 
             // 2. Note translation strictly smaller than Korean explanation (UO-6 / US-7)
