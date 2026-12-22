@@ -1,0 +1,132 @@
+{
+  "defaults": {
+    "chapterCount": 15,
+    "audioDurationToleranceMs": 50,
+    "imageWaitMs": 20000,
+    "cueWaitMs": 30000,
+    "baseUrl": "https://memox-learning.vercel.app",
+    "allowedOrigins": [
+      "https://memox-learning.vercel.app"
+    ],
+    "supabaseProjectRef": "replace-with-your-supabase-project-ref",
+    "adminEnv": "admin-test.env"
+  },
+  "books": {
+    "1": {
+      "legacy": true,
+      "slotPrefix": "s1-",
+      "assetMap": "sample-series-1/book-1-r2-assets.json",
+      "hashMap": "sample-series-1/book-1-r2-asset-hashes.json"
+    },
+    "2": {
+      "slug": "sample-textbook-2",
+      "seriesSlug": "sample-series",
+      "seriesTitle": "Sample Textbook Series",
+      "templateKey": "sample-series/book-2",
+      "title": "Sample Textbook Volume 2",
+      "level": "Intermediate",
+      "sourceLanguageCode": "ko",
+      "fidelityTier": "crafted",
+      "accessMode": "public_authenticated",
+      "translationLanguages": ["vi"],
+      "chapterCount": 2,
+      "workDir": "sample-textbook-2",
+      "scansDir": "sample-textbook-2/scans",
+      "artManifest": "sample-textbook-2.yaml",
+      "sharedArtDir": "cast",
+      "slotPrefix": "s2-",
+      "assetMap": "sample-textbook-2/book-2-r2-assets.json",
+      "hashMap": "sample-textbook-2/book-2-r2-asset-hashes.json",
+      "cover": {
+        "slot": "s2-cover-front",
+        "file": "sample-textbook-2/art/cover/s2-cover-front.webp"
+      },
+      "audio": {
+        "dir": "sample-textbook-2/audio",
+        "fileNaming": "cd-track",
+        "fileRegex": "^cd\\d+-\\d+\\.mp3$"
+      },
+      "pageFileOffset": 1,
+      "chapterPages": {
+        "firstPage": 17,
+        "pagesPerChapter": 18
+      },
+      "chapterTitles": [
+        "Chapter 1 Placeholder Title",
+        "Chapter 2 Placeholder Title"
+      ],
+      "reservedOwners": {
+        "cast": "cast"
+      },
+      "appendix": {
+        "vocabIndexPages": "pp.300-310"
+      },
+      "units": {
+        "unit-01": {
+          "accent": "primary",
+          "tracks": [
+            { "cd": 1, "from": 1, "to": 4 }
+          ]
+        },
+        "unit-02": {
+          "accent": "secondary",
+          "tracks": [
+            { "cd": 1, "from": 5, "to": 8 }
+          ]
+        }
+      }
+    },
+    "3": {
+      "slug": "sample-exam-prep",
+      "seriesSlug": "topik",
+      "seriesTitle": "TOPIK Exam Prep Series",
+      "templateKey": "topik/sample-exam-prep",
+      "title": "Sample Exam Prep Book",
+      "level": "TOPIK II 3-6급",
+      "sourceLanguageCode": "ko",
+      "fidelityTier": "crafted",
+      "accessMode": "public_authenticated",
+      "translationLanguages": ["vi"],
+      "chapterCount": 2,
+      "workDir": "sample-exam-prep",
+      "scansDir": "sample-exam-prep/scans",
+      "slotPrefix": "ex-",
+      "slotGrammar": "^ex-(cover|c\\d{2}|m\\d)-[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "assetMap": "sample-exam-prep/book-3-r2-assets.json",
+      "hashMap": "sample-exam-prep/book-3-r2-asset-hashes.json",
+      "cover": {
+        "slot": "ex-cover-front",
+        "file": "sample-exam-prep/art/cover/ex-cover-front.webp"
+      },
+      "audio": {
+        "dir": "sample-exam-prep/audio",
+        "fileNaming": "track-map",
+        "fileRegex": "\\.mp3$"
+      },
+      "audioPending": false,
+      "missingTracks": [],
+      "pageFileOffset": 0,
+      "chapterRanges": [
+        [14, 25],
+        [26, 33]
+      ],
+      "chapterTitles": [
+        "Unit 1 Placeholder",
+        "Mock Test 1 Placeholder"
+      ],
+      "reservedOwners": {},
+      "units": {
+        "unit-01": {
+          "accent": "primary",
+          "tracks": []
+        },
+        "unit-02": {
+          "accent": "quaternary",
+          "tracks": [
+            { "cd": 1, "from": 1, "to": 2 }
+          ]
+        }
+      }
+    }
+  }
+}
