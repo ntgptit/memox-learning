@@ -1,0 +1,38 @@
+{
+  "srcDir": "./raw",
+  "sheets": {
+    "ebooks": {
+      "title": "Ebook Covers (StoryBook kind='book')",
+      "file": "contact-sheet-ebooks.png",
+      "cols": 4
+    },
+    "stories": {
+      "title": "Story Covers (StoryBook kind='story')",
+      "file": "contact-sheet-stories.png",
+      "cols": 3
+    }
+  },
+  "items": [
+    {
+      "slug": "ebook-sample-beginner-1",
+      "ebookSlug": "sample-beginner-1",
+      "src": "ebook_sample_beginner_1.jpg",
+      "kind": "book",
+      "group": "ebooks",
+      "tier": "beginner",
+      "level": "Sơ cấp 1",
+      "title": "Sample Textbook · Sơ cấp 1",
+      "trim": 0.0
+    },
+    {
+      "slug": "story-sample-classic",
+      "storyId": "00000000-0000-4000-8000-000000000001",
+      "src": "story_sample_classic.jpg",
+      "kind": "story",
+      "group": "stories",
+      "level": "",
+      "title": "Sample Classic Story",
+      "trim": 0.0
+    }
+  ]
+}
