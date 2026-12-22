@@ -776,4 +776,89 @@ describe('UI-4 blockers (UO-1..UO-4, UO-8, UO-33, K2..K5, Q3, Q4)', () => {
     expect(begC.textContent).not.toContain('Self-translated sentence.')
     expect(begC.querySelector('[data-kgiu-tr-toggle="beg-ex"]')).not.toBeNull()
   })
+
+  it('UI-5 A1 & A2: announces wrong items by stripped sourceLabel deduplicated per question, counts revealed questions, and styles inline fill-choice wrong/correct', async () => {
+    const vol = await loadVolumeDefinition('korean-grammar-in-use/beginner')
+    const doc: EbookChapterDocument = {
+      schemaVersion: 1,
+      templateKey: 'korean-grammar-in-use/beginner',
+      pages: [
+        {
+          pageId: 'p-a12',
+          pageOrder: 1,
+          pageLabel: '294',
+          pageKind: 'lesson',
+          blocks: [
+            {
+              blockId: 'b-a1',
+              kind: 'exercise-fill',
+              exerciseVersion: 1,
+              payload: {
+                items: [
+                  {
+                    itemId: 'q-given',
+                    sourceLabel: '(1)',
+                    segments: [{ kind: 'blank', blankId: 'bg-1', acceptedAnswers: ['예시'], given: true }],
+                  },
+                  {
+                    itemId: 'q-multi',
+                    sourceLabel: '(6)',
+                    segments: [
+                      { kind: 'blank', blankId: 'bm-1', acceptedAnswers: ['하나'] },
+                      { kind: 'text', text: ' ' },
+                      { kind: 'blank', blankId: 'bm-2', acceptedAnswers: ['둘'] },
+                    ],
+                  },
+                  {
+                    itemId: 'q-choice',
+                    sourceLabel: '(7)',
+                    segments: [
+                      {
+                        kind: 'choice',
+                        choiceId: 'ch-7',
+                        options: [
+                          { optionId: 'opt-a', label: '맞음' },
+                          { optionId: 'opt-b', label: '틀림' },
+                        ],
+                        correctOptionId: 'opt-a',
+                      },
+                    ],
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    }
+
+    const answers: Record<string, EbookAnswerState> = {
+      'b-a1:bm-1': { value: { kind: 'text', value: '오답1' }, exerciseVersion: 1, checked: true },
+      'b-a1:bm-2': { value: { kind: 'text', value: '오답2' }, exerciseVersion: 1, checked: true },
+      'b-a1:ch-7': { value: { kind: 'choice', optionIds: ['opt-b'] }, exerciseVersion: 1, checked: true },
+    }
+
+    const { container } = render(
+      <EbookChapterRenderer document={doc} host={makeHost({ answers })} volume={vol} mode="crafted" />,
+    )
+
+    // A1: wrong labels must be "6, 7" (deduplicated per question, skipping given (1), preserving non-1-based sourceLabel!)
+    const statusText = container.querySelector('[role="status"]')?.textContent ?? ''
+    expect(statusText).toContain('"items":"6, 7"')
+    expect(statusText).not.toContain('1, 2, 3')
+
+    // A2: selected wrong inline choice carries data-choice-wrong="true" + sr-only label
+    const wrongOpt = container.querySelector('[data-fill-choice="ch-7"] [data-choice-wrong="true"]')
+    expect(wrongOpt).not.toBeNull()
+    expect(wrongOpt?.textContent).toContain('ebook.grade.incorrect')
+
+    // Click Show answers: revealed count = 2 QUESTIONS (not 3 segments!), correct inline choice carries data-choice-correct-revealed="true" + ✓ + sr-only
+    const revealBtn = container.querySelector('[data-action="reveal-answers"] button') as HTMLButtonElement
+    fireEvent.click(revealBtn)
+    expect(container.querySelector('[role="status"]')?.textContent).toContain('"count":2')
+    const revealedOpt = container.querySelector('[data-fill-choice="ch-7"] [data-choice-correct-revealed="true"]')
+    expect(revealedOpt).not.toBeNull()
+    expect(revealedOpt?.textContent).toContain('✓')
+    expect(revealedOpt?.textContent).toContain('ebook.exercise.correctOptionMark')
+  })
 })

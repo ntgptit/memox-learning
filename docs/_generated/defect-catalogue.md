@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 16 | 1 | 3 | 5 | 4 | 29 |
+| Lỗi kỹ thuật | 16 | 1 | 3 | 6 | 4 | 30 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 0 | 2 |
-| **Tổng** | **18** | **1** | **3** | **5** | **4** | **31** |
+| **Tổng** | **18** | **1** | **3** | **6** | **4** | **32** |
 
 Chưa sửa (`OPEN`): **1**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **31/31** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **32/32** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -48,6 +48,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment) | Nghe sai đoạn khi hai câu dùng chung một tệp âm thanh | async-state | major | FIXED | agent |
 | [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off) | Số chữ 원고지 không khớp tờ giấy, dấu nháy sai chỗ ở mép dòng | data-integrity | major | FIXED | agent |
 | [2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility) | CSS chung của Core đặt content-visibility: auto lên mọi sách gây paint containment cắt tràn | ui-regression | major | FIXED | review |
+| [2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading) | exercise-session đọc sai số câu theo chỉ số ô trống, còn lựa chọn trong câu (FillChoiceSegment) thiếu viền đỏ/xanh sau khi chấm | a11y | major | FIXED | review |
 | [2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics](#2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics) | Core bảng dùng chỉ số mảng bỏ qua rowSpan làm sai thẻ th, còn chân bài dùng disabled và selector :first-child gây mất focus và tô nhầm nút | ui-regression | major | FIXED | review |
 | [2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale) | Stylesheet KGIU dùng font-size rem cố định không nhân --eb-font-scale khiến nút cỡ chữ trình đọc không có tác dụng | ui-regression | major | FIXED | review |
 | [2026-12-23-ebook-reader-missing-resolve-media-meta](#2026-12-23-ebook-reader-missing-resolve-media-meta) | Trình đọc thật và trang xem trước admin không truyền resolveMediaMeta vào EbookRuntimeHost | a11y | major | FIXED | review |
@@ -89,7 +90,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `shared-change-unchecked-consumers` | 1 | [2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility) |
 | `partial-rollout` | 7 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment), [2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale), [2026-12-23-ebook-reader-missing-resolve-media-meta](#2026-12-23-ebook-reader-missing-resolve-media-meta) |
 | `bulk-edit-collateral` | 0 | — |
-| `contract-mismatch` | 3 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error) |
+| `contract-mismatch` | 4 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error), [2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading) |
 | `access-control-gap` | 0 | — |
 | `environment-assumption` | 2 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug) |
 | `evidence-misleading` | 0 | — |
@@ -217,6 +218,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 **`a11y`** — Truy cập: nhãn, focus, tương phản
 
 - [ ] `test`: Hover tooltip assertions in deck-detail-view.test.tsx cover every icon-only action and mastery indicator in the deck card list. ([2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips))
+- [ ] `test`: Test trong `kgiu-ui4-blockers.test.tsx` phủ bài có câu `given` đứng đầu, câu 2 ô, `sourceLabel` `(6)`/`(7)`, đếm câu khi hiện đáp án và trạng thái `FillChoiceSegment`. ([2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading))
+- [ ] `guard`: Phép kiểm tương tác A1 trong `tools/ebook-pipeline/audit-lab.mjs` tự điền sai, chấm và bấm `Xem đáp án` trên SC 294, TC 180 và CC 40. ([2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading))
 - [ ] `test`: Unit test `ebook-media-meta.test.ts` xác nhận `buildDocumentMediaMetaResolver` ưu tiên bản dịch `alt` khi bật dịch và trả `alt` gốc khi tắt dịch. ([2026-12-23-ebook-reader-missing-resolve-media-meta](#2026-12-23-ebook-reader-missing-resolve-media-meta))
 
 **`compat`** — Trình duyệt, thiết bị, môi trường chạy
@@ -1234,6 +1237,42 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `guard`: Bổ sung đo tràn chữ `input`/`textarea` (`scrollWidth > clientWidth`) và vùng chạm ≥ 44 px vào `tools/ebook-pipeline/audit-lab.mjs`. (`tools/ebook-pipeline/audit-lab.mjs`)
 - **File liên quan:** `packages/ebook-templates/src/core/schema/blocks.ts`, `packages/ebook-templates/src/core/blocks/exercise-fill-segments.tsx`, `packages/ebook-templates/src/core/primitives/book-blank-input.tsx`, `packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx`
 - **Thẻ:** `ebook`, `core`, `exercise-fill`, `hangul`, `mobile-overflow`
+
+<a id="2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading"></a>
+### 2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading — exercise-session đọc sai số câu theo chỉ số ô trống, còn lựa chọn trong câu (FillChoiceSegment) thiếu viền đỏ/xanh sau khi chấm
+
+- **Loại:** Lỗi kỹ thuật · nhóm `a11y` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `contract-mismatch`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Sau UI-4 (A1, A2): (1) `exercise-session.tsx` tạo danh sách câu sai bằng `idx + 1` trên mảng ô chấm phẳng (`liveGrade.items`) và đếm số câu hiện đáp án theo số ô trống thay vì số câu, khiến SC 294 đọc "Câu 1, 2, 3, 4, 5, 6, 7 chưa đúng" / "7 câu" cho bài 6 câu, còn bài có câu mẫu đứng đầu (TC 174, TC 180, CC 40) bị lệch số 1–4 thay vì 2–5; (2) `FillChoiceSegment` ở SC 289 giữ nguyên màu vàng cho lựa chọn sai sau khi chấm và chỉ gắn dấu ✓ mờ cho đáp án đúng.
+- **Nguyên nhân trực tiếp:**
+  `exercise-session.tsx` không nhóm mục chấm theo câu hỏi (`sourceLabel`) khi tạo `statusAnnouncement` và `lastRevealedCount`; `FillChoiceSegment` trong `exercise-groups.tsx` không phát thuộc tính `data-choice-wrong` / `data-choice-correct-revealed` cùng CSS viền đỏ/xanh như `exercise-choice`.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Khi bổ sung `scoreOverride` theo câu ở UI-4 (N-1), chỉ đổi bộ đếm điểm số mà giữ nguyên vòng lặp `liveGrade.items.forEach((_, idx) => idx + 1)` ở thông báo `role=status` và `lastRevealedCount`.
+  2. Khi thêm kiểu sai/đúng cho `ChoiceOption` của `exercise-choice`, quên đồng bộ cùng trạng thái đỏ/xanh cho `FillChoiceSegment` nằm trong `exercise-groups.tsx`.
+  3. Bộ test `kgiu-ui4-blockers.test.tsx` chỉ kiểm sự tồn tại của `statusSummary` mà chưa kiểm danh sách số câu sai trên bài có `given` đầu, câu hai ô và `sourceLabel` không bắt đầu từ 1.
+- **Nguyên nhân gốc:**
+  Logic nhóm câu hỏi (`sourceLabel` + gộp nhiều ô) không được dùng thống nhất cho cả điểm số, thông báo `role=status` và bộ đếm `Xem đáp án`, còn kiểu trạng thái chấm của hai loại câu chọn nằm ở hai component tách biệt.
+- **Cách sửa:**
+  Tạo hàm `buildQuestionGroups` trong `exercise-session.tsx` dùng chung cho điểm số, danh sách câu sai (`sourceLabel` bỏ ngoặc, mỗi câu một lần) và `lastRevealedCount` theo câu; thêm `data-choice-wrong`, `data-choice-correct-selected`, `data-choice-correct-revealed` kèm chữ cho trình đọc màn hình trong `FillChoiceSegment` và CSS viền đỏ/xanh tương đồng `exercise-choice` trong `primitives.css`.
+- **Phát hiện thế nào:**
+  Lead chạy thử thao tác làm bài và xem ảnh `tmp/lead-ui4/a1.jpg`, `a2.jpg`, `a4.jpg` trên commit `6aff093`.
+- **Vì sao lọt qua các kiểm tra:**
+  Unit test UI-4 không kiểm `statusIncorrectList` trên bài có câu mẫu đầu và câu hai ô, cũng không kiểm trạng thái DOM của `FillChoiceSegment` sau khi chấm sai và bấm `Xem đáp án`.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Mọi sách có `role="status"` nhận danh sách số câu chính xác theo `sourceLabel` và `FillChoiceSegment` hiển thị rõ đúng/sai sau khi chấm; không đổi schema hay dữ liệu lưu.
+  - Đã kiểm: Chạy `kgiu-ui4-blockers.test.tsx`, toàn bộ test `@memox/ebook-templates` và phép đo tương tác A1 trong `audit-lab.mjs`. (`packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "statusIncorrectList|FillChoiceSegment" packages/ebook-templates/src`
+  - `fixed` packages/ebook-templates/src/core/blocks/exercise-session.tsx:480: Dùng `questionGroups` thống nhất cho `scoreOverride`, `wrongLabels` và `lastRevealedCount`.
+  - `fixed` packages/ebook-templates/src/core/blocks/exercise-groups.tsx:225: Bổ sung `data-choice-wrong`, `data-choice-correct-selected`, `data-choice-correct-revealed` và chữ `sr-only`.
+- **Phòng ngừa:**
+  - `test`: Test trong `kgiu-ui4-blockers.test.tsx` phủ bài có câu `given` đứng đầu, câu 2 ô, `sourceLabel` `(6)`/`(7)`, đếm câu khi hiện đáp án và trạng thái `FillChoiceSegment`. (`packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx`)
+  - `guard`: Phép kiểm tương tác A1 trong `tools/ebook-pipeline/audit-lab.mjs` tự điền sai, chấm và bấm `Xem đáp án` trên SC 294, TC 180 và CC 40. (`tools/ebook-pipeline/audit-lab.mjs`)
+- **File liên quan:** `packages/ebook-templates/src/core/blocks/exercise-session.tsx`, `packages/ebook-templates/src/core/blocks/exercise-groups.tsx`, `packages/ebook-templates/src/core/styles/primitives.css`, `packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx`
+- **Thẻ:** `ebook`, `core`, `a11y`, `grading`, `live-region`
 
 <a id="2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics"></a>
 ### 2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics — Core bảng dùng chỉ số mảng bỏ qua rowSpan làm sai thẻ th, còn chân bài dùng disabled và selector :first-child gây mất focus và tô nhầm nút

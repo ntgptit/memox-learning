@@ -233,18 +233,36 @@ export function FillChoiceSegment({
       <span className="inline-flex max-w-full items-baseline">
         <span role="group" aria-label={stripInlineEmphasis(ariaLabel)} aria-describedby={describedBy} className="inline-flex min-w-0 flex-wrap items-center gap-1">
           {options.map((opt, optIdx) => {
+            const isSelected = picked === opt.optionId
             const isCorrectRevealed = correctOptionId === opt.optionId
+            const isWrongSelected = status === 'incorrect' && isSelected
+            const isCorrectSelected = status === 'correct' && isSelected
             const button = (
-              <span key={opt.optionId} data-correct-answer={isCorrectRevealed ? 'true' : undefined} className="inline-flex items-center">
+              <span
+                key={opt.optionId}
+                data-correct-answer={isCorrectRevealed ? 'true' : undefined}
+                data-choice-wrong={isWrongSelected ? 'true' : undefined}
+                data-choice-correct-revealed={isCorrectRevealed ? 'true' : undefined}
+                data-choice-correct-selected={isCorrectSelected ? 'true' : undefined}
+                className="eb-fill-choice-opt inline-flex items-center"
+              >
                 <BookChoiceButton
                   compact
                   disabled={disabled}
-                  selected={picked === opt.optionId}
+                  selected={isSelected}
                   onClick={() => onPick(opt.optionId)}
                 >
                   {renderInlineEmphasis(opt.label)}
+                  {isWrongSelected ? (
+                    <span className="sr-only"> ({host.t('ebook.grade.incorrect')})</span>
+                  ) : null}
+                  {isCorrectSelected ? (
+                    <span aria-hidden="true" className="ml-1 font-bold text-[var(--eb-grade-correct-ink)]">
+                      ✓
+                    </span>
+                  ) : null}
                   {isCorrectRevealed ? (
-                    <span className="ml-1 font-bold text-[var(--eb-grade-correct-ink)]">
+                    <span data-revealed-correct="" className="ml-1 font-bold text-[var(--eb-grade-correct-ink)]">
                       ✓<span className="sr-only"> ({host.t('ebook.exercise.correctOptionMark')})</span>
                     </span>
                   ) : null}

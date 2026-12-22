@@ -310,6 +310,22 @@
   font-weight: 600;
 }
 
+[data-ebook-root] .eb-fill-choice-opt[data-choice-wrong="true"] button {
+  border-color: var(--eb-grade-incorrect-ink) !important;
+  background-color: color-mix(in srgb, var(--eb-grade-incorrect-ink) 12%, transparent) !important;
+  color: var(--eb-ink) !important;
+  box-shadow: inset 0 0 0 1px var(--eb-grade-incorrect-ink);
+}
+
+[data-ebook-root] .eb-fill-choice-opt[data-choice-correct-revealed="true"] button,
+[data-ebook-root] .eb-fill-choice-opt[data-choice-correct-selected="true"] button {
+  border-color: var(--eb-grade-correct-ink) !important;
+  background-color: color-mix(in srgb, var(--eb-grade-correct-ink) 14%, transparent) !important;
+  color: var(--eb-ink) !important;
+  box-shadow: inset 0 0 0 1px var(--eb-grade-correct-ink);
+  font-weight: 700;
+}
+
 [data-ebook-root] .eb-blank-input[data-grade-status="correct"] {
   border-bottom-width: 2px;
   border-bottom-color: var(--eb-grade-correct-ink);

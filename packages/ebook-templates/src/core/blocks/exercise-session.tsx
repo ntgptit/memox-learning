@@ -235,6 +235,59 @@ export interface ExerciseSession {
   handleResetConfirm: () => void
 }
 
+function cleanItemSourceLabel(raw: string | undefined, fallbackNumber: number): string {
+  if (raw !== undefined) {
+    const cleaned = raw.trim().replace(/^[(\s]+|[)\s.]+$/g, '')
+    if (cleaned.length > 0) return cleaned
+  }
+  return String(fallbackNumber)
+}
+
+interface QuestionGroupInfo {
+  label: string
+  targetIds: readonly string[]
+}
+
+function buildQuestionGroups(block: Exclude<EbookExerciseBlock, { kind: 'exercise-set' }>): QuestionGroupInfo[] {
+  const groups: QuestionGroupInfo[] = []
+  let seq = 0
+  if (block.kind === 'exercise-fill') {
+    for (const item of exerciseBlockItems(block.payload)) {
+      if (isExerciseFillContextItem(item)) continue
+      const targetIds =
+        item.segments !== undefined || item.lines !== undefined
+          ? exerciseFillItemSegments(item).flatMap((seg) => {
+              if (seg.kind === 'text' || seg.given === true) return []
+              if (seg.kind === 'blank' && seg.open === true) return []
+              return [seg.kind === 'blank' ? seg.blankId : seg.choiceId]
+            })
+          : [item.itemId]
+      if (targetIds.length === 0) continue
+      seq += 1
+      groups.push({ label: cleanItemSourceLabel(item.sourceLabel, seq), targetIds })
+    }
+    return groups
+  }
+  if (block.kind === 'exercise-choice' || block.kind === 'exercise-order' || block.kind === 'exercise-write') {
+    for (const item of exerciseBlockItems(block.payload)) {
+      if ('given' in item && item.given === true) continue
+      seq += 1
+      const label = 'sourceLabel' in item ? item.sourceLabel : undefined
+      groups.push({ label: cleanItemSourceLabel(label, seq), targetIds: [item.itemId] })
+    }
+    return groups
+  }
+  if (block.kind === 'exercise-match') {
+    for (const item of block.payload.leftItems) {
+      if (item.given === true) continue
+      seq += 1
+      groups.push({ label: cleanItemSourceLabel(item.sourceLabel, seq), targetIds: [item.itemId] })
+    }
+    return groups
+  }
+  return groups
+}
+
 export function useExerciseSession(
   block: Exclude<EbookExerciseBlock, { kind: 'exercise-set' }>,
   embed?: ExerciseEmbed,
@@ -372,19 +425,26 @@ export function useExerciseSession(
     if (liveStatusOf(id) === 'incorrect') incorrectCheckedIds.push(id)
   }
 
+  const questionGroups = buildQuestionGroups(block)
+
   const hasUnrevealedWrong = retryMode && incorrectCheckedIds.some((id) => !activeRevealedWrongIds.has(id))
   const revealWrongAnswers = () => {
     if (!retryMode || incorrectCheckedIds.length === 0) return
     const next = new Set(activeRevealedWrongIds)
-    let added = 0
+    const newlyRevealedIds = new Set<string>()
     for (const id of incorrectCheckedIds) {
       if (!next.has(id)) {
         next.add(id)
-        added += 1
+        newlyRevealedIds.add(id)
       }
     }
     setRevealedWrongIds(next)
-    setLastRevealedCount(added > 0 ? added : next.size)
+    const countSource = newlyRevealedIds.size > 0 ? newlyRevealedIds : next
+    const revealedQuestions =
+      questionGroups.length > 0
+        ? questionGroups.filter((g) => g.targetIds.some((id) => countSource.has(id))).length
+        : countSource.size
+    setLastRevealedCount(revealedQuestions > 0 ? revealedQuestions : countSource.size)
   }
 
   const isAnswerRevealed = (itemId: string) =>
@@ -392,25 +452,14 @@ export function useExerciseSession(
 
   let scoreOverride: { correct: number; total: number } | null = null
   if (retryMode && anyChecked && block.kind === 'exercise-fill') {
-    const fillItems = exerciseBlockItems(block.payload)
     let totalQuestions = 0
     let correctQuestions = 0
     let hasMultiBlank = false
-    for (const item of fillItems) {
-      if (isExerciseFillContextItem(item)) continue
-      const targetIds =
-        item.segments !== undefined || item.lines !== undefined
-          ? exerciseFillItemSegments(item).flatMap((seg) => {
-              if (seg.kind === 'text' || seg.given === true) return []
-              if (seg.kind === 'blank' && seg.open === true) return []
-              return [seg.kind === 'blank' ? seg.blankId : seg.choiceId]
-            })
-          : [item.itemId]
-      if (targetIds.length === 0) continue
-      if (targetIds.length > 1) hasMultiBlank = true
-      if (targetIds.some((id) => liveStatusOf(id) === 'unavailable_media')) continue
+    for (const group of questionGroups) {
+      if (group.targetIds.length > 1) hasMultiBlank = true
+      if (group.targetIds.some((id) => liveStatusOf(id) === 'unavailable_media')) continue
       totalQuestions += 1
-      if (targetIds.every((id) => checkedIds.has(id) && liveStatusOf(id) === 'correct')) {
+      if (group.targetIds.every((id) => checkedIds.has(id) && liveStatusOf(id) === 'correct')) {
         correctQuestions += 1
       }
     }
@@ -430,11 +479,19 @@ export function useExerciseSession(
       statusAnnouncement = summary
     } else {
       const wrongLabels: string[] = []
-      liveGrade.items.forEach((entry, idx) => {
-        if (checkedIds.has(entry.itemId) && entry.status === 'incorrect') {
-          wrongLabels.push(String(idx + 1))
+      if (questionGroups.length > 0) {
+        for (const group of questionGroups) {
+          if (group.targetIds.some((id) => checkedIds.has(id) && liveStatusOf(id) === 'incorrect')) {
+            wrongLabels.push(group.label)
+          }
         }
-      })
+      } else {
+        liveGrade.items.forEach((entry, idx) => {
+          if (checkedIds.has(entry.itemId) && entry.status === 'incorrect') {
+            wrongLabels.push(String(idx + 1))
+          }
+        })
+      }
       statusAnnouncement =
         wrongLabels.length > 0
           ? `${summary} ${host.t('ebook.exercise.statusIncorrectList', { items: wrongLabels.join(', ') })}`
