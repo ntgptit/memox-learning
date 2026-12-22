@@ -145,10 +145,14 @@
   color: var(--eb-ink-muted);
 }
 
-/* Lesson header band colors (full-bleed spacing handled in series.css) */
+/* Lesson header band colors (full-bleed spacing handled in series.css); B3 normal/medium title weight on Beginner */
 [data-book="korean-grammar-in-use/beginner"] .kgiu-beg-lesson-band {
   background-color: var(--kgiu-beg-band);
   color: var(--kgiu-beg-band-ink);
+}
+
+[data-book="korean-grammar-in-use/beginner"] .kgiu-lesson-title {
+  font-weight: 500;
 }
 
 [data-book="korean-grammar-in-use/beginner"] .kgiu-beg-lesson-badge {
@@ -260,6 +264,59 @@
   font-weight: 700;
 }
 
+/* B6: Single-column What's the Difference? white card (SC 108) — bullets on speakerless lines, normal-weight hanging speakers */
+[data-book="korean-grammar-in-use/beginner"] .kgiu-beg-compare-card [data-kgiu-example="warmup"] .eb-example-line:not([data-line-prefix="arrow"]):not([data-line-speaker="true"]) .eb-example-line-source > p {
+  position: relative;
+  padding-left: 16px;
+}
+
+[data-book="korean-grammar-in-use/beginner"] .kgiu-beg-compare-card [data-kgiu-example="warmup"] .eb-example-line:not([data-line-prefix="arrow"]):not([data-line-speaker="true"]) .eb-example-line-source > p::before {
+  content: '•';
+  position: absolute;
+  left: 0;
+  color: var(--eb-ink-muted);
+  font-weight: 700;
+}
+
+[data-book="korean-grammar-in-use/beginner"] .kgiu-beg-compare-card [data-kgiu-example="warmup"] .eb-example-line:not([data-line-prefix="arrow"]):not([data-line-speaker="true"]) .eb-example-line-translation {
+  padding-left: 16px;
+}
+
+[data-book="korean-grammar-in-use/beginner"] .kgiu-beg-compare-card [data-kgiu-example="warmup"] .eb-example-line[data-line-speaker="true"] .eb-example-line-source > p {
+  padding-left: 3rem;
+  text-indent: -3rem;
+}
+
+[data-book="korean-grammar-in-use/beginner"] .kgiu-beg-compare-card [data-kgiu-example="warmup"] .eb-example-line[data-line-speaker="true"] [data-example-speaker] {
+  display: inline-block;
+  min-width: 2.5rem;
+  margin-right: 0.5rem;
+  font-weight: 400;
+  color: var(--eb-ink);
+  text-indent: 0;
+}
+
+[data-book="korean-grammar-in-use/beginner"] .kgiu-beg-compare-card [data-kgiu-example="warmup"] .eb-example-line[data-line-speaker="true"] .eb-example-line-translation {
+  padding-left: 3rem;
+}
+
+/* B11: Beginner formula box (SC 326, 329): fit-content, flat background, no border or border-radius */
+[data-book="korean-grammar-in-use/beginner"] .kgiu-formula-box {
+  width: fit-content;
+  max-width: 100%;
+  border: 0;
+  border-radius: 0;
+  padding: 0.5rem 1.25rem;
+}
+
+/* B12: Beginner overlay diagram top caption (SC 37 calendar date) — bold dark brown */
+[data-book="korean-grammar-in-use/beginner"] [data-diagram-caption="top"] {
+  color: var(--kgiu-beg-heading-ink);
+  font-family: var(--kgiu-sans);
+  font-size: calc(1.25rem * var(--eb-font-scale, 1));
+  font-weight: 700;
+}
+
 /* On Your Own torn-paper kraft ribbon (C6: torn kraft strip, tilted white text with crisp brown outline) */
 [data-book="korean-grammar-in-use/beginner"] .kgiu-beg-practice-ribbon {
   background-color: transparent;
@@ -299,6 +356,15 @@
 [data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="rule"] thead tr:not(.sr-only) th {
   background-color: var(--kgiu-table-head-bg) !important;
   color: var(--kgiu-table-head-ink) !important;
+  text-align: center;
+}
+
+/* B2: Beginner rule table col-0 (SC 83): white background, bold dark ink */
+[data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="rule"] tbody th[scope="row"]:not([data-cell-tone]),
+[data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="rule"] tbody th[data-row-header="true"]:not([data-cell-tone]) {
+  background-color: var(--eb-paper) !important;
+  color: var(--eb-ink) !important;
+  font-weight: 700;
   text-align: center;
 }
 

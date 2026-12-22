@@ -375,7 +375,9 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
               key={item.itemId}
               data-given-item="true"
               data-bogi-item="true"
-              className="kgiu-bogi-box flex flex-wrap items-baseline gap-3 rounded-lg border border-dotted px-4 py-3 text-base leading-relaxed"
+              className={`kgiu-bogi-box flex flex-wrap items-baseline gap-3 rounded-lg border border-dotted px-4 py-3 text-base leading-relaxed${
+                isColumns2 ? ' sm:col-span-2' : ''
+              }`}
             >
               <span className="kgiu-bogi-pill shrink-0 rounded px-2 py-0.5 font-sans text-xs font-bold leading-none">
                 보기

@@ -1346,4 +1346,72 @@ describe('UI-4 blockers (UO-1..UO-4, UO-8, UO-33, K2..K5, Q3, Q4)', () => {
     expect(kitC.querySelector('[data-block="ex-k23"] [data-prompt-num="1"]')?.textContent).toBe('1')
     expect(kitC.querySelector('[data-block="ex-k23"] .kgiu-ex-prompt')?.textContent).toBe('다음 문장을 완성하십시오.')
   })
+
+  it('UI-6 Group B: B6 single-col compare white card, B10 data-group-mid rows, B12 overlay top caption', async () => {
+    const begVol = await loadVolumeDefinition('korean-grammar-in-use/beginner')
+    const bDoc: EbookChapterDocument = {
+      schemaVersion: 1,
+      templateKey: 'korean-grammar-in-use/beginner',
+      pages: [
+        {
+          pageId: 'p-b6',
+          pageOrder: 1,
+          pageLabel: '108',
+          pageKind: 'lesson',
+          blocks: [
+            {
+              blockId: 'cmp-h',
+              kind: 'section-heading',
+              appearance: 'label-compare',
+              frame: { frameId: 'f-cmp', kind: 'compare' },
+              payload: { level: 3, title: "What's the Difference?" },
+            },
+            {
+              blockId: 'cmp-note',
+              kind: 'page-note',
+              appearance: 'prose',
+              frame: { frameId: 'f-cmp', kind: 'compare' },
+              payload: { tone: 'info', body: '설명 문장입니다.' },
+            },
+            {
+              blockId: 'tbl-b10',
+              kind: 'cue-table',
+              payload: {
+                headers: ['분류', '품사', '형태', '기본형', '활용'],
+                headerColumns: 2,
+                rows: [
+                  { lineId: 'g-r1', cells: [{ text: '긍정', rowSpan: 4 }, { text: 'A', rowSpan: 2 }, { text: '–아/어야', rowSpan: 2 }, '크다', '커야'] },
+                  { lineId: 'g-r2', cells: ['작다', '작아야'] },
+                  { lineId: 'g-r3', cells: [{ text: 'V', rowSpan: 2 }, { text: '–아/어야', rowSpan: 2 }, '가다', '가야'] },
+                  { lineId: 'g-r4', cells: ['먹다', '먹어야'] },
+                ],
+              },
+            },
+            {
+              blockId: 'dia-b12',
+              kind: 'labeled-diagram',
+              appearance: 'overlay',
+              payload: {
+                assetId: 'cal-img',
+                alt: '달력 그림',
+                caption: '2026년 5월 7일 목요일',
+                hotspots: [],
+              },
+            },
+          ],
+        },
+      ],
+    }
+    const { container } = render(<EbookChapterRenderer document={bDoc} host={makeHost()} volume={begVol} mode="crafted" />)
+    expect(container.querySelector('[data-kgiu-compare-card="single"]')).not.toBeNull()
+    const rows = container.querySelectorAll('[data-block="tbl-b10"] tbody tr')
+    expect(rows[0]?.getAttribute('data-group-mid')).toBe('true')
+    expect(rows[1]?.getAttribute('data-group-mid')).toBeNull()
+    expect(rows[2]?.getAttribute('data-group-mid')).toBe('true')
+    expect(rows[3]?.getAttribute('data-group-mid')).toBeNull()
+    expect(container.querySelectorAll('[data-block="tbl-b10"] th[data-row-header-col="1"]').length).toBe(2)
+    const diaChildren = Array.from(container.querySelectorAll('[data-block="dia-b12"] > div > *'))
+    expect(diaChildren[0]?.getAttribute('data-diagram-caption')).toBe('top')
+    expect(diaChildren[0]?.textContent).toBe('2026년 5월 7일 목요일')
+  })
 })

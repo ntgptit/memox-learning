@@ -361,10 +361,12 @@ export function createKgiuPageLayout(options?: {
   renderFrame?: (props: FrameRenderProps) => ReactNode
   hideExerciseTranslationsByDefault?: boolean
   alignedCompareTable?: boolean
+  singleCompareWhiteCard?: boolean
 }): PageLayoutStrategy {
   const FrameRenderer = options?.renderFrame ?? KgiuFrameGroup
   const hideByDefault = options?.hideExerciseTranslationsByDefault === true
   const alignedCompareTable = options?.alignedCompareTable === true
+  const singleCompareWhiteCard = options?.singleCompareWhiteCard === true
 
   return {
     id: options?.id ?? 'kgiu-stacked-with-drill-tips',
@@ -528,7 +530,33 @@ export function createKgiuPageLayout(options?: {
                   alignedCompareTable && run.frame.kind === 'compare'
                     ? renderAlignedCompareBlocks(run.blocks, wrappedRenderBlock)
                     : null
-                const body = alignedContent ?? renderFrameBlocks(run.blocks, wrappedRenderBlock)
+                const isSingleCompareCard =
+                  singleCompareWhiteCard &&
+                  run.frame.kind === 'compare' &&
+                  !run.blocks.some((b) => b.frame?.column !== undefined)
+                const body = alignedContent
+                  ? alignedContent
+                  : isSingleCompareCard
+                    ? (() => {
+                        const headBlocks = run.blocks.filter(
+                          (b) => b.kind === 'section-heading' && b.appearance === 'label-compare',
+                        )
+                        const cardBlocks = run.blocks.filter((b) => !headBlocks.includes(b))
+                        return (
+                          <>
+                            {headBlocks.map((b) => wrappedRenderBlock(b))}
+                            {cardBlocks.length > 0 ? (
+                              <div
+                                data-kgiu-compare-card="single"
+                                className="kgiu-beg-compare-card flex flex-col gap-4 rounded-md bg-[var(--eb-paper)] p-4 sm:p-6"
+                              >
+                                {cardBlocks.map((b) => wrappedRenderBlock(b))}
+                              </div>
+                            ) : null}
+                          </>
+                        )
+                      })()
+                    : renderFrameBlocks(run.blocks, wrappedRenderBlock)
                 const rendered = (
                   <FrameRenderer key={run.frame.frameId} frame={run.frame} ariaLabel={ariaLabel} blocks={run.blocks}>
                     {body}

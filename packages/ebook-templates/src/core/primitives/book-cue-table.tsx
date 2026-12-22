@@ -302,6 +302,7 @@ export function DefaultCueTable({
                           rowSpan={rowSpan}
                           colSpan={colSpan}
                           data-row-header="true"
+                          data-row-header-col={realCol > 0 ? String(realCol) : undefined}
                           data-cell-tone={meta?.tone}
                           className="px-3 py-2 text-left font-semibold text-foreground"
                         >

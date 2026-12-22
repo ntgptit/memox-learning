@@ -44,6 +44,7 @@ function BeginnerFrameGroup(props: FrameRenderProps): ReactNode {
 const beginnerPageLayout = createKgiuPageLayout({
   id: 'kgiu-beginner-layout',
   renderFrame: BeginnerFrameGroup,
+  singleCompareWhiteCard: true,
 })
 
 function PushpinIcon(): ReactNode {

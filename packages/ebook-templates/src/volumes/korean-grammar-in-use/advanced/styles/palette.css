@@ -177,7 +177,7 @@
   content: none;
 }
 
-[data-book="korean-grammar-in-use/advanced"] [data-kgiu-example="prose"] .eb-example-line-translation {
+[data-book="korean-grammar-in-use/advanced"] [data-kgiu-example="prose"] .eb-example-line:not([data-line-prefix="arrow"]) .eb-example-line-translation {
   padding-left: 0;
 }
 
@@ -191,8 +191,8 @@
   content: '•';
 }
 
-[data-book="korean-grammar-in-use/advanced"] .kgiu-frame-note [data-kgiu-example="prose"] .eb-example-line-translation,
-[data-book="korean-grammar-in-use/advanced"] .kgiu-frame-compare [data-kgiu-example="prose"] .eb-example-line-translation {
+[data-book="korean-grammar-in-use/advanced"] .kgiu-frame-note [data-kgiu-example="prose"] .eb-example-line:not([data-line-prefix="arrow"]) .eb-example-line-translation,
+[data-book="korean-grammar-in-use/advanced"] .kgiu-frame-compare [data-kgiu-example="prose"] .eb-example-line:not([data-line-prefix="arrow"]) .eb-example-line-translation {
   padding-left: 16px;
 }
 
