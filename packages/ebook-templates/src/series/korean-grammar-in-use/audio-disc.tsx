@@ -33,7 +33,7 @@ export function KgiuDiscAudioTrigger({
         aria-pressed={status === 'playing'}
         data-audio-status={status}
         data-audio-style={isHeadphone ? 'headphone' : 'disc'}
-        className={`kgiu-disc-btn relative inline-flex size-11 shrink-0 flex-col items-center justify-center rounded-full border-2 text-center leading-none shadow-2xs transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
+        className={`kgiu-disc-btn relative inline-flex size-11 shrink-0 flex-col items-center justify-center rounded-full border-2 text-center leading-none shadow-2xs transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
           isHeadphone ? 'mt-2' : ''
         }`}
       >

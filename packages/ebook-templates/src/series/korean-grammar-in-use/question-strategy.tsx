@@ -46,7 +46,7 @@ function KgiuExerciseTranslationScope({
       data-kgiu-tr-toggle={blockId}
       aria-pressed={revealed}
       onClick={toggle}
-      className="kgiu-ex-tr-toggle inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:min-h-9"
+      className="kgiu-ex-tr-toggle inline-flex min-h-11 shrink-0 self-end items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:min-h-9 sm:self-auto"
     >
       {host.t('ebook.exercise.showTranslation')}
     </button>
@@ -97,7 +97,13 @@ export function createKgiuQuestionStrategy(options?: {
       const trailingControl = headerControl ?? scopeInfo?.toggleControl ?? null
       const sourceIsAscii = source !== undefined && !/[가-힣]/.test(source)
       return (
-        <div className={hidePromptVisually ? 'flex flex-wrap items-center justify-end gap-2' : 'flex flex-wrap items-start justify-between gap-2'}>
+        <div
+          className={
+            hidePromptVisually
+              ? 'flex flex-wrap items-center justify-end gap-2'
+              : 'flex flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between'
+          }
+        >
           <div
             data-continued-prompt={hidePromptVisually ? 'hidden' : undefined}
             className={hidePromptVisually ? 'sr-only' : 'flex min-w-0 flex-1 flex-wrap items-center gap-3'}

@@ -53,7 +53,7 @@ export function KgiuTipBubble({ block }: { block: GlossaryBoxBlock }): ReactNode
                   audioCue: entry.audioCue,
                 })
               }
-              className="kgiu-tip-entry flex w-full cursor-pointer items-baseline gap-2 rounded px-1.5 py-0.5 text-left transition-colors hover:bg-[var(--eb-surface-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="kgiu-tip-entry flex w-full cursor-pointer items-baseline gap-2 rounded px-1.5 py-0.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               <strong className="shrink-0 font-sans font-bold text-[var(--eb-ink)]">
                 {renderInlineEmphasis(entry.term)}

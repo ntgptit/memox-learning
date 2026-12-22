@@ -54,10 +54,13 @@ export function KgiuBrushBanner({
             {renderInlineEmphasis(chapterBadge)}
           </span>
         ) : null}
-        <span className="kgiu-brush-text relative z-10 inline-flex items-baseline gap-1 text-white">
+        <span className="kgiu-brush-text relative z-10 inline text-white">
           <span className="kgiu-brush-head font-extrabold leading-tight">{renderInlineEmphasis(head)}</span>
           {tail ? (
-            <span className="kgiu-brush-tail font-bold leading-tight opacity-95">{renderInlineEmphasis(tail)}</span>
+            <>
+              {' '}
+              <span className="kgiu-brush-tail font-bold leading-tight opacity-95">{renderInlineEmphasis(tail)}</span>
+            </>
           ) : null}
         </span>
       </h3>

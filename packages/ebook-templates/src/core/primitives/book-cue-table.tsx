@@ -298,7 +298,7 @@ export function DefaultCueTable({
                   aria-label={`${stripInlineEmphasis(label)} ${stripInlineEmphasis(group.label)}`.trim()}
                   className="eb-cue-table-scroll overflow-x-auto rounded-xl border border-border"
                 >
-                  <div className="border-b border-border bg-muted/50 px-3 py-2 text-sm font-semibold text-foreground">
+                  <div className="eb-cue-mobile-group-head border-b border-border bg-muted/50 px-3 py-2 text-sm font-semibold text-foreground">
                     <span>{renderInlineEmphasis(group.label)}</span>
                     {group.translated ? (
                       <span lang={translationLang} className="eb-muted-ink ml-2 text-xs font-normal">

@@ -761,7 +761,7 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
         data-slot="row"
         onClick={onSelect}
         aria-pressed={saved}
-        className="kgiu-vocab-row flex min-h-11 w-full cursor-pointer items-baseline justify-between gap-2 rounded-lg px-2 py-1 text-left text-sm transition-colors hover:bg-[var(--eb-surface-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="kgiu-vocab-row flex min-h-11 w-full cursor-pointer items-baseline justify-between gap-2 rounded-lg px-2 py-1 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         <span className="flex min-w-0 flex-1 items-baseline gap-2">
           {media}
