@@ -180,16 +180,19 @@ export function renderFillSegments({
     const answer = answersByItem[segment.blankId]
     const val = answer?.kind === 'text' ? answer.value : ''
     const st = statusOf(segment.blankId)
+    const longestAccepted = (segment.acceptedAnswers ?? []).reduce((max, ans) => Math.max(max, ans.trim().length), 0)
+    const minChars = longestAccepted > 0 ? Math.max(7, Math.min(34, Math.round(longestAccepted * 1.45) + 3)) : undefined
 
     return (
-      <span key={segment.blankId} data-grade-status={st} className="inline-flex flex-wrap items-baseline gap-1.5">
+      <span key={segment.blankId} data-grade-status={st} className="inline-flex max-w-full flex-wrap items-baseline gap-1.5">
         {labelNode}
-        <span className="inline-flex items-baseline whitespace-nowrap">
+        <span className="inline-flex max-w-full items-baseline">
           <BookBlankInput
             value={val}
             ariaLabel={ariaLabel}
             describedBy={segDescribedBy}
             status={st}
+            minChars={minChars}
             disabled={lockedOf(segment.blankId)}
             onChange={(nextVal) => host.onAnswerChange(refOf(segment.blankId), { kind: 'text', value: nextVal })}
           />
@@ -226,7 +229,7 @@ export function renderFillLines({
   describedBy?: string
 }): ReactNode {
   return (
-    <div data-fill-lines="" className="flex min-w-0 flex-col gap-1.5">
+    <div data-fill-lines="" className="flex min-w-0 flex-1 flex-col gap-1.5">
       {lines.map((line) => {
         const lineText = line.segments.map((s) => (s.kind === 'text' ? s.text : '')).join('')
         const lineTr = resolveTranslation(host, translationKey.line(line.lineId), lineText || undefined)

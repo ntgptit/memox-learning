@@ -139,6 +139,11 @@ export const defaultOptionalCapabilities: Required<Omit<EbookOptionalCapabilitie
   ),
 }
 
+export interface EbookChapterMeta {
+  badge?: string
+  title?: string
+}
+
 export interface EbookRenderContextValue {
   kit: EbookTemplateKit
   capabilities: ResolvedOptionalCapabilities
@@ -146,6 +151,7 @@ export interface EbookRenderContextValue {
   host: EbookRuntimeHost
   mode: EbookRenderMode
   templateKey?: string
+  chapterMeta?: EbookChapterMeta
   customBlockRenderers: Readonly<Record<string, EbookCustomBlockRenderer>>
   availableMediaAssetIds?: ReadonlySet<string>
   availableTrackKeys?: ReadonlySet<string>
@@ -159,6 +165,7 @@ export function EbookRenderProvider({
   host,
   mode,
   templateKey,
+  chapterMeta,
   customBlockRenderers,
   availableMediaAssetIds,
   availableTrackKeys,
@@ -169,6 +176,7 @@ export function EbookRenderProvider({
   host: EbookRuntimeHost
   mode: EbookRenderMode
   templateKey?: string
+  chapterMeta?: EbookChapterMeta
   customBlockRenderers?: Readonly<Record<string, EbookCustomBlockRenderer>>
   availableMediaAssetIds?: ReadonlySet<string>
   availableTrackKeys?: ReadonlySet<string>
@@ -190,6 +198,7 @@ export function EbookRenderProvider({
         host,
         mode,
         templateKey,
+        chapterMeta,
         customBlockRenderers: customBlockRenderers ?? {},
         availableMediaAssetIds,
         availableTrackKeys,
@@ -199,6 +208,17 @@ export function EbookRenderProvider({
       {children}
     </EbookRenderContext.Provider>
   )
+}
+
+export function EbookHostOverrideProvider({
+  host,
+  children,
+}: {
+  host: EbookRuntimeHost
+  children: ReactNode
+}): ReactNode {
+  const parent = useEbookRenderContext()
+  return <EbookRenderContext.Provider value={{ ...parent, host }}>{children}</EbookRenderContext.Provider>
 }
 
 export function useEbookRenderContext(): EbookRenderContextValue {

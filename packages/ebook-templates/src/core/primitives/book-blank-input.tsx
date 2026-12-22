@@ -11,6 +11,7 @@ export interface BookBlankInputProps {
   disabled?: boolean
   status?: EbookItemGradeStatus
   fullWidth?: boolean
+  minChars?: number
   describedBy?: string
 }
 
@@ -22,11 +23,13 @@ export function BookBlankInput({
   disabled,
   status,
   fullWidth = false,
+  minChars,
   describedBy,
 }: BookBlankInputProps): ReactNode {
+  const baseChars = minChars !== undefined ? Math.max(7, Math.min(36, minChars)) : 7
   const widthStyle = fullWidth
     ? undefined
-    : { width: `${Math.max(7, Math.min(26, value.length + 3))}ch` }
+    : { width: `${Math.max(baseChars, Math.min(36, value.length + 3))}ch` }
 
   return (
     <input

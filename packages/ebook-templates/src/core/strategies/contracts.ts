@@ -111,9 +111,16 @@ export interface VisualOptionCardRenderProps {
 
 export interface QuestionPresentationStrategy {
   readonly id: string
+  readonly ExerciseScope?: (props: { blockId: string; blockKind: string; children: ReactNode }) => ReactNode
   readonly BlockPrompt: (props: QuestionBlockPromptProps) => ReactNode
   readonly ItemFrame: (props: QuestionItemFrameProps) => ReactNode
-  readonly ChoiceList: (props: { groupProps: Record<string, unknown>; choiceLayout?: 'stack' | 'row'; children: ReactNode }) => ReactNode
+  readonly ChoiceList: (props: {
+    groupProps: Record<string, unknown>
+    choiceLayout?: 'stack' | 'row'
+    optionCount?: number
+    allShort?: boolean
+    children: ReactNode
+  }) => ReactNode
   readonly ChoiceOption: (props: ChoiceOptionRenderProps) => ReactNode
   readonly VisualOptionGrid: (props: { groupProps: Record<string, unknown>; optionCount: number; children: ReactNode }) => ReactNode
   readonly VisualOptionCard: (props: VisualOptionCardRenderProps) => ReactNode

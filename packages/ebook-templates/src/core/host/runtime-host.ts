@@ -181,11 +181,18 @@ export function formatDefaultEbookMessage(
   )
 }
 
+export interface EbookMediaMeta {
+  width?: number
+  height?: number
+  alt?: string
+}
+
 export interface EbookRuntimeHost {
   sessionContext: EbookSessionContext
   t: (key: string, values?: Record<string, string | number>) => string
   controls: EbookUiControls
   resolveMediaUrl: (assetId: string) => string | null
+  resolveMediaMeta?: (assetId: string) => EbookMediaMeta | undefined
   resolveAudioTrackUrl?: (trackKey: string) => string | null
   answers: Readonly<Record<string, EbookAnswerState | undefined>>
   onAnswerChange: (ref: { blockId: string; itemId: string; exerciseVersion: number }, value: EbookAnswerValue) => void

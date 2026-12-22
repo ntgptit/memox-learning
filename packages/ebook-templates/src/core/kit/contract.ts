@@ -49,7 +49,7 @@ export interface EbookCoreKit {
   DialogueItem: (props: { speaker: string; children: ReactNode; translation?: string; translationLang?: string; appearance?: string }) => ReactNode
   VocabChip: (props: { term: string; subtext?: string; media?: ReactNode; saved?: boolean; onSelect?: () => void }) => ReactNode
   AnswerLine: (props: { index?: number; before?: string; after?: string; input: ReactNode; status?: string }) => ReactNode
-  ItemNumber: (props: { value: number | string }) => ReactNode
+  ItemNumber: (props: { value: number | string; sourceLabel?: string }) => ReactNode
   NoteCallout: (props: {
     tone: 'info' | 'tip' | 'culture' | 'pronunciation' | 'warning'
     title?: string
@@ -61,7 +61,7 @@ export interface EbookCoreKit {
     level?: 1 | 2 | 3
     children: ReactNode
   }) => ReactNode
-  IllustrationFrame: (props: { src: string | null; alt: string; caption?: string }) => ReactNode
+  IllustrationFrame: (props: { src: string | null; alt: string; caption?: string; assetId?: string }) => ReactNode
 }
 
 export interface EbookIllustrationGalleryItem {
@@ -99,7 +99,7 @@ export interface EbookOptionalCapabilities {
     columns?: 2 | 3
     appearance?: string
   }) => ReactNode
-  LabeledDiagramOverlay?: (props: { src: string | null; alt: string; appearance?: string; children: ReactNode }) => ReactNode
+  LabeledDiagramOverlay?: (props: { src: string | null; alt: string; appearance?: string; assetId?: string; children: ReactNode }) => ReactNode
   SpeakingDrill?: (props: {
     block: Extract<EbookBlock, { kind: 'speaking-drill' }>
     mode: EbookRenderMode

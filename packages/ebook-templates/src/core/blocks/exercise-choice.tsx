@@ -52,7 +52,9 @@ export function ExerciseChoiceView({ block, session }: { block: ChoiceBlock; ses
     const itemNumber = rawNumber !== null && rawNumber !== undefined ? sourceItemNumber(item, rawNumber) : item.sourceLabel
     const itemLabel = item.sourceLabel ?? choiceItemLabels[idx] ?? String(itemNumber ?? idx + 1)
     const numberNode =
-      item.continuedFrom !== undefined || itemNumber === undefined ? null : <coreKit.ItemNumber value={itemNumber} />
+      item.continuedFrom !== undefined || itemNumber === undefined ? null : (
+        <coreKit.ItemNumber value={itemNumber} sourceLabel={item.sourceLabel} />
+      )
     const answer = answersByItem[item.itemId]
     const picked = new Set(answer?.kind === 'choice' ? answer.optionIds : [])
     const givenCorrectSet = isGiven ? new Set(item.correctOptionIds) : null
@@ -252,7 +254,12 @@ export function ExerciseChoiceView({ block, session }: { block: ChoiceBlock; ses
         })}
       </question.VisualOptionGrid>
     ) : (
-      <question.ChoiceList groupProps={optionGroup} choiceLayout={item.choiceLayout}>
+      <question.ChoiceList
+        groupProps={optionGroup}
+        choiceLayout={item.choiceLayout}
+        optionCount={item.options.length}
+        allShort={item.options.every((opt) => stripInlineEmphasis(opt.label).trim().length <= 18)}
+      >
         {item.options.map((opt) => (
           <question.ChoiceOption
             key={opt.optionId}

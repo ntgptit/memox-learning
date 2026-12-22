@@ -135,7 +135,10 @@ export function renderItemMedia(
   if (media.flagCode) return <EbookFlagSvg code={media.flagCode} />
   if (media.assetId) {
     const src = host.resolveMediaUrl(media.assetId)
-    const resolvedAlt = stripInlineEmphasis(media.alt ?? alt)
+    const meta = host.resolveMediaMeta?.(media.assetId)
+    const resolvedAlt = stripInlineEmphasis(media.alt ?? meta?.alt ?? alt)
+    const aspectStyle =
+      meta?.width && meta?.height ? { aspectRatio: `${String(meta.width)} / ${String(meta.height)}` } : undefined
     if (size === 'large') {
       if (src) {
         return (
@@ -143,6 +146,7 @@ export function renderItemMedia(
             src={src}
             alt={resolvedAlt}
             data-media-size="large"
+            data-media-slot={media.assetId}
             className="max-h-56 w-auto max-w-full shrink-0 rounded-lg object-contain"
           />
         )
@@ -152,9 +156,11 @@ export function renderItemMedia(
           role="img"
           aria-label={resolvedAlt}
           data-media-size="large"
+          data-media-slot={media.assetId}
+          style={aspectStyle}
           className="eb-image-placeholder flex min-h-24 w-40 shrink-0 items-center justify-center rounded-lg border border-dashed border-border p-3 text-center text-xs"
         >
-          {renderInlineEmphasis(media.alt ?? alt)}
+          {renderInlineEmphasis(media.alt ?? meta?.alt ?? alt)}
         </div>
       )
     }

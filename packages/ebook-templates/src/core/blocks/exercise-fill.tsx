@@ -88,7 +88,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
             ) : null}
             {hintHead}
             {item.lines !== undefined ? (
-              <div className="flex flex-wrap items-start gap-2">
+              <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
                 {media}
                 {item.audioCue ? <AudioTrigger cue={item.audioCue} /> : null}
                 {renderFillLines({
@@ -136,7 +136,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
         >
           {!hideNumber && resolvedNum !== null ? (
             <span className="shrink-0">
-              <coreKit.ItemNumber value={resolvedNum} />
+              <coreKit.ItemNumber value={resolvedNum} sourceLabel={item.sourceLabel} />
             </span>
           ) : allGiven ? (
             <span className="eb-given-badge shrink-0 rounded-full border px-2 py-0.5 text-xs font-semibold">
@@ -151,7 +151,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
             ) : null}
             {hintHead}
             {item.lines !== undefined ? (
-              <div className="flex min-w-0 flex-wrap items-start gap-2">
+              <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
                 {media}
                 {item.audioCue ? <AudioTrigger cue={item.audioCue} /> : null}
                 {renderFillLines({
@@ -192,6 +192,8 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
     }
 
     const num = resolvedNum ?? idx + 1
+    const longestSingleAccepted = (item.acceptedAnswers ?? []).reduce((max, ans) => Math.max(max, ans.trim().length), 0)
+    const singleMinChars = longestSingleAccepted > 0 ? Math.max(7, Math.min(34, Math.round(longestSingleAccepted * 1.45) + 3)) : undefined
 
     const answer = answersByItem[item.itemId]
     const val = answer?.kind === 'text' ? answer.value : ''
@@ -276,7 +278,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
     return (
       <div key={item.itemId} data-numbered-row="" className="flex items-baseline gap-2">
         <span className="shrink-0">
-          <coreKit.ItemNumber value={num} />
+          <coreKit.ItemNumber value={num} sourceLabel={item.sourceLabel} />
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           {hasPrompt ? (
@@ -293,12 +295,13 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
               after={rest || undefined}
               status={st}
               input={
-                <span className="inline-flex items-baseline whitespace-nowrap">
+                <span className="inline-flex max-w-full items-baseline">
                   <BookBlankInput
                     value={val}
                     ariaLabel={`${blockPrompt ?? ''} #${fillItemLabels[idx] ?? String(num)}`.trim()}
                     describedBy={describedBy}
                     status={st}
+                    minChars={singleMinChars}
                     disabled={lockedOf(item.itemId)}
                     onChange={(nextVal) => changeAnswer(refOf(item.itemId), { kind: 'text', value: nextVal })}
                   />

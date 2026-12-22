@@ -148,6 +148,18 @@ export function EbookChapterRenderer({
   const safeScale = Number.isFinite(fontScale) && fontScale > 0 ? fontScale : 1
   const rootStyle = safeScale === 1 ? undefined : ({ '--eb-font-scale': String(safeScale) } as CSSProperties)
   const pageCount = document.pages.length
+  let chapterBadge: string | undefined
+  let chapterTitle: string | undefined
+  for (const page of document.pages) {
+    for (const block of page.blocks) {
+      if (block.kind === 'section-heading' && block.payload.level === 1) {
+        chapterBadge = block.payload.badge
+        chapterTitle = block.payload.title
+        break
+      }
+    }
+    if (chapterTitle !== undefined) break
+  }
 
   return (
     <div
@@ -166,6 +178,7 @@ export function EbookChapterRenderer({
         host={host}
         mode={effectiveMode}
         templateKey={volume?.templateKey ?? document.templateKey}
+        chapterMeta={chapterTitle !== undefined || chapterBadge !== undefined ? { badge: chapterBadge, title: chapterTitle } : undefined}
         customBlockRenderers={volume?.customBlockRenderers}
         availableMediaAssetIds={availableMediaAssetIds}
         availableTrackKeys={availableTrackKeys}

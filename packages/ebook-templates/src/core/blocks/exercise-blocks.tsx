@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { useKit } from '../kit/context.tsx'
 import type { EbookExerciseBlock } from '../schema/index.ts'
 import { AudioTrigger } from './audio-trigger.tsx'
 import { ExerciseChoiceView } from './exercise-choice.tsx'
@@ -15,7 +16,7 @@ import { WriteReplayButton } from './write-cues.tsx'
 
 export type { ExerciseEmbed }
 
-export function ExerciseBlockView({
+function ExerciseBlockBody({
   block,
   embed,
 }: {
@@ -75,4 +76,23 @@ export function ExerciseBlockView({
       )}
     </section>
   )
+}
+
+export function ExerciseBlockView({
+  block,
+  embed,
+}: {
+  block: Exclude<EbookExerciseBlock, { kind: 'exercise-set' }>
+  embed?: ExerciseEmbed
+}): ReactNode {
+  const { strategies } = useKit()
+  const Scope = strategies.question.ExerciseScope
+  if (Scope && !embed) {
+    return (
+      <Scope blockId={block.blockId} blockKind={block.kind}>
+        <ExerciseBlockBody block={block} embed={embed} />
+      </Scope>
+    )
+  }
+  return <ExerciseBlockBody block={block} embed={embed} />
 }

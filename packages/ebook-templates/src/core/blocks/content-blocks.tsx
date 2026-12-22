@@ -132,16 +132,27 @@ function renderCueTableCell(host: EbookRuntimeHost, blockId: string, cell: Ebook
         <div className="flex flex-col gap-1">
           {cell.lines.map((line) => {
             const lineImg = line.assetId ? host.resolveMediaUrl(line.assetId) : null
-            const lineAlt = stripInlineEmphasis(line.alt ?? line.text)
+            const lineMeta = line.assetId ? host.resolveMediaMeta?.(line.assetId) : undefined
+            const lineAlt = stripInlineEmphasis(line.alt ?? lineMeta?.alt ?? line.text)
+            const lineAspect =
+              lineMeta?.width && lineMeta?.height
+                ? { aspectRatio: `${String(lineMeta.width)} / ${String(lineMeta.height)}` }
+                : undefined
             const lineTr = resolveTranslation(host, translationKey.line(line.lineId), line.text)
             return (
               <div key={line.lineId} className="flex flex-col gap-0.5">
                 {line.assetId ? (
                   lineImg ? (
-                    <img src={lineImg} alt={lineAlt} className="max-h-24 w-auto self-start rounded object-contain" />
+                    <img src={lineImg} alt={lineAlt} data-media-slot={line.assetId} className="max-h-24 w-auto self-start rounded object-contain" />
                   ) : (
-                    <div role="img" aria-label={lineAlt} className="eb-image-placeholder rounded border border-dashed border-border px-2 py-1 text-xs">
-                      {renderInlineEmphasis(line.alt ?? '')}
+                    <div
+                      role="img"
+                      aria-label={lineAlt}
+                      data-media-slot={line.assetId}
+                      style={lineAspect}
+                      className="eb-image-placeholder flex items-center justify-center rounded border border-dashed border-border px-2 py-1 text-xs"
+                    >
+                      {renderInlineEmphasis(line.alt ?? lineMeta?.alt ?? '')}
                     </div>
                   )
                 ) : null}
@@ -1013,7 +1024,12 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
             <div className="flex flex-col gap-3">
               {scenes.map((scene, sceneIdx) => {
                 const imgSrc = scene.assetId ? host.resolveMediaUrl(scene.assetId) : null
-                const alt = stripInlineEmphasis(scene.alt ?? '')
+                const meta = scene.assetId ? host.resolveMediaMeta?.(scene.assetId) : undefined
+                const alt = stripInlineEmphasis(scene.alt ?? meta?.alt ?? '')
+                const aspectStyle =
+                  meta?.width && meta?.height
+                    ? { aspectRatio: `${String(meta.width)} / ${String(meta.height)}` }
+                    : undefined
                 return (
                   <div
                     key={scene.key}
@@ -1028,15 +1044,18 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
                         <img
                           src={imgSrc}
                           alt={alt}
+                          data-media-slot={scene.assetId}
                           className="max-h-48 w-auto shrink-0 rounded-xl object-contain sm:w-44"
                         />
                       ) : (
                         <div
                           role="img"
                           aria-label={alt}
+                          data-media-slot={scene.assetId}
+                          style={aspectStyle}
                           className="eb-image-placeholder flex min-h-24 w-full shrink-0 items-center justify-center rounded-xl border border-dashed border-border p-3 text-center text-xs sm:w-44"
                         >
-                          {renderInlineEmphasis(scene.alt ?? '')}
+                          {renderInlineEmphasis(scene.alt ?? meta?.alt ?? '')}
                         </div>
                       )
                     ) : null}
@@ -1218,6 +1237,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
           <div
             key={line.lineId}
             data-line-role={line.role}
+            data-line-prefix={/^\s*[→=]/.test(line.text) ? 'arrow' : undefined}
             className={callout || caption ? 'eb-example-line flex flex-col items-center gap-0.5 text-center' : 'eb-example-line flex flex-col gap-0.5'}
           >
             <div
@@ -1261,7 +1281,12 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
         <div className="flex flex-col gap-3">
           {groupLinesByScene(framed).map((scene, sceneIdx) => {
             const imgSrc = scene.assetId ? host.resolveMediaUrl(scene.assetId) : null
-            const alt = stripInlineEmphasis(scene.alt ?? '')
+            const meta = scene.assetId ? host.resolveMediaMeta?.(scene.assetId) : undefined
+            const alt = stripInlineEmphasis(scene.alt ?? meta?.alt ?? '')
+            const aspectStyle =
+              meta?.width && meta?.height
+                ? { aspectRatio: `${String(meta.width)} / ${String(meta.height)}` }
+                : undefined
             return (
               <div
                 key={scene.key}
@@ -1273,14 +1298,16 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
               >
                 {scene.assetId ? (
                   imgSrc ? (
-                    <img src={imgSrc} alt={alt} className="max-h-48 w-auto shrink-0 rounded-xl object-contain sm:w-44" />
+                    <img src={imgSrc} alt={alt} data-media-slot={scene.assetId} className="max-h-48 w-auto shrink-0 rounded-xl object-contain sm:w-44" />
                   ) : (
                     <div
                       role="img"
                       aria-label={alt}
+                      data-media-slot={scene.assetId}
+                      style={aspectStyle}
                       className="eb-image-placeholder flex min-h-24 w-full shrink-0 items-center justify-center rounded-xl border border-dashed border-border p-3 text-center text-xs sm:w-44"
                     >
-                      {renderInlineEmphasis(scene.alt ?? '')}
+                      {renderInlineEmphasis(scene.alt ?? meta?.alt ?? '')}
                     </div>
                   )
                 ) : null}
@@ -1442,6 +1469,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
           src={host.resolveMediaUrl(block.payload.assetId)}
           alt={alt}
           caption={caption}
+          assetId={block.payload.assetId}
         />
       )
     }
@@ -1486,6 +1514,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
             src={diagramSrc}
             alt={tr(translationKey.alt(block.blockId)) ?? block.payload.alt}
             appearance={block.appearance}
+            assetId={block.payload.assetId}
           >
             {diagramSrc !== null
               ? block.payload.hotspots.map((spot, idx) => {
