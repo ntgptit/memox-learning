@@ -1,4 +1,5 @@
 // Playwright helpers shared by live verification scripts.
+import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -44,14 +45,62 @@ export function trustedOrigins() {
   return out
 }
 
-function isPidAlive(pid) {
-  if (!Number.isInteger(pid) || pid <= 0) return false
+function probeListeningPreviewProcess(portNum) {
   try {
-    process.kill(pid, 0)
-    return true
-  } catch (err) {
-    return err?.code === 'EPERM'
+    if (process.platform === 'win32') {
+      const ps = [
+        `$lids = @(Get-NetTCPConnection -LocalPort ${portNum} -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique)`,
+        'if ($lids.Count -ne 1) { exit 0 }',
+        '$lid = $lids[0]',
+        '$p = Get-CimInstance Win32_Process -Filter "ProcessId=$lid" -ErrorAction SilentlyContinue',
+        'if ($p) { Write-Output ("$lid|" + $p.CreationDate.ToUniversalTime().ToString("o") + "|" + $p.CommandLine) }',
+      ].join('; ')
+      const out = execFileSync('powershell.exe', ['-NoProfile', '-Command', ps], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+      if (!out) return null
+      const first = out.indexOf('|')
+      const second = first === -1 ? -1 : out.indexOf('|', first + 1)
+      if (first === -1 || second === -1) return null
+      return {
+        pid: Number.parseInt(out.slice(0, first).trim(), 10),
+        creationDate: out.slice(first + 1, second).trim(),
+        commandLine: out.slice(second + 1),
+      }
+    }
+    let pids = []
+    try {
+      pids = [
+        ...new Set(
+          execFileSync('lsof', [`-tiTCP:${portNum}`, '-sTCP:LISTEN'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+            .split(/\r?\n/)
+            .map((s) => s.trim())
+            .filter(Boolean),
+        ),
+      ]
+    } catch {
+      const ss = execFileSync('ss', ['-ltnp', `sport = :${portNum}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+      pids = [...new Set([...ss.matchAll(/pid=(\d+)/g)].map((m) => m[1]))]
+    }
+    if (pids.length !== 1) return null
+    const pid = Number.parseInt(pids[0], 10)
+    if (!Number.isInteger(pid) || pid <= 0) return null
+    const lstart = execFileSync('ps', ['-o', 'lstart=', '-p', String(pid)], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim().replace(/\s+/g, ' ')
+    const commandLine = execFileSync('ps', ['-o', 'args=', '-p', String(pid)], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+    return { pid, creationDate: lstart, commandLine }
+  } catch {
+    return null
   }
+}
+
+export function isMatchingPreviewCommand(commandLine, portNum, expectedOutDir) {
+  const norm = (s) => (process.platform === 'win32' ? String(s ?? '').replace(/\\/g, '/').toLowerCase() : String(s ?? ''))
+  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const nCmd = norm(commandLine)
+  const nOut = norm(expectedOutDir)
+  const hasVite = nCmd.includes('vite')
+  const hasPreview = /(^|\s)preview(\s|$)/.test(nCmd)
+  const hasPort = new RegExp(`(^|\\s)--port(?:=|\\s+)${esc(String(portNum))}(?:\\s|$)`).test(nCmd)
+  const hasOut = new RegExp(`(^|\\s)--outdir(?:=|\\s+)(?:"${esc(nOut)}"|'${esc(nOut)}'|${esc(nOut)})(?:\\s|$)`, 'i').test(nCmd)
+  return hasVite && hasPreview && hasPort && hasOut
 }
 
 function readLocalServeState(port) {
@@ -77,13 +126,23 @@ function readLocalServeState(port) {
 }
 
 // Verify that base URL is an explicitly trusted origin before sending credentials,
-// and when targeting a local preview, verify valid build.json + live preview.meta.json + matching Supabase backend.
-export function assertTrustedBase(base, { expectedProjectRef = null } = {}) {
+// and when targeting a local preview, verify valid build.json + actual live listening vite preview
+// (PID, creationDate, port, outDir) + matching Supabase backend (B02, G1).
+export function assertTrustedBase(base, { expectedProjectRef = null, _probeListener = null } = {}) {
   const parsed = new URL(base)
   if (isLocalBase(base)) {
     const portNum = Number(parsed.port || '80')
-    if (process.env.EBOOK_ALLOW_UNVERIFIED_LOOPBACK === '1') return parsed.origin
     const state = readLocalServeState(String(portNum))
+    // G1: even when EBOOK_ALLOW_UNVERIFIED_LOOPBACK=1 permits missing metadata, NEVER bypass a known backend mismatch!
+    if (state?.build && typeof state.build.supabaseUrl === 'string' && state.build.supabaseUrl) {
+      const knownRef = extractSupabaseProjectRef(state.build.supabaseUrl)
+      if (expectedProjectRef && knownRef && knownRef !== expectedProjectRef) {
+        throw new Error(
+          `Preview backend mismatch: local server ${parsed.origin} was built against "${knownRef}" (${state.build.supabaseUrl}), but CLI targets "${expectedProjectRef}". Rebuild serve-branch.sh with matching env.`,
+        )
+      }
+    }
+    if (process.env.EBOOK_ALLOW_UNVERIFIED_LOOPBACK === '1') return parsed.origin
     if (!state) {
       throw new Error(
         `Refusing to send credentials to unverified loopback ${parsed.origin} (no serve-branch.sh build.json found for port ${portNum}). Start the preview with serve-branch.sh or set EBOOK_ALLOW_UNVERIFIED_LOOPBACK=1.`,
@@ -108,11 +167,23 @@ export function assertTrustedBase(base, { expectedProjectRef = null } = {}) {
       Number(preview.port) !== portNum ||
       preview.outDir !== build.outDir ||
       typeof preview.creationDate !== 'string' ||
-      preview.creationDate.trim().length === 0 ||
-      !isPidAlive(preview.pid)
+      preview.creationDate.trim().length === 0
     ) {
       throw new Error(
-        `No verified live serve-branch.sh preview process in ${state.dir} (preview.meta.json missing, mismatched, or PID not alive). Start the preview with serve-branch.sh.`,
+        `No verified live serve-branch.sh preview process in ${state.dir} (preview.meta.json missing, mismatched, or missing creationDate). Start the preview with serve-branch.sh.`,
+      )
+    }
+    // B02: verify the ACTUAL listening process on portNum matches preview.pid, creationDate, and vite preview command!
+    const live = typeof _probeListener === 'function' ? _probeListener(portNum) : probeListeningPreviewProcess(portNum)
+    if (
+      !live ||
+      live.pid !== preview.pid ||
+      !live.creationDate ||
+      live.creationDate !== preview.creationDate ||
+      !isMatchingPreviewCommand(live.commandLine, portNum, build.outDir)
+    ) {
+      throw new Error(
+        `No verified live serve-branch.sh preview listener on port ${portNum} matching preview.meta.json (expected pid=${preview.pid}, creationDate=${preview.creationDate}, outDir=${build.outDir}; observed=${live ? `pid=${live.pid},creationDate=${live.creationDate}` : 'none'}).`,
       )
     }
     const previewRef = extractSupabaseProjectRef(build.supabaseUrl)

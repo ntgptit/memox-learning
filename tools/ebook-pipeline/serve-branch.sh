@@ -125,6 +125,8 @@ is_owned_pid() {
   local pid="$1"
   local expected_creation="${2:-}"
   [[ "$pid" =~ ^[0-9]+$ ]] || return 1
+  # B04: NEVER treat an empty creationDate as a wildcard; refuse ownership verification without verified creation identity.
+  [ -n "$expected_creation" ] || return 1
   local info; info="$(proc_meta "$pid")"
   [ -n "$info" ] || return 1
   node --input-type=module - "$info" "$SERVE_PORT" "$OUT" "$expected_creation" <<'EOF'
@@ -133,7 +135,7 @@ const sep = info.indexOf('|')
 if (sep === -1) process.exit(1)
 const created = info.slice(0, sep).trim()
 const cmd = info.slice(sep + 1)
-if (expectedCreation && created !== expectedCreation) process.exit(1)
+if (!expectedCreation || !created || created !== expectedCreation) process.exit(1)
 const norm = (s) => (process.platform === 'win32' ? s.replace(/\\/g, '/').toLowerCase() : s)
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const nCmd = norm(cmd)
@@ -320,15 +322,27 @@ console.log(String(m.creationDate ?? ''))
   mapfile -t META_FIELDS <<< "$meta_out"
   local pid="${META_FIELDS[0]:-}"
   local creation="${META_FIELDS[1]:-}"
-  rm -f "$META"
   if [ -n "$pid" ]; then
+    if [ -z "$creation" ]; then
+      if [ -n "$(proc_meta "$pid" || true)" ]; then
+        echo "refusing to kill PID $pid: missing creationDate in $META (cannot verify process identity)" >&2
+        exit 1
+      fi
+      rm -f "$META"
+      echo "recorded PID $pid is no longer running (stale metadata without creationDate removed)"
+      return 0
+    fi
     if is_owned_pid "$pid" "$creation"; then
       kill_owned_pid "$pid" "$creation" || exit 1
+      rm -f "$META"
       sleep 1
       echo "stopped owned PID $pid"
     else
+      rm -f "$META"
       echo "recorded PID $pid is no longer our vite preview (already stopped or PID reused)"
     fi
+  else
+    rm -f "$META"
   fi
 }
 
@@ -350,7 +364,7 @@ console.log(String(m.creationDate ?? ''))
   local listener; listener="$(port_pid || true)"
   echo "recorded_pid: $rec_pid  listening_pid: ${listener:-none}  url: http://localhost:$SERVE_PORT"
   [ -f "$STATE/build.json" ] && echo "build: $(cat "$STATE/build.json")"
-  if [ -n "$listener" ] && is_owned_pid "$listener" "$rec_creation" && answers; then
+  if [ -n "$listener" ] && [ "$listener" = "$rec_pid" ] && [ -n "$rec_creation" ] && is_owned_pid "$listener" "$rec_creation" && answers; then
     echo "answers: yes (owned)"
   else
     echo "answers: no (or unowned)"

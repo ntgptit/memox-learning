@@ -124,14 +124,29 @@ try {
     )
     assert.throws(() => assertTrustedBase('http://localhost:4199', { expectedProjectRef: 'stagingref' }), /No verified live serve-branch\.sh preview/)
 
-    // Valid build.json + live preview.meta.json (with creationDate) passes on matching projectRef and fails on mismatch!
+    // Non-listening PID (process.pid) with fictitious creationDate MUST be rejected by B02 live listener check!
     fs.writeFileSync(
       path.join(serveState, 'preview.meta.json'),
-      JSON.stringify({ pid: process.pid, port: 4199, outDir: distDir, creationDate: '2026-12-20T00:00:00.000Z' }),
+      JSON.stringify({ pid: process.pid, port: 4199, outDir: distDir, creationDate: '2001-01-01T00:00:00.000Z' }),
     )
-    assert.equal(assertTrustedBase('http://localhost:4199', { expectedProjectRef: 'stagingref' }), 'http://localhost:4199')
+    assert.throws(() => assertTrustedBase('http://localhost:4199', { expectedProjectRef: 'stagingref' }), /No verified live serve-branch\.sh preview listener/)
+
+    // With verified live listener probe matching pid + creationDate + vite preview command, passes on matching projectRef and fails on mismatch!
+    const validProbe = () => ({
+      pid: process.pid,
+      creationDate: '2001-01-01T00:00:00.000Z',
+      commandLine: `node vite.js preview --outDir "${distDir}" --port 4199 --strictPort --host 127.0.0.1`,
+    })
+    assert.equal(assertTrustedBase('http://localhost:4199', { expectedProjectRef: 'stagingref', _probeListener: validProbe }), 'http://localhost:4199')
+    assert.throws(() => assertTrustedBase('http://localhost:4199', { expectedProjectRef: 'prodref', _probeListener: validProbe }), /Preview backend mismatch/)
+
+    // G1: EBOOK_ALLOW_UNVERIFIED_LOOPBACK=1 allows missing metadata, but MUST NOT bypass a KNOWN backend mismatch!
+    process.env.EBOOK_ALLOW_UNVERIFIED_LOOPBACK = '1'
     assert.throws(() => assertTrustedBase('http://localhost:4199', { expectedProjectRef: 'prodref' }), /Preview backend mismatch/)
+    assert.equal(assertTrustedBase('http://localhost:4199', { expectedProjectRef: 'stagingref' }), 'http://localhost:4199')
     delete process.env.SERVE_STATE
+    assert.equal(assertTrustedBase('http://localhost:4999', { expectedProjectRef: 'stagingref' }), 'http://localhost:4999')
+    delete process.env.EBOOK_ALLOW_UNVERIFIED_LOOPBACK
     assert.equal(sanitizeUrlForLog('https://x.supabase.co/auth?token=secret123&apikey=abc'), 'https://x.supabase.co/auth')
     assert.match(redactText('Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig'), /\[REDACTED\]/)
 
@@ -457,9 +472,17 @@ if (assertTrustedBase('https://staging-only.example.com') !== 'https://staging-o
     // B16: unhashed legacy cached-only slot rejected unless trustLegacyCache!
     assert.throws(() => resolveReferencedCacheOnlySlots(b4, new Set(['b1-old']), new Set(), cache), /Unverified legacy slot/)
     assert.equal(resolveReferencedCacheOnlySlots(b4, new Set(['b1-old']), new Set(), cache, { trustLegacyCache: true }).resolved['b1-old'], 'id-b1')
+
+    // B16: declared owner Book 3 missing record MUST NOT fall back to consuming Book 7's cache!
+    const foreignInBook7 = structuredClone(cache)
+    foreignInBook7.records[7]['b3-u09-only-in-b7'] = { assetId: 'id-stolen', sha256: 'h-stolen', published: true, legacy: false }
+    assert.throws(
+      () => resolveReferencedCacheOnlySlots(b7, new Set(['b3-u09-only-in-b7']), new Set(), foreignInBook7),
+      /owner book 3/,
+    )
   })
 
-  await t('B30/B31/R4/R6 interaction cues: all nested cue owners collected & replayOf derived solely from doc', () => {
+  await t('B09/B30/B31/B36/R4/R6 interaction cues: all nested cue owners including no-transcriptFallback cues & doc-only replayOf', () => {
     const mkCue = (id, tKey = 'cd1-track-04', label = 'CD1 TRACK 04') => ({ cueId: id, trackKey: tKey, label, transcriptFallback: id })
     const doc = {
       pages: [
@@ -469,7 +492,7 @@ if (assertTrustedBase('https://staging-only.example.com') !== 'https://staging-o
           blocks: [
             { blockId: 'u1-l', kind: 'exercise-choice', exerciseVersion: 1, payload: { audioCue: mkCue('c-a'), items: [] } },
             { blockId: 'u1-w', kind: 'exercise-write', exerciseVersion: 1, payload: { replayOf: { blockId: 'u1-l' }, items: [] } },
-            { blockId: 'u1-w-item', kind: 'exercise-write', exerciseVersion: 1, payload: { items: [{ itemId: 'wi1', audioCue: mkCue('c-wi1') }] } },
+            { blockId: 'u1-w-item', kind: 'exercise-write', exerciseVersion: 1, payload: { items: [{ itemId: 'wi1', audioCue: { cueId: 'c-wi1', trackKey: 'cd1-track-04', label: 'CD1 TRACK 04' } }] } },
             { blockId: 'u1-m-item', kind: 'exercise-match', exerciseVersion: 1, payload: { leftItems: [{ itemId: 'ml1', audioCue: mkCue('c-ml1') }], rightOptions: [], pairs: [] } },
             { blockId: 'u1-sp', kind: 'speaking-drill', payload: { modelLines: [{ lineId: 'sl1', audioCue: mkCue('c-sl1') }] } },
             { blockId: 'u1-tr', kind: 'custom', payload: { customTypeId: 'topik/topik-2-recipe:listening-transcript', payloadVersion: 1, data: { lines: [{ lineId: 'tl1', audioCue: mkCue('c-tl1') }] } } },
@@ -709,7 +732,18 @@ Module._load = function (request, parent, isMain) {
       return {
         auth: { signInWithPassword: async () => ({ data: { user: { id: 'admin-1', app_metadata: { role: 'admin' } } }, error: null }) },
         from: makeQuery,
-        functions: { invoke: async (fn, { body }) => { logRpc('fn:' + fn, body); return { data: { summary: {}, results: [] }, error: null } } },
+        functions: {
+          invoke: async (fn, { body }) => {
+            logRpc('fn:' + fn, body)
+            if (body?.action === 'publish-batch') {
+              return { data: { summary: { published: (body.ids ?? []).length }, results: (body.ids ?? []).map((id) => ({ id, status: 'published' })) }, error: null }
+            }
+            if (body?.action === 'read-url') {
+              return { data: { url: 'data:text/plain,ok' }, error: null }
+            }
+            return { data: { summary: {}, results: [] }, error: null }
+          },
+        },
         rpc: async (name, params) => {
           logRpc(name, params)
           if (name === 'fc_ebooks_upsert_chapter') return { data: 'ch-1', error: null }
@@ -789,18 +823,346 @@ Module._load = function (request, parent, isMain) {
     // 4. B12: Combined --unit unit-01 --publish-book with only 1/23 chapters MUST refuse fc_ebooks_upsert_book!
     const rB12 = runWithMock('deploy-chapter.mjs', ['--book', '7', '--unit', 'unit-01', '--publish-book'], baseDbState)
     assert.notEqual(rB12.res.status, 0)
-    assert.match(rB12.res.stderr, /only 1\/23 chapter\(s\)/)
+    assert.match(rB12.res.stderr, /configured chapter set 1\.\.23 is incomplete/)
     assert.equal(rB12.rpcs.filter((x) => x.name === 'fc_ebooks_upsert_book').length, 0)
 
-    // 5. B22: compare-deploy-payload MUST fail on extra undeclared chapter-owned DB audio track!
+    // 4b. B12: Standalone --publish-book with 23 rows [1, 3..24] (missing 2!) MUST refuse fc_ebooks_upsert_book!
+    const gapDb = structuredClone(baseDbState)
+    gapDb.ebook_chapters = [1, ...Array.from({ length: 22 }, (_, i) => i + 3)].map((num) => ({
+      id: `ch-${num}`,
+      ebook_id: 'eb-7',
+      chapter_number: num,
+      title: `U${num}`,
+      page_label_range: '1–2',
+      status: 'published',
+      is_visible: false,
+      published_revision_id: `rev-${num}`,
+      deleted_at: null,
+    }))
+    const rB12Gap = runWithMock('deploy-chapter.mjs', ['--book', '7', '--publish-book'], gapDb)
+    assert.notEqual(rB12Gap.res.status, 0)
+    assert.match(rB12Gap.res.stderr, /missing: \[2\]/)
+    assert.equal(rB12Gap.rpcs.filter((x) => x.name === 'fc_ebooks_upsert_book').length, 0)
+
+    // 4c. B12: Chapters 1..23 ALL published, but required audio slot cd1-track-18 unattached -> MUST refuse; when attached -> SUCCEEDS!
+    const fullChDb = structuredClone(baseDbState)
+    fullChDb.ebook_chapters = Array.from({ length: 23 }, (_, i) => ({
+      id: `ch-${i + 1}`,
+      ebook_id: 'eb-7',
+      chapter_number: i + 1,
+      title: `U${i + 1}`,
+      page_label_range: '1–2',
+      status: 'published',
+      is_visible: false,
+      published_revision_id: `rev-${i + 1}`,
+      deleted_at: null,
+    }))
+    fullChDb.ebook_audio_tracks = [{ ebook_id: 'eb-7', chapter_id: 'ch-7', track_key: 'cd1-track-18', label: 'CD1 TRACK 18', media_asset_id: null, status: 'pending' }]
+    const rB12Unattached = runWithMock('deploy-chapter.mjs', ['--book', '7', '--publish-book'], fullChDb)
+    assert.notEqual(rB12Unattached.res.status, 0)
+    assert.match(rB12Unattached.res.stderr, /cd1-track-18/)
+    assert.equal(rB12Unattached.rpcs.filter((x) => x.name === 'fc_ebooks_upsert_book').length, 0)
+    fullChDb.ebook_audio_tracks[0].media_asset_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+    fullChDb.ebook_audio_tracks[0].status = 'published'
+    const rB12Ready = runWithMock('deploy-chapter.mjs', ['--book', '7', '--publish-book'], fullChDb)
+    assert.equal(rB12Ready.res.status, 0, rB12Ready.res.stderr + rB12Ready.res.stdout)
+    assert.equal(rB12Ready.rpcs.filter((x) => x.name === 'fc_ebooks_upsert_book' && x.params.p_status === 'published').length, 1)
+
+    // 5. B09: Valid cue WITHOUT transcriptFallback MUST fail on empty audio-tracks.json (0 write RPCs)!
+    const noTrDoc = structuredClone(cleanDoc)
+    noTrDoc.pages[0].blocks.push({
+      blockId: 'u01-w1',
+      kind: 'exercise-write',
+      exerciseVersion: 1,
+      payload: { items: [{ itemId: 'wi1', prompt: '듣고 쓰기', audioCue: { cueId: 'c-nt', trackKey: 'cd1-track-18', label: 'CD1 TRACK 18' } }] },
+    })
+    fs.writeFileSync(path.join(u01Dir, 'unit-01.document.json'), JSON.stringify(noTrDoc))
+    fs.writeFileSync(path.join(u01Dir, 'unit-01.audio-tracks.json'), '[]')
+    const rB09 = runWithMock('deploy-chapter.mjs', ['--book', '7', '--unit', 'unit-01'], baseDbState)
+    assert.notEqual(rB09.res.status, 0)
+    assert.match(rB09.res.stderr, /AUDIO_MANIFEST_MISSING_TRACK/)
+    assert.equal(rB09.rpcs.length, 0)
+    fs.writeFileSync(path.join(u01Dir, 'unit-01.document.json'), JSON.stringify(cleanDoc))
+
+    // 6. G3 + B22: Archived chapter with matching content_hash MUST NOT skip publish, and compare-deploy-payload MUST fail on archived status!
+    const archivedDb = structuredClone(baseDbState)
+    archivedDb.ebook_chapters[0].status = 'archived'
+    const rG3 = runWithMock('deploy-chapter.mjs', ['--book', '7', '--unit', 'unit-01'], archivedDb)
+    assert.notEqual(rG3.res.status, 0) // mock doesn't mutate status to 'published', so post-publish readback catches non-published status too!
+    assert.ok(rG3.rpcs.some((x) => x.name === 'fc_ebooks_publish_chapter_revision'), 'Expected publish RPC on archived chapter with same hash')
+
     const dryOut = path.join(tmpRoot, 'mock-u01-dry.json')
     const rDry = runWithMock('deploy-chapter.mjs', ['--book', '7', '--unit', 'unit-01', '--dry-run', '--out', dryOut], baseDbState)
     assert.equal(rDry.res.status, 0, rDry.res.stderr + rDry.res.stdout)
+    const rCmpArchived = runWithMock('compare-deploy-payload.mjs', ['--book', '7', '--unit', 'unit-01', '--payload', dryOut], archivedDb)
+    assert.notEqual(rCmpArchived.res.status, 0)
+    assert.match(rCmpArchived.res.stdout + rCmpArchived.res.stderr, /DIFF chapter status = published/)
+
     const extraTrackDb = structuredClone(baseDbState)
     extraTrackDb.ebook_audio_tracks = [{ ebook_id: 'eb-7', chapter_id: 'ch-1', track_key: 'cd1-track-99', label: 'CD1 TRACK 99' }]
     const rCmpExtra = runWithMock('compare-deploy-payload.mjs', ['--book', '7', '--unit', 'unit-01', '--payload', dryOut], extraTrackDb)
     assert.notEqual(rCmpExtra.res.status, 0)
     assert.match(rCmpExtra.res.stdout + rCmpExtra.res.stderr, /extra-db-chapter-track:cd1-track-99/)
+
+    // 7. G2: Cached-only legacy promotion with --trust-legacy-cache MUST NOT inherit another project's sha256 digest!
+    const legUuid = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
+    const otherUuid = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc'
+    const legDoc = structuredClone(cleanDoc)
+    legDoc.pages[0].blocks.push({ blockId: 'u01-img-leg', kind: 'illustration', payload: { assetId: 'tr-c01-leg', alt: 'leg' } })
+    fs.writeFileSync(path.join(u01Dir, 'unit-01.document.json'), JSON.stringify(legDoc))
+    const book7CachePath = path.join(mockWs, 'book-7', 'book-7-r2-cache.json')
+    const book7LegacyMapPath = path.join(mockWs, 'book-7', 'book-7-r2-assets.json')
+    fs.writeFileSync(
+      book7CachePath,
+      JSON.stringify({ 'tr-c01-leg': { assetId: otherUuid, sha256: 'other-proj-digest', projectRef: 'otherref', published: true } }),
+    )
+    fs.writeFileSync(book7LegacyMapPath, JSON.stringify({ 'tr-c01-leg': legUuid }))
+    // Run with --trust-legacy-cache (publish-batch succeeds, cache record rewritten; deploy may exit on mock readback after publish-batch, which is fine — we inspect cache!)
+    runWithMock('deploy-chapter.mjs', ['--book', '7', '--unit', 'unit-01', '--trust-legacy-cache'], baseDbState)
+    const updatedCache = JSON.parse(fs.readFileSync(book7CachePath, 'utf8'))
+    assert.equal(updatedCache['tr-c01-leg'].assetId, legUuid)
+    assert.equal(updatedCache['tr-c01-leg'].projectRef, 'mockref')
+    assert.equal(updatedCache['tr-c01-leg'].sha256, null)
+    // Next dry-run WITHOUT --trust-legacy-cache MUST STILL REJECT it (digest was NOT inherited)!
+    const rG2Next = runWithMock('deploy-chapter.mjs', ['--book', '7', '--unit', 'unit-01', '--dry-run'], baseDbState)
+    assert.notEqual(rG2Next.res.status, 0)
+    assert.match(rG2Next.res.stderr, /Unverified legacy slot "tr-c01-leg"/)
+  })
+
+  await t('B32/B33/G4 verify-interactions stub probe: exercises ALL exercise-set blocks, cleans interrupted autosaves, and refuses whole-block reset on concurrent answers', () => {
+    const stubWs = path.join(tmpRoot, 'vi-stub-ws')
+    fs.mkdirSync(path.join(stubWs, 'book-7'), { recursive: true })
+    const stubBooks = path.join(stubWs, 'books.json')
+    const cfgObj = JSON.parse(fs.readFileSync(synthCfg, 'utf8'))
+    cfgObj.defaults.allowedOrigins = ['https://trusted.invalid']
+    fs.writeFileSync(stubBooks, JSON.stringify(cfgObj, null, 2))
+    fs.writeFileSync(path.join(stubWs, 'book-7', 'track-map.json'), JSON.stringify({ tracks: [] }))
+    const stubAdmin = path.join(stubWs, 'admin.env')
+    fs.writeFileSync(stubAdmin, 'ADMIN_TEST_EMAIL=a@example.com\nADMIN_TEST_PASSWORD=secret\n')
+    const stubSupa = path.join(stubWs, 'supa.env')
+    fs.writeFileSync(stubSupa, 'VITE_SUPABASE_URL=https://stubref.supabase.co\nVITE_SUPABASE_PUBLISHABLE_KEY=pk_stub\n')
+
+    const makeChoicePart = (partId, itemId) => ({
+      partId,
+      kind: 'exercise-choice',
+      payload: {
+        items: [{ itemId, prompt: itemId, options: [{ optionId: 'o1', label: 'A' }, { optionId: 'o2', label: 'B' }], correctOptionIds: ['o1'] }],
+      },
+    })
+    const twoSetsDoc = {
+      schemaVersion: 1,
+      templateKey: 'topik/topik-2-recipe',
+      chapterAccent: 'primary',
+      pages: [
+        {
+          pageId: 'p1',
+          pageOrder: 1,
+          pageLabel: '14',
+          side: 'right',
+          pageKind: 'reading',
+          blocks: [
+            { blockId: 'set-a', kind: 'exercise-set', exerciseVersion: 1, payload: { parts: [makeChoicePart('a1', 'ia1'), makeChoicePart('a2', 'ia2')] } },
+            { blockId: 'set-b', kind: 'exercise-set', exerciseVersion: 1, payload: { parts: [makeChoicePart('b1', 'ib1'), makeChoicePart('b2', 'ib2')] } },
+          ],
+        },
+      ],
+    }
+
+    const viPreload = path.join(tmpRoot, 'vi-stub-preload.mjs')
+    fs.writeFileSync(
+      viPreload,
+      `import fs from 'node:fs'
+import Module from 'node:module'
+const origLoad = Module._load
+const cfg = JSON.parse(fs.readFileSync(process.env.VI_STUB_CFG, 'utf8'))
+const answers = []
+const events = []
+let activeItem = null
+let activeBlock = null
+let activeChoiceIdx = 0
+
+function makeLoc(ctx) {
+  const loc = {
+    locator: (sel) => {
+      const mBlk = /\\[data-block="([^"]+)"\\]/.exec(sel)
+      const mPart = /\\[data-exercise-part="([^"]+)"\\]/.exec(sel)
+      return makeLoc({ ...ctx, blockId: mBlk ? mBlk[1] : ctx.blockId, partId: mPart ? mPart[1] : ctx.partId, sel })
+    },
+    getByRole: (_role, opts) => makeLoc({ ...ctx, roleName: opts?.name }),
+    nth: (idx) => makeLoc({ ...ctx, nth: idx }),
+    first: () => loc,
+    all: async () => [],
+    count: async () => (ctx.sel === '[data-audio-status]' ? 0 : 1),
+    scrollIntoViewIfNeeded: async () => {},
+    screenshot: async () => {},
+    evaluate: async (fn) => {
+      if (String(fn).includes('data-answered-target') && String(fn).includes('data-grade-status')) {
+        return [activeChoiceIdx === 0 ? 'correct' : 'incorrect']
+      }
+      return undefined
+    },
+    evaluateAll: async () => [],
+    click: async () => {
+      if (ctx.roleName === 'Kiểm tra') {
+        if (cfg.failOnCheck) throw new Error('injected check failure')
+        const row = answers.find((r) => r.block_id === activeBlock && r.item_id === activeItem && r.deleted_at === null)
+        if (row) row.is_checked = true
+        if (cfg.injectConcurrentBeforeReset && !answers.some((r) => r.item_id === 'concurrent-other')) {
+          answers.push({ user_id: 'u-1', ebook_id: 'eb-7', chapter_id: 'ch-1', revision_id: 'rev-1', block_id: activeBlock, item_id: 'concurrent-other', exercise_version: 1, answer_json: {}, is_checked: false, deleted_at: null })
+        }
+        return
+      }
+      if (ctx.roleName === 'Làm lại') {
+        events.push('clicked-reset:' + ctx.blockId)
+        return
+      }
+      if (ctx.roleName === 'Đặt lại') {
+        for (const r of answers) if (r.block_id === ctx.blockId) r.deleted_at = new Date().toISOString()
+        return
+      }
+      if (ctx.sel?.includes('button[aria-pressed]')) {
+        activeBlock = ctx.blockId
+        const blk = cfg.doc.pages[0].blocks.find((b) => b.blockId === ctx.blockId)
+        const part = blk?.payload?.parts?.find((p) => p.partId === ctx.partId)
+        activeItem = part ? part.payload.items[0].itemId : blk?.payload?.items?.[0]?.itemId
+        activeChoiceIdx = ctx.nth ?? 0
+        answers.push({ user_id: 'u-1', ebook_id: 'eb-7', chapter_id: 'ch-1', revision_id: 'rev-1', block_id: activeBlock, item_id: activeItem, exercise_version: 1, answer_json: { kind: 'choice', optionIds: ['o1'] }, is_checked: false, deleted_at: null })
+      }
+    },
+    fill: async () => {},
+    pressSequentially: async () => {},
+    inputValue: async () => (ctx.sel?.includes('email') ? 'a@example.com' : 'secret'),
+    isEnabled: async () => true,
+  }
+  return loc
+}
+
+Module._load = function (request) {
+  if (request === '@playwright/test') {
+    let currentUrl = 'https://trusted.invalid/login'
+    const page = {
+      on: () => {},
+      context: () => ({ setOffline: async () => {}, route: async () => {}, addInitScript: async () => {} }),
+      goto: async (u) => { currentUrl = u },
+      url: () => currentUrl,
+      waitForURL: async () => { currentUrl = 'https://trusted.invalid/' },
+      waitForSelector: async () => {},
+      waitForTimeout: async () => {},
+      screenshot: async () => {},
+      locator: (sel) => makeLoc({}).locator(sel),
+      evaluate: async () => [],
+    }
+    return {
+      chromium: {
+        launch: async () => ({
+          newContext: async () => ({ addInitScript: async () => {}, newPage: async () => page, setOffline: async () => {}, route: async () => {} }),
+          close: async () => {},
+        }),
+      },
+    }
+  }
+  if (request === '@supabase/supabase-js') {
+    return {
+      createClient: () => ({
+        auth: { signInWithPassword: async () => ({ data: { user: { id: 'u-1', app_metadata: { role: 'admin' } } }, error: null }) },
+        from: (table) => {
+          const filters = []
+          const exec = (mode) => {
+            let rows = []
+            if (table === 'ebooks') rows = [{ id: 'eb-7', slug: 'topik-2-recipe', deleted_at: null }]
+            else if (table === 'ebook_chapters') rows = [{ id: 'ch-1', ebook_id: 'eb-7', chapter_number: 1, published_revision_id: 'rev-1', deleted_at: null }]
+            else if (table === 'ebook_chapter_revisions') rows = [{ id: 'rev-1', document_json: cfg.doc }]
+            else if (table === 'user_ebook_answers') rows = [...answers]
+            for (const [col, val, op] of filters) {
+              if (op === 'in') rows = rows.filter((r) => val.includes(r[col]))
+              else rows = rows.filter((r) => (val === null ? r[col] === null : r[col] === val))
+            }
+            if (mode === 'single') return Promise.resolve(rows[0] ? { data: rows[0], error: null } : { data: null, error: { message: 'missing ' + table } })
+            if (mode === 'maybeSingle') return Promise.resolve({ data: rows[0] ?? null, error: null })
+            return Promise.resolve({ data: rows, error: null })
+          }
+          const q = {
+            select: () => q,
+            update: () => q,
+            eq: (c, v) => { filters.push([c, v, 'eq']); return q },
+            in: (c, v) => { filters.push([c, v, 'in']); return q },
+            is: (c, v) => { filters.push([c, v, 'is']); return q },
+            single: () => exec('single'),
+            maybeSingle: () => exec('maybeSingle'),
+            then: (ok, fail) => exec('all').then(ok, fail),
+          }
+          return q
+        },
+        rpc: async (name, params) => {
+          if (name === 'fc_ebooks_record_answer_event' && params.p_deleted_at) {
+            for (const r of answers) {
+              if (r.block_id === params.p_block_id && r.item_id === params.p_item_id && r.deleted_at === null) {
+                r.deleted_at = params.p_deleted_at
+              }
+            }
+          }
+          return { data: null, error: null }
+        },
+      }),
+    }
+  }
+  return origLoad.apply(this, arguments)
+}
+process.on('exit', () => {
+  fs.writeFileSync(process.env.VI_STUB_OUT, JSON.stringify({ answers, events }))
+})
+`,
+    )
+
+    const runViStub = (stubCfg) => {
+      const cfgFile = path.join(tmpRoot, `vi-cfg-${Date.now()}-${Math.random().toString(16).slice(2)}.json`)
+      const outFile = path.join(tmpRoot, `vi-out-${Date.now()}-${Math.random().toString(16).slice(2)}.json`)
+      const repDir = path.join(tmpRoot, `vi-rep-${Date.now()}-${Math.random().toString(16).slice(2)}`)
+      fs.writeFileSync(cfgFile, JSON.stringify(stubCfg))
+      const res = spawnSync(
+        process.execPath,
+        ['--import', new URL(`file:///${viPreload.replace(/\\/g, '/')}`).href, path.join(here, 'verify-interactions.mjs'), '--book', '7', '--chapters', '1', '--base-url', 'https://trusted.invalid', '--out-dir', repDir],
+        {
+          encoding: 'utf8',
+          env: {
+            ...process.env,
+            EBOOK_WORKSPACE: stubWs,
+            EBOOK_BOOKS_JSON: stubBooks,
+            EBOOK_ADMIN_ENV: stubAdmin,
+            EBOOK_SUPABASE_ENV: stubSupa,
+            EBOOK_TARGET_PROJECT: 'stubref',
+            VI_STUB_CFG: cfgFile,
+            VI_STUB_OUT: outFile,
+          },
+        },
+      )
+      const stubOut = fs.existsSync(outFile) ? JSON.parse(fs.readFileSync(outFile, 'utf8')) : null
+      const reportFile = path.join(repDir, 'live-interactions-unit-01.json')
+      const reportJson = fs.existsSync(reportFile) ? JSON.parse(fs.readFileSync(reportFile, 'utf8')) : null
+      return { res, stubOut, reportJson }
+    }
+
+    // B32: TWO exercise-sets -> ALL 4 graded parts (ia1, ia2, ib1, ib2) MUST execute and pass!
+    const rB32 = runViStub({ doc: twoSetsDoc })
+    assert.equal(rB32.res.status, 0, rB32.res.stderr + rB32.res.stdout)
+    const gradedItemIds = rB32.reportJson.grading.filter((g) => g.mode === 'check').map((g) => g.itemId).sort()
+    assert.deepEqual(gradedItemIds, ['ia1', 'ia2', 'ib1', 'ib2'])
+
+    // G4: Interrupted right after autosave (before waitForExactAnswer) -> finally MUST still tombstone that answer!
+    const rG4 = runViStub({ doc: twoSetsDoc, failOnCheck: true })
+    assert.notEqual(rG4.res.status, 0)
+    assert.equal(rG4.reportJson.cleanup.ansCleanup.cleared, 1)
+    assert.equal(rG4.reportJson.cleanup.ansCleanup.skippedUntested, 0)
+    assert.equal(rG4.reportJson.cleanup.afterState.ok, true)
+
+    // B33: Concurrent untested answer in same block -> MUST refuse whole-block UI reset AND leave concurrent answer untouched!
+    const rB33 = runViStub({ doc: twoSetsDoc, injectConcurrentBeforeReset: true })
+    assert.notEqual(rB33.res.status, 0)
+    assert.match(rB33.res.stderr, /Refusing whole-block UI reset/)
+    assert.deepEqual(rB33.stubOut.events, [])
+    assert.equal(rB33.reportJson.cleanup.ansCleanup.skippedUntested, 1)
+    const concurrentRow = rB33.stubOut.answers.find((r) => r.item_id === 'concurrent-other')
+    assert.equal(concurrentRow.deleted_at, null)
   })
 
   await t('B01/B05/B06/B07/B08 shell scripts: syntax, gate-chapter 1,,2 rejection, serve-branch env injection & unmarked dist refusal', () => {
@@ -903,12 +1265,13 @@ if (cmd === 'build') {
     assert.equal(buildMeta.projectRef, 'expected-staging')
     assert.ok(fs.existsSync(path.join(serveState, 'dist', '.memox-ebook-serve-dist')))
 
-    // B04 + B02 live round-trip: start -> status -> assertTrustedBase PASS -> stop -> assertTrustedBase FAIL!
+    // B04 + B02 live round-trip: start -> status -> assertTrustedBase PASS -> tampered creationDate REJECTED -> missing creationDate stop REFUSED -> restore & stop -> assertTrustedBase FAIL!
     let previewPid = null
     try {
       const startRes = spawnSync(gitBash, ['./serve-branch.sh', 'start'], { encoding: 'utf8', cwd: here, env: serveEnv })
       assert.equal(startRes.status, 0, startRes.stderr + startRes.stdout)
-      const meta = JSON.parse(fs.readFileSync(path.join(serveState, 'preview.meta.json'), 'utf8'))
+      const metaPath = path.join(serveState, 'preview.meta.json')
+      const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'))
       previewPid = meta.pid
       assert.ok(Number.isInteger(meta.pid) && meta.pid > 0)
       assert.equal(meta.port, 4195)
@@ -917,6 +1280,20 @@ if (cmd === 'build') {
       assert.equal(statusRes.status, 0, statusRes.stderr + statusRes.stdout)
       process.env.SERVE_STATE = serveState
       assert.equal(assertTrustedBase('http://localhost:4195', { expectedProjectRef: 'expected-staging' }), 'http://localhost:4195')
+
+      // B02: tampered creationDate in preview.meta.json MUST be rejected even while server is live!
+      fs.writeFileSync(metaPath, JSON.stringify({ ...meta, creationDate: '2001-01-01T00:00:00.000Z' }))
+      assert.throws(() => assertTrustedBase('http://localhost:4195', { expectedProjectRef: 'expected-staging' }), /No verified live serve-branch\.sh preview listener/)
+
+      // B04: legacy preview.meta.json missing creationDate MUST refuse termination (exit != 0, process stays alive)!
+      fs.writeFileSync(metaPath, JSON.stringify({ pid: meta.pid, startedAt: meta.startedAt }))
+      const badStopRes = spawnSync(gitBash, ['./serve-branch.sh', 'stop'], { encoding: 'utf8', cwd: here, env: serveEnv })
+      assert.notEqual(badStopRes.status, 0)
+      assert.match(badStopRes.stderr, /missing creationDate/)
+      process.kill(meta.pid, 0) // still alive!
+
+      // Restore valid meta and cleanly stop!
+      fs.writeFileSync(metaPath, JSON.stringify(meta))
       const stopRes = spawnSync(gitBash, ['./serve-branch.sh', 'stop'], { encoding: 'utf8', cwd: here, env: serveEnv })
       assert.equal(stopRes.status, 0, stopRes.stderr + stopRes.stdout)
       previewPid = null

@@ -83,6 +83,7 @@ runMain(async () => {
     payload.publish.expectedPublishedRevisionId === liveCh.published_revision_id,
     `${payload.publish.expectedPublishedRevisionId} / ${liveCh.published_revision_id}`,
   )
+  check('chapter status = published', liveCh.status === 'published', String(liveCh.status))
   check('chapter title = live DB', payload.chapterArgs.title === liveCh.title, `${payload.chapterArgs.title} / ${liveCh.title}`)
   check('page range = live DB', payload.chapterArgs.pageRange === liveCh.page_label_range, `${payload.chapterArgs.pageRange} / ${liveCh.page_label_range}`)
   check('newly uploaded = 0', payload.assetPlan.every((p) => p.action === 'reuse'), payload.assetPlan.filter((p) => p.action !== 'reuse').map((p) => p.slotKey).join(', '))

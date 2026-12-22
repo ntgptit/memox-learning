@@ -347,6 +347,12 @@ export function slotOwnerBook(slot) {
   return null
 }
 
+export function assetCachePathForBook(bookNo) {
+  const raw = CONFIG.books?.[bookNo]
+  if (!raw?.workDir || !WORKSPACE) return null
+  return path.join(path.resolve(WORKSPACE, raw.workDir), `book-${bookNo}-r2-cache.json`)
+}
+
 export function parseEnv(filePath) {
   const out = {}
   for (const raw of fs.readFileSync(filePath, 'utf8').split(/\r?\n/)) {

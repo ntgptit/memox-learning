@@ -99,7 +99,7 @@ runMain(async () => {
   }
   // Track exact (blockId, itemId, exerciseVersion) touched by THIS run so finally only tombstones our own test rows (B33).
   const testedAnswerKeys = new Set()
-  const cueKey = (c) => `${c.trackKey}:${c.startMs ?? ''}:${c.endMs ?? ''}:${c.transcriptFallback}`
+  const cueKey = (c) => `${c.trackKey}:${c.startMs ?? ''}:${c.endMs ?? ''}:${c.transcriptFallback ?? ''}`
 
   const { browser, context, page, pageErrors } = await launch(require, { audio: true })
   let runError = null
@@ -173,7 +173,9 @@ runMain(async () => {
 
       let toastObserved = false
       let fallbackText = ''
-      const polls = lockedBeforeCheck ? 8 : 20
+      const expectedFallback = typeof cue?.transcriptFallback === 'string' ? cue.transcriptFallback.trim() : ''
+      const expectVisibleFallback = !lockedBeforeCheck && expectedFallback.length > 0
+      const polls = expectVisibleFallback ? 20 : 8
       for (let i = 0; i < polls; i++) {
         await page.waitForTimeout(200)
         if (!toastObserved && (await isOfflineToastVisible())) toastObserved = true
@@ -181,8 +183,8 @@ runMain(async () => {
           const txt = ((await fallback.first().textContent()) ?? '').trim()
           if (txt) fallbackText = txt
         }
-        if (lockedBeforeCheck && toastObserved && i >= 5) break
-        if (!lockedBeforeCheck && toastObserved && fallbackText) break
+        if (!expectVisibleFallback && toastObserved && i >= 5) break
+        if (expectVisibleFallback && toastObserved && fallbackText) break
       }
 
       const status = (await btn.getAttribute('data-audio-status')) ?? 'idle'
@@ -192,9 +194,9 @@ runMain(async () => {
         cue !== null &&
         lastOfflineCue !== null &&
         (lastOfflineCue.cueId ?? cueKey(lastOfflineCue)) === (cue.cueId ?? cueKey(cue))
-      const fallbackMatches = lockedBeforeCheck
+      const fallbackMatches = !expectVisibleFallback
         ? fallbackText.length === 0
-        : Boolean(cue) && fallbackText === cue.transcriptFallback.trim()
+        : Boolean(cue) && fallbackText === expectedFallback
 
       const row = {
         blockId: meta.hostBlockId,
@@ -219,6 +221,8 @@ runMain(async () => {
       } else if (lockedBeforeCheck) {
         if (fallbackText.length > 0) report.failures.push({ check: 'offline-transcript-leak', ...row })
         if (!toastObserved) report.failures.push({ check: 'offline-no-notice', ...row })
+      } else if (!expectVisibleFallback) {
+        if (fallbackText.length > 0 || !toastObserved) report.failures.push({ check: 'offline', ...row })
       } else if ((before !== 0 && !sharedFallback) || !fallbackMatches || !toastObserved) {
         report.failures.push({ check: 'offline', ...row })
       }
@@ -371,10 +375,12 @@ runMain(async () => {
     const waitForBlockCleared = async (blockId) => {
       for (let i = 0; i < 20; i++) {
         const rows = await queryBlockAnswers(blockId)
-        if (rows.length === 0) return 0
+        const ours = rows.filter((r) => testedAnswerKeys.has(answerKey(r.block_id, r.item_id, r.exercise_version)))
+        if (ours.length === 0) return 0
         await page.waitForTimeout(400)
       }
-      return (await queryBlockAnswers(blockId)).length
+      const rows = await queryBlockAnswers(blockId)
+      return rows.filter((r) => testedAnswerKeys.has(answerKey(r.block_id, r.item_id, r.exercise_version))).length
     }
     const gradeStates = async (block) => [
       ...new Set(
@@ -383,7 +389,16 @@ runMain(async () => {
           .evaluateAll((els) => els.map((e) => e.getAttribute('data-grade-status') ?? e.getAttribute('data-grade-badge')).filter(Boolean)),
       ),
     ]
-    const resetBlock = async (block) => {
+    // B33: before invoking the reader's whole-block reset UI, verify no concurrent untested answers exist in this block!
+    const resetBlock = async (block, blockId) => {
+      const currentRows = await queryBlockAnswers(blockId)
+      const concurrentUntested = currentRows.filter((r) => !testedAnswerKeys.has(answerKey(r.block_id, r.item_id, r.exercise_version)))
+      if (concurrentUntested.length > 0) {
+        throw new Error(
+          `Refusing whole-block UI reset on "${blockId}": found concurrent untested answer(s): ` +
+            concurrentUntested.map((r) => answerKey(r.block_id, r.item_id, r.exercise_version)).join(', '),
+        )
+      }
       const resetBtn = block.getByRole('button', { name: 'Làm lại', exact: true })
       if ((await resetBtn.count()) === 0) return false
       await resetBtn.first().click()
@@ -406,7 +421,9 @@ runMain(async () => {
       })
     }
 
-    const answer = async (block, key, which) => {
+    const answer = async (block, ex, key, which) => {
+      // G4: register ownership BEFORE the first mutating UI interaction so interrupted runs still clean up this answer!
+      testedAnswerKeys.add(answerKey(ex.blockId, key.itemId, ex.exerciseVersion))
       const scope = scopeOf(block, key.part)
       if (key.mode === 'click') {
         const target = clickTargets(scope).nth(key[which])
@@ -469,6 +486,7 @@ runMain(async () => {
       const plan = ex.plan
       const open = []
       for (const o of plan.open) {
+        testedAnswerKeys.add(answerKey(ex.blockId, o.itemId, ex.exerciseVersion))
         const input = blankInputs(scopeOf(block, o.part)).nth(o.input)
         await input.scrollIntoViewIfNeeded().catch(() => {})
         await input.click()
@@ -478,6 +496,7 @@ runMain(async () => {
       }
       const ungraded = []
       for (const u of plan.ungraded) {
+        testedAnswerKeys.add(answerKey(ex.blockId, u.itemId, ex.exerciseVersion))
         const scope = scopeOf(block, u.part)
         if (u.mode === 'table-check') {
           // B32: BookCheckToggle renders <button data-table-check="" aria-pressed={checked}>
@@ -530,7 +549,7 @@ runMain(async () => {
         u.ok = u.pressed && persisted.found && !u.marks.some((m) => m === 'correct' || m === 'incorrect')
       }
       await block.screenshot({ path: path.join(shotDir, `${shortTag}-open-${ex.blockId}.png`) })
-      const resetDone = await resetBlock(block)
+      const resetDone = await resetBlock(block, ex.blockId)
       const savedAfter = await waitForBlockCleared(ex.blockId)
       const rows = []
       if (open.length) {
@@ -557,6 +576,7 @@ runMain(async () => {
     }
 
     const autosaveCheck = async (block, ex, itemPlan) => {
+      testedAnswerKeys.add(answerKey(ex.blockId, itemPlan.itemId, ex.exerciseVersion))
       const scope = scopeOf(block, itemPlan.part)
       const field =
         itemPlan.mode === 'type'
@@ -567,7 +587,7 @@ runMain(async () => {
       await field.pressSequentially('테스트', { delay: 20 })
       const persisted = await waitForExactAnswer(ex.blockId, itemPlan.itemId, ex.exerciseVersion, false)
       await block.screenshot({ path: path.join(shotDir, `${shortTag}-grade-${ex.kind}.png`) })
-      const resetDone = await resetBlock(block)
+      const resetDone = await resetBlock(block, ex.blockId)
       const savedAfter = await waitForBlockCleared(ex.blockId)
       const ok = persisted.found && resetDone && savedAfter === 0
       const row = {
@@ -605,11 +625,13 @@ runMain(async () => {
         report.grading.push({ kind, absent: 'not present in active published revision' })
         continue
       }
+      // B32: for exercise-set, exercise EVERY expected set block and ALL of its sub-part plans (never stop after the first set)!
+      const runAllBlocks = kind === 'exercise-set'
       let gradedDone = false
       let openDone = false
       let autosaveDone = false
       for (const ex of expectedOfKind) {
-        if (gradedDone && openDone && autosaveDone) break
+        if (!runAllBlocks && gradedDone && openDone && autosaveDone) break
         if (ex.plan.unsupported.length > 0) {
           report.failures.push({ check: 'unsupported-exercise-plan', kind, blockId: ex.blockId, reasons: ex.plan.unsupported })
           continue
@@ -619,22 +641,22 @@ runMain(async () => {
         const check = block.getByRole('button', { name: 'Kiểm tra', exact: true })
         const hasCheck = (await check.count()) > 0
         const gradedTargets = ex.plan.gradedParts?.length ? ex.plan.gradedParts : ex.plan.graded ? [ex.plan.graded] : []
+        let blockExercised = false
 
-        if (!gradedDone && gradedTargets.length > 0) {
+        if ((runAllBlocks || !gradedDone) && gradedTargets.length > 0) {
           if (!hasCheck) {
             report.failures.push({ check: 'missing-check-button', kind, blockId: ex.blockId })
           } else {
-            // B32: exercise EVERY graded part in an exercise-set (not just the first)!
             for (const key of gradedTargets) {
               const tries = {}
               for (const which of ['right', 'wrong']) {
-                await answer(block, key, which)
+                await answer(block, ex, key, which)
                 await check.first().click()
                 const persisted = await waitForExactAnswer(ex.blockId, key.itemId, ex.exerciseVersion, true)
                 await page.waitForTimeout(400)
                 const statuses = await itemStates(block)
-                if (which === 'right') await block.screenshot({ path: path.join(shotDir, `${shortTag}-grade-${kind}.png`) })
-                const resetDone = await resetBlock(block)
+                if (which === 'right') await block.screenshot({ path: path.join(shotDir, `${shortTag}-grade-${kind}-${ex.blockId}.png`) })
+                const resetDone = await resetBlock(block, ex.blockId)
                 const after = await gradeStates(block)
                 const savedAfter = await waitForBlockCleared(ex.blockId)
                 tries[which] = {
@@ -668,21 +690,27 @@ runMain(async () => {
               if (!ok) report.failures.push({ check: 'grade', ...row })
             }
             gradedDone = true
+            blockExercised = true
           }
         }
-        if (!openDone && (ex.plan.open.length > 0 || ex.plan.ungraded.length > 0)) {
+        if ((runAllBlocks || !openDone) && (ex.plan.open.length > 0 || ex.plan.ungraded.length > 0)) {
           for (const row of await openAndUngradedCheck(block, ex, check)) {
             report.grading.push({ kind, ...row })
             if (!row.ok) report.failures.push({ kind, ...row })
           }
           openDone = true
+          blockExercised = true
         }
-        // B32: run autosave independently of gradedDone so mixed blocks (e.g. table/set with graded + open inputs) test BOTH!
-        if (!autosaveDone && ex.plan.autosave.length > 0) {
+        if ((runAllBlocks || !autosaveDone) && ex.plan.autosave.length > 0) {
           for (const autoItem of ex.plan.autosave) {
             await autosaveCheck(block, ex, autoItem)
           }
           autosaveDone = true
+          blockExercised = true
+        }
+        if (runAllBlocks && !blockExercised) {
+          report.grading.push({ kind, blockId: ex.blockId, skipped: 'no supported answer plan executed' })
+          report.failures.push({ check: 'grade-incomplete-coverage', kind, blockId: ex.blockId })
         }
       }
       if (!gradedDone && !openDone && !autosaveDone) {

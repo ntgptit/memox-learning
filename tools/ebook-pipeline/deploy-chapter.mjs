@@ -20,12 +20,14 @@ import {
   TRACK_KEY_RE,
   adminClient,
   assertOutsideRepo,
+  assetCachePathForBook,
   bookFromArgs,
   buildHashIndex,
   callMedia,
   chapterPageRange,
   loadAssetMaps,
   need,
+  pad2,
   parseArgs,
   parseStrictPositiveInt,
   readJson,
@@ -139,14 +141,14 @@ function getCacheRecord(cache, bookNo, slotKey, projectRef = null) {
   return { assetId: id.toLowerCase(), sha256: sha, projectRef: null, published: null, legacy: true }
 }
 
-// Decide per local file whether to upload or reuse using same-owner records (never pairing ID from owner A with hash from book B).
+// Decide per local file whether to upload or reuse using strictly same-owner records (B16: never fall back to a consuming book's cache for another book's slot).
 export function planAssets(book, files, cache, { forceReupload = false, projectRef = null, trustLegacyCache = false } = {}) {
   const index = buildHashIndex(cache, book.number)
   const plan = []
 
   for (const f of files) {
     const owner = slotOwnerBook(f.slotKey) ?? book.number
-    const rec = getCacheRecord(cache, owner, f.slotKey, projectRef) ?? (owner !== book.number ? getCacheRecord(cache, book.number, f.slotKey, projectRef) : null)
+    const rec = getCacheRecord(cache, owner, f.slotKey, projectRef)
     if (forceReupload) {
       plan.push({ ...f, action: 'upload', reason: 'force-reupload', needsPublish: true })
     } else if (rec && rec.sha256 === f.sha256) {
@@ -164,17 +166,19 @@ export function planAssets(book, files, cache, { forceReupload = false, projectR
 }
 
 // Resolve referenced slots that have no local WebP file in artDirs:
-// enforce same-owner cache verification, refuse unhashed legacy records unless --trust-legacy-cache,
-// and surface unpublished cached IDs so publish-batch publishes every required media asset (B15, B16).
+// enforce strictly same-owner cache verification (B16: no cross-owner fallback to consuming book),
+// refuse unhashed legacy records unless --trust-legacy-cache, and surface unpublished cached IDs for publish-batch (B15).
 export function resolveReferencedCacheOnlySlots(book, referencedSlots, localSlotSet, cache, { projectRef = null, trustLegacyCache = false } = {}) {
   const resolved = {}
   const needPublish = []
   for (const slot of referencedSlots ?? []) {
     if (UUID_RE.test(slot) || localSlotSet.has(slot)) continue
     const owner = slotOwnerBook(slot) ?? book.number
-    const rec = getCacheRecord(cache, owner, slot, projectRef) ?? (owner !== book.number ? getCacheRecord(cache, book.number, slot, projectRef) : null)
+    const rec = getCacheRecord(cache, owner, slot, projectRef)
     if (!rec) {
-      throw new Error(`Unresolved media slot "${slot}": no local WebP in art dirs and no verified cache record for project ${projectRef ?? 'current'}`)
+      throw new Error(
+        `Unresolved media slot "${slot}" (owner book ${owner}): no local WebP in art dirs and no verified cache record in owner book ${owner} for project ${projectRef ?? 'current'}`,
+      )
     }
     if (rec.sha256 === null && !trustLegacyCache) {
       throw new Error(
@@ -244,8 +248,9 @@ async function publishAndVerifyMediaBatch(sb, ids, onPublished) {
   if (failed.length > 0) throw new Error(`publish-batch failed for ${failed.length} asset(s): ${JSON.stringify(failed)}`)
 }
 
-// Unified parent-book readiness & publish helper used by BOTH standalone --publish-book and combined --unit --publish-book (B12).
-async function publishParentBookIfReady(sb, book, existingBook, { allowPartialBook = false, dryRun = false } = {}) {
+// Unified parent-book readiness & publish helper used by BOTH standalone --publish-book and combined --unit --publish-book (B12):
+// verifies exact configured chapter set 1..book.chapterCount, published translation language, AND required audio track attachments.
+async function publishParentBookIfReady(sb, book, existingBook, { allowPartialBook = false, allowMissing = new Set(), dryRun = false } = {}) {
   const { data: chs, error: chErr } = await sb
     .from('ebook_chapters')
     .select('chapter_number, status, published_revision_id')
@@ -253,10 +258,20 @@ async function publishParentBookIfReady(sb, book, existingBook, { allowPartialBo
     .is('deleted_at', null)
   if (chErr) throw chErr
   const ready = (chs ?? []).filter((c) => c.status === 'published' && c.published_revision_id)
-  if (!allowPartialBook && ready.length < book.chapterCount) {
+  const readyNums = new Set(ready.map((c) => Number(c.chapter_number)))
+  const missingChapters = []
+  for (let n = 1; n <= book.chapterCount; n++) {
+    if (!readyNums.has(n)) missingChapters.push(n)
+  }
+  const unexpectedChapters = [...readyNums].filter((n) => !Number.isInteger(n) || n < 1 || n > book.chapterCount).sort((a, b) => a - b)
+  if (!allowPartialBook && (missingChapters.length > 0 || unexpectedChapters.length > 0)) {
     throw new Error(
-      `Refusing --publish-book: only ${ready.length}/${book.chapterCount} chapter(s) have a published revision (pass --allow-partial-book to override).`,
+      `Refusing --publish-book: configured chapter set 1..${book.chapterCount} is incomplete ` +
+        `(missing: [${missingChapters.join(', ')}]${unexpectedChapters.length ? `, unexpected: [${unexpectedChapters.join(', ')}]` : ''}; pass --allow-partial-book to override).`,
     )
+  }
+  if (allowPartialBook && ready.length === 0) {
+    throw new Error(`Refusing --publish-book: ${book.slug} has 0 published chapters`)
   }
   const { data: langs, error: lErr } = await sb
     .from('ebook_translation_languages')
@@ -265,6 +280,46 @@ async function publishParentBookIfReady(sb, book, existingBook, { allowPartialBo
   if (lErr) throw lErr
   if (!(langs ?? []).some((l) => l.status === 'published')) {
     throw new Error(`Refusing --publish-book: ${book.slug} has no published translation language`)
+  }
+  // B12: verify all required audio track slots are attached & published before promoting the parent book.
+  const { data: dbTracks, error: trkErr } = await sb
+    .from('ebook_audio_tracks')
+    .select('track_key, media_asset_id, status')
+    .eq('ebook_id', existingBook.id)
+  if (trkErr) throw trkErr
+  if (!allowPartialBook) {
+    const dbByKey = new Map((dbTracks ?? []).map((t) => [t.track_key, t]))
+    const unattached = []
+    for (const row of dbTracks ?? []) {
+      if (allowMissing.has(row.track_key)) continue
+      const isAttached = Boolean(row.media_asset_id) && (row.status === undefined || row.status === 'published')
+      if (!isAttached) unattached.push(row.track_key)
+    }
+    const requiredDeclared = new Set()
+    const tm = book.trackMapPath && fs.existsSync(book.trackMapPath) ? readJsonIfExists(book.trackMapPath, null) : null
+    if (Array.isArray(tm?.tracks)) {
+      for (const t of tm.tracks) {
+        if (t?.trackKey && t.file !== null) requiredDeclared.add(t.trackKey)
+      }
+    } else if (book.units && typeof book.units === 'object') {
+      for (const spec of Object.values(book.units)) {
+        for (const r of spec?.tracks ?? []) {
+          for (let t = r.from; t <= r.to; t++) requiredDeclared.add(`cd${r.cd}-track-${pad2(t)}`)
+        }
+      }
+    }
+    for (const tk of requiredDeclared) {
+      if (allowMissing.has(tk)) continue
+      const row = dbByKey.get(tk)
+      const isAttached = Boolean(row?.media_asset_id) && (row?.status === undefined || row?.status === 'published')
+      if (!isAttached && !unattached.includes(tk)) unattached.push(tk)
+    }
+    if (unattached.length > 0) {
+      throw new Error(
+        `Refusing --publish-book: required audio track(s) are not attached/published: ${unattached.sort().join(', ')} ` +
+          `(attach audio first, or pass --allow-missing <keys> / --allow-partial-book to override).`,
+      )
+    }
   }
   if (dryRun) {
     console.log(`DRY RUN: would publish Book ${book.number} (${existingBook.id}) with ${ready.length}/${book.chapterCount} published chapters`)
@@ -319,7 +374,7 @@ function remapAndVerifyParity(rawDoc, slotResolver, schema) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2), {
-    known: ['book', 'unit', 'chapter-number', 'title', 'page-range', 'min-template-version', 'expected-revision', 'out'],
+    known: ['book', 'unit', 'chapter-number', 'title', 'page-range', 'min-template-version', 'expected-revision', 'allow-missing', 'out'],
     multi: ['art-dir'],
     boolean: ['dry-run', 'upload-only', 'force-reupload', 'publish-book', 'allow-partial-book', 'allow-drop-languages', 'allow-chapter-override', 'trust-legacy-cache'],
   })
@@ -332,6 +387,12 @@ async function main() {
   const allowDropLanguages = args['allow-drop-languages'] === 'true'
   const allowChapterOverride = args['allow-chapter-override'] === 'true'
   const trustLegacyCache = args['trust-legacy-cache'] === 'true'
+  const allowMissing = new Set(
+    String(args['allow-missing'] ?? '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter((x) => x && x !== 'true'),
+  )
   const unit = args.unit
   const publishBookOnly = publishBook && !uploadOnly && unit === undefined
 
@@ -354,7 +415,7 @@ async function main() {
     if (bookErr) throw bookErr
     if (!existingBook) throw new Error(`${book.slug} not found on Supabase; run setup-book.mjs --book ${book.number} first`)
     if (existingBook.template_key !== book.templateKey) throw new Error(`${book.slug} template_key mismatch`)
-    await publishParentBookIfReady(sb, book, existingBook, { allowPartialBook, dryRun })
+    await publishParentBookIfReady(sb, book, existingBook, { allowPartialBook, allowMissing, dryRun })
     return
   }
 
@@ -654,9 +715,11 @@ async function main() {
     Boolean(existingChapter) &&
     existingChapter.title === title &&
     existingChapter.page_label_range === pageRange
+  // G3: ONLY treat chapter as already applied if DB status is ALSO 'published' (never skip draft/archived chapters!).
   const alreadyAppliedBeforeMutate =
     !uploadOnly &&
     toUpload.length === 0 &&
+    existingChapter?.status === 'published' &&
     Boolean(prevRevision) &&
     prevRevision.content_hash === preflightCandidateHash &&
     chapterMetaUnchanged
@@ -675,12 +738,27 @@ async function main() {
     console.log(`Book ${book.number} Chapter ${chapterNumber} (${title}) ID:`, chapterId, 'prev rev:', existingChapter?.published_revision_id ?? null)
   }
 
-  const lockPath = `${book.assetCachePath}.lock`
-  const updateCacheRecord = (slotKey, patch) => {
-    withFileLock(lockPath, () => {
-      const cur = readJsonIfExists(book.assetCachePath, {})
-      cur[slotKey] = { ...(cur[slotKey] ?? {}), ...patch, projectRef }
-      writeJsonAtomic(book.assetCachePath, cur)
+  // B16 + G2: write to owner book's cache file; replace identity-bound record when project or assetId changes and explicitly clear unknown sha256!
+  const updateCacheRecord = (slotKey, { assetId, sha256 = null, published = false }) => {
+    const owner = slotOwnerBook(slotKey) ?? book.number
+    const targetCachePath = assetCachePathForBook(owner) ?? book.assetCachePath
+    const targetLockPath = `${targetCachePath}.lock`
+    const normId = String(assetId).toLowerCase()
+    withFileLock(targetLockPath, () => {
+      const cur = readJsonIfExists(targetCachePath, {})
+      const prev = cur[slotKey]
+      const sameIdentity =
+        prev &&
+        typeof prev === 'object' &&
+        prev.projectRef === projectRef &&
+        String(prev.assetId ?? '').toLowerCase() === normId
+      cur[slotKey] = {
+        assetId: normId,
+        sha256: sha256 ?? (sameIdentity ? (prev.sha256 ?? null) : null),
+        projectRef,
+        published: Boolean(published),
+      }
+      writeJsonAtomic(targetCachePath, cur)
     })
   }
 
@@ -706,7 +784,7 @@ async function main() {
     idToSlots.get(key).push(entry)
   }
   for (const p of plan) addIdSlot(verifiedMap[p.slotKey], { slotKey: p.slotKey, sha256: p.sha256 })
-  for (const c of cacheOnly.needPublish) addIdSlot(c.assetId, { slotKey: c.slotKey, sha256: c.sha256 })
+  for (const c of cacheOnly.needPublish) addIdSlot(c.assetId, { slotKey: c.slotKey, sha256: c.sha256 ?? null })
 
   const toPublish = [
     ...new Set([
@@ -718,7 +796,7 @@ async function main() {
   if (toPublish.length > 0) {
     await publishAndVerifyMediaBatch(sb, toPublish, (publishedId) => {
       for (const entry of idToSlots.get(publishedId) ?? []) {
-        updateCacheRecord(entry.slotKey, { assetId: publishedId, ...(entry.sha256 ? { sha256: entry.sha256 } : {}), published: true })
+        updateCacheRecord(entry.slotKey, { assetId: publishedId, sha256: entry.sha256 ?? null, published: true })
       }
     })
   }
@@ -736,8 +814,8 @@ async function main() {
   let revisionId = null
   let skippedDuplicatePublish = false
 
-  // B21: if active published revision already matches candidateHash (e.g. rerun after lost response), skip draft/publish RPCs completely!
-  if (prevRevision && prevRevision.content_hash === candidateHash) {
+  // B21 + G3: skip draft/publish ONLY when active published revision matches candidateHash AND chapter status is 'published'!
+  if (existingChapter?.status === 'published' && prevRevision && prevRevision.content_hash === candidateHash) {
     console.log(`Active published revision ${prevRevision.id} already matches candidateHash ${candidateHash.slice(0, 16)}...; skipping duplicate draft/publish.`)
     revisionId = prevRevision.id
     skippedDuplicatePublish = true
@@ -779,10 +857,10 @@ async function main() {
 
   // Publish parent book ONLY AFTER chapter revision succeeded AND passes unified readiness check (B12, B13)
   if (publishBook) {
-    await publishParentBookIfReady(sb, book, existingBook, { allowPartialBook, dryRun: false })
+    await publishParentBookIfReady(sb, book, existingBook, { allowPartialBook, allowMissing, dryRun: false })
   }
 
-  // Strict full DB readback verification (B22): pointer, chapter metadata, revision document/hash/media/version, translations, AND bidirectional audio tracks!
+  // Strict full DB readback verification (B22, G3): pointer, published status, chapter metadata, revision document/hash/media/version, translations, AND bidirectional audio tracks!
   const { data: verifyCh, error: vChErr } = await sb
     .from('ebook_chapters')
     .select('id, chapter_number, title, page_label_range, status, is_visible, published_revision_id, estimated_size_bytes')
@@ -791,6 +869,9 @@ async function main() {
   if (vChErr) throw new Error(`Post-publish chapter readback failed: ${vChErr.message}`)
   if (verifyCh.published_revision_id !== revisionId) {
     throw new Error(`Post-publish pointer mismatch: chapter has ${verifyCh.published_revision_id}, expected ${revisionId}`)
+  }
+  if (verifyCh.status !== 'published') {
+    throw new Error(`Post-publish chapter status mismatch: DB has "${verifyCh.status}", expected "published"`)
   }
   if (verifyCh.title !== title || verifyCh.page_label_range !== pageRange) {
     throw new Error(`Post-publish chapter metadata mismatch: title="${verifyCh.title}"/"${title}" range="${verifyCh.page_label_range}"/"${pageRange}"`)

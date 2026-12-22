@@ -3,8 +3,9 @@
 
 const PROTECTED_TRANSCRIPT_CUSTOM_TYPE_ID = 'topik/topik-2-recipe:listening-transcript'
 
+// core/schema/audio.ts allows trackKey cues with or without transcriptFallback (B09, B36).
 function isCueObject(o) {
-  return Boolean(o && typeof o === 'object' && typeof o.trackKey === 'string' && typeof o.transcriptFallback === 'string')
+  return Boolean(o && typeof o === 'object' && typeof o.trackKey === 'string' && o.trackKey.trim().length > 0)
 }
 
 export function effectivePageStudyGuideMode(page) {

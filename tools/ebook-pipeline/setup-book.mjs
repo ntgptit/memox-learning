@@ -198,10 +198,17 @@ async function main() {
   }
 
   const lockPath = `${book.assetCachePath}.lock`
-  const updateCoverCache = (patch) => {
+  const updateCoverCache = ({ assetId, sha256 = null, published = false }) => {
+    const normId = String(assetId).toLowerCase()
     withFileLock(lockPath, () => {
       const cur = readJsonIfExists(book.assetCachePath, {})
-      cur[coverSlot] = { ...(cur[coverSlot] ?? {}), ...patch, projectRef, ebookId: bookId }
+      cur[coverSlot] = {
+        assetId: normId,
+        sha256: sha256 ?? null,
+        published: Boolean(published),
+        projectRef,
+        ebookId: bookId,
+      }
       writeJsonAtomic(book.assetCachePath, cur)
     })
   }
