@@ -1,13 +1,15 @@
-import { useNavigate } from '@tanstack/react-router'
-import { useEffect } from 'react'
+import { useLocation, useNavigate } from '@tanstack/react-router'
+import { useEffect, useMemo } from 'react'
 
-import type { CallbackSearch } from '../domain/auth-search'
+import { parseInviteTokens, type CallbackSearch } from '../domain/auth-search'
 import { useAuthCallback } from '../hooks/use-auth-callback'
 import { AuthCallbackView } from '../ui/auth-callback-view'
 
 export function AuthCallbackScreen({ search }: { search: CallbackSearch }) {
   const navigate = useNavigate()
-  const state = useAuthCallback({ code: search.code, next: search.next })
+  const { hash } = useLocation()
+  const invite = useMemo(() => parseInviteTokens(hash), [hash])
+  const state = useAuthCallback({ code: search.code, next: search.next, invite })
 
   useEffect(() => {
     if (state.status === 'done') void navigate({ href: state.to, replace: true })

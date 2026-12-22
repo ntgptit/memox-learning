@@ -71,7 +71,7 @@ Không chạy `pnpm gate`, `pnpm check`, `pnpm test:db` sau từng sửa, và kh
 ## Merge và CI
 
 - CI trên GitHub: `ci.yml` chỉ chạy tay (`workflow_dispatch`). Điều kiện merge vẫn là bước kiểm trước merge ở trên chạy qua ở local.
-- Lượt đêm `nightly.yml` (QĐ-9 của M26): 19:17 UTC (02:17 giờ Việt Nam) mỗi đêm và chạy tay được, chạy `pnpm gate --all` rồi `pnpm verify:site --loop yes` (bước đo chạy cả khi gate đỏ); lượt theo lịch bỏ qua, vẫn xanh, khi `main` không có commit mới trong 24 giờ. Đọc kết quả: `gh api "repos/ntgptit/study-bloom/actions/workflows/nightly.yml/runs?per_page=5"` (`conclusion`), log từng job qua `actions/jobs/<id>/logs`; lượt đỏ có artifact `verify-screen` (thư mục `.verify-screen/`, giữ 7 ngày). Phiên nào thấy lượt đêm đỏ thì ghi sổ lỗi và báo chủ dự án.
+- Lượt đêm `nightly.yml` (QĐ-9 của M26): 19:17 UTC (02:17 giờ Việt Nam) mỗi đêm và chạy tay được, chạy `pnpm gate --all` rồi `pnpm verify:site --loop yes` (bước đo chạy cả khi gate đỏ); lượt theo lịch bỏ qua, vẫn xanh, khi `main` không có commit mới trong 24 giờ. Đọc kết quả: `gh api "repos/ntgptit/memox-learning/actions/workflows/nightly.yml/runs?per_page=5"` (`conclusion`), log từng job qua `actions/jobs/<id>/logs`; lượt đỏ có artifact `verify-screen` (thư mục `.verify-screen/`, giữ 7 ngày). Phiên nào thấy lượt đêm đỏ thì ghi sổ lỗi và báo chủ dự án.
 - Chỉ phiên Lead merge vào `main`, và chỉ khi chủ dự án đồng ý trong phiên hoặc một phiên Reviewer ĐẠT (chủ dự án 2026-12-10; cách làm: skill `agent-team`); mọi phiên khác chỉ tạo PR rồi báo. Merge xong theo dõi bản deploy Vercel tới khi `READY`.
 
 ## Giao diện

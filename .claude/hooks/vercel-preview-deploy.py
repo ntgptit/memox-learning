@@ -8,7 +8,7 @@ tools are in `permissions.allow` of `.claude/settings.json` (defect 2026-12-10-p
 narrows that rule. It answers "allow" only for:
 
 - `mcp__Vercel__get_deployment` (reads the state of a deployment);
-- `mcp__Vercel__create_deployment` of the project below, from a GitHub ref of ntgptit/study-bloom other than `main`, with no
+- `mcp__Vercel__create_deployment` of the project below, from a GitHub ref of ntgptit/memox-learning other than `main`, with no
   `target` (or `target: "preview"`), no custom environment, no redeploy of an existing deployment and no uploaded files.
 
 Production (`target` set, ref `main`), a custom environment, a redeploy (`deploymentId`, which inherits the old target), a
@@ -18,8 +18,8 @@ the agent asks the owner in chat and the owner runs it, or changes this hook, fo
 import json
 import sys
 
-PROJECT_ID = "prj_sMAK5HBNeKnY6WmEy4GsJvSDpA4p"
-REPO = ("ntgptit", "study-bloom")
+PROJECT_ID = "prj_kJ2B9L1vw5q21oCi8UkshtrnOAtF"
+REPO = ("ntgptit", "memox-learning")
 PROTECTED_REFS = {"main"}
 CREATE = "mcp__Vercel__create_deployment"
 READ = "mcp__Vercel__get_deployment"

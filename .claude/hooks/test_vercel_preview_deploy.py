@@ -14,9 +14,9 @@ spec.loader.exec_module(hook)
 
 def create(**body_overrides):
     body = {
-        "name": "study-bloom",
+        "name": "memox-learning",
         "project": hook.PROJECT_ID,
-        "gitSource": {"type": "github", "org": "ntgptit", "repo": "study-bloom", "ref": "rewrite/shadcn", "sha": "0" * 40},
+        "gitSource": {"type": "github", "org": "ntgptit", "repo": "memox-learning", "ref": "rewrite/shadcn", "sha": "0" * 40},
     }
     body.update(body_overrides)
     return {"tool_name": hook.CREATE, "tool_input": {"teamId": "team_x", "requestBody": body}}
@@ -38,7 +38,9 @@ class DecideTest(unittest.TestCase):
             create(deploymentId="dpl_old"),
             create(files=[{"file": "a", "data": "b"}]),
             create(project="prj_other"),
-            create(gitSource={"type": "github", "org": "ntgptit", "repo": "study-bloom", "ref": "main"}),
+            create(project="prj_sMAK5HBNeKnY6WmEy4GsJvSDpA4p"),
+            create(gitSource={"type": "github", "org": "ntgptit", "repo": "study-bloom", "ref": "x"}),
+            create(gitSource={"type": "github", "org": "ntgptit", "repo": "memox-learning", "ref": "main"}),
             create(gitSource={"type": "github", "org": "someone", "repo": "other", "ref": "x"}),
             create(gitSource=None),
             {"tool_name": hook.CREATE, "tool_input": {}},

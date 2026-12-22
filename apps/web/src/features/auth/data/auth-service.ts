@@ -1,6 +1,7 @@
 import type { Session, SupabaseClient } from '@supabase/supabase-js'
 
 import { authCallbackUrl, RESET_PASSWORD_PATH, safeRedirectPath, type SignInValues, type SignUpValues } from '../domain/auth-forms'
+import type { InviteTokens } from '../domain/auth-search'
 
 export class CurrentPasswordInvalidError extends Error {
   readonly code = 'current_password_invalid'
@@ -103,6 +104,12 @@ export class AuthService {
 
   async exchangeCode(code: string): Promise<void> {
     const { error } = await this.client.auth.exchangeCodeForSession(code)
+    if (error) throw error
+  }
+
+  async acceptInvite(tokens: InviteTokens): Promise<void> {
+    if ((await this.currentSession()) !== null) throw new Error('An invitation cannot replace the signed-in account')
+    const { error } = await this.client.auth.setSession({ access_token: tokens.accessToken, refresh_token: tokens.refreshToken })
     if (error) throw error
   }
 

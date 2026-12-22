@@ -25,11 +25,11 @@ type Env = (name: string) => string | undefined
 export function readConfig(env: Env): CoachConfig {
   const origins = (env('EXAM_COACH_ALLOWED_ORIGINS') ?? env('MEDIA_ALLOWED_ORIGINS') ?? '')
     .split(',')
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
     .filter((origin) => origin !== '')
   const problems: string[] = []
   if (origins.length === 0) problems.push('EXAM_COACH_ALLOWED_ORIGINS is missing')
-  for (const origin of origins) if (!/^https?:\/\/[^/]+$/.test(origin)) problems.push('EXAM_COACH_ALLOWED_ORIGINS holds an origin that is not scheme://host')
+  for (const origin of origins) if (!/^(https?|capacitor):\/\/[^/]+$/.test(origin)) problems.push('EXAM_COACH_ALLOWED_ORIGINS holds an origin that is not scheme://host')
   if (problems.length > 0) throw new ConfigError(problems)
   const key = env('ANTHROPIC_API_KEY')?.trim() ?? ''
   const model = env('EXAM_COACH_MODEL')?.trim() ?? ''

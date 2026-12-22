@@ -1,0 +1,54 @@
+id: 2026-12-22-google-sign-in-returns-to-old-domain
+analysis_version: 2
+title: Đăng nhập Google ở project Vercel mới quay về domain cũ study-bloom-mu
+status: FIXED
+kind: technical
+found_by: user
+severity: major
+area: [auth]
+class: compat
+pattern: partial-rollout
+symptom: |
+  Bấm đăng nhập Google ở https://memox-learning.vercel.app, xong bị đưa về https://study-bloom-mu.vercel.app.
+reported: |
+  Vì đã deploy sang 1 project vercel mới, nhưng có vẻ chưa chuyển hết, chức năng google authen thì đang trỏ về link cũ
+detection: |
+  Gọi /auth/v1/authorize với redirect_to của domain mới, rồi /auth/v1/callback?error=access_denied kèm state: location trả về https://study-bloom-mu.vercel.app/. Cùng phép thử với domain cũ trả về đúng /auth/callback của domain cũ.
+direct_cause: |
+  Domain mới chưa có trong Redirect URLs của Supabase Auth nên Supabase bỏ redirect_to và dùng Site URL, vẫn là domain cũ. App gửi đúng origin đang mở (auth-service.ts).
+why_chain:
+  - Google xong quay về domain cũ vì Supabase dùng Site URL thay cho redirect_to.
+  - Redirect URLs chỉ có domain cũ vì cấu hình Auth không được đổi khi tạo project Vercel mới.
+  - Việc chuyển project không có danh sách các nơi giữ domain phải đổi cùng lúc, và không có phép thử sau khi chuyển.
+root_cause: |
+  Quy trình đổi project Vercel không nêu Supabase Auth và các danh sách origin phải đổi cùng lúc, cũng không có bước đo lại.
+fix: |
+  Chủ dự án đổi Site URL và Redirect URLs trong Dashboard ngày 2026-12-22. Đo lại: domain mới (đăng nhập, đặt lại mật khẩu), scheme của app và localhost đều về đúng /auth/callback. Không đổi code.
+regression:
+  risk: low
+  affected: Domain cũ study-bloom-mu không còn trong Redirect URLs, nên đăng nhập Google ở trang cũ nay về domain mới.
+  verified: Gọi authorize rồi callback với từng địa chỉ; chưa đăng nhập bằng tài khoản Google thật.
+similar:
+  query: OPTIONS tới từng Edge Function với origin mới; rg -n "vercel\.app" apps packages supabase powersync scripts
+  results:
+    - where: secret MEDIA_ALLOWED_ORIGINS
+      action: fixed
+      note: Đã có domain mới; chủ dự án thêm hai origin của app native (https://localhost, capacitor://localhost), đo lại đều được phép.
+    - where: secret ADMIN_USERS_ALLOWED_ORIGINS
+      action: not_applicable
+      note: Đã có domain mới từ trước khi đo.
+    - where: CORS của bucket R2 nháp và secret INVITE_REDIRECT_URL
+      action: follow_up
+      note: Agent không đọc được hai cấu hình này; cần thử tải tệp lên và gửi một thư mời ở domain mới.
+      ref: docs/runbooks/vercel-setup.md
+escape: |
+  Lần chuyển project ngày 2026-12-21 không chạy lại mục Supabase Auth của vercel-setup.md và không thử đăng nhập trên domain mới.
+prevention:
+  - type: process
+    what: vercel-setup.md mục 4 ghi việc phải làm lại khi đổi domain, phép thử không cần đăng nhập, và danh sách các chỗ khác giữ origin.
+    ref: docs/runbooks/vercel-setup.md
+files:
+  - docs/runbooks/vercel-setup.md
+  - docs/runbooks/google-sign-in.md
+  - docs/runbooks/supabase-auth-setup.md
+tags: [google, oauth, redirect-url, vercel, supabase-auth]

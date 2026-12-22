@@ -1,0 +1,20 @@
+id: 2026-12-22-nightly-red-timing-art-gen-tap-size
+analysis_version: 2
+title: Lượt đêm 2026-12-22 đỏ ở test đo thời gian, ebook-art-gen và 59 dòng đo giao diện
+status: OPEN
+kind: technical
+found_by: gate
+severity: minor
+area: [ci, ebooks, shared-ui]
+class: verification-gap
+pattern: environment-assumption
+symptom: |
+  nightly.yml trên main 6d30a74 đỏ ở cả hai bước. Gate: study-guide-schema-and-inline.test.tsx đo 118,6 ms so với ngưỡng 100 ms; unittest của tools/ebook-art-gen không nạp được vì runner thiếu Pillow (`No module named 'PIL'`). verify:site: 139/198 dòng sạch, phần lớn dòng đỏ là ô tìm kiếm cao 36 đến 37 px ở khổ 360 (ngưỡng 44 px).
+detection: |
+  Đọc log job 157266840587 qua gh api. Mới rõ nguyên nhân của nhóm ebook-art-gen; hai nhóm còn lại chưa điều tra, chưa tái hiện ở local.
+prevention:
+  - type: process
+    what: Điều tra riêng từng nhóm; không nới ngưỡng hay tắt test để lượt đêm xanh.
+files:
+  - packages/ebook-templates/tests/study-guide-schema-and-inline.test.tsx
+tags: [nightly, tap-target, flaky]
