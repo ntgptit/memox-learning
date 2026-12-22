@@ -71,32 +71,97 @@ function BilingualLine({
   )
 }
 
-function renderCueTableCell(host: EbookRuntimeHost, cell: EbookCueTableCell): ReactNode {
+function renderCueTableCell(host: EbookRuntimeHost, blockId: string, cell: EbookCueTableCell): ReactNode {
   if (typeof cell === 'string') return renderInlineEmphasis(cell)
-  const label = cell.vocabId ? (
-    <button
-      type="button"
-      className="eb-accent-ink text-left font-semibold underline-offset-4 hover:underline"
-      onClick={() =>
-        host.onOpenVocab({
-          vocabId: cell.vocabId as string,
-          term: cell.text,
-          meaning: host.translations[translationKey.vocab(cell.vocabId as string)],
-          audioCue: cell.audioCue,
-        })
-      }
-    >
-      {renderInlineEmphasis(cell.text)}
-    </button>
-  ) : (
-    <span>{renderInlineEmphasis(cell.text)}</span>
-  )
-  if (!cell.audioCue) return label
-  return (
-    <span className="inline-flex flex-nowrap items-center gap-3 whitespace-nowrap">
-      {label}
+  const hasText = cell.text.trim().length > 0
+  const cellTranslation = cell.cellId
+    ? resolveTranslation(host, translationKey.cell(blockId, cell.cellId), hasText ? cell.text : undefined, {
+        alwaysShow: !hasText,
+      })
+    : undefined
+  const imgSrc = cell.assetId ? host.resolveMediaUrl(cell.assetId) : null
+  const imgAlt = stripInlineEmphasis(cell.alt ?? cell.text)
+  const label = hasText ? (
+    cell.vocabId ? (
+      <button
+        type="button"
+        className="eb-accent-ink text-left font-semibold underline-offset-4 hover:underline"
+        onClick={() =>
+          host.onOpenVocab({
+            vocabId: cell.vocabId as string,
+            term: cell.text,
+            meaning: host.translations[translationKey.vocab(cell.vocabId as string)],
+            audioCue: cell.audioCue,
+          })
+        }
+      >
+        {renderInlineEmphasis(cell.text)}
+      </button>
+    ) : (
+      <span>{renderInlineEmphasis(cell.text)}</span>
+    )
+  ) : null
+  const mainLine =
+    label !== null && cell.audioCue ? (
+      <span className="inline-flex flex-nowrap items-center gap-3 whitespace-nowrap">
+        {label}
+        <AudioTrigger cue={cell.audioCue} compactIconOnly />
+      </span>
+    ) : label !== null ? (
+      label
+    ) : cell.audioCue ? (
       <AudioTrigger cue={cell.audioCue} compactIconOnly />
-    </span>
+    ) : null
+
+  const hasExtras = Boolean(cell.assetId || cell.lines?.length || cellTranslation)
+  if (!hasExtras) return mainLine
+
+  return (
+    <div className="flex flex-col gap-1">
+      {cell.assetId ? (
+        imgSrc ? (
+          <img src={imgSrc} alt={imgAlt} className="max-h-24 w-auto self-start rounded object-contain" />
+        ) : (
+          <div role="img" aria-label={imgAlt} className="eb-image-placeholder rounded border border-dashed border-border px-2 py-1 text-xs">
+            {renderInlineEmphasis(cell.alt ?? '')}
+          </div>
+        )
+      ) : null}
+      {mainLine}
+      {cell.lines && cell.lines.length > 0 ? (
+        <div className="flex flex-col gap-1">
+          {cell.lines.map((line) => {
+            const lineImg = line.assetId ? host.resolveMediaUrl(line.assetId) : null
+            const lineAlt = stripInlineEmphasis(line.alt ?? line.text)
+            const lineTr = resolveTranslation(host, translationKey.line(line.lineId), line.text)
+            return (
+              <div key={line.lineId} className="flex flex-col gap-0.5">
+                {line.assetId ? (
+                  lineImg ? (
+                    <img src={lineImg} alt={lineAlt} className="max-h-24 w-auto self-start rounded object-contain" />
+                  ) : (
+                    <div role="img" aria-label={lineAlt} className="eb-image-placeholder rounded border border-dashed border-border px-2 py-1 text-xs">
+                      {renderInlineEmphasis(line.alt ?? '')}
+                    </div>
+                  )
+                ) : null}
+                {line.text ? <p className="text-pretty">{renderInlineEmphasis(line.text)}</p> : null}
+                {lineTr ? (
+                  <p lang={host.translationLang} className="eb-muted-ink text-pretty text-xs font-normal">
+                    {renderInlineEmphasis(lineTr)}
+                  </p>
+                ) : null}
+              </div>
+            )
+          })}
+        </div>
+      ) : null}
+      {cellTranslation ? (
+        <span lang={host.translationLang} className={hasText ? 'eb-muted-ink text-pretty text-xs font-normal' : 'text-pretty text-sm'}>
+          {renderInlineEmphasis(cellTranslation)}
+        </span>
+      ) : null}
+    </div>
   )
 }
 type ArtifactCardBlock = Extract<EbookBlock, { kind: 'artifact-card' }>
@@ -747,12 +812,20 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
   switch (block.kind) {
     case 'section-heading': {
       const headingAudio = block.payload.audioCue ? <AudioTrigger cue={block.payload.audioCue} /> : undefined
+      const badgeParts = block.payload.badge
+        ? bilingualText(host, block.payload.badge, translationKey.badge(block.blockId))
+        : undefined
+      const resolvedBadge = badgeParts
+        ? badgeParts.source && badgeParts.translated
+          ? `${badgeParts.source} · ${badgeParts.translated}`
+          : (badgeParts.source ?? badgeParts.translated)
+        : undefined
       return block.payload.level === 1 ? (
         <coreKit.ChapterHeader
           title={block.payload.title}
           subtitle={block.payload.subtitle}
           translation={tr(translationKey.block(block.blockId), block.payload.title)}
-          badge={block.payload.badge}
+          badge={resolvedBadge}
           appearance={block.appearance}
           audioCue={headingAudio}
         />
@@ -761,7 +834,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
           title={block.payload.title}
           subtitle={block.payload.subtitle}
           translation={tr(translationKey.block(block.blockId), block.payload.title)}
-          badge={block.payload.badge}
+          badge={resolvedBadge}
           level={block.payload.level ?? 2}
           appearance={block.appearance}
           audioCue={headingAudio}
@@ -1172,8 +1245,17 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
       }
       const framed = block.payload.lines.filter((line) => line.role !== 'caption')
       const captions = block.payload.lines.filter((line) => line.role === 'caption')
+      const labelParts = block.payload.label
+        ? bilingualText(host, block.payload.label, translationKey.label(block.blockId))
+        : undefined
       const resolvedLabel =
-        block.payload.label ?? (variant === 'ordering' || block.appearance !== undefined ? undefined : host.t('ebook.example.defaultLabel'))
+        labelParts !== undefined
+          ? labelParts.source && labelParts.translated
+            ? `${labelParts.source} · ${labelParts.translated}`
+            : (labelParts.source ?? labelParts.translated)
+          : variant === 'ordering' || block.appearance !== undefined
+            ? undefined
+            : host.t('ebook.example.defaultLabel')
       const hasFramedScenes = framed.some((line) => line.assetId !== undefined)
       const framedBody = hasFramedScenes ? (
         <div className="flex flex-col gap-3">
@@ -1243,15 +1325,49 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
       const secondSpans = block.payload.rows.some((row) => row.subGroup !== undefined)
         ? tableRowSubGroupSpans(block.payload.rows)
         : undefined
+      const badgeParts = block.payload.badge
+        ? bilingualText(host, block.payload.badge, translationKey.badge(block.blockId))
+        : undefined
+      const resolvedBadge = badgeParts
+        ? badgeParts.source && badgeParts.translated
+          ? `${badgeParts.source} · ${badgeParts.translated}`
+          : (badgeParts.source ?? badgeParts.translated)
+        : undefined
+      const footnoteParts = block.payload.footnote
+        ? bilingualText(host, block.payload.footnote, translationKey.footnote(block.blockId))
+        : undefined
+      const resolvedFootnote = footnoteParts
+        ? footnoteParts.source && footnoteParts.translated
+          ? `${footnoteParts.source} · ${footnoteParts.translated}`
+          : (footnoteParts.source ?? footnoteParts.translated)
+        : undefined
+      const resolvedColumnGroups = block.payload.columnGroups?.map((group, idx) => ({
+        label: group.label,
+        span: group.span,
+        translated: group.label.length > 0 ? tr(translationKey.columnGroup(block.blockId, idx), group.label) : undefined,
+      }))
+      const resolvedHeaderCells = block.payload.headerCells?.map((cell) => ({
+        content: renderCueTableCell(host, block.blockId, cell),
+        colSpan: typeof cell === 'string' ? undefined : cell.colSpan,
+        tone: typeof cell === 'string' ? undefined : cell.tone,
+      }))
+      const cellMeta = block.payload.rows.map((row) =>
+        row.cells.map((cell) =>
+          typeof cell === 'string'
+            ? {}
+            : { rowSpan: cell.rowSpan, colSpan: cell.colSpan, tone: cell.tone },
+        ),
+      )
       return (
         <capabilities.CueTable
           caption={captionText(host, block.blockId, block.payload.caption)}
-          badge={block.payload.badge}
-          footnote={block.payload.footnote}
+          badge={resolvedBadge}
+          footnote={resolvedFootnote}
           audioCue={block.payload.audioCue ? <AudioTrigger cue={block.payload.audioCue} /> : undefined}
           layout={block.payload.layout}
           appearance={block.appearance}
           headers={block.payload.headers}
+          headerCells={resolvedHeaderCells}
           rows={block.payload.rows.map((row, rowIdx) => {
             const rowTr = tr(translationKey.line(row.lineId))
             let lastVisibleIdx = row.cells.length - 1
@@ -1271,10 +1387,10 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
                     translated={showTr ? resolveTranslation(host, translationKey.rowGroup(block.blockId, row.group)) : undefined}
                     translationLang={host.translationLang}
                   >
-                    {renderCueTableCell(host, cell)}
+                    {renderCueTableCell(host, block.blockId, cell)}
                   </BookTableGroupLabel>
                 ) : (
-                  renderCueTableCell(host, cell)
+                  renderCueTableCell(host, block.blockId, cell)
                 )
               if (rowTr && cellIdx === lastVisibleIdx) {
                 return (
@@ -1289,10 +1405,13 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
               return rendered
             })
           })}
-          columnGroups={block.payload.columnGroups}
+          columnGroups={resolvedColumnGroups}
           firstCellSpans={firstSpans}
           secondCellSpans={secondSpans}
+          cellMeta={cellMeta}
           headerHidden={block.payload.headerHidden}
+          rowHeader={block.payload.rowHeader}
+          translationLang={host.translationLang}
         />
       )
     }

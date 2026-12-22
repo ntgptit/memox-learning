@@ -4,15 +4,18 @@ import { renderInlineEmphasis } from './book-inline-text.tsx'
 
 export interface BookTableColumnGroup {
   label: string
+  translated?: string
   span: number
 }
 
 export function BookTableColumnGroupRow({
   groups,
+  translationLang,
   rowClassName,
   cellClassName,
 }: {
   groups: readonly BookTableColumnGroup[] | undefined
+  translationLang?: string
   rowClassName: string
   cellClassName: string
 }): ReactNode {
@@ -24,7 +27,14 @@ export function BookTableColumnGroupRow({
           <td key={`blank-${String(idx)}`} colSpan={group.span} className={cellClassName} />
         ) : (
           <th key={`${group.label}-${String(idx)}`} scope="colgroup" colSpan={group.span} className={`${cellClassName} text-center`}>
-            {renderInlineEmphasis(group.label)}
+            <span className="flex flex-col items-center gap-0.5">
+              <span>{renderInlineEmphasis(group.label)}</span>
+              {group.translated ? (
+                <span lang={translationLang} className="eb-muted-ink text-xs font-normal">
+                  {renderInlineEmphasis(group.translated)}
+                </span>
+              ) : null}
+            </span>
           </th>
         ),
       )}

@@ -113,6 +113,14 @@ function collectAnchorsFromBlock(
       addInlineAnchorsFromText(block.payload.caption, anchors, duplicateInlineIds, duplicateAnchors)
       addInlineAnchorsFromText(block.payload.badge, anchors, duplicateInlineIds, duplicateAnchors)
       addInlineAnchorsFromText(block.payload.footnote, anchors, duplicateInlineIds, duplicateAnchors)
+      for (const cell of block.payload.headerCells ?? []) {
+        if (typeof cell === 'string') {
+          addInlineAnchorsFromText(cell, anchors, duplicateInlineIds, duplicateAnchors)
+        } else {
+          addInlineAnchorsFromText(cell.text, anchors, duplicateInlineIds, duplicateAnchors)
+          for (const line of cell.lines ?? []) addInlineAnchorsFromText(line.text, anchors, duplicateInlineIds, duplicateAnchors)
+        }
+      }
       const firstSpans = block.payload.rows.some((row) => row.group !== undefined)
         ? tableRowGroupSpans(block.payload.rows)
         : undefined
@@ -123,7 +131,12 @@ function collectAnchorsFromBlock(
         row.cells.forEach((cell, cellIdx) => {
           if (cellIdx === 0 && (firstSpans?.[rowIdx] ?? 1) === 0) return
           if (cellIdx === 1 && (secondSpans?.[rowIdx] ?? 1) === 0) return
-          addInlineAnchorsFromText(typeof cell === 'string' ? cell : cell.text, anchors, duplicateInlineIds, duplicateAnchors)
+          if (typeof cell === 'string') {
+            addInlineAnchorsFromText(cell, anchors, duplicateInlineIds, duplicateAnchors)
+          } else {
+            addInlineAnchorsFromText(cell.text, anchors, duplicateInlineIds, duplicateAnchors)
+            for (const line of cell.lines ?? []) addInlineAnchorsFromText(line.text, anchors, duplicateInlineIds, duplicateAnchors)
+          }
         })
       })
       return

@@ -82,11 +82,15 @@ export interface EbookOptionalCapabilities {
     layout?: EbookCueTableLayout
     appearance?: string
     headers: readonly string[]
+    headerCells?: readonly { content: ReactNode; colSpan?: number; tone?: string }[]
     rows: readonly (readonly ReactNode[])[]
-    columnGroups?: readonly { label: string; span: number }[]
+    columnGroups?: readonly { label: string; translated?: string; span: number }[]
     firstCellSpans?: readonly number[]
     secondCellSpans?: readonly number[]
+    cellMeta?: readonly (readonly { rowSpan?: number; colSpan?: number; tone?: string }[])[]
     headerHidden?: boolean
+    rowHeader?: boolean
+    translationLang?: string
   }) => ReactNode
   MatchConnector?: (props: { children: ReactNode }) => ReactNode
   IllustrationGallery?: (props: {

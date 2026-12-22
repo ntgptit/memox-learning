@@ -10,8 +10,8 @@ import type {
   EbookTemplateKit,
   HangeulStrokeRow,
 } from './contract.ts'
+import { DefaultCueTable } from '../primitives/book-cue-table.tsx'
 import { renderInlineEmphasis, stripInlineEmphasis } from '../primitives/book-inline-text.tsx'
-import { BookTableColumnGroupRow, type BookTableColumnGroup } from '../primitives/book-table-groups.tsx'
 import { fallbackReadingKit } from './reading/index.tsx'
 import type { EbookStrategies } from '../strategies/contracts.ts'
 
@@ -54,91 +54,6 @@ function DefaultHangeulStrokeTable({ caption, rows }: { caption?: string; rows: 
           ))}
         </tbody>
       </table>
-    </div>
-  )
-}
-
-function DefaultCueTable({
-  caption,
-  badge,
-  footnote,
-  audioCue,
-  appearance,
-  headers,
-  rows,
-  columnGroups,
-  firstCellSpans,
-  secondCellSpans,
-  headerHidden = false,
-}: {
-  caption?: string
-  badge?: string
-  footnote?: string
-  audioCue?: ReactNode
-  appearance?: string
-  headers: readonly string[]
-  rows: readonly (readonly ReactNode[])[]
-  columnGroups?: readonly BookTableColumnGroup[]
-  firstCellSpans?: readonly number[]
-  secondCellSpans?: readonly number[]
-  headerHidden?: boolean
-}) {
-  const ctx = useContext(EbookRenderContext)
-  const label = caption ?? (ctx ? ctx.host.t('ebook.table.label') : DEFAULT_EBOOK_I18N['ebook.table.label'])
-  return (
-    <div tabIndex={0} role="region" aria-label={stripInlineEmphasis(label)} data-appearance={appearance} className="flex flex-col gap-1.5 overflow-x-auto">
-      {audioCue && !caption && !badge ? <div className="flex justify-end">{audioCue}</div> : null}
-      <div className="overflow-x-auto rounded-xl border border-border">
-        <table className="w-full border-collapse text-left text-sm">
-          {caption || badge ? (
-            <caption className="border-b border-border bg-muted/40 px-3 py-2 text-left font-semibold text-foreground">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                {caption ? <span>{renderInlineEmphasis(caption)}</span> : null}
-                <div className="flex flex-wrap items-center gap-2">
-                  {badge ? <span className="text-xs font-medium text-muted-foreground">{renderInlineEmphasis(badge)}</span> : null}
-                  {audioCue}
-                </div>
-              </div>
-            </caption>
-          ) : null}
-          <thead>
-            <BookTableColumnGroupRow groups={columnGroups} rowClassName="border-b border-border bg-muted/50" cellClassName="whitespace-nowrap px-3 py-2 font-semibold text-foreground" />
-            <tr className={headerHidden ? 'sr-only' : 'border-b border-border bg-muted/50'}>
-              {headers.map((header, idx) => (
-                <th key={`${header}-${String(idx)}`} className="whitespace-nowrap px-3 py-2 font-semibold text-foreground">
-                  {renderInlineEmphasis(header)}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((cells, rowIdx) => {
-              const span0 = firstCellSpans?.[rowIdx] ?? 1
-              const span1 = secondCellSpans?.[rowIdx] ?? 1
-              return (
-                <tr key={rowIdx} className="border-b border-border last:border-b-0">
-                  {cells.map((cell, cellIdx) => {
-                    if (cellIdx === 0 && span0 === 0) return null
-                    if (cellIdx === 1 && span1 === 0) return null
-                    const rowSpan =
-                      cellIdx === 0 && span0 > 1
-                        ? span0
-                        : cellIdx === 1 && span1 > 1
-                          ? span1
-                          : undefined
-                    return (
-                      <td key={cellIdx} rowSpan={rowSpan} className="px-3 py-2 text-foreground">
-                        {cell}
-                      </td>
-                    )
-                  })}
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-      </div>
-      {footnote ? <p className="text-xs text-muted-foreground">{renderInlineEmphasis(footnote)}</p> : null}
     </div>
   )
 }
@@ -200,21 +115,11 @@ export const defaultOptionalCapabilities: Required<EbookOptionalCapabilities> = 
       ))}
     </div>
   ),
-  CueTable: ({ caption, badge, footnote, audioCue, appearance, headers, rows, columnGroups, firstCellSpans, secondCellSpans, headerHidden }) => (
-    <DefaultCueTable
-      caption={caption}
-      badge={badge}
-      footnote={footnote}
-      audioCue={audioCue}
-      appearance={appearance}
-      headers={headers}
-      rows={rows}
-      columnGroups={columnGroups}
-      firstCellSpans={firstCellSpans}
-      secondCellSpans={secondCellSpans}
-      headerHidden={headerHidden}
-    />
-  ),
+  CueTable: (props) => {
+    const ctx = useContext(EbookRenderContext)
+    const fallbackLabel = ctx ? ctx.host.t('ebook.table.label') : DEFAULT_EBOOK_I18N['ebook.table.label']
+    return <DefaultCueTable {...props} fallbackLabel={fallbackLabel} />
+  },
   MatchConnector: ({ children }) => <div className="flex flex-col gap-3">{children}</div>,
   IllustrationGallery: ({ items, columns, appearance }) => (
     <DefaultIllustrationGallery items={items} columns={columns} appearance={appearance} />

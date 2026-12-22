@@ -128,6 +128,25 @@ function materialMediaOf(
           cues.push(entry.audioCue)
         }
         break
+      case 'cue-table':
+        cues.push(block.payload.audioCue)
+        for (const cell of block.payload.headerCells ?? []) {
+          if (typeof cell !== 'string') {
+            assets.push(cell.assetId)
+            cues.push(cell.audioCue)
+            for (const line of cell.lines ?? []) assets.push(line.assetId)
+          }
+        }
+        for (const row of block.payload.rows) {
+          for (const cell of row.cells) {
+            if (typeof cell !== 'string') {
+              assets.push(cell.assetId)
+              cues.push(cell.audioCue)
+              for (const line of cell.lines ?? []) assets.push(line.assetId)
+            }
+          }
+        }
+        break
       case 'speaking-drill':
         assets.push(block.payload.modelAssetId)
         cues.push(block.payload.audioCue)

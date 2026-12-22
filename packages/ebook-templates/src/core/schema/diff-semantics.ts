@@ -414,7 +414,15 @@ function visitBlockIds(block: EbookBlock, check: (id: string) => void): void {
   } else if (block.kind === 'grammar-box') {
     for (const ex of block.payload.examples) check(ex.lineId)
   } else if (block.kind === 'cue-table') {
-    for (const row of block.payload.rows) check(row.lineId)
+    for (const cell of block.payload.headerCells ?? []) {
+      if (typeof cell !== 'string') for (const line of cell.lines ?? []) check(line.lineId)
+    }
+    for (const row of block.payload.rows) {
+      check(row.lineId)
+      for (const cell of row.cells) {
+        if (typeof cell !== 'string') for (const line of cell.lines ?? []) check(line.lineId)
+      }
+    }
   } else if (block.kind === 'hangeul-stroke-table') {
     for (const row of block.payload.rows) if (row.rowId) check(row.rowId)
   } else if (block.kind === 'custom') {

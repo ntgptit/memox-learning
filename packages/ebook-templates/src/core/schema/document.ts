@@ -83,11 +83,21 @@ function collectBlockIds(
       break
     case 'cue-table':
       if (block.payload.audioCue) emit('cue', block.payload.audioCue.cueId, [...basePath, 'payload', 'audioCue', 'cueId'])
+      block.payload.headerCells?.forEach((cell, cellIdx) => {
+        if (typeof cell === 'string') return
+        if (cell.audioCue) emit('cue', cell.audioCue.cueId, [...basePath, 'payload', 'headerCells', cellIdx, 'audioCue', 'cueId'])
+        cell.lines?.forEach((line, lineIdx) => {
+          emit('line', line.lineId, [...basePath, 'payload', 'headerCells', cellIdx, 'lines', lineIdx, 'lineId'])
+        })
+      })
       block.payload.rows.forEach((row, idx) => {
         emit('line', row.lineId, [...basePath, 'payload', 'rows', idx, 'lineId'])
         row.cells.forEach((cell, cellIdx) => {
           if (typeof cell === 'string') return
           if (cell.audioCue) emit('cue', cell.audioCue.cueId, [...basePath, 'payload', 'rows', idx, 'cells', cellIdx, 'audioCue', 'cueId'])
+          cell.lines?.forEach((line, lineIdx) => {
+            emit('line', line.lineId, [...basePath, 'payload', 'rows', idx, 'cells', cellIdx, 'lines', lineIdx, 'lineId'])
+          })
         })
       })
       break
@@ -645,9 +655,20 @@ export function extractMediaAssetIds(doc: EbookChapterDocument): string[] {
           break
         case 'cue-table':
           add(block.payload.audioCue?.assetId)
+          for (const cell of block.payload.headerCells ?? []) {
+            if (typeof cell !== 'string') {
+              add(cell.assetId)
+              add(cell.audioCue?.assetId)
+              for (const line of cell.lines ?? []) add(line.assetId)
+            }
+          }
           for (const row of block.payload.rows) {
             for (const cell of row.cells) {
-              if (typeof cell !== 'string') add(cell.audioCue?.assetId)
+              if (typeof cell !== 'string') {
+                add(cell.assetId)
+                add(cell.audioCue?.assetId)
+                for (const line of cell.lines ?? []) add(line.assetId)
+              }
             }
           }
           break
@@ -688,6 +709,7 @@ function collectBlockTranslationKeys(block: EbookBlock, add: (key: string) => vo
       return
     case 'section-heading':
       add(translationKey.block(blockId))
+      if (block.payload.badge !== undefined) add(translationKey.badge(blockId))
       return
     case 'grammar-box':
       add(translationKey.block(blockId))
@@ -698,7 +720,22 @@ function collectBlockTranslationKeys(block: EbookBlock, add: (key: string) => vo
     case 'illustration':
       add(translationKey.block(blockId))
       add(translationKey.caption(blockId))
-      if (block.kind === 'cue-table') addRowGroupKeys(blockId, block.payload.rows, add)
+      if (block.kind === 'cue-table') {
+        addRowGroupKeys(blockId, block.payload.rows, add)
+        if (block.payload.badge !== undefined) add(translationKey.badge(blockId))
+        if (block.payload.footnote !== undefined) add(translationKey.footnote(blockId))
+        block.payload.columnGroups?.forEach((group, idx) => {
+          if (group.label.length > 0) add(translationKey.columnGroup(blockId, idx))
+        })
+        for (const cell of block.payload.headerCells ?? []) {
+          if (typeof cell !== 'string' && cell.cellId !== undefined) add(translationKey.cell(blockId, cell.cellId))
+        }
+        for (const row of block.payload.rows) {
+          for (const cell of row.cells) {
+            if (typeof cell !== 'string' && cell.cellId !== undefined) add(translationKey.cell(blockId, cell.cellId))
+          }
+        }
+      }
       if (block.kind === 'illustration') add(translationKey.alt(blockId))
       return
     case 'labeled-diagram':
@@ -797,12 +834,15 @@ function collectBlockTranslationKeys(block: EbookBlock, add: (key: string) => vo
         }
       }
       return
+    case 'example-box':
+      add(translationKey.block(blockId))
+      if (block.payload.label !== undefined) add(translationKey.label(blockId))
+      return
     case 'vocab-grid':
     case 'vocab-strip':
     case 'glossary-box':
     case 'dialogue':
     case 'reading-passage':
-    case 'example-box':
     case 'artifact-card':
     case 'illustration-gallery':
       add(translationKey.block(blockId))

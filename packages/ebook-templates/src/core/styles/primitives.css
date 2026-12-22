@@ -709,6 +709,19 @@
 }
 
 @media (max-width: 639px) {
+  [data-ebook-root] table.eb-cue-table-sticky > thead > tr > th:first-child,
+  [data-ebook-root] table.eb-cue-table-sticky > tbody > tr > th:first-child,
+  [data-ebook-root] table.eb-cue-table-sticky > tbody > tr > td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background-color: var(--eb-paper);
+  }
+
+  [data-ebook-root] table.eb-cue-table-sticky > thead > tr > th:first-child {
+    background-color: var(--eb-surface-soft);
+  }
+
   [data-ebook-root] [data-region-aside] > [data-block] + [data-block] .tr-haeseol {
     margin-top: 1rem;
     padding-top: 1rem;

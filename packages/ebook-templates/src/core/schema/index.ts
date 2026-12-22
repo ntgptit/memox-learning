@@ -17,6 +17,7 @@ export {
   EXERCISE_BLOCK_KINDS,
   SPEAKING_DRILL_VARIANTS,
   assertNever,
+  cueTableCellLineSchema,
   cueTableCellSchema,
   cueTableCellText,
   cueTableRichCellSchema,

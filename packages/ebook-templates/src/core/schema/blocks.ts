@@ -239,11 +239,37 @@ export const exampleBoxBlockSchema = blockBaseSchema.extend({
   }),
 })
 
-export const cueTableRichCellSchema = z.object({
-  text: z.string(),
-  audioCue: ebookAudioCueSchema.optional(),
-  vocabId: scopedIdSchema.optional(),
-})
+export const cueTableCellLineSchema = z
+  .object({
+    lineId: scopedIdSchema,
+    text: z.string(),
+    assetId: mediaAssetIdSchema.optional(),
+    alt: z.string().trim().min(1).optional(),
+  })
+  .superRefine((line, ctx) => {
+    if (line.alt !== undefined && line.assetId === undefined) {
+      ctx.addIssue({ code: 'custom', path: ['alt'], message: 'alt describes the cell line picture, so it needs assetId' })
+    }
+  })
+
+export const cueTableRichCellSchema = z
+  .object({
+    text: z.string(),
+    cellId: scopedIdSchema.refine((id) => !id.includes(':'), 'cellId cannot use ":"').optional(),
+    lines: z.array(cueTableCellLineSchema).min(1).optional(),
+    audioCue: ebookAudioCueSchema.optional(),
+    vocabId: scopedIdSchema.optional(),
+    assetId: mediaAssetIdSchema.optional(),
+    alt: z.string().trim().min(1).optional(),
+    tone: z.string().trim().min(1).optional(),
+    rowSpan: z.number().int().min(1).optional(),
+    colSpan: z.number().int().min(1).optional(),
+  })
+  .superRefine((cell, ctx) => {
+    if (cell.alt !== undefined && cell.assetId === undefined) {
+      ctx.addIssue({ code: 'custom', path: ['alt'], message: 'alt describes the cell picture, so it needs assetId' })
+    }
+  })
 
 export const cueTableCellSchema = z.union([z.string(), cueTableRichCellSchema])
 export type EbookCueTableCell = z.infer<typeof cueTableCellSchema>
@@ -412,6 +438,128 @@ function refineTableGroups(
 export const CUE_TABLE_LAYOUTS = ['default', 'two-col', 'vocab-columns'] as const
 export type EbookCueTableLayout = (typeof CUE_TABLE_LAYOUTS)[number]
 
+function refineCueTableSpans(
+  payload: {
+    headers: readonly string[]
+    headerCells?: readonly EbookCueTableCell[]
+    rows: ReadonlyArray<{ group?: string; subGroup?: string; cells: readonly EbookCueTableCell[] }>
+  },
+  ctx: z.RefinementCtx,
+): void {
+  const numCols = payload.headers.length
+  const seenCellIds = new Set<string>()
+  const checkCellId = (cell: EbookCueTableCell, path: Array<string | number>) => {
+    if (typeof cell === 'string' || cell.cellId === undefined) return
+    if (seenCellIds.has(cell.cellId)) {
+      ctx.addIssue({ code: 'custom', path: [...path, 'cellId'], message: `duplicate cellId "${cell.cellId}" in cue-table` })
+    }
+    seenCellIds.add(cell.cellId)
+  }
+
+  if (payload.headerCells !== undefined) {
+    let headerCols = 0
+    payload.headerCells.forEach((cell, idx) => {
+      checkCellId(cell, ['headerCells', idx])
+      if (typeof cell !== 'string') {
+        if ((cell.rowSpan ?? 1) > 1) {
+          ctx.addIssue({ code: 'custom', path: ['headerCells', idx, 'rowSpan'], message: 'headerCells cannot span multiple rows' })
+        }
+        headerCols += cell.colSpan ?? 1
+      } else {
+        headerCols += 1
+      }
+    })
+    if (headerCols !== numCols) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['headerCells'],
+        message: `headerCells cover ${String(headerCols)} columns but there are ${String(numCols)} headers`,
+      })
+    }
+  }
+
+  let hasExplicitSpans = false
+  let hasRowGroups = false
+  payload.rows.forEach((row, rowIdx) => {
+    if (row.group !== undefined || row.subGroup !== undefined) hasRowGroups = true
+    row.cells.forEach((cell, cellIdx) => {
+      checkCellId(cell, ['rows', rowIdx, 'cells', cellIdx])
+      if (typeof cell !== 'string' && (cell.rowSpan !== undefined || cell.colSpan !== undefined)) {
+        hasExplicitSpans = true
+      }
+    })
+  })
+
+  if (!hasExplicitSpans) return
+
+  if (hasRowGroups) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['rows'],
+      message: 'rowSpan/colSpan cannot be combined with row group or subGroup',
+    })
+    return
+  }
+
+  const numRows = payload.rows.length
+  const occupied: boolean[][] = Array.from({ length: numRows }, () => Array.from({ length: numCols }, () => false))
+
+  payload.rows.forEach((row, rowIdx) => {
+    let col = 0
+    row.cells.forEach((cell, cellIdx) => {
+      while (col < numCols && occupied[rowIdx]![col]) col += 1
+      const rs = typeof cell === 'string' ? 1 : (cell.rowSpan ?? 1)
+      const cs = typeof cell === 'string' ? 1 : (cell.colSpan ?? 1)
+      if (col >= numCols) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['rows', rowIdx, 'cells', cellIdx],
+          message: `row ${String(rowIdx)} has more cells than the ${String(numCols)} table columns`,
+        })
+        return
+      }
+      if (col + cs > numCols) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['rows', rowIdx, 'cells', cellIdx, 'colSpan'],
+          message: `colSpan ${String(cs)} from column ${String(col)} exceeds ${String(numCols)} columns`,
+        })
+      }
+      if (rowIdx + rs > numRows) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['rows', rowIdx, 'cells', cellIdx, 'rowSpan'],
+          message: `rowSpan ${String(rs)} from row ${String(rowIdx)} exceeds ${String(numRows)} rows`,
+        })
+      }
+      const rEnd = Math.min(numRows, rowIdx + rs)
+      const cEnd = Math.min(numCols, col + cs)
+      let overlapped = false
+      for (let r = rowIdx; r < rEnd; r += 1) {
+        for (let c = col; c < cEnd; c += 1) {
+          if (occupied[r]![c]) overlapped = true
+          occupied[r]![c] = true
+        }
+      }
+      if (overlapped) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['rows', rowIdx, 'cells', cellIdx],
+          message: 'cell rowSpan/colSpan overlaps another spanned cell',
+        })
+      }
+      col += cs
+    })
+    if (occupied[rowIdx]!.some((filled) => !filled)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['rows', rowIdx, 'cells'],
+        message: `row ${String(rowIdx)} does not cover all ${String(numCols)} table columns`,
+      })
+    }
+  })
+}
+
 export const cueTableBlockSchema = blockBaseSchema.extend({
   kind: z.literal('cue-table'),
   payload: z
@@ -423,7 +571,9 @@ export const cueTableBlockSchema = blockBaseSchema.extend({
       layout: z.enum(CUE_TABLE_LAYOUTS).optional(),
       columnGroups: z.array(tableColumnGroupSchema).min(1).optional(),
       headers: z.array(z.string().trim().min(1)).min(1),
+      headerCells: z.array(cueTableCellSchema).min(1).optional(),
       headerHidden: z.boolean().optional(),
+      rowHeader: z.boolean().optional(),
       rows: z
         .array(
           z.object({
@@ -438,6 +588,7 @@ export const cueTableBlockSchema = blockBaseSchema.extend({
     .superRefine((payload, ctx) => {
       refineTableGroups(payload, ctx, () => true)
       refineCueTableSubGroups(payload, ctx)
+      refineCueTableSpans(payload, ctx)
     }),
 })
 
