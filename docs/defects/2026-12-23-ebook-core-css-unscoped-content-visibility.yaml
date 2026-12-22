@@ -1,0 +1,51 @@
+id: 2026-12-23-ebook-core-css-unscoped-content-visibility
+analysis_version: 2
+title: "CSS chung của Core đặt content-visibility: auto lên mọi sách gây paint containment cắt tràn"
+status: FIXED
+kind: technical
+found_by: review
+severity: major
+area:
+- ebooks
+class: ui-regression
+pattern: shared-change-unchecked-consumers
+symptom: |
+  Rule `[data-ebook-root] [data-page-id] { content-visibility: auto; contain-intrinsic-size: auto 960px; }` trong `core/styles/primitives.css` áp paint containment cho mọi cuốn sách (kể cả Tập 1–6 và TOPIK II), có nguy cơ cắt mọi phần tử tràn mép trang (dải bìa, bóng, mũi tên, chốt) kể cả khi trang đang hiển thị.
+detection: |
+  Lead phát hiện khi đọc diff UI-1 trên nhánh `ntgptit/feat-ebook-kgiu-kit` trước khi chuyển sang UI-2.
+direct_cause: |
+  Đặt trực tiếp `content-visibility: auto` lên selector dùng chung `[data-ebook-root] [data-page-id]` trong `packages/ebook-templates/src/core/styles/primitives.css` thay vì scope riêng theo kit tự bật.
+why_chain:
+- "Luật D2 cho KGIU cần content-visibility: auto trên vỏ trang nhưng được viết thẳng vào primitives.css dùng chung của Core."
+- "Không xét tác dụng phụ paint containment của content-visibility: auto lên các tập sách đã xuất bản (Tập 1–6, TOPIK II)."
+- "Bộ guard tĩnh architecture-guard.test.ts chỉ kiểm phạm vi CSS của volume mà chưa chặn content-visibility hay paint containment trong CSS chung của Core."
+root_cause: |
+  Không có guard chặn các thuộc tính CSS gây containment/clipping trong stylesheet chung của Core, nên tối ưu riêng cho một bộ sách bị áp đại trà cho mọi sách khác.
+fix: |
+  Gỡ `[data-ebook-root] [data-page-id] { content-visibility: auto; ... }` khỏi `core/styles/primitives.css` để CSS của Tập 1–6 và TOPIK II không bị áp paint containment; chỉ bật `content-visibility` có phạm vi riêng `[data-book="korean-grammar-in-use/..."]` trong kit KGIU, đồng thời thêm guard tĩnh trong `architecture-guard.test.ts`.
+escape: |
+  `core-regression-baseline.test.tsx` chỉ kiểm cấu trúc DOM/HTML bằng jsdom, không chạy bộ layout/paint thực của trình duyệt để thấy paint containment cắt phần tử tràn.
+regression:
+  risk: low
+  affected: Chỉ gỡ rule mới thêm ở UI-1 trong `primitives.css`, khôi phục hành vi paint của Tập 1–6 và TOPIK II về đúng `origin/main`.
+  verified: Chạy `architecture-guard.test.ts`, `core-regression-baseline.test.tsx`, `pnpm --filter @memox/ebook-templates run test`.
+  ref: packages/ebook-templates/tests/architecture-guard.test.ts
+similar:
+  query: 'rg -n "content-visibility|\bcontain:" packages/ebook-templates/src apps/web/src'
+  results:
+  - where: packages/ebook-templates/src/core/styles/primitives.css:93
+    action: fixed
+    note: "Đã gỡ rule unscoped content-visibility: auto khỏi Core CSS."
+prevention:
+- type: guard
+  what: "Guard trong architecture-guard.test.ts chặn content-visibility và contain: paint|strict|content trong mọi tệp src/core/styles/*.css, buộc volume tự bật dưới [data-book=<templateKey>]."
+  ref: packages/ebook-templates/tests/architecture-guard.test.ts
+files:
+- packages/ebook-templates/src/core/styles/primitives.css
+- packages/ebook-templates/tests/architecture-guard.test.ts
+- docs/product/features/ebooks/content-schema.md
+tags:
+- ebook
+- content-visibility
+- paint-containment
+- css-scoping

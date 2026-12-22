@@ -201,6 +201,22 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
     expect(violations).toEqual([])
   })
 
+  it('forbids paint containment and content-visibility in shared Core stylesheets so volumes opt in explicitly', () => {
+    const coreCssFiles = cssFiles.filter((file) => toPosix(relative(pkgRoot, file)).startsWith('src/core/styles/'))
+    const violations: string[] = []
+    for (const file of coreCssFiles) {
+      const rel = toPosix(relative(pkgRoot, file))
+      const stripped = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+      if (/\bcontent-visibility\s*:/i.test(stripped)) {
+        violations.push(`${rel}: shared Core CSS must not set content-visibility (volumes opt in under [data-book=...])`)
+      }
+      if (/\bcontain\s*:\s*[^;]*\b(?:paint|strict|content)\b/i.test(stripped)) {
+        violations.push(`${rel}: shared Core CSS must not set paint/strict/content containment (volumes opt in under [data-book=...])`)
+      }
+    }
+    expect(violations).toEqual([])
+  })
+
   it('forbids :has(> div) deep core DOM hacks in volume kit CSS', () => {
     const volumeKitCss = cssFiles.filter((file) => /^src\/volumes\/.+\/kit\/[^/]+\.css$/.test(toPosix(relative(pkgRoot, file))))
     const violations: string[] = []

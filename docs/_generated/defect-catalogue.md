@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 16 | 1 | 3 | 0 | 4 | 24 |
+| Lỗi kỹ thuật | 16 | 1 | 3 | 1 | 4 | 25 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 0 | 2 |
-| **Tổng** | **18** | **1** | **3** | **0** | **4** | **26** |
+| **Tổng** | **18** | **1** | **3** | **1** | **4** | **27** |
 
 Chưa sửa (`OPEN`): **1**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **26/26** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **27/27** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -46,6 +46,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error) | Bài viết quá dài lại báo lỗi mạng | other | major | FIXED | agent |
 | [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment) | Nghe sai đoạn khi hai câu dùng chung một tệp âm thanh | async-state | major | FIXED | agent |
 | [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off) | Số chữ 원고지 không khớp tờ giấy, dấu nháy sai chỗ ở mép dòng | data-integrity | major | FIXED | agent |
+| [2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility) | CSS chung của Core đặt content-visibility: auto lên mọi sách gây paint containment cắt tràn | ui-regression | major | FIXED | review |
 | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second) | Cả màn làm bài vẽ lại mỗi giây theo đồng hồ | performance | minor | FIXED | agent |
 | [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) | Icon buttons and mastery indicator in deck card list had no visible tooltips on hover | a11y | minor | FIXED | user |
 | [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row) | Điền ở Học mới: "Tôi quên" không lưu khi thẻ thiếu dòng card_progress | data-integrity | minor | FIXED | agent |
@@ -81,7 +82,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `default-behaviour-unoverridden` | 2 · **lặp lại** | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background), [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking) |
 | `transient-state-as-stable` | 3 · **lặp lại** | [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused), [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card), [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers) |
 | `unstable-dependency-loop` | 0 | — |
-| `shared-change-unchecked-consumers` | 0 | — |
+| `shared-change-unchecked-consumers` | 1 | [2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility) |
 | `partial-rollout` | 5 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment) |
 | `bulk-edit-collateral` | 0 | — |
 | `contract-mismatch` | 3 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error) |
@@ -183,6 +184,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 
 - [ ] `test`: Kiểm tra StudyCard có Header giữ vạch trong luồng flex và thẻ không có Header không sinh study-card-rule. ([2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus))
 - [ ] `test`: Cấm các class focus-visible:ring-* cạnh tranh trên trường nhập và focus-visible:border-ring trên Button/TabsTrigger/Toggle/Badge. ([2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus))
+- [ ] `guard`: Guard trong architecture-guard.test.ts chặn content-visibility và contain: paint|strict|content trong mọi tệp src/core/styles/*.css, buộc volume tự bật dưới [data-book=<templateKey>]. ([2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility))
 
 **`verification-gap`** — Kiểm chứng sai hoặc thiếu: ảnh gây hiểu lầm, chưa chụp, đo sai, báo xong khi chưa kiểm
 
@@ -1153,6 +1155,40 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `convention`: Luật TPK-CLI-63. (`docs/product/features/topik-exam-client.md`)
 - **File liên quan:** `apps/web/src/features/exams/hooks/use-exam-writing.ts`, `apps/web/src/features/exams/data/writing-drafts.ts`
 - **Thẻ:** `draft`, `writing`
+
+<a id="2026-12-23-ebook-core-css-unscoped-content-visibility"></a>
+### 2026-12-23-ebook-core-css-unscoped-content-visibility — CSS chung của Core đặt content-visibility: auto lên mọi sách gây paint containment cắt tràn
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `shared-change-unchecked-consumers`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Rule `[data-ebook-root] [data-page-id] { content-visibility: auto; contain-intrinsic-size: auto 960px; }` trong `core/styles/primitives.css` áp paint containment cho mọi cuốn sách (kể cả Tập 1–6 và TOPIK II), có nguy cơ cắt mọi phần tử tràn mép trang (dải bìa, bóng, mũi tên, chốt) kể cả khi trang đang hiển thị.
+- **Nguyên nhân trực tiếp:**
+  Đặt trực tiếp `content-visibility: auto` lên selector dùng chung `[data-ebook-root] [data-page-id]` trong `packages/ebook-templates/src/core/styles/primitives.css` thay vì scope riêng theo kit tự bật.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Luật D2 cho KGIU cần content-visibility: auto trên vỏ trang nhưng được viết thẳng vào primitives.css dùng chung của Core.
+  2. Không xét tác dụng phụ paint containment của content-visibility: auto lên các tập sách đã xuất bản (Tập 1–6, TOPIK II).
+  3. Bộ guard tĩnh architecture-guard.test.ts chỉ kiểm phạm vi CSS của volume mà chưa chặn content-visibility hay paint containment trong CSS chung của Core.
+- **Nguyên nhân gốc:**
+  Không có guard chặn các thuộc tính CSS gây containment/clipping trong stylesheet chung của Core, nên tối ưu riêng cho một bộ sách bị áp đại trà cho mọi sách khác.
+- **Cách sửa:**
+  Gỡ `[data-ebook-root] [data-page-id] { content-visibility: auto; ... }` khỏi `core/styles/primitives.css` để CSS của Tập 1–6 và TOPIK II không bị áp paint containment; chỉ bật `content-visibility` có phạm vi riêng `[data-book="korean-grammar-in-use/..."]` trong kit KGIU, đồng thời thêm guard tĩnh trong `architecture-guard.test.ts`.
+- **Phát hiện thế nào:**
+  Lead phát hiện khi đọc diff UI-1 trên nhánh `ntgptit/feat-ebook-kgiu-kit` trước khi chuyển sang UI-2.
+- **Vì sao lọt qua các kiểm tra:**
+  `core-regression-baseline.test.tsx` chỉ kiểm cấu trúc DOM/HTML bằng jsdom, không chạy bộ layout/paint thực của trình duyệt để thấy paint containment cắt phần tử tràn.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Chỉ gỡ rule mới thêm ở UI-1 trong `primitives.css`, khôi phục hành vi paint của Tập 1–6 và TOPIK II về đúng `origin/main`.
+  - Đã kiểm: Chạy `architecture-guard.test.ts`, `core-regression-baseline.test.tsx`, `pnpm --filter @memox/ebook-templates run test`. (`packages/ebook-templates/tests/architecture-guard.test.ts`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "content-visibility|\bcontain:" packages/ebook-templates/src apps/web/src`
+  - `fixed` packages/ebook-templates/src/core/styles/primitives.css:93: Đã gỡ rule unscoped content-visibility: auto khỏi Core CSS.
+- **Phòng ngừa:**
+  - `guard`: Guard trong architecture-guard.test.ts chặn content-visibility và contain: paint|strict|content trong mọi tệp src/core/styles/*.css, buộc volume tự bật dưới [data-book=<templateKey>]. (`packages/ebook-templates/tests/architecture-guard.test.ts`)
+- **File liên quan:** `packages/ebook-templates/src/core/styles/primitives.css`, `packages/ebook-templates/tests/architecture-guard.test.ts`, `docs/product/features/ebooks/content-schema.md`
+- **Thẻ:** `ebook`, `content-visibility`, `paint-containment`, `css-scoping`
 
 ## Ý nghĩa các giá trị
 
