@@ -1,0 +1,238 @@
+/* Korean Grammar in Use — Advanced palette & print surface tokens.
+   Every selector is strictly scoped under [data-book="korean-grammar-in-use/advanced"]. */
+
+[data-book="korean-grammar-in-use/advanced"] {
+  --eb-paper: #ffffff;
+  --eb-paper-edge: #d8dbe6;
+  --eb-surface-soft: #f2f3f8;
+  --eb-ink: #1d1e24;
+  --eb-ink-muted: #535563;
+  --eb-accent: #434778;
+  --eb-ink-accent: #3d4173;
+  --eb-accent-soft: #d5dceb;
+  --eb-badge-bg: #434778;
+  --eb-badge-ink: #ffffff;
+  --eb-field-edge: #868999;
+
+  --kgiu-adv-indigo: #434778;
+  --kgiu-adv-band: #d5dceb;
+  --kgiu-adv-band-ink: #1d2033;
+  --kgiu-adv-wine: #7b396b;
+  --kgiu-adv-olive: #525d19;
+  --kgiu-adv-slate: #4b568a;
+  --kgiu-adv-violet: #6b4c7d;
+  --kgiu-adv-sub-badge: #754970;
+  --kgiu-adv-tip-bg: #851f56;
+  --kgiu-adv-col-bg: #dce2f0;
+  --kgiu-adv-col-ink: #262b52;
+  --kgiu-adv-trbox-bg: #edf6ff;
+  --kgiu-adv-trbox-edge: #a3c4e8;
+  --kgiu-adv-trbox-pill: #4a5885;
+  --kgiu-adv-test-band: #e4e7f2;
+  --kgiu-adv-test-card: #efeff5;
+
+  --kgiu-note-bg: #fdfde5;
+  --kgiu-note-edge: #e0dea4;
+  --kgiu-compare-bg: #fdfde5;
+  --kgiu-compare-edge: #e0dea4;
+  --kgiu-exercise-bg: #fdf1fb;
+  --kgiu-exercise-edge: #e5c6e0;
+  --kgiu-formula-bg: #eef1f9;
+  --kgiu-formula-edge: #c7cfe6;
+  --kgiu-bogi-edge: #6b4c7d;
+  --kgiu-bogi-pill-bg: #6b4c7d;
+  --kgiu-bogi-pill-ink: #ffffff;
+
+  --kgiu-table-edge: #cfc6a6;
+  --kgiu-table-head-bg: #e6d48a;
+  --kgiu-table-head-ink: #26210e;
+  --kgiu-table-rowhead-bg: #f2e9cf;
+  --kgiu-table-rowhead-ink: #26210e;
+  --kgiu-table-pattern-bg: #faf4dc;
+  --kgiu-head-strong: #8b1e29;
+  --kgiu-ref-ink: #434778;
+
+  --kgiu-slot-a-bg: #f7f4c8;
+  --kgiu-slot-a-line: #8c771e;
+  --kgiu-slot-b-bg: #e8ebf7;
+  --kgiu-slot-b-line: #4b568a;
+}
+
+.dark [data-book="korean-grammar-in-use/advanced"] {
+  --eb-paper: #191a1f;
+  --eb-paper-edge: #343745;
+  --eb-surface-soft: #22242d;
+  --eb-ink: #f2f3f7;
+  --eb-ink-muted: #b4b7c7;
+  --eb-accent: #9fa7e8;
+  --eb-ink-accent: #b8bff5;
+  --eb-accent-soft: #2b304d;
+  --eb-badge-bg: #545a96;
+  --eb-badge-ink: #ffffff;
+  --eb-field-edge: #777b8f;
+
+  --kgiu-adv-indigo: #252847;
+  --kgiu-adv-band: #2b304d;
+  --kgiu-adv-band-ink: #eef1fa;
+  --kgiu-adv-wine: #6e3360;
+  --kgiu-adv-olive: #444e15;
+  --kgiu-adv-slate: #3d4773;
+  --kgiu-adv-violet: #573e66;
+  --kgiu-adv-sub-badge: #6c4367;
+  --kgiu-adv-tip-bg: #7a1c4f;
+  --kgiu-adv-col-bg: #2b3047;
+  --kgiu-adv-col-ink: #e4e8fa;
+  --kgiu-adv-trbox-bg: #1a2535;
+  --kgiu-adv-trbox-edge: #3b5578;
+  --kgiu-adv-trbox-pill: #3f4e7a;
+  --kgiu-adv-test-band: #262a3e;
+  --kgiu-adv-test-card: #222430;
+
+  --kgiu-note-bg: #2a2a1a;
+  --kgiu-note-edge: #4c4b2a;
+  --kgiu-compare-bg: #2a2a1a;
+  --kgiu-compare-edge: #4c4b2a;
+  --kgiu-exercise-bg: #2d1f2b;
+  --kgiu-exercise-edge: #52374e;
+  --kgiu-formula-bg: #222638;
+  --kgiu-formula-edge: #3c4361;
+  --kgiu-bogi-edge: #9d79b3;
+  --kgiu-bogi-pill-bg: #6b4c7d;
+  --kgiu-bogi-pill-ink: #ffffff;
+
+  --kgiu-table-edge: #4d4732;
+  --kgiu-table-head-bg: #4d431e;
+  --kgiu-table-head-ink: #faf4da;
+  --kgiu-table-rowhead-bg: #332d1b;
+  --kgiu-table-rowhead-ink: #f5efe0;
+  --kgiu-table-pattern-bg: #3d361d;
+  --kgiu-head-strong: #ff9aa6;
+  --kgiu-ref-ink: #adb5f2;
+
+  --kgiu-slot-a-bg: #38341a;
+  --kgiu-slot-a-line: #e3cd74;
+  --kgiu-slot-b-bg: #242942;
+  --kgiu-slot-b-line: #9fb0f0;
+}
+
+/* Chapter opener deep slate-indigo full-bleed sheet */
+[data-book="korean-grammar-in-use/advanced"] .kgiu-adv-opener-sheet {
+  background-color: var(--kgiu-adv-indigo);
+  color: #ffffff;
+}
+
+[data-book="korean-grammar-in-use/advanced"] .kgiu-adv-opener-ring-text {
+  font-family: var(--kgiu-serif);
+  color: #2e3159;
+}
+
+[data-book="korean-grammar-in-use/advanced"] .kgiu-adv-opener-sheet [lang="en"],
+[data-book="korean-grammar-in-use/advanced"] .kgiu-adv-opener-sheet [lang="vi"],
+[data-book="korean-grammar-in-use/advanced"] .kgiu-adv-opener-sheet .kgiu-translation-line,
+[data-book="korean-grammar-in-use/advanced"] .kgiu-adv-opener-sheet .eb-muted-ink {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+[data-book="korean-grammar-in-use/advanced"] .kgiu-adv-opener-sheet [data-appearance="contents"] table,
+[data-book="korean-grammar-in-use/advanced"] .kgiu-adv-opener-sheet [data-appearance="contents"] td {
+  color: #ffffff;
+}
+
+[data-book="korean-grammar-in-use/advanced"] .kgiu-adv-opener-sheet [data-appearance="contents"] td:first-child {
+  font-weight: 800;
+  color: #dce3ff;
+}
+
+/* Lesson periwinkle-silver band + deep indigo circle badge */
+[data-book="korean-grammar-in-use/advanced"] .kgiu-adv-lesson-band {
+  background-color: var(--kgiu-adv-band);
+  color: var(--kgiu-adv-band-ink);
+  font-family: var(--kgiu-serif);
+}
+
+[data-book="korean-grammar-in-use/advanced"] .kgiu-adv-lesson-badge {
+  background-color: var(--kgiu-adv-indigo);
+  color: #ffffff;
+}
+
+[data-book="korean-grammar-in-use/advanced"] .kgiu-adv-sub-badge {
+  background-color: var(--kgiu-adv-sub-badge);
+  color: #ffffff;
+}
+
+/* Section labels */
+[data-book="korean-grammar-in-use/advanced"] .kgiu-adv-brush-wine {
+  background-color: var(--kgiu-adv-wine);
+  color: #ffffff;
+  font-family: var(--kgiu-brush);
+}
+
+[data-book="korean-grammar-in-use/advanced"] .kgiu-adv-olive-tab {
+  background-color: var(--kgiu-adv-olive);
+  color: #ffffff;
+  font-family: var(--kgiu-hand);
+}
+
+[data-book="korean-grammar-in-use/advanced"] .kgiu-adv-brush-slate {
+  background-color: var(--kgiu-adv-slate);
+  color: #ffffff;
+  font-family: var(--kgiu-brush);
+}
+
+[data-book="korean-grammar-in-use/advanced"] .kgiu-adv-brush-violet {
+  background-color: var(--kgiu-adv-violet);
+  color: #ffffff;
+  font-family: var(--kgiu-brush);
+}
+
+[data-book="korean-grammar-in-use/advanced"] .kgiu-adv-column-bar {
+  background-color: var(--kgiu-adv-col-bg);
+  color: var(--kgiu-adv-col-ink);
+}
+
+/* Requirement #3: sky-blue boxed dialogue translation with kit-drawn '도입 대화문 번역' pill */
+[data-book="korean-grammar-in-use/advanced"] [data-dialogue-translation-box] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  background-color: var(--kgiu-adv-trbox-bg);
+  border: 1px solid var(--kgiu-adv-trbox-edge);
+  border-radius: 1rem;
+  padding: 1rem;
+}
+
+[data-book="korean-grammar-in-use/advanced"] [data-dialogue-translation-box]::before {
+  content: '도입 대화문 번역';
+  align-self: flex-start;
+  background-color: var(--kgiu-adv-trbox-pill);
+  color: #ffffff;
+  font-family: var(--kgiu-sans);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+}
+
+[data-book="korean-grammar-in-use/advanced"] [data-dialogue-translation-box] .eb-dialogue-translation {
+  color: var(--eb-ink);
+  font-size: 0.875rem;
+}
+
+/* Chapter test top accent bar and cool lilac exercise surfaces */
+[data-book="korean-grammar-in-use/advanced"] .kgiu-adv-test-header {
+  background-color: var(--kgiu-adv-test-band);
+}
+
+[data-book="korean-grammar-in-use/advanced"] [data-page-kind="chapter-test"] [data-block-kind^="exercise-"] {
+  background-color: var(--kgiu-adv-test-card);
+  border: 1px solid var(--eb-paper-edge);
+  border-radius: 1rem;
+  padding: 1rem;
+}
+
+/* Tip callout wine-magenta pill */
+[data-book="korean-grammar-in-use/advanced"] .kgiu-adv-tip-pill {
+  background-color: var(--kgiu-adv-tip-bg);
+  color: #ffffff;
+}
