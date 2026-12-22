@@ -1063,5 +1063,90 @@ describe('UI-4 blockers (UO-1..UO-4, UO-8, UO-33, K2..K5, Q3, Q4)', () => {
     expect(k1415C.querySelector('[data-bogi-item="true"] .kgiu-bogi-pill')?.textContent).toBe('보기')
     expect(k1415C.querySelector('[data-bogi-item="true"] [data-segment-hint]')?.textContent).toContain('덥다')
     expect(k1415C.querySelector('[data-block="fill-k15"] [role="status"]')?.textContent).toContain('"total":1')
+
+    // K16: passage-box three variants (segments prose indent, dialogue with speaker, lines with 〈heading〉 and • bullets)
+    const k16Doc: EbookChapterDocument = {
+      schemaVersion: 1,
+      templateKey: 'korean-grammar-in-use/advanced',
+      pages: [
+        {
+          pageId: 'p-k16',
+          pageOrder: 1,
+          pageLabel: '239',
+          pageKind: 'lesson',
+          blocks: [
+            {
+              blockId: 'pb-prose',
+              kind: 'exercise-fill',
+              exerciseVersion: 1,
+              appearance: 'passage-box',
+              payload: {
+                wordBank: ['맞닿았다'],
+                items: [
+                  {
+                    itemId: 'pb-p1',
+                    segments: [
+                      { kind: 'text', text: '지난 주말에 여행을 갔다. ' },
+                      { kind: 'blank', blankId: 'pb-b1', acceptedAnswers: ['아름다웠다'] },
+                    ],
+                  },
+                ],
+              },
+            },
+            {
+              blockId: 'pb-dlg',
+              kind: 'exercise-fill',
+              exerciseVersion: 1,
+              appearance: 'passage-box',
+              payload: {
+                items: [
+                  {
+                    itemId: 'pb-d1',
+                    lines: [
+                      { lineId: 'pd-1', speaker: '가', segments: [{ kind: 'text', text: '뉴스 봤어요?' }] },
+                      { lineId: 'pd-2', speaker: '나', segments: [{ kind: 'blank', blankId: 'pb-b2', acceptedAnswers: ['네'] }] },
+                    ],
+                  },
+                ],
+              },
+            },
+            {
+              blockId: 'pb-bul',
+              kind: 'exercise-fill',
+              exerciseVersion: 1,
+              appearance: 'passage-box',
+              payload: {
+                items: [
+                  {
+                    itemId: 'pb-u1',
+                    lines: [
+                      { lineId: 'pu-1', segments: [{ kind: 'text', text: '〈등산 시 유의점〉' }] },
+                      {
+                        lineId: 'pu-2',
+                        segments: [
+                          { kind: 'text', text: '• 무리하면 다치기 ' },
+                          { kind: 'blank', blankId: 'pb-b3', acceptedAnswers: ['십상이다'] },
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    }
+    const { container: k16C } = render(<EbookChapterRenderer document={k16Doc} host={makeHost()} volume={advVol} mode="crafted" />)
+    expect(k16C.querySelector('[data-block="pb-prose"] [data-passage-box="true"] [data-passage-prose="true"]')).not.toBeNull()
+    // WordBank must stay OUTSIDE passage-box
+    expect(k16C.querySelector('[data-block="pb-prose"] [data-passage-box="true"] .kgiu-word-bank')).toBeNull()
+    expect(k16C.querySelector('[data-block="pb-prose"] .kgiu-word-bank')).not.toBeNull()
+    // Dialogue inside passage-box has speakers and NO prose indent
+    expect(k16C.querySelector('[data-block="pb-dlg"] [data-passage-box="true"] .eb-f-who')?.textContent).toBe('가')
+    expect(k16C.querySelector('[data-block="pb-dlg"] [data-passage-prose="true"]')).toBeNull()
+    // Heading & bullet lines inside passage-box
+    expect(k16C.querySelector('[data-block="pb-bul"] [data-passage-heading="true"]')?.textContent).toBe('〈등산 시 유의점〉')
+    expect(k16C.querySelector('[data-block="pb-bul"] [data-passage-bullet="true"]')).not.toBeNull()
   })
 })

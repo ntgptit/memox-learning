@@ -118,7 +118,7 @@ export function KgiuImagePlaceholder({
       lang={useMetaAlt ? host.translationLang : undefined}
       data-media-slot={assetId}
       style={{ aspectRatio: resolvedAspect }}
-      className={`kgiu-img-placeholder mx-auto flex min-h-24 w-full ${widthLimit} flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-3 text-center`}
+      className={`kgiu-img-placeholder mx-auto flex min-h-24 w-full ${widthLimit} flex-col items-center justify-center gap-2 overflow-hidden rounded-lg border border-dashed p-3 text-center`}
     >
       <svg
         aria-hidden="true"
@@ -134,7 +134,7 @@ export function KgiuImagePlaceholder({
         <circle cx="8.5" cy="9.5" r="1.5" />
         <path d="m21 15-4.5-4.5a2 2 0 0 0-2.8 0L7 17" />
       </svg>
-      {resolvedAlt ? <span className="max-w-prose text-pretty text-xs leading-relaxed">{renderInlineEmphasis(resolvedAlt)}</span> : null}
+      {resolvedAlt ? <span className="line-clamp-4 max-w-prose text-pretty text-xs leading-relaxed">{renderInlineEmphasis(resolvedAlt)}</span> : null}
     </div>
   )
 }
@@ -723,8 +723,8 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
     }
     if (appearance === 'formula') {
       return (
-        <div data-kgiu-example="formula" className="kgiu-formula-box grid grid-cols-1 gap-2 rounded-lg border px-4 py-3 font-medium sm:grid-cols-2 sm:gap-6">
-          {cleanLabel ? <span className="col-span-full text-xs font-bold uppercase tracking-wide text-[var(--eb-ink-muted)]">{renderInlineEmphasis(cleanLabel)}</span> : null}
+        <div data-kgiu-example="formula" className="kgiu-formula-box flex flex-col gap-2 rounded-lg border px-4 py-3 font-medium">
+          {cleanLabel ? <span className="text-xs font-bold uppercase tracking-wide text-[var(--eb-ink-muted)]">{renderInlineEmphasis(cleanLabel)}</span> : null}
           {children}
         </div>
       )

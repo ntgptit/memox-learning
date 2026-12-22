@@ -54,6 +54,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
   const appearance = block.appearance
   const isSpeechBubble = inlineFlow && (appearance === 'speech-bubble' || appearance === 'speech-bubble-arrow')
   const hasSpeechArrow = appearance === 'speech-bubble-arrow'
+  const isPassageBox = inlineFlow && appearance === 'passage-box'
   const preserveNewlines = Boolean(surface)
   const hasDiagramMaterial = (block.payload.materialBlockIds ?? []).some((id) => pageMaterials.get(id)?.kind === 'labeled-diagram')
   const isPictureCardGrid =
@@ -290,6 +291,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
                   host: answerHost,
                   lockedOf,
                   describedBy,
+                  isPassageBox,
                 })}
               </div>
             )
@@ -313,6 +315,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
               {item.speaker ? <span className="eb-f-who">{renderInlineEmphasis(item.speaker)}</span> : null}
               <p
                 data-fill={rendered.hasLineBlank ? 'line' : undefined}
+                data-passage-prose={isPassageBox && !item.speaker ? 'true' : undefined}
                 className={`eb-f-text${preserveNewlines ? ' whitespace-pre-line' : ''}`}
               >
                 {item.audioCue ? <AudioTrigger cue={item.audioCue} /> : null}
@@ -668,6 +671,17 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
       sentenceRows
     )
 
+  const wrappedRowsBody = isPassageBox ? (
+    <div
+      data-passage-box="true"
+      className="kgiu-passage-box flex flex-col gap-3 border border-[var(--eb-field-edge)] bg-transparent p-4 sm:p-6"
+    >
+      {rowsBody}
+    </div>
+  ) : (
+    rowsBody
+  )
+
   return (
     <div
       data-fill-layout={block.payload.layout ?? 'sentences'}
@@ -691,7 +705,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
               <capabilities.WordBank words={block.payload.wordBank} />
             ) : null}
             {leftMatIds.length > 0 ? <ItemMaterials ids={leftMatIds} /> : null}
-            {rowsBody}
+            {wrappedRowsBody}
           </div>
         </div>
       ) : (
@@ -700,7 +714,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
           {block.payload.materialBlockIds && block.payload.materialBlockIds.length > 0 ? (
             <ItemMaterials ids={block.payload.materialBlockIds} />
           ) : null}
-          {rowsBody}
+          {wrappedRowsBody}
         </>
       )}
     </div>

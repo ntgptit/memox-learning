@@ -490,6 +490,7 @@ export function renderFillLines({
   host,
   lockedOf,
   describedBy,
+  isPassageBox = false,
 }: {
   lines: readonly ExerciseFillLine[]
   isContext: boolean
@@ -505,6 +506,7 @@ export function renderFillLines({
   host: EbookRuntimeHost
   lockedOf: (itemId: string) => boolean
   describedBy?: string
+  isPassageBox?: boolean
 }): ReactNode {
   if (inlineFlow) {
     const hasSpeaker = lines.some((l) => Boolean(l.speaker))
@@ -513,6 +515,14 @@ export function renderFillLines({
         {lines.map((line) => {
           const lineText = line.segments.map((s) => (s.kind === 'text' ? s.text : '')).join('')
           const lineTr = resolveTranslation(host, translationKey.line(line.lineId), lineText || undefined)
+          const trimmedLine = lineText.trim()
+          const isPassageHeading =
+            isPassageBox &&
+            !hasSpeaker &&
+            line.segments.every((s) => s.kind === 'text') &&
+            trimmedLine.startsWith('〈') &&
+            trimmedLine.endsWith('〉')
+          const isPassageBullet = isPassageBox && !hasSpeaker && !isPassageHeading && /^\s*•\s/.test(lineText)
           const rendered = isContext
             ? { content: renderContextSegments(line.segments), statusNodes: [] as ReactNode[], hasLineBlank: false }
             : renderInlineFlowSegments({
@@ -535,6 +545,8 @@ export function renderFillLines({
               ) : null}
               <p
                 data-fill={rendered.hasLineBlank ? 'line' : undefined}
+                data-passage-heading={isPassageHeading ? 'true' : undefined}
+                data-passage-bullet={isPassageBullet ? 'true' : undefined}
                 className={`eb-f-text${preserveNewlines ? ' whitespace-pre-line' : ''}`}
               >
                 {rendered.content}
