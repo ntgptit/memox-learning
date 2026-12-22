@@ -101,7 +101,7 @@
   line-height: 1.65;
 }
 
-/* B5: Unified exercise prompt typography per book (beats [lang="en"] 15px rule!) */
+/* B5: Unified exercise prompt typography per book (beats [lang="en"] 15px rule!); C10 preserve spaces in (   ) */
 [data-book^="korean-grammar-in-use/"] .kgiu-ex-prompt,
 [data-book^="korean-grammar-in-use/"] .kgiu-ex-prompt[lang="en"],
 [data-book^="korean-grammar-in-use/"] .kgiu-ex-prompt[lang="vi"],
@@ -112,6 +112,7 @@
   line-height: 1.55;
   color: var(--eb-ink);
   max-width: none;
+  white-space: pre-wrap;
 }
 
 @media (min-width: 640px) {
@@ -857,7 +858,8 @@
   white-space: pre-wrap;
 }
 
-[data-book^="korean-grammar-in-use/"] [data-page-kind="chapter-test"] .kgiu-choice-stem p {
+[data-book^="korean-grammar-in-use/"] [data-page-kind="chapter-test"] .kgiu-choice-stem p,
+[data-book^="korean-grammar-in-use/"] [data-page-kind="chapter-test"] .kgiu-choice-stem span:not([lang="en"]):not([lang="vi"]) {
   font-size: inherit;
   font-weight: 400;
   white-space: pre-wrap;
@@ -1194,8 +1196,11 @@
   text-align: left;
 }
 
-[data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="voice"] tbody th[scope="row"]:not([data-cell-tone="pattern"]) {
+[data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="voice"] tbody th[scope="row"]:not([data-cell-tone="pattern"]),
+[data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="voice"] tbody tr > :first-child:not([data-cell-tone="pattern"]) {
   background-color: transparent;
+  font-weight: 400;
+  text-align: left;
 }
 
 [data-book^="korean-grammar-in-use/"] .kgiu-table-shell tbody th[scope="rowgroup"],
