@@ -67,6 +67,7 @@ const intermediatePageLayout = createKgiuPageLayout({
   id: 'kgiu-intermediate-layout',
   renderFrame: IntermediateFrameGroup,
   hideExerciseTranslationsByDefault: true,
+  alignedCompareTable: true,
 })
 
 const intermediateCoreKit: EbookCoreKit = {
@@ -115,9 +116,9 @@ const intermediateCoreKit: EbookCoreKit = {
       <section
         data-object=""
         data-page-kind={pageKind}
-        className="kgiu-page relative mx-auto flex w-full max-w-215 break-keep flex-col gap-6 overflow-hidden rounded-none border-0 border-b border-[var(--eb-paper-edge)] bg-[var(--eb-paper)] px-4 py-6 sm:rounded-lg sm:border sm:px-8 sm:py-8 sm:shadow-xs"
+        className="kgiu-page relative mx-auto flex w-full max-w-215 break-keep flex-col overflow-hidden rounded-none border-0 border-b border-[var(--eb-paper-edge)] bg-[var(--eb-paper)] px-4 pt-6 pb-0 sm:rounded-lg sm:border sm:px-8 sm:pt-8 sm:shadow-xs"
       >
-        <div className="flex flex-1 flex-col gap-6">{children}</div>
+        <div className="kgiu-page-body flex flex-1 flex-col gap-6">{children}</div>
         <KgiuRunningFooter pageLabel={pageLabel} side={side} runningText={runningText} levelLabel="Intermediate" />
       </section>
     )

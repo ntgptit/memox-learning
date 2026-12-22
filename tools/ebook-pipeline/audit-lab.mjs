@@ -323,24 +323,23 @@ async function auditOneTarget(browser, grid, { book, unit, baseUrl, widths, mode
             if (vw >= 1024) {
               for (const cmp of document.querySelectorAll('[data-page-id] [data-frame-kind="compare"]')) {
                 const pid = inPage(cmp)
-                // Only check 2-column compare frames with (1)/(2) notes (TC 177, CC 35)
+                const alignedCells1 = [...cmp.querySelectorAll('.kgiu-compare-body-cell[data-cmp-col="1"]')]
+                const alignedCells2 = [...cmp.querySelectorAll('.kgiu-compare-body-cell[data-cmp-col="2"]')]
+                if (alignedCells1.length > 0 && alignedCells1.length === alignedCells2.length) {
+                  for (let idx = 0; idx < alignedCells1.length; idx++) {
+                    const r1 = alignedCells1[idx].getBoundingClientRect()
+                    const r2 = alignedCells2[idx].getBoundingClientRect()
+                    const topDiff = Math.abs(r1.top - r2.top)
+                    const widthDiff = Math.abs(r1.width - r2.width)
+                    ui5Metrics.B7.push({ pid, item: idx + 1, topDiff: Number(topDiff.toFixed(1)), widthDiff: Number(widthDiff.toFixed(1)) })
+                    if (topDiff > 1.5) ui4Fails.push(`B7 ${pid}: compare (${idx + 1}) top diff ${topDiff.toFixed(1)}px > 1.5px`)
+                    if (widthDiff > 4) ui4Fails.push(`B7 ${pid}: compare col width diff ${widthDiff.toFixed(1)}px > 4px`)
+                  }
+                  continue
+                }
                 const col1 = cmp.querySelector('[data-frame-column="1"]')
                 const col2 = cmp.querySelector('[data-frame-column="2"]')
-                const gridRows = cmp.querySelectorAll('[data-compare-aligned-row]')
-                if (gridRows.length > 0) {
-                  for (const row of gridRows) {
-                    const cells = [...row.children]
-                    if (cells.length >= 2) {
-                      const r1 = cells[0].getBoundingClientRect()
-                      const r2 = cells[1].getBoundingClientRect()
-                      const topDiff = Math.abs(r1.top - r2.top)
-                      const widthDiff = Math.abs(r1.width - r2.width)
-                      ui5Metrics.B7.push({ pid, topDiff: Number(topDiff.toFixed(1)), widthDiff: Number(widthDiff.toFixed(1)) })
-                      if (topDiff > 1.5) ui4Fails.push(`B7 ${pid}: compare row top diff ${topDiff.toFixed(1)}px > 1.5px`)
-                      if (widthDiff > 4) ui4Fails.push(`B7 ${pid}: compare col width diff ${widthDiff.toFixed(1)}px > 4px`)
-                    }
-                  }
-                } else if (col1 && col2) {
+                if (col1 && col2) {
                   const r1 = col1.getBoundingClientRect()
                   const r2 = col2.getBoundingClientRect()
                   const widthDiff = Math.abs(r1.width - r2.width)

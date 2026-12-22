@@ -33,26 +33,28 @@ export function KgiuDiscAudioTrigger({
         aria-pressed={status === 'playing'}
         data-audio-status={status}
         data-audio-style={isHeadphone ? 'headphone' : 'disc'}
-        className="kgiu-disc-btn relative inline-flex size-11 shrink-0 flex-col items-center justify-center rounded-full border-2 text-center leading-none shadow-2xs transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className={`kgiu-disc-btn relative inline-flex size-11 shrink-0 flex-col items-center justify-center rounded-full border-2 text-center leading-none shadow-2xs transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
+          isHeadphone ? 'mt-2' : ''
+        }`}
       >
         {isHeadphone ? (
           <svg
             aria-hidden="true"
-            viewBox="0 0 44 44"
-            className="pointer-events-none absolute -top-1.5 inset-x-0 mx-auto size-11"
+            viewBox="0 0 60 52"
+            className="kgiu-disc-headphone-svg pointer-events-none absolute -top-2.5 -left-2 h-[52px] w-[60px]"
             fill="none"
             stroke="currentColor"
-            strokeWidth="2.4"
+            strokeWidth="2.6"
             strokeLinecap="round"
           >
-            <path d="M8 22a14 14 0 0 1 28 0" />
-            <rect x="4" y="20" width="4" height="9" rx="2" fill="currentColor" stroke="none" />
-            <rect x="36" y="20" width="4" height="9" rx="2" fill="currentColor" stroke="none" />
+            <path d="M7 29C7 12 17 4 30 4C43 4 53 12 53 29" />
+            <rect x="3" y="24" width="5" height="12" rx="2.5" fill="currentColor" stroke="none" />
+            <rect x="52" y="24" width="5" height="12" rx="2.5" fill="currentColor" stroke="none" />
           </svg>
         ) : null}
-        <span className="kgiu-disc-prefix font-semibold tracking-tight opacity-90">{prefix}</span>
+        <span className="kgiu-disc-prefix relative z-10 font-semibold tracking-tight">{prefix}</span>
         {' '}
-        <span className="kgiu-disc-num mt-0.5 text-xs font-extrabold tabular-nums">
+        <span className="kgiu-disc-num relative z-10 mt-0.5 text-xs font-extrabold tabular-nums">
           {status === 'loading' ? '…' : status === 'playing' ? '■' : num}
         </span>
       </button>

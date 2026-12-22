@@ -12,7 +12,7 @@ import { renderInlineEmphasis, stripInlineEmphasis } from '../../core/primitives
 import { isExerciseBlock, type EbookBlock } from '../../core/schema/index.ts'
 import type { PageLayoutStrategy } from '../../core/strategies/contracts.ts'
 import { defaultStrategies } from '../../core/strategies/defaults.tsx'
-import { createStackedPageLayout, type FrameRenderProps } from '../../core/strategies/page-frames.tsx'
+import { groupFrameRuns, renderFrameBlocks, type FrameRenderProps } from '../../core/strategies/page-frames.tsx'
 import { kgiuDiscAudioStrategy } from './audio-disc.tsx'
 import { KgiuCueTable } from './cue-table.tsx'
 import { KgiuExerciseMatch } from './match-exercise.tsx'
@@ -21,7 +21,7 @@ import {
   KgiuContinuedFirstContext,
   KgiuSharedExerciseTranslationContext,
 } from './question-strategy.tsx'
-import { KgiuDrillTipContext, KgiuSpeakingDrill } from './speaking-drill.tsx'
+import { KgiuDrillTipContext, KgiuSpeakingDrill, KgiuTipBubble } from './speaking-drill.tsx'
 
 export function shouldShowKgiuHeadingTranslation(
   translationLang: string | undefined,
@@ -228,29 +228,166 @@ function KgiuSharedExerciseLeadWrapper({
   )
 }
 
+function splitCompareColumnRows(colBlocks: readonly EbookBlock[]): {
+  header?: EbookBlock
+  rows: EbookBlock[][]
+} {
+  let startIdx = 0
+  let header: EbookBlock | undefined
+  if (colBlocks[0]?.kind === 'section-heading' && colBlocks[0].appearance === 'column') {
+    header = colBlocks[0]
+    startIdx = 1
+  }
+  const rows: EbookBlock[][] = []
+  for (let i = startIdx; i < colBlocks.length; i += 1) {
+    const blk = colBlocks[i]!
+    const isNumberedMarker =
+      blk.kind === 'page-note' &&
+      typeof blk.payload.marker === 'string' &&
+      /^\(\d+\)$/.test(blk.payload.marker.trim())
+    if (isNumberedMarker || rows.length === 0) {
+      rows.push([blk])
+    } else {
+      rows[rows.length - 1]!.push(blk)
+    }
+  }
+  return { header, rows }
+}
+
+function renderAlignedCompareBlocks(
+  blocks: readonly EbookBlock[],
+  renderBlock: (blk: EbookBlock) => ReactNode,
+): ReactNode | null {
+  const fullBefore: EbookBlock[] = []
+  const col1: EbookBlock[] = []
+  const col2: EbookBlock[] = []
+  const fullAfter: EbookBlock[] = []
+  let seenCol = false
+  for (const blk of blocks) {
+    if (blk.frame?.column === 1) {
+      seenCol = true
+      col1.push(blk)
+    } else if (blk.frame?.column === 2) {
+      seenCol = true
+      col2.push(blk)
+    } else if (!seenCol) {
+      fullBefore.push(blk)
+    } else {
+      fullAfter.push(blk)
+    }
+  }
+  if (col1.length === 0 || col2.length === 0) return null
+  const split1 = splitCompareColumnRows(col1)
+  const split2 = splitCompareColumnRows(col2)
+  if (split1.rows.length === 0 || split1.rows.length !== split2.rows.length) return null
+
+  const hasHeaders = Boolean(split1.header || split2.header)
+  const rowOffset = hasHeaders ? 2 : 1
+  const rowCount = split1.rows.length
+
+  return (
+    <>
+      {fullBefore.length > 0 ? (
+        <div className="flex flex-col gap-3">{fullBefore.map((b) => renderBlock(b))}</div>
+      ) : null}
+      <div data-kgiu-compare-table="aligned" className="kgiu-compare-table overflow-hidden rounded-lg border bg-[var(--eb-paper)]">
+        <div className="kgiu-compare-grid">
+          {hasHeaders ? (
+            <div
+              data-cmp-col="1"
+              data-cmp-row="1"
+              data-cmp-kind="head"
+              style={{ '--cmp-col': 1, '--cmp-row': 1 } as React.CSSProperties}
+              className="kgiu-compare-cell kgiu-compare-head-cell"
+            >
+              {split1.header ? renderBlock(split1.header) : null}
+            </div>
+          ) : null}
+          {split1.rows.map((rowBlocks, rIdx) => (
+            <div
+              key={`c1-r${String(rIdx)}`}
+              data-cmp-col="1"
+              data-cmp-row={String(rIdx + rowOffset)}
+              data-cmp-item={String(rIdx + 1)}
+              data-cmp-last={rIdx === rowCount - 1 ? 'true' : undefined}
+              style={{ '--cmp-col': 1, '--cmp-row': rIdx + rowOffset } as React.CSSProperties}
+              className="kgiu-compare-cell kgiu-compare-body-cell flex min-w-0 flex-col gap-3 p-4"
+            >
+              {rowBlocks.map((b) => renderBlock(b))}
+            </div>
+          ))}
+          {hasHeaders ? (
+            <div
+              data-cmp-col="2"
+              data-cmp-row="1"
+              data-cmp-kind="head"
+              style={{ '--cmp-col': 2, '--cmp-row': 1 } as React.CSSProperties}
+              className="kgiu-compare-cell kgiu-compare-head-cell"
+            >
+              {split2.header ? renderBlock(split2.header) : null}
+            </div>
+          ) : null}
+          {split2.rows.map((rowBlocks, rIdx) => (
+            <div
+              key={`c2-r${String(rIdx)}`}
+              data-cmp-col="2"
+              data-cmp-row={String(rIdx + rowOffset)}
+              data-cmp-item={String(rIdx + 1)}
+              data-cmp-last={rIdx === rowCount - 1 ? 'true' : undefined}
+              style={{ '--cmp-col': 2, '--cmp-row': rIdx + rowOffset } as React.CSSProperties}
+              className="kgiu-compare-cell kgiu-compare-body-cell flex min-w-0 flex-col gap-3 p-4"
+            >
+              {rowBlocks.map((b) => renderBlock(b))}
+            </div>
+          ))}
+        </div>
+      </div>
+      {fullAfter.length > 0 ? (
+        <div className="flex flex-col gap-3">{fullAfter.map((b) => renderBlock(b))}</div>
+      ) : null}
+    </>
+  )
+}
+
+function frameAccessibleLabel(frame: { kind: string; label?: string }, blocks: readonly EbookBlock[]): string {
+  if (frame.label && frame.label.trim().length > 0) return stripInlineEmphasis(frame.label)
+  const first = blocks[0]
+  if (first?.kind === 'section-heading') return stripInlineEmphasis(first.payload.title)
+  return frame.kind
+}
+
 export function createKgiuPageLayout(options?: {
   id?: string
   renderFrame?: (props: FrameRenderProps) => ReactNode
   hideExerciseTranslationsByDefault?: boolean
+  alignedCompareTable?: boolean
 }): PageLayoutStrategy {
-  const stackedBase = createStackedPageLayout({ renderFrame: options?.renderFrame ?? KgiuFrameGroup })
+  const FrameRenderer = options?.renderFrame ?? KgiuFrameGroup
   const hideByDefault = options?.hideExerciseTranslationsByDefault === true
+  const alignedCompareTable = options?.alignedCompareTable === true
 
   return {
     id: options?.id ?? 'kgiu-stacked-with-drill-tips',
     Render: ({ page, blocks, renderBlock }) => {
       const [revealedByExerciseId, setRevealedByExerciseId] = useState<Record<string, boolean>>({})
       const tipMap = new Map<string, Extract<EbookBlock, { kind: 'glossary-box' }>>()
+      const noteTipMap = new Map<string, Extract<EbookBlock, { kind: 'glossary-box' }>>()
       const consumedTipIds = new Set<string>()
       for (let i = 0; i < blocks.length - 1; i += 1) {
         const curr = blocks[i]!
         const next = blocks[i + 1]!
-        if (
-          curr.kind === 'speaking-drill' &&
-          next.kind === 'glossary-box' &&
-          (next.payload.title ?? '').trim().toLowerCase() === 'tip'
-        ) {
+        const isTipGlossary =
+          next.kind === 'glossary-box' && (next.payload.title ?? '').trim().toLowerCase() === 'tip'
+        if (!isTipGlossary) continue
+        if (curr.kind === 'speaking-drill') {
           tipMap.set(curr.blockId, next)
+          consumedTipIds.add(next.blockId)
+        } else if (
+          curr.kind === 'example-box' &&
+          curr.frame?.kind === 'note' &&
+          next.frame?.frameId === curr.frame.frameId
+        ) {
+          noteTipMap.set(curr.blockId, next)
           consumedTipIds.add(next.blockId)
         }
       }
@@ -329,6 +466,21 @@ export function createKgiuPageLayout(options?: {
       }
 
       const wrappedRenderBlock = (blk: EbookBlock): ReactNode => {
+        const pairedNoteTip = noteTipMap.get(blk.blockId)
+        if (pairedNoteTip !== undefined) {
+          return (
+            <div
+              key={blk.blockId}
+              data-note-example-with-tip=""
+              className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4"
+            >
+              <div className="min-w-0 flex-1">{renderBlock(blk)}</div>
+              <div className="shrink-0">
+                <KgiuTipBubble block={pairedNoteTip} />
+              </div>
+            </div>
+          )
+        }
         const binding = leadBindingByBlockId.get(blk.blockId)
         if (binding !== undefined) {
           return (
@@ -345,6 +497,8 @@ export function createKgiuPageLayout(options?: {
         return renderBlock(blk)
       }
 
+      const runs = groupFrameRuns(visibleBlocks)
+
       return (
         <KgiuContinuedFirstContext.Provider value={firstContinuedBlockIds}>
           <KgiuSharedExerciseTranslationContext.Provider
@@ -355,7 +509,44 @@ export function createKgiuPageLayout(options?: {
             }}
           >
             <KgiuDrillTipContext.Provider value={tipMap}>
-              <stackedBase.Render page={page} blocks={visibleBlocks} renderBlock={wrappedRenderBlock} />
+              {runs.map((run, runIdx) => {
+                if (run.kind === 'single') return wrappedRenderBlock(run.block)
+                const prevRun = runIdx > 0 ? runs[runIdx - 1] : undefined
+                const nextRun = runIdx < runs.length - 1 ? runs[runIdx + 1] : undefined
+                const joinedNextCompare =
+                  alignedCompareTable &&
+                  run.frame.kind === 'note' &&
+                  nextRun?.kind === 'frame' &&
+                  nextRun.frame.kind === 'compare'
+                const joinedPrevNote =
+                  alignedCompareTable &&
+                  run.frame.kind === 'compare' &&
+                  prevRun?.kind === 'frame' &&
+                  prevRun.frame.kind === 'note'
+                const ariaLabel = frameAccessibleLabel(run.frame, run.blocks)
+                const alignedContent =
+                  alignedCompareTable && run.frame.kind === 'compare'
+                    ? renderAlignedCompareBlocks(run.blocks, wrappedRenderBlock)
+                    : null
+                const body = alignedContent ?? renderFrameBlocks(run.blocks, wrappedRenderBlock)
+                const rendered = (
+                  <FrameRenderer key={run.frame.frameId} frame={run.frame} ariaLabel={ariaLabel} blocks={run.blocks}>
+                    {body}
+                  </FrameRenderer>
+                )
+                if (joinedNextCompare || joinedPrevNote) {
+                  return (
+                    <div
+                      key={run.frame.frameId}
+                      data-kgiu-joined-note={joinedNextCompare ? 'next-compare' : undefined}
+                      data-kgiu-joined-compare={joinedPrevNote ? 'prev-note' : undefined}
+                    >
+                      {rendered}
+                    </div>
+                  )
+                }
+                return rendered
+              })}
             </KgiuDrillTipContext.Provider>
           </KgiuSharedExerciseTranslationContext.Provider>
         </KgiuContinuedFirstContext.Provider>

@@ -26,11 +26,11 @@ export function KgiuTipBubble({ block }: { block: GlossaryBoxBlock }): ReactNode
   return (
     <aside
       data-kgiu-tip-bubble={block.blockId}
-      className="kgiu-tip-bubble relative mt-2 w-fit max-w-full rounded-xl border px-3.5 pt-3 pb-2"
+      className="kgiu-tip-bubble relative mt-3 w-fit max-w-full rounded-xl border px-3.5 pt-4 pb-2"
     >
       <h4
         lang="en"
-        className="kgiu-tip-badge absolute -top-2.5 left-3 inline-flex items-center rounded-full px-2.5 py-0.5 font-sans text-xs font-extrabold leading-none"
+        className="kgiu-tip-badge absolute -top-3 left-3 inline-flex items-center rounded-full px-2.5 py-0.5 font-sans text-xs font-extrabold leading-none"
       >
         {renderInlineEmphasis(tipTitle)}
       </h4>
@@ -109,7 +109,7 @@ export function KgiuSpeakingDrill({
 
   const isCompactSideTip = pairedTip !== undefined && !block.payload.modelAssetId && pairedTip.payload.entries.length <= 3
 
-  let colAWeight = 38
+  let colAWeight = 42
   const twoColPairs = pairs.filter((pair) => pair.chips.length > 1)
   if (twoColPairs.length > 0) {
     const avgA =
@@ -117,8 +117,9 @@ export function KgiuSpeakingDrill({
     const avgB =
       twoColPairs.reduce((sum, pair) => sum + stripInlineEmphasis(pair.chips.slice(1).join(' ')).length, 0) /
       twoColPairs.length
-    const ratio = avgA + avgB > 0 ? Math.round((avgA / (avgA + avgB)) * 100) : 40
-    colAWeight = Math.max(33, Math.min(46, ratio))
+    const rawShare = avgA + avgB > 0 ? avgA / (avgA + avgB) : 0.4
+    const weighted = Math.round((0.25 + 0.5 * rawShare) * 100)
+    colAWeight = Math.max(32, Math.min(54, weighted))
   }
   const colSplitStyle = { '--kgiu-drill-col-a': `${String(colAWeight)}%` } as React.CSSProperties
 

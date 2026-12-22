@@ -43,7 +43,7 @@ export function KgiuRunningFooter({
 
   if (isEven) {
     return (
-      <footer className="kgiu-running-footer mt-auto flex items-baseline justify-start gap-3 pt-6 text-xs text-[var(--eb-ink-muted)]">
+      <footer className="kgiu-running-footer relative z-10 mt-auto flex h-14 shrink-0 items-center justify-start gap-3 text-xs text-[var(--eb-ink-muted)]">
         <span className="text-sm font-medium tabular-nums text-[var(--eb-ink-muted)]">{pageLabel}</span>
         {!hideEvenTitle ? (
           <span lang="en">
@@ -56,7 +56,7 @@ export function KgiuRunningFooter({
   }
 
   return (
-    <footer className="kgiu-running-footer mt-auto flex items-baseline justify-end gap-3 pt-6 text-xs text-[var(--eb-ink-muted)]">
+    <footer className="kgiu-running-footer relative z-10 mt-auto flex h-14 shrink-0 items-center justify-end gap-3 text-xs text-[var(--eb-ink-muted)]">
       {chapterLabel ? <span lang={chapterIsEnglish ? 'en' : undefined}>{chapterLabel}</span> : null}
       <span className="text-sm font-medium tabular-nums text-[var(--eb-ink-muted)]">{pageLabel}</span>
     </footer>
