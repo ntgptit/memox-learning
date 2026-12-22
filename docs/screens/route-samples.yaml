@@ -34,10 +34,13 @@ profiles:
   flags: --signed-in yes --seed exams
   prefixes: [/exams]
 - id: exam-attempts
-  # The attempts ...e0400 (running) and ...e0402 (submitted) are rows of the exam-design seed, not of the exams seed (24.2w; the hand tables of
+  # The attempts ...e0400 (running) and ...e0402 (submitted) and downloaded exam_version_contents are rows of the exam-design seed, not of the exams seed (24.2w; the hand tables of
   # 24.2q and 24.3 ran these with --seed exams, so the page had no attempt to show).
   flags: --signed-in yes --seed exam-design
-  screens: [SCR-C-EXAM-RESULT, SCR-C-EXAM-REVIEW, SCR-C-EXAM-DRILL]
+  screens: [SCR-C-EXAM-RESULT, SCR-C-EXAM-REVIEW, SCR-C-EXAM-DRILL, SCR-C-EXAM-SPRINT, SCR-C-EXAM-PLACEMENT]
+- id: exam-rpc
+  flags: --signed-in yes --seed exam-design --rpc teach-exams
+  screens: [SCR-C-EXAM-WRITING, SCR-C-EXAM-ARENA]
 - id: exam-attempt
   # As docs/process/m24-2-shots/grid/grid-audit.mjs opens the running attempt: the exam-design seed, then a reload.
   flags: --signed-in yes --seed exam-design --reload yes

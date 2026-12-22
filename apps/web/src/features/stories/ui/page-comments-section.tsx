@@ -146,11 +146,11 @@ export function PageCommentsSection(props: PageCommentsSectionProps) {
               value={props.text}
               maxLength={COMMENT_MAX_LENGTH}
               placeholder={t('story.comments.pagePlaceholder')}
-              className="max-h-40 min-h-12 overflow-y-auto py-3"
+              className="max-h-40 min-h-12 overflow-y-auto py-3 md:min-h-12"
               onChange={(event) => props.onTextChange(event.target.value)}
               onKeyDown={onKeyDown}
             />
-            <InputGroupAddon align="inline-end" className="py-1 pr-1">
+            <InputGroupAddon align="inline-end" className="self-end py-0.5 pr-1.5">
               <InputGroupButton size="icon-sm" aria-label={t('story.comments.send')} disabled={!props.canSend} onClick={props.onSend}>
                 {props.sending ? <Spinner /> : <SendIcon aria-hidden="true" />}
               </InputGroupButton>

@@ -2,6 +2,7 @@ import { CheckIcon, ChevronRightIcon } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
 import { useT } from '@/shared/hooks/use-t'
+import { glueLastWord } from '@/shared/lib/glue-last-word'
 import { clampPercent } from '@/shared/lib/percent'
 import { cn } from '@/shared/lib/utils'
 import { AppLink } from '@/shared/ui'
@@ -64,8 +65,11 @@ export function EbookChapterList({
                 </span>
                 <span className="flex flex-wrap items-center gap-x-2 gap-y-1 type-meta text-muted-foreground">
                   <span>
-                    {t('ebooks.detail.chapterNumber', { number: chapter.chapterNumber })}
-                    {chapter.pageLabelRange ? ` · ${t('ebooks.detail.pagesRange', { range: chapter.pageLabelRange })}` : ''}
+                    {glueLastWord(
+                      `${t('ebooks.detail.chapterNumber', { number: chapter.chapterNumber })}${
+                        chapter.pageLabelRange ? `\u00A0· ${t('ebooks.detail.pagesRange', { range: chapter.pageLabelRange })}` : ''
+                      }`,
+                    )}
                   </span>
                   {isActive && !isDone ? (
                     <Badge variant="accent">{t('ebooks.detail.chapterActive')}</Badge>

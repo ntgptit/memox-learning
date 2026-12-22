@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { ImageSlot } from '@/features/exam-authoring'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { MediaMatchDialog, type MediaMatchDialogProps } from './authoring-media-match'
 
@@ -43,6 +44,7 @@ function props(overrides: Partial<MediaMatchDialogProps> = {}, images: Partial<M
 describe('MediaMatchDialog (SCR-A-IMAGE-MATCH)', () => {
   it('sums up the matching: places with a new picture, places left empty, pictures not matched (ST-A-IMAGE-MATCH-MATCHED)', () => {
     renderWithIntl(<MediaMatchDialog {...props()} />)
+    assertScreenContracts(document.body)
     const summary = screen.getByRole('status', { name: '' })
     expect(summary).toHaveTextContent('2/3 ô có ảnh mới')
     expect(summary).toHaveTextContent('Còn 1 ô trống')

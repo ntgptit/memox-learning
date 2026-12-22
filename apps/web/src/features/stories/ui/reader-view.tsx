@@ -13,7 +13,7 @@ import { READER_SEPIA_CLASS, useReaderTheme } from '@/shared/hooks/use-reader-th
 import { useT } from '@/shared/hooks/use-t'
 import { glueLastWord } from '@/shared/lib/glue-last-word'
 import { cn } from '@/shared/lib/utils'
-import { ActionGroup, AppLink } from '@/shared/ui'
+import { ActionGroup, AppLink, SectionSurface, sectionSurfaceClassName } from '@/shared/ui'
 
 import type { StoryBlock } from '../domain/story-blocks'
 import type { PanelAnchor, ReaderTab } from '../hooks/use-reader-panel'
@@ -27,7 +27,7 @@ export type { ReaderChapterLink, ReaderPanelProps, ReaderViewProps } from './rea
 export const CHAPTER_END_ID = 'story-chapter-end'
 export const CHAPTER_COMMENTS_ID = 'story-chapter-comments'
 
-const READER_CARD = 'rounded-3xl border border-border bg-surface-raised p-5 shadow-card-rest transition-colors duration-200 md:p-6'
+const READER_SURFACE_CLASS = 'p-5 transition-colors duration-200 md:p-6'
 
 function estimateReadingMinutes(blocks: readonly StoryBlock[]): number {
   let words = 0
@@ -43,7 +43,11 @@ function estimateReadingMinutes(blocks: readonly StoryBlock[]): number {
 function ChapterEnd(props: ReaderViewProps) {
   const t = useT()
   return (
-    <footer id={CHAPTER_END_ID} data-part="rlay/reader/endch" className={cn('mt-10 flex flex-col gap-6 md:mt-12', READER_CARD)}>
+    <footer
+      id={CHAPTER_END_ID}
+      data-part="rlay/reader/endch"
+      className={sectionSurfaceClassName({ radius: 'lg', className: cn('mt-10 flex flex-col gap-6 md:mt-12', READER_SURFACE_CLASS) })}
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p data-part="rlay/reader/endch/meta" className="text-muted-foreground type-meta">
           {t('story.reader.chapterEnd', { number: props.number })}
@@ -55,12 +59,12 @@ function ChapterEnd(props: ReaderViewProps) {
       </div>
       {props.next === null ? <p className="text-foreground type-body">{t(props.isCompleted ? 'story.reader.storyEnd' : 'story.reader.moreComing')}</p> : null}
       {props.previous !== null || props.next !== null ? (
-        <ActionGroup className="gap-3">
+        <ActionGroup className="w-full min-w-0 gap-3">
           {props.previous === null ? null : (
             <AppLink
               to="/stories/$storyId/chapters/$chapterId"
               params={{ storyId: props.storyId, chapterId: props.previous.id }}
-              className={cn(buttonVariants({ variant: 'outline' }), 'flex-1 md:flex-none')}
+              className={cn(buttonVariants({ variant: 'outline', size: 'default' }), 'grow md:grow-0')}
             >
               <ChevronLeftIcon data-icon="inline-start" aria-hidden="true" />
               {t('story.reader.previous')}
@@ -71,7 +75,7 @@ function ChapterEnd(props: ReaderViewProps) {
               to="/stories/$storyId/chapters/$chapterId"
               data-part="rlay/reader/endch/btn"
               params={{ storyId: props.storyId, chapterId: props.next.id }}
-              className={cn(buttonVariants(), 'flex-1 md:ml-auto md:flex-none')}
+              className={cn(buttonVariants({ size: 'default' }), 'grow md:ml-auto md:grow-0')}
             >
               {t('story.chapter.number', { number: props.next.number })}
               <ChevronRightIcon data-icon="inline-end" aria-hidden="true" />
@@ -87,17 +91,17 @@ function ReaderState(props: ReaderViewProps) {
   const t = useT()
   if (props.status === 'loading') {
     return (
-      <div role="status" aria-busy="true" aria-label={t('common.loading')} className={cn('appear-late flex flex-col gap-4', READER_CARD)}>
+      <SectionSurface radius="lg" role="status" aria-busy="true" aria-label={t('common.loading')} className={cn('appear-late flex flex-col gap-4', READER_SURFACE_CLASS)}>
         <span className="sr-only type-meta">{t('common.loading')}</span>
         <Skeleton className="h-10 w-2/3" />
         <Skeleton className="h-24" />
         <Skeleton className="h-24" />
-      </div>
+      </SectionSurface>
     )
   }
   if (props.status === 'error') {
     return (
-      <div className={READER_CARD}>
+      <SectionSurface radius="lg" className={READER_SURFACE_CLASS}>
         <Alert variant="destructive">
           <AlertTitle>{t('story.error.title')}</AlertTitle>
           <AlertDescription>{t('story.error.body')}</AlertDescription>
@@ -107,12 +111,12 @@ function ReaderState(props: ReaderViewProps) {
             </Button>
           </AlertAction>
         </Alert>
-      </div>
+      </SectionSurface>
     )
   }
   const offline = props.status === 'offline'
   return (
-    <div className={READER_CARD}>
+    <SectionSurface radius="lg" className={READER_SURFACE_CLASS}>
       <Empty>
         <EmptyHeader>
           <EmptyTitle>{t(offline ? 'story.reader.offlineTitle' : 'story.reader.notFoundTitle')}</EmptyTitle>
@@ -120,7 +124,7 @@ function ReaderState(props: ReaderViewProps) {
         </EmptyHeader>
         {offline && !props.inLibrary ? <Button onClick={props.onAddToLibrary}>{t('story.library.add')}</Button> : null}
       </Empty>
-    </div>
+    </SectionSurface>
   )
 }
 
@@ -219,9 +223,9 @@ export function ReaderView(props: ReaderViewProps) {
               <ReaderBlocks {...props.blocks} showParagraphComments={showParagraphComments} />
               <ChapterEnd {...props} />
               {props.chapterComments === undefined || props.chapterComments === null || props.chapterComments === false ? null : (
-                <div className={cn('mt-6 md:mt-8 *:first:mt-0 *:first:border-t-0 *:first:pt-0 md:*:first:mt-0 md:*:first:pt-0', READER_CARD)}>
+                <SectionSurface radius="lg" className={cn('mt-6 md:mt-8 *:first:mt-0 *:first:border-t-0 *:first:pt-0 md:*:first:mt-0 md:*:first:pt-0', READER_SURFACE_CLASS)}>
                   {props.chapterComments}
-                </div>
+                </SectionSurface>
               )}
             </div>
           ) : (

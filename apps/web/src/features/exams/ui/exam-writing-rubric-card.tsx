@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
+import { SectionSurface } from '@/shared/ui'
 
 import type { WritingAiRubric } from '../data/exam-writing'
 import { WRITING_CRITERIA, type WritingCriterion, type WritingIssueCode, type WritingRubricResult } from '../domain/writing-rubric'
@@ -87,11 +88,12 @@ export function ExamWritingRubricCard({
   const active = aiRubric ?? localRubric
 
   return (
-    <div className={cn('flex flex-col gap-6', className)}>
+    <div className={cn('flex min-w-0 flex-col gap-6', className)}>
       {teacherScore !== null ? (
-        <section
+        <SectionSurface
+          as="section"
           aria-labelledby="writing-teacher-feedback"
-          className="flex flex-col gap-3 rounded-4xl border border-border bg-surface-raised p-5 shadow-card-rest md:p-6"
+          className="flex min-w-0 flex-col gap-3 p-5 md:p-6"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
@@ -109,13 +111,14 @@ export function ExamWritingRubricCard({
           {teacherFeedback !== null && teacherFeedback.trim() !== '' ? (
             <p className="whitespace-pre-wrap type-body text-foreground">{teacherFeedback}</p>
           ) : null}
-        </section>
+        </SectionSurface>
       ) : null}
 
       {active === null ? null : (
-        <section
+        <SectionSurface
+          as="section"
           aria-labelledby="writing-rubric-heading"
-          className="flex flex-col gap-5 rounded-4xl border border-border bg-surface-raised p-5 shadow-card-rest md:p-6"
+          className="flex min-w-0 flex-col gap-5 p-5 md:p-6"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
@@ -195,39 +198,42 @@ export function ExamWritingRubricCard({
               </ul>
             </div>
           ) : null}
-        </section>
+        </SectionSurface>
       )}
 
-      <section
+      <SectionSurface
+        as="section"
         aria-labelledby="writing-compare-heading"
-        className="flex flex-col gap-4 rounded-4xl border border-border bg-surface-raised p-5 shadow-card-rest md:p-6"
+        className="flex min-w-0 flex-col gap-4 p-5 md:p-6"
       >
         <h2 id="writing-compare-heading" className="type-heading text-foreground">
           {t('exam.writing.compareTitle')}
         </h2>
         <Tabs defaultValue="mine">
-          <TabsList>
-            <TabsTrigger value="mine">{t('exam.writing.compareMine')}</TabsTrigger>
-            <TabsTrigger value="band5">{t('exam.writing.compareBand5')}</TabsTrigger>
-            <TabsTrigger value="band6">{t('exam.writing.compareBand6')}</TabsTrigger>
-          </TabsList>
+          <div className="-my-1 max-w-full scrollbar-none overflow-x-auto py-1">
+            <TabsList>
+              <TabsTrigger value="mine">{t('exam.writing.compareMine')}</TabsTrigger>
+              <TabsTrigger value="band5">{t('exam.writing.compareBand5')}</TabsTrigger>
+              <TabsTrigger value="band6">{t('exam.writing.compareBand6')}</TabsTrigger>
+            </TabsList>
+          </div>
           <TabsContent value="mine" className="pt-3">
-            <p lang="ko" className="whitespace-pre-wrap type-body text-foreground">
+            <p lang="ko" className="break-keep whitespace-pre-wrap type-body text-foreground">
               {body.trim() === '' ? t('exam.writing.issue.empty') : body}
             </p>
           </TabsContent>
           <TabsContent value="band5" className="pt-3">
-            <p lang="ko" className="whitespace-pre-wrap type-body text-foreground">
+            <p lang="ko" className="break-keep whitespace-pre-wrap type-body text-foreground">
               {sampleBand5.trim() === '' ? t('exam.writing.sampleEmpty') : sampleBand5}
             </p>
           </TabsContent>
           <TabsContent value="band6" className="pt-3">
-            <p lang="ko" className="whitespace-pre-wrap type-body text-foreground">
+            <p lang="ko" className="break-keep whitespace-pre-wrap type-body text-foreground">
               {sampleBand6.trim() === '' ? t('exam.writing.sampleEmpty') : sampleBand6}
             </p>
           </TabsContent>
         </Tabs>
-      </section>
+      </SectionSurface>
     </div>
   )
 }

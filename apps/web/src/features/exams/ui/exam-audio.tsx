@@ -24,6 +24,7 @@ export interface ExamAudioProps {
   unavailable?: boolean
   compact?: boolean
   surface?: 'default' | 'stage'
+  playVariant?: 'default' | 'secondary'
   allowScrub?: boolean
   allowLoop?: boolean
   playLimit?: number | null
@@ -38,7 +39,7 @@ export interface ExamAudioProps {
 const SKIP_SECONDS = 10
 
 export function ExamAudio(props: ExamAudioProps) {
-  const { src, startSeconds = 0, resumeSeconds, rate, rates, onRateChange, autoplay, paused = false, unavailable = false, compact = false, surface = 'default', allowScrub = false, allowLoop = false, playLimit = null, playStorageKey, offlineReady = false, onRetry, onStatusChange, onDurationReady, onPositionChange } = props
+  const { src, startSeconds = 0, resumeSeconds, rate, rates, onRateChange, autoplay, paused = false, unavailable = false, compact = false, surface = 'default', playVariant = 'default', allowScrub = false, allowLoop = false, playLimit = null, playStorageKey, offlineReady = false, onRetry, onStatusChange, onDurationReady, onPositionChange } = props
   const t = useT()
   const audio = useRef<HTMLAudioElement>(null)
   const [status, setStatus] = useState<AudioStatus>('loading')
@@ -211,7 +212,7 @@ export function ExamAudio(props: ExamAudioProps) {
     <div
       className={cn(
         'flex items-center border',
-        compact ? 'rounded-full border-border/80 gap-2.5 px-2 py-1.5' : 'rounded-2xl border-border gap-3 px-3 py-2',
+        compact ? 'rounded-full border-border/80 gap-2.5 px-2 py-1.5' : 'flex-wrap justify-between rounded-2xl border-border gap-x-3 gap-y-2.5 px-3 py-2.5 sm:flex-nowrap sm:justify-start',
         surface === 'stage' ? 'bg-card' : compact ? 'bg-secondary/60' : 'bg-surface-raised shadow-card-rest',
       )}
     >
@@ -270,6 +271,7 @@ export function ExamAudio(props: ExamAudioProps) {
       <ExamAudioTransport
         canSkip={allowScrub || playLimit === null}
         controlSize={controlSize}
+        playVariant={playVariant}
         playing={playing}
         ready={state === 'ready'}
         allowedToPlay={allowedToPlay}
@@ -277,9 +279,9 @@ export function ExamAudio(props: ExamAudioProps) {
         onToggle={toggle}
         onForward={() => skipBy(SKIP_SECONDS)}
       />
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+      <div className={cn('flex min-w-0 flex-1 flex-col gap-1', !compact && 'order-last basis-full sm:order-none sm:basis-auto')}>
         {state === 'failed' ? (
-          <p role="alert" className={cn('type-meta text-destructive', compact && 'truncate')}>
+          <p role="alert" className={cn('min-w-0 break-words type-meta text-destructive', compact && 'truncate')}>
             {t('exam.audio.failed')}
           </p>
         ) : state === 'loading' || src === undefined ? (

@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { MyClassView, type MyClassRowItem, type MyClassViewProps } from './my-class-view'
 
@@ -51,6 +52,7 @@ describe('MyClassView (S35, SCR-C-MY-CLASS)', () => {
     expect(screen.getByRole('link', { name: /Thi thử Đọc, tuần 2.*Luyện tập\. Hạn 20\/12, tính lượt cao nhất\..*2 lượt.*Kết quả/s })).toHaveAttribute('href', '/exams/e2?assignment=a2')
     expect(screen.getByRole('link', { name: /Đề luyện tập 04.*Điểm 29\/30.*Đã nộp.*Xem lại/s })).toHaveAttribute('href', '/exams/e3?assignment=a3')
     expect(screen.getByRole('link', { name: 'Lớp học' })).toHaveAttribute('href', '/classes')
+    assertScreenContracts(container)
   })
 
   it('filters assignments between all, to-do and submitted, and resets from an empty filter', async () => {
@@ -139,6 +141,7 @@ describe('MyClassView (S35, SCR-C-MY-CLASS)', () => {
     expect(screen.queryByText('Phúc')).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: 'Xem cả 6' }))
     expect(screen.getByText('Phúc')).toBeInTheDocument()
+    assertScreenContracts(first.container)
     first.unmount()
     const onRetry = vi.fn()
     await renderWithRouter(<MyClassView {...props({ mates: { status: 'error', onRetry } })} />)
@@ -153,6 +156,7 @@ describe('MyClassView (S35, SCR-C-MY-CLASS)', () => {
     expect(status).toBeInTheDocument()
     expect(status).toHaveClass('sr-only', 'type-meta')
     expect(a.container.querySelectorAll('.bg-surface-raised [data-slot="skeleton"]').length).toBeGreaterThan(0)
+    assertScreenContracts(a.container)
     a.unmount()
     const b = await renderWithRouter(<MyClassView {...props({ status: 'notFound' })} />)
     expect(await screen.findByText('Không mở được lớp này')).toBeInTheDocument()

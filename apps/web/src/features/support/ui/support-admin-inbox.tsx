@@ -132,9 +132,9 @@ export function SupportInboxPane({
           </InputGroup>
         </form>
         <Tabs value={filter} onValueChange={(value: InboxFilter) => onFilterChange(value)}>
-          <TabsList aria-label={t('support.admin.queue')} className="w-full">
+          <TabsList aria-label={t('support.admin.queue')} className="grid w-full grid-cols-3">
             {FILTERS.map((value) => (
-              <TabsTrigger key={value} value={value} className="flex-auto px-2">
+              <TabsTrigger key={value} value={value} className="px-2">
                 {t(`support.admin.tab.${value}`)}
               </TabsTrigger>
             ))}

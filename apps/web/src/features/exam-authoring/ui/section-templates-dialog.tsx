@@ -49,7 +49,7 @@ function SectionRow({ row, index, last, range, problems, pending, onChange, onMo
     <li className="flex min-w-0 flex-col gap-3 py-4 first:pt-0">
       <div className="flex min-w-0 items-center justify-between gap-3">
         <span className="type-label text-muted-foreground">{t('admin.exams.templates.structure.range', { first: range.first, last: Math.max(range.first, range.last) })}</span>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex shrink-0 items-center gap-2">
           <Button type="button" variant="ghost" size="icon-sm" aria-label={t('admin.exams.templates.structure.up', { index: position })} onClick={() => onMove(-1)} disabled={pending || index === 0}>
             <ArrowUpIcon aria-hidden="true" />
           </Button>
@@ -80,7 +80,13 @@ function SectionRow({ row, index, last, range, problems, pending, onChange, onMo
           <Checkbox id={ids.passage} checked={row.hasPassage} onCheckedChange={(checked: boolean) => onChange({ hasPassage: checked })} disabled={pending} />
           <FieldLabel htmlFor={ids.passage}>{t('admin.exams.templates.structure.passage')}</FieldLabel>
         </Field>
-        <ToggleGroup aria-label={t('admin.exams.templates.structure.content', { index: position })} value={[row.questionContent]} onValueChange={(value: string[]) => value[0] !== undefined && onChange({ questionContent: value[0] as QuestionContent })} disabled={pending}>
+        <ToggleGroup
+          aria-label={t('admin.exams.templates.structure.content', { index: position })}
+          value={[row.questionContent]}
+          onValueChange={(value: string[]) => value[0] !== undefined && onChange({ questionContent: value[0] as QuestionContent })}
+          disabled={pending}
+          className="grid grid-cols-2"
+        >
           <ToggleGroupItem value="text">{t('admin.exams.templates.structure.contentText')}</ToggleGroupItem>
           <ToggleGroupItem value="image">{t('admin.exams.templates.structure.contentImage')}</ToggleGroupItem>
         </ToggleGroup>

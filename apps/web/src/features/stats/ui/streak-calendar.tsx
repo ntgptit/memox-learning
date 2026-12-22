@@ -6,11 +6,10 @@ import { useIntl } from 'react-intl'
 import { Button } from '@/components/ui/button'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
+import { SectionSurface } from '@/shared/ui'
 
 import type { CalendarDay } from '../domain/streak-calendar'
 import type { StreakModel } from '../screens/streak-model'
-
-import { STATS_BENTO_CARD } from './stats-blocks'
 
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 0] as const
 
@@ -66,7 +65,7 @@ export function StreakCalendar({ model, onPrevious, onNext, onToday, onSelect, o
     event.currentTarget.querySelector<HTMLElement>(`[data-day="${next}"]`)?.focus()
   }
   return (
-    <section aria-label={title} data-part="panel" className={cn(STATS_BENTO_CARD, 'flex min-w-0 flex-col gap-4 md:gap-5', className)}>
+    <SectionSurface as="section" aria-label={title} data-part="panel" className={cn('flex flex-col gap-4 p-5 md:gap-5 md:p-6', className)}>
       <div data-part="panel/cl" className="flex items-center justify-between gap-2">
         <Button variant="outline" size="icon" aria-label={t('stats.calendar.previous')} disabled={!model.canPrevious} onClick={onPrevious} data-part="panel/cl/rbtn">
           <ChevronLeftIcon aria-hidden="true" data-part="panel/cl/rbtn/i" />
@@ -138,6 +137,6 @@ export function StreakCalendar({ model, onPrevious, onNext, onToday, onSelect, o
           </Button>
         ) : null}
       </div>
-    </section>
+    </SectionSurface>
   )
 }

@@ -1,11 +1,11 @@
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
-import { AppLink, ProgressRing, StreakDay, StreakIcon } from '@/shared/ui'
+import { AppLink, ProgressRing, sectionSurfaceClassName, StreakDay, StreakIcon } from '@/shared/ui'
 
 import type { HomeProgress } from './home-view-types'
 
 const CELL =
-  'flex h-full min-w-0 flex-col items-start gap-1 rounded-2xl px-1 py-3 transition-colors hover:bg-accent/50 md:flex-row md:items-center md:gap-4 md:px-4 md:py-3'
+  'flex h-full min-w-0 flex-col items-start gap-1 rounded-2xl px-2.5 py-2 transition-colors hover:bg-accent/50 md:flex-row md:items-center md:gap-4 md:px-4 md:py-2.5'
 
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const
 const SPARKLINE_SLOTS = 7
@@ -76,8 +76,10 @@ export function HomeProgressTray({ progress }: { progress: HomeProgress }) {
   return (
     <ul
       aria-label={t('home.progress.name')}
+      data-slot="section-surface"
+      data-surface="tray"
       data-part="tray"
-      className="grid grid-cols-3 divide-x divide-border rounded-3xl border border-border bg-surface-raised shadow-popover-elevated md:rounded-4xl lg:grid-cols-12"
+      className={sectionSurfaceClassName({ surface: 'tray', density: 'flush', className: 'grid grid-cols-3 divide-x divide-border lg:grid-cols-12' })}
     >
       <li className="min-w-0 p-1 md:p-2 lg:col-span-3">
         <AppLink to="/stats" data-part="tray/learned" className={CELL}>

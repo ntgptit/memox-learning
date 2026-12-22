@@ -6,9 +6,8 @@ import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useT } from '@/shared/hooks/use-t'
-import { adminPageVariants, AppLink, ConfirmDialog, FileField } from '@/shared/ui'
+import { ActionGroup, AdminPageShell, AppLink, ConfirmDialog, DataTable, FileField, SectionSurface, type DataTableColumn } from '@/shared/ui'
 
 import type { AdminAudioManagerData, AdminAudioTrackRow } from '../domain/ebook-admin-models'
 
@@ -47,16 +46,16 @@ export function AdminEbookAudioView({
 
   if (status === 'loading') {
     return (
-      <div className={adminPageVariants()}>
+      <AdminPageShell>
         <Skeleton className="h-24" />
         <Skeleton className="h-64" />
-      </div>
+      </AdminPageShell>
     )
   }
 
   if (status === 'error') {
     return (
-      <div className={adminPageVariants()}>
+      <AdminPageShell>
         <Alert variant="destructive">
           <AlertTitle>{t('ebooks.admin.audio.title')}</AlertTitle>
           <AlertDescription>{t('ebooks.admin.loadError')}</AlertDescription>
@@ -64,28 +63,30 @@ export function AdminEbookAudioView({
             <Button size="sm" variant="outline" onClick={onRetry}>{t('ebooks.shelf.retry')}</Button>
           </AlertAction>
         </Alert>
-      </div>
+      </AdminPageShell>
     )
   }
 
   if (status === 'notFound' || data === null || data.book === null) {
     return (
-      <div className={adminPageVariants()}>
-        <Empty>
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <HeadphonesIcon aria-hidden="true" />
-            </EmptyMedia>
-            <EmptyTitle>{t('ebooks.admin.notFoundTitle')}</EmptyTitle>
-            <EmptyDescription>{t('ebooks.admin.notFoundBody')}</EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent>
-            <AppLink to="/admin/ebooks" className={buttonVariants({ variant: 'default', size: 'default' })}>
-              {t('ebooks.admin.backToList')}
-            </AppLink>
-          </EmptyContent>
-        </Empty>
-      </div>
+      <AdminPageShell>
+        <SectionSurface surface="outlined" className="py-10">
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <HeadphonesIcon aria-hidden="true" />
+              </EmptyMedia>
+              <EmptyTitle>{t('ebooks.admin.notFoundTitle')}</EmptyTitle>
+              <EmptyDescription>{t('ebooks.admin.notFoundBody')}</EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <AppLink to="/admin/ebooks" className={buttonVariants({ variant: 'default', size: 'default' })}>
+                {t('ebooks.admin.backToList')}
+              </AppLink>
+            </EmptyContent>
+          </Empty>
+        </SectionSurface>
+      </AdminPageShell>
     )
   }
 
@@ -94,8 +95,56 @@ export function AdminEbookAudioView({
   const formatDuration = (ms: number | null) =>
     ms === null ? '—' : t('ebooks.admin.audio.durationSeconds', { seconds: Math.max(1, Math.round(ms / 1000)) })
 
+  const renderTrackActions = (track: AdminAudioTrackRow, end = false) => {
+    const rowBusy = busy && busyTrackKey === track.trackKey
+    return (
+      <ActionGroup className={end ? 'justify-end' : undefined}>
+        <FileField
+          accept={AUDIO_ACCEPT}
+          busy={rowBusy}
+          disabled={busy}
+          size="sm"
+          name="hidden"
+          label={t(track.status === 'published' ? 'ebooks.admin.audio.replaceFile' : 'ebooks.admin.audio.attachFile')}
+          aria-label={`${t('ebooks.admin.audio.attachFile')} ${track.trackKey}`}
+          icon={<UploadIcon data-icon="inline-start" aria-hidden="true" />}
+          onFiles={(files) => {
+            const file = files[0]
+            if (file !== undefined) onAttachFile(track.trackKey, file)
+          }}
+        />
+        {track.status === 'published' ? (
+          <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => setPendingDetach(track)}>
+            <Trash2Icon data-icon="inline-start" aria-hidden="true" />
+            {t('ebooks.admin.audio.detach')}
+          </Button>
+        ) : null}
+      </ActionGroup>
+    )
+  }
+
+  const trackColumns: readonly DataTableColumn<AdminAudioTrackRow>[] = [
+    { id: 'trackKey', header: t('ebooks.admin.audio.colTrackKey'), cell: (track) => <span data-free-name="">{track.trackKey}</span> },
+    { id: 'label', header: t('ebooks.admin.audio.colLabel'), cell: (track) => track.label || '—' },
+    {
+      id: 'chapter',
+      header: t('ebooks.admin.audio.colChapter'),
+      cell: (track) => {
+        const linked = track.chapterId === null ? null : (chapterById.get(track.chapterId) ?? null)
+        return linked !== null ? t('ebooks.detail.chapterNumber', { number: linked.chapterNumber }) : t('ebooks.admin.audio.noChapter')
+      },
+    },
+    {
+      id: 'status',
+      header: t('ebooks.admin.audio.colStatus'),
+      cell: (track) => <Badge variant={track.status === 'published' ? 'accent' : 'secondary'}>{t(`ebooks.admin.audio.status.${track.status}`)}</Badge>,
+    },
+    { id: 'duration', header: t('ebooks.admin.audio.colDuration'), cell: (track) => formatDuration(track.durationMs) },
+    { id: 'actions', header: t('ebooks.admin.col.actions'), align: 'end', cell: (track) => renderTrackActions(track, true) },
+  ]
+
   return (
-    <div className={adminPageVariants()}>
+    <AdminPageShell>
       <AppLink
         to="/admin/ebooks/$ebookId"
         params={{ ebookId }}
@@ -117,11 +166,11 @@ export function AdminEbookAudioView({
         </Button>
       </header>
 
-      <section aria-labelledby="admin-audio-batch" className="flex flex-col gap-3 rounded-2xl border border-border bg-surface-raised p-4 md:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <SectionSurface as="section" aria-labelledby="admin-audio-batch" className="flex flex-col gap-3 p-4 md:p-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <h2 id="admin-audio-batch" className="type-heading text-foreground">
-              {t('ebooks.admin.audio.batchUpload')}
+              {t('ebooks.admin.audio.batchHeading')}
             </h2>
             <p className="text-pretty type-meta text-muted-foreground">{t('ebooks.admin.audio.batchHint')}</p>
           </div>
@@ -131,142 +180,65 @@ export function AdminEbookAudioView({
             busy={busy && busyTrackKey === null}
             disabled={busy || tracks.length === 0}
             name="hidden"
-            label={t('ebooks.admin.audio.batchUpload')}
             aria-label={t('ebooks.admin.audio.batchUpload')}
             icon={<UploadIcon data-icon="inline-start" aria-hidden="true" />}
             onFiles={onBatchFiles}
           />
         </div>
-      </section>
+      </SectionSurface>
 
       {tracks.length === 0 ? (
-        <Empty>
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <HeadphonesIcon aria-hidden="true" />
-            </EmptyMedia>
-            <EmptyTitle>{t('ebooks.admin.audio.emptyTitle')}</EmptyTitle>
-            <EmptyDescription>{t('ebooks.admin.audio.emptyBody')}</EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent>
-            <Button type="button" variant="outline" onClick={() => setSlotDialogOpen(true)}>
-              <PlusIcon data-icon="inline-start" aria-hidden="true" />
-              {t('ebooks.admin.audio.addSlot')}
-            </Button>
-          </EmptyContent>
-        </Empty>
+        <SectionSurface surface="outlined" className="py-10">
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <HeadphonesIcon aria-hidden="true" />
+              </EmptyMedia>
+              <EmptyTitle>{t('ebooks.admin.audio.emptyTitle')}</EmptyTitle>
+              <EmptyDescription>{t('ebooks.admin.audio.emptyBody')}</EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <Button type="button" variant="outline" onClick={() => setSlotDialogOpen(true)}>
+                <PlusIcon data-icon="inline-start" aria-hidden="true" />
+                {t('ebooks.admin.audio.addSlot')}
+              </Button>
+            </EmptyContent>
+          </Empty>
+        </SectionSurface>
       ) : (
-        <>
-          <ul className="flex flex-col gap-3 md:hidden">
-            {tracks.map((track) => {
-              const linked = track.chapterId === null ? null : (chapterById.get(track.chapterId) ?? null)
-              const rowBusy = busy && busyTrackKey === track.trackKey
-              return (
-                <li key={track.id} className="flex flex-col gap-3 rounded-2xl border border-border bg-surface-raised p-4">
-                  <div className="flex flex-col gap-1">
-                    <span data-free-name="" className="type-item text-foreground">{track.trackKey}</span>
-                    {track.label !== '' ? <span className="type-meta text-muted-foreground">{track.label}</span> : null}
-                    <div className="flex flex-wrap items-center gap-2 pt-1">
-                      <Badge variant={track.status === 'published' ? 'accent' : 'secondary'}>
-                        {t(`ebooks.admin.audio.status.${track.status}`)}
-                      </Badge>
-                      <span className="type-meta text-muted-foreground">{formatDuration(track.durationMs)}</span>
-                      {linked !== null ? (
-                        <span className="type-meta text-muted-foreground">
-                          {t('ebooks.detail.chapterNumber', { number: linked.chapterNumber })}
-                        </span>
-                      ) : null}
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <FileField
-                      accept={AUDIO_ACCEPT}
-                      busy={rowBusy}
-                      disabled={busy}
-                      size="sm"
-                      name="hidden"
-                      label={t(track.status === 'published' ? 'ebooks.admin.audio.replaceFile' : 'ebooks.admin.audio.attachFile')}
-                      aria-label={`${t('ebooks.admin.audio.attachFile')} ${track.trackKey}`}
-                      icon={<UploadIcon data-icon="inline-start" aria-hidden="true" />}
-                      onFiles={(files) => {
-                        const file = files[0]
-                        if (file !== undefined) onAttachFile(track.trackKey, file)
-                      }}
-                    />
-                    {track.status === 'published' ? (
-                      <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => setPendingDetach(track)}>
-                        <Trash2Icon data-icon="inline-start" aria-hidden="true" />
-                        {t('ebooks.admin.audio.detach')}
-                      </Button>
+        <DataTable
+          label={t('ebooks.admin.audio.title')}
+          columns={trackColumns}
+          rows={tracks}
+          rowKey={(track) => track.id}
+          status="ready"
+          emptyLabel={t('ebooks.admin.audio.emptyTitle')}
+          errorLabel={t('ebooks.admin.loadError')}
+          onRetry={onRetry}
+          phoneRow={(track) => {
+            const linked = track.chapterId === null ? null : (chapterById.get(track.chapterId) ?? null)
+            return (
+              <div className="flex min-w-0 flex-col gap-3 p-4">
+                <div className="flex min-w-0 flex-col gap-1">
+                  <span data-free-name="" className="truncate type-item text-foreground">{track.trackKey}</span>
+                  {track.label !== '' ? <span className="type-meta text-muted-foreground">{track.label}</span> : null}
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <Badge variant={track.status === 'published' ? 'accent' : 'secondary'}>
+                      {t(`ebooks.admin.audio.status.${track.status}`)}
+                    </Badge>
+                    <span className="type-meta text-muted-foreground">{formatDuration(track.durationMs)}</span>
+                    {linked !== null ? (
+                      <span className="type-meta text-muted-foreground">
+                        {t('ebooks.detail.chapterNumber', { number: linked.chapterNumber })}
+                      </span>
                     ) : null}
                   </div>
-                </li>
-              )
-            })}
-          </ul>
-
-          <div className="hidden overflow-x-auto scrollbar-none rounded-2xl border border-border bg-surface-raised md:block">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t('ebooks.admin.audio.colTrackKey')}</TableHead>
-                  <TableHead>{t('ebooks.admin.audio.colLabel')}</TableHead>
-                  <TableHead>{t('ebooks.admin.audio.colChapter')}</TableHead>
-                  <TableHead>{t('ebooks.admin.audio.colStatus')}</TableHead>
-                  <TableHead>{t('ebooks.admin.audio.colDuration')}</TableHead>
-                  <TableHead className="text-right">{t('ebooks.admin.col.actions')}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {tracks.map((track) => {
-                  const linked = track.chapterId === null ? null : (chapterById.get(track.chapterId) ?? null)
-                  const rowBusy = busy && busyTrackKey === track.trackKey
-                  return (
-                    <TableRow key={track.id}>
-                      <TableCell data-free-name="">{track.trackKey}</TableCell>
-                      <TableCell>{track.label || '—'}</TableCell>
-                      <TableCell>
-                        {linked !== null
-                          ? t('ebooks.detail.chapterNumber', { number: linked.chapterNumber })
-                          : t('ebooks.admin.audio.noChapter')}
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={track.status === 'published' ? 'accent' : 'secondary'}>
-                          {t(`ebooks.admin.audio.status.${track.status}`)}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>{formatDuration(track.durationMs)}</TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex flex-wrap items-center justify-end gap-2">
-                          <FileField
-                            accept={AUDIO_ACCEPT}
-                            busy={rowBusy}
-                            disabled={busy}
-                            size="sm"
-                            name="hidden"
-                            label={t(track.status === 'published' ? 'ebooks.admin.audio.replaceFile' : 'ebooks.admin.audio.attachFile')}
-                            aria-label={`${t('ebooks.admin.audio.attachFile')} ${track.trackKey}`}
-                            icon={<UploadIcon data-icon="inline-start" aria-hidden="true" />}
-                            onFiles={(files) => {
-                              const file = files[0]
-                              if (file !== undefined) onAttachFile(track.trackKey, file)
-                            }}
-                          />
-                          {track.status === 'published' ? (
-                            <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => setPendingDetach(track)}>
-                              <Trash2Icon data-icon="inline-start" aria-hidden="true" />
-                              {t('ebooks.admin.audio.detach')}
-                            </Button>
-                          ) : null}
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  )
-                })}
-              </TableBody>
-            </Table>
-          </div>
-        </>
+                </div>
+                {renderTrackActions(track)}
+              </div>
+            )
+          }}
+        />
       )}
 
       <AdminAudioSlotDialog
@@ -291,6 +263,6 @@ export function AdminEbookAudioView({
           if (target !== null) void onDetachTrack(target.trackKey)
         }}
       />
-    </div>
+    </AdminPageShell>
   )
 }

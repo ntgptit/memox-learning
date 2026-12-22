@@ -21,12 +21,11 @@ import type { MessageId } from '@/l10n/messages'
 import { useT } from '@/shared/hooks/use-t'
 import { MASTERY_LEVEL_STEPS, masteryLevel } from '@/shared/lib/mastery-level'
 import { cn } from '@/shared/lib/utils'
-import { ActionGroup, AppLink } from '@/shared/ui'
+import { ActionGroup, AppLink, SectionSurface, sectionSurfaceClassName } from '@/shared/ui'
 
 import type { DeckCardRowModel, DeckCardStatus } from '../screens/deck-card-rows'
 
 import { CardSelectionBar, type CardListSelection } from './card-selection-bar'
-import { DECK_BENTO_CARD, DECK_BENTO_LIST } from './deck-blocks'
 
 export type { CardListSelection } from './card-selection-bar'
 
@@ -168,7 +167,7 @@ export function DeckCardList(props: DeckCardListProps) {
   const [searching, setSearching] = useState(query !== '')
   const searchId = useId()
   return (
-    <div className="relative mx-auto flex w-full max-w-312 flex-col gap-8 px-4 pt-8 md:gap-10 md:px-6 md:pt-10">
+    <div className="@container relative mx-auto flex w-full max-w-312 min-w-0 flex-col gap-8 px-4 pt-8 md:gap-10 md:px-6 md:pt-10">
       <section data-part="sec" aria-labelledby="deck-cards-title" className="flex flex-col gap-4">
         <div data-part="sec/sh" className="flex flex-wrap items-center gap-2">
           <h2 data-part="sec/sh/h2" id="deck-cards-title" className="shrink-0 type-heading text-foreground">
@@ -218,7 +217,7 @@ export function DeckCardList(props: DeckCardListProps) {
           </DropdownMenu>
         </div>
         {searching ? (
-          <div className="rounded-3xl border border-border bg-surface-raised p-3 shadow-card-rest md:p-4">
+          <SectionSurface density="compact" radius="lg">
             <InputGroup>
               <InputGroupAddon>
                 <SearchIcon aria-hidden="true" />
@@ -237,10 +236,10 @@ export function DeckCardList(props: DeckCardListProps) {
                 </InputGroupButton>
               </InputGroupAddon>
             </InputGroup>
-          </div>
+          </SectionSurface>
         ) : null}
         {cards.length === 0 ? (
-          <div className={DECK_BENTO_CARD}>
+          <SectionSurface className="p-5 md:p-6">
             <Empty>
               <EmptyHeader>
                 <EmptyMedia variant="icon">
@@ -249,9 +248,18 @@ export function DeckCardList(props: DeckCardListProps) {
                 <EmptyTitle>{t('deck.page.noMatch')}</EmptyTitle>
               </EmptyHeader>
             </Empty>
-          </div>
+          </SectionSurface>
         ) : (
-          <ul data-part="sec/rows" aria-label={t('card.list.label')} className={cn(DECK_BENTO_LIST, 'flex flex-col divide-y divide-border')}>
+          <ul
+            data-slot="section-surface"
+            data-surface="raised"
+            data-part="sec/rows"
+            aria-label={t('card.list.label')}
+            className={sectionSurfaceClassName({
+              density: 'flush',
+              className: 'flex flex-col divide-y divide-border overflow-hidden rounded-4xl',
+            })}
+          >
             {cards.map((card, index) => (
               <DeckCardRow
                 key={card.id}

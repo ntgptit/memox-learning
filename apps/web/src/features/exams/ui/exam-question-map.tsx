@@ -4,13 +4,13 @@ import { buttonVariants } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
-import { AppLink } from '@/shared/ui'
+import { AppLink, SectionSurface } from '@/shared/ui'
 
 import type { ResultQuestion } from '../domain/exam-model'
 import { countOutcomes, filterByOutcome, OUTCOME_FILTERS, outcomeOf, type OutcomeFilter } from '../domain/result-summary'
 import type { ExamLink } from '../hooks/use-exam-routes'
 
-import { EXAM_BENTO_CARD, ExamGroupHeading } from './exam-blocks'
+import { ExamGroupHeading } from './exam-blocks'
 import { SKILL_LABEL } from './use-exam-text'
 
 const FILTER_LABEL = { all: 'exam.chip.all', wrong: 'exam.chip.wrong', unanswered: 'exam.chip.unanswered', correct: 'exam.chip.correct' } as const
@@ -35,7 +35,7 @@ export function QuestionMap({ questions, review }: QuestionMapProps) {
   const skills = [...new Set(questions.map((question) => question.skill))]
   const parts = skills.map((skill) => ({ skill, items: shown.filter((question) => question.skill === skill) })).filter((part) => part.items.length > 0)
   return (
-    <section aria-labelledby="exam-result-questions" data-part="map" className={cn(EXAM_BENTO_CARD, 'flex h-full flex-col')}>
+    <SectionSurface as="section" slot="result-map-card" aria-labelledby="exam-result-questions" data-part="map" className="@container flex h-full flex-col p-5 md:p-6">
       <ExamGroupHeading id="exam-result-questions" title={t('exam.result.questions')} />
       <div className="flex flex-col gap-5">
         <div data-filter-bar="">
@@ -74,6 +74,6 @@ export function QuestionMap({ questions, review }: QuestionMapProps) {
           ))
         )}
       </div>
-    </section>
+    </SectionSurface>
   )
 }

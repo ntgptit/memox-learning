@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
+import { BentoGrid, BentoGridItem, StagePageShell } from '@/shared/ui'
 
 import { HomeCurated, HomeExams } from './home-explore-blocks'
 import { HomeClasses, HomeDeckTools, HomeStudying } from './home-learning-blocks'
@@ -14,11 +15,8 @@ import { HomeReading } from './home-reading'
 import { HomeTopRow } from './home-top-row'
 import type { HomeViewData, HomeViewProps } from './home-view-types'
 
-const COLUMN = 'mx-auto w-full max-w-312 md:px-6'
-const WRAP = cn(COLUMN, 'px-4')
-const STAGE = 'dark scheme-stage overflow-x-clip bg-stage rounded-b-4xl text-foreground shadow-paper-lift md:rounded-4xl'
-const BAND = 'flex flex-col gap-3 px-4 pt-5 pb-10 large-type:max-xl:pt-3 md:gap-3 md:px-10 md:pt-6 md:pb-20'
-const TRAY = 'relative mx-4 -mt-6 md:mx-10 md:-mt-14'
+const WRAP = 'mx-auto w-full max-w-312 px-4 md:px-6'
+const BAND = 'flex flex-col gap-2.5 px-4 pt-3 pb-8 large-type:max-xl:pt-2 md:gap-2.5 md:px-10 md:pt-4 md:pb-10'
 const HEAD_TOOLS = 'order-last basis-full md:order-none md:w-auto md:basis-auto'
 
 export function HomeView({ data }: HomeViewProps) {
@@ -42,31 +40,34 @@ export function HomeView({ data }: HomeViewProps) {
   const pairs = ticketed ? 'sec-3' : 'sec-2'
   const blocks = contentBlocks(data)
   return (
-    <div data-launch-state={data.status} className="relative isolate flex flex-col bg-surface-tint">
-      <HomeMist />
-      <HomeStage part="band" tray={data.progress === null ? null : <HomeProgressTray progress={data.progress} />}>
+    <StagePageShell
+      launchState={data.status}
+      bandPart="band"
+      trayOffset="compact"
+      tray={data.progress === null ? null : <HomeProgressTray progress={data.progress} />}
+      band={
         <div className={BAND}>
           <HomeTopRow greeting={data.greeting} today={data.today} />
           <HomeNextBlock slides={data.slides} />
         </div>
-      </HomeStage>
-      <div className={cn(WRAP, 'relative flex flex-col gap-14 pt-10 pb-16 md:gap-16 md:pt-14')}>
-        <HomeStudying part="sec" decks={data.studying} tools={<HomeDeckTools part="sec/sh/cl" withCreate={data.studying.length > 0} className={HEAD_TOOLS} />} />
-        {ticketed ? <HomeClasses part="sec-2" classes={data.classes ?? []} /> : null}
-        {blocks.length === 0 ? null : (
-          <div data-part={pairs} className="grid gap-14 md:gap-16 lg:grid-cols-2 lg:gap-x-16">
-            {blocks.map((block, index) => {
-              const lone = index === blocks.length - 1 && blocks.length % 2 === 1
-              return (
-                <div key={block.key} data-block={block.key} className={cn('flex min-w-0 flex-col', lone && 'lg:col-span-2')}>
-                  {block.draw(`${pairs}/${index === 0 ? 'blk' : `blk-${index + 1}`}`, lone)}
-                </div>
-              )
-            })}
-          </div>
-        )}
-      </div>
-    </div>
+      }
+      bodyClassName="gap-8 pt-6 md:gap-10 md:pt-8"
+    >
+      <HomeStudying part="sec" decks={data.studying} tools={<HomeDeckTools part="sec/sh/cl" withCreate={data.studying.length > 0} className={HEAD_TOOLS} />} />
+      {ticketed ? <HomeClasses part="sec-2" classes={data.classes ?? []} /> : null}
+      {blocks.length === 0 ? null : (
+        <BentoGrid columns="auto" part={pairs}>
+          {blocks.map((block, index) => {
+            const lone = index === blocks.length - 1 && blocks.length % 2 === 1
+            return (
+              <BentoGridItem key={block.key} data-block={block.key} spanFull={lone}>
+                {block.draw(`${pairs}/${index === 0 ? 'blk' : `blk-${index + 1}`}`, lone)}
+              </BentoGridItem>
+            )
+          })}
+        </BentoGrid>
+      )}
+    </StagePageShell>
   )
 }
 
@@ -96,41 +97,34 @@ function contentBlocks(data: HomeViewData): ContentBlock[] {
   return blocks
 }
 
-function HomeMist() {
-  return <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-24 h-200 bg-linear-to-b from-muted/60 via-surface-tint/60 to-transparent" />
-}
-
-function HomeStage({ part, tray = null, children }: { part?: string; tray?: ReactNode; children: ReactNode }) {
-  return (
-    <div className={cn(COLUMN, 'relative md:pt-4')}>
-      <div data-part={part} className={STAGE}>
-        {children}
-      </div>
-      {tray === null ? null : <div className={TRAY}>{tray}</div>}
-    </div>
-  )
-}
-
 function HomeSkeleton() {
   const t = useT()
   return (
-    <div data-launch-state="loading" className="relative isolate flex flex-col bg-surface-tint" aria-busy="true">
+    <StagePageShell
+      launchState="loading"
+      ariaBusy
+      bandPart={undefined}
+      trayOffset="compact"
+      tray={
+        <div className="overflow-hidden rounded-3xl md:rounded-4xl">
+          <Skeleton className="h-20 md:h-24" />
+        </div>
+      }
+      band={
+        <div className={cn(BAND, 'gap-5')}>
+          <Skeleton className="h-10 w-60" />
+          <Skeleton className="h-9 w-3/4 md:h-12" />
+          <Skeleton className="h-5 w-2/3" />
+          <Skeleton className="h-12 w-40" />
+        </div>
+      }
+      bodyClassName="gap-6 pt-6 md:pt-8"
+    >
       <p role="status" className="sr-only">
         {t('common.loading')}
       </p>
-      <HomeMist />
-      <HomeStage tray={<div className="overflow-hidden rounded-3xl md:rounded-4xl"><Skeleton className="h-22 md:h-28" /></div>}>
-        <div className={cn(BAND, 'gap-6')}>
-          <Skeleton className="h-11 w-60" />
-          <Skeleton className="h-10 w-3/4 md:h-14" />
-          <Skeleton className="h-6 w-2/3" />
-          <Skeleton className="h-12 w-40" />
-        </div>
-      </HomeStage>
-      <div className={cn(WRAP, 'relative flex flex-col gap-6 pt-10 md:pt-14')}>
-        <Skeleton className="h-28" />
-        <Skeleton className="h-48" />
-      </div>
-    </div>
+      <Skeleton className="h-28" />
+      <Skeleton className="h-48" />
+    </StagePageShell>
   )
 }

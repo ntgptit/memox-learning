@@ -8,11 +8,12 @@ import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { useT } from '@/shared/hooks/use-t'
+import { glueLastWord } from '@/shared/lib/glue-last-word'
 import { leadingSyllable } from '@/shared/lib/leading-syllable'
 import { cn } from '@/shared/lib/utils'
-import { ActionGroup, ClassTicket } from '@/shared/ui'
+import { ActionGroup, ClassTicket, SectionSurface, StagePageShell } from '@/shared/ui'
 
-import { CLASS_STAGE_PILL, ClassStage } from './class-stage'
+import { CLASS_STAGE_PILL } from './class-stage'
 
 export interface JoinByLinkViewProps {
   token?: string
@@ -61,90 +62,97 @@ export function JoinByLinkView(props: JoinByLinkViewProps) {
     onJoin()
   }
   return (
-    <div className="flex flex-1 flex-col bg-surface-tint pb-12 md:pb-16">
-      <ClassStage part="band" labelledBy="join-link-title" bandClassName="px-4 pt-4 pb-12 md:px-10 md:pt-8 md:pb-16">
-        <div className="mx-auto flex max-w-3xl flex-col gap-2 text-left">
-          <span className={cn(CLASS_STAGE_PILL, 'w-fit')}>{t('class.myClasses.title')}</span>
-          <h1 id="join-link-title" data-part="h1" className="text-balance type-display text-foreground">
-            {t('class.link.heading')}
-          </h1>
-          <p data-part="lead" className="type-lead text-muted-foreground">
-            {t('class.link.lead')}
-          </p>
+    <StagePageShell
+      tone="class"
+      launchState={status === 'offline' ? 'error' : status}
+      bandClassName="px-4 pt-4 pb-10 md:px-10 md:pt-8 md:pb-14"
+      band={
+        <section aria-labelledby="join-link-title">
+          <div className="mx-auto flex max-w-3xl flex-col gap-2 text-left">
+            <span className={cn(CLASS_STAGE_PILL, 'w-fit')}>{t('class.myClasses.title')}</span>
+            <h1 id="join-link-title" data-part="h1" aria-label={t('class.link.heading')} className="text-balance type-display text-foreground large-type:max-md:type-heading">
+              {glueLastWord(t('class.link.heading'))}
+            </h1>
+            <p data-part="lead" className="text-pretty type-lead text-muted-foreground">
+              {glueLastWord(t('class.link.lead'))}
+            </p>
+          </div>
+        </section>
+      }
+      tray={
+        <div data-part="tk" aria-hidden="true" className="mx-auto w-full max-w-120">
+          <ClassTicket
+            ground="muted"
+            code={ticketStubOf(token)}
+            name={t('class.link.bar')}
+            meta={t('class.link.ticketMeta')}
+            task={
+              <span className="flex items-center gap-2 text-object-muted-foreground type-meta">
+                <ShieldIcon aria-hidden="true" className="size-4 shrink-0 text-pillar-class-foreground" />
+                <span>{t('class.link.ticketTask')}</span>
+              </span>
+            }
+          />
         </div>
-      </ClassStage>
-      <div data-part="tk" aria-hidden="true" className="relative mx-auto -mt-8 w-full max-w-120 px-4 md:-mt-12">
-        <ClassTicket
-          ground="muted"
-          code={ticketStubOf(token)}
-          name={t('class.link.bar')}
-          meta={t('class.link.ticketMeta')}
-          task={
-            <span className="flex items-center gap-2 text-object-muted-foreground type-meta">
-              <ShieldIcon aria-hidden="true" className="size-4 shrink-0 text-pillar-class-foreground" />
-              <span>{t('class.link.ticketTask')}</span>
-            </span>
-          }
-        />
-      </div>
-      <div className="mx-auto flex w-full max-w-140 flex-col gap-6 px-4 pt-6">
-        <div className="flex flex-col gap-5 rounded-4xl border border-border bg-surface-raised p-6 shadow-popover-elevated md:p-8">
-          {status === 'loading' ? (
-            <div aria-busy="true" className="flex flex-col gap-3">
-              <p role="status" aria-label={t('common.loading')} className="sr-only type-meta">
-                {t('common.loading')}
-              </p>
-              <Skeleton className="h-13" />
-              <Skeleton className="h-12 w-40" />
+      }
+      bodyClassName="max-w-180 items-center pt-6"
+    >
+      <SectionSurface surface="tray" className="flex w-full max-w-140 flex-col gap-5 rounded-4xl p-5 sm:p-6 md:p-8">
+        {status === 'loading' ? (
+          <div aria-busy="true" className="flex flex-col gap-3">
+            <p role="status" aria-label={t('common.loading')} className="sr-only type-meta">
+              {t('common.loading')}
+            </p>
+            <Skeleton className="h-13" />
+            <Skeleton className="h-12 w-40" />
+          </div>
+        ) : status === 'error' || status === 'offline' ? (
+          <Alert variant={status === 'offline' ? 'default' : 'destructive'}>
+            {status === 'offline' ? <WifiOffIcon aria-hidden="true" /> : null}
+            <AlertTitle>{t(status === 'offline' ? 'class.myClasses.offlineTitle' : 'class.teach.errorTitle')}</AlertTitle>
+            <AlertDescription>{t(status === 'offline' ? 'class.myClasses.offlineBody' : 'class.teach.errorBody')}</AlertDescription>
+            <AlertAction>
+              <Button variant="outline" size="sm" onClick={onRetry}>
+                <RotateCcwIcon data-icon="inline-start" aria-hidden="true" />
+                {t('common.retry')}
+              </Button>
+            </AlertAction>
+          </Alert>
+        ) : (
+          <form noValidate onSubmit={submit} className="flex flex-col gap-5">
+            {savedName !== null ? <p className="type-body text-foreground">{t('class.link.hasName', { name: savedName })}</p> : null}
+            {previewName !== '' ? <DisplayNamePreview displayName={previewName} /> : null}
+            {savedName === null ? (
+              <FieldGroup>
+                <Field data-invalid={nameError === null ? undefined : true} data-disabled={pending || undefined}>
+                  <FieldLabel htmlFor={nameId}>{t('class.join.name')}</FieldLabel>
+                  <Input id={nameId} value={name} onChange={(event) => onNameChange(event.target.value)} autoComplete="nickname" required disabled={pending} aria-invalid={nameError === null ? undefined : true} />
+                  {nameError === null ? <FieldDescription>{t('class.link.nameHint')}</FieldDescription> : <FieldError>{nameError}</FieldError>}
+                </Field>
+              </FieldGroup>
+            ) : null}
+            {formError === null ? null : (
+              <Alert variant="destructive">
+                <AlertDescription>{formError}</AlertDescription>
+              </Alert>
+            )}
+            <div className="flex items-start gap-2.5 rounded-2xl bg-pillar-class/35 px-4 py-3 type-meta text-foreground">
+              <ShieldIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-pillar-class-foreground" />
+              <span>{glueLastWord(t('class.myClasses.privacy'))}</span>
             </div>
-          ) : status === 'error' || status === 'offline' ? (
-            <Alert variant={status === 'offline' ? 'default' : 'destructive'}>
-              {status === 'offline' ? <WifiOffIcon aria-hidden="true" /> : null}
-              <AlertTitle>{t(status === 'offline' ? 'class.myClasses.offlineTitle' : 'class.teach.errorTitle')}</AlertTitle>
-              <AlertDescription>{t(status === 'offline' ? 'class.myClasses.offlineBody' : 'class.teach.errorBody')}</AlertDescription>
-              <AlertAction>
-                <Button variant="outline" size="sm" onClick={onRetry}>
-                  <RotateCcwIcon data-icon="inline-start" aria-hidden="true" />
-                  {t('common.retry')}
-                </Button>
-              </AlertAction>
-            </Alert>
-          ) : (
-            <form noValidate onSubmit={submit} className="flex flex-col gap-5">
-              {savedName !== null ? <p className="type-body text-foreground">{t('class.link.hasName', { name: savedName })}</p> : null}
-              {previewName !== '' ? <DisplayNamePreview displayName={previewName} /> : null}
-              {savedName === null ? (
-                <FieldGroup>
-                  <Field data-invalid={nameError === null ? undefined : true} data-disabled={pending || undefined}>
-                    <FieldLabel htmlFor={nameId}>{t('class.join.name')}</FieldLabel>
-                    <Input id={nameId} value={name} onChange={(event) => onNameChange(event.target.value)} autoComplete="nickname" required disabled={pending} aria-invalid={nameError === null ? undefined : true} />
-                    {nameError === null ? <FieldDescription>{t('class.link.nameHint')}</FieldDescription> : <FieldError>{nameError}</FieldError>}
-                  </Field>
-                </FieldGroup>
-              ) : null}
-              {formError === null ? null : (
-                <Alert variant="destructive">
-                  <AlertDescription>{formError}</AlertDescription>
-                </Alert>
-              )}
-              <div className="flex items-start gap-2.5 rounded-2xl bg-pillar-class/35 px-4 py-3 type-meta text-foreground">
-                <ShieldIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-pillar-class-foreground" />
-                <span>{t('class.myClasses.privacy')}</span>
-              </div>
-              <ActionGroup className="gap-4">
-                <Button data-part="btn" type="submit" size="lg" disabled={pending}>
-                  {pending ? <Spinner data-icon="inline-start" /> : null}
-                  {t('class.link.join')}
-                  <ChevronRightIcon data-icon="inline-end" aria-hidden="true" />
-                </Button>
-                <Button type="button" variant="link" size="lg" onClick={onLater}>
-                  {t('class.link.later')}
-                </Button>
-              </ActionGroup>
-            </form>
-          )}
-        </div>
-      </div>
-    </div>
+            <ActionGroup className="w-full min-w-0 gap-3">
+              <Button data-part="btn" type="submit" size="lg" className="grow sm:grow-0" disabled={pending}>
+                {pending ? <Spinner data-icon="inline-start" /> : null}
+                {t('class.link.join')}
+                <ChevronRightIcon data-icon="inline-end" aria-hidden="true" />
+              </Button>
+              <Button type="button" variant="outline" size="lg" className="grow sm:grow-0" onClick={onLater}>
+                {t('class.link.later')}
+              </Button>
+            </ActionGroup>
+          </form>
+        )}
+      </SectionSurface>
+    </StagePageShell>
   )
 }

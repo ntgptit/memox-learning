@@ -1,0 +1,57 @@
+id: UI-POLISH-TRACK-B-ADMIN
+title: Chuẩn hóa UI Tầng 3–4 cho nhóm Vận hành CRUD, Danh mục, Nhật ký & Hộp thoại Quản trị (SITE-ADMIN)
+mode: refactor
+batch_size: 10
+instructions: |
+  Thực hiện chuẩn hóa trình bày UI theo hợp đồng Tầng 2–3–4 cho các màn hình quản trị CRUD, bảng dữ liệu, cấu hình và hộp thoại của `SITE-ADMIN` (chỉ sửa tầng UI trình bày, giữ nguyên 100% logic nghiệp vụ và mốc `data-part`, `data-free-name`):
+  1. Lắp các màn route vào `AdminPageShell` + `AdminPageHeader` với bề rộng chuẩn (`form` 720px, `standard` 1248px, `wide` 1440px), dùng `SectionSurface` (`raised`, `outlined`, `plain`), `SectionHeading`, `BentoGrid` (`SC50` không lồng `raised` trong `raised`), xóa margin ngoài ở gốc Feature Component. Chuyển bảng danh sách thực thể CRUD sang `DataTable` / `ROW_LIST` đồng bộ.
+  2. Với `dialog` / `sheet` quản trị: chuẩn hóa vai trò chữ `type-*`, sàn chạm `pointer-coarse` 44px, nhóm nút qua `ActionGroup` (`SC48`), cuộn độc lập trong `DialogBody` / `SheetBody` và giữ `ConfirmDialog` cho hành động xóa/vô hiệu hóa/thu hồi.
+  3. Rà đủ 4 trạng thái (`Loading/Skeleton`, `Empty` dùng icon gọn không dùng minh họa đất sét trên màn Vận hành theo `DESIGN.md`, `Error/Offline` có nút thử lại, `Data Overflow & Mobile 360px` không vỡ chữ ở cả `md` và `xl`, `tap<44 = 0`, `hit-overlap = 0`).
+  4. Kiểm chứng 2 vòng bắt buộc trước khi ghi `DONE`:
+     - Gắn `assertScreenContracts(container)` (`apps/web/tests/ui-contracts.ts`) vào unit test `*.test.tsx` của màn vừa sửa và chạy `node scripts/quick-check.mjs --tier 2` (0 lỗi, không comment `SC49`).
+     - Chạy `pnpm verify:affected --final` trên tập file của lô.
+scope:
+  site: SITE-ADMIN
+  exclude:
+    - SCR-A-EXAM
+    - SCR-A-EXAM-VOCABULARY
+    - SCR-A-EXAM-REVIEW
+    - SCR-A-EXAM-REPORT
+    - SCR-A-TRIALS
+    - SCR-A-TRIAL-ATTEMPT
+    - SCR-A-TRIAL-RESULT
+    - SCR-A-TRIAL-REVIEW
+    - SCR-A-IMAGE-MATCH
+    - SCR-A-GROUP-TEMPLATES
+    - SCR-A-GROUP-TEMPLATES-STRUCTURE
+    - SCR-A-EXAM-INFO
+    - SCR-A-QUESTION-GROUP
+    - SCR-A-QUESTION
+    - SCR-A-ANSWER-KEY
+    - SCR-A-CONTENT-MEDIA
+    - SCR-A-MEDIA-UPLOAD
+    - SCR-A-CURATED-DECK
+    - SCR-A-CURATED-CARD-FORM
+    - SCR-A-CURATED-IMPORT
+    - SCR-A-SUPPORT-INBOX
+    - SCR-A-SUPPORT-CONVERSATION
+    - SCR-A-SUPPORT-HIDE-MESSAGE
+    - SCR-A-SUPPORT-BLOCK-USER
+    - SCR-A-STORY
+    - SCR-A-STORY-REMOVE-LANGUAGE
+    - SCR-A-STORY-CHAPTER-TITLE
+    - SCR-A-STORY-CHAPTER
+    - SCR-A-STORY-CHAPTER-REMOVE-BLOCK
+    - SCR-A-STORY-CHAPTER-RETYPE-BLOCK
+    - SCR-A-STORY-CHAPTER-REMOVE-TERM
+    - SCR-A-STORY-TERM
+    - SCR-A-STORY-CHAPTER-IMPORT
+    - SCR-A-STORY-CHAPTER-SPLIT-CONFIRM
+    - SCR-A-STORY-CHAPTER-UNSAVED
+    - SCR-A-EBOOK-DETAIL
+    - SCR-A-EBOOK-CHAPTER
+    - SCR-A-EBOOK-AUDIO
+targets:
+  SCR-A-USERS:
+    status: DONE
+    notes: "Golden 4 Pilot (Giai đoạn 3–4): lắp AdminPageShell (wide, compact) + AdminPageHeader cho UsersView, chống split-word e-mail ở chữ xl 360px; gắn assertScreenContracts trong users-screen.test.tsx; verify:site /admin/users PASS."

@@ -2,6 +2,7 @@ import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import { sprintStepKey, summarizeMicroSprint, type MicroSprintStep, type SprintAnswer } from '../domain/micro-sprint'
 
 import { ExamSprintView } from './exam-sprint-view'
@@ -53,7 +54,7 @@ describe('ExamSprintView (SCR-C-EXAM-SPRINT, WBS-EXM-P2-06)', () => {
     }
     const onReload = vi.fn()
 
-    await renderWithRouter(
+    const { container } = await renderWithRouter(
       <ExamSprintView
         status="ready"
         online
@@ -67,7 +68,7 @@ describe('ExamSprintView (SCR-C-EXAM-SPRINT, WBS-EXM-P2-06)', () => {
         summary={summarizeMicroSprint([step], checkedAnswers)}
         mistakeBoxes={{ m1: 2 }}
         mediaUrls={{}}
-        audio={null}
+        audio={{ mediaId: 'a1', src: 'https://media.example/sprint.mp3', startSeconds: 0, rate: 1 }}
         onGoTo={vi.fn()}
         onSelect={vi.fn()}
         onCheck={vi.fn()}
@@ -78,17 +79,19 @@ describe('ExamSprintView (SCR-C-EXAM-SPRINT, WBS-EXM-P2-06)', () => {
     expect(await screen.findByText('Câu từ Sổ lỗi · Lên Hộp 2!')).toBeInTheDocument()
     expect(screen.getByText('Đáp án A là thư viện.')).toBeInTheDocument()
     expect(screen.queryByText('Hoàn thành lượt luyện nhanh!')).toBeNull()
+    assertScreenContracts(container)
 
     fireEvent.click(screen.getByRole('button', { name: 'Xem tổng kết' }))
     expect(await screen.findByText('Hoàn thành lượt luyện nhanh!')).toBeInTheDocument()
     expect(screen.getByText('Bạn làm đúng 1/1 câu (100%).')).toBeInTheDocument()
+    assertScreenContracts(container)
 
     fireEvent.click(screen.getByRole('button', { name: 'Luyện thêm một lượt' }))
     expect(onReload).toHaveBeenCalled()
   })
 
   it('shows encouraging empty state when no downloaded questions are available', async () => {
-    await renderWithRouter(
+    const emptyView = await renderWithRouter(
       <ExamSprintView
         status="empty"
         online
@@ -110,5 +113,52 @@ describe('ExamSprintView (SCR-C-EXAM-SPRINT, WBS-EXM-P2-06)', () => {
     )
 
     expect(await screen.findByText('Chưa có câu hỏi ngoại tuyến để luyện nhanh')).toBeInTheDocument()
+    assertScreenContracts(emptyView.container)
+    emptyView.unmount()
+
+    const loadingView = await renderWithRouter(
+      <ExamSprintView
+        status="loading"
+        online
+        onRetry={vi.fn()}
+        skill={null}
+        onSkillChange={vi.fn()}
+        steps={[]}
+        index={0}
+        current={null}
+        answers={{}}
+        summary={summarizeMicroSprint([], {})}
+        mediaUrls={{}}
+        audio={null}
+        onGoTo={vi.fn()}
+        onSelect={vi.fn()}
+        onCheck={vi.fn()}
+        onReload={vi.fn()}
+      />,
+    )
+    assertScreenContracts(loadingView.container)
+    loadingView.unmount()
+
+    const errorView = await renderWithRouter(
+      <ExamSprintView
+        status="error"
+        online={false}
+        onRetry={vi.fn()}
+        skill={null}
+        onSkillChange={vi.fn()}
+        steps={[]}
+        index={0}
+        current={null}
+        answers={{}}
+        summary={summarizeMicroSprint([], {})}
+        mediaUrls={{}}
+        audio={null}
+        onGoTo={vi.fn()}
+        onSelect={vi.fn()}
+        onCheck={vi.fn()}
+        onReload={vi.fn()}
+      />,
+    )
+    assertScreenContracts(errorView.container)
   })
 })

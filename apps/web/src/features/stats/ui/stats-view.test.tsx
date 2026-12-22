@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import type { StatsModel } from '../screens/stats-model'
 
@@ -28,18 +29,20 @@ const draw = (props: Partial<StatsViewProps> = {}) =>
 
 describe('StatsView (S37, SCR-C-STATS)', () => {
   it('announces loading (ST-C-STATS-LOADING) and says when the statistics cannot be read (ST-C-STATS-ERROR)', async () => {
-    await draw({ status: 'loading', model: null })
+    const { container } = await draw({ status: 'loading', model: null })
     expect(screen.getByRole('status')).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Phút học mỗi ngày' })).toBeNull()
+    assertScreenContracts(container)
   })
 
   it('says when the statistics cannot be read (ST-C-STATS-ERROR)', async () => {
-    await draw({ status: 'error', model: null })
+    const { container } = await draw({ status: 'error', model: null })
     expect(screen.getByText('Chưa đọc được thống kê trên máy này.')).toBeInTheDocument()
+    assertScreenContracts(container)
   })
 
   it('draws the period, the four figures, the chart, the mastery levels and the rows (ST-C-STATS-LOADED)', async () => {
-    await draw()
+    const { container } = await draw()
     expect(screen.getByRole('heading', { level: 1, name: 'Tiến độ' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: '2 tuần', selected: true })).toBeInTheDocument()
     const figures = screen.getByLabelText('Số liệu của 2 tuần')
@@ -55,10 +58,11 @@ describe('StatsView (S37, SCR-C-STATS)', () => {
     expect(screen.getByRole('link', { name: /Luyện thi/ })).toHaveAttribute('href', '/exams/history')
     expect(screen.getByText('3 lượt thi thử trong khoảng này, gần nhất 168/200, tăng 13 điểm')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Học' })).toHaveAttribute('href', '/study')
+    assertScreenContracts(container)
   })
 
   it('reads 0 phút, "—" and a line saying nothing was studied, with every column still drawn (ST-C-STATS-EMPTY)', async () => {
-    await draw({
+    const { container } = await draw({
       model: model({
         figures: { studyMs: 0, change: null, reviews: 0, learned: 0, recall: null },
         chart: { unit: 'day', from: DAYS[0]!, columns: DAYS.map((day, index) => ({ start: day, end: day, minutes: 0, last: index === 13 })), top: 2, empty: true },
@@ -71,13 +75,15 @@ describe('StatsView (S37, SCR-C-STATS)', () => {
     expect(screen.queryByText(/Cao nhất:/)).toBeNull()
     expect(screen.getByRole('link', { name: 'Học hôm nay' })).toHaveAttribute('href', '/study/today')
     expect(within(screen.getByRole('group', { name: /Phút học mỗi ngày/ })).getAllByRole('listitem')).toHaveLength(14)
+    assertScreenContracts(container)
   })
 
   it('hides the mastery block without cards and keeps the streak row (ST-C-STATS-NO-CARDS); no exam row without a graded exam', async () => {
-    await draw({ model: model({ mastery: null, exams: null }) })
+    const { container } = await draw({ model: model({ mastery: null, exams: null }) })
     expect(screen.queryByRole('heading', { name: /Mức thuộc/ })).toBeNull()
     expect(screen.getByRole('link', { name: /15 ngày liên tiếp/ })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Luyện thi/ })).toBeNull()
+    assertScreenContracts(container)
   })
 
   it('changes the period (ACT-C-STATS-PERIOD)', async () => {

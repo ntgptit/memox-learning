@@ -529,9 +529,27 @@ test('the admin fixture serves the stories: every status and a learnable story w
 
 test('the teach-exams fixture answers the reads of the teacher exam screens, one draft exam by its id, and nothing else', async () => {
   const { TEACH_EXAM_ID, TEACH_EXAM_RPCS, teachExamAnswer } = await import('./teach-exam-rpc-fixture.mjs')
-  assert.deepEqual([...TEACH_EXAM_RPCS].sort(), ['fc_accounts_get_my_capabilities', 'fc_exams_get_authoring', 'fc_exams_get_exam', 'fc_exams_get_exam_version', 'fc_exams_get_my_attempt', 'fc_exams_get_my_result', 'fc_exams_list_my_exams', 'fc_exams_list_trials', 'fc_exams_preview_exam'])
+  assert.deepEqual([...TEACH_EXAM_RPCS].sort(), [
+    'fc_accounts_get_my_capabilities',
+    'fc_exams_get_arena_standings',
+    'fc_exams_get_authoring',
+    'fc_exams_get_exam',
+    'fc_exams_get_exam_version',
+    'fc_exams_get_my_attempt',
+    'fc_exams_get_my_result',
+    'fc_exams_list_arena_events',
+    'fc_exams_list_my_exams',
+    'fc_exams_list_my_writing_submissions',
+    'fc_exams_list_trials',
+    'fc_exams_list_writing_prompts',
+    'fc_exams_preview_exam',
+  ])
   assert.equal(teachExamAnswer('fc_exams_publish_exam'), undefined)
   assert.equal(teachExamAnswer('fc_exams_list_my_exams')[0].id, TEACH_EXAM_ID)
+  assert.equal(teachExamAnswer('fc_exams_list_writing_prompts').length, 2)
+  assert.deepEqual(teachExamAnswer('fc_exams_list_writing_prompts', {}, 'empty'), [])
+  assert.equal(teachExamAnswer('fc_exams_list_arena_events').length, 2)
+  assert.deepEqual(teachExamAnswer('fc_exams_list_arena_events', {}, 'empty'), [])
   const authoring = teachExamAnswer('fc_exams_get_authoring')
   assert.equal(authoring.exam.personal, true)
   // Numbers run on across the groups, as the server numbers them.

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithIntl } from '../../../../tests/render'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { ExamGroup, QuestionStep } from '../domain/exam-model'
 
 import { ExamAttemptView, type ExamAttemptViewProps } from './exam-attempt-view'
@@ -75,11 +76,12 @@ function props(overrides: Partial<ExamAttemptViewProps> = {}): ExamAttemptViewPr
 
 describe('ExamAttemptView (S27, SCR-C-EXAM-ATTEMPT)', () => {
   it('shows the question with its lead-in and passage, the clock and the saved state (ST-C-EXAM-ATTEMPT-ANSWERING, -SAVED)', () => {
-    renderWithIntl(<ExamAttemptView {...props()} />)
+    const { container } = renderWithIntl(<ExamAttemptView {...props()} />)
     expect(screen.getByText((_, element) => element?.getAttribute('lang') === 'ko' && element.textContent === '[41~42] 다음을 읽고 물음에 답하십시오.')).toBeInTheDocument()
     expect(screen.getByText('[41~42]')).toHaveClass('whitespace-nowrap')
     expect(screen.getByRole('timer', { name: 'Thời gian còn lại' })).toHaveTextContent('38:20')
     expect(screen.getAllByText('Đã lưu').length).toBeGreaterThan(0)
+    assertScreenContracts(container)
   })
 
   it('lays a shared passage on its own paper pane beside the question, once, and lists the shortcuts in the rail (ST-C-EXAM-ATTEMPT-ANSWERING)', () => {
@@ -189,15 +191,17 @@ describe('ExamAttemptView (S27, SCR-C-EXAM-ATTEMPT)', () => {
   it('practice: checks the question, then shows right and wrong with the explanation (ACT-C-EXAM-ATTEMPT-CHECK, ST-C-EXAM-ATTEMPT-LOCKED)', async () => {
     const onCheck = vi.fn()
     const first = renderWithIntl(<ExamAttemptView {...props({ mode: 'practice', interaction: 'check', onCheck, question: { ...props().question!, answer: 1 } })} />)
+    assertScreenContracts(first.container)
     await userEvent.click(screen.getByRole('button', { name: 'Kiểm tra' }))
     expect(onCheck).toHaveBeenCalled()
     first.unmount()
     const revealed = { rightAnswer: 2, explanation: 'Câu thứ ba nói về thời tiết.', transcript: '' }
-    renderWithIntl(<ExamAttemptView {...props({ mode: 'practice', interaction: 'check', question: { ...props().question!, answer: 1, checked: true, isCorrect: false, revealed } })} />)
+    const second = renderWithIntl(<ExamAttemptView {...props({ mode: 'practice', interaction: 'check', question: { ...props().question!, answer: 1, checked: true, isCorrect: false, revealed } })} />)
     expect(screen.getByText('Chưa đúng')).toBeInTheDocument()
     expect(screen.getByText('Câu thứ ba nói về thời tiết.')).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: /날씨가 좋아서.*Đáp án đúng/ })).toHaveAttribute('aria-disabled', 'true')
     expect(screen.queryByRole('button', { name: 'Kiểm tra' })).not.toBeInTheDocument()
+    assertScreenContracts(second.container)
   })
 
   it('keeps answers and explanations hidden in a mock (TPK-ATT-02)', () => {
@@ -212,8 +216,13 @@ describe('ExamAttemptView (S27, SCR-C-EXAM-ATTEMPT)', () => {
     expect(screen.getByText('Còn 5 phút')).toBeInTheDocument()
     expect(screen.getByText('Chưa nộp được bài vì mất kết nối.')).toBeInTheDocument()
     first.unmount()
-    renderWithIntl(<ExamAttemptView {...props({ status: 'error', errorReason: 'not-downloaded', question: null })} />)
+    const errorView = renderWithIntl(<ExamAttemptView {...props({ status: 'error', errorReason: 'not-downloaded', question: null })} />)
     expect(screen.getByText(/Nội dung đề chưa có trên máy/)).toBeInTheDocument()
+    assertScreenContracts(errorView.container)
+    errorView.unmount()
+    const loadingView = renderWithIntl(<ExamAttemptView {...props({ status: 'loading', question: null })} />)
+    expect(screen.getByRole('status')).toBeInTheDocument()
+    assertScreenContracts(loadingView.container)
   })
 
   it('says a trial does not count (TPK-TRY-01)', () => {

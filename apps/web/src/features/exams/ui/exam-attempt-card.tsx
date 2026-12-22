@@ -3,22 +3,21 @@ import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import { useT } from '@/shared/hooks/use-t'
-import { cn } from '@/shared/lib/utils'
+import { SectionSurface } from '@/shared/ui'
 
 import type { AttemptAnnotations, HighlightTone } from '../domain/exam-annotations'
 import type { AnswerValue } from '../domain/exam-model'
 
 import type { AttemptMenuProps } from './exam-attempt-bars'
 import { Feedback, type AttemptQuestion } from './exam-attempt-dialogs'
-import { EXAM_CARD_SURFACE } from './exam-blocks'
 import { ExamAnswers, ExamGroupBlock, ExamQuestionHead } from './exam-question'
 import { QuestionTools } from './exam-room'
 
-function CheckAction({ disabled, checking, onCheck }: { disabled: boolean; checking: boolean; onCheck: () => void }) {
+function CheckAction({ primary = true, disabled, checking, onCheck }: { primary?: boolean; disabled: boolean; checking: boolean; onCheck: () => void }) {
   const t = useT()
   return (
     <div className="flex justify-end">
-      <Button onClick={onCheck} disabled={disabled}>
+      <Button variant={primary ? 'default' : 'outline'} onClick={onCheck} disabled={disabled}>
         {checking ? <Spinner data-icon="inline-start" /> : null}
         {t('exam.attempt.check')}
       </Button>
@@ -76,8 +75,9 @@ export function AttemptQuestionCard({
   const onRemoveHighlight = annotations === undefined ? undefined : (id: string) => annotations.onRemoveHighlight(passageScope, id)
 
   if (multi) {
+    const firstUncheckedRef = items.find((candidate) => !candidate.checked)?.step.question.ref ?? null
     return (
-      <div data-part="att/qsheet" className={cn(EXAM_CARD_SURFACE, 'flex flex-col gap-6')}>
+      <SectionSurface radius="lg" data-part="att/qsheet" className="flex min-w-0 flex-col gap-6 p-4 sm:p-5 md:p-6 xl:p-7">
         {shared ? null : (
           <ExamGroupBlock group={group} mediaUrls={mediaUrls} highlights={passageHighlights} onAddHighlight={onAddHighlight} onRemoveHighlight={onRemoveHighlight} />
         )}
@@ -89,7 +89,7 @@ export function AttemptQuestionCard({
             ? (items.find((candidate) => candidate.revealed !== null && candidate.revealed.transcript !== '')?.revealed?.transcript ?? '')
             : ''
           return (
-            <section key={ref} aria-label={t('exam.result.questionNumber', { number: item.step.question.number })} className={position === 0 ? 'flex flex-col gap-5' : 'flex flex-col gap-5 border-t border-border pt-6'}>
+            <section key={ref} aria-label={t('exam.result.questionNumber', { number: item.step.question.number })} className={position === 0 ? 'flex min-w-0 flex-col gap-5' : 'flex min-w-0 flex-col gap-5 border-t border-border pt-6'}>
               <div className="border-b border-border pb-4">
                 <QuestionTools bookmarked={item.bookmarked} onToggleBookmark={() => onToggleBookmark(ref)} hasNote={item.note !== ''} onNote={() => onOpenNote(item)} trailing={position === 0 ? toolsTrailing : undefined} menu={position === 0 ? menu : undefined} />
               </div>
@@ -104,21 +104,21 @@ export function AttemptQuestionCard({
                 eliminated={annotations?.data.eliminated[ref]}
                 onToggleEliminated={annotations === undefined ? undefined : (optionIndex) => annotations.onToggleEliminated(ref, optionIndex)}
               />
-              {interaction === 'check' && !item.checked && !roomLocked ? <CheckAction disabled={item.answer === null || itemChecking} checking={itemChecking} onCheck={() => onCheck(ref)} /> : null}
+              {interaction === 'check' && !item.checked && !roomLocked ? <CheckAction primary={ref === firstUncheckedRef} disabled={item.answer === null || itemChecking} checking={itemChecking} onCheck={() => onCheck(ref)} /> : null}
               <Feedback question={item} transcriptOverride={position === items.length - 1 ? groupTranscript : ''} />
             </section>
           )
         })}
-      </div>
+      </SectionSurface>
     )
   }
 
   return (
-    <div className={cn(EXAM_CARD_SURFACE, 'flex flex-col gap-6')}>
+    <SectionSurface radius="lg" className="flex min-w-0 flex-col gap-6 p-4 sm:p-5 md:p-6 xl:p-7">
       <div className="border-b border-border pb-4">
         <QuestionTools bookmarked={question.bookmarked} onToggleBookmark={() => onToggleBookmark()} hasNote={question.note !== ''} onNote={() => onOpenNote(question)} trailing={toolsTrailing} menu={menu} />
       </div>
-      <section aria-label={t('exam.result.questionNumber', { number: question.step.question.number })} data-part="att/qsheet" className="flex flex-col gap-5">
+      <section aria-label={t('exam.result.questionNumber', { number: question.step.question.number })} data-part="att/qsheet" className="flex min-w-0 flex-col gap-5">
         {shared ? null : (
           <ExamGroupBlock group={group} mediaUrls={mediaUrls} highlights={passageHighlights} onAddHighlight={onAddHighlight} onRemoveHighlight={onRemoveHighlight} />
         )}
@@ -136,6 +136,6 @@ export function AttemptQuestionCard({
       </section>
       {interaction === 'check' && !locked ? <CheckAction disabled={question.answer === null || checking} checking={checking} onCheck={() => onCheck()} /> : null}
       <Feedback question={question} />
-    </div>
+    </SectionSurface>
   )
 }

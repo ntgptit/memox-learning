@@ -2,6 +2,7 @@ import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { WritingPrompt } from '../data/exam-writing'
 import { layoutWongoji } from '../domain/wongoji'
 import { evaluateWritingRubricLocal } from '../domain/writing-rubric'
@@ -52,14 +53,17 @@ function props(overrides: Partial<ExamWritingViewProps> = {}): ExamWritingViewPr
 
 describe('ExamWritingView (SCR-C-EXAM-WRITING)', () => {
   it('switches between free typing and Wongoji grid and runs offline rubric check', async () => {
-    await renderWithRouter(<ExamWritingView {...props()} />)
+    const { container } = await renderWithRouter(<ExamWritingView {...props()} />)
     expect(await screen.findByRole('heading', { name: 'Câu 54: Ý nghĩa của việc đọc sách' })).toBeInTheDocument()
+    assertScreenContracts(container)
 
     fireEvent.click(screen.getByRole('tab', { name: 'Lưới 원고지' }))
     expect(screen.getByRole('region', { name: 'Lưới giấy viết nguyên cảo 20 ô mỗi dòng' })).toBeInTheDocument()
+    assertScreenContracts(container)
 
     fireEvent.click(screen.getByRole('button', { name: 'Chấm nhanh offline' }))
     expect(screen.getByText('Bảng đánh giá 4 tiêu chí')).toBeInTheDocument()
+    assertScreenContracts(container)
   })
 
   it('renders source chart data when prompt includes chartData and locks textarea when not editable', async () => {
@@ -70,11 +74,24 @@ describe('ExamWritingView (SCR-C-EXAM-WRITING)', () => {
       title: 'Câu 53: Thói quen đọc sách',
       chartData: { title: 'Tỉ lệ đọc sách theo năm', unit: '%', '2020': 42, '2024': 68 },
     }
-    await renderWithRouter(<ExamWritingView {...props({ prompts: [chartPrompt], prompt: chartPrompt, editable: false })} />)
+    const { container, unmount } = await renderWithRouter(<ExamWritingView {...props({ prompts: [chartPrompt], prompt: chartPrompt, editable: false })} />)
     expect(await screen.findByRole('region', { name: 'Tỉ lệ đọc sách theo năm' })).toBeInTheDocument()
     expect(screen.getByText('2020')).toBeInTheDocument()
     expect(screen.getByText('68%')).toBeInTheDocument()
     expect(screen.getByLabelText('Gõ tự do')).toBeDisabled()
+    assertScreenContracts(container)
+    unmount()
+
+    const emptyView = await renderWithRouter(<ExamWritingView {...props({ prompts: [], prompt: null })} />)
+    assertScreenContracts(emptyView.container)
+    emptyView.unmount()
+
+    const loadingView = await renderWithRouter(<ExamWritingView {...props({ status: 'loading' })} />)
+    assertScreenContracts(loadingView.container)
+    loadingView.unmount()
+
+    const errorView = await renderWithRouter(<ExamWritingView {...props({ status: 'error', online: false })} />)
+    assertScreenContracts(errorView.container)
   })
 
   it('does not render AI rubric when displayedRubric is null even if current.aiRubric is from another locale, and locks Start New while submitting', async () => {

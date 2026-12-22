@@ -1,0 +1,75 @@
+id: UI-POLISH-TRACK-B-CLIENT
+title: Chuẩn hóa UI Tầng 3–4 cho nhóm Biểu mẫu, Cài đặt, Giảng dạy & Hộp thoại phía Client/Public
+mode: refactor
+batch_size: 10
+instructions: |
+  Thực hiện chuẩn hóa trình bày UI theo hợp đồng Tầng 2–3–4 cho các màn hình vận hành cá nhân, biểu mẫu, cài đặt, giảng dạy và overlay phía `SITE-PUBLIC` & `SITE-CLIENT` (chỉ sửa tầng UI trình bày, giữ nguyên 100% logic nghiệp vụ và mốc `data-part`, `data-free-name`):
+  1. Lắp các màn route vào đúng Blueprint (`StagePageShell` hoặc khung Vận hành chuẩn), dùng `SectionSurface` (`raised`, `tray`, `outlined`, `plain`), `SectionHeading`, `BentoGrid` (`SC50` không lồng `raised` trong `raised`), xóa margin ngoài ở gốc Feature Component. Giữ nguyên `<Table>` cho bảng ánh xạ cột Excel trong `import-columns-step.tsx` (chỉ bọc bề mặt chuẩn bên ngoài).
+  2. Với `dialog` / `sheet` / `popover` / `toast`: chuẩn hóa vai trò chữ `type-*`, sàn chạm `pointer-coarse` 44px, nhóm hành động qua `ActionGroup` (`SC48`), chuyển các hộp chọn lọc/xem nhanh cần thao tác ngón cái trên Mobile sang `ResponsiveOverlay` khi phù hợp (giữ `ConfirmDialog` cho xác nhận xóa/hủy). Màn thuần chuyển hướng không có UI riêng (`SCR-S-ROOT-REDIRECT`, `SCR-S-AUTH-CALLBACK`) kiểm tra nhanh và ghi `SKIPPED` kèm lý do rõ ràng.
+  3. Rà đủ 4 trạng thái (`Loading/Skeleton`, `Empty`, `Error/Offline`, `Data Overflow & Mobile 360px` ở cả chữ `md`/`xl`, `fold-budget >= 48px` ở `360x640`, `tap<44 = 0`, `hit-overlap = 0`).
+  4. Kiểm chứng 2 vòng bắt buộc trước khi ghi `DONE`:
+     - Gắn `assertScreenContracts(container)` (`apps/web/tests/ui-contracts.ts`) vào unit test `*.test.tsx` của màn vừa sửa và chạy `node scripts/quick-check.mjs --tier 2` (0 lỗi, không comment `SC49`).
+     - Chạy `pnpm verify:affected --final` trên tập file của lô.
+scope:
+  site:
+    - SITE-PUBLIC
+    - SITE-CLIENT
+  exclude:
+    - SCR-C-HOME
+    - SCR-C-TODAY
+    - SCR-C-STREAK
+    - SCR-C-DECK-LIST
+    - SCR-C-DECK-DETAIL
+    - SCR-C-CURATED-LIBRARY
+    - SCR-C-CURATED-PREVIEW
+    - SCR-C-LEARN
+    - SCR-C-REVIEW
+    - SCR-C-REVIEW-GAME-PICKER
+    - SCR-C-REVIEW-COMPLETE
+    - SCR-C-LEARN-COMPLETE
+    - SCR-C-GAME-RECALL
+    - SCR-C-GAME-GUESS
+    - SCR-C-GAME-MATCH
+    - SCR-C-GAME-FILL
+    - SCR-C-AUTOPLAY
+    - SCR-C-STATS
+    - SCR-C-EXAM-HUB
+    - SCR-C-EXAM-OPEN
+    - SCR-C-EXAM-LIST
+    - SCR-C-EXAM-DETAIL
+    - SCR-C-EXAM-TAB-OVERVIEW
+    - SCR-C-EXAM-TAB-HISTORY
+    - SCR-C-EXAM-TAB-WORDS
+    - SCR-C-EXAM-ATTEMPT
+    - SCR-C-EXAM-RESULT
+    - SCR-C-EXAM-DRILL
+    - SCR-C-EXAM-REVIEW
+    - SCR-C-EXAM-HISTORY
+    - SCR-C-EXAM-MISTAKES
+    - SCR-C-EXAM-SPRINT
+    - SCR-C-EXAM-PLACEMENT
+    - SCR-C-EXAM-WRITING
+    - SCR-C-EXAM-LISTENING-LAB
+    - SCR-C-EXAM-ARENA
+    - SCR-C-JOIN-LINK
+    - SCR-C-MY-CLASSES
+    - SCR-C-MY-CLASS
+    - SCR-C-SUPPORT-CHAT
+    - SCR-C-STORIES
+    - SCR-C-STORY
+    - SCR-C-STORY-READER
+    - SCR-C-EBOOKS
+    - SCR-C-EBOOK-DETAIL
+    - SCR-C-EBOOK-READER
+    - SCR-C-TEACH-CLASS-HEATMAP
+    - SCR-C-TEACH-EXAM
+    - SCR-C-TEACH-EXAM-REVIEW
+    - SCR-C-TEACH-TRIALS
+    - SCR-C-TEACH-TRIAL-ATTEMPT
+    - SCR-C-TEACH-TRIAL-RESULT
+    - SCR-C-TEACH-TRIAL-REVIEW
+    - SCR-C-TEACH-EXAM-INFO
+    - SCR-C-TEACH-QUESTION-GROUP
+    - SCR-C-TEACH-QUESTION
+    - SCR-C-TEACH-ANSWER-KEY
+targets: {}

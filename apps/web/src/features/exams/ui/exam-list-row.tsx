@@ -3,7 +3,7 @@ import { ChevronRightIcon, FileTextIcon, HeadphonesIcon } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
-import { AppLink, MiniSheet } from '@/shared/ui'
+import { AppLink, BentoGridItem, MiniSheet, sectionSurfaceClassName } from '@/shared/ui'
 
 import type { PublishedExam } from '../data/exam-catalogue'
 import type { Skill } from '../domain/exam-model'
@@ -62,9 +62,9 @@ function ExamSkillBadges({ sections }: { sections: ExamListItem['sections'] }) {
 function Trace({ item }: { item: ExamListItem }) {
   const t = useT()
   if (item.myOpenAttempts > 0) return <Badge variant="secondary">{t('exam.status.in_progress')}</Badge>
-  if (item.myAttempts === 0) return <span className="type-meta text-muted-foreground">{t('exam.row.notStarted')}</span>
+  if (item.myAttempts === 0) return <span className="inline-flex min-h-7 items-center type-meta text-muted-foreground">{t('exam.row.notStarted')}</span>
   const text = item.myBest === null ? t('exam.row.attempts', { count: item.myAttempts }) : t('exam.row.attemptsBest', { count: item.myAttempts, score: item.myBest.score, max: item.myBest.max })
-  return <span className="type-meta text-muted-foreground tabular-nums">{text}</span>
+  return <span className="inline-flex min-h-7 items-center type-meta text-muted-foreground tabular-nums">{text}</span>
 }
 
 export function ExamListRow({ item, withFeatures = false, chevron = withFeatures, part }: { item: ExamListItem; withFeatures?: boolean; chevron?: boolean; part?: string }) {
@@ -94,12 +94,18 @@ export function ExamListCard({ item, withFeatures = false, part }: { item: ExamL
   const features = withFeatures ? featuresLine(t, item.features) : ''
   const meta = features === '' ? size : t('exam.row.features', { size, features })
   return (
-    <li className="flex h-full min-w-0 flex-col">
+    <BentoGridItem as="li" className="h-full">
       <AppLink
         to="/exams/$examId"
         params={{ examId: item.examId }}
+        data-slot="section-surface"
+        data-surface="raised"
         data-part={part}
-        className="group/row flex h-full min-w-0 flex-col justify-between gap-4 rounded-3xl border border-border bg-surface-raised p-5 shadow-card-rest transition duration-200 ease-out hover:border-ring hover:shadow-card-hover motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none"
+        className={sectionSurfaceClassName({
+          radius: 'lg',
+          className:
+            'group/row flex h-full min-w-0 flex-col justify-between gap-4 p-5 transition duration-200 ease-out hover:border-ring hover:shadow-card-hover motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none',
+        })}
       >
         <span className="flex min-w-0 items-start gap-3.5">
           <span data-part={partOf(part, 'rlead')} className="shrink-0">
@@ -107,17 +113,17 @@ export function ExamListCard({ item, withFeatures = false, part }: { item: ExamL
           </span>
           <span data-part={partOf(part, 'rb')} className="flex min-w-0 flex-1 flex-col gap-1">
             <span className="flex min-w-0 items-start justify-between gap-2">
-              <span data-part={partOf(part, 'rb/tt')} className="min-w-0 truncate type-item text-foreground">{item.title}</span>
+              <span data-part={partOf(part, 'rb/tt')} data-free-name="" className="min-w-0 truncate type-item text-foreground">{item.title}</span>
               <ExamSkillBadges sections={item.sections} />
             </span>
             <span data-part={partOf(part, 'rb/st')} className="type-meta text-muted-foreground">{meta}</span>
           </span>
         </span>
-        <span data-part={partOf(part, 'end')} className="mt-auto flex items-center justify-between gap-3 border-t border-border/70 pt-3">
+        <span data-part={partOf(part, 'end')} className="mt-auto flex min-h-7 items-center justify-between gap-3 border-t border-border/70 pt-3">
           <Trace item={item} />
           <ChevronRightIcon aria-hidden="true" data-part={partOf(part, 'go')} className="size-5 shrink-0 text-link motion-safe:transition-transform motion-safe:group-hover/row:translate-x-0.5" />
         </span>
       </AppLink>
-    </li>
+    </BentoGridItem>
   )
 }

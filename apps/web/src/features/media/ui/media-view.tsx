@@ -11,7 +11,7 @@ import { ContentPage } from '@/features/content'
 import { useT } from '@/shared/hooks/use-t'
 import { formatBytes } from '@/shared/lib/format-bytes'
 import type { TableState } from '@/shared/lib/table-state'
-import { ActionGroup, DataTable, DataTableFilter, DataTablePager, DataTableRowMenu, DataTableSearch, DataTableSort, DataTableToolbar, type DataTableColumn, type DataTableStatus } from '@/shared/ui'
+import { ActionGroup, DataTable, DataTableFilter, DataTablePager, DataTableRowMenu, DataTableSearch, DataTableSort, DataTableToolbar, SectionSurface, type DataTableColumn, type DataTableStatus } from '@/shared/ui'
 
 import type { MediaAsset } from '../data/media-admin'
 import { encodeEntityFilter, MEDIA_MODULE_FILTERS, MEDIA_USAGE_FILTERS, type MediaContextEntity } from '../domain/media-context'
@@ -224,9 +224,9 @@ export function MediaView({
       <MediaProblemAlert problem={rulesProblem} tableOffline={status === 'offline'} title={t('admin.media.rulesFailed')} onRetry={onRetryRules} />
       <MediaProblemAlert problem={entitiesProblem} tableOffline={status === 'offline'} title={t('admin.media.entitiesFailed')} onRetry={onRetryEntities} />
       {selectedIds.size > 0 ? (
-        <div className="sticky top-14 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface-raised px-4 py-2.5 shadow-card-rest">
+        <SectionSurface density="compact" radius="lg" className="sticky top-14 flex flex-wrap items-center justify-between gap-3 px-4 py-2.5">
           <span className="type-label text-foreground">{t('admin.media.selectedCount', { count: selectedIds.size })}</span>
-          <ActionGroup>
+          <ActionGroup className="w-fit">
             <Button variant="outline" size="sm" onClick={onBatchPublish}>
               {t('admin.media.publishSelected')}
             </Button>
@@ -234,7 +234,7 @@ export function MediaView({
               {t('admin.media.clearSelection')}
             </Button>
           </ActionGroup>
-        </div>
+        </SectionSurface>
       ) : null}
       <DataTableToolbar
         search={<DataTableSearch value={query.search} label={t('admin.media.search')} onSearch={(search) => onQueryChange({ search })} />}

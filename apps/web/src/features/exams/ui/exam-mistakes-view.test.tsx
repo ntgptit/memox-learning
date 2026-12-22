@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import { summarizeMistakeVault, type MistakeVaultEntry } from '../domain/mistake-srs'
 
 import { ExamMistakesView } from './exam-mistakes-view'
@@ -43,7 +44,7 @@ describe('ExamMistakesView (SCR-C-EXAM-MISTAKES, WBS-EXM-P2-04)', () => {
     const onReview = vi.fn().mockResolvedValue({ ...dueEntry, box: 2, streak: 1 })
     const onRemove = vi.fn().mockResolvedValue(undefined)
 
-    await renderWithRouter(
+    const { container } = await renderWithRouter(
       <ExamMistakesView
         status="ready"
         online
@@ -60,6 +61,8 @@ describe('ExamMistakesView (SCR-C-EXAM-MISTAKES, WBS-EXM-P2-04)', () => {
     expect(screen.getByRole('link', { name: 'Ôn ngay 1 câu đến hạn' })).toHaveAttribute('href', '/exams/sprint')
     expect(screen.getByText('Hộp 1')).toBeInTheDocument()
     expect(screen.getByText('Hộp 4')).toBeInTheDocument()
+    expect(container.querySelector('#exam-mistakes-skills')).toHaveClass('sr-only', 'type-heading')
+    assertScreenContracts(container)
 
     fireEvent.click(screen.getByRole('button', { name: 'Đã hiểu' }))
     await waitFor(() => expect(onReview).toHaveBeenCalledWith('m1', true))
@@ -92,7 +95,7 @@ describe('ExamMistakesView (SCR-C-EXAM-MISTAKES, WBS-EXM-P2-04)', () => {
   })
 
   it('shows encouraging empty state when the vault has zero entries', async () => {
-    await renderWithRouter(
+    const emptyView = await renderWithRouter(
       <ExamMistakesView
         status="ready"
         online
@@ -106,5 +109,37 @@ describe('ExamMistakesView (SCR-C-EXAM-MISTAKES, WBS-EXM-P2-04)', () => {
     )
 
     expect(await screen.findByText('Sổ câu sai đang trống')).toBeInTheDocument()
+    assertScreenContracts(emptyView.container)
+    emptyView.unmount()
+
+    const loadingView = await renderWithRouter(
+      <ExamMistakesView
+        status="loading"
+        online
+        onRetry={vi.fn()}
+        entries={[]}
+        summary={summarizeMistakeVault([], NOW)}
+        onReview={vi.fn()}
+        onRemove={vi.fn()}
+        nowMs={NOW}
+      />,
+    )
+    assertScreenContracts(loadingView.container)
+    loadingView.unmount()
+
+    const errorView = await renderWithRouter(
+      <ExamMistakesView
+        status="error"
+        online={false}
+        onRetry={vi.fn()}
+        entries={[]}
+        summary={summarizeMistakeVault([], NOW)}
+        onReview={vi.fn()}
+        onRemove={vi.fn()}
+        nowMs={NOW}
+      />,
+    )
+    expect(await screen.findByText('Không tải được Sổ câu sai')).toBeInTheDocument()
+    assertScreenContracts(errorView.container)
   })
 })

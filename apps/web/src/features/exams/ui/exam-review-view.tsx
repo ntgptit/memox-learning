@@ -7,8 +7,9 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useT } from '@/shared/hooks/use-t'
+import { glueLastWord } from '@/shared/lib/glue-last-word'
 import { cn } from '@/shared/lib/utils'
-import { AppLink } from '@/shared/ui'
+import { AppLink, SectionSurface } from '@/shared/ui'
 
 import type { CoachQuota } from '../data/exam-coach'
 import type { QuestionReportReason } from '../data/exam-reports'
@@ -21,7 +22,7 @@ import type { SaveToSrsInput } from '../hooks/use-vocab-bridge'
 
 import { AttemptFooter } from './exam-attempt-bars'
 import { ExamAudio } from './exam-audio'
-import { EXAM_BENTO_CARD, EXAM_CARD_SURFACE, EXAM_PAGE_SHELL, ExamFramedRowsSkeleton, ExamLoadError } from './exam-blocks'
+import { ExamLoadError, ExamRowsSkeleton } from './exam-blocks'
 import { ExamCoachSheet } from './exam-coach-sheet'
 import { ExamNoteDialog } from './exam-note-dialog'
 import { ExamPalette, type PaletteCell } from './exam-palette'
@@ -99,19 +100,23 @@ export function ExamReviewView(props: ExamReviewViewProps) {
   const [vocabOpen, setVocabOpen] = useState(false)
   const [selectedWord, setSelectedWord] = useState('')
   const { question } = props
+
   if (props.status !== 'ready') {
     return (
-      <div data-launch-state={props.status} className={EXAM_PAGE_SHELL}>
-        <div className="mx-auto flex w-full max-w-200 flex-col gap-6 px-4 pt-8 md:px-6">
-          {props.status === 'error' ? (
-            <ExamLoadError title="exam.result.errorTitle" online={props.online} onRetry={props.onRetry} />
-          ) : (
-            <ExamFramedRowsSkeleton count={4} label={t('common.loading')} />
-          )}
+      <div data-launch-state={props.status} className={cn('flex flex-col bg-surface-tint pb-12 md:pb-16', props.contained ? 'flex-1' : 'min-h-vvh')}>
+        <div className="@container mx-auto flex w-full max-w-200 min-w-0 flex-col gap-6 px-4 pt-8 md:px-6">
+          <SectionSurface className="p-5 md:p-6">
+            {props.status === 'error' ? (
+              <ExamLoadError title="exam.result.errorTitle" online={props.online} onRetry={props.onRetry} />
+            ) : (
+              <ExamRowsSkeleton rows={4} label={t('common.loading')} />
+            )}
+          </SectionSurface>
         </div>
       </div>
     )
   }
+
   const jump = (index: number) => {
     setPaletteOpen(false)
     props.onJump(index)
@@ -140,6 +145,7 @@ export function ExamReviewView(props: ExamReviewViewProps) {
     props.audio === null ? null : (
       <ExamAudio key={props.audio.mediaId} src={props.audio.src} startSeconds={props.audio.startSeconds} rate={props.audio.rate} unavailable={props.audio.unavailable} compact surface="stage" allowScrub allowLoop onRetry={props.audio.onRetry} autoplay={false} />
     )
+
   return (
     <div data-launch-state={props.status} className={cn('flex flex-col bg-surface-tint', props.contained ? 'flex-1' : 'min-h-dvh lg:h-dvh lg:min-h-0')}>
       <header data-part="xbar" className="dark scheme-stage shrink-0 border-b border-border bg-stage bg-stage-exam text-foreground">
@@ -169,14 +175,15 @@ export function ExamReviewView(props: ExamReviewViewProps) {
       </header>
       {props.trialScope === null ? null : (
         <div className="shrink-0 border-b border-border bg-surface-raised">
-          <p className="mx-auto w-full max-w-360 px-4 py-2 type-meta text-muted-foreground md:px-6">
-            <span className="type-label text-foreground">{props.trialScope}</span> · {t('exam.trial.note')}
+          <p className="mx-auto w-full max-w-360 px-4 py-2 text-pretty type-meta text-muted-foreground md:px-6">
+            <span className="type-label text-foreground">{props.trialScope}</span>
+            {`\u00A0· ${glueLastWord(t('exam.trial.note'))}`}
           </p>
         </div>
       )}
       <div data-filter-bar="" className="shrink-0 border-b border-border bg-surface-raised">
         <div className="mx-auto flex w-full max-w-360 items-center justify-between gap-3 px-4 py-3 md:px-6">
-          <div className="min-w-0 flex-1 scrollbar-none overflow-x-auto">
+          <div className="-my-1 min-w-0 flex-1 scrollbar-none overflow-x-auto py-1">
             <Tabs value={props.filter} onValueChange={(value: ReviewFilter) => props.onFilterChange(value)}>
               <TabsList aria-label={t('exam.result.filter')} data-part="seg">
                 {REVIEW_FILTERS.map((filter) => (
@@ -195,7 +202,7 @@ export function ExamReviewView(props: ExamReviewViewProps) {
         </div>
       </div>
       <div
-        className="flex min-h-0 flex-1 flex-col"
+        className="@container flex min-h-0 min-w-0 flex-1 flex-col"
         onMouseUp={() => {
           if (props.vocab == null) return
           const picked = window.getSelection()?.toString().trim() ?? ''
@@ -205,82 +212,82 @@ export function ExamReviewView(props: ExamReviewViewProps) {
           }
         }}
       >
-      <ExamRoomPanes
-        context={shared && group !== null ? <ExamContextSheet group={group} mediaUrls={props.mediaUrls} /> : null}
-        contextKey={shared && group !== null ? group.ref : null}
-        questionKey={multi ? (group?.ref ?? null) : (question?.step.question.ref ?? null)}
-        rail={<ExamPalette cells={props.cells} current={props.current} onJump={jump} heading={t('exam.palette.title')} graded />}
-        railLabel={t('exam.palette.title')}
-      >
-        {question === null ? (
-          <div className={cn(EXAM_BENTO_CARD, 'text-center')}>
-            <p className="type-body text-muted-foreground">{t('exam.review.emptyFilter')}</p>
-          </div>
-        ) : multi ? (
-          <>
-            <div data-part="att/qsheet" className={cn(EXAM_CARD_SURFACE, 'flex flex-col gap-6')}>
-              {shared ? null : <ExamGroupBlock group={question.step.group} mediaUrls={props.mediaUrls} />}
-              {items.map((item, idx) => {
-                const ref = item.step.question.ref
-                return (
-                  <section
-                    key={ref}
-                    aria-label={t('exam.result.questionNumber', { number: item.step.question.number })}
-                    className={idx === 0 ? 'flex flex-col gap-5' : 'flex flex-col gap-5 border-t border-border pt-6'}
-                  >
-                    <div className="border-b border-border pb-4">
-                      <QuestionTools
-                        bookmarked={item.bookmarked}
-                        onToggleBookmark={() => props.onToggleBookmark(ref)}
-                        hasNote={item.note !== ''}
-                        onNote={() => openNote(item)}
-                        onReport={props.onReportQuestion === undefined ? undefined : () => setReportTarget({ ref, number: item.step.question.number })}
-                      />
-                    </div>
-                    <ExamQuestionHead step={item.step} mediaUrls={props.mediaUrls} />
-                    <ExamAnswers step={item.step} mediaUrls={props.mediaUrls} answer={item.answer} locked right={item.right} />
-                    {item.answer === null ? <p className="type-label text-muted-foreground">{t('exam.question.resultSkipped')}</p> : null}
-                    {renderCoachButton(item)}
-                    <ExamSolution explanation={item.explanation} transcript={idx === items.length - 1 ? item.transcript : ''} note={item.note === '' ? null : item.note} />
-                  </section>
-                )
-              })}
-            </div>
-            {props.markError === null ? null : (
-              <Alert variant="destructive">
-                <AlertDescription>{props.markError}</AlertDescription>
-              </Alert>
-            )}
-          </>
-        ) : (
-          <>
-            <div className={cn(EXAM_CARD_SURFACE, 'flex flex-col gap-6')}>
-              <div className="border-b border-border pb-4">
-                <QuestionTools
-                  bookmarked={question.bookmarked}
-                  onToggleBookmark={() => props.onToggleBookmark()}
-                  hasNote={question.note !== ''}
-                  onNote={() => openNote(question)}
-                  onReport={props.onReportQuestion === undefined ? undefined : () => setReportTarget({ ref: question.step.question.ref, number: question.step.question.number })}
-                />
-              </div>
-              <section aria-label={t('exam.result.questionNumber', { number: question.step.question.number })} data-part="att/qsheet" className="flex flex-col gap-5">
+        <ExamRoomPanes
+          context={shared && group !== null ? <ExamContextSheet group={group} mediaUrls={props.mediaUrls} /> : null}
+          contextKey={shared && group !== null ? group.ref : null}
+          questionKey={multi ? (group?.ref ?? null) : (question?.step.question.ref ?? null)}
+          rail={<ExamPalette cells={props.cells} current={props.current} onJump={jump} heading={t('exam.palette.title')} graded />}
+          railLabel={t('exam.palette.title')}
+        >
+          {question === null ? (
+            <SectionSurface radius="lg" className="p-6 text-center md:p-10">
+              <p className="type-body text-muted-foreground">{t('exam.review.emptyFilter')}</p>
+            </SectionSurface>
+          ) : multi ? (
+            <>
+              <SectionSurface radius="lg" data-part="att/qsheet" className="flex min-w-0 flex-col gap-6 p-4 sm:p-5 md:p-8">
                 {shared ? null : <ExamGroupBlock group={question.step.group} mediaUrls={props.mediaUrls} />}
-                <ExamQuestionHead step={question.step} mediaUrls={props.mediaUrls} />
-                <ExamAnswers step={question.step} mediaUrls={props.mediaUrls} answer={question.answer} locked right={question.right} />
-                {question.answer === null ? <p className="type-label text-muted-foreground">{t('exam.question.resultSkipped')}</p> : null}
-              </section>
-              {renderCoachButton(question)}
-              <ExamSolution explanation={question.explanation} transcript={question.transcript} note={question.note === '' ? null : question.note} />
-            </div>
-            {props.markError === null ? null : (
-              <Alert variant="destructive">
-                <AlertDescription>{props.markError}</AlertDescription>
-              </Alert>
-            )}
-          </>
-        )}
-      </ExamRoomPanes>
+                {items.map((item, idx) => {
+                  const ref = item.step.question.ref
+                  return (
+                    <section
+                      key={ref}
+                      aria-label={t('exam.result.questionNumber', { number: item.step.question.number })}
+                      className={idx === 0 ? 'flex min-w-0 flex-col gap-5' : 'flex min-w-0 flex-col gap-5 border-t border-border pt-6'}
+                    >
+                      <div className="border-b border-border pb-4">
+                        <QuestionTools
+                          bookmarked={item.bookmarked}
+                          onToggleBookmark={() => props.onToggleBookmark(ref)}
+                          hasNote={item.note !== ''}
+                          onNote={() => openNote(item)}
+                          onReport={props.onReportQuestion === undefined ? undefined : () => setReportTarget({ ref, number: item.step.question.number })}
+                        />
+                      </div>
+                      <ExamQuestionHead step={item.step} mediaUrls={props.mediaUrls} />
+                      <ExamAnswers step={item.step} mediaUrls={props.mediaUrls} answer={item.answer} locked right={item.right} />
+                      {item.answer === null ? <p className="type-label text-muted-foreground">{t('exam.question.resultSkipped')}</p> : null}
+                      {renderCoachButton(item)}
+                      <ExamSolution explanation={item.explanation} transcript={idx === items.length - 1 ? item.transcript : ''} note={item.note === '' ? null : item.note} />
+                    </section>
+                  )
+                })}
+              </SectionSurface>
+              {props.markError === null ? null : (
+                <Alert variant="destructive">
+                  <AlertDescription>{props.markError}</AlertDescription>
+                </Alert>
+              )}
+            </>
+          ) : (
+            <>
+              <SectionSurface radius="lg" className="flex min-w-0 flex-col gap-6 p-4 sm:p-5 md:p-8">
+                <div className="border-b border-border pb-4">
+                  <QuestionTools
+                    bookmarked={question.bookmarked}
+                    onToggleBookmark={() => props.onToggleBookmark()}
+                    hasNote={question.note !== ''}
+                    onNote={() => openNote(question)}
+                    onReport={props.onReportQuestion === undefined ? undefined : () => setReportTarget({ ref: question.step.question.ref, number: question.step.question.number })}
+                  />
+                </div>
+                <section aria-label={t('exam.result.questionNumber', { number: question.step.question.number })} data-part="att/qsheet" className="flex min-w-0 flex-col gap-5">
+                  {shared ? null : <ExamGroupBlock group={question.step.group} mediaUrls={props.mediaUrls} />}
+                  <ExamQuestionHead step={question.step} mediaUrls={props.mediaUrls} />
+                  <ExamAnswers step={question.step} mediaUrls={props.mediaUrls} answer={question.answer} locked right={question.right} />
+                  {question.answer === null ? <p className="type-label text-muted-foreground">{t('exam.question.resultSkipped')}</p> : null}
+                </section>
+                {renderCoachButton(question)}
+                <ExamSolution explanation={question.explanation} transcript={question.transcript} note={question.note === '' ? null : question.note} />
+              </SectionSurface>
+              {props.markError === null ? null : (
+                <Alert variant="destructive">
+                  <AlertDescription>{props.markError}</AlertDescription>
+                </Alert>
+              )}
+            </>
+          )}
+        </ExamRoomPanes>
       </div>
       <AttemptFooter index={props.position} total={props.kept} canPrevious={props.canPrevious} canNext={props.canNext} summary={t('exam.review.filterCount', { label: filterName, count: props.kept })} position={t('exam.review.position', { position: props.position + 1, total: props.kept })} onPrevious={() => props.onMove(-1)} onNext={() => props.onMove(1)} onPalette={() => setPaletteOpen(true)} previousLabel={t('exam.review.previous')} nextLabel={t('exam.review.next')} />
       <Sheet open={paletteOpen} onOpenChange={setPaletteOpen}>

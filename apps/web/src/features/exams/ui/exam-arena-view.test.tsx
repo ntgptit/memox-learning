@@ -2,6 +2,7 @@ import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { ArenaEvent, ArenaStandings } from '../data/exam-arena'
 import { buildArenaCertificateData, formatPercentileSummary } from '../domain/exam-arena'
 
@@ -104,18 +105,20 @@ describe('ExamArenaView (SCR-C-EXAM-ARENA)', () => {
   })
 
   it('renders percentile summary, histogram, anonymized leaderboard, and certificate', async () => {
-    await renderWithRouter(<ExamArenaView {...makeProps()} />)
+    const { container } = await renderWithRouter(<ExamArenaView {...makeProps()} />)
 
     expect((await screen.findAllByText(/Bạn cao hơn.*thí sinh/)).length).toBeGreaterThanOrEqual(1)
     expect(screen.getByLabelText('Biểu đồ phân bố điểm số của đợt thi')).toBeInTheDocument()
     expect(screen.getAllByText('Thí sinh ẩn danh').length).toBeGreaterThanOrEqual(1)
     expect(screen.getByText('Chứng nhận thành tích')).toBeInTheDocument()
+    assertScreenContracts(container)
   })
 
   it('counts down in the language of the app, with whole days written as words', async () => {
     const days = 2 * 86_400_000 + 3 * 3_600_000 + 4 * 60_000 + 5_000
-    await renderWithRouter(<ExamArenaView {...makeProps({ phase: { status: 'scheduled', msUntilStart: days, msUntilEnd: days } })} />)
+    const { container } = await renderWithRouter(<ExamArenaView {...makeProps({ phase: { status: 'scheduled', msUntilStart: days, msUntilEnd: days } })} />)
     expect((await screen.findAllByText('Mở sau 2 ngày 03:04:05')).length).toBeGreaterThan(0)
+    assertScreenContracts(container)
   })
 
   it('counts down under a day as hours, minutes and seconds', async () => {
@@ -124,7 +127,16 @@ describe('ExamArenaView (SCR-C-EXAM-ARENA)', () => {
   })
 
   it('renders empty state when no events exist', async () => {
-    await renderWithRouter(<ExamArenaView {...makeProps({ events: [], selectedEvent: null, standings: null, summary: null, certificate: null })} />)
+    const emptyView = await renderWithRouter(<ExamArenaView {...makeProps({ events: [], selectedEvent: null, standings: null, summary: null, certificate: null })} />)
     expect(await screen.findByText('Chưa có đợt thi thử nào đang mở')).toBeInTheDocument()
+    assertScreenContracts(emptyView.container)
+    emptyView.unmount()
+
+    const loadingView = await renderWithRouter(<ExamArenaView {...makeProps({ status: 'loading' })} />)
+    assertScreenContracts(loadingView.container)
+    loadingView.unmount()
+
+    const errorView = await renderWithRouter(<ExamArenaView {...makeProps({ status: 'error', online: false })} />)
+    assertScreenContracts(errorView.container)
   })
 })

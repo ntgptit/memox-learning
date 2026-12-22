@@ -7,6 +7,11 @@ export const APP_LOG_ALLOW = [
     signedInOnly: true,
   },
   {
+    pattern: /FunctionsFetchError: Failed to send a request to the Edge Function/,
+    reason: 'the fake signed-in session cuts Edge Function requests (browser-check.mjs cutBackend), which @supabase/functions-js wraps as FunctionsFetchError',
+    signedInOnly: true,
+  },
+  {
     pattern: /^\[server-read\] reading the learner (classes|assignments) failed ClassError: class rpc failed: unknown/,
     reason: 'the learner class RPCs have no fixture in a fake session, and the cut request reaches the class reader as an error without a code',
     signedInOnly: true,
@@ -14,6 +19,16 @@ export const APP_LOG_ALLOW = [
   {
     pattern: /^\[teaching-access\] reading the capabilities failed ClassError: class rpc failed: unknown/,
     reason: 'the teaching capabilities RPC has no fixture in a fake session; the cut request fails without a code and the hook falls back to no teaching access',
+    signedInOnly: true,
+  },
+  {
+    pattern: /^\[sync-watchdog\] sync (keeps failing; reconnecting|still failing after a reconnect; suggesting a reload)/,
+    reason: 'the fake signed-in session cuts PowerSync HTTP and WebSocket sync (browser-check.mjs cutBackend), so a long multi-route context hits the watchdog timer',
+    signedInOnly: true,
+  },
+  {
+    pattern: /^\[(exam-read|exam-attempt)\] (reading|loading) the .+ failed ExamRuleError: unknown attempt/,
+    reason: 'verify-screen opens parameterized attempt routes before seeding (and in the unseeded empty-account state), where the sample attempt row is absent',
     signedInOnly: true,
   },
 ]

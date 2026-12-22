@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_DECK_SORT } from '@/features/preferences'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { DeckNode } from '../domain/deck-list-model'
 import type { LibraryPlan } from '../screens/library-plan'
 
@@ -312,6 +313,7 @@ describe('DeckListView (S15, SCR-C-DECK-LIST)', () => {
     expect(panel?.parentElement).toHaveClass('-mt-6', 'md:-mt-10')
     expect(stage).not.toContainElement(panel as HTMLElement)
     expect(container.querySelector('[data-part="cl"]')).toHaveClass('bg-surface-raised', 'border-border')
+    assertScreenContracts(container)
   })
 
   it('omits the stage summary row and floating tray when the library is empty', async () => {

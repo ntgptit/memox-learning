@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { isTemplateGroup, rangeOf, type AuthoringGroup, type ExamEditor } from '@/features/exam-authoring'
 import { useT } from '@/shared/hooks/use-t'
+import { SectionSurface } from '@/shared/ui'
 
 import type { ExamGroup } from '../domain/exam-model'
 import type { ReviewAnswer } from '../screens/authoring-review-model'
@@ -60,11 +61,15 @@ export function AuthoringGroupPanel({ editor, groupId, preview, mediaUrls, write
   const group = editor.groups.find((candidate) => candidate.id === groupId)
   if (group === undefined || preview === undefined) return null
   return (
-    <section
+    <SectionSurface
+      as="section"
+      slot="workbench-main-surface"
+      radius="lg"
+      density="compact"
       id={`exam-group-${group.position}`}
       tabIndex={-1}
       aria-labelledby={`group-${group.id}`}
-      className="flex min-w-0 scroll-mt-20 flex-col gap-5 rounded-3xl border border-border bg-surface-raised p-4 shadow-card-rest outline-none md:p-5"
+      className="flex scroll-mt-20 flex-col gap-5 p-4 outline-none md:p-5"
     >
       <div className="flex items-center justify-between gap-3 border-b border-border pb-4">
         <h2 id={`group-${group.id}`} className="type-heading text-foreground">
@@ -157,6 +162,6 @@ export function AuthoringGroupPanel({ editor, groupId, preview, mediaUrls, write
           {t('admin.exams.author.question.add')}
         </Button>
       ) : null}
-    </section>
+    </SectionSurface>
   )
 }

@@ -6,7 +6,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/
 import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
-import { adminPageVariants } from '@/shared/ui'
+import { AdminPageShell } from '@/shared/ui'
 
 import type { SupportUserContext } from '../hooks/use-support-user-context'
 
@@ -34,19 +34,19 @@ export function SupportAdminView({ inbox, open, userId, userContext, conversatio
     )
 
   return (
-    <div className={cn(adminPageVariants({ measure: 'workbench', density: 'compact' }), 'h-admin-workbench flex-none overflow-hidden max-md:pb-1')}>
+    <AdminPageShell measure="workbench" density="compact" className="h-admin-workbench flex-none overflow-hidden max-md:pb-1">
       <h1 className="sr-only type-title">{t('support.admin.title')}</h1>
       <div className={cn('grid min-h-0 min-w-0 flex-1 grid-cols-1 grid-rows-1 lg:grid-cols-support-split', open && userId !== null && 'xl:grid-cols-support-workbench')}>
-        <div className={cn('min-h-0 min-w-0 overflow-hidden border-border bg-surface-raised lg:border-r', open && 'max-lg:hidden')}>
+        <div className={cn('@container min-h-0 min-w-0 overflow-hidden border-border bg-surface-raised lg:border-r', open && 'max-lg:hidden')}>
           <SupportInboxPane {...inbox} />
         </div>
 
-        <div className={cn('flex min-h-0 min-w-0 flex-col bg-surface-raised', !open && 'max-lg:hidden')}>
+        <div className={cn('@container flex min-h-0 min-w-0 flex-col bg-surface-raised', !open && 'max-lg:hidden')}>
           {open ? (
             <SupportConversationPane key={userId} {...conversation} headerAction={contextTrigger} />
           ) : (
             <div className="flex flex-1 items-center justify-center bg-surface-tint p-8">
-              <Empty>
+              <Empty className="p-0 text-wrap md:p-0">
                 <EmptyHeader>
                   <EmptyMedia variant="icon">
                     <MessagesSquareIcon aria-hidden="true" />
@@ -60,7 +60,7 @@ export function SupportAdminView({ inbox, open, userId, userContext, conversatio
         </div>
 
         {open && userId !== null ? (
-          <aside aria-label={t('support.admin.context.title')} className="hidden min-h-0 min-w-0 flex-col overflow-y-auto border-l border-border bg-surface-raised xl:flex">
+          <aside aria-label={t('support.admin.context.title')} className="@container hidden min-h-0 min-w-0 flex-col overflow-y-auto border-l border-border bg-surface-raised xl:flex">
             <SupportUserContextPane userId={open ? userId : null} context={userContext} />
           </aside>
         ) : null}
@@ -76,6 +76,6 @@ export function SupportAdminView({ inbox, open, userId, userContext, conversatio
           </SheetBody>
         </SheetContent>
       </Sheet>
-    </div>
+    </AdminPageShell>
   )
 }

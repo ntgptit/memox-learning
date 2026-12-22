@@ -5,14 +5,14 @@ import type { GreetingKind } from '../domain/home-greeting'
 import { HomeGoalCard } from './home-goal-card'
 import type { HomeToday } from './home-view-types'
 
-const PILL = 'inline-flex h-11 min-w-0 items-center gap-2 self-start rounded-full border border-border bg-card pr-4 pl-2.5 type-label text-foreground hover:bg-secondary md:self-center xl:hidden'
+const PILL = 'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-border bg-card pr-3.5 pl-2 type-label text-foreground hover:bg-secondary md:pr-4 md:pl-2.5 xl:hidden'
 
 export function HomeTopRow({ greeting, today }: { greeting: { kind: GreetingKind; name: string | null }; today: HomeToday | null }) {
   const t = useT()
   return (
-    <div data-part="band/toprow" className="flex flex-col gap-3 md:flex-row md:items-center">
-      <p data-part="band/toprow/greet" className="flex min-w-0 items-center gap-2.5 text-muted-foreground type-heading md:mr-auto">
-        <DaypartIcon part={greeting.kind} className="size-8 md:size-10" />
+    <div data-part="band/toprow" className="flex flex-row items-center justify-between gap-2 large-type:max-md:flex-wrap md:gap-3">
+      <p data-part="band/toprow/greet" className="flex min-w-0 flex-1 items-center gap-2 text-muted-foreground type-heading md:mr-auto md:gap-2.5">
+        <DaypartIcon part={greeting.kind} className="size-7 shrink-0 md:size-9" />
         <span className="min-w-0 truncate">
           {t(`home.greeting.${greeting.kind}`)}{' '}
           <span className="text-foreground">{greeting.name ?? t('home.greeting.fallbackName')}</span>

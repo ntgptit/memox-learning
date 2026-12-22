@@ -8,14 +8,14 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { Skeleton } from '@/components/ui/skeleton'
 import type { DeckSort } from '@/features/preferences'
 import { useT } from '@/shared/hooks/use-t'
-import { ActionGroup, AppLink, CoverIllustration, DECK_TILE_GRID, EMPTY_STATE_ILLUSTRATION } from '@/shared/ui'
+import { ActionGroup, AppLink, BentoGrid, CoverIllustration, EMPTY_STATE_ILLUSTRATION, SectionSurface, StagePageShell } from '@/shared/ui'
 
 import type { DeckNode } from '../domain/deck-list-model'
 import type { DeckFilter } from '../domain/deck-study-group'
 import type { LibraryPlan } from '../screens/library-plan'
 
 import { DeckListControls } from './deck-list-controls'
-import { DeckListStage } from './deck-list-stage'
+import { DeckListStageContent } from './deck-list-stage'
 import { DeckTile } from './deck-tile'
 import { LibraryBand } from './library-band'
 import { SelectionBar } from './selection-bar'
@@ -56,10 +56,6 @@ export interface DeckListViewProps {
   stateFilter: DeckFilter
   onStateFilterChange: (filter: DeckFilter) => void
   filterCounts: Readonly<Record<DeckFilter, number>>
-}
-
-function DeckListMist() {
-  return <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-24 h-120 bg-linear-to-b from-muted/60 via-surface-tint/60 to-transparent" />
 }
 
 function DeckGridSkeleton() {
@@ -164,88 +160,89 @@ export function DeckListView(props: DeckListViewProps) {
   const isEmptyLibrary = status === 'ready' && rootCount === 0 && props.hiddenCount === 0
   const tray =
     status === 'loading' ? (
-      <div aria-hidden="true" className="overflow-hidden rounded-3xl border border-border bg-surface-raised shadow-popover-elevated md:rounded-4xl">
+      <SectionSurface surface="tray" density="flush" aria-hidden="true" className="overflow-hidden">
         <Skeleton className="h-24 md:h-28" />
-      </div>
+      </SectionSurface>
     ) : status === 'ready' && !isEmptyLibrary ? (
       <LibraryBand plan={plan} label={pairLabel} />
     ) : null
   return (
-    <div data-launch-state={status} className="relative isolate flex flex-col bg-surface-tint">
-      <DeckListMist />
-      <DeckListStage showSummary={status === 'ready' && rootCount > 0} rootCount={rootCount} tray={tray} />
-      <div className="relative mx-auto flex w-full max-w-312 flex-col gap-8 px-4 pt-8 pb-16 md:gap-10 md:px-6 md:pt-10">
-        {status === 'error' ? (
-          <Alert variant="destructive">
-            <AlertTitle>{t('deck.list.errorTitle')}</AlertTitle>
-            <AlertDescription>{t('deck.list.errorBody')}</AlertDescription>
-          </Alert>
-        ) : status === 'loading' ? (
-          <div role="status" aria-busy="true" aria-label={t('common.loading')} className="flex flex-col gap-8">
-            <DeckGridSkeleton />
-          </div>
-        ) : isEmptyLibrary ? (
-          <div className="rounded-4xl border border-border bg-surface-raised p-6 shadow-card-rest md:p-10">
-            <DeckListEmpty />
-          </div>
-        ) : (
-          <>
-            <DeckListControls {...props} onStartSelect={props.selection === undefined || props.selection.active ? undefined : () => props.selection?.onStart()} />
-            {decks.length === 0 ? (
-              <div className="rounded-4xl border border-border bg-surface-raised p-6 shadow-card-rest md:p-10">
-                <Empty>
-                  <EmptyHeader>
-                    <EmptyMedia variant="icon">
-                      <ListFilterIcon aria-hidden="true" />
-                    </EmptyMedia>
-                    <EmptyTitle>{t('deck.filter.empty')}</EmptyTitle>
-                  </EmptyHeader>
-                  {props.stateFilter !== 'all' || props.pair !== null ? (
-                    <EmptyContent>
-                      <Button
-                        variant="outline"
-                        onClick={() => {
-                          props.onStateFilterChange('all')
-                          props.onPairChange(null)
-                        }}
-                      >
-                        {t('deck.filter.reset')}
-                      </Button>
-                    </EmptyContent>
-                  ) : null}
-                </Empty>
-              </div>
-            ) : (
-              <>
-                <ul data-part="g4" aria-label={t('deck.home.all')} className={DECK_TILE_GRID}>
-                  {visibleDecks.map((deck, index) => (
-                    <DeckTile
-                      key={deck.id}
-                      part={`g4/cvw${index === 0 ? '' : `-${index + 1}`}`}
-                      deck={deck}
-                      terms={props.coverTerms.get(deck.id)}
-                      menu={props.selection?.active === true ? undefined : props.renderMenu?.(deck)}
-                      selection={tileSelection(props.selection, deck.id)}
-                    />
-                  ))}
-                </ul>
-                {remaining > 0 ? (
-                  <div className="flex justify-center pt-2">
+    <StagePageShell
+      launchState={status}
+      band={<DeckListStageContent showSummary={status === 'ready' && rootCount > 0} rootCount={rootCount} hasTray={tray !== null} />}
+      tray={tray}
+      bodyClassName="gap-8 pt-8 md:gap-10 md:pt-10"
+    >
+      {status === 'error' ? (
+        <Alert variant="destructive">
+          <AlertTitle>{t('deck.list.errorTitle')}</AlertTitle>
+          <AlertDescription>{t('deck.list.errorBody')}</AlertDescription>
+        </Alert>
+      ) : status === 'loading' ? (
+        <div role="status" aria-busy="true" aria-label={t('common.loading')} className="flex flex-col gap-8">
+          <DeckGridSkeleton />
+        </div>
+      ) : isEmptyLibrary ? (
+        <SectionSurface className="p-6 md:p-10">
+          <DeckListEmpty />
+        </SectionSurface>
+      ) : (
+        <>
+          <DeckListControls {...props} onStartSelect={props.selection === undefined || props.selection.active ? undefined : () => props.selection?.onStart()} />
+          {decks.length === 0 ? (
+            <SectionSurface className="p-6 md:p-10">
+              <Empty>
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <ListFilterIcon aria-hidden="true" />
+                  </EmptyMedia>
+                  <EmptyTitle>{t('deck.filter.empty')}</EmptyTitle>
+                </EmptyHeader>
+                {props.stateFilter !== 'all' || props.pair !== null ? (
+                  <EmptyContent>
                     <Button
-                      type="button"
                       variant="outline"
-                      onClick={() => setPaging({ key: filterKey, count: shownCount + DECK_PAGE_SIZE })}
+                      onClick={() => {
+                        props.onStateFilterChange('all')
+                        props.onPairChange(null)
+                      }}
                     >
-                      {t('deck.list.more', { count: remaining })}
+                      {t('deck.filter.reset')}
                     </Button>
-                  </div>
+                  </EmptyContent>
                 ) : null}
-              </>
-            )}
-            {props.selection?.active === true ? <DeckSelectionBar selection={props.selection} /> : null}
-          </>
-        )}
-      </div>
-    </div>
+              </Empty>
+            </SectionSurface>
+          ) : (
+            <>
+              <BentoGrid as="ul" columns={3} part="g4" aria-label={t('deck.home.all')}>
+                {visibleDecks.map((deck, index) => (
+                  <DeckTile
+                    key={deck.id}
+                    part={`g4/cvw${index === 0 ? '' : `-${index + 1}`}`}
+                    deck={deck}
+                    terms={props.coverTerms.get(deck.id)}
+                    menu={props.selection?.active === true ? undefined : props.renderMenu?.(deck)}
+                    selection={tileSelection(props.selection, deck.id)}
+                  />
+                ))}
+              </BentoGrid>
+              {remaining > 0 ? (
+                <div className="flex justify-center pt-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setPaging({ key: filterKey, count: shownCount + DECK_PAGE_SIZE })}
+                  >
+                    {t('deck.list.more', { count: remaining })}
+                  </Button>
+                </div>
+              ) : null}
+            </>
+          )}
+          {props.selection?.active === true ? <DeckSelectionBar selection={props.selection} /> : null}
+        </>
+      )}
+    </StagePageShell>
   )
 }

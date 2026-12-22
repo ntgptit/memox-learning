@@ -8,7 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
-import { AppLink, CoverIllustration, EMPTY_STATE_ILLUSTRATION, ReadHubSwitcher } from '@/shared/ui'
+import { AppLink, CoverIllustration, EMPTY_STATE_ILLUSTRATION, ReadHubSwitcher, SectionSurface, StagePageShell } from '@/shared/ui'
 
 import type { CatalogueFilter } from '../domain/story-catalogue'
 import type { StoriesModel } from '../screens/stories-model'
@@ -16,7 +16,7 @@ import type { StoriesModel } from '../screens/stories-model'
 import { StoriesHero } from './stories-hero'
 import { StoryFilterSheet } from './story-filter-sheet'
 import { StoryShelfGrid, StoryShelfLink } from './story-shelf'
-import { STAGE_PILL, StoryStage } from './story-stage'
+import { STAGE_PILL } from './story-stage'
 
 const ALL_LEVELS = 'all'
 const LIBRARY_ROW = 5
@@ -32,57 +32,61 @@ export interface StoriesViewProps {
 
 const partOf = (shelf: string, index: number) => `${shelf}/bkw${index === 0 ? '' : `-${index + 1}`}`
 
-const ROOT = 'relative isolate flex flex-1 flex-col bg-surface-tint'
-const PAGE = 'mx-auto flex w-full max-w-312 flex-col px-4 md:px-6'
-const RAISED_EMPTY = 'rounded-4xl border border-border bg-surface-raised p-6 shadow-card-rest md:p-10'
-
-function StoriesSkeleton() {
+function StoriesSkeleton({ header }: { header: ReactNode }) {
   const t = useT()
   return (
-    <div data-launch-state="loading" role="status" aria-busy="true" aria-label={t('common.loading')} className={ROOT}>
-      <StoryStage>
-        <div className="flex flex-col gap-5 px-4 pt-5 pb-6 md:flex-row md:items-center md:gap-10 md:px-10 md:pt-8 md:pb-10 lg:gap-12">
-          <Skeleton className="hidden h-84 w-60 shrink-0 md:block" />
-          <div className="flex min-w-0 flex-1 flex-col gap-4">
-            <Skeleton className="h-7 w-24" />
-            <Skeleton className="h-9 w-3/4 md:h-12" />
-            <Skeleton className="h-5 w-48" />
-            <Skeleton className="h-12 w-44" />
+    <StagePageShell
+      tone="story"
+      launchState="loading"
+      ariaBusy
+      band={
+        <div>
+          {header}
+          <div className="flex flex-col gap-5 px-4 pt-3 pb-6 md:flex-row md:items-center md:gap-10 md:px-10 md:pt-8 md:pb-10 lg:gap-12">
+            <Skeleton className="hidden h-84 w-60 shrink-0 md:block" />
+            <div className="flex min-w-0 flex-1 flex-col gap-4">
+              <Skeleton className="h-7 w-24" />
+              <Skeleton className="h-9 w-3/4 md:h-12" />
+              <Skeleton className="h-5 w-48" />
+              <Skeleton className="h-12 w-44" />
+            </div>
           </div>
         </div>
-      </StoryStage>
-      <div className={cn(PAGE, 'gap-8 pt-8 pb-12 md:pt-14 md:pb-16')}>
-        <div className="rounded-4xl border border-border bg-surface-raised p-5 shadow-card-rest md:p-6">
-          <ul aria-hidden="true" className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 md:gap-x-6 lg:grid-cols-5">
-            {[0, 1, 2, 3, 4].map((index) => (
-              <li key={index} className="flex flex-col gap-3">
-                <Skeleton className="aspect-5/7" />
-                <Skeleton className="h-4 w-3/4" />
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </div>
+      }
+      bodyClassName="gap-8 pt-8 md:pt-12"
+    >
+      <SectionSurface role="status" aria-busy="true" aria-label={t('common.loading')} className="rounded-4xl p-5 md:p-6">
+        <ul aria-hidden="true" className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 md:gap-x-6 lg:grid-cols-5">
+          {[0, 1, 2, 3, 4].map((index) => (
+            <li key={index} className="flex flex-col gap-3">
+              <Skeleton className="aspect-5/7" />
+              <Skeleton className="h-4 w-3/4" />
+            </li>
+          ))}
+        </ul>
+      </SectionSurface>
+    </StagePageShell>
   )
 }
 
-function StoriesCatalogueStage({ libraryCount, catalogueCount, header }: { libraryCount: number; catalogueCount: number; header?: ReactNode }) {
+function StoriesCatalogueStage({ libraryCount, catalogueCount, header, showPills = true }: { libraryCount: number; catalogueCount: number; header?: ReactNode; showPills?: boolean }) {
   const t = useT()
   return (
-    <StoryStage part="band" labelledBy="stories-catalogue-title">
+    <section aria-labelledby="stories-catalogue-title">
       {header}
       <div className={cn('flex flex-col gap-4 px-4 pb-6 md:px-10 md:pt-8 md:pb-10', header === undefined ? 'pt-5' : 'pt-3')}>
         <h1 id="stories-catalogue-title" className="type-display text-foreground max-md:sr-only">
           {t('story.catalogue.title')}
         </h1>
         <p className="max-w-2xl text-muted-foreground type-lead">{t('story.catalogue.stageLead')}</p>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className={STAGE_PILL}>{t('story.catalogue.libraryCount', { count: libraryCount })}</span>
-          <span className={STAGE_PILL}>{t('story.catalogue.totalCount', { count: catalogueCount })}</span>
-        </div>
+        {showPills ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={STAGE_PILL}>{t('story.catalogue.libraryCount', { count: libraryCount })}</span>
+            <span className={STAGE_PILL}>{t('story.catalogue.totalCount', { count: catalogueCount })}</span>
+          </div>
+        ) : null}
       </div>
-    </StoryStage>
+    </section>
   )
 }
 
@@ -114,14 +118,14 @@ function LibrarySection({ model }: { model: StoriesModel }) {
       </AppLink>
     )
   return (
-    <section aria-labelledby="stories-library" className="flex flex-col gap-4 md:gap-6">
+    <section aria-labelledby="stories-library" className="flex min-w-0 flex-col gap-4 md:gap-6">
       <SectionHead id="stories-library" part="sh" title={t('story.tab.library')} hint={t('story.library.hint')} action={more} />
       {model.library.length === 0 ? (
-        <div className="rounded-4xl border border-border bg-surface-raised p-6 shadow-card-rest md:p-8">
+        <SectionSurface className="rounded-4xl p-6 md:p-8">
           <p className="text-muted-foreground type-body">{t('story.library.emptyBody')}</p>
-        </div>
+        </SectionSurface>
       ) : (
-        <ul data-part="books" aria-label={t('story.tab.library')} className="-mx-4 flex scrollbar-none gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-4 md:gap-6 md:overflow-visible md:px-0 lg:grid-cols-5">
+        <ul data-part="books" aria-label={t('story.tab.library')} className="-mx-4 flex scrollbar-none gap-4 overflow-x-auto px-4 pt-2 pb-2 md:mx-0 md:grid md:grid-cols-4 md:gap-6 md:overflow-visible md:px-0 md:pt-0 lg:grid-cols-5">
           {model.library.map((story, index) => (
             <StoryShelfLink key={story.id} part={partOf('books', index)} story={story} className={cn('w-30 large-type:max-md:w-44 shrink-0 md:w-auto', index >= LIBRARY_ROW && 'md:hidden')} />
           ))}
@@ -136,10 +140,10 @@ function DiscoverSection({ model, onFilterChange, onClear }: { model: StoriesMod
   const { filter } = model
   const sheet = <StoryFilterSheet filter={filter} activeCount={model.sheetFilterCount} tags={model.tags} languages={model.languages} onFilterChange={onFilterChange} onClear={onClear} />
   return (
-    <section aria-labelledby="stories-discover" className="flex flex-col gap-4 md:gap-6">
+    <section aria-labelledby="stories-discover" className="flex min-w-0 flex-col gap-4 md:gap-6">
       <SectionHead id="stories-discover" part="sh-2" title={t('story.discover.title')} action={model.levels.length === 0 ? sheet : undefined} />
       {model.levels.length === 0 ? null : (
-        <div data-filter-bar="" className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-border bg-surface-raised px-4 py-3 shadow-card-rest md:px-5 md:py-3">
+        <SectionSurface radius="lg" data-filter-bar="" className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-5 md:py-3">
           <ToggleGroup
             data-part="cl"
             aria-label={t('story.filter.level')}
@@ -157,10 +161,10 @@ function DiscoverSection({ model, onFilterChange, onClear }: { model: StoriesMod
             ))}
           </ToggleGroup>
           {sheet}
-        </div>
+        </SectionSurface>
       )}
       {model.discover.length === 0 ? (
-        <div className={RAISED_EMPTY}>
+        <SectionSurface className="rounded-4xl p-6 md:p-10">
           <Empty className="p-0 md:p-0">
             <EmptyHeader>
               <EmptyTitle>{t('story.catalogue.noMatchTitle')}</EmptyTitle>
@@ -172,9 +176,9 @@ function DiscoverSection({ model, onFilterChange, onClear }: { model: StoriesMod
               </Button>
             </EmptyContent>
           </Empty>
-        </div>
+        </SectionSurface>
       ) : (
-        <StoryShelfGrid part="books-2" label={t('story.discover.title')}>
+        <StoryShelfGrid part="books-2" label={t('story.discover.title')} className="pt-2">
           {model.discover.map((story, index) => (
             <StoryShelfLink key={story.id} part={partOf('books-2', index)} story={story} />
           ))}
@@ -187,9 +191,11 @@ function DiscoverSection({ model, onFilterChange, onClear }: { model: StoriesMod
 function LibraryPage({ model }: { model: StoriesModel }) {
   const t = useT()
   return (
-    <div data-launch-state="ready" className={ROOT}>
-      <StoryStage part="band" labelledBy="stories-library-page">
-        <div className="flex flex-col gap-3 px-4 pt-4 pb-6 md:gap-4 md:px-10 md:pt-8 md:pb-10">
+    <StagePageShell
+      tone="story"
+      launchState="ready"
+      band={
+        <section aria-labelledby="stories-library-page" className="flex flex-col gap-3 px-4 pt-4 pb-6 md:gap-4 md:px-10 md:pt-8 md:pb-10">
           <AppLink to="/stories" className="inline-flex min-h-11 items-center gap-1 self-start text-muted-foreground type-label hover:text-foreground">
             <ChevronLeftIcon aria-hidden="true" className="size-4" />
             {t('story.catalogue.title')}
@@ -199,48 +205,52 @@ function LibraryPage({ model }: { model: StoriesModel }) {
           </h1>
           <p className="max-w-2xl text-muted-foreground type-lead">{t('story.library.hint')}</p>
           <span className={STAGE_PILL}>{t('story.catalogue.libraryCount', { count: model.library.length })}</span>
-        </div>
-      </StoryStage>
-      <div className={cn(PAGE, 'gap-8 pt-8 pb-12 md:pt-14 md:pb-16')}>
-        {model.library.length === 0 ? (
-          <div className={RAISED_EMPTY}>
-            <Empty className="p-0 md:p-0">
-              <EmptyHeader>
-                <EmptyMedia>
-                  <CoverIllustration illustrationKey={EMPTY_STATE_ILLUSTRATION['ST-C-STORIES-LIBRARY-EMPTY']} seed="ST-C-STORIES-LIBRARY-EMPTY" className="size-28" />
-                </EmptyMedia>
-                <EmptyTitle>{t('story.library.emptyTitle')}</EmptyTitle>
-                <EmptyDescription>{t('story.library.emptyBody')}</EmptyDescription>
-              </EmptyHeader>
-              <EmptyContent>
-                <AppLink to="/stories" className={buttonVariants({ size: 'lg' })}>
-                  {t('story.library.browse')}
-                </AppLink>
-              </EmptyContent>
-            </Empty>
-          </div>
-        ) : (
-          <StoryShelfGrid label={t('story.tab.library')}>
-            {model.library.map((story) => (
-              <StoryShelfLink key={story.id} story={story} />
-            ))}
-          </StoryShelfGrid>
-        )}
-      </div>
-    </div>
+        </section>
+      }
+      bodyClassName="gap-8 pt-8 md:pt-12"
+    >
+      {model.library.length === 0 ? (
+        <SectionSurface className="rounded-4xl p-6 md:p-10">
+          <Empty className="p-0 md:p-0">
+            <EmptyHeader>
+              <EmptyMedia>
+                <CoverIllustration illustrationKey={EMPTY_STATE_ILLUSTRATION['ST-C-STORIES-LIBRARY-EMPTY']} seed="ST-C-STORIES-LIBRARY-EMPTY" className="size-28" />
+              </EmptyMedia>
+              <EmptyTitle>{t('story.library.emptyTitle')}</EmptyTitle>
+              <EmptyDescription>{t('story.library.emptyBody')}</EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <AppLink to="/stories" className={buttonVariants({ size: 'lg' })}>
+                {t('story.library.browse')}
+              </AppLink>
+            </EmptyContent>
+          </Empty>
+        </SectionSurface>
+      ) : (
+        <StoryShelfGrid label={t('story.tab.library')} className="pt-2">
+          {model.library.map((story) => (
+            <StoryShelfLink key={story.id} story={story} />
+          ))}
+        </StoryShelfGrid>
+      )}
+    </StagePageShell>
   )
 }
 
 export function StoriesView({ status, model, tab, onFilterChange, onClear, onRetry }: StoriesViewProps) {
   const t = useT()
-  const switcher = (className?: string) => (
-    <ReadHubSwitcher active="stories" booksLabel={t('nav.ebooks')} storiesLabel={t('nav.stories')} navLabel={t('nav.readHub.switcher')} className={className} />
+  const stageSwitcher = (
+    <ReadHubSwitcher active="stories" booksLabel={t('nav.ebooks')} storiesLabel={t('nav.stories')} navLabel={t('nav.readHub.switcher')} className="pt-2.5 pb-0" />
   )
   if (status === 'error') {
     return (
-      <div data-launch-state="error" className={ROOT}>
-        {switcher()}
-        <div className={cn(PAGE, 'pt-4 pb-10 md:pt-6')}>
+      <StagePageShell
+        tone="story"
+        launchState="error"
+        band={<StoriesCatalogueStage libraryCount={0} catalogueCount={0} header={stageSwitcher} showPills={false} />}
+        bodyClassName="pt-6 md:pt-8"
+      >
+        <SectionSurface className="rounded-4xl p-5 md:p-6">
           <Alert variant="destructive">
             <AlertTitle>{t('story.error.title')}</AlertTitle>
             <AlertDescription>{t('story.error.body')}</AlertDescription>
@@ -250,46 +260,50 @@ export function StoriesView({ status, model, tab, onFilterChange, onClear, onRet
               </Button>
             </AlertAction>
           </Alert>
-        </div>
-      </div>
+        </SectionSurface>
+      </StagePageShell>
     )
   }
-  if (status === 'loading' || model === null) return <StoriesSkeleton />
+  if (status === 'loading' || model === null) return <StoriesSkeleton header={stageSwitcher} />
   if (model.catalogueCount === 0) {
     return (
-      <div data-launch-state="ready" className={ROOT}>
-        {switcher()}
-        <div className={cn(PAGE, 'pt-4 pb-10 md:pt-10 md:pb-16')}>
-          <h1 className="sr-only type-title">{t('story.catalogue.title')}</h1>
-          <div className={RAISED_EMPTY}>
-            <Empty className="p-0 md:p-0">
-              <EmptyHeader>
-                <EmptyMedia>
-                  <CoverIllustration illustrationKey={EMPTY_STATE_ILLUSTRATION['ST-C-STORIES-EMPTY']} seed="ST-C-STORIES-EMPTY" className="size-28" />
-                </EmptyMedia>
-                <EmptyTitle>{t('story.catalogue.emptyTitle')}</EmptyTitle>
-                <EmptyDescription>{t('story.catalogue.emptyBody')}</EmptyDescription>
-              </EmptyHeader>
-            </Empty>
-          </div>
-        </div>
-      </div>
+      <StagePageShell
+        tone="story"
+        launchState="ready"
+        band={<StoriesCatalogueStage libraryCount={0} catalogueCount={0} header={stageSwitcher} showPills={false} />}
+        bodyClassName="pt-6 md:pt-10"
+      >
+        <SectionSurface className="rounded-4xl p-6 md:p-10">
+          <Empty className="p-0 md:p-0">
+            <EmptyHeader>
+              <EmptyMedia>
+                <CoverIllustration illustrationKey={EMPTY_STATE_ILLUSTRATION['ST-C-STORIES-EMPTY']} seed="ST-C-STORIES-EMPTY" className="size-28" />
+              </EmptyMedia>
+              <EmptyTitle>{t('story.catalogue.emptyTitle')}</EmptyTitle>
+              <EmptyDescription>{t('story.catalogue.emptyBody')}</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        </SectionSurface>
+      </StagePageShell>
     )
   }
   if (tab === 'library') return <LibraryPage model={model} />
   const hero = model.hero !== null && model.hero.reading !== null ? { ...model.hero, reading: model.hero.reading } : null
-  const stageSwitcher = switcher('pt-2.5 pb-0')
   return (
-    <div data-launch-state="ready" className={ROOT}>
-      {hero === null ? (
-        <StoriesCatalogueStage libraryCount={model.library.length} catalogueCount={model.catalogueCount} header={stageSwitcher} />
-      ) : (
-        <StoriesHero story={hero} header={stageSwitcher} />
-      )}
-      <div className={cn(PAGE, 'gap-12 pt-8 pb-12 md:gap-16 md:pt-14 md:pb-16')}>
-        <LibrarySection model={model} />
-        <DiscoverSection model={model} onFilterChange={onFilterChange} onClear={onClear} />
-      </div>
-    </div>
+    <StagePageShell
+      tone="story"
+      launchState="ready"
+      band={
+        hero === null ? (
+          <StoriesCatalogueStage libraryCount={model.library.length} catalogueCount={model.catalogueCount} header={stageSwitcher} />
+        ) : (
+          <StoriesHero story={hero} header={stageSwitcher} />
+        )
+      }
+      bodyClassName="gap-12 pt-8 md:gap-16 md:pt-12"
+    >
+      <LibrarySection model={model} />
+      <DiscoverSection model={model} onFilterChange={onFilterChange} onClear={onClear} />
+    </StagePageShell>
   )
 }

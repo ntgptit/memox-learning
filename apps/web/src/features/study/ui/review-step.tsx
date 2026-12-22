@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } fr
 
 import { Button } from '@/components/ui/button'
 import { useT } from '@/shared/hooks/use-t'
+import { ActionGroup } from '@/shared/ui'
 
 import type { createWheelPager } from '../hooks/wheel-pager'
 
@@ -112,15 +113,15 @@ export function ReviewStep({ card, deckName, position, canGoBack, onBack, onNext
           <GameCardMeaning face={card.back} />
         </GameCard>
       </div>
-      <div data-part="focusmain/cl" className="flex flex-col items-center gap-3 md:flex-row md:justify-center">
-        <Button data-part="focusmain/cl/btn" variant="outline" disabled={!canGoBack} onClick={onBack}>
+      <ActionGroup data-part="focusmain/cl" className="w-full max-w-md justify-center">
+        <Button data-part="focusmain/cl/btn" variant="outline" size="lg" disabled={!canGoBack} onClick={onBack}>
           {t('study.review.prevPage')}
         </Button>
         <Button data-part="focusmain/cl/btn-2" size="lg" onClick={onNext}>
           {t('study.review.next')}
           <ChevronRightIcon data-icon="inline-end" aria-hidden="true" />
         </Button>
-      </div>
+      </ActionGroup>
       <KeyHints
         hints={[
           { cap: '←', label: t('study.keys.previous') },

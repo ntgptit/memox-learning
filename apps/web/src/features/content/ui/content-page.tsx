@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 import { Badge } from '@/components/ui/badge'
 import { useT } from '@/shared/hooks/use-t'
-import { adminPageVariants } from '@/shared/ui'
+import { AdminPageHeader, AdminPageShell } from '@/shared/ui'
 
 export type ContentPageId = 'decks' | 'tags' | 'sources' | 'media'
 
@@ -23,16 +23,14 @@ export function ContentPage({
 }) {
   const t = useT()
   return (
-    <div className={adminPageVariants({ measure, density })}>
-      <header data-part="ph" className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-balance type-title text-foreground max-md:sr-only">{t(`admin.nav.${NAV_PAGE[page]}`)}</h1>
-          <p className="text-pretty type-meta text-muted-foreground">{t(`admin.content.subtitle.${page}`)}</p>
-        </div>
-        {action}
-      </header>
+    <AdminPageShell measure={measure} density={density}>
+      <AdminPageHeader
+        title={t(`admin.nav.${NAV_PAGE[page]}`)}
+        subtitle={t(`admin.content.subtitle.${page}`)}
+        actions={action}
+      />
       {children}
-    </div>
+    </AdminPageShell>
   )
 }
 

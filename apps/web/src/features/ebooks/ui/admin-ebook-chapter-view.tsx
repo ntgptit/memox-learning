@@ -1,6 +1,6 @@
 import type { EbookRuntimeHost, EbookVolumeDefinition } from '@memox/ebook-templates/renderer'
 import { BookOpenIcon, ChevronLeftIcon, SaveIcon, SendIcon, UploadIcon } from 'lucide-react'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useIntl } from 'react-intl'
 
 import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -15,8 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { useT } from '@/shared/hooks/use-t'
 import { languageDisplayName } from '@/shared/lib/language-name'
-import { cn } from '@/shared/lib/utils'
-import { ActionGroup, adminPageVariants, AppLink, ConfirmDialog, FileField } from '@/shared/ui'
+import { ActionGroup, AdminPageShell, AppLink, ConfirmDialog, FileField, SectionSurface } from '@/shared/ui'
 
 import type { ChapterValidationResult } from '../domain/chapter-validation'
 import type { AdminChapterStudioData, AdminMediaAssetStatus } from '../domain/ebook-admin-models'
@@ -70,20 +69,21 @@ export function AdminEbookChapterView(props: AdminEbookChapterViewProps) {
   } = props
   const t = useT()
   const { locale } = useIntl()
+  const ids = { source: useId(), lang: useId(), translation: useId() }
   const [confirmReloadOpen, setConfirmReloadOpen] = useState(false)
 
   if (status === 'loading') {
     return (
-      <div className={adminPageVariants({ measure: 'wide', density: 'compact' })}>
+      <AdminPageShell measure="wide" density="compact">
         <Skeleton className="h-24" />
         <Skeleton className="h-96" />
-      </div>
+      </AdminPageShell>
     )
   }
 
   if (status === 'error') {
     return (
-      <div className={adminPageVariants({ measure: 'wide', density: 'compact' })}>
+      <AdminPageShell measure="wide" density="compact">
         <Alert variant="destructive">
           <AlertTitle>{t('ebooks.admin.title')}</AlertTitle>
           <AlertDescription>{t('ebooks.admin.loadError')}</AlertDescription>
@@ -91,28 +91,30 @@ export function AdminEbookChapterView(props: AdminEbookChapterViewProps) {
             <Button size="sm" variant="outline" onClick={onReload}>{t('ebooks.shelf.retry')}</Button>
           </AlertAction>
         </Alert>
-      </div>
+      </AdminPageShell>
     )
   }
 
   if (status === 'notFound' || studio === null || studio.book === null || studio.chapter === null) {
     return (
-      <div className={adminPageVariants({ measure: 'wide', density: 'compact' })}>
-        <Empty>
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <BookOpenIcon aria-hidden="true" />
-            </EmptyMedia>
-            <EmptyTitle>{t('ebooks.admin.chapter.notFoundTitle')}</EmptyTitle>
-            <EmptyDescription>{t('ebooks.admin.chapter.notFoundBody')}</EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent>
-            <AppLink to="/admin/ebooks" className={buttonVariants({ variant: 'default', size: 'default' })}>
-              {t('ebooks.admin.backToList')}
-            </AppLink>
-          </EmptyContent>
-        </Empty>
-      </div>
+      <AdminPageShell measure="wide" density="compact">
+        <SectionSurface surface="outlined" className="py-10">
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <BookOpenIcon aria-hidden="true" />
+              </EmptyMedia>
+              <EmptyTitle>{t('ebooks.admin.chapter.notFoundTitle')}</EmptyTitle>
+              <EmptyDescription>{t('ebooks.admin.chapter.notFoundBody')}</EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <AppLink to="/admin/ebooks" className={buttonVariants({ variant: 'default', size: 'default' })}>
+                {t('ebooks.admin.backToList')}
+              </AppLink>
+            </EmptyContent>
+          </Empty>
+        </SectionSurface>
+      </AdminPageShell>
     )
   }
 
@@ -130,20 +132,33 @@ export function AdminEbookChapterView(props: AdminEbookChapterViewProps) {
   const actionsBlocked = busy || loadedVolume === null
   const issueCount = validation.issues.length
 
+  const previewPane = (
+    <AdminEbookChapterPreview
+      document={validation.document}
+      host={host}
+      loadedVolume={loadedVolume}
+      availableMediaAssetIds={availableMediaAssetIds}
+      previewMode={previewMode}
+      showTranslation={showTranslation}
+      onModeChange={onPreviewModeChange}
+      onToggleTranslation={onToggleTranslation}
+    />
+  )
+
   return (
-    <div className={cn(adminPageVariants({ measure: 'workbench', density: 'compact' }), 'lg:h-admin-workbench lg:overflow-hidden')}>
+    <AdminPageShell measure="workbench" density="compact" className="lg:h-admin-workbench lg:overflow-hidden">
       <header data-part="ph" className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border bg-surface-raised px-4 py-2.5">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+        <div className="flex min-w-0 flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3 sm:gap-y-1">
           <AppLink
             to="/admin/ebooks/$ebookId"
             params={{ ebookId }}
-            className="inline-flex min-h-11 items-center gap-1 type-label text-muted-foreground hover:text-foreground"
+            className="inline-flex min-h-11 items-center gap-1 self-start type-label text-muted-foreground hover:text-foreground"
           >
             <ChevronLeftIcon aria-hidden="true" className="size-4" />
             {t('ebooks.admin.backToBook')}
           </AppLink>
+          <h1 data-free-name="" className="truncate type-heading text-foreground">{chapter.title}</h1>
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <h1 data-free-name="" className="truncate type-heading text-foreground">{chapter.title}</h1>
             <Badge variant="secondary">{t('ebooks.detail.chapterNumber', { number: chapter.chapterNumber })}</Badge>
             <Badge variant="outline">{book.templateKey}</Badge>
             <Badge variant="outline">
@@ -171,7 +186,7 @@ export function AdminEbookChapterView(props: AdminEbookChapterViewProps) {
       </header>
 
       <div className="grid min-h-0 min-w-0 flex-1 grid-cols-1 lg:grid-cols-12 lg:overflow-hidden">
-        <div className="flex min-h-0 min-w-0 flex-col gap-3 border-border p-4 lg:col-span-6 lg:overflow-y-auto lg:border-r">
+        <div className="@container flex min-h-0 min-w-0 flex-col gap-3 border-border p-4 lg:col-span-6 lg:overflow-y-auto lg:border-r">
           {conflictError ? (
             <Alert variant="destructive">
               <AlertTitle>{t('ebooks.admin.chapter.conflictTitle')}</AlertTitle>
@@ -192,13 +207,14 @@ export function AdminEbookChapterView(props: AdminEbookChapterViewProps) {
           ) : null}
 
           <Tabs defaultValue="source" className="flex min-h-0 flex-1 flex-col gap-3">
-            <TabsList className="w-full justify-start overflow-x-auto scrollbar-none">
+            <TabsList className="w-full justify-start overflow-x-auto scrollbar-none lg:grid lg:grid-cols-3">
               <TabsTrigger value="source">{t('ebooks.admin.chapter.tabSource')}</TabsTrigger>
               <TabsTrigger value="translations">{t('ebooks.admin.chapter.tabTranslations')}</TabsTrigger>
               <TabsTrigger value="media">
                 {t('ebooks.admin.chapter.tabMediaValidation')}
                 {issueCount > 0 ? <Badge variant="destructive">{issueCount}</Badge> : null}
               </TabsTrigger>
+              <TabsTrigger value="preview" className="lg:hidden">{t('ebooks.admin.chapter.previewSection')}</TabsTrigger>
             </TabsList>
 
             <TabsContent value="source" keepMounted className="flex min-h-0 flex-col gap-3">
@@ -216,8 +232,9 @@ export function AdminEbookChapterView(props: AdminEbookChapterViewProps) {
                 />
               </div>
               <Field className="flex min-h-0 flex-1 flex-col">
-                <FieldLabel className="sr-only">{t('ebooks.admin.chapter.sourceSection')}</FieldLabel>
+                <FieldLabel htmlFor={ids.source} className="sr-only">{t('ebooks.admin.chapter.sourceSection')}</FieldLabel>
                 <Textarea
+                  id={ids.source}
                   rows={18}
                   value={documentText}
                   placeholder={t('ebooks.admin.chapter.sourcePlaceholder')}
@@ -242,13 +259,13 @@ export function AdminEbookChapterView(props: AdminEbookChapterViewProps) {
                 />
               </div>
               <Field>
-                <FieldLabel>{t('ebooks.admin.chapter.translationLanguage')}</FieldLabel>
+                <FieldLabel htmlFor={ids.lang}>{t('ebooks.admin.chapter.translationLanguage')}</FieldLabel>
                 <Select
                   items={languageItems}
                   value={selectedTranslationLang}
                   onValueChange={(next: string | null) => { if (next !== null) onSelectTranslationLang(next) }}
                 >
-                  <SelectTrigger size="sm" aria-label={t('ebooks.admin.chapter.translationLanguage')} className="w-full">
+                  <SelectTrigger id={ids.lang} size="sm" aria-label={t('ebooks.admin.chapter.translationLanguage')} className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -261,8 +278,9 @@ export function AdminEbookChapterView(props: AdminEbookChapterViewProps) {
                 </Select>
               </Field>
               <Field className="flex min-h-0 flex-1 flex-col">
-                <FieldLabel className="sr-only">{t('ebooks.admin.chapter.translationsSection')}</FieldLabel>
+                <FieldLabel htmlFor={ids.translation} className="sr-only">{t('ebooks.admin.chapter.translationsSection')}</FieldLabel>
                 <Textarea
+                  id={ids.translation}
                   rows={14}
                   value={translationTexts[selectedTranslationLang] ?? '{}'}
                   placeholder={t('ebooks.admin.chapter.translationPlaceholder')}
@@ -286,20 +304,15 @@ export function AdminEbookChapterView(props: AdminEbookChapterViewProps) {
                 onUploadImages={onUploadImages}
               />
             </TabsContent>
+
+            <TabsContent value="preview" keepMounted className="flex flex-col gap-4 lg:hidden">
+              {previewPane}
+            </TabsContent>
           </Tabs>
         </div>
 
-        <div className="flex min-h-0 min-w-0 flex-col bg-background p-4 lg:col-span-6 lg:overflow-y-auto">
-          <AdminEbookChapterPreview
-            document={validation.document}
-            host={host}
-            loadedVolume={loadedVolume}
-            availableMediaAssetIds={availableMediaAssetIds}
-            previewMode={previewMode}
-            showTranslation={showTranslation}
-            onModeChange={onPreviewModeChange}
-            onToggleTranslation={onToggleTranslation}
-          />
+        <div className="@container hidden min-h-0 min-w-0 flex-col bg-background p-4 lg:col-span-6 lg:flex lg:overflow-y-auto">
+          {previewPane}
         </div>
       </div>
       <ConfirmDialog
@@ -315,6 +328,6 @@ export function AdminEbookChapterView(props: AdminEbookChapterViewProps) {
           onReload()
         }}
       />
-    </div>
+    </AdminPageShell>
   )
 }

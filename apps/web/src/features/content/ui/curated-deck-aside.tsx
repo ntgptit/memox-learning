@@ -3,7 +3,7 @@ import { useIntl } from 'react-intl'
 
 import { Badge } from '@/components/ui/badge'
 import { useT } from '@/shared/hooks/use-t'
-import { AppLink } from '@/shared/ui'
+import { AppLink, SectionSurface } from '@/shared/ui'
 
 import type { CuratedDeckDetail } from '../data/curated-decks-admin'
 import { deckTitle } from '../domain/curated-deck'
@@ -25,7 +25,7 @@ export function CuratedDeckFactsList({ deck, facts }: { deck: CuratedDeckDetail;
     { label: t('admin.decks.updatedHeading'), value: formatDate(deck.updatedAt, { day: 'numeric', month: 'numeric', year: 'numeric' }) },
   ]
   return (
-    <section aria-labelledby="curated-facts" className="flex min-w-0 flex-col gap-4 rounded-3xl border border-border bg-surface-raised p-5 shadow-card-rest">
+    <SectionSurface as="section" radius="lg" aria-labelledby="curated-facts" className="flex min-w-0 flex-col gap-4 p-5">
       <h2 id="curated-facts" className="type-heading text-foreground">
         {t('admin.decks.summary')}
       </h2>
@@ -44,7 +44,7 @@ export function CuratedDeckFactsList({ deck, facts }: { deck: CuratedDeckDetail;
         </div>
       </dl>
       {deck.description.trim() === '' ? null : <p className="text-pretty break-words type-body text-muted-foreground">{deck.description}</p>}
-    </section>
+    </SectionSurface>
   )
 }
 
@@ -56,21 +56,23 @@ export function CuratedSubDecks({ node }: { node: TreeNode }) {
       <h2 id="curated-subdecks" className="type-heading text-foreground">
         {t('admin.decks.subDecks', { count: node.children.length })}
       </h2>
-      <ul aria-labelledby="curated-subdecks" className="flex flex-col divide-y divide-border overflow-hidden rounded-3xl border border-border bg-surface-raised shadow-card-rest">
-        {node.children.map((child) => (
-          <li key={child.deck.id} className="min-w-0">
-            <AppLink to="/admin/content/decks/$deckId" params={{ deckId: child.deck.id }} className="flex min-w-0 items-center gap-3 px-4 py-3 motion-safe:transition-colors hover:bg-chip md:px-5">
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span data-free-name="" className="text-pretty type-item text-foreground">{deckTitle(child.deck)}</span>
-                <span className="type-meta text-muted-foreground">
-                  {[t('admin.decks.cardCount', { count: child.cardTotal }), ...(child.subDeckTotal > 0 ? [t('admin.decks.subDeckCount', { count: child.subDeckTotal })] : [])].join(' · ')}
+      <SectionSurface density="flush" radius="lg" className="overflow-hidden">
+        <ul aria-labelledby="curated-subdecks" className="flex flex-col divide-y divide-border">
+          {node.children.map((child) => (
+            <li key={child.deck.id} className="min-w-0">
+              <AppLink to="/admin/content/decks/$deckId" params={{ deckId: child.deck.id }} className="flex min-w-0 items-center gap-3 px-4 py-3 motion-safe:transition-colors hover:bg-chip md:px-5">
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span data-free-name="" className="text-pretty type-item text-foreground">{deckTitle(child.deck)}</span>
+                  <span className="type-meta text-muted-foreground">
+                    {[t('admin.decks.cardCount', { count: child.cardTotal }), ...(child.subDeckTotal > 0 ? [t('admin.decks.subDeckCount', { count: child.subDeckTotal })] : [])].join(' · ')}
+                  </span>
                 </span>
-              </span>
-              <ChevronRightIcon aria-hidden="true" className="size-5 shrink-0 text-link" />
-            </AppLink>
-          </li>
-        ))}
-      </ul>
+                <ChevronRightIcon aria-hidden="true" className="size-5 shrink-0 text-link" />
+              </AppLink>
+            </li>
+          ))}
+        </ul>
+      </SectionSurface>
     </section>
   )
 }

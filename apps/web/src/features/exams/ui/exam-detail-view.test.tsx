@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { ExamOverview } from '../data/exam-overview'
 
 import { ExamAttemptsTab, ExamWordsTab } from './exam-attempts-tab'
@@ -80,13 +81,14 @@ describe('ExamDetailView (S25, SCR-C-EXAM-DETAIL)', () => {
   it('starts the whole paper or one part of a test (ACT-C-EXAM-DETAIL-START) and offers the download (ACT-C-EXAM-DETAIL-DOWNLOAD)', async () => {
     const onStartRequest = vi.fn()
     const onDownloadRequest = vi.fn()
-    await renderWithRouter(<ExamDetailView {...props({ onStartRequest, onDownloadRequest })} />)
+    const { container } = await renderWithRouter(<ExamDetailView {...props({ onStartRequest, onDownloadRequest })} />)
     await userEvent.click(await screen.findByRole('button', { name: 'Thi thử cả đề' }))
     expect(onStartRequest).toHaveBeenLastCalledWith(choices[0])
     await userEvent.click(screen.getByRole('button', { name: 'Thi một phần' }))
     expect(onStartRequest).toHaveBeenLastCalledWith(null)
     await userEvent.click(screen.getByRole('button', { name: 'Tải về máy' }))
     expect(onDownloadRequest).toHaveBeenCalled()
+    assertScreenContracts(container)
   })
 
   it('resumes a running attempt as the one filled button with a running progress strip (ST-C-EXAM-DETAIL-IN-PROGRESS, ACT-C-EXAM-DETAIL-RESUME)', async () => {
@@ -96,6 +98,7 @@ describe('ExamDetailView (S25, SCR-C-EXAM-DETAIL)', () => {
     expect(screen.getByText('Đang làm dở')).toHaveAttribute('data-slot', 'badge')
     expect(screen.getByRole('progressbar', { name: 'Đã trả lời 12/100 câu' })).toHaveAttribute('aria-valuenow', '12')
     expect(container.querySelector('[data-part="band"]')).toHaveClass('dark', 'scheme-stage', 'bg-stage', 'bg-stage-exam')
+    assertScreenContracts(container)
   })
 
   it('waits while the content is fetched (ST-C-EXAM-DETAIL-FETCHING)', async () => {
@@ -152,16 +155,24 @@ describe('ExamDetailView (S25, SCR-C-EXAM-DETAIL)', () => {
     second.unmount()
     const third = await renderWithRouter(<ExamDetailView {...props({ status: 'notFound', overview: null })} />)
     expect(await screen.findByText('Không tìm thấy đề này')).toBeInTheDocument()
+    assertScreenContracts(third.container)
     third.unmount()
-    await renderWithRouter(<ExamDetailView {...props({ status: 'error', overview: null })} />)
+    const fourth = await renderWithRouter(<ExamDetailView {...props({ status: 'error', overview: null })} />)
     expect(await screen.findByText('Không tải được đề thi')).toBeInTheDocument()
+    assertScreenContracts(fourth.container)
   })
 })
 
 describe('the tabs of the exam page', () => {
-  it('overview: figures, the question to review and the empty marks (ST-C-EXAM-TAB-OVERVIEW-LOADED, -NO-MARKS, ACT-C-EXAM-TAB-OVERVIEW-REVIEW)', async () => {
+  it('overview: figures, the question to review and the empty marks without nested raised surfaces (ST-C-EXAM-TAB-OVERVIEW-LOADED, -NO-MARKS, ACT-C-EXAM-TAB-OVERVIEW-REVIEW)', async () => {
     const figures = { attempts: 3, closed: 2, accuracy: 64, answerRate: 92, best: 187, average: 176, latest: 181, maxScore: 200, durationMs: 18_760_000, lastActivityAt: null }
-    const { container } = await renderWithRouter(<ExamOverviewTab figures={figures} scope="full" onScopeChange={vi.fn()} scopes={['full', 'reading']} review={overview.review} marks={[]} />)
+    const { container } = await renderWithRouter(
+      <ExamDetailView
+        {...props({
+          overviewTab: <ExamOverviewTab figures={figures} scope="full" onScopeChange={vi.fn()} scopes={['full', 'reading']} review={overview.review} marks={[]} />,
+        })}
+      />,
+    )
     expect(await screen.findByText('64%')).toBeInTheDocument()
     expect(screen.getByText('187/200')).toBeInTheDocument()
     expect(screen.getByText('5:12:40')).toBeInTheDocument()
@@ -175,6 +186,7 @@ describe('the tabs of the exam page', () => {
     for (const group of groups) {
       expect(Array.from(group.children).map((child) => child.tagName)).toEqual(['DT', 'DD'])
     }
+    assertScreenContracts(container)
   })
 
   it('history: a closed attempt opens its result, a running one is discarded after a confirmation (ACT-C-EXAM-TAB-HISTORY-OPEN, -DISCARD)', async () => {
@@ -184,25 +196,56 @@ describe('the tabs of the exam page', () => {
       { ...base, attemptId: 'r1', mode: 'mock' as const, status: 'in_progress' as const, startedAt: '2026-12-08T09:00:00Z', submittedAt: null, totalScore: null, correctCount: null, answeredCount: 12 },
       { ...base, attemptId: 'c1', mode: 'mock' as const, status: 'submitted' as const, startedAt: '2026-12-01T09:00:00Z', submittedAt: '2026-12-01T10:00:00Z', totalScore: 181, correctCount: 80, answeredCount: 90 },
     ]
-    await renderWithRouter(<ExamAttemptsTab status="ready" online onRetry={vi.fn()} attempts={attempts} onDiscard={onDiscard} />)
+    const { container, unmount } = await renderWithRouter(
+      <ExamDetailView
+        {...props({
+          tab: 'history',
+          historyTab: <ExamAttemptsTab status="ready" online onRetry={vi.fn()} attempts={attempts} onDiscard={onDiscard} />,
+        })}
+      />,
+    )
     expect(await screen.findByRole('link', { name: /181 \/ 200/ })).toHaveAttribute('href', '/exams/attempts/c1/result')
+    assertScreenContracts(container)
     await userEvent.click(screen.getByRole('button', { name: 'Bỏ lượt đang làm: Thi thử cả đề' }))
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Bỏ lượt này' }))
     await userEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Bỏ lượt này' }))
     expect(onDiscard).toHaveBeenCalledWith('r1')
+    unmount()
+    const emptyHistory = await renderWithRouter(<ExamAttemptsTab status="ready" online onRetry={vi.fn()} attempts={[]} onDiscard={onDiscard} />)
+    expect(await screen.findByText('Bạn chưa làm đề này')).toBeInTheDocument()
+    assertScreenContracts(emptyHistory.container)
   })
 
-  it('words: the list and the copy after a confirmation, or why it cannot be shown (ST-C-EXAM-TAB-WORDS-LOADED, -OPEN, -UNAVAILABLE)', async () => {
+  it('words: filters vocabulary, copies after confirmation, or explains why it cannot be shown (ST-C-EXAM-TAB-WORDS-LOADED, -OPEN, -UNAVAILABLE)', async () => {
     const onCopy = vi.fn().mockResolvedValue(undefined)
-    const first = await renderWithRouter(<ExamWordsTab words={{ status: 'ready', total: 86, words: [{ term: '날씨', meaning: 'thời tiết' }] }} lang="ko" onCopy={onCopy} />)
+    const vocab = [
+      { term: '날씨', meaning: 'thời tiết' },
+      { term: '약속', meaning: 'cuộc hẹn' },
+      { term: '교통', meaning: 'giao thông' },
+      { term: '환경', meaning: 'môi trường' },
+      { term: '문화', meaning: 'văn hoá' },
+    ]
+    const first = await renderWithRouter(
+      <ExamDetailView
+        {...props({
+          tab: 'words',
+          wordsTab: <ExamWordsTab words={{ status: 'ready', total: 86, words: vocab }} lang="ko" onCopy={onCopy} />,
+        })}
+      />,
+    )
     expect(await screen.findByText('날씨')).toBeInTheDocument()
-    expect(screen.getByText('Hiện 1 trong 86 từ; bản sao có đủ.')).toBeInTheDocument()
+    expect(screen.getByText('Hiện 5 trong 86 từ; bản sao có đủ.')).toBeInTheDocument()
+    assertScreenContracts(first.container)
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Tìm kiếm' }), '날씨')
+    expect(screen.getByText('날씨')).toBeInTheDocument()
+    expect(screen.queryByText('문화')).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Thêm vào bộ thẻ của tôi' }))
     await userEvent.click(within(await screen.findByRole('alertdialog', { name: 'Thêm từ vựng của đề vào bộ thẻ?' })).getByRole('button', { name: 'Thêm vào bộ thẻ của tôi' }))
     expect(onCopy).toHaveBeenCalled()
     first.unmount()
-    await renderWithRouter(<ExamWordsTab words={{ status: 'unavailable' }} lang="ko" onCopy={onCopy} />)
+    const unavailable = await renderWithRouter(<ExamWordsTab words={{ status: 'unavailable' }} lang="ko" onCopy={onCopy} />)
     expect(await screen.findByText('Chưa xem được từ vựng')).toBeInTheDocument()
+    assertScreenContracts(unavailable.container)
   })
 })
 

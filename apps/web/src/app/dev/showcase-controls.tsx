@@ -120,6 +120,15 @@ export function ShowcaseControls() {
               <InputGroupInput aria-label={SAMPLE.search} placeholder={SAMPLE.search} />
             </InputGroup>
           </Sample>
+          <Sample label="inline cloze · 32 trong label 44">
+            <p className="flex flex-wrap items-center gap-1.5 type-body text-foreground">
+              <span>네,</span>
+              <label className="relative inline-flex min-h-11 items-center align-middle">
+                <Input size="inline" aria-label={SAMPLE.fieldLabel} placeholder="(1)" className="w-24 text-center" />
+              </label>
+              <span>도서관 열어요?</span>
+            </p>
+          </Sample>
         </div>
         <FieldGroup className="max-w-md">
           <Field>

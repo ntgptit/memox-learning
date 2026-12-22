@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { useT } from '@/shared/hooks/use-t'
-import { AppLink } from '@/shared/ui'
+import { AppLink, SectionSurface } from '@/shared/ui'
 
 import type { LibraryPlan, LibraryStep, LibraryTarget } from '../screens/library-plan'
 
@@ -22,10 +22,13 @@ export function LibraryBand({ plan, label }: { plan: LibraryPlan; label: string 
   const action = step === null ? null : step === 'review' ? t('deck.home.cta.review', { count: plan.dueCount }) : step === 'learn' ? t('deck.home.cta.learn', { count: plan.newCount }) : t('deck.home.hero.action.resume')
   const primary = buttonVariants({ size: 'lg', className: 'self-start md:self-auto' })
   return (
-    <section
+    <SectionSurface
+      as="section"
+      surface="tray"
+      density="flush"
       data-part="panel"
       aria-labelledby="library-band-title"
-      className="flex flex-col gap-4 rounded-3xl border border-border bg-surface-raised px-5 py-5 shadow-popover-elevated md:flex-row md:items-center md:justify-between md:gap-6 md:rounded-4xl md:px-8 md:py-6"
+      className="flex flex-col gap-4 px-5 py-5 md:flex-row md:items-center md:justify-between md:gap-6 md:px-8 md:py-6"
     >
       <div className="flex min-w-0 flex-col gap-1.5">
         <h2 data-part="panel/h3" id="library-band-title" className="type-item text-foreground">
@@ -59,6 +62,6 @@ export function LibraryBand({ plan, label }: { plan: LibraryPlan; label: string 
           </DropdownMenuContent>
         </DropdownMenu>
       )}
-    </section>
+    </SectionSurface>
   )
 }

@@ -13,7 +13,7 @@ import { Toggle } from '@/components/ui/toggle'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
-import { FileField } from '@/shared/ui'
+import { FileField, SectionSurface } from '@/shared/ui'
 
 import type { ChapterValidationIssue, ChapterValidationResult, ChapterValidationWarning } from '../domain/chapter-validation'
 import type { AdminMediaAssetStatus } from '../domain/ebook-admin-models'
@@ -73,7 +73,7 @@ export function AdminChapterValidationCard({
       : t('ebooks.admin.chapter.warning.translationKeyUnexpected', { lang: warning.lang, count: warning.count, keys: warning.keys })
 
   return (
-    <section aria-labelledby="admin-chapter-validation" className="flex flex-col gap-3 rounded-2xl border border-border bg-surface-raised p-4">
+    <SectionSurface as="section" aria-labelledby="admin-chapter-validation" className="flex flex-col gap-3 p-4">
       <h2 id="admin-chapter-validation" className="type-heading text-foreground">
         {t('ebooks.admin.chapter.validationTitle')}
       </h2>
@@ -127,7 +127,7 @@ export function AdminChapterValidationCard({
           ))}
         </div>
       </div>
-    </section>
+    </SectionSurface>
   )
 }
 
@@ -167,7 +167,7 @@ export function AdminEbookChapterPreview({
 
   return (
     <section aria-labelledby="admin-chapter-preview" className="flex min-h-0 flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-surface-raised p-3">
+      <SectionSurface density="compact" className="flex flex-wrap items-center justify-between gap-2 p-3">
         <h2 id="admin-chapter-preview" className="type-label text-foreground">
           {t('ebooks.admin.chapter.previewSection')}
         </h2>
@@ -235,12 +235,13 @@ export function AdminEbookChapterPreview({
             {t(showTranslation ? 'ebooks.translation.on' : 'ebooks.translation.off')}
           </Toggle>
         </div>
-      </div>
+      </SectionSurface>
 
       {document === null || host === null ? (
         <p className="type-meta text-muted-foreground">{t('ebooks.admin.chapter.previewInvalid')}</p>
       ) : (
         <div
+          data-preview-frame=""
           data-preview-viewport={viewport}
           data-preview-surface={surface}
           className={cn(
@@ -277,7 +278,7 @@ export function AdminChapterMediaSection({
 }) {
   const t = useT()
   return (
-    <section aria-labelledby="admin-chapter-media" className="flex flex-col gap-3 rounded-2xl border border-border bg-surface-raised p-4">
+    <SectionSurface as="section" aria-labelledby="admin-chapter-media" className="flex flex-col gap-3 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="admin-chapter-media" className="type-heading text-foreground">
           {t('ebooks.admin.chapter.mediaSection')}
@@ -301,7 +302,7 @@ export function AdminChapterMediaSection({
           {mediaIds.map((id) => {
             const assetStatus = mediaStatuses[id] ?? 'missing'
             return (
-              <li key={id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border px-3 py-2">
+              <li key={id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface-tint px-3 py-2">
                 <span className="break-all font-mono type-meta text-foreground">{id}</span>
                 <Badge variant={assetStatus === 'published' ? 'accent' : assetStatus === 'draft' ? 'secondary' : 'outline'}>
                   {t(`ebooks.admin.chapter.mediaStatus.${assetStatus}`)}
@@ -311,6 +312,6 @@ export function AdminChapterMediaSection({
           })}
         </ul>
       )}
-    </section>
+    </SectionSurface>
   )
 }

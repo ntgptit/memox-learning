@@ -1,3 +1,4 @@
+import { ShowcaseBlueprints } from './showcase-blueprints'
 import { ShowcaseBrand } from './showcase-brand'
 import { ShowcaseChoices } from './showcase-choices'
 import { ShowcaseDialog } from './showcase-dialog'
@@ -20,6 +21,7 @@ export function ShowcasePage() {
           <p className="text-muted-foreground type-body">Base UI, style luma, token của kit.css, thang chữ B, vật thể của bốn trụ cột.</p>
         </header>
         <ShowcaseFrame />
+        <ShowcaseBlueprints />
         <ShowcaseBrand />
         <ShowcaseObjects />
         <ShowcaseObjectLift />

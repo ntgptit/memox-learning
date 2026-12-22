@@ -3,12 +3,13 @@ import { motion, useReducedMotion } from 'motion/react'
 import { Badge } from '@/components/ui/badge'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
+import { SectionSurface } from '@/shared/ui'
 
 import type { ArenaStandings } from '../data/exam-arena'
 import type { PercentileSummary } from '../domain/exam-arena'
 import { formatClock } from '../domain/exam-clock'
 
-import { EXAM_BENTO_CARD, ExamFramedRowsSkeleton, ExamLoadError } from './exam-blocks'
+import { ExamLoadError, ExamRowsSkeleton } from './exam-blocks'
 
 export interface ExamArenaStandingsProps {
   standingsStatus: 'idle' | 'loading' | 'error' | 'ready'
@@ -27,19 +28,27 @@ export function ExamArenaStandings({ standingsStatus, standings, summary, online
   const reduced = useReducedMotion()
 
   if (standingsStatus === 'loading' || standingsStatus === 'idle') {
-    return <ExamFramedRowsSkeleton count={3} label={t('common.loading')} />
+    return (
+      <SectionSurface className="p-5 md:p-6">
+        <ExamRowsSkeleton rows={3} label={t('common.loading')} />
+      </SectionSurface>
+    )
   }
   if (standingsStatus === 'error' || standings === null) {
-    return <ExamLoadError title="exam.arena.errorTitle" online={online} onRetry={onRetry} />
+    return (
+      <SectionSurface className="p-5 md:p-6">
+        <ExamLoadError title="exam.arena.errorTitle" online={online} onRetry={onRetry} />
+      </SectionSurface>
+    )
   }
 
   const maxCount = Math.max(1, ...standings.histogram.map((bucket) => bucket.count))
   const myScore = standings.myEntry?.totalScore ?? null
 
   return (
-    <section aria-labelledby="arena-standings-title" className={cn(EXAM_BENTO_CARD, 'flex flex-col gap-6')}>
+    <SectionSurface as="section" aria-labelledby="arena-standings-title" className="flex min-w-0 flex-col gap-6 p-4 sm:p-5 md:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="arena-standings-title" className="type-heading text-foreground">
+        <h2 id="arena-standings-title" className="type-item text-foreground md:type-heading">
           {t('exam.arena.standingsTitle')}
         </h2>
         {summary === null ? null : (
@@ -120,14 +129,18 @@ export function ExamArenaStandings({ standingsStatus, standings, summary, online
                   <li
                     key={`${row.rank}-${row.displayName ?? 'anon'}-${row.totalScore}`}
                     className={cn(
-                      'flex items-center justify-between gap-3 rounded-2xl border px-4 py-3',
-                      row.isMe ? 'border-primary bg-surface-tint' : 'border-border bg-surface-raised',
+                      'flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3',
+                      row.isMe ? 'border-primary bg-surface-tint' : 'border-border bg-card',
                     )}
                   >
-                    <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
                       <span className="w-8 shrink-0 type-label text-muted-foreground tabular-nums">#{row.rank}</span>
-                      <span className="truncate type-item text-foreground">{row.displayName ?? t('exam.arena.anonymousName')}</span>
-                      {row.isMe ? <Badge variant="accent">{t('exam.arena.meBadge')}</Badge> : null}
+                      {row.displayName === null ? (
+                        <span className="min-w-0 truncate type-item text-foreground">{t('exam.arena.anonymousName')}</span>
+                      ) : (
+                        <span data-free-name="" className="min-w-0 truncate type-item text-foreground">{row.displayName}</span>
+                      )}
+                      {row.isMe ? <Badge variant="accent" className="shrink-0">{t('exam.arena.meBadge')}</Badge> : null}
                     </div>
                     <div className="flex shrink-0 items-center gap-4 tabular-nums">
                       <span className="type-meta text-muted-foreground">{formatDurationMs(row.durationMs)}</span>
@@ -143,6 +156,6 @@ export function ExamArenaStandings({ standingsStatus, standings, summary, online
           ) : null}
         </>
       )}
-    </section>
+    </SectionSurface>
   )
 }

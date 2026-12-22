@@ -1,4 +1,4 @@
-import { CheckCircle2Icon, ChevronLeftIcon, EyeIcon, EyeOffIcon, HeadphonesIcon, MicIcon, RotateCcwIcon, XCircleIcon } from 'lucide-react'
+import { CheckCircle2Icon, ChevronLeftIcon, EyeIcon, EyeOffIcon, MicIcon, RotateCcwIcon, XCircleIcon } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import { useState } from 'react'
 
@@ -10,14 +10,15 @@ import { Progress } from '@/components/ui/progress'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useT } from '@/shared/hooks/use-t'
+import { glueLastWord } from '@/shared/lib/glue-last-word'
 import { cn } from '@/shared/lib/utils'
-import { ActionGroup, AppLink, StickyBar } from '@/shared/ui'
+import { ActionGroup, AppLink, CoverIllustration, EMPTY_STATE_ILLUSTRATION, FocusPageShell, SectionSurface, StickyBar } from '@/shared/ui'
 
 import { DICTATION_DIFFICULTIES, type DictationDifficulty, type DictationGrade, type DictationLine, type TranscriptLine } from '../domain/listening-intensive'
 import type { ListeningMode } from '../hooks/use-listening-intensive'
 
 import { ExamAudio } from './exam-audio'
-import { EXAM_BENTO_CARD, EXAM_CARD_SURFACE, EXAM_PAGE_SHELL, ExamFramedRowsSkeleton, ExamLoadError } from './exam-blocks'
+import { ExamLoadError, ExamRowsSkeleton } from './exam-blocks'
 
 const DIFFICULTY_LABEL: Record<
   DictationDifficulty,
@@ -26,6 +27,15 @@ const DIFFICULTY_LABEL: Record<
   easy: 'exam.listening.difficulty.easy',
   medium: 'exam.listening.difficulty.medium',
   hard: 'exam.listening.difficulty.hard',
+}
+
+const DEFAULT_AUDIO_RATES: readonly number[] = [0.75, 1, 1.25, 1.5]
+
+function blankWidthClass(length: number): string {
+  if (length <= 4) return 'w-24'
+  if (length <= 6) return 'w-28'
+  if (length <= 8) return 'w-32'
+  return 'w-40'
 }
 
 export interface ListeningClipSummary {
@@ -40,7 +50,16 @@ export interface ExamListeningViewProps {
   clips: readonly ListeningClipSummary[]
   selectedClipId: string | null
   onSelectClip: (clipId: string) => void
-  audio: { mediaId: string; src: string | undefined; startSeconds: number | undefined; rate: number; unavailable?: boolean; onRetry?: () => void } | null
+  audio: {
+    mediaId: string
+    src: string | undefined
+    startSeconds: number | undefined
+    rate: number
+    rates?: readonly number[]
+    onRateChange?: (rate: number) => void
+    unavailable?: boolean
+    onRetry?: () => void
+  } | null
   mode: ListeningMode
   onModeChange: (mode: ListeningMode) => void
   difficulty: DictationDifficulty
@@ -60,29 +79,38 @@ export function ExamListeningView(props: ExamListeningViewProps) {
   const t = useT()
   const reduced = useReducedMotion()
   const [revealedLines, setRevealedLines] = useState<ReadonlySet<number>>(() => new Set())
+  const [localRate, setLocalRate] = useState<number | null>(null)
 
-  if (props.status === 'loading' || props.status === 'error') {
-    return (
-      <div className={EXAM_PAGE_SHELL}>
-        <div className="mx-auto flex w-full max-w-220 flex-col gap-6 px-4 pt-8 md:px-6">
-          {props.status === 'error' ? (
-            <ExamLoadError title="exam.listening.errorTitle" online={props.online} onRetry={props.onRetry} />
-          ) : (
-            <ExamFramedRowsSkeleton count={4} label={t('common.loading')} />
+  const selectedClip = props.clips.find((clip) => clip.id === props.selectedClipId) ?? props.clips[0] ?? null
+  const hasMobileClip = selectedClip !== null && props.status === 'ready'
+  const topBar = (
+    <StickyBar className={cn('top-13 border-border/80 bg-background/92 backdrop-blur-md md:top-16', !hasMobileClip && 'max-md:sr-only')}>
+      <div className="mx-auto flex w-full max-w-240 items-center gap-3 px-4 py-2 md:px-6 md:py-3">
+        <AppLink to="/exams" aria-label={t('exam.listening.back')} className={cn(buttonVariants({ variant: 'quiet', size: 'icon' }), 'max-md:hidden')}>
+          <ChevronLeftIcon aria-hidden="true" />
+        </AppLink>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <h1 className="truncate type-item text-foreground max-md:sr-only">{t('exam.listening.title')}</h1>
+          {!hasMobileClip ? null : (
+            <span data-free-name="" className="truncate type-meta text-muted-foreground">{selectedClip.title}</span>
           )}
         </div>
       </div>
+    </StickyBar>
+  )
+
+  if (props.status === 'loading' || props.status === 'error') {
+    return (
+      <FocusPageShell slot="exam-listening-shell" width="standard" topBar={topBar} mainClassName="gap-6 pt-6 md:pt-8">
+        <SectionSurface className="p-5 md:p-6">
+          {props.status === 'error' ? <ExamLoadError title="exam.listening.errorTitle" online={props.online} onRetry={props.onRetry} /> : <ExamRowsSkeleton rows={4} label={t('common.loading')} />}
+        </SectionSurface>
+      </FocusPageShell>
     )
   }
 
   const gradeById = new Map((props.grade?.blanks ?? []).map((item) => [item.id, item]))
-  const selectedClip = props.clips.find((clip) => clip.id === props.selectedClipId) ?? props.clips[0] ?? null
-  const blankNumberById = new Map(
-    props.exercise
-      .flatMap((line) => line.blankIds)
-      .map((id, index) => [id, index + 1]),
-  )
-
+  const blankNumberById = new Map(props.exercise.flatMap((line) => line.blankIds).map((id, index) => [id, index + 1]))
   const toggleReveal = (index: number) => {
     setRevealedLines((previous) => {
       const next = new Set(previous)
@@ -91,173 +119,143 @@ export function ExamListeningView(props: ExamListeningViewProps) {
       return next
     })
   }
+  const activeRate = props.audio === null ? 1 : (props.audio.onRateChange !== undefined ? props.audio.rate : (localRate ?? props.audio.rate))
 
   return (
-    <div className={EXAM_PAGE_SHELL}>
-      <StickyBar className="border-border/80 bg-background/92 backdrop-blur-md">
-        <div className="mx-auto flex w-full max-w-220 items-center gap-3 px-4 py-3 md:px-6">
-          <AppLink to="/exams" aria-label={t('exam.listening.back')} className={buttonVariants({ variant: 'quiet', size: 'icon' })}>
-            <ChevronLeftIcon aria-hidden="true" />
-          </AppLink>
-          <div className="flex min-w-0 flex-1 flex-col">
-            <h1 className="truncate type-item text-foreground">{t('exam.listening.title')}</h1>
-            {selectedClip === null ? null : <span className="truncate type-meta text-muted-foreground">{selectedClip.title}</span>}
-          </div>
-        </div>
-      </StickyBar>
+    <FocusPageShell slot="exam-listening-shell" width="standard" topBar={topBar} mainClassName="gap-6 pt-6 pb-10 md:pt-8 md:pb-12">
+      {props.status === 'empty' || props.clips.length === 0 ? (
+        <SectionSurface density="flush" className="px-2 md:p-4">
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia>
+                <CoverIllustration illustrationKey={EMPTY_STATE_ILLUSTRATION['ST-C-EXAM-LIST-EMPTY']} seed="ST-C-EXAM-LISTENING-EMPTY" className="size-24" />
+              </EmptyMedia>
+              <EmptyTitle>{t('exam.listening.emptyTitle')}</EmptyTitle>
+              <EmptyDescription>{glueLastWord(t('exam.listening.emptyBody'))}</EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <AppLink to="/exams" className={buttonVariants({ variant: 'outline' })}>{t('exam.listening.back')}</AppLink>
+            </EmptyContent>
+          </Empty>
+        </SectionSurface>
+      ) : (
+        <>
+          {props.clips.length > 1 ? (
+            <Select
+              value={selectedClip?.id ?? ''}
+              onValueChange={(value) => {
+                if (value !== null) {
+                  setRevealedLines(new Set())
+                  props.onSelectClip(value)
+                }
+              }}
+            >
+              <SelectTrigger aria-label={t('exam.listening.clipSelector')} className="w-full">
+                <SelectValue>{selectedClip?.title}</SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {props.clips.map((clip) => <SelectItem key={clip.id} value={clip.id}>{clip.title}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          ) : null}
 
-      <main className="mx-auto flex w-full max-w-220 flex-1 flex-col gap-6 px-4 py-6 md:px-6 md:py-8">
-        {props.status === 'empty' || props.clips.length === 0 ? (
-          <div className={EXAM_BENTO_CARD}>
-            <Empty>
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <HeadphonesIcon aria-hidden="true" />
-                </EmptyMedia>
-                <EmptyTitle>{t('exam.listening.emptyTitle')}</EmptyTitle>
-                <EmptyDescription>{t('exam.listening.emptyBody')}</EmptyDescription>
-              </EmptyHeader>
-              <EmptyContent>
-                <AppLink to="/exams" className={buttonVariants({ variant: 'outline' })}>
-                  {t('exam.listening.back')}
-                </AppLink>
-              </EmptyContent>
-            </Empty>
-          </div>
-        ) : (
-          <>
-            {props.clips.length > 1 ? (
-              <Select
-                value={selectedClip?.id ?? ''}
-                onValueChange={(value) => {
-                  if (value !== null) {
-                    setRevealedLines(new Set())
-                    props.onSelectClip(value)
-                  }
-                }}
-              >
-                <SelectTrigger aria-label={t('exam.listening.clipSelector')} className="w-full">
-                  <SelectValue>{selectedClip?.title}</SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {props.clips.map((clip) => (
-                    <SelectItem key={clip.id} value={clip.id}>
-                      {clip.title}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            ) : null}
+          {props.audio === null ? null : (
+            <ExamAudio
+              key={`${props.selectedClipId ?? props.audio.mediaId}:${props.audio.startSeconds ?? 0}`}
+              src={props.audio.src}
+              startSeconds={props.audio.startSeconds}
+              rate={activeRate}
+              rates={props.audio.rates ?? DEFAULT_AUDIO_RATES}
+              onRateChange={props.audio.onRateChange ?? setLocalRate}
+              playVariant="secondary"
+              autoplay={false}
+              allowScrub
+              allowLoop
+              unavailable={props.audio.unavailable}
+              onRetry={props.audio.onRetry}
+            />
+          )}
 
-            {props.audio === null ? null : (
-              <ExamAudio
-                key={`${props.selectedClipId ?? props.audio.mediaId}:${props.audio.startSeconds ?? 0}`}
-                src={props.audio.src}
-                startSeconds={props.audio.startSeconds}
-                rate={props.audio.rate}
-                autoplay={false}
-                allowScrub
-                allowLoop
-                unavailable={props.audio.unavailable}
-                onRetry={props.audio.onRetry}
-              />
-            )}
-
-            <div data-filter-bar="" className="flex flex-wrap items-center justify-between gap-3">
-              <Tabs value={props.mode} onValueChange={(value: ListeningMode) => props.onModeChange(value)}>
-                <TabsList>
+          <SectionSurface density="compact" data-filter-bar="" className="flex min-w-0 flex-col gap-2.5 p-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:p-3.5">
+            <div className="-my-1 w-full scrollbar-none overflow-x-auto py-1 sm:max-w-md sm:flex-1">
+              <Tabs value={props.mode} onValueChange={(value: ListeningMode) => props.onModeChange(value)} className="w-full">
+                <TabsList className="grid w-max min-w-full grid-flow-col auto-cols-fr">
                   <TabsTrigger value="dictation">{t('exam.listening.tabDictation')}</TabsTrigger>
                   <TabsTrigger value="shadowing">{t('exam.listening.tabShadowing')}</TabsTrigger>
                 </TabsList>
               </Tabs>
-
-              {props.mode === 'dictation' ? (
-                <Tabs value={props.difficulty} onValueChange={(value: DictationDifficulty) => props.onDifficultyChange(value)}>
-                  <TabsList aria-label={t('exam.listening.difficultyLabel')}>
-                    {DICTATION_DIFFICULTIES.map((level) => (
-                      <TabsTrigger key={level} value={level}>
-                        {t(DIFFICULTY_LABEL[level])}
-                      </TabsTrigger>
-                    ))}
+            </div>
+            {props.mode === 'dictation' ? (
+              <div className="-my-1 w-full scrollbar-none overflow-x-auto py-1 sm:w-56">
+                <Tabs value={props.difficulty} onValueChange={(value: DictationDifficulty) => props.onDifficultyChange(value)} className="w-full">
+                  <TabsList aria-label={t('exam.listening.difficultyLabel')} className="grid w-max min-w-full grid-flow-col auto-cols-fr">
+                    {DICTATION_DIFFICULTIES.map((level) => <TabsTrigger key={level} value={level}>{t(DIFFICULTY_LABEL[level])}</TabsTrigger>)}
                   </TabsList>
                 </Tabs>
-              ) : null}
-            </div>
+              </div>
+            ) : null}
+          </SectionSurface>
 
-            {props.mode === 'dictation' ? (
-              <section className={cn(EXAM_CARD_SURFACE, 'flex flex-col gap-5')}>
-                {props.grade === null ? null : (
-                  <motion.div
-                    initial={reduced ? false : { opacity: 0, y: -4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: reduced ? 0 : 0.2 }}
-                    className="flex flex-col gap-2 rounded-3xl border border-border bg-surface-tint p-4"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="type-label text-foreground">
-                        {t('exam.listening.dictationScore', {
-                          correct: props.grade.correctCount,
-                          total: props.grade.total,
-                          percent: props.grade.accuracyPercent,
-                        })}
-                      </span>
-                    </div>
-                    <Progress
-                      value={props.grade.accuracyPercent}
-                      size="sm"
-                      aria-label={t('exam.listening.dictationScore', {
-                        correct: props.grade.correctCount,
-                        total: props.grade.total,
-                        percent: props.grade.accuracyPercent,
-                      })}
-                    />
-                  </motion.div>
-                )}
+          {props.mode === 'dictation' ? (
+            <SectionSurface as="section" radius="lg" className="flex min-w-0 flex-col gap-5 p-3.5 sm:p-5 md:p-7">
+              {props.grade === null ? null : (
+                <motion.div
+                  initial={reduced ? false : { opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: reduced ? 0 : 0.2 }}
+                  className="flex flex-col gap-2 rounded-2xl border border-border bg-surface-tint p-4"
+                >
+                  <span className="type-label text-foreground">
+                    {t('exam.listening.dictationScore', { correct: props.grade.correctCount, total: props.grade.total, percent: props.grade.accuracyPercent })}
+                  </span>
+                  <Progress
+                    value={props.grade.accuracyPercent}
+                    size="sm"
+                    aria-label={t('exam.listening.dictationScore', { correct: props.grade.correctCount, total: props.grade.total, percent: props.grade.accuracyPercent })}
+                  />
+                </motion.div>
+              )}
 
-                <div className="flex flex-col divide-y divide-border">
-                  {props.exercise.map((line) => (
-                    <div key={line.index} className="flex flex-col gap-2 py-4 first:pt-0 last:pb-0">
-                      {line.speaker === null ? null : (
-                        <div>
-                          <Badge variant="secondary">{line.speaker}</Badge>
+              <div className="flex flex-col divide-y divide-border">
+                {props.exercise.map((line) => {
+                  const hasSpeakers = props.exercise.some((entry) => entry.speaker !== null)
+                  return (
+                    <div key={line.index} className="flex min-w-0 items-start gap-3 py-3 first:pt-0 last:pb-0">
+                      {hasSpeakers ? (
+                        <div className="flex min-h-11 min-w-14 shrink-0 items-center">
+                          {line.speaker === null ? null : (
+                            <Badge variant="secondary" className="min-w-14 shrink-0 justify-center">
+                              {line.speaker}
+                            </Badge>
+                          )}
                         </div>
-                      )}
-                      <div lang="ko" className="flex flex-wrap items-center gap-x-1.5 gap-y-2">
+                      ) : null}
+                      <div lang="ko" className="flex min-h-11 min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-1">
                         {line.tokens.map((token, idx) => {
-                          if (token.kind === 'text') {
-                            return (
-                              <span key={idx} className="type-body text-foreground">
-                                {token.text}
-                              </span>
-                            )
-                          }
+                          if (token.kind === 'text') return <span key={idx} className="break-keep type-body text-foreground">{token.text}</span>
                           const currentNumber = blankNumberById.get(token.id) ?? 1
                           const result = gradeById.get(token.id)
+                          const typed = props.answers[token.id] ?? ''
+                          const widthCls = blankWidthClass(Math.max([...token.answer].length, [...typed].length))
                           return (
-                            <span key={token.id} className="inline-flex flex-col gap-1">
-                              <span
-                                className={cn(
-                                  'inline-flex items-center gap-1 rounded-2xl',
-                                  result !== undefined && (result.correct ? 'bg-success-muted pr-2 text-success' : 'bg-destructive-muted pr-2 text-destructive'),
-                                )}
-                              >
+                            <span key={token.id} className="inline-flex max-w-full flex-wrap items-center gap-1.5 align-middle">
+                              <label className="relative inline-flex min-h-11 max-w-full items-center gap-1 align-middle">
                                 <Input
+                                  size="inline"
+                                  tone={result?.correct ? 'valid' : 'default'}
                                   lang="ko"
-                                  value={props.answers[token.id] ?? ''}
+                                  value={typed}
                                   onChange={(event) => props.onAnswerChange(token.id, event.target.value)}
-                                  placeholder={t('exam.listening.blankPlaceholder')}
+                                  placeholder={t('exam.listening.blankPlaceholder', { number: currentNumber })}
                                   aria-label={t('exam.listening.blankAria', { number: currentNumber })}
                                   aria-invalid={result !== undefined && !result.correct}
-                                  className="w-36"
+                                  className={cn('min-w-24 max-w-full text-center', widthCls)}
                                 />
-                                {result === undefined ? null : result.correct ? (
-                                  <CheckCircle2Icon aria-hidden="true" className="size-4 shrink-0 text-success" />
-                                ) : (
-                                  <XCircleIcon aria-hidden="true" className="size-4 shrink-0 text-destructive" />
-                                )}
-                              </span>
+                                {result?.correct ? <CheckCircle2Icon aria-hidden="true" className="size-4 shrink-0 text-success" /> : null}
+                              </label>
                               {result !== undefined && !result.correct ? (
-                                <span className="type-meta text-destructive">
+                                <span className="inline-flex items-center gap-1 rounded-lg bg-destructive-muted px-2 py-0.5 type-meta text-destructive">
+                                  <XCircleIcon aria-hidden="true" className="size-3.5 shrink-0" />
                                   {t('exam.listening.expectedWord', { word: result.expected })}
                                 </span>
                               ) : null}
@@ -266,54 +264,65 @@ export function ExamListeningView(props: ExamListeningViewProps) {
                         })}
                       </div>
                     </div>
-                  ))}
-                </div>
-
-                <ActionGroup>
-                  <Button size="lg" onClick={props.onCheck}>
-                    {t('exam.listening.check')}
-                  </Button>
-                  <Button variant="outline" size="lg" onClick={props.onReset}>
-                    <RotateCcwIcon data-icon="inline-start" aria-hidden="true" />
-                    {t('exam.listening.reset')}
-                  </Button>
-                </ActionGroup>
-              </section>
-            ) : (
-              <section className="flex flex-col gap-4">
-                <p className="type-meta text-muted-foreground">{t('exam.listening.shadowHint')}</p>
-                {props.lines.map((line) => {
-                  const revealed = revealedLines.has(line.index)
-                  const count = props.shadowCounts[line.index] ?? 0
-                  return (
-                    <article key={line.index} className="flex flex-col gap-3 rounded-3xl border border-border bg-surface-raised p-5 shadow-card-rest">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          {line.speaker === null ? null : <Badge variant="exam">{line.speaker}</Badge>}
-                          {count > 0 ? <Badge variant="success">{t('exam.listening.shadowCount', { count })}</Badge> : null}
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Button variant="outline" size="sm" onClick={() => toggleReveal(line.index)}>
-                            {revealed ? <EyeOffIcon data-icon="inline-start" aria-hidden="true" /> : <EyeIcon data-icon="inline-start" aria-hidden="true" />}
-                            {t(revealed ? 'exam.listening.hideLine' : 'exam.listening.revealLine')}
-                          </Button>
-                          <Button variant="secondary" size="sm" onClick={() => props.onMarkShadowed(line.index)}>
-                            <MicIcon data-icon="inline-start" aria-hidden="true" />
-                            {t('exam.listening.markShadowed')}
-                          </Button>
-                        </div>
-                      </div>
-                      <p lang="ko" className={cn('type-body text-foreground transition', !revealed && 'blur-sm select-none')}>
-                        {line.text}
-                      </p>
-                    </article>
                   )
                 })}
-              </section>
-            )}
-          </>
-        )}
-      </main>
-    </div>
+              </div>
+
+              <ActionGroup className="w-full min-w-0 gap-2 sm:gap-3">
+                <Button onClick={props.onCheck} className="grow sm:grow-0">{t('exam.listening.check')}</Button>
+                <Button variant="outline" onClick={props.onReset} className="grow sm:grow-0">
+                  <RotateCcwIcon data-icon="inline-start" aria-hidden="true" />
+                  {t('exam.listening.reset')}
+                </Button>
+              </ActionGroup>
+            </SectionSurface>
+          ) : (
+            <section className="flex min-w-0 flex-col gap-4">
+              <p className="text-pretty type-meta text-muted-foreground">{glueLastWord(t('exam.listening.shadowHint'))}</p>
+              {props.lines.map((line) => {
+                const revealed = revealedLines.has(line.index)
+                const count = props.shadowCounts[line.index] ?? 0
+                const hasSpeakers = props.lines.some((entry) => entry.speaker !== null)
+                return (
+                  <SectionSurface as="article" key={line.index} radius="lg" className="flex min-w-0 flex-col gap-3 p-4 md:p-5">
+                    <div className="flex min-w-0 items-start gap-3">
+                      {hasSpeakers ? (
+                        <div className="flex min-h-7 min-w-14 shrink-0 items-center">
+                          {line.speaker === null ? null : (
+                            <Badge variant="exam" className="min-w-14 shrink-0 justify-center">
+                              {line.speaker}
+                            </Badge>
+                          )}
+                        </div>
+                      ) : null}
+                      <div className="flex min-w-0 flex-1 flex-col gap-2">
+                        <p lang="ko" className={cn('min-w-0 break-keep type-body text-foreground transition', !revealed && 'blur-sm select-none')}>
+                          {line.text}
+                        </p>
+                        {count > 0 ? (
+                          <div>
+                            <Badge variant="success">{t('exam.listening.shadowCount', { count })}</Badge>
+                          </div>
+                        ) : null}
+                      </div>
+                    </div>
+                    <ActionGroup className="w-full min-w-0 gap-2.5 sm:w-auto sm:self-end">
+                      <Button variant="outline" size="sm" onClick={() => toggleReveal(line.index)} className="grow sm:grow-0">
+                        {revealed ? <EyeOffIcon data-icon="inline-start" aria-hidden="true" /> : <EyeIcon data-icon="inline-start" aria-hidden="true" />}
+                        {t(revealed ? 'exam.listening.hideLine' : 'exam.listening.revealLine')}
+                      </Button>
+                      <Button variant="secondary" size="sm" onClick={() => props.onMarkShadowed(line.index)} className="grow sm:grow-0">
+                        <MicIcon data-icon="inline-start" aria-hidden="true" />
+                        {t('exam.listening.markShadowed')}
+                      </Button>
+                    </ActionGroup>
+                  </SectionSurface>
+                )
+              })}
+            </section>
+          )}
+        </>
+      )}
+    </FocusPageShell>
   )
 }

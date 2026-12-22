@@ -33,7 +33,7 @@ export function GroupTemplateEditor({ id, draft, onChange, textChanged, structur
   const t = useT()
   const countValid = /^[1-9]\d{0,1}$/.test(draft.questionCount.trim())
   return (
-    <div className="flex min-w-0 flex-col gap-10">
+    <div className="flex min-w-0 flex-col gap-8">
       <section aria-labelledby={`${id}-text`} className="flex flex-col gap-5">
         <h3 id={`${id}-text`} className="type-item text-foreground">
           {t('admin.exams.templates.editor.text')}
@@ -55,7 +55,7 @@ export function GroupTemplateEditor({ id, draft, onChange, textChanged, structur
           {t('admin.exams.templates.editor.saveText')}
         </Button>
       </section>
-      <section aria-labelledby={`${id}-structure`} className="flex flex-col gap-5">
+      <section aria-labelledby={`${id}-structure`} className="flex flex-col gap-5 border-t border-border pt-8">
         <div className="flex flex-col gap-1">
           <h3 id={`${id}-structure`} className="type-item text-foreground">
             {t('admin.exams.templates.editor.structure')}
@@ -73,7 +73,13 @@ export function GroupTemplateEditor({ id, draft, onChange, textChanged, structur
           </Field>
           <FieldSet className="min-w-0 gap-3">
             <FieldLegend>{t('admin.exams.templates.editor.content')}</FieldLegend>
-            <ToggleGroup aria-label={t('admin.exams.templates.editor.content')} value={[draft.questionContent]} onValueChange={(value: string[]) => value[0] !== undefined && onChange({ questionContent: value[0] as 'text' | 'image' })} disabled={busy}>
+            <ToggleGroup
+              aria-label={t('admin.exams.templates.editor.content')}
+              value={[draft.questionContent]}
+              onValueChange={(value: string[]) => value[0] !== undefined && onChange({ questionContent: value[0] as 'text' | 'image' })}
+              disabled={busy}
+              className="grid w-full grid-cols-2 sm:w-fit"
+            >
               <ToggleGroupItem value="text">{t('admin.exams.templates.editor.contentText')}</ToggleGroupItem>
               <ToggleGroupItem value="image">{t('admin.exams.templates.editor.contentImage')}</ToggleGroupItem>
             </ToggleGroup>

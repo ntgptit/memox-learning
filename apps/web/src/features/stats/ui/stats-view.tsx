@@ -2,15 +2,16 @@ import { ChevronLeftIcon } from 'lucide-react'
 
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
-import { AppLink } from '@/shared/ui'
+import { AppLink, BentoGrid, SectionSurface, StagePageShell } from '@/shared/ui'
 
 import { ALL_PAIRS, STATS_PERIODS, type StatsPeriod } from '../domain/stats-period'
 
 import { MasteryLevelRows } from './mastery-level-rows'
-import { STATS_BACK_LINK, STATS_BENTO_CARD, STATS_BENTO_TRAY, STATS_PAGE_SHELL, StatsFramedLoading, StatsStageFrame } from './stats-blocks'
+import { STATS_BACK_LINK } from './stats-blocks'
 import { StatsFigures } from './stats-figures'
 import { StatsLinks } from './stats-links'
 import type { StatsViewProps } from './stats-types'
@@ -44,7 +45,12 @@ export function StatsView({ status, model, period, onPeriodChange, pair, onPairC
   const ready = status === 'ready' && model !== null
   const hasPairs = ready && model.pairs.length > 0
   const tray = ready ? (
-    <div data-part="ph" data-filter-bar="" className={cn(STATS_BENTO_TRAY, 'flex flex-col gap-3 md:flex-row md:items-center md:justify-between', !hasPairs && 'md:w-fit')}>
+    <SectionSurface
+      surface="tray"
+      data-part="ph"
+      data-filter-bar=""
+      className={cn('flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between md:p-5', !hasPairs && 'md:w-fit')}
+    >
       <div className="-my-1 w-full scrollbar-none overflow-x-auto py-1 md:w-auto">
         <Tabs value={period} onValueChange={(value: StatsPeriod) => onPeriodChange(value)} data-part="ph/scrollx" className="w-full md:w-auto">
           <TabsList aria-label={t('stats.period')} data-part="ph/scrollx/seg" className="grid w-full grid-cols-4 large-type:max-md:inline-flex large-type:max-md:w-fit md:inline-flex md:w-fit">
@@ -57,46 +63,82 @@ export function StatsView({ status, model, period, onPeriodChange, pair, onPairC
         </Tabs>
       </div>
       {hasPairs ? <PairFilter pairs={model.pairs} pair={pair} onPairChange={onPairChange} /> : null}
-    </div>
+    </SectionSurface>
+  ) : status === 'loading' ? (
+    <SectionSurface surface="tray" aria-hidden="true" className="p-4 md:w-80 md:p-5">
+      <Skeleton className="h-9 w-full" />
+    </SectionSurface>
   ) : null
 
+  const band = (
+    <div className="flex flex-col gap-0 md:gap-6">
+      <div className="flex flex-col gap-0 md:gap-2">
+        <AppLink to="/study" data-part="more" className={STATS_BACK_LINK}>
+          <ChevronLeftIcon aria-hidden="true" data-part="more/i" className="size-4" />
+          {t('nav.area.study')}
+        </AppLink>
+        <h1 data-part="ph/h1" className="type-display text-foreground max-md:sr-only">
+          {t('nav.area.progress')}
+        </h1>
+      </div>
+      {ready ? (
+        <StatsFigures figures={model.figures} period={period} />
+      ) : status === 'loading' ? (
+        <div aria-hidden="true" className="grid grid-cols-2 gap-2.5 md:gap-4 lg:grid-cols-4">
+          <Skeleton className="h-18 w-full" />
+          <Skeleton className="h-18 w-full" />
+          <Skeleton className="h-18 w-full" />
+          <Skeleton className="h-18 w-full" />
+        </div>
+      ) : null}
+    </div>
+  )
+
   return (
-    <div className={STATS_PAGE_SHELL}>
-      <StatsStageFrame tray={tray}>
-        <div className="flex flex-col md:gap-6">
-          <div className="flex flex-col gap-2">
-            <AppLink to="/study" data-part="more" className={STATS_BACK_LINK}>
-              <ChevronLeftIcon aria-hidden="true" data-part="more/i" className="size-4" />
-              {t('nav.area.study')}
-            </AppLink>
-            <h1 data-part="ph/h1" className="type-display text-foreground max-md:sr-only">
-              {t('nav.area.progress')}
-            </h1>
-          </div>
-          {ready ? <StatsFigures figures={model.figures} period={period} /> : null}
-        </div>
-      </StatsStageFrame>
+    <StagePageShell
+      launchState={status}
+      band={band}
+      bandClassName={tray !== null ? 'px-4 pt-4 pb-10 md:px-10 md:pt-8 md:pb-16' : 'px-4 pt-4 pb-6 md:px-10 md:pt-8 md:pb-8'}
+      tray={tray}
+      bodyClassName="gap-6 pt-6 md:pt-8"
+    >
       {status === 'error' ? (
-        <div className="mx-auto flex w-full max-w-312 flex-col gap-6 px-4 pt-6 md:px-6 md:pt-8">
-          <div className={STATS_BENTO_CARD}>
-            <Alert variant="destructive">
-              <AlertDescription>{t('stats.failed')}</AlertDescription>
-            </Alert>
-          </div>
-        </div>
+        <SectionSurface className="p-5 md:p-6">
+          <Alert variant="destructive">
+            <AlertDescription>{t('stats.failed')}</AlertDescription>
+          </Alert>
+        </SectionSurface>
       ) : !ready ? (
-        <StatsFramedLoading label={t('common.loading')} blocks="stats" />
+        <div aria-busy="true" className="flex flex-col gap-6">
+          <p role="status" className="sr-only type-meta">
+            {t('common.loading')}
+          </p>
+          <SectionSurface className="flex flex-col gap-4 p-5 md:p-6">
+            <Skeleton aria-hidden="true" className="h-6 w-48" />
+            <Skeleton aria-hidden="true" className="h-44 w-full" />
+          </SectionSurface>
+          <BentoGrid columns={2}>
+            <SectionSurface className="flex flex-col gap-3 p-5 md:p-6">
+              <Skeleton aria-hidden="true" className="h-6 w-44" />
+              <Skeleton aria-hidden="true" className="h-48 w-full" />
+            </SectionSurface>
+            <SectionSurface className="flex flex-col gap-3 p-5 md:p-6">
+              <Skeleton aria-hidden="true" className="h-6 w-36" />
+              <Skeleton aria-hidden="true" className="h-48 w-full" />
+            </SectionSurface>
+          </BentoGrid>
+        </div>
       ) : (
-        <div className="mx-auto flex w-full max-w-312 flex-col gap-6 px-4 pt-6 md:px-6 md:pt-8">
+        <>
           <StudyTimeChart chart={model.chart} />
           <div data-part="sec-2" className="min-w-0">
-            <div data-part="sec-2/g2" className="grid gap-6 lg:grid-cols-2 lg:*:last:odd:col-span-2">
+            <BentoGrid columns={2} stretchOddLast part="sec-2/g2">
               {model.mastery === null ? null : <MasteryLevelRows mastery={model.mastery} />}
               <StatsLinks streak={model.streak} exams={model.exams} />
-            </div>
+            </BentoGrid>
           </div>
-        </div>
+        </>
       )}
-    </div>
+    </StagePageShell>
   )
 }

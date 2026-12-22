@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { useT } from '@/shared/hooks/use-t'
-import { FileField } from '@/shared/ui'
+import { ActionGroup, FileField } from '@/shared/ui'
 
 import type { ChapterSheetError } from '../domain/chapter-sheet'
 import type { EditorBlock } from '../domain/story-editor-blocks'
@@ -59,8 +59,10 @@ export function ChapterSheetDialog({ sheet, onApply, onClose }: { sheet: Chapter
           </div>
         </DialogBody>
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" />}>{t('common.cancel')}</DialogClose>
-          {result !== null && result.ok ? <Button onClick={() => onApply(result.blocks)}>{t('admin.stories.sheet.apply')}</Button> : null}
+          <ActionGroup className="sm:justify-end">
+            <DialogClose render={<Button variant="outline" />}>{t('common.cancel')}</DialogClose>
+            {result !== null && result.ok ? <Button onClick={() => onApply(result.blocks)}>{t('admin.stories.sheet.apply')}</Button> : null}
+          </ActionGroup>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -4,8 +4,9 @@ import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { attemptProgress } from '@/features/exams'
+import { useIsMobile } from '@/shared/hooks/use-mobile'
 import { useT } from '@/shared/hooks/use-t'
-import { AppLink, ObjectCompact } from '@/shared/ui'
+import { AppLink } from '@/shared/ui'
 import { cn } from '@/shared/lib/utils'
 
 import { clampSlide, keySlideStep, settledSlide } from '../domain/next-carousel'
@@ -59,6 +60,7 @@ function titleNamesData(next: HomeNext): boolean {
 
 export function HomeNextBlock({ slides }: { slides: HomeSlide[] }) {
   const t = useT()
+  const isMobile = useIsMobile()
   const [index, setIndex] = useState(0)
   const drag = useRef<{ x: number; time: number } | null>(null)
   const current = clampSlide(index, slides.length)
@@ -95,7 +97,7 @@ export function HomeNextBlock({ slides }: { slides: HomeSlide[] }) {
   const controls = (part: (name: string) => string | undefined) =>
     count > 1 ? (
       <div data-part={part('cta/cl/ctl')} className="ml-auto flex min-w-0 items-center gap-1 md:ml-0 md:gap-3">
-        <Button data-part={part('cta/cl/ctl/rbtn')} variant="outline" size="icon" aria-label={t('home.next.slides.previous')} disabled={current === 0} onClick={() => go(-1)}>
+        <Button data-part={part('cta/cl/ctl/rbtn')} variant="outline" size={isMobile ? 'icon' : 'icon-sm'} aria-label={t('home.next.slides.previous')} disabled={current === 0} onClick={() => go(-1)}>
           <ChevronLeftIcon aria-hidden="true" />
         </Button>
         <span aria-hidden="true" data-part={part('cta/cl/ctl/dots')} className="flex items-center gap-1 md:gap-1.5">
@@ -136,13 +138,13 @@ export function HomeNextBlock({ slides }: { slides: HomeSlide[] }) {
                 data-at={at}
                 className={cn('col-start-1 row-start-1 grid gap-8 transition-all duration-300 ease-out xl:flex xl:items-center xl:gap-12 large-type:xl:gap-6', active ? null : 'invisible opacity-0')}
               >
-                <div data-part={part('obj')} className={cn('relative hidden h-80 w-110 large-type:w-92 shrink-0 items-center justify-center xl:order-2 xl:flex', OBJECT_3D)}>
-                  <span aria-hidden="true" className="absolute -inset-16 bg-spotlight" />
+                <div data-part={part('obj')} className={cn('relative hidden h-60 w-96 large-type:w-88 shrink-0 items-center justify-center xl:order-2 xl:flex', OBJECT_3D)}>
+                  <span aria-hidden="true" className="absolute -inset-12 bg-spotlight" />
                   <div className={cn('relative', scaledDesktop && 'zoom-hero-desk')}>
                     <HomeNextObject next={slide.next} interactive active={active} />
                   </div>
                 </div>
-                <div data-part={part('txt')} className={cn('flex min-w-0 flex-col gap-3 large-type:max-xl:gap-1 self-stretch md:gap-4 xl:order-1 xl:flex-1', count === 1 ? 'xl:self-center' : 'xl:pt-0 xl:pb-2')}>
+                <div data-part={part('txt')} className={cn('flex min-w-0 flex-col gap-2.5 large-type:max-xl:gap-1 self-stretch md:gap-3 xl:order-1 xl:flex-1', count === 1 ? 'xl:self-center' : 'xl:pt-0 xl:pb-1')}>
                   {count > 1 ? (
                     <p
                       data-part={part('txt/meta')}
@@ -155,23 +157,21 @@ export function HomeNextBlock({ slides }: { slides: HomeSlide[] }) {
                       {t('home.next.position', { n: slideIndex + 1, total: count, what: t(slide.what) })}
                     </p>
                   ) : null}
-                  <div className="flex items-start gap-4 md:gap-6 lg:gap-8">
-                    <div className={cn('flex min-w-0 flex-1 flex-col gap-3 large-type:max-xl:gap-1 md:gap-4 xl:gap-3', WORDS_3D)}>
+                  <div className="flex items-start gap-3 md:gap-6 lg:gap-8">
+                    <div className={cn('flex min-w-0 flex-1 flex-col gap-2 large-type:max-xl:gap-1 md:gap-3 xl:gap-2.5', WORDS_3D)}>
                       <h1 data-part={part('txt/h1')} data-slide-anchor="title" data-free-name={titleNamesData(slide.next) ? '' : undefined} className="line-clamp-3 text-balance type-display xl:line-clamp-2">{words.title}</h1>
                       <p data-part={part('txt/lead')} className="line-clamp-2 text-muted-foreground type-lead">{words.lead}</p>
                     </div>
-                    <div className={cn('flex h-24 w-30 shrink-0 items-center justify-center md:hidden', OBJECT_3D)}>
-                      <ObjectCompact>
-                        <HomeNextObject next={slide.next} />
-                      </ObjectCompact>
+                    <div className={cn('flex h-24 w-34 shrink-0 items-center justify-center md:hidden', OBJECT_3D)}>
+                      <HomeNextObject next={slide.next} compact />
                     </div>
-                    <div data-part={part('txt/obj')} aria-hidden="true" className={cn('hidden h-28 w-42 shrink-0 items-center justify-center md:flex lg:h-50 lg:w-72 large-type:lg:h-28 large-type:lg:w-42 xl:hidden', OBJECT_3D)}>
+                    <div data-part={part('txt/obj')} aria-hidden="true" className={cn('hidden h-28 w-42 shrink-0 items-center justify-center md:flex lg:h-44 lg:w-68 large-type:lg:h-28 large-type:lg:w-42 xl:hidden', OBJECT_3D)}>
                       <div className="flex w-full justify-center zoom-compact-wide lg:zoom-compact-upright large-type:lg:zoom-compact-wide">
                         <HomeNextObject next={slide.next} />
                       </div>
                     </div>
                   </div>
-                  <div className={cn('flex flex-col gap-3 large-type:max-xl:gap-1 md:gap-4', count > 1 && 'mt-auto')}>
+                  <div className={cn('flex flex-col gap-2.5 large-type:max-xl:gap-1 md:gap-3', count > 1 && 'mt-auto')}>
                     {words.bar === null ? (
                       listed !== null ? (
                         <div data-part={part('txt/decks')} className={WORDS_3D}>
@@ -189,7 +189,7 @@ export function HomeNextBlock({ slides }: { slides: HomeSlide[] }) {
                         <p data-part={part('txt/meta-2')} className="line-clamp-1 text-muted-foreground type-meta">{words.bar.label}</p>
                       </div>
                     )}
-                    <div className="mt-2 large-type:max-xl:mt-0 flex flex-wrap items-center gap-2 md:flex-nowrap md:gap-3">
+                    <div className="mt-1 large-type:max-xl:mt-0 flex flex-wrap items-center gap-2 md:flex-nowrap md:gap-3">
                       <AppLink {...slide.link} data-part={part('cta/cl/btn')} data-slide-anchor="action" className={buttonVariants({ size: 'lg', className: 'w-fit' })}>
                         <span className="grid justify-items-center">
                           {actionLabels.map((each) => (

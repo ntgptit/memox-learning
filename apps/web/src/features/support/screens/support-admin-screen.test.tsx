@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import type { AgentEntry, InboxRow } from '../domain/support-admin'
 import type { SupportConversation } from '../hooks/use-support-conversation'
 import type { SupportInbox } from '../hooks/use-support-inbox'
@@ -84,8 +85,9 @@ beforeEach(() => {
 
 describe('SupportAdminScreen (SCR-A-SUPPORT-INBOX, SCR-A-SUPPORT-CONVERSATION)', () => {
   it('lists the conversations with unread, closed and blocked marks, and asks to pick one (ST-A-SUPPORT-INBOX-LOADED, -NONE-SELECTED, ACT-A-SUPPORT-INBOX-OPEN)', async () => {
-    await renderWithRouter(<SupportAdminScreen conversationId={null} newUserId={null} />, '/admin/support')
+    const { container } = await renderWithRouter(<SupportAdminScreen conversationId={null} newUserId={null} />, '/admin/support')
     const list = await screen.findByRole('list', { name: 'Hỗ trợ' })
+    assertScreenContracts(container)
     expect(within(list).getByRole('link', { name: /Lan/ })).toHaveAttribute('href', '/admin/support?c=c1')
     expect(within(list).getByText('2 tin chưa đọc')).toBeInTheDocument()
     expect(within(list).getByText('Bị chặn vĩnh viễn')).toBeInTheDocument()
@@ -93,8 +95,9 @@ describe('SupportAdminScreen (SCR-A-SUPPORT-INBOX, SCR-A-SUPPORT-CONVERSATION)',
   })
 
   it('reads one conversation and replies (ST-A-SUPPORT-CONVERSATION-LOADED, ACT-A-SUPPORT-CONVERSATION-REPLY)', async () => {
-    await renderWithRouter(<SupportAdminScreen conversationId="c1" newUserId={null} />, '/admin/support?c=c1')
+    const { container } = await renderWithRouter(<SupportAdminScreen conversationId="c1" newUserId={null} />, '/admin/support?c=c1')
     const pane = await screen.findByRole('region', { name: 'Lan' })
+    assertScreenContracts(container)
     expect(within(pane).getByText('l***@example.com')).toBeInTheDocument()
     expect(within(pane).getByText(/Đã gửi xác nhận cho người dùng/)).toBeInTheDocument()
     await userEvent.type(within(pane).getByLabelText('Trả lời'), 'Đã sửa xong.')
@@ -107,6 +110,7 @@ describe('SupportAdminScreen (SCR-A-SUPPORT-INBOX, SCR-A-SUPPORT-CONVERSATION)',
     await renderWithRouter(<SupportAdminScreen conversationId="c1" newUserId={null} />, '/admin/support?c=c1')
     await userEvent.click((await screen.findAllByRole('button', { name: /^Ẩn tin nhắn này:/ }))[0] as HTMLElement)
     const dialog = screen.getByRole('alertdialog', { name: 'Ẩn tin nhắn này?' })
+    assertScreenContracts(dialog)
     expect(within(dialog).getByRole('button', { name: 'Ẩn tin nhắn' })).toBeDisabled()
     await userEvent.type(within(dialog).getByLabelText('Lý do'), 'Lời lẽ xúc phạm')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Ẩn tin nhắn' }))
@@ -118,6 +122,7 @@ describe('SupportAdminScreen (SCR-A-SUPPORT-INBOX, SCR-A-SUPPORT-CONVERSATION)',
     await userEvent.click(await screen.findByRole('button', { name: 'Thao tác với cuộc trò chuyện' }))
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Chặn người dùng gửi tin' }))
     const dialog = screen.getByRole('alertdialog', { name: 'Chặn người dùng gửi tin?' })
+    assertScreenContracts(dialog)
     await userEvent.click(within(dialog).getByRole('button', { name: '7 ngày' }))
     await userEvent.type(within(dialog).getByLabelText('Lý do'), 'Spam')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Chặn' }))

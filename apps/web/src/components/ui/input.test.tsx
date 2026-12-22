@@ -28,6 +28,7 @@ import { Tooltip, TooltipContent, TooltipProvider } from './tooltip'
 const FIELDS: readonly (readonly [string, () => React.ReactElement, string])[] = [
   ['Input', () => <Input aria-label="e-mail" />, 'input'],
   ['Input compact', () => <Input aria-label="search" size="compact" />, 'input'],
+  ['Input inline', () => <Input aria-label="cloze" size="inline" />, 'input'],
   ['InputGroup', () => <InputGroup><InputGroupInput aria-label="password" /></InputGroup>, 'input-group'],
   ['Textarea', () => <Textarea aria-label="note" />, 'textarea'],
   ['SelectTrigger', () => <Select><SelectTrigger aria-label="level"><SelectValue /></SelectTrigger></Select>, 'select-trigger'],
@@ -223,5 +224,23 @@ describe('touch floor and mobile ergonomics (Phase 2.2)', () => {
     expect(classesOf(renderToStaticMarkup(<Textarea aria-label="note" />), 'textarea')).toEqual(
       expect.arrayContaining(['min-h-20', 'md:min-h-22']),
     )
+  })
+
+  it('provides size="inline" h-8 cloze inputs and symmetric items-stretch segmented TabsList', () => {
+    expect(classesOf(renderToStaticMarkup(<Input aria-label="cloze" size="inline" />), 'input')).toEqual(
+      expect.arrayContaining(['h-8', 'rounded-lg', 'px-2.5', 'py-0']),
+    )
+    expect(classesOf(renderToStaticMarkup(<Input aria-label="cloze" size="inline" />), 'input')).not.toContain('pointer-coarse:h-11')
+    const tabsMarkup = renderToStaticMarkup(
+      <Tabs defaultValue="a">
+        <TabsList>
+          <TabsTrigger value="a">Nghe chép chính tả</TabsTrigger>
+          <TabsTrigger value="b">Luyện nhại</TabsTrigger>
+        </TabsList>
+      </Tabs>,
+    )
+    expect(classesOf(tabsMarkup, 'tabs-list')).toEqual(expect.arrayContaining(['items-stretch', 'p-1']))
+    expect(classesOf(tabsMarkup, 'tabs-trigger')).toContain('h-full')
+    expect(classesOf(tabsMarkup, 'tabs-trigger')).not.toContain('py-1')
   })
 })

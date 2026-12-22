@@ -70,12 +70,12 @@ export function StoryWordsPanel({ status, words, titleLang, picked, shown, onTog
             </InputGroupAddon>
           )}
         </InputGroup>
-        <ActionGroup className="md:w-auto">
-          <Button variant="secondary" disabled={picked.size === 0} onClick={onAdd}>
+        <ActionGroup className="w-full min-w-0 gap-2 md:w-auto">
+          <Button variant="secondary" size="default" className="grow md:grow-0" disabled={picked.size === 0} onClick={onAdd}>
             <PlusIcon data-icon="inline-start" aria-hidden="true" />
             {t('story.words.addPicked', { count: picked.size })}
           </Button>
-          <Button variant="ghost" onClick={allPicked ? onPickNone : onPickAll}>
+          <Button variant="ghost" size="default" className="grow md:grow-0" onClick={allPicked ? onPickNone : onPickAll}>
             {t(allPicked ? 'story.words.pickNone' : 'story.words.pickAll')}
           </Button>
         </ActionGroup>

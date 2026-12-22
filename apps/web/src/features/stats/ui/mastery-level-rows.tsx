@@ -1,12 +1,9 @@
 import { useIntl } from 'react-intl'
 
 import { useT } from '@/shared/hooks/use-t'
-import { cn } from '@/shared/lib/utils'
-import { MasteryMeter } from '@/shared/ui'
+import { MasteryMeter, SectionSurface } from '@/shared/ui'
 
 import { MASTERY_LEVEL_ROWS, type MasteryCounts } from '../domain/mastery-counts'
-
-import { STATS_BENTO_CARD } from './stats-blocks'
 
 const nth = (name: string, index: number) => (index === 0 ? name : `${name}-${index + 1}`)
 
@@ -15,7 +12,7 @@ export function MasteryLevelRows({ mastery }: { mastery: MasteryCounts }) {
   const intl = useIntl()
   const most = Math.max(1, ...MASTERY_LEVEL_ROWS.map((steps) => mastery.bySteps[steps]))
   return (
-    <section aria-labelledby="stats-mastery-title" className={cn(STATS_BENTO_CARD, 'flex h-full min-w-0 flex-col gap-6')}>
+    <SectionSurface as="section" slot="stats-mastery-card" aria-labelledby="stats-mastery-title" className="@container flex h-full flex-col gap-6 p-5 md:p-6">
       <div data-part="sec-2/g2/sh" className="flex flex-col gap-1">
         <h2 id="stats-mastery-title" data-part="sec-2/g2/sh/h2" className="type-heading text-foreground">
           {t('stats.mastery.title', { count: mastery.total })}
@@ -46,6 +43,6 @@ export function MasteryLevelRows({ mastery }: { mastery: MasteryCounts }) {
           )
         })}
       </ul>
-    </section>
+    </SectionSurface>
   )
 }

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import { MyClassesView, type MyAssignmentRow, type MyClassTicketItem } from './my-classes-view'
 
@@ -55,6 +56,7 @@ describe('MyClassesView (S34, SCR-C-MY-CLASSES)', () => {
     expect(container.querySelector('[data-part="sec"]')).toHaveClass('bg-surface-raised', 'shadow-popover-elevated')
     expect(container.querySelector('[data-part="sec-2/g2"]')).toHaveClass('lg:grid-cols-2')
     expect(container.querySelector('[data-part="tip"]')).toHaveClass('bg-pillar-class', 'py-4')
+    assertScreenContracts(container)
   })
 
   it('paints every row and ticket in the class mint and names the class in words, so colour is not the only cue (M24 P4, WCAG 1.4.1)', async () => {
@@ -99,6 +101,7 @@ describe('MyClassesView (S34, SCR-C-MY-CLASSES)', () => {
     expect(buttons).toHaveLength(1)
     await userEvent.click(buttons[0]!)
     expect(onJoin).toHaveBeenCalled()
+    assertScreenContracts(container)
   })
 
   it('shows one skeleton while reading, and the error or offline message with Thử lại (ST-C-MY-CLASSES-LOADING, -ERROR, -OFFLINE)', async () => {
@@ -110,6 +113,7 @@ describe('MyClassesView (S34, SCR-C-MY-CLASSES)', () => {
     expect(first.container.querySelector('[data-launch-state]')).toHaveAttribute('data-launch-state', 'loading')
     expect(first.container.querySelector('[data-part="band"]')).toHaveClass('bg-stage-class')
     expect(first.container.querySelector('[data-part="ph/meta"]')).toBeNull()
+    assertScreenContracts(first.container)
     first.unmount()
     const secondRender = await renderWithRouter(<MyClassesView {...base} onRetry={onRetry} status="error" rows={[]} tickets={[]} />)
     expect(await screen.findByText('Không tải được lớp')).toBeInTheDocument()

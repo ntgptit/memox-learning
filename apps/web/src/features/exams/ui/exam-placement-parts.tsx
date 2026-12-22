@@ -2,6 +2,7 @@ import { BookOpenIcon, ChevronRightIcon, LayersIcon, ZapIcon } from 'lucide-reac
 
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useT } from '@/shared/hooks/use-t'
+import { glueLastWord } from '@/shared/lib/glue-last-word'
 import { AppLink } from '@/shared/ui'
 
 import type { StudyActivity, StudyPathTask } from '../domain/adaptive-placement'
@@ -74,10 +75,10 @@ export function PlacementFormatSelector({
   const t = useT()
   if (formats.length === 0) return null
   return (
-    <div className="flex w-full flex-col items-center gap-2">
-      <div className="max-w-full scrollbar-none overflow-x-auto">
-        <Tabs value={selectedFormatId ?? ALL_FORMATS} onValueChange={(value: string) => onSelect(value === ALL_FORMATS ? null : value)}>
-          <TabsList aria-label={t('exam.placement.formatLabel')}>
+    <div className="flex w-full min-w-0 flex-col items-center gap-2">
+      <div className="-my-1 w-full scrollbar-none overflow-x-auto py-1 sm:w-auto sm:max-w-full">
+        <Tabs value={selectedFormatId ?? ALL_FORMATS} onValueChange={(value: string) => onSelect(value === ALL_FORMATS ? null : value)} className="w-full sm:min-w-88">
+          <TabsList aria-label={t('exam.placement.formatLabel')} className="grid w-max min-w-full grid-flow-col auto-cols-fr">
             {formats.map((format) => (
               <TabsTrigger key={format.id} value={format.id}>
                 {format.name}
@@ -87,7 +88,7 @@ export function PlacementFormatSelector({
           </TabsList>
         </Tabs>
       </div>
-      {!hasScale ? <p className="max-w-md type-meta text-muted-foreground">{t('exam.placement.abilityOnlyNote')}</p> : null}
+      {!hasScale ? <p className="max-w-md text-pretty type-meta text-muted-foreground">{glueLastWord(t('exam.placement.abilityOnlyNote'))}</p> : null}
     </div>
   )
 }

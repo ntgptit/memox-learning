@@ -2,6 +2,7 @@ import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import { buildDictationExercise, gradeDictationInput, splitTranscriptLines } from '../domain/listening-intensive'
 
 import { ExamListeningView, type ExamListeningViewProps } from './exam-listening-view'
@@ -43,15 +44,28 @@ describe('ExamListeningView (SCR-C-EXAM-LISTENING-LAB)', () => {
     const answers = firstBlank.kind === 'blank' ? { [firstBlank.id]: firstBlank.answer } : {}
     const grade = gradeDictationInput(base.exercise, answers)
 
-    await renderWithRouter(<ExamListeningView {...base} answers={answers} grade={grade} />)
+    const { container } = await renderWithRouter(
+      <ExamListeningView
+        {...base}
+        audio={{ mediaId: 'm1', src: 'https://media.example/clip.mp3', startSeconds: 0, rate: 1 }}
+        answers={answers}
+        grade={grade}
+      />,
+    )
     expect(await screen.findByText('Phòng luyện nghe sâu')).toBeInTheDocument()
     expect(screen.getByRole('progressbar')).toBeInTheDocument()
-    expect(screen.getAllByRole('textbox').length).toBeGreaterThanOrEqual(1)
+    const blanks = screen.getAllByRole('textbox')
+    expect(blanks.length).toBeGreaterThanOrEqual(1)
+    expect(blanks[0]).toHaveAttribute('data-size', 'inline')
+    expect(blanks[0]?.closest('label')).toHaveClass('min-h-11')
+    assertScreenContracts(container)
   })
 
   it('renders shadowing cards with blur/reveal toggle and shadowed counter', async () => {
     const onMarkShadowed = vi.fn()
-    await renderWithRouter(<ExamListeningView {...props({ mode: 'shadowing', onMarkShadowed, shadowCounts: { 0: 2 } })} />)
+    const { container, unmount } = await renderWithRouter(
+      <ExamListeningView {...props({ mode: 'shadowing', onMarkShadowed, shadowCounts: { 0: 2 } })} />,
+    )
 
     expect(await screen.findByText('Đã nhại 2 lần')).toBeInTheDocument()
     const revealButtons = screen.getAllByRole('button', { name: 'Hiện chữ' })
@@ -61,5 +75,18 @@ describe('ExamListeningView (SCR-C-EXAM-LISTENING-LAB)', () => {
     const shadowButtons = screen.getAllByRole('button', { name: 'Đã nhại xong' })
     fireEvent.click(shadowButtons[0]!)
     expect(onMarkShadowed).toHaveBeenCalledWith(0)
+    assertScreenContracts(container)
+    unmount()
+
+    const emptyView = await renderWithRouter(<ExamListeningView {...props({ status: 'empty', clips: [] })} />)
+    assertScreenContracts(emptyView.container)
+    emptyView.unmount()
+
+    const loadingView = await renderWithRouter(<ExamListeningView {...props({ status: 'loading' })} />)
+    assertScreenContracts(loadingView.container)
+    loadingView.unmount()
+
+    const errorView = await renderWithRouter(<ExamListeningView {...props({ status: 'error', online: false })} />)
+    assertScreenContracts(errorView.container)
   })
 })

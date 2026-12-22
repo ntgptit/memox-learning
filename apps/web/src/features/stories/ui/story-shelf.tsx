@@ -41,7 +41,7 @@ export function StoryShelfLink({ story, part, className }: { story: StoryShelfIt
 
 export function StoryShelfGrid({ label, part, children, className }: { label: string; part?: string; children: ReactNode; className?: string }) {
   return (
-    <ul data-part={part} aria-label={label} className={cn('grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 md:gap-x-6 lg:grid-cols-5 md:gap-y-8', className)}>
+    <ul data-part={part} aria-label={label} className={cn('grid grid-cols-2 gap-x-4 gap-y-6 large-type:max-sm:grid-cols-1 sm:grid-cols-3 md:grid-cols-4 md:gap-x-6 lg:grid-cols-5 md:gap-y-8', className)}>
       {children}
     </ul>
   )

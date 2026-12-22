@@ -275,7 +275,5 @@ export function DeckCoverCaption({
   )
 }
 
-export const DECK_TILE_GRID = 'grid grid-cols-1 gap-2 sm:grid-cols-2 md:gap-4 lg:grid-cols-3'
-
 export const DECK_TILE_SURFACE =
   'flex h-full min-w-0 items-center gap-3.5 rounded-3xl border border-border bg-surface-raised p-3.5 shadow-card-rest transition duration-200 ease-out hover:border-ring/30 hover:shadow-card-hover motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none'

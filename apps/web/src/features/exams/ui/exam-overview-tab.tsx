@@ -19,7 +19,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useT } from '@/shared/hooks/use-t'
 import { clampPercent } from '@/shared/lib/percent'
 import { cn } from '@/shared/lib/utils'
-import { AppLink } from '@/shared/ui'
+import { AppLink, BentoGrid, SectionSurface, sectionSurfaceClassName } from '@/shared/ui'
 
 import type { MarkRow } from '../data/exam-history'
 import type { ReviewPointer } from '../data/exam-overview'
@@ -56,7 +56,14 @@ function Figure({
   meter?: number
 }) {
   return (
-    <div className="flex h-full flex-col justify-between gap-3 rounded-3xl border border-border bg-surface-raised p-4 shadow-card-rest md:p-5">
+    <div
+      data-slot="section-surface"
+      data-surface="raised"
+      className={sectionSurfaceClassName({
+        radius: 'lg',
+        className: 'flex h-full flex-col gap-3 p-4 md:p-5',
+      })}
+    >
       <dt className="flex items-center justify-between gap-2">
         <span data-part={`g4/${nth('meta', index)}`} className="truncate type-meta text-muted-foreground">
           {label}
@@ -134,8 +141,8 @@ export function ExamOverviewTab({ figures, scope, onScopeChange, scopes, review,
       : { pointer: review.mostSkipped, kind: 'skipped' as const, meta: `${t('exam.overview.mostSkipped')}, ${t('exam.overview.skippedTimes', { count: review.mostSkipped.count })}` },
   ].filter((entry) => entry !== null)
   return (
-    <div className="flex flex-col gap-8 pt-6 md:gap-10">
-      <section aria-label={t('exam.overview.progress')} className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 md:gap-8">
+      <section aria-label={t('exam.overview.progress')} className="flex flex-col gap-5">
         {scopes.length > 1 ? (
           <div data-filter-bar="" className="flex flex-wrap items-center justify-between gap-3">
             <ToggleGroup aria-label={t('exam.overview.scopeLabel')} value={[scope]} onValueChange={(value: string[]) => value[0] !== undefined && onScopeChange(value[0] as Scope)}>
@@ -159,18 +166,18 @@ export function ExamOverviewTab({ figures, scope, onScopeChange, scopes, review,
           <Figure index={7} icon={CalendarIcon} tileClassName="bg-pillar-class text-pillar-class-foreground" label={t('exam.overview.lastActivityLabel')} value={figures.lastActivityAt === null ? none : intl.formatDate(figures.lastActivityAt, { day: '2-digit', month: '2-digit' })} />
         </dl>
       </section>
-      <div className={cn('grid gap-6', pointers.length > 0 && 'lg:grid-cols-2 lg:gap-8')}>
+      <BentoGrid columns={2} stretchOddLast>
         {pointers.length === 0 ? null : (
-          <section aria-labelledby="exam-overview-review" data-part="review" className="flex flex-col rounded-3xl border border-border bg-surface-raised p-5 shadow-card-rest md:p-6">
+          <SectionSurface as="section" slot="overview-review-card" radius="lg" aria-labelledby="exam-overview-review" data-part="review" className="@container flex h-full min-w-0 flex-col p-5 md:p-6">
             <ExamGroupHeading part="review/sh" id="exam-overview-review" title={t('exam.overview.review')} />
             <ExamRows>
               {pointers.map(({ pointer, kind, meta }) => (
                 <QuestionRow key={meta} number={pointer.number} attemptId={pointer.attemptId} title={t('exam.result.questionNumber', { number: pointer.number })} meta={meta} kind={kind} />
               ))}
             </ExamRows>
-          </section>
+          </SectionSurface>
         )}
-        <section aria-labelledby="exam-overview-marks" data-part="sec" className="flex flex-col rounded-3xl border border-border bg-surface-raised p-5 shadow-card-rest md:p-6">
+        <SectionSurface as="section" slot="overview-marks-card" radius="lg" aria-labelledby="exam-overview-marks" data-part="sec" className="@container flex h-full min-w-0 flex-col p-5 md:p-6">
           <ExamGroupHeading part="sec/sh" id="exam-overview-marks" title={t('exam.overview.marks')} />
           {marks.length === 0 ? (
             <div className="flex flex-1 items-center gap-3.5 rounded-2xl border-2 border-dashed border-rail bg-surface-tint/60 px-4 py-4">
@@ -193,8 +200,8 @@ export function ExamOverviewTab({ figures, scope, onScopeChange, scopes, review,
               ))}
             </ExamRows>
           )}
-        </section>
-      </div>
+        </SectionSurface>
+      </BentoGrid>
     </div>
   )
 }

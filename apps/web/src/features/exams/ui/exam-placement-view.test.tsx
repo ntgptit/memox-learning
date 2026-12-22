@@ -2,6 +2,7 @@ import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 import { buildPlacementReport, type PlacementItem } from '../domain/adaptive-placement'
 import type { ExamSkillGraph } from '../domain/skill-graph'
 
@@ -72,10 +73,12 @@ function props(overrides: Partial<ExamPlacementViewProps> = {}): ExamPlacementVi
 
 describe('ExamPlacementView (SCR-C-EXAM-PLACEMENT)', () => {
   it('shows intro first and transitions into the adaptive runner when started', async () => {
-    await renderWithRouter(<ExamPlacementView {...props()} />)
+    const { container } = await renderWithRouter(<ExamPlacementView {...props({ audio: { mediaId: 'a1', src: 'https://media.example/p.mp3', startSeconds: 0, rate: 1 } })} />)
     expect(await screen.findByText('Đo trình độ nhanh')).toBeInTheDocument()
+    assertScreenContracts(container)
     fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu đo trình độ' }))
     expect(await screen.findByText('Câu 1')).toBeInTheDocument()
+    assertScreenContracts(container)
   })
 
   it('renders placement result with ExamSkillRadar and 7-day study path links', async () => {
@@ -86,10 +89,23 @@ describe('ExamPlacementView (SCR-C-EXAM-PLACEMENT)', () => {
       ],
       { maxScore: 200, levelBands: [{ level: 1, minTotal: 80 }, { level: 2, minTotal: 140 }] },
     )
-    await renderWithRouter(<ExamPlacementView {...props({ status: 'complete', answeredCount: 2, current: null, report })} />)
+    const { container, unmount } = await renderWithRouter(<ExamPlacementView {...props({ status: 'complete', answeredCount: 2, current: null, report })} />)
     expect(await screen.findByText('Kết quả đo trình độ của bạn')).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Biểu đồ 5 kỹ năng' })).toBeInTheDocument()
     expect(screen.getByText('Lộ trình cá nhân hoá 7 ngày')).toBeInTheDocument()
     expect(screen.getAllByRole('link', { name: /Luyện nhanh/ }).length).toBeGreaterThan(0)
+    assertScreenContracts(container)
+    unmount()
+
+    const emptyView = await renderWithRouter(<ExamPlacementView {...props({ status: 'empty', current: null })} />)
+    assertScreenContracts(emptyView.container)
+    emptyView.unmount()
+
+    const loadingView = await renderWithRouter(<ExamPlacementView {...props({ status: 'loading' })} />)
+    assertScreenContracts(loadingView.container)
+    loadingView.unmount()
+
+    const errorView = await renderWithRouter(<ExamPlacementView {...props({ status: 'error', online: false })} />)
+    assertScreenContracts(errorView.container)
   })
 })

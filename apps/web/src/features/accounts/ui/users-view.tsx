@@ -7,7 +7,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import type { MessageId } from '@/l10n/messages'
 import { useT } from '@/shared/hooks/use-t'
 import type { TableState } from '@/shared/lib/table-state'
-import { adminPageVariants, AppLink, DataTable, DataTableFilter, DataTablePager, DataTableSearch, DataTableSort, DataTableToolbar, type DataTableColumn, type DataTableStatus } from '@/shared/ui'
+import { AdminPageHeader, AdminPageShell, AppLink, DataTable, DataTableFilter, DataTablePager, DataTableSearch, DataTableSort, DataTableToolbar, type DataTableColumn, type DataTableStatus } from '@/shared/ui'
 
 import type { AdminUserRow } from '../data/user-admin'
 import { USER_FILTER_ROLES, USER_STATUSES, USERS_TABLE, type AccountStatus } from '../domain/user-filter'
@@ -95,17 +95,17 @@ export function UsersView({ status, rows, total, refreshing, query, onQueryChang
     onQueryChange({ filters })
   }
   return (
-    <div className={adminPageVariants({ measure: 'wide', density: 'compact' })}>
-      <header data-part="ph" className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-balance type-title text-foreground max-md:sr-only">{t('admin.users.title')}</h1>
-          <p className="text-pretty type-meta text-muted-foreground">{t('admin.users.subtitle')}</p>
-        </div>
-        <Button onClick={onInvite}>
-          <UserPlusIcon data-icon="inline-start" aria-hidden="true" />
-          {t('admin.users.invite.open')}
-        </Button>
-      </header>
+    <AdminPageShell measure="wide" density="compact">
+      <AdminPageHeader
+        title={t('admin.users.title')}
+        subtitle={t('admin.users.subtitle')}
+        actions={
+          <Button onClick={onInvite}>
+            <UserPlusIcon data-icon="inline-start" aria-hidden="true" />
+            {t('admin.users.invite.open')}
+          </Button>
+        }
+      />
       <ToggleGroup
         variant="outline"
         size="sm"
@@ -144,7 +144,7 @@ export function UsersView({ status, rows, total, refreshing, query, onQueryChang
           <div className="flex w-full min-w-0 items-center gap-1 pr-2">
             <AppLink to="/admin/users/$userId" params={{ userId: row.id }} className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3">
               <span className="flex min-w-0 flex-1 flex-col gap-1">
-                <span data-free-name="" className="text-pretty break-words type-item text-foreground">
+                <span data-free-name="" className={row.displayName === null ? 'truncate type-item text-foreground' : 'text-pretty break-words type-item text-foreground'}>
                   {row.displayName ?? row.email}
                 </span>
                 {row.displayName === null ? null : <span className="truncate type-meta text-muted-foreground">{row.email}</span>}
@@ -177,6 +177,6 @@ export function UsersView({ status, rows, total, refreshing, query, onQueryChang
       ) : null}
       <UserQuickSheet rows={rows} selectedId={inspectId} onSelect={(row) => setInspectId(row?.id ?? null)} roleNames={roleNames} />
       {dialog}
-    </div>
+    </AdminPageShell>
   )
 }

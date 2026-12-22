@@ -183,7 +183,7 @@ describe('HomeReading', () => {
     expect(section).toHaveClass('h-full')
     const list = container.querySelector('ul')!
     expect(list).not.toHaveClass('lg:grid')
-    expect(list).toHaveClass('flex', 'overflow-x-auto')
+    expect(list).toHaveClass('grid', 'grid-cols-2', 'md:flex')
 
     const firstLink = screen.getByRole('link', { name: /Tấm vé đi Gangneung.*25%/ })
     expect(firstLink).toHaveAttribute('href', '/stories/s1/chapters/ch3')

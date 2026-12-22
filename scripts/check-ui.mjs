@@ -26,6 +26,7 @@
 //         or a constant array of two or more pillars taken by index (% NAME.length, NAME[i % 6], NAME.at(i % n); M24 review R1); read on every TS and TSX of apps/web/src outside tests
 //   SC49  a comment in apps/web/src (.ts, .tsx, .css, tests included; generated files and comments that do something, KEEP of scripts/strip-comments.mjs,
 //         left out): owner 2026-12-11, ADR 0010; `node scripts/strip-comments.mjs --write` removes them
+//   SC50  a raised <SectionSurface> nested inside another raised <SectionSurface> in the same JSX tree (unless isolated inside [data-preview-frame])
 //   V4    DESIGN.md over 120 lines, or .claude/skills/ui/ over 90 lines or with more than one file
 //   V5    a skill folder in .claude/skills/ or .agents/skills/ outside ALLOWED_SKILLS
 //   V6    AGENTS.md, CLAUDE.md, DESIGN.md, .claude/agents/* or the ui skill pointing at a file or skill that does not exist
@@ -84,6 +85,7 @@ export const RULES = {
   SC47: 'A pillar colour names its pillar (DESIGN.md): an object paints only its own (OBJECT_PILLARS: deck cover vocab, story cover story, class objects class, exam sheet exam), no screen picks their tone, and no list takes the pillars in turn by index.',
   SC48: 'A group of two action buttons or more is an ActionGroup of shared/ui (one row, or all stacked as wide as the group): no flex-wrap on it, which leaves a lone button on a second row on a phone (M24 P8).',
   SC49: 'No comment in apps/web/src (owner 2026-12-11, ADR 0010): the why goes to the defect log, docs/ or the commit message; only a comment that does something stays (KEEP of scripts/strip-comments.mjs). node scripts/strip-comments.mjs --write removes them.',
+  SC50: 'No raised <SectionSurface> inside another raised <SectionSurface> (DESIGN.md rule 4: no box in box); use plain, outlined, flush dividers or spacing, unless isolated by data-preview-frame.',
 }
 const CODE_RULES = Object.keys(RULES)
 
@@ -312,6 +314,95 @@ export function raggedActionGroups(code) {
   return raggedActionGroupStarts(code).length
 }
 
+function topLevelAttrValue(opening, attrName) {
+  let depth = 0
+  let quote = ''
+  for (let index = 0; index < opening.length; index += 1) {
+    const char = opening[index]
+    if (quote !== '') {
+      if (char === quote && opening[index - 1] !== '\\') quote = ''
+      continue
+    }
+    if (char === '"' || char === "'" || char === '`') {
+      quote = char
+      continue
+    }
+    if (char === '{') {
+      depth += 1
+      continue
+    }
+    if (char === '}') {
+      depth = Math.max(0, depth - 1)
+      continue
+    }
+    if (depth === 0 && /\s/.test(opening[index - 1] ?? '') && opening.startsWith(attrName, index)) {
+      const afterName = index + attrName.length
+      const next = opening[afterName] ?? ''
+      if (next === '' || /[\s=/>]/.test(next)) {
+        const rest = opening.slice(afterName).trimStart()
+        if (!rest.startsWith('=')) return ''
+        return rest.slice(1).trimStart()
+      }
+    }
+  }
+  return null
+}
+
+function isRaisedSurfaceOpening(opening) {
+  const rest = topLevelAttrValue(opening, 'surface')
+  if (rest === null) return true
+  if (/^["']raised["']/.test(rest)) return true
+  if (!rest.startsWith('{')) return false
+  let depth = 0
+  let quote = ''
+  for (let index = 0; index < rest.length; index += 1) {
+    const char = rest[index]
+    if (quote !== '') {
+      if (char === quote && rest[index - 1] !== '\\') quote = ''
+      continue
+    }
+    if (char === '"' || char === "'" || char === '`') quote = char
+    else if (char === '{') depth += 1
+    else if (char === '}') {
+      depth -= 1
+      if (depth === 0) return /['"`]raised['"`]/.test(rest.slice(1, index))
+    }
+  }
+  return false
+}
+
+/**
+ * SC50: a raised <SectionSurface> (default surface or surface="raised") nested inside another raised <SectionSurface> in the same JSX file,
+ * unless an intervening element carries data-preview-frame.
+ */
+export function nestedRaisedSurfaces(code) {
+  const raised = []
+  const previewFrames = []
+  for (const match of code.matchAll(/<([a-z][\w]*|[A-Z][\w.]*)\b/g)) {
+    const start = match.index
+    const [afterOpen, selfClosing] = openingTagEnd(code, start)
+    const opening = code.slice(start, afterOpen)
+    const end = selfClosing ? afterOpen : elementEnd(code, start)
+    if (!selfClosing && topLevelAttrValue(opening, 'data-preview-frame') !== null) {
+      previewFrames.push({ start, afterOpen, end })
+    }
+    if (match[1] === 'SectionSurface' && isRaisedSurfaceOpening(opening)) {
+      raised.push({ start, afterOpen, end })
+    }
+  }
+  let violations = 0
+  for (const inner of raised) {
+    const nested = raised.some(
+      (outer) =>
+        outer.start < inner.start &&
+        inner.start < outer.end &&
+        !previewFrames.some((frame) => outer.start < frame.start && frame.afterOpen <= inner.start && inner.start < frame.end),
+    )
+    if (nested) violations += 1
+  }
+  return violations
+}
+
 export function checkTsx(source, path) {
   const code = stripComments(source)
   const counts = {}
@@ -350,6 +441,7 @@ export function checkTsx(source, path) {
   if (/<AvatarImage\b/.test(code) && !/<AvatarFallback\b/.test(code)) add('SC28')
   add('SC46', freeNameMisuse(code))
   add('SC48', raggedActionGroups(code))
+  add('SC50', nestedRaisedSurfaces(code))
   return counts
 }
 

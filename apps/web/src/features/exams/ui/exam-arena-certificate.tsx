@@ -3,7 +3,8 @@ import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { useT } from '@/shared/hooks/use-t'
-import { ActionGroup } from '@/shared/ui'
+import { glueLastWord } from '@/shared/lib/glue-last-word'
+import { ActionGroup, SectionSurface } from '@/shared/ui'
 
 import { buildArenaCertificateSvg, type ArenaCertificateData } from '../domain/exam-arena'
 
@@ -32,6 +33,7 @@ export function ExamArenaCertificate({ certificate }: ExamArenaCertificateProps)
       : t('exam.arena.higherThan', { percent: certificate.percentile.percentile })
   const issuedLine = t('exam.arena.certIssued', { date: certificate.issuedOn })
   const brand = t('exam.arena.certBrand')
+  const eventTitle = certificate.eventTitle.replace(/ · /g, '\u00a0· ')
   const scoreLabel = t('exam.arena.certScoreLabel')
   const rankLabel = t('exam.arena.certRankLabel')
 
@@ -69,13 +71,13 @@ export function ExamArenaCertificate({ certificate }: ExamArenaCertificateProps)
   }
 
   return (
-    <section aria-labelledby="arena-certificate-heading" className="flex flex-col gap-5 rounded-4xl border border-border bg-surface-raised p-5 shadow-card-rest md:p-6">
+    <SectionSurface as="section" aria-labelledby="arena-certificate-heading" className="flex min-w-0 flex-col gap-5 p-4 sm:p-5 md:p-6">
       <div className="flex items-center gap-3">
         <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-2xl bg-pillar-award text-pillar-award-foreground">
           <AwardIcon className="size-5" />
         </span>
         <div className="flex min-w-0 flex-col gap-0.5">
-          <h2 id="arena-certificate-heading" className="type-heading text-foreground">
+          <h2 id="arena-certificate-heading" className="type-item text-foreground md:type-heading">
             {t('exam.arena.certTitle')}
           </h2>
           <p className="type-meta text-muted-foreground">{issuedLine}</p>
@@ -84,28 +86,32 @@ export function ExamArenaCertificate({ certificate }: ExamArenaCertificateProps)
 
       <div className="overflow-hidden rounded-3xl border border-border bg-surface-tint p-5 md:p-6">
         <div className="h-2 w-full rounded-full bg-primary" aria-hidden="true" />
-        <div className="mt-5 flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
-            <span className="type-label text-link">{brand}</span>
-            <p className="type-title text-foreground">{certificate.eventTitle}</p>
-            <p className="type-meta text-muted-foreground">{certificate.examTitle}</p>
+        <div className="mt-5 flex min-w-0 flex-col gap-4">
+          <div className="flex min-w-0 flex-col gap-1">
+            <span className="type-label text-link">{glueLastWord(brand)}</span>
+            <p data-free-name="" className="min-w-0 break-keep text-balance type-title text-foreground">{eventTitle}</p>
+            <p data-free-name="" className="min-w-0 break-keep type-meta text-muted-foreground">{certificate.examTitle}</p>
           </div>
-          <p className="type-heading text-foreground">{holder}</p>
+          {certificate.holderName === null ? (
+            <p className="type-heading text-foreground">{holder}</p>
+          ) : (
+            <p data-free-name="" className="min-w-0 break-keep type-heading text-foreground">{certificate.holderName}</p>
+          )}
           <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-2xl border border-border bg-surface-raised p-4">
+            <div className="rounded-2xl border border-border bg-card p-4">
               <span className="block type-meta text-muted-foreground">{scoreLabel}</span>
               <span className="mt-1 block type-heading text-foreground tabular-nums">
                 {certificate.totalScore}/{certificate.maxScore}
               </span>
             </div>
-            <div className="rounded-2xl border border-border bg-surface-raised p-4">
+            <div className="rounded-2xl border border-border bg-card p-4">
               <span className="block type-meta text-muted-foreground">{rankLabel}</span>
               <span className="mt-1 block type-heading text-foreground tabular-nums">
                 #{certificate.rank}/{certificate.participantCount}
               </span>
             </div>
-            <div className="rounded-2xl bg-primary p-4 text-primary-foreground">
-              <span className="block type-meta text-primary-foreground/80">{standingSubline}</span>
+            <div className="rounded-2xl bg-pillar-award p-4 text-pillar-award-foreground">
+              <span className="block type-meta text-pillar-award-foreground">{standingSubline}</span>
               <span className="mt-1 block type-heading tabular-nums">{topBand}</span>
             </div>
           </div>
@@ -122,6 +128,6 @@ export function ExamArenaCertificate({ certificate }: ExamArenaCertificateProps)
           {copied ? t('exam.arena.certCopied') : t('exam.arena.certCopy')}
         </Button>
       </ActionGroup>
-    </section>
+    </SectionSurface>
   )
 }

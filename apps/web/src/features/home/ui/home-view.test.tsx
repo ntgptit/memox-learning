@@ -2,6 +2,7 @@ import { fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
+import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
 import type { HomeNext } from '../domain/home-plan'
 import { HomeView } from './home-view'
@@ -154,7 +155,7 @@ describe('HomeView', () => {
     const { container } = await draw()
     const tray = screen.getByRole('list', { name: 'Tiến độ' })
     expect(tray.parentElement?.previousElementSibling).toBe(container.querySelector('[data-part="band"]'))
-    expect(tray.parentElement).toHaveClass('-mt-6', 'md:-mt-14')
+    expect(tray.parentElement).toHaveClass('-mt-5', 'md:-mt-8')
     const [learned, streak, gain] = within(tray).getAllByRole('link')
     expect(learned).toHaveAttribute('href', '/stats')
     expect(learned).toHaveTextContent(/120 thẻ/)
@@ -362,11 +363,12 @@ describe('HomeView', () => {
     expect(within(carousel).queryByText(/Lớp Lớp/)).toBeNull()
   })
 
-  it('gives every slide its object compact beside the title up to 1279 px and full size in the object column from 1280, with no tall object block under the bar (M24 r2 P6, M29 29.6)', async () => {
+  it('gives every slide its 1:1 compact object beside the title on phone and laptop-sized object from 1280, with no tall object block under the bar (Phase 3)', async () => {
     await draw()
     const carousel = screen.getByRole('region', { name: 'Việc cần làm' })
-    expect(carousel.querySelectorAll('[data-slot="object-compact"]')).toHaveLength(2)
-    expect(carousel.querySelector('[data-slot="object-compact"]')?.parentElement).toHaveClass('md:hidden')
+    expect(carousel.querySelector('[data-slot="exam-paper"][data-size="xs"]')).not.toBeNull()
+    expect(carousel.querySelector('[data-slot="study-card"][data-size="compact"]')).not.toBeNull()
+    expect(carousel.querySelector('[data-slot="study-card"][data-size="laptop"]')).not.toBeNull()
     const tablet = carousel.querySelector('[data-part="band/hero2/txt/obj"]')!
     expect(tablet).toHaveClass('hidden', 'md:flex', 'xl:hidden')
     expect(tablet.firstElementChild).toHaveClass('zoom-compact-wide', 'lg:zoom-compact-upright')
@@ -473,5 +475,6 @@ describe('HomeView', () => {
     expect(container.querySelector('[data-slot="deck-cover-thumb"][data-size="lg"] [data-slot="cover-illustration"]')).not.toBeNull()
     expect(container.querySelector('[data-slot="story-book"]')).not.toBeNull()
     expect(container.querySelectorAll('[data-slot="mini-sheet"]')).toHaveLength(2)
+    assertScreenContracts(container)
   })
 })

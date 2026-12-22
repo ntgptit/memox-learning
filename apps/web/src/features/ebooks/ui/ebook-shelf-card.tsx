@@ -113,7 +113,7 @@ export function EbookShelfGrid({
       data-part={part}
       aria-label={label}
       className={cn(
-        'grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 md:gap-x-6 md:gap-y-8 lg:grid-cols-5',
+        'grid grid-cols-2 gap-x-4 gap-y-6 pt-2 sm:grid-cols-3 md:grid-cols-4 md:gap-x-6 md:gap-y-8 lg:grid-cols-5',
         className,
       )}
     >

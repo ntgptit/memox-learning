@@ -157,23 +157,125 @@ const resultPayload = (id) => {
   }
 }
 
+const WRITING_PROMPTS = [
+  {
+    id: '00000000-0000-4000-8000-0000000e7353',
+    formatId: '00000000-0000-4000-8000-0000000e0001',
+    taskNumber: 53,
+    title: 'Câu 53: Thói quen đọc sách của giới trẻ',
+    prompt: '다음을 참고하여 ‘청년층 독서율 변화와 원인’에 대한 글을 200~300자로 쓰십시오.',
+    chartData: { title: 'Tỉ lệ đọc sách theo năm', unit: '%', '2020': 58, '2022': 52, '2024': 64 },
+    minChars: 200,
+    maxChars: 300,
+    sampleBand5: '최근 청년층의 독서율은 변화를 보이고 있다.',
+    sampleBand6: '조사 결과에 따르면 청년층 독서율은 다시 증가하는 추세이다.',
+    createdAt: '2026-12-01T00:00:00Z',
+  },
+  {
+    id: '00000000-0000-4000-8000-0000000e7354',
+    formatId: '00000000-0000-4000-8000-0000000e0001',
+    taskNumber: 54,
+    title: 'Câu 54: Vai trò của AI trong giáo dục',
+    prompt: '인공지능 시대에서 교육의 역할과 학습자의 태도에 대해 600~700자로 쓰십시오.',
+    chartData: null,
+    minChars: 600,
+    maxChars: 700,
+    sampleBand5: '인공지능이 발전하면서 교육 환경도 변하고 있다.',
+    sampleBand6: '오늘날 인공지능 기술의 확산은 교육 패러다임의 전환을 요구한다.',
+    createdAt: '2026-12-01T00:00:00Z',
+  },
+]
+
+const ARENA_ENTRY = {
+  id: '00000000-0000-4000-8000-0000000e7411',
+  eventId: '00000000-0000-4000-8000-0000000e7401',
+  attemptId: '00000000-0000-4000-8000-0000000e0402',
+  totalScore: 84,
+  maxScore: 100,
+  durationMs: 3180000,
+  publicOptIn: true,
+  displayName: 'Minh Anh',
+  joinedAt: '2026-12-20T08:00:00Z',
+  submittedAt: '2026-12-20T09:05:00Z',
+}
+
+const arenaEvents = () => {
+  const now = Date.now()
+  return [
+    {
+      id: '00000000-0000-4000-8000-0000000e7401',
+      examId: '00000000-0000-4000-8000-0000000e0100',
+      examTitle: 'TOPIK II 제102회 읽기',
+      versionId: '00000000-0000-4000-8000-0000000e0210',
+      title: 'Đấu trường TOPIK II · Tuần 51',
+      startsAt: new Date(now - 3600000).toISOString(),
+      endsAt: new Date(now + 7200000).toISOString(),
+      status: 'live',
+      participantCount: 84,
+      submittedCount: 52,
+      myEntry: ARENA_ENTRY,
+    },
+    {
+      id: '00000000-0000-4000-8000-0000000e7402',
+      examId: '00000000-0000-4000-8000-0000000e0101',
+      examTitle: 'TOPIK II 제102회 듣기',
+      versionId: '00000000-0000-4000-8000-0000000e0201',
+      title: 'Đấu trường Nghe hiểu · Tuần 52',
+      startsAt: new Date(now + 86400000).toISOString(),
+      endsAt: new Date(now + 97200000).toISOString(),
+      status: 'scheduled',
+      participantCount: 31,
+      submittedCount: 0,
+      myEntry: null,
+    },
+  ]
+}
+
+const ARENA_STANDINGS = {
+  eventId: '00000000-0000-4000-8000-0000000e7401',
+  status: 'live',
+  participantCount: 84,
+  submittedCount: 52,
+  averageScore: 62,
+  topScore: 96,
+  maxScore: 100,
+  myEntry: ARENA_ENTRY,
+  myRank: 4,
+  myPercentile: 92.3,
+  histogram: [
+    { from: 0, to: 39, count: 6 },
+    { from: 40, to: 59, count: 16 },
+    { from: 60, to: 79, count: 20 },
+    { from: 80, to: 100, count: 10 },
+  ],
+  leaderboard: [
+    { rank: 1, displayName: 'Hoàng Nam', totalScore: 96, maxScore: 100, durationMs: 2940000, isMe: false },
+    { rank: 2, displayName: null, totalScore: 90, maxScore: 100, durationMs: 3100000, isMe: false },
+    { rank: 4, displayName: 'Minh Anh', totalScore: 84, maxScore: 100, durationMs: 3180000, isMe: true },
+  ],
+}
+
 /** The RPCs this fixture answers, by name: a function of the request body, so the reads of one exam can check its id. */
 const ANSWERS = {
   fc_accounts_get_my_capabilities: () => [{ scope_kind: 'personal', scope_id: null, capability: 'class.create' }],
-  fc_exams_list_my_exams: () => MY_EXAMS,
+  fc_exams_list_my_exams: (_body, state) => (state === 'empty' ? [] : MY_EXAMS),
   fc_exams_get_authoring: () => authoring(),
   fc_exams_get_exam: () => detail(),
   fc_exams_preview_exam: () => review(),
   fc_exams_get_exam_version: () => review(),
-  fc_exams_list_trials: () => TRIALS,
+  fc_exams_list_trials: (_body, state) => (state === 'empty' ? [] : TRIALS),
   fc_exams_get_my_attempt: (body) => attemptPayload(body?.p_attempt ?? PRACTICE_TRIAL),
   fc_exams_get_my_result: (body) => resultPayload(body?.p_attempt ?? MOCK_TRIAL),
+  fc_exams_list_writing_prompts: (_body, state) => (state === 'empty' ? [] : WRITING_PROMPTS),
+  fc_exams_list_my_writing_submissions: () => [],
+  fc_exams_list_arena_events: (_body, state) => (state === 'empty' ? [] : arenaEvents()),
+  fc_exams_get_arena_standings: (body) => ({ ...ARENA_STANDINGS, eventId: body?.p_event_id ?? ARENA_STANDINGS.eventId }),
 }
 
 /** The fake answer of `name`, or undefined when this fixture does not answer it (the backend stays cut for it). */
-export function teachExamAnswer(name, body = {}) {
+export function teachExamAnswer(name, body = {}, state = 'data') {
   const answer = ANSWERS[name]
-  return answer === undefined ? undefined : answer(body)
+  return answer === undefined ? undefined : answer(body, state)
 }
 
 export const TEACH_EXAM_RPCS = Object.keys(ANSWERS)

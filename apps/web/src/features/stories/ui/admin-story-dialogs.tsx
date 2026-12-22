@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Spinner } from '@/components/ui/spinner'
 import { useT } from '@/shared/hooks/use-t'
-import { ConfirmDialog, IllustrationPicker } from '@/shared/ui'
+import { ActionGroup, ConfirmDialog, IllustrationPicker } from '@/shared/ui'
 
 export const STORY_TITLE_MAX = 200
 export const CHAPTER_TITLE_MAX = 200
@@ -31,11 +31,13 @@ function FormDialog({ title, description, confirm, pending, onSubmit, onClose, c
             <FieldGroup>{children}</FieldGroup>
           </DialogBody>
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" disabled={pending} />}>{t('common.cancel')}</DialogClose>
-            <Button type="submit" disabled={pending}>
-              {pending ? <Spinner data-icon="inline-start" /> : null}
-              {confirm}
-            </Button>
+            <ActionGroup className="sm:justify-end">
+              <DialogClose render={<Button variant="outline" disabled={pending} />}>{t('common.cancel')}</DialogClose>
+              <Button type="submit" disabled={pending}>
+                {pending ? <Spinner data-icon="inline-start" /> : null}
+                {confirm}
+              </Button>
+            </ActionGroup>
           </DialogFooter>
         </form>
       </DialogContent>

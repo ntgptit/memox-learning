@@ -10,21 +10,27 @@ const inputVariants = cva(
       size: {
         default: "h-11",
         compact: "h-9 pointer-coarse:h-11",
+        inline: "h-8 rounded-lg px-2.5 py-0",
+      },
+      tone: {
+        default: "",
+        valid: "border-success bg-success-muted text-success",
       },
     },
     defaultVariants: {
       size: "default",
+      tone: "default",
     },
   }
 )
 
-function Input({ className, type, size = "default", ...props }: Omit<React.ComponentProps<"input">, "size"> & VariantProps<typeof inputVariants>) {
+function Input({ className, type, size = "default", tone = "default", ...props }: Omit<React.ComponentProps<"input">, "size"> & VariantProps<typeof inputVariants>) {
   return (
     <InputPrimitive
       type={type}
       data-slot="input"
       data-size={size}
-      className={cn(inputVariants({ size }), className)}
+      className={cn(inputVariants({ size, tone }), className)}
       {...props}
     />
   )
