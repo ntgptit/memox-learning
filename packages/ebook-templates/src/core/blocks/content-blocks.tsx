@@ -6,6 +6,7 @@ import {
   isKnownEbookBlockKind,
   UNSUPPORTED_BLOCK_TYPE_ID,
   assertNever,
+  cueTableRowHasCellTranslations,
   resolveCustomBlockRenderer,
   tableRowGroupSpans,
   tableRowSubGroupSpans,
@@ -1447,8 +1448,8 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
           headerColumns={block.payload.headerColumns}
           cellEmpty={cellEmpty}
           rows={block.payload.rows.map((row, rowIdx) => {
-            const rowHasCellId = row.cells.some((cell) => typeof cell !== 'string' && cell.cellId !== undefined)
-            const rowTr = rowHasCellId ? undefined : tr(translationKey.line(row.lineId))
+            const rowHasCellTranslations = cueTableRowHasCellTranslations(row)
+            const rowTr = rowHasCellTranslations ? undefined : tr(translationKey.line(row.lineId))
             let lastVisibleIdx = row.cells.length - 1
             for (let idx = row.cells.length - 1; idx >= 0; idx -= 1) {
               const hiddenByFirst = idx === 0 && firstSpans?.[rowIdx] === 0

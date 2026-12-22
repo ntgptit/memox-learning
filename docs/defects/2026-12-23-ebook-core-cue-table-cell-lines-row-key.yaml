@@ -1,0 +1,60 @@
+id: 2026-12-23-ebook-core-cue-table-cell-lines-row-key
+analysis_version: 2
+title: "cue-table có ô dùng lines nhưng không có cellId vẫn bị đòi khoá line:<row.lineId>"
+status: FIXED
+kind: technical
+found_by: review
+severity: major
+area:
+- ebooks
+class: data-integrity
+pattern: contract-mismatch
+symptom: |
+  Khi chạy `verify-chapter.ts` trên `advanced/unit-15`, bảng so sánh ở tr. 237, 241, 245, 249 có các ô chứa mảng `lines` (mỗi dòng có `lineId` riêng) mà không đặt `cellId`. `extractTranslationKeys` vẫn phát ra khoá `line:<row.lineId>`, khiến `verify-chapter` thoát mã 1 với 8 lỗi `MISSING_REQUIRED_KEY` (`en` và `vi`).
+detection: |
+  Lead chạy `verify-chapter.ts --book 3 --unit unit-15` trên dữ liệu thật của Cao cấp chương 15.
+direct_cause: |
+  Hàm `cueTableRowHasCellId` trong `packages/ebook-templates/src/core/schema/document.ts` chỉ kiểm tra `cell.cellId !== undefined`, bỏ sót trường hợp ô có mảng `cell.lines` khác rỗng vốn đã tạo khoá dịch `line:<cellLineId>` riêng; cùng kiểm tra lặp lại ở `content-blocks.tsx` và `tools/ebook-pipeline/verify-chapter.ts`.
+why_chain:
+- "Khi thêm luật bỏ qua `line:<row.lineId>` cho hàng dịch theo ô ở UI-1, hàm kiểm tra chỉ viết cho `cellId` (trường mới của bài K11) mà quên nhánh `cell.lines` đã có từ C1."
+- "Ba nơi cùng cần biết một hàng `cue-table` đã dịch ở mức ô (`document.ts`, `content-blocks.tsx`, `verify-chapter.ts`) nhưng mỗi nơi tự kiểm `cell.cellId !== undefined` riêng lẻ."
+- "Unit test UI-1 chỉ phủ hàng có `cellId`, chưa có test cho hàng chỉ có `cell.lines` hoặc hàng trộn chữ thường với ô `cell.lines`."
+root_cause: |
+  Quy ước nhận biết hàng `cue-table` dịch ở mức ô chỉ xét một phần schema (`cellId`) và bị lặp lại ở nhiều nơi thay vì dùng một hàm chuẩn duy nhất phủ cả `cellId` lẫn `cell.lines` khác rỗng.
+fix: |
+  Đổi và export hàm dùng chung `cueTableRowHasCellTranslations` trong `packages/ebook-templates/src/core/schema/document.ts` (và `index.ts`) nhận cả `cell.cellId !== undefined` lẫn `cell.lines !== undefined && cell.lines.length > 0`; gọi lại hàm này trong `content-blocks.tsx` và gom thêm khoá `line:<cellLineId>` trong `tools/ebook-pipeline/verify-chapter.ts` để chặn trùng khoá hàng và ô.
+escape: |
+  Các chương thử trước (`beginner/unit-21`, `intermediate/unit-10`, `advanced/unit-02`) chỉ dùng `cellId` chứ không có bảng so sánh chỉ dùng `cell.lines`, nên lỗi chỉ lộ khi số hoá `advanced/unit-15`.
+regression:
+  risk: low
+  affected: "Hàng `cue-table` có ô `lines` khác rỗng không còn bị đòi `line:<row.lineId>` và không in trùng bản dịch hàng; hàng không có `cellId` lẫn `lines` (hoặc `lines` rỗng) giữ nguyên hành vi đòi `line:<row.lineId>`."
+  verified: Chạy test mới trong `kgiu-core-c5-c8-c9.test.tsx`, `verify-chapter.ts --book 3 --unit unit-15` (0 lỗi), và `verify-chapter.ts` trên `1:unit-21`, `2:unit-10`, `3:unit-02`.
+  ref: packages/ebook-templates/tests/kgiu-core-c5-c8-c9.test.tsx
+similar:
+  query: 'rg -n "cueTableRowHasCellId|cellId" packages/ebook-templates/src tools/ebook-pipeline apps/web/src/features/ebooks'
+  results:
+  - where: packages/ebook-templates/src/core/schema/document.ts:922
+    action: fixed
+    note: "Thay bằng hàm export `cueTableRowHasCellTranslations` kiểm cả `cellId` và `lines.length > 0`."
+  - where: packages/ebook-templates/src/core/blocks/content-blocks.tsx:1450
+    action: fixed
+    note: "Dùng lại `cueTableRowHasCellTranslations(row)` thay vì tự duyệt `cellId`."
+  - where: tools/ebook-pipeline/verify-chapter.ts:744
+    action: fixed
+    note: "Bổ sung khoá `line:<cellLineId>` của `cell.lines` vào kiểm tra xung đột khoá hàng và ô."
+prevention:
+- type: test
+  what: "Unit test trong `kgiu-core-c5-c8-c9.test.tsx` phủ hàng chỉ có `cell.lines`, hàng trộn chữ thường với `cell.lines` và hàng thường."
+  ref: packages/ebook-templates/tests/kgiu-core-c5-c8-c9.test.tsx
+files:
+- packages/ebook-templates/src/core/schema/document.ts
+- packages/ebook-templates/src/core/schema/index.ts
+- packages/ebook-templates/src/core/blocks/content-blocks.tsx
+- packages/ebook-templates/tests/kgiu-core-c5-c8-c9.test.tsx
+- tools/ebook-pipeline/verify-chapter.ts
+tags:
+- ebook
+- core
+- schema
+- cue-table
+- translation-keys

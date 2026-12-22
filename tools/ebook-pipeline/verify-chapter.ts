@@ -742,8 +742,15 @@ for (const page of doc.pages) {
     for (const row of block.payload.rows) {
       const cellKeys: string[] = []
       for (const cell of row.cells) {
-        if (typeof cell !== 'string' && cell.cellId !== undefined) {
-          cellKeys.push(translationKey.cell(block.blockId, cell.cellId))
+        if (typeof cell !== 'string') {
+          if (cell.cellId !== undefined) {
+            cellKeys.push(translationKey.cell(block.blockId, cell.cellId))
+          }
+          if (cell.lines !== undefined && cell.lines.length > 0) {
+            for (const line of cell.lines) {
+              cellKeys.push(translationKey.line(line.lineId))
+            }
+          }
         }
       }
       if (cellKeys.length > 0) {

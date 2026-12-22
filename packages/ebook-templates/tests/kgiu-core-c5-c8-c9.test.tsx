@@ -252,4 +252,57 @@ describe('C5, C8, C9: large exercise media, alt, choice lines/correction, implic
     expect(correction).not.toBeNull()
     expect(correction?.querySelector('strong')?.textContent).toBe('이에요')
   })
+
+  it('does not require row line: key when cue-table row cells use non-empty lines (both lines-only and mixed rows)', () => {
+    const doc = ebookChapterDocumentSchema.parse({
+      schemaVersion: 1,
+      templateKey: 'korean-grammar-in-use/advanced',
+      pages: [
+        {
+          pageId: 'p-cmp',
+          pageOrder: 1,
+          pageLabel: '237',
+          pageKind: 'lesson',
+          blocks: [
+            {
+              blockId: 'tbl-cmp',
+              kind: 'cue-table',
+              appearance: 'compare-table',
+              payload: {
+                headers: ['A형', 'B형'],
+                rows: [
+                  {
+                    lineId: 'r-lines-only',
+                    cells: [
+                      { text: '', lines: [{ lineId: 'cl-a1', text: '왼쪽 문장입니다.' }] },
+                      { text: '', lines: [{ lineId: 'cl-b1', text: '오른쪽 문장입니다.' }] },
+                    ],
+                  },
+                  {
+                    lineId: 'r-mixed',
+                    cells: [
+                      '단순 라벨',
+                      { text: '', lines: [{ lineId: 'cl-m1', text: '혼합 행 문장입니다.' }] },
+                    ],
+                  },
+                  {
+                    lineId: 'r-plain',
+                    cells: ['평범한 셀', '설명 셀'],
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    })
+
+    const keys = extractTranslationKeys(doc)
+    expect(keys).not.toContain('line:r-lines-only')
+    expect(keys).toContain('line:cl-a1')
+    expect(keys).toContain('line:cl-b1')
+    expect(keys).not.toContain('line:r-mixed')
+    expect(keys).toContain('line:cl-m1')
+    expect(keys).toContain('line:r-plain')
+  })
 })

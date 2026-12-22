@@ -152,6 +152,7 @@ export {
   ebookChapterDocumentSchema,
   ebookPageSchema,
   checkTranslationKeyCoverage,
+  cueTableRowHasCellTranslations,
   extractMediaAssetIds,
   extractRequiredTranslationKeys,
   extractTranslationKeys,

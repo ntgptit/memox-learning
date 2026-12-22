@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 16 | 1 | 3 | 6 | 4 | 30 |
+| Lỗi kỹ thuật | 16 | 1 | 3 | 7 | 4 | 31 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 0 | 2 |
-| **Tổng** | **18** | **1** | **3** | **6** | **4** | **32** |
+| **Tổng** | **18** | **1** | **3** | **7** | **4** | **33** |
 
 Chưa sửa (`OPEN`): **1**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **32/32** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **33/33** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -48,6 +48,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment) | Nghe sai đoạn khi hai câu dùng chung một tệp âm thanh | async-state | major | FIXED | agent |
 | [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off) | Số chữ 원고지 không khớp tờ giấy, dấu nháy sai chỗ ở mép dòng | data-integrity | major | FIXED | agent |
 | [2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility) | CSS chung của Core đặt content-visibility: auto lên mọi sách gây paint containment cắt tràn | ui-regression | major | FIXED | review |
+| [2026-12-23-ebook-core-cue-table-cell-lines-row-key](#2026-12-23-ebook-core-cue-table-cell-lines-row-key) | cue-table có ô dùng lines nhưng không có cellId vẫn bị đòi khoá line:<row.lineId> | data-integrity | major | FIXED | review |
 | [2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading) | exercise-session đọc sai số câu theo chỉ số ô trống, còn lựa chọn trong câu (FillChoiceSegment) thiếu viền đỏ/xanh sau khi chấm | a11y | major | FIXED | review |
 | [2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics](#2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics) | Core bảng dùng chỉ số mảng bỏ qua rowSpan làm sai thẻ th, còn chân bài dùng disabled và selector :first-child gây mất focus và tô nhầm nút | ui-regression | major | FIXED | review |
 | [2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale) | Stylesheet KGIU dùng font-size rem cố định không nhân --eb-font-scale khiến nút cỡ chữ trình đọc không có tác dụng | ui-regression | major | FIXED | review |
@@ -90,7 +91,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `shared-change-unchecked-consumers` | 1 | [2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility) |
 | `partial-rollout` | 7 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment), [2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale), [2026-12-23-ebook-reader-missing-resolve-media-meta](#2026-12-23-ebook-reader-missing-resolve-media-meta) |
 | `bulk-edit-collateral` | 0 | — |
-| `contract-mismatch` | 4 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error), [2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading) |
+| `contract-mismatch` | 5 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error), [2026-12-23-ebook-core-cue-table-cell-lines-row-key](#2026-12-23-ebook-core-cue-table-cell-lines-row-key), [2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading) |
 | `access-control-gap` | 0 | — |
 | `environment-assumption` | 2 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug) |
 | `evidence-misleading` | 0 | — |
@@ -214,6 +215,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `convention`: Luật TPK-CLI-62. ([2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off))
 - [ ] `test`: Rời màn rồi mở lại vẫn còn bài; lưu xong thì nháp trên máy được xoá. ([2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave))
 - [ ] `convention`: Luật TPK-CLI-63. ([2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave))
+- [ ] `test`: Unit test trong `kgiu-core-c5-c8-c9.test.tsx` phủ hàng chỉ có `cell.lines`, hàng trộn chữ thường với `cell.lines` và hàng thường. ([2026-12-23-ebook-core-cue-table-cell-lines-row-key](#2026-12-23-ebook-core-cue-table-cell-lines-row-key))
 
 **`a11y`** — Truy cập: nhãn, focus, tương phản
 
@@ -1201,6 +1203,42 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `guard`: Guard trong architecture-guard.test.ts chặn content-visibility và contain: paint|strict|content trong mọi tệp src/core/styles/*.css, buộc volume tự bật dưới [data-book=<templateKey>]. (`packages/ebook-templates/tests/architecture-guard.test.ts`)
 - **File liên quan:** `packages/ebook-templates/src/core/styles/primitives.css`, `packages/ebook-templates/tests/architecture-guard.test.ts`, `docs/product/features/ebooks/content-schema.md`
 - **Thẻ:** `ebook`, `content-visibility`, `paint-containment`, `css-scoping`
+
+<a id="2026-12-23-ebook-core-cue-table-cell-lines-row-key"></a>
+### 2026-12-23-ebook-core-cue-table-cell-lines-row-key — cue-table có ô dùng lines nhưng không có cellId vẫn bị đòi khoá line:<row.lineId>
+
+- **Loại:** Lỗi kỹ thuật · nhóm `data-integrity` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `contract-mismatch`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Khi chạy `verify-chapter.ts` trên `advanced/unit-15`, bảng so sánh ở tr. 237, 241, 245, 249 có các ô chứa mảng `lines` (mỗi dòng có `lineId` riêng) mà không đặt `cellId`. `extractTranslationKeys` vẫn phát ra khoá `line:<row.lineId>`, khiến `verify-chapter` thoát mã 1 với 8 lỗi `MISSING_REQUIRED_KEY` (`en` và `vi`).
+- **Nguyên nhân trực tiếp:**
+  Hàm `cueTableRowHasCellId` trong `packages/ebook-templates/src/core/schema/document.ts` chỉ kiểm tra `cell.cellId !== undefined`, bỏ sót trường hợp ô có mảng `cell.lines` khác rỗng vốn đã tạo khoá dịch `line:<cellLineId>` riêng; cùng kiểm tra lặp lại ở `content-blocks.tsx` và `tools/ebook-pipeline/verify-chapter.ts`.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Khi thêm luật bỏ qua `line:<row.lineId>` cho hàng dịch theo ô ở UI-1, hàm kiểm tra chỉ viết cho `cellId` (trường mới của bài K11) mà quên nhánh `cell.lines` đã có từ C1.
+  2. Ba nơi cùng cần biết một hàng `cue-table` đã dịch ở mức ô (`document.ts`, `content-blocks.tsx`, `verify-chapter.ts`) nhưng mỗi nơi tự kiểm `cell.cellId !== undefined` riêng lẻ.
+  3. Unit test UI-1 chỉ phủ hàng có `cellId`, chưa có test cho hàng chỉ có `cell.lines` hoặc hàng trộn chữ thường với ô `cell.lines`.
+- **Nguyên nhân gốc:**
+  Quy ước nhận biết hàng `cue-table` dịch ở mức ô chỉ xét một phần schema (`cellId`) và bị lặp lại ở nhiều nơi thay vì dùng một hàm chuẩn duy nhất phủ cả `cellId` lẫn `cell.lines` khác rỗng.
+- **Cách sửa:**
+  Đổi và export hàm dùng chung `cueTableRowHasCellTranslations` trong `packages/ebook-templates/src/core/schema/document.ts` (và `index.ts`) nhận cả `cell.cellId !== undefined` lẫn `cell.lines !== undefined && cell.lines.length > 0`; gọi lại hàm này trong `content-blocks.tsx` và gom thêm khoá `line:<cellLineId>` trong `tools/ebook-pipeline/verify-chapter.ts` để chặn trùng khoá hàng và ô.
+- **Phát hiện thế nào:**
+  Lead chạy `verify-chapter.ts --book 3 --unit unit-15` trên dữ liệu thật của Cao cấp chương 15.
+- **Vì sao lọt qua các kiểm tra:**
+  Các chương thử trước (`beginner/unit-21`, `intermediate/unit-10`, `advanced/unit-02`) chỉ dùng `cellId` chứ không có bảng so sánh chỉ dùng `cell.lines`, nên lỗi chỉ lộ khi số hoá `advanced/unit-15`.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Hàng `cue-table` có ô `lines` khác rỗng không còn bị đòi `line:<row.lineId>` và không in trùng bản dịch hàng; hàng không có `cellId` lẫn `lines` (hoặc `lines` rỗng) giữ nguyên hành vi đòi `line:<row.lineId>`.
+  - Đã kiểm: Chạy test mới trong `kgiu-core-c5-c8-c9.test.tsx`, `verify-chapter.ts --book 3 --unit unit-15` (0 lỗi), và `verify-chapter.ts` trên `1:unit-21`, `2:unit-10`, `3:unit-02`. (`packages/ebook-templates/tests/kgiu-core-c5-c8-c9.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "cueTableRowHasCellId|cellId" packages/ebook-templates/src tools/ebook-pipeline apps/web/src/features/ebooks`
+  - `fixed` packages/ebook-templates/src/core/schema/document.ts:922: Thay bằng hàm export `cueTableRowHasCellTranslations` kiểm cả `cellId` và `lines.length > 0`.
+  - `fixed` packages/ebook-templates/src/core/blocks/content-blocks.tsx:1450: Dùng lại `cueTableRowHasCellTranslations(row)` thay vì tự duyệt `cellId`.
+  - `fixed` tools/ebook-pipeline/verify-chapter.ts:744: Bổ sung khoá `line:<cellLineId>` của `cell.lines` vào kiểm tra xung đột khoá hàng và ô.
+- **Phòng ngừa:**
+  - `test`: Unit test trong `kgiu-core-c5-c8-c9.test.tsx` phủ hàng chỉ có `cell.lines`, hàng trộn chữ thường với `cell.lines` và hàng thường. (`packages/ebook-templates/tests/kgiu-core-c5-c8-c9.test.tsx`)
+- **File liên quan:** `packages/ebook-templates/src/core/schema/document.ts`, `packages/ebook-templates/src/core/schema/index.ts`, `packages/ebook-templates/src/core/blocks/content-blocks.tsx`, `packages/ebook-templates/tests/kgiu-core-c5-c8-c9.test.tsx`, `tools/ebook-pipeline/verify-chapter.ts`
+- **Thẻ:** `ebook`, `core`, `schema`, `cue-table`, `translation-keys`
 
 <a id="2026-12-23-ebook-core-fill-layout-and-hangul-width"></a>
 ### 2026-12-23-ebook-core-fill-layout-and-hangul-width — Core exercise-fill đặt nowrap cho câu mẫu, dùng flex-wrap chèn khoảng trắng giả trước đuôi tiếng Hàn và đo ô bằng đơn vị ch làm cắt chữ Hangul

@@ -919,8 +919,12 @@ function collectBlockTranslationKeys(block: EbookBlock, add: (key: string) => vo
   }
 }
 
-function cueTableRowHasCellId(row: { cells: ReadonlyArray<EbookCueTableCell> }): boolean {
-  return row.cells.some((cell) => typeof cell !== 'string' && cell.cellId !== undefined)
+export function cueTableRowHasCellTranslations(row: { cells: ReadonlyArray<EbookCueTableCell> }): boolean {
+  return row.cells.some(
+    (cell) =>
+      typeof cell !== 'string' &&
+      (cell.cellId !== undefined || (cell.lines !== undefined && cell.lines.length > 0)),
+  )
 }
 
 export function extractTranslationKeys(doc: EbookChapterDocument): string[] {
@@ -930,7 +934,7 @@ export function extractTranslationKeys(doc: EbookChapterDocument): string[] {
     for (const block of page.blocks) {
       if (block.kind === 'cue-table') {
         for (const row of block.payload.rows) {
-          if (cueTableRowHasCellId(row)) cellTranslatedRowIds.add(row.lineId)
+          if (cueTableRowHasCellTranslations(row)) cellTranslatedRowIds.add(row.lineId)
         }
       }
       collectBlockTranslationKeys(block, (key) => keys.add(key))
