@@ -8,11 +8,11 @@ Project `studybloom` (`zrzibcjffwozemjlmdcp`):
 
 1. **Authentication → Sign In / Providers → Email**: bật *Email*, bật **Confirm email**. Khi tắt, đăng ký trả session ngay và app vào thẳng `next`, không có màn "kiểm tra email".
 2. **Authentication → URL Configuration** (URL của bản deploy Vercel: xem [`vercel-setup.md`](vercel-setup.md) §4):
-   - *Site URL*: địa chỉ chính của app (dev: `http://localhost:5173`; production: `https://study-bloom-mu.vercel.app`, domain Vercel vì chưa mua tên miền; đổi khi có tên miền riêng, WBS 6.4).
+   - *Site URL*: địa chỉ chính của app (dev: `http://localhost:5173`; production: `https://memox-learning.vercel.app`, domain Vercel vì chưa mua tên miền; đổi khi có tên miền riêng, WBS 6.4).
    - *Redirect URLs*: thêm mọi origin chạy app, kèm đường dẫn callback:
      - `http://localhost:5173/auth/callback**`
      - `http://localhost:4173/auth/callback**` (`vite preview`)
-     - `https://study-bloom-mu.vercel.app/auth/callback**` (production trên Vercel; thêm tên miền riêng khi có).
+     - `https://memox-learning.vercel.app/auth/callback**` (production trên Vercel; thêm tên miền riêng khi có).
      - `com.memox.learning://app/auth/callback**`: app Android/iOS (Capacitor). Link trong email mở thẳng app qua scheme này ([`capacitor-setup.md`](capacitor-setup.md) §Deep link). **Chưa thêm** vào project (cần chủ dự án làm trong Dashboard); thiếu thì link email của app về Site URL trên web.
    Thiếu mục này thì Supabase bỏ `emailRedirectTo` và gửi link về Site URL, nên `/auth/callback` không nhận được `code`.
 3. **Mật khẩu**: tối thiểu 8 ký tự, khớp `PASSWORD_MIN_LENGTH` trong `auth-forms.ts`. Có thể bật *Leaked password protection*; app hiện lỗi `weak_password` thành "Mật khẩu quá yếu hoặc từng bị lộ".

@@ -1,0 +1,29 @@
+id: 2026-12-22-google-sign-in-returns-to-old-domain
+analysis_version: 2
+title: Đăng nhập Google ở project Vercel mới quay về domain cũ study-bloom-mu
+status: OPEN
+kind: technical
+found_by: user
+severity: major
+area: [auth]
+class: compat
+pattern: partial-rollout
+symptom: |
+  Bấm đăng nhập Google ở https://memox-learning.vercel.app, xong bị đưa về https://study-bloom-mu.vercel.app.
+reported: |
+  Vì đã deploy sang 1 project vercel mới, nhưng có vẻ chưa chuyển hết, chức năng google authen thì đang trỏ về link cũ
+detection: |
+  Gọi /auth/v1/authorize với redirect_to của domain mới, rồi /auth/v1/callback?error=access_denied kèm state: location trả về https://study-bloom-mu.vercel.app/. Cùng phép thử với domain cũ trả về đúng /auth/callback của domain cũ.
+direct_cause: |
+  Domain mới chưa có trong Redirect URLs của Supabase Auth nên Supabase bỏ redirect_to và dùng Site URL, vẫn là domain cũ. App gửi đúng origin đang mở (auth-service.ts).
+escape: |
+  Lần chuyển project ngày 2026-12-21 không chạy lại mục Supabase Auth của vercel-setup.md và không thử đăng nhập trên domain mới.
+prevention:
+  - type: process
+    what: vercel-setup.md mục 4 ghi việc phải làm lại khi đổi domain, phép thử không cần đăng nhập, và danh sách các chỗ khác giữ origin.
+    ref: docs/runbooks/vercel-setup.md
+files:
+  - docs/runbooks/vercel-setup.md
+  - docs/runbooks/google-sign-in.md
+  - docs/runbooks/supabase-auth-setup.md
+tags: [google, oauth, redirect-url, vercel, supabase-auth]

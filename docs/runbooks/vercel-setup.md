@@ -52,6 +52,10 @@ Làm thêm vào [`supabase-auth-setup.md`](supabase-auth-setup.md) §1, sau khi 
 
 Node: project dùng Node 26.x theo mặc định vì `engines.node` của repo là `>=22`. Nếu build lệch với máy dev (Node 22), đặt Node 22.x ở Settings → Build and Deployment.
 
+**Đổi project hoặc domain Vercel** thì làm lại mục này trong cùng ngày; code không cần đổi vì app gửi origin đang mở. Kiểm không cần đăng nhập: gọi `/auth/v1/authorize?provider=google&redirect_to=https://<domain>/auth/callback`, lấy `state` trong URL Google trả về, rồi gọi `/auth/v1/callback?error=access_denied&state=<state>`. Header `location` phải về `https://<domain>/auth/callback`; về domain khác nghĩa là domain chưa có trong Redirect URLs (Supabase rơi về Site URL).
+
+Các chỗ khác giữ origin của app: secret `MEDIA_ALLOWED_ORIGINS`, `ADMIN_USERS_ALLOWED_ORIGINS`, `CLASS_INVITE_ALLOWED_ORIGINS`, `EXAM_COACH_ALLOWED_ORIGINS`, `INVITE_REDIRECT_URL` của Edge Function, và CORS của bucket R2 nháp ([`media-r2.md`](media-r2.md)).
+
 ## 5. Kiểm tra sau lần deploy đầu
 
 1. Mở URL: thấy `/login` (không phải trang trắng hay "Ứng dụng chưa được cấu hình…"; thông báo này nghĩa là thiếu biến `VITE_*`).

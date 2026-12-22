@@ -14,13 +14,17 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 1 | 1 | 1 | 0 | 1 | 4 |
+| Lỗi kỹ thuật | 1 | 1 | 1 | 0 | 2 | 5 |
 | Lỗi nghiệp vụ | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Tổng** | **1** | **1** | **1** | **0** | **1** | **4** |
+| **Tổng** | **1** | **1** | **1** | **0** | **2** | **5** |
 
-Chưa sửa (`OPEN`): **0**.
+Chưa sửa (`OPEN`): **1**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **4/4** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **5/5** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+
+| Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
+|---|---|---|---|---|---|
+| [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain) | Đăng nhập Google ở project Vercel mới quay về domain cũ study-bloom-mu | compat | major | OPEN | user |
 
 ## 1. Lỗi kỹ thuật
 
@@ -29,6 +33,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter) | Workflow APK vẫn chọn package web cũ sau khi đổi tên MemoX | other | major | FIXED | agent |
 | [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout) | Build APK thiếu ebook-templates do checkout bỏ sót packages | other | major | FIXED | test |
 | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background) | Âm thanh bài nghe luyện thi vẫn chạy khi chuyển sang app khác | compat | major | FIXED | user |
+| [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain) | Đăng nhập Google ở project Vercel mới quay về domain cũ study-bloom-mu | compat | major | OPEN | user |
 | [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug) | Test pointerMatches đỏ vì Chromium mới không còn làm mất pointer coarse sau khi chụp fullPage | compat | minor | FIXED | gate |
 
 ## 2. Lỗi nghiệp vụ
@@ -40,6 +45,7 @@ Chưa có mục nào. Một lỗi nghiệp vụ phải dẫn được luật nó
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi | Người dùng nói | Vì sao lọt |
 |---|---|---|---|---|---|---|---|
 | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background) | Âm thanh bài nghe luyện thi vẫn chạy khi chuyển sang app khác | compat | major | FIXED | user | Ở chức năng luyện thi ở client site, khi đang nghe mà chuyển app, Audio nó vẫn chạy mặc dù không hề nghe đc gì cả. | Test của ExamAudio chỉ phủ tải, tua, lặp, giới hạn lượt; không test nào đổi visibilityState, và kiểm màn chụp ảnh tĩnh không phát âm thanh. |
+| [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain) | Đăng nhập Google ở project Vercel mới quay về domain cũ study-bloom-mu | compat | major | OPEN | user | Vì đã deploy sang 1 project vercel mới, nhưng có vẻ chưa chuyển hết, chức năng google authen thì đang trỏ về link cũ | Lần chuyển project ngày 2026-12-21 không chạy lại mục Supabase Auth của vercel-setup.md và không thử đăng nhập trên domain mới. |
 
 ## Pattern kỹ thuật
 
@@ -52,7 +58,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `transient-state-as-stable` | 0 | — |
 | `unstable-dependency-loop` | 0 | — |
 | `shared-change-unchecked-consumers` | 0 | — |
-| `partial-rollout` | 2 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout) |
+| `partial-rollout` | 3 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain) |
 | `bulk-edit-collateral` | 0 | — |
 | `contract-mismatch` | 0 | — |
 | `access-control-gap` | 0 | — |
@@ -144,6 +150,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Nhóm test "when the app goes to the background" giữ việc dừng khi ẩn, giữ vị trí, không tự phát lúc ẩn, không mất thêm lượt nghe, không báo lỗi khi play() bị ngắt. ([2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background))
 - [ ] `guard`: Quét toàn app, đỏ khi có trình phát (<audio> hoặc new Audio) không khai báo chính sách nền qua useAudioBackground. ([2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background))
 - [ ] `convention`: Luật TPK-CLI-58 ghi rõ âm thanh khu thi làm gì khi rời app và khi quay lại. ([2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background))
+- [ ] `process`: vercel-setup.md mục 4 ghi việc phải làm lại khi đổi domain, phép thử không cần đăng nhập, và danh sách các chỗ khác giữ origin. ([2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain))
 - [ ] `test`: Test tự đặt trạng thái mất cảm ứng qua CDP nên không phụ thuộc phiên bản Chromium. ([2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug))
 
 **`other`** — Không thuộc nhóm nào ở trên (dùng hiếm, thêm nhóm nếu lặp lại)
@@ -262,6 +269,28 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `convention`: Luật TPK-CLI-58 ghi rõ âm thanh khu thi làm gì khi rời app và khi quay lại. (`docs/product/features/topik-exam-client.md`)
 - **File liên quan:** `apps/web/src/features/exams/ui/exam-audio.tsx`, `apps/web/src/features/exams/ui/use-audio-hold.ts`, `apps/web/src/shared/lib/audio-background.ts`, `apps/web/src/shared/hooks/use-audio-background.ts`
 - **Thẻ:** `audio`, `background`, `visibilitychange`, `capacitor`
+
+<a id="2026-12-22-google-sign-in-returns-to-old-domain"></a>
+### 2026-12-22-google-sign-in-returns-to-old-domain — Đăng nhập Google ở project Vercel mới quay về domain cũ study-bloom-mu
+
+- **Loại:** Lỗi kỹ thuật · nhóm `compat` · mức `major` · OPEN
+- **Pattern kỹ thuật:** `partial-rollout`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** auth
+- **Người dùng nói:**
+  > Vì đã deploy sang 1 project vercel mới, nhưng có vẻ chưa chuyển hết, chức năng google authen thì đang trỏ về link cũ
+- **Triệu chứng:**
+  Bấm đăng nhập Google ở https://memox-learning.vercel.app, xong bị đưa về https://study-bloom-mu.vercel.app.
+- **Nguyên nhân trực tiếp:**
+  Domain mới chưa có trong Redirect URLs của Supabase Auth nên Supabase bỏ redirect_to và dùng Site URL, vẫn là domain cũ. App gửi đúng origin đang mở (auth-service.ts).
+- **Phát hiện thế nào:**
+  Gọi /auth/v1/authorize với redirect_to của domain mới, rồi /auth/v1/callback?error=access_denied kèm state: location trả về https://study-bloom-mu.vercel.app/. Cùng phép thử với domain cũ trả về đúng /auth/callback của domain cũ.
+- **Vì sao lọt qua các kiểm tra:**
+  Lần chuyển project ngày 2026-12-21 không chạy lại mục Supabase Auth của vercel-setup.md và không thử đăng nhập trên domain mới.
+- **Phòng ngừa:**
+  - `process`: vercel-setup.md mục 4 ghi việc phải làm lại khi đổi domain, phép thử không cần đăng nhập, và danh sách các chỗ khác giữ origin. (`docs/runbooks/vercel-setup.md`)
+- **File liên quan:** `docs/runbooks/vercel-setup.md`, `docs/runbooks/google-sign-in.md`, `docs/runbooks/supabase-auth-setup.md`
+- **Thẻ:** `google`, `oauth`, `redirect-url`, `vercel`, `supabase-auth`
 
 <a id="2026-12-22-pointer-test-relied-on-chromium-bug"></a>
 ### 2026-12-22-pointer-test-relied-on-chromium-bug — Test pointerMatches đỏ vì Chromium mới không còn làm mất pointer coarse sau khi chụp fullPage
