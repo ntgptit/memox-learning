@@ -17,9 +17,8 @@ function KgiuExerciseTranslationScope({
 }): ReactNode {
   const host = useHost()
   const [revealed, setRevealed] = useState(false)
-  const isVi = host.translationLang === 'vi'
-  const showLabel = isVi ? 'Hiện bản dịch' : 'Show translation'
-  const hideLabel = isVi ? 'Ẩn bản dịch' : 'Hide translation'
+  const showLabel = host.t('ebook.exercise.showTranslation')
+  const hideLabel = host.t('ebook.exercise.hideTranslation')
   const effectiveShow = host.showTranslation && revealed
 
   return (

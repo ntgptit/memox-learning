@@ -186,7 +186,7 @@ export function renderFillSegments({
     return (
       <span key={segment.blankId} data-grade-status={st} className="inline-flex max-w-full flex-wrap items-baseline gap-1.5">
         {labelNode}
-        <span className="inline-flex max-w-full items-baseline">
+        <span className="inline-flex max-w-full items-baseline whitespace-nowrap">
           <BookBlankInput
             value={val}
             ariaLabel={ariaLabel}

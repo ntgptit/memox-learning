@@ -157,7 +157,7 @@
   display: none;
 }
 
-/* Requirement #5: hide visual "Câu mẫu" badge on paper while keeping it for screen readers */
+/* Requirement #5: hide visual Example badge on paper while keeping it for screen readers */
 [data-book^="korean-grammar-in-use/"] .eb-given-badge {
   position: absolute;
   width: 1px;

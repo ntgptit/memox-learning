@@ -53,6 +53,8 @@ const LAB_MESSAGES: Readonly<Record<string, string>> = {
   'ebook.exercise.check': 'Kiểm tra',
   'ebook.exercise.reset': 'Làm lại',
   'ebook.exercise.givenLabel': 'Câu mẫu',
+  'ebook.exercise.showTranslation': 'Hiện bản dịch',
+  'ebook.exercise.hideTranslation': 'Ẩn bản dịch',
   'ebook.exercise.outdated': 'Bài tập đã cập nhật phiên bản mới',
   'ebook.grade.correct': 'Đúng',
   'ebook.grade.incorrect': 'Chưa đúng',
