@@ -140,6 +140,7 @@ export function MatchMediaThumb({
       <img
         src={src}
         alt={stripInlineEmphasis(rawAlt)}
+        decoding="async"
         data-media-slot={item.assetId}
         className="max-h-24 w-auto max-w-full rounded object-contain sm:max-h-32"
       />

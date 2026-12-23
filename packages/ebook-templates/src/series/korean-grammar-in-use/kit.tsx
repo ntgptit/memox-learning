@@ -211,7 +211,7 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
   IllustrationFrame: ({ src, alt, caption, assetId }) => (
     <figure className="kgiu-illustration-fig flex flex-col items-center gap-2">
       {src ? (
-        <img src={src} alt={stripInlineEmphasis(alt)} data-media-slot={assetId} className="kgiu-illustration-img max-h-96 w-auto max-w-full rounded-lg object-contain" />
+        <img src={src} alt={stripInlineEmphasis(alt)} decoding="async" data-media-slot={assetId} className="kgiu-illustration-img max-h-96 w-auto max-w-full rounded-lg object-contain" />
       ) : (
         <KgiuImagePlaceholder alt={alt} assetId={assetId} />
       )}
@@ -246,7 +246,7 @@ export const kgiuSeriesOptionalCapabilities: EbookOptionalCapabilities = {
       }`}
     >
       {src ? (
-        <img src={src} alt={stripInlineEmphasis(alt)} data-media-slot={assetId} className="block h-auto w-full object-contain" />
+        <img src={src} alt={stripInlineEmphasis(alt)} decoding="async" data-media-slot={assetId} className="block h-auto w-full object-contain" />
       ) : (
         <KgiuImagePlaceholder alt={alt} aspect="4 / 3" assetId={assetId} />
       )}

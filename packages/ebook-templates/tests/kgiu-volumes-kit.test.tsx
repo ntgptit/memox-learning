@@ -598,4 +598,87 @@ describe('Korean Grammar in Use volume kits (Beginner, Intermediate, Advanced)',
     )
     expect(container.textContent).toContain('Hãy luyện tập')
   })
+
+  it('K25 example-first places leading 보기 before shared material and renders remaining questions in 2 columns after it', async () => {
+    const vol = await loadVolumeDefinition('korean-grammar-in-use/beginner')
+    expect(vol).not.toBeNull()
+
+    const makeDoc = (appearance?: string): EbookChapterDocument => ({
+      schemaVersion: 1,
+      templateKey: 'korean-grammar-in-use/beginner',
+      pages: [
+        {
+          pageId: 'p-k25',
+          pageOrder: 1,
+          pageLabel: '30',
+          pageKind: 'lesson',
+          blocks: [
+            {
+              blockId: 'mat-room',
+              kind: 'illustration',
+              payload: { assetId: 'synth-room', alt: 'Synthetic room layout' },
+            },
+            {
+              blockId: 'fill-k25',
+              kind: 'exercise-fill',
+              exerciseVersion: 1,
+              appearance,
+              payload: {
+                prompt: 'Look at the synthetic room.',
+                materialBlockIds: ['mat-room'],
+                items: [
+                  {
+                    itemId: 'q0',
+                    sourceLabel: '보기',
+                    segments: [
+                      { kind: 'text', text: '책상이 창문 ' },
+                      { kind: 'blank', blankId: 'b0', acceptedAnswers: ['앞'], given: true },
+                      { kind: 'text', text: '에 있어요.' },
+                    ],
+                  },
+                  {
+                    itemId: 'q1',
+                    sourceLabel: '(1)',
+                    segments: [
+                      { kind: 'text', text: '의자가 침대 ' },
+                      { kind: 'blank', blankId: 'b1', acceptedAnswers: ['옆'] },
+                      { kind: 'text', text: '에 있어요.' },
+                    ],
+                  },
+                  {
+                    itemId: 'q2',
+                    sourceLabel: '(2)',
+                    segments: [
+                      { kind: 'text', text: '가방이 탁자 ' },
+                      { kind: 'blank', blankId: 'b2', acceptedAnswers: ['위'] },
+                      { kind: 'text', text: '에 있어요.' },
+                    ],
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    })
+
+    const { container, rerender } = render(
+      <EbookChapterRenderer document={makeDoc('example-first')} host={makeHost()} volume={vol} mode="crafted" />,
+    )
+    const bogiEl = container.querySelector('[data-bogi-item="true"]')
+    const matEl = container.querySelector('[data-media-slot="synth-room"]')
+    const gridEl = container.querySelector('[data-fill-grid="columns-2"]')
+    expect(bogiEl).not.toBeNull()
+    expect(matEl).not.toBeNull()
+    expect(gridEl).not.toBeNull()
+    // 보기 precedes material, material precedes 2-col question grid
+    expect(bogiEl!.compareDocumentPosition(matEl!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(matEl!.compareDocumentPosition(gridEl!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+
+    // Without example-first: material precedes 보기 (SC p.36 order)
+    rerender(<EbookChapterRenderer document={makeDoc(undefined)} host={makeHost()} volume={vol} mode="crafted" />)
+    const bogiDefault = container.querySelector('[data-bogi-item="true"]')
+    const matDefault = container.querySelector('[data-media-slot="synth-room"]')
+    expect(matDefault!.compareDocumentPosition(bogiDefault!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
 })

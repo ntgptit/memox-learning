@@ -146,7 +146,7 @@ function findChapterMeta(document: EbookChapterDocument): { badge?: string; titl
 
 const PROGRESSIVE_PAGE_THRESHOLD = 16
 const PROGRESSIVE_INITIAL_PAGES = 3
-const PROGRESSIVE_BATCH_SIZE = 2
+const PROGRESSIVE_BATCH_SIZE = 1
 
 function shouldMountProgressively(pageCount: number, activePageId: string | null): boolean {
   if (activePageId !== null || pageCount <= PROGRESSIVE_PAGE_THRESHOLD) return false

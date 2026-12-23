@@ -159,6 +159,7 @@ export function KgiuIllustrationGallery({
                   <img
                     src={item.src}
                     alt={stripInlineEmphasis(item.alt)}
+                    decoding="async"
                     className="aspect-4/3 w-full rounded-lg object-contain"
                   />
                 ) : (
@@ -200,6 +201,7 @@ export function KgiuIllustrationGallery({
             <img
               src={item.src}
               alt={stripInlineEmphasis(item.alt)}
+              decoding="async"
               className={isCompactGrid ? 'max-h-36 w-full rounded-lg object-contain' : 'max-h-56 w-auto max-w-full rounded-lg object-contain'}
             />
           ) : (

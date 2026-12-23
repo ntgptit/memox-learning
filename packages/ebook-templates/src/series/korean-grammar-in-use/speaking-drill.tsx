@@ -151,6 +151,7 @@ export function KgiuSpeakingDrill({
             <img
               src={modelImgSrc}
               alt={stripInlineEmphasis(modelAltText)}
+              decoding="async"
               data-media-slot={block.payload.modelAssetId}
               className="w-full shrink-0 rounded-lg object-contain sm:w-[30%]"
             />
