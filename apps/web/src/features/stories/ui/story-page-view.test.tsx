@@ -79,7 +79,8 @@ describe('StoryPageView (S32, SCR-C-STORY)', () => {
     expect(screen.getByRole('heading', { level: 1, name: '강릉행 기차표' })).toHaveAttribute('lang', 'ko')
     expect(screen.getByRole('link', { name: 'Đọc tiếp chương 2' })).toHaveAttribute('href', '/stories/s1/chapters/c2')
     const chapters = within(screen.getByRole('list', { name: 'Các chương' })).getAllByRole('link')
-    expect(chapters[0]).toHaveAccessibleName(/Chương 1: 봄방학.*Đã đọc/)
+    expect(chapters[0]).toHaveAccessibleName('Chương 1: 봄방학')
+    expect(chapters[0]).toHaveAccessibleDescription('Đã đọc')
     expect(chapters[1]).toHaveAttribute('href', '/stories/s1/chapters/c2')
     expect(screen.getByText('봄방학')).toHaveAttribute('lang', 'ko')
     assertScreenContracts(container)
@@ -97,6 +98,15 @@ describe('StoryPageView (S32, SCR-C-STORY)', () => {
     await userEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Đặt lại' }))
     expect(onResetChapter).toHaveBeenCalledExactlyOnceWith('c1')
     assertScreenContracts(container)
+  })
+
+  it('keeps the reset beside the mark of its chapter, never inside the link or at the row end (ACT-C-STORY-CHAPTER-RESET)', async () => {
+    await renderWithRouter(<StoryPageView {...props()} />)
+    const row = within(screen.getByRole('list', { name: 'Các chương' })).getAllByRole('listitem')[0] as HTMLElement
+    const reset = within(row).getByRole('button', { name: 'Đặt lại tiến độ chương 1' })
+    expect(reset.closest('a')).toBeNull()
+    expect(reset.previousElementSibling).toHaveTextContent('Đã đọc')
+    expect(row.firstElementChild?.lastElementChild?.tagName).toBe('svg')
   })
 
   it('shows the like count, hidden at zero (ST-C-STORY-LIKES)', async () => {

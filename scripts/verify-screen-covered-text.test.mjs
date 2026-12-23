@@ -48,6 +48,17 @@ describe('collectCoveredText in the browser', () => {
     assert.deepEqual(await coveredIn(alert(120)), [])
   })
 
+  it('leaves the text of a row alone under an empty, see-through link that opens the whole row, and still finds one that draws something', async () => {
+    const row = (style, inside = '') => `
+      <div style="position:relative;width:328px;padding:12px">
+        <a href="#" aria-labelledby="t" style="position:absolute;inset:0;${style}">${inside}</a>
+        <span id="t">Chương 1</span> <span>81 phút đọc</span>
+      </div>`
+    assert.deepEqual(await coveredIn(row('')), [])
+    assert.ok((await coveredIn(row('background:white'))).length >= 1, 'a filled link hides the text')
+    assert.ok((await coveredIn(row('', 'Mở'))).length >= 1, 'a link with its own text is drawn over the text')
+  })
+
   it('leaves the page under an open popup (menu, listbox, dialog) alone, and still finds text a control covers inside the popup (24.2y)', async () => {
     const covered = await coveredIn(`
       <h1 style="margin:0;font-size:32px;line-height:40px">Từ vựng tiếng Anh giao tiếp hằng ngày</h1>
