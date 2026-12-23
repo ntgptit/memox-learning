@@ -206,7 +206,7 @@ Ghi lại sau khi dựng trên code thật. Trừ hai thẻ loại đề trên �
 | Chỗ | Bản duyệt | Đã dựng | Lý do |
 |---|---|---|---|
 | Hai thẻ loại đề, điện thoại | 2 cột, chữ ở trên, giấy ở góc dưới bên phải | Xếp chồng, chữ bên trái, giấy bên phải | Chủ dự án đề nghị cùng ngày, sau khi xem bản build: hai cột bị chật. Thẻ cao 104 px, cả phần vẫn cao 220 px như bản hai cột |
-| Giấy trên hai thẻ | Giấy trắng có dải đậm, 48 ô tròn, bút chì vàng; cao 148 và 96 px | Nét mảnh một màu, 4 hàng ô tròn hoặc lưới 3 × 3; cao 120 và 72 px | Chủ dự án cùng ngày: hình cao và trông nặng. Đã thử thêm ô chữ 가, 글 và giấy mảng màu; nét mảnh vẫn là tờ đề và cùng nét với biểu tượng của lối tắt |
+| Giấy trên hai thẻ | Giấy trắng có dải đậm, 48 ô tròn, bút chì vàng; cả hình cao 160 và 104 px | Nét mảnh một màu, 4 hàng ô tròn hoặc lưới 3 × 3; cả hình cao 120 và 72 px | Chủ dự án cùng ngày: hình cao và trông nặng. Đã thử thêm ô chữ 가, 글 và giấy mảng màu; nét mảnh vẫn là tờ đề và cùng nét với biểu tượng của lối tắt |
 | Tên loại đề | “TOPIK I” | Phần trong ngoặc của tên chuyển xuống dòng cấp: “Cấp 1–2 (PBT)” | Tên thật trong dữ liệu là “TOPIK I (PBT)”, để nguyên thì gãy dòng trên điện thoại |
 | Khối tối và thanh trên, điện thoại | Cách 4 px | Cách 16 px | Thanh trên của app có đường kẻ, 4 px nhìn dính |
 | Tờ đề trong khối tối | Giấy trắng | Giấy tím rất nhạt như trang Học, nét kẻ đậm hơn | Hai màn cùng một loại giấy |
