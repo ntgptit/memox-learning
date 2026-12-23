@@ -79,6 +79,7 @@ const LAB_MESSAGES: Readonly<Record<string, string>> = {
   'ebook.match.pairedAnnouncement': 'Đã nối {left} với {right}.',
   'ebook.match.unpairedAnnouncement': 'Đã bỏ nối {left}.',
   'ebook.match.promptSelectRight': 'Đã chọn {left}. Chọn mục tương ứng ở cột phải.',
+  'ebook.match.promptSelectLeft': 'Đã chọn {right}. Chọn mục tương ứng ở cột trái.',
   'ebook.table.scrollHint': 'Cuộn ngang để xem thêm cột',
   'ebook.exercise.outdated': 'Bài tập đã cập nhật phiên bản mới',
   'ebook.grade.correct': 'Đúng',

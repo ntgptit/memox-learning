@@ -41,6 +41,7 @@ export function KgiuExerciseMatch({
 }: KgiuExerciseMatchProps): ReactNode {
   const host = useHost()
   const [activeLeftId, setActiveLeftId] = useState<string | null>(null)
+  const [activeRightId, setActiveRightId] = useState<string | null>(null)
   const [announcement, setAnnouncement] = useState<string>('')
   const containerRef = useRef<HTMLDivElement | null>(null)
   const leftDotRefs = useRef<Map<string, HTMLSpanElement | null>>(new Map())
@@ -90,8 +91,34 @@ export function KgiuExerciseMatch({
     columnHeads ? { role: 'group', 'aria-label': stripInlineEmphasis(columnHeads[side]) } : undefined
   const leftNumbers = useMemo(() => computeLeftNumbers(leftItems), [leftItems])
 
+  const canPickLeft = leftItems.some((item) => item.given !== true && !lockedOf(item.itemId))
+
+  const connect = (itemId: string, optionId: string) => {
+    const left = leftItems.find((item) => item.itemId === itemId)
+    if (!left || left.given === true || lockedOf(itemId)) return
+    const leftName = cleanAnnouncementLabel(left.label)
+    if (pairedOptionOf(itemId) === optionId) {
+      onMatch(itemId, null)
+      setAnnouncement(host.t('ebook.match.unpairedAnnouncement', { left: leftName }))
+    } else {
+      onMatch(itemId, optionId)
+      setAnnouncement(
+        host.t('ebook.match.pairedAnnouncement', {
+          left: leftName,
+          right: cleanAnnouncementLabel(rightById.get(optionId)?.label ?? ''),
+        }),
+      )
+    }
+    setActiveLeftId(null)
+    setActiveRightId(null)
+  }
+
   const handleSelectLeft = (itemId: string, label: string) => {
     if (lockedOf(itemId)) return
+    if (activeRightId !== null) {
+      connect(itemId, activeRightId)
+      return
+    }
     if (activeLeftId === itemId) {
       setActiveLeftId(null)
       return
@@ -101,23 +128,17 @@ export function KgiuExerciseMatch({
   }
 
   const handleSelectRight = (optionId: string, rightLabel: string) => {
-    if (activeLeftId === null) return
-    const left = leftItems.find((item) => item.itemId === activeLeftId)
-    if (!left || left.given === true || lockedOf(left.itemId)) return
-    const current = pairedOptionOf(left.itemId)
-    if (current === optionId) {
-      onMatch(left.itemId, null)
-      setAnnouncement(host.t('ebook.match.unpairedAnnouncement', { left: cleanAnnouncementLabel(left.label) }))
-    } else {
-      onMatch(left.itemId, optionId)
-      setAnnouncement(
-        host.t('ebook.match.pairedAnnouncement', {
-          left: cleanAnnouncementLabel(left.label),
-          right: cleanAnnouncementLabel(rightLabel),
-        }),
-      )
+    if (activeLeftId !== null) {
+      connect(activeLeftId, optionId)
+      return
     }
-    setActiveLeftId(null)
+    if (!canPickLeft) return
+    if (activeRightId === optionId) {
+      setActiveRightId(null)
+      return
+    }
+    setActiveRightId(optionId)
+    setAnnouncement(host.t('ebook.match.promptSelectLeft', { right: cleanAnnouncementLabel(rightLabel) }))
   }
 
   return (
@@ -168,6 +189,7 @@ export function KgiuExerciseMatch({
                     type="button"
                     data-slot="row"
                     aria-pressed={isActive}
+                    data-match-target={activeRightId !== null && !locked ? 'ready' : undefined}
                     disabled={locked}
                     onClick={() => handleSelectLeft(left.itemId, left.label)}
                     data-match-active={isActive ? 'true' : undefined}
@@ -229,6 +251,8 @@ export function KgiuExerciseMatch({
               <button
                 type="button"
                 data-slot="row"
+                aria-pressed={activeRightId === opt.optionId}
+                data-match-active={activeRightId === opt.optionId ? 'true' : undefined}
                 data-match-target={canPick ? 'ready' : undefined}
                 aria-label={`${badge} ${stripInlineEmphasis(opt.label)}`.trim()}
                 onClick={() => handleSelectRight(opt.optionId, opt.label)}

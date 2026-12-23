@@ -42,6 +42,7 @@ export const EBOOK_HOST_MESSAGE_MAP: Readonly<Record<string, MessageId>> = {
   'ebook.match.pairedAnnouncement': 'ebooks.match.pairedAnnouncement',
   'ebook.match.unpairedAnnouncement': 'ebooks.match.unpairedAnnouncement',
   'ebook.match.promptSelectRight': 'ebooks.match.promptSelectRight',
+  'ebook.match.promptSelectLeft': 'ebooks.match.promptSelectLeft',
   'ebook.table.scrollHint': 'ebooks.table.scrollHint',
   'ebook.exercise.unavailableMedia': 'ebooks.exercise.unavailableMedia',
   'ebook.grade.correct': 'ebooks.grade.correct',
