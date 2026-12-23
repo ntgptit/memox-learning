@@ -1,0 +1,47 @@
+/* Chapter test: the number stands in black directly on the brush stroke, which is light enough for black and white text */
+[data-ebook-root][data-book="korean-grammar-in-use/advanced"] [data-chapter-test-banner="true"][data-kgiu-brush] {
+  color: #8465a5;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/advanced"] .kgiu-chapter-test-circle {
+  background-color: transparent;
+  box-shadow: none;
+  width: auto;
+  font-size: 1.25em;
+}
+
+@media (min-width: 640px) {
+  [data-ebook-root][data-book="korean-grammar-in-use/advanced"] [data-word-columns] [data-words] {
+    display: grid;
+    justify-content: normal;
+    column-gap: 1rem;
+  }
+
+  [data-ebook-root][data-book="korean-grammar-in-use/advanced"] [data-word-columns="2"] [data-words] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  [data-ebook-root][data-book="korean-grammar-in-use/advanced"] [data-word-columns="3"] [data-words] {
+    grid-template-columns: repeat(3, auto);
+  }
+}
+
+/* Conjugation tables: a dotted rule between all columns and all rows, beside and under merged cells too */
+[data-ebook-root][data-book="korean-grammar-in-use/advanced"] .kgiu-table-shell[data-kgiu-table="default"] table tr:not(.sr-only) :is(td, th):not(:first-child) {
+  border-left: 1px dotted var(--kgiu-adv-table-rule);
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/advanced"] .kgiu-table-shell[data-kgiu-table="default"] table tr:not(.sr-only) :is(td, th):not(:last-child) {
+  border-right: 1px dotted var(--kgiu-adv-table-rule);
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/advanced"] .kgiu-table-shell[data-kgiu-table="default"] tbody tr,
+[data-ebook-root][data-book="korean-grammar-in-use/advanced"] .kgiu-table-shell[data-kgiu-table="default"] tbody tr :is(td, th) {
+  --kgiu-group-row-rule: 1px dotted var(--kgiu-adv-table-rule);
+  border-bottom: 1px dotted var(--kgiu-adv-table-rule) !important;
+}
+
+/* A double rule between the repeated pairs of columns */
+[data-ebook-root][data-book="korean-grammar-in-use/advanced"] .kgiu-table-shell[data-kgiu-table="default"][data-kgiu-repeat-heads="2"] table tr:not(.sr-only) :is(td, th):nth-child(2n):not(:last-child) {
+  border-right: 3px double var(--kgiu-table-edge);
+}

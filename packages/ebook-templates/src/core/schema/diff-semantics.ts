@@ -1,6 +1,7 @@
 import {
   exerciseBlockGroups,
   exerciseBlockItems,
+  exerciseFillItemSegments,
   exerciseSetPartBlocks,
   isExerciseBlock,
   type EbookBlock,
@@ -81,7 +82,7 @@ function addItemOwners(block: EbookExerciseBlock, itemOwners: Map<string, string
   } else if (block.kind === 'exercise-fill') {
     for (const item of exerciseBlockItems(block.payload)) {
       itemOwners.set(item.itemId, block.blockId)
-      for (const seg of item.segments ?? []) {
+      for (const seg of exerciseFillItemSegments(item)) {
         if (seg.kind === 'blank') itemOwners.set(seg.blankId, block.blockId)
         if (seg.kind === 'choice') itemOwners.set(seg.choiceId, block.blockId)
       }
@@ -94,7 +95,11 @@ function addItemOwners(block: EbookExerciseBlock, itemOwners: Map<string, string
 function groupSignatureByItem(groups: readonly ExerciseItemGroup[] | undefined): ReadonlyMap<string, string> {
   const map = new Map<string, string>()
   for (const [groupIdx, group] of (groups ?? []).entries()) {
-    const signature = stableJson({ group: groupIdx, assetId: group.assetId ?? null })
+    const signature = stableJson({
+      group: groupIdx,
+      assetId: group.assetId ?? null,
+      ...(group.materialBlockIds && group.materialBlockIds.length > 0 ? { materialBlockIds: group.materialBlockIds } : {}),
+    })
     for (const itemId of group.itemIds) map.set(itemId, signature)
   }
   return map
@@ -114,8 +119,8 @@ function itemSemanticSignature(
       const groupOf = groupSignatureByItem(exerciseBlockGroups(block.payload))
       for (const item of exerciseBlockItems(block.payload)) {
         const wordBankJson = withGroup(stableJson(block.payload.wordBank ?? []), groupOf.get(item.itemId))
-        if (item.segments !== undefined) {
-          for (const seg of item.segments) {
+        if (item.segments !== undefined || item.lines !== undefined) {
+          for (const seg of exerciseFillItemSegments(item)) {
             if (seg.kind === 'blank' && seg.open === true) {
               map.set(seg.blankId, { answers: stableJson({ open: true }), options: wordBankJson })
             } else if (seg.kind === 'blank') {
@@ -124,12 +129,17 @@ function itemSemanticSignature(
                   acceptedAnswers: seg.acceptedAnswers,
                   caseSensitive: item.caseSensitive ?? false,
                   ignorePunctuation: item.ignorePunctuation ?? true,
+                  ...(item.ignoreWhitespace === true ? { ignoreWhitespace: true } : {}),
+                  ...(seg.given === true ? { given: true } : {}),
                 }),
                 options: wordBankJson,
               })
             } else if (seg.kind === 'choice') {
               map.set(seg.choiceId, {
-                answers: stableJson({ correctOptionId: seg.correctOptionId }),
+                answers: stableJson({
+                  correctOptionId: seg.correctOptionId,
+                  ...(seg.given === true ? { given: true } : {}),
+                }),
                 options: withGroup(stableJson(seg.options.map((opt) => opt.optionId)), groupOf.get(item.itemId)),
               })
             }
@@ -140,6 +150,7 @@ function itemSemanticSignature(
               acceptedAnswers: item.acceptedAnswers ?? [],
               caseSensitive: item.caseSensitive ?? false,
               ignorePunctuation: item.ignorePunctuation ?? true,
+              ...(item.ignoreWhitespace === true ? { ignoreWhitespace: true } : {}),
             }),
             options: wordBankJson,
           })
@@ -154,7 +165,11 @@ function itemSemanticSignature(
           answers: stableJson(
             item.ungraded === true
               ? { multiple: item.multiple ?? false, ungraded: true }
-              : { multiple: item.multiple ?? false, correctOptionIds: [...(item.correctOptionIds ?? [])].sort() },
+              : {
+                  multiple: item.multiple ?? false,
+                  correctOptionIds: [...(item.correctOptionIds ?? [])].sort(),
+                  ...(item.given === true ? { given: true } : {}),
+                },
           ),
           options: withGroup(stableJson(item.options.map((opt) => opt.optionId)), groupOf.get(item.itemId)),
         })
@@ -175,9 +190,15 @@ function itemSemanticSignature(
         for (const itemId of group.itemIds) groupOptionsByItem.set(itemId, groupIds)
       }
       for (const item of block.payload.leftItems) {
+        const sortedPairs = (pairsByItem.get(item.itemId) ?? []).sort()
+        const baseOptions = groupOptionsByItem.get(item.itemId) ?? rightIds
+        const options =
+          block.payload.wordBank && block.payload.wordBank.length > 0
+            ? stableJson({ options: baseOptions, wordBank: block.payload.wordBank })
+            : baseOptions
         map.set(item.itemId, {
-          answers: stableJson((pairsByItem.get(item.itemId) ?? []).sort()),
-          options: groupOptionsByItem.get(item.itemId) ?? rightIds,
+          answers: item.given === true ? stableJson({ pairs: sortedPairs, given: true }) : stableJson(sortedPairs),
+          options,
         })
       }
       break
@@ -224,6 +245,7 @@ function itemSemanticSignature(
               acceptedAnswers: cell.acceptedAnswers ?? [],
               caseSensitive: cell.caseSensitive ?? false,
               ignorePunctuation: cell.ignorePunctuation ?? true,
+              ...(cell.ignoreWhitespace === true ? { ignoreWhitespace: true } : {}),
             }),
             options: '',
           })
@@ -369,6 +391,7 @@ function visitBlockIds(block: EbookBlock, check: (id: string) => void): void {
   } else if (block.kind === 'exercise-choice') {
     for (const item of exerciseBlockItems(block.payload)) {
       check(item.itemId)
+      for (const line of item.lines ?? []) check(line.lineId)
       for (const opt of item.options) check(opt.optionId)
     }
   } else if (block.kind === 'exercise-order') {
@@ -379,7 +402,8 @@ function visitBlockIds(block: EbookBlock, check: (id: string) => void): void {
   } else if (block.kind === 'exercise-fill') {
     for (const item of exerciseBlockItems(block.payload)) {
       check(item.itemId)
-      for (const seg of item.segments ?? []) {
+      for (const line of item.lines ?? []) check(line.lineId)
+      for (const seg of exerciseFillItemSegments(item)) {
         if (seg.kind === 'blank') check(seg.blankId)
         if (seg.kind !== 'choice') continue
         check(seg.choiceId)
@@ -414,7 +438,15 @@ function visitBlockIds(block: EbookBlock, check: (id: string) => void): void {
   } else if (block.kind === 'grammar-box') {
     for (const ex of block.payload.examples) check(ex.lineId)
   } else if (block.kind === 'cue-table') {
-    for (const row of block.payload.rows) check(row.lineId)
+    for (const cell of block.payload.headerCells ?? []) {
+      if (typeof cell !== 'string') for (const line of cell.lines ?? []) check(line.lineId)
+    }
+    for (const row of block.payload.rows) {
+      check(row.lineId)
+      for (const cell of row.cells) {
+        if (typeof cell !== 'string') for (const line of cell.lines ?? []) check(line.lineId)
+      }
+    }
   } else if (block.kind === 'hangeul-stroke-table') {
     for (const row of block.payload.rows) if (row.rowId) check(row.rowId)
   } else if (block.kind === 'custom') {

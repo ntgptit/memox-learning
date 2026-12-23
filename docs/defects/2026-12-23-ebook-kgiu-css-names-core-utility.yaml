@@ -1,0 +1,46 @@
+id: 2026-12-23-ebook-kgiu-css-names-core-utility
+analysis_version: 2
+title: "CSS của bộ KGIU nêu tên lớp Tailwind mà Core dùng, máy kiểm kiến trúc đỏ sau commit phần A của UI-12"
+status: FIXED
+kind: technical
+found_by: test
+severity: minor
+area: [ebooks]
+class: verification-gap
+pattern: shared-change-unchecked-consumers
+symptom: |
+  `architecture-guard.test.ts` (G-a) báo 26 chỗ "private token" trong `src/core` sau commit 8b908ed. Người học không thấy gì khác.
+detection: |
+  Chạy lại toàn bộ test kit khi làm schema phần B.
+direct_cause: |
+  `reading-flow.css` dùng bộ chọn `.max-w-prose` để bắt chữ trong khung thư. Máy kiểm coi mọi lớp có trong CSS của cuốn mà không có trong CSS của Core là lớp riêng của cuốn, nên mọi chỗ Core dùng lớp tiện ích đó thành vi phạm.
+why_chain:
+- "Vì sao dùng `.max-w-prose`: một đường vẽ của khung thư là `span` không có móc riêng, chỉ có lớp tiện ích."
+- "Vì sao không thấy trước khi commit: dòng CSS đó là sửa cuối cùng của phần A; sau nó chỉ chạy lại file test mới, typecheck và lint."
+- "Vì sao chỉ chạy một phần: sửa CSS được coi là không ảnh hưởng test kit, trong khi máy kiểm kiến trúc đọc chính các file CSS."
+escape: |
+  Lần chạy đủ 859 test là trước dòng CSS cuối.
+root_cause: |
+  Sửa CSS của cuốn sau lần chạy đủ test mà không chạy lại máy kiểm kiến trúc.
+fix: |
+  Thêm móc `data-artifact-line-text` ở Core cho dòng chữ của khung; CSS của cuốn chọn theo móc đó. Dòng dịch loại bằng `.eb-muted-ink`, lớp của Core.
+regression:
+  risk: low
+  affected: "Cỡ chữ trong khung thư, khung viền của ba cuốn KGIU."
+  verified: "Test kit 866/866 (gồm máy kiểm kiến trúc), typecheck sạch."
+  ref: packages/ebook-templates/tests/architecture-guard.test.ts
+similar:
+  query: "rg -n 'max-w-|text-pretty|leading-|whitespace-' packages/ebook-templates/src/series packages/ebook-templates/src/volumes -g '*.css'"
+  results:
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/styles/reading-flow.css
+    action: fixed
+    note: "Hai chỗ, cùng một bộ chọn."
+prevention:
+- type: process
+  what: "Sửa CSS của kit cũng chạy đủ test kit (`all.sh`, khoảng 50 giây) trước commit; máy kiểm kiến trúc là test chặn."
+  ref: packages/ebook-templates/tests/architecture-guard.test.ts
+files:
+- packages/ebook-templates/src/series/korean-grammar-in-use/styles/reading-flow.css
+- packages/ebook-templates/src/core/blocks/artifact-parts.tsx
+- tools/ebook-pipeline/reading-flow-checks.mjs
+tags: [ebooks, kgiu, architecture]

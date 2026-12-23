@@ -1,0 +1,59 @@
+id: 2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading
+analysis_version: 2
+title: "exercise-session đọc sai số câu theo chỉ số ô trống, còn lựa chọn trong câu (FillChoiceSegment) thiếu viền đỏ/xanh sau khi chấm"
+status: FIXED
+kind: technical
+found_by: review
+severity: major
+area:
+- ebooks
+class: a11y
+pattern: contract-mismatch
+symptom: |
+  Sau UI-4 (A1, A2): (1) `exercise-session.tsx` tạo danh sách câu sai bằng `idx + 1` trên mảng ô chấm phẳng (`liveGrade.items`) và đếm số câu hiện đáp án theo số ô trống thay vì số câu, khiến SC 294 đọc "Câu 1, 2, 3, 4, 5, 6, 7 chưa đúng" / "7 câu" cho bài 6 câu, còn bài có câu mẫu đứng đầu (TC 174, TC 180, CC 40) bị lệch số 1–4 thay vì 2–5; (2) `FillChoiceSegment` ở SC 289 giữ nguyên màu vàng cho lựa chọn sai sau khi chấm và chỉ gắn dấu ✓ mờ cho đáp án đúng.
+detection: |
+  Lead chạy thử thao tác làm bài và xem ảnh `tmp/lead-ui4/a1.jpg`, `a2.jpg`, `a4.jpg` trên commit `6aff093`.
+direct_cause: |
+  `exercise-session.tsx` không nhóm mục chấm theo câu hỏi (`sourceLabel`) khi tạo `statusAnnouncement` và `lastRevealedCount`; `FillChoiceSegment` trong `exercise-groups.tsx` không phát thuộc tính `data-choice-wrong` / `data-choice-correct-revealed` cùng CSS viền đỏ/xanh như `exercise-choice`.
+why_chain:
+- "Khi bổ sung `scoreOverride` theo câu ở UI-4 (N-1), chỉ đổi bộ đếm điểm số mà giữ nguyên vòng lặp `liveGrade.items.forEach((_, idx) => idx + 1)` ở thông báo `role=status` và `lastRevealedCount`."
+- "Khi thêm kiểu sai/đúng cho `ChoiceOption` của `exercise-choice`, quên đồng bộ cùng trạng thái đỏ/xanh cho `FillChoiceSegment` nằm trong `exercise-groups.tsx`."
+- "Bộ test `kgiu-ui4-blockers.test.tsx` chỉ kiểm sự tồn tại của `statusSummary` mà chưa kiểm danh sách số câu sai trên bài có `given` đầu, câu hai ô và `sourceLabel` không bắt đầu từ 1."
+root_cause: |
+  Logic nhóm câu hỏi (`sourceLabel` + gộp nhiều ô) không được dùng thống nhất cho cả điểm số, thông báo `role=status` và bộ đếm `Xem đáp án`, còn kiểu trạng thái chấm của hai loại câu chọn nằm ở hai component tách biệt.
+fix: |
+  Tạo hàm `buildQuestionGroups` trong `exercise-session.tsx` dùng chung cho điểm số, danh sách câu sai (`sourceLabel` bỏ ngoặc, mỗi câu một lần) và `lastRevealedCount` theo câu; thêm `data-choice-wrong`, `data-choice-correct-selected`, `data-choice-correct-revealed` kèm chữ cho trình đọc màn hình trong `FillChoiceSegment` và CSS viền đỏ/xanh tương đồng `exercise-choice` trong `primitives.css`.
+escape: |
+  Unit test UI-4 không kiểm `statusIncorrectList` trên bài có câu mẫu đầu và câu hai ô, cũng không kiểm trạng thái DOM của `FillChoiceSegment` sau khi chấm sai và bấm `Xem đáp án`.
+regression:
+  risk: low
+  affected: Mọi sách có `role="status"` nhận danh sách số câu chính xác theo `sourceLabel` và `FillChoiceSegment` hiển thị rõ đúng/sai sau khi chấm; không đổi schema hay dữ liệu lưu.
+  verified: Chạy `kgiu-ui4-blockers.test.tsx`, toàn bộ test `@memox/ebook-templates` và phép đo tương tác A1 trong `audit-lab.mjs`.
+  ref: packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx
+similar:
+  query: 'rg -n "statusIncorrectList|FillChoiceSegment" packages/ebook-templates/src'
+  results:
+  - where: packages/ebook-templates/src/core/blocks/exercise-session.tsx:480
+    action: fixed
+    note: "Dùng `questionGroups` thống nhất cho `scoreOverride`, `wrongLabels` và `lastRevealedCount`."
+  - where: packages/ebook-templates/src/core/blocks/exercise-groups.tsx:225
+    action: fixed
+    note: "Bổ sung `data-choice-wrong`, `data-choice-correct-selected`, `data-choice-correct-revealed` và chữ `sr-only`."
+prevention:
+- type: test
+  what: "Test trong `kgiu-ui4-blockers.test.tsx` phủ bài có câu `given` đứng đầu, câu 2 ô, `sourceLabel` `(6)`/`(7)`, đếm câu khi hiện đáp án và trạng thái `FillChoiceSegment`."
+  ref: packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx
+- type: guard
+  what: "Phép kiểm tương tác A1 trong `tools/ebook-pipeline/audit-lab.mjs` tự điền sai, chấm và bấm `Xem đáp án` trên SC 294, TC 180 và CC 40."
+  ref: tools/ebook-pipeline/audit-lab.mjs
+files:
+- packages/ebook-templates/src/core/blocks/exercise-session.tsx
+- packages/ebook-templates/src/core/blocks/exercise-groups.tsx
+- packages/ebook-templates/src/core/styles/primitives.css
+- packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx
+tags:
+- ebook
+- core
+- a11y
+- grading
+- live-region

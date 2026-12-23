@@ -1,0 +1,228 @@
+/* Tables as the books print them: UI-12 section C. Compare tables of Intermediate and Advanced: grey heads and row heads, equal columns */
+[data-ebook-root][data-book^="korean-grammar-in-use/"]:not([data-book$="beginner"]) [data-kgiu-table="compare-table"] tbody th {
+  background-color: var(--kgiu-tbl-compare-head);
+  color: var(--kgiu-tbl-compare-ink);
+  text-align: center;
+  vertical-align: middle;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"]:not([data-book$="beginner"]) [data-kgiu-table="compare-table"] tbody td:has([data-cell-sign], [data-cell-phrase]) {
+  vertical-align: middle;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-cell-phrase],
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-cell-sign] {
+  text-align: center;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-cell-phrase] [data-cue-cell-stack] [data-cue-cell-stack] {
+  text-align: left;
+}
+
+/* ○ and × are drawn at one size whatever the font gives them */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-cell-sign]::first-line,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-cell-sign] [data-cue-cell-stack] span:not([lang])::first-line {
+  font-family: var(--kgiu-serif);
+  font-size: 1.125em;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-cell-sign="cross"]::first-line,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-cell-sign="cross"] [data-cue-cell-stack] span:not([lang])::first-line {
+  font-size: 1.5em;
+  font-weight: 400;
+  line-height: 0.8;
+}
+
+/* A row that opens with a picture goes on with the row above it */
+[data-ebook-root][data-book^="korean-grammar-in-use/"]:not([data-book$="beginner"]) [data-kgiu-table="compare-table"] tbody tr:has(+ tr td:first-child :is(img, [role="img"])),
+[data-ebook-root][data-book^="korean-grammar-in-use/"]:not([data-book$="beginner"]) [data-kgiu-table="compare-table"] tbody tr:has(+ tr td:first-child :is(img, [role="img"])) td {
+  border-bottom: 0;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"]:not([data-book$="beginner"]) [data-kgiu-table="compare-table"] tbody :is(img, [role="img"]) {
+  width: 15rem;
+  max-width: 100%;
+  max-height: none;
+  align-self: center;
+}
+
+/* A line across several columns that heads the cells under it: ruled off from the row above, open to the row below */
+[data-ebook-root][data-book^="korean-grammar-in-use/"]:not([data-book$="beginner"]) [data-kgiu-table="compare-table"] tbody tr:has(+ tr > td[colspan]:not([colspan="1"]):first-child) > :is(td, th):not([rowspan]) {
+  --kgiu-group-row-rule: 1px dotted var(--kgiu-table-edge);
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"]:not([data-book$="beginner"]) [data-kgiu-table="compare-table"] tbody tr:has(> td[colspan]:not([colspan="1"]):first-child),
+[data-ebook-root][data-book^="korean-grammar-in-use/"]:not([data-book$="beginner"]) [data-kgiu-table="compare-table"] tbody tr > td[colspan]:not([colspan="1"]):first-child {
+  border-bottom: 0;
+}
+
+/* → before an explanation hangs like the printed arrow */
+[data-ebook-root][data-book^="korean-grammar-in-use/"]:not([data-book$="beginner"]) [data-kgiu-table="compare-table"] [data-cell-line-kind="arrow"] {
+  padding-left: 1.25em;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"]:not([data-book$="beginner"]) [data-kgiu-table="compare-table"] [data-cell-line-kind="arrow"] p:not([lang]) {
+  text-indent: -1.25em;
+}
+
+/* ☞ stands in orange before a remark that hangs behind it */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-cell-line-kind="pointer"] {
+  padding-left: 1.5em;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-cell-line-kind="pointer"] p:not([lang]) {
+  text-indent: -1.5em;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-cell-line-kind="pointer"] p:not([lang])::first-letter {
+  color: var(--kgiu-pointer-ink);
+  margin-right: 0.35em;
+}
+
+/* A merged label that does not open its row is a plain cell */
+[data-ebook-root][data-book^="korean-grammar-in-use/"]:not([data-book$="beginner"]) [data-kgiu-table="default"] tbody th[colspan]:not([colspan="1"], :first-child) {
+  background-color: var(--eb-paper);
+}
+
+/* Rows that open with a picture: the words beside it read from its top left */
+[data-ebook-root][data-book="korean-grammar-in-use/intermediate"] [data-kgiu-table="default"] tbody tr:has(td:first-child :is(img, [role="img"])) td,
+[data-ebook-root][data-book="korean-grammar-in-use/intermediate"] [data-kgiu-table="default"] tbody tr:has(td:first-child[rowspan] :is(img, [role="img"])) + tr td {
+  text-align: left;
+  vertical-align: top;
+}
+
+/* Two compare columns of a frame carry the same grey heads */
+[data-ebook-root][data-book^="korean-grammar-in-use/"]:not([data-book$="beginner"]) .kgiu-compare-head-cell :is(.kgiu-int-column-bar, .kgiu-adv-column-bar) {
+  background-color: var(--kgiu-tbl-compare-head);
+  color: var(--kgiu-tbl-compare-ink);
+}
+
+/* Tables inside a yellow frame of Advanced: grey head; the double rule between the repeated pairs is in print-details-advanced.css */
+[data-ebook-root][data-book="korean-grammar-in-use/advanced"] .kgiu-frame-note [data-kgiu-table="default"] {
+  --kgiu-table-head-bg: var(--kgiu-tbl-compare-head);
+  --kgiu-table-head-ink: var(--kgiu-tbl-compare-ink);
+  --kgiu-table-edge: var(--kgiu-tbl-frame-edge);
+}
+
+/* Situation table of Intermediate: two sheets with a large arrow between them */
+[data-ebook-root][data-book="korean-grammar-in-use/intermediate"] [data-kgiu-table="situation-table"] :is(.eb-cue-table-scroll, table, thead, thead tr) {
+  border: 0;
+  background-color: transparent;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/intermediate"] [data-kgiu-table="situation-table"] tbody :is(th, td) {
+  background-color: var(--eb-paper);
+  text-align: center;
+  vertical-align: middle;
+  font-family: var(--kgiu-sans);
+  border-right: 0;
+  border-bottom: 1px solid var(--kgiu-table-edge);
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/intermediate"] [data-kgiu-table="situation-table"] tbody th {
+  background-color: var(--kgiu-tbl-situation-head);
+  color: var(--kgiu-tbl-situation-ink);
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/intermediate"] [data-kgiu-table="situation-table"] thead th {
+  border-bottom: 1px solid var(--kgiu-table-edge);
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/intermediate"] [data-kgiu-table="situation-table"] tbody td:has([data-cell-sign="arrow"]),
+[data-ebook-root][data-book="korean-grammar-in-use/intermediate"] [data-kgiu-table="situation-table"]:has([data-cell-sign="arrow"]) thead tr:not(.sr-only) th:empty:not(:first-child) {
+  background-color: transparent;
+  border: 0;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/intermediate"] [data-kgiu-table="situation-table"] [data-cell-sign="arrow"] {
+  width: 2rem;
+  height: 2.5rem;
+  margin-inline: auto;
+  overflow: hidden;
+  color: transparent;
+  background-color: var(--kgiu-tbl-arrow-ink);
+  clip-path: polygon(0 25%, 45% 25%, 45% 0, 100% 50%, 45% 100%, 45% 75%, 0 75%);
+}
+
+/* Cells of several lines read from the left, whatever language their lines carry */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-table="rule"] tbody td:has([data-cue-cell-stack] [data-cue-cell-stack]) {
+  text-align: left;
+}
+
+/* Bold ==words== in a table are ink, as in an example box */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind="cue-table"] .eb-ev-mark:not([data-evidence="a"]):not([data-evidence="b"]):not([data-evidence="c"]) {
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  color: var(--eb-ink);
+  font-weight: 700;
+}
+
+/* Cards of a compare table on a narrow screen: the criterion of the row heads its entry; short values stand beside it */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-compare-stacked] dt {
+  background-color: color-mix(in srgb, var(--kgiu-tbl-compare-head) 45%, var(--eb-paper));
+  color: var(--eb-ink);
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-compare-stacked] [data-compare-criterion] + [data-compare-criterion] {
+  border-left: 1px solid var(--kgiu-table-edge);
+  padding-left: 0.5rem;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-compare-stacked] [data-compare-criterion] [data-cell-phrase] {
+  text-align: left;
+}
+
+/* A narrow card has no room for two criteria in a row, so they always stand one under the other */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-compare-stacked] [data-compare-criteria] {
+  flex-direction: column;
+  row-gap: 0.25rem;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-compare-entry="beside"] [data-compare-card-entry] {
+  display: grid;
+  grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-compare-entry="beside"] dd {
+  justify-content: center;
+}
+
+@media (max-width: 639.98px) {
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-compare-stacked] [data-cell-line-kind="bullet"],
+  [data-ebook-root][data-book^="korean-grammar-in-use/"]:not([data-book$="beginner"]) [data-kgiu-table="compare-table"] [data-cell-line-kind="bullet"] {
+    padding-left: 0.25rem;
+  }
+
+  [data-ebook-root][data-book^="korean-grammar-in-use/"]:not([data-book$="beginner"]) [data-kgiu-table="compare-table"] tbody :is(th, td) {
+    padding-inline: 0.375rem;
+  }
+}
+
+@media (min-width: 640px) {
+  [data-ebook-root][data-book^="korean-grammar-in-use/"]:not([data-book$="beginner"]) [data-kgiu-table="compare-table"] table {
+    table-layout: fixed;
+    font-size: calc(1rem * var(--eb-font-scale, 1));
+  }
+
+  [data-ebook-root][data-book^="korean-grammar-in-use/"]:not([data-book$="beginner"]) [data-kgiu-table="compare-table"] table:has(tbody th) thead th:first-child {
+    width: 18%;
+  }
+
+  [data-ebook-root][data-book^="korean-grammar-in-use/"]:not([data-book$="beginner"]) [data-kgiu-table="compare-table"] table:has(tbody th) thead th:first-child[colspan="2"] {
+    width: 34%;
+  }
+
+  [data-ebook-root][data-book^="korean-grammar-in-use/"]:not([data-book$="beginner"]) [data-kgiu-table="compare-table"] [data-cell-line-kind="bullet"] {
+    padding-left: 0.75rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  [data-ebook-root][data-book="korean-grammar-in-use/intermediate"] [data-kgiu-table="default"] tbody td:first-child :is(img, [role="img"]) {
+    width: 180px;
+    max-width: none;
+    max-height: none;
+  }
+}

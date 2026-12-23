@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { EbookFlagSvg } from '../blocks/flags.tsx'
+import { BookCorrectMark } from './book-correct-mark.tsx'
 import { renderInlineEmphasis, stripInlineEmphasis } from './book-inline-text.tsx'
 
 const CIRCLED_START_RE = /^([ⓐ-ⓩ①-⑳])(?:\s+(.*))?$/u
@@ -32,7 +33,19 @@ export interface BookChoiceButtonProps {
   compact?: boolean
   disabled?: boolean
   ariaLabel?: string
+  /** Set on the right option once the answers are shown. */
+  correctMark?: string
   onClick: () => void
+}
+
+/** On a phone the words of the mark stand under the option, so they never narrow its text. */
+function MarkedChoice({ mark, compact, children }: { mark: ReactNode; compact: boolean; children: ReactNode }): ReactNode {
+  return (
+    <span className={compact ? 'inline-flex items-center gap-2' : 'flex min-w-0 flex-col sm:flex-row sm:items-center sm:gap-2'}>
+      <span className="min-w-0">{children}</span>
+      {mark}
+    </span>
+  )
 }
 
 export function BookChoiceButton({
@@ -41,6 +54,7 @@ export function BookChoiceButton({
   compact = false,
   disabled = false,
   ariaLabel,
+  correctMark,
   onClick,
 }: BookChoiceButtonProps): ReactNode {
   return (
@@ -48,16 +62,17 @@ export function BookChoiceButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      aria-label={stripInlineEmphasis(ariaLabel)}
+      aria-label={ariaLabel !== undefined && correctMark !== undefined ? `${stripInlineEmphasis(ariaLabel)} ${correctMark}` : stripInlineEmphasis(ariaLabel)}
       aria-pressed={selected}
       data-choice-selected={selected ? '' : undefined}
+      data-choice-correct-revealed={correctMark === undefined ? undefined : ''}
       className={`eb-choice-btn inline-flex items-center gap-2 border shadow-2xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default disabled:opacity-75 ${
         compact
           ? 'min-h-11 min-w-11 justify-center rounded-md px-3 py-1.5 text-sm font-semibold'
           : 'min-h-11 rounded-md px-3 py-1.5 text-left text-sm font-medium'
       } ${selected ? 'eb-choice-selected font-semibold' : ''}`}
     >
-      {children}
+      {correctMark === undefined ? children : <MarkedChoice mark={<BookCorrectMark label={correctMark} look={compact ? 'tick' : 'words'} />} compact={compact}>{children}</MarkedChoice>}
     </button>
   )
 }
@@ -200,7 +215,9 @@ export const BOOK_VISUAL_LEGEND_FRAME = 'mx-auto w-full max-w-2xl px-2 sm:px-4'
 export interface BookVisualLegendOption {
   optionId: string
   label: string
+  labelHidden?: boolean
   assetId?: string
+  alt?: string
   flagCode?: string
 }
 
@@ -231,14 +248,14 @@ export function BookVisualLegend({ options, resolveMediaUrl }: BookVisualLegendP
               {opt.flagCode ? (
                 <EbookFlagSvg code={opt.flagCode} className="h-auto w-2/3 max-w-28 rounded border border-border/60 shadow-2xs" />
               ) : src ? (
-                <img src={src} alt={stripInlineEmphasis(caption ?? opt.label)} className="size-full object-contain" />
+                <img src={src} alt={stripInlineEmphasis(opt.alt ?? caption ?? opt.label)} className="size-full object-contain" />
               ) : (
                 <div className="eb-image-placeholder flex size-full items-center justify-center rounded-lg">
                   <ImagePlaceholderIcon />
                 </div>
               )}
             </div>
-            {caption ? <span className="mt-1.5 w-full text-center text-pretty text-sm font-medium">{renderInlineEmphasis(caption)}</span> : null}
+            {caption && !opt.labelHidden ? <span className="mt-1.5 w-full text-center text-pretty text-sm font-medium">{renderInlineEmphasis(caption)}</span> : null}
           </div>
         )
       })}

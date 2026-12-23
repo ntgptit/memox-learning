@@ -3,10 +3,11 @@ import type { ReactNode } from 'react'
 import { useEbookRenderContext, useHost, useKit } from '../kit/context.tsx'
 import {
   exerciseRevealOnCheckIds,
-  exerciseSetPartAnswerIds,
+  exerciseSetPartAnswerableIds,
   exerciseSetPartBlocks,
   exerciseTableAnswerCells,
   gradeExerciseBlock,
+  isExerciseFillAllGivenItem,
   isExerciseFillContextItem,
   translationKey,
   type EbookAnswerValue,
@@ -23,12 +24,13 @@ import { usePageMaterials } from './page-materials.tsx'
 function answerableItemCount(part: ExerciseSetPart): number {
   switch (part.kind) {
     case 'exercise-match':
-      return part.payload.leftItems.length
+      return part.payload.leftItems.filter((item) => item.given !== true).length
     case 'exercise-table':
       return exerciseTableAnswerCells(part.payload.rows).length
     case 'exercise-fill':
-      return part.payload.items.filter((item) => !isExerciseFillContextItem(item)).length
+      return part.payload.items.filter((item) => !isExerciseFillContextItem(item) && !isExerciseFillAllGivenItem(item)).length
     case 'exercise-choice':
+      return part.payload.items.filter((item) => item.given !== true).length
     case 'exercise-order':
     case 'exercise-write':
       return part.payload.items.length
@@ -45,7 +47,7 @@ export function ExerciseSetView({ block }: { block: EbookExerciseSetBlock }): Re
   const checkedIds = new Set<string>()
   let anyOutdated = false
   for (const part of block.payload.parts) {
-    for (const answerId of exerciseSetPartAnswerIds(part)) {
+    for (const answerId of exerciseSetPartAnswerableIds(part)) {
       const state = host.answers[`${block.blockId}:${answerId}`]
       if (!state) continue
       if (state.outdated || state.exerciseVersion !== block.exerciseVersion) {
@@ -102,6 +104,7 @@ export function ExerciseSetView({ block }: { block: EbookExerciseSetBlock }): Re
         <strategies.question.BlockPrompt
           source={promptParts.source}
           translated={promptParts.translated}
+          continued={block.payload.continuedPrompt === true}
           audioCue={block.payload.audioCue ? <AudioTrigger cue={block.payload.audioCue} /> : undefined}
           outdatedLabel={anyOutdated ? host.t('ebook.exercise.outdated') : undefined}
         />
@@ -138,7 +141,10 @@ export function ExerciseSetView({ block }: { block: EbookExerciseSetBlock }): Re
                 <div id={promptId} className="flex min-w-0 flex-col gap-0.5">
                   {partPromptParts.source ? <p className="text-pretty text-sm font-medium">{renderInlineEmphasis(partPromptParts.source)}</p> : null}
                   {partPromptParts.translated ? (
-                    <p className={partPromptParts.source ? 'eb-muted-ink text-pretty text-sm' : 'text-pretty text-sm font-medium'}>
+                    <p
+                      lang={host.translationLang}
+                      className={partPromptParts.source ? 'eb-muted-ink text-pretty text-sm' : 'text-pretty text-sm font-medium'}
+                    >
                       {renderInlineEmphasis(partPromptParts.translated)}
                     </p>
                   ) : null}

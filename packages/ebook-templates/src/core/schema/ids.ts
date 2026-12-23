@@ -35,6 +35,11 @@ export type TranslationScope =
   | 'chartSeries'
   | 'chartCaptionBadge'
   | 'rowGroup'
+  | 'columnGroup'
+  | 'cell'
+  | 'footnote'
+  | 'badge'
+  | 'label'
   | 'caption'
   | 'alt'
   | 'custom'
@@ -57,6 +62,11 @@ export const translationKey = {
   chartSeries: (blockId: string, seriesId: string): `chartSeries:${string}:${string}` => `chartSeries:${blockId}:${seriesId}`,
   chartCaptionBadge: (blockId: string): `chartCaptionBadge:${string}` => `chartCaptionBadge:${blockId}`,
   rowGroup: (blockId: string, group: string): `rowGroup:${string}:${string}` => `rowGroup:${blockId}:${group}`,
+  columnGroup: (blockId: string, index: number | string): `columnGroup:${string}:${string}` => `columnGroup:${blockId}:${String(index)}`,
+  cell: (blockId: string, cellId: string): `cell:${string}:${string}` => `cell:${blockId}:${cellId}`,
+  footnote: (blockId: string): `footnote:${string}` => `footnote:${blockId}`,
+  badge: (blockId: string): `badge:${string}` => `badge:${blockId}`,
+  label: (blockId: string): `label:${string}` => `label:${blockId}`,
   caption: (blockId: string): `caption:${string}` => `caption:${blockId}`,
   alt: (blockId: string): `alt:${string}` => `alt:${blockId}`,
   customField: (blockId: string, field: string): `custom:${string}:${string}` => `custom:${blockId}:${field}`,
@@ -79,6 +89,11 @@ const TRANSLATION_SCOPES: ReadonlySet<string> = new Set<TranslationScope>([
   'chartSeries',
   'chartCaptionBadge',
   'rowGroup',
+  'columnGroup',
+  'cell',
+  'footnote',
+  'badge',
+  'label',
   'caption',
   'alt',
   'custom',
@@ -101,7 +116,19 @@ export function parseTranslationKey(key: string): { scope: TranslationScope; id:
   const scope = key.slice(0, colonIndex)
   const id = key.slice(colonIndex + 1)
   if (!id || !TRANSLATION_SCOPES.has(scope)) return null
-  if (scope === 'itemPrompt' || scope === 'translationSource' || scope === 'groupPrompt' || scope === 'groupAlt' || scope === 'partPrompt' || scope === 'chartCategory' || scope === 'chartSeries' || scope === 'rowGroup' || scope === 'custom') {
+  if (
+    scope === 'itemPrompt' ||
+    scope === 'translationSource' ||
+    scope === 'groupPrompt' ||
+    scope === 'groupAlt' ||
+    scope === 'partPrompt' ||
+    scope === 'chartCategory' ||
+    scope === 'chartSeries' ||
+    scope === 'rowGroup' ||
+    scope === 'columnGroup' ||
+    scope === 'cell' ||
+    scope === 'custom'
+  ) {
     return isValidCompositeId(id) ? { scope, id } : null
   }
   if (!SCOPED_ID_REGEX.test(id)) return null

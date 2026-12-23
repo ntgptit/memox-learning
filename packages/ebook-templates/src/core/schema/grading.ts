@@ -3,6 +3,7 @@ import {
   EXERCISE_TABLE_CHECKED,
   exerciseBlockGroups,
   exerciseBlockItems,
+  exerciseFillItemSegments,
   exerciseFillSegmentAnswerId,
   exerciseSetPartBlocks,
   isExerciseFillContextItem,
@@ -23,6 +24,7 @@ export type EbookItemGradeStatus = 'correct' | 'incorrect' | 'unanswered' | 'dra
 export interface EbookItemGradeResult {
   itemId: string
   status: EbookItemGradeStatus
+  matchedNormalizedForm?: string
 }
 
 export interface EbookBlockGradeResult {
@@ -44,17 +46,44 @@ export interface GradeOptions {
 
 export function normalizeAnswerText(
   input: string,
-  options: { caseSensitive?: boolean; ignorePunctuation?: boolean } = {},
+  options: { caseSensitive?: boolean; ignorePunctuation?: boolean; ignoreWhitespace?: boolean } = {},
 ): string {
-  const { caseSensitive = false, ignorePunctuation = true } = options
+  const { caseSensitive = false, ignorePunctuation = true, ignoreWhitespace = false } = options
   let text = input.normalize('NFC').trim().replace(/\s+/g, ' ')
   if (ignorePunctuation) {
     text = text.replace(/[\p{P}\p{S}]+/gu, '').replace(/\s+/g, ' ').trim()
+  }
+  if (ignoreWhitespace) {
+    text = text.replace(/\s+/g, '')
   }
   if (!caseSensitive) {
     text = text.toLocaleLowerCase()
   }
   return text
+}
+
+function evaluateTextAnswer(
+  rawValue: string,
+  acceptedAnswers: readonly string[],
+  options: { caseSensitive: boolean; ignorePunctuation: boolean; ignoreWhitespace: boolean },
+): { matched: boolean; matchedNormalizedForm?: string } {
+  const strictOpts = { caseSensitive: options.caseSensitive, ignorePunctuation: options.ignorePunctuation, ignoreWhitespace: false }
+  const strictCandidate = normalizeAnswerText(rawValue, strictOpts)
+  for (const accepted of acceptedAnswers) {
+    if (normalizeAnswerText(stripInlineEmphasis(accepted), strictOpts) === strictCandidate) {
+      return { matched: true }
+    }
+  }
+  if (!options.ignoreWhitespace) return { matched: false }
+  const wsOpts = { ...strictOpts, ignoreWhitespace: true }
+  const wsCandidate = normalizeAnswerText(rawValue, wsOpts)
+  for (const accepted of acceptedAnswers) {
+    const cleanAccepted = stripInlineEmphasis(accepted)
+    if (normalizeAnswerText(cleanAccepted, wsOpts) === wsCandidate) {
+      return { matched: true, matchedNormalizedForm: cleanAccepted }
+    }
+  }
+  return { matched: false }
 }
 
 function hasMissingAsset(
@@ -110,6 +139,13 @@ function materialMediaOf(
         cues.push(block.payload.audioCue)
         for (const line of block.payload.lines) {
           cues.push(line.audioCue)
+          assets.push(line.assetId)
+        }
+        break
+      case 'example-box':
+        for (const line of block.payload.lines) {
+          cues.push(line.audioCue)
+          assets.push(line.assetId)
         }
         break
       case 'artifact-card':
@@ -119,6 +155,25 @@ function materialMediaOf(
         for (const entry of block.payload.entries) {
           assets.push(entry.assetId)
           cues.push(entry.audioCue)
+        }
+        break
+      case 'cue-table':
+        cues.push(block.payload.audioCue)
+        for (const cell of block.payload.headerCells ?? []) {
+          if (typeof cell !== 'string') {
+            assets.push(cell.assetId)
+            cues.push(cell.audioCue)
+            for (const line of cell.lines ?? []) assets.push(line.assetId)
+          }
+        }
+        for (const row of block.payload.rows) {
+          for (const cell of row.cells) {
+            if (typeof cell !== 'string') {
+              assets.push(cell.assetId)
+              cues.push(cell.audioCue)
+              for (const line of cell.lines ?? []) assets.push(line.assetId)
+            }
+          }
         }
         break
       case 'speaking-drill':
@@ -160,7 +215,7 @@ export interface GradeGuardInput {
   missingMedia: boolean
   ungraded: boolean
   isEmpty: boolean
-  evaluate: () => boolean
+  evaluate: () => boolean | { matched: boolean; matchedNormalizedForm?: string }
 }
 
 export function evaluateGradeGuardChain(input: GradeGuardInput): EbookItemGradeResult | null {
@@ -168,7 +223,14 @@ export function evaluateGradeGuardChain(input: GradeGuardInput): EbookItemGradeR
   if (input.missingMedia) return { itemId: input.itemId, status: 'unavailable_media' }
   if (input.ungraded) return input.isEmpty ? null : { itemId: input.itemId, status: 'draft' }
   if (input.isEmpty) return { itemId: input.itemId, status: 'unanswered' }
-  return { itemId: input.itemId, status: input.evaluate() ? 'correct' : 'incorrect' }
+  const outcome = input.evaluate()
+  if (typeof outcome === 'boolean') {
+    return { itemId: input.itemId, status: outcome ? 'correct' : 'incorrect' }
+  }
+  if (!outcome.matched) return { itemId: input.itemId, status: 'incorrect' }
+  return outcome.matchedNormalizedForm !== undefined
+    ? { itemId: input.itemId, status: 'correct', matchedNormalizedForm: outcome.matchedNormalizedForm }
+    : { itemId: input.itemId, status: 'correct' }
 }
 
 function pushGraded(items: EbookItemGradeResult[], input: GradeGuardInput): void {
@@ -185,21 +247,31 @@ export function gradeExerciseBlock(
 
   switch (block.kind) {
     case 'exercise-fill': {
-      const groupAssets = groupAssetByItem(exerciseBlockGroups(block.payload))
+      const fillGroups = exerciseBlockGroups(block.payload)
+      const groupAssets = groupAssetByItem(fillGroups)
+      const groupMatMediaByItem = new Map<string, ReturnType<typeof materialMediaOf>>()
+      for (const group of fillGroups ?? []) {
+        if (group.materialBlockIds === undefined || group.materialBlockIds.length === 0) continue
+        const media = materialMediaOf(group.materialBlockIds, options)
+        for (const itemId of group.itemIds) groupMatMediaByItem.set(itemId, media)
+      }
+      const blockMatMedia = materialMediaOf(block.payload.materialBlockIds, options)
       for (const item of exerciseBlockItems(block.payload)) {
         const isContext = isExerciseFillContextItem(item)
+        const grpMat = groupMatMediaByItem.get(item.itemId)
         const missingMedia = hasMissingCueOrAsset(
-          [block.payload.audioCue, item.audioCue],
-          [item.assetId, groupAssets.get(item.itemId)],
+          [block.payload.audioCue, item.audioCue, ...blockMatMedia.cues, ...(grpMat?.cues ?? [])],
+          [item.assetId, groupAssets.get(item.itemId), ...blockMatMedia.assets, ...(grpMat?.assets ?? [])],
           options,
         )
         const normOpts = {
           caseSensitive: item.caseSensitive ?? false,
           ignorePunctuation: item.ignorePunctuation ?? true,
+          ignoreWhitespace: item.ignoreWhitespace ?? false,
         }
-        if (item.segments !== undefined) {
-          for (const segment of item.segments) {
-            if (segment.kind === 'text') continue
+        if (item.segments !== undefined || item.lines !== undefined) {
+          for (const segment of exerciseFillItemSegments(item)) {
+            if (segment.kind === 'text' || segment.given === true) continue
             if (segment.kind === 'choice') {
               const picked = answersByItemId[segment.choiceId]
               pushGraded(items, {
@@ -222,10 +294,7 @@ export function gradeExerciseBlock(
               isEmpty: !answer || answer.kind !== 'text' || answer.value.trim().length === 0,
               evaluate: () => {
                 if (!answer || answer.kind !== 'text') return false
-                const candidate = normalizeAnswerText(answer.value, normOpts)
-                return (segment.acceptedAnswers ?? []).some(
-                  (accepted) => normalizeAnswerText(stripInlineEmphasis(accepted), normOpts) === candidate,
-                )
+                return evaluateTextAnswer(answer.value, segment.acceptedAnswers ?? [], normOpts)
               },
             })
           }
@@ -240,10 +309,7 @@ export function gradeExerciseBlock(
           isEmpty: !answer || answer.kind !== 'text' || answer.value.trim().length === 0,
           evaluate: () => {
             if (!answer || answer.kind !== 'text') return false
-            const candidate = normalizeAnswerText(answer.value, normOpts)
-            return (item.acceptedAnswers ?? []).some(
-              (accepted) => normalizeAnswerText(stripInlineEmphasis(accepted), normOpts) === candidate,
-            )
+            return evaluateTextAnswer(answer.value, item.acceptedAnswers ?? [], normOpts)
           },
         })
       }
@@ -252,11 +318,13 @@ export function gradeExerciseBlock(
 
     case 'exercise-choice': {
       const groupAssets = groupAssetByItem(exerciseBlockGroups(block.payload))
+      const blockMatMedia = materialMediaOf(block.payload.materialBlockIds, options)
       for (const item of exerciseBlockItems(block.payload)) {
+        if (item.given === true) continue
         const optionAssets = item.options.flatMap((opt) => [opt.assetId, ...(opt.assetIds ?? [])])
         const matMedia = materialMediaOf(item.materialBlockIds, options)
-        const required = [item.assetId, groupAssets.get(item.itemId), ...optionAssets, ...matMedia.assets]
-        const missingMedia = hasMissingCueOrAsset([block.payload.audioCue, item.audioCue, ...matMedia.cues], required, options)
+        const required = [item.assetId, groupAssets.get(item.itemId), ...optionAssets, ...blockMatMedia.assets, ...matMedia.assets]
+        const missingMedia = hasMissingCueOrAsset([block.payload.audioCue, item.audioCue, ...blockMatMedia.cues, ...matMedia.cues], required, options)
         const answer = answersByItemId[item.itemId]
         pushGraded(items, {
           itemId: item.itemId,
@@ -276,6 +344,7 @@ export function gradeExerciseBlock(
 
     case 'exercise-match': {
       const rightAssets = block.payload.rightOptions.map((opt) => opt.assetId)
+      const blockMatMedia = materialMediaOf(block.payload.materialBlockIds, options)
       const pairsByItem = new Map<string, Set<string>>()
       for (const pair of block.payload.pairs) {
         const set = pairsByItem.get(pair.itemId) ?? new Set<string>()
@@ -283,7 +352,12 @@ export function gradeExerciseBlock(
         pairsByItem.set(pair.itemId, set)
       }
       for (const left of block.payload.leftItems) {
-        const missingMedia = hasMissingCueOrAsset([block.payload.audioCue, left.audioCue], [left.assetId, ...rightAssets], options)
+        if (left.given === true) continue
+        const missingMedia = hasMissingCueOrAsset(
+          [block.payload.audioCue, left.audioCue, ...blockMatMedia.cues],
+          [left.assetId, ...rightAssets, ...blockMatMedia.assets],
+          options,
+        )
         const answer = answersByItemId[left.itemId]
         pushGraded(items, {
           itemId: left.itemId,
@@ -301,9 +375,14 @@ export function gradeExerciseBlock(
     }
 
     case 'exercise-order': {
+      const blockMatMedia = materialMediaOf(block.payload.materialBlockIds, options)
       for (const item of block.payload.items) {
         const tokenAssets = item.tokens.map((token) => token.assetId)
-        const missingMedia = hasMissingCueOrAsset([block.payload.audioCue, item.audioCue], [item.assetId, ...tokenAssets], options)
+        const missingMedia = hasMissingCueOrAsset(
+          [block.payload.audioCue, item.audioCue, ...blockMatMedia.cues],
+          [item.assetId, ...tokenAssets, ...blockMatMedia.assets],
+          options,
+        )
         const answer = answersByItemId[item.itemId]
         pushGraded(items, {
           itemId: item.itemId,
@@ -323,9 +402,14 @@ export function gradeExerciseBlock(
     case 'exercise-write': {
       const replayTarget = block.payload.replayOf?.blockId
       const replayCue = replayTarget === undefined ? undefined : options.replayCues?.get(replayTarget)
+      const blockMatMedia = materialMediaOf(block.payload.materialBlockIds, options)
       for (const item of block.payload.items) {
         const matMedia = materialMediaOf(item.materialBlockIds, options)
-        const missingMedia = hasMissingCueOrAsset([block.payload.audioCue, item.audioCue, replayCue, ...matMedia.cues], [item.assetId, ...matMedia.assets], options)
+        const missingMedia = hasMissingCueOrAsset(
+          [block.payload.audioCue, item.audioCue, replayCue, ...blockMatMedia.cues, ...matMedia.cues],
+          [item.assetId, ...blockMatMedia.assets, ...matMedia.assets],
+          options,
+        )
         const answer = answersByItemId[item.itemId]
         pushGraded(items, {
           itemId: item.itemId,
@@ -359,6 +443,7 @@ export function gradeExerciseBlock(
           const normOpts = {
             caseSensitive: cell.caseSensitive ?? false,
             ignorePunctuation: cell.ignorePunctuation ?? true,
+            ignoreWhitespace: cell.ignoreWhitespace ?? false,
           }
           pushGraded(items, {
             itemId: cell.itemId,
@@ -367,10 +452,7 @@ export function gradeExerciseBlock(
             isEmpty: !answer || answer.kind !== 'text' || answer.value.trim().length === 0,
             evaluate: () => {
               if (!answer || answer.kind !== 'text') return false
-              const candidate = normalizeAnswerText(answer.value, normOpts)
-              return (cell.acceptedAnswers ?? []).some(
-                (accepted) => normalizeAnswerText(stripInlineEmphasis(accepted), normOpts) === candidate,
-              )
+              return evaluateTextAnswer(answer.value, cell.acceptedAnswers ?? [], normOpts)
             },
           })
         }
@@ -422,8 +504,9 @@ export function extractGradableItems(block: EbookExerciseBlock): EbookGradableIt
     case 'exercise-fill':
       for (const item of exerciseBlockItems(block.payload)) {
         if (isExerciseFillContextItem(item)) continue
-        if (item.segments !== undefined) {
-          for (const segment of item.segments) {
+        if (item.segments !== undefined || item.lines !== undefined) {
+          for (const segment of exerciseFillItemSegments(item)) {
+            if (segment.kind === 'text' || segment.given === true) continue
             if (segment.kind === 'blank' && segment.open === true) {
               push(
                 segment.blankId,
@@ -445,6 +528,7 @@ export function extractGradableItems(block: EbookExerciseBlock): EbookGradableIt
       break
     case 'exercise-choice':
       for (const item of exerciseBlockItems(block.payload)) {
+        if (item.given === true) continue
         if (item.ungraded === true || item.correctOptionIds === undefined) push(item.itemId, 'choice', false, null)
         else push(item.itemId, 'choice', true, { kind: 'choice', optionIds: [...item.correctOptionIds] })
       }
@@ -455,6 +539,7 @@ export function extractGradableItems(block: EbookExerciseBlock): EbookGradableIt
         if (!firstPair.has(pair.itemId)) firstPair.set(pair.itemId, pair.optionId)
       }
       for (const left of block.payload.leftItems) {
+        if (left.given === true) continue
         const optionId = firstPair.get(left.itemId)
         push(left.itemId, 'match', true, optionId === undefined ? null : { kind: 'match', optionId })
       }
@@ -506,8 +591,10 @@ export function exerciseRevealOnCheckIds(block: EbookExerciseBlock): Set<string>
   }
   if (block.kind !== 'exercise-fill') return ids
   for (const item of exerciseBlockItems(block.payload)) {
-    for (const segment of item.segments ?? []) {
-      if (segment.kind === 'blank' && segment.open === true && segment.sampleAnswer !== undefined) ids.add(segment.blankId)
+    for (const segment of exerciseFillItemSegments(item)) {
+      if (segment.kind === 'blank' && segment.given !== true && segment.open === true && segment.sampleAnswer !== undefined) {
+        ids.add(segment.blankId)
+      }
     }
   }
   return ids

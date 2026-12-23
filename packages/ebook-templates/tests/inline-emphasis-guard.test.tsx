@@ -284,7 +284,7 @@ describe('inline emphasis guard: no raw __x__ or **x** in any rendered block', (
   ] as const)('%s', async (_label, templateKey, showTranslation) => {
     const volume = templateKey ? await loadVolumeDefinition(templateKey) : null
     const host = makeHost(document, showTranslation)
-    const { container } = render(<EbookChapterRenderer document={document} host={host} volume={volume} mode={volume ? 'crafted' : 'reading'} />)
+    const { container } = render(<EbookChapterRenderer document={document} host={host} volume={volume} mode={volume ? 'crafted' : 'reading'} progressiveMount={false} />)
     expect(container.querySelectorAll('u.eb-text-underline').length).toBeGreaterThan(0)
     expect(rawLeaks(container)).toEqual([])
     const closed = [...container.querySelectorAll('button[aria-expanded="false"]')]

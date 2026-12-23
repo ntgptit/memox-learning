@@ -6363,7 +6363,7 @@ _Development only, not a product site: /dev (SCR-D-SHOWCASE) replaced the /ui-ki
 ##### SCR-D-EBOOK-LAB — Ebook template lab (development only) (route, OUT_OF_SCOPE)
 
 - **Route:** /dev/ebook-lab · **Cha:** — · **Vai trò:** developer · **Layout:** mobile, desktop
-- **Lý do (ngoài phạm vi / chưa có):** Development-only preview lab for @memox/ebook-templates (WBS-EBK-FND-04, PLT-02, PLT-03): previews crafted vs reading modes, light vs dark, translation overlay, volume switching and interactive exercises on self-authored pilot fixtures. Excluded from production builds by DEV_ROUTE_FILES and guarded by scripts/check-production-bundle.mjs. Not a product screen.
+- **Lý do (ngoài phạm vi / chưa có):** Development-only preview lab for @memox/ebook-templates (WBS-EBK-FND-04, PLT-02, PLT-03, UI-2): previews crafted vs reading modes, light vs dark, translation layer switching (en/vi) and toggle, volume switching, interactive exercises on self-authored pilot fixtures, and local file-picker loading of external chapter JSON + translation JSON files outside git (EB8). Excluded from production builds by DEV_ROUTE_FILES and guarded by scripts/check-production-bundle.mjs. Not a product screen.
 
 ##### SCR-D-REDESIGN-LAB — Redesign lab (UX prototypes) (route, DEPRECATED, OUT_OF_SCOPE)
 

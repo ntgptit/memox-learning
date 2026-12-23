@@ -603,4 +603,87 @@ describe('@memox/ebook-templates ./schema (WBS-EBK-FND-02)', () => {
       },
     ])
   })
+
+  it('validates exercise-fill blank.size (K2) and cue-table headerColumns (K5)', () => {
+    const validDoc: EbookChapterDocument = {
+      schemaVersion: 1,
+      templateKey: 'korean-grammar-in-use/advanced',
+      pages: [
+        {
+          pageId: 'p-k2-k5',
+          pageOrder: 1,
+          pageLabel: '1',
+          pageKind: 'lesson',
+          blocks: [
+            {
+              blockId: 'b-k5-tbl',
+              kind: 'cue-table',
+              payload: {
+                headers: ['분류', '시제', '예시'],
+                headerColumns: 2,
+                rows: [
+                  {
+                    lineId: 'r-k5-1',
+                    cells: [
+                      { text: '동사', rowSpan: 2 },
+                      '과거',
+                      '갔어요',
+                    ],
+                  },
+                  {
+                    lineId: 'r-k5-2',
+                    cells: ['현재', '가요'],
+                  },
+                ],
+              },
+            },
+            {
+              blockId: 'b-k2-fill',
+              kind: 'exercise-fill',
+              exerciseVersion: 1,
+              payload: {
+                items: [
+                  {
+                    itemId: 'i-k2-1',
+                    segments: [
+                      { kind: 'blank', blankId: 'bl-s', acceptedAnswers: ['가'], size: 's' },
+                      { kind: 'blank', blankId: 'bl-m', acceptedAnswers: ['나'], size: 'm' },
+                      { kind: 'blank', blankId: 'bl-l', acceptedAnswers: ['다'], size: 'l' },
+                      { kind: 'blank', blankId: 'bl-line', acceptedAnswers: ['라'], size: 'line' },
+                      { kind: 'blank', blankId: 'bl-default', acceptedAnswers: ['마'] },
+                    ],
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    }
+
+    expect(ebookChapterDocumentSchema.safeParse(validDoc).success).toBe(true)
+
+    const zeroHeaders = structuredClone(validDoc)
+    const tblZero = zeroHeaders.pages[0]!.blocks[0]
+    if (tblZero?.kind === 'cue-table') tblZero.payload.headerColumns = 0
+    expect(ebookChapterDocumentSchema.safeParse(zeroHeaders).success).toBe(true)
+
+    const tooManyHeaders = structuredClone(validDoc)
+    const tblTooMany = tooManyHeaders.pages[0]!.blocks[0]
+    if (tblTooMany?.kind === 'cue-table') tblTooMany.payload.headerColumns = 4
+    const resTooMany = ebookChapterDocumentSchema.safeParse(tooManyHeaders)
+    expect(resTooMany.success).toBe(false)
+
+    const negativeHeaders = structuredClone(validDoc)
+    const tblNeg = negativeHeaders.pages[0]!.blocks[0]
+    if (tblNeg?.kind === 'cue-table') tblNeg.payload.headerColumns = -1
+    expect(ebookChapterDocumentSchema.safeParse(negativeHeaders).success).toBe(false)
+
+    const invalidBlankSize = structuredClone(validDoc)
+    const fillBad = invalidBlankSize.pages[0]!.blocks[1]
+    if (fillBad?.kind === 'exercise-fill' && fillBad.payload.items?.[0]?.segments?.[0]?.kind === 'blank') {
+      ;(fillBad.payload.items[0].segments[0] as Record<string, unknown>).size = 'xl'
+    }
+    expect(ebookChapterDocumentSchema.safeParse(invalidBlankSize).success).toBe(false)
+  })
 })

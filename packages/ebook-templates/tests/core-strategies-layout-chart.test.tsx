@@ -12,6 +12,7 @@ import {
 import type { EbookChapterDocument } from '../src/core/schema/index.ts'
 import { printChartStrategy } from '../src/core/strategies/chart-print.tsx'
 import { screenChartStrategy } from '../src/core/strategies/chart-screen.tsx'
+import { lockOnCheckBehavior } from '../src/core/strategies/exercise-behavior.ts'
 import { createSplitAsidePageLayout, stackedPageLayout } from '../src/core/strategies/page-layout.tsx'
 import type { EbookStrategies } from '../src/core/strategies/contracts.ts'
 
@@ -49,6 +50,7 @@ function makeDummyStrategies(overrides: Partial<EbookStrategies>): EbookStrategi
       VisualOptionGrid: ({ children }) => <div>{children}</div>,
       VisualOptionCard: () => null,
     },
+    exerciseBehavior: lockOnCheckBehavior,
     writeSurface: {
       id: 'dummy-w',
       countChars: (text) => text.length,

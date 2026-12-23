@@ -1,0 +1,58 @@
+id: 2026-12-23-ebook-kgiu-width-percent-picture-capped
+analysis_version: 2
+title: "Tranh KGIU có widthPercent vẽ nhỏ hơn cỡ đã khai, bộ đo vẫn báo đạt"
+status: FIXED
+kind: technical
+found_by: review
+severity: major
+area: [ebooks]
+class: ui-regression
+pattern: evidence-misleading
+symptom: |
+  Khối tranh khai `widthPercent` (K43) có khung đúng cỡ nhưng tranh bên trong nhỏ hơn nhiều. Cao cấp: tranh trong bài tập còn 40% cỡ đã khai (CC 160: 50 thành 20). Sơ cấp: còn 72% (SC 36: 50 thành 36). Hình có nhãn dừng ở 446 px, tranh cao dừng ở 512 px, tranh trong ô bảng so sánh còn 65%. Tổng cộng 43 tranh ở 1440 px và 4 tranh ở 360 px.
+detection: |
+  Phiên Lead đo thẳng tấm tranh thay vì khung bọc trên mọi khối có `widthPercent`.
+direct_cause: |
+  Các giới hạn viết trước K43 (`max-width` 40%, 72%, 65%; lớp `max-w-md`, `max-w-xs`, `max-h-96`) vẫn áp lên tranh nằm trong khung đã thu theo `--eb-width-pct`, nên hai lần thu nhân với nhau. Khối đứng sau dải tên bài còn bị chừa thêm 72 px mỗi bên cho đĩa Track (SC 37, 322).
+why_chain:
+- "Vì sao tranh nhỏ: khung đã thu theo phần trăm, tranh bên trong lại bị giới hạn cũ thu thêm lần nữa."
+- "Vì sao giới hạn cũ còn: K43 chỉ thêm luật cho khung bọc, không rà những luật đang định cỡ tranh."
+- "Vì sao bộ đo báo đạt: `check-layout-fields.mjs` đo bề rộng khung bọc, thứ mà chính luật K43 đặt, nên không thể sai."
+escape: |
+  Bộ đo bố cục đo khung bọc nên luôn đạt; ảnh duyệt của các lượt trước chỉ xem tranh có đúng chỗ, không đo tỉ lệ với bản in.
+root_cause: |
+  Phép đo kiểm lại đúng phần tử mà luật mới đặt cỡ, không đo thứ người đọc nhìn thấy; vì vậy nó không phát hiện được các giới hạn cũ bên trong.
+fix: |
+  Tranh, ô thay tranh và khung hình có nhãn trong khối `data-width-percent` rộng 100% khung, bỏ mọi `max-width`, `max-height` cũ; khối không khai giữ nguyên. Phần chừa cho đĩa Track của khối canh giữa chỉ còn bằng phần lề còn thiếu.
+regression:
+  risk: medium
+  affected: Mọi tranh có `widthPercent` của ba cuốn KGIU, to lên đúng cỡ in; sách khác không dùng trường này.
+  verified: "Bộ đo mới trên bản dựng 841abc0: 43 sai ở 1440 và 1280 px, 4 sai ở 360 px; trên bản sửa: 0 ở cả ba bề rộng, 34 chương có trường này. Đã xem SC 37, 39, 206, 224, 242, 322, TC 23, 74, 177, 235, CC 160, 199 cạnh bản in."
+  ref: packages/ebook-templates/tests/kgiu-ui11-picture-width.test.tsx
+similar:
+  query: "rg -n 'max-w-|max-h-|max-width|max-height' packages/ebook-templates/src/series/korean-grammar-in-use packages/ebook-templates/src/volumes/korean-grammar-in-use"
+  results:
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/styles/opener-and-bands.css
+    action: fixed
+    note: "40% và 72% nay chỉ còn tác dụng với tranh không khai `widthPercent`."
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/styles/frames-and-compare.css
+    action: fixed
+    note: "65% trong ô bảng so sánh: như trên (TC 23, 177)."
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/kit.tsx
+    action: fixed
+    note: "`max-h-96` của tranh và `max-w-md`, `max-w-2xl` của hình có nhãn: như trên."
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/match-helpers.tsx
+    action: not_applicable
+    note: "Tranh trong thẻ nối không có `widthPercent`."
+prevention:
+- type: tooling
+  what: "`check-layout-fields.mjs` đo chính tấm tranh (lưới tranh thì đo cả lưới), lệch quá 3% là lỗi; `--art-root` để đo ảnh thật."
+  ref: tools/ebook-pipeline/check-layout-fields.mjs
+- type: test
+  what: "Với tranh có `widthPercent` ở mọi chỗ đứng (trang, bài tập, tư liệu, ô so sánh, hình có nhãn), không luật định cỡ nào mạnh hơn luật K43."
+  ref: packages/ebook-templates/tests/kgiu-ui11-picture-width.test.tsx
+files:
+- packages/ebook-templates/src/series/korean-grammar-in-use/styles/layout-fields.css
+- packages/ebook-templates/src/series/korean-grammar-in-use/styles/examples-and-emphasis.css
+- tools/ebook-pipeline/check-layout-fields.mjs
+tags: [ebooks, kgiu, layout, verification]

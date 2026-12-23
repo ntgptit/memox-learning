@@ -1,0 +1,56 @@
+id: 2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics
+analysis_version: 2
+title: "Core bảng dùng chỉ số mảng bỏ qua rowSpan làm sai thẻ th, còn chân bài dùng disabled và selector :first-child gây mất focus và tô nhầm nút"
+status: FIXED
+kind: technical
+found_by: review
+severity: major
+area:
+- ebooks
+class: ui-regression
+pattern: default-behaviour-unoverridden
+symptom: |
+  Trong vòng soát UI-3 (UO-33, UO-40, N-3): (1) ở bảng có `rowSpan` hai cột đầu (Cao cấp tr. 31, 34), hàng kế dưới không khai ô bị gộp nên `cellIdx === 0` gán nhầm cột 2 thành `<th>` ở hàng dưới nhưng lại để `<td>` ở hàng trên; (2) nút `Làm lại` nằm trong `<span>` riêng nên khớp `button:first-child` và bị tô kiểu nút `Kiểm tra`; (3) bấm `Kiểm tra` bằng bàn phím khiến thuộc tính HTML `disabled` khoá nút và làm focus rơi về `<body>`.
+detection: |
+  Người soát Opus và Sonnet kiểm DOM bảng `cue-table`, CSS chân bài và thử điều hướng bàn phím trên `/dev/ebook-lab` (UO-33, UO-40, N-3).
+direct_cause: |
+  `book-cue-table.tsx` kiểm `cellIdx === 0` thay vì tính chỉ số cột thật qua lưới `rowSpan`/`colSpan`; `exercise-footer.tsx` dùng thuộc tính `disabled` mà không gán `data-action` rõ ràng cho từng nút.
+why_chain:
+- "Khi hỗ trợ `rowSpan`/`colSpan` trong `book-cue-table.tsx`, tác giả vẫn giữ điều kiện `cellIdx === 0` cho đầu hàng mà không theo dõi ma trận ô đã chiếm."
+- "Chân bài tập không đặt thuộc tính định danh hành động (`data-action`) nên kit phải dựa vào `button:first-child`, vốn dễ gãy khi nút có wrapper `<span>`."
+- "Dùng mặc định HTML `disabled` cho nút `Kiểm tra` sau khi bấm mà không xét hành vi trình duyệt đánh rơi focus bàn phím về `<body>`."
+root_cause: |
+  Core thiếu hợp đồng tường minh cho số cột đầu hàng sau gộp ô (`headerColumns`) và cho định danh/trạng thái trợ năng của các nút hành động trong chân bài tập.
+fix: |
+  Thêm trường `headerColumns?: number` vào `cue-table` và tính chỉ số cột thật qua `rowSpan`/`colSpan` trong `book-cue-table.tsx` để phát `<th scope="row|rowgroup">`; thêm `data-action="check|reveal-answers|reset"` và `aria-disabled` (thay `disabled`) ở `exercise-footer.tsx` kèm vùng `role="status"` cho mọi sách.
+escape: |
+  Các test cũ không có ca `rowSpan` nhiều cột đầu và không kiểm hành vi giữ focus khi bấm `Kiểm tra` hay chọn nút bằng `data-action`.
+regression:
+  risk: low
+  affected: Mọi sách nhận thêm `data-action`, `aria-disabled` ở nút `Kiểm tra` và `role="status"` (ngoại lệ đã duyệt trong `ui-4-fix.md`); bảng không khai `headerColumns` vẫn giữ mặc định 1 cột đầu như cũ nhưng tính đúng cột thật khi có `rowSpan`.
+  verified: Cập nhật 6 test kiểm thuộc tính `aria-disabled` và thêm test hồi quy trong `kgiu-ui4-blockers.test.tsx`; toàn bộ 60 tệp test `@memox/ebook-templates` đạt.
+  ref: packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx
+similar:
+  query: 'rg -n "button:first-child|disabled=" packages/ebook-templates/src/core/blocks/exercise-footer.tsx packages/ebook-templates/src/series/korean-grammar-in-use/styles/'
+  results:
+  - where: packages/ebook-templates/src/core/blocks/exercise-footer.tsx:108
+    action: fixed
+    note: "Đã thay bằng `data-action=\"check\"` và `ariaDisabled`."
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/styles/series.css:845
+    action: fixed
+    note: "Đã chọn nút theo `[data-action=\"check\"]` thay vì `button:first-child`."
+prevention:
+- type: test
+  what: "Test trong `kgiu-ui4-blockers.test.tsx` xác minh `<th scope=rowgroup|row>` sau `rowSpan` với `headerColumns: 2`, `aria-disabled`, `data-action` và `role=\"status\"`."
+  ref: packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx
+files:
+- packages/ebook-templates/src/core/schema/blocks.ts
+- packages/ebook-templates/src/core/primitives/book-cue-table.tsx
+- packages/ebook-templates/src/core/blocks/exercise-footer.tsx
+- packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx
+tags:
+- ebook
+- core
+- a11y
+- table-rowspan
+- keyboard-focus

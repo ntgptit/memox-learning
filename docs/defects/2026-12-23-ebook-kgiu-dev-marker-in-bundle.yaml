@@ -1,0 +1,45 @@
+id: 2026-12-23-ebook-kgiu-dev-marker-in-bundle
+analysis_version: 2
+title: "Bộ KGIU đặt thuộc tính trùng dấu của trang dev, bước kiểm bản build production đỏ"
+status: FIXED
+kind: technical
+found_by: gate
+severity: major
+area: [ebooks]
+class: verification-gap
+pattern: verification-scope-gap
+symptom: |
+  Bước "web: no dev-only code in the bundle" của `pnpm gate` đỏ: chunk của sách KGIU chứa `data-gallery-`. Người học không thấy gì khác, nhưng nhánh không gộp được và bản build production không ra được.
+detection: |
+  Phiên Lead gộp thử nhánh với `main` rồi chạy `pnpm gate --keep-going`.
+direct_cause: |
+  `GalleryTurns` trong `blocks-shared.tsx` có `data-gallery-turns`. `check-production-bundle.mjs` coi mọi chuỗi `data-gallery-` là dấu của trang gallery dev.
+why_chain:
+- "Vì sao đặt tên đó: khối thuộc kiểu `gallery` của sách, và người viết không biết tiền tố này đã dành cho trang dev."
+- "Vì sao không thấy khi làm: mọi lần đo giao diện dùng bản build `VITE_E2E=1`, là bản được phép giữ trang dev nên bước kiểm tự bỏ qua."
+- "Vì sao không có kiểm nào sớm hơn: danh sách dấu cấm chỉ được đọc sau khi build production, không có test nào của kit đọc nó."
+escape: |
+  Test kit, typecheck, lint và bản build e2e đều không đọc danh sách dấu cấm. Báo cáo UI-12 ghi rõ là chưa chạy `pnpm gate`.
+root_cause: |
+  Luật đặt tên của bản production chỉ được kiểm ở bước cuối trước khi gộp, còn việc phát triển kit dùng một bản build khác.
+fix: |
+  Bỏ thuộc tính: không CSS, test hay bộ đo nào đọc nó. Danh sách cấm giữ nguyên.
+regression:
+  risk: low
+  affected: "Lời thoại dưới tranh của `gallery` ở ba cuốn KGIU; chỉ mất một thuộc tính không ai đọc."
+  verified: "`pnpm --filter @memox/web build` không đặt `VITE_E2E`: check-production-bundle OK. Test mới đỏ khi đặt lại thuộc tính."
+  ref: packages/ebook-templates/tests/dev-markers-guard.test.ts
+similar:
+  query: "Test mới quét mọi file .ts, .tsx, .css trong packages/ebook-templates/src với cả danh sách DEV_MARKERS"
+  results:
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/blocks-shared.tsx
+    action: fixed
+    note: "Chỗ duy nhất trong kit. Trong apps/web/src chỉ các file của trang dev có dấu này, và chúng bị loại khỏi bản production."
+prevention:
+- type: test
+  what: "Test kit đọc `DEV_MARKERS` của `check-production-bundle.mjs` và chặn mọi dấu đó trong mã nguồn kit, không cần build."
+  ref: packages/ebook-templates/tests/dev-markers-guard.test.ts
+files:
+- packages/ebook-templates/src/series/korean-grammar-in-use/blocks-shared.tsx
+- packages/ebook-templates/tests/dev-markers-guard.test.ts
+tags: [ebooks, kgiu, bundle, gate]

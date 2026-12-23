@@ -1,0 +1,51 @@
+id: 2026-12-23-ebook-kgiu-item-picture-column-file-width
+analysis_version: 2
+title: "Cột tranh của câu rộng bằng file ảnh gốc, chữ còn vài chục px"
+status: FIXED
+kind: technical
+found_by: review
+severity: major
+area: [ebooks]
+class: ui-regression
+pattern: evidence-misleading
+symptom: |
+  SC 48 (cả hai bài): ô `.kgiu-item-media-col` rộng 512 px trong khi tranh hiện 108 px, chữ A/B xuống dòng từng chữ. SC 44, 58 cùng cách vẽ.
+detection: |
+  Lead đo bề rộng ô và tranh trên trang có ảnh thật.
+direct_cause: |
+  Ô có bề rộng tự động, còn tranh trong ô rộng theo phần trăm của chính ô; trình duyệt lấy cỡ gốc của file ảnh (512 px) làm bề rộng ô.
+why_chain:
+- "Vì sao ô rộng 512 px: phần trăm bên trong một hộp tự co được tính sau, nên hộp lấy cỡ gốc của ảnh."
+- "Vì sao không đặt bề rộng ô: lúc dựng chỉ có khung thay ảnh, không có cỡ gốc."
+- "Vì sao không phát hiện: test và ảnh duyệt chạy với khung thay ảnh, không với file ảnh thật."
+escape: |
+  Các lượt duyệt UI-9, UI-10 dùng khung thay ảnh nên ô co đúng.
+root_cause: |
+  Bố cục phụ thuộc cỡ file ảnh nhưng được kiểm bằng khung thay ảnh.
+fix: |
+  Từ 640 px ô có bề rộng của tranh (16% tối thiểu 108 px; tranh lớn 28% tối thiểu 176 px), tranh rộng 100% ô.
+regression:
+  risk: low
+  affected: "Câu của bài điền có cả tranh và gợi ý dưới tranh."
+  verified: "Bộ đo có tranh thật, 75 chương: ô và tranh lệch dưới 2 px; đã xem SC 48."
+  ref: packages/ebook-templates/tests/kgiu-ui12-reading-flow.test.tsx
+similar:
+  query: "rg -n 'sm:shrink-0|shrink-0' packages/ebook-templates/src/series/korean-grammar-in-use -g '*.tsx'"
+  results:
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/styles/reading-flow.css
+    action: fixed
+    note: "Bề rộng ô."
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/speaking-drill.tsx
+    action: not_applicable
+    note: "Ảnh mẫu là phần tử flex trực tiếp, phần trăm tính theo hàng."
+prevention:
+- type: tooling
+  what: "`measureReadingFlow` so bề rộng ô với tranh thật (`--art-root`)."
+  ref: tools/ebook-pipeline/reading-flow-checks.mjs
+- type: test
+  what: "Bộ test UI-12; phép đo cần trình duyệt nên nằm ở bộ đo."
+  ref: packages/ebook-templates/tests/kgiu-ui12-reading-flow.test.tsx
+files:
+- packages/ebook-templates/src/series/korean-grammar-in-use/styles/reading-flow.css
+- tools/ebook-pipeline/reading-flow-checks.mjs
+tags: [ebooks, kgiu, layout]
