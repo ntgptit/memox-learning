@@ -14,6 +14,7 @@ import type { AssignmentMode } from '../data/assignment-rpc'
 import type { DueOf } from '../domain/my-classes-page'
 
 import { AssignmentDateTile, AssignmentDueChip } from './assignment-due'
+import { MyClassesDraft } from './my-classes-draft'
 import { MyClassesHero } from './my-classes-hero'
 
 export interface MyAssignmentRow {
@@ -241,6 +242,15 @@ export function MyClassesView({ status, rows, tickets, onRetry, onJoin, dialog }
   const firstTodo = rows.findIndex((row) => row.kind === 'todo')
   const todoCount = rows.filter((row) => row.kind === 'todo').length
   const joinFilled = status === 'ready' && firstTodo === -1
+  const variant = globalThis.localStorage?.getItem('classes-draft')
+  if (loaded && (variant === 'a' || variant === 'b' || variant === 'c')) {
+    return (
+      <>
+        <MyClassesDraft variant={variant} rows={rows} tickets={tickets} onJoin={onJoin} />
+        {dialog}
+      </>
+    )
+  }
   return (
     <>
       <StagePageShell
