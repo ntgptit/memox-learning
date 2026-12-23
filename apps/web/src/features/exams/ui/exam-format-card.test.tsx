@@ -71,10 +71,27 @@ describe('ExamFormatCard (ACT-C-EXAM-HUB-FORMAT, TPK-CLI-02)', () => {
     expect([...link.querySelector('[data-object]')!.classList].filter((name) => /self-/.test(name))).toEqual([])
   })
 
-  it('draws the small sheet in a card too narrow for the large one, so the name of the exam type keeps to one line', async () => {
-    const { link } = await card(topikTwo)
-    expect(link.querySelector('[data-object]')).toHaveClass('h-26', 'md:@xs:h-40', 'large-type:md:h-40')
-    expect(link.querySelector('[data-object]')).not.toHaveClass('md:h-40')
+  it.each([
+    ['the answer sheet', topikOne],
+    ['the writing sheet', topikTwo],
+  ])('draws %s as a low line picture with no shadow, no solid head and no colour but the one of its card (owner 2026-12-23)', async (_name, format) => {
+    const { link } = await card(format)
+    const sheet = link.querySelector('[data-object]')!
+    expect(link).toHaveClass('min-h-26')
+    expect(sheet).toHaveClass('h-18', 'md:h-30')
+    expect(sheet.outerHTML).not.toMatch(/shadow|var\(--|fill-primary|fill-foreground/)
+    const inks = new Set([...sheet.querySelectorAll('[class]')].flatMap((node) => [...node.classList]).filter((name) => /^(?:fill|stroke)-/.test(name)).map((name) => name.replace(/^(?:fill|stroke)-/, '').replace(/\/\d+$/, '')))
+    expect([...inks].sort()).toEqual([format === topikTwo ? 'accent-foreground' : 'pillar-exam-foreground', 'card'].sort())
+  })
+
+  it.each([
+    ['the answer sheet', topikOne],
+    ['the writing sheet', topikTwo],
+  ])('fades the edge and the folded corner of %s as one group, so no darker dot shows where their lines meet', async (_name, format) => {
+    const { link } = await card(format)
+    const outline = link.querySelector('[data-object] .opacity-50')
+    expect(outline?.querySelectorAll('path')).toHaveLength(2)
+    expect(outline?.outerHTML).not.toMatch(/stroke-[a-z-]+\/\d/)
   })
 
   it.each([

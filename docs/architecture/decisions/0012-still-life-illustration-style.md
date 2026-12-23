@@ -18,7 +18,7 @@ Chủ dự án nhận xét bộ 30 hình đất sét "nhìn đang rất trẻ co
 1. 30 hình của `CoverIllustration` và hình "hoàn thành" (`Illustration kind="done"`) vẽ lại theo kiểu tĩnh vật: tỷ lệ vật thật, cạnh sắc, khối tạo bằng một mặt sáng và một mặt tối (sáng từ trái), chi tiết thật; không gradient, không vệt bóng trắng.
 2. Khoá `1`…`30`, tên hình và khung 140×120 không đổi, nên hình người dùng đã chọn vẫn đúng đồ vật. Không đụng DB, PowerSync hay RPC.
 3. Màu ở token `--still-*` trong `apps/web/src/index.css`. Chế độ tối có giá trị riêng (mực, gạch, xanh sáng hơn) cho hình đặt thẳng trên nền tối; trong `.scheme-paper` và `.scheme-sepia` luôn dùng giá trị sáng, vì hình nằm trên giấy.
-4. Bốn biểu tượng buổi trong ngày cạnh lời chào trang Học (`DaypartIcon`) vẽ cùng kiểu, cùng token (chủ dự án, 2026-12-23: "cho đồng bộ"). Token `--clay-*` chỉ còn hai màu vàng, dùng cho cúp nhỏ `MiniTrophy` (`mini-objects.tsx`) và bút chì trên thẻ TOPIK II của trang Luyện thi (`exam-format-sheets.tsx`); các token không còn nơi dùng đã xoá.
+4. Bốn biểu tượng buổi trong ngày cạnh lời chào trang Học (`DaypartIcon`) vẽ cùng kiểu, cùng token (chủ dự án, 2026-12-23: "cho đồng bộ"). Token `--clay-*` chỉ còn hai màu vàng của cúp nhỏ `MiniTrophy` (`mini-objects.tsx`); các token không còn nơi dùng đã xoá.
 
 ## Hệ quả
 

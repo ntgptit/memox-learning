@@ -32,13 +32,13 @@ export function ExamFormatCard({ format, part }: { format: ExamFormat; part: str
   const { title, levels } = headingOf(t, format)
   const skills = format.skills.length === 0 ? null : format.skills.map((skill) => t(SKILL_LABEL[skill])).join(', ')
   return (
-    <li className="@container min-w-0">
+    <li className="min-w-0">
       <AppLink
         to="/exams/formats/$formatId"
         params={{ formatId: format.id }}
         data-part={part}
         className={cn(
-          'flex h-full min-h-34 items-center justify-between gap-4 rounded-4xl p-4 text-foreground transition duration-200 ease-out hover:shadow-card-hover motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none md:min-h-51 md:p-6 lg:px-8 lg:py-7',
+          'flex h-full min-h-26 items-center justify-between gap-4 rounded-4xl p-4 text-foreground transition duration-200 ease-out hover:shadow-card-hover motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none md:min-h-51 md:p-6 lg:px-8 lg:py-7',
           writing ? 'bg-accent' : 'bg-pillar-exam',
         )}
       >
@@ -57,7 +57,7 @@ export function ExamFormatCard({ format, part }: { format: ExamFormat; part: str
             <ChevronRightIcon aria-hidden="true" className="size-4.5" />
           </span>
         </span>
-        <Sheet part={`${part}/scl`} className="h-26 md:@xs:h-40 large-type:md:h-40" />
+        <Sheet part={`${part}/scl`} className="h-18 md:h-30" />
       </AppLink>
     </li>
   )
@@ -66,7 +66,7 @@ export function ExamFormatCard({ format, part }: { format: ExamFormat; part: str
 export function ExamFormatCardSkeleton() {
   return (
     <li className="min-w-0">
-      <Skeleton className="h-34 md:h-51" />
+      <Skeleton className="h-26 md:h-51" />
     </li>
   )
 }

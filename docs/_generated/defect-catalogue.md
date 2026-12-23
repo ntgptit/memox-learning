@@ -1581,7 +1581,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **Nguyên nhân gốc:**
   Không có kiểm tra tự động nào giữ hợp đồng "token được đọc thì phải được khai báo", nên xoá hoặc đổi tên token chỉ lộ ra khi có người nhìn đúng chỗ.
 - **Cách sửa:**
-  Đầu bút dùng --still-paper, cục tẩy dùng --still-ink-soft (bộ màu của ADR 0012). Thêm contract test quét mọi var(--tên) không có giá trị dự phòng trong tsx, ts, css. ADR 0012 ghi thêm nơi còn dùng hai màu vàng --clay-pop.
+  Đầu bút dùng --still-paper, cục tẩy dùng --still-ink-soft (bộ màu của ADR 0012). Thêm contract test quét mọi var(--tên) không có giá trị dự phòng trong tsx, ts, css.
+  Cùng ngày chủ dự án đổi hình trên thẻ sang nét mảnh nên bút chì đã bỏ; contract test giữ lại.
 - **Phát hiện thế nào:**
   Nhìn ảnh chụp bản build cuối trước khi mở PR. Trước đó gate xanh, verify:site của /exams sạch và lượt cả site không báo gì.
 - **Vì sao lọt qua các kiểm tra:**

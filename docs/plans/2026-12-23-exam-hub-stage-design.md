@@ -91,10 +91,10 @@ Mỗi loại đề là một thẻ màu nhạt có một tờ giấy, và cả t
 | Hình | Nền | Dùng cho |
 |---|---|---|
 | Phiếu trả lời tô ô tròn | `pillar-exam` (xanh nhạt) | Mặc định, kể cả loại đề thêm sau này |
-| Giấy viết kẻ ô và bút chì | `accent` (tím nhạt) | Loại đề có mã `topik-ii` |
+| Giấy viết kẻ ô | `accent` (tím nhạt) | Loại đề có mã `topik-ii` |
 
 - Giấy nằm trọn trong thẻ, không nhô ra và không bị cắt. Mọi thẻ xếp chữ bên trái, giấy bên phải, khoảng hở trên và dưới bằng nhau; mép phải cách thẻ bằng lề của chữ (32 px trên máy tính, 16 px trên điện thoại).
-- Mỗi thẻ chỉ có một tờ: 116 × 148 px trên máy tính, 76 × 96 px trên điện thoại.
+- Mỗi thẻ chỉ có một tờ, cao 120 px trên máy tính và 72 px trên điện thoại. Tờ giấy vẽ nét mảnh bằng một màu mực của thẻ, có góc gập, không dải đậm và không bóng.
 - Trên thẻ có tên, cấp và các phần thi, đúng luật TPK-CLI-02. Từ 768 px có thêm số đề đang mở và chữ “Xem đề”.
 - Phần thi viết thành chữ (Nghe, Đọc), không dùng chip như hiện nay.
 - Chỉ có một loại đề: thẻ rộng hết hàng. Có ba loại: từ 768 px thẻ thứ ba chiếm cả hàng dưới.
@@ -205,13 +205,14 @@ Ghi lại sau khi dựng trên code thật. Trừ hai thẻ loại đề trên �
 
 | Chỗ | Bản duyệt | Đã dựng | Lý do |
 |---|---|---|---|
-| Hai thẻ loại đề, điện thoại | 2 cột, chữ ở trên, giấy ở góc dưới bên phải | Xếp chồng, chữ bên trái, giấy bên phải | Chủ dự án đề nghị cùng ngày, sau khi xem bản build: hai cột bị chật. Phần này cao thêm 64 px |
+| Hai thẻ loại đề, điện thoại | 2 cột, chữ ở trên, giấy ở góc dưới bên phải | Xếp chồng, chữ bên trái, giấy bên phải | Chủ dự án đề nghị cùng ngày, sau khi xem bản build: hai cột bị chật. Thẻ cao 104 px, cả phần vẫn cao 220 px như bản hai cột |
+| Giấy trên hai thẻ | Giấy trắng có dải đậm, 48 ô tròn, bút chì vàng; cao 148 và 96 px | Nét mảnh một màu, 4 hàng ô tròn hoặc lưới 3 × 3; cao 120 và 72 px | Chủ dự án cùng ngày: hình cao và trông nặng. Đã thử thêm ô chữ 가, 글 và giấy mảng màu; nét mảnh vẫn là tờ đề và cùng nét với biểu tượng của lối tắt |
 | Tên loại đề | “TOPIK I” | Phần trong ngoặc của tên chuyển xuống dòng cấp: “Cấp 1–2 (PBT)” | Tên thật trong dữ liệu là “TOPIK I (PBT)”, để nguyên thì gãy dòng trên điện thoại |
 | Khối tối và thanh trên, điện thoại | Cách 4 px | Cách 16 px | Thanh trên của app có đường kẻ, 4 px nhìn dính |
 | Tờ đề trong khối tối | Giấy trắng | Giấy tím rất nhạt như trang Học, nét kẻ đậm hơn | Hai màn cùng một loại giấy |
 | Hàng trong hai danh sách | Không có chip, bản đang dùng thì có | Bỏ chip Nghe, Đọc; hàng xếp ngang khi rộng từ 448 px | Theo bản vẽ; bộ lọc phía trên vẫn lọc theo phần thi |
 | “Đổi mục tiêu” | Nút viền trên máy tính, liên kết trên điện thoại | Liên kết ở mọi bề rộng | Một phần tử cho cả hai khung |
-| Cỡ chữ Lớn | Chưa vẽ | Ở 768 px thẻ loại đề dùng tờ giấy nhỏ; “N bài dở khác” xuống dưới nút khi hẹp | Tên và liên kết không gãy dòng |
+| Cỡ chữ Lớn | Chưa vẽ | “N bài dở khác” xuống dưới nút khi hẹp | Liên kết không gãy dòng |
 | Cỡ chữ Rất lớn | Ẩn tờ đề, thẻ một cột | Thêm: lối tắt 2 cột trên điện thoại và 3 cột trên máy tính bảng, hai danh sách xếp dọc trên máy tính bảng | Như trên |
 | Khối tối cách thanh tab 48 px | Mọi tình huống | Cỡ chữ thường; cỡ Lớn ở 360 × 640 còn 27 px | Luật của repo chỉ áp cho cỡ chữ thường |
 

@@ -1,5 +1,5 @@
 from kit import *
-from exam_sheets import ANSWER, EXAM, WRITING, answer_sheet, art, exam_sheet, writing_sheet
+from exam_sheets import EXAM, answer_sheet, art, exam_sheet, writing_sheet
 
 EX_CSS = '''<style>
 .ehead{display:grid;grid-template-columns:340px minmax(0,1fr);gap:56px;align-items:center;padding:28px 0 12px}
@@ -39,12 +39,13 @@ OPEN = [('TOPIK I kỳ 102', 'Thi thử cả đề, câu 23 trên 70', 'Còn 38 
 HUB_MX = ("url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5.6 22.4V9.6l5.27 6.93 5.27-6.93 10.26 12.8M26.4 9.6l-10.26 12.8' "
           "fill='none' stroke='%23fff' stroke-opacity='.05' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")")
 HUB_CSS = """<style>
-.xh{--sheet:#FFFFFF;--a-bd:#E3E8F2;--a-ink:#1D4E89;--a-ol:#9FB4D3;--w-bd:#DCD6EE;--w-gr:#C9BDF5;--w-ink:#191536;--tip:#1C1640;--era:#5B569C;--l1:rgba(25,21,54,.06);--l2:rgba(45,28,140,.12);
+.xh{--sheet:#FFFFFF;--a-ink:#1D4E89;--l1:rgba(25,21,54,.06);--l2:rgba(45,28,140,.12);
  --ac:#ECE7FD;--acf:#5B3FE4;--chip:#E9E7F2;--chipf:#5E5A7A;--pillar-exam:#DEEBFC;--pillar-vocab:#ECE7FD;--pillar-story:#FBE6DB;--pillar-class:#D9F0E6;--pillar-progress:#D6EFF1;padding-top:28px}
-.app.dark .xh{--sheet:#1C1936;--a-bd:rgba(168,203,245,.26);--a-ink:#A8CBF5;--a-ol:rgba(168,203,245,.5);--w-bd:rgba(201,191,255,.26);--w-gr:rgba(201,191,255,.3);--w-ink:#F2F0FF;--tip:#8A84B0;--era:#918BD0;
+.app.dark .xh{--sheet:#1C1936;--a-ink:#A8CBF5;
  --l1:rgba(0,0,0,.3);--l2:rgba(0,0,0,.48);--ac:#26214A;--acf:#9E8EFF;--chip:#2A2547;--chipf:#B5B0D6;--pillar-exam:#222C53;--pillar-vocab:#302A5A;--pillar-story:#402A3A;--pillar-class:#1F3242;--pillar-progress:#1C304B}
 .xh .h1{line-height:1.28;font-weight:600}.xh .h2,.xh .tt{font-weight:500}.xh .more{font-weight:500;font-size:14px;min-height:44px}
 .xart{display:block;overflow:visible;flex:none;width:var(--W);height:var(--H)}.xart foreignObject{overflow:visible}.xbox{position:absolute;inset:0;color:#191536}.xm{display:none}
+.xls{flex:none;height:120px;width:auto}
 .xtop{display:grid;grid-template-columns:minmax(0,1fr) 352px;gap:44px 40px;margin-top:20px}
 .xst{position:relative;height:400px;border-radius:24px;overflow:hidden;isolation:isolate;padding:32px 40px;display:flex;align-items:center;justify-content:space-between;color:#F2F0FF;background-color:#161144;
  background-image:radial-gradient(38% 64% at 72% 56%,rgba(59,130,214,.28),transparent),radial-gradient(42% 70% at 0% 100%,rgba(107,82,240,.24),transparent),radial-gradient(40% 60% at 100% 0%,rgba(107,82,240,.24),transparent)}
@@ -86,7 +87,7 @@ HUB_CSS = """<style>
  .xgo{flex-flow:column;align-items:stretch;gap:4px;margin-top:16px;width:100%}.xoth{justify-content:space-between;min-height:44px;font-size:14px}
  .xq{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 8px}.xq a{flex-direction:column;gap:8px;min-height:0;text-align:center}.xq .ti{width:52px;height:52px;border-radius:14px}
  .xq b{font-size:14px;line-height:1.3}.xq em{display:none}.xq u{position:absolute;top:-6px;right:-8px;display:grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border:2px solid var(--page);border-radius:99px;background:var(--ac);color:var(--acf);font-size:14px;font-weight:500;text-decoration:none}
- .xf-g{grid-template-columns:1fr;gap:12px}.xc{min-height:136px;padding:16px}.xcw{align-self:center}
+ .xf-g{grid-template-columns:1fr;gap:12px}.xc{min-height:104px;padding:16px}.xcw{align-self:center}.xls{height:72px}
  .xcw b{font-size:22px;line-height:28px;letter-spacing:-.01em}.xcw em{font-size:14px;line-height:1.45}.xcw em:first-of-type{margin-top:0}.xcw .xn,.xcw i,.xdot{display:none}.xbr{display:inline}
  .xgoal{align-items:flex-start;margin-top:28px}.xgoal .tt{font-size:15px}.xgoal>div{display:block}.xgoal .btn{margin-top:12px}
  .xg{grid-template-columns:minmax(0,1fr);gap:28px;margin-top:28px}.xg .xhd{min-height:24px}.xg .xhd .more{margin:-10px 0}.xg .xtg{margin-top:12px}.xg .rows{margin-top:12px}
@@ -139,8 +140,7 @@ def hub_shortcut(part, icon, tone, title, sub, due):
 
 @screen('S23', 'Luyện thi', '/exams', 'Luyện thi', 'SCR-C-EXAM-HUB', 'Khu: trang gốc', 'Khối tối giữ một việc: bài dở bắt đầu gần nhất, không có thì đề mới nhất chưa làm. Hình nằm trọn trong khung. Chủ dự án duyệt 2026-12-23.')
 def s23():
-    answer = art('fmts/fmt/scl', answer_sheet(**ANSWER['desk']), answer_sheet(**ANSWER['phone']))
-    writing = art('fmts/fmt-2/scl', writing_sheet(**WRITING['desk']), writing_sheet(**WRITING['phone']))
+    answer, writing = answer_sheet('fmts/fmt/scl', 'var(--a-ink)'), writing_sheet('fmts/fmt-2/scl', 'var(--acf)')
     paper_stage = art('band/scl', exam_sheet(badge='Cả đề', **EXAM['desk']), exam_sheet(**EXAM['phone']))
     stage = f"""<div class="xlift"><section class="xst" data-part="band"><div class="xw"><span class="xlb" data-part="band/lb">Đang làm dở</span><h2 class="xt" data-part="band/h2">TOPIK I kỳ 102</h2>
   <p class="xmeta" data-part="band/meta">Làm bài thi cả đề. <span style="white-space:nowrap" data-part="band/meta/time">Còn 38 phút</span></p><p class="xsc num" data-part="band/score"><b data-part="band/score/b">23</b><span data-part="band/score/u">trên 70 câu</span></p>

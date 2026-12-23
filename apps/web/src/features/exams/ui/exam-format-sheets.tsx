@@ -1,86 +1,73 @@
+import type { ReactNode } from 'react'
+
 import { cn } from '@/shared/lib/utils'
 
-const HEAD = 'M0 26V10A10 10 0 0 1 10 0h96a10 10 0 0 1 10 10v16z'
-const SHEET = 'shrink-0 w-auto drop-shadow-md'
+const PAPER = 'M7 0h32l15 15v46a7 7 0 0 1-7 7H7a7 7 0 0 1-7-7V7a7 7 0 0 1 7-7z'
+const FOLDED_CORNER = 'M39 0v10a5 5 0 0 0 5 5h10'
 
-const ANSWERS = [1, 3, 0, 2, 1, 0, 3, 2, 2, 1, 3, 0] as const
+const ANSWERS = [1, 3, 0, 2] as const
 const CHOICE_COUNT = 4
-const ANSWER_COLUMNS = 2
 
-export function AnswerSheet({ part, className }: { part?: string; className?: string }) {
+const SYLLABLES = ['한', '국', '어'] as const
+const CELL = 12.67
+const GRID_LINES = 'M8 21.5h38v37.5H8zM20.67 21.5v37.5M33.33 21.5v37.5M8 34h38M8 46.5h38'
+
+interface SheetProps {
+  part?: string
+  className?: string
+}
+
+interface LineSheetProps extends SheetProps {
+  slot: string
+  outline: string
+  heading: string
+  children: ReactNode
+}
+
+function LineSheet({ slot, part, className, outline, heading, children }: LineSheetProps) {
   return (
-    <svg data-slot="answer-sheet" data-part={part} data-object="" aria-hidden="true" viewBox="0 0 132 160" className={cn(SHEET, className)}>
-      <g transform="translate(66 80) rotate(6) translate(-58 -74)">
-        <rect width="116" height="148" rx="10" className="fill-card stroke-pillar-exam-foreground/20" />
-        <g className="scheme-paper">
-          <path d={HEAD} className="fill-pillar-exam-foreground" />
-          <text x="9" y="13" dominantBaseline="central" fontSize="12" fontWeight="600" lang="ko" className="fill-primary-foreground">
-            답안지
-          </text>
+    <svg data-slot={slot} data-part={part} data-object="" aria-hidden="true" viewBox="0 0 62 74" className={cn('w-auto shrink-0', className)}>
+      <g transform="translate(31 37) rotate(6) translate(-27 -34)" fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <path d={PAPER} className="fill-card/60" />
+        <g strokeWidth="1.4" className={cn('opacity-50', outline)}>
+          <path d={PAPER} />
+          <path d={FOLDED_CORNER} />
         </g>
-        {ANSWERS.map((answer, question) => (
-          <g key={question} transform={`translate(${question % ANSWER_COLUMNS === 0 ? 14 : 66} ${44 + 17 * Math.floor(question / ANSWER_COLUMNS)})`}>
-            {Array.from({ length: CHOICE_COUNT }, (_, choice) =>
-              choice === answer ? (
-                <circle key={choice} cx={choice * 12} r="4" className="fill-pillar-exam-foreground" />
-              ) : (
-                <circle key={choice} cx={choice * 12} r="3.4" fill="none" strokeWidth="1.2" className="stroke-pillar-exam-foreground/45" />
-              ),
-            )}
-          </g>
-        ))}
+        <path d="M8 12h16" strokeWidth="3.2" className={heading} />
+        {children}
       </g>
     </svg>
   )
 }
 
-const CELL = 18
-const COLUMNS = 5
-const ROWS = 6
-const SYLLABLES = [
-  { text: '한', column: 1, row: 0 },
-  { text: '국', column: 2, row: 0 },
-  { text: '의', column: 3, row: 0 },
-  { text: '사', column: 0, row: 1 },
-  { text: '계', column: 1, row: 1 },
-  { text: '절', column: 2, row: 1 },
-  { text: '은', column: 3, row: 1 },
-  { text: '저', column: 0, row: 2 },
-  { text: '마', column: 1, row: 2 },
-  { text: '다', column: 2, row: 2 },
-] as const
-const GRID_LINES = [
-  ...Array.from({ length: COLUMNS + 1 }, (_, column) => `M${column * CELL} 0v${ROWS * CELL}`),
-  ...Array.from({ length: ROWS + 1 }, (_, row) => `M0 ${row * CELL}h${COLUMNS * CELL}`),
-].join('')
-
-export function WritingSheet({ part, className }: { part?: string; className?: string }) {
+export function AnswerSheet(props: SheetProps) {
   return (
-    <svg data-slot="writing-sheet" data-part={part} data-object="" aria-hidden="true" viewBox="0 0 152 160" className={cn(SHEET, className)}>
-      <g transform="translate(65.5 80) rotate(6) translate(-58 -74)">
-        <rect width="116" height="148" rx="10" className="fill-card stroke-accent-foreground/20" />
-        <path d={HEAD} className="fill-primary" />
-        <text x="9" y="13" dominantBaseline="central" fontSize="12" fontWeight="600" lang="ko" className="fill-primary-foreground">
-          쓰기
-        </text>
-        <g transform="translate(13 33)">
-          <path d={GRID_LINES} fill="none" className="stroke-accent-foreground/30" />
-          {SYLLABLES.map(({ text, column, row }) => (
-            <text key={text} x={(column + 0.5) * CELL} y={(row + 0.5) * CELL} textAnchor="middle" dominantBaseline="central" fontSize="12" fontWeight="500" lang="ko" className="fill-foreground">
-              {text}
-            </text>
-          ))}
+    <LineSheet slot="answer-sheet" outline="stroke-pillar-exam-foreground" heading="stroke-pillar-exam-foreground/70" {...props}>
+      {ANSWERS.map((answer, question) => (
+        <g key={question} transform={`translate(0 ${25 + 10 * question})`}>
+          <path d="M8 0h5" strokeWidth="2" className="stroke-pillar-exam-foreground/45" />
+          {Array.from({ length: CHOICE_COUNT }, (_, choice) =>
+            choice === answer ? (
+              <circle key={choice} cx={20.5 + 8.4 * choice} r="3.1" className="fill-pillar-exam-foreground" />
+            ) : (
+              <circle key={choice} cx={20.5 + 8.4 * choice} r="2.6" strokeWidth="1.1" className="stroke-pillar-exam-foreground/50" />
+            ),
+          )}
         </g>
-      </g>
-      <g transform="translate(90.7 88.9) rotate(136) scale(0.4842) translate(-17 -178)">
-        <path d="M7 22h20v122H7z" fill="var(--clay-pop)" />
-        <path d="M20 22h7v122h-7z" className="fill-object opacity-40" />
-        <path d="M7 22h7v122H7z" fill="var(--clay-pop-deep)" />
-        <path d="M7 144h20l-10 34z" fill="var(--still-paper)" />
-        <path d="M13.4 166h7.2L17 178z" className="fill-foreground" />
-        <path d="M7 12a5 5 0 0 1 5-5h10a5 5 0 0 1 5 5v6H7z" fill="var(--still-ink-soft)" />
-        <path d="M7 16h20v8H7z" className="fill-object-sheet-mark" />
-      </g>
-    </svg>
+      ))}
+    </LineSheet>
+  )
+}
+
+export function WritingSheet(props: SheetProps) {
+  return (
+    <LineSheet slot="writing-sheet" outline="stroke-accent-foreground" heading="stroke-accent-foreground/70" {...props}>
+      <path d={GRID_LINES} strokeWidth="1.1" className="stroke-accent-foreground/35" />
+      {SYLLABLES.map((syllable, column) => (
+        <text key={syllable} x={8 + CELL * (column + 0.5)} y="28.1" textAnchor="middle" dominantBaseline="central" fontSize="9.5" fontWeight="600" lang="ko" className="fill-accent-foreground">
+          {syllable}
+        </text>
+      ))}
+    </LineSheet>
   )
 }
