@@ -20,9 +20,10 @@ import {
   filterShelfBooks,
   groupBooksBySeries,
   isBookDownloaded,
-  pickContinueEbook,
+  pickStageEbook,
   type EbookSeriesGroup,
   type EbookShelfFilter,
+  type EbookShelfStage,
 } from '../domain/ebook-shelf-model'
 
 export type { EbookShelfFilter }
@@ -36,12 +37,9 @@ export interface UseEbookShelfResult {
   clearFilters: () => void
   allBooks: EbookSummary[]
   filteredBooks: EbookSummary[]
-  downloadedBooks: EbookSummary[]
-  downloadedCount: number
-  libraryBooks: EbookSummary[]
   libraryCount: number
   levels: string[]
-  continueBook: EbookSummary | null
+  stage: EbookShelfStage | null
   seriesGroups: EbookSeriesGroup[]
   coverUrls: Readonly<Record<string, string>>
   retry: () => void
@@ -133,13 +131,12 @@ export function useEbookShelf(): UseEbookShelfResult {
 
   const levels = useMemo(() => extractDistinctLevels(allBooks), [allBooks])
   const activeLevelFilter = levelFilter !== null && levels.includes(levelFilter) ? levelFilter : null
-  const downloadedBooks = useMemo(() => allBooks.filter(isBookDownloaded), [allBooks])
-  const downloadedCount = downloadedBooks.length
+  const libraryCount = useMemo(() => allBooks.filter(isBookDownloaded).length, [allBooks])
   const filteredBooks = useMemo(
     () => filterShelfBooks(allBooks, filter, activeLevelFilter),
     [allBooks, filter, activeLevelFilter],
   )
-  const continueBook = useMemo(() => pickContinueEbook(allBooks), [allBooks])
+  const stage = useMemo(() => pickStageEbook(allBooks), [allBooks])
   const seriesGroups = useMemo(() => groupBooksBySeries(filteredBooks, seriesList), [filteredBooks, seriesList])
 
   const coverUrls = usePublishedMediaUrls(allBooks.map((book) => book.coverMediaId))
@@ -160,12 +157,9 @@ export function useEbookShelf(): UseEbookShelfResult {
     clearFilters,
     allBooks,
     filteredBooks,
-    downloadedBooks,
-    downloadedCount,
-    libraryBooks: downloadedBooks,
-    libraryCount: downloadedCount,
+    libraryCount,
     levels,
-    continueBook,
+    stage,
     seriesGroups,
     coverUrls,
     retry,

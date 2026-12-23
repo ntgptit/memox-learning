@@ -1,25 +1,27 @@
-import { ChevronRightIcon } from 'lucide-react'
+import { CheckIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
-import { Separator } from '@/components/ui/separator'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Toggle } from '@/components/ui/toggle'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { useFormFactor } from '@/shared/hooks/use-form-factor'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
-import { CoverIllustration, ReadHubSwitcher, SectionSurface, StagePageShell } from '@/shared/ui'
+import { CoverIllustration, ReadHubSwitcher, ROW_LIST } from '@/shared/ui'
 
 import type { EbookSummary } from '../domain/ebook-models'
-import type { EbookSeriesGroup, EbookShelfFilter } from '../domain/ebook-shelf-model'
+import type { EbookSeriesGroup, EbookShelfFilter, EbookShelfStage } from '../domain/ebook-shelf-model'
 
+import { EbookHubStage, EbookHubStageSkeleton } from './ebook-hub-stage'
+import { EbookRow, EbookRowList } from './ebook-row'
 import { EbookShelfCard, EbookShelfGrid } from './ebook-shelf-card'
-import { EbookShelfDraft } from './ebook-shelf-draft'
-import { EbookCatalogueStage, EbookContinueHero, EbookShelfSkeleton } from './ebook-shelf-hero'
 
 const ALL_LEVELS = '__all__'
-const OFFLINE_ROW = 5
 const BOOK_ILLUSTRATION_KEY = 13
+const SECTION = 'flex min-w-0 flex-col gap-4 md:gap-6'
 
 export interface EbookShelfViewProps {
   status: 'loading' | 'ready' | 'error'
@@ -28,8 +30,7 @@ export interface EbookShelfViewProps {
   allBooksCount: number
   libraryCount: number
   levels: readonly string[]
-  continueBook: EbookSummary | null
-  libraryBooks: readonly EbookSummary[]
+  stage: EbookShelfStage | null
   seriesGroups: readonly EbookSeriesGroup[]
   coverUrls: Readonly<Record<string, string>>
   onFilterChange: (next: EbookShelfFilter) => void
@@ -38,285 +39,225 @@ export interface EbookShelfViewProps {
   onRetry: () => void
 }
 
-function SectionHead({
-  id,
-  part,
-  title,
-  hint,
-  action,
-}: {
-  id: string
-  part: string
-  title: string
-  hint?: string
-  action?: ReactNode
-}) {
+type CoverUrls = EbookShelfViewProps['coverUrls']
+
+const coverOf = (book: EbookSummary, coverUrls: CoverUrls) => (book.coverMediaId === null ? undefined : coverUrls[book.coverMediaId])
+const partOf = (list: string, index: number) => `${list}/bkw${index === 0 ? '' : `-${index + 1}`}`
+
+function HubBar() {
+  const t = useT()
   return (
-    <div data-part={part} className="flex items-end justify-between gap-4">
-      <div className="flex min-w-0 flex-col gap-1">
-        <h2 id={id} data-part={`${part}/h2`} className="type-heading text-foreground">
-          {title}
-        </h2>
-        {hint === undefined ? null : (
-          <p data-part={`${part}/meta`} className="text-muted-foreground type-meta">
-            {hint}
-          </p>
-        )}
-      </div>
-      {action}
+    <div data-part="ph" className="flex items-center gap-2">
+      <ReadHubSwitcher active="ebooks" booksLabel={t('nav.ebooks')} storiesLabel={t('nav.stories')} navLabel={t('nav.readHub.switcher')} className="w-56 p-0 large-type:w-64" />
     </div>
   )
 }
 
-function OfflineShelfSection({
-  books,
-  coverUrls,
-  onShowAllOffline,
-}: {
-  books: readonly EbookSummary[]
-  coverUrls: Readonly<Record<string, string>>
-  onShowAllOffline: () => void
-}) {
+function BookList({ books, coverUrls, covers, label, part }: { books: readonly EbookSummary[]; coverUrls: CoverUrls; covers: boolean; label: string; part: string }) {
+  if (!covers) {
+    return (
+      <EbookRowList part={part} label={label}>
+        {books.map((book, index) => (
+          <EbookRow key={book.id} part={partOf(part, index)} book={book} coverUrl={coverOf(book, coverUrls)} />
+        ))}
+      </EbookRowList>
+    )
+  }
+  return (
+    <EbookShelfGrid part={part} label={label}>
+      {books.map((book, index) => (
+        <EbookShelfCard key={book.id} part={partOf(part, index)} book={book} coverUrl={coverOf(book, coverUrls)} />
+      ))}
+    </EbookShelfGrid>
+  )
+}
+
+function BookListSkeleton({ covers }: { covers: boolean }) {
+  if (covers) {
+    return (
+      <EbookShelfGrid aria-hidden="true">
+        {[0, 1, 2, 3, 4].map((index) => (
+          <li key={index} className="flex flex-col gap-3">
+            <Skeleton className="aspect-5/7" />
+            <Skeleton className="h-4 w-3/4" />
+            <Skeleton className="h-3 w-1/2" />
+          </li>
+        ))}
+      </EbookShelfGrid>
+    )
+  }
+  return (
+    <ul aria-hidden="true" className={ROW_LIST}>
+      {[0, 1, 2, 3].map((index) => (
+        <li key={index} className="flex min-h-20 items-center gap-3.5 py-3">
+          <Skeleton className="h-15.5 w-11.5" />
+          <div className="flex flex-1 flex-col gap-2">
+            <Skeleton className="h-4 w-3/5" />
+            <Skeleton className="h-3 w-2/5" />
+          </div>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function DownloadedToggle({ filter, libraryCount, onFilterChange }: Pick<EbookShelfViewProps, 'filter' | 'libraryCount' | 'onFilterChange'>) {
   const t = useT()
   return (
-    <section aria-labelledby="ebooks-offline-heading" className="flex min-w-0 flex-col gap-4 md:gap-6">
-      <SectionHead
-        id="ebooks-offline-heading"
-        part="sh"
-        title={t('ebooks.shelf.downloadedSection')}
-        hint={t('ebooks.shelf.downloadedHint')}
-        action={
-          books.length > OFFLINE_ROW ? (
-            <Button type="button" variant="link" onClick={onShowAllOffline} className="shrink-0 px-0">
-              {t('ebooks.shelf.filterLibrary', { count: books.length })}
-              <ChevronRightIcon data-icon="inline-end" aria-hidden="true" />
-            </Button>
-          ) : undefined
-        }
-      />
-      <ul
-        data-part="books"
-        aria-label={t('ebooks.shelf.downloadedSection')}
-        className="-mx-4 flex scrollbar-none gap-4 overflow-x-auto px-4 pt-3 pb-2 md:mx-0 md:grid md:grid-cols-4 md:gap-6 md:overflow-visible md:px-0 md:pt-2 lg:grid-cols-5"
-      >
-        {books.map((book, index) => (
-          <EbookShelfCard
-            key={book.id}
-            part={`books/bkw${index === 0 ? '' : `-${index + 1}`}`}
-            book={book}
-            coverUrl={book.coverMediaId === null ? undefined : coverUrls[book.coverMediaId]}
-            className={cn('w-30 large-type:max-md:w-44 shrink-0 md:w-auto', index >= OFFLINE_ROW && 'md:hidden')}
-          />
-        ))}
-      </ul>
+    <Toggle data-part="cl/tgl" variant="outline" pressed={filter === 'library'} onPressedChange={(pressed) => onFilterChange(pressed ? 'library' : 'all')} className="shrink-0">
+      <CheckIcon data-icon="inline-start" aria-hidden="true" />
+      {t('ebooks.shelf.filterLibrary', { count: libraryCount })}
+    </Toggle>
+  )
+}
+
+function LevelChips({ levels, levelFilter, onLevelFilterChange }: Pick<EbookShelfViewProps, 'levels' | 'levelFilter' | 'onLevelFilterChange'>) {
+  const t = useT()
+  return (
+    <ToggleGroup
+      data-part="cl"
+      aria-label={t('ebooks.shelf.levelFilterLabel')}
+      value={[levelFilter ?? ALL_LEVELS]}
+      onValueChange={(value: string[]) => value[0] !== undefined && onLevelFilterChange(value[0] === ALL_LEVELS ? null : value[0])}
+      className="flex-nowrap md:flex-wrap"
+    >
+      <ToggleGroupItem data-part="cl/chip" value={ALL_LEVELS}>
+        {t('ebooks.shelf.allLevels')}
+      </ToggleGroupItem>
+      {levels.map((level, index) => (
+        <ToggleGroupItem key={level} data-part={`cl/chip-${index + 2}`} value={level}>
+          {level}
+        </ToggleGroupItem>
+      ))}
+    </ToggleGroup>
+  )
+}
+
+function NoMatch({ libraryEmpty, onClearFilters }: { libraryEmpty: boolean; onClearFilters: () => void }) {
+  const t = useT()
+  return (
+    <Empty className="py-6 md:py-10">
+      <EmptyHeader>
+        <EmptyMedia>
+          <CoverIllustration illustrationKey={BOOK_ILLUSTRATION_KEY} seed={libraryEmpty ? 'ST-C-EBOOKS-LIBRARY-EMPTY' : 'ST-C-EBOOKS-NO-MATCH'} className="size-28" />
+        </EmptyMedia>
+        <EmptyTitle>{t(libraryEmpty ? 'ebooks.shelf.libraryEmptyTitle' : 'ebooks.shelf.noMatchTitle')}</EmptyTitle>
+        <EmptyDescription>{t(libraryEmpty ? 'ebooks.shelf.libraryEmptyBody' : 'ebooks.shelf.noMatchBody')}</EmptyDescription>
+      </EmptyHeader>
+      <EmptyContent>
+        <Button variant="outline" onClick={onClearFilters}>
+          {t(libraryEmpty ? 'ebooks.shelf.showAll' : 'ebooks.shelf.clearFilters')}
+        </Button>
+      </EmptyContent>
+    </Empty>
+  )
+}
+
+function ShelfSection({ props, covers }: { props: EbookShelfViewProps; covers: boolean }) {
+  const t = useT()
+  const { seriesGroups, coverUrls, levels } = props
+  const toggle = <DownloadedToggle filter={props.filter} libraryCount={props.libraryCount} onFilterChange={props.onFilterChange} />
+  const chips = levels.length > 1 ? <LevelChips levels={levels} levelFilter={props.levelFilter} onLevelFilterChange={props.onLevelFilterChange} /> : null
+  return (
+    <section aria-labelledby="ebooks-shelf" className={SECTION}>
+      <div data-part="sh" className="flex items-center justify-between gap-4">
+        <h2 id="ebooks-shelf" data-part="sh/h2" className="type-heading text-foreground">
+          {t('ebooks.shelf.catalogueTitle')}
+        </h2>
+        {covers ? toggle : null}
+      </div>
+      {covers && chips === null ? null : (
+        <div className="-mx-4 flex scrollbar-none items-center gap-2 overflow-x-auto px-4 md:mx-0 md:overflow-visible md:px-0">
+          {covers ? null : toggle}
+          {chips}
+        </div>
+      )}
+      {seriesGroups.length === 0 ? (
+        <NoMatch libraryEmpty={props.filter === 'library' && props.libraryCount === 0} onClearFilters={props.onClearFilters} />
+      ) : (
+        <div className="flex min-w-0 flex-col gap-8 md:gap-10">
+          {seriesGroups.map((group, index) => (
+            <div key={group.seriesId} className="flex min-w-0 flex-col gap-2 md:gap-4">
+              {group.title === '' ? null : (
+                <div className="flex min-w-0 flex-col gap-1">
+                  <h3 data-free-name="" className="type-label text-muted-foreground md:type-item md:text-foreground">
+                    {group.title}
+                  </h3>
+                  {covers && group.description ? <p className="max-w-2xl type-meta text-muted-foreground">{group.description}</p> : null}
+                </div>
+              )}
+              <BookList books={group.books} coverUrls={coverUrls} covers={covers} label={group.title || t('ebooks.shelf.catalogueTitle')} part={index === 0 ? 'books' : `books-${index + 1}`} />
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   )
 }
 
-export function EbookShelfView({
-  status,
-  filter,
-  levelFilter,
-  allBooksCount,
-  libraryCount,
-  levels,
-  continueBook,
-  libraryBooks,
-  seriesGroups,
-  coverUrls,
-  onFilterChange,
-  onLevelFilterChange,
-  onClearFilters,
-  onRetry,
-}: EbookShelfViewProps) {
-  const t = useT()
-  const draft = typeof window === 'undefined' ? null : window.localStorage.getItem('draft.ebooks')
-  if (status === 'ready' && allBooksCount > 0 && (draft === 'a' || draft === 'b' || draft === 'c')) {
-    return <EbookShelfDraft variant={draft} {...{ status, filter, levelFilter, allBooksCount, libraryCount, levels, continueBook, libraryBooks, seriesGroups, coverUrls, onFilterChange, onLevelFilterChange, onClearFilters, onRetry }} />
-  }
-  const stageSwitcher = (
-    <ReadHubSwitcher active="ebooks" booksLabel={t('nav.ebooks')} storiesLabel={t('nav.stories')} navLabel={t('nav.readHub.switcher')} className="pt-2.5 pb-0" />
-  )
-
-  if (status === 'error') {
+function shelfContent(props: EbookShelfViewProps, covers: boolean, t: ReturnType<typeof useT>): ReactNode {
+  if (props.status === 'error') {
     return (
-      <StagePageShell
-        launchState="error"
-        band={<EbookCatalogueStage totalCount={0} libraryCount={0} header={stageSwitcher} showPills={false} />}
-        bodyClassName="pt-6 md:pt-8"
-      >
-        <SectionSurface className="rounded-4xl p-5 md:p-6">
-          <Alert variant="destructive">
-            <AlertTitle>{t('ebooks.shelf.loadError')}</AlertTitle>
-            <AlertDescription>{t('ebooks.shelf.loadErrorBody')}</AlertDescription>
-            <AlertAction>
-              <Button variant="outline" size="sm" onClick={onRetry}>
-                {t('ebooks.shelf.retry')}
-              </Button>
-            </AlertAction>
-          </Alert>
-        </SectionSurface>
-      </StagePageShell>
+      <>
+        {covers ? null : <HubBar />}
+        <Alert variant="destructive">
+          <AlertTitle>{t('ebooks.shelf.loadError')}</AlertTitle>
+          <AlertDescription>{t('ebooks.shelf.loadErrorBody')}</AlertDescription>
+          <AlertAction>
+            <Button variant="outline" size="sm" onClick={props.onRetry}>
+              {t('ebooks.shelf.retry')}
+            </Button>
+          </AlertAction>
+        </Alert>
+      </>
     )
   }
-
-  if (status === 'loading') return <EbookShelfSkeleton header={stageSwitcher} />
-
-  if (allBooksCount === 0) {
+  if (props.status === 'loading') {
     return (
-      <StagePageShell
-        launchState="ready"
-        band={<EbookCatalogueStage totalCount={0} libraryCount={0} header={stageSwitcher} showPills={false} />}
-        bodyClassName="pt-6 md:pt-10"
-      >
-        <SectionSurface className="rounded-4xl p-6 md:p-10">
-          <Empty className="p-0 md:p-0">
-            <EmptyHeader>
-              <EmptyMedia>
-                <CoverIllustration illustrationKey={BOOK_ILLUSTRATION_KEY} seed="ST-C-EBOOKS-EMPTY" className="size-28" />
-              </EmptyMedia>
-              <EmptyTitle>{t('ebooks.shelf.emptyTitle')}</EmptyTitle>
-              <EmptyDescription>{t('ebooks.shelf.emptyBody')}</EmptyDescription>
-            </EmptyHeader>
-          </Empty>
-        </SectionSurface>
-      </StagePageShell>
+      <>
+        <EbookHubStageSkeleton />
+        {covers ? null : <HubBar />}
+        <BookListSkeleton covers={covers} />
+      </>
     )
   }
-
-  const showOfflineShelf = libraryCount > 0 && filter === 'all' && levelFilter === null
-  const isLibraryEmpty = filter === 'library' && libraryCount === 0
-
+  if (props.allBooksCount === 0) {
+    return (
+      <>
+        {covers ? null : <HubBar />}
+        <Empty className="py-6 md:py-10">
+          <EmptyHeader>
+            <EmptyMedia>
+              <CoverIllustration illustrationKey={BOOK_ILLUSTRATION_KEY} seed="ST-C-EBOOKS-EMPTY" className="size-28" />
+            </EmptyMedia>
+            <EmptyTitle>{t('ebooks.shelf.emptyTitle')}</EmptyTitle>
+            <EmptyDescription>{t('ebooks.shelf.emptyBody')}</EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      </>
+    )
+  }
+  const { stage } = props
   return (
-    <StagePageShell
-      launchState="ready"
-      band={
-        continueBook !== null ? (
-          <EbookContinueHero
-            book={continueBook}
-            coverUrl={continueBook.coverMediaId === null ? undefined : coverUrls[continueBook.coverMediaId]}
-            header={stageSwitcher}
-          />
-        ) : (
-          <EbookCatalogueStage totalCount={allBooksCount} libraryCount={libraryCount} header={stageSwitcher} />
-        )
-      }
-      bodyClassName="gap-12 pt-8 md:gap-16 md:pt-12"
-    >
-      {showOfflineShelf ? (
-        <OfflineShelfSection
-          books={libraryBooks}
-          coverUrls={coverUrls}
-          onShowAllOffline={() => onFilterChange('library')}
-        />
-      ) : null}
+    <>
+      {stage === null ? null : <EbookHubStage stage={stage} coverUrl={coverOf(stage.book, props.coverUrls)} />}
+      {covers ? null : <HubBar />}
+      <ShelfSection props={props} covers={covers} />
+    </>
+  )
+}
 
-      <section aria-labelledby="ebooks-catalogue-heading" className="flex min-w-0 flex-col gap-6 md:gap-8">
-        <SectionHead id="ebooks-catalogue-heading" part="sh-2" title={t('ebooks.shelf.catalogueTitle')} />
-
-        <SectionSurface
-          radius="lg"
-          data-filter-bar=""
-          className="flex flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 md:px-5 md:py-3"
-        >
-          <ToggleGroup
-            data-part="cl"
-            aria-label={t('ebooks.shelf.filterLabel')}
-            value={[filter]}
-            onValueChange={(value: string[]) => {
-              const next = value[0]
-              if (next === 'all' || next === 'library') onFilterChange(next)
-            }}
-            className="min-w-0 max-w-full flex-wrap"
-          >
-            <ToggleGroupItem data-part="cl/chip" value="all">
-              {t('ebooks.shelf.filterAll', { count: allBooksCount })}
-            </ToggleGroupItem>
-            <ToggleGroupItem data-part="cl/chip-2" value="library">
-              {t('ebooks.shelf.filterLibrary', { count: libraryCount })}
-            </ToggleGroupItem>
-          </ToggleGroup>
-
-          {levels.length > 1 ? (
-            <>
-              <Separator orientation="vertical" className="hidden sm:block" />
-              <Separator orientation="horizontal" className="sm:hidden" />
-              <ToggleGroup
-                data-part="cl-2"
-                aria-label={t('ebooks.shelf.levelFilterLabel')}
-                value={[levelFilter ?? ALL_LEVELS]}
-                onValueChange={(value: string[]) => {
-                  const next = value[0]
-                  if (next !== undefined) onLevelFilterChange(next === ALL_LEVELS ? null : next)
-                }}
-                className="min-w-0 max-w-full flex-wrap"
-              >
-                <ToggleGroupItem value={ALL_LEVELS}>{t('ebooks.shelf.allLevels')}</ToggleGroupItem>
-                {levels.map((level) => (
-                  <ToggleGroupItem key={level} value={level}>
-                    {level}
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
-            </>
-          ) : null}
-        </SectionSurface>
-
-        {seriesGroups.length === 0 ? (
-          <SectionSurface className="rounded-4xl p-6 md:p-10">
-            <Empty className="p-0 md:p-0">
-              <EmptyHeader>
-                <EmptyMedia>
-                  <CoverIllustration
-                    illustrationKey={BOOK_ILLUSTRATION_KEY}
-                    seed={isLibraryEmpty ? 'ST-C-EBOOKS-LIBRARY-EMPTY' : 'ST-C-EBOOKS-NO-MATCH'}
-                    className="size-28"
-                  />
-                </EmptyMedia>
-                <EmptyTitle>{t(isLibraryEmpty ? 'ebooks.shelf.libraryEmptyTitle' : 'ebooks.shelf.noMatchTitle')}</EmptyTitle>
-                <EmptyDescription>
-                  {t(isLibraryEmpty ? 'ebooks.shelf.libraryEmptyBody' : 'ebooks.shelf.noMatchBody')}
-                </EmptyDescription>
-              </EmptyHeader>
-              <EmptyContent>
-                <Button variant="outline" onClick={onClearFilters}>
-                  {t(isLibraryEmpty ? 'ebooks.shelf.showAll' : 'ebooks.shelf.clearFilters')}
-                </Button>
-              </EmptyContent>
-            </Empty>
-          </SectionSurface>
-        ) : (
-          <div className="flex min-w-0 flex-col gap-10 md:gap-12">
-            {seriesGroups.map((group, groupIndex) => (
-              <div key={group.seriesId} className="flex min-w-0 flex-col gap-4 md:gap-5">
-                {group.title !== '' ? (
-                  <div className="flex min-w-0 flex-col gap-1">
-                    <h3 data-free-name="" className="type-heading text-foreground">
-                      {group.title}
-                    </h3>
-                    {group.description ? (
-                      <p className="max-w-2xl text-muted-foreground type-meta">{group.description}</p>
-                    ) : null}
-                  </div>
-                ) : null}
-                <EbookShelfGrid
-                  part={groupIndex === 0 ? 'books-2' : `books-${groupIndex + 2}`}
-                  label={group.title || t('ebooks.shelf.catalogueTitle')}
-                >
-                  {group.books.map((book, bookIndex) => (
-                    <EbookShelfCard
-                      key={book.id}
-                      part={`books-${groupIndex + 2}/bkw${bookIndex === 0 ? '' : `-${bookIndex + 1}`}`}
-                      book={book}
-                      coverUrl={book.coverMediaId === null ? undefined : coverUrls[book.coverMediaId]}
-                    />
-                  ))}
-                </EbookShelfGrid>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-    </StagePageShell>
+export function EbookShelfView(props: EbookShelfViewProps) {
+  const t = useT()
+  const covers = useFormFactor() === 'desktop'
+  return (
+    <div data-launch-state={props.status} className="flex flex-1 flex-col bg-background">
+      <div className="mx-auto flex w-full max-w-312 min-w-0 flex-col gap-6 px-4 pt-4 pb-14 md:gap-10 md:px-6 md:pt-7 md:pb-16">
+        <h1 data-part="ph/h1" className={cn('type-display text-foreground', !covers && 'sr-only')}>
+          {t('ebooks.title')}
+        </h1>
+        {shelfContent(props, covers, t)}
+      </div>
+    </div>
   )
 }

@@ -13,13 +13,13 @@ mỗi màn hình liệt kê route, vai trò, **state** (data / interaction / acc
 
 ## Tổng quan
 
-6 site · 35 đối tượng · 237 màn hình · 1351 state (access 37, connectivity 75, data 484, domain 206, interaction 549) · 926 hành động.
+6 site · 35 đối tượng · 237 màn hình · 1352 state (access 37, connectivity 75, data 484, domain 207, interaction 549) · 926 hành động.
 
 Loại màn hình: dialog 76, layout 3, popover 3, route 126, sheet 14, tab 4, toast 2, view 7, wizard 2.
 
 | Site | Đối tượng sử dụng | Vòng đời | Màn hình | State | Hành động |
 |---|---|---|---|---|---|
-| [SITE-CLIENT](#site-client) | Signed-in learners; teachers (any account that teaches a class or owns exams) see the extra "Teach" tab | EXISTING | 127 | 794 | 534 |
+| [SITE-CLIENT](#site-client) | Signed-in learners; teachers (any account that teaches a class or owns exams) see the extra "Teach" tab | EXISTING | 127 | 795 | 534 |
 | [SITE-ADMIN](#site-admin) | Accounts with app_metadata role admin / super_admin; editor sees content + exams only (admin-nav.ts) | EXISTING | 91 | 519 | 372 |
 | [SITE-PUBLIC](#site-public) | Anyone (signed out); the root redirect also routes signed-in users | EXISTING | 9 | 38 | 20 |
 | [SITE-NATIVE](#site-native) | Learners on the installed native app | EXISTING | 0 | 0 | 0 |
@@ -267,7 +267,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | ACT-C-EBOOK-READER-FONT-SIZE | Adjust ebook reader text size | secondary | filter | Opens text size popover with smaller, larger, and reset controls that scale ebook typography proportionally and persist locally |
 | ACT-C-EBOOK-READER-SEPIA | Toggle sepia surface | secondary | form | Reader surface switches between default and sepia and the choice is kept |
 
-##### SCR-C-EBOOKS — Ebook shelf (Dark Stage Hero, offline shelf, series-grouped catalogue, and level/offline filters) (route)
+##### SCR-C-EBOOKS — Ebook shelf (one dark block holding the book to read, one series-grouped shelf, downloaded and level filters) (route)
 
 - **Route:** /ebooks · **Cha:** SCR-C-SHELL · **Vai trò:** learner, teacher · **Layout:** mobile, desktop
 
@@ -275,11 +275,12 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 
 | State ID | Nhóm | State | Khi nào | Hiển thị / hành vi |
 |---|---|---|---|---|
-| ST-C-EBOOKS-LOADED | data | Loaded shelf with Dark Stage Hero, offline shelf, and series-grouped books | Opening /ebooks online via Supabase or offline with downloaded books in PowerSync SQLite | Outer --surface-tint layout with Dark Stage Hero (Continue Reading Hero with upright 5:7 cover, ObjectCompact on mobile, stage pills, progress bar, and primary size="lg" CTA when a book has reading progress; otherwise Catalogue Stage with total and downloaded pill counts), Downloaded Offline horizontal/grid shelf when libraryCount > 0 and filter is all, elevated ToggleGroup filter bar (All/Downloaded plus level chips when multiple levels exist), and series-grouped 5:7 book shelves with title, level pill, chapter count, progress bar, offline indicator, and link to /ebooks/$ebookId (falls back to local downloaded books offline; on read failure with no local books shows Alert ebooks.shelf.loadError and ebooks.shelf.loadErrorBody with retry) |
-| ST-C-EBOOKS-EMPTY | data | Empty shelf | Opening /ebooks when no published ebooks are synced locally | Shows elevated Empty state with book illustration, ebooks.shelf.emptyTitle and ebooks.shelf.emptyBody |
-| ST-C-EBOOKS-LIBRARY-FILTER | interaction | Library and level filters active | Switching the elevated ToggleGroup shelf filter between All books and Downloaded, or picking a level filter chip | Filters displayed series shelves by downloaded membership (user_ebook_library deleted_at IS NULL) and/or book level; shows Empty state ebooks.shelf.libraryEmptyTitle/Body with Show all CTA when no downloaded books exist, or no-match Empty state with Clear filters CTA |
+| ST-C-EBOOKS-LOADED | data | Loaded shelf with the dark block and one series-grouped shelf | Opening /ebooks online via Supabase or offline with downloaded books in PowerSync SQLite | Page on bg-background. From md a flat page title (ebooks.title); below md the title is sr-only. One dark block (bg-stage, rounded-4xl, shadow-paper-lift) holds the book in progress: label ebooks.shelf.continueLabel, title as h2 (two lines at most), lesson count plus the downloaded note, the share read as the type-score figure with a progress bar, the checked exercises line when the book has exercises, the only filled button (resume the lesson; open the book page when there is no lesson to resume) and from md a text link to the contents; the 5:7 cover is decoration inside the block. Below md the Books/Stories switch sits right under the block. One shelf section (ebooks.shelf.catalogueTitle) lists every book once, grouped by series (h3): rows below md (small cover, title on two lines, level and lesson count, a downloaded mark, progress bar), 5:7 covers from md (4 columns, 5 from lg, 7 from xl) with the downloaded tick on the cover; every item links to /ebooks/$ebookId. Falls back to local downloaded books offline; on read failure with no local books shows Alert ebooks.shelf.loadError and ebooks.shelf.loadErrorBody with retry and no dark block. |
+| ST-C-EBOOKS-EMPTY | data | Empty shelf | Opening /ebooks when no published ebooks are synced locally | Shows a flat Empty state with book illustration, ebooks.shelf.emptyTitle and ebooks.shelf.emptyBody; no dark block; the Books/Stories switch stays below md |
+| ST-C-EBOOKS-LIBRARY-FILTER | interaction | Downloaded and level filters active | Pressing the Downloaded toggle (ebooks.shelf.filterLibrary) or picking a level chip | Filters the one shelf by downloaded membership (user_ebook_library deleted_at IS NULL with every published lesson on the device) and/or book level; the dark block stays as it is; shows a flat Empty state ebooks.shelf.libraryEmptyTitle/Body with Show all CTA when the toggle is on and no book is downloaded, or the no-match Empty state with Clear filters CTA. Level chips show only when the shelf has two levels or more. |
+| ST-C-EBOOKS-START | domain | No book in progress | No book has reading progress and at least one book has a lesson | The dark block invites one book: the first downloaded book with lessons (label ebooks.shelf.inLibrary), else the first book of the shelf with lessons (label ebooks.stage.start); its title as the heading, its level, the lesson count as the figure, no progress bar, and the only filled button opens the book page (ebooks.shelf.openBook). The shelf filters do not change the invited book. When no book has a lesson the block is left out. |
 
-**State không áp dụng:** access — inherited:SCR-C-SHELL; connectivity — Online-first via Supabase with local PowerSync downloaded fallback offline; covers degrade to neutral surface offline.; domain — Only visible public_authenticated published ebooks are shown to learners.
+**State không áp dụng:** access — inherited:SCR-C-SHELL; connectivity — Online-first via Supabase with local PowerSync downloaded fallback offline; covers degrade to neutral surface offline.
 
 **Hành động**
 
