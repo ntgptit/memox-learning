@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 34 | 4 | 7 | 33 | 12 | 90 |
+| Lỗi kỹ thuật | 34 | 4 | 7 | 34 | 12 | 91 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 2 | 4 |
-| **Tổng** | **36** | **4** | **7** | **33** | **14** | **94** |
+| **Tổng** | **36** | **4** | **7** | **34** | **14** | **95** |
 
 Chưa sửa (`OPEN`): **7**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **94/94** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **95/95** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -113,6 +113,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-ebook-kgiu-reading-lost-held-column](#2026-12-23-ebook-kgiu-reading-lost-held-column) | KGIU ở chế độ đọc mất cột đầu dính và bóng báo bảng còn cột bên phải | ui-regression | minor | FIXED | review |
 | [2026-12-23-ebook-kgiu-ui11-reading-details](#2026-12-23-ebook-kgiu-ui11-reading-details) | Bốn chỗ khó đọc của kit KGIU: gạch chân đứt, đầu hàng khác màu, dải tiêu đề che khối trên, chữ trong khung nhỏ | ui-regression | minor | FIXED | review |
 | [2026-12-23-ebook-kgiu-undefined-css-variable](#2026-12-23-ebook-kgiu-undefined-css-variable) | Khung công thức trong ô ghi chú KGIU không có viền vì CSS gọi biến chưa định nghĩa | ui-regression | minor | FIXED | agent |
+| [2026-12-23-ebook-layout-check-defaults-to-one-machine](#2026-12-23-ebook-layout-check-defaults-to-one-machine) | Công cụ đo bố cục ebook lấy một thư mục trên máy cá nhân làm mặc định khi thiếu EBOOK_WORKSPACE | tooling | minor | FIXED | review |
 | [2026-12-23-ebook-long-title-in-pill-wraps](#2026-12-23-ebook-long-title-in-pill-wraps) | Tiêu đề dài trong nhãn viên thuốc của hộp tip xuống hai dòng thành cục méo, đuôi ngữ pháp bị ngắt sau dấu gạch | ui-regression | minor | FIXED | user |
 | [2026-12-23-ebook-print-check-shrinking-column](#2026-12-23-ebook-print-check-shrinking-column) | Luật đo tranh cạnh lời thoại của KGIU vẫn xanh khi tranh nhỏ, vì cột đem so co theo tranh | verification-gap | minor | FIXED | test |
 | [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load) | Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh | verification-gap | minor | OPEN | test |
@@ -170,7 +171,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `bulk-edit-collateral` | 0 | — |
 | `contract-mismatch` | 7 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error), [2026-12-23-ebook-core-cue-table-cell-lines-row-key](#2026-12-23-ebook-core-cue-table-cell-lines-row-key), [2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading), [2026-12-23-kgiu-translation-button-and-drawing-disagree](#2026-12-23-kgiu-translation-button-and-drawing-disagree), [2026-12-23-pencil-turns-black-after-merge](#2026-12-23-pencil-turns-black-after-merge) |
 | `access-control-gap` | 0 | — |
-| `environment-assumption` | 5 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug), [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load), [2026-12-23-ebook-tests-race-volume-import](#2026-12-23-ebook-tests-race-volume-import), [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load) |
+| `environment-assumption` | 6 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug), [2026-12-23-ebook-layout-check-defaults-to-one-machine](#2026-12-23-ebook-layout-check-defaults-to-one-machine), [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load), [2026-12-23-ebook-tests-race-volume-import](#2026-12-23-ebook-tests-race-volume-import), [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load) |
 | `evidence-misleading` | 7 · **lặp lại** | [2026-12-23-ebook-kgiu-compare-cards-wrong-column](#2026-12-23-ebook-kgiu-compare-cards-wrong-column), [2026-12-23-ebook-kgiu-item-picture-column-file-width](#2026-12-23-ebook-kgiu-item-picture-column-file-width), [2026-12-23-ebook-kgiu-width-percent-picture-capped](#2026-12-23-ebook-kgiu-width-percent-picture-capped), [2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector), [2026-12-23-ebook-print-check-shrinking-column](#2026-12-23-ebook-print-check-shrinking-column), [2026-12-23-ebook-strict-guard-stripped-keys](#2026-12-23-ebook-strict-guard-stripped-keys), [2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule](#2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule) |
 | `unmeasured-assumption` | 10 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced), [2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width), [2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip), [2026-12-23-ebook-kgiu-item-number-width](#2026-12-23-ebook-kgiu-item-number-width), [2026-12-23-ebook-kgiu-match-picture-overflow](#2026-12-23-ebook-kgiu-match-picture-overflow), [2026-12-23-ebook-kgiu-page-jump-lands-off-target](#2026-12-23-ebook-kgiu-page-jump-lands-off-target), [2026-12-23-kgiu-picture-legend-splits-word](#2026-12-23-kgiu-picture-legend-splits-word), [2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast](#2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast), [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds) |
 | `requirement-misread` | 0 | — |
@@ -408,6 +409,10 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `process`: vercel-setup.md mục 4 ghi việc phải làm lại khi đổi domain, phép thử không cần đăng nhập, và danh sách các chỗ khác giữ origin. ([2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain))
 - [ ] `test`: Test nhận phiên lời mời, từ chối khi đang đăng nhập, từ chối fragment loại khác. ([2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback))
 - [ ] `test`: Test tự đặt trạng thái mất cảm ứng qua CDP nên không phụ thuộc phiên bản Chromium. ([2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug))
+
+**`tooling`** — Dùng sai công cụ, lệnh, môi trường
+
+- [ ] `test`: Không script nào của pipeline ghi thư mục của một máy; thiếu workspace thì báo lỗi rõ. ([2026-12-23-ebook-layout-check-defaults-to-one-machine](#2026-12-23-ebook-layout-check-defaults-to-one-machine))
 
 **`other`** — Không thuộc nhóm nào ở trên (dùng hiếm, thêm nhóm nếu lặp lại)
 
@@ -2775,6 +2780,44 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `test`: Với tranh có `widthPercent` ở mọi chỗ đứng (trang, bài tập, tư liệu, ô so sánh, hình có nhãn), không luật định cỡ nào mạnh hơn luật K43. (`packages/ebook-templates/tests/kgiu-ui11-picture-width.test.tsx`)
 - **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/styles/layout-fields.css`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/examples-and-emphasis.css`, `tools/ebook-pipeline/check-layout-fields.mjs`
 - **Thẻ:** `ebooks`, `kgiu`, `layout`, `verification`
+
+<a id="2026-12-23-ebook-layout-check-defaults-to-one-machine"></a>
+### 2026-12-23-ebook-layout-check-defaults-to-one-machine — Công cụ đo bố cục ebook lấy một thư mục trên máy cá nhân làm mặc định khi thiếu EBOOK_WORKSPACE
+
+- **Loại:** Lỗi kỹ thuật · nhóm `tooling` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `environment-assumption`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Người dùng nói:**
+  > "`tools/ebook-pipeline/check-layout-fields.mjs:460` có đường dẫn máy này làm mặc định, và dòng 8 nhắc nó. Repo dùng `EBOOK_WORKSPACE`."
+- **Triệu chứng:**
+  Chạy `check-layout-fields.mjs` mà không khai workspace thì công cụ đọc một ổ đĩa chỉ có trên một máy. Máy khác nhận lỗi không tìm thấy thư mục; máy đó thì đo một workspace mà người chạy không chọn.
+- **Nguyên nhân trực tiếp:**
+  `wsRoot` có vế dự phòng cuối là đường dẫn tuyệt đối của máy viết ra công cụ.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao công cụ đọc sai chỗ: vế dự phòng cuối là một đường dẫn tuyệt đối.
+  2. Vì sao có vế đó: công cụ bắt đầu là script tạm ngoài git, khi đưa vào repo giữ nguyên giá trị tiện tay.
+  3. Vì sao không ai thấy: mọi lần chạy đều truyền --workspace nên vế dự phòng không bao giờ được dùng.
+  4. Vì sao không bị chặn: tự kiểm của pipeline không có luật nào cấm đường dẫn của một máy.
+- **Nguyên nhân gốc:**
+  Đưa script tạm vào repo mà không có luật máy kiểm về đường dẫn cá nhân.
+- **Cách sửa:**
+  Bỏ mặc định. Thiếu cả `--workspace` lẫn `EBOOK_WORKSPACE` thì dừng với mã 1 và nói cách khai. Chú thích cách dùng ghi `EBOOK_WORKSPACE=<dir>`.
+- **Phát hiện thế nào:**
+  Lead đọc diff trước khi gộp nhánh.
+- **Vì sao lọt qua các kiểm tra:**
+  Tự kiểm chỉ gọi các hàm đo, không chạy công cụ khi thiếu workspace.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Người chạy công cụ mà không khai workspace.
+  - Đã kiểm: Chạy không khai gì: mã 1, báo cách khai; chạy bằng EBOOK_WORKSPACE và bằng --workspace: đo như cũ. (`tools/ebook-pipeline/selftest.mjs`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n '[A-Z]:[/\\]' tools/ebook-pipeline`
+  - `fixed` tools/ebook-pipeline/check-layout-fields.mjs: Cả mặc định và chú thích cách dùng.
+  - `not_applicable` tools/ebook-pipeline/selftest.mjs: Chỉ còn chỗ cài chuẩn của Git Bash trên Windows, có kiểm tồn tại trước khi dùng.
+- **Phòng ngừa:**
+  - `test`: Không script nào của pipeline ghi thư mục của một máy; thiếu workspace thì báo lỗi rõ. (`tools/ebook-pipeline/selftest.mjs`)
+- **File liên quan:** `tools/ebook-pipeline/check-layout-fields.mjs`, `tools/ebook-pipeline/selftest.mjs`
+- **Thẻ:** `ebook-pipeline`, `workspace`
 
 <a id="2026-12-23-ebook-layout-check-vacuous-selector"></a>
 ### 2026-12-23-ebook-layout-check-vacuous-selector — check-layout-fields báo 0 sai vì tìm móc DOM không tồn tại, nên không đo gì

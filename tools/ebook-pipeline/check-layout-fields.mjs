@@ -4,8 +4,8 @@
 //  K56 target labels, match wordBank + labelHidden) renders as specified at 1440 px and collapses properly at 360 px,
 // K57–K69 (print-layout-checks.mjs), plus the KGIU print details that no field declares (print-detail-checks.mjs) and the line-flow rules (reading-flow-checks.mjs).
 // Usage:
-//   node tools/ebook-pipeline/check-layout-fields.mjs [--targets beginner/unit-02,...]
-//     [--base-url http://127.0.0.1:4191] [--workspace D:/Work/kgiu-ebook/ws] [--widths 1440,360]
+//   EBOOK_WORKSPACE=<dir> node tools/ebook-pipeline/check-layout-fields.mjs [--targets beginner/unit-02,...]
+//     [--base-url http://127.0.0.1:4191] [--workspace <dir>, instead of EBOOK_WORKSPACE] [--widths 1440,360]
 //     [--mode reading]  the same chapters in reading mode: translations, overflow and item pictures only
 //     [--art-root <dir-outside-repo>]  measure real pictures instead of placeholders   [--jobs 4]  chapters at a time per width
 import fs from 'node:fs'
@@ -457,7 +457,8 @@ async function measureWidth(browser, { baseUrl, wsRoot, artRoot, target, width, 
 
 async function main() {
   const args = parseArgs(process.argv.slice(2))
-  const wsRoot = args.workspace || WORKSPACE || 'D:/Work/kgiu-ebook/ws'
+  const wsRoot = args.workspace || WORKSPACE
+  if (!wsRoot) throw new Error('No workspace. Pass --workspace <dir> or set EBOOK_WORKSPACE=<dir> (outside git, EB8).')
   const artRoot = args['art-root'] ? path.resolve(String(args['art-root'])) : null
   const port = process.env.PORT || '4191'
   const baseUrl = (args['base-url'] || `http://127.0.0.1:${port}`).replace(/\/$/, '')
@@ -470,7 +471,7 @@ async function main() {
     : discoverTargets(wsRoot)
 
   if (targets.length === 0) {
-    console.error(`No unit-* chapters found under ${wsRoot}. Pass --targets or set EBOOK_WORKSPACE.`)
+    console.error(`No unit-* chapters found under ${wsRoot}. Pass --targets, or point --workspace or EBOOK_WORKSPACE at the chapters.`)
     process.exit(1)
   }
 

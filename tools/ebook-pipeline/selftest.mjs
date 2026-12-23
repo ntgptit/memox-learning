@@ -145,6 +145,20 @@ try {
     assert.ok(lost.some((e) => e.includes('example-box') && e.includes('payload.lines[].futureMark') && e.includes('×4')))
   })
 
+  await t('check-layout-fields without a workspace says how to name one', () => {
+    const run = spawnSync(process.execPath, [path.join(here, 'check-layout-fields.mjs')], { encoding: 'utf8', env: { ...process.env, EBOOK_WORKSPACE: '', EBOOK_BOOKS_JSON: '' } })
+    assert.equal(run.status, 1)
+    assert.match(run.stderr, /No workspace\. Pass --workspace <dir> or set EBOOK_WORKSPACE/)
+  })
+
+  await t('no pipeline script names a folder of one machine', () => {
+    const own = /\b[A-Z]:[\\/]+(?!Program Files)\w|\/(?:Users|home)\/\w/
+    const files = fs.readdirSync(here).filter((f) => /\.(mjs|ts|sh|py)$/.test(f))
+    const hits = files.flatMap((f) => fs.readFileSync(path.join(here, f), 'utf8').split('\n').flatMap((l, i) => (own.test(l) ? [`${f}:${i + 1}`] : [])))
+    assert.deepEqual(hits, [])
+    assert.ok(own.test(['D:', 'Work', 'ws'].join('/')))
+  })
+
   await t('check-layout-fields measures every exercise-fill and match bank it can be wrong about', () => {
     const blank = (extra) => ({ kind: 'blank', blankId: 'b', acceptedAnswers: ['x'], ...extra })
     const block = (blockId, kind, payload, appearance) => ({ blockId, kind, appearance, payload })
