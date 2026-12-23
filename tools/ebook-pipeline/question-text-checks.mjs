@@ -136,3 +136,69 @@ export function measureQuestionText({ vw }) {
   }
   return { count, errors: [...new Set(errors)] }
 }
+
+/** Runs in the page, on a phone: no word of a picture legend is split over two lines (a line may break after "/"). */
+export function measureLegendWords({ lang }) {
+  const errors = []
+  let count = 0
+  for (const legend of document.querySelectorAll('[data-page-id] [data-picture-legend]')) {
+    if (legend.getClientRects().length === 0) continue
+    const walker = document.createTreeWalker(legend, NodeFilter.SHOW_TEXT)
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      for (const word of node.data.matchAll(/[^\s/]+/g)) {
+        const range = document.createRange()
+        range.setStart(node, word.index)
+        range.setEnd(node, word.index + word[0].length)
+        const tops = [...range.getClientRects()].filter((r) => r.width > 0.5).map((r) => r.top)
+        count += 1
+        if (tops.length > 0 && Math.max(...tops) - Math.min(...tops) > 4) errors.push(`${legend.closest('[data-block]')?.dataset.block} [${lang}] "${word[0]}" gãy giữa từ trong chú giải tranh`)
+      }
+    }
+  }
+  return { count, errors: [...new Set(errors)] }
+}
+
+/** Runs in the page, on a phone, last: answers and checks every choice question. The mark on the right option adds no line to its text. */
+export async function measureRevealedChoices() {
+  const errors = []
+  let count = 0
+  const settle = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+  const lines = (option) => {
+    // The mark itself is not text of the option
+    const mark = option.querySelector('[data-revealed-correct]')
+    const tops = []
+    const walker = document.createTreeWalker(option, NodeFilter.SHOW_TEXT)
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (mark?.contains(node)) continue
+      const range = document.createRange()
+      range.selectNodeContents(node)
+      tops.push(...[...range.getClientRects()].filter((r) => r.width > 0.5).map((r) => (r.top + r.bottom) / 2))
+    }
+    return tops.sort((a, b) => a - b).filter((y, i, list) => i === 0 || y - list[i - 1] > 8).length
+  }
+  const options = [...document.querySelectorAll('[data-page-id] .kgiu-choice-opt[data-choice-option]')].filter((n) => n.getClientRects().length > 0)
+  const before = new Map(options.map((option) => [option, lines(option)]))
+  const press = async (selector) => {
+    for (const button of document.querySelectorAll(selector)) {
+      if (button.disabled) continue
+      button.click()
+      await settle()
+    }
+  }
+  for (const list of new Set(options.map((option) => option.parentElement))) {
+    list.querySelector('[data-choice-option]:not([disabled])')?.click()
+    await settle()
+  }
+  await press('[data-page-id] [data-action="check"] button')
+  await press('[data-page-id] [data-action="reveal-answers"] button')
+  let marked = 0
+  for (const [option, was] of before) {
+    if (!option.isConnected) continue
+    count += 1
+    if (option.querySelector('[data-revealed-correct]')) marked += 1
+    const now = lines(option)
+    if (now !== was) errors.push(`${option.closest('[data-block]')?.dataset.block} lựa chọn ${option.dataset.choiceOption}: chữ ${was} dòng thành ${now} dòng sau khi hiện đáp án`)
+  }
+  if (options.length > 0 && marked === 0) errors.push(`${options[0].closest('[data-page-id]').dataset.pageId} kiểm bài xong không lựa chọn nào được đánh dấu đúng`)
+  return { count, errors: [...new Set(errors)] }
+}

@@ -18,7 +18,7 @@ import { measurePrintDetails } from './print-detail-checks.mjs'
 import { extractPrintLayout, measurePrintLayout } from './print-layout-checks.mjs'
 import { extractPrintPages, measurePrintPages } from './print-page-checks.mjs'
 import { measureCompareCards } from './compare-card-checks.mjs'
-import { measureQuestionText } from './question-text-checks.mjs'
+import { measureLegendWords, measureQuestionText, measureRevealedChoices } from './question-text-checks.mjs'
 import { extractSentenceTranslations, measureReadingMode, measureTranslations } from './translation-checks.mjs'
 import { extractLineBreaks, extractReadingChecks, measureLanding, measureLineBreaks, measureReadingFlow } from './reading-flow-checks.mjs'
 
@@ -161,6 +161,7 @@ async function measureLanguages(page, doc, prefix, { vw, reading }) {
     await button.click()
     await page.waitForTimeout(150)
     parts.push(await page.evaluate(measureTranslations, { list: extractSentenceTranslations(doc, JSON.parse(fs.readFileSync(file, 'utf8'))), lang }))
+    if (vw < 640 && !reading) parts.push(await page.evaluate(measureLegendWords, { lang }))
     if (lang === 'vi' && !reading) {
       const labels = extractPrintPages(doc).filter((x) => x.rule === 'label-translation')
       parts.push(await page.evaluate(measurePrintPages, { list: labels.map((x) => ({ ...x, translated: true })), vw }))
@@ -443,6 +444,8 @@ async function measureWidth(browser, { baseUrl, wsRoot, artRoot, target, width, 
       await page.evaluate(measureLineBreaks, extractLineBreaks(doc)),
       ...(await measureLanguages(page, doc, prefix, { vw: width, reading })),
     ]
+    // Last, because it answers the exercises
+    if (width < 640) parts.push(await page.evaluate(measureRevealedChoices))
     return { target, width, count: checks.length + parts.reduce((n, p) => n + p.count, 0), errors: [...errors, ...parts.flatMap((p) => p.errors)] }
   } finally {
     await page.close()
