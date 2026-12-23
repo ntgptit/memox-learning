@@ -1,6 +1,6 @@
 export { ActionGroup } from './action-group'
 export { AppLink } from './app-link'
-export { Logo, LogoMark, type LogoTone } from './brand/logo'
+export { Logo, LogoMark, LogoMonogram, type LogoTone } from './brand/logo'
 export { ConfirmDialog, type ConfirmDialogProps } from './confirm-dialog'
 export {
   ResponsiveOverlay,

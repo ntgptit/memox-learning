@@ -91,6 +91,35 @@ describe('ExamPaper, room for the sheets behind', () => {
   })
 })
 
+describe('ExamPaper, whole inside the dark block of the exam hub (owner 2026-12-23)', () => {
+  it('fans its two layers around one centre and keeps the same room on opposite sides, so the space above it equals the space below', () => {
+    renderWithIntl(<ExamPaper size="stage" format="Cả đề" lang="vi" label="Tờ đề TOPIK I" />)
+    const paper = screen.getByRole('img', { name: 'Tờ đề TOPIK I' })
+    expect(paper).toHaveAttribute('data-size', 'stage')
+    expect([...paper.classList].filter((name) => /(?:^|:)p[trbl]-/.test(name))).toEqual([])
+    const layers = [...paper.firstElementChild!.children]
+    expect(layers).toHaveLength(2)
+    expect(layers[0]).toHaveClass('-rotate-5')
+    expect(layers[1]).toHaveClass('rotate-4')
+    for (const layer of layers) expect([...layer.classList].filter((name) => /^-?translate-/.test(name))).toEqual([])
+  })
+
+  it('is upright in all three sizes: a phone, a narrow block and a wide block', () => {
+    renderWithIntl(<ExamPaper size="stage" format="Cả đề" lang="vi" label="Tờ đề TOPIK I" />)
+    expect(screen.getByRole('img', { name: 'Tờ đề TOPIK I' }).firstElementChild).toHaveClass('h-31', 'w-23', 'md:h-52', 'md:w-41', '@2xl:h-74', '@2xl:w-59')
+  })
+
+  it('names the exam part from a tablet up, shows lines and four dots on a phone, and invents no question', () => {
+    const { container } = renderWithIntl(<ExamPaper size="stage" format="Cả đề" lang="vi" label="Tờ đề TOPIK I" />)
+    const compact = container.querySelector('[data-slot="exam-paper-compact"]')
+    expect(compact).toHaveClass('md:hidden')
+    expect(compact).not.toHaveTextContent('Cả đề')
+    expect(compact?.querySelectorAll('[data-slot="exam-paper-dot"]')).toHaveLength(4)
+    expect(screen.getByText('Cả đề').closest('.max-md\\:hidden')).not.toBeNull()
+    expect(container.querySelector('b')).toBeNull()
+  })
+})
+
 describe('MiniSheet', () => {
   it('is a decorative tile in the exam pillar colour, in every context (M24 P4)', () => {
     const { container } = renderWithIntl(<MiniSheet />)

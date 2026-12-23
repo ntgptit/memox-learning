@@ -230,6 +230,11 @@ export function ShowcaseObjects() {
           <Sample label="ExamPaper xs (1:1 hàng di động, 4 chấm đáp án)">
             <ExamPaper size="xs" selected={1} lang="ko" label="Tờ đề TOPIK II thu gọn" />
           </Sample>
+          <Sample label="ExamPaper stage (khối tối của trang Luyện thi): nằm trọn trong khung, khoảng hở trên và dưới bằng nhau; điện thoại chỉ còn vạch" className="w-full">
+            <div className="dark scheme-stage @container flex h-50 w-full max-w-3xl items-center justify-end rounded-4xl bg-stage bg-stage-exam pr-5 md:h-100 md:pr-10">
+              <ExamPaper size="stage" format="Cả đề" lang="vi" label="Tờ đề TOPIK I trong khối tối" />
+            </div>
+          </Sample>
           <Sample label="ObjectCompact (cỡ gọn trên điện thoại, cạnh chữ của dải đầu trang; M24 r2 P6): tờ đề wide, sách upright" className="items-center gap-6">
             <div className="flex h-24 w-30 items-center justify-center">
               <ObjectCompact><ExamPaper size="md" format="Nghe" heading="TOPIK II 제102회 듣기" lang="vi" label="Tờ đề TOPIK II" /></ObjectCompact>
