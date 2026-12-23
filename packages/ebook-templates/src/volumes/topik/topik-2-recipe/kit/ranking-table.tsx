@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { useHost } from '../../../../core/kit/context.tsx'
 import { renderInlineEmphasis, stripInlineEmphasis } from '../../../../core/primitives/book-inline-text.tsx'
 import { BookTableColumnGroupRow, type BookTableColumnGroup } from '../../../../core/primitives/book-table-groups.tsx'
+import { stackedCellProps, useTableFit, type BookTableColumn } from '../../../../core/primitives/book-table-stack.ts'
 import type { EbookCueTableLayout } from '../../../../core/schema/index.ts'
 
 const RANKING = /^Ranking\b/
@@ -17,6 +18,7 @@ export interface RankingTableProps {
   columnGroups?: readonly BookTableColumnGroup[]
   firstCellSpans?: readonly number[]
   secondCellSpans?: readonly number[]
+  columns?: readonly BookTableColumn[]
   headerHidden?: boolean
 }
 
@@ -33,7 +35,7 @@ function RankingTopBar({
   return (
     <div className="flex flex-wrap items-end justify-between gap-2">
       {caption ? (
-        <span className={`${isRanking ? 'tr-ranking-pill px-4 py-1 sm:px-5' : 'tr-table-pill rounded-full px-3.5 py-1 sm:px-4'} text-xs font-bold sm:text-sm`}>
+        <span className={`${isRanking ? 'tr-ranking-pill px-4 py-1 sm:px-5' : 'tr-table-pill rounded-[calc(0.5lh+0.25rem)] px-3.5 py-1 sm:px-4'} text-xs font-bold sm:text-sm`}>
           {renderInlineEmphasis(caption)}
         </span>
       ) : (
@@ -199,9 +201,11 @@ export function RankingTable({
   columnGroups,
   firstCellSpans,
   secondCellSpans,
+  columns,
   headerHidden = false,
 }: RankingTableProps): ReactNode {
   const host = useHost()
+  const { frameRef, frameProps } = useTableFit()
   const label = caption ?? host.t('ebook.table.label')
 
   if (layout === 'two-col') {
@@ -236,6 +240,8 @@ export function RankingTable({
   const mobileStack = headers.length >= 3 && (columnGroups === undefined || columnGroups.length === 0)
   return (
     <div
+      ref={frameRef}
+      {...frameProps}
       tabIndex={0}
       role="region"
       aria-label={stripInlineEmphasis(label)}
@@ -284,9 +290,9 @@ export function RankingTable({
                   return (
                     <td
                       key={cIdx}
+                      {...(mobileStack ? { 'data-col-label': colLabel } : stackedCellProps(columns?.[cIdx], cIdx))}
                       rowSpan={rowSpan}
                       data-col-idx={mobileStack ? colRole : undefined}
-                      data-col-label={colLabel}
                       data-col-last={isLastExampleCol ? 'true' : undefined}
                       className={`px-4 py-2 align-middle whitespace-pre-line ${isRanking ? 'border-b' : 'border'} ${
                         cIdx === 0

@@ -3,6 +3,7 @@ import { createContext, useContext, type ReactNode } from 'react'
 import { defineEbookKit } from '../../../../core/kit/builder.ts'
 import type { EbookCoreKit, EbookOptionalCapabilities, EbookTemplateKit } from '../../../../core/kit/contract.ts'
 import { renderInlineEmphasis, stripInlineEmphasis } from '../../../../core/primitives/book-inline-text.tsx'
+import { mergeRowNotesIntoLastCell } from '../../../../core/primitives/book-table-notes.tsx'
 import { printChartStrategy } from '../../../../core/strategies/chart-print.tsx'
 import { createSplitAsidePageLayout } from '../../../../core/strategies/page-layout.tsx'
 import { headphoneAudioStrategy } from './audio-strategy.tsx'
@@ -221,7 +222,7 @@ function ExamPill({
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <h3
           data-section-variant="exam-pill"
-          className="tr-exam-pill inline-flex max-w-full flex-wrap items-baseline gap-x-2 self-start rounded-full border px-6 py-2 text-base font-bold tracking-tight sm:text-lg"
+          className="tr-exam-pill inline-flex max-w-full flex-wrap items-baseline gap-x-2 self-start rounded-[calc(0.5lh+0.5rem)] border px-6 py-2 text-base font-bold tracking-tight sm:text-lg"
         >
           <span>{renderInlineEmphasis(badge)}</span>
           <span>{renderInlineEmphasis(title)}</span>
@@ -459,7 +460,9 @@ const recipeCapabilities: EbookOptionalCapabilities = {
       ))}
     </div>
   ),
-  CueTable: RankingTable,
+  CueTable: ({ rows, rowNotes, ...table }) => (
+    <RankingTable {...table} rows={mergeRowNotesIntoLastCell(rows, rowNotes, table.firstCellSpans, table.secondCellSpans)} />
+  ),
 }
 
 export const topikRecipeKit: EbookTemplateKit = defineEbookKit({

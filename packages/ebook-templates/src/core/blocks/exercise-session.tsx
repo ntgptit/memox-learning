@@ -110,15 +110,29 @@ export function BilingualPrompt({
   )
 }
 
+function TextLevelMedia({ children }: { children: ReactNode }): ReactNode {
+  return (
+    <span className="inline-flex shrink-0 items-center text-sm">
+      <span aria-hidden="true" className="w-0">{'\u200b'}</span>
+      {children}
+    </span>
+  )
+}
+
 export function renderItemMedia(
   host: EbookRuntimeHost,
   media: { flagCode?: string; assetId?: string },
   alt: string,
 ): ReactNode {
-  if (media.flagCode) return <EbookFlagSvg code={media.flagCode} />
+  if (media.flagCode) return <TextLevelMedia><EbookFlagSvg code={media.flagCode} /></TextLevelMedia>
   if (media.assetId) {
     const src = host.resolveMediaUrl(media.assetId)
-    if (src) return <img src={src} alt={stripInlineEmphasis(alt)} className="size-8 shrink-0 rounded object-cover" />
+    if (src)
+      return (
+        <TextLevelMedia>
+          <img src={src} alt={stripInlineEmphasis(alt)} className="size-8 shrink-0 rounded object-cover" />
+        </TextLevelMedia>
+      )
   }
   return null
 }

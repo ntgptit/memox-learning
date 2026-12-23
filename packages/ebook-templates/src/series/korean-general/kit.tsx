@@ -1,10 +1,12 @@
-import { useId, type ReactNode } from 'react'
+import { Fragment, useId, type ReactNode } from 'react'
 
 import { defineEbookKit } from '../../core/kit/builder.ts'
 import { useHost } from '../../core/kit/context.tsx'
 import { textbookStrategies } from '../../core/strategies/defaults.tsx'
 import { renderInlineEmphasis, stripInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
 import { BookTableColumnGroupRow, type BookTableColumnGroup } from '../../core/primitives/book-table-groups.tsx'
+import { BookTableRowNote, spansWithRowNotes } from '../../core/primitives/book-table-notes.tsx'
+import { isCalendarTable, stackedCellProps, useTableFit, type BookTableColumn } from '../../core/primitives/book-table-stack.ts'
 import type {
   EbookCoreKit,
   EbookOptionalCapabilities,
@@ -12,6 +14,7 @@ import type {
   HangeulStrokeRow,
 } from '../../core/kit/contract.ts'
 import { HangeulStrokeDiagram } from './hangeul-strokes.tsx'
+import { splitTipTitle } from './tip-title.ts'
 
 function RibbonSectionBanner({ title, subtitle }: { title: string; subtitle?: string }) {
   const clipId = useId()
@@ -121,11 +124,15 @@ function SeriesNoteCallout({
 }) {
   const host = useHost()
   if (tone === 'tip') {
+    const { label, heading } = splitTipTitle(title ?? host.t('ebook.tip.badge'))
     return (
       <aside data-tone={tone} className="kg-tip-callout flex flex-col gap-2 rounded-2xl border p-4 text-sm">
-        <span className="kg-subbar-badge self-start rounded-full px-3 py-0.5 text-sm font-extrabold uppercase tracking-wider">
-          {title ? renderInlineEmphasis(title) : host.t('ebook.tip.badge')}
-        </span>
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+          {label ? (
+            <span className="kg-subbar-badge rounded-full px-3 py-0.5 text-sm font-extrabold uppercase tracking-wider">{renderInlineEmphasis(label)}</span>
+          ) : null}
+          {heading ? <span className="kg-accent-ink text-balance text-base font-bold leading-snug">{renderInlineEmphasis(heading.replaceAll(' · ', '\u00A0· '))}</span> : null}
+        </div>
         <div className="leading-relaxed">{children}</div>
       </aside>
     )
@@ -290,7 +297,7 @@ const seriesCoreKit: EbookCoreKit = {
   ),
 
   ItemNumber: ({ value }) => (
-    <span className="kg-accent-ink inline-flex min-w-7 items-center justify-center text-sm font-bold">
+    <span className="kg-accent-ink inline-flex min-w-7 items-center justify-start text-sm font-bold">
       {typeof value === 'number' ? `(${String(value)})` : renderInlineEmphasis(value)}
     </span>
   ),
@@ -335,6 +342,8 @@ function SeriesCueTable({
   columnGroups,
   firstCellSpans,
   secondCellSpans,
+  rowNotes,
+  columns,
   headerHidden = false,
 }: {
   caption?: string
@@ -345,12 +354,17 @@ function SeriesCueTable({
   columnGroups?: readonly BookTableColumnGroup[]
   firstCellSpans?: readonly number[]
   secondCellSpans?: readonly number[]
+  rowNotes?: readonly (string | undefined)[]
+  columns?: readonly BookTableColumn[]
   headerHidden?: boolean
 }) {
+  const { frameRef, frameProps } = useTableFit()
+  const firstSpans = spansWithRowNotes(firstCellSpans, rowNotes)
+  const secondSpans = spansWithRowNotes(secondCellSpans, rowNotes)
   const host = useHost()
   return (
     <div tabIndex={0} role="region" aria-label={stripInlineEmphasis(caption) ?? host.t('ebook.table.label')} className="flex flex-col gap-1.5 overflow-x-auto">
-      <div className="overflow-x-auto rounded-2xl border border-border">
+      <div ref={frameRef} {...frameProps} data-table-calendar={isCalendarTable(headers) ? '' : undefined} className="@container overflow-x-auto rounded-2xl border border-border">
         <table className="w-full border-collapse text-left text-sm">
           {caption || badge ? (
             <caption className="kg-example-frame border-b border-border px-4 py-2 text-left text-pretty text-sm font-bold">
@@ -361,10 +375,10 @@ function SeriesCueTable({
             </caption>
           ) : null}
           <thead>
-            <BookTableColumnGroupRow groups={columnGroups} rowClassName="kg-example-frame border-b border-border" cellClassName="whitespace-nowrap px-4 py-2.5 font-bold" />
+            <BookTableColumnGroupRow groups={columnGroups} rowClassName="kg-example-frame border-b border-border" cellClassName="px-2 sm:px-4 py-2.5 sm:whitespace-nowrap font-bold" />
             <tr className={headerHidden ? 'sr-only' : 'kg-example-frame border-b border-border'}>
               {headers.map((header, idx) => (
-                <th key={`${renderInlineEmphasis(header)}-${String(idx)}`} className="whitespace-nowrap px-4 py-2.5 font-bold">
+                <th key={`${renderInlineEmphasis(header)}-${String(idx)}`} className="px-2 sm:px-4 py-2.5 sm:whitespace-nowrap font-bold">
                   {renderInlineEmphasis(header)}
                 </th>
               ))}
@@ -372,26 +386,37 @@ function SeriesCueTable({
           </thead>
           <tbody>
             {rows.map((cells, rIdx) => {
-              const span0 = firstCellSpans?.[rIdx] ?? 1
-              const span1 = secondCellSpans?.[rIdx] ?? 1
+              const span0 = firstSpans?.[rIdx] ?? 1
+              const span1 = secondSpans?.[rIdx] ?? 1
               return (
-                <tr key={rIdx} className="border-b border-border last:border-b-0">
-                  {cells.map((cell, cIdx) => {
-                    if (cIdx === 0 && span0 === 0) return null
-                    if (cIdx === 1 && span1 === 0) return null
-                    const rowSpan =
-                      cIdx === 0 && span0 > 1
-                        ? span0
-                        : cIdx === 1 && span1 > 1
-                          ? span1
-                          : undefined
-                    return (
-                      <td key={cIdx} rowSpan={rowSpan} className="px-4 py-2.5">
-                        {cell}
-                      </td>
-                    )
-                  })}
-                </tr>
+                <Fragment key={rIdx}>
+                  <tr className={rowNotes?.[rIdx] ? undefined : 'border-b border-border last:border-b-0'}>
+                    {cells.map((cell, cIdx) => {
+                      if (cIdx === 0 && span0 === 0) return null
+                      if (cIdx === 1 && span1 === 0) return null
+                      const rowSpan =
+                        cIdx === 0 && span0 > 1
+                          ? span0
+                          : cIdx === 1 && span1 > 1
+                            ? span1
+                            : undefined
+                      return (
+                        <td key={cIdx} {...stackedCellProps(columns?.[cIdx], cIdx)} rowSpan={rowSpan} className="px-2 sm:px-4 py-2.5">
+                          {cell}
+                        </td>
+                      )
+                    })}
+                  </tr>
+                  <BookTableRowNote
+                    note={rowNotes?.[rIdx]}
+                    rowIdx={rIdx}
+                    columnCount={cells.length}
+                    firstCellSpans={firstCellSpans}
+                    secondCellSpans={secondCellSpans}
+                    rowClassName="border-b border-border last:border-b-0"
+                    cellClassName="px-2 sm:px-4 pb-2.5"
+                  />
+                </Fragment>
               )
             })}
           </tbody>

@@ -1,0 +1,70 @@
+id: 2026-12-23-ebook-long-title-in-pill-wraps
+analysis_version: 2
+title: Tiêu đề dài trong nhãn viên thuốc của hộp tip xuống hai dòng thành cục méo, đuôi ngữ pháp bị ngắt sau dấu gạch
+status: FIXED
+kind: technical
+found_by: user
+severity: minor
+area: [ebooks]
+class: ui-regression
+pattern: verification-scope-gap
+symptom: |
+  Ở 360 px, hộp tip của trang ngữ pháp quyển 4 hiện tiêu đề dài trong nhãn nền đậm bo tròn hai đầu, chữ xuống hai dòng, dòng sau chỉ còn một từ. Trong bảng ngay trên, "-은가 보다" bị ngắt thành "-" cuối dòng và "은가 보다" ở dòng sau.
+reported: |
+  Đoạn title này mày làm cái gì mà nhìn tởm thế?
+escape: |
+  Agent đã gửi chính ảnh có lỗi này mà chỉ soát phần bảng đang sửa, và chỉ nêu chỗ ngắt dòng như việc còn lại. Bộ luật đo không có luật về nhãn bo tròn hay chỗ ngắt dòng; trang mẫu không có hộp tip.
+detection: |
+  Người dùng phóng to ảnh trang thật ở 360 px. Hai luật mới chạy trên bản dựng trước khi sửa: 1 nhãn xuống dòng và 81 chỗ ngắt sau dấu gạch (66 ở 360 px, 15 ở 1440 px) trong 90 chương đo được.
+direct_cause: |
+  `SeriesNoteCallout` đặt nguyên tiêu đề vào nhãn `rounded-full` vốn vẽ cho chữ "TIPS". Trình duyệt được phép ngắt dòng sau dấu gạch nối, và `renderInlineEmphasis` không giữ dấu gạch với đuôi đứng sau nó.
+why_chain:
+  - Vì sao nhãn méo? Bo tròn hai đầu chỉ đúng khi chữ nằm trên một dòng, mà tiêu đề dài hơn bề rộng hộp.
+  - Vì sao tiêu đề dài vào nhãn? Component coi mọi `title` là từ nhãn ngắn; dữ liệu có cả "TIPS", "TIPS và nội dung" và tiêu đề ngữ pháp dài.
+  - Vì sao không ai thấy? Trang mẫu của bộ kiểm không có hộp tip với tiêu đề dài, và không luật nào đo số dòng trong nhãn.
+root_cause: |
+  Trang mẫu chỉ chứa loại khối đã từng hỏng, nên khối nhận chữ tự do khác (hộp tip, nhãn tiêu đề bảng) chưa bao giờ được thử với chữ dài.
+fix: |
+  Hộp tip tách tiêu đề: từ nhãn ngắn ở lại trong nhãn, phần nội dung hoặc tiêu đề dài thành tiêu đề chữ đậm không nền. Các nhãn của sách 합격 레시피 bo góc bằng nửa chiều cao một dòng, nên một dòng vẫn là viên thuốc, hai dòng là khung bo góc.
+  `renderInlineEmphasis` giữ dấu gạch và đuôi ngữ pháp trên cùng một dòng, chữ không đổi; hộp quy tắc phát âm trước đây in chữ thẳng nay cũng đi qua hàm này.
+regression:
+  risk: medium
+  affected: Mọi chữ đi qua `renderInlineEmphasis` ở tất cả các quyển; hộp tip của 6 quyển Tiếng Hàn tổng hợp; nhãn tiêu đề của sách 합격 레시피.
+  verified: Test của package, bộ kiểm bố cục 7 quyển ở 360 và 1440 px, đo lại 91 chương thật của 6 quyển, không còn lỗi nào.
+  ref: packages/ebook-templates/tests/tip-title.test.tsx
+similar:
+  query: "rg -n 'rounded-full' packages/ebook-templates/src -g '*.tsx'"
+  results:
+    - where: packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/ranking-table.tsx
+      action: fixed
+      note: Nhãn tiêu đề bảng xuống hai dòng ở 360 px, luật mới bắt được.
+    - where: packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/recipe-notes.tsx
+      action: fixed
+      note: Nhãn của ghi chú giải thích, cùng lỗi; bản vẽ thứ hai của nhãn này ở page-layout.tsx sửa cùng cách.
+    - where: packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/kit.tsx
+      action: fixed
+      note: Nhãn tiêu đề đề thi, luật mới bắt được trên trang mẫu có sẵn.
+    - where: packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/q53-infographic.tsx
+      action: fixed
+      note: Nhãn tiêu đề ô của câu 53 nhận chữ tự do, được phép xuống dòng ở điện thoại.
+    - where: packages/ebook-templates/src/core/study-guide/evidence-overlay.tsx
+      action: not_applicable
+      note: Chữ dài trong nhãn dẫn chứng bị cắt bằng dấu ba chấm, không xuống dòng.
+    - where: packages/ebook-templates/src/core/primitives/book-grade-badge.tsx
+      action: not_applicable
+      note: Chữ là nhãn trạng thái cố định của app, không phải nội dung sách.
+prevention:
+  - type: guard
+    what: Luật `pill-wrap` và `ending-split` chạy trong gate trên trang mẫu có hộp tip, ghi chú và tiêu đề bảng dài, và trên chương thật trong grid-ebook.
+    ref: tools/ebook-pipeline/reading-rules.mjs
+  - type: test
+    what: Tách tiêu đề hộp tip, và giữ dấu gạch với đuôi ngữ pháp mà không đổi chữ.
+    ref: packages/ebook-templates/tests/tip-title.test.tsx
+files:
+  - packages/ebook-templates/src/series/korean-general/pronunciation-rule-box.tsx
+  - packages/ebook-templates/src/series/korean-general/kit.tsx
+  - packages/ebook-templates/src/series/korean-general/tip-title.ts
+  - packages/ebook-templates/src/core/primitives/book-inline-text.tsx
+  - packages/ebook-templates/src/core/strategies/page-layout.tsx
+  - packages/ebook-templates/tests/layout/layout-document.ts
+tags: [ebook, tip, pill, line-break, mobile]

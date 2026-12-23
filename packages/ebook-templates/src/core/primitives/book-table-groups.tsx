@@ -35,7 +35,7 @@ export function BookTableColumnGroupRow({
 export function BookTableGroupLabel({ children, translated }: { children: ReactNode; translated?: string }): ReactNode {
   if (!translated) return children
   return (
-    <span className="flex flex-col gap-0.5">
+    <span data-cell-floor="" className="flex min-w-16 flex-col gap-0.5">
       <span>{children}</span>
       <span className="eb-muted-ink text-pretty text-xs font-normal">{renderInlineEmphasis(translated)}</span>
     </span>

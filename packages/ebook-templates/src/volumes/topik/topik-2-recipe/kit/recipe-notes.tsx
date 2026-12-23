@@ -88,14 +88,14 @@ function Explanation({ title, body, translation, continuation, children }: Omit<
   const pillNode =
     showTitlePill && title ? (
       <span
-        className={`tr-haeseol-pill self-start rounded-full px-3 py-0.5 text-xs font-bold leading-4 ${
+        className={`tr-haeseol-pill self-start rounded-[calc(0.5lh+0.125rem)] px-3 py-0.5 text-xs font-bold leading-4 ${
           showTopCorner ? 'sm:absolute sm:top-0 sm:left-5 sm:-translate-y-1/2' : ''
         }`}
       >
         {renderInlineEmphasis(title)}
       </span>
     ) : showMobileOnlyPill && title ? (
-      <span className="tr-haeseol-pill self-start rounded-full px-3 py-0.5 text-xs font-bold leading-4 sm:hidden">
+      <span className="tr-haeseol-pill self-start rounded-[calc(0.5lh+0.125rem)] px-3 py-0.5 text-xs font-bold leading-4 sm:hidden">
         {renderInlineEmphasis(title)}
       </span>
     ) : null
