@@ -1,8 +1,53 @@
-import { Children, isValidElement, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
-import type { FillBodyRenderProps } from '../../core/strategies/contracts.ts'
+import type { FillBodyRenderProps, FillBodyRowEntry } from '../../core/strategies/contracts.ts'
 
 type KgiuFillBodyLayout = (props: FillBodyRenderProps) => ReactNode
+
+function splitLeadingBogi(rowEntries: readonly FillBodyRowEntry[]): {
+  readonly leadBogi: readonly FillBodyRowEntry[]
+  readonly rest: readonly FillBodyRowEntry[]
+} {
+  let idx = 0
+  while (idx < rowEntries.length) {
+    const entry = rowEntries[idx]!
+    if (entry.kind === 'given' && entry.sourceLabel?.trim() === '보기') idx += 1
+    else break
+  }
+  return {
+    leadBogi: rowEntries.slice(0, idx),
+    rest: rowEntries.slice(idx),
+  }
+}
+
+function renderMergedBogiGroup(entries: readonly FillBodyRowEntry[], spanFull?: boolean): ReactNode {
+  return (
+    <div
+      data-bogi-merged="true"
+      className={`kgiu-bogi-box kgiu-bogi-merged grid grid-cols-1 gap-4 rounded-lg border border-dotted px-4 py-3 sm:grid-cols-2${
+        spanFull ? ' sm:col-span-2' : ''
+      }`}
+    >
+      {entries.map((entry) => (
+        <div key={entry.itemId} data-bogi-merged-col="" className="min-w-0">
+          {entry.node}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function renderRowsWithMergedBogi(props: FillBodyRenderProps): ReactNode {
+  if (props.hasGroups) return props.rows
+  const { leadBogi, rest } = splitLeadingBogi(props.rowEntries)
+  if (leadBogi.length < 2) return props.rows
+  return (
+    <>
+      {renderMergedBogiGroup(leadBogi)}
+      {rest.map((entry) => entry.node)}
+    </>
+  )
+}
 
 function renderKgiuFillFrame(props: FillBodyRenderProps, inner: ReactNode, pictureRight?: boolean): ReactNode {
   return (
@@ -35,18 +80,26 @@ function renderDefaultFillBody(props: FillBodyRenderProps, wrappedRows: ReactNod
   )
 }
 
-const KGIU_FILL_BODY_LAYOUTS: Readonly<Record<string, KgiuFillBodyLayout>> = {
-  'columns-2': (props) =>
-    renderDefaultFillBody(
-      props,
-      props.hasGroups ? (
-        props.rows
+export const KGIU_FILL_BODY_LAYOUTS: Readonly<Record<string, KgiuFillBodyLayout>> = {
+  'columns-2': (props) => {
+    if (props.hasGroups) return renderDefaultFillBody(props, props.rows)
+    const { leadBogi, rest } = splitLeadingBogi(props.rowEntries)
+    const gridContent =
+      leadBogi.length >= 2 ? (
+        <>
+          {renderMergedBogiGroup(leadBogi, true)}
+          {rest.map((entry) => entry.node)}
+        </>
       ) : (
-        <div data-fill-grid="columns-2" className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
-          {props.rows}
-        </div>
-      ),
-    ),
+        props.rows
+      )
+    return renderDefaultFillBody(
+      props,
+      <div data-fill-grid="columns-2" className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+        {gridContent}
+      </div>,
+    )
+  },
   'columns-3': (props) =>
     renderDefaultFillBody(
       props,
@@ -70,30 +123,24 @@ const KGIU_FILL_BODY_LAYOUTS: Readonly<Record<string, KgiuFillBodyLayout>> = {
     ),
   'example-first': (props) => {
     const allIds = props.materials.map((entry) => entry.id)
-    if (props.hasGroups || allIds.length === 0) return renderDefaultFillBody(props, props.rows)
-    const rowNodes = Children.toArray(props.rows)
-    let splitIdx = 0
-    while (splitIdx < rowNodes.length) {
-      const node = rowNodes[splitIdx]
-      const p = isValidElement(node) ? (node.props as { isAllGiven?: boolean; sourceLabel?: string }) : null
-      if (p?.isAllGiven === true && p.sourceLabel?.trim() === '보기') splitIdx += 1
-      else break
-    }
-    const lead = rowNodes.slice(0, splitIdx)
-    const rest = rowNodes.slice(splitIdx)
+    if (props.hasGroups || allIds.length === 0) return renderDefaultFillBody(props, renderRowsWithMergedBogi(props))
+    const { leadBogi, rest } = splitLeadingBogi(props.rowEntries)
+    const leadNode =
+      leadBogi.length >= 2 ? renderMergedBogiGroup(leadBogi) : leadBogi.map((entry) => entry.node)
+    const restNodes = rest.map((entry) => entry.node)
     const restBlock =
       rest.length >= 2 ? (
         <div data-fill-grid="columns-2" className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
-          {rest}
+          {restNodes}
         </div>
       ) : (
-        rest
+        restNodes
       )
     return renderKgiuFillFrame(
       props,
       <>
         {props.wordBank}
-        {lead}
+        {leadNode}
         {props.renderMaterials(allIds)}
         {restBlock}
       </>,
@@ -109,7 +156,7 @@ const KGIU_FILL_BODY_LAYOUTS: Readonly<Record<string, KgiuFillBodyLayout>> = {
         leftMatIds.push(entry.id)
       }
     }
-    if (rightPicIds.length === 0) return renderDefaultFillBody(props, props.rows)
+    if (rightPicIds.length === 0) return renderDefaultFillBody(props, renderRowsWithMergedBogi(props))
     return renderKgiuFillFrame(
       props,
       <div className="kgiu-pic-right-layout flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
@@ -119,10 +166,36 @@ const KGIU_FILL_BODY_LAYOUTS: Readonly<Record<string, KgiuFillBodyLayout>> = {
         <div className="kgiu-pic-right-body flex min-w-0 flex-1 flex-col gap-3 sm:w-2/3">
           {props.wordBank}
           {leftMatIds.length > 0 ? props.renderMaterials(leftMatIds) : null}
-          {props.rows}
+          {renderRowsWithMergedBogi(props)}
         </div>
       </div>,
       true,
+    )
+  },
+  'picture-left': (props) => {
+    if (props.hasGroups) return renderDefaultFillBody(props, props.rows)
+    const leftPicIds: string[] = []
+    const rightMatIds: string[] = []
+    for (const entry of props.materials) {
+      if (entry.kind === 'illustration' || entry.kind === 'labeled-diagram') {
+        leftPicIds.push(entry.id)
+      } else {
+        rightMatIds.push(entry.id)
+      }
+    }
+    if (leftPicIds.length === 0) return renderDefaultFillBody(props, renderRowsWithMergedBogi(props))
+    return renderKgiuFillFrame(
+      props,
+      <div data-picture-left="true" className="kgiu-pic-left-layout flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-6">
+        <div className="kgiu-pic-left-media mx-auto w-3/5 shrink-0 sm:mx-0 sm:w-auto sm:max-w-[36%]">
+          {props.renderMaterials(leftPicIds)}
+        </div>
+        <div className="kgiu-pic-left-body flex min-w-0 flex-1 flex-col gap-3">
+          {props.wordBank}
+          {rightMatIds.length > 0 ? props.renderMaterials(rightMatIds) : null}
+          {renderRowsWithMergedBogi(props)}
+        </div>
+      </div>,
     )
   },
 }
@@ -130,5 +203,5 @@ const KGIU_FILL_BODY_LAYOUTS: Readonly<Record<string, KgiuFillBodyLayout>> = {
 export function KgiuFillBody(props: FillBodyRenderProps): ReactNode {
   const specialized = props.appearance !== undefined ? KGIU_FILL_BODY_LAYOUTS[props.appearance] : undefined
   if (specialized !== undefined) return specialized(props)
-  return renderDefaultFillBody(props, props.rows)
+  return renderDefaultFillBody(props, renderRowsWithMergedBogi(props))
 }

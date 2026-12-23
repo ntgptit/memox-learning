@@ -1,6 +1,7 @@
-/* Chapter-test MCQ stems (both single-line and dialogue stems: UO-44 / C10 normal weight, same size, preserve spaces) */
+/* Chapter-test MCQ & K29 fill stems (single-line and dialogue stems: UO-44 / C10 / K29 normal weight, same size) */
 [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-page-kind="chapter-test"] .kgiu-choice-stem:not(:empty),
-[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-page-kind="chapter-test"] [data-choice-dialogue-stem] {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-page-kind="chapter-test"] [data-choice-dialogue-stem],
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-fill-stem-box="true"].kgiu-choice-stem {
   background-color: var(--kgiu-choice-stem-bg);
   padding: 0.5rem 0.75rem;
   border-radius: 4px;
@@ -11,7 +12,9 @@
 }
 
 [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-page-kind="chapter-test"] .kgiu-choice-stem p,
-[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-page-kind="chapter-test"] .kgiu-choice-stem span:not([lang="en"]):not([lang="vi"]) {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-page-kind="chapter-test"] .kgiu-choice-stem span:not([lang="en"]):not([lang="vi"]),
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-fill-stem-box="true"].kgiu-choice-stem p,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-fill-stem-box="true"].kgiu-choice-stem span:not([lang="en"]):not([lang="vi"]) {
   font-size: inherit;
   font-weight: 400;
   white-space: pre-wrap;

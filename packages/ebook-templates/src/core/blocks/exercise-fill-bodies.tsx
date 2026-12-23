@@ -65,10 +65,11 @@ export function createFillBodyBuilders(ctx: FillBodyBuildersContext): {
     })
 
   const renderInlineFlowBody = (opts?: FillInlineFlowOptions): ReactNode => {
+    const activeMedia = opts?.omitMedia === true ? null : media
     if (item.lines !== undefined) {
       return (
         <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
-          {media}
+          {activeMedia}
           {audioCueNode}
           {renderInlineFlowLinesRange(0, undefined, opts)}
         </div>
@@ -77,7 +78,7 @@ export function createFillBodyBuilders(ctx: FillBodyBuildersContext): {
     if (isContext) {
       return (
         <div className="eb-f-lines" data-solo={!item.speaker ? 'true' : undefined}>
-          {media}
+          {activeMedia}
           {item.speaker ? <span className="eb-f-who">{renderInlineEmphasis(item.speaker)}</span> : null}
           <p className={`eb-f-text${preserveNewlines ? ' whitespace-pre-line' : ''}`}>
             {audioCueNode}

@@ -1,14 +1,12 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
 
 import { EbookHostOverrideProvider, useHost } from '../../core/kit/context.tsx'
-import { renderInlineEmphasis, stripInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
+import { renderInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
 import type { QuestionPresentationStrategy } from '../../core/strategies/contracts.ts'
 import { textbookQuestionStrategy } from '../../core/strategies/question-textbook.tsx'
+import { KgiuChoiceList, KgiuChoiceOption } from './choice-helpers.tsx'
 import { KgiuFillBody, KgiuFillItem } from './fill-layouts.tsx'
 import { KgiuItemGroups } from './media-blocks.tsx'
-
-const CIRCLED_NUMS = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'] as const
-const HAS_CIRCLED_PREFIX_RE = /^\s*[①-⑩]/
 
 const KgiuExerciseToggleContext = createContext<{ blockId: string; toggleControl: ReactNode } | null>(null)
 export const KgiuContinuedFirstContext = createContext<ReadonlySet<string>>(new Set())
@@ -238,62 +236,7 @@ export function createKgiuQuestionStrategy(options?: {
         </div>
       )
     },
-    ChoiceList: ({ groupProps, choiceLayout, allShort, children }) => {
-      const twoCols = choiceLayout === 'row' || allShort === true
-      return (
-        <div
-          {...groupProps}
-          data-choice-layout={twoCols ? 'kgiu-2col' : 'kgiu-1col'}
-          className={twoCols ? 'grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2 sm:pl-6' : 'flex flex-col gap-1 sm:pl-6'}
-        >
-          {children}
-        </div>
-      )
-    },
-    ChoiceOption: ({
-      optionId,
-      optionIndex,
-      rawLabel,
-      label,
-      selected,
-      disabled,
-      isCorrectRevealed,
-      isWrongSelected,
-      ariaLabel,
-      onSelect,
-    }) => {
-      const host = useHost()
-      const needsCircled =
-        optionIndex !== undefined &&
-        optionIndex < CIRCLED_NUMS.length &&
-        (rawLabel === undefined || !HAS_CIRCLED_PREFIX_RE.test(rawLabel))
-      return (
-        <button
-          type="button"
-          data-slot="row"
-          data-choice-option={optionId}
-          data-choice-selected={selected ? 'true' : undefined}
-          data-choice-correct-revealed={isCorrectRevealed ? 'true' : undefined}
-          data-choice-wrong={isWrongSelected ? 'true' : undefined}
-          aria-pressed={selected}
-          aria-label={ariaLabel ? stripInlineEmphasis(ariaLabel) : undefined}
-          disabled={disabled}
-          onClick={onSelect}
-          className="kgiu-choice-opt flex min-h-11 w-full cursor-pointer items-baseline gap-2 rounded-lg px-3 py-1.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default sm:min-h-10"
-        >
-          {needsCircled ? (
-            <span aria-hidden="true" className="shrink-0 font-sans text-base font-semibold">
-              {CIRCLED_NUMS[optionIndex]}
-            </span>
-          ) : null}
-          <span className="min-w-0 flex-1 text-pretty">{label}</span>
-          {isCorrectRevealed ? (
-            <span data-revealed-correct="" className="shrink-0 font-sans text-xs font-bold text-[var(--eb-grade-correct-ink)]">
-              ✓ {host.t('ebook.exercise.correctOptionMark')}
-            </span>
-          ) : null}
-        </button>
-      )
-    },
+    ChoiceList: KgiuChoiceList,
+    ChoiceOption: KgiuChoiceOption,
   }
 }

@@ -1,6 +1,14 @@
-import type { ReactNode } from 'react'
+import { useContext, type ReactNode } from 'react'
 
 import type { FillItemRenderProps } from '../../core/strategies/contracts.ts'
+import {
+  hasFillPromptContent,
+  KgiuItemHeadline,
+  KgiuItemSourceBox,
+  KgiuPageKindContext,
+  renderKgiuChapterTestStemItem,
+  renderKgiuItemBox,
+} from './fill-prompt-helpers.tsx'
 
 export { KgiuFillBody } from './fill-body-layouts.tsx'
 
@@ -9,75 +17,118 @@ type KgiuFillItemLayout = (props: FillItemRenderProps) => ReactNode
 function renderKgiuItemShell(
   props: FillItemRenderProps,
   body: ReactNode,
-  opts?: { bogiBox?: boolean; bogiSpanFull?: boolean },
+  opts?: { bogiBox?: boolean; bogiSpanFull?: boolean; omitPrompt?: boolean; omitHintHead?: boolean; alignTop?: boolean },
 ): ReactNode {
   const isBogiGiven = props.isAllGiven && props.sourceLabel?.trim() === '보기'
+  const showHeadlinePrompt = opts?.omitPrompt !== true && hasFillPromptContent(props)
+  const hintHeadNode = opts?.omitHintHead ? null : props.hintHead
+  const headlineNode = showHeadlinePrompt ? (
+    <KgiuItemHeadline itemId={props.itemId} {...props.promptParts} />
+  ) : null
+
   if (isBogiGiven && opts?.bogiBox === false) {
     return (
-      <div
-        data-given-item="true"
-        data-bogi-item="true"
-        data-has-media={props.media !== null ? 'true' : undefined}
-        className="eb-f-item text-base leading-relaxed"
-      >
-        <span className="kgiu-bogi-pill shrink-0 rounded px-2 py-0.5 font-sans text-xs font-bold leading-none">
-          보기
-        </span>
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          {props.prompt}
-          {props.hintHead}
-          {body}
-          {props.openSamples}
+      <div className="flex flex-col gap-1.5">
+        {headlineNode}
+        <div
+          data-given-item="true"
+          data-bogi-item="true"
+          data-has-media={props.media !== null || props.itemMedia !== null ? 'true' : undefined}
+          className={`eb-f-item text-base leading-relaxed${opts?.alignTop ? ' items-start' : ''}`}
+        >
+          <span className="kgiu-bogi-pill shrink-0 rounded px-2 py-0.5 font-sans text-xs font-bold leading-none">
+            보기
+          </span>
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            {hintHeadNode}
+            {body}
+            {props.openSamples}
+          </div>
         </div>
       </div>
     )
   }
 
   if (isBogiGiven) {
-    return (
+    const bogiInner = (
       <div
         data-given-item="true"
         data-bogi-item="true"
-        className={`kgiu-bogi-box flex flex-wrap items-baseline gap-3 rounded-lg border border-dotted px-4 py-3 text-base leading-relaxed${
-          opts?.bogiSpanFull ? ' sm:col-span-2' : ''
-        }`}
+        className={`kgiu-bogi-box flex flex-wrap gap-3 rounded-lg border border-dotted px-4 py-3 text-base leading-relaxed${
+          opts?.alignTop ? ' items-start' : ' items-baseline'
+        }${opts?.bogiSpanFull ? ' sm:col-span-2' : ''}`}
       >
         <span className="kgiu-bogi-pill shrink-0 rounded px-2 py-0.5 font-sans text-xs font-bold leading-none">
           보기
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          {props.prompt}
-          {props.hintHead}
+          {hintHeadNode}
           {body}
           {props.openSamples}
         </div>
       </div>
     )
+    return headlineNode ? (
+      <div className={`flex flex-col gap-1.5${opts?.bogiSpanFull ? ' sm:col-span-2' : ''}`}>
+        {headlineNode}
+        {bogiInner}
+      </div>
+    ) : (
+      bogiInner
+    )
   }
 
-  return (
+  const row = (
     <div
       data-numbered-row={!props.hideNumber ? '' : undefined}
       data-given-item={props.isAllGiven ? 'true' : undefined}
       data-no-num={props.number === null ? 'true' : undefined}
-      data-has-media={props.media !== null ? 'true' : undefined}
-      className="eb-f-item text-base leading-relaxed"
+      data-has-media={props.media !== null || props.itemMedia !== null ? 'true' : undefined}
+      className={`eb-f-item text-base leading-relaxed${opts?.alignTop ? ' items-start' : ''}`}
     >
       {props.number}
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        {props.prompt}
-        {props.hintHead}
+        {hintHeadNode}
         {body}
         {props.openSamples}
       </div>
     </div>
   )
+
+  return headlineNode ? (
+    <div className="flex flex-col gap-1.5">
+      {headlineNode}
+      {row}
+    </div>
+  ) : (
+    row
+  )
 }
 
 function renderDefaultInlineFlowItem(
   props: FillItemRenderProps,
-  opts?: { passageStyle?: boolean; bogiSpanFull?: boolean },
+  opts?: { passageStyle?: boolean; bogiSpanFull?: boolean; omitPrompt?: boolean },
 ): ReactNode {
+  if (props.itemMedia !== null && props.itemHint !== null) {
+    const body = (
+      <div data-kgiu-media-hint-row="true" className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
+        <div className="kgiu-item-media-col flex flex-col items-center gap-1 sm:shrink-0">
+          {props.itemMedia}
+          <div className="kgiu-item-media-hint text-center">{props.itemHint}</div>
+        </div>
+        <div className="min-w-0 flex-1">
+          {props.renderInlineFlowBody({ omitMedia: true, passageStyle: opts?.passageStyle })}
+        </div>
+      </div>
+    )
+    return renderKgiuItemShell(props, body, {
+      bogiSpanFull: opts?.bogiSpanFull,
+      omitPrompt: opts?.omitPrompt,
+      omitHintHead: true,
+      alignTop: true,
+    })
+  }
+
   const flowBody = props.renderInlineFlowBody(opts?.passageStyle ? { passageStyle: true } : undefined)
   const body =
     props.hasLines || props.media === null ? (
@@ -88,7 +139,7 @@ function renderDefaultInlineFlowItem(
         {flowBody}
       </div>
     )
-  return renderKgiuItemShell(props, body, { bogiSpanFull: opts?.bogiSpanFull })
+  return renderKgiuItemShell(props, body, { bogiSpanFull: opts?.bogiSpanFull, omitPrompt: opts?.omitPrompt })
 }
 
 function renderSpeechBubbleItem(props: FillItemRenderProps, withArrow: boolean): ReactNode {
@@ -138,6 +189,19 @@ function renderSpeechBubbleItem(props: FillItemRenderProps, withArrow: boolean):
   return renderKgiuItemShell(props, body)
 }
 
+function renderItemSourceItem(props: FillItemRenderProps): ReactNode {
+  if (props.isContext) return renderKgiuContextItem(props)
+  const sourceBox = hasFillPromptContent(props) ? (
+    <KgiuItemSourceBox itemId={props.itemId} {...props.promptParts} />
+  ) : null
+  return (
+    <div data-kgiu-item-source-group={props.itemId} className="flex flex-col gap-2">
+      {sourceBox}
+      {renderDefaultInlineFlowItem(props, { omitPrompt: true })}
+    </div>
+  )
+}
+
 function renderColumns3Item(props: FillItemRenderProps): ReactNode {
   if (props.isContext) return renderKgiuContextItem(props)
   const flowBody = props.renderInlineFlowBody()
@@ -173,7 +237,7 @@ function renderKgiuContextItem(props: FillItemRenderProps): ReactNode {
   )
 }
 
-const KGIU_FILL_ITEM_LAYOUTS: Readonly<Record<string, KgiuFillItemLayout>> = {
+export const KGIU_FILL_ITEM_LAYOUTS: Readonly<Record<string, KgiuFillItemLayout>> = {
   'speech-bubble': (props) => renderSpeechBubbleItem(props, false),
   'speech-bubble-arrow': (props) => renderSpeechBubbleItem(props, true),
   'passage-box': (props) =>
@@ -181,14 +245,21 @@ const KGIU_FILL_ITEM_LAYOUTS: Readonly<Record<string, KgiuFillItemLayout>> = {
   'columns-2': (props) =>
     props.isContext ? renderKgiuContextItem(props) : renderDefaultInlineFlowItem(props, { bogiSpanFull: true }),
   'columns-3': renderColumns3Item,
+  'item-source': renderItemSourceItem,
+  'item-box': (props) => renderKgiuItemBox(props, renderKgiuContextItem),
+  'stem-box': (props) => renderKgiuChapterTestStemItem(props, true, renderKgiuContextItem),
 }
 
 export function KgiuFillItem(props: FillItemRenderProps): ReactNode {
+  const pageKind = useContext(KgiuPageKindContext)
   if (!props.isContext && !props.hasSegmentsOrLines) {
     return props.renderSingleBlank({ useEmUnits: true })
   }
   const specialized = props.appearance !== undefined ? KGIU_FILL_ITEM_LAYOUTS[props.appearance] : undefined
   if (specialized !== undefined) return specialized(props)
   if (props.isContext) return renderKgiuContextItem(props)
+  if (pageKind === 'chapter-test' && hasFillPromptContent(props)) {
+    return renderKgiuChapterTestStemItem(props, false, renderKgiuContextItem)
+  }
   return renderDefaultInlineFlowItem(props)
 }

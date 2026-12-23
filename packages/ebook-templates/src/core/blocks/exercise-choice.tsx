@@ -214,7 +214,8 @@ export function ExerciseChoiceView({ block, session }: { block: ChoiceBlock; ses
         groupProps={optionGroup}
         choiceLayout={item.choiceLayout}
         optionCount={item.options.length}
-        allShort={item.options.every((opt) => stripInlineEmphasis(opt.label).trim().length <= 18)}
+        allShort={item.options.every((opt) => !opt.label.includes('\n') && stripInlineEmphasis(opt.label).trim().length <= 18)}
+        optionLabels={item.options.map((opt) => opt.label)}
       >
         {item.options.map((opt, optIdx) => (
           <question.ChoiceOption

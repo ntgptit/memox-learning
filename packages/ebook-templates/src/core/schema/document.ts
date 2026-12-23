@@ -357,6 +357,9 @@ const BLOCK_MATERIAL_KINDS: ReadonlySet<EbookBlock['kind']> = new Set([
   'labeled-diagram',
   'cue-table',
   'example-box',
+  'reading-passage',
+  'dialogue',
+  'artifact-card',
 ])
 
 function refineMaterialBlocks(page: { blocks: ReadonlyArray<EbookBlock> }, pageIdx: number, ctx: z.RefinementCtx): void {
@@ -375,7 +378,7 @@ function refineMaterialBlocks(page: { blocks: ReadonlyArray<EbookBlock> }, pageI
           ctx.addIssue({
             code: 'custom',
             path,
-            message: `block material "${id}" must be illustration, illustration-gallery, labeled-diagram, cue-table or example-box`,
+            message: `block material "${id}" must be illustration, illustration-gallery, labeled-diagram, cue-table, example-box, reading-passage, dialogue or artifact-card`,
           })
         }
         if (target.frame?.frameId !== block.frame?.frameId) {

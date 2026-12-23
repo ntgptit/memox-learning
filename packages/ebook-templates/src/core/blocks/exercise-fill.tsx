@@ -64,13 +64,14 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
     )
     const hintId = hintIdOf(item)
     const describedBy = isContext ? undefined : hintId
+    const itemHintNode = hintId !== undefined ? <BookItemHint id={hintId} text={item.hint} /> : null
     const hintHead =
-      hintId === undefined ? null : itemMediaNode === null ? (
-        <BookItemHint id={hintId} text={item.hint} />
+      itemHintNode === null ? null : itemMediaNode === null ? (
+        itemHintNode
       ) : (
         <div data-fill-hint-head="" className="flex items-center gap-2">
           {itemMediaNode}
-          <BookItemHint id={hintId} text={item.hint} />
+          {itemHintNode}
         </div>
       )
     const media = hintHead === null ? itemMediaNode : null
@@ -139,7 +140,10 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
           hideNumber={hideNumber}
           number={numberNode}
           prompt={promptNode}
+          promptParts={promptParts}
           hintHead={hintHead}
+          itemMedia={itemMediaNode}
+          itemHint={itemHintNode}
           media={media}
           audioCue={audioCueNode}
           openSamples={openSamplesNode}
@@ -206,6 +210,20 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
     )
 
   if (CustomFillBody !== undefined) {
+    const rowEntries = items.map((item, idx) => {
+      const isCtx = isExerciseFillContextItem(item)
+      const kind: 'context' | 'given' | 'question' = isCtx
+        ? 'context'
+        : isExerciseFillAllGivenItem(item)
+          ? 'given'
+          : 'question'
+      return {
+        itemId: item.itemId,
+        kind,
+        sourceLabel: item.sourceLabel,
+        node: sentenceRows[idx],
+      }
+    })
     return (
       <CustomFillBody
         appearance={appearance}
@@ -216,6 +234,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
         wordBank={wordBankNode}
         materials={materialIds.map((id) => ({ id, kind: pageMaterials.get(id)?.kind }))}
         renderMaterials={(ids) => <ItemMaterials ids={ids} />}
+        rowEntries={rowEntries}
         rows={rowsNode}
       />
     )

@@ -11,6 +11,7 @@ import {
   checkBookCssDomCoupling,
   checkCorePrivateTokens,
   checkLineCountCap,
+  checkSeriesNoChildPropsAccessAst,
   checkStrategyBooleanMembersAst,
   collectPrivateStyleTokens,
   countFileLines,
@@ -384,6 +385,33 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
         'export interface DemoStrategy { readonly id: string; readonly enabled?: boolean }',
       ),
     ).toHaveLength(1)
+  })
+
+  it('forbids inspecting React children or reading child .props in src/series and src/volumes', () => {
+    const bookCodeFiles = codeFiles.filter((file) => {
+      const rel = formatRel(pkgRoot, file)
+      return rel.startsWith('src/series/') || rel.startsWith('src/volumes/')
+    })
+    const violations: string[] = []
+    for (const file of bookCodeFiles) {
+      const rel = formatRel(pkgRoot, file)
+      violations.push(...checkSeriesNoChildPropsAccessAst(repoRoot, rel, readFileSync(file, 'utf8')))
+    }
+    expect(violations).toEqual([])
+    expect(
+      checkSeriesNoChildPropsAccessAst(
+        repoRoot,
+        'src/series/demo/x.tsx',
+        'const rows = Children.toArray(props.rows); const p = isValidElement(rows[0]) ? rows[0].props : null;',
+      ),
+    ).toHaveLength(2)
+    expect(
+      checkSeriesNoChildPropsAccessAst(
+        repoRoot,
+        'src/series/demo/x.tsx',
+        'export function Demo(props: { items: readonly { kind: string }[] }) { return props.items.length }',
+      ),
+    ).toEqual([])
   })
 
   it('forbids series/volume CSS from tying or losing specificity against Core primitives.css', () => {

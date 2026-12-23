@@ -30,6 +30,50 @@
   text-indent: -1rem;
 }
 
+/* K26/K27: rectangular framed source box & per-item box (thin border, subtle bottom shadow) */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-item-source-box,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-item-box {
+  background-color: var(--eb-paper);
+  border: 1px solid var(--eb-field-edge);
+  border-radius: 2px;
+  padding: 0.875rem 1.125rem;
+  box-shadow: 0 2px 4px color-mix(in srgb, var(--eb-ink) 8%, transparent);
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-item-source-box .kgiu-item-source-text,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-item-box [data-passage-prose="true"] {
+  font-family: var(--kgiu-serif);
+  font-size: inherit;
+  text-indent: 1em;
+}
+
+/* K27/K28: bold sans ink headline (same size as sentence, never red, never small) */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-item-headline {
+  font-family: var(--kgiu-sans);
+  font-size: inherit;
+  font-weight: 700;
+  color: var(--eb-ink);
+}
+
+/* K33: merged two-column bogi box strips nested inner box border/padding */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-bogi-merged .kgiu-bogi-box {
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  padding: 0;
+  box-shadow: none;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-item-media-hint {
+  font-family: var(--kgiu-sans);
+  font-size: calc(0.875rem * var(--eb-font-scale, 1));
+  color: var(--eb-ink);
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-turn-speaker {
+  color: var(--eb-ink);
+}
+
 /* Dotted dividers between large-picture fill items & speech-bubble styles (UO-22 / K3) */
 [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind="exercise-fill"] [data-media-size="large"] > .eb-f-item + .eb-f-item {
   border-top: 1px dotted var(--eb-paper-edge);

@@ -7,10 +7,11 @@ import type { EbookBlock, EbookItemGradeStatus } from '../../core/schema/index.t
 
 export type MatchBlock = Extract<EbookBlock, { kind: 'exercise-match' }>
 
-const CIRCLED_ALPHA = 'ⓐⓑⓒⓓⓔⓕⓖⓗⓘⓙⓚⓛⓜⓝⓞⓟⓠⓡⓢⓣ'
+export const KGIU_DEFAULT_MATCH_BADGES = 'ⓐⓑⓒⓓⓔⓕⓖⓗⓘⓙⓚⓛⓜⓝⓞⓟⓠⓡⓢⓣ'
+export const KGIU_JAMO_MATCH_BADGES = '㉠㉡㉢㉣㉤㉥㉦㉧㉨㉩㉪㉫㉬㉭'
 
-export function alphaBadge(index: number): string {
-  return index >= 0 && index < CIRCLED_ALPHA.length ? CIRCLED_ALPHA[index]! : `(${String(index + 1)})`
+export function alphaBadge(index: number, badges: string = KGIU_DEFAULT_MATCH_BADGES): string {
+  return index >= 0 && index < badges.length ? badges[index]! : `(${String(index + 1)})`
 }
 
 export function computeLeftNumbers(leftItems: MatchBlock['payload']['leftItems']): string[] {

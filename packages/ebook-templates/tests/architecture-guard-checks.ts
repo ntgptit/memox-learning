@@ -299,6 +299,39 @@ export function checkBookCssDomCoupling(relPath: string, css: string): string[] 
   return violations
 }
 
+export function checkSeriesNoChildPropsAccessAst(repoRoot: string, relPath: string, sourceText: string): string[] {
+  const ts = loadTs(repoRoot)
+  const sf = ts.createSourceFile(
+    relPath,
+    sourceText,
+    ts.ScriptTarget.Latest,
+    true,
+    relPath.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+  )
+  const violations: string[] = []
+  const lineOf = (node: TsNode): number => (sf.getLineAndCharacterOfPosition?.(node.getStart(sf)).line ?? 0) + 1
+  const CHILDREN_METHODS = new Set(['toArray', 'map', 'forEach', 'only', 'count'])
+
+  const visit = (node: TsNode) => {
+    if (ts.isPropertyAccessExpression(node) && node.name.text === 'props') {
+      violations.push(`${relPath}:${String(lineOf(node))}: reads ".props" on child element "${node.getText(sf)}"`)
+    }
+    if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
+      const target = node.expression.expression
+      const method = node.expression.name.text
+      const isChildrenObj =
+        (ts.isIdentifier(target) && target.text === 'Children') ||
+        (ts.isPropertyAccessExpression(target) && target.name.text === 'Children')
+      if (isChildrenObj && CHILDREN_METHODS.has(method)) {
+        violations.push(`${relPath}:${String(lineOf(node))}: inspects React children via Children.${method}()`)
+      }
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(sf)
+  return violations
+}
+
 export function countFileLines(filePath: string): number {
   return readFileSync(filePath, 'utf8').split(/\r?\n/).length
 }

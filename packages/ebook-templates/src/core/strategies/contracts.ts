@@ -123,6 +123,13 @@ export interface FillMaterialEntry {
   readonly kind: EbookBlock['kind'] | undefined
 }
 
+export interface FillBodyRowEntry {
+  readonly itemId: string
+  readonly kind: 'context' | 'given' | 'question'
+  readonly sourceLabel?: string
+  readonly node: ReactNode
+}
+
 export interface FillBodyRenderProps {
   readonly appearance?: string
   readonly layout: 'sentences' | 'dialogue'
@@ -132,12 +139,14 @@ export interface FillBodyRenderProps {
   readonly wordBank: ReactNode
   readonly materials: readonly FillMaterialEntry[]
   readonly renderMaterials: (ids: readonly string[]) => ReactNode
+  readonly rowEntries: readonly FillBodyRowEntry[]
   readonly rows: ReactNode
 }
 
 export interface FillInlineFlowOptions {
   readonly inlineLineBlanks?: boolean
   readonly passageStyle?: boolean
+  readonly omitMedia?: boolean
 }
 
 export interface FillItemRenderProps {
@@ -154,7 +163,10 @@ export interface FillItemRenderProps {
   readonly hideNumber: boolean
   readonly number: ReactNode
   readonly prompt: ReactNode
+  readonly promptParts: { readonly source?: string; readonly translated?: string }
   readonly hintHead: ReactNode
+  readonly itemMedia: ReactNode
+  readonly itemHint: ReactNode
   readonly media: ReactNode
   readonly audioCue: ReactNode
   readonly openSamples: ReactNode
@@ -192,6 +204,7 @@ export interface QuestionPresentationStrategy {
     choiceLayout?: 'stack' | 'row'
     optionCount?: number
     allShort?: boolean
+    optionLabels?: readonly string[]
     children: ReactNode
   }) => ReactNode
   readonly ChoiceOption: (props: ChoiceOptionRenderProps) => ReactNode

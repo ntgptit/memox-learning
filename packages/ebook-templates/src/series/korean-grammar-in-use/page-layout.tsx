@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react'
 import { isExerciseBlock, type EbookBlock } from '../../core/schema/index.ts'
 import type { PageLayoutStrategy } from '../../core/strategies/contracts.ts'
 import { groupFrameRuns, renderFrameBlocks, type FrameRenderProps } from '../../core/strategies/page-frames.tsx'
+import { KgiuPageKindContext } from './fill-prompt-helpers.tsx'
 import {
   frameAccessibleLabel,
   KgiuFrameGroup,
@@ -144,7 +145,8 @@ export function createKgiuPageLayout(options?: {
       const runs = groupFrameRuns(visibleBlocks)
 
       return (
-        <KgiuContinuedFirstContext.Provider value={firstContinuedBlockIds}>
+        <KgiuPageKindContext.Provider value={page.pageKind}>
+          <KgiuContinuedFirstContext.Provider value={firstContinuedBlockIds}>
           <KgiuSharedExerciseTranslationContext.Provider
             value={{
               revealedByExerciseId,
@@ -211,6 +213,7 @@ export function createKgiuPageLayout(options?: {
             </KgiuDrillTipContext.Provider>
           </KgiuSharedExerciseTranslationContext.Provider>
         </KgiuContinuedFirstContext.Provider>
+        </KgiuPageKindContext.Provider>
       )
     },
   }

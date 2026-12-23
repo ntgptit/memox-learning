@@ -8,11 +8,23 @@ import type { EbookAnswerValue, EbookItemGradeStatus } from '../../core/schema/i
 import {
   alphaBadge,
   computeLeftNumbers,
+  KGIU_DEFAULT_MATCH_BADGES,
   MatchLinesSvg,
   MatchMediaThumb,
   useMatchLineCoords,
   type MatchBlock,
 } from './match-helpers.tsx'
+
+export interface KgiuExerciseMatchProps {
+  block: MatchBlock
+  mode: EbookRenderMode
+  answersByItem: Readonly<Record<string, EbookAnswerValue | undefined>>
+  statusOf: (itemId: string) => EbookItemGradeStatus | undefined
+  lockedOf: (itemId: string) => boolean
+  isAnswerRevealed: (itemId: string) => boolean
+  onMatch: (itemId: string, optionId: string | null) => void
+  rightBadges?: string
+}
 
 export function KgiuExerciseMatch({
   block,
@@ -21,15 +33,8 @@ export function KgiuExerciseMatch({
   lockedOf,
   isAnswerRevealed,
   onMatch,
-}: {
-  block: MatchBlock
-  mode: EbookRenderMode
-  answersByItem: Readonly<Record<string, EbookAnswerValue | undefined>>
-  statusOf: (itemId: string) => EbookItemGradeStatus | undefined
-  lockedOf: (itemId: string) => boolean
-  isAnswerRevealed: (itemId: string) => boolean
-  onMatch: (itemId: string, optionId: string | null) => void
-}): ReactNode {
+  rightBadges = KGIU_DEFAULT_MATCH_BADGES,
+}: KgiuExerciseMatchProps): ReactNode {
   const host = useHost()
   const [activeLeftId, setActiveLeftId] = useState<string | null>(null)
   const [announcement, setAnnouncement] = useState<string>('')
@@ -142,7 +147,7 @@ export function KgiuExerciseMatch({
                       {renderInlineEmphasis(left.label)}
                     </span>
                     {pairedIdx !== undefined ? (
-                      <span className="kgiu-match-pair-tag shrink-0 font-sans text-xs font-bold">{alphaBadge(pairedIdx)}</span>
+                      <span className="kgiu-match-pair-tag shrink-0 font-sans text-xs font-bold">{alphaBadge(pairedIdx, rightBadges)}</span>
                     ) : null}
                   </div>
                 ) : (
@@ -163,7 +168,7 @@ export function KgiuExerciseMatch({
                     </span>
                     {pairedIdx !== undefined ? (
                       <span data-match-pair-badge="" className="kgiu-match-pair-tag shrink-0 font-sans text-xs font-bold">
-                        {alphaBadge(pairedIdx)}
+                        {alphaBadge(pairedIdx, rightBadges)}
                       </span>
                     ) : null}
                   </button>
@@ -184,7 +189,7 @@ export function KgiuExerciseMatch({
                   ) : null}
                   {revealed && correctOpt && correctIdx !== undefined ? (
                     <span data-revealed-answer={left.itemId} className="eb-revealed-answer">
-                      {host.t('ebook.exercise.answerPrefix')}: {alphaBadge(correctIdx)}{' '}
+                      {host.t('ebook.exercise.answerPrefix')}: {alphaBadge(correctIdx, rightBadges)}{' '}
                       {correctOpt.labelHidden ? '' : renderInlineEmphasis(correctOpt.label)}
                     </span>
                   ) : null}
@@ -197,7 +202,7 @@ export function KgiuExerciseMatch({
 
       <div className="col-start-3 flex flex-col justify-between gap-3">
         {rightOptions.map((opt, optIdx) => {
-          const badge = alphaBadge(optIdx)
+          const badge = alphaBadge(optIdx, rightBadges)
           const canPick = activeLeftId !== null
           return (
             <div key={opt.optionId} data-match-right={opt.optionId} className="flex items-center gap-2">
@@ -232,4 +237,11 @@ export function KgiuExerciseMatch({
       </div>
     </div>
   )
+}
+
+export function createKgiuExerciseMatch(options?: { rightBadges?: string }) {
+  const rightBadges = options?.rightBadges ?? KGIU_DEFAULT_MATCH_BADGES
+  return function KgiuConfiguredExerciseMatch(props: Omit<KgiuExerciseMatchProps, 'rightBadges'>): ReactNode {
+    return <KgiuExerciseMatch {...props} rightBadges={rightBadges} />
+  }
 }

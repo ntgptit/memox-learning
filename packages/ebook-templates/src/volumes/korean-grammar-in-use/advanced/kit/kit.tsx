@@ -16,6 +16,8 @@ import {
   kgiuSeriesCoreKit,
   kgiuSeriesOptionalCapabilities,
 } from '../../../../series/korean-grammar-in-use/kit.tsx'
+import { createKgiuExerciseMatch } from '../../../../series/korean-grammar-in-use/match-exercise.tsx'
+import { KGIU_JAMO_MATCH_BADGES } from '../../../../series/korean-grammar-in-use/match-helpers.tsx'
 import { createKgiuQuestionStrategy } from '../../../../series/korean-grammar-in-use/question-strategy.tsx'
 
 function OpenerBrushRing({ badge }: { badge: string }): ReactNode {
@@ -278,7 +280,10 @@ const advancedCoreKit: EbookCoreKit = {
 
 export const kgiuAdvancedKit: EbookTemplateKit = defineEbookKit({
   coreKit: advancedCoreKit,
-  optionalCapabilities: kgiuSeriesOptionalCapabilities,
+  optionalCapabilities: {
+    ...kgiuSeriesOptionalCapabilities,
+    ExerciseMatch: createKgiuExerciseMatch({ rightBadges: KGIU_JAMO_MATCH_BADGES }),
+  },
   strategies: {
     ...defaultStrategies,
     pageLayout: advancedPageLayout,
