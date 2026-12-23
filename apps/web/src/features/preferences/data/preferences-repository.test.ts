@@ -62,6 +62,7 @@ describe('user preferences (local SQLite)', () => {
       'story.reader.line_height': 'normal',
       'story.reader.font_family': 'sans',
       'story.reader.inline_comments': true,
+      'story.reader.inline_translations': true,
       'reader.surface': 'default',
     })
   })

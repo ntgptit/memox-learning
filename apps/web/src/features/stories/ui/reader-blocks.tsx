@@ -35,6 +35,7 @@ export interface ReaderBlocksProps {
   lineHeight?: ReaderLineHeight
   fontFamily?: ReaderFontFamily
   inlineComments?: boolean
+  inlineTranslations?: boolean
 }
 
 const LINE_HEIGHT_CLASS: Readonly<Record<ReaderLineHeight, string>> = {
@@ -157,9 +158,10 @@ function Paragraph({ block, props, part, savedHintId }: { block: TextBlock; prop
   const t = useT()
   const fontStyle = useCardFontStyle(props.lang)
   const translated = block.translation !== undefined && block.translation !== ''
-  const shown = translated && (props.translationsShown || props.shownParagraphs.has(block.id))
+  const inlineTranslations = props.inlineTranslations !== false
+  const shown = translated && (props.translationsShown || (inlineTranslations && props.shownParagraphs.has(block.id)))
   const showCommentButton = (props.showParagraphComments ?? true) && props.inlineComments !== false
-  const showTranslationButton = translated && !props.translationsShown
+  const showTranslationButton = translated && inlineTranslations && !props.translationsShown
   const hasActions = showTranslationButton || showCommentButton
   const lineClass = LINE_HEIGHT_CLASS[props.lineHeight ?? 'normal']
   const Text = block.kind === 'quote' ? 'blockquote' : 'p'

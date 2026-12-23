@@ -519,6 +519,7 @@ export const vi = {
   'story.reader.lineHeight.normal': 'Vừa',
   'story.reader.lineHeight.relaxed': 'Thoáng',
   'story.reader.inlineComments': 'Bình luận từng đoạn',
+  'story.reader.inlineTranslations': 'Dịch từng đoạn',
   'story.reader.toc': 'Mục lục chương',
   'story.reader.scrub': 'Tua vị trí trong chương',
 } as const
@@ -1044,6 +1045,7 @@ export const en: Record<keyof typeof vi, string> = {
   'story.reader.lineHeight.normal': 'Normal',
   'story.reader.lineHeight.relaxed': 'Relaxed',
   'story.reader.inlineComments': 'Inline paragraph comments',
+  'story.reader.inlineTranslations': 'Inline paragraph translations',
   'story.reader.toc': 'Table of contents',
   'story.reader.scrub': 'Scrub chapter position',
 }
@@ -1569,6 +1571,7 @@ export const ko: Record<keyof typeof vi, string> = {
   'story.reader.lineHeight.normal': '보통',
   'story.reader.lineHeight.relaxed': '넓게',
   'story.reader.inlineComments': '문단별 댓글',
+  'story.reader.inlineTranslations': '문단별 번역',
   'story.reader.toc': '챕터 목차',
   'story.reader.scrub': '챕터 내 위치 이동',
 }

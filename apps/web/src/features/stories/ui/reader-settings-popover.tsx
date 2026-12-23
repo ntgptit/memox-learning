@@ -44,14 +44,17 @@ const LINE_HEIGHT_LABEL: Readonly<Record<ReaderLineHeight, MessageId>> = {
 export function ReaderSettingsPopover({
   font,
   appearance,
+  hasTranslations,
 }: {
   font: ReaderViewProps['font']
   appearance?: ReaderAppearanceControls
+  hasTranslations: boolean
 }) {
   const t = useT()
   const readerSurface = useReaderTheme(appearance?.surfaceSync)
   const followId = useId()
   const inlineCommentsId = useId()
+  const inlineTranslationsId = useId()
   if (font === null && appearance === undefined) return null
 
   return (
@@ -173,6 +176,14 @@ export function ReaderSettingsPopover({
                 </label>
                 <Switch id={inlineCommentsId} checked={appearance.inlineComments} onCheckedChange={appearance.onInlineCommentsChange} />
               </div>
+              {hasTranslations ? (
+                <div className="flex items-center justify-between gap-2">
+                  <label htmlFor={inlineTranslationsId} className="type-label text-foreground">
+                    {t('story.reader.inlineTranslations')}
+                  </label>
+                  <Switch id={inlineTranslationsId} checked={appearance.inlineTranslations} onCheckedChange={appearance.onInlineTranslationsChange} />
+                </div>
+              ) : null}
             </>
           )}
         </div>

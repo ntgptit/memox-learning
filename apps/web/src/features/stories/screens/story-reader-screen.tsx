@@ -279,6 +279,7 @@ function StoryReaderContent({ storyId, chapterId, onRetry }: { storyId: string; 
           lineHeight: appearance.lineHeight,
           fontFamily: appearance.fontFamily,
           inlineComments: appearance.inlineComments,
+          inlineTranslations: appearance.inlineTranslations,
         }}
         panel={{
           layout,
