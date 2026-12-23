@@ -34,8 +34,8 @@ similar:
   query: "rg -l -- '--clay-' apps/web/src"
   results:
     - where: apps/web/src/shared/ui/objects/daypart.tsx
-      action: not_applicable
-      note: Bốn biểu tượng buổi trong ngày cỡ nhỏ ở lời chào trang Học; ngoài phạm vi chủ dự án giao (bộ thẻ), đã nêu trong báo cáo để chủ dự án quyết
+      action: fixed
+      note: Bốn biểu tượng buổi trong ngày vẽ lại cùng kiểu và cùng token, chủ dự án giao sau khi đọc báo cáo
     - where: apps/web/src/shared/ui/objects/mini-objects.tsx
       action: not_applicable
       note: Cúp và chìa khoá đã vẽ phẳng, chỉ mượn hai màu vàng của bộ đất sét

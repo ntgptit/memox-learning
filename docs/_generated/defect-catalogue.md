@@ -1319,7 +1319,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - Đã kiểm: Unit test của shared/ui, home, decks; ảnh /dev đủ 31 hình sáng và tối; khoá và tên hình không đổi
 - **Kiểm tra chỗ tương tự (横展開):**
   - Truy vấn: `rg -l -- '--clay-' apps/web/src`
-  - `not_applicable` apps/web/src/shared/ui/objects/daypart.tsx: Bốn biểu tượng buổi trong ngày cỡ nhỏ ở lời chào trang Học; ngoài phạm vi chủ dự án giao (bộ thẻ), đã nêu trong báo cáo để chủ dự án quyết
+  - `fixed` apps/web/src/shared/ui/objects/daypart.tsx: Bốn biểu tượng buổi trong ngày vẽ lại cùng kiểu và cùng token, chủ dự án giao sau khi đọc báo cáo
   - `not_applicable` apps/web/src/shared/ui/objects/mini-objects.tsx: Cúp và chìa khoá đã vẽ phẳng, chỉ mượn hai màu vàng của bộ đất sét
 - **Phòng ngừa:**
   - `test`: Mỗi hình chỉ dùng token --still-*, không gradient, filter hay màu trần, nên kiểu bóng nhựa không quay lại được. (`apps/web/src/shared/ui/illustration/cover-illustration.test.tsx`)
