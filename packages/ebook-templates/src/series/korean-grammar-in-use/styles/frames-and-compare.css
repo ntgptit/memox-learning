@@ -196,3 +196,19 @@
     text-wrap: balance;
   }
 }
+
+/* Compare heads are pale, so their bold words keep the ink of the head; the pale mark colour is for the dark heads of other tables */
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="compare-table"] {
+  --kgiu-head-strong: var(--kgiu-tbl-compare-ink);
+}
+
+/* The table in a "Check It Out!" note has a grey head (SC 307, 320), not the lavender one of "What's the Difference?" */
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-frame-note [data-kgiu-table="compare-table"] {
+  --kgiu-tbl-compare-head: #dddad5;
+  --kgiu-tbl-compare-ink: #1e1f2b;
+}
+
+.dark [data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-frame-note [data-kgiu-table="compare-table"] {
+  --kgiu-tbl-compare-head: #3a3732;
+  --kgiu-tbl-compare-ink: #f4f1ec;
+}

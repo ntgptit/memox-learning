@@ -7,7 +7,7 @@ export const FALLBACK_READING_MARKER_CLASS = 'ebook-reading-surface'
 
 export const fallbackReadingCoreKit: EbookCoreKit = {
   PageFrame: ({ pageLabel, children }) => (
-    <section data-object="" data-ebook-mode="reading" className="ebook-reading-surface mx-auto flex max-w-3xl break-keep flex-col gap-5 rounded-none border-0 border-b border-border bg-card px-3.5 py-4 text-foreground sm:gap-6 sm:rounded-2xl sm:border sm:p-6">
+    <section data-object="" data-ebook-mode="reading" className="ebook-reading-surface mx-auto flex max-w-3xl break-keep break-words flex-col gap-5 rounded-none border-0 border-b border-border bg-card px-3.5 py-4 text-foreground sm:gap-6 sm:rounded-2xl sm:border sm:p-6">
       {pageLabel.length > 0 ? <div className="text-right text-sm font-medium text-muted-foreground">{pageLabel}</div> : null}
       {children}
     </section>

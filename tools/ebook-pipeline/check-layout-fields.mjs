@@ -2,7 +2,8 @@
 // (K42 translationPlacement, K43 widthPercent on the picture itself, K49 example-box columns, K51 exercise-fill columns,
 //  K50 example-only fill, K52 3-column frames, K53 lines[].bullet, K54 group materials, K55 inline prompts,
 //  K56 target labels, match wordBank + labelHidden) renders as specified at 1440 px and collapses properly at 360 px,
-// K57–K69 (print-layout-checks.mjs), plus the KGIU print details that no field declares (print-detail-checks.mjs) and the line-flow rules (reading-flow-checks.mjs).
+// K57–K69 (print-layout-checks.mjs), plus the KGIU print details that no field declares (print-detail-checks.mjs), the line-flow rules (reading-flow-checks.mjs)
+// and the contrast of every text with its background, light and dark, in each language (text-contrast-checks.mjs).
 // Usage:
 //   EBOOK_WORKSPACE=<dir> node tools/ebook-pipeline/check-layout-fields.mjs [--targets beginner/unit-02,...]
 //     [--base-url http://127.0.0.1:4191] [--workspace <dir>, instead of EBOOK_WORKSPACE] [--widths 1440,360]
@@ -19,6 +20,7 @@ import { extractPrintLayout, measurePrintLayout } from './print-layout-checks.mj
 import { extractPrintPages, measurePrintPages } from './print-page-checks.mjs'
 import { measureCompareCards } from './compare-card-checks.mjs'
 import { measureLegendWords, measureQuestionText, measureRevealedChoices } from './question-text-checks.mjs'
+import { MIN_TEXT_CONTRAST, measureTextContrast } from './text-contrast-checks.mjs'
 import { extractSentenceTranslations, measureCellText, measureReadingAnswers, measureReadingMode, measureTranslations } from './translation-checks.mjs'
 import { extractLineBreaks, extractReadingChecks, measureLanding, measureLineBreaks, measureReadingFlow } from './reading-flow-checks.mjs'
 
@@ -161,6 +163,7 @@ async function measureLanguages(page, doc, prefix, { vw, reading }) {
     await button.click()
     await page.waitForTimeout(150)
     parts.push(await page.evaluate(measureTranslations, { list: extractSentenceTranslations(doc, JSON.parse(fs.readFileSync(file, 'utf8'))), lang }))
+    if (vw >= 640) parts.push(await page.evaluate(measureTextContrast, { min: MIN_TEXT_CONTRAST }))
     if (vw < 640 && reading) parts.push(await page.evaluate(measureCellText, { lang }))
     if (vw < 640 && !reading) parts.push(await page.evaluate(measureLegendWords, { lang }))
     if (lang === 'vi' && !reading) {

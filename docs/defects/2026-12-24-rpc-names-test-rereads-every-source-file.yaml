@@ -1,0 +1,51 @@
+id: 2026-12-24-rpc-names-test-rereads-every-source-file
+analysis_version: 2
+title: "rpc-names.test.ts hết giờ 5 giây trong gate vì mỗi ca đọc lại toàn bộ mã nguồn"
+status: FIXED
+kind: technical
+found_by: gate
+severity: minor
+area: [infrastructure]
+class: other
+pattern: environment-assumption
+symptom: |
+  Bước "unit tests by diff" của pnpm gate đỏ: hai ca "all exist in the database" và "include no old name" báo "Test timed out in 5000ms" (5,1–6,9 giây). Chạy riêng tệp thì 6/6 xanh, nên lúc đầu bị coi là do máy bận.
+detection: |
+  Đỏ ba lượt trên hai commit, lượt cuối khi máy đã rảnh (node scripts/unit-affected.mjs). Đo từng phần: liệt kê 2.676 tệp 55 ms, đọc hết 12,1 MB khoảng 1,2 giây mỗi lần, hai phép quét 20 và 42 ms.
+direct_cause: |
+  Ba ca thử đều gọi readFileSync cho cả 2.676 tệp. Khi nhóm 43 tệp test đọc đĩa chạy song song, mỗi lượt đọc 1,2 giây thành hơn 5 giây và tính vào thời gian chờ của ca.
+why_chain:
+  - Ca thử quá 5 giây vì phần lớn thời gian là đọc đĩa đồng bộ, không phải quét.
+  - Mỗi ca tự đọc lại cả cây nguồn vì test viết khi repo còn ít tệp, lúc đó một lượt đọc không đáng kể.
+  - Số tệp tăng dần mà không có gì báo thời gian của ca đang tiến gần mốc; lượt đỏ đầu tiên được giải thích là máy bận vì chạy riêng thì xanh.
+root_cause: |
+  Chi phí của test quét toàn repo tăng theo số tệp nhưng nằm trong từng ca thử, và một lượt "chạy riêng thì xanh" được nhận làm kết luận thay vì đo thời gian.
+fix: |
+  Đọc mỗi tệp một lần khi nạp test, ba ca dùng chung nội dung đã đọc. Không tăng thời gian chờ, không bớt tệp được quét. Hai ca còn 27 và 42 ms.
+escape: |
+  Gate chỉ in đạt hay hỏng của cả bước, không in ca nào sắp chạm mốc 5 giây.
+regression:
+  risk: low
+  affected: Chỉ rpc-names.test.ts.
+  verified: |
+    Thêm tệp thử có tên hàm sai và tên cũ thì hai ca đỏ đúng dòng, bỏ đi thì xanh; nhóm unit theo diff 1332/1332.
+similar:
+  query: "vitest run --reporter=json trên danh sách ALWAYS của scripts/unit-affected.mjs, xếp theo thời gian từng ca"
+  results:
+    - where: apps/web/src/infrastructure/supabase/rpc-names.test.ts
+      action: fixed
+      note: Đọc một lần, từ hơn 5 giây còn dưới 50 ms mỗi ca.
+    - where: "apps/web/src: declared-tokens, app-locale-dates, tokens-contrast, in-page-navigation-scroll, published-media-urls, back-navigation (.contract.test.ts)"
+      action: follow_up
+      note: Mỗi ca 3,2–3,4 giây trong nhóm, còn dưới mốc nhưng cùng kiểu đọc cả cây nguồn trong ca thử; khi repo lớn thêm sẽ hỏng y như vậy.
+      ref: "Chuyển phần đọc tệp ra lúc nạp test, một PR riêng"
+prevention:
+  - type: convention
+    what: Test quét toàn repo đọc tệp một lần lúc nạp, không đọc trong từng ca.
+  - type: process
+    what: Test hết giờ trong gate mà chạy riêng thì xanh thì chạy lại cả nhóm khi máy rảnh và đo từng phần trước khi kết luận là do máy bận.
+files:
+  - apps/web/src/infrastructure/supabase/rpc-names.test.ts
+refs:
+  - "PR #36"
+tags: [flaky, gate, vitest, timeout]
