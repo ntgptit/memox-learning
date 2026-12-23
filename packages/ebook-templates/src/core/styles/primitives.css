@@ -793,3 +793,34 @@
     border-radius: 0 0.5rem 0.5rem 0;
   }
 }
+
+@property --eb-scroll-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes eb-table-scroll-fade {
+  from {
+    --eb-scroll-fade: 32px;
+  }
+
+  to {
+    --eb-scroll-fade: 0px;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  [data-ebook-root] [data-table-scroll] {
+    mask-image: linear-gradient(to right, #000 calc(100% - var(--eb-scroll-fade)), transparent);
+    animation: eb-table-scroll-fade linear;
+    animation-timeline: scroll(self inline);
+  }
+}
+
+@media print {
+  [data-ebook-root] [data-table-scroll] {
+    mask-image: none;
+    animation: none;
+  }
+}

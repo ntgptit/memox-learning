@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { useHost } from '../kit/context.tsx'
-import { BookBlankInput, BookCheckToggle, BookGradeBadge, BookTableColumnGroupRow, BookTableGroupLabel, renderInlineEmphasis, stripInlineEmphasis } from '../primitives/index.ts'
+import { BookBlankInput, BookCheckToggle, BookGradeBadge, BookTableCellText, BookTableColumnGroupRow, BookTableGroupLabel, renderInlineEmphasis, stripInlineEmphasis } from '../primitives/index.ts'
 import {
   EXERCISE_TABLE_CHECKED,
   tableRowGroupSpans,
@@ -15,8 +15,8 @@ import {
 type ExerciseTableBlock = Extract<EbookExerciseBlock, { kind: 'exercise-table' }>
 type CheckCell = Extract<ExerciseTableCell, { kind: 'check' }>
 
-const CELL_CLASS = 'border-r border-[var(--eb-paper-edge)] px-2.5 py-2 align-middle last:border-r-0 sm:px-3 sm:py-2.5'
-const HEAD_CELL_CLASS = 'whitespace-nowrap border-r border-[var(--eb-paper-edge)] px-2.5 py-2 font-bold last:border-r-0 sm:px-3 sm:py-2.5'
+const CELL_CLASS = 'border-r border-[var(--eb-paper-edge)] px-1.5 py-2 align-middle last:border-r-0 sm:px-2.5 sm:py-2.5'
+const HEAD_CELL_CLASS = 'border-r border-[var(--eb-paper-edge)] px-1.5 py-2 font-bold last:border-r-0 sm:whitespace-nowrap sm:px-2.5 sm:py-2.5'
 
 function isTicked(value: EbookAnswerValue | undefined): boolean {
   return value?.kind === 'choice' && value.optionIds.includes(EXERCISE_TABLE_CHECKED)
@@ -61,7 +61,7 @@ export function ExerciseTableView({
   }
 
   return (
-    <div tabIndex={0} role="region" aria-label={stripInlineEmphasis(label)} className="overflow-x-auto rounded-lg border border-[var(--eb-paper-edge)]">
+    <div tabIndex={0} role="region" aria-label={stripInlineEmphasis(label)} data-table-scroll="" className="overflow-x-auto rounded-lg border border-[var(--eb-paper-edge)]">
       <table className="w-full border-collapse text-left text-sm">
         <thead>
           <BookTableColumnGroupRow groups={columnGroups} rowClassName="eb-table-head border-b border-[var(--eb-paper-edge)]" cellClassName={HEAD_CELL_CLASS} />
@@ -90,7 +90,9 @@ export function ExerciseTableView({
                         : undefined
                     return (
                       <td key={`s-${String(cellIdx)}`} rowSpan={merged && span > 1 ? span : undefined} className={`${CELL_CLASS} font-medium`}>
-                        {merged ? <BookTableGroupLabel translated={translated}>{renderInlineEmphasis(cell.text)}</BookTableGroupLabel> : renderInlineEmphasis(cell.text)}
+                        <BookTableCellText text={cell.text}>
+                          {merged ? <BookTableGroupLabel translated={translated}>{renderInlineEmphasis(cell.text)}</BookTableGroupLabel> : renderInlineEmphasis(cell.text)}
+                        </BookTableCellText>
                       </td>
                     )
                   }

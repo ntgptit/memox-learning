@@ -1,0 +1,42 @@
+id: 2026-12-23-ebook-answers-say-missing-media-while-loading
+analysis_version: 2
+title: Câu đã chấm hiện "Thiếu media ngoại tuyến" trong lúc ảnh và âm thanh còn đang tải
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area: [ebooks]
+class: async-state
+pattern: transient-state-as-stable
+symptom: |
+  Mở một chương đã làm bài khi đang có mạng: các câu có ảnh hoặc âm thanh hiện nhãn "Thiếu media ngoại tuyến" vài giây rồi mới đổi về đúng/sai.
+detection: |
+  Thấy trong ảnh chụp lúc đo lưới chương thật; chụp lại sau khi ảnh tải xong thì nhãn biến mất.
+direct_cause: |
+  `useEbookAudio` dựng `availableMediaAssetIds` từ `signedUrls`, vốn rỗng cho tới khi lần lấy URL ký sẵn đầu tiên trả về; bộ chấm hiểu tài nguyên không có trong tập là bị thiếu.
+why_chain:
+  - Vì sao hiện nhãn thiếu? Tập tài nguyên có sẵn rỗng trong lúc chờ URL.
+  - Vì sao tập rỗng được hiểu là thiếu? Hook chỉ trả một tập, không phân biệt "chưa biết" với "đã hỏi và không có".
+  - Vì sao test không bắt? Test của hook chỉ xem giá trị sau khi URL đã về, không ca nào giữ lần tải lại để nhìn trạng thái trung gian.
+root_cause: |
+  Trạng thái đang tải không được biểu diễn trong hook, và không có test nào xem giá trị trước khi lần tải đầu xong.
+fix: |
+  Hook nhớ bộ tài nguyên nào đã có kết quả tải (kể cả lỗi); trước đó mọi tài nguyên của chương được coi là có sẵn.
+regression:
+  risk: low
+  affected: Chấm bài và nhãn trạng thái trong trình đọc; khi ngoại tuyến thật thì lần tải lỗi và nhãn thiếu vẫn hiện.
+  verified: Hai test mới của hook (đang tải, tải lỗi) và toàn bộ test của features/ebooks.
+  ref: apps/web/src/features/ebooks/hooks/use-ebook-audio.test.ts
+similar:
+  query: "rg -n 'availableMediaAssetIds|signedUrls' apps/web/src packages/ebook-templates/src"
+  results:
+    - where: apps/web/src/features/ebooks/screens/admin-ebook-chapter-screen.tsx
+      action: not_applicable
+      note: Màn quản trị lấy tập này từ trạng thái media trong cơ sở dữ liệu, không từ URL ký sẵn.
+prevention:
+  - type: test
+    what: Test giữ lần tải URL ở trạng thái chờ và đòi tài nguyên được coi là có sẵn; chỉ thành thiếu khi kết quả về mà không có nó.
+    ref: apps/web/src/features/ebooks/hooks/use-ebook-audio.test.ts
+files:
+  - apps/web/src/features/ebooks/hooks/use-ebook-audio.ts
+tags: [ebook, media, loading, grading]

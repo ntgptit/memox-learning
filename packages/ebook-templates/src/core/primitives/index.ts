@@ -32,5 +32,6 @@ export {
   type BookSampleLine,
 } from './book-reveal-disclosure.tsx'
 export { BookTableColumnGroupRow, BookTableGroupLabel, type BookTableColumnGroup } from './book-table-groups.tsx'
+export { BookTableCellText, BookTableRowNote, mergeRowNotesIntoLastCell, spansWithRowNotes } from './book-table-notes.tsx'
 export { BookTranslationSource, type BookTranslationSourceProps } from './book-translation-source.tsx'
 export { BookWriteArea, type BookWriteAreaProps } from './book-write-area.tsx'

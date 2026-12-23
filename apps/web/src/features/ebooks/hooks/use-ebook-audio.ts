@@ -55,6 +55,7 @@ export function useEbookAudio({
   const t = useT()
   const toast = useToast()
   const [signedUrls, setSignedUrls] = useState<Record<string, string>>({})
+  const [settledAssetKey, setSettledAssetKey] = useState<string | null>(null)
   const [audioState, setAudioState] = useState<EbookAudioPlaybackState>({ activeCueId: null, status: 'idle' })
   const audioRef = useRef<AudioElementLike | null>(null)
   const cleanupListenersRef = useRef<(() => void) | null>(null)
@@ -107,6 +108,9 @@ export function useEbookAudio({
         setSignedUrls((prev) => ({ ...prev, ...urls }))
       })
       .catch(() => undefined)
+      .finally(() => {
+        if (!controller.signal.aborted) setSettledAssetKey(assetKey)
+      })
     return () => {
       controller.abort()
     }
@@ -190,12 +194,13 @@ export function useEbookAudio({
   )
 
   const availableMediaAssetIds = useMemo(() => {
-    const set = new Set<string>(Object.keys(signedUrls))
+    const isLoading = settledAssetKey !== assetKey
+    const set = new Set<string>([...Object.keys(signedUrls), ...(isLoading ? allAssetIds : [])])
     for (const track of tracks) {
       if (track.mediaAssetId !== null && track.mediaAssetId.length > 0) set.add(track.mediaAssetId)
     }
     return set
-  }, [signedUrls, tracks])
+  }, [allAssetIds, assetKey, settledAssetKey, signedUrls, tracks])
 
   const playCue = useCallback(
     async (cue: EbookAudioCue) => {

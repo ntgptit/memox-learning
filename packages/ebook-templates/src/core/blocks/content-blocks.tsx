@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { useEbookRenderContext, useHost, useKit } from '../kit/context.tsx'
-import { BookRevealDisclosure, BookTableGroupLabel, renderInlineEmphasis, stripInlineEmphasis } from '../primitives/index.ts'
+import { BookRevealDisclosure, BookTableCellText, BookTableGroupLabel, renderInlineEmphasis, stripInlineEmphasis } from '../primitives/index.ts'
 import {
   isKnownEbookBlockKind,
   UNSUPPORTED_BLOCK_TYPE_ID,
@@ -53,7 +53,7 @@ function BilingualLine({
 }
 
 function renderCueTableCell(host: EbookRuntimeHost, cell: EbookCueTableCell): ReactNode {
-  if (typeof cell === 'string') return renderInlineEmphasis(cell)
+  if (typeof cell === 'string') return <BookTableCellText text={cell}>{renderInlineEmphasis(cell)}</BookTableCellText>
   const label = cell.vocabId ? (
     <button
       type="button"
@@ -72,7 +72,7 @@ function renderCueTableCell(host: EbookRuntimeHost, cell: EbookCueTableCell): Re
   ) : (
     <span>{renderInlineEmphasis(cell.text)}</span>
   )
-  if (!cell.audioCue) return label
+  if (!cell.audioCue) return <BookTableCellText text={cell.text}>{label}</BookTableCellText>
   return (
     <span className="inline-flex flex-nowrap items-center gap-3 whitespace-nowrap">
       {label}
@@ -705,10 +705,19 @@ function UnsupportedBlockNotice({
   )
 }
 
+const CAPTION_MARKER = /^[\u2460-\u2473\u24d0-\u24e9]\s*/
+
+export function joinBilingualCaption(source: string | undefined, translated: string | undefined): string | undefined {
+  if (!source || !translated) return source ?? translated
+  const marker = CAPTION_MARKER.exec(source)?.[0].trim()
+  if (marker === undefined || !translated.startsWith(marker)) return `${source} · ${translated}`
+  if (source.trim() === marker) return translated
+  return `${source} · ${translated.slice(marker.length).trim()}`
+}
+
 function captionText(host: EbookRuntimeHost, blockId: string, caption?: string): string | undefined {
   const { source, translated } = bilingualText(host, caption, translationKey.caption(blockId))
-  if (source && translated) return `${source} · ${translated}`
-  return source ?? translated
+  return joinBilingualCaption(source, translated)
 }
 
 export function ContentBlockView({ block }: { block: EbookContentBlock }): ReactNode {
@@ -1056,42 +1065,20 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
           footnote={block.payload.footnote}
           layout={block.payload.layout}
           headers={block.payload.headers}
-          rows={block.payload.rows.map((row, rowIdx) => {
-            const rowTr = tr(translationKey.line(row.lineId))
-            let lastVisibleIdx = row.cells.length - 1
-            for (let idx = row.cells.length - 1; idx >= 0; idx -= 1) {
-              const hiddenByFirst = idx === 0 && firstSpans?.[rowIdx] === 0
-              const hiddenBySecond = idx === 1 && secondSpans?.[rowIdx] === 0
-              if (!hiddenByFirst && !hiddenBySecond) {
-                lastVisibleIdx = idx
-                break
-              }
-            }
-            return row.cells.map((cell, cellIdx) => {
-              const rendered =
-                cellIdx === 0 && row.group !== undefined ? (
-                  <BookTableGroupLabel
-                    key={`group-${row.lineId}`}
-                    translated={host.showTranslation ? host.translations[translationKey.rowGroup(block.blockId, row.group)] : undefined}
-                  >
-                    {renderCueTableCell(host, cell)}
-                  </BookTableGroupLabel>
-                ) : (
-                  renderCueTableCell(host, cell)
-                )
-              if (rowTr && cellIdx === lastVisibleIdx) {
-                return (
-                  <div key={`row-tr-${row.lineId}`} className="flex flex-col gap-0.5">
-                    <div>{rendered}</div>
-                    <p className="tr-translation-vi eb-muted-ink text-pretty text-xs font-normal leading-5">
-                      {renderInlineEmphasis(rowTr)}
-                    </p>
-                  </div>
-                )
-              }
-              return rendered
-            })
-          })}
+          rows={block.payload.rows.map((row) =>
+            row.cells.map((cell, cellIdx) => {
+              if (cellIdx !== 0 || row.group === undefined) return renderCueTableCell(host, cell)
+              return (
+                <BookTableGroupLabel
+                  key={`group-${row.lineId}`}
+                  translated={host.showTranslation ? host.translations[translationKey.rowGroup(block.blockId, row.group)] : undefined}
+                >
+                  {renderCueTableCell(host, cell)}
+                </BookTableGroupLabel>
+              )
+            }),
+          )}
+          rowNotes={block.payload.rows.map((row) => tr(translationKey.line(row.lineId)))}
           columnGroups={block.payload.columnGroups}
           firstCellSpans={firstSpans}
           secondCellSpans={secondSpans}
@@ -1134,13 +1121,13 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
       return (
         <div className={`grid gap-4 ${gridCols}`}>
           {block.payload.items.map((item) => (
-            <div key={item.itemId}>
+            <div key={item.itemId} className="grid">
               <coreKit.IllustrationFrame
                 src={host.resolveMediaUrl(item.assetId)}
                 alt={item.alt}
                 caption={(() => {
                   const { source, translated } = bilingualText(host, item.caption, translationKey.item(item.itemId))
-                  return source && translated ? `${source} · ${translated}` : (source ?? translated)
+                  return joinBilingualCaption(source, translated)
                 })()}
               />
             </div>

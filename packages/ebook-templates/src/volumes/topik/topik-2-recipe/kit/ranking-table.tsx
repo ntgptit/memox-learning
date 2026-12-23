@@ -150,6 +150,7 @@ function VocabColumnsView({
       role="region"
       aria-label={stripInlineEmphasis(label)}
       data-tr-ranking-layout="vocab-columns"
+      data-table-scroll=""
       className="flex flex-col gap-2 overflow-x-auto"
     >
       <RankingTopBar caption={caption} badge={badge} isRanking={false} />
@@ -239,6 +240,7 @@ export function RankingTable({
       tabIndex={0}
       role="region"
       aria-label={stripInlineEmphasis(label)}
+      data-table-scroll=""
       className={mobileStack ? 'flex flex-col gap-2 sm:overflow-x-auto' : 'flex flex-col gap-2 overflow-x-auto'}
     >
       <RankingTopBar caption={caption} badge={badge} isRanking={isRanking} />

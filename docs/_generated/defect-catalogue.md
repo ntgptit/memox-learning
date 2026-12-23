@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 19 | 2 | 4 | 0 | 8 | 33 |
+| Lỗi kỹ thuật | 21 | 2 | 4 | 0 | 8 | 35 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 2 | 4 |
-| **Tổng** | **21** | **2** | **4** | **0** | **10** | **37** |
+| **Tổng** | **23** | **2** | **4** | **0** | **10** | **39** |
 
 Chưa sửa (`OPEN`): **4**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **37/37** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **39/39** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -49,6 +49,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error) | Bài viết quá dài lại báo lỗi mạng | other | major | FIXED | agent |
 | [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment) | Nghe sai đoạn khi hai câu dùng chung một tệp âm thanh | async-state | major | FIXED | agent |
 | [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off) | Số chữ 원고지 không khớp tờ giấy, dấu nháy sai chỗ ở mép dòng | data-integrity | major | FIXED | agent |
+| [2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout) | Sách tiếng Hàn lệch hàng, ô bảng bị bóp, bảng bị cắt mép ở 360 px, chỉ lộ khi mở sách thật | ui-regression | major | FIXED | agent |
 | [2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll) | Nút sang chương sau của trình đọc truyện mở chương mới ở cuối trang hoặc chỗ đọc cũ, không ở đầu trang | ui-regression | major | FIXED | user |
 | [2026-12-23-reader-redraws-whole-chapter-on-scroll](#2026-12-23-reader-redraws-whole-chapter-on-scroll) | Trình đọc truyện vẽ lại cả chương ở mỗi nhịp cuộn, chương dài cuộn giật | performance | major | FIXED | agent |
 | [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds) | Mở chương truyện rất chậm khi truyện nằm trong thư viện, LEFT JOIN tới view PowerSync quét cả bảng | performance | major | FIXED | user |
@@ -64,6 +65,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph) | Lưu chương truyện ghi lại mọi đoạn dù không đổi, máy người đọc tải lại cả chương | performance | minor | FIXED | agent |
 | [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges) | Trang một bộ thẻ có 24 mép lệch 1,5–8 px và một chữ điều khiển xuống dòng ở hàng thẻ | other | minor | OPEN | agent |
 | [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish) | Minh hoạ mặc định của bộ thẻ trông trẻ con, như đồ chơi | other | minor | FIXED | user |
+| [2026-12-23-ebook-answers-say-missing-media-while-loading](#2026-12-23-ebook-answers-say-missing-media-while-loading) | Câu đã chấm hiện "Thiếu media ngoại tuyến" trong lúc ảnh và âm thanh còn đang tải | async-state | minor | FIXED | agent |
 | [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load) | Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh | verification-gap | minor | OPEN | test |
 | [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load) | Test tích hợp màn ôn (Guess, "Tôi quên từ này") đỏ một lần trong gate, chạy riêng thì xanh | other | minor | OPEN | gate |
 
@@ -99,7 +101,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | Pattern | Đã gặp | Mục |
 |---|---|---|
 | `default-behaviour-unoverridden` | 3 · **lặp lại** | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background), [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking), [2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll) |
-| `transient-state-as-stable` | 3 · **lặp lại** | [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused), [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card), [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers) |
+| `transient-state-as-stable` | 4 · **lặp lại** | [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused), [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card), [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers), [2026-12-23-ebook-answers-say-missing-media-while-loading](#2026-12-23-ebook-answers-say-missing-media-while-loading) |
 | `unstable-dependency-loop` | 1 | [2026-12-23-reader-redraws-whole-chapter-on-scroll](#2026-12-23-reader-redraws-whole-chapter-on-scroll) |
 | `shared-change-unchecked-consumers` | 0 | — |
 | `partial-rollout` | 6 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment), [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph) |
@@ -112,7 +114,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `requirement-misread` | 0 | — |
 | `visual-hierarchy-gap` | 3 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips), [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges) |
 | `implicit-state-clobbered` | 1 | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) |
-| `verification-scope-gap` | 2 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list) |
+| `verification-scope-gap` | 3 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list), [2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout) |
 | `spec-rule-gap` | 8 · **lặp lại** | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave), [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales), [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish), [2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position) |
 
 **`default-behaviour-unoverridden`** — Một mặc định của framework/trình duyệt/thư viện làm việc không mong muốn và code không ghi đè (router cuộn lên đầu, thanh cuộn hiện, vai trò ARIA mặc định).
@@ -198,6 +200,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Thao tác sau câu cuối không đổi gì và không báo lỗi lưu ([2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers))
 - [ ] `test`: Ẩn app thì đồng hồ đứng; không bao giờ hiện quá giới hạn ([2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second))
 - [ ] `guard`: Đỏ khi một ExamAudio có key không gồm startSeconds. ([2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment))
+- [ ] `test`: Test giữ lần tải URL ở trạng thái chờ và đòi tài nguyên được coi là có sẵn; chỉ thành thiếu khi kết quả về mà không có nó. ([2026-12-23-ebook-answers-say-missing-media-while-loading](#2026-12-23-ebook-answers-say-missing-media-while-loading))
 
 **`ui-regression`** — Giao diện lệch sau khi sửa: cỡ, khoảng cách, căn chỉnh, tràn, dính viền
 
@@ -205,6 +208,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Cấm các class focus-visible:ring-* cạnh tranh trên trường nhập và focus-visible:border-ring trên Button/TabsTrigger/Toggle/Badge. ([2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus))
 - [ ] `test`: Nút đặt lại đứng ngay sau nhãn của chương, không nằm trong link, và mũi tên là phần tử cuối của hàng. ([2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced))
 - [ ] `guard`: verify:screen hiểu link rỗng phủ cả hàng không che chữ, và vẫn bắt link có nền hay có chữ riêng. ([2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced))
+- [ ] `guard`: Bước `ebook-layout` của `pnpm gate` dựng trang mẫu có đủ các tổ hợp trên, cho mọi volume, bằng Chromium thật ở 360 và 1440 px; mỗi luật tự kiểm trên một ví dụ hỏng. ([2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout))
+- [ ] `tooling`: Cùng bộ luật chạy trên chương thật trong `grid-ebook.mjs`, nên tổ hợp mới lộ ra ở sách thật được thêm vào trang mẫu bằng đúng luật đã bắt nó. ([2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout))
 - [ ] `test`: Mở mỗi chương thì trang về đầu đúng một lần. ([2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll))
 - [ ] `test`: Nút sang chương sau gửi giờ bấm; chỗ đọc cũ hơn giờ đó bị bỏ, mới hơn thì giữ. ([2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll))
 
@@ -1368,6 +1373,81 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `convention`: Luật Loại A của skill nêu tỷ lệ vật thật, hai mặt sáng tối và cổng 6 hình mẫu có hình đang dùng đặt cạnh để so. (`.claude/skills/tactile-clay-svg/SKILL.md`)
 - **File liên quan:** `apps/web/src/shared/ui/illustration/still-life-parts.tsx`, `apps/web/src/shared/ui/illustration/cover-illustration.tsx`, `.claude/skills/tactile-clay-svg/SKILL.md`
 - **Thẻ:** `illustration`, `svg`, `deck-cover`, `style`
+
+<a id="2026-12-23-ebook-answers-say-missing-media-while-loading"></a>
+### 2026-12-23-ebook-answers-say-missing-media-while-loading — Câu đã chấm hiện "Thiếu media ngoại tuyến" trong lúc ảnh và âm thanh còn đang tải
+
+- **Loại:** Lỗi kỹ thuật · nhóm `async-state` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `transient-state-as-stable`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Mở một chương đã làm bài khi đang có mạng: các câu có ảnh hoặc âm thanh hiện nhãn "Thiếu media ngoại tuyến" vài giây rồi mới đổi về đúng/sai.
+- **Nguyên nhân trực tiếp:**
+  `useEbookAudio` dựng `availableMediaAssetIds` từ `signedUrls`, vốn rỗng cho tới khi lần lấy URL ký sẵn đầu tiên trả về; bộ chấm hiểu tài nguyên không có trong tập là bị thiếu.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao hiện nhãn thiếu? Tập tài nguyên có sẵn rỗng trong lúc chờ URL.
+  2. Vì sao tập rỗng được hiểu là thiếu? Hook chỉ trả một tập, không phân biệt "chưa biết" với "đã hỏi và không có".
+  3. Vì sao test không bắt? Test của hook chỉ xem giá trị sau khi URL đã về, không ca nào giữ lần tải lại để nhìn trạng thái trung gian.
+- **Nguyên nhân gốc:**
+  Trạng thái đang tải không được biểu diễn trong hook, và không có test nào xem giá trị trước khi lần tải đầu xong.
+- **Cách sửa:**
+  Hook nhớ bộ tài nguyên nào đã có kết quả tải (kể cả lỗi); trước đó mọi tài nguyên của chương được coi là có sẵn.
+- **Phát hiện thế nào:**
+  Thấy trong ảnh chụp lúc đo lưới chương thật; chụp lại sau khi ảnh tải xong thì nhãn biến mất.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Chấm bài và nhãn trạng thái trong trình đọc; khi ngoại tuyến thật thì lần tải lỗi và nhãn thiếu vẫn hiện.
+  - Đã kiểm: Hai test mới của hook (đang tải, tải lỗi) và toàn bộ test của features/ebooks. (`apps/web/src/features/ebooks/hooks/use-ebook-audio.test.ts`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'availableMediaAssetIds|signedUrls' apps/web/src packages/ebook-templates/src`
+  - `not_applicable` apps/web/src/features/ebooks/screens/admin-ebook-chapter-screen.tsx: Màn quản trị lấy tập này từ trạng thái media trong cơ sở dữ liệu, không từ URL ký sẵn.
+- **Phòng ngừa:**
+  - `test`: Test giữ lần tải URL ở trạng thái chờ và đòi tài nguyên được coi là có sẵn; chỉ thành thiếu khi kết quả về mà không có nó. (`apps/web/src/features/ebooks/hooks/use-ebook-audio.test.ts`)
+- **File liên quan:** `apps/web/src/features/ebooks/hooks/use-ebook-audio.ts`
+- **Thẻ:** `ebook`, `media`, `loading`, `grading`
+
+<a id="2026-12-23-ebook-components-misaligned-only-visible-in-real-layout"></a>
+### 2026-12-23-ebook-components-misaligned-only-visible-in-real-layout — Sách tiếng Hàn lệch hàng, ô bảng bị bóp, bảng bị cắt mép ở 360 px, chỉ lộ khi mở sách thật
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Đo 91 chương (1.693 trang) của 6 quyển Tiếng Hàn tổng hợp ở 360 và 1440 px: 97 ô bảng bị bóp thành cột một chữ mỗi dòng, 120 bảng bị cắt mép phải
+  mà không có dấu hiệu cuộn được, nút O/X lùi trái 36 px so với chữ câu hỏi (950 câu), 75 cặp khung ảnh cạnh nhau cao thấp khác nhau, số câu thấp hơn
+  chữ 11 px khi có ảnh nhỏ (213 câu), số nhóm cao hơn chữ trong khung 13–17 px, số câu thụt vào 2–7 px so với lề, chú thích lặp ký hiệu "ⓐ · ⓐ".
+- **Nguyên nhân trực tiếp:**
+  Mỗi hiện tượng một dòng code dùng chung: bản dịch cả hàng bị đặt vào ô cuối hẹp nhất (`content-blocks.tsx`), ô chữ dài không có bề rộng tối thiểu,
+  nhóm O/X nằm ngoài cột nội dung của `NumberedRow`, khung trong lưới ảnh không giãn theo hàng, đường nền của hàng có ảnh là đáy ảnh, `ItemNumber` căn giữa,
+  chú thích nối nguồn và bản dịch mà không bỏ ký hiệu trùng.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao người đọc thấy lệch? Component dùng chung xếp sai khi gặp tổ hợp nội dung thật (hàng có bản dịch, câu có ảnh nhỏ, bảng 5–7 cột ở 360 px).
+  2. Vì sao tổ hợp đó không lộ lúc viết component? Test của package chạy trên jsdom, không có bố cục; fixture không chứa các tổ hợp này.
+  3. Vì sao các bước đo bằng trình duyệt cũng bỏ lọt? Chúng chỉ chạy sau khi nhập sách, theo từng chương, cần tài khoản, và không có luật nào về quan hệ giữa các phần tử cùng hàng.
+- **Nguyên nhân gốc:**
+  Không có kiểm tra bố cục nào bằng trình duyệt thật ở mức component trong cổng trước merge, nên lỗi của component chỉ thấy được ở bước cuối, trên từng chương sách.
+- **Cách sửa:**
+  Bản dịch của hàng thành một hàng phụ trải hết bề rộng; ô chữ dài, đuôi ngữ pháp và nhãn nhóm có bề rộng tối thiểu; đệm ô nhỏ hơn ở 360 px; bảng còn phải cuộn thì mờ dần
+  mép phải; O/X vào cột nội dung; khung ảnh giãn đều; ảnh nhỏ căn theo dòng chữ; số câu sát lề; ký hiệu chú thích in một lần.
+- **Phát hiện thế nào:**
+  Kẻ lưới 8 px lên bản dựng cục bộ đọc dữ liệu thật rồi đo toạ độ chữ và khung; `grid-ebook.mjs` báo xanh vì chỉ đo cạnh trong từng ô, không đo quan hệ
+  giữa các phần tử cùng hàng.
+- **Vì sao lọt qua các kiểm tra:**
+  jsdom không tính bố cục; `grid-ebook.mjs` và `verify-live.mjs` đo tràn trang, vùng chạm, tương phản và lưới 8 px bên trong ô, không so mép giữa các phần tử cùng hàng.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Mọi volume dùng component chung, gồm TOPIK II (bảng TOPIK giữ cách đặt bản dịch cũ qua `mergeRowNotesIntoLastCell`).
+  - Đã kiểm: Guard bố cục trên 7 volume × 360/1440 px, toàn bộ test của package, và đo lại 91 chương thật bằng cùng bộ luật (0 lỗi). (`packages/ebook-templates/tests/layout/layout-check.mjs`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n '<table|overflow-x-auto' packages/ebook-templates/src; đo lại 91 chương thật bằng collectReadingReport`
+  - `fixed` packages/ebook-templates/src/core/blocks/chart-block.tsx (bảng số liệu của biểu đồ): Cùng lỗi ô nhãn bị bóp và cắt mép không có dấu hiệu; lần đo lại sau bản sửa đầu mới lộ, đã thêm vào trang mẫu của guard.
+  - `fixed` packages/ebook-templates/src/core/blocks/exercise-table.tsx (nhãn nhóm có bản dịch): Bề rộng tối thiểu trước đó không tính bản dịch của nhãn.
+  - `not_applicable` packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/q53-infographic.tsx: Bảng số liệu ngắn, ô toàn số; guard đo fixture của volume TOPIK không báo lỗi.
+- **Phòng ngừa:**
+  - `guard`: Bước `ebook-layout` của `pnpm gate` dựng trang mẫu có đủ các tổ hợp trên, cho mọi volume, bằng Chromium thật ở 360 và 1440 px; mỗi luật tự kiểm trên một ví dụ hỏng. (`packages/ebook-templates/tests/layout/layout-check.mjs`)
+  - `tooling`: Cùng bộ luật chạy trên chương thật trong `grid-ebook.mjs`, nên tổ hợp mới lộ ra ở sách thật được thêm vào trang mẫu bằng đúng luật đã bắt nó. (`tools/ebook-pipeline/reading-rules.mjs`)
+- **File liên quan:** `packages/ebook-templates/src/core/blocks/content-blocks.tsx`, `packages/ebook-templates/src/core/blocks/exercise-choice.tsx`, `packages/ebook-templates/src/core/blocks/exercise-table.tsx`, `packages/ebook-templates/src/core/blocks/exercise-session.tsx`, `packages/ebook-templates/src/core/blocks/exercise-groups.tsx`, `packages/ebook-templates/src/core/blocks/chart-block.tsx`, `packages/ebook-templates/src/core/kit/context.tsx`, `packages/ebook-templates/src/core/primitives/book-table-notes.tsx`, `packages/ebook-templates/src/series/korean-general/kit.tsx`
+- **Thẻ:** `ebook`, `layout`, `table`, `alignment`, `mobile`, `grid`
 
 <a id="2026-12-23-ebook-reader-answer-test-fails-under-load"></a>
 ### 2026-12-23-ebook-reader-answer-test-fails-under-load — Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh

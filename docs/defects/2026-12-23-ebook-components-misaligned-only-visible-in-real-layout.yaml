@@ -1,0 +1,67 @@
+id: 2026-12-23-ebook-components-misaligned-only-visible-in-real-layout
+analysis_version: 2
+title: Sách tiếng Hàn lệch hàng, ô bảng bị bóp, bảng bị cắt mép ở 360 px, chỉ lộ khi mở sách thật
+status: FIXED
+kind: technical
+found_by: agent
+severity: major
+area: [ebooks]
+class: ui-regression
+pattern: verification-scope-gap
+symptom: |
+  Đo 91 chương (1.693 trang) của 6 quyển Tiếng Hàn tổng hợp ở 360 và 1440 px: 97 ô bảng bị bóp thành cột một chữ mỗi dòng, 120 bảng bị cắt mép phải
+  mà không có dấu hiệu cuộn được, nút O/X lùi trái 36 px so với chữ câu hỏi (950 câu), 75 cặp khung ảnh cạnh nhau cao thấp khác nhau, số câu thấp hơn
+  chữ 11 px khi có ảnh nhỏ (213 câu), số nhóm cao hơn chữ trong khung 13–17 px, số câu thụt vào 2–7 px so với lề, chú thích lặp ký hiệu "ⓐ · ⓐ".
+detection: |
+  Kẻ lưới 8 px lên bản dựng cục bộ đọc dữ liệu thật rồi đo toạ độ chữ và khung; `grid-ebook.mjs` báo xanh vì chỉ đo cạnh trong từng ô, không đo quan hệ
+  giữa các phần tử cùng hàng.
+direct_cause: |
+  Mỗi hiện tượng một dòng code dùng chung: bản dịch cả hàng bị đặt vào ô cuối hẹp nhất (`content-blocks.tsx`), ô chữ dài không có bề rộng tối thiểu,
+  nhóm O/X nằm ngoài cột nội dung của `NumberedRow`, khung trong lưới ảnh không giãn theo hàng, đường nền của hàng có ảnh là đáy ảnh, `ItemNumber` căn giữa,
+  chú thích nối nguồn và bản dịch mà không bỏ ký hiệu trùng.
+why_chain:
+  - Vì sao người đọc thấy lệch? Component dùng chung xếp sai khi gặp tổ hợp nội dung thật (hàng có bản dịch, câu có ảnh nhỏ, bảng 5–7 cột ở 360 px).
+  - Vì sao tổ hợp đó không lộ lúc viết component? Test của package chạy trên jsdom, không có bố cục; fixture không chứa các tổ hợp này.
+  - Vì sao các bước đo bằng trình duyệt cũng bỏ lọt? Chúng chỉ chạy sau khi nhập sách, theo từng chương, cần tài khoản, và không có luật nào về quan hệ giữa các phần tử cùng hàng.
+root_cause: |
+  Không có kiểm tra bố cục nào bằng trình duyệt thật ở mức component trong cổng trước merge, nên lỗi của component chỉ thấy được ở bước cuối, trên từng chương sách.
+fix: |
+  Bản dịch của hàng thành một hàng phụ trải hết bề rộng; ô chữ dài, đuôi ngữ pháp và nhãn nhóm có bề rộng tối thiểu; đệm ô nhỏ hơn ở 360 px; bảng còn phải cuộn thì mờ dần
+  mép phải; O/X vào cột nội dung; khung ảnh giãn đều; ảnh nhỏ căn theo dòng chữ; số câu sát lề; ký hiệu chú thích in một lần.
+escape: |
+  jsdom không tính bố cục; `grid-ebook.mjs` và `verify-live.mjs` đo tràn trang, vùng chạm, tương phản và lưới 8 px bên trong ô, không so mép giữa các phần tử cùng hàng.
+regression:
+  risk: medium
+  affected: Mọi volume dùng component chung, gồm TOPIK II (bảng TOPIK giữ cách đặt bản dịch cũ qua `mergeRowNotesIntoLastCell`).
+  verified: Guard bố cục trên 7 volume × 360/1440 px, toàn bộ test của package, và đo lại 91 chương thật bằng cùng bộ luật (0 lỗi).
+  ref: packages/ebook-templates/tests/layout/layout-check.mjs
+similar:
+  query: "rg -n '<table|overflow-x-auto' packages/ebook-templates/src; đo lại 91 chương thật bằng collectReadingReport"
+  results:
+    - where: packages/ebook-templates/src/core/blocks/chart-block.tsx (bảng số liệu của biểu đồ)
+      action: fixed
+      note: Cùng lỗi ô nhãn bị bóp và cắt mép không có dấu hiệu; lần đo lại sau bản sửa đầu mới lộ, đã thêm vào trang mẫu của guard.
+    - where: packages/ebook-templates/src/core/blocks/exercise-table.tsx (nhãn nhóm có bản dịch)
+      action: fixed
+      note: Bề rộng tối thiểu trước đó không tính bản dịch của nhãn.
+    - where: packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/q53-infographic.tsx
+      action: not_applicable
+      note: Bảng số liệu ngắn, ô toàn số; guard đo fixture của volume TOPIK không báo lỗi.
+prevention:
+  - type: guard
+    what: Bước `ebook-layout` của `pnpm gate` dựng trang mẫu có đủ các tổ hợp trên, cho mọi volume, bằng Chromium thật ở 360 và 1440 px; mỗi luật tự kiểm trên một ví dụ hỏng.
+    ref: packages/ebook-templates/tests/layout/layout-check.mjs
+  - type: tooling
+    what: Cùng bộ luật chạy trên chương thật trong `grid-ebook.mjs`, nên tổ hợp mới lộ ra ở sách thật được thêm vào trang mẫu bằng đúng luật đã bắt nó.
+    ref: tools/ebook-pipeline/reading-rules.mjs
+files:
+  - packages/ebook-templates/src/core/blocks/content-blocks.tsx
+  - packages/ebook-templates/src/core/blocks/exercise-choice.tsx
+  - packages/ebook-templates/src/core/blocks/exercise-table.tsx
+  - packages/ebook-templates/src/core/blocks/exercise-session.tsx
+  - packages/ebook-templates/src/core/blocks/exercise-groups.tsx
+  - packages/ebook-templates/src/core/blocks/chart-block.tsx
+  - packages/ebook-templates/src/core/kit/context.tsx
+  - packages/ebook-templates/src/core/primitives/book-table-notes.tsx
+  - packages/ebook-templates/src/series/korean-general/kit.tsx
+tags: [ebook, layout, table, alignment, mobile, grid]

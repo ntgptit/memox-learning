@@ -67,6 +67,7 @@ export interface EbookOptionalCapabilities {
     columnGroups?: readonly { label: string; span: number }[]
     firstCellSpans?: readonly number[]
     secondCellSpans?: readonly number[]
+    rowNotes?: readonly (string | undefined)[]
     headerHidden?: boolean
   }) => ReactNode
   MatchConnector?: (props: { children: ReactNode }) => ReactNode

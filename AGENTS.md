@@ -63,6 +63,7 @@ Biến môi trường của web ở `apps/web/.env.local`, **có commit** vì ch
 | `apps/web/` (FE) | `pnpm gate` (vùng web: typecheck, lint, unit theo diff, build; bỏ build khi mọi file đổi là test hoặc nằm trong `domain/`, `data/`, `stores/`, `hooks/`; file trong `apps/web/src` kéo thêm vùng `registry`: `ui_inventory validate`, khoảng 4–5 s chạy song song) |
 | `supabase/migrations`, SQL, `powersync/` (BE) | `pnpm gate` (vùng db: `test:db` và các test đối chiếu client/server, không typecheck hay build web) |
 | `supabase/functions/` (BE, Edge Function) | `pnpm gate` (vùng edge: typecheck, lint, test của function) |
+| `packages/ebook-templates/` | `pnpm gate` (vùng `ebook-templates` và web; bước `ebook-layout` đo luật dễ đọc trên mọi volume bằng Chromium thật, khoảng 10 giây) |
 | `scripts/`, `tools/<tool>/` | `pnpm gate` (chỉ test của `scripts/` hay của tool đó) |
 | Cấu hình chung (`package.json`, lockfile, `pnpm-workspace.yaml`) | `pnpm gate` (chạy typecheck, lint, build của web, edge, scripts; unit **không** chạy toàn bộ, chủ dự án chốt 2026-12-02: build bắt lỗi cấu hình, `pnpm check` chạy toàn bộ khi cần). `.github/` (workflow CI) không kéo theo bước nào |
 
