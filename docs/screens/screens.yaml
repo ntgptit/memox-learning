@@ -1550,12 +1550,12 @@ screens:
   primary_action: Do an open assignment (Làm bài)
   functional_source: [docs/product/business-rules.md#6i, docs/product/features/edu-platform.md, docs/process/ui-exemplars/client/routes.md (S34), docs/architecture/decisions/0005-learner-site-five-areas.md]
   route_files: [apps/web/src/routes/_app/classes.index.tsx]
-  impl: [apps/web/src/features/classes/screens/my-classes-screen.tsx, apps/web/src/features/classes/screens/my-classes-model.ts, apps/web/src/features/classes/ui/my-classes-view.tsx, apps/web/src/features/classes/ui/assignment-due.tsx, apps/web/src/features/classes/ui/use-due-words.ts, apps/web/src/features/classes/domain/my-classes-page.ts]
+  impl: [apps/web/src/features/classes/screens/my-classes-screen.tsx, apps/web/src/features/classes/screens/my-classes-model.ts, apps/web/src/features/classes/ui/my-classes-view.tsx, apps/web/src/features/classes/ui/my-classes-hub-stage.tsx, apps/web/src/features/classes/ui/assignment-due.tsx, apps/web/src/features/classes/ui/use-due-words.ts, apps/web/src/features/classes/domain/my-classes-page.ts]
   layouts: [mobile, desktop]
   state_na: {access: 'inherited:SCR-C-SHELL'}
   lifecycle: EXISTING
   notes: 'Owner decision D1 (2026-12-09, docs/plans/client-site-redesign.md): route, area and fifth tab built in WP 23.14.'
-  tests: [apps/web/src/features/classes/domain/my-classes-page.test.ts, apps/web/src/features/classes/screens/my-classes-model.test.ts, apps/web/src/features/classes/ui/my-classes-view.test.tsx]
+  tests: [apps/web/src/features/classes/domain/my-classes-page.test.ts, apps/web/src/features/classes/screens/my-classes-model.test.ts, apps/web/src/features/classes/ui/my-classes-view.test.tsx, apps/web/src/features/classes/ui/my-classes-hub-stage.test.tsx]
 - id: SCR-C-MY-CLASS
   site: SITE-CLIENT
   object: OBJ-CLASS
