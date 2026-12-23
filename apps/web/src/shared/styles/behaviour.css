@@ -73,6 +73,10 @@
   grid-template-columns: minmax(0, 1fr) auto;
 }
 
+@utility sheet-lines-on-stage {
+  --object-sheet-rule: color-mix(in srgb, var(--object-sheet-mark) 35%, transparent);
+}
+
 @utility zoom-compact-wide {
   zoom: 0.34;
 }

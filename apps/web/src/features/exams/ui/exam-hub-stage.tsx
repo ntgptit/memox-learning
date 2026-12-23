@@ -90,9 +90,9 @@ function StageBlock({ words, action, others }: { words: StageWords; action: Reac
             <span>{words.status}.</span> <span aria-hidden={words.spokenSize === null ? undefined : true} className="whitespace-nowrap">{words.time}</span>
           </p>
           {words.spokenSize === null ? null : <p className="sr-only">{words.spokenSize}</p>}
-          <p aria-hidden="true" data-part="band/score" className="mt-4.5 flex items-baseline gap-2 md:mt-auto md:gap-3 md:pt-3">
+          <p aria-hidden="true" data-part="band/score" className="mt-4.5 flex flex-wrap items-baseline gap-x-2 md:mt-auto md:gap-x-3 md:pt-3">
             <span data-part="band/score/b" className="type-score">{formatNumber(words.figure)}</span>
-            <span data-part="band/score/u" className="type-lead text-muted-foreground">{words.unit}</span>
+            <span data-part="band/score/u" className="type-lead whitespace-nowrap text-muted-foreground">{words.unit}</span>
           </p>
         </div>
         <div aria-hidden="true" className="relative col-start-2 row-start-1 self-center pr-5 pl-3 md:row-span-2 md:pr-10 md:pl-6 large-type:hidden">

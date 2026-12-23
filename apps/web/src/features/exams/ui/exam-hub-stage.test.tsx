@@ -59,6 +59,13 @@ describe('ExamHubStage with an attempt in progress (ST-C-EXAM-HUB-IN-PROGRESS, A
     expect(await screen.findByRole('heading', { name: 'TOPIK II 제102회 듣기' })).toHaveClass('break-keep', 'line-clamp-2')
   })
 
+  it('keeps the words beside the big number on one line, under the number when the column is too narrow for both', async () => {
+    await renderWithRouter(<ExamHubStage item={resume()} />)
+    const unit = await screen.findByText('trên 70 câu')
+    expect(unit).toHaveClass('whitespace-nowrap')
+    expect(unit.parentElement).toHaveClass('flex-wrap', 'gap-x-2')
+  })
+
   it('says the progress once to a screen reader: the bar has the words, the big number is a picture', async () => {
     await renderWithRouter(<ExamHubStage item={resume()} />)
     expect(await screen.findByRole('progressbar', { name: 'Làm bài thi cả đề, đã trả lời 23 trên 70' })).toHaveAttribute('aria-valuenow', '33')

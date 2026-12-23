@@ -109,6 +109,13 @@ describe('ExamPaper, whole inside the dark block of the exam hub (owner 2026-12-
     expect(screen.getByRole('img', { name: 'Tờ đề TOPIK I' }).firstElementChild).toHaveClass('h-31', 'w-23', 'md:h-52', 'md:w-41', '@2xl:h-74', '@2xl:w-59')
   })
 
+  it('draws its grey lines darker than on a light page, since the paper of a dark block is tinted', () => {
+    const { rerender } = renderWithIntl(<ExamPaper size="stage" format="Cả đề" lang="vi" label="Tờ đề TOPIK I" />)
+    expect(screen.getByRole('img', { name: 'Tờ đề TOPIK I' })).toHaveClass('sheet-lines-on-stage')
+    rerender(<ExamPaper size="md" format="TOPIK II" lang="vi" label="Tờ đề TOPIK I" />)
+    expect(screen.getByRole('img', { name: 'Tờ đề TOPIK I' })).not.toHaveClass('sheet-lines-on-stage')
+  })
+
   it('names the exam part from a tablet up, shows lines and four dots on a phone, and invents no question', () => {
     const { container } = renderWithIntl(<ExamPaper size="stage" format="Cả đề" lang="vi" label="Tờ đề TOPIK I" />)
     const compact = container.querySelector('[data-slot="exam-paper-compact"]')

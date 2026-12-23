@@ -71,7 +71,7 @@ const RESERVE: Readonly<Record<ExamPaperSize, string>> = {
   md: 'pr-5 pb-8 pl-6 md:pr-6 md:pb-11 md:pl-10',
   sm: 'pr-3 pb-5 pl-4',
   xs: 'pt-1 pr-2 pb-3 pl-3',
-  stage: 'px-1.5 py-1 md:p-2 @2xl:px-3 @2xl:py-2.5',
+  stage: 'sheet-lines-on-stage px-1.5 py-1 md:p-2 @2xl:px-3 @2xl:py-2.5',
 }
 
 const BACK: Readonly<Record<ExamPaperSize, { far: string; near: string | null }>> = {
