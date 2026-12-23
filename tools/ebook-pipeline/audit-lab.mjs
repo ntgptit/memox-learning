@@ -5,6 +5,7 @@
 //     --base-url http://127.0.0.1:4179
 //     --out <dir-outside-repo>
 //     [--compare-root <dir-outside-repo>]
+//     [--art-root <dir-outside-repo>]
 //     [--widths 360,1440] [--modes light,dark] [--shots yes|no]
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
@@ -46,13 +47,27 @@ function resolveTargets(args) {
   throw new Error('Pass --targets 1:unit-21,2:unit-10,3:unit-02 or --book N --unit unit-NN')
 }
 
-async function auditOneTarget(browser, grid, { book, unit, baseUrl, widths, modes, langs, shots, outRoot, compareRoot }) {
+const ART_EXT_RE = /\.(?:webp|png|jpe?g|avif)$/i
+
+function collectArtFiles(artRoot, workDir, unit) {
+  if (!artRoot) return []
+  const finalDir = path.join(artRoot, workDir, unit, 'final')
+  if (!fs.existsSync(finalDir)) return []
+  return fs
+    .readdirSync(finalDir, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && ART_EXT_RE.test(entry.name))
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map((entry) => path.join(finalDir, entry.name))
+}
+
+async function auditOneTarget(browser, grid, { book, unit, baseUrl, widths, modes, langs, shots, outRoot, compareRoot, artRoot }) {
   const unitDir = path.join(WORKSPACE, book.workDir, unit)
   const docPath = path.join(unitDir, `${unit}.document.json`)
   const enPath = path.join(unitDir, `${unit}.en.translations.json`)
   const viPath = path.join(unitDir, `${unit}.vi.translations.json`)
   const manifestPath = path.join(WORKSPACE, book.workDir, 'art', `${unit}-manifest.yaml`)
-  const files = [docPath, enPath, viPath, manifestPath].filter((f) => fs.existsSync(f))
+  const artFiles = collectArtFiles(artRoot, book.workDir, unit)
+  const files = [...[docPath, enPath, viPath, manifestPath].filter((f) => fs.existsSync(f)), ...artFiles]
   if (!fs.existsSync(docPath)) throw new Error(`Missing document JSON: ${docPath}`)
 
   const doc = JSON.parse(fs.readFileSync(docPath, 'utf8').replace(/^\uFEFF/, ''))
@@ -80,6 +95,7 @@ async function auditOneTarget(browser, grid, { book, unit, baseUrl, widths, mode
       page.on('pageerror', (e) => pageErrors.push(e.message))
 
       await page.goto(`${baseUrl}/dev/ebook-lab`, { waitUntil: 'networkidle' })
+      await page.waitForFunction(() => !document.getElementById('launch'), null, { timeout: 30000 })
       await page.setInputFiles('#ebook-lab-file-input', files)
       await page.waitForFunction(
         (ids) =>
@@ -99,12 +115,17 @@ async function auditOneTarget(browser, grid, { book, unit, baseUrl, widths, mode
         apply()
       }, mode)
 
-      // Force layout of all pages under content-visibility: auto & wait for webfonts
+      // Force layout of all pages under content-visibility: auto & wait for webfonts + real images
       await page.evaluate(async () => {
         await document.fonts.ready
         for (const pg of document.querySelectorAll('[data-page-id]')) {
           pg.scrollIntoView({ behavior: 'instant', block: 'start' })
         }
+        await Promise.all(
+          [...document.querySelectorAll('[data-page-id] img')].map((img) =>
+            img.complete ? img.decode().catch(() => {}) : new Promise((r) => { img.onload = r; img.onerror = r }),
+          ),
+        )
         scrollTo(0, 0)
       })
       await page.waitForTimeout(250)
@@ -864,7 +885,7 @@ async function auditOneTarget(browser, grid, { book, unit, baseUrl, widths, mode
 
 runMain(async () => {
   const args = parseArgs(process.argv.slice(2), {
-    known: ['targets', 'book', 'unit', 'base-url', 'out', 'compare-root', 'widths', 'modes', 'langs', 'shots'],
+    known: ['targets', 'book', 'unit', 'base-url', 'out', 'compare-root', 'art-root', 'widths', 'modes', 'langs', 'shots'],
   })
   const targets = resolveTargets(args)
   const baseUrl = String(args['base-url'] ?? 'http://127.0.0.1:4179').replace(/\/$/, '')
@@ -876,6 +897,8 @@ runMain(async () => {
   assertOutsideRepo(outRoot, 'audit-lab --out')
   const compareRoot = args['compare-root'] ? path.resolve(args['compare-root']) : null
   if (compareRoot) assertOutsideRepo(compareRoot, 'audit-lab --compare-root')
+  const artRoot = args['art-root'] ? path.resolve(args['art-root']) : null
+  if (artRoot) assertOutsideRepo(artRoot, 'audit-lab --art-root')
 
   const grid = await import(pathToFileURL(path.join(REPO, 'scripts', 'verify-screen-grid.mjs')))
   const req = createRequire(path.join(REPO, 'apps', 'web', 'package.json'))
@@ -894,6 +917,7 @@ runMain(async () => {
           shots,
           outRoot,
           compareRoot,
+          artRoot,
         }),
       ),
     )

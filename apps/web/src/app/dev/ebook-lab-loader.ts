@@ -14,7 +14,16 @@ import {
   TOPIK_RECIPE_SHOWCASE_DOCUMENT,
   TOPIK_RECIPE_SHOWCASE_TRANSLATIONS_VI,
 } from '@memox/ebook-templates/dev-fixtures'
+import type { EbookUiControls } from '@memox/ebook-templates/renderer'
 import { ebookChapterDocumentSchema, type EbookChapterDocument } from '@memox/ebook-templates/schema'
+
+import { EbookShadcnButton, EbookShadcnInput, EbookShadcnTextarea } from './ebook-lab-controls'
+
+export const LAB_SHADCN_CONTROLS: EbookUiControls = {
+  Button: EbookShadcnButton,
+  Input: EbookShadcnInput,
+  Textarea: EbookShadcnTextarea,
+}
 
 export type LabAccent = 'primary' | 'secondary' | 'tertiary' | 'quaternary'
 
@@ -29,6 +38,7 @@ export interface ExternalLabBundle {
   document: EbookChapterDocument
   translationsByLang: Readonly<Record<string, Readonly<Record<string, string>>>>
   mediaMetaBySlot: Readonly<Record<string, LabMediaMetaEntry>>
+  mediaUrlBySlot: Readonly<Record<string, string>>
 }
 
 export const LAB_ACCENTS: ReadonlyArray<{ value: LabAccent; label: string }> = [
@@ -209,6 +219,40 @@ function parseArtManifestYaml(text: string): Record<string, LabMediaMetaEntry> {
   return out
 }
 
+const IMAGE_FILE_RE = /\.(?:webp|png|jpe?g|avif|gif|svg)$/i
+
+function imageSlotKeyOf(fileName: string): string {
+  const base = fileName.replace(/^.*[/\\]/, '')
+  return base.replace(IMAGE_FILE_RE, '')
+}
+
+export function revokeExternalBundleUrls(bundle: ExternalLabBundle | null): void {
+  if (bundle === null) return
+  for (const url of Object.values(bundle.mediaUrlBySlot)) {
+    URL.revokeObjectURL(url)
+  }
+}
+
+export function mergeExternalLabImages(
+  current: ExternalLabBundle,
+  files: readonly File[],
+): { bundle: ExternalLabBundle; addedCount: number } {
+  const nextUrls: Record<string, string> = { ...current.mediaUrlBySlot }
+  let addedCount = 0
+  for (const file of files) {
+    if (!IMAGE_FILE_RE.test(file.name)) continue
+    const slotKey = imageSlotKeyOf(file.name)
+    if (slotKey.length === 0) continue
+    if (nextUrls[slotKey] !== undefined) {
+      URL.revokeObjectURL(nextUrls[slotKey])
+    }
+    nextUrls[slotKey] = URL.createObjectURL(file)
+    addedCount += 1
+  }
+  if (addedCount === 0) return { bundle: current, addedCount: 0 }
+  return { bundle: { ...current, mediaUrlBySlot: nextUrls }, addedCount }
+}
+
 export async function parseExternalLabFiles(
   files: readonly File[],
 ): Promise<{ bundle: ExternalLabBundle | null; errors: string[] }> {
@@ -216,8 +260,19 @@ export async function parseExternalLabFiles(
   let nextLabel = ''
   const nextTranslations: Record<string, Readonly<Record<string, string>>> = {}
   let nextMediaMeta: Record<string, LabMediaMetaEntry> = {}
+  const nextMediaUrls: Record<string, string> = {}
   const errors: string[] = []
   for (const file of files) {
+    if (IMAGE_FILE_RE.test(file.name)) {
+      const slotKey = imageSlotKeyOf(file.name)
+      if (slotKey.length > 0) {
+        if (nextMediaUrls[slotKey] !== undefined) {
+          URL.revokeObjectURL(nextMediaUrls[slotKey])
+        }
+        nextMediaUrls[slotKey] = URL.createObjectURL(file)
+      }
+      continue
+    }
     try {
       const text = (await file.text()).replace(/^\uFEFF/, '')
       if (/\.ya?ml$/i.test(file.name)) {
@@ -240,6 +295,7 @@ export async function parseExternalLabFiles(
     }
   }
   if (nextDoc === null) {
+    for (const url of Object.values(nextMediaUrls)) URL.revokeObjectURL(url)
     return { bundle: null, errors }
   }
   const orderedLangs = Object.keys(nextTranslations).sort((a, b) => (a === 'en' ? -1 : b === 'en' ? 1 : a.localeCompare(b)))
@@ -251,6 +307,7 @@ export async function parseExternalLabFiles(
       document: nextDoc,
       translationsByLang: orderedMap,
       mediaMetaBySlot: nextMediaMeta,
+      mediaUrlBySlot: nextMediaUrls,
     },
     errors,
   }

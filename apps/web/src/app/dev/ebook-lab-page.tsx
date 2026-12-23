@@ -5,7 +5,6 @@ import {
   type EbookAnswerState,
   type EbookAudioPlaybackState,
   type EbookRuntimeHost,
-  type EbookUiControls,
   type EbookVolumeDefinition,
 } from '@memox/ebook-templates/renderer'
 import type { EbookAnswerValue, EbookAudioCue } from '@memox/ebook-templates/schema'
@@ -19,22 +18,18 @@ import { useToast } from '@/shared/hooks/use-toast'
 import { ActionGroup, ConfirmDialog, FileField } from '@/shared/ui'
 
 import { useLabBrokenNotice } from './ebook-lab-broken-notice'
-import { EbookShadcnButton, EbookShadcnInput, EbookShadcnTextarea } from './ebook-lab-controls'
 import {
   formatLabMessage,
   LAB_ACCENTS,
   LAB_CONTENT,
   LAB_MEDIA,
+  LAB_SHADCN_CONTROLS,
+  mergeExternalLabImages,
   parseExternalLabFiles,
+  revokeExternalBundleUrls,
   type ExternalLabBundle,
   type LabAccent,
 } from './ebook-lab-loader'
-
-const SHADCN_CONTROLS: EbookUiControls = {
-  Button: EbookShadcnButton,
-  Input: EbookShadcnInput,
-  Textarea: EbookShadcnTextarea,
-}
 
 export function EbookLabPage() {
   const toast = useToast()
@@ -64,22 +59,38 @@ export function EbookLabPage() {
   const labSourceTranslations =
     externalBundle !== null ? externalBundle.translationsByLang : { vi: builtinTranslations }
 
+  const applyBundle = (next: ExternalLabBundle | null) => {
+    setExternalBundle((prev) => {
+      revokeExternalBundleUrls(prev)
+      return next
+    })
+  }
+
   const handleLoadExternalFiles = async (files: File[]) => {
     if (files.length === 0) return
     const { bundle, errors } = await parseExternalLabFiles(files)
     for (const msg of errors) toast.add({ title: msg, type: 'error' })
     if (bundle === null) {
+      if (externalBundle !== null) {
+        const merged = mergeExternalLabImages(externalBundle, files)
+        if (merged.addedCount > 0) {
+          setExternalBundle(merged.bundle)
+          return
+        }
+      }
       toast.add({ title: 'Không tìm thấy tệp *.document.json hợp lệ', type: 'error' })
       return
     }
     const langs = Object.keys(bundle.translationsByLang)
-    setExternalBundle(bundle)
+    applyBundle(bundle)
     setSelectedKey(bundle.document.templateKey)
     setAccent(bundle.document.chapterAccent ?? 'primary')
     setTranslationLang(langs[0] ?? 'en')
     setActivePageId(null)
     setAnswers({})
   }
+
+  useEffect(() => () => revokeExternalBundleUrls(externalBundle), [externalBundle])
 
   useEffect(() => {
     let active = true
@@ -134,8 +145,8 @@ export function EbookLabPage() {
   const host: EbookRuntimeHost = {
     sessionContext: { ebookId: 'dev-pilot-book-1', chapterId: 'dev-pilot-unit-1', revisionId: 'dev-v0' },
     t: formatLabMessage,
-    controls: SHADCN_CONTROLS,
-    resolveMediaUrl: (assetId) => LAB_MEDIA[assetId] ?? null,
+    controls: LAB_SHADCN_CONTROLS,
+    resolveMediaUrl: (assetId) => externalBundle?.mediaUrlBySlot[assetId] ?? LAB_MEDIA[assetId] ?? null,
     resolveMediaMeta: (assetId) => {
       const entry = externalBundle?.mediaMetaBySlot[assetId]
       if (!entry) return undefined
@@ -267,12 +278,12 @@ export function EbookLabPage() {
             <div className="relative overflow-hidden">
               <FileField
                 id="ebook-lab-file-input"
-                accept=".json,.yaml,.yml,application/json"
+                accept=".json,.yaml,.yml,.webp,.png,.jpg,.jpeg,.avif,.svg,application/json,image/*"
                 multiple
                 size="sm"
                 name="hidden"
-                label="Nạp JSON ngoài git"
-                aria-label="Nạp JSON ngoài git"
+                label="Nạp JSON & tranh ngoài git"
+                aria-label="Nạp JSON & tranh ngoài git"
                 onFiles={(files) => {
                   void handleLoadExternalFiles(files)
                 }}
@@ -283,7 +294,7 @@ export function EbookLabPage() {
                 size="sm"
                 variant="outline"
                 onClick={() => {
-                  setExternalBundle(null)
+                  applyBundle(null)
                   setTranslationLang('vi')
                   setActivePageId(null)
                   setAnswers({})
