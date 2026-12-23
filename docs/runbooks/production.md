@@ -32,6 +32,8 @@ Lịch sử `supabase_migrations.schema_migrations` đã được đồng bộ n
 
 Áp tiếp 2026-12-22 qua MCP (chủ dự án đồng ý trong phiên, sau khi PR #7 đã vào `main`): `20261222090000_alter_fc_exams_save_writing_submission_sheet_length`, `20261222090100_create_exam_device_leases_table`, `20261222090200_create_fc_exams_device_lease_routines`, `20261222090300_alter_fc_exams_save_attempt_late_submission`, nội dung nguyên văn của file, cả bốn `success`. Trước khi áp: 347 dòng; thân `fc_exams_save_attempt` trên server trùng md5 với repo, `fc_exams_save_writing_submission` chỉ khác ký tự xuống dòng (CRLF). Dòng lịch sử sửa `version` theo tên file trong khối `do` đếm đúng 4 dòng. Kiểm sau khi áp: 351 dòng = 351 file; md5 thân bốn hàm trùng file; `authenticated` gọi được cả bốn, `anon` không; `exam_device_leases` bật RLS, `authenticated` và `anon` không đọc được, không nằm trong publication. Chưa thử trên hai thiết bị thật.
 
+Áp tiếp 2026-12-23 qua MCP (chủ dự án ra lệnh "tạo PR, merge vào main rồi áp migration luôn đi", sau khi PR #20 đã vào `main`): `20261223090000_alter_fc_stories_save_chapter_content_changed_rows`, nội dung nguyên văn của file, `success`. Trước khi áp: 351 dòng, thân hàm trên server trùng md5 với bản cũ trong repo (`2ed3031f1ab92981204b272a1950f7da`). Dòng lịch sử sửa `version` theo tên file trong khối `do` đếm đúng 1 dòng. Kiểm sau khi áp: 352 dòng = 352 file, digest `62b35e00c716604321d7c6ece1dd1fc8` hai bên bằng nhau; md5 thân hàm trùng file (`912f26ade2ee50c48e31e8fa77d447b9`); `authenticated` gọi được, `anon` không.
+
 Áp migration mới, theo thứ tự:
 
 1. Viết file mới trong `supabase/migrations/` (không sửa file đã áp), chạy `pnpm test:db` và `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers pnpm gate`.
