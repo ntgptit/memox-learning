@@ -24,7 +24,8 @@ import type { ExamReadiness, ExamTarget } from '../domain/readiness'
 
 import { EXAM_ROW_LINK, ExamGroupHeading, ExamLoadError, ExamRows, ExamRowsSkeleton, GROUP_LINK } from './exam-blocks'
 import { ExamFormatCard } from './exam-format-card'
-import { ExamHubQuickCards } from './exam-hub-quick-cards'
+import { ExamHubRemediations } from './exam-hub-remediations'
+import { ExamHubShortcuts } from './exam-hub-shortcuts'
 import { ExamListRow, type ExamListItem } from './exam-list-row'
 import { ExamReadinessCard } from './exam-readiness-card'
 import { ExamTargetDialog } from './exam-target-dialog'
@@ -122,7 +123,8 @@ function HubBody(props: ExamHubViewProps) {
   const { open, openTotal, tests, practices, closedCount, mistakeSummary, remediations, formats, readinessFormat, readinessTarget, targets, scaleLevels, readiness, onSaveTarget, onClearTarget } = props
   return (
     <>
-      <ExamHubQuickCards mistakeSummary={mistakeSummary} remediations={remediations} />
+      <ExamHubShortcuts mistakeSummary={mistakeSummary} beside={false} />
+      <ExamHubRemediations items={remediations ?? []} />
       {readinessFormat != null && onSaveTarget !== undefined ? (
         <>
           <ExamReadinessCard
