@@ -14,6 +14,7 @@ import type { EbookSummary } from '../domain/ebook-models'
 import type { EbookSeriesGroup, EbookShelfFilter } from '../domain/ebook-shelf-model'
 
 import { EbookShelfCard, EbookShelfGrid } from './ebook-shelf-card'
+import { EbookShelfDraft } from './ebook-shelf-draft'
 import { EbookCatalogueStage, EbookContinueHero, EbookShelfSkeleton } from './ebook-shelf-hero'
 
 const ALL_LEVELS = '__all__'
@@ -129,6 +130,10 @@ export function EbookShelfView({
   onRetry,
 }: EbookShelfViewProps) {
   const t = useT()
+  const draft = typeof window === 'undefined' ? null : window.localStorage.getItem('draft.ebooks')
+  if (status === 'ready' && allBooksCount > 0 && (draft === 'a' || draft === 'b' || draft === 'c')) {
+    return <EbookShelfDraft variant={draft} {...{ status, filter, levelFilter, allBooksCount, libraryCount, levels, continueBook, libraryBooks, seriesGroups, coverUrls, onFilterChange, onLevelFilterChange, onClearFilters, onRetry }} />
+  }
   const stageSwitcher = (
     <ReadHubSwitcher active="ebooks" booksLabel={t('nav.ebooks')} storiesLabel={t('nav.stories')} navLabel={t('nav.readHub.switcher')} className="pt-2.5 pb-0" />
   )
