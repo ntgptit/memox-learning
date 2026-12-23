@@ -40,6 +40,19 @@ export function pickContinueEbook(books: readonly EbookSummary[]): EbookSummary 
   return candidates[0]?.book ?? null
 }
 
+export interface EbookShelfStage {
+  kind: 'continue' | 'start'
+  book: EbookSummary
+}
+
+export function pickStageEbook(books: readonly EbookSummary[]): EbookShelfStage | null {
+  const inProgress = pickContinueEbook(books)
+  if (inProgress !== null) return { kind: 'continue', book: inProgress }
+  const withLessons = books.filter((book) => book.chapterCount > 0)
+  const invited = withLessons.find(isBookDownloaded) ?? withLessons[0]
+  return invited === undefined ? null : { kind: 'start', book: invited }
+}
+
 export function extractDistinctLevels(books: readonly EbookSummary[]): string[] {
   const seen = new Set<string>()
   const levels: string[] = []

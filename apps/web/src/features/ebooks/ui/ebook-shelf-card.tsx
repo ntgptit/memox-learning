@@ -68,7 +68,7 @@ export function EbookShelfCard({
             className="aspect-5/7 h-auto w-full md:h-auto md:w-full"
           />
           {isDownloaded ? (
-            <span className="pointer-events-none absolute -top-1.5 -left-1.5 inline-flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-surface-tint shadow-card-rest transition duration-200 ease-out motion-safe:lift:-translate-y-1 motion-safe:lift:-rotate-1 motion-safe:press:translate-y-0 motion-safe:press:rotate-0 motion-reduce:transition-none">
+            <span className="pointer-events-none absolute -top-1.5 -left-1.5 inline-flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-background shadow-card-rest transition duration-200 ease-out motion-safe:lift:-translate-y-1 motion-safe:lift:-rotate-1 motion-safe:press:translate-y-0 motion-safe:press:rotate-0 motion-reduce:transition-none">
               <CheckIcon aria-hidden="true" className="size-4" />
               <span className="sr-only type-label">{t('ebooks.shelf.inLibrary')}</span>
             </span>
@@ -102,20 +102,23 @@ export function EbookShelfGrid({
   part,
   children,
   className,
+  ...props
 }: {
-  label: string
+  label?: string
   part?: string
   children: ReactNode
   className?: string
+  'aria-hidden'?: 'true'
 }) {
   return (
     <ul
       data-part={part}
       aria-label={label}
       className={cn(
-        'grid grid-cols-2 gap-x-4 gap-y-6 pt-2 sm:grid-cols-3 md:grid-cols-4 md:gap-x-6 md:gap-y-8 lg:grid-cols-5',
+        'grid grid-cols-2 gap-x-4 gap-y-6 pt-2 md:grid-cols-4 md:gap-x-6 md:gap-y-8 lg:grid-cols-5 xl:grid-cols-7 large-type:md:grid-cols-3 large-type:lg:grid-cols-4 large-type:xl:grid-cols-5',
         className,
       )}
+      {...props}
     >
       {children}
     </ul>
