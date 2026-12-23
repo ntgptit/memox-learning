@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 22 | 3 | 4 | 19 | 4 | 52 |
+| Lỗi kỹ thuật | 22 | 3 | 5 | 19 | 4 | 53 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 0 | 2 |
-| **Tổng** | **24** | **3** | **4** | **19** | **4** | **54** |
+| **Tổng** | **24** | **3** | **5** | **19** | **4** | **55** |
 
 Chưa sửa (`OPEN`): **1**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **54/54** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **55/55** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -82,6 +82,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-ebook-kgiu-ui11-reading-details](#2026-12-23-ebook-kgiu-ui11-reading-details) | Bốn chỗ khó đọc của kit KGIU: gạch chân đứt, đầu hàng khác màu, dải tiêu đề che khối trên, chữ trong khung nhỏ | ui-regression | minor | FIXED | review |
 | [2026-12-23-ebook-kgiu-undefined-css-variable](#2026-12-23-ebook-kgiu-undefined-css-variable) | Khung công thức trong ô ghi chú KGIU không có viền vì CSS gọi biến chưa định nghĩa | ui-regression | minor | FIXED | agent |
 | [2026-12-23-ebook-print-check-shrinking-column](#2026-12-23-ebook-print-check-shrinking-column) | Luật đo tranh cạnh lời thoại của KGIU vẫn xanh khi tranh nhỏ, vì cột đem so co theo tranh | verification-gap | minor | FIXED | test |
+| [2026-12-23-ebook-tests-race-volume-import](#2026-12-23-ebook-tests-race-volume-import) | Test tải sách ngoại tuyến đỏ khi máy nặng tải, vì lần nạp kit đầu tiên tính vào 1 giây của waitFor | other | minor | FIXED | gate |
 
 ## 2. Lỗi nghiệp vụ
 
@@ -114,7 +115,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `bulk-edit-collateral` | 0 | — |
 | `contract-mismatch` | 5 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error), [2026-12-23-ebook-core-cue-table-cell-lines-row-key](#2026-12-23-ebook-core-cue-table-cell-lines-row-key), [2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading) |
 | `access-control-gap` | 0 | — |
-| `environment-assumption` | 2 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug) |
+| `environment-assumption` | 3 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug), [2026-12-23-ebook-tests-race-volume-import](#2026-12-23-ebook-tests-race-volume-import) |
 | `evidence-misleading` | 5 · **lặp lại** | [2026-12-23-ebook-kgiu-item-picture-column-file-width](#2026-12-23-ebook-kgiu-item-picture-column-file-width), [2026-12-23-ebook-kgiu-width-percent-picture-capped](#2026-12-23-ebook-kgiu-width-percent-picture-capped), [2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector), [2026-12-23-ebook-print-check-shrinking-column](#2026-12-23-ebook-print-check-shrinking-column), [2026-12-23-ebook-strict-guard-stripped-keys](#2026-12-23-ebook-strict-guard-stripped-keys) |
 | `unmeasured-assumption` | 6 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width), [2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip), [2026-12-23-ebook-kgiu-item-number-width](#2026-12-23-ebook-kgiu-item-number-width), [2026-12-23-ebook-kgiu-match-picture-overflow](#2026-12-23-ebook-kgiu-match-picture-overflow), [2026-12-23-ebook-kgiu-page-jump-lands-off-target](#2026-12-23-ebook-kgiu-page-jump-lands-off-target) |
 | `requirement-misread` | 0 | — |
@@ -297,6 +298,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Bảng ca ngoặc, ngoặc toàn góc, đáp án chỉ có ngoặc, phần tuỳ chọn ([2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong))
 - [ ] `test`: Bài quá dài hiện đúng lý do và không gọi lưu. ([2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error))
 - [ ] `convention`: Luật TPK-CLI-64. ([2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error))
+- [ ] `convention`: Quy ước test của app web: kết quả nằm sau một `import()` động thì nạp module đó trong `beforeAll`, không tăng timeout. ([2026-12-23-ebook-tests-race-volume-import](#2026-12-23-ebook-tests-race-volume-import))
 
 ### Lỗi nghiệp vụ
 
@@ -2275,6 +2277,42 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `test`: Selftest có ca khoá lạ ở gốc tài liệu, payload và dòng (gộp đúng số lần) phải bị từ chối, và ca schema thêm giá trị mặc định phải được chấp nhận. (`tools/ebook-pipeline/selftest.mjs`)
 - **File liên quan:** `tools/ebook-pipeline/strict-schema-guard.mjs`, `tools/ebook-pipeline/selftest.mjs`
 - **Thẻ:** `ebooks`, `schema`, `deploy-guard`
+
+<a id="2026-12-23-ebook-tests-race-volume-import"></a>
+### 2026-12-23-ebook-tests-race-volume-import — Test tải sách ngoại tuyến đỏ khi máy nặng tải, vì lần nạp kit đầu tiên tính vào 1 giây của waitFor
+
+- **Loại:** Lỗi kỹ thuật · nhóm `other` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `environment-assumption`
+- **Phát hiện bởi:** Gate (typecheck, lint, build, CI)
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  `ebook-detail-screen.test.tsx`, "downloads book for offline on click…", đỏ một lần trong gate: `expected undefined to be null`, tức chưa có dòng nào trong `user_ebook_library`. Chạy riêng ba lần đều đạt.
+- **Nguyên nhân trực tiếp:**
+  Bấm tải thì `useEbookOfflineDownload` gọi `loadVolumeDefinition` trước khi ghi thư viện. Trong test đó là lần `import()` đầu tiên của cả bộ kit: khoảng 100 ms lúc máy rảnh, 735 ms khi chạy cả bộ unit cùng test kit và typecheck. `waitFor` chỉ chờ 1000 ms nên máy nặng hơn nữa thì hết giờ.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao dòng thư viện chưa có: bước nạp kit chưa xong, nên code chưa tới lệnh ghi.
+  2. Vì sao test không chờ bước nạp: test chỉ chờ kết quả cuối, và không thấy có một `import()` nằm giữa cú bấm và kết quả.
+  3. Vì sao lọt tới giờ: bước nạp nhanh khi chạy riêng file, và không có quy ước nào cho test có `import()` động ở giữa.
+- **Nguyên nhân gốc:**
+  Test dùng hạn chờ theo giây cho một việc có thời gian phụ thuộc tải của máy, thay vì chờ chính việc đó.
+- **Cách sửa:**
+  Ba file test nạp kit trong `beforeAll`. Không tăng timeout, không sửa màn. Cú bấm không bị bỏ qua: nút chuyển sang `disabled` ngay sau khi bấm ở cả 7 lượt đo, kể cả lượt nặng tải.
+- **Phát hiện thế nào:**
+  Phiên Lead chạy `pnpm gate --keep-going` lúc máy nặng tải.
+- **Vì sao lọt qua các kiểm tra:**
+  Mọi lần chạy file riêng đều xanh. Chỉ lượt gate nặng tải mới làm bước nạp chậm gần 1 giây.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Chỉ ba file test.
+  - Đã kiểm: Làm chậm lần nạp đầu 3 giây: test cũ đỏ 6, test mới đạt 31/31. Làm chậm 1,5 giây thì ra đúng thông báo lỗi của gate. (`apps/web/src/features/ebooks/screens/ebook-detail-screen.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `Chèn độ trễ 1,5 giây vào mọi lần gọi loadVolumeDefinition rồi chạy vitest run src/features/ebooks src/app`
+  - `fixed` apps/web/src/features/ebooks/screens/ebook-detail-screen.test.tsx: Hai test.
+  - `fixed` apps/web/src/features/ebooks/screens/ebook-reader-online.integration.test.tsx: Hai test.
+  - `fixed` apps/web/src/features/ebooks/screens/admin-ebook-chapter-screen.test.tsx: Năm test chờ nút Lưu, Xuất bản mở khoá sau khi kit nạp xong.
+- **Phòng ngừa:**
+  - `convention`: Quy ước test của app web: kết quả nằm sau một `import()` động thì nạp module đó trong `beforeAll`, không tăng timeout. (`apps/web/src/AGENTS.md`)
+- **File liên quan:** `apps/web/src/features/ebooks/screens/ebook-detail-screen.test.tsx`, `apps/web/src/features/ebooks/screens/ebook-reader-online.integration.test.tsx`, `apps/web/src/features/ebooks/screens/admin-ebook-chapter-screen.test.tsx`, `apps/web/src/AGENTS.md`
+- **Thẻ:** `flaky`, `gate`, `vitest`, `ebooks`
 
 ## Ý nghĩa các giá trị
 

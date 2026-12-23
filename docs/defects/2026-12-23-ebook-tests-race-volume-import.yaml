@@ -1,0 +1,53 @@
+id: 2026-12-23-ebook-tests-race-volume-import
+analysis_version: 2
+title: "Test tải sách ngoại tuyến đỏ khi máy nặng tải, vì lần nạp kit đầu tiên tính vào 1 giây của waitFor"
+status: FIXED
+kind: technical
+found_by: gate
+severity: minor
+area: [ebooks]
+class: other
+pattern: environment-assumption
+symptom: |
+  `ebook-detail-screen.test.tsx`, "downloads book for offline on click…", đỏ một lần trong gate: `expected undefined to be null`, tức chưa có dòng nào trong `user_ebook_library`. Chạy riêng ba lần đều đạt.
+detection: |
+  Phiên Lead chạy `pnpm gate --keep-going` lúc máy nặng tải.
+direct_cause: |
+  Bấm tải thì `useEbookOfflineDownload` gọi `loadVolumeDefinition` trước khi ghi thư viện. Trong test đó là lần `import()` đầu tiên của cả bộ kit: khoảng 100 ms lúc máy rảnh, 735 ms khi chạy cả bộ unit cùng test kit và typecheck. `waitFor` chỉ chờ 1000 ms nên máy nặng hơn nữa thì hết giờ.
+why_chain:
+- "Vì sao dòng thư viện chưa có: bước nạp kit chưa xong, nên code chưa tới lệnh ghi."
+- "Vì sao test không chờ bước nạp: test chỉ chờ kết quả cuối, và không thấy có một `import()` nằm giữa cú bấm và kết quả."
+- "Vì sao lọt tới giờ: bước nạp nhanh khi chạy riêng file, và không có quy ước nào cho test có `import()` động ở giữa."
+escape: |
+  Mọi lần chạy file riêng đều xanh. Chỉ lượt gate nặng tải mới làm bước nạp chậm gần 1 giây.
+root_cause: |
+  Test dùng hạn chờ theo giây cho một việc có thời gian phụ thuộc tải của máy, thay vì chờ chính việc đó.
+fix: |
+  Ba file test nạp kit trong `beforeAll`. Không tăng timeout, không sửa màn. Cú bấm không bị bỏ qua: nút chuyển sang `disabled` ngay sau khi bấm ở cả 7 lượt đo, kể cả lượt nặng tải.
+regression:
+  risk: low
+  affected: "Chỉ ba file test."
+  verified: "Làm chậm lần nạp đầu 3 giây: test cũ đỏ 6, test mới đạt 31/31. Làm chậm 1,5 giây thì ra đúng thông báo lỗi của gate."
+  ref: apps/web/src/features/ebooks/screens/ebook-detail-screen.test.tsx
+similar:
+  query: "Chèn độ trễ 1,5 giây vào mọi lần gọi loadVolumeDefinition rồi chạy vitest run src/features/ebooks src/app"
+  results:
+  - where: apps/web/src/features/ebooks/screens/ebook-detail-screen.test.tsx
+    action: fixed
+    note: "Hai test."
+  - where: apps/web/src/features/ebooks/screens/ebook-reader-online.integration.test.tsx
+    action: fixed
+    note: "Hai test."
+  - where: apps/web/src/features/ebooks/screens/admin-ebook-chapter-screen.test.tsx
+    action: fixed
+    note: "Năm test chờ nút Lưu, Xuất bản mở khoá sau khi kit nạp xong."
+prevention:
+- type: convention
+  what: "Quy ước test của app web: kết quả nằm sau một `import()` động thì nạp module đó trong `beforeAll`, không tăng timeout."
+  ref: apps/web/src/AGENTS.md
+files:
+- apps/web/src/features/ebooks/screens/ebook-detail-screen.test.tsx
+- apps/web/src/features/ebooks/screens/ebook-reader-online.integration.test.tsx
+- apps/web/src/features/ebooks/screens/admin-ebook-chapter-screen.test.tsx
+- apps/web/src/AGENTS.md
+tags: [flaky, gate, vitest, ebooks]
