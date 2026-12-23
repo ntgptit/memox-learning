@@ -241,11 +241,11 @@ export const kgiuSeriesOptionalCapabilities: EbookOptionalCapabilities = {
   ExerciseMatch: (props) => <KgiuExerciseMatch {...props} />,
   IllustrationGallery: (props) => <KgiuIllustrationGallery {...props} />,
   WordBank: ({ words }) => (
-    <div className="kgiu-word-bank flex flex-wrap items-center gap-x-5 gap-y-2 rounded-lg border border-[var(--eb-paper-edge)] bg-[var(--eb-paper)] px-4 py-2.5">
+    <div data-word-bank="" className="kgiu-word-bank flex flex-wrap items-center gap-x-5 gap-y-2 rounded-lg border border-[var(--eb-paper-edge)] bg-[var(--eb-paper)] px-4 py-2.5">
       <span className="kgiu-word-bank-badge shrink-0 rounded px-2 py-0.5 font-sans text-xs font-bold leading-none">보기</span>
       <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-6 gap-y-1.5 font-medium">
         {words.map((word) => (
-          <span key={word} className="text-[var(--eb-ink)]">{renderInlineEmphasis(word)}</span>
+          <span key={word} data-word="" className="text-[var(--eb-ink)]">{renderInlineEmphasis(word)}</span>
         ))}
       </div>
     </div>

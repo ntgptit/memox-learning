@@ -1,6 +1,7 @@
 // check-layout-fields.mjs — Measure on production build that every declared layout field
 // (K42 translationPlacement, K43 widthPercent, K49 example-box columns, K51 exercise-fill columns,
-//  K52 3-column frames, K53 lines[].bullet) renders as specified at 1440 px and collapses properly at 360 px.
+//  K50 example-only fill, K52 3-column frames, K53 lines[].bullet, K54 group materials, K55 inline prompts,
+//  K56 target labels, match wordBank + labelHidden) renders as specified at 1440 px and collapses properly at 360 px.
 // Usage:
 //   node tools/ebook-pipeline/check-layout-fields.mjs [--targets beginner/unit-02,...]
 //     [--base-url http://127.0.0.1:4191] [--workspace D:/Work/kgiu-ebook/ws] [--widths 1440,360]
@@ -13,6 +14,32 @@ import { WORKSPACE, parseArgs, runMain } from './books.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const REPO = process.env.REPO ? path.resolve(process.env.REPO) : path.resolve(HERE, '..', '..')
+
+function fillCheck(node) {
+  const p = node.payload
+  const groups = Array.isArray(p.groups) ? p.groups : []
+  const items = groups.length > 0 ? groups.flatMap((g) => g.items ?? []) : (p.items ?? [])
+  const segmentsOf = (it) => (Array.isArray(it?.lines) ? it.lines.flatMap((l) => l.segments ?? []) : (it?.segments ?? []))
+  const questions = items.filter((it) => {
+    if (!it || it.isContext === true || it.sourceLabel?.trim() === '보기') return false
+    const segs = segmentsOf(it)
+    return segs.length === 0 || segs.some((s) => s.kind !== 'text' && s.given !== true)
+  })
+  return {
+    id: node.blockId,
+    kind: 'exercise-fill',
+    appearance: node.appearance ?? null,
+    columns: p.columns ?? null,
+    grouped: groups.length > 0,
+    promptPlacement: p.promptPlacement ?? null,
+    inlinePromptCount: p.promptPlacement === 'inline' ? items.filter((it) => it?.prompt).length : 0,
+    targetLabelCount: items.flatMap(segmentsOf).filter((s) => s && s.kind !== 'text' && s.labelPlacement === 'target').length,
+    groupMaterials: groups
+      .filter((g) => Array.isArray(g.materialBlockIds) && g.materialBlockIds.length > 0)
+      .map((g) => ({ groupId: g.groupId, ids: g.materialBlockIds })),
+    questionCount: questions.length,
+  }
+}
 
 export function extractLayoutChecks(doc) {
   const checks = []
@@ -58,6 +85,7 @@ export function extractLayoutChecks(doc) {
                 speaker: Boolean(l.speaker),
                 role: l.role ?? null,
                 isArrow: /^\s*[→=]/.test(String(l.text ?? '')),
+                isNumbered: /^\s*[①-⑳]/.test(String(l.text ?? '')),
               })),
           })
         }
@@ -73,40 +101,11 @@ export function extractLayoutChecks(doc) {
           widthPercent: p.widthPercent ?? null,
         })
       } else if (node.kind === 'exercise-fill') {
-        const hasGroupMaterials = Array.isArray(p.groups) && p.groups.some((g) => Array.isArray(g.materialBlockIds) && g.materialBlockIds.length > 0)
-        const allItems = Array.isArray(p.groups) ? p.groups.flatMap((g) => g.items ?? []) : (p.items ?? [])
-        const targetLabelCount = allItems.reduce((acc, it) => {
-          const segs = Array.isArray(it?.lines) ? it.lines.flatMap((l) => l.segments ?? []) : (it?.segments ?? [])
-          return acc + segs.filter((s) => s && s.kind !== 'text' && s.labelPlacement === 'target').length
-        }, 0)
-        if (p.columns || node.appearance === 'example-first' || hasGroupMaterials || p.promptPlacement === 'inline' || targetLabelCount > 0) {
-          const items = Array.isArray(p.items) ? p.items : []
-          const questionIds = items
-            .filter((it) => {
-              if (!it || it.isContext === true) return false
-              if (it.sourceLabel?.trim() === '보기') return false
-              const segs = Array.isArray(it.lines)
-                ? it.lines.flatMap((l) => l.segments ?? [])
-                : (it.segments ?? [])
-              if (segs.length === 0) return true
-              return segs.some((s) => s.kind !== 'text' && s.given !== true)
-            })
-            .map((it) => it.itemId)
-          checks.push({
-            id: node.blockId,
-            kind: 'exercise-fill',
-            appearance: node.appearance ?? null,
-            columns: p.columns ?? null,
-            promptPlacement: p.promptPlacement ?? null,
-            targetLabelCount,
-            groupMaterials: Array.isArray(p.groups)
-              ? p.groups
-                  .filter((g) => Array.isArray(g.materialBlockIds) && g.materialBlockIds.length > 0)
-                  .map((g) => ({ groupId: g.groupId, ids: g.materialBlockIds }))
-              : [],
-            questionCount: questionIds.length,
-          })
-        }
+        checks.push(fillCheck(node))
+      } else if (node.kind === 'exercise-match') {
+        const hidden = (p.rightOptions ?? []).filter((o) => o?.labelHidden === true).map((o) => o.optionId)
+        const words = Array.isArray(p.wordBank) ? p.wordBank.length : 0
+        if (hidden.length > 0 || words > 0) checks.push({ id: node.blockId, kind: 'exercise-match', hiddenRight: hidden, words })
       }
     }
     for (const v of Object.values(node)) walk(v)
@@ -192,6 +191,10 @@ async function measureWidth(browser, baseUrl, wsRoot, target, width) {
           }
 
           if (x.kind === 'example-box') {
+            const formula = e.querySelector('[data-kgiu-example="formula"]')
+            if (formula && e.closest('[data-frame-kind="note"]') && parseFloat(getComputedStyle(formula).borderTopWidth) === 0) {
+              out.push(`${x.id} K49 khung công thức không có viền`)
+            }
             const ls = [...e.querySelectorAll('.eb-example-line')]
             if (x.columns) {
               const xs = new Set(ls.map((l) => Math.round(rect(l).left / 8)))
@@ -224,11 +227,17 @@ async function measureWidth(browser, baseUrl, wsRoot, target, width) {
                 const el = ls[i]
                 const src = el.querySelector('.eb-example-line-source [data-slot="source-text"]')
                 if (!src) continue
+                const tr = el.querySelector('.eb-example-line-translation')
+                if (isProse && tr && !meta.speaker && !meta.isArrow && rect(tr).height > 0 && rect(tr).top >= rect(src).bottom - 4) {
+                  const textLeft = (n) => rect(n).left + parseFloat(getComputedStyle(n).paddingLeft)
+                  const off = textLeft(tr) - textLeft(src)
+                  if (Math.abs(off) > 1) out.push(`${x.id} K53 line ${meta.lineId}: dòng dịch lệch chữ Hàn ${off.toFixed(1)}px`)
+                }
                 const beforeContent = getComputedStyle(src, '::before').content
                 const hasBullet = beforeContent !== 'none' && beforeContent !== '' && beforeContent !== '""'
                 if (meta.bullet === false && hasBullet) {
                   out.push(`${x.id} K53 line ${meta.lineId} bullet=false nhưng vẫn vẽ dấu "${beforeContent}"`)
-                } else if (isProse && meta.bullet !== false && !meta.speaker && !meta.isArrow && meta.role !== 'callout' && meta.role !== 'caption' && !hasBullet) {
+                } else if (isProse && meta.bullet !== false && !meta.speaker && !meta.isArrow && !meta.isNumbered && meta.role !== 'callout' && meta.role !== 'caption' && !hasBullet) {
                   out.push(`${x.id} K53 line ${meta.lineId} không khai bullet=false nhưng mất dấu "•"`)
                 }
               }
@@ -236,52 +245,96 @@ async function measureWidth(browser, baseUrl, wsRoot, target, width) {
           }
 
           if (x.kind === 'exercise-fill') {
-            const rows = [...e.querySelectorAll('[data-fill-item]')]
-            const questionRows = rows.filter(
-              (r) => r.getAttribute('data-given') !== 'true' && r.getAttribute('data-context') !== 'true',
-            )
-            if (questionRows.length >= 2) {
-              const xs = new Set(questionRows.map((r) => Math.round(rect(r).left / 12)))
-              if (x.columns) {
-                if (isDesktop) {
-                  const want = Math.min(x.columns, questionRows.length)
-                  if (xs.size < want) out.push(`${x.id} K51 fill columns=${x.columns}: vẽ ${xs.size} cột ở ${vw}px`)
-                } else if (xs.size > 1) {
-                  out.push(`${x.id} K51 fill columns=${x.columns}: ở ${vw}px phải 1 cột, đang vẽ ${xs.size}`)
-                }
-              } else if (x.appearance === 'example-first' && isDesktop && xs.size > 1) {
-                out.push(`${x.id} K51 example-first không khai columns nhưng vẽ ${xs.size} cột ở ${vw}px`)
-              }
+            const rowsIn = (el) =>
+              [...el.querySelectorAll('.eb-f-item, [data-kgiu-item-box], [data-numbered-row], [data-no-num]')].filter(
+                (r) =>
+                  !r.closest('[data-given-item], [data-bogi-item], [data-fill-context]') &&
+                  !r.parentElement.closest('.eb-f-item, [data-kgiu-item-box]') &&
+                  rect(r).width > 0,
+              )
+            const rows = rowsIn(e)
+            // Không đo được gì thì là phép đo hỏng, không phải là đạt.
+            if (x.questionCount > 0 && rows.length === 0) out.push(`${x.id} có ${x.questionCount} câu nhưng không đo được hàng nào`)
+            const columnAppearance = x.appearance === 'columns-2' || x.appearance === 'columns-3'
+            if (!x.grouped && rows.length >= 2 && (x.columns || !columnAppearance)) {
+              const xs = new Set(rows.map((r) => Math.round(rect(r).left / 12)))
+              const want = isDesktop && x.columns ? Math.min(x.columns, rows.length) : 1
+              if (xs.size !== want) out.push(`${x.id} K51 columns=${x.columns ?? 'không khai'}: vẽ ${xs.size} cột, cần ${want} ở ${vw}px`)
             }
-            if (Array.isArray(x.groupMaterials) && x.groupMaterials.length > 0) {
-              for (const gm of x.groupMaterials) {
-                const grpEl = e.querySelector(`[data-item-group="${gm.groupId}"]`)
-                if (!grpEl) {
-                  out.push(`${x.id} K54 thiếu nhóm ${gm.groupId}`)
-                  continue
-                }
-                for (const mid of gm.ids) {
-                  const allMatches = document.querySelectorAll(`[data-block="${mid}"]`)
-                  if (allMatches.length !== 1) out.push(`${x.id} K54 tư liệu ${mid} vẽ ${allMatches.length} lần`)
-                  const matEl = grpEl.querySelector(`[data-group-materials="${gm.groupId}"] [data-block="${mid}"]`)
-                  if (!matEl) out.push(`${x.id} K54 tư liệu ${mid} không nằm trong nhóm ${gm.groupId}`)
-                }
+            const bodies = new Map()
+            for (const r of rows) {
+              const num = r.querySelector('.kgiu-item-num')
+              const body = r.children[1]
+              if (!num || !body || !r.children[0].contains(num) || num.textContent.trim().length > 3) continue
+              const key = Math.round(rect(r).left)
+              bodies.set(key, [...(bodies.get(key) ?? []), rect(body).left])
+            }
+            for (const lefts of bodies.values()) {
+              const spread = Math.max(...lefts) - Math.min(...lefts)
+              if (spread > 1) out.push(`${x.id} thân các câu lệch nhau ${spread.toFixed(1)}px ở ${vw}px`)
+            }
+            if (x.questionCount === 0 && e.querySelector('[data-exercise-footer] button')) {
+              out.push(`${x.id} K50 chỉ có câu mẫu nhưng vẫn có nút ở chân bài`)
+            }
+            for (const gm of x.groupMaterials) {
+              const grpEl = e.querySelector(`[data-item-group="${gm.groupId}"]`)
+              if (!grpEl) {
+                out.push(`${x.id} K54 thiếu nhóm ${gm.groupId}`)
+                continue
+              }
+              const firstRow = rowsIn(grpEl)[0]
+              for (const mid of gm.ids) {
+                const count = document.querySelectorAll(`[data-block="${mid}"]`).length
+                if (count !== 1) out.push(`${x.id} K54 tư liệu ${mid} vẽ ${count} lần`)
+                const matEl = grpEl.querySelector(`[data-group-materials="${gm.groupId}"] [data-block="${mid}"]`)
+                if (!matEl) out.push(`${x.id} K54 tư liệu ${mid} không nằm trong nhóm ${gm.groupId}`)
+                else if (!firstRow) out.push(`${x.id} K54 nhóm ${gm.groupId} không đo được câu nào`)
+                else if (rect(matEl).bottom > rect(firstRow).top + 2) out.push(`${x.id} K54 tư liệu ${mid} không nằm trên câu đầu của nhóm`)
               }
             }
             if (x.promptPlacement === 'inline') {
               const leads = [...e.querySelectorAll('[data-inline-item-prompt]')]
-              if (leads.length >= 2) {
-                const blanks = [...e.querySelectorAll('[data-fill-item] input, [data-fill-item] .eb-given-answer')]
-                if (isDesktop && blanks.length >= 2) {
-                  const bx = new Set(blanks.map((b) => Math.round(rect(b).left / 8)))
-                  if (bx.size > 1) out.push(`${x.id} K55 inline prompt: ô trống không thẳng cột (${bx.size} mức trái) ở ${vw}px`)
-                }
+              if (leads.length !== x.inlinePromptCount) out.push(`${x.id} K55 cần ${x.inlinePromptCount} từ gợi ý trong dòng, vẽ ${leads.length}`)
+              const pairs = leads.map((l) => [l, l.closest('.eb-f-item')?.querySelector('input, textarea, .eb-given-answer')])
+              if (pairs.some(([, blank]) => !blank)) out.push(`${x.id} K55 có dòng không tìm thấy ô trống`)
+              const found = pairs.filter(([, blank]) => blank)
+              const lefts = found.map(([, blank]) => rect(blank).left)
+              const spread = Math.max(...lefts) - Math.min(...lefts)
+              if (spread > 2) out.push(`${x.id} K55 ô trống không thẳng cột (lệch ${spread.toFixed(1)}px) ở ${vw}px`)
+              for (const [lead, blank] of found) {
+                const ok = isDesktop ? rect(lead).right <= rect(blank).left + 1 : rect(lead).bottom <= rect(blank).bottom && rect(blank).top > rect(lead).top
+                if (!ok) out.push(`${x.id} K55 từ gợi ý "${lead.textContent.trim().slice(0, 12)}" không đứng ${isDesktop ? 'trước' : 'trên'} ô trống`)
               }
             }
             if (x.targetLabelCount > 0) {
-              const markers = [...e.querySelectorAll('[data-target-label-marker]')]
-              if (markers.length !== x.targetLabelCount) {
-                out.push(`${x.id} K56 target labels: cần ${x.targetLabelCount}, vẽ ${markers.length}`)
+              const markers = [...e.querySelectorAll('[data-segment-label="target"]')]
+              if (markers.length !== x.targetLabelCount) out.push(`${x.id} K56 cần ${x.targetLabelCount} nhãn, vẽ ${markers.length}`)
+              for (const m of markers) {
+                const next = m.nextElementSibling
+                const nr = next?.getClientRects()[0]
+                const mr = rect(m)
+                if (!nr || Math.abs(nr.left - mr.right) > 4 || nr.top >= mr.bottom || nr.bottom <= mr.top) {
+                  out.push(`${x.id} K56 nhãn ${m.textContent.trim()} không liền trước đoạn gạch chân`)
+                }
+              }
+            }
+          }
+
+          if (x.kind === 'exercise-match') {
+            const right = e.querySelector('[data-match-right]')
+            if (!right) out.push(`${x.id} không đo được cột phải của bài nối`)
+            for (const id of x.hiddenRight) {
+              const box = e.querySelector(`[data-match-right="${id}"] .sr-only`)
+              if (!box || rect(box).width > 1.5) out.push(`${x.id} nhãn ẩn ${id} vẫn hiện ở cột phải`)
+            }
+            if (x.words > 0 && right) {
+              const bank = e.querySelector('[data-word-bank]')
+              if (!bank) out.push(`${x.id} thiếu hộp từ`)
+              else {
+                if (bank.querySelectorAll('[data-word]').length !== x.words) out.push(`${x.id} hộp từ không đủ ${x.words} từ`)
+                const prompt = e.querySelector('.kgiu-ex-prompt')
+                if (rect(bank).bottom > rect(right).top + 1) out.push(`${x.id} hộp từ không nằm trên bảng nối`)
+                if (prompt && rect(prompt).bottom > rect(bank).top + 1) out.push(`${x.id} hộp từ không nằm dưới đề`)
               }
             }
           }

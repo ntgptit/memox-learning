@@ -31,7 +31,52 @@ export async function loadKitSchema(repo = resolveRepo()) {
   return { ...schema, ...registry, ...kgiuAppearances }
 }
 
-// Validate a chapter document strictly: Zod schema, pure migrator (zero replacedBlocks),
+const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k)
+
+// Zod strips unknown keys without an issue, so a document written for a newer schema parses "clean" while its
+// layout fields vanish. Lists every key (or array member) of `input` absent from `parsed`; keys the schema adds
+// (defaults) are not reported, and neither are the descendants of a key already lost.
+export function collectLostKeys(input, parsed, path = '') {
+  if (Array.isArray(input)) {
+    return input.flatMap((value, i) =>
+      Array.isArray(parsed) && i < parsed.length
+        ? collectLostKeys(value, parsed[i], `${path}[${i}]`)
+        : [{ path: `${path}[${i}]` }],
+    )
+  }
+  if (!input || typeof input !== 'object') return []
+  return Object.keys(input).flatMap((key) => {
+    if (input[key] === undefined) return []
+    const next = path ? `${path}.${key}` : key
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !hasOwn(parsed, key)) return [{ path: next }]
+    return collectLostKeys(input[key], parsed[key], next)
+  })
+}
+
+// One line per block kind + key, with the count and the first place it happened.
+function lostKeyErrors(doc, data, customData) {
+  const groups = new Map()
+  const add = (scope, key, where) => {
+    const id = `${scope} ${key.replace(/\[\d+\]/g, '[]')}`
+    const g = groups.get(id) ?? { id, count: 0, first: where }
+    g.count += 1
+    groups.set(id, g)
+  }
+  for (const { path: lost } of collectLostKeys(doc, data)) {
+    const m = /^pages\[(\d+)\]\.blocks\[(\d+)\]\.(.+)$/.exec(lost)
+    const block = m ? doc.pages[Number(m[1])].blocks[Number(m[2])] : null
+    if (block) add(block.kind, m[3], `block ${block.blockId}, ${lost}`)
+    else add('document', lost, lost)
+  }
+  for (const { block, parsed } of customData) {
+    for (const { path: lost } of collectLostKeys(block.payload.data, parsed)) {
+      add(`custom(${block.payload.customTypeId})`, `payload.data.${lost}`, `block ${block.blockId}, payload.data.${lost}`)
+    }
+  }
+  return [...groups.values()].map((g) => `LOST_KEY(${g.id}) ×${g.count}: schema strips it, first at ${g.first}`)
+}
+
+// Validate a chapter document strictly: Zod schema (nothing stripped), pure migrator (zero replacedBlocks),
 // AND every custom block's volume membership, registration, version, and Zod payload.
 export function validateStrictDocument(doc, schema) {
   const errors = []
@@ -45,6 +90,7 @@ export function validateStrictDocument(doc, schema) {
   if (!migrated.ok) errors.push(`migrate ${migrated.reason}: ${(migrated.issues ?? []).join('; ')}`)
   if (replaced.length > 0) errors.push(`replacedBlocks: ${replaced.join(', ')}`)
 
+  const customData = []
   for (const page of parsed.data.pages) {
     for (const block of page.blocks) {
       if (block.kind !== 'custom') continue
@@ -58,9 +104,12 @@ export function validateStrictDocument(doc, schema) {
         errors.push(`UNKNOWN_CUSTOM_TYPE(${block.blockId}): ${customTypeId}@v${String(payloadVersion)}`)
       } else if (check.status === 'invalid') {
         errors.push(`INVALID_CUSTOM_PAYLOAD(${block.blockId}): ${check.issues.join('; ')}`)
+      } else {
+        customData.push({ block, parsed: check.data })
       }
     }
   }
+  errors.push(...lostKeyErrors(doc, parsed.data, customData))
   if (parsed.data.templateKey.startsWith('korean-grammar-in-use/') && schema.KGIU_SUPPORTED_APPEARANCES_BY_KIND) {
     for (const page of parsed.data.pages) {
       for (const block of page.blocks) {

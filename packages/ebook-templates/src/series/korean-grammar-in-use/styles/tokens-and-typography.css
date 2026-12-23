@@ -247,6 +247,11 @@
   color: var(--eb-ink-accent);
 }
 
+/* The UI font has no tabular figures: "(1)" is 1.31em and "(4)" 1.61em, so item bodies would start at different x. */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-f-item .kgiu-item-num {
+  min-width: 1.625em;
+}
+
 /* Smaller example font inside note/compare frames (UO-19 / US-39) */
 [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-frame-note [data-kgiu-example] .eb-example-line-source,
 [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-frame-compare [data-kgiu-example] .eb-example-line-source {

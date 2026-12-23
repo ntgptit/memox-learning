@@ -50,7 +50,8 @@ try {
     verifyAudioTrackParity,
   } = await import('./books.mjs')
   const { assertTrustedBase, redactText, sanitizeUrlForLog } = await import('./browser.mjs')
-  const { loadKitSchema, remapDocumentMedia, collectExpectedImageRefs, validateStrictDocument } = await import('./strict-schema-guard.mjs')
+  const { loadKitSchema, remapDocumentMedia, collectExpectedImageRefs, collectLostKeys, validateStrictDocument } = await import('./strict-schema-guard.mjs')
+  const { extractLayoutChecks } = await import('./check-layout-fields.mjs')
   const { computeCandidateHash, planAssets, remapDocument, resolveReferencedCacheOnlySlots, validateAudioManifestRows } = await import('./deploy-chapter.mjs')
   const { checkTracks } = await import('./upload-and-attach-audio.mjs')
   const { checkTrackMap, diffTranslationLanguages } = await import('./setup-book.mjs')
@@ -97,6 +98,105 @@ try {
     assert.ok(badRes.errors.some((e) => e.includes('UNSUPPORTED_KGIU_APPEARANCE')), `got: ${badRes.errors.join('; ')}`)
     const otherRes = validateStrictDocument(makeSampleDoc('korean-general/book-1', 'custom-other-look'), kitSchema)
     assert.equal(otherRes.ok, true, `non-KGIU should not be restricted by KGIU appearance list: ${otherRes.errors.join('; ')}`)
+  })
+
+  await t('strict-schema-guard rejects documents whose keys the schema would strip', () => {
+    const makeDoc = (mutate) => {
+      const doc = {
+        schemaVersion: 1,
+        templateKey: 'korean-general/book-1',
+        pages: [
+          {
+            pageId: 'p1',
+            pageOrder: 1,
+            pageLabel: '1',
+            pageKind: 'exercise',
+            blocks: ['e1', 'e2'].map((blockId) => ({
+              blockId,
+              kind: 'example-box',
+              fallbackText: '예문',
+              payload: { lines: [{ lineId: `${blockId}-l1`, text: '하나' }, { lineId: `${blockId}-l2`, text: '둘' }] },
+            })),
+          },
+        ],
+      }
+      mutate?.(doc)
+      return doc
+    }
+    const clean = validateStrictDocument(makeDoc(), kitSchema)
+    assert.equal(clean.ok, true, clean.errors.join('; '))
+
+    const lossy = validateStrictDocument(
+      makeDoc((doc) => {
+        doc.futurePageRule = 'x'
+        doc.pages[0].blocks[0].payload.futureLayout = 2
+        for (const b of doc.pages[0].blocks) for (const l of b.payload.lines) l.futureMark = false
+      }),
+      kitSchema,
+    )
+    assert.equal(lossy.ok, false)
+    assert.ok(lossy.data, 'parsed data stays available to callers that report further errors')
+    const lost = lossy.errors.filter((e) => e.startsWith('LOST_KEY'))
+    assert.equal(lost.length, 3, lost.join('\n'))
+    assert.ok(lost.some((e) => e.includes('futurePageRule') && e.includes('×1')))
+    assert.ok(lost.some((e) => e.includes('example-box') && e.includes('futureLayout') && e.includes('e1')))
+    assert.ok(lost.some((e) => e.includes('example-box') && e.includes('payload.lines[].futureMark') && e.includes('×4')))
+  })
+
+  await t('check-layout-fields measures every exercise-fill and match bank it can be wrong about', () => {
+    const blank = (extra) => ({ kind: 'blank', blankId: 'b', acceptedAnswers: ['x'], ...extra })
+    const block = (blockId, kind, payload, appearance) => ({ blockId, kind, appearance, payload })
+    const checks = extractLayoutChecks({
+      pages: [
+        {
+          blocks: [
+            block('plain', 'exercise-fill', { items: [{ itemId: 'a', segments: [blank()] }, { itemId: 'b', segments: [blank()] }] }),
+            block('sample', 'exercise-fill', { items: [{ itemId: 'a', segments: [blank({ given: true })] }] }),
+            block('inline', 'exercise-fill', { promptPlacement: 'inline', items: [{ itemId: 'a', prompt: '가다', segments: [blank({ labelPlacement: 'target' })] }] }),
+            block('match', 'exercise-match', { wordBank: ['가', '나'], leftItems: [], rightOptions: [{ optionId: 'o1', labelHidden: true }, { optionId: 'o2' }] }),
+            block('match-plain', 'exercise-match', { leftItems: [], rightOptions: [{ optionId: 'o1' }] }),
+          ],
+        },
+      ],
+    })
+    const by = Object.fromEntries(checks.map((c) => [c.id, c]))
+    assert.equal(by.plain.questionCount, 2)
+    assert.equal(by.plain.columns, null)
+    assert.equal(by.sample.questionCount, 0)
+    assert.equal(by.inline.inlinePromptCount, 1)
+    assert.equal(by.inline.targetLabelCount, 1)
+    assert.deepEqual([by.match.words, by.match.hiddenRight], [2, ['o1']])
+    assert.equal(by['match-plain'], undefined)
+  })
+
+  await t('DOM hooks queried by the measuring tools exist in the kit or the app', () => {
+    const roots = [path.join(DEFAULT_REPO, 'packages', 'ebook-templates', 'src'), path.join(DEFAULT_REPO, 'apps', 'web', 'src')]
+    const sources = roots.flatMap((root) =>
+      fs
+        .readdirSync(root, { recursive: true, withFileTypes: true })
+        .filter((e) => e.isFile() && /\.(tsx?|css)$/.test(e.name))
+        .map((e) => fs.readFileSync(path.join(e.parentPath, e.name), 'utf8')),
+    )
+    const all = sources.join('\n')
+    const camel = (attr) => attr.slice(5).replace(/-(\w)/g, (_, c) => c.toUpperCase())
+    // Attributes a tool sets itself before querying them.
+    const own = new Set(['data-grid-ebook-pixel', 'data-test-badge', 'data-answered-target'])
+    const missing = []
+    for (const file of fs.readdirSync(here).filter((f) => /\.(mjs|ts)$/.test(f) && f !== 'selftest.mjs')) {
+      const text = fs.readFileSync(path.join(here, file), 'utf8')
+      for (const [, attr] of text.matchAll(/\[(data-[a-z0-9-]+)/g)) {
+        if (!own.has(attr) && !all.includes(attr) && !all.includes(`dataset.${camel(attr)}`)) missing.push(`${file}: ${attr}`)
+      }
+    }
+    assert.deepEqual([...new Set(missing)], [])
+  })
+
+  await t('strict-schema-guard ignores defaults the schema adds, reports lost array members', () => {
+    assert.deepEqual(collectLostKeys({ a: 1, list: [{ b: 1 }] }, { a: 1, added: true, list: [{ b: 1, extra: 0 }] }), [])
+    assert.deepEqual(
+      collectLostKeys({ list: [{ b: 1 }, { b: 2 }], gone: { deep: 1 } }, { list: [{ b: 1 }] }).map((x) => x.path),
+      ['list[1]', 'gone'],
+    )
   })
 
   await t('B03 assertOutsideRepo rejects repo paths including ..external dot-prefixed segments', () => {
@@ -1714,6 +1814,28 @@ if (cmd === 'build') {
     assert.ok(missingTexts.includes('중요한 제목'))
     assert.ok(missingTexts.includes('Numbers'))
     assert.ok(missingTexts.includes('보여야 하는 지시문'))
+
+    // K56: the label sits inside the preceding sentence, so that is the string to look for
+    const targetDoc = {
+      pages: [
+        {
+          pageId: 'p1',
+          blocks: [
+            {
+              blockId: 'f1',
+              kind: 'exercise-fill',
+              payload: {
+                items: [
+                  { itemId: 'i1', segments: [{ kind: 'text', text: '__하나__ 둘 __셋__ →' }, { kind: 'blank', blankId: 'b', label: '①', labelPlacement: 'target', acceptedAnswers: ['넷'] }] },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    }
+    const targetTexts = collectExpectedPrintedStrings(targetDoc, {}).map((x) => x.text)
+    assert.ok(targetTexts.includes('하나 둘 ①셋 →'), targetTexts.join(' | '))
 
     // Lead bugs #1-4 on check-visible-text.mjs: strip ==a:...== & ==[c:...]==, handle ({{blank}}), and CLI parseArgs(argv)
     const { stripInlineMarkup } = await import('./check-visible-text.mjs')

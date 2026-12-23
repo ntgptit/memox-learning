@@ -1,0 +1,42 @@
+id: 2026-12-23-ebook-kgiu-bullet-rule-outranked-volume
+analysis_version: 2
+title: "Câu ví dụ ngoài khung của KGIU Cao cấp hiện dấu • và dòng dịch lệch chữ Hàn sau khi thêm lines[].bullet"
+status: FIXED
+kind: technical
+found_by: agent
+severity: major
+area: [ebooks]
+class: ui-regression
+pattern: shared-change-unchecked-consumers
+symptom: |
+  Cuốn Cao cấp in câu ví dụ ngoài khung vàng không có dấu "•". Sau bản `19dd2c1`, 60 khối ngoài khung lại hiện dấu; còn dòng khai `bullet: false` thì chữ Hàn sát lề trong khi dòng dịch thụt 16 px.
+detection: |
+  Dựng thử CC 174 với `bullet: false` trên mọi dòng theo yêu cầu của Lead, rồi so với bản in.
+direct_cause: |
+  Luật vẽ dấu của series thêm `:not([data-line-bullet="none"])`, nên có độ ưu tiên cao hơn luật "bỏ dấu ngoài khung" trong bảng màu Cao cấp. Luật cũ chỉ còn thắng ở dòng có `bullet: false`, và ở đó nó đặt thụt lề về 0 cho riêng chữ Hàn.
+why_chain:
+- "Vì sao dấu quay lại: thêm một điều kiện `:not()` làm luật dùng chung mạnh hơn luật ghi đè của từng cuốn."
+- "Vì sao có luật ghi đè: trước K53, việc có dấu hay không được đoán theo cuốn và theo khung, chưa có trường trong dữ liệu; khi thêm trường thì không gỡ cách đoán cũ."
+- "Vì sao lọt: phép đo K53 coi dòng không khai `bullet: false` mà có dấu là đúng, và không đo thụt lề của dòng dịch; bản sửa không được xem trên cuốn Cao cấp."
+root_cause: |
+  Hai nguồn quyết định cùng một việc (trường dữ liệu và luật riêng của cuốn) cùng tồn tại, và thay đổi ở luật dùng chung không được kiểm ở cuốn đang ghi đè nó.
+fix: |
+  Gỡ luật đoán trong bảng màu Cao cấp; dấu "•" chỉ còn do `lines[].bullet`. Chữ Hàn và dòng dịch cùng thụt 16 px dù có dấu hay không. Bộ dựng ghi `bullet: false` cho các khối in không có dấu (việc của Lead).
+regression:
+  risk: medium
+  affected: Mọi `example-box` kiểu `prose` của cuốn Cao cấp. Chương chưa dựng lại vẫn hiện dấu "•" như từ bản `19dd2c1`.
+  verified: "`check-layout-fields.mjs` trên bản dữ liệu thử của CC tr. 170-174 và 39 chương của `ws-ui11` ở 1440 và 360 px: 0 sai; trên bản build cũ thì đỏ 7 dòng. Xem CC 174 cạnh bản in."
+  ref: tools/ebook-pipeline/check-layout-fields.mjs
+similar:
+  query: "rg -n 'data-kgiu-example' packages/ebook-templates/src/volumes/korean-grammar-in-use"
+  results:
+  - where: packages/ebook-templates/src/volumes/korean-grammar-in-use/beginner/styles/palette.css
+    action: not_applicable
+    note: "Luật của thẻ so sánh chỉ áp cho kiểu `warmup`, không đụng luật dấu của `prose`."
+prevention:
+- type: tooling
+  what: "`check-layout-fields.mjs` đo mép trái chữ Hàn và dòng dịch của mọi dòng `prose`, lệch quá 1 px là lỗi."
+  ref: tools/ebook-pipeline/check-layout-fields.mjs
+files:
+- packages/ebook-templates/src/volumes/korean-grammar-in-use/advanced/styles/palette.css
+tags: [ebooks, kgiu, css-specificity]

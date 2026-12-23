@@ -107,13 +107,20 @@ function pushExpected(list, pageId, blockId, fieldPath, rawText, opts = {}) {
   list.push({ pageId, blockId, fieldPath, text: clean, langScope: opts.langScope ?? 'all' })
 }
 
+// K56: the kit prints a target label right before the last underlined span of the sentence it follows.
+function withTargetLabel(text, next) {
+  if (typeof text !== 'string' || next?.labelPlacement !== 'target' || !next.label) return text
+  const at = [...text.matchAll(/__[\s\S]*?__/g)].at(-1)?.index
+  return at === undefined ? text : `${text.slice(0, at)}${next.label}${text.slice(at)}`
+}
+
 function collectFillSegments(list, pageId, blockId, prefix, segments) {
   if (!Array.isArray(segments)) return
   for (let i = 0; i < segments.length; i++) {
     const seg = segments[i]
     if (!seg || typeof seg !== 'object') continue
     if (seg.kind === 'text') {
-      pushExpected(list, pageId, blockId, `${prefix}.segments[${i}].text`, seg.text, { splitLines: true })
+      pushExpected(list, pageId, blockId, `${prefix}.segments[${i}].text`, withTargetLabel(seg.text, segments[i + 1]), { splitLines: true })
     } else if (seg.kind === 'blank') {
       if (seg.label) pushExpected(list, pageId, blockId, `${prefix}.segments[${i}].label`, seg.label)
       if (seg.given === true) {
@@ -501,6 +508,7 @@ async function checkTarget(browser, { book, unit, baseUrl, widths, langs, artRoo
   const expected = collectExpectedPrintedStrings(doc, enTr)
   const pageIds = doc.pages.map((p) => p.pageId)
   const targetFindings = []
+  const log = []
 
   for (const width of widths) {
     const page = await browser.newPage({
@@ -571,11 +579,11 @@ async function checkTarget(browser, { book, unit, baseUrl, widths, langs, artRoo
       })
 
       const missing = findMissingVisibleStrings(expected, visibleByPage, lang)
-      console.log(
+      log.push(
         `[visible-text] ${book.workDir}/${unit} ${width}px ${lang}: checked=${expected.length} missing=${missing.length}`,
       )
       for (const m of missing.slice(0, 15)) {
-        console.log(`  MISSING ${m.pageId}/${m.blockId} (${m.fieldPath}): "${m.text}"`)
+        log.push(`  MISSING ${m.pageId}/${m.blockId} (${m.fieldPath}): "${m.text}"`)
       }
       if (missing.length > 0) {
         targetFindings.push({ width, lang, missing })
@@ -583,6 +591,7 @@ async function checkTarget(browser, { book, unit, baseUrl, widths, langs, artRoo
     }
     await page.close()
   }
+  console.log(log.join('\n'))
   return { workDir: book.workDir, unit, checked: expected.length, findings: targetFindings }
 }
 
@@ -603,10 +612,14 @@ async function main() {
   const browser = await chromium.launch()
   let totalMissing = 0
   try {
-    for (const target of targets) {
-      const res = await checkTarget(browser, { ...target, baseUrl, widths, langs, artRoot })
-      for (const f of res.findings) totalMissing += f.missing.length
+    const queue = [...targets]
+    const worker = async () => {
+      for (let target = queue.shift(); target; target = queue.shift()) {
+        const res = await checkTarget(browser, { ...target, baseUrl, widths, langs, artRoot })
+        for (const f of res.findings) totalMissing += f.missing.length
+      }
     }
+    await Promise.all(Array.from({ length: 3 }, worker))
   } finally {
     await browser.close()
   }
