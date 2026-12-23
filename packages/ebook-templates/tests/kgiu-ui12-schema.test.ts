@@ -134,6 +134,18 @@ describe('UI-12 schema: fields the KGIU data may declare', () => {
     expect(parse({ ...cases[3], payload: { ...cases[3]?.payload, frameStyle: 'solid' } }).success).toBe(false)
   })
 
+  it('part C: label translations, picture column of an example box, picture beside the next block', () => {
+    const cases = [
+      { blockId: 'l', kind: 'labeled-diagram', payload: { assetId: IMG, alt: '산', labelStyle: 'plain', labelTranslation: 'below', hotspots: [{ itemId: 'h1', label: '산', x: 1, y: 2 }] } },
+      { blockId: 'e', kind: 'example-box', payload: { mediaWidthPercent: 40, lines: [{ lineId: 'l1', text: '산에 가요.', assetId: IMG, alt: '산' }] } },
+      { blockId: 'i', kind: 'illustration', payload: { assetId: IMG, alt: '산', besideNext: 'right' } },
+    ]
+    for (const block of cases) expect(firstPayload(block)).toEqual(block.payload)
+    expect(parse({ ...cases[0], payload: { ...cases[0]?.payload, labelTranslation: 'above' } }).success).toBe(false)
+    expect(parse({ ...cases[1], payload: { ...cases[1]?.payload, mediaWidthPercent: 10 } }).success).toBe(false)
+    expect(parse({ ...cases[2], payload: { ...cases[2]?.payload, besideNext: 'above' } }).success).toBe(false)
+  })
+
   it('K64, K68: the new appearances pass the strict guard list', () => {
     expect(KGIU_SUPPORTED_APPEARANCES_BY_KIND['illustration-gallery']).toEqual(expect.arrayContaining(['comic-5', 'timeline']))
     expect(KGIU_SUPPORTED_APPEARANCES_BY_KIND['section-heading']).toEqual(expect.arrayContaining(['tab', 'topic', 'word-box']))

@@ -91,6 +91,14 @@ export type EbookBlockFrameStyle = (typeof BLOCK_FRAME_STYLES)[number]
 export const DIAGRAM_LABEL_STYLES = ['plain'] as const
 export type EbookDiagramLabelStyle = (typeof DIAGRAM_LABEL_STYLES)[number]
 
+/** Where the translation of a diagram label is printed; a diagram that prints none leaves it out. */
+export const DIAGRAM_LABEL_TRANSLATIONS = ['below'] as const
+export type EbookDiagramLabelTranslation = (typeof DIAGRAM_LABEL_TRANSLATIONS)[number]
+
+/** Side of the picture when it is printed next to the block that follows it. */
+export const PICTURE_SIDES = ['left', 'right'] as const
+export type EbookPictureSide = (typeof PICTURE_SIDES)[number]
+
 const widthPercentSchema = z.number().int().min(20).max(100).optional()
 
 function refineBubblesFirst(lines: ReadonlyArray<{ bubble?: EbookLineBubble }>, ctx: z.RefinementCtx): void {
@@ -276,6 +284,8 @@ export const exampleBoxBlockSchema = blockBaseSchema.extend({
     columns: z.union([z.literal(2), z.literal(3)]).optional(),
     translationPlacement: z.enum(TRANSLATION_PLACEMENTS).optional(),
     widthPercent: widthPercentSchema,
+    /** Width of the picture column of lines with a picture, in percent of the block. */
+    mediaWidthPercent: widthPercentSchema,
     frameStyle: z.enum(BLOCK_FRAME_STYLES).optional(),
     lines: z
       .array(
@@ -1724,6 +1734,7 @@ export const illustrationBlockSchema = blockBaseSchema.extend({
     aspectRatio: z.string().trim().min(1).optional(),
     zoomable: z.boolean().optional(),
     widthPercent: widthPercentSchema,
+    besideNext: z.enum(PICTURE_SIDES).optional(),
   }),
 })
 
@@ -1736,6 +1747,7 @@ export const labeledDiagramBlockSchema = blockBaseSchema.extend({
     zoomable: z.boolean().optional(),
     widthPercent: widthPercentSchema,
     labelStyle: z.enum(DIAGRAM_LABEL_STYLES).optional(),
+    labelTranslation: z.enum(DIAGRAM_LABEL_TRANSLATIONS).optional(),
     hotspots: z
       .array(
         z.object({

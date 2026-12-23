@@ -7,6 +7,7 @@ import type {
   EbookCueTableLayout,
   EbookBlockFrameStyle,
   EbookDiagramLabelStyle,
+  EbookDiagramLabelTranslation,
   EbookLineBubble,
   EbookExampleBoxVariant,
   EbookPageSide,
@@ -117,6 +118,7 @@ export interface ExampleBoxCapabilityProps {
   readonly variant: EbookExampleBoxVariant
   readonly columns?: 2 | 3
   readonly frameStyle?: EbookBlockFrameStyle
+  readonly mediaWidthPercent?: number
   readonly explicitLabel?: string
   readonly defaultLabel?: string
   readonly framedLines: readonly ExampleBoxLineView[]
@@ -131,6 +133,7 @@ export interface ExampleBoxCapabilityProps {
 export interface LabeledDiagramHotspotView {
   readonly itemId: string
   readonly label: string
+  readonly translated?: string
   readonly marker?: string
   readonly x: number
   readonly y: number
@@ -145,6 +148,8 @@ export interface LabeledDiagramCapabilityProps {
   readonly caption?: string
   readonly appearance?: string
   readonly labelStyle?: EbookDiagramLabelStyle
+  readonly labelTranslation?: EbookDiagramLabelTranslation
+  readonly translationLang?: string
   readonly assetId: string
   readonly zoomable?: boolean
   readonly hotspots: readonly LabeledDiagramHotspotView[]

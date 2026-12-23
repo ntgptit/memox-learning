@@ -731,6 +731,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
             variant={variant}
             columns={block.payload.columns}
             frameStyle={block.payload.frameStyle}
+            mediaWidthPercent={block.payload.mediaWidthPercent}
             explicitLabel={explicitLabel}
             defaultLabel={defaultLabel}
             framedLines={framed.map((line) => ({
@@ -957,6 +958,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
       const hotspotViews = block.payload.hotspots.map((spot) => ({
         itemId: spot.itemId,
         label: spot.label,
+        translated: block.payload.labelTranslation === undefined ? undefined : tr(translationKey.item(spot.itemId), spot.label),
         marker: spot.marker,
         x: spot.x,
         y: spot.y,
@@ -972,6 +974,8 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
             caption={diagramCaption}
             appearance={block.appearance}
             labelStyle={block.payload.labelStyle}
+            labelTranslation={block.payload.labelTranslation}
+            translationLang={host.translationLang}
             assetId={block.payload.assetId}
             zoomable={block.payload.zoomable}
             hotspots={hotspotViews}
