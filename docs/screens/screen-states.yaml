@@ -8577,7 +8577,7 @@ states:
   category: domain
   state: Translation available
   trigger: A learnable story's chapter has translations (STY-51)
-  expected: Switch story.reader.translation in the header (remembered per story on the device) and a button per paragraph (story.reader.paragraphTranslation); shown translations sit under their paragraphs as secondary text with the translation language's lang
+  expected: Switch story.reader.translation in the header (remembered per story on the device) and a button per paragraph (story.reader.paragraphTranslation) unless story.reader.inlineTranslations is off in the reader settings, when the text takes the full width; shown translations sit under their paragraphs as secondary text with the translation language's lang
   verify: unit
 - id: ST-C-STORY-READER-RESUMED
   screen: SCR-C-STORY-READER

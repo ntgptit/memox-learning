@@ -16,6 +16,7 @@ import { DEFAULT_DECK_SORT, isDeckSort, type DeckSort } from './deck-sort'
 import {
   DEFAULT_READER_FONT_FAMILY,
   DEFAULT_READER_INLINE_COMMENTS,
+  DEFAULT_READER_INLINE_TRANSLATIONS,
   DEFAULT_READER_LINE_HEIGHT,
   DEFAULT_READER_SURFACE,
   DEFAULT_READER_THEME,
@@ -97,6 +98,7 @@ export interface PreferenceValues {
   'story.reader.line_height': ReaderLineHeight
   'story.reader.font_family': ReaderFontFamily
   'story.reader.inline_comments': boolean
+  'story.reader.inline_translations': boolean
   'reader.surface': ReaderSurfaceMode
 }
 
@@ -167,6 +169,7 @@ const DEFINITIONS: {
   'story.reader.line_height': { fallback: DEFAULT_READER_LINE_HEIGHT, accepts: isReaderLineHeight },
   'story.reader.font_family': { fallback: DEFAULT_READER_FONT_FAMILY, accepts: isReaderFontFamily },
   'story.reader.inline_comments': { fallback: DEFAULT_READER_INLINE_COMMENTS, accepts: (value): value is boolean => typeof value === 'boolean' },
+  'story.reader.inline_translations': { fallback: DEFAULT_READER_INLINE_TRANSLATIONS, accepts: (value): value is boolean => typeof value === 'boolean' },
   'reader.surface': { fallback: DEFAULT_READER_SURFACE, accepts: isReaderSurface },
 }
 
@@ -244,6 +247,7 @@ export function preferenceValues(stored: ReadonlyMap<string, string>): Preferenc
     'story.reader.line_height': parsePreference('story.reader.line_height', stored.get('story.reader.line_height')),
     'story.reader.font_family': parsePreference('story.reader.font_family', stored.get('story.reader.font_family')),
     'story.reader.inline_comments': parsePreference('story.reader.inline_comments', stored.get('story.reader.inline_comments')),
+    'story.reader.inline_translations': parsePreference('story.reader.inline_translations', stored.get('story.reader.inline_translations')),
     'reader.surface': parsePreference('reader.surface', stored.get('reader.surface')),
   }
 }

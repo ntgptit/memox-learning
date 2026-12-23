@@ -4659,8 +4659,8 @@ actions:
   notes: 'M28 (WBS 28.6), chủ dự án duyệt RP6 2026-12-13. Code: hooks/use-reading-anchor.ts startOver, hooks/use-resume-notice.ts; test: use-reading-anchor.test.tsx, use-resume-notice.test.tsx'
 - id: ACT-C-STORY-READER-APPEARANCE
   screen: SCR-C-STORY-READER
-  action: Chọn màu nền dịu mắt, kiểu chữ, giãn dòng và bật/tắt bình luận từng đoạn
-  expected: Vùng đọc đổi ngay sang tông màu dịu mắt đã chọn (auto, paper, sepia, sage, night, amoled), kiểu chữ, giãn dòng hoặc ẩn/hiện icon bình luận đoạn; đồng bộ vào user_preferences của tài khoản
+  action: Chọn màu nền dịu mắt, kiểu chữ, giãn dòng và bật/tắt bình luận từng đoạn, dịch từng đoạn
+  expected: Vùng đọc đổi ngay sang tông màu dịu mắt đã chọn (auto, paper, sepia, sage, night, amoled), kiểu chữ, giãn dòng hoặc ẩn/hiện icon bình luận đoạn, icon dịch đoạn (công tắc dịch chỉ có khi chương có bản dịch; tắt thì đoạn đang mở riêng cũng ẩn bản dịch); đồng bộ vào user_preferences của tài khoản
   priority: secondary
 - id: ACT-C-STORY-READER-TOC
   screen: SCR-C-STORY-READER

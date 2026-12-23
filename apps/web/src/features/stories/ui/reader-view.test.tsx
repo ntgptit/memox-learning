@@ -320,10 +320,12 @@ describe('ReaderView (S33, SCR-C-STORY-READER)', () => {
             lineHeight: 'relaxed',
             fontFamily: 'serif',
             inlineComments: false,
+            inlineTranslations: true,
             onThemeChange,
             onLineHeightChange,
             onFontFamilyChange,
             onInlineCommentsChange,
+            onInlineTranslationsChange: vi.fn(),
           },
           blocks: { ...props().blocks, lineHeight: 'relaxed', fontFamily: 'serif', inlineComments: false },
         })}
@@ -340,6 +342,52 @@ describe('ReaderView (S33, SCR-C-STORY-READER)', () => {
     expect(onFontFamilyChange).toHaveBeenCalledWith('sans')
     await userEvent.click(screen.getByRole('button', { name: 'Gọn' }))
     expect(onLineHeightChange).toHaveBeenCalledWith('compact')
+  })
+
+  it('hides the per-paragraph translation buttons and frees their column when the reader turns them off (ACT-C-STORY-READER-APPEARANCE, ST-C-STORY-READER-TRANSLATION)', async () => {
+    const onInlineTranslationsChange = vi.fn()
+    const appearance = {
+      theme: 'auto',
+      lineHeight: 'normal',
+      fontFamily: 'sans',
+      inlineComments: false,
+      inlineTranslations: false,
+      onThemeChange: vi.fn(),
+      onLineHeightChange: vi.fn(),
+      onFontFamilyChange: vi.fn(),
+      onInlineCommentsChange: vi.fn(),
+      onInlineTranslationsChange,
+    } as const
+    const readerBlocks = { ...props().blocks, shownParagraphs: new Set(['p1']), inlineComments: false, inlineTranslations: false }
+    const { container } = await renderWithRouter(<ReaderView {...props({ appearance, blocks: readerBlocks })} />)
+    expect(screen.queryByRole('button', { name: 'Bản dịch của đoạn này' })).toBeNull()
+    expect(screen.queryByText('Bà nhìn ra ngoài cửa sổ.')).toBeNull()
+    expect(container.querySelector('#story-block-p1')).not.toHaveClass('flex')
+    expect(screen.getByRole('button', { name: 'Bản dịch' })).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cỡ chữ' }))
+    await userEvent.click(await screen.findByRole('switch', { name: 'Dịch từng đoạn' }))
+    expect(onInlineTranslationsChange.mock.calls[0]?.[0]).toBe(true)
+  })
+
+  it('still shows the whole chapter translation with the per-paragraph buttons off, and offers no switch without translations', async () => {
+    const appearance = {
+      theme: 'auto',
+      lineHeight: 'normal',
+      fontFamily: 'sans',
+      inlineComments: true,
+      inlineTranslations: false,
+      onThemeChange: vi.fn(),
+      onLineHeightChange: vi.fn(),
+      onFontFamilyChange: vi.fn(),
+      onInlineCommentsChange: vi.fn(),
+      onInlineTranslationsChange: vi.fn(),
+    } as const
+    await renderWithRouter(<ReaderView {...props({ appearance, hasTranslations: false, blocks: { ...props().blocks, translationsShown: true, inlineTranslations: false } })} />)
+    expect(screen.getByText('Bà nhìn ra ngoài cửa sổ.')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Cỡ chữ' }))
+    expect(await screen.findByRole('switch', { name: 'Bình luận từng đoạn' })).toBeInTheDocument()
+    expect(screen.queryByRole('switch', { name: 'Dịch từng đoạn' })).toBeNull()
   })
 
   it('opens the table of contents drawer, highlights the current chapter, and toggles library (ACT-C-STORY-READER-TOC)', async () => {

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   DEFAULT_READER_FONT_FAMILY,
   DEFAULT_READER_INLINE_COMMENTS,
+  DEFAULT_READER_INLINE_TRANSLATIONS,
   DEFAULT_READER_LINE_HEIGHT,
   DEFAULT_READER_THEME,
   READER_FONT_FAMILIES,
@@ -22,6 +23,7 @@ export interface ReaderAppearanceState {
   lineHeight: ReaderLineHeight
   fontFamily: ReaderFontFamily
   inlineComments: boolean
+  inlineTranslations: boolean
 }
 
 export interface ReaderAppearanceControls extends ReaderAppearanceState {
@@ -30,6 +32,7 @@ export interface ReaderAppearanceControls extends ReaderAppearanceState {
   onLineHeightChange: (lineHeight: ReaderLineHeight) => void
   onFontFamilyChange: (fontFamily: ReaderFontFamily) => void
   onInlineCommentsChange: (shown: boolean) => void
+  onInlineTranslationsChange: (shown: boolean) => void
 }
 
 const STORAGE_KEY = 'memox:reader-prefs:v1'
@@ -39,6 +42,7 @@ const DEFAULT_STATE: ReaderAppearanceState = {
   lineHeight: DEFAULT_READER_LINE_HEIGHT,
   fontFamily: DEFAULT_READER_FONT_FAMILY,
   inlineComments: DEFAULT_READER_INLINE_COMMENTS,
+  inlineTranslations: DEFAULT_READER_INLINE_TRANSLATIONS,
 }
 
 let cachedState: ReaderAppearanceState | null = null
@@ -67,6 +71,7 @@ function readCachedState(): ReaderAppearanceState {
       lineHeight: isValidLineHeight(parsed.lineHeight) ? parsed.lineHeight : DEFAULT_READER_LINE_HEIGHT,
       fontFamily: isValidFontFamily(parsed.fontFamily) ? parsed.fontFamily : DEFAULT_READER_FONT_FAMILY,
       inlineComments: typeof parsed.inlineComments === 'boolean' ? parsed.inlineComments : DEFAULT_READER_INLINE_COMMENTS,
+      inlineTranslations: typeof parsed.inlineTranslations === 'boolean' ? parsed.inlineTranslations : DEFAULT_READER_INLINE_TRANSLATIONS,
     }
     cachedState = restored
     return restored
@@ -108,9 +113,10 @@ export function useReaderPreferences(database: LocalDatabase | null, ownerId: st
   const dbLineHeight = dbValues?.['story.reader.line_height']
   const dbFontFamily = dbValues?.['story.reader.font_family']
   const dbInlineComments = dbValues?.['story.reader.inline_comments']
+  const dbInlineTranslations = dbValues?.['story.reader.inline_translations']
 
   useEffect(() => {
-    if (dbTheme === undefined || dbLineHeight === undefined || dbFontFamily === undefined || dbInlineComments === undefined) return
+    if (dbTheme === undefined || dbLineHeight === undefined || dbFontFamily === undefined || dbInlineComments === undefined || dbInlineTranslations === undefined) return
     const pending = pendingRef.current
     const resolve = <K extends keyof ReaderAppearanceState>(field: K, dbValue: ReaderAppearanceState[K]): ReaderAppearanceState[K] => {
       const wanted = pending[field]
@@ -126,17 +132,19 @@ export function useReaderPreferences(database: LocalDatabase | null, ownerId: st
       lineHeight: resolve('lineHeight', dbLineHeight),
       fontFamily: resolve('fontFamily', dbFontFamily),
       inlineComments: resolve('inlineComments', dbInlineComments),
+      inlineTranslations: resolve('inlineTranslations', dbInlineTranslations),
     }
     writeCachedState(synced)
     setOptimistic((current) =>
       current.theme === synced.theme &&
       current.lineHeight === synced.lineHeight &&
       current.fontFamily === synced.fontFamily &&
-      current.inlineComments === synced.inlineComments
+      current.inlineComments === synced.inlineComments &&
+      current.inlineTranslations === synced.inlineTranslations
         ? current
         : synced,
     )
-  }, [dbTheme, dbLineHeight, dbFontFamily, dbInlineComments])
+  }, [dbTheme, dbLineHeight, dbFontFamily, dbInlineComments, dbInlineTranslations])
 
   const update = <K extends keyof ReaderAppearanceState>(field: K, value: ReaderAppearanceState[K]) => {
     pendingRef.current[field] = value
@@ -175,6 +183,10 @@ export function useReaderPreferences(database: LocalDatabase | null, ownerId: st
     onInlineCommentsChange: (shown) => {
       update('inlineComments', shown)
       save('story.reader.inline_comments', shown)
+    },
+    onInlineTranslationsChange: (shown) => {
+      update('inlineTranslations', shown)
+      save('story.reader.inline_translations', shown)
     },
   }
 }
