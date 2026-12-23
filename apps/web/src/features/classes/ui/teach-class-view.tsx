@@ -136,7 +136,7 @@ export function TeachClassView(props: TeachClassViewProps & { classId: string })
     return (
       <StagePageShell
         tone="class"
-        band={<div className="flex flex-col gap-3 px-4 pt-4 pb-6 md:px-10 md:pt-7 md:pb-8">{back}</div>}
+        band={<div className="flex flex-col gap-3 px-4 pt-4 md:px-10 md:pt-7">{back}</div>}
         bodyClassName="gap-6 pt-6 md:pt-8"
       >
         {props.status === 'loading' ? (
@@ -181,7 +181,7 @@ export function TeachClassView(props: TeachClassViewProps & { classId: string })
       <StagePageShell
         tone="class"
         band={
-          <div className="flex flex-col gap-3 px-4 pt-4 pb-6 md:gap-4 md:px-10 md:pt-7 md:pb-10">
+          <div className="flex flex-col gap-3 px-4 pt-4 md:gap-4 md:px-10 md:pt-7">
             {back}
             <div data-part="band/cbanner" className="flex items-start gap-4 md:items-center md:gap-7">
               <ClassMarkTile part="band/cbanner/cmono" mark={props.mark} illustration={props.illustration} />

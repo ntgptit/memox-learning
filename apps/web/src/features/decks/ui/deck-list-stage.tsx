@@ -8,7 +8,7 @@ import { AppLink } from '@/shared/ui'
 import { DeckAreaTabs } from './deck-area-tabs'
 
 const BAND_TRAY = 'px-4 pt-4 pb-10 md:px-10 md:pt-7 md:pb-16'
-const BAND_COMPACT = 'px-4 py-5 md:px-10 md:py-8'
+const BAND_COMPACT = 'px-4 pt-5 md:px-10 md:pt-8'
 
 function DeckListActions() {
   const t = useT()

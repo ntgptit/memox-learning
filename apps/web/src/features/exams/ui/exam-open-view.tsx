@@ -126,7 +126,7 @@ export function ExamOpenView({ status, online, onRetry, attempts, onDiscard }: E
           ) : null}
         </div>
       }
-      bandClassName="px-4 pt-4 pb-6 md:px-10 md:pt-8 md:pb-10"
+      bandClassName="px-4 pt-4 md:px-10 md:pt-8"
       bodyClassName="gap-6 pt-6 md:pt-8"
     >
       {status === 'loading' ? (

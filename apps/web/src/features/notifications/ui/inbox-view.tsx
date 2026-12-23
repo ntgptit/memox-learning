@@ -181,7 +181,7 @@ export function InboxView(props: InboxViewProps) {
     <>
       <StagePageShell
         band={
-          <div className="flex flex-col gap-3 px-4 pt-4 pb-6 md:flex-row md:items-end md:justify-between md:gap-6 md:px-10 md:pt-8 md:pb-8">
+          <div className="flex flex-col gap-3 px-4 pt-4 md:flex-row md:items-end md:justify-between md:gap-6 md:px-10 md:pt-8">
             <div className="flex min-w-0 max-w-3xl flex-1 flex-col gap-2">
               <h1 data-part="h1" aria-label={t('notification.title')} className="max-md:sr-only type-display text-foreground">
                 {glueLastWord(t('notification.title'))}

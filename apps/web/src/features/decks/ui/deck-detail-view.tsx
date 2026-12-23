@@ -111,7 +111,7 @@ export function DeckDetailStatus({ status }: { status: 'loading' | 'error' | 'mi
         surface="stage"
         launchState="loading"
         ariaBusy
-        bandClassName="px-4 pt-4 pb-14 md:px-10 md:pt-8 md:pb-20"
+        bandClassName="px-4 pt-4 pb-6 md:px-10 md:pt-8 md:pb-20"
         band={
           <div className="flex flex-col gap-3 md:gap-4">
             <StatusBackLink />

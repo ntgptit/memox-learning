@@ -21,15 +21,16 @@ export function SearchView({ query, onQueryChange, scope, onScopeChange, results
   const t = useT()
   return (
     <StagePageShell
+      width="reading"
       band={
-        <div className="px-4 pt-5 pb-6 md:px-10 md:pt-8 md:pb-8">
+        <div className="px-4 pt-5 md:px-10 md:pt-8">
           <h1 data-part="h1" className="type-title text-foreground max-md:sr-only">
             {t('search.title')}
           </h1>
           <p className="type-meta text-muted-foreground md:hidden">{t('search.label')}</p>
         </div>
       }
-      bodyClassName="max-w-240 gap-6 pt-6 md:pt-8"
+      bodyClassName="gap-6 pt-6 md:pt-8"
     >
       <SectionSurface surface="tray" className="flex flex-col gap-4 p-4 md:p-6">
         <div role="search" data-part="field">

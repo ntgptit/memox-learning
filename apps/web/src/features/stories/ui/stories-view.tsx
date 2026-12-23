@@ -198,7 +198,7 @@ function LibraryPage({ model, covers }: { model: StoriesModel; covers: boolean }
       tone="story"
       launchState="ready"
       band={
-        <section aria-labelledby="stories-library-page" className="flex flex-col gap-3 px-4 pt-4 pb-6 md:gap-4 md:px-10 md:pt-8 md:pb-10">
+        <section aria-labelledby="stories-library-page" className="flex flex-col gap-3 px-4 pt-4 md:gap-4 md:px-10 md:pt-8">
           <AppLink to="/stories" className="inline-flex min-h-11 items-center gap-1 self-start type-label text-muted-foreground hover:text-foreground">
             <ChevronLeftIcon aria-hidden="true" className="size-4" />
             {t('story.catalogue.title')}

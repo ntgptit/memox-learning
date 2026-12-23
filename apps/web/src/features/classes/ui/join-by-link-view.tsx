@@ -68,7 +68,7 @@ export function JoinByLinkView(props: JoinByLinkViewProps) {
       bandClassName="px-4 pt-4 pb-10 md:px-10 md:pt-8 md:pb-14"
       band={
         <section aria-labelledby="join-link-title">
-          <div className="mx-auto flex max-w-3xl flex-col gap-2 text-left">
+          <div className="mx-auto flex max-w-3xl flex-col gap-2 text-left md:items-center md:text-center">
             <span className={cn(CLASS_STAGE_PILL, 'w-fit')}>{t('class.myClasses.title')}</span>
             <h1 id="join-link-title" data-part="h1" aria-label={t('class.link.heading')} className="text-balance type-display text-foreground large-type:max-md:type-heading">
               {glueLastWord(t('class.link.heading'))}

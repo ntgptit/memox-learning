@@ -150,7 +150,7 @@ export function HomeNextBlock({ slides }: { slides: HomeSlide[] }) {
                       data-part={part('txt/meta')}
                       data-slide-anchor="meta"
                       className={cn(
-                        'inline-flex w-fit items-center rounded-full border border-border bg-card px-3 py-1 text-muted-foreground type-label',
+                        'block w-fit max-w-full truncate rounded-full border border-border bg-card px-3 py-1 text-muted-foreground type-label',
                         WORDS_3D,
                       )}
                     >

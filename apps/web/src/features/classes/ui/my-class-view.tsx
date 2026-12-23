@@ -163,7 +163,7 @@ export function MyClassView(props: MyClassViewProps) {
       <StagePageShell
         tone="class"
         launchState={status === 'notFound' ? 'ready' : status === 'offline' ? 'error' : status}
-        bandClassName="px-4 pt-4 pb-6 md:px-10 md:pt-7 md:pb-10"
+        bandClassName="px-4 pt-4 md:px-10 md:pt-7"
         band={
           <div className="flex flex-col gap-3 md:gap-4">
             {back}

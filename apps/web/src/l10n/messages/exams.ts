@@ -463,7 +463,7 @@ export const vi = {
   'exam.pacing.wrong': 'Sai, nhịp bình thường',
   'exam.pacing.trapsHeading': 'Câu tốn nhiều thời gian nhưng vẫn sai',
   'exam.pacing.seconds': '{seconds} giây',
-  'exam.result.drillCta': 'Luyện lại {count} câu sai hoặc bỏ trống',
+  'exam.result.drillCta': 'Luyện lại {count} câu sai, bỏ trống',
   'exam.drill.title': 'Luyện lại câu sai',
   'exam.drill.back': 'Về kết quả',
   'exam.drill.scope.wrong': 'Câu sai',

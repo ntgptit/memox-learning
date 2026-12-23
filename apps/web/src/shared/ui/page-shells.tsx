@@ -7,6 +7,7 @@ import { adminPageVariants, type AdminPageVariantProps } from './page-variants'
 export type StagePageTone = 'default' | 'exam' | 'story' | 'class'
 export type StageTrayOffset = 'default' | 'compact'
 export type StagePageSurface = 'flat' | 'stage'
+export type StagePageWidth = 'page' | 'reading'
 
 const STAGE_TONE: Readonly<Record<StagePageTone, string | undefined>> = {
   default: undefined,
@@ -15,9 +16,16 @@ const STAGE_TONE: Readonly<Record<StagePageTone, string | undefined>> = {
   class: 'bg-stage-class',
 }
 
-const TRAY_OFFSET: Readonly<Record<StageTrayOffset, string>> = {
-  default: '-mt-6 md:-mt-10',
-  compact: '-mt-5 md:-mt-8',
+const TRAY_OFFSET: Readonly<Record<StagePageSurface, Readonly<Record<StageTrayOffset, string>>>> = {
+  flat: { default: '-mt-6 md:-mt-10', compact: '-mt-5 md:-mt-8' },
+  stage: { default: 'mt-3 md:-mt-10', compact: 'mt-3 md:-mt-8' },
+}
+
+const FLAT_HEAD_WITHOUT_TRAY = 'pb-0 md:pb-0'
+
+const PAGE_WIDTH: Readonly<Record<StagePageWidth, string>> = {
+  page: 'max-w-312',
+  reading: 'max-w-240',
 }
 
 const BAND_SURFACE: Readonly<Record<StagePageSurface, string>> = {
@@ -32,6 +40,7 @@ const TRAY_SURFACE: Readonly<Record<StagePageSurface, string>> = {
 
 export interface StagePageShellProps {
   surface?: StagePageSurface
+  width?: StagePageWidth
   launchState?: string
   ariaBusy?: boolean
   tone?: StagePageTone
@@ -47,6 +56,7 @@ export interface StagePageShellProps {
 
 export function StagePageShell({
   surface = 'flat',
+  width = 'page',
   launchState,
   ariaBusy,
   tone = 'default',
@@ -65,20 +75,20 @@ export function StagePageShell({
       {mist ? (
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-24 h-120 bg-linear-to-b from-muted/60 via-surface-tint/60 to-transparent" />
       ) : null}
-      <div className={cn('relative mx-auto w-full max-w-312 md:px-6 md:pt-2', surface === 'flat' && 'overflow-x-clip')}>
+      <div className={cn('relative mx-auto w-full md:px-6 md:pt-2', PAGE_WIDTH[width], surface === 'flat' && 'overflow-x-clip')}>
         <div
           data-part={bandPart}
-          className={cn(BAND_SURFACE[surface], surface === 'stage' && STAGE_TONE[tone], bandClassName)}
+          className={cn(BAND_SURFACE[surface], surface === 'stage' && STAGE_TONE[tone], bandClassName, surface === 'flat' && !hasTray && FLAT_HEAD_WITHOUT_TRAY)}
         >
           {band}
         </div>
         {hasTray ? (
-          <div data-slot="stage-page-tray" className={cn('relative z-10', TRAY_SURFACE[surface], TRAY_OFFSET[trayOffset])}>
+          <div data-slot="stage-page-tray" className={cn('relative z-10', TRAY_SURFACE[surface], TRAY_OFFSET[surface][trayOffset])}>
             {tray}
           </div>
         ) : null}
       </div>
-      <div data-slot="stage-page-body" className={cn('@container relative mx-auto flex w-full max-w-312 min-w-0 flex-col px-4 pb-14 md:px-6 md:pb-16', bodyClassName)}>
+      <div data-slot="stage-page-body" className={cn('@container relative mx-auto flex w-full min-w-0 flex-col px-4 pb-14 md:px-6 md:pb-16', PAGE_WIDTH[width], bodyClassName)}>
         {children}
       </div>
     </div>

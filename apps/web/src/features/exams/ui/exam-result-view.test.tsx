@@ -180,4 +180,11 @@ describe('ExamResultView (S28, SCR-C-EXAM-RESULT)', () => {
     expect(rows[2]?.querySelector('span[aria-hidden="true"]')).toHaveClass('bg-primary')
     expect(rows[1]?.querySelector('span[aria-hidden="true"]')).toHaveClass('bg-rail-fill-soft')
   })
+
+  it('names both the wrong and the blank questions on the drill button, and drops its icon on phones so the label stays inside the pill (TPK-CLI-57)', async () => {
+    await renderWithRouter(<ExamResultView {...props({ drill: { to: '/exams/attempts/$attemptId/drill', params: { attemptId: 'a3' } } })} />)
+    const drill = await screen.findByRole('link', { name: 'Luyện lại 2 câu sai, bỏ trống' })
+    expect(drill).toHaveAttribute('data-part', 'band/actions/drill')
+    expect(drill.querySelector('svg')).toHaveClass('max-md:hidden')
+  })
 })

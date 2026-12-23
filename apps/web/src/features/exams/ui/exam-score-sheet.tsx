@@ -86,7 +86,7 @@ export function ExamScoreSheet({ result, change, hasRuler, trialScope, review, d
           </AppLink>
           {drill !== null && drill.count > 0 ? (
             <AppLink {...drill.link} data-part="band/actions/drill" className={buttonVariants({ variant: 'secondary', size: 'lg' })}>
-              <RotateCcwIcon data-icon="inline-start" aria-hidden="true" />
+              <RotateCcwIcon data-icon="inline-start" aria-hidden="true" className="max-md:hidden" />
               {t('exam.result.drillCta', { count: drill.count })}
             </AppLink>
           ) : null}

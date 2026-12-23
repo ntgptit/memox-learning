@@ -111,7 +111,7 @@ export function ExamMistakesView(props: ExamMistakesViewProps) {
       launchState={status}
       ariaBusy={status === 'loading' || undefined}
       tone="exam"
-      bandClassName={hasTray ? 'px-4 pt-3 pb-10 md:px-10 md:pt-7 md:pb-14' : 'px-4 pt-3 pb-6 md:px-10 md:pt-7 md:pb-9'}
+      bandClassName={hasTray ? 'px-4 pt-3 pb-10 md:px-10 md:pt-7 md:pb-14' : 'px-4 pt-3 md:px-10 md:pt-7'}
       band={
         <section aria-labelledby="exam-mistakes-title" className="flex flex-col gap-3.5 md:gap-4">
           <AppLink to="/exams" className={cn(BACK_LINK, 'self-start max-md:hidden')}>

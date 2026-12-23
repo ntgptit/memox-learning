@@ -86,6 +86,18 @@ describe('StoryPageView (S32, SCR-C-STORY)', () => {
     assertScreenContracts(container)
   })
 
+  it('gives the facts the full width of the block, above the cover and title row, so they do not stack beside the cover on phones', async () => {
+    const { container } = await renderWithRouter(<StoryPageView {...props()} />)
+    const facts = screen.getByRole('list', { name: 'Thông tin truyện' })
+    const title = screen.getByRole('heading', { level: 1, name: '강릉행 기차표' })
+    const row = container.querySelector('[data-part="band/shero/row"]')
+    expect(row).not.toBeNull()
+    expect(row).toContainElement(title)
+    expect(row).not.toContainElement(facts)
+    expect(facts.compareDocumentPosition(row as Element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(within(facts).getAllByRole('listitem')).toHaveLength(4)
+  })
+
   it('resets one chapter after asking, and only offers it where there is progress (ACT-C-STORY-CHAPTER-RESET, AC-ST27)', async () => {
     const onResetChapter = vi.fn()
     const chapters = [...model().chapters, { id: 'c3', number: 3, title: '바다', state: 'unread' as const, wordCount: 100, readingMinutes: 1 }]

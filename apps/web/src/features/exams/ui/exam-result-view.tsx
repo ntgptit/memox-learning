@@ -70,7 +70,7 @@ export function ExamResultView({ status, online, onRetry, result, recent, trialS
       surface="stage"
       launchState={status}
       tone="exam"
-      bandClassName={hasTray ? 'px-4 pt-4 pb-10 md:px-10 md:pt-8 md:pb-14' : 'px-4 pt-4 pb-6 md:px-10 md:pt-8 md:pb-8'}
+      bandClassName={hasTray ? 'px-4 pt-4 pb-6 md:px-10 md:pt-8 md:pb-14' : 'px-4 pt-4 pb-6 md:px-10 md:pt-8 md:pb-8'}
       band={
         <ExamScoreSheet
           result={result}

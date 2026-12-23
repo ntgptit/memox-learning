@@ -98,7 +98,7 @@ export function StatsView({ status, model, period, onPeriodChange, pair, onPairC
     <StagePageShell
       launchState={status}
       band={band}
-      bandClassName={tray !== null ? 'px-4 pt-4 pb-10 md:px-10 md:pt-8 md:pb-16' : 'px-4 pt-4 pb-6 md:px-10 md:pt-8 md:pb-8'}
+      bandClassName={tray !== null ? 'px-4 pt-4 pb-10 md:px-10 md:pt-8 md:pb-16' : 'px-4 pt-4 md:px-10 md:pt-8'}
       tray={tray}
       bodyClassName="gap-6 pt-6 md:pt-8"
     >

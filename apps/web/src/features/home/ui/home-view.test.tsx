@@ -151,11 +151,12 @@ describe('HomeView', () => {
     expect(goal).toHaveClass('rotate-3', 'backdrop-blur-md')
   })
 
-  it('lays the Tiến độ tray of three cells over the foot of the hero: the learnt cards, the streak with this week, the cards learnt in 7 days (ST-C-HOME-ACTIVITY, ST-C-HOME-STREAK, ACT-C-HOME-STATS, ACT-C-HOME-STREAK)', async () => {
+  it('lays the Tiến độ tray of three cells under the hero on phones and over its foot from md up: the learnt cards, the streak with this week, the cards learnt in 7 days (ST-C-HOME-ACTIVITY, ST-C-HOME-STREAK, ACT-C-HOME-STATS, ACT-C-HOME-STREAK)', async () => {
     const { container } = await draw()
     const tray = screen.getByRole('list', { name: 'Tiến độ' })
     expect(tray.parentElement?.previousElementSibling).toBe(container.querySelector('[data-part="band"]'))
-    expect(tray.parentElement).toHaveClass('-mt-5', 'md:-mt-8')
+    expect(tray.parentElement).toHaveClass('mt-3', 'md:-mt-8')
+    expect(tray.parentElement).not.toHaveClass('-mt-5')
     const [learned, streak, gain] = within(tray).getAllByRole('link')
     expect(learned).toHaveAttribute('href', '/stats')
     expect(learned).toHaveTextContent(/120 thẻ/)

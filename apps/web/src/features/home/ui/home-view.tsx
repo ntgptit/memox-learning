@@ -16,7 +16,7 @@ import { HomeTopRow } from './home-top-row'
 import type { HomeViewData, HomeViewProps } from './home-view-types'
 
 const WRAP = 'mx-auto w-full max-w-312 px-4 md:px-6'
-const BAND = 'flex flex-col gap-2.5 px-4 pt-3 pb-8 large-type:max-xl:pt-2 md:gap-2.5 md:px-10 md:pt-4 md:pb-10'
+const BAND = 'flex flex-col gap-2.5 px-4 pt-3 pb-4 large-type:max-xl:pt-2 md:gap-2.5 md:px-10 md:pt-4 md:pb-10'
 const HEAD_TOOLS = 'order-last basis-full md:order-none md:w-auto md:basis-auto'
 
 export function HomeView({ data }: HomeViewProps) {

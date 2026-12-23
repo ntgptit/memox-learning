@@ -32,7 +32,10 @@ Khảo sát 78 màn của người học trên bản build của `main` (360 và
 Một đòn bẩy: `StagePageShell` (`shared/ui/page-shells.tsx`) nhận thêm `surface`.
 
 - `surface="flat"` (mặc định): phần đầu không có `dark scheme-stage`, nền, bóng, bo; chữ theo màu của trang. Từ `md` phần đầu kéo ra 40 px mỗi bên (`md:-mx-10`) để mép chữ của đầu trang thẳng với mép các khối bên dưới (các màn đang đệm `md:px-10` cho dải tối). Khay nổi giữ nguyên độ kéo lên (−24 px, từ `md` −40 px): các màn có khay đã đệm đáy dải thêm đúng chừng đó, nên khoảng cách từ đầu trang tới khay còn 16 px mà không phải sửa từng màn; khay bỏ lề ngang riêng từ `md`.
-- `surface="stage"`: khối tối như cũ từ `md`; dưới `md` khối cách mép 16 px, cách thanh trên 16 px, bo 24 px cả bốn góc (trước: dính mép, bo hai góc dưới). Khay nổi dưới `md` lùi vào 32 px để vẫn hẹp hơn khối.
+- `surface="stage"`: khối tối như cũ từ `md`; dưới `md` khối cách mép 16 px, cách thanh trên 16 px, bo 24 px cả bốn góc (trước: dính mép, bo hai góc dưới). Khay nổi dưới `md` nằm dưới khối, cách 12 px, rộng bằng khối (bản đầu lùi khay vào 32 px làm vỡ dòng ở `/study`; bản thứ hai để khay rộng bằng khối và đè lên, che mất hai góc bo dưới; sửa 2026-12-23, sổ lỗi `2026-12-23-flat-heads-phone-tray-gap-and-alignment`). Khối tối có khay vì thế không chừa lề đáy cho phần đè lên ở dưới `md`.
+
+- Đầu trang phẳng không có khay: khung bỏ lề đáy của phần đầu (`pb-0`), khoảng tới khối đầu tiên là lề trên của thân trang (24 px, từ `md` 32 px). Trước đó mỗi màn tự cộng lề đáy của đầu trang với lề trên của thân, ra 40–61 px trên điện thoại và 56–83 px trên máy tính.
+- `width="reading"`: đầu trang và thân trang cùng trần bề rộng 960 px (`/search`), để tiêu đề đứng đúng mép cột hẹp.
 
 Mặc định là phẳng vì đó là luật; màn giữ khối tối phải khai `surface="stage"`, nên thêm một dải tối mới là một quyết định có chủ ý chứ không phải mặc định.
 
