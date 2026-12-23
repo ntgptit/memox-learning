@@ -434,7 +434,7 @@ screens:
   roles: [learner]
   primary_action: Start the next study step of a language pair (Today), or of one deck (its card's quick action)
   functional_source: [docs/product/business-rules.md#6b]
-  impl: [apps/web/src/features/decks/screens/deck-list-screen.tsx, apps/web/src/features/decks/screens/library-plan.ts, apps/web/src/features/decks/ui/deck-list-view.tsx, apps/web/src/features/decks/ui/deck-tile.tsx, apps/web/src/features/decks/ui/library-band.tsx, apps/web/src/features/decks/ui/deck-area-tabs.tsx, apps/web/src/features/decks/screens/use-deck-list-selection.ts, apps/web/src/features/decks/ui/selection-bar.tsx, apps/web/src/features/decks/ui/deck-selection-dialogs.tsx]
+  impl: [apps/web/src/features/decks/screens/deck-list-screen.tsx, apps/web/src/features/decks/screens/library-plan.ts, apps/web/src/features/decks/ui/deck-list-view.tsx, apps/web/src/features/decks/ui/deck-tile.tsx, apps/web/src/features/decks/ui/deck-cover-tile.tsx, apps/web/src/features/decks/ui/deck-hub-stage.tsx, apps/web/src/features/decks/ui/deck-hub-head.tsx, apps/web/src/features/decks/ui/deck-area-tabs.tsx, apps/web/src/features/decks/screens/use-deck-list-selection.ts, apps/web/src/features/decks/ui/selection-bar.tsx, apps/web/src/features/decks/ui/deck-selection-dialogs.tsx]
   features: [FEAT-CATEGORY-BROWSE, FEAT-CATEGORY-SCREEN, FEAT-CATEGORY-MANAGE, FEAT-CATEGORY-SELECTION, FEAT-CATEGORY-DATA-MANIPULATE, FEAT-LANGUAGE-PAIRS]
   layouts: [mobile, desktop]
   state_na: {access: 'inherited:SCR-C-SHELL', connectivity: 'inherited:SCR-C-SHELL'}
