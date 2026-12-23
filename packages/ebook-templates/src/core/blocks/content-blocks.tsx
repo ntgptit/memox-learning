@@ -524,19 +524,41 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
       )
     }
 
-    case 'reading-passage':
+    case 'reading-passage': {
+      const hasAnySpeaker = block.payload.paragraphs.some((para) => Boolean(para.speaker))
       return (
         <article className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             {block.payload.title ? <h3 data-free-name="" className="text-balance text-base font-semibold text-foreground">{renderInlineEmphasis(block.payload.title)}</h3> : null}
             {block.payload.audioCue ? <AudioTrigger cue={block.payload.audioCue} /> : null}
           </div>
-          <div className="flex flex-col gap-3">
+          <div data-has-speakers={hasAnySpeaker ? 'true' : undefined} className="eb-reading-paragraphs flex flex-col gap-3">
             {block.payload.paragraphs.map((para) => {
               const translated = tr(translationKey.line(para.lineId), para.text)
               const avatarSrc = para.avatarAssetId ? host.resolveMediaUrl(para.avatarAssetId) : null
+              const hasSpeaker = Boolean(para.speaker)
+              const bodyNode = (
+                <div data-slot="reading-body" className="flex min-w-0 flex-1 flex-col gap-1">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <p className="max-w-prose whitespace-pre-line text-pretty text-base leading-relaxed text-foreground">
+                      {renderInlineEmphasis(para.text)}
+                    </p>
+                    {para.audioCue ? <AudioTrigger cue={para.audioCue} /> : null}
+                  </div>
+                  {translated ? (
+                    <p lang={host.translationLang} className="max-w-prose whitespace-pre-line text-pretty text-sm text-muted-foreground">
+                      {renderInlineEmphasis(translated)}
+                    </p>
+                  ) : null}
+                </div>
+              )
               return (
-                <div key={para.lineId} data-paragraph={para.lineId} className="flex items-start gap-3">
+                <div
+                  key={para.lineId}
+                  data-paragraph={para.lineId}
+                  data-has-speaker={hasSpeaker ? 'true' : undefined}
+                  className="flex items-start gap-3"
+                >
                   {para.marker !== undefined ? (
                     <span
                       data-paragraph-marker=""
@@ -552,19 +574,13 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
                       className="mt-0.5 size-10 shrink-0 rounded-full border border-border object-cover"
                     />
                   ) : null}
-                  <div className="flex min-w-0 flex-1 flex-col gap-1">
-                    {para.speaker ? <span className="text-sm font-bold text-foreground">{renderInlineEmphasis(para.speaker)}</span> : null}
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <p className="max-w-prose whitespace-pre-line text-pretty text-base leading-relaxed text-foreground">
-                        {renderInlineEmphasis(para.text)}
-                      </p>
-                      {para.audioCue ? <AudioTrigger cue={para.audioCue} /> : null}
-                    </div>
-                    {translated ? (
-                      <p lang={host.translationLang} className="max-w-prose whitespace-pre-line text-pretty text-sm text-muted-foreground">
-                        {renderInlineEmphasis(translated)}
-                      </p>
+                  <div data-slot="reading-content" className="flex min-w-0 flex-1 flex-col gap-1">
+                    {para.speaker ? (
+                      <span data-slot="reading-speaker" className="text-sm font-bold text-foreground">
+                        {renderInlineEmphasis(para.speaker)}
+                      </span>
                     ) : null}
+                    {bodyNode}
                   </div>
                 </div>
               )
@@ -572,6 +588,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
           </div>
         </article>
       )
+    }
 
     case 'grammar-box': {
       const explainSource = block.payload.explanation
@@ -726,52 +743,73 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
           : undefined
       const defaultLabel = variant === 'ordering' ? undefined : host.t('ebook.example.defaultLabel')
       const hasFramedScenes = framed.some((line) => line.assetId !== undefined)
-      const renderFramedBody = (opts?: { readonly prefixIndentByLineId?: ReadonlyMap<string, string> }) =>
-        hasFramedScenes ? (
-          <div className="flex flex-col gap-3">
-            {groupLinesByScene(framed).map((scene, sceneIdx) => {
-              const imgSrc = scene.assetId ? host.resolveMediaUrl(scene.assetId) : null
-              const meta = scene.assetId ? host.resolveMediaMeta?.(scene.assetId) : undefined
-              const useMetaAlt = host.showTranslation && Boolean(meta?.alt)
-              const rawAlt = useMetaAlt ? meta!.alt! : (scene.alt ?? meta?.alt ?? '')
-              const alt = stripInlineEmphasis(rawAlt)
-              const aspectStyle =
-                meta?.width && meta?.height
-                  ? { aspectRatio: `${String(meta.width)} / ${String(meta.height)}` }
-                  : undefined
-              return (
-                <div key={scene.key} data-line-scene={scene.assetId ? '' : undefined} data-group-start={scene.groupStart ? 'true' : undefined} className={`eb-line-scene flex flex-col gap-2.5 sm:flex-row sm:items-start sm:gap-4 ${scene.groupStart && sceneIdx > 0 ? 'border-t border-[var(--eb-paper-edge)]/60 pt-3' : ''}`}>
-                  {scene.assetId ? (
-                    imgSrc ? (
-                      <img src={imgSrc} alt={alt} data-media-slot={scene.assetId} className="max-h-48 w-auto shrink-0 rounded-xl object-contain sm:w-44" />
-                    ) : (
-                      <div role="img" aria-label={alt} lang={useMetaAlt ? host.translationLang : undefined} data-media-slot={scene.assetId} style={aspectStyle} className="eb-image-placeholder flex min-h-24 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-border p-3 text-center text-xs sm:w-44">
-                        <span data-slot="placeholder-label" className="line-clamp-4">{renderInlineEmphasis(rawAlt)}</span>
-                      </div>
-                    )
-                  ) : null}
-                  <div className="flex min-w-0 flex-1 flex-col gap-2">
-                    {scene.lines.map((line) => renderLine(line, opts?.prefixIndentByLineId))}
+      const renderFramedBody = (opts?: {
+        readonly prefixIndentByLineId?: ReadonlyMap<string, string>
+        readonly splitClusters?: boolean
+      }) => {
+        if (hasFramedScenes) {
+          return (
+            <div className="flex flex-col gap-3">
+              {groupLinesByScene(framed).map((scene, sceneIdx) => {
+                const imgSrc = scene.assetId ? host.resolveMediaUrl(scene.assetId) : null
+                const meta = scene.assetId ? host.resolveMediaMeta?.(scene.assetId) : undefined
+                const useMetaAlt = host.showTranslation && Boolean(meta?.alt)
+                const rawAlt = useMetaAlt ? meta!.alt! : (scene.alt ?? meta?.alt ?? '')
+                const alt = stripInlineEmphasis(rawAlt)
+                const aspectStyle =
+                  meta?.width && meta?.height
+                    ? { aspectRatio: `${String(meta.width)} / ${String(meta.height)}` }
+                    : undefined
+                return (
+                  <div key={scene.key} data-line-scene={scene.assetId ? '' : undefined} data-group-start={scene.groupStart ? 'true' : undefined} className={`eb-line-scene flex flex-col gap-2.5 sm:flex-row sm:items-start sm:gap-4 ${scene.groupStart && sceneIdx > 0 ? 'border-t border-[var(--eb-paper-edge)]/60 pt-3' : ''}`}>
+                    {scene.assetId ? (
+                      imgSrc ? (
+                        <img src={imgSrc} alt={alt} data-media-slot={scene.assetId} className="max-h-48 w-auto shrink-0 rounded-xl object-contain sm:w-44" />
+                      ) : (
+                        <div role="img" aria-label={alt} lang={useMetaAlt ? host.translationLang : undefined} data-media-slot={scene.assetId} style={aspectStyle} className="eb-image-placeholder flex min-h-24 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-border p-3 text-center text-xs sm:w-44">
+                          <span data-slot="placeholder-label" className="line-clamp-4">{renderInlineEmphasis(rawAlt)}</span>
+                        </div>
+                      )
+                    ) : null}
+                    <div className="flex min-w-0 flex-1 flex-col gap-2">
+                      {scene.lines.map((line) => renderLine(line, opts?.prefixIndentByLineId))}
+                    </div>
                   </div>
-                </div>
-              )
-            })}
-          </div>
-        ) : (
-          framed.map((line, idx) =>
-            line.groupStart ? (
-              <div
-                key={line.lineId}
-                data-group-start="true"
-                className={idx > 0 ? 'mt-2 border-t border-[var(--eb-paper-edge)]/60 pt-3' : undefined}
-              >
-                {renderLine(line, opts?.prefixIndentByLineId)}
-              </div>
-            ) : (
-              renderLine(line, opts?.prefixIndentByLineId)
-            ),
+                )
+              })}
+            </div>
           )
+        }
+        if (opts?.splitClusters === true) {
+          const clusters: (typeof framed)[] = []
+          for (const line of framed) {
+            if (clusters.length === 0 || line.groupStart) clusters.push([line])
+            else clusters[clusters.length - 1]!.push(line)
+          }
+          return clusters.map((cluster, clusterIdx) => (
+            <div
+              key={cluster[0]!.lineId}
+              data-example-cluster="true"
+              className={clusterIdx > 0 ? 'mt-2 border-t border-[var(--eb-paper-edge)]/60 pt-3' : undefined}
+            >
+              {cluster.map((line) => renderLine(line, opts.prefixIndentByLineId))}
+            </div>
+          ))
+        }
+        return framed.map((line, idx) =>
+          line.groupStart ? (
+            <div
+              key={line.lineId}
+              data-group-start="true"
+              className={idx > 0 ? 'mt-2 border-t border-[var(--eb-paper-edge)]/60 pt-3' : undefined}
+            >
+              {renderLine(line, opts?.prefixIndentByLineId)}
+            </div>
+          ) : (
+            renderLine(line, opts?.prefixIndentByLineId)
+          ),
         )
+      }
       if (capabilities.ExampleBox !== undefined) {
         return (
           <capabilities.ExampleBox
@@ -833,11 +871,18 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
         span: group.span,
         translated: group.label.length > 0 ? tr(translationKey.columnGroup(block.blockId, idx), group.label) : undefined,
       }))
-      const resolvedHeaderCells = block.payload.headerCells?.map((cell) => ({
-        content: renderCueTableCell(host, block.blockId, cell),
-        colSpan: typeof cell === 'string' ? undefined : cell.colSpan,
-        tone: typeof cell === 'string' ? undefined : cell.tone,
-      }))
+      const joinLeadingDash = (raw: string): string => raw.replace(/(^|[\s(/*_=])([–—-])(?=\S)/g, '$1$2\u2060')
+      const resolvedHeaderCells = block.payload.headerCells?.map((cell) => {
+        const safeCell =
+          typeof cell === 'string'
+            ? joinLeadingDash(cell)
+            : { ...cell, text: joinLeadingDash(cell.text) }
+        return {
+          content: renderCueTableCell(host, block.blockId, safeCell),
+          colSpan: typeof cell === 'string' ? undefined : cell.colSpan,
+          tone: typeof cell === 'string' ? undefined : cell.tone,
+        }
+      })
       const cellMeta = block.payload.rows.map((row) =>
         row.cells.map((cell) =>
           typeof cell === 'string'

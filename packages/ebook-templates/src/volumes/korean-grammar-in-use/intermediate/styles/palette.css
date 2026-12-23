@@ -50,6 +50,7 @@
   --kgiu-slot-b-bg: #eceaf7;
   --kgiu-tip-badge-bg: #8c235c;
   --kgiu-tip-edge: #d4bfd0;
+  --kgiu-col-header-bg: #cddb6e;
 }
 
 .dark [data-ebook-root][data-book="korean-grammar-in-use/intermediate"] {
@@ -101,6 +102,7 @@
   --kgiu-slot-b-bg: #242942;
   --kgiu-tip-badge-bg: #9e356d;
   --kgiu-tip-edge: #523b4f;
+  --kgiu-col-header-bg: #48541c;
 }
 
 /* Chapter opener rich plum full-bleed sheet */

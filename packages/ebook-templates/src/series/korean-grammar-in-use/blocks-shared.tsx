@@ -182,17 +182,20 @@ export function KgiuIllustrationGallery({
       </div>
     )
   }
-  const isCompactGrid = appearance === 'grid-4' || appearance === 'grid-5' || appearance === 'grid-6'
+  const isCompactGrid =
+    appearance === 'grid-3' || appearance === 'grid-4' || appearance === 'grid-5' || appearance === 'grid-6'
   const gridCols =
-    appearance === 'grid-4'
-      ? 'grid-cols-2 sm:grid-cols-4'
-      : appearance === 'grid-5'
-        ? 'grid-cols-2 sm:grid-cols-5'
-        : appearance === 'grid-6'
-          ? 'grid-cols-2 sm:grid-cols-6'
-          : columns === 3
-            ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
-            : 'grid-cols-1 sm:grid-cols-2'
+    appearance === 'grid-3'
+      ? 'grid-cols-2 sm:grid-cols-3'
+      : appearance === 'grid-4'
+        ? 'grid-cols-2 sm:grid-cols-4'
+        : appearance === 'grid-5'
+          ? 'grid-cols-2 sm:grid-cols-5'
+          : appearance === 'grid-6'
+            ? 'grid-cols-2 sm:grid-cols-6'
+            : columns === 3
+              ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+              : 'grid-cols-1 sm:grid-cols-2'
   return (
     <div data-appearance={appearance} className={`grid ${isCompactGrid ? 'gap-3' : 'gap-4'} ${gridCols}`}>
       {items.map((item) => (

@@ -102,9 +102,16 @@ export function KgiuExampleBox({
     }
   }
   const resolvedLabel = explicitLabel ?? (appearance !== undefined ? undefined : defaultLabel)
+  const bodyOpts =
+    prefixIndentByLineId.size > 0 || appearance === 'columns-2'
+      ? {
+          prefixIndentByLineId: prefixIndentByLineId.size > 0 ? prefixIndentByLineId : undefined,
+          splitClusters: appearance === 'columns-2',
+        }
+      : undefined
   const frame = (
     <coreKit.ExampleFrame label={resolvedLabel} variant={variant} appearance={appearance}>
-      {renderFramedBody(prefixIndentByLineId.size > 0 ? { prefixIndentByLineId } : undefined)}
+      {renderFramedBody(bodyOpts)}
     </coreKit.ExampleFrame>
   )
   if (!hasCaptions) return frame

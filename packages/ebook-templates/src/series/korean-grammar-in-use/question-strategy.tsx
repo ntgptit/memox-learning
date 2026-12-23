@@ -207,18 +207,36 @@ export function createKgiuQuestionStrategy(options?: {
         )
       }
 
+      const hasMedia = media !== null && media !== undefined
       const hasHeader = displayNumber !== null || hasStemHeader || gradeBadge !== undefined
       return (
         <div data-item-label={sourceLabel} data-item-continued={continuedFrom} className="kgiu-choice-item flex flex-col gap-2">
           {hasHeader ? (
             <div className="flex flex-wrap items-start justify-between gap-2">
-              <div data-numbered-row="" className="flex min-w-0 flex-1 items-baseline gap-2.5">
-                {displayNumber ? <span className="shrink-0">{displayNumber}</span> : null}
-                <div className="kgiu-choice-stem flex min-w-0 flex-1 flex-col gap-2">
-                  {media}
-                  {prompt}
-                  {audioCue}
-                  {cueChips}
+              <div data-numbered-row="" className="flex min-w-0 flex-1 items-start gap-2.5">
+                {displayNumber ? <span className="shrink-0 pt-2">{displayNumber}</span> : null}
+                <div
+                  data-choice-stem-media={hasMedia ? 'true' : undefined}
+                  className={`kgiu-choice-stem flex min-w-0 flex-1 flex-col gap-2${
+                    hasMedia ? ' sm:flex-row sm:items-start sm:gap-4' : ''
+                  }`}
+                >
+                  {hasMedia ? (
+                    <>
+                      <div className="kgiu-stem-media shrink-0">{media}</div>
+                      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                        {prompt}
+                        {audioCue}
+                        {cueChips}
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      {prompt}
+                      {audioCue}
+                      {cueChips}
+                    </>
+                  )}
                 </div>
               </div>
               {gradeBadge}

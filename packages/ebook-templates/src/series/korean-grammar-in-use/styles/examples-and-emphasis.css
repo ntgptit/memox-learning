@@ -16,13 +16,15 @@
   border: 0;
 }
 
-/* Requirement #12: bullet dot on prose example-box Korean lines, suppressed on → or = or speaker dialogue lines */
-[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-example="prose"] .eb-example-line:not([data-line-prefix="arrow"]):not([data-line-speaker="true"]) .eb-example-line-source [data-slot="source-text"] {
+/* Requirement #12 & K37: bullet dot on prose & columns-2 example-box Korean lines, suppressed on → or = or speaker dialogue lines */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-example="prose"] .eb-example-line:not([data-line-prefix="arrow"]):not([data-line-speaker="true"]) .eb-example-line-source [data-slot="source-text"],
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-example="columns-2"] .eb-example-line:not([data-line-prefix="arrow"]):not([data-line-speaker="true"]) .eb-example-line-source [data-slot="source-text"] {
   position: relative;
   padding-left: 16px;
 }
 
-[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-example="prose"] .eb-example-line:not([data-line-prefix="arrow"]):not([data-line-speaker="true"]) .eb-example-line-source [data-slot="source-text"]::before {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-example="prose"] .eb-example-line:not([data-line-prefix="arrow"]):not([data-line-speaker="true"]) .eb-example-line-source [data-slot="source-text"]::before,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-example="columns-2"] .eb-example-line:not([data-line-prefix="arrow"]):not([data-line-speaker="true"]) .eb-example-line-source [data-slot="source-text"]::before {
   content: '•';
   position: absolute;
   left: 0;
@@ -30,17 +32,35 @@
   font-weight: 700;
 }
 
-[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-example="prose"] .eb-example-line[data-line-prefix="arrow"] .eb-example-line-source [data-slot="source-text"] {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-example="prose"] .eb-example-line[data-line-prefix="arrow"] .eb-example-line-source [data-slot="source-text"],
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-example="columns-2"] .eb-example-line[data-line-prefix="arrow"] .eb-example-line-source [data-slot="source-text"] {
   padding-left: 16px;
 }
 
 /* C5 / B9: Align example translations flush with Korean text past bullet or leading = / → */
-[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-example="prose"] .eb-example-line:not([data-line-prefix="arrow"]):not([data-line-speaker="true"]) .eb-example-line-translation {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-example="prose"] .eb-example-line:not([data-line-prefix="arrow"]):not([data-line-speaker="true"]) .eb-example-line-translation,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-example="columns-2"] .eb-example-line:not([data-line-prefix="arrow"]):not([data-line-speaker="true"]) .eb-example-line-translation {
   padding-left: 16px;
 }
 
-[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-example="prose"] .eb-example-line[data-line-prefix="arrow"] .eb-example-line-translation {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-example="prose"] .eb-example-line[data-line-prefix="arrow"] .eb-example-line-translation,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-example="columns-2"] .eb-example-line[data-line-prefix="arrow"] .eb-example-line-translation {
   padding-left: 30px;
+}
+
+/* K37: two-column example-box clusters from 640px, horizontal row order */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-example="columns-2"] [data-example-cluster="true"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0.375rem;
+}
+
+@media (min-width: 640px) {
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-example="columns-2"] [data-example-cluster="true"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.5rem;
+    align-items: start;
+  }
 }
 
 /* C8 / K13: word-forms example-box (TC 177) — no bullet, aligned with (n) note body */

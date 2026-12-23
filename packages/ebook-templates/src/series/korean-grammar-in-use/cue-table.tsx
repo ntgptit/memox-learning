@@ -10,6 +10,10 @@ type CueTableProps = Parameters<NonNullable<EbookOptionalCapabilities['CueTable'
 
 const SIDE_NUMBER_CAPTION_RE = /^\(\d+\)$/
 
+function joinLeadingDash(raw: string): string {
+  return raw.replace(/(^|[\s(/*_=])([–—-])(?=\S)/g, '$1$2\u2060')
+}
+
 export function KgiuCueTable(props: CueTableProps): ReactNode {
   const host = useHost()
   const fallbackLabel = host.t('ebook.table.label') || DEFAULT_EBOOK_I18N['ebook.table.label']
@@ -73,6 +77,7 @@ export function KgiuCueTable(props: CueTableProps): ReactNode {
     >
       <DefaultCueTable
         {...props}
+        headers={props.headers.map(joinLeadingDash)}
         caption={captionSide ? undefined : props.caption}
         badge={badgeSide ? undefined : props.badge}
         rows={rows}

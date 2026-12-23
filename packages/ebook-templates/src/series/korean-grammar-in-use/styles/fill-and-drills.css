@@ -74,6 +74,54 @@
   color: var(--eb-ink);
 }
 
+/* K35: column-header bar (no speech bubble) + dotted dividers between items */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-col-header-bar {
+  background-color: var(--kgiu-col-header-bg, color-mix(in srgb, var(--eb-accent-soft) 55%, var(--eb-paper)));
+  color: var(--eb-ink);
+  font-family: var(--kgiu-sans);
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-col-header-list .eb-f-item + .eb-f-item {
+  border-top: 1px dotted var(--eb-paper-edge);
+  padding-top: 0.75rem;
+}
+
+/* K39: reading-passage with per-paragraph speakers aligns speaker + text in 2 columns; speakerless spans full width */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind="reading-passage"] .eb-reading-paragraphs[data-has-speakers="true"] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 1rem;
+  row-gap: 0.5rem;
+  align-items: baseline;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind="reading-passage"] .eb-reading-paragraphs[data-has-speakers="true"] [data-paragraph][data-has-speaker="true"],
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind="reading-passage"] .eb-reading-paragraphs[data-has-speakers="true"] [data-paragraph][data-has-speaker="true"] [data-slot="reading-content"] {
+  display: contents;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind="reading-passage"] .eb-reading-paragraphs[data-has-speakers="true"] [data-slot="reading-speaker"] {
+  grid-column: 1;
+  white-space: nowrap;
+  font-family: var(--kgiu-sans);
+  font-size: inherit;
+  font-weight: 600;
+  color: var(--eb-ink);
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind="reading-passage"] .eb-reading-paragraphs[data-has-speakers="true"] [data-slot="reading-body"] {
+  grid-column: 2;
+  min-width: 0;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind="reading-passage"] .eb-reading-paragraphs[data-has-speakers="true"] [data-paragraph]:not([data-has-speaker="true"]) {
+  grid-column: 1 / -1;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind="reading-passage"] [data-slot="reading-body"] p {
+  max-width: none;
+}
+
 /* Dotted dividers between large-picture fill items & speech-bubble styles (UO-22 / K3) */
 [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind="exercise-fill"] [data-media-size="large"] > .eb-f-item + .eb-f-item {
   border-top: 1px dotted var(--eb-paper-edge);

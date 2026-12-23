@@ -68,7 +68,7 @@ export function BookBlankInput({
         data-grade-status={status}
         autoComplete="off"
         spellCheck={false}
-        className="eb-blank-input eb-blank-textarea block w-full min-w-24 resize-none overflow-hidden rounded-none border-0 border-b-[1.5px] bg-transparent px-1 py-0.5 text-base leading-normal align-baseline outline-none disabled:cursor-default disabled:opacity-85"
+        className="eb-blank-input eb-blank-textarea block w-full min-w-12 resize-none overflow-hidden rounded-none border-0 border-b-[1.5px] bg-transparent px-1 py-0.5 text-base leading-normal align-baseline outline-none disabled:cursor-default disabled:opacity-85"
       />
     )
   }

@@ -9,6 +9,7 @@ import {
   renderKgiuChapterTestStemItem,
   renderKgiuItemBox,
 } from './fill-prompt-helpers.tsx'
+import type { KgiuFillItemAppearance } from './supported-appearances.ts'
 
 export { KgiuFillBody } from './fill-body-layouts.tsx'
 
@@ -237,7 +238,26 @@ function renderKgiuContextItem(props: FillItemRenderProps): ReactNode {
   )
 }
 
-export const KGIU_FILL_ITEM_LAYOUTS: Readonly<Record<string, KgiuFillItemLayout>> = {
+function renderColumnHeaderItem(props: FillItemRenderProps): ReactNode {
+  if (props.isContext && props.index === 0 && props.hasLines && props.lineCount >= 2) {
+    return (
+      <div
+        data-fill-context="true"
+        data-column-header-bar="true"
+        className="kgiu-col-header-bar grid grid-cols-1 gap-2 rounded-xs px-4 py-2 text-center text-sm font-bold sm:grid-cols-[minmax(9rem,32%)_minmax(0,1fr)]"
+      >
+        {props.renderContextLines().map((line) => (
+          <div key={line.lineId}>{line.content}</div>
+        ))}
+      </div>
+    )
+  }
+  if (props.isContext) return renderKgiuContextItem(props)
+  return renderDefaultInlineFlowItem(props)
+}
+
+export const KGIU_FILL_ITEM_LAYOUTS: Readonly<Record<KgiuFillItemAppearance, KgiuFillItemLayout>> = {
+  'column-header': renderColumnHeaderItem,
   'speech-bubble': (props) => renderSpeechBubbleItem(props, false),
   'speech-bubble-arrow': (props) => renderSpeechBubbleItem(props, true),
   'passage-box': (props) =>
@@ -255,7 +275,8 @@ export function KgiuFillItem(props: FillItemRenderProps): ReactNode {
   if (!props.isContext && !props.hasSegmentsOrLines) {
     return props.renderSingleBlank({ useEmUnits: true })
   }
-  const specialized = props.appearance !== undefined ? KGIU_FILL_ITEM_LAYOUTS[props.appearance] : undefined
+  const layouts: Readonly<Record<string, KgiuFillItemLayout>> = KGIU_FILL_ITEM_LAYOUTS
+  const specialized = props.appearance !== undefined ? layouts[props.appearance] : undefined
   if (specialized !== undefined) return specialized(props)
   if (props.isContext) return renderKgiuContextItem(props)
   if (pageKind === 'chapter-test' && hasFillPromptContent(props)) {

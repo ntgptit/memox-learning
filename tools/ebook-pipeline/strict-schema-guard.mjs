@@ -26,7 +26,9 @@ export async function loadKitSchema(repo = resolveRepo()) {
       }
     }
   }
-  return { ...schema, ...registry }
+  const kgiuAppPath = path.join(pkg, 'series', 'korean-grammar-in-use', 'supported-appearances.ts')
+  const kgiuAppearances = fs.existsSync(kgiuAppPath) ? await import(pathToFileURL(kgiuAppPath).href) : {}
+  return { ...schema, ...registry, ...kgiuAppearances }
 }
 
 // Validate a chapter document strictly: Zod schema, pure migrator (zero replacedBlocks),
@@ -56,6 +58,17 @@ export function validateStrictDocument(doc, schema) {
         errors.push(`UNKNOWN_CUSTOM_TYPE(${block.blockId}): ${customTypeId}@v${String(payloadVersion)}`)
       } else if (check.status === 'invalid') {
         errors.push(`INVALID_CUSTOM_PAYLOAD(${block.blockId}): ${check.issues.join('; ')}`)
+      }
+    }
+  }
+  if (parsed.data.templateKey.startsWith('korean-grammar-in-use/') && schema.KGIU_SUPPORTED_APPEARANCES_BY_KIND) {
+    for (const page of parsed.data.pages) {
+      for (const block of page.blocks) {
+        if (block.appearance === undefined) continue
+        const allowed = schema.KGIU_SUPPORTED_APPEARANCES_BY_KIND[block.kind]
+        if (!Array.isArray(allowed) || !allowed.includes(block.appearance)) {
+          errors.push(`UNSUPPORTED_KGIU_APPEARANCE(${block.blockId}): kind="${block.kind}" does not support appearance="${block.appearance}"`)
+        }
       }
     }
   }

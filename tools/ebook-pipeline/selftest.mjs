@@ -50,7 +50,7 @@ try {
     verifyAudioTrackParity,
   } = await import('./books.mjs')
   const { assertTrustedBase, redactText, sanitizeUrlForLog } = await import('./browser.mjs')
-  const { loadKitSchema, remapDocumentMedia, collectExpectedImageRefs } = await import('./strict-schema-guard.mjs')
+  const { loadKitSchema, remapDocumentMedia, collectExpectedImageRefs, validateStrictDocument } = await import('./strict-schema-guard.mjs')
   const { computeCandidateHash, planAssets, remapDocument, resolveReferencedCacheOnlySlots, validateAudioManifestRows } = await import('./deploy-chapter.mjs')
   const { checkTracks } = await import('./upload-and-attach-audio.mjs')
   const { checkTrackMap, diffTranslationLanguages } = await import('./setup-book.mjs')
@@ -72,6 +72,31 @@ try {
   await t('resolveRepo defaults to memox-learning repo root', () => {
     assert.ok(fs.existsSync(path.join(DEFAULT_REPO, 'packages', 'ebook-templates', 'src', 'core', 'schema', 'index.ts')))
     assert.equal(resolveRepo(), process.env.EBOOK_REPO ? path.resolve(process.env.EBOOK_REPO) : DEFAULT_REPO)
+  })
+
+  await t('UI-9 KGIU supported-appearances guard rejects unknown appearance on KGIU and ignores non-KGIU', () => {
+    const baseFillBlock = (appearance) => ({
+      blockId: 'f1',
+      kind: 'exercise-fill',
+      exerciseVersion: 1,
+      appearance,
+      fallbackText: 'fill',
+      payload: {
+        items: [{ itemId: 'i1', segments: [{ kind: 'blank', blankId: 'b1', acceptedAnswers: ['네'] }] }],
+      },
+    })
+    const makeSampleDoc = (templateKey, appearance) => ({
+      schemaVersion: 1,
+      templateKey,
+      pages: [{ pageId: 'p1', pageOrder: 1, pageLabel: '1', pageKind: 'exercise', blocks: [baseFillBlock(appearance)] }],
+    })
+    const okRes = validateStrictDocument(makeSampleDoc('korean-grammar-in-use/advanced', 'item-source'), kitSchema)
+    assert.equal(okRes.ok, true, `expected valid KGIU appearance to pass: ${okRes.errors.join('; ')}`)
+    const badRes = validateStrictDocument(makeSampleDoc('korean-grammar-in-use/advanced', 'unknown-kgiu-look'), kitSchema)
+    assert.equal(badRes.ok, false)
+    assert.ok(badRes.errors.some((e) => e.includes('UNSUPPORTED_KGIU_APPEARANCE')), `got: ${badRes.errors.join('; ')}`)
+    const otherRes = validateStrictDocument(makeSampleDoc('korean-general/book-1', 'custom-other-look'), kitSchema)
+    assert.equal(otherRes.ok, true, `non-KGIU should not be restricted by KGIU appearance list: ${otherRes.errors.join('; ')}`)
   })
 
   await t('B03 assertOutsideRepo rejects repo paths including ..external dot-prefixed segments', () => {

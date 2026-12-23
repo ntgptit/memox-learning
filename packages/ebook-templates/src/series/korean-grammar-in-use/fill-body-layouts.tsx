@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
 import type { FillBodyRenderProps, FillBodyRowEntry } from '../../core/strategies/contracts.ts'
+import type { KgiuFillBodyAppearance } from './supported-appearances.ts'
 
 type KgiuFillBodyLayout = (props: FillBodyRenderProps) => ReactNode
 
@@ -80,7 +81,14 @@ function renderDefaultFillBody(props: FillBodyRenderProps, wrappedRows: ReactNod
   )
 }
 
-export const KGIU_FILL_BODY_LAYOUTS: Readonly<Record<string, KgiuFillBodyLayout>> = {
+export const KGIU_FILL_BODY_LAYOUTS: Readonly<Record<KgiuFillBodyAppearance, KgiuFillBodyLayout>> = {
+  'column-header': (props) =>
+    renderDefaultFillBody(
+      props,
+      <div data-kgiu-column-header-list="true" className="kgiu-col-header-list flex flex-col gap-3">
+        {renderRowsWithMergedBogi(props)}
+      </div>,
+    ),
   'columns-2': (props) => {
     if (props.hasGroups) return renderDefaultFillBody(props, props.rows)
     const { leadBogi, rest } = splitLeadingBogi(props.rowEntries)
@@ -146,6 +154,17 @@ export const KGIU_FILL_BODY_LAYOUTS: Readonly<Record<string, KgiuFillBodyLayout>
       </>,
     )
   },
+  'picture-first': (props) => {
+    const allMaterialIds = props.materials.map((entry) => entry.id)
+    return renderKgiuFillFrame(
+      props,
+      <>
+        {allMaterialIds.length > 0 ? props.renderMaterials(allMaterialIds) : null}
+        {props.wordBank}
+        {renderRowsWithMergedBogi(props)}
+      </>,
+    )
+  },
   'picture-right': (props) => {
     const rightPicIds: string[] = []
     const leftMatIds: string[] = []
@@ -201,7 +220,8 @@ export const KGIU_FILL_BODY_LAYOUTS: Readonly<Record<string, KgiuFillBodyLayout>
 }
 
 export function KgiuFillBody(props: FillBodyRenderProps): ReactNode {
-  const specialized = props.appearance !== undefined ? KGIU_FILL_BODY_LAYOUTS[props.appearance] : undefined
+  const layouts: Readonly<Record<string, KgiuFillBodyLayout>> = KGIU_FILL_BODY_LAYOUTS
+  const specialized = props.appearance !== undefined ? layouts[props.appearance] : undefined
   if (specialized !== undefined) return specialized(props)
   return renderDefaultFillBody(props, renderRowsWithMergedBogi(props))
 }

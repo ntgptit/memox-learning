@@ -7,6 +7,7 @@ import { KgiuStructuredText, splitLeadingCircledBadge } from './fill-prompt-help
 
 const CIRCLED_NUMS = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'] as const
 const HAS_CIRCLED_PREFIX_RE = /^\s*[①-⑩]/
+const SINGLE_CIRCLED_OPTION_RE = /^\s*[①-⑩]\s*$/
 
 export function KgiuChoiceList({
   groupProps,
@@ -22,6 +23,21 @@ export function KgiuChoiceList({
   optionLabels?: readonly string[]
   children: ReactNode
 }): ReactNode {
+  const allSingleCircled =
+    optionLabels !== undefined &&
+    optionLabels.length > 0 &&
+    optionLabels.every((label) => SINGLE_CIRCLED_OPTION_RE.test(label))
+  if (allSingleCircled) {
+    return (
+      <div
+        {...groupProps}
+        data-choice-layout="kgiu-circled-row"
+        className="kgiu-choice-circled-row flex flex-wrap items-center gap-2 sm:pl-6"
+      >
+        {children}
+      </div>
+    )
+  }
   const hasMultilineOption = optionLabels?.some((label) => label.includes('\n')) === true
   const twoCols = !hasMultilineOption && (choiceLayout === 'row' || allShort === true)
   return (

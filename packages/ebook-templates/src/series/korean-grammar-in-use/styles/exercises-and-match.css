@@ -25,6 +25,26 @@
   background-color: transparent;
 }
 
+/* K40: compact horizontal row for circled-numeral-only options */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-choice-circled-row .kgiu-choice-opt {
+  width: auto;
+  min-width: 2.75rem;
+  justify-content: center;
+}
+
+/* B14: chapter-test grey stem side-by-side image sizing */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-stem-media img {
+  width: auto;
+  max-width: 8.5rem;
+  max-height: 8.5rem;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-stem-media .kgiu-img-placeholder,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-stem-media .eb-image-placeholder {
+  width: 7.5rem;
+  min-height: 5.5rem;
+}
+
 /* D6: Guard all hover styles behind @media (hover: hover) so touch devices never get sticky hover */
 @media (hover: hover) {
   [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-choice-opt:hover,

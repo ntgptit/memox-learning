@@ -113,7 +113,10 @@ export interface ExampleBoxCapabilityProps {
   readonly defaultLabel?: string
   readonly framedLines: readonly ExampleBoxLineView[]
   readonly hasCaptions: boolean
-  readonly renderFramedBody: (opts?: { readonly prefixIndentByLineId?: ReadonlyMap<string, string> }) => ReactNode
+  readonly renderFramedBody: (opts?: {
+    readonly prefixIndentByLineId?: ReadonlyMap<string, string>
+    readonly splitClusters?: boolean
+  }) => ReactNode
   readonly renderCaptions: () => ReactNode
 }
 
