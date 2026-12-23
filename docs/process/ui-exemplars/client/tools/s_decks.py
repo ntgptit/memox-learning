@@ -48,19 +48,69 @@ def deck_tabs(active):
     return seg(['Của tôi', 'Bộ thẻ mẫu'], active)
 
 
-@screen('S15', 'Bộ thẻ của tôi', '/decks', 'Bộ thẻ', 'SCR-C-DECK-LIST', 'Khu: trang gốc', 'Hai tab Của tôi / Bộ thẻ mẫu dùng chung khu. Một nút học chính cho cả gốc.')
+# Trang Bộ thẻ: chủ dự án chọn hướng C ngày 2026-12-23 (docs/plans/2026-12-23-decks-hub-stage-design.md). Cùng công thức với S23: một khối tối giữ bước học,
+# phần còn lại phẳng; điện thoại xếp hàng, từ 768 px xếp bìa. Khối tối dùng lại CSS `.xst` của s_exams.HUB_CSS.
+DKH_CSS = """<style>
+.dkh .ph{padding-top:8px}.dkh .ph .h1{margin-right:8px}.dkic{display:none;gap:4px}
+.dkst{height:312px;margin-top:28px}.dkst .xw{width:560px}.dkst .xsc{margin-top:22px}.dkst .xmeta{margin-top:10px}.dkst .xgo{margin-top:auto}
+.dkfc .fc .spk,.dkfc .fc .ro,.dkfc .fc .ft{display:none}.dkfc .fc.sm{--w:320px;--h:224px;--wpx:56px}.dkfc{padding:8px 16px 24px 0}
+.dkc{position:relative;width:112px;height:80px;display:none}.dkc i{position:absolute;inset:0;border-radius:16px}
+.dkc i:nth-child(1){background:var(--fcb2);transform:translate(-6px,8px) rotate(-5deg)}.dkc i:nth-child(2){background:var(--fcb1);transform:translate(6px,4px) rotate(3deg)}
+.dkc b{position:absolute;inset:0;border-radius:16px;background:var(--obj);border:1px solid #ECE8F7;display:grid;place-items:center;font-size:21px;font-weight:700;color:var(--oink);box-shadow:inset 0 2px 0 rgba(91,63,228,.55)}
+.dkfl{display:flex;align-items:center;gap:8px;margin-top:40px;flex-wrap:wrap}.dkfl.hide-d{display:none}.dkfl .q{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;font-size:14px;font-weight:500;color:var(--ink2)}
+.dkh .g4{margin-top:24px;row-gap:40px}.dkrows{display:none}
+.dkth{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;flex:none;overflow:hidden;box-shadow:0 5px 0 -3px rgba(25,21,54,.12)}.dkth img{width:52px;height:52px;object-fit:contain}
+.dkth em{font-style:normal;font-size:20px;font-weight:700;color:#191536}
+.dkrows .row{min-height:80px;gap:14px}.dkrows .tl{display:flex;align-items:center;gap:8px;min-width:0}.dkrows .tt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dkrows .due{height:24px;padding:0 10px;border-radius:999px;background:var(--ac);color:var(--acf);font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:6px;flex:none}
+.dkrows .due::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}.dkrows .bar{height:6px;margin-top:8px}.dkrows .go{color:var(--ink2)}
+@media (max-width:719px){
+ .dkh .ph{padding-top:0}.dkic{display:flex;margin-left:auto}
+ .dkst{height:auto;margin-top:20px}.dkst .xw{width:auto}.dkst .xsc,.dkst .xmeta{max-width:150px}.dkst .xsc span{margin-top:6px}.dkst .xsc{margin-top:14px}.dkst .xmeta{margin-top:8px;width:auto}.dkst .xgo{margin-top:16px}
+ .dkfc{display:none}.dkc{display:block;position:absolute;right:28px;top:64px}
+ .dkfl.hide-m{display:none}.dkfl.hide-d{display:flex}.dkfl{margin-top:20px;justify-content:space-between}.dkh .g4{display:none}.dkrows{display:block;margin-top:16px}
+}
+</style>"""
+
+
+def deck_row(part, d):
+    """Hàng bộ thẻ trên điện thoại: hình nhỏ, tên, số cần ôn, số thẻ và phần trăm đã thuộc, thanh tiến độ."""
+    pct = learned_percent(d)
+    thumb = img(d['img']) if d['img'] else f'<em class="{"kr" if d["kr"] else ""}">{d["word"][0]}</em>'
+    due = f'<span class="due" data-part="{part}/cv/due">{d["due"]} cần ôn</span>' if d['due'] else ''
+    fresh = f' · {d["new"]} thẻ mới' if not d['due'] and d['new'] else ''
+    return (f'<a class="row" data-part="{part}"><span class="dkth" data-part="{part}/cv" style="background:{d["tint"]}">{thumb}</span><span class="rb"><span class="tl">'
+            f'<span class="tt" data-part="{part}/cv-t">{d["name"]}</span>{due}</span><span class="st" data-part="{part}/cv-s">{d["total"]} thẻ · Đã thuộc {pct}%{fresh}</span>'
+            f'<span data-part="{part}/cv-m">{bar(pct)}</span></span><span class="go">{ic("more", 20)}</span></a>')
+
+
+@screen('S15', 'Bộ thẻ của tôi', '/decks', 'Bộ thẻ', 'SCR-C-DECK-LIST', 'Khu: trang gốc',
+        'Khối tối giữ bước học của cả thư viện (ôn, học tiếp, học mới) với nút đặc màu duy nhất. Điện thoại xếp hàng, từ 768 px xếp bìa. Chủ dự án chọn 2026-12-23.')
 def s15():
+    from s_exams import HUB_CSS
     topik = dict(name='TOPIK II, 2000 từ', pair='KO → VI', word='토픽', kr=True, img='pencil', total=240, due=0, new=60, learned=24, tint='#EFEBFF', e1='#E0DAFA', e2='#D0C8F2')
-    tiles = ''.join(f'<div style="position:relative">{cover(d)}</div>' for d in DECKS[:4] + [topik] + DECKS[4:]).replace('240 thẻ, 60 thẻ mới', '4 bộ con, 60 thẻ mới')
-    pairs = ''.join(chip(t, 'accent' if i == 0 else 'gray') for i, t in enumerate(['Mọi cặp', 'KO → VI', 'EN → VI', 'JA → EN']))
-    body = f'''<section class="wrap"><div class="ph"><h1 class="h1 s hide-m">Bộ thẻ</h1>{deck_tabs(0)}<span class="sp"></span>
-  <span class="cl gap8 hide-m">{btn("Tìm thẻ", "s", "m", "search")}{btn("Nhập thẻ", "s", "m", "down")}{btn("Tạo bộ", "p", "m", "plus")}</span></div>
-  <div class="panel mist mt24 cl" style="justify-content:space-between"><div><div class="h3">Cả thư viện: 14 thẻ đến hạn, 75 thẻ mới</div>
-  <div class="meta">Ôn từ mọi bộ gốc theo thứ tự đến hạn.</div></div>{btn("Ôn tập 14 thẻ", "p", "m", chev=True)}</div>
-  <div class="cl mt24" style="justify-content:space-between"><div class="cl gap8">{pairs}</div><a class="btn s sm">{ic("sort", 18)}Tên A đến Z</a></div>
-  <div class="g4 mt24" style="row-gap:40px">{tiles}</div></section>'''
-    acts = f'<a class="icb">{ic("search", 21)}</a><a class="icb">{ic("down", 21)}</a><a class="icb">{ic("plus", 22)}</a>'
-    return DK_CSS + page(body, active='the', mtitle='Bộ thẻ', mactions=acts)
+    decks = DECKS[:4] + [topik] + DECKS[4:]
+    tiles = ''.join(f'<div style="position:relative" data-part="g4/{nth_part("cvw", n)}">{cover(d)}</div>' for n, d in enumerate(decks)).replace('240 thẻ, 60 thẻ mới', '4 bộ con, 60 thẻ mới')
+    rows = ''.join(deck_row('g4/' + nth_part('cvw', n), d) for n, d in enumerate(decks)).replace('240 thẻ ·', '4 bộ con ·')
+    states = ''.join(f'<a class="{"on" if i == 0 else ""}">{t}</a>' for i, t in enumerate(['Tất cả', 'Cần ôn 4', 'Mới 3', 'Đã thuộc 0']))
+    pairs = ''.join(f'<a class="{"on" if i == 0 else ""}">{t}</a>' for i, t in enumerate(['Mọi cặp', 'KO → VI', 'EN → VI', 'JA → EN']))
+    stage = f"""<div class="xlift"><section class="xst dkst" data-part="band"><div class="xw"><span class="xlb" data-part="band/lb">Cả thư viện</span>
+  <h2 class="xsc num" data-part="band/h2"><b data-part="band/score/b">14</b><span data-part="band/score/u">thẻ đến hạn</span></h2>
+  <p class="xmeta" data-part="band/meta"><span class="hide-m">Ôn từ mọi bộ gốc theo thứ tự đến hạn. </span>Còn 75 thẻ mới chưa học</p>
+  <div class="xgo"><a class="btn p" data-part="band/btn">Ôn tập 14 thẻ {ic("cr", 18, 2.2)}</a></div></div>
+  <div class="dkfc" data-part="band/scl">{flashcard("김치찌개", "", size="sm", foot=("", ""))}</div><div class="dkc"><i></i><i></i><b class="kr">김치찌개</b></div></section></div>"""
+    body = f"""<div class="wrap xh dkh"><div class="ph" data-part="ph"><h1 class="h1 hide-m" data-part="ph/h1">Bộ thẻ</h1>{deck_tabs(0)}<span class="sp hide-m"></span>
+  <span class="cl gap8 hide-m" data-part="ph/cl">{btn("Nhập thẻ", "s", "m", "down")}{btn("Tạo bộ", "s", "m", "newcard")}</span>
+  <span class="dkic"><a class="icb">{ic("down", 21)}</a><a class="icb">{ic("newcard", 22)}</a></span></div>
+  {stage}
+  <div class="dkfl hide-m" data-part="cl"><div class="xtg">{states}</div><div class="xtg">{pairs}</div><span class="sp"></span><a class="q">{ic("swap", 16)}Tên A → Z</a><a class="q">{ic("filter", 16)}Chọn bộ thẻ</a></div>
+  <div class="dkfl hide-d"><a class="btn s sm">{ic("filter", 16)}Lọc bộ thẻ</a><a class="q">{ic("filter", 16)}Chọn bộ thẻ</a></div>
+  <div class="g4" data-part="g4">{tiles}</div><div class="rows dkrows">{rows}</div></div>"""
+    return DK_CSS + HUB_CSS + DKH_CSS + page(body, active='the', mtitle='Bộ thẻ')
+
+
+def nth_part(name, index):
+    return name if index == 0 else f'{name}-{index + 1}'
 
 
 # Chip trạng thái thẻ: "Đến hạn" tím (cần làm), còn lại trung tính; không dùng màu trụ cột, xanh và đỏ (chỉ cho đúng, sai).

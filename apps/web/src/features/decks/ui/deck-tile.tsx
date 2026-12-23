@@ -21,17 +21,21 @@ export interface DeckTileSelection {
   onLongPress: () => void
 }
 
+const FLAT_ROW = 'flex min-h-20 min-w-0 items-center gap-3.5 rounded-2xl py-3.5'
+
 export function DeckTile({
   deck,
   part,
   menu,
   selection,
+  flat = false,
 }: {
   deck: DeckNode
   terms?: readonly string[]
   part?: string
   menu?: ReactNode
   selection?: DeckTileSelection
+  flat?: boolean
 }) {
   const t = useT()
   const percent = deck.learnedPercent
@@ -51,7 +55,7 @@ export function DeckTile({
       <div className="shrink-0" {...sharedObjectProps(deckCoverTransitionName(deck.id), [`/decks/${deck.id}`])}>
         <DeckCoverThumb size="lg" kind={isFolder ? 'folder' : 'deck'} cardCount={deck.cardCount} part={part ? `${part}/cv` : undefined} illustration={{ key: deck.illustrationKey, seed: deck.id }} />
       </div>
-      <div data-slot="deck-tile-body" className={cn('flex min-w-0 flex-1 flex-col gap-2', hasTrailingControl && 'pr-8')}>
+      <div data-slot="deck-tile-body" className={cn('flex min-w-0 flex-1 flex-col gap-2', hasTrailingControl && (flat ? 'pr-10' : 'pr-8'))}>
         <div className="flex min-h-6 items-center justify-between gap-2">
           <p data-part={part ? `${part}/cv-t` : undefined} data-free-name="" className="min-w-0 flex-1 truncate text-foreground type-item">
             {deck.name}
@@ -106,10 +110,10 @@ export function DeckTile({
       <li className="relative flex h-full min-w-0 flex-col">
         <label
           data-part={part}
-          className={cn(DECK_TILE_SURFACE, 'cursor-pointer', selection.checked && 'border-primary ring-2 ring-primary/40')}
+          className={cn(flat ? FLAT_ROW : DECK_TILE_SURFACE, 'cursor-pointer', selection.checked && (flat ? 'ring-2 ring-primary/40' : 'border-primary ring-2 ring-primary/40'))}
         >
           {body}
-          <span className="absolute top-3.5 right-3.5">
+          <span className={flat ? 'absolute top-1/2 right-1 -translate-y-1/2' : 'absolute top-3.5 right-3.5'}>
             <Checkbox checked={selection.checked} onCheckedChange={selection.onToggle} aria-label={t('deck.select.item', { name: deck.name })} aria-describedby={metaId} />
           </span>
         </label>
@@ -126,12 +130,12 @@ export function DeckTile({
         params={{ deckId: deck.id }}
         aria-label={deck.name}
         aria-describedby={metaId}
-        className={DECK_TILE_SURFACE}
+        className={flat ? FLAT_ROW : DECK_TILE_SURFACE}
         {...(selection === undefined ? {} : press)}
       >
         {body}
       </AppLink>
-      {menu === undefined ? null : <div className="absolute top-2 right-1.5">{menu}</div>}
+      {menu === undefined ? null : <div className={flat ? 'absolute top-1/2 right-0 -translate-y-1/2' : 'absolute top-2 right-1.5'}>{menu}</div>}
     </li>
   )
 }

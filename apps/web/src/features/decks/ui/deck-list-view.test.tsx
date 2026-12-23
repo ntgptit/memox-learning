@@ -46,7 +46,9 @@ const reviewPlan: LibraryPlan = {
   newCount: 75,
   step: 'review',
   targets: [{ key: '1-2', label: 'KO → VI', firstLanguageId: 1, secondLanguageId: 2, count: 14 }],
+  leadDeck: null,
 }
+const donePlan: LibraryPlan = { dueCount: 0, newCount: 0, step: null, targets: [], leadDeck: null }
 
 function props(overrides: Partial<DeckListViewProps> = {}): DeckListViewProps {
   return {
@@ -63,6 +65,7 @@ function props(overrides: Partial<DeckListViewProps> = {}): DeckListViewProps {
     onShowHiddenChange: vi.fn(),
     plan: reviewPlan,
     coverTerms: new Map([['d1', ['김치찌개', '국수']]]),
+    stageCard: null,
     stateFilter: 'all',
     onStateFilterChange: vi.fn(),
     filterCounts: { all: 1, due: 1, new: 1, learned: 0 },
@@ -101,7 +104,9 @@ describe('DeckListView (S15, SCR-C-DECK-LIST)', () => {
 
   it('shows a skeleton while the decks are read (ST-C-DECK-LIST-LOADING)', async () => {
     await renderWithRouter(<DeckListView {...props({ status: 'loading', decks: [] })} />)
-    expect(await screen.findByRole('status', { name: 'Đang tải…' })).toHaveAttribute('aria-busy', 'true')
+    const busy = await screen.findByRole('status', { name: 'Đang tải…' })
+    expect(busy).toHaveAttribute('aria-busy', 'true')
+    expect(busy).toHaveAttribute('data-part', 'band')
     expect(screen.queryByRole('list', { name: 'Danh sách bộ thẻ' })).not.toBeInTheDocument()
   })
 
@@ -111,23 +116,41 @@ describe('DeckListView (S15, SCR-C-DECK-LIST)', () => {
   })
 
   it('offers create, import and curated decks when there is no deck (ST-C-DECK-LIST-EMPTY)', async () => {
-    const { container } = await renderWithRouter(<DeckListView {...props({ decks: [], rootCount: 0, plan: { dueCount: 0, newCount: 0, step: null, targets: [] } })} />)
+    const { container } = await renderWithRouter(<DeckListView {...props({ decks: [], rootCount: 0, plan: donePlan })} />)
     expect(await screen.findByText('Chưa có bộ thẻ nào')).toBeInTheDocument()
     expect(container.querySelector('[data-slot="cover-illustration"][data-key="16"]')).not.toBeNull()
     expect(screen.getByRole('link', { name: 'Tạo bộ thẻ' })).toHaveAttribute('href', '/decks/new')
     expect(screen.getAllByRole('link', { name: 'Bộ thẻ mẫu' }).at(-1)).toHaveAttribute('href', '/curated')
   })
 
-  it('lists each deck as a link that says what waits, with its learned percent (ST-C-DECK-LIST-LOADED, ACT-C-DECK-LIST-OPEN)', async () => {
+  it('lists each deck as a cover from 768 px: a link that says what waits, with its learned percent (ST-C-DECK-LIST-LOADED, ACT-C-DECK-LIST-OPEN)', async () => {
     await renderWithRouter(<DeckListView {...props()} />)
     const list = await screen.findByRole('list', { name: 'Danh sách bộ thẻ' })
+    expect(list).toHaveClass('grid', 'md:grid-cols-3', 'lg:grid-cols-4')
     const link = within(list).getByRole('link', { name: 'Món ăn Hàn Quốc' })
     expect(link).toHaveAttribute('href', '/decks/d1')
     expect(link).toHaveAccessibleDescription('12 thẻ · Đã thuộc 33%')
-    expect(within(list).getByText('6 cần ôn')).toBeInTheDocument()
+    expect(within(link).getByText('6 cần ôn')).toBeInTheDocument()
     expect(within(list).getByRole('progressbar', { name: 'Đã thuộc 33%' })).toHaveAttribute('aria-valuenow', '33')
     expect(link.querySelector('[data-slot="progress-secondary"]')).not.toBeNull()
-    expect(link.querySelector('[data-slot="deck-cover-thumb"] [data-slot="cover-illustration"]')).not.toBeNull()
+    expect(link.querySelector('[data-slot="deck-cover"][data-kind="deck"][data-size="tile"] [data-slot="cover-illustration"]')).not.toBeNull()
+    expect(link.querySelector('[data-slot="deck-cover-thumb"]')).toBeNull()
+    expect([...link.classList].filter((name) => /^(?:border|bg-|shadow-)/.test(name))).toEqual([])
+  })
+
+  it('keeps the name and the count of a cover clear of its "⋯" menu, and the learned bar as wide as the cover', async () => {
+    await renderWithRouter(<DeckListView {...props({ renderMenu: () => <button type="button">menu</button> })} />)
+    const link = await screen.findByRole('link', { name: 'Món ăn Hàn Quốc' })
+    expect(within(link).getByText('Món ăn Hàn Quốc')).toHaveClass('truncate', 'mr-10')
+    expect(within(link).getByText('12 thẻ')).toHaveClass('truncate', 'mr-10')
+    expect(link.querySelector('[data-slot="deck-cover-caption"]')).not.toHaveClass('mr-10')
+    expect(screen.getByRole('button', { name: 'menu' }).parentElement).toHaveClass('absolute', 'right-0')
+  })
+
+  it('draws a deck of sub-decks as a folder cover', async () => {
+    const parent = deck({ id: 'p', name: 'TOPIK II', hasOwnCards: false, isFolder: true, children: [deck({ id: 'c1' })] })
+    await renderWithRouter(<DeckListView {...props({ decks: [parent] })} />)
+    expect((await screen.findByRole('link', { name: 'TOPIK II' })).querySelector('[data-slot="deck-cover"]')).toHaveAttribute('data-kind', 'folder')
   })
 
   it('puts each deck\'s "⋯" menu beside its link, not inside it (ACT-C-DECK-LIST-ROW-MENU)', async () => {
@@ -144,14 +167,15 @@ describe('DeckListView (S15, SCR-C-DECK-LIST)', () => {
     await renderWithRouter(<DeckListView {...props({ decks: [parent], hiddenCount: 1, showHidden: true })} />)
     const link = await screen.findByRole('link', { name: 'TOPIK II' })
     expect(link).toHaveAccessibleDescription('2 bộ con · Đã thuộc 33% · 60 thẻ mới')
-    expect(screen.getByText('Đã ẩn')).toBeInTheDocument()
+    expect(within(link).getByText(/Đã ẩn/)).toBeInTheDocument()
   })
 
   it('reviews the library from one primary link when one pair has cards due (ACT-C-DECK-LIST-STUDY)', async () => {
     await renderWithRouter(<DeckListView {...props()} />)
-    expect(await screen.findByRole('heading', { name: 'Cả thư viện' })).toBeInTheDocument()
-    expect(screen.getByText('14 thẻ đến hạn, 75 thẻ mới')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Ôn tập 14 thẻ' })).toHaveAttribute('href', '/decks/review?first=1&second=2')
+    const stage = await screen.findByRole('region', { name: '14 thẻ đến hạn' })
+    expect(within(stage).getByText('Cả thư viện')).toBeInTheDocument()
+    expect(within(stage).getByRole('link', { name: 'Ôn tập 14 thẻ' })).toHaveAttribute('href', '/decks/review?first=1&second=2')
+    expect(document.querySelectorAll('[data-primary-action]')).toHaveLength(1)
   })
 
   it('asks which pair to review when several pairs have cards due (ACT-C-DECK-LIST-TODAY-STEP)', async () => {
@@ -168,7 +192,7 @@ describe('DeckListView (S15, SCR-C-DECK-LIST)', () => {
   })
 
   it('has no study button when nothing waits (ST-C-DECK-LIST-NOTHING-TODAY)', async () => {
-    await renderWithRouter(<DeckListView {...props({ plan: { dueCount: 0, newCount: 0, step: null, targets: [] } })} />)
+    await renderWithRouter(<DeckListView {...props({ plan: donePlan })} />)
     expect(await screen.findByRole('heading', { name: 'Hôm nay xong rồi' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Ôn tập|Học/ })).not.toBeInTheDocument()
   })
@@ -286,12 +310,6 @@ describe('DeckListView (S15, SCR-C-DECK-LIST)', () => {
     expect(within(tile).queryByText(/Đã thuộc/)).toBeNull()
   })
 
-  it('sets the due count of a deck apart in an accent badge, so decks to review stand out', async () => {
-    await renderWithRouter(<DeckListView {...props()} />)
-    const due = await screen.findByText('6 cần ôn')
-    expect(due).toHaveClass('bg-accent', 'text-accent-foreground')
-  })
-
   it('keeps the order and select buttons quiet, so only create and import carry a border', async () => {
     await renderWithRouter(<DeckListView {...props({ selection: selectionProps({ active: false }) })} />)
     const sort = await screen.findByRole('button', { name: 'Tên A → Z' })
@@ -302,25 +320,83 @@ describe('DeckListView (S15, SCR-C-DECK-LIST)', () => {
     }
   })
 
-  it('frames the hub on an obsidian stage with a floating LibraryBand and elevated Bento filter bar', async () => {
-    const { container } = await renderWithRouter(<DeckListView {...props({ rootCount: 4 })} />)
-    expect(await screen.findByText('4 bộ thẻ')).toBeInTheDocument()
-    const stage = container.querySelector('[data-part="band"]')
-    expect(stage).toHaveClass('dark', 'scheme-stage', 'bg-stage')
-    expect(within(stage as HTMLElement).getByText('Ôn đúng lúc nhớ lâu, quản lý bộ thẻ và theo dõi tiến độ từng bộ.')).toBeInTheDocument()
-    const panel = container.querySelector('[data-part="panel"]')
-    expect(panel).toHaveClass('bg-surface-raised', 'shadow-popover-elevated')
-    expect(panel?.parentElement).toHaveClass('-mt-6', 'md:-mt-10')
-    expect(stage).not.toContainElement(panel as HTMLElement)
-    expect(container.querySelector('[data-part="cl"]')).toHaveClass('bg-surface-raised', 'border-border')
+  it('stands flat on the page ground with one dark block: no band of words, no floating tray, no frame round the filters or the decks (owner 2026-12-23)', async () => {
+    const { container } = await renderWithRouter(<DeckListView {...props({ rootCount: 4, stageCard: { word: '김치찌개', lang: 'ko', deck: 'Món ăn Hàn Quốc' } })} />)
+    expect(await screen.findByRole('heading', { level: 1, name: 'Bộ thẻ' })).toBeInTheDocument()
+    expect(container.querySelector('[data-launch-state="ready"]')).toHaveClass('bg-background')
+    expect(container.querySelector('[data-slot="stage-page-shell"]')).toBeNull()
+    const stage = container.querySelector('[data-part="band"]') as HTMLElement
+    expect(stage).toHaveClass('dark', 'scheme-stage', 'bg-stage', 'rounded-4xl')
+    expect(stage).not.toContainElement(screen.getByRole('navigation', { name: 'Khu bộ thẻ' }))
+    expect(within(stage).getByText('김치찌개')).toBeInTheDocument()
+    expect(container.querySelector('[data-part="panel"]')).toBeNull()
+    expect(screen.queryByText('Ôn đúng lúc nhớ lâu, quản lý bộ thẻ và theo dõi tiến độ từng bộ.')).toBeNull()
+    expect(screen.queryByText('4 bộ thẻ')).toBeNull()
+    const filters = container.querySelector('[data-part="cl"]') as HTMLElement
+    expect([...filters.classList].filter((name) => /^(?:border|bg-|shadow-|rounded)/.test(name))).toEqual([])
     assertScreenContracts(container)
   })
 
-  it('omits the stage summary row and floating tray when the library is empty', async () => {
-    const { container } = await renderWithRouter(<DeckListView {...props({ decks: [], rootCount: 0, plan: { dueCount: 0, newCount: 0, step: null, targets: [] } })} />)
+  it('draws no dark block when the library is empty, and keeps the way to the curated decks', async () => {
+    const { container } = await renderWithRouter(<DeckListView {...props({ decks: [], rootCount: 0, plan: donePlan })} />)
     expect(await screen.findByText('Chưa có bộ thẻ nào')).toBeInTheDocument()
-    expect(screen.queryByText('Ôn đúng lúc nhớ lâu, quản lý bộ thẻ và theo dõi tiến độ từng bộ.')).not.toBeInTheDocument()
-    expect(screen.queryByText(/^\d+ bộ thẻ$/)).not.toBeInTheDocument()
-    expect(container.querySelector('[data-part="panel"]')).toBeNull()
+    expect(container.querySelector('[data-part="band"]')).toBeNull()
+    expect(container.querySelector('[data-part="cl"]')).toBeNull()
+    expect(screen.getByRole('navigation', { name: 'Khu bộ thẻ' })).toBeInTheDocument()
+  })
+
+  it('keeps the dark block when the filters match no deck, since it counts the whole view', async () => {
+    const { container } = await renderWithRouter(<DeckListView {...props({ decks: [], stateFilter: 'learned' })} />)
+    expect(await screen.findByText('Không có bộ thẻ nào khớp bộ lọc này.')).toBeInTheDocument()
+    expect(container.querySelector('[data-part="band"]')).not.toBeNull()
+  })
+
+  it('turns a cover into a checkbox with a ring while selecting', async () => {
+    await renderWithRouter(<DeckListView {...props({ selection: selectionProps() })} />)
+    const box = await screen.findByRole('checkbox', { name: 'Chọn Món ăn Hàn Quốc' })
+    expect(box.closest('label')).toHaveClass('ring-2', 'ring-primary/40')
+    expect(box.closest('label')!.querySelector('[data-slot="deck-cover"]')).not.toBeNull()
+  })
+})
+
+describe('DeckListView below 768 px (owner 2026-12-23: rows on a phone, covers from 768 px)', () => {
+  it('lists each deck as a flat row with a small cover, parted by lines', async () => {
+    await renderWithRouter(<DeckListView {...props({ decks: [deck(), deck({ id: 'd2', name: 'Du lịch Seoul', dueCount: 0 })] })} />)
+    const list = await screen.findByRole('list', { name: 'Danh sách bộ thẻ' })
+    expect(list).toHaveClass('divide-y', 'divide-border')
+    expect([...list.classList].filter((name) => /grid-cols/.test(name))).toEqual([])
+    const link = within(list).getByRole('link', { name: 'Món ăn Hàn Quốc' })
+    expect(link).toHaveAccessibleDescription('12 thẻ · Đã thuộc 33%')
+    expect(link.querySelector('[data-slot="deck-cover-thumb"]')).not.toBeNull()
+    expect(link.querySelector('[data-slot="deck-cover"]')).toBeNull()
+    expect([...link.classList].filter((name) => /^(?:border|bg-|shadow-)/.test(name))).toEqual([])
+    expect(within(link).getByRole('progressbar', { name: 'Đã thuộc 33%' })).toBeInTheDocument()
+  })
+
+  it('ends the words of a row before the tap area of its "⋯" menu', async () => {
+    await renderWithRouter(<DeckListView {...props({ renderMenu: () => <button type="button">menu</button> })} />)
+    const link = await screen.findByRole('link', { name: 'Món ăn Hàn Quốc' })
+    expect(link.querySelector('[data-slot="deck-tile-body"]')).toHaveClass('pr-10')
+    expect(screen.getByRole('button', { name: 'menu' }).parentElement).toHaveClass('absolute', 'right-0')
+  })
+
+  it('sets the due count of a deck apart in an accent badge, so decks to review stand out', async () => {
+    await renderWithRouter(<DeckListView {...props()} />)
+    const due = await screen.findByText('6 cần ôn')
+    expect(due).toHaveClass('bg-accent', 'text-accent-foreground')
+  })
+
+  it('keeps the filters in one flat row: the filter sheet and the select button', async () => {
+    const { container } = await renderWithRouter(<DeckListView {...props({ selection: selectionProps({ active: false }) })} />)
+    expect(await screen.findByRole('button', { name: 'Lọc bộ thẻ' })).toBeInTheDocument()
+    const filters = container.querySelector('[data-part="cl"]') as HTMLElement
+    expect([...filters.classList].filter((name) => /^(?:border|bg-|shadow-|rounded)/.test(name))).toEqual([])
+  })
+
+  it('turns a row into a checkbox with a ring while selecting, still without a frame', async () => {
+    await renderWithRouter(<DeckListView {...props({ selection: selectionProps() })} />)
+    const label = (await screen.findByRole('checkbox', { name: 'Chọn Món ăn Hàn Quốc' })).closest('label')!
+    expect(label).toHaveClass('ring-2', 'ring-primary/40')
+    expect(label).not.toHaveClass('bg-surface-raised', 'shadow-card-rest')
   })
 })

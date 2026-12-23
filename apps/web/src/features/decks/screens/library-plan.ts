@@ -1,4 +1,4 @@
-import { pairNextStep, type PairPlan } from '../domain/deck-list-model'
+import { pairNextStep, type LeadDeck, type PairPlan } from '../domain/deck-list-model'
 
 export type LibraryStep = 'review' | 'resume' | 'learn'
 
@@ -15,6 +15,7 @@ export interface LibraryPlan {
   newCount: number
   step: LibraryStep | null
   targets: LibraryTarget[]
+  leadDeck: LeadDeck | null
 }
 
 function targetOf(plan: PairPlan, count: number): LibraryTarget {
@@ -35,5 +36,8 @@ export function libraryPlan(plans: readonly PairPlan[], pairKey: string | null):
         : step === 'learn'
           ? inView.filter((plan) => plan.newCount > 0).map((plan) => targetOf(plan, plan.newCount))
           : []
-  return { dueCount, newCount, step, targets: targets.sort(byCount) }
+  const sorted = targets.sort(byCount)
+  const opened = sorted[0] === undefined ? undefined : inView.find((plan) => plan.key === sorted[0]!.key)
+  const leadDeck = opened?.leadDeck ?? inView.find((plan) => plan.leadDeck !== null)?.leadDeck ?? null
+  return { dueCount, newCount, step, targets: sorted, leadDeck }
 }

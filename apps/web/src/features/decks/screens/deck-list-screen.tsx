@@ -7,6 +7,7 @@ import { useLocalDatabase } from '@/infrastructure/powersync/use-local-database'
 
 import { buildDeckListModel, type DeckNode } from '../domain/deck-list-model'
 import type { DeckFilter } from '../domain/deck-study-group'
+import { useDeckCoverTerms } from '../hooks/use-deck-cover-terms'
 import { useDeckOperations } from '../hooks/use-deck-operations'
 import { DeckListView } from '../ui/deck-list-view'
 import { DeckSelectionDialogs } from '../ui/deck-selection-dialogs'
@@ -20,6 +21,7 @@ import { useDeckListSort } from './use-deck-list-sort'
 const NO_DECKS: readonly DeckNode[] = []
 const NO_COUNTS: Readonly<Record<DeckFilter, number>> = { all: 0, due: 0, new: 0, learned: 0 }
 const NO_TERMS: ReadonlyMap<string, readonly string[]> = new Map()
+const NO_LEAD: readonly string[] = []
 
 export function DeckListScreen() {
   const { locale } = useIntl()
@@ -40,6 +42,11 @@ export function DeckListScreen() {
     return buildDeckListModel(source, { locale, sort, showHidden, pair, filter: stateFilter })
   }, [list, openSessionIds, openRootPairs, locale, sort, showHidden, pair, stateFilter])
 
+  const plan = useMemo(() => libraryPlan(model?.plans ?? [], pair), [model, pair])
+  const lead = plan.leadDeck
+  const leadIds = useMemo(() => (lead === null ? NO_LEAD : [lead.id]), [lead])
+  const leadTerms = useDeckCoverTerms(database, leadIds)
+  const stageCard = lead === null ? null : { word: leadTerms.get(lead.id)?.[0] ?? '', lang: lead.termLang, deck: lead.name }
   const operations = useDeckOperations(database)
   const { selection, dialogs } = useDeckListSelection(database, model?.roots ?? NO_DECKS)
   const renderMenu = (node: DeckNode) => {
@@ -73,8 +80,9 @@ export function DeckListScreen() {
         hiddenCount={model?.hiddenCount ?? 0}
         showHidden={showHidden}
         onShowHiddenChange={setShowHidden}
-        plan={libraryPlan(model?.plans ?? [], pair)}
+        plan={plan}
         coverTerms={NO_TERMS}
+        stageCard={stageCard}
         renderMenu={renderMenu}
         selection={selection}
         stateFilter={stateFilter}

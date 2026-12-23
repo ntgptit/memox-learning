@@ -6,10 +6,19 @@ import { libraryPlan } from './library-plan'
 
 const stages = { learned: 0, late: 0, early: 0, fresh: 0 }
 function plan(key: string, overrides: Partial<PairPlan> = {}): PairPlan {
-  return { key, label: key.toUpperCase(), firstLanguageId: 1, secondLanguageId: 2, dueCount: 0, newCount: 0, hasOpenRootSession: false, dueDecks: [], stages, ...overrides }
+  return { key, label: key.toUpperCase(), firstLanguageId: 1, secondLanguageId: 2, dueCount: 0, newCount: 0, hasOpenRootSession: false, dueDecks: [], leadDeck: null, stages, ...overrides }
 }
 
 describe('libraryPlan', () => {
+  it('takes the stage card from the pair it will open, and from any pair with cards when nothing waits', () => {
+    const ko = { id: 'k', name: 'Món ăn', termLang: 'ko' }
+    const en = { id: 'e', name: 'Business', termLang: 'en' }
+    expect(libraryPlan([plan('ko-vi', { dueCount: 6, leadDeck: ko }), plan('en-vi', { dueCount: 8, leadDeck: en })], null).leadDeck).toEqual(en)
+    expect(libraryPlan([plan('ko-vi', { dueCount: 6, leadDeck: ko }), plan('en-vi', { dueCount: 8, leadDeck: en })], 'ko-vi').leadDeck).toEqual(ko)
+    expect(libraryPlan([plan('ko-vi'), plan('en-vi', { leadDeck: en })], null).leadDeck).toEqual(en)
+    expect(libraryPlan([plan('ko-vi')], null).leadDeck).toBeNull()
+  })
+
   it('adds the due and new cards of every pair and reviews first (ST-C-DECK-LIST-TODAY)', () => {
     const result = libraryPlan([plan('ko-vi', { dueCount: 6, newCount: 10 }), plan('en-vi', { dueCount: 8, newCount: 65 })], null)
     expect(result).toMatchObject({ dueCount: 14, newCount: 75, step: 'review' })

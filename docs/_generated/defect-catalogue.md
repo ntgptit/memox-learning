@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 24 | 2 | 5 | 0 | 8 | 39 |
+| Lỗi kỹ thuật | 25 | 2 | 5 | 0 | 8 | 40 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 2 | 4 |
-| **Tổng** | **26** | **2** | **5** | **0** | **10** | **43** |
+| **Tổng** | **27** | **2** | **5** | **0** | **10** | **44** |
 
 Chưa sửa (`OPEN`): **6**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **43/43** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **44/44** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -68,6 +68,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced) | Nút đặt lại tiến độ chương nằm xấu ở cuối hàng, ngang hàng với mũi tên và lặp ở mọi dòng | ui-regression | minor | FIXED | user |
 | [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph) | Lưu chương truyện ghi lại mọi đoạn dù không đổi, máy người đọc tải lại cả chương | performance | minor | FIXED | agent |
 | [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges) | Trang một bộ thẻ có 24 mép lệch 1,5–8 px và một chữ điều khiển xuống dòng ở hàng thẻ | other | minor | OPEN | agent |
+| [2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name) | Nút "⋯" của bộ thẻ đè lên tên bộ và lấn vùng chạm của hàng ở màn Bộ thẻ mới | ui-regression | minor | FIXED | agent |
 | [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish) | Minh hoạ mặc định của bộ thẻ trông trẻ con, như đồ chơi | other | minor | FIXED | user |
 | [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load) | Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh | verification-gap | minor | OPEN | test |
 | [2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change) | Hai thẻ đề cạnh nhau ở trang loại đề lệch 8 px sau khi bỏ chiều cao tối thiểu của dòng "Chưa làm" | ui-regression | minor | FIXED | agent |
@@ -118,7 +119,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `evidence-misleading` | 0 | — |
 | `unmeasured-assumption` | 3 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced), [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds) |
 | `requirement-misread` | 0 | — |
-| `visual-hierarchy-gap` | 3 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips), [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges) |
+| `visual-hierarchy-gap` | 4 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips), [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges), [2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name) |
 | `implicit-state-clobbered` | 1 | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) |
 | `verification-scope-gap` | 5 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list), [2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut), [2026-12-23-answer-sheet-numbers-fail-choice-list-guard](#2026-12-23-answer-sheet-numbers-fail-choice-list-guard), [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon) |
 | `spec-rule-gap` | 8 · **lặp lại** | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave), [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales), [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish), [2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position) |
@@ -214,6 +215,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `process`: Sửa ở việc riêng của trang hỗ trợ (rút chữ hoặc nới ô), rồi đo lại bằng verify:site --route của dòng này; lượt cả site phải đỏ cho tới lúc đó. ([2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut))
 - [ ] `test`: Nút đặt lại đứng ngay sau nhãn của chương, không nằm trong link, và mũi tên là phần tử cuối của hàng. ([2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced))
 - [ ] `guard`: verify:screen hiểu link rỗng phủ cả hàng không che chữ, và vẫn bắt link có nền hay có chữ riêng. ([2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced))
+- [ ] `test`: Tên và số thẻ của bìa dừng trước nút "⋯"; hàng chừa chỗ cho vùng chạm của nút; nút nằm trong ô. ([2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name))
+- [ ] `process`: Dựng xong một màn thì chạy verify:site của route ngay, trước khi xem ảnh với dữ liệu mẫu đẹp. ([2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name))
 - [ ] `test`: Dòng cuối của thẻ đề giữ cùng chiều cao với chip, chữ và điểm. ([2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change))
 - [ ] `guard`: Luật row-misalign của verify-screen chặn hai thẻ cạnh nhau lệch hàng; đo mọi route dùng file đã sửa, không chỉ màn đang làm. ([2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change))
 - [ ] `test`: Phần chân của khối tối và của khung chờ luôn ở hàng 2 của lưới. ([2026-12-23-exam-hub-button-jumps-when-sheet-hides](#2026-12-23-exam-hub-button-jumps-when-sheet-hides))
@@ -1396,6 +1399,44 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `process`: Sửa ở việc riêng của danh sách thẻ rồi đo lại route bằng verify:site --route; lượt đêm đang phải đỏ ở route này.
 - **File liên quan:** `apps/web/src/features/decks/ui/deck-detail-view.tsx`
 - **Thẻ:** `verify-site`, `near-miss`, `card-list`
+
+<a id="2026-12-23-deck-hub-menu-over-deck-name"></a>
+### 2026-12-23-deck-hub-menu-over-deck-name — Nút "⋯" của bộ thẻ đè lên tên bộ và lấn vùng chạm của hàng ở màn Bộ thẻ mới
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `visual-hierarchy-gap`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** decks
+- **Triệu chứng:**
+  Màn /decks dựng lại (hàng phẳng trên điện thoại, bìa từ 768 px), với tên bộ dài: ở 768–1440 px nút "⋯" vẽ đè 28 px lên tên bộ; ở 360 px vùng chạm của nút
+  lấn 5 px ra ngoài hàng và nhận lần chạm của liên kết hàng.
+- **Nguyên nhân trực tiếp:**
+  Nút "⋯" đặt bằng absolute lệch ra ngoài mép phải của hàng (-right-2), nên không còn nằm trọn trên liên kết. Ở bìa, chỗ chừa cho nút là padding của dòng tên:
+  hộp của dòng tên vẫn rộng tới dưới nút.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao nút đè tên? Dòng tên chỉ được chừa chỗ bằng padding, hộp của nó vẫn chồng lên nút; ở hàng thì nút bị kéo ra ngoài liên kết.
+  2. Vì sao đặt như vậy? Vị trí và khoảng chừa chép từ ô bộ thẻ có khung, nơi nút nằm trong padding của khung; bỏ khung thì không còn padding đó.
+  3. Vì sao không thấy sớm? Chỉ nhìn ảnh với tên ngắn; phép đo của repo chưa chạy cho tới khi dựng xong.
+- **Nguyên nhân gốc:**
+  Dời một điều khiển sang bố cục mới mà không chạy phép đo của repo với bộ dữ liệu tên dài ngay sau lần dựng đầu.
+- **Cách sửa:**
+  Nút "⋯" nằm trọn trong hàng và trong ô bìa (right-0). Hàng chừa pr-10 cho nút; ở bìa, dòng tên và dòng số thẻ chừa bằng margin (mr-10) nên hộp của chúng dừng trước nút,
+  còn thanh tiến độ vẫn rộng bằng bìa.
+- **Phát hiện thế nào:**
+  pnpm verify:site --route /decks --final yes trên bản build, trước khi commit: 4 lỗi (hit-overlap ở 360, covered ở 1440), bộ dữ liệu library có tên dài.
+- **Vì sao lọt qua các kiểm tra:**
+  Ảnh nháp và ảnh bản build chụp với dữ liệu mẫu tên ngắn nên không thấy. Test của component chạy trên jsdom, không có bố cục.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Hàng và bìa bộ thẻ của /decks; ô bộ thẻ có khung ở trang một bộ thẻ không đổi
+  - Đã kiểm: verify:site --route /decks --final yes sạch ở cỡ chữ thường, Rất lớn và ở 768, 1024 px.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'absolute (top|bottom)-[0-9./]+ -?right-' apps/web/src/features --glob '*.tsx'`
+  - `not_applicable` apps/web/src/features/decks/ui/deck-tile.tsx: Kiểu có khung giữ vị trí cũ (top-2 right-1.5 trong padding của khung), verify:site của /decks/<id> không báo lỗi này.
+- **Phòng ngừa:**
+  - `test`: Tên và số thẻ của bìa dừng trước nút "⋯"; hàng chừa chỗ cho vùng chạm của nút; nút nằm trong ô. (`apps/web/src/features/decks/ui/deck-list-view.test.tsx`)
+  - `process`: Dựng xong một màn thì chạy verify:site của route ngay, trước khi xem ảnh với dữ liệu mẫu đẹp.
+- **File liên quan:** `apps/web/src/features/decks/ui/deck-tile.tsx`, `apps/web/src/features/decks/ui/deck-cover-tile.tsx`
+- **Thẻ:** `decks`, `menu`, `hit-area`, `covered-text`
 
 <a id="2026-12-23-deck-illustrations-look-childish"></a>
 ### 2026-12-23-deck-illustrations-look-childish — Minh hoạ mặc định của bộ thẻ trông trẻ con, như đồ chơi

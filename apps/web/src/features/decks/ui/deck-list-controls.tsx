@@ -1,4 +1,5 @@
 import { ArrowUpDownIcon, ListChecksIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -16,6 +17,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { DECK_SORT_CHOICES } from '@/features/preferences'
 import { useFormFactor } from '@/shared/hooks/use-form-factor'
 import { useT } from '@/shared/hooks/use-t'
+import { cn } from '@/shared/lib/utils'
 import { SectionSurface } from '@/shared/ui'
 
 import { DECK_FILTERS, type DeckFilter } from '../domain/deck-study-group'
@@ -88,19 +90,28 @@ function StateChips({ filter, counts, onChange }: { filter: DeckFilter; counts: 
   )
 }
 
-export function DeckListControls(props: DeckListControlsProps) {
+function ControlsBar({ flat, className, children }: { flat: boolean; className: string; children: ReactNode }) {
+  if (flat) {
+    return (
+      <div data-part="cl" data-filter-bar="" className={className}>
+        {children}
+      </div>
+    )
+  }
+  return (
+    <SectionSurface data-part="cl" data-filter-bar="" density="compact" radius="lg" className={cn(className, 'px-4 py-3 md:px-5')}>
+      {children}
+    </SectionSurface>
+  )
+}
+
+export function DeckListControls({ flat = false, ...props }: DeckListControlsProps & { flat?: boolean }) {
   const t = useT()
   const desktop = useFormFactor() === 'desktop'
   const { pairChoices, pair, onPairChange } = props
   if (!desktop) {
     return (
-      <SectionSurface
-        data-part="cl"
-        data-filter-bar=""
-        density="compact"
-        radius="lg"
-        className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-5"
-      >
+      <ControlsBar flat={flat} className="flex flex-wrap items-center justify-between gap-3">
         <DeckFilterSheet {...props} />
         {props.onStartSelect === undefined ? null : (
           <Button variant="quiet" size="sm" onClick={props.onStartSelect}>
@@ -108,17 +119,11 @@ export function DeckListControls(props: DeckListControlsProps) {
             {t('deck.select.start')}
           </Button>
         )}
-      </SectionSurface>
+      </ControlsBar>
     )
   }
   return (
-    <SectionSurface
-      data-part="cl"
-      data-filter-bar=""
-      density="compact"
-      radius="lg"
-      className="flex flex-wrap items-center gap-3 px-4 py-3 md:px-5"
-    >
+    <ControlsBar flat={flat} className="flex flex-wrap items-center gap-3">
       <StateChips filter={props.stateFilter} counts={props.filterCounts} onChange={props.onStateFilterChange} />
       {pairChoices.length > 1 ? (
         <ToggleGroup
@@ -146,6 +151,6 @@ export function DeckListControls(props: DeckListControlsProps) {
           {t('deck.select.start')}
         </Button>
       )}
-    </SectionSurface>
+    </ControlsBar>
   )
 }
