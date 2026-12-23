@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 16 | 2 | 3 | 0 | 5 | 26 |
+| Lỗi kỹ thuật | 18 | 2 | 3 | 0 | 5 | 28 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 1 | 3 |
-| **Tổng** | **18** | **2** | **3** | **0** | **6** | **29** |
+| **Tổng** | **20** | **2** | **3** | **0** | **6** | **31** |
 
 Chưa sửa (`OPEN`): **2**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **29/29** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **31/31** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -47,6 +47,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error) | Bài viết quá dài lại báo lỗi mạng | other | major | FIXED | agent |
 | [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment) | Nghe sai đoạn khi hai câu dùng chung một tệp âm thanh | async-state | major | FIXED | agent |
 | [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off) | Số chữ 원고지 không khớp tờ giấy, dấu nháy sai chỗ ở mép dòng | data-integrity | major | FIXED | agent |
+| [2026-12-23-reader-redraws-whole-chapter-on-scroll](#2026-12-23-reader-redraws-whole-chapter-on-scroll) | Trình đọc truyện vẽ lại cả chương ở mỗi nhịp cuộn, chương dài cuộn giật | performance | major | FIXED | agent |
 | [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds) | Mở chương truyện rất chậm khi truyện nằm trong thư viện, LEFT JOIN tới view PowerSync quét cả bảng | performance | major | FIXED | user |
 | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second) | Cả màn làm bài vẽ lại mỗi giây theo đồng hồ | performance | minor | FIXED | agent |
 | [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) | Icon buttons and mastery indicator in deck card list had no visible tooltips on hover | a11y | minor | FIXED | user |
@@ -56,6 +57,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size) | Lượt đêm 2026-12-22 đỏ ở test đo thời gian, ebook-art-gen và 59 dòng đo giao diện | verification-gap | minor | OPEN | gate |
 | [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug) | Test pointerMatches đỏ vì Chromium mới không còn làm mất pointer coarse sau khi chụp fullPage | compat | minor | FIXED | gate |
 | [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second) | Nhớ lại: đồng hồ chạy khi app bị ẩn, có lúc hiện 11 giây | async-state | minor | FIXED | agent |
+| [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph) | Lưu chương truyện ghi lại mọi đoạn dù không đổi, máy người đọc tải lại cả chương | performance | minor | FIXED | agent |
 | [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load) | Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh | verification-gap | minor | OPEN | test |
 
 ## 2. Lỗi nghiệp vụ
@@ -86,9 +88,9 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 |---|---|---|
 | `default-behaviour-unoverridden` | 2 · **lặp lại** | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background), [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking) |
 | `transient-state-as-stable` | 3 · **lặp lại** | [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused), [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card), [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers) |
-| `unstable-dependency-loop` | 0 | — |
+| `unstable-dependency-loop` | 1 | [2026-12-23-reader-redraws-whole-chapter-on-scroll](#2026-12-23-reader-redraws-whole-chapter-on-scroll) |
 | `shared-change-unchecked-consumers` | 0 | — |
-| `partial-rollout` | 5 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment) |
+| `partial-rollout` | 6 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment), [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph) |
 | `bulk-edit-collateral` | 0 | — |
 | `contract-mismatch` | 3 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error) |
 | `access-control-gap` | 0 | — |
@@ -199,6 +201,9 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 **`performance`** — Hiệu năng: giả định nhanh hơn mà đo không đúng, hoặc chậm đi
 
 - [ ] `test`: View của màn làm bài không vẽ lại theo từng giây của đồng hồ. ([2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second))
+- [ ] `test`: Lưu lại cùng nội dung không ghi dòng nào; mỗi loại thay đổi chỉ ghi đúng dòng của nó. ([2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph))
+- [ ] `test`: Vẽ lại với callback và tập mới nhưng nội dung như cũ không vẽ lại đoạn nào; mỗi loại thay đổi chỉ vẽ lại một phần chương. ([2026-12-23-reader-redraws-whole-chapter-on-scroll](#2026-12-23-reader-redraws-whole-chapter-on-scroll))
+- [ ] `test`: useChapterBlocks trả về cùng một đối tượng khi các dòng không đổi. ([2026-12-23-reader-redraws-whole-chapter-on-scroll](#2026-12-23-reader-redraws-whole-chapter-on-scroll))
 - [ ] `guard`: Mọi câu đọc đóng gói được EXPLAIN trên schema dạng PowerSync; LEFT JOIN quét cả bảng (trừ danh mục ngôn ngữ) làm test đỏ. ([2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds))
 - [ ] `convention`: Hướng dẫn SQL đóng gói ghi rõ không LEFT JOIN theo cột khác id, dùng subquery hoặc JOIN. ([2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds))
 
@@ -1212,6 +1217,40 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **File liên quan:** `apps/web/src/features/decks/screens/deck-card-rows.ts`, `apps/web/src/features/decks/screens/search-model.ts`, `apps/web/src/features/decks/ui/deck-card-row.tsx`, `apps/web/src/features/decks/ui/search-results.tsx`, `apps/web/src/features/stats/domain/box-counts.ts`, `apps/web/src/features/stats/data/stats-reader.ts`, `apps/web/src/shared/ui/objects/box-meter.tsx`, `apps/web/src/features/srs/domain/box-position.ts`
 - **Thẻ:** `srs`, `box`, `mastery`, `two-sources`
 
+<a id="2026-12-23-chapter-save-rewrites-every-paragraph"></a>
+### 2026-12-23-chapter-save-rewrites-every-paragraph — Lưu chương truyện ghi lại mọi đoạn dù không đổi, máy người đọc tải lại cả chương
+
+- **Loại:** Lỗi kỹ thuật · nhóm `performance` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `partial-rollout`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** stories, database, powersync
+- **Triệu chứng:**
+  Mỗi lần biên tập viên lưu chương, mọi đoạn và mọi từ đánh dấu tay đều bị ghi lại. PowerSync gửi lại cả chương xuống máy có truyện trong thư viện.
+- **Nguyên nhân trực tiếp:**
+  Ba câu upsert story_paragraphs và câu upsert story_glossary_terms dùng ON CONFLICT DO UPDATE không có WHERE, nên dòng giống hệt vẫn được ghi.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao máy tải lại cả chương? Mọi dòng của chương đều có bản ghi mới trong replication.
+  2. Vì sao dòng không đổi cũng có bản ghi mới? Upsert không so giá trị cũ và mới trước khi ghi.
+  3. Vì sao câu bản dịch có so mà câu đoạn thì không? Điều kiện so chỉ được thêm cho story_paragraph_translations, không rà các upsert còn lại của cùng hàm.
+  4. Vì sao không ai thấy? Test chỉ kiểm nội dung sau khi lưu, không kiểm dòng nào bị ghi.
+- **Nguyên nhân gốc:**
+  Luật "chỉ ghi dòng đổi trên bảng đồng bộ" được áp cho một bảng rồi dừng, và không có test nào đo số dòng bị ghi.
+- **Cách sửa:**
+  Thêm WHERE … IS DISTINCT FROM cho bốn câu upsert (migration 20261223090000). Chèn một đoạn vào giữa vẫn ghi các đoạn phía sau vì position của chúng đổi thật.
+- **Phát hiện thế nào:**
+  Đọc fc_stories_save_chapter_content khi điều tra truyện load chậm; test so ctid trước và sau khi lưu cùng nội dung cho thấy cả 5 dòng bị ghi.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Lưu nội dung chương, đồng bộ đoạn và từ đánh dấu xuống máy người đọc.
+  - Đã kiểm: pnpm test:db qua hết; test mới kiểm đổi chữ, nghĩa, chú thích ảnh, loại đoạn, đổi chỗ, bỏ và khôi phục đoạn đều được ghi đúng dòng. (`supabase/tests/sql/story-content-unchanged-rows.test.sql`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `đọc mọi ON CONFLICT DO UPDATE và UPDATE của fc_stories_save_chapter_content và fc_stories_match_chapter_terms`
+  - `not_applicable` supabase/schemas/private/functions/stories/fc_stories_match_chapter_terms.sql: Câu cập nhật đã có điều kiện IS DISTINCT FROM.
+  - `not_applicable` story_paragraph_translations trong fc_stories_save_chapter_content: Đã có điều kiện so body và deleted_at.
+- **Phòng ngừa:**
+  - `test`: Lưu lại cùng nội dung không ghi dòng nào; mỗi loại thay đổi chỉ ghi đúng dòng của nó. (`supabase/tests/sql/story-content-unchanged-rows.test.sql`)
+- **File liên quan:** `supabase/schemas/public/functions/stories/fc_stories_save_chapter_content.sql`, `supabase/migrations/20261223090000_alter_fc_stories_save_chapter_content_changed_rows.sql`
+- **Thẻ:** `upsert`, `powersync`, `sync`, `slow`
+
 <a id="2026-12-23-ebook-reader-answer-test-fails-under-load"></a>
 ### 2026-12-23-ebook-reader-answer-test-fails-under-load — Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh
 
@@ -1227,6 +1266,42 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `process`: Không chạy unit test song song với verify:site khi lấy kết quả; người sửa cần tái hiện dưới tải rồi mới đổi cách chờ, loại trừ khả năng câu trả lời bị mất thật.
 - **File liên quan:** `apps/web/src/features/ebooks/screens/ebook-reader-screen.test.tsx`
 - **Thẻ:** `flaky`, `unit-test`, `waitfor`
+
+<a id="2026-12-23-reader-redraws-whole-chapter-on-scroll"></a>
+### 2026-12-23-reader-redraws-whole-chapter-on-scroll — Trình đọc truyện vẽ lại cả chương ở mỗi nhịp cuộn, chương dài cuộn giật
+
+- **Loại:** Lỗi kỹ thuật · nhóm `performance` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `unstable-dependency-loop`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** stories
+- **Triệu chứng:**
+  Chương khoảng 1.000 đoạn mở chậm và cuộn giật: mỗi nhịp cuộn chặn trang 200–600 ms trên máy yếu, 1,6–2,9 giây khi mỗi đoạn có 3 từ chú giải.
+- **Nguyên nhân trực tiếp:**
+  Tiến độ đọc là state của màn và đổi theo từng nhịp cuộn; ReaderBlocks không memo nên vẽ lại mọi đoạn. useChapterBlocks còn dựng mảng đoạn mới ở mỗi lần vẽ, làm mọi useMemo phía sau chạy lại.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao cuộn giật? Mỗi nhịp cuộn React vẽ lại toàn bộ đoạn của chương.
+  2. Vì sao vẽ lại đoạn không đổi? Danh sách đoạn và callback đổi danh tính ở mỗi lần vẽ, và không có ranh giới memo nào.
+  3. Vì sao không ai thấy? Chương mẫu của test và của verify:screen chỉ có vài đoạn, vẽ lại hết vẫn nhanh.
+  4. Vì sao không bị chặn khi bỏ giới hạn số đoạn? Quyết định 2026-12-12 cho chương dài tuỳ ý chỉ kiểm phía lưu, không đo trình đọc với chương dài.
+- **Nguyên nhân gốc:**
+  Bỏ giới hạn độ dài chương mà không đo trình đọc ở độ dài mới, và không có test nào kiểm số đoạn bị vẽ lại.
+- **Cách sửa:**
+  Chia chương thành nhóm 20 đoạn có memo, chỉ nhóm có gì đổi mới vẽ lại; useChapterBlocks giữ nguyên kết quả khi dữ liệu không đổi. Nút và popover chỉ dựng khi nhóm gần khung nhìn, chữ và chỗ trống của nút luôn có trong trang nên vị trí đọc và thanh kéo không lệch.
+- **Phát hiện thế nào:**
+  Playwright với CPU chậm 4 lần, chương 1.051 đoạn, 390 và 1440 px: đếm long task khi mở, khi lăn chuột 20 nhịp và khi bật bản dịch một đoạn.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Trình đọc truyện và bản xem trước chương ở trang quản trị; bật bản dịch từng đoạn, bình luận, tra từ, tô đoạn đang đọc.
+  - Đã kiểm: Unit test của stories; đo trình duyệt cho thấy 0 trên 1.051 đoạn đổi vị trí hay cỡ khi nút được dựng, chiều cao trang lúc mở bằng bản cũ. (`apps/web/src/features/stories/ui/reader-chapter-blocks.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'setProgress|addEventListener\(.scroll' apps/web/src/features apps/web/src/shared`
+  - `not_applicable` apps/web/src/features/ebooks/ui/ebook-reader-view.tsx: Chỉ đổi state khi thanh trên ẩn hoặc hiện, không đổi theo từng nhịp cuộn.
+  - `not_applicable` apps/web/src/features/ebooks/hooks/use-ebook-reading-anchor.ts: Sự kiện cuộn chỉ ghi ref và hẹn giờ lưu, không đổi state.
+  - `not_applicable` apps/web/src/features/{media,exams} (setProgress): Tiến độ tải tệp, không gắn với cuộn hay danh sách dài.
+- **Phòng ngừa:**
+  - `test`: Vẽ lại với callback và tập mới nhưng nội dung như cũ không vẽ lại đoạn nào; mỗi loại thay đổi chỉ vẽ lại một phần chương. (`apps/web/src/features/stories/ui/reader-chapter-blocks.test.tsx`)
+  - `test`: useChapterBlocks trả về cùng một đối tượng khi các dòng không đổi. (`apps/web/src/features/stories/hooks/use-chapter-blocks.test.tsx`)
+- **File liên quan:** `apps/web/src/features/stories/ui/reader-blocks.tsx`, `apps/web/src/features/stories/ui/reader-chapter-blocks.tsx`, `apps/web/src/features/stories/hooks/use-chapter-blocks.ts`
+- **Thẻ:** `scroll`, `memo`, `rerender`, `long-list`, `slow`
 
 <a id="2026-12-23-story-chapter-opens-in-20-seconds"></a>
 ### 2026-12-23-story-chapter-opens-in-20-seconds — Mở chương truyện rất chậm khi truyện nằm trong thư viện, LEFT JOIN tới view PowerSync quét cả bảng

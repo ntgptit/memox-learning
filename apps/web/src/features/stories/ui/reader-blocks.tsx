@@ -1,7 +1,7 @@
 import { LanguagesIcon, MessageSquareIcon } from 'lucide-react'
-import { Fragment, useId, useState, type ReactNode } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
 
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover'
 import { Separator } from '@/components/ui/separator'
 import type { ReaderFontFamily, ReaderLineHeight } from '@/features/preferences'
@@ -69,27 +69,40 @@ interface TermProps {
   segments: readonly TextSegment[]
   part: string
   savedHintId: string
+  near: boolean
   props: ReaderBlocksProps
 }
 
-function Term({ block, termId, segments, part, savedHintId, props }: TermProps) {
+const TERM_BUTTON_CLASS = 'inline cursor-pointer'
+
+function Term({ block, termId, segments, part, savedHintId, near, props }: TermProps) {
   const open = props.activeTermId === termId
   const saved = props.savedTermIds?.has(termId) ?? false
+  const describedBy = saved ? savedHintId : undefined
+  const word = (
+    <span className={cn(!saved && 'underline decoration-rail-fill-story/60 decoration-dotted decoration-2 underline-offset-6')}>
+      {segments.map((segment, at) => (
+        <Styled key={at} segment={segment} />
+      ))}
+    </span>
+  )
+  const mark = (control: ReactNode) => (
+    <mark
+      data-part={part}
+      data-saved={saved ? '' : undefined}
+      className={cn('rounded-sm leading-9 text-inherit motion-safe:transition-colors motion-safe:duration-200 md:leading-10 large-type:leading-14', saved ? 'bg-accent' : 'bg-transparent', open && (saved ? 'ring-2 ring-accent-foreground/30' : 'bg-rail-fill-story/15'))}
+    >
+      {control}
+    </mark>
+  )
+  if (!near) return mark(<span className={cn(TERM_BUTTON_CLASS, 'inline-block')}>{word}</span>)
   return (
     <Popover open={open && props.floating} onOpenChange={(next) => props.onTermOpenChange(block.id, termId, next)}>
-      <mark
-        data-part={part}
-        data-saved={saved ? '' : undefined}
-        className={cn('rounded-sm leading-9 text-inherit motion-safe:transition-colors motion-safe:duration-200 md:leading-10 large-type:leading-14', saved ? 'bg-accent' : 'bg-transparent', open && (saved ? 'ring-2 ring-accent-foreground/30' : 'bg-rail-fill-story/15'))}
-      >
-        <PopoverTrigger data-hit="inline" aria-describedby={saved ? savedHintId : undefined} className="inline cursor-pointer">
-          <span className={cn(!saved && 'underline decoration-rail-fill-story/60 decoration-dotted decoration-2 underline-offset-6')}>
-            {segments.map((segment, at) => (
-              <Styled key={at} segment={segment} />
-            ))}
-          </span>
-        </PopoverTrigger>
-      </mark>
+      {mark(
+        <PopoverTrigger data-hit="inline" aria-describedby={describedBy} className={TERM_BUTTON_CLASS}>
+          {word}
+        </PopoverTrigger>,
+      )}
       <PopoverContent data-term-lookup="" align="start" sideOffset={8} className="max-h-below-reader-bar overflow-y-auto">
         <PopoverTitle className="sr-only">{props.termTitle}</PopoverTitle>
         {props.renderTerm()}
@@ -98,7 +111,15 @@ function Term({ block, termId, segments, part, savedHintId, props }: TermProps) 
   )
 }
 
-function BlockText({ block, props, part, savedHintId }: { block: TextBlock; props: ReaderBlocksProps; part: string; savedHintId: string }) {
+interface ParagraphProps {
+  block: TextBlock
+  props: ReaderBlocksProps
+  part: string
+  savedHintId: string
+  near: boolean
+}
+
+function BlockText({ block, props, part, savedHintId, near }: ParagraphProps) {
   const segments = segmentText(block.text, block.marks, block.terms ?? [])
   const termIds = [...new Set(segments.flatMap((segment) => (segment.termId === null ? [] : [segment.termId])))]
   const partOf = (termId: string) => {
@@ -122,7 +143,7 @@ function BlockText({ block, props, part, savedHintId }: { block: TextBlock; prop
           ))}
         </Fragment>
       ) : (
-        <Term key={at} block={block} termId={run.termId} segments={run.segments} part={partOf(run.termId)} savedHintId={savedHintId} props={props} />
+        <Term key={at} block={block} termId={run.termId} segments={run.segments} part={partOf(run.termId)} savedHintId={savedHintId} near={near} props={props} />
       ),
     )
     return chunk.glued ? (
@@ -154,7 +175,11 @@ function CommentButton({ blockId, props, part }: { blockId: string; props: Reade
   )
 }
 
-function Paragraph({ block, props, part, savedHintId }: { block: TextBlock; props: ReaderBlocksProps; part: string; savedHintId: string }) {
+function ControlSpace() {
+  return <span aria-hidden="true" className={buttonVariants({ variant: 'quiet', size: 'icon-sm', className: 'invisible' })} />
+}
+
+function Paragraph({ block, props, part, savedHintId, near }: ParagraphProps) {
   const t = useT()
   const fontStyle = useCardFontStyle(props.lang)
   const translated = block.translation !== undefined && block.translation !== ''
@@ -163,6 +188,7 @@ function Paragraph({ block, props, part, savedHintId }: { block: TextBlock; prop
   const showCommentButton = (props.showParagraphComments ?? true) && props.inlineComments !== false
   const showTranslationButton = translated && inlineTranslations && !props.translationsShown
   const hasActions = showTranslationButton || showCommentButton
+  const commented = (props.counts?.[block.id] ?? 0) > 0
   const lineClass = LINE_HEIGHT_CLASS[props.lineHeight ?? 'normal']
   const Text = block.kind === 'quote' ? 'blockquote' : 'p'
   return (
@@ -188,7 +214,7 @@ function Paragraph({ block, props, part, savedHintId }: { block: TextBlock; prop
             block.kind === 'quote' && 'rounded-2xl border border-border border-l-4 border-l-pillar-story-foreground/45 bg-surface-raised px-5 py-4 shadow-card-rest',
           )}
         >
-          <BlockText block={block} props={props} part={part} savedHintId={savedHintId} />
+          <BlockText block={block} props={props} part={part} savedHintId={savedHintId} near={near} />
         </Text>
         {shown ? (
           <p data-part={`${part}/tr`} lang={props.translationLang === '' ? undefined : props.translationLang} className="mt-1 text-muted-foreground type-body">
@@ -198,12 +224,13 @@ function Paragraph({ block, props, part, savedHintId }: { block: TextBlock; prop
       </div>
       {hasActions ? (
         <div className="flex shrink-0 flex-col items-end gap-1 xl:absolute xl:top-2 xl:right-full xl:mr-3 xl:w-16">
-          {showTranslationButton ? (
+          {showTranslationButton && !near ? <ControlSpace /> : null}
+          {showTranslationButton && near ? (
             <Button variant="quiet" size="icon-sm" aria-label={t('story.reader.paragraphTranslation')} aria-pressed={shown} onClick={() => props.onToggleParagraph(block.id)}>
               <LanguagesIcon aria-hidden="true" />
             </Button>
           ) : null}
-          {showCommentButton ? <CommentButton blockId={block.id} props={props} part={part} /> : null}
+          {showCommentButton ? near || commented ? <CommentButton blockId={block.id} props={props} part={part} /> : <ControlSpace /> : null}
         </div>
       ) : null}
     </div>
@@ -219,43 +246,24 @@ function StoryImage({ url, caption }: { url: string; caption: string | null }) {
   return <img src={url} alt={caption ?? ''} onError={() => setFailed(true)} className="w-full rounded-2xl object-cover" />
 }
 
-export function ReaderBlocks(props: ReaderBlocksProps) {
+export function ReaderBlock({ block, props, part, savedHintId, near }: { block: StoryBlock; props: ReaderBlocksProps; part: string; savedHintId: string; near: boolean }) {
   const t = useT()
-  const savedHintId = useId()
-  const textBlocks = props.blocks.filter((block) => block.kind === 'text' || block.kind === 'quote').map((block) => block.id)
-  const partOf = (blockId: string) => {
-    const index = textBlocks.indexOf(blockId)
-    return `rlay/reader/para${index === 0 ? '' : `-${index + 1}`}`
+  if (block.kind === 'divider') return <Separator id={props.anchorOf(block.id)} className="my-4" />
+  if (block.kind === 'image') {
+    const url = props.imageUrls[block.assetId]
+    return (
+      <figure id={props.anchorOf(block.id)} className="my-2 flex flex-col gap-2">
+        {url === undefined ? <div className={IMAGE_PLACEHOLDER}>{t('story.reader.imageNeedsNetwork')}</div> : <StoryImage key={url} url={url} caption={block.caption} />}
+        {block.caption === null ? null : <figcaption className="text-muted-foreground type-meta">{block.caption}</figcaption>}
+      </figure>
+    )
   }
-  return (
-    <div className="flex flex-col gap-2 md:gap-3">
-      <span id={savedHintId} hidden>
-        {t('story.term.savedHint')}
-      </span>
-      {props.blocks.map((block) => {
-        if (block.kind === 'divider') return <Separator key={block.id} id={props.anchorOf(block.id)} className="my-4" />
-        if (block.kind === 'image') {
-          const url = props.imageUrls[block.assetId]
-          return (
-            <figure key={block.id} id={props.anchorOf(block.id)} className="my-2 flex flex-col gap-2">
-              {url === undefined ? (
-                <div className={IMAGE_PLACEHOLDER}>{t('story.reader.imageNeedsNetwork')}</div>
-              ) : (
-                <StoryImage key={url} url={url} caption={block.caption} />
-              )}
-              {block.caption === null ? null : <figcaption className="text-muted-foreground type-meta">{block.caption}</figcaption>}
-            </figure>
-          )
-        }
-        if (block.kind === 'heading') {
-          return (
-            <h2 key={block.id} id={props.anchorOf(block.id)} lang={props.lang === '' ? undefined : props.lang} className="mt-4 break-keep type-heading text-foreground">
-              {block.text}
-            </h2>
-          )
-        }
-        return <Paragraph key={block.id} block={block} props={props} part={partOf(block.id)} savedHintId={savedHintId} />
-      })}
-    </div>
-  )
+  if (block.kind === 'heading') {
+    return (
+      <h2 id={props.anchorOf(block.id)} lang={props.lang === '' ? undefined : props.lang} className="mt-4 break-keep type-heading text-foreground">
+        {block.text}
+      </h2>
+    )
+  }
+  return <Paragraph block={block} props={props} part={part} savedHintId={savedHintId} near={near} />
 }

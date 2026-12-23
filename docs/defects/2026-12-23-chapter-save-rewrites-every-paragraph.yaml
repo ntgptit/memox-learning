@@ -1,0 +1,47 @@
+id: 2026-12-23-chapter-save-rewrites-every-paragraph
+analysis_version: 2
+title: Lưu chương truyện ghi lại mọi đoạn dù không đổi, máy người đọc tải lại cả chương
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area: [stories, database, powersync]
+class: performance
+pattern: partial-rollout
+symptom: |
+  Mỗi lần biên tập viên lưu chương, mọi đoạn và mọi từ đánh dấu tay đều bị ghi lại. PowerSync gửi lại cả chương xuống máy có truyện trong thư viện.
+detection: |
+  Đọc fc_stories_save_chapter_content khi điều tra truyện load chậm; test so ctid trước và sau khi lưu cùng nội dung cho thấy cả 5 dòng bị ghi.
+direct_cause: |
+  Ba câu upsert story_paragraphs và câu upsert story_glossary_terms dùng ON CONFLICT DO UPDATE không có WHERE, nên dòng giống hệt vẫn được ghi.
+why_chain:
+  - Vì sao máy tải lại cả chương? Mọi dòng của chương đều có bản ghi mới trong replication.
+  - Vì sao dòng không đổi cũng có bản ghi mới? Upsert không so giá trị cũ và mới trước khi ghi.
+  - Vì sao câu bản dịch có so mà câu đoạn thì không? Điều kiện so chỉ được thêm cho story_paragraph_translations, không rà các upsert còn lại của cùng hàm.
+  - Vì sao không ai thấy? Test chỉ kiểm nội dung sau khi lưu, không kiểm dòng nào bị ghi.
+root_cause: |
+  Luật "chỉ ghi dòng đổi trên bảng đồng bộ" được áp cho một bảng rồi dừng, và không có test nào đo số dòng bị ghi.
+fix: |
+  Thêm WHERE … IS DISTINCT FROM cho bốn câu upsert (migration 20261223090000). Chèn một đoạn vào giữa vẫn ghi các đoạn phía sau vì position của chúng đổi thật.
+regression:
+  risk: medium
+  affected: Lưu nội dung chương, đồng bộ đoạn và từ đánh dấu xuống máy người đọc.
+  verified: pnpm test:db qua hết; test mới kiểm đổi chữ, nghĩa, chú thích ảnh, loại đoạn, đổi chỗ, bỏ và khôi phục đoạn đều được ghi đúng dòng.
+  ref: supabase/tests/sql/story-content-unchanged-rows.test.sql
+similar:
+  query: "đọc mọi ON CONFLICT DO UPDATE và UPDATE của fc_stories_save_chapter_content và fc_stories_match_chapter_terms"
+  results:
+    - where: supabase/schemas/private/functions/stories/fc_stories_match_chapter_terms.sql
+      action: not_applicable
+      note: Câu cập nhật đã có điều kiện IS DISTINCT FROM.
+    - where: story_paragraph_translations trong fc_stories_save_chapter_content
+      action: not_applicable
+      note: Đã có điều kiện so body và deleted_at.
+prevention:
+  - type: test
+    what: Lưu lại cùng nội dung không ghi dòng nào; mỗi loại thay đổi chỉ ghi đúng dòng của nó.
+    ref: supabase/tests/sql/story-content-unchanged-rows.test.sql
+files:
+  - supabase/schemas/public/functions/stories/fc_stories_save_chapter_content.sql
+  - supabase/migrations/20261223090000_alter_fc_stories_save_chapter_content_changed_rows.sql
+tags: [upsert, powersync, sync, slow]

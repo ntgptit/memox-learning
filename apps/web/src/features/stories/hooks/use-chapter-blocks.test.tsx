@@ -42,4 +42,14 @@ describe('useChapterBlocks', () => {
     expect(String(liveRead.mock.calls.at(-1)?.[4])).toContain('900')
     await waitFor(() => expect(fetchChapterParagraphs).toHaveBeenCalledWith(client, 'c1', 900))
   })
+
+  it('returns the same chapter while the rows stay the same, so the reader is not drawn again on every scroll step', () => {
+    const data = [{ id: 'p1', chapter_id: 'c1', position: 1, kind: 'text', body: '{"text":"Hi"}', asset_id: null, caption: null, translation: null, terms: [] }]
+    liveRead.mockReturnValue({ status: 'ready', data })
+    const { result, rerender } = renderHook(() => useChapterBlocks('c1', { status: 'ready', id: 900 }))
+    const first = result.current
+    expect(first).toMatchObject({ status: 'ready', source: 'device' })
+    rerender()
+    expect(result.current).toBe(first)
+  })
 })

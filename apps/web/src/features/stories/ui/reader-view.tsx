@@ -19,7 +19,7 @@ import type { StoryBlock } from '../domain/story-blocks'
 import type { PanelAnchor, ReaderTab } from '../hooks/use-reader-panel'
 import { CommentSidePanel } from './comment-side-panel'
 import { PanelToggles, ReaderBar } from './reader-bar'
-import { ReaderBlocks } from './reader-blocks'
+import { ReaderBlocks } from './reader-chapter-blocks'
 import type { ReaderPanelProps, ReaderViewProps } from './reader-view-types'
 
 export type { ReaderChapterLink, ReaderPanelProps, ReaderViewProps } from './reader-view-types'

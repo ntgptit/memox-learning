@@ -81,10 +81,13 @@ begin
         end if;
       end loop;
       v_words := v_words + coalesce(array_length(regexp_split_to_array(btrim(v_text), '\s+'), 1), 0);
+      -- Only a changed row is written: every written row is downloaded again by the devices that have the story.
       insert into public.story_paragraphs (id, chapter_id, "position", kind, body, asset_id, caption, deleted_at)
       values (v_id, p_chapter_id, v_position, v_kind, jsonb_build_object('text', v_text, 'marks', v_marks), null, null, null)
       on conflict (id) do update set "position" = excluded."position", kind = excluded.kind, body = excluded.body,
-        asset_id = null, caption = null, deleted_at = null;
+        asset_id = null, caption = null, deleted_at = null
+      where (story_paragraphs."position", story_paragraphs.kind, story_paragraphs.body, story_paragraphs.asset_id, story_paragraphs.caption, story_paragraphs.deleted_at)
+        is distinct from (excluded."position", excluded.kind, excluded.body, excluded.asset_id, excluded.caption, null::timestamptz);
       -- STY-50, STY-73: optional plain-text translations keyed by the story's language ids; an empty or missing one clears it.
       -- The old single "translation" key is refused, so an editor tab from before the change cannot clear translations by mistake.
       if v_block ? 'translation' then
@@ -162,7 +165,11 @@ begin
           nullif(btrim(coalesce(v_term ->> 'note', '')), ''), coalesce((v_term ->> 'needs_review')::boolean, false), null)
         on conflict (id) do update set start_offset = excluded.start_offset, char_count = excluded.char_count, meanings = excluded.meanings,
           transcription = excluded.transcription, part_of_speech_id = excluded.part_of_speech_id, lemma = excluded.lemma, note = excluded.note,
-          needs_review = excluded.needs_review, deleted_at = null;
+          needs_review = excluded.needs_review, deleted_at = null
+        where (story_glossary_terms.start_offset, story_glossary_terms.char_count, story_glossary_terms.meanings, story_glossary_terms.transcription,
+          story_glossary_terms.part_of_speech_id, story_glossary_terms.lemma, story_glossary_terms.note, story_glossary_terms.needs_review, story_glossary_terms.deleted_at)
+          is distinct from (excluded.start_offset, excluded.char_count, excluded.meanings, excluded.transcription,
+          excluded.part_of_speech_id, excluded.lemma, excluded.note, excluded.needs_review, null::timestamptz);
       end loop;
       continue;
     end if;
@@ -184,14 +191,18 @@ begin
       insert into public.story_paragraphs (id, chapter_id, "position", kind, body, asset_id, caption, deleted_at)
       values (v_id, p_chapter_id, v_position, 'image', null, v_asset, v_caption, null)
       on conflict (id) do update set "position" = excluded."position", kind = excluded.kind, body = null,
-        asset_id = excluded.asset_id, caption = excluded.caption, deleted_at = null;
+        asset_id = excluded.asset_id, caption = excluded.caption, deleted_at = null
+      where (story_paragraphs."position", story_paragraphs.kind, story_paragraphs.body, story_paragraphs.asset_id, story_paragraphs.caption, story_paragraphs.deleted_at)
+        is distinct from (excluded."position", excluded.kind, excluded.body, excluded.asset_id, excluded.caption, null::timestamptz);
       continue;
     end if;
 
     insert into public.story_paragraphs (id, chapter_id, "position", kind, body, asset_id, caption, deleted_at)
     values (v_id, p_chapter_id, v_position, 'divider', null, null, null, null)
     on conflict (id) do update set "position" = excluded."position", kind = excluded.kind, body = null,
-      asset_id = null, caption = null, deleted_at = null;
+      asset_id = null, caption = null, deleted_at = null
+    where (story_paragraphs."position", story_paragraphs.kind, story_paragraphs.body, story_paragraphs.asset_id, story_paragraphs.caption, story_paragraphs.deleted_at)
+      is distinct from (excluded."position", excluded.kind, excluded.body, excluded.asset_id, excluded.caption, null::timestamptz);
   end loop;
 
   -- ST10: blocks left out are soft-deleted, so the comments and reading positions anchored to them survive.
@@ -218,7 +229,7 @@ GRANT ALL ON FUNCTION public.fc_stories_save_chapter_content(p_chapter_id uuid, 
 comment on function public.fc_stories_save_chapter_content(p_chapter_id uuid, p_blocks jsonb) is '
 domain: stories
 primary_entity: story_paragraph
-purpose: Replace the blocks of a chapter with their translations and manual marked words, keeping ids stable and soft-deleting the blocks left out, then match the linked decks again (ST9, ST10, STY-06, STY-50, STY-56, STY-60, STY-61, STY-73, STY-76)
+purpose: Replace the blocks of a chapter with their translations and manual marked words, keeping ids stable, writing only the rows that changed and soft-deleting the blocks left out, then match the linked decks again (ST9, ST10, STY-06, STY-50, STY-56, STY-60, STY-61, STY-73, STY-76)
 reads: story_translation_languages, stories, story_chapters, story_paragraphs, story_paragraph_translations, story_glossary_terms, story_decks, curated_decks, curated_cards, languages, media_assets, app_settings
 writes: story_paragraphs, story_paragraph_translations, story_glossary_terms, story_chapters, admin_audit_logs
 access: authenticated (content editor)

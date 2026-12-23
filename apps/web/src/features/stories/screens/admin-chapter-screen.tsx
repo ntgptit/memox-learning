@@ -28,7 +28,7 @@ import { ChapterBlockEditor } from '../ui/chapter-block-editor'
 import { ChapterSheetDialog } from '../ui/chapter-sheet-dialog'
 import { ChapterWholeTextEditor } from '../ui/chapter-whole-text-editor'
 import { GlossaryTermDialog } from '../ui/glossary-term-dialog'
-import { ReaderBlocks } from '../ui/reader-blocks'
+import { ReaderBlocks } from '../ui/reader-chapter-blocks'
 
 export function AdminChapterScreen({ storyId, chapterId }: { storyId: string; chapterId: string }) {
   const online = useOnlineStatus()
