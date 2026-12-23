@@ -18,14 +18,16 @@ Không làm trong đợt này: không đổi dữ liệu, luật chọn bước 
 
 Nền trang `bg-background`. Từ trên xuống:
 
-1. **Đầu trang:** tên màn (chỉ máy tính, điện thoại đã có ở thanh trên), tab "Của tôi / Bộ thẻ mẫu", hai nút Nhập thẻ và Tạo bộ (nút viền trên máy tính, nút biểu tượng trên điện thoại).
+1. **Đầu trang, chỉ từ 768 px:** tên màn, tab "Của tôi / Bộ thẻ mẫu", hai nút viền Nhập thẻ và Tạo bộ. Điện thoại không có hàng này: tên màn đã ở thanh trên, và khối tối đứng ngay dưới thanh trên như ở màn Luyện thi (chủ dự án 2026-12-23: hàng công cụ làm mất một dòng và đẩy khối tối xuống thấp hơn các màn khác).
 2. **Khối tối** (`bg-stage`, bo 24 px, bóng `shadow-paper-lift`), giống khối của màn Luyện thi:
    - Nhãn: "Cả thư viện", hoặc tên cặp ngôn ngữ đang lọc.
    - Tiêu đề là con số và đơn vị: "15 thẻ đến hạn". Số dùng `type-score`.
    - Một dòng phụ: gợi ý của bước học; khi đang ôn mà còn thẻ mới thì thêm "Còn N thẻ mới chưa học". Điện thoại chỉ giữ câu sau cho gọn.
    - Nút đặc màu duy nhất của màn. Nhiều cặp ngôn ngữ cùng chờ thì nút mở menu chọn cặp như hiện nay.
    - Bên phải là một thẻ học (`StudyCard`) chỉ để trang trí (`aria-hidden`): từ đầu tiên của bộ có nhiều thẻ đến hạn nhất trong phạm vi đang xem. Ẩn ở cỡ chữ Rất lớn, và ẩn khi bộ đó chưa có thẻ nào.
-3. **Thanh lọc** phẳng, không khung: điện thoại là nút "Lọc bộ thẻ" và "Chọn bộ thẻ"; máy tính là chip trạng thái, chip cặp ngôn ngữ, sắp xếp, chọn.
+3. **Hàng công cụ của danh sách**, phẳng, không khung:
+   - Điện thoại, một hàng ngay dưới khối tối: tab "Của tôi / Bộ thẻ mẫu" bên trái; bên phải là nút lọc (biểu tượng; số bộ lọc đang bật nằm ở góc nút để hàng không xuống dòng) và nút "+" mở menu Tạo bộ thẻ, Nhập thẻ. "Chọn bộ thẻ" nằm cuối tờ lọc; giữ lâu một hàng vẫn vào chế độ chọn như trước.
+   - Máy tính: chip trạng thái, chip cặp ngôn ngữ, sắp xếp, chọn.
 4. **Danh sách bộ thẻ:**
    - Dưới 768 px: mỗi bộ một hàng (hình nhỏ, tên, số cần ôn, số thẻ và phần trăm đã thuộc, thanh tiến độ, "⋯"), cách nhau bằng đường kẻ.
    - Từ 768 px: mỗi bộ một bìa `DeckCover` cỡ `tile` với chú thích (tên, số thẻ, "Đã thuộc N%" và thanh tiến độ); 3 cột, từ 1024 px 4 cột. Số cần ôn là nhãn trên bìa.
@@ -44,7 +46,7 @@ Các trạng thái khác của màn:
 
 - **Đang tải:** khung chờ của khối tối cùng chiều cao, rồi khung chờ của danh sách (hàng hoặc bìa theo bề rộng).
 - **Lỗi:** thông báo lỗi như hiện nay, không có khối tối.
-- **Thư viện trống:** không có khối tối và thanh lọc; phần mời tạo, nhập, xem bộ mẫu nằm phẳng trên nền.
+- **Thư viện trống:** không có khối tối và nút lọc; điện thoại vẫn có hàng tab và nút "+"; phần mời tạo, nhập, xem bộ mẫu nằm phẳng trên nền.
 - **Lọc không ra bộ nào:** khối tối vẫn hiện (nó tính trên cả thư viện hoặc cặp đang chọn, không theo chip trạng thái); bên dưới là lời báo và nút bỏ lọc, không khung.
 - **Đang chọn nhiều:** hàng và bìa đều thành ô chọn, có vòng viền khi được chọn; thanh chọn ở đáy như hiện nay.
 

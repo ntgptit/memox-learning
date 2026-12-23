@@ -16,7 +16,8 @@ import type { DeckFilter } from '../domain/deck-study-group'
 import type { LibraryPlan } from '../screens/library-plan'
 
 import { DeckCoverTile } from './deck-cover-tile'
-import { DeckHubHead } from './deck-hub-head'
+import { DeckFilterSheet } from './deck-filter-sheet'
+import { DeckHubBar, DeckHubHead } from './deck-hub-head'
 import { DeckHubStage, DeckHubStageSkeleton, type DeckHubStageCard } from './deck-hub-stage'
 import { DeckListControls } from './deck-list-controls'
 import { DeckTile } from './deck-tile'
@@ -205,11 +206,34 @@ function DeckLibrary(props: DeckListViewProps & { covers: boolean }) {
   const visibleDecks = decks.slice(0, shownCount)
   const remaining = decks.length - visibleDecks.length
   const pairLabel = pairChoices.find((choice) => choice.key === pair)?.label ?? t('deck.home.library.all')
+  const startSelect = selection === undefined || selection.active ? undefined : () => selection.onStart()
   return (
     <>
       <DeckHubStage plan={plan} label={pairLabel} card={props.stageCard} />
       <section aria-label={t('deck.home.all')} className="flex min-w-0 flex-col gap-4 md:gap-6">
-        <DeckListControls flat {...props} onStartSelect={selection === undefined || selection.active ? undefined : () => selection.onStart()} />
+        {covers ? (
+          <DeckListControls flat {...props} onStartSelect={startSelect} />
+        ) : (
+          <DeckHubBar
+            filters={
+              <DeckFilterSheet
+                compact
+                pairChoices={pairChoices}
+                pair={pair}
+                onPairChange={props.onPairChange}
+                sort={props.sort}
+                onSortChange={props.onSortChange}
+                hiddenCount={props.hiddenCount}
+                showHidden={props.showHidden}
+                onShowHiddenChange={props.onShowHiddenChange}
+                stateFilter={props.stateFilter}
+                onStateFilterChange={props.onStateFilterChange}
+                filterCounts={props.filterCounts}
+                onSelectDecks={startSelect}
+              />
+            }
+          />
+        )}
         {decks.length === 0 ? (
           <FilteredEmpty {...props} />
         ) : (
@@ -253,15 +277,19 @@ function hubContent(props: DeckListViewProps, covers: boolean, errorTitle: strin
     return (
       <>
         <DeckHubStageSkeleton />
+        {covers ? null : <DeckHubBar />}
         <DeckListSkeleton covers={covers} />
       </>
     )
   }
   if (props.rootCount === 0 && props.hiddenCount === 0) {
     return (
-      <div className="py-6 md:py-10">
-        <DeckListEmpty />
-      </div>
+      <>
+        {covers ? null : <DeckHubBar />}
+        <div className="py-6 md:py-10">
+          <DeckListEmpty />
+        </div>
+      </>
     )
   }
   return <DeckLibrary {...props} covers={covers} />
@@ -273,7 +301,8 @@ export function DeckListView(props: DeckListViewProps) {
   return (
     <div data-launch-state={props.status} className="flex flex-1 flex-col bg-background">
       <div className="mx-auto flex w-full max-w-312 min-w-0 flex-col gap-6 px-4 pt-4 pb-14 md:gap-10 md:px-6 md:pt-7 md:pb-16">
-        <DeckHubHead />
+        {covers ? <DeckHubHead /> : <h1 data-part="ph/h1" className="type-display sr-only">{t('deck.home.title')}</h1>}
+        {props.status === 'error' && !covers ? <DeckHubBar /> : null}
         {hubContent(props, covers, t('deck.list.errorTitle'), t('deck.list.errorBody'))}
       </div>
     </div>

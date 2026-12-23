@@ -51,13 +51,13 @@ def deck_tabs(active):
 # Trang Bộ thẻ: chủ dự án chọn hướng C ngày 2026-12-23 (docs/plans/2026-12-23-decks-hub-stage-design.md). Cùng công thức với S23: một khối tối giữ bước học,
 # phần còn lại phẳng; điện thoại xếp hàng, từ 768 px xếp bìa. Khối tối dùng lại CSS `.xst` của s_exams.HUB_CSS.
 DKH_CSS = """<style>
-.dkh .ph{padding-top:8px}.dkh .ph .h1{margin-right:8px}.dkic{display:none;gap:4px}
+.dkh .ph{padding-top:8px}.dkh .ph .h1{margin-right:8px}.dkbar{align-items:center;gap:8px;margin-top:20px}.dkic{display:flex;gap:4px;margin-left:auto}
 .dkst{height:312px;margin-top:28px}.dkst .xw{width:560px}.dkst .xsc{margin-top:22px}.dkst .xmeta{margin-top:10px}.dkst .xgo{margin-top:auto}
 .dkfc .fc .spk,.dkfc .fc .ro,.dkfc .fc .ft{display:none}.dkfc .fc.sm{--w:320px;--h:224px;--wpx:56px}.dkfc{padding:8px 16px 24px 0}
 .dkc{position:relative;width:112px;height:80px;display:none}.dkc i{position:absolute;inset:0;border-radius:16px}
 .dkc i:nth-child(1){background:var(--fcb2);transform:translate(-6px,8px) rotate(-5deg)}.dkc i:nth-child(2){background:var(--fcb1);transform:translate(6px,4px) rotate(3deg)}
 .dkc b{position:absolute;inset:0;border-radius:16px;background:var(--obj);border:1px solid #ECE8F7;display:grid;place-items:center;font-size:21px;font-weight:700;color:var(--oink);box-shadow:inset 0 2px 0 rgba(91,63,228,.55)}
-.dkfl{display:flex;align-items:center;gap:8px;margin-top:40px;flex-wrap:wrap}.dkfl.hide-d{display:none}.dkfl .q{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;font-size:14px;font-weight:500;color:var(--ink2)}
+.dkfl{display:flex;align-items:center;gap:8px;margin-top:40px;flex-wrap:wrap}.dkfl .q{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;font-size:14px;font-weight:500;color:var(--ink2)}
 .dkh .g4{margin-top:24px;row-gap:40px}.dkrows{display:none}
 .dkth{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;flex:none;overflow:hidden;box-shadow:0 5px 0 -3px rgba(25,21,54,.12)}.dkth img{width:52px;height:52px;object-fit:contain}
 .dkth em{font-style:normal;font-size:20px;font-weight:700;color:#191536}
@@ -65,10 +65,10 @@ DKH_CSS = """<style>
 .dkrows .due{height:24px;padding:0 10px;border-radius:999px;background:var(--ac);color:var(--acf);font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:6px;flex:none}
 .dkrows .due::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}.dkrows .bar{height:6px;margin-top:8px}.dkrows .go{color:var(--ink2)}
 @media (max-width:719px){
- .dkh .ph{padding-top:0}.dkic{display:flex;margin-left:auto}
- .dkst{height:auto;margin-top:20px}.dkst .xw{width:auto}.dkst .xsc,.dkst .xmeta{max-width:150px}.dkst .xsc span{margin-top:6px}.dkst .xsc{margin-top:14px}.dkst .xmeta{margin-top:8px;width:auto}.dkst .xgo{margin-top:16px}
+ .dkbar{display:flex}
+ .dkst{height:auto;margin-top:0}.dkst .xw{width:auto}.dkst .xsc,.dkst .xmeta{max-width:150px}.dkst .xsc span{margin-top:6px}.dkst .xsc{margin-top:14px}.dkst .xmeta{margin-top:8px;width:auto}.dkst .xgo{margin-top:16px}
  .dkfc{display:none}.dkc{display:block;position:absolute;right:28px;top:64px}
- .dkfl.hide-m{display:none}.dkfl.hide-d{display:flex}.dkfl{margin-top:20px;justify-content:space-between}.dkh .g4{display:none}.dkrows{display:block;margin-top:16px}
+ .dkh .g4{display:none}.dkrows{display:block;margin-top:16px}
 }
 </style>"""
 
@@ -85,7 +85,7 @@ def deck_row(part, d):
 
 
 @screen('S15', 'Bộ thẻ của tôi', '/decks', 'Bộ thẻ', 'SCR-C-DECK-LIST', 'Khu: trang gốc',
-        'Khối tối giữ bước học của cả thư viện (ôn, học tiếp, học mới) với nút đặc màu duy nhất. Điện thoại xếp hàng, từ 768 px xếp bìa. Chủ dự án chọn 2026-12-23.')
+        'Khối tối giữ bước học của cả thư viện (ôn, học tiếp, học mới) với nút đặc màu duy nhất. Điện thoại: khối tối ngay dưới thanh trên, một hàng tab, lọc và "+" dưới nó, rồi xếp hàng; từ 768 px có đầu trang và xếp bìa. Chủ dự án chọn 2026-12-23.')
 def s15():
     from s_exams import HUB_CSS
     topik = dict(name='TOPIK II, 2000 từ', pair='KO → VI', word='토픽', kr=True, img='pencil', total=240, due=0, new=60, learned=24, tint='#EFEBFF', e1='#E0DAFA', e2='#D0C8F2')
@@ -99,12 +99,11 @@ def s15():
   <p class="xmeta" data-part="band/meta"><span class="hide-m">Ôn từ mọi bộ gốc theo thứ tự đến hạn. </span>Còn 75 thẻ mới chưa học</p>
   <div class="xgo"><a class="btn p" data-part="band/btn">Ôn tập 14 thẻ {ic("cr", 18, 2.2)}</a></div></div>
   <div class="dkfc" data-part="band/scl">{flashcard("김치찌개", "", size="sm", foot=("", ""))}</div><div class="dkc"><i></i><i></i><b class="kr">김치찌개</b></div></section></div>"""
-    body = f"""<div class="wrap xh dkh"><div class="ph" data-part="ph"><h1 class="h1 hide-m" data-part="ph/h1">Bộ thẻ</h1>{deck_tabs(0)}<span class="sp hide-m"></span>
-  <span class="cl gap8 hide-m" data-part="ph/cl">{btn("Nhập thẻ", "s", "m", "down")}{btn("Tạo bộ", "s", "m", "newcard")}</span>
-  <span class="dkic"><a class="icb">{ic("down", 21)}</a><a class="icb">{ic("newcard", 22)}</a></span></div>
+    body = f"""<div class="wrap xh dkh"><div class="ph hide-m" data-part="ph"><h1 class="h1" data-part="ph/h1">Bộ thẻ</h1>{deck_tabs(0)}<span class="sp"></span>
+  <span class="cl gap8" data-part="ph/cl">{btn("Nhập thẻ", "s", "m", "down")}{btn("Tạo bộ", "s", "m", "newcard")}</span></div>
   {stage}
+  <div class="dkbar hide-d" data-part="ph">{deck_tabs(0)}<span class="dkic"><a class="icb" title="Lọc bộ thẻ">{ic("filter", 21)}</a><a class="icb" title="Thêm bộ thẻ: Tạo bộ thẻ, Nhập thẻ">{ic("plus", 22)}</a></span></div>
   <div class="dkfl hide-m" data-part="cl"><div class="xtg">{states}</div><div class="xtg">{pairs}</div><span class="sp"></span><a class="q">{ic("swap", 16)}Tên A → Z</a><a class="q">{ic("filter", 16)}Chọn bộ thẻ</a></div>
-  <div class="dkfl hide-d"><a class="btn s sm">{ic("filter", 16)}Lọc bộ thẻ</a><a class="q">{ic("filter", 16)}Chọn bộ thẻ</a></div>
   <div class="g4" data-part="g4">{tiles}</div><div class="rows dkrows">{rows}</div></div>"""
     return DK_CSS + HUB_CSS + DKH_CSS + page(body, active='the', mtitle='Bộ thẻ')
 

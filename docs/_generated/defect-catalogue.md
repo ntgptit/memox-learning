@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 27 | 2 | 5 | 0 | 9 | 43 |
+| Lỗi kỹ thuật | 27 | 2 | 5 | 0 | 10 | 44 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 2 | 4 |
-| **Tổng** | **29** | **2** | **5** | **0** | **11** | **47** |
+| **Tổng** | **29** | **2** | **5** | **0** | **12** | **48** |
 
 Chưa sửa (`OPEN`): **6**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **47/47** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **48/48** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -70,6 +70,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph) | Lưu chương truyện ghi lại mọi đoạn dù không đổi, máy người đọc tải lại cả chương | performance | minor | FIXED | agent |
 | [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges) | Trang một bộ thẻ có 24 mép lệch 1,5–8 px và một chữ điều khiển xuống dòng ở hàng thẻ | other | minor | OPEN | agent |
 | [2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name) | Nút "⋯" của bộ thẻ đè lên tên bộ và lấn vùng chạm của hàng ở màn Bộ thẻ mới | ui-regression | minor | FIXED | agent |
+| [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down) | Màn Bộ thẻ mới trên điện thoại có một hàng công cụ đẩy khối tối xuống thấp hơn các màn khác | ui-regression | minor | FIXED | user |
 | [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish) | Minh hoạ mặc định của bộ thẻ trông trẻ con, như đồ chơi | other | minor | FIXED | user |
 | [2026-12-23-ebook-answers-say-missing-media-while-loading](#2026-12-23-ebook-answers-say-missing-media-while-loading) | Câu đã chấm hiện "Thiếu media ngoại tuyến" trong lúc ảnh và âm thanh còn đang tải | async-state | minor | FIXED | agent |
 | [2026-12-23-ebook-long-title-in-pill-wraps](#2026-12-23-ebook-long-title-in-pill-wraps) | Tiêu đề dài trong nhãn viên thuốc của hộp tip xuống hai dòng thành cục méo, đuôi ngữ pháp bị ngắt sau dấu gạch | ui-regression | minor | FIXED | user |
@@ -101,6 +102,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) | Icon buttons and mastery indicator in deck card list had no visible tooltips on hover | a11y | minor | FIXED | user | item icon trong màn hình chả có tooltip gì? đọc người dùng cả hiểu gì | Unit tests and axe checks only verified `aria-label` (for screen readers) and click handlers, never checking whether sighted users get visible tooltips on hove… |
 | [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales) | Thẻ hiện mức thuộc 5 nấc cạnh hộp ôn 1..7, và số nấc khác nhau giữa danh sách thẻ và Tiến độ | rule-ambiguity | minor | FIXED | user | Dự án có vẻ đang có lẫn lộn giữa 2 khái niệm 5 nấc và 7 box trong app. Thiết kế ban đầu là 7box | Test của từng công thức chỉ kiểm công thức đó, không test nào so cùng một thẻ giữa hai màn; test của danh sách thẻ khẳng định "Hộp 1" và "0 nấc" cùng lúc mà co… |
 | [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced) | Nút đặt lại tiến độ chương nằm xấu ở cuối hàng, ngang hàng với mũi tên và lặp ở mọi dòng | ui-regression | minor | FIXED | user | Cái vị trí nút reset đặt xấu thế? | Agent có xem ảnh 360 px nhưng dữ liệu mẫu chỉ có vài chương đã đọc và tên ngắn, và chỉ soát thẳng hàng, vùng chạm, tràn; không soát việc phụ có nổi bằng việc c… |
+| [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down) | Màn Bộ thẻ mới trên điện thoại có một hàng công cụ đẩy khối tối xuống thấp hơn các màn khác | ui-regression | minor | FIXED | user | Cái toolbar gồm của tôi/bộ thẻ mẫu, export,.... đang làm giao diện mất đi 1 dòng, here panel đang bị tụt 1 phần so với… | Thiết kế chỉ so màn này với chính nó trước và sau. Không có phép đo hay bước xem nào đặt hai hub cạnh nhau để so vị trí khối tối. verify:site không có luật "kh… |
 | [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish) | Minh hoạ mặc định của bộ thẻ trông trẻ con, như đồ chơi | other | minor | FIXED | user | Vẽ lại svg cho toàn bộ svg sử dụng cho bộ thẻ. Nhìn đang rất trẻ con, không chuyên nghiệp lắm | Test chỉ kiểm khung, token và số phần tử; không có phép đo nào cho vẻ trẻ con, và lần duyệt trước chỉ có một phong cách nên không có gì để so. |
 | [2026-12-23-ebook-long-title-in-pill-wraps](#2026-12-23-ebook-long-title-in-pill-wraps) | Tiêu đề dài trong nhãn viên thuốc của hộp tip xuống hai dòng thành cục méo, đuôi ngữ pháp bị ngắt sau dấu gạch | ui-regression | minor | FIXED | user | Đoạn title này mày làm cái gì mà nhìn tởm thế? | Agent đã gửi chính ảnh có lỗi này mà chỉ soát phần bảng đang sửa, và chỉ nêu chỗ ngắt dòng như việc còn lại. Bộ luật đo không có luật về nhãn bo tròn hay chỗ n… |
 
@@ -123,7 +125,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `evidence-misleading` | 0 | — |
 | `unmeasured-assumption` | 3 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced), [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds) |
 | `requirement-misread` | 0 | — |
-| `visual-hierarchy-gap` | 4 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips), [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges), [2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name) |
+| `visual-hierarchy-gap` | 5 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips), [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges), [2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name), [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down) |
 | `implicit-state-clobbered` | 1 | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) |
 | `verification-scope-gap` | 7 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list), [2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut), [2026-12-23-answer-sheet-numbers-fail-choice-list-guard](#2026-12-23-answer-sheet-numbers-fail-choice-list-guard), [2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout), [2026-12-23-ebook-long-title-in-pill-wraps](#2026-12-23-ebook-long-title-in-pill-wraps), [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon) |
 | `spec-rule-gap` | 8 · **lặp lại** | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave), [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales), [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish), [2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position) |
@@ -195,6 +197,8 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 ### Chỗ tương tự còn mở (`follow_up`)
 
 - [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain): `CORS của bucket R2 nháp và secret INVITE_REDIRECT_URL` — Agent không đọc được hai cấu hình này; cần thử tải tệp lên và gửi một thư mời ở domain mới. (theo dõi: docs/runbooks/vercel-setup.md)
+- [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down): `apps/web/src/features/stories/ui/stories-view.tsx` — Còn dùng dải tối M31; áp cùng điều kiện khi tới lượt của màn này. (theo dõi: DESIGN.md)
+- [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down): `apps/web/src/features/classes/ui/my-classes-view.tsx` — Như trên. (theo dõi: DESIGN.md)
 
 ## Checklist phòng ngừa
 
@@ -222,6 +226,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `guard`: verify:screen hiểu link rỗng phủ cả hàng không che chữ, và vẫn bắt link có nền hay có chữ riêng. ([2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced))
 - [ ] `test`: Tên và số thẻ của bìa dừng trước nút "⋯"; hàng chừa chỗ cho vùng chạm của nút; nút nằm trong ô. ([2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name))
 - [ ] `process`: Dựng xong một màn thì chạy verify:site của route ngay, trước khi xem ảnh với dữ liệu mẫu đẹp. ([2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name))
+- [ ] `test`: Dưới 768 px khối tối đứng trước tab; tab, lọc và thêm nằm trong một hàng. ([2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down))
+- [ ] `convention`: Ở hub theo công thức khối tối, trên điện thoại khối tối là phần tử đầu tiên dưới thanh trên; điều hướng phụ và công cụ của danh sách đứng sau nó. Khi xem một hub mới, đặt ảnh cạnh hub đã xong. ([2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down))
 - [ ] `guard`: Luật `table-scroll` coi mọi bảng phải vuốt ngang là lỗi, ở trang mẫu trong gate và ở chương thật. ([2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout))
 - [ ] `guard`: Bước `ebook-layout` của `pnpm gate` dựng trang mẫu có đủ các tổ hợp trên, cho mọi volume, bằng Chromium thật ở 360 và 1440 px; mỗi luật tự kiểm trên một ví dụ hỏng. ([2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout))
 - [ ] `tooling`: Cùng bộ luật chạy trên chương thật trong `grid-ebook.mjs`, nên tổ hợp mới lộ ra ở sách thật được thêm vào trang mẫu bằng đúng luật đã bắt nó. ([2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout))
@@ -1447,6 +1453,49 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `process`: Dựng xong một màn thì chạy verify:site của route ngay, trước khi xem ảnh với dữ liệu mẫu đẹp.
 - **File liên quan:** `apps/web/src/features/decks/ui/deck-tile.tsx`, `apps/web/src/features/decks/ui/deck-cover-tile.tsx`
 - **Thẻ:** `decks`, `menu`, `hit-area`, `covered-text`
+
+<a id="2026-12-23-deck-hub-toolbar-pushes-stage-down"></a>
+### 2026-12-23-deck-hub-toolbar-pushes-stage-down — Màn Bộ thẻ mới trên điện thoại có một hàng công cụ đẩy khối tối xuống thấp hơn các màn khác
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `visual-hierarchy-gap`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** decks
+- **Người dùng nói:**
+  > Cái toolbar gồm của tôi/bộ thẻ mẫu, export,.... đang làm giao diện mất đi 1 dòng, here panel đang bị tụt 1 phần so với các màn khác, nên di chuyển các chức năng này vào đâu đó để gọn gàng hơn nhưng vẫn phải tiện để sử dụng
+- **Triệu chứng:**
+  Chủ dự án, xem ảnh bản build của PR #28: "Cái toolbar gồm của tôi/bộ thẻ mẫu, export,.... đang làm giao diện mất đi 1 dòng, here panel đang bị tụt 1 phần so với
+  các màn khác, nên di chuyển các chức năng này vào đâu đó để gọn gàng hơn nhưng vẫn phải tiện để sử dụng".
+  Ở 360 px khối tối bắt đầu ở 208 px, màn Luyện thi ở 92 px; hàng tab và hai nút biểu tượng cao 80 px, bên dưới còn một hàng lọc 60 px nữa.
+- **Nguyên nhân trực tiếp:**
+  Khi bỏ dải tối, hàng tab và nút Nhập, Tạo được giữ nguyên vị trí cũ (trên cùng) thay vì xếp lại theo thứ tự ưu tiên của màn mới.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao khối tối bị đẩy xuống? Hàng tab và nút đứng trước nó.
+  2. Vì sao hàng đó đứng trước? Ở bản cũ nó nằm trong dải tối đầu trang; lúc dựng lại nó được dời ra ngoài nhưng giữ chỗ.
+  3. Vì sao không ai thấy lệch với màn Luyện thi? Bản nháp và ảnh kiểm chứng chỉ có màn Bộ thẻ, không đặt cạnh màn đã làm xong.
+- **Nguyên nhân gốc:**
+  Công thức "một khối tối chứa việc chính" chưa ghi vị trí của khối tối là điều kiện chung của mọi hub, nên mỗi màn tự xếp phần đầu trang.
+- **Cách sửa:**
+  Dưới 768 px không còn hàng đầu trang: khối tối đứng ngay dưới thanh trên. Tab, nút lọc (biểu tượng) và nút "+" (menu Tạo bộ thẻ, Nhập thẻ) gom vào một hàng dưới khối tối;
+  "Chọn bộ thẻ" nằm cuối tờ lọc. Từ 768 px giữ đầu trang vì tên màn đã chiếm hàng đó.
+- **Phát hiện thế nào:**
+  Chủ dự án nhìn ảnh trước khi merge.
+- **Vì sao lọt qua các kiểm tra:**
+  Thiết kế chỉ so màn này với chính nó trước và sau. Không có phép đo hay bước xem nào đặt hai hub cạnh nhau để so vị trí khối tối.
+  verify:site không có luật "khối tối của các hub bắt đầu cùng một chỗ".
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Màn /decks dưới 768 px; trang một bộ thẻ vẫn dùng thanh lọc có khung
+  - Đã kiểm: Test của deck-list-view (thứ tự khối tối và hàng công cụ, menu thêm, chọn từ tờ lọc); verify:site --route /decks ở cỡ chữ thường, Rất lớn, 768 và 1024 px; ảnh 360 px sáng, tối, tiếng Anh, Rất lớn.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'bg-stage' apps/web/src/features --glob '*-view.tsx' --glob '*-stage.tsx' -l`
+  - `not_applicable` apps/web/src/features/exams/ui/exam-hub-view.tsx: Khối tối là phần tử đầu tiên dưới thanh trên trên điện thoại.
+  - `follow_up` apps/web/src/features/stories/ui/stories-view.tsx: Còn dùng dải tối M31; áp cùng điều kiện khi tới lượt của màn này. → DESIGN.md
+  - `follow_up` apps/web/src/features/classes/ui/my-classes-view.tsx: Như trên. → DESIGN.md
+- **Phòng ngừa:**
+  - `test`: Dưới 768 px khối tối đứng trước tab; tab, lọc và thêm nằm trong một hàng. (`apps/web/src/features/decks/ui/deck-list-view.test.tsx`)
+  - `convention`: Ở hub theo công thức khối tối, trên điện thoại khối tối là phần tử đầu tiên dưới thanh trên; điều hướng phụ và công cụ của danh sách đứng sau nó. Khi xem một hub mới, đặt ảnh cạnh hub đã xong. (`DESIGN.md`)
+- **File liên quan:** `apps/web/src/features/decks/ui/deck-list-view.tsx`, `apps/web/src/features/decks/ui/deck-hub-head.tsx`, `apps/web/src/features/decks/ui/deck-filter-sheet.tsx`
+- **Thẻ:** `decks`, `hub`, `stage`, `toolbar`, `phone`
 
 <a id="2026-12-23-deck-illustrations-look-childish"></a>
 ### 2026-12-23-deck-illustrations-look-childish — Minh hoạ mặc định của bộ thẻ trông trẻ con, như đồ chơi

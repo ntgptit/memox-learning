@@ -1,28 +1,58 @@
 import { DownloadIcon, PlusIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
 
-import { buttonVariants } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { useT } from '@/shared/hooks/use-t'
 import { AppLink } from '@/shared/ui'
 
 import { DeckAreaTabs } from './deck-area-tabs'
 
+function AddMenu() {
+  const t = useT()
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<Button variant="quiet" size="icon" aria-label={t('deck.home.addMenu')} />}>
+        <PlusIcon aria-hidden="true" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuGroup>
+          <DropdownMenuItem render={<AppLink to="/decks/new" />}>
+            <PlusIcon aria-hidden="true" />
+            {t('deck.list.create')}
+          </DropdownMenuItem>
+          <DropdownMenuItem render={<AppLink to="/decks/import" />}>
+            <DownloadIcon aria-hidden="true" />
+            {t('deck.home.importShort')}
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+export function DeckHubBar({ filters }: { filters?: ReactNode }) {
+  return (
+    <div data-part="ph" className="flex flex-wrap items-center gap-x-2 gap-y-3">
+      <DeckAreaTabs current="mine" />
+      <div className="ml-auto flex items-center gap-1">
+        {filters}
+        <AddMenu />
+      </div>
+    </div>
+  )
+}
+
 export function DeckHubHead() {
   const t = useT()
-  const icon = buttonVariants({ variant: 'quiet', size: 'icon', className: 'md:hidden' })
-  const worded = buttonVariants({ variant: 'outline', className: 'max-md:hidden' })
+  const worded = buttonVariants({ variant: 'outline' })
   return (
-    <header data-part="ph" className="flex flex-wrap items-center gap-x-4 gap-y-3 md:gap-x-6">
-      <h1 data-part="ph/h1" className="type-display text-foreground max-md:sr-only">
+    <header data-part="ph" className="flex flex-wrap items-center gap-x-6 gap-y-3">
+      <h1 data-part="ph/h1" className="type-display text-foreground">
         {t('deck.home.title')}
       </h1>
       <DeckAreaTabs current="mine" />
-      <div data-part="ph/cl" className="ml-auto flex items-center gap-1 md:gap-2">
-        <AppLink to="/decks/import" aria-label={t('deck.home.importShort')} className={icon}>
-          <DownloadIcon aria-hidden="true" />
-        </AppLink>
-        <AppLink to="/decks/new" aria-label={t('deck.home.createShort')} className={icon}>
-          <PlusIcon aria-hidden="true" />
-        </AppLink>
+      <div data-part="ph/cl" className="ml-auto flex items-center gap-2">
         <AppLink data-part="ph/cl/btn-2" to="/decks/import" className={worded}>
           <DownloadIcon data-icon="inline-start" aria-hidden="true" />
           {t('deck.home.importShort')}

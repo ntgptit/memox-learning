@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -294,6 +294,7 @@ describe('DeckListView (S15, SCR-C-DECK-LIST)', () => {
   it('leads to import and create from the header, leaving card search to the top bar (ACT-C-DECK-LIST-IMPORT, -CREATE, -CURATED)', async () => {
     await renderWithRouter(<DeckListView {...props()} />)
     const tabs = await screen.findByRole('navigation', { name: 'Khu bộ thẻ' })
+    expect(tabs.compareDocumentPosition(screen.getByRole('region', { name: '14 thẻ đến hạn' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(within(tabs).getByRole('link', { name: 'Của tôi' })).toHaveAttribute('aria-current', 'page')
     expect(within(tabs).getByRole('link', { name: 'Bộ thẻ mẫu' })).toHaveAttribute('href', '/curated')
     expect(screen.queryByRole('link', { name: 'Tìm thẻ' })).toBeNull()
@@ -386,11 +387,57 @@ describe('DeckListView below 768 px (owner 2026-12-23: rows on a phone, covers f
     expect(due).toHaveClass('bg-accent', 'text-accent-foreground')
   })
 
-  it('keeps the filters in one flat row: the filter sheet and the select button', async () => {
+  it('puts the dark block first, as on the other hubs, and the tabs, the filter button and the add menu in one row under it (owner 2026-12-23)', async () => {
     const { container } = await renderWithRouter(<DeckListView {...props({ selection: selectionProps({ active: false }) })} />)
-    expect(await screen.findByRole('button', { name: 'Lọc bộ thẻ' })).toBeInTheDocument()
-    const filters = container.querySelector('[data-part="cl"]') as HTMLElement
-    expect([...filters.classList].filter((name) => /^(?:border|bg-|shadow-|rounded)/.test(name))).toEqual([])
+    const stage = await screen.findByRole('region', { name: '14 thẻ đến hạn' })
+    const tabs = screen.getByRole('navigation', { name: 'Khu bộ thẻ' })
+    expect(stage.compareDocumentPosition(tabs) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    const bar = container.querySelector('[data-part="ph"]') as HTMLElement
+    expect(bar).toContainElement(tabs)
+    expect(within(bar).getByRole('button', { name: 'Lọc bộ thẻ' })).toBeInTheDocument()
+    expect(within(bar).getByRole('button', { name: 'Thêm bộ thẻ' })).toBeInTheDocument()
+    expect([...bar.classList].filter((name) => /^(?:border|bg-|shadow-|rounded)/.test(name))).toEqual([])
+    expect(container.querySelector('[data-part="cl"]')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Chọn bộ thẻ' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Nhập thẻ' })).toBeNull()
+    expect(screen.getByRole('heading', { level: 1, name: 'Bộ thẻ' })).toHaveClass('sr-only')
+  })
+
+  it('creates or imports a deck from the add menu (ACT-C-DECK-LIST-CREATE, -IMPORT)', async () => {
+    await renderWithRouter(<DeckListView {...props()} />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Thêm bộ thẻ' }))
+    expect(await screen.findByRole('menuitem', { name: 'Tạo bộ thẻ' })).toHaveAttribute('href', '/decks/new')
+    expect(screen.getByRole('menuitem', { name: 'Nhập thẻ' })).toHaveAttribute('href', '/decks/import')
+  })
+
+  it('starts selecting from the filter sheet, which then closes (ACT-C-DECK-LIST-SELECT)', async () => {
+    const selection = selectionProps({ active: false })
+    await renderWithRouter(<DeckListView {...props({ selection })} />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Lọc bộ thẻ' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Chọn bộ thẻ' }))
+    expect(selection.onStart).toHaveBeenCalledWith()
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  })
+
+  it('says how many filters are on beside the filter icon', async () => {
+    await renderWithRouter(<DeckListView {...props({ stateFilter: 'due', showHidden: true, hiddenCount: 1 })} />)
+    expect(within(await screen.findByRole('button', { name: 'Lọc bộ thẻ, 2 đang bật' })).getByText('2')).toBeInTheDocument()
+  })
+
+  it('keeps the filter button the size of an icon when filters are on, so the row stays on one line', async () => {
+    await renderWithRouter(<DeckListView {...props({ stateFilter: 'due', showHidden: true, hiddenCount: 1 })} />)
+    expect(await screen.findByRole('button', { name: 'Lọc bộ thẻ, 2 đang bật' })).toHaveAttribute('data-size', 'icon')
+  })
+
+  it('keeps the tabs and the add menu when the library is empty or still loading, with no filter button', async () => {
+    const empty = await renderWithRouter(<DeckListView {...props({ decks: [], rootCount: 0, plan: donePlan })} />)
+    expect(await screen.findByRole('navigation', { name: 'Khu bộ thẻ' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Thêm bộ thẻ' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Lọc bộ thẻ' })).toBeNull()
+    empty.unmount()
+    await renderWithRouter(<DeckListView {...props({ status: 'loading', decks: [] })} />)
+    const busy = await screen.findByRole('status', { name: 'Đang tải…' })
+    expect(busy.compareDocumentPosition(screen.getByRole('navigation', { name: 'Khu bộ thẻ' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it('turns a row into a checkbox with a ring while selecting, still without a frame', async () => {
