@@ -128,7 +128,7 @@ export function renderKgiuItemBox(
   if (props.isContext) return renderContext(props)
   const hasVisibleNumber = !props.hideNumber && props.number !== null
   const showPrompt = hasFillPromptContent(props)
-  const flowBody = props.renderInlineFlowBody({ passageStyle: !hasVisibleNumber })
+  const flowBody = props.renderInlineFlowBody(hasVisibleNumber ? undefined : { flow: 'prose' })
 
   return (
     <div
@@ -205,7 +205,7 @@ export function renderKgiuChapterTestStemItem(
           <div className="min-w-0 flex-1">{promptContent}</div>
         </div>
         {props.hintHead}
-        {props.renderInlineFlowBody({ omitMedia: props.itemMedia !== null })}
+        {props.renderInlineFlowBody(props.itemMedia !== null ? { mediaPlacement: 'external' } : undefined)}
         {props.openSamples}
       </div>
     </div>

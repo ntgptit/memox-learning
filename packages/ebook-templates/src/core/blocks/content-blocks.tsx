@@ -175,7 +175,7 @@ function renderCueTableCell(
                       style={lineAspect}
                       className="eb-image-placeholder flex items-center justify-center overflow-hidden rounded border border-dashed border-border px-2 py-1 text-xs"
                     >
-                      <span className="line-clamp-3">{renderInlineEmphasis(rawLineAlt)}</span>
+                      <span data-slot="placeholder-label" className="line-clamp-3">{renderInlineEmphasis(rawLineAlt)}</span>
                     </div>
                   )
                 ) : null}
@@ -861,8 +861,9 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
           />
         )
       }
+      const fallbackFrameLabel = explicitLabel ?? (block.appearance !== undefined ? undefined : defaultLabel)
       const frame = (
-        <coreKit.ExampleFrame label={explicitLabel ?? defaultLabel} variant={variant} appearance={block.appearance}>
+        <coreKit.ExampleFrame label={fallbackFrameLabel} variant={variant} appearance={block.appearance}>
           {renderFramedBody()}
         </coreKit.ExampleFrame>
       )

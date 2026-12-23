@@ -79,7 +79,7 @@ export function computeSelectorSpecificity(selector: string): Specificity {
   return [a, b, c]
 }
 
-function parseCssRules(css: string): CssRule[] {
+export function parseCssRules(css: string): CssRule[] {
   const clean = css.replace(/\/\*[\s\S]*?\*\//g, '')
   const rules: CssRule[] = []
 

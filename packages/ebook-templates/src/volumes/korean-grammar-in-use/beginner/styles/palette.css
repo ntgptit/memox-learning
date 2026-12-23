@@ -416,7 +416,7 @@
   line-height: 1.15;
 }
 
-[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="picture-verbs"] tbody td:first-child [data-media-slot] > span {
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="picture-verbs"] tbody td:first-child [data-media-slot] [data-slot="placeholder-label"] {
   -webkit-line-clamp: 2;
 }
 

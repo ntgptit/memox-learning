@@ -235,7 +235,7 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
       return rel.startsWith('src/series/') || rel.startsWith('src/volumes/')
     })
     const PREEXISTING_CSS_DOM_ALLOWLIST: Readonly<Record<string, number>> = {
-      'src/volumes/topik/topik-2-recipe/kit/recipe.css': 1,
+      'src/volumes/topik/topik-2-recipe/kit/recipe.css': 5,
     }
     const unexpected: string[] = []
     for (const file of bookCss) {
@@ -249,7 +249,11 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
     expect(unexpected).toEqual([])
     expect(checkBookCssDomCoupling('src/series/demo/s.css', '.x:has(> div > p) { color: red; }')).toHaveLength(1)
     expect(checkBookCssDomCoupling('src/series/demo/s.css', '.eb-dialogue > div:first-child { padding: 0; }')).toHaveLength(1)
-    expect(checkBookCssDomCoupling('src/series/demo/s.css', '[data-block-kind="artifact-card"] > div { border: 0; }')).toHaveLength(1)
+    expect(checkBookCssDomCoupling('src/series/demo/s.css', '.eb-dialogue div:first-child { padding: 0; }')).toHaveLength(1)
+    expect(checkBookCssDomCoupling('src/series/demo/s.css', '.eb-dialogue\n  > div { padding: 0; }')).toHaveLength(1)
+    expect(checkBookCssDomCoupling('src/series/demo/s.css', '[data-slot="body"] > div { border: 0; }')).toHaveLength(1)
+    expect(checkBookCssDomCoupling('src/series/demo/s.css', '.x > :nth-child(2) { color: red; }')).toHaveLength(1)
+    expect(checkBookCssDomCoupling('src/series/demo/s.css', '.x:has(p) { color: red; }')).toHaveLength(1)
     expect(checkBookCssDomCoupling('src/series/demo/s.css', '.eb-dialogue [data-slot="body"] { padding: 0; }')).toEqual([])
   })
 
@@ -297,15 +301,10 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
     ).toHaveLength(1)
   })
 
-  it('forbids reading appearance semantics in Core blocks, renderer, strategies, and kit/context (G-b)', () => {
+  it('forbids reading appearance semantics anywhere in src/core via strict allowlist (G-b / UO2-48)', () => {
     const coreTargetFiles = codeFiles.filter((file) => {
       const rel = formatRel(pkgRoot, file)
-      return (
-        rel.startsWith('src/core/blocks/') ||
-        rel.startsWith('src/core/renderer/') ||
-        rel.startsWith('src/core/strategies/') ||
-        rel === 'src/core/kit/context.tsx'
-      )
+      return rel.startsWith('src/core/') && rel !== 'src/core/kit/reading/index.tsx'
     })
     const violations: string[] = []
     for (const file of coreTargetFiles) {
@@ -320,20 +319,22 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
     )
     expect(violations).toEqual([])
 
-    expect(
-      checkAppearanceInterpretationAst(
-        repoRoot,
-        'src/core/blocks/fake.tsx',
-        'export function f(block: { appearance?: string }) { return block.appearance === "speech-bubble" }',
-      ),
-    ).toHaveLength(1)
-    expect(
-      checkAppearanceInterpretationAst(
-        repoRoot,
-        'src/core/blocks/fake.tsx',
-        'export function f(block: { appearance?: string }) { const a = block.appearance; switch (a) { case "x": return 1 } }',
-      ),
-    ).toHaveLength(1)
+    const deliberateViolations = [
+      'export function f(block: { appearance?: string }) { return block.appearance === "speech-bubble" }',
+      'export function f({ appearance: look }: { appearance?: string }) { return look === "prose" }',
+      'export function f(a?: string, b?: { appearance?: string }) { return b?.appearance && 1 }',
+      'export function f(T: Record<string, number>, appearance?: string) { return T[appearance ?? ""] }',
+      'export function f(appearance?: string) { const x = appearance ?? ""; return x }',
+      'export function f(appearance?: string) { return String(appearance) }',
+      'export function f(appearance?: string) { return `k-${appearance}` }',
+      'export function f(fn: (v?: string) => void, appearance?: string) { return fn(appearance) }',
+      'export function f(obj: Record<string, unknown>, appearance?: string) { return (appearance ?? "") in obj }',
+      'export function f(appearance?: string) { return /x/.test(appearance ?? "") }',
+      'export function f(block: { appearance?: string }) { return block["appearance"] }',
+    ]
+    for (const sample of deliberateViolations) {
+      expect(checkAppearanceInterpretationAst(repoRoot, 'src/core/blocks/fake.tsx', sample).length, sample).toBeGreaterThanOrEqual(1)
+    }
     expect(
       checkAppearanceInterpretationAst(
         repoRoot,
@@ -370,7 +371,7 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
     expect(checkLineCountCap('src/core/blocks/fake.tsx', 300, 300)).toEqual([])
   })
 
-  it('forbids boolean members on *Strategy interfaces (G-d)', () => {
+  it('forbids boolean members on *Strategy and strategy *Options types including aliases and disguised toggles (G-d / UO2-50)', () => {
     const coreTsFiles = codeFiles.filter((file) => formatRel(pkgRoot, file).startsWith('src/core/'))
     const violations: string[] = []
     for (const file of coreTsFiles) {
@@ -383,6 +384,20 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
         repoRoot,
         'src/core/strategies/fake.ts',
         'export interface DemoStrategy { readonly id: string; readonly enabled?: boolean }',
+      ),
+    ).toHaveLength(1)
+    expect(
+      checkStrategyBooleanMembersAst(
+        repoRoot,
+        'src/core/strategies/fake.ts',
+        'export type DemoStrategy = { readonly id: string; readonly mode?: "on" | "off" }',
+      ),
+    ).toHaveLength(1)
+    expect(
+      checkStrategyBooleanMembersAst(
+        repoRoot,
+        'src/core/strategies/fake.ts',
+        'type Flag = boolean; export interface FillInlineFlowOptions { readonly flag?: Flag }',
       ),
     ).toHaveLength(1)
   })

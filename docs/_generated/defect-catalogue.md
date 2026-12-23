@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 17 | 1 | 3 | 10 | 4 | 35 |
+| Lỗi kỹ thuật | 17 | 1 | 3 | 11 | 4 | 36 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 0 | 2 |
-| **Tổng** | **19** | **1** | **3** | **10** | **4** | **37** |
+| **Tổng** | **19** | **1** | **3** | **11** | **4** | **38** |
 
 Chưa sửa (`OPEN`): **1**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **37/37** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **38/38** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -56,6 +56,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading) | exercise-session đọc sai số câu theo chỉ số ô trống, còn lựa chọn trong câu (FillChoiceSegment) thiếu viền đỏ/xanh sau khi chấm | a11y | major | FIXED | review |
 | [2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics](#2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics) | Core bảng dùng chỉ số mảng bỏ qua rowSpan làm sai thẻ th, còn chân bài dùng disabled và selector :first-child gây mất focus và tô nhầm nút | ui-regression | major | FIXED | review |
 | [2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale) | Stylesheet KGIU dùng font-size rem cố định không nhân --eb-font-scale khiến nút cỡ chữ trình đọc không có tác dụng | ui-regression | major | FIXED | review |
+| [2026-12-23-ebook-progressive-mount-anchor-overwrite](#2026-12-23-ebook-progressive-mount-anchor-overwrite) | Mở chương ebook theo lô khiến rời trang hoặc pagehide trong lúc chờ khôi phục ghi đè chỗ đọc dở về đầu chương | async-state | major | FIXED | review |
 | [2026-12-23-ebook-reader-missing-resolve-media-meta](#2026-12-23-ebook-reader-missing-resolve-media-meta) | Trình đọc thật và trang xem trước admin không truyền resolveMediaMeta vào EbookRuntimeHost | a11y | major | FIXED | review |
 | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second) | Cả màn làm bài vẽ lại mỗi giây theo đồng hồ | performance | minor | FIXED | agent |
 | [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) | Icon buttons and mastery indicator in deck card list had no visible tooltips on hover | a11y | minor | FIXED | user |
@@ -90,7 +91,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | Pattern | Đã gặp | Mục |
 |---|---|---|
 | `default-behaviour-unoverridden` | 3 · **lặp lại** | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background), [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking), [2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics](#2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics) |
-| `transient-state-as-stable` | 3 · **lặp lại** | [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused), [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card), [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers) |
+| `transient-state-as-stable` | 4 · **lặp lại** | [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused), [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card), [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers), [2026-12-23-ebook-progressive-mount-anchor-overwrite](#2026-12-23-ebook-progressive-mount-anchor-overwrite) |
 | `unstable-dependency-loop` | 0 | — |
 | `shared-change-unchecked-consumers` | 1 | [2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility) |
 | `partial-rollout` | 7 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment), [2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale), [2026-12-23-ebook-reader-missing-resolve-media-meta](#2026-12-23-ebook-reader-missing-resolve-media-meta) |
@@ -190,6 +191,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Thao tác sau câu cuối không đổi gì và không báo lỗi lưu ([2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers))
 - [ ] `test`: Ẩn app thì đồng hồ đứng; không bao giờ hiện quá giới hạn ([2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second))
 - [ ] `guard`: Đỏ khi một ExamAudio có key không gồm startSeconds. ([2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment))
+- [ ] `test`: Test `use-ebook-reading-anchor.test.ts` chạy thật qua đường `progressiveMount={true}` trên chương 20 trang, kiểm tra rời trang/pagehide trước khi khối đích dựng và kiểm tra `initialTargetPageId` dựng ngay trang đích. ([2026-12-23-ebook-progressive-mount-anchor-overwrite](#2026-12-23-ebook-progressive-mount-anchor-overwrite))
+- [ ] `test`: Test `kgiu-ui10-phase2.test.tsx` khoá hành vi prop `progressiveMount`, `initialTargetPageId` và reset khi đổi chương. ([2026-12-23-ebook-progressive-mount-anchor-overwrite](#2026-12-23-ebook-progressive-mount-anchor-overwrite))
 
 **`ui-regression`** — Giao diện lệch sau khi sửa: cỡ, khoảng cách, căn chỉnh, tràn, dính viền
 
@@ -1583,6 +1586,49 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `test`: Bộ test `kgiu-ui10-phase1.test.tsx` và `tools/ebook-pipeline/selftest.mjs` khóa chặt hành vi `continuedPrompt`, `NoteCallout` title trên mọi biến thể, ô nguồn rỗng `contents` ở cả `en`/`vi`, và kiểm bộ tách chuỗi của `check-visible-text.mjs`. (`packages/ebook-templates/tests/kgiu-ui10-phase1.test.tsx`)
 - **File liên quan:** `packages/ebook-templates/src/core/schema/blocks.ts`, `packages/ebook-templates/src/core/blocks/content-blocks.tsx`, `packages/ebook-templates/src/core/blocks/exercise-blocks.tsx`, `packages/ebook-templates/src/core/blocks/exercise-set.tsx`, `packages/ebook-templates/src/series/korean-grammar-in-use/kit.tsx`, `packages/ebook-templates/src/series/korean-grammar-in-use/page-layout.tsx`, `packages/ebook-templates/src/series/korean-grammar-in-use/question-strategy.tsx`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/examples-and-emphasis.css`, `tools/ebook-pipeline/check-visible-text.mjs`
 - **Thẻ:** `ebooks`, `kgiu`, `visible-text`, `accessibility`
+
+<a id="2026-12-23-ebook-progressive-mount-anchor-overwrite"></a>
+### 2026-12-23-ebook-progressive-mount-anchor-overwrite — Mở chương ebook theo lô khiến rời trang hoặc pagehide trong lúc chờ khôi phục ghi đè chỗ đọc dở về đầu chương
+
+- **Loại:** Lỗi kỹ thuật · nhóm `async-state` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `transient-state-as-stable`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Người dùng nói:**
+  > UO2-46 & UO2-47 trong `review/ui2-r1-opus.md`, mục D của `briefs/ui-10.md` và lưu ý số 1 từ Lead: rời trang, ẩn tab hay đổi chương trong lúc chờ mở dần làm `flushVisible()` lưu đầu chương đè lên chỗ đọc cũ; `shouldMountProgressively` tắt khi `userAgent` có `jsdom` nên không unit test nào chạy qua đường này.
+- **Triệu chứng:**
+  Với các chương dài trên 16 trang (như Sơ cấp unit-05 có 52 trang), `EbookChapterRenderer` dựng ban đầu 3 trang rồi mở dần từng trang. Khi người học quay lại chương có vị trí đọc dở ở cuối chương (ví dụ 70%), khối đích chưa tồn tại trong DOM ngay khung đầu; nếu người học rời chương, ẩn tab (`visibilitychange`) hoặc tải lại/đóng trang (`pagehide`) trong khoảng chờ đó (1,4–2,9 giây), `flushVisible()` đọc khối đầu tiên đang thấy trong DOM và ghi đè vị trí đã lưu về trang 1.
+- **Nguyên nhân trực tiếp:**
+  1) `use-ebook-reading-anchor.ts` cho phép `flushVisible()` và `onScroll()` lưu vị trí đang hiển thị ngay cả khi `restoredKeyRef.current !== chapterKey` (khôi phục ban đầu chưa hoàn tất).
+  2) `EbookChapterRenderer` luôn khởi đầu ở `PROGRESSIVE_INITIAL_PAGES` (3 trang) mà không biết trang đích đã lưu, nên trang đích nằm ở cuối chương bị đẩy sang các khung vẽ sau.
+  3) `shouldMountProgressively` tự tắt khi gặp `jsdom` mà không nhận prop điều khiển, khiến toàn bộ unit test bỏ qua nhánh mở dần.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Khi `flushVisible()` chạy lúc unmount/pagehide trước khi khối đích xuất hiện trong DOM, `detectVisibleBlockSlot` chỉ thấy các trang đầu đã dựng nên lưu đè trang 1 lên DB.
+  2. Nhánh mở dần trong `EbookChapterRenderer` không nhận `initialTargetPageId` để dựng luôn từ trang 1 tới trang đích ở lần vẽ đầu, và `useEbookReadingAnchor` không chặn ghi trong lúc chờ khôi phục.
+  3. `shouldMountProgressively` ẩn hoàn toàn khỏi môi trường `jsdom` bằng kiểm tra chuỗi `userAgent` cứng, nên không có unit test nào thực thi nhánh mở dần kết hợp khôi phục vị trí đọc.
+- **Nguyên nhân gốc:**
+  Trạng thái trung gian của cơ chế mở trang theo lô (chưa dựng tới trang đích đã lưu) được `useEbookReadingAnchor` coi như trạng thái ổn định để lưu tiến độ, đồng thời nhánh mở dần bị tắt cứng trong `jsdom` nên test tự động không bao phủ đường chạy thật.
+- **Cách sửa:**
+  1) `EbookChapterRenderer` nhận hai prop mới `progressiveMount?: boolean` (UO2-47) và `initialTargetPageId?: string | null` (UO2-46): khi mở dần có trang đích đã lưu, lần dựng đầu tiên bao gồm trọn các trang từ đầu tới trang đích (`Math.max(PROGRESSIVE_INITIAL_PAGES, targetIdx + 1)`).
+  2) `useEbookReadingAnchor` trả về `initialTargetPageId` (nối qua `useEbookReader` → `EbookReaderScreen` → `EbookReaderView` → `EbookChapterRenderer`) và chặn `flushVisible()`/`onScroll()` không lưu khi `restoredKeyRef.current !== chapterKey`.
+  3) Viết test đỏ trước rồi xanh lại cho cả `use-ebook-reading-anchor.test.ts` (gồm ca chạy thật đường `progressiveMount={true}` với 20 trang giả lập) và `kgiu-ui10-phase2.test.tsx`.
+- **Phát hiện thế nào:**
+  Opus phát hiện từ phân tích code và đo thời gian mở dần (UO2-46, UO2-47 trong `review/ui2-r1-opus.md`), Sonnet xác nhận và dựng test tái hiện trong đợt 2 vòng 2 (`anchor.test.tsx`).
+- **Vì sao lọt qua các kiểm tra:**
+  `shouldMountProgressively` trả `false` khi `navigator.userAgent` chứa `jsdom`, nên toàn bộ `use-ebook-reading-anchor.test.ts` và test renderer trước UI-10 luôn dựng đủ mọi trang ngay khung đầu và bỏ lọt lỗi ghi đè trong khoảng chờ.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Luồng mở chương ebook, khôi phục vị trí đọc, lưu tiến độ khi cuộn/ẩn tab/rời chương và đổi chương.
+  - Đã kiểm: Đã chạy `use-ebook-reading-anchor.test.ts` (gồm ca tái hiện đỏ trước khi sửa và ca tích hợp 20 trang `progressiveMount={true}`) cùng `kgiu-ui10-phase2.test.tsx` (kiểm `progressiveMount`, `initialTargetPageId`, đổi chương) và toàn bộ unit test `features/ebooks`. (`apps/web/src/features/ebooks/hooks/use-ebook-reading-anchor.test.ts`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'shouldMountProgressively|useEbookReadingAnchor|data-page-pending' packages/ebook-templates/src apps/web/src`
+  - `fixed` packages/ebook-templates/src/core/renderer/ebook-chapter-renderer.tsx: Thêm `progressiveMount` và `initialTargetPageId` để dựng từ trang đầu tới trang đích ngay lần render đầu.
+  - `fixed` apps/web/src/features/ebooks/hooks/use-ebook-reading-anchor.ts: Chặn `flushVisible` và `onScroll` trước khi `restoredKeyRef.current === chapterKey`; trả `initialTargetPageId` cho renderer.
+  - `not_applicable` apps/web/src/features/ebooks/ui/admin-ebook-chapter-preview.tsx: Màn xem trước admin không lưu reading anchor của người học.
+- **Phòng ngừa:**
+  - `test`: Test `use-ebook-reading-anchor.test.ts` chạy thật qua đường `progressiveMount={true}` trên chương 20 trang, kiểm tra rời trang/pagehide trước khi khối đích dựng và kiểm tra `initialTargetPageId` dựng ngay trang đích. (`apps/web/src/features/ebooks/hooks/use-ebook-reading-anchor.test.ts`)
+  - `test`: Test `kgiu-ui10-phase2.test.tsx` khoá hành vi prop `progressiveMount`, `initialTargetPageId` và reset khi đổi chương. (`packages/ebook-templates/tests/kgiu-ui10-phase2.test.tsx`)
+- **File liên quan:** `packages/ebook-templates/src/core/renderer/ebook-chapter-renderer.tsx`, `apps/web/src/features/ebooks/hooks/use-ebook-reading-anchor.ts`, `apps/web/src/features/ebooks/hooks/use-ebook-reader.ts`, `apps/web/src/features/ebooks/screens/ebook-reader-screen.tsx`, `apps/web/src/features/ebooks/ui/ebook-reader-view.tsx`
+- **Thẻ:** `ebooks`, `reading-anchor`, `progressive-mount`
 
 <a id="2026-12-23-ebook-reader-missing-resolve-media-meta"></a>
 ### 2026-12-23-ebook-reader-missing-resolve-media-meta — Trình đọc thật và trang xem trước admin không truyền resolveMediaMeta vào EbookRuntimeHost

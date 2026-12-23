@@ -61,11 +61,11 @@ export function createFillBodyBuilders(ctx: FillBodyBuildersContext): {
       host: answerHost,
       lockedOf,
       describedBy,
-      isPassageBox: opts?.passageStyle === true,
+      isPassageBox: opts?.flow === 'prose',
     })
 
   const renderInlineFlowBody = (opts?: FillInlineFlowOptions): ReactNode => {
-    const activeMedia = opts?.omitMedia === true ? null : media
+    const activeMedia = opts?.mediaPlacement === 'external' ? null : media
     if (item.lines !== undefined) {
       return (
         <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
@@ -87,11 +87,11 @@ export function createFillBodyBuilders(ctx: FillBodyBuildersContext): {
         </div>
       )
     }
-    const passageStyle = opts?.passageStyle === true
+    const proseFlow = opts?.flow === 'prose'
     const subLineSegments = splitSegmentsByNewline(item.segments ?? [])
     const renderedSubLines = subLineSegments.map((subSegs) => {
       const subBlankCount = subSegs.filter((s) => s.kind !== 'text').length
-      const inlineLineBlanks = opts?.inlineLineBlanks === true || passageStyle || subBlankCount >= 2
+      const inlineLineBlanks = opts?.lineBlanks === 'inline' || proseFlow || subBlankCount >= 2
       return renderInlineFlowSegments({
         segments: subSegs,
         blockPrompt,
@@ -116,7 +116,7 @@ export function createFillBodyBuilders(ctx: FillBodyBuildersContext): {
             {subIdx === 0 && item.speaker ? <span className="eb-f-who">{renderInlineEmphasis(item.speaker)}</span> : null}
             <p
               data-fill={rendered.hasLineBlank ? 'line' : undefined}
-              data-passage-prose={passageStyle && !item.speaker ? 'true' : undefined}
+              data-passage-prose={proseFlow && !item.speaker ? 'true' : undefined}
               className={`eb-f-text${preserveNewlines ? ' whitespace-pre-line' : ''}`}
             >
               {subIdx === 0 ? audioCueNode : null}

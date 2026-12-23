@@ -31,7 +31,6 @@ export function ExerciseChoiceView({ block, session }: { block: ChoiceBlock; ses
     answersByItem,
     statusOf,
     lockedOf,
-    isRevealed,
     isAnswerRevealed,
     refOf,
     hintIdOf,
@@ -73,12 +72,12 @@ export function ExerciseChoiceView({ block, session }: { block: ChoiceBlock; ses
     const promptText = promptParts.source ?? promptParts.translated
     const itemMedia = renderItemMedia(host, item, promptText ?? `#${itemLabel}`, block.payload.mediaSize)
     const linesNode = <ChoiceLinesStem item={item} host={host} />
-    const correctionNode =
-      item.correction !== undefined && isRevealed(item.itemId) ? (
-        <p data-choice-correction={item.itemId} className="eb-muted-ink whitespace-pre-line text-pretty text-sm font-medium">
-          {renderInlineEmphasis(item.correction)}
-        </p>
-      ) : null
+    const showCorrection = item.correction !== undefined && (st === 'correct' || isLocked || isAnswerRevealed(item.itemId))
+    const correctionNode = showCorrection ? (
+      <p data-choice-correction={item.itemId} className="eb-muted-ink whitespace-pre-line text-pretty text-sm font-medium">
+        {renderInlineEmphasis(item.correction!)}
+      </p>
+    ) : null
     const hasVisualOptions = item.options.some((opt) => Boolean(opt.assetId || opt.assetIds || opt.flagCode || opt.chart))
     const hintId = hintIdOf(item)
     const optionGroup: Record<string, unknown> =

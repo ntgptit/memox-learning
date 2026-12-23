@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join, relative, sep } from 'node:path'
 
+import { parseCssRules } from './architecture-guard-css.ts'
+
 interface TsApi {
   readonly ScriptTarget: { readonly Latest: number }
   readonly ScriptKind: { readonly TSX: number; readonly TS: number }
@@ -15,13 +17,21 @@ interface TsApi {
   isCallExpression(node: TsNode): node is TsNode & { readonly expression: TsNode; readonly arguments: readonly TsNode[] }
   isElementAccessExpression(node: TsNode): node is TsNode & { readonly expression: TsNode; readonly argumentExpression: TsNode }
   isVariableDeclaration(node: TsNode): node is TsNode & { readonly name: TsNode; readonly initializer?: TsNode }
+  isParameter(node: TsNode): node is TsNode & { readonly name: TsNode }
   isObjectBindingPattern(node: TsNode): node is TsNode & { readonly elements: readonly (TsNode & { readonly propertyName?: TsNode; readonly name: TsNode })[] }
+  isBindingElement(node: TsNode): node is TsNode & { readonly propertyName?: TsNode; readonly name: TsNode }
   isInterfaceDeclaration(node: TsNode): node is TsNode & { readonly name: TsNode & { readonly text: string }; readonly members: readonly TsNode[] }
+  isTypeAliasDeclaration(node: TsNode): node is TsNode & { readonly name: TsNode & { readonly text: string }; readonly type: TsNode }
+  isTypeLiteralNode(node: TsNode): node is TsNode & { readonly members: readonly TsNode[] }
+  isTypeReferenceNode(node: TsNode): node is TsNode & { readonly typeName: TsNode }
   isPropertySignature(node: TsNode): node is TsNode & { readonly name: TsNode; readonly type?: TsNode }
   isUnionTypeNode(node: TsNode): node is TsNode & { readonly types: readonly TsNode[] }
   isLiteralTypeNode(node: TsNode): node is TsNode & { readonly literal: TsNode }
-  isIfStatement(node: TsNode): node is TsNode & { readonly expression: TsNode }
-  isConditionalExpression(node: TsNode): node is TsNode & { readonly condition: TsNode }
+  isJsxAttribute(node: TsNode): node is TsNode & { readonly name: TsNode; readonly initializer?: TsNode }
+  isJsxExpression(node: TsNode): node is TsNode & { readonly expression?: TsNode }
+  isPropertyAssignment(node: TsNode): node is TsNode & { readonly name: TsNode; readonly initializer: TsNode }
+  isShorthandPropertyAssignment(node: TsNode): node is TsNode & { readonly name: TsNode }
+  isParenthesizedExpression(node: TsNode): node is TsNode & { readonly expression: TsNode }
   isStringLiteral(node: TsNode): node is TsNode & { readonly text: string }
 }
 
@@ -29,6 +39,7 @@ interface TsNode {
   readonly kind: number
   readonly pos: number
   readonly end: number
+  readonly parent?: TsNode
   getStart(sourceFile?: TsNode): number
   getText(sourceFile?: TsNode): string
   getLineAndCharacterOfPosition?(pos: number): { readonly line: number; readonly character: number }
@@ -139,19 +150,7 @@ export function checkCorePrivateTokens(
   return violations
 }
 
-const APPEARANCE_CHECK_METHODS = new Set([
-  'includes',
-  'startsWith',
-  'endsWith',
-  'match',
-  'has',
-  'test',
-  'exec',
-  'get',
-  'localeCompare',
-])
-
-const APPEARANCE_BINARY_OPS = new Set([
+const APPEARANCE_EQUALITY_OPS = new Set([
   'EqualsEqualsEqualsToken',
   'ExclamationEqualsEqualsToken',
   'EqualsEqualsToken',
@@ -176,65 +175,112 @@ export function checkAppearanceInterpretationAst(
   const aliases = new Set<string>(['appearance'])
   const violations: string[] = []
 
-  const isAppearanceExpr = (node: TsNode): boolean => {
+  const lineOf = (node: TsNode): number => (sf.getLineAndCharacterOfPosition?.(node.getStart(sf)).line ?? 0) + 1
+
+  const isBracketAppearance = (node: TsNode): boolean =>
+    ts.isElementAccessExpression(node) &&
+    ts.isStringLiteral(node.argumentExpression) &&
+    node.argumentExpression.text === 'appearance'
+
+  const isDirectAppearanceExpr = (node: TsNode): boolean => {
     if (ts.isIdentifier(node)) return aliases.has(node.text)
     if (ts.isPropertyAccessExpression(node) && node.name.text === 'appearance') return true
+    if (isBracketAppearance(node)) return true
     return false
   }
 
-  const lineOf = (node: TsNode): number => {
-    const pos = node.getStart(sf)
-    return (sf.getLineAndCharacterOfPosition?.(pos).line ?? 0) + 1
+  const propKeyName = (propName: TsNode): string => {
+    if (ts.isIdentifier(propName)) return propName.text
+    if (ts.isStringLiteral(propName)) return propName.text
+    return propName.getText(sf).replace(/^\[['"]|['"]\]$/g, '')
   }
 
   const collectAliases = (node: TsNode) => {
-    if (ts.isVariableDeclaration(node) && node.initializer !== undefined) {
-      if (ts.isIdentifier(node.name) && isAppearanceExpr(node.initializer)) {
+    if (ts.isBindingElement(node)) {
+      const key = node.propertyName ? propKeyName(node.propertyName) : ts.isIdentifier(node.name) ? node.name.text : ''
+      if (key === 'appearance' && ts.isIdentifier(node.name)) {
         aliases.add(node.name.text)
       }
-      if (ts.isObjectBindingPattern(node.name)) {
-        for (const el of node.name.elements) {
-          const propName = el.propertyName ? el.propertyName.getText(sf) : ts.isIdentifier(el.name) ? el.name.text : ''
-          if (propName === 'appearance' && ts.isIdentifier(el.name)) {
-            aliases.add(el.name.text)
-          }
-        }
+    }
+    if (ts.isVariableDeclaration(node) && node.initializer !== undefined && ts.isIdentifier(node.name)) {
+      if (isDirectAppearanceExpr(node.initializer)) {
+        aliases.add(node.name.text)
       }
     }
     ts.forEachChild(node, collectAliases)
   }
   collectAliases(sf)
 
-  const binaryOpKinds = new Set([...APPEARANCE_BINARY_OPS].map((name) => ts.SyntaxKind[name]))
+  const equalityOpKinds = new Set([...APPEARANCE_EQUALITY_OPS].map((name) => ts.SyntaxKind[name]))
+
+  const isTypePosition = (node: TsNode): boolean => {
+    for (let cur: TsNode | undefined = node.parent; cur !== undefined; cur = cur.parent) {
+      const k = cur.kind
+      if (
+        k === ts.SyntaxKind.TypeReference ||
+        k === ts.SyntaxKind.TypeLiteral ||
+        k === ts.SyntaxKind.InterfaceDeclaration ||
+        k === ts.SyntaxKind.TypeAliasDeclaration ||
+        k === ts.SyntaxKind.PropertySignature ||
+        k === ts.SyntaxKind.Parameter && (cur as unknown as { type?: TsNode }).type === node
+      ) {
+        return true
+      }
+    }
+    return false
+  }
+
+  const isDeclarationOrNonValueIdentifier = (node: TsNode): boolean => {
+    const p = node.parent
+    if (!p) return true
+    if (ts.isPropertyAccessExpression(p) && p.name === node) return true
+    if (ts.isPropertyAssignment(p) && p.name === node) return true
+    if (ts.isPropertySignature(p) && p.name === node) return true
+    if (ts.isJsxAttribute(p) && p.name === node) return true
+    if (ts.isVariableDeclaration(p) && p.name === node) return true
+    if (ts.isParameter(p) && p.name === node) return true
+    if (ts.isBindingElement(p) && (p.name === node || p.propertyName === node)) return true
+    if (p.kind === ts.SyntaxKind.ImportSpecifier || p.kind === ts.SyntaxKind.ExportSpecifier) return true
+    return isTypePosition(node)
+  }
+
+  const isAllowedUsage = (expr: TsNode): boolean => {
+    let cur = expr
+    while (cur.parent && ts.isParenthesizedExpression(cur.parent)) {
+      cur = cur.parent
+    }
+    const p = cur.parent
+    if (!p) return false
+    if (ts.isJsxExpression(p) && p.expression === cur && p.parent && ts.isJsxAttribute(p.parent)) {
+      return true
+    }
+    if (ts.isPropertyAssignment(p) && p.initializer === cur) return true
+    if (ts.isShorthandPropertyAssignment(p) && p.name === cur) return true
+    if (ts.isVariableDeclaration(p) && p.initializer === cur && ts.isIdentifier(p.name)) return true
+    if (ts.isBinaryExpression(p) && equalityOpKinds.has(p.operatorToken.kind)) {
+      const other = p.left === cur ? p.right : p.left
+      if (ts.isIdentifier(other) && other.text === 'undefined') return true
+      if (allowedValues !== undefined && ts.isStringLiteral(other) && allowedValues.has(other.text)) return true
+    }
+    return false
+  }
 
   const visit = (node: TsNode) => {
-    if (ts.isBinaryExpression(node) && binaryOpKinds.has(node.operatorToken.kind)) {
-      const leftIsApp = isAppearanceExpr(node.left)
-      const rightIsApp = isAppearanceExpr(node.right)
-      if (leftIsApp || rightIsApp) {
-        const other = leftIsApp ? node.right : node.left
-        const allowed = allowedValues !== undefined && ts.isStringLiteral(other) && allowedValues.has(other.text)
-        if (!allowed) {
-          violations.push(`${relPath}:${String(lineOf(node))}: reads appearance in "${node.getText(sf)}"`)
-        }
+    if (isBracketAppearance(node)) {
+      violations.push(`${relPath}:${String(lineOf(node))}: bracket-accesses appearance in "${node.getText(sf)}"`)
+      return
+    }
+    if (ts.isPropertyAccessExpression(node) && node.name.text === 'appearance') {
+      if (!isAllowedUsage(node)) {
+        violations.push(`${relPath}:${String(lineOf(node))}: interprets appearance in "${node.parent?.getText(sf) ?? node.getText(sf)}"`)
       }
-    } else if (ts.isSwitchStatement(node) && isAppearanceExpr(node.expression)) {
-      violations.push(`${relPath}:${String(lineOf(node))}: switches on appearance`)
-    } else if (ts.isCallExpression(node)) {
-      if (ts.isPropertyAccessExpression(node.expression)) {
-        const method = node.expression.name.text
-        if (APPEARANCE_CHECK_METHODS.has(method)) {
-          if (isAppearanceExpr(node.expression.expression) || node.arguments.some(isAppearanceExpr)) {
-            violations.push(`${relPath}:${String(lineOf(node))}: tests appearance via .${method}()`)
-          }
-        }
+      return
+    }
+    if (ts.isIdentifier(node) && aliases.has(node.text) && !isDeclarationOrNonValueIdentifier(node)) {
+      if (!isAllowedUsage(node)) {
+        violations.push(`${relPath}:${String(lineOf(node))}: interprets appearance in "${node.parent?.getText(sf) ?? node.getText(sf)}"`)
       }
-    } else if (ts.isElementAccessExpression(node) && isAppearanceExpr(node.argumentExpression)) {
-      violations.push(`${relPath}:${String(lineOf(node))}: indexes lookup table by appearance`)
-    } else if (ts.isIfStatement(node) && isAppearanceExpr(node.expression)) {
-      violations.push(`${relPath}:${String(lineOf(node))}: branches on appearance truthiness`)
-    } else if (ts.isConditionalExpression(node) && isAppearanceExpr(node.condition)) {
-      violations.push(`${relPath}:${String(lineOf(node))}: ternary branches on appearance`)
+      return
     }
     ts.forEachChild(node, visit)
   }
@@ -242,6 +288,13 @@ export function checkAppearanceInterpretationAst(
 
   return violations
 }
+
+const DISGUISED_BOOLEAN_PAIRS = new Set([
+  'false|true',
+  'no|yes',
+  'off|on',
+  'disabled|enabled',
+])
 
 export function checkStrategyBooleanMembersAst(repoRoot: string, relPath: string, sourceText: string): string[] {
   const ts = loadTs(repoRoot)
@@ -253,27 +306,55 @@ export function checkStrategyBooleanMembersAst(repoRoot: string, relPath: string
     relPath.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
   )
   const violations: string[] = []
+  const booleanTypeAliases = new Set<string>()
 
   const isBooleanType = (typeNode: TsNode | undefined): boolean => {
     if (typeNode === undefined) return false
     if (typeNode.kind === ts.SyntaxKind.BooleanKeyword) return true
+    if (ts.isTypeReferenceNode(typeNode) && ts.isIdentifier(typeNode.typeName)) {
+      if (booleanTypeAliases.has(typeNode.typeName.text)) return true
+    }
     if (ts.isLiteralTypeNode(typeNode)) {
       return typeNode.literal.kind === ts.SyntaxKind.TrueKeyword || typeNode.literal.kind === ts.SyntaxKind.FalseKeyword
     }
     if (ts.isUnionTypeNode(typeNode)) {
-      return typeNode.types.some((member) => isBooleanType(member))
+      if (typeNode.types.some((member) => isBooleanType(member))) return true
+      const stringLiterals = typeNode.types
+        .filter((member) => ts.isLiteralTypeNode(member) && ts.isStringLiteral(member.literal))
+        .map((member) => ((member as TsNode & { literal: TsNode & { text: string } }).literal.text).toLowerCase())
+      if (stringLiterals.length === 2 && stringLiterals.length === typeNode.types.length) {
+        const key = [...stringLiterals].sort().join('|')
+        if (DISGUISED_BOOLEAN_PAIRS.has(key)) return true
+      }
     }
     return false
   }
 
-  const visit = (node: TsNode) => {
-    if (ts.isInterfaceDeclaration(node) && node.name.text.endsWith('Strategy')) {
-      for (const member of node.members) {
-        if (ts.isPropertySignature(member) && isBooleanType(member.type)) {
-          const line = (sf.getLineAndCharacterOfPosition?.(member.getStart(sf)).line ?? 0) + 1
-          violations.push(`${relPath}:${String(line)}: ${node.name.text}.${member.name.getText(sf)} has boolean type`)
-        }
+  const collectBooleanAliases = (node: TsNode) => {
+    if (ts.isTypeAliasDeclaration(node) && isBooleanType(node.type)) {
+      booleanTypeAliases.add(node.name.text)
+    }
+    ts.forEachChild(node, collectBooleanAliases)
+  }
+  collectBooleanAliases(sf)
+
+  const isGuardedStrategyTypeName = (name: string): boolean =>
+    name.endsWith('Strategy') || (relPath.includes('/strategies/') && name.endsWith('Options'))
+
+  const checkMembers = (ownerName: string, members: readonly TsNode[]) => {
+    for (const member of members) {
+      if (ts.isPropertySignature(member) && isBooleanType(member.type)) {
+        const line = (sf.getLineAndCharacterOfPosition?.(member.getStart(sf)).line ?? 0) + 1
+        violations.push(`${relPath}:${String(line)}: ${ownerName}.${member.name.getText(sf)} has boolean type`)
       }
+    }
+  }
+
+  const visit = (node: TsNode) => {
+    if (ts.isInterfaceDeclaration(node) && isGuardedStrategyTypeName(node.name.text)) {
+      checkMembers(node.name.text, node.members)
+    } else if (ts.isTypeAliasDeclaration(node) && isGuardedStrategyTypeName(node.name.text) && ts.isTypeLiteralNode(node.type)) {
+      checkMembers(node.name.text, node.type.members)
     }
     ts.forEachChild(node, visit)
   }
@@ -281,21 +362,29 @@ export function checkStrategyBooleanMembersAst(repoRoot: string, relPath: string
   return violations
 }
 
-const CSS_DOM_CHILD_HACK_RE = /(?:\.eb-[a-z0-9_-]+|\[data-block-kind[^\]]*\])\s*>\s*[a-z]/
-const CSS_HAS_GT_DIV_RE = /:has\(\s*>\s*div/
+const LAYOUT_CHILD_TAG_RE = /(?:(?:\.eb-[a-z0-9_-]+|\[data-[a-z0-9_-]+(?:=[^\]]*)?\])\s*>\s*(?:div|span|p)\b)/i
+const DESCENDANT_LAYOUT_HACK_RE = /(?:\.eb-[a-z0-9_-]+|\[data-block-kind[^\]]*\])\s+(?:div|span|p):(?:first-child|last-child|nth-child|nth-of-type)/i
+const POSITIONAL_DIRECT_CHILD_RE = />\s*:(?:nth-child|first-child|last-child)\b/i
+const HAS_LAYOUT_TAG_RE = /:has\(\s*(?:>\s*)?(?:div|span|p)\b/i
 
 export function checkBookCssDomCoupling(relPath: string, css: string): string[] {
-  const clean = stripCssComments(css)
+  const rules = parseCssRules(css)
   const violations: string[] = []
-  const lines = clean.split(/\r?\n/)
-  lines.forEach((line, idx) => {
-    if (CSS_HAS_GT_DIV_RE.test(line)) {
-      violations.push(`${relPath}:${String(idx + 1)}: forbidden :has(> div...) selector`)
+  for (const rule of rules) {
+    const sel = rule.selector.replace(/\s+/g, ' ').trim()
+    if (HAS_LAYOUT_TAG_RE.test(sel)) {
+      violations.push(`${relPath}: forbidden :has() layout-tag selector "${sel}"`)
     }
-    if (CSS_DOM_CHILD_HACK_RE.test(line)) {
-      violations.push(`${relPath}:${String(idx + 1)}: DOM-coupled child tag selector "${line.trim()}"`)
+    if (LAYOUT_CHILD_TAG_RE.test(sel)) {
+      violations.push(`${relPath}: DOM-coupled child tag selector "${sel}"`)
     }
-  })
+    if (DESCENDANT_LAYOUT_HACK_RE.test(sel)) {
+      violations.push(`${relPath}: DOM-coupled descendant tag selector "${sel}"`)
+    }
+    if (POSITIONAL_DIRECT_CHILD_RE.test(sel)) {
+      violations.push(`${relPath}: positional direct-child selector "${sel}"`)
+    }
+  }
   return violations
 }
 

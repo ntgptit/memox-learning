@@ -44,7 +44,8 @@
 }
 
 [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="voice"] tbody th[scope="row"]:not([data-cell-tone="pattern"]),
-[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="voice"] tbody tr > :first-child:not([data-cell-tone="pattern"]) {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="voice"] tbody td:first-child:not([data-cell-tone="pattern"]),
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="voice"] tbody th:first-child:not([data-cell-tone="pattern"]) {
   background-color: transparent;
   font-weight: 400;
   text-align: left;

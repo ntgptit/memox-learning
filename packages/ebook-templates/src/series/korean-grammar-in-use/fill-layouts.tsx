@@ -108,7 +108,7 @@ function renderKgiuItemShell(
 
 function renderDefaultInlineFlowItem(
   props: FillItemRenderProps,
-  opts?: { passageStyle?: boolean; bogiSpanFull?: boolean; omitPrompt?: boolean },
+  opts?: { flow?: 'lines' | 'prose'; bogiSpanFull?: boolean; omitPrompt?: boolean },
 ): ReactNode {
   if (props.itemMedia !== null && props.itemHint !== null) {
     const body = (
@@ -118,7 +118,7 @@ function renderDefaultInlineFlowItem(
           <div className="kgiu-item-media-hint text-center">{props.itemHint}</div>
         </div>
         <div className="min-w-0 flex-1">
-          {props.renderInlineFlowBody({ omitMedia: true, passageStyle: opts?.passageStyle })}
+          {props.renderInlineFlowBody({ mediaPlacement: 'external', flow: opts?.flow })}
         </div>
       </div>
     )
@@ -130,7 +130,7 @@ function renderDefaultInlineFlowItem(
     })
   }
 
-  const flowBody = props.renderInlineFlowBody(opts?.passageStyle ? { passageStyle: true } : undefined)
+  const flowBody = props.renderInlineFlowBody(opts?.flow ? { flow: opts.flow } : undefined)
   const body =
     props.hasLines || props.media === null ? (
       flowBody
@@ -261,7 +261,7 @@ export const KGIU_FILL_ITEM_LAYOUTS: Readonly<Record<KgiuFillItemAppearance, Kgi
   'speech-bubble': (props) => renderSpeechBubbleItem(props, false),
   'speech-bubble-arrow': (props) => renderSpeechBubbleItem(props, true),
   'passage-box': (props) =>
-    props.isContext ? renderKgiuContextItem(props) : renderDefaultInlineFlowItem(props, { passageStyle: true }),
+    props.isContext ? renderKgiuContextItem(props) : renderDefaultInlineFlowItem(props, { flow: 'prose' }),
   'columns-2': (props) =>
     props.isContext ? renderKgiuContextItem(props) : renderDefaultInlineFlowItem(props, { bogiSpanFull: true }),
   'columns-3': renderColumns3Item,

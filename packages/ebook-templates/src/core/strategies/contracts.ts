@@ -144,9 +144,9 @@ export interface FillBodyRenderProps {
 }
 
 export interface FillInlineFlowOptions {
-  readonly inlineLineBlanks?: boolean
-  readonly passageStyle?: boolean
-  readonly omitMedia?: boolean
+  readonly lineBlanks?: 'block' | 'inline'
+  readonly flow?: 'lines' | 'prose'
+  readonly mediaPlacement?: 'inline' | 'external'
 }
 
 export interface FillItemRenderProps {

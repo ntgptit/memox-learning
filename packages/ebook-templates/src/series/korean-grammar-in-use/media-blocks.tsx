@@ -83,7 +83,6 @@ export function KgiuExampleBox({
   variant,
   columns,
   explicitLabel,
-  defaultLabel,
   framedLines,
   hasCaptions,
   renderFramedBody,
@@ -111,7 +110,7 @@ export function KgiuExampleBox({
     }
   }
   const useMultiColumn = columns !== undefined || appearance === 'columns-2'
-  const resolvedLabel = explicitLabel ?? (appearance !== undefined ? undefined : defaultLabel)
+  const resolvedLabel = explicitLabel
   const bodyOpts =
     prefixIndentByLineId.size > 0 || useMultiColumn || suppressBulletLineIds.size > 0
       ? {

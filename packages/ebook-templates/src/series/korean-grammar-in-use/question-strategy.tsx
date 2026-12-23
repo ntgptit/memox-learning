@@ -18,12 +18,10 @@ export const KgiuSharedExerciseTranslationContext = createContext<{
 function KgiuExerciseTranslationScope({
   blockId,
   hasTranslations = true,
-  keepEnglishPrompt = false,
   children,
 }: {
   blockId: string
   hasTranslations?: boolean
-  keepEnglishPrompt?: boolean
   children: ReactNode
 }): ReactNode {
   const host = useHost()
@@ -52,7 +50,6 @@ function KgiuExerciseTranslationScope({
   ) : null
 
   const scopedHost = { ...host, showTranslation: effectiveShow }
-  void keepEnglishPrompt
   return (
     <div data-kgiu-exercise-scope={blockId} className="flex flex-col gap-3">
       <KgiuExerciseToggleContext.Provider value={{ blockId, toggleControl }}>
@@ -66,10 +63,8 @@ function KgiuExerciseTranslationScope({
 
 export function createKgiuQuestionStrategy(options?: {
   hideExerciseTranslationsByDefault?: boolean
-  keepEnglishPrompt?: boolean
 }): QuestionPresentationStrategy {
   const hideByDefault = options?.hideExerciseTranslationsByDefault === true
-  const keepEnglishPrompt = options?.keepEnglishPrompt === true
   return {
     ...textbookQuestionStrategy,
     id: hideByDefault ? 'kgiu-korean-only-exercise' : 'kgiu-bilingual-exercise',
@@ -78,11 +73,7 @@ export function createKgiuQuestionStrategy(options?: {
     ItemGroups: KgiuItemGroups,
     ExerciseScope: hideByDefault
       ? ({ blockId, hasTranslations, children }) => (
-          <KgiuExerciseTranslationScope
-            blockId={blockId}
-            hasTranslations={hasTranslations}
-            keepEnglishPrompt={keepEnglishPrompt}
-          >
+          <KgiuExerciseTranslationScope blockId={blockId} hasTranslations={hasTranslations}>
             {children}
           </KgiuExerciseTranslationScope>
         )

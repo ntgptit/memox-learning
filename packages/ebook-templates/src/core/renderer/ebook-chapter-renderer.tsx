@@ -139,6 +139,8 @@ export interface EbookChapterRendererProps {
   volume?: EbookVolumeDefinition | null
   mode?: Exclude<EbookRenderMode, 'sheet'>
   activePageId?: string | null
+  initialTargetPageId?: string | null
+  progressiveMount?: boolean
   fontScale?: number
   showStudyGuide?: boolean
   availableMediaAssetIds?: ReadonlySet<string>
@@ -160,11 +162,16 @@ const PROGRESSIVE_PAGE_THRESHOLD = 16
 const PROGRESSIVE_INITIAL_PAGES = 3
 const PROGRESSIVE_BATCH_SIZE = 1
 
-function shouldMountProgressively(pageCount: number, activePageId: string | null): boolean {
+function shouldMountProgressively(pageCount: number, activePageId: string | null, override?: boolean): boolean {
   if (activePageId !== null || pageCount <= PROGRESSIVE_PAGE_THRESHOLD) return false
-  if (typeof window === 'undefined' || typeof navigator === 'undefined') return false
-  if (/jsdom/i.test(navigator.userAgent)) return false
-  return true
+  if (override !== undefined) return override
+  return typeof window !== 'undefined' && typeof navigator !== 'undefined' && !/jsdom/i.test(navigator.userAgent)
+}
+
+function initialMountedPageCount(pages: readonly EbookPageModel[], progressive: boolean, targetPageId?: string | null): number {
+  if (!progressive) return pages.length
+  const idx = targetPageId ? pages.findIndex((page) => page.pageId === targetPageId) : -1
+  return Math.min(pages.length, Math.max(PROGRESSIVE_INITIAL_PAGES, idx >= 0 ? idx + 1 : PROGRESSIVE_INITIAL_PAGES))
 }
 
 export function EbookChapterRenderer({
@@ -173,6 +180,8 @@ export function EbookChapterRenderer({
   volume = null,
   mode = 'crafted',
   activePageId = null,
+  initialTargetPageId = null,
+  progressiveMount,
   fontScale = 1,
   showStudyGuide,
   availableMediaAssetIds,
@@ -185,17 +194,18 @@ export function EbookChapterRenderer({
   const rootStyle = safeScale === 1 ? undefined : ({ '--eb-font-scale': String(safeScale) } as CSSProperties)
   const pageCount = document.pages.length
   const docIdentity = pagesToRender[0]?.pageId ?? ''
-  const progressive = shouldMountProgressively(pagesToRender.length, activePageId)
-  const [mountedState, setMountedState] = useState<{ key: string; count: number }>(() => ({
-    key: `${docIdentity}:${String(pagesToRender.length)}`,
-    count: progressive ? PROGRESSIVE_INITIAL_PAGES : pagesToRender.length,
-  }))
+  const progressive = shouldMountProgressively(pagesToRender.length, activePageId, progressiveMount)
+  const minInitialCount = initialMountedPageCount(pagesToRender, progressive, initialTargetPageId)
   const currentKey = `${docIdentity}:${String(pagesToRender.length)}`
+  const [mountedState, setMountedState] = useState<{ key: string; count: number }>(() => ({
+    key: currentKey,
+    count: minInitialCount,
+  }))
   const mountedCount = !progressive
     ? pagesToRender.length
     : mountedState.key === currentKey
-      ? Math.min(mountedState.count, pagesToRender.length)
-      : PROGRESSIVE_INITIAL_PAGES
+      ? Math.min(pagesToRender.length, Math.max(mountedState.count, minInitialCount))
+      : minInitialCount
 
   useEffect(() => {
     if (!progressive || mountedCount >= pagesToRender.length) return
@@ -208,7 +218,7 @@ export function EbookChapterRenderer({
         if (cancelled) return
         startTransition(() => {
           setMountedState((prev) => {
-            const base = prev.key === currentKey ? prev.count : PROGRESSIVE_INITIAL_PAGES
+            const base = prev.key === currentKey ? Math.max(prev.count, minInitialCount) : minInitialCount
             return { key: currentKey, count: Math.min(pagesToRender.length, base + PROGRESSIVE_BATCH_SIZE) }
           })
         })
@@ -219,7 +229,7 @@ export function EbookChapterRenderer({
       window.cancelAnimationFrame(rafId)
       if (timerId !== null) clearTimeout(timerId)
     }
-  }, [currentKey, mountedCount, pagesToRender.length, progressive])
+  }, [currentKey, minInitialCount, mountedCount, pagesToRender.length, progressive])
 
   const replayCues = useMemo(() => collectReplayCues(document), [document])
   const pageIndexById = useMemo(() => {

@@ -145,6 +145,7 @@ export function EbookReaderScreen({
       showStudyGuide={reader.showStudyGuide}
       selectedLanguageId={reader.selectedLanguageId}
       activePageId={reader.activePageId}
+      initialTargetPageId={reader.initialTargetPageId}
       offlineStatus={reader.offlineStatus}
       downloadBusy={reader.downloadBusy}
       downloadedOnDevice={reader.downloadedOnDevice}

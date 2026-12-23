@@ -292,7 +292,7 @@ export const kgiuBeginnerKit: EbookTemplateKit = defineEbookKit({
   strategies: {
     ...defaultStrategies,
     pageLayout: beginnerPageLayout,
-    question: createKgiuQuestionStrategy({ hideExerciseTranslationsByDefault: true, keepEnglishPrompt: true }),
+    question: createKgiuQuestionStrategy({ hideExerciseTranslationsByDefault: true }),
     exerciseBehavior: retryThenRevealBehavior,
     audioTrigger: kgiuDiscAudioStrategy,
   },

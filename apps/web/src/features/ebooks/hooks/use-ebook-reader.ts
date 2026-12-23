@@ -65,6 +65,7 @@ export interface UseEbookReaderResult {
   translations: Readonly<Record<string, string>>
   sourceTranslations: Readonly<Record<string, Readonly<Record<string, string>>>>
   activePageId: string | null
+  initialTargetPageId: string | null
   onSelectPage: (pageId: string | null) => void
   answers: Readonly<Record<string, EbookAnswerState>>
   onAnswerChange: (ref: { blockId: string; itemId: string; exerciseVersion: number }, value: EbookAnswerValue) => void
@@ -218,7 +219,7 @@ export function useEbookReader({
 
   const download = useEbookOfflineDownload(ebookId, templateKey)
 
-  const { persistPageAnchor } = useEbookReadingAnchor({
+  const { persistPageAnchor, initialTargetPageId } = useEbookReadingAnchor({
     database,
     userId,
     ebookId,
@@ -286,6 +287,7 @@ export function useEbookReader({
     translations,
     sourceTranslations,
     activePageId,
+    initialTargetPageId,
     onSelectPage,
     ...answerState,
     audio,
