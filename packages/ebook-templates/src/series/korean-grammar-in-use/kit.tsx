@@ -12,11 +12,8 @@ import { groupFrameRuns, renderFrameBlocks, type FrameRenderProps } from '../../
 import { kgiuDiscAudioStrategy } from './audio-disc.tsx'
 import { KgiuCueTable } from './cue-table.tsx'
 import { KgiuExerciseMatch } from './match-exercise.tsx'
-import {
-  createKgiuQuestionStrategy,
-  KgiuContinuedFirstContext,
-  KgiuSharedExerciseTranslationContext,
-} from './question-strategy.tsx'
+import { KgiuDialogueBlock, KgiuExampleBox, KgiuLabeledDiagram } from './media-blocks.tsx'
+import { createKgiuQuestionStrategy, KgiuContinuedFirstContext, KgiuSharedExerciseTranslationContext } from './question-strategy.tsx'
 import { KgiuDrillTipContext, KgiuSpeakingDrill, KgiuTipBubble } from './speaking-drill.tsx'
 
 export function shouldShowKgiuHeadingTranslation(
@@ -130,7 +127,7 @@ export function KgiuImagePlaceholder({
         <circle cx="8.5" cy="9.5" r="1.5" />
         <path d="m21 15-4.5-4.5a2 2 0 0 0-2.8 0L7 17" />
       </svg>
-      {resolvedAlt ? <span className="line-clamp-4 max-w-prose text-pretty text-xs leading-relaxed">{renderInlineEmphasis(resolvedAlt)}</span> : null}
+      {resolvedAlt ? <span data-slot="placeholder-label" className="line-clamp-4 max-w-prose text-pretty text-xs leading-relaxed">{renderInlineEmphasis(resolvedAlt)}</span> : null}
     </div>
   )
 }
@@ -909,6 +906,9 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
 
 export const kgiuSeriesOptionalCapabilities: EbookOptionalCapabilities = {
   CueTable: (props) => <KgiuCueTable {...props} />,
+  DialogueBlock: (props) => <KgiuDialogueBlock {...props} />,
+  ExampleBox: (props) => <KgiuExampleBox {...props} />,
+  LabeledDiagram: (props) => <KgiuLabeledDiagram {...props} />,
   SpeakingDrill: (props) => <KgiuSpeakingDrill {...props} />,
   ExerciseMatch: (props) => <KgiuExerciseMatch {...props} />,
   IllustrationGallery: (props) => <KgiuIllustrationGallery {...props} />,

@@ -266,12 +266,12 @@
 }
 
 /* B6: Single-column What's the Difference? white card (SC 108) — bullets on speakerless lines, normal-weight hanging speakers */
-[data-book="korean-grammar-in-use/beginner"] .kgiu-beg-compare-card [data-kgiu-example="warmup"] .eb-example-line:not([data-line-prefix="arrow"]):not([data-line-speaker="true"]) .eb-example-line-source > p {
+[data-book="korean-grammar-in-use/beginner"] .kgiu-beg-compare-card [data-kgiu-example="warmup"] .eb-example-line:not([data-line-prefix="arrow"]):not([data-line-speaker="true"]) .eb-example-line-source [data-slot="source-text"] {
   position: relative;
   padding-left: 16px;
 }
 
-[data-book="korean-grammar-in-use/beginner"] .kgiu-beg-compare-card [data-kgiu-example="warmup"] .eb-example-line:not([data-line-prefix="arrow"]):not([data-line-speaker="true"]) .eb-example-line-source > p::before {
+[data-book="korean-grammar-in-use/beginner"] .kgiu-beg-compare-card [data-kgiu-example="warmup"] .eb-example-line:not([data-line-prefix="arrow"]):not([data-line-speaker="true"]) .eb-example-line-source [data-slot="source-text"]::before {
   content: '•';
   position: absolute;
   left: 0;
@@ -283,7 +283,7 @@
   padding-left: 16px;
 }
 
-[data-book="korean-grammar-in-use/beginner"] .kgiu-beg-compare-card [data-kgiu-example="warmup"] .eb-example-line[data-line-speaker="true"] .eb-example-line-source > p {
+[data-book="korean-grammar-in-use/beginner"] .kgiu-beg-compare-card [data-kgiu-example="warmup"] .eb-example-line[data-line-speaker="true"] .eb-example-line-source [data-slot="source-text"] {
   padding-left: 3rem;
   text-indent: -3rem;
 }

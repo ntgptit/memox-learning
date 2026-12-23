@@ -49,7 +49,7 @@ function ChalkboardPoster({ block }: { block: ArtifactCardBlock }): ReactNode {
   const { title, fields, lines, avatarAssetId } = block.payload
   const tr = (key: string, source?: string) => resolveTranslation(host, key, source)
   return (
-    <div data-artifact-variant="chalkboard-poster" className="mx-auto flex w-full max-w-lg flex-col items-center">
+    <div data-artifact-variant="chalkboard-poster" data-slot="artifact-surface" className="mx-auto flex w-full max-w-lg flex-col items-center">
       <svg aria-hidden="true" viewBox="0 0 220 26" className="h-6 w-52 overflow-visible">
         <path d="M10 26 L110 4 L210 26" fill="none" stroke="currentColor" strokeWidth="1.8" opacity="0.55" />
         <circle cx="110" cy="4" r="3" fill="currentColor" opacity="0.65" />

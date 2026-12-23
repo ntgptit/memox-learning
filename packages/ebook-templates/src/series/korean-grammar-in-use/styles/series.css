@@ -182,7 +182,7 @@
 }
 
 /* Artifact card (diary / news) serif paper card (US-28) */
-[data-book^="korean-grammar-in-use/"] [data-block-kind="artifact-card"] > div {
+[data-book^="korean-grammar-in-use/"] [data-block-kind="artifact-card"] [data-slot="artifact-surface"] {
   background-color: var(--eb-paper);
   border-color: var(--eb-paper-edge);
 }
@@ -537,12 +537,12 @@
 }
 
 /* Requirement #12: bullet dot on prose example-box Korean lines, suppressed on → or = or speaker dialogue lines */
-[data-book^="korean-grammar-in-use/"] [data-kgiu-example="prose"] .eb-example-line:not([data-line-prefix="arrow"]):not([data-line-speaker="true"]) .eb-example-line-source > p {
+[data-book^="korean-grammar-in-use/"] [data-kgiu-example="prose"] .eb-example-line:not([data-line-prefix="arrow"]):not([data-line-speaker="true"]) .eb-example-line-source [data-slot="source-text"] {
   position: relative;
   padding-left: 16px;
 }
 
-[data-book^="korean-grammar-in-use/"] [data-kgiu-example="prose"] .eb-example-line:not([data-line-prefix="arrow"]):not([data-line-speaker="true"]) .eb-example-line-source > p::before {
+[data-book^="korean-grammar-in-use/"] [data-kgiu-example="prose"] .eb-example-line:not([data-line-prefix="arrow"]):not([data-line-speaker="true"]) .eb-example-line-source [data-slot="source-text"]::before {
   content: '•';
   position: absolute;
   left: 0;
@@ -550,7 +550,7 @@
   font-weight: 700;
 }
 
-[data-book^="korean-grammar-in-use/"] [data-kgiu-example="prose"] .eb-example-line[data-line-prefix="arrow"] .eb-example-line-source > p {
+[data-book^="korean-grammar-in-use/"] [data-kgiu-example="prose"] .eb-example-line[data-line-prefix="arrow"] .eb-example-line-source [data-slot="source-text"] {
   padding-left: 16px;
 }
 
@@ -568,7 +568,7 @@
   padding-left: 1.75rem;
 }
 
-[data-book^="korean-grammar-in-use/"] [data-kgiu-example="word-forms"] .eb-example-line-source > p {
+[data-book^="korean-grammar-in-use/"] [data-kgiu-example="word-forms"] .eb-example-line-source [data-slot="source-text"] {
   font-family: var(--kgiu-serif);
   font-size: calc(1rem * var(--eb-font-scale, 1));
   line-height: 1.6;
@@ -612,7 +612,7 @@
     margin-top: -1.5rem;
   }
 
-  [data-book="korean-grammar-in-use/advanced"] [data-block-kind="section-heading"]:has([data-kgiu-heading="lesson"]) + [data-block-kind="dialogue"][data-appearance="translation-box"] .eb-dialogue > div:first-child {
+  [data-book="korean-grammar-in-use/advanced"] [data-block-kind="section-heading"]:has([data-kgiu-heading="lesson"]) + [data-block-kind="dialogue"][data-appearance="translation-box"] .eb-dialogue [data-slot="dialogue-body"] {
     padding-top: 3.5rem;
   }
 
@@ -1101,8 +1101,8 @@
   overflow: hidden;
 }
 
-[data-book^="korean-grammar-in-use/"] .kgiu-img-placeholder > span,
-[data-book^="korean-grammar-in-use/"] .eb-image-placeholder > span {
+[data-book^="korean-grammar-in-use/"] .kgiu-img-placeholder [data-slot="placeholder-label"],
+[data-book^="korean-grammar-in-use/"] .eb-image-placeholder [data-slot="placeholder-label"] {
   max-height: 100%;
   overflow: hidden;
 }
@@ -1744,7 +1744,7 @@
   }
 
   /* Advanced: full-bleed ice-blue warmup dialogue band (UO-5 / US-6) */
-  [data-book="korean-grammar-in-use/advanced"] [data-block-kind="dialogue"][data-appearance="translation-box"] .eb-dialogue > div:first-child {
+  [data-book="korean-grammar-in-use/advanced"] [data-block-kind="dialogue"][data-appearance="translation-box"] .eb-dialogue [data-slot="dialogue-body"] {
     margin-inline: -2rem;
     padding: 1.5rem 2rem;
   }
@@ -1820,28 +1820,25 @@
   }
 
   /* D5: Preserve pattern/head/changed/row-header background on sticky col-0 cells on mobile */
-  [data-book^="korean-grammar-in-use/"] .kgiu-table-shell table.eb-cue-table-sticky > tbody > tr > td[data-cell-tone="pattern"]:first-child,
-  [data-book^="korean-grammar-in-use/"] .kgiu-table-shell table.eb-cue-table-sticky > tbody > tr > th[data-cell-tone="pattern"]:first-child {
+  [data-book^="korean-grammar-in-use/"] .kgiu-table-shell .eb-cue-table-sticky [data-sticky-col="true"][data-cell-tone="pattern"] {
     background-color: var(--kgiu-table-pattern-bg, var(--eb-accent-soft));
   }
 
-  [data-book^="korean-grammar-in-use/"] .kgiu-table-shell table.eb-cue-table-sticky > tbody > tr > td[data-cell-tone="head"]:first-child,
-  [data-book^="korean-grammar-in-use/"] .kgiu-table-shell table.eb-cue-table-sticky > tbody > tr > th[data-cell-tone="head"]:first-child {
+  [data-book^="korean-grammar-in-use/"] .kgiu-table-shell .eb-cue-table-sticky [data-sticky-col="true"][data-cell-tone="head"] {
     background-color: var(--kgiu-tbl-num-head);
   }
 
-  [data-book^="korean-grammar-in-use/"] .kgiu-table-shell table.eb-cue-table-sticky > tbody > tr > td[data-cell-tone="changed"]:first-child,
-  [data-book^="korean-grammar-in-use/"] .kgiu-table-shell table.eb-cue-table-sticky > tbody > tr > th[data-cell-tone="changed"]:first-child {
+  [data-book^="korean-grammar-in-use/"] .kgiu-table-shell .eb-cue-table-sticky [data-sticky-col="true"][data-cell-tone="changed"] {
     background-color: var(--kgiu-tbl-changed-bg);
   }
 
-  [data-book^="korean-grammar-in-use/"] .kgiu-table-shell table.eb-cue-table-sticky > tbody > tr > th[data-row-header="true"]:first-child:not([data-cell-tone]) {
+  [data-book^="korean-grammar-in-use/"] .kgiu-table-shell .eb-cue-table-sticky [data-sticky-col="true"][data-row-header="true"]:not([data-cell-tone]) {
     background-color: var(--kgiu-table-rowhead-bg, var(--eb-surface-soft));
   }
 
-  [data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="voice"] table.eb-cue-table-sticky > tbody > tr > th[data-row-header="true"]:first-child:not([data-cell-tone]),
-  [data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="irregular-table"] table.eb-cue-table-sticky > tbody > tr > th[data-row-header="true"]:first-child:not([data-cell-tone]),
-  [data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="situation-table"] table.eb-cue-table-sticky > tbody > tr > th[data-row-header="true"]:first-child:not([data-cell-tone]) {
+  [data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="voice"] .eb-cue-table-sticky [data-sticky-col="true"][data-row-header="true"]:not([data-cell-tone]),
+  [data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="irregular-table"] .eb-cue-table-sticky [data-sticky-col="true"][data-row-header="true"]:not([data-cell-tone]),
+  [data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="situation-table"] .eb-cue-table-sticky [data-sticky-col="true"][data-row-header="true"]:not([data-cell-tone]) {
     background-color: var(--eb-paper);
   }
 
@@ -1865,7 +1862,7 @@
   }
 
   /* Advanced warmup mobile full-bleed */
-  [data-book="korean-grammar-in-use/advanced"] [data-block-kind="dialogue"][data-appearance="translation-box"] .eb-dialogue > div:first-child {
+  [data-book="korean-grammar-in-use/advanced"] [data-block-kind="dialogue"][data-appearance="translation-box"] .eb-dialogue [data-slot="dialogue-body"] {
     margin-inline: -1rem;
     padding: 1.25rem 1rem;
   }

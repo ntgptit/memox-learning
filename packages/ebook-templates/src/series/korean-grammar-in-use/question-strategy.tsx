@@ -5,6 +5,7 @@ import { renderInlineEmphasis, stripInlineEmphasis } from '../../core/primitives
 import type { QuestionPresentationStrategy } from '../../core/strategies/contracts.ts'
 import { textbookQuestionStrategy } from '../../core/strategies/question-textbook.tsx'
 import { KgiuFillBody, KgiuFillItem } from './fill-layouts.tsx'
+import { KgiuItemGroups } from './media-blocks.tsx'
 
 const CIRCLED_NUMS = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'] as const
 const HAS_CIRCLED_PREFIX_RE = /^\s*[①-⑩]/
@@ -55,7 +56,6 @@ function KgiuExerciseTranslationScope({
 
   const scopedHost = { ...host, showTranslation: effectiveShow }
   void keepEnglishPrompt
-
   return (
     <div data-kgiu-exercise-scope={blockId} className="flex flex-col gap-3">
       <KgiuExerciseToggleContext.Provider value={{ blockId, toggleControl }}>
@@ -78,6 +78,7 @@ export function createKgiuQuestionStrategy(options?: {
     id: hideByDefault ? 'kgiu-korean-only-exercise' : 'kgiu-bilingual-exercise',
     FillBody: KgiuFillBody,
     FillItem: KgiuFillItem,
+    ItemGroups: KgiuItemGroups,
     ExerciseScope: hideByDefault
       ? ({ blockId, hasTranslations, children }) => (
           <KgiuExerciseTranslationScope

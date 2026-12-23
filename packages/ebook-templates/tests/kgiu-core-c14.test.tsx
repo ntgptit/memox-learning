@@ -9,6 +9,7 @@ import {
   type EbookChapterDocument,
   type EbookExerciseBlock,
 } from '../src/core/schema/index.ts'
+import { loadVolumeDefinition } from '../src/volumes/registry.ts'
 
 afterEach(cleanup)
 
@@ -42,7 +43,7 @@ function makeHost(overrides: Partial<EbookRuntimeHost> = {}): EbookRuntimeHost {
 }
 
 describe('C14: block-level materialBlockIds and labeled-diagram appearance=numbers + hotspots[].marker', () => {
-  it('renders shared material once, after prompt and wordBank and before items, and renders labeled-diagram appearance=numbers with marker and verbatim aria-label', () => {
+  it('renders shared material once, after prompt and wordBank and before items, and renders labeled-diagram appearance=numbers with marker and verbatim aria-label in KGIU kit', async () => {
     const doc: EbookChapterDocument = {
       schemaVersion: 1,
       templateKey: 'korean-grammar-in-use/beginner',
@@ -114,8 +115,14 @@ describe('C14: block-level materialBlockIds and labeled-diagram appearance=numbe
     expect(idxMaterial).toBeGreaterThan(idxWordBank)
     expect(idxItem).toBeGreaterThan(idxMaterial)
 
-    // labeled-diagram appearance=numbers: pins show marker (fallback idx+1), aria-label uses verbatim label, no hotspot chip list
-    const pins = matNodes[0]!.querySelectorAll('[data-diagram-pin]')
+    // KGIU kit handles labeled-diagram appearance=numbers: pins show marker (fallback idx+1), aria-label uses verbatim label, no hotspot chip list
+    const kgiuVol = await loadVolumeDefinition('korean-grammar-in-use/beginner')
+    expect(kgiuVol).not.toBeNull()
+    const { container: crafted } = render(
+      <EbookChapterRenderer document={doc} host={makeHost()} volume={kgiuVol} mode="crafted" />,
+    )
+    const craftedMat = crafted.querySelector('[data-block="mat-diag"]')!
+    const pins = craftedMat.querySelectorAll('[data-diagram-pin]')
     expect(pins.length).toBe(3)
     expect(pins[0]?.textContent).toBe('1')
     expect(pins[0]?.getAttribute('aria-label')).toBe('왼쪽 1')
@@ -123,8 +130,8 @@ describe('C14: block-level materialBlockIds and labeled-diagram appearance=numbe
     expect(pins[1]?.getAttribute('aria-label')).toBe('오른쪽 1')
     expect(pins[2]?.textContent).toBe('3')
     expect(pins[2]?.getAttribute('aria-label')).toBe('그림 3')
-    expect(matNodes[0]!.textContent).not.toContain('왼쪽 1')
-    expect(matNodes[0]!.textContent).not.toContain('오른쪽 1')
+    expect(craftedMat.textContent).not.toContain('왼쪽 1')
+    expect(craftedMat.textContent).not.toContain('오른쪽 1')
   })
 
   it('marks exercise items unavailable_media when a block-level materialBlockIds image is missing', () => {

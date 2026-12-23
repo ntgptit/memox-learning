@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderInlineEmphasis } from '../src/core/primitives/index.ts'
 import { defineEbookKit, EbookChapterRenderer, fallbackReadingKit, type EbookRuntimeHost, type EbookVolumeDefinition } from '../src/core/renderer/index.ts'
 import { ebookChapterDocumentSchema, type EbookChapterDocument } from '../src/core/schema/index.ts'
+import { loadVolumeDefinition } from '../src/volumes/registry.ts'
 
 afterEach(cleanup)
 
@@ -236,7 +237,7 @@ describe('C1, C13, D1, D2, D5, D11: appearance, page-note marker/level, translat
     })
   })
 
-  it('groups dialogue translations below dialogue when appearance is translation-box (D5) and sets lang + hides duplicate translations (D1)', () => {
+  it('groups dialogue translations below dialogue when appearance is translation-box (D5) in KGIU kit and sets lang + hides duplicate translations (D1)', async () => {
     const doc: EbookChapterDocument = {
       schemaVersion: 1,
       templateKey: 'korean-grammar-in-use/advanced',
@@ -289,7 +290,9 @@ describe('C1, C13, D1, D2, D5, D11: appearance, page-note marker/level, translat
       },
     })
 
-    const { container, rerender } = render(<EbookChapterRenderer document={doc} host={host} volume={null} mode="reading" />)
+    const kgiuAdv = await loadVolumeDefinition('korean-grammar-in-use/advanced')
+    expect(kgiuAdv).not.toBeNull()
+    const { container, rerender } = render(<EbookChapterRenderer document={doc} host={host} volume={kgiuAdv} mode="crafted" />)
     expect(container.querySelector('[data-ebook-root]')?.getAttribute('lang')).toBe('ko')
 
     const dialogueEl = container.querySelector('[data-block="d-box"]')!
@@ -300,7 +303,7 @@ describe('C1, C13, D1, D2, D5, D11: appearance, page-note marker/level, translat
     expect(box?.textContent).not.toContain('OK')
 
     // Per-line translations should NOT be duplicated inside the lines when appearance=translation-box
-    const lineNodes = dialogueEl.querySelectorAll('.eb-dialogue-line')
+    const lineNodes = dialogueEl.querySelectorAll('[data-kgiu-dialogue-item="translation-box"]')
     expect(lineNodes.length).toBe(2)
     expect(lineNodes[0]?.textContent).not.toContain('The weather is nice today.')
 
@@ -312,7 +315,7 @@ describe('C1, C13, D1, D2, D5, D11: appearance, page-note marker/level, translat
     expect(exTrs[0]?.getAttribute('lang')).toBe('en')
 
     // Turning showTranslation off removes the translation box
-    rerender(<EbookChapterRenderer document={doc} host={{ ...host, showTranslation: false }} volume={null} mode="reading" />)
+    rerender(<EbookChapterRenderer document={doc} host={{ ...host, showTranslation: false }} volume={kgiuAdv} mode="crafted" />)
     expect(container.querySelector('[data-dialogue-translation-box]')).toBeNull()
   })
 

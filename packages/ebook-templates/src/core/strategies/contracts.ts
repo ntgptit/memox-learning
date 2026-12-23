@@ -165,11 +165,26 @@ export interface FillItemRenderProps {
   readonly renderSingleBlank: (opts?: { readonly useEmUnits?: boolean }) => ReactNode
 }
 
+export interface QuestionItemGroupEntry {
+  readonly groupId: string
+  readonly index: number
+  readonly alt?: string
+  readonly renderStimulus: (opts?: { readonly framed?: boolean }) => ReactNode
+  readonly items: readonly ReactNode[]
+}
+
+export interface QuestionItemGroupsProps {
+  readonly blockId: string
+  readonly appearance?: string
+  readonly groups: readonly QuestionItemGroupEntry[]
+}
+
 export interface QuestionPresentationStrategy {
   readonly id: string
   readonly ExerciseScope?: (props: { blockId: string; blockKind: string; hasTranslations?: boolean; children: ReactNode }) => ReactNode
   readonly BlockPrompt: (props: QuestionBlockPromptProps) => ReactNode
   readonly ItemFrame: (props: QuestionItemFrameProps) => ReactNode
+  readonly ItemGroups?: (props: QuestionItemGroupsProps) => ReactNode
   readonly FillBody?: (props: FillBodyRenderProps) => ReactNode
   readonly FillItem?: (props: FillItemRenderProps) => ReactNode
   readonly ChoiceList: (props: {

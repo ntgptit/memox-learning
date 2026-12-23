@@ -160,28 +160,30 @@ export function ExerciseItemGroups({
   itemIds: readonly string[]
   rows: readonly ReactNode[]
 }): ReactNode {
-  const { coreKit } = useKit()
+  const { coreKit, strategies } = useKit()
   const rowById = new Map(itemIds.map((itemId, idx) => [itemId, rows[idx]]))
-  const isPictureLeft = appearance === 'picture-left'
+  const CustomItemGroups = strategies.question.ItemGroups
+  if (CustomItemGroups !== undefined) {
+    return (
+      <CustomItemGroups
+        blockId={blockId}
+        appearance={appearance}
+        groups={groups.map((group, groupIdx) => ({
+          groupId: group.groupId,
+          index: groupIdx,
+          alt: group.alt,
+          renderStimulus: (opts) => (
+            <GroupStimulus blockId={blockId} group={group} groupNumber={groupIdx + 1} pictureLeft={opts?.framed === false} />
+          ),
+          items: group.itemIds.map((itemId) => rowById.get(itemId)),
+        }))}
+      />
+    )
+  }
   return (
     <div data-groups-appearance={appearance} className="flex flex-col gap-6">
       {groups.map((group, groupIdx) => {
         const numberId = `${blockId}-group-${String(groupIdx + 1)}`
-        if (isPictureLeft) {
-          return (
-            <div
-              key={group.groupId}
-              data-item-group={group.groupId}
-              data-picture-left="true"
-              role="group"
-              aria-label={group.alt ?? `#${String(groupIdx + 1)}`}
-              className="flex flex-col gap-3 sm:grid sm:grid-cols-[minmax(11rem,28%)_minmax(0,1fr)] sm:items-start sm:gap-5"
-            >
-              <GroupStimulus blockId={blockId} group={group} groupNumber={groupIdx + 1} pictureLeft />
-              <div className="flex min-w-0 flex-col gap-2.5">{group.itemIds.map((itemId) => rowById.get(itemId))}</div>
-            </div>
-          )
-        }
         return (
           <div key={group.groupId} data-item-group={group.groupId} role="group" aria-labelledby={numberId} className="flex flex-col gap-3">
             <div className="flex items-start gap-2">

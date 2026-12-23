@@ -50,7 +50,9 @@ export const fallbackReadingCoreKit: EbookCoreKit = {
             : 'rounded-xl border border-border bg-muted/40 p-4'
       }
     >
-      {label ? <div className="mb-2 text-sm font-semibold text-muted-foreground">{renderInlineEmphasis(label)}</div> : null}
+      {label && appearance !== 'prose' ? (
+        <div className="mb-2 text-sm font-semibold text-muted-foreground">{renderInlineEmphasis(label)}</div>
+      ) : null}
       <div className="flex flex-col gap-2">{children}</div>
     </div>
   ),

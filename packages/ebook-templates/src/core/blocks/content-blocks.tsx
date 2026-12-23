@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import type { DialogueBlockLineView } from '../kit/contract.ts'
 import { useEbookRenderContext, useHost, useKit } from '../kit/context.tsx'
 import { BookRevealDisclosure, BookTableGroupLabel, renderInlineEmphasis, stripInlineEmphasis } from '../primitives/index.ts'
 import {
@@ -1001,27 +1002,32 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
     case 'dialogue': {
       const speakerMap = new Map(block.payload.speakers.map((s) => [s.speakerId, s.name]))
       const hasHeader = Boolean(block.payload.title || block.payload.audioCue)
-      const isTranslationBox = block.appearance === 'translation-box'
-      const boxedTranslations = isTranslationBox
-        ? block.payload.lines.flatMap((line) => {
-            const text = tr(translationKey.line(line.lineId), line.text)
-            if (!text) return []
-            return [{ lineId: line.lineId, speaker: speakerMap.get(line.speakerId) ?? line.speakerId, text }]
-          })
-        : []
       const hasSceneImages = block.payload.lines.some((line) => line.assetId !== undefined)
-      const renderDialogueLine = (line: (typeof block.payload.lines)[number], idx: number) => {
+      const lineViews = block.payload.lines.map((line) => ({
+        lineId: line.lineId,
+        speaker: speakerMap.get(line.speakerId) ?? line.speakerId,
+        text: line.text,
+        translation: tr(translationKey.line(line.lineId), line.text),
+        groupStart: line.groupStart,
+        audioCue: line.audioCue ? <AudioTrigger cue={line.audioCue} /> : undefined,
+      }))
+      const lineViewById = new Map(lineViews.map((v) => [v.lineId, v]))
+      const renderDialogueLine = (
+        line: DialogueBlockLineView,
+        idx: number,
+        opts?: { readonly omitTranslation?: boolean },
+      ) => {
         const item = (
           <coreKit.DialogueItem
             key={line.lineId}
-            speaker={speakerMap.get(line.speakerId) ?? line.speakerId}
-            translation={isTranslationBox ? undefined : tr(translationKey.line(line.lineId), line.text)}
+            speaker={line.speaker}
+            translation={opts?.omitTranslation ? undefined : line.translation}
             translationLang={host.translationLang}
             appearance={block.appearance}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-pretty">{renderInlineEmphasis(line.text)}</p>
-              {line.audioCue ? <AudioTrigger cue={line.audioCue} /> : null}
+              {line.audioCue}
             </div>
           </coreKit.DialogueItem>
         )
@@ -1036,7 +1042,47 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
           </div>
         )
       }
-      const scenes = hasSceneImages ? groupLinesByScene(block.payload.lines) : null
+      const rawScenes = hasSceneImages ? groupLinesByScene(block.payload.lines) : null
+      const sceneViews = rawScenes
+        ? rawScenes.map((scene) => ({
+            key: scene.key,
+            assetId: scene.assetId,
+            alt: scene.alt,
+            groupStart: scene.groupStart,
+            lines: scene.lines.map((l) => lineViewById.get(l.lineId)!),
+          }))
+        : null
+      const renderSceneMedia = (scene: { assetId?: string; alt?: string }): ReactNode => {
+        if (!scene.assetId) return null
+        const imgSrc = host.resolveMediaUrl(scene.assetId)
+        const meta = host.resolveMediaMeta?.(scene.assetId)
+        const useMetaAlt = host.showTranslation && Boolean(meta?.alt)
+        const rawAlt = useMetaAlt ? meta!.alt! : (scene.alt ?? meta?.alt ?? '')
+        const alt = stripInlineEmphasis(rawAlt)
+        const aspectStyle = meta?.width && meta?.height ? { aspectRatio: `${String(meta.width)} / ${String(meta.height)}` } : undefined
+        if (imgSrc) {
+          return <img src={imgSrc} alt={alt} data-media-slot={scene.assetId} className="max-h-48 w-auto shrink-0 rounded-xl object-contain sm:w-44" />
+        }
+        return (
+          <div role="img" aria-label={alt} lang={useMetaAlt ? host.translationLang : undefined} data-media-slot={scene.assetId} style={aspectStyle} className="eb-image-placeholder flex min-h-24 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-border p-3 text-center text-xs sm:w-44">
+            <span data-slot="placeholder-label" className="line-clamp-4">{renderInlineEmphasis(rawAlt)}</span>
+          </div>
+        )
+      }
+      if (capabilities.DialogueBlock !== undefined) {
+        return (
+          <capabilities.DialogueBlock
+            appearance={block.appearance}
+            title={block.payload.title}
+            audioCue={block.payload.audioCue ? <AudioTrigger cue={block.payload.audioCue} /> : undefined}
+            translationLang={host.translationLang}
+            lines={lineViews}
+            scenes={sceneViews}
+            renderLine={renderDialogueLine}
+            renderSceneMedia={renderSceneMedia}
+          />
+        )
+      }
       return (
         <div data-appearance={block.appearance} className="eb-dialogue flex flex-col gap-3">
           {hasHeader ? (
@@ -1045,77 +1091,29 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
               {block.payload.audioCue ? <AudioTrigger cue={block.payload.audioCue} /> : null}
             </div>
           ) : null}
-          {scenes ? (
-            <div className="flex flex-col gap-3">
-              {scenes.map((scene, sceneIdx) => {
-                const imgSrc = scene.assetId ? host.resolveMediaUrl(scene.assetId) : null
-                const meta = scene.assetId ? host.resolveMediaMeta?.(scene.assetId) : undefined
-                const useMetaAlt = host.showTranslation && Boolean(meta?.alt)
-                const rawAlt = useMetaAlt ? meta!.alt! : (scene.alt ?? meta?.alt ?? '')
-                const alt = stripInlineEmphasis(rawAlt)
-                const aspectStyle =
-                  meta?.width && meta?.height
-                    ? { aspectRatio: `${String(meta.width)} / ${String(meta.height)}` }
-                    : undefined
-                return (
-                  <div
-                    key={scene.key}
-                    data-line-scene={scene.assetId ? '' : undefined}
-                    data-group-start={scene.groupStart ? 'true' : undefined}
-                    className={`eb-line-scene flex flex-col gap-2.5 sm:flex-row sm:items-start sm:gap-4 ${
-                      scene.groupStart && sceneIdx > 0 ? 'border-t border-[var(--eb-paper-edge)]/60 pt-3' : ''
-                    }`}
-                  >
-                    {scene.assetId ? (
-                      imgSrc ? (
-                        <img
-                          src={imgSrc}
-                          alt={alt}
-                          data-media-slot={scene.assetId}
-                          className="max-h-48 w-auto shrink-0 rounded-xl object-contain sm:w-44"
-                        />
-                      ) : (
-                        <div
-                          role="img"
-                          aria-label={alt}
-                          lang={useMetaAlt ? host.translationLang : undefined}
-                          data-media-slot={scene.assetId}
-                          style={aspectStyle}
-                          className="eb-image-placeholder flex min-h-24 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-border p-3 text-center text-xs sm:w-44"
-                        >
-                          <span className="line-clamp-4">{renderInlineEmphasis(rawAlt)}</span>
-                        </div>
-                      )
-                    ) : null}
-                    <div className="flex min-w-0 flex-1 flex-col gap-2">
-                      {scene.lines.map((line, idx) => renderDialogueLine(line, idx))}
-                    </div>
+          {sceneViews ? (
+            <div data-slot="dialogue-body" className="flex flex-col gap-3">
+              {sceneViews.map((scene, sceneIdx) => (
+                <div
+                  key={scene.key}
+                  data-line-scene={scene.assetId ? '' : undefined}
+                  data-group-start={scene.groupStart ? 'true' : undefined}
+                  className={`eb-line-scene flex flex-col gap-2.5 sm:flex-row sm:items-start sm:gap-4 ${
+                    scene.groupStart && sceneIdx > 0 ? 'border-t border-[var(--eb-paper-edge)]/60 pt-3' : ''
+                  }`}
+                >
+                  {renderSceneMedia(scene)}
+                  <div className="flex min-w-0 flex-1 flex-col gap-2">
+                    {scene.lines.map((line, idx) => renderDialogueLine(line, idx))}
                   </div>
-                )
-              })}
-            </div>
-          ) : (
-            <div className="flex flex-col gap-2">
-              {block.payload.lines.map((line, idx) => renderDialogueLine(line, idx))}
-            </div>
-          )}
-          {boxedTranslations.length > 0 ? (
-            <div
-              data-dialogue-translation-box=""
-              lang={host.translationLang}
-              className="eb-dialogue-translation-box flex flex-col gap-1.5 rounded-xl border p-3 text-sm"
-            >
-              {boxedTranslations.map((entry) => (
-                <div key={entry.lineId} className="eb-dialogue-tr-row grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2.5">
-                  <span className="eb-dialogue-tr-who shrink-0 font-semibold">
-                    {renderInlineEmphasis(entry.speaker)}
-                    <span data-speaker-colon="">:</span>
-                  </span>
-                  <p className="eb-dialogue-translation min-w-0 text-pretty">{renderInlineEmphasis(entry.text)}</p>
                 </div>
               ))}
             </div>
-          ) : null}
+          ) : (
+            <div data-slot="dialogue-body" className="flex flex-col gap-2">
+              {lineViews.map((line, idx) => renderDialogueLine(line, idx))}
+            </div>
+          )}
         </div>
       )
     }
@@ -1228,30 +1226,20 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
 
     case 'example-box': {
       const variant = block.payload.variant ?? 'default'
-      const isWordForms = block.appearance === 'word-forms'
-      const wordFormIndentByLineId = new Map<string, string>()
-      if (isWordForms) {
-        let lastLeftPrefix = ''
-        for (const line of block.payload.lines) {
-          const splitMatch = /^(.+?\s+[–-]\s+)(.*)$/.exec(line.text)
-          if (splitMatch) {
-            lastLeftPrefix = splitMatch[1]!
-          } else if (lastLeftPrefix.length > 0) {
-            wordFormIndentByLineId.set(line.lineId, lastLeftPrefix)
-          }
-        }
-      }
-      const renderLine = (line: (typeof block.payload.lines)[number]) => {
+      const renderLine = (
+        line: (typeof block.payload.lines)[number],
+        prefixIndentByLineId?: ReadonlyMap<string, string>,
+      ) => {
         const translated = tr(translationKey.line(line.lineId), line.text)
         const callout = line.role === 'callout'
         const caption = line.role === 'caption'
-        const wfIndent = isWordForms ? wordFormIndentByLineId.get(line.lineId) : undefined
+        const wfIndent = prefixIndentByLineId?.get(line.lineId)
         if (variant === 'ordering' && !callout && !caption) {
           return (
             <div key={line.lineId} className="eb-example-line flex flex-col gap-0.5">
               <div className="eb-example-line-source flex items-start gap-2 text-base text-foreground">
                 {line.speaker ? <span className="shrink-0 font-medium">{renderInlineEmphasis(line.speaker)}</span> : null}
-                <p className="min-w-0 flex-1 whitespace-pre-line text-pretty">{renderInlineEmphasis(line.text)}</p>
+                <p data-slot="source-text" className="min-w-0 flex-1 whitespace-pre-line text-pretty">{renderInlineEmphasis(line.text)}</p>
                 {line.audioCue ? <AudioTrigger cue={line.audioCue} /> : null}
               </div>
               {translated ? (
@@ -1267,7 +1255,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
             <div key={line.lineId} className="eb-example-line flex flex-col gap-0.5">
               {line.speaker ? <p className="font-semibold text-foreground">{renderInlineEmphasis(line.speaker)}</p> : null}
               <div className="eb-example-line-source flex flex-wrap items-start justify-between gap-2 pl-3 text-sm text-foreground sm:pl-4">
-                <p className="whitespace-pre-line text-pretty">{renderInlineEmphasis(line.text)}</p>
+                <p data-slot="source-text" className="whitespace-pre-line text-pretty">{renderInlineEmphasis(line.text)}</p>
                 {line.audioCue ? <AudioTrigger cue={line.audioCue} /> : null}
               </div>
               {translated ? (
@@ -1295,7 +1283,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
                     : 'eb-example-line-source flex flex-wrap items-center justify-between gap-2 text-sm text-foreground'
               }
             >
-              <p className="whitespace-pre-line text-pretty">
+              <p data-slot="source-text" className="whitespace-pre-line text-pretty">
                 {wfIndent ? (
                   <span aria-hidden="true" data-wf-indent="" className="invisible select-none">
                     {renderInlineEmphasis(wfIndent)}
@@ -1324,82 +1312,89 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
       const labelParts = block.payload.label
         ? bilingualText(host, block.payload.label, translationKey.label(block.blockId))
         : undefined
-      const resolvedLabel =
+      const explicitLabel =
         labelParts !== undefined
           ? labelParts.source && labelParts.translated
             ? `${labelParts.source} · ${labelParts.translated}`
             : (labelParts.source ?? labelParts.translated)
-          : variant === 'ordering' || block.appearance !== undefined
-            ? undefined
-            : host.t('ebook.example.defaultLabel')
+          : undefined
+      const defaultLabel = variant === 'ordering' ? undefined : host.t('ebook.example.defaultLabel')
       const hasFramedScenes = framed.some((line) => line.assetId !== undefined)
-      const framedBody = hasFramedScenes ? (
-        <div className="flex flex-col gap-3">
-          {groupLinesByScene(framed).map((scene, sceneIdx) => {
-            const imgSrc = scene.assetId ? host.resolveMediaUrl(scene.assetId) : null
-            const meta = scene.assetId ? host.resolveMediaMeta?.(scene.assetId) : undefined
-            const useMetaAlt = host.showTranslation && Boolean(meta?.alt)
-            const rawAlt = useMetaAlt ? meta!.alt! : (scene.alt ?? meta?.alt ?? '')
-            const alt = stripInlineEmphasis(rawAlt)
-            const aspectStyle =
-              meta?.width && meta?.height
-                ? { aspectRatio: `${String(meta.width)} / ${String(meta.height)}` }
-                : undefined
-            return (
+      const renderFramedBody = (opts?: { readonly prefixIndentByLineId?: ReadonlyMap<string, string> }) =>
+        hasFramedScenes ? (
+          <div className="flex flex-col gap-3">
+            {groupLinesByScene(framed).map((scene, sceneIdx) => {
+              const imgSrc = scene.assetId ? host.resolveMediaUrl(scene.assetId) : null
+              const meta = scene.assetId ? host.resolveMediaMeta?.(scene.assetId) : undefined
+              const useMetaAlt = host.showTranslation && Boolean(meta?.alt)
+              const rawAlt = useMetaAlt ? meta!.alt! : (scene.alt ?? meta?.alt ?? '')
+              const alt = stripInlineEmphasis(rawAlt)
+              const aspectStyle =
+                meta?.width && meta?.height
+                  ? { aspectRatio: `${String(meta.width)} / ${String(meta.height)}` }
+                  : undefined
+              return (
+                <div key={scene.key} data-line-scene={scene.assetId ? '' : undefined} data-group-start={scene.groupStart ? 'true' : undefined} className={`eb-line-scene flex flex-col gap-2.5 sm:flex-row sm:items-start sm:gap-4 ${scene.groupStart && sceneIdx > 0 ? 'border-t border-[var(--eb-paper-edge)]/60 pt-3' : ''}`}>
+                  {scene.assetId ? (
+                    imgSrc ? (
+                      <img src={imgSrc} alt={alt} data-media-slot={scene.assetId} className="max-h-48 w-auto shrink-0 rounded-xl object-contain sm:w-44" />
+                    ) : (
+                      <div role="img" aria-label={alt} lang={useMetaAlt ? host.translationLang : undefined} data-media-slot={scene.assetId} style={aspectStyle} className="eb-image-placeholder flex min-h-24 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-border p-3 text-center text-xs sm:w-44">
+                        <span data-slot="placeholder-label" className="line-clamp-4">{renderInlineEmphasis(rawAlt)}</span>
+                      </div>
+                    )
+                  ) : null}
+                  <div className="flex min-w-0 flex-1 flex-col gap-2">
+                    {scene.lines.map((line) => renderLine(line, opts?.prefixIndentByLineId))}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        ) : (
+          framed.map((line, idx) =>
+            line.groupStart ? (
               <div
-                key={scene.key}
-                data-line-scene={scene.assetId ? '' : undefined}
-                data-group-start={scene.groupStart ? 'true' : undefined}
-                className={`eb-line-scene flex flex-col gap-2.5 sm:flex-row sm:items-start sm:gap-4 ${
-                  scene.groupStart && sceneIdx > 0 ? 'border-t border-[var(--eb-paper-edge)]/60 pt-3' : ''
-                }`}
+                key={line.lineId}
+                data-group-start="true"
+                className={idx > 0 ? 'mt-2 border-t border-[var(--eb-paper-edge)]/60 pt-3' : undefined}
               >
-                {scene.assetId ? (
-                  imgSrc ? (
-                    <img src={imgSrc} alt={alt} data-media-slot={scene.assetId} className="max-h-48 w-auto shrink-0 rounded-xl object-contain sm:w-44" />
-                  ) : (
-                    <div
-                      role="img"
-                      aria-label={alt}
-                      lang={useMetaAlt ? host.translationLang : undefined}
-                      data-media-slot={scene.assetId}
-                      style={aspectStyle}
-                      className="eb-image-placeholder flex min-h-24 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-border p-3 text-center text-xs sm:w-44"
-                    >
-                      <span className="line-clamp-4">{renderInlineEmphasis(rawAlt)}</span>
-                    </div>
-                  )
-                ) : null}
-                <div className="flex min-w-0 flex-1 flex-col gap-2">{scene.lines.map(renderLine)}</div>
+                {renderLine(line, opts?.prefixIndentByLineId)}
               </div>
-            )
-          })}
-        </div>
-      ) : (
-        framed.map((line, idx) =>
-          line.groupStart ? (
-            <div
-              key={line.lineId}
-              data-group-start="true"
-              className={idx > 0 ? 'mt-2 border-t border-[var(--eb-paper-edge)]/60 pt-3' : undefined}
-            >
-              {renderLine(line)}
-            </div>
-          ) : (
-            renderLine(line)
-          ),
+            ) : (
+              renderLine(line, opts?.prefixIndentByLineId)
+            ),
+          )
         )
-      )
+      if (capabilities.ExampleBox !== undefined) {
+        return (
+          <capabilities.ExampleBox
+            appearance={block.appearance}
+            variant={variant}
+            explicitLabel={explicitLabel}
+            defaultLabel={defaultLabel}
+            framedLines={framed.map((line) => ({
+              lineId: line.lineId,
+              text: line.text,
+              speaker: line.speaker,
+              role: line.role,
+            }))}
+            hasCaptions={captions.length > 0}
+            renderFramedBody={renderFramedBody}
+            renderCaptions={() => captions.map((line) => renderLine(line))}
+          />
+        )
+      }
       const frame = (
-        <coreKit.ExampleFrame label={resolvedLabel} variant={variant} appearance={block.appearance}>
-          {framedBody}
+        <coreKit.ExampleFrame label={explicitLabel ?? defaultLabel} variant={variant} appearance={block.appearance}>
+          {renderFramedBody()}
         </coreKit.ExampleFrame>
       )
       if (captions.length === 0) return frame
       return (
         <div data-example-captioned="" className="flex flex-col gap-3">
           {frame}
-          {captions.map(renderLine)}
+          {captions.map((line) => renderLine(line))}
         </div>
       )
     }
@@ -1579,74 +1574,73 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
       }
       const diagramSrc = host.resolveMediaUrl(block.payload.assetId)
       const diagramCaption = captionText(host, block.blockId, block.payload.caption)
-      const isOverlay = block.appearance === 'overlay'
-      const isNumbers = block.appearance === 'numbers'
+      const diagramAlt = tr(translationKey.alt(block.blockId)) ?? block.payload.alt
+      const hotspotViews = block.payload.hotspots.map((spot) => ({
+        itemId: spot.itemId,
+        label: spot.label,
+        marker: spot.marker,
+        x: spot.x,
+        y: spot.y,
+        meaning: spot.vocabId ? host.translations[translationKey.vocab(spot.vocabId)] : undefined,
+        saved: spot.vocabId !== undefined && host.savedVocabKeys.has(spot.vocabId),
+        onSelect: () => handleSpotSelect(spot),
+      }))
+      if (capabilities.LabeledDiagram !== undefined) {
+        return (
+          <capabilities.LabeledDiagram
+            src={diagramSrc}
+            alt={diagramAlt}
+            caption={diagramCaption}
+            appearance={block.appearance}
+            assetId={block.payload.assetId}
+            hotspots={hotspotViews}
+          />
+        )
+      }
       return (
         <div data-appearance={block.appearance} className="flex flex-col gap-3">
-          {diagramCaption && isOverlay ? (
-            <p data-diagram-caption="top" className="eb-diagram-caption-top text-center text-pretty text-base font-bold">
-              {renderInlineEmphasis(diagramCaption)}
-            </p>
-          ) : null}
           <capabilities.LabeledDiagramOverlay
             src={diagramSrc}
-            alt={tr(translationKey.alt(block.blockId)) ?? block.payload.alt}
+            alt={diagramAlt}
             appearance={block.appearance}
             assetId={block.payload.assetId}
           >
             {diagramSrc !== null
-              ? block.payload.hotspots.map((spot, idx) => {
+              ? hotspotViews.map((spot, idx) => {
                   const pinText = spot.marker ?? String(idx + 1)
-                  const pinAriaLabel = isNumbers ? stripInlineEmphasis(spot.label) : `${pinText}. ${stripInlineEmphasis(spot.label)}`
                   return (
                     <button
                       key={`pin-${spot.itemId}`}
                       type="button"
                       data-diagram-pin={spot.itemId}
-                      aria-label={pinAriaLabel}
+                      aria-label={`${pinText}. ${stripInlineEmphasis(spot.label)}`}
                       style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
-                      onClick={() => handleSpotSelect(spot)}
-                      className={
-                        isOverlay
-                          ? 'eb-diagram-pin absolute z-10 inline-flex min-h-7 min-w-7 px-1.5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-xs font-extrabold shadow-sm transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:rounded-md sm:px-2'
-                          : 'eb-diagram-pin absolute z-10 inline-flex min-h-7 min-w-7 px-1 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-sm font-extrabold shadow-sm transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
-                      }
+                      onClick={spot.onSelect}
+                      className="eb-diagram-pin absolute z-10 inline-flex min-h-7 min-w-7 px-1 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-sm font-extrabold shadow-sm transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                     >
-                      {isOverlay ? (
-                        <>
-                          <span className="sm:hidden">{pinText}</span>
-                          <span className="hidden whitespace-nowrap sm:inline">{renderInlineEmphasis(spot.label)}</span>
-                        </>
-                      ) : (
-                        pinText
-                      )}
+                      {pinText}
                     </button>
                   )
                 })
               : null}
           </capabilities.LabeledDiagramOverlay>
-          {diagramCaption && !isOverlay ? (
+          {diagramCaption ? (
             <p data-diagram-caption="" className="eb-muted-ink text-center text-pretty text-sm font-medium">
               {renderInlineEmphasis(diagramCaption)}
             </p>
           ) : null}
-          {isNumbers ? null : (
-            <div className={isOverlay ? 'grid grid-cols-1 gap-2 sm:hidden' : 'grid grid-cols-1 gap-2 sm:grid-cols-2'}>
-              {block.payload.hotspots.map((spot, idx) => {
-                const meaning = spot.vocabId ? host.translations[translationKey.vocab(spot.vocabId)] : undefined
-                return (
-                  <coreKit.VocabChip
-                    key={spot.itemId}
-                    term={spot.label}
-                    subtext={meaning}
-                    media={<coreKit.ItemNumber value={spot.marker ?? idx + 1} />}
-                    saved={spot.vocabId !== undefined && host.savedVocabKeys.has(spot.vocabId)}
-                    onSelect={() => handleSpotSelect(spot)}
-                  />
-                )
-              })}
-            </div>
-          )}
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {hotspotViews.map((spot, idx) => (
+              <coreKit.VocabChip
+                key={spot.itemId}
+                term={spot.label}
+                subtext={spot.meaning}
+                media={<coreKit.ItemNumber value={spot.marker ?? idx + 1} />}
+                saved={spot.saved}
+                onSelect={spot.onSelect}
+              />
+            ))}
+          </div>
         </div>
       )
     }

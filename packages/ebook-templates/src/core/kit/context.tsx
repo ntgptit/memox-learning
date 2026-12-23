@@ -70,14 +70,7 @@ function DefaultIllustrationGallery({
 }) {
   const ctx = useContext(EbookRenderContext)
   const IllustrationFrame = ctx?.kit.coreKit.IllustrationFrame ?? fallbackReadingKit.coreKit.IllustrationFrame
-  const gridCols =
-    appearance === 'grid-4' || appearance === 'sequence-4'
-      ? 'grid-cols-2 sm:grid-cols-4'
-      : appearance === 'grid-5' || appearance === 'grid-6'
-        ? 'grid-cols-2 sm:grid-cols-3'
-        : columns === 3
-          ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
-          : 'grid-cols-1 sm:grid-cols-2'
+  const gridCols = columns === 3 ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2'
   return (
     <div data-appearance={appearance} className={`grid gap-4 ${gridCols}`}>
       {items.map((item) => (
@@ -89,7 +82,9 @@ function DefaultIllustrationGallery({
   )
 }
 
-export const defaultOptionalCapabilities: Required<Omit<EbookOptionalCapabilities, 'SpeakingDrill' | 'ExerciseMatch'>> = {
+export const defaultOptionalCapabilities: Required<
+  Omit<EbookOptionalCapabilities, 'SpeakingDrill' | 'ExerciseMatch' | 'LabeledDiagram' | 'DialogueBlock' | 'ExampleBox'>
+> = {
   WritingGridCell: ({ glyph, guide, trace }) => (
     <div
       data-trace={trace ? 'true' : undefined}

@@ -318,30 +318,16 @@ export function DefaultCueTable({
                     const colSpan = meta?.colSpan && meta.colSpan > 1 ? meta.colSpan : undefined
                     const realCol = realCols[rowIdx]?.[cellIdx] ?? cellIdx
                     const isRowHead = realCol >= 0 && realCol < headerColCount
+                    const isStickyCol = cellIdx === 0 && repeatingPlan === null && !hasExplicitSpans
                     if (isRowHead) {
                       return (
-                        <th
-                          key={cellIdx}
-                          scope={rowSpan !== undefined && rowSpan > 1 ? 'rowgroup' : 'row'}
-                          rowSpan={rowSpan}
-                          colSpan={colSpan}
-                          data-row-header="true"
-                          data-row-header-col={realCol > 0 ? String(realCol) : undefined}
-                          data-cell-tone={meta?.tone}
-                          className="px-3 py-2 text-left font-semibold text-foreground"
-                        >
+                        <th key={cellIdx} scope={rowSpan !== undefined && rowSpan > 1 ? 'rowgroup' : 'row'} rowSpan={rowSpan} colSpan={colSpan} data-row-header="true" data-row-header-col={realCol > 0 ? String(realCol) : undefined} data-sticky-col={isStickyCol ? 'true' : undefined} data-cell-tone={meta?.tone} className="px-3 py-2 text-left font-semibold text-foreground">
                           {cell}
                         </th>
                       )
                     }
                     return (
-                      <td
-                        key={cellIdx}
-                        rowSpan={rowSpan}
-                        colSpan={colSpan}
-                        data-cell-tone={meta?.tone}
-                        className="px-3 py-2 text-foreground"
-                      >
+                      <td key={cellIdx} rowSpan={rowSpan} colSpan={colSpan} data-sticky-col={isStickyCol ? 'true' : undefined} data-cell-tone={meta?.tone} className="px-3 py-2 text-foreground">
                         {cell}
                       </td>
                     )

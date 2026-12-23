@@ -71,6 +71,72 @@ export interface EbookIllustrationGalleryItem {
   caption?: string
 }
 
+export interface DialogueBlockLineView {
+  readonly lineId: string
+  readonly speaker: string
+  readonly text: string
+  readonly translation?: string
+  readonly groupStart?: boolean
+  readonly audioCue?: ReactNode
+}
+
+export interface DialogueBlockSceneView {
+  readonly key: string
+  readonly assetId?: string
+  readonly alt?: string
+  readonly groupStart?: boolean
+  readonly lines: readonly DialogueBlockLineView[]
+}
+
+export interface DialogueBlockCapabilityProps {
+  readonly appearance?: string
+  readonly title?: string
+  readonly audioCue?: ReactNode
+  readonly translationLang?: string
+  readonly lines: readonly DialogueBlockLineView[]
+  readonly scenes: readonly DialogueBlockSceneView[] | null
+  readonly renderLine: (line: DialogueBlockLineView, idx: number, opts?: { readonly omitTranslation?: boolean }) => ReactNode
+  readonly renderSceneMedia: (scene: DialogueBlockSceneView) => ReactNode
+}
+
+export interface ExampleBoxLineView {
+  readonly lineId: string
+  readonly text: string
+  readonly speaker?: string
+  readonly role?: string
+}
+
+export interface ExampleBoxCapabilityProps {
+  readonly appearance?: string
+  readonly variant: EbookExampleBoxVariant
+  readonly explicitLabel?: string
+  readonly defaultLabel?: string
+  readonly framedLines: readonly ExampleBoxLineView[]
+  readonly hasCaptions: boolean
+  readonly renderFramedBody: (opts?: { readonly prefixIndentByLineId?: ReadonlyMap<string, string> }) => ReactNode
+  readonly renderCaptions: () => ReactNode
+}
+
+export interface LabeledDiagramHotspotView {
+  readonly itemId: string
+  readonly label: string
+  readonly marker?: string
+  readonly x: number
+  readonly y: number
+  readonly meaning?: string
+  readonly saved: boolean
+  readonly onSelect: () => void
+}
+
+export interface LabeledDiagramCapabilityProps {
+  readonly src: string | null
+  readonly alt: string
+  readonly caption?: string
+  readonly appearance?: string
+  readonly assetId: string
+  readonly hotspots: readonly LabeledDiagramHotspotView[]
+}
+
 export interface EbookOptionalCapabilities {
   WritingGridCell?: (props: { glyph?: string; guide?: string; trace?: boolean }) => ReactNode
   HangeulStrokeTable?: (props: { caption?: string; rows: readonly HangeulStrokeRow[] }) => ReactNode
@@ -111,14 +177,19 @@ export interface EbookOptionalCapabilities {
     appearance?: string
   }) => ReactNode
   LabeledDiagramOverlay?: (props: { src: string | null; alt: string; appearance?: string; assetId?: string; children: ReactNode }) => ReactNode
+  LabeledDiagram?: (props: LabeledDiagramCapabilityProps) => ReactNode
+  DialogueBlock?: (props: DialogueBlockCapabilityProps) => ReactNode
+  ExampleBox?: (props: ExampleBoxCapabilityProps) => ReactNode
   SpeakingDrill?: (props: {
     block: Extract<EbookBlock, { kind: 'speaking-drill' }>
     mode: EbookRenderMode
   }) => ReactNode
 }
 
-export type ResolvedOptionalCapabilities = Required<Omit<EbookOptionalCapabilities, 'SpeakingDrill' | 'ExerciseMatch'>> &
-  Pick<EbookOptionalCapabilities, 'SpeakingDrill' | 'ExerciseMatch'>
+type OptionalWithoutDefaultKeys = 'SpeakingDrill' | 'ExerciseMatch' | 'LabeledDiagram' | 'DialogueBlock' | 'ExampleBox'
+
+export type ResolvedOptionalCapabilities = Required<Omit<EbookOptionalCapabilities, OptionalWithoutDefaultKeys>> &
+  Pick<EbookOptionalCapabilities, OptionalWithoutDefaultKeys>
 
 export interface EbookTemplateKit {
   readonly coreKit: EbookCoreKit

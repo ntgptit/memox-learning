@@ -164,7 +164,7 @@ export function renderItemMedia(
           style={aspectStyle}
           className="eb-image-placeholder flex min-h-24 w-40 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-dashed border-border p-3 text-center text-xs"
         >
-          <span className="line-clamp-4">{renderInlineEmphasis(rawAlt)}</span>
+          <span data-slot="placeholder-label" className="line-clamp-4">{renderInlineEmphasis(rawAlt)}</span>
         </div>
       )
     }
@@ -190,7 +190,7 @@ export function renderItemMedia(
           style={aspectStyle}
           className="eb-image-placeholder flex min-h-20 w-28 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-dashed border-border p-2 text-center text-xs sm:w-32"
         >
-          <span className="line-clamp-4">{renderInlineEmphasis(rawAlt)}</span>
+          <span data-slot="placeholder-label" className="line-clamp-4">{renderInlineEmphasis(rawAlt)}</span>
         </div>
       )
     }
