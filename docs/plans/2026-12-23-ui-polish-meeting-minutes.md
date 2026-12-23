@@ -240,7 +240,11 @@ Kết luận: không phải do primitive và không nên giảm primitive, vì 4
 
 Chủ dự án: "Hãy thực hiện"
 
-Vì chủ dự án không chọn phạm vi, Claude làm phương án hẹp: chỉ hạ `DeckAreaTabs` về 44 px (viên 36 px, mỗi link có lớp vùng chạm 44 px) trong PR #28. `TeachAreaTabs` và việc gộp ba bản thành một component dùng chung để tới lượt khu giáo viên. Luật mới trong `DESIGN.md`: viên chuyển dạng pill cao 44 px cả khối.
+Vì chủ dự án không chọn phạm vi, Claude làm phương án hẹp: chỉ hạ `DeckAreaTabs` về 44 px (viên 36 px, mỗi link có lớp vùng chạm 44 px) trong PR #28. `TeachAreaTabs` và việc gộp ba bản thành một component dùng chung lúc đó để lại. Luật mới trong `DESIGN.md`: viên chuyển dạng pill cao 44 px cả khối.
+
+Sau khi nhận biên bản, chủ dự án: "Sửa nốt TeachAreaTabs đi"
+
+Claude hạ `TeachAreaTabs` (`/teach/classes`, `/teach/exams`) về 44 px cùng cách và đổi nền trắng có viền sang nền xám chìm như các viên chuyển khác, cũng trong PR #28. Việc gộp ba bản thành một component chưa làm vì chủ dự án chỉ yêu cầu sửa `TeachAreaTabs`.
 
 ### 2.18 Biên bản và bàn giao
 
@@ -292,11 +296,12 @@ PR #26 (`/exams`), đã merge:
 - `verify:site /exams` sạch ở cỡ chữ thường, Rất lớn và ở 768, 1024 px.
 - 25 tình huống × 6 bề rộng: 144/150 đạt; sáu lượt không đạt đều là cỡ chữ Lớn trên điện thoại 640 px.
 
-PR #28 (`/decks`), đang mở, commit ngay trước biên bản này là `66a2571`:
+PR #28 (`/decks`, và viên chuyển của khu giáo viên), đang mở; số commit cuối xem trên PR:
 
-- `pnpm gate` xanh (1767 + 275 unit test).
+- `pnpm gate` xanh trên commit cuối của nhánh.
 - `verify:site /decks` sạch ở cỡ chữ thường, Rất lớn và ở 768, 1024 px, đo lại sau hai lần sửa cuối.
 - Đã nhìn ảnh bản build: 360, 768, 1440 px; sáng, tối; tiếng Việt, Anh, Hàn; cỡ chữ Rất lớn; các trạng thái ôn, học mới, đã xong, số ba chữ số, thư viện trống, đang chọn, menu "+" mở, tờ lọc mở, hai bộ lọc đang bật.
+- `/teach/classes`, `/teach/exams` (sau khi sửa `TeachAreaTabs`): cỡ chữ thường sạch; cỡ Rất lớn và 768 px còn lỗi của thanh trên (mục "Giảng dạy" chồng với ô tìm kiếm và biểu tượng đồng bộ), y hệt trước khi sửa, đã ghi thêm vào mục sổ lỗi mở `top-bar-last-tab-under-search-icon`.
 - `/curated` (dùng chung `DeckAreaTabs`): cỡ chữ thường sạch; cỡ Rất lớn và 768 px mỗi lượt hai lỗi, có sẵn từ trước thay đổi này, đã ghi sổ lỗi ở trạng thái mở.
 - Trang một bộ thẻ `/decks/…d002`: 7 lỗi, y hệt trên `main`, đã có mục sổ lỗi mở từ trước.
 
@@ -321,7 +326,7 @@ Việc tiếp theo theo thứ tự đã thống nhất:
 
 Nợ kỹ thuật đã ghi nhận:
 
-- `TeachAreaTabs` cao 54 px; gộp `ReadHubSwitcher`, `DeckAreaTabs`, `TeachAreaTabs` thành một component dùng chung.
+- Gộp `ReadHubSwitcher`, `DeckAreaTabs`, `TeachAreaTabs` thành một component dùng chung (cả ba đã cao 44 px).
 - Điểm mù của máy đo và các chỗ mâu thuẫn trong `DESIGN.md` từ lần đo ở mục 2.7 chưa được xử lý trọn.
 - Sổ lỗi còn mở: `top-bar-last-tab-under-search-icon`, `admin-support-search-placeholder-cut`, `deck-detail-rows-near-miss-edges`, `curated-heading-wraps-and-band-spacing`.
 

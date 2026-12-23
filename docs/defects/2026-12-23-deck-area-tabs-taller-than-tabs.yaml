@@ -1,16 +1,17 @@
 id: 2026-12-23-deck-area-tabs-taller-than-tabs
 analysis_version: 2
-title: Viên chuyển "Của tôi / Bộ thẻ mẫu" cao 52 px trong khi tab chuẩn của app cao 44 px
+title: Viên chuyển "Của tôi / Bộ thẻ mẫu" cao 52 px và viên chuyển khu giáo viên cao 54 px trong khi tab chuẩn của app cao 44 px
 status: FIXED
 kind: technical
 found_by: user
 severity: minor
-area: [decks]
+area: [decks, classes]
 class: ui-regression
 pattern: visual-hierarchy-gap
 reported: |
   của tôi/bộ thẻ mẫu có vẻ hơi lớn nhỉ? vấn đề này đến từ primitive component đúng không?
   hãy đánh giá toàn app có nên giảm chiều cao của component này
+  (sau khi nghe đánh giá và thấy DeckAreaTabs đã sửa) Sửa nốt TeachAreaTabs đi
 symptom: |
   Trên điện thoại viên chuyển cao 52 px (mỗi ô 44 px cộng đệm 4 px hai phía), cao hơn nút lọc và nút "+" 44 px đứng cùng hàng. Từ 768 px cao 48 px.
   TabsList của components/ui, ReadHubSwitcher và ảnh đích S15 đều là 44 px cả khối với viên bên trong 36 px.
@@ -31,11 +32,12 @@ root_cause: |
   Cùng một kiểu điều khiển có ba bản vẽ tay (ReadHubSwitcher, DeckAreaTabs, TeachAreaTabs) và DESIGN.md không ghi chiều cao chuẩn của nó.
 fix: |
   DeckAreaTabs cao 44 px cả khối ở mọi bề rộng (nav h-11, link h-full nên viên 36 px), mỗi link có lớp vùng chạm before:-inset-y-1 để vẫn đủ 44 px.
+  TeachAreaTabs (/teach/classes, /teach/exams) sửa cùng cách và đổi từ nền bg-card có viền sang nền bg-chip chìm như các viên chuyển khác.
   DESIGN.md ghi chiều cao chuẩn của viên chuyển.
 regression:
   risk: low
-  affected: /decks và /curated (cùng dùng DeckAreaTabs)
-  verified: deck-area-tabs.test.tsx (2 test thấy đỏ trước khi sửa); đo trên bản build nav 200x44, link 36 px, lớp chạm 44 px ở 360 và 1440 px, vi, en, chữ Rất lớn, tối; verify:site /decks sạch ở chữ thường, Rất lớn, 768 và 1024 px; /curated không thêm lỗi nào so với trước khi sửa.
+  affected: /decks và /curated (DeckAreaTabs); /teach/classes và /teach/exams (TeachAreaTabs)
+  verified: deck-area-tabs.test.tsx (2 test thấy đỏ trước khi sửa); đo trên bản build nav 200x44, link 36 px, lớp chạm 44 px ở 360 và 1440 px, vi, en, chữ Rất lớn, tối; verify:site /decks sạch ở chữ thường, Rất lớn, 768 và 1024 px; /curated không thêm lỗi nào so với trước khi sửa. Với TeachAreaTabs, teach-area-tabs.test.tsx (3 test thấy đỏ trước khi sửa); verify:site /teach/classes và /teach/exams ở chữ thường sạch, ở chữ Rất lớn và 768, 1024 px kết quả y hệt trước khi sửa (chỉ còn lỗi có sẵn của thanh trên); nhìn ảnh 360 và 1440 px trước và sau.
 similar:
   query: "rg -n 'bg-segment-on' apps/web/src --glob '*.tsx'"
   results:
@@ -46,16 +48,23 @@ similar:
       action: not_applicable
       note: Đã 44 px cả khối với before:-inset-y-1.
     - where: apps/web/src/features/classes/ui/teach-area-tabs.tsx
+      action: fixed
+      note: Ô h-11 trong p-1 có viền (54 px), nền bg-card có viền. Đã hạ về 44 px và đổi nền trong cùng PR theo lời chủ dự án. Việc gộp ba bản thành một thành phần dùng chung chưa làm (DESIGN.md).
+    - where: ba bản viên chuyển bằng link (read-hub-switcher.tsx, deck-area-tabs.tsx, teach-area-tabs.tsx)
       action: follow_up
       ref: DESIGN.md
-      note: Ô h-11 trong p-1 có viền (54 px), nền trắng có viền thay vì nền xám chìm. Sửa khi tới lượt khu giáo viên, cùng lúc gộp ba bản thành một thành phần dùng chung.
+      note: Gộp thành một thành phần dùng chung khi tới lượt khu giáo viên.
 prevention:
   - type: test
     what: Viên chuyển cao h-11 cả khối, link lấp đầy và có lớp vùng chạm.
     ref: apps/web/src/features/decks/ui/deck-area-tabs.test.tsx
+  - type: test
+    what: Viên chuyển khu giáo viên cao h-11 cả khối, link lấp đầy, có lớp vùng chạm, nền bg-chip không viền.
+    ref: apps/web/src/features/classes/ui/teach-area-tabs.test.tsx
   - type: convention
     what: Viên chuyển dạng pill (TabsList hoặc bản bằng link) cao 44 px cả khối, viên bên trong 36 px; bản bằng link tự thêm lớp vùng chạm.
     ref: DESIGN.md
 files:
   - apps/web/src/features/decks/ui/deck-area-tabs.tsx
+  - apps/web/src/features/classes/ui/teach-area-tabs.tsx
 tags: [decks, tabs, segmented, height, touch-target]
