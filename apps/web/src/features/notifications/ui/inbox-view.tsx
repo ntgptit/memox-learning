@@ -190,7 +190,7 @@ export function InboxView(props: InboxViewProps) {
                 {t('notification.summary.unread', { count: unreadCount })}
               </p>
             </div>
-            <ActionGroup className="shrink-0">
+            <ActionGroup className="shrink-0 md:w-auto">
               <Button data-part="more" variant="outline" size="sm" disabled={!props.hasUnread} onClick={props.onReadAll}>
                 <CheckIcon data-icon="inline-start" aria-hidden="true" />
                 {t('notification.action.read_all')}
