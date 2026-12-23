@@ -10,6 +10,7 @@
 //     ::before or ::after, cut by the boxes that clip it) must not lie over another control's box and take the tap there: at the centre of the overlap
 //     the topmost element is the first control. Only the part outside the control's drawn box counts (the user sees the box), and a control drawn
 //     wholly on top of another one (a ⋯ button on a card link) is nested by sight. A control drawn above the other's layer is not a failure.
+//     A control that something else covers there (the surface of an open popover) loses no tap: the next element under the layer must be that control.
 //     Nested controls, controls under a modal (inert or aria-hidden), a control in a fixed or sticky frame against one outside it (the page scrolls
 //     under the frame) and overlaps of 1 px or less are left out.
 //   type sizes: at most four sizes of interface text on the phone (DESIGN.md rule 5), not counting text on an object (marked `data-object`), in inputs and
@@ -147,16 +148,21 @@ export function collectPhoneMetrics() {
         // scripts/verify-screen-covered-text.mjs). Otherwise scroll the point into the viewport (elementFromPoint sees the viewport only), then ask.
         const x = (strip.left + strip.right) / 2
         const y = (strip.top + strip.bottom) / 2
-        let top1
-        if (a.frame !== null && getComputedStyle(a.frame).position === 'fixed') top1 = document.elementFromPoint(x, y)
+        let stack
+        if (a.frame !== null && getComputedStyle(a.frame).position === 'fixed') stack = document.elementsFromPoint(x, y)
         else {
           window.scrollTo(pageX + x - window.innerWidth / 2, pageY + y - window.innerHeight / 2)
           const dx = window.scrollX - pageX
           const dy = window.scrollY - pageY
-          top1 = document.elementFromPoint(x - dx, y - dy)
+          stack = document.elementsFromPoint(x - dx, y - dy)
           window.scrollTo(pageX, pageY)
         }
-        if (top1 === null || !a.element.contains(top1)) continue
+        if (stack.length === 0 || !a.element.contains(stack[0])) continue
+        // A tap is only taken from a control that would get it without this layer. An open popover is not modal, so the page under its surface stays
+        // live, but the surface covers it (defect 2026-12-23-hit-overlap-counts-control-behind-popover).
+        const next = stack.find((element) => !a.element.contains(element))
+        const reachesB = next !== undefined && (b.element.contains(next) || [...(b.element.labels ?? [])].some((label) => label.contains(next)))
+        if (!reachesB) continue
         reported.add(key)
         overlaps.push({ a: labelOf(a.element), b: labelOf(b.element), width: Math.round((strip.right - strip.left) * 10) / 10, height: Math.round((strip.bottom - strip.top) * 10) / 10 })
       }

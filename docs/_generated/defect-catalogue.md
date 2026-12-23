@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 16 | 2 | 3 | 0 | 4 | 25 |
+| Lỗi kỹ thuật | 17 | 2 | 3 | 0 | 4 | 26 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 0 | 2 |
-| **Tổng** | **18** | **2** | **3** | **0** | **4** | **27** |
+| **Tổng** | **19** | **2** | **3** | **0** | **4** | **28** |
 
 Chưa sửa (`OPEN`): **2**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **27/27** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **28/28** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -56,6 +56,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug) | Test pointerMatches đỏ vì Chromium mới không còn làm mất pointer coarse sau khi chụp fullPage | compat | minor | FIXED | gate |
 | [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second) | Nhớ lại: đồng hồ chạy khi app bị ẩn, có lúc hiện 11 giây | async-state | minor | FIXED | agent |
 | [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load) | Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh | verification-gap | minor | OPEN | test |
+| [2026-12-23-hit-overlap-counts-control-behind-popover](#2026-12-23-hit-overlap-counts-control-behind-popover) | Máy đo hit-overlap báo nhầm nút trong popover chồng lên từ đã bị nền popover che | verification-gap | minor | FIXED | agent |
 
 ## 2. Lỗi nghiệp vụ
 
@@ -89,7 +90,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `contract-mismatch` | 3 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error) |
 | `access-control-gap` | 0 | — |
 | `environment-assumption` | 3 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug), [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load) |
-| `evidence-misleading` | 0 | — |
+| `evidence-misleading` | 1 | [2026-12-23-hit-overlap-counts-control-behind-popover](#2026-12-23-hit-overlap-counts-control-behind-popover) |
 | `unmeasured-assumption` | 1 | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second) |
 | `requirement-misread` | 0 | — |
 | `visual-hierarchy-gap` | 2 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) |
@@ -191,6 +192,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `process`: Thêm hoặc đổi tên thư mục skill thì chạy node scripts/check-ui.mjs trước merge và hỏi chủ dự án để thêm tên vào ALLOWED_SKILLS. ([2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list))
 - [ ] `process`: Điều tra riêng từng nhóm; không nới ngưỡng hay tắt test để lượt đêm xanh. ([2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size))
 - [ ] `process`: Không chạy unit test song song với verify:site khi lấy kết quả; người sửa cần tái hiện dưới tải rồi mới đổi cách chờ, loại trừ khả năng câu trả lời bị mất thật. ([2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load))
+- [ ] `test`: Ca "leaves out a control covered by the surface of an open popover, and still finds the overlaps in the popover and past its edge". ([2026-12-23-hit-overlap-counts-control-behind-popover](#2026-12-23-hit-overlap-counts-control-behind-popover))
 
 **`performance`** — Hiệu năng: giả định nhanh hơn mà đo không đúng, hoặc chậm đi
 
@@ -1172,6 +1174,39 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `process`: Không chạy unit test song song với verify:site khi lấy kết quả; người sửa cần tái hiện dưới tải rồi mới đổi cách chờ, loại trừ khả năng câu trả lời bị mất thật.
 - **File liên quan:** `apps/web/src/features/ebooks/screens/ebook-reader-screen.test.tsx`
 - **Thẻ:** `flaky`, `unit-test`, `waitfor`
+
+<a id="2026-12-23-hit-overlap-counts-control-behind-popover"></a>
+### 2026-12-23-hit-overlap-counts-control-behind-popover — Máy đo hit-overlap báo nhầm nút trong popover chồng lên từ đã bị nền popover che
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `evidence-misleading`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** scripts, stories
+- **Triệu chứng:**
+  Mở bảng cài đặt trình đọc (Aa) ở 360 px, verify:screen báo 3 hit-overlap: "Chữ nhỏ hơn" lên "기차표", "Sách in" lên "기차", "Vừa" lên "창밖". Cả ba từ nằm dưới nền bảng, người dùng không thấy và không chạm được.
+- **Nguyên nhân trực tiếp:**
+  hitOverlapsIn chỉ hỏi phần tử trên cùng ở tâm phần chồng có phải điều khiển A không. Nó không hỏi điều khiển B có nhận được chạm khi không có lớp của A không, nên B bị nền popover che kín vẫn bị tính.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Ba nút trong popover có lớp chạm mở rộng, và ở đúng toạ độ đó có từ chú giải của trang bên dưới.
+  2. Máy đo chỉ loại điều khiển nằm dưới modal (inert, aria-hidden); popover không phải modal nên trang bên dưới vẫn được coi là chạm được.
+  3. Khi viết phép đo, các ca thử chỉ có modal, khung fixed và điều khiển cạnh nhau, không có lớp nổi không phải modal.
+- **Nguyên nhân gốc:**
+  Phép đo suy ra "chạm tới được" từ thuộc tính DOM (inert, aria-hidden) thay vì từ thứ tự vẽ thật, và bộ ca thử không có popover.
+- **Cách sửa:**
+  Đọc elementsFromPoint: chỉ báo khi phần tử kế tiếp dưới lớp của A thuộc B (hoặc nhãn của B). Không đổi code của app.
+- **Phát hiện thế nào:**
+  verify:screen với --click "Cỡ chữ" khi làm công tắc "Dịch từng đoạn" (PR #17); chủ dự án yêu cầu sửa, điều tra thì thấy app không có lỗi.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Mọi lượt verify:screen và verify:site có cột hit-overlap; nguy cơ là bỏ sót chồng thật.
+  - Đã kiểm: Các ca cũ của verify-screen-phone.test.mjs vẫn xanh; ca mới giữ hai chồng thật (giữa hai nút trong popover, và qua mép popover lên từ còn thấy).
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "elementFromPoint" scripts -g '!*.test.mjs'`
+  - `not_applicable` scripts/verify-screen-covered-text.mjs: Phép đo này tìm chữ bị điều khiển che, không so hai điều khiển; lượt đo bảng Aa báo covered = 0.
+- **Phòng ngừa:**
+  - `test`: Ca "leaves out a control covered by the surface of an open popover, and still finds the overlaps in the popover and past its edge". (`scripts/verify-screen-phone.test.mjs`)
+- **File liên quan:** `scripts/verify-screen-phone.mjs`
+- **Tham chiếu:** PR #17
+- **Thẻ:** `verify-screen`, `hit-overlap`, `popover`
 
 ## Ý nghĩa các giá trị
 

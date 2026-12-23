@@ -22,6 +22,7 @@ pnpm verify:screen --routes /study,/decks --quick yes
 - `hit-overlap` ở mọi bề rộng đo đủ (`scripts/verify-screen-phone.mjs`, 24.2q; sổ lỗi `2026-12-10-radio-hit-area-40x32`). Là lỗi: vùng chạm thật của điều khiển A (hộp của A cộng `::before`/`::after` đặt `absolute`, cắt theo các hộp cuộn tổ tiên) phủ lên hộp của điều khiển B quá 1 px mỗi chiều, ở phần nằm ngoài hộp vẽ của A, và tại tâm phần đó `elementFromPoint` trả về A (lớp vô hình của A cướp lần chạm của B, như radio cạnh ô nhập). Bỏ qua, kèm lý do:
   - A và B lồng nhau trong DOM: bấm vào con là bấm vào cha, không có hai đích tranh nhau.
   - A hoặc B nằm dưới modal (`inert`, `aria-hidden`): không chạm tới được khi modal mở.
+  - B bị thứ khác che ở đó, ví dụ nền của popover đang mở (popover không phải modal nên trang bên dưới không `inert`): phần tử kế tiếp dưới lớp của A phải là B hoặc nhãn của B thì mới là lỗi (sổ lỗi `2026-12-23-hit-overlap-counts-control-behind-popover`).
   - A trong khung fixed/sticky còn B thì không (thanh tab dưới, thanh trên): trang cuộn dưới khung, vị trí tương đối đổi theo lần cuộn; khung luôn nằm trên.
   - Phần phủ nằm trong hộp vẽ của A, và A vẽ trọn trong hộp B (nút ⋯ trên thẻ là link): người dùng thấy A nằm trên B và bấm đúng A; bấm sát A mà ra menu là hành vi người dùng chờ đợi.
   - Lead quyết 2026-12-10: hai chỗ nới "chỉ tính phần ngoài hộp vẽ" và "A vẽ trọn trong hộp B" đạt; không đổi bố cục thẻ.

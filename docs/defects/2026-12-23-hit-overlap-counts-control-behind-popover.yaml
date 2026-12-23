@@ -1,0 +1,42 @@
+id: 2026-12-23-hit-overlap-counts-control-behind-popover
+analysis_version: 2
+title: Máy đo hit-overlap báo nhầm nút trong popover chồng lên từ đã bị nền popover che
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area: [scripts, stories]
+class: verification-gap
+pattern: evidence-misleading
+symptom: |
+  Mở bảng cài đặt trình đọc (Aa) ở 360 px, verify:screen báo 3 hit-overlap: "Chữ nhỏ hơn" lên "기차표", "Sách in" lên "기차", "Vừa" lên "창밖". Cả ba từ nằm dưới nền bảng, người dùng không thấy và không chạm được.
+detection: |
+  verify:screen với --click "Cỡ chữ" khi làm công tắc "Dịch từng đoạn" (PR #17); chủ dự án yêu cầu sửa, điều tra thì thấy app không có lỗi.
+direct_cause: |
+  hitOverlapsIn chỉ hỏi phần tử trên cùng ở tâm phần chồng có phải điều khiển A không. Nó không hỏi điều khiển B có nhận được chạm khi không có lớp của A không, nên B bị nền popover che kín vẫn bị tính.
+why_chain:
+  - Ba nút trong popover có lớp chạm mở rộng, và ở đúng toạ độ đó có từ chú giải của trang bên dưới.
+  - Máy đo chỉ loại điều khiển nằm dưới modal (inert, aria-hidden); popover không phải modal nên trang bên dưới vẫn được coi là chạm được.
+  - Khi viết phép đo, các ca thử chỉ có modal, khung fixed và điều khiển cạnh nhau, không có lớp nổi không phải modal.
+root_cause: |
+  Phép đo suy ra "chạm tới được" từ thuộc tính DOM (inert, aria-hidden) thay vì từ thứ tự vẽ thật, và bộ ca thử không có popover.
+fix: |
+  Đọc elementsFromPoint: chỉ báo khi phần tử kế tiếp dưới lớp của A thuộc B (hoặc nhãn của B). Không đổi code của app.
+regression:
+  risk: low
+  affected: Mọi lượt verify:screen và verify:site có cột hit-overlap; nguy cơ là bỏ sót chồng thật.
+  verified: Các ca cũ của verify-screen-phone.test.mjs vẫn xanh; ca mới giữ hai chồng thật (giữa hai nút trong popover, và qua mép popover lên từ còn thấy).
+similar:
+  query: rg -n "elementFromPoint" scripts -g '!*.test.mjs'
+  results:
+    - where: scripts/verify-screen-covered-text.mjs
+      action: not_applicable
+      note: Phép đo này tìm chữ bị điều khiển che, không so hai điều khiển; lượt đo bảng Aa báo covered = 0.
+prevention:
+  - type: test
+    what: Ca "leaves out a control covered by the surface of an open popover, and still finds the overlaps in the popover and past its edge".
+    ref: scripts/verify-screen-phone.test.mjs
+files:
+  - scripts/verify-screen-phone.mjs
+refs: ["PR #17"]
+tags: [verify-screen, hit-overlap, popover]

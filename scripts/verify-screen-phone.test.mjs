@@ -137,6 +137,31 @@ describe('collectPhoneMetrics in the browser', () => {
     await page.close()
   })
 
+  // Defect 2026-12-23-hit-overlap-counts-control-behind-popover: a popover is not modal, so the words under its surface stay live in the DOM, but no
+  // finger reaches them. An overlap between two controls of the popover itself, and one at its edge over a word still in sight, are still found.
+  it('leaves out a control covered by the surface of an open popover, and still finds the overlaps in the popover and past its edge', async () => {
+    const page = await browser.newPage({ viewport: { width: 360, height: 400 } })
+    await page.setContent(`<style>
+      body { margin: 0; font: 15px sans-serif }
+      button { padding: 0; border: 0 }
+      .word { position: absolute; width: 50px; height: 24px }
+      .small { position: absolute; width: 36px; height: 36px }
+      .small::before { content: ''; position: absolute; inset: -4px }
+      .popover { position: absolute; top: 20px; left: 20px; width: 300px; height: 200px; background: white; z-index: 50 }
+    </style>
+    <button class="word" style="top:66px;left:74px" aria-label="Từ bị che"></button>
+    <button class="word" style="top:126px;left:318px;width:40px" aria-label="Từ còn thấy"></button>
+    <div class="popover">
+      <button class="small" style="top:40px;left:20px" aria-label="Nhỏ hơn"></button>
+      <button class="small" style="top:100px;left:263px" aria-label="Sát mép"></button>
+      <button class="small" style="top:150px;left:20px" aria-label="Gọn"></button>
+      <button style="position:absolute;top:150px;left:58px;width:36px;height:36px;z-index:-1" aria-label="Vừa"></button>
+    </div>`)
+    const { overlaps } = await page.evaluate(collectPhoneMetrics)
+    assert.deepEqual(overlaps.map((one) => [one.a, one.b]).sort(), [['Gọn', 'Vừa'], ['Sát mép', 'Từ còn thấy']])
+    await page.close()
+  })
+
   it('does not size a word inside a sentence marked data-hit="inline", and still finds a layer on such a word that covers the line above', async () => {
     const page = await browser.newPage({ viewport: { width: 360, height: 400 } })
     await page.setContent(`<style>
