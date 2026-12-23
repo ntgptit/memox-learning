@@ -1,10 +1,6 @@
-import { defineEbookKit } from '../../core/kit/builder.ts'
 import { useHost } from '../../core/kit/context.tsx'
-import type { EbookCoreKit, EbookOptionalCapabilities, EbookTemplateKit } from '../../core/kit/contract.ts'
+import type { EbookCoreKit, EbookOptionalCapabilities } from '../../core/kit/contract.ts'
 import { renderInlineEmphasis, stripInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
-import { defaultStrategies } from '../../core/strategies/defaults.tsx'
-import { retryThenRevealBehavior } from '../../core/strategies/exercise-behavior.ts'
-import { kgiuDiscAudioStrategy } from './audio-disc.tsx'
 import {
   KgiuHeadingTranslation,
   KgiuIllustrationGallery,
@@ -20,9 +16,7 @@ import { KgiuMissingPicture } from './missing-picture.tsx'
 import { KgiuNoteMarker } from './note-marker.tsx'
 import { KgiuFrameGroup } from './page-layout-helpers.tsx'
 import { createKgiuPageLayout, kgiuPageLayout } from './page-layout.tsx'
-import { createKgiuQuestionStrategy } from './question-strategy.tsx'
 import { KgiuSpeakingDrill } from './speaking-drill.tsx'
-import { kgiuTextPresentation, kgiuWideTables } from './text-presentation.tsx'
 
 export {
   createKgiuPageLayout,
@@ -272,17 +266,3 @@ export const kgiuSeriesOptionalCapabilities: EbookOptionalCapabilities = {
     </div>
   ),
 }
-
-export const kgiuSeriesKit: EbookTemplateKit = defineEbookKit({
-  coreKit: kgiuSeriesCoreKit,
-  optionalCapabilities: kgiuSeriesOptionalCapabilities,
-  strategies: {
-    ...defaultStrategies,
-    pageLayout: kgiuPageLayout,
-    question: createKgiuQuestionStrategy(),
-    exerciseBehavior: retryThenRevealBehavior,
-    audioTrigger: kgiuDiscAudioStrategy,
-    text: kgiuTextPresentation,
-    wideTables: kgiuWideTables,
-  },
-})

@@ -64,10 +64,9 @@ export function measurePrintDetails(vw) {
       if (scene.closest('[data-media-width]')) continue
       const pic = scene.querySelector('[data-media-slot]')
       const text = scene.lastElementChild
-      const small = scene.closest('[data-page-id]').dataset.pageId.endsWith('284')
       const picRect = rect(pic)
       const textRect = rect(text)
-      check(pic, near(picRect.width, small ? 96 : 150), () => `tranh mở đầu rộng ${Math.round(picRect.width)}px`)
+      check(pic, near(picRect.width, 150), () => `tranh mở đầu rộng ${Math.round(picRect.width)}px`)
       const off = picRect.top + picRect.height / 2 - (textRect.top + textRect.height / 2)
       check(scene, near(off, 0, 1.5), () => `chữ mở đầu lệch giữa tranh ${off.toFixed(1)}px`)
       if (scene.previousElementSibling && scene.dataset.groupStart && !scene.closest('[data-frame-style]')) {

@@ -164,8 +164,7 @@ const PROGRESSIVE_BATCH_SIZE = 1
 
 function shouldMountProgressively(pageCount: number, activePageId: string | null, override?: boolean): boolean {
   if (activePageId !== null || pageCount <= PROGRESSIVE_PAGE_THRESHOLD) return false
-  if (override !== undefined) return override
-  return typeof window !== 'undefined' && typeof navigator !== 'undefined' && !/jsdom/i.test(navigator.userAgent)
+  return override ?? typeof window !== 'undefined'
 }
 
 function initialMountedPageCount(pages: readonly EbookPageModel[], progressive: boolean, targetPageId?: string | null): number {

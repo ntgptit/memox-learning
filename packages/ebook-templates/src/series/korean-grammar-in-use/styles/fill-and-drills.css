@@ -198,8 +198,7 @@
   }
 }
 
-[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-brush-text,
-[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-brush-chapter-badge {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-brush-text {
   color: #ffffff;
 }
 

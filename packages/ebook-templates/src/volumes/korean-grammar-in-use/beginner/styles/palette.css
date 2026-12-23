@@ -460,10 +460,3 @@
   font-size: calc(0.875rem * var(--eb-font-scale, 1));
   color: var(--eb-ink-muted);
 }
-
-/* Numbered diagram hotspot pins (p. 294) */
-[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-appearance="numbers"] [data-hotspot-marker] {
-  background-color: var(--kgiu-beg-brown);
-  color: #ffffff;
-  border-color: #ffffff;
-}

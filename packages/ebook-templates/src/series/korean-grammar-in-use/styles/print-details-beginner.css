@@ -229,10 +229,6 @@
     --kgiu-warmup-text: calc(2.25rem + var(--kgiu-warmup-pic) + 3.5rem);
   }
 
-  [data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-page-id$="284"] [data-kgiu-example="warmup"] {
-    --kgiu-warmup-pic: 96px;
-  }
-
   [data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-example="warmup"] .eb-line-scene[data-line-scene] {
     position: relative;
     align-items: center;
@@ -242,6 +238,8 @@
   [data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-example="warmup"] .eb-line-scene > [data-media-slot] {
     width: var(--kgiu-warmup-pic);
     max-width: none;
+    max-height: var(--kgiu-warmup-pic);
+    object-fit: contain;
     margin-left: 2.25rem;
     margin-right: 2.5rem;
   }
