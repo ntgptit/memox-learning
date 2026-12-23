@@ -95,7 +95,7 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
   },
   ExampleFrame: ({ label, variant, appearance, children }) => {
     const cleanLabel = label?.replace(/\s*·\s*Example\s*$/i, '')
-    if (appearance === 'prose' || appearance === 'word-forms') {
+    if (appearance === 'prose' || appearance === 'word-forms' || appearance === 'columns-2') {
       return <div data-kgiu-example={appearance} className="flex flex-col gap-2">{children}</div>
     }
     if (appearance === 'warmup') {
