@@ -1,7 +1,7 @@
 id: 2026-12-23-story-hub-items-larger-than-other-hubs
 analysis_version: 2
 title: Ô truyện ở màn Truyện to hơn ô danh sách ở các hub khác (bìa 221 × 309 px, cả ô cao 405 px so với 302 px của Bộ thẻ)
-status: OPEN
+status: FIXED
 kind: technical
 found_by: user
 severity: minor
@@ -19,14 +19,56 @@ detection: |
 escape: |
   verify:screen và verify:site đo từng màn riêng, không có phép đo nào so cỡ ô danh sách giữa các hub, nên một màn có ô cao gấp rưỡi màn bên cạnh vẫn sạch.
   Ba hướng nháp agent gửi lần đầu giữ nguyên cỡ bìa của màn cũ (5 hoặc 6 bìa mỗi hàng) và agent không đo ô so với /decks và /exams trước khi gửi; chủ dự án phải tự thấy trên ảnh.
+direct_cause: |
+  Lưới bìa của /stories (StoryShelfGrid) là 2 cột trên điện thoại và 5 cột từ 1024 px trong khung 1200 px, nên mỗi bìa rộng 221 px (tỉ lệ 5:7, cao 309 px) và chú thích dành sẵn hai dòng tên, cả ô cao 405 px. Khối đầu trang dùng StoryBook cỡ l (240 × 336 px). Các hub đã làm lại theo công thức mới dùng hàng 73 đến 98 px hoặc bìa ngang cao 192 px.
+why_chain:
+  - Vì sao ô truyện to hơn? Vì màn /stories vẫn dùng lưới bìa và cỡ bìa của đợt M31, trong khi /exams và /decks đã đổi sang hàng và bìa thấp hơn.
+  - Vì sao /stories chưa đổi? Vì công thức hub mới được áp từng màn một (Luyện thi, rồi Bộ thẻ); màn Truyện là màn kế tiếp trong hàng đợi.
+  - Vì sao ba hướng nháp của agent vẫn giữ cỡ cũ? Vì agent chỉ đổi khối tối và nền theo công thức, coi cỡ bìa là phần "giữ nguyên", và không đo ô cạnh các hub đã làm trước khi gửi ảnh.
+  - Vì sao không máy nào bắt? Vì verify:screen và verify:site đo từng route riêng; công thức hub (DESIGN.md) không ghi cỡ ô danh sách nên không có gì để so giữa các hub.
+root_cause: |
+  Công thức hub được áp dần từng màn và chỉ mô tả khối tối cùng nền phẳng, không có con số nào cho cỡ ô danh sách; vòng làm một hub không có bước đo ô cạnh các hub đã xong, nên màn chưa làm (và cả bản nháp của màn đang làm) giữ cỡ ô cũ mà không phép đo nào báo.
+fix: |
+  Dựng lại /stories theo hướng B (docs/plans/2026-12-23-stories-hub-stage-design.md): dưới 768 px mỗi truyện một hàng 328 × 87 px (bìa nhỏ 46 × 62 px); từ 768 px lưới bìa 4 cột, 5 cột từ 1024 px, 7 cột từ 1280 px, ở 1440 px bìa 151 × 211 px và cả ô 151 × 307 px. Bìa trong khối tối 96 × 134 px trên điện thoại và 192 × 269 px từ 768 px; khối tối cao 298 px (trước 320) và 386 px (trước 408).
+  Khối tối 386 px ở máy tính vẫn cao hơn /decks (313 px) và gần /exams (400 px): nó chứa thêm thanh tiến độ và dòng chương như khối của /exams.
+regression:
+  risk: low
+  affected: |
+    Chỉ route /stories (và trang ?tab=library của nó). StoryBook và StoryBookCaption ở shared/ui không đổi; StoryShelfGrid và StoryShelfLink chỉ có stories-view.tsx dùng. Trang một truyện, trình đọc, trang Học và /ebooks không đụng.
+  verified: |
+    Vitest: features/stories và l10n 504 test qua. verify:site --route /stories --final yes sạch ở 360 và 1440 px, sáng và tối; thêm --widths 768,1024 và --text-size xl đều sạch. Đo lại ô bằng Playwright trên bản build e2e ở 360 và 1440 px; nhìn ảnh ở 360, 768, 1024, 1440 px.
+  ref: apps/web/src/features/stories/ui/stories-view.test.tsx
+similar:
+  query: |
+    rg -n "<StoryBook\b|<EbookBookCover\b|size=\"l\"" apps/web/src/features apps/web/src/app --glob '!*.test.*'
+    và đo ô danh sách của từng hub bằng Playwright (getBoundingClientRect của ô đầu tiên, 360 và 1440 px): /decks, /exams, /stories, /ebooks.
+  results:
+    - where: apps/web/src/features/ebooks/ui/ebook-shelf-card.tsx, ebook-shelf-hero.tsx (route /ebooks)
+      action: follow_up
+      note: Cùng cỡ cũ. Đo 2026-12-23 ở 1440 px, bìa 221 × 309 px, ô 221 × 403 px, khối đầu trang 408 px với bìa 240 × 336 px; ở 360 px ô 156 × 305 px. /ebooks là hub chưa làm lại; làm cùng công thức và cỡ ô của /stories khi tới lượt.
+      ref: docs/plans/2026-12-23-stories-hub-stage-design.md
+    - where: apps/web/src/features/stories/ui/story-page-view.tsx, apps/web/src/features/ebooks/ui/ebook-detail-band.tsx (StoryBook cỡ l)
+      action: not_applicable
+      note: Trang một truyện và một cuốn sách, bìa là vật thể chính duy nhất của trang chứ không phải ô trong danh sách.
+    - where: apps/web/src/features/home/ui/home-reading.tsx
+      action: not_applicable
+      note: Khối "Đọc tiếp" của trang Học dùng bìa cỡ m trong một hàng ngang ngắn, không phải lưới danh mục; cỡ ô ở đó đã được duyệt ở M29.
+    - where: apps/web/src/features/decks, apps/web/src/features/exams (route /decks, /exams)
+      action: not_applicable
+      note: Hai hub đã làm theo công thức mới; số đo của chúng là mốc so (hàng 73 đến 98 px, bìa bộ thẻ 282 × 192 px).
 prevention:
   - type: process
-    what: Khi dựng các hướng cho một hub, đo ô danh sách và khối tối của hub đó cạnh các hub đã làm (/exams, /decks) và ghi số vào bản thiết kế trước khi gửi ảnh cho chủ dự án.
+    what: Khi dựng các hướng cho một hub, đo ô danh sách và khối tối của hub đó cạnh các hub đã làm (/exams, /decks, /stories) và ghi số vào bản thiết kế trước khi gửi ảnh cho chủ dự án.
   - type: test
-    what: Bản dựng thật của /stories khoá cỡ ô bằng test (số cột của lưới bìa ở từng bề rộng, cỡ bìa trong khối tối); ghi ref khi mục này đóng.
+    what: Test của StoriesView khoá số cột lưới bìa theo bề rộng (4, 5 từ 1024 px, 7 từ 1280 px), số bìa của hàng thư viện và việc điện thoại dùng hàng với bìa cỡ s; test của StoriesHubStage khoá bìa trong khối tối là vật trang trí nằm trong khối.
+    ref: apps/web/src/features/stories/ui/stories-view.test.tsx
+  - type: convention
+    what: DESIGN.md, mục "Trang Truyện", ghi cỡ ô và số cột của danh sách truyện để hub làm sau (/ebooks) có con số để theo.
+    ref: DESIGN.md
 files:
   - apps/web/src/features/stories/ui/story-shelf.tsx
   - apps/web/src/features/stories/ui/stories-view.tsx
-  - apps/web/src/features/stories/ui/stories-hero.tsx
+  - apps/web/src/features/stories/ui/stories-hub-stage.tsx
+  - apps/web/src/features/stories/ui/story-row.tsx
   - apps/web/src/shared/ui/objects/story-book.tsx
 tags: [stories, hub, item-size, cover, consistency]
