@@ -1,0 +1,43 @@
+id: 2026-12-24-shared-worker-test-waits-on-misread-ellipsis
+analysis_version: 2
+title: Test shared worker qua proxy đỏ khi máy bận vì trang thử không khai charset, bước chờ qua ngay
+status: FIXED
+kind: technical
+found_by: gate
+severity: minor
+area: [scripts]
+class: verification-gap
+pattern: environment-assumption
+symptom: |
+  pnpm gate đỏ ở scripts/browser-check.test.mjs, test "a shared worker request that context.route never sees goes to that proxy": mong 'failed' nhưng nhận 'â€¦'. Chạy riêng file thì đạt.
+detection: |
+  pnpm gate --keep-going trước khi gộp nhánh kit KGIU, đỏ hai lần lúc máy bận. Cho proxy giả trả lời chậm 200 ms thì bản chưa sửa đỏ mọi lần, bản sửa xanh mọi lần.
+direct_cause: |
+  Máy chủ giả trả `content-type: text/html` không kèm charset, nên Chromium đọc dấu "…" (UTF-8) thành "â€¦". Bước chờ "chữ khác '…'" đúng ngay từ đầu và test đọc kết quả trước khi worker trả lời.
+why_chain:
+  - Test nhận 'â€¦' vì đọc chữ của trang khi worker chưa gửi kết quả.
+  - Bước chờ không chờ gì, vì chữ trên trang đã khác '…' ngay khi trang mở do sai bảng mã.
+  - Trên máy rảnh worker trả lời nhanh hơn lúc đọc, nên test vẫn xanh và không ai thấy bước chờ vô tác dụng.
+  - Test không có tình huống nào làm câu trả lời tới chậm, nên một bước chờ hỏng chỉ lộ ra khi máy bận.
+root_cause: |
+  Bước chờ của test chưa từng được thử với câu trả lời chậm, nên việc nó không chờ bị che bởi tốc độ của máy.
+fix: |
+  Trang thử khai `charset=utf-8`. Proxy giả trả lời sau 200 ms, nên bước chờ mà hỏng thì test đỏ trên mọi máy.
+regression:
+  risk: none
+  affected: Chỉ file test, không đổi code chạy.
+  verified: Chạy test này ba lần và cả file scripts/browser-check.test.mjs (21/21); bản chưa sửa charset với proxy chậm thì đỏ.
+similar:
+  query: rg -n "text/html" scripts tools packages apps/web/e2e -g '*.{mjs,js,ts,tsx,py}'
+  results:
+    - where: scripts/browser-check.test.mjs:222
+      action: not_applicable
+      note: Trang chỉ có chữ ASCII và test không chờ theo chữ của trang.
+  note: Các test khác dựng trang bằng setContent, nhận chuỗi đã giải mã nên không phụ thuộc charset.
+prevention:
+  - type: test
+    what: Proxy giả trả lời chậm 200 ms nên bước chờ không có tác dụng làm test đỏ mọi lần, không tuỳ tốc độ máy.
+    ref: scripts/browser-check.test.mjs
+files:
+  - scripts/browser-check.test.mjs
+tags: [playwright, charset, race, gate, flaky-test]
