@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 36 | 4 | 9 | 34 | 12 | 95 |
+| Lỗi kỹ thuật | 36 | 4 | 10 | 34 | 12 | 96 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 2 | 4 |
-| **Tổng** | **38** | **4** | **9** | **34** | **14** | **99** |
+| **Tổng** | **38** | **4** | **10** | **34** | **14** | **100** |
 
 Chưa sửa (`OPEN`): **7**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **99/99** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **100/100** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -130,6 +130,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs) | Ô truyện ở màn Truyện to hơn ô danh sách ở các hub khác (bìa 221 × 309 px, cả ô cao 405 px so với 302 px của Bộ thẻ) | ui-regression | minor | FIXED | user |
 | [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon) | Mục "Lớp học" ở thanh trên nằm dưới biểu tượng tìm kiếm ở 768–820 px khi cỡ chữ Lớn hoặc Rất lớn | ui-regression | minor | OPEN | agent |
 | [2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background) | KGIU Sơ cấp, chữ chìm vào nền ở thẻ phụ lục (tr. 346) và đầu bảng Check It Out (tr. 320) | ui-regression | minor | FIXED | agent |
+| [2026-12-24-rpc-names-test-rereads-every-source-file](#2026-12-24-rpc-names-test-rereads-every-source-file) | rpc-names.test.ts hết giờ 5 giây trong gate vì mỗi ca đọc lại toàn bộ mã nguồn | other | minor | FIXED | gate |
 | [2026-12-24-shared-worker-test-waits-on-misread-ellipsis](#2026-12-24-shared-worker-test-waits-on-misread-ellipsis) | Test shared worker qua proxy đỏ khi máy bận vì trang thử không khai charset, bước chờ qua ngay | verification-gap | minor | FIXED | gate |
 
 ## 2. Lỗi nghiệp vụ
@@ -175,7 +176,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `bulk-edit-collateral` | 0 | — |
 | `contract-mismatch` | 7 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error), [2026-12-23-ebook-core-cue-table-cell-lines-row-key](#2026-12-23-ebook-core-cue-table-cell-lines-row-key), [2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading), [2026-12-23-kgiu-translation-button-and-drawing-disagree](#2026-12-23-kgiu-translation-button-and-drawing-disagree), [2026-12-23-pencil-turns-black-after-merge](#2026-12-23-pencil-turns-black-after-merge) |
 | `access-control-gap` | 0 | — |
-| `environment-assumption` | 7 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug), [2026-12-23-ebook-layout-check-defaults-to-one-machine](#2026-12-23-ebook-layout-check-defaults-to-one-machine), [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load), [2026-12-23-ebook-tests-race-volume-import](#2026-12-23-ebook-tests-race-volume-import), [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load), [2026-12-24-shared-worker-test-waits-on-misread-ellipsis](#2026-12-24-shared-worker-test-waits-on-misread-ellipsis) |
+| `environment-assumption` | 8 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug), [2026-12-23-ebook-layout-check-defaults-to-one-machine](#2026-12-23-ebook-layout-check-defaults-to-one-machine), [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load), [2026-12-23-ebook-tests-race-volume-import](#2026-12-23-ebook-tests-race-volume-import), [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load), [2026-12-24-rpc-names-test-rereads-every-source-file](#2026-12-24-rpc-names-test-rereads-every-source-file), [2026-12-24-shared-worker-test-waits-on-misread-ellipsis](#2026-12-24-shared-worker-test-waits-on-misread-ellipsis) |
 | `evidence-misleading` | 7 · **lặp lại** | [2026-12-23-ebook-kgiu-compare-cards-wrong-column](#2026-12-23-ebook-kgiu-compare-cards-wrong-column), [2026-12-23-ebook-kgiu-item-picture-column-file-width](#2026-12-23-ebook-kgiu-item-picture-column-file-width), [2026-12-23-ebook-kgiu-width-percent-picture-capped](#2026-12-23-ebook-kgiu-width-percent-picture-capped), [2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector), [2026-12-23-ebook-print-check-shrinking-column](#2026-12-23-ebook-print-check-shrinking-column), [2026-12-23-ebook-strict-guard-stripped-keys](#2026-12-23-ebook-strict-guard-stripped-keys), [2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule](#2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule) |
 | `unmeasured-assumption` | 10 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced), [2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width), [2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip), [2026-12-23-ebook-kgiu-item-number-width](#2026-12-23-ebook-kgiu-item-number-width), [2026-12-23-ebook-kgiu-match-picture-overflow](#2026-12-23-ebook-kgiu-match-picture-overflow), [2026-12-23-ebook-kgiu-page-jump-lands-off-target](#2026-12-23-ebook-kgiu-page-jump-lands-off-target), [2026-12-23-kgiu-picture-legend-splits-word](#2026-12-23-kgiu-picture-legend-splits-word), [2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast](#2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast), [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds) |
 | `requirement-misread` | 0 | — |
@@ -256,6 +257,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 - [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down): `apps/web/src/features/classes/ui/my-classes-view.tsx` — Như trên. (theo dõi: DESIGN.md)
 - [2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie): `packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/recipe.css` — Phát hiện TOPIK II có 175 phần tử .eb-text-underline ở unit-01 (và 2 ở unit-02, 36 ở unit-04, 1 ở unit-06) đổi theo thứ tự nạp CSS. Sách đang phát hành nên giữ nguyên trong legacy cap, báo chủ dự án quyết định. (theo dõi: packages/ebook-templates/tests/architecture-guard.test.ts)
 - [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs): `apps/web/src/features/ebooks/ui/ebook-shelf-card.tsx, ebook-shelf-hero.tsx (route /ebooks)` — Cùng cỡ cũ. Đo 2026-12-23 ở 1440 px, bìa 221 × 309 px, ô 221 × 403 px, khối đầu trang 408 px với bìa 240 × 336 px; ở 360 px ô 156 × 305 px. /ebooks là hub chưa làm lại; làm cùng công thức và cỡ ô của /stories khi tới lượt. (theo dõi: docs/plans/2026-12-23-stories-hub-stage-design.md)
+- [2026-12-24-rpc-names-test-rereads-every-source-file](#2026-12-24-rpc-names-test-rereads-every-source-file): `apps/web/src: declared-tokens, app-locale-dates, tokens-contrast, in-page-navigation-scroll, published-media-urls, back-navigation (.contract.test.ts)` — Mỗi ca 3,2–3,4 giây trong nhóm, còn dưới mốc nhưng cùng kiểu đọc cả cây nguồn trong ca thử; khi repo lớn thêm sẽ hỏng y như vậy. (theo dõi: Chuyển phần đọc tệp ra lúc nạp test, một PR riêng)
 
 ## Checklist phòng ngừa
 
@@ -440,6 +442,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Bảng tự viết có `rowSpan`, `colSpan`, tiêu đề gộp và tiêu chí hai tầng chạy qua cùng phép so. ([2026-12-23-ebook-kgiu-compare-cards-wrong-column](#2026-12-23-ebook-kgiu-compare-cards-wrong-column))
 - [ ] `convention`: Quy ước test của app web: kết quả nằm sau một `import()` động thì nạp module đó trong `beforeAll`, không tăng timeout. ([2026-12-23-ebook-tests-race-volume-import](#2026-12-23-ebook-tests-race-volume-import))
 - [ ] `process`: Tái hiện khi máy bận rồi đổi chỗ chờ theo thời gian thành chờ theo điều kiện; không tăng timeout để che. ([2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load))
+- [ ] `convention`: Test quét toàn repo đọc tệp một lần lúc nạp, không đọc trong từng ca. ([2026-12-24-rpc-names-test-rereads-every-source-file](#2026-12-24-rpc-names-test-rereads-every-source-file))
+- [ ] `process`: Test hết giờ trong gate mà chạy riêng thì xanh thì chạy lại cả nhóm khi máy rảnh và đo từng phần trước khi kết luận là do máy bận. ([2026-12-24-rpc-names-test-rereads-every-source-file](#2026-12-24-rpc-names-test-rereads-every-source-file))
 
 ### Lỗi nghiệp vụ
 
@@ -3988,6 +3992,43 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `test`: Trang thử có chữ chìm, chữ mờ, chữ trên tranh, nút tắt; luật phải báo đúng chữ chìm ở đúng nền. (`tools/ebook-pipeline/text-contrast-checks.test.mjs`)
 - **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/styles/frames-and-compare.css`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/print-details-beginner.css`, `tools/ebook-pipeline/check-layout-fields.mjs`, `tools/ebook-pipeline/text-contrast-checks.mjs`
 - **Thẻ:** `ebook`, `kgiu`, `contrast`, `css`, `dark-mode`
+
+<a id="2026-12-24-rpc-names-test-rereads-every-source-file"></a>
+### 2026-12-24-rpc-names-test-rereads-every-source-file — rpc-names.test.ts hết giờ 5 giây trong gate vì mỗi ca đọc lại toàn bộ mã nguồn
+
+- **Loại:** Lỗi kỹ thuật · nhóm `other` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `environment-assumption`
+- **Phát hiện bởi:** Gate (typecheck, lint, build, CI)
+- **Khu vực:** infrastructure
+- **Triệu chứng:**
+  Bước "unit tests by diff" của pnpm gate đỏ: hai ca "all exist in the database" và "include no old name" báo "Test timed out in 5000ms" (5,1–6,9 giây). Chạy riêng tệp thì 6/6 xanh, nên lúc đầu bị coi là do máy bận.
+- **Nguyên nhân trực tiếp:**
+  Ba ca thử đều gọi readFileSync cho cả 2.676 tệp. Khi nhóm 43 tệp test đọc đĩa chạy song song, mỗi lượt đọc 1,2 giây thành hơn 5 giây và tính vào thời gian chờ của ca.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Ca thử quá 5 giây vì phần lớn thời gian là đọc đĩa đồng bộ, không phải quét.
+  2. Mỗi ca tự đọc lại cả cây nguồn vì test viết khi repo còn ít tệp, lúc đó một lượt đọc không đáng kể.
+  3. Số tệp tăng dần mà không có gì báo thời gian của ca đang tiến gần mốc; lượt đỏ đầu tiên được giải thích là máy bận vì chạy riêng thì xanh.
+- **Nguyên nhân gốc:**
+  Chi phí của test quét toàn repo tăng theo số tệp nhưng nằm trong từng ca thử, và một lượt "chạy riêng thì xanh" được nhận làm kết luận thay vì đo thời gian.
+- **Cách sửa:**
+  Đọc mỗi tệp một lần khi nạp test, ba ca dùng chung nội dung đã đọc. Không tăng thời gian chờ, không bớt tệp được quét. Hai ca còn 27 và 42 ms.
+- **Phát hiện thế nào:**
+  Đỏ ba lượt trên hai commit, lượt cuối khi máy đã rảnh (node scripts/unit-affected.mjs). Đo từng phần: liệt kê 2.676 tệp 55 ms, đọc hết 12,1 MB khoảng 1,2 giây mỗi lần, hai phép quét 20 và 42 ms.
+- **Vì sao lọt qua các kiểm tra:**
+  Gate chỉ in đạt hay hỏng của cả bước, không in ca nào sắp chạm mốc 5 giây.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Chỉ rpc-names.test.ts.
+  - Đã kiểm: Thêm tệp thử có tên hàm sai và tên cũ thì hai ca đỏ đúng dòng, bỏ đi thì xanh; nhóm unit theo diff 1332/1332.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `vitest run --reporter=json trên danh sách ALWAYS của scripts/unit-affected.mjs, xếp theo thời gian từng ca`
+  - `fixed` apps/web/src/infrastructure/supabase/rpc-names.test.ts: Đọc một lần, từ hơn 5 giây còn dưới 50 ms mỗi ca.
+  - `follow_up` apps/web/src: declared-tokens, app-locale-dates, tokens-contrast, in-page-navigation-scroll, published-media-urls, back-navigation (.contract.test.ts): Mỗi ca 3,2–3,4 giây trong nhóm, còn dưới mốc nhưng cùng kiểu đọc cả cây nguồn trong ca thử; khi repo lớn thêm sẽ hỏng y như vậy. → Chuyển phần đọc tệp ra lúc nạp test, một PR riêng
+- **Phòng ngừa:**
+  - `convention`: Test quét toàn repo đọc tệp một lần lúc nạp, không đọc trong từng ca.
+  - `process`: Test hết giờ trong gate mà chạy riêng thì xanh thì chạy lại cả nhóm khi máy rảnh và đo từng phần trước khi kết luận là do máy bận.
+- **File liên quan:** `apps/web/src/infrastructure/supabase/rpc-names.test.ts`
+- **Tham chiếu:** PR #36
+- **Thẻ:** `flaky`, `gate`, `vitest`, `timeout`
 
 <a id="2026-12-24-shared-worker-test-waits-on-misread-ellipsis"></a>
 ### 2026-12-24-shared-worker-test-waits-on-misread-ellipsis — Test shared worker qua proxy đỏ khi máy bận vì trang thử không khai charset, bước chờ qua ngay
