@@ -64,6 +64,13 @@ describe('ExamFormatCard (ACT-C-EXAM-HUB-FORMAT, TPK-CLI-02)', () => {
     expect(link).not.toHaveClass('overflow-hidden')
   })
 
+  it('keeps its text on the left and its sheet on the right, centred, at every width', async () => {
+    const { link } = await card(topikTwo)
+    expect(link).toHaveClass('flex', 'items-center', 'justify-between')
+    expect([...link.classList].filter((name) => /flex-(?:col|row)$/.test(name))).toEqual([])
+    expect([...link.querySelector('[data-object]')!.classList].filter((name) => /self-/.test(name))).toEqual([])
+  })
+
   it('draws the small sheet in a card too narrow for the large one, so the name of the exam type keeps to one line', async () => {
     const { link } = await card(topikTwo)
     expect(link.querySelector('[data-object]')).toHaveClass('h-26', 'md:@xs:h-40', 'large-type:md:h-40')

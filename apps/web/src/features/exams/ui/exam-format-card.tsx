@@ -38,12 +38,11 @@ export function ExamFormatCard({ format, part }: { format: ExamFormat; part: str
         params={{ formatId: format.id }}
         data-part={part}
         className={cn(
-          'flex h-full min-h-55 flex-col justify-between gap-4 rounded-4xl p-4 text-foreground transition duration-200 ease-out hover:shadow-card-hover motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none',
-          '@3xs:flex-row @3xs:items-center @3xs:max-md:min-h-34 large-type:flex-row large-type:items-center large-type:max-md:min-h-34 md:min-h-51 md:p-6 lg:px-8 lg:py-7',
+          'flex h-full min-h-34 items-center justify-between gap-4 rounded-4xl p-4 text-foreground transition duration-200 ease-out hover:shadow-card-hover motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none md:min-h-51 md:p-6 lg:px-8 lg:py-7',
           writing ? 'bg-accent' : 'bg-pillar-exam',
         )}
       >
-        <span data-part={`${part}/stack`} className="flex min-w-0 flex-col items-start @3xs:max-md:justify-center md:self-stretch">
+        <span data-part={`${part}/stack`} className="flex min-w-0 flex-col items-start md:self-stretch">
           <span data-part={`${part}/stack/h2`} className="break-keep type-title md:max-lg:type-heading">{title}</span>
           {levels === null && skills === null ? null : (
             <span data-part={`${part}/stack/meta`} className="type-meta text-muted-foreground md:mt-1 md:type-body">
@@ -58,7 +57,7 @@ export function ExamFormatCard({ format, part }: { format: ExamFormat; part: str
             <ChevronRightIcon aria-hidden="true" className="size-4.5" />
           </span>
         </span>
-        <Sheet part={`${part}/scl`} className="h-26 self-end @3xs:self-center large-type:self-center md:@xs:h-40 large-type:md:h-40" />
+        <Sheet part={`${part}/scl`} className="h-26 md:@xs:h-40 large-type:md:h-40" />
       </AppLink>
     </li>
   )
@@ -67,7 +66,7 @@ export function ExamFormatCard({ format, part }: { format: ExamFormat; part: str
 export function ExamFormatCardSkeleton() {
   return (
     <li className="min-w-0">
-      <Skeleton className="h-55 md:h-51" />
+      <Skeleton className="h-34 md:h-51" />
     </li>
   )
 }

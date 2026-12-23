@@ -111,6 +111,14 @@ describe('ExamHubView (S23, SCR-C-EXAM-HUB)', () => {
     expect(types[1]).toHaveTextContent('TOPIK II')
   })
 
+  it('stacks the exam types on a phone and puts two side by side from 768 px (owner 2026-12-23)', async () => {
+    await renderWithRouter(<ExamHubView {...props()} />)
+    const types = within(await screen.findByRole('region', { name: 'Chọn loại đề' })).getByRole('list')
+    expect(types).toHaveClass('grid-cols-1', 'md:grid-cols-2', 'md:*:last:odd:col-span-2', 'large-type:max-lg:grid-cols-1')
+    expect(types).not.toHaveClass('grid-cols-2')
+    expect(types).not.toHaveClass('*:last:odd:col-span-2')
+  })
+
   it('opens the goal dialog from the invitation', async () => {
     await renderWithRouter(<ExamHubView {...props()} />)
     fireEvent.click(await screen.findByRole('button', { name: 'Đặt mục tiêu' }))

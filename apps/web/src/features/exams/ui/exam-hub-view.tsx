@@ -67,7 +67,7 @@ function ExamFormats({ busy = false, children }: { busy?: boolean; children: Rea
       <h2 id="exam-hub-formats" data-part="fmts/h2" className="type-heading text-foreground">
         {t('exam.hub.formats')}
       </h2>
-      <ul aria-hidden={busy || undefined} className="mt-3 grid grid-cols-2 gap-3 *:last:odd:col-span-2 lg:gap-6 large-type:max-lg:grid-cols-1 large-type:max-lg:*:last:odd:col-span-1">
+      <ul aria-hidden={busy || undefined} className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2 md:*:last:odd:col-span-2 lg:gap-6 large-type:max-lg:grid-cols-1 large-type:max-lg:*:last:odd:col-span-1">
         {children}
       </ul>
     </section>

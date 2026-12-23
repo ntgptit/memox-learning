@@ -2423,7 +2423,7 @@ states:
   category: data
   state: Several exam formats
   trigger: Two or more formats have a published exam
-  expected: 'One card a format, two side by side at every width and of one height; a lone card and an odd last one take the whole row, and at the largest text size the cards stack under 1024 px. A card from 256 px wide keeps its text on the left and its sheet on the right, centred; a narrower one keeps the sheet in its bottom right corner. topik-ii has the writing sheet on accent, every other format the answer sheet on pillar-exam. The format used last comes first, the others keep the catalogue order; the order changes only when the page is opened again (TPK-CLI-65)'
+  expected: 'One card a format: under each other on a phone (owner 2026-12-23), two side by side and of one height from 768 px, where a lone card and an odd last one take the whole row; at the largest text size they stack under 1024 px too. Every card keeps its text on the left and its sheet on the right, centred. topik-ii has the writing sheet on accent, every other format the answer sheet on pillar-exam. The format used last comes first, the others keep the catalogue order; the order changes only when the page is opened again (TPK-CLI-65)'
   verify: e2e+visual
 - id: ST-C-EXAM-HUB-IN-PROGRESS
   screen: SCR-C-EXAM-HUB

@@ -42,7 +42,7 @@ Không làm trong đợt này:
 | Thứ tự | Khối | Dưới 768 px | 768 đến 1023 px | Từ 1024 px |
 |---|---|---|---|---|
 | 1 | Khối tối | Khối bo góc, cách mép 16 px | Hết chiều rộng nội dung | Bên trái, phần rộng còn lại |
-| 2 | Chọn loại đề | 2 cột, chữ ở trên, hình nằm trọn ở góc dưới bên phải | 2 cột, chữ bên trái, hình nằm trọn bên phải | Như bên trái, tên loại đề to hơn |
+| 2 | Chọn loại đề | Xếp chồng, chữ bên trái, hình nằm trọn bên phải | 2 cột, chữ bên trái, hình nằm trọn bên phải | Như bên trái, tên loại đề to hơn |
 | 3 | Sáu lối tắt | Lưới 3 × 2: hình và tên ngắn | Một hàng 6 ô | Cột 320 px bên phải khối tối (352 px từ 1280), thêm một dòng mô tả |
 | 4 | Bài ôn từ giáo viên | Chỉ hiện khi có bài | Như bên trái | Như bên trái |
 | 5 | Mục tiêu | Chưa đặt: lời mời và nút viền. Đã đặt: Độ sẵn sàng | Như bên trái | Như bên trái, nút nằm bên phải |
@@ -93,11 +93,11 @@ Mỗi loại đề là một thẻ màu nhạt có một tờ giấy, và cả t
 | Phiếu trả lời tô ô tròn | `pillar-exam` (xanh nhạt) | Mặc định, kể cả loại đề thêm sau này |
 | Giấy viết kẻ ô và bút chì | `accent` (tím nhạt) | Loại đề có mã `topik-ii` |
 
-- Giấy nằm trọn trong thẻ, không nhô ra và không bị cắt. Thẻ rộng từ 250 px xếp chữ bên trái, giấy bên phải, khoảng hở trên và dưới bằng nhau; mép phải cách thẻ bằng lề của chữ (32 px trên máy tính). Thẻ hẹp hơn đặt giấy ở góc dưới bên phải, cách chữ và hai mép đều 16 px.
+- Giấy nằm trọn trong thẻ, không nhô ra và không bị cắt. Mọi thẻ xếp chữ bên trái, giấy bên phải, khoảng hở trên và dưới bằng nhau; mép phải cách thẻ bằng lề của chữ (32 px trên máy tính, 16 px trên điện thoại).
 - Mỗi thẻ chỉ có một tờ: 116 × 148 px trên máy tính, 76 × 96 px trên điện thoại.
 - Trên thẻ có tên, cấp và các phần thi, đúng luật TPK-CLI-02. Từ 768 px có thêm số đề đang mở và chữ “Xem đề”.
 - Phần thi viết thành chữ (Nghe, Đọc), không dùng chip như hiện nay.
-- Chỉ có một loại đề: thẻ rộng hết hàng. Có ba loại: thẻ thứ ba chiếm cả hàng dưới.
+- Chỉ có một loại đề: thẻ rộng hết hàng. Có ba loại: từ 768 px thẻ thứ ba chiếm cả hàng dưới.
 - Tên dài xuống 2 dòng thì cả hai thẻ cùng cao thêm, hình không đè lên chữ.
 - Khi rê chuột, thẻ nhấc nhẹ như hiện nay. Màn không có chuyển động mới nào khác.
 - Cỡ chữ Rất lớn: dưới 1024 px, thẻ xếp thành một cột.
@@ -201,10 +201,11 @@ Xong khi mọi dòng dưới đây đạt trên bản build thật.
 
 ## Chỗ dựng khác bản duyệt
 
-Ghi lại sau khi dựng trên code thật. Không chỗ nào đổi bố cục, màu hay việc của khối tối.
+Ghi lại sau khi dựng trên code thật. Trừ hai thẻ loại đề trên điện thoại, không chỗ nào đổi bố cục, màu hay việc của khối tối.
 
 | Chỗ | Bản duyệt | Đã dựng | Lý do |
 |---|---|---|---|
+| Hai thẻ loại đề, điện thoại | 2 cột, chữ ở trên, giấy ở góc dưới bên phải | Xếp chồng, chữ bên trái, giấy bên phải | Chủ dự án đề nghị cùng ngày, sau khi xem bản build: hai cột bị chật. Phần này cao thêm 64 px |
 | Tên loại đề | “TOPIK I” | Phần trong ngoặc của tên chuyển xuống dòng cấp: “Cấp 1–2 (PBT)” | Tên thật trong dữ liệu là “TOPIK I (PBT)”, để nguyên thì gãy dòng trên điện thoại |
 | Khối tối và thanh trên, điện thoại | Cách 4 px | Cách 16 px | Thanh trên của app có đường kẻ, 4 px nhìn dính |
 | Tờ đề trong khối tối | Giấy trắng | Giấy tím rất nhạt như trang Học, nét kẻ đậm hơn | Hai màn cùng một loại giấy |
