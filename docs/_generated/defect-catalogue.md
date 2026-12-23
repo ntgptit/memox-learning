@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 34 | 4 | 9 | 34 | 12 | 93 |
+| Lỗi kỹ thuật | 35 | 4 | 9 | 34 | 12 | 94 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 2 | 4 |
-| **Tổng** | **36** | **4** | **9** | **34** | **14** | **97** |
+| **Tổng** | **37** | **4** | **9** | **34** | **14** | **98** |
 
 Chưa sửa (`OPEN`): **7**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **97/97** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **98/98** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -86,6 +86,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-kgiu-table-lines-follow-cell-order-not-column](#2026-12-23-kgiu-table-lines-follow-cell-order-not-column) | Bảng KGIU có ô gộp: đường kẻ bị đứt, cột giữ lại khi cuộn là ô đầu của hàng chứ không phải cột đầu | ui-regression | major | FIXED | review |
 | [2026-12-23-kgiu-translation-button-and-drawing-disagree](#2026-12-23-kgiu-translation-button-and-drawing-disagree) | Nút Hiện bản dịch của KGIU không khớp với lời dịch được vẽ: có nút mà không hiện gì, có lời dịch mà không hiện hoặc không có nút | ui-regression | major | FIXED | review |
 | [2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll) | Nút sang chương sau của trình đọc truyện mở chương mới ở cuối trang hoặc chỗ đọc cũ, không ở đầu trang | ui-regression | major | FIXED | user |
+| [2026-12-23-notifications-heading-squeezed-by-actions](#2026-12-23-notifications-heading-squeezed-by-actions) | Trang Thông báo từ 768 px, cột tiêu đề bị ép về 0 px, dòng "2 thông báo chưa đọc" gãy mỗi từ một dòng và nằm dưới nút "Đánh dấu tất cả đã đọc"; máy đo báo sạch | ui-regression | major | FIXED | agent |
 | [2026-12-23-reader-redraws-whole-chapter-on-scroll](#2026-12-23-reader-redraws-whole-chapter-on-scroll) | Trình đọc truyện vẽ lại cả chương ở mỗi nhịp cuộn, chương dài cuộn giật | performance | major | FIXED | agent |
 | [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds) | Mở chương truyện rất chậm khi truyện nằm trong thư viện, LEFT JOIN tới view PowerSync quét cả bảng | performance | major | FIXED | user |
 | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second) | Cả màn làm bài vẽ lại mỗi giây theo đồng hồ | performance | minor | FIXED | agent |
@@ -165,7 +166,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 
 | Pattern | Đã gặp | Mục |
 |---|---|---|
-| `default-behaviour-unoverridden` | 7 · **lặp lại** | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background), [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking), [2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics](#2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics), [2026-12-23-exam-hub-button-jumps-when-sheet-hides](#2026-12-23-exam-hub-button-jumps-when-sheet-hides), [2026-12-23-kgiu-compare-card-criteria-mixed-layout](#2026-12-23-kgiu-compare-card-criteria-mixed-layout), [2026-12-23-kgiu-table-lines-follow-cell-order-not-column](#2026-12-23-kgiu-table-lines-follow-cell-order-not-column), [2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll) |
+| `default-behaviour-unoverridden` | 8 · **lặp lại** | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background), [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking), [2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics](#2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics), [2026-12-23-exam-hub-button-jumps-when-sheet-hides](#2026-12-23-exam-hub-button-jumps-when-sheet-hides), [2026-12-23-kgiu-compare-card-criteria-mixed-layout](#2026-12-23-kgiu-compare-card-criteria-mixed-layout), [2026-12-23-kgiu-table-lines-follow-cell-order-not-column](#2026-12-23-kgiu-table-lines-follow-cell-order-not-column), [2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll), [2026-12-23-notifications-heading-squeezed-by-actions](#2026-12-23-notifications-heading-squeezed-by-actions) |
 | `transient-state-as-stable` | 5 · **lặp lại** | [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused), [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card), [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers), [2026-12-23-ebook-answers-say-missing-media-while-loading](#2026-12-23-ebook-answers-say-missing-media-while-loading), [2026-12-23-ebook-progressive-mount-anchor-overwrite](#2026-12-23-ebook-progressive-mount-anchor-overwrite) |
 | `unstable-dependency-loop` | 1 | [2026-12-23-reader-redraws-whole-chapter-on-scroll](#2026-12-23-reader-redraws-whole-chapter-on-scroll) |
 | `shared-change-unchecked-consumers` | 6 · **lặp lại** | [2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility), [2026-12-23-ebook-core-drew-published-books-differently](#2026-12-23-ebook-core-drew-published-books-differently), [2026-12-23-ebook-kgiu-bullet-rule-outranked-volume](#2026-12-23-ebook-kgiu-bullet-rule-outranked-volume), [2026-12-23-ebook-kgiu-css-names-core-utility](#2026-12-23-ebook-kgiu-css-names-core-utility), [2026-12-23-ebook-kgiu-reading-lost-held-column](#2026-12-23-ebook-kgiu-reading-lost-held-column), [2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change) |
@@ -355,6 +356,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Lời dịch dưới câu, không có nút khi lời chỉ gồm chỗ trống, có nút khi bài không in đề. ([2026-12-23-kgiu-translation-button-and-drawing-disagree](#2026-12-23-kgiu-translation-button-and-drawing-disagree))
 - [ ] `test`: Mở mỗi chương thì trang về đầu đúng một lần. ([2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll))
 - [ ] `test`: Nút sang chương sau gửi giờ bấm; chỗ đọc cũ hơn giờ đó bị bỏ, mới hơn thì giữ. ([2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll))
+- [ ] `guard`: Luật covered-text của verify-screen bắt chữ vẽ tràn khỏi một cột bị ép về 0 px (trước đây loại vì hộp rỗng); có test tái hiện đúng khối đầu trang của /notifications và ca đối chứng nhóm nút chỉ rộng bằng nút. ([2026-12-23-notifications-heading-squeezed-by-actions](#2026-12-23-notifications-heading-squeezed-by-actions))
+- [ ] `test`: Test của InboxView khoá nhóm nút đầu trang có md:w-auto cùng shrink-0. ([2026-12-23-notifications-heading-squeezed-by-actions](#2026-12-23-notifications-heading-squeezed-by-actions))
 - [ ] `test`: Mọi token được đọc bằng var(--tên) hoặc (--tên) phải được khai báo, hoặc nằm trong danh sách do thư viện đặt. ([2026-12-23-pencil-turns-black-after-merge](#2026-12-23-pencil-turns-black-after-merge))
 - [ ] `process`: Khi dựng các hướng cho một hub, đo ô danh sách và khối tối của hub đó cạnh các hub đã làm (/exams, /decks, /stories) và ghi số vào bản thiết kế trước khi gửi ảnh cho chủ dự án. ([2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs))
 - [ ] `test`: Test của StoriesView khoá số cột lưới bìa theo bề rộng (4, 5 từ 1024 px, 7 từ 1280 px), số bìa của hàng thư viện và việc điện thoại dùng hàng với bìa cỡ s; test của StoriesHubStage khoá bìa trong khối tối là vật trang trí nằm trong khối. ([2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs))
@@ -3673,6 +3676,43 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `test`: Nút sang chương sau gửi giờ bấm; chỗ đọc cũ hơn giờ đó bị bỏ, mới hơn thì giữ. (`apps/web/src/features/stories/domain/reading-position.test.ts`)
 - **File liên quan:** `apps/web/src/features/stories/hooks/use-open-at-top.ts`, `apps/web/src/features/stories/hooks/use-reading-anchor.ts`, `apps/web/src/features/stories/screens/story-reader-screen.tsx`, `apps/web/src/features/stories/ui/reader-view.tsx`, `apps/web/src/app/routing/scroll-restoration.ts`
 - **Thẻ:** `scroll`, `next-chapter`, `reader`, `router`
+
+<a id="2026-12-23-notifications-heading-squeezed-by-actions"></a>
+### 2026-12-23-notifications-heading-squeezed-by-actions — Trang Thông báo từ 768 px, cột tiêu đề bị ép về 0 px, dòng "2 thông báo chưa đọc" gãy mỗi từ một dòng và nằm dưới nút "Đánh dấu tất cả đã đọc"; máy đo báo sạch
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `default-behaviour-unoverridden`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** notifications, settings, scripts
+- **Triệu chứng:**
+  /notifications ở 768, 1024 và 1440 px: trong khối tối đầu trang, dòng "2 thông báo chưa đọc" gãy thành 5 dòng (mỗi từ một dòng, cao 144 px thay vì 29 px), hai nút "Đánh dấu tất cả đã đọc" và Cài đặt nằm đè lên từ cuối, khối cao hơn khoảng 115 px. Điện thoại (360 px) không bị.
+- **Nguyên nhân trực tiếp:**
+  inbox-view.tsx đặt <ActionGroup className="shrink-0"> cạnh cột chữ trong một hàng flex từ md. ActionGroup mặc định có w-full; cộng với shrink-0 nó giữ 100% bề rộng hàng, nên cột chữ (flex-1, min-w-0) co về 0 px. Chữ vẫn vẽ tràn ra ngoài hộp 0 px, mỗi từ một dòng.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao cột chữ rộng 0 px? Vì nhóm nút bên cạnh rộng 100% hàng và không co, phần còn lại cho cột chữ là 0.
+  2. Vì sao nhóm nút rộng 100%? Commit 438c898 (2026-12-22) đổi thẻ <div className="flex shrink-0 items-center gap-2"> thành <ActionGroup className="shrink-0"> mà không biết ActionGroup mặc định w-full (để tự xếp chồng trên điện thoại); mặc định đó không được ghi đè ở chỗ dùng trong hàng ngang.
+  3. Vì sao không ai thấy? Lượt đổi 73 màn đó chỉ đo bằng verify:screen; máy đo báo sạch ở 1440 px dù lỗi có ở đó.
+  4. Vì sao máy đo báo sạch? Luật "chữ nằm dưới điều khiển" (scripts/verify-screen-covered-text.mjs) bỏ qua mọi dòng chữ mà phần tử chứa nó có hộp rỗng (rộng 0 px), coi như không vẽ gì. Một cột bị ép về 0 px với overflow visible vẫn vẽ chữ, đúng trường hợp hỏng nặng nhất lại bị loại khỏi phép đo.
+- **Nguyên nhân gốc:**
+  Mặc định w-full của ActionGroup không được ghi đè khi nó đứng trong một hàng ngang, và luật đo chữ bị đè loại các phần tử có hộp rỗng nên không kiểm tra nào bắt được cột chữ bị ép về 0 px.
+- **Cách sửa:**
+  inbox-view.tsx và settings-stage.tsx: nhóm nút của khối đầu trang thêm md:w-auto (chỉ rộng bằng các nút từ md; điện thoại giữ nguyên). scripts/verify-screen-covered-text.mjs: dòng chữ không còn bị loại vì hộp của phần tử chứa nó rỗng; chỉ loại khi phần tử ẩn (display, visibility, opacity) hoặc khi một hộp cắt mất chữ (clipped()).
+- **Phát hiện thế nào:**
+  Phiên rà soát 2026-12-23 (biên bản docs/plans/2026-12-23-ui-polish-meeting-minutes.md, mục 2.7) nhìn ảnh ở 768 px và thấy chữ vỡ trong khi verify:screen báo sạch. Phiên này đo lại trên main (2ae4ed1): cột chữ (cha của h1) rộng 0 px ở cả ba bề rộng, nhóm nút rộng 640, 896, 1120 px (hết hàng); pnpm verify:site --route /notifications --final yes vẫn "RESULT: clean".
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Hai nhóm nút ở khối đầu trang (Thông báo; Cài đặt chưa có nơi nào truyền nút). Luật covered-text của verify-screen chạy trên mọi màn của site: nới điều kiện có thể làm lộ lỗi ở màn khác.
+  - Đã kiểm: Trước khi sửa app, máy đo đã vá báo đỏ đúng lỗi này ("Đánh dấu tất cả đã đọc" over "2 thông báo chưa đọc" ở 1440 px, sáng và tối). Sau khi sửa: verify:site --route /notifications --final yes sạch ở 360 và 1440 px, ở 768 và 1024 px, và ở cỡ chữ XL; đo lại cột chữ rộng 352, 608, 768 px, dòng phụ 1 dòng cao 29 px; nhìn ảnh 1024 px. Quét cả site bằng luật đã vá (verify:site --site all --loop yes, 842 s): 197/199 dòng sạch, không dòng nào đỏ vì covered. (`scripts/verify-screen-covered-text.test.mjs`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "<ActionGroup" apps/web/src --glob '!*.test.*' (118 chỗ trong 101 file; lọc các chỗ có shrink-0, ml-auto, flex-none hoặc đứng trong hàng ngang) pnpm verify:site --site all --loop yes (cả site, sau khi vá luật covered-text)`
+  - `fixed` apps/web/src/features/settings/ui/settings-stage.tsx: Cùng mẫu <ActionGroup className="shrink-0"> trong hàng md:flex-row; chưa nơi nào truyền actions nên chưa lộ, sửa cùng lúc.
+  - `not_applicable` apps/web/src/features/exams/ui/authoring-header.tsx: Đã có w-fit cùng shrink-0.
+  - `not_applicable` 38 chỗ còn lại đứng trong hàng ngang (stories, accounts, content, exams, ebooks, decks, cards, import, wallet, admin, organizations, media): Mỗi chỗ đã ghi đè bề rộng (sm:w-auto, md:w-auto, lg:w-auto, xl:w-auto hoặc w-fit); các chỗ không có className đứng một mình trên hàng của nó.
+  - `not_applicable` Cả site, 199 dòng của verify:site --site all (360 và 1440 px), đo bằng luật covered-text đã vá: 197 dòng sạch; cột "covered" bằng 0 ở mọi dòng. Hai dòng đỏ là lỗi đang mở có sẵn, không liên quan (2026-12-23-deck-detail-rows-near-miss-edges ở /decks/<id>, 2026-12-23-admin-support-search-placeholder-cut ở /admin/support?c=...).
+- **Phòng ngừa:**
+  - `guard`: Luật covered-text của verify-screen bắt chữ vẽ tràn khỏi một cột bị ép về 0 px (trước đây loại vì hộp rỗng); có test tái hiện đúng khối đầu trang của /notifications và ca đối chứng nhóm nút chỉ rộng bằng nút. (`scripts/verify-screen-covered-text.test.mjs`)
+  - `test`: Test của InboxView khoá nhóm nút đầu trang có md:w-auto cùng shrink-0. (`apps/web/src/features/notifications/ui/inbox-view.test.tsx`)
+- **File liên quan:** `apps/web/src/features/notifications/ui/inbox-view.tsx`, `apps/web/src/features/settings/ui/settings-stage.tsx`, `scripts/verify-screen-covered-text.mjs`
+- **Thẻ:** `notifications`, `action-group`, `flex`, `zero-width`, `covered-text`, `verify-screen`
 
 <a id="2026-12-23-pencil-turns-black-after-merge"></a>
 ### 2026-12-23-pencil-turns-black-after-merge — Bút chì trên thẻ TOPIK II có đầu và tẩy đen sau khi merge main vì main đã xoá hai token màu
