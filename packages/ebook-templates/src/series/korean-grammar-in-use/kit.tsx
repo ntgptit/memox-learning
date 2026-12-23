@@ -8,6 +8,7 @@ import {
   KgiuLessonBand,
   shouldShowKgiuHeadingTranslation,
 } from './blocks-shared.tsx'
+import { renderBreakableSlashes } from './breakable-slashes.tsx'
 import { wordBankColumns } from './cue-table-helpers.tsx'
 import { KgiuCueTable } from './cue-table.tsx'
 import { KgiuExerciseMatch } from './match-exercise.tsx'
@@ -151,12 +152,14 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
       >
         <span className="flex min-w-0 flex-1 items-baseline gap-2">
           {media}
-          <strong className="shrink-0 font-bold text-[var(--eb-ink)]">{renderInlineEmphasis(term)}</strong>
-          {subtext ? (
-            <span lang={host.translationLang} className="min-w-0 flex-1 text-pretty font-sans text-[var(--eb-ink-muted)]">
-              {renderInlineEmphasis(subtext)}
-            </span>
-          ) : null}
+          <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2">
+            <strong className="shrink-0 font-bold text-[var(--eb-ink)]">{renderInlineEmphasis(term)}</strong>
+            {subtext ? (
+              <span lang={host.translationLang} className="min-w-0 flex-[1_1_min-content] text-pretty font-sans text-[var(--eb-ink-muted)] [overflow-wrap:break-word]">
+                {renderBreakableSlashes(subtext)}
+              </span>
+            ) : null}
+          </span>
         </span>
         {saved ? <span className="eb-accent-ink shrink-0 text-xs font-bold">✓</span> : null}
       </button>

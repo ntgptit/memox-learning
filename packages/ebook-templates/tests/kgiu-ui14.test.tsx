@@ -177,3 +177,33 @@ describe('shapes the drawing follows', () => {
     expect(held.map((cell) => cell.textContent)).toEqual(['산'])
   })
 })
+
+describe('text that must keep its width on a phone', () => {
+  it('stands the mark of the right option under its text, not beside it', async () => {
+    const block = {
+      blockId: 'pick', kind: 'exercise-choice', exerciseVersion: 1,
+      payload: {
+        prompt: '고르세요.',
+        items: [{ itemId: 'q1', options: [{ optionId: 'o1', label: '바다에 가요' }, { optionId: 'o2', label: '산에 가요' }], correctOptionIds: ['o2'] }],
+      },
+    }
+    const answers = { 'pick:q1': { value: { kind: 'choice', optionIds: ['o1'] }, exerciseVersion: 1, checked: true } }
+    const el = await draw('intermediate', block, makeHost({ answers } as unknown as Partial<EbookRuntimeHost>))
+    fireEvent.click(el.querySelector('[data-action="reveal-answers"] button')!)
+    const mark = el.querySelector('[data-choice-option="o2"] [data-revealed-correct]')!
+    const line = mark.parentElement!
+    expect(line.querySelector('[data-choice-option-text]')?.textContent).toBe('산에 가요')
+    expect(line.className).toMatch(/(^| )flex-col( |$)/)
+    expect(line.className).toContain('sm:flex-row')
+  })
+
+  it('lets a name in a picture legend break after a slash only', async () => {
+    const block = {
+      blockId: 'pic', kind: 'labeled-diagram',
+      payload: { assetId: 'pic', alt: '가족', hotspots: [{ itemId: 'h1', label: '동생', vocabId: 'v1', x: 20, y: 20 }] },
+    }
+    const el = await draw('beginner', block, makeHost({ translations: { 'vocab:v1': 'little sister/brother' } }))
+    const name = all(el, '[data-picture-legend] [lang]').find((n) => n.textContent === 'little sister/brother')!
+    expect(name.innerHTML).toBe('little sister/<wbr>brother')
+  })
+})

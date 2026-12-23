@@ -113,12 +113,14 @@ export function KgiuChoiceOption({
           {renderInlineEmphasis(badgeText)}
         </span>
       ) : null}
-      <span className="min-w-0 flex-1 text-pretty">{contentNode}</span>
-      {isCorrectRevealed ? (
-        <span data-revealed-correct="" className="shrink-0 font-sans text-xs font-bold text-[var(--eb-grade-correct-ink)]">
-          ✓ {host.t('ebook.exercise.correctOptionMark')}
-        </span>
-      ) : null}
+      <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-baseline sm:gap-2 [.kgiu-choice-circled-row_&]:flex-row [.kgiu-choice-circled-row_&]:items-baseline [.kgiu-choice-circled-row_&]:gap-2">
+        <span data-choice-option-text="" className="min-w-0 text-pretty sm:flex-1">{contentNode}</span>
+        {isCorrectRevealed ? (
+          <span data-revealed-correct="" className="shrink-0 font-sans text-xs font-bold text-[var(--eb-grade-correct-ink)]">
+            ✓ {host.t('ebook.exercise.correctOptionMark')}
+          </span>
+        ) : null}
+      </span>
     </button>
   )
 }
