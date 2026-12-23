@@ -273,6 +273,14 @@ function collectBlockMaterialRefs(
       refs.push({ id, path: [...basePath, 'payload', 'materialBlockIds', idx], level: 'block' })
     })
   }
+  if (block.kind === 'exercise-fill') {
+    block.payload.groups?.forEach((group, groupIdx) => {
+      group.materialBlockIds?.forEach((id, idx) => {
+        refs.push({ id, path: [...basePath, 'payload', 'groups', groupIdx, 'materialBlockIds', idx], level: 'block' })
+      })
+    })
+    return refs
+  }
   if (block.kind === 'exercise-choice') {
     const itemPaths = exerciseBlockItemPaths(block.payload)
     exerciseBlockItems(block.payload).forEach((item, idx) => {

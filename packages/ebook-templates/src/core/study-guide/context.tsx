@@ -72,6 +72,10 @@ function blockCanBeChecked(block: EbookBlock): boolean {
 function materialBlockIdsOf(block: EbookBlock): string[] {
   switch (block.kind) {
     case 'exercise-fill':
+      return [
+        ...(block.payload.materialBlockIds ?? []),
+        ...(block.payload.groups ?? []).flatMap((group) => group.materialBlockIds ?? []),
+      ]
     case 'exercise-match':
     case 'exercise-order':
       return [...(block.payload.materialBlockIds ?? [])]

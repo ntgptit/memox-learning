@@ -374,4 +374,187 @@ describe('UI-11 schema contracts: K50, K51, K52, match wordBank/labelHidden, lab
     expect(lines[1]?.getAttribute('data-line-bullet')).toBeNull()
     expect(lines[2]?.getAttribute('data-line-bullet')).toBe('none')
   })
+
+  it('K54, K55, K56: validates groups[].materialBlockIds (with ownership/duplicate/unavailable_media/bilingual), promptPlacement inline, and labelPlacement target strict __...__ check', async () => {
+    const advVol = await loadVolumeDefinition('korean-grammar-in-use/advanced')
+    expect(advVol).not.toBeNull()
+
+    const doc: EbookChapterDocument = {
+      schemaVersion: 1,
+      templateKey: 'korean-grammar-in-use/advanced',
+      pages: [
+        {
+          pageId: 'p83',
+          pageOrder: 1,
+          pageLabel: '83',
+          pageKind: 'exercise',
+          blocks: [
+            {
+              blockId: 'gal-g1',
+              kind: 'illustration-gallery',
+              appearance: 'grid-3',
+              frame: { frameId: 'f-83', kind: 'exercise' },
+              payload: {
+                items: [{ itemId: 'gi1', assetId: 'img-g1', alt: '장면 1' }],
+              },
+            },
+            {
+              blockId: 'gal-g2',
+              kind: 'illustration-gallery',
+              appearance: 'grid-3',
+              frame: { frameId: 'f-83', kind: 'exercise' },
+              payload: {
+                items: [{ itemId: 'gi2', assetId: 'img-g2', alt: '장면 2' }],
+              },
+            },
+            {
+              blockId: 'fill-83',
+              kind: 'exercise-fill',
+              exerciseVersion: 1,
+              appearance: 'picture-left',
+              frame: { frameId: 'f-83', kind: 'exercise' },
+              payload: {
+                prompt: '다음 그림을 보고 문장을 완성하십시오.',
+                groups: [
+                  {
+                    groupId: 'g1',
+                    assetId: 'img-p1',
+                    alt: '아내',
+                    materialBlockIds: ['gal-g1'],
+                    items: [
+                      {
+                        itemId: 'q1',
+                        sourceLabel: '(1)',
+                        segments: [
+                          { kind: 'text', text: '남편은 ' },
+                          { kind: 'blank', blankId: 'b1', acceptedAnswers: ['요리를 도와준답시고'] },
+                        ],
+                      },
+                    ],
+                  },
+                  {
+                    groupId: 'g2',
+                    assetId: 'img-p2',
+                    alt: '남편',
+                    materialBlockIds: ['gal-g2'],
+                    items: [
+                      {
+                        itemId: 'q2',
+                        sourceLabel: '(4)',
+                        segments: [
+                          { kind: 'text', text: '아내는 ' },
+                          { kind: 'blank', blankId: 'b2', acceptedAnswers: ['옷을 싸게 산답시고'] },
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+            },
+            {
+              blockId: 'fill-123',
+              kind: 'exercise-fill',
+              exerciseVersion: 1,
+              payload: {
+                prompt: '문장을 완성하십시오.',
+                promptPlacement: 'inline',
+                items: [
+                  {
+                    itemId: 'q123',
+                    sourceLabel: '(1)',
+                    prompt: '독서광',
+                    segments: [
+                      { kind: 'blank', blankId: 'b123', acceptedAnswers: ['책 한 권을 다 읽기가 무섭게'] },
+                      { kind: 'text', text: ' 또 다른 책을 읽는다.' },
+                    ],
+                  },
+                ],
+              },
+            },
+            {
+              blockId: 'fill-56',
+              kind: 'exercise-fill',
+              exerciseVersion: 1,
+              appearance: 'passage-box',
+              payload: {
+                prompt: '서술체로 바꾸세요.',
+                items: [
+                  {
+                    itemId: 'q56',
+                    segments: [
+                      { kind: 'text', text: '한국에서 음력 1월 1일은 __설날입니다__ → ' },
+                      { kind: 'blank', blankId: 'b56-1', label: '①', labelPlacement: 'target', acceptedAnswers: ['설날이다'], given: true },
+                      { kind: 'text', text: '. 모두 한 자리에 __모입니다__ → ' },
+                      { kind: 'blank', blankId: 'b56-2', label: '②', labelPlacement: 'target', acceptedAnswers: ['모인다'] },
+                    ],
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    }
+
+    expect(ebookChapterDocumentSchema.safeParse(doc).success).toBe(true)
+
+    // K54: duplicate materialBlockId across two groups rejected
+    const dupGroupMat = structuredClone(doc)
+    ;(dupGroupMat.pages[0]!.blocks[2] as { payload: { groups: Array<{ materialBlockIds: string[] }> } }).payload.groups[1]!.materialBlockIds = ['gal-g1']
+    expect(ebookChapterDocumentSchema.safeParse(dupGroupMat).success).toBe(false)
+
+    // K54: duplicate materialBlockId between block and group rejected
+    const dupBlockGroupMat = structuredClone(doc)
+    ;(dupBlockGroupMat.pages[0]!.blocks[2] as { payload: { materialBlockIds?: string[] } }).payload.materialBlockIds = ['gal-g1']
+    expect(ebookChapterDocumentSchema.safeParse(dupBlockGroupMat).success).toBe(false)
+
+    // K54: cross-frame group material rejected
+    const crossFrameMat = structuredClone(doc)
+    delete crossFrameMat.pages[0]!.blocks[0]!.frame
+    expect(ebookChapterDocumentSchema.safeParse(crossFrameMat).success).toBe(false)
+
+    // K55: invalid promptPlacement rejected
+    const badPromptPlacement = structuredClone(doc)
+    ;(badPromptPlacement.pages[0]!.blocks[3] as { payload: { promptPlacement: unknown } }).payload.promptPlacement = 'side'
+    expect(ebookChapterDocumentSchema.safeParse(badPromptPlacement).success).toBe(false)
+
+    // K56: target without __...__ in preceding text rejected
+    const missingUnderline = structuredClone(doc)
+    ;(missingUnderline.pages[0]!.blocks[4] as { payload: { items: Array<{ segments: Array<{ text?: string }> }> } }).payload.items[0]!.segments[0]!.text =
+      '한국에서 음력 1월 1일은 설날입니다 → '
+    expect(ebookChapterDocumentSchema.safeParse(missingUnderline).success).toBe(false)
+
+    // K56: target on first segment (no preceding text) rejected
+    const noPrecedingSeg = structuredClone(doc)
+    ;(noPrecedingSeg.pages[0]!.blocks[4] as { payload: { items: Array<{ segments: unknown[] }> } }).payload.items[0]!.segments = [
+      { kind: 'blank', blankId: 'b56-x', label: '①', labelPlacement: 'target', acceptedAnswers: ['설날이다'] },
+    ]
+    expect(ebookChapterDocumentSchema.safeParse(noPrecedingSeg).success).toBe(false)
+
+    // K56: target without label rejected
+    const missingLabel = structuredClone(doc)
+    delete (missingLabel.pages[0]!.blocks[4] as { payload: { items: Array<{ segments: Array<{ label?: string }> }> } }).payload.items[0]!.segments[3]!.label
+    expect(ebookChapterDocumentSchema.safeParse(missingLabel).success).toBe(false)
+
+    // K54 render: each group material renders ONCE, inside its own group, missing group media yields unavailable_media, and source-only mode works
+    const { container } = render(
+      <EbookChapterRenderer
+        document={doc}
+        volume={advVol!}
+        host={makeHost({
+          showTranslation: false,
+          translations: { 'prompt:fill-83': 'Look at the pictures.' },
+        })}
+        availableMediaAssetIds={new Set(['img-p1', 'img-p2', 'img-g1'])}
+        progressiveMount={false}
+      />,
+    )
+    expect(container.querySelectorAll('[data-block="gal-g1"]')).toHaveLength(1)
+    expect(container.querySelectorAll('[data-block="gal-g2"]')).toHaveLength(1)
+    expect(container.querySelector('[data-item-group="g1"] [data-group-materials="g1"] [data-block="gal-g1"]')).not.toBeNull()
+    expect(container.querySelector('[data-item-group="g2"] [data-group-materials="g2"] [data-block="gal-g2"]')).not.toBeNull()
+    expect(container.querySelector('[data-item-group="g1"] [data-grade-status="unavailable_media"]')).toBeNull()
+    expect(container.querySelector('[data-item-group="g2"] [data-grade-status="unavailable_media"]')).not.toBeNull()
+    expect(container.textContent).not.toContain('Look at the pictures.')
+  })
 })

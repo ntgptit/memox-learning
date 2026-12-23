@@ -1,6 +1,6 @@
 import type { ReactNode, RefObject } from 'react'
 
-import type { EbookAudioCue, EbookBlock, EbookExerciseBlock, EbookItemGradeStatus, EbookPageModel } from '../schema/index.ts'
+import type { EbookAudioCue, EbookBlock, EbookExerciseBlock, EbookItemGradeStatus, EbookPageModel, ExercisePromptPlacement } from '../schema/index.ts'
 
 export type ChartPayload = Extract<EbookBlock, { kind: 'chart' }>['payload']
 
@@ -128,6 +128,7 @@ export interface FillBodyRenderProps {
   readonly appearance?: string
   readonly layout: 'sentences' | 'dialogue'
   readonly columns?: 2 | 3
+  readonly promptPlacement?: ExercisePromptPlacement
   readonly surface?: string
   readonly mediaSize?: string
   readonly hasGroups: boolean
@@ -176,6 +177,7 @@ export interface QuestionItemGroupEntry {
   readonly groupId: string
   readonly index: number
   readonly alt?: string
+  readonly materials?: ReactNode
   readonly renderStimulus: (opts?: { readonly framed?: boolean }) => ReactNode
   readonly items: readonly ReactNode[]
 }
@@ -183,6 +185,7 @@ export interface QuestionItemGroupEntry {
 export interface QuestionItemGroupsProps {
   readonly blockId: string
   readonly appearance?: string
+  readonly mediaSize?: string
   readonly groups: readonly QuestionItemGroupEntry[]
 }
 

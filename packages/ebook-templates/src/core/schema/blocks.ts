@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { ebookAudioCueSchema } from './audio.ts'
 import { chartPayloadSchema } from './chart.ts'
 import { customTypeIdSchema, mediaAssetIdSchema, scopedIdSchema } from './ids.ts'
+import { parseInlineNodes, type InlineNode } from './inline-text.ts'
 import { countWongojiPackedRows } from './wongoji.ts'
 
 export const BLOCK_REGIONS = ['header', 'main', 'left-col', 'right-col', 'sidebar', 'footer'] as const
@@ -72,8 +73,11 @@ export const sectionHeadingBlockSchema = blockBaseSchema.extend({
 export const TRANSLATION_PLACEMENTS = ['beside', 'below'] as const
 export type EbookTranslationPlacement = (typeof TRANSLATION_PLACEMENTS)[number]
 
-export const BLANK_LABEL_PLACEMENTS = ['blank', 'sentence'] as const
+export const BLANK_LABEL_PLACEMENTS = ['blank', 'sentence', 'target'] as const
 export type BlankLabelPlacement = (typeof BLANK_LABEL_PLACEMENTS)[number]
+
+export const EXERCISE_PROMPT_PLACEMENTS = ['above', 'inline'] as const
+export type ExercisePromptPlacement = (typeof EXERCISE_PROMPT_PLACEMENTS)[number]
 
 const widthPercentSchema = z.number().int().min(20).max(100).optional()
 
@@ -711,17 +715,33 @@ function exerciseItemGroupSchema<T extends z.ZodType<{ itemId: string }>>(item: 
   return z.object({ ...exerciseItemGroupFields, items: z.array(item).min(1) })
 }
 
+function exerciseFillItemGroupSchema<T extends z.ZodType<{ itemId: string }>>(item: T) {
+  return z.object({
+    ...exerciseItemGroupFields,
+    materialBlockIds: z.array(scopedIdSchema).min(1).max(6).optional(),
+    items: z.array(item).min(1),
+  })
+}
+
 export interface ExerciseItemGroup {
   groupId: string
   itemIds: readonly string[]
   prompt?: string
   assetId?: string
   alt?: string
+  materialBlockIds?: readonly string[]
 }
 
 interface GroupedPayload<T> {
   items?: readonly T[]
-  groups?: ReadonlyArray<{ groupId: string; prompt?: string; assetId?: string; alt?: string; items: readonly T[] }>
+  groups?: ReadonlyArray<{
+    groupId: string
+    prompt?: string
+    assetId?: string
+    alt?: string
+    materialBlockIds?: readonly string[]
+    items: readonly T[]
+  }>
 }
 
 type GroupedItem<P> = P extends { items?: ReadonlyArray<infer T> } ? T : never
@@ -738,6 +758,7 @@ export function exerciseBlockGroups<T extends { itemId: string }>(payload: Group
     ...(group.prompt === undefined ? {} : { prompt: group.prompt }),
     ...(group.assetId === undefined ? {} : { assetId: group.assetId }),
     ...(group.alt === undefined ? {} : { alt: group.alt }),
+    ...(group.materialBlockIds === undefined ? {} : { materialBlockIds: group.materialBlockIds }),
   }))
 }
 
@@ -779,8 +800,8 @@ export function refineExerciseItemGroups(
       ctx.addIssue({ code: 'custom', path: ['payload', 'groups', groupIdx, 'groupId'], message: `duplicate groupId "${group.groupId}"` })
     }
     seenGroupIds.add(group.groupId)
-    if (group.prompt === undefined && group.assetId === undefined) {
-      ctx.addIssue({ code: 'custom', path: ['payload', 'groups', groupIdx], message: 'a group needs a prompt or a picture' })
+    if (group.prompt === undefined && group.assetId === undefined && (group.materialBlockIds === undefined || group.materialBlockIds.length === 0)) {
+      ctx.addIssue({ code: 'custom', path: ['payload', 'groups', groupIdx], message: 'a group needs a prompt, a picture, or materialBlockIds' })
     }
     if (group.alt !== undefined && group.assetId === undefined) {
       ctx.addIssue({ code: 'custom', path: ['payload', 'groups', groupIdx, 'alt'], message: 'alt describes the group picture, so it needs assetId' })
@@ -839,6 +860,39 @@ export function isExerciseFillContextItem(item: { isContext?: boolean }): boolea
 
 export function isOpenFillBlank(segment: ExerciseFillSegment): boolean {
   return segment.kind === 'blank' && segment.open === true
+}
+
+function inlineNodesHaveUnderline(nodes: readonly InlineNode[]): boolean {
+  for (const node of nodes) {
+    if (node.kind === 'underline') return true
+    if ('children' in node && inlineNodesHaveUnderline(node.children)) return true
+  }
+  return false
+}
+
+function refineTargetLabelPlacements(
+  segments: readonly ExerciseFillSegment[],
+  basePath: Array<string | number>,
+  ctx: z.RefinementCtx,
+): void {
+  segments.forEach((segment, segIdx) => {
+    if (segment.kind === 'text' || segment.labelPlacement !== 'target') return
+    if (segment.label === undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: [...basePath, segIdx, 'label'],
+        message: 'labelPlacement "target" requires a label on the blank or choice segment',
+      })
+    }
+    const prev = segIdx > 0 ? segments[segIdx - 1] : undefined
+    if (prev === undefined || prev.kind !== 'text' || !inlineNodesHaveUnderline(parseInlineNodes(prev.text))) {
+      ctx.addIssue({
+        code: 'custom',
+        path: [...basePath, segIdx, 'labelPlacement'],
+        message: 'labelPlacement "target" requires the immediately preceding text segment to contain an underlined __...__ span',
+      })
+    }
+  })
 }
 
 function refineFillBlankSegment(
@@ -925,6 +979,11 @@ export const exerciseFillItemSchema = z
         }
         seenAnswerIds.add(answerId)
       }
+      if (item.lines !== undefined) {
+        item.lines.forEach((line, lineIdx) => refineTargetLabelPlacements(line.segments, ['lines', lineIdx, 'segments'], ctx))
+      } else if (item.segments !== undefined) {
+        refineTargetLabelPlacements(item.segments, ['segments'], ctx)
+      }
       for (const { segment, path } of segEntries) {
         if (segment.kind === 'blank') refineFillBlankSegment(segment, path, ctx)
         if (segment.kind !== 'choice') continue
@@ -983,6 +1042,7 @@ export const exerciseFillBlockSchema = exerciseBaseSchema.extend({
   payload: z.object({
     prompt: z.string().trim().min(1).optional(),
     continuedPrompt: z.boolean().optional(),
+    promptPlacement: z.enum(EXERCISE_PROMPT_PLACEMENTS).optional(),
     audioCue: ebookAudioCueSchema.optional(),
     layout: z.enum(['sentences', 'dialogue']).optional(),
     columns: z.union([z.literal(2), z.literal(3)]).optional(),
@@ -991,7 +1051,7 @@ export const exerciseFillBlockSchema = exerciseBaseSchema.extend({
     materialBlockIds: z.array(scopedIdSchema).min(1).optional(),
     wordBank: z.array(z.string().trim().min(1)).optional(),
     items: z.array(exerciseFillItemSchema).min(1).optional(),
-    groups: z.array(exerciseItemGroupSchema(exerciseFillItemSchema)).optional(),
+    groups: z.array(exerciseFillItemGroupSchema(exerciseFillItemSchema)).optional(),
   }),
 }).superRefine((block, ctx) => {
   refineExerciseItemGroups(block, ctx)

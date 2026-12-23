@@ -247,13 +247,21 @@ export function gradeExerciseBlock(
 
   switch (block.kind) {
     case 'exercise-fill': {
-      const groupAssets = groupAssetByItem(exerciseBlockGroups(block.payload))
+      const fillGroups = exerciseBlockGroups(block.payload)
+      const groupAssets = groupAssetByItem(fillGroups)
+      const groupMatMediaByItem = new Map<string, ReturnType<typeof materialMediaOf>>()
+      for (const group of fillGroups ?? []) {
+        if (group.materialBlockIds === undefined || group.materialBlockIds.length === 0) continue
+        const media = materialMediaOf(group.materialBlockIds, options)
+        for (const itemId of group.itemIds) groupMatMediaByItem.set(itemId, media)
+      }
       const blockMatMedia = materialMediaOf(block.payload.materialBlockIds, options)
       for (const item of exerciseBlockItems(block.payload)) {
         const isContext = isExerciseFillContextItem(item)
+        const grpMat = groupMatMediaByItem.get(item.itemId)
         const missingMedia = hasMissingCueOrAsset(
-          [block.payload.audioCue, item.audioCue, ...blockMatMedia.cues],
-          [item.assetId, groupAssets.get(item.itemId), ...blockMatMedia.assets],
+          [block.payload.audioCue, item.audioCue, ...blockMatMedia.cues, ...(grpMat?.cues ?? [])],
+          [item.assetId, groupAssets.get(item.itemId), ...blockMatMedia.assets, ...(grpMat?.assets ?? [])],
           options,
         )
         const normOpts = {

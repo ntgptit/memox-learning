@@ -197,11 +197,15 @@ export function KgiuLabeledDiagram({
   )
 }
 
-export function KgiuItemGroups({ blockId, appearance, groups }: QuestionItemGroupsProps): ReactNode {
+export function KgiuItemGroups({ blockId, appearance, mediaSize, groups }: QuestionItemGroupsProps): ReactNode {
   const { coreKit } = useKit()
   const isPictureLeft = appearance === 'picture-left'
+  const picLeftGridClass =
+    mediaSize === 'large'
+      ? 'flex flex-col gap-3 sm:grid sm:grid-cols-[minmax(11rem,28%)_minmax(0,1fr)] sm:items-start sm:gap-5'
+      : 'flex flex-col gap-3 sm:grid sm:grid-cols-[minmax(11rem,28%)_minmax(0,1fr)] sm:items-start sm:gap-5'
   return (
-    <div data-groups-appearance={appearance} className="flex flex-col gap-6">
+    <div data-groups-appearance={appearance} data-media-size={mediaSize} className="flex flex-col gap-6">
       {groups.map((group) => {
         const numberId = `${blockId}-group-${String(group.index + 1)}`
         if (isPictureLeft) {
@@ -212,15 +216,19 @@ export function KgiuItemGroups({ blockId, appearance, groups }: QuestionItemGrou
               data-picture-left="true"
               role="group"
               aria-label={group.alt ?? `#${String(group.index + 1)}`}
-              className="flex flex-col gap-3 sm:grid sm:grid-cols-[minmax(11rem,28%)_minmax(0,1fr)] sm:items-start sm:gap-5"
+              className="flex flex-col gap-3"
             >
-              {group.renderStimulus({ framed: false })}
-              <div className="flex min-w-0 flex-col gap-2.5">{group.items}</div>
+              {group.materials}
+              <div className={picLeftGridClass}>
+                {group.renderStimulus({ framed: false })}
+                <div className="flex min-w-0 flex-col gap-2.5">{group.items}</div>
+              </div>
             </div>
           )
         }
         return (
           <div key={group.groupId} data-item-group={group.groupId} role="group" aria-labelledby={numberId} className="flex flex-col gap-3">
+            {group.materials}
             <div className="flex items-start gap-2">
               <span id={numberId} data-item-group-number="" className="shrink-0">
                 <coreKit.ItemNumber value={group.index + 1} />

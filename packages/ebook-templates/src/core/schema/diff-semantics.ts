@@ -95,7 +95,11 @@ function addItemOwners(block: EbookExerciseBlock, itemOwners: Map<string, string
 function groupSignatureByItem(groups: readonly ExerciseItemGroup[] | undefined): ReadonlyMap<string, string> {
   const map = new Map<string, string>()
   for (const [groupIdx, group] of (groups ?? []).entries()) {
-    const signature = stableJson({ group: groupIdx, assetId: group.assetId ?? null })
+    const signature = stableJson({
+      group: groupIdx,
+      assetId: group.assetId ?? null,
+      ...(group.materialBlockIds && group.materialBlockIds.length > 0 ? { materialBlockIds: group.materialBlockIds } : {}),
+    })
     for (const itemId of group.itemIds) map.set(itemId, signature)
   }
   return map

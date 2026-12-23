@@ -201,6 +201,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
       <ExerciseItemGroups
         blockId={block.blockId}
         appearance={appearance}
+        mediaSize={block.payload.mediaSize}
         groups={groups}
         itemIds={items.map((item) => item.itemId)}
         rows={sentenceRows}
@@ -229,6 +230,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
         appearance={appearance}
         layout={block.payload.layout ?? 'sentences'}
         columns={block.payload.columns}
+        promptPlacement={block.payload.promptPlacement}
         surface={surface}
         mediaSize={block.payload.mediaSize}
         hasGroups={groups !== undefined}
@@ -245,6 +247,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
     <div
       data-fill-layout={block.payload.layout ?? 'sentences'}
       data-fill-columns={block.payload.columns}
+      data-prompt-placement={block.payload.promptPlacement}
       data-fill-surface={surface}
       data-fill-appearance={appearance}
       data-media-size={block.payload.mediaSize}

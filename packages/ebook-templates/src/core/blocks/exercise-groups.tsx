@@ -4,16 +4,11 @@ import type { EbookRuntimeHost } from '../host/runtime-host.ts'
 import { useHost, useKit } from '../kit/context.tsx'
 import { BookChoiceButton, BookGradeBadge, renderInlineEmphasis, stripInlineEmphasis } from '../primitives/index.ts'
 import {
-  exerciseFillItemSegments,
-  isExerciseFillAllGivenItem,
-  isExerciseFillContextItem,
-  translationKey,
-  type EbookAnswerValue,
-  type EbookItemGradeStatus,
-  type ExerciseFillSegment,
-  type ExerciseItemGroup,
+  exerciseFillItemSegments, isExerciseFillAllGivenItem, isExerciseFillContextItem, translationKey,
+  type EbookAnswerValue, type EbookItemGradeStatus, type ExerciseFillSegment, type ExerciseItemGroup,
 } from '../schema/index.ts'
 import { bilingualText } from './content-blocks.tsx'
+import { ItemMaterials } from './page-materials.tsx'
 
 const CIRCLED_ONE = 0x2460
 const CIRCLED_MAX = 20
@@ -147,15 +142,21 @@ function GroupStimulus({
   )
 }
 
+function renderGroupMaterials(group: ExerciseItemGroup): ReactNode {
+  if (group.materialBlockIds === undefined || group.materialBlockIds.length === 0) return undefined
+  return (
+    <div data-group-materials={group.groupId} className="flex flex-col gap-3">
+      <ItemMaterials ids={group.materialBlockIds} />
+    </div>
+  )
+}
+
 export function ExerciseItemGroups({
-  blockId,
-  appearance,
-  groups,
-  itemIds,
-  rows,
+  blockId, appearance, mediaSize, groups, itemIds, rows,
 }: {
   blockId: string
   appearance?: string
+  mediaSize?: string
   groups: readonly ExerciseItemGroup[]
   itemIds: readonly string[]
   rows: readonly ReactNode[]
@@ -168,10 +169,12 @@ export function ExerciseItemGroups({
       <CustomItemGroups
         blockId={blockId}
         appearance={appearance}
+        mediaSize={mediaSize}
         groups={groups.map((group, groupIdx) => ({
           groupId: group.groupId,
           index: groupIdx,
           alt: group.alt,
+          materials: renderGroupMaterials(group),
           renderStimulus: (opts) => (
             <GroupStimulus blockId={blockId} group={group} groupNumber={groupIdx + 1} pictureLeft={opts?.framed === false} />
           ),
@@ -181,11 +184,12 @@ export function ExerciseItemGroups({
     )
   }
   return (
-    <div data-groups-appearance={appearance} className="flex flex-col gap-6">
+    <div data-groups-appearance={appearance} data-media-size={mediaSize} className="flex flex-col gap-6">
       {groups.map((group, groupIdx) => {
         const numberId = `${blockId}-group-${String(groupIdx + 1)}`
         return (
           <div key={group.groupId} data-item-group={group.groupId} role="group" aria-labelledby={numberId} className="flex flex-col gap-3">
+            {renderGroupMaterials(group)}
             <div className="flex items-start gap-2">
               <span id={numberId} data-item-group-number="" className="shrink-0">
                 <coreKit.ItemNumber value={groupIdx + 1} />
