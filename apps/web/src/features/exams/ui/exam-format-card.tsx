@@ -58,7 +58,7 @@ export function ExamFormatCard({ format, part }: { format: ExamFormat; part: str
             <ChevronRightIcon aria-hidden="true" className="size-4.5" />
           </span>
         </span>
-        <Sheet part={`${part}/scl`} className="h-26 self-end @3xs:self-center large-type:self-center md:h-40" />
+        <Sheet part={`${part}/scl`} className="h-26 self-end @3xs:self-center large-type:self-center md:@xs:h-40 large-type:md:h-40" />
       </AppLink>
     </li>
   )

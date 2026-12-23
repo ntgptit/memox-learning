@@ -81,6 +81,14 @@ describe('ExamHubStage with an attempt in progress (ST-C-EXAM-HUB-IN-PROGRESS, A
     expect(screen.getAllByRole('link')).toHaveLength(1)
   })
 
+  it('keeps the link to the other attempts on one line, under the button when the words are too narrow for both', async () => {
+    await renderWithRouter(<ExamHubStage item={resume({}, 1)} />)
+    const more = await screen.findByRole('link', { name: '1 bài dở khác' })
+    expect(more).toHaveClass('whitespace-nowrap')
+    expect(more).not.toHaveClass('md:px-3')
+    expect(more.parentElement).toHaveClass('md:flex-wrap', 'md:gap-x-6')
+  })
+
   it('keeps its numbers in range when the time is up or more answers are saved than the exam has questions', async () => {
     await renderWithRouter(<ExamHubStage item={resume({ minutesLeft: 0, answered: 80 })} />)
     expect(await screen.findByText('Còn 0 phút')).toBeInTheDocument()
@@ -102,6 +110,7 @@ describe('ExamHubStage with nothing in progress (ST-C-EXAM-HUB-NEWEST, ACT-C-EXA
     expect(within(block).getByText('Đề mới nhất')).toBeInTheDocument()
     expect(within(block).getByText('Bạn chưa làm đề này.')).toBeInTheDocument()
     expect(within(block).getByText('70 câu, 100 phút')).toHaveClass('sr-only')
+    expect(within(block).getByText('70 câu, 100 phút').parentElement).toHaveTextContent(/^Bạn chưa làm đề này\./)
     expect(within(block).getByText('70').closest('[aria-hidden="true"]')).toHaveTextContent('70câu')
     const action = within(block).getByRole('link', { name: 'Làm đề này: TOPIK I kỳ 103' })
     expect(action).toHaveAttribute('href', '/exams/e1')
@@ -137,6 +146,16 @@ describe('the sheet of ExamHubStage (owner 2026-12-23: whole inside the block, t
     expect(cell).toHaveAttribute('aria-hidden', 'true')
     expect(cell).toHaveClass('self-center', 'md:row-span-2', 'large-type:hidden')
     expect([...cell.classList, ...paper.classList].filter((name) => /(?:^|:)(?:-|absolute|fixed)/.test(name) || /(?:^|:)m[trbl]?-/.test(name))).toEqual([])
+  })
+
+  it('keeps the button under the words when no sheet stands beside them: at the largest text size and while the page loads', async () => {
+    const { unmount } = await renderWithRouter(<ExamHubStage item={resume()} />)
+    const foot = (await screen.findByRole('region')).lastElementChild
+    expect(foot).toContainElement(screen.getByRole('link'))
+    expect(foot).toHaveClass('row-start-2')
+    unmount()
+    renderWithIntl(<ExamHubStageSkeleton />)
+    expect(screen.getByRole('status').lastElementChild).toHaveClass('row-start-2')
   })
 
   it('keeps a long title to two lines, so the action stays in the first view', async () => {

@@ -20,7 +20,7 @@ export type ExamHubStageItem = { kind: 'resume'; attempt: OpenAttemptItem; other
 const LIFT = 'min-w-0 rounded-4xl shadow-paper-lift'
 const BLOCK = 'dark scheme-stage @container grid h-full grid-cols-fill-content overflow-hidden rounded-4xl bg-stage bg-stage-exam text-foreground md:min-h-100 md:grid-rows-fill-content'
 const WORDS = 'relative flex min-w-0 flex-col items-start pt-5 pb-3 pl-5 large-type:pr-5 md:pt-8 md:pb-3.5 md:pl-10 md:large-type:pr-10'
-const FOOT = 'relative col-span-2 flex min-w-0 flex-col px-5 md:col-span-1 md:pr-0 md:pb-8 md:pl-10 md:large-type:pr-10'
+const FOOT = 'relative col-span-2 row-start-2 flex min-w-0 flex-col px-5 md:col-span-1 md:pr-0 md:pb-8 md:pl-10 md:large-type:pr-10'
 const TITLE_ID = 'exam-hub-stage-title'
 
 interface StageWords {
@@ -88,8 +88,8 @@ function StageBlock({ words, action, others }: { words: StageWords; action: Reac
           <h2 id={TITLE_ID} data-part="band/h2" data-free-name="" className="mt-3.5 line-clamp-2 break-keep type-title">{words.title}</h2>
           <p data-part="band/meta" className="mt-1 type-meta text-muted-foreground md:mt-0.5 md:type-lead">
             <span>{words.status}.</span> <span aria-hidden={words.spokenSize === null ? undefined : true} className="whitespace-nowrap">{words.time}</span>
+            {words.spokenSize === null ? null : <span className="sr-only"> {words.spokenSize}</span>}
           </p>
-          {words.spokenSize === null ? null : <p className="sr-only">{words.spokenSize}</p>}
           <p aria-hidden="true" data-part="band/score" className="mt-4.5 flex flex-wrap items-baseline gap-x-2 md:mt-auto md:gap-x-3 md:pt-3">
             <span data-part="band/score/b" className="type-score">{formatNumber(words.figure)}</span>
             <span data-part="band/score/u" className="type-lead whitespace-nowrap text-muted-foreground">{words.unit}</span>
@@ -100,7 +100,7 @@ function StageBlock({ words, action, others }: { words: StageWords; action: Reac
         </div>
         <div className={cn(FOOT, others === undefined ? 'pb-5' : 'pb-2')}>
           {words.progress === null ? null : <Progress data-part="band/bar" value={words.progress.percent} aria-label={words.progress.label} className="md:max-w-90" />}
-          <div className={cn('flex flex-col gap-1 md:flex-row md:items-center md:gap-3', words.progress === null ? 'mt-1 md:mt-2.5' : 'mt-4 md:mt-6')}>
+          <div className={cn('flex flex-col gap-1 md:flex-row md:flex-wrap md:items-center md:gap-x-6', words.progress === null ? 'mt-1 md:mt-2.5' : 'mt-4 md:mt-6')}>
             {action}
             {others}
           </div>
@@ -138,7 +138,7 @@ export function ExamHubStage({ item }: { item: ExamHubStageItem }) {
       }
       others={
         others === 0 ? undefined : (
-          <AppLink to="/exams/open" data-part="band/more" className="inline-flex min-h-11 items-center justify-between gap-1 type-label text-foreground md:min-h-13 md:px-3 md:type-button">
+          <AppLink to="/exams/open" data-part="band/more" className="inline-flex min-h-11 items-center justify-between gap-1 type-label whitespace-nowrap text-foreground md:min-h-13 md:type-button">
             {t('exam.hub.stage.others', { count: others })}
             <ChevronRightIcon aria-hidden="true" className="size-4.5 shrink-0" />
           </AppLink>
@@ -156,9 +156,9 @@ export function ExamHubStageSkeleton() {
         <Watermark />
         <div className={WORDS}>
           <Skeleton className="h-7 w-28" />
-          <Skeleton className="mt-3.5 h-7 w-40 md:h-13 md:w-72" />
-          <Skeleton className="mt-1 h-10 w-36 md:mt-0.5 md:h-7 md:w-80" />
-          <Skeleton className="mt-4.5 h-14 w-32 md:mt-auto md:h-20 md:w-44" />
+          <Skeleton className="mt-4.5 h-5 w-40 md:mt-5 md:h-10 md:w-72" />
+          <Skeleton className="mt-2.5 h-9 w-36 md:mt-3.5 md:h-5 md:w-80" />
+          <Skeleton className="mt-5 h-14 w-32 md:mt-auto md:h-20 md:w-44" />
         </div>
         <div className={cn(FOOT, 'pb-5')}>
           <Skeleton className="h-3 w-full md:max-w-90" />

@@ -38,7 +38,7 @@ export function ExamHubShortcuts({ mistakeSummary = { dueCount: 0, total: 0 }, b
   ] as const
   return (
     <nav aria-label={t('exam.hub.shortcuts')} data-part="quick" className={className}>
-      <ul className={cn('grid grid-cols-3 gap-x-2 gap-y-5 md:grid-cols-6', beside && 'lg:flex lg:h-full lg:flex-col lg:justify-between lg:gap-y-0')}>
+      <ul className={cn('grid grid-cols-3 gap-x-2 gap-y-5 md:grid-cols-6 large-type:grid-cols-2 large-type:md:grid-cols-3', beside && 'lg:flex lg:h-full lg:flex-col lg:justify-between lg:gap-y-0 large-type:lg:gap-y-3')}>
         {shortcuts.map(({ to, icon: Icon, tile, title, body, due }, index) => {
           const part = `quick/${nth('q', index)}`
           return (

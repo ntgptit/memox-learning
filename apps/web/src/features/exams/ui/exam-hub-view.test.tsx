@@ -127,6 +127,12 @@ describe('ExamHubView (S23, SCR-C-EXAM-HUB)', () => {
     expect(within(screen.getByRole('region', { name: 'Đề luyện tập' })).getByRole('link', { name: /Đề luyện tập 05.*Chưa làm/s })).toBeInTheDocument()
   })
 
+  it('puts the two lists under each other on a tablet at the largest text size, where half the width breaks their titles', async () => {
+    const { container } = await renderWithRouter(<ExamHubView {...props()} />)
+    await screen.findByRole('heading', { name: 'Đề luyện tập' })
+    expect(container.querySelector('[data-part="g2"]')).toHaveClass('md:grid-cols-2', 'large-type:max-lg:grid-cols-1', 'large-type:max-lg:*:only:col-span-1')
+  })
+
   it('leads to the whole list of the one type, or says where it is when the exams span several types', async () => {
     await renderWithRouter(<ExamHubView {...props({ tests: { items: [exam], moreFormatId: null, hidden: 5 } })} />)
     expect(await screen.findByText('Các đề thi mới nhất. Đủ danh sách ở từng loại đề phía trên')).toBeInTheDocument()

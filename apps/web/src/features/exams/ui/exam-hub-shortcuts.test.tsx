@@ -41,6 +41,18 @@ describe('ExamHubShortcuts', () => {
     expect(container.querySelector('[class*="shadow-"]')).toBeNull()
   })
 
+  it('gives each name a wider cell at the largest text size, so none breaks in two', async () => {
+    const { container } = await renderWithRouter(<ExamHubShortcuts beside />)
+    await links()
+    expect(container.querySelector('ul')).toHaveClass('large-type:grid-cols-2', 'large-type:md:grid-cols-3')
+  })
+
+  it('keeps the ways apart in the column beside the dark block at the largest text size, where the names and lines fill its height', async () => {
+    const { container } = await renderWithRouter(<ExamHubShortcuts beside />)
+    await links()
+    expect(container.querySelector('ul')).toHaveClass('lg:gap-y-0', 'large-type:lg:gap-y-3')
+  })
+
   it('turns into a column with the descriptions shown only when it stands beside the dark block', async () => {
     const { container, unmount } = await renderWithRouter(<ExamHubShortcuts beside />)
     await links()

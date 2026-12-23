@@ -64,6 +64,12 @@ describe('ExamFormatCard (ACT-C-EXAM-HUB-FORMAT, TPK-CLI-02)', () => {
     expect(link).not.toHaveClass('overflow-hidden')
   })
 
+  it('draws the small sheet in a card too narrow for the large one, so the name of the exam type keeps to one line', async () => {
+    const { link } = await card(topikTwo)
+    expect(link.querySelector('[data-object]')).toHaveClass('h-26', 'md:@xs:h-40', 'large-type:md:h-40')
+    expect(link.querySelector('[data-object]')).not.toHaveClass('md:h-40')
+  })
+
   it.each([
     ['no level range', { levelMin: null, levelMax: null }, 'Nghe, Đọc'],
     ['no exam part yet', { skills: [] }, 'Cấp 1–2'],

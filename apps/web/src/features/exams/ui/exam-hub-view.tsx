@@ -185,7 +185,7 @@ function HubBody(props: ExamHubViewProps) {
       <ExamHubRemediations items={remediations ?? []} />
       {readinessFormat == null || onSaveTarget === undefined ? null : <ExamGoal format={readinessFormat} props={{ ...props, onSaveTarget }} />}
       {tests.items.length + practices.items.length === 0 ? null : (
-        <div data-part="g2" className="grid grid-cols-1 gap-7 md:grid-cols-2 md:gap-x-10 md:*:only:col-span-2 lg:gap-x-14">
+        <div data-part="g2" className="grid grid-cols-1 gap-7 md:grid-cols-2 md:gap-x-10 md:*:only:col-span-2 lg:gap-x-14 large-type:max-lg:grid-cols-1 large-type:max-lg:*:only:col-span-1">
           <ExamGroup id="exam-hub-tests" kind="test" group={tests} index={0} />
           <ExamGroup id="exam-hub-practices" kind="practice" group={practices} index={tests.items.length === 0 ? 0 : 1} />
         </div>
