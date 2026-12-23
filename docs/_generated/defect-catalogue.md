@@ -70,7 +70,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced) | Nút đặt lại tiến độ chương nằm xấu ở cuối hàng, ngang hàng với mũi tên và lặp ở mọi dòng | ui-regression | minor | FIXED | user |
 | [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph) | Lưu chương truyện ghi lại mọi đoạn dù không đổi, máy người đọc tải lại cả chương | performance | minor | FIXED | agent |
 | [2026-12-23-curated-heading-wraps-and-band-spacing](#2026-12-23-curated-heading-wraps-and-band-spacing) | Màn Bộ thẻ mẫu, tiêu đề trạng thái trống xuống dòng ở chữ Rất lớn và khoảng cách trong dải tối lệch ở 768 px | ui-regression | minor | OPEN | agent |
-| [2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs) | Viên chuyển "Của tôi / Bộ thẻ mẫu" cao 52 px trong khi tab chuẩn của app cao 44 px | ui-regression | minor | FIXED | user |
+| [2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs) | Viên chuyển "Của tôi / Bộ thẻ mẫu" cao 52 px và viên chuyển khu giáo viên cao 54 px trong khi tab chuẩn của app cao 44 px | ui-regression | minor | FIXED | user |
 | [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges) | Trang một bộ thẻ có 24 mép lệch 1,5–8 px và một chữ điều khiển xuống dòng ở hàng thẻ | other | minor | OPEN | agent |
 | [2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name) | Nút "⋯" của bộ thẻ đè lên tên bộ và lấn vùng chạm của hàng ở màn Bộ thẻ mới | ui-regression | minor | FIXED | agent |
 | [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down) | Màn Bộ thẻ mới trên điện thoại có một hàng công cụ đẩy khối tối xuống thấp hơn các màn khác | ui-regression | minor | FIXED | user |
@@ -106,7 +106,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) | Icon buttons and mastery indicator in deck card list had no visible tooltips on hover | a11y | minor | FIXED | user | item icon trong màn hình chả có tooltip gì? đọc người dùng cả hiểu gì | Unit tests and axe checks only verified `aria-label` (for screen readers) and click handlers, never checking whether sighted users get visible tooltips on hove… |
 | [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales) | Thẻ hiện mức thuộc 5 nấc cạnh hộp ôn 1..7, và số nấc khác nhau giữa danh sách thẻ và Tiến độ | rule-ambiguity | minor | FIXED | user | Dự án có vẻ đang có lẫn lộn giữa 2 khái niệm 5 nấc và 7 box trong app. Thiết kế ban đầu là 7box | Test của từng công thức chỉ kiểm công thức đó, không test nào so cùng một thẻ giữa hai màn; test của danh sách thẻ khẳng định "Hộp 1" và "0 nấc" cùng lúc mà co… |
 | [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced) | Nút đặt lại tiến độ chương nằm xấu ở cuối hàng, ngang hàng với mũi tên và lặp ở mọi dòng | ui-regression | minor | FIXED | user | Cái vị trí nút reset đặt xấu thế? | Agent có xem ảnh 360 px nhưng dữ liệu mẫu chỉ có vài chương đã đọc và tên ngắn, và chỉ soát thẳng hàng, vùng chạm, tràn; không soát việc phụ có nổi bằng việc c… |
-| [2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs) | Viên chuyển "Của tôi / Bộ thẻ mẫu" cao 52 px trong khi tab chuẩn của app cao 44 px | ui-regression | minor | FIXED | user | của tôi/bộ thẻ mẫu có vẻ hơi lớn nhỉ? vấn đề này đến từ primitive component đúng không? hãy đánh giá toàn app có nên gi… | verify:site chỉ có sàn 44 px cho vùng chạm, không có trần hay phép so chiều cao giữa các điều khiển cùng loại. So SP với ảnh đích không đo chiều cao của ph/seg… |
+| [2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs) | Viên chuyển "Của tôi / Bộ thẻ mẫu" cao 52 px và viên chuyển khu giáo viên cao 54 px trong khi tab chuẩn của app cao 44 px | ui-regression | minor | FIXED | user | của tôi/bộ thẻ mẫu có vẻ hơi lớn nhỉ? vấn đề này đến từ primitive component đúng không? hãy đánh giá toàn app có nên gi… | verify:site chỉ có sàn 44 px cho vùng chạm, không có trần hay phép so chiều cao giữa các điều khiển cùng loại. So SP với ảnh đích không đo chiều cao của ph/seg… |
 | [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down) | Màn Bộ thẻ mới trên điện thoại có một hàng công cụ đẩy khối tối xuống thấp hơn các màn khác | ui-regression | minor | FIXED | user | Cái toolbar gồm của tôi/bộ thẻ mẫu, export,.... đang làm giao diện mất đi 1 dòng, here panel đang bị tụt 1 phần so với… | Thiết kế chỉ so màn này với chính nó trước và sau. Không có phép đo hay bước xem nào đặt hai hub cạnh nhau để so vị trí khối tối. verify:site không có luật "kh… |
 | [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish) | Minh hoạ mặc định của bộ thẻ trông trẻ con, như đồ chơi | other | minor | FIXED | user | Vẽ lại svg cho toàn bộ svg sử dụng cho bộ thẻ. Nhìn đang rất trẻ con, không chuyên nghiệp lắm | Test chỉ kiểm khung, token và số phần tử; không có phép đo nào cho vẻ trẻ con, và lần duyệt trước chỉ có một phong cách nên không có gì để so. |
 | [2026-12-23-ebook-long-title-in-pill-wraps](#2026-12-23-ebook-long-title-in-pill-wraps) | Tiêu đề dài trong nhãn viên thuốc của hộp tip xuống hai dòng thành cục méo, đuôi ngữ pháp bị ngắt sau dấu gạch | ui-regression | minor | FIXED | user | Đoạn title này mày làm cái gì mà nhìn tởm thế? | Agent đã gửi chính ảnh có lỗi này mà chỉ soát phần bảng đang sửa, và chỉ nêu chỗ ngắt dòng như việc còn lại. Bộ luật đo không có luật về nhãn bo tròn hay chỗ n… |
@@ -203,7 +203,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 ### Chỗ tương tự còn mở (`follow_up`)
 
 - [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain): `CORS của bucket R2 nháp và secret INVITE_REDIRECT_URL` — Agent không đọc được hai cấu hình này; cần thử tải tệp lên và gửi một thư mời ở domain mới. (theo dõi: docs/runbooks/vercel-setup.md)
-- [2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs): `apps/web/src/features/classes/ui/teach-area-tabs.tsx` — Ô h-11 trong p-1 có viền (54 px), nền trắng có viền thay vì nền xám chìm. Sửa khi tới lượt khu giáo viên, cùng lúc gộp ba bản thành một thành phần dùng chung. (theo dõi: DESIGN.md)
+- [2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs): `ba bản viên chuyển bằng link (read-hub-switcher.tsx, deck-area-tabs.tsx, teach-area-tabs.tsx)` — Gộp thành một thành phần dùng chung khi tới lượt khu giáo viên. (theo dõi: DESIGN.md)
 - [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down): `apps/web/src/features/stories/ui/stories-view.tsx` — Còn dùng dải tối M31; áp cùng điều kiện khi tới lượt của màn này. (theo dõi: DESIGN.md)
 - [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down): `apps/web/src/features/classes/ui/my-classes-view.tsx` — Như trên. (theo dõi: DESIGN.md)
 - [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs): `apps/web/src/features/ebooks/ui/ebook-shelf-card.tsx, ebook-shelf-hero.tsx (route /ebooks)` — Cùng cỡ cũ. Đo 2026-12-23 ở 1440 px, bìa 221 × 309 px, ô 221 × 403 px, khối đầu trang 408 px với bìa 240 × 336 px; ở 360 px ô 156 × 305 px. /ebooks là hub chưa làm lại; làm cùng công thức và cỡ ô của /stories khi tới lượt. (theo dõi: docs/plans/2026-12-23-stories-hub-stage-design.md)
@@ -234,6 +234,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `guard`: verify:screen hiểu link rỗng phủ cả hàng không che chữ, và vẫn bắt link có nền hay có chữ riêng. ([2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced))
 - [ ] `process`: Sửa khi /curated được dựng lại theo công thức khối tối (dải tối cũ sẽ bỏ); đo lại bằng hai lệnh trên. ([2026-12-23-curated-heading-wraps-and-band-spacing](#2026-12-23-curated-heading-wraps-and-band-spacing))
 - [ ] `test`: Viên chuyển cao h-11 cả khối, link lấp đầy và có lớp vùng chạm. ([2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs))
+- [ ] `test`: Viên chuyển khu giáo viên cao h-11 cả khối, link lấp đầy, có lớp vùng chạm, nền bg-chip không viền. ([2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs))
 - [ ] `convention`: Viên chuyển dạng pill (TabsList hoặc bản bằng link) cao 44 px cả khối, viên bên trong 36 px; bản bằng link tự thêm lớp vùng chạm. ([2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs))
 - [ ] `test`: Tên và số thẻ của bìa dừng trước nút "⋯"; hàng chừa chỗ cho vùng chạm của nút; nút nằm trong ô. ([2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name))
 - [ ] `process`: Dựng xong một màn thì chạy verify:site của route ngay, trước khi xem ảnh với dữ liệu mẫu đẹp. ([2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name))
@@ -1433,15 +1434,16 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **Thẻ:** `curated`, `large-type`, `tablet`, `spacing`
 
 <a id="2026-12-23-deck-area-tabs-taller-than-tabs"></a>
-### 2026-12-23-deck-area-tabs-taller-than-tabs — Viên chuyển "Của tôi / Bộ thẻ mẫu" cao 52 px trong khi tab chuẩn của app cao 44 px
+### 2026-12-23-deck-area-tabs-taller-than-tabs — Viên chuyển "Của tôi / Bộ thẻ mẫu" cao 52 px và viên chuyển khu giáo viên cao 54 px trong khi tab chuẩn của app cao 44 px
 
 - **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
 - **Pattern kỹ thuật:** `visual-hierarchy-gap`
 - **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
-- **Khu vực:** decks
+- **Khu vực:** decks, classes
 - **Người dùng nói:**
   > của tôi/bộ thẻ mẫu có vẻ hơi lớn nhỉ? vấn đề này đến từ primitive component đúng không?
   > hãy đánh giá toàn app có nên giảm chiều cao của component này
+  > (sau khi nghe đánh giá và thấy DeckAreaTabs đã sửa) Sửa nốt TeachAreaTabs đi
 - **Triệu chứng:**
   Trên điện thoại viên chuyển cao 52 px (mỗi ô 44 px cộng đệm 4 px hai phía), cao hơn nút lọc và nút "+" 44 px đứng cùng hàng. Từ 768 px cao 48 px.
   TabsList của components/ui, ReadHubSwitcher và ảnh đích S15 đều là 44 px cả khối với viên bên trong 36 px.
@@ -1457,6 +1459,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   Cùng một kiểu điều khiển có ba bản vẽ tay (ReadHubSwitcher, DeckAreaTabs, TeachAreaTabs) và DESIGN.md không ghi chiều cao chuẩn của nó.
 - **Cách sửa:**
   DeckAreaTabs cao 44 px cả khối ở mọi bề rộng (nav h-11, link h-full nên viên 36 px), mỗi link có lớp vùng chạm before:-inset-y-1 để vẫn đủ 44 px.
+  TeachAreaTabs (/teach/classes, /teach/exams) sửa cùng cách và đổi từ nền bg-card có viền sang nền bg-chip chìm như các viên chuyển khác.
   DESIGN.md ghi chiều cao chuẩn của viên chuyển.
 - **Phát hiện thế nào:**
   Chủ dự án nhìn ảnh bản build của PR #28 sau khi viên chuyển xuống đứng cùng hàng với hai nút biểu tượng.
@@ -1464,17 +1467,19 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   verify:site chỉ có sàn 44 px cho vùng chạm, không có trần hay phép so chiều cao giữa các điều khiển cùng loại. So SP với ảnh đích không đo chiều cao của ph/seg.
   Trước đây viên chuyển đứng một mình trong dải tối nên không có gì cạnh nó để lộ chênh lệch.
 - **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
-  - Ảnh hưởng: /decks và /curated (cùng dùng DeckAreaTabs)
-  - Đã kiểm: deck-area-tabs.test.tsx (2 test thấy đỏ trước khi sửa); đo trên bản build nav 200x44, link 36 px, lớp chạm 44 px ở 360 và 1440 px, vi, en, chữ Rất lớn, tối; verify:site /decks sạch ở chữ thường, Rất lớn, 768 và 1024 px; /curated không thêm lỗi nào so với trước khi sửa.
+  - Ảnh hưởng: /decks và /curated (DeckAreaTabs); /teach/classes và /teach/exams (TeachAreaTabs)
+  - Đã kiểm: deck-area-tabs.test.tsx (2 test thấy đỏ trước khi sửa); đo trên bản build nav 200x44, link 36 px, lớp chạm 44 px ở 360 và 1440 px, vi, en, chữ Rất lớn, tối; verify:site /decks sạch ở chữ thường, Rất lớn, 768 và 1024 px; /curated không thêm lỗi nào so với trước khi sửa. Với TeachAreaTabs, teach-area-tabs.test.tsx (3 test thấy đỏ trước khi sửa); verify:site /teach/classes và /teach/exams ở chữ thường sạch, ở chữ Rất lớn và 768, 1024 px kết quả y hệt trước khi sửa (chỉ còn lỗi có sẵn của thanh trên); nhìn ảnh 360 và 1440 px trước và sau.
 - **Kiểm tra chỗ tương tự (横展開):**
   - Truy vấn: `rg -n 'bg-segment-on' apps/web/src --glob '*.tsx'`
   - `not_applicable` apps/web/src/components/ui/tabs.tsx: TabsList 44 px cả khối, trigger nhận lớp vùng chạm của behaviour.css.
   - `not_applicable` apps/web/src/shared/ui/app/read-hub-switcher.tsx: Đã 44 px cả khối với before:-inset-y-1.
-  - `follow_up` apps/web/src/features/classes/ui/teach-area-tabs.tsx: Ô h-11 trong p-1 có viền (54 px), nền trắng có viền thay vì nền xám chìm. Sửa khi tới lượt khu giáo viên, cùng lúc gộp ba bản thành một thành phần dùng chung. → DESIGN.md
+  - `fixed` apps/web/src/features/classes/ui/teach-area-tabs.tsx: Ô h-11 trong p-1 có viền (54 px), nền bg-card có viền. Đã hạ về 44 px và đổi nền trong cùng PR theo lời chủ dự án. Việc gộp ba bản thành một thành phần dùng chung chưa làm (DESIGN.md).
+  - `follow_up` ba bản viên chuyển bằng link (read-hub-switcher.tsx, deck-area-tabs.tsx, teach-area-tabs.tsx): Gộp thành một thành phần dùng chung khi tới lượt khu giáo viên. → DESIGN.md
 - **Phòng ngừa:**
   - `test`: Viên chuyển cao h-11 cả khối, link lấp đầy và có lớp vùng chạm. (`apps/web/src/features/decks/ui/deck-area-tabs.test.tsx`)
+  - `test`: Viên chuyển khu giáo viên cao h-11 cả khối, link lấp đầy, có lớp vùng chạm, nền bg-chip không viền. (`apps/web/src/features/classes/ui/teach-area-tabs.test.tsx`)
   - `convention`: Viên chuyển dạng pill (TabsList hoặc bản bằng link) cao 44 px cả khối, viên bên trong 36 px; bản bằng link tự thêm lớp vùng chạm. (`DESIGN.md`)
-- **File liên quan:** `apps/web/src/features/decks/ui/deck-area-tabs.tsx`
+- **File liên quan:** `apps/web/src/features/decks/ui/deck-area-tabs.tsx`, `apps/web/src/features/classes/ui/teach-area-tabs.tsx`
 - **Thẻ:** `decks`, `tabs`, `segmented`, `height`, `touch-target`
 
 <a id="2026-12-23-deck-detail-rows-near-miss-edges"></a>
@@ -2087,6 +2092,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   Máy tính bảng dựng đứng, cỡ chữ Lớn hoặc Rất lớn: chữ "Lớp học" (en "Classes") chồng lên biểu tượng tìm kiếm và trạng thái đồng bộ, khó đọc và dễ chạm nhầm.
 - **Phát hiện thế nào:**
   Thấy khi đo /exams ở 768 px, cỡ chữ Rất lớn; đo lại trên /decks, màn không bị nhánh này sửa. Chồng (vi, en): 69 px ở 768 và 17 px ở 820 với chữ Lớn; 97 px và 45 px với chữ Rất lớn. Từ 912 px và ở cỡ chữ thường thì không chồng.
+  Thấy thêm ngày 2026-12-23 khi đo /teach/classes và /teach/exams (tài khoản giáo viên có thêm mục "Giảng dạy")
+  ở 768 px cỡ chữ thường, biểu tượng trạng thái đồng bộ đè 3,3 px lên chữ "Giảng dạy"; ở 1440 px cỡ chữ Rất lớn, chữ "Giảng dạy" nằm dưới ô tìm kiếm 78,8 px.
 - **Phòng ngừa:**
   - `process`: Sửa ở việc riêng của khung app (chừa chỗ hoặc thu gọn mục ở cỡ chữ lớn), rồi đo bằng verify:screen --widths 768,820 --text-size xl; luật covered của verify-screen đã bắt được lỗi này khi đo đúng bề rộng.
 - **File liên quan:** `apps/web/src/shared/ui/app/frame-variants.ts`, `apps/web/src/shared/ui/app/top-bar.tsx`
