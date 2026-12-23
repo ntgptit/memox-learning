@@ -510,7 +510,7 @@ states:
   category: domain
   state: Exam block
   trigger: Published exams or own attempts exist (examTilesFrom)
-  expected: 'Luyện thi block (open exams, submitted attempts; "Cần mạng" when a figure cannot be read) in the explore area; hidden otherwise (TPK-CLI-01). M23 (S05, 23.12): its own "Luyện thi TOPIK" block of flat rows, each led by a small exam sheet: the exam in progress ("Đã trả lời n trên N", the same figure as the hero bar, M24 P2; Làm tiếp), the first listed exam never taken (Bắt đầu; left out when every listed exam was taken), and the Lịch sử thi row (submitted count; the best score is not read for the home page) opening /exams/history; "Khu thi" opens /exams (a figure that cannot be read: home.tile.offline). M29 29.6: from 1024 the content blocks (Đọc tiếp, Luyện thi TOPIK, Bộ thẻ mẫu, and Lớp của tôi when it only has the Vào lớp slot) go two across in their order; a lone last block takes the whole row, its rows side by side on one raised strip'
+  expected: 'Luyện thi block (open exams, submitted attempts; "Cần mạng" when a figure cannot be read) in the explore area; hidden otherwise (TPK-CLI-01). M23 (S05, 23.12): its own "Luyện thi TOPIK" block of flat rows, each led by a small exam sheet: the exam in progress ("Đã trả lời n trên N", the same figure as the hero bar, M24 P2; Làm tiếp), the first listed exam never taken (Bắt đầu; left out when every listed exam was taken; the listed exams start with the format used last, TPK-CLI-65), and the Lịch sử thi row (submitted count; the best score is not read for the home page) opening /exams/history; "Khu thi" opens /exams (a figure that cannot be read: home.tile.offline). M29 29.6: from 1024 the content blocks (Đọc tiếp, Luyện thi TOPIK, Bộ thẻ mẫu, and Lớp của tôi when it only has the Vào lớp slot) go two across in their order; a lone last block takes the whole row, its rows side by side on one raised strip'
   verify: unit
 - id: ST-C-HOME-STREAK
   screen: SCR-C-HOME
@@ -2416,14 +2416,14 @@ states:
   category: data
   state: Loaded
   trigger: Data available
-  expected: 'M31 Q31.1: outer --surface-tint backdrop with dark bg-stage bg-stage-exam hero, quick-action Bento cards for Micro-Sprint and Mistake Vault (exam.hub.quickMistakesEmpty when empty), ExamReadinessCard, elevated running attempt cards (exam.hub.badgeRunning + inline progress bar), format cards on --surface-raised Bento surfaces, practice/test rows, and a single Exam History entry at the bottom'
+  expected: 'M31 Q31.1: outer --surface-tint backdrop with dark bg-stage bg-stage-exam hero, quick-action Bento cards for Micro-Sprint and Mistake Vault (exam.hub.quickMistakesEmpty when empty), ExamReadinessCard, elevated running attempt cards under the exam.hub.open heading (inline progress bar, no in-progress badge on the card: the heading already says it, owner 2026-12-23), format cards on --surface-raised Bento surfaces, practice/test rows, and a single Exam History entry at the bottom'
   verify: e2e+visual
 - id: ST-C-EXAM-HUB-FORMATS
   screen: SCR-C-EXAM-HUB
   category: data
   state: Several exam formats
   trigger: Two or more formats have a published exam
-  expected: 'One card a format side by side on --surface-raised Bento cards (a scrolling row on a phone, equal-height grid from md with card-row-bottom = 0) with native 1:1 ExamPaper size sm (no CSS scale-75); the matching parts of the cards (name, levels, skill chips, exam count) sit at the same height'
+  expected: 'One card a format side by side on --surface-raised Bento cards (a scrolling row on a phone, equal-height grid from md with card-row-bottom = 0) with native 1:1 ExamPaper size sm (no CSS scale-75); the matching parts of the cards (name, levels, skill chips, exam count) sit at the same height. The format used last comes first, the others keep the catalogue order; the order changes only when the page is opened again (TPK-CLI-65)'
   verify: e2e+visual
 - id: ST-C-EXAM-HUB-IN-PROGRESS
   screen: SCR-C-EXAM-HUB
@@ -2465,7 +2465,7 @@ states:
   category: data
   state: Loaded
   trigger: Data available
-  expected: 'M32 Q32.1: outer --surface-tint backdrop with dark bg-stage bg-stage-exam hero and raised --surface-raised Bento list; every running attempt latest first, each a strip with gradient ring, scope, answered count and Làm tiếp'
+  expected: 'M32 Q32.1: outer --surface-tint backdrop with dark bg-stage bg-stage-exam hero and raised --surface-raised Bento list; every running attempt latest first, each a strip with gradient ring, scope, answered count and Làm tiếp (no in-progress badge, owner 2026-12-23)'
   verify: unit+visual
 - id: ST-C-EXAM-OPEN-OFFLINE
   screen: SCR-C-EXAM-OPEN
@@ -3057,7 +3057,7 @@ states:
   category: domain
   state: Resume existing session
   trigger: Unfinished attempt
-  expected: Resume row
+  expected: Resume row under the exam.hub.open heading, no in-progress badge on the row (owner 2026-12-23)
   verify: e2e
 - id: ST-C-EXAM-HISTORY-OTHER-SCALE
   screen: SCR-C-EXAM-HISTORY

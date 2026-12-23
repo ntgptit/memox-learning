@@ -144,7 +144,7 @@ describe('ExamHubView (S23, SCR-C-EXAM-HUB)', () => {
     expect(container.querySelector('[class*="scale-75"]')).toBeNull()
   })
 
-  it('elevates running attempts with badge, progress bar, and a single primary CTA, plus equal-height exam group Bento cards and MiniTrophy history', async () => {
+  it('elevates running attempts under one heading that says they are in progress, without repeating it as a badge on each card, with progress bar and a single primary CTA, plus equal-height exam group Bento cards and MiniTrophy history', async () => {
     const secondOpen = { attemptId: 'a2', title: 'TOPIK II kỳ 96', mode: 'practice' as const, skill: 'listening' as const, answered: 10, total: 50, minutesLeft: null }
     const { container } = await renderWithRouter(
       <ExamHubView
@@ -161,8 +161,7 @@ describe('ExamHubView (S23, SCR-C-EXAM-HUB)', () => {
     const openItem = firstResume.closest('li')!
     expect(openItem).toHaveClass('bg-surface-raised', 'shadow-card-rest')
     expect(openItem).not.toHaveClass('hover:shadow-card-hover')
-    const openBadges = [...container.querySelectorAll('[data-part="rows"] [data-slot="badge"]')]
-    expect(openBadges.map((badge) => badge.textContent)).toEqual(['Đang làm dở', 'Đang làm dở'])
+    expect(screen.getAllByText('Đang làm dở')).toEqual([screen.getByRole('heading', { name: 'Đang làm dở' })])
     expect(screen.getByRole('progressbar', { name: 'Làm bài thi cả đề, đã trả lời 23 trên 70' })).toHaveAttribute('aria-valuenow', '33')
 
     const groupGrid = container.querySelector('[data-part="g2"]')!
