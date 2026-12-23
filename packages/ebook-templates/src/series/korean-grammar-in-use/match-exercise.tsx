@@ -26,6 +26,10 @@ export interface KgiuExerciseMatchProps {
   rightBadges?: string
 }
 
+function cleanAnnouncementLabel(raw: string): string {
+  return stripInlineEmphasis(raw).trim().replace(/[.。!?！？,，;；:：…]+$/u, '').trim()
+}
+
 export function KgiuExerciseMatch({
   block,
   answersByItem,
@@ -90,7 +94,7 @@ export function KgiuExerciseMatch({
       return
     }
     setActiveLeftId(itemId)
-    setAnnouncement(host.t('ebook.match.promptSelectRight', { left: stripInlineEmphasis(label) }))
+    setAnnouncement(host.t('ebook.match.promptSelectRight', { left: cleanAnnouncementLabel(label) }))
   }
 
   const handleSelectRight = (optionId: string, rightLabel: string) => {
@@ -100,13 +104,13 @@ export function KgiuExerciseMatch({
     const current = pairedOptionOf(left.itemId)
     if (current === optionId) {
       onMatch(left.itemId, null)
-      setAnnouncement(host.t('ebook.match.unpairedAnnouncement', { left: stripInlineEmphasis(left.label) }))
+      setAnnouncement(host.t('ebook.match.unpairedAnnouncement', { left: cleanAnnouncementLabel(left.label) }))
     } else {
       onMatch(left.itemId, optionId)
       setAnnouncement(
         host.t('ebook.match.pairedAnnouncement', {
-          left: stripInlineEmphasis(left.label),
-          right: stripInlineEmphasis(rightLabel),
+          left: cleanAnnouncementLabel(left.label),
+          right: cleanAnnouncementLabel(rightLabel),
         }),
       )
     }

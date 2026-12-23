@@ -16,6 +16,7 @@
 
   --kgiu-int-plum: #a25584;
   --kgiu-int-plum-dark: #743461;
+  --kgiu-int-headphone-ink: #743461;
   --kgiu-int-mauve: #dfc1d3;
   --kgiu-int-mauve-ink: #231a20;
   --kgiu-int-slate: #4b5785;
@@ -68,6 +69,7 @@
 
   --kgiu-int-plum: #4a233d;
   --kgiu-int-plum-dark: #6e345f;
+  --kgiu-int-headphone-ink: #e8b0d8;
   --kgiu-int-mauve: #4a2b40;
   --kgiu-int-mauve-ink: #f8ecf4;
   --kgiu-int-slate: #3b456b;
@@ -189,10 +191,10 @@
   font-size: calc(1.0625rem * var(--eb-font-scale, 1));
 }
 
-/* Headphone disc styling for Intermediate (UO-48) */
+/* Headphone disc styling for Intermediate (UO-48 / US2-19: >= 4.5:1 text & >= 3:1 ring in dark mode) */
 [data-ebook-root][data-book="korean-grammar-in-use/intermediate"] .kgiu-disc-btn[data-audio-style="headphone"] {
-  border-color: var(--kgiu-int-plum-dark);
-  color: var(--kgiu-int-plum-dark);
+  border-color: var(--kgiu-int-headphone-ink);
+  color: var(--kgiu-int-headphone-ink);
   background-color: var(--eb-paper);
 }
 

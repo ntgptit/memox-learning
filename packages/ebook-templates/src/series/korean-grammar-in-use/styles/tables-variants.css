@@ -155,9 +155,11 @@
   color: var(--eb-ink-muted);
 }
 
-/* Compare frame inner divider (Intermediate & Advanced) */
+/* Compare frame inner divider (Intermediate & Advanced; K52 3-col support) */
 [data-ebook-root][data-book="korean-grammar-in-use/intermediate"] [data-frame-kind="compare"] [data-frame-column="2"],
-[data-ebook-root][data-book="korean-grammar-in-use/advanced"] [data-frame-kind="compare"] [data-frame-column="2"] {
+[data-ebook-root][data-book="korean-grammar-in-use/intermediate"] [data-frame-kind="compare"] [data-frame-column="3"],
+[data-ebook-root][data-book="korean-grammar-in-use/advanced"] [data-frame-kind="compare"] [data-frame-column="2"],
+[data-ebook-root][data-book="korean-grammar-in-use/advanced"] [data-frame-kind="compare"] [data-frame-column="3"] {
   border-top: 1px dotted var(--kgiu-compare-edge);
   padding-top: 1rem;
 }

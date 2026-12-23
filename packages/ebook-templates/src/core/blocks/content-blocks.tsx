@@ -815,15 +815,41 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
             if (clusters.length === 0 || line.groupStart) clusters.push([line])
             else clusters[clusters.length - 1]!.push(line)
           }
-          return clusters.map((cluster, clusterIdx) => (
-            <div
-              key={cluster[0]!.lineId}
-              data-example-cluster="true"
-              className={clusterIdx > 0 ? 'mt-2 border-t border-[var(--eb-paper-edge)]/60 pt-3' : undefined}
-            >
-              {cluster.map((line) => renderLine(line, opts.prefixIndentByLineId))}
-            </div>
-          ))
+          const groupDialogueUnits = (lines: typeof framed): Array<typeof framed> | null => {
+            if (!lines.some((l) => l.speaker !== undefined)) return null
+            const firstSpeaker = lines[0]?.speaker?.trim()
+            if (firstSpeaker !== '가') return null
+            // Detect row-major interleaved [가1, 가2, ..., 나1, 나2, ...] and de-interleave into [[가1, 나1], [가2, 나2]]
+            let leadingGa = 0
+            while (leadingGa < lines.length && lines[leadingGa]!.speaker?.trim() === '가') leadingGa += 1
+            if (leadingGa >= 2 && lines.length === leadingGa * 2 && lines.slice(leadingGa).every((l) => l.speaker?.trim() !== '가')) {
+              return Array.from({ length: leadingGa }, (_, i) => [lines[i]!, lines[leadingGa + i]!])
+            }
+            const units: Array<typeof framed> = []
+            for (const line of lines) {
+              if (units.length === 0 || line.speaker?.trim() === '가') units.push([line])
+              else units[units.length - 1]!.push(line)
+            }
+            return units.length >= 2 ? units : null
+          }
+          return clusters.map((cluster, clusterIdx) => {
+            const dialogueUnits = groupDialogueUnits(cluster)
+            return (
+              <div
+                key={cluster[0]!.lineId}
+                data-example-cluster="true"
+                className={clusterIdx > 0 ? 'mt-2 border-t border-[var(--eb-paper-edge)]/60 pt-3' : undefined}
+              >
+                {dialogueUnits
+                  ? dialogueUnits.map((unit) => (
+                      <div key={unit[0]!.lineId} data-example-dialogue="true" className="flex min-w-0 flex-col gap-1">
+                        {unit.map((line) => renderLine(line, opts.prefixIndentByLineId))}
+                      </div>
+                    ))
+                  : cluster.map((line) => renderLine(line, opts.prefixIndentByLineId))}
+              </div>
+            )
+          })
         }
         return framed.map((line, idx) =>
           line.groupStart ? (
@@ -1007,7 +1033,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
     case 'illustration': {
       const caption = captionText(host, block.blockId, block.payload.caption)
       const alt = tr(translationKey.alt(block.blockId)) ?? block.payload.alt
-      return (
+      const frame = (
         <coreKit.IllustrationFrame
           src={host.resolveMediaUrl(block.payload.assetId)}
           alt={alt}
@@ -1015,6 +1041,20 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
           assetId={block.payload.assetId}
         />
       )
+      if (block.payload.zoomable) {
+        return (
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label={stripInlineEmphasis(alt)}
+            data-zoom-scroll="true"
+            className="eb-zoom-scroll overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            {frame}
+          </div>
+        )
+      }
+      return frame
     }
 
     case 'illustration-gallery':
@@ -1073,38 +1113,53 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
           />
         )
       }
+      const coreOverlay = (
+        <capabilities.LabeledDiagramOverlay
+          src={diagramSrc}
+          alt={diagramAlt}
+          appearance={block.appearance}
+          assetId={block.payload.assetId}
+          zoomable={block.payload.zoomable}
+        >
+          {diagramSrc !== null
+            ? hotspotViews.map((spot, idx) => {
+                const pinText = spot.marker ?? String(idx + 1)
+                return (
+                  <button
+                    key={`pin-${spot.itemId}`}
+                    type="button"
+                    data-diagram-pin={spot.itemId}
+                    aria-label={`${pinText}. ${stripInlineEmphasis(spot.label)}`}
+                    style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
+                    onClick={spot.onSelect}
+                    className="eb-diagram-pin absolute z-10 inline-flex min-h-7 min-w-7 px-1 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-sm font-extrabold shadow-sm transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  >
+                    {pinText}
+                  </button>
+                )
+              })
+            : null}
+        </capabilities.LabeledDiagramOverlay>
+      )
       return (
         <div
           data-appearance={block.appearance}
           data-zoomable={block.payload.zoomable ? 'true' : undefined}
           className="flex flex-col gap-3"
         >
-          <capabilities.LabeledDiagramOverlay
-            src={diagramSrc}
-            alt={diagramAlt}
-            appearance={block.appearance}
-            assetId={block.payload.assetId}
-            zoomable={block.payload.zoomable}
-          >
-            {diagramSrc !== null
-              ? hotspotViews.map((spot, idx) => {
-                  const pinText = spot.marker ?? String(idx + 1)
-                  return (
-                    <button
-                      key={`pin-${spot.itemId}`}
-                      type="button"
-                      data-diagram-pin={spot.itemId}
-                      aria-label={`${pinText}. ${stripInlineEmphasis(spot.label)}`}
-                      style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
-                      onClick={spot.onSelect}
-                      className="eb-diagram-pin absolute z-10 inline-flex min-h-7 min-w-7 px-1 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-sm font-extrabold shadow-sm transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                    >
-                      {pinText}
-                    </button>
-                  )
-                })
-              : null}
-          </capabilities.LabeledDiagramOverlay>
+          {block.payload.zoomable ? (
+            <div
+              tabIndex={0}
+              role="region"
+              aria-label={stripInlineEmphasis(diagramAlt)}
+              data-zoom-scroll="true"
+              className="eb-zoom-scroll overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              {coreOverlay}
+            </div>
+          ) : (
+            coreOverlay
+          )}
           {diagramCaption ? (
             <p data-diagram-caption="" className="eb-muted-ink text-center text-pretty text-sm font-medium">
               {renderInlineEmphasis(diagramCaption)}

@@ -130,50 +130,66 @@ export function KgiuLabeledDiagram({
   caption,
   appearance,
   assetId,
+  zoomable,
   hotspots,
 }: LabeledDiagramCapabilityProps): ReactNode {
   const { coreKit, capabilities } = useKit()
   const isOverlay = appearance === 'overlay'
   const isNumbers = appearance === 'numbers'
+  const overlayNode = (
+    <capabilities.LabeledDiagramOverlay src={src} alt={alt} appearance={appearance} assetId={assetId} zoomable={zoomable}>
+      {src !== null
+        ? hotspots.map((spot, idx) => {
+            const pinText = spot.marker ?? String(idx + 1)
+            const pinAriaLabel = isNumbers ? stripInlineEmphasis(spot.label) : `${pinText}. ${stripInlineEmphasis(spot.label)}`
+            return (
+              <button
+                key={`pin-${spot.itemId}`}
+                type="button"
+                data-diagram-pin={spot.itemId}
+                aria-label={pinAriaLabel}
+                style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
+                onClick={spot.onSelect}
+                className={
+                  isOverlay
+                    ? 'eb-diagram-pin absolute z-10 inline-flex min-h-7 min-w-7 px-1.5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-xs font-extrabold shadow-sm transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:rounded-md sm:px-2'
+                    : 'eb-diagram-pin absolute z-10 inline-flex min-h-7 min-w-7 px-1 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-sm font-extrabold shadow-sm transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+                }
+              >
+                {isOverlay ? (
+                  <>
+                    <span className="sm:hidden">{pinText}</span>
+                    <span className="hidden whitespace-nowrap sm:inline">{renderInlineEmphasis(spot.label)}</span>
+                  </>
+                ) : (
+                  pinText
+                )}
+              </button>
+            )
+          })
+        : null}
+    </capabilities.LabeledDiagramOverlay>
+  )
   return (
-    <div data-appearance={appearance} className="flex flex-col gap-3">
+    <div data-appearance={appearance} data-zoomable={zoomable ? 'true' : undefined} className="flex flex-col gap-3">
       {caption && isOverlay ? (
         <p data-diagram-caption="top" className="eb-diagram-caption-top text-center text-pretty text-base font-bold">
           {renderInlineEmphasis(caption)}
         </p>
       ) : null}
-      <capabilities.LabeledDiagramOverlay src={src} alt={alt} appearance={appearance} assetId={assetId}>
-        {src !== null
-          ? hotspots.map((spot, idx) => {
-              const pinText = spot.marker ?? String(idx + 1)
-              const pinAriaLabel = isNumbers ? stripInlineEmphasis(spot.label) : `${pinText}. ${stripInlineEmphasis(spot.label)}`
-              return (
-                <button
-                  key={`pin-${spot.itemId}`}
-                  type="button"
-                  data-diagram-pin={spot.itemId}
-                  aria-label={pinAriaLabel}
-                  style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
-                  onClick={spot.onSelect}
-                  className={
-                    isOverlay
-                      ? 'eb-diagram-pin absolute z-10 inline-flex min-h-7 min-w-7 px-1.5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-xs font-extrabold shadow-sm transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:rounded-md sm:px-2'
-                      : 'eb-diagram-pin absolute z-10 inline-flex min-h-7 min-w-7 px-1 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-sm font-extrabold shadow-sm transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
-                  }
-                >
-                  {isOverlay ? (
-                    <>
-                      <span className="sm:hidden">{pinText}</span>
-                      <span className="hidden whitespace-nowrap sm:inline">{renderInlineEmphasis(spot.label)}</span>
-                    </>
-                  ) : (
-                    pinText
-                  )}
-                </button>
-              )
-            })
-          : null}
-      </capabilities.LabeledDiagramOverlay>
+      {zoomable ? (
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label={stripInlineEmphasis(alt)}
+          data-zoom-scroll="true"
+          className="eb-zoom-scroll overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          {overlayNode}
+        </div>
+      ) : (
+        overlayNode
+      )}
       {caption && !isOverlay ? (
         <p data-diagram-caption="" className="eb-muted-ink text-center text-pretty text-sm font-medium">
           {renderInlineEmphasis(caption)}

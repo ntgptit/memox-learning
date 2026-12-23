@@ -124,7 +124,8 @@
   --eb-table-head-bg: var(--kgiu-tbl-compare-head);
 }
 
-[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-table="compare-table"] thead tr:not(.sr-only) th {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-table="compare-table"] thead tr:not(.sr-only) th,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-table="compare-table"] .kgiu-compare-stack-head {
   background-color: var(--kgiu-tbl-compare-head);
   color: var(--kgiu-tbl-compare-ink);
 }

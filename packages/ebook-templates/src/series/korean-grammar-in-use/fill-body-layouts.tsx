@@ -54,6 +54,8 @@ function renderKgiuFillFrame(props: FillBodyRenderProps, inner: ReactNode, pictu
   return (
     <div
       data-fill-layout={props.layout}
+      data-fill-columns={props.columns}
+      data-prompt-placement={props.promptPlacement}
       data-fill-surface={props.surface}
       data-fill-appearance={props.appearance}
       data-media-size={props.mediaSize}
@@ -67,6 +69,24 @@ function renderKgiuFillFrame(props: FillBodyRenderProps, inner: ReactNode, pictu
       {inner}
     </div>
   )
+}
+
+function wrapInFillColumns(nodes: ReactNode, columns: 2 | 3 | undefined): ReactNode {
+  if (columns === 2) {
+    return (
+      <div data-fill-grid="columns-2" className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+        {nodes}
+      </div>
+    )
+  }
+  if (columns === 3) {
+    return (
+      <div data-fill-grid="columns-3" className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+        {nodes}
+      </div>
+    )
+  }
+  return nodes
 }
 
 function renderDefaultFillBody(props: FillBodyRenderProps, wrappedRows: ReactNode): ReactNode {
@@ -131,19 +151,14 @@ export const KGIU_FILL_BODY_LAYOUTS: Readonly<Record<KgiuFillBodyAppearance, Kgi
     ),
   'example-first': (props) => {
     const allIds = props.materials.map((entry) => entry.id)
-    if (props.hasGroups || allIds.length === 0) return renderDefaultFillBody(props, renderRowsWithMergedBogi(props))
+    if (props.hasGroups || allIds.length === 0) {
+      return renderDefaultFillBody(props, wrapInFillColumns(renderRowsWithMergedBogi(props), props.hasGroups ? undefined : props.columns))
+    }
     const { leadBogi, rest } = splitLeadingBogi(props.rowEntries)
     const leadNode =
       leadBogi.length >= 2 ? renderMergedBogiGroup(leadBogi) : leadBogi.map((entry) => entry.node)
     const restNodes = rest.map((entry) => entry.node)
-    const restBlock =
-      rest.length >= 2 ? (
-        <div data-fill-grid="columns-2" className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
-          {restNodes}
-        </div>
-      ) : (
-        restNodes
-      )
+    const restBlock = rest.length >= 2 ? wrapInFillColumns(restNodes, props.columns) : restNodes
     return renderKgiuFillFrame(
       props,
       <>
@@ -223,5 +238,16 @@ export function KgiuFillBody(props: FillBodyRenderProps): ReactNode {
   const layouts: Readonly<Record<string, KgiuFillBodyLayout>> = KGIU_FILL_BODY_LAYOUTS
   const specialized = props.appearance !== undefined ? layouts[props.appearance] : undefined
   if (specialized !== undefined) return specialized(props)
+  if (!props.hasGroups && props.columns !== undefined) {
+    const { leadBogi, rest } = splitLeadingBogi(props.rowEntries)
+    const leadNode = leadBogi.length >= 2 ? renderMergedBogiGroup(leadBogi) : leadBogi.map((entry) => entry.node)
+    return renderDefaultFillBody(
+      props,
+      <>
+        {leadNode}
+        {wrapInFillColumns(rest.map((entry) => entry.node), props.columns)}
+      </>,
+    )
+  }
   return renderDefaultFillBody(props, renderRowsWithMergedBogi(props))
 }

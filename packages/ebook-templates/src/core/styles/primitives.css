@@ -338,6 +338,25 @@
   color: var(--eb-ink) !important;
   box-shadow: inset 0 0 0 1px var(--eb-grade-correct-ink);
   font-weight: 700;
+  opacity: 1 !important;
+}
+
+[data-ebook-root] [data-choice-correct-revealed="true"],
+[data-ebook-root] [data-choice-correct-revealed="true"] button,
+[data-ebook-root] [data-choice-correct-selected="true"],
+[data-ebook-root] [data-choice-correct-selected="true"] button {
+  opacity: 1 !important;
+}
+
+@media (max-width: 639px) {
+  [data-ebook-root] [data-zoom-scroll="true"] > * {
+    min-width: 560px;
+  }
+
+  [data-ebook-root] [data-zoom-scroll="true"] img {
+    width: 100%;
+    max-width: none;
+  }
 }
 
 [data-ebook-root] .eb-blank-input[data-grade-status="correct"] {

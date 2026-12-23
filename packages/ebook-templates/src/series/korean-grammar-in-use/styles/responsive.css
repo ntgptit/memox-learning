@@ -1,6 +1,8 @@
 @media (min-width: 640px) {
   [data-ebook-root][data-book="korean-grammar-in-use/intermediate"] [data-frame-kind="compare"] [data-frame-column="2"],
-  [data-ebook-root][data-book="korean-grammar-in-use/advanced"] [data-frame-kind="compare"] [data-frame-column="2"] {
+  [data-ebook-root][data-book="korean-grammar-in-use/intermediate"] [data-frame-kind="compare"] [data-frame-column="3"],
+  [data-ebook-root][data-book="korean-grammar-in-use/advanced"] [data-frame-kind="compare"] [data-frame-column="2"],
+  [data-ebook-root][data-book="korean-grammar-in-use/advanced"] [data-frame-kind="compare"] [data-frame-column="3"] {
     border-top: 0;
     padding-top: 0;
     border-left: 1px dotted var(--kgiu-compare-edge);
@@ -15,8 +17,8 @@
     align-items: baseline;
   }
 
-  /* Beginner: short examples inline EN on desktop */
-  [data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-example="prose"] .eb-example-line {
+  /* Beginner: short examples inline EN on desktop (never overrides explicit translationPlacement="below") */
+  [data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-block-kind="example-box"]:not([data-translation-placement="below"]) [data-kgiu-example="prose"] .eb-example-line {
     flex-direction: row;
     flex-wrap: wrap;
     align-items: baseline;
@@ -24,7 +26,7 @@
   }
 
   /* C5: keep bulleted translation flush with Korean text when stacked on Beginner; inline short rows stay compact */
-  [data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-example="prose"] .eb-example-line:not([data-line-prefix="arrow"]):not([data-line-speaker="true"]) {
+  [data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-block-kind="example-box"]:not([data-translation-placement="below"]) [data-kgiu-example="prose"] .eb-example-line:not([data-line-prefix="arrow"]):not([data-line-speaker="true"]) {
     flex-direction: column;
   }
 
@@ -156,6 +158,34 @@
       linear-gradient(to right, color-mix(in srgb, var(--eb-ink) 24%, transparent), transparent),
       linear-gradient(to left, color-mix(in srgb, var(--eb-ink) 24%, transparent), transparent);
     background-size: 24px 100%, 24px 100%, 20px 100%, 20px 100%;
+  }
+
+  /* UO2-28 / US2-25: conjugation & irregular tables get column min-width + horizontal scroll below 640px; irregular col 1 ~6rem */
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="default"] table,
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="forms"] table,
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="voice"] table,
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="irregular-table"] table {
+    width: max-content;
+    min-width: 100%;
+  }
+
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="default"] th,
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="default"] td,
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="forms"] th,
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="forms"] td,
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="voice"] th,
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="voice"] td {
+    min-width: 5.5rem;
+  }
+
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="irregular-table"] th:first-child,
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="irregular-table"] td:first-child {
+    min-width: 6rem;
+  }
+
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="irregular-table"] th:not(:first-child),
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="irregular-table"] td:not(:first-child) {
+    min-width: 5rem;
   }
 
   /* D5: Preserve pattern/head/changed/row-header background on sticky col-0 cells on mobile */

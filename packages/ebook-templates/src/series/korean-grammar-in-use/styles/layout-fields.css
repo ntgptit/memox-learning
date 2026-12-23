@@ -1,9 +1,17 @@
 /* K42 (translationPlacement), K43 (widthPercent), and sentence cue-table (SC pp. 14-24) */
 
-/* K42: translationPlacement="below" forces vertical stacking even where a volume defaults to side-by-side */
-[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-translation-placement="below"] .eb-example-line {
+/* K42: translationPlacement="below" forces vertical stacking across ALL line types (including arrow/speaker) */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-translation-placement="below"] .eb-example-line,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind="example-box"][data-translation-placement="below"] [data-kgiu-example] .eb-example-line {
   display: flex;
   flex-direction: column;
+}
+
+/* K49: stacked 1-col base below 640px (must appear BEFORE @media (min-width: 640px) so 2/3-col wins on desktop) */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind="example-box"][data-columns] [data-example-cluster="true"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0.375rem;
 }
 
 @media (min-width: 640px) {
@@ -72,13 +80,7 @@
   }
 }
 
-/* K49: stacked 1-col below 640px; formula box inside note frame uses thin border and transparent background */
-[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind="example-box"][data-columns] [data-example-cluster="true"] {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  row-gap: 0.375rem;
-}
-
+/* K49: formula box inside note frame uses thin border and transparent background */
 [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-frame-kind="note"] [data-block-kind="example-box"][data-appearance="formula"] [data-kgiu-example="formula"] {
   background-color: transparent;
   border: 1px solid var(--kgiu-border-soft);

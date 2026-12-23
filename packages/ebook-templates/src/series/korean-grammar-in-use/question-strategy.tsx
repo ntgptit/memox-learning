@@ -186,19 +186,35 @@ export function createKgiuQuestionStrategy(options?: {
         cueChips !== undefined
 
       if (!hasStemHeader && displayNumber !== null) {
+        const hasBadge = gradeBadge !== undefined && gradeBadge !== null && gradeBadge !== false
         return (
           <KgiuChoiceGroupLabelContext.Provider value={stemLabelId}>
             <div data-item-label={sourceLabel} data-item-continued={continuedFrom} className="kgiu-choice-item flex flex-col gap-2">
-              <div className="flex items-start gap-2.5">
-                <span id={stemLabelId} className={hideVisualItemNum ? 'sr-only' : 'shrink-0 pt-2'}>{displayNumber}</span>
-                <div className="flex min-w-0 flex-1 flex-col gap-2">
-                  {translationSource}
-                  {hint}
-                  {materials}
-                  {children}
+              {hasBadge ? (
+                <div className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:gap-2.5">
+                  <div data-choice-num-row="" className="flex items-center justify-between gap-2 sm:contents">
+                    <span id={stemLabelId} className={hideVisualItemNum ? 'sr-only' : 'shrink-0 sm:pt-2'}>{displayNumber}</span>
+                    <span data-choice-mobile-badge="" className="shrink-0 sm:hidden">{gradeBadge}</span>
+                  </div>
+                  <div className="flex min-w-0 flex-1 flex-col gap-2">
+                    {translationSource}
+                    {hint}
+                    {materials}
+                    {children}
+                  </div>
+                  <span data-choice-desktop-badge="" className="hidden shrink-0 sm:inline-flex">{gradeBadge}</span>
                 </div>
-                {gradeBadge}
-              </div>
+              ) : (
+                <div className="flex items-start gap-2.5">
+                  <span id={stemLabelId} className={hideVisualItemNum ? 'sr-only' : 'shrink-0 pt-2'}>{displayNumber}</span>
+                  <div className="flex min-w-0 flex-1 flex-col gap-2">
+                    {translationSource}
+                    {hint}
+                    {materials}
+                    {children}
+                  </div>
+                </div>
+              )}
               {sourceCitation ? (
                 <p data-source-citation="" className="eb-muted-ink mt-1 text-right text-xs">
                   {renderInlineEmphasis(sourceCitation)}

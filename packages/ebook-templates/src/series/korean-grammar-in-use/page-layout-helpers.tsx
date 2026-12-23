@@ -112,6 +112,7 @@ export function renderAlignedCompareBlocks(
   blocks: readonly EbookBlock[],
   renderBlock: (blk: EbookBlock) => ReactNode,
 ): ReactNode | null {
+  if (blocks.some((blk) => blk.frame?.column === 3)) return null
   const fullBefore: EbookBlock[] = []
   const col1: EbookBlock[] = []
   const col2: EbookBlock[] = []

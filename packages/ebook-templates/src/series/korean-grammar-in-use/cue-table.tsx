@@ -110,6 +110,55 @@ export function KgiuCueTable(props: CueTableProps): ReactNode {
     )
   }
 
+  if (props.appearance === 'compare-table' && props.headers.length >= 3) {
+    const colCount = props.headers.length
+    const stackedCards = (
+      <div data-kgiu-compare-stacked="true" className="flex flex-col gap-3 sm:hidden">
+        {Array.from({ length: colCount }, (_, colIdx) => {
+          const headNode =
+            props.headerCells?.[colIdx]?.content ?? renderInlineEmphasis(joinLeadingDash(props.headers[colIdx] ?? ''))
+          return (
+            <div
+              key={`cmp-col-${String(colIdx)}`}
+              data-kgiu-compare-stack-col={String(colIdx + 1)}
+              className="kgiu-compare-stack-card overflow-hidden border border-[var(--kgiu-table-edge)] bg-[var(--eb-paper)]"
+            >
+              <div className="kgiu-compare-stack-head border-b border-[var(--kgiu-table-edge)] px-3 py-2 text-center font-semibold">
+                {headNode}
+              </div>
+              <div className="kgiu-compare-stack-body flex flex-col divide-y divide-dotted divide-[var(--kgiu-table-edge)]">
+                {rows.map((row, rowIdx) => (
+                  <div key={`cmp-r-${String(rowIdx)}`} className="px-3 py-2.5 text-left">
+                    {row[colIdx]}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    )
+    return (
+      <div
+        data-kgiu-table="compare-table"
+        data-kgiu-compare-cols={String(colCount)}
+        className="kgiu-table-shell min-w-0 flex-1"
+      >
+        {stackedCards}
+        <div className="hidden sm:block">
+          <DefaultCueTable
+            {...props}
+            headers={props.headers.map(joinLeadingDash)}
+            caption={captionSide ? undefined : props.caption}
+            badge={badgeSide ? undefined : props.badge}
+            rows={rows}
+            fallbackLabel={fallbackLabel}
+          />
+        </div>
+      </div>
+    )
+  }
+
   const tableEl = (
     <div
       data-kgiu-table={props.appearance ?? 'default'}
