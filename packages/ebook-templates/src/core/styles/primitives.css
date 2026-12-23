@@ -165,6 +165,14 @@
   margin-bottom: 0;
 }
 
+/* Books whose exercise pictures hold what the learner reads (strategies.itemPictures), in every mode */
+[data-ebook-root] .eb-item-picture {
+  width: clamp(5.25rem, 30%, 8rem);
+  min-width: 5.25rem;
+  height: auto;
+  max-height: 8rem;
+}
+
 /* Books whose kit holds the first column of a wide table (strategies.wideTables), in every mode */
 [data-ebook-root]:where([data-wide-tables="hold-first-column"]) .eb-cue-table-scroll {
   background-image:

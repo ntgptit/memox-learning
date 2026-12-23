@@ -24,7 +24,7 @@ import { ChartBlockView } from './chart-block.tsx'
 import { renderCueTableCell } from './cue-table-cell.tsx'
 import { EbookFlagSvg } from './flags.tsx'
 import { SpeakingDrillView } from './speaking-drill-view.tsx'
-import { bilingualText, resolveTranslation } from './translation-text.ts'
+import { bilingualText, resolveTranslation, titleTranslation } from './translation-text.ts'
 
 export { bilingualText, resolveTranslation }
 
@@ -210,6 +210,8 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
         <coreKit.NoteCallout
           tone={block.payload.tone}
           title={noteTitle}
+          titleTranslation={block.payload.tone === 'tip' ? undefined : titleTranslation(host, translationKey.block(block.blockId), block.payload.title)}
+          translationLang={host.translationLang}
           body={block.payload.body}
           translation={translated}
           continuation={block.payload.continuation}
@@ -414,12 +416,14 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
 
     case 'reading-passage': {
       const hasAnySpeaker = block.payload.paragraphs.some((para) => Boolean(para.speaker))
+      const titleTr = titleTranslation(host, translationKey.block(block.blockId), block.payload.title)
       return (
         <article className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             {block.payload.title ? <h3 data-free-name="" className="text-balance text-base font-semibold text-foreground">{renderInlineEmphasis(block.payload.title)}</h3> : null}
             {block.payload.audioCue ? <AudioTrigger cue={block.payload.audioCue} /> : null}
           </div>
+          {titleTr ? <p lang={host.translationLang} data-title-translation="" className="-mt-3 text-pretty text-sm text-muted-foreground">{renderInlineEmphasis(titleTr)}</p> : null}
           <div data-has-speakers={hasAnySpeaker ? 'true' : undefined} data-paragraph-columns={block.payload.columns} className="eb-reading-paragraphs flex flex-col gap-3">
             {block.payload.paragraphs.map((para) => {
               const translated = tr(translationKey.line(para.lineId), para.text)

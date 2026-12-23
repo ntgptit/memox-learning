@@ -11,6 +11,8 @@ import {
   splitSegmentsByNewline,
 } from './exercise-fill-segments.tsx'
 import type { ExerciseSession } from './exercise-session.tsx'
+import { fillSentenceTranslation } from './exercise-translations.ts'
+import { FillSentenceTranslation, withSentenceTranslation } from './fill-sentence.tsx'
 
 type FillBlock = Extract<EbookExerciseBlock, { kind: 'exercise-fill' }>
 type FillItem = NonNullable<FillBlock['payload']['items']>[number]
@@ -43,7 +45,9 @@ export function createFillBodyBuilders(ctx: FillBodyBuildersContext): {
     referenceAnswerOf,
     spacingNoteOf,
     refOf,
+    host,
   } = session
+  const sentenceTr = fillSentenceTranslation(host, item)
 
   const renderFlowLines = (lines: readonly ExerciseFillLine[], opts?: FillInlineFlowOptions): ReactNode =>
     renderFillLines({
@@ -90,6 +94,7 @@ export function createFillBodyBuilders(ctx: FillBodyBuildersContext): {
             {audioCueNode}
             {renderContextSegments(item.segments ?? [])}
           </p>
+          <FillSentenceTranslation text={sentenceTr} host={host} />
         </div>
       )
     }
@@ -131,6 +136,7 @@ export function createFillBodyBuilders(ctx: FillBodyBuildersContext): {
           </div>
         ))}
         {allStatusNodes.length > 0 ? <div className="eb-f-status">{allStatusNodes}</div> : null}
+        <FillSentenceTranslation text={sentenceTr} host={host} />
       </div>
     )
   }
@@ -158,7 +164,7 @@ export function createFillBodyBuilders(ctx: FillBodyBuildersContext): {
       )
     }
     if (isContext) {
-      return (
+      return withSentenceTranslation(
         <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1.5">
           {media}
           {item.speaker ? (
@@ -169,10 +175,12 @@ export function createFillBodyBuilders(ctx: FillBodyBuildersContext): {
           ) : null}
           {audioCueNode}
           {renderContextSegments(item.segments ?? [])}
-        </div>
+        </div>,
+        sentenceTr,
+        host,
       )
     }
-    return (
+    return withSentenceTranslation(
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-2">
         {media}
         {item.speaker ? (
@@ -194,7 +202,9 @@ export function createFillBodyBuilders(ctx: FillBodyBuildersContext): {
           lockedOf,
           describedBy,
         })}
-      </div>
+      </div>,
+      sentenceTr,
+      host,
     )
   }
 

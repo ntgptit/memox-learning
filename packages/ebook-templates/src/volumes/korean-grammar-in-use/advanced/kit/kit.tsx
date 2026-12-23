@@ -19,7 +19,7 @@ import {
 import { createKgiuExerciseMatch } from '../../../../series/korean-grammar-in-use/match-exercise.tsx'
 import { KGIU_JAMO_MATCH_BADGES } from '../../../../series/korean-grammar-in-use/match-helpers.tsx'
 import { createKgiuQuestionStrategy } from '../../../../series/korean-grammar-in-use/question-strategy.tsx'
-import { kgiuItemPictures, kgiuTextPresentation, kgiuWideTables } from '../../../../series/korean-grammar-in-use/text-presentation.tsx'
+import { kgiuItemPictures, kgiuTextPresentation, kgiuTranslations, kgiuWideTables } from '../../../../series/korean-grammar-in-use/text-presentation.tsx'
 
 function OpenerBrushRing({ badge }: { badge: string }): ReactNode {
   const numMatch = /^(\d+)(.*)$/.exec(badge.trim())
@@ -292,6 +292,7 @@ export const kgiuAdvancedKit: EbookTemplateKit = defineEbookKit({
     exerciseBehavior: retryThenRevealBehavior,
     audioTrigger: kgiuDiscAudioStrategy,
     text: kgiuTextPresentation,
+    translations: kgiuTranslations,
     wideTables: kgiuWideTables,
     itemPictures: kgiuItemPictures,
   },

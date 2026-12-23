@@ -2,9 +2,9 @@ import type { ReactNode, RefObject } from 'react'
 
 import type { EbookAudioCue, EbookBlock, EbookItemGradeStatus, EbookPageModel, ExerciseItemGroup, ExercisePromptPlacement } from '../schema/index.ts'
 import type { ExerciseBehaviorStrategy, ExerciseQuestionGroupRef } from './behavior-contracts.ts'
-import type { InlineChoiceMarkProps, TextPresentationStrategy } from './text-contracts.ts'
+import type { InlineChoiceMarkProps, TextPresentationStrategy, TranslationStrategy } from './text-contracts.ts'
 
-export type { ExerciseBehaviorStrategy, ExerciseQuestionGroupRef, InlineChoiceMarkProps, TextPresentationStrategy }
+export type { ExerciseBehaviorStrategy, ExerciseQuestionGroupRef, InlineChoiceMarkProps, TextPresentationStrategy, TranslationStrategy }
 
 export type ChartPayload = Extract<EbookBlock, { kind: 'chart' }>['payload']
 
@@ -176,7 +176,7 @@ export interface FillItemRenderProps {
   readonly media: ReactNode
   readonly audioCue: ReactNode
   readonly openSamples: ReactNode
-  readonly renderContextLines: () => ReadonlyArray<{ readonly lineId: string; readonly content: ReactNode }>
+  readonly renderContextLines: () => ReadonlyArray<{ readonly lineId: string; readonly content: ReactNode; readonly translated?: string }>
   readonly renderInlineFlowBody: (opts?: FillInlineFlowOptions) => ReactNode
   readonly renderInlineFlowLineRange: (start: number, end?: number, opts?: FillInlineFlowOptions) => ReactNode
   readonly renderStandardBody: () => ReactNode
@@ -200,7 +200,8 @@ export interface QuestionItemGroupsProps {
 
 export interface QuestionPresentationStrategy {
   readonly id: string
-  readonly ExerciseScope?: (props: { blockId: string; blockKind: string; hasTranslations?: boolean; children: ReactNode }) => ReactNode
+  /** `header: 'none'`: the exercise prints no prompt, so no BlockPrompt is drawn and the scope places its own controls. */
+  readonly ExerciseScope?: (props: { blockId: string; blockKind: string; hasTranslations?: boolean; header: 'prompt' | 'none'; children: ReactNode }) => ReactNode
   readonly BlockPrompt: (props: QuestionBlockPromptProps) => ReactNode
   readonly ItemFrame: (props: QuestionItemFrameProps) => ReactNode
   readonly ItemGroups?: (props: QuestionItemGroupsProps) => ReactNode
@@ -286,6 +287,7 @@ export interface EbookStrategies {
   readonly writeSurface: WriteSurfaceStrategy
   readonly audioTrigger: AudioTriggerStrategy
   readonly text?: TextPresentationStrategy
+  readonly translations?: TranslationStrategy
   readonly wideTables?: WideTableStrategy
   readonly itemPictures?: ItemPictureStrategy
 }

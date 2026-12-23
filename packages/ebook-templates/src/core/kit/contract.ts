@@ -58,6 +58,9 @@ export interface EbookCoreKit {
   NoteCallout: (props: {
     tone: 'info' | 'tip' | 'culture' | 'pronunciation' | 'warning'
     title?: string
+    /** Given only when the kit draws translations of titles (strategies.translations). */
+    titleTranslation?: string
+    translationLang?: string
     body?: string
     translation?: string
     continuation?: boolean

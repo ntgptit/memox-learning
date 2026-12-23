@@ -7,6 +7,7 @@ import {
   KgiuItemHeadline,
   KgiuItemSourceBox,
   KgiuPageKindContext,
+  KgiuPromptTranslation,
   renderKgiuChapterTestStemItem,
   renderKgiuContextItem,
   renderKgiuItemBox,
@@ -156,6 +157,15 @@ function renderDefaultInlineFlowItem(
   })
 }
 
+function ColumnHead({ line }: { line: ReturnType<FillItemRenderProps['renderContextLines']>[number] }): ReactNode {
+  return (
+    <div>
+      {line.content}
+      <KgiuPromptTranslation translated={line.translated} />
+    </div>
+  )
+}
+
 function renderSpeechBubbleItem(props: FillItemRenderProps, withArrow: boolean): ReactNode {
   if (props.isContext && props.index === 0 && props.hasLines && props.lineCount >= 2) {
     const headerLines = props.renderContextLines()
@@ -165,9 +175,9 @@ function renderSpeechBubbleItem(props: FillItemRenderProps, withArrow: boolean):
         data-speech-bubble-header="true"
         className="kgiu-speech-col-header grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 rounded-lg px-3 py-2 text-center text-sm font-semibold sm:grid-cols-2 sm:px-4"
       >
-        <div key={headerLines[0]!.lineId}>{headerLines[0]!.content}</div>
+        <ColumnHead line={headerLines[0]!} />
         <span aria-hidden="true" className="text-xs opacity-75 sm:hidden">→</span>
-        <div key={headerLines[1]!.lineId}>{headerLines[1]!.content}</div>
+        <ColumnHead line={headerLines[1]!} />
       </div>
     )
   }
@@ -246,9 +256,9 @@ function renderColumnHeaderItem(props: FillItemRenderProps): ReactNode {
         data-column-header-bar="true"
         className="kgiu-col-header-bar grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 rounded-xs px-3 py-2 text-center text-sm font-bold sm:grid-cols-[minmax(9rem,32%)_minmax(0,1fr)] sm:px-4"
       >
-        <div key={headerLines[0]!.lineId}>{headerLines[0]!.content}</div>
+        <ColumnHead line={headerLines[0]!} />
         <span aria-hidden="true" className="text-xs opacity-80 sm:hidden">→</span>
-        <div key={headerLines[1]!.lineId}>{headerLines[1]!.content}</div>
+        <ColumnHead line={headerLines[1]!} />
       </div>
     )
   }

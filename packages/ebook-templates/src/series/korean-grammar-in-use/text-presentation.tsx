@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import type { ItemPictureStrategy, TextPresentationStrategy, WideTableStrategy } from '../../core/strategies/contracts.ts'
+import type { ItemPictureStrategy, TextPresentationStrategy, TranslationStrategy, WideTableStrategy } from '../../core/strategies/contracts.ts'
 
 const GRAMMAR_FORM_RE = /((?:★)?[–~](?:\([^)\s]{1,5}\))?[가-힣ㄱ-ㅎㅏ-ㅣ/]{1,10}(?:\([^)\s]{1,4}\))?)/g
 
@@ -41,7 +41,6 @@ function KgiuTextRun({ text }: { text: string }): ReactNode {
 export const kgiuTextPresentation: TextPresentationStrategy = {
   id: 'kgiu-text',
   rootLang: (sourceLang) => sourceLang ?? 'ko',
-  repeatedTranslation: 'hide',
   blankPunctuation: 'bound',
   TextRun: KgiuTextRun,
   splitFillText: (text) => text.split('\n'),
@@ -50,6 +49,8 @@ export const kgiuTextPresentation: TextPresentationStrategy = {
     return longest > 0 ? Math.max(7, Math.min(34, Math.round(longest * 1.45) + 3)) : undefined
   },
 }
+
+export const kgiuTranslations: TranslationStrategy = { id: 'kgiu-translations', repeated: 'hide', fillSentences: 'below', titles: 'below' }
 
 export const kgiuItemPictures: ItemPictureStrategy = { id: 'kgiu-item-pictures', size: 'readable' }
 

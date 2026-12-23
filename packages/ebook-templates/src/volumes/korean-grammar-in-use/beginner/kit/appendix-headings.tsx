@@ -40,12 +40,15 @@ function TopicHeading({ title, translation, badge, level, appearance, audioCue }
   )
 }
 
-/** The words a section compares, with their meanings on the same line; the book prints no separate meaning line. */
-function WordBoxHeading({ title, badge, level, audioCue }: SectionHeadingProps): ReactNode {
+/** The words a section compares, with their meanings on the same line; the translation of that line goes under it. */
+function WordBoxHeading({ title, translation, badge, level, appearance, audioCue }: SectionHeadingProps): ReactNode {
   return (
     <div data-kgiu-heading="word-box" className="kgiu-beg-word-row">
       {badge ? <span className="kgiu-beg-word-badge font-sans font-bold tabular-nums">{renderInlineEmphasis(badge)}</span> : null}
-      <HeadingTag level={level} className="kgiu-beg-word-box min-w-0 whitespace-pre-line text-pretty font-normal">{renderInlineEmphasis(title)}</HeadingTag>
+      <div className="kgiu-beg-word-box min-w-0">
+        <HeadingTag level={level} className="whitespace-pre-line text-pretty font-normal">{renderInlineEmphasis(title)}</HeadingTag>
+        <KgiuHeadingTranslation translation={translation} level={level} appearance={appearance} className="kgiu-beg-word-meaning whitespace-pre-line text-pretty" />
+      </div>
       {audioCue}
     </div>
   )

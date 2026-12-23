@@ -163,12 +163,12 @@ describe('drawing of published books', () => {
     expect(root.querySelector('.eb-fill-choice-opt')).toBeNull()
   })
 
-  it.each(defaultDrawings)('%s, %s: no paper around a fill exercise, an empty box for a lost picture, every translation shown', async (key, drawing) => {
+  it.each(defaultDrawings)('%s, %s: no paper around a fill exercise, an empty box for a lost picture, a repeated translation only where the book does not hide it', async (key, drawing) => {
     const root = await draw(key, drawing)
     expect(root.querySelector('[data-block="paper"] [data-fill-surface]')!.className).toBe('flex flex-col gap-3')
     const lost = root.querySelector('[data-group-stimulus] .eb-image-placeholder')!
     expect([lost.textContent, lost.className]).toEqual(['', 'eb-image-placeholder h-24 w-full rounded-lg'])
-    expect([...root.querySelectorAll('[data-paragraph="same"] p')].map((p) => p.textContent)).toEqual(['KTX', 'KTX'])
+    expect([...root.querySelectorAll('[data-paragraph="same"] p')].map((p) => p.textContent)).toEqual(isKgiu(key) ? ['KTX'] : ['KTX', 'KTX'])
   })
 
   it.each(keys)('%s, reading: a table title without a badge has nothing beside it', async (key) => {

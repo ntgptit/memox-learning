@@ -8,6 +8,7 @@ import {
   frameAccessibleLabel,
   KgiuFrameGroup,
   KgiuSharedExerciseLeadWrapper,
+  leadBlockHasTranslation,
   renderAlignedCompareBlocks,
 } from './page-layout-helpers.tsx'
 import { groupPageBlocks, renderGroupedBlock } from './page-pairs.tsx'
@@ -220,7 +221,7 @@ export function createKgiuPageLayout(options?: {
             value={{
               revealedByExerciseId,
               toggleExercise,
-              hasLeadBlock: (exerciseId) => (leadBlocksByExerciseId.get(exerciseId)?.length ?? 0) > 0,
+              hasLeadTranslation: (exerciseId, host) => leadBlocksByExerciseId.get(exerciseId)?.some((lead) => leadBlockHasTranslation(lead, host)) === true,
             }}
           >
             <KgiuDrillTipContext.Provider value={tipMap}>

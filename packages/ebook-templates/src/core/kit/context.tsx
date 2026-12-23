@@ -183,7 +183,7 @@ export function EbookRenderProvider({
   children: ReactNode
 }) {
   const effectiveKit = kit ?? fallbackReadingKit
-  const repeatedTranslation = effectiveKit.strategies.text?.repeatedTranslation
+  const translationPolicy = effectiveKit.strategies.translations
   const value = useMemo<EbookRenderContextValue>(() => {
     const capabilities: ResolvedOptionalCapabilities = {
       ...defaultOptionalCapabilities,
@@ -193,7 +193,7 @@ export function EbookRenderProvider({
       kit: effectiveKit,
       capabilities,
       strategies: effectiveKit.strategies,
-      host: repeatedTranslation === undefined ? host : { ...host, repeatedTranslation },
+      host: translationPolicy === undefined ? host : { ...host, translationPolicy },
       mode,
       templateKey,
       chapterMeta,
@@ -210,9 +210,9 @@ export function EbookRenderProvider({
     effectiveKit,
     host,
     mode,
-    repeatedTranslation,
     replayCues,
     templateKey,
+    translationPolicy,
   ])
   return (
     <EbookRenderContext.Provider value={value}>

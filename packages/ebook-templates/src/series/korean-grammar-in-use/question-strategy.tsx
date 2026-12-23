@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
 
+import type { EbookRuntimeHost } from '../../core/host/runtime-host.ts'
 import { EbookHostOverrideProvider, useHost } from '../../core/kit/context.tsx'
 import { renderInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
 import type { QuestionPresentationStrategy } from '../../core/strategies/contracts.ts'
@@ -14,16 +15,18 @@ const KgiuExerciseToggleContext = createContext<{ blockId: string; toggleControl
 export const KgiuSharedExerciseTranslationContext = createContext<{
   revealedByExerciseId: Readonly<Record<string, boolean>>
   toggleExercise: (exerciseId: string) => void
-  hasLeadBlock: (exerciseId: string) => boolean
+  hasLeadTranslation: (exerciseId: string, host: EbookRuntimeHost) => boolean
 } | null>(null)
 
 function KgiuExerciseTranslationScope({
   blockId,
   hasTranslations = true,
+  header,
   children,
 }: {
   blockId: string
   hasTranslations?: boolean
+  header: 'prompt' | 'none'
   children: ReactNode
 }): ReactNode {
   const host = useHost()
@@ -34,7 +37,7 @@ function KgiuExerciseTranslationScope({
     if (shared) shared.toggleExercise(blockId)
     else setLocalRevealed((prev) => !prev)
   }
-  const hasAny = hasTranslations || (shared?.hasLeadBlock(blockId) === true)
+  const hasAny = hasTranslations || shared?.hasLeadTranslation(blockId, host) === true
   const effectiveShow = host.showTranslation && revealed
   const showToggle = host.showTranslation && hasAny
   const toggleControl = showToggle ? (
@@ -54,7 +57,8 @@ function KgiuExerciseTranslationScope({
   const scopedHost = { ...host, showTranslation: effectiveShow }
   return (
     <div data-kgiu-exercise-scope={blockId} className="flex flex-col gap-3">
-      <KgiuExerciseToggleContext.Provider value={{ blockId, toggleControl }}>
+      <KgiuExerciseToggleContext.Provider value={{ blockId, toggleControl: header === 'prompt' ? toggleControl : null }}>
+          {header === 'none' && toggleControl ? <div className="flex justify-end">{toggleControl}</div> : null}
         <EbookHostOverrideProvider host={scopedHost}>
           {children}
         </EbookHostOverrideProvider>
@@ -75,8 +79,8 @@ export function createKgiuQuestionStrategy(options?: {
     FillItem: KgiuFillItem,
     ItemGroups: KgiuItemGroups,
     ExerciseScope: hideByDefault
-      ? ({ blockId, hasTranslations, children }) => (
-          <KgiuExerciseTranslationScope blockId={blockId} hasTranslations={hasTranslations}>
+      ? ({ blockId, hasTranslations, header, children }) => (
+          <KgiuExerciseTranslationScope blockId={blockId} hasTranslations={hasTranslations} header={header}>
             {children}
           </KgiuExerciseTranslationScope>
         )

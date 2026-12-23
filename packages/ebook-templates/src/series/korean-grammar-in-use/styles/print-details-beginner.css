@@ -137,6 +137,13 @@
   font-weight: 500;
 }
 
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-beg-word-meaning,
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-beg-word-meaning :is(strong, b) {
+  font-family: var(--kgiu-sans);
+  font-size: calc(0.875rem * var(--eb-font-scale, 1));
+  line-height: 1.6;
+}
+
 [data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-beg-word-box:first-child {
   grid-column: 1 / -1;
 }
@@ -244,13 +251,6 @@
     margin-right: 2.5rem;
   }
 
-  [data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-example="warmup"] .eb-line-scene ~ .eb-line-scene[data-line-scene][data-group-start]::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: var(--kgiu-warmup-text);
-    right: calc(-1 * var(--kgiu-disc-gap, 0rem));
-    border-top: 1px dotted var(--eb-ink-muted);
   /* A standing figure is as tall as the printed one, not squeezed into the square */
   [data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-example="warmup"] .eb-line-scene > [data-media-shape="tall"] {
     max-height: 13.125rem;
@@ -265,6 +265,13 @@
     font-size: calc(1.125rem * var(--eb-font-scale, 1));
   }
 
+  [data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-example="warmup"] .eb-line-scene ~ .eb-line-scene[data-line-scene][data-group-start]::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: var(--kgiu-warmup-text);
+    right: calc(-1 * var(--kgiu-disc-gap, 0rem));
+    border-top: 1px dotted var(--eb-ink-muted);
   }
 
   /* Examples after an unnumbered paragraph are indented under it */

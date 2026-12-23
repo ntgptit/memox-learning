@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { useHost, useKit } from '../kit/context.tsx'
-import { exerciseBlockItems, translationKey, type EbookExerciseBlock } from '../schema/index.ts'
+import type { EbookExerciseBlock } from '../schema/index.ts'
 import { AudioTrigger } from './audio-trigger.tsx'
 import { ExerciseChoiceView } from './exercise-choice.tsx'
 import { ExerciseFillView } from './exercise-fill.tsx'
@@ -10,54 +10,12 @@ import { ExerciseMatchView } from './exercise-match.tsx'
 import { ExerciseOrderView } from './exercise-order.tsx'
 import { useExerciseSession, type ExerciseEmbed } from './exercise-session.tsx'
 import { ExerciseTableView } from './exercise-table.tsx'
+import { hasShownTranslation } from './exercise-translations.ts'
 import { ExerciseWriteView } from './exercise-write.tsx'
 import { ItemMaterials } from './page-materials.tsx'
-import { resolveTranslation } from './translation-text.ts'
 import { WriteReplayButton } from './write-cues.tsx'
 
 export type { ExerciseEmbed }
-
-function blockHasToggleableTranslations(
-  block: Exclude<EbookExerciseBlock, { kind: 'exercise-set' }>,
-  host: ReturnType<typeof useHost>,
-): boolean {
-  const probeHost = { ...host, showTranslation: true }
-  if (block.payload.prompt && resolveTranslation(probeHost, translationKey.prompt(block.blockId), block.payload.prompt)) {
-    return true
-  }
-  if (block.kind === 'exercise-fill') {
-    for (const item of exerciseBlockItems(block.payload)) {
-      if (item.prompt && resolveTranslation(probeHost, translationKey.itemPrompt(block.blockId, item.itemId), item.prompt)) return true
-      if (item.segments && resolveTranslation(probeHost, translationKey.item(item.itemId))) return true
-      for (const line of item.lines ?? []) {
-        const txt = line.segments.map((s) => (s.kind === 'text' ? s.text : '')).join('')
-        if (resolveTranslation(probeHost, translationKey.line(line.lineId), txt || undefined)) return true
-      }
-    }
-    for (const group of block.payload.groups ?? []) {
-      if (group.prompt && resolveTranslation(probeHost, translationKey.groupPrompt(block.blockId, group.groupId), group.prompt)) return true
-    }
-  } else if (block.kind === 'exercise-choice') {
-    for (const item of exerciseBlockItems(block.payload)) {
-      if (item.prompt && resolveTranslation(probeHost, translationKey.itemPrompt(block.blockId, item.itemId), item.prompt)) return true
-      for (const line of item.lines ?? []) {
-        if (resolveTranslation(probeHost, translationKey.line(line.lineId), line.text)) return true
-      }
-      for (const opt of item.options) {
-        if (resolveTranslation(probeHost, translationKey.item(opt.optionId), opt.label)) return true
-      }
-    }
-  } else if (block.kind === 'exercise-write' || block.kind === 'exercise-order') {
-    for (const item of exerciseBlockItems(block.payload)) {
-      if (item.prompt && resolveTranslation(probeHost, translationKey.itemPrompt(block.blockId, item.itemId), item.prompt)) return true
-    }
-  } else if (block.kind === 'exercise-match') {
-    for (const item of block.payload.leftItems) {
-      if (resolveTranslation(probeHost, translationKey.item(item.itemId), item.label)) return true
-    }
-  }
-  return false
-}
 
 function ExerciseBlockBody({
   block,
@@ -148,6 +106,10 @@ function ExerciseBlockBody({
   )
 }
 
+function printsHeader(block: Exclude<EbookExerciseBlock, { kind: 'exercise-set' }>): boolean {
+  return Boolean(block.payload.prompt) || block.payload.audioCue !== undefined || (block.kind === 'exercise-write' && block.payload.replayOf !== undefined)
+}
+
 export function ExerciseBlockView({
   block,
   embed,
@@ -163,7 +125,8 @@ export function ExerciseBlockView({
       <Scope
         blockId={block.blockId}
         blockKind={block.kind}
-        hasTranslations={blockHasToggleableTranslations(block, host)}
+        hasTranslations={hasShownTranslation(block, host)}
+        header={printsHeader(block) ? 'prompt' : 'none'}
       >
         <ExerciseBlockBody block={block} embed={embed} />
       </Scope>

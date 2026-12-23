@@ -6,14 +6,12 @@ export interface InlineChoiceMarkProps {
 
 /**
  * How running text is set. A kit without it keeps plain text: no language tag on the book root,
- * no signs set apart, one run per fill segment, every translation shown, and blanks that do not hint at the length of the answer.
+ * no signs set apart, one run per fill segment, and blanks that do not hint at the length of the answer.
  */
 export interface TextPresentationStrategy {
   readonly id: string
   /** Language tag of the book root; fonts pick glyph widths by it. */
   readonly rootLang: (sourceLang: string | undefined) => string
-  /** Hides a translation that only repeats the source, such as a name. */
-  readonly repeatedTranslation?: 'hide'
   /** Wraps a blank inside a text together with the signs that touch it, so CSS can keep them on one line. */
   readonly blankPunctuation?: 'bound'
   readonly TextRun: (props: { text: string }) => ReactNode
@@ -21,4 +19,15 @@ export interface TextPresentationStrategy {
   readonly splitFillText: (text: string) => readonly string[]
   /** Width of a blank in characters, from the answers the book prints. */
   readonly blankMinChars: (acceptedAnswers: readonly string[] | undefined) => number | undefined
+}
+
+/** Which translations are drawn. It belongs to the book, so it also applies in reading mode. A kit without it draws every one, and none for the sentences of a fill exercise or for titles. */
+export interface TranslationStrategy {
+  readonly id: string
+  /** Hides a translation that adds nothing: it repeats the source, such as a name, or holds only blanks and signs. */
+  readonly repeated?: 'hide'
+  /** Draws the translation of a fill sentence under it. */
+  readonly fillSentences?: 'below'
+  /** Draws the translation of the title of a note or a passage under it; the title of a tip is its label and keeps none. */
+  readonly titles?: 'below'
 }

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
 import type { EbookAnswerValue, EbookAudioCue } from '../schema/index.ts'
+import type { TranslationStrategy } from '../strategies/text-contracts.ts'
 
 export interface EbookSessionContext {
   ebookId: string
@@ -220,8 +221,8 @@ export interface EbookMediaMeta {
 }
 
 export interface EbookRuntimeHost {
-  /** Set by the renderer from the kit; an application leaves it out. 'hide' drops every translation that only repeats its source; prompts and captions always do. */
-  repeatedTranslation?: 'hide'
+  /** Set by the renderer from the kit; an application leaves it out. */
+  translationPolicy?: TranslationStrategy
   sessionContext: EbookSessionContext
   t: (key: string, values?: Record<string, string | number>) => string
   controls: EbookUiControls

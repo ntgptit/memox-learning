@@ -173,9 +173,10 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
     const display = sourceLabel !== undefined ? sourceLabel : typeof value === 'number' ? `(${String(value)})` : String(value)
     return <span className="kgiu-item-num inline-flex shrink-0 items-baseline tabular-nums">{renderInlineEmphasis(display)}</span>
   },
-  NoteCallout: ({ tone, title, body, appearance, marker, level, children }) => {
+  NoteCallout: ({ tone, title, titleTranslation, translationLang, body, appearance, marker, level, children }) => {
     const indent = level === 2 ? 'pl-4' : level === 3 ? 'pl-8' : ''
     const sourceEmpty = !body ? 'true' : undefined
+    const titleTr = titleTranslation ? <p lang={translationLang} className="kgiu-translation-line text-pretty">{renderInlineEmphasis(titleTranslation)}</p> : null
     if (appearance === 'prose') {
       return (
         <div
@@ -188,6 +189,7 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
           {marker ? <KgiuNoteMarker marker={marker} /> : null}
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             {title ? <p data-note-title="" className="font-bold text-[var(--eb-ink)]">{renderInlineEmphasis(title)}</p> : null}
+            {titleTr}
             <div data-note-body-stack="" className="min-w-0">{children}</div>
           </div>
         </div>
@@ -199,6 +201,7 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
           <span data-kgiu-ref-icon="" aria-hidden="true" className="shrink-0">☞</span>
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             {title ? <p data-note-title="" className="font-bold">{renderInlineEmphasis(title)}</p> : null}
+            {titleTr}
             <div data-note-body-stack="" className="min-w-0">{children}</div>
           </div>
         </div>
@@ -208,6 +211,7 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
       return (
         <div data-kgiu-note="erratum" data-note-source-empty={sourceEmpty} className="kgiu-note-erratum flex flex-col gap-1 rounded-lg border px-4 py-2 text-xs leading-relaxed">
           {title ? <p data-note-title="" className="font-bold text-[var(--eb-ink)]">{renderInlineEmphasis(title)}</p> : null}
+          {titleTr}
           <div data-note-body-stack="" className="min-w-0">{children}</div>
         </div>
       )

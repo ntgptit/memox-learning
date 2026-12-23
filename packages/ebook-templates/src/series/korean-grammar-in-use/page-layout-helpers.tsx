@@ -2,7 +2,9 @@ import { useContext, type ReactNode } from 'react'
 
 import { EbookHostOverrideProvider, useHost } from '../../core/kit/context.tsx'
 import { stripInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
-import type { EbookBlock } from '../../core/schema/index.ts'
+import { resolveTranslation, titleTranslation } from '../../core/blocks/translation-text.ts'
+import type { EbookRuntimeHost } from '../../core/host/runtime-host.ts'
+import { translationKey, type EbookBlock } from '../../core/schema/index.ts'
 import type { FrameRenderProps } from '../../core/strategies/page-frames.tsx'
 import { KgiuSharedExerciseTranslationContext } from './question-strategy.tsx'
 
@@ -29,24 +31,19 @@ export function KgiuFrameGroup({ frame, ariaLabel, children }: FrameRenderProps)
   )
 }
 
-function hasNonEchoTranslation(source: string | undefined, translated: string | undefined): boolean {
-  if (!translated || !translated.trim()) return false
-  if (source && translated.trim() === source.trim()) return false
-  return true
-}
-
-function leadBlockHasTranslation(blk: EbookBlock, translations: Readonly<Record<string, string | undefined>>): boolean {
+/** Whether the button of an exercise changes a note or passage that leads it. A note without a source text shows its translation all the time. */
+export function leadBlockHasTranslation(blk: EbookBlock, host: EbookRuntimeHost): boolean {
+  const shown = { ...host, showTranslation: true }
+  const key = translationKey.block(blk.blockId)
   if (blk.kind === 'page-note') {
-    return (
-      hasNonEchoTranslation(blk.payload.body, translations[`note:${blk.blockId}`]) ||
-      hasNonEchoTranslation(blk.payload.title, translations[`block:${blk.blockId}`])
-    )
+    const { title, body, tone } = blk.payload
+    const titleTr = title === undefined ? resolveTranslation(shown, key) : tone === 'tip' ? undefined : titleTranslation(shown, key, title)
+    const bodyTr = body ? resolveTranslation(shown, translationKey.note(blk.blockId), body) : undefined
+    return Boolean(titleTr ?? bodyTr)
   }
-  if (blk.kind === 'reading-passage') {
-    if (hasNonEchoTranslation(blk.payload.title, translations[`block:${blk.blockId}`])) return true
-    return blk.payload.paragraphs.some((p) => hasNonEchoTranslation(p.text, translations[`line:${p.lineId}`]))
-  }
-  return false
+  if (blk.kind !== 'reading-passage') return false
+  if (titleTranslation(shown, key, blk.payload.title)) return true
+  return blk.payload.paragraphs.some((para) => resolveTranslation(shown, translationKey.line(para.lineId), para.text))
 }
 
 export function KgiuSharedExerciseLeadWrapper({
@@ -64,7 +61,7 @@ export function KgiuSharedExerciseLeadWrapper({
   const shared = useContext(KgiuSharedExerciseTranslationContext)
   const revealed = shared?.revealedByExerciseId[ownerKey] === true
   const effectiveShow = host.showTranslation && revealed
-  const hasAny = showOwnToggle && groupBlocks.some((b) => leadBlockHasTranslation(b, host.translations))
+  const hasAny = showOwnToggle && groupBlocks.some((b) => leadBlockHasTranslation(b, host))
   return (
     <div className="flex flex-col gap-2">
       {showOwnToggle && host.showTranslation && hasAny ? (

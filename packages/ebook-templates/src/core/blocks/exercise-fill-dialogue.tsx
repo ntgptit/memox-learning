@@ -10,6 +10,8 @@ import {
 import { AudioTrigger } from './audio-trigger.tsx'
 import { OpenBlankSamples, renderContextSegments, renderFillLines, renderFillSegments } from './exercise-fill-segments.tsx'
 import { BilingualPrompt, extractLeadingPunctuation, renderItemMedia, type ExerciseSession } from './exercise-session.tsx'
+import { fillSentenceTranslation } from './exercise-translations.ts'
+import { FillSentenceTranslation } from './fill-sentence.tsx'
 import { ItemMaterials } from './page-materials.tsx'
 
 type FillBlock = Extract<EbookExerciseBlock, { kind: 'exercise-fill' }>
@@ -55,6 +57,7 @@ export function ExerciseFillDialogue({
     const hasPrompt = Boolean(promptParts.source || promptParts.translated)
     const hintId = hintIdOf(item)
     const describedBy = isContext || allGiven ? undefined : hintId
+    const sentenceTr = <FillSentenceTranslation text={fillSentenceTranslation(host, item)} host={host} />
     const hint = <BookItemHint id={hintId} text={item.hint} />
     const media = renderItemMedia(
       session,
@@ -155,6 +158,7 @@ export function ExerciseFillDialogue({
               {content}
               {item.audioCue ? <AudioTrigger cue={item.audioCue} /> : null}
             </div>
+            {sentenceTr}
             {isContext || allGiven ? null : <OpenBlankSamples segments={allSegs} isRevealed={isRevealed} host={host} />}
           </div>
         </div>
@@ -180,6 +184,7 @@ export function ExerciseFillDialogue({
           {content}
           {item.audioCue ? <AudioTrigger cue={item.audioCue} /> : null}
         </div>
+        {sentenceTr}
         {isContext || allGiven ? null : <OpenBlankSamples segments={allSegs} isRevealed={isRevealed} host={host} />}
       </div>
     )

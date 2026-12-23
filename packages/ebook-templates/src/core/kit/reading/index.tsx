@@ -95,7 +95,7 @@ export const fallbackReadingCoreKit: EbookCoreKit = {
     ) : (
       <span className="inline-flex h-6 items-center text-base font-semibold text-foreground">{renderInlineEmphasis(value)}</span>
     ),
-  NoteCallout: ({ tone, title, appearance, marker, level, children }) => {
+  NoteCallout: ({ tone, title, titleTranslation, translationLang, appearance, marker, level, children }) => {
     const indent = level === 3 ? 'pl-8' : level === 2 ? 'pl-4' : ''
     const shell =
       appearance === 'prose'
@@ -104,6 +104,7 @@ export const fallbackReadingCoreKit: EbookCoreKit = {
     return (
       <aside data-tone={tone} data-appearance={appearance} data-note-level={level} className={shell}>
         {title ? <div className="mb-1 font-semibold">{renderInlineEmphasis(title)}</div> : null}
+        {titleTranslation ? <p lang={translationLang} className="mb-1 text-muted-foreground">{renderInlineEmphasis(titleTranslation)}</p> : null}
         <div className={marker ? 'flex items-baseline gap-2' : undefined}>
           {marker ? <span data-note-marker="" className="shrink-0 font-semibold text-foreground">{renderInlineEmphasis(marker)}</span> : null}
           <div className="min-w-0 flex-1">{children}</div>
@@ -132,6 +133,8 @@ export const fallbackReadingKit: EbookTemplateKit = defineEbookKit({
 
 /** The reading kit of a book: it keeps what the book itself asks for, whatever the look of the page. */
 export function readingKitFor(bookKit: EbookTemplateKit | undefined): EbookTemplateKit {
-  const wideTables = bookKit?.strategies.wideTables
-  return wideTables === undefined ? fallbackReadingKit : extendEbookKit(fallbackReadingKit, { strategies: { wideTables } })
+  if (bookKit === undefined) return fallbackReadingKit
+  const { translations, wideTables, itemPictures } = bookKit.strategies
+  if (translations === undefined && wideTables === undefined && itemPictures === undefined) return fallbackReadingKit
+  return extendEbookKit(fallbackReadingKit, { strategies: { translations, wideTables, itemPictures } })
 }

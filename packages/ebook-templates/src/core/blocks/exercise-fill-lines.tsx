@@ -2,15 +2,14 @@ import type { ReactNode } from 'react'
 
 import type { EbookRuntimeHost } from '../host/runtime-host.ts'
 import { renderInlineEmphasis } from '../primitives/index.ts'
-import {
-  translationKey,
-  type EbookAnswerValue,
-  type EbookItemGradeStatus,
-  type ExerciseFillLine,
+import type {
+  EbookAnswerValue,
+  EbookItemGradeStatus,
+  ExerciseFillLine,
 } from '../schema/index.ts'
 import { renderInlineFlowSegments } from './exercise-fill-inline.tsx'
 import { renderContextSegments, renderFillSegments, splitSegmentsByNewline } from './exercise-fill-segments.tsx'
-import { resolveTranslation } from './translation-text.ts'
+import { fillLineTranslation } from './exercise-translations.ts'
 
 export function renderFillLines({
   lines,
@@ -53,7 +52,7 @@ export function renderFillLines({
       <div data-fill-lines="" data-solo={!hasSpeaker ? 'true' : undefined} className="eb-f-lines">
         {lines.map((line) => {
           const lineText = line.segments.map((s) => (s.kind === 'text' ? s.text : '')).join('')
-          const lineTr = resolveTranslation(host, translationKey.line(line.lineId), lineText || undefined)
+          const lineTr = fillLineTranslation(host, line)
           const trimmedLine = lineText.trim()
           const isPassageHeading =
             isPassageBox && !hasSpeaker && line.segments.every((s) => s.kind === 'text') && trimmedLine.startsWith('〈') && trimmedLine.endsWith('〉')
@@ -108,8 +107,7 @@ export function renderFillLines({
   return (
     <div data-fill-lines="" className="flex min-w-0 flex-1 flex-col gap-1.5">
       {lines.map((line) => {
-        const lineText = line.segments.map((s) => (s.kind === 'text' ? s.text : '')).join('')
-        const lineTr = resolveTranslation(host, translationKey.line(line.lineId), lineText || undefined)
+        const lineTr = fillLineTranslation(host, line)
         return (
           <div key={line.lineId} className="flex flex-col gap-0.5">
             <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-1.5">

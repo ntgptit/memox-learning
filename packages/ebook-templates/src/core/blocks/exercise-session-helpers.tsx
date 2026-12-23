@@ -153,7 +153,7 @@ export function renderItemMedia(
         alt={resolvedAlt}
         data-media-size={size ?? 'default'}
         data-media-slot={media.assetId}
-        className={size === 'large' ? 'max-h-56 w-auto max-w-full shrink-0 rounded-lg object-contain' : 'size-8 shrink-0 rounded object-cover'}
+        className={size === 'large' ? 'max-h-56 w-auto max-w-full shrink-0 rounded-lg object-contain' : strategies.itemPictures === undefined ? 'size-8 shrink-0 rounded object-cover' : 'eb-item-picture shrink-0 rounded object-contain'}
       />
     )
     return size === undefined && strategies.itemPictures === undefined ? <TextLevelMedia>{picture}</TextLevelMedia> : picture

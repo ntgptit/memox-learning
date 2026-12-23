@@ -1,6 +1,14 @@
 import type { EbookRuntimeHost } from '../host/runtime-host.ts'
 import { stripInlineEmphasis } from '../primitives/book-inline-text.tsx'
 
+const BLANK_MARK_RE = /\{\{blank(?::[^}]*)?\}\}/g
+
+/** A sentence that is one blank has nothing to translate: "({{blank}})." */
+function isOnlyBlanks(text: string): boolean {
+  const words = text.replace(BLANK_MARK_RE, '')
+  return words.length < text.length && !/[\p{L}\p{N}]/u.test(words)
+}
+
 /** `repeated: 'hide'` drops a translation written exactly like its source; a kit may ask for that everywhere. */
 export function resolveTranslation(
   host: EbookRuntimeHost,
@@ -12,12 +20,19 @@ export function resolveTranslation(
   const raw = host.translations[key]
   if (raw === undefined) return undefined
   if (options?.repeated === 'hide' && raw === source) return undefined
-  if (source !== undefined && host.repeatedTranslation === 'hide') {
+  const hidesRepeated = host.translationPolicy?.repeated === 'hide'
+  if (hidesRepeated && isOnlyBlanks(raw)) return undefined
+  if (source !== undefined && hidesRepeated) {
     const cleanSource = stripInlineEmphasis(source).trim()
     const cleanTr = stripInlineEmphasis(raw).trim()
     if (cleanSource.length > 0 && cleanTr === cleanSource) return undefined
   }
   return raw
+}
+
+/** Translation of a printed title, for the kits that draw one. */
+export function titleTranslation(host: EbookRuntimeHost, key: string, title: string | undefined): string | undefined {
+  return title === undefined || host.translationPolicy?.titles !== 'below' ? undefined : resolveTranslation(host, key, title)
 }
 
 export function bilingualText(

@@ -14,6 +14,7 @@ import { createFillBodyBuilders } from './exercise-fill-bodies.tsx'
 import { ExerciseFillDialogue } from './exercise-fill-dialogue.tsx'
 import { OpenBlankSamples, renderContextSegments } from './exercise-fill-segments.tsx'
 import { renderSingleBlankItem } from './exercise-fill-single.tsx'
+import { fillLineTranslation } from './exercise-translations.ts'
 import { computeItemLabels, computeItemNumbers, ExerciseItemGroups } from './exercise-groups.tsx'
 import { splitBubbleLines, withPictureBubbles } from './picture-bubbles.tsx'
 import { BilingualPrompt, renderItemMedia, type ExerciseSession } from './exercise-session.tsx'
@@ -138,8 +139,8 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
           hasLines={item.lines !== undefined}
           mediaPlacement={block.payload.mediaPlacement}
           lineCount={sentenceLines.length}
-          sourceLabel={item.sourceLabel}
           leadLineCount={Math.max(0, sentenceLines.findIndex((line) => line.segments.some((segment) => segment.kind !== 'text')))}
+          sourceLabel={item.sourceLabel}
           hideNumber={hideNumber}
           number={numberNode}
           prompt={promptNode}
@@ -151,7 +152,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
           audioCue={audioCueNode}
           openSamples={openSamplesNode}
           renderContextLines={() =>
-            sentenceLines.map((line) => ({ lineId: line.lineId, content: renderContextSegments(line.segments) }))
+            sentenceLines.map((line) => ({ lineId: line.lineId, content: renderContextSegments(line.segments), translated: fillLineTranslation(host, line) }))
           }
           renderInlineFlowBody={renderInlineFlowBody}
           renderInlineFlowLineRange={renderInlineFlowLinesRange}
