@@ -128,6 +128,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
         <CustomFillItem
           key={item.itemId}
           appearance={appearance}
+          promptPlacement={block.payload.promptPlacement}
           index={idx}
           itemId={item.itemId}
           isContext={isContext}

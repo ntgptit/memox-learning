@@ -80,10 +80,45 @@
   }
 }
 
+/* K55: promptPlacement="inline" — below 640px the prompt takes the number row and the blank drops under it */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-inline-prompt {
+  font-family: var(--kgiu-sans);
+  color: var(--eb-ink);
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-f-item[data-has-inline-prompt="true"] .kgiu-inline-prompt + div {
+  grid-column: 2;
+}
+
+@media (min-width: 640px) {
+  /* K55: one shared grid, so the prompt column is as wide as the longest prompt and every blank starts at the same x */
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-inline-prompt-grid] {
+    display: grid;
+    grid-template-columns: auto fit-content(40%) minmax(0, 1fr);
+  }
+
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-inline-prompt-grid] > * {
+    grid-column: 1 / -1;
+  }
+
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-inline-prompt-grid] > .eb-f-item[data-has-inline-prompt="true"] {
+    grid-template-columns: subgrid;
+  }
+
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-f-item[data-has-inline-prompt="true"] .kgiu-inline-prompt {
+    grid-column: 2;
+    padding-right: 1.5rem;
+  }
+
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-f-item[data-has-inline-prompt="true"] .kgiu-inline-prompt + div {
+    grid-column: 3;
+  }
+}
+
 /* K49: formula box inside note frame uses thin border and transparent background */
 [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-frame-kind="note"] [data-block-kind="example-box"][data-appearance="formula"] [data-kgiu-example="formula"] {
   background-color: transparent;
-  border: 1px solid var(--kgiu-border-soft);
+  border: 1px solid var(--kgiu-table-edge, var(--eb-paper-edge));
 }
 
 /* Appearance: sentence (SC pp. 13-24 word-order breakdown tables — frameless, underlined row 1, muted role row 2, gloss row 3+) */
@@ -135,4 +170,8 @@
   font-size: calc(0.9375rem * var(--eb-font-scale, 1));
   color: var(--eb-ink);
   padding-top: 0.25rem;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-picture-left] .eb-group-stimulus {
+  background: transparent;
 }

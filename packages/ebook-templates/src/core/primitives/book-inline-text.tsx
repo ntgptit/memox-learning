@@ -158,3 +158,24 @@ export function renderInlineEmphasis(text: string | undefined): ReactNode {
   if (!hasFastInlineSyntax(text)) return renderGrammarSafeText(text, 't')
   return renderNodes(parseInlineNodes(text), 'n')
 }
+
+function containsUnderline(node: InlineNode): boolean {
+  return node.kind === 'underline' || ('children' in node && node.children.some(containsUnderline))
+}
+
+export function hasInlineUnderline(text: string): boolean {
+  return hasFastInlineSyntax(text) && parseInlineNodes(text).some(containsUnderline)
+}
+
+export function renderInlineEmphasisWithTargetLabel(text: string, label: ReactNode): ReactNode {
+  const nodes = parseInlineNodes(text)
+  const targetIdx = nodes.findLastIndex(containsUnderline)
+  if (targetIdx < 0) return renderInlineEmphasis(text)
+  return (
+    <>
+      {renderNodes(nodes.slice(0, targetIdx), 'n')}
+      {label}
+      {renderNodes(nodes.slice(targetIdx), 'm')}
+    </>
+  )
+}

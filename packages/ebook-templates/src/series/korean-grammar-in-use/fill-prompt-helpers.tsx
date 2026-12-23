@@ -117,6 +117,15 @@ export function KgiuItemHeadline({
   )
 }
 
+export function KgiuInlinePromptCell({ source, translated }: { source?: string; translated?: string }): ReactNode {
+  return (
+    <div data-inline-item-prompt="" className="kgiu-inline-prompt min-w-0">
+      {source ? <p className="text-pretty">{renderInlineEmphasis(source)}</p> : null}
+      <KgiuPromptTranslation translated={translated} />
+    </div>
+  )
+}
+
 export function hasFillPromptContent(props: FillItemRenderProps): boolean {
   return Boolean(props.promptParts.source || props.promptParts.translated)
 }

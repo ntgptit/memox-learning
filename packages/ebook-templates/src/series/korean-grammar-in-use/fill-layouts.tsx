@@ -3,6 +3,7 @@ import { useContext, type ReactNode } from 'react'
 import type { FillItemRenderProps } from '../../core/strategies/contracts.ts'
 import {
   hasFillPromptContent,
+  KgiuInlinePromptCell,
   KgiuItemHeadline,
   KgiuItemSourceBox,
   KgiuPageKindContext,
@@ -21,7 +22,9 @@ function renderKgiuItemShell(
   opts?: { bogiBox?: boolean; bogiSpanFull?: boolean; omitPrompt?: boolean; omitHintHead?: boolean; alignTop?: boolean },
 ): ReactNode {
   const isBogiGiven = props.isAllGiven && props.sourceLabel?.trim() === '보기'
-  const showHeadlinePrompt = opts?.omitPrompt !== true && hasFillPromptContent(props)
+  const showPrompt = opts?.omitPrompt !== true && hasFillPromptContent(props)
+  const showInlinePrompt = showPrompt && props.promptPlacement === 'inline'
+  const showHeadlinePrompt = showPrompt && !showInlinePrompt
   const hintHeadNode = opts?.omitHintHead ? null : props.hintHead
   const headlineNode = showHeadlinePrompt ? (
     <KgiuItemHeadline itemId={props.itemId} {...props.promptParts} />
@@ -85,9 +88,11 @@ function renderKgiuItemShell(
       data-given-item={props.isAllGiven ? 'true' : undefined}
       data-no-num={props.number === null ? 'true' : undefined}
       data-has-media={props.media !== null || props.itemMedia !== null ? 'true' : undefined}
+      data-has-inline-prompt={showInlinePrompt ? 'true' : undefined}
       className={`eb-f-item text-base leading-relaxed${opts?.alignTop ? ' items-start' : ''}`}
     >
       {props.number}
+      {showInlinePrompt ? <KgiuInlinePromptCell {...props.promptParts} /> : null}
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         {hintHeadNode}
         {body}
@@ -140,7 +145,11 @@ function renderDefaultInlineFlowItem(
         {flowBody}
       </div>
     )
-  return renderKgiuItemShell(props, body, { bogiSpanFull: opts?.bogiSpanFull, omitPrompt: opts?.omitPrompt })
+  return renderKgiuItemShell(props, body, {
+    bogiSpanFull: opts?.bogiSpanFull,
+    omitPrompt: opts?.omitPrompt,
+    alignTop: props.media !== null || props.itemMedia !== null,
+  })
 }
 
 function renderSpeechBubbleItem(props: FillItemRenderProps, withArrow: boolean): ReactNode {

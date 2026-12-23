@@ -599,11 +599,11 @@ describe('Korean Grammar in Use volume kits (Beginner, Intermediate, Advanced)',
     expect(container.textContent).toContain('Hãy luyện tập')
   })
 
-  it('K25 example-first places leading 보기 before shared material and renders remaining questions in 2 columns after it', async () => {
+  it('K25 example-first places leading 보기 before shared material and splits remaining questions only by declared columns (K51)', async () => {
     const vol = await loadVolumeDefinition('korean-grammar-in-use/beginner')
     expect(vol).not.toBeNull()
 
-    const makeDoc = (appearance?: string): EbookChapterDocument => ({
+    const makeDoc = (appearance?: string, columns?: 2 | 3): EbookChapterDocument => ({
       schemaVersion: 1,
       templateKey: 'korean-grammar-in-use/beginner',
       pages: [
@@ -625,6 +625,7 @@ describe('Korean Grammar in Use volume kits (Beginner, Intermediate, Advanced)',
               appearance,
               payload: {
                 prompt: 'Look at the synthetic room.',
+                columns,
                 materialBlockIds: ['mat-room'],
                 items: [
                   {
@@ -663,7 +664,7 @@ describe('Korean Grammar in Use volume kits (Beginner, Intermediate, Advanced)',
     })
 
     const { container, rerender } = render(
-      <EbookChapterRenderer document={makeDoc('example-first')} host={makeHost()} volume={vol} mode="crafted" />,
+      <EbookChapterRenderer document={makeDoc('example-first', 2)} host={makeHost()} volume={vol} mode="crafted" />,
     )
     const bogiEl = container.querySelector('[data-bogi-item="true"]')
     const matEl = container.querySelector('[data-media-slot="synth-room"]')
@@ -674,6 +675,11 @@ describe('Korean Grammar in Use volume kits (Beginner, Intermediate, Advanced)',
     // 보기 precedes material, material precedes 2-col question grid
     expect(bogiEl!.compareDocumentPosition(matEl!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(matEl!.compareDocumentPosition(gridEl!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+
+    // K51: without declared columns the questions stay in one column
+    rerender(<EbookChapterRenderer document={makeDoc('example-first')} host={makeHost()} volume={vol} mode="crafted" />)
+    expect(container.querySelector('[data-fill-grid]')).toBeNull()
+    expect(container.querySelectorAll('[data-numbered-row]')).toHaveLength(2)
 
     // Without example-first: material precedes 보기 (SC p.36 order)
     rerender(<EbookChapterRenderer document={makeDoc(undefined)} host={makeHost()} volume={vol} mode="crafted" />)

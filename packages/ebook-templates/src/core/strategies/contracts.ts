@@ -147,6 +147,7 @@ export interface FillInlineFlowOptions {
 
 export interface FillItemRenderProps {
   readonly appearance?: string
+  readonly promptPlacement?: ExercisePromptPlacement
   readonly index: number
   readonly itemId: string
   readonly isContext: boolean

@@ -556,5 +556,65 @@ describe('UI-11 schema contracts: K50, K51, K52, match wordBank/labelHidden, lab
     expect(container.querySelector('[data-item-group="g1"] [data-grade-status="unavailable_media"]')).toBeNull()
     expect(container.querySelector('[data-item-group="g2"] [data-grade-status="unavailable_media"]')).not.toBeNull()
     expect(container.textContent).not.toContain('Look at the pictures.')
+
+    // K55 render: the item prompt sits in the same row as the number and the blank, never above it
+    const inlineRow = container.querySelector('[data-block="fill-123"] [data-inline-prompt-grid] > [data-has-inline-prompt="true"]')
+    expect(inlineRow).not.toBeNull()
+    const lead = inlineRow!.querySelector('[data-inline-item-prompt]')
+    expect(lead?.textContent).toBe('독서광')
+    expect(lead!.compareDocumentPosition(inlineRow!.querySelector('input')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(container.querySelector('[data-block="fill-123"] [data-kgiu-item-headline]')).toBeNull()
+
+    // K56 render: the label is glued right before the last underlined span, outside the underline, and is not repeated at the blank
+    const passage = container.querySelector('[data-block="fill-56"]')!
+    const markers = [...passage.querySelectorAll('[data-segment-label]')]
+    expect(markers.map((m) => m.getAttribute('data-segment-label'))).toEqual(['target', 'target'])
+    expect(markers.map((m) => m.textContent)).toEqual(['①', '②'])
+    for (const m of markers) {
+      expect(m.closest('u')).toBeNull()
+      expect(m.closest('.whitespace-nowrap')).not.toBeNull()
+    }
+    expect(passage.textContent!.match(/[①②]/g)).toHaveLength(2)
+    expect(passage.querySelector('input')!.getAttribute('aria-label')).toContain('②')
+  })
+
+  it('K56: with several underlined spans in one text the label goes before the last one; without a prompt an inline exercise keeps its normal rows', async () => {
+    const advVol = await loadVolumeDefinition('korean-grammar-in-use/advanced')
+    const doc: EbookChapterDocument = {
+      schemaVersion: 1,
+      templateKey: 'korean-grammar-in-use/advanced',
+      pages: [
+        {
+          pageId: 'p1',
+          pageOrder: 1,
+          pageLabel: '1',
+          pageKind: 'exercise',
+          blocks: [
+            {
+              blockId: 'fill-two',
+              kind: 'exercise-fill',
+              exerciseVersion: 1,
+              payload: {
+                prompt: '바꾸세요.',
+                promptPlacement: 'inline',
+                items: [
+                  {
+                    itemId: 'q1',
+                    sourceLabel: '(1)',
+                    segments: [
+                      { kind: 'text', text: '__첫째__ 말과 __둘째__ 말 → ' },
+                      { kind: 'blank', blankId: 'b1', label: '①', labelPlacement: 'target', acceptedAnswers: ['답'] },
+                    ],
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    }
+    const { container } = render(<EbookChapterRenderer document={doc} volume={advVol!} host={makeHost({})} progressiveMount={false} />)
+    expect(container.querySelector('[data-block="fill-two"] .eb-f-text')!.textContent).toMatch(/^첫째 말과 ①\u2060?둘째 말 → /)
+    expect(container.querySelector('[data-has-inline-prompt]')).toBeNull()
   })
 })

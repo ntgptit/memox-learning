@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import type { EbookRuntimeHost } from '../host/runtime-host.ts'
 import { BookBlankInput, BookGradeBadge, renderInlineEmphasis, stripInlineEmphasis } from '../primitives/index.ts'
 import type { EbookAnswerValue, EbookItemGradeStatus, ExerciseFillSegment } from '../schema/index.ts'
+import { renderTextWithMovedLabel, resolveMovedLabels } from './exercise-fill-label.tsx'
 import { buildContextualAriaLabel, extractAttachedTail, splitSegmentsByNewline } from './exercise-fill-segments.tsx'
 import { FillChoiceSegment } from './exercise-groups.tsx'
 
@@ -50,41 +51,27 @@ export function renderInlineFlowSegments({
   let hasLineBlank = false
   const statusNodes: ReactNode[] = []
 
-  const sentenceLabelBeforeTextIdx = new Map<number, string>()
-  segments.forEach((seg, idx) => {
-    if (seg.kind !== 'text' && seg.label !== undefined && seg.labelPlacement === 'sentence' && idx > 0 && segments[idx - 1]!.kind === 'text') {
-      sentenceLabelBeforeTextIdx.set(idx - 1, seg.label)
-    }
-  })
+  const movedLabelByTextIdx = resolveMovedLabels(segments)
 
   const content = segments.map((segment, segIdx) => {
     if (segment.kind === 'text') {
       const prev = segIdx > 0 ? segments[segIdx - 1] : undefined
       const textToRender = prev !== undefined && prev.kind !== 'text' ? extractAttachedTail(segment.text).rest : segment.text
-      const sentLabel = sentenceLabelBeforeTextIdx.get(segIdx)
-      if (textToRender.length === 0 && sentLabel === undefined) return null
-      return (
-        <span key={`txt-${segIdx}`}>
-          {sentLabel !== undefined ? (
-            <span data-segment-label="sentence" className="eb-accent-ink mr-1 text-sm font-bold">
-              {renderInlineEmphasis(sentLabel)}
-            </span>
-          ) : null}
-          {textToRender.length > 0 ? renderInlineEmphasis(textToRender) : null}
-        </span>
-      )
+      const moved = movedLabelByTextIdx.get(segIdx)
+      if (textToRender.length === 0 && moved === undefined) return null
+      return <span key={`txt-${segIdx}`}>{renderTextWithMovedLabel(textToRender, moved)}</span>
     }
 
     const next = segments[segIdx + 1]
     const attachedTail = next?.kind === 'text' ? extractAttachedTail(next.text).tail : ''
-    const labelMovedToSentence = segment.label !== undefined && segment.labelPlacement === 'sentence' && segIdx > 0 && segments[segIdx - 1]!.kind === 'text'
+    const labelMoved = movedLabelByTextIdx.has(segIdx - 1)
     const labelNode =
-      segment.label !== undefined && !labelMovedToSentence ? (
+      segment.label !== undefined && !labelMoved ? (
         <span data-segment-label="" className="eb-accent-ink mr-0.5 text-sm font-bold">
           {renderInlineEmphasis(segment.label)}
         </span>
       ) : null
-    const tailBudgetEm = Math.max(1.2, (attachedTail.length + (!labelMovedToSentence ? (segment.label?.length ?? 0) : 0)) * 0.9 + 0.6)
+    const tailBudgetEm = Math.max(1.2, (attachedTail.length + (!labelMoved ? (segment.label?.length ?? 0) : 0)) * 0.9 + 0.6)
     const slotStyle = { '--eb-f-tail': `${String(tailBudgetEm)}em` } as React.CSSProperties
 
     if (segment.given === true) {

@@ -96,7 +96,13 @@ function renderDefaultFillBody(props: FillBodyRenderProps, wrappedRows: ReactNod
     <>
       {props.wordBank}
       {allMaterialIds.length > 0 ? props.renderMaterials(allMaterialIds) : null}
-      {wrappedRows}
+      {props.promptPlacement === 'inline' ? (
+        <div data-inline-prompt-grid="" className="flex flex-col gap-3">
+          {wrappedRows}
+        </div>
+      ) : (
+        wrappedRows
+      )}
     </>,
   )
 }
