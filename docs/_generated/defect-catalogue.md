@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 36 | 4 | 10 | 34 | 12 | 96 |
+| Lỗi kỹ thuật | 37 | 4 | 10 | 34 | 12 | 97 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 2 | 4 |
-| **Tổng** | **38** | **4** | **10** | **34** | **14** | **100** |
+| **Tổng** | **39** | **4** | **10** | **34** | **14** | **101** |
 
 Chưa sửa (`OPEN`): **7**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **100/100** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **101/101** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -129,6 +129,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load) | Test tích hợp màn ôn (Guess, "Tôi quên từ này") đỏ một lần trong gate, chạy riêng thì xanh | other | minor | OPEN | gate |
 | [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs) | Ô truyện ở màn Truyện to hơn ô danh sách ở các hub khác (bìa 221 × 309 px, cả ô cao 405 px so với 302 px của Bộ thẻ) | ui-regression | minor | FIXED | user |
 | [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon) | Mục "Lớp học" ở thanh trên nằm dưới biểu tượng tìm kiếm ở 768–820 px khi cỡ chữ Lớn hoặc Rất lớn | ui-regression | minor | OPEN | agent |
+| [2026-12-24-ebook-reading-mode-long-string-overflows](#2026-12-24-ebook-reading-mode-long-string-overflows) | Chế độ đọc của ebook tràn ngang trên điện thoại khi câu có chuỗi dài không có dấu cách | ui-regression | minor | FIXED | agent |
 | [2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background) | KGIU Sơ cấp, chữ chìm vào nền ở thẻ phụ lục (tr. 346) và đầu bảng Check It Out (tr. 320) | ui-regression | minor | FIXED | agent |
 | [2026-12-24-rpc-names-test-rereads-every-source-file](#2026-12-24-rpc-names-test-rereads-every-source-file) | rpc-names.test.ts hết giờ 5 giây trong gate vì mỗi ca đọc lại toàn bộ mã nguồn | other | minor | FIXED | gate |
 | [2026-12-24-shared-worker-test-waits-on-misread-ellipsis](#2026-12-24-shared-worker-test-waits-on-misread-ellipsis) | Test shared worker qua proxy đỏ khi máy bận vì trang thử không khai charset, bước chờ qua ngay | verification-gap | minor | FIXED | gate |
@@ -168,7 +169,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 
 | Pattern | Đã gặp | Mục |
 |---|---|---|
-| `default-behaviour-unoverridden` | 8 · **lặp lại** | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background), [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking), [2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics](#2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics), [2026-12-23-exam-hub-button-jumps-when-sheet-hides](#2026-12-23-exam-hub-button-jumps-when-sheet-hides), [2026-12-23-kgiu-compare-card-criteria-mixed-layout](#2026-12-23-kgiu-compare-card-criteria-mixed-layout), [2026-12-23-kgiu-table-lines-follow-cell-order-not-column](#2026-12-23-kgiu-table-lines-follow-cell-order-not-column), [2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll), [2026-12-23-notifications-heading-squeezed-by-actions](#2026-12-23-notifications-heading-squeezed-by-actions) |
+| `default-behaviour-unoverridden` | 9 · **lặp lại** | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background), [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking), [2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics](#2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics), [2026-12-23-exam-hub-button-jumps-when-sheet-hides](#2026-12-23-exam-hub-button-jumps-when-sheet-hides), [2026-12-23-kgiu-compare-card-criteria-mixed-layout](#2026-12-23-kgiu-compare-card-criteria-mixed-layout), [2026-12-23-kgiu-table-lines-follow-cell-order-not-column](#2026-12-23-kgiu-table-lines-follow-cell-order-not-column), [2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll), [2026-12-23-notifications-heading-squeezed-by-actions](#2026-12-23-notifications-heading-squeezed-by-actions), [2026-12-24-ebook-reading-mode-long-string-overflows](#2026-12-24-ebook-reading-mode-long-string-overflows) |
 | `transient-state-as-stable` | 5 · **lặp lại** | [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused), [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card), [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers), [2026-12-23-ebook-answers-say-missing-media-while-loading](#2026-12-23-ebook-answers-say-missing-media-while-loading), [2026-12-23-ebook-progressive-mount-anchor-overwrite](#2026-12-23-ebook-progressive-mount-anchor-overwrite) |
 | `unstable-dependency-loop` | 1 | [2026-12-23-reader-redraws-whole-chapter-on-scroll](#2026-12-23-reader-redraws-whole-chapter-on-scroll) |
 | `shared-change-unchecked-consumers` | 7 · **lặp lại** | [2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility), [2026-12-23-ebook-core-drew-published-books-differently](#2026-12-23-ebook-core-drew-published-books-differently), [2026-12-23-ebook-kgiu-bullet-rule-outranked-volume](#2026-12-23-ebook-kgiu-bullet-rule-outranked-volume), [2026-12-23-ebook-kgiu-css-names-core-utility](#2026-12-23-ebook-kgiu-css-names-core-utility), [2026-12-23-ebook-kgiu-reading-lost-held-column](#2026-12-23-ebook-kgiu-reading-lost-held-column), [2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change), [2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background) |
@@ -366,6 +367,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Test của StoriesView khoá số cột lưới bìa theo bề rộng (4, 5 từ 1024 px, 7 từ 1280 px), số bìa của hàng thư viện và việc điện thoại dùng hàng với bìa cỡ s; test của StoriesHubStage khoá bìa trong khối tối là vật trang trí nằm trong khối. ([2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs))
 - [ ] `convention`: DESIGN.md, mục "Trang Truyện", ghi cỡ ô và số cột của danh sách truyện để hub làm sau (/ebooks) có con số để theo. ([2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs))
 - [ ] `process`: Sửa ở việc riêng của khung app (chừa chỗ hoặc thu gọn mục ở cỡ chữ lớn), rồi đo bằng verify:screen --widths 768,820 --text-size xl; luật covered của verify-screen đã bắt được lỗi này khi đo đúng bề rộng. ([2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon))
+- [ ] `test`: Trang ở Chế độ đọc phải mang luật ngắt từ dài ở khung, không ở từng khối. ([2026-12-24-ebook-reading-mode-long-string-overflows](#2026-12-24-ebook-reading-mode-long-string-overflows))
+- [ ] `tooling`: check-layout-fields --mode reading --widths 360 báo trang tràn ngang; chạy cho mỗi chương trước khi nạp. ([2026-12-24-ebook-reading-mode-long-string-overflows](#2026-12-24-ebook-reading-mode-long-string-overflows))
 - [ ] `guard`: check-layout-fields đo tương phản mọi chữ của chương thật với nền của nó, từng bản dịch, nền sáng và tối; dưới 3:1 là sai. Chữ trên tranh hay nét vẽ không được đo, phải nhìn ảnh. ([2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background))
 - [ ] `test`: Trang thử có chữ chìm, chữ mờ, chữ trên tranh, nút tắt; luật phải báo đúng chữ chìm ở đúng nền. ([2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background))
 
@@ -3957,6 +3960,41 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `process`: Sửa ở việc riêng của khung app (chừa chỗ hoặc thu gọn mục ở cỡ chữ lớn), rồi đo bằng verify:screen --widths 768,820 --text-size xl; luật covered của verify-screen đã bắt được lỗi này khi đo đúng bề rộng.
 - **File liên quan:** `apps/web/src/shared/ui/app/frame-variants.ts`, `apps/web/src/shared/ui/app/top-bar.tsx`
 - **Thẻ:** `top-bar`, `tablet`, `large-type`, `overlap`
+
+<a id="2026-12-24-ebook-reading-mode-long-string-overflows"></a>
+### 2026-12-24-ebook-reading-mode-long-string-overflows — Chế độ đọc của ebook tràn ngang trên điện thoại khi câu có chuỗi dài không có dấu cách
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `default-behaviour-unoverridden`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Ở 360 px, trang 373 cuốn Sơ cấp trong Chế độ đọc rộng hơn màn hình 65 px. Câu gây tràn có một chuỗi gồm bảy từ tiếng Anh nối bằng dấu gạch chéo và dấu cộng, không có dấu cách.
+- **Nguyên nhân trực tiếp:**
+  Khung trang của Chế độ đọc đặt `break-keep` mà không đặt luật ngắt từ dài hơn dòng; mặc định của trình duyệt là để chuỗi đó chạy ra ngoài.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Trang tràn vì trình duyệt không ngắt một chuỗi không có dấu cách, dù chuỗi dài hơn dòng.
+  2. Khung trang giữ nguyên từ tiếng Hàn (`break-keep`) nhưng không kèm lối thoát cho chuỗi dài; từng khối con tự thêm `break-words`, khối nào quên thì tràn.
+  3. Các sách đã nạp không có chuỗi nào dài hơn 280 px trong đoạn văn, nên phép đo tràn ở 360 px luôn đạt và không ai thấy khung thiếu luật.
+- **Nguyên nhân gốc:**
+  Luật ngắt từ dài được đặt ở từng khối thay vì ở khung trang, nên đúng hay sai tuỳ vào dữ liệu đã gặp.
+- **Cách sửa:**
+  Đặt `break-words` ở khung trang của Chế độ đọc để mọi khối thừa hưởng.
+- **Phát hiện thế nào:**
+  check-layout-fields --mode reading --widths 360 trên chương 28, chạy trước khi nạp chương mới.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Mọi sách ở Chế độ đọc. Luật chỉ có tác dụng với từ dài hơn cả dòng.
+  - Đã kiểm: Ở 360 px, so vị trí từng đoạn chữ khi có và khi bỏ luật trên 114 chương (1963 trang) của các sách đang phát hành, 0 khác; cùng phép so trên trang 373 thì thấy khác. check-layout-fields ở Chế độ đọc 0 sai cho hai chương mới ở 1440 và 360 px.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "break-keep" packages/ebook-templates/src -g '*.tsx'`
+  - `fixed` packages/ebook-templates/src/core/kit/reading/index.tsx:10: Khung trang của Chế độ đọc. → packages/ebook-templates/tests/kgiu-reference-pages.test.tsx
+  - `not_applicable` packages/ebook-templates/src/volumes/korean-grammar-in-use/{beginner,intermediate,advanced}/kit/kit.tsx: Ảnh trang 373 ở 360 px cho thấy chuỗi dài ngắt đúng trong khung; check-layout-fields 76 chương ở 360 px 0 tràn.
+  - `not_applicable` packages/ebook-templates/src/series/korean-general/kit.tsx, packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/kit.tsx: Hình của sách đang phát hành giữ nguyên trong đợt này; 1963 trang của chúng không có chuỗi nào dài hơn dòng ở Chế độ đọc 360 px.
+- **Phòng ngừa:**
+  - `test`: Trang ở Chế độ đọc phải mang luật ngắt từ dài ở khung, không ở từng khối. (`packages/ebook-templates/tests/kgiu-reference-pages.test.tsx`)
+  - `tooling`: check-layout-fields --mode reading --widths 360 báo trang tràn ngang; chạy cho mỗi chương trước khi nạp. (`tools/ebook-pipeline/check-layout-fields.mjs`)
+- **File liên quan:** `packages/ebook-templates/src/core/kit/reading/index.tsx`
+- **Thẻ:** `ebook`, `reading-mode`, `overflow`, `mobile`, `line-break`
 
 <a id="2026-12-24-kgiu-text-sinks-into-heading-background"></a>
 ### 2026-12-24-kgiu-text-sinks-into-heading-background — KGIU Sơ cấp, chữ chìm vào nền ở thẻ phụ lục (tr. 346) và đầu bảng Check It Out (tr. 320)
