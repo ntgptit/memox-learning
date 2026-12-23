@@ -79,7 +79,29 @@ export type BlankLabelPlacement = (typeof BLANK_LABEL_PLACEMENTS)[number]
 export const EXERCISE_PROMPT_PLACEMENTS = ['above', 'inline'] as const
 export type ExercisePromptPlacement = (typeof EXERCISE_PROMPT_PLACEMENTS)[number]
 
+export const LINE_BUBBLES = ['speech', 'thought'] as const
+export type EbookLineBubble = (typeof LINE_BUBBLES)[number]
+
+export const EXERCISE_GROUP_MEDIA_PLACEMENTS = ['left', 'above'] as const
+export type ExerciseGroupMediaPlacement = (typeof EXERCISE_GROUP_MEDIA_PLACEMENTS)[number]
+
+export const BLOCK_FRAME_STYLES = ['dotted'] as const
+export type EbookBlockFrameStyle = (typeof BLOCK_FRAME_STYLES)[number]
+
+export const DIAGRAM_LABEL_STYLES = ['plain'] as const
+export type EbookDiagramLabelStyle = (typeof DIAGRAM_LABEL_STYLES)[number]
+
 const widthPercentSchema = z.number().int().min(20).max(100).optional()
+
+function refineBubblesFirst(lines: ReadonlyArray<{ bubble?: EbookLineBubble }>, ctx: z.RefinementCtx): void {
+  let sentenceSeen = false
+  lines.forEach((line, idx) => {
+    if (line.bubble === undefined) sentenceSeen = true
+    else if (sentenceSeen) {
+      ctx.addIssue({ code: 'custom', path: ['lines', idx, 'bubble'], message: 'picture bubbles are read before the sentence, so bubble lines come first' })
+    }
+  })
+}
 
 export const pageNoteBlockSchema = blockBaseSchema.extend({
   kind: z.literal('page-note'),
@@ -141,6 +163,7 @@ export const dialogueLineSchema = z
     assetId: mediaAssetIdSchema.optional(),
     alt: z.string().trim().min(1).optional(),
     groupStart: z.boolean().optional(),
+    bubble: z.enum(LINE_BUBBLES).optional(),
   })
   .superRefine((line, ctx) => {
     if (line.alt !== undefined && line.assetId === undefined) {
@@ -188,6 +211,7 @@ export const readingPassageBlockSchema = blockBaseSchema.extend({
     .object({
       title: z.string().trim().min(1).optional(),
       audioCue: ebookAudioCueSchema.optional(),
+      columns: z.union([z.literal(2), z.literal(3)]).optional(),
       paragraphs: z.array(readingPassageParagraphSchema).min(1),
     })
     .superRefine((payload, ctx) => {
@@ -252,6 +276,7 @@ export const exampleBoxBlockSchema = blockBaseSchema.extend({
     columns: z.union([z.literal(2), z.literal(3)]).optional(),
     translationPlacement: z.enum(TRANSLATION_PLACEMENTS).optional(),
     widthPercent: widthPercentSchema,
+    frameStyle: z.enum(BLOCK_FRAME_STYLES).optional(),
     lines: z
       .array(
         z
@@ -280,6 +305,7 @@ export const exampleBoxBlockSchema = blockBaseSchema.extend({
 export const cueTableCellLineSchema = z
   .object({
     lineId: scopedIdSchema,
+    speaker: z.string().trim().min(1).max(12).optional(),
     text: z.string(),
     assetId: mediaAssetIdSchema.optional(),
     alt: z.string().trim().min(1).optional(),
@@ -658,7 +684,7 @@ export const hangeulStrokeTableBlockSchema = blockBaseSchema.extend({
   }),
 })
 
-export const EXERCISE_FILL_BLANK_SIZES = ['xs', 's', 'm', 'l', 'line'] as const
+export const EXERCISE_FILL_BLANK_SIZES = ['xs', 's', 'm', 'l', 'line', 'rest'] as const
 export type ExerciseFillBlankSize = (typeof EXERCISE_FILL_BLANK_SIZES)[number]
 
 export const exerciseFillSegmentSchema = z.discriminatedUnion('kind', [
@@ -695,6 +721,7 @@ export type ExerciseFillSegment = z.infer<typeof exerciseFillSegmentSchema>
 export const exerciseFillLineSchema = z.object({
   lineId: scopedIdSchema,
   speaker: z.string().trim().min(1).optional(),
+  bubble: z.enum(LINE_BUBBLES).optional(),
   segments: z.array(exerciseFillSegmentSchema).min(1),
 })
 
@@ -740,6 +767,9 @@ function exerciseFillItemGroupSchema<T extends z.ZodType<{ itemId: string }>>(it
   return z.object({
     ...exerciseItemGroupFields,
     materialBlockIds: z.array(scopedIdSchema).min(1).max(6).optional(),
+    numberHidden: z.boolean().optional(),
+    mediaPlacement: z.enum(EXERCISE_GROUP_MEDIA_PLACEMENTS).optional(),
+    mediaWidthPercent: widthPercentSchema,
     items: z.array(item).min(1),
   })
 }
@@ -751,6 +781,9 @@ export interface ExerciseItemGroup {
   assetId?: string
   alt?: string
   materialBlockIds?: readonly string[]
+  numberHidden?: boolean
+  mediaPlacement?: ExerciseGroupMediaPlacement
+  mediaWidthPercent?: number
 }
 
 interface GroupedPayload<T> {
@@ -761,6 +794,9 @@ interface GroupedPayload<T> {
     assetId?: string
     alt?: string
     materialBlockIds?: readonly string[]
+    numberHidden?: boolean
+    mediaPlacement?: ExerciseGroupMediaPlacement
+    mediaWidthPercent?: number
     items: readonly T[]
   }>
 }
@@ -780,6 +816,9 @@ export function exerciseBlockGroups<T extends { itemId: string }>(payload: Group
     ...(group.assetId === undefined ? {} : { assetId: group.assetId }),
     ...(group.alt === undefined ? {} : { alt: group.alt }),
     ...(group.materialBlockIds === undefined ? {} : { materialBlockIds: group.materialBlockIds }),
+    ...(group.numberHidden === undefined ? {} : { numberHidden: group.numberHidden }),
+    ...(group.mediaPlacement === undefined ? {} : { mediaPlacement: group.mediaPlacement }),
+    ...(group.mediaWidthPercent === undefined ? {} : { mediaWidthPercent: group.mediaWidthPercent }),
   }))
 }
 
@@ -826,6 +865,11 @@ export function refineExerciseItemGroups(
     }
     if (group.alt !== undefined && group.assetId === undefined) {
       ctx.addIssue({ code: 'custom', path: ['payload', 'groups', groupIdx, 'alt'], message: 'alt describes the group picture, so it needs assetId' })
+    }
+    for (const field of ['mediaPlacement', 'mediaWidthPercent'] as const) {
+      if (group[field] !== undefined && group.assetId === undefined) {
+        ctx.addIssue({ code: 'custom', path: ['payload', 'groups', groupIdx, field], message: `${field} places the group picture, so it needs assetId` })
+      }
     }
     if (group.items.every((item) => isExerciseFillContextItem(item))) {
       ctx.addIssue({ code: 'custom', path: ['payload', 'groups', groupIdx, 'items'], message: 'a group needs at least one item to answer' })
@@ -967,6 +1011,7 @@ export const exerciseFillItemSchema = z
       ctx.addIssue({ code: 'custom', path: ['lines'], message: 'an exercise-fill item cannot define both lines and segments' })
       return
     }
+    refineBubblesFirst(item.lines ?? [], ctx)
     if (item.isContext === true) {
       refineExerciseFillContextItem(item, ctx)
       return
@@ -1069,6 +1114,7 @@ export const exerciseFillBlockSchema = exerciseBaseSchema.extend({
     columns: z.union([z.literal(2), z.literal(3)]).optional(),
     surface: z.string().trim().min(1).optional(),
     mediaSize: z.literal('large').optional(),
+    mediaPlacement: z.literal('above').optional(),
     materialBlockIds: z.array(scopedIdSchema).min(1).optional(),
     wordBank: z.array(z.string().trim().min(1)).optional(),
     items: z.array(exerciseFillItemSchema).min(1).optional(),
@@ -1097,6 +1143,7 @@ export const exerciseChoiceOptionSchema = z.object({
 export const exerciseChoiceLineSchema = z.object({
   lineId: scopedIdSchema,
   speaker: z.string().trim().min(1).optional(),
+  bubble: z.enum(LINE_BUBBLES).optional(),
   text: z.string().trim().min(1),
 })
 
@@ -1123,6 +1170,7 @@ export const exerciseChoiceItemSchema = z
     if (item.alt !== undefined && item.assetId === undefined) {
       ctx.addIssue({ code: 'custom', path: ['alt'], message: 'alt describes the item picture, so it needs assetId' })
     }
+    refineBubblesFirst(item.lines ?? [], ctx)
     const optionSet = new Set(item.options.map((opt) => opt.optionId))
     item.options.forEach((opt, optIdx) => {
       if (opt.chart !== undefined && (opt.assetId !== undefined || opt.assetIds !== undefined || opt.flagCode !== undefined)) {
@@ -1196,6 +1244,7 @@ export const exerciseMatchBlockSchema = exerciseBaseSchema.extend({
       mediaSize: z.literal('large').optional(),
       materialBlockIds: z.array(scopedIdSchema).min(1).optional(),
       wordBank: z.array(z.string().trim().min(1)).optional(),
+      columnHeads: z.tuple([z.string().trim().min(1), z.string().trim().min(1)]).optional(),
       leftItems: z
         .array(
           z
@@ -1661,6 +1710,7 @@ export const illustrationGalleryBlockSchema = blockBaseSchema.extend({
     items: z.array(illustrationGalleryItemSchema).min(1),
     columns: z.union([z.literal(2), z.literal(3)]).optional(),
     widthPercent: widthPercentSchema,
+    frameStyle: z.enum(BLOCK_FRAME_STYLES).optional(),
   }),
 })
 
@@ -1684,6 +1734,7 @@ export const labeledDiagramBlockSchema = blockBaseSchema.extend({
     caption: z.string().trim().min(1).optional(),
     zoomable: z.boolean().optional(),
     widthPercent: widthPercentSchema,
+    labelStyle: z.enum(DIAGRAM_LABEL_STYLES).optional(),
     hotspots: z
       .array(
         z.object({

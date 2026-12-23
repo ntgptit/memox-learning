@@ -18,7 +18,7 @@ export interface BookBlankInputProps {
   describedBy?: string
 }
 
-const PRESET_EM: Readonly<Record<Exclude<ExerciseFillBlankSize, 'line'>, number>> = {
+const PRESET_EM: Readonly<Record<Exclude<ExerciseFillBlankSize, 'line' | 'rest'>, number>> = {
   xs: 4,
   s: 6.5,
   m: 9.5,
@@ -76,7 +76,7 @@ export function BookBlankInput({
   let widthStyle: { width: string } | undefined
   if (!fullWidth) {
     if (useEmUnits) {
-      const baseEm = sizePreset === 'line' ? 12 : PRESET_EM[sizePreset ?? 'm']
+      const baseEm = sizePreset === 'line' || sizePreset === 'rest' ? 12 : PRESET_EM[sizePreset ?? 'm']
       const contentEm = value.length > 0 ? Math.min(36, Math.ceil(value.length * 1.1) + 1.5) : 0
       widthStyle = { width: `${String(Math.max(baseEm, contentEm))}em` }
     } else {

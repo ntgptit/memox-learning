@@ -25,7 +25,7 @@ export const KGIU_FILL_ITEM_APPEARANCES = [
 
 export type KgiuFillItemAppearance = (typeof KGIU_FILL_ITEM_APPEARANCES)[number]
 
-export const KGIU_GALLERY_APPEARANCES = ['grid-3', 'grid-4', 'grid-5', 'grid-6', 'sequence-4'] as const
+export const KGIU_GALLERY_APPEARANCES = ['comic-5', 'grid-3', 'grid-4', 'grid-5', 'grid-6', 'sequence-4', 'timeline'] as const
 
 export const KGIU_CUE_TABLE_APPEARANCES = [
   'compare-table',
@@ -62,6 +62,9 @@ export const KGIU_SECTION_HEADING_APPEARANCES = [
   'label-situation',
   'label-talk',
   'question',
+  'tab',
+  'topic',
+  'word-box',
 ] as const
 
 export const KGIU_CHOICE_APPEARANCES = ['picture-left', 'picture-right'] as const
