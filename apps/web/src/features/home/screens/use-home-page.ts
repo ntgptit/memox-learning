@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 import { useIntl } from 'react-intl'
 
 import { useAuth } from '@/features/auth'
@@ -132,10 +132,11 @@ export function useHomePage(): HomeViewData {
   const hydratedOnlineEbooks = attachInitialEbookSignatures(onlineEbooks, userId, ebookEpoch, ebookSignatureKey)
   if (hydratedOnlineEbooks !== onlineEbooks) setOnlineEbooks(hydratedOnlineEbooks)
 
+  const signaturesAtFetchStart = useEffectEvent(() => (ebookSignatureKey === null ? null : parseEbookSignatures(ebookSignatureKey)))
   useEffect(() => {
     if (client === null || !networkOnline) return
     const controller = new AbortController()
-    const signatures = ebookSignatureKey === null ? null : parseEbookSignatures(ebookSignatureKey)
+    const signatures = signaturesAtFetchStart()
     void fetchOnlineContinueEbooks(client, CONTINUE_EBOOK_LIMIT)
       .then((snapshot) => {
         if (controller.signal.aborted) return
@@ -146,7 +147,7 @@ export function useHomePage(): HomeViewData {
     return () => {
       controller.abort()
     }
-  }, [client, ebookEpoch, ebookSignatureKey, networkOnline, userId])
+  }, [client, ebookEpoch, networkOnline, userId])
 
   const onlineForUser = hydratedOnlineEbooks !== null && hydratedOnlineEbooks.userId === userId ? hydratedOnlineEbooks : null
   const activeEbookRows = useMemo(

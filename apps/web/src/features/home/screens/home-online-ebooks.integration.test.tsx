@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { screen } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { clearReadCache } from '@/shared/hooks/use-live-read'
@@ -52,17 +52,38 @@ function countByTable(tables: readonly string[]): Record<string, number> {
   return counts
 }
 
+const LOOKUP_TABLES = ['ebook_chapters', 'ebook_series', 'ebooks', 'user_ebook_book_progress', 'user_ebook_chapter_progress']
+
+function readsOfEachTable(times: number): Record<string, number> {
+  return Object.fromEntries(LOOKUP_TABLES.map((table) => [table, times]))
+}
+
+async function openHome() {
+  const { db } = await studyFixture()
+  const { client, tables } = recordingClient()
+  mock.db = db
+  mock.client = client
+  await renderWithRouter(<HomeScreen />)
+  const link = await screen.findByRole('link', { name: /Sách chỉ có trên mạng/ })
+  return { db, tables, link }
+}
+
 describe('HomeScreen online ebook reads', () => {
-  it('lists a book that exists only online without reading any table more often than the others', async () => {
-    const { db } = await studyFixture()
-    const { client, tables } = recordingClient()
-    mock.db = db
-    mock.client = client
-    await renderWithRouter(<HomeScreen />)
-    const link = await screen.findByRole('link', { name: /Sách chỉ có trên mạng/ })
+  it('lists a book that exists only online after reading each online table once', async () => {
+    const { tables, link } = await openHome()
     expect(link).toHaveAttribute('href', '/ebooks/eb-online')
-    const counts = countByTable(tables)
-    expect(Object.keys(counts).sort()).toEqual(['ebook_chapters', 'ebook_series', 'ebooks', 'user_ebook_book_progress', 'user_ebook_chapter_progress'])
-    expect(new Set(Object.values(counts)).size).toBe(1)
+    expect(countByTable(tables)).toEqual(readsOfEachTable(1))
+  })
+
+  it('reads the online tables again when the reading progress on the device changes', async () => {
+    const { db, tables } = await openHome()
+    expect(countByTable(tables)).toEqual(readsOfEachTable(1))
+    await act(async () => {
+      await db.execute("INSERT INTO ebook_series (id, slug, title, description, language_id, sort_order, updated_at) VALUES ('s-local', 'local', 'Bộ trên máy', '', 5, 1, '2026-12-10T00:00:00.000Z')")
+      await db.execute("INSERT INTO ebooks (id, series_id, slug, title, level, template_key, fidelity_tier, source_language_id, access_mode, published_at, updated_at) VALUES ('eb-local', 's-local', 'local-1', 'Sách trên máy', 'Sơ cấp 1', 'korean-general/book-1', 'crafted_page', 5, 'public_authenticated', '2026-12-10T00:00:00.000Z', '2026-12-10T00:00:00.000Z')")
+      await db.execute("INSERT INTO ebook_chapters (id, ebook_id, chapter_number, title, page_label_range, published_revision_id, published_at, updated_at) VALUES ('ch-local', 'eb-local', 1, 'Bài 1', '1–2', 'rev-local', '2026-12-10T00:00:00.000Z', '2026-12-10T00:00:00.000Z')")
+      await db.execute("INSERT INTO user_ebook_chapter_progress (id, user_id, ebook_id, chapter_id, revision_id, page_id, block_id, char_offset, block_position, completion_pct, read_at, created_at, updated_at) VALUES ('user-1:ch-local', 'user-1', 'eb-local', 'ch-local', 'rev-local', 'p1', 'b1', 0, 1, 50, '2026-12-14T09:00:00.000Z', '2026-12-14T09:00:00.000Z', '2026-12-14T09:00:00.000Z')")
+    })
+    await waitFor(() => expect(countByTable(tables)).toEqual(readsOfEachTable(2)))
   })
 })
