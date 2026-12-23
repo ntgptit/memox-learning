@@ -240,9 +240,9 @@ export function measurePrintPages({ list, vw }) {
     for (const pic of all('[data-kgiu-table="default"] tbody td:first-child :is(img, [role="img"])')) check(pic, rect(pic).width >= 179, () => `tranh cột đầu ${Math.round(rect(pic).width)}px, cần 180px`)
   }
   if (wide) {
-    // A picture beside a talk fills its column
+    // A picture beside a talk fills its column, 36% of the row (the column shrinks with the picture, so measure the row)
     for (const pic of all('.kgiu-pic-left-media .kgiu-illustration-img')) {
-      const column = rect(pic.closest('.kgiu-pic-left-media')).width
+      const column = rect(pic.closest('.kgiu-pic-left-layout')).width * 0.36
       check(pic, rect(pic).height > 380 || rect(pic).width >= column * 0.7, () => `tranh cạnh lời thoại rộng ${Math.round((rect(pic).width / column) * 100)}% cột tranh`)
     }
     // The translation of an example "beside" its sentence starts one letter after it, or on the next line when it does not fit

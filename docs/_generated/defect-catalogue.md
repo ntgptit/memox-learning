@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 22 | 2 | 3 | 19 | 4 | 50 |
+| Lỗi kỹ thuật | 22 | 3 | 3 | 19 | 4 | 51 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 0 | 2 |
-| **Tổng** | **24** | **2** | **3** | **19** | **4** | **52** |
+| **Tổng** | **24** | **3** | **3** | **19** | **4** | **53** |
 
 Chưa sửa (`OPEN`): **1**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **52/52** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **53/53** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -80,6 +80,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-ebook-kgiu-reading-lost-held-column](#2026-12-23-ebook-kgiu-reading-lost-held-column) | KGIU ở chế độ đọc mất cột đầu dính và bóng báo bảng còn cột bên phải | ui-regression | minor | FIXED | review |
 | [2026-12-23-ebook-kgiu-ui11-reading-details](#2026-12-23-ebook-kgiu-ui11-reading-details) | Bốn chỗ khó đọc của kit KGIU: gạch chân đứt, đầu hàng khác màu, dải tiêu đề che khối trên, chữ trong khung nhỏ | ui-regression | minor | FIXED | review |
 | [2026-12-23-ebook-kgiu-undefined-css-variable](#2026-12-23-ebook-kgiu-undefined-css-variable) | Khung công thức trong ô ghi chú KGIU không có viền vì CSS gọi biến chưa định nghĩa | ui-regression | minor | FIXED | agent |
+| [2026-12-23-ebook-print-check-shrinking-column](#2026-12-23-ebook-print-check-shrinking-column) | Luật đo tranh cạnh lời thoại của KGIU vẫn xanh khi tranh nhỏ, vì cột đem so co theo tranh | verification-gap | minor | FIXED | test |
 
 ## 2. Lỗi nghiệp vụ
 
@@ -113,7 +114,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `contract-mismatch` | 5 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error), [2026-12-23-ebook-core-cue-table-cell-lines-row-key](#2026-12-23-ebook-core-cue-table-cell-lines-row-key), [2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading) |
 | `access-control-gap` | 0 | — |
 | `environment-assumption` | 2 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug) |
-| `evidence-misleading` | 4 · **lặp lại** | [2026-12-23-ebook-kgiu-item-picture-column-file-width](#2026-12-23-ebook-kgiu-item-picture-column-file-width), [2026-12-23-ebook-kgiu-width-percent-picture-capped](#2026-12-23-ebook-kgiu-width-percent-picture-capped), [2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector), [2026-12-23-ebook-strict-guard-stripped-keys](#2026-12-23-ebook-strict-guard-stripped-keys) |
+| `evidence-misleading` | 5 · **lặp lại** | [2026-12-23-ebook-kgiu-item-picture-column-file-width](#2026-12-23-ebook-kgiu-item-picture-column-file-width), [2026-12-23-ebook-kgiu-width-percent-picture-capped](#2026-12-23-ebook-kgiu-width-percent-picture-capped), [2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector), [2026-12-23-ebook-print-check-shrinking-column](#2026-12-23-ebook-print-check-shrinking-column), [2026-12-23-ebook-strict-guard-stripped-keys](#2026-12-23-ebook-strict-guard-stripped-keys) |
 | `unmeasured-assumption` | 6 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width), [2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip), [2026-12-23-ebook-kgiu-item-number-width](#2026-12-23-ebook-kgiu-item-number-width), [2026-12-23-ebook-kgiu-match-picture-overflow](#2026-12-23-ebook-kgiu-match-picture-overflow), [2026-12-23-ebook-kgiu-page-jump-lands-off-target](#2026-12-23-ebook-kgiu-page-jump-lands-off-target) |
 | `requirement-misread` | 0 | — |
 | `visual-hierarchy-gap` | 2 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) |
@@ -251,6 +252,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `process`: Sửa CSS của kit cũng chạy đủ test kit (`all.sh`, khoảng 50 giây) trước commit; máy kiểm kiến trúc là test chặn. ([2026-12-23-ebook-kgiu-css-names-core-utility](#2026-12-23-ebook-kgiu-css-names-core-utility))
 - [ ] `test`: Selftest đối chiếu mọi thuộc tính `data-*` trong bộ chọn của các công cụ đo với mã nguồn kit và app; tên không có thật thì đỏ. ([2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector))
 - [ ] `tooling`: `check-layout-fields.mjs` báo lỗi khi bài có câu hỏi mà không đo được hàng nào, thay vì bỏ qua. ([2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector))
+- [ ] `process`: Luật đo mới phải đỏ ít nhất một lần khi phá hình trước khi commit, kể cả luật thêm sau lượt phá chung. Khung đem so phải không co theo thứ được đo. ([2026-12-23-ebook-print-check-shrinking-column](#2026-12-23-ebook-print-check-shrinking-column))
 - [ ] `test`: Selftest có ca khoá lạ ở gốc tài liệu, payload và dòng (gộp đúng số lần) phải bị từ chối, và ca schema thêm giá trị mặc định phải được chấp nhận. ([2026-12-23-ebook-strict-guard-stripped-keys](#2026-12-23-ebook-strict-guard-stripped-keys))
 
 **`performance`** — Hiệu năng: giả định nhanh hơn mà đo không đúng, hoặc chậm đi
@@ -2086,6 +2088,41 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `tooling`: `check-layout-fields.mjs` báo lỗi khi bài có câu hỏi mà không đo được hàng nào, thay vì bỏ qua. (`tools/ebook-pipeline/check-layout-fields.mjs`)
 - **File liên quan:** `tools/ebook-pipeline/check-layout-fields.mjs`, `tools/ebook-pipeline/selftest.mjs`
 - **Thẻ:** `ebooks`, `kgiu`, `measurement`
+
+<a id="2026-12-23-ebook-print-check-shrinking-column"></a>
+### 2026-12-23-ebook-print-check-shrinking-column — Luật đo tranh cạnh lời thoại của KGIU vẫn xanh khi tranh nhỏ, vì cột đem so co theo tranh
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `evidence-misleading`
+- **Phát hiện bởi:** Test (unit hoặc e2e) báo đỏ
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  `print-page-checks.mjs` không báo gì khi tranh cạnh lời thoại bị ép còn 114 px (đúng ra 286 px). Người học không thấy gì khác, vì bản vẽ hiện tại đúng.
+- **Nguyên nhân trực tiếp:**
+  Luật so bề rộng tranh với bề rộng `.kgiu-pic-left-media`. Cột này có bề rộng `auto` và trần 36%, nên khi tranh có bề rộng cố định nhỏ thì cột co theo và tỉ lệ luôn là 100%.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao so với cột: lỗi gặp thật là trần 40% theo phần trăm, khi đó cột vẫn rộng 286 px nên luật có báo.
+  2. Vì sao không thấy cột co được: chỉ xem luật xanh trên bản đã sửa, chưa phá lại hình theo cách khác.
+  3. Vì sao chưa phá: luật được thêm sau lượt chạy 30 phép thử phá của phần C, và không có bước nào bắt luật mới phải có phép thử đi kèm trước khi commit.
+- **Nguyên nhân gốc:**
+  Luật đo thêm muộn được commit mà chưa chứng minh là đỏ được.
+- **Cách sửa:**
+  So với 36% bề rộng của hàng `.kgiu-pic-left-layout`, là khung không phụ thuộc vào tranh.
+- **Phát hiện thế nào:**
+  Chèn CSS làm hỏng tranh rồi chạy lại luật đo, lúc soát các luật chưa có phép thử phá.
+- **Vì sao lọt qua các kiểm tra:**
+  30 phép thử phá của phần C chạy trước khi luật này được thêm.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Chỉ bộ đo; không đổi hình của app.
+  - Đã kiểm: Hai cách phá (trần 40%, bề rộng 114 px) đều đỏ; 10 chương có `picture-left` 0 sai (tranh 206 đến 286 px trên 286 px). (`tools/ebook-pipeline/print-page-checks.mjs`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n '/ *(rect|frame|box|column).*width|\* 0\.' tools/ebook-pipeline -g '*-checks.mjs'`
+  - `fixed` tools/ebook-pipeline/print-page-checks.mjs: Một luật sai khung. Ba luật tỉ lệ khác (dòng 114, 126, 137) chia cho khối hoặc nhóm chiếm hết hàng và đã đỏ trong lượt phá phần C.
+  - `not_applicable` tools/ebook-pipeline/print-layout-checks.mjs: Hai luật chia cho nhóm và khung tranh, không co theo phần được đo.
+- **Phòng ngừa:**
+  - `process`: Luật đo mới phải đỏ ít nhất một lần khi phá hình trước khi commit, kể cả luật thêm sau lượt phá chung. Khung đem so phải không co theo thứ được đo. (`tools/ebook-pipeline/README.md`)
+- **File liên quan:** `tools/ebook-pipeline/print-page-checks.mjs`
+- **Thẻ:** `ebooks`, `kgiu`, `layout-check`
 
 <a id="2026-12-23-ebook-progressive-mount-anchor-overwrite"></a>
 ### 2026-12-23-ebook-progressive-mount-anchor-overwrite — Mở chương ebook theo lô khiến rời trang hoặc pagehide trong lúc chờ khôi phục ghi đè chỗ đọc dở về đầu chương
