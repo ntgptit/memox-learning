@@ -270,9 +270,7 @@
   --book-rim: rgb(255 255 255 / 0.72);
 }
 
-:root,
-.scheme-paper,
-.scheme-sepia {
+:root, .scheme-paper, .scheme-sepia {
   --still-ink-deep: #26234a;
   --still-ink: #3b3770;
   --still-ink-soft: #5b569c;
