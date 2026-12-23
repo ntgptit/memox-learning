@@ -82,6 +82,8 @@ export function collectPrivateStyleTokens(
   const dataAttrs = new Set<string>()
   for (const css of bookCssContents) {
     const clean = stripCssComments(css)
+      .replace(/@import\s+[^;]+;/g, ' ')
+      .replace(/['"][^'"]*['"]/g, ' ')
     const strippedRules = clean.replace(/\{[^{}]*\}/g, ' ')
     for (const m of strippedRules.matchAll(/\.([a-z][a-z0-9_-]*)/g)) {
       const cls = m[1]
