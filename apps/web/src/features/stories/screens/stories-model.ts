@@ -22,8 +22,10 @@ export interface StoryShelfItem {
   reading: StoryReadingPlace | null
 }
 
+export type StoriesStage = { kind: 'continue'; story: StoryShelfItem & { reading: StoryReadingPlace } } | { kind: 'start'; story: StoryShelfItem; inLibrary: boolean }
+
 export interface StoriesModel {
-  hero: StoryShelfItem | null
+  stage: StoriesStage | null
   library: StoryShelfItem[]
   discover: StoryShelfItem[]
   catalogueCount: number
@@ -37,6 +39,7 @@ export interface StoriesModel {
 export interface StoriesSource {
   stories: readonly StorySummary[]
   continueReading: readonly ContinueReadingStory[]
+  openedIds?: readonly string[]
   facets: StoryFacets
   search: CatalogueSearch
   coverUrls: Readonly<Record<string, string>>
@@ -46,7 +49,16 @@ function placeOf(row: ContinueReadingStory): StoryReadingPlace {
   return { chapterId: row.chapterId, chapterNumber: row.chapterNumber, chapterCount: row.chapterCount, percent: row.percent, isFinished: row.isFinished }
 }
 
-export function buildStoriesModel({ stories, continueReading, facets, search, coverUrls }: StoriesSource): StoriesModel {
+function stageOf(reading: StoryShelfItem | null, library: readonly StoryShelfItem[], catalogue: readonly StoryShelfItem[], opened: ReadonlySet<string>): StoriesStage | null {
+  if (reading !== null && reading.reading !== null) return { kind: 'continue', story: { ...reading, reading: reading.reading } }
+  const unopened = (story: StoryShelfItem) => story.reading === null && story.chapterCount > 0
+  const mine = library.find(unopened)
+  if (mine !== undefined) return { kind: 'start', story: mine, inLibrary: true }
+  const newest = catalogue.find((story) => unopened(story) && !opened.has(story.id))
+  return newest === undefined ? null : { kind: 'start', story: newest, inLibrary: false }
+}
+
+export function buildStoriesModel({ stories, continueReading, openedIds = [], facets, search, coverUrls }: StoriesSource): StoriesModel {
   const places = new Map(continueReading.map((row) => [row.storyId, placeOf(row)]))
   const levelName = new Map(facets.levels.map((level) => [level.id, level.name]))
   const languageCode = new Map(facets.allLanguages.map((language) => [language.id, language.code]))
@@ -74,7 +86,7 @@ export function buildStoriesModel({ stories, continueReading, facets, search, co
   const usedLevels = new Set(stories.map((story) => story.levelTagId))
   const usedTags = new Set(stories.flatMap((story) => story.tagIds))
   return {
-    hero: heroRow === undefined ? null : item(byId.get(heroRow.storyId)!),
+    stage: stageOf(heroRow === undefined ? null : item(byId.get(heroRow.storyId)!), library, stories.map(item), new Set(openedIds)),
     library,
     discover: filterCatalogue(stories, filter).map((story) => ({ ...item(story), reading: null })),
     catalogueCount: stories.length,

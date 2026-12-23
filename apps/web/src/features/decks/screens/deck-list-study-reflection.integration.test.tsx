@@ -82,12 +82,11 @@ describe('DeckListScreen DB -> UI study & SRS reflection', () => {
     return { deck, c1, c2 }
   }
 
-  it('shows new cards in LibraryBand and reflects deck-level open session lifecycle', async () => {
+  it('shows new cards in the stage block and reflects deck-level open session lifecycle', async () => {
     const { deck, c1, c2 } = await seedDeckWithTwoCards()
     await renderWithRouter(<DeckListScreen />, '/decks')
 
-    expect(await screen.findByRole('heading', { name: 'Cả thư viện' })).toBeInTheDocument()
-    expect(screen.getByText('0 thẻ đến hạn, 2 thẻ mới')).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: '2 thẻ mới' })).toHaveTextContent('Cả thư viện')
     expect(screen.getByRole('link', { name: 'Học 2 thẻ mới' })).toHaveAttribute('href', '/decks/learn?first=1&second=2')
     expect(screen.getByRole('link', { name: 'Món ăn Hàn Quốc' })).toHaveAccessibleDescription('2 thẻ · Đã thuộc 0% · 2 thẻ mới')
 
@@ -112,7 +111,7 @@ describe('DeckListScreen DB -> UI study & SRS reflection', () => {
     expect(within(menuAfterDiscard).getAllByRole('menuitem')[0]).toHaveAccessibleName('Học 2 thẻ mới')
   })
 
-  it('switches LibraryBand to resume when an open root session exists and back after discard or complete', async () => {
+  it('switches the stage block to resume when an open root session exists and back after discard or complete', async () => {
     const { c1, c2 } = await seedDeckWithTwoCards()
     await renderWithRouter(<DeckListScreen />, '/decks')
 
@@ -140,19 +139,19 @@ describe('DeckListScreen DB -> UI study & SRS reflection', () => {
 
     const nowIso = new Date().toISOString()
     await database.execute("UPDATE card_progress SET box_id = 'box-1', attempt_count = 1, success_count = 1, last_answered_at = ?, updated_at = ? WHERE id = ?", [nowIso, nowIso, c1.id])
-    expect(await screen.findByText('0 thẻ đến hạn, 1 thẻ mới')).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: '1 thẻ mới' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Học 1 thẻ mới' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Món ăn Hàn Quốc' })).toHaveAccessibleDescription('2 thẻ · Đã thuộc 0% · 1 thẻ mới')
 
     const twoDaysAgo = new Date(Date.now() - 2 * DAY).toISOString()
     await database.execute('UPDATE card_progress SET last_answered_at = ? WHERE id = ?', [twoDaysAgo, c1.id])
-    expect(await screen.findByText('1 thẻ đến hạn, 1 thẻ mới')).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: '1 thẻ đến hạn' })).toHaveTextContent('Còn 1 thẻ mới chưa học')
     expect(screen.getByRole('link', { name: 'Ôn tập 1 thẻ' })).toHaveAttribute('href', '/decks/review?first=1&second=2')
     expect(screen.getByRole('link', { name: 'Món ăn Hàn Quốc' })).toHaveAccessibleDescription('2 thẻ · Đã thuộc 0%')
     expect(screen.getByText('1 cần ôn')).toBeInTheDocument()
 
     await database.writeTransaction((transaction) => reviews.recordAnswer(transaction, { ownerId: OWNER, cardId: c1.id, outcome: 'correct', now: new Date() }))
-    expect(await screen.findByText('0 thẻ đến hạn, 1 thẻ mới')).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: '1 thẻ mới' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Học 1 thẻ mới' })).toBeInTheDocument()
 
     const finishedAt = new Date().toISOString()

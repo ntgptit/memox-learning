@@ -13,13 +13,13 @@ mỗi màn hình liệt kê route, vai trò, **state** (data / interaction / acc
 
 ## Tổng quan
 
-6 site · 35 đối tượng · 237 màn hình · 1349 state (access 37, connectivity 75, data 484, domain 204, interaction 549) · 926 hành động.
+6 site · 35 đối tượng · 237 màn hình · 1351 state (access 37, connectivity 75, data 484, domain 206, interaction 549) · 926 hành động.
 
 Loại màn hình: dialog 76, layout 3, popover 3, route 126, sheet 14, tab 4, toast 2, view 7, wizard 2.
 
 | Site | Đối tượng sử dụng | Vòng đời | Màn hình | State | Hành động |
 |---|---|---|---|---|---|
-| [SITE-CLIENT](#site-client) | Signed-in learners; teachers (any account that teaches a class or owns exams) see the extra "Teach" tab | EXISTING | 127 | 792 | 534 |
+| [SITE-CLIENT](#site-client) | Signed-in learners; teachers (any account that teaches a class or owns exams) see the extra "Teach" tab | EXISTING | 127 | 794 | 534 |
 | [SITE-ADMIN](#site-admin) | Accounts with app_metadata role admin / super_admin; editor sees content + exams only (admin-nav.ts) | EXISTING | 91 | 519 | 372 |
 | [SITE-PUBLIC](#site-public) | Anyone (signed out); the root redirect also routes signed-in users | EXISTING | 9 | 38 | 20 |
 | [SITE-NATIVE](#site-native) | Learners on the installed native app | EXISTING | 0 | 0 | 0 |
@@ -2106,11 +2106,11 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | ST-C-DECK-LIST-LOADING | data | Loading | Local database query pending | Status line announced (role=status); no layout jump when data arrives |
 | ST-C-DECK-LIST-ERROR | data | Error | Local DB unreadable | deck.list.errorTitle/Body |
 | ST-C-DECK-LIST-EMPTY | data | Empty | No deck | deck.list.emptyTitle/Body with create/import/curated |
-| ST-C-DECK-LIST-LOADED | data | Loaded | Data available | M31 Q31.1: outer --surface-tint backdrop with dark bg-stage hero (deck.home.title, DeckAreaTabs, deck.home.stageLead, deck.home.stageCount, and secondary library actions), raised floating LibraryBand command tray (-mt-6 md:-mt-10) on --surface-raised (deck.home.library.summary and primary study button — one pair: link, several waiting: pair menu), raised Bento filter toolbar (DeckListControls with state chips, pair filter from two pairs, quiet sort menu and quiet select button), then Obsidian Aurora deck tiles on --surface-tint: cover, name, size and what waits (deck.row.empty for a deck without cards), Đã thuộc N % with a 2-layer plain bar |
+| ST-C-DECK-LIST-LOADED | data | Loaded | Data available | Owner 2026-12-23 (docs/plans/2026-12-23-decks-hub-stage-design.md): page ground bg-background; from 768 px a flat header (deck.home.title, DeckAreaTabs, import and create), below 768 px no header: the dark block comes first and ONE row under it holds DeckAreaTabs, the filter button (icon with the count of filters on; its sheet ends with deck.select.start) and the add menu (deck.home.addMenu: create, import); ONE dark block (bg-stage, data-part band) that holds the study step of the view: a label (deck.home.library.all or the pair), the count as its heading (deck.home.stage.dueUnit or newUnit), the hint of the step with deck.home.stage.newLeft, the only filled button (one pair: link; several waiting: pair menu) and a decorative study card with the first word of the lead deck; then, from 768 px, the filters without a frame (state chips, pair filter from two pairs, quiet sort menu and quiet select button) and the decks without a frame: below 768 px one row a deck parted by lines (small cover, name, what waits, Đã thuộc N % with a 2-layer plain bar), from 768 px one DeckCover tile a deck in 3 columns, 4 from 1024 px (deck.row.empty for a deck without cards) |
 | ST-C-DECK-LIST-FILTERED-EMPTY | data | Filtered empty | Language-pair filter has no deck | deck.filter.empty |
 | ST-C-DECK-LIST-PAIR-FILTER | data | Partial data | Decks of two or more language pairs | Pair filter shown; hidden for one pair |
 | ST-C-DECK-LIST-SEARCH-OPEN | interaction | Editing | Search opened in top bar | Inline search field; close button |
-| ST-C-DECK-LIST-SELECTING | interaction | Selected | Selection mode | Checkbox in the card's top corner, selected ring, bar above the tab bar: done, Đã chọn N, select all, hide, delete, ⋮ (relearn, show); Escape or done leaves; the last deck scrolls clear of the bar |
+| ST-C-DECK-LIST-SELECTING | interaction | Selected | Selection mode | Checkbox at the end of the row on a phone and in the cover's top corner from 768 px, selected ring, bar above the tab bar: done, Đã chọn N, select all, hide, delete, ⋮ (relearn, show); Escape or done leaves; the last deck scrolls clear of the bar |
 | ST-C-DECK-LIST-SELECT-DELETE | interaction | Destructive confirmation | Delete selected decks | deck.select.deleteTitle/Body with counts |
 | ST-C-DECK-LIST-SELECT-RELEARN | interaction | Destructive confirmation | Relearn selected decks | deck.select.relearnTitle/Body |
 | ST-C-DECK-LIST-ACTION-FAILED | interaction | Error | Bulk action fails | deck.select.failed; nothing changed |
@@ -2123,9 +2123,9 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | ST-C-DECK-LIST-STUDY-REVIEW | domain | Review due | Due cards | Review now · count |
 | ST-C-DECK-LIST-STUDY-LEARN | domain | New cards | Only new cards | Learn new · count |
 | ST-C-DECK-LIST-MULTI-PAIR-STUDY | domain | Multiple pairs | Root study across pairs | Opens SCR-C-ROOT-STUDY-PICKER |
-| ST-C-DECK-LIST-NOTHING-DUE | domain | Nothing due | No new or due card anywhere | Today shows deck.home.hero.done; study button absent (as ST-C-DECK-LIST-NOTHING-TODAY) |
-| ST-C-DECK-LIST-TODAY | domain | Today plan | Visible root decks exist | One row per ordered pair: due/new counts, unfinished-session note, one step button (review → resume → learn) with exact count in its name |
-| ST-C-DECK-LIST-NOTHING-TODAY | domain | Nothing to study today | No pair has due or new cards and no open root session | Version D: Today shows deck.home.hero.done with a check icon and deck.home.hero.doneHint; no step button |
+| ST-C-DECK-LIST-NOTHING-DUE | domain | Nothing due | No new or due card anywhere | The dark block shows deck.home.hero.done; study button absent (as ST-C-DECK-LIST-NOTHING-TODAY) |
+| ST-C-DECK-LIST-TODAY | domain | Today plan | Visible root decks exist | The dark block counts the pairs in view together: its heading is the count of the step (review → resume → learn), one step button with the exact count in its name; several pairs waiting open a pair menu |
+| ST-C-DECK-LIST-NOTHING-TODAY | domain | Nothing to study today | No pair has due or new cards and no open root session | The dark block says deck.home.hero.done as its heading, in words with no number, and deck.home.hero.doneHint; no step button |
 | ST-C-DECK-LIST-DETAIL-STUDY | domain | Deck quick action | A deck card is shown | The card's one button follows deckStudyAction, colours by step (owner 2026-11-22): Ôn N solid primary, Tiếp tục primary tint with primary border and label, Học neutral outline; learned shows a check; empty shows none |
 
 **State không áp dụng:** access — inherited:SCR-C-SHELL; connectivity — inherited:SCR-C-SHELL
@@ -3027,14 +3027,16 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 
 | State ID | Nhóm | State | Khi nào | Hiển thị / hành vi |
 |---|---|---|---|---|
-| ST-C-STORIES-LOADING | data | Loading | First local read | Skeleton cards with role=status |
+| ST-C-STORIES-LOADING | data | Loading | First local read | Skeleton of the dark block with role=status, then a skeleton of the list (rows below 768 px, covers from 768 px) |
 | ST-C-STORIES-ERROR | data | Error | Local read fails | story.error.title/body + retry |
 | ST-C-STORIES-EMPTY | data | Empty | No published story on the device | story.catalogue.emptyTitle/Body |
 | ST-C-STORIES-NO-MATCH | data | No match | Filters match nothing | story.catalogue.noMatchTitle + clear filters |
-| ST-C-STORIES-LOADED | data | Loaded | Stories on the device | M31 Q31.1: outer --surface-tint backdrop with dark bg-stage bg-stage-story hero (story.catalogue.stageLead, story.catalogue.libraryCount, story.catalogue.totalCount, Đọc tiếp featured row with --stage-rail-story progress bar), My library section, and Discover section with raised Bento filter toolbar on --surface-raised above Obsidian Hardcover story cards by level and genre in equal-height grids |
+| ST-C-STORIES-LOADED | data | Loaded | Stories on the device | Owner 2026-12-23 (docs/plans/2026-12-23-stories-hub-stage-design.md): page ground bg-background; from 768 px a flat header (story.catalogue.title), below 768 px no header: the dark block comes first and ONE row under it holds the Sách / Truyện switch and the filter button (icon with the count of filters on); ONE dark block (bg-stage bg-stage-story, data-part band) that holds the story to keep reading: story.continue.label, the title as its heading, story.continue.chapter, the share read as the figure (story.stage.readUnit) with a progress bar, the only filled button (story.detail.continue, opens the chapter), from 768 px a text link to the story page, and a decorative StoryBook that stays inside the block; then My library without a frame (below 768 px the first three stories as rows, from 768 px one row of covers: 4, 5 from 1024 px, 7 from 1280 px; story.library.all opens ?tab=library) and Discover without a frame (level chips in one scrolling line below 768 px; one row a story below 768 px, covers in 4 columns, 5 from 1024 px and 7 from 1280 px; the caption under a cover says the chapters only, the row says chapters and level) |
 | ST-C-STORIES-LIBRARY-EMPTY | data | Library empty | My library tab with no story | story.library.emptyTitle + browse the catalogue |
+| ST-C-STORIES-START | domain | Nothing being read | No unfinished reading place and a story with chapters that was never opened | The dark block invites one story: the first library story without a reading place (label story.tab.library), else the newest catalogue story without one that was not opened outside the library either (label story.stage.newest); its title as the heading, its level, the chapter count as the figure (story.stage.chaptersUnit), no progress bar, the only filled button story.stage.open to /stories/$storyId; the Discover filters do not change it |
+| ST-C-STORIES-ALL-READ | domain | Every story read | Every story with chapters has a finished reading place | The dark block says story.stage.done as its heading, in words with no number, and story.catalogue.emptyBody; no button and no cover |
 
-**State không áp dụng:** access — inherited:SCR-C-SHELL; connectivity — Read from the device (global_story_catalogue): the same offline; covers need the network and fall back to the illustrated cover.; domain — Only published stories are synced and listed (STY-03).; interaction — Filters and tabs live in the address; no presentation state of their own.
+**State không áp dụng:** access — inherited:SCR-C-SHELL; connectivity — Read from the device (global_story_catalogue): the same offline; covers need the network and fall back to the illustrated cover.; interaction — Filters and tabs live in the address; no presentation state of their own.
 
 **Hành động**
 

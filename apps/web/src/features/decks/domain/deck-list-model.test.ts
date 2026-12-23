@@ -103,6 +103,16 @@ describe('buildDeckListModel', () => {
     expect(model.rootCount).toBe(4)
   })
 
+  it('names the lead deck of each pair for the stage card: most cards due, then most new, then most cards, never an empty or hidden deck', () => {
+    const lead = (decks: DeckWithSummary[]) => buildDeckListModel(source(decks), VIEW).plans.map((plan) => plan.leadDeck)
+    expect(lead([deck('a', { due: 2 }), deck('b', { due: 6 }), deck('k', { firstLanguageId: 5, fresh: 3 }), deck('m', { firstLanguageId: 5, fresh: 9 })])).toEqual([
+      { id: 'b', name: 'b', termLang: 'en' },
+      { id: 'm', name: 'm', termLang: 'ko' },
+    ])
+    expect(lead([deck('a', { learned: 2 }), deck('b', { learned: 5 }), deck('c', { due: 9, isHidden: true })])).toEqual([{ id: 'b', name: 'b', termLang: 'en' }])
+    expect(lead([deck('a')])).toEqual([null])
+  })
+
   it('plans one study step per ordered pair from its visible roots, never mixing pairs', () => {
     const model = buildDeckListModel(source(decks, { rootSessionPair: { firstLanguageId: 1, secondLanguageId: 2 } }), VIEW)
     expect(model.plans).toEqual([
