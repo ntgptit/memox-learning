@@ -25,6 +25,7 @@
 # Added on 3f9077e9a by PERMISSION_MATRIX=record-new: 16 cells of routines new since the snapshot.
 # Added on b4a4ca861 by PERMISSION_MATRIX=record-new: 1 cells of routines new since the snapshot.
 # Added on 19c4d6f by PERMISSION_MATRIX=record-new: 14 cells of routines new since the snapshot.
+# Added on a16b6ca by PERMISSION_MATRIX=record-new: 7 cells of routines new since the snapshot.
 create_exam(personal)|admin|42501
 create_exam(personal)|deactivated_admin|42501
 create_exam(personal)|editor|42501
@@ -2016,6 +2017,13 @@ fc_stories_report_comment(p_id uuid, p_reason text, p_note text)|editor+teacher|
 fc_stories_report_comment(p_id uuid, p_reason text, p_note text)|none|22023
 fc_stories_report_comment(p_id uuid, p_reason text, p_note text)|super_admin|22023
 fc_stories_report_comment(p_id uuid, p_reason text, p_note text)|teacher|22023
+fc_stories_reset_chapter_progress(p_chapter_id uuid, p_reset_at timestamp with time zone)|admin|22023
+fc_stories_reset_chapter_progress(p_chapter_id uuid, p_reset_at timestamp with time zone)|deactivated_admin|22023
+fc_stories_reset_chapter_progress(p_chapter_id uuid, p_reset_at timestamp with time zone)|editor|22023
+fc_stories_reset_chapter_progress(p_chapter_id uuid, p_reset_at timestamp with time zone)|editor+teacher|22023
+fc_stories_reset_chapter_progress(p_chapter_id uuid, p_reset_at timestamp with time zone)|none|22023
+fc_stories_reset_chapter_progress(p_chapter_id uuid, p_reset_at timestamp with time zone)|super_admin|22023
+fc_stories_reset_chapter_progress(p_chapter_id uuid, p_reset_at timestamp with time zone)|teacher|22023
 fc_stories_save_chapter(p_id uuid, p_story_id uuid, p_title text)|admin|22023
 fc_stories_save_chapter(p_id uuid, p_story_id uuid, p_title text)|deactivated_admin|42501
 fc_stories_save_chapter(p_id uuid, p_story_id uuid, p_title text)|editor|22023
