@@ -1,35 +1,27 @@
 import type { ReactNode } from 'react'
 
 import {
-  BookChoiceButton,
   BookGradeBadge,
   BookItemHint,
   renderInlineEmphasis,
   splitOptionBadge,
   stripInlineEmphasis,
 } from '../primitives/index.ts'
-import { exerciseBlockGroups, exerciseBlockItems, translationKey, type EbookExerciseBlock } from '../schema/index.ts'
+import { exerciseBlockGroups, exerciseBlockItems, type EbookExerciseBlock } from '../schema/index.ts'
 import { AudioTrigger } from './audio-trigger.tsx'
 import { ChartBlockView } from './chart-block.tsx'
+import {
+  BinaryCompactChoiceItem,
+  ChoiceImagePlaceholder,
+  ChoiceLinesStem,
+  GivenChoiceItem,
+} from './exercise-choice-items.tsx'
 import { computeItemLabels, computeItemNumbers, ExerciseItemGroups } from './exercise-groups.tsx'
-import { BilingualPrompt, classifyExamStem, NumberedRow, renderItemMedia, type ExerciseSession } from './exercise-session.tsx'
+import { BilingualPrompt, classifyExamStem, renderItemMedia, type ExerciseSession } from './exercise-session.tsx'
 import { EbookFlagSvg } from './flags.tsx'
 import { ItemMaterials, sourceItemNumber, useImplicitExerciseMaterials } from './page-materials.tsx'
-import { resolveTranslation } from './translation-text.ts'
 
 type ChoiceBlock = Extract<EbookExerciseBlock, { kind: 'exercise-choice' }>
-
-function ImagePlaceholder(): ReactNode {
-  return (
-    <div className="eb-image-placeholder flex size-full items-center justify-center rounded-lg">
-      <svg aria-hidden="true" viewBox="0 0 24 24" className="size-8 opacity-60" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="4" width="18" height="16" rx="2" />
-        <circle cx="8.5" cy="9.5" r="1.5" />
-        <path d="m21 15-4.5-4.5a2 2 0 0 0-2.8 0L7 17" />
-      </svg>
-    </div>
-  )
-}
 
 export function ExerciseChoiceView({ block, session }: { block: ChoiceBlock; session: ExerciseSession }): ReactNode {
   const {
@@ -70,7 +62,6 @@ export function ExerciseChoiceView({ block, session }: { block: ChoiceBlock; ses
       )
     const answer = answersByItem[item.itemId]
     const picked = new Set(answer?.kind === 'choice' ? answer.optionIds : [])
-    const givenCorrectSet = isGiven ? new Set(item.correctOptionIds) : null
     const st = isGiven ? undefined : statusOf(item.itemId)
     const isLocked = isGiven || lockedOf(item.itemId)
     const givenBadge = isGiven ? (
@@ -81,32 +72,7 @@ export function ExerciseChoiceView({ block, session }: { block: ChoiceBlock; ses
     const promptParts = itemPromptPartsOf(item.itemId, item.prompt)
     const promptText = promptParts.source ?? promptParts.translated
     const itemMedia = renderItemMedia(host, item, promptText ?? `#${itemLabel}`, block.payload.mediaSize)
-    const linesNode =
-      item.lines && item.lines.length > 0 ? (
-        <div data-choice-lines={item.itemId} data-choice-dialogue-stem="" className="flex min-w-0 flex-col gap-1 text-base leading-relaxed">
-          {item.lines.map((line) => {
-            const tr = resolveTranslation(host, translationKey.line(line.lineId), line.text)
-            return (
-              <div key={line.lineId} className="flex flex-col gap-0.5">
-                <p className="text-pretty">
-                  {line.speaker ? (
-                    <strong className="eb-accent-ink mr-2 font-bold">
-                      {renderInlineEmphasis(line.speaker)}
-                      <span data-speaker-colon="">:</span>
-                    </strong>
-                  ) : null}
-                  {renderInlineEmphasis(line.text)}
-                </p>
-                {tr ? (
-                  <p lang={host.translationLang} className="eb-muted-ink text-pretty text-sm">
-                    {renderInlineEmphasis(tr)}
-                  </p>
-                ) : null}
-              </div>
-            )
-          })}
-        </div>
-      ) : null
+    const linesNode = <ChoiceLinesStem item={item} host={host} />
     const correctionNode =
       item.correction !== undefined && isRevealed(item.itemId) ? (
         <p data-choice-correction={item.itemId} className="eb-muted-ink whitespace-pre-line text-pretty text-sm font-medium">
@@ -136,77 +102,41 @@ export function ExerciseChoiceView({ block, session }: { block: ChoiceBlock; ses
 
     if (isGiven) {
       return (
-        <div
+        <GivenChoiceItem
           key={item.itemId}
-          data-given="true"
-          className="flex flex-col gap-2 rounded-lg border border-[var(--eb-paper-edge)]/80 bg-[var(--eb-surface-soft)]/50 p-3"
-        >
-          {itemMaterialIds !== undefined && itemMaterialIds.length > 0 ? <ItemMaterials ids={itemMaterialIds} /> : null}
-          <div className="flex flex-wrap items-center gap-2">
-            {numberNode}
-            {givenBadge}
-            {itemMedia}
-            {promptText !== undefined ? <BilingualPrompt {...promptParts} className="text-pretty text-sm font-medium" /> : null}
-            {item.audioCue ? <AudioTrigger cue={item.audioCue} ownerBlockId={block.blockId} /> : null}
-          </div>
-          {linesNode}
-          <div className="flex flex-wrap items-center gap-2">
-            {item.options.map((opt) => {
-              const isSelected = givenCorrectSet?.has(opt.optionId) ?? false
-              return (
-                <span
-                  key={opt.optionId}
-                  data-given-option={opt.optionId}
-                  data-given-selected={isSelected ? 'true' : undefined}
-                  className={
-                    isSelected
-                      ? 'eb-given-choice-selected inline-flex items-center rounded-md border px-2.5 py-1 text-sm font-semibold'
-                      : 'inline-flex items-center rounded-md border border-[var(--eb-paper-edge)] px-2.5 py-1 text-sm opacity-75'
-                  }
-                >
-                  {renderInlineEmphasis(opt.label)}
-                </span>
-              )
-            })}
-          </div>
-          {item.correction !== undefined ? (
-            <p data-choice-correction={item.itemId} className="eb-muted-ink text-pretty text-sm font-medium">
-              {renderInlineEmphasis(item.correction)}
-            </p>
-          ) : null}
-        </div>
+          blockId={block.blockId}
+          item={item}
+          itemMaterialIds={itemMaterialIds}
+          numberNode={numberNode}
+          givenBadge={givenBadge}
+          itemMedia={itemMedia}
+          promptParts={promptParts}
+          promptText={promptText}
+          linesNode={linesNode}
+        />
       )
     }
 
     if (isBinaryCompact) {
       return (
-        <div
+        <BinaryCompactChoiceItem
           key={item.itemId}
-          data-choice-layout="binary-compact"
-          className="flex flex-col gap-2 border-b border-[var(--eb-paper-edge)]/60 pb-3 last:border-b-0"
-        >
-          {itemMaterialIds !== undefined && itemMaterialIds.length > 0 ? <ItemMaterials ids={itemMaterialIds} /> : null}
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex min-w-0 flex-col gap-1">
-              <NumberedRow number={numberNode} className="min-w-0">
-                {itemMedia}
-                <BilingualPrompt {...promptParts} className="text-pretty text-sm font-medium" />
-                {item.audioCue ? <AudioTrigger cue={item.audioCue} ownerBlockId={block.blockId} /> : null}
-                <BookGradeBadge status={st} label={st ? host.t(`ebook.grade.${st}`) : undefined} />
-              </NumberedRow>
-              {linesNode}
-              <BookItemHint id={hintId} text={item.hint} />
-              {correctionNode}
-            </div>
-            <div {...optionGroup} className="flex shrink-0 items-center gap-2">
-              {item.options.map((opt) => (
-                <BookChoiceButton key={opt.optionId} compact disabled={isLocked} selected={picked.has(opt.optionId)} onClick={() => toggle(opt.optionId)}>
-                  {renderInlineEmphasis(opt.label)}
-                </BookChoiceButton>
-              ))}
-            </div>
-          </div>
-        </div>
+          blockId={block.blockId}
+          item={item}
+          itemMaterialIds={itemMaterialIds}
+          numberNode={numberNode}
+          itemMedia={itemMedia}
+          promptParts={promptParts}
+          linesNode={linesNode}
+          hintId={hintId}
+          correctionNode={correctionNode}
+          optionGroup={optionGroup}
+          picked={picked}
+          status={st}
+          isLocked={isLocked}
+          host={host}
+          onToggle={toggle}
+        />
       )
     }
 
@@ -249,7 +179,7 @@ export function ExerciseChoiceView({ block, session }: { block: ChoiceBlock; ses
                 bundleSrc ? (
                   <img key={bundleIdx} src={bundleSrc} alt={`${alt} ${String(bundleIdx + 1)}`} className="size-full object-contain" />
                 ) : (
-                  <ImagePlaceholder key={bundleIdx} />
+                  <ChoiceImagePlaceholder key={bundleIdx} />
                 ),
               )}
             </div>
@@ -258,7 +188,7 @@ export function ExerciseChoiceView({ block, session }: { block: ChoiceBlock; ses
           ) : src ? (
             <img src={src} alt={alt} className="size-full object-contain" />
           ) : (
-            <ImagePlaceholder />
+            <ChoiceImagePlaceholder />
           )
           return (
             <question.VisualOptionCard
