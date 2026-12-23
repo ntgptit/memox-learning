@@ -1,0 +1,59 @@
+id: 2026-12-23-ebook-core-fill-layout-and-hangul-width
+analysis_version: 2
+title: "Core exercise-fill đặt nowrap cho câu mẫu, dùng flex-wrap chèn khoảng trắng giả trước đuôi tiếng Hàn và đo ô bằng đơn vị ch làm cắt chữ Hangul"
+status: FIXED
+kind: technical
+found_by: review
+severity: critical
+area:
+- ebooks
+class: ui-regression
+pattern: unmeasured-assumption
+symptom: |
+  Trong vòng soát UI-3 (UO-1, UO-2, US-9, N-2): (1) nhánh `given` của `exercise-fill-segments.tsx` dùng `whitespace-nowrap` khiến câu mẫu dài tràn 170–223 px khỏi khung 328 px ở 360 px; (2) bố cục `flex-wrap gap-1.5` tạo khoảng trắng giả giữa ô trống và đuôi tiếng Hàn (`고`, `에서`) gây sai chính tả và rớt dòng vụn; (3) ô điền dùng đơn vị `ch` (đo theo số `0` Latin) và trần `36ch` khiến 9/24 đáp án Hangul cả dòng bị cắt ngang.
+detection: |
+  Người soát Opus và Sonnet đo hình học DOM ở 360 px và 1440 px trên ba chương thử KGIU (UO-1, UO-2, US-9, N-2).
+direct_cause: |
+  `exercise-fill-segments.tsx` bọc đoạn `given` bằng `whitespace-nowrap`, trải các phân đoạn câu trong container `flex-wrap gap-1.5`, và `book-blank-input.tsx` tính bề rộng ô theo ký tự `ch` với trần cứng `36ch`.
+why_chain:
+- "Core giả định mọi câu điền ngắn (một cụm từ) nên dùng flex-wrap + gap và đặt nowrap cho cả nhánh `given` lẫn phần điền."
+- "Tính bề rộng ô từ số ký tự `ch` mà không đo thực tế trên câu Hangul dài (một âm tiết Hangul rộng gần 2ch) nên câu viết cả dòng bị cắt chữ."
+- "Bộ kiểm thử tự động `audit-lab.mjs` chưa đo `input`/`textarea` bị tràn (`scrollWidth > clientWidth`) và chưa kiểm clipping trên văn bản nội tuyến dài ở 360 px."
+root_cause: |
+  Thiết kế bố cục điền chỗ trống dựa trên giả định chiều rộng ký tự Latin và câu ngắn, thiếu phép đo hình học trực tiếp trên trình duyệt cho ô nhập và câu mẫu dài tiếng Hàn.
+fix: |
+  Gỡ `whitespace-nowrap` khỏi nhánh `given` và dùng `box-decoration-break: clone` để gạch chân theo từng dòng; bổ sung trường tuỳ chọn `blank.size` (`s|m|l|line`) trong schema và nhánh chiến lược `inlineFlowFill` (bật cho KGIU, giữ nguyên sách cũ) vẽ câu chảy inline trong `<p>`, dán đuôi tiếng Hàn bằng `.eb-f-glue`, đặt bề rộng theo `em` và dùng `<textarea>` tự cao cho ô cả dòng (`size: "line"`).
+escape: |
+  Unit test jsdom không chạy layout engine nên không thấy overflow của `whitespace-nowrap`, khoảng trắng do `gap-1.5`, hay `input.scrollWidth > clientWidth`; `audit-lab.mjs` bản cũ bỏ qua `input` và `textarea`.
+regression:
+  risk: low
+  affected: Nhánh `inlineFlowFill` chỉ bật qua chiến lược câu hỏi của KGIU; Tập 1–6 và TOPIK II giữ nguyên DOM và mốc hồi quy, ngoại trừ gỡ `whitespace-nowrap` ở nhánh `given` giúp tránh tràn màn nhỏ.
+  verified: Chạy `kgiu-ui4-blockers.test.tsx`, `core-regression-baseline.test.tsx`, `pnpm --filter @memox/ebook-templates run test` và kiểm đo `input`/`textarea` trong `audit-lab.mjs`.
+  ref: packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx
+similar:
+  query: 'rg -n "whitespace-nowrap|ch\b" packages/ebook-templates/src/core/blocks/exercise-fill-segments.tsx packages/ebook-templates/src/core/primitives/book-blank-input.tsx'
+  results:
+  - where: packages/ebook-templates/src/core/blocks/exercise-fill-segments.tsx:458
+    action: not_applicable
+    note: "Chỉ giữ nowrap trên nhóm ô + đuôi ngắn ở nhánh sách cũ; nhánh `given` không còn nowrap."
+  - where: packages/ebook-templates/src/core/primitives/book-blank-input.tsx:81
+    action: fixed
+    note: "Bổ sung nhánh `size` dùng đơn vị `em` và `textarea` tự cao khi `size === 'line'`."
+prevention:
+- type: test
+  what: "Test trong `kgiu-ui4-blockers.test.tsx` kiểm nhánh `given` không có `whitespace-nowrap`, `.eb-f-glue` dính đuôi không khoảng trắng, và `size: line` vẽ `<textarea>`."
+  ref: packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx
+- type: guard
+  what: "Bổ sung đo tràn chữ `input`/`textarea` (`scrollWidth > clientWidth`) và vùng chạm ≥ 44 px vào `tools/ebook-pipeline/audit-lab.mjs`."
+  ref: tools/ebook-pipeline/audit-lab.mjs
+files:
+- packages/ebook-templates/src/core/schema/blocks.ts
+- packages/ebook-templates/src/core/blocks/exercise-fill-segments.tsx
+- packages/ebook-templates/src/core/primitives/book-blank-input.tsx
+- packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx
+tags:
+- ebook
+- core
+- exercise-fill
+- hangul
+- mobile-overflow

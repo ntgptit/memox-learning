@@ -1,6 +1,6 @@
 import { renderInlineEmphasis, stripInlineEmphasis } from '../../primitives/book-inline-text.tsx'
 import { readingStrategies } from '../../strategies/defaults.tsx'
-import { defineEbookKit } from '../builder.ts'
+import { defineEbookKit, extendEbookKit } from '../builder.ts'
 import type { EbookCoreKit, EbookTemplateKit } from '../contract.ts'
 
 export const FALLBACK_READING_MARKER_CLASS = 'ebook-reading-surface'
@@ -12,37 +12,59 @@ export const fallbackReadingCoreKit: EbookCoreKit = {
       {children}
     </section>
   ),
-  ChapterHeader: ({ title, subtitle, translation, badge }) => {
+  ChapterHeader: ({ title, subtitle, translation, badge, appearance, audioCue }) => {
     const resolvedSub = subtitle ?? translation
     return (
-      <header className="flex flex-col gap-1 border-b border-border pb-4">
+      <header data-appearance={appearance} className="flex flex-col gap-1 border-b border-border pb-4">
         {badge ? <span className="text-sm font-semibold uppercase tracking-wide text-primary">{renderInlineEmphasis(badge)}</span> : null}
-        <h1 className="text-2xl font-bold text-foreground">{renderInlineEmphasis(title)}</h1>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className="text-2xl font-bold text-foreground">{renderInlineEmphasis(title)}</h1>
+          {audioCue}
+        </div>
         {resolvedSub ? <p className="text-sm text-muted-foreground">{renderInlineEmphasis(resolvedSub)}</p> : null}
       </header>
     )
   },
-  SectionHeading: ({ title, subtitle, translation, badge }) => {
+  SectionHeading: ({ title, subtitle, translation, badge, appearance, audioCue }) => {
     const resolvedSub = subtitle ?? translation
     return (
-      <div className="flex flex-col gap-1 pt-2">
+      <div data-appearance={appearance} className="flex flex-col gap-1 pt-2">
         {badge ? <span className="text-sm font-semibold text-primary">{renderInlineEmphasis(badge)}</span> : null}
-        <h2 className="text-lg font-semibold text-foreground">{renderInlineEmphasis(title)}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-semibold text-foreground">{renderInlineEmphasis(title)}</h2>
+          {audioCue}
+        </div>
         {resolvedSub ? <p className="text-sm text-muted-foreground">{renderInlineEmphasis(resolvedSub)}</p> : null}
       </div>
     )
   },
-  ExampleFrame: ({ label, variant, children }) => (
-    <div data-example-variant={variant && variant !== 'default' ? variant : undefined} className="rounded-xl border border-border bg-muted/40 p-4">
-      {label ? <div className="mb-2 text-sm font-semibold text-muted-foreground">{renderInlineEmphasis(label)}</div> : null}
+  ExampleFrame: ({ label, variant, appearance, children }) => (
+    <div
+      data-example-variant={variant && variant !== 'default' ? variant : undefined}
+      data-appearance={appearance}
+      className={
+        appearance === 'prose'
+          ? 'flex flex-col gap-2 py-1'
+          : appearance === 'formula'
+            ? 'rounded-xl border-2 border-border bg-muted/30 px-4 py-3 font-medium'
+            : 'rounded-xl border border-border bg-muted/40 p-4'
+      }
+    >
+      {label && appearance !== 'prose' ? (
+        <div className="mb-2 text-sm font-semibold text-muted-foreground">{renderInlineEmphasis(label)}</div>
+      ) : null}
       <div className="flex flex-col gap-2">{children}</div>
     </div>
   ),
-  DialogueItem: ({ speaker, children, translation }) => (
-    <div className="flex flex-col gap-1 border-l-2 border-border pl-3">
+  DialogueItem: ({ speaker, children, translation, translationLang, appearance }) => (
+    <div data-appearance={appearance} className="eb-dialogue-line flex flex-col gap-1 border-l-2 border-border pl-3">
       <span className="text-sm font-semibold text-muted-foreground">{renderInlineEmphasis(speaker)}</span>
-      <div className="text-base text-foreground">{children}</div>
-      {translation ? <p className="text-sm text-muted-foreground">{renderInlineEmphasis(translation)}</p> : null}
+      <div className="eb-dialogue-source text-base text-foreground">{children}</div>
+      {translation ? (
+        <p lang={translationLang} className="eb-dialogue-translation text-sm text-muted-foreground">
+          {renderInlineEmphasis(translation)}
+        </p>
+      ) : null}
     </div>
   ),
   VocabChip: ({ term, subtext, media, saved, onSelect }) => (
@@ -73,12 +95,23 @@ export const fallbackReadingCoreKit: EbookCoreKit = {
     ) : (
       <span className="inline-flex h-6 items-center text-base font-semibold text-foreground">{renderInlineEmphasis(value)}</span>
     ),
-  NoteCallout: ({ tone, title, children }) => (
-    <aside data-tone={tone} className="rounded-xl border border-border bg-muted/50 p-4 text-sm text-foreground">
-      {title ? <div className="mb-1 font-semibold">{renderInlineEmphasis(title)}</div> : null}
-      <div>{children}</div>
-    </aside>
-  ),
+  NoteCallout: ({ tone, title, titleTranslation, translationLang, appearance, marker, level, children }) => {
+    const indent = level === 3 ? 'pl-8' : level === 2 ? 'pl-4' : ''
+    const shell =
+      appearance === 'prose'
+        ? `text-sm text-foreground ${indent}`
+        : `rounded-xl border border-border bg-muted/50 p-4 text-sm text-foreground ${indent}`
+    return (
+      <aside data-tone={tone} data-appearance={appearance} data-note-level={level} className={shell}>
+        {title ? <div className="mb-1 font-semibold">{renderInlineEmphasis(title)}</div> : null}
+        {titleTranslation ? <p lang={translationLang} className="mb-1 text-muted-foreground">{renderInlineEmphasis(titleTranslation)}</p> : null}
+        <div className={marker ? 'flex items-baseline gap-2' : undefined}>
+          {marker ? <span data-note-marker="" className="shrink-0 font-semibold text-foreground">{renderInlineEmphasis(marker)}</span> : null}
+          <div className="min-w-0 flex-1">{children}</div>
+        </div>
+      </aside>
+    )
+  },
   IllustrationFrame: ({ src, alt, caption }) => (
     <figure className="flex flex-col gap-2">
       {src ? (
@@ -97,3 +130,12 @@ export const fallbackReadingKit: EbookTemplateKit = defineEbookKit({
   coreKit: fallbackReadingCoreKit,
   strategies: readingStrategies,
 })
+
+/** The reading kit of a book: it keeps what the book itself asks for, whatever the look of the page. */
+export function readingKitFor(bookKit: EbookTemplateKit | undefined): EbookTemplateKit {
+  if (bookKit === undefined) return fallbackReadingKit
+  const { translations, wideTables, itemPictures, exerciseBehavior } = bookKit.strategies
+  const sameBehavior = exerciseBehavior === fallbackReadingKit.strategies.exerciseBehavior
+  if (sameBehavior && translations === undefined && wideTables === undefined && itemPictures === undefined) return fallbackReadingKit
+  return extendEbookKit(fallbackReadingKit, { strategies: { translations, wideTables, itemPictures, exerciseBehavior } })
+}

@@ -371,6 +371,12 @@ importers:
 
   packages/ebook-templates:
     dependencies:
+      '@fontsource/nanum-brush-script':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/nanum-pen-script':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@fontsource/noto-serif-kr':
         specifier: ^5.3.2
         version: 5.3.2
@@ -1447,6 +1453,12 @@ packages:
 
   '@fontsource/be-vietnam-pro@5.3.1':
     resolution: {integrity: sha512-IRgg84p2LEwImHh9JfPUdBPouFkanusHC5ADv9wabs3jhjwkOmCQuihK1SIksvgTcuP31fttcKV6ghbICE5uvw==}
+
+  '@fontsource/nanum-brush-script@5.3.1':
+    resolution: {integrity: sha512-hiNeCYBng8DIYfO41AJmVe30jZl4DborO449RoHGIkV2x9rVP2kVfpO4bJSeE6bmdn98iKEwHdWDmRi8IOmmvA==}
+
+  '@fontsource/nanum-pen-script@5.3.1':
+    resolution: {integrity: sha512-rEj1lFM1bwsXuwNIg7ZIsJq9vQWoNillCEbnlH3ZD0vjreNGswMngKA+bYtxJQLrf7Kx4LjyByxhy232EfOkhA==}
 
   '@fontsource/noto-serif-kr@5.3.2':
     resolution: {integrity: sha512-Pn8CYcIFEA6LWzTlCobFuG2S50Ok4zVigM33DGl8Eo9FRSQQLaXRlj0DvjJyLkMOrsPshJr9VRn2Msa05iZYig==}
@@ -6694,6 +6706,10 @@ snapshots:
   '@fontsource-variable/noto-sans-kr@5.3.1': {}
 
   '@fontsource/be-vietnam-pro@5.3.1': {}
+
+  '@fontsource/nanum-brush-script@5.3.1': {}
+
+  '@fontsource/nanum-pen-script@5.3.1': {}
 
   '@fontsource/noto-serif-kr@5.3.2': {}
 

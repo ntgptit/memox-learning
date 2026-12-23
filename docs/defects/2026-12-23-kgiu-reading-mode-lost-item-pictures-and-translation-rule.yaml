@@ -1,0 +1,56 @@
+id: 2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule
+analysis_version: 2
+title: "Chế độ đọc của sách KGIU vẽ tranh bài nối cỡ 24 px và lặp lại bản dịch trùng chữ gốc"
+status: FIXED
+kind: technical
+found_by: review
+severity: major
+area: [ebooks]
+class: ui-regression
+pattern: partial-rollout
+symptom: |
+  Ở Chế độ đọc, tranh của mục bài tập chỉ còn cỡ một chữ và bị cắt mép, nên bài nối tranh SC 132, 135, 150, 153, 168, 254, 256 không làm được. Lời dịch giống hệt chữ gốc vẫn hiện thành dòng thứ hai.
+detection: |
+  Phiên soát độc lập mở cả hai chế độ của cùng một trang và so (SN3-01, SN3-02).
+reported: |
+  "SN3-01 là lỗi chặn: ở Chế độ đọc, tranh của mục bài tập trong sách KGIU phải thấy rõ như bản thường."
+direct_cause: |
+  Cỡ tranh nằm trong CSS dưới `[data-book=…]` và luật ẩn lời trùng nằm trong strategy `text` của kit KGIU. Chế độ đọc không ghi `data-book` và dùng kit đọc chung, nên mất cả hai.
+why_chain:
+- "Vì sao mất ở Chế độ đọc: bộ vẽ thay cả kit của sách bằng kit đọc chung."
+- "Vì sao hai luật đó đi theo kit của trang in: chúng được khai cùng phần trang trí, không tách phần người học cần ở mọi chế độ."
+- "Vì sao `wideTables` thì còn: nó được sửa riêng một lần cho bảng rộng, không thành luật chung cho mọi thứ thuộc về sách."
+- "Vì sao không ai thấy: mọi phép đo bố cục và chữ hiện chỉ mở bản thường."
+escape: |
+  Bộ đo 75 chương không có lượt Chế độ đọc; lượt so sách cũ có, nhưng không kiểm sách KGIU.
+root_cause: |
+  Không có ranh giới giữa "cách trình bày của trang in" và "điều cuốn sách cần ở mọi chế độ", và không có phép đo nào cho Chế độ đọc của KGIU.
+fix: |
+  Strategy `translations`, `itemPictures`, `wideTables` thuộc về sách; `readingKitFor` ghép chúng vào kit đọc chung. Cỡ tranh của mục nằm trong CSS của Core (`.eb-item-picture`). Sách không khai thì nhận đúng kit đọc chung như cũ.
+regression:
+  risk: medium
+  affected: Chế độ đọc của mọi sách.
+  verified: "114 chương sách cũ so với main 010766f ở Chế độ đọc, 1280 và 360 px: 0 khác. 75 chương KGIU ở Chế độ đọc, 1440 và 360 px: 0 lỗi."
+  ref: packages/ebook-templates/tests/kgiu-ui14.test.tsx
+similar:
+  query: "rg -n 'strategies\\.' packages/ebook-templates/src/core/blocks packages/ebook-templates/src/core/renderer"
+  results:
+  - where: packages/ebook-templates/src/core/strategies/text-contracts.ts
+    action: not_applicable
+    note: "Phần còn lại của strategy `text` (dấu ★, bề rộng ô trống, xuống dòng) là cách trình bày của trang in."
+  - where: packages/ebook-templates/src/core/primitives/book-cue-table.tsx
+    action: not_applicable
+    note: "`wideTables` đã đọc từ kit của sách, nay đi cùng đường `readingKitFor`."
+prevention:
+- type: test
+  what: "Kit đọc nhận ba strategy của sách; tranh của mục mang `eb-item-picture`; lời trùng chữ gốc chỉ hiện một lần."
+  ref: packages/ebook-templates/tests/kgiu-ui14.test.tsx
+- type: guard
+  what: "`check-layout-fields.mjs --mode reading` đo cỡ tranh, cách cắt, tràn ngang và lời dịch lặp ở Chế độ đọc."
+  ref: tools/ebook-pipeline/translation-checks.mjs
+files:
+- packages/ebook-templates/src/core/kit/reading/index.tsx
+- packages/ebook-templates/src/core/kit/context.tsx
+- packages/ebook-templates/src/core/strategies/text-contracts.ts
+- packages/ebook-templates/src/core/styles/primitives.css
+tags: [kgiu, reading-mode, pictures, translation]

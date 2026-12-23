@@ -1,0 +1,52 @@
+id: 2026-12-23-kgiu-correct-mark-squeezes-option-text
+analysis_version: 2
+title: "Ở 360 px, nhãn 'Đáp án đúng' bóp chữ của lựa chọn dài thành cột hẹp"
+status: FIXED
+kind: technical
+found_by: review
+severity: minor
+area: [ebooks]
+class: ui-regression
+pattern: verification-scope-gap
+symptom: |
+  TC 130 câu 3: hiện đáp án xong, lựa chọn ④ từ ba dòng thành tám dòng, mỗi dòng một hai từ. 122 trong 198 lựa chọn đúng cao thêm từ 20 px ở 360 px.
+detection: |
+  Phiên soát Opus vòng 2 đo chiều cao lựa chọn trước và sau khi hiện đáp án.
+reported: |
+  "Nhãn nằm cùng hàng và không co, nên lựa chọn dài bị dồn vào cột hẹp."
+direct_cause: |
+  Trong `KgiuChoiceOption`, nhãn `shrink-0` là phần tử thứ ba của hàng `flex`, nên lấy chỗ của chữ ở mọi bề rộng.
+why_chain:
+- "Vì sao chữ thành cột hẹp: nhãn chiếm khoảng 90 px của hàng rộng khoảng 210 px."
+- "Vì sao không ai thấy: bộ đo 75 chương chỉ mở trang, chưa làm bài và chưa bấm Xem đáp án."
+- "Vì sao lỗi cùng loại đã sửa mà còn sót: lần trước (nhãn chấm chen cạnh đề) chỉ sửa và đo phần đề, không rà các nhãn khác hiện ra sau khi kiểm bài."
+escape: |
+  Phép đo ở 360 px chỉ xét trạng thái chưa làm bài.
+root_cause: |
+  Trạng thái sau khi kiểm bài không nằm trong phạm vi đo bố cục.
+fix: |
+  Chữ và nhãn nằm chung một khung: khung hẹp xếp dọc (nhãn dưới chữ), từ 640 px xếp ngang như cũ. Hàng chỉ có số ①②③④ vẫn xếp ngang.
+regression:
+  risk: low
+  affected: Lựa chọn của câu trắc nghiệm KGIU sau khi hiện đáp án, khung hẹp.
+  verified: "Đo 75 chương ở 360 px: số dòng chữ của mỗi lựa chọn trước và sau khi hiện đáp án bằng nhau; bản dựng cũ đỏ ở TC 130, TC 190, TC 354, CC."
+  ref: packages/ebook-templates/tests/kgiu-ui14.test.tsx
+similar:
+  query: "rg -n 'data-revealed-correct|data-grade' packages/ebook-templates/src/series/korean-grammar-in-use"
+  results:
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/choice-helpers.tsx
+    action: fixed
+    note: "Nhãn xuống dưới chữ ở khung hẹp."
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/inline-choice-mark.tsx
+    action: not_applicable
+    note: "Lựa chọn trong câu chỉ thêm dấu ✓, chữ của nhãn ẩn cho trình đọc màn hình."
+prevention:
+- type: test
+  what: "Nhãn đáp án đúng nằm trong khung xếp dọc cùng chữ của lựa chọn."
+  ref: packages/ebook-templates/tests/kgiu-ui14.test.tsx
+- type: guard
+  what: "Ở 360 px, làm và kiểm mọi câu trắc nghiệm rồi so số dòng chữ của từng lựa chọn trước và sau."
+  ref: tools/ebook-pipeline/question-text-checks.mjs
+files:
+- packages/ebook-templates/src/series/korean-grammar-in-use/choice-helpers.tsx
+tags: [kgiu, mobile, choice]

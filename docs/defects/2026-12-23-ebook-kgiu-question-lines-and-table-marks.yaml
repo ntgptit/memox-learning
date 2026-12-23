@@ -1,0 +1,56 @@
+id: 2026-12-23-ebook-kgiu-question-lines-and-table-marks
+analysis_version: 2
+title: "Dòng chữ của câu hỏi và nét của bảng KGIU sai chỗ: dấu câu rời ô trống, lời thoại thẳng nhãn, thiếu vạch, số hàng bị ngắt"
+status: FIXED
+kind: technical
+found_by: review
+severity: major
+area: [ebooks]
+class: ui-regression
+pattern: verification-scope-gap
+symptom: |
+  Dấu ")." và dấu nháy đứng một mình ở đầu dòng sau ô trống (Advanced 342). Lời thoại 가/나 trong đề trắc nghiệm xuống dòng dưới nhãn thay vì dưới chữ (58 câu trên 26 trang). Sơ đồ câu thứ hai của Beginner 14 gạch dưới cả từ trong khi sách chỉ gạch trợ từ. Bảng Intermediate 126 thiếu vạch giữa hai hàng đầu. Số trang đè lên khung gạch đứt của trang kiểm tra (Intermediate 112, 190). Trong một cột có ô canh giữa, ô canh trái, và ví dụ có dấu (○) (×) bị canh giữa. Số hàng "(1)" vỡ thành hai dòng ở 1440 px (Advanced 80, 254).
+detection: |
+  Phiên soát Opus so từng trang với bản in ở 1280 và 360 px. Số hàng bị vỡ do agent thấy khi viết phép đo mới.
+direct_cause: |
+  Ô trống trong câu và chữ quanh nó là các phần tử rời, trình duyệt được ngắt dòng giữa chúng. Đề nhiều dòng vẽ nhãn và chữ trong cùng một đoạn. Luật CSS "hàng giữa của nhóm không có vạch" và luật canh giữa cụm ngắn áp cho mọi kiểu bảng, kể cả `situation-table`. Ô số hàng cho ngắt ở mọi ký tự nên bề rộng tối thiểu của nó là một ký tự.
+why_chain:
+- "Vì sao luật bảng áp quá rộng: chúng viết cho `compare-table` nhưng selector nhận mọi bảng trong khung."
+- "Vì sao không ai thấy: mỗi luật chỉ được xem ở trang mà nó được viết ra."
+- "Vì sao bộ đo không báo: nó đo các trường khai trong dữ liệu. Chỗ ngắt dòng, vạch của từng hàng và cách canh của từng cột không phải là trường, nên không có phép đo nào hỏi tới."
+escape: |
+  `ui-12.md` ghi bảng 126 "đủ vạch" từ một ảnh thu nhỏ. Bộ đo bố cục và bộ đo chữ hiện đều xanh.
+root_cause: |
+  Bộ đo chỉ kiểm điều dữ liệu khai, chưa kiểm những quy ước chung của trang in: chữ thẳng cột, dấu câu dính chữ, mỗi hàng một vạch.
+fix: |
+  Khi kit bật `strategies.text.blankPunctuation`, Core bọc ô trống cùng dấu chạm vào nó trong một thẻ không có kiểu. Core cũng đặt thuộc tính cho nhãn, chữ của từng dòng đề; kit giữ thẻ đó trên một dòng và xếp nhãn, chữ thành hai cột. Sơ đồ câu suy ra "gạch một phần" từ chữ đậm chỉ phủ một phần của từ. Luật bỏ vạch và luật canh giữa không áp cho `situation-table`. Khung gạch đứt dừng trên số trang. Số hàng không ngắt.
+regression:
+  risk: medium
+  affected: "Đề trắc nghiệm nhiều dòng, ô trống trong câu, `sentence`, `situation-table`, trang kiểm tra Intermediate. Ở sách khác Core chỉ thêm thuộc tính không có kiểu; lượt so đầu thấy năm trang TOPIK bị tách chữ quanh ô trống nên việc bọc được chuyển cho kit bật."
+  verified: "`measureQuestionText` trên 75 chương, 1440 và 360 px: 0 sai. Trước khi sửa số hàng, phép đo báo đúng 11 hàng của hai bảng."
+  ref: tools/ebook-pipeline/question-text-checks.mjs
+similar:
+  query: "rg -n 'data-group-mid|markSignAndPhraseCells|overflow-wrap: anywhere' packages/ebook-templates/src/series/korean-grammar-in-use"
+  results:
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/styles/tables-core.css
+    action: fixed
+    note: "Luật hàng giữa của nhóm loại `situation-table`."
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/cue-table.tsx
+    action: fixed
+    note: "Chỉ `compare-table` canh giữa cụm ngắn."
+prevention:
+- type: guard
+  what: "`measureQuestionText` kiểm: dấu câu cùng dòng với ô trống, lời thoại thẳng cột, vạch dưới mọi hàng, một cách canh cho mỗi cột, số hàng không ngắt, khung không đè số trang."
+  ref: tools/ebook-pipeline/question-text-checks.mjs
+- type: test
+  what: "Dữ liệu tự viết cho ô trống có dấu nháy, đề hai lời thoại, sơ đồ gạch một phần và ví dụ có dấu (○)."
+  ref: packages/ebook-templates/tests/kgiu-ui13.test.tsx
+files:
+- packages/ebook-templates/src/core/primitives/book-inline-text.tsx
+- packages/ebook-templates/src/core/blocks/exercise-choice-items.tsx
+- packages/ebook-templates/src/series/korean-grammar-in-use/cue-table-helpers.tsx
+- packages/ebook-templates/src/series/korean-grammar-in-use/styles/question-text.css
+- packages/ebook-templates/src/series/korean-grammar-in-use/styles/tables-core.css
+- packages/ebook-templates/src/series/korean-grammar-in-use/styles/tables-variants.css
+- packages/ebook-templates/src/series/korean-grammar-in-use/styles/print-details-intermediate.css
+tags: [ebooks, kgiu, table, exercise]

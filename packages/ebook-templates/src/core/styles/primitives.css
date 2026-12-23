@@ -89,6 +89,12 @@
   --eb-evidence-badge-ink: #18181b;
 }
 
+[data-ebook-root] .eb-dialogue-translation-box {
+  background-color: var(--eb-surface-soft);
+  border-color: var(--eb-paper-edge);
+  color: var(--eb-ink-muted);
+}
+
 [data-ebook-root] .eb-accent-ink {
   color: var(--eb-ink-accent);
 }
@@ -145,6 +151,212 @@
   margin-bottom: -3px;
   border-bottom-width: 2px;
   border-bottom-color: var(--eb-accent);
+}
+
+[data-ebook-root] .eb-blank-textarea {
+  height: auto;
+  min-height: max(1.9rem, calc(1.9rem * var(--eb-font-scale, 1)));
+}
+
+[data-ebook-root] .eb-blank-textarea:focus,
+[data-ebook-root] .eb-blank-textarea:focus-visible {
+  height: auto;
+  padding-bottom: 2px;
+  margin-bottom: 0;
+}
+
+/* Books whose exercise pictures hold what the learner reads (strategies.itemPictures), in every mode */
+[data-ebook-root] .eb-item-picture {
+  width: clamp(5.25rem, 30%, 8rem);
+  min-width: 5.25rem;
+  height: auto;
+  max-height: 8rem;
+}
+
+/* Books whose kit holds the first column of a wide table (strategies.wideTables), in every mode */
+[data-ebook-root]:where([data-wide-tables="hold-first-column"]) .eb-cue-table-scroll {
+  background-image:
+    linear-gradient(to right, var(--eb-paper), var(--eb-paper)),
+    linear-gradient(to right, var(--eb-paper), var(--eb-paper)),
+    linear-gradient(to right, color-mix(in srgb, var(--eb-ink) 14%, transparent), transparent),
+    linear-gradient(to left, color-mix(in srgb, var(--eb-ink) 14%, transparent), transparent);
+  background-position: left center, right center, left center, right center;
+  background-repeat: no-repeat;
+  background-size: 20px 100%, 20px 100%, 14px 100%, 14px 100%;
+  background-attachment: local, local, scroll, scroll;
+}
+
+@media (max-width: 639px) {
+  [data-ebook-root]:where([data-wide-tables="hold-first-column"]) .eb-cue-table-scroll:not([data-first-column="scrolls"]) table.eb-cue-table-sticky [data-sticky-col="true"] {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background-color: var(--eb-paper);
+  }
+
+  [data-ebook-root]:where([data-wide-tables="hold-first-column"]) .eb-cue-table-scroll:not([data-first-column="scrolls"]) table.eb-cue-table-sticky thead [data-sticky-col="true"] {
+    background-color: var(--eb-table-head-bg, var(--eb-surface-soft));
+  }
+}
+
+/* The same books in reading mode: no word leaves its cell, and a column of example sentences keeps a readable width; the table scrolls instead */
+[data-ebook-root]:where([data-ebook-mode="reading"][data-wide-tables]) [data-cell-speakers],
+[data-ebook-root]:where([data-ebook-mode="reading"][data-wide-tables]) [data-cell-line-row="marked"] {
+  grid-template-columns: auto minmax(min-content, 1fr);
+}
+
+[data-ebook-root]:where([data-ebook-mode="reading"][data-wide-tables]) [data-cell-line-body] {
+  min-width: min-content;
+}
+
+[data-ebook-root]:where([data-ebook-mode="reading"][data-wide-tables]) [data-cell-examples] {
+  min-width: calc(8rem * var(--eb-font-scale, 1));
+}
+
+[data-ebook-root] .eb-f-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.5rem;
+  align-items: baseline;
+}
+
+[data-ebook-root] .eb-f-item[data-no-num="true"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-ebook-root] .eb-f-lines {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.25rem 0.75rem;
+  align-items: baseline;
+  min-width: 0;
+  flex: 1 1 0%;
+}
+
+[data-ebook-root] .eb-f-who {
+  grid-column: 1;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+[data-ebook-root] .eb-f-text {
+  grid-column: 2;
+  min-width: 0;
+  line-height: 1.95;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+[data-ebook-root] .eb-f-lines[data-solo="true"] .eb-f-text {
+  grid-column: 1 / -1;
+}
+
+[data-ebook-root] .eb-f-text[data-fill="line"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem;
+}
+
+[data-ebook-root] .eb-f-glue {
+  white-space: nowrap;
+}
+
+[data-ebook-root] .eb-f-text[data-fill="line"] .eb-f-glue[data-has-line="true"] {
+  flex: 1 1 8em;
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+[data-ebook-root] .eb-f-text[data-fill="line"]:has([data-flow-word]) {
+  column-gap: 0;
+}
+
+[data-ebook-root] .eb-f-text [data-flow-word] {
+  white-space: break-spaces;
+  max-width: 100%;
+}
+
+[data-ebook-root] .eb-f-line-break {
+  flex-basis: 100%;
+  height: 0;
+}
+
+[data-ebook-root] .eb-f-slot {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: baseline;
+  max-width: calc(100% - var(--eb-f-tail, 1.2em));
+}
+
+[data-ebook-root] .eb-f-slot[data-size="line"] {
+  flex: 1 1 0%;
+  min-width: 0;
+  width: auto;
+  max-width: 100%;
+}
+
+[data-ebook-root] .eb-f-hint {
+  font-size: calc(0.8125rem * var(--eb-font-scale, 1));
+  line-height: 1.3;
+  white-space: normal;
+  text-align: center;
+  color: var(--eb-ink-muted);
+  margin-top: 0.25rem;
+}
+
+[data-ebook-root] .eb-f-given {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  text-decoration-thickness: 1.5px;
+  white-space: normal;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+[data-ebook-root] .eb-f-status {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+[data-ebook-root] .eb-f-lines[data-solo="true"] .eb-f-status {
+  grid-column: 1 / -1;
+}
+
+[data-ebook-root] .eb-f-tr {
+  grid-column: 2;
+  margin-top: 0.25rem;
+}
+
+[data-ebook-root] .eb-f-lines[data-solo="true"] .eb-f-tr {
+  grid-column: 1 / -1;
+}
+
+[data-ebook-root] .eb-revealed-answer {
+  font-size: calc(0.875rem * var(--eb-font-scale, 1));
+  color: var(--eb-grade-correct-ink);
+  font-weight: 600;
+}
+
+@media (max-width: 639px) {
+  [data-ebook-root] [data-zoom-scroll="true"] > * {
+    min-width: 560px;
+  }
+
+  [data-ebook-root] [data-zoom-scroll="true"] img {
+    width: 100%;
+    max-width: none;
+  }
 }
 
 [data-ebook-root] .eb-blank-input[data-grade-status="correct"] {
@@ -235,6 +447,14 @@
 
 [data-ebook-root] button.eb-image-card:hover:not(:disabled) {
   border-color: var(--eb-accent);
+}
+
+/* The right option after "show answers", where the question strategy of the book has no look of its own */
+[data-ebook-root] .eb-choice-btn:where([data-choice-correct-revealed]),
+[data-ebook-root] .eb-image-card:where([data-choice-correct-revealed]) {
+  border-color: var(--eb-grade-correct-ink);
+  background-color: var(--eb-grade-correct-bg);
+  opacity: 1;
 }
 
 [data-ebook-root] .eb-text-underline {
@@ -688,6 +908,23 @@
 [data-ebook-root] .eb-chart-caption-badge {
   background-color: var(--eb-ink);
   color: var(--eb-paper);
+}
+
+[data-ebook-root] .eb-given-answer {
+  color: var(--eb-ink-accent);
+  border-color: var(--eb-accent);
+}
+
+[data-ebook-root] .eb-given-choice-selected {
+  background-color: var(--eb-accent-soft);
+  border-color: var(--eb-accent);
+  color: var(--eb-ink-accent);
+}
+
+[data-ebook-root] .eb-given-badge {
+  background-color: var(--eb-surface-soft);
+  border: 1px solid var(--eb-paper-edge);
+  color: var(--eb-ink-muted);
 }
 
 @media (min-width: 640px) {

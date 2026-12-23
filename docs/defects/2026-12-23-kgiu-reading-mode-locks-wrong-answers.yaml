@@ -1,0 +1,64 @@
+id: 2026-12-23-kgiu-reading-mode-locks-wrong-answers
+analysis_version: 2
+title: "Chế độ đọc khoá ngay câu sai và không cho xem đáp án, khác cách chấm của cuốn sách"
+status: FIXED
+kind: technical
+found_by: review
+severity: major
+area: [ebooks]
+class: ui-regression
+pattern: partial-rollout
+symptom: |
+  Ở chế độ đọc của KGIU, kiểm bài xong câu sai bị khoá và không có nút Xem đáp án. Khi truyền cách chấm của sách qua thì nút có mà bấm không hiện gì ở bài điền, bài chọn và bài nối.
+detection: |
+  Lead đối chiếu chế độ đọc với `review/ui-final.md` mục 1 điểm 3.
+reported: |
+  "Chế độ đọc phải giữ cách chấm của cuốn sách."
+direct_cause: |
+  `readingKitFor` không chuyển `exerciseBehavior`. Các view mặc định của Core (đoạn điền chuẩn, nút lựa chọn, bài nối) chưa từng vẽ đáp án đã hiện, vì trước đó chỉ kit KGIU ở bản thường có trạng thái này.
+why_chain:
+- "Vì sao câu sai bị khoá: kit của chế độ đọc dùng cách chấm mặc định."
+- "Vì sao cách chấm bị mất: danh sách strategy chuyển sang chế độ đọc viết theo từng lỗi gặp phải, không rà cả danh sách strategy của sách."
+- "Vì sao view mặc định thiếu đáp án: khi thêm cách chấm thử lại rồi xem đáp án, chỉ sửa các view mà bản thường của KGIU dùng."
+- "Vì sao không bắt được: không có phép đo nào làm bài ở chế độ đọc."
+escape: |
+  Test và phép đo của Xem đáp án chỉ chạy ở bản thường.
+root_cause: |
+  Hành vi mới của bài tập được nối cho một chế độ mà không có danh sách view phải theo.
+fix: |
+  `readingKitFor` chuyển `exerciseBehavior`; sách khai cách khoá mặc định vẫn dùng đúng kit đọc cũ. Đoạn điền chuẩn, bài điền dạng hội thoại, nút lựa chọn, thẻ tranh và bài nối của Core vẽ đáp án khi strategy cho hiện. Ở màn hẹp nhãn nằm dưới chữ của lựa chọn.
+regression:
+  risk: medium
+  affected: Bài tập của KGIU ở chế độ đọc; bài hai lựa chọn ngắn cả ở bản thường.
+  verified: "Làm sai, kiểm và xem đáp án mọi bài tập của 75 chương ở chế độ đọc: số đáp án vẽ ra không ít hơn số câu báo; sách cũ so với main 010766f trước và sau khi kiểm bài."
+  ref: packages/ebook-templates/tests/kgiu-ui16.test.tsx
+similar:
+  query: "rg -n 'isAnswerRevealed' packages/ebook-templates/src/core/blocks"
+  results:
+  - where: packages/ebook-templates/src/core/blocks/exercise-fill-segments.tsx
+    action: fixed
+    note: "Đoạn điền chuẩn hiện đáp án cạnh chỗ trống."
+  - where: packages/ebook-templates/src/core/blocks/exercise-match.tsx
+    action: fixed
+    note: "Nút đúng của bài nối được đánh dấu."
+  - where: packages/ebook-templates/src/core/blocks/exercise-order.tsx
+    action: not_applicable
+    note: "KGIU không có bài sắp xếp; sách khác khoá ngay nên không có trạng thái này."
+  - where: packages/ebook-templates/src/core/blocks/exercise-table.tsx
+    action: not_applicable
+    note: "KGIU không có bài điền trong bảng."
+prevention:
+- type: test
+  what: "Bài điền, bài chọn, lựa chọn trong câu và bài nối đều hiện đáp án ở chế độ đọc."
+  ref: packages/ebook-templates/tests/kgiu-ui16.test.tsx
+- type: guard
+  what: "Chế độ đọc: làm mọi bài, bấm Xem đáp án, đếm đáp án vẽ ra."
+  ref: tools/ebook-pipeline/translation-checks.mjs
+files:
+- packages/ebook-templates/src/core/kit/reading/index.tsx
+- packages/ebook-templates/src/core/blocks/exercise-fill-segments.tsx
+- packages/ebook-templates/src/core/blocks/exercise-match.tsx
+- packages/ebook-templates/src/core/blocks/exercise-choice.tsx
+- packages/ebook-templates/src/core/primitives/book-choice-controls.tsx
+- packages/ebook-templates/src/core/strategies/question-textbook.tsx
+tags: [kgiu, reading, exercise]

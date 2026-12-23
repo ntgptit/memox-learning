@@ -1,0 +1,34 @@
+/* Words of a picture that the exercise asks about are text to read, not a caption */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-frame-kind="exercise"] [data-block-kind="illustration-gallery"] figcaption:not([data-kgiu-gallery-cap]) {
+  color: var(--eb-ink);
+  font-size: calc(0.9375rem * var(--eb-font-scale, 1));
+}
+
+@media (max-width: 639px) {
+  /* A sentence of four words fits the page without scrolling */
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-table="sentence"] table {
+    border-spacing: 0.125rem 0;
+  }
+
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-table="sentence"] tbody tr:first-child td {
+    font-size: calc(1.0625rem * var(--eb-font-scale, 1));
+  }
+
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-table="sentence"] tbody tr:nth-child(2) td {
+    font-size: calc(0.75rem * var(--eb-font-scale, 1));
+  }
+
+  /* A table whose first column is a picture: a small picture leaves the room to the words */
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="default"] table:has(tbody td img) {
+    width: 100%;
+  }
+
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="default"] table:has(tbody td img) :is(th, td) {
+    min-width: 0;
+  }
+
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="default"] table:has(tbody td img) td img {
+    width: 4.5rem;
+    max-width: none;
+  }
+}

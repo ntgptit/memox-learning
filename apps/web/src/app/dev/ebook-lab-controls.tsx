@@ -17,6 +17,8 @@ export function EbookShadcnButton({
   children,
   onClick,
   disabled,
+  ariaDisabled,
+  dataAction,
   variant = 'outline',
   size = 'sm',
   ariaLabel,
@@ -30,10 +32,13 @@ export function EbookShadcnButton({
       variant={BUTTON_VARIANT[variant]}
       size={size === 'sm' ? 'sm' : 'default'}
       disabled={disabled}
+      aria-disabled={ariaDisabled || undefined}
+      data-action={dataAction}
       aria-label={ariaLabel}
       aria-pressed={ariaPressed}
       aria-expanded={ariaExpanded}
-      onClick={onClick}
+      className={ariaDisabled ? 'cursor-not-allowed opacity-50' : undefined}
+      onClick={ariaDisabled ? undefined : onClick}
     >
       {children}
     </Button>

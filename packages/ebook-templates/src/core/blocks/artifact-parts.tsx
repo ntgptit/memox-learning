@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { useHost } from '../kit/context.tsx'
 import { renderInlineEmphasis } from '../primitives/index.ts'
 import { translationKey, type EbookBlock } from '../schema/index.ts'
+import { resolveTranslation } from './translation-text.ts'
 
 export type ArtifactCardBlock = Extract<EbookBlock, { kind: 'artifact-card' }>
 export type ArtifactField = NonNullable<ArtifactCardBlock['payload']['fields']>[number]
@@ -145,12 +146,16 @@ const PARAGRAPH_LAYOUT_CLASS: Partial<Record<LineLayout, string>> = {
 
 export function LineText({ line, quoted = false }: { line: ArtifactLine; quoted?: boolean }): ReactNode {
   const host = useHost()
-  const translated = host.showTranslation ? host.translations[translationKey.line(line.lineId)] : undefined
   const text = quoted ? line.text.slice(2) : line.text
+  const translated = resolveTranslation(host, translationKey.line(line.lineId), text)
   return (
     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-      <span className="max-w-prose whitespace-pre-line break-words text-pretty text-sm leading-relaxed">{renderInlineEmphasis(text)}</span>
-      {translated ? <span className="eb-muted-ink max-w-prose whitespace-pre-line break-words text-pretty text-sm">{renderInlineEmphasis(translated)}</span> : null}
+      <span data-artifact-line-text="" className="max-w-prose whitespace-pre-line break-words text-pretty text-sm leading-relaxed">{renderInlineEmphasis(text)}</span>
+      {translated ? (
+        <span lang={host.translationLang} className="eb-muted-ink max-w-prose whitespace-pre-line break-words text-pretty text-sm">
+          {renderInlineEmphasis(translated)}
+        </span>
+      ) : null}
     </span>
   )
 }

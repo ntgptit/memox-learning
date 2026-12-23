@@ -5,6 +5,7 @@ import type { EbookCoreKit, EbookOptionalCapabilities, EbookTemplateKit } from '
 import { renderInlineEmphasis, stripInlineEmphasis } from '../../../../core/primitives/book-inline-text.tsx'
 import { mergeRowNotesIntoLastCell } from '../../../../core/primitives/book-table-notes.tsx'
 import { printChartStrategy } from '../../../../core/strategies/chart-print.tsx'
+import { lockOnCheckBehavior } from '../../../../core/strategies/exercise-behavior.ts'
 import { createSplitAsidePageLayout } from '../../../../core/strategies/page-layout.tsx'
 import { headphoneAudioStrategy } from './audio-strategy.tsx'
 import { ChapterTriangle, HanjiTexture, LatticeCorner } from './ornaments.tsx'
@@ -478,6 +479,7 @@ export const topikRecipeKit: EbookTemplateKit = defineEbookKit({
     }),
     chart: printChartStrategy,
     question: examPaperQuestionStrategy,
+    exerciseBehavior: lockOnCheckBehavior,
     writeSurface: wongojiWriteStrategy,
     audioTrigger: headphoneAudioStrategy,
   },

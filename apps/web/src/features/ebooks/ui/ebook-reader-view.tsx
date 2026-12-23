@@ -46,6 +46,7 @@ export interface EbookReaderViewProps {
   showStudyGuide?: boolean
   selectedLanguageId: number | null
   activePageId: string | null
+  initialTargetPageId?: string | null
   offlineStatus: 'offline' | 'online'
   downloadBusy: boolean
   downloadedOnDevice?: boolean
@@ -88,6 +89,7 @@ export function EbookReaderView({
   showStudyGuide = true,
   selectedLanguageId,
   activePageId,
+  initialTargetPageId = null,
   offlineStatus,
   downloadBusy,
   downloadedOnDevice = false,
@@ -297,6 +299,7 @@ export function EbookReaderView({
           volume={loadedVolume}
           mode={mode}
           activePageId={activePageId}
+          initialTargetPageId={initialTargetPageId}
           fontScale={font?.scale}
           showStudyGuide={showStudyGuide}
           availableMediaAssetIds={availableMediaAssetIds}

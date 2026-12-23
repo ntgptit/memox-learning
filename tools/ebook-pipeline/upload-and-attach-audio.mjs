@@ -9,10 +9,10 @@ import { pathToFileURL } from 'node:url'
 import {
   DEFAULTS,
   MissingAudioFileError,
-  TRACK_KEY_RE,
   adminClient,
   bookFromArgs,
   callMedia,
+  expectedTrackLabel,
   findBook,
   pad2,
   parseArgs,
@@ -40,14 +40,13 @@ export function checkTracks(book, tracks, { probe = probeMs, resolveFile = null,
   const verifiedFiles = new Map()
   const seen = new Set()
   for (const t of tracks) {
-    const m = TRACK_KEY_RE.exec(t.trackKey ?? '')
-    if (!m) {
-      problems.push(`${t.trackKey}: trackKey is not "cdX-track-NN"`)
+    const label = expectedTrackLabel(t.trackKey)
+    if (!label) {
+      problems.push(`${t.trackKey}: trackKey is not "cdX-track-NN" or "track-NNN"`)
       continue
     }
     if (seen.has(t.trackKey)) problems.push(`${t.trackKey}: listed twice in track-map.json`)
     seen.add(t.trackKey)
-    const label = `CD${m[1]} TRACK ${m[2]}`
     if (t.label !== label) problems.push(`${t.trackKey}: label "${t.label}", expected "${label}"`)
     let fileName
     try {
