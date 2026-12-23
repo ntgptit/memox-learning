@@ -10,6 +10,14 @@ export interface OnlinePaletteEbook {
   chapterCount: number
 }
 
+export interface OnlineCatalogueEbook extends OnlinePaletteEbook {
+  coverMediaId: string | null
+}
+
+export interface OnlineContinueEbooksWithCatalogue extends OnlineContinueEbooks {
+  catalogue: OnlineCatalogueEbook[]
+}
+
 interface LookupBookRow {
   id: string
   series_id: string
@@ -62,6 +70,37 @@ function visibleChapters(client: SupabaseClient) {
     .is('deleted_at', null)
 }
 
+const NO_SERIES_SORT_ORDER = 9999
+
+function catalogueEbooks(
+  bookRows: readonly LookupBookRow[],
+  seriesRows: readonly LookupSeriesRow[],
+  chapterRows: readonly LookupChapterRow[],
+): OnlineCatalogueEbook[] {
+  const seriesById = new Map(seriesRows.map((row) => [row.id, row]))
+  const chapterCounts = new Map<string, number>()
+  for (const row of chapterRows) {
+    chapterCounts.set(row.ebook_id, (chapterCounts.get(row.ebook_id) ?? 0) + 1)
+  }
+  return bookRows
+    .map((row) => {
+      const series = seriesById.get(row.series_id)
+      return {
+        sortOrder: series?.sort_order ?? NO_SERIES_SORT_ORDER,
+        entry: {
+          id: row.id,
+          title: row.title,
+          level: row.level,
+          seriesTitle: series?.title ?? '',
+          coverMediaId: row.cover_media_id,
+          chapterCount: chapterCounts.get(row.id) ?? 0,
+        },
+      }
+    })
+    .sort((a, b) => a.sortOrder - b.sortOrder || a.entry.title.localeCompare(b.entry.title))
+    .map((item) => item.entry)
+}
+
 export async function fetchOnlinePaletteEbooks(client: SupabaseClient): Promise<OnlinePaletteEbook[]> {
   const [booksRes, seriesRes, chaptersRes] = await Promise.all([
     visibleBooks(client),
@@ -71,30 +110,14 @@ export async function fetchOnlinePaletteEbooks(client: SupabaseClient): Promise<
   for (const res of [booksRes, seriesRes, chaptersRes]) {
     if (res.error) throw res.error
   }
-  const seriesById = new Map(((seriesRes.data ?? []) as LookupSeriesRow[]).map((row) => [row.id, row]))
-  const chapterCounts = new Map<string, number>()
-  for (const row of (chaptersRes.data ?? []) as LookupChapterRow[]) {
-    chapterCounts.set(row.ebook_id, (chapterCounts.get(row.ebook_id) ?? 0) + 1)
-  }
-  return ((booksRes.data ?? []) as LookupBookRow[])
-    .map((row) => {
-      const series = seriesById.get(row.series_id)
-      return {
-        sortOrder: series?.sort_order ?? 9999,
-        entry: {
-          id: row.id,
-          title: row.title,
-          level: row.level,
-          seriesTitle: series?.title ?? '',
-          chapterCount: chapterCounts.get(row.id) ?? 0,
-        },
-      }
-    })
-    .sort((a, b) => a.sortOrder - b.sortOrder || a.entry.title.localeCompare(b.entry.title))
-    .map((item) => item.entry)
+  return catalogueEbooks(
+    (booksRes.data ?? []) as LookupBookRow[],
+    (seriesRes.data ?? []) as LookupSeriesRow[],
+    (chaptersRes.data ?? []) as LookupChapterRow[],
+  ).map(({ id, title, level, seriesTitle, chapterCount }) => ({ id, title, level, seriesTitle, chapterCount }))
 }
 
-export async function fetchOnlineContinueEbooks(client: SupabaseClient, limit: number): Promise<OnlineContinueEbooks> {
+export async function fetchOnlineContinueEbooks(client: SupabaseClient, limit: number): Promise<OnlineContinueEbooksWithCatalogue> {
   const [booksRes, seriesRes, chaptersRes, bookProgressRes, chapterProgressRes] = await Promise.all([
     visibleBooks(client),
     publishedSeries(client),
@@ -105,21 +128,15 @@ export async function fetchOnlineContinueEbooks(client: SupabaseClient, limit: n
   for (const res of [booksRes, seriesRes, chaptersRes, bookProgressRes, chapterProgressRes]) {
     if (res.error) throw res.error
   }
-  const seriesById = new Map(((seriesRes.data ?? []) as LookupSeriesRow[]).map((row) => [row.id, row]))
+  const chapterRows = (chaptersRes.data ?? []) as LookupChapterRow[]
+  const catalogue = catalogueEbooks((booksRes.data ?? []) as LookupBookRow[], (seriesRes.data ?? []) as LookupSeriesRow[], chapterRows)
   const toProgress = (row: LookupProgressRow) => ({
     ebookId: row.ebook_id,
     chapterId: row.chapter_id,
     readAt: row.read_at,
     updatedAt: row.updated_at,
   })
-  const books = ((booksRes.data ?? []) as LookupBookRow[]).map((row) => ({
-    id: row.id,
-    title: row.title,
-    seriesTitle: seriesById.get(row.series_id)?.title ?? '',
-    level: row.level,
-    coverMediaId: row.cover_media_id,
-  }))
-  const chapters = ((chaptersRes.data ?? []) as LookupChapterRow[]).map((row) => ({
+  const chapters = chapterRows.map((row) => ({
     id: row.id,
     ebookId: row.ebook_id,
     chapterNumber: Number(row.chapter_number),
@@ -128,7 +145,7 @@ export async function fetchOnlineContinueEbooks(client: SupabaseClient, limit: n
   }))
   const rows = buildContinueEbooks(
     {
-      books,
+      books: catalogue,
       chapters,
       bookProgress: ((bookProgressRes.data ?? []) as LookupProgressRow[]).map(toProgress),
       chapterProgress: ((chapterProgressRes.data ?? []) as LookupProgressRow[]).map((row) => ({
@@ -138,5 +155,5 @@ export async function fetchOnlineContinueEbooks(client: SupabaseClient, limit: n
     },
     limit,
   )
-  return { rows, readableChapterIdsByBook: readableChapterIdsByBook(books, chapters) }
+  return { rows, readableChapterIdsByBook: readableChapterIdsByBook(catalogue, chapters), catalogue }
 }

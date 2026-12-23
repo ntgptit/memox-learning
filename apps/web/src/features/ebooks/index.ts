@@ -1,7 +1,6 @@
 export { CONTINUE_EBOOK_LIMIT, CONTINUE_EBOOK_TABLES, readContinueEbooks, type ContinueReadingEbook } from './data/continue-reading'
 export { reconcileContinueEbooks, type OnlineContinueEbooks } from './domain/continue-ebook-model'
-export { fetchOnlineContinueEbooks, fetchOnlinePaletteEbooks, type OnlinePaletteEbook } from './data/ebook-online-lookups'
-export { fetchOnlineEbookShelf } from './data/ebook-online-api'
+export { fetchOnlineContinueEbooks, fetchOnlinePaletteEbooks, type OnlineCatalogueEbook, type OnlinePaletteEbook } from './data/ebook-online-lookups'
 export { EBOOK_CATALOGUE_TABLES, readEbookShelf } from './data/ebook-repository'
 export { countOfflineEbooks, OFFLINE_EBOOK_TABLES } from './data/offline-ebooks'
 export type { EbookSummary } from './domain/ebook-models'
