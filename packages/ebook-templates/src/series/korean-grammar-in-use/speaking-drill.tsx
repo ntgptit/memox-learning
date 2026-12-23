@@ -177,7 +177,7 @@ export function KgiuSpeakingDrill({
                 <circle cx="8.5" cy="9.5" r="1.5" />
                 <path d="m21 15-4.5-4.5a2 2 0 0 0-2.8 0L7 17" />
               </svg>
-              {modelAltText ? <span>{renderInlineEmphasis(modelAltText)}</span> : null}
+              {modelAltText ? <span data-slot="placeholder-label">{renderInlineEmphasis(modelAltText)}</span> : null}
             </div>
           )
         ) : null}
