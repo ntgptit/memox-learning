@@ -177,3 +177,23 @@
   max-height: 100%;
   overflow: hidden;
 }
+
+/* Real-art print framing: rounded white card on colored exercise paper, crisp columns-3 sizing, soft dark-mode dimming */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-frame-exercise img,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-beg-exercise-wrap img {
+  background-color: #ffffff;
+  border-radius: 0.75rem;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--eb-paper-edge) 55%, transparent);
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-pic-card-body img {
+  width: 100%;
+  max-width: 12rem;
+  max-height: 12rem;
+  margin-inline: auto;
+}
+
+.dark [data-ebook-root][data-book^="korean-grammar-in-use/"] img {
+  filter: brightness(0.92) contrast(1.02);
+  box-shadow: 0 0 0 1px var(--eb-paper-edge);
+}
