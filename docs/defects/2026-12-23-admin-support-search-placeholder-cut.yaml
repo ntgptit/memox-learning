@@ -1,0 +1,20 @@
+id: 2026-12-23-admin-support-search-placeholder-cut
+analysis_version: 2
+title: Ô tìm ở trang hỗ trợ của admin cắt chữ gợi ý "Tìm theo tên hoặc e-mail" ở 1440 px
+status: OPEN
+kind: technical
+found_by: agent
+severity: minor
+area: [admin, support]
+class: ui-regression
+pattern: verification-scope-gap
+symptom: |
+  /admin/support có hội thoại đang mở, 1440 px, sáng và tối: chữ gợi ý cần 198 px mà ô chỉ có 185 px nên bị cắt cuối.
+detection: |
+  verify:site --site all --final yes trên nhánh trang Luyện thi: 196/199 dòng sạch. Đo lại đúng dòng này trên bản build của main (1edbf9d) ra cùng lỗi, nên không do nhánh đó.
+prevention:
+  - type: process
+    what: Sửa ở việc riêng của trang hỗ trợ (rút chữ hoặc nới ô), rồi đo lại bằng verify:site --route của dòng này; lượt cả site phải đỏ cho tới lúc đó.
+files:
+  - apps/web/src/features/support/ui/support-admin-inbox.tsx
+tags: [verify-site, placeholder, admin]

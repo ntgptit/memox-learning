@@ -199,4 +199,19 @@ Xong khi mọi dòng dưới đây đạt trên bản build thật.
 
 16 tình huống gồm: có và không có bài dở, tên đề dài, số câu ba chữ số, một và ba loại đề, cỡ chữ Lớn và Rất lớn, tiếng Anh, tiếng Hàn. Bản dựng thử bằng HTML đã đạt cả 96 lượt. Bản đó chỉ là khung rút gọn của phần đầu màn, chưa phải code của app, nên phải chạy lại trên bản build. Chưa có gì được thử trên điện thoại thật.
 
+## Chỗ dựng khác bản duyệt
+
+Ghi lại sau khi dựng trên code thật. Không chỗ nào đổi bố cục, màu hay việc của khối tối.
+
+| Chỗ | Bản duyệt | Đã dựng | Lý do |
+|---|---|---|---|
+| Tên loại đề | “TOPIK I” | Phần trong ngoặc của tên chuyển xuống dòng cấp: “Cấp 1–2 (PBT)” | Tên thật trong dữ liệu là “TOPIK I (PBT)”, để nguyên thì gãy dòng trên điện thoại |
+| Khối tối và thanh trên, điện thoại | Cách 4 px | Cách 16 px | Thanh trên của app có đường kẻ, 4 px nhìn dính |
+| Tờ đề trong khối tối | Giấy trắng | Giấy tím rất nhạt như trang Học, nét kẻ đậm hơn | Hai màn cùng một loại giấy |
+| Hàng trong hai danh sách | Không có chip, bản đang dùng thì có | Bỏ chip Nghe, Đọc; hàng xếp ngang khi rộng từ 448 px | Theo bản vẽ; bộ lọc phía trên vẫn lọc theo phần thi |
+| “Đổi mục tiêu” | Nút viền trên máy tính, liên kết trên điện thoại | Liên kết ở mọi bề rộng | Một phần tử cho cả hai khung |
+| Cỡ chữ Lớn | Chưa vẽ | Ở 768 px thẻ loại đề dùng tờ giấy nhỏ; “N bài dở khác” xuống dưới nút khi hẹp | Tên và liên kết không gãy dòng |
+| Cỡ chữ Rất lớn | Ẩn tờ đề, thẻ một cột | Thêm: lối tắt 2 cột trên điện thoại và 3 cột trên máy tính bảng, hai danh sách xếp dọc trên máy tính bảng | Như trên |
+| Khối tối cách thanh tab 48 px | Mọi tình huống | Cỡ chữ thường; cỡ Lớn ở 360 × 640 còn 27 px | Luật của repo chỉ áp cho cỡ chữ thường |
+
 Quay lại bằng cách revert một PR. Đợt này không có migration, không đổi dữ liệu hay API.

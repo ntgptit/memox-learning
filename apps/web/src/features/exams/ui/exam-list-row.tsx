@@ -116,8 +116,10 @@ export function ExamListCard({ item, withFeatures = false, part }: { item: ExamL
             <span data-part={partOf(part, 'rb/st')} className="type-meta text-muted-foreground">{meta}</span>
           </span>
         </span>
-        <span data-part={partOf(part, 'end')} className="mt-auto flex min-h-7 items-center justify-between gap-3 border-t border-border/70 pt-3">
-          <Trace item={item} />
+        <span data-part={partOf(part, 'end')} className="mt-auto flex items-center justify-between gap-3 border-t border-border/70 pt-3">
+          <span className="flex min-h-7 items-center">
+            <Trace item={item} />
+          </span>
           <ChevronRightIcon aria-hidden="true" data-part={partOf(part, 'go')} className="size-5 shrink-0 text-link motion-safe:transition-transform motion-safe:group-hover/row:translate-x-0.5" />
         </span>
       </AppLink>

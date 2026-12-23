@@ -14,17 +14,18 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 21 | 2 | 5 | 0 | 8 | 36 |
+| Lỗi kỹ thuật | 23 | 2 | 5 | 0 | 8 | 38 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 2 | 4 |
-| **Tổng** | **23** | **2** | **5** | **0** | **10** | **40** |
+| **Tổng** | **25** | **2** | **5** | **0** | **10** | **42** |
 
-Chưa sửa (`OPEN`): **5**.
+Chưa sửa (`OPEN`): **6**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **40/40** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **42/42** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
 | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size) | Lượt đêm 2026-12-22 đỏ ở test đo thời gian, ebook-art-gen và 59 dòng đo giao diện | verification-gap | minor | OPEN | gate |
+| [2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut) | Ô tìm ở trang hỗ trợ của admin cắt chữ gợi ý "Tìm theo tên hoặc e-mail" ở 1440 px | ui-regression | minor | OPEN | agent |
 | [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges) | Trang một bộ thẻ có 24 mép lệch 1,5–8 px và một chữ điều khiển xuống dòng ở hàng thẻ | other | minor | OPEN | agent |
 | [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load) | Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh | verification-gap | minor | OPEN | test |
 | [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load) | Test tích hợp màn ôn (Guess, "Tôi quên từ này") đỏ một lần trong gate, chạy riêng thì xanh | other | minor | OPEN | gate |
@@ -62,12 +63,14 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size) | Lượt đêm 2026-12-22 đỏ ở test đo thời gian, ebook-art-gen và 59 dòng đo giao diện | verification-gap | minor | OPEN | gate |
 | [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug) | Test pointerMatches đỏ vì Chromium mới không còn làm mất pointer coarse sau khi chụp fullPage | compat | minor | FIXED | gate |
 | [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second) | Nhớ lại: đồng hồ chạy khi app bị ẩn, có lúc hiện 11 giây | async-state | minor | FIXED | agent |
+| [2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut) | Ô tìm ở trang hỗ trợ của admin cắt chữ gợi ý "Tìm theo tên hoặc e-mail" ở 1440 px | ui-regression | minor | OPEN | agent |
 | [2026-12-23-answer-sheet-numbers-fail-choice-list-guard](#2026-12-23-answer-sheet-numbers-fail-choice-list-guard) | Tờ 답안지 vẽ trong ui/ có mảng số, làm đỏ guard "danh sách lựa chọn nằm cùng luật kiểm" | verification-gap | minor | FIXED | gate |
 | [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced) | Nút đặt lại tiến độ chương nằm xấu ở cuối hàng, ngang hàng với mũi tên và lặp ở mọi dòng | ui-regression | minor | FIXED | user |
 | [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph) | Lưu chương truyện ghi lại mọi đoạn dù không đổi, máy người đọc tải lại cả chương | performance | minor | FIXED | agent |
 | [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges) | Trang một bộ thẻ có 24 mép lệch 1,5–8 px và một chữ điều khiển xuống dòng ở hàng thẻ | other | minor | OPEN | agent |
 | [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish) | Minh hoạ mặc định của bộ thẻ trông trẻ con, như đồ chơi | other | minor | FIXED | user |
 | [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load) | Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh | verification-gap | minor | OPEN | test |
+| [2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change) | Hai thẻ đề cạnh nhau ở trang loại đề lệch 8 px sau khi bỏ chiều cao tối thiểu của dòng "Chưa làm" | ui-regression | minor | FIXED | agent |
 | [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load) | Test tích hợp màn ôn (Guess, "Tôi quên từ này") đỏ một lần trong gate, chạy riêng thì xanh | other | minor | OPEN | gate |
 | [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon) | Mục "Lớp học" ở thanh trên nằm dưới biểu tượng tìm kiếm ở 768–820 px khi cỡ chữ Lớn hoặc Rất lớn | ui-regression | minor | OPEN | agent |
 
@@ -105,7 +108,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `default-behaviour-unoverridden` | 4 · **lặp lại** | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background), [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking), [2026-12-23-exam-hub-button-jumps-when-sheet-hides](#2026-12-23-exam-hub-button-jumps-when-sheet-hides), [2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll) |
 | `transient-state-as-stable` | 3 · **lặp lại** | [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused), [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card), [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers) |
 | `unstable-dependency-loop` | 1 | [2026-12-23-reader-redraws-whole-chapter-on-scroll](#2026-12-23-reader-redraws-whole-chapter-on-scroll) |
-| `shared-change-unchecked-consumers` | 0 | — |
+| `shared-change-unchecked-consumers` | 1 | [2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change) |
 | `partial-rollout` | 6 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment), [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph) |
 | `bulk-edit-collateral` | 0 | — |
 | `contract-mismatch` | 3 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error) |
@@ -116,7 +119,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `requirement-misread` | 0 | — |
 | `visual-hierarchy-gap` | 3 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips), [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges) |
 | `implicit-state-clobbered` | 1 | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) |
-| `verification-scope-gap` | 4 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list), [2026-12-23-answer-sheet-numbers-fail-choice-list-guard](#2026-12-23-answer-sheet-numbers-fail-choice-list-guard), [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon) |
+| `verification-scope-gap` | 5 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list), [2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut), [2026-12-23-answer-sheet-numbers-fail-choice-list-guard](#2026-12-23-answer-sheet-numbers-fail-choice-list-guard), [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon) |
 | `spec-rule-gap` | 8 · **lặp lại** | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave), [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales), [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish), [2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position) |
 
 **`default-behaviour-unoverridden`** — Một mặc định của framework/trình duyệt/thư viện làm việc không mong muốn và code không ghi đè (router cuộn lên đầu, thanh cuộn hiện, vai trò ARIA mặc định).
@@ -207,8 +210,11 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 
 - [ ] `test`: Kiểm tra StudyCard có Header giữ vạch trong luồng flex và thẻ không có Header không sinh study-card-rule. ([2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus))
 - [ ] `test`: Cấm các class focus-visible:ring-* cạnh tranh trên trường nhập và focus-visible:border-ring trên Button/TabsTrigger/Toggle/Badge. ([2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus))
+- [ ] `process`: Sửa ở việc riêng của trang hỗ trợ (rút chữ hoặc nới ô), rồi đo lại bằng verify:site --route của dòng này; lượt cả site phải đỏ cho tới lúc đó. ([2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut))
 - [ ] `test`: Nút đặt lại đứng ngay sau nhãn của chương, không nằm trong link, và mũi tên là phần tử cuối của hàng. ([2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced))
 - [ ] `guard`: verify:screen hiểu link rỗng phủ cả hàng không che chữ, và vẫn bắt link có nền hay có chữ riêng. ([2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced))
+- [ ] `test`: Dòng cuối của thẻ đề giữ cùng chiều cao với chip, chữ và điểm. ([2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change))
+- [ ] `guard`: Luật row-misalign của verify-screen chặn hai thẻ cạnh nhau lệch hàng; đo mọi route dùng file đã sửa, không chỉ màn đang làm. ([2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change))
 - [ ] `test`: Phần chân của khối tối và của khung chờ luôn ở hàng 2 của lưới. ([2026-12-23-exam-hub-button-jumps-when-sheet-hides](#2026-12-23-exam-hub-button-jumps-when-sheet-hides))
 - [ ] `convention`: Phần tử của lưới mà hàng xóm có thể ẩn (theo cỡ chữ, bề rộng, lúc tải) phải ghi rõ hàng hoặc cột, không dựa vào xếp ô tự động. ([2026-12-23-exam-hub-button-jumps-when-sheet-hides](#2026-12-23-exam-hub-button-jumps-when-sheet-hides))
 - [ ] `test`: Mở mỗi chương thì trang về đầu đúng một lần. ([2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll))
@@ -1209,6 +1215,22 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **File liên quan:** `apps/web/src/features/exams/hooks/use-exam-writing.ts`, `apps/web/src/features/exams/data/writing-drafts.ts`
 - **Thẻ:** `draft`, `writing`
 
+<a id="2026-12-23-admin-support-search-placeholder-cut"></a>
+### 2026-12-23-admin-support-search-placeholder-cut — Ô tìm ở trang hỗ trợ của admin cắt chữ gợi ý "Tìm theo tên hoặc e-mail" ở 1440 px
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · OPEN
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** admin, support
+- **Triệu chứng:**
+  /admin/support có hội thoại đang mở, 1440 px, sáng và tối: chữ gợi ý cần 198 px mà ô chỉ có 185 px nên bị cắt cuối.
+- **Phát hiện thế nào:**
+  verify:site --site all --final yes trên nhánh trang Luyện thi: 196/199 dòng sạch. Đo lại đúng dòng này trên bản build của main (1edbf9d) ra cùng lỗi, nên không do nhánh đó.
+- **Phòng ngừa:**
+  - `process`: Sửa ở việc riêng của trang hỗ trợ (rút chữ hoặc nới ô), rồi đo lại bằng verify:site --route của dòng này; lượt cả site phải đỏ cho tới lúc đó.
+- **File liên quan:** `apps/web/src/features/support/ui/support-admin-inbox.tsx`
+- **Thẻ:** `verify-site`, `placeholder`, `admin`
+
 <a id="2026-12-23-answer-sheet-numbers-fail-choice-list-guard"></a>
 ### 2026-12-23-answer-sheet-numbers-fail-choice-list-guard — Tờ 답안지 vẽ trong ui/ có mảng số, làm đỏ guard "danh sách lựa chọn nằm cùng luật kiểm"
 
@@ -1426,6 +1448,40 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `process`: Không chạy unit test song song với verify:site khi lấy kết quả; người sửa cần tái hiện dưới tải rồi mới đổi cách chờ, loại trừ khả năng câu trả lời bị mất thật.
 - **File liên quan:** `apps/web/src/features/ebooks/screens/ebook-reader-screen.test.tsx`
 - **Thẻ:** `flaky`, `unit-test`, `waitfor`
+
+<a id="2026-12-23-exam-cards-out-of-line-after-hub-row-change"></a>
+### 2026-12-23-exam-cards-out-of-line-after-hub-row-change — Hai thẻ đề cạnh nhau ở trang loại đề lệch 8 px sau khi bỏ chiều cao tối thiểu của dòng "Chưa làm"
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `shared-change-unchecked-consumers`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** exams
+- **Triệu chứng:**
+  /exams/formats/<id> ở 1440 px: dòng cuối của thẻ có chip "Đang làm" cao hơn thẻ ghi "Chưa làm" 8 px, nên dòng số câu và đường kẻ của hai thẻ cạnh nhau không thẳng hàng.
+- **Nguyên nhân trực tiếp:**
+  Trace (chip, "Chưa làm" hoặc điểm) dùng chung cho hàng ở trang Luyện thi và thẻ ở trang loại đề. Bản mới bỏ min-h-7 của Trace để hàng gọn hơn; min-h-7 còn lại trên dòng cuối của thẻ tính cả lề trên nên không giữ được chiều cao của chip.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao lệch? Chip cao 28 px, chữ cao 20 px, và không còn gì giữ hai trường hợp bằng nhau.
+  2. Vì sao mất chỗ giữ? min-h-7 nằm trong Trace và bị bỏ khi dựng lại hàng của trang Luyện thi.
+  3. Vì sao không thấy khi sửa? Chỉ đo /exams; Trace được khai báo trong cùng file với hàng nên trông như phần riêng của hàng, trong khi ExamListCard cùng file cũng dùng nó.
+- **Nguyên nhân gốc:**
+  Phần giữ chiều cao cho bố cục của thẻ nằm trong component con dùng chung, không nằm ở chính dòng cần nó, nên sửa cho nơi này làm hỏng nơi kia.
+- **Cách sửa:**
+  Dòng cuối của ExamListCard tự bọc Trace bằng một ô min-h-7; hàng ở trang Luyện thi không cần chiều cao đó.
+- **Phát hiện thế nào:**
+  verify:site --site all --final yes (luật row-misalign, P7), chạy trước khi mở PR vì nhánh có sửa shared/ui.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Thẻ đề ở /exams/formats/$formatId; hàng ở /exams không đổi
+  - Đã kiểm: exam-list-row.test.tsx; verify:site --route của trang loại đề và /exams.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n '<Trace|EXAM_ROW_LINK|<ExamRowContent|<ExamPaper' apps/web/src --glob '*.tsx'`
+  - `not_applicable` apps/web/src/features/exams/ui/exam-attempts-tab.tsx: Hàng dùng ExamRowContent, không dùng Trace; verify:site của /exams/$examId sạch.
+  - `not_applicable` apps/web/src/features/exams/ui/exam-trials-view.tsx: Như trên, danh sách lượt thử của admin và giáo viên.
+- **Phòng ngừa:**
+  - `test`: Dòng cuối của thẻ đề giữ cùng chiều cao với chip, chữ và điểm. (`apps/web/src/features/exams/ui/exam-list-row.test.tsx`)
+  - `guard`: Luật row-misalign của verify-screen chặn hai thẻ cạnh nhau lệch hàng; đo mọi route dùng file đã sửa, không chỉ màn đang làm. (`scripts/verify-screen-row-misalign.mjs`)
+- **File liên quan:** `apps/web/src/features/exams/ui/exam-list-row.tsx`
+- **Thẻ:** `row-misalign`, `shared-component`, `exams`
 
 <a id="2026-12-23-exam-hub-button-jumps-when-sheet-hides"></a>
 ### 2026-12-23-exam-hub-button-jumps-when-sheet-hides — Khối tối trang Luyện thi có thanh tiến độ và nút nhảy lên góc phải khi tờ đề ẩn (cỡ chữ Rất lớn, lúc đang tải)
