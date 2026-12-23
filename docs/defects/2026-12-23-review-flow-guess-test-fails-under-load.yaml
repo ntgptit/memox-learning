@@ -1,0 +1,20 @@
+id: 2026-12-23-review-flow-guess-test-fails-under-load
+analysis_version: 2
+title: Test tích hợp màn ôn (Guess, "Tôi quên từ này") đỏ một lần trong gate, chạy riêng thì xanh
+status: OPEN
+kind: technical
+found_by: gate
+severity: minor
+area: [review]
+class: other
+pattern: environment-assumption
+symptom: |
+  review-flow.integration.test.tsx báo không tìm thấy chữ 비빔밥 trong lượt gate đầu; chạy riêng file và lượt gate thứ hai đều xanh, không sửa gì ở khu review.
+detection: |
+  pnpm gate chạy song song 119 file test. Chưa tìm nguyên nhân gốc; nghi chờ theo thời gian khi máy bận.
+prevention:
+  - type: process
+    what: Tái hiện khi máy bận rồi đổi chỗ chờ theo thời gian thành chờ theo điều kiện; không tăng timeout để che.
+files:
+  - apps/web/src/features/review/screens/review-flow.integration.test.tsx
+tags: [flaky, gate, vitest]

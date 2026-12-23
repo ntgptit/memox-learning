@@ -14,18 +14,20 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 18 | 2 | 3 | 0 | 6 | 29 |
+| Lỗi kỹ thuật | 19 | 2 | 4 | 0 | 6 | 31 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 1 | 3 |
-| **Tổng** | **20** | **2** | **3** | **0** | **7** | **32** |
+| **Tổng** | **21** | **2** | **4** | **0** | **7** | **34** |
 
-Chưa sửa (`OPEN`): **2**.
+Chưa sửa (`OPEN`): **4**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **32/32** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **34/34** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
 | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size) | Lượt đêm 2026-12-22 đỏ ở test đo thời gian, ebook-art-gen và 59 dòng đo giao diện | verification-gap | minor | OPEN | gate |
+| [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges) | Trang một bộ thẻ có 24 mép lệch 1,5–8 px và một chữ điều khiển xuống dòng ở hàng thẻ | other | minor | OPEN | agent |
 | [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load) | Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh | verification-gap | minor | OPEN | test |
+| [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load) | Test tích hợp màn ôn (Guess, "Tôi quên từ này") đỏ một lần trong gate, chạy riêng thì xanh | other | minor | OPEN | gate |
 
 ## 1. Lỗi kỹ thuật
 
@@ -58,8 +60,10 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug) | Test pointerMatches đỏ vì Chromium mới không còn làm mất pointer coarse sau khi chụp fullPage | compat | minor | FIXED | gate |
 | [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second) | Nhớ lại: đồng hồ chạy khi app bị ẩn, có lúc hiện 11 giây | async-state | minor | FIXED | agent |
 | [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph) | Lưu chương truyện ghi lại mọi đoạn dù không đổi, máy người đọc tải lại cả chương | performance | minor | FIXED | agent |
+| [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges) | Trang một bộ thẻ có 24 mép lệch 1,5–8 px và một chữ điều khiển xuống dòng ở hàng thẻ | other | minor | OPEN | agent |
 | [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish) | Minh hoạ mặc định của bộ thẻ trông trẻ con, như đồ chơi | other | minor | FIXED | user |
 | [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load) | Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh | verification-gap | minor | OPEN | test |
+| [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load) | Test tích hợp màn ôn (Guess, "Tôi quên từ này") đỏ một lần trong gate, chạy riêng thì xanh | other | minor | OPEN | gate |
 
 ## 2. Lỗi nghiệp vụ
 
@@ -96,11 +100,11 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `bulk-edit-collateral` | 0 | — |
 | `contract-mismatch` | 3 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error) |
 | `access-control-gap` | 0 | — |
-| `environment-assumption` | 3 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug), [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load) |
+| `environment-assumption` | 4 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug), [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load), [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load) |
 | `evidence-misleading` | 0 | — |
 | `unmeasured-assumption` | 2 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds) |
 | `requirement-misread` | 0 | — |
-| `visual-hierarchy-gap` | 2 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) |
+| `visual-hierarchy-gap` | 3 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips), [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges) |
 | `implicit-state-clobbered` | 1 | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) |
 | `verification-scope-gap` | 2 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list) |
 | `spec-rule-gap` | 7 · **lặp lại** | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave), [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales), [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish) |
@@ -241,8 +245,10 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Bảng ca ngoặc, ngoặc toàn góc, đáp án chỉ có ngoặc, phần tuỳ chọn ([2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong))
 - [ ] `test`: Bài quá dài hiện đúng lý do và không gọi lưu. ([2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error))
 - [ ] `convention`: Luật TPK-CLI-64. ([2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error))
+- [ ] `process`: Sửa ở việc riêng của danh sách thẻ rồi đo lại route bằng verify:site --route; lượt đêm đang phải đỏ ở route này. ([2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges))
 - [ ] `test`: Mỗi hình chỉ dùng token --still-*, không gradient, filter hay màu trần, nên kiểu bóng nhựa không quay lại được. ([2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish))
 - [ ] `convention`: Luật Loại A của skill nêu tỷ lệ vật thật, hai mặt sáng tối và cổng 6 hình mẫu có hình đang dùng đặt cạnh để so. ([2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish))
+- [ ] `process`: Tái hiện khi máy bận rồi đổi chỗ chờ theo thời gian thành chờ theo điều kiện; không tăng timeout để che. ([2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load))
 
 ### Lỗi nghiệp vụ
 
@@ -1255,6 +1261,22 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **File liên quan:** `supabase/schemas/public/functions/stories/fc_stories_save_chapter_content.sql`, `supabase/migrations/20261223090000_alter_fc_stories_save_chapter_content_changed_rows.sql`
 - **Thẻ:** `upsert`, `powersync`, `sync`, `slow`
 
+<a id="2026-12-23-deck-detail-rows-near-miss-edges"></a>
+### 2026-12-23-deck-detail-rows-near-miss-edges — Trang một bộ thẻ có 24 mép lệch 1,5–8 px và một chữ điều khiển xuống dòng ở hàng thẻ
+
+- **Loại:** Lỗi kỹ thuật · nhóm `other` · mức `minor` · OPEN
+- **Pattern kỹ thuật:** `visual-hierarchy-gap`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** decks
+- **Triệu chứng:**
+  verify:screen trên /decks/<id> (seed library) đỏ 3 lỗi: near miss 24 ở 360 và 1440 (đỉnh span lệch 4 px, cao lệch 2 px), và "chương trình họp" xuống dòng ở 360.
+- **Phát hiện thế nào:**
+  verify:site --site client --loop yes: 105/106 route sạch, chỉ route này đỏ. Đo lại với apps/web/src của main (a16b6ca) ra đúng 3 lỗi đó, nên không do bộ minh hoạ mới.
+- **Phòng ngừa:**
+  - `process`: Sửa ở việc riêng của danh sách thẻ rồi đo lại route bằng verify:site --route; lượt đêm đang phải đỏ ở route này.
+- **File liên quan:** `apps/web/src/features/decks/ui/deck-detail-view.tsx`
+- **Thẻ:** `verify-site`, `near-miss`, `card-list`
+
 <a id="2026-12-23-deck-illustrations-look-childish"></a>
 ### 2026-12-23-deck-illustrations-look-childish — Minh hoạ mặc định của bộ thẻ trông trẻ con, như đồ chơi
 
@@ -1344,6 +1366,22 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `test`: useChapterBlocks trả về cùng một đối tượng khi các dòng không đổi. (`apps/web/src/features/stories/hooks/use-chapter-blocks.test.tsx`)
 - **File liên quan:** `apps/web/src/features/stories/ui/reader-blocks.tsx`, `apps/web/src/features/stories/ui/reader-chapter-blocks.tsx`, `apps/web/src/features/stories/hooks/use-chapter-blocks.ts`
 - **Thẻ:** `scroll`, `memo`, `rerender`, `long-list`, `slow`
+
+<a id="2026-12-23-review-flow-guess-test-fails-under-load"></a>
+### 2026-12-23-review-flow-guess-test-fails-under-load — Test tích hợp màn ôn (Guess, "Tôi quên từ này") đỏ một lần trong gate, chạy riêng thì xanh
+
+- **Loại:** Lỗi kỹ thuật · nhóm `other` · mức `minor` · OPEN
+- **Pattern kỹ thuật:** `environment-assumption`
+- **Phát hiện bởi:** Gate (typecheck, lint, build, CI)
+- **Khu vực:** review
+- **Triệu chứng:**
+  review-flow.integration.test.tsx báo không tìm thấy chữ 비빔밥 trong lượt gate đầu; chạy riêng file và lượt gate thứ hai đều xanh, không sửa gì ở khu review.
+- **Phát hiện thế nào:**
+  pnpm gate chạy song song 119 file test. Chưa tìm nguyên nhân gốc; nghi chờ theo thời gian khi máy bận.
+- **Phòng ngừa:**
+  - `process`: Tái hiện khi máy bận rồi đổi chỗ chờ theo thời gian thành chờ theo điều kiện; không tăng timeout để che.
+- **File liên quan:** `apps/web/src/features/review/screens/review-flow.integration.test.tsx`
+- **Thẻ:** `flaky`, `gate`, `vitest`
 
 <a id="2026-12-23-story-chapter-opens-in-20-seconds"></a>
 ### 2026-12-23-story-chapter-opens-in-20-seconds — Mở chương truyện rất chậm khi truyện nằm trong thư viện, LEFT JOIN tới view PowerSync quét cả bảng
