@@ -1,0 +1,48 @@
+id: 2026-12-23-chapter-reset-button-misplaced
+analysis_version: 2
+title: Nút đặt lại tiến độ chương nằm xấu ở cuối hàng, ngang hàng với mũi tên và lặp ở mọi dòng
+status: FIXED
+kind: technical
+found_by: user
+severity: minor
+area: [stories]
+class: ui-regression
+pattern: unmeasured-assumption
+symptom: |
+  Trên điện thoại, mỗi hàng chương có hai biểu tượng tím cạnh nhau ở cuối hàng; mũi tên bị đẩy vào trong và tên chương hẹp lại.
+detection: |
+  Người dùng gửi ảnh chụp production với truyện có mọi chương đã đọc.
+reported: |
+  Cái vị trí nút reset đặt xấu thế?
+escape: |
+  Agent có xem ảnh 360 px nhưng dữ liệu mẫu chỉ có vài chương đã đọc và tên ngắn, và chỉ soát thẳng hàng, vùng chạm, tràn; không soát việc phụ có nổi bằng việc chính không (DESIGN.md luật 3).
+direct_cause: |
+  Nút dùng biến thể ghost màu link, đặt thành một cột 44 px riêng bên ngoài link của hàng, sau mũi tên.
+why_chain:
+  - Vì sao nhìn xấu? Hành động hiếm dùng có cùng màu, cùng cỡ và đứng cạnh mũi tên của việc chính.
+  - Vì sao nó đứng ở cuối hàng? Cả hàng là một link, không đặt được nút bên trong, nên nút bị đẩy ra ngoài.
+  - Vì sao không đổi cấu trúc hàng? Agent chọn cách ít sửa nhất rồi coi bố cục là đạt.
+  - Vì sao không bị chặn? Ảnh kiểm chỉ có dữ liệu nhẹ, không có trường hợp mọi hàng đều có nút.
+root_cause: |
+  Thêm hành động phụ vào hàng danh sách theo chỗ dễ đặt nhất, và duyệt ảnh với dữ liệu không giống người dùng thật.
+fix: |
+  Nút nằm ngay sau nhãn "Đã đọc" hoặc "Đang đọc", màu chữ phụ, biểu tượng 16 px, vùng chạm vẫn 44 px. Một link phủ cả hàng nên bấm đâu cũng mở chương; mũi tên trở lại mép phải ở mọi hàng, bỏ cột trống.
+regression:
+  risk: low
+  affected: Hàng chương ở trang truyện, gồm mở chương, viền focus và tên đọc cho trình đọc màn hình (nhãn trạng thái chuyển sang phần mô tả của link).
+  verified: Unit test của stories; đo trên Chromium ở 360 và 1440 px cho mũi tên cùng một toạ độ x ở mọi hàng, bấm nút mở hộp hỏi, bấm mép phải hàng mở chương.
+similar:
+  query: "rg -n 'ChevronRightIcon' apps/web/src/features -l | xargs rg -ln 'size=\"icon\"'"
+  results: []
+  note: Đã xem từng file khớp. Nút biểu tượng ở các file đó là nút chuyển slide hoặc tháng, nút trên thanh, hoặc menu của hàng bảng; mũi tên cùng file nằm ở nút hay hàng khác, không đứng cạnh nút phụ.
+prevention:
+  - type: test
+    what: Nút đặt lại đứng ngay sau nhãn của chương, không nằm trong link, và mũi tên là phần tử cuối của hàng.
+    ref: apps/web/src/features/stories/ui/story-page-view.test.tsx
+  - type: guard
+    what: verify:screen hiểu link rỗng phủ cả hàng không che chữ, và vẫn bắt link có nền hay có chữ riêng.
+    ref: scripts/verify-screen-covered-text.test.mjs
+files:
+  - scripts/verify-screen-covered-text.mjs
+  - apps/web/src/features/stories/ui/story-chapter-list.tsx
+tags: [layout, row, secondary-action, reset]
