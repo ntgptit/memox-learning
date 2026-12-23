@@ -117,13 +117,61 @@ export interface VisualOptionCardRenderProps {
   onSelect: () => void
 }
 
+export interface FillMaterialEntry {
+  readonly id: string
+  readonly kind: EbookBlock['kind'] | undefined
+}
+
+export interface FillBodyRenderProps {
+  readonly appearance?: string
+  readonly layout: 'sentences' | 'dialogue'
+  readonly surface?: string
+  readonly mediaSize?: string
+  readonly hasGroups: boolean
+  readonly wordBank: ReactNode
+  readonly materials: readonly FillMaterialEntry[]
+  readonly renderMaterials: (ids: readonly string[]) => ReactNode
+  readonly rows: ReactNode
+}
+
+export interface FillInlineFlowOptions {
+  readonly inlineLineBlanks?: boolean
+  readonly passageStyle?: boolean
+}
+
+export interface FillItemRenderProps {
+  readonly appearance?: string
+  readonly index: number
+  readonly itemId: string
+  readonly isContext: boolean
+  readonly isAllGiven: boolean
+  readonly hasNumberedItems: boolean
+  readonly hasSegmentsOrLines: boolean
+  readonly hasLines: boolean
+  readonly lineCount: number
+  readonly sourceLabel?: string
+  readonly hideNumber: boolean
+  readonly number: ReactNode
+  readonly prompt: ReactNode
+  readonly hintHead: ReactNode
+  readonly media: ReactNode
+  readonly audioCue: ReactNode
+  readonly openSamples: ReactNode
+  readonly renderContextLines: () => ReadonlyArray<{ readonly lineId: string; readonly content: ReactNode }>
+  readonly renderInlineFlowBody: (opts?: FillInlineFlowOptions) => ReactNode
+  readonly renderInlineFlowLineRange: (start: number, end?: number, opts?: FillInlineFlowOptions) => ReactNode
+  readonly renderStandardBody: () => ReactNode
+  readonly renderSingleBlank: (opts?: { readonly useEmUnits?: boolean }) => ReactNode
+}
+
 export interface QuestionPresentationStrategy {
   readonly id: string
   readonly retryIncorrectAndReveal?: boolean
-  readonly inlineFlowFill?: boolean
   readonly ExerciseScope?: (props: { blockId: string; blockKind: string; hasTranslations?: boolean; children: ReactNode }) => ReactNode
   readonly BlockPrompt: (props: QuestionBlockPromptProps) => ReactNode
   readonly ItemFrame: (props: QuestionItemFrameProps) => ReactNode
+  readonly FillBody?: (props: FillBodyRenderProps) => ReactNode
+  readonly FillItem?: (props: FillItemRenderProps) => ReactNode
   readonly ChoiceList: (props: {
     groupProps: Record<string, unknown>
     choiceLayout?: 'stack' | 'row'

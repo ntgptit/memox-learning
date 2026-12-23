@@ -4,6 +4,7 @@ import { EbookHostOverrideProvider, useHost } from '../../core/kit/context.tsx'
 import { renderInlineEmphasis, stripInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
 import type { QuestionPresentationStrategy } from '../../core/strategies/contracts.ts'
 import { textbookQuestionStrategy } from '../../core/strategies/question-textbook.tsx'
+import { KgiuFillBody, KgiuFillItem } from './fill-layouts.tsx'
 
 const CIRCLED_NUMS = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'] as const
 const HAS_CIRCLED_PREFIX_RE = /^\s*[①-⑩]/
@@ -76,7 +77,8 @@ export function createKgiuQuestionStrategy(options?: {
     ...textbookQuestionStrategy,
     id: hideByDefault ? 'kgiu-korean-only-exercise' : 'kgiu-bilingual-exercise',
     retryIncorrectAndReveal: true,
-    inlineFlowFill: true,
+    FillBody: KgiuFillBody,
+    FillItem: KgiuFillItem,
     ExerciseScope: hideByDefault
       ? ({ blockId, hasTranslations, children }) => (
           <KgiuExerciseTranslationScope
