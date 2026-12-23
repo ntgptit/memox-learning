@@ -192,31 +192,17 @@ export function createKgiuQuestionStrategy(options?: {
         return (
           <KgiuChoiceGroupLabelContext.Provider value={stemLabelId}>
             <div data-item-label={sourceLabel} data-item-continued={continuedFrom} className="kgiu-choice-item flex flex-col gap-2">
-              {hasBadge ? (
-                <div className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:gap-2.5">
-                  <div data-choice-num-row="" className="flex items-center justify-between gap-2 sm:contents">
-                    <span id={stemLabelId} className={hideVisualItemNum ? 'sr-only' : 'shrink-0 sm:pt-2'}>{displayNumber}</span>
-                    <span data-choice-mobile-badge="" className="shrink-0 sm:hidden">{gradeBadge}</span>
-                  </div>
-                  <div className="flex min-w-0 flex-1 flex-col gap-2">
-                    {translationSource}
-                    {hint}
-                    {materials}
-                    {children}
-                  </div>
-                  <span data-choice-desktop-badge="" className="hidden shrink-0 sm:inline-flex">{gradeBadge}</span>
+              <div className="flex items-start gap-2.5">
+                <span id={stemLabelId} className={hideVisualItemNum ? 'sr-only' : 'shrink-0 pt-2'}>{displayNumber}</span>
+                <div className="flex min-w-0 flex-1 flex-col gap-2">
+                  {hasBadge ? <div data-choice-mobile-badge="" className="flex justify-end sm:hidden">{gradeBadge}</div> : null}
+                  {translationSource}
+                  {hint}
+                  {materials}
+                  {children}
                 </div>
-              ) : (
-                <div className="flex items-start gap-2.5">
-                  <span id={stemLabelId} className={hideVisualItemNum ? 'sr-only' : 'shrink-0 pt-2'}>{displayNumber}</span>
-                  <div className="flex min-w-0 flex-1 flex-col gap-2">
-                    {translationSource}
-                    {hint}
-                    {materials}
-                    {children}
-                  </div>
-                </div>
-              )}
+                {hasBadge ? <span data-choice-desktop-badge="" className="hidden shrink-0 sm:inline-flex">{gradeBadge}</span> : null}
+              </div>
               {sourceCitation ? (
                 <p data-source-citation="" className="eb-muted-ink mt-1 text-right text-xs">
                   {renderInlineEmphasis(sourceCitation)}
@@ -233,8 +219,8 @@ export function createKgiuQuestionStrategy(options?: {
         <KgiuChoiceGroupLabelContext.Provider value={hasHeader ? stemLabelId : undefined}>
           <div data-item-label={sourceLabel} data-item-continued={continuedFrom} className="kgiu-choice-item flex flex-col gap-2">
             {hasHeader ? (
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div id={stemLabelId} data-numbered-row="" className="flex min-w-0 flex-1 items-start gap-2.5">
+              <div data-choice-head="" className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
+                <div id={stemLabelId} data-numbered-row="" className="flex min-w-0 items-start gap-2.5 sm:flex-1">
                   {displayNumber ? <span className={hideVisualItemNum ? 'sr-only' : 'shrink-0 pt-2'}>{displayNumber}</span> : null}
                   <div
                     data-choice-stem-media={hasMedia ? 'true' : undefined}
@@ -260,7 +246,7 @@ export function createKgiuQuestionStrategy(options?: {
                     )}
                   </div>
                 </div>
-                {gradeBadge}
+                {gradeBadge ? <div className="flex shrink-0 justify-end">{gradeBadge}</div> : null}
               </div>
             ) : null}
             {translationSource}

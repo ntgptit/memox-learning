@@ -42,6 +42,7 @@ export const kgiuTextPresentation: TextPresentationStrategy = {
   id: 'kgiu-text',
   rootLang: (sourceLang) => sourceLang ?? 'ko',
   repeatedTranslation: 'hide',
+  blankPunctuation: 'bound',
   TextRun: KgiuTextRun,
   splitFillText: (text) => text.split('\n'),
   blankMinChars: (acceptedAnswers) => {

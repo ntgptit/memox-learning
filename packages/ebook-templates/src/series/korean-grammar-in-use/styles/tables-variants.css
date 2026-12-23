@@ -13,6 +13,7 @@
   color: var(--eb-ink);
   font-weight: 400;
   text-align: center;
+  overflow-wrap: normal;
 }
 
 [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-table="situation-table"] tbody td {

@@ -10,3 +10,8 @@ export function InlineTextRun({ text }: { text: string }): ReactNode {
   const presentation = useContext(TextPresentationContext)
   return presentation === undefined ? text : <presentation.TextRun text={text} />
 }
+
+/** A text with a blank: the kit says whether the signs that touch the blank are bound to it. */
+export function BlankPunctuationSwitch({ free, bound }: { free: () => ReactNode; bound: () => ReactNode }): ReactNode {
+  return useContext(TextPresentationContext)?.blankPunctuation === 'bound' ? bound() : free()
+}

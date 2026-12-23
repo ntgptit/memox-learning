@@ -39,21 +39,25 @@ export function sizeNumberCells(
 const CELL_SIGNS: Readonly<Record<string, string>> = { '○': 'ring', '×': 'cross', '→': 'arrow' }
 export const PHRASE_ROW_EM = 15
 
+/** "에릭 씨가 집에 가요. (○)" is an example sentence, not a phrase of the table. */
+const GRADED_EXAMPLE_RE = /[(（][○×][)）]$/
+
 /** A cell that opens with a sign alone carries its name; short one-phrase cells of a row are centred together, as printed. */
 export function markSignAndPhraseCells(
   rows: readonly (readonly ReactNode[])[],
   cellText: readonly (readonly string[])[] | undefined,
   spans: readonly (readonly { colSpan?: number }[])[] | undefined,
   hasRowHead: boolean,
+  centrePhrases: boolean,
 ): readonly (readonly ReactNode[])[] {
   if (cellText === undefined) return rows
   return rows.map((row, rowIdx) => {
     const texts = row.map((_, cellIdx) => stripInlineEmphasis(cellText[rowIdx]?.[cellIdx] ?? '').trim())
-    const isPhrase = (cellIdx: number) => texts[cellIdx] !== '' && !(hasRowHead && cellIdx === 0) && !/^[•(]/.test(texts[cellIdx]!)
+    const isPhrase = (cellIdx: number) => texts[cellIdx] !== '' && !(hasRowHead && cellIdx === 0) && !/^[•(]/.test(texts[cellIdx]!) && !GRADED_EXAMPLE_RE.test(texts[cellIdx]!)
     const fits = texts.every((text, cellIdx) => !isPhrase(cellIdx) || textEm(text) <= PHRASE_ROW_EM)
     return row.map((cell, cellIdx) => {
       const sign = CELL_SIGNS[texts[cellIdx]!.split('\n')[0]!]
-      const centred = isPhrase(cellIdx) && (fits || (spans?.[rowIdx]?.[cellIdx]?.colSpan ?? 1) > 1)
+      const centred = centrePhrases && isPhrase(cellIdx) && (fits || (spans?.[rowIdx]?.[cellIdx]?.colSpan ?? 1) > 1)
       return sign === undefined && !centred ? cell : (
         <div key={cellIdx} data-cell-sign={sign} data-cell-phrase={centred ? '' : undefined}>
           {cell}
@@ -61,6 +65,12 @@ export function markSignAndPhraseCells(
       )
     })
   })
+}
+
+/** A sentence diagram marks whole words, or only a part of each word such as its particle. */
+export function sentenceMarks(cellText: readonly (readonly string[])[] | undefined): 'part' | undefined {
+  const marksPart = (text: string) => text.includes('**') && /[\p{L}\p{N}]/u.test(text.replace(/\*\*.+?\*\*/g, ''))
+  return cellText?.[0]?.some(marksPart) ? 'part' : undefined
 }
 
 /** "Base Form | –아/어요 | Base Form | –아/어요" repeats every 2 columns; undefined when the heads do not repeat. */

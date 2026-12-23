@@ -262,7 +262,7 @@ export function KgiuLabeledDiagram({
         </p>
       ) : null}
       {isNumbers ? null : (
-        <div className={isOverlay ? 'grid grid-cols-1 gap-2 sm:hidden' : 'grid grid-cols-1 gap-2 sm:grid-cols-2'}>
+        <div className={isOverlay ? 'grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-x-2 sm:hidden' : 'grid grid-cols-1 gap-2 sm:grid-cols-2'}>
           {hotspots.map((spot, idx) => (
             <coreKit.VocabChip
               key={spot.itemId}

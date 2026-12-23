@@ -46,7 +46,7 @@ export function KgiuRunningFooter({
       <footer className="kgiu-running-footer relative z-10 mt-auto flex h-14 shrink-0 items-center justify-start gap-3 text-xs text-[var(--eb-ink-muted)]">
         <span className="text-sm font-medium tabular-nums text-[var(--eb-ink-muted)]">{pageLabel}</span>
         {!hideEvenTitle ? (
-          <span lang="en">
+          <span lang="en" className="whitespace-nowrap">
             <strong className="font-bold text-[var(--eb-ink)]">Korean Grammar</strong>{' '}
             <em className="kgiu-footer-in-use">in Use</em> · {levelLabel}
           </span>

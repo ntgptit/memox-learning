@@ -52,15 +52,15 @@ export function ChoiceLinesStem({
       {lines.map((line) => {
         const tr = resolveTranslation(host, translationKey.line(line.lineId), line.text)
         return (
-          <div key={line.lineId} className="flex flex-col gap-0.5">
-            <p className="text-pretty">
+          <div key={line.lineId} data-choice-line={line.lineId} className="flex flex-col gap-0.5">
+            <p data-choice-line-source="" className="text-pretty">
               {line.speaker ? (
-                <strong className="eb-accent-ink mr-2 font-bold">
+                <strong data-choice-line-speaker="" className="eb-accent-ink mr-2 font-bold">
                   {renderInlineEmphasis(line.speaker)}
                   <span data-speaker-colon="">:</span>
                 </strong>
               ) : null}
-              {renderInlineEmphasis(line.text)}
+              <span data-choice-line-text="">{renderInlineEmphasis(line.text)}</span>
             </p>
             {tr ? (
               <p lang={host.translationLang} className="eb-muted-ink text-pretty text-sm">

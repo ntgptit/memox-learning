@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 22 | 3 | 5 | 20 | 4 | 54 |
+| Lỗi kỹ thuật | 22 | 3 | 5 | 22 | 4 | 56 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 0 | 2 |
-| **Tổng** | **24** | **3** | **5** | **20** | **4** | **56** |
+| **Tổng** | **24** | **3** | **5** | **22** | **4** | **58** |
 
 Chưa sửa (`OPEN`): **1**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **56/56** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **58/58** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -63,6 +63,8 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale) | Stylesheet KGIU dùng font-size rem cố định không nhân --eb-font-scale khiến nút cỡ chữ trình đọc không có tác dụng | ui-regression | major | FIXED | review |
 | [2026-12-23-ebook-kgiu-item-picture-column-file-width](#2026-12-23-ebook-kgiu-item-picture-column-file-width) | Cột tranh của câu rộng bằng file ảnh gốc, chữ còn vài chục px | ui-regression | major | FIXED | review |
 | [2026-12-23-ebook-kgiu-page-jump-lands-off-target](#2026-12-23-ebook-kgiu-page-jump-lands-off-target) | Nhảy tới một trang sách KGIU dừng lệch hơn 1000 px | ui-regression | major | FIXED | review |
+| [2026-12-23-ebook-kgiu-phone-exercise-layout](#2026-12-23-ebook-kgiu-phone-exercise-layout) | Bài tập, bảng tranh và chân trang KGIU chật hoặc lệch ở 360 px dù bản 1440 px đúng bản in | ui-regression | major | FIXED | review |
+| [2026-12-23-ebook-kgiu-question-lines-and-table-marks](#2026-12-23-ebook-kgiu-question-lines-and-table-marks) | Dòng chữ của câu hỏi và nét của bảng KGIU sai chỗ: dấu câu rời ô trống, lời thoại thẳng nhãn, thiếu vạch, số hàng bị ngắt | ui-regression | major | FIXED | review |
 | [2026-12-23-ebook-kgiu-width-percent-picture-capped](#2026-12-23-ebook-kgiu-width-percent-picture-capped) | Tranh KGIU có widthPercent vẽ nhỏ hơn cỡ đã khai, bộ đo vẫn báo đạt | ui-regression | major | FIXED | review |
 | [2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector) | check-layout-fields báo 0 sai vì tìm móc DOM không tồn tại, nên không đo gì | verification-gap | major | FIXED | agent |
 | [2026-12-23-ebook-progressive-mount-anchor-overwrite](#2026-12-23-ebook-progressive-mount-anchor-overwrite) | Mở chương ebook theo lô khiến rời trang hoặc pagehide trong lúc chờ khôi phục ghi đè chỗ đọc dở về đầu chương | async-state | major | FIXED | review |
@@ -122,7 +124,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `requirement-misread` | 0 | — |
 | `visual-hierarchy-gap` | 2 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) |
 | `implicit-state-clobbered` | 1 | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) |
-| `verification-scope-gap` | 7 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list), [2026-12-23-ebook-core-book-presentation-leak](#2026-12-23-ebook-core-book-presentation-leak), [2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie), [2026-12-23-ebook-kgiu-dev-marker-in-bundle](#2026-12-23-ebook-kgiu-dev-marker-in-bundle), [2026-12-23-ebook-kgiu-missing-printed-text](#2026-12-23-ebook-kgiu-missing-printed-text), [2026-12-23-ebook-kgiu-undefined-css-variable](#2026-12-23-ebook-kgiu-undefined-css-variable) |
+| `verification-scope-gap` | 9 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list), [2026-12-23-ebook-core-book-presentation-leak](#2026-12-23-ebook-core-book-presentation-leak), [2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie), [2026-12-23-ebook-kgiu-dev-marker-in-bundle](#2026-12-23-ebook-kgiu-dev-marker-in-bundle), [2026-12-23-ebook-kgiu-missing-printed-text](#2026-12-23-ebook-kgiu-missing-printed-text), [2026-12-23-ebook-kgiu-phone-exercise-layout](#2026-12-23-ebook-kgiu-phone-exercise-layout), [2026-12-23-ebook-kgiu-question-lines-and-table-marks](#2026-12-23-ebook-kgiu-question-lines-and-table-marks), [2026-12-23-ebook-kgiu-undefined-css-variable](#2026-12-23-ebook-kgiu-undefined-css-variable) |
 | `spec-rule-gap` | 5 · **lặp lại** | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave) |
 
 **`default-behaviour-unoverridden`** — Một mặc định của framework/trình duyệt/thư viện làm việc không mong muốn và code không ghi đè (router cuộn lên đầu, thanh cuộn hiện, vai trò ARIA mặc định).
@@ -238,6 +240,10 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Bộ test `kgiu-ui10-phase1.test.tsx` và `tools/ebook-pipeline/selftest.mjs` khóa chặt hành vi `continuedPrompt`, `NoteCallout` title trên mọi biến thể, ô nguồn rỗng `contents` ở cả `en`/`vi`, và kiểm bộ tách chuỗi của `check-visible-text.mjs`. ([2026-12-23-ebook-kgiu-missing-printed-text](#2026-12-23-ebook-kgiu-missing-printed-text))
 - [ ] `tooling`: `measureLanding` nhảy tới hai trang của mỗi chương và báo khi lệch quá 2 px; bộ đo không còn tắt `content-visibility`. ([2026-12-23-ebook-kgiu-page-jump-lands-off-target](#2026-12-23-ebook-kgiu-page-jump-lands-off-target))
 - [ ] `test`: CSS KGIU không được có `content-visibility` hay `contain-intrinsic-size`. ([2026-12-23-ebook-kgiu-page-jump-lands-off-target](#2026-12-23-ebook-kgiu-page-jump-lands-off-target))
+- [ ] `guard`: `check-layout-fields.mjs` gọi `measureQuestionText`: ở 360 px nhãn chấm nằm dưới đề, sơ đồ câu và bảng tranh không cuộn, bản dịch thẳng chữ Hàn, tên sách một dòng, lời trong tranh từ 15 px. ([2026-12-23-ebook-kgiu-phone-exercise-layout](#2026-12-23-ebook-kgiu-phone-exercise-layout))
+- [ ] `test`: Câu trắc nghiệm có đề xếp nhãn chấm theo cột cho tới khi màn đủ rộng. ([2026-12-23-ebook-kgiu-phone-exercise-layout](#2026-12-23-ebook-kgiu-phone-exercise-layout))
+- [ ] `guard`: `measureQuestionText` kiểm: dấu câu cùng dòng với ô trống, lời thoại thẳng cột, vạch dưới mọi hàng, một cách canh cho mỗi cột, số hàng không ngắt, khung không đè số trang. ([2026-12-23-ebook-kgiu-question-lines-and-table-marks](#2026-12-23-ebook-kgiu-question-lines-and-table-marks))
+- [ ] `test`: Dữ liệu tự viết cho ô trống có dấu nháy, đề hai lời thoại, sơ đồ gạch một phần và ví dụ có dấu (○). ([2026-12-23-ebook-kgiu-question-lines-and-table-marks](#2026-12-23-ebook-kgiu-question-lines-and-table-marks))
 - [ ] `test`: Kiểm thuộc tính `data-wide-tables` của từng tập ở từng chế độ, và mọi luật giữ cột hay vẽ bóng trong CSS của Core phải nằm dưới thuộc tính đó. ([2026-12-23-ebook-kgiu-reading-lost-held-column](#2026-12-23-ebook-kgiu-reading-lost-held-column))
 - [ ] `convention`: Hướng dẫn thiết kế: hành vi phải còn ở chế độ đọc thì khai ở kit và đọc qua thuộc tính của gốc sách, không viết dưới `data-book`. ([2026-12-23-ebook-kgiu-reading-lost-held-column](#2026-12-23-ebook-kgiu-reading-lost-held-column))
 - [ ] `tooling`: `measureReadingFlow`: số đoạn gạch chân, màu các ô đầu hàng, dải tiêu đề so với khối trên, cỡ chữ trong khung. ([2026-12-23-ebook-kgiu-ui11-reading-details](#2026-12-23-ebook-kgiu-ui11-reading-details))
@@ -1986,6 +1992,77 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `test`: CSS KGIU không được có `content-visibility` hay `contain-intrinsic-size`. (`packages/ebook-templates/tests/kgiu-ui12-reading-flow.test.tsx`)
 - **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/styles/series.css`, `apps/web/src/features/ebooks/hooks/use-selected-page-scroll.ts`, `apps/web/src/features/ebooks/hooks/use-ebook-reader.ts`, `tools/ebook-pipeline/check-layout-fields.mjs`, `tools/ebook-pipeline/reading-flow-checks.mjs`
 - **Thẻ:** `ebooks`, `kgiu`, `layout`
+
+<a id="2026-12-23-ebook-kgiu-phone-exercise-layout"></a>
+### 2026-12-23-ebook-kgiu-phone-exercise-layout — Bài tập, bảng tranh và chân trang KGIU chật hoặc lệch ở 360 px dù bản 1440 px đúng bản in
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Ở 360 px: bấm Kiểm tra xong, nhãn "Đúng"/"Chưa đúng" chen cạnh đề trắc nghiệm nên đề hẹp lại khoảng 40% (42 trang). Sơ đồ câu bốn ô (Beginner 14) và bảng tranh (Intermediate 104) phải cuộn ngang mới đọc hết. Lời trong tranh cần đọc để làm bài thành chú thích xám 12 px (Advanced 83). Bản dịch hội thoại không thẳng với chữ Hàn (Beginner 75, 279). Tên sách ở chân trang xuống hai dòng (Intermediate 340, 384). Chú giải của hình cách dòng quá rộng (Beginner 24, 37).
+- **Nguyên nhân trực tiếp:**
+  Hàng đầu của câu trắc nghiệm là một hàng `flex` có `justify-between`, nên nhãn chấm lấy chỗ của đề ngay khi xuất hiện. Các chỗ còn lại dùng cỡ chữ, khoảng cách và bề rộng tối thiểu của màn rộng, không có luật riêng cho màn hẹp.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao không có luật cho màn hẹp: mỗi chi tiết được dựng theo bản in, mà bản in chỉ so được ở 1440 px.
+  2. Vì sao đo ở 360 px vẫn xanh: phép đo chỉ hỏi khối có tràn khỏi trang không. Bảng cuộn được trong khung của nó và đề hẹp lại đều không tràn trang.
+  3. Vì sao không thấy nhãn chấm ép đề: mọi lượt đo KGIU chạy khi chưa làm bài, còn nhãn chỉ có sau khi bấm Kiểm tra.
+- **Nguyên nhân gốc:**
+  Màn hẹp chỉ có một tiêu chí là "không tràn trang"; chưa có tiêu chí đọc được không cần cuộn, và chưa đo trạng thái sau khi kiểm bài.
+- **Cách sửa:**
+  Nhãn chấm nằm dưới đề (câu có đề) hoặc trên phần câu (câu không có đề) ở màn dưới 640 px, bề rộng của đề không đổi. `small-screens.css` cho sơ đồ câu và bảng tranh vừa màn, lời trong tranh cỡ 15 px màu mực. Hàng dịch của hội thoại Beginner thụt bằng cột nhãn. Tên sách ở chân trang không xuống dòng. Danh sách nhãn của hình chia cột theo bề rộng.
+- **Phát hiện thế nào:**
+  Phiên soát Opus chụp từng trang ở 360 px, và đo bề rộng đề trước rồi sau khi bấm Kiểm tra.
+- **Vì sao lọt qua các kiểm tra:**
+  Bộ đo bố cục 75 chương xanh ở cả hai bề rộng. Ảnh soát của các đợt UI-9 đến UI-12 ở 360 px chỉ xem trang lúc chưa trả lời.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Câu trắc nghiệm, sơ đồ câu, bảng có tranh, chân trang của ba cuốn KGIU ở màn dưới 640 px.
+  - Đã kiểm: `measureQuestionText` trên 75 chương, 1440 và 360 px: 0 sai; mỗi luật đỏ khi làm hỏng. 24 câu của năm chương đo trước và sau khi bấm Kiểm tra ở 360 px: 0 câu đổi bề rộng. (`tools/ebook-pipeline/question-text-checks.mjs`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'gradeBadge|justify-between' packages/ebook-templates/src/series/korean-grammar-in-use`
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/question-strategy.tsx: Cả hai nhánh của câu trắc nghiệm. Nhánh không có đề trước đó đổi bề rộng theo chiều ngược lại: rộng ra sau khi kiểm.
+- **Phòng ngừa:**
+  - `guard`: `check-layout-fields.mjs` gọi `measureQuestionText`: ở 360 px nhãn chấm nằm dưới đề, sơ đồ câu và bảng tranh không cuộn, bản dịch thẳng chữ Hàn, tên sách một dòng, lời trong tranh từ 15 px. (`tools/ebook-pipeline/question-text-checks.mjs`)
+  - `test`: Câu trắc nghiệm có đề xếp nhãn chấm theo cột cho tới khi màn đủ rộng. (`packages/ebook-templates/tests/kgiu-ui13.test.tsx`)
+- **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/question-strategy.tsx`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/small-screens.css`, `packages/ebook-templates/src/series/korean-grammar-in-use/footer.tsx`, `packages/ebook-templates/src/series/korean-grammar-in-use/media-blocks.tsx`, `packages/ebook-templates/src/volumes/korean-grammar-in-use/beginner/kit/kit.tsx`, `tools/ebook-pipeline/question-text-checks.mjs`
+- **Thẻ:** `ebooks`, `kgiu`, `mobile`, `exercise`
+
+<a id="2026-12-23-ebook-kgiu-question-lines-and-table-marks"></a>
+### 2026-12-23-ebook-kgiu-question-lines-and-table-marks — Dòng chữ của câu hỏi và nét của bảng KGIU sai chỗ: dấu câu rời ô trống, lời thoại thẳng nhãn, thiếu vạch, số hàng bị ngắt
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Dấu ")." và dấu nháy đứng một mình ở đầu dòng sau ô trống (Advanced 342). Lời thoại 가/나 trong đề trắc nghiệm xuống dòng dưới nhãn thay vì dưới chữ (58 câu trên 26 trang). Sơ đồ câu thứ hai của Beginner 14 gạch dưới cả từ trong khi sách chỉ gạch trợ từ. Bảng Intermediate 126 thiếu vạch giữa hai hàng đầu. Số trang đè lên khung gạch đứt của trang kiểm tra (Intermediate 112, 190). Trong một cột có ô canh giữa, ô canh trái, và ví dụ có dấu (○) (×) bị canh giữa. Số hàng "(1)" vỡ thành hai dòng ở 1440 px (Advanced 80, 254).
+- **Nguyên nhân trực tiếp:**
+  Ô trống trong câu và chữ quanh nó là các phần tử rời, trình duyệt được ngắt dòng giữa chúng. Đề nhiều dòng vẽ nhãn và chữ trong cùng một đoạn. Luật CSS "hàng giữa của nhóm không có vạch" và luật canh giữa cụm ngắn áp cho mọi kiểu bảng, kể cả `situation-table`. Ô số hàng cho ngắt ở mọi ký tự nên bề rộng tối thiểu của nó là một ký tự.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao luật bảng áp quá rộng: chúng viết cho `compare-table` nhưng selector nhận mọi bảng trong khung.
+  2. Vì sao không ai thấy: mỗi luật chỉ được xem ở trang mà nó được viết ra.
+  3. Vì sao bộ đo không báo: nó đo các trường khai trong dữ liệu. Chỗ ngắt dòng, vạch của từng hàng và cách canh của từng cột không phải là trường, nên không có phép đo nào hỏi tới.
+- **Nguyên nhân gốc:**
+  Bộ đo chỉ kiểm điều dữ liệu khai, chưa kiểm những quy ước chung của trang in: chữ thẳng cột, dấu câu dính chữ, mỗi hàng một vạch.
+- **Cách sửa:**
+  Khi kit bật `strategies.text.blankPunctuation`, Core bọc ô trống cùng dấu chạm vào nó trong một thẻ không có kiểu. Core cũng đặt thuộc tính cho nhãn, chữ của từng dòng đề; kit giữ thẻ đó trên một dòng và xếp nhãn, chữ thành hai cột. Sơ đồ câu suy ra "gạch một phần" từ chữ đậm chỉ phủ một phần của từ. Luật bỏ vạch và luật canh giữa không áp cho `situation-table`. Khung gạch đứt dừng trên số trang. Số hàng không ngắt.
+- **Phát hiện thế nào:**
+  Phiên soát Opus so từng trang với bản in ở 1280 và 360 px. Số hàng bị vỡ do agent thấy khi viết phép đo mới.
+- **Vì sao lọt qua các kiểm tra:**
+  `ui-12.md` ghi bảng 126 "đủ vạch" từ một ảnh thu nhỏ. Bộ đo bố cục và bộ đo chữ hiện đều xanh.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Đề trắc nghiệm nhiều dòng, ô trống trong câu, `sentence`, `situation-table`, trang kiểm tra Intermediate. Ở sách khác Core chỉ thêm thuộc tính không có kiểu; lượt so đầu thấy năm trang TOPIK bị tách chữ quanh ô trống nên việc bọc được chuyển cho kit bật.
+  - Đã kiểm: `measureQuestionText` trên 75 chương, 1440 và 360 px: 0 sai. Trước khi sửa số hàng, phép đo báo đúng 11 hàng của hai bảng. (`tools/ebook-pipeline/question-text-checks.mjs`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'data-group-mid|markSignAndPhraseCells|overflow-wrap: anywhere' packages/ebook-templates/src/series/korean-grammar-in-use`
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/styles/tables-core.css: Luật hàng giữa của nhóm loại `situation-table`.
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/cue-table.tsx: Chỉ `compare-table` canh giữa cụm ngắn.
+- **Phòng ngừa:**
+  - `guard`: `measureQuestionText` kiểm: dấu câu cùng dòng với ô trống, lời thoại thẳng cột, vạch dưới mọi hàng, một cách canh cho mỗi cột, số hàng không ngắt, khung không đè số trang. (`tools/ebook-pipeline/question-text-checks.mjs`)
+  - `test`: Dữ liệu tự viết cho ô trống có dấu nháy, đề hai lời thoại, sơ đồ gạch một phần và ví dụ có dấu (○). (`packages/ebook-templates/tests/kgiu-ui13.test.tsx`)
+- **File liên quan:** `packages/ebook-templates/src/core/primitives/book-inline-text.tsx`, `packages/ebook-templates/src/core/blocks/exercise-choice-items.tsx`, `packages/ebook-templates/src/series/korean-grammar-in-use/cue-table-helpers.tsx`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/question-text.css`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/tables-core.css`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/tables-variants.css`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/print-details-intermediate.css`
+- **Thẻ:** `ebooks`, `kgiu`, `table`, `exercise`
 
 <a id="2026-12-23-ebook-kgiu-reading-lost-held-column"></a>
 ### 2026-12-23-ebook-kgiu-reading-lost-held-column — KGIU ở chế độ đọc mất cột đầu dính và bóng báo bảng còn cột bên phải

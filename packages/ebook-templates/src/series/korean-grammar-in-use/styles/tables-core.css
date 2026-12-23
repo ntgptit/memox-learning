@@ -90,9 +90,9 @@
 }
 
 /* B10: Suppress horizontal row divider between rows inside the same merged rowSpan subgroup */
-[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell tbody tr[data-group-mid="true"],
-[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell tbody tr[data-group-mid="true"] > td,
-[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell tbody tr[data-group-mid="true"] > th:not([rowspan]) {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell:not([data-kgiu-table="situation-table"]) tbody tr[data-group-mid="true"],
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell:not([data-kgiu-table="situation-table"]) tbody tr[data-group-mid="true"] > td,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell:not([data-kgiu-table="situation-table"]) tbody tr[data-group-mid="true"] > th:not([rowspan]) {
   border-bottom: 0 !important;
 }
 

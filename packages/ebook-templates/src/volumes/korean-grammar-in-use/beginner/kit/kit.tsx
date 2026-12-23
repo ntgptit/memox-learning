@@ -153,7 +153,7 @@ const beginnerCoreKit: EbookCoreKit = {
         <div className="min-w-0 text-pretty leading-relaxed">{children}</div>
       </div>
       {translation ? (
-        <div className="grid grid-cols-[minmax(1.5rem,auto)_minmax(0,1fr)] items-baseline gap-x-2">
+        <div className="grid items-baseline gap-x-2 pl-8 sm:grid-cols-[minmax(1.5rem,auto)_minmax(0,1fr)] sm:pl-0">
           <span aria-hidden="true" className="kgiu-speaker eb-accent-ink hidden font-sans font-extrabold sm:inline">
             {renderInlineEmphasis(speaker)}
           </span>

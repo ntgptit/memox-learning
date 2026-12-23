@@ -143,8 +143,8 @@ describe('a passage printed around its picture', () => {
 })
 
 describe('signs and phrases of a table', () => {
-  const mark = (rows: string[][], spans?: { colSpan?: number }[][], hasRowHead = false) => {
-    const { container } = render(<>{markSignAndPhraseCells(rows, rows, spans, hasRowHead).map((row, i) => <p key={i}>{row}</p>)}</>)
+  const mark = (rows: string[][], spans?: { colSpan?: number }[][], hasRowHead = false, centre = true) => {
+    const { container } = render(<>{markSignAndPhraseCells(rows, rows, spans, hasRowHead, centre).map((row, i) => <p key={i}>{row}</p>)}</>)
     return all(container, 'p').map((p) => all(p, 'div').map((d) => [words(d), d.getAttribute('data-cell-sign'), d.hasAttribute('data-cell-phrase')]))
   }
 
@@ -156,6 +156,8 @@ describe('signs and phrases of a table', () => {
     const long = '산에 올라가면 바다가 아주 잘 보이고 바람도 시원해요'
     expect(mark([['산', long], ['산', '• 강'], ['산', '강']], undefined, true)).toEqual([[], [], [['강', null, true]]])
     expect(mark([['산', long]], [[{}, { colSpan: 2 }]])).toEqual([[[long, null, true]]])
+    expect(mark([['산에 가요. (○)', '강에 가요. (×)']])).toEqual([[]])
+    expect(mark([['산', '→']], undefined, false, false)).toEqual([[['→', 'arrow', false]]])
   })
 })
 

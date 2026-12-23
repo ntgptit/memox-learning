@@ -17,6 +17,7 @@ import { measurePrintDetails } from './print-detail-checks.mjs'
 import { extractPrintLayout, measurePrintLayout } from './print-layout-checks.mjs'
 import { extractPrintPages, measurePrintPages } from './print-page-checks.mjs'
 import { measureCompareCards } from './compare-card-checks.mjs'
+import { measureQuestionText } from './question-text-checks.mjs'
 import { extractLineBreaks, extractReadingChecks, measureLanding, measureLineBreaks, measureReadingFlow } from './reading-flow-checks.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -411,6 +412,7 @@ async function measureWidth(browser, { baseUrl, wsRoot, artRoot, target, width }
       await page.evaluate(measurePrintLayout, { list: extractPrintLayout(doc), vw: width }),
       await page.evaluate(measurePrintPages, { list: extractPrintPages(doc), vw: width }),
       await page.evaluate(measureCompareCards),
+      await page.evaluate(measureQuestionText, { vw: width }),
       await page.evaluate(measureLanding),
       await page.evaluate(measureLineBreaks, extractLineBreaks(doc)),
     ]

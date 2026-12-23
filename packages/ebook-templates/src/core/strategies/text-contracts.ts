@@ -14,6 +14,8 @@ export interface TextPresentationStrategy {
   readonly rootLang: (sourceLang: string | undefined) => string
   /** Hides a translation that only repeats the source, such as a name. */
   readonly repeatedTranslation?: 'hide'
+  /** Wraps a blank inside a text together with the signs that touch it, so CSS can keep them on one line. */
+  readonly blankPunctuation?: 'bound'
   readonly TextRun: (props: { text: string }) => ReactNode
   /** Printed lines of a fill segment. */
   readonly splitFillText: (text: string) => readonly string[]

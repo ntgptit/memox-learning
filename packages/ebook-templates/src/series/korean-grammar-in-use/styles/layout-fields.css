@@ -163,6 +163,16 @@
   padding-bottom: 0.25rem;
 }
 
+/* The second diagram of the book marks the particles only: the line runs under them, not under the whole word */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-sentence-marks="part"] tbody tr:first-child td {
+  border-bottom: 0 !important;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-sentence-marks="part"] tbody tr:first-child td .eb-text-bold {
+  border-bottom: 1px solid var(--eb-ink-muted);
+  padding-bottom: 0.25rem;
+}
+
 [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-table="sentence"] tbody tr:nth-child(2) td,
 [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-table="sentence"] tbody tr:nth-child(2) th {
   font-family: var(--kgiu-sans);

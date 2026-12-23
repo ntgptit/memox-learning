@@ -6,7 +6,7 @@ import type { EbookOptionalCapabilities } from '../../core/kit/contract.ts'
 import { DefaultCueTable } from '../../core/primitives/book-cue-table.tsx'
 import { renderInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
 import { CompareCards } from './compare-cards.tsx'
-import { KgiuTableFootnote, markSignAndPhraseCells, repeatedHeadSpan, sizeNumberCells } from './cue-table-helpers.tsx'
+import { KgiuTableFootnote, markSignAndPhraseCells, repeatedHeadSpan, sentenceMarks, sizeNumberCells } from './cue-table-helpers.tsx'
 
 type CueTableProps = Parameters<NonNullable<EbookOptionalCapabilities['CueTable']>>[0]
 
@@ -79,7 +79,7 @@ export function KgiuCueTable({ footnoteParts, ...given }: CueTableProps): ReactN
     : props.appearance === 'number-table'
       ? sizeNumberCells(props.rows, props.cellText)
       : props.appearance === 'compare-table' || props.appearance === 'situation-table'
-        ? markSignAndPhraseCells(props.rows, props.cellText, props.cellMeta, props.rowHeader === true)
+        ? markSignAndPhraseCells(props.rows, props.cellText, props.cellMeta, props.rowHeader === true, props.appearance === 'compare-table')
         : props.rows
 
   if (props.appearance === 'contents-2' && rows.length > 1) {
@@ -141,6 +141,7 @@ export function KgiuCueTable({ footnoteParts, ...given }: CueTableProps): ReactN
       data-kgiu-compare-cols={isStacked ? String(props.headers.length) : undefined}
       data-kgiu-corner={hasEmptyCorner ? 'empty' : undefined}
       data-kgiu-table={props.appearance ?? 'default'}
+      data-sentence-marks={props.appearance === 'sentence' ? sentenceMarks(props.cellText) : undefined}
       data-kgiu-repeat-heads={repeatedHeadSpan(props.headers)}
       data-kgiu-hide-en={hideContentsEn ? 'true' : undefined}
       className="kgiu-table-shell min-w-0 flex-1"

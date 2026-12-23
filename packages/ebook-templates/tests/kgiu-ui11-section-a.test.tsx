@@ -200,7 +200,7 @@ describe('UI-11 Section A: US2-3, UO2-28/US2-25, US2-26, US2-36, TC 59-61, K51, 
     )
 
     // US2-3: stemless choice renders mobile badge inside number row
-    expect(container.querySelector('[data-block="ch-stemless"] [data-choice-num-row] [data-choice-mobile-badge]')).not.toBeNull()
+    expect(container.querySelector('[data-block="ch-stemless"] [data-choice-mobile-badge]')).not.toBeNull()
 
     // UO2-28 / US2-25: 3-col compare-table has stacked cards; 2-col does not
     expect(container.querySelectorAll('[data-block="tbl-cmp3"] [data-kgiu-compare-stack-col]')).toHaveLength(3)

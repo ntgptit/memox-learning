@@ -1,0 +1,52 @@
+id: 2026-12-23-ebook-kgiu-phone-exercise-layout
+analysis_version: 2
+title: "Bài tập, bảng tranh và chân trang KGIU chật hoặc lệch ở 360 px dù bản 1440 px đúng bản in"
+status: FIXED
+kind: technical
+found_by: review
+severity: major
+area: [ebooks]
+class: ui-regression
+pattern: verification-scope-gap
+symptom: |
+  Ở 360 px: bấm Kiểm tra xong, nhãn "Đúng"/"Chưa đúng" chen cạnh đề trắc nghiệm nên đề hẹp lại khoảng 40% (42 trang). Sơ đồ câu bốn ô (Beginner 14) và bảng tranh (Intermediate 104) phải cuộn ngang mới đọc hết. Lời trong tranh cần đọc để làm bài thành chú thích xám 12 px (Advanced 83). Bản dịch hội thoại không thẳng với chữ Hàn (Beginner 75, 279). Tên sách ở chân trang xuống hai dòng (Intermediate 340, 384). Chú giải của hình cách dòng quá rộng (Beginner 24, 37).
+detection: |
+  Phiên soát Opus chụp từng trang ở 360 px, và đo bề rộng đề trước rồi sau khi bấm Kiểm tra.
+direct_cause: |
+  Hàng đầu của câu trắc nghiệm là một hàng `flex` có `justify-between`, nên nhãn chấm lấy chỗ của đề ngay khi xuất hiện. Các chỗ còn lại dùng cỡ chữ, khoảng cách và bề rộng tối thiểu của màn rộng, không có luật riêng cho màn hẹp.
+why_chain:
+- "Vì sao không có luật cho màn hẹp: mỗi chi tiết được dựng theo bản in, mà bản in chỉ so được ở 1440 px."
+- "Vì sao đo ở 360 px vẫn xanh: phép đo chỉ hỏi khối có tràn khỏi trang không. Bảng cuộn được trong khung của nó và đề hẹp lại đều không tràn trang."
+- "Vì sao không thấy nhãn chấm ép đề: mọi lượt đo KGIU chạy khi chưa làm bài, còn nhãn chỉ có sau khi bấm Kiểm tra."
+escape: |
+  Bộ đo bố cục 75 chương xanh ở cả hai bề rộng. Ảnh soát của các đợt UI-9 đến UI-12 ở 360 px chỉ xem trang lúc chưa trả lời.
+root_cause: |
+  Màn hẹp chỉ có một tiêu chí là "không tràn trang"; chưa có tiêu chí đọc được không cần cuộn, và chưa đo trạng thái sau khi kiểm bài.
+fix: |
+  Nhãn chấm nằm dưới đề (câu có đề) hoặc trên phần câu (câu không có đề) ở màn dưới 640 px, bề rộng của đề không đổi. `small-screens.css` cho sơ đồ câu và bảng tranh vừa màn, lời trong tranh cỡ 15 px màu mực. Hàng dịch của hội thoại Beginner thụt bằng cột nhãn. Tên sách ở chân trang không xuống dòng. Danh sách nhãn của hình chia cột theo bề rộng.
+regression:
+  risk: medium
+  affected: "Câu trắc nghiệm, sơ đồ câu, bảng có tranh, chân trang của ba cuốn KGIU ở màn dưới 640 px."
+  verified: "`measureQuestionText` trên 75 chương, 1440 và 360 px: 0 sai; mỗi luật đỏ khi làm hỏng. 24 câu của năm chương đo trước và sau khi bấm Kiểm tra ở 360 px: 0 câu đổi bề rộng."
+  ref: tools/ebook-pipeline/question-text-checks.mjs
+similar:
+  query: "rg -n 'gradeBadge|justify-between' packages/ebook-templates/src/series/korean-grammar-in-use"
+  results:
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/question-strategy.tsx
+    action: fixed
+    note: "Cả hai nhánh của câu trắc nghiệm. Nhánh không có đề trước đó đổi bề rộng theo chiều ngược lại: rộng ra sau khi kiểm."
+prevention:
+- type: guard
+  what: "`check-layout-fields.mjs` gọi `measureQuestionText`: ở 360 px nhãn chấm nằm dưới đề, sơ đồ câu và bảng tranh không cuộn, bản dịch thẳng chữ Hàn, tên sách một dòng, lời trong tranh từ 15 px."
+  ref: tools/ebook-pipeline/question-text-checks.mjs
+- type: test
+  what: "Câu trắc nghiệm có đề xếp nhãn chấm theo cột cho tới khi màn đủ rộng."
+  ref: packages/ebook-templates/tests/kgiu-ui13.test.tsx
+files:
+- packages/ebook-templates/src/series/korean-grammar-in-use/question-strategy.tsx
+- packages/ebook-templates/src/series/korean-grammar-in-use/styles/small-screens.css
+- packages/ebook-templates/src/series/korean-grammar-in-use/footer.tsx
+- packages/ebook-templates/src/series/korean-grammar-in-use/media-blocks.tsx
+- packages/ebook-templates/src/volumes/korean-grammar-in-use/beginner/kit/kit.tsx
+- tools/ebook-pipeline/question-text-checks.mjs
+tags: [ebooks, kgiu, mobile, exercise]
