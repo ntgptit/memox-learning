@@ -1,0 +1,119 @@
+/* Chapter opener: title breaks where print breaks; a card without a unit number centres its title */
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-opener-title {
+  text-wrap: wrap;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-beg-opener-card[data-opener-numbered="false"] {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-page-kind="chapter-opener"] [data-kgiu-table="contents"] tbody td,
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-page-kind="chapter-opener"] [data-kgiu-table="contents"] tbody td [lang] {
+  color: var(--eb-ink-muted);
+  font-size: calc(1.125rem * var(--eb-font-scale, 1));
+  font-weight: 400;
+}
+
+/* In Conversation: A/B pairs are separated by space only */
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-block-kind="dialogue"] [data-group-start="true"] {
+  border-top: 0;
+}
+
+/* Note numbers inside "Check It Out!" and "What's the Difference?" are round badges; other signs are plain text */
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] :is([data-frame-kind="note"], [data-frame-kind="compare"]) .kgiu-note-marker[data-marker-kind="number"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background-color: var(--kgiu-beg-brown-mid);
+  color: #ffffff;
+  font-size: calc(0.75rem * var(--eb-font-scale, 1));
+  font-weight: 800;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-note-marker[data-marker-kind="sign"] {
+  color: var(--kgiu-red);
+}
+
+/* "Check It Out!" sits across the top edge of its sheet; the sheet keeps that much room above it */
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-frame-note:has([data-kgiu-heading="label-more"]) {
+  margin-top: 0.75rem;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-frame > [data-block]:first-child [data-kgiu-heading="label-more"] {
+  margin-top: -2.25rem;
+}
+
+/* Conjugation tables that repeat "Base Form | …": a double rule between the pairs */
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-repeat-heads="2"] :is(th, td):nth-child(2n):not(:last-child) {
+  border-right: 3px double var(--kgiu-table-edge);
+}
+
+/* Clothing table: one rule between cells and larger pictures */
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="picture-verbs"] .eb-cue-table-scroll {
+  border: 1px solid var(--kgiu-table-edge);
+  border-radius: 0;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="picture-verbs"] tbody td {
+  border: 0;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="picture-verbs"] tbody tr {
+  border-bottom: 1px solid var(--kgiu-table-edge);
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="picture-verbs"] tbody tr:last-child {
+  border-bottom: 0;
+}
+
+@media (min-width: 640px) {
+  [data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-beg-opener-card[data-opener-numbered="false"] {
+    min-height: 20rem;
+  }
+
+  [data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="picture-verbs"] tbody td:last-child {
+    border-left: 1px solid var(--kgiu-table-edge);
+  }
+
+  /* Opening examples: 150px picture, text centred on it, dotted rule from the text column to the right edge */
+  [data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-example="warmup"] {
+    --kgiu-warmup-pic: 150px;
+    --kgiu-warmup-text: calc(2.25rem + var(--kgiu-warmup-pic) + 3.5rem);
+  }
+
+  [data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-page-id$="284"] [data-kgiu-example="warmup"] {
+    --kgiu-warmup-pic: 96px;
+  }
+
+  [data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-example="warmup"] .eb-line-scene[data-line-scene] {
+    position: relative;
+    align-items: center;
+    border-top: 0;
+  }
+
+  [data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-example="warmup"] .eb-line-scene > [data-media-slot] {
+    width: var(--kgiu-warmup-pic);
+    max-width: none;
+    margin-left: 2.25rem;
+    margin-right: 2.5rem;
+  }
+
+  [data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-example="warmup"] .eb-line-scene ~ .eb-line-scene[data-line-scene][data-group-start]::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: var(--kgiu-warmup-text);
+    right: calc(-1 * var(--kgiu-disc-gap, 0rem));
+    border-top: 1px dotted var(--eb-ink-muted);
+  }
+
+  /* Examples after an unnumbered paragraph are indented under it */
+  [data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-under-note="true"] {
+    padding-left: 2rem;
+  }
+}

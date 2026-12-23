@@ -150,12 +150,16 @@ export interface EbookOptionalCapabilities {
     caption?: string
     badge?: string
     footnote?: string
+    /** Printed footnote and its translation, for layouts that stack them instead of joining them. */
+    footnoteParts?: { source?: string; translated?: string }
     audioCue?: ReactNode
     layout?: EbookCueTableLayout
     appearance?: string
     headers: readonly string[]
     headerCells?: readonly { content: ReactNode; colSpan?: number; tone?: string }[]
     rows: readonly (readonly ReactNode[])[]
+    /** Source text of every cell, for layouts that depend on how long the printed words are. */
+    cellText?: readonly (readonly string[])[]
     columnGroups?: readonly { label: string; translated?: string; span: number }[]
     firstCellSpans?: readonly number[]
     secondCellSpans?: readonly number[]

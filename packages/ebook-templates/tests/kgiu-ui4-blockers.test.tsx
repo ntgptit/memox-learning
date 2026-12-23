@@ -1004,7 +1004,7 @@ describe('UI-4 blockers (UO-1..UO-4, UO-8, UO-33, K2..K5, Q3, Q4)', () => {
         mode="crafted"
       />,
     )
-    expect(advC.querySelector('[data-note-example-with-tip]')).not.toBeNull()
+    expect(advC.querySelector('[data-kgiu-with-tip="end"]')).not.toBeNull()
 
     // K14 & K15: plain ==x== in example-box + 보기 given-with-hint item rendered as bogi box and skipped in grading
     const k1415Doc: EbookChapterDocument = {

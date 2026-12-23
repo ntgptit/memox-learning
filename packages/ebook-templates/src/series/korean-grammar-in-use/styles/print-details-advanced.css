@@ -1,0 +1,27 @@
+/* Chapter test: the number stands in black directly on the brush stroke, which is light enough for black and white text */
+[data-ebook-root][data-book="korean-grammar-in-use/advanced"] [data-chapter-test-banner="true"][data-kgiu-brush] {
+  color: #8465a5;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/advanced"] .kgiu-chapter-test-circle {
+  background-color: transparent;
+  box-shadow: none;
+  width: auto;
+  font-size: 1.25em;
+}
+
+@media (min-width: 640px) {
+  [data-ebook-root][data-book="korean-grammar-in-use/advanced"] [data-word-columns] [data-words] {
+    display: grid;
+    justify-content: normal;
+    column-gap: 1rem;
+  }
+
+  [data-ebook-root][data-book="korean-grammar-in-use/advanced"] [data-word-columns="2"] [data-words] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  [data-ebook-root][data-book="korean-grammar-in-use/advanced"] [data-word-columns="3"] [data-words] {
+    grid-template-columns: repeat(3, auto);
+  }
+}

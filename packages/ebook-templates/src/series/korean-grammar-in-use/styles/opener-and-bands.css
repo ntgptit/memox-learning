@@ -69,17 +69,6 @@
     max-height: none;
   }
 
-  /* Beginner warmup images match print ~150px (18% page width) and ~90px on p.284 (US-14) */
-  [data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-example="warmup"] .eb-line-scene > [data-media-slot] {
-    width: 150px;
-    max-width: 18%;
-  }
-
-  [data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-page-id$="284"] [data-kgiu-example="warmup"] .eb-line-scene > [data-media-slot] {
-    width: 96px;
-    max-width: 12%;
-  }
-
   [data-ebook-root][data-book^="korean-grammar-in-use/"] img[data-media-size="large"],
   [data-ebook-root][data-book^="korean-grammar-in-use/"] [role="img"][data-media-size="large"] {
     width: 28%;

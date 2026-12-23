@@ -168,12 +168,6 @@
   background-color: var(--kgiu-adv-warmup-bg);
 }
 
-/* Speaker translations inside note/compare frames align with the bulleted lines around them */
-[data-ebook-root][data-book="korean-grammar-in-use/advanced"] .kgiu-frame-note [data-kgiu-example="prose"] .eb-example-line[data-line-speaker="true"] .eb-example-line-translation,
-[data-ebook-root][data-book="korean-grammar-in-use/advanced"] .kgiu-frame-compare [data-kgiu-example="prose"] .eb-example-line[data-line-speaker="true"] .eb-example-line-translation {
-  padding-left: 16px;
-}
-
 /* Advanced borderless pale-blue word bank (UO-12) */
 [data-ebook-root][data-book="korean-grammar-in-use/advanced"] .kgiu-word-bank {
   background-color: var(--kgiu-adv-warmup-bg);

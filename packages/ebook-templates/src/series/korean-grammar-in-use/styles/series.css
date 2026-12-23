@@ -8,6 +8,10 @@
 @import './tables-variants.css';
 @import './layout-fields.css';
 @import './responsive.css';
+@import './print-details.css';
+@import './print-details-beginner.css';
+@import './print-details-intermediate.css';
+@import './print-details-advanced.css';
 
 /* D2: opt-in content-visibility strictly scoped to KGIU books (never Core global). */
 [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-page-id] {

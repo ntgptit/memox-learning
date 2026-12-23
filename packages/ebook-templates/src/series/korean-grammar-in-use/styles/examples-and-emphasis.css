@@ -132,6 +132,7 @@
 
   [data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-block-kind="section-heading"]:has([data-kgiu-heading="lesson"]):has(.kgiu-band-audio) + [data-block],
   [data-ebook-root][data-book="korean-grammar-in-use/intermediate"] [data-block-kind="section-heading"]:has([data-kgiu-heading="lesson"]):has(.kgiu-band-audio) + [data-block] {
+    --kgiu-disc-gap: 4.5rem;
     padding-right: 4.5rem;
   }
 

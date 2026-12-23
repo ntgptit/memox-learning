@@ -8,6 +8,24 @@ import type {
 } from '../../core/kit/contract.ts'
 import { renderInlineEmphasis, stripInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
 import type { QuestionItemGroupsProps } from '../../core/strategies/contracts.ts'
+import { textEm } from './cue-table-helpers.tsx'
+
+const SPOKEN_NAME_RE = /^[가-힣]{2,}$/
+
+/** Labels wider than one letter ("왕징", "(1) 가") widen the speaker column of the whole box. */
+function SpeakerColumn({ speakers, children }: { speakers: readonly string[]; children: ReactNode }): ReactNode {
+  const widest = Math.max(0, ...speakers.map(textEm))
+  if (widest <= 1) return children
+  return (
+    <div
+      data-speaker-names={speakers.every((name) => SPOKEN_NAME_RE.test(name)) ? 'names' : 'labels'}
+      className="contents"
+      style={{ '--kgiu-who-em': widest } as React.CSSProperties}
+    >
+      {children}
+    </div>
+  )
+}
 
 export function KgiuDialogueBlock({
   appearance,
@@ -115,10 +133,11 @@ export function KgiuExampleBox({
       {renderFramedBody(bodyOpts)}
     </coreKit.ExampleFrame>
   )
-  if (!hasCaptions) return frame
+  const speakers = framedLines.flatMap((line) => (line.speaker ? [line.speaker.trim()] : []))
+  if (!hasCaptions) return <SpeakerColumn speakers={speakers}>{frame}</SpeakerColumn>
   return (
     <div data-example-captioned="" className="flex flex-col gap-3">
-      {frame}
+      <SpeakerColumn speakers={speakers}>{frame}</SpeakerColumn>
       {renderCaptions()}
     </div>
   )
@@ -216,10 +235,6 @@ export function KgiuLabeledDiagram({
 export function KgiuItemGroups({ blockId, appearance, mediaSize, groups }: QuestionItemGroupsProps): ReactNode {
   const { coreKit } = useKit()
   const isPictureLeft = appearance === 'picture-left'
-  const picLeftGridClass =
-    mediaSize === 'large'
-      ? 'flex flex-col gap-3 sm:grid sm:grid-cols-[minmax(11rem,28%)_minmax(0,1fr)] sm:items-start sm:gap-5'
-      : 'flex flex-col gap-3 sm:grid sm:grid-cols-[minmax(11rem,28%)_minmax(0,1fr)] sm:items-start sm:gap-5'
   return (
     <div data-groups-appearance={appearance} data-media-size={mediaSize} className="flex flex-col gap-6">
       {groups.map((group) => {
@@ -235,7 +250,7 @@ export function KgiuItemGroups({ blockId, appearance, mediaSize, groups }: Quest
               className="flex flex-col gap-3"
             >
               {group.materials}
-              <div className={picLeftGridClass}>
+              <div className="flex flex-col gap-3 sm:grid sm:grid-cols-[minmax(11rem,28%)_minmax(0,1fr)] sm:items-start sm:gap-5">
                 {group.renderStimulus({ framed: false })}
                 <div className="flex min-w-0 flex-col gap-2.5">{group.items}</div>
               </div>

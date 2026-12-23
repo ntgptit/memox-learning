@@ -11,7 +11,13 @@ import {
   renderAlignedCompareBlocks,
 } from './page-layout-helpers.tsx'
 import { KgiuSharedExerciseTranslationContext, KgiuSingleTestNumContext } from './question-strategy.tsx'
-import { KgiuDrillTipContext, KgiuTipBubble } from './speaking-drill.tsx'
+import { KgiuDrillTipContext } from './speaking-drill.tsx'
+import { KgiuWithTip } from './tip-bubble.tsx'
+
+/** Tables inside a note sheet and conjugation tables belong to the numbered note above them; rule tables keep the page width. */
+function isTableOfNote(block: EbookBlock): boolean {
+  return block.kind === 'cue-table' && (block.frame !== undefined || block.appearance === 'forms')
+}
 
 export function createKgiuPageLayout(options?: {
   id?: string
@@ -109,25 +115,34 @@ export function createKgiuPageLayout(options?: {
       }
 
       const indentedUnderMarkerIds = new Set<string>()
+      const examplesUnderPlainNoteIds = new Set<string>()
       {
         let activeScope: string | null = null
         let underMarker = false
+        let underPlainNote = false
         for (const blk of visibleBlocks) {
           const scopeKey = `${blk.frame?.frameId ?? ''}::${String(blk.frame?.column ?? '')}`
           if (scopeKey !== activeScope) {
             activeScope = scopeKey
             underMarker = false
+            underPlainNote = false
           }
           if (blk.kind === 'section-heading' || blk.kind === 'speaking-drill' || isExerciseBlock(blk)) {
             underMarker = false
+            underPlainNote = false
             continue
+          }
+          if (blk.kind === 'page-note' && blk.frame === undefined) {
+            underPlainNote = blk.payload.marker === undefined && !underMarker
           }
           if (blk.kind === 'page-note' && blk.payload.marker !== undefined) {
             underMarker = true
             continue
           }
-          if (underMarker && (blk.kind === 'example-box' || blk.kind === 'page-note' || blk.kind === 'cue-table')) {
+          if (underMarker && (blk.kind === 'example-box' || blk.kind === 'page-note' || isTableOfNote(blk))) {
             indentedUnderMarkerIds.add(blk.blockId)
+          } else if (underPlainNote && blk.kind === 'example-box' && blk.appearance === 'prose') {
+            examplesUnderPlainNoteIds.add(blk.blockId)
           }
         }
       }
@@ -161,18 +176,19 @@ export function createKgiuPageLayout(options?: {
             <div key={blk.blockId} data-kgiu-under-marker="true">
               {node}
             </div>
+          ) : examplesUnderPlainNoteIds.has(blk.blockId) ? (
+            <div key={blk.blockId} data-kgiu-under-note="true">
+              {node}
+            </div>
           ) : (
             node
           )
         const pairedNoteTip = noteTipMap.get(blk.blockId)
         if (pairedNoteTip !== undefined) {
           return maybeIndent(
-            <div key={blk.blockId} data-note-example-with-tip="" className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
-              <div className="min-w-0 flex-1">{renderBlock(blk)}</div>
-              <div className="shrink-0">
-                <KgiuTipBubble block={pairedNoteTip} />
-              </div>
-            </div>,
+            <KgiuWithTip key={blk.blockId} tip={pairedNoteTip} align="end">
+              {renderBlock(blk)}
+            </KgiuWithTip>,
           )
         }
         const binding = leadBindingByBlockId.get(blk.blockId)

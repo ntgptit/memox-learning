@@ -121,6 +121,8 @@ EBOOK_WORKSPACE=/path/to/workspace EBOOK_TARGET_PROJECT=<project-ref> \
 
 > **Luật chụp duyệt bắt buộc:** mọi ảnh duyệt và bộ đo tự động (`audit-lab.mjs`, `capture-pages.mjs`, `grid-ebook.mjs`, script chụp ngoài git) **phải chạy trên bản build production (`VITE_E2E=1 vite build --outDir dist-e2e` + `vite preview`)**, tuyệt đối không chạy trên `vite dev` (thứ tự ghép CSS chunk của `vite dev` khác bản build và từng che khuất lỗi ngang độ ưu tiên). Trước khi chụp hoặc đo, mọi script phải chờ màn chào `#launch` bị gỡ hoàn toàn (`!document.getElementById('launch')`) để ảnh đầu trang không bị che.
 
+> **Đo bố cục KGIU không cần deploy:** `check-layout-fields.mjs --base-url <preview> --workspace <dir> --targets "beginner/unit-02,…" [--widths 1440,360]` nạp chương vào `/dev/ebook-lab` rồi đo từng trường bố cục của dữ liệu; các chi tiết theo bản in (cột người nói, chú thích bảng, Tip, bảng số, tranh nối…) nằm ở `print-detail-checks.mjs`. Thêm luật CSS thuần cho KGIU thì thêm phép đo ở đây và thử bỏ luật để thấy nó đỏ.
+
 ```bash
 # Dựng bản preview local khi nhánh chưa gộp main (tự bắc cầu CORS Edge Function trong Playwright;
 # browser.mjs kiểm khớp project ref giữa build.json của preview và CLI trước khi đăng nhập)

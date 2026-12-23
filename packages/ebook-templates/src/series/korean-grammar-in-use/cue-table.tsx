@@ -5,6 +5,7 @@ import { useHost } from '../../core/kit/context.tsx'
 import type { EbookOptionalCapabilities } from '../../core/kit/contract.ts'
 import { DefaultCueTable } from '../../core/primitives/book-cue-table.tsx'
 import { renderInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
+import { KgiuTableFootnote, repeatedHeadSpan, sizeNumberCells } from './cue-table-helpers.tsx'
 
 type CueTableProps = Parameters<NonNullable<EbookOptionalCapabilities['CueTable']>>[0]
 
@@ -14,8 +15,15 @@ function joinLeadingDash(raw: string): string {
   return raw.replace(/(^|[\s(/*_=])([–—-])(?=\S)/g, '$1$2\u2060')
 }
 
-export function KgiuCueTable(props: CueTableProps): ReactNode {
+export function KgiuCueTable({ footnoteParts, ...given }: CueTableProps): ReactNode {
   const host = useHost()
+  const props = {
+    ...given,
+    blankGroups: 'merge-head' as const,
+    footnote: footnoteParts ? (
+      <KgiuTableFootnote source={footnoteParts.source} translated={footnoteParts.translated} translationLang={host.translationLang} />
+    ) : undefined,
+  }
   const fallbackLabel = host.t('ebook.table.label') || DEFAULT_EBOOK_I18N['ebook.table.label']
   const isContents = props.appearance === 'contents' || props.appearance === 'contents-2'
   const hideContentsEn = isContents && host.translationLang === 'en'
@@ -67,7 +75,9 @@ export function KgiuCueTable(props: CueTableProps): ReactNode {
           ? [<span key="toc-num" className="kgiu-toc-num">{row[0]}</span>, ...row.slice(1)]
           : row,
       )
-    : props.rows
+    : props.appearance === 'number-table'
+      ? sizeNumberCells(props.rows, props.cellText)
+      : props.rows
 
   if (props.appearance === 'contents-2' && rows.length > 1) {
     const mid = Math.ceil(rows.length / 2)
@@ -162,6 +172,7 @@ export function KgiuCueTable(props: CueTableProps): ReactNode {
   const tableEl = (
     <div
       data-kgiu-table={props.appearance ?? 'default'}
+      data-kgiu-repeat-heads={repeatedHeadSpan(props.headers)}
       data-kgiu-hide-en={hideContentsEn ? 'true' : undefined}
       className="kgiu-table-shell min-w-0 flex-1"
     >

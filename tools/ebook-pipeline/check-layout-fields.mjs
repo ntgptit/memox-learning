@@ -1,7 +1,8 @@
 // check-layout-fields.mjs — Measure on production build that every declared layout field
 // (K42 translationPlacement, K43 widthPercent, K49 example-box columns, K51 exercise-fill columns,
 //  K50 example-only fill, K52 3-column frames, K53 lines[].bullet, K54 group materials, K55 inline prompts,
-//  K56 target labels, match wordBank + labelHidden) renders as specified at 1440 px and collapses properly at 360 px.
+//  K56 target labels, match wordBank + labelHidden) renders as specified at 1440 px and collapses properly at 360 px,
+// plus the KGIU print details that no field declares (print-detail-checks.mjs).
 // Usage:
 //   node tools/ebook-pipeline/check-layout-fields.mjs [--targets beginner/unit-02,...]
 //     [--base-url http://127.0.0.1:4191] [--workspace D:/Work/kgiu-ebook/ws] [--widths 1440,360]
@@ -11,6 +12,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { WORKSPACE, parseArgs, runMain } from './books.mjs'
+import { measurePrintDetails } from './print-detail-checks.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const REPO = process.env.REPO ? path.resolve(process.env.REPO) : path.resolve(HERE, '..', '..')
@@ -137,7 +139,7 @@ async function measureWidth(browser, baseUrl, wsRoot, target, width) {
   const prefix = path.join(wsRoot, book, unit, unit)
   const doc = JSON.parse(fs.readFileSync(`${prefix}.document.json`, 'utf8'))
   const checks = extractLayoutChecks(doc)
-  if (checks.length === 0) return { target, width, count: 0, errors: [] }
+  const pageIds = (doc.pages ?? []).map((p) => p.pageId)
 
   const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' })
   try {
@@ -157,6 +159,15 @@ async function measureWidth(browser, baseUrl, wsRoot, target, width) {
         })
         .catch(() => {})
     }
+    await page.waitForFunction(
+      (ids) => ids.every((id) => document.querySelector(`[data-page-id="${id}"]`)) && !document.querySelector('[data-page-pending]'),
+      pageIds,
+      { timeout: 45000 },
+    )
+    await page.evaluate(async () => {
+      for (const el of document.querySelectorAll('[data-page-id]')) el.style.contentVisibility = 'visible'
+      await document.fonts.ready
+    })
     await page.waitForTimeout(350)
 
     const errors = await page.evaluate(
@@ -357,7 +368,8 @@ async function measureWidth(browser, baseUrl, wsRoot, target, width) {
       },
       { checks, vw: width },
     )
-    return { target, width, count: checks.length, errors }
+    const details = await page.evaluate(measurePrintDetails, width)
+    return { target, width, count: checks.length + details.count, errors: [...errors, ...details.errors] }
   } finally {
     await page.close()
   }

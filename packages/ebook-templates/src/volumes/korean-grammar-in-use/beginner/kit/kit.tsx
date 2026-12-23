@@ -108,7 +108,8 @@ const beginnerCoreKit: EbookCoreKit = {
     const host = useHost()
     const badgeParts = badge ? /^([A-Za-z]+)\s*(\d+\.?)$/.exec(badge.trim()) : null
     return (
-      <header className="kgiu-beg-opener-card relative z-10 flex w-full flex-col gap-4 px-6 py-8 sm:w-[82%] sm:px-10 sm:py-10">
+      <header data-opener-numbered={badge ? 'true' : 'false'} className="kgiu-beg-opener-card relative z-10 flex w-full flex-col gap-4 px-6 py-8 sm:w-[82%] sm:px-10 sm:py-10">
+        {badge || audioCue ? (
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           {badgeParts ? (
             <div lang="en" className="flex items-baseline gap-2">
@@ -124,6 +125,7 @@ const beginnerCoreKit: EbookCoreKit = {
           ) : null}
           {audioCue}
         </div>
+        ) : null}
         {badge ? <hr className="kgiu-beg-opener-rule border-t-2 border-dotted" /> : null}
         <h1 lang="en" className="kgiu-opener-title text-balance font-extrabold leading-tight tracking-tight">
           {renderInlineEmphasis(title)}

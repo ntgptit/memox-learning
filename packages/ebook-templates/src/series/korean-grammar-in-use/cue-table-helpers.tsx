@@ -1,0 +1,79 @@
+import type { ReactNode } from 'react'
+
+import { renderInlineEmphasis, stripInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
+
+const LONG_CELL_CHARS = 7
+const LONG_CELL_EM = 4.2
+const HANGUL_RE = /[가-힣]/
+
+/** Width of a printed text in em: a Hangul syllable is one em, digits, Latin letters and signs a little over half. */
+export function textEm(text: string): number {
+  return [...text].reduce((sum, char) => sum + (HANGUL_RE.test(char) ? 1 : 0.6), 0)
+}
+
+function isLongNumberCell(text: string): boolean {
+  return stripInlineEmphasis(text)
+    .split('\n')
+    .some((line) => line.length > LONG_CELL_CHARS || textEm(line) > LONG_CELL_EM)
+}
+
+/** Number tables keep every cell on its printed lines; cells that would not fit the column get the smaller size. */
+export function sizeNumberCells(
+  rows: readonly (readonly ReactNode[])[],
+  cellText: readonly (readonly string[])[] | undefined,
+): readonly (readonly ReactNode[])[] {
+  if (cellText === undefined) return rows
+  return rows.map((row, rowIdx) =>
+    row.map((cell, cellIdx) =>
+      isLongNumberCell(cellText[rowIdx]?.[cellIdx] ?? '') ? (
+        <span key={cellIdx} data-number-cell="long">
+          {cell}
+        </span>
+      ) : (
+        cell
+      ),
+    ),
+  )
+}
+
+/** "Base Form | –아/어요 | Base Form | –아/어요" repeats every 2 columns; undefined when the heads do not repeat. */
+export function repeatedHeadSpan(headers: readonly string[]): number | undefined {
+  for (let span = 2; span * 2 <= headers.length; span += 1) {
+    if (headers.length % span === 0 && headers.every((head, idx) => head === headers[idx % span])) return span
+  }
+  return undefined
+}
+
+const WORD_BANK_ROW_EM = 30
+
+/** The books set a word bank on one row while it fits; longer banks become columns: two for four words, otherwise three. */
+export function wordBankColumns(words: readonly string[]): number | undefined {
+  const total = words.reduce((sum, word) => sum + textEm(stripInlineEmphasis(word)), 0)
+  if (total <= WORD_BANK_ROW_EM) return undefined
+  return words.length === 4 ? 2 : 3
+}
+
+const FOOTNOTE_SIGN_RE = /^\s*([*★※])\s*/
+
+export function KgiuTableFootnote({
+  source,
+  translated,
+  translationLang,
+}: {
+  source?: string
+  translated?: string
+  translationLang?: string
+}): ReactNode {
+  const sign = source ? FOOTNOTE_SIGN_RE.exec(source)?.[1] : undefined
+  const ownLine = sign !== undefined && translated?.trimStart().startsWith(sign) ? translated.replace(FOOTNOTE_SIGN_RE, '') : translated
+  return (
+    <span data-table-footnote="" data-footnote-sign={sign} className="flex flex-col">
+      {source ? <span className="whitespace-pre-line">{renderInlineEmphasis(source)}</span> : null}
+      {ownLine ? (
+        <span lang={translationLang} data-footnote-translation="">
+          {renderInlineEmphasis(ownLine)}
+        </span>
+      ) : null}
+    </span>
+  )
+}

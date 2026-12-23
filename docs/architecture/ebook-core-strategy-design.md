@@ -370,7 +370,7 @@ Tách hành vi sau khi kiểm tra bài khỏi trình bày câu hỏi (`core/stra
 - **`retryThenRevealBehavior`** (`id: 'retry-then-reveal'`, dùng cho bộ `korean-grammar-in-use`): giữ câu sai mở để làm lại cho tới khi người học bấm xem đáp án, và tính điểm theo từng câu đối với `exercise-fill` có nhiều chỗ trống trong cùng một câu.
 
 Đồng thời mở rộng điểm cắm nhận **mảnh có tên** (Core giữ logic, chấm điểm, ARIA, khóa; kit chỉ xếp bố cục theo `appearance`):
-- Trên `QuestionPresentationStrategy`: `FillBody`, `FillItem` (tra bảng `Record<appearance, layout>` trong `series/korean-grammar-in-use/fill-layouts.tsx`), `ItemGroups`.
+- Trên `QuestionPresentationStrategy`: `FillBody` và `FillItem` (mỗi cái tra một bảng `Record<appearance, layout>`: `series/korean-grammar-in-use/fill-body-layouts.tsx` cho `FillBody`, `fill-layouts.tsx` cho `FillItem`), `ItemGroups`.
 - Trên `EbookOptionalCapabilities`: `DialogueBlock`, `ExampleBox`, `LabeledDiagram` (cùng `IllustrationGallery` và `LabeledDiagramOverlay`).
 - Core gắn móc CSS có tên (`data-slot="dialogue-body"`, `data-slot="source-text"`, `data-slot="artifact-surface"`, `data-slot="placeholder-label"`, `data-sticky-col="true"`) để CSS của series/volume không bám vào thứ tự thẻ con nội bộ của Core.
 

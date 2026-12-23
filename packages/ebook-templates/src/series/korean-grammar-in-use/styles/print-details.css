@@ -1,0 +1,123 @@
+/* Speaker labels stand in their own column, so wrapped speech and "= …" lines start under the speech, not under the label */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind="example-box"] {
+  --kgiu-who: calc(0.9375rem * var(--eb-font-scale, 1) + 0.6875rem);
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-speaker-names] {
+  --kgiu-who: calc(var(--kgiu-who-em) * 0.9375rem * var(--eb-font-scale, 1) + 0.5rem);
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] :is([data-kgiu-example="prose"], [data-kgiu-example="columns-2"], [data-kgiu-example="warmup"]) .eb-example-line[data-line-speaker="true"] [data-slot="source-text"] {
+  display: grid;
+  grid-template-columns: minmax(var(--kgiu-who), auto) minmax(0, 1fr);
+  align-items: baseline;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] :is([data-kgiu-example="prose"], [data-kgiu-example="columns-2"], [data-kgiu-example="warmup"]) .eb-example-line[data-line-speaker="true"] [data-example-speaker] {
+  margin-right: 0;
+  padding-right: 0.375rem;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] :is([data-kgiu-example="prose"], [data-kgiu-example="columns-2"], [data-kgiu-example="warmup"]) .eb-example-line[data-line-speaker="true"] .eb-example-line-translation {
+  padding-left: var(--kgiu-who);
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] :is([data-kgiu-example="prose"], [data-kgiu-example="columns-2"], [data-kgiu-example="warmup"]) .eb-example-line[data-line-speaker="true"] + .eb-example-line[data-line-prefix="arrow"] .eb-example-line-source [data-slot="source-text"] {
+  padding-left: var(--kgiu-who);
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] :is([data-kgiu-example="prose"], [data-kgiu-example="columns-2"], [data-kgiu-example="warmup"]) .eb-example-line[data-line-speaker="true"] + .eb-example-line[data-line-prefix="arrow"] .eb-example-line-translation {
+  padding-left: calc(var(--kgiu-who) + 0.875rem);
+}
+
+/* A translation that starts with the speaker's name again lines up with the name */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-speaker-names="names"] :is([data-kgiu-example="prose"], [data-kgiu-example="columns-2"], [data-kgiu-example="warmup"]) .eb-example-line[data-line-speaker="true"] .eb-example-line-translation {
+  padding-left: 0;
+}
+
+/* The books separate A/B pairs by space only */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] :is([data-kgiu-example="prose"], [data-kgiu-example="columns-2"], [data-kgiu-example="warmup"]) [data-group-start="true"]:not(.eb-line-scene),
+[data-ebook-root][data-book^="korean-grammar-in-use/"] :is([data-kgiu-example="prose"], [data-kgiu-example="columns-2"], [data-kgiu-example="warmup"]) [data-example-cluster="true"] {
+  border-top: 0;
+}
+
+/* A line that opens with ☞ inside a table cell hangs on its sign */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-table] [data-cell-line-kind="pointer"] {
+  --kgiu-hang: 1.25em;
+  padding-left: var(--kgiu-hang);
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-table] [data-cell-line-kind="pointer"] :is(p, span):first-child {
+  text-indent: calc(-1 * var(--kgiu-hang));
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-table] [data-cell-line-kind="pointer"] :is(p, span):first-child::first-letter {
+  color: var(--kgiu-pointer-ink);
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] {
+  --kgiu-pointer-ink: #b4472a;
+}
+
+.dark [data-ebook-root][data-book^="korean-grammar-in-use/"] {
+  --kgiu-pointer-ink: #f0987c;
+}
+
+/* Table footnotes: the translation on its own line, under the text after the sign, never larger than its source */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-table-footnote] {
+  font-size: calc(0.875rem * var(--eb-font-scale, 1));
+  line-height: 1.5;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-table-footnote] [data-footnote-translation] {
+  font-size: calc(0.8125rem * var(--eb-font-scale, 1));
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-table-footnote][data-footnote-sign] [data-footnote-translation] {
+  padding-left: 0.75em;
+}
+
+/* Number tables: 16px digits, longer readings 14px, never wrapped (printed line breaks stay) */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-table="number-table"] table {
+  font-size: calc(1rem * var(--eb-font-scale, 1));
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-table="number-table"] td,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-table="number-table"] th {
+  padding-inline: 2px;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-table="number-table"] :is(td, th),
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-table="number-table"] :is(td, th) span:not([lang]) {
+  white-space: pre;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-table="number-table"] [data-number-cell="long"] {
+  font-size: calc(0.875rem * var(--eb-font-scale, 1));
+  letter-spacing: -0.02em;
+  word-spacing: -0.08em;
+}
+
+@media (min-width: 640px) {
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind="example-box"][data-translation-placement="beside"] :is([data-kgiu-example="prose"], [data-kgiu-example="columns-2"], [data-kgiu-example="warmup"]) .eb-example-line[data-line-speaker="true"] .eb-example-line-translation {
+    padding-left: 0;
+  }
+
+  /* Irregular-verb tables: one line for the Korean base form */
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-table="irregular-table"] :is(td, th):first-child {
+    width: 17%;
+    padding-inline: 0.25rem;
+  }
+
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-table="irregular-table"] tbody :is(td, th):first-child :is(span, p):not([lang]) {
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 640px) {
+  /* Beside a Tip only the Korean lines decide the width; their translations wrap inside it */
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-tip-host] .kgiu-translation-line,
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-tip-host] .eb-example-line-translation {
+    contain: inline-size;
+  }
+}

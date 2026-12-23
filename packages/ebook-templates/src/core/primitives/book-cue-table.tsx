@@ -9,20 +9,22 @@ import {
   type CueTableHeaderCellView,
 } from './book-cue-table-parts.tsx'
 import { renderInlineEmphasis, stripInlineEmphasis } from './book-inline-text.tsx'
-import { BookTableColumnGroupRow, type BookTableColumnGroup } from './book-table-groups.tsx'
+import { BookTableColumnGroupRow, columnsUnderBlankGroups, type BookTableColumnGroup } from './book-table-groups.tsx'
 
 export { detectRepeatingColumnGroups, type CueTableCellMeta, type CueTableHeaderCellView }
 
 export interface DefaultCueTableProps {
   caption?: string
   badge?: string
-  footnote?: string
+  footnote?: ReactNode
   audioCue?: ReactNode
   appearance?: string
   headers: readonly string[]
   headerCells?: readonly CueTableHeaderCellView[]
   rows: readonly (readonly ReactNode[])[]
   columnGroups?: readonly BookTableColumnGroup[]
+  /** How a column group without a label is drawn: an empty cell, or the column head reaching up over both rows. */
+  blankGroups?: 'empty-cell' | 'merge-head'
   firstCellSpans?: readonly number[]
   secondCellSpans?: readonly number[]
   cellMeta?: readonly (readonly CueTableCellMeta[])[]
@@ -44,6 +46,7 @@ export function DefaultCueTable({
   headerCells,
   rows,
   columnGroups,
+  blankGroups = 'empty-cell',
   firstCellSpans,
   secondCellSpans,
   cellMeta,
@@ -79,6 +82,27 @@ export function DefaultCueTable({
     return headerColCount >= 2 && !nextCols.includes(1) && !nextRowCoversCol1Horizontally
   })
 
+  const headViews: readonly CueTableHeaderCellView[] = headerCells ?? headers.map((header) => ({ content: renderInlineEmphasis(header) }))
+  const headsMatchColumns = headViews.every((view) => (view.colSpan ?? 1) === 1)
+  const mergedHeads: ReadonlySet<number> =
+    blankGroups === 'merge-head' && !headerHidden && headsMatchColumns ? columnsUnderBlankGroups(columnGroups) : new Set<number>()
+  const renderHead = (idx: number, rowSpan?: number): ReactNode => {
+    const view = headViews[idx]
+    if (view === undefined) return null
+    return (
+      <th
+        key={`h-${String(idx)}`}
+        scope="col"
+        rowSpan={rowSpan}
+        colSpan={view.colSpan && view.colSpan > 1 ? view.colSpan : undefined}
+        data-cell-tone={view.tone}
+        className="whitespace-nowrap px-3 py-2 font-semibold text-foreground"
+      >
+        {view.content}
+      </th>
+    )
+  }
+
   const renderDesktopTable = (wrapperClassName: string) => (
     <div className={wrapperClassName}>
       <ScrollableTableBox ariaLabel={stripInlineEmphasis(label)} measureKey={translationLang}>
@@ -106,25 +130,14 @@ export function DefaultCueTable({
               translationLang={translationLang}
               rowClassName="border-b border-border bg-muted/50"
               cellClassName="whitespace-nowrap px-3 py-2 font-semibold text-foreground"
+              renderBlank={
+                mergedHeads.size > 0
+                  ? (startCol, span) => Array.from({ length: span }, (_, offset) => renderHead(startCol + offset, 2))
+                  : undefined
+              }
             />
             <tr className={headerHidden ? 'sr-only' : 'border-b border-border bg-muted/50'}>
-              {headerCells
-                ? headerCells.map((hc, idx) => (
-                    <th
-                      key={`hc-${String(idx)}`}
-                      scope="col"
-                      colSpan={hc.colSpan && hc.colSpan > 1 ? hc.colSpan : undefined}
-                      data-cell-tone={hc.tone}
-                      className="whitespace-nowrap px-3 py-2 font-semibold text-foreground"
-                    >
-                      {hc.content}
-                    </th>
-                  ))
-                : headers.map((header, idx) => (
-                    <th key={`${header}-${String(idx)}`} scope="col" className="whitespace-nowrap px-3 py-2 font-semibold text-foreground">
-                      {renderInlineEmphasis(header)}
-                    </th>
-                  ))}
+              {headViews.map((_, idx) => (mergedHeads.has(idx) ? null : renderHead(idx)))}
             </tr>
           </thead>
           <tbody>
@@ -216,7 +229,9 @@ export function DefaultCueTable({
       ) : (
         renderDesktopTable('')
       )}
-      {footnote ? <p className="text-xs text-muted-foreground">{renderInlineEmphasis(footnote)}</p> : null}
+      {footnote ? (
+        <p className="text-xs text-muted-foreground">{typeof footnote === 'string' ? renderInlineEmphasis(footnote) : footnote}</p>
+      ) : null}
     </div>
   )
 }

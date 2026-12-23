@@ -8,22 +8,39 @@ export interface BookTableColumnGroup {
   span: number
 }
 
+/** Columns that sit under a group without a label. */
+export function columnsUnderBlankGroups(groups: readonly BookTableColumnGroup[] | undefined): ReadonlySet<number> {
+  const cols = new Set<number>()
+  let start = 0
+  for (const group of groups ?? []) {
+    if (group.label.length === 0) for (let col = start; col < start + group.span; col += 1) cols.add(col)
+    start += group.span
+  }
+  return cols
+}
+
 export function BookTableColumnGroupRow({
   groups,
   translationLang,
   rowClassName,
   cellClassName,
+  renderBlank,
 }: {
   groups: readonly BookTableColumnGroup[] | undefined
   translationLang?: string
   rowClassName: string
   cellClassName: string
+  /** Draws the cells of a group without a label; an empty cell when absent. */
+  renderBlank?: (startCol: number, span: number) => ReactNode
 }): ReactNode {
   if (groups === undefined || groups.length === 0) return null
+  const starts = groups.map((_, idx) => groups.slice(0, idx).reduce((sum, prev) => sum + prev.span, 0))
   return (
     <tr data-table-column-groups="" className={rowClassName}>
       {groups.map((group, idx) =>
-        group.label.length === 0 ? (
+        group.label.length === 0 && renderBlank ? (
+          renderBlank(starts[idx]!, group.span)
+        ) : group.label.length === 0 ? (
           <td key={`blank-${String(idx)}`} colSpan={group.span} className={cellClassName} />
         ) : (
           <th key={`${group.label}-${String(idx)}`} scope="colgroup" colSpan={group.span} className={`${cellClassName} text-center`}>

@@ -160,7 +160,7 @@ function renderCueTableCell(
             const numMatch = !bulletMatch && line.text ? /^\s*(\(\d+\))\s+(.*)$/.exec(line.text) : null
             const leadMarker = bulletMatch?.[1] ?? numMatch?.[1]
             const bodyText = bulletMatch?.[2] ?? numMatch?.[2] ?? line.text
-            const lineKind = bulletMatch ? 'bullet' : numMatch ? 'numbered' : undefined
+            const lineKind = bulletMatch ? 'bullet' : numMatch ? 'numbered' : line.text?.startsWith('☞') ? 'pointer' : undefined
             return (
               <div key={line.lineId} data-cue-cell-stack="" data-cell-line-kind={lineKind} className="flex flex-col gap-0.5">
                 {line.assetId ? (
@@ -747,7 +747,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
                     <span data-speaker-colon="">:</span>
                   </strong>
                 ) : null}
-                {renderInlineEmphasis(line.text)}
+                {line.speaker ? <span data-line-text="">{renderInlineEmphasis(line.text)}</span> : renderInlineEmphasis(line.text)}
               </p>
               {line.audioCue ? <AudioTrigger cue={line.audioCue} /> : null}
             </div>
@@ -957,6 +957,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
           caption={captionText(host, block.blockId, block.payload.caption)}
           badge={resolvedBadge}
           footnote={resolvedFootnote}
+          footnoteParts={footnoteParts}
           audioCue={block.payload.audioCue ? <AudioTrigger cue={block.payload.audioCue} /> : undefined}
           layout={block.payload.layout}
           appearance={block.appearance}
@@ -964,6 +965,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
           headerCells={resolvedHeaderCells}
           headerColumns={block.payload.headerColumns}
           cellEmpty={cellEmpty}
+          cellText={block.payload.rows.map((row) => row.cells.map((cell) => (typeof cell === 'string' ? cell : cell.text)))}
           rows={block.payload.rows.map((row, rowIdx) => {
             const rowHasCellTranslations = cueTableRowHasCellTranslations(row)
             const rowTr = rowHasCellTranslations ? undefined : tr(translationKey.line(row.lineId))

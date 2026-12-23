@@ -12,6 +12,7 @@ import {
   KgiuLessonBand,
   shouldShowKgiuHeadingTranslation,
 } from './blocks-shared.tsx'
+import { wordBankColumns } from './cue-table-helpers.tsx'
 import { KgiuCueTable } from './cue-table.tsx'
 import { KgiuExerciseMatch } from './match-exercise.tsx'
 import { KgiuDialogueBlock, KgiuExampleBox, KgiuLabeledDiagram } from './media-blocks.tsx'
@@ -186,7 +187,7 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
           data-note-source-empty={sourceEmpty}
           className={`flex items-baseline gap-3 leading-relaxed text-[var(--eb-ink)] ${indent}`}
         >
-          {marker ? <span className="kgiu-note-marker shrink-0 font-bold">{marker}</span> : null}
+          {marker ? <span data-marker-kind={/^\d+$/.test(marker) ? 'number' : 'sign'} className="kgiu-note-marker shrink-0 font-bold">{marker}</span> : null}
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             {title ? <p data-note-title="" className="font-bold text-[var(--eb-ink)]">{renderInlineEmphasis(title)}</p> : null}
             <div data-note-body-stack="" className="min-w-0">{children}</div>
@@ -241,9 +242,9 @@ export const kgiuSeriesOptionalCapabilities: EbookOptionalCapabilities = {
   ExerciseMatch: (props) => <KgiuExerciseMatch {...props} />,
   IllustrationGallery: (props) => <KgiuIllustrationGallery {...props} />,
   WordBank: ({ words }) => (
-    <div data-word-bank="" className="kgiu-word-bank flex flex-wrap items-center gap-x-5 gap-y-2 rounded-lg border border-[var(--eb-paper-edge)] bg-[var(--eb-paper)] px-4 py-2.5">
+    <div data-word-bank="" data-word-columns={wordBankColumns(words)} className="kgiu-word-bank flex flex-wrap items-center gap-x-5 gap-y-2 rounded-lg border border-[var(--eb-paper-edge)] bg-[var(--eb-paper)] px-4 py-2.5">
       <span className="kgiu-word-bank-badge shrink-0 rounded px-2 py-0.5 font-sans text-xs font-bold leading-none">보기</span>
-      <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-6 gap-y-1.5 font-medium">
+      <div data-words="" className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-6 gap-y-1.5 font-medium">
         {words.map((word) => (
           <span key={word} data-word="" className="text-[var(--eb-ink)]">{renderInlineEmphasis(word)}</span>
         ))}
