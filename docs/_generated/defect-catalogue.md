@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 34 | 4 | 8 | 34 | 12 | 92 |
+| Lỗi kỹ thuật | 35 | 4 | 8 | 34 | 12 | 93 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 2 | 4 |
-| **Tổng** | **36** | **4** | **8** | **34** | **14** | **96** |
+| **Tổng** | **37** | **4** | **8** | **34** | **14** | **97** |
 
 Chưa sửa (`OPEN`): **7**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **96/96** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **97/97** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -127,6 +127,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load) | Test tích hợp màn ôn (Guess, "Tôi quên từ này") đỏ một lần trong gate, chạy riêng thì xanh | other | minor | OPEN | gate |
 | [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs) | Ô truyện ở màn Truyện to hơn ô danh sách ở các hub khác (bìa 221 × 309 px, cả ô cao 405 px so với 302 px của Bộ thẻ) | ui-regression | minor | FIXED | user |
 | [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon) | Mục "Lớp học" ở thanh trên nằm dưới biểu tượng tìm kiếm ở 768–820 px khi cỡ chữ Lớn hoặc Rất lớn | ui-regression | minor | OPEN | agent |
+| [2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background) | KGIU Sơ cấp, chữ chìm vào nền ở thẻ phụ lục (tr. 346) và đầu bảng Check It Out (tr. 320) | ui-regression | minor | FIXED | agent |
 | [2026-12-24-shared-worker-test-waits-on-misread-ellipsis](#2026-12-24-shared-worker-test-waits-on-misread-ellipsis) | Test shared worker qua proxy đỏ khi máy bận vì trang thử không khai charset, bước chờ qua ngay | verification-gap | minor | FIXED | gate |
 
 ## 2. Lỗi nghiệp vụ
@@ -167,7 +168,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `default-behaviour-unoverridden` | 7 · **lặp lại** | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background), [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking), [2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics](#2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics), [2026-12-23-exam-hub-button-jumps-when-sheet-hides](#2026-12-23-exam-hub-button-jumps-when-sheet-hides), [2026-12-23-kgiu-compare-card-criteria-mixed-layout](#2026-12-23-kgiu-compare-card-criteria-mixed-layout), [2026-12-23-kgiu-table-lines-follow-cell-order-not-column](#2026-12-23-kgiu-table-lines-follow-cell-order-not-column), [2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll) |
 | `transient-state-as-stable` | 5 · **lặp lại** | [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused), [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card), [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers), [2026-12-23-ebook-answers-say-missing-media-while-loading](#2026-12-23-ebook-answers-say-missing-media-while-loading), [2026-12-23-ebook-progressive-mount-anchor-overwrite](#2026-12-23-ebook-progressive-mount-anchor-overwrite) |
 | `unstable-dependency-loop` | 1 | [2026-12-23-reader-redraws-whole-chapter-on-scroll](#2026-12-23-reader-redraws-whole-chapter-on-scroll) |
-| `shared-change-unchecked-consumers` | 6 · **lặp lại** | [2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility), [2026-12-23-ebook-core-drew-published-books-differently](#2026-12-23-ebook-core-drew-published-books-differently), [2026-12-23-ebook-kgiu-bullet-rule-outranked-volume](#2026-12-23-ebook-kgiu-bullet-rule-outranked-volume), [2026-12-23-ebook-kgiu-css-names-core-utility](#2026-12-23-ebook-kgiu-css-names-core-utility), [2026-12-23-ebook-kgiu-reading-lost-held-column](#2026-12-23-ebook-kgiu-reading-lost-held-column), [2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change) |
+| `shared-change-unchecked-consumers` | 7 · **lặp lại** | [2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility), [2026-12-23-ebook-core-drew-published-books-differently](#2026-12-23-ebook-core-drew-published-books-differently), [2026-12-23-ebook-kgiu-bullet-rule-outranked-volume](#2026-12-23-ebook-kgiu-bullet-rule-outranked-volume), [2026-12-23-ebook-kgiu-css-names-core-utility](#2026-12-23-ebook-kgiu-css-names-core-utility), [2026-12-23-ebook-kgiu-reading-lost-held-column](#2026-12-23-ebook-kgiu-reading-lost-held-column), [2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change), [2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background) |
 | `partial-rollout` | 14 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment), [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph), [2026-12-23-ebook-fill-line-breaks-dropped-in-lines](#2026-12-23-ebook-fill-line-breaks-dropped-in-lines), [2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale), [2026-12-23-ebook-kgiu-ui11-reading-details](#2026-12-23-ebook-kgiu-ui11-reading-details), [2026-12-23-ebook-reader-missing-resolve-media-meta](#2026-12-23-ebook-reader-missing-resolve-media-meta), [2026-12-23-kgiu-later-blank-of-translation-shrinks](#2026-12-23-kgiu-later-blank-of-translation-shrinks), [2026-12-23-kgiu-reading-mode-locks-wrong-answers](#2026-12-23-kgiu-reading-mode-locks-wrong-answers), [2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule](#2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule), [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs) |
 | `bulk-edit-collateral` | 0 | — |
 | `contract-mismatch` | 7 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error), [2026-12-23-ebook-core-cue-table-cell-lines-row-key](#2026-12-23-ebook-core-cue-table-cell-lines-row-key), [2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading), [2026-12-23-kgiu-translation-button-and-drawing-disagree](#2026-12-23-kgiu-translation-button-and-drawing-disagree), [2026-12-23-pencil-turns-black-after-merge](#2026-12-23-pencil-turns-black-after-merge) |
@@ -356,6 +357,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Test của StoriesView khoá số cột lưới bìa theo bề rộng (4, 5 từ 1024 px, 7 từ 1280 px), số bìa của hàng thư viện và việc điện thoại dùng hàng với bìa cỡ s; test của StoriesHubStage khoá bìa trong khối tối là vật trang trí nằm trong khối. ([2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs))
 - [ ] `convention`: DESIGN.md, mục "Trang Truyện", ghi cỡ ô và số cột của danh sách truyện để hub làm sau (/ebooks) có con số để theo. ([2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs))
 - [ ] `process`: Sửa ở việc riêng của khung app (chừa chỗ hoặc thu gọn mục ở cỡ chữ lớn), rồi đo bằng verify:screen --widths 768,820 --text-size xl; luật covered của verify-screen đã bắt được lỗi này khi đo đúng bề rộng. ([2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon))
+- [ ] `guard`: check-layout-fields đo tương phản mọi chữ của chương thật với nền của nó, từng bản dịch, nền sáng và tối; dưới 3:1 là sai. Chữ trên tranh hay nét vẽ không được đo, phải nhìn ảnh. ([2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background))
+- [ ] `test`: Trang thử có chữ chìm, chữ mờ, chữ trên tranh, nút tắt; luật phải báo đúng chữ chìm ở đúng nền. ([2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background))
 
 **`verification-gap`** — Kiểm chứng sai hoặc thiếu: ảnh gây hiểu lầm, chưa chụp, đo sai, báo xong khi chưa kiểm
 
@@ -3866,6 +3869,41 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `process`: Sửa ở việc riêng của khung app (chừa chỗ hoặc thu gọn mục ở cỡ chữ lớn), rồi đo bằng verify:screen --widths 768,820 --text-size xl; luật covered của verify-screen đã bắt được lỗi này khi đo đúng bề rộng.
 - **File liên quan:** `apps/web/src/shared/ui/app/frame-variants.ts`, `apps/web/src/shared/ui/app/top-bar.tsx`
 - **Thẻ:** `top-bar`, `tablet`, `large-type`, `overlap`
+
+<a id="2026-12-24-kgiu-text-sinks-into-heading-background"></a>
+### 2026-12-24-kgiu-text-sinks-into-heading-background — KGIU Sơ cấp, chữ chìm vào nền ở thẻ phụ lục (tr. 346) và đầu bảng Check It Out (tr. 320)
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `shared-change-unchecked-consumers`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Trang 346 cuốn Sơ cấp: dòng dịch trong thẻ nâu "Good Things to Know" là chữ xám trên nền nâu, 1,35:1. Trang 320: dòng mẫu ngữ pháp ở đầu bảng "Check It Out!" là chữ vàng nhạt trên nền tím nhạt, 1,10:1. Nền đầu bảng đó cũng khác bản in (xám be).
+- **Nguyên nhân trực tiếp:**
+  Luật màu bản dịch của cả bộ sách (`[lang="vi"]` dùng `--eb-ink-muted`) đè màu trắng thừa kế từ `.kgiu-beg-tab-card`. Màu chữ đậm ở đầu bảng (`--kgiu-head-strong`, vàng nhạt) dành cho đầu bảng nền đậm nhưng áp cho cả `compare-table` có đầu bảng nền nhạt.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Chữ chìm vì màu chữ và màu nền do hai luật khác nhau đặt, không luật nào biết luật kia.
+  2. Thẻ phụ lục và bảng so sánh được thêm sau các luật màu chung; thẻ mở chương có luật riêng cho bản dịch, thẻ phụ lục thì không.
+  3. Các lượt soát nhìn vị trí, cỡ chữ và bản dịch có hiện hay không, nên chữ có mặt mà không đọc được vẫn đạt.
+  4. Bộ kiểm chương thật không có luật nào đo cặp màu chữ và nền đã vẽ, nên lỗi chỉ lộ khi có người nhìn đúng trang đó.
+- **Nguyên nhân gốc:**
+  Bộ kiểm chạy trên chương thật chỉ đo bố cục và chữ có hiện, không đo chữ có đọc được trên nền của nó.
+- **Cách sửa:**
+  Bản dịch trong thẻ phụ lục dùng màu trắng. Chữ đậm ở đầu bảng so sánh của cuốn Sơ cấp theo màu chữ của đầu bảng. Đầu bảng trong khung "Check It Out!" có nền xám be như bản in (tr. 307, 320), có bản nền tối.
+- **Phát hiện thế nào:**
+  Mở chương 27 trên app thật sau khi nạp nháp và nhìn ảnh chụp. Sau đó đo tương phản mọi chữ của 75 chương ở nền sáng và tối thì ra thêm trang 320.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Chỉ CSS có `data-book="korean-grammar-in-use/beginner"`; đầu bảng trong khung "What's the Difference?" và bảng ngoài khung giữ màu cũ.
+  - Đã kiểm: Chạy check-layout-fields trên 75 chương ở 1440 px và ba chương có bảng này ở 360 px, 0 sai; xem ảnh tr. 307, 320, 346 ở nền sáng và tối.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `node tools/ebook-pipeline/check-layout-fields.mjs --widths 1440 (75 chương KGIU, hai bản dịch, nền sáng và tối)`
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/styles/print-details-beginner.css: Hai chỗ trên là toàn bộ chữ dưới 3:1 trong 75 chương. → tools/ebook-pipeline/text-contrast-checks.mjs
+  - `not_applicable` packages/ebook-templates/src/volumes/korean-grammar-in-use/beginner/styles/palette.css:118: Thẻ mở chương đã có luật màu trắng cho bản dịch.
+- **Phòng ngừa:**
+  - `guard`: check-layout-fields đo tương phản mọi chữ của chương thật với nền của nó, từng bản dịch, nền sáng và tối; dưới 3:1 là sai. Chữ trên tranh hay nét vẽ không được đo, phải nhìn ảnh. (`tools/ebook-pipeline/text-contrast-checks.mjs`)
+  - `test`: Trang thử có chữ chìm, chữ mờ, chữ trên tranh, nút tắt; luật phải báo đúng chữ chìm ở đúng nền. (`tools/ebook-pipeline/text-contrast-checks.test.mjs`)
+- **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/styles/frames-and-compare.css`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/print-details-beginner.css`, `tools/ebook-pipeline/check-layout-fields.mjs`, `tools/ebook-pipeline/text-contrast-checks.mjs`
+- **Thẻ:** `ebook`, `kgiu`, `contrast`, `css`, `dark-mode`
 
 <a id="2026-12-24-shared-worker-test-waits-on-misread-ellipsis"></a>
 ### 2026-12-24-shared-worker-test-waits-on-misread-ellipsis — Test shared worker qua proxy đỏ khi máy bận vì trang thử không khai charset, bước chờ qua ngay

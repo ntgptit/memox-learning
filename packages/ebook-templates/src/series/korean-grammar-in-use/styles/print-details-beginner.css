@@ -90,6 +90,10 @@
   font-size: calc(1.375rem * var(--eb-font-scale, 1));
 }
 
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-beg-tab-card [lang] {
+  color: rgba(255, 255, 255, 0.94);
+}
+
 [data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-beg-topic {
   font-size: calc(1.375rem * var(--eb-font-scale, 1));
   color: var(--eb-ink);
