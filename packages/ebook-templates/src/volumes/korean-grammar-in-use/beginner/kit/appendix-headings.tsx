@@ -54,8 +54,64 @@ function WordBoxHeading({ title, translation, badge, level, appearance, audioCue
   )
 }
 
+/** Title of the reference pages: brown serif line above the first point. */
+function ReferenceTitle({ title, translation, level, appearance }: SectionHeadingProps): ReactNode {
+  return (
+    <div data-kgiu-heading="reference-title">
+      <HeadingTag level={level} className="kgiu-beg-ref-title text-pretty leading-snug">{renderInlineEmphasis(title)}</HeadingTag>
+      <KgiuHeadingTranslation translation={translation} level={level} appearance={appearance} />
+    </div>
+  )
+}
+
+/** Unit label of the reference pages: gold plate with a brown edge. */
+function ReferenceUnit({ title, translation, badge, level, appearance }: SectionHeadingProps): ReactNode {
+  return (
+    <div data-kgiu-heading="reference-unit">
+      <HeadingTag level={level} className="kgiu-beg-ref-unit inline-block max-w-full text-pretty font-bold leading-snug">
+        {badge ? <><span lang="en" className="tabular-nums">{renderInlineEmphasis(badge)}</span>{' '}</> : null}
+        {renderInlineEmphasis(title)}
+      </HeadingTag>
+      <KgiuHeadingTranslation translation={translation} level={level} appearance={appearance} />
+    </div>
+  )
+}
+
+/** Lesson name of the reference pages: "01" is a round badge, "1." is a plain number. */
+function ReferenceItem({ title, translation, badge, level, appearance }: SectionHeadingProps): ReactNode {
+  return (
+    <div data-kgiu-heading="reference-item">
+      <HeadingTag level={level} className="kgiu-beg-ref-item text-pretty font-bold leading-snug">
+        {badge ? <><span data-kgiu-ref-badge={badge.endsWith('.') ? 'plain' : 'round'} className="tabular-nums">{renderInlineEmphasis(badge)}</span>{' '}</> : null}
+        {renderInlineEmphasis(title)}
+      </HeadingTag>
+      <KgiuHeadingTranslation translation={translation} level={level} appearance={appearance} />
+    </div>
+  )
+}
+
+/** Label of a remark or a comparison on the reference pages; a dotted rule runs from it to the edge of the column. */
+function ReferenceLabel({ title, translation, level, appearance }: SectionHeadingProps): ReactNode {
+  return (
+    <div data-kgiu-heading={appearance}>
+      <div className="flex items-center">
+        <HeadingTag level={level} className="kgiu-beg-ref-label shrink-0 font-bold leading-tight">
+          <span lang={/[가-힣]/.test(title) ? undefined : 'en'}>{renderInlineEmphasis(title)}</span>
+        </HeadingTag>
+        <span data-kgiu-ref-rule="" aria-hidden="true" className="min-w-4 flex-1" />
+      </div>
+      <KgiuHeadingTranslation translation={translation} level={level} appearance={appearance} />
+    </div>
+  )
+}
+
 export const BEGINNER_APPENDIX_HEADINGS: Readonly<Record<string, ComponentType<SectionHeadingProps> | undefined>> = {
   tab: TabHeading,
   topic: TopicHeading,
   'word-box': WordBoxHeading,
+  'reference-title': ReferenceTitle,
+  'reference-unit': ReferenceUnit,
+  'reference-item': ReferenceItem,
+  'reference-more': ReferenceLabel,
+  'reference-compare': ReferenceLabel,
 }

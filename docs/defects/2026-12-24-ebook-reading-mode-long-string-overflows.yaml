@@ -1,0 +1,51 @@
+id: 2026-12-24-ebook-reading-mode-long-string-overflows
+analysis_version: 2
+title: Chế độ đọc của ebook tràn ngang trên điện thoại khi câu có chuỗi dài không có dấu cách
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area: [ebooks]
+class: ui-regression
+pattern: default-behaviour-unoverridden
+symptom: |
+  Ở 360 px, trang 373 cuốn Sơ cấp trong Chế độ đọc rộng hơn màn hình 65 px. Câu gây tràn có một chuỗi gồm bảy từ tiếng Anh nối bằng dấu gạch chéo và dấu cộng, không có dấu cách.
+detection: |
+  check-layout-fields --mode reading --widths 360 trên chương 28, chạy trước khi nạp chương mới.
+direct_cause: |
+  Khung trang của Chế độ đọc đặt `break-keep` mà không đặt luật ngắt từ dài hơn dòng; mặc định của trình duyệt là để chuỗi đó chạy ra ngoài.
+why_chain:
+  - Trang tràn vì trình duyệt không ngắt một chuỗi không có dấu cách, dù chuỗi dài hơn dòng.
+  - Khung trang giữ nguyên từ tiếng Hàn (`break-keep`) nhưng không kèm lối thoát cho chuỗi dài; từng khối con tự thêm `break-words`, khối nào quên thì tràn.
+  - Các sách đã nạp không có chuỗi nào dài hơn 280 px trong đoạn văn, nên phép đo tràn ở 360 px luôn đạt và không ai thấy khung thiếu luật.
+root_cause: |
+  Luật ngắt từ dài được đặt ở từng khối thay vì ở khung trang, nên đúng hay sai tuỳ vào dữ liệu đã gặp.
+fix: |
+  Đặt `break-words` ở khung trang của Chế độ đọc để mọi khối thừa hưởng.
+regression:
+  risk: low
+  affected: Mọi sách ở Chế độ đọc. Luật chỉ có tác dụng với từ dài hơn cả dòng.
+  verified: Ở 360 px, so vị trí từng đoạn chữ khi có và khi bỏ luật trên 114 chương (1963 trang) của các sách đang phát hành, 0 khác; cùng phép so trên trang 373 thì thấy khác. check-layout-fields ở Chế độ đọc 0 sai cho hai chương mới ở 1440 và 360 px.
+similar:
+  query: rg -n "break-keep" packages/ebook-templates/src -g '*.tsx'
+  results:
+    - where: packages/ebook-templates/src/core/kit/reading/index.tsx:10
+      action: fixed
+      note: Khung trang của Chế độ đọc.
+      ref: packages/ebook-templates/tests/kgiu-reference-pages.test.tsx
+    - where: packages/ebook-templates/src/volumes/korean-grammar-in-use/{beginner,intermediate,advanced}/kit/kit.tsx
+      action: not_applicable
+      note: Ảnh trang 373 ở 360 px cho thấy chuỗi dài ngắt đúng trong khung; check-layout-fields 76 chương ở 360 px 0 tràn.
+    - where: packages/ebook-templates/src/series/korean-general/kit.tsx, packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/kit.tsx
+      action: not_applicable
+      note: Hình của sách đang phát hành giữ nguyên trong đợt này; 1963 trang của chúng không có chuỗi nào dài hơn dòng ở Chế độ đọc 360 px.
+prevention:
+  - type: test
+    what: Trang ở Chế độ đọc phải mang luật ngắt từ dài ở khung, không ở từng khối.
+    ref: packages/ebook-templates/tests/kgiu-reference-pages.test.tsx
+  - type: tooling
+    what: check-layout-fields --mode reading --widths 360 báo trang tràn ngang; chạy cho mỗi chương trước khi nạp.
+    ref: tools/ebook-pipeline/check-layout-fields.mjs
+files:
+  - packages/ebook-templates/src/core/kit/reading/index.tsx
+tags: [ebook, reading-mode, overflow, mobile, line-break]

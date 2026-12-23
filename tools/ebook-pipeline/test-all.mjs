@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 const here = dirname(fileURLToPath(import.meta.url))
 const suites = [
   ['cover-id.test.mjs', ['--test', join(here, 'cover-id.test.mjs')]],
+  ['text-contrast-checks.test.mjs', ['--test', join(here, 'text-contrast-checks.test.mjs')]],
   ['selftest.mjs', [join(here, 'selftest.mjs')]],
   ['fixtures/run-fixtures.mjs', [join(here, 'fixtures', 'run-fixtures.mjs')]],
   ['reconcile-fixtures/run.mjs', [join(here, 'reconcile-fixtures', 'run.mjs')]],
