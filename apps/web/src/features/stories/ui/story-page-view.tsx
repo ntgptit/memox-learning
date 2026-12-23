@@ -155,6 +155,7 @@ export function StoryPageView({ status, model, offline, libraryBusy, onToggleLib
   if (status === 'loading' || (status === 'ready' && model === null)) {
     return (
       <StagePageShell
+        surface="stage"
         tone="story"
         launchState="loading"
         ariaBusy
@@ -182,6 +183,7 @@ export function StoryPageView({ status, model, offline, libraryBusy, onToggleLib
   if (status === 'error') {
     return (
       <StagePageShell
+        surface="stage"
         tone="story"
         launchState="error"
         band={
@@ -212,6 +214,7 @@ export function StoryPageView({ status, model, offline, libraryBusy, onToggleLib
   if (status === 'notFound' || model === null) {
     return (
       <StagePageShell
+        surface="stage"
         tone="story"
         launchState="ready"
         band={
@@ -243,6 +246,7 @@ export function StoryPageView({ status, model, offline, libraryBusy, onToggleLib
   }
   return (
     <StagePageShell
+      surface="stage"
       tone="story"
       launchState="ready"
       band={<StoryBand model={model} libraryBusy={libraryBusy} onToggleLibrary={onToggleLibrary} />}

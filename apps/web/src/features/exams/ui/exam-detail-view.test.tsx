@@ -98,7 +98,7 @@ describe('ExamDetailView (S25, SCR-C-EXAM-DETAIL)', () => {
     expect(screen.queryByRole('button', { name: 'Làm bài thi cả đề' })).not.toBeInTheDocument()
     expect(screen.getByText('Đang làm dở')).toHaveAttribute('data-slot', 'badge')
     expect(screen.getByRole('progressbar', { name: 'Đã trả lời 12/100 câu' })).toHaveAttribute('aria-valuenow', '12')
-    expect(container.querySelector('[data-part="band"]')).toHaveClass('dark', 'scheme-stage', 'bg-stage', 'bg-stage-exam')
+    expect(container.querySelector('[data-part="band"]')).not.toHaveClass('bg-stage')
     assertScreenContracts(container)
   })
 

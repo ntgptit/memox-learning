@@ -41,6 +41,7 @@ export function HomeView({ data }: HomeViewProps) {
   const blocks = contentBlocks(data)
   return (
     <StagePageShell
+      surface="stage"
       launchState={data.status}
       bandPart="band"
       trayOffset="compact"
@@ -101,6 +102,7 @@ function HomeSkeleton() {
   const t = useT()
   return (
     <StagePageShell
+      surface="stage"
       launchState="loading"
       ariaBusy
       bandPart={undefined}

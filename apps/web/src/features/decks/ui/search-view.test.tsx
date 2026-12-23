@@ -20,7 +20,7 @@ describe('SearchView (S22, SCR-C-SEARCH)', () => {
     assertScreenContracts(container)
     expect(container.firstElementChild).toHaveClass('bg-surface-tint')
     const band = container.querySelector('[data-part="band"]')
-    expect(band).toHaveClass('bg-stage')
+    expect(band).not.toHaveClass('bg-stage')
     expect(within(band as HTMLElement).getByText('Tìm trong mọi bộ thẻ')).toHaveClass('md:hidden')
     expect(container.querySelector('[data-part="field"]')?.parentElement).toHaveClass('bg-surface-raised', 'shadow-popover-elevated')
     expect(container.querySelector('.bg-surface-raised [data-slot="empty"]')).not.toBeNull()

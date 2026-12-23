@@ -156,6 +156,7 @@ export function TeachExamsView({ status, onRetry, exams, onCreate, dialog }: Tea
   return (
     <>
       <StagePageShell
+        surface="stage"
         tone="exam"
         band={
           <header className="flex flex-wrap items-center justify-between gap-4 px-4 pt-4 pb-6 md:px-10 md:pt-7 md:pb-10">

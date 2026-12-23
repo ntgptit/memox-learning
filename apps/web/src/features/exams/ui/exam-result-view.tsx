@@ -34,6 +34,7 @@ export function ExamResultView({ status, online, onRetry, result, recent, trialS
   if (status !== 'ready' || result === null) {
     return (
       <StagePageShell
+        surface="stage"
         launchState={status}
         ariaBusy={status === 'loading' || undefined}
         tone="exam"
@@ -66,6 +67,7 @@ export function ExamResultView({ status, online, onRetry, result, recent, trialS
   const hasTiming = result.questions.some((question) => question.timeMs > 0)
   return (
     <StagePageShell
+      surface="stage"
       launchState={status}
       tone="exam"
       bandClassName={hasTray ? 'px-4 pt-4 pb-10 md:px-10 md:pt-8 md:pb-14' : 'px-4 pt-4 pb-6 md:px-10 md:pt-8 md:pb-8'}

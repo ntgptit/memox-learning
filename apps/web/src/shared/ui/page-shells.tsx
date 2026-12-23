@@ -6,6 +6,7 @@ import { adminPageVariants, type AdminPageVariantProps } from './page-variants'
 
 export type StagePageTone = 'default' | 'exam' | 'story' | 'class'
 export type StageTrayOffset = 'default' | 'compact'
+export type StagePageSurface = 'flat' | 'stage'
 
 const STAGE_TONE: Readonly<Record<StagePageTone, string | undefined>> = {
   default: undefined,
@@ -19,7 +20,18 @@ const TRAY_OFFSET: Readonly<Record<StageTrayOffset, string>> = {
   compact: '-mt-5 md:-mt-8',
 }
 
+const BAND_SURFACE: Readonly<Record<StagePageSurface, string>> = {
+  flat: 'text-foreground md:-mx-10',
+  stage: 'dark scheme-stage mx-4 mt-4 overflow-x-clip rounded-4xl bg-stage text-foreground shadow-paper-lift md:mx-0 md:mt-0',
+}
+
+const TRAY_SURFACE: Readonly<Record<StagePageSurface, string>> = {
+  flat: 'mx-4 md:mx-0',
+  stage: 'mx-4 md:mx-10',
+}
+
 export interface StagePageShellProps {
+  surface?: StagePageSurface
   launchState?: string
   ariaBusy?: boolean
   tone?: StagePageTone
@@ -34,6 +46,7 @@ export interface StagePageShellProps {
 }
 
 export function StagePageShell({
+  surface = 'flat',
   launchState,
   ariaBusy,
   tone = 'default',
@@ -48,19 +61,19 @@ export function StagePageShell({
 }: StagePageShellProps) {
   const hasTray = tray !== undefined && tray !== null && tray !== false
   return (
-    <div data-slot="stage-page-shell" data-launch-state={launchState} aria-busy={ariaBusy} className="relative isolate flex flex-1 flex-col bg-surface-tint">
+    <div data-slot="stage-page-shell" data-surface={surface} data-launch-state={launchState} aria-busy={ariaBusy} className="relative isolate flex flex-1 flex-col bg-surface-tint">
       {mist ? (
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-24 h-120 bg-linear-to-b from-muted/60 via-surface-tint/60 to-transparent" />
       ) : null}
-      <div className="relative mx-auto w-full max-w-312 md:px-6 md:pt-2">
+      <div className={cn('relative mx-auto w-full max-w-312 md:px-6 md:pt-2', surface === 'flat' && 'overflow-x-clip')}>
         <div
           data-part={bandPart}
-          className={cn('dark scheme-stage overflow-x-clip rounded-b-4xl bg-stage text-foreground shadow-paper-lift md:rounded-4xl', STAGE_TONE[tone], bandClassName)}
+          className={cn(BAND_SURFACE[surface], surface === 'stage' && STAGE_TONE[tone], bandClassName)}
         >
           {band}
         </div>
         {hasTray ? (
-          <div data-slot="stage-page-tray" className={cn('relative z-10 mx-4 md:mx-10', TRAY_OFFSET[trayOffset])}>
+          <div data-slot="stage-page-tray" className={cn('relative z-10', TRAY_SURFACE[surface], TRAY_OFFSET[trayOffset])}>
             {tray}
           </div>
         ) : null}

@@ -186,7 +186,7 @@ describe('StoriesView (S31, SCR-C-STORIES)', () => {
   it('lists the whole library on its tab as rows on a phone (ACT-C-STORIES-TAB)', async () => {
     const { container } = await renderWithRouter(<StoriesView {...props({ tab: 'library' })} />)
     const band = container.querySelector('[data-part="band"]')
-    expect(band).toHaveClass('dark', 'scheme-stage', 'bg-stage', 'bg-stage-story')
+    expect(band).not.toHaveClass('bg-stage')
     expect(screen.getByRole('link', { name: 'Truyện' })).toHaveAttribute('href', '/stories')
     expect(screen.getByRole('heading', { level: 1, name: 'Thư viện của tôi' })).toBeInTheDocument()
     expect(screen.getByText('4 trong thư viện')).toBeInTheDocument()

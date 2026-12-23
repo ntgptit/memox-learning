@@ -107,7 +107,7 @@ describe('ExamHistoryView (S30, SCR-C-EXAM-HISTORY)', () => {
     const { container, unmount } = await renderWithRouter(<ExamHistoryView {...props()} />)
     await screen.findByText('+13')
     expect(container.firstElementChild).toHaveClass('bg-surface-tint')
-    expect(container.querySelector('[data-part="band"]')).toHaveClass('dark', 'scheme-stage', 'bg-stage', 'bg-stage-exam')
+    expect(container.querySelector('[data-part="band"]')).not.toHaveClass('bg-stage')
     expect(container.querySelector('[data-filter-bar]')).toHaveClass('bg-surface-raised', 'shadow-popover-elevated')
     expect(container.querySelector('[data-part="sec/rows"] [data-slot="mini-trophy"]')).not.toBeNull()
     assertScreenContracts(container)

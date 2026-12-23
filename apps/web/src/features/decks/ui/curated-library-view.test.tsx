@@ -52,7 +52,7 @@ describe('CuratedLibraryView (S20, SCR-C-CURATED-LIBRARY)', () => {
     expect(link).toHaveClass('h-full', 'bg-surface-raised', 'shadow-card-rest', 'rounded-3xl')
     expect(within(list).getByText('Đã thêm')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Bộ thẻ mẫu' })).toHaveAttribute('aria-current', 'page')
-    expect(document.querySelector('[data-part="band"]')).toHaveClass('bg-stage')
+    expect(document.querySelector('[data-part="band"]')).not.toHaveClass('bg-stage')
     expect(screen.getByText('2 bộ thẻ')).toBeInTheDocument()
     assertScreenContracts(container)
   })

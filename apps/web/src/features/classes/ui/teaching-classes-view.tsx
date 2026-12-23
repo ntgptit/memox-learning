@@ -148,6 +148,7 @@ export function TeachingClassesView({ status, onRetry, classes, archived, onCrea
   return (
     <>
       <StagePageShell
+        surface="stage"
         tone="class"
         band={
           <header data-part="ph" className="flex flex-wrap items-center justify-between gap-4 px-4 pt-4 pb-6 md:px-10 md:pt-7 md:pb-10">

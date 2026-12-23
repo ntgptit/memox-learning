@@ -4,16 +4,40 @@ import { describe, expect, it } from 'vitest'
 import { AdminPageHeader, AdminPageShell, FocusPageShell, StagePageShell, WorkbenchShell } from './page-shells'
 
 describe('StagePageShell', () => {
-  it('renders dark stage band, floating z-10 tray, and @container body', () => {
+  it('keeps the head flat on the page by default: no dark stage, no shadow, edges in line with the body', () => {
     const { container } = render(
       <StagePageShell launchState="ready" tone="exam" band={<h1>Thi thử</h1>} tray={<div>Tray</div>}>
         <p>Nội dung</p>
       </StagePageShell>,
     )
-    expect(container.querySelector('[data-slot="stage-page-shell"]')).toHaveAttribute('data-launch-state', 'ready')
-    expect(container.querySelector('[data-part="band"]')).toHaveClass('dark', 'scheme-stage', 'bg-stage', 'bg-stage-exam', 'overflow-x-clip')
-    expect(container.querySelector('[data-slot="stage-page-tray"]')).toHaveClass('relative', 'z-10', '-mt-6')
+    const shell = container.querySelector('[data-slot="stage-page-shell"]')
+    expect(shell).toHaveAttribute('data-launch-state', 'ready')
+    expect(shell).toHaveAttribute('data-surface', 'flat')
+    const band = container.querySelector('[data-part="band"]')
+    expect(band).toHaveClass('text-foreground', 'md:-mx-10')
+    expect(band).not.toHaveClass('dark')
+    expect(band).not.toHaveClass('scheme-stage')
+    expect(band).not.toHaveClass('bg-stage')
+    expect(band).not.toHaveClass('bg-stage-exam')
+    expect(band).not.toHaveClass('shadow-paper-lift')
+    expect(container.querySelector('[data-slot="stage-page-tray"]')).toHaveClass('relative', 'z-10', '-mt-6', 'mx-4', 'md:mx-0')
+    expect(band?.parentElement).toHaveClass('overflow-x-clip')
     expect(container.querySelector('[data-slot="stage-page-body"]')).toHaveClass('@container', 'min-w-0')
+  })
+
+  it('draws the dark block in the shape of the hubs when the head holds the main action', () => {
+    const { container } = render(
+      <StagePageShell surface="stage" tone="exam" band={<h1>Kết quả</h1>} tray={<div>Tray</div>}>
+        <p>Nội dung</p>
+      </StagePageShell>,
+    )
+    expect(container.querySelector('[data-slot="stage-page-shell"]')).toHaveAttribute('data-surface', 'stage')
+    const band = container.querySelector('[data-part="band"]')
+    expect(band).toHaveClass('dark', 'scheme-stage', 'bg-stage', 'bg-stage-exam', 'overflow-x-clip', 'shadow-paper-lift')
+    expect(band).toHaveClass('mx-4', 'mt-4', 'rounded-4xl', 'md:mx-0', 'md:mt-0')
+    expect(band).not.toHaveClass('rounded-b-4xl')
+    expect(container.querySelector('[data-slot="stage-page-tray"]')).toHaveClass('-mt-6', 'mx-4', 'md:mx-10')
+    expect(band?.parentElement).not.toHaveClass('overflow-x-clip')
   })
 })
 

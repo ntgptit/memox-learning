@@ -108,6 +108,7 @@ export function DeckDetailStatus({ status }: { status: 'loading' | 'error' | 'mi
   if (status === 'loading') {
     return (
       <StagePageShell
+        surface="stage"
         launchState="loading"
         ariaBusy
         bandClassName="px-4 pt-4 pb-14 md:px-10 md:pt-8 md:pb-20"

@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 29 | 2 | 6 | 0 | 12 | 49 |
+| Lỗi kỹ thuật | 29 | 2 | 7 | 0 | 12 | 50 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 2 | 4 |
-| **Tổng** | **31** | **2** | **6** | **0** | **14** | **53** |
+| **Tổng** | **31** | **2** | **7** | **0** | **14** | **54** |
 
 Chưa sửa (`OPEN`): **7**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **53/53** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **54/54** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -83,6 +83,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change) | Hai thẻ đề cạnh nhau ở trang loại đề lệch 8 px sau khi bỏ chiều cao tối thiểu của dòng "Chưa làm" | ui-regression | minor | FIXED | agent |
 | [2026-12-23-pencil-turns-black-after-merge](#2026-12-23-pencil-turns-black-after-merge) | Bút chì trên thẻ TOPIK II có đầu và tẩy đen sau khi merge main vì main đã xoá hai token màu | ui-regression | minor | FIXED | agent |
 | [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load) | Test tích hợp màn ôn (Guess, "Tôi quên từ này") đỏ một lần trong gate, chạy riêng thì xanh | other | minor | OPEN | gate |
+| [2026-12-23-shared-shell-geometry-change-breaks-two-screens](#2026-12-23-shared-shell-geometry-change-breaks-two-screens) | Đổi lề của khung trang dùng chung (StagePageShell) làm trang soát đề của quản trị cuộn ngang và chữ "4 ngày" ở màn Học xuống dòng | other | minor | FIXED | gate |
 | [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs) | Ô truyện ở màn Truyện to hơn ô danh sách ở các hub khác (bìa 221 × 309 px, cả ô cao 405 px so với 302 px của Bộ thẻ) | ui-regression | minor | FIXED | user |
 | [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon) | Mục "Lớp học" ở thanh trên nằm dưới biểu tượng tìm kiếm ở 768–820 px khi cỡ chữ Lớn hoặc Rất lớn | ui-regression | minor | OPEN | agent |
 
@@ -124,7 +125,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `default-behaviour-unoverridden` | 5 · **lặp lại** | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background), [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking), [2026-12-23-exam-hub-button-jumps-when-sheet-hides](#2026-12-23-exam-hub-button-jumps-when-sheet-hides), [2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll), [2026-12-23-notifications-heading-squeezed-by-actions](#2026-12-23-notifications-heading-squeezed-by-actions) |
 | `transient-state-as-stable` | 4 · **lặp lại** | [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused), [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card), [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers), [2026-12-23-ebook-answers-say-missing-media-while-loading](#2026-12-23-ebook-answers-say-missing-media-while-loading) |
 | `unstable-dependency-loop` | 1 | [2026-12-23-reader-redraws-whole-chapter-on-scroll](#2026-12-23-reader-redraws-whole-chapter-on-scroll) |
-| `shared-change-unchecked-consumers` | 1 | [2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change) |
+| `shared-change-unchecked-consumers` | 2 · **lặp lại** | [2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change), [2026-12-23-shared-shell-geometry-change-breaks-two-screens](#2026-12-23-shared-shell-geometry-change-breaks-two-screens) |
 | `partial-rollout` | 8 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment), [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph), [2026-12-23-class-hub-five-type-sizes-on-phone](#2026-12-23-class-hub-five-type-sizes-on-phone), [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs) |
 | `bulk-edit-collateral` | 0 | — |
 | `contract-mismatch` | 4 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error), [2026-12-23-pencil-turns-black-after-merge](#2026-12-23-pencil-turns-black-after-merge) |
@@ -317,6 +318,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Mỗi hình chỉ dùng token --still-*, không gradient, filter hay màu trần, nên kiểu bóng nhựa không quay lại được. ([2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish))
 - [ ] `convention`: Luật Loại A của skill nêu tỷ lệ vật thật, hai mặt sáng tối và cổng 6 hình mẫu có hình đang dùng đặt cạnh để so. ([2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish))
 - [ ] `process`: Tái hiện khi máy bận rồi đổi chỗ chờ theo thời gian thành chờ theo điều kiện; không tăng timeout để che. ([2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load))
+- [ ] `test`: Test của khung khẳng định khung bọc của đầu trang phẳng có `overflow-x-clip` và khay của khối tối giữ `mx-4` trên điện thoại. ([2026-12-23-shared-shell-geometry-change-breaks-two-screens](#2026-12-23-shared-shell-geometry-change-breaks-two-screens))
+- [ ] `process`: Sửa lề, bề rộng hay vị trí trong `shared/ui/page-shells.tsx` thì chạy `pnpm verify:site --final yes` cho cả site (gồm route quản trị dùng lại view của người học) trước khi commit, không chỉ các màn mẫu. ([2026-12-23-shared-shell-geometry-change-breaks-two-screens](#2026-12-23-shared-shell-geometry-change-breaks-two-screens))
 
 ### Lỗi nghiệp vụ
 
@@ -2074,6 +2077,46 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `process`: Tái hiện khi máy bận rồi đổi chỗ chờ theo thời gian thành chờ theo điều kiện; không tăng timeout để che.
 - **File liên quan:** `apps/web/src/features/review/screens/review-flow.integration.test.tsx`
 - **Thẻ:** `flaky`, `gate`, `vitest`
+
+<a id="2026-12-23-shared-shell-geometry-change-breaks-two-screens"></a>
+### 2026-12-23-shared-shell-geometry-change-breaks-two-screens — Đổi lề của khung trang dùng chung (StagePageShell) làm trang soát đề của quản trị cuộn ngang và chữ "4 ngày" ở màn Học xuống dòng
+
+- **Loại:** Lỗi kỹ thuật · nhóm `other` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `shared-change-unchecked-consumers`
+- **Phát hiện bởi:** Gate (typecheck, lint, build, CI)
+- **Khu vực:** shell
+- **Triệu chứng:**
+  Sau lần đầu thêm `surface` cho StagePageShell (đầu trang phẳng mặc định, khối tối cách mép trên điện thoại):
+  - /admin/exams/$examId và /admin/exams/$examId/review ở 1440 px: trang cuộn ngang, 1 phần tử nằm ngoài khung nhìn.
+  - /study ở 360 px: liên kết chuỗi ngày trong khay ("4 ngày") xuống hai dòng (luật control-wraps), ở mọi dòng seed của /study.
+- **Nguyên nhân trực tiếp:**
+  Đầu trang phẳng kéo ra 40 px mỗi bên (`md:-mx-10`) để mép chữ thẳng với thân trang, trong khi khung bọc chỉ đệm 24 px (`md:px-6`): hộp của đầu trang vượt khung 16 px.
+  Ở layout người học 1440 px khung được canh giữa nên phần vượt không chạm mép; ở layout quản trị (có cột menu) khung lấp đầy vùng nội dung nên phần vượt tạo cuộn ngang.
+  Khối tối trên điện thoại lùi vào 16 px, và khay nổi được lùi thêm thành 32 px mỗi bên: khay hẹp đi 32 px so với trước, không còn đủ chỗ cho bốn ô của khay màn Học.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Trang cuộn ngang và chữ xuống dòng vì hai lề mới của khung dùng chung làm một hộp rộng hơn khung chứa và một hộp hẹp hơn nội dung của nó.
+  2. Hai lề đó được chọn bằng suy luận trên layout người học ở 1440 px và trên bốn màn mẫu, không tính tới layout quản trị dùng lại cùng view và tới khay nhiều ô của màn Học.
+  3. Khung có 37 nơi dùng nhưng test của khung chỉ kiểm class, không có phép đo nào chạy trên các nơi dùng trước khi sửa xong; phép đo cả site là bước duy nhất nhìn thấy mọi nơi dùng.
+- **Nguyên nhân gốc:**
+  Sửa hình học của một khung dùng chung mà chỉ soát vài nơi dùng tiêu biểu; các nơi dùng khác bố cục (layout quản trị, khay nhiều ô) chỉ lộ ra khi đo cả site.
+- **Cách sửa:**
+  Khung bọc của đầu trang phẳng cắt phần tràn ngang (`overflow-x-clip`): phần vượt chỉ là lề trong suốt của đầu trang, chữ vẫn bắt đầu đúng mép thân trang.
+  Khay nổi của khối tối trên điện thoại giữ lề 16 px như trước (rộng bằng khối), không lùi thêm.
+- **Phát hiện thế nào:**
+  `pnpm verify:site --final yes` cho cả site trước khi commit: 188/199 dòng sạch; hai nhóm lỗi trên là mới (các dòng còn lại là lỗi cũ đã có mục mở).
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Mọi màn dùng StagePageShell (37 nơi); bóng của khay nổi nay bị cắt ở mép khung bọc (24 px ngoài khay từ md).
+  - Đã kiểm: Đo lại /study (7/7 dòng sạch), /admin/exams/$examId (3/3) và /review (2/2); đo 768 và 1024 px cho /settings/learning, /stats, /study/today; nhìn ảnh 360 và 1440 px của 11 màn. (`apps/web/src/shared/ui/page-shells.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -l "StagePageShell" apps/web/src; pnpm verify:site --final yes`
+  - `not_applicable` /curated ở 768 px (khoảng cách nhóm trong đầu trang): Lỗi có từ trước, đã có mục mở 2026-12-23-curated-heading-wraps-and-band-spacing; số đo giống hệt trước thay đổi.
+  - `not_applicable` /decks/$deckId (mép gần thẳng hàng, chữ xuống dòng trong hàng thẻ): Trang này không dùng khung ở trạng thái có dữ liệu; lỗi cũ, đã có mục mở 2026-12-23-deck-detail-rows-near-miss-edges.
+  - Kết luận: Phép đo cả site phủ mọi nơi dùng khung; ngoài hai nhóm đã sửa không còn dòng nào đỏ do thay đổi này.
+- **Phòng ngừa:**
+  - `test`: Test của khung khẳng định khung bọc của đầu trang phẳng có `overflow-x-clip` và khay của khối tối giữ `mx-4` trên điện thoại. (`apps/web/src/shared/ui/page-shells.test.tsx`)
+  - `process`: Sửa lề, bề rộng hay vị trí trong `shared/ui/page-shells.tsx` thì chạy `pnpm verify:site --final yes` cho cả site (gồm route quản trị dùng lại view của người học) trước khi commit, không chỉ các màn mẫu.
+- **File liên quan:** `apps/web/src/shared/ui/page-shells.tsx`, `apps/web/src/shared/ui/page-shells.test.tsx`
+- **Thẻ:** `stage-page-shell`, `horizontal-scroll`, `tray`, `flat-page-head`
 
 <a id="2026-12-23-story-chapter-opens-in-20-seconds"></a>
 ### 2026-12-23-story-chapter-opens-in-20-seconds — Mở chương truyện rất chậm khi truyện nằm trong thư viện, LEFT JOIN tới view PowerSync quét cả bảng
