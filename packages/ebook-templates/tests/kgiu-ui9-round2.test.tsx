@@ -310,17 +310,25 @@ describe('UI-9 Round 2 (K35-K40, B12-B14, appearance registry)', () => {
             fallbackText: 't2',
             payload: {
               headers: ['구분', '–거든요'],
-              headerCells: ['구분', { text: '–거든요', tone: 'head' }],
+              headerCells: ['구분', { cellId: 'hc1', text: '–거든요', tone: 'head' }],
               rows: [{ lineId: 'r2', cells: ['이유', '○'] }],
             },
           },
         ],
       },
     ])
-    const { container } = render(<EbookChapterRenderer document={doc} volume={inter!} host={makeHost()} mode="crafted" />)
+    const { container } = render(
+      <EbookChapterRenderer
+        document={doc}
+        volume={inter!}
+        host={makeHost({ showTranslation: true, translations: { 'cell:t-hc:hc1': '–거든요' } })}
+        mode="crafted"
+      />,
+    )
     const ths = [...container.querySelectorAll('thead th')].map((el) => el.textContent ?? '')
     expect(ths).toContain('–\u2060거든요')
     expect(ths).toContain('-\u2060잖아요')
+    expect(container.querySelector('thead [lang="en"]')).toBeNull()
   })
 
   it('keeps KGIU_SUPPORTED_APPEARANCES_BY_KIND in 1-to-1 parity with KGIU layout registries', () => {

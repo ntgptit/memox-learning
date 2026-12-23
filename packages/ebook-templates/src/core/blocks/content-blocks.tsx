@@ -71,14 +71,24 @@ export function BilingualLine({
   )
 }
 
-function renderCueTableCell(host: EbookRuntimeHost, blockId: string, cell: EbookCueTableCell): ReactNode {
-  if (typeof cell === 'string') return renderInlineEmphasis(cell)
+function joinLeadingDash(raw: string): string {
+  return raw.replace(/(^|[\s(/*_=])([–—-])(?=\S)/g, '$1$2\u2060')
+}
+
+function renderCueTableCell(
+  host: EbookRuntimeHost,
+  blockId: string,
+  cell: EbookCueTableCell,
+  opts?: { readonly joinLeadingDash?: boolean },
+): ReactNode {
+  if (typeof cell === 'string') return renderInlineEmphasis(opts?.joinLeadingDash ? joinLeadingDash(cell) : cell)
   const hasText = cell.text.trim().length > 0
   const cellTranslation = cell.cellId
     ? resolveTranslation(host, translationKey.cell(blockId, cell.cellId), hasText ? cell.text : undefined, {
         alwaysShow: !hasText,
       })
     : undefined
+  const displayText = opts?.joinLeadingDash ? joinLeadingDash(cell.text) : cell.text
   const imgSrc = cell.assetId ? host.resolveMediaUrl(cell.assetId) : null
   const imgAlt = stripInlineEmphasis(cell.alt ?? cell.text)
   const label = hasText ? (
@@ -95,10 +105,10 @@ function renderCueTableCell(host: EbookRuntimeHost, blockId: string, cell: Ebook
           })
         }
       >
-        {renderInlineEmphasis(cell.text)}
+        {renderInlineEmphasis(displayText)}
       </button>
     ) : (
-      <span>{renderInlineEmphasis(cell.text)}</span>
+      <span>{renderInlineEmphasis(displayText)}</span>
     )
   ) : null
   const mainLine =
@@ -871,18 +881,11 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
         span: group.span,
         translated: group.label.length > 0 ? tr(translationKey.columnGroup(block.blockId, idx), group.label) : undefined,
       }))
-      const joinLeadingDash = (raw: string): string => raw.replace(/(^|[\s(/*_=])([–—-])(?=\S)/g, '$1$2\u2060')
-      const resolvedHeaderCells = block.payload.headerCells?.map((cell) => {
-        const safeCell =
-          typeof cell === 'string'
-            ? joinLeadingDash(cell)
-            : { ...cell, text: joinLeadingDash(cell.text) }
-        return {
-          content: renderCueTableCell(host, block.blockId, safeCell),
-          colSpan: typeof cell === 'string' ? undefined : cell.colSpan,
-          tone: typeof cell === 'string' ? undefined : cell.tone,
-        }
-      })
+      const resolvedHeaderCells = block.payload.headerCells?.map((cell) => ({
+        content: renderCueTableCell(host, block.blockId, cell, { joinLeadingDash: true }),
+        colSpan: typeof cell === 'string' ? undefined : cell.colSpan,
+        tone: typeof cell === 'string' ? undefined : cell.tone,
+      }))
       const cellMeta = block.payload.rows.map((row) =>
         row.cells.map((cell) =>
           typeof cell === 'string'
