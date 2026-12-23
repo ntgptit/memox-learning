@@ -13,13 +13,13 @@ mỗi màn hình liệt kê route, vai trò, **state** (data / interaction / acc
 
 ## Tổng quan
 
-6 site · 35 đối tượng · 237 màn hình · 1351 state (access 37, connectivity 75, data 484, domain 206, interaction 549) · 926 hành động.
+6 site · 35 đối tượng · 237 màn hình · 1352 state (access 37, connectivity 75, data 484, domain 207, interaction 549) · 926 hành động.
 
 Loại màn hình: dialog 76, layout 3, popover 3, route 126, sheet 14, tab 4, toast 2, view 7, wizard 2.
 
 | Site | Đối tượng sử dụng | Vòng đời | Màn hình | State | Hành động |
 |---|---|---|---|---|---|
-| [SITE-CLIENT](#site-client) | Signed-in learners; teachers (any account that teaches a class or owns exams) see the extra "Teach" tab | EXISTING | 127 | 794 | 534 |
+| [SITE-CLIENT](#site-client) | Signed-in learners; teachers (any account that teaches a class or owns exams) see the extra "Teach" tab | EXISTING | 127 | 795 | 534 |
 | [SITE-ADMIN](#site-admin) | Accounts with app_metadata role admin / super_admin; editor sees content + exams only (admin-nav.ts) | EXISTING | 91 | 519 | 372 |
 | [SITE-PUBLIC](#site-public) | Anyone (signed out); the root redirect also routes signed-in users | EXISTING | 9 | 38 | 20 |
 | [SITE-NATIVE](#site-native) | Learners on the installed native app | EXISTING | 0 | 0 | 0 |
@@ -553,13 +553,14 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 
 | State ID | Nhóm | State | Khi nào | Hiển thị / hành vi |
 |---|---|---|---|---|
-| ST-C-MY-CLASSES-LOADING | data | Loading | The class and assignment reads (RPC) pending | One skeleton of the page (role=status) until both reads settle; no layout jump when data arrives |
-| ST-C-MY-CLASSES-ERROR | data | Error | A class or assignment read fails | Error message (class.teach.errorTitle, class.teach.errorBody) with Thử lại; the way to join by code stays available |
-| ST-C-MY-CLASSES-EMPTY | data | Not in any class | The server answers that the learner is in no class | Empty state inviting the learner to join with a code (class.myClasses.emptyTitle, class.myClasses.emptyBody; its button opens SCR-C-JOIN-CLASS and is the one filled button); no empty ticket or assignment list |
-| ST-C-MY-CLASSES-LOADED | data | Loaded | The learner is in at least one class | M31 Q31.1: outer --surface-tint backdrop with dark bg-stage bg-stage-class hero (class.myClasses.classCount, class.myClasses.todoCount, Vào lớp bằng mã); raised command/summary tray (-mt-6 md:-mt-10); every assignment still to do across all classes and those not open yet on --surface-raised Bento cards, the nearest due first (date tile, exam name, class and teacher, mode and attempts left, due chip; the whole row opens it), then one class ticket per class opening its page (class name, teacher; the tile shows the initials of the class name, not a join code, and no member count: plan A3a, A3e, Q23.4; the class's next assignment and its due chip), then the privacy line. Nothing left to do says class.myClasses.todoNone; an assignment without a due date says class.myClasses.due.none. One filled button per viewport (DESIGN.md rule 3 wins over the concept, A3b): Làm bài of the first open assignment when there is one, otherwise Vào lớp bằng mã |
+| ST-C-MY-CLASSES-LOADING | data | Loading | The class and assignment reads (RPC) pending | The skeleton of the dark block (role=status, the one status of the page) and of the list under it until both reads settle; no layout jump when data arrives |
+| ST-C-MY-CLASSES-ERROR | data | Error | A class or assignment read fails | Error message (class.teach.errorTitle, class.teach.errorBody) with Thử lại, flat on the page, no dark block; the way to join by code stays available as an outline button under the message |
+| ST-C-MY-CLASSES-EMPTY | data | Not in any class | The server answers that the learner is in no class | Empty state inviting the learner to join with a code (class.myClasses.emptyTitle, class.myClasses.emptyBody; its button opens SCR-C-JOIN-CLASS and is the one filled button), flat on the page, no dark block; no empty ticket or assignment list |
+| ST-C-MY-CLASSES-LOADED | data | Loaded | The learner is in at least one class | Owner 2026-12-23 (direction A, docs/plans/2026-12-23-classes-hub-stage-design.md): flat bg-background page. One dark block (bg-stage bg-stage-class) is the first thing under the top bar on a phone (the page name shows only from md): label class.myClasses.stage.label, the name of the first assignment to do (nearest due first), its class, teacher, mode and attempts left, its due chip, the count of assignments to do as the figure (class.myClasses.stage.todoUnit), the only filled button Làm bài (class.mine.start) opening that assignment, and a decorative calendar leaf of the due date (hidden at the largest text size). Then, flat: the other assignments (class.myClasses.otherTitle), one row each (date tile, exam name, class and teacher, mode and attempts left, due chip; a row to do is one link, no button of its own); Lớp của tôi with the outline button Vào lớp bằng mã beside its title, one row per class below md (mark, class name, teacher) and one class ticket per class from md (the tile shows the initials of the class name, not a join code, and no member count: plan A3a, A3e, Q23.4; the class's next assignment and its due chip); then the privacy line without a box. An assignment without a due date says class.myClasses.due.none on its chip and on the calendar leaf. One filled button on the page: Làm bài of the dark block; Vào lớp bằng mã is never filled while the learner is in a class (ST-C-MY-CLASSES-CLEAR). |
 | ST-C-MY-CLASSES-JOIN | interaction | Dialog | Vào lớp bằng mã, or ?join=true on /classes | Opens SCR-C-JOIN-CLASS; after a successful join the new class appears in the list |
-| ST-C-MY-CLASSES-OFFLINE | connectivity | Offline | No network (class data is read through RPC, §6i) | Says the class area needs the network (class.myClasses.offlineTitle, class.myClasses.offlineBody), with Thử lại; nothing typed is lost; no stale figures invented |
-| ST-C-MY-CLASSES-NOT-OPEN | domain | Assignment not open yet | An assignment's opens_at is in the future (§6i.1) | The row ends with a lock chip saying when it opens (Mở lúc 08:00, 14/12) and has no Làm bài; it is not a link |
+| ST-C-MY-CLASSES-OFFLINE | connectivity | Offline | No network (class data is read through RPC, §6i) | Says the class area needs the network (class.myClasses.offlineTitle, class.myClasses.offlineBody), with Thử lại, flat on the page, no dark block; nothing typed is lost; no stale figures invented |
+| ST-C-MY-CLASSES-NOT-OPEN | domain | Assignment not open yet | An assignment's opens_at is in the future (§6i.1) | The row ends with a lock chip saying when it opens (Mở lúc 08:00, 14/12); it is not a link and has no arrow. One not open yet is never the assignment of the dark block; when only such rows are left their section is titled class.myClasses.notOpenTitle |
+| ST-C-MY-CLASSES-CLEAR | domain | Nothing left to do | The learner is in a class and no assignment is to do (all done, or only ones not open yet) | The dark block says class.myClasses.stage.clear with class.myClasses.stage.clearBody, without a figure, a calendar leaf or a button; Vào lớp bằng mã stays the outline button beside Lớp của tôi; the page has no filled button |
 
 **State không áp dụng:** access — inherited:SCR-C-SHELL
 
