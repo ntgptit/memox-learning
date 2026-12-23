@@ -38,7 +38,7 @@ export function toContinueReading(row: ContinueReadingRow): ContinueReadingStory
   const number = Math.min(Number(row.chapter_number) || 0, count)
   const read = parseReadChapterIds(row.read_chapter_ids)
   const isFinished = row.last_chapter_id !== null && read.includes(row.last_chapter_id)
-  const ratio = Math.min(1, Math.max(0, Number(row.ratio) || 0))
+  const ratio = read.includes(row.chapter_id) ? 1 : Math.min(1, Math.max(0, Number(row.ratio) || 0))
   const share = count === 0 || number === 0 ? 0 : Math.round((100 * (number - 1 + ratio)) / count)
   return {
     storyId: row.story_id,

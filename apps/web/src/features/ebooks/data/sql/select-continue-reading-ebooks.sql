@@ -13,14 +13,18 @@ WITH progress_events AS (
     FROM user_ebook_chapter_progress cp
     JOIN ebook_chapters vc ON vc.id = cp.chapter_id AND vc.ebook_id = cp.ebook_id AND vc.published_revision_id IS NOT NULL
 ),
-chapter_stats AS (
+chapter_completion AS (
   SELECT c.ebook_id,
-         COUNT(*) AS total_chapters,
-         SUM(CASE WHEN COALESCE(cp.completion_pct, 0) >= 100 THEN 1 ELSE 0 END) AS completed_chapters,
-         AVG(MIN(100, MAX(0, COALESCE(cp.completion_pct, 0)))) AS average_pct
+         COALESCE((SELECT cp.completion_pct FROM user_ebook_chapter_progress cp WHERE cp.chapter_id = c.id), 0) AS completion_pct
     FROM ebook_chapters c
-    LEFT JOIN user_ebook_chapter_progress cp ON cp.chapter_id = c.id
-   GROUP BY c.ebook_id
+),
+chapter_stats AS (
+  SELECT cc.ebook_id,
+         COUNT(*) AS total_chapters,
+         SUM(CASE WHEN cc.completion_pct >= 100 THEN 1 ELSE 0 END) AS completed_chapters,
+         AVG(MIN(100, MAX(0, cc.completion_pct))) AS average_pct
+    FROM chapter_completion cc
+   GROUP BY cc.ebook_id
 )
 SELECT e.id AS ebook_id,
        e.title,

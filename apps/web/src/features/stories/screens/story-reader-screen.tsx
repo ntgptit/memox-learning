@@ -1,4 +1,4 @@
-import { useParams } from '@tanstack/react-router'
+import { useLocation, useParams } from '@tanstack/react-router'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { useAuth } from '@/features/auth'
@@ -15,7 +15,7 @@ import { CARD_FONT_MODIFIER_MAX, CARD_FONT_MODIFIER_MIN } from '@/shared/lib/car
 import { readLocalParagraphs } from '../data/story-repository'
 
 import { anchorBlocksOf } from '../domain/reading-anchor'
-import { chapterResumePosition, type ChapterPlaces, type ReadingPosition } from '../domain/reading-position'
+import { chapterResumePosition, openAtStart, type ChapterPlaces, type ReadingPosition } from '../domain/reading-position'
 import { hasTranslations } from '../domain/story-blocks'
 import { chapterPlace, imageAssetIdsOf } from '../domain/story-reading'
 import { wordPairOf } from '../domain/story-words'
@@ -26,6 +26,7 @@ import { useChapterLike } from '../hooks/use-chapter-like'
 import { useCommentCounts } from '../hooks/use-comment-counts'
 import { useLibraryToggle } from '../hooks/use-library-toggle'
 import { blockAnchorId } from '../hooks/reading-anchor-dom'
+import { useOpenAtTop } from '../hooks/use-open-at-top'
 import { useReaderPanel, type ReaderLayout } from '../hooks/use-reader-panel'
 import { useReaderPreferences } from '../hooks/use-reader-preferences'
 import { useReadingAnchor } from '../hooks/use-reading-anchor'
@@ -103,7 +104,12 @@ function StoryReaderContent({ storyId, chapterId, onRetry }: { storyId: string; 
   const saveHere = useCallback((position: ReadingPosition) => savePosition(storyId, position), [savePosition, storyId])
   const savedPosition = useSavedPosition({ userId: ownerId, storyId, stored: story?.position ?? null, save: saveHere })
   const chapterPlaces = story?.chapterPlaces
-  const resumeHere = useMemo(() => chapterResumePosition(savedPosition.position, chapterPlaces ?? NO_PLACES, chapterId), [savedPosition.position, chapterPlaces, chapterId])
+  const chapterStartAt = useLocation({ select: (location) => location.state.chapterStartAt })
+  const resumeHere = useMemo(
+    () => openAtStart(chapterResumePosition(savedPosition.position, chapterPlaces ?? NO_PLACES, chapterId), chapterId, chapterStartAt),
+    [savedPosition.position, chapterPlaces, chapterId, chapterStartAt],
+  )
+  useOpenAtTop(chapterId)
   const anchor = useReadingAnchor({ chapterId, blocks: anchorBlocks, position: resumeHere, save: savedPosition.save })
   const resumeTint = useResumeNotice(anchor, t('story.reader.resumed'), t('story.reader.fromStart'))
 

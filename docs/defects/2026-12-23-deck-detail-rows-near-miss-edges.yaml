@@ -1,0 +1,20 @@
+id: 2026-12-23-deck-detail-rows-near-miss-edges
+analysis_version: 2
+title: Trang một bộ thẻ có 24 mép lệch 1,5–8 px và một chữ điều khiển xuống dòng ở hàng thẻ
+status: OPEN
+kind: technical
+found_by: agent
+severity: minor
+area: [decks]
+class: other
+pattern: visual-hierarchy-gap
+symptom: |
+  verify:screen trên /decks/<id> (seed library) đỏ 3 lỗi: near miss 24 ở 360 và 1440 (đỉnh span lệch 4 px, cao lệch 2 px), và "chương trình họp" xuống dòng ở 360.
+detection: |
+  verify:site --site client --loop yes: 105/106 route sạch, chỉ route này đỏ. Đo lại với apps/web/src của main (a16b6ca) ra đúng 3 lỗi đó, nên không do bộ minh hoạ mới.
+prevention:
+  - type: process
+    what: Sửa ở việc riêng của danh sách thẻ rồi đo lại route bằng verify:site --route; lượt đêm đang phải đỏ ở route này.
+files:
+  - apps/web/src/features/decks/ui/deck-detail-view.tsx
+tags: [verify-site, near-miss, card-list]

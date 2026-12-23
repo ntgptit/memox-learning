@@ -143,6 +143,11 @@ describe('planUpload', () => {
     expect(planUpload(entry('user_chapter_progress', UpdateType.PUT, { chapter_id: 'c1', char_offset: 40 }))).toEqual({ kind: 'saveChapterPosition', progressId: 'row-1' })
     expect(planUpload(entry('user_chapter_progress', UpdateType.PATCH, { char_offset: 80 }))).toEqual({ kind: 'saveChapterPosition', progressId: 'row-1' })
     expect(planUpload(entry('user_chapter_progress', UpdateType.DELETE))).toMatchObject({ kind: 'skip' })
+    expect(planUpload(entry('story_chapter_resets', UpdateType.PUT, { chapter_id: 'c1', reset_at: '2026-12-23T10:00:00.000Z' }))).toEqual({
+      kind: 'resetChapterProgress',
+      reset: { p_chapter_id: 'c1', p_reset_at: '2026-12-23T10:00:00.000Z' },
+    })
+    expect(planUpload(entry('story_chapter_resets', UpdateType.DELETE))).toMatchObject({ kind: 'skip' })
     expect(planUpload(entry('story_chapter_likes', UpdateType.PUT, { chapter_id: 'c1', deleted_at: null }))).toEqual({
       kind: 'upsert',
       table: 'story_chapter_likes',

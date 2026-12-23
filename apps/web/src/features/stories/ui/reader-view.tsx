@@ -19,7 +19,7 @@ import type { StoryBlock } from '../domain/story-blocks'
 import type { PanelAnchor, ReaderTab } from '../hooks/use-reader-panel'
 import { CommentSidePanel } from './comment-side-panel'
 import { PanelToggles, ReaderBar } from './reader-bar'
-import { ReaderBlocks } from './reader-blocks'
+import { ReaderBlocks } from './reader-chapter-blocks'
 import type { ReaderPanelProps, ReaderViewProps } from './reader-view-types'
 
 export type { ReaderChapterLink, ReaderPanelProps, ReaderViewProps } from './reader-view-types'
@@ -75,6 +75,7 @@ function ChapterEnd(props: ReaderViewProps) {
               to="/stories/$storyId/chapters/$chapterId"
               data-part="rlay/reader/endch/btn"
               params={{ storyId: props.storyId, chapterId: props.next.id }}
+              state={() => ({ chapterStartAt: Date.now() })}
               className={cn(buttonVariants({ size: 'default' }), 'grow md:ml-auto md:grow-0')}
             >
               {t('story.chapter.number', { number: props.next.number })}

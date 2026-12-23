@@ -112,6 +112,31 @@ describe('useReadingAnchor', () => {
     expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ paragraphId: 'b6', ratio: 1, readChapterIds: ['c1'] }))
   })
 
+  it('marks the chapter read the moment its end is reached, without waiting for the scroll to settle (AC-ST26)', () => {
+    const { save } = track(START_POSITION)
+    userScrollsTo(1100)
+    expect(save).toHaveBeenCalledTimes(1)
+    expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ readChapterIds: ['c1'] }))
+  })
+
+  it('keeps the chapter read when the learner scrolls back up at once (AC-ST26)', () => {
+    const { save, view } = track(START_POSITION)
+    userScrollsTo(1100)
+    userScrollsTo(310)
+    act(() => {
+      vi.advanceTimersByTime(SAVE_DELAY_MS)
+    })
+    view.unmount()
+    expect(save).toHaveBeenCalledTimes(2)
+    expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ paragraphId: 'b2', readChapterIds: ['c1'] }))
+  })
+
+  it('does not write at the end again for a chapter already read', () => {
+    const { save } = track({ ...START_POSITION, readChapterIds: ['c1'] })
+    userScrollsTo(1100)
+    expect(save).not.toHaveBeenCalled()
+  })
+
   it('opens at the saved paragraph and says so', async () => {
     const { view } = track({ ...START_POSITION, chapterId: 'c1', paragraphId: 'b3', paragraphPosition: 3, ratio: 0.4 })
     await act(async () => {

@@ -14,18 +14,20 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 16 | 2 | 3 | 0 | 4 | 25 |
-| Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 1 | 3 |
-| **Tổng** | **18** | **2** | **3** | **0** | **5** | **28** |
+| Lỗi kỹ thuật | 19 | 2 | 4 | 0 | 8 | 33 |
+| Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 2 | 4 |
+| **Tổng** | **21** | **2** | **4** | **0** | **10** | **37** |
 
-Chưa sửa (`OPEN`): **2**.
+Chưa sửa (`OPEN`): **4**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **28/28** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **37/37** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
 | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size) | Lượt đêm 2026-12-22 đỏ ở test đo thời gian, ebook-art-gen và 59 dòng đo giao diện | verification-gap | minor | OPEN | gate |
+| [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges) | Trang một bộ thẻ có 24 mép lệch 1,5–8 px và một chữ điều khiển xuống dòng ở hàng thẻ | other | minor | OPEN | agent |
 | [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load) | Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh | verification-gap | minor | OPEN | test |
+| [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load) | Test tích hợp màn ôn (Guess, "Tôi quên từ này") đỏ một lần trong gate, chạy riêng thì xanh | other | minor | OPEN | gate |
 
 ## 1. Lỗi kỹ thuật
 
@@ -47,6 +49,9 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error) | Bài viết quá dài lại báo lỗi mạng | other | major | FIXED | agent |
 | [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment) | Nghe sai đoạn khi hai câu dùng chung một tệp âm thanh | async-state | major | FIXED | agent |
 | [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off) | Số chữ 원고지 không khớp tờ giấy, dấu nháy sai chỗ ở mép dòng | data-integrity | major | FIXED | agent |
+| [2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll) | Nút sang chương sau của trình đọc truyện mở chương mới ở cuối trang hoặc chỗ đọc cũ, không ở đầu trang | ui-regression | major | FIXED | user |
+| [2026-12-23-reader-redraws-whole-chapter-on-scroll](#2026-12-23-reader-redraws-whole-chapter-on-scroll) | Trình đọc truyện vẽ lại cả chương ở mỗi nhịp cuộn, chương dài cuộn giật | performance | major | FIXED | agent |
+| [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds) | Mở chương truyện rất chậm khi truyện nằm trong thư viện, LEFT JOIN tới view PowerSync quét cả bảng | performance | major | FIXED | user |
 | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second) | Cả màn làm bài vẽ lại mỗi giây theo đồng hồ | performance | minor | FIXED | agent |
 | [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) | Icon buttons and mastery indicator in deck card list had no visible tooltips on hover | a11y | minor | FIXED | user |
 | [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row) | Điền ở Học mới: "Tôi quên" không lưu khi thẻ thiếu dòng card_progress | data-integrity | minor | FIXED | agent |
@@ -55,7 +60,12 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size) | Lượt đêm 2026-12-22 đỏ ở test đo thời gian, ebook-art-gen và 59 dòng đo giao diện | verification-gap | minor | OPEN | gate |
 | [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug) | Test pointerMatches đỏ vì Chromium mới không còn làm mất pointer coarse sau khi chụp fullPage | compat | minor | FIXED | gate |
 | [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second) | Nhớ lại: đồng hồ chạy khi app bị ẩn, có lúc hiện 11 giây | async-state | minor | FIXED | agent |
+| [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced) | Nút đặt lại tiến độ chương nằm xấu ở cuối hàng, ngang hàng với mũi tên và lặp ở mọi dòng | ui-regression | minor | FIXED | user |
+| [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph) | Lưu chương truyện ghi lại mọi đoạn dù không đổi, máy người đọc tải lại cả chương | performance | minor | FIXED | agent |
+| [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges) | Trang một bộ thẻ có 24 mép lệch 1,5–8 px và một chữ điều khiển xuống dòng ở hàng thẻ | other | minor | OPEN | agent |
+| [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish) | Minh hoạ mặc định của bộ thẻ trông trẻ con, như đồ chơi | other | minor | FIXED | user |
 | [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load) | Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh | verification-gap | minor | OPEN | test |
+| [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load) | Test tích hợp màn ôn (Guess, "Tôi quên từ này") đỏ một lần trong gate, chạy riêng thì xanh | other | minor | OPEN | gate |
 
 ## 2. Lỗi nghiệp vụ
 
@@ -63,6 +73,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 |---|---|---|---|---|---|---|
 | [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking) | Bấm Back thoát bài thi mà không hỏi | rule-violation | major | FIXED | agent | Đặc tả khu luyện thi §6.1: thoát giữa chừng có xác nhận (docs/product/features/topik-exam-client.md) |
 | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt) | Chọn cài đặt mới nhưng app lặng lẽ mở lại lượt cũ | rule-violation | major | FIXED | agent | TPK-CLI-11 (docs/product/features/topik-exam-client.md) |
+| [2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position) | Chương truyện đã đọc xong bị tính lại theo chỗ đọc hiện tại, tới cuối chương rồi cuộn lên thì mất dấu đã đọc | rule-gap | major | FIXED | user | docs/product/features/stories.md STY-13 |
 | [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales) | Thẻ hiện mức thuộc 5 nấc cạnh hộp ôn 1..7, và số nấc khác nhau giữa danh sách thẻ và Tiến độ | rule-ambiguity | minor | FIXED | user | business-rules.md §1.1 (hộp 1..7), business-rules.md §5 Hộp ôn của N thẻ (chủ dự án 2026-12-23) |
 
 ## 3. Lỗi do người dùng bắt được
@@ -72,8 +83,13 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background) | Âm thanh bài nghe luyện thi vẫn chạy khi chuyển sang app khác | compat | major | FIXED | user | Ở chức năng luyện thi ở client site, khi đang nghe mà chuyển app, Audio nó vẫn chạy mặc dù không hề nghe đc gì cả. | Test của ExamAudio chỉ phủ tải, tua, lặp, giới hạn lượt; không test nào đổi visibilityState, và kiểm màn chụp ảnh tĩnh không phát âm thanh. |
 | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus) | Vạch ngang StudyCard cắt xuyên chữ khi không có Header và ô nhập hiện viền focus kép | ui-regression | major | FIXED | user | Luật toàn cục :focus-visible đang vẽ ra 2 đường viền tím đồng tâm tách nhau bởi khe trắng 2px; data-slot="study-card-ru… | Unit test JSDOM không đo giao cắt hình học giữa vạch absolute với chữ trên thẻ vắng Header, còn verify-screen-surface chỉ kiểm tra độ tương phản vòng focus >=… |
 | [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain) | Đăng nhập Google ở project Vercel mới quay về domain cũ study-bloom-mu | compat | major | FIXED | user | Vì đã deploy sang 1 project vercel mới, nhưng có vẻ chưa chuyển hết, chức năng google authen thì đang trỏ về link cũ | Lần chuyển project ngày 2026-12-21 không chạy lại mục Supabase Auth của vercel-setup.md và không thử đăng nhập trên domain mới. |
+| [2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll) | Nút sang chương sau của trình đọc truyện mở chương mới ở cuối trang hoặc chỗ đọc cũ, không ở đầu trang | ui-regression | major | FIXED | user | Fix nút sang chương mới thì phải hiển thị vị trí đầu page. | Test của useReadingAnchor chỉ kiểm việc về đúng chỗ đã lưu; không test nào mở chương từ một trang đang cuộn sâu, và e2e đang tắt. |
+| [2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position) | Chương truyện đã đọc xong bị tính lại theo chỗ đọc hiện tại, tới cuối chương rồi cuộn lên thì mất dấu đã đọc | rule-gap | major | FIXED | user | Việc tính là đã đọc xong thì không tính lại. Chỉ cần đi đến cuối chương lần đầu thì đã tính lad đọc xong. Đùng tính lại… | Test chỉ kiểm chương được đánh dấu khi người đọc dừng ở cuối, và % khi chương đang đọc dở; không ca nào quay ngược lên hay đọc lại chương đã xong. |
+| [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds) | Mở chương truyện rất chậm khi truyện nằm trong thư viện, LEFT JOIN tới view PowerSync quét cả bảng | performance | major | FIXED | user | Kiến trúc load truyện của backend đang có vấn đề, load rất chậm. Điều tra nguyên nhân | Test repository dựng bảng thật với vài dòng, không phải view trên JSON của PowerSync, nên không lộ query plan và luôn nhanh. packaged-sql chỉ kiểm câu biên dịc… |
 | [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) | Icon buttons and mastery indicator in deck card list had no visible tooltips on hover | a11y | minor | FIXED | user | item icon trong màn hình chả có tooltip gì? đọc người dùng cả hiểu gì | Unit tests and axe checks only verified `aria-label` (for screen readers) and click handlers, never checking whether sighted users get visible tooltips on hove… |
 | [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales) | Thẻ hiện mức thuộc 5 nấc cạnh hộp ôn 1..7, và số nấc khác nhau giữa danh sách thẻ và Tiến độ | rule-ambiguity | minor | FIXED | user | Dự án có vẻ đang có lẫn lộn giữa 2 khái niệm 5 nấc và 7 box trong app. Thiết kế ban đầu là 7box | Test của từng công thức chỉ kiểm công thức đó, không test nào so cùng một thẻ giữa hai màn; test của danh sách thẻ khẳng định "Hộp 1" và "0 nấc" cùng lúc mà co… |
+| [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced) | Nút đặt lại tiến độ chương nằm xấu ở cuối hàng, ngang hàng với mũi tên và lặp ở mọi dòng | ui-regression | minor | FIXED | user | Cái vị trí nút reset đặt xấu thế? | Agent có xem ảnh 360 px nhưng dữ liệu mẫu chỉ có vài chương đã đọc và tên ngắn, và chỉ soát thẳng hàng, vùng chạm, tràn; không soát việc phụ có nổi bằng việc c… |
+| [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish) | Minh hoạ mặc định của bộ thẻ trông trẻ con, như đồ chơi | other | minor | FIXED | user | Vẽ lại svg cho toàn bộ svg sử dụng cho bộ thẻ. Nhìn đang rất trẻ con, không chuyên nghiệp lắm | Test chỉ kiểm khung, token và số phần tử; không có phép đo nào cho vẻ trẻ con, và lần duyệt trước chỉ có một phong cách nên không có gì để so. |
 
 ## Pattern kỹ thuật
 
@@ -82,22 +98,22 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 
 | Pattern | Đã gặp | Mục |
 |---|---|---|
-| `default-behaviour-unoverridden` | 2 · **lặp lại** | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background), [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking) |
+| `default-behaviour-unoverridden` | 3 · **lặp lại** | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background), [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking), [2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll) |
 | `transient-state-as-stable` | 3 · **lặp lại** | [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused), [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card), [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers) |
-| `unstable-dependency-loop` | 0 | — |
+| `unstable-dependency-loop` | 1 | [2026-12-23-reader-redraws-whole-chapter-on-scroll](#2026-12-23-reader-redraws-whole-chapter-on-scroll) |
 | `shared-change-unchecked-consumers` | 0 | — |
-| `partial-rollout` | 5 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment) |
+| `partial-rollout` | 6 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment), [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph) |
 | `bulk-edit-collateral` | 0 | — |
 | `contract-mismatch` | 3 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error) |
 | `access-control-gap` | 0 | — |
-| `environment-assumption` | 3 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug), [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load) |
+| `environment-assumption` | 4 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug), [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load), [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load) |
 | `evidence-misleading` | 0 | — |
-| `unmeasured-assumption` | 1 | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second) |
+| `unmeasured-assumption` | 3 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced), [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds) |
 | `requirement-misread` | 0 | — |
-| `visual-hierarchy-gap` | 2 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) |
+| `visual-hierarchy-gap` | 3 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips), [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges) |
 | `implicit-state-clobbered` | 1 | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) |
 | `verification-scope-gap` | 2 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list) |
-| `spec-rule-gap` | 6 · **lặp lại** | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave), [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales) |
+| `spec-rule-gap` | 8 · **lặp lại** | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave), [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales), [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish), [2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position) |
 
 **`default-behaviour-unoverridden`** — Một mặc định của framework/trình duyệt/thư viện làm việc không mong muốn và code không ghi đè (router cuộn lên đầu, thanh cuộn hiện, vai trò ARIA mặc định).
 
@@ -187,6 +203,10 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 
 - [ ] `test`: Kiểm tra StudyCard có Header giữ vạch trong luồng flex và thẻ không có Header không sinh study-card-rule. ([2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus))
 - [ ] `test`: Cấm các class focus-visible:ring-* cạnh tranh trên trường nhập và focus-visible:border-ring trên Button/TabsTrigger/Toggle/Badge. ([2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus))
+- [ ] `test`: Nút đặt lại đứng ngay sau nhãn của chương, không nằm trong link, và mũi tên là phần tử cuối của hàng. ([2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced))
+- [ ] `guard`: verify:screen hiểu link rỗng phủ cả hàng không che chữ, và vẫn bắt link có nền hay có chữ riêng. ([2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced))
+- [ ] `test`: Mở mỗi chương thì trang về đầu đúng một lần. ([2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll))
+- [ ] `test`: Nút sang chương sau gửi giờ bấm; chỗ đọc cũ hơn giờ đó bị bỏ, mới hơn thì giữ. ([2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll))
 
 **`verification-gap`** — Kiểm chứng sai hoặc thiếu: ảnh gây hiểu lầm, chưa chụp, đo sai, báo xong khi chưa kiểm
 
@@ -197,6 +217,11 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 **`performance`** — Hiệu năng: giả định nhanh hơn mà đo không đúng, hoặc chậm đi
 
 - [ ] `test`: View của màn làm bài không vẽ lại theo từng giây của đồng hồ. ([2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second))
+- [ ] `test`: Lưu lại cùng nội dung không ghi dòng nào; mỗi loại thay đổi chỉ ghi đúng dòng của nó. ([2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph))
+- [ ] `test`: Vẽ lại với callback và tập mới nhưng nội dung như cũ không vẽ lại đoạn nào; mỗi loại thay đổi chỉ vẽ lại một phần chương. ([2026-12-23-reader-redraws-whole-chapter-on-scroll](#2026-12-23-reader-redraws-whole-chapter-on-scroll))
+- [ ] `test`: useChapterBlocks trả về cùng một đối tượng khi các dòng không đổi. ([2026-12-23-reader-redraws-whole-chapter-on-scroll](#2026-12-23-reader-redraws-whole-chapter-on-scroll))
+- [ ] `guard`: Mọi câu đọc đóng gói được EXPLAIN trên schema dạng PowerSync; LEFT JOIN quét cả bảng (trừ danh mục ngôn ngữ) làm test đỏ. ([2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds))
+- [ ] `convention`: Hướng dẫn SQL đóng gói ghi rõ không LEFT JOIN theo cột khác id, dùng subquery hoặc JOIN. ([2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds))
 
 **`data-integrity`** — Dữ liệu sai, mất, trùng, không đồng bộ
 
@@ -230,6 +255,10 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Bảng ca ngoặc, ngoặc toàn góc, đáp án chỉ có ngoặc, phần tuỳ chọn ([2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong))
 - [ ] `test`: Bài quá dài hiện đúng lý do và không gọi lưu. ([2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error))
 - [ ] `convention`: Luật TPK-CLI-64. ([2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error))
+- [ ] `process`: Sửa ở việc riêng của danh sách thẻ rồi đo lại route bằng verify:site --route; lượt đêm đang phải đỏ ở route này. ([2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges))
+- [ ] `test`: Mỗi hình chỉ dùng token --still-*, không gradient, filter hay màu trần, nên kiểu bóng nhựa không quay lại được. ([2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish))
+- [ ] `convention`: Luật Loại A của skill nêu tỷ lệ vật thật, hai mặt sáng tối và cổng 6 hình mẫu có hình đang dùng đặt cạnh để so. ([2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish))
+- [ ] `process`: Tái hiện khi máy bận rồi đổi chỗ chờ theo thời gian thành chờ theo điều kiện; không tăng timeout để che. ([2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load))
 
 ### Lỗi nghiệp vụ
 
@@ -244,6 +273,12 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Mỗi hộp 0..7 vẽ một số đoạn khác nhau và "đã thuộc" khác hộp 7. ([2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales))
 - [ ] `test`: Tiến độ giữ từng hộp một hàng riêng, hộp 1 không gộp với Mới. ([2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales))
 - [ ] `convention`: business-rules §5 ghi summarizeSrsBox là nguồn duy nhất của số đoạn, cấm quy đổi hộp sang thang khác. ([2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales))
+
+**`rule-gap`** — Luật chưa có cho tình huống này
+
+- [ ] `test`: Tới cuối chương thì ghi ngay, cuộn ngược lên vẫn giữ dấu đã đọc. ([2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position))
+- [ ] `test`: Chương đã đọc tính trọn trong % của truyện dù chỗ đọc ở đâu. ([2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position))
+- [ ] `test`: Bản ghi trước lần đặt lại không đưa dấu đã đọc trở lại; đọc lại sau đó thì tính. ([2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position))
 
 ## Chi tiết từng lỗi
 
@@ -1208,6 +1243,132 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **File liên quan:** `apps/web/src/features/decks/screens/deck-card-rows.ts`, `apps/web/src/features/decks/screens/search-model.ts`, `apps/web/src/features/decks/ui/deck-card-row.tsx`, `apps/web/src/features/decks/ui/search-results.tsx`, `apps/web/src/features/stats/domain/box-counts.ts`, `apps/web/src/features/stats/data/stats-reader.ts`, `apps/web/src/shared/ui/objects/box-meter.tsx`, `apps/web/src/features/srs/domain/box-position.ts`
 - **Thẻ:** `srs`, `box`, `mastery`, `two-sources`
 
+<a id="2026-12-23-chapter-reset-button-misplaced"></a>
+### 2026-12-23-chapter-reset-button-misplaced — Nút đặt lại tiến độ chương nằm xấu ở cuối hàng, ngang hàng với mũi tên và lặp ở mọi dòng
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `unmeasured-assumption`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** stories
+- **Người dùng nói:**
+  > Cái vị trí nút reset đặt xấu thế?
+- **Triệu chứng:**
+  Trên điện thoại, mỗi hàng chương có hai biểu tượng tím cạnh nhau ở cuối hàng; mũi tên bị đẩy vào trong và tên chương hẹp lại.
+- **Nguyên nhân trực tiếp:**
+  Nút dùng biến thể ghost màu link, đặt thành một cột 44 px riêng bên ngoài link của hàng, sau mũi tên.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao nhìn xấu? Hành động hiếm dùng có cùng màu, cùng cỡ và đứng cạnh mũi tên của việc chính.
+  2. Vì sao nó đứng ở cuối hàng? Cả hàng là một link, không đặt được nút bên trong, nên nút bị đẩy ra ngoài.
+  3. Vì sao không đổi cấu trúc hàng? Agent chọn cách ít sửa nhất rồi coi bố cục là đạt.
+  4. Vì sao không bị chặn? Ảnh kiểm chỉ có dữ liệu nhẹ, không có trường hợp mọi hàng đều có nút.
+- **Nguyên nhân gốc:**
+  Thêm hành động phụ vào hàng danh sách theo chỗ dễ đặt nhất, và duyệt ảnh với dữ liệu không giống người dùng thật.
+- **Cách sửa:**
+  Nút nằm ngay sau nhãn "Đã đọc" hoặc "Đang đọc", màu chữ phụ, biểu tượng 16 px, vùng chạm vẫn 44 px. Một link phủ cả hàng nên bấm đâu cũng mở chương; mũi tên trở lại mép phải ở mọi hàng, bỏ cột trống.
+- **Phát hiện thế nào:**
+  Người dùng gửi ảnh chụp production với truyện có mọi chương đã đọc.
+- **Vì sao lọt qua các kiểm tra:**
+  Agent có xem ảnh 360 px nhưng dữ liệu mẫu chỉ có vài chương đã đọc và tên ngắn, và chỉ soát thẳng hàng, vùng chạm, tràn; không soát việc phụ có nổi bằng việc chính không (DESIGN.md luật 3).
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Hàng chương ở trang truyện, gồm mở chương, viền focus và tên đọc cho trình đọc màn hình (nhãn trạng thái chuyển sang phần mô tả của link).
+  - Đã kiểm: Unit test của stories; đo trên Chromium ở 360 và 1440 px cho mũi tên cùng một toạ độ x ở mọi hàng, bấm nút mở hộp hỏi, bấm mép phải hàng mở chương.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'ChevronRightIcon' apps/web/src/features -l | xargs rg -ln 'size="icon"'`
+  - Kết luận: Đã xem từng file khớp. Nút biểu tượng ở các file đó là nút chuyển slide hoặc tháng, nút trên thanh, hoặc menu của hàng bảng; mũi tên cùng file nằm ở nút hay hàng khác, không đứng cạnh nút phụ.
+- **Phòng ngừa:**
+  - `test`: Nút đặt lại đứng ngay sau nhãn của chương, không nằm trong link, và mũi tên là phần tử cuối của hàng. (`apps/web/src/features/stories/ui/story-page-view.test.tsx`)
+  - `guard`: verify:screen hiểu link rỗng phủ cả hàng không che chữ, và vẫn bắt link có nền hay có chữ riêng. (`scripts/verify-screen-covered-text.test.mjs`)
+- **File liên quan:** `scripts/verify-screen-covered-text.mjs`, `apps/web/src/features/stories/ui/story-chapter-list.tsx`
+- **Thẻ:** `layout`, `row`, `secondary-action`, `reset`
+
+<a id="2026-12-23-chapter-save-rewrites-every-paragraph"></a>
+### 2026-12-23-chapter-save-rewrites-every-paragraph — Lưu chương truyện ghi lại mọi đoạn dù không đổi, máy người đọc tải lại cả chương
+
+- **Loại:** Lỗi kỹ thuật · nhóm `performance` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `partial-rollout`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** stories, database, powersync
+- **Triệu chứng:**
+  Mỗi lần biên tập viên lưu chương, mọi đoạn và mọi từ đánh dấu tay đều bị ghi lại. PowerSync gửi lại cả chương xuống máy có truyện trong thư viện.
+- **Nguyên nhân trực tiếp:**
+  Ba câu upsert story_paragraphs và câu upsert story_glossary_terms dùng ON CONFLICT DO UPDATE không có WHERE, nên dòng giống hệt vẫn được ghi.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao máy tải lại cả chương? Mọi dòng của chương đều có bản ghi mới trong replication.
+  2. Vì sao dòng không đổi cũng có bản ghi mới? Upsert không so giá trị cũ và mới trước khi ghi.
+  3. Vì sao câu bản dịch có so mà câu đoạn thì không? Điều kiện so chỉ được thêm cho story_paragraph_translations, không rà các upsert còn lại của cùng hàm.
+  4. Vì sao không ai thấy? Test chỉ kiểm nội dung sau khi lưu, không kiểm dòng nào bị ghi.
+- **Nguyên nhân gốc:**
+  Luật "chỉ ghi dòng đổi trên bảng đồng bộ" được áp cho một bảng rồi dừng, và không có test nào đo số dòng bị ghi.
+- **Cách sửa:**
+  Thêm WHERE … IS DISTINCT FROM cho bốn câu upsert (migration 20261223090000). Chèn một đoạn vào giữa vẫn ghi các đoạn phía sau vì position của chúng đổi thật.
+- **Phát hiện thế nào:**
+  Đọc fc_stories_save_chapter_content khi điều tra truyện load chậm; test so ctid trước và sau khi lưu cùng nội dung cho thấy cả 5 dòng bị ghi.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Lưu nội dung chương, đồng bộ đoạn và từ đánh dấu xuống máy người đọc.
+  - Đã kiểm: pnpm test:db qua hết; test mới kiểm đổi chữ, nghĩa, chú thích ảnh, loại đoạn, đổi chỗ, bỏ và khôi phục đoạn đều được ghi đúng dòng. (`supabase/tests/sql/story-content-unchanged-rows.test.sql`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `đọc mọi ON CONFLICT DO UPDATE và UPDATE của fc_stories_save_chapter_content và fc_stories_match_chapter_terms`
+  - `not_applicable` supabase/schemas/private/functions/stories/fc_stories_match_chapter_terms.sql: Câu cập nhật đã có điều kiện IS DISTINCT FROM.
+  - `not_applicable` story_paragraph_translations trong fc_stories_save_chapter_content: Đã có điều kiện so body và deleted_at.
+- **Phòng ngừa:**
+  - `test`: Lưu lại cùng nội dung không ghi dòng nào; mỗi loại thay đổi chỉ ghi đúng dòng của nó. (`supabase/tests/sql/story-content-unchanged-rows.test.sql`)
+- **File liên quan:** `supabase/schemas/public/functions/stories/fc_stories_save_chapter_content.sql`, `supabase/migrations/20261223090000_alter_fc_stories_save_chapter_content_changed_rows.sql`
+- **Thẻ:** `upsert`, `powersync`, `sync`, `slow`
+
+<a id="2026-12-23-deck-detail-rows-near-miss-edges"></a>
+### 2026-12-23-deck-detail-rows-near-miss-edges — Trang một bộ thẻ có 24 mép lệch 1,5–8 px và một chữ điều khiển xuống dòng ở hàng thẻ
+
+- **Loại:** Lỗi kỹ thuật · nhóm `other` · mức `minor` · OPEN
+- **Pattern kỹ thuật:** `visual-hierarchy-gap`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** decks
+- **Triệu chứng:**
+  verify:screen trên /decks/<id> (seed library) đỏ 3 lỗi: near miss 24 ở 360 và 1440 (đỉnh span lệch 4 px, cao lệch 2 px), và "chương trình họp" xuống dòng ở 360.
+- **Phát hiện thế nào:**
+  verify:site --site client --loop yes: 105/106 route sạch, chỉ route này đỏ. Đo lại với apps/web/src của main (a16b6ca) ra đúng 3 lỗi đó, nên không do bộ minh hoạ mới.
+- **Phòng ngừa:**
+  - `process`: Sửa ở việc riêng của danh sách thẻ rồi đo lại route bằng verify:site --route; lượt đêm đang phải đỏ ở route này.
+- **File liên quan:** `apps/web/src/features/decks/ui/deck-detail-view.tsx`
+- **Thẻ:** `verify-site`, `near-miss`, `card-list`
+
+<a id="2026-12-23-deck-illustrations-look-childish"></a>
+### 2026-12-23-deck-illustrations-look-childish — Minh hoạ mặc định của bộ thẻ trông trẻ con, như đồ chơi
+
+- **Loại:** Lỗi kỹ thuật · nhóm `other` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `spec-rule-gap`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** decks, shared-ui
+- **Người dùng nói:**
+  > Vẽ lại svg cho toàn bộ svg sử dụng cho bộ thẻ. Nhìn đang rất trẻ con, không chuyên nghiệp lắm
+- **Triệu chứng:**
+  30 hình trên bìa bộ thẻ có khối tròn mập, màu bão hoà, vệt bóng trắng và tỷ lệ kiểu emoji (xe đạp bánh to, máy bay thân ống), không hợp một app học nghiêm túc.
+- **Nguyên nhân trực tiếp:**
+  Skill tactile-clay-svg buộc bo góc >= 18 %, chỉ khối đơn giản, tối đa 16 phần tử và vệt phản sáng trắng; test của bộ hình còn giữ các giới hạn đó.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Hình trông như đồ chơi vì mọi vật bị ép về khối tròn bóng, mất tỷ lệ và chi tiết thật.
+  2. Khối tròn bóng là vì luật chất liệu đất sét áp cho mọi hình lớn, kể cả bìa bộ thẻ.
+  3. Luật chỉ mô tả chất liệu và chống lỗi render, không nêu cảm giác cần đạt hay tỷ lệ vật thật, nên hình đúng luật vẫn sai ý.
+- **Nguyên nhân gốc:**
+  Luật vẽ minh hoạ thiếu tiêu chí về tỷ lệ và mức trưởng thành của hình; nó chỉ quy định chất liệu, và chất liệu đó tự sinh ra vẻ đồ chơi.
+- **Cách sửa:**
+  Vẽ lại 30 hình và hình hoàn thành theo kiểu tĩnh vật (ADR 0012), màu ở token --still-*, viết lại luật Loại A của skill; chủ dự án chọn hướng trên tấm 6 hình mẫu trước khi vẽ cả bộ.
+- **Phát hiện thế nào:**
+  Chủ dự án xem bìa bộ thẻ; ảnh tấm 30 hình ở /dev cho thấy điểm chung nằm ở luật vẽ, không ở một hình.
+- **Vì sao lọt qua các kiểm tra:**
+  Test chỉ kiểm khung, token và số phần tử; không có phép đo nào cho vẻ trẻ con, và lần duyệt trước chỉ có một phong cách nên không có gì để so.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Mọi nơi dùng CoverIllustration (bìa bộ thẻ, bìa truyện, lớp học, ô chọn hình, trạng thái rỗng) và Illustration trên /dev
+  - Đã kiểm: Unit test của shared/ui, home, decks; ảnh /dev đủ 31 hình sáng và tối; khoá và tên hình không đổi
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -l -- '--clay-' apps/web/src`
+  - `fixed` apps/web/src/shared/ui/objects/daypart.tsx: Bốn biểu tượng buổi trong ngày vẽ lại cùng kiểu và cùng token, chủ dự án giao sau khi đọc báo cáo
+  - `not_applicable` apps/web/src/shared/ui/objects/mini-objects.tsx: Cúp và chìa khoá đã vẽ phẳng, chỉ mượn hai màu vàng của bộ đất sét
+- **Phòng ngừa:**
+  - `test`: Mỗi hình chỉ dùng token --still-*, không gradient, filter hay màu trần, nên kiểu bóng nhựa không quay lại được. (`apps/web/src/shared/ui/illustration/cover-illustration.test.tsx`)
+  - `convention`: Luật Loại A của skill nêu tỷ lệ vật thật, hai mặt sáng tối và cổng 6 hình mẫu có hình đang dùng đặt cạnh để so. (`.claude/skills/tactile-clay-svg/SKILL.md`)
+- **File liên quan:** `apps/web/src/shared/ui/illustration/still-life-parts.tsx`, `apps/web/src/shared/ui/illustration/cover-illustration.tsx`, `.claude/skills/tactile-clay-svg/SKILL.md`
+- **Thẻ:** `illustration`, `svg`, `deck-cover`, `style`
+
 <a id="2026-12-23-ebook-reader-answer-test-fails-under-load"></a>
 ### 2026-12-23-ebook-reader-answer-test-fails-under-load — Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh
 
@@ -1223,6 +1384,181 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `process`: Không chạy unit test song song với verify:site khi lấy kết quả; người sửa cần tái hiện dưới tải rồi mới đổi cách chờ, loại trừ khả năng câu trả lời bị mất thật.
 - **File liên quan:** `apps/web/src/features/ebooks/screens/ebook-reader-screen.test.tsx`
 - **Thẻ:** `flaky`, `unit-test`, `waitfor`
+
+<a id="2026-12-23-next-chapter-opens-at-old-scroll"></a>
+### 2026-12-23-next-chapter-opens-at-old-scroll — Nút sang chương sau của trình đọc truyện mở chương mới ở cuối trang hoặc chỗ đọc cũ, không ở đầu trang
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `default-behaviour-unoverridden`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** stories
+- **Người dùng nói:**
+  > Fix nút sang chương mới thì phải hiển thị vị trí đầu page.
+- **Triệu chứng:**
+  Đọc hết một chương, bấm nút sang chương sau thì chương mới không hiện từ đầu trang.
+- **Nguyên nhân trực tiếp:**
+  Route của trình đọc bị loại khỏi phục hồi cuộn của router, nhưng useReadingAnchor không cuộn khi chương chưa có chỗ đọc; chương đã có chỗ đọc thì luôn về chỗ đó, kể cả khi bấm nút sang chương sau.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao chương mới không ở đầu trang? Không có gì cuộn trang về đầu khi đổi chương.
+  2. Vì sao không có gì cuộn? Router được bảo bỏ qua route này để màn đọc tự lo cuộn, còn màn đọc chỉ lo trường hợp có chỗ đọc.
+  3. Vì sao trường hợp còn lại bị bỏ sót? STY-19 chỉ tả việc phục hồi chỗ đọc, không nói chương mới mở ở đâu.
+  4. Vì sao không ai thấy? Mọi kiểm tra đều mở chương bằng địa chỉ, trang lúc đó vốn đã ở đầu.
+- **Nguyên nhân gốc:**
+  Tắt một hành vi mặc định của router mà đặc tả và test không nêu phần việc màn đọc phải làm thay.
+- **Cách sửa:**
+  useOpenAtTop đưa trang về đầu mỗi khi mở một chương, trước khi phục hồi chỗ đọc. Nút sang chương sau gửi giờ bấm qua history state; chỗ đọc lưu trước giờ đó bị bỏ qua, chỗ đọc lưu sau đó vẫn dùng khi tải lại trang.
+- **Phát hiện thế nào:**
+  Người dùng báo. Kiểm lại bằng Playwright 360 và 1440 px: cuộn hết chương 3, bấm sang chương 4 đã có chỗ đọc ở đoạn 28 rồi đo scrollY.
+- **Vì sao lọt qua các kiểm tra:**
+  Test của useReadingAnchor chỉ kiểm việc về đúng chỗ đã lưu; không test nào mở chương từ một trang đang cuộn sâu, và e2e đang tắt.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Mọi cách mở trình đọc truyện, gồm "Đọc tiếp", danh sách chương, mục lục và tải lại trang.
+  - Đã kiểm: Trình duyệt thật ở 360 và 1440 px cho scrollY 0 sau khi bấm; đọc tiếp rồi tải lại trang về chỗ đang đọc, lệch dưới 35 px. (`apps/web/src/features/stories/hooks/use-open-at-top.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'restoresScroll|scrollRestoration|resetScroll' apps/web/src`
+  - `not_applicable` apps/web/src/app/routing/scroll-restoration.ts: Trình đọc truyện là route duy nhất bị loại khỏi phục hồi cuộn; trình đọc ebook vẫn để router cuộn về đầu.
+  - `not_applicable` các route có resetScroll false: Chỉ đổi bộ lọc hay tab trên cùng một trang, giữ chỗ cuộn là chủ ý và đã có contract test.
+- **Phòng ngừa:**
+  - `test`: Mở mỗi chương thì trang về đầu đúng một lần. (`apps/web/src/features/stories/hooks/use-open-at-top.test.tsx`)
+  - `test`: Nút sang chương sau gửi giờ bấm; chỗ đọc cũ hơn giờ đó bị bỏ, mới hơn thì giữ. (`apps/web/src/features/stories/domain/reading-position.test.ts`)
+- **File liên quan:** `apps/web/src/features/stories/hooks/use-open-at-top.ts`, `apps/web/src/features/stories/hooks/use-reading-anchor.ts`, `apps/web/src/features/stories/screens/story-reader-screen.tsx`, `apps/web/src/features/stories/ui/reader-view.tsx`, `apps/web/src/app/routing/scroll-restoration.ts`
+- **Thẻ:** `scroll`, `next-chapter`, `reader`, `router`
+
+<a id="2026-12-23-read-chapter-recounted-from-reading-position"></a>
+### 2026-12-23-read-chapter-recounted-from-reading-position — Chương truyện đã đọc xong bị tính lại theo chỗ đọc hiện tại, tới cuối chương rồi cuộn lên thì mất dấu đã đọc
+
+- **Loại:** Lỗi nghiệp vụ · nhóm `rule-gap` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `spec-rule-gap`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** stories
+- **Luật liên quan:** docs/product/features/stories.md STY-13
+- **Người dùng nói:**
+  > Việc tính là đã đọc xong thì không tính lại. Chỉ cần đi đến cuối chương lần đầu thì đã tính lad đọc xong. Đùng tính lại vì vị trí đọc của chương. Để linh hoạt thì có nút reset tiến độ từng chương là xong
+- **Triệu chứng:**
+  Tới cuối chương rồi cuộn ngược lên ngay thì chương không thành "Đã đọc". Mở lại một chương đã đọc và dừng ở giữa thì % của truyện ở "Đọc tiếp" giảm.
+- **Nguyên nhân trực tiếp:**
+  Dấu đã đọc chỉ được tính lúc ghi, 2 giây sau khi dừng cuộn, từ chỗ đang đứng lúc đó. toContinueReading dùng tỉ lệ của chỗ đọc mà không xem chương đã đọc hay chưa.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao mất dấu đã đọc? Lần ghi xảy ra khi người đọc đã cuộn khỏi cuối chương.
+  2. Vì sao lần ghi quyết định? Dấu đã đọc được suy ra từ chỗ đọc, không phải một mốc riêng khi tới cuối.
+  3. Vì sao % giảm? Công thức của "Đọc tiếp" cũng chỉ lấy tỉ lệ của chỗ đọc.
+  4. Vì sao thiết kế như vậy? STY-13 nói khi nào chương thành đã đọc nhưng không nói dấu đó giữ nguyên và ghi vào lúc nào.
+- **Nguyên nhân gốc:**
+  Đặc tả gộp "đã đọc" với "chỗ đang đọc" và không nêu dấu đã đọc là một lần, giữ mãi cho tới khi người đọc đặt lại.
+- **Cách sửa:**
+  Ghi dấu đã đọc ngay lúc tới cuối chương lần đầu và giữ nó ở mọi lần ghi sau; chương đã đọc tính trọn trong % của truyện. Thêm nút đặt lại tiến độ từng chương, kèm RPC và giờ đặt lại ở server để bản ghi cũ không đưa dấu trở lại (STY-13, STY-20).
+- **Phát hiện thế nào:**
+  Người dùng báo. Test đỏ tái hiện cả hai: cuộn tới cuối rồi lên lại trong 2 giây; và chương 3/12 đã đọc có tỉ lệ 0,1 cho 18 % thay vì 25 %.
+- **Vì sao lọt qua các kiểm tra:**
+  Test chỉ kiểm chương được đánh dấu khi người đọc dừng ở cuối, và % khi chương đang đọc dở; không ca nào quay ngược lên hay đọc lại chương đã xong.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Ghi chỗ đọc, hợp nhất nhiều máy, nhãn chương, "Đọc tiếp" ở trang chủ và trang Truyện.
+  - Đã kiểm: Unit test của stories và powersync, pnpm test:db, và luồng đọc hết chương rồi đặt lại trên trình duyệt thật ở 360 và 1440 px. (`supabase/tests/sql/story-chapter-reset.test.sql`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'readChapterIds|completion_pct|completed_chapters' apps/web/src/features`
+  - `not_applicable` apps/web/src/features/stories/domain/story-reading.ts chapterState: Xem danh sách đã đọc trước chỗ đọc nên nhãn không bị tính lại.
+  - `not_applicable` apps/web/src/features/ebooks/data/sql (completion_pct): Ebook giữ mức hoàn thành cao nhất ở cả máy (highestPctByChapterRef, Math.max khi gộp) lẫn server (greatest), nên đọc lại không làm giảm.
+- **Phòng ngừa:**
+  - `test`: Tới cuối chương thì ghi ngay, cuộn ngược lên vẫn giữ dấu đã đọc. (`apps/web/src/features/stories/hooks/use-reading-anchor.test.tsx`)
+  - `test`: Chương đã đọc tính trọn trong % của truyện dù chỗ đọc ở đâu. (`apps/web/src/features/stories/domain/continue-reading.test.ts`)
+  - `test`: Bản ghi trước lần đặt lại không đưa dấu đã đọc trở lại; đọc lại sau đó thì tính. (`supabase/tests/sql/story-chapter-reset.test.sql`)
+- **File liên quan:** `apps/web/src/features/stories/hooks/use-reading-anchor.ts`, `apps/web/src/features/stories/domain/reading-anchor.ts`, `apps/web/src/features/stories/domain/continue-reading.ts`, `apps/web/src/features/stories/data/story-repository.ts`, `supabase/schemas/public/functions/stories/fc_stories_save_reading_position.sql`
+- **Thẻ:** `progress`, `read-mark`, `reset`, `chapter`, `offline`
+
+<a id="2026-12-23-reader-redraws-whole-chapter-on-scroll"></a>
+### 2026-12-23-reader-redraws-whole-chapter-on-scroll — Trình đọc truyện vẽ lại cả chương ở mỗi nhịp cuộn, chương dài cuộn giật
+
+- **Loại:** Lỗi kỹ thuật · nhóm `performance` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `unstable-dependency-loop`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** stories
+- **Triệu chứng:**
+  Chương khoảng 1.000 đoạn mở chậm và cuộn giật: mỗi nhịp cuộn chặn trang 200–600 ms trên máy yếu, 1,6–2,9 giây khi mỗi đoạn có 3 từ chú giải.
+- **Nguyên nhân trực tiếp:**
+  Tiến độ đọc là state của màn và đổi theo từng nhịp cuộn; ReaderBlocks không memo nên vẽ lại mọi đoạn. useChapterBlocks còn dựng mảng đoạn mới ở mỗi lần vẽ, làm mọi useMemo phía sau chạy lại.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao cuộn giật? Mỗi nhịp cuộn React vẽ lại toàn bộ đoạn của chương.
+  2. Vì sao vẽ lại đoạn không đổi? Danh sách đoạn và callback đổi danh tính ở mỗi lần vẽ, và không có ranh giới memo nào.
+  3. Vì sao không ai thấy? Chương mẫu của test và của verify:screen chỉ có vài đoạn, vẽ lại hết vẫn nhanh.
+  4. Vì sao không bị chặn khi bỏ giới hạn số đoạn? Quyết định 2026-12-12 cho chương dài tuỳ ý chỉ kiểm phía lưu, không đo trình đọc với chương dài.
+- **Nguyên nhân gốc:**
+  Bỏ giới hạn độ dài chương mà không đo trình đọc ở độ dài mới, và không có test nào kiểm số đoạn bị vẽ lại.
+- **Cách sửa:**
+  Chia chương thành nhóm 20 đoạn có memo, chỉ nhóm có gì đổi mới vẽ lại; useChapterBlocks giữ nguyên kết quả khi dữ liệu không đổi. Nút và popover chỉ dựng khi nhóm gần khung nhìn, chữ và chỗ trống của nút luôn có trong trang nên vị trí đọc và thanh kéo không lệch.
+- **Phát hiện thế nào:**
+  Playwright với CPU chậm 4 lần, chương 1.051 đoạn, 390 và 1440 px: đếm long task khi mở, khi lăn chuột 20 nhịp và khi bật bản dịch một đoạn.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Trình đọc truyện và bản xem trước chương ở trang quản trị; bật bản dịch từng đoạn, bình luận, tra từ, tô đoạn đang đọc.
+  - Đã kiểm: Unit test của stories; đo trình duyệt cho thấy 0 trên 1.051 đoạn đổi vị trí hay cỡ khi nút được dựng, chiều cao trang lúc mở bằng bản cũ. (`apps/web/src/features/stories/ui/reader-chapter-blocks.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'setProgress|addEventListener\(.scroll' apps/web/src/features apps/web/src/shared`
+  - `not_applicable` apps/web/src/features/ebooks/ui/ebook-reader-view.tsx: Chỉ đổi state khi thanh trên ẩn hoặc hiện, không đổi theo từng nhịp cuộn.
+  - `not_applicable` apps/web/src/features/ebooks/hooks/use-ebook-reading-anchor.ts: Sự kiện cuộn chỉ ghi ref và hẹn giờ lưu, không đổi state.
+  - `not_applicable` apps/web/src/features/{media,exams} (setProgress): Tiến độ tải tệp, không gắn với cuộn hay danh sách dài.
+- **Phòng ngừa:**
+  - `test`: Vẽ lại với callback và tập mới nhưng nội dung như cũ không vẽ lại đoạn nào; mỗi loại thay đổi chỉ vẽ lại một phần chương. (`apps/web/src/features/stories/ui/reader-chapter-blocks.test.tsx`)
+  - `test`: useChapterBlocks trả về cùng một đối tượng khi các dòng không đổi. (`apps/web/src/features/stories/hooks/use-chapter-blocks.test.tsx`)
+- **File liên quan:** `apps/web/src/features/stories/ui/reader-blocks.tsx`, `apps/web/src/features/stories/ui/reader-chapter-blocks.tsx`, `apps/web/src/features/stories/hooks/use-chapter-blocks.ts`
+- **Thẻ:** `scroll`, `memo`, `rerender`, `long-list`, `slow`
+
+<a id="2026-12-23-review-flow-guess-test-fails-under-load"></a>
+### 2026-12-23-review-flow-guess-test-fails-under-load — Test tích hợp màn ôn (Guess, "Tôi quên từ này") đỏ một lần trong gate, chạy riêng thì xanh
+
+- **Loại:** Lỗi kỹ thuật · nhóm `other` · mức `minor` · OPEN
+- **Pattern kỹ thuật:** `environment-assumption`
+- **Phát hiện bởi:** Gate (typecheck, lint, build, CI)
+- **Khu vực:** review
+- **Triệu chứng:**
+  review-flow.integration.test.tsx báo không tìm thấy chữ 비빔밥 trong lượt gate đầu; chạy riêng file và lượt gate thứ hai đều xanh, không sửa gì ở khu review.
+- **Phát hiện thế nào:**
+  pnpm gate chạy song song 119 file test. Chưa tìm nguyên nhân gốc; nghi chờ theo thời gian khi máy bận.
+- **Phòng ngừa:**
+  - `process`: Tái hiện khi máy bận rồi đổi chỗ chờ theo thời gian thành chờ theo điều kiện; không tăng timeout để che.
+- **File liên quan:** `apps/web/src/features/review/screens/review-flow.integration.test.tsx`
+- **Thẻ:** `flaky`, `gate`, `vitest`
+
+<a id="2026-12-23-story-chapter-opens-in-20-seconds"></a>
+### 2026-12-23-story-chapter-opens-in-20-seconds — Mở chương truyện rất chậm khi truyện nằm trong thư viện, LEFT JOIN tới view PowerSync quét cả bảng
+
+- **Loại:** Lỗi kỹ thuật · nhóm `performance` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `unmeasured-assumption`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** stories, ebooks, home, powersync
+- **Người dùng nói:**
+  > Kiến trúc load truyện của backend đang có vấn đề, load rất chậm. Điều tra nguyên nhân
+- **Triệu chứng:**
+  Truyện đã thêm vào thư viện mở chương rất chậm, càng nhiều bản dịch trên máy càng chậm; truy vấn khác phải chờ trong lúc đó.
+- **Nguyên nhân trực tiếp:**
+  select-chapter-paragraphs.sql LEFT JOIN story_paragraph_translations theo paragraph_id và language_id. Bảng PowerSync là view, index là index biểu thức; SQLite không dùng index đó cho vế phải của LEFT JOIN nên quét cả bảng cho từng đoạn.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao mở chương chậm? Mỗi đoạn của chương quét toàn bộ bảng bản dịch trên máy.
+  2. Vì sao quét khi đã có index? SQLite không dùng index biểu thức cho vế phải LEFT JOIN tới một view, trừ khi nối theo id.
+  3. Vì sao không ai biết? Khai báo index được coi là đủ, không ai xem query plan trên đúng hình dạng bảng của PowerSync.
+  4. Vì sao quy trình không bắt? Schema test dùng bảng thường, và không có bước nào kiểm query plan của câu SQL đóng gói.
+- **Nguyên nhân gốc:**
+  Khẳng định "có index nên nhanh" chưa từng được kiểm trên schema dạng PowerSync, và bộ test không có schema đó để kiểm.
+- **Cách sửa:**
+  Lấy bản dịch bằng subquery tương quan, dùng được index. Sửa cùng cách bốn câu cùng kiểu ở Ebook và Trang chủ. Thêm schema test dạng PowerSync và guard query plan cho mọi câu đọc.
+- **Phát hiện thế nào:**
+  Đo trên Chromium với dữ liệu giả, chương 600 đoạn: 600 bản dịch 515 ms, 2.400 bản dịch 2.715 ms, 23.800 bản dịch 23.217 ms.
+  EXPLAIN QUERY PLAN báo SCAN ps_data__story_paragraph_translations LEFT-JOIN dù index paragraph_language có sẵn. Chưa đo trên máy của người báo.
+- **Vì sao lọt qua các kiểm tra:**
+  Test repository dựng bảng thật với vài dòng, không phải view trên JSON của PowerSync, nên không lộ query plan và luôn nhanh. packaged-sql chỉ kiểm câu biên dịch được. Truyện đầu tiên có hơn 23.000 bản dịch trên máy mới làm lỗi thấy rõ.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Đọc chương truyện trên máy, mặt thẻ ở Trang chủ, kệ sách, chi tiết sách và Đọc tiếp của Ebook. Không đổi schema, đồng bộ hay đường ghi.
+  - Đã kiểm: Unit test của stories, ebooks/data, home và infrastructure/powersync; đo lại file đã sửa trên Chromium với 23.800 bản dịch còn 19 ms, đủ 600 đoạn. Mỗi khoá nối có UNIQUE phía server nên subquery trả đúng một dòng như LEFT JOIN.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `EXPLAIN QUERY PLAN mọi features/**/data/sql/{select,count}-*.sql trên powersyncSchemaSql(), lọc SCAN … LEFT-JOIN`
+  - `fixed` apps/web/src/features/home/data/sql/select-card-face.sql: Quét card_sides một lần cho mỗi thẻ; chuyển sang subquery.
+  - `fixed` apps/web/src/features/ebooks/data/sql/select-ebook-catalogue.sql: Quét user_ebook_chapter_progress cho từng chương; chuyển sang subquery.
+  - `fixed` apps/web/src/features/ebooks/data/sql/select-ebook-by-id.sql: Như trên.
+  - `fixed` apps/web/src/features/ebooks/data/sql/select-continue-reading-ebooks.sql: Như trên.
+  - `not_applicable` LEFT JOIN languages (select-ebook-translation-languages, select-card-face, select-continue-reading): Danh mục ngôn ngữ nhỏ và cố định, mỗi câu chỉ trả vài dòng; ghi ở SMALL_CATALOGUES của guard.
+- **Phòng ngừa:**
+  - `guard`: Mọi câu đọc đóng gói được EXPLAIN trên schema dạng PowerSync; LEFT JOIN quét cả bảng (trừ danh mục ngôn ngữ) làm test đỏ. (`apps/web/src/infrastructure/powersync/packaged-sql.contract.test.ts`)
+  - `convention`: Hướng dẫn SQL đóng gói ghi rõ không LEFT JOIN theo cột khác id, dùng subquery hoặc JOIN. (`apps/web/src/features/AGENTS.md`)
+- **File liên quan:** `apps/web/src/features/stories/data/sql/select-chapter-paragraphs.sql`, `apps/web/src/features/home/data/sql/select-card-face.sql`, `apps/web/src/features/ebooks/data/sql/select-ebook-catalogue.sql`, `apps/web/src/features/ebooks/data/sql/select-ebook-by-id.sql`, `apps/web/src/features/ebooks/data/sql/select-continue-reading-ebooks.sql`, `apps/web/tests/powersync-schema.ts`
+- **Thẻ:** `sqlite`, `query-plan`, `left-join`, `powersync`, `slow`
 
 ## Ý nghĩa các giá trị
 

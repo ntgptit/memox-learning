@@ -125,3 +125,5 @@ export const story_chapter_likes = new Table(
   },
   { indexes: { chapter: ['chapter_id'] } },
 )
+
+export const story_chapter_resets = new Table({ chapter_id: column.text, reset_at: column.text }, { insertOnly: true })

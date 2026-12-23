@@ -66,6 +66,21 @@ export function chapterResumePosition(position: ReadingPosition, places: Chapter
   return { ...place, chapterId, readChapterIds: position.readChapterIds }
 }
 
+export function isStartPlace(place: Pick<ChapterPlace, 'paragraphId' | 'paragraphPosition' | 'ratio'>): boolean {
+  return place.paragraphId === null && place.paragraphPosition === null && place.ratio === 0
+}
+
+export function openAtStart(position: ReadingPosition, chapterId: string, startAt: number | undefined): ReadingPosition {
+  if (startAt === undefined || placeTime(position.readAt) > startAt) return position
+  return { ...START_POSITION, chapterId, readChapterIds: position.readChapterIds }
+}
+
+export function resetChapter(position: ReadingPosition, chapterId: string, at: string): ReadingPosition {
+  const readChapterIds = position.readChapterIds.filter((id) => id !== chapterId)
+  if (position.chapterId !== chapterId) return { ...position, readChapterIds }
+  return { ...START_POSITION, chapterId, readChapterIds, readAt: at }
+}
+
 export type ResumeTarget =
   | { kind: 'start'; chapterId: string }
   | { kind: 'continue'; chapterId: string; number: number }

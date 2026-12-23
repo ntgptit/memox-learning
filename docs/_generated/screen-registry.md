@@ -13,13 +13,13 @@ mỗi màn hình liệt kê route, vai trò, **state** (data / interaction / acc
 
 ## Tổng quan
 
-6 site · 35 đối tượng · 237 màn hình · 1349 state (access 37, connectivity 75, data 484, domain 204, interaction 549) · 925 hành động.
+6 site · 35 đối tượng · 237 màn hình · 1349 state (access 37, connectivity 75, data 484, domain 204, interaction 549) · 926 hành động.
 
 Loại màn hình: dialog 76, layout 3, popover 3, route 126, sheet 14, tab 4, toast 2, view 7, wizard 2.
 
 | Site | Đối tượng sử dụng | Vòng đời | Màn hình | State | Hành động |
 |---|---|---|---|---|---|
-| [SITE-CLIENT](#site-client) | Signed-in learners; teachers (any account that teaches a class or owns exams) see the extra "Teach" tab | EXISTING | 127 | 792 | 533 |
+| [SITE-CLIENT](#site-client) | Signed-in learners; teachers (any account that teaches a class or owns exams) see the extra "Teach" tab | EXISTING | 127 | 792 | 534 |
 | [SITE-ADMIN](#site-admin) | Accounts with app_metadata role admin / super_admin; editor sees content + exams only (admin-nav.ts) | EXISTING | 91 | 519 | 372 |
 | [SITE-PUBLIC](#site-public) | Anyone (signed out); the root redirect also routes signed-in users | EXISTING | 9 | 38 | 20 |
 | [SITE-NATIVE](#site-native) | Learners on the installed native app | EXISTING | 0 | 0 | 0 |
@@ -2587,7 +2587,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | ST-C-HOME-CLASS-TICKETS | data | Lớp của tôi as tickets | The learner is in at least one class (§6i; M23 23.12) | Right after Việc tiếp theo: one class ticket per class as on /classes (class name, teacher, initials of the class name, the assignment due soonest with its due chip; no join code and no member count: plan A3a, A3e, Q23.4), two across on a desktop, each opening its class; then the ghosted-ticket Vào lớp bằng mã slot as the next cell (M29 29.6 / M30 Q30.3: beside a lone ticket from 1024 and as tall as it, a whole row under an even number of tickets, with ghosted ticket motif and dashed stub divider); "Lớp học" opens /classes. Not in a class: the block keeps its head and only the Vào lớp slot; unreadable (offline): nothing |
 | ST-C-HOME-JOIN | interaction | Dialog | ?join=true | Opens SCR-C-JOIN-CLASS |
 | ST-C-HOME-CURATED-OFFLINE | connectivity | Curated decks need a connection | The curated library cannot be read | "Cần mạng để xem các bộ thẻ mẫu" with the way into the library kept (home.curated.offline) |
-| ST-C-HOME-NEXT-START | domain | No decks yet | Learner has no deck | Slide "Thêm bộ thẻ đầu tiên" (M23 23.11, S05b): a clay empty-state illustration (no flower, star or sparkle; ADR 0007) beside the title, one action opening the curated library. M29 29.6: drawn again (the clay backpack of the default set, lost in the M24 rewrite), in the same places as the objects of the other slides: compact beside the title below 1280, in the object column from 1280 |
+| ST-C-HOME-NEXT-START | domain | No decks yet | Learner has no deck | Slide "Thêm bộ thẻ đầu tiên" (M23 23.11, S05b): an empty-state illustration (no flower, star or sparkle; ADR 0007) beside the title, one action opening the curated library. M29 29.6: drawn again (the backpack of the default set, lost in the M24 rewrite), in the same places as the objects of the other slides: compact beside the title below 1280, in the object column from 1280 |
 | ST-C-HOME-NEXT-RESUME | domain | Resume existing session | Saved session exists | Slide with the half-done study card stack (M23 23.11, S05b): deck name, game, cards done of the game, one action "Tiếp tục". M30 Q30.1: on desktop xl+ the preview card supports subtle hover tilt plus optional TTS speak (ACT-C-HOME-HERO-SPEAK) and peek-meaning toggle (ACT-C-HOME-HERO-PEEK, hidden by default) |
 | ST-C-HOME-NEXT-REVIEW | domain | Review due | Cards due | Slide "Ôn tập N thẻ trong M bộ" (M23 23.11, S05b): the card stack and up to 3 root decks with the most due cards (name, bar against the largest, count), one action "Ôn tập ngay". The card on top is the first due card of the deck with the most due cards, read on the device (M23 23.12, S05b: deck name, word, transcription, "Bạn còn nhớ nghĩa không?", meaning hidden by default); while it is read or when it cannot be, the card shows the due count. M30 Q30.1: on desktop xl+ the preview card offers subtle hover tilt, TTS speak (ACT-C-HOME-HERO-SPEAK), and a peek-meaning toggle (ACT-C-HOME-HERO-PEEK) |
 | ST-C-HOME-NEXT-LEARN | domain | New cards | New cards exist (a slide after the due cards when both apply) | Slide of new cards (M23 23.11): the card stack with the new card count and deck count, and up to 3 root decks with the most new cards in the same rows as the review slide (name, bar against the largest, count; business-rules §6f item 6, QĐ-2 of the 2026-12-12 remediation roadmap), one action "Học mới". The card on top is the next new card of the deck with the most new cards, read on the device (M23 23.12: deck name, word, transcription, meaning hidden by default); while it is read or when it cannot be, the card shows the new card count. M30 Q30.1: on desktop xl+ the preview card offers subtle hover tilt, TTS speak (ACT-C-HOME-HERO-SPEAK), and a peek-meaning toggle (ACT-C-HOME-HERO-PEEK) |
@@ -3075,6 +3075,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | ACT-C-STORY-READ | Read / continue chapter N | primary | navigation | Reader at the chapter from resumeTarget (STY-13) |
 | ACT-C-STORY-LIBRARY | Add to / remove from library | secondary | — | Local write + toast; content downloads or is freed (STY-10) |
 | ACT-C-STORY-CHAPTER | Open a chapter | secondary | navigation | Reader at that chapter |
+| ACT-C-STORY-CHAPTER-RESET | Reset the progress of a chapter | secondary | — | Asks first (ConfirmDialog), then the chapter loses its read mark and its saved place, other chapters keep theirs; local write + toast, works offline (STY-20, AC-ST27) |
 | ACT-C-STORY-WORDS-ADD | Pick words and add N words to a deck | secondary | — | SCR-C-STORY-ADD-WORDS with the picked words (STY-67) |
 
 ##### SCR-C-STORY-ADD-WORDS — Add story words to a deck (one word from the reader, or the picked words of the story page) (dialog)
@@ -3142,7 +3143,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | ACT-C-STORY-READER-CHAPTER-COMMENTS | Bình luận chương | secondary | — | Scrolls to the bottom-of-page chapter comments section below the chapter footer |
 | ACT-C-STORY-READER-COMMENT-MODE | Choose chapter or paragraph comments on mobile | secondary | — | Opens chapter comments sheet directly, or reveals per-paragraph comment buttons on mobile with a Done button to exit |
 | ACT-C-STORY-READER-LIKE | Yêu thích / bỏ yêu thích chương | secondary | — | One control only: the heart on the reading bar, pressed while the chapter is liked; the chapter end has no second like button (DESIGN.md: no two buttons doing the same thing; UI-C-004, D1(a) 2026-12-12). Local write on the learner's like row, uploaded later (offline too); the story's count moves on the server (STY-20, STY-21) |
-| ACT-C-STORY-READER-NEXT | Next / previous chapter | primary | navigation | Reader at the neighbouring published chapter |
+| ACT-C-STORY-READER-NEXT | Next / previous chapter | primary | navigation | Reader at the neighbouring published chapter; the next chapter always opens at the top of the page (STY-12, AC-ST25) |
 | ACT-C-STORY-READER-FONT | Change the text size | secondary | — | Card font of the story language changes and is saved |
 | ACT-C-STORY-READER-TRANSLATION | Turn the translation on or off for the chapter | secondary | — | Every translation shown or hidden; the choice is remembered for the story on this device (STY-51) |
 | ACT-C-STORY-READER-PARAGRAPH-TRANSLATION | Tap a translated paragraph | secondary | — | That paragraph's translation alone is shown or hidden (STY-51) |

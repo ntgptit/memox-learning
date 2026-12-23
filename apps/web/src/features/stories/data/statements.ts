@@ -6,6 +6,7 @@ import type { ContinueReadingRow } from '../domain/continue-reading'
 import type { TranslationLanguage } from '../domain/story-languages'
 import insertChapterLikeSql from './sql/insert-chapter-like.sql?raw'
 import insertChapterProgressSql from './sql/insert-chapter-progress.sql?raw'
+import insertStoryChapterResetSql from './sql/insert-story-chapter-reset.sql?raw'
 import insertStoryLibraryEntrySql from './sql/insert-story-library-entry.sql?raw'
 import insertStoryProgressSql from './sql/insert-story-progress.sql?raw'
 import selectChapterLikeSql from './sql/select-chapter-like.sql?raw'
@@ -99,6 +100,7 @@ export const selectStoryChapterProgress = defineStatement<[string], ChapterProgr
 export const selectChapterProgress = defineStatement<[string], { id: string }>(selectChapterProgressSql)
 export const insertChapterProgress = defineStatement<[string, string, string, string, string | null, number, number | null, number, string, string]>(insertChapterProgressSql)
 export const updateChapterProgress = defineStatement<[string, string | null, number, number | null, number, string, string]>(updateChapterProgressSql)
+export const insertStoryChapterReset = defineStatement<[string, string, string]>(insertStoryChapterResetSql)
 export const selectContinueReading = defineStatement<[number], ContinueReadingRow>(selectContinueReadingSql)
 export const selectReadingStoryIds = defineStatement<[number], { story_id: string }>(selectReadingStoryIdsSql)
 export const selectStoryLanguages = defineStatement<[], { id: number; code: string; name: string; is_text: number }>(selectStoryLanguagesSql)

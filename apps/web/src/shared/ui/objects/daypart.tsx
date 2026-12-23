@@ -1,57 +1,52 @@
-import { useId } from 'react'
-
 import { cn } from '@/shared/lib/utils'
+
+import { Edge, Face } from '../illustration/still-life-parts'
 
 export type Daypart = 'morning' | 'afternoon' | 'evening' | 'night'
 
-function Morning({ id }: { id: string }) {
+function Morning() {
   return (
     <>
-      <circle cx="18" cy="18.5" r="9.5" fill="var(--clay-pop-deep)" />
-      <circle cx="18" cy="16.5" r="9.5" fill={`url(#${id}-pop)`} />
-      <ellipse cx="14.5" cy="12" rx="3.4" ry="1.8" transform="rotate(-24 14.5 12)" fill="var(--clay-shine)" opacity="0.45" />
-      <rect x="4" y="21.5" width="28" height="7" rx="3.5" fill="var(--clay-paper-2)" />
-      <rect x="4" y="19.5" width="28" height="7" rx="3.5" fill={`url(#${id}-paper)`} />
-      <rect x="7" y="21" width="10" height="1.8" rx="0.9" fill="var(--clay-shine)" opacity="0.6" />
+      <Face d="M7.5 22a10.5 10.5 0 0 1 21 0Z" tone="brass" />
+      <Face d="M20.5 11.8a10.5 10.5 0 0 1 8 10.2h-6c1-3.6 .4-7.2-2-10.2Z" tone="brass-deep" />
+      <Edge d="M4 23.5H32" tone="paper" width={2.4} />
+      <Edge d="M9 28H27M14 32H22" tone="glass-deep" width={2} />
     </>
   )
 }
 
-function Afternoon({ id }: { id: string }) {
+function Afternoon() {
   return (
     <>
-      <circle cx="15" cy="16" r="9" fill="var(--clay-pop-deep)" />
-      <circle cx="15" cy="14" r="9" fill={`url(#${id}-pop)`} />
-      <ellipse cx="12" cy="10" rx="3.2" ry="1.7" transform="rotate(-24 12 10)" fill="var(--clay-shine)" opacity="0.48" />
-      <path d="M13 28.5h15.5a4.5 4.5 0 0 0 .5-8.97A6.2 6.2 0 0 0 17.2 21a4 4 0 0 0-4.2 7.5z" fill="var(--clay-paper-2)" />
-      <path d="M13 26.5h15.5a4.5 4.5 0 0 0 .5-8.97A6.2 6.2 0 0 0 17.2 19a4 4 0 0 0-4.2 7.5z" fill={`url(#${id}-paper)`} />
-      <ellipse cx="22.5" cy="19.5" rx="3" ry="1.2" fill="var(--clay-shine)" opacity="0.65" />
+      <Face d="M14 4a9.5 9.5 0 1 0 0 19a9.5 9.5 0 1 0 0-19Z" tone="brass" />
+      <Face d="M17 4.5a9.5 9.5 0 0 1-3 18.5c5.5-4 6.5-12.5 3-18.5Z" tone="brass-deep" />
+      <Face d="M12 31a4.8 4.8 0 0 1-.4-9.58A7.4 7.4 0 0 1 25.6 19.6A5.75 5.75 0 0 1 27.2 31Z" tone="paper" />
+      <Face d="M25.6 19.6A5.75 5.75 0 0 1 27.2 31H12a4.8 4.8 0 0 1-3.6-1.6C16 30 24 28 25.6 19.6Z" tone="paper-shade" />
     </>
   )
 }
 
-function Evening({ id }: { id: string }) {
+function Evening() {
   return (
     <>
-      <circle cx="17.5" cy="17.5" r="9.5" fill="var(--clay-sub-deep)" />
-      <circle cx="17.5" cy="15.5" r="9.5" fill={`url(#${id}-sunset)`} />
-      <ellipse cx="14" cy="11" rx="3.5" ry="1.8" transform="rotate(-24 14 11)" fill="var(--clay-shine)" opacity="0.42" />
-      <path d="M6.5 29h20a4.2 4.2 0 0 0 .4-8.38A5.8 5.8 0 0 0 15.8 21a3.8 3.8 0 0 0-9.3 8z" fill="var(--clay-1)" />
-      <path d="M6.5 27h20a4.2 4.2 0 0 0 .4-8.38A5.8 5.8 0 0 0 15.8 19a3.8 3.8 0 0 0-9.3 8z" fill={`url(#${id}-cloud)`} />
-      <ellipse cx="20.5" cy="20.5" rx="3.2" ry="1.2" fill="var(--clay-shine)" opacity="0.35" />
+      <Face d="M18 5a10 10 0 1 0 0 20a10 10 0 1 0 0-20Z" tone="brick" />
+      <Face d="M21 5.5a10 10 0 0 1-3 19.5c5.8-4 6.8-13 3-19.5Z" tone="brick-deep" />
+      <Face d="M15 30L26 17.5L34 30Z" tone="ink" />
+      <Face d="M2 30L12 15.5L22 30Z" tone="ink-soft" />
+      <Face d="M12 15.5L22 30H13.5L11 23Z" tone="ink" />
+      <Edge d="M3 31.2H33" tone="paper-deep" width={1.8} />
     </>
   )
 }
 
-function Night({ id }: { id: string }) {
+function Night() {
   return (
     <>
-      <path d="M17.8 8a10.2 10.2 0 1 0 10.4 13.4 8.2 8.2 0 0 1-10.4-13.4z" fill="var(--clay-pop-deep)" />
-      <path d="M17.8 6a10.2 10.2 0 1 0 10.4 13.4 8.2 8.2 0 0 1-10.4-13.4z" fill={`url(#${id}-pop)`} />
-      <ellipse cx="13.2" cy="12.5" rx="2.4" ry="1.2" transform="rotate(-38 13.2 12.5)" fill="var(--clay-shine)" opacity="0.45" />
-      <rect x="17" y="23.5" width="14" height="6" rx="3" fill="var(--clay-1)" />
-      <rect x="17" y="21.5" width="14" height="6" rx="3" fill={`url(#${id}-cloud)`} />
-      <rect x="19.5" y="22.8" width="5.5" height="1.4" rx="0.7" fill="var(--clay-shine)" opacity="0.35" />
+      <Face d="M18.5 4.5A12 12 0 1 0 30.5 20.5A10 10 0 0 1 18.5 4.5Z" tone="paper" />
+      <g transform="translate(1.5 -3.4)">
+        <Face d="M17.5 32a3.5 3.5 0 0 1-.3-7A5.4 5.4 0 0 1 27.2 23.8A4.2 4.2 0 0 1 29 32Z" tone="ink-soft" />
+        <Face d="M27.2 23.8A4.2 4.2 0 0 1 29 32H17.5a3.5 3.5 0 0 1-2.5-1C20.5 31 26 29.5 27.2 23.8Z" tone="ink" />
+      </g>
     </>
   )
 }
@@ -59,30 +54,10 @@ function Night({ id }: { id: string }) {
 const PICTURE = { morning: Morning, afternoon: Afternoon, evening: Evening, night: Night } as const
 
 export function DaypartIcon({ part, className }: { part: Daypart; className?: string }) {
-  const id = useId()
   const Picture = PICTURE[part]
   return (
     <svg data-slot="daypart-icon" data-daypart={part} viewBox="0 0 36 36" aria-hidden="true" className={cn('size-6 shrink-0', className)}>
-      <defs>
-        <linearGradient id={`${id}-pop`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" style={{ stopColor: 'var(--clay-pop)' }} />
-          <stop offset="100%" style={{ stopColor: 'var(--clay-pop-deep)' }} />
-        </linearGradient>
-        <linearGradient id={`${id}-sunset`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" style={{ stopColor: 'var(--clay-pop)' }} />
-          <stop offset="55%" style={{ stopColor: 'var(--clay-sub)' }} />
-          <stop offset="100%" style={{ stopColor: 'var(--clay-sub-deep)' }} />
-        </linearGradient>
-        <linearGradient id={`${id}-paper`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" style={{ stopColor: 'var(--clay-cream)' }} />
-          <stop offset="100%" style={{ stopColor: 'var(--clay-paper-2)' }} />
-        </linearGradient>
-        <linearGradient id={`${id}-cloud`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" style={{ stopColor: 'var(--clay-3)' }} />
-          <stop offset="100%" style={{ stopColor: 'var(--clay-2)' }} />
-        </linearGradient>
-      </defs>
-      <Picture id={id} />
+      <Picture />
     </svg>
   )
 }

@@ -5,9 +5,10 @@ import type { SqlExecutor } from '@/shared/lib/sql-database'
 import type { ParagraphRow } from '../domain/story-blocks'
 import type { TranslationLanguage } from '../domain/story-languages'
 import { toStorySummary, type StorySummary } from '../domain/story-catalogue'
-import { mergePositions, parseReadChapterIds, START_POSITION, type ChapterPlace, type ChapterPlaces, type ReadingPosition } from '../domain/reading-position'
+import { isStartPlace, mergePositions, parseReadChapterIds, resetChapter, START_POSITION, type ChapterPlace, type ChapterPlaces, type ReadingPosition } from '../domain/reading-position'
 import {
   insertChapterProgress,
+  insertStoryChapterReset,
   insertStoryLibraryEntry,
   insertStoryProgress,
   selectChapterParagraphs,
@@ -88,7 +89,7 @@ function newestPlaces(rows: readonly ChapterProgressRow[]): Record<string, Chapt
   for (const row of rows) {
     if (places[row.chapter_id] === undefined) places[row.chapter_id] = toChapterPlace(row)
   }
-  return places
+  return Object.fromEntries(Object.entries(places).filter(([, place]) => !isStartPlace(place)))
 }
 
 function toChapter(row: StoryChapterRow): StoryChapter {
@@ -162,6 +163,19 @@ async function saveChapterPlace(database: Writer, userId: string, storyId: strin
     return
   }
   await execute(database, updateChapterProgress, [existing.id, place.paragraphId, place.charOffset, place.paragraphPosition, place.ratio, readAt, now])
+}
+
+export async function resetChapterProgress(database: Reader & Writer, storyId: string, chapterId: string, at: string = new Date().toISOString()): Promise<void> {
+  const places = await queryAll(database, selectStoryChapterProgress, [storyId])
+  const progress = await queryAll(database, selectStoryProgress, [storyId])
+  await execute(database, insertStoryChapterReset, [newId(), chapterId, at])
+  for (const row of places) {
+    if (row.chapter_id === chapterId) await execute(database, updateChapterProgress, [row.id, null, 0, null, 0, at, at])
+  }
+  for (const row of progress) {
+    const next = resetChapter(toPosition(row), chapterId, at)
+    await execute(database, updateStoryProgress, [row.id, next.chapterId, next.paragraphId, next.charOffset, next.paragraphPosition, next.ratio, JSON.stringify(next.readChapterIds), next.readAt ?? at, at])
+  }
 }
 
 export const STORY_FACET_TABLES = ['stories', 'story_tags', 'story_translation_languages', 'languages', 'content_tags'] as const

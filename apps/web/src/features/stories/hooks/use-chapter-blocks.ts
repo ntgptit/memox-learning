@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { useLocalDatabase } from '@/infrastructure/powersync/use-local-database'
 import { getSupabaseClient } from '@/infrastructure/supabase/client'
@@ -48,14 +48,19 @@ export function useChapterBlocks(chapterId: string, language: ReadingLanguage): 
     }
   }, [chapterId, languageId, readKey, needsServer, online, remote?.key])
 
+  const onDevice = local.status === 'ready' && local.data.length > 0
+  const remoteRows = remote?.key === readKey && remote.rows !== 'error' ? remote.rows : null
+  const rows = onDevice ? local.data : remoteRows
+  const chapter = useMemo(
+    (): ChapterBlocks | null => (rows === null ? null : { status: 'ready', ...positionedBlocksFromRows(rows), source: onDevice ? 'device' : 'server' }),
+    [rows, onDevice],
+  )
+
   if (language.status === 'pending') return { status: 'loading' }
   if (local.status === 'error') return { status: 'error' }
   if (local.status === 'loading') return { status: 'loading' }
-  if (local.data.length > 0) return { status: 'ready', ...positionedBlocksFromRows(local.data), source: 'device' }
-  if (remote?.key === readKey) {
-    if (remote.rows === 'error') return { status: 'error' }
-    return { status: 'ready', ...positionedBlocksFromRows(remote.rows), source: 'server' }
-  }
+  if (chapter !== null) return chapter
+  if (remote?.key === readKey) return { status: 'error' }
   if (!online) return { status: 'offline' }
   return { status: 'loading' }
 }
