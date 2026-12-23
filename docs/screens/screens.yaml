@@ -975,7 +975,7 @@ screens:
   parent: SCR-C-SHELL
   roles: [learner]
   primary_action: Read progress for a period (1, 2, 4 or 12 weeks)
-  impl: [apps/web/src/features/stats/screens/stats-screen.tsx, apps/web/src/features/stats/screens/use-stats-page.ts, apps/web/src/features/stats/screens/stats-model.ts, apps/web/src/features/stats/ui/stats-view.tsx, apps/web/src/features/stats/ui/stats-blocks.tsx, apps/web/src/features/stats/ui/stats-figures.tsx, apps/web/src/features/stats/ui/study-time-chart.tsx, apps/web/src/features/stats/ui/mastery-level-rows.tsx, apps/web/src/features/stats/ui/stats-links.tsx, apps/web/src/features/stats/ui/use-bucket-labels.ts, apps/web/src/features/stats/ui/stats-types.ts]
+  impl: [apps/web/src/features/stats/screens/stats-screen.tsx, apps/web/src/features/stats/screens/use-stats-page.ts, apps/web/src/features/stats/screens/stats-model.ts, apps/web/src/features/stats/ui/stats-view.tsx, apps/web/src/features/stats/ui/stats-blocks.tsx, apps/web/src/features/stats/ui/stats-figures.tsx, apps/web/src/features/stats/ui/study-time-chart.tsx, apps/web/src/features/stats/ui/box-count-rows.tsx, apps/web/src/features/stats/ui/stats-links.tsx, apps/web/src/features/stats/ui/use-bucket-labels.ts, apps/web/src/features/stats/ui/stats-types.ts]
   features: [FEAT-STAT-SCREEN, FEAT-USER-STATISTICS]
   layouts: [mobile, desktop]
   state_na: {access: 'inherited:SCR-C-SHELL', connectivity: 'inherited:SCR-C-SHELL', domain: Metrics are data., interaction: 'Read-only view: its interactions are navigation/filter actions (actions.yaml)

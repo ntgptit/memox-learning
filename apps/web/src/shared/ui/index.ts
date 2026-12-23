@@ -28,7 +28,7 @@ export { ClassTicket, type ClassTicketGround, type ClassTicketProps } from './ob
 export { DECK_TILE_SURFACE, DeckCover, DeckCoverCaption, DeckCoverThumb, type DeckCoverProps, type DeckCoverSize } from './objects/deck-cover'
 export { MiniKey, MiniTrophy } from './objects/mini-objects'
 export { ExamPaper, MiniSheet, type ExamPaperProps, type ExamPaperQuestion, type ExamPaperSize } from './objects/exam-paper'
-export { CaptionedMasteryMeter, MasteryMeter } from './objects/mastery-meter'
+export { BoxMeter, CaptionedBoxMeter } from './objects/box-meter'
 export { SrsMaturityBadge, type SrsMaturityBadgeProps, type SrsMaturityIndex } from './objects/srs-maturity-badge'
 export { ObjectCompact, type ObjectCompactFit } from './objects/object-compact'
 export { StoryBook, StoryBookCaption, type StoryBookProps, type StoryBookSize } from './objects/story-book'

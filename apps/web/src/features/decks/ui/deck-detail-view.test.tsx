@@ -350,8 +350,8 @@ function listProps(overrides: Partial<DeckCardListProps> = {}): DeckCardListProp
     termLang: 'ko',
     totalCards: 2,
     cards: [
-      { id: 'c1', word: '김치찌개', meaning: 'canh kim chi', status: { kind: 'due' }, masteryPercent: 45 },
-      { id: 'c2', word: '국수', meaning: 'mì sợi', status: { kind: 'box', box: 3 }, masteryPercent: 20 },
+      { id: 'c1', word: '김치찌개', meaning: 'canh kim chi', status: { kind: 'due' }, box: 4 },
+      { id: 'c2', word: '국수', meaning: 'mì sợi', status: { kind: 'box', box: 3 }, box: 3 },
     ],
     query: '',
     onQueryChange: vi.fn(),
@@ -367,15 +367,15 @@ function listProps(overrides: Partial<DeckCardListProps> = {}): DeckCardListProp
 }
 
 describe('DeckCardList (S16 cards)', () => {
-  it('lists each card in a bento list container as a link whose description is its status, led by its mastery level (ST-C-DECK-DETAIL-LOADED, ACT-C-DECK-DETAIL-OPEN-CARD)', async () => {
+  it('lists each card in a bento list container as a link whose description is its status, led by its review box (ST-C-DECK-DETAIL-LOADED, ACT-C-DECK-DETAIL-OPEN-CARD)', async () => {
     const { container } = await renderWithRouter(<DeckCardList {...listProps()} />)
     expect(await screen.findByRole('heading', { name: '2 thẻ' })).toBeInTheDocument()
     expect(container.querySelector('[data-part="sec/rows"]')).toHaveClass('rounded-4xl', 'bg-surface-raised', 'divide-y')
     const link = screen.getByRole('link', { name: /김치찌개/ })
     expect(link).toHaveAttribute('href', '/decks/d1/cards/c1')
     expect(link).toHaveAccessibleDescription('Đến hạn')
-    expect(within(link).getByRole('img', { name: 'Mức thuộc 2 nấc' })).toBeInTheDocument()
-    expect(within(link).getByText('2/5')).toBeVisible()
+    expect(within(link).getByRole('img', { name: 'Hộp 4/7' })).toBeInTheDocument()
+    expect(within(link).getByText('4/7')).toBeVisible()
     expect(within(link).getByText('김치찌개')).toHaveAttribute('lang', 'ko')
     expect(screen.getByRole('link', { name: /국수/ })).toHaveAccessibleDescription('Hộp 3')
   })
@@ -442,7 +442,7 @@ describe('DeckCardList (S16 cards)', () => {
     await renderWithRouter(
       <DeckCardList
         {...listProps({
-          cards: [{ id: 'c1', word: '김치찌개', transcription: 'gimchi-jjigae', meaning: 'canh kim chi', note: 'Món nóng mùa đông', status: { kind: 'due' }, masteryPercent: 45 }],
+          cards: [{ id: 'c1', word: '김치찌개', transcription: 'gimchi-jjigae', meaning: 'canh kim chi', note: 'Món nóng mùa đông', status: { kind: 'due' }, box: 4 }],
         })}
       />,
     )
@@ -466,8 +466,8 @@ describe('DeckCardList (S16 cards)', () => {
   it('toggles hiding a card on each row, dims hidden rows, and hides the button while selecting (ACT-C-DECK-DETAIL-EXCLUDE)', async () => {
     const onToggleExcluded = vi.fn()
     const cards = [
-      { id: 'c1', word: '김치찌개', meaning: 'canh kim chi', status: { kind: 'due' as const }, masteryPercent: 45 },
-      { id: 'c2', word: '국수', meaning: 'mì sợi', status: { kind: 'excluded' as const }, masteryPercent: 0 },
+      { id: 'c1', word: '김치찌개', meaning: 'canh kim chi', status: { kind: 'due' as const }, box: 4 as const },
+      { id: 'c2', word: '국수', meaning: 'mì sợi', status: { kind: 'excluded' as const }, box: 0 as const },
     ]
     const { container, unmount } = await renderWithRouter(<DeckCardList {...listProps({ cards, onToggleExcluded })} />)
     const hideBtn = await screen.findByRole('button', { name: 'Ẩn thẻ: 김치찌개' })
@@ -491,10 +491,10 @@ describe('DeckCardList (S16 cards)', () => {
     expect(screen.queryByRole('button', { name: 'Hiện lại thẻ: 국수' })).not.toBeInTheDocument()
   })
 
-  it('shows descriptive tooltips on hover for icon actions and mastery bars in the card list', async () => {
+  it('shows descriptive tooltips on hover for icon actions and box bars in the card list', async () => {
     const cards = [
-      { id: 'c1', word: '김치찌개', meaning: 'canh kim chi', status: { kind: 'due' as const }, masteryPercent: 45 },
-      { id: 'c2', word: '국수', meaning: 'mì sợi', status: { kind: 'excluded' as const }, masteryPercent: 0 },
+      { id: 'c1', word: '김치찌개', meaning: 'canh kim chi', status: { kind: 'due' as const }, box: 4 as const },
+      { id: 'c2', word: '국수', meaning: 'mì sợi', status: { kind: 'excluded' as const }, box: 0 as const },
     ]
     await renderWithRouter(<DeckCardList {...listProps({ cards, onToggleExcluded: vi.fn(), onSpeak: vi.fn() })} />)
     await userEvent.hover(await screen.findByRole('button', { name: 'Ẩn thẻ: 김치찌개' }))
@@ -505,7 +505,7 @@ describe('DeckCardList (S16 cards)', () => {
     expect(await screen.findByText('Đọc to')).toBeInTheDocument()
     await userEvent.hover(screen.getByRole('button', { name: 'Lọc và thứ tự thẻ' }))
     expect(await screen.findByText('Lọc và thứ tự thẻ')).toBeInTheDocument()
-    await userEvent.hover(screen.getByRole('img', { name: 'Mức thuộc 2 nấc' }))
-    expect(await screen.findByText('Mức thuộc 2 nấc')).toBeInTheDocument()
+    await userEvent.hover(screen.getByRole('img', { name: 'Hộp 4/7' }))
+    expect(await screen.findByText('Hộp 4/7')).toBeInTheDocument()
   })
 })

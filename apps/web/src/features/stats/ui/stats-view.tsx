@@ -10,7 +10,7 @@ import { AppLink, BentoGrid, SectionSurface, StagePageShell } from '@/shared/ui'
 
 import { ALL_PAIRS, STATS_PERIODS, type StatsPeriod } from '../domain/stats-period'
 
-import { MasteryLevelRows } from './mastery-level-rows'
+import { BoxCountRows } from './box-count-rows'
 import { STATS_BACK_LINK } from './stats-blocks'
 import { StatsFigures } from './stats-figures'
 import { StatsLinks } from './stats-links'
@@ -133,7 +133,7 @@ export function StatsView({ status, model, period, onPeriodChange, pair, onPairC
           <StudyTimeChart chart={model.chart} />
           <div data-part="sec-2" className="min-w-0">
             <BentoGrid columns={2} stretchOddLast part="sec-2/g2">
-              {model.mastery === null ? null : <MasteryLevelRows mastery={model.mastery} />}
+              {model.boxes === null ? null : <BoxCountRows boxes={model.boxes} />}
               <StatsLinks streak={model.streak} exams={model.exams} />
             </BentoGrid>
           </div>
