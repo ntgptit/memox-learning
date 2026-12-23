@@ -6,6 +6,16 @@ import { describe, expect, it } from 'vitest'
 
 import { fallbackReadingKit } from '../src/core/kit/reading/index.tsx'
 import { listRegisteredVolumes, loadVolumeDefinition } from '../src/volumes/registry.ts'
+import {
+  checkAppearanceInterpretationAst,
+  checkBookCssDomCoupling,
+  checkCorePrivateTokens,
+  checkLineCountCap,
+  checkStrategyBooleanMembersAst,
+  collectPrivateStyleTokens,
+  countFileLines,
+  formatRel,
+} from './architecture-guard-checks.ts'
 
 const pkgRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const repoRoot = resolve(pkgRoot, '../..')
@@ -217,17 +227,196 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
     expect(violations).toEqual([])
   })
 
-  it('forbids :has(> div) deep core DOM hacks in volume kit CSS', () => {
-    const volumeKitCss = cssFiles.filter((file) => /^src\/volumes\/.+\/kit\/[^/]+\.css$/.test(toPosix(relative(pkgRoot, file))))
+  it('forbids :has(> div) and DOM-coupled child tag selectors in series and volume CSS (G-e)', () => {
+    const bookCss = cssFiles.filter((file) => {
+      const rel = formatRel(pkgRoot, file)
+      return rel.startsWith('src/series/') || rel.startsWith('src/volumes/')
+    })
+    const PREEXISTING_CSS_DOM_ALLOWLIST: Readonly<Record<string, number>> = {
+      'src/volumes/topik/topik-2-recipe/kit/recipe.css': 1,
+    }
+    const UI7_CSS_DOM_BASELINE: Readonly<Record<string, number>> = {
+      'src/series/korean-grammar-in-use/styles/series.css': 19,
+      'src/volumes/korean-grammar-in-use/advanced/styles/palette.css': 7,
+      'src/volumes/korean-grammar-in-use/beginner/styles/palette.css': 3,
+    }
+    const unexpected: string[] = []
+    for (const file of bookCss) {
+      const rel = formatRel(pkgRoot, file)
+      const hits = checkBookCssDomCoupling(rel, readFileSync(file, 'utf8'))
+      const allowed = (PREEXISTING_CSS_DOM_ALLOWLIST[rel] ?? 0) + (UI7_CSS_DOM_BASELINE[rel] ?? 0)
+      if (hits.length > allowed) {
+        unexpected.push(...hits)
+      }
+    }
+    expect(unexpected).toEqual([])
+    expect(checkBookCssDomCoupling('src/series/demo/s.css', '.x:has(> div > p) { color: red; }')).toHaveLength(1)
+    expect(checkBookCssDomCoupling('src/series/demo/s.css', '.eb-dialogue > div:first-child { padding: 0; }')).toHaveLength(1)
+    expect(checkBookCssDomCoupling('src/series/demo/s.css', '[data-block-kind="artifact-card"] > div { border: 0; }')).toHaveLength(1)
+    expect(checkBookCssDomCoupling('src/series/demo/s.css', '.eb-dialogue [data-slot="body"] { padding: 0; }')).toEqual([])
+  })
+
+  it('forbids series/volume private classes, data-* tokens, and templateKeys inside src/core (G-a)', () => {
+    const coreCss = cssFiles
+      .filter((file) => formatRel(pkgRoot, file).startsWith('src/core/styles/'))
+      .map((file) => readFileSync(file, 'utf8'))
+    const bookCss = cssFiles
+      .filter((file) => {
+        const rel = formatRel(pkgRoot, file)
+        return rel.startsWith('src/series/') || rel.startsWith('src/volumes/')
+      })
+      .map((file) => readFileSync(file, 'utf8'))
+    const privateTokens = collectPrivateStyleTokens(coreCss, bookCss)
+
+    const PREEXISTING_CORE_TOKEN_ALLOWLIST: Readonly<Record<string, number>> = {
+      'src/core/blocks/artifact-surfaces.tsx': 1,
+      'src/core/blocks/content-blocks.tsx': 2,
+      'src/core/renderer/ebook-chapter-renderer.tsx': 1,
+      'src/core/schema/diff-semantics.ts': 2,
+      'src/core/schema/document.ts': 6,
+      'src/core/schema/evidence.ts': 4,
+      'src/core/strategies/chart-print.tsx': 1,
+      'src/core/strategies/page-layout.tsx': 6,
+      'src/core/study-guide/context.tsx': 1,
+      'src/core/study-guide/item-ownership.ts': 1,
+      'src/core/styles/primitives.css': 11,
+    }
+    const UI7_CORE_TOKEN_BASELINE: Readonly<Record<string, number>> = {
+      'src/core/blocks/exercise-fill.tsx': 17,
+    }
+    const coreFiles = srcFiles.filter((file) => {
+      const rel = formatRel(pkgRoot, file)
+      return rel.startsWith('src/core/') && (CODE_EXT.has(extname(file)) || extname(file) === '.css')
+    })
+    const unexpected: string[] = []
+    for (const file of coreFiles) {
+      const rel = formatRel(pkgRoot, file)
+      const hits = checkCorePrivateTokens(rel, readFileSync(file, 'utf8'), privateTokens)
+      const allowed = (PREEXISTING_CORE_TOKEN_ALLOWLIST[rel] ?? 0) + (UI7_CORE_TOKEN_BASELINE[rel] ?? 0)
+      if (hits.length > allowed) {
+        unexpected.push(...hits)
+      }
+    }
+    expect(unexpected).toEqual([])
+    expect(
+      checkCorePrivateTokens('src/core/blocks/fake.tsx', '<div className="kgiu-speech-bubble" />', privateTokens),
+    ).toHaveLength(1)
+  })
+
+  it('forbids reading appearance semantics in Core blocks, renderer, strategies, and kit/context (G-b)', () => {
+    const coreTargetFiles = codeFiles.filter((file) => {
+      const rel = formatRel(pkgRoot, file)
+      return (
+        rel.startsWith('src/core/blocks/') ||
+        rel.startsWith('src/core/renderer/') ||
+        rel.startsWith('src/core/strategies/') ||
+        rel === 'src/core/kit/context.tsx'
+      )
+    })
+    const UI7_APPEARANCE_BASELINE: Readonly<Record<string, number>> = {
+      'src/core/blocks/content-blocks.tsx': 5,
+      'src/core/blocks/exercise-fill.tsx': 7,
+      'src/core/blocks/exercise-groups.tsx': 1,
+      'src/core/kit/context.tsx': 4,
+    }
     const violations: string[] = []
-    for (const file of volumeKitCss) {
-      const rel = toPosix(relative(pkgRoot, file))
-      const content = readFileSync(file, 'utf8')
-      if (/:has\(\s*>\s*div/.test(content)) {
-        violations.push(`${rel}: must not use :has(> div...) selector reaching into Core DOM`)
+    for (const file of coreTargetFiles) {
+      const rel = formatRel(pkgRoot, file)
+      const hits = checkAppearanceInterpretationAst(repoRoot, rel, readFileSync(file, 'utf8'))
+      if (hits.length > (UI7_APPEARANCE_BASELINE[rel] ?? 0)) {
+        violations.push(...hits)
+      }
+    }
+    const readingFile = join(srcRoot, 'core/kit/reading/index.tsx')
+    violations.push(
+      ...checkAppearanceInterpretationAst(repoRoot, 'src/core/kit/reading/index.tsx', readFileSync(readingFile, 'utf8'), {
+        allowedStringValues: new Set(['prose', 'formula']),
+      }),
+    )
+    expect(violations).toEqual([])
+
+    expect(
+      checkAppearanceInterpretationAst(
+        repoRoot,
+        'src/core/blocks/fake.tsx',
+        'export function f(block: { appearance?: string }) { return block.appearance === "speech-bubble" }',
+      ),
+    ).toHaveLength(1)
+    expect(
+      checkAppearanceInterpretationAst(
+        repoRoot,
+        'src/core/blocks/fake.tsx',
+        'export function f(block: { appearance?: string }) { const a = block.appearance; switch (a) { case "x": return 1 } }',
+      ),
+    ).toHaveLength(1)
+    expect(
+      checkAppearanceInterpretationAst(
+        repoRoot,
+        'src/core/blocks/fake.tsx',
+        'export function f(block: { appearance?: string }) { return <div data-appearance={block.appearance} /> }',
+      ),
+    ).toEqual([])
+  })
+
+  it('enforces file line-count caps across Core blocks, strategies, cue-table, and KGIU series (G-c)', () => {
+    const PREEXISTING_LINE_CAPS: Readonly<Record<string, number>> = {
+      'src/core/blocks/chart-vertical-layout.ts': 309,
+      'src/core/blocks/content-blocks.tsx': 1261,
+      'src/core/blocks/exercise-session.tsx': 328,
+      'src/core/strategies/page-layout.tsx': 347,
+    }
+    const UI7_LINE_CAP_BASELINE: Readonly<Record<string, number>> = {
+      'src/core/blocks/content-blocks.tsx': 1706,
+      'src/core/blocks/exercise-choice.tsx': 344,
+      'src/core/blocks/exercise-fill-segments.tsx': 657,
+      'src/core/blocks/exercise-fill.tsx': 761,
+      'src/core/blocks/exercise-session.tsx': 586,
+      'src/core/primitives/book-cue-table.tsx': 445,
+      'src/series/korean-grammar-in-use/kit.tsx': 960,
+      'src/series/korean-grammar-in-use/match-exercise.tsx': 366,
+      'src/series/korean-grammar-in-use/styles/series.css': 1879,
+    }
+    const checkedFiles = srcFiles.filter((file) => {
+      const rel = formatRel(pkgRoot, file)
+      if (rel.startsWith('src/core/blocks/') && CODE_EXT.has(extname(file))) return true
+      if (rel.startsWith('src/core/strategies/') && CODE_EXT.has(extname(file))) return true
+      if (rel === 'src/core/primitives/book-cue-table.tsx') return true
+      if (rel.startsWith('src/series/korean-grammar-in-use/') && (CODE_EXT.has(extname(file)) || extname(file) === '.css')) return true
+      return false
+    })
+    const violations: string[] = []
+    for (const file of checkedFiles) {
+      const rel = formatRel(pkgRoot, file)
+      const lines = countFileLines(file)
+      const cap = UI7_LINE_CAP_BASELINE[rel] ?? PREEXISTING_LINE_CAPS[rel] ?? 300
+      violations.push(...checkLineCountCap(rel, lines, cap))
+    }
+    expect(violations).toEqual([])
+    expect(checkLineCountCap('src/core/blocks/fake.tsx', 301, 300)).toHaveLength(1)
+    expect(checkLineCountCap('src/core/blocks/fake.tsx', 300, 300)).toEqual([])
+  })
+
+  it('forbids boolean members on *Strategy interfaces (G-d)', () => {
+    const coreTsFiles = codeFiles.filter((file) => formatRel(pkgRoot, file).startsWith('src/core/'))
+    const UI7_STRATEGY_BOOL_BASELINE: Readonly<Record<string, number>> = {
+      'src/core/strategies/contracts.ts': 2,
+    }
+    const violations: string[] = []
+    for (const file of coreTsFiles) {
+      const rel = formatRel(pkgRoot, file)
+      const hits = checkStrategyBooleanMembersAst(repoRoot, rel, readFileSync(file, 'utf8'))
+      if (hits.length > (UI7_STRATEGY_BOOL_BASELINE[rel] ?? 0)) {
+        violations.push(...hits)
       }
     }
     expect(violations).toEqual([])
+    expect(
+      checkStrategyBooleanMembersAst(
+        repoRoot,
+        'src/core/strategies/fake.ts',
+        'export interface DemoStrategy { readonly id: string; readonly enabled?: boolean }',
+      ),
+    ).toHaveLength(1)
   })
 
   it('locks EbookTemplateKit root keys and requires all 5 strategies on every registered volume and fallbackReadingKit', async () => {
