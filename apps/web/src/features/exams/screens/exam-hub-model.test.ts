@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { AttemptRow, PublishedExam } from '../data/exam-catalogue'
 
-import { buildHubGroups, openAttemptItem, readinessFormatOf, scaleLevelsOf } from './exam-hub-model'
+import { buildHubGroups, hubStageOf, openAttemptItem, readinessFormatOf, scaleLevelsOf } from './exam-hub-model'
 
 function exam(examId: string, kind: 'test' | 'practice'): PublishedExam {
   return {
@@ -91,6 +91,49 @@ describe('openAttemptItem', () => {
   it('has no minutes left without a deadline, and never below zero', () => {
     expect(openAttemptItem(attempt({ deadlineAt: null, mode: 'practice' }), 0).minutesLeft).toBeNull()
     expect(openAttemptItem(attempt(), Date.parse('2026-12-10T11:00:00Z')).minutesLeft).toBe(0)
+  })
+})
+
+describe('hubStageOf: the one task at the head of the exam hub (TPK-CLI-66)', () => {
+  const titled = (examId: string, title: string, overrides: Partial<PublishedExam> = {}): PublishedExam => ({ ...exam(examId, 'test'), title, ...overrides })
+  const newestOf = (formats: Parameters<typeof hubStageOf>[1]) => {
+    const stage = hubStageOf([], formats, 0)
+    return stage?.kind === 'newest' ? stage.exam.examId : stage
+  }
+
+  it('resumes the attempt started last and counts the others', () => {
+    const open = [attempt(), attempt({ attemptId: 'a2' }), attempt({ attemptId: 'a3' })]
+    const stage = hubStageOf(open, [{ formatId: 'f1', exams: [exam('a', 'test')] }], Date.parse('2026-12-10T09:22:00Z'))
+    expect(stage).toMatchObject({ kind: 'resume', attempt: { attemptId: 'a1', answered: 23, total: 70, minutesLeft: 38 }, others: 2 })
+  })
+
+  it('keeps offering an attempt whose time is up, at zero minutes', () => {
+    const stage = hubStageOf([attempt()], [], Date.parse('2026-12-10T12:00:00Z'))
+    expect(stage).toMatchObject({ kind: 'resume', attempt: { minutesLeft: 0 }, others: 0 })
+  })
+
+  it('offers the newest exam not taken of the format used last when nothing is in progress', () => {
+    const formats = [
+      { formatId: 'f1', exams: [titled('e101', 'TOPIK I kỳ 101'), titled('e103', 'TOPIK I kỳ 103', { myAttempts: 1 }), titled('e102', '제102회 TOPIK I')] },
+      { formatId: 'f2', exams: [titled('e104', 'TOPIK II kỳ 104')] },
+    ]
+    expect(newestOf(formats)).toBe('e102')
+  })
+
+  it('offers the newest exam again once every exam of the format is taken', () => {
+    const taken = { myAttempts: 2 }
+    expect(newestOf([{ formatId: 'f1', exams: [titled('e101', 'Kỳ 101', taken), titled('e103', 'Kỳ 103', taken)] }, { formatId: 'f2', exams: [titled('e104', 'Kỳ 104')] }])).toBe('e103')
+  })
+
+  it('takes a practice exam of the same format when it has no test', () => {
+    const practice = { kind: 'practice' } as const
+    expect(newestOf([{ formatId: 'f1', exams: [titled('p4', 'Đề luyện tập 04', practice), titled('p5', 'Đề luyện tập 05', { ...practice, myAttempts: 1 })] }, { formatId: 'f2', exams: [titled('e104', 'Kỳ 104')] }])).toBe('p4')
+  })
+
+  it('goes on to the next format when the first one has no exam on this device, and has nothing to offer without any exam', () => {
+    expect(newestOf([{ formatId: 'f1', exams: [] }, { formatId: 'f2', exams: [titled('e104', 'Kỳ 104')] }])).toBe('e104')
+    expect(newestOf([{ formatId: 'f1', exams: [] }])).toBeNull()
+    expect(newestOf([])).toBeNull()
   })
 })
 
