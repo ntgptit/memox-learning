@@ -37,7 +37,7 @@ export function sizeNumberCells(
 }
 
 const CELL_SIGNS: Readonly<Record<string, string>> = { '○': 'ring', '×': 'cross', '→': 'arrow' }
-const PHRASE_ROW_EM = 15
+export const PHRASE_ROW_EM = 15
 
 /** A cell that opens with a sign alone carries its name; short one-phrase cells of a row are centred together, as printed. */
 export function markSignAndPhraseCells(

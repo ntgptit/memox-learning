@@ -153,6 +153,26 @@
   font-weight: 700;
 }
 
+/* Cards of a compare table on a narrow screen: the criterion of the row heads its entry; short values stand beside it */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-compare-stacked] dt {
+  background-color: color-mix(in srgb, var(--kgiu-tbl-compare-head) 45%, var(--eb-paper));
+  color: var(--eb-ink);
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-compare-stacked] [data-compare-criterion] + [data-compare-criterion] {
+  border-left: 1px solid var(--kgiu-table-edge);
+  padding-left: 0.5rem;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-compare-entry="beside"] [data-compare-card-entry] {
+  display: grid;
+  grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-compare-entry="beside"] dd {
+  justify-content: center;
+}
+
 @media (max-width: 639.98px) {
   [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-compare-stacked] [data-cell-line-kind="bullet"],
   [data-ebook-root][data-book^="korean-grammar-in-use/"]:not([data-book$="beginner"]) [data-kgiu-table="compare-table"] [data-cell-line-kind="bullet"] {

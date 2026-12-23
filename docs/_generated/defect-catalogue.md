@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 22 | 3 | 5 | 19 | 4 | 53 |
+| Lỗi kỹ thuật | 22 | 3 | 5 | 20 | 4 | 54 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 0 | 2 |
-| **Tổng** | **24** | **3** | **5** | **19** | **4** | **55** |
+| **Tổng** | **24** | **3** | **5** | **20** | **4** | **56** |
 
 Chưa sửa (`OPEN`): **1**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **55/55** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **56/56** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -36,6 +36,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave) | Mất bài viết TOPIK đang gõ khi bấm Back hoặc tải lại | data-integrity | critical | FIXED | agent |
 | [2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width) | Core exercise-fill đặt nowrap cho câu mẫu, dùng flex-wrap chèn khoảng trắng giả trước đuôi tiếng Hàn và đo ô bằng đơn vị ch làm cắt chữ Hangul | ui-regression | critical | FIXED | review |
 | [2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie) | CSS của sách KGIU ngang độ ưu tiên (0,2,0) với primitives.css nên bị Core đè ngược trên bản build production | ui-regression | critical | FIXED | agent |
+| [2026-12-23-ebook-kgiu-compare-cards-wrong-column](#2026-12-23-ebook-kgiu-compare-cards-wrong-column) | Bảng so sánh KGIU xếp thành thẻ ở màn hẹp đặt nội dung dưới sai tiêu đề khi có ô gộp | other | critical | FIXED | review |
 | [2026-12-23-ebook-kgiu-missing-printed-text](#2026-12-23-ebook-kgiu-missing-printed-text) | Chữ in trong sách KGIU bị ẩn mất trên màn hình ở ba vị trí (đề bài mới trong khung nối tiếp, tiêu đề page-note, mục lục ô nguồn rỗng) | ui-regression | critical | FIXED | review |
 | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter) | Workflow APK vẫn chọn package web cũ sau khi đổi tên MemoX | other | major | FIXED | agent |
 | [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout) | Build APK thiếu ebook-templates do checkout bỏ sót packages | other | major | FIXED | test |
@@ -116,7 +117,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `contract-mismatch` | 5 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error), [2026-12-23-ebook-core-cue-table-cell-lines-row-key](#2026-12-23-ebook-core-cue-table-cell-lines-row-key), [2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading) |
 | `access-control-gap` | 0 | — |
 | `environment-assumption` | 3 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug), [2026-12-23-ebook-tests-race-volume-import](#2026-12-23-ebook-tests-race-volume-import) |
-| `evidence-misleading` | 5 · **lặp lại** | [2026-12-23-ebook-kgiu-item-picture-column-file-width](#2026-12-23-ebook-kgiu-item-picture-column-file-width), [2026-12-23-ebook-kgiu-width-percent-picture-capped](#2026-12-23-ebook-kgiu-width-percent-picture-capped), [2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector), [2026-12-23-ebook-print-check-shrinking-column](#2026-12-23-ebook-print-check-shrinking-column), [2026-12-23-ebook-strict-guard-stripped-keys](#2026-12-23-ebook-strict-guard-stripped-keys) |
+| `evidence-misleading` | 6 · **lặp lại** | [2026-12-23-ebook-kgiu-compare-cards-wrong-column](#2026-12-23-ebook-kgiu-compare-cards-wrong-column), [2026-12-23-ebook-kgiu-item-picture-column-file-width](#2026-12-23-ebook-kgiu-item-picture-column-file-width), [2026-12-23-ebook-kgiu-width-percent-picture-capped](#2026-12-23-ebook-kgiu-width-percent-picture-capped), [2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector), [2026-12-23-ebook-print-check-shrinking-column](#2026-12-23-ebook-print-check-shrinking-column), [2026-12-23-ebook-strict-guard-stripped-keys](#2026-12-23-ebook-strict-guard-stripped-keys) |
 | `unmeasured-assumption` | 6 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width), [2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip), [2026-12-23-ebook-kgiu-item-number-width](#2026-12-23-ebook-kgiu-item-number-width), [2026-12-23-ebook-kgiu-match-picture-overflow](#2026-12-23-ebook-kgiu-match-picture-overflow), [2026-12-23-ebook-kgiu-page-jump-lands-off-target](#2026-12-23-ebook-kgiu-page-jump-lands-off-target) |
 | `requirement-misread` | 0 | — |
 | `visual-hierarchy-gap` | 2 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) |
@@ -298,6 +299,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Bảng ca ngoặc, ngoặc toàn góc, đáp án chỉ có ngoặc, phần tuỳ chọn ([2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong))
 - [ ] `test`: Bài quá dài hiện đúng lý do và không gọi lưu. ([2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error))
 - [ ] `convention`: Luật TPK-CLI-64. ([2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error))
+- [ ] `guard`: `check-layout-fields.mjs` gọi `measureCompareCards`: mỗi thẻ phải có đúng tiêu đề, tiêu chí và giá trị của cột tương ứng trong bảng rộng cùng khối. ([2026-12-23-ebook-kgiu-compare-cards-wrong-column](#2026-12-23-ebook-kgiu-compare-cards-wrong-column))
+- [ ] `test`: Bảng tự viết có `rowSpan`, `colSpan`, tiêu đề gộp và tiêu chí hai tầng chạy qua cùng phép so. ([2026-12-23-ebook-kgiu-compare-cards-wrong-column](#2026-12-23-ebook-kgiu-compare-cards-wrong-column))
 - [ ] `convention`: Quy ước test của app web: kết quả nằm sau một `import()` động thì nạp module đó trong `beforeAll`, không tăng timeout. ([2026-12-23-ebook-tests-race-volume-import](#2026-12-23-ebook-tests-race-volume-import))
 
 ### Lỗi nghiệp vụ
@@ -1658,6 +1661,41 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `tooling`: `check-layout-fields.mjs` đo mép trái chữ Hàn và dòng dịch của mọi dòng `prose`, lệch quá 1 px là lỗi. (`tools/ebook-pipeline/check-layout-fields.mjs`)
 - **File liên quan:** `packages/ebook-templates/src/volumes/korean-grammar-in-use/advanced/styles/palette.css`
 - **Thẻ:** `ebooks`, `kgiu`, `css-specificity`
+
+<a id="2026-12-23-ebook-kgiu-compare-cards-wrong-column"></a>
+### 2026-12-23-ebook-kgiu-compare-cards-wrong-column — Bảng so sánh KGIU xếp thành thẻ ở màn hẹp đặt nội dung dưới sai tiêu đề khi có ô gộp
+
+- **Loại:** Lỗi kỹ thuật · nhóm `other` · mức `critical` · FIXED
+- **Pattern kỹ thuật:** `evidence-misleading`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Ở 360 px, sáu trang có bảng so sánh từ ba cột (Intermediate 115, 146, 270, 271, 371; Advanced 102) đặt ghi chú và ví dụ của mẫu này dưới tên mẫu khác. Tám trang nữa mất tiêu chí của từng hàng: tiêu chí thành một thẻ riêng tên "·".
+- **Nguyên nhân trực tiếp:**
+  Nhánh xếp thẻ trong `cue-table.tsx` lấy `row[colIdx]`, tức thứ tự ô trong dữ liệu, thay cho cột thật. Hàng nằm dưới một ô `rowSpan` hay sau một ô `colSpan` có ít ô hơn, nên mọi ô sau đó lệch cột.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao dùng thứ tự ô: nhánh được viết cho bảng không có ô gộp, và bảng rộng ngay bên cạnh để trình duyệt tự tính cột nên không lộ ra.
+  2. Vì sao không dùng hàm tính cột có sẵn: `computeRealColumns` nằm trong Core và chỉ bảng của Core gọi, người viết thẻ không biết có nó.
+  3. Vì sao bộ đo báo 0 sai: nó chỉ hỏi mỗi chữ trong dữ liệu có hiện trên trang hay không. Chữ nằm dưới sai tiêu đề vẫn là chữ có hiện.
+- **Nguyên nhân gốc:**
+  Cùng một dữ liệu có hai cách vẽ theo bề rộng, mà không phép đo nào so hai cách vẽ với nhau.
+- **Cách sửa:**
+  Thẻ do `compare-cards.tsx` dựng từ lưới cột thật: ô gộp lặp lại ở mọi thẻ nó phủ, tiêu chí đầu hàng (một hay hai tầng) nằm trong từng dòng của thẻ, không còn thẻ "·". Bảng xếp thẻ vẽ đủ caption, badge, footnote, audioCue.
+- **Phát hiện thế nào:**
+  Phiên soát Opus chụp từng trang ở 360 px và so bằng mắt với bản in.
+- **Vì sao lọt qua các kiểm tra:**
+  Bộ đo bố cục 75 chương và bộ đo chữ hiện đều xanh ở 360 px. Test của thẻ chỉ dùng bảng không có ô gộp. Báo cáo UI-12 so bản in ở 1440 px, là bề rộng vẽ bảng chứ không vẽ thẻ.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Mọi `compare-table` từ ba cột của ba cuốn KGIU ở màn dưới 640 px. Bảng ở màn rộng và sách khác không đổi.
+  - Đã kiểm: `measureCompareCards` so từng thẻ với cột tương ứng của bảng rộng trên mọi bảng của 75 chương, 1440 và 360 px: 0 sai. Test đỏ khi đổi chỗ hai giá trị giữa hai thẻ. (`packages/ebook-templates/tests/kgiu-compare-cards.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'row\[|cells\[|\[colIdx\]|\[columnIndex\]' packages/ebook-templates/src/series/korean-grammar-in-use packages/ebook-templates/src/core`
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/cue-table.tsx: Chỗ duy nhất xếp bảng thành thẻ. Các bảng khác chỉ có một cách vẽ, trình duyệt tự tính cột.
+- **Phòng ngừa:**
+  - `guard`: `check-layout-fields.mjs` gọi `measureCompareCards`: mỗi thẻ phải có đúng tiêu đề, tiêu chí và giá trị của cột tương ứng trong bảng rộng cùng khối. (`tools/ebook-pipeline/compare-card-checks.mjs`)
+  - `test`: Bảng tự viết có `rowSpan`, `colSpan`, tiêu đề gộp và tiêu chí hai tầng chạy qua cùng phép so. (`packages/ebook-templates/tests/kgiu-compare-cards.test.tsx`)
+- **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/compare-cards.tsx`, `packages/ebook-templates/src/series/korean-grammar-in-use/cue-table.tsx`, `tools/ebook-pipeline/compare-card-checks.mjs`
+- **Thẻ:** `ebooks`, `kgiu`, `table`, `mobile`
 
 <a id="2026-12-23-ebook-kgiu-css-names-core-utility"></a>
 ### 2026-12-23-ebook-kgiu-css-names-core-utility — CSS của bộ KGIU nêu tên lớp Tailwind mà Core dùng, máy kiểm kiến trúc đỏ sau commit phần A của UI-12

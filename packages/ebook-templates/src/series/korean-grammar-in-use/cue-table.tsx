@@ -5,6 +5,7 @@ import { useHost } from '../../core/kit/context.tsx'
 import type { EbookOptionalCapabilities } from '../../core/kit/contract.ts'
 import { DefaultCueTable } from '../../core/primitives/book-cue-table.tsx'
 import { renderInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
+import { CompareCards } from './compare-cards.tsx'
 import { KgiuTableFootnote, markSignAndPhraseCells, repeatedHeadSpan, sizeNumberCells } from './cue-table-helpers.tsx'
 
 type CueTableProps = Parameters<NonNullable<EbookOptionalCapabilities['CueTable']>>[0]
@@ -122,73 +123,44 @@ export function KgiuCueTable({ footnoteParts, ...given }: CueTableProps): ReactN
     )
   }
 
-  if (props.appearance === 'compare-table' && props.headers.length >= 3) {
-    const colCount = props.headers.length
-    const stackedCards = (
-      <div data-kgiu-compare-stacked="true" className="flex flex-col gap-3 sm:hidden">
-        {Array.from({ length: colCount }, (_, colIdx) => {
-          const headNode =
-            props.headerCells?.[colIdx]?.content ?? renderInlineEmphasis(joinLeadingDash(props.headers[colIdx] ?? ''))
-          return (
-            <div
-              key={`cmp-col-${String(colIdx)}`}
-              data-kgiu-compare-stack-col={String(colIdx + 1)}
-              className="kgiu-compare-stack-card overflow-hidden border border-[var(--kgiu-table-edge)] bg-[var(--eb-paper)]"
-            >
-              <div className="kgiu-compare-stack-head border-b border-[var(--kgiu-table-edge)] px-3 py-2 text-center font-semibold">
-                {headNode}
-              </div>
-              <div className="kgiu-compare-stack-body flex flex-col divide-y divide-dotted divide-[var(--kgiu-table-edge)]">
-                {rows.map((row, rowIdx) => (
-                  <div key={`cmp-r-${String(rowIdx)}`} className="px-3 py-2.5 text-left">
-                    {row[colIdx]}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )
-        })}
-      </div>
-    )
-    return (
-      <div
-        data-kgiu-table="compare-table"
-        data-kgiu-compare-cols={String(colCount)}
-        className="kgiu-table-shell min-w-0 flex-1"
-      >
-        {stackedCards}
-        <div className="hidden sm:block">
-          <DefaultCueTable
-            {...props}
-            headers={props.headers.map(joinLeadingDash)}
-            caption={captionSide ? undefined : props.caption}
-            badge={badgeSide ? undefined : props.badge}
-            rows={rows}
-            fallbackLabel={fallbackLabel}
-          />
-        </div>
-      </div>
-    )
-  }
-
   const firstHead = props.headers[0] ?? ''
   const hasEmptyCorner = props.columnGroups?.[0]?.label === '' && !/[\p{L}\p{N}]/u.test(firstHead)
+  const isStacked = props.appearance === 'compare-table' && props.headers.length >= 3
+  const wideTable = (
+    <DefaultCueTable
+      {...props}
+      headers={props.headers.map(joinLeadingDash)}
+      caption={captionSide ? undefined : props.caption}
+      badge={badgeSide ? undefined : props.badge}
+      rows={rows}
+      fallbackLabel={fallbackLabel}
+    />
+  )
   const tableEl = (
     <div
+      data-kgiu-compare-cols={isStacked ? String(props.headers.length) : undefined}
       data-kgiu-corner={hasEmptyCorner ? 'empty' : undefined}
       data-kgiu-table={props.appearance ?? 'default'}
       data-kgiu-repeat-heads={repeatedHeadSpan(props.headers)}
       data-kgiu-hide-en={hideContentsEn ? 'true' : undefined}
       className="kgiu-table-shell min-w-0 flex-1"
     >
-      <DefaultCueTable
-        {...props}
-        headers={props.headers.map(joinLeadingDash)}
-        caption={captionSide ? undefined : props.caption}
-        badge={badgeSide ? undefined : props.badge}
-        rows={rows}
-        fallbackLabel={fallbackLabel}
-      />
+      {isStacked ? (
+        <>
+          <CompareCards
+            {...props}
+            headers={props.headers.map(joinLeadingDash)}
+            caption={captionSide ? undefined : props.caption}
+            badge={badgeSide ? undefined : props.badge}
+            rows={rows}
+            headColumns={props.headerColumns ?? (props.rowHeader ? 1 : 0)}
+            translationLang={host.translationLang}
+          />
+          <div className="hidden sm:block">{wideTable}</div>
+        </>
+      ) : (
+        wideTable
+      )}
     </div>
   )
 
