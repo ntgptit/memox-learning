@@ -4,7 +4,7 @@ import { BACKEND, settle } from '../../../../../../scripts/browser-check.mjs'
 import { classAnswer } from '../../../../../../scripts/class-rpc-fixture.mjs'
 import { examDesignSeed } from '../../../../../../scripts/exam-design-seed.mjs'
 import { storiesRpcAnswer } from '../../../../../../scripts/stories-seed.mjs'
-import { S05_LIBRARY, S21_PREVIEW, decksSeed, progressSeed, s05Seed, storiesSeed, todaySeed } from './seeds.mjs'
+import { S05_LIBRARY, S21_PREVIEW, decksSeed, examHubSeed, progressSeed, s05Seed, storiesSeed, todaySeed } from './seeds.mjs'
 export const REPO = fileURLToPath(new URL('../../../../../../', import.meta.url))
 const require = createRequire(`${REPO}apps/web/package.json`)
 export const { chromium } = require('playwright')
@@ -58,7 +58,7 @@ const MINE = [
 ]
 
 // `exams`: the exam design seed of verify-screen (24.2e), its clock at the pinned time of the cases.
-const SEEDS = { s05: s05Seed, decks: decksSeed, progress: progressSeed, today: todaySeed, exams: () => examDesignSeed(USER_ID, Date.parse('2026-12-09T02:00:00Z')), stories: storiesSeed }
+const SEEDS = { s05: s05Seed, decks: decksSeed, progress: progressSeed, today: todaySeed, exams: () => examDesignSeed(USER_ID, Date.parse('2026-12-09T02:00:00Z')), stories: storiesSeed, examHub: examHubSeed }
 
 // Data of S35 (WP 23.15, concept sample): the class "Lớp Sơ cấp 2A" joined on 02/11 whose teacher shows the class list (18 learners, the learner is one of them),
 // and its four assignments: to do, attempts so far, done, not open yet. A mock with attempts counts as done (domain/my-assignment), so the concept's "2 lượt" row is a practice.

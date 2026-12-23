@@ -624,6 +624,8 @@ export const OBJECT_PILLARS = {
   'apps/web/src/features/classes/ui/class-mark-tile.tsx': 'class',
   'apps/web/src/features/classes/ui/assignment-due.tsx': 'class',
   'apps/web/src/shared/ui/objects/exam-paper.tsx': 'exam',
+  // The answer sheet and the writing sheet on the format cards of /exams (owner 2026-12-23).
+  'apps/web/src/features/exams/ui/exam-format-sheets.tsx': 'exam',
   // The deck row of the Today page (S06): its first-letter tile stands for the deck (M24 review R1).
   'apps/web/src/features/study/ui/today-deck-row.tsx': 'vocab',
   // The first-letter tile of a card in the list after a session: it stands for a card, the vocab pillar's object (M24 review R1 scan).
