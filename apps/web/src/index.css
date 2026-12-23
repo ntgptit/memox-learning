@@ -1504,6 +1504,9 @@ input[data-slot='input-group-control']:is(:-webkit-autofill, :autofill):focus-vi
 @utility grid-rows-content-fill {
   grid-template-rows: auto 1fr;
 }
+@utility grid-rows-fill-content {
+  grid-template-rows: 1fr auto;
+}
 
 #launch:not([hidden]) {
   position: fixed;

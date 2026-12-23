@@ -69,6 +69,9 @@
 @utility grid-cols-exam-workbench {
   grid-template-columns: 15rem minmax(0, 1fr) 26.25rem;
 }
+@utility grid-cols-fill-content {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
 
 @utility zoom-compact-wide {
   zoom: 0.34;
