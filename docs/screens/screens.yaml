@@ -1173,7 +1173,7 @@ screens:
   roles: [learner]
   primary_action: Resume the attempt started last, else open the newest exam not taken (TPK-CLI-66)
   functional_source: [docs/product/features/topik-exam-client.md]
-  impl: [apps/web/src/features/exams/screens/exam-hub-screen.tsx, apps/web/src/features/exams/hooks/use-exam-hub.ts, apps/web/src/features/exams/ui/exam-hub-view.tsx, apps/web/src/features/exams/ui/exam-list-row.tsx, apps/web/src/features/exams/ui/open-attempt-row.tsx, apps/web/src/features/exams/ui/exam-blocks.tsx, apps/web/src/features/exams/ui/exam-ui.ts]
+  impl: [apps/web/src/features/exams/screens/exam-hub-screen.tsx, apps/web/src/features/exams/hooks/use-exam-hub.ts, apps/web/src/features/exams/ui/exam-hub-view.tsx, apps/web/src/features/exams/ui/exam-hub-stage.tsx, apps/web/src/features/exams/ui/exam-hub-shortcuts.tsx, apps/web/src/features/exams/ui/exam-format-card.tsx, apps/web/src/features/exams/ui/exam-format-sheets.tsx, apps/web/src/features/exams/ui/exam-hub-remediations.tsx, apps/web/src/features/exams/ui/exam-readiness-block.tsx, apps/web/src/features/exams/ui/exam-list-row.tsx, apps/web/src/features/exams/ui/exam-blocks.tsx, apps/web/src/features/exams/ui/exam-ui.ts]
   layouts: [mobile, desktop]
   state_na: {access: 'inherited:SCR-C-SHELL', interaction: 'Read-only view: its interactions are navigation/filter actions (actions.yaml) with no presentation state of their own.'}
   lifecycle: EXISTING
@@ -1441,11 +1441,11 @@ screens:
   parent: SCR-C-EXAM-HUB
   roles: [learner]
   functional_source: [docs/plans/exam-mastery-wbs.md]
-  impl: [apps/web/src/features/exams/ui/exam-target-dialog.tsx, apps/web/src/features/exams/ui/exam-readiness-card.tsx, apps/web/src/features/exams/hooks/use-exam-targets.ts]
+  impl: [apps/web/src/features/exams/ui/exam-target-dialog.tsx, apps/web/src/features/exams/ui/exam-readiness-block.tsx, apps/web/src/features/exams/hooks/use-exam-targets.ts]
   layouts: [mobile, desktop]
   state_na: {access: 'inherited:parent screen', connectivity: 'inherited:parent screen', data: 'Opened with data from the parent screen; no fetch of its own.'}
   lifecycle: EXISTING
-  tests: [apps/web/src/features/exams/ui/exam-target-dialog.test.tsx, apps/web/src/features/exams/ui/exam-readiness-card.test.tsx]
+  tests: [apps/web/src/features/exams/ui/exam-target-dialog.test.tsx, apps/web/src/features/exams/ui/exam-readiness-block.test.tsx]
 - id: SCR-C-EXAM-PLACEMENT
   site: SITE-CLIENT
   object: OBJ-EXAM-ATTEMPT

@@ -2437,7 +2437,7 @@ states:
   category: data
   state: No attempt in progress
   trigger: A published exam and no unfinished attempt
-  expected: 'The dark block offers the newest exam not taken of the format used last, else its newest one, else a practice exam (TPK-CLI-66): title, not taken or attempts and best score, question count, minutes, and a link to its page; no progress bar'
+  expected: 'The dark block offers the newest exam not taken of the format used last, else its newest one, else a practice exam (TPK-CLI-66): title, exam.overview.emptyTitle or the attempts and best score, question count, minutes, and a link to its page; no progress bar'
   verify: e2e
 - id: ST-C-EXAM-HUB-OFFLINE
   screen: SCR-C-EXAM-HUB

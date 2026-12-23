@@ -27,7 +27,7 @@ import { ExamFormatCard } from './exam-format-card'
 import { ExamHubRemediations } from './exam-hub-remediations'
 import { ExamHubShortcuts } from './exam-hub-shortcuts'
 import { ExamListRow, type ExamListItem } from './exam-list-row'
-import { ExamReadinessCard } from './exam-readiness-card'
+import { ExamReadinessBlock } from './exam-readiness-block'
 import { ExamTargetDialog } from './exam-target-dialog'
 import { OpenAttemptRowContent, type OpenAttemptItem } from './open-attempt-row'
 import { nth } from './use-part-names'
@@ -127,7 +127,7 @@ function HubBody(props: ExamHubViewProps) {
       <ExamHubRemediations items={remediations ?? []} />
       {readinessFormat != null && onSaveTarget !== undefined ? (
         <>
-          <ExamReadinessCard
+          <ExamReadinessBlock
             formatName={readinessFormat.name}
             target={readinessTarget ?? null}
             readiness={readiness ?? null}
