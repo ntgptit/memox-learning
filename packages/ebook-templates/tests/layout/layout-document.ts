@@ -147,6 +147,7 @@ const blocks: EbookBlock[] = [
     blockId: 'lay-narrow-table',
     kind: 'cue-table',
     payload: {
+      caption: '우리 반 친구들이 좋아하는 음식과 자주 하는 운동을 조사한 결과',
       headers: ['이름', '좋아하는 음식', '자주 하는 운동', '도시'],
       rows: [
         { lineId: 'near-1', cells: ['민수', '비빔밥', '수영', '서울'] },
@@ -215,6 +216,21 @@ const blocks: EbookBlock[] = [
         },
       ],
     },
+  },
+  {
+    blockId: 'lay-tip-short',
+    kind: 'page-note',
+    payload: { tone: 'tip', title: 'TIPS', body: '듣기 전에 질문을 먼저 읽으세요.' },
+  },
+  {
+    blockId: 'lay-tip-long',
+    kind: 'page-note',
+    payload: { tone: 'tip', title: '-(으)ㄹ 것 같다 · -(으)ㄹ 모양이다 · -(으)ㄹ 텐데', body: '세 문형은 모두 짐작을 나타내지만 -은가 하는 의문과는 다릅니다.' },
+  },
+  {
+    blockId: 'lay-note-long',
+    kind: 'page-note',
+    payload: { tone: 'info', title: '글의 순서를 찾을 때 먼저 확인해야 하는 표현과 그 표현의 쓰임', body: '이어 주는 말을 먼저 찾으세요.' },
   },
   {
     blockId: 'lay-gallery',

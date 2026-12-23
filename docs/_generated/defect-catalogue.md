@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 21 | 2 | 4 | 0 | 8 | 35 |
+| Lỗi kỹ thuật | 21 | 2 | 4 | 0 | 9 | 36 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 2 | 4 |
-| **Tổng** | **23** | **2** | **4** | **0** | **10** | **39** |
+| **Tổng** | **23** | **2** | **4** | **0** | **11** | **40** |
 
 Chưa sửa (`OPEN`): **4**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **39/39** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **40/40** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -66,6 +66,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges) | Trang một bộ thẻ có 24 mép lệch 1,5–8 px và một chữ điều khiển xuống dòng ở hàng thẻ | other | minor | OPEN | agent |
 | [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish) | Minh hoạ mặc định của bộ thẻ trông trẻ con, như đồ chơi | other | minor | FIXED | user |
 | [2026-12-23-ebook-answers-say-missing-media-while-loading](#2026-12-23-ebook-answers-say-missing-media-while-loading) | Câu đã chấm hiện "Thiếu media ngoại tuyến" trong lúc ảnh và âm thanh còn đang tải | async-state | minor | FIXED | agent |
+| [2026-12-23-ebook-long-title-in-pill-wraps](#2026-12-23-ebook-long-title-in-pill-wraps) | Tiêu đề dài trong nhãn viên thuốc của hộp tip xuống hai dòng thành cục méo, đuôi ngữ pháp bị ngắt sau dấu gạch | ui-regression | minor | FIXED | user |
 | [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load) | Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh | verification-gap | minor | OPEN | test |
 | [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load) | Test tích hợp màn ôn (Guess, "Tôi quên từ này") đỏ một lần trong gate, chạy riêng thì xanh | other | minor | OPEN | gate |
 
@@ -92,6 +93,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales) | Thẻ hiện mức thuộc 5 nấc cạnh hộp ôn 1..7, và số nấc khác nhau giữa danh sách thẻ và Tiến độ | rule-ambiguity | minor | FIXED | user | Dự án có vẻ đang có lẫn lộn giữa 2 khái niệm 5 nấc và 7 box trong app. Thiết kế ban đầu là 7box | Test của từng công thức chỉ kiểm công thức đó, không test nào so cùng một thẻ giữa hai màn; test của danh sách thẻ khẳng định "Hộp 1" và "0 nấc" cùng lúc mà co… |
 | [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced) | Nút đặt lại tiến độ chương nằm xấu ở cuối hàng, ngang hàng với mũi tên và lặp ở mọi dòng | ui-regression | minor | FIXED | user | Cái vị trí nút reset đặt xấu thế? | Agent có xem ảnh 360 px nhưng dữ liệu mẫu chỉ có vài chương đã đọc và tên ngắn, và chỉ soát thẳng hàng, vùng chạm, tràn; không soát việc phụ có nổi bằng việc c… |
 | [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish) | Minh hoạ mặc định của bộ thẻ trông trẻ con, như đồ chơi | other | minor | FIXED | user | Vẽ lại svg cho toàn bộ svg sử dụng cho bộ thẻ. Nhìn đang rất trẻ con, không chuyên nghiệp lắm | Test chỉ kiểm khung, token và số phần tử; không có phép đo nào cho vẻ trẻ con, và lần duyệt trước chỉ có một phong cách nên không có gì để so. |
+| [2026-12-23-ebook-long-title-in-pill-wraps](#2026-12-23-ebook-long-title-in-pill-wraps) | Tiêu đề dài trong nhãn viên thuốc của hộp tip xuống hai dòng thành cục méo, đuôi ngữ pháp bị ngắt sau dấu gạch | ui-regression | minor | FIXED | user | Đoạn title này mày làm cái gì mà nhìn tởm thế? | Agent đã gửi chính ảnh có lỗi này mà chỉ soát phần bảng đang sửa, và chỉ nêu chỗ ngắt dòng như việc còn lại. Bộ luật đo không có luật về nhãn bo tròn hay chỗ n… |
 
 ## Pattern kỹ thuật
 
@@ -114,7 +116,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `requirement-misread` | 0 | — |
 | `visual-hierarchy-gap` | 3 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips), [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges) |
 | `implicit-state-clobbered` | 1 | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) |
-| `verification-scope-gap` | 3 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list), [2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout) |
+| `verification-scope-gap` | 4 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list), [2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout), [2026-12-23-ebook-long-title-in-pill-wraps](#2026-12-23-ebook-long-title-in-pill-wraps) |
 | `spec-rule-gap` | 8 · **lặp lại** | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave), [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales), [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish), [2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position) |
 
 **`default-behaviour-unoverridden`** — Một mặc định của framework/trình duyệt/thư viện làm việc không mong muốn và code không ghi đè (router cuộn lên đầu, thanh cuộn hiện, vai trò ARIA mặc định).
@@ -211,6 +213,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `guard`: Luật `table-scroll` coi mọi bảng phải vuốt ngang là lỗi, ở trang mẫu trong gate và ở chương thật. ([2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout))
 - [ ] `guard`: Bước `ebook-layout` của `pnpm gate` dựng trang mẫu có đủ các tổ hợp trên, cho mọi volume, bằng Chromium thật ở 360 và 1440 px; mỗi luật tự kiểm trên một ví dụ hỏng. ([2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout))
 - [ ] `tooling`: Cùng bộ luật chạy trên chương thật trong `grid-ebook.mjs`, nên tổ hợp mới lộ ra ở sách thật được thêm vào trang mẫu bằng đúng luật đã bắt nó. ([2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout))
+- [ ] `guard`: Luật `pill-wrap` và `ending-split` chạy trong gate trên trang mẫu có hộp tip, ghi chú và tiêu đề bảng dài, và trên chương thật trong grid-ebook. ([2026-12-23-ebook-long-title-in-pill-wraps](#2026-12-23-ebook-long-title-in-pill-wraps))
+- [ ] `test`: Tách tiêu đề hộp tip, và giữ dấu gạch với đuôi ngữ pháp mà không đổi chữ. ([2026-12-23-ebook-long-title-in-pill-wraps](#2026-12-23-ebook-long-title-in-pill-wraps))
 - [ ] `test`: Mở mỗi chương thì trang về đầu đúng một lần. ([2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll))
 - [ ] `test`: Nút sang chương sau gửi giờ bấm; chỗ đọc cũ hơn giờ đó bị bỏ, mới hơn thì giữ. ([2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll))
 
@@ -1450,6 +1454,49 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `tooling`: Cùng bộ luật chạy trên chương thật trong `grid-ebook.mjs`, nên tổ hợp mới lộ ra ở sách thật được thêm vào trang mẫu bằng đúng luật đã bắt nó. (`tools/ebook-pipeline/reading-rules.mjs`)
 - **File liên quan:** `packages/ebook-templates/src/core/blocks/content-blocks.tsx`, `packages/ebook-templates/src/core/blocks/exercise-choice.tsx`, `packages/ebook-templates/src/core/blocks/exercise-table.tsx`, `packages/ebook-templates/src/core/blocks/exercise-session.tsx`, `packages/ebook-templates/src/core/blocks/exercise-groups.tsx`, `packages/ebook-templates/src/core/blocks/chart-block.tsx`, `packages/ebook-templates/src/core/kit/context.tsx`, `packages/ebook-templates/src/core/primitives/book-table-notes.tsx`, `packages/ebook-templates/src/core/primitives/book-table-stack.ts`, `packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/ranking-table.tsx`, `packages/ebook-templates/src/series/korean-general/kit.tsx`
 - **Thẻ:** `ebook`, `layout`, `table`, `alignment`, `mobile`, `grid`
+
+<a id="2026-12-23-ebook-long-title-in-pill-wraps"></a>
+### 2026-12-23-ebook-long-title-in-pill-wraps — Tiêu đề dài trong nhãn viên thuốc của hộp tip xuống hai dòng thành cục méo, đuôi ngữ pháp bị ngắt sau dấu gạch
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** ebooks
+- **Người dùng nói:**
+  > Đoạn title này mày làm cái gì mà nhìn tởm thế?
+- **Triệu chứng:**
+  Ở 360 px, hộp tip của trang ngữ pháp quyển 4 hiện tiêu đề dài trong nhãn nền đậm bo tròn hai đầu, chữ xuống hai dòng, dòng sau chỉ còn một từ. Trong bảng ngay trên, "-은가 보다" bị ngắt thành "-" cuối dòng và "은가 보다" ở dòng sau.
+- **Nguyên nhân trực tiếp:**
+  `SeriesNoteCallout` đặt nguyên tiêu đề vào nhãn `rounded-full` vốn vẽ cho chữ "TIPS". Trình duyệt được phép ngắt dòng sau dấu gạch nối, và `renderInlineEmphasis` không giữ dấu gạch với đuôi đứng sau nó.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao nhãn méo? Bo tròn hai đầu chỉ đúng khi chữ nằm trên một dòng, mà tiêu đề dài hơn bề rộng hộp.
+  2. Vì sao tiêu đề dài vào nhãn? Component coi mọi `title` là từ nhãn ngắn; dữ liệu có cả "TIPS", "TIPS và nội dung" và tiêu đề ngữ pháp dài.
+  3. Vì sao không ai thấy? Trang mẫu của bộ kiểm không có hộp tip với tiêu đề dài, và không luật nào đo số dòng trong nhãn.
+- **Nguyên nhân gốc:**
+  Trang mẫu chỉ chứa loại khối đã từng hỏng, nên khối nhận chữ tự do khác (hộp tip, nhãn tiêu đề bảng) chưa bao giờ được thử với chữ dài.
+- **Cách sửa:**
+  Hộp tip tách tiêu đề: từ nhãn ngắn ở lại trong nhãn, phần nội dung hoặc tiêu đề dài thành tiêu đề chữ đậm không nền. Các nhãn của sách 합격 레시피 bo góc bằng nửa chiều cao một dòng, nên một dòng vẫn là viên thuốc, hai dòng là khung bo góc.
+  `renderInlineEmphasis` giữ dấu gạch và đuôi ngữ pháp trên cùng một dòng, chữ không đổi; hộp quy tắc phát âm trước đây in chữ thẳng nay cũng đi qua hàm này.
+- **Phát hiện thế nào:**
+  Người dùng phóng to ảnh trang thật ở 360 px. Hai luật mới chạy trên bản dựng trước khi sửa: 1 nhãn xuống dòng và 81 chỗ ngắt sau dấu gạch (66 ở 360 px, 15 ở 1440 px) trong 90 chương đo được.
+- **Vì sao lọt qua các kiểm tra:**
+  Agent đã gửi chính ảnh có lỗi này mà chỉ soát phần bảng đang sửa, và chỉ nêu chỗ ngắt dòng như việc còn lại. Bộ luật đo không có luật về nhãn bo tròn hay chỗ ngắt dòng; trang mẫu không có hộp tip.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Mọi chữ đi qua `renderInlineEmphasis` ở tất cả các quyển; hộp tip của 6 quyển Tiếng Hàn tổng hợp; nhãn tiêu đề của sách 합격 레시피.
+  - Đã kiểm: Test của package, bộ kiểm bố cục 7 quyển ở 360 và 1440 px, đo lại 91 chương thật của 6 quyển, không còn lỗi nào. (`packages/ebook-templates/tests/tip-title.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'rounded-full' packages/ebook-templates/src -g '*.tsx'`
+  - `fixed` packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/ranking-table.tsx: Nhãn tiêu đề bảng xuống hai dòng ở 360 px, luật mới bắt được.
+  - `fixed` packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/recipe-notes.tsx: Nhãn của ghi chú giải thích, cùng lỗi; bản vẽ thứ hai của nhãn này ở page-layout.tsx sửa cùng cách.
+  - `fixed` packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/kit.tsx: Nhãn tiêu đề đề thi, luật mới bắt được trên trang mẫu có sẵn.
+  - `fixed` packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/q53-infographic.tsx: Nhãn tiêu đề ô của câu 53 nhận chữ tự do, được phép xuống dòng ở điện thoại.
+  - `not_applicable` packages/ebook-templates/src/core/study-guide/evidence-overlay.tsx: Chữ dài trong nhãn dẫn chứng bị cắt bằng dấu ba chấm, không xuống dòng.
+  - `not_applicable` packages/ebook-templates/src/core/primitives/book-grade-badge.tsx: Chữ là nhãn trạng thái cố định của app, không phải nội dung sách.
+- **Phòng ngừa:**
+  - `guard`: Luật `pill-wrap` và `ending-split` chạy trong gate trên trang mẫu có hộp tip, ghi chú và tiêu đề bảng dài, và trên chương thật trong grid-ebook. (`tools/ebook-pipeline/reading-rules.mjs`)
+  - `test`: Tách tiêu đề hộp tip, và giữ dấu gạch với đuôi ngữ pháp mà không đổi chữ. (`packages/ebook-templates/tests/tip-title.test.tsx`)
+- **File liên quan:** `packages/ebook-templates/src/series/korean-general/pronunciation-rule-box.tsx`, `packages/ebook-templates/src/series/korean-general/kit.tsx`, `packages/ebook-templates/src/series/korean-general/tip-title.ts`, `packages/ebook-templates/src/core/primitives/book-inline-text.tsx`, `packages/ebook-templates/src/core/strategies/page-layout.tsx`, `packages/ebook-templates/tests/layout/layout-document.ts`
+- **Thẻ:** `ebook`, `tip`, `pill`, `line-break`, `mobile`
 
 <a id="2026-12-23-ebook-reader-answer-test-fails-under-load"></a>
 ### 2026-12-23-ebook-reader-answer-test-fails-under-load — Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh

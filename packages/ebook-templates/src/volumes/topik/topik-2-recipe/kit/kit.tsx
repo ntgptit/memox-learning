@@ -222,7 +222,7 @@ function ExamPill({
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <h3
           data-section-variant="exam-pill"
-          className="tr-exam-pill inline-flex max-w-full flex-wrap items-baseline gap-x-2 self-start rounded-full border px-6 py-2 text-base font-bold tracking-tight sm:text-lg"
+          className="tr-exam-pill inline-flex max-w-full flex-wrap items-baseline gap-x-2 self-start rounded-[calc(0.5lh+0.5rem)] border px-6 py-2 text-base font-bold tracking-tight sm:text-lg"
         >
           <span>{renderInlineEmphasis(badge)}</span>
           <span>{renderInlineEmphasis(title)}</span>

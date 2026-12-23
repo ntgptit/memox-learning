@@ -14,6 +14,7 @@ import type {
   HangeulStrokeRow,
 } from '../../core/kit/contract.ts'
 import { HangeulStrokeDiagram } from './hangeul-strokes.tsx'
+import { splitTipTitle } from './tip-title.ts'
 
 function RibbonSectionBanner({ title, subtitle }: { title: string; subtitle?: string }) {
   const clipId = useId()
@@ -123,11 +124,15 @@ function SeriesNoteCallout({
 }) {
   const host = useHost()
   if (tone === 'tip') {
+    const { label, heading } = splitTipTitle(title ?? host.t('ebook.tip.badge'))
     return (
       <aside data-tone={tone} className="kg-tip-callout flex flex-col gap-2 rounded-2xl border p-4 text-sm">
-        <span className="kg-subbar-badge self-start rounded-full px-3 py-0.5 text-sm font-extrabold uppercase tracking-wider">
-          {title ? renderInlineEmphasis(title) : host.t('ebook.tip.badge')}
-        </span>
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+          {label ? (
+            <span className="kg-subbar-badge rounded-full px-3 py-0.5 text-sm font-extrabold uppercase tracking-wider">{renderInlineEmphasis(label)}</span>
+          ) : null}
+          {heading ? <span className="kg-accent-ink text-balance text-base font-bold leading-snug">{renderInlineEmphasis(heading.replaceAll(' · ', '\u00A0· '))}</span> : null}
+        </div>
         <div className="leading-relaxed">{children}</div>
       </aside>
     )

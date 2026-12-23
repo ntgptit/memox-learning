@@ -12,6 +12,23 @@ export { stripInlineEmphasis }
 const OPEN_PAREN_END = /([(\uFF08])$/
 const CLOSE_PAREN_START = /^([)\uFF09][.,\u3002\uFF0C]?)/
 
+const ENDING_START = /(?<![^\s/(\u00B7])([-\u2013][\uAC00-\uD7A3\u3131-\u3163(][^\s/,]{0,7})/gu
+
+function keepEndingsWhole(text: string, key: string): ReactNode[] {
+  return text
+    .split(ENDING_START)
+    .map((part, idx) =>
+      idx % 2 === 1 ? (
+        <span key={`${key}-ending-${String(idx)}`} className="whitespace-nowrap">
+          {part}
+        </span>
+      ) : (
+        part
+      ),
+    )
+    .filter((part) => part !== '')
+}
+
 function renderBlankNode(node: Extract<InlineNode, { kind: 'blank' }>, key: string): ReactNode {
   return (
     <span key={key} data-inline-blank={node.label ?? ''} className="eb-inline-blank">
@@ -32,7 +49,7 @@ function renderNodes(nodes: readonly InlineNode[], prefix: string): ReactNode[] 
       const openMatch = next?.kind === 'blank' ? OPEN_PAREN_END.exec(node.text) : null
       if (openMatch && next?.kind === 'blank') {
         const before = node.text.slice(0, node.text.length - openMatch[1]!.length)
-        if (before.length > 0) out.push(before)
+        if (before.length > 0) out.push(...keepEndingsWhole(before, key))
         const afterNode = nodes[idx + 2]
         const closeMatch = afterNode?.kind === 'text' ? CLOSE_PAREN_START.exec(afterNode.text) : null
         const closeText = closeMatch?.[1] ?? ''
@@ -45,14 +62,14 @@ function renderNodes(nodes: readonly InlineNode[], prefix: string): ReactNode[] 
         )
         if (closeMatch && afterNode?.kind === 'text') {
           const rest = afterNode.text.slice(closeText.length)
-          if (rest.length > 0) out.push(rest)
+          if (rest.length > 0) out.push(...keepEndingsWhole(rest, `${key}-rest`))
           idx += 3
         } else {
           idx += 2
         }
         continue
       }
-      out.push(node.text)
+      out.push(...keepEndingsWhole(node.text, key))
       idx += 1
       continue
     }
@@ -105,7 +122,7 @@ function renderNodes(nodes: readonly InlineNode[], prefix: string): ReactNode[] 
             </span>,
           )
           const rest = afterNode.text.slice(closeText.length)
-          if (rest.length > 0) out.push(rest)
+          if (rest.length > 0) out.push(...keepEndingsWhole(rest, `${key}-rest`))
           idx += 2
           continue
         }
@@ -120,6 +137,9 @@ function renderNodes(nodes: readonly InlineNode[], prefix: string): ReactNode[] 
 
 export function renderInlineEmphasis(text: string | undefined): ReactNode {
   if (text === undefined) return null
-  if (!hasFastInlineSyntax(text)) return text
+  if (!hasFastInlineSyntax(text)) {
+    const parts = keepEndingsWhole(text, 'n')
+    return parts.some((part) => typeof part !== 'string') ? parts : text
+  }
   return renderNodes(parseInlineNodes(text), 'n')
 }

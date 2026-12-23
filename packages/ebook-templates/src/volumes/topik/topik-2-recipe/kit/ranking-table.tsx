@@ -35,7 +35,7 @@ function RankingTopBar({
   return (
     <div className="flex flex-wrap items-end justify-between gap-2">
       {caption ? (
-        <span className={`${isRanking ? 'tr-ranking-pill px-4 py-1 sm:px-5' : 'tr-table-pill rounded-full px-3.5 py-1 sm:px-4'} text-xs font-bold sm:text-sm`}>
+        <span className={`${isRanking ? 'tr-ranking-pill px-4 py-1 sm:px-5' : 'tr-table-pill rounded-[calc(0.5lh+0.25rem)] px-3.5 py-1 sm:px-4'} text-xs font-bold sm:text-sm`}>
           {renderInlineEmphasis(caption)}
         </span>
       ) : (

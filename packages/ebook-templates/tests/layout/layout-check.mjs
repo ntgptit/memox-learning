@@ -25,6 +25,8 @@ const BROKEN = `<body style="margin:0;font:14px/20px sans-serif"><div data-page-
   <div style="display:flex;align-items:flex-start"><figure style="margin:0;height:50px;width:50px">a</figure><figure style="margin:0;height:80px;width:50px"><figcaption>ⓐ · ⓐ cake</figcaption></figure></div>
   <div data-numbered-row style="display:flex;align-items:flex-start"><span>(1)</span><div><img width="40" height="40" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA="></div></div>
   <div style="display:flex"><span data-item-group-number>(1)</span><div style="padding-top:16px">text</div></div>
+  <div style="width:80px"><span style="display:inline-block;border-radius:999px;background:#c04">long title here</span></div>
+  <div style="width:30px">aa -은가</div>
 </div></body>`
 
 function argOf(name) {

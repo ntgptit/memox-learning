@@ -9,7 +9,9 @@
 //   group-number    a group number that is not level with the first line of the framed text beside it
 //   number-inset    an item number that does not start on the left edge of its row
 //   caption-repeat  a caption that prints its marker twice ("ⓐ · ⓐ …")
-export const READING_RULES = ['squashed-cell', 'table-scroll', 'choice-indent', 'figure-row', 'number-thumb', 'group-number', 'number-inset', 'caption-repeat']
+//   pill-wrap       a fully rounded label whose text runs over two or more lines: a pill holds one short line, a long title is a heading
+//   ending-split    a line that breaks between the dash of a grammar ending and the ending ("-" / "은가 보다")
+export const READING_RULES = ['squashed-cell', 'table-scroll', 'choice-indent', 'figure-row', 'number-thumb', 'group-number', 'number-inset', 'caption-repeat', 'pill-wrap', 'ending-split']
 
 /** Runs in the page (page.evaluate): self-contained, reads the DOM only. Returns [{ rule, page, delta, text }]. */
 export function collectReadingReport() {
@@ -99,6 +101,44 @@ export function collectReadingReport() {
 
   for (const caption of all('figcaption')) {
     if (/^([ⓐ-ⓩ①-⑳])\s*·\s*\1/u.test(caption.textContent.trim())) add('caption-repeat', caption, 1)
+  }
+
+  const textNodes = (el) => {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+    const nodes = []
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) if (node.textContent.trim() && visible(node.parentElement)) nodes.push(node)
+    return nodes
+  }
+  const rectsOf = (node, start, end) => {
+    const range = document.createRange()
+    range.setStart(node, start)
+    range.setEnd(node, end)
+    return [...range.getClientRects()].filter((rect) => rect.width > 0.5)
+  }
+
+  for (const pill of all('*')) {
+    const style = getComputedStyle(pill)
+    const box = pill.getBoundingClientRect()
+    const drawn = !['rgba(0, 0, 0, 0)', 'transparent'].includes(style.backgroundColor) || parseFloat(style.borderTopWidth) > 0
+    if (!drawn || style.borderTopLeftRadius.includes('%') || parseFloat(style.borderTopLeftRadius) < box.height / 2) continue
+    const rects = textNodes(pill).flatMap((node) => rectsOf(node, 0, node.length)).sort((a, b) => a.top - b.top)
+    let lines = 0
+    let bottom = -Infinity
+    for (const rect of rects) {
+      if (rect.top >= bottom - 2) lines += 1
+      bottom = Math.max(bottom, rect.bottom)
+    }
+    if (lines >= 2) add('pill-wrap', pill, lines)
+  }
+
+  for (const page of document.querySelectorAll('[data-page-id]')) {
+    for (const node of textNodes(page)) {
+      for (const match of node.textContent.matchAll(/(?<![^\s/(·])[-–](?=[가-힣ㄱ-ㅎㅏ-ㅣ(])/gu)) {
+        const dash = rectsOf(node, match.index, match.index + 1)[0]
+        const ending = rectsOf(node, match.index + 1, match.index + 2)[0]
+        if (dash && ending && ending.top >= dash.bottom - 2) add('ending-split', node.parentElement, ending.top - dash.top)
+      }
+    }
   }
   return found
 }
