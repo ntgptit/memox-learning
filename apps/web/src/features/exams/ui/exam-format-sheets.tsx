@@ -4,7 +4,7 @@ const HEAD = 'M0 26V10A10 10 0 0 1 10 0h96a10 10 0 0 1 10 10v16z'
 const SHEET = 'shrink-0 w-auto drop-shadow-md'
 
 const ANSWERS = [1, 3, 0, 2, 1, 0, 3, 2, 2, 1, 3, 0] as const
-const CHOICES = [0, 1, 2, 3] as const
+const CHOICE_COUNT = 4
 const ANSWER_COLUMNS = 2
 
 export function AnswerSheet({ part, className }: { part?: string; className?: string }) {
@@ -20,7 +20,7 @@ export function AnswerSheet({ part, className }: { part?: string; className?: st
         </g>
         {ANSWERS.map((answer, question) => (
           <g key={question} transform={`translate(${question % ANSWER_COLUMNS === 0 ? 14 : 66} ${44 + 17 * Math.floor(question / ANSWER_COLUMNS)})`}>
-            {CHOICES.map((choice) =>
+            {Array.from({ length: CHOICE_COUNT }, (_, choice) =>
               choice === answer ? (
                 <circle key={choice} cx={choice * 12} r="4" className="fill-pillar-exam-foreground" />
               ) : (

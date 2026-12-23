@@ -43,7 +43,7 @@ export function ExamHubShortcuts({ mistakeSummary = { dueCount: 0, total: 0 }, b
           const part = `quick/${nth('q', index)}`
           return (
             <li key={to} className="min-w-0">
-              <AppLink to={to} data-part={part} className={cn('group flex flex-col items-center gap-2 text-center text-foreground', beside && 'lg:min-h-15 lg:flex-row lg:gap-3.5 lg:text-left')}>
+              <AppLink to={to} data-part={part} className={cn('group flex flex-col items-center gap-2 rounded-2xl text-center text-foreground', beside && 'lg:min-h-15 lg:flex-row lg:gap-3.5 lg:text-left')}>
                 <span aria-hidden="true" data-part={`${part}/ti`} className={cn('relative grid size-13 shrink-0 place-items-center rounded-2xl', beside && 'lg:size-11 lg:rounded-xl', tile)}>
                   <Icon className={cn('size-5.5', beside && 'lg:size-5')} />
                   {due === 0 ? null : (

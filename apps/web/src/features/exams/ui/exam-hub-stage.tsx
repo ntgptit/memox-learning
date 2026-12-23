@@ -138,7 +138,7 @@ export function ExamHubStage({ item }: { item: ExamHubStageItem }) {
       }
       others={
         others === 0 ? undefined : (
-          <AppLink to="/exams/open" data-part="band/more" className="inline-flex min-h-11 items-center justify-between gap-1 type-label whitespace-nowrap text-foreground md:min-h-13 md:type-button">
+          <AppLink to="/exams/open" data-part="band/more" className="inline-flex min-h-11 items-center justify-between gap-1 rounded-xl type-label whitespace-nowrap text-foreground md:min-h-13 md:type-button">
             {t('exam.hub.stage.others', { count: others })}
             <ChevronRightIcon aria-hidden="true" className="size-4.5 shrink-0" />
           </AppLink>

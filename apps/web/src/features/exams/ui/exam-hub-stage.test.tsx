@@ -84,7 +84,7 @@ describe('ExamHubStage with an attempt in progress (ST-C-EXAM-HUB-IN-PROGRESS, A
   it('keeps the link to the other attempts on one line, under the button when the words are too narrow for both', async () => {
     await renderWithRouter(<ExamHubStage item={resume({}, 1)} />)
     const more = await screen.findByRole('link', { name: '1 bài dở khác' })
-    expect(more).toHaveClass('whitespace-nowrap')
+    expect(more).toHaveClass('whitespace-nowrap', 'rounded-xl')
     expect(more).not.toHaveClass('md:px-3')
     expect(more.parentElement).toHaveClass('md:flex-wrap', 'md:gap-x-6')
   })

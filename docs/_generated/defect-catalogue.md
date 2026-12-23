@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 19 | 2 | 4 | 0 | 8 | 33 |
+| Lỗi kỹ thuật | 21 | 2 | 5 | 0 | 8 | 36 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 2 | 4 |
-| **Tổng** | **21** | **2** | **4** | **0** | **10** | **37** |
+| **Tổng** | **23** | **2** | **5** | **0** | **10** | **40** |
 
-Chưa sửa (`OPEN`): **4**.
+Chưa sửa (`OPEN`): **5**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **37/37** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **40/40** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -28,6 +28,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges) | Trang một bộ thẻ có 24 mép lệch 1,5–8 px và một chữ điều khiển xuống dòng ở hàng thẻ | other | minor | OPEN | agent |
 | [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load) | Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh | verification-gap | minor | OPEN | test |
 | [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load) | Test tích hợp màn ôn (Guess, "Tôi quên từ này") đỏ một lần trong gate, chạy riêng thì xanh | other | minor | OPEN | gate |
+| [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon) | Mục "Lớp học" ở thanh trên nằm dưới biểu tượng tìm kiếm ở 768–820 px khi cỡ chữ Lớn hoặc Rất lớn | ui-regression | minor | OPEN | agent |
 
 ## 1. Lỗi kỹ thuật
 
@@ -49,6 +50,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error) | Bài viết quá dài lại báo lỗi mạng | other | major | FIXED | agent |
 | [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment) | Nghe sai đoạn khi hai câu dùng chung một tệp âm thanh | async-state | major | FIXED | agent |
 | [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off) | Số chữ 원고지 không khớp tờ giấy, dấu nháy sai chỗ ở mép dòng | data-integrity | major | FIXED | agent |
+| [2026-12-23-exam-hub-button-jumps-when-sheet-hides](#2026-12-23-exam-hub-button-jumps-when-sheet-hides) | Khối tối trang Luyện thi có thanh tiến độ và nút nhảy lên góc phải khi tờ đề ẩn (cỡ chữ Rất lớn, lúc đang tải) | ui-regression | major | FIXED | agent |
 | [2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll) | Nút sang chương sau của trình đọc truyện mở chương mới ở cuối trang hoặc chỗ đọc cũ, không ở đầu trang | ui-regression | major | FIXED | user |
 | [2026-12-23-reader-redraws-whole-chapter-on-scroll](#2026-12-23-reader-redraws-whole-chapter-on-scroll) | Trình đọc truyện vẽ lại cả chương ở mỗi nhịp cuộn, chương dài cuộn giật | performance | major | FIXED | agent |
 | [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds) | Mở chương truyện rất chậm khi truyện nằm trong thư viện, LEFT JOIN tới view PowerSync quét cả bảng | performance | major | FIXED | user |
@@ -60,12 +62,14 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size) | Lượt đêm 2026-12-22 đỏ ở test đo thời gian, ebook-art-gen và 59 dòng đo giao diện | verification-gap | minor | OPEN | gate |
 | [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug) | Test pointerMatches đỏ vì Chromium mới không còn làm mất pointer coarse sau khi chụp fullPage | compat | minor | FIXED | gate |
 | [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second) | Nhớ lại: đồng hồ chạy khi app bị ẩn, có lúc hiện 11 giây | async-state | minor | FIXED | agent |
+| [2026-12-23-answer-sheet-numbers-fail-choice-list-guard](#2026-12-23-answer-sheet-numbers-fail-choice-list-guard) | Tờ 답안지 vẽ trong ui/ có mảng số, làm đỏ guard "danh sách lựa chọn nằm cùng luật kiểm" | verification-gap | minor | FIXED | gate |
 | [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced) | Nút đặt lại tiến độ chương nằm xấu ở cuối hàng, ngang hàng với mũi tên và lặp ở mọi dòng | ui-regression | minor | FIXED | user |
 | [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph) | Lưu chương truyện ghi lại mọi đoạn dù không đổi, máy người đọc tải lại cả chương | performance | minor | FIXED | agent |
 | [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges) | Trang một bộ thẻ có 24 mép lệch 1,5–8 px và một chữ điều khiển xuống dòng ở hàng thẻ | other | minor | OPEN | agent |
 | [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish) | Minh hoạ mặc định của bộ thẻ trông trẻ con, như đồ chơi | other | minor | FIXED | user |
 | [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load) | Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh | verification-gap | minor | OPEN | test |
 | [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load) | Test tích hợp màn ôn (Guess, "Tôi quên từ này") đỏ một lần trong gate, chạy riêng thì xanh | other | minor | OPEN | gate |
+| [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon) | Mục "Lớp học" ở thanh trên nằm dưới biểu tượng tìm kiếm ở 768–820 px khi cỡ chữ Lớn hoặc Rất lớn | ui-regression | minor | OPEN | agent |
 
 ## 2. Lỗi nghiệp vụ
 
@@ -98,7 +102,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 
 | Pattern | Đã gặp | Mục |
 |---|---|---|
-| `default-behaviour-unoverridden` | 3 · **lặp lại** | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background), [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking), [2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll) |
+| `default-behaviour-unoverridden` | 4 · **lặp lại** | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background), [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking), [2026-12-23-exam-hub-button-jumps-when-sheet-hides](#2026-12-23-exam-hub-button-jumps-when-sheet-hides), [2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll) |
 | `transient-state-as-stable` | 3 · **lặp lại** | [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused), [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card), [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers) |
 | `unstable-dependency-loop` | 1 | [2026-12-23-reader-redraws-whole-chapter-on-scroll](#2026-12-23-reader-redraws-whole-chapter-on-scroll) |
 | `shared-change-unchecked-consumers` | 0 | — |
@@ -112,7 +116,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `requirement-misread` | 0 | — |
 | `visual-hierarchy-gap` | 3 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips), [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges) |
 | `implicit-state-clobbered` | 1 | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) |
-| `verification-scope-gap` | 2 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list) |
+| `verification-scope-gap` | 4 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list), [2026-12-23-answer-sheet-numbers-fail-choice-list-guard](#2026-12-23-answer-sheet-numbers-fail-choice-list-guard), [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon) |
 | `spec-rule-gap` | 8 · **lặp lại** | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave), [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales), [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish), [2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position) |
 
 **`default-behaviour-unoverridden`** — Một mặc định của framework/trình duyệt/thư viện làm việc không mong muốn và code không ghi đè (router cuộn lên đầu, thanh cuộn hiện, vai trò ARIA mặc định).
@@ -205,13 +209,18 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Cấm các class focus-visible:ring-* cạnh tranh trên trường nhập và focus-visible:border-ring trên Button/TabsTrigger/Toggle/Badge. ([2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus))
 - [ ] `test`: Nút đặt lại đứng ngay sau nhãn của chương, không nằm trong link, và mũi tên là phần tử cuối của hàng. ([2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced))
 - [ ] `guard`: verify:screen hiểu link rỗng phủ cả hàng không che chữ, và vẫn bắt link có nền hay có chữ riêng. ([2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced))
+- [ ] `test`: Phần chân của khối tối và của khung chờ luôn ở hàng 2 của lưới. ([2026-12-23-exam-hub-button-jumps-when-sheet-hides](#2026-12-23-exam-hub-button-jumps-when-sheet-hides))
+- [ ] `convention`: Phần tử của lưới mà hàng xóm có thể ẩn (theo cỡ chữ, bề rộng, lúc tải) phải ghi rõ hàng hoặc cột, không dựa vào xếp ô tự động. ([2026-12-23-exam-hub-button-jumps-when-sheet-hides](#2026-12-23-exam-hub-button-jumps-when-sheet-hides))
 - [ ] `test`: Mở mỗi chương thì trang về đầu đúng một lần. ([2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll))
 - [ ] `test`: Nút sang chương sau gửi giờ bấm; chỗ đọc cũ hơn giờ đó bị bỏ, mới hơn thì giữ. ([2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll))
+- [ ] `process`: Sửa ở việc riêng của khung app (chừa chỗ hoặc thu gọn mục ở cỡ chữ lớn), rồi đo bằng verify:screen --widths 768,820 --text-size xl; luật covered của verify-screen đã bắt được lỗi này khi đo đúng bề rộng. ([2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon))
 
 **`verification-gap`** — Kiểm chứng sai hoặc thiếu: ảnh gây hiểu lầm, chưa chụp, đo sai, báo xong khi chưa kiểm
 
 - [ ] `process`: Thêm hoặc đổi tên thư mục skill thì chạy node scripts/check-ui.mjs trước merge và hỏi chủ dự án để thêm tên vào ALLOWED_SKILLS. ([2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list))
 - [ ] `process`: Điều tra riêng từng nhóm; không nới ngưỡng hay tắt test để lượt đêm xanh. ([2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size))
+- [ ] `guard`: Guard có sẵn chặn mảng số mới trong ui/ và screens/ tới khi được ghi lý do. ([2026-12-23-answer-sheet-numbers-fail-choice-list-guard](#2026-12-23-answer-sheet-numbers-fail-choice-list-guard))
+- [ ] `process`: Kế hoạch có tạo file mới trong ui/ hoặc screens/ thì bước kiểm của việc đó chạy thêm src/shared/lib và src/shared/styles, nơi đặt các contract test quét cả repo. ([2026-12-23-answer-sheet-numbers-fail-choice-list-guard](#2026-12-23-answer-sheet-numbers-fail-choice-list-guard))
 - [ ] `process`: Không chạy unit test song song với verify:site khi lấy kết quả; người sửa cần tái hiện dưới tải rồi mới đổi cách chờ, loại trừ khả năng câu trả lời bị mất thật. ([2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load))
 
 **`performance`** — Hiệu năng: giả định nhanh hơn mà đo không đúng, hoặc chậm đi
@@ -1200,6 +1209,39 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **File liên quan:** `apps/web/src/features/exams/hooks/use-exam-writing.ts`, `apps/web/src/features/exams/data/writing-drafts.ts`
 - **Thẻ:** `draft`, `writing`
 
+<a id="2026-12-23-answer-sheet-numbers-fail-choice-list-guard"></a>
+### 2026-12-23-answer-sheet-numbers-fail-choice-list-guard — Tờ 답안지 vẽ trong ui/ có mảng số, làm đỏ guard "danh sách lựa chọn nằm cùng luật kiểm"
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Gate (typecheck, lint, build, CI)
+- **Khu vực:** exams
+- **Triệu chứng:**
+  pnpm gate đỏ ở src/shared/lib/ui-choice-lists.contract.test.ts vì ANSWERS và CHOICES của exam-format-sheets.tsx, dù 901 test của features/exams và shared/ui/objects đều xanh.
+- **Nguyên nhân trực tiếp:**
+  Guard quét mọi mảng số viết hoa trong ui/ và screens/, chỉ bỏ qua tên có trong DRAWING_ONLY; hai mảng dùng để vẽ tờ giấy chưa được ghi ở đó.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao guard đỏ? File mới có hai mảng số trong ui/ mà không có trong danh sách chỉ để vẽ.
+  2. Vì sao tới gate mới biết? Bốn việc sau khi tạo file chỉ chạy test của features/exams và shared/ui/objects.
+  3. Vì sao chỉ chạy hai thư mục đó? Kế hoạch ghi lệnh test theo thư mục được sửa, không ghi các contract test quét cả repo.
+- **Nguyên nhân gốc:**
+  Kế hoạch chọn test theo thư mục được sửa, trong khi luật của repo nằm ở contract test đặt ngoài thư mục đó.
+- **Cách sửa:**
+  CHOICES thay bằng số lượng CHOICE_COUNT; ANSWERS ghi vào DRAWING_ONLY kèm lý do, cùng kiểu BLANK_OPTIONS của ExamPaper.
+- **Phát hiện thế nào:**
+  pnpm gate chạy cả bộ test sau khi merge origin/main, trước khi mở PR.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `none` — Không ảnh hưởng nơi nào khác (đã kiểm phạm vi sửa)
+  - Ảnh hưởng: Chỉ cách khai báo số trong hình vẽ; SVG vẽ ra không đổi
+  - Đã kiểm: src/shared/lib và exam-format-card.test.tsx xanh; pnpm gate chạy lại.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `npx vitest run src/shared/lib (guard quét mọi file của ui/ và screens/)`
+  - Kết luận: Sau khi sửa guard không còn báo file nào.
+- **Phòng ngừa:**
+  - `guard`: Guard có sẵn chặn mảng số mới trong ui/ và screens/ tới khi được ghi lý do. (`apps/web/src/shared/lib/ui-choice-lists.contract.test.ts`)
+  - `process`: Kế hoạch có tạo file mới trong ui/ hoặc screens/ thì bước kiểm của việc đó chạy thêm src/shared/lib và src/shared/styles, nơi đặt các contract test quét cả repo.
+- **File liên quan:** `apps/web/src/features/exams/ui/exam-format-sheets.tsx`, `apps/web/src/shared/lib/ui-choice-lists.contract.test.ts`
+- **Thẻ:** `contract-test`, `gate`, `exams`
+
 <a id="2026-12-23-card-box-shown-on-two-scales"></a>
 ### 2026-12-23-card-box-shown-on-two-scales — Thẻ hiện mức thuộc 5 nấc cạnh hộp ôn 1..7, và số nấc khác nhau giữa danh sách thẻ và Tiến độ
 
@@ -1385,6 +1427,44 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **File liên quan:** `apps/web/src/features/ebooks/screens/ebook-reader-screen.test.tsx`
 - **Thẻ:** `flaky`, `unit-test`, `waitfor`
 
+<a id="2026-12-23-exam-hub-button-jumps-when-sheet-hides"></a>
+### 2026-12-23-exam-hub-button-jumps-when-sheet-hides — Khối tối trang Luyện thi có thanh tiến độ và nút nhảy lên góc phải khi tờ đề ẩn (cỡ chữ Rất lớn, lúc đang tải)
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `default-behaviour-unoverridden`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** exams
+- **Triệu chứng:**
+  Từ 768 px, cỡ chữ Rất lớn: thanh tiến độ và nút "Làm tiếp" nằm ở góc trên bên phải khối tối, chữ bị dồn vào nửa trái, tên đề bị cắt "TOPIK I kỳ…".
+  Khung chờ ở máy tính cũng đặt hai thanh xám của nút ở góc đó.
+- **Nguyên nhân trực tiếp:**
+  Phần chân của khối (thanh tiến độ, nút) không ghi hàng của lưới. Khi ô tờ đề là display none hoặc không được vẽ, luật xếp ô tự động của CSS grid đặt phần chân vào ô trống cạnh phần chữ ở hàng 1.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao nút nhảy lên? Phần chân được xếp tự động vào ô trống đầu tiên, tức cột 2 hàng 1.
+  2. Vì sao ô đó trống? Tờ đề ẩn ở cỡ chữ Rất lớn và khung chờ không vẽ tờ đề, còn bố cục chỉ được viết cho lúc có tờ đề.
+  3. Vì sao không thấy sớm? Bộ đo chỉ hỏi các điều kiện của bản vẽ (tờ đề cân, nút trong màn đầu), không hỏi thứ tự đọc của khối, nên trạng thái thiếu tờ đề luôn đạt.
+  4. Vì sao bộ đo thiếu câu hỏi đó? Danh sách tình huống lấy từ bản vẽ, mà bản vẽ không có hình cho cỡ chữ Rất lớn ở máy tính và cho lúc đang tải.
+- **Nguyên nhân gốc:**
+  Trạng thái "tờ đề không có mặt" không được vẽ hay mô tả trong thiết kế, nên cả code lẫn phép đo đều ngầm giả định tờ đề luôn ở đó.
+- **Cách sửa:**
+  Phần chân ghi rõ row-start-2. Script đo thêm luật: con số, thanh tiến độ, nút phải nối nhau từ trên xuống. Xem ảnh cả trang ở mọi cỡ chữ và khung chờ trước khi báo xong.
+- **Phát hiện thế nào:**
+  Nhìn ảnh cả trang ở 768 và 1024 px, cỡ chữ Rất lớn, trước khi mở PR. Script đo 16 tình huống × 6 bề rộng báo đạt ở đúng các lượt này.
+- **Vì sao lọt qua các kiểm tra:**
+  Script đo coi "tờ đề ẩn" là không có gì để đo và chỉ hỏi nút có nằm trong màn đầu không: nút ở sát đỉnh khối thì càng đạt.
+  verify-screen mặc định đo ở cỡ chữ thường, không đo khung chờ. Test của component chạy trên jsdom, không có bố cục.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Chỉ khối tối của /exams và khung chờ của nó
+  - Đã kiểm: 25 tình huống × 6 bề rộng trên bản build; ảnh khung chờ ở 360, 768, 1440; verify:site --route /exams ở cỡ chữ thường và Rất lớn.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'large-type:(max-[a-z]+:|md:|lg:)?hidden' apps/web/src --glob '*.tsx'`
+  - `not_applicable` apps/web/src/shared/ui/objects/exam-paper.tsx: Phần tử bị ẩn là con cuối của một cột flex, không có phần tử nào sau nó để dồn lên.
+- **Phòng ngừa:**
+  - `test`: Phần chân của khối tối và của khung chờ luôn ở hàng 2 của lưới. (`apps/web/src/features/exams/ui/exam-hub-stage.test.tsx`)
+  - `convention`: Phần tử của lưới mà hàng xóm có thể ẩn (theo cỡ chữ, bề rộng, lúc tải) phải ghi rõ hàng hoặc cột, không dựa vào xếp ô tự động.
+- **File liên quan:** `apps/web/src/features/exams/ui/exam-hub-stage.tsx`
+- **Thẻ:** `grid`, `auto-placement`, `large-type`, `skeleton`, `exams`
+
 <a id="2026-12-23-next-chapter-opens-at-old-scroll"></a>
 ### 2026-12-23-next-chapter-opens-at-old-scroll — Nút sang chương sau của trình đọc truyện mở chương mới ở cuối trang hoặc chỗ đọc cũ, không ở đầu trang
 
@@ -1559,6 +1639,22 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `convention`: Hướng dẫn SQL đóng gói ghi rõ không LEFT JOIN theo cột khác id, dùng subquery hoặc JOIN. (`apps/web/src/features/AGENTS.md`)
 - **File liên quan:** `apps/web/src/features/stories/data/sql/select-chapter-paragraphs.sql`, `apps/web/src/features/home/data/sql/select-card-face.sql`, `apps/web/src/features/ebooks/data/sql/select-ebook-catalogue.sql`, `apps/web/src/features/ebooks/data/sql/select-ebook-by-id.sql`, `apps/web/src/features/ebooks/data/sql/select-continue-reading-ebooks.sql`, `apps/web/tests/powersync-schema.ts`
 - **Thẻ:** `sqlite`, `query-plan`, `left-join`, `powersync`, `slow`
+
+<a id="2026-12-23-top-bar-last-tab-under-search-icon"></a>
+### 2026-12-23-top-bar-last-tab-under-search-icon — Mục "Lớp học" ở thanh trên nằm dưới biểu tượng tìm kiếm ở 768–820 px khi cỡ chữ Lớn hoặc Rất lớn
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · OPEN
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** shell
+- **Triệu chứng:**
+  Máy tính bảng dựng đứng, cỡ chữ Lớn hoặc Rất lớn: chữ "Lớp học" (en "Classes") chồng lên biểu tượng tìm kiếm và trạng thái đồng bộ, khó đọc và dễ chạm nhầm.
+- **Phát hiện thế nào:**
+  Thấy khi đo /exams ở 768 px, cỡ chữ Rất lớn; đo lại trên /decks, màn không bị nhánh này sửa. Chồng (vi, en): 69 px ở 768 và 17 px ở 820 với chữ Lớn; 97 px và 45 px với chữ Rất lớn. Từ 912 px và ở cỡ chữ thường thì không chồng.
+- **Phòng ngừa:**
+  - `process`: Sửa ở việc riêng của khung app (chừa chỗ hoặc thu gọn mục ở cỡ chữ lớn), rồi đo bằng verify:screen --widths 768,820 --text-size xl; luật covered của verify-screen đã bắt được lỗi này khi đo đúng bề rộng.
+- **File liên quan:** `apps/web/src/shared/ui/app/frame-variants.ts`, `apps/web/src/shared/ui/app/top-bar.tsx`
+- **Thẻ:** `top-bar`, `tablet`, `large-type`, `overlap`
 
 ## Ý nghĩa các giá trị
 

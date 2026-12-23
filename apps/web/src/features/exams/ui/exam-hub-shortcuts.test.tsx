@@ -37,6 +37,7 @@ describe('ExamHubShortcuts', () => {
   it('lies flat on the page: no card around a shortcut', async () => {
     const { container } = await renderWithRouter(<ExamHubShortcuts beside />)
     await links()
+    for (const link of await links()) expect(link).toHaveClass('rounded-2xl')
     expect(container.querySelector('[data-surface]')).toBeNull()
     expect(container.querySelector('[class*="shadow-"]')).toBeNull()
   })

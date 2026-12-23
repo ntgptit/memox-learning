@@ -110,7 +110,7 @@ export function ExamReadinessBlock({ formatName, target, readiness, onConfigure 
 
       {readiness.topLeverages.length > 0 ? (
         <div className="mt-2 md:col-span-2 md:mt-5">
-          <h3 className="type-label text-foreground">{t('exam.readiness.leveragesTitle')}</h3>
+          <h3 className="type-label text-foreground">{glueLastWord(t('exam.readiness.leveragesTitle'))}</h3>
           <ul className="mt-2.5 grid md:grid-cols-2 md:gap-x-14">
             {readiness.topLeverages.map((leverage) => (
               <li key={leverage.ref} className="flex min-h-18 min-w-0 items-center justify-between gap-4 border-b border-border py-3 first:border-t md:border-t">

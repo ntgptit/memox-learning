@@ -61,7 +61,7 @@ describe('ExamReadinessBlock (WBS-EXM-P2-06)', () => {
     expect(await screen.findByText('Còn 42 ngày tới kỳ thi')).toBeInTheDocument()
     expect(screen.getByRole('progressbar', { name: 'Mức sẵn sàng hiện tại: 80%' })).toHaveAttribute('aria-valuenow', '80')
     expect(screen.getByText('Ước tính hiện tại 120 điểm · Còn thiếu 30 điểm để đạt mục tiêu 150')).toBeInTheDocument()
-    expect(screen.getByText('2 dạng bài giúp tăng điểm nhanh nhất')).toBeInTheDocument()
+    expect(screen.getByText('2 dạng bài giúp tăng điểm nhanh nhất').textContent).toBe('2 dạng bài giúp tăng điểm nhanh\u00a0nhất')
     const jumpLinks = screen.getAllByRole('link', { name: /Luyện ngay/ })
     expect(jumpLinks).toHaveLength(2)
     expect(jumpLinks[0]).toHaveAttribute('href', expect.stringContaining('/exams/sprint'))
