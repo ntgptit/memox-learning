@@ -11,8 +11,8 @@ Denominators are the whole inventory, not only the batches designed so far. A re
 | modules | 16 |
 | screens registry | 237 |
 | screens in scope | 220 |
-| ui states in scope | 1338 |
-| ui actions in scope | 913 |
+| ui states in scope | 1339 |
+| ui actions in scope | 914 |
 | objects registry | 35 |
 | objects in scope | 34 |
 | use cases | 0 |

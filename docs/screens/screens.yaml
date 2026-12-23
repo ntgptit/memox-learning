@@ -1171,7 +1171,7 @@ screens:
   route_files: [apps/web/src/routes/_app/exams.index.tsx, apps/web/src/routes/_app/exams.tsx]
   parent: SCR-C-SHELL
   roles: [learner]
-  primary_action: Open a format
+  primary_action: Resume the attempt started last, else open the newest exam not taken (TPK-CLI-66)
   functional_source: [docs/product/features/topik-exam-client.md]
   impl: [apps/web/src/features/exams/screens/exam-hub-screen.tsx, apps/web/src/features/exams/hooks/use-exam-hub.ts, apps/web/src/features/exams/ui/exam-hub-view.tsx, apps/web/src/features/exams/ui/exam-list-row.tsx, apps/web/src/features/exams/ui/open-attempt-row.tsx, apps/web/src/features/exams/ui/exam-blocks.tsx, apps/web/src/features/exams/ui/exam-ui.ts]
   layouts: [mobile, desktop]
