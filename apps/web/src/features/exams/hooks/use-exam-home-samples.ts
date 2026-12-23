@@ -1,5 +1,6 @@
 import type { ExamBackend } from '../data/exam-backend'
 import type { Skill } from '../domain/exam-model'
+import { recentFirst } from '../domain/format-order'
 import { useExamRead } from './use-exam-read'
 
 export interface HomeExamSample {
@@ -13,9 +14,10 @@ export interface HomeExamSample {
 const HOME_SAMPLE_SIZE = 4
 const NONE: readonly HomeExamSample[] = []
 
-export async function readExamSamples(backend: Pick<ExamBackend, 'listFormats' | 'listPublished'>): Promise<HomeExamSample[]> {
+export async function readExamSamples(backend: Pick<ExamBackend, 'listFormats' | 'listPublished' | 'readRecentFormat'>): Promise<HomeExamSample[]> {
   const samples: HomeExamSample[] = []
-  for (const format of await backend.listFormats()) {
+  const [formats, recentFormatId] = await Promise.all([backend.listFormats(), backend.readRecentFormat?.() ?? null])
+  for (const format of recentFirst(formats, recentFormatId, (each) => each.id)) {
     if (samples.length >= HOME_SAMPLE_SIZE) break
     if (format.examCount === 0) continue
     const published = await backend.listPublished(format.id)
