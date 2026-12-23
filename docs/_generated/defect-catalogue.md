@@ -14,17 +14,18 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 16 | 1 | 3 | 0 | 4 | 24 |
+| Lỗi kỹ thuật | 16 | 2 | 3 | 0 | 4 | 25 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 0 | 2 |
-| **Tổng** | **18** | **1** | **3** | **0** | **4** | **26** |
+| **Tổng** | **18** | **2** | **3** | **0** | **4** | **27** |
 
-Chưa sửa (`OPEN`): **1**.
+Chưa sửa (`OPEN`): **2**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **26/26** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **27/27** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
 | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size) | Lượt đêm 2026-12-22 đỏ ở test đo thời gian, ebook-art-gen và 59 dòng đo giao diện | verification-gap | minor | OPEN | gate |
+| [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load) | Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh | verification-gap | minor | OPEN | test |
 
 ## 1. Lỗi kỹ thuật
 
@@ -54,6 +55,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size) | Lượt đêm 2026-12-22 đỏ ở test đo thời gian, ebook-art-gen và 59 dòng đo giao diện | verification-gap | minor | OPEN | gate |
 | [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug) | Test pointerMatches đỏ vì Chromium mới không còn làm mất pointer coarse sau khi chụp fullPage | compat | minor | FIXED | gate |
 | [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second) | Nhớ lại: đồng hồ chạy khi app bị ẩn, có lúc hiện 11 giây | async-state | minor | FIXED | agent |
+| [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load) | Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh | verification-gap | minor | OPEN | test |
 
 ## 2. Lỗi nghiệp vụ
 
@@ -86,7 +88,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `bulk-edit-collateral` | 0 | — |
 | `contract-mismatch` | 3 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error) |
 | `access-control-gap` | 0 | — |
-| `environment-assumption` | 2 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug) |
+| `environment-assumption` | 3 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug), [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load) |
 | `evidence-misleading` | 0 | — |
 | `unmeasured-assumption` | 1 | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second) |
 | `requirement-misread` | 0 | — |
@@ -188,6 +190,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 
 - [ ] `process`: Thêm hoặc đổi tên thư mục skill thì chạy node scripts/check-ui.mjs trước merge và hỏi chủ dự án để thêm tên vào ALLOWED_SKILLS. ([2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list))
 - [ ] `process`: Điều tra riêng từng nhóm; không nới ngưỡng hay tắt test để lượt đêm xanh. ([2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size))
+- [ ] `process`: Không chạy unit test song song với verify:site khi lấy kết quả; người sửa cần tái hiện dưới tải rồi mới đổi cách chờ, loại trừ khả năng câu trả lời bị mất thật. ([2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load))
 
 **`performance`** — Hiệu năng: giả định nhanh hơn mà đo không đúng, hoặc chậm đi
 
@@ -1153,6 +1156,22 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `convention`: Luật TPK-CLI-63. (`docs/product/features/topik-exam-client.md`)
 - **File liên quan:** `apps/web/src/features/exams/hooks/use-exam-writing.ts`, `apps/web/src/features/exams/data/writing-drafts.ts`
 - **Thẻ:** `draft`, `writing`
+
+<a id="2026-12-23-ebook-reader-answer-test-fails-under-load"></a>
+### 2026-12-23-ebook-reader-answer-test-fails-under-load — Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · OPEN
+- **Pattern kỹ thuật:** `environment-assumption`
+- **Phát hiện bởi:** Test (unit hoặc e2e) báo đỏ
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Ca "toasts pending audio without calling play()..." đỏ ở dòng 213: `expected undefined to be 'user-1:ch-1:blk-reading:item-r1:1'`, câu trả lời chưa có trong user_ebook_answers khi waitFor hết giờ.
+- **Phát hiện thế nào:**
+  `node scripts/unit-affected.mjs` chạy song song với `pnpm verify:site`: 1 đỏ trên 1425. Chạy lại cả bộ một mình: 1425 xanh; chạy riêng file ba lần: xanh cả ba. Nghi waitFor mặc định 1 giây không đủ khi máy bận; chưa tái hiện có kiểm soát nên chưa kết luận nguyên nhân.
+- **Phòng ngừa:**
+  - `process`: Không chạy unit test song song với verify:site khi lấy kết quả; người sửa cần tái hiện dưới tải rồi mới đổi cách chờ, loại trừ khả năng câu trả lời bị mất thật.
+- **File liên quan:** `apps/web/src/features/ebooks/screens/ebook-reader-screen.test.tsx`
+- **Thẻ:** `flaky`, `unit-test`, `waitfor`
 
 ## Ý nghĩa các giá trị
 

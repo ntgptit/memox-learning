@@ -2423,7 +2423,7 @@ states:
   category: data
   state: Several exam formats
   trigger: Two or more formats have a published exam
-  expected: 'One card a format side by side on --surface-raised Bento cards (a scrolling row on a phone, equal-height grid from md with card-row-bottom = 0) with native 1:1 ExamPaper size sm (no CSS scale-75); the matching parts of the cards (name, levels, skill chips, exam count) sit at the same height'
+  expected: 'One card a format side by side on --surface-raised Bento cards (a scrolling row on a phone, equal-height grid from md with card-row-bottom = 0) with native 1:1 ExamPaper size sm (no CSS scale-75); the matching parts of the cards (name, levels, skill chips, exam count) sit at the same height. The format used last comes first, the others keep the catalogue order; the order changes only when the page is opened again (TPK-CLI-65)'
   verify: e2e+visual
 - id: ST-C-EXAM-HUB-IN-PROGRESS
   screen: SCR-C-EXAM-HUB
