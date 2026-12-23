@@ -150,7 +150,7 @@ export function LineText({ line, quoted = false }: { line: ArtifactLine; quoted?
   const translated = resolveTranslation(host, translationKey.line(line.lineId), text)
   return (
     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-      <span className="max-w-prose whitespace-pre-line break-words text-pretty text-sm leading-relaxed">{renderInlineEmphasis(text)}</span>
+      <span data-artifact-line-text="" className="max-w-prose whitespace-pre-line break-words text-pretty text-sm leading-relaxed">{renderInlineEmphasis(text)}</span>
       {translated ? (
         <span lang={host.translationLang} className="eb-muted-ink max-w-prose whitespace-pre-line break-words text-pretty text-sm">
           {renderInlineEmphasis(translated)}

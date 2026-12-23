@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 22 | 1 | 3 | 17 | 4 | 47 |
+| Lỗi kỹ thuật | 22 | 2 | 3 | 17 | 4 | 48 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 0 | 2 |
-| **Tổng** | **24** | **1** | **3** | **17** | **4** | **49** |
+| **Tổng** | **24** | **2** | **3** | **17** | **4** | **50** |
 
 Chưa sửa (`OPEN`): **1**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **49/49** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **50/50** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -73,6 +73,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size) | Lượt đêm 2026-12-22 đỏ ở test đo thời gian, ebook-art-gen và 59 dòng đo giao diện | verification-gap | minor | OPEN | gate |
 | [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug) | Test pointerMatches đỏ vì Chromium mới không còn làm mất pointer coarse sau khi chụp fullPage | compat | minor | FIXED | gate |
 | [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second) | Nhớ lại: đồng hồ chạy khi app bị ẩn, có lúc hiện 11 giây | async-state | minor | FIXED | agent |
+| [2026-12-23-ebook-kgiu-css-names-core-utility](#2026-12-23-ebook-kgiu-css-names-core-utility) | CSS của bộ KGIU nêu tên lớp Tailwind mà Core dùng, máy kiểm kiến trúc đỏ sau commit phần A của UI-12 | verification-gap | minor | FIXED | test |
 | [2026-12-23-ebook-kgiu-item-number-width](#2026-12-23-ebook-kgiu-item-number-width) | Bài điền KGIU: chữ các câu so le 4,5 px vì số câu (1), (4) rộng khác nhau | ui-regression | minor | FIXED | agent |
 | [2026-12-23-ebook-kgiu-match-picture-overflow](#2026-12-23-ebook-kgiu-match-picture-overflow) | Bài nối KGIU ở 360 px: tranh tràn khỏi thẻ 5,2 px | ui-regression | minor | FIXED | agent |
 | [2026-12-23-ebook-kgiu-ui11-reading-details](#2026-12-23-ebook-kgiu-ui11-reading-details) | Bốn chỗ khó đọc của kit KGIU: gạch chân đứt, đầu hàng khác màu, dải tiêu đề che khối trên, chữ trong khung nhỏ | ui-regression | minor | FIXED | review |
@@ -104,7 +105,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `default-behaviour-unoverridden` | 3 · **lặp lại** | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background), [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking), [2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics](#2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics) |
 | `transient-state-as-stable` | 4 · **lặp lại** | [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused), [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card), [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers), [2026-12-23-ebook-progressive-mount-anchor-overwrite](#2026-12-23-ebook-progressive-mount-anchor-overwrite) |
 | `unstable-dependency-loop` | 0 | — |
-| `shared-change-unchecked-consumers` | 2 · **lặp lại** | [2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility), [2026-12-23-ebook-kgiu-bullet-rule-outranked-volume](#2026-12-23-ebook-kgiu-bullet-rule-outranked-volume) |
+| `shared-change-unchecked-consumers` | 3 · **lặp lại** | [2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility), [2026-12-23-ebook-kgiu-bullet-rule-outranked-volume](#2026-12-23-ebook-kgiu-bullet-rule-outranked-volume), [2026-12-23-ebook-kgiu-css-names-core-utility](#2026-12-23-ebook-kgiu-css-names-core-utility) |
 | `partial-rollout` | 9 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment), [2026-12-23-ebook-fill-line-breaks-dropped-in-lines](#2026-12-23-ebook-fill-line-breaks-dropped-in-lines), [2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale), [2026-12-23-ebook-kgiu-ui11-reading-details](#2026-12-23-ebook-kgiu-ui11-reading-details), [2026-12-23-ebook-reader-missing-resolve-media-meta](#2026-12-23-ebook-reader-missing-resolve-media-meta) |
 | `bulk-edit-collateral` | 0 | — |
 | `contract-mismatch` | 5 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error), [2026-12-23-ebook-core-cue-table-cell-lines-row-key](#2026-12-23-ebook-core-cue-table-cell-lines-row-key), [2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading) |
@@ -241,6 +242,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `process`: Điều tra riêng từng nhóm; không nới ngưỡng hay tắt test để lượt đêm xanh. ([2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size))
 - [ ] `guard`: 5 guard tĩnh G-a..G-e trong architecture-guard.test.ts + architecture-guard-checks.ts (kèm ca vi phạm cố ý cho từng luật) chặn token riêng trong Core, AST đọc appearance trong Core, vượt trần dòng, thành viên boolean trên *Strategy và selector bám thẻ con trong series/volume CSS. ([2026-12-23-ebook-core-book-presentation-leak](#2026-12-23-ebook-core-book-presentation-leak))
 - [ ] `convention`: Bổ sung mục 2026-12-23 vào ADR-0011, cập nhật ebook-core-strategy-design.md và thêm bảng 'Muốn thêm kiểu trình bày thì sửa ở đâu' vào book-design-guide.md. ([2026-12-23-ebook-core-book-presentation-leak](#2026-12-23-ebook-core-book-presentation-leak))
+- [ ] `process`: Sửa CSS của kit cũng chạy đủ test kit (`all.sh`, khoảng 50 giây) trước commit; máy kiểm kiến trúc là test chặn. ([2026-12-23-ebook-kgiu-css-names-core-utility](#2026-12-23-ebook-kgiu-css-names-core-utility))
 - [ ] `test`: Selftest đối chiếu mọi thuộc tính `data-*` trong bộ chọn của các công cụ đo với mã nguồn kit và app; tên không có thật thì đỏ. ([2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector))
 - [ ] `tooling`: `check-layout-fields.mjs` báo lỗi khi bài có câu hỏi mà không đo được hàng nào, thay vì bỏ qua. ([2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector))
 - [ ] `test`: Selftest có ca khoá lạ ở gốc tài liệu, payload và dòng (gộp đúng số lần) phải bị từ chối, và ca schema thêm giá trị mặc định phải được chấp nhận. ([2026-12-23-ebook-strict-guard-stripped-keys](#2026-12-23-ebook-strict-guard-stripped-keys))
@@ -1601,6 +1603,40 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `tooling`: `check-layout-fields.mjs` đo mép trái chữ Hàn và dòng dịch của mọi dòng `prose`, lệch quá 1 px là lỗi. (`tools/ebook-pipeline/check-layout-fields.mjs`)
 - **File liên quan:** `packages/ebook-templates/src/volumes/korean-grammar-in-use/advanced/styles/palette.css`
 - **Thẻ:** `ebooks`, `kgiu`, `css-specificity`
+
+<a id="2026-12-23-ebook-kgiu-css-names-core-utility"></a>
+### 2026-12-23-ebook-kgiu-css-names-core-utility — CSS của bộ KGIU nêu tên lớp Tailwind mà Core dùng, máy kiểm kiến trúc đỏ sau commit phần A của UI-12
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `shared-change-unchecked-consumers`
+- **Phát hiện bởi:** Test (unit hoặc e2e) báo đỏ
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  `architecture-guard.test.ts` (G-a) báo 26 chỗ "private token" trong `src/core` sau commit 8b908ed. Người học không thấy gì khác.
+- **Nguyên nhân trực tiếp:**
+  `reading-flow.css` dùng bộ chọn `.max-w-prose` để bắt chữ trong khung thư. Máy kiểm coi mọi lớp có trong CSS của cuốn mà không có trong CSS của Core là lớp riêng của cuốn, nên mọi chỗ Core dùng lớp tiện ích đó thành vi phạm.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao dùng `.max-w-prose`: một đường vẽ của khung thư là `span` không có móc riêng, chỉ có lớp tiện ích.
+  2. Vì sao không thấy trước khi commit: dòng CSS đó là sửa cuối cùng của phần A; sau nó chỉ chạy lại file test mới, typecheck và lint.
+  3. Vì sao chỉ chạy một phần: sửa CSS được coi là không ảnh hưởng test kit, trong khi máy kiểm kiến trúc đọc chính các file CSS.
+- **Nguyên nhân gốc:**
+  Sửa CSS của cuốn sau lần chạy đủ test mà không chạy lại máy kiểm kiến trúc.
+- **Cách sửa:**
+  Thêm móc `data-artifact-line-text` ở Core cho dòng chữ của khung; CSS của cuốn chọn theo móc đó. Dòng dịch loại bằng `.eb-muted-ink`, lớp của Core.
+- **Phát hiện thế nào:**
+  Chạy lại toàn bộ test kit khi làm schema phần B.
+- **Vì sao lọt qua các kiểm tra:**
+  Lần chạy đủ 859 test là trước dòng CSS cuối.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Cỡ chữ trong khung thư, khung viền của ba cuốn KGIU.
+  - Đã kiểm: Test kit 866/866 (gồm máy kiểm kiến trúc), typecheck sạch. (`packages/ebook-templates/tests/architecture-guard.test.ts`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'max-w-|text-pretty|leading-|whitespace-' packages/ebook-templates/src/series packages/ebook-templates/src/volumes -g '*.css'`
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/styles/reading-flow.css: Hai chỗ, cùng một bộ chọn.
+- **Phòng ngừa:**
+  - `process`: Sửa CSS của kit cũng chạy đủ test kit (`all.sh`, khoảng 50 giây) trước commit; máy kiểm kiến trúc là test chặn. (`packages/ebook-templates/tests/architecture-guard.test.ts`)
+- **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/styles/reading-flow.css`, `packages/ebook-templates/src/core/blocks/artifact-parts.tsx`, `tools/ebook-pipeline/reading-flow-checks.mjs`
+- **Thẻ:** `ebooks`, `kgiu`, `architecture`
 
 <a id="2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale"></a>
 ### 2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale — Stylesheet KGIU dùng font-size rem cố định không nhân --eb-font-scale khiến nút cỡ chữ trình đọc không có tác dụng

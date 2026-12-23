@@ -170,7 +170,7 @@ export function measureReadingFlow({ columns, modelAlts, vw }) {
     for (const colours of byCol.values()) check(table, colours.size === 1, () => `đầu hàng cùng cột có ${colours.size} màu nền`)
   }
   for (const page of document.querySelectorAll('[data-page-id]')) {
-    const framed = [...page.querySelectorAll('.kgiu-choice-stem:not(:empty), [data-choice-dialogue-stem], .kgiu-item-source-text, .kgiu-passage-box, [data-slot="artifact-surface"] p:not([lang="en"]):not([lang="vi"])')]
+    const framed = [...page.querySelectorAll('.kgiu-choice-stem:not(:empty), [data-choice-dialogue-stem], .kgiu-item-source-text, .kgiu-passage-box, [data-slot="artifact-surface"] :is(p:not(.eb-muted-ink), [data-artifact-line-text])')]
     const option = page.querySelector('.kgiu-choice-opt, .eb-f-item')
     if (!option) continue
     for (const f of framed) check(f, parseFloat(css(f).fontSize) >= parseFloat(css(option).fontSize) - 0.1, () => `chữ trong khung ${css(f).fontSize}, chữ câu ${css(option).fontSize}`)
