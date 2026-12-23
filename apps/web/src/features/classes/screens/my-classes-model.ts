@@ -3,12 +3,20 @@ import type { MyClass } from '../data/class-rpc'
 import { classMark } from '../domain/class-mark'
 import { assignmentsToShow, dueOf, rowDateOf } from '../domain/my-classes-page'
 import { nextAssignmentOf } from '../domain/next-assignment'
-import type { MyAssignmentRow, MyClassTicketItem } from '../ui/my-classes-view'
+import type { MyAssignmentRow, MyClassesStage, MyClassTicketItem } from '../ui/my-classes-types'
 
-export function myClassesModel(classes: readonly MyClass[], assignments: readonly MyAssignment[], now: Date): { rows: MyAssignmentRow[]; tickets: MyClassTicketItem[] } {
+export interface MyClassesModel {
+  stage: MyClassesStage
+  rows: MyAssignmentRow[]
+  tickets: MyClassTicketItem[]
+}
+
+export const EMPTY_MY_CLASSES_MODEL: MyClassesModel = { stage: { kind: 'clear' }, rows: [], tickets: [] }
+
+export function myClassesModel(classes: readonly MyClass[], assignments: readonly MyAssignment[], now: Date): MyClassesModel {
   const current = classes.filter((item) => item.archivedAt === null)
   const teacherOf = new Map(current.map((item) => [item.id, item.teacherName]))
-  const rows = assignmentsToShow(assignments).map(({ item, kind }) => ({
+  const shown: MyAssignmentRow[] = assignmentsToShow(assignments).map(({ item, kind }) => ({
     id: item.id,
     examId: item.examId,
     title: item.examTitle ?? '',
@@ -20,6 +28,8 @@ export function myClassesModel(classes: readonly MyClass[], assignments: readonl
     due: dueOf(item, now),
     tileAt: rowDateOf(item),
   }))
+  const first = shown.find((row) => row.kind === 'todo')
+  const stage: MyClassesStage = first === undefined ? { kind: 'clear' } : { kind: 'todo', row: first, todoCount: shown.filter((row) => row.kind === 'todo').length }
   const tickets = current.map((item) => {
     const next = nextAssignmentOf(item.id, assignments)
     return {
@@ -30,5 +40,5 @@ export function myClassesModel(classes: readonly MyClass[], assignments: readonl
       next: next === null ? null : { title: next.examTitle ?? '', due: dueOf(next, now) },
     }
   })
-  return { rows, tickets }
+  return { stage, rows: shown.filter((row) => row !== first), tickets }
 }

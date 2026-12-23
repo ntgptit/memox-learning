@@ -311,16 +311,22 @@ Script nháp và script chụp ảnh của phiên này nằm ngoài repo, phiên
 
 ## 7. Việc còn mở
 
+Cập nhật ở phiên tiếp theo (2026-12-23, cùng ngày):
+
+- PR #28 (màn Bộ thẻ) và PR #29 (màn Truyện, hướng B: điện thoại xếp hàng, máy tính bìa) đã merge. PR #31 (màn Lớp học, hướng A) và PR #32 (bản sửa `/notifications`) đã mở, chờ chủ dự án nói merge.
+- Nhập thẻ và Chọn bộ thẻ trên điện thoại: chủ dự án chốt **giữ** hai lần bấm.
+- Bản sửa `/notifications`: chủ dự án đồng ý mở PR nhỏ riêng (PR #32).
+- Màn không phải hub: chủ dự án yêu cầu "check xem làm thế nào để đồng bộ toàn hệ thống". Đã rà 78 màn của người học (50 màn có khối hoặc dải tối, 13 màn có nút đặc màu trong đó), gửi ba cách bằng ảnh; chủ dự án chọn **cách A**: chỉ màn có việc chính trong khối mới giữ khối tối (theo hình khối bo góc của hub), mọi màn còn lại dùng đầu trang phẳng. Chưa làm; đòn bẩy là `StagePageShell` (`shared/ui/page-shells.tsx`), làm theo đợt trong PR riêng sau màn Sách.
+- Màn Sách (`/ebooks`): chủ dự án chọn **hướng B** (một tủ sách; "Đã tải ngoại tuyến" là nút lọc và dấu trên từng cuốn; điện thoại xếp hàng, máy tính bìa). Thiết kế: [`2026-12-23-ebooks-hub-stage-design.md`](2026-12-23-ebooks-hub-stage-design.md).
+
 Chờ chủ dự án quyết:
 
-1. Merge PR #28 vào `main`.
-2. Trên điện thoại, Nhập thẻ và Chọn bộ thẻ cần hai lần bấm: giữ hay đưa ra ngoài.
-3. Chỉ giữ khối tối ở sáu màn (mục 2.8): chưa trả lời.
-4. Bản sửa một dòng cho `/notifications` (tiêu đề bị bóp từ 768 đến 1440 px): đã thử trên bản sao, chưa đưa vào PR nào.
+1. Merge PR #31 và PR #32.
+2. Các lựa chọn Claude tự quyết, chủ dự án chưa xem riêng: luật mời truyện ở màn Truyện; ở màn Lớp học khối tối không có nút khi không còn việc, hàng lớp trên điện thoại không lặp bài sắp tới, tên mục "Bài giao khác"; ở màn Sách luật chọn cuốn để mời (đã tải trước, rồi cuốn đầu tủ).
 
 Việc tiếp theo theo thứ tự đã thống nhất:
 
-1. Hub `/stories`, rồi `/classes`: bắt đầu bằng 2 đến 3 hướng cho chủ dự án chọn.
+1. Khối tối cách A trên toàn hệ thống (bản thiết kế, rồi làm theo đợt).
 2. `/curated`: còn dải tối cũ, chuyển tab từ `/decks` sang trông khác kiểu cho tới lượt của nó.
 3. Khu thi bên trong, rồi các họ còn lại ở mục 2.14.
 

@@ -29,20 +29,30 @@ const assignment = (patch: Partial<MyAssignment>): MyAssignment => ({
 })
 
 describe('myClassesModel (S34)', () => {
-  it('lists what is to do nearest first, then what is not open, each naming its class and teacher (M24 P4: no paper per class, the row names it)', () => {
+  it('puts the first assignment to do in the dark block with the count to do, and lists the others after it: to do nearest first, then what is not open (ST-C-MY-CLASSES-LOADED)', () => {
     const items = [
       assignment({ id: 'late', classId: 'c2', className: minh.name, dueAt: '2026-12-11T10:00:00' }),
       assignment({ id: 'soon', dueAt: '2026-12-09T21:00:00' }),
       assignment({ id: 'locked', status: 'scheduled', opensAt: '2026-12-14T08:00:00' }),
       assignment({ id: 'done', countedAttempts: 1, attemptsLeft: 2 }),
     ]
-    const { rows } = myClassesModel([lan, minh], items, now)
+    const { stage, rows } = myClassesModel([lan, minh], items, now)
+    expect(stage.kind).toBe('todo')
+    if (stage.kind !== 'todo') return
+    expect([stage.row.id, stage.row.due.kind, stage.row.className, stage.row.teacher, stage.todoCount]).toEqual(['soon', 'today', lan.name, 'cô Lan', 2])
     expect(rows.map((row) => [row.id, row.kind, row.due.kind, row.className, row.teacher])).toEqual([
-      ['soon', 'todo', 'today', lan.name, 'cô Lan'],
       ['late', 'todo', 'weekday', minh.name, null],
       ['locked', 'notOpen', 'opens', lan.name, 'cô Lan'],
     ])
-    expect(rows[2]?.tileAt).toBe('2026-12-14T08:00:00')
+    expect(rows[1]?.tileAt).toBe('2026-12-14T08:00:00')
+  })
+
+  it('says nothing is left to do when no assignment is to do, and never puts one not open yet in the dark block (ST-C-MY-CLASSES-CLEAR, -NOT-OPEN)', () => {
+    const items = [assignment({ id: 'locked', status: 'scheduled', opensAt: '2026-12-14T08:00:00' }), assignment({ id: 'done', countedAttempts: 1, attemptsLeft: 2 })]
+    const { stage, rows } = myClassesModel([lan], items, now)
+    expect(stage).toEqual({ kind: 'clear' })
+    expect(rows.map((row) => [row.id, row.kind])).toEqual([['locked', 'notOpen']])
+    expect(myClassesModel([lan], [], now).stage).toEqual({ kind: 'clear' })
   })
 
   it('makes one ticket per class still running, with its mark and next assignment', () => {

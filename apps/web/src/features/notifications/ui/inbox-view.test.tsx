@@ -55,6 +55,12 @@ describe('InboxView (S40, SCR-C-NOTIFICATIONS)', () => {
     expect(screen.getByRole('link', { name: 'Cài đặt thông báo' })).toHaveAttribute('href', '/settings/notifications')
   })
 
+  it('keeps the band actions only as wide as their buttons from the tablet width, so the title column keeps its room', async () => {
+    await renderWithRouter(<InboxView {...props()} />)
+    const actions = (await screen.findByRole('button', { name: 'Đánh dấu tất cả đã đọc' })).closest('[data-slot="action-group"]')
+    expect(actions).toHaveClass('shrink-0', 'md:w-auto')
+  })
+
   it('shows the empty, filtered-empty, error and offline states', async () => {
     const empty = props({ sections: [{ id: 'waiting', rows: [] }, { id: 'unread', rows: [] }, { id: 'earlier', rows: [] }], hasUnread: false, categories: [] })
     const { unmount } = await renderWithRouter(<InboxView {...empty} />)

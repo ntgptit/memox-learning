@@ -1550,12 +1550,12 @@ screens:
   primary_action: Do an open assignment (Làm bài)
   functional_source: [docs/product/business-rules.md#6i, docs/product/features/edu-platform.md, docs/process/ui-exemplars/client/routes.md (S34), docs/architecture/decisions/0005-learner-site-five-areas.md]
   route_files: [apps/web/src/routes/_app/classes.index.tsx]
-  impl: [apps/web/src/features/classes/screens/my-classes-screen.tsx, apps/web/src/features/classes/screens/my-classes-model.ts, apps/web/src/features/classes/ui/my-classes-view.tsx, apps/web/src/features/classes/ui/assignment-due.tsx, apps/web/src/features/classes/ui/use-due-words.ts, apps/web/src/features/classes/domain/my-classes-page.ts]
+  impl: [apps/web/src/features/classes/screens/my-classes-screen.tsx, apps/web/src/features/classes/screens/my-classes-model.ts, apps/web/src/features/classes/ui/my-classes-view.tsx, apps/web/src/features/classes/ui/my-classes-hub-stage.tsx, apps/web/src/features/classes/ui/assignment-due.tsx, apps/web/src/features/classes/ui/use-due-words.ts, apps/web/src/features/classes/domain/my-classes-page.ts]
   layouts: [mobile, desktop]
   state_na: {access: 'inherited:SCR-C-SHELL'}
   lifecycle: EXISTING
   notes: 'Owner decision D1 (2026-12-09, docs/plans/client-site-redesign.md): route, area and fifth tab built in WP 23.14.'
-  tests: [apps/web/src/features/classes/domain/my-classes-page.test.ts, apps/web/src/features/classes/screens/my-classes-model.test.ts, apps/web/src/features/classes/ui/my-classes-view.test.tsx]
+  tests: [apps/web/src/features/classes/domain/my-classes-page.test.ts, apps/web/src/features/classes/screens/my-classes-model.test.ts, apps/web/src/features/classes/ui/my-classes-view.test.tsx, apps/web/src/features/classes/ui/my-classes-hub-stage.test.tsx]
 - id: SCR-C-MY-CLASS
   site: SITE-CLIENT
   object: OBJ-CLASS
@@ -3228,19 +3228,19 @@ screens:
 - id: SCR-C-EBOOKS
   site: SITE-CLIENT
   object: OBJ-EBOOK
-  name: Ebook shelf (Dark Stage Hero, offline shelf, series-grouped catalogue, and level/offline filters)
+  name: Ebook shelf (one dark block holding the book to read, one series-grouped shelf, downloaded and level filters)
   kind: route
   route: /ebooks
   route_files: [apps/web/src/routes/_app/ebooks/index.tsx]
   parent: SCR-C-SHELL
   roles: [learner, teacher]
-  primary_action: Continue the in-progress textbook from the Dark Stage Hero or open a published book from the series shelf
+  primary_action: Continue the in-progress textbook from the dark block, or open the invited book or any published book of the series shelf
   functional_source: [docs/product/features/ebooks/README.md, docs/product/features/ebooks/architecture.md]
-  impl: [apps/web/src/features/ebooks/screens/ebook-shelf-screen.tsx, apps/web/src/features/ebooks/ui/ebook-shelf-view.tsx, apps/web/src/features/ebooks/ui/ebook-stage.tsx, apps/web/src/features/ebooks/ui/ebook-shelf-hero.tsx, apps/web/src/features/ebooks/ui/ebook-shelf-card.tsx, apps/web/src/features/ebooks/hooks/use-ebook-shelf.ts, apps/web/src/features/ebooks/data/ebook-online-api.ts, apps/web/src/features/ebooks/data/ebook-online-mappers.ts, apps/web/src/features/ebooks/data/ebook-repository.ts, apps/web/src/features/ebooks/data/statements.ts, apps/web/src/features/ebooks/domain/ebook-merge.ts, apps/web/src/features/ebooks/domain/ebook-shelf-model.ts]
+  impl: [apps/web/src/features/ebooks/screens/ebook-shelf-screen.tsx, apps/web/src/features/ebooks/ui/ebook-shelf-view.tsx, apps/web/src/features/ebooks/ui/ebook-stage.tsx, apps/web/src/features/ebooks/ui/ebook-hub-stage.tsx, apps/web/src/features/ebooks/ui/ebook-row.tsx, apps/web/src/features/ebooks/ui/ebook-shelf-card.tsx, apps/web/src/features/ebooks/hooks/use-ebook-shelf.ts, apps/web/src/features/ebooks/data/ebook-online-api.ts, apps/web/src/features/ebooks/data/ebook-online-mappers.ts, apps/web/src/features/ebooks/data/ebook-repository.ts, apps/web/src/features/ebooks/data/statements.ts, apps/web/src/features/ebooks/domain/ebook-merge.ts, apps/web/src/features/ebooks/domain/ebook-shelf-model.ts]
   layouts: [mobile, desktop]
-  state_na: {access: 'inherited:SCR-C-SHELL', connectivity: 'Online-first via Supabase with local PowerSync downloaded fallback offline; covers degrade to neutral surface offline.', domain: 'Only visible public_authenticated published ebooks are shown to learners.'}
+  state_na: {access: 'inherited:SCR-C-SHELL', connectivity: 'Online-first via Supabase with local PowerSync downloaded fallback offline; covers degrade to neutral surface offline.'}
   lifecycle: EXISTING
-  tests: [apps/web/src/features/ebooks/screens/ebook-shelf-screen.test.tsx, apps/web/src/features/ebooks/data/ebook-online-api.test.ts, apps/web/src/features/ebooks/data/ebook-repository.test.ts]
+  tests: [apps/web/src/features/ebooks/screens/ebook-shelf-screen.test.tsx, apps/web/src/features/ebooks/ui/ebook-shelf-view.test.tsx, apps/web/src/features/ebooks/ui/ebook-hub-stage.test.tsx, apps/web/src/features/ebooks/ui/ebook-row.test.tsx, apps/web/src/features/ebooks/domain/ebook-shelf-model.test.ts, apps/web/src/features/ebooks/data/ebook-online-api.test.ts, apps/web/src/features/ebooks/data/ebook-repository.test.ts]
 - id: SCR-C-EBOOK-PREVIEW
   site: SITE-CLIENT
   object: OBJ-EBOOK

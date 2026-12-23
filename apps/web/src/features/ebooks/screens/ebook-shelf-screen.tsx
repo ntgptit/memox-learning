@@ -12,8 +12,7 @@ export function EbookShelfScreen() {
       allBooksCount={shelf.allBooks.length}
       libraryCount={shelf.libraryCount}
       levels={shelf.levels}
-      continueBook={shelf.continueBook}
-      libraryBooks={shelf.libraryBooks}
+      stage={shelf.stage}
       seriesGroups={shelf.seriesGroups}
       coverUrls={shelf.coverUrls}
       onFilterChange={shelf.setFilter}
