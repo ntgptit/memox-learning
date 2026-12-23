@@ -271,7 +271,7 @@ export function renderQ53Infographic({
             return (
               <div key={idx} className="tr-q53-subpanel relative mt-2.5 flex flex-col rounded-xl border px-3 pb-3 pt-5">
                 {panel.title ? (
-                  <div className="tr-q53-pill-head absolute -top-3.5 left-1/2 max-w-[92%] -translate-x-1/2 rounded-full px-3.5 py-1 text-center text-xs font-bold leading-tight sm:whitespace-nowrap sm:px-4 sm:text-sm">
+                  <div className="tr-q53-pill-head absolute -top-3.5 left-1/2 max-w-[92%] -translate-x-1/2 rounded-[calc(0.5lh+0.25rem)] px-3.5 py-1 text-center text-xs font-bold leading-tight sm:whitespace-nowrap sm:px-4 sm:text-sm">
                     {renderInlineEmphasis(panel.title)}
                   </div>
                 ) : null}

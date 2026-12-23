@@ -7,6 +7,7 @@ import type {
   EbookExampleBoxVariant,
   EbookPageSide,
 } from '../schema/index.ts'
+import type { BookTableColumn } from '../primitives/book-table-stack.ts'
 import type { EbookStrategies } from '../strategies/contracts.ts'
 
 export type EbookRenderMode = 'crafted' | 'reading' | 'sheet'
@@ -67,6 +68,8 @@ export interface EbookOptionalCapabilities {
     columnGroups?: readonly { label: string; span: number }[]
     firstCellSpans?: readonly number[]
     secondCellSpans?: readonly number[]
+    rowNotes?: readonly (string | undefined)[]
+    columns?: readonly BookTableColumn[]
     headerHidden?: boolean
   }) => ReactNode
   MatchConnector?: (props: { children: ReactNode }) => ReactNode

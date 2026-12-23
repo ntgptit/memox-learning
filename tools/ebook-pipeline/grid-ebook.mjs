@@ -1,4 +1,4 @@
-// grid-ebook.mjs — 8px grid, light/dark theme, SVG CTM (rotation-safe), scroll-frame, hit-target and WCAG AA contrast auditor.
+// grid-ebook.mjs — 8px grid, light/dark theme, SVG CTM (rotation-safe), scroll-frame, hit-target, WCAG AA contrast and reading-rule (reading-rules.mjs) auditor.
 // Usage:
 //   node tools/ebook-pipeline/grid-ebook.mjs --book N --chapter N [--base URL | --base-url URL]
 //       [--widths 360,1440] [--modes light,dark] [--out DIR] [--pages all|id1,id2]
@@ -18,6 +18,7 @@ import {
   unitTag,
 } from './books.mjs'
 import { login, waitForImages } from './browser.mjs'
+import { collectReadingReport } from './reading-rules.mjs'
 import { progressState, resetProgress } from './reset-progress.mjs'
 
 runMain(async () => {
@@ -167,6 +168,7 @@ runMain(async () => {
 
         const raw = await page.evaluate(grid.collectGridReport)
         const result = grid.classifyGrid(raw)
+        const reading = (await page.evaluate(collectReadingReport)).filter((entry) => !pageFilter || pageFilter.has(entry.page))
         const pageBoxes = await page.evaluate(() =>
           [...document.querySelectorAll('[data-page-id]')].map((e) => {
             const r = e.getBoundingClientRect()
@@ -521,6 +523,7 @@ runMain(async () => {
           contrast: probe.contrast,
           pixel: pixelResults,
           theme: themeFails,
+          reading,
           docScrollWidth: probe.scrollWidth,
         }
         const failList = [
@@ -532,6 +535,7 @@ runMain(async () => {
           ...probe.targets.flatMap((c) => c.fails.map((f) => `target ${c.pid} "${c.label}": ${f}`)),
           ...probe.contrast.map((c) => `contrast ${c.pid} "${c.label}" ${c.value}<${c.need} (${c.fg} on ${c.bg})`),
           ...pixelResults.flatMap((c) => c.fails.map((f) => `pixel ${c.pid} "${c.label}": ${f}`)),
+          ...reading.map((entry) => `reading ${entry.rule} ${entry.page}: ${entry.delta} "${entry.text}"`),
           ...themeFails.map((f) => `theme: ${f}`),
           ...(probe.scrollWidth > width ? [`document scrollWidth ${probe.scrollWidth} > ${width}`] : []),
         ]
