@@ -120,13 +120,13 @@
   vertical-align: top;
 }
 
-/* Appearance: formula */
+/* Appearance: formula (UO2-14: sans-serif, full-width default) */
 [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-formula-box {
   background-color: var(--kgiu-formula-bg, var(--eb-surface-soft));
   border-color: var(--kgiu-formula-edge, var(--eb-paper-edge));
   color: var(--eb-ink);
-  font-family: var(--kgiu-serif);
-  font-size: calc(1.125rem * var(--eb-font-scale, 1));
+  font-family: var(--kgiu-sans);
+  font-size: calc(1.0625rem * var(--eb-font-scale, 1));
 }
 
 /* Appearance: bogi */

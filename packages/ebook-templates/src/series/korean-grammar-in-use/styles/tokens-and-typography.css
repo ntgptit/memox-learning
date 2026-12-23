@@ -61,6 +61,18 @@
   --kgiu-tbl-split-bg: #26282e;
 }
 
+/* UO2-12: remove narrow 65ch prose cap inside KGIU so English explanations & translations match Korean width */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block] p,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block] [lang] {
+  max-width: none;
+}
+
+/* UO2-16: Beginner gallery caption above image (~17px ink KO + EN below) */
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-beg-gal-cap {
+  font-size: calc(1.0625rem * var(--eb-font-scale, 1));
+  line-height: 1.45;
+}
+
 /* Hide Core speaker colons in KGIU (UO-10) */
 [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-speaker-colon] {
   display: none;

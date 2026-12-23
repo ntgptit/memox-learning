@@ -219,6 +219,32 @@ export function renderFillSegments({
   })
 }
 
+export function buildContextualAriaLabel(
+  segments: FillSegments,
+  segIdx: number,
+  segment: Extract<ExerciseFillSegment, { kind: 'blank' | 'choice' }>,
+  itemNumber: string,
+  blockPrompt: string | undefined,
+  answerOrdinal: number,
+  answerSegmentCount: number,
+): string {
+  const prev = segIdx > 0 ? segments[segIdx - 1] : undefined
+  const beforeSnippet = prev?.kind === 'text' ? stripInlineEmphasis(prev.text).trim().slice(-28).trim() : ''
+  const next = segments[segIdx + 1]
+  const afterSnippet = next?.kind === 'text' ? stripInlineEmphasis(next.text).trim().slice(0, 18).trim() : ''
+  const context = [beforeSnippet, afterSnippet].filter(Boolean).join(' … ')
+  const labelPart = segment.label !== undefined ? stripInlineEmphasis(segment.label) : ''
+  const prefix = itemNumber
+    ? `${itemNumber}${answerSegmentCount > 1 && !labelPart ? `.${String(answerOrdinal)}` : ''}`
+    : !labelPart
+      ? `#${String(answerOrdinal)}`
+      : ''
+  const lead = [prefix, labelPart].filter(Boolean).join(' ')
+  if (context.length > 0) return [lead, context].filter(Boolean).join(' — ')
+  if (lead.length > 0) return lead
+  return (blockPrompt ?? '').trim().slice(0, 40)
+}
+
 const ATTACHED_TAIL_RE = /^(\S{1,8})/
 
 export function extractAttachedTail(text: string | undefined): { tail: string; rest: string } {

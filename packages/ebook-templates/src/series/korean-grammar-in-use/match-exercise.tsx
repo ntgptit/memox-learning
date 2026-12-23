@@ -117,11 +117,11 @@ export function KgiuExerciseMatch({
     <div
       ref={containerRef}
       data-kgiu-match="two-column"
-      className="kgiu-match-board relative grid grid-cols-[minmax(0,1fr)_2rem_minmax(0,1fr)] items-stretch gap-y-3 sm:grid-cols-[minmax(0,1fr)_4rem_minmax(0,1fr)]"
+      className="kgiu-match-board relative grid grid-cols-[minmax(0,1fr)_1.25rem_minmax(0,1fr)] items-stretch gap-y-3 sm:grid-cols-[minmax(0,1fr)_4rem_minmax(0,1fr)]"
     >
       <MatchLinesSvg lines={lines} />
 
-      <div className="col-start-1 flex flex-col justify-between gap-3">
+      <div className="col-start-1 flex flex-col justify-between gap-2.5 sm:gap-3">
         {leftItems.map((left, idx) => {
           const isGiven = left.given === true
           const locked = isGiven || lockedOf(left.itemId)
@@ -137,9 +137,9 @@ export function KgiuExerciseMatch({
 
           return (
             <div key={left.itemId} data-match-left={left.itemId} data-given={isGiven ? 'true' : undefined} className="flex flex-col gap-1">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1 sm:gap-2">
                 {isGiven ? (
-                  <div className="kgiu-match-node kgiu-match-given flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg border px-3 py-2">
+                  <div className="kgiu-match-node kgiu-match-given flex min-h-11 min-w-0 flex-1 items-center gap-1 rounded-lg border px-1.5 py-1.5 sm:gap-2 sm:px-3 sm:py-2">
                     <span className="sr-only">{host.t('ebook.exercise.givenLabel')}: </span>
                     {numText ? <span className="kgiu-item-num shrink-0">{renderInlineEmphasis(numText)}</span> : null}
                     <MatchMediaThumb item={left} />
@@ -147,7 +147,7 @@ export function KgiuExerciseMatch({
                       {renderInlineEmphasis(left.label)}
                     </span>
                     {pairedIdx !== undefined ? (
-                      <span className="kgiu-match-pair-tag shrink-0 font-sans text-xs font-bold">{alphaBadge(pairedIdx, rightBadges)}</span>
+                      <span className="kgiu-match-pair-tag hidden shrink-0 font-sans text-xs font-bold sm:inline">{alphaBadge(pairedIdx, rightBadges)}</span>
                     ) : null}
                   </div>
                 ) : (
@@ -159,7 +159,7 @@ export function KgiuExerciseMatch({
                     onClick={() => handleSelectLeft(left.itemId, left.label)}
                     data-match-active={isActive ? 'true' : undefined}
                     data-grade-status={st}
-                    className="kgiu-match-node flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default"
+                    className="kgiu-match-node flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-1 rounded-lg border px-1.5 py-1.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default sm:gap-2 sm:px-3 sm:py-2"
                   >
                     {numText ? <span className="kgiu-item-num shrink-0">{renderInlineEmphasis(numText)}</span> : null}
                     <MatchMediaThumb item={left} />
@@ -167,7 +167,7 @@ export function KgiuExerciseMatch({
                       {renderInlineEmphasis(left.label)}
                     </span>
                     {pairedIdx !== undefined ? (
-                      <span data-match-pair-badge="" className="kgiu-match-pair-tag shrink-0 font-sans text-xs font-bold">
+                      <span data-match-pair-badge="" className="kgiu-match-pair-tag hidden shrink-0 font-sans text-xs font-bold sm:inline">
                         {alphaBadge(pairedIdx, rightBadges)}
                       </span>
                     ) : null}
@@ -179,7 +179,7 @@ export function KgiuExerciseMatch({
                     leftDotRefs.current.set(left.itemId, el)
                   }}
                   aria-hidden="true"
-                  className="kgiu-match-dot size-2.5 shrink-0 rounded-full"
+                  className="kgiu-match-dot size-2 shrink-0 rounded-full sm:size-2.5"
                 />
               </div>
               {st || revealed ? (
@@ -200,18 +200,18 @@ export function KgiuExerciseMatch({
         })}
       </div>
 
-      <div className="col-start-3 flex flex-col justify-between gap-3">
+      <div className="col-start-3 flex flex-col justify-between gap-2.5 sm:gap-3">
         {rightOptions.map((opt, optIdx) => {
           const badge = alphaBadge(optIdx, rightBadges)
           const canPick = activeLeftId !== null
           return (
-            <div key={opt.optionId} data-match-right={opt.optionId} className="flex items-center gap-2">
+            <div key={opt.optionId} data-match-right={opt.optionId} className="flex items-center gap-1 sm:gap-2">
               <span
                 ref={(el) => {
                   rightDotRefs.current.set(opt.optionId, el)
                 }}
                 aria-hidden="true"
-                className="kgiu-match-dot size-2.5 shrink-0 rounded-full"
+                className="kgiu-match-dot size-2 shrink-0 rounded-full sm:size-2.5"
               />
               <button
                 type="button"
@@ -219,9 +219,9 @@ export function KgiuExerciseMatch({
                 data-match-target={canPick ? 'ready' : undefined}
                 aria-label={`${badge} ${stripInlineEmphasis(opt.label)}`.trim()}
                 onClick={() => handleSelectRight(opt.optionId, opt.label)}
-                className="kgiu-match-node flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="kgiu-match-node flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-1 rounded-lg border px-1.5 py-1.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:gap-2 sm:px-3 sm:py-2"
               >
-                <span aria-hidden="true" className="kgiu-match-alpha shrink-0 font-sans text-sm font-bold">{badge}</span>
+                <span aria-hidden="true" className="kgiu-match-alpha shrink-0 font-sans text-xs font-bold sm:text-sm">{badge}</span>
                 <MatchMediaThumb item={opt} />
                 <span className={opt.labelHidden ? 'sr-only' : 'min-w-0 flex-1 text-pretty'}>
                   {renderInlineEmphasis(opt.label)}

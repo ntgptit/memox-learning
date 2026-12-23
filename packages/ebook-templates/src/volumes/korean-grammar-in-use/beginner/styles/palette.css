@@ -302,9 +302,9 @@
   padding-left: 3rem;
 }
 
-/* B11: Beginner formula box (SC 326, 329): fit-content, flat background, no border or border-radius */
+/* UO2-14: Beginner formula box defaults to full width (narrow SC 326 uses K43 widthPercent + left align) */
 [data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-formula-box {
-  width: fit-content;
+  width: 100%;
   max-width: 100%;
   border: 0;
   border-radius: 0;
@@ -361,13 +361,39 @@
   text-align: center;
 }
 
-/* B2: Beginner rule table col-0 (SC 83): white background, bold dark ink */
-[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="rule"] tbody th[scope="row"]:not([data-cell-tone]),
-[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="rule"] tbody th[data-row-header="true"]:not([data-cell-tone]) {
+/* UO2-15 & US2-16: Beginner rule table — scope="row" white (SC 83, keeps horizontal dividers), scope="rowgroup" blue with white text & high-contrast red emphasis (SC 99, no inner horizontal dividers) */
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="rule"] tbody tr:not([data-has-row-header="true"]) td,
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="rule"] tbody tr:not([data-has-row-header="true"]) th:not([rowspan]) {
+  border-top: 0;
+  border-bottom: 0;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="rule"] tbody tr:last-child td,
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="rule"] tbody tr:last-child th {
+  border-bottom: 1px solid var(--kgiu-table-edge);
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="rule"] tbody th[scope="row"]:not([data-cell-tone]) {
   background-color: var(--eb-paper) !important;
   color: var(--eb-ink) !important;
   font-weight: 700;
   text-align: center;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="rule"] tbody th[scope="rowgroup"]:not([data-cell-tone]) {
+  background-color: var(--kgiu-table-head-bg) !important;
+  color: var(--kgiu-table-head-ink) !important;
+  font-weight: 700;
+  text-align: center;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="rule"] tbody th[scope="rowgroup"] strong {
+  color: #ffd0d4;
+  font-weight: 700;
+}
+
+.dark [data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="rule"] tbody th[scope="rowgroup"] strong {
+  color: #ffb8be;
 }
 
 [data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="forms"],

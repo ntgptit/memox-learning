@@ -8,6 +8,7 @@ import { defaultStrategies } from '../../../../core/strategies/defaults.tsx'
 import { retryThenRevealBehavior } from '../../../../core/strategies/exercise-behavior.ts'
 import type { FrameRenderProps } from '../../../../core/strategies/page-frames.tsx'
 import { kgiuDiscAudioStrategy } from '../../../../series/korean-grammar-in-use/audio-disc.tsx'
+import { KgiuIllustrationGallery } from '../../../../series/korean-grammar-in-use/blocks-shared.tsx'
 import { KgiuRunningFooter } from '../../../../series/korean-grammar-in-use/footer.tsx'
 import {
   createKgiuPageLayout,
@@ -288,7 +289,10 @@ const beginnerCoreKit: EbookCoreKit = {
 
 export const kgiuBeginnerKit: EbookTemplateKit = defineEbookKit({
   coreKit: beginnerCoreKit,
-  optionalCapabilities: kgiuSeriesOptionalCapabilities,
+  optionalCapabilities: {
+    ...kgiuSeriesOptionalCapabilities,
+    IllustrationGallery: (props) => <KgiuIllustrationGallery {...props} captionAboveBilingual />,
+  },
   strategies: {
     ...defaultStrategies,
     pageLayout: beginnerPageLayout,

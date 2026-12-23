@@ -47,9 +47,12 @@ export function stripInlineMarkup(raw) {
     .replace(/\u2060/g, '')
     .replace(/\*\*([\s\S]*?)\*\*/g, '$1')
     .replace(/__([\s\S]*?)__/g, '$1')
-    .replace(/==([\s\S]*?)==/g, '$1')
+    .replace(/==(\[?)(?:[a-z]:)?([\s\S]*?)==/g, '$1$2')
+    .replace(/\[[a-z]:([\s\S]*?)\]/g, '[$1]')
     .replace(/~~([\s\S]*?)~~/g, '$1')
     .replace(/`([^`]*)`/g, '$1')
+    .replace(/\(\s*\{\{blank(?::[^}]*)?\}\}\s*\)/g, '()')
+    .replace(/\{\{blank(?::([^}]*))?\}\}/g, (_, label) => (label ? label : ' '))
     .replace(/\s+/g, ' ')
     .trim()
 }
@@ -81,6 +84,16 @@ function isKoreanEmpty(raw) {
 }
 
 function pushExpected(list, pageId, blockId, fieldPath, rawText, opts = {}) {
+  if (typeof rawText !== 'string') return
+  const blankSplitRe = /\{\{blank(?::[^}]*)?\}\}/g
+  if (blankSplitRe.test(rawText)) {
+    for (const chunk of rawText.split(/\{\{blank(?::[^}]*)?\}\}/g)) {
+      const trimmed = chunk.replace(/^[\s()]+|[\s()]+$/g, '')
+      if (!trimmed) continue
+      pushExpected(list, pageId, blockId, fieldPath, trimmed, opts)
+    }
+    return
+  }
   const clean = normalizeForVisibleMatch(rawText)
   if (!clean) return
   if (opts.splitLines && String(rawText).includes('\n')) {
@@ -414,7 +427,10 @@ export function collectExpectedPrintedStrings(doc, enTranslations = {}) {
   const list = []
   for (const page of doc.pages ?? []) {
     for (const block of page.blocks ?? []) {
-      const inExFrame = block.frame?.kind === 'exercise'
+      const inExFrame =
+        block.frame !== undefined
+          ? block.frame.kind === 'exercise'
+          : page.pageKind === 'chapter-test' || page.pageKind === 'exercise'
       collectBlockStrings(list, page.pageId, block, enTranslations, inExFrame)
     }
   }
@@ -564,7 +580,7 @@ async function checkTarget(browser, { book, unit, baseUrl, widths, langs, artRoo
 }
 
 async function main() {
-  const args = parseArgs()
+  const args = parseArgs(process.argv.slice(2))
   const targets = resolveTargets(args)
   const baseUrl = String(args['base-url'] ?? `http://127.0.0.1:${args.port ?? '4186'}`).replace(/\/$/, '')
   const widths = String(args.widths ?? '1440,360')
@@ -576,7 +592,7 @@ async function main() {
   const artRoot = args['art-root'] ? path.resolve(String(args['art-root'])) : null
 
   const require = createRequire(path.join(REPO, 'apps', 'web', 'package.json'))
-  const { chromium } = require('playwright')
+  const { chromium } = require('@playwright/test')
   const browser = await chromium.launch()
   let totalMissing = 0
   try {

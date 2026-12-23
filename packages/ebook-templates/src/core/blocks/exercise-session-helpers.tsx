@@ -215,17 +215,24 @@ export function buildQuestionGroups(block: Exclude<EbookExerciseBlock, { kind: '
   if (block.kind === 'exercise-fill') {
     for (const item of exerciseBlockItems(block.payload)) {
       if (isExerciseFillContextItem(item)) continue
-      const targetIds =
+      const gradableSegs =
         item.segments !== undefined || item.lines !== undefined
           ? exerciseFillItemSegments(item).flatMap((seg) => {
               if (seg.kind === 'text' || seg.given === true) return []
               if (seg.kind === 'blank' && seg.open === true) return []
-              return [seg.kind === 'blank' ? seg.blankId : seg.choiceId]
+              return [{ id: seg.kind === 'blank' ? seg.blankId : seg.choiceId, label: seg.label }]
             })
-          : [item.itemId]
-      if (targetIds.length === 0) continue
-      seq += 1
-      groups.push({ label: cleanItemSourceLabel(item.sourceLabel, seq), targetIds })
+          : [{ id: item.itemId, label: undefined }]
+      if (gradableSegs.length === 0) continue
+      const hasLabeledSubBlanks = gradableSegs.length >= 2 && gradableSegs.every((s) => s.label !== undefined)
+      if (hasLabeledSubBlanks) {
+        gradableSegs.forEach((seg, sIdx) => {
+          groups.push({ label: cleanItemSourceLabel(seg.label, sIdx + 1), targetIds: [seg.id] })
+        })
+      } else {
+        seq += 1
+        groups.push({ label: cleanItemSourceLabel(item.sourceLabel, seq), targetIds: gradableSegs.map((s) => s.id) })
+      }
     }
     return groups
   }

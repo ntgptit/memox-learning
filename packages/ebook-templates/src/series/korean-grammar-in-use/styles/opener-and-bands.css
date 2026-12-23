@@ -243,9 +243,11 @@
   }
 }
 
-/* Opener title & subtitle exact print scale with responsive clamp (UO-15 / US-4 / ui-final §3) */
+/* Opener title & subtitle exact print scale with responsive clamp (UO-15 / US-4 / UO2-27 / ui-final §3) */
 [data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-opener-title {
-  font-size: calc(clamp(2.25rem, 6vw, 3.875rem) * var(--eb-font-scale, 1));
+  font-size: calc(clamp(1.625rem, 6vw, 3.875rem) * var(--eb-font-scale, 1));
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 [data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-beg-unit-word {

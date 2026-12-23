@@ -1714,6 +1714,49 @@ if (cmd === 'build') {
     assert.ok(missingTexts.includes('중요한 제목'))
     assert.ok(missingTexts.includes('Numbers'))
     assert.ok(missingTexts.includes('보여야 하는 지시문'))
+
+    // Lead bugs #1-4 on check-visible-text.mjs: strip ==a:...== & ==[c:...]==, handle ({{blank}}), and CLI parseArgs(argv)
+    const { stripInlineMarkup } = await import('./check-visible-text.mjs')
+    assert.equal(stripInlineMarkup('==a:강조== 와 ==[c:파랑]=='), '강조 와 [파랑]')
+    const blankDoc = {
+      schemaVersion: 1,
+      templateKey: 'korean-grammar-in-use/advanced',
+      pages: [
+        {
+          pageId: 'p-b',
+          pageOrder: 1,
+          pageLabel: '42',
+          pageKind: 'chapter-test',
+          blocks: [
+            {
+              blockId: 'c-b',
+              kind: 'exercise-choice',
+              exerciseVersion: 1,
+              payload: {
+                prompt: '빈칸에 들어갈 말을 고르세요.',
+                items: [
+                  {
+                    itemId: 'q-b',
+                    prompt: '오늘은 ({{blank}}) 좋습니다.',
+                    options: [{ optionId: 'o1', label: '날씨가' }],
+                    correctOptionIds: ['o1'],
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    }
+    const blankExp = collectExpectedPrintedStrings(blankDoc, {})
+    assert.equal(findMissingVisibleStrings(blankExp, { 'p-b': '빈칸에 들어갈 말을 고르세요. 오늘은 ( ) 좋습니다. 날씨가' }, 'en').length, 0)
+
+    const cliRun = spawnSync(process.execPath, [path.join(here, 'check-visible-text.mjs')], {
+      encoding: 'utf8',
+      env: { ...process.env, EBOOK_WORKSPACE: synthWs, EBOOK_BOOKS_JSON: synthCfg },
+    })
+    assert.notEqual(cliRun.status, 0)
+    assert.match(cliRun.stderr + cliRun.stdout, /Pass --targets/)
   })
 
   console.log(`selftest: ${n} groups passed`)

@@ -11,19 +11,33 @@ export { stripInlineEmphasis }
 
 const OPEN_PAREN_END = /([(\uFF08])$/
 const CLOSE_PAREN_START = /^([)\uFF09][.,\u3002\uFF0C]?)/
-const GRAMMAR_FORM_RE = /((?:★)?[–~](?:\([^)\s]{1,5}\))?[가-힣ㄱ-ㅎㅏ-ㅣ/]{1,6})/g
+const GRAMMAR_FORM_RE = /((?:★)?[–~](?:\([^)\s]{1,5}\))?[가-힣ㄱ-ㅎㅏ-ㅣ/]{1,10}(?:\([^)\s]{1,4}\))?)/g
+
+function renderStarPrefixed(text: string, keyPrefix: string): ReactNode {
+  if (!text.includes('★')) return text
+  const pieces = text.split(/(★)/g)
+  return pieces.map((piece, i) =>
+    piece === '★' ? (
+      <sup key={`${keyPrefix}-st-${String(i)}`} className="eb-star-mark">
+        ★
+      </sup>
+    ) : (
+      piece
+    ),
+  )
+}
 
 function renderGrammarSafeText(text: string, keyPrefix: string): ReactNode {
-  if (!text.includes('–') && !text.includes('~')) return text
+  if (!text.includes('–') && !text.includes('~')) return renderStarPrefixed(text, keyPrefix)
   const parts = text.split(GRAMMAR_FORM_RE)
-  if (parts.length <= 1) return text
+  if (parts.length <= 1) return renderStarPrefixed(text, keyPrefix)
   return parts.map((part, idx) =>
     idx % 2 === 1 ? (
       <span key={`${keyPrefix}-gf-${String(idx)}`} data-grammar-form="true" className="whitespace-nowrap">
-        {part}
+        {renderStarPrefixed(part, `${keyPrefix}-gf-${String(idx)}`)}
       </span>
     ) : (
-      part
+      renderStarPrefixed(part, `${keyPrefix}-tx-${String(idx)}`)
     ),
   )
 }

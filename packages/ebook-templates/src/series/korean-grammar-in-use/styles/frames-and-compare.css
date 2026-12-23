@@ -128,7 +128,7 @@
 
 [data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-inline-blank[data-inline-blank-bare="true"] {
   display: inline-block;
-  min-width: 11em;
+  min-width: min(65%, 24em);
   max-width: 100%;
   border-bottom: 1.5px solid var(--eb-ink);
   vertical-align: baseline;

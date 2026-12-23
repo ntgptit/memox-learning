@@ -128,10 +128,12 @@ export function KgiuIllustrationGallery({
   items,
   columns,
   appearance,
+  captionAboveBilingual = false,
 }: {
   items: readonly EbookIllustrationGalleryItem[]
   columns?: 2 | 3
   appearance?: string
+  captionAboveBilingual?: boolean
 }): ReactNode {
   const host = useHost()
   if (appearance === 'sequence-4') {
@@ -140,7 +142,7 @@ export function KgiuIllustrationGallery({
         data-appearance="sequence-4"
         className="kgiu-seq-4 rounded-xl border border-[var(--eb-paper-edge)] bg-[var(--eb-paper)] p-3 sm:p-4"
       >
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-4 sm:gap-x-4 sm:gap-y-3">
           {items.map((item, idx) => {
             const rawCaption = (item.caption ?? '').trim()
             const isNumericCaption = /^\(?\d+\)?$/.test(rawCaption)
@@ -196,27 +198,46 @@ export function KgiuIllustrationGallery({
             : columns === 3
               ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
               : 'grid-cols-1 sm:grid-cols-2'
+  const useCapAbove = captionAboveBilingual && !isCompactGrid
   return (
     <div data-appearance={appearance} className={`grid ${isCompactGrid ? 'gap-3' : 'gap-4'} ${gridCols}`}>
-      {items.map((item) => (
-        <figure key={item.itemId} className="flex flex-col items-center gap-1.5">
-          {item.src ? (
-            <img
-              src={item.src}
-              alt={stripInlineEmphasis(item.alt)}
-              decoding="async"
-              className={isCompactGrid ? 'max-h-36 w-full rounded-lg object-contain' : 'max-h-56 w-auto max-w-full rounded-lg object-contain'}
-            />
-          ) : (
-            <KgiuImagePlaceholder alt={item.alt} aspect={isCompactGrid ? '1 / 1' : undefined} />
-          )}
-          {item.caption ? (
-            <figcaption className="text-center text-pretty text-xs text-[var(--eb-ink-muted)]">
-              {renderInlineEmphasis(item.caption)}
+      {items.map((item) => {
+        const capParts = item.caption ? item.caption.split(' · ') : []
+        const koCap = capParts[0]?.trim() ?? ''
+        const rawTrCap = capParts.length > 1 ? capParts.slice(1).join(' · ').trim() : ''
+        const trCap = /^[①-⑳]/.test(koCap) ? rawTrCap.replace(/^[①-⑳]\s*/, '') : rawTrCap
+        const aboveCaptionNode =
+          useCapAbove && item.caption ? (
+            <figcaption data-kgiu-gallery-cap="above" className="kgiu-beg-gal-cap flex flex-col items-center gap-0.5 text-center">
+              <span className="text-pretty font-medium text-[var(--eb-ink)]">{renderInlineEmphasis(koCap)}</span>
+              {trCap ? (
+                <span lang={host.translationLang} className="text-pretty text-sm text-[var(--eb-ink-muted)]">
+                  {renderInlineEmphasis(trCap)}
+                </span>
+              ) : null}
             </figcaption>
-          ) : null}
-        </figure>
-      ))}
+          ) : null
+        return (
+          <figure key={item.itemId} className="flex flex-col items-center gap-1.5">
+            {aboveCaptionNode}
+            {item.src ? (
+              <img
+                src={item.src}
+                alt={stripInlineEmphasis(item.alt)}
+                decoding="async"
+                className={isCompactGrid ? 'max-h-36 w-full rounded-lg object-contain' : 'max-h-56 w-auto max-w-full rounded-lg object-contain'}
+              />
+            ) : (
+              <KgiuImagePlaceholder alt={item.alt} aspect={isCompactGrid ? '1 / 1' : undefined} />
+            )}
+            {!useCapAbove && item.caption ? (
+              <figcaption className="text-center text-pretty text-xs text-[var(--eb-ink-muted)]">
+                {renderInlineEmphasis(item.caption)}
+              </figcaption>
+            ) : null}
+          </figure>
+        )
+      })}
     </div>
   )
 }

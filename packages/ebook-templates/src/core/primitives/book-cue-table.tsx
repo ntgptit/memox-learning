@@ -71,7 +71,12 @@ export function DefaultCueTable({
     if (span1 > 1) return true
     if (rowMeta?.some((m, cIdx) => (realCols[rIdx]?.[cIdx] ?? cIdx) >= 1 && (m.rowSpan ?? 1) > 1)) return true
     const nextCols = realCols[rIdx + 1] ?? []
-    return headerColCount >= 2 && !nextCols.includes(1)
+    const nextRowMeta = cellMeta?.[rIdx + 1]
+    const nextRowCoversCol1Horizontally = nextCols.some((startCol, cIdx) => {
+      const cs = nextRowMeta?.[cIdx]?.colSpan ?? 1
+      return startCol < 1 && startCol + cs > 1
+    })
+    return headerColCount >= 2 && !nextCols.includes(1) && !nextRowCoversCol1Horizontally
   })
 
   const renderDesktopTable = (wrapperClassName: string) => (
@@ -127,8 +132,27 @@ export function DefaultCueTable({
               const span0 = firstCellSpans?.[rowIdx] ?? 1
               const span1 = secondCellSpans?.[rowIdx] ?? 1
               const rowMeta = cellMeta?.[rowIdx]
+              const hasScopeRowHeader = cells.some((_, cIdx) => {
+                if ((cIdx === 0 && span0 === 0) || (cIdx === 1 && span1 === 0)) return false
+                const rc = realCols[rowIdx]?.[cIdx] ?? cIdx
+                const m = rowMeta?.[cIdx]
+                const rs =
+                  m?.rowSpan && m.rowSpan > 1
+                    ? m.rowSpan
+                    : cIdx === 0 && span0 > 1
+                      ? span0
+                      : cIdx === 1 && span1 > 1
+                        ? span1
+                        : 1
+                return rc >= 0 && rc < headerColCount && rs <= 1
+              })
               return (
-                <tr key={rowIdx} data-group-mid={rowHasMergedSubgroupBelow[rowIdx] ? 'true' : undefined} className="border-b border-border last:border-b-0">
+                <tr
+                  key={rowIdx}
+                  data-group-mid={rowHasMergedSubgroupBelow[rowIdx] ? 'true' : undefined}
+                  data-has-row-header={hasScopeRowHeader ? 'true' : undefined}
+                  className="border-b border-border last:border-b-0"
+                >
                   {cells.map((cell, cellIdx) => {
                     if (cellIdx === 0 && span0 === 0) return null
                     if (cellIdx === 1 && span1 === 0) return null

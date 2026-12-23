@@ -242,7 +242,7 @@
   padding: 0 4px;
 }
 
-/* Worked example handwriting style (C7 given) — wraps cleanly (UO-1) */
+/* Worked example handwriting style (C7 given / UO2-7) — no trailing space before punctuation, min-width by size for short answers */
 [data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-given-answer {
   font-family: var(--kgiu-hand);
   font-size: 1.38em;
@@ -255,5 +255,31 @@
   text-decoration-thickness: 1.5px;
   text-decoration-color: var(--eb-ink);
   border-bottom: 0;
-  padding-inline: 4px;
+  padding-left: 4px;
+  padding-right: 0;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-given-answer[data-given-size] {
+  display: inline-block;
+  max-width: 100%;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-given-answer[data-given-size="xs"] {
+  min-width: 4em;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-given-answer[data-given-size="s"] {
+  min-width: 6.5em;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-given-answer[data-given-size="m"] {
+  min-width: 9.5em;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-given-answer[data-given-size="l"] {
+  min-width: 14em;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-given-answer[data-given-size="line"] {
+  min-width: min(20em, 100%);
 }

@@ -3,36 +3,12 @@ import type { ReactNode } from 'react'
 import type { EbookRuntimeHost } from '../host/runtime-host.ts'
 import { BookBlankInput, BookGradeBadge, renderInlineEmphasis, stripInlineEmphasis } from '../primitives/index.ts'
 import type { EbookAnswerValue, EbookItemGradeStatus, ExerciseFillSegment } from '../schema/index.ts'
-import { extractAttachedTail, splitSegmentsByNewline } from './exercise-fill-segments.tsx'
+import { buildContextualAriaLabel, extractAttachedTail, splitSegmentsByNewline } from './exercise-fill-segments.tsx'
 import { FillChoiceSegment } from './exercise-groups.tsx'
 
 export { extractAttachedTail, splitSegmentsByNewline }
 
 type FillSegments = readonly ExerciseFillSegment[]
-
-function buildContextualAriaLabel(
-  segments: FillSegments,
-  segIdx: number,
-  segment: Extract<ExerciseFillSegment, { kind: 'blank' | 'choice' }>,
-  itemNumber: string,
-  blockPrompt: string | undefined,
-  answerOrdinal: number,
-  answerSegmentCount: number,
-): string {
-  if (segment.label !== undefined) {
-    return stripInlineEmphasis(segment.label)
-  }
-  const prev = segIdx > 0 ? segments[segIdx - 1] : undefined
-  const beforeSnippet = prev?.kind === 'text' ? stripInlineEmphasis(prev.text).trim().slice(-28).trim() : ''
-  const next = segments[segIdx + 1]
-  const afterSnippet = next?.kind === 'text' ? stripInlineEmphasis(next.text).trim().slice(0, 18).trim() : ''
-  const context = [beforeSnippet, afterSnippet].filter(Boolean).join(' … ')
-  const prefix = itemNumber
-    ? `${itemNumber}${answerSegmentCount > 1 ? `.${String(answerOrdinal)}` : ''}`
-    : `#${String(answerOrdinal)}`
-  if (context.length > 0) return `${prefix} ${context}`.trim()
-  return `${blockPrompt ?? ''} ${prefix}`.trim()
-}
 
 export interface InlineFlowRenderResult {
   content: ReactNode
@@ -141,13 +117,14 @@ export function renderInlineFlowSegments({
         )
       }
       const givenValue = segment.acceptedAnswers?.[0] ?? ''
+      const givenSizeAttr = givenValue.length <= 24 ? segment.size : undefined
       if (segment.hint !== undefined && givenValue.length <= 24) {
         return (
           <span key={segment.blankId} data-given="true" className="eb-f-glue">
             {labelNode}
             <span className="eb-f-slot" style={slotStyle}>
               <span className="sr-only">{givenLabel}: </span>
-              <span className="eb-f-given eb-given-answer px-1 italic">{renderInlineEmphasis(givenValue)}</span>
+              <span data-given-size={givenSizeAttr} className="eb-f-given eb-given-answer italic">{renderInlineEmphasis(givenValue)}</span>
               <span data-segment-hint="" className="eb-f-hint">
                 {renderInlineEmphasis(segment.hint)}
               </span>
@@ -156,11 +133,26 @@ export function renderInlineFlowSegments({
           </span>
         )
       }
+      const firstSpaceIdx = labelNode !== null ? givenValue.indexOf(' ') : -1
+      const givenFirstWord = firstSpaceIdx > 0 ? givenValue.slice(0, firstSpaceIdx) : null
+      const givenRestWords = firstSpaceIdx > 0 ? givenValue.slice(firstSpaceIdx) : null
       return (
         <span key={segment.blankId} data-given="true" className="inline">
-          {labelNode}
           <span className="sr-only">{givenLabel}: </span>
-          <span className="eb-f-given eb-given-answer italic">{renderInlineEmphasis(givenValue)}</span>
+          {labelNode !== null && givenFirstWord !== null ? (
+            <>
+              <span className="whitespace-nowrap">
+                {labelNode}
+                <span className="eb-f-given eb-given-answer italic">{renderInlineEmphasis(givenFirstWord)}</span>
+              </span>
+              <span className="eb-f-given eb-given-answer italic">{renderInlineEmphasis(givenRestWords!)}</span>
+            </>
+          ) : (
+            <span className={labelNode !== null ? 'whitespace-nowrap' : undefined}>
+              {labelNode}
+              <span data-given-size={givenSizeAttr} className="eb-f-given eb-given-answer italic">{renderInlineEmphasis(givenValue)}</span>
+            </span>
+          )}
           {segment.hint !== undefined ? (
             <span data-segment-hint="" className="eb-f-hint ml-1 inline">
               {renderInlineEmphasis(segment.hint)}
@@ -182,12 +174,16 @@ export function renderInlineFlowSegments({
     const spacingId = spacingNote !== undefined ? `seg-space-${segId}` : undefined
     const segDescribedBy =
       [describedBy, segHintId, ansId, spacingId].filter((id): id is string => id !== undefined).join(' ') || undefined
+    const badgePrefix = answerSegmentCount >= 2 && segment.label !== undefined ? `${stripInlineEmphasis(segment.label)} ` : ''
 
     if (segment.kind === 'choice') {
       const st = statusOf(segment.choiceId)
       if (st && st !== 'unavailable_media') {
         statusNodes.push(
-          <BookGradeBadge key={`st-${segment.choiceId}`} status={st} label={host.t(`ebook.grade.${st}`)} />,
+          <span key={`st-${segment.choiceId}`} className="inline-flex items-center gap-1">
+            {badgePrefix ? <span className="eb-accent-ink font-sans text-xs font-bold">{badgePrefix.trim()}</span> : null}
+            <BookGradeBadge status={st} label={host.t(`ebook.grade.${st}`)} />
+          </span>,
         )
       }
       return (
@@ -225,25 +221,32 @@ export function renderInlineFlowSegments({
 
     if (st && st !== 'unavailable_media') {
       statusNodes.push(
-        <BookGradeBadge key={`st-${segment.blankId}`} status={st} label={host.t(`ebook.grade.${st}`)} />,
+        <span key={`st-${segment.blankId}`} className="inline-flex items-center gap-1">
+          {badgePrefix ? <span className="eb-accent-ink font-sans text-xs font-bold">{badgePrefix.trim()}</span> : null}
+          <BookGradeBadge status={st} label={host.t(`ebook.grade.${st}`)} />
+        </span>,
       )
     }
     if (refAnswer !== undefined) {
       statusNodes.push(
         <span key={`ans-${segment.blankId}`} id={ansId} data-revealed-answer={segment.blankId} className="eb-revealed-answer">
-          {host.t('ebook.exercise.answerPrefix')}: {renderInlineEmphasis(refAnswer)}
+          {badgePrefix}{host.t('ebook.exercise.answerPrefix')}: {renderInlineEmphasis(refAnswer)}
         </span>,
       )
     }
     if (spacingNote !== undefined) {
       statusNodes.push(
         <span key={`sp-${segment.blankId}`} id={spacingId} data-spacing-note={segment.blankId} className="eb-revealed-answer">
-          {host.t('ebook.exercise.spacingNote')}: {renderInlineEmphasis(spacingNote)}
+          {badgePrefix}{host.t('ebook.exercise.spacingNote')}: {renderInlineEmphasis(spacingNote)}
         </span>,
       )
     }
 
-    return (
+    const hasTrailingFlowAfterLine =
+      useFlexLine &&
+      ((next?.kind === 'text' && extractAttachedTail(next.text).rest.trim().length > 0) || segIdx + 2 < segments.length)
+
+    const blankNode = (
       <span
         key={segment.blankId}
         data-grade-status={st}
@@ -271,6 +274,14 @@ export function renderInlineFlowSegments({
         </span>
         {attachedTail ? <span>{attachedTail}</span> : null}
       </span>
+    )
+    return hasTrailingFlowAfterLine ? (
+      <span key={`${segment.blankId}-wrap`} className="contents">
+        {blankNode}
+        <span aria-hidden="true" className="eb-f-line-break" />
+      </span>
+    ) : (
+      blankNode
     )
   })
 

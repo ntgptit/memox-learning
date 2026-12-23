@@ -91,11 +91,13 @@
   color: var(--eb-badge-ink);
 }
 
-/* Two-column match exercise (UO-42) */
+/* Two-column match exercise (UO-42 / C1 / UO2-27) */
 [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-match-node {
   background-color: var(--eb-paper);
   border-color: var(--eb-paper-edge);
   color: var(--eb-ink);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-match-node[data-match-active="true"] {
@@ -201,12 +203,19 @@
   overflow: hidden;
 }
 
-/* Real-art print framing: rounded white card on colored exercise paper, crisp columns-3 sizing, soft dark-mode dimming */
+/* Real-art print framing: rounded white card on colored exercise paper, excluding K9 shared-frame sequence-4 (UO2-18) */
 [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-frame-exercise img,
 [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-beg-exercise-wrap img {
   background-color: #ffffff;
   border-radius: 0.75rem;
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--eb-paper-edge) 55%, transparent);
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-frame-exercise .kgiu-seq-4 img,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-beg-exercise-wrap .kgiu-seq-4 img {
+  background-color: transparent;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-pic-card-body img {

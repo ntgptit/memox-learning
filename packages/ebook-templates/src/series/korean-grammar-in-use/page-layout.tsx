@@ -10,7 +10,7 @@ import {
   KgiuSharedExerciseLeadWrapper,
   renderAlignedCompareBlocks,
 } from './page-layout-helpers.tsx'
-import { KgiuSharedExerciseTranslationContext } from './question-strategy.tsx'
+import { KgiuSharedExerciseTranslationContext, KgiuSingleTestNumContext } from './question-strategy.tsx'
 import { KgiuDrillTipContext, KgiuTipBubble } from './speaking-drill.tsx'
 
 export function createKgiuPageLayout(options?: {
@@ -54,7 +54,9 @@ export function createKgiuPageLayout(options?: {
         while (i < visibleBlocks.length) {
           const blk = visibleBlocks[i]!
           const inExerciseRegion =
-            blk.frame?.kind === 'exercise' || page.pageKind === 'chapter-test' || page.pageKind === 'exercise'
+            blk.frame !== undefined
+              ? blk.frame.kind === 'exercise'
+              : page.pageKind === 'chapter-test' || page.pageKind === 'exercise'
           const isLead = inExerciseRegion && (blk.kind === 'reading-passage' || blk.kind === 'page-note')
           if (!isLead) {
             i += 1
@@ -106,31 +108,89 @@ export function createKgiuPageLayout(options?: {
         }
       }
 
+      const indentedUnderMarkerIds = new Set<string>()
+      {
+        let activeScope: string | null = null
+        let underMarker = false
+        for (const blk of visibleBlocks) {
+          const scopeKey = `${blk.frame?.frameId ?? ''}::${String(blk.frame?.column ?? '')}`
+          if (scopeKey !== activeScope) {
+            activeScope = scopeKey
+            underMarker = false
+          }
+          if (blk.kind === 'section-heading' || blk.kind === 'speaking-drill' || isExerciseBlock(blk)) {
+            underMarker = false
+            continue
+          }
+          if (blk.kind === 'page-note' && blk.payload.marker !== undefined) {
+            underMarker = true
+            continue
+          }
+          if (underMarker && (blk.kind === 'example-box' || blk.kind === 'page-note' || blk.kind === 'cue-table')) {
+            indentedUnderMarkerIds.add(blk.blockId)
+          }
+        }
+      }
+
+      const singleTestNumByBlockId = new Map<string, string>()
+      if (page.pageKind === 'chapter-test') {
+        for (const blk of visibleBlocks) {
+          if (blk.kind !== 'exercise-choice' || blk.payload.groups !== undefined) continue
+          const items = blk.payload.items ?? []
+          const rawPrompt = blk.payload.prompt?.trim() ?? ''
+          if (
+            items.length === 1 &&
+            items[0]!.sourceLabel !== undefined &&
+            rawPrompt.length > 0 &&
+            !/^(?:\d+\.|〔)/.test(rawPrompt)
+          ) {
+            singleTestNumByBlockId.set(blk.blockId, items[0]!.sourceLabel)
+          }
+        }
+      }
+
       const toggleExercise = (exerciseId: string) => {
         setRevealedByExerciseId((prev) => ({ ...prev, [exerciseId]: !prev[exerciseId] }))
       }
 
       const wrappedRenderBlock = (blk: EbookBlock): ReactNode => {
+        const isIndented = indentedUnderMarkerIds.has(blk.blockId)
+        const testQNum = singleTestNumByBlockId.get(blk.blockId)
+        const maybeIndent = (node: ReactNode) =>
+          isIndented ? (
+            <div key={blk.blockId} data-kgiu-under-marker="true">
+              {node}
+            </div>
+          ) : (
+            node
+          )
         const pairedNoteTip = noteTipMap.get(blk.blockId)
         if (pairedNoteTip !== undefined) {
-          return (
+          return maybeIndent(
             <div key={blk.blockId} data-note-example-with-tip="" className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
               <div className="min-w-0 flex-1">{renderBlock(blk)}</div>
               <div className="shrink-0">
                 <KgiuTipBubble block={pairedNoteTip} />
               </div>
-            </div>
+            </div>,
           )
         }
         const binding = leadBindingByBlockId.get(blk.blockId)
         if (binding !== undefined) {
-          return (
+          return maybeIndent(
             <KgiuSharedExerciseLeadWrapper key={blk.blockId} ownerKey={binding.ownerKey} showOwnToggle={binding.showOwnToggle} groupBlocks={binding.groupBlocks}>
               {renderBlock(blk)}
-            </KgiuSharedExerciseLeadWrapper>
+            </KgiuSharedExerciseLeadWrapper>,
           )
         }
-        return renderBlock(blk)
+        if (testQNum !== undefined) {
+          return (
+            <KgiuSingleTestNumContext.Provider key={blk.blockId} value={testQNum}>
+              {renderBlock(blk)}
+            </KgiuSingleTestNumContext.Provider>
+          )
+        }
+        return maybeIndent(renderBlock(blk))
       }
 
       const runs = groupFrameRuns(visibleBlocks)

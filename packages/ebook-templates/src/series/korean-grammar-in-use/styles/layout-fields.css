@@ -65,6 +65,11 @@
     row-gap: 0.375rem;
     align-items: start;
   }
+
+  /* UO2-10: blocks following a marked page-note indent flush with the note body from 640px */
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-under-marker="true"] {
+    padding-left: 2rem;
+  }
 }
 
 /* K49: stacked 1-col below 640px; formula box inside note frame uses thin border and transparent background */

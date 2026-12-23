@@ -1,9 +1,11 @@
-import type { ReactNode } from 'react'
+import { createContext, useContext, type ReactNode } from 'react'
 
 import { useHost } from '../../core/kit/context.tsx'
 import { renderInlineEmphasis, stripInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
 import type { ChoiceOptionRenderProps } from '../../core/strategies/contracts.ts'
 import { KgiuStructuredText, splitLeadingCircledBadge } from './fill-prompt-helpers.tsx'
+
+export const KgiuChoiceGroupLabelContext = createContext<string | undefined>(undefined)
 
 const CIRCLED_NUMS = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'] as const
 const HAS_CIRCLED_PREFIX_RE = /^\s*[①-⑩]/
@@ -23,6 +25,13 @@ export function KgiuChoiceList({
   optionLabels?: readonly string[]
   children: ReactNode
 }): ReactNode {
+  const labelledById = useContext(KgiuChoiceGroupLabelContext)
+  const resolvedGroupProps: Record<string, unknown> =
+    'role' in groupProps
+      ? groupProps
+      : labelledById !== undefined
+        ? { role: 'group', 'aria-labelledby': labelledById }
+        : { role: 'group' }
   const allSingleCircled =
     optionLabels !== undefined &&
     optionLabels.length > 0 &&
@@ -30,7 +39,7 @@ export function KgiuChoiceList({
   if (allSingleCircled) {
     return (
       <div
-        {...groupProps}
+        {...resolvedGroupProps}
         data-choice-layout="kgiu-circled-row"
         className="kgiu-choice-circled-row flex flex-wrap items-center gap-2 sm:pl-6"
       >
@@ -39,10 +48,14 @@ export function KgiuChoiceList({
     )
   }
   const hasMultilineOption = optionLabels?.some((label) => label.includes('\n')) === true
-  const twoCols = !hasMultilineOption && (choiceLayout === 'row' || allShort === true)
+  const kgiuShortOptions =
+    optionLabels !== undefined &&
+    optionLabels.length > 0 &&
+    optionLabels.every((label) => !label.includes('\n') && stripInlineEmphasis(label).trim().length <= 21)
+  const twoCols = !hasMultilineOption && (choiceLayout === 'row' || allShort === true || kgiuShortOptions)
   return (
     <div
-      {...groupProps}
+      {...resolvedGroupProps}
       data-choice-layout={twoCols ? 'kgiu-2col' : 'kgiu-1col'}
       className={twoCols ? 'grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2 sm:pl-6' : 'flex flex-col gap-1 sm:pl-6'}
     >

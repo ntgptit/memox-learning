@@ -145,15 +145,16 @@ function renderDefaultInlineFlowItem(
 
 function renderSpeechBubbleItem(props: FillItemRenderProps, withArrow: boolean): ReactNode {
   if (props.isContext && props.index === 0 && props.hasLines && props.lineCount >= 2) {
+    const headerLines = props.renderContextLines()
     return (
       <div
         data-fill-context="true"
         data-speech-bubble-header="true"
-        className="kgiu-speech-col-header grid grid-cols-1 gap-2 rounded-lg px-4 py-2 text-center text-sm font-semibold sm:grid-cols-2"
+        className="kgiu-speech-col-header grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 rounded-lg px-3 py-2 text-center text-sm font-semibold sm:grid-cols-2 sm:px-4"
       >
-        {props.renderContextLines().map((line) => (
-          <div key={line.lineId}>{line.content}</div>
-        ))}
+        <div key={headerLines[0]!.lineId}>{headerLines[0]!.content}</div>
+        <span aria-hidden="true" className="text-xs opacity-75 sm:hidden">→</span>
+        <div key={headerLines[1]!.lineId}>{headerLines[1]!.content}</div>
       </div>
     )
   }
@@ -240,15 +241,16 @@ function renderKgiuContextItem(props: FillItemRenderProps): ReactNode {
 
 function renderColumnHeaderItem(props: FillItemRenderProps): ReactNode {
   if (props.isContext && props.index === 0 && props.hasLines && props.lineCount >= 2) {
+    const headerLines = props.renderContextLines()
     return (
       <div
         data-fill-context="true"
         data-column-header-bar="true"
-        className="kgiu-col-header-bar grid grid-cols-1 gap-2 rounded-xs px-4 py-2 text-center text-sm font-bold sm:grid-cols-[minmax(9rem,32%)_minmax(0,1fr)]"
+        className="kgiu-col-header-bar grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 rounded-xs px-3 py-2 text-center text-sm font-bold sm:grid-cols-[minmax(9rem,32%)_minmax(0,1fr)] sm:px-4"
       >
-        {props.renderContextLines().map((line) => (
-          <div key={line.lineId}>{line.content}</div>
-        ))}
+        <div key={headerLines[0]!.lineId}>{headerLines[0]!.content}</div>
+        <span aria-hidden="true" className="text-xs opacity-80 sm:hidden">→</span>
+        <div key={headerLines[1]!.lineId}>{headerLines[1]!.content}</div>
       </div>
     )
   }
