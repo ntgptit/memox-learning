@@ -104,13 +104,15 @@ describe('EbookShelfScreen (SCR-C-EBOOKS)', () => {
     expect(screen.queryByRole('link', { name: /thử nghiệm/i })).not.toBeInTheDocument()
   })
 
-  it('renders Catalogue Stage, offline shelf, series-grouped 5:7 books, and filters by downloaded and level', async () => {
+  it('shows each book once in one shelf grouped by series, and filters it by downloaded and level (ST-C-EBOOKS-LIBRARY-FILTER)', async () => {
     testDb = createMockDb({ withBooks: true })
-    await renderWithRouter(<EbookShelfScreen />, '/ebooks')
+    const { container } = await renderWithRouter(<EbookShelfScreen />, '/ebooks')
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Sách giáo trình' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 2, name: 'Đã tải ngoại tuyến' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { level: 2, name: 'Đã tải ngoại tuyến' })).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 3, name: 'Tiếng Hàn tổng hợp' })).toBeInTheDocument()
+    expect(container.querySelector('[data-part="band/lb"]')).toHaveTextContent('Đã tải ngoại tuyến')
+    expect(screen.getByRole('link', { name: 'Mở sách' })).toHaveAttribute('href', '/ebooks/eb-1')
 
     const catalogueSection = screen.getByRole('region', { name: 'Tủ giáo trình' })
     const links = within(catalogueSection).getAllByRole('link')
@@ -121,6 +123,7 @@ describe('EbookShelfScreen (SCR-C-EBOOKS)', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Sơ cấp 2' }))
     expect(screen.getByText('Không có cuốn sách nào phù hợp')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Mở sách' })).toHaveAttribute('href', '/ebooks/eb-1')
     await userEvent.click(screen.getByRole('button', { name: 'Bỏ bộ lọc' }))
     expect(within(catalogueSection).getAllByRole('link')).toHaveLength(2)
   })
@@ -140,14 +143,16 @@ describe('EbookShelfScreen (SCR-C-EBOOKS)', () => {
     expect(invoke).toHaveBeenCalledTimes(1)
   })
 
-  it('renders Continue Reading Hero with page-level h1, h2 book title, and direct chapter resume CTA', async () => {
+  it('holds the book in progress in the dark block with a direct resume button (ST-C-EBOOKS-LOADED)', async () => {
     testDb = createMockDb({ withBooks: true, withProgress: true })
     const { container } = await renderWithRouter(<EbookShelfScreen />, '/ebooks')
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Sách giáo trình' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: 'Sơ cấp 1' })).toBeInTheDocument()
+    expect(container.querySelector('[data-part="band/lb"]')).toHaveTextContent('Đang học')
     const resumeLink = screen.getByRole('link', { name: 'Đọc tiếp' })
     expect(resumeLink).toHaveAttribute('href', '/ebooks/eb-1/chapters/ch-1')
+    expect(resumeLink).toHaveAttribute('data-primary-action')
     expect(screen.getByRole('link', { name: 'Xem mục lục' })).toHaveAttribute('href', '/ebooks/eb-1')
     assertScreenContracts(container)
   })
