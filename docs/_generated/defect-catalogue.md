@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 16 | 2 | 3 | 0 | 4 | 25 |
+| Lỗi kỹ thuật | 16 | 2 | 3 | 0 | 5 | 26 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 1 | 3 |
-| **Tổng** | **18** | **2** | **3** | **0** | **5** | **28** |
+| **Tổng** | **18** | **2** | **3** | **0** | **6** | **29** |
 
 Chưa sửa (`OPEN`): **2**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **28/28** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **29/29** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -47,6 +47,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error) | Bài viết quá dài lại báo lỗi mạng | other | major | FIXED | agent |
 | [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment) | Nghe sai đoạn khi hai câu dùng chung một tệp âm thanh | async-state | major | FIXED | agent |
 | [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off) | Số chữ 원고지 không khớp tờ giấy, dấu nháy sai chỗ ở mép dòng | data-integrity | major | FIXED | agent |
+| [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds) | Mở chương truyện rất chậm khi truyện nằm trong thư viện, LEFT JOIN tới view PowerSync quét cả bảng | performance | major | FIXED | user |
 | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second) | Cả màn làm bài vẽ lại mỗi giây theo đồng hồ | performance | minor | FIXED | agent |
 | [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) | Icon buttons and mastery indicator in deck card list had no visible tooltips on hover | a11y | minor | FIXED | user |
 | [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row) | Điền ở Học mới: "Tôi quên" không lưu khi thẻ thiếu dòng card_progress | data-integrity | minor | FIXED | agent |
@@ -72,6 +73,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background) | Âm thanh bài nghe luyện thi vẫn chạy khi chuyển sang app khác | compat | major | FIXED | user | Ở chức năng luyện thi ở client site, khi đang nghe mà chuyển app, Audio nó vẫn chạy mặc dù không hề nghe đc gì cả. | Test của ExamAudio chỉ phủ tải, tua, lặp, giới hạn lượt; không test nào đổi visibilityState, và kiểm màn chụp ảnh tĩnh không phát âm thanh. |
 | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus) | Vạch ngang StudyCard cắt xuyên chữ khi không có Header và ô nhập hiện viền focus kép | ui-regression | major | FIXED | user | Luật toàn cục :focus-visible đang vẽ ra 2 đường viền tím đồng tâm tách nhau bởi khe trắng 2px; data-slot="study-card-ru… | Unit test JSDOM không đo giao cắt hình học giữa vạch absolute với chữ trên thẻ vắng Header, còn verify-screen-surface chỉ kiểm tra độ tương phản vòng focus >=… |
 | [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain) | Đăng nhập Google ở project Vercel mới quay về domain cũ study-bloom-mu | compat | major | FIXED | user | Vì đã deploy sang 1 project vercel mới, nhưng có vẻ chưa chuyển hết, chức năng google authen thì đang trỏ về link cũ | Lần chuyển project ngày 2026-12-21 không chạy lại mục Supabase Auth của vercel-setup.md và không thử đăng nhập trên domain mới. |
+| [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds) | Mở chương truyện rất chậm khi truyện nằm trong thư viện, LEFT JOIN tới view PowerSync quét cả bảng | performance | major | FIXED | user | Kiến trúc load truyện của backend đang có vấn đề, load rất chậm. Điều tra nguyên nhân | Test repository dựng bảng thật với vài dòng, không phải view trên JSON của PowerSync, nên không lộ query plan và luôn nhanh. packaged-sql chỉ kiểm câu biên dịc… |
 | [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) | Icon buttons and mastery indicator in deck card list had no visible tooltips on hover | a11y | minor | FIXED | user | item icon trong màn hình chả có tooltip gì? đọc người dùng cả hiểu gì | Unit tests and axe checks only verified `aria-label` (for screen readers) and click handlers, never checking whether sighted users get visible tooltips on hove… |
 | [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales) | Thẻ hiện mức thuộc 5 nấc cạnh hộp ôn 1..7, và số nấc khác nhau giữa danh sách thẻ và Tiến độ | rule-ambiguity | minor | FIXED | user | Dự án có vẻ đang có lẫn lộn giữa 2 khái niệm 5 nấc và 7 box trong app. Thiết kế ban đầu là 7box | Test của từng công thức chỉ kiểm công thức đó, không test nào so cùng một thẻ giữa hai màn; test của danh sách thẻ khẳng định "Hộp 1" và "0 nấc" cùng lúc mà co… |
 
@@ -92,7 +94,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `access-control-gap` | 0 | — |
 | `environment-assumption` | 3 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug), [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load) |
 | `evidence-misleading` | 0 | — |
-| `unmeasured-assumption` | 1 | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second) |
+| `unmeasured-assumption` | 2 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds) |
 | `requirement-misread` | 0 | — |
 | `visual-hierarchy-gap` | 2 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) |
 | `implicit-state-clobbered` | 1 | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) |
@@ -197,6 +199,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 **`performance`** — Hiệu năng: giả định nhanh hơn mà đo không đúng, hoặc chậm đi
 
 - [ ] `test`: View của màn làm bài không vẽ lại theo từng giây của đồng hồ. ([2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second))
+- [ ] `guard`: Mọi câu đọc đóng gói được EXPLAIN trên schema dạng PowerSync; LEFT JOIN quét cả bảng (trừ danh mục ngôn ngữ) làm test đỏ. ([2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds))
+- [ ] `convention`: Hướng dẫn SQL đóng gói ghi rõ không LEFT JOIN theo cột khác id, dùng subquery hoặc JOIN. ([2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds))
 
 **`data-integrity`** — Dữ liệu sai, mất, trùng, không đồng bộ
 
@@ -1223,6 +1227,49 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `process`: Không chạy unit test song song với verify:site khi lấy kết quả; người sửa cần tái hiện dưới tải rồi mới đổi cách chờ, loại trừ khả năng câu trả lời bị mất thật.
 - **File liên quan:** `apps/web/src/features/ebooks/screens/ebook-reader-screen.test.tsx`
 - **Thẻ:** `flaky`, `unit-test`, `waitfor`
+
+<a id="2026-12-23-story-chapter-opens-in-20-seconds"></a>
+### 2026-12-23-story-chapter-opens-in-20-seconds — Mở chương truyện rất chậm khi truyện nằm trong thư viện, LEFT JOIN tới view PowerSync quét cả bảng
+
+- **Loại:** Lỗi kỹ thuật · nhóm `performance` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `unmeasured-assumption`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** stories, ebooks, home, powersync
+- **Người dùng nói:**
+  > Kiến trúc load truyện của backend đang có vấn đề, load rất chậm. Điều tra nguyên nhân
+- **Triệu chứng:**
+  Truyện đã thêm vào thư viện mở chương rất chậm, càng nhiều bản dịch trên máy càng chậm; truy vấn khác phải chờ trong lúc đó.
+- **Nguyên nhân trực tiếp:**
+  select-chapter-paragraphs.sql LEFT JOIN story_paragraph_translations theo paragraph_id và language_id. Bảng PowerSync là view, index là index biểu thức; SQLite không dùng index đó cho vế phải của LEFT JOIN nên quét cả bảng cho từng đoạn.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao mở chương chậm? Mỗi đoạn của chương quét toàn bộ bảng bản dịch trên máy.
+  2. Vì sao quét khi đã có index? SQLite không dùng index biểu thức cho vế phải LEFT JOIN tới một view, trừ khi nối theo id.
+  3. Vì sao không ai biết? Khai báo index được coi là đủ, không ai xem query plan trên đúng hình dạng bảng của PowerSync.
+  4. Vì sao quy trình không bắt? Schema test dùng bảng thường, và không có bước nào kiểm query plan của câu SQL đóng gói.
+- **Nguyên nhân gốc:**
+  Khẳng định "có index nên nhanh" chưa từng được kiểm trên schema dạng PowerSync, và bộ test không có schema đó để kiểm.
+- **Cách sửa:**
+  Lấy bản dịch bằng subquery tương quan, dùng được index. Sửa cùng cách bốn câu cùng kiểu ở Ebook và Trang chủ. Thêm schema test dạng PowerSync và guard query plan cho mọi câu đọc.
+- **Phát hiện thế nào:**
+  Đo trên Chromium với dữ liệu giả, chương 600 đoạn: 600 bản dịch 515 ms, 2.400 bản dịch 2.715 ms, 23.800 bản dịch 23.217 ms.
+  EXPLAIN QUERY PLAN báo SCAN ps_data__story_paragraph_translations LEFT-JOIN dù index paragraph_language có sẵn. Chưa đo trên máy của người báo.
+- **Vì sao lọt qua các kiểm tra:**
+  Test repository dựng bảng thật với vài dòng, không phải view trên JSON của PowerSync, nên không lộ query plan và luôn nhanh. packaged-sql chỉ kiểm câu biên dịch được. Truyện đầu tiên có hơn 23.000 bản dịch trên máy mới làm lỗi thấy rõ.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Đọc chương truyện trên máy, mặt thẻ ở Trang chủ, kệ sách, chi tiết sách và Đọc tiếp của Ebook. Không đổi schema, đồng bộ hay đường ghi.
+  - Đã kiểm: Unit test của stories, ebooks/data, home và infrastructure/powersync; đo lại file đã sửa trên Chromium với 23.800 bản dịch còn 19 ms, đủ 600 đoạn. Mỗi khoá nối có UNIQUE phía server nên subquery trả đúng một dòng như LEFT JOIN.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `EXPLAIN QUERY PLAN mọi features/**/data/sql/{select,count}-*.sql trên powersyncSchemaSql(), lọc SCAN … LEFT-JOIN`
+  - `fixed` apps/web/src/features/home/data/sql/select-card-face.sql: Quét card_sides một lần cho mỗi thẻ; chuyển sang subquery.
+  - `fixed` apps/web/src/features/ebooks/data/sql/select-ebook-catalogue.sql: Quét user_ebook_chapter_progress cho từng chương; chuyển sang subquery.
+  - `fixed` apps/web/src/features/ebooks/data/sql/select-ebook-by-id.sql: Như trên.
+  - `fixed` apps/web/src/features/ebooks/data/sql/select-continue-reading-ebooks.sql: Như trên.
+  - `not_applicable` LEFT JOIN languages (select-ebook-translation-languages, select-card-face, select-continue-reading): Danh mục ngôn ngữ nhỏ và cố định, mỗi câu chỉ trả vài dòng; ghi ở SMALL_CATALOGUES của guard.
+- **Phòng ngừa:**
+  - `guard`: Mọi câu đọc đóng gói được EXPLAIN trên schema dạng PowerSync; LEFT JOIN quét cả bảng (trừ danh mục ngôn ngữ) làm test đỏ. (`apps/web/src/infrastructure/powersync/packaged-sql.contract.test.ts`)
+  - `convention`: Hướng dẫn SQL đóng gói ghi rõ không LEFT JOIN theo cột khác id, dùng subquery hoặc JOIN. (`apps/web/src/features/AGENTS.md`)
+- **File liên quan:** `apps/web/src/features/stories/data/sql/select-chapter-paragraphs.sql`, `apps/web/src/features/home/data/sql/select-card-face.sql`, `apps/web/src/features/ebooks/data/sql/select-ebook-catalogue.sql`, `apps/web/src/features/ebooks/data/sql/select-ebook-by-id.sql`, `apps/web/src/features/ebooks/data/sql/select-continue-reading-ebooks.sql`, `apps/web/tests/powersync-schema.ts`
+- **Thẻ:** `sqlite`, `query-plan`, `left-join`, `powersync`, `slow`
 
 ## Ý nghĩa các giá trị
 
