@@ -363,6 +363,17 @@ export interface AudioTriggerStrategy {
 - **`capsuleAudioStrategy`** (`id: 'capsule'`, trong `core/strategies/`, dùng cho `koreanGeneralSeriesKit` và `fallbackReadingKit`): giữ nguyên `BookAudioCapsule`.
 - **`headphoneAudioStrategy`** (`id: 'headphone'`, trong `volumes/topik/topik-2-recipe/kit/`, dùng cho `topikRecipeKit`): vẽ icon tai nghe mảnh 2 vành đỏ gạch (`var(--tr-track)`) ôm số track (`18`, `19`…) nằm gọn inline ngay sau lệnh bài, kèm vùng chạm tối thiểu `44 × 44 px` (qua `min-h-11 min-w-11` hoặc pseudo hit-box), vẫn hiển thị trạng thái `loading`/`playing` và `transcriptFallback` đầy đủ.
 
+#### Strategy 6 — `ExerciseBehaviorStrategy` (bổ sung 2026-12-23, TypeScript thuần không JSX)
+
+Tách hành vi sau khi kiểm tra bài khỏi trình bày câu hỏi (`core/strategies/exercise-behavior.ts`), loại bỏ hoàn toàn cờ boolean khỏi `*Strategy`:
+- **`lockOnCheckBehavior`** (`id: 'lock-on-check'`, mặc định cho `fallbackReadingKit`, `koreanGeneralSeriesKit`, `topikRecipeKit`): khóa mọi câu đã kiểm tra, không hiện nút xem đáp án sai, không ghi đè đếm điểm theo nhóm chỗ trống.
+- **`retryThenRevealBehavior`** (`id: 'retry-then-reveal'`, dùng cho bộ `korean-grammar-in-use`): giữ câu sai mở để làm lại cho tới khi người học bấm xem đáp án, và tính điểm theo từng câu đối với `exercise-fill` có nhiều chỗ trống trong cùng một câu.
+
+Đồng thời mở rộng điểm cắm nhận **mảnh có tên** (Core giữ logic, chấm điểm, ARIA, khóa; kit chỉ xếp bố cục theo `appearance`):
+- Trên `QuestionPresentationStrategy`: `FillBody`, `FillItem` (tra bảng `Record<appearance, layout>` trong `series/korean-grammar-in-use/fill-layouts.tsx`), `ItemGroups`.
+- Trên `EbookOptionalCapabilities`: `DialogueBlock`, `ExampleBox`, `LabeledDiagram` (cùng `IllustrationGallery` và `LabeledDiagramOverlay`).
+- Core gắn móc CSS có tên (`data-slot="dialogue-body"`, `data-slot="source-text"`, `data-slot="artifact-surface"`, `data-slot="placeholder-label"`, `data-sticky-col="true"`) để CSS của series/volume không bám vào thứ tự thẻ con nội bộ của Core.
+
 **Hợp đồng Webfont lazy theo Volume (quyết định kỹ thuật đảm bảo pnpm isolation + lint + PWA):**
 - Cài `@fontsource/noto-serif-kr` (chỉ import `400.css` và `700.css`) vào **`packages/ebook-templates/package.json`** (để `packages/ebook-templates` tự resolve khi chạy `tsc --noEmit` / `vitest`, đồng thời không kích hoạt cảnh báo `unused-deps.mjs` của `apps/web`), và chỉ `import` bên trong `packages/ebook-templates/src/volumes/topik/topik-2-recipe/index.ts`.
 - Trong `apps/web/vite.config.ts`:
@@ -430,11 +441,15 @@ export function evaluateGradeGuardChain(input: GradeGuardInput): EbookItemGradeR
 
 ### 4.7 Mở rộng `architecture-guard.test.ts`
 
-Bổ sung 4 kiểm tra tĩnh tự động trong `packages/ebook-templates/tests/architecture-guard.test.ts`:
+Bổ sung các kiểm tra tĩnh tự động trong `packages/ebook-templates/tests/architecture-guard.test.ts`:
 1. `core/strategies/` không import `registry`, `series/` hoặc `volumes/`.
-2. Mọi volume đăng ký trong `listRegisteredVolumes()` và `fallbackReadingKit` đều khai báo tường minh đủ 5 khóa `strategies`.
-3. Cấm selector `:has(> div` chọc sâu vào DOM nội bộ Core trong `volumes/**/kit/*.css`.
-4. Khóa danh sách khóa cho phép ở tầng gốc `EbookTemplateKit` (`coreKit`, `optionalCapabilities`, `strategies`) để không lọt lại cờ rẽ nhánh đặc thù sách.
+2. Mọi volume đăng ký trong `listRegisteredVolumes()` và `fallbackReadingKit` đều khai báo tường minh đủ **6 khóa `strategies`** (`pageLayout`, `chart`, `question`, `exerciseBehavior`, `writeSurface`, `audioTrigger`).
+3. Khóa danh sách khóa cho phép ở tầng gốc `EbookTemplateKit` (`coreKit`, `optionalCapabilities`, `strategies`) để không lọt lại cờ rẽ nhánh đặc thù sách.
+4. **G-a:** cấm token CSS/thuộc tính riêng của `series/` hoặc `volumes/` xuất hiện trong `src/core/`.
+5. **G-b (AST TypeScript):** cấm đọc nghĩa `appearance` (`===`, `switch`, `.includes()`, bảng tra…) trong `core/blocks/`, `core/renderer/`, `core/strategies/`, `core/kit/context.tsx`.
+6. **G-c:** khóa giới hạn dòng file trong `core/blocks/`, `core/strategies/`, `core/primitives/book-cue-table.tsx` và `series/korean-grammar-in-use/`.
+7. **G-d (AST TypeScript):** cấm thành viên kiểu `boolean` trên mọi interface `*Strategy`.
+8. **G-e:** cấm `:has(> div` và selector bám thẻ con (`.eb-… > thẻ`, `[data-block-kind…] > thẻ`) trong CSS của cả `series/` và `volumes/`.
 
 ---
 

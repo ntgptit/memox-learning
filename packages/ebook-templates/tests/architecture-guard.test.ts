@@ -235,16 +235,11 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
     const PREEXISTING_CSS_DOM_ALLOWLIST: Readonly<Record<string, number>> = {
       'src/volumes/topik/topik-2-recipe/kit/recipe.css': 1,
     }
-    const UI7_CSS_DOM_BASELINE: Readonly<Record<string, number>> = {
-      'src/series/korean-grammar-in-use/styles/series.css': 19,
-      'src/volumes/korean-grammar-in-use/advanced/styles/palette.css': 7,
-      'src/volumes/korean-grammar-in-use/beginner/styles/palette.css': 3,
-    }
     const unexpected: string[] = []
     for (const file of bookCss) {
       const rel = formatRel(pkgRoot, file)
       const hits = checkBookCssDomCoupling(rel, readFileSync(file, 'utf8'))
-      const allowed = (PREEXISTING_CSS_DOM_ALLOWLIST[rel] ?? 0) + (UI7_CSS_DOM_BASELINE[rel] ?? 0)
+      const allowed = PREEXISTING_CSS_DOM_ALLOWLIST[rel] ?? 0
       if (hits.length > allowed) {
         unexpected.push(...hits)
       }
@@ -281,9 +276,6 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
       'src/core/study-guide/item-ownership.ts': 1,
       'src/core/styles/primitives.css': 11,
     }
-    const UI7_CORE_TOKEN_BASELINE: Readonly<Record<string, number>> = {
-      'src/core/blocks/exercise-fill.tsx': 17,
-    }
     const coreFiles = srcFiles.filter((file) => {
       const rel = formatRel(pkgRoot, file)
       return rel.startsWith('src/core/') && (CODE_EXT.has(extname(file)) || extname(file) === '.css')
@@ -292,7 +284,7 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
     for (const file of coreFiles) {
       const rel = formatRel(pkgRoot, file)
       const hits = checkCorePrivateTokens(rel, readFileSync(file, 'utf8'), privateTokens)
-      const allowed = (PREEXISTING_CORE_TOKEN_ALLOWLIST[rel] ?? 0) + (UI7_CORE_TOKEN_BASELINE[rel] ?? 0)
+      const allowed = PREEXISTING_CORE_TOKEN_ALLOWLIST[rel] ?? 0
       if (hits.length > allowed) {
         unexpected.push(...hits)
       }
@@ -313,19 +305,10 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
         rel === 'src/core/kit/context.tsx'
       )
     })
-    const UI7_APPEARANCE_BASELINE: Readonly<Record<string, number>> = {
-      'src/core/blocks/content-blocks.tsx': 5,
-      'src/core/blocks/exercise-fill.tsx': 7,
-      'src/core/blocks/exercise-groups.tsx': 1,
-      'src/core/kit/context.tsx': 4,
-    }
     const violations: string[] = []
     for (const file of coreTargetFiles) {
       const rel = formatRel(pkgRoot, file)
-      const hits = checkAppearanceInterpretationAst(repoRoot, rel, readFileSync(file, 'utf8'))
-      if (hits.length > (UI7_APPEARANCE_BASELINE[rel] ?? 0)) {
-        violations.push(...hits)
-      }
+      violations.push(...checkAppearanceInterpretationAst(repoRoot, rel, readFileSync(file, 'utf8')))
     }
     const readingFile = join(srcRoot, 'core/kit/reading/index.tsx')
     violations.push(
@@ -365,17 +348,6 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
       'src/core/blocks/exercise-session.tsx': 328,
       'src/core/strategies/page-layout.tsx': 347,
     }
-    const UI7_LINE_CAP_BASELINE: Readonly<Record<string, number>> = {
-      'src/core/blocks/content-blocks.tsx': 1706,
-      'src/core/blocks/exercise-choice.tsx': 344,
-      'src/core/blocks/exercise-fill-segments.tsx': 657,
-      'src/core/blocks/exercise-fill.tsx': 761,
-      'src/core/blocks/exercise-session.tsx': 586,
-      'src/core/primitives/book-cue-table.tsx': 445,
-      'src/series/korean-grammar-in-use/kit.tsx': 960,
-      'src/series/korean-grammar-in-use/match-exercise.tsx': 366,
-      'src/series/korean-grammar-in-use/styles/series.css': 1879,
-    }
     const checkedFiles = srcFiles.filter((file) => {
       const rel = formatRel(pkgRoot, file)
       if (rel.startsWith('src/core/blocks/') && CODE_EXT.has(extname(file))) return true
@@ -388,7 +360,7 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
     for (const file of checkedFiles) {
       const rel = formatRel(pkgRoot, file)
       const lines = countFileLines(file)
-      const cap = UI7_LINE_CAP_BASELINE[rel] ?? PREEXISTING_LINE_CAPS[rel] ?? 300
+      const cap = PREEXISTING_LINE_CAPS[rel] ?? 300
       violations.push(...checkLineCountCap(rel, lines, cap))
     }
     expect(violations).toEqual([])
@@ -398,16 +370,10 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
 
   it('forbids boolean members on *Strategy interfaces (G-d)', () => {
     const coreTsFiles = codeFiles.filter((file) => formatRel(pkgRoot, file).startsWith('src/core/'))
-    const UI7_STRATEGY_BOOL_BASELINE: Readonly<Record<string, number>> = {
-      'src/core/strategies/contracts.ts': 2,
-    }
     const violations: string[] = []
     for (const file of coreTsFiles) {
       const rel = formatRel(pkgRoot, file)
-      const hits = checkStrategyBooleanMembersAst(repoRoot, rel, readFileSync(file, 'utf8'))
-      if (hits.length > (UI7_STRATEGY_BOOL_BASELINE[rel] ?? 0)) {
-        violations.push(...hits)
-      }
+      violations.push(...checkStrategyBooleanMembersAst(repoRoot, rel, readFileSync(file, 'utf8')))
     }
     expect(violations).toEqual([])
     expect(

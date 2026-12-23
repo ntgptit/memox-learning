@@ -23,14 +23,8 @@ import { bilingualText } from './content-blocks.tsx'
 import { answerSignature, isAnswered, isCheckableStatus, useResetConfirm } from './exercise-footer.tsx'
 import { circledNumber } from './exercise-groups.tsx'
 import {
-  BilingualPrompt,
-  buildQuestionGroups,
-  classifyExamStem,
-  extractLeadingPunctuation,
-  NumberedRow,
-  renderItemMedia,
-  ungradedAnswerIds,
-  type ExamStemKind,
+  BilingualPrompt, buildQuestionGroups, classifyExamStem, extractLeadingPunctuation,
+  NumberedRow, renderItemMedia, ungradedAnswerIds, type ExamStemKind,
 } from './exercise-session-helpers.tsx'
 import { usePageMaterials } from './page-materials.tsx'
 
