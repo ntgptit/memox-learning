@@ -198,7 +198,7 @@ export function KgiuIllustrationGallery({
             : columns === 3
               ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
               : 'grid-cols-1 sm:grid-cols-2'
-  const useCapAbove = captionAboveBilingual && !isCompactGrid
+  const useCapAbove = captionAboveBilingual && appearance !== 'grid-3' && appearance !== 'sequence-4'
   return (
     <div data-appearance={appearance} className={`grid ${isCompactGrid ? 'gap-3' : 'gap-4'} ${gridCols}`}>
       {items.map((item) => {

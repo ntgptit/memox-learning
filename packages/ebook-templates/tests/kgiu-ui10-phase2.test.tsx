@@ -486,6 +486,7 @@ describe('UI-10 Phase 2 TDD: UO2-53 choice correction spoiler & US2-20 example-b
             {
               blockId: 'gal-beg',
               kind: 'illustration-gallery',
+              appearance: 'grid-4',
               payload: {
                 items: [{ itemId: 'gi-1', assetId: 'img-1', alt: '그림', caption: '① 책상 위' }],
               },

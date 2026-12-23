@@ -302,13 +302,18 @@
   padding-left: 3rem;
 }
 
-/* UO2-14: Beginner formula box defaults to full width (narrow SC 326 uses K43 widthPercent + left align) */
+/* UO2-14 & K49: Beginner formula box defaults to full width (SC 326 uses K43 widthPercent + left align); inside note frame (SC 69) uses thin border and transparent background */
 [data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-formula-box {
   width: 100%;
   max-width: 100%;
   border: 0;
   border-radius: 0;
   padding: 0.5rem 1.25rem;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-frame-kind="note"] .kgiu-formula-box {
+  background-color: transparent;
+  border: 1px solid var(--kgiu-table-edge);
 }
 
 /* B12: Beginner overlay diagram top caption (SC 37 calendar date) — bold dark brown */
@@ -380,7 +385,9 @@
   text-align: center;
 }
 
-[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="rule"] tbody th[scope="rowgroup"]:not([data-cell-tone]) {
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="rule"] tbody th[scope="rowgroup"]:not([data-cell-tone]),
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="rule"] tbody th[scope="rowgroup"]:not([data-cell-tone]) [lang="en"],
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="rule"] tbody th[scope="rowgroup"]:not([data-cell-tone]) [lang="vi"] {
   background-color: var(--kgiu-table-head-bg) !important;
   color: var(--kgiu-table-head-ink) !important;
   font-weight: 700;
@@ -388,12 +395,12 @@
 }
 
 [data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="rule"] tbody th[scope="rowgroup"] strong {
-  color: #ffd0d4;
+  color: #ffd0d4 !important;
   font-weight: 700;
 }
 
 .dark [data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="rule"] tbody th[scope="rowgroup"] strong {
-  color: #ffb8be;
+  color: #ffb8be !important;
 }
 
 [data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="forms"],
