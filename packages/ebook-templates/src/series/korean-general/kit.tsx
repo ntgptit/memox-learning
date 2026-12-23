@@ -3,6 +3,7 @@ import { Fragment, useId, type ReactNode } from 'react'
 import { defineEbookKit } from '../../core/kit/builder.ts'
 import { useHost } from '../../core/kit/context.tsx'
 import { textbookStrategies } from '../../core/strategies/defaults.tsx'
+import { lockOnCheckBehavior } from '../../core/strategies/exercise-behavior.ts'
 import { renderInlineEmphasis, stripInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
 import { BookTableColumnGroupRow, type BookTableColumnGroup } from '../../core/primitives/book-table-groups.tsx'
 import { BookTableRowNote, spansWithRowNotes } from '../../core/primitives/book-table-notes.tsx'
@@ -430,5 +431,8 @@ function SeriesCueTable({
 export const koreanGeneralSeriesKit: EbookTemplateKit = defineEbookKit({
   coreKit: seriesCoreKit,
   optionalCapabilities: seriesOptionalCapabilities,
-  strategies: textbookStrategies,
+  strategies: {
+    ...textbookStrategies,
+    exerciseBehavior: lockOnCheckBehavior,
+  },
 })

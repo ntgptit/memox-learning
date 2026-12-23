@@ -1,4 +1,5 @@
 import { BookChartOptionCard, BookChoiceButton } from '../primitives/book-choice-controls.tsx'
+import { BookCorrectMark } from '../primitives/book-correct-mark.tsx'
 import { renderInlineEmphasis, stripInlineEmphasis } from '../primitives/book-inline-text.tsx'
 import { EvidenceMobileChips } from '../study-guide/index.ts'
 import type { QuestionPresentationStrategy } from './contracts.ts'
@@ -69,10 +70,10 @@ export const textbookQuestionStrategy: QuestionPresentationStrategy = {
       {children}
     </div>
   ),
-  ChoiceOption: ({ itemId, optionId, label, selected, disabled, compact, ariaLabel, onSelect }) => (
+  ChoiceOption: ({ itemId, optionId, label, selected, disabled, compact, correctMark, ariaLabel, onSelect }) => (
     <span className="inline-flex flex-col">
       <span data-evidence-anchor={itemId ? `option:${itemId}:${optionId}` : undefined} className="inline-flex">
-        <BookChoiceButton compact={compact} disabled={disabled} selected={selected} ariaLabel={ariaLabel} onClick={onSelect}>
+        <BookChoiceButton compact={compact} disabled={disabled} selected={selected} correctMark={correctMark} ariaLabel={ariaLabel} onClick={onSelect}>
           <span>
             {label}
             {itemId ? <span data-evidence-anchor={`option-end:${itemId}:${optionId}`} className="inline-block h-[1em] w-px align-baseline opacity-0" /> : null}
@@ -87,8 +88,9 @@ export const textbookQuestionStrategy: QuestionPresentationStrategy = {
       {children}
     </div>
   ),
-  VisualOptionCard: ({ itemId, optionId, badge, caption, kind, media, chartId, selected, disabled, ariaLabel, onSelect }) => {
+  VisualOptionCard: ({ itemId, optionId, badge, caption, kind, media, chartId, selected, disabled, correctMark, ariaLabel, onSelect }) => {
     const anchorId = itemId ? `option:${itemId}:${optionId}` : undefined
+    const mark = correctMark === undefined ? null : <span className="mt-1 text-center"><BookCorrectMark label={correctMark} /></span>
     const endAnchorId = itemId ? `option-end:${itemId}:${optionId}` : undefined
     if (kind === 'chart') {
       return (
@@ -103,6 +105,7 @@ export const textbookQuestionStrategy: QuestionPresentationStrategy = {
             onClick={onSelect}
           />
           {endAnchorId ? <span data-evidence-anchor={endAnchorId} className="pointer-events-none absolute top-1/2 right-0 h-4 w-px -translate-y-1/2 opacity-0" /> : null}
+          {mark}
           {itemId ? <EvidenceMobileChips itemId={itemId} optionId={optionId} /> : null}
         </div>
       )
@@ -116,6 +119,7 @@ export const textbookQuestionStrategy: QuestionPresentationStrategy = {
           aria-pressed={selected}
           aria-label={stripInlineEmphasis(ariaLabel)}
           data-choice-selected={selected ? '' : undefined}
+          data-choice-correct-revealed={correctMark === undefined ? undefined : ''}
           className={`eb-image-card relative flex min-h-11 w-full flex-col overflow-hidden rounded-xl border p-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default disabled:opacity-75 ${
             selected ? 'eb-choice-selected' : ''
           }`}
@@ -137,6 +141,7 @@ export const textbookQuestionStrategy: QuestionPresentationStrategy = {
         {caption ? <span className="mt-1.5 w-full text-center text-pretty text-sm font-semibold">{renderInlineEmphasis(caption)}</span> : null}
         </button>
         {endAnchorId ? <span data-evidence-anchor={endAnchorId} className="pointer-events-none absolute top-1/2 right-0 h-4 w-px -translate-y-1/2 opacity-0" /> : null}
+        {mark}
         {itemId ? <EvidenceMobileChips itemId={itemId} optionId={optionId} /> : null}
       </div>
     )

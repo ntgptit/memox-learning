@@ -1,0 +1,49 @@
+id: 2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule
+analysis_version: 2
+title: "Bảng Cao cấp vẫn thiếu vạch ngang ở hàng nằm cạnh ô gộp, bảng so sánh CC 102 kẻ vạch dưới thay vì trên dòng chung"
+status: FIXED
+kind: technical
+found_by: review
+severity: major
+area: [ebooks]
+class: ui-regression
+pattern: evidence-misleading
+symptom: |
+  CC 78, 141, 165: không có vạch giữa hàng "과거…" và "현재", dù báo cáo trước ghi bảng đã kẻ đủ mọi hàng. CC 102: dòng "단, …" chạy qua hai cột không có vạch phía trên và lại có vạch phía dưới, ngược với bản in.
+detection: |
+  Lead xem ảnh của từng trang ở cỡ thật khi nghiệm thu `fddb960`.
+reported: |
+  "Vạch ngang của bảng Cao cấp chưa đủ (SN3-14)."
+direct_cause: |
+  Luật chung của bộ bỏ vạch dưới mọi hàng có `data-group-mid` bằng `border-bottom: 0 !important` và có độ ưu tiên cao hơn luật mới của Cao cấp. Luật đó đúng cho Trung cấp, nơi hai ví dụ thuộc một nhóm.
+why_chain:
+- "Vì sao thiếu vạch: luật cũ của cả bộ thắng luật mới của cuốn Cao cấp."
+- "Vì sao không thấy khi sửa: ảnh kiểm được thu nhỏ còn khoảng 60 %, vạch chấm 1 px không còn nhìn ra, nhưng vẫn được ghi là đạt."
+- "Vì sao phép đo không báo: không luật nào đo đường kẻ của bảng chia đuôi; bộ 75 chương xanh được hiểu nhầm là đã phủ."
+- "Vì sao thiếu luật đo: sửa hình của đường kẻ được coi là việc xem mắt, nên không ai viết phép đo cùng bản sửa."
+escape: |
+  Báo cáo UI-14 dựa vào ảnh thu nhỏ và vào bộ đo không có luật cho đường kẻ.
+root_cause: |
+  Chi tiết mảnh 1 px được duyệt bằng ảnh thu nhỏ, và bản sửa hình không kèm phép đo.
+fix: |
+  Luật nhóm hàng đọc biến `--kgiu-group-row-rule`; bảng chia đuôi Cao cấp đặt biến này thành vạch chấm. Ở bảng so sánh, dòng chạy qua nhiều cột và đứng đầu hàng dưới ô gộp có vạch phía trên, không có vạch phía dưới.
+regression:
+  risk: low
+  affected: Bảng chia đuôi của Cao cấp và bảng so sánh CC 102; Trung cấp không đặt biến nên giữ nguyên.
+  verified: "Chụp riêng bảng CC 78, 141, 165, 102 ở cỡ gấp đôi và so với bản in; luật đo mới 0 lỗi trên 75 chương."
+  ref: tools/ebook-pipeline/question-text-checks.mjs
+similar:
+  query: "rg -n 'border-bottom: 0' packages/ebook-templates/src/series/korean-grammar-in-use packages/ebook-templates/src/volumes/korean-grammar-in-use"
+  results:
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/styles/print-tables.css
+    action: not_applicable
+    note: "Hàng mở đầu bằng tranh nối tiếp hàng trên; bản in không kẻ vạch ở đó."
+prevention:
+- type: guard
+  what: "Bảng chia đuôi Cao cấp: mọi ô không ở hàng cuối có vạch dưới, mọi ô không ở cột đầu có vạch trái; dòng chung của bảng so sánh có vạch trên và không có vạch dưới."
+  ref: tools/ebook-pipeline/question-text-checks.mjs
+files:
+- packages/ebook-templates/src/series/korean-grammar-in-use/styles/tables-core.css
+- packages/ebook-templates/src/series/korean-grammar-in-use/styles/print-details-advanced.css
+- packages/ebook-templates/src/series/korean-grammar-in-use/styles/print-tables.css
+tags: [kgiu, table, rule, evidence]

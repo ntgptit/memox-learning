@@ -1,0 +1,44 @@
+id: 2026-12-23-ebook-kgiu-item-number-width
+analysis_version: 2
+title: "Bài điền KGIU: chữ các câu so le 4,5 px vì số câu (1), (4) rộng khác nhau"
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area: [ebooks]
+class: ui-regression
+pattern: unmeasured-assumption
+symptom: |
+  Trong mọi bài điền của ba cuốn KGIU, câu (1) bắt đầu sớm hơn câu (4) 4,5 px; bản in thẳng cột. Dưới 640 px, ô trống của CC 123 so le theo.
+detection: |
+  Phép đo K55 ở 360 px sau khi sửa bộ chọn của `check-layout-fields.mjs`.
+direct_cause: |
+  Mỗi câu là một lưới riêng có cột số `auto`. Số câu dùng `tabular-nums` nhưng Be Vietnam Pro không có chữ số cùng bề rộng: "(1)" rộng 1,31em, "(4)" rộng 1,61em.
+why_chain:
+- "Vì sao so le: cột số co theo chữ, mà bề rộng chữ số khác nhau."
+- "Vì sao không ai chặn: class `tabular-nums` làm người viết tin rằng các số đã cùng bề rộng."
+- "Vì sao lọt: chưa có phép đo mép trái giữa các câu; soát bằng mắt không thấy rõ 4 px."
+root_cause: |
+  Tin vào tên thuộc tính CSS mà không đo font thật, và công cụ đo bố cục không so mép trái giữa các câu cùng bài.
+fix: |
+  `.eb-f-item .kgiu-item-num` có `min-width: 1.625em` (rộng hơn số một chữ số rộng nhất).
+regression:
+  risk: low
+  affected: Mọi bài điền của ba cuốn KGIU, thân câu lùi tối đa 4,5 px; sách khác không dùng `.kgiu-item-num`.
+  verified: "`check-layout-fields.mjs` trên 39 chương ở 1440 và 360 px: 0 sai; bỏ luật này thì đỏ ở mọi bài có câu (1)."
+similar:
+  query: "rg -n 'tabular-nums' packages/ebook-templates/src/series/korean-grammar-in-use"
+  results:
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/question-strategy.tsx
+    action: not_applicable
+    note: "Số đề bài đứng riêng một dòng, không có dòng nào khác để so cột."
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/match-exercise.tsx
+    action: not_applicable
+    note: "Số nằm trong ô riêng của từng vế nối; hình soát ở SC 254, CC 55 không so le thấy được."
+prevention:
+- type: tooling
+  what: "`check-layout-fields.mjs` đo mép trái thân câu của mọi bài điền, lệch quá 1 px là lỗi."
+  ref: tools/ebook-pipeline/check-layout-fields.mjs
+files:
+- packages/ebook-templates/src/series/korean-grammar-in-use/styles/tokens-and-typography.css
+tags: [ebooks, kgiu, typography]

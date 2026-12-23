@@ -20,8 +20,15 @@ import { CORE_BLOCK_KINDS, type EbookChapterDocument } from '../src/core/schema/
 afterEach(cleanup)
 
 const testControls: EbookUiControls = {
-  Button: ({ children, onClick, disabled, ariaLabel, type = 'button' }) => (
-    <button type={type} onClick={onClick} disabled={disabled} aria-label={ariaLabel}>
+  Button: ({ children, onClick, disabled, ariaDisabled, dataAction, ariaLabel, type = 'button' }) => (
+    <button
+      type={type}
+      onClick={ariaDisabled ? undefined : onClick}
+      disabled={disabled}
+      aria-disabled={ariaDisabled || undefined}
+      data-action={dataAction}
+      aria-label={ariaLabel}
+    >
       {children}
     </button>
   ),

@@ -1,26 +1,10 @@
-import {
-  BOOK3_ARTIFACT_PAGE,
-  BOOK3_ARTIFACT_TRANSLATIONS_VI,
-  BOOK456_SCHEMA_A_PAGE,
-  BOOK456_SCHEMA_A_TRANSLATIONS_VI,
-  BOOK456_SCHEMA_B_PAGE,
-  BOOK456_SCHEMA_B_TRANSLATIONS_VI,
-  BOOK456_ARTIFACT_PAGE,
-  BOOK456_ARTIFACT_TRANSLATIONS_VI,
-  KOREAN_GENERAL_UNIT1_DOCUMENT,
-  KOREAN_GENERAL_UNIT1_TRANSLATIONS_VI,
-  TOPIK_RECIPE_SAMPLE_DOCUMENT,
-  TOPIK_RECIPE_SAMPLE_TRANSLATIONS_VI,
-  TOPIK_RECIPE_SHOWCASE_DOCUMENT,
-  TOPIK_RECIPE_SHOWCASE_TRANSLATIONS_VI,
-} from '@memox/ebook-templates/dev-fixtures'
+import { KOREAN_GENERAL_UNIT1_DOCUMENT, KOREAN_GENERAL_UNIT1_TRANSLATIONS_VI } from '@memox/ebook-templates/dev-fixtures'
 import { listRegisteredVolumes, loadVolumeDefinition } from '@memox/ebook-templates/registry'
 import {
   EbookChapterRenderer,
   type EbookAnswerState,
   type EbookAudioPlaybackState,
   type EbookRuntimeHost,
-  type EbookUiControls,
   type EbookVolumeDefinition,
 } from '@memox/ebook-templates/renderer'
 import type { EbookAnswerValue, EbookAudioCue } from '@memox/ebook-templates/schema'
@@ -31,111 +15,21 @@ import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { EbookReaderNotices } from '@/features/ebooks'
 import { useToast } from '@/shared/hooks/use-toast'
-import { ActionGroup, ConfirmDialog } from '@/shared/ui'
+import { ActionGroup, ConfirmDialog, FileField } from '@/shared/ui'
 
 import { useLabBrokenNotice } from './ebook-lab-broken-notice'
-import { EbookShadcnButton, EbookShadcnInput, EbookShadcnTextarea } from './ebook-lab-controls'
-
-const LAB_MESSAGES: Readonly<Record<string, string>> = {
-  'ebook.chapter.badgePrefix': 'BÀI',
-  'ebook.example.defaultLabel': '<Mẫu>',
-  'ebook.tip.badge': 'TIPS',
-  'ebook.audio.play': 'Nghe',
-  'ebook.audio.playing': 'Đang phát',
-  'ebook.audio.comingSoon': 'Âm thanh phần này đang được bổ sung.',
-  'ebook.drill.showSample': 'Xem câu mẫu',
-  'ebook.drill.hideSample': 'Ẩn câu mẫu',
-  'ebook.custom.fallbackTitle': 'Chế độ đọc dự phòng',
-  'ebook.exercise.check': 'Kiểm tra',
-  'ebook.exercise.reset': 'Làm lại',
-  'ebook.exercise.outdated': 'Bài tập đã cập nhật phiên bản mới',
-  'ebook.grade.correct': 'Đúng',
-  'ebook.grade.incorrect': 'Chưa đúng',
-  'ebook.grade.draft': 'Đã lưu nháp',
-  'ebook.grade.unavailable_media': 'Thiếu media ngoại tuyến',
-  'ebook.write.replay': 'Nghe lại',
-  'ebook.write.cueChips': 'Vận dụng',
-  'ebook.write.countMax': '{count} / {max}',
-  'ebook.write.countMin': '{count} / tối thiểu {min}',
-  'ebook.write.countRange': '{count} / {max} (tối thiểu {min})',
-  'ebook.write.lengthUnder': 'Chưa đủ {min} ký tự',
-  'ebook.write.lengthWithin': 'Độ dài đã đạt yêu cầu',
-  'ebook.write.lengthOver': 'Vượt quá {max} ký tự',
-  'ebook.chart.label': 'Biểu đồ',
-  'ebook.chart.category': 'Hạng mục',
-  'ebook.studyGuide.hide': 'Ẩn hướng dẫn để tự làm',
-  'ebook.studyGuide.show': 'Hiện hướng dẫn',
-  'ebook.studyGuide.hiddenHint': 'Bấm Hiện hướng dẫn để đối chiếu lời giải.',
-  'ebook.studyGuide.afterCheckHint': 'Hoàn thành bài làm và bấm Kiểm tra để xem lời giải.',
-}
-
-function formatLabMessage(key: string, values?: Record<string, string | number>): string {
-  if (key === 'ebook.exercise.score' && values) return `Đúng ${values.correct}/${values.total} câu`
-  if (key === 'ebook.chart.unit' && values) return `Đơn vị: ${values.unit}`
-  if (key === 'ebook.exercise.unavailableMedia' && values) return `${values.count} câu tạm chưa chấm do thiếu media`
-  const template = LAB_MESSAGES[key] ?? key
-  if (!values) return template
-  return template.replace(/\{(\w+)\}/g, (token: string, name: string) => (name in values ? String(values[name]) : token))
-}
-
-type LabAccent = 'primary' | 'secondary' | 'tertiary' | 'quaternary'
-
-const LAB_ACCENTS: ReadonlyArray<{ value: LabAccent; label: string }> = [
-  { value: 'primary', label: 'Cụm màu 1' },
-  { value: 'secondary', label: 'Cụm màu 2' },
-  { value: 'tertiary', label: 'Cụm màu 3' },
-  { value: 'quaternary', label: 'Cụm màu 4' },
-]
-
-const BOOK3_LAB_DOCUMENT = {
-  ...KOREAN_GENERAL_UNIT1_DOCUMENT,
-  pages: [...KOREAN_GENERAL_UNIT1_DOCUMENT.pages, BOOK3_ARTIFACT_PAGE, BOOK456_SCHEMA_A_PAGE, BOOK456_SCHEMA_B_PAGE],
-}
-
-const BOOK3_LAB_TRANSLATIONS = {
-  ...KOREAN_GENERAL_UNIT1_TRANSLATIONS_VI,
-  ...BOOK3_ARTIFACT_TRANSLATIONS_VI,
-  ...BOOK456_SCHEMA_A_TRANSLATIONS_VI,
-  ...BOOK456_SCHEMA_B_TRANSLATIONS_VI,
-}
-
-const BOOK456_LAB_DOCUMENT = {
-  ...KOREAN_GENERAL_UNIT1_DOCUMENT,
-  pages: [...KOREAN_GENERAL_UNIT1_DOCUMENT.pages, BOOK3_ARTIFACT_PAGE, BOOK456_SCHEMA_A_PAGE, BOOK456_SCHEMA_B_PAGE, BOOK456_ARTIFACT_PAGE],
-}
-
-const BOOK456_LAB_TRANSLATIONS = { ...BOOK3_LAB_TRANSLATIONS, ...BOOK456_ARTIFACT_TRANSLATIONS_VI }
-
-const LAB_CONTENT: Readonly<Record<string, { document: typeof KOREAN_GENERAL_UNIT1_DOCUMENT; translations: Readonly<Record<string, string>> }>> = {
-  'korean-general/book-3': { document: BOOK3_LAB_DOCUMENT, translations: BOOK3_LAB_TRANSLATIONS },
-  'korean-general/book-4': { document: BOOK456_LAB_DOCUMENT, translations: BOOK456_LAB_TRANSLATIONS },
-  'korean-general/book-5': { document: BOOK456_LAB_DOCUMENT, translations: BOOK456_LAB_TRANSLATIONS },
-  'korean-general/book-6': { document: BOOK456_LAB_DOCUMENT, translations: BOOK456_LAB_TRANSLATIONS },
-  'topik/topik-2-recipe': {
-    document: {
-      ...TOPIK_RECIPE_SHOWCASE_DOCUMENT,
-      pages: [
-        ...TOPIK_RECIPE_SHOWCASE_DOCUMENT.pages,
-        ...TOPIK_RECIPE_SAMPLE_DOCUMENT.pages.map((page, idx) => ({
-          ...page,
-          pageOrder: TOPIK_RECIPE_SHOWCASE_DOCUMENT.pages.length + idx + 1,
-        })),
-      ],
-    },
-    translations: {
-      ...TOPIK_RECIPE_SHOWCASE_TRANSLATIONS_VI,
-      ...TOPIK_RECIPE_SAMPLE_TRANSLATIONS_VI,
-    },
-  },
-}
-
-const LAB_MEDIA: Readonly<Record<string, string>> = { 'b1-fam-father': '/icons/icon-192.png' }
-
-const SHADCN_CONTROLS: EbookUiControls = {
-  Button: EbookShadcnButton,
-  Input: EbookShadcnInput,
-  Textarea: EbookShadcnTextarea,
-}
+import {
+  formatLabMessage,
+  LAB_ACCENTS,
+  LAB_CONTENT,
+  LAB_MEDIA,
+  LAB_SHADCN_CONTROLS,
+  mergeExternalLabImages,
+  parseExternalLabFiles,
+  revokeExternalBundleUrls,
+  type ExternalLabBundle,
+  type LabAccent,
+} from './ebook-lab-loader'
 
 export function EbookLabPage() {
   const toast = useToast()
@@ -145,14 +39,58 @@ export function EbookLabPage() {
   const [mode, setMode] = useState<'crafted' | 'reading'>('crafted')
   const [accent, setAccent] = useState<LabAccent>('primary')
   const [showTranslation, setShowTranslation] = useState(true)
+  const [translationLang, setTranslationLang] = useState<string>('vi')
+  const [externalBundle, setExternalBundle] = useState<ExternalLabBundle | null>(null)
   const [activePageId, setActivePageId] = useState<string | null>(null)
   const [answers, setAnswers] = useState<Record<string, EbookAnswerState>>({})
   const [savedVocabKeys, setSavedVocabKeys] = useState<Set<string>>(() => new Set(['u1-v-kr', 'u1-v-vn']))
   const [audioState, setAudioState] = useState<EbookAudioPlaybackState>({ activeCueId: null, status: 'idle' })
   const [pendingResetBlockId, setPendingResetBlockId] = useState<string | null>(null)
   const brokenNotice = useLabBrokenNotice()
-  const labDocument = brokenNotice?.document ?? LAB_CONTENT[selectedKey]?.document ?? KOREAN_GENERAL_UNIT1_DOCUMENT
-  const labTranslations = LAB_CONTENT[selectedKey]?.translations ?? KOREAN_GENERAL_UNIT1_TRANSLATIONS_VI
+  const builtinDoc = LAB_CONTENT[selectedKey]?.document ?? KOREAN_GENERAL_UNIT1_DOCUMENT
+  const builtinTranslations = LAB_CONTENT[selectedKey]?.translations ?? KOREAN_GENERAL_UNIT1_TRANSLATIONS_VI
+  const availableLangs = externalBundle !== null ? Object.keys(externalBundle.translationsByLang) : ['vi']
+  const effectiveLang = availableLangs.includes(translationLang) ? translationLang : (availableLangs[0] ?? 'vi')
+  const labDocument = brokenNotice?.document ?? externalBundle?.document ?? builtinDoc
+  const labTranslations =
+    externalBundle !== null
+      ? (externalBundle.translationsByLang[effectiveLang] ?? {})
+      : builtinTranslations
+  const labSourceTranslations =
+    externalBundle !== null ? externalBundle.translationsByLang : { vi: builtinTranslations }
+
+  const applyBundle = (next: ExternalLabBundle | null) => {
+    setExternalBundle((prev) => {
+      revokeExternalBundleUrls(prev)
+      return next
+    })
+  }
+
+  const handleLoadExternalFiles = async (files: File[]) => {
+    if (files.length === 0) return
+    const { bundle, errors } = await parseExternalLabFiles(files)
+    for (const msg of errors) toast.add({ title: msg, type: 'error' })
+    if (bundle === null) {
+      if (externalBundle !== null) {
+        const merged = mergeExternalLabImages(externalBundle, files)
+        if (merged.addedCount > 0) {
+          setExternalBundle(merged.bundle)
+          return
+        }
+      }
+      toast.add({ title: 'Không tìm thấy tệp *.document.json hợp lệ', type: 'error' })
+      return
+    }
+    const langs = Object.keys(bundle.translationsByLang)
+    applyBundle(bundle)
+    setSelectedKey(bundle.document.templateKey)
+    setAccent(bundle.document.chapterAccent ?? 'primary')
+    setTranslationLang(langs[0] ?? 'en')
+    setActivePageId(null)
+    setAnswers({})
+  }
+
+  useEffect(() => () => revokeExternalBundleUrls(externalBundle), [externalBundle])
 
   useEffect(() => {
     let active = true
@@ -207,8 +145,17 @@ export function EbookLabPage() {
   const host: EbookRuntimeHost = {
     sessionContext: { ebookId: 'dev-pilot-book-1', chapterId: 'dev-pilot-unit-1', revisionId: 'dev-v0' },
     t: formatLabMessage,
-    controls: SHADCN_CONTROLS,
-    resolveMediaUrl: (assetId) => LAB_MEDIA[assetId] ?? null,
+    controls: LAB_SHADCN_CONTROLS,
+    resolveMediaUrl: (assetId) => externalBundle?.mediaUrlBySlot[assetId] ?? LAB_MEDIA[assetId] ?? null,
+    resolveMediaMeta: (assetId) => {
+      const entry = externalBundle?.mediaMetaBySlot[assetId]
+      if (!entry) return undefined
+      return {
+        width: entry.width,
+        height: entry.height,
+        alt: entry.altByLang[effectiveLang] ?? entry.altByLang.ko,
+      }
+    },
     resolveAudioTrackUrl: () => null,
     answers,
     onAnswerChange: handleAnswerChange,
@@ -229,9 +176,10 @@ export function EbookLabPage() {
     },
     audioState,
     showTranslation,
-    translationLang: 'vi',
+    translationLang: effectiveLang,
+    uiLang: 'vi',
     translations: labTranslations,
-    sourceTranslations: { vi: labTranslations },
+    sourceTranslations: labSourceTranslations,
   }
 
   const volumeItems = volumes.map((item) => ({ value: item.templateKey, label: item.templateKey }))
@@ -312,8 +260,49 @@ export function EbookLabPage() {
               Chế độ đọc (Fallback)
             </Button>
             <Button size="sm" variant={showTranslation ? 'secondary' : 'outline'} onClick={() => setShowTranslation((prev) => !prev)}>
-              {showTranslation ? 'Đang bật dịch Việt' : 'Đang ẩn dịch Việt'}
+              {showTranslation ? `Đang bật dịch (${effectiveLang.toUpperCase()})` : `Đang ẩn dịch (${effectiveLang.toUpperCase()})`}
             </Button>
+            {availableLangs.length > 1
+              ? availableLangs.map((lang) => (
+                  <Button
+                    key={lang}
+                    size="sm"
+                    variant={effectiveLang === lang ? 'default' : 'outline'}
+                    aria-pressed={effectiveLang === lang}
+                    onClick={() => setTranslationLang(lang)}
+                  >
+                    {lang.toUpperCase()}
+                  </Button>
+                ))
+              : null}
+            <div className="relative overflow-hidden">
+              <FileField
+                id="ebook-lab-file-input"
+                accept=".json,.yaml,.yml,.webp,.png,.jpg,.jpeg,.avif,.svg,application/json,image/*"
+                multiple
+                size="sm"
+                name="hidden"
+                label="Nạp JSON & tranh ngoài git"
+                aria-label="Nạp JSON & tranh ngoài git"
+                onFiles={(files) => {
+                  void handleLoadExternalFiles(files)
+                }}
+              />
+            </div>
+            {externalBundle !== null ? (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  applyBundle(null)
+                  setTranslationLang('vi')
+                  setActivePageId(null)
+                  setAnswers({})
+                }}
+              >
+                Về mẫu tích hợp ({externalBundle.label})
+              </Button>
+            ) : null}
           </ActionGroup>
           <ActionGroup>
             {LAB_ACCENTS.map((item) => (

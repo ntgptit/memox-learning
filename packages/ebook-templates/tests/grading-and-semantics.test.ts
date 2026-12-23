@@ -376,4 +376,110 @@ describe('exerciseVersion semantic diff for multi-blank exercise-fill and exerci
 
     expect(checkNoReusedDeletedIds(new Set(['blk-2', 't-1']), baseDoc)).toEqual(['blk-2', 't-1'])
   })
+
+  it('K24: supports ignoreWhitespace on exercise-fill and exercise-table with matchedBookForm and semantic diff', () => {
+    expect(normalizeAnswerText('이천 구년 유월 육 일', { ignoreWhitespace: true })).toBe('이천구년유월육일')
+
+    const fillStrict: EbookExerciseBlock = {
+      blockId: 'k24-fill-strict',
+      kind: 'exercise-fill',
+      exerciseVersion: 1,
+      payload: {
+        items: [
+          {
+            itemId: 'i1',
+            segments: [{ kind: 'blank', blankId: 'b1', acceptedAnswers: ['이천구 년 유월 육일'] }],
+          },
+        ],
+      },
+    }
+    expect(gradeExerciseBlock(fillStrict, { b1: { kind: 'text', value: '이천 구년 유월 육 일' } }).items[0]).toEqual({
+      itemId: 'b1',
+      status: 'incorrect',
+    })
+
+    const fillIgnore: EbookExerciseBlock = {
+      blockId: 'k24-fill-ws',
+      kind: 'exercise-fill',
+      exerciseVersion: 1,
+      payload: {
+        items: [
+          {
+            itemId: 'i1',
+            ignoreWhitespace: true,
+            segments: [{ kind: 'blank', blankId: 'b1', acceptedAnswers: ['이천구 년 유월 육일'] }],
+          },
+        ],
+      },
+    }
+    expect(gradeExerciseBlock(fillIgnore, { b1: { kind: 'text', value: '이천 구년 유월 육 일' } }).items[0]).toEqual({
+      itemId: 'b1',
+      status: 'correct',
+      matchedNormalizedForm: '이천구 년 유월 육일',
+    })
+    expect(gradeExerciseBlock(fillIgnore, { b1: { kind: 'text', value: '이천구 년 유월 육일' } }).items[0]).toEqual({
+      itemId: 'b1',
+      status: 'correct',
+    })
+    expect(gradeExerciseBlock(fillIgnore, { b1: { kind: 'text', value: '     ' } }).items[0]).toEqual({
+      itemId: 'b1',
+      status: 'unanswered',
+    })
+
+    const tblIgnore: EbookExerciseBlock = {
+      blockId: 'k24-tbl-ws',
+      kind: 'exercise-table',
+      exerciseVersion: 1,
+      payload: {
+        headers: ['날짜', '읽기'],
+        rows: [
+          {
+            rowId: 'r1',
+            cells: [
+              { kind: 'static', text: '2009.6.6' },
+              { kind: 'input', itemId: 'c1', acceptedAnswers: ['이천구 년 유월 육일'], ignoreWhitespace: true },
+            ],
+          },
+        ],
+      },
+    }
+    expect(gradeExerciseBlock(tblIgnore, { c1: { kind: 'text', value: '이천 구년 유월 육 일' } }).items[0]).toEqual({
+      itemId: 'c1',
+      status: 'correct',
+      matchedNormalizedForm: '이천구 년 유월 육일',
+    })
+    expect(gradeExerciseBlock(tblIgnore, { c1: { kind: 'text', value: '이천구 년 유월 육일' } }).items[0]).toEqual({
+      itemId: 'c1',
+      status: 'correct',
+    })
+    expect(gradeExerciseBlock(tblIgnore, { c1: { kind: 'text', value: '   ' } }).items[0]).toEqual({
+      itemId: 'c1',
+      status: 'unanswered',
+    })
+
+    const wsDocA: EbookChapterDocument = {
+      schemaVersion: 1,
+      templateKey: 'korean-grammar-in-use/beginner',
+      pages: [
+        {
+          pageId: 'p1',
+          pageOrder: 1,
+          pageLabel: '1',
+          pageKind: 'exercise',
+          blocks: [fillStrict, tblIgnore],
+        },
+      ],
+    }
+    const wsDocB = structuredClone(wsDocA)
+    const b0 = wsDocB.pages[0]!.blocks[0]
+    if (b0?.kind === 'exercise-fill') b0.payload.items![0]!.ignoreWhitespace = true
+    const b1 = wsDocB.pages[0]!.blocks[1]
+    if (b1?.kind === 'exercise-table' && b1.payload.rows[0]?.cells[1]?.kind === 'input') {
+      b1.payload.rows[0].cells[1].ignoreWhitespace = false
+    }
+    expect(diffExerciseSemantics(wsDocA, wsDocB)).toEqual([
+      { blockId: 'k24-fill-strict', itemId: 'b1', previousVersion: 1, nextVersion: 1, reason: 'answers_changed' },
+      { blockId: 'k24-tbl-ws', itemId: 'c1', previousVersion: 1, nextVersion: 1, reason: 'answers_changed' },
+    ])
+  })
 })

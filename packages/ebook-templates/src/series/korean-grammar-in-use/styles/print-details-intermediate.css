@@ -1,0 +1,32 @@
+/* Chapter test sheet: soft blue band, a stitched line around the white sheet, large plum question numbers, oval label */
+[data-ebook-root][data-book="korean-grammar-in-use/intermediate"] [data-chapter-test-banner="true"][data-kgiu-brush] {
+  color: #5874a0;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/intermediate"] .kgiu-int-test-outer {
+  position: relative;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/intermediate"] .kgiu-int-test-outer::before {
+  content: '';
+  position: absolute;
+  inset: 5px 5px 3.75rem;
+  border: 1px dashed color-mix(in srgb, #5874a0 70%, transparent);
+  border-radius: 14px;
+  pointer-events: none;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/intermediate"] [data-page-kind="chapter-test"] :is(.kgiu-item-num, .kgiu-prompt-num) {
+  font-size: calc(1.25rem * var(--eb-font-scale, 1));
+  font-weight: 700;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/intermediate"] [data-page-kind="chapter-test"] .kgiu-word-bank-badge {
+  border-radius: 9999px;
+}
+
+@media (min-width: 640px) {
+  [data-ebook-root][data-book="korean-grammar-in-use/intermediate"] .kgiu-int-test-outer::before {
+    inset: 12px 12px 4.5rem;
+  }
+}

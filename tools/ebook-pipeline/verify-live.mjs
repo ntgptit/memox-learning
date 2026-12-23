@@ -145,7 +145,7 @@ runMain(async () => {
           imgsByBlock,
           broken,
           notLoaded,
-          unsupported: document.querySelectorAll('[data-ebook-unsupported-block], [data-unsupported-block]').length,
+          unsupported: document.querySelectorAll('[data-ebook-unsupported-block]').length,
           fallbacks: [...document.querySelectorAll('*')].filter((el) => el.textContent?.trim() === 'Chế độ đọc dự phòng').length,
           clipped: clipped.slice(0, 5),
           audioButtons: document.querySelectorAll('[data-audio-status]').length,

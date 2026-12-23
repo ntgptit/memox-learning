@@ -1,0 +1,57 @@
+id: 2026-12-23-ebook-kgiu-page-jump-lands-off-target
+analysis_version: 2
+title: "Nhảy tới một trang sách KGIU dừng lệch hơn 1000 px"
+status: FIXED
+kind: technical
+found_by: review
+severity: major
+area: [ebooks]
+class: ui-regression
+pattern: unmeasured-assumption
+symptom: |
+  Mở sách ở trang đang đọc dừng cách đầu trang 1069–3230 px (TC 104: 1109 px); cuộn lại lần hai mới đúng. Ngoài ra, chọn một trang trong menu đọc sách giữ nguyên vị trí cuộn cũ nên có thể rơi vào giữa hoặc cuối trang mới.
+detection: |
+  Lead chụp TC 104 bằng `scrollIntoView` thấy lệch; đo lại trên SC unit-05, TC unit-05, CC unit-04.
+direct_cause: |
+  `series.css` đặt `content-visibility: auto` với `contain-intrinsic-size: auto 960px`, trong khi trang thật cao 1200–2700 px. Trình duyệt tính đích theo chiều cao ước lượng. Menu chọn trang thì chỉ đổi trang được vẽ, không cuộn.
+why_chain:
+- "Vì sao lệch: các trang phía trên chưa được vẽ, chiều cao là số ước lượng."
+- "Vì sao dùng số ước lượng: `content-visibility` được bật để giảm chi phí bố cục mà chưa đo chi phí thật."
+- "Vì sao không phát hiện: các công cụ chụp và đo đều tự tắt `content-visibility` trước khi chạy nên không gặp đúng cảnh người đọc gặp."
+escape: |
+  `check-layout-fields` và script chụp đặt `contentVisibility = visible` trước khi đo.
+root_cause: |
+  Một tối ưu hiệu năng được bật theo giả định, và bộ đo tắt chính nó đi trước khi đo.
+fix: |
+  Bỏ `content-visibility` của KGIU: bố cục lại cả chương dài nhất (52 trang, CPU chậm 4 lần) tốn 7–38 ms, lần đầu 300–480 ms. Chọn trang thì cuộn về đầu trang (`use-selected-page-scroll.ts`).
+regression:
+  risk: medium
+  affected: "Cuộn và bố cục của mọi chương KGIU; menu chọn trang của mọi sách."
+  verified: "Bộ đo nhảy tới hai trang mỗi chương, 75 chương, 1440 và 360 px: lệch 0 px."
+  ref: packages/ebook-templates/tests/kgiu-ui12-reading-flow.test.tsx
+similar:
+  query: "rg -n 'content-visibility|contain-intrinsic|scrollIntoView' packages/ebook-templates/src apps/web/src/features/ebooks"
+  results:
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/styles/series.css
+    action: fixed
+    note: "Bỏ luật."
+  - where: apps/web/src/features/ebooks/hooks/use-ebook-reading-anchor.ts
+    action: not_applicable
+    note: "Cuộn một lần tới khối đã lưu; trang phía trên luôn được vẽ trước nên đích đúng."
+  - where: apps/web/src/features/ebooks/hooks/use-selected-page-scroll.ts
+    action: fixed
+    note: "Menu chọn trang."
+prevention:
+- type: tooling
+  what: "`measureLanding` nhảy tới hai trang của mỗi chương và báo khi lệch quá 2 px; bộ đo không còn tắt `content-visibility`."
+  ref: tools/ebook-pipeline/reading-flow-checks.mjs
+- type: test
+  what: "CSS KGIU không được có `content-visibility` hay `contain-intrinsic-size`."
+  ref: packages/ebook-templates/tests/kgiu-ui12-reading-flow.test.tsx
+files:
+- packages/ebook-templates/src/series/korean-grammar-in-use/styles/series.css
+- apps/web/src/features/ebooks/hooks/use-selected-page-scroll.ts
+- apps/web/src/features/ebooks/hooks/use-ebook-reader.ts
+- tools/ebook-pipeline/check-layout-fields.mjs
+- tools/ebook-pipeline/reading-flow-checks.mjs
+tags: [ebooks, kgiu, layout]

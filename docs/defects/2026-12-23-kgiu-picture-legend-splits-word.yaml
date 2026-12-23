@@ -1,0 +1,51 @@
+id: 2026-12-23-kgiu-picture-legend-splits-word
+analysis_version: 2
+title: "SC 24 tiếng Anh ở 360 px: 'sister/brother' gãy giữa từ trong chú giải tranh"
+status: FIXED
+kind: technical
+found_by: review
+severity: minor
+area: [ebooks]
+class: ui-regression
+pattern: unmeasured-assumption
+symptom: |
+  Chú giải hai cột của tranh vẽ "sister/br" rồi "other" ở dòng dưới.
+detection: |
+  Phiên soát Opus vòng 2 xem ảnh và đo từ gãy trong chú giải.
+reported: |
+  "SC 24 tiếng Anh ở 360, sister/brother gãy giữa từ."
+direct_cause: |
+  Lời dịch trong chú giải là phần tử `min-w-0 flex-1` nên co nhỏ hơn từ dài nhất; trình duyệt không ngắt sau "/" nên cắt giữa từ.
+why_chain:
+- "Vì sao gãy: cột chữ còn khoảng 50 px, từ dài nhất cần gần 100 px."
+- "Vì sao cột chữ hẹp vậy: chú giải ở màn hẹp đổi sang hai cột (tối thiểu 9rem) để bớt dài."
+- "Vì sao không thấy khi đổi: bề rộng 9rem chọn theo từ tiếng Việt và ảnh một vài trang, không đo mọi chú giải ở cả hai thứ tiếng."
+escape: |
+  Không có phép đo nào tìm từ gãy giữa chừng trong chú giải.
+root_cause: |
+  Chọn bề rộng cột mà không đo từ dài nhất của dữ liệu thật.
+fix: |
+  Cho ngắt dòng sau dấu "/", và lời dịch rơi xuống dưới từ gốc khi từ dài nhất không vừa phần còn lại của hàng.
+regression:
+  risk: low
+  affected: Mục từ vựng và chú giải tranh của KGIU.
+  verified: "Đo 75 chương ở 360 px, tiếng Anh và tiếng Việt: không từ nào gãy; bản dựng cũ đỏ ở SC 24."
+  ref: packages/ebook-templates/tests/kgiu-ui14.test.tsx
+similar:
+  query: "rg -n 'minmax\\(|min-w-0 flex-1' packages/ebook-templates/src/series/korean-grammar-in-use"
+  results:
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/kit.tsx
+    action: fixed
+    note: "`VocabChip` là chỗ duy nhất vẽ chữ của chú giải."
+prevention:
+- type: test
+  what: "Chữ trong chú giải có chỗ ngắt sau dấu gạch chéo và giữ nguyên nội dung."
+  ref: packages/ebook-templates/tests/kgiu-ui14.test.tsx
+- type: guard
+  what: "Ở 360 px, không từ nào trong chú giải tranh nằm trên hai dòng, tiếng Anh và tiếng Việt."
+  ref: tools/ebook-pipeline/question-text-checks.mjs
+files:
+- packages/ebook-templates/src/series/korean-grammar-in-use/kit.tsx
+- packages/ebook-templates/src/series/korean-grammar-in-use/breakable-slashes.tsx
+- packages/ebook-templates/src/series/korean-grammar-in-use/media-blocks.tsx
+tags: [kgiu, mobile, legend]

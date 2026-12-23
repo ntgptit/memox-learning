@@ -11,6 +11,7 @@ import {
   type EbookItemGradeStatus,
   type ExerciseTableCell,
 } from '../schema/index.ts'
+import { resolveTranslation } from './translation-text.ts'
 
 type ExerciseTableBlock = Extract<EbookExerciseBlock, { kind: 'exercise-table' }>
 type CheckCell = Extract<ExerciseTableCell, { kind: 'check' }>
@@ -27,6 +28,7 @@ export function ExerciseTableView({
   label,
   answersByItem,
   statusOf,
+  spacingNoteOf,
   lockedOf,
   onAnswer,
 }: {
@@ -34,6 +36,7 @@ export function ExerciseTableView({
   label: string
   answersByItem: Readonly<Record<string, EbookAnswerValue | undefined>>
   statusOf: (itemId: string) => EbookItemGradeStatus | undefined
+  spacingNoteOf?: (itemId: string) => string | undefined
   lockedOf: (itemId: string) => boolean
   onAnswer: (itemId: string, value: EbookAnswerValue) => void
 }): ReactNode {
@@ -95,13 +98,13 @@ export function ExerciseTableView({
                   if (cell.kind === 'static') {
                     const merged = cellIdx === 0 && row.group !== undefined
                     const translated =
-                      merged && host.showTranslation && row.group !== undefined
-                        ? host.translations[translationKey.rowGroup(block.blockId, row.group)]
+                      merged && row.group !== undefined
+                        ? resolveTranslation(host, translationKey.rowGroup(block.blockId, row.group), cell.text)
                         : undefined
                     return (
                       <td key={`s-${String(cellIdx)}`} {...stackedCellProps(columns[cellIdx], cellIdx)} rowSpan={merged && span > 1 ? span : undefined} className={`${CELL_CLASS} font-medium`}>
                         <BookTableCellText text={cell.text}>
-                          {merged ? <BookTableGroupLabel translated={translated}>{renderInlineEmphasis(cell.text)}</BookTableGroupLabel> : renderInlineEmphasis(cell.text)}
+                          {merged ? <BookTableGroupLabel translated={translated} translationLang={host.translationLang}>{renderInlineEmphasis(cell.text)}</BookTableGroupLabel> : renderInlineEmphasis(cell.text)}
                         </BookTableCellText>
                       </td>
                     )
@@ -120,18 +123,28 @@ export function ExerciseTableView({
                   }
                   const answer = answersByItem[cell.itemId]
                   const st = statusOf(cell.itemId)
+                  const spacingNote = spacingNoteOf?.(cell.itemId)
+                  const spacingId = spacingNote !== undefined ? `seg-space-${cell.itemId}` : undefined
                   return (
                     <td key={cell.itemId} {...stackedCellProps(columns[cellIdx], cellIdx)} data-grade-status={st} className={CELL_CLASS}>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <BookBlankInput
-                          value={answer?.kind === 'text' ? answer.value : ''}
-                          ariaLabel={`${headerLabel} ${cell.itemId}`.trim()}
-                          status={st}
-                          disabled={lockedOf(cell.itemId)}
-                          fullWidth
-                          onChange={(nextVal) => onAnswer(cell.itemId, { kind: 'text', value: nextVal })}
-                        />
-                        <BookGradeBadge status={st} label={st ? host.t(`ebook.grade.${st}`) : undefined} />
+                      <div className="flex flex-col gap-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <BookBlankInput
+                            value={answer?.kind === 'text' ? answer.value : ''}
+                            ariaLabel={`${headerLabel} ${cell.itemId}`.trim()}
+                            describedBy={spacingId}
+                            status={st}
+                            disabled={lockedOf(cell.itemId)}
+                            fullWidth
+                            onChange={(nextVal) => onAnswer(cell.itemId, { kind: 'text', value: nextVal })}
+                          />
+                          <BookGradeBadge status={st} label={st ? host.t(`ebook.grade.${st}`) : undefined} />
+                        </div>
+                        {spacingNote !== undefined ? (
+                          <p id={spacingId} data-spacing-note={cell.itemId} className="eb-revealed-answer">
+                            {host.t('ebook.exercise.spacingNote')}: {renderInlineEmphasis(spacingNote)}
+                          </p>
+                        ) : null}
                       </div>
                     </td>
                   )

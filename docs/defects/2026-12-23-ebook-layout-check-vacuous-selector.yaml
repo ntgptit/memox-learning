@@ -1,0 +1,51 @@
+id: 2026-12-23-ebook-layout-check-vacuous-selector
+analysis_version: 2
+title: "check-layout-fields báo 0 sai vì tìm móc DOM không tồn tại, nên không đo gì"
+status: FIXED
+kind: technical
+found_by: agent
+severity: major
+area: [ebooks]
+class: verification-gap
+pattern: evidence-misleading
+symptom: |
+  Phép đo K51 (số cột bài điền) và K55 (ô trống thẳng cột) trong `check-layout-fields.mjs` luôn báo 0 sai, kể cả khi gỡ hẳn lưới cột. K56 tìm nhãn bằng một thuộc tính kit chưa từng vẽ.
+detection: |
+  Đọc lại công cụ trước khi dùng kết quả của nó cho UI-11: `rg 'data-fill-item'` không có trong mã nguồn kit.
+direct_cause: |
+  Công cụ chọn hàng bằng `[data-fill-item]` và nhãn bằng `[data-target-label-marker]`; hai thuộc tính này không có trong kit. Danh sách hàng rỗng nên điều kiện `length >= 2` bỏ qua mọi phép so.
+why_chain:
+- "Vì sao luôn đạt: không tìm thấy phần tử nào thì nhánh đo bị bỏ qua thay vì báo lỗi."
+- "Vì sao dùng tên không có thật: bộ chọn được viết theo tên dự đoán, trước hoặc song song với phần vẽ, không đối chiếu với DOM."
+- "Vì sao lọt: công cụ chưa bao giờ được chạy trên một bản cố tình làm hỏng, nên không ai biết nó có thể đỏ hay không."
+root_cause: |
+  Phép kiểm mới được công nhận khi thấy xanh, không có bước chứng minh nó đỏ khi giao diện sai.
+fix: |
+  Đo theo móc thật (`.eb-f-item`, `[data-kgiu-item-box]`, `[data-numbered-row]`, `[data-segment-label="target"]`); bài có câu mà không đo được hàng nào thì là lỗi. Mở rộng cho mọi bài điền: đúng số cột khai báo, không khai thì một cột; thân câu thẳng cột; K50, K54, K55, K56, hộp từ và nhãn ẩn của bài nối. Số khối được đo trên 39 chương là 824.
+regression:
+  risk: none
+  affected: Chỉ công cụ kiểm, không đụng app.
+  verified: "Chèn CSS phá từng thứ một (bỏ lưới cột, bỏ bề rộng số câu, lưới gợi ý, dời tư liệu nhóm, dời nhãn, hiện nhãn ẩn): phép đo tương ứng đều đỏ; bỏ CSS phá thì 0 sai ở 1440 và 360 px."
+similar:
+  query: "Tách mọi thuộc tính `data-*` dùng trong bộ chọn của tools/ebook-pipeline rồi tìm trong packages/ebook-templates/src và apps/web/src"
+  results:
+  - where: tools/ebook-pipeline/probe-base-url.mjs
+    action: fixed
+    note: "`[data-media-status]` và `[data-image-status]` không có thật nên danh sách ô giữ chỗ luôn rỗng; đổi sang `.eb-image-placeholder`."
+  - where: tools/ebook-pipeline/verify-live.mjs
+    action: fixed
+    note: "Bỏ `[data-unsupported-block]`; `[data-ebook-unsupported-block]` đứng cạnh nó là móc thật nên phép đo trước giờ vẫn chạy."
+  - where: tools/ebook-pipeline/verify-interactions.mjs
+    action: not_applicable
+    note: "`data-answered-target` do chính công cụ gắn vào trước khi tìm."
+prevention:
+- type: test
+  what: "Selftest đối chiếu mọi thuộc tính `data-*` trong bộ chọn của các công cụ đo với mã nguồn kit và app; tên không có thật thì đỏ."
+  ref: tools/ebook-pipeline/selftest.mjs
+- type: tooling
+  what: "`check-layout-fields.mjs` báo lỗi khi bài có câu hỏi mà không đo được hàng nào, thay vì bỏ qua."
+  ref: tools/ebook-pipeline/check-layout-fields.mjs
+files:
+- tools/ebook-pipeline/check-layout-fields.mjs
+- tools/ebook-pipeline/selftest.mjs
+tags: [ebooks, kgiu, measurement]

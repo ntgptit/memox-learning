@@ -1,0 +1,67 @@
+id: 2026-12-23-ebook-progressive-mount-anchor-overwrite
+analysis_version: 2
+title: "Mở chương ebook theo lô khiến rời trang hoặc pagehide trong lúc chờ khôi phục ghi đè chỗ đọc dở về đầu chương"
+status: FIXED
+kind: technical
+found_by: review
+severity: major
+area:
+- ebooks
+class: async-state
+pattern: transient-state-as-stable
+symptom: |
+  Với các chương dài trên 16 trang (như Sơ cấp unit-05 có 52 trang), `EbookChapterRenderer` dựng ban đầu 3 trang rồi mở dần từng trang. Khi người học quay lại chương có vị trí đọc dở ở cuối chương (ví dụ 70%), khối đích chưa tồn tại trong DOM ngay khung đầu; nếu người học rời chương, ẩn tab (`visibilitychange`) hoặc tải lại/đóng trang (`pagehide`) trong khoảng chờ đó (1,4–2,9 giây), `flushVisible()` đọc khối đầu tiên đang thấy trong DOM và ghi đè vị trí đã lưu về trang 1.
+detection: |
+  Opus phát hiện từ phân tích code và đo thời gian mở dần (UO2-46, UO2-47 trong `review/ui2-r1-opus.md`), Sonnet xác nhận và dựng test tái hiện trong đợt 2 vòng 2 (`anchor.test.tsx`).
+reported: |
+  UO2-46 & UO2-47 trong `review/ui2-r1-opus.md`, mục D của `briefs/ui-10.md` và lưu ý số 1 từ Lead: rời trang, ẩn tab hay đổi chương trong lúc chờ mở dần làm `flushVisible()` lưu đầu chương đè lên chỗ đọc cũ; `shouldMountProgressively` tắt khi `userAgent` có `jsdom` nên không unit test nào chạy qua đường này.
+direct_cause: |
+  1) `use-ebook-reading-anchor.ts` cho phép `flushVisible()` và `onScroll()` lưu vị trí đang hiển thị ngay cả khi `restoredKeyRef.current !== chapterKey` (khôi phục ban đầu chưa hoàn tất).
+  2) `EbookChapterRenderer` luôn khởi đầu ở `PROGRESSIVE_INITIAL_PAGES` (3 trang) mà không biết trang đích đã lưu, nên trang đích nằm ở cuối chương bị đẩy sang các khung vẽ sau.
+  3) `shouldMountProgressively` tự tắt khi gặp `jsdom` mà không nhận prop điều khiển, khiến toàn bộ unit test bỏ qua nhánh mở dần.
+why_chain:
+- "Khi `flushVisible()` chạy lúc unmount/pagehide trước khi khối đích xuất hiện trong DOM, `detectVisibleBlockSlot` chỉ thấy các trang đầu đã dựng nên lưu đè trang 1 lên DB."
+- "Nhánh mở dần trong `EbookChapterRenderer` không nhận `initialTargetPageId` để dựng luôn từ trang 1 tới trang đích ở lần vẽ đầu, và `useEbookReadingAnchor` không chặn ghi trong lúc chờ khôi phục."
+- "`shouldMountProgressively` ẩn hoàn toàn khỏi môi trường `jsdom` bằng kiểm tra chuỗi `userAgent` cứng, nên không có unit test nào thực thi nhánh mở dần kết hợp khôi phục vị trí đọc."
+root_cause: |
+  Trạng thái trung gian của cơ chế mở trang theo lô (chưa dựng tới trang đích đã lưu) được `useEbookReadingAnchor` coi như trạng thái ổn định để lưu tiến độ, đồng thời nhánh mở dần bị tắt cứng trong `jsdom` nên test tự động không bao phủ đường chạy thật.
+fix: |
+  1) `EbookChapterRenderer` nhận hai prop mới `progressiveMount?: boolean` (UO2-47) và `initialTargetPageId?: string | null` (UO2-46): khi mở dần có trang đích đã lưu, lần dựng đầu tiên bao gồm trọn các trang từ đầu tới trang đích (`Math.max(PROGRESSIVE_INITIAL_PAGES, targetIdx + 1)`).
+  2) `useEbookReadingAnchor` trả về `initialTargetPageId` (nối qua `useEbookReader` → `EbookReaderScreen` → `EbookReaderView` → `EbookChapterRenderer`) và chặn `flushVisible()`/`onScroll()` không lưu khi `restoredKeyRef.current !== chapterKey`.
+  3) Viết test đỏ trước rồi xanh lại cho cả `use-ebook-reading-anchor.test.ts` (gồm ca chạy thật đường `progressiveMount={true}` với 20 trang giả lập) và `kgiu-ui10-phase2.test.tsx`.
+escape: |
+  `shouldMountProgressively` trả `false` khi `navigator.userAgent` chứa `jsdom`, nên toàn bộ `use-ebook-reading-anchor.test.ts` và test renderer trước UI-10 luôn dựng đủ mọi trang ngay khung đầu và bỏ lọt lỗi ghi đè trong khoảng chờ.
+regression:
+  risk: low
+  affected: Luồng mở chương ebook, khôi phục vị trí đọc, lưu tiến độ khi cuộn/ẩn tab/rời chương và đổi chương.
+  verified: Đã chạy `use-ebook-reading-anchor.test.ts` (gồm ca tái hiện đỏ trước khi sửa và ca tích hợp 20 trang `progressiveMount={true}`) cùng `kgiu-ui10-phase2.test.tsx` (kiểm `progressiveMount`, `initialTargetPageId`, đổi chương) và toàn bộ unit test `features/ebooks`.
+  ref: apps/web/src/features/ebooks/hooks/use-ebook-reading-anchor.test.ts
+similar:
+  query: "rg -n 'shouldMountProgressively|useEbookReadingAnchor|data-page-pending' packages/ebook-templates/src apps/web/src"
+  results:
+  - where: packages/ebook-templates/src/core/renderer/ebook-chapter-renderer.tsx
+    action: fixed
+    note: "Thêm `progressiveMount` và `initialTargetPageId` để dựng từ trang đầu tới trang đích ngay lần render đầu."
+  - where: apps/web/src/features/ebooks/hooks/use-ebook-reading-anchor.ts
+    action: fixed
+    note: "Chặn `flushVisible` và `onScroll` trước khi `restoredKeyRef.current === chapterKey`; trả `initialTargetPageId` cho renderer."
+  - where: apps/web/src/features/ebooks/ui/admin-ebook-chapter-preview.tsx
+    action: not_applicable
+    note: "Màn xem trước admin không lưu reading anchor của người học."
+prevention:
+  - type: test
+    what: "Test `use-ebook-reading-anchor.test.ts` chạy thật qua đường `progressiveMount={true}` trên chương 20 trang, kiểm tra rời trang/pagehide trước khi khối đích dựng và kiểm tra `initialTargetPageId` dựng ngay trang đích."
+    ref: apps/web/src/features/ebooks/hooks/use-ebook-reading-anchor.test.ts
+  - type: test
+    what: "Test `kgiu-ui10-phase2.test.tsx` khoá hành vi prop `progressiveMount`, `initialTargetPageId` và reset khi đổi chương."
+    ref: packages/ebook-templates/tests/kgiu-ui10-phase2.test.tsx
+files:
+- packages/ebook-templates/src/core/renderer/ebook-chapter-renderer.tsx
+- apps/web/src/features/ebooks/hooks/use-ebook-reading-anchor.ts
+- apps/web/src/features/ebooks/hooks/use-ebook-reader.ts
+- apps/web/src/features/ebooks/screens/ebook-reader-screen.tsx
+- apps/web/src/features/ebooks/ui/ebook-reader-view.tsx
+tags:
+- ebooks
+- reading-anchor
+- progressive-mount

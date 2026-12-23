@@ -23,6 +23,7 @@ export function BookTableRowNote({
   columnCount,
   firstCellSpans,
   secondCellSpans,
+  translationLang,
   rowClassName,
   cellClassName,
 }: {
@@ -31,6 +32,7 @@ export function BookTableRowNote({
   columnCount: number
   firstCellSpans?: CellSpans
   secondCellSpans?: CellSpans
+  translationLang?: string
   rowClassName: string
   cellClassName: string
 }): ReactNode {
@@ -39,7 +41,7 @@ export function BookTableRowNote({
   return (
     <tr data-table-row-note="" className={rowClassName}>
       <td colSpan={columnCount - coveredColumns} className={cellClassName}>
-        <p className="tr-translation-vi eb-muted-ink sticky left-2 max-w-[calc(100cqi-2rem)] text-pretty text-xs font-normal leading-5 sm:left-4">
+        <p lang={translationLang} className="tr-translation-vi eb-muted-ink sticky left-2 max-w-[calc(100cqi-2rem)] text-pretty text-xs font-normal leading-5 sm:left-4">
           {renderInlineEmphasis(note)}
         </p>
       </td>
@@ -52,6 +54,7 @@ export function mergeRowNotesIntoLastCell(
   notes: RowNotes | undefined,
   firstCellSpans?: CellSpans,
   secondCellSpans?: CellSpans,
+  translationLang?: string,
 ): readonly (readonly ReactNode[])[] {
   if (notes === undefined) return rows
   return rows.map((cells, rowIdx) => {
@@ -62,9 +65,9 @@ export function mergeRowNotesIntoLastCell(
     const lastVisibleIdx = cells.findLastIndex((_, cellIdx) => isVisible(cellIdx))
     return cells.map((cell, cellIdx) =>
       cellIdx === lastVisibleIdx ? (
-        <div key={`row-note-${String(rowIdx)}`} className="flex flex-col gap-0.5">
+        <div key={`row-note-${String(rowIdx)}`} data-cue-cell-stack="" className="flex flex-col gap-0.5">
           <div>{cell}</div>
-          <p className="tr-translation-vi eb-muted-ink text-pretty text-xs font-normal leading-5">{renderInlineEmphasis(note)}</p>
+          <p lang={translationLang} className="tr-translation-vi eb-muted-ink text-pretty text-xs font-normal leading-5">{renderInlineEmphasis(note)}</p>
         </div>
       ) : (
         cell
