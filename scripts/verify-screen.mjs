@@ -52,6 +52,7 @@ import { collectCoveredText, coveredTextFailures } from './verify-screen-covered
 import { deadSpaceFailures, deadSpaceWarnings, measureDeadSpace } from './verify-screen-dead-space.mjs'
 import { foldBudgetFailures, foldBudgetWarnings, measureFoldBudget } from './verify-screen-fold-budget.mjs'
 import { measureRaggedActions, raggedActionsFailures, raggedActionsWarnings } from './verify-screen-ragged-actions.mjs'
+import { measureOptical, opticalFailures, opticalWarnings } from './verify-screen-optical.mjs'
 import { measureRowMisalign, rowMisalignFailures, rowMisalignWarnings } from './verify-screen-row-misalign.mjs'
 import { measureSlideSteady, slideSteadyFailures, slideSteadyWarnings } from './verify-screen-slide-steady.mjs'
 import { measureStackReturn, runsStackReturn, stackReturnFailures } from './verify-screen-stack-return.mjs'
@@ -266,7 +267,7 @@ function measuredFailures(row) {
   failures.push(...foldBudgetFailures(row), ...rowMisalignFailures(row), ...raggedActionsFailures(row))
   failures.push(...slideSteadyFailures(row), ...dialogFitFailures(row), ...stackReturnFailures(row))
   failures.push(...errorStateFailures(row))
-  failures.push(...surfaceFailures(row))
+  failures.push(...surfaceFailures(row), ...opticalFailures(row))
   return failures
 }
 
@@ -282,7 +283,7 @@ export function rowWarnings(row) {
   warnings.push(...foldBudgetWarnings(row), ...rowMisalignWarnings(row), ...raggedActionsWarnings(row))
   warnings.push(...slideSteadyWarnings(row), ...dialogFitWarnings(row))
   warnings.push(...errorStateWarnings(row))
-  warnings.push(...surfaceWarnings(row))
+  warnings.push(...surfaceWarnings(row), ...opticalWarnings(row))
   if (row.warnOnly) warnings.unshift(...measuredFailures(row).map((text) => `[warn only] ${text}`))
   return warnings.map((text) => `${rowLabel(row)}: ${text}`)
 }
@@ -845,6 +846,8 @@ async function run(options, summary = []) {
     const run = [options.seed && `seed ${options.seed}`, options.rpc && `rpc ${options.rpc}`].filter(Boolean).join(', ')
     const r2 = { route, run, width: row.width, height: page.viewportSize()?.height ?? 0, mode: row.mode, state, textSize: options.textSize }
     Object.assign(result, await measureFoldBudget(page, r2), await measureRowMisalign(page, r2), await measureRaggedActions(page, r2))
+    // Baselines in a row and uneven side padding (scripts/verify-screen-optical.mjs, owner 2026-12-23).
+    Object.assign(result, await measureOptical(page, r2))
     // A carousel's parts across its slides (defect 2026-12-11-home-hero-slides-shift-title-and-button): the line, title, bar and action stay put.
     Object.assign(result, await measureSlideSteady(page, r2))
     // An open dialog lies wholly in the viewport (UI-C-007, UI-A-001): a dialog taller than the screen hid its title and its buttons.

@@ -1,0 +1,22 @@
+id: 2026-12-23-badge-below-title-baseline
+analysis_version: 2
+title: Chip và badge cạnh tiêu đề lệch vài px so với dòng chữ tiêu đề (hàng items-start)
+status: OPEN
+kind: technical
+found_by: agent
+severity: minor
+area: [exams, wallet]
+class: ui-regression
+pattern: visual-hierarchy-gap
+symptom: |
+  /exams/formats/<id>: chữ trong chip "Đọc", "Nghe" nằm thấp hơn tên đề 2,9 px ở 1440 và 3,9 px ở 360. /admin/premium: chữ badge "Đang bán", "Ngừng bán" lệch 1,6 px so với tên gói.
+detection: |
+  Probe optical mới (scripts/verify-screen-optical.mjs) trong lượt verify:site --loop yes; mở ảnh 1440 để xác nhận. Hai hàng đều dùng items-start nên dòng chữ bám đỉnh hộp, còn chữ của badge nằm giữa hộp cao 28 px.
+prevention:
+  - type: guard
+    what: Rule baseline của probe optical cảnh báo hai chữ một dòng cạnh nhau không chung đường chân chữ hay đường giữa.
+    ref: scripts/verify-screen-optical.mjs
+files:
+  - apps/web/src/features/exams/ui/exam-list-row.tsx
+  - apps/web/src/features/wallet/ui/coin-plans-view.tsx
+tags: [verify-screen, baseline, badge, items-start]
