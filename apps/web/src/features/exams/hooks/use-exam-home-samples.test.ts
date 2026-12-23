@@ -15,6 +15,12 @@ describe('readExamSamples', () => {
     expect(listPublished.mock.calls.map(([id]) => id)).toEqual(['a', 'c', 'd'])
   })
 
+  it('starts with the format used last, so a learner of TOPIK II is not offered only TOPIK I (TPK-CLI-65)', async () => {
+    const listPublished = vi.fn((id: string) => Promise.resolve([1, 2, 3].map((n) => exam(`${id}${n}`))))
+    const samples = await readExamSamples({ listFormats: () => Promise.resolve([format('a', 3), format('b', 3)]), listPublished, readRecentFormat: () => Promise.resolve('b') })
+    expect(samples.map((sample) => sample.examId)).toEqual(['b1', 'b2', 'b3', 'a1'])
+  })
+
   it('says whether the learner has an attempt on each exam, closed or running', async () => {
     const listPublished = () => Promise.resolve([{ ...exam('x1'), myAttempts: 0, myOpenAttempts: 0 }, { ...exam('x2'), myAttempts: 0, myOpenAttempts: 1 }] as PublishedExam[])
     const samples = await readExamSamples({ listFormats: () => Promise.resolve([format('a', 2)]), listPublished })

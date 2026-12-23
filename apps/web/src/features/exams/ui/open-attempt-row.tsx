@@ -1,4 +1,3 @@
-import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { useT } from '@/shared/hooks/use-t'
@@ -32,10 +31,7 @@ export function OpenAttemptRowContent({
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
         <div data-part={partOf(part, 'rb')} className="flex min-w-0 flex-1 flex-col gap-1">
-          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-            <span data-part={partOf(part, 'rb/tt')} data-free-name="" className="max-w-full truncate type-item text-foreground">{item.title}</span>
-            <Badge variant="accent">{t('exam.hub.badgeRunning')}</Badge>
-          </div>
+          <span data-part={partOf(part, 'rb/tt')} data-free-name="" className="max-w-full truncate type-item text-foreground">{item.title}</span>
           <span data-part={partOf(part, 'rb/st')} className="type-meta text-muted-foreground">
             {glueLastWord(`${lines.progress}. ${lines.time}`)}
           </span>

@@ -50,10 +50,7 @@ function OpenAttemptCard({ item, primary, onDiscard, part }: { item: OpenAttempt
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-3 md:flex-row md:items-center md:gap-6">
           <div data-part={`${part}/rb`} className="flex min-w-0 flex-1 flex-col gap-1.5">
-            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-              <span data-part={`${part}/rb/tt`} className="max-w-full truncate type-item text-foreground">{item.title}</span>
-              <Badge variant="accent">{t('exam.hub.badgeRunning')}</Badge>
-            </div>
+            <span data-part={`${part}/rb/tt`} className="max-w-full truncate type-item text-foreground">{item.title}</span>
             <span data-part={`${part}/rb/st`} className="type-meta text-muted-foreground">{lines.progress}</span>
             <Progress data-part={`${part}/rb/bar`} value={clampPercent(lines.percent)} size="sm" aria-label={lines.progress} className="max-w-90" />
             <span data-part={`${part}/rb/meta`} className="type-meta text-muted-foreground">{lines.time}</span>

@@ -54,6 +54,7 @@ describe('user preferences (local SQLite)', () => {
       'exam.practice.auto_submit': null,
       'exam.practice.check_each': null,
       'exam.auto_advance': false,
+      'exam.format.last_used': null,
       'reminder.enabled': true,
       'reminder.windows': [{ start: '08:00', end: '21:00' }],
       'notifications.categories': {},

@@ -15,6 +15,7 @@ import type { AttemptFilter, AttemptRow, ExamFormat, ExamHomeSummary, PublishedE
 import type { ExamOverview } from './exam-overview'
 import type { MarkRow } from './exam-history'
 import type { ServerClock } from '../domain/server-clock'
+import { createRecentFormat, type ExamVisit } from './recent-format'
 import { ASSIGNMENT_NOT_OPEN, createLocalExamStore, ExamNotDownloadedError, ExamRuleError } from './exam-local-store'
 
 export interface ExamBackend {
@@ -24,6 +25,8 @@ export interface ExamBackend {
   readHomeSummary(): Promise<ExamHomeSummary>
   getProgress(formatId: string): Promise<ProgressPoint[]>
   readReadiness?: (formatIds: readonly string[]) => Promise<Record<string, ReadinessData>>
+  readRecentFormat?: () => Promise<string | null>
+  rememberFormat?: (visit: ExamVisit) => Promise<string | null>
   getOverview(examId: string): Promise<ExamOverview | null>
   listMyMarks(examId: string): Promise<MarkRow[]>
   startAttempt(versionId: string, mode: AttemptMode, skill: Skill | null, assignment?: AssignmentAttempt, settings?: AttemptSettings): Promise<AttemptPayload>
@@ -99,6 +102,7 @@ export interface AssignmentAttempt {
 
 export function createDeviceExamBackend({ database, userId, fetchContent, watch, now, registerAttempt, serverClock }: DeviceExamBackendOptions): ExamBackend {
   const store = createLocalExamStore(database, userId, now)
+  const recentFormat = createRecentFormat(database, userId)
 
   async function startAssignmentAttempt(versionId: string, mode: AttemptMode, skill: Skill | null, assignment: AssignmentAttempt, settings?: AttemptSettings): Promise<AttemptPayload> {
     const attemptId = crypto.randomUUID()
@@ -132,6 +136,8 @@ export function createDeviceExamBackend({ database, userId, fetchContent, watch,
     readHomeSummary: () => store.readHomeSummary(),
     getProgress: (formatId) => store.getProgress(formatId),
     readReadiness: (formatIds) => store.readReadiness(formatIds),
+    readRecentFormat: () => recentFormat.read(),
+    rememberFormat: (visit) => recentFormat.remember(visit),
     getOverview: (examId) => store.getOverview(examId),
     listMyMarks: (examId) => store.listMyMarks(examId),
     startAttempt: (versionId, mode, skill, assignment, settings) =>

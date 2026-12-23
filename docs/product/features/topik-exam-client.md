@@ -107,6 +107,7 @@ Mã mới dùng tiền tố `TPK-CLI-`. Luật đã có chỉ dẫn lại, khôn
 
 - **TPK-CLI-01 (sửa 2026-11-12: bỏ cờ `feature.exam`).** Trang chủ hiện hai ô của khu thi khi có ít nhất một đề đang xuất bản, hoặc người học đã có lượt đã nộp hay đang làm dở; chưa đọc được server (mất mạng) thì không hiện. Route `/exams*` luôn mở được; khi chưa có đề, trang gốc hiện trạng thái rỗng.
 - **TPK-CLI-02.** Trang gốc liệt kê các **format đang hoạt động có ít nhất một đề đã xuất bản**; mỗi format hiện tên, các kỹ năng và dải cấp độ đọc từ blueprint và thang điểm của nó. Format không có đề thì không hiện. Nếu người học có lượt đang làm dở, trang gốc có một lối "Làm tiếp" tới lượt gần nhất.
+- **TPK-CLI-65.** (Chủ dự án chốt 2026-12-23.) Format người học **dùng gần nhất** đứng đầu trang gốc; các format còn lại giữ thứ tự danh mục, không format nào bị ẩn. Dùng = mở danh sách đề của format, mở một đề của nó, hoặc vào màn làm bài; vuốt qua thẻ và lượt thử của admin không tính. Lưu theo tài khoản (`exam.format.last_used`). Chưa có giá trị thì lấy format của lượt có hoạt động gần nhất; chưa có lượt nào thì theo thứ tự danh mục. Thứ tự chỉ đổi khi mở lại trang, không đổi trong lúc đang xem. Cùng luật này áp cho: đề cùng kỳ trong "Đề thi mới nhất", thẻ mục tiêu khi chưa đặt mục tiêu, format chọn sẵn của Lịch sử thi, và các đề gợi ý trong khối "Luyện thi TOPIK" của trang Học. Phương án đã loại: chỉ dựa vào lượt đã làm (bỏ sót người mới chỉ xem đề), để người học tự ghim cấp (thêm thao tác, lên cấp phải nhớ đổi).
 - **TPK-CLI-03.** Danh sách đề của một format: mới xuất bản trước, phân trang phía server. Mỗi đề: mã, tên, số câu và thời lượng từng phần, nhãn nội dung hỗ trợ có thật (lời giải, lời thoại, từ vựng), và dấu vết của chính người học (đã làm mấy lượt, điểm thi thử cao nhất, đang có lượt dở).
 - **TPK-CLI-04.** Đề bị ngừng xuất bản biến khỏi danh mục, nhưng người học đã từng làm vẫn mở được trang đề từ lịch sử: xem tổng quan, lịch sử, làm tiếp lượt dở; nút "Làm bài" tắt kèm một dòng lý do (TPK-EXM-02).
 - **TPK-CLI-05.** Đề có phiên bản mới: trang đề dùng phiên bản đang xuất bản. Lượt của phiên bản cũ vẫn nằm trong lịch sử với nhãn "bản đề cũ" và không tính vào "Cần ôn lại" (mã câu chỉ ổn định trong một phiên bản).
@@ -174,6 +175,7 @@ Lưu trong `user_preferences` (đồng bộ như các tuỳ chọn khác), khoá
 | `exam.practice.check_each` | bật / tắt (chưa lưu đọc là tắt) | tắt | Luyện tập kiểm tra từng câu (TPK-CLI-53) |
 | ~~`exam.strict_audio`~~ | | | **Bỏ 2026-12-22** (TPK-CLI-59: nghe theo đúng tệp của đề). Lượt cũ còn mang `strict_audio` trong `settings` vẫn đọc được, giá trị bị bỏ qua |
 | `exam.auto_advance` | bật / tắt | tắt | Tự chuyển câu sau khi chọn (trước 2026-12-17 lưu trên máy) |
+| `exam.format.last_used` | id của format / chưa có | chưa có | Format dùng gần nhất, đứng đầu trang gốc (TPK-CLI-65); app tự ghi, không có trong màn cài đặt |
 
 **Bảng cài đặt bài thi (chủ dự án 2026-12-17; thiết kế [`2026-12-17-exam-attempt-settings-design.md`](2026-12-17-exam-attempt-settings-design.md)):**
 

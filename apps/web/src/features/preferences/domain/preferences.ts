@@ -91,6 +91,7 @@ export interface PreferenceValues {
   'exam.practice.auto_submit': boolean | null
   'exam.practice.check_each': boolean | null
   'exam.auto_advance': boolean
+  'exam.format.last_used': string | null
   'reminder.enabled': boolean
   'reminder.windows': ReminderWindowSetting[]
   'notifications.categories': Record<string, boolean>
@@ -162,6 +163,7 @@ const DEFINITIONS: {
   'exam.practice.auto_submit': { fallback: null, accepts: isChoice },
   'exam.practice.check_each': { fallback: null, accepts: isChoice },
   'exam.auto_advance': { fallback: false, accepts: (value): value is boolean => typeof value === 'boolean' },
+  'exam.format.last_used': { fallback: null, accepts: (value): value is string | null => value === null || (typeof value === 'string' && value !== '') },
   'reminder.enabled': { fallback: true, accepts: (value): value is boolean => typeof value === 'boolean' },
   'reminder.windows': { fallback: DEFAULT_REMINDER_WINDOWS_SETTING.map((window) => ({ ...window })), accepts: isReminderWindowsSetting },
   'notifications.categories': { fallback: {}, accepts: isBooleanRecord },
@@ -240,6 +242,7 @@ export function preferenceValues(stored: ReadonlyMap<string, string>): Preferenc
     'exam.practice.auto_submit': parsePreference('exam.practice.auto_submit', stored.get('exam.practice.auto_submit')),
     'exam.practice.check_each': parsePreference('exam.practice.check_each', stored.get('exam.practice.check_each')),
     'exam.auto_advance': parsePreference('exam.auto_advance', stored.get('exam.auto_advance')),
+    'exam.format.last_used': parsePreference('exam.format.last_used', stored.get('exam.format.last_used')),
     'reminder.enabled': parsePreference('reminder.enabled', stored.get('reminder.enabled')),
     'reminder.windows': parsePreference('reminder.windows', stored.get('reminder.windows')),
     'notifications.categories': parsePreference('notifications.categories', stored.get('notifications.categories')),
