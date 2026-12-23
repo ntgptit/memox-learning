@@ -1,7 +1,7 @@
 from kit import *
+from exam_sheets import EXAM, answer_sheet, art, exam_sheet, writing_sheet
 
 EX_CSS = '''<style>
-.fmt{display:flex;gap:28px;align-items:center;padding:28px;border-radius:26px;background:var(--surface);border:1px solid var(--line)}
 .ehead{display:grid;grid-template-columns:340px minmax(0,1fr);gap:56px;align-items:center;padding:28px 0 12px}
 .qsheet{background:var(--obj);color:var(--oink);border:1px solid #E3E8F2;border-radius:22px;padding:32px 36px;box-shadow:0 30px 60px -40px rgba(29,78,137,.5)}
 .qsheet .ins{font-size:16px;font-weight:600;color:#1D4E89}
@@ -21,8 +21,6 @@ EX_CSS = '''<style>
 .lvl{display:flex;align-items:center;gap:28px}
 .explain{border-radius:20px;background:var(--mist);padding:20px 22px}
 @media (max-width:719px){
- .fmts{display:flex !important;overflow-x:auto;gap:14px;margin:0 -16px;padding:0 16px 8px;scrollbar-width:none}
- .fmt{flex:0 0 250px;flex-direction:column;align-items:flex-start;padding:16px;gap:10px}
  .ehead{grid-template-columns:minmax(0,1fr);gap:20px;padding-top:12px}
  .att{grid-template-columns:minmax(0,1fr);padding:16px 16px 8px;gap:20px}
  .qsheet{padding:18px 16px;border-radius:18px}.qsheet .pas{font-size:16px;padding:14px;line-height:1.8}.qsheet .qq{font-size:17px}
@@ -32,36 +30,140 @@ EX_CSS = '''<style>
 </style>'''
 
 
-def fmt_card(name, skills, levels, counts, tone='exam', head='제102회 읽기'):
-    obj = scaled(paper(fmt=name, head=head, size='md', second=False), 192, 180, .6)
-    chips = ''.join(chip(s, 'gray', i) for s, i in skills)
-    return f'''<div class="fmt">{obj}<div class="stack" style="gap:8px;min-width:0"><h2 class="h2">{name}</h2><div class="meta">{levels}</div>
-  <div class="cl gap8">{chips}</div><div class="meta">{counts}</div>{more("Xem đề")}</div></div>'''
-
-
 OPEN = [('TOPIK I kỳ 102', 'Thi thử cả đề, câu 23 trên 70', 'Còn 38 phút', 33),
         ('TOPIK II kỳ 91', 'Luyện tập phần Nghe, câu 12 trên 50', 'Không giới hạn giờ', 24)]
 
 
-@screen('S23', 'Luyện thi', '/exams', 'Luyện thi', 'SCR-C-EXAM-HUB', 'Khu: trang gốc', 'Format có đề mới hiện; chia hai mục Đề thi / Đề luyện tập; có lối Làm tiếp khi có lượt dở.')
+# Trang Luyện thi: bản vẽ chủ dự án duyệt ngày 2026-12-23 (docs/plans/2026-12-23-exam-hub-stage-design.md). Một khối tối giữ việc chính, hai thẻ màu nhạt,
+# phần còn lại phẳng. Tên `data-part` viết tay cho khớp màn thật (features/exams/ui/exam-hub-*.tsx).
+HUB_MX = ("url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5.6 22.4V9.6l5.27 6.93 5.27-6.93 10.26 12.8M26.4 9.6l-10.26 12.8' "
+          "fill='none' stroke='%23fff' stroke-opacity='.05' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")")
+HUB_CSS = """<style>
+.xh{--sheet:#FFFFFF;--a-ink:#1D4E89;--l1:rgba(25,21,54,.06);--l2:rgba(45,28,140,.12);
+ --ac:#ECE7FD;--acf:#5B3FE4;--chip:#E9E7F2;--chipf:#5E5A7A;--pillar-exam:#DEEBFC;--pillar-vocab:#ECE7FD;--pillar-story:#FBE6DB;--pillar-class:#D9F0E6;--pillar-progress:#D6EFF1;padding-top:28px}
+.app.dark .xh{--sheet:#1C1936;--a-ink:#A8CBF5;
+ --l1:rgba(0,0,0,.3);--l2:rgba(0,0,0,.48);--ac:#26214A;--acf:#9E8EFF;--chip:#2A2547;--chipf:#B5B0D6;--pillar-exam:#222C53;--pillar-vocab:#302A5A;--pillar-story:#402A3A;--pillar-class:#1F3242;--pillar-progress:#1C304B}
+.xh .h1{line-height:1.28;font-weight:600}.xh .h2,.xh .tt{font-weight:500}.xh .more{font-weight:500;font-size:14px;min-height:44px}
+.xart{display:block;overflow:visible;flex:none;width:var(--W);height:var(--H)}.xart foreignObject{overflow:visible}.xbox{position:absolute;inset:0;color:#191536}.xm{display:none}
+.xls{flex:none;height:120px;width:auto}
+.xtop{display:grid;grid-template-columns:minmax(0,1fr) 352px;gap:44px 40px;margin-top:20px}
+.xst{position:relative;height:400px;border-radius:24px;overflow:hidden;isolation:isolate;padding:32px 40px;display:flex;align-items:center;justify-content:space-between;color:#F2F0FF;background-color:#161144;
+ background-image:radial-gradient(38% 64% at 72% 56%,rgba(59,130,214,.28),transparent),radial-gradient(42% 70% at 0% 100%,rgba(107,82,240,.24),transparent),radial-gradient(40% 60% at 100% 0%,rgba(107,82,240,.24),transparent)}
+.xlift{border-radius:24px;box-shadow:0 1px 2px var(--l1),0 12px 24px -12px var(--l2),0 36px 60px -32px var(--l2)}
+.xst::before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(to right,rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.06) 1px,transparent 1px);background-size:40px 40px;
+ -webkit-mask-image:radial-gradient(70% 90% at 72% 50%,#000 25%,transparent 80%);mask-image:radial-gradient(70% 90% at 72% 50%,#000 25%,transparent 80%)}
+.xst::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:24px;background:HUB_MX -300px -190px/900px 900px no-repeat;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.xw{width:380px;align-self:stretch;display:flex;flex-direction:column;align-items:flex-start}
+.xlb{height:28px;padding:0 12px;border-radius:999px;display:inline-flex;align-items:center;font-size:14px;font-weight:500;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#C2BDE3}
+.xt{font-size:40px;line-height:1.28;font-weight:600;letter-spacing:-.025em;margin-top:14px}
+.xmeta{font-size:18px;line-height:1.6;margin-top:2px;color:#C2BDE3}
+.xsc{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px;margin-top:auto}.xsc b{font-size:80px;line-height:1;font-weight:600;letter-spacing:-.03em}.xsc span{font-size:18px;white-space:nowrap;color:#C2BDE3}
+.xbar{width:360px;height:12px;margin-top:14px;border-radius:99px;overflow:hidden;background:rgba(201,191,255,.28)}.xbar span{display:block;height:100%;border-radius:99px;background:#B3A6FF}
+.xgo{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;margin-top:24px}
+.xgo .btn.p{background:#6B52F0;font-weight:500;padding:0 24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 14px 26px -12px rgba(107,82,240,.35),inset 0 -3px 0 rgba(0,0,0,.2)}
+.xoth{display:inline-flex;align-items:center;gap:4px;min-height:52px;font-size:16px;font-weight:500;white-space:nowrap}
+.xq{display:flex;flex-direction:column;justify-content:space-between}
+.xq a{display:flex;align-items:center;gap:14px;min-height:60px}.xq .ti{position:relative;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none}
+.xq b{display:block;font-size:16px;line-height:1.35;font-weight:500}.xq em{display:block;font-style:normal;font-size:14px;line-height:1.45;margin-top:2px;color:var(--ink2)}.xq u{display:none}
+.xf{grid-column:1/-1}.xf-g{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:12px}
+.xc{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:204px;padding:28px 32px;border-radius:24px;background:var(--pillar-exam)}.xc.w{background:var(--ac)}
+.xcw{align-self:stretch;display:flex;flex-direction:column;align-items:flex-start}
+.xcw b{font-size:40px;line-height:1.28;font-weight:600;letter-spacing:-.025em}.xcw em{font-style:normal;font-size:16px;line-height:1.6;color:var(--ink2)}.xcw em:first-of-type{margin-top:4px}
+.xcw i{font-style:normal;margin-top:auto;padding-top:8px;display:inline-flex;align-items:center;gap:4px;font-size:16px;font-weight:500;color:var(--acf)}.xbr{display:none}
+.xgoal{display:flex;align-items:center;gap:16px;padding:16px 0;margin-top:48px;border:1px solid var(--line);border-width:1px 0}
+.xgoal .tt{font-size:16px;line-height:1.35}.xgoal .ti{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none}.xgoal>div{flex:1;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.xgoal .btn{height:44px;padding:0 20px;font-weight:500;border-width:1px}
+.xg{display:grid;grid-template-columns:1fr 1fr;gap:56px;margin-top:48px}.xg .xhd{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px}.xg .meta{margin-top:2px}
+.xg .rows{margin-top:16px}.xh .row{gap:16px;min-height:72px}.xh .row .go{color:var(--lk)}.xh .row .hide-d{display:none}.xhis{margin-top:48px}.xh .row .end{font-size:14px;color:var(--ink2)}
+.xtg{display:flex;gap:8px}.xtg a{height:36px;padding:0 12px;border-radius:999px;display:flex;align-items:center;font-size:14px;font-weight:500;background:var(--chip);color:var(--chipf)}.xtg .on{background:var(--ac);color:var(--acf)}
+.xh .chip{font-size:14px;font-weight:500;background:var(--chip);color:var(--ink)}
+@media (max-width:719px){
+ .xh{padding-top:16px}.xm{display:block}.xd{display:none}.xart{width:var(--w);height:var(--h)}
+ .xtop{grid-template-columns:minmax(0,1fr);gap:28px;margin-top:0}.xq{order:3}
+ .xst{height:auto;padding:20px 20px 8px;display:block}.xst .xart{position:absolute;right:20px;top:44px}
+ .xst::after{background-position:-150px -40px;background-size:420px 420px}
+ .xw{width:auto}.xt{font-size:22px;line-height:28px;letter-spacing:-.01em;width:170px}.xmeta{font-size:14px;line-height:20px;margin-top:4px;width:160px}
+ .xsc{column-gap:8px;margin-top:18px}.xsc b{font-size:56px}.xsc span{font-size:15px}.xbar{width:100%;margin-top:12px}
+ .xgo{flex-flow:column;align-items:stretch;gap:4px;margin-top:16px;width:100%}.xoth{justify-content:space-between;min-height:44px;font-size:14px}
+ .xq{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 8px}.xq a{flex-direction:column;gap:8px;min-height:0;text-align:center}.xq .ti{width:52px;height:52px;border-radius:14px}
+ .xq b{font-size:14px;line-height:1.3}.xq em{display:none}.xq u{position:absolute;top:-6px;right:-8px;display:grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border:2px solid var(--page);border-radius:99px;background:var(--ac);color:var(--acf);font-size:14px;font-weight:500;text-decoration:none}
+ .xf-g{grid-template-columns:1fr;gap:12px}.xc{min-height:104px;padding:16px}.xcw{align-self:center}.xls{height:72px}
+ .xcw b{font-size:22px;line-height:28px;letter-spacing:-.01em}.xcw em{font-size:14px;line-height:1.45}.xcw em:first-of-type{margin-top:0}.xcw .xn,.xcw i,.xdot{display:none}.xbr{display:inline}
+ .xgoal{align-items:flex-start;margin-top:28px}.xgoal .tt{font-size:15px}.xgoal>div{display:block}.xgoal .btn{margin-top:12px}
+ .xg{grid-template-columns:minmax(0,1fr);gap:28px;margin-top:28px}.xg .xhd{min-height:24px}.xg .xhd .more{margin:-10px 0}.xg .xtg{margin-top:12px}.xg .rows{margin-top:12px}
+ .xg .xhd.f{display:contents}.xhis{margin-top:28px}.xh .row{align-items:flex-start}.xhis .row{align-items:center}.xh .row .hide-d{display:block;margin-top:6px}.xh .row .rb{flex:1}.xh .row .go{align-self:center}
+}
+</style>""".replace('HUB_MX', HUB_MX)
+HUB_SHORTCUTS = [('zap', 'exam', 'Luyện nhanh', '5 phút, ưu tiên câu từng sai', ''), ('layers', 'vocab', 'Câu sai', '12 câu đến hạn ôn hôm nay', '12'), ('trophy', 'yel', 'Đấu trường', 'Thi theo đợt, có chứng nhận', ''),
+                 ('compass', 'progress', 'Đo trình độ', 'Ước lượng cấp hiện tại', ''), ('pen', 'story', 'Luyện viết', 'Viết trên giấy ô, có nhận xét', ''), ('headphones', 'class', 'Luyện nghe', 'Chép chính tả từng câu', '')]
+HUB_ICONS = {
+    'zap': '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+    'layers': '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',
+    'trophy': '<path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/>',
+    'compass': '<circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/>',
+    'pen': '<path d="M13 21h8"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
+    'headphones': '<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>',
+    'target': '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+}
+HUB_TROPHY = ('<svg viewBox="0 0 28 28" width="32" height="32" aria-hidden="true" data-part="row/rlead/lic/svg" style="transform:rotate(-4deg)"><path d="M8.5 7.5H6.2a3 3 0 0 0 0 6h2.8M19.5 7.5h2.3a3 3 0 0 1 0 6H19" fill="none" '
+              'stroke="#DDA81E" stroke-width="2.2" stroke-linecap="round"/><rect x="12.4" y="16" width="3.2" height="5" fill="#DDA81E"/><rect x="8.8" y="20.2" width="10.4" height="3.6" rx="1.2" fill="#DDA81E"/>'
+              '<path d="M8 4.5h12v6.5a6 6 0 0 1-12 0z" fill="#F4D24C"/><path d="M17 4.5h3v6.5a6 6 0 0 1-4.2 5.7A6 6 0 0 0 17 13z" fill="#DDA81E" opacity=".45"/></svg>')
+
+
+def hub_icon(name, part, size=20):
+    return (f'<svg width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" '
+            f'aria-hidden="true" data-part="{part}">{HUB_ICONS[name]}</svg>')
+
+
+def nth(name, index):
+    return name if index == 0 else f'{name}-{index + 1}'
+
+
+def hub_row(part, title, sub, end):
+    return (f'<a class="row" data-part="{part}"><span class="rlead" data-part="{part}/rlead">{mini_sheet()}</span><span class="rb" data-part="{part}/rb"><span class="tt" data-part="{part}/rb/tt">{title}</span>'
+            f'<span class="st" data-part="{part}/rb/st">{sub}</span><span class="end hide-d">{end}</span></span><span class="end hide-m" data-part="{part}/end">{end}</span>'
+            f'<span class="go" data-part="{part}/go">{ic("cr", 20, 2)}</span></a>')
+
+
+def hub_card(part, title, levels, count, sheet, tone=''):
+    return (f'<a class="xc {tone}" data-part="{part}"><span class="xcw" data-part="{part}/stack"><b data-part="{part}/stack/h2">{title}</b>'
+            f'<em data-part="{part}/stack/meta">{levels}<span class="xdot" data-part="{part}/stack/meta/dot">. </span><br class="xbr">Nghe, Đọc</em><em class="xn" data-part="{part}/stack/meta-2">{count}</em>'
+            f'<i data-part="{part}/stack/more">Xem đề {ic("cr", 18, 2.2)}</i></span>{sheet}</a>')
+
+
+def hub_shortcut(part, icon, tone, title, sub, due):
+    count = f'<u data-part="{part}/ti/due">{due}</u>' if due else ''
+    tile = hub_icon(icon, f'{part}/ti/svg')
+    return (f'<a data-part="{part}"><span class="ti c-{tone}" data-part="{part}/ti">{tile}{count}</span>'
+            f'<span data-part="{part}/w"><b data-part="{part}/tt">{title}</b><em data-part="{part}/st">{sub}</em></span></a>')
+
+
+@screen('S23', 'Luyện thi', '/exams', 'Luyện thi', 'SCR-C-EXAM-HUB', 'Khu: trang gốc', 'Khối tối giữ một việc: bài dở bắt đầu gần nhất, không có thì đề mới nhất chưa làm. Hình nằm trọn trong khung. Chủ dự án duyệt 2026-12-23.')
 def s23():
-    rows_open = ''.join(row(t, f'{s}. {r}', btn('Làm tiếp', 't', 'sm'), mini_sheet()) for t, s, r, p in OPEN)
-    exams = ''.join(row(t, s, end, mini_sheet(tone)) for t, s, end, tone in (
-        ('TOPIK II kỳ 96', '104 câu, 180 phút', chip('Mới', 'gray'), 'exam'), ('TOPIK I kỳ 102', '70 câu, 100 phút', chip('Đang làm', 'accent'), 'exam'),
-        ('TOPIK II kỳ 91', '104 câu, 180 phút', '<span class="meta">Cao nhất 187</span>', 'exam')))
-    practice = ''.join(row(t, s, end, mini_sheet('class')) for t, s, end in (
-        ('Đề luyện tập 05', 'Đọc, 40 câu, có lời giải', chip('Lớp 2A giao', 'gray')), ('Đề luyện tập 04', 'Nghe, 30 câu, có lời thoại', '<span class="meta">29 trên 30</span>'),
-        ('Đề luyện tập 03', 'Đọc, 40 câu', '<span class="meta">Chưa làm</span>')))
-    body = f'''<section class="band"><div class="wrap" style="padding-bottom:48px"><div class="ph cl" style="padding-top:36px;justify-content:space-between">
-  <div><h1 class="h1 hide-m">Luyện thi</h1><p class="lead mt8" style="max-width:620px">Đề TOPIK như thật. Thi thử có đồng hồ và chấm ngay; luyện tập thì kiểm tra từng câu kèm lời giải.</p></div>
-  {btn("Lịch sử thi", "s", "m", "clock", cls="hide-m")}</div>
-  <div class="g2 fmts mt32" style="gap:24px">{fmt_card("TOPIK I", [("Nghe", "headph"), ("Đọc", "doc")], "Sơ cấp, cấp 1 và 2", "12 đề thi, 8 đề luyện tập")}
-  {fmt_card("TOPIK II", [("Nghe", "headph"), ("Đọc", "doc"), ("Viết", "pencil")], "Trung và cao cấp, cấp 3 đến 6", "9 đề thi, 6 đề luyện tập", head="제96회 듣기")}</div></div></section>
-  <section class="wrap sec">{sh("Đang làm dở", more("Tất cả 2"))}<div class="rows">{rows_open}</div></section>
-  <section class="wrap sec"><div class="g2"><div>{sh("Đề thi", more("Xem thêm"), "Làm cả đề hoặc một phần, có đồng hồ")}<div class="rows">{exams}</div></div>
-  <div>{sh("Đề luyện tập", more("Xem thêm"), "Kiểm tra từng câu, xem lời giải ngay")}<div class="rows">{practice}</div></div></div></section>
-  <section class="wrap sec">{row("Lịch sử thi", "3 bài đã nộp. Cao nhất 168 trên 200 ở TOPIK I, cấp 2.", go(), f'<span class="lic c-yel">{ic("trophy", 22)}</span>', cls="rows")}</section>'''
-    return EX_CSS + page(body, active='thi', mtitle='Luyện thi', mactions=f'<a class="icb">{ic("clock", 21)}</a><a class="icb">{ic("bell", 21)}<i class="dot"></i></a><a class="icb">{avatar("M", "vocab", 32)}</a>')
+    answer, writing = answer_sheet('fmts/fmt/scl', 'var(--a-ink)'), writing_sheet('fmts/fmt-2/scl', 'var(--acf)')
+    paper_stage = art('band/scl', exam_sheet(badge='Cả đề', **EXAM['desk']), exam_sheet(**EXAM['phone']))
+    stage = f"""<div class="xlift"><section class="xst" data-part="band"><div class="xw"><span class="xlb" data-part="band/lb">Đang làm dở</span><h2 class="xt" data-part="band/h2">TOPIK I kỳ 102</h2>
+  <p class="xmeta" data-part="band/meta">Làm bài thi cả đề. <span style="white-space:nowrap" data-part="band/meta/time">Còn 38 phút</span></p><p class="xsc num" data-part="band/score"><b data-part="band/score/b">23</b><span data-part="band/score/u">trên 70 câu</span></p>
+  <div class="xbar" data-part="band/bar"><span style="width:33%" data-part="band/bar/fill"></span></div>
+  <div class="xgo"><a class="btn p" data-part="band/btn">Làm tiếp</a><a class="xoth" data-part="band/more">1 bài dở khác {ic("cr", 18, 2.2)}</a></div></div>
+  {paper_stage}</section></div>"""
+    quick = ''.join(hub_shortcut('quick/' + nth('q', n), *each) for n, each in enumerate(HUB_SHORTCUTS))
+    tests = [('TOPIK I kỳ 103', '70 câu, 100 phút', 'Chưa làm'), ('TOPIK II kỳ 103', '104 câu, 180 phút', 'Chưa làm'), ('TOPIK I kỳ 102', '70 câu, 100 phút', '<span class="chip" data-part="g2/rows/row-3/end/chip">Đang làm</span>')]
+    practice = [('Đề luyện tập 05', '40 câu, 60 phút', 'Chưa làm'), ('Đề luyện tập 04', '30 câu, 40 phút', '2 lượt, cao nhất 29/30'), ('Đề luyện tập 03', '40 câu, 60 phút', 'Chưa làm')]
+    rows = [''.join(hub_row(f'g2/{name}/' + nth('row', n), *each) for n, each in enumerate(group)) for name, group in (('rows', tests), ('rows-2', practice))]
+    chips = '<div class="xtg" data-part="g2/sh/filter"><a class="on">Tất cả</a><a>Nghe</a><a>Đọc</a></div>'
+    body = f"""<div class="wrap xh"><h1 class="h1 hide-m" data-part="ph/h1">Luyện thi</h1>
+  <div class="xtop">{stage}<nav class="xq" data-part="quick">{quick}</nav>
+  <section class="xf" data-part="fmts"><h2 class="h2" data-part="fmts/h2">Chọn loại đề</h2><div class="xf-g">{hub_card("fmts/fmt", "TOPIK I", "Cấp 1–2", "20 đề đang mở", answer)}{hub_card("fmts/fmt-2", "TOPIK II", "Cấp 3–6", "15 đề đang mở", writing, "w")}</div></section></div>
+  <section class="xgoal" data-part="goal"><span class="ti c-exam" data-part="goal/ti">{hub_icon("target", "goal/ti/svg")}</span><div><div><h2 class="tt" data-part="goal/tt">Đặt mục tiêu và ngày thi</h2>
+  <p class="meta" data-part="goal/st">Biết còn thiếu bao nhiêu điểm và nên luyện dạng nào</p></div><a class="btn s" data-part="goal/btn">Đặt mục tiêu</a></div></section>
+  <div class="xg" data-part="g2"><section><div class="xhd" data-part="g2/sh"><h2 class="h2" data-part="g2/sh/h2">Đề thi mới nhất</h2><div class="hide-m">{chips}</div></div><p class="meta" data-part="g2/sh/meta">Các đề thi mới nhất. Đủ danh sách ở từng loại đề phía trên</p>
+  <div class="hide-d">{chips}</div><div class="rows" data-part="g2/rows">{rows[0]}</div></section>
+  <section><div class="xhd" data-part="g2/sh-2"><h2 class="h2" data-part="g2/sh-2/h2">Đề luyện tập</h2><a class="more" data-part="g2/sh-2/more">Xem thêm {ic("cr", 16, 2)}</a></div><p class="meta" data-part="g2/sh-2/meta">Kiểm tra từng câu, xem lời giải ngay</p>
+  <div class="rows" data-part="g2/rows-2">{rows[1]}</div></section></div>
+  <div class="rows xhis"><a class="row" data-part="row"><span class="lic c-yel" data-part="row/rlead/lic">{HUB_TROPHY}</span><span class="rb" data-part="row/rb"><span class="tt" data-part="row/rb/tt">Lịch sử thi</span><span class="st" data-part="row/rb/st">3 bài đã nộp</span></span>
+  <span class="go" data-part="row/end/go">{ic("cr", 20, 2)}</span></a></div></div>"""
+    return HUB_CSS + page(body, active='thi', mtitle='Luyện thi')
 
 
 @screen('S24', 'Đề theo format', '/exams/formats/$formatId', 'Luyện thi', 'SCR-C-EXAM-LIST', 'Khu: danh sách', 'Mới xuất bản trước, phân trang ở server; mỗi đề kèm dấu vết của chính người học.')

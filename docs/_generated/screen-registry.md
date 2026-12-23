@@ -13,13 +13,13 @@ mỗi màn hình liệt kê route, vai trò, **state** (data / interaction / acc
 
 ## Tổng quan
 
-6 site · 35 đối tượng · 237 màn hình · 1348 state (access 37, connectivity 75, data 483, domain 204, interaction 549) · 925 hành động.
+6 site · 35 đối tượng · 237 màn hình · 1349 state (access 37, connectivity 75, data 484, domain 204, interaction 549) · 926 hành động.
 
 Loại màn hình: dialog 76, layout 3, popover 3, route 126, sheet 14, tab 4, toast 2, view 7, wizard 2.
 
 | Site | Đối tượng sử dụng | Vòng đời | Màn hình | State | Hành động |
 |---|---|---|---|---|---|
-| [SITE-CLIENT](#site-client) | Signed-in learners; teachers (any account that teaches a class or owns exams) see the extra "Teach" tab | EXISTING | 127 | 791 | 533 |
+| [SITE-CLIENT](#site-client) | Signed-in learners; teachers (any account that teaches a class or owns exams) see the extra "Teach" tab | EXISTING | 127 | 792 | 534 |
 | [SITE-ADMIN](#site-admin) | Accounts with app_metadata role admin / super_admin; editor sees content + exams only (admin-nav.ts) | EXISTING | 91 | 519 | 372 |
 | [SITE-PUBLIC](#site-public) | Anyone (signed out); the root redirect also routes signed-in users | EXISTING | 9 | 38 | 20 |
 | [SITE-NATIVE](#site-native) | Learners on the installed native app | EXISTING | 0 | 0 | 0 |
@@ -729,13 +729,14 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 
 | State ID | Nhóm | State | Khi nào | Hiển thị / hành vi |
 |---|---|---|---|---|
-| ST-C-EXAM-HUB-LOADING | data | Loading | Local database query pending | Status line announced (role=status); no layout jump when data arrives |
-| ST-C-EXAM-HUB-ERROR | data | Error | Catalogue read fails | exam.hub.errorTitle + exam.retry |
-| ST-C-EXAM-HUB-EMPTY | data | Empty | No published exam | exam.hub.emptyTitle/Body |
-| ST-C-EXAM-HUB-LOADED | data | Loaded | Data available | M31 Q31.1: outer --surface-tint backdrop with dark bg-stage bg-stage-exam hero, quick-action Bento cards for Micro-Sprint and Mistake Vault (exam.hub.quickMistakesEmpty when empty), ExamReadinessCard, elevated running attempt cards under the exam.hub.open heading (inline progress bar, no in-progress badge on the card: the heading already says it, owner 2026-12-23), format cards on --surface-raised Bento surfaces, practice/test rows, and a single Exam History entry at the bottom |
-| ST-C-EXAM-HUB-FORMATS | data | Several exam formats | Two or more formats have a published exam | One card a format side by side on --surface-raised Bento cards (a scrolling row on a phone, equal-height grid from md with card-row-bottom = 0) with native 1:1 ExamPaper size sm (no CSS scale-75); the matching parts of the cards (name, levels, skill chips, exam count) sit at the same height. The format used last comes first, the others keep the catalogue order; the order changes only when the page is opened again (TPK-CLI-65) |
+| ST-C-EXAM-HUB-LOADING | data | Loading | Local database query pending | Status line announced (role=status); the dark block is already drawn at its own height, so no layout jump when data arrives |
+| ST-C-EXAM-HUB-ERROR | data | Error | Catalogue read fails | exam.hub.errorTitle + exam.retry; no dark block |
+| ST-C-EXAM-HUB-EMPTY | data | Empty | No published exam | exam.hub.emptyTitle/Body; no dark block |
+| ST-C-EXAM-HUB-LOADED | data | Loaded | Data available | One dark block (bg-stage bg-stage-exam, data-part band) holds the one task and the only filled button (TPK-CLI-66). The format cards sit on pillar-exam and accent grounds, a sheet wholly inside each. The six shortcuts (exam.hub.quickMistakesEmpty when the vault is empty), the teacher drills, the goal or the readiness, the exam and practice rows and a single Exam History row lie flat on the page, parted by hairlines (owner 2026-12-23) |
+| ST-C-EXAM-HUB-FORMATS | data | Several exam formats | Two or more formats have a published exam | One card a format: under each other on a phone (owner 2026-12-23), two side by side and of one height from 768 px, where a lone card and an odd last one take the whole row; at the largest text size they stack under 1024 px too. Every card keeps its text on the left and its sheet on the right, centred. topik-ii has the writing sheet on accent, every other format the answer sheet on pillar-exam. The format used last comes first, the others keep the catalogue order; the order changes only when the page is opened again (TPK-CLI-65) |
+| ST-C-EXAM-HUB-NEWEST | data | No attempt in progress | A published exam and no unfinished attempt | The dark block offers the newest exam not taken of the format used last, else its newest one, else a practice exam (TPK-CLI-66): title, exam.overview.emptyTitle or the attempts and best score, question count, minutes, and a link to its page; no progress bar |
 | ST-C-EXAM-HUB-OFFLINE | connectivity | Offline | No network | Downloaded exams usable; online-only data shows exam.error.network + retry |
-| ST-C-EXAM-HUB-IN-PROGRESS | domain | Resume existing session | Unfinished attempt | Resume row |
+| ST-C-EXAM-HUB-IN-PROGRESS | domain | Resume existing session | Unfinished attempt | The dark block offers the attempt started last: title, scope, time left or no limit, answered count with a progress bar, and exam.attempt.resume. The other attempts are one link with their number to /exams/open (TPK-CLI-66) |
 
 **State không áp dụng:** access — inherited:SCR-C-SHELL; interaction — Read-only view: its interactions are navigation/filter actions (actions.yaml) with no presentation state of their own.
 
@@ -743,9 +744,10 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 
 | Action ID | Hành động | Mức | Loại | Kết quả |
 |---|---|---|---|---|
-| ACT-C-EXAM-HUB-FORMAT | Open format | primary | navigation | /exams/formats/$formatId |
+| ACT-C-EXAM-HUB-FORMAT | Open format | secondary | navigation | /exams/formats/$formatId |
 | ACT-C-EXAM-HUB-HISTORY | History | secondary | navigation | /exams/history |
-| ACT-C-EXAM-HUB-RESUME | Resume attempt | secondary | navigation | /exams/attempts/$id |
+| ACT-C-EXAM-HUB-RESUME | Resume attempt | primary | navigation | /exams/attempts/$id |
+| ACT-C-EXAM-HUB-TAKE | Open the exam the page offers | primary | navigation | /exams/$examId, where the mode is chosen (TPK-CLI-50); only when no attempt is in progress |
 | ACT-C-EXAM-HUB-SEE-ALL-OPEN | See all attempts in progress | secondary | navigation | /exams/open |
 | ACT-C-EXAM-HUB-SPRINT | Start 5-minute micro-sprint | secondary | navigation | /exams/sprint |
 | ACT-C-EXAM-HUB-MISTAKES | Open Mistake Vault SRS | secondary | navigation | /exams/mistakes |

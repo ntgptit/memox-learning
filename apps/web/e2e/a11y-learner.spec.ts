@@ -101,7 +101,7 @@ describeEachColorScheme(() => {
     await openSignedIn(page, '/exams', { mocks: mockExamMedia })
     // The catalogue is on the device; the exam's content is not yet (docs/architecture/offline-sync.md D7).
     await seedExamDevice(page, { downloaded: false })
-    await expect(page.getByRole('link', { name: /TOPIK I/ })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Chọn loại đề' }).getByRole('link', { name: /TOPIK I/ })).toBeVisible()
     await expectNoViolations(page, 'exam hub')
     await page.goto(`/exams/${EXAM}`)
     await expect(page.getByText('Bạn chưa làm đề này')).toBeVisible()

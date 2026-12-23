@@ -1,0 +1,44 @@
+id: 2026-12-23-pencil-turns-black-after-merge
+analysis_version: 2
+title: Bút chì trên thẻ TOPIK II có đầu và tẩy đen sau khi merge main vì main đã xoá hai token màu
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area: [exams, shared-ui]
+class: ui-regression
+pattern: contract-mismatch
+symptom: |
+  Trên thẻ TOPIK II ở /exams, đầu bút và cục tẩy là hai mảng đen đặc, thay cho màu gỗ và màu tím.
+detection: |
+  Nhìn ảnh chụp bản build cuối trước khi mở PR. Trước đó gate xanh, verify:site của /exams sạch và lượt cả site không báo gì.
+escape: |
+  Git merge không xung đột vì hai nhánh sửa hai file khác nhau. Trình duyệt vẽ đen khi fill trỏ tới biến không có và không ghi lỗi console. Không kiểm tra nào so tên biến được đọc với tên được khai báo.
+direct_cause: |
+  exam-format-sheets.tsx đọc --clay-paper-2 và --clay-3; ADR 0012 trên main xoá hai token này vì ở main không còn nơi dùng.
+why_chain:
+  - Vì sao đen? fill của SVG trỏ tới biến không tồn tại thì lấy giá trị ban đầu là đen.
+  - Vì sao biến không còn? Main dọn các token --clay-* không còn nơi dùng, trong lúc nhánh này đang thêm nơi dùng mới.
+  - Vì sao merge không báo? Quan hệ giữa tên biến trong tsx và khai báo trong css là chuỗi chữ, TypeScript, lint và build đều không đối chiếu.
+  - Vì sao không có kiểm tra? Các contract test về token chỉ kiểm giá trị và tương phản của token đã khai báo, không kiểm chiều ngược lại.
+root_cause: |
+  Không có kiểm tra tự động nào giữ hợp đồng "token được đọc thì phải được khai báo", nên xoá hoặc đổi tên token chỉ lộ ra khi có người nhìn đúng chỗ.
+fix: |
+  Đầu bút dùng --still-paper, cục tẩy dùng --still-ink-soft (bộ màu của ADR 0012). Thêm contract test quét mọi var(--tên) không có giá trị dự phòng trong tsx, ts, css.
+  Cùng ngày chủ dự án đổi hình trên thẻ sang nét mảnh nên bút chì đã bỏ; contract test giữ lại.
+regression:
+  risk: none
+  affected: Hai mảng màu của bút chì trên thẻ TOPIK II
+  verified: Contract test mới; ảnh thẻ ở chế độ sáng và tối.
+similar:
+  query: "npx vitest run src/shared/styles/declared-tokens.contract.test.ts (trước khi sửa màu)"
+  results: []
+  note: 208 token được đọc trong apps/web/src, trước khi sửa chỉ thiếu đúng hai token này; các tên còn lại do Base UI hoặc theme của Tailwind đặt, ghi trong danh sách của test.
+prevention:
+  - type: test
+    what: Mọi token được đọc bằng var(--tên) hoặc (--tên) phải được khai báo, hoặc nằm trong danh sách do thư viện đặt.
+    ref: apps/web/src/shared/styles/declared-tokens.contract.test.ts
+files:
+  - apps/web/src/features/exams/ui/exam-format-sheets.tsx
+  - apps/web/src/index.css
+tags: [token, svg, merge, exams]

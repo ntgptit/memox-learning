@@ -1,0 +1,47 @@
+id: 2026-12-23-exam-cards-out-of-line-after-hub-row-change
+analysis_version: 2
+title: Hai thẻ đề cạnh nhau ở trang loại đề lệch 8 px sau khi bỏ chiều cao tối thiểu của dòng "Chưa làm"
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area: [exams]
+class: ui-regression
+pattern: shared-change-unchecked-consumers
+symptom: |
+  /exams/formats/<id> ở 1440 px: dòng cuối của thẻ có chip "Đang làm" cao hơn thẻ ghi "Chưa làm" 8 px, nên dòng số câu và đường kẻ của hai thẻ cạnh nhau không thẳng hàng.
+detection: |
+  verify:site --site all --final yes (luật row-misalign, P7), chạy trước khi mở PR vì nhánh có sửa shared/ui.
+direct_cause: |
+  Trace (chip, "Chưa làm" hoặc điểm) dùng chung cho hàng ở trang Luyện thi và thẻ ở trang loại đề. Bản mới bỏ min-h-7 của Trace để hàng gọn hơn; min-h-7 còn lại trên dòng cuối của thẻ tính cả lề trên nên không giữ được chiều cao của chip.
+why_chain:
+  - Vì sao lệch? Chip cao 28 px, chữ cao 20 px, và không còn gì giữ hai trường hợp bằng nhau.
+  - Vì sao mất chỗ giữ? min-h-7 nằm trong Trace và bị bỏ khi dựng lại hàng của trang Luyện thi.
+  - Vì sao không thấy khi sửa? Chỉ đo /exams; Trace được khai báo trong cùng file với hàng nên trông như phần riêng của hàng, trong khi ExamListCard cùng file cũng dùng nó.
+root_cause: |
+  Phần giữ chiều cao cho bố cục của thẻ nằm trong component con dùng chung, không nằm ở chính dòng cần nó, nên sửa cho nơi này làm hỏng nơi kia.
+fix: |
+  Dòng cuối của ExamListCard tự bọc Trace bằng một ô min-h-7; hàng ở trang Luyện thi không cần chiều cao đó.
+regression:
+  risk: low
+  affected: Thẻ đề ở /exams/formats/$formatId; hàng ở /exams không đổi
+  verified: exam-list-row.test.tsx; verify:site --route của trang loại đề và /exams.
+similar:
+  query: "rg -n '<Trace|EXAM_ROW_LINK|<ExamRowContent|<ExamPaper' apps/web/src --glob '*.tsx'"
+  results:
+    - where: apps/web/src/features/exams/ui/exam-attempts-tab.tsx
+      action: not_applicable
+      note: Hàng dùng ExamRowContent, không dùng Trace; verify:site của /exams/$examId sạch.
+    - where: apps/web/src/features/exams/ui/exam-trials-view.tsx
+      action: not_applicable
+      note: Như trên, danh sách lượt thử của admin và giáo viên.
+prevention:
+  - type: test
+    what: Dòng cuối của thẻ đề giữ cùng chiều cao với chip, chữ và điểm.
+    ref: apps/web/src/features/exams/ui/exam-list-row.test.tsx
+  - type: guard
+    what: Luật row-misalign của verify-screen chặn hai thẻ cạnh nhau lệch hàng; đo mọi route dùng file đã sửa, không chỉ màn đang làm.
+    ref: scripts/verify-screen-row-misalign.mjs
+files:
+  - apps/web/src/features/exams/ui/exam-list-row.tsx
+tags: [row-misalign, shared-component, exams]

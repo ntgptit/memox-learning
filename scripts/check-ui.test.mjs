@@ -349,6 +349,7 @@ test('SC47: a class object is mint and an exam sheet is sky, whatever screen hol
   assert.equal(OBJECT_PILLARS['apps/web/src/features/classes/ui/class-mark-tile.tsx'], 'class')
   assert.equal(OBJECT_PILLARS['apps/web/src/features/classes/ui/assignment-due.tsx'], 'class')
   assert.equal(OBJECT_PILLARS['apps/web/src/shared/ui/objects/exam-paper.tsx'], 'exam')
+  assert.equal(OBJECT_PILLARS['apps/web/src/features/exams/ui/exam-format-sheets.tsx'], 'exam')
   const files = [
     { path: 'apps/web/src/features/classes/ui/my-classes-view.tsx', text: '<AssignmentDateTile at={row.tileAt} tone={row.tone} />\n<ClassTicket code="2A"\n  tone={ticket.tone} />' },
     { path: 'apps/web/src/features/classes/ui/teaching-classes-view.tsx', text: '<ClassMarkTile size="sm" mark={row.mark} tone={row.tone} />' },

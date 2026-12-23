@@ -90,8 +90,9 @@ export const CASES = {
   s21: { concept: 'S21', route: '/curated/00000000-0000-4000-8000-0000000cd000', seed: 'decks' },
   // Tìm thẻ (24.2j): the query of the concept on the decks seed (Món ăn Hàn Quốc holds 김치 cards).
   s22: { concept: 'S22', route: '/search?q=%EA%B9%80%EC%B9%98', seed: 'decks' },
+  // The hub as the owner approved it on 2026-12-23: two formats, an attempt with a clock, exams and practice exams.
+  s23: { concept: 'S23', route: '/exams', seed: 'examHub' },
   // The exam area (24.2e): the seed of verify-screen's exam-design (a TOPIK II paper format, a reading exam with content and four attempts).
-  s23: { concept: 'S23', route: '/exams', seed: 'exams' },
   s24: { concept: 'S24', route: '/exams/formats/00000000-0000-4000-8000-0000000e0001', seed: 'exams' },
   s25: { concept: 'S25', route: '/exams/00000000-0000-4000-8000-0000000e0100', seed: 'exams' },
   s26: { concept: 'S26', route: '/exams/open', seed: 'exams' },

@@ -29,6 +29,14 @@ export function LogoMark({ className }: { className?: string }) {
   )
 }
 
+export function LogoMonogram({ className }: { className?: string }) {
+  return (
+    <svg data-slot="logo-monogram" viewBox="0 0 32 32" aria-hidden="true" className={cn('shrink-0', className)}>
+      <path d={MX_PATH} fill="none" stroke="currentColor" strokeWidth={MX_STROKE} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
 export function Logo({ tone = 'brand', label, className, 'data-part': part }: { tone?: LogoTone; label?: string; className?: string; 'data-part'?: string }) {
   const colours = TONE[tone]
   const name = label === undefined ? { 'aria-hidden': true } : { role: 'img', 'aria-label': label }

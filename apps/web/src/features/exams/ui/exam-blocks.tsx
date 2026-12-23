@@ -15,7 +15,7 @@ export const EXAM_STAGE_COLUMN = 'relative mx-auto w-full max-w-312 md:px-6 md:p
 export const EXAM_STAGE_BAND = 'dark scheme-stage overflow-x-clip bg-stage bg-stage-exam rounded-b-4xl text-foreground shadow-paper-lift md:rounded-4xl'
 export const EXAM_FLOAT_TRAY = 'relative mx-4 -mt-6 md:mx-10 md:-mt-10'
 
-export const EXAM_ROW_LINK = 'group/row flex min-h-18 min-w-0 items-center gap-4 rounded-2xl py-3.5'
+export const EXAM_ROW_LINK = '@container group/row flex min-h-18 min-w-0 items-center gap-4 rounded-2xl py-3.5'
 
 export interface ExamRowContentProps {
   part?: string
@@ -30,10 +30,10 @@ export interface ExamRowContentProps {
 export function ExamRowContent({ part, lead, title, badge, meta, trailing, chevron = false }: ExamRowContentProps) {
   return (
     <>
-      <span data-part={partOf(part, 'rlead')} className="self-start md:self-center">
+      <span data-part={partOf(part, 'rlead')} className="self-start @md:self-center">
         {lead ?? <MiniSheet />}
       </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-1.5 md:flex-row md:items-center md:gap-4">
+      <span className="flex min-w-0 flex-1 flex-col gap-1.5 @md:flex-row @md:items-center @md:gap-4">
         <span data-part={partOf(part, 'rb')} className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex min-w-0 flex-wrap items-center gap-2">
             <span data-part={partOf(part, 'rb/tt')} className="truncate type-item text-foreground">{title}</span>
