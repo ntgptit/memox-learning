@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 17 | 1 | 3 | 9 | 4 | 34 |
+| Lỗi kỹ thuật | 17 | 1 | 3 | 10 | 4 | 35 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 0 | 2 |
-| **Tổng** | **19** | **1** | **3** | **9** | **4** | **36** |
+| **Tổng** | **19** | **1** | **3** | **10** | **4** | **37** |
 
 Chưa sửa (`OPEN`): **1**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **36/36** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **37/37** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -36,6 +36,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave) | Mất bài viết TOPIK đang gõ khi bấm Back hoặc tải lại | data-integrity | critical | FIXED | agent |
 | [2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width) | Core exercise-fill đặt nowrap cho câu mẫu, dùng flex-wrap chèn khoảng trắng giả trước đuôi tiếng Hàn và đo ô bằng đơn vị ch làm cắt chữ Hangul | ui-regression | critical | FIXED | review |
 | [2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie) | CSS của sách KGIU ngang độ ưu tiên (0,2,0) với primitives.css nên bị Core đè ngược trên bản build production | ui-regression | critical | FIXED | agent |
+| [2026-12-23-ebook-kgiu-missing-printed-text](#2026-12-23-ebook-kgiu-missing-printed-text) | Chữ in trong sách KGIU bị ẩn mất trên màn hình ở ba vị trí (đề bài mới trong khung nối tiếp, tiêu đề page-note, mục lục ô nguồn rỗng) | ui-regression | critical | FIXED | review |
 | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter) | Workflow APK vẫn chọn package web cũ sau khi đổi tên MemoX | other | major | FIXED | agent |
 | [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout) | Build APK thiếu ebook-templates do checkout bỏ sót packages | other | major | FIXED | test |
 | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background) | Âm thanh bài nghe luyện thi vẫn chạy khi chuyển sang app khác | compat | major | FIXED | user |
@@ -102,7 +103,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `requirement-misread` | 0 | — |
 | `visual-hierarchy-gap` | 2 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) |
 | `implicit-state-clobbered` | 1 | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) |
-| `verification-scope-gap` | 4 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list), [2026-12-23-ebook-core-book-presentation-leak](#2026-12-23-ebook-core-book-presentation-leak), [2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie) |
+| `verification-scope-gap` | 5 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list), [2026-12-23-ebook-core-book-presentation-leak](#2026-12-23-ebook-core-book-presentation-leak), [2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie), [2026-12-23-ebook-kgiu-missing-printed-text](#2026-12-23-ebook-kgiu-missing-printed-text) |
 | `spec-rule-gap` | 5 · **lặp lại** | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave) |
 
 **`default-behaviour-unoverridden`** — Một mặc định của framework/trình duyệt/thư viện làm việc không mong muốn và code không ghi đè (router cuộn lên đầu, thanh cuộn hiện, vai trò ARIA mặc định).
@@ -203,6 +204,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `guard`: Guard tĩnh checkBookCssCoreSpecificityTies trong architecture-guard-css.ts + architecture-guard.test.ts chặn mọi selector trong series/ và volumes/ có độ ưu tiên <= (0,2,0) hoặc ngang/thấp hơn selector Core primitives.css trên cùng phần tử và thuộc tính. ([2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie))
 - [ ] `process`: Mọi ảnh duyệt và đo tự động (audit-lab.mjs, shoot.mjs) phải chạy trên bản build production (VITE_E2E=1) sau khi màn chào tắt hẳn, ghi vào tools/ebook-pipeline/README.md và lessons-learned.md. ([2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie))
 - [ ] `guard`: Kiểm tự động trong `audit-lab.mjs` đặt `--eb-font-scale: 1.3` và báo lỗi nếu tỷ lệ đoạn chữ co giãn dưới ngưỡng. ([2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale))
+- [ ] `tooling`: Chạy `tools/ebook-pipeline/check-visible-text.mjs` trên bản build production cho mọi chương KGIU (1440 & 360 px, `en` & `vi`) để chặn bất kỳ chuỗi in nào trong `document.json` hoặc ô nguồn rỗng bị ẩn bởi `.sr-only`, `display: none`, `visibility: hidden`, `opacity: 0`, `font-size: 0` hoặc hộp 0 px. ([2026-12-23-ebook-kgiu-missing-printed-text](#2026-12-23-ebook-kgiu-missing-printed-text))
+- [ ] `test`: Bộ test `kgiu-ui10-phase1.test.tsx` và `tools/ebook-pipeline/selftest.mjs` khóa chặt hành vi `continuedPrompt`, `NoteCallout` title trên mọi biến thể, ô nguồn rỗng `contents` ở cả `en`/`vi`, và kiểm bộ tách chuỗi của `check-visible-text.mjs`. ([2026-12-23-ebook-kgiu-missing-printed-text](#2026-12-23-ebook-kgiu-missing-printed-text))
 
 **`verification-gap`** — Kiểm chứng sai hoặc thiếu: ảnh gây hiểu lầm, chưa chụp, đo sai, báo xong khi chưa kiểm
 
@@ -1532,6 +1535,54 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `guard`: Kiểm tự động trong `audit-lab.mjs` đặt `--eb-font-scale: 1.3` và báo lỗi nếu tỷ lệ đoạn chữ co giãn dưới ngưỡng. (`tools/ebook-pipeline/audit-lab.mjs`)
 - **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/styles/series.css`, `packages/ebook-templates/src/volumes/korean-grammar-in-use/beginner/styles/palette.css`, `packages/ebook-templates/src/volumes/korean-grammar-in-use/intermediate/styles/palette.css`, `packages/ebook-templates/src/volumes/korean-grammar-in-use/advanced/styles/palette.css`, `tools/ebook-pipeline/audit-lab.mjs`
 - **Thẻ:** `ebook`, `font-scale`, `typography`, `accessibility`
+
+<a id="2026-12-23-ebook-kgiu-missing-printed-text"></a>
+### 2026-12-23-ebook-kgiu-missing-printed-text — Chữ in trong sách KGIU bị ẩn mất trên màn hình ở ba vị trí (đề bài mới trong khung nối tiếp, tiêu đề page-note, mục lục ô nguồn rỗng)
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `critical` · FIXED
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Người dùng nói:**
+  > UO2-1..3 trong `review/ui2-r1-opus.md` và mục A của `briefs/ui-10.md`: Ba mục chặn đều là chữ in trong sách không hiện trên app, lọt qua sáu vòng duyệt vì chưa có phép kiểm tự động so mọi chuỗi hiển thị trong dữ liệu với chữ nhìn thấy được trên bản build.
+- **Triệu chứng:**
+  Khi soát bản build production của 8 chương KGIU (đợt 2 vòng 1, báo cáo `ui2-r1-opus.md`), phát hiện 3 lỗi chặn làm mất chữ in thật của sách trước mắt người học:
+  1) UO2-1 (CC 247, 251, 255; TC 189): bài tập mới (bài 2) nằm đầu khung `frame.continued: true` bị đặt `data-continued-prompt="hidden"` (`sr-only`), người học thấy câu hỏi nhưng mất số bài và đề bài.
+  2) UO2-2 (SC 75): hai `page-note` kiểu `prose` có `payload.title` ("N + 하다 → N하다", "뭐 해요?") bị mất hoàn toàn tiêu đề trên màn hình vì `NoteCallout` chỉ vẽ `title` ở nhánh `box` mà bỏ qua nhánh `prose`, `reference`, `erratum`.
+  3) UO2-3 (SC 25): bảng mục lục `contents` có các hàng tiếng Hàn rỗng (`03 Numbers`, `04 Dates and Days of the Week`, `05 Time`); ở lớp `en` chỉ còn số mà mất tên mục vì `hideContentsEn` ẩn toàn bộ `[lang="en"]`; ở lớp `vi` chỉ còn bản dịch tiếng Việt mà mất chữ in tiếng Anh gốc của sách.
+- **Nguyên nhân trực tiếp:**
+  1) `exercise-blocks.tsx` và `KgiuContinuedFirstContext` dựa vào `frame.continued` (khung nối tiếp) để suy ra đề bài lặp lại thay vì cờ tường minh `payload.continuedPrompt`.
+  2) `NoteCallout` trong `series/korean-grammar-in-use/kit.tsx` không kết xuất `title` ở các nhánh `prose`, `reference`, `erratum`.
+  3) `[data-kgiu-hide-en="true"] [lang="en"] { display: none; }` trong `examples-and-emphasis.css` ẩn luôn ô có `cell.text` rỗng, và `renderCueTableCell` không lấy chữ tiếng Anh gốc từ `host.sourceTranslations['en']` khi đang xem lớp `vi`.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Ba nhánh vẽ riêng trong kit KGIU (ẩn đề khung nối tiếp, `NoteCallout`, `hideContentsEn` của mục lục) đã bỏ qua hoặc ẩn các chuỗi in có sẵn trong `document.json` / lớp `en`.
+  2. Hợp đồng ẩn đề bài lúc trước mượn `frame.continued` thay vì cờ tường minh cho bài tập nối tiếp, còn `NoteCallout` và `hideContentsEn` chưa xử lý đủ mọi tổ hợp trường dữ liệu (`title` trên `prose`/`reference`/`erratum`, `cell.text === ''` trên `contents`).
+  3. Phép kiểm phủ trường văn bản cũ (`text-field-reach.test.tsx`) chỉ kiểm `innerHTML.includes()` trên fixture sách cũ, không kiểm chữ thực sự nhìn thấy được (loại `.sr-only`, `display: none`, `font-size: 0`, hộp 0 px) trên dữ liệu thật của kit KGIU ở cả `en` và `vi`.
+- **Nguyên nhân gốc:**
+  Thiếu phép kiểm tự động đối chiếu từng chuỗi hiển thị trong `document.json` (và lớp `en` in thật) với chữ thực sự nhìn thấy được trên DOM bản build sau khi áp CSS của kit, khiến ba lỗi mất chữ lọt qua 6 vòng kiểm thử và duyệt hình.
+- **Cách sửa:**
+  1) UO2-1 / K41: Thêm trường tuỳ chọn `continuedPrompt` vào 7 schema bài tập trong `core/schema/blocks.ts`; `exercise-blocks.tsx` và `exercise-set.tsx` truyền `block.payload.continuedPrompt === true` thay vì `block.frame?.continued`; bỏ `KgiuContinuedFirstContext` khỏi `page-layout.tsx` và `question-strategy.tsx`.
+  2) UO2-2: `NoteCallout` (`series/korean-grammar-in-use/kit.tsx`) vẽ `title` (`data-note-title`) ở cả ba nhánh `prose`, `reference`, `erratum`.
+  3) UO2-3: `renderCueTableCell` (`core/blocks/content-blocks.tsx`) gắn `data-cell-source-empty="true"` khi ô nguồn rỗng và lấy chữ in tiếng Anh từ `host.sourceTranslations?.['en']` khi đang xem lớp ngôn ngữ khác; CSS `examples-and-emphasis.css` miễn trừ `:not([data-cell-source-empty="true"])` khỏi `[data-kgiu-hide-en="true"]`.
+  4) Thêm công cụ kiểm tự động `tools/ebook-pipeline/check-visible-text.mjs` (kèm unit test trong `selftest.mjs`) và bộ unit test `packages/ebook-templates/tests/kgiu-ui10-phase1.test.tsx`.
+- **Phát hiện thế nào:**
+  Opus bắt được trong đợt soát giao diện 2 vòng 1 (UO2-1, UO2-2, UO2-3) khi đối chiếu 166 trang bản build với bản quét in thật; Lead xác nhận trên bản quét và đưa vào mục A của UI-10.
+- **Vì sao lọt qua các kiểm tra:**
+  `text-field-reach.test.tsx` chỉ chạy trên fixture sách cũ với `innerHTML.includes` nên không bắt được phần tử bị ẩn bằng `.sr-only` hay `display: none` và không kiểm các nhánh override của kit KGIU; còn `audit-lab.mjs` chỉ đo lưới, tràn ngang, tương phản và vùng chạm mà không kiểm mất chữ.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Các khối bài tập có `frame.continued`, khối `page-note` (mọi `appearance`) và bảng `cue-table` (`contents`/`contents-2`) của KGIU; các sách cũ không dùng `continuedPrompt` và không chịu ảnh hưởng CSS KGIU.
+  - Đã kiểm: Đã chạy `kgiu-ui10-phase1.test.tsx`, `core-regression-baseline.test.tsx`, toàn bộ `@memox/ebook-templates` unit test và `tools/ebook-pipeline/selftest.mjs`; chạy `check-visible-text.mjs` trên bản build `dist-e2e` cho đủ 8 chương (1440/360 px × en/vi). (`packages/ebook-templates/tests/kgiu-ui10-phase1.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'display:\s*none|sr-only|data-kgiu-hide-en|NoteCallout' packages/ebook-templates/src/series/korean-grammar-in-use/`
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/question-strategy.tsx: Chỉ ẩn đề bài khi `continued === true` (từ `payload.continuedPrompt`), không còn dùng `frame.continued`.
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/kit.tsx: Đã vẽ `title` ở toàn bộ 4 nhánh `NoteCallout` (`box`, `prose`, `reference`, `erratum`).
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/styles/examples-and-emphasis.css: Miễn trừ `[data-cell-source-empty="true"]` khỏi `[data-kgiu-hide-en="true"]` để không ẩn chữ in của ô nguồn rỗng ở `contents` và `contents-2`.
+  - `not_applicable` packages/ebook-templates/src/series/korean-grammar-in-use/styles/examples-and-emphasis.css: `.eb-given-badge` cố ý giữ cho trình đọc màn hình vì chữ `보기` in thật đã nằm ở `sourceLabel` của câu mẫu.
+- **Phòng ngừa:**
+  - `tooling`: Chạy `tools/ebook-pipeline/check-visible-text.mjs` trên bản build production cho mọi chương KGIU (1440 & 360 px, `en` & `vi`) để chặn bất kỳ chuỗi in nào trong `document.json` hoặc ô nguồn rỗng bị ẩn bởi `.sr-only`, `display: none`, `visibility: hidden`, `opacity: 0`, `font-size: 0` hoặc hộp 0 px. (`tools/ebook-pipeline/check-visible-text.mjs`)
+  - `test`: Bộ test `kgiu-ui10-phase1.test.tsx` và `tools/ebook-pipeline/selftest.mjs` khóa chặt hành vi `continuedPrompt`, `NoteCallout` title trên mọi biến thể, ô nguồn rỗng `contents` ở cả `en`/`vi`, và kiểm bộ tách chuỗi của `check-visible-text.mjs`. (`packages/ebook-templates/tests/kgiu-ui10-phase1.test.tsx`)
+- **File liên quan:** `packages/ebook-templates/src/core/schema/blocks.ts`, `packages/ebook-templates/src/core/blocks/content-blocks.tsx`, `packages/ebook-templates/src/core/blocks/exercise-blocks.tsx`, `packages/ebook-templates/src/core/blocks/exercise-set.tsx`, `packages/ebook-templates/src/series/korean-grammar-in-use/kit.tsx`, `packages/ebook-templates/src/series/korean-grammar-in-use/page-layout.tsx`, `packages/ebook-templates/src/series/korean-grammar-in-use/question-strategy.tsx`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/examples-and-emphasis.css`, `tools/ebook-pipeline/check-visible-text.mjs`
+- **Thẻ:** `ebooks`, `kgiu`, `visible-text`, `accessibility`
 
 <a id="2026-12-23-ebook-reader-missing-resolve-media-meta"></a>
 ### 2026-12-23-ebook-reader-missing-resolve-media-meta — Trình đọc thật và trang xem trước admin không truyền resolveMediaMeta vào EbookRuntimeHost

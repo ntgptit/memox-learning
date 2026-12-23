@@ -1,5 +1,5 @@
-/* Requirement #3: hide synthetic non-printed EN lines inside opener TOC when lang=en */
-[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-hide-en="true"] [lang="en"] {
+/* Requirement #3 & UO2-3: hide synthetic non-printed EN lines inside opener TOC when lang=en, EXCEPT empty-source cells */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-hide-en="true"] [lang="en"]:not([data-cell-source-empty="true"]) {
   display: none;
 }
 
@@ -16,20 +16,25 @@
   border: 0;
 }
 
-/* Requirement #12 & K37: bullet dot on prose & columns-2 example-box Korean lines, suppressed on → or = or speaker dialogue lines */
-[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-example="prose"] .eb-example-line:not([data-line-prefix="arrow"]):not([data-line-speaker="true"]) .eb-example-line-source [data-slot="source-text"],
-[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-example="columns-2"] .eb-example-line:not([data-line-prefix="arrow"]):not([data-line-speaker="true"]) .eb-example-line-source [data-slot="source-text"] {
+/* Requirement #12, K37 & K48: bullet dot on prose & columns-2 example-box Korean lines, suppressed on →/=/speaker/(×) pair follow */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-example="prose"] .eb-example-line:not([data-line-prefix="arrow"]):not([data-line-speaker="true"]):not([data-line-bullet="none"]) .eb-example-line-source [data-slot="source-text"],
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-example="columns-2"] .eb-example-line:not([data-line-prefix="arrow"]):not([data-line-speaker="true"]):not([data-line-bullet="none"]) .eb-example-line-source [data-slot="source-text"] {
   position: relative;
   padding-left: 16px;
 }
 
-[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-example="prose"] .eb-example-line:not([data-line-prefix="arrow"]):not([data-line-speaker="true"]) .eb-example-line-source [data-slot="source-text"]::before,
-[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-example="columns-2"] .eb-example-line:not([data-line-prefix="arrow"]):not([data-line-speaker="true"]) .eb-example-line-source [data-slot="source-text"]::before {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-example="prose"] .eb-example-line:not([data-line-prefix="arrow"]):not([data-line-speaker="true"]):not([data-line-bullet="none"]) .eb-example-line-source [data-slot="source-text"]::before,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-example="columns-2"] .eb-example-line:not([data-line-prefix="arrow"]):not([data-line-speaker="true"]):not([data-line-bullet="none"]) .eb-example-line-source [data-slot="source-text"]::before {
   content: '•';
   position: absolute;
   left: 0;
   color: var(--eb-ink-muted);
   font-weight: 700;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-example="prose"] .eb-example-line[data-line-bullet="none"] .eb-example-line-source [data-slot="source-text"],
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-example="columns-2"] .eb-example-line[data-line-bullet="none"] .eb-example-line-source [data-slot="source-text"] {
+  padding-left: 16px;
 }
 
 [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-example="prose"] .eb-example-line[data-line-prefix="arrow"] .eb-example-line-source [data-slot="source-text"],

@@ -79,7 +79,7 @@ function ExerciseBlockBody({
         <strategies.question.BlockPrompt
           source={blockPromptParts.source}
           translated={blockPromptParts.translated}
-          continued={block.frame?.continued}
+          continued={block.payload.continuedPrompt === true}
           audioCue={block.payload.audioCue ? <AudioTrigger cue={block.payload.audioCue} ownerBlockId={block.blockId} /> : undefined}
           replayControl={replayTarget !== undefined ? <WriteReplayButton targetBlockId={replayTarget} /> : undefined}
           outdatedLabel={anyOutdated ? host.t('ebook.exercise.outdated') : undefined}

@@ -88,6 +88,11 @@ function renderCueTableCell(
         alwaysShow: !hasText,
       })
     : undefined
+  const emptySourceEn =
+    !hasText && cell.cellId && host.translationLang !== 'en'
+      ? host.sourceTranslations?.['en']?.[translationKey.cell(blockId, cell.cellId)]?.trim()
+      : undefined
+  const showEmptySourceEn = Boolean(emptySourceEn && emptySourceEn !== cellTranslation)
   const displayText = opts?.joinLeadingDash ? joinLeadingDash(cell.text) : cell.text
   const imgSrc = cell.assetId ? host.resolveMediaUrl(cell.assetId) : null
   const imgAlt = stripInlineEmphasis(cell.alt ?? cell.text)
@@ -95,7 +100,7 @@ function renderCueTableCell(
     cell.vocabId ? (
       <button
         type="button"
-        className="eb-accent-ink text-left font-semibold underline-offset-4 hover:underline"
+        className="eb-accent-ink whitespace-pre-line text-left font-semibold underline-offset-4 hover:underline"
         onClick={() =>
           host.onOpenVocab({
             vocabId: cell.vocabId as string,
@@ -108,7 +113,7 @@ function renderCueTableCell(
         {renderInlineEmphasis(displayText)}
       </button>
     ) : (
-      <span>{renderInlineEmphasis(displayText)}</span>
+      <span className="whitespace-pre-line">{renderInlineEmphasis(displayText)}</span>
     )
   ) : null
   const mainLine =
@@ -123,11 +128,11 @@ function renderCueTableCell(
       <AudioTrigger cue={cell.audioCue} compactIconOnly />
     ) : null
 
-  const hasExtras = Boolean(cell.assetId || cell.lines?.length || cellTranslation)
+  const hasExtras = Boolean(cell.assetId || cell.lines?.length || cellTranslation || showEmptySourceEn)
   if (!hasExtras) return mainLine
 
   return (
-    <div className="flex flex-col gap-1">
+    <div data-cue-cell-stack="" className="flex flex-col gap-1">
       {cell.assetId ? (
         imgSrc ? (
           <img src={imgSrc} alt={imgAlt} className="max-h-24 w-auto self-start rounded object-contain" />
@@ -157,7 +162,7 @@ function renderCueTableCell(
             const bodyText = bulletMatch?.[2] ?? numMatch?.[2] ?? line.text
             const lineKind = bulletMatch ? 'bullet' : numMatch ? 'numbered' : undefined
             return (
-              <div key={line.lineId} data-cell-line-kind={lineKind} className="flex flex-col gap-0.5">
+              <div key={line.lineId} data-cue-cell-stack="" data-cell-line-kind={lineKind} className="flex flex-col gap-0.5">
                 {line.assetId ? (
                   lineImg ? (
                     <img src={lineImg} alt={lineAlt} data-media-slot={line.assetId} className="max-h-24 w-auto self-start rounded object-contain" />
@@ -178,9 +183,9 @@ function renderCueTableCell(
                   <div className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-1.5">
                     <span className="eb-cell-line-marker shrink-0">{leadMarker}</span>
                     <div className="flex min-w-0 flex-col gap-0.5">
-                      {bodyText ? <p className="text-pretty">{renderInlineEmphasis(bodyText)}</p> : null}
+                      {bodyText ? <p className="whitespace-pre-line text-pretty">{renderInlineEmphasis(bodyText)}</p> : null}
                       {lineTr ? (
-                        <p lang={host.translationLang} className="eb-muted-ink text-pretty text-xs font-normal">
+                        <p lang={host.translationLang} className="eb-muted-ink whitespace-pre-line text-pretty text-xs font-normal">
                           {renderInlineEmphasis(lineTr)}
                         </p>
                       ) : null}
@@ -188,9 +193,9 @@ function renderCueTableCell(
                   </div>
                 ) : (
                   <>
-                    {line.text ? <p className="text-pretty">{renderInlineEmphasis(line.text)}</p> : null}
+                    {line.text ? <p className="whitespace-pre-line text-pretty">{renderInlineEmphasis(line.text)}</p> : null}
                     {lineTr ? (
-                      <p lang={host.translationLang} className="eb-muted-ink text-pretty text-xs font-normal">
+                      <p lang={host.translationLang} className="eb-muted-ink whitespace-pre-line text-pretty text-xs font-normal">
                         {renderInlineEmphasis(lineTr)}
                       </p>
                     ) : null}
@@ -201,8 +206,21 @@ function renderCueTableCell(
           })}
         </div>
       ) : null}
+      {showEmptySourceEn && emptySourceEn ? (
+        <span data-cell-source-empty="true" lang="en" className="whitespace-pre-line text-pretty text-sm">
+          {renderInlineEmphasis(emptySourceEn)}
+        </span>
+      ) : null}
       {cellTranslation ? (
-        <span lang={host.translationLang} className={hasText ? 'eb-muted-ink text-pretty text-xs font-normal' : 'text-pretty text-sm'}>
+        <span
+          data-cell-source-empty={!hasText ? 'true' : undefined}
+          lang={host.translationLang}
+          className={
+            hasText || showEmptySourceEn
+              ? 'eb-muted-ink whitespace-pre-line text-pretty text-xs font-normal'
+              : 'whitespace-pre-line text-pretty text-sm'
+          }
+        >
           {renderInlineEmphasis(cellTranslation)}
         </span>
       ) : null}
@@ -442,7 +460,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
             appearance={block.appearance}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-pretty">{renderInlineEmphasis(line.text)}</p>
+              <p className="whitespace-pre-line text-pretty">{renderInlineEmphasis(line.text)}</p>
               {line.audioCue}
             </div>
           </coreKit.DialogueItem>
@@ -662,6 +680,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
       const renderLine = (
         line: (typeof block.payload.lines)[number],
         prefixIndentByLineId?: ReadonlyMap<string, string>,
+        suppressBulletLineIds?: ReadonlySet<string>,
       ) => {
         const translated = tr(translationKey.line(line.lineId), line.text)
         const callout = line.role === 'callout'
@@ -705,6 +724,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
             data-line-role={line.role}
             data-line-speaker={line.speaker ? 'true' : undefined}
             data-line-prefix={/^\s*[→=]/.test(line.text) ? 'arrow' : undefined}
+            data-line-bullet={suppressBulletLineIds?.has(line.lineId) ? 'none' : undefined}
             className={callout || caption ? 'eb-example-line flex flex-col items-center gap-0.5 text-center' : 'eb-example-line flex flex-col gap-0.5'}
           >
             <div
@@ -756,6 +776,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
       const renderFramedBody = (opts?: {
         readonly prefixIndentByLineId?: ReadonlyMap<string, string>
         readonly splitClusters?: boolean
+        readonly suppressBulletLineIds?: ReadonlySet<string>
       }) => {
         if (hasFramedScenes) {
           return (
@@ -782,7 +803,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
                       )
                     ) : null}
                     <div className="flex min-w-0 flex-1 flex-col gap-2">
-                      {scene.lines.map((line) => renderLine(line, opts?.prefixIndentByLineId))}
+                      {scene.lines.map((line) => renderLine(line, opts?.prefixIndentByLineId, opts?.suppressBulletLineIds))}
                     </div>
                   </div>
                 )
@@ -802,7 +823,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
               data-example-cluster="true"
               className={clusterIdx > 0 ? 'mt-2 border-t border-[var(--eb-paper-edge)]/60 pt-3' : undefined}
             >
-              {cluster.map((line) => renderLine(line, opts.prefixIndentByLineId))}
+              {cluster.map((line) => renderLine(line, opts.prefixIndentByLineId, opts.suppressBulletLineIds))}
             </div>
           ))
         }
@@ -813,10 +834,10 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
               data-group-start="true"
               className={idx > 0 ? 'mt-2 border-t border-[var(--eb-paper-edge)]/60 pt-3' : undefined}
             >
-              {renderLine(line, opts?.prefixIndentByLineId)}
+              {renderLine(line, opts?.prefixIndentByLineId, opts?.suppressBulletLineIds)}
             </div>
           ) : (
-            renderLine(line, opts?.prefixIndentByLineId)
+            renderLine(line, opts?.prefixIndentByLineId, opts?.suppressBulletLineIds)
           ),
         )
       }
@@ -825,6 +846,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
           <capabilities.ExampleBox
             appearance={block.appearance}
             variant={variant}
+            columns={block.payload.columns}
             explicitLabel={explicitLabel}
             defaultLabel={defaultLabel}
             framedLines={framed.map((line) => ({
@@ -944,7 +966,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
                 )
               if (rowTr && cellIdx === lastVisibleIdx) {
                 return (
-                  <div key={`row-tr-${row.lineId}`} className="flex flex-col gap-0.5">
+                  <div key={`row-tr-${row.lineId}`} data-cue-cell-stack="" className="flex flex-col gap-0.5">
                     <div>{rendered}</div>
                     <p lang={host.translationLang} className="tr-translation-vi eb-muted-ink text-pretty text-xs font-normal leading-5">
                       {renderInlineEmphasis(rowTr)}

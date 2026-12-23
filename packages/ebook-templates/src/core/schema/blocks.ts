@@ -69,6 +69,14 @@ export const sectionHeadingBlockSchema = blockBaseSchema.extend({
   }),
 })
 
+export const TRANSLATION_PLACEMENTS = ['beside', 'below'] as const
+export type EbookTranslationPlacement = (typeof TRANSLATION_PLACEMENTS)[number]
+
+export const BLANK_LABEL_PLACEMENTS = ['blank', 'sentence'] as const
+export type BlankLabelPlacement = (typeof BLANK_LABEL_PLACEMENTS)[number]
+
+const widthPercentSchema = z.number().int().min(20).max(100).optional()
+
 export const pageNoteBlockSchema = blockBaseSchema.extend({
   kind: z.literal('page-note'),
   payload: z.object({
@@ -76,6 +84,7 @@ export const pageNoteBlockSchema = blockBaseSchema.extend({
     title: z.string().trim().min(1).optional(),
     body: z.string().optional(),
     continuation: z.boolean().optional(),
+    translationPlacement: z.enum(TRANSLATION_PLACEMENTS).optional(),
     marker: z
       .string()
       .trim()
@@ -216,6 +225,9 @@ export const exampleBoxBlockSchema = blockBaseSchema.extend({
   payload: z.object({
     label: z.string().trim().min(1).optional(),
     variant: z.enum(EXAMPLE_BOX_VARIANTS).optional(),
+    columns: z.union([z.literal(2), z.literal(3)]).optional(),
+    translationPlacement: z.enum(TRANSLATION_PLACEMENTS).optional(),
+    widthPercent: widthPercentSchema,
     lines: z
       .array(
         z
@@ -569,6 +581,8 @@ export const cueTableBlockSchema = blockBaseSchema.extend({
       footnote: z.string().trim().min(1).max(200).optional(),
       audioCue: ebookAudioCueSchema.optional(),
       layout: z.enum(CUE_TABLE_LAYOUTS).optional(),
+      translationPlacement: z.enum(TRANSLATION_PLACEMENTS).optional(),
+      widthPercent: widthPercentSchema,
       columnGroups: z.array(tableColumnGroupSchema).min(1).optional(),
       headers: z.array(z.string().trim().min(1)).min(1),
       headerCells: z.array(cueTableCellSchema).min(1).optional(),
@@ -634,6 +648,7 @@ export const exerciseFillSegmentSchema = z.discriminatedUnion('kind', [
     sampleAnswer: z.string().trim().min(1).optional(),
     hint: z.string().trim().min(1).optional(),
     label: z.string().trim().min(1).optional(),
+    labelPlacement: z.enum(BLANK_LABEL_PLACEMENTS).optional(),
     given: z.boolean().optional(),
     size: z.enum(EXERCISE_FILL_BLANK_SIZES).optional(),
   }),
@@ -644,6 +659,7 @@ export const exerciseFillSegmentSchema = z.discriminatedUnion('kind', [
     correctOptionId: scopedIdSchema,
     hint: z.string().trim().min(1).optional(),
     label: z.string().trim().min(1).optional(),
+    labelPlacement: z.enum(BLANK_LABEL_PLACEMENTS).optional(),
     given: z.boolean().optional(),
   }),
 ])
@@ -955,6 +971,7 @@ export const exerciseFillBlockSchema = exerciseBaseSchema.extend({
   kind: z.literal('exercise-fill'),
   payload: z.object({
     prompt: z.string().trim().min(1).optional(),
+    continuedPrompt: z.boolean().optional(),
     audioCue: ebookAudioCueSchema.optional(),
     layout: z.enum(['sentences', 'dialogue']).optional(),
     surface: z.string().trim().min(1).optional(),
@@ -1061,6 +1078,7 @@ export const exerciseChoiceBlockSchema = exerciseBaseSchema.extend({
   kind: z.literal('exercise-choice'),
   payload: z.object({
     prompt: z.string().trim().min(1).optional(),
+    continuedPrompt: z.boolean().optional(),
     audioCue: ebookAudioCueSchema.optional(),
     mediaSize: z.literal('large').optional(),
     materialBlockIds: z.array(scopedIdSchema).min(1).optional(),
@@ -1080,6 +1098,7 @@ export const exerciseMatchBlockSchema = exerciseBaseSchema.extend({
   payload: z
     .object({
       prompt: z.string().trim().min(1).optional(),
+      continuedPrompt: z.boolean().optional(),
       audioCue: ebookAudioCueSchema.optional(),
       mediaSize: z.literal('large').optional(),
       materialBlockIds: z.array(scopedIdSchema).min(1).optional(),
@@ -1246,6 +1265,7 @@ export const exerciseOrderBlockSchema = exerciseBaseSchema.extend({
   kind: z.literal('exercise-order'),
   payload: z.object({
     prompt: z.string().trim().min(1).optional(),
+    continuedPrompt: z.boolean().optional(),
     audioCue: ebookAudioCueSchema.optional(),
     mediaSize: z.literal('large').optional(),
     materialBlockIds: z.array(scopedIdSchema).min(1).optional(),
@@ -1285,6 +1305,7 @@ export const exerciseWriteBlockSchema = exerciseBaseSchema.extend({
   kind: z.literal('exercise-write'),
   payload: z.object({
     prompt: z.string().trim().min(1).optional(),
+    continuedPrompt: z.boolean().optional(),
     audioCue: ebookAudioCueSchema.optional(),
     mediaSize: z.literal('large').optional(),
     materialBlockIds: z.array(scopedIdSchema).min(1).optional(),
@@ -1409,6 +1430,7 @@ export const exerciseTableBlockSchema = exerciseBaseSchema.extend({
   payload: z
     .object({
       prompt: z.string().trim().min(1).optional(),
+      continuedPrompt: z.boolean().optional(),
       audioCue: ebookAudioCueSchema.optional(),
       columnGroups: z.array(tableColumnGroupSchema).min(1).optional(),
       headers: z.array(z.string().trim().min(1)).min(1),
@@ -1543,6 +1565,7 @@ export const illustrationGalleryBlockSchema = blockBaseSchema.extend({
   payload: z.object({
     items: z.array(illustrationGalleryItemSchema).min(1),
     columns: z.union([z.literal(2), z.literal(3)]).optional(),
+    widthPercent: widthPercentSchema,
   }),
 })
 
@@ -1554,6 +1577,7 @@ export const illustrationBlockSchema = blockBaseSchema.extend({
     caption: z.string().trim().min(1).optional(),
     aspectRatio: z.string().trim().min(1).optional(),
     zoomable: z.boolean().optional(),
+    widthPercent: widthPercentSchema,
   }),
 })
 
@@ -1563,6 +1587,7 @@ export const labeledDiagramBlockSchema = blockBaseSchema.extend({
     assetId: mediaAssetIdSchema,
     alt: z.string().trim().min(1),
     caption: z.string().trim().min(1).optional(),
+    widthPercent: widthPercentSchema,
     hotspots: z
       .array(
         z.object({
@@ -1791,6 +1816,7 @@ export const exerciseSetBlockSchema = exerciseBaseSchema.extend({
   kind: z.literal('exercise-set'),
   payload: z.object({
     prompt: z.string().trim().min(1).optional(),
+    continuedPrompt: z.boolean().optional(),
     audioCue: ebookAudioCueSchema.optional(),
     assetId: mediaAssetIdSchema.optional(),
     alt: z.string().trim().min(1).optional(),

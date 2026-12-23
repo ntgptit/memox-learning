@@ -49,12 +49,16 @@
     margin-left: 6rem;
   }
 
-  /* Intermediate (48%) & Advanced (68%) opener TOC right-alignment (US-36 / ui-final §3) */
-  [data-ebook-root][data-book="korean-grammar-in-use/intermediate"] [data-page-kind="chapter-opener"] [data-kgiu-table="contents"] {
+  [data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-page-kind="chapter-opener"] [data-block-kind="cue-table"][data-appearance="contents-2"] {
+    margin-left: 2rem;
+  }
+
+  /* Intermediate (48%) & Advanced (68%) opener TOC right-alignment (single-column contents only; contents-2 uses full width) */
+  [data-ebook-root][data-book="korean-grammar-in-use/intermediate"] [data-page-kind="chapter-opener"] [data-kgiu-table="contents"]:not([data-kgiu-contents-cols="2"]) {
     margin-left: 48%;
   }
 
-  [data-ebook-root][data-book="korean-grammar-in-use/advanced"] [data-page-kind="chapter-opener"] [data-kgiu-table="contents"] {
+  [data-ebook-root][data-book="korean-grammar-in-use/advanced"] [data-page-kind="chapter-opener"] [data-kgiu-table="contents"]:not([data-kgiu-contents-cols="2"]) {
     margin-left: 68%;
   }
 

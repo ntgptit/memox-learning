@@ -3,12 +3,12 @@ import type { ReactNode } from 'react'
 import type { EbookRuntimeHost } from '../host/runtime-host.ts'
 import { BookBlankInput, BookGradeBadge, BookRevealDisclosure, renderInlineEmphasis, stripInlineEmphasis } from '../primitives/index.ts'
 import type { EbookAnswerValue, EbookItemGradeStatus, ExerciseFillSegment } from '../schema/index.ts'
-import { extractAttachedTail, renderInlineFlowSegments, splitSegmentsByNewline, type InlineFlowRenderResult } from './exercise-fill-inline.tsx'
+import { renderInlineFlowSegments, type InlineFlowRenderResult } from './exercise-fill-inline.tsx'
 import { renderFillLines } from './exercise-fill-lines.tsx'
 import { FillChoiceSegment } from './exercise-groups.tsx'
 import { extractLeadingPunctuation } from './exercise-session.tsx'
 
-export { extractAttachedTail, renderFillLines, renderInlineFlowSegments, splitSegmentsByNewline, type InlineFlowRenderResult }
+export { renderFillLines, renderInlineFlowSegments, type InlineFlowRenderResult }
 
 type FillSegments = readonly ExerciseFillSegment[]
 
@@ -217,4 +217,35 @@ export function renderFillSegments({
       </span>
     )
   })
+}
+
+const ATTACHED_TAIL_RE = /^(\S{1,8})/
+
+export function extractAttachedTail(text: string | undefined): { tail: string; rest: string } {
+  if (!text) return { tail: '', rest: '' }
+  if (/^\s/.test(text)) return { tail: '', rest: text }
+  const match = ATTACHED_TAIL_RE.exec(text)
+  if (match && match[1]) {
+    return { tail: match[1], rest: text.slice(match[1].length) }
+  }
+  const punct = extractLeadingPunctuation(text)
+  return { tail: punct.leading, rest: punct.rest }
+}
+
+export function splitSegmentsByNewline(segments: readonly ExerciseFillSegment[]): (readonly ExerciseFillSegment[])[] {
+  const hasNewline = segments.some((seg) => seg.kind === 'text' && seg.text.includes('\n'))
+  if (!hasNewline) return [segments]
+  const out: ExerciseFillSegment[][] = [[]]
+  for (const seg of segments) {
+    if (seg.kind !== 'text' || !seg.text.includes('\n')) {
+      out[out.length - 1]!.push(seg)
+      continue
+    }
+    const parts = seg.text.split('\n')
+    parts.forEach((part, idx) => {
+      if (idx > 0) out.push([])
+      if (part.length > 0) out[out.length - 1]!.push({ kind: 'text', text: part })
+    })
+  }
+  return out.filter((line) => line.length > 0)
 }

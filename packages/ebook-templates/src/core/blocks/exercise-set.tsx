@@ -104,6 +104,7 @@ export function ExerciseSetView({ block }: { block: EbookExerciseSetBlock }): Re
         <strategies.question.BlockPrompt
           source={promptParts.source}
           translated={promptParts.translated}
+          continued={block.payload.continuedPrompt === true}
           audioCue={block.payload.audioCue ? <AudioTrigger cue={block.payload.audioCue} /> : undefined}
           outdatedLabel={anyOutdated ? host.t('ebook.exercise.outdated') : undefined}
         />

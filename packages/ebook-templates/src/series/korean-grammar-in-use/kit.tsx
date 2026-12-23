@@ -180,9 +180,17 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
     const sourceEmpty = !body ? 'true' : undefined
     if (appearance === 'prose') {
       return (
-        <div data-kgiu-note="prose" data-note-source-empty={sourceEmpty} className={`flex items-baseline gap-3 leading-relaxed text-[var(--eb-ink)] ${indent}`}>
+        <div
+          data-kgiu-note="prose"
+          data-note-marker={marker ? 'true' : undefined}
+          data-note-source-empty={sourceEmpty}
+          className={`flex items-baseline gap-3 leading-relaxed text-[var(--eb-ink)] ${indent}`}
+        >
           {marker ? <span className="kgiu-note-marker shrink-0 font-bold">{marker}</span> : null}
-          <div className="min-w-0 flex-1">{children}</div>
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            {title ? <p data-note-title="" className="font-bold text-[var(--eb-ink)]">{renderInlineEmphasis(title)}</p> : null}
+            <div data-note-body-stack="" className="min-w-0">{children}</div>
+          </div>
         </div>
       )
     }
@@ -190,21 +198,25 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
       return (
         <div data-kgiu-note="reference" data-note-source-empty={sourceEmpty} className="kgiu-note-reference flex items-start gap-2 py-1 font-medium">
           <span data-kgiu-ref-icon="" aria-hidden="true" className="shrink-0">☞</span>
-          <div className="min-w-0 flex-1">{children}</div>
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            {title ? <p data-note-title="" className="font-bold">{renderInlineEmphasis(title)}</p> : null}
+            <div data-note-body-stack="" className="min-w-0">{children}</div>
+          </div>
         </div>
       )
     }
     if (appearance === 'erratum') {
       return (
-        <div data-kgiu-note="erratum" data-note-source-empty={sourceEmpty} className="kgiu-note-erratum rounded-lg border px-4 py-2 text-xs leading-relaxed">
-          {children}
+        <div data-kgiu-note="erratum" data-note-source-empty={sourceEmpty} className="kgiu-note-erratum flex flex-col gap-1 rounded-lg border px-4 py-2 text-xs leading-relaxed">
+          {title ? <p data-note-title="" className="font-bold text-[var(--eb-ink)]">{renderInlineEmphasis(title)}</p> : null}
+          <div data-note-body-stack="" className="min-w-0">{children}</div>
         </div>
       )
     }
     return (
       <aside data-kgiu-note={appearance ?? tone} data-note-source-empty={sourceEmpty} className="kgiu-frame-note flex flex-col gap-2 rounded-lg border p-4">
         {title ? <h4 className="font-bold text-[var(--eb-ink)]">{renderInlineEmphasis(title)}</h4> : null}
-        <div className="text-pretty leading-relaxed">{children}</div>
+        <div data-note-body-stack="" className="text-pretty leading-relaxed">{children}</div>
       </aside>
     )
   },

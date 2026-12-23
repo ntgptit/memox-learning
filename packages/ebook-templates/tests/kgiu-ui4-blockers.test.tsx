@@ -647,6 +647,7 @@ describe('UI-4 blockers (UO-1..UO-4, UO-8, UO-33, K2..K5, Q3, Q4)', () => {
               exerciseVersion: 1,
               frame: { frameId: 'f-cont', kind: 'exercise', continued: true },
               payload: {
+                continuedPrompt: true,
                 prompt: '이전 페이지 이어지는 문제',
                 items: [{ itemId: 'ic-1', segments: [{ kind: 'blank', blankId: 'bc-1', acceptedAnswers: ['일'] }] }],
               },

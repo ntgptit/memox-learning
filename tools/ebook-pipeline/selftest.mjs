@@ -1627,6 +1627,95 @@ if (cmd === 'build') {
     assert.deepEqual(fill.graded, { mode: 'type', part: undefined, itemId: 'b-real', input: 0, right: '읽어요', wrong: '테스트' })
   })
 
+  await t('UI-10 Phase 1: sentence & contents-2 appearances, K41-K44 schema fields, K45 promptless exercise, and visible-text extractor', async () => {
+    const { collectExpectedPrintedStrings, findMissingVisibleStrings } = await import('./check-visible-text.mjs')
+    const sampleDoc = {
+      schemaVersion: 1,
+      templateKey: 'korean-grammar-in-use/beginner',
+      pages: [
+        {
+          pageId: 'p1',
+          pageOrder: 1,
+          pageLabel: '14',
+          pageKind: 'lesson',
+          blocks: [
+            {
+              blockId: 't-sent',
+              kind: 'cue-table',
+              appearance: 'sentence',
+              payload: {
+                headers: ['A', 'B'],
+                headerHidden: true,
+                widthPercent: 70,
+                translationPlacement: 'beside',
+                rows: [{ lineId: 'r1', cells: [{ text: '저는' }, { text: '학생이에요.' }] }],
+              },
+            },
+            {
+              blockId: 't-toc2',
+              kind: 'cue-table',
+              appearance: 'contents-2',
+              payload: {
+                headers: ['No.', 'Title'],
+                headerHidden: true,
+                rows: [{ lineId: 'r2', cells: [{ text: '03' }, { cellId: 'c3', text: '' }] }],
+              },
+            },
+            {
+              blockId: 'n1',
+              kind: 'page-note',
+              appearance: 'prose',
+              payload: { tone: 'info', title: '중요한 제목', body: '설명 내용' },
+            },
+            {
+              blockId: 'f1',
+              kind: 'exercise-fill',
+              exerciseVersion: 1,
+              frame: { frameId: 'fr1', kind: 'exercise', continued: true },
+              payload: {
+                prompt: '보여야 하는 지시문',
+                items: [
+                  {
+                    itemId: 'i1',
+                    segments: [
+                      { kind: 'text', text: '문장 ' },
+                      { kind: 'blank', blankId: 'b1', label: '(1)', labelPlacement: 'sentence', acceptedAnswers: ['네'] },
+                    ],
+                  },
+                ],
+              },
+            },
+            {
+              blockId: 'f2',
+              kind: 'exercise-fill',
+              exerciseVersion: 1,
+              payload: {
+                continuedPrompt: true,
+                prompt: '숨겨지는 반복 지시문',
+                items: [{ itemId: 'i2', segments: [{ kind: 'blank', blankId: 'b2', acceptedAnswers: ['예'] }] }],
+              },
+            },
+          ],
+        },
+      ],
+    }
+    const res = validateStrictDocument(sampleDoc, kitSchema)
+    assert.equal(res.ok, true, `expected UI-10 Phase 1 doc to pass strict guard: ${res.errors.join('; ')}`)
+
+    const expected = collectExpectedPrintedStrings(sampleDoc, { 'cell:t-toc2:c3': 'Numbers' })
+    const texts = expected.map((e) => e.text)
+    assert.ok(texts.includes('중요한 제목'), 'UO2-2 note title must be audited')
+    assert.ok(texts.includes('Numbers'), 'UO2-3 empty-source contents EN cell must be audited')
+    assert.ok(texts.includes('보여야 하는 지시문'), 'UO2-1 prompt without continuedPrompt must be audited')
+    assert.ok(!texts.includes('숨겨지는 반복 지시문'), 'K41 prompt with continuedPrompt=true is allowlisted')
+
+    const missing = findMissingVisibleStrings(expected, { p1: '저는 학생이에요. 03 설명 내용 문장 (1)' }, 'vi')
+    const missingTexts = missing.map((m) => m.text)
+    assert.ok(missingTexts.includes('중요한 제목'))
+    assert.ok(missingTexts.includes('Numbers'))
+    assert.ok(missingTexts.includes('보여야 하는 지시문'))
+  })
+
   console.log(`selftest: ${n} groups passed`)
 } finally {
   try {

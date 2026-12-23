@@ -17,7 +17,8 @@ function joinLeadingDash(raw: string): string {
 export function KgiuCueTable(props: CueTableProps): ReactNode {
   const host = useHost()
   const fallbackLabel = host.t('ebook.table.label') || DEFAULT_EBOOK_I18N['ebook.table.label']
-  const hideContentsEn = props.appearance === 'contents' && host.translationLang === 'en'
+  const isContents = props.appearance === 'contents' || props.appearance === 'contents-2'
+  const hideContentsEn = isContents && host.translationLang === 'en'
   const captionSide =
     props.caption !== undefined && SIDE_NUMBER_CAPTION_RE.test(props.caption.trim()) ? props.caption.trim() : null
   const badgeSide =
@@ -60,14 +61,54 @@ export function KgiuCueTable(props: CueTableProps): ReactNode {
     )
   }
 
-  const rows =
-    props.appearance === 'contents'
-      ? props.rows.map((row) =>
-          row.length > 0
-            ? [<span key="toc-num" className="kgiu-toc-num">{row[0]}</span>, ...row.slice(1)]
-            : row,
-        )
-      : props.rows
+  const rows = isContents
+    ? props.rows.map((row) =>
+        row.length > 0
+          ? [<span key="toc-num" className="kgiu-toc-num">{row[0]}</span>, ...row.slice(1)]
+          : row,
+      )
+    : props.rows
+
+  if (props.appearance === 'contents-2' && rows.length > 1) {
+    const mid = Math.ceil(rows.length / 2)
+    const leftRows = rows.slice(0, mid)
+    const rightRows = rows.slice(mid)
+    const leftMeta = props.cellMeta?.slice(0, mid)
+    const rightMeta = props.cellMeta?.slice(mid)
+    const leftEmpty = props.cellEmpty?.slice(0, mid)
+    const rightEmpty = props.cellEmpty?.slice(mid)
+    return (
+      <div
+        data-kgiu-table="contents"
+        data-kgiu-contents-cols="2"
+        data-kgiu-hide-en={hideContentsEn ? 'true' : undefined}
+        className="kgiu-table-shell grid min-w-0 flex-1 grid-cols-1 gap-x-8 gap-y-0 sm:grid-cols-2"
+      >
+        <DefaultCueTable
+          {...props}
+          headers={props.headers.map(joinLeadingDash)}
+          caption={captionSide ? undefined : props.caption}
+          badge={badgeSide ? undefined : props.badge}
+          rows={leftRows}
+          cellMeta={leftMeta}
+          cellEmpty={leftEmpty}
+          fallbackLabel={fallbackLabel}
+        />
+        <DefaultCueTable
+          {...props}
+          headers={props.headers.map(joinLeadingDash)}
+          caption={undefined}
+          badge={undefined}
+          footnote={undefined}
+          audioCue={undefined}
+          rows={rightRows}
+          cellMeta={rightMeta}
+          cellEmpty={rightEmpty}
+          fallbackLabel={fallbackLabel}
+        />
+      </div>
+    )
+  }
 
   const tableEl = (
     <div

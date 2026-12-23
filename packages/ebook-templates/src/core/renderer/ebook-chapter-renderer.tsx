@@ -36,13 +36,25 @@ function BlockView({ block }: { block: EbookBlock }) {
         ? 'visible'
         : 'hidden'
       : undefined
+  const translationPlacement =
+    'translationPlacement' in block.payload ? block.payload.translationPlacement : undefined
+  const widthPercent =
+    'widthPercent' in block.payload ? block.payload.widthPercent : undefined
+  const blockColumns =
+    block.kind === 'example-box' ? block.payload.columns : undefined
+  const widthStyle =
+    widthPercent !== undefined ? ({ '--eb-width-pct': `${String(widthPercent)}%` } as CSSProperties) : undefined
   return (
     <div
       data-block={block.blockId}
       data-block-kind={block.kind}
       data-region={block.region}
       data-appearance={block.appearance}
+      data-columns={blockColumns !== undefined ? String(blockColumns) : undefined}
+      data-translation-placement={translationPlacement}
+      data-width-percent={widthPercent !== undefined ? String(widthPercent) : undefined}
       data-study-guide-block={blockGuideAttr}
+      style={widthStyle}
     >
       {block.kind === 'exercise-set' ? (
         <ExerciseSetView block={block} />

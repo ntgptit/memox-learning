@@ -6,6 +6,7 @@
 @import './frames-and-compare.css';
 @import './tables-core.css';
 @import './tables-variants.css';
+@import './layout-fields.css';
 @import './responsive.css';
 
 /* D2: opt-in content-visibility strictly scoped to KGIU books (never Core global). */

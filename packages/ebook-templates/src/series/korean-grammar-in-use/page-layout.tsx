@@ -10,7 +10,7 @@ import {
   KgiuSharedExerciseLeadWrapper,
   renderAlignedCompareBlocks,
 } from './page-layout-helpers.tsx'
-import { KgiuContinuedFirstContext, KgiuSharedExerciseTranslationContext } from './question-strategy.tsx'
+import { KgiuSharedExerciseTranslationContext } from './question-strategy.tsx'
 import { KgiuDrillTipContext, KgiuTipBubble } from './speaking-drill.tsx'
 
 export function createKgiuPageLayout(options?: {
@@ -46,15 +46,6 @@ export function createKgiuPageLayout(options?: {
         }
       }
       const visibleBlocks = consumedTipIds.size > 0 ? blocks.filter((b) => !consumedTipIds.has(b.blockId)) : blocks
-
-      const firstContinuedBlockIds = new Set<string>()
-      const seenContinuedFrames = new Set<string>()
-      for (const blk of visibleBlocks) {
-        if (blk.frame?.continued === true && isExerciseBlock(blk) && !seenContinuedFrames.has(blk.frame.frameId)) {
-          seenContinuedFrames.add(blk.frame.frameId)
-          firstContinuedBlockIds.add(blk.blockId)
-        }
-      }
 
       const leadBindingByBlockId = new Map<string, { ownerKey: string; showOwnToggle: boolean; groupBlocks: EbookBlock[] }>()
       const leadBlocksByExerciseId = new Map<string, EbookBlock[]>()
@@ -146,7 +137,6 @@ export function createKgiuPageLayout(options?: {
 
       return (
         <KgiuPageKindContext.Provider value={page.pageKind}>
-          <KgiuContinuedFirstContext.Provider value={firstContinuedBlockIds}>
           <KgiuSharedExerciseTranslationContext.Provider
             value={{
               revealedByExerciseId,
@@ -212,7 +202,6 @@ export function createKgiuPageLayout(options?: {
               })}
             </KgiuDrillTipContext.Provider>
           </KgiuSharedExerciseTranslationContext.Provider>
-        </KgiuContinuedFirstContext.Provider>
         </KgiuPageKindContext.Provider>
       )
     },

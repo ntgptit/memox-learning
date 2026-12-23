@@ -9,7 +9,6 @@ import { KgiuFillBody, KgiuFillItem } from './fill-layouts.tsx'
 import { KgiuItemGroups } from './media-blocks.tsx'
 
 const KgiuExerciseToggleContext = createContext<{ blockId: string; toggleControl: ReactNode } | null>(null)
-export const KgiuContinuedFirstContext = createContext<ReadonlySet<string>>(new Set())
 export const KgiuSharedExerciseTranslationContext = createContext<{
   revealedByExerciseId: Readonly<Record<string, boolean>>
   toggleExercise: (exerciseId: string) => void
@@ -91,9 +90,7 @@ export function createKgiuQuestionStrategy(options?: {
     BlockPrompt: ({ source, translated, audioCue, replayControl, outdatedLabel, continued, headerControl }) => {
       const host = useHost()
       const scopeInfo = useContext(KgiuExerciseToggleContext)
-      const firstContinued = useContext(KgiuContinuedFirstContext)
-      const hidePromptVisually =
-        continued === true && (scopeInfo ? firstContinued.has(scopeInfo.blockId) : true)
+      const hidePromptVisually = continued === true
       const trailingControl = headerControl ?? scopeInfo?.toggleControl ?? null
       const sourceIsAscii = source !== undefined && !/[가-힣]/.test(source)
       const numPrefixMatch = source !== undefined ? /^(\d+)\.\s+([\s\S]+)$/.exec(source.trim()) : null

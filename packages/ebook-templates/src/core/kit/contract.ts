@@ -109,6 +109,7 @@ export interface ExampleBoxLineView {
 export interface ExampleBoxCapabilityProps {
   readonly appearance?: string
   readonly variant: EbookExampleBoxVariant
+  readonly columns?: 2 | 3
   readonly explicitLabel?: string
   readonly defaultLabel?: string
   readonly framedLines: readonly ExampleBoxLineView[]
@@ -116,6 +117,7 @@ export interface ExampleBoxCapabilityProps {
   readonly renderFramedBody: (opts?: {
     readonly prefixIndentByLineId?: ReadonlyMap<string, string>
     readonly splitClusters?: boolean
+    readonly suppressBulletLineIds?: ReadonlySet<string>
   }) => ReactNode
   readonly renderCaptions: () => ReactNode
 }

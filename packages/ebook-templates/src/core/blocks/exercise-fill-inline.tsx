@@ -3,23 +3,12 @@ import type { ReactNode } from 'react'
 import type { EbookRuntimeHost } from '../host/runtime-host.ts'
 import { BookBlankInput, BookGradeBadge, renderInlineEmphasis, stripInlineEmphasis } from '../primitives/index.ts'
 import type { EbookAnswerValue, EbookItemGradeStatus, ExerciseFillSegment } from '../schema/index.ts'
+import { extractAttachedTail, splitSegmentsByNewline } from './exercise-fill-segments.tsx'
 import { FillChoiceSegment } from './exercise-groups.tsx'
-import { extractLeadingPunctuation } from './exercise-session.tsx'
+
+export { extractAttachedTail, splitSegmentsByNewline }
 
 type FillSegments = readonly ExerciseFillSegment[]
-
-const ATTACHED_TAIL_RE = /^(\S{1,8})/
-
-export function extractAttachedTail(text: string | undefined): { tail: string; rest: string } {
-  if (!text) return { tail: '', rest: '' }
-  if (/^\s/.test(text)) return { tail: '', rest: text }
-  const match = ATTACHED_TAIL_RE.exec(text)
-  if (match && match[1]) {
-    return { tail: match[1], rest: text.slice(match[1].length) }
-  }
-  const punct = extractLeadingPunctuation(text)
-  return { tail: punct.leading, rest: punct.rest }
-}
 
 function buildContextualAriaLabel(
   segments: FillSegments,
@@ -43,24 +32,6 @@ function buildContextualAriaLabel(
     : `#${String(answerOrdinal)}`
   if (context.length > 0) return `${prefix} ${context}`.trim()
   return `${blockPrompt ?? ''} ${prefix}`.trim()
-}
-
-export function splitSegmentsByNewline(segments: FillSegments): FillSegments[] {
-  const hasNewline = segments.some((seg) => seg.kind === 'text' && seg.text.includes('\n'))
-  if (!hasNewline) return [segments]
-  const out: ExerciseFillSegment[][] = [[]]
-  for (const seg of segments) {
-    if (seg.kind !== 'text' || !seg.text.includes('\n')) {
-      out[out.length - 1]!.push(seg)
-      continue
-    }
-    const parts = seg.text.split('\n')
-    parts.forEach((part, idx) => {
-      if (idx > 0) out.push([])
-      if (part.length > 0) out[out.length - 1]!.push({ kind: 'text', text: part })
-    })
-  }
-  return out.filter((line) => line.length > 0)
 }
 
 export interface InlineFlowRenderResult {
@@ -103,23 +74,41 @@ export function renderInlineFlowSegments({
   let hasLineBlank = false
   const statusNodes: ReactNode[] = []
 
+  const sentenceLabelBeforeTextIdx = new Map<number, string>()
+  segments.forEach((seg, idx) => {
+    if (seg.kind !== 'text' && seg.label !== undefined && seg.labelPlacement === 'sentence' && idx > 0 && segments[idx - 1]!.kind === 'text') {
+      sentenceLabelBeforeTextIdx.set(idx - 1, seg.label)
+    }
+  })
+
   const content = segments.map((segment, segIdx) => {
     if (segment.kind === 'text') {
       const prev = segIdx > 0 ? segments[segIdx - 1] : undefined
       const textToRender = prev !== undefined && prev.kind !== 'text' ? extractAttachedTail(segment.text).rest : segment.text
-      if (textToRender.length === 0) return null
-      return <span key={`txt-${segIdx}`}>{renderInlineEmphasis(textToRender)}</span>
+      const sentLabel = sentenceLabelBeforeTextIdx.get(segIdx)
+      if (textToRender.length === 0 && sentLabel === undefined) return null
+      return (
+        <span key={`txt-${segIdx}`}>
+          {sentLabel !== undefined ? (
+            <span data-segment-label="sentence" className="eb-accent-ink mr-1 text-sm font-bold">
+              {renderInlineEmphasis(sentLabel)}
+            </span>
+          ) : null}
+          {textToRender.length > 0 ? renderInlineEmphasis(textToRender) : null}
+        </span>
+      )
     }
 
     const next = segments[segIdx + 1]
     const attachedTail = next?.kind === 'text' ? extractAttachedTail(next.text).tail : ''
+    const labelMovedToSentence = segment.label !== undefined && segment.labelPlacement === 'sentence' && segIdx > 0 && segments[segIdx - 1]!.kind === 'text'
     const labelNode =
-      segment.label !== undefined ? (
+      segment.label !== undefined && !labelMovedToSentence ? (
         <span data-segment-label="" className="eb-accent-ink mr-0.5 text-sm font-bold">
           {renderInlineEmphasis(segment.label)}
         </span>
       ) : null
-    const tailBudgetEm = Math.max(1.2, (attachedTail.length + (segment.label?.length ?? 0)) * 0.9 + 0.6)
+    const tailBudgetEm = Math.max(1.2, (attachedTail.length + (!labelMovedToSentence ? (segment.label?.length ?? 0) : 0)) * 0.9 + 0.6)
     const slotStyle = { '--eb-f-tail': `${String(tailBudgetEm)}em` } as React.CSSProperties
 
     if (segment.given === true) {

@@ -81,6 +81,7 @@ export function KgiuDialogueBlock({
 export function KgiuExampleBox({
   appearance,
   variant,
+  columns,
   explicitLabel,
   defaultLabel,
   framedLines,
@@ -101,12 +102,22 @@ export function KgiuExampleBox({
       }
     }
   }
+  const suppressBulletLineIds = new Set<string>()
+  for (let i = 1; i < framedLines.length; i += 1) {
+    const prevText = framedLines[i - 1]!.text
+    const currText = framedLines[i]!.text
+    if (prevText.includes('(○)') && currText.includes('(×)')) {
+      suppressBulletLineIds.add(framedLines[i]!.lineId)
+    }
+  }
+  const useMultiColumn = columns !== undefined || appearance === 'columns-2'
   const resolvedLabel = explicitLabel ?? (appearance !== undefined ? undefined : defaultLabel)
   const bodyOpts =
-    prefixIndentByLineId.size > 0 || appearance === 'columns-2'
+    prefixIndentByLineId.size > 0 || useMultiColumn || suppressBulletLineIds.size > 0
       ? {
           prefixIndentByLineId: prefixIndentByLineId.size > 0 ? prefixIndentByLineId : undefined,
-          splitClusters: appearance === 'columns-2',
+          splitClusters: useMultiColumn,
+          suppressBulletLineIds: suppressBulletLineIds.size > 0 ? suppressBulletLineIds : undefined,
         }
       : undefined
   const frame = (

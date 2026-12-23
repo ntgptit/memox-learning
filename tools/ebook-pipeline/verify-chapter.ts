@@ -269,6 +269,7 @@ for (const e of strict.errors) errors.push(e)
 
 if (doc.schemaVersion !== 1) errors.push(`Expected schemaVersion 1, got ${doc.schemaVersion}`)
 if (doc.templateKey !== book.templateKey) errors.push(`Expected templateKey ${book.templateKey}, got ${doc.templateKey}`)
+const isKgiu = doc.templateKey.startsWith('korean-grammar-in-use/')
 if (doc.chapterAccent !== expectedAccent) errors.push(`Expected chapterAccent "${expectedAccent}", got "${String(doc.chapterAccent)}"`)
 if (doc.pages.length !== expectedPageCount) errors.push(`Expected ${expectedPageCount} pages, got ${doc.pages.length}`)
 
@@ -548,7 +549,7 @@ for (const page of doc.pages) {
         break
       }
       case 'exercise-fill': {
-        if (!block.payload.prompt) requiredKeys.add(translationKey.prompt(block.blockId))
+        if (!block.payload.prompt && !isKgiu) requiredKeys.add(translationKey.prompt(block.blockId))
         const fillItems = itemsOf(block.payload)
         const ctxItems = fillItems.filter((it: any) => it.isContext === true)
         contextRows += ctxItems.length
@@ -574,7 +575,7 @@ for (const page of doc.pages) {
         const items = itemsOf(block.payload)
         const itemsCarryPrompt =
           items.length > 0 && items.every((it: any) => (typeof it.prompt === 'string' && it.prompt.trim().length > 0) || typeof it.continuedFrom === 'string')
-        if (!block.payload.prompt && !itemsCarryPrompt) requiredKeys.add(translationKey.prompt(block.blockId))
+        if (!block.payload.prompt && !itemsCarryPrompt && !isKgiu) requiredKeys.add(translationKey.prompt(block.blockId))
         if (!block.payload.prompt && itemsCarryPrompt) {
           for (const it of items) {
             if (typeof it.prompt !== 'string' || it.prompt.trim().length === 0) continue
