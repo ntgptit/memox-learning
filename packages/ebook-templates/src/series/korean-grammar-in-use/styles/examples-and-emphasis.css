@@ -140,6 +140,12 @@
     padding-inline: 4.5rem;
   }
 
+  /* K43: a centred block with widthPercent keeps clear of the disc only by what its own side margin lacks (SC 37, 322) */
+  [data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-block-kind="section-heading"]:has([data-kgiu-heading="lesson"]):has(.kgiu-band-audio) + [data-block][data-width-percent]:not([data-block-kind="example-box"]),
+  [data-ebook-root][data-book="korean-grammar-in-use/intermediate"] [data-block-kind="section-heading"]:has([data-kgiu-heading="lesson"]):has(.kgiu-band-audio) + [data-block][data-width-percent]:not([data-block-kind="example-box"]) {
+    padding-inline: max(0px, calc(4.5rem - (100% - var(--eb-width-pct)) / 2));
+  }
+
   /* B5: Pull cue-table Track disc up onto immediately preceding small heading row (SC 31, 33) */
   [data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-block-kind="section-heading"]:has(+ [data-block-kind="cue-table"] .eb-table-audio) {
     padding-right: 4.5rem;

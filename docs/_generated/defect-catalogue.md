@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 22 | 1 | 3 | 12 | 4 | 42 |
+| Lỗi kỹ thuật | 22 | 1 | 3 | 13 | 4 | 43 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 0 | 2 |
-| **Tổng** | **24** | **1** | **3** | **12** | **4** | **44** |
+| **Tổng** | **24** | **1** | **3** | **13** | **4** | **45** |
 
 Chưa sửa (`OPEN`): **1**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **44/44** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **45/45** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -57,6 +57,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics](#2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics) | Core bảng dùng chỉ số mảng bỏ qua rowSpan làm sai thẻ th, còn chân bài dùng disabled và selector :first-child gây mất focus và tô nhầm nút | ui-regression | major | FIXED | review |
 | [2026-12-23-ebook-kgiu-bullet-rule-outranked-volume](#2026-12-23-ebook-kgiu-bullet-rule-outranked-volume) | Câu ví dụ ngoài khung của KGIU Cao cấp hiện dấu • và dòng dịch lệch chữ Hàn sau khi thêm lines[].bullet | ui-regression | major | FIXED | agent |
 | [2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale) | Stylesheet KGIU dùng font-size rem cố định không nhân --eb-font-scale khiến nút cỡ chữ trình đọc không có tác dụng | ui-regression | major | FIXED | review |
+| [2026-12-23-ebook-kgiu-width-percent-picture-capped](#2026-12-23-ebook-kgiu-width-percent-picture-capped) | Tranh KGIU có widthPercent vẽ nhỏ hơn cỡ đã khai, bộ đo vẫn báo đạt | ui-regression | major | FIXED | review |
 | [2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector) | check-layout-fields báo 0 sai vì tìm móc DOM không tồn tại, nên không đo gì | verification-gap | major | FIXED | agent |
 | [2026-12-23-ebook-progressive-mount-anchor-overwrite](#2026-12-23-ebook-progressive-mount-anchor-overwrite) | Mở chương ebook theo lô khiến rời trang hoặc pagehide trong lúc chờ khôi phục ghi đè chỗ đọc dở về đầu chương | async-state | major | FIXED | review |
 | [2026-12-23-ebook-reader-missing-resolve-media-meta](#2026-12-23-ebook-reader-missing-resolve-media-meta) | Trình đọc thật và trang xem trước admin không truyền resolveMediaMeta vào EbookRuntimeHost | a11y | major | FIXED | review |
@@ -105,7 +106,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `contract-mismatch` | 5 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error), [2026-12-23-ebook-core-cue-table-cell-lines-row-key](#2026-12-23-ebook-core-cue-table-cell-lines-row-key), [2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading) |
 | `access-control-gap` | 0 | — |
 | `environment-assumption` | 2 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug) |
-| `evidence-misleading` | 2 · **lặp lại** | [2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector), [2026-12-23-ebook-strict-guard-stripped-keys](#2026-12-23-ebook-strict-guard-stripped-keys) |
+| `evidence-misleading` | 3 · **lặp lại** | [2026-12-23-ebook-kgiu-width-percent-picture-capped](#2026-12-23-ebook-kgiu-width-percent-picture-capped), [2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector), [2026-12-23-ebook-strict-guard-stripped-keys](#2026-12-23-ebook-strict-guard-stripped-keys) |
 | `unmeasured-assumption` | 5 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width), [2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip), [2026-12-23-ebook-kgiu-item-number-width](#2026-12-23-ebook-kgiu-item-number-width), [2026-12-23-ebook-kgiu-match-picture-overflow](#2026-12-23-ebook-kgiu-match-picture-overflow) |
 | `requirement-misread` | 0 | — |
 | `visual-hierarchy-gap` | 2 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) |
@@ -219,6 +220,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `tooling`: Chạy `tools/ebook-pipeline/check-visible-text.mjs` trên bản build production cho mọi chương KGIU (1440 & 360 px, `en` & `vi`) để chặn bất kỳ chuỗi in nào trong `document.json` hoặc ô nguồn rỗng bị ẩn bởi `.sr-only`, `display: none`, `visibility: hidden`, `opacity: 0`, `font-size: 0` hoặc hộp 0 px. ([2026-12-23-ebook-kgiu-missing-printed-text](#2026-12-23-ebook-kgiu-missing-printed-text))
 - [ ] `test`: Bộ test `kgiu-ui10-phase1.test.tsx` và `tools/ebook-pipeline/selftest.mjs` khóa chặt hành vi `continuedPrompt`, `NoteCallout` title trên mọi biến thể, ô nguồn rỗng `contents` ở cả `en`/`vi`, và kiểm bộ tách chuỗi của `check-visible-text.mjs`. ([2026-12-23-ebook-kgiu-missing-printed-text](#2026-12-23-ebook-kgiu-missing-printed-text))
 - [ ] `test`: `css-variables-guard.test.ts` đỏ khi CSS của gói ebook đọc biến không được định nghĩa mà không có giá trị dự phòng. ([2026-12-23-ebook-kgiu-undefined-css-variable](#2026-12-23-ebook-kgiu-undefined-css-variable))
+- [ ] `tooling`: `check-layout-fields.mjs` đo chính tấm tranh (lưới tranh thì đo cả lưới), lệch quá 3% là lỗi; `--art-root` để đo ảnh thật. ([2026-12-23-ebook-kgiu-width-percent-picture-capped](#2026-12-23-ebook-kgiu-width-percent-picture-capped))
+- [ ] `test`: Với tranh có `widthPercent` ở mọi chỗ đứng (trang, bài tập, tư liệu, ô so sánh, hình có nhãn), không luật định cỡ nào mạnh hơn luật K43. ([2026-12-23-ebook-kgiu-width-percent-picture-capped](#2026-12-23-ebook-kgiu-width-percent-picture-capped))
 
 **`verification-gap`** — Kiểm chứng sai hoặc thiếu: ảnh gây hiểu lầm, chưa chụp, đo sai, báo xong khi chưa kiểm
 
@@ -1729,6 +1732,44 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `test`: `css-variables-guard.test.ts` đỏ khi CSS của gói ebook đọc biến không được định nghĩa mà không có giá trị dự phòng. (`packages/ebook-templates/tests/css-variables-guard.test.ts`)
 - **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/styles/layout-fields.css`
 - **Thẻ:** `ebooks`, `kgiu`, `css`
+
+<a id="2026-12-23-ebook-kgiu-width-percent-picture-capped"></a>
+### 2026-12-23-ebook-kgiu-width-percent-picture-capped — Tranh KGIU có widthPercent vẽ nhỏ hơn cỡ đã khai, bộ đo vẫn báo đạt
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `evidence-misleading`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Khối tranh khai `widthPercent` (K43) có khung đúng cỡ nhưng tranh bên trong nhỏ hơn nhiều. Cao cấp: tranh trong bài tập còn 40% cỡ đã khai (CC 160: 50 thành 20). Sơ cấp: còn 72% (SC 36: 50 thành 36). Hình có nhãn dừng ở 446 px, tranh cao dừng ở 512 px, tranh trong ô bảng so sánh còn 65%. Tổng cộng 43 tranh ở 1440 px và 4 tranh ở 360 px.
+- **Nguyên nhân trực tiếp:**
+  Các giới hạn viết trước K43 (`max-width` 40%, 72%, 65%; lớp `max-w-md`, `max-w-xs`, `max-h-96`) vẫn áp lên tranh nằm trong khung đã thu theo `--eb-width-pct`, nên hai lần thu nhân với nhau. Khối đứng sau dải tên bài còn bị chừa thêm 72 px mỗi bên cho đĩa Track (SC 37, 322).
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao tranh nhỏ: khung đã thu theo phần trăm, tranh bên trong lại bị giới hạn cũ thu thêm lần nữa.
+  2. Vì sao giới hạn cũ còn: K43 chỉ thêm luật cho khung bọc, không rà những luật đang định cỡ tranh.
+  3. Vì sao bộ đo báo đạt: `check-layout-fields.mjs` đo bề rộng khung bọc, thứ mà chính luật K43 đặt, nên không thể sai.
+- **Nguyên nhân gốc:**
+  Phép đo kiểm lại đúng phần tử mà luật mới đặt cỡ, không đo thứ người đọc nhìn thấy; vì vậy nó không phát hiện được các giới hạn cũ bên trong.
+- **Cách sửa:**
+  Tranh, ô thay tranh và khung hình có nhãn trong khối `data-width-percent` rộng 100% khung, bỏ mọi `max-width`, `max-height` cũ; khối không khai giữ nguyên. Phần chừa cho đĩa Track của khối canh giữa chỉ còn bằng phần lề còn thiếu.
+- **Phát hiện thế nào:**
+  Phiên Lead đo thẳng tấm tranh thay vì khung bọc trên mọi khối có `widthPercent`.
+- **Vì sao lọt qua các kiểm tra:**
+  Bộ đo bố cục đo khung bọc nên luôn đạt; ảnh duyệt của các lượt trước chỉ xem tranh có đúng chỗ, không đo tỉ lệ với bản in.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Mọi tranh có `widthPercent` của ba cuốn KGIU, to lên đúng cỡ in; sách khác không dùng trường này.
+  - Đã kiểm: Bộ đo mới trên bản dựng 841abc0: 43 sai ở 1440 và 1280 px, 4 sai ở 360 px; trên bản sửa: 0 ở cả ba bề rộng, 34 chương có trường này. Đã xem SC 37, 39, 206, 224, 242, 322, TC 23, 74, 177, 235, CC 160, 199 cạnh bản in. (`packages/ebook-templates/tests/kgiu-ui11-picture-width.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'max-w-|max-h-|max-width|max-height' packages/ebook-templates/src/series/korean-grammar-in-use packages/ebook-templates/src/volumes/korean-grammar-in-use`
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/styles/opener-and-bands.css: 40% và 72% nay chỉ còn tác dụng với tranh không khai `widthPercent`.
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/styles/frames-and-compare.css: 65% trong ô bảng so sánh: như trên (TC 23, 177).
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/kit.tsx: `max-h-96` của tranh và `max-w-md`, `max-w-2xl` của hình có nhãn: như trên.
+  - `not_applicable` packages/ebook-templates/src/series/korean-grammar-in-use/match-helpers.tsx: Tranh trong thẻ nối không có `widthPercent`.
+- **Phòng ngừa:**
+  - `tooling`: `check-layout-fields.mjs` đo chính tấm tranh (lưới tranh thì đo cả lưới), lệch quá 3% là lỗi; `--art-root` để đo ảnh thật. (`tools/ebook-pipeline/check-layout-fields.mjs`)
+  - `test`: Với tranh có `widthPercent` ở mọi chỗ đứng (trang, bài tập, tư liệu, ô so sánh, hình có nhãn), không luật định cỡ nào mạnh hơn luật K43. (`packages/ebook-templates/tests/kgiu-ui11-picture-width.test.tsx`)
+- **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/styles/layout-fields.css`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/examples-and-emphasis.css`, `tools/ebook-pipeline/check-layout-fields.mjs`
+- **Thẻ:** `ebooks`, `kgiu`, `layout`, `verification`
 
 <a id="2026-12-23-ebook-layout-check-vacuous-selector"></a>
 ### 2026-12-23-ebook-layout-check-vacuous-selector — check-layout-fields báo 0 sai vì tìm móc DOM không tồn tại, nên không đo gì

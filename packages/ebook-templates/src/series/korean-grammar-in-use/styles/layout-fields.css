@@ -80,6 +80,13 @@
   }
 }
 
+/* K43: a picture with widthPercent fills its frame at every width; the older caps only size pictures without the field */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-width-percent]:is([data-block-kind="illustration"], [data-block-kind="labeled-diagram"]) :is(.kgiu-illustration-img, .kgiu-img-placeholder, .kgiu-diagram-frame) {
+  width: 100%;
+  max-width: none;
+  max-height: none;
+}
+
 /* K55: promptPlacement="inline" — below 640px the prompt takes the number row and the blank drops under it */
 [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-inline-prompt {
   font-family: var(--kgiu-sans);

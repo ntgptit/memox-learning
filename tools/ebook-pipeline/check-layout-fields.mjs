@@ -1,11 +1,12 @@
 // check-layout-fields.mjs — Measure on production build that every declared layout field
-// (K42 translationPlacement, K43 widthPercent, K49 example-box columns, K51 exercise-fill columns,
+// (K42 translationPlacement, K43 widthPercent on the picture itself, K49 example-box columns, K51 exercise-fill columns,
 //  K50 example-only fill, K52 3-column frames, K53 lines[].bullet, K54 group materials, K55 inline prompts,
 //  K56 target labels, match wordBank + labelHidden) renders as specified at 1440 px and collapses properly at 360 px,
 // plus the KGIU print details that no field declares (print-detail-checks.mjs).
 // Usage:
 //   node tools/ebook-pipeline/check-layout-fields.mjs [--targets beginner/unit-02,...]
 //     [--base-url http://127.0.0.1:4191] [--workspace D:/Work/kgiu-ebook/ws] [--widths 1440,360]
+//     [--art-root <dir-outside-repo>]  measure real pictures instead of placeholders
 import fs from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
@@ -134,7 +135,17 @@ function discoverTargets(wsRoot) {
   return out
 }
 
-async function measureWidth(browser, baseUrl, wsRoot, target, width) {
+/** Real pictures when --art-root is given; without it the lab draws placeholders, which are measured the same way. */
+function artFiles(artRoot, wsRoot, book, unit) {
+  if (!artRoot) return []
+  const finalDir = path.join(artRoot, book, unit, 'final')
+  const pictures = fs.existsSync(finalDir)
+    ? fs.readdirSync(finalDir).filter((n) => /\.(webp|png|jpe?g)$/i.test(n)).map((n) => path.join(finalDir, n))
+    : []
+  return [path.join(wsRoot, book, 'art', `${unit}-manifest.yaml`), ...pictures].filter((f) => fs.existsSync(f))
+}
+
+async function measureWidth(browser, { baseUrl, wsRoot, artRoot, target, width }) {
   const [book, unit] = target.split('/')
   const prefix = path.join(wsRoot, book, unit, unit)
   const doc = JSON.parse(fs.readFileSync(`${prefix}.document.json`, 'utf8'))
@@ -150,6 +161,7 @@ async function measureWidth(browser, baseUrl, wsRoot, target, width) {
       const trPath = `${prefix}.${lang}.translations.json`
       if (fs.existsSync(trPath)) files.push(trPath)
     }
+    files.push(...artFiles(artRoot, wsRoot, book, unit))
     await page.setInputFiles('#ebook-lab-file-input', files)
     const blockIds = checks.filter((c) => c.kind !== 'frame-3col').map((c) => c.id)
     if (blockIds.length > 0) {
@@ -168,6 +180,14 @@ async function measureWidth(browser, baseUrl, wsRoot, target, width) {
       for (const el of document.querySelectorAll('[data-page-id]')) el.style.contentVisibility = 'visible'
       await document.fonts.ready
     })
+    await page.evaluate(() =>
+      Promise.all(
+        [...document.querySelectorAll('[data-width-percent] img')].map((img) => {
+          img.loading = 'eager'
+          return img.decode().catch(() => {})
+        }),
+      ),
+    )
     await page.waitForTimeout(350)
 
     const errors = await page.evaluate(
@@ -350,16 +370,26 @@ async function measureWidth(browser, baseUrl, wsRoot, target, width) {
             }
           }
 
-          if (isDesktop && x.widthPercent && x.widthPercent < 100) {
-            const par = e.parentElement
-            if (par) {
-              const ps = getComputedStyle(par)
-              const pw = rect(par).width - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight)
-              if (pw > 0) {
-                const got = (rect(e).width / pw) * 100
-                if (Math.abs(got - x.widthPercent) > 6) {
-                  out.push(`${x.id} width=${x.widthPercent}: vẽ ${Math.round(got)}%`)
-                }
+          if (x.widthPercent && x.widthPercent < 100) {
+            // Measure what the reader sees, never the wrapper: the wrapper is right even when the picture inside is capped.
+            // Below 640px the field asks for the full width.
+            const isPicture = x.kind === 'illustration' || x.kind === 'labeled-diagram'
+            const seen = isPicture
+              ? [...e.querySelectorAll('img[data-media-slot], [role="img"][data-media-slot]')].slice(0, 1)
+              : x.kind === 'illustration-gallery'
+                ? [...e.querySelectorAll('.kgiu-seq-4, figure')]
+                : [e]
+            const ps = e.parentElement ? getComputedStyle(e.parentElement) : null
+            const pw = ps ? rect(e.parentElement).width - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight) : 0
+            if (seen.length === 0 || pw <= 0) out.push(`${x.id} width=${x.widthPercent}: không đo được tranh`)
+            else {
+              const boxes = seen.map(rect)
+              const got = ((Math.max(...boxes.map((b) => b.right)) - Math.min(...boxes.map((b) => b.left))) / pw) * 100
+              const want = isDesktop ? x.widthPercent : 100
+              // A zoomable picture is wider than its scroll box on a phone
+              const off = isDesktop ? Math.abs(got - want) > 3 : isPicture && got < 97
+              if (off) {
+                out.push(`${x.id} width=${x.widthPercent}: ${isPicture ? 'tranh' : 'khối'} vẽ ${Math.round(got)}% ở ${vw}px, cần ${want}%`)
               }
             }
           }
@@ -378,6 +408,7 @@ async function measureWidth(browser, baseUrl, wsRoot, target, width) {
 async function main() {
   const args = parseArgs(process.argv.slice(2))
   const wsRoot = args.workspace || WORKSPACE || 'D:/Work/kgiu-ebook/ws'
+  const artRoot = args['art-root'] ? path.resolve(String(args['art-root'])) : null
   const port = process.env.PORT || '4191'
   const baseUrl = (args['base-url'] || `http://127.0.0.1:${port}`).replace(/\/$/, '')
   const widths = (args.widths || '1440,360')
@@ -405,7 +436,7 @@ async function main() {
         while (queue.length > 0) {
           const target = queue.shift()
           try {
-            results.push(await measureWidth(browser, baseUrl, wsRoot, target, width))
+            results.push(await measureWidth(browser, { baseUrl, wsRoot, artRoot, target, width }))
           } catch (err) {
             results.push({ target, width, count: 0, errors: [`ERROR ${String(err?.message ?? err).slice(0, 200)}`] })
           }
