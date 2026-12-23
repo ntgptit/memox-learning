@@ -110,6 +110,11 @@ function UnsupportedBlockNotice({
   )
 }
 
+/** A picture at least five thirds as tall as it is wide, such as one standing person. */
+function mediaShape(meta: { width?: number; height?: number } | undefined): 'tall' | undefined {
+  return meta?.width && meta.height && meta.width / meta.height <= 0.6 ? 'tall' : undefined
+}
+
 const CAPTION_MARKER = /^[\u2460-\u2473\u24d0-\u24e9]\s*/
 
 export function joinBilingualCaption(source: string | undefined, translated: string | undefined): string | undefined {
@@ -648,9 +653,9 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
                   <div key={scene.key} data-line-scene={scene.assetId ? '' : undefined} data-group-start={scene.groupStart ? 'true' : undefined} className={`eb-line-scene flex flex-col gap-2.5 sm:flex-row sm:items-start sm:gap-4 ${scene.groupStart && sceneIdx > 0 ? 'border-t border-[var(--eb-paper-edge)]/60 pt-3' : ''}`}>
                     {scene.assetId ? (
                       imgSrc ? (
-                        <img src={imgSrc} alt={alt} data-media-slot={scene.assetId} className="max-h-48 w-auto shrink-0 rounded-xl object-contain sm:w-44" />
+                        <img src={imgSrc} alt={alt} data-media-slot={scene.assetId} data-media-shape={mediaShape(meta)} className="max-h-48 w-auto shrink-0 rounded-xl object-contain sm:w-44" />
                       ) : (
-                        <div role="img" aria-label={alt} lang={useMetaAlt ? host.translationLang : undefined} data-media-slot={scene.assetId} style={aspectStyle} className="eb-image-placeholder flex min-h-24 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-border p-3 text-center text-xs sm:w-44">
+                        <div role="img" aria-label={alt} lang={useMetaAlt ? host.translationLang : undefined} data-media-slot={scene.assetId} data-media-shape={mediaShape(meta)} style={aspectStyle} className="eb-image-placeholder flex min-h-24 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-border p-3 text-center text-xs sm:w-44">
                           <span data-slot="placeholder-label" className="line-clamp-4">{renderInlineEmphasis(rawAlt)}</span>
                         </div>
                       )

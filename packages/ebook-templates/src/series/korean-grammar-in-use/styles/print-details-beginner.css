@@ -251,6 +251,20 @@
     left: var(--kgiu-warmup-text);
     right: calc(-1 * var(--kgiu-disc-gap, 0rem));
     border-top: 1px dotted var(--eb-ink-muted);
+  /* A standing figure is as tall as the printed one, not squeezed into the square */
+  [data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-example="warmup"] .eb-line-scene > [data-media-shape="tall"] {
+    max-height: 13.125rem;
+  }
+
+  [data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-page-kind="chapter-opener"] [data-kgiu-table="contents"] tbody td,
+  [data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-page-kind="chapter-opener"] [data-kgiu-table="contents"] tbody td [lang] {
+    font-size: calc(clamp(1.125rem, 2.6vw, 1.625rem) * var(--eb-font-scale, 1));
+  }
+
+  [data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-page-kind="chapter-opener"] [data-kgiu-table="contents"] tbody td * ~ [lang] {
+    font-size: calc(1.125rem * var(--eb-font-scale, 1));
+  }
+
   }
 
   /* Examples after an unnumbered paragraph are indented under it */

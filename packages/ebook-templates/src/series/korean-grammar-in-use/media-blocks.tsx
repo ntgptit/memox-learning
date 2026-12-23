@@ -186,6 +186,11 @@ export function KgiuExampleBox({
   )
 }
 
+/** The books print an English label on one line; Korean labels break to stay inside their bubble. */
+function isOneLineLabel(label: string): boolean {
+  return !/\p{Script=Hangul}/u.test(label) && /^\p{L}+( \p{L}+){0,2}$/u.test(stripInlineEmphasis(label).trim())
+}
+
 export function KgiuLabeledDiagram({
   src,
   alt,
@@ -212,6 +217,7 @@ export function KgiuLabeledDiagram({
                 key={`pin-${spot.itemId}`}
                 type="button"
                 data-diagram-pin={spot.itemId}
+                data-pin-line={isOneLineLabel(spot.label) ? 'one' : undefined}
                 aria-label={pinAriaLabel}
                 style={{ left: `${spot.x}%`, top: labelStyle === 'plain' ? `max(${spot.y}%, 1.4em)` : `${spot.y}%` }}
                 onClick={spot.onSelect}

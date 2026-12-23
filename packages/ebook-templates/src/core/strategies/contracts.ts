@@ -163,6 +163,8 @@ export interface FillItemRenderProps {
   readonly hasSegmentsOrLines: boolean
   readonly hasLines: boolean
   readonly lineCount: number
+  /** Lines before the first line with a blank; 0 when the first line has one or no line has. */
+  readonly leadLineCount: number
   readonly sourceLabel?: string
   readonly hideNumber: boolean
   readonly number: ReactNode

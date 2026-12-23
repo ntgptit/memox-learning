@@ -169,7 +169,10 @@ export function renderKgiuChapterTestStemItem(
 ): ReactNode {
   if (props.isContext) return renderContext(props)
   const showPrompt = hasFillPromptContent(props)
-  const promptContent = showPrompt ? (
+  const leadLines = showPrompt || insideStem ? 0 : props.leadLineCount
+  const promptContent = leadLines > 0 ? (
+    props.renderInlineFlowLineRange(0, leadLines)
+  ) : showPrompt ? (
     <div data-fill-item-prompt={props.itemId} className="flex flex-col gap-1">
       {props.promptParts.source ? <KgiuStructuredText text={props.promptParts.source} /> : null}
       <KgiuPromptTranslation translated={props.promptParts.translated} />
@@ -214,7 +217,9 @@ export function renderKgiuChapterTestStemItem(
           <div className="min-w-0 flex-1">{promptContent}</div>
         </div>
         {props.hintHead}
-        {props.renderInlineFlowBody(props.itemMedia !== null ? { mediaPlacement: 'external' } : undefined)}
+        {leadLines > 0
+          ? props.renderInlineFlowLineRange(leadLines)
+          : props.renderInlineFlowBody(props.itemMedia !== null ? { mediaPlacement: 'external' } : undefined)}
         {props.openSamples}
       </div>
     </div>

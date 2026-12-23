@@ -1,7 +1,7 @@
 /* Blanks and choices the Core leaves plain. Imported first: every other series rule may override it. */
 [data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-blank-input:focus,
 [data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-blank-input:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--eb-accent) 45%, transparent);
+  outline: 2px solid var(--eb-accent);
   outline-offset: 1px;
   background-color: color-mix(in srgb, var(--eb-accent) 7%, transparent);
   border-radius: 3px 3px 0 0;

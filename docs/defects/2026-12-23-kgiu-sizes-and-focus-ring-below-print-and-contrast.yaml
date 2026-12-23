@@ -1,0 +1,52 @@
+id: 2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast
+analysis_version: 2
+title: "KGIU: vòng focus của ô điền quá nhạt, chữ trang mở chương và tranh đứng nhỏ hơn bản in, nhãn sơ đồ bị ngắt dòng"
+status: FIXED
+kind: technical
+found_by: review
+severity: minor
+area: [ebooks]
+class: ui-regression
+pattern: unmeasured-assumption
+symptom: |
+  Vòng focus của ô điền không đạt 3:1 với nền. Danh sách ở trang mở chương Sơ cấp nhỏ hơn hẳn bản in. SC 47: "Near Future" và "Present Tense Forms" xuống hai dòng trong hình. SC 284: hai người đứng bị thu còn 150 px.
+detection: |
+  Phiên soát độc lập đo tương phản và so cỡ chữ với bản in (SN3-08, SN3-11, SN3-13); Lead thêm SC 284.
+reported: |
+  "Vòng focus của ô điền đạt tương phản ít nhất 3:1 ở nền sáng và tối."
+direct_cause: |
+  Vòng focus dùng màu nhấn pha trong suốt. Cỡ chữ danh sách theo cỡ chữ bảng chung. Nhãn trong sơ đồ bị giới hạn bề rộng như nhãn dài. Trần cao của tranh viết cho khung vuông.
+why_chain:
+- "Vì sao các cỡ này lệch: mỗi giá trị lấy từ luật chung của loại phần tử gần nhất."
+- "Vì sao không sửa sớm: không phép đo nào so chúng với bản in hay với ngưỡng tương phản."
+- "Vì sao thiếu phép đo: bộ đo sinh từ các trường dữ liệu mới, còn những giá trị này không gắn với trường nào."
+escape: |
+  axe không kiểm tương phản của vòng focus; ảnh duyệt chụp ở trạng thái không focus.
+root_cause: |
+  Giá trị hình thức được chọn bằng mắt trên một trang rồi coi là đúng cho cả bộ.
+fix: |
+  Vòng focus đặc 2 px màu nhấn của cuốn (đo 5,2 tới 8,0 : 1 ở sáng và tối). Danh sách trang mở chương theo bề rộng trang. Nhãn không phải tiếng Hàn dài tối đa ba từ nằm một dòng. Tranh có tỉ lệ rộng trên cao tối đa 0,6 được cao tới 210 px.
+regression:
+  risk: low
+  affected: Trang mở chương và sơ đồ của Sơ cấp, ô điền của ba cuốn.
+  verified: "Đo tương phản ở SC 50, TC 24, CC 36 sáng và tối; xem ảnh SC 25, 47, 59, 284, 309; bố cục 75 chương 0 lỗi."
+  ref: packages/ebook-templates/tests/kgiu-ui14.test.tsx
+similar:
+  query: "rg -n 'outline|focus' packages/ebook-templates/src/series/korean-grammar-in-use/styles"
+  results:
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/styles/controls.css
+    action: fixed
+    note: "Vòng focus của ô điền."
+prevention:
+- type: guard
+  what: "Bộ đo kiểm nhãn sơ đồ một dòng, bề rộng nhãn và chiều cao tranh theo tỉ lệ."
+  ref: tools/ebook-pipeline/print-layout-checks.mjs
+- type: test
+  what: "Tranh được đánh dấu đứng theo tỉ lệ của chính nó."
+  ref: packages/ebook-templates/tests/kgiu-ui14.test.tsx
+files:
+- packages/ebook-templates/src/series/korean-grammar-in-use/styles/controls.css
+- packages/ebook-templates/src/series/korean-grammar-in-use/styles/print-details-beginner.css
+- packages/ebook-templates/src/series/korean-grammar-in-use/styles/print-pages.css
+- packages/ebook-templates/src/series/korean-grammar-in-use/media-blocks.tsx
+tags: [kgiu, contrast, focus, typography]

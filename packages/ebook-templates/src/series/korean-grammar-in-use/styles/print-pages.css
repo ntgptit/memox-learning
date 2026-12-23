@@ -157,6 +157,18 @@
   font-weight: 400;
 }
 
+/* An English label and its translation stand on one line each, in the ink of the label */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-label-style="plain"] .eb-diagram-pin[data-pin-line="one"] {
+  max-width: none;
+  white-space: nowrap;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-label-translation="below"] .eb-diagram-pin[data-pin-line="one"] [data-pin-translation] {
+  color: inherit;
+  font-size: max(0.6875rem, 0.8em);
+  letter-spacing: 0;
+}
+
 @media (min-width: 640px) {
   /* A passage printed around its picture: the first lines beside it, the rest across the whole width (TC 349) */
   [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-picture-flow] {

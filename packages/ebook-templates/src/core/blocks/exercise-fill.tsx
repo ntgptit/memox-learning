@@ -139,6 +139,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
           mediaPlacement={block.payload.mediaPlacement}
           lineCount={sentenceLines.length}
           sourceLabel={item.sourceLabel}
+          leadLineCount={Math.max(0, sentenceLines.findIndex((line) => line.segments.some((segment) => segment.kind !== 'text')))}
           hideNumber={hideNumber}
           number={numberNode}
           prompt={promptNode}

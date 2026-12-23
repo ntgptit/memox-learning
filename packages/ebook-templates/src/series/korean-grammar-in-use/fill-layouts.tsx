@@ -281,7 +281,7 @@ export function KgiuFillItem(props: FillItemRenderProps): ReactNode {
   const specialized = props.appearance !== undefined ? layouts[props.appearance] : undefined
   if (specialized !== undefined) return specialized(props)
   if (props.isContext) return renderKgiuContextItem(props)
-  if (pageKind === 'chapter-test' && hasFillPromptContent(props)) {
+  if (pageKind === 'chapter-test' && (hasFillPromptContent(props) || props.leadLineCount > 0)) {
     return renderKgiuChapterTestStemItem(props, false, renderKgiuContextItem)
   }
   return renderDefaultInlineFlowItem(props)
