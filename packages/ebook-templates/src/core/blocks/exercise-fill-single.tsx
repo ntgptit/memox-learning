@@ -4,6 +4,7 @@ import { BookBlankInput, BookGradeBadge, BookItemHint, renderInlineEmphasis } fr
 import type { EbookExerciseBlock } from '../schema/index.ts'
 import { AudioTrigger } from './audio-trigger.tsx'
 import { BilingualPrompt, extractLeadingPunctuation, type ExerciseSession } from './exercise-session.tsx'
+import { AnswerBlankInput } from './fill-text.tsx'
 
 type FillBlock = Extract<EbookExerciseBlock, { kind: 'exercise-fill' }>
 type FillItem = NonNullable<FillBlock['payload']['items']>[number]
@@ -51,9 +52,6 @@ export function renderSingleBlankItem({
     changeAnswer,
   } = session
   const num = resolvedNum ?? idx + 1
-  const longestSingleAccepted = (item.acceptedAnswers ?? []).reduce((max, ans) => Math.max(max, ans.trim().length), 0)
-  const singleMinChars =
-    !useEmUnits && longestSingleAccepted > 0 ? Math.max(7, Math.min(34, Math.round(longestSingleAccepted * 1.45) + 3)) : undefined
   const answer = answersByItem[item.itemId]
   const val = answer?.kind === 'text' ? answer.value : ''
   const st = statusOf(item.itemId)
@@ -194,12 +192,12 @@ export function renderSingleBlankItem({
             status={st}
             input={
               <span className="inline-flex max-w-full items-baseline whitespace-nowrap">
-                <BookBlankInput
+                <AnswerBlankInput
                   value={val}
                   ariaLabel={`${blockPrompt ?? ''} #${fillItemLabels[idx] ?? String(num)}`.trim()}
                   describedBy={singleDescribedBy}
                   status={st}
-                  minChars={singleMinChars}
+                  acceptedAnswers={useEmUnits ? undefined : item.acceptedAnswers}
                   useEmUnits={useEmUnits}
                   disabled={lockedOf(item.itemId)}
                   onChange={(nextVal) => changeAnswer(refOf(item.itemId), { kind: 'text', value: nextVal })}

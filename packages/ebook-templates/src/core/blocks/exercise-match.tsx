@@ -36,7 +36,7 @@ export function ExerciseMatchView({ block, session }: { block: MatchBlock; sessi
       : null
     const st = isGiven ? undefined : statusOf(left.itemId)
     const isLocked = isGiven || lockedOf(left.itemId)
-    const leftMedia = renderItemMedia(host, left, left.label, block.payload.mediaSize)
+    const leftMedia = renderItemMedia(session, left, left.label, block.payload.mediaSize)
     const resolvedNumber =
       number === null
         ? left.sourceLabel !== undefined

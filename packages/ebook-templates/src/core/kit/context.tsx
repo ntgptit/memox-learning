@@ -5,7 +5,6 @@ import type { EbookAudioCue } from '../schema/index.ts'
 import type {
   EbookCustomBlockRenderer,
   EbookIllustrationGalleryItem,
-  EbookOptionalCapabilities,
   EbookRenderMode,
   EbookTemplateKit,
   HangeulStrokeRow,
@@ -13,6 +12,7 @@ import type {
 } from './contract.ts'
 import { DefaultCueTable } from '../primitives/book-cue-table.tsx'
 import { renderInlineEmphasis, stripInlineEmphasis } from '../primitives/book-inline-text.tsx'
+import { TextPresentationContext } from '../primitives/inline-text-run.tsx'
 import { fallbackReadingKit } from './reading/index.tsx'
 import type { EbookStrategies } from '../strategies/contracts.ts'
 
@@ -82,9 +82,7 @@ function DefaultIllustrationGallery({
   )
 }
 
-export const defaultOptionalCapabilities: Required<
-  Omit<EbookOptionalCapabilities, 'SpeakingDrill' | 'ExerciseMatch' | 'LabeledDiagram' | 'DialogueBlock' | 'ExampleBox'>
-> = {
+export const defaultOptionalCapabilities: ResolvedOptionalCapabilities = {
   WritingGridCell: ({ glyph, guide, trace }) => (
     <div
       data-trace={trace ? 'true' : undefined}
@@ -179,6 +177,7 @@ export function EbookRenderProvider({
   children: ReactNode
 }) {
   const effectiveKit = kit ?? fallbackReadingKit
+  const repeatedTranslation = effectiveKit.strategies.text?.repeatedTranslation
   const value = useMemo<EbookRenderContextValue>(() => {
     const capabilities: ResolvedOptionalCapabilities = {
       ...defaultOptionalCapabilities,
@@ -188,7 +187,7 @@ export function EbookRenderProvider({
       kit: effectiveKit,
       capabilities,
       strategies: effectiveKit.strategies,
-      host,
+      host: repeatedTranslation === undefined ? host : { ...host, repeatedTranslation },
       mode,
       templateKey,
       chapterMeta,
@@ -205,10 +204,15 @@ export function EbookRenderProvider({
     effectiveKit,
     host,
     mode,
+    repeatedTranslation,
     replayCues,
     templateKey,
   ])
-  return <EbookRenderContext.Provider value={value}>{children}</EbookRenderContext.Provider>
+  return (
+    <EbookRenderContext.Provider value={value}>
+      <TextPresentationContext.Provider value={effectiveKit.strategies.text}>{children}</TextPresentationContext.Provider>
+    </EbookRenderContext.Provider>
+  )
 }
 
 export function EbookHostOverrideProvider({

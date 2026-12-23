@@ -270,13 +270,13 @@ describe('S6 replayOf and responseLanguage: renderer', () => {
       <EbookChapterRenderer document={docOf(listeningBlock(), interpretBlock())} host={makeHost({ answers })} availableTrackKeys={new Set()} />,
     )
     const missingCheck = missing.container.querySelector('[data-block="q4"]')!
-    expect((within(missingCheck as HTMLElement).getByText('ebook.exercise.check') as HTMLButtonElement).getAttribute('aria-disabled')).toBe('true')
+    expect((within(missingCheck as HTMLElement).getByText('ebook.exercise.check') as HTMLButtonElement).disabled).toBe(true)
     missing.unmount()
     const present = render(
       <EbookChapterRenderer document={docOf(listeningBlock(), interpretBlock())} host={makeHost({ answers })} availableTrackKeys={new Set(['cd1-track-04'])} />,
     )
     const presentCheck = present.container.querySelector('[data-block="q4"]')!
-    expect((within(presentCheck as HTMLElement).getByText('ebook.exercise.check') as HTMLButtonElement).hasAttribute('aria-disabled')).toBe(false)
+    expect((within(presentCheck as HTMLElement).getByText('ebook.exercise.check') as HTMLButtonElement).disabled).toBe(false)
   })
 
   it('finds the target on another page even when only the replay page is rendered', () => {

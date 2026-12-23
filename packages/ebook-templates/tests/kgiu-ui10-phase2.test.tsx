@@ -283,8 +283,8 @@ describe('UI-10 Phase 2 TDD: UO2-53 choice correction spoiler & US2-20 example-b
     expect(trs[2]?.getAttribute('data-group-mid')).toBeNull()
     // Row with scope=row gets data-has-row-header="true"
     expect(trs[2]?.getAttribute('data-has-row-header')).toBe('true')
-    // UO2-5: star wrapped in <sup class="eb-star-mark">
-    expect(container.querySelectorAll('sup.eb-star-mark').length).toBe(2)
+    // UO2-5: star wrapped in <sup class="kgiu-star-mark">
+    expect(container.querySelectorAll('sup.kgiu-star-mark').length).toBe(2)
   })
 
   it('UO2-6, UO2-7, UO2-25, UO2-26: line break after line blank, 2-blank line path, given size/glue, per-blank passage score & contextual aria-label without spoiler', async () => {

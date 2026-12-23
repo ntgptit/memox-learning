@@ -6,6 +6,7 @@ import type { QuestionPresentationStrategy } from '../../core/strategies/contrac
 import { textbookQuestionStrategy } from '../../core/strategies/question-textbook.tsx'
 import { KgiuChoiceGroupLabelContext, KgiuChoiceList, KgiuChoiceOption } from './choice-helpers.tsx'
 import { KgiuFillBody, KgiuFillItem } from './fill-layouts.tsx'
+import { KgiuInlineChoiceMark } from './inline-choice-mark.tsx'
 import { KgiuItemGroups } from './item-groups.tsx'
 
 export const KgiuSingleTestNumContext = createContext<string | null>(null)
@@ -70,6 +71,7 @@ export function createKgiuQuestionStrategy(options?: {
     ...textbookQuestionStrategy,
     id: hideByDefault ? 'kgiu-korean-only-exercise' : 'kgiu-bilingual-exercise',
     FillBody: KgiuFillBody,
+    InlineChoiceMark: KgiuInlineChoiceMark,
     FillItem: KgiuFillItem,
     ItemGroups: KgiuItemGroups,
     ExerciseScope: hideByDefault

@@ -243,7 +243,7 @@ export function EbookChapterRenderer({
   return (
     <div
       dir={document.direction ?? 'ltr'}
-      lang={host.sourceLang ?? 'ko'}
+      lang={effectiveKit.strategies.text?.rootLang(host.sourceLang)}
       data-ebook-root=""
       data-book={effectiveMode === 'crafted' && volume !== null ? volume.templateKey : undefined}
       data-chapter-accent={document.chapterAccent ?? 'primary'}

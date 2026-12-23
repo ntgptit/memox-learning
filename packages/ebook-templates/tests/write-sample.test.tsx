@@ -131,7 +131,7 @@ describe('exercise-write sampleAnswer reveal', () => {
     const { getByText } = render(
       <EbookChapterRenderer document={docOf(writeBlock())} host={makeHost({ answers: answer('ws', 'ws-2', '봄이에요.', false) })} />,
     )
-    expect((getByText('ebook.exercise.check') as HTMLButtonElement).getAttribute('aria-disabled')).toBe('true')
+    expect((getByText('ebook.exercise.check') as HTMLButtonElement).disabled).toBe(true)
   })
 
   it('shows dialogue samples line by line with their speakers', () => {

@@ -80,8 +80,8 @@ export function BookBlankInput({
       const contentEm = value.length > 0 ? Math.min(36, Math.ceil(value.length * 1.1) + 1.5) : 0
       widthStyle = { width: `${String(Math.max(baseEm, contentEm))}em` }
     } else {
-      const baseChars = minChars !== undefined ? Math.max(7, Math.min(36, minChars)) : 7
-      widthStyle = { width: `${Math.max(baseChars, Math.min(36, value.length + 3))}ch` }
+      const maxChars = minChars === undefined ? 26 : 36
+      widthStyle = { width: `${Math.max(7, Math.min(maxChars, Math.max(minChars ?? 0, value.length + 3)))}ch` }
     }
   }
 

@@ -6,40 +6,17 @@ import {
   stripInlineEmphasis,
   type InlineNode,
 } from '../schema/inline-text.ts'
+import { InlineTextRun } from './inline-text-run.tsx'
 
 export { stripInlineEmphasis }
 
 const OPEN_PAREN_END = /([(\uFF08])$/
 const CLOSE_PAREN_START = /^([)\uFF09][.,\u3002\uFF0C]?)/
-const GRAMMAR_FORM_RE = /((?:★)?[–~](?:\([^)\s]{1,5}\))?[가-힣ㄱ-ㅎㅏ-ㅣ/]{1,10}(?:\([^)\s]{1,4}\))?)/g
+/** Signs a kit may want to set apart from the words around them. */
+const TEXT_RUN_SIGN = /[★–~]/
 
-function renderStarPrefixed(text: string, keyPrefix: string): ReactNode {
-  if (!text.includes('★')) return text
-  const pieces = text.split(/(★)/g)
-  return pieces.map((piece, i) =>
-    piece === '★' ? (
-      <sup key={`${keyPrefix}-st-${String(i)}`} className="eb-star-mark">
-        ★
-      </sup>
-    ) : (
-      piece
-    ),
-  )
-}
-
-function renderGrammarSafeText(text: string, keyPrefix: string): ReactNode {
-  if (!text.includes('–') && !text.includes('~')) return renderStarPrefixed(text, keyPrefix)
-  const parts = text.split(GRAMMAR_FORM_RE)
-  if (parts.length <= 1) return renderStarPrefixed(text, keyPrefix)
-  return parts.map((part, idx) =>
-    idx % 2 === 1 ? (
-      <span key={`${keyPrefix}-gf-${String(idx)}`} data-grammar-form="true" className="whitespace-nowrap">
-        {renderStarPrefixed(part, `${keyPrefix}-gf-${String(idx)}`)}
-      </span>
-    ) : (
-      renderStarPrefixed(part, `${keyPrefix}-tx-${String(idx)}`)
-    ),
-  )
+function renderTextRun(text: string, key: string): ReactNode {
+  return TEXT_RUN_SIGN.test(text) ? <InlineTextRun key={key} text={text} /> : text
 }
 
 function renderBlankNode(node: Extract<InlineNode, { kind: 'blank' }>, key: string, bare = false): ReactNode {
@@ -87,7 +64,7 @@ function renderNodes(nodes: readonly InlineNode[], prefix: string): ReactNode[] 
         }
         continue
       }
-      out.push(renderGrammarSafeText(node.text, key))
+      out.push(renderTextRun(node.text, key))
       idx += 1
       continue
     }
@@ -155,7 +132,7 @@ function renderNodes(nodes: readonly InlineNode[], prefix: string): ReactNode[] 
 
 export function renderInlineEmphasis(text: string | undefined): ReactNode {
   if (text === undefined) return null
-  if (!hasFastInlineSyntax(text)) return renderGrammarSafeText(text, 't')
+  if (!hasFastInlineSyntax(text)) return renderTextRun(text, 't')
   return renderNodes(parseInlineNodes(text), 'n')
 }
 

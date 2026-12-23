@@ -61,6 +61,7 @@ export type {
   QuestionBlockPromptProps,
   QuestionItemFrameProps,
   QuestionPresentationStrategy,
+  TextPresentationStrategy,
   VisualOptionCardRenderProps,
   WriteSurfaceRenderProps,
   WriteSurfaceStrategy,

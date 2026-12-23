@@ -396,7 +396,7 @@ describe('Book 3 exercise-set: renderer', () => {
       t: (key, values) => (values ? `${key}:${JSON.stringify(values)}` : key),
     })
     const { container, getByText } = render(<EbookChapterRenderer document={docOf(set)} host={host} />)
-    expect((getByText('ebook.exercise.check') as HTMLButtonElement).getAttribute('aria-disabled')).toBe('true')
+    expect((getByText('ebook.exercise.check') as HTMLButtonElement).disabled).toBe(true)
     expect(container.textContent).not.toContain('ebook.exercise.score')
     expect(container.textContent).not.toContain('ebook.grade.draft')
     const writePart = container.querySelector('[data-exercise-part="p2"]')!

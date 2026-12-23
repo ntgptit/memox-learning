@@ -86,6 +86,7 @@ function GroupStimulus({
   pictureLeft?: boolean
 }): ReactNode {
   const host = useHost()
+  const { capabilities } = useKit()
   const parts = group.prompt === undefined ? {} : bilingualText(host, group.prompt, translationKey.groupPrompt(blockId, group.groupId))
   const src = group.assetId ? host.resolveMediaUrl(group.assetId) : null
   const meta = group.assetId ? host.resolveMediaMeta?.(group.assetId) : undefined
@@ -96,8 +97,6 @@ function GroupStimulus({
     group.alt ??
     meta?.alt
   const resolvedAlt = stripInlineEmphasis(rawAlt) ?? host.t('ebook.exercise.groupPicture', { n: groupNumber })
-  const aspectStyle =
-    meta?.width && meta?.height ? { aspectRatio: `${String(meta.width)} / ${String(meta.height)}` } : undefined
   if (!parts.source && !parts.translated && !group.assetId) return null
   return (
     <div
@@ -116,17 +115,17 @@ function GroupStimulus({
             data-media-slot={group.assetId}
             className="mx-auto max-h-80 w-auto max-w-full rounded-lg object-contain"
           />
+        ) : capabilities.MissingPicture !== undefined ? (
+          <capabilities.MissingPicture
+            place="group"
+            slotId={group.assetId}
+            name={resolvedAlt}
+            description={rawAlt}
+            descriptionLang={host.showTranslation && (host.translations[translationKey.groupAlt(blockId, group.groupId)] || useMetaAlt) ? host.translationLang : undefined}
+            aspectRatio={meta?.width && meta?.height ? `${String(meta.width)} / ${String(meta.height)}` : undefined}
+          />
         ) : (
-          <div
-            role="img"
-            aria-label={resolvedAlt}
-            lang={host.showTranslation && (host.translations[translationKey.groupAlt(blockId, group.groupId)] || useMetaAlt) ? host.translationLang : undefined}
-            data-media-slot={group.assetId}
-            style={aspectStyle}
-            className="eb-image-placeholder flex min-h-24 w-full items-center justify-center rounded-lg border border-dashed border-border p-3 text-center text-xs"
-          >
-            {rawAlt ? renderInlineEmphasis(rawAlt) : null}
-          </div>
+          <div className="eb-image-placeholder h-24 w-full rounded-lg" aria-hidden="true" />
         )
       ) : null}
       {parts.source ? <p className="whitespace-pre-line text-pretty text-base leading-relaxed">{renderInlineEmphasis(parts.source)}</p> : null}
@@ -236,6 +235,8 @@ export function FillChoiceSegment({
   onPick: (optionId: string) => void
   host: EbookRuntimeHost
 }): ReactNode {
+  const { strategies } = useKit()
+  const ChoiceMark = strategies.question.InlineChoiceMark
   const picked = answer?.kind === 'choice' ? answer.optionIds[0] : undefined
   return (
     <span data-fill-choice={choiceId} data-grade-status={status} className="inline-flex max-w-full flex-wrap items-baseline gap-1.5">
@@ -246,7 +247,15 @@ export function FillChoiceSegment({
             const isCorrectRevealed = correctOptionId === opt.optionId
             const isWrongSelected = status === 'incorrect' && isSelected
             const isCorrectSelected = status === 'correct' && isSelected
-            const button = (
+            const control = (
+              <BookChoiceButton key={opt.optionId} compact disabled={disabled} selected={isSelected} onClick={() => onPick(opt.optionId)}>
+                {renderInlineEmphasis(opt.label)}
+                {ChoiceMark && isWrongSelected ? <ChoiceMark state="wrong" /> : null}
+                {ChoiceMark && isCorrectSelected ? <ChoiceMark state="correct" /> : null}
+                {ChoiceMark && isCorrectRevealed ? <ChoiceMark state="revealed" /> : null}
+              </BookChoiceButton>
+            )
+            const button = ChoiceMark === undefined ? control : (
               <span
                 key={opt.optionId}
                 data-correct-answer={isCorrectRevealed ? 'true' : undefined}
@@ -255,27 +264,7 @@ export function FillChoiceSegment({
                 data-choice-correct-selected={isCorrectSelected ? 'true' : undefined}
                 className="eb-fill-choice-opt inline-flex items-center"
               >
-                <BookChoiceButton
-                  compact
-                  disabled={disabled}
-                  selected={isSelected}
-                  onClick={() => onPick(opt.optionId)}
-                >
-                  {renderInlineEmphasis(opt.label)}
-                  {isWrongSelected ? (
-                    <span className="sr-only"> {host.t('ebook.grade.incorrect')}</span>
-                  ) : null}
-                  {isCorrectSelected ? (
-                    <span aria-hidden="true" className="ml-1 font-bold text-[var(--eb-grade-correct-ink)]">
-                      ✓
-                    </span>
-                  ) : null}
-                  {isCorrectRevealed ? (
-                    <span data-revealed-correct="" className="ml-1 font-bold text-[var(--eb-grade-correct-ink)]">
-                      ✓<span className="sr-only"> {host.t('ebook.exercise.correctOptionMark')}</span>
-                    </span>
-                  ) : null}
-                </BookChoiceButton>
+                {control}
               </span>
             )
             if (!trailing || optIdx !== options.length - 1) return button

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 
 import type { EbookRuntimeHost } from '../host/runtime-host.ts'
 import { useHost } from '../kit/context.tsx'
+import type { ResolvedOptionalCapabilities } from '../kit/contract.ts'
 import { renderInlineEmphasis, stripInlineEmphasis } from '../primitives/index.ts'
 import {
   exerciseBlockItems,
@@ -115,74 +116,40 @@ export function BilingualPrompt({
 }
 
 export function renderItemMedia(
-  host: EbookRuntimeHost,
+  { host, capabilities }: { readonly host: EbookRuntimeHost; readonly capabilities: ResolvedOptionalCapabilities },
   media: { flagCode?: string; assetId?: string; alt?: string },
   alt: string,
   size?: 'large',
 ): ReactNode {
   if (media.flagCode) return <EbookFlagSvg code={media.flagCode} />
-  if (media.assetId) {
-    const src = host.resolveMediaUrl(media.assetId)
-    const meta = host.resolveMediaMeta?.(media.assetId)
-    const useMetaAlt = host.showTranslation && Boolean(meta?.alt)
-    const rawAlt = useMetaAlt ? meta!.alt! : (media.alt ?? meta?.alt ?? alt)
-    const resolvedAlt = stripInlineEmphasis(rawAlt)
-    const aspectStyle =
-      meta?.width && meta?.height ? { aspectRatio: `${String(meta.width)} / ${String(meta.height)}` } : undefined
-    if (size === 'large') {
-      if (src) {
-        return (
-          <img
-            src={src}
-            alt={resolvedAlt}
-            data-media-size="large"
-            data-media-slot={media.assetId}
-            className="max-h-56 w-auto max-w-full shrink-0 rounded-lg object-contain"
-          />
-        )
-      }
-      return (
-        <div
-          role="img"
-          aria-label={resolvedAlt}
-          lang={useMetaAlt ? host.translationLang : undefined}
-          data-media-size="large"
-          data-media-slot={media.assetId}
-          style={aspectStyle}
-          className="eb-image-placeholder flex min-h-24 w-40 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-dashed border-border p-3 text-center text-xs"
-        >
-          <span data-slot="placeholder-label" className="line-clamp-4">{renderInlineEmphasis(rawAlt)}</span>
-        </div>
-      )
-    }
-    if (src) {
-      return (
-        <img
-          src={src}
-          alt={resolvedAlt}
-          data-media-size="default"
-          data-media-slot={media.assetId}
-          className="size-8 shrink-0 rounded object-cover"
-        />
-      )
-    }
-    if (media.alt || meta?.alt) {
-      return (
-        <div
-          role="img"
-          aria-label={resolvedAlt}
-          lang={useMetaAlt ? host.translationLang : undefined}
-          data-media-size="default"
-          data-media-slot={media.assetId}
-          style={aspectStyle}
-          className="eb-image-placeholder flex min-h-20 w-28 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-dashed border-border p-2 text-center text-xs sm:w-32"
-        >
-          <span data-slot="placeholder-label" className="line-clamp-4">{renderInlineEmphasis(rawAlt)}</span>
-        </div>
-      )
-    }
+  if (!media.assetId) return null
+  const src = host.resolveMediaUrl(media.assetId)
+  const meta = host.resolveMediaMeta?.(media.assetId)
+  const useMetaAlt = host.showTranslation && Boolean(meta?.alt)
+  const rawAlt = useMetaAlt ? meta!.alt! : (media.alt ?? meta?.alt ?? alt)
+  const resolvedAlt = stripInlineEmphasis(rawAlt)
+  if (src) {
+    return (
+      <img
+        src={src}
+        alt={resolvedAlt}
+        data-media-size={size ?? 'default'}
+        data-media-slot={media.assetId}
+        className={size === 'large' ? 'max-h-56 w-auto max-w-full shrink-0 rounded-lg object-contain' : 'size-8 shrink-0 rounded object-cover'}
+      />
+    )
   }
-  return null
+  if (capabilities.MissingPicture === undefined || (size === undefined && !media.alt && !meta?.alt)) return null
+  return (
+    <capabilities.MissingPicture
+      place={size === 'large' ? 'item-large' : 'item'}
+      slotId={media.assetId}
+      name={resolvedAlt}
+      description={rawAlt}
+      descriptionLang={useMetaAlt ? host.translationLang : undefined}
+      aspectRatio={meta?.width && meta?.height ? `${String(meta.width)} / ${String(meta.height)}` : undefined}
+    />
+  )
 }
 
 export function ungradedAnswerIds(block: Exclude<EbookExerciseBlock, { kind: 'exercise-set' }>): Set<string> {

@@ -74,7 +74,7 @@ export function ExerciseChoiceView({ block, session }: { block: ChoiceBlock; ses
     const promptText = promptParts.source ?? promptParts.translated
     const { bubbles, rest: stemLines } = splitBubbleLines(item.lines)
     const itemMedia = withPictureBubbles(
-      renderItemMedia(host, item, promptText ?? `#${itemLabel}`, block.payload.mediaSize),
+      renderItemMedia(session, item, promptText ?? `#${itemLabel}`, block.payload.mediaSize),
       bubbles.map((line) => ({ lineId: line.lineId, kind: line.bubble, speaker: line.speaker, content: <ChoiceLineText line={line} host={host} /> })),
     )
     const linesNode = <ChoiceLinesStem itemId={item.itemId} lines={stemLines} host={host} />

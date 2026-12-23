@@ -16,10 +16,12 @@ import { wordBankColumns } from './cue-table-helpers.tsx'
 import { KgiuCueTable } from './cue-table.tsx'
 import { KgiuExerciseMatch } from './match-exercise.tsx'
 import { KgiuDialogueBlock, KgiuExampleBox, KgiuLabeledDiagram } from './media-blocks.tsx'
+import { KgiuMissingPicture } from './missing-picture.tsx'
 import { KgiuFrameGroup } from './page-layout-helpers.tsx'
 import { createKgiuPageLayout, kgiuPageLayout } from './page-layout.tsx'
 import { createKgiuQuestionStrategy } from './question-strategy.tsx'
 import { KgiuSpeakingDrill } from './speaking-drill.tsx'
+import { kgiuTextPresentation } from './text-presentation.tsx'
 
 export {
   createKgiuPageLayout,
@@ -241,6 +243,7 @@ export const kgiuSeriesOptionalCapabilities: EbookOptionalCapabilities = {
   SpeakingDrill: (props) => <KgiuSpeakingDrill {...props} />,
   ExerciseMatch: (props) => <KgiuExerciseMatch {...props} />,
   IllustrationGallery: (props) => <KgiuIllustrationGallery {...props} />,
+  MissingPicture: (props) => <KgiuMissingPicture {...props} />,
   WordBank: ({ words }) => (
     <div data-word-bank="" data-word-columns={wordBankColumns(words)} className="kgiu-word-bank flex flex-wrap items-center gap-x-5 gap-y-2 rounded-lg border border-[var(--eb-paper-edge)] bg-[var(--eb-paper)] px-4 py-2.5">
       <span className="kgiu-word-bank-badge shrink-0 rounded px-2 py-0.5 font-sans text-xs font-bold leading-none">보기</span>
@@ -277,5 +280,6 @@ export const kgiuSeriesKit: EbookTemplateKit = defineEbookKit({
     question: createKgiuQuestionStrategy(),
     exerciseBehavior: retryThenRevealBehavior,
     audioTrigger: kgiuDiscAudioStrategy,
+    text: kgiuTextPresentation,
   },
 })

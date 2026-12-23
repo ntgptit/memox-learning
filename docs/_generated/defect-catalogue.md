@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 22 | 2 | 3 | 17 | 4 | 48 |
+| Lỗi kỹ thuật | 22 | 2 | 3 | 18 | 4 | 49 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 0 | 2 |
-| **Tổng** | **24** | **2** | **3** | **17** | **4** | **50** |
+| **Tổng** | **24** | **2** | **3** | **18** | **4** | **51** |
 
 Chưa sửa (`OPEN`): **1**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **50/50** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **51/51** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -52,6 +52,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-ebook-core-book-presentation-leak](#2026-12-23-ebook-core-book-presentation-leak) | Kiểu trình bày riêng của bộ KGIU (appearance, lớp kgiu-*, cờ boolean trên Strategy, CSS bám thẻ con) rò vào Core | verification-gap | major | FIXED | review |
 | [2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility) | CSS chung của Core đặt content-visibility: auto lên mọi sách gây paint containment cắt tràn | ui-regression | major | FIXED | review |
 | [2026-12-23-ebook-core-cue-table-cell-lines-row-key](#2026-12-23-ebook-core-cue-table-cell-lines-row-key) | cue-table có ô dùng lines nhưng không có cellId vẫn bị đòi khoá line:<row.lineId> | data-integrity | major | FIXED | review |
+| [2026-12-23-ebook-core-drew-published-books-differently](#2026-12-23-ebook-core-drew-published-books-differently) | Bản dựng KGIU làm sách Korean General và TOPIK đang phát hành vẽ khác main | ui-regression | major | FIXED | review |
 | [2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip) | Đoạn văn nhiều ô trống bị ép flex ngắt dòng, mất xuống dòng \n trong segments, bóng cuộn bảng bị che và khung ảnh thiếu bị tràn chữ | ui-regression | major | FIXED | review |
 | [2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading) | exercise-session đọc sai số câu theo chỉ số ô trống, còn lựa chọn trong câu (FillChoiceSegment) thiếu viền đỏ/xanh sau khi chấm | a11y | major | FIXED | review |
 | [2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics](#2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics) | Core bảng dùng chỉ số mảng bỏ qua rowSpan làm sai thẻ th, còn chân bài dùng disabled và selector :first-child gây mất focus và tô nhầm nút | ui-regression | major | FIXED | review |
@@ -105,7 +106,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `default-behaviour-unoverridden` | 3 · **lặp lại** | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background), [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking), [2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics](#2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics) |
 | `transient-state-as-stable` | 4 · **lặp lại** | [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused), [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card), [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers), [2026-12-23-ebook-progressive-mount-anchor-overwrite](#2026-12-23-ebook-progressive-mount-anchor-overwrite) |
 | `unstable-dependency-loop` | 0 | — |
-| `shared-change-unchecked-consumers` | 3 · **lặp lại** | [2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility), [2026-12-23-ebook-kgiu-bullet-rule-outranked-volume](#2026-12-23-ebook-kgiu-bullet-rule-outranked-volume), [2026-12-23-ebook-kgiu-css-names-core-utility](#2026-12-23-ebook-kgiu-css-names-core-utility) |
+| `shared-change-unchecked-consumers` | 4 · **lặp lại** | [2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility), [2026-12-23-ebook-core-drew-published-books-differently](#2026-12-23-ebook-core-drew-published-books-differently), [2026-12-23-ebook-kgiu-bullet-rule-outranked-volume](#2026-12-23-ebook-kgiu-bullet-rule-outranked-volume), [2026-12-23-ebook-kgiu-css-names-core-utility](#2026-12-23-ebook-kgiu-css-names-core-utility) |
 | `partial-rollout` | 9 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment), [2026-12-23-ebook-fill-line-breaks-dropped-in-lines](#2026-12-23-ebook-fill-line-breaks-dropped-in-lines), [2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale), [2026-12-23-ebook-kgiu-ui11-reading-details](#2026-12-23-ebook-kgiu-ui11-reading-details), [2026-12-23-ebook-reader-missing-resolve-media-meta](#2026-12-23-ebook-reader-missing-resolve-media-meta) |
 | `bulk-edit-collateral` | 0 | — |
 | `contract-mismatch` | 5 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error), [2026-12-23-ebook-core-cue-table-cell-lines-row-key](#2026-12-23-ebook-core-cue-table-cell-lines-row-key), [2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading) |
@@ -211,6 +212,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Kiểm tra StudyCard có Header giữ vạch trong luồng flex và thẻ không có Header không sinh study-card-rule. ([2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus))
 - [ ] `test`: Cấm các class focus-visible:ring-* cạnh tranh trên trường nhập và focus-visible:border-ring trên Button/TabsTrigger/Toggle/Badge. ([2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus))
 - [ ] `guard`: Guard trong architecture-guard.test.ts chặn content-visibility và contain: paint|strict|content trong mọi tệp src/core/styles/*.css, buộc volume tự bật dưới [data-book=<templateKey>]. ([2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility))
+- [ ] `test`: Vẽ dữ liệu mẫu bằng từng tập ngoài KGIU và bằng chế độ đọc, ghim bề rộng ô trống, ★, dạng ngữ pháp, xuống dòng, thẻ ngôn ngữ, nút Kiểm tra, dấu trên lựa chọn, tên bảng. ([2026-12-23-ebook-core-drew-published-books-differently](#2026-12-23-ebook-core-drew-published-books-differently))
+- [ ] `convention`: Hướng dẫn thiết kế: mặc định của Core là hình đang phát hành, kiểu mới do kit bật; trước khi gộp so từng trang với `main` ở hai bề rộng và các trạng thái. ([2026-12-23-ebook-core-drew-published-books-differently](#2026-12-23-ebook-core-drew-published-books-differently))
 - [ ] `test`: Test trong `kgiu-ui4-blockers.test.tsx` kiểm nhánh `given` không có `whitespace-nowrap`, `.eb-f-glue` dính đuôi không khoảng trắng, và `size: line` vẽ `<textarea>`. ([2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width))
 - [ ] `guard`: Bổ sung đo tràn chữ `input`/`textarea` (`scrollWidth > clientWidth`) và vùng chạm ≥ 44 px vào `tools/ebook-pipeline/audit-lab.mjs`. ([2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width))
 - [ ] `test`: Unit test trong `kgiu-ui4-blockers.test.tsx` kiểm `xs` blank, `passage-box` không bật flex, tách dòng ` ` ở `segments`, `columns-2`/`columns-3` và `{{blank}}` trần vs ngoặc. ([2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip))
@@ -1336,6 +1339,49 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `test`: Unit test trong `kgiu-core-c5-c8-c9.test.tsx` phủ hàng chỉ có `cell.lines`, hàng trộn chữ thường với `cell.lines` và hàng thường. (`packages/ebook-templates/tests/kgiu-core-c5-c8-c9.test.tsx`)
 - **File liên quan:** `packages/ebook-templates/src/core/schema/document.ts`, `packages/ebook-templates/src/core/schema/index.ts`, `packages/ebook-templates/src/core/blocks/content-blocks.tsx`, `packages/ebook-templates/tests/kgiu-core-c5-c8-c9.test.tsx`, `tools/ebook-pipeline/verify-chapter.ts`
 - **Thẻ:** `ebook`, `core`, `schema`, `cue-table`, `translation-keys`
+
+<a id="2026-12-23-ebook-core-drew-published-books-differently"></a>
+### 2026-12-23-ebook-core-drew-published-books-differently — Bản dựng KGIU làm sách Korean General và TOPIK đang phát hành vẽ khác main
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `shared-change-unchecked-consumers`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Người dùng nói:**
+  > "Lỗi chặn merge: hình sách đang phát hành đổi so với main."
+- **Triệu chứng:**
+  So với `main`, 54/171 trang của 10 chương mẫu sách cũ vẽ khác: ô trống rộng theo độ dài đáp án, dấu ★ nhỏ và nhô lên, dạng ngữ pháp bị giữ trên một dòng, đoạn có xuống dòng bị tách, chữ Hàn rộng thêm 1–2 % ở dấu cách. Sau khi chấm bài còn khác nút Kiểm tra bị khoá, dấu trên lựa chọn trong câu, ô trống ở điện thoại; chế độ đọc thừa 8 px dưới tên bảng. Ở 114 chương còn thêm 10 trang: khung giấy quanh bài điền có `surface`, chữ mô tả trong ô thay tranh, dòng dịch trùng nguyên văn bị ẩn.
+- **Nguyên nhân trực tiếp:**
+  Các kiểu vẽ viết cho KGIU nằm thẳng trong Core (`book-inline-text`, `book-blank-input`, `exercise-fill-*`, `exercise-footer`, `ebook-chapter-renderer`, `primitives.css`) và chạy cho mọi sách. Riêng chữ rộng thêm là do Core luôn ghi `lang="ko"` ở gốc sách, làm Noto Sans KR dùng dấu cách rộng hơn.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao sách cũ đổi hình: kiểu vẽ của KGIU nằm trong Core, không qua kit.
+  2. Vì sao nằm trong Core: chúng được viết như bản vá chung (dễ đọc, dễ bấm), không mang tên KGIU, nên guard cấm Core biết KGIU không thấy.
+  3. Vì sao không ai thấy hình đổi: test hồi quy của sách cũ chỉ ghim cấu trúc của một tài liệu mẫu, không ghim bề rộng ô trống, ★, thẻ ngôn ngữ; các lượt trước báo 0 trang đổi dựa trên bộ mẫu không có những chỗ này.
+- **Nguyên nhân gốc:**
+  Luật "sách cũ giữ nguyên hình" chỉ được kiểm bằng tên gọi trong Core, không bằng kết quả vẽ; thay đổi chung không có tên sách lọt qua.
+- **Cách sửa:**
+  Core trở về hình của `main`. KGIU tự bật phần của mình: strategy tùy chọn `text`, `QuestionPresentationStrategy.InlineChoiceMark`, `ExerciseBehaviorStrategy.idleCheckButton`, `text.repeatedTranslation`, mảnh `MissingPicture`, và `styles/controls.css` cho ô trống, viền focus, bảng cuộn ngang. Các test của sách cũ trở lại kiểm nút `disabled`.
+- **Phát hiện thế nào:**
+  Phiên Lead vẽ cùng các chương đã phát hành bằng bản `main` và bản nhánh rồi so từng trang; phần sau khi chấm và chế độ đọc do bộ so mở rộng thêm các trạng thái đó.
+- **Vì sao lọt qua các kiểm tra:**
+  Không lượt nào vẽ chương thật của sách cũ bằng bản `main` để so. Test đơn vị của nút Kiểm tra và cây DOM được sửa theo hành vi mới, thay vì báo rằng hành vi cũ đã mất.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Mọi sách đã phát hành (trở về hình cũ) và KGIU ở chế độ đọc (dùng kit đọc chung nên cũng theo hình cũ).
+  - Đã kiểm: Bộ so từng trang với `main` (chữ, vị trí, màu, viền, bóng, độ mờ) ở 1280 và 360 px; số đo ghi trong báo cáo UI-12. Trên bản dựng fa69d68 bộ so báo 54/171 trang khác ở 10 chương mẫu, sau khi sửa: 0. (`packages/ebook-templates/tests/published-books-drawing.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `git diff origin/main -- packages/ebook-templates/src/core`
+  - `fixed` packages/ebook-templates/src/core/blocks/exercise-footer.tsx: Nút Kiểm tra khi chưa có gì để chấm: `disabled` như cũ, KGIU chọn `reachable`.
+  - `fixed` packages/ebook-templates/src/core/blocks/exercise-groups.tsx: Dấu đúng, sai trên lựa chọn trong câu chỉ vẽ khi kit có `InlineChoiceMark`.
+  - `fixed` packages/ebook-templates/src/core/primitives/book-cue-table.tsx: Phần bên phải tên bảng chỉ có khi bảng có nhãn hoặc track; trước đó khối rỗng thêm 8 px.
+  - `fixed` packages/ebook-templates/src/core/blocks/exercise-fill.tsx: Khung giấy theo `surface` chỉ còn trong `FillBody` của KGIU.
+  - `fixed` packages/ebook-templates/src/core/blocks/translation-text.ts: Dòng dịch trùng nguyên văn: như cũ, chỉ đề bài, chú thích và biểu đồ bỏ; KGIU bỏ ở mọi nơi.
+  - `fixed` packages/ebook-templates/src/core/blocks/exercise-session-helpers.tsx: Tranh không tải được: như cũ, nhóm câu giữ ô trống, câu không vẽ gì; KGIU vẽ ô có mô tả qua `MissingPicture`.
+  - `fixed` packages/ebook-templates/src/core/styles/primitives.css: Viền focus, ô trống 44 px ở điện thoại, bóng cuộn, cột đầu dính chuyển sang CSS của KGIU.
+- **Phòng ngừa:**
+  - `test`: Vẽ dữ liệu mẫu bằng từng tập ngoài KGIU và bằng chế độ đọc, ghim bề rộng ô trống, ★, dạng ngữ pháp, xuống dòng, thẻ ngôn ngữ, nút Kiểm tra, dấu trên lựa chọn, tên bảng. (`packages/ebook-templates/tests/published-books-drawing.test.tsx`)
+  - `convention`: Hướng dẫn thiết kế: mặc định của Core là hình đang phát hành, kiểu mới do kit bật; trước khi gộp so từng trang với `main` ở hai bề rộng và các trạng thái. (`docs/product/features/ebooks/book-design-guide.md`)
+- **File liên quan:** `packages/ebook-templates/src/core/strategies/text-contracts.ts`, `packages/ebook-templates/src/series/korean-grammar-in-use/text-presentation.tsx`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/controls.css`
+- **Thẻ:** `ebooks`, `core`, `kgiu`, `regression`
 
 <a id="2026-12-23-ebook-core-fill-layout-and-hangul-width"></a>
 ### 2026-12-23-ebook-core-fill-layout-and-hangul-width — Core exercise-fill đặt nowrap cho câu mẫu, dùng flex-wrap chèn khoảng trắng giả trước đuôi tiếng Hàn và đo ô bằng đơn vị ch làm cắt chữ Hangul

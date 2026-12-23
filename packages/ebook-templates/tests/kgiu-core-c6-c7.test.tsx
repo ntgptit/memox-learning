@@ -467,9 +467,9 @@ describe('C6 & C7: exercise-fill lines/hints/labels/surface and given worked exa
     expect(blankInputs[0]?.getAttribute('aria-label')).toContain('①')
     expect(fillEl.querySelector('[data-segment-label]')?.textContent).toBe('①')
     expect(fillEl.querySelector('[data-segment-hint]')?.textContent).toContain('맑다')
-    // Check button aria-disabled and no Reset button when unanswered
+    // Check button disabled and no Reset button when unanswered
     const checkBtn = fillEl.querySelector('[data-exercise-footer] button') as HTMLButtonElement | null
-    expect(checkBtn?.getAttribute('aria-disabled')).toBe('true')
+    expect((checkBtn as HTMLButtonElement | null)?.disabled).toBe(true)
     expect(fillEl.textContent).not.toContain('Reset')
 
     // Choice given item renders non-button spans, only real item has clickable buttons

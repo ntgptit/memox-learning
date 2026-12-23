@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 
-import { useHost } from '../kit/context.tsx'
+import { useHost, useKit } from '../kit/context.tsx'
 import { BookGradeBadge, BookInlineResetConfirm } from '../primitives/index.ts'
 import type { EbookAnswerValue, EbookBlockGradeResult, EbookItemGradeStatus } from '../schema/index.ts'
 
@@ -96,6 +96,7 @@ export function ExerciseFooter({
   showScore: boolean
 }): ReactNode {
   const host = useHost()
+  const { idleCheckButton } = useKit().strategies.exerciseBehavior
   const { showResetConfirm, resetAnchorRef, askReset, cancelReset } = reset
   const effectiveScore =
     scoreOverride ?? (grade !== null && grade.gradableCount > 0 ? { correct: grade.correctCount, total: grade.gradableCount } : null)
@@ -108,7 +109,8 @@ export function ExerciseFooter({
           <span data-action="check" data-disabled={checkDisabled ? 'true' : undefined} className="inline-flex">
             <host.controls.Button
               size="md"
-              ariaDisabled={checkDisabled}
+              disabled={checkDisabled && idleCheckButton === 'disabled'}
+              ariaDisabled={checkDisabled && idleCheckButton === 'reachable'}
               dataAction="check"
               variant={pendingCheckableCount > 0 ? 'primary' : anyChecked ? 'outline' : 'secondary'}
               onClick={() => {

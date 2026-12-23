@@ -1,6 +1,10 @@
 import type { ReactNode, RefObject } from 'react'
 
-import type { EbookAudioCue, EbookBlock, EbookExerciseBlock, EbookItemGradeStatus, EbookPageModel, ExerciseItemGroup, ExercisePromptPlacement } from '../schema/index.ts'
+import type { EbookAudioCue, EbookBlock, EbookItemGradeStatus, EbookPageModel, ExerciseItemGroup, ExercisePromptPlacement } from '../schema/index.ts'
+import type { ExerciseBehaviorStrategy, ExerciseQuestionGroupRef } from './behavior-contracts.ts'
+import type { InlineChoiceMarkProps, TextPresentationStrategy } from './text-contracts.ts'
+
+export type { ExerciseBehaviorStrategy, ExerciseQuestionGroupRef, InlineChoiceMarkProps, TextPresentationStrategy }
 
 export type ChartPayload = Extract<EbookBlock, { kind: 'chart' }>['payload']
 
@@ -198,6 +202,8 @@ export interface QuestionPresentationStrategy {
   readonly ItemGroups?: (props: QuestionItemGroupsProps) => ReactNode
   readonly FillBody?: (props: FillBodyRenderProps) => ReactNode
   readonly FillItem?: (props: FillItemRenderProps) => ReactNode
+  /** Drawn inside a choice of a sentence after checking; nothing when absent. */
+  readonly InlineChoiceMark?: (props: InlineChoiceMarkProps) => ReactNode
   readonly ChoiceList: (props: {
     groupProps: Record<string, unknown>
     choiceLayout?: 'stack' | 'row'
@@ -252,42 +258,6 @@ export interface AudioTriggerStrategy {
   readonly Render: (props: AudioTriggerRenderProps) => ReactNode
 }
 
-export interface ExerciseQuestionGroupRef {
-  readonly label: string
-  readonly targetIds: readonly string[]
-}
-
-export interface ExerciseBehaviorStrategy {
-  readonly id: string
-  readonly isItemLocked: (ctx: {
-    readonly showCheckButton: boolean
-    readonly isChecked: boolean
-    readonly liveStatus: EbookItemGradeStatus | undefined
-    readonly isRevealedWrong: boolean
-  }) => boolean
-  readonly canRevealWrongAnswers: (ctx: {
-    readonly incorrectCheckedIds: readonly string[]
-    readonly revealedWrongIds: ReadonlySet<string>
-  }) => boolean
-  readonly computeRevealUpdate: (ctx: {
-    readonly incorrectCheckedIds: readonly string[]
-    readonly revealedWrongIds: ReadonlySet<string>
-    readonly questionGroups: readonly ExerciseQuestionGroupRef[]
-  }) => { readonly nextRevealedIds: ReadonlySet<string>; readonly revealedCount: number } | null
-  readonly isItemAnswerRevealed: (ctx: {
-    readonly itemId: string
-    readonly displayStatus: EbookItemGradeStatus | undefined
-    readonly revealedWrongIds: ReadonlySet<string>
-  }) => boolean
-  readonly computeScoreOverride: (ctx: {
-    readonly blockKind: EbookExerciseBlock['kind']
-    readonly anyChecked: boolean
-    readonly questionGroups: readonly ExerciseQuestionGroupRef[]
-    readonly checkedIds: ReadonlySet<string>
-    readonly liveStatusOf: (itemId: string) => EbookItemGradeStatus | undefined
-  }) => { readonly correct: number; readonly total: number } | null
-}
-
 export interface EbookStrategies {
   readonly pageLayout: PageLayoutStrategy
   readonly chart: ChartRenderStrategy
@@ -295,4 +265,5 @@ export interface EbookStrategies {
   readonly exerciseBehavior: ExerciseBehaviorStrategy
   readonly writeSurface: WriteSurfaceStrategy
   readonly audioTrigger: AudioTriggerStrategy
+  readonly text?: TextPresentationStrategy
 }

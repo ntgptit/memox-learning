@@ -150,6 +150,17 @@ export interface LabeledDiagramCapabilityProps {
   readonly hotspots: readonly LabeledDiagramHotspotView[]
 }
 
+export interface MissingPictureProps {
+  readonly place: 'group' | 'item' | 'item-large'
+  readonly slotId: string
+  /** Name for screen readers. */
+  readonly name: string
+  /** Description to draw in the box. */
+  readonly description?: string
+  readonly descriptionLang?: string
+  readonly aspectRatio?: string
+}
+
 export interface EbookOptionalCapabilities {
   WritingGridCell?: (props: { glyph?: string; guide?: string; trace?: boolean }) => ReactNode
   HangeulStrokeTable?: (props: { caption?: string; rows: readonly HangeulStrokeRow[] }) => ReactNode
@@ -194,6 +205,8 @@ export interface EbookOptionalCapabilities {
     appearance?: string
     frameStyle?: EbookBlockFrameStyle
   }) => ReactNode
+  /** A picture of an exercise that did not load. Without it a group keeps an empty box and an item keeps nothing. */
+  MissingPicture?: (props: MissingPictureProps) => ReactNode
   LabeledDiagramOverlay?: (props: { src: string | null; alt: string; appearance?: string; assetId?: string; zoomable?: boolean; children: ReactNode }) => ReactNode
   LabeledDiagram?: (props: LabeledDiagramCapabilityProps) => ReactNode
   DialogueBlock?: (props: DialogueBlockCapabilityProps) => ReactNode
@@ -204,7 +217,7 @@ export interface EbookOptionalCapabilities {
   }) => ReactNode
 }
 
-type OptionalWithoutDefaultKeys = 'SpeakingDrill' | 'ExerciseMatch' | 'LabeledDiagram' | 'DialogueBlock' | 'ExampleBox'
+type OptionalWithoutDefaultKeys = 'MissingPicture' | 'SpeakingDrill' | 'ExerciseMatch' | 'LabeledDiagram' | 'DialogueBlock' | 'ExampleBox'
 
 export type ResolvedOptionalCapabilities = Required<Omit<EbookOptionalCapabilities, OptionalWithoutDefaultKeys>> &
   Pick<EbookOptionalCapabilities, OptionalWithoutDefaultKeys>

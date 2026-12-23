@@ -117,10 +117,12 @@ export function DefaultCueTable({
             <caption className="border-b border-border bg-muted/40 px-3 py-2 text-left font-semibold text-foreground">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 {caption ? <span>{renderInlineEmphasis(caption)}</span> : null}
-                <div className="flex flex-wrap items-center gap-2">
-                  {badge ? <span className="text-xs font-medium text-muted-foreground">{renderInlineEmphasis(badge)}</span> : null}
-                  {audioCue}
-                </div>
+                {badge || audioCue ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {badge ? <span className="text-xs font-medium text-muted-foreground">{renderInlineEmphasis(badge)}</span> : null}
+                    {audioCue}
+                  </div>
+                ) : null}
               </div>
             </caption>
           ) : null}

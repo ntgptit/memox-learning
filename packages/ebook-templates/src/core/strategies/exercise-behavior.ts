@@ -2,6 +2,7 @@ import type { ExerciseBehaviorStrategy } from './contracts.ts'
 
 export const lockOnCheckBehavior: ExerciseBehaviorStrategy = {
   id: 'lock-on-check',
+  idleCheckButton: 'disabled',
   isItemLocked: ({ showCheckButton, isChecked }) => showCheckButton && isChecked,
   canRevealWrongAnswers: () => false,
   computeRevealUpdate: () => null,
@@ -11,6 +12,7 @@ export const lockOnCheckBehavior: ExerciseBehaviorStrategy = {
 
 export const retryThenRevealBehavior: ExerciseBehaviorStrategy = {
   id: 'retry-then-reveal',
+  idleCheckButton: 'reachable',
   isItemLocked: ({ showCheckButton, isChecked, liveStatus, isRevealedWrong }) => {
     if (!showCheckButton || !isChecked) return false
     return liveStatus !== 'incorrect' || isRevealedWrong

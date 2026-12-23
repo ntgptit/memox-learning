@@ -57,7 +57,7 @@ export function ExerciseFillDialogue({
     const describedBy = isContext || allGiven ? undefined : hintId
     const hint = <BookItemHint id={hintId} text={item.hint} />
     const media = renderItemMedia(
-      host,
+      session,
       item,
       item.speaker ?? item.sourceLabel ?? (itemNumber !== null ? `#${fillItemLabels[idx] ?? ''}` : ''),
       block.payload.mediaSize,

@@ -67,7 +67,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
     const { renderBubbleLine } = createFillBodyBuilders({ ...bodyContext, item, media: null, audioCueNode: null })
     const itemMediaNode = withPictureBubbles(
       renderItemMedia(
-        host,
+        session,
         item,
         item.speaker ?? (itemNumber !== null ? `#${fillItemLabels[idx] ?? ''}` : ''),
         block.payload.mediaSize,
@@ -252,11 +252,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
       data-fill-surface={surface}
       data-fill-appearance={appearance}
       data-media-size={block.payload.mediaSize}
-      className={
-        surface
-          ? 'eb-fill-surface flex flex-col gap-3 rounded-xl border border-[var(--eb-paper-edge)] bg-[var(--eb-paper)] p-4'
-          : 'flex flex-col gap-3'
-      }
+      className="flex flex-col gap-3"
     >
       {wordBankNode}
       {materialIds.length > 0 ? <ItemMaterials ids={materialIds} /> : null}

@@ -218,6 +218,8 @@ export interface EbookMediaMeta {
 }
 
 export interface EbookRuntimeHost {
+  /** Set by the renderer from the kit; an application leaves it out. 'hide' drops every translation that only repeats its source; prompts and captions always do. */
+  repeatedTranslation?: 'hide'
   sessionContext: EbookSessionContext
   t: (key: string, values?: Record<string, string | number>) => string
   controls: EbookUiControls

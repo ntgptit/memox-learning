@@ -1,12 +1,13 @@
-import { Fragment, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 import type { EbookRuntimeHost } from '../host/runtime-host.ts'
-import { BookBlankInput, BookGradeBadge, BookRevealDisclosure, renderInlineEmphasis, stripInlineEmphasis } from '../primitives/index.ts'
+import { BookGradeBadge, BookRevealDisclosure, renderInlineEmphasis, stripInlineEmphasis } from '../primitives/index.ts'
 import type { EbookAnswerValue, EbookItemGradeStatus, ExerciseFillSegment } from '../schema/index.ts'
 import { renderInlineFlowSegments, type InlineFlowRenderResult } from './exercise-fill-inline.tsx'
 import { renderFillLines } from './exercise-fill-lines.tsx'
 import { FillChoiceSegment } from './exercise-groups.tsx'
 import { extractLeadingPunctuation } from './exercise-session.tsx'
+import { AnswerBlankInput, FillText } from './fill-text.tsx'
 
 export { renderFillLines, renderInlineFlowSegments, type InlineFlowRenderResult }
 
@@ -79,13 +80,7 @@ export function renderFillSegments({
       const prev = segIdx > 0 ? segments[segIdx - 1] : undefined
       const textToRender = prev !== undefined && prev.kind !== 'text' ? extractLeadingPunctuation(segment.text).rest : segment.text
       if (textToRender.length === 0) return null
-      if (!textToRender.includes('\n')) return <span key={`txt-${segIdx}`}>{renderInlineEmphasis(textToRender)}</span>
-      return textToRender.split('\n').map((part, partIdx) => (
-        <Fragment key={`txt-${segIdx}-${String(partIdx)}`}>
-          {partIdx > 0 ? <span aria-hidden="true" data-segment-break="" className="h-0 basis-full" /> : null}
-          {part.length > 0 ? <span>{renderInlineEmphasis(part)}</span> : null}
-        </Fragment>
-      ))
+      return <FillText key={`txt-${segIdx}`} text={textToRender} />
     }
 
     const next = segments[segIdx + 1]
@@ -191,22 +186,17 @@ export function renderFillSegments({
     const spacingNote = spacingNoteOf?.(segment.blankId)
     const spacingId = spacingNote !== undefined ? `seg-space-${segment.blankId}` : undefined
     const blankDescribedBy = [segDescribedBy, spacingId].filter((id): id is string => id !== undefined).join(' ') || undefined
-    const longestAccepted = (segment.acceptedAnswers ?? []).reduce((max, ans) => Math.max(max, ans.trim().length), 0)
-    const minChars =
-      segment.size === undefined && longestAccepted > 0
-        ? Math.max(7, Math.min(34, Math.round(longestAccepted * 1.45) + 3))
-        : undefined
 
     return (
-      <span key={segment.blankId} data-grade-status={st} className="inline-flex max-w-full flex-wrap items-baseline gap-1.5">
+      <span key={segment.blankId} data-fill-blank="" data-grade-status={st} className="inline-flex flex-wrap items-baseline gap-1.5">
         {labelNode}
-        <span className="inline-flex max-w-full items-baseline whitespace-nowrap">
-          <BookBlankInput
+        <span data-fill-blank="" className="inline-flex items-baseline whitespace-nowrap">
+          <AnswerBlankInput
             value={val}
             ariaLabel={ariaLabel}
             describedBy={blankDescribedBy}
             status={st}
-            minChars={minChars}
+            acceptedAnswers={segment.size === undefined ? segment.acceptedAnswers : undefined}
             sizePreset={segment.size}
             disabled={lockedOf(segment.blankId)}
             onChange={(nextVal) => host.onAnswerChange(refOf(segment.blankId), { kind: 'text', value: nextVal })}

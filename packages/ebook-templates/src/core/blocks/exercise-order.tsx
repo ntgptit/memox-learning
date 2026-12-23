@@ -30,7 +30,7 @@ export function ExerciseOrderView({ block, session }: { block: OrderBlock; sessi
         const isLocked = lockedOf(item.itemId)
         const promptParts = itemPromptPartsOf(item.itemId, item.prompt)
         const promptText = promptParts.source ?? promptParts.translated
-        const itemMedia = renderItemMedia(host, item, promptText ?? `#${idx + 1}`, block.payload.mediaSize)
+        const itemMedia = renderItemMedia(session, item, promptText ?? `#${idx + 1}`, block.payload.mediaSize)
         const tokenMap = new Map(item.tokens.map((t) => [t.optionId, t]))
         const remaining = item.tokens.filter((t) => !placed.includes(t.optionId))
         const hintId = hintIdOf(item)

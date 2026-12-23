@@ -13,7 +13,8 @@ type ChartBlock = Extract<EbookBlock, { kind: 'chart' }>
 
 function translated(host: EbookRuntimeHost, key: string, source: string): string | undefined {
   const raw = resolveTranslation(host, key, source)
-  return raw === undefined ? undefined : stripInlineEmphasis(raw)
+  const text = stripInlineEmphasis(raw)
+  return text === source ? undefined : text
 }
 
 function plainChartPayload(payload: ChartPayload): ChartPayload {

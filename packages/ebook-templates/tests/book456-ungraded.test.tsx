@@ -217,7 +217,7 @@ describe('S2 ungraded choice item', () => {
   it('shows no grade badge for an ungraded item and keeps Check off when only it is answered', () => {
     const answered = makeHost({ answers: { 'sv:sv-1': { value: { kind: 'choice', optionIds: ['sv-1-y'] }, exerciseVersion: 1, checked: false } } })
     const first = render(<EbookChapterRenderer document={docOf(surveyChoice())} host={answered} />)
-    expect((first.getByText('ebook.exercise.check') as HTMLButtonElement).getAttribute('aria-disabled')).toBe('true')
+    expect((first.getByText('ebook.exercise.check') as HTMLButtonElement).disabled).toBe(true)
     first.unmount()
 
     const checked = makeHost({ answers: { 'sv:sv-1': { value: { kind: 'choice', optionIds: ['sv-1-y'] }, exerciseVersion: 1, checked: true } } })
