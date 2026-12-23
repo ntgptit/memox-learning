@@ -12,8 +12,10 @@ import {
   ConfigMissingError,
   DIGITIZED_BOOKS,
   PendingValueError,
-  TRACK_KEY_RE,
+  bookTranslationLanguages,
+  expectedTrackLabel,
   extractPrintedPageNumber,
+  formatTrackRange,
   getBook,
   getDeclaredSlotPrefixes,
   loadAssetMaps,
@@ -40,6 +42,7 @@ const {
   findUnexpectedLocalizedText,
   gradeExerciseBlock,
   isExerciseBlock,
+  parseInlineNodes,
   parseTranslationKey,
   translationKey,
 } = schema
@@ -50,7 +53,7 @@ const EXERCISE_TABLE_CHECKED: string = schema.EXERCISE_TABLE_CHECKED ?? 'checked
 interface UnitSpec {
   accent: 'primary' | 'secondary' | 'tertiary' | 'quaternary'
   startPage: number
-  tracks: Array<{ cd: number; from: number; to: number }>
+  tracks: Array<{ cd?: number; from: number; to: number }>
   trackKeys: string[]
 }
 
@@ -137,7 +140,7 @@ const BOOK_SLOT_REGEX = book.slotGrammar
 // Chapter-ownership regex: supports both textbook uNN and exam cNN prefixes (or custom book.unitSlotRegex) (B28)
 const UNIT_SLOT_REGEX = book.unitSlotRegex ? new RegExp(book.unitSlotRegex) : new RegExp(`^${escP}(?:u|c)(\\d{2})-`)
 const OTHER_PREFIXES = getDeclaredSlotPrefixes(BOOK_NO)
-const trackRangeText = spec.tracks.map((r) => `cd${r.cd}-track-${String(r.from).padStart(2, '0')}..${String(r.to).padStart(2, '0')}`).join(', ')
+const trackRangeText = spec.tracks.map(formatTrackRange).join(', ')
 
 const expectedAccent = args.accent ? String(args.accent) : spec.accent
 const expectedStartPage = args['start-page'] ? Number(args['start-page']) : spec.startPage
@@ -155,7 +158,20 @@ if (expectedStartPage !== spec.startPage) warnings.push(`START_PAGE_ARG: --start
 const unitDir = args['unit-dir'] ? String(args['unit-dir']) : join(book.dir, unit)
 const readJson = (name: string) => JSON.parse(readFileSync(join(unitDir, name), 'utf8').replace(/^\uFEFF/, ''))
 const rawDoc = readJson(`${unit}.document.json`)
-const rawVi = readJson(`${unit}.vi.translations.json`)
+const configuredLangs: string[] = bookTranslationLanguages(book)
+const rawTranslationsByLang = new Map<string, unknown>()
+for (const lang of configuredLangs) {
+  const fileName = `${unit}.${lang}.translations.json`
+  const filePath = join(unitDir, fileName)
+  if (!existsSync(filePath)) {
+    if (lang === 'vi') errors.push(`VI_MAP: missing ${fileName}`)
+    else errors.push(`TRANSLATION_FILE_MISSING(${lang}): missing ${fileName}`)
+    rawTranslationsByLang.set(lang, null)
+  } else {
+    rawTranslationsByLang.set(lang, readJson(fileName))
+  }
+}
+const rawVi = rawTranslationsByLang.get('vi') ?? null
 const rawAudio = readJson(`${unit}.audio-tracks.json`)
 
 const SET_SUBPART_SUFFIX = /[—–-]\s*\(\s*\d+\s*\)\s*$/
@@ -253,6 +269,7 @@ for (const e of strict.errors) errors.push(e)
 
 if (doc.schemaVersion !== 1) errors.push(`Expected schemaVersion 1, got ${doc.schemaVersion}`)
 if (doc.templateKey !== book.templateKey) errors.push(`Expected templateKey ${book.templateKey}, got ${doc.templateKey}`)
+const isKgiu = doc.templateKey.startsWith('korean-grammar-in-use/')
 if (doc.chapterAccent !== expectedAccent) errors.push(`Expected chapterAccent "${expectedAccent}", got "${String(doc.chapterAccent)}"`)
 if (doc.pages.length !== expectedPageCount) errors.push(`Expected ${expectedPageCount} pages, got ${doc.pages.length}`)
 
@@ -269,6 +286,14 @@ doc.pages.forEach((p: any, idx: number) => {
     errors.push(`PAGE_KIND: first page must be "chapter-opener" or "exam-cover", got "${p.pageKind}"`)
   }
 })
+
+if (isKgiu) {
+  for (const block of doc.pages.flatMap((p: any) => p.blocks)) {
+    if (block.kind === 'speaking-drill' && block.payload.modelAssetId && !block.payload.modelAlt) {
+      errors.push(`MODEL_ALT_MISSING(${block.blockId}): modelAssetId needs modelAlt (the Korean alt of the model picture)`)
+    }
+  }
+}
 
 const purityIssues = findUnexpectedLocalizedText(doc)
 for (const issue of purityIssues) errors.push(`PURITY: ${issue.path}: ${issue.text}`)
@@ -296,6 +321,7 @@ const ID_KEYS = new Set([
   'assetId', 'avatarAssetId', 'modelAssetId', 'blockId', 'pageId', 'itemId', 'optionId', 'lineId', 'vocabId', 'cueId',
   'rowId', 'fieldId', 'blankId', 'trackKey', 'pageKind', 'templateKey', 'customTypeId', 'speakerId', 'variant', 'flagCode',
   'romanization', 'categoryId', 'seriesId', 'chartType', 'render', 'axis', 'exclusiveGroup', 'responseLanguage', 'partId', 'groupId', 'choiceId',
+  'cellId', 'frameId', 'appearance', 'surface', 'mediaSize', 'sourceLabel', 'marker', 'tone', 'size',
 ])
 function checkExtraVi(val: unknown, p: string, keyName?: string, foreignAnswer = false): void {
   if (keyName && ID_KEYS.has(keyName)) return
@@ -441,9 +467,9 @@ for (const cue of foundCues) {
     } else if (!expectedTracks.has(cue.trackKey)) {
       errors.push(`AUDIO_TRACK_OUT_OF_UNIT: ${cue.cueId} uses ${cue.trackKey}; ${unit} owns ${trackRangeText}`)
     }
-    const m = TRACK_KEY_RE.exec(cue.trackKey)
-    const expectedLabel = m ? `CD${m[1]} TRACK ${m[2]}` : undefined
-    if (expectedLabel && cue.label !== expectedLabel) errors.push(`AUDIO_CUE_LABEL: ${cue.cueId} label="${String(cue.label)}", expected "${expectedLabel}"`)
+    const expectedLabel = expectedTrackLabel(cue.trackKey)
+    if (!expectedLabel) errors.push(`AUDIO_CUE_INVALID_TRACK: ${cue.cueId} trackKey="${cue.trackKey}"`)
+    else if (cue.label !== expectedLabel) errors.push(`AUDIO_CUE_LABEL: ${cue.cueId} label="${String(cue.label)}", expected "${expectedLabel}"`)
   }
   // Standard blocks require assetId: null; custom listening-transcript audioCue forbids assetId (z.never().optional()) (B41).
   if (cue.isCustomTranscript) {
@@ -464,14 +490,13 @@ if (!Array.isArray(audioListRaw)) {
 } else {
   audioListRaw.forEach((entry: any, i: number) => {
     const tk = typeof (entry?.trackKey ?? entry?.track_key) === 'string' ? String(entry.trackKey ?? entry.track_key).trim() : ''
-    const m = TRACK_KEY_RE.exec(tk)
-    if (!m) {
+    const expectedLabel = expectedTrackLabel(tk)
+    if (!expectedLabel) {
       errors.push(`AUDIO_MANIFEST_INVALID: entry[${i}] has invalid trackKey "${tk}"`)
       return
     }
     if (manifestTrackKeys.has(tk)) errors.push(`AUDIO_MANIFEST_DUPLICATE: ${tk} listed twice in audio-tracks.json`)
     manifestTrackKeys.add(tk)
-    const expectedLabel = `CD${m[1]} TRACK ${m[2]}`
     const actualLabel = typeof entry?.label === 'string' ? entry.label.trim() : ''
     if (actualLabel !== expectedLabel) errors.push(`AUDIO_MANIFEST_BAD_LABEL: ${tk} label="${actualLabel}", expected "${expectedLabel}"`)
   })
@@ -523,7 +548,6 @@ for (const page of doc.pages) {
         for (const ex of block.payload.examples) requiredKeys.add(translationKey.line(ex.lineId))
         break
       case 'speaking-drill':
-        if (!block.payload.prompt) requiredKeys.add(translationKey.prompt(block.blockId))
         break
       case 'artifact-card': {
         const rawVariant = rawBlocks.get(block.blockId)?.payload?.variant
@@ -533,7 +557,7 @@ for (const page of doc.pages) {
         break
       }
       case 'exercise-fill': {
-        if (!block.payload.prompt) requiredKeys.add(translationKey.prompt(block.blockId))
+        if (!block.payload.prompt && !isKgiu) requiredKeys.add(translationKey.prompt(block.blockId))
         const fillItems = itemsOf(block.payload)
         const ctxItems = fillItems.filter((it: any) => it.isContext === true)
         contextRows += ctxItems.length
@@ -559,7 +583,7 @@ for (const page of doc.pages) {
         const items = itemsOf(block.payload)
         const itemsCarryPrompt =
           items.length > 0 && items.every((it: any) => (typeof it.prompt === 'string' && it.prompt.trim().length > 0) || typeof it.continuedFrom === 'string')
-        if (!block.payload.prompt && !itemsCarryPrompt) requiredKeys.add(translationKey.prompt(block.blockId))
+        if (!block.payload.prompt && !itemsCarryPrompt && !isKgiu) requiredKeys.add(translationKey.prompt(block.blockId))
         if (!block.payload.prompt && itemsCarryPrompt) {
           for (const it of items) {
             if (typeof it.prompt !== 'string' || it.prompt.trim().length === 0) continue
@@ -698,30 +722,166 @@ if (!existsSync(trackMapPath)) {
   }
 }
 
+const translationSourceRequiredByLang = new Map<string, string[]>()
 for (const page of rawDoc.pages ?? []) {
   for (const block of page.blocks ?? []) {
     if (block?.kind !== 'exercise-write' || block.payload?.surface !== 'translation') continue
     for (const item of block.payload?.items ?? []) {
       if (!item?.translationSource) continue
       const key = `translationSource:${block.blockId}:${item.itemId}`
-      if (item.translationSource.languageCode === 'vi' && !(key in viRecord)) errors.push(`TRANSLATION_SOURCE_MISSING: ${key} (the Vietnamese source text is the exercise itself)`)
-      if (TRANSLATION_SOURCE_SUPPORTED) requiredKeys.add(key)
+      const srcLang = String(item.translationSource.languageCode)
+      const list = translationSourceRequiredByLang.get(srcLang) ?? []
+      list.push(key)
+      translationSourceRequiredByLang.set(srcLang, list)
+      if (srcLang === 'vi' && !(key in viRecord)) errors.push(`TRANSLATION_SOURCE_MISSING: ${key} (the Vietnamese source text is the exercise itself)`)
+      else if (srcLang !== 'vi') {
+        const srcMap = rawTranslationsByLang.get(srcLang)
+        if (!srcMap || typeof srcMap !== 'object' || Array.isArray(srcMap) || !(key in (srcMap as Record<string, unknown>))) {
+          errors.push(`TRANSLATION_SOURCE_MISSING(${srcLang}): ${key}`)
+        }
+      }
     }
   }
 }
 
-if (rawVi === null || typeof rawVi !== 'object' || Array.isArray(rawVi)) {
-  errors.push('VI_MAP: not a JSON object')
-} else {
-  const viMap = rawVi as Record<string, string>
-  for (const [k, v] of Object.entries(viMap)) {
-    if (typeof v !== 'string' || v.trim().length === 0) errors.push(`VI_EMPTY_VALUE: ${k}`)
-    if (!parseTranslationKey(k)) errors.push(`VI_INVALID_KEY_SYNTAX: ${k}`)
+const cellTranslatedCueRows: Array<{ blockId: string; rowLineId: string; cellKeys: string[] }> = []
+for (const page of doc.pages) {
+  for (const block of page.blocks) {
+    if (block.kind !== 'cue-table') continue
+    for (const row of block.payload.rows) {
+      const cellKeys: string[] = []
+      for (const cell of row.cells) {
+        if (typeof cell !== 'string') {
+          if (cell.cellId !== undefined) {
+            cellKeys.push(translationKey.cell(block.blockId, cell.cellId))
+          }
+          if (cell.lines !== undefined && cell.lines.length > 0) {
+            for (const line of cell.lines) {
+              cellKeys.push(translationKey.line(line.lineId))
+            }
+          }
+        }
+      }
+      if (cellKeys.length > 0) {
+        cellTranslatedCueRows.push({ blockId: block.blockId, rowLineId: row.lineId, cellKeys })
+      }
+    }
   }
-  const coverage = checkTranslationKeyCoverage(doc, viMap, [...requiredKeys])
-  for (const k of coverage.malformed) errors.push(`VI_MALFORMED: ${k}`)
-  for (const k of coverage.unexpected) errors.push(`VI_UNEXPECTED_KEY: ${k}`)
-  for (const k of coverage.missing) errors.push(`VI_MISSING_REQUIRED_KEY: ${k}`)
+}
+
+const validMapsByLang = new Map<string, Record<string, string>>()
+for (const lang of configuredLangs) {
+  const rawLang = rawTranslationsByLang.get(lang)
+  if (rawLang === null || typeof rawLang !== 'object' || Array.isArray(rawLang)) {
+    if (existsSync(join(unitDir, `${unit}.${lang}.translations.json`))) {
+      if (lang === 'vi') errors.push('VI_MAP: not a JSON object')
+      else errors.push(`TRANSLATION_MAP(${lang}): not a JSON object`)
+    }
+    continue
+  }
+  const langMap = rawLang as Record<string, string>
+  validMapsByLang.set(lang, langMap)
+  const prefix = lang === 'vi' ? 'VI' : `TRANSLATION`
+  const tag = lang === 'vi' ? '' : `(${lang})`
+  for (const [k, v] of Object.entries(langMap)) {
+    if (typeof v !== 'string' || v.trim().length === 0) errors.push(`${prefix}_EMPTY_VALUE${tag}: ${k}`)
+    if (!parseTranslationKey(k)) errors.push(`${prefix}_INVALID_KEY_SYNTAX${tag}: ${k}`)
+  }
+  const conflictRowKeys = new Set<string>()
+  for (const row of cellTranslatedCueRows) {
+    const rowKey = translationKey.line(row.rowLineId)
+    if (rowKey in langMap && row.cellKeys.some((ck) => ck in langMap)) {
+      conflictRowKeys.add(rowKey)
+      errors.push(
+        `CUE_TABLE_ROW_AND_CELL_TRANSLATION${tag}(${row.blockId}): row ${row.rowLineId} has both ${rowKey} and cell: translation keys`,
+      )
+    }
+  }
+  const langRequired = [...requiredKeys, ...(TRANSLATION_SOURCE_SUPPORTED ? (translationSourceRequiredByLang.get(lang) ?? []) : [])]
+  const coverage = checkTranslationKeyCoverage(doc, langMap, langRequired)
+  for (const k of coverage.malformed) errors.push(`${prefix}_MALFORMED${tag}: ${k}`)
+  for (const k of coverage.unexpected) {
+    if (conflictRowKeys.has(k)) continue
+    errors.push(`${prefix}_UNEXPECTED_KEY${tag}: ${k}`)
+  }
+  for (const k of coverage.missing) errors.push(`${prefix}_MISSING_REQUIRED_KEY${tag}: ${k}`)
+}
+
+if (configuredLangs.length >= 2 && validMapsByLang.size >= 2) {
+  const unionKeys = new Set<string>()
+  for (const map of validMapsByLang.values()) {
+    for (const k of Object.keys(map)) {
+      if (!k.startsWith('translationSource:')) unionKeys.add(k)
+    }
+  }
+  const sortedUnion = [...unionKeys].sort()
+  for (const key of sortedUnion) {
+    const presentIn: string[] = []
+    const missingIn: string[] = []
+    for (const [lang, map] of validMapsByLang.entries()) {
+      if (key in map) presentIn.push(lang)
+      else missingIn.push(lang)
+    }
+    if (missingIn.length > 0) {
+      for (const lang of missingIn) {
+        errors.push(`TRANSLATION_KEY_PARITY(${lang}): missing key "${key}" present in ${presentIn.join(',')}`)
+      }
+    }
+  }
+}
+
+if (book.forbidEvidenceHighlight === true) {
+  const hasEvidence = (text: unknown): boolean =>
+    typeof text === 'string' && text.includes('==') && typeof parseInlineNodes === 'function'
+      ? parseInlineNodes(text).some((n: { kind: string }) => n.kind === 'evidence')
+      : false
+  const checkForbidden = (blockId: string, where: string, text: unknown): void => {
+    if (hasEvidence(text)) {
+      errors.push(`FORBIDDEN_EVIDENCE_MARKUP(${blockId}): ${where} uses ==...== which is forbidden by D11`)
+    }
+  }
+  const checkKeyAcrossLangs = (blockId: string, key: string): void => {
+    for (const [lang, map] of validMapsByLang.entries()) {
+      if (key in map) checkForbidden(blockId, `${lang}:${key}`, map[key])
+    }
+  }
+  const checkWritePayload = (blockId: string, payload: any, prefix: string): void => {
+    for (const item of payload?.items ?? []) {
+      checkForbidden(blockId, `${prefix}.items[${item.itemId}].sampleAnswer`, item.sampleAnswer)
+    }
+  }
+  for (const page of doc.pages) {
+    for (const block of page.blocks) {
+      if (block.kind === 'dialogue') {
+        checkForbidden(block.blockId, 'dialogue.title', block.payload.title)
+        checkKeyAcrossLangs(block.blockId, translationKey.block(block.blockId))
+        for (const line of block.payload.lines) {
+          checkForbidden(block.blockId, `dialogue.lines[${line.lineId}].text`, line.text)
+          checkKeyAcrossLangs(block.blockId, translationKey.line(line.lineId))
+        }
+      } else if (block.kind === 'page-note') {
+        checkForbidden(block.blockId, 'page-note.title', block.payload.title)
+        checkForbidden(block.blockId, 'page-note.body', block.payload.body)
+        checkKeyAcrossLangs(block.blockId, translationKey.block(block.blockId))
+        checkKeyAcrossLangs(block.blockId, translationKey.note(block.blockId))
+      } else if (block.kind === 'reading-passage') {
+        checkForbidden(block.blockId, 'reading-passage.title', block.payload.title)
+        checkKeyAcrossLangs(block.blockId, translationKey.block(block.blockId))
+        for (const para of block.payload.paragraphs) {
+          checkForbidden(block.blockId, `reading-passage.paragraphs[${para.lineId}].text`, para.text)
+          checkKeyAcrossLangs(block.blockId, translationKey.line(para.lineId))
+        }
+      } else if (block.kind === 'exercise-write') {
+        checkWritePayload(block.blockId, block.payload, 'exercise-write')
+      } else if (block.kind === 'exercise-set') {
+        for (const part of block.payload.parts) {
+          if (part.kind === 'exercise-write') {
+            checkWritePayload(block.blockId, part.payload, `exercise-set.parts[${part.partId}]`)
+          }
+        }
+      }
+    }
+  }
 }
 
 const passed = errors.length === 0 && (!strictWarnings || warnings.length === 0)

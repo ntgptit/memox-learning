@@ -1,0 +1,39 @@
+id: 2026-12-23-ebook-kgiu-undefined-css-variable
+analysis_version: 2
+title: "Khung công thức trong ô ghi chú KGIU không có viền vì CSS gọi biến chưa định nghĩa"
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area: [ebooks]
+class: ui-regression
+pattern: verification-scope-gap
+symptom: |
+  SC 69: bản in có khung viền quanh ba công thức trong ô "Check It Out!", app không có viền dù báo cáo UI-10 ghi K49 đã có viền.
+detection: |
+  So trang app với bản in ở UI-11, rồi đọc `getComputedStyle`: `border: 0px none`.
+direct_cause: |
+  `layout-fields.css` ghi `border: 1px solid var(--kgiu-border-soft)`; biến này không được định nghĩa ở đâu, nên cả khai báo `border` mất hiệu lực và còn đè luật đúng trong bảng màu cuốn Sơ cấp.
+why_chain:
+- "Vì sao mất viền: khai báo dùng biến không có giá trị là không hợp lệ lúc tính, trình duyệt đưa `border` về mặc định."
+- "Vì sao tên biến sai: tên được viết theo dự đoán, không tra danh sách biến của kit."
+- "Vì sao lọt: CSS không báo lỗi khi biến thiếu, repo không có phép kiểm biến, và báo cáo ghi đạt khi chưa đo trên bản build."
+root_cause: |
+  Không có máy kiểm nào đối chiếu biến CSS được đọc với biến được định nghĩa.
+fix: |
+  Dùng `var(--kgiu-table-edge, var(--eb-paper-edge))`, biến có ở cả ba cuốn cho nền sáng và tối.
+regression:
+  risk: none
+  affected: Khung công thức nằm trong ô ghi chú của ba cuốn KGIU.
+  verified: "`check-layout-fields.mjs` đo bề rộng viền trên bản build; xem lại SC 69 cạnh bản in."
+similar:
+  query: "Tách mọi `var(--x)` không có giá trị dự phòng trong CSS của packages/ebook-templates và apps/web, đối chiếu với mọi nơi định nghĩa"
+  results: []
+  note: "Chỉ `--kgiu-border-soft` là biến không được định nghĩa; các biến `--text-*--line-height` của apps/web do Tailwind sinh."
+prevention:
+- type: test
+  what: "`css-variables-guard.test.ts` đỏ khi CSS của gói ebook đọc biến không được định nghĩa mà không có giá trị dự phòng."
+  ref: packages/ebook-templates/tests/css-variables-guard.test.ts
+files:
+- packages/ebook-templates/src/series/korean-grammar-in-use/styles/layout-fields.css
+tags: [ebooks, kgiu, css]

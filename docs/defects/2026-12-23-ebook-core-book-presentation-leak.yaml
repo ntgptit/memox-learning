@@ -1,0 +1,86 @@
+id: 2026-12-23-ebook-core-book-presentation-leak
+analysis_version: 2
+title: "Kiểu trình bày riêng của bộ KGIU (appearance, lớp kgiu-*, cờ boolean trên Strategy, CSS bám thẻ con) rò vào Core"
+status: FIXED
+kind: technical
+found_by: review
+severity: major
+area:
+- ebooks
+class: verification-gap
+pattern: verification-scope-gap
+symptom: |
+  Sau các đợt UI-1..UI-6 (commit 97c5520), so với 51dc476:
+  (V1) Core đọc nghĩa `appearance` trực tiếp ở 17 vị trí trong `exercise-fill.tsx`, `content-blocks.tsx`, `exercise-groups.tsx`, `kit/context.tsx`.
+  (V2) 17 dòng lớp CSS riêng `kgiu-*` xuất hiện trong `core/blocks/exercise-fill.tsx`.
+  (V3) 2 cờ boolean (`retryIncorrectAndReveal`, `inlineFlowFill`) được thêm vào `QuestionPresentationStrategy`.
+  (V4–V5) 6 file Core và 3 file series KGIU vượt trần cỡ file (`exercise-fill` 761, `exercise-fill-segments` 657, `content-blocks` 1706, `kit.tsx` 960, `series.css` 1879), cùng 29 selector CSS trong `series/` và `volumes/` bám trực tiếp thứ tự thẻ con của Core (`.eb-dialogue > div:first-child`, `.eb-example-line-source > p`, `[data-block-kind="artifact-card"] > div`, `table.eb-cue-table-sticky > tbody > tr > td:first-child`).
+detection: |
+  Lead phát hiện khi kiểm kiến trúc đối chiếu commit 51dc476 với 97c5520 theo ADR-0011 sau đợt UI-6.
+reported: |
+  ADR-0011: sách mới chỉ cài Strategy và Volume, Core không biết sách nào đang được vẽ. So 51dc476 với 97c5520 phát hiện V1-V6 rò vào Core và guard chưa bắt được.
+direct_cause: |
+  Triển khai các biến thể `appearance` và hành vi làm lại/xem đáp án trực tiếp bằng `if/else`, class `kgiu-*` và cờ boolean trong `src/core/` thay vì tách Strategy/Capability và móc `data-slot`, trong khi `architecture-guard.test.ts` chỉ kiểm import layer, khóa gốc của `EbookTemplateKit` và `:has(> div` ở `volumes/`.
+why_chain:
+- "Các hợp đồng K (speech-bubble, passage-box, columns-2/3, picture-right, picture-left, translation-box, word-forms, overlay, numbers) được mô tả theo trường `appearance`, nên khi làm nhanh đã nhánh thẳng trong `core/blocks/` và thêm cờ boolean trên `QuestionPresentationStrategy`."
+- "CSS tinh chỉnh bản in được viết nhắm trực tiếp thẻ con của Core (`.eb-* > p`, `.eb-dialogue > div:first-child`) thay vì đặt móc `data-slot` có tên ở Core."
+- "Bộ kiểm tĩnh `architecture-guard.test.ts` chưa có guard AST/regex cho đọc nghĩa `appearance`, lớp riêng của sách trong Core, cờ boolean trên `*Strategy`, cỡ file và selector bám thẻ con trên cả `series/` lẫn `volumes/`."
+root_cause: |
+  Thiếu guard kiến trúc tự động phủ đúng các ranh giới của ADR-0011 (cấm đọc `appearance`, cấm token riêng của sách trong Core, cấm boolean trên `*Strategy`, khóa cỡ file, cấm CSS bám thẻ con trên cả `series/` và `volumes/`), khiến vi phạm tầng lọt qua toàn bộ test chức năng và lint.
+fix: |
+  1) Thêm 5 guard G-a..G-e trong `architecture-guard.test.ts` + `architecture-guard-checks.ts` (chạy đỏ đúng V1–V5 trên 97c5520).
+  2) Ủy quyền bố cục bài điền và nhóm câu hỏi sang `QuestionPresentationStrategy` (`FillBody`, `FillItem`, `ItemGroups`), bỏ `inlineFlowFill` và mọi class `kgiu-*` khỏi `core/blocks/exercise-fill.tsx`, gom layout KGIU vào bảng tra `series/korean-grammar-in-use/fill-layouts.tsx`.
+  3) Tách `retryIncorrectAndReveal` thành Strategy thuần thứ 6 `ExerciseBehaviorStrategy` (`lockOnCheckBehavior` / `retryThenRevealBehavior`) khai báo tường minh ở 100% kit.
+  4) Đưa `translation-box`, `word-forms`, `overlay`, `numbers`, `grid-*`, `sequence-*` sang `optionalCapabilities` (`DialogueBlock`, `ExampleBox`, `LabeledDiagram`, `IllustrationGallery`); gắn móc `data-slot` / `data-sticky-col` ở Core và bỏ toàn bộ 29 selector bám thẻ con trong CSS KGIU.
+  5) Tách 6 file Core và 3 file series KGIU về dưới trần dòng (≤ 300 / ≤ 328 / ≤ 1261), giữ nguyên thứ tự áp CSS và 0 điểm ảnh khác biệt.
+escape: |
+  Toàn bộ unit test chức năng, `core-regression-baseline.test.tsx`, `oxlint` và bộ đo lưới/ảnh chụp chỉ kiểm hành vi hiển thị đúng, còn `architecture-guard.test.ts` cũ thiếu 5 luật G-a..G-e và bỏ sót thư mục `src/series/`.
+regression:
+  risk: medium
+  affected: Toàn bộ renderer bài tập, khối nội dung (`dialogue`, `example-box`, `labeled-diagram`, `illustration-gallery`, `cue-table`) và CSS của bộ KGIU, Tập 1–6 và TOPIK II.
+  verified: Đã chạy đủ 61 file test `@memox/ebook-templates` (gồm `core-regression-baseline.test.tsx` không đổi mốc và 12/12 guard với baseline UI-7 = 0), typecheck/lint/unit `apps/web`, `tools/ebook-pipeline/test-all.mjs`, đối chiếu 332 ảnh `before` vs `after` (0 khác biệt ngoài nhiễu nền 97c5520) và đo tốc độ mở `beginner/unit-05`.
+  ref: packages/ebook-templates/tests/architecture-guard.test.ts
+similar:
+  query: 'pnpm --filter @memox/ebook-templates exec vitest run tests/architecture-guard.test.ts'
+  results:
+  - where: packages/ebook-templates/src/core/blocks/exercise-fill.tsx
+    action: fixed
+    note: "Đã chuyển toàn bộ 17 dòng kgiu-* và 7 chỗ đọc appearance sang series/korean-grammar-in-use/fill-layouts.tsx."
+  - where: packages/ebook-templates/src/core/blocks/content-blocks.tsx
+    action: fixed
+    note: "Đã chuyển 5 chỗ đọc appearance sang optionalCapabilities (DialogueBlock, ExampleBox, LabeledDiagram) và hạ từ 1706 xuống 1106 dòng."
+  - where: packages/ebook-templates/src/core/blocks/exercise-groups.tsx
+    action: fixed
+    note: "Đã chuyển picture-left sang QuestionPresentationStrategy.ItemGroups."
+  - where: packages/ebook-templates/src/core/kit/context.tsx
+    action: fixed
+    note: "Đã bỏ 4 nhánh grid-*/sequence-* khỏi DefaultIllustrationGallery."
+  - where: packages/ebook-templates/src/core/strategies/contracts.ts
+    action: fixed
+    note: "Đã thay 2 cờ boolean bằng FillBody/FillItem và ExerciseBehaviorStrategy."
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/styles/series.css
+    action: fixed
+    note: "Đã thay 29 selector bám thẻ con (series + advanced/beginner palette) sang móc data-slot / data-sticky-col và tách series.css thành 9 file theo đối tượng."
+  note: "Các chỗ có sẵn từ trước (tr-recipe-card, topik/topik-2-recipe:listening-transcript, 1 selector trong recipe.css) giữ trong danh sách ngoại lệ có đếm, không tăng thêm."
+prevention:
+- type: guard
+  what: "5 guard tĩnh G-a..G-e trong architecture-guard.test.ts + architecture-guard-checks.ts (kèm ca vi phạm cố ý cho từng luật) chặn token riêng trong Core, AST đọc appearance trong Core, vượt trần dòng, thành viên boolean trên *Strategy và selector bám thẻ con trong series/volume CSS."
+  ref: packages/ebook-templates/tests/architecture-guard.test.ts
+- type: convention
+  what: "Bổ sung mục 2026-12-23 vào ADR-0011, cập nhật ebook-core-strategy-design.md và thêm bảng 'Muốn thêm kiểu trình bày thì sửa ở đâu' vào book-design-guide.md."
+  ref: docs/product/features/ebooks/book-design-guide.md
+files:
+- packages/ebook-templates/tests/architecture-guard.test.ts
+- packages/ebook-templates/tests/architecture-guard-checks.ts
+- packages/ebook-templates/src/core/strategies/exercise-behavior.ts
+- packages/ebook-templates/src/core/strategies/contracts.ts
+- packages/ebook-templates/src/core/blocks/exercise-fill.tsx
+- packages/ebook-templates/src/core/blocks/content-blocks.tsx
+- packages/ebook-templates/src/series/korean-grammar-in-use/fill-layouts.tsx
+- packages/ebook-templates/src/series/korean-grammar-in-use/media-blocks.tsx
+tags:
+- ebook
+- core-v2
+- strategy
+- architecture-guard
+- refactoring

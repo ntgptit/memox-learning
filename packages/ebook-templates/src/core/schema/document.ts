@@ -6,10 +6,14 @@ import {
   exerciseBlockGroups,
   exerciseBlockItemPaths,
   exerciseBlockItems,
+  exerciseFillItemSegments,
   exerciseSetPartBlocks,
+  hasGivenFillTarget,
+  hasNonGivenFillTarget,
   isExerciseBlock,
   type EbookBlock,
   type EbookContentBlock,
+  type EbookCueTableCell,
 } from './blocks.ts'
 import {
   MAX_PAGE_EVIDENCE_LINKS,
@@ -82,11 +86,22 @@ function collectBlockIds(
       })
       break
     case 'cue-table':
+      if (block.payload.audioCue) emit('cue', block.payload.audioCue.cueId, [...basePath, 'payload', 'audioCue', 'cueId'])
+      block.payload.headerCells?.forEach((cell, cellIdx) => {
+        if (typeof cell === 'string') return
+        if (cell.audioCue) emit('cue', cell.audioCue.cueId, [...basePath, 'payload', 'headerCells', cellIdx, 'audioCue', 'cueId'])
+        cell.lines?.forEach((line, lineIdx) => {
+          emit('line', line.lineId, [...basePath, 'payload', 'headerCells', cellIdx, 'lines', lineIdx, 'lineId'])
+        })
+      })
       block.payload.rows.forEach((row, idx) => {
         emit('line', row.lineId, [...basePath, 'payload', 'rows', idx, 'lineId'])
         row.cells.forEach((cell, cellIdx) => {
           if (typeof cell === 'string') return
           if (cell.audioCue) emit('cue', cell.audioCue.cueId, [...basePath, 'payload', 'rows', idx, 'cells', cellIdx, 'audioCue', 'cueId'])
+          cell.lines?.forEach((line, lineIdx) => {
+            emit('line', line.lineId, [...basePath, 'payload', 'rows', idx, 'cells', cellIdx, 'lines', lineIdx, 'lineId'])
+          })
         })
       })
       break
@@ -104,16 +119,21 @@ function collectBlockIds(
           const itemPath = [...basePath, ...(itemPaths[idx] ?? [])]
           emit('item', item.itemId, [...itemPath, 'itemId'])
           if (item.audioCue) emit('cue', item.audioCue.cueId, [...itemPath, 'audioCue', 'cueId'])
-          item.segments?.forEach((segment, segIdx) => {
+          const emitFillSegment = (segment: ReturnType<typeof exerciseFillItemSegments>[number], segPath: (string | number)[]) => {
             if (segment.kind === 'blank') {
-              emit('item', segment.blankId, [...itemPath, 'segments', segIdx, 'blankId'])
+              emit('item', segment.blankId, [...segPath, 'blankId'])
             }
             if (segment.kind === 'choice') {
-              emit('item', segment.choiceId, [...itemPath, 'segments', segIdx, 'choiceId'])
+              emit('item', segment.choiceId, [...segPath, 'choiceId'])
               segment.options.forEach((opt, optIdx) => {
-                emit('option', opt.optionId, [...itemPath, 'segments', segIdx, 'options', optIdx, 'optionId'])
+                emit('option', opt.optionId, [...segPath, 'options', optIdx, 'optionId'])
               })
             }
+          }
+          item.segments?.forEach((segment, segIdx) => emitFillSegment(segment, [...itemPath, 'segments', segIdx]))
+          item.lines?.forEach((line, lineIdx) => {
+            emit('line', line.lineId, [...itemPath, 'lines', lineIdx, 'lineId'])
+            line.segments.forEach((segment, segIdx) => emitFillSegment(segment, [...itemPath, 'lines', lineIdx, 'segments', segIdx]))
           })
         })
       }
@@ -126,6 +146,9 @@ function collectBlockIds(
           const itemPath = [...basePath, ...(itemPaths[idx] ?? [])]
           emit('item', item.itemId, [...itemPath, 'itemId'])
           if (item.audioCue) emit('cue', item.audioCue.cueId, [...itemPath, 'audioCue', 'cueId'])
+          item.lines?.forEach((line, lineIdx) => {
+            emit('line', line.lineId, [...itemPath, 'lines', lineIdx, 'lineId'])
+          })
           item.options.forEach((opt, optIdx) => {
             emit('option', opt.optionId, [...itemPath, 'options', optIdx, 'optionId'])
           })
@@ -204,6 +227,8 @@ function collectBlockIds(
       exerciseSetPartBlocks(block).forEach((part, partIdx) => collectBlockIds(part, emit, [...basePath, 'payload', 'parts', partIdx]))
       break
     case 'section-heading':
+      if (block.payload.audioCue) emit('cue', block.payload.audioCue.cueId, [...basePath, 'payload', 'audioCue', 'cueId'])
+      break
     case 'page-note':
     case 'divider':
     case 'illustration':
@@ -235,14 +260,33 @@ function collectBlockIds(
 function collectBlockMaterialRefs(
   block: EbookBlock,
   basePath: (string | number)[],
-): Array<{ id: string; path: (string | number)[] }> {
-  const refs: Array<{ id: string; path: (string | number)[] }> = []
+): Array<{ id: string; path: (string | number)[]; level: 'block' | 'item' }> {
+  const refs: Array<{ id: string; path: (string | number)[]; level: 'block' | 'item' }> = []
+  if (
+    block.kind === 'exercise-fill' ||
+    block.kind === 'exercise-choice' ||
+    block.kind === 'exercise-match' ||
+    block.kind === 'exercise-order' ||
+    block.kind === 'exercise-write'
+  ) {
+    block.payload.materialBlockIds?.forEach((id, idx) => {
+      refs.push({ id, path: [...basePath, 'payload', 'materialBlockIds', idx], level: 'block' })
+    })
+  }
+  if (block.kind === 'exercise-fill') {
+    block.payload.groups?.forEach((group, groupIdx) => {
+      group.materialBlockIds?.forEach((id, idx) => {
+        refs.push({ id, path: [...basePath, 'payload', 'groups', groupIdx, 'materialBlockIds', idx], level: 'block' })
+      })
+    })
+    return refs
+  }
   if (block.kind === 'exercise-choice') {
     const itemPaths = exerciseBlockItemPaths(block.payload)
     exerciseBlockItems(block.payload).forEach((item, idx) => {
       const itemPath = [...basePath, ...(itemPaths[idx] ?? [])]
       for (const id of item.materialBlockIds ?? []) {
-        refs.push({ id, path: [...itemPath, 'materialBlockIds'] })
+        refs.push({ id, path: [...itemPath, 'materialBlockIds'], level: 'item' })
       }
     })
     return refs
@@ -250,7 +294,7 @@ function collectBlockMaterialRefs(
   if (block.kind === 'exercise-write') {
     block.payload.items.forEach((item, itemIdx) => {
       for (const id of item.materialBlockIds ?? []) {
-        refs.push({ id, path: [...basePath, 'payload', 'items', itemIdx, 'materialBlockIds'] })
+        refs.push({ id, path: [...basePath, 'payload', 'items', itemIdx, 'materialBlockIds'], level: 'item' })
       }
     })
     return refs
@@ -306,6 +350,7 @@ export function collectImplicitArtifactMaterialPairs(blocks: ReadonlyArray<Ebook
     if (items.length !== 1) continue
     const item = items[0]!
     if (item.prompt !== undefined && item.prompt.trim().length > 0) continue
+    if (item.lines !== undefined && item.lines.length > 0) continue
     if (item.materialBlockIds !== undefined && item.materialBlockIds.length > 0) continue
     if (item.continuedFrom !== undefined) continue
     materialBlocks.set(prev.blockId, prev)
@@ -316,18 +361,63 @@ export function collectImplicitArtifactMaterialPairs(blocks: ReadonlyArray<Ebook
   return { materialBlocks, ownerByMaterialId, materialIdsByExerciseId }
 }
 
+const BLOCK_MATERIAL_KINDS: ReadonlySet<EbookBlock['kind']> = new Set([
+  'illustration',
+  'illustration-gallery',
+  'labeled-diagram',
+  'cue-table',
+  'example-box',
+  'reading-passage',
+  'dialogue',
+  'artifact-card',
+])
+
 function refineMaterialBlocks(page: { blocks: ReadonlyArray<EbookBlock> }, pageIdx: number, ctx: z.RefinementCtx): void {
-  const kinds = new Map(page.blocks.map((block) => [block.blockId, block.kind]))
+  const blockById = new Map(page.blocks.map((block) => [block.blockId, block]))
+  const indexById = new Map(page.blocks.map((block, idx) => [block.blockId, idx]))
   const used = new Set<string>()
   page.blocks.forEach((block, blockIdx) => {
-    for (const { id, path } of collectBlockMaterialRefs(block, ['pages', pageIdx, 'blocks', blockIdx])) {
-      const kind = kinds.get(id)
-      if (kind === undefined) ctx.addIssue({ code: 'custom', path, message: `material block "${id}" is not on the same page` })
-      else if (kind !== 'chart' && kind !== 'cue-table' && kind !== 'illustration') {
+    const refs = collectBlockMaterialRefs(block, ['pages', pageIdx, 'blocks', blockIdx])
+    const blockLevelRefs: Array<{ id: string; path: (string | number)[]; matIdx: number }> = []
+    for (const { id, path, level } of refs) {
+      const target = blockById.get(id)
+      if (target === undefined) {
+        ctx.addIssue({ code: 'custom', path, message: `material block "${id}" is not on the same page` })
+      } else if (level === 'block') {
+        if (!BLOCK_MATERIAL_KINDS.has(target.kind)) {
+          ctx.addIssue({
+            code: 'custom',
+            path,
+            message: `block material "${id}" must be illustration, illustration-gallery, labeled-diagram, cue-table, example-box, reading-passage, dialogue or artifact-card`,
+          })
+        }
+        if (target.frame?.frameId !== block.frame?.frameId) {
+          ctx.addIssue({
+            code: 'custom',
+            path,
+            message: `block material "${id}" must be in the same frame as its exercise`,
+          })
+        }
+        const matIdx = indexById.get(id)
+        if (matIdx !== undefined) blockLevelRefs.push({ id, path, matIdx })
+      } else if (target.kind !== 'chart' && target.kind !== 'cue-table' && target.kind !== 'illustration') {
         ctx.addIssue({ code: 'custom', path, message: `material block "${id}" must be a chart, cue-table or illustration` })
       }
       if (used.has(id)) ctx.addIssue({ code: 'custom', path, message: `material block "${id}" is used by two items` })
       used.add(id)
+    }
+    if (blockLevelRefs.length > 0) {
+      const uniqueIndices = new Set(blockLevelRefs.map((r) => r.matIdx))
+      const expectedStart = blockIdx - uniqueIndices.size
+      for (const ref of blockLevelRefs) {
+        if (ref.matIdx < expectedStart || ref.matIdx >= blockIdx) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ref.path,
+            message: `block material "${ref.id}" must stand immediately before its exercise`,
+          })
+        }
+      }
     }
   })
 }
@@ -369,19 +459,22 @@ function refineEvidenceLinks(
 function blockHasCheckableExercise(block: EbookBlock): boolean {
   switch (block.kind) {
     case 'exercise-choice':
-      return exerciseBlockItems(block.payload).some((item) => item.ungraded !== true)
+      return exerciseBlockItems(block.payload).some((item) => item.ungraded !== true && item.given !== true)
     case 'exercise-fill':
       return exerciseBlockItems(block.payload).some((item) => {
         if (item.isContext === true) return false
-        if (item.segments !== undefined) {
-          return item.segments.some(
-            (seg) => (seg.kind === 'blank' && !(seg.open === true && seg.sampleAnswer === undefined)) || seg.kind === 'choice',
+        if (item.segments !== undefined || item.lines !== undefined) {
+          return exerciseFillItemSegments(item).some(
+            (seg) =>
+              seg.kind !== 'text' &&
+              seg.given !== true &&
+              ((seg.kind === 'blank' && !(seg.open === true && seg.sampleAnswer === undefined)) || seg.kind === 'choice'),
           )
         }
         return true
       })
     case 'exercise-match':
-      return block.payload.leftItems.length > 0
+      return block.payload.leftItems.some((item) => item.given !== true)
     case 'exercise-order':
       return block.payload.items.length > 0
     case 'exercise-write':
@@ -395,6 +488,29 @@ function blockHasCheckableExercise(block: EbookBlock): boolean {
     default:
       return false
   }
+}
+
+function refineBlockFrames(
+  page: { blocks: ReadonlyArray<EbookBlock> },
+  pageIdx: number,
+  ctx: z.RefinementCtx,
+): void {
+  const closedFrameIds = new Set<string>()
+  let previousFrameId: string | undefined
+  page.blocks.forEach((block, blockIdx) => {
+    const frameId = block.frame?.frameId
+    if (frameId !== undefined && frameId !== previousFrameId && closedFrameIds.has(frameId)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['pages', pageIdx, 'blocks', blockIdx, 'frame', 'frameId'],
+        message: `blocks with frameId "${frameId}" must be adjacent within the page`,
+      })
+    }
+    if (previousFrameId !== undefined && previousFrameId !== frameId) {
+      closedFrameIds.add(previousFrameId)
+    }
+    previousFrameId = frameId
+  })
 }
 
 function refineProtectedTranscriptPages(
@@ -413,6 +529,39 @@ function refineProtectedTranscriptPages(
         code: 'custom',
         path: ['pages', pageIdx, 'blocks', blockIdx],
         message: 'listening-transcript requires at least one checkable exercise block on the same page',
+      })
+    }
+  })
+}
+
+function refineSampleOnlyFillBlocks(
+  pages: ReadonlyArray<{ blocks: ReadonlyArray<EbookBlock> }>,
+  ctx: z.RefinementCtx,
+): void {
+  const flatExercises: Array<{ pageIdx: number; blockIdx: number; block: EbookBlock }> = []
+  pages.forEach((page, pageIdx) => {
+    page.blocks.forEach((block, blockIdx) => {
+      if (isExerciseBlock(block)) {
+        flatExercises.push({ pageIdx, blockIdx, block })
+      }
+    })
+  })
+  flatExercises.forEach((entry, idx) => {
+    if (entry.block.kind !== 'exercise-fill') return
+    const items = exerciseBlockItems(entry.block.payload)
+    if (items.length === 0 || hasNonGivenFillTarget(items)) return
+    const next = flatExercises[idx + 1]?.block
+    const hasValidContinuation =
+      hasGivenFillTarget(items) &&
+      next !== undefined &&
+      next.kind === 'exercise-fill' &&
+      next.payload.continuedPrompt === true &&
+      hasNonGivenFillTarget(exerciseBlockItems(next.payload))
+    if (!hasValidContinuation) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['pages', entry.pageIdx, 'blocks', entry.blockIdx, 'payload'],
+        message: 'exercise-fill block must have at least one non-given item to answer unless the next exercise block is an exercise-fill with continuedPrompt: true',
       })
     }
   })
@@ -459,6 +608,7 @@ export const ebookChapterDocumentSchema = z
       seen.pageOrder.add(page.pageOrder)
 
       refineMaterialBlocks(page, pageIdx, ctx)
+      refineBlockFrames(page, pageIdx, ctx)
       refineEvidenceLinks(page, pageIdx, ctx)
       refineProtectedTranscriptPages(page, pageIdx, ctx)
 
@@ -511,6 +661,7 @@ export const ebookChapterDocumentSchema = z
         )
       })
     })
+    refineSampleOnlyFillBlocks(doc.pages, ctx)
   })
 
 export type EbookChapterDocument = z.infer<typeof ebookChapterDocumentSchema>
@@ -538,7 +689,10 @@ export function extractMediaAssetIds(doc: EbookChapterDocument): string[] {
         case 'dialogue':
           add(block.payload.audioCue?.assetId)
           for (const speaker of block.payload.speakers) add(speaker.avatarAssetId)
-          for (const line of block.payload.lines) add(line.audioCue?.assetId)
+          for (const line of block.payload.lines) {
+            add(line.assetId)
+            add(line.audioCue?.assetId)
+          }
           break
         case 'reading-passage':
           add(block.payload.audioCue?.assetId)
@@ -551,7 +705,10 @@ export function extractMediaAssetIds(doc: EbookChapterDocument): string[] {
           for (const ex of block.payload.examples) add(ex.audioCue?.assetId)
           break
         case 'example-box':
-          for (const line of block.payload.lines) add(line.audioCue?.assetId)
+          for (const line of block.payload.lines) {
+            add(line.assetId)
+            add(line.audioCue?.assetId)
+          }
           break
         case 'exercise-fill':
         case 'exercise-order':
@@ -611,9 +768,21 @@ export function extractMediaAssetIds(doc: EbookChapterDocument): string[] {
           for (const spot of block.payload.hotspots) add(spot.audioCue?.assetId)
           break
         case 'cue-table':
+          add(block.payload.audioCue?.assetId)
+          for (const cell of block.payload.headerCells ?? []) {
+            if (typeof cell !== 'string') {
+              add(cell.assetId)
+              add(cell.audioCue?.assetId)
+              for (const line of cell.lines ?? []) add(line.assetId)
+            }
+          }
           for (const row of block.payload.rows) {
             for (const cell of row.cells) {
-              if (typeof cell !== 'string') add(cell.audioCue?.assetId)
+              if (typeof cell !== 'string') {
+                add(cell.assetId)
+                add(cell.audioCue?.assetId)
+                for (const line of cell.lines ?? []) add(line.assetId)
+              }
             }
           }
           break
@@ -621,6 +790,8 @@ export function extractMediaAssetIds(doc: EbookChapterDocument): string[] {
           for (const row of block.payload.rows) add(row.audioCue?.assetId)
           break
         case 'section-heading':
+          add(block.payload.audioCue?.assetId)
+          break
         case 'page-note':
         case 'divider':
         case 'chart':
@@ -652,6 +823,7 @@ function collectBlockTranslationKeys(block: EbookBlock, add: (key: string) => vo
       return
     case 'section-heading':
       add(translationKey.block(blockId))
+      if (block.payload.badge !== undefined) add(translationKey.badge(blockId))
       return
     case 'grammar-box':
       add(translationKey.block(blockId))
@@ -662,7 +834,22 @@ function collectBlockTranslationKeys(block: EbookBlock, add: (key: string) => vo
     case 'illustration':
       add(translationKey.block(blockId))
       add(translationKey.caption(blockId))
-      if (block.kind === 'cue-table') addRowGroupKeys(blockId, block.payload.rows, add)
+      if (block.kind === 'cue-table') {
+        addRowGroupKeys(blockId, block.payload.rows, add)
+        if (block.payload.badge !== undefined) add(translationKey.badge(blockId))
+        if (block.payload.footnote !== undefined) add(translationKey.footnote(blockId))
+        block.payload.columnGroups?.forEach((group, idx) => {
+          if (group.label.length > 0) add(translationKey.columnGroup(blockId, idx))
+        })
+        for (const cell of block.payload.headerCells ?? []) {
+          if (typeof cell !== 'string' && cell.cellId !== undefined) add(translationKey.cell(blockId, cell.cellId))
+        }
+        for (const row of block.payload.rows) {
+          for (const cell of row.cells) {
+            if (typeof cell !== 'string' && cell.cellId !== undefined) add(translationKey.cell(blockId, cell.cellId))
+          }
+        }
+      }
       if (block.kind === 'illustration') add(translationKey.alt(blockId))
       return
     case 'labeled-diagram':
@@ -761,12 +948,15 @@ function collectBlockTranslationKeys(block: EbookBlock, add: (key: string) => vo
         }
       }
       return
+    case 'example-box':
+      add(translationKey.block(blockId))
+      if (block.payload.label !== undefined) add(translationKey.label(blockId))
+      return
     case 'vocab-grid':
     case 'vocab-strip':
     case 'glossary-box':
     case 'dialogue':
     case 'reading-passage':
-    case 'example-box':
     case 'artifact-card':
     case 'illustration-gallery':
       add(translationKey.block(blockId))
@@ -776,16 +966,30 @@ function collectBlockTranslationKeys(block: EbookBlock, add: (key: string) => vo
   }
 }
 
+export function cueTableRowHasCellTranslations(row: { cells: ReadonlyArray<EbookCueTableCell> }): boolean {
+  return row.cells.some(
+    (cell) =>
+      typeof cell !== 'string' &&
+      (cell.cellId !== undefined || (cell.lines !== undefined && cell.lines.length > 0)),
+  )
+}
+
 export function extractTranslationKeys(doc: EbookChapterDocument): string[] {
   const keys = new Set<string>()
+  const cellTranslatedRowIds = new Set<string>()
   for (const page of doc.pages) {
     for (const block of page.blocks) {
+      if (block.kind === 'cue-table') {
+        for (const row of block.payload.rows) {
+          if (cueTableRowHasCellTranslations(row)) cellTranslatedRowIds.add(row.lineId)
+        }
+      }
       collectBlockTranslationKeys(block, (key) => keys.add(key))
       collectBlockIds(
         block,
         (scope, id) => {
           if (scope === 'item') keys.add(translationKey.item(id))
-          else if (scope === 'line') keys.add(translationKey.line(id))
+          else if (scope === 'line' && !cellTranslatedRowIds.has(id)) keys.add(translationKey.line(id))
           else if (scope === 'vocab') keys.add(translationKey.vocab(id))
         },
         [],

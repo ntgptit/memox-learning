@@ -88,6 +88,7 @@ export interface UseEbookReadingAnchorOptions {
 
 export interface UseEbookReadingAnchorResult {
   persistPageAnchor: (pageId: string | null) => void
+  initialTargetPageId: string | null
 }
 
 export function useEbookReadingAnchor({
@@ -101,6 +102,10 @@ export function useEbookReadingAnchor({
   scrollDebounceMs = DEFAULT_SCROLL_DEBOUNCE_MS,
 }: UseEbookReadingAnchorOptions): UseEbookReadingAnchorResult {
   const blocks = useMemo(() => (document === null ? [] : collectDocumentBlocks(document)), [document])
+  const initialTargetPageId = useMemo(
+    () => (document === null ? null : (resolveReadingAnchor(document, savedProgress)?.pageId ?? null)),
+    [document, savedProgress],
+  )
   const restoredKeyRef = useRef<string | null>(null)
   const lastSavedKeyRef = useRef<string | null>(null)
   const highestPctByChapterRef = useRef<Map<string, number>>(new Map())
@@ -220,6 +225,7 @@ export function useEbookReadingAnchor({
 
   useEffect(() => {
     if (document === null || blocks.length === 0 || typeof window === 'undefined') return
+    const chapterKey = `${chapterId}:${revisionId ?? ''}`
     const target: ChapterAnchorTarget = { database, userId, ebookId, chapterId, revisionId, blocks }
     const timers: { save: ReturnType<typeof setTimeout> | null } = { save: null }
 
@@ -228,6 +234,7 @@ export function useEbookReadingAnchor({
         clearTimeout(timers.save)
         timers.save = null
       }
+      if (restoredKeyRef.current !== chapterKey) return
       const visible =
         detectVisibleBlockSlot(target.blocks) ??
         activeSlotByChapterRef.current.get(target.chapterId) ??
@@ -238,6 +245,7 @@ export function useEbookReadingAnchor({
     }
 
     const onScroll = () => {
+      if (restoredKeyRef.current !== chapterKey) return
       const visible = detectVisibleBlockSlot(target.blocks)
       if (visible !== null) activeSlotByChapterRef.current.set(target.chapterId, visible)
       if (timers.save !== null) clearTimeout(timers.save)
@@ -271,5 +279,5 @@ export function useEbookReadingAnchor({
     [blocks, chapterId, database, document, ebookId, persistSlotFor, revisionId, userId],
   )
 
-  return { persistPageAnchor }
+  return { persistPageAnchor, initialTargetPageId }
 }

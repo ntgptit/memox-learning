@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { exerciseBlockItems, exerciseSetPartBlocks, type EbookBlock } from './blocks.ts'
+import { exerciseBlockItems, exerciseFillItemSegments, exerciseSetPartBlocks, type EbookBlock } from './blocks.ts'
 import type { EbookPageModel } from './document.ts'
 import { scopedIdSchema, templateKeySchema } from './ids.ts'
 
@@ -41,7 +41,7 @@ function addBlockItemIds(block: EbookBlock, items: Set<string>): void {
   } else if (block.kind === 'exercise-fill') {
     for (const item of exerciseBlockItems(block.payload)) {
       items.add(item.itemId)
-      for (const seg of item.segments ?? []) {
+      for (const seg of exerciseFillItemSegments(item)) {
         if (seg.kind === 'blank') items.add(seg.blankId)
         if (seg.kind === 'choice') items.add(seg.choiceId)
       }

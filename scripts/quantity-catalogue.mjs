@@ -235,6 +235,7 @@ export const KEYS = {
 
   // Ebook exercises and reading progress.
   'ebooks.exercise.score': { object: 'ebook-exercise', idea: 'correct', vars: { correct: 'correct-answers', total: 'item-count' } },
+  'ebooks.exercise.statusSummary': { object: 'ebook-exercise', idea: 'correct', vars: { correct: 'correct-answers', total: 'item-count' } },
   'ebooks.studyGuide.afterCheckProgressHint': {
     object: 'ebook-exercise',
     idea: 'progress',

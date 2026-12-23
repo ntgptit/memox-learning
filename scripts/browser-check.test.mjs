@@ -275,7 +275,7 @@ describe('the measuring browser cannot reach the network', () => {
     const proxied = []
     const proxy = createServer((socket) => {
       socket.on('error', () => {})
-      socket.once('data', (chunk) => { proxied.push(chunk.toString('latin1').split('\r\n')[0]); socket.end('HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\n\r\n') })
+      socket.once('data', (chunk) => { proxied.push(chunk.toString('latin1').split('\r\n')[0]); setTimeout(() => socket.end('HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\n\r\n'), 200) })
     })
     const app = http.createServer((request, response) => {
       if (request.url === '/worker.js') {
@@ -283,7 +283,7 @@ describe('the measuring browser cannot reach the network', () => {
         response.end("onconnect = (event) => { const port = event.ports[0]; fetch('https://sync.example.invalid/stream').then(() => port.postMessage('ok'), () => port.postMessage('failed')) }")
         return
       }
-      response.writeHead(200, { 'content-type': 'text/html' })
+      response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
       response.end("<p id=out>…</p><script>const w = new SharedWorker('/worker.js'); w.port.onmessage = (e) => { document.getElementById('out').textContent = e.data }; w.port.start()</script>")
     })
     await new Promise((done) => proxy.listen(0, '127.0.0.1', done))

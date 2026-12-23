@@ -1,0 +1,50 @@
+id: 2026-12-23-ebook-strict-guard-stripped-keys
+analysis_version: 2
+title: "strict-schema-guard báo đạt trong khi schema lược mất trường bố cục của chương"
+status: FIXED
+kind: technical
+found_by: review
+severity: major
+area: [ebooks]
+class: verification-gap
+pattern: evidence-misleading
+symptom: |
+  Đưa chương có `columns` (K51), `lines[].bullet` (K53), `groups[].materialBlockIds` (K54), `promptPlacement` (K55) qua `strict-schema-guard.mjs` ở bản `ed99ae5` (schema chưa có các trường này): exit 0, "OK", trong khi tài liệu sau khi parse không còn trường nào trong số đó.
+detection: |
+  Lead thử guard với dữ liệu mới trên bản code cũ khi giao UI-11.
+reported: |
+  "`tools/ebook-pipeline/strict-schema-guard.mjs` báo đạt cả khi schema bỏ mất trường: Zod mặc định lược khoá lạ, guard chỉ xem `safeParse` có lỗi không. Guard này là chốt trước khi deploy, nên app bản cũ nhận dữ liệu mới sẽ mất bố cục mà không ai biết."
+direct_cause: |
+  `z.object()` mặc định lược khoá lạ mà không sinh issue; `validateStrictDocument` chỉ đọc `safeParse().success` rồi trả `parsed.data` đã mất khoá.
+why_chain:
+- "Vì sao mất trường mà vẫn đạt: guard coi `success` là đủ, không so tài liệu vào với tài liệu ra."
+- "Vì sao không ai thấy: chỉ lớp trang (`ebookPageSchema`) và payload `custom` của TOPIK có `.strict()`; khối và payload thì không, nên tên 'strict' của guard chỉ đúng với một phần tài liệu."
+- "Vì sao quy trình cho qua: test của guard chỉ có ca dữ liệu sai kiểu, không có ca dữ liệu mới hơn schema; dữ liệu và schema được làm ở hai nơi nên lệch phiên bản là tình huống thường gặp mà không có phép kiểm nào."
+root_cause: |
+  Chốt trước deploy chỉ kiểm "dữ liệu có hợp lệ với schema không", không kiểm "schema có giữ trọn dữ liệu không", và không có test cho chiều thứ hai.
+fix: |
+  `collectLostKeys(input, parsed)` so khoá theo chiều sâu (cả phần tử mảng), `validateStrictDocument` báo `LOST_KEY(<loại khối> <đường dẫn khoá>) ×<số lần>` kèm khối đầu tiên bị; payload `custom` cũng được so. Khoá do schema thêm (giá trị mặc định) không tính. `verify-chapter.ts`, `deploy-chapter.mjs`, `reconcile-appendix.ts` dùng chung hàm này nên được sửa theo.
+escape: |
+  Selftest và fixture của guard không có tài liệu mang khoá lạ, nên guard xanh ở mọi lần chạy; người soát đọc chữ "OK" như là "không mất gì".
+regression:
+  risk: medium
+  affected: Mọi lần chạy verify, deploy và reconcile của chín sách cũ; chương nào có khoá thừa từ trước giờ bị chặn.
+  verified: "Chạy guard trên 85 chương KGIU (`ws`, `ws-ui11`) và 6 tài liệu mẫu trong `packages/ebook-templates/fixtures`, 67 ca fixture và 24 ca reconcile: không ca nào mất khoá. Dữ liệu thật của chín sách cũ không có trên máy này nên chưa chạy."
+  ref: tools/ebook-pipeline/selftest.mjs
+similar:
+  query: "rg -n 'safeParse' tools/ebook-pipeline packages/ebook-templates/src/core/schema"
+  results:
+  - where: packages/ebook-templates/src/core/schema/migrator.ts
+    action: not_applicable
+    note: "Đường đọc của app: lược khoá lạ là chủ ý để app cũ vẫn mở được dữ liệu mới; việc chặn thuộc về chốt trước deploy."
+  - where: packages/ebook-templates/src/core/schema/custom-registry.ts
+    action: fixed
+    note: "Guard so cả `payload.data` của khối custom với dữ liệu trả về từ `validateCustomBlockPayload`."
+prevention:
+- type: test
+  what: "Selftest có ca khoá lạ ở gốc tài liệu, payload và dòng (gộp đúng số lần) phải bị từ chối, và ca schema thêm giá trị mặc định phải được chấp nhận."
+  ref: tools/ebook-pipeline/selftest.mjs
+files:
+- tools/ebook-pipeline/strict-schema-guard.mjs
+- tools/ebook-pipeline/selftest.mjs
+tags: [ebooks, schema, deploy-guard]

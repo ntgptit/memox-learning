@@ -1,14 +1,17 @@
-import { useMemo, type ReactNode } from 'react'
+import { useMemo, useState } from 'react'
 
 import type { EbookRuntimeHost } from '../host/runtime-host.ts'
 import { useEbookRenderContext, useHost, useKit } from '../kit/context.tsx'
 import { useStudyGuide } from '../study-guide/index.ts'
-import type { EbookCoreKit, EbookOptionalCapabilities } from '../kit/contract.ts'
-import { itemHintId, renderInlineEmphasis, stripInlineEmphasis } from '../primitives/index.ts'
+import type { EbookCoreKit, ResolvedOptionalCapabilities } from '../kit/contract.ts'
+import { itemHintId } from '../primitives/index.ts'
 import {
   exerciseBlockItems,
+  exerciseFillItemSegments,
   exerciseRevealOnCheckIds,
+  extractGradableItems,
   gradeExerciseBlock,
+  hasNonGivenFillTarget,
   isExerciseFillContextItem,
   translationKey,
   type EbookAnswerValue,
@@ -20,136 +23,13 @@ import type { EbookStrategies } from '../strategies/contracts.ts'
 import { bilingualText } from './content-blocks.tsx'
 import { answerSignature, isAnswered, isCheckableStatus, useResetConfirm } from './exercise-footer.tsx'
 import { circledNumber } from './exercise-groups.tsx'
-import { EbookFlagSvg } from './flags.tsx'
+import {
+  BilingualPrompt, buildQuestionGroups, classifyExamStem, extractLeadingPunctuation,
+  NumberedRow, renderItemMedia, ungradedAnswerIds, type ExamStemKind,
+} from './exercise-session-helpers.tsx'
 import { usePageMaterials } from './page-materials.tsx'
 
-const LEADING_PUNCT_RE = /^([?,.:;!)\]}\u3002\uFF1F\uFF0C\uFF01\uFF1A\uFF1B\uFF09\uFF3D\u300D\u300F\u3009\u300B\u201D\u2019]+)/
-
-export function extractLeadingPunctuation(text: string | undefined): { leading: string; rest: string } {
-  if (!text) return { leading: '', rest: '' }
-  const match = LEADING_PUNCT_RE.exec(text)
-  if (!match || !match[1]) return { leading: '', rest: text }
-  return { leading: match[1], rest: text.slice(match[1].length) }
-}
-
-export function NumberedRow({
-  number,
-  children,
-  className,
-}: {
-  number: ReactNode
-  children: ReactNode
-  className?: string
-}): ReactNode {
-  return (
-    <div data-numbered-row="" className={`flex items-baseline gap-2 ${className ?? ''}`}>
-      <span className="shrink-0">{number}</span>
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">{children}</div>
-    </div>
-  )
-}
-
-const EXAM_DIRECTIVE_END_RE =
-  /(?:고르십시오|답하십시오|쓰십시오|찾으십시오|마시오|고르세요)\.?(\s*[(\uFF08][^)\uFF09]*\d+\s*점[^)\uFF09]*[)\uFF09])?\s*$/
-const BULLET_PARAGRAPH_RE = /^\s*[●•·▪▣\-–]/
-
-export type ExamStemKind = 'directive' | 'material'
-
-export function classifyExamStem(source: string | undefined): ExamStemKind | undefined {
-  if (!source) return undefined
-  const trimmed = source.trim()
-  if (trimmed.length === 0) return undefined
-  return EXAM_DIRECTIVE_END_RE.test(trimmed) ? 'directive' : 'material'
-}
-
-export function BilingualPrompt({
-  source,
-  translated,
-  className,
-  preserveLines = false,
-  stemKind,
-}: {
-  source?: string
-  translated?: string
-  className: string
-  preserveLines?: boolean
-  stemKind?: ExamStemKind
-}): ReactNode {
-  if (!source && !translated) return null
-  const lines = preserveLines ? 'whitespace-pre-line ' : ''
-  if (!source) return <span className={`${lines}${className}`}>{translated ? renderInlineEmphasis(translated) : null}</span>
-  if (preserveLines && source.includes('\n\n')) {
-    const paragraphs = source.split(/\n{2,}/)
-    return (
-      <span className="flex min-w-0 flex-col gap-2.5">
-        {paragraphs.map((para, idx) => {
-          const isDirective = idx === 0 && EXAM_DIRECTIVE_END_RE.test(para.trim())
-          const isBullet = BULLET_PARAGRAPH_RE.test(para)
-          const paraKind: ExamStemKind | undefined = isDirective ? 'directive' : isBullet ? undefined : 'material'
-          return (
-            <span
-              key={idx}
-              data-exam-stem={paraKind}
-              className={`${lines}${isDirective ? className : isBullet ? 'text-pretty text-sm font-normal leading-relaxed' : 'text-pretty text-base font-normal leading-relaxed'}`}
-            >
-              {renderInlineEmphasis(para)}
-            </span>
-          )
-        })}
-        {translated ? <span className={`${lines}eb-muted-ink text-pretty text-sm`}>{renderInlineEmphasis(translated)}</span> : null}
-      </span>
-    )
-  }
-  return (
-    <span className="flex min-w-0 flex-col gap-0.5">
-      <span data-exam-stem={stemKind} className={`${lines}${className}`}>
-        {renderInlineEmphasis(source)}
-      </span>
-      {translated ? <span className={`${lines}eb-muted-ink text-pretty text-sm`}>{renderInlineEmphasis(translated)}</span> : null}
-    </span>
-  )
-}
-
-function TextLevelMedia({ children }: { children: ReactNode }): ReactNode {
-  return (
-    <span className="inline-flex shrink-0 items-center text-sm">
-      <span aria-hidden="true" className="w-0">{'\u200b'}</span>
-      {children}
-    </span>
-  )
-}
-
-export function renderItemMedia(
-  host: EbookRuntimeHost,
-  media: { flagCode?: string; assetId?: string },
-  alt: string,
-): ReactNode {
-  if (media.flagCode) return <TextLevelMedia><EbookFlagSvg code={media.flagCode} /></TextLevelMedia>
-  if (media.assetId) {
-    const src = host.resolveMediaUrl(media.assetId)
-    if (src)
-      return (
-        <TextLevelMedia>
-          <img src={src} alt={stripInlineEmphasis(alt)} className="size-8 shrink-0 rounded object-cover" />
-        </TextLevelMedia>
-      )
-  }
-  return null
-}
-
-function ungradedAnswerIds(block: Exclude<EbookExerciseBlock, { kind: 'exercise-set' }>): Set<string> {
-  const ids = new Set<string>()
-  if (block.kind === 'exercise-choice') {
-    for (const item of exerciseBlockItems(block.payload)) if (item.ungraded === true) ids.add(item.itemId)
-  } else if (block.kind === 'exercise-fill') {
-    for (const item of exerciseBlockItems(block.payload)) {
-      for (const segment of item.segments ?? []) if (segment.kind === 'blank' && segment.open === true) ids.add(segment.blankId)
-    }
-  } else if (block.kind === 'exercise-table') {
-    for (const row of block.payload.rows) for (const cell of row.cells) if (cell.kind === 'check') ids.add(cell.itemId)
-  }
-  return ids
-}
+export { BilingualPrompt, classifyExamStem, extractLeadingPunctuation, NumberedRow, renderItemMedia, type ExamStemKind }
 
 export interface ExerciseEmbed {
   partId: string
@@ -163,7 +43,7 @@ export interface ExerciseSession {
   host: EbookRuntimeHost
   answerHost: EbookRuntimeHost
   coreKit: EbookCoreKit
-  capabilities: Required<EbookOptionalCapabilities>
+  capabilities: ResolvedOptionalCapabilities
   strategies: EbookStrategies
   mode: 'crafted' | 'reading' | 'sheet'
   domIdPrefix: string
@@ -178,12 +58,19 @@ export interface ExerciseSession {
   showCheckButton: boolean
   pendingCheckableCount: number
   grade: EbookBlockGradeResult | null
+  scoreOverride: { correct: number; total: number } | null
+  hasUnrevealedWrong: boolean
+  revealWrongAnswers: () => void
+  statusAnnouncement: string
   unavailableMediaCount: number
   reset: ReturnType<typeof useResetConfirm>
   blockRef: { blockId: string; exerciseVersion: number }
   statusOf: (itemId: string) => EbookItemGradeStatus | undefined
   lockedOf: (itemId: string) => boolean
   isRevealed: (itemId: string) => boolean
+  isAnswerRevealed: (itemId: string) => boolean
+  referenceAnswerOf: (itemId: string) => string | undefined
+  spacingNoteOf: (itemId: string) => string | undefined
   refOf: (itemId: string) => { blockId: string; itemId: string; exerciseVersion: number }
   hintIdOf: (item: { itemId: string; hint?: string }) => string | undefined
   itemPromptPartsOf: (itemId: string, inlinePrompt?: string) => { source?: string; translated?: string }
@@ -226,7 +113,10 @@ export function useExerciseSession(
   }
 
   if (block.kind === 'exercise-match') {
-    for (const item of block.payload.leftItems) answersByItem[item.itemId] = readAnswer(item.itemId)
+    for (const item of block.payload.leftItems) {
+      if (item.given === true) continue
+      answersByItem[item.itemId] = readAnswer(item.itemId)
+    }
   } else if (block.kind === 'exercise-table') {
     for (const row of block.payload.rows) {
       for (const cell of row.cells) if (cell.kind !== 'static') answersByItem[cell.itemId] = readAnswer(cell.itemId)
@@ -234,14 +124,20 @@ export function useExerciseSession(
   } else if (block.kind === 'exercise-fill') {
     for (const item of exerciseBlockItems(block.payload)) {
       if (isExerciseFillContextItem(item)) continue
-      if (item.segments !== undefined) {
-        for (const segment of item.segments) {
+      if (item.segments !== undefined || item.lines !== undefined) {
+        for (const segment of exerciseFillItemSegments(item)) {
+          if (segment.kind === 'text' || segment.given === true) continue
           if (segment.kind === 'blank') answersByItem[segment.blankId] = readAnswer(segment.blankId)
           if (segment.kind === 'choice') answersByItem[segment.choiceId] = readAnswer(segment.choiceId)
         }
       } else {
         answersByItem[item.itemId] = readAnswer(item.itemId)
       }
+    }
+  } else if (block.kind === 'exercise-choice') {
+    for (const item of exerciseBlockItems(block.payload)) {
+      if (item.given === true) continue
+      answersByItem[item.itemId] = readAnswer(item.itemId)
     }
   } else {
     for (const item of exerciseBlockItems(block.payload)) answersByItem[item.itemId] = readAnswer(item.itemId)
@@ -258,7 +154,8 @@ export function useExerciseSession(
     host.onAnswerChange(ref, value)
   }
   const answerHost: EbookRuntimeHost = { ...host, onAnswerChange: changeAnswer }
-  const liveGrade = embed?.grade ?? gradeExerciseBlock(block, answersByItem, { availableMediaAssetIds, availableTrackKeys, replayCues, materialBlocksById })
+  const liveGrade =
+    embed?.grade ?? gradeExerciseBlock(block, answersByItem, { availableMediaAssetIds, availableTrackKeys, replayCues, materialBlocksById })
   const liveStatusOf = (itemId: string) => liveGrade.items.find((i) => i.itemId === itemId)?.status
   const statusOf = (itemId: string) => {
     const status = liveStatusOf(itemId)
@@ -288,7 +185,10 @@ export function useExerciseSession(
     pendingCheckableCount === 0 &&
     !anyChecked &&
     !canReset
+  const isSampleOnlyFill =
+    block.kind === 'exercise-fill' && !hasNonGivenFillTarget(exerciseBlockItems(block.payload))
   const showCheckButton =
+    !isSampleOnlyFill &&
     !writeShowingAllModelGrids &&
     !workedExampleGuideOpen &&
     (revealIds.size > 0 ||
@@ -300,6 +200,69 @@ export function useExerciseSession(
   const blockRef = { blockId: block.blockId, exerciseVersion: block.exerciseVersion }
   const blockPromptParts = bilingualText(host, block.payload.prompt, translationKey.prompt(block.blockId))
   const blockPrompt = embed ? embed.label : (blockPromptParts.source ?? blockPromptParts.translated)
+  const behavior = strategies.exerciseBehavior
+  const [revealedWrongIds, setRevealedWrongIds] = useState<ReadonlySet<string>>(() => new Set())
+  const [lastRevealedCount, setLastRevealedCount] = useState<number>(0)
+  const activeRevealedWrongIds = canReset ? revealedWrongIds : new Set<string>()
+  const activeRevealedCount = canReset ? lastRevealedCount : 0
+
+  const referenceById = useMemo(() => {
+    const map = new Map<string, string>()
+    for (const entry of extractGradableItems(block)) {
+      if (entry.referenceAnswer?.kind === 'text') map.set(entry.itemId, entry.referenceAnswer.value)
+    }
+    return map
+  }, [block])
+
+  const incorrectCheckedIds: string[] = []
+  for (const id of checkedIds) {
+    if (liveStatusOf(id) === 'incorrect') incorrectCheckedIds.push(id)
+  }
+
+  const questionGroups = buildQuestionGroups(block)
+  const hasUnrevealedWrong = behavior.canRevealWrongAnswers({ incorrectCheckedIds, revealedWrongIds: activeRevealedWrongIds })
+  const revealWrongAnswers = () => {
+    const update = behavior.computeRevealUpdate({ incorrectCheckedIds, revealedWrongIds: activeRevealedWrongIds, questionGroups })
+    if (update === null) return
+    setRevealedWrongIds(update.nextRevealedIds)
+    setLastRevealedCount(update.revealedCount)
+  }
+  const isAnswerRevealed = (itemId: string) =>
+    behavior.isItemAnswerRevealed({ itemId, displayStatus: statusOf(itemId), revealedWrongIds: activeRevealedWrongIds })
+  const scoreOverride = behavior.computeScoreOverride({
+    blockKind: block.kind,
+    anyChecked,
+    questionGroups,
+    checkedIds,
+    liveStatusOf,
+  })
+
+  let statusAnnouncement = ''
+  if (activeRevealedCount > 0 && activeRevealedWrongIds.size > 0) {
+    statusAnnouncement = host.t('ebook.exercise.answersRevealed', { count: activeRevealedCount })
+  } else if (anyChecked && liveGrade.gradableCount > 0) {
+    const total = scoreOverride ? scoreOverride.total : liveGrade.gradableCount
+    const correct = scoreOverride ? scoreOverride.correct : liveGrade.correctCount
+    const summary = host.t('ebook.exercise.statusSummary', { correct, total })
+    if (incorrectCheckedIds.length === 0) {
+      statusAnnouncement = summary
+    } else {
+      const wrongLabels: string[] = []
+      if (questionGroups.length > 0) {
+        for (const group of questionGroups) {
+          if (group.targetIds.some((id) => checkedIds.has(id) && liveStatusOf(id) === 'incorrect')) wrongLabels.push(group.label)
+        }
+      } else {
+        liveGrade.items.forEach((entry, idx) => {
+          if (checkedIds.has(entry.itemId) && entry.status === 'incorrect') wrongLabels.push(String(idx + 1))
+        })
+      }
+      statusAnnouncement =
+        wrongLabels.length > 0
+          ? `${summary} ${host.t('ebook.exercise.statusIncorrectList', { items: wrongLabels.join(', ') })}`
+          : summary
+    }
+  }
 
   return {
     host,
@@ -320,18 +283,39 @@ export function useExerciseSession(
     showCheckButton,
     pendingCheckableCount,
     grade: anyChecked ? liveGrade : null,
+    scoreOverride,
+    hasUnrevealedWrong,
+    revealWrongAnswers,
+    statusAnnouncement,
     unavailableMediaCount: liveGrade.unavailableMediaCount,
     reset,
     blockRef,
     statusOf,
-    lockedOf: (itemId) => showCheckButton && checkedIds.has(itemId),
+    lockedOf: (itemId) =>
+      behavior.isItemLocked({
+        showCheckButton,
+        isChecked: checkedIds.has(itemId),
+        liveStatus: liveStatusOf(itemId),
+        isRevealedWrong: activeRevealedWrongIds.has(itemId),
+      }),
     isRevealed: (itemId) => checkedIds.has(itemId),
+    isAnswerRevealed,
+    referenceAnswerOf: (itemId) => referenceById.get(itemId),
+    spacingNoteOf: (itemId) => {
+      if (!checkedIds.has(itemId) || liveStatusOf(itemId) !== 'correct') return undefined
+      return liveGrade.items.find((entry) => entry.itemId === itemId)?.matchedNormalizedForm
+    },
     refOf: (itemId) => ({ blockId: block.blockId, itemId, exerciseVersion: block.exerciseVersion }),
     hintIdOf: (item) => itemHintId(domIdPrefix, item),
     itemPromptPartsOf: (itemId, inlinePrompt) => bilingualText(host, inlinePrompt, translationKey.itemPrompt(block.blockId, itemId)),
-    changeAnswer,
+    changeAnswer: (ref, value) => {
+      if (lastRevealedCount > 0) setLastRevealedCount(0)
+      changeAnswer(ref, value)
+    },
     handleResetConfirm: () => {
       reset.clearReset()
+      setRevealedWrongIds(new Set())
+      setLastRevealedCount(0)
       if (host.onResetBlockImmediate) {
         host.onResetBlockImmediate(blockRef)
         return

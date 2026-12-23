@@ -1,0 +1,59 @@
+id: 2026-12-23-ebook-kgiu-ui11-reading-details
+analysis_version: 2
+title: "Bốn chỗ khó đọc của kit KGIU: gạch chân đứt, đầu hàng khác màu, dải tiêu đề che khối trên, chữ trong khung nhỏ"
+status: FIXED
+kind: technical
+found_by: review
+severity: minor
+area: [ebooks]
+class: ui-regression
+pattern: partial-rollout
+symptom: |
+  Câu mẫu có nhãn (1) bị đứt gạch chân sau từ đầu (TC 235, 285; CC 199, 216, 230). Ô đầu hàng của cùng một cột có hai màu nền (SC 322). Dải vàng của tiêu đề giữa trang kéo ngược lên che khối trên (SC 15, 347, 350). Chữ trong khung đoạn văn và khung thư nhỏ hơn chữ câu hỏi (CC 42, 341, 342, 356).
+detection: |
+  Lead soi ảnh app cạnh bản in khi nghiệm thu UI-11.
+direct_cause: |
+  Nhãn được giữ liền từ đầu bằng cách tách câu làm hai phần tử. Màu đầu hàng gắn theo `scope` (row trắng, rowgroup xanh). Lề âm của dải tiêu đề áp cho mọi dải, không chỉ dải mở trang. Khung dùng `font-size: inherit` nên lấy cỡ của phần tử bọc.
+why_chain:
+- "Vì sao vẽ sai: mỗi luật được viết theo đúng một trang mẫu (SC 83, trang mở bài)."
+- "Vì sao trang khác hỏng: không có điều kiện giới hạn luật vào cảnh của trang mẫu."
+- "Vì sao lọt: không có phép đo nào so các ô cùng cột, dải với khối trên nó, hay cỡ chữ trong khung với chữ câu hỏi."
+escape: |
+  Ảnh duyệt của UI-9 đến UI-11 chọn trang khác; bộ đo không hỏi các quan hệ này.
+root_cause: |
+  Luật trình bày viết cho một trang mẫu được áp cho cả bộ mà không có phép đo quan hệ giữa các phần tử.
+fix: |
+  Câu mẫu là một phần tử gạch chân. Mọi đầu hàng của bảng quy tắc Sơ cấp nền xanh, chỉ trắng khi một đầu cột gộp phủ cột đầu hàng. Dải tiêu đề chỉ có lề âm khi là khối đầu trang. Khung chữ có cỡ chữ riêng bằng chữ câu hỏi.
+regression:
+  risk: low
+  affected: "Bảng quy tắc của Sơ cấp, tiêu đề cấp 2, khung chữ và câu mẫu của ba cuốn."
+  verified: "Bộ đo 75 chương ở 1440 và 360 px không còn lỗi nào thuộc bốn luật này; đã xem SC 15, 19, 83, 322, 346, TC 235, CC 42, 341."
+  ref: packages/ebook-templates/tests/kgiu-ui12-reading-flow.test.tsx
+similar:
+  query: "rg -n 'font-size: inherit|margin-top: -|scope=' packages/ebook-templates/src/series/korean-grammar-in-use packages/ebook-templates/src/volumes/korean-grammar-in-use"
+  results:
+  - where: packages/ebook-templates/src/core/blocks/exercise-fill-inline.tsx
+    action: fixed
+    note: "Gạch chân liền; dùng chung cho mọi sách, chữ không đổi."
+  - where: packages/ebook-templates/src/volumes/korean-grammar-in-use/beginner/styles/palette.css
+    action: fixed
+    note: "Màu đầu hàng."
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/styles/reading-flow.css
+    action: fixed
+    note: "Lề dải tiêu đề và cỡ chữ trong khung."
+  - where: packages/ebook-templates/src/volumes/korean-grammar-in-use/advanced/styles/palette.css
+    action: not_applicable
+    note: "Tiêu đề ghi chú đã có luật riêng khi không đứng đầu khung."
+prevention:
+- type: tooling
+  what: "`measureReadingFlow`: số đoạn gạch chân, màu các ô đầu hàng, dải tiêu đề so với khối trên, cỡ chữ trong khung."
+  ref: tools/ebook-pipeline/reading-flow-checks.mjs
+- type: test
+  what: "Gạch chân một phần tử; dải tiêu đề không có lề âm sau khối khác."
+  ref: packages/ebook-templates/tests/kgiu-ui12-reading-flow.test.tsx
+files:
+- packages/ebook-templates/src/core/blocks/exercise-fill-inline.tsx
+- packages/ebook-templates/src/volumes/korean-grammar-in-use/beginner/styles/palette.css
+- packages/ebook-templates/src/series/korean-grammar-in-use/styles/reading-flow.css
+- tools/ebook-pipeline/reading-flow-checks.mjs
+tags: [ebooks, kgiu, layout]

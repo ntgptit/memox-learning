@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 import {
   exerciseBlockItems,
+  exerciseFillItemSegments,
   exerciseSetPartBlocks,
   tableRowGroupSpans,
   tableRowSubGroupSpans,
@@ -113,6 +114,14 @@ function collectAnchorsFromBlock(
       addInlineAnchorsFromText(block.payload.caption, anchors, duplicateInlineIds, duplicateAnchors)
       addInlineAnchorsFromText(block.payload.badge, anchors, duplicateInlineIds, duplicateAnchors)
       addInlineAnchorsFromText(block.payload.footnote, anchors, duplicateInlineIds, duplicateAnchors)
+      for (const cell of block.payload.headerCells ?? []) {
+        if (typeof cell === 'string') {
+          addInlineAnchorsFromText(cell, anchors, duplicateInlineIds, duplicateAnchors)
+        } else {
+          addInlineAnchorsFromText(cell.text, anchors, duplicateInlineIds, duplicateAnchors)
+          for (const line of cell.lines ?? []) addInlineAnchorsFromText(line.text, anchors, duplicateInlineIds, duplicateAnchors)
+        }
+      }
       const firstSpans = block.payload.rows.some((row) => row.group !== undefined)
         ? tableRowGroupSpans(block.payload.rows)
         : undefined
@@ -123,7 +132,12 @@ function collectAnchorsFromBlock(
         row.cells.forEach((cell, cellIdx) => {
           if (cellIdx === 0 && (firstSpans?.[rowIdx] ?? 1) === 0) return
           if (cellIdx === 1 && (secondSpans?.[rowIdx] ?? 1) === 0) return
-          addInlineAnchorsFromText(typeof cell === 'string' ? cell : cell.text, anchors, duplicateInlineIds, duplicateAnchors)
+          if (typeof cell === 'string') {
+            addInlineAnchorsFromText(cell, anchors, duplicateInlineIds, duplicateAnchors)
+          } else {
+            addInlineAnchorsFromText(cell.text, anchors, duplicateInlineIds, duplicateAnchors)
+            for (const line of cell.lines ?? []) addInlineAnchorsFromText(line.text, anchors, duplicateInlineIds, duplicateAnchors)
+          }
         })
       })
       return
@@ -145,6 +159,8 @@ function collectAnchorsFromBlock(
       addInlineAnchorsFromText(block.payload.prompt, anchors, duplicateInlineIds, duplicateAnchors)
       for (const item of exerciseBlockItems(block.payload)) {
         addInlineAnchorsFromText(item.prompt, anchors, duplicateInlineIds, duplicateAnchors)
+        addInlineAnchorsFromText(item.correction, anchors, duplicateInlineIds, duplicateAnchors)
+        for (const line of item.lines ?? []) addInlineAnchorsFromText(line.text, anchors, duplicateInlineIds, duplicateAnchors)
         for (const opt of item.options) {
           registerAnchor(`option:${item.itemId}:${opt.optionId}`, anchors, duplicateAnchors)
           registerAnchor(`option-end:${item.itemId}:${opt.optionId}`, anchors, duplicateAnchors)
@@ -166,7 +182,7 @@ function collectAnchorsFromBlock(
       for (const item of exerciseBlockItems(block.payload)) {
         addInlineAnchorsFromText(item.promptBefore, anchors, duplicateInlineIds, duplicateAnchors)
         addInlineAnchorsFromText(item.promptAfter, anchors, duplicateInlineIds, duplicateAnchors)
-        for (const seg of item.segments ?? []) {
+        for (const seg of exerciseFillItemSegments(item)) {
           if (seg.kind === 'text') addInlineAnchorsFromText(seg.text, anchors, duplicateInlineIds, duplicateAnchors)
         }
       }

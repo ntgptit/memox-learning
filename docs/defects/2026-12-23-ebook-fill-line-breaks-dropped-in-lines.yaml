@@ -1,0 +1,60 @@
+id: 2026-12-23-ebook-fill-line-breaks-dropped-in-lines
+analysis_version: 2
+title: "Chỗ xuống dòng in trong câu của bài điền và khung luyện nói bị vẽ liền một dòng"
+status: FIXED
+kind: technical
+found_by: review
+severity: major
+area: [ebooks]
+class: ui-regression
+pattern: partial-rollout
+symptom: |
+  `\n` trong `items[].lines[].segments[].text` bị trình duyệt gộp thành khoảng trắng: 25 trang KGIU có câu chạy liền (SC 61, TC 16, CC 77…). Cùng lỗi ở `speaking-drill` (TC 35, 39, 326, 358), nhãn nhóm cột và ô bảng ở 360 px (SC 127, TC 226).
+detection: |
+  Lead soi ảnh app cạnh bản in, rồi đếm mọi trường có `\n` trong 75 chương.
+direct_cause: |
+  `exercise-fill-segments.tsx` tách dòng cho `item.segments`, nhưng nhánh `lines[]` (`exercise-fill-lines.tsx`) đưa thẳng cả đoạn vào một `<p>` không giữ xuống dòng. Các khối khác tự gắn `whitespace-pre-line` từng chỗ nên chỗ quên thì mất.
+why_chain:
+- "Vì sao mất xuống dòng: thẻ chữ có `white-space: normal` nên `\n` thành khoảng trắng."
+- "Vì sao thẻ đó thiếu: mỗi khối phải tự nhớ gắn lớp giữ xuống dòng, và lần sửa trước chỉ sửa đường `item.segments`."
+- "Vì sao không ai thấy: không có phép đo nào hỏi mọi `\n` của dữ liệu có thành hai dòng trên trang hay không."
+escape: |
+  `check-visible-text` gộp khoảng trắng trước khi so nên câu chạy liền vẫn đạt; test cũ chỉ phủ `item.segments`.
+root_cause: |
+  Quy ước `\n` là xuống dòng được áp từng chỗ thay vì một luật chung cho mọi khối, và không có máy kiểm trên dữ liệu thật.
+fix: |
+  `lines[]` tách mỗi dòng in thành một hàng trong cột chữ; ô dòng (`data-fill="line"`) ngắt bằng phần tử hết bề ngang. KGIU có một luật kế thừa `white-space: pre-line` cho mọi khối (`reading-flow.css`).
+regression:
+  risk: medium
+  affected: "Mọi bài điền có `lines[]`. Sách ngoài KGIU chỉ đổi nếu dữ liệu có `\\n` trong `lines[].segments` và bài không có `surface`."
+  verified: "Đo mọi `\\n` được vẽ của 75 chương ở 1440 và 360 px: 0 chỗ chạy liền, 0 chỗ không tìm thấy."
+  ref: packages/ebook-templates/tests/kgiu-ui12-reading-flow.test.tsx
+similar:
+  query: "rg -n 'renderInlineEmphasis\\(' packages/ebook-templates/src/core/blocks packages/ebook-templates/src/series"
+  results:
+  - where: packages/ebook-templates/src/core/blocks/exercise-fill-lines.tsx
+    action: fixed
+    note: "Tách theo dòng in."
+  - where: packages/ebook-templates/src/core/blocks/exercise-fill-segments.tsx
+    action: fixed
+    note: "Nhánh flex của ô dòng."
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/styles/responsive.css
+    action: fixed
+    note: "Ô bảng ở 360 px đặt lại `white-space: normal`, nay là `pre-line`."
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/styles/reading-flow.css
+    action: fixed
+    note: "Luật kế thừa cho mọi khối còn lại, gồm `speaking-drill`."
+prevention:
+- type: tooling
+  what: "`measureLineBreaks` tìm từng `\\n` của tài liệu trên trang và báo khi hai bên nằm cùng một dòng hoặc không thấy."
+  ref: tools/ebook-pipeline/reading-flow-checks.mjs
+- type: test
+  what: "`\\n` trong `lines[]` thành hàng riêng, tên người nói chỉ hiện một lần."
+  ref: packages/ebook-templates/tests/kgiu-ui12-reading-flow.test.tsx
+files:
+- packages/ebook-templates/src/core/blocks/exercise-fill-lines.tsx
+- packages/ebook-templates/src/core/blocks/exercise-fill-segments.tsx
+- packages/ebook-templates/src/series/korean-grammar-in-use/styles/reading-flow.css
+- packages/ebook-templates/src/series/korean-grammar-in-use/styles/responsive.css
+- tools/ebook-pipeline/reading-flow-checks.mjs
+tags: [ebooks, kgiu, layout]

@@ -5,6 +5,9 @@ import { koreanGeneralBook3Manifest } from './korean-general/book-3/manifest.ts'
 import { koreanGeneralBook4Manifest } from './korean-general/book-4/manifest.ts'
 import { koreanGeneralBook5Manifest } from './korean-general/book-5/manifest.ts'
 import { koreanGeneralBook6Manifest } from './korean-general/book-6/manifest.ts'
+import { kgiuAdvancedManifest } from './korean-grammar-in-use/advanced/manifest.ts'
+import { kgiuBeginnerManifest } from './korean-grammar-in-use/beginner/manifest.ts'
+import { kgiuIntermediateManifest } from './korean-grammar-in-use/intermediate/manifest.ts'
 import { topikRecipeManifest } from './topik/topik-2-recipe/manifest.ts'
 
 export interface EbookVolumeRegistryEntry {
@@ -41,6 +44,18 @@ const VOLUME_REGISTRY: ReadonlyMap<string, EbookVolumeRegistryEntry> = new Map(
     {
       manifest: topikRecipeManifest,
       load: async () => (await import('./topik/topik-2-recipe/index.ts')).topikRecipeVolume,
+    },
+    {
+      manifest: kgiuBeginnerManifest,
+      load: async () => (await import('./korean-grammar-in-use/beginner/index.ts')).kgiuBeginnerVolume,
+    },
+    {
+      manifest: kgiuIntermediateManifest,
+      load: async () => (await import('./korean-grammar-in-use/intermediate/index.ts')).kgiuIntermediateVolume,
+    },
+    {
+      manifest: kgiuAdvancedManifest,
+      load: async () => (await import('./korean-grammar-in-use/advanced/index.ts')).kgiuAdvancedVolume,
     },
   ].map((entry) => [entry.manifest.templateKey, entry] as const),
 )

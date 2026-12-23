@@ -1,7 +1,8 @@
+import { loadVolumeDefinition } from '@memox/ebook-templates/registry'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { clearReadCache } from '@/shared/hooks/use-live-read'
 import { resetToasts } from '@/shared/hooks/use-toast'
@@ -158,6 +159,10 @@ function createOnlineDetailClient(error?: unknown): SupabaseClient {
     },
   } as unknown as SupabaseClient
 }
+
+beforeAll(async () => {
+  await loadVolumeDefinition('korean-general/book-1')
+})
 
 afterEach(() => {
   testDb = null

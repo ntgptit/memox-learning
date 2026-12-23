@@ -9,12 +9,12 @@ import { pathToFileURL } from 'node:url'
 import { resolveCoverId } from './cover-id.mjs'
 import {
   DEFAULTS,
-  TRACK_KEY_RE,
   adminClient,
   assertOutsideRepo,
   bookFromArgs,
   callMedia,
   chapterPageRange,
+  expectedTrackLabel,
   need,
   parseArgs,
   readJsonIfExists,
@@ -32,9 +32,9 @@ export function checkTrackMap(book, trackMap, audioFiles) {
   const seen = new Set()
   const used = new Set()
   for (const t of trackMap.tracks ?? []) {
-    const m = TRACK_KEY_RE.exec(t.trackKey ?? '')
-    if (!m) problems.push(`${t.trackKey}: trackKey is not "cdX-track-NN"`)
-    else if (t.label !== `CD${m[1]} TRACK ${m[2]}`) problems.push(`${t.trackKey}: label "${t.label}", expected "CD${m[1]} TRACK ${m[2]}"`)
+    const expected = expectedTrackLabel(t.trackKey)
+    if (!expected) problems.push(`${t.trackKey}: trackKey is not "cdX-track-NN" or "track-NNN"`)
+    else if (t.label !== expected) problems.push(`${t.trackKey}: label "${t.label}", expected "${expected}"`)
     if (seen.has(t.trackKey)) problems.push(`${t.trackKey}: listed twice`)
     seen.add(t.trackKey)
     if (!Number.isInteger(t.chapter) || t.chapter < 1 || t.chapter > book.chapterCount) problems.push(`${t.trackKey}: unknown chapter ${t.chapter}`)

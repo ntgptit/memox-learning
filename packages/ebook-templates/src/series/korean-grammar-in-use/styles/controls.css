@@ -1,0 +1,59 @@
+/* Blanks and choices the Core leaves plain. Imported first: every other series rule may override it. */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-blank-input:focus,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-blank-input:focus-visible {
+  outline: 2px solid var(--eb-accent);
+  outline-offset: 1px;
+  background-color: color-mix(in srgb, var(--eb-accent) 7%, transparent);
+  border-radius: 3px 3px 0 0;
+}
+
+@media (max-width: 639px), (pointer: coarse) {
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-blank-input {
+    min-height: 44px;
+  }
+
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-blank-input:not(:focus) {
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+  }
+
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-blank-input:focus,
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-blank-input:focus-visible {
+    height: auto;
+    margin-bottom: 0;
+  }
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-fill-blank] {
+  max-width: 100%;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-star-mark {
+  font-size: 0.7em;
+  vertical-align: super;
+  line-height: 0;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-fill-choice-opt[data-choice-wrong="true"] button {
+  border-color: var(--eb-grade-incorrect-ink) !important;
+  background-color: color-mix(in srgb, var(--eb-grade-incorrect-ink) 12%, transparent) !important;
+  color: var(--eb-ink) !important;
+  box-shadow: inset 0 0 0 1px var(--eb-grade-incorrect-ink);
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-fill-choice-opt[data-choice-correct-revealed="true"] button,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-fill-choice-opt[data-choice-correct-selected="true"] button {
+  border-color: var(--eb-grade-correct-ink) !important;
+  background-color: color-mix(in srgb, var(--eb-grade-correct-ink) 14%, transparent) !important;
+  color: var(--eb-ink) !important;
+  box-shadow: inset 0 0 0 1px var(--eb-grade-correct-ink);
+  font-weight: 700;
+  opacity: 1 !important;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-choice-correct-revealed="true"],
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-choice-correct-revealed="true"] button,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-choice-correct-selected="true"],
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-choice-correct-selected="true"] button {
+  opacity: 1 !important;
+}

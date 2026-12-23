@@ -5,6 +5,7 @@ import { renderInlineEmphasis } from '../primitives/index.ts'
 import { translationKey } from '../schema/index.ts'
 import { AdBannerBackdrop, NoticePosterOrnament, selectAdBannerMotif } from './artifact-motifs.tsx'
 import { ArtifactFields, ArtifactLines, ArtifactPicture, ArtifactShell, ArtifactTitle, type ArtifactCardBlock } from './artifact-parts.tsx'
+import { resolveTranslation } from './translation-text.ts'
 
 type ArtifactView = (props: { block: ArtifactCardBlock }) => ReactNode
 
@@ -46,9 +47,9 @@ function BrowserWindow({ block }: { block: ArtifactCardBlock }): ReactNode {
 function ChalkboardPoster({ block }: { block: ArtifactCardBlock }): ReactNode {
   const host = useHost()
   const { title, fields, lines, avatarAssetId } = block.payload
-  const tr = (key: string) => (host.showTranslation ? host.translations[key] : undefined)
+  const tr = (key: string, source?: string) => resolveTranslation(host, key, source)
   return (
-    <div data-artifact-variant="chalkboard-poster" className="mx-auto flex w-full max-w-lg flex-col items-center">
+    <div data-artifact-variant="chalkboard-poster" data-slot="artifact-surface" className="mx-auto flex w-full max-w-lg flex-col items-center">
       <svg aria-hidden="true" viewBox="0 0 220 26" className="h-6 w-52 overflow-visible">
         <path d="M10 26 L110 4 L210 26" fill="none" stroke="currentColor" strokeWidth="1.8" opacity="0.55" />
         <circle cx="110" cy="4" r="3" fill="currentColor" opacity="0.65" />
@@ -74,12 +75,12 @@ function ChalkboardPoster({ block }: { block: ArtifactCardBlock }): ReactNode {
           {lines && lines.length > 0 ? (
             <div data-artifact-lines="paragraphs" className="flex flex-col gap-2 text-sm leading-7 text-[#f2f3f6]">
               {lines.map((line) => {
-                const translated = tr(translationKey.line(line.lineId))
+                const translated = tr(translationKey.line(line.lineId), line.text)
                 return (
                   <div key={line.lineId} className="flex flex-col gap-0.5">
                     <p className="whitespace-pre-line text-pretty">{renderInlineEmphasis(line.text)}</p>
                     {translated ? (
-                      <p className="tr-translation-vi whitespace-pre-line text-pretty text-xs text-[#d2d5dc]">
+                      <p lang={host.translationLang} className="tr-translation-vi whitespace-pre-line text-pretty text-xs text-[#d2d5dc]">
                         {renderInlineEmphasis(translated)}
                       </p>
                     ) : null}
@@ -99,7 +100,7 @@ function AdBanner({ block }: { block: ArtifactCardBlock }): ReactNode {
   const { title, fields, lines, avatarAssetId } = block.payload
   const motif = selectAdBannerMotif(block.blockId, lines)
   const isPinned = motif === 'pinned'
-  const tr = (key: string) => (host.showTranslation ? host.translations[key] : undefined)
+  const tr = (key: string, source?: string) => resolveTranslation(host, key, source)
 
   return (
     <article
@@ -126,14 +127,14 @@ function AdBanner({ block }: { block: ArtifactCardBlock }): ReactNode {
         {lines && lines.length > 0 ? (
           <div data-artifact-lines={isPinned ? 'paragraphs' : 'centered'} className={`flex w-full flex-col gap-1.5 ${isPinned ? 'items-start' : 'items-center'}`}>
             {lines.map((line) => {
-              const translated = tr(translationKey.line(line.lineId))
+              const translated = tr(translationKey.line(line.lineId), line.text)
               return (
                 <div key={line.lineId} className={`flex flex-col gap-0.5 ${isPinned ? 'items-start' : 'items-center'}`}>
                   <p className="whitespace-pre-line break-words text-balance text-[15px] font-semibold leading-relaxed tracking-tight sm:text-[17px]">
                     {renderInlineEmphasis(line.text)}
                   </p>
                   {translated ? (
-                    <p className="eb-muted-ink whitespace-pre-line break-words text-pretty text-xs font-normal leading-relaxed sm:text-[13px]">
+                    <p lang={host.translationLang} className="eb-muted-ink whitespace-pre-line break-words text-pretty text-xs font-normal leading-relaxed sm:text-[13px]">
                       {renderInlineEmphasis(translated)}
                     </p>
                   ) : null}

@@ -49,7 +49,18 @@ describe('Volume packs korean-general/book-1 & korean-general/book-2 (WBS-EBK-PL
   })
 
   it('lazy-loads korean-general/book-1 and renders crafted mode + custom pronunciation-rule-box + scoped data-book', async () => {
-    expect(listRegisteredVolumes().map((v) => v.templateKey)).toEqual(['korean-general/book-1', 'korean-general/book-2', 'korean-general/book-3', 'korean-general/book-4', 'korean-general/book-5', 'korean-general/book-6', 'topik/topik-2-recipe'])
+    expect(listRegisteredVolumes().map((v) => v.templateKey)).toEqual([
+      'korean-general/book-1',
+      'korean-general/book-2',
+      'korean-general/book-3',
+      'korean-general/book-4',
+      'korean-general/book-5',
+      'korean-general/book-6',
+      'topik/topik-2-recipe',
+      'korean-grammar-in-use/beginner',
+      'korean-grammar-in-use/intermediate',
+      'korean-grammar-in-use/advanced',
+    ])
     const book1Volume = await loadVolumeDefinition('korean-general/book-1')
     expect(book1Volume).not.toBeNull()
 

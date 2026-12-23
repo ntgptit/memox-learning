@@ -1,0 +1,46 @@
+id: 2026-12-23-kgiu-compare-card-criteria-mixed-layout
+analysis_version: 2
+title: "Thẻ so sánh TC 371 vẽ tiêu chí hai tầng theo hai kiểu trong một thẻ, chữ lệch lời dịch"
+status: FIXED
+kind: technical
+found_by: review
+severity: minor
+area: [ebooks]
+class: ui-regression
+pattern: default-behaviour-unoverridden
+symptom: |
+  Ở 360 px, "상황" và "가정" nằm dưới nhau còn "시제" và "현재" nằm cạnh nhau trong cùng một thẻ. Chữ "가정", "현재" lệch sang phải so với lời dịch của nó.
+detection: |
+  Lead xem ảnh khi nghiệm thu `fddb960`.
+reported: |
+  "Vẽ một kiểu cho mọi hàng, chữ và lời dịch thẳng mép trái."
+direct_cause: |
+  Hàng tiêu chí dùng `flex-wrap`, nên xuống dòng hay không tuỳ độ dài chữ. Ô một cụm từ mang luật canh giữa của bảng rộng khi được đặt vào thẻ.
+why_chain:
+- "Vì sao hai kiểu: trình duyệt tự quyết định xuống dòng theo bề rộng chữ."
+- "Vì sao lệch chữ: thẻ dùng lại nguyên nội dung ô của bảng, kể cả cách canh."
+- "Vì sao không ai thấy: phép đo thẻ chỉ kiểm nội dung nằm đúng cột in, không kiểm cách xếp tiêu chí."
+escape: |
+  `compare-card-checks.mjs` so nội dung, không so hình.
+root_cause: |
+  Kiểu xếp trong thẻ hẹp được giao cho việc tự xuống dòng thay vì chọn một kiểu.
+fix: |
+  Hai tiêu chí luôn đứng dưới nhau; ô một cụm từ trong tiêu chí canh trái.
+regression:
+  risk: low
+  affected: Thẻ so sánh có hai cột tiêu chí (TC 270, 271, 371) ở màn hẹp.
+  verified: "Xem ảnh TC 146, 270, 271, 371 và CC 102 ở 360 px; luật đo mới 0 lỗi trên 75 chương."
+  ref: tools/ebook-pipeline/question-text-checks.mjs
+similar:
+  query: "rg -n 'flex-wrap' packages/ebook-templates/src/series/korean-grammar-in-use/compare-cards.tsx"
+  results:
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/compare-cards.tsx
+    action: not_applicable
+    note: "Hàng tên bảng, nhãn và track được phép xuống dòng vì mỗi bảng chỉ có một hàng."
+prevention:
+- type: guard
+  what: "Tiêu chí của thẻ đứng dưới nhau, chữ và lời dịch cùng mép trái."
+  ref: tools/ebook-pipeline/question-text-checks.mjs
+files:
+- packages/ebook-templates/src/series/korean-grammar-in-use/styles/print-tables.css
+tags: [kgiu, compare-card, mobile]

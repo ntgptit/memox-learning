@@ -1,0 +1,56 @@
+id: 2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale
+analysis_version: 2
+title: "Stylesheet KGIU dùng font-size rem cố định không nhân --eb-font-scale khiến nút cỡ chữ trình đọc không có tác dụng"
+status: FIXED
+kind: technical
+found_by: review
+severity: major
+area:
+- ebooks
+class: ui-regression
+pattern: partial-rollout
+symptom: |
+  Khi người học chỉnh cỡ chữ trình đọc lên 1,3× hoặc 1,5× (`--eb-font-scale`), 66%–85% đoạn chữ trên cả ba cuốn KGIU (Sơ cấp 78%, Trung cấp 85%, Cao cấp 66%) giữ nguyên kích thước không đổi (US-8, UO-54).
+detection: |
+  Người soát Opus và Sonnet kiểm thực tế thanh trượt cỡ chữ trên `/dev/ebook-lab` với `--eb-font-scale: 1.3` và `1.5` (US-8, UO-54).
+direct_cause: |
+  Các tệp `series.css` và ba `palette.css` của bộ `korean-grammar-in-use` khai báo trực tiếp `font-size: <số>rem` (hoặc `clamp(<rem>, <vw>, <rem>)`) mà không nhân với `var(--eb-font-scale, 1)`.
+why_chain:
+- "Trình đọc MemoX điều chỉnh cỡ chữ bằng biến CSS `--eb-font-scale` thay vì đổi `font-size` trên `html`."
+- "Khi tinh chỉnh tỉ lệ cỡ chữ bản in trong UI-3, các luật mới trong `series.css` và ba `palette.css` viết thẳng đơn vị `rem` mà không bọc `calc(... * var(--eb-font-scale, 1))`."
+- "Bộ kiểm `audit-lab.mjs` chỉ đo ở `--eb-font-scale: 1`, không thử đổi `--eb-font-scale` để phát hiện văn bản không co giãn."
+root_cause: |
+  Thiếu phép kiểm tự động xác minh phản hồi của văn bản khi thay đổi `--eb-font-scale`, nên các quy tắc cỡ chữ cố định bằng `rem` dễ dàng lọt vào stylesheet của volume.
+fix: |
+  Nhân `var(--eb-font-scale, 1)` vào mọi khai báo `font-size` trong `series/korean-grammar-in-use/styles/series.css` và cả ba `volumes/korean-grammar-in-use/*/styles/palette.css`; đồng thời bổ sung phép kiểm `--eb-font-scale: 1.3` trong `tools/ebook-pipeline/audit-lab.mjs`.
+escape: |
+  `audit-lab.mjs` và unit test jsdom chỉ kiểm ở tỉ lệ mặc định 1.0, không đo tỷ số `fontSize(1.3) / fontSize(1.0)` trên DOM thật.
+regression:
+  risk: low
+  affected: "Chỉ đổi stylesheet của bộ `korean-grammar-in-use`; ở `--eb-font-scale: 1` kích thước tính ra giống hệt thiết kế bản in, còn khi tăng cỡ chữ toàn bộ nội dung co giãn đồng bộ."
+  verified: "Chạy truy vấn `rg` xác nhận 0 khai báo `font-size: <số>rem` cố định còn sót trong bộ KGIU và chạy kiểm `--eb-font-scale: 1.3` trong `audit-lab.mjs`."
+  ref: tools/ebook-pipeline/audit-lab.mjs
+similar:
+  query: 'rg -n "font-size:\s*[0-9.]+rem" packages/ebook-templates/src/series/korean-grammar-in-use/styles/ packages/ebook-templates/src/volumes/korean-grammar-in-use/'
+  results:
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/styles/series.css
+    action: fixed
+    note: "0 khai báo `font-size` cố định không nhân `--eb-font-scale`."
+  - where: packages/ebook-templates/src/volumes/korean-grammar-in-use/
+    action: fixed
+    note: "Cả 3 `palette.css` đều nhân `var(--eb-font-scale, 1)`."
+prevention:
+- type: guard
+  what: "Kiểm tự động trong `audit-lab.mjs` đặt `--eb-font-scale: 1.3` và báo lỗi nếu tỷ lệ đoạn chữ co giãn dưới ngưỡng."
+  ref: tools/ebook-pipeline/audit-lab.mjs
+files:
+- packages/ebook-templates/src/series/korean-grammar-in-use/styles/series.css
+- packages/ebook-templates/src/volumes/korean-grammar-in-use/beginner/styles/palette.css
+- packages/ebook-templates/src/volumes/korean-grammar-in-use/intermediate/styles/palette.css
+- packages/ebook-templates/src/volumes/korean-grammar-in-use/advanced/styles/palette.css
+- tools/ebook-pipeline/audit-lab.mjs
+tags:
+- ebook
+- font-scale
+- typography
+- accessibility
