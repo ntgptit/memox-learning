@@ -149,6 +149,7 @@ function collectFillItems(list, pageId, blockId, prefix, items) {
     const p = `${prefix}[${idx}]`
     if (item.prompt) pushExpected(list, pageId, blockId, `${p}.prompt`, item.prompt, { splitLines: true })
     if (item.sourceLabel) pushExpected(list, pageId, blockId, `${p}.sourceLabel`, item.sourceLabel)
+    if (Array.isArray(item.pictureNames)) item.pictureNames.forEach((name, i) => pushExpected(list, pageId, blockId, `${p}.pictureNames[${i}]`, name))
     collectFillSegments(list, pageId, blockId, p, item.segments)
     if (Array.isArray(item.lines)) {
       item.lines.forEach((line, li) => {

@@ -73,6 +73,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
         block.payload.mediaSize,
       ),
       bubbles.map((line) => ({ lineId: line.lineId, kind: line.bubble, speaker: line.speaker, content: renderBubbleLine(line) })),
+      item.pictureNames,
     )
     const itemHintNode = hintId !== undefined ? <BookItemHint id={hintId} text={item.hint} /> : null
     const hintHead =

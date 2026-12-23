@@ -1011,12 +1011,17 @@ export const exerciseFillItemSchema = z
     hint: z.string().trim().min(1).optional(),
     assetId: mediaAssetIdSchema.optional(),
     alt: z.string().trim().min(1).optional(),
+    /** Names the book prints on the picture of this item, from left to right. */
+    pictureNames: z.array(z.string().trim().min(1)).min(1).max(4).optional(),
     flagCode: flagCodeSchema.optional(),
     audioCue: ebookAudioCueSchema.optional(),
   })
   .superRefine((item, ctx) => {
     if (item.alt !== undefined && item.assetId === undefined) {
       ctx.addIssue({ code: 'custom', path: ['alt'], message: 'alt describes the item picture, so it needs assetId' })
+    }
+    if (item.pictureNames !== undefined && item.assetId === undefined) {
+      ctx.addIssue({ code: 'custom', path: ['pictureNames'], message: 'pictureNames are printed on the item picture, so they need assetId' })
     }
     if (item.lines !== undefined && item.segments !== undefined) {
       ctx.addIssue({ code: 'custom', path: ['lines'], message: 'an exercise-fill item cannot define both lines and segments' })

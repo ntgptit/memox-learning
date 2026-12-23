@@ -24,7 +24,7 @@ type EbookPage = EbookChapterDocument['pages'][number]
 
 const TEXT_KEYS = new Set([
   'alt', 'badge', 'body', 'caption', 'chips', 'cueChips', 'explanation', 'headers', 'hint', 'label', 'modelLabel', 'name',
-  'pageLabel', 'pattern', 'prompt', 'promptAfter', 'promptBefore', 'pronunciation', 'romanization', 'ruleText', 'sourceNote',
+  'pageLabel', 'pattern', 'pictureNames', 'prompt', 'promptAfter', 'promptBefore', 'pronunciation', 'romanization', 'ruleText', 'sourceNote',
   'speaker', 'spoken', 'struckChips', 'subtitle', 'tabLabel', 'term', 'text', 'title', 'value', 'wordBank', 'written',
   'acceptedAnswers', 'sampleAnswer', 'transcriptFallback', 'fallbackText', 'exclusiveGroup', 'partOfSpeech',
 ])
