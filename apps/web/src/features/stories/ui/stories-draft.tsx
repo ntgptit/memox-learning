@@ -20,7 +20,7 @@ export const DRAFT_VARIANT: 'a' | 'b' | 'c' | 'now' = 'now' as 'a' | 'b' | 'c' |
 type Reading = StoryShelfItem & { reading: NonNullable<StoryShelfItem['reading']> }
 
 const LIFT = 'min-w-0 rounded-4xl shadow-paper-lift'
-const BLOCK = 'dark scheme-stage relative grid grid-cols-fill-content overflow-hidden rounded-4xl bg-stage bg-stage-story text-foreground md:min-h-80 md:grid-rows-fill-content'
+const BLOCK = 'dark scheme-stage relative grid grid-cols-fill-content overflow-hidden rounded-4xl bg-stage bg-stage-story text-foreground md:grid-rows-fill-content'
 const WORDS = 'relative flex min-w-0 flex-col items-start pt-5 pl-5 md:pt-8 md:pl-10'
 const FOOT = 'relative col-span-2 row-start-2 flex min-w-0 flex-col px-5 pt-4 pb-5 md:col-span-1 md:pt-5 md:pr-0 md:pb-8 md:pl-10'
 
@@ -44,7 +44,7 @@ function Stage({ story }: { story: Reading }) {
           </p>
         </div>
         <div aria-hidden="true" className="relative col-start-2 row-start-1 self-center py-5 pr-5 pl-3 md:row-span-2 md:py-8 md:pr-12 md:pl-6">
-          <div className="w-26 md:w-46">
+          <div className="w-24 md:w-40">
             <StoryBook
               title={story.title}
               titleLang={story.titleLang}
@@ -136,8 +136,7 @@ function Levels({ model, extra }: { model: StoriesModel; extra?: string }) {
   )
 }
 
-const COVERS_5 = 'grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-4 md:gap-x-6 md:gap-y-8 lg:grid-cols-5'
-const COVERS_6 = 'grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-4 md:gap-x-6 md:gap-y-8 lg:grid-cols-6'
+const COVERS = 'grid grid-cols-3 gap-x-3 gap-y-6 md:grid-cols-5 md:gap-x-6 md:gap-y-8 lg:grid-cols-7'
 
 export interface StoriesDraftProps {
   model: StoriesModel
@@ -161,7 +160,7 @@ export function StoriesDraft({ model, hero, onFilterChange, onClear }: StoriesDr
   const readingById = new Map(model.library.map((story) => [story.id, story]))
   const everything = [...model.library, ...model.discover.filter((story) => !libraryIds.has(story.id))]
   const rows = !desktop && variant !== 'a'
-  const covers = variant === 'a' ? COVERS_5 : COVERS_6
+  const covers = COVERS
   return (
     <div data-launch-state="ready" className="flex flex-1 flex-col bg-background">
       <div className="mx-auto flex w-full max-w-312 min-w-0 flex-col gap-6 px-4 pt-4 pb-14 md:gap-10 md:px-6 md:pt-7 md:pb-16">
@@ -202,9 +201,9 @@ export function StoriesDraft({ model, hero, onFilterChange, onClear }: StoriesDr
                   ))}
                 </ul>
               ) : (
-                <ul className={cn('-mx-4 flex scrollbar-none gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:gap-6 md:overflow-visible md:px-0', variant === 'a' ? 'md:grid-cols-4 lg:grid-cols-5' : 'md:grid-cols-4 lg:grid-cols-6')}>
+                <ul className="-mx-4 flex scrollbar-none gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-5 md:gap-6 md:overflow-visible md:px-0 lg:grid-cols-7">
                   {model.library.map((story, index) => (
-                    <StoryShelfLink key={story.id} story={story} className={cn('w-30 shrink-0 md:w-auto', index >= (variant === 'a' ? 5 : 6) && 'md:hidden')} />
+                    <StoryShelfLink key={story.id} story={story} className={cn('w-25 shrink-0 md:w-auto', index >= 7 && 'md:hidden')} />
                   ))}
                 </ul>
               )}

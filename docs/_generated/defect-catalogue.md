@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 28 | 2 | 5 | 0 | 11 | 46 |
+| Lỗi kỹ thuật | 28 | 2 | 5 | 0 | 12 | 47 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 2 | 4 |
-| **Tổng** | **30** | **2** | **5** | **0** | **13** | **50** |
+| **Tổng** | **30** | **2** | **5** | **0** | **14** | **51** |
 
-Chưa sửa (`OPEN`): **7**.
+Chưa sửa (`OPEN`): **8**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **50/50** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **51/51** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -30,6 +30,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges) | Trang một bộ thẻ có 24 mép lệch 1,5–8 px và một chữ điều khiển xuống dòng ở hàng thẻ | other | minor | OPEN | agent |
 | [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load) | Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh | verification-gap | minor | OPEN | test |
 | [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load) | Test tích hợp màn ôn (Guess, "Tôi quên từ này") đỏ một lần trong gate, chạy riêng thì xanh | other | minor | OPEN | gate |
+| [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs) | Ô truyện ở màn Truyện to hơn ô danh sách ở các hub khác (bìa 221 × 309 px, cả ô cao 405 px so với 302 px của Bộ thẻ) | ui-regression | minor | OPEN | user |
 | [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon) | Mục "Lớp học" ở thanh trên nằm dưới biểu tượng tìm kiếm ở 768–820 px khi cỡ chữ Lớn hoặc Rất lớn | ui-regression | minor | OPEN | agent |
 
 ## 1. Lỗi kỹ thuật
@@ -81,6 +82,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change) | Hai thẻ đề cạnh nhau ở trang loại đề lệch 8 px sau khi bỏ chiều cao tối thiểu của dòng "Chưa làm" | ui-regression | minor | FIXED | agent |
 | [2026-12-23-pencil-turns-black-after-merge](#2026-12-23-pencil-turns-black-after-merge) | Bút chì trên thẻ TOPIK II có đầu và tẩy đen sau khi merge main vì main đã xoá hai token màu | ui-regression | minor | FIXED | agent |
 | [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load) | Test tích hợp màn ôn (Guess, "Tôi quên từ này") đỏ một lần trong gate, chạy riêng thì xanh | other | minor | OPEN | gate |
+| [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs) | Ô truyện ở màn Truyện to hơn ô danh sách ở các hub khác (bìa 221 × 309 px, cả ô cao 405 px so với 302 px của Bộ thẻ) | ui-regression | minor | OPEN | user |
 | [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon) | Mục "Lớp học" ở thanh trên nằm dưới biểu tượng tìm kiếm ở 768–820 px khi cỡ chữ Lớn hoặc Rất lớn | ui-regression | minor | OPEN | agent |
 
 ## 2. Lỗi nghiệp vụ
@@ -109,6 +111,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down) | Màn Bộ thẻ mới trên điện thoại có một hàng công cụ đẩy khối tối xuống thấp hơn các màn khác | ui-regression | minor | FIXED | user | Cái toolbar gồm của tôi/bộ thẻ mẫu, export,.... đang làm giao diện mất đi 1 dòng, here panel đang bị tụt 1 phần so với… | Thiết kế chỉ so màn này với chính nó trước và sau. Không có phép đo hay bước xem nào đặt hai hub cạnh nhau để so vị trí khối tối. verify:site không có luật "kh… |
 | [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish) | Minh hoạ mặc định của bộ thẻ trông trẻ con, như đồ chơi | other | minor | FIXED | user | Vẽ lại svg cho toàn bộ svg sử dụng cho bộ thẻ. Nhìn đang rất trẻ con, không chuyên nghiệp lắm | Test chỉ kiểm khung, token và số phần tử; không có phép đo nào cho vẻ trẻ con, và lần duyệt trước chỉ có một phong cách nên không có gì để so. |
 | [2026-12-23-ebook-long-title-in-pill-wraps](#2026-12-23-ebook-long-title-in-pill-wraps) | Tiêu đề dài trong nhãn viên thuốc của hộp tip xuống hai dòng thành cục méo, đuôi ngữ pháp bị ngắt sau dấu gạch | ui-regression | minor | FIXED | user | Đoạn title này mày làm cái gì mà nhìn tởm thế? | Agent đã gửi chính ảnh có lỗi này mà chỉ soát phần bảng đang sửa, và chỉ nêu chỗ ngắt dòng như việc còn lại. Bộ luật đo không có luật về nhãn bo tròn hay chỗ n… |
+| [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs) | Ô truyện ở màn Truyện to hơn ô danh sách ở các hub khác (bìa 221 × 309 px, cả ô cao 405 px so với 302 px của Bộ thẻ) | ui-regression | minor | OPEN | user | về tổng thể item trong truyện cũng lớn hơn các trang khác nữa, tiện thể thì fix luôn | verify:screen và verify:site đo từng màn riêng, không có phép đo nào so cỡ ô danh sách giữa các hub, nên một màn có ô cao gấp rưỡi màn bên cạnh vẫn sạch. Ba hư… |
 
 ## Pattern kỹ thuật
 
@@ -121,7 +124,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `transient-state-as-stable` | 4 · **lặp lại** | [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused), [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card), [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers), [2026-12-23-ebook-answers-say-missing-media-while-loading](#2026-12-23-ebook-answers-say-missing-media-while-loading) |
 | `unstable-dependency-loop` | 1 | [2026-12-23-reader-redraws-whole-chapter-on-scroll](#2026-12-23-reader-redraws-whole-chapter-on-scroll) |
 | `shared-change-unchecked-consumers` | 1 | [2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change) |
-| `partial-rollout` | 6 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment), [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph) |
+| `partial-rollout` | 7 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment), [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph), [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs) |
 | `bulk-edit-collateral` | 0 | — |
 | `contract-mismatch` | 4 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error), [2026-12-23-pencil-turns-black-after-merge](#2026-12-23-pencil-turns-black-after-merge) |
 | `access-control-gap` | 0 | — |
@@ -248,6 +251,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Mở mỗi chương thì trang về đầu đúng một lần. ([2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll))
 - [ ] `test`: Nút sang chương sau gửi giờ bấm; chỗ đọc cũ hơn giờ đó bị bỏ, mới hơn thì giữ. ([2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll))
 - [ ] `test`: Mọi token được đọc bằng var(--tên) hoặc (--tên) phải được khai báo, hoặc nằm trong danh sách do thư viện đặt. ([2026-12-23-pencil-turns-black-after-merge](#2026-12-23-pencil-turns-black-after-merge))
+- [ ] `process`: Khi dựng các hướng cho một hub, đo ô danh sách và khối tối của hub đó cạnh các hub đã làm (/exams, /decks) và ghi số vào bản thiết kế trước khi gửi ảnh cho chủ dự án. ([2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs))
+- [ ] `test`: Bản dựng thật của /stories khoá cỡ ô bằng test (số cột của lưới bìa ở từng bề rộng, cỡ bìa trong khối tối); ghi ref khi mục này đóng. ([2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs))
 - [ ] `process`: Sửa ở việc riêng của khung app (chừa chỗ hoặc thu gọn mục ở cỡ chữ lớn), rồi đo bằng verify:screen --widths 768,820 --text-size xl; luật covered của verify-screen đã bắt được lỗi này khi đo đúng bề rộng. ([2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon))
 
 **`verification-gap`** — Kiểm chứng sai hoặc thiếu: ảnh gây hiểu lầm, chưa chụp, đo sai, báo xong khi chưa kiểm
@@ -2023,6 +2028,30 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `convention`: Hướng dẫn SQL đóng gói ghi rõ không LEFT JOIN theo cột khác id, dùng subquery hoặc JOIN. (`apps/web/src/features/AGENTS.md`)
 - **File liên quan:** `apps/web/src/features/stories/data/sql/select-chapter-paragraphs.sql`, `apps/web/src/features/home/data/sql/select-card-face.sql`, `apps/web/src/features/ebooks/data/sql/select-ebook-catalogue.sql`, `apps/web/src/features/ebooks/data/sql/select-ebook-by-id.sql`, `apps/web/src/features/ebooks/data/sql/select-continue-reading-ebooks.sql`, `apps/web/tests/powersync-schema.ts`
 - **Thẻ:** `sqlite`, `query-plan`, `left-join`, `powersync`, `slow`
+
+<a id="2026-12-23-story-hub-items-larger-than-other-hubs"></a>
+### 2026-12-23-story-hub-items-larger-than-other-hubs — Ô truyện ở màn Truyện to hơn ô danh sách ở các hub khác (bìa 221 × 309 px, cả ô cao 405 px so với 302 px của Bộ thẻ)
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · OPEN
+- **Pattern kỹ thuật:** `partial-rollout`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** stories, shared-ui
+- **Người dùng nói:**
+  > về tổng thể item trong truyện cũng lớn hơn các trang khác nữa, tiện thể thì fix luôn
+- **Triệu chứng:**
+  Màn /stories, 1440 px: mỗi truyện là một ô 221 × 405 px (bìa 221 × 309 px), 5 ô mỗi hàng. Màn /decks của PR #28: ô 282 × 302 px (bìa 282 × 192 px). Hàng của /exams cao 73 px.
+  Màn /stories, 360 px: ô ở Khám phá 156 × 309 px (bìa 156 × 218 px), ô ở Thư viện 120 × 259 px. Hàng bộ thẻ ở /decks cao 95 px, hàng đề ở /exams cao 98 px.
+  Khối tối của /stories cũng cao hơn: 408 px ở 1440 px (bìa 240 × 336 px) so với 313 px của /decks.
+- **Phát hiện thế nào:**
+  Chủ dự án nói sau khi xem ảnh ba hướng nháp của màn Truyện ở 360 và 1440 px. Đo lại bằng Playwright trên bản build e2e (seed stories, library, exams): getBoundingClientRect của ô đầu tiên trong từng danh sách của ba hub, ở 360 và 1440 px.
+- **Vì sao lọt qua các kiểm tra:**
+  verify:screen và verify:site đo từng màn riêng, không có phép đo nào so cỡ ô danh sách giữa các hub, nên một màn có ô cao gấp rưỡi màn bên cạnh vẫn sạch.
+  Ba hướng nháp agent gửi lần đầu giữ nguyên cỡ bìa của màn cũ (5 hoặc 6 bìa mỗi hàng) và agent không đo ô so với /decks và /exams trước khi gửi; chủ dự án phải tự thấy trên ảnh.
+- **Phòng ngừa:**
+  - `process`: Khi dựng các hướng cho một hub, đo ô danh sách và khối tối của hub đó cạnh các hub đã làm (/exams, /decks) và ghi số vào bản thiết kế trước khi gửi ảnh cho chủ dự án.
+  - `test`: Bản dựng thật của /stories khoá cỡ ô bằng test (số cột của lưới bìa ở từng bề rộng, cỡ bìa trong khối tối); ghi ref khi mục này đóng.
+- **File liên quan:** `apps/web/src/features/stories/ui/story-shelf.tsx`, `apps/web/src/features/stories/ui/stories-view.tsx`, `apps/web/src/features/stories/ui/stories-hero.tsx`, `apps/web/src/shared/ui/objects/story-book.tsx`
+- **Thẻ:** `stories`, `hub`, `item-size`, `cover`, `consistency`
 
 <a id="2026-12-23-top-bar-last-tab-under-search-icon"></a>
 ### 2026-12-23-top-bar-last-tab-under-search-icon — Mục "Lớp học" ở thanh trên nằm dưới biểu tượng tìm kiếm ở 768–820 px khi cỡ chữ Lớn hoặc Rất lớn

@@ -1,0 +1,32 @@
+id: 2026-12-23-story-hub-items-larger-than-other-hubs
+analysis_version: 2
+title: Ô truyện ở màn Truyện to hơn ô danh sách ở các hub khác (bìa 221 × 309 px, cả ô cao 405 px so với 302 px của Bộ thẻ)
+status: OPEN
+kind: technical
+found_by: user
+severity: minor
+area: [stories, shared-ui]
+class: ui-regression
+pattern: partial-rollout
+symptom: |
+  Màn /stories, 1440 px: mỗi truyện là một ô 221 × 405 px (bìa 221 × 309 px), 5 ô mỗi hàng. Màn /decks của PR #28: ô 282 × 302 px (bìa 282 × 192 px). Hàng của /exams cao 73 px.
+  Màn /stories, 360 px: ô ở Khám phá 156 × 309 px (bìa 156 × 218 px), ô ở Thư viện 120 × 259 px. Hàng bộ thẻ ở /decks cao 95 px, hàng đề ở /exams cao 98 px.
+  Khối tối của /stories cũng cao hơn: 408 px ở 1440 px (bìa 240 × 336 px) so với 313 px của /decks.
+reported: |
+  về tổng thể item trong truyện cũng lớn hơn các trang khác nữa, tiện thể thì fix luôn
+detection: |
+  Chủ dự án nói sau khi xem ảnh ba hướng nháp của màn Truyện ở 360 và 1440 px. Đo lại bằng Playwright trên bản build e2e (seed stories, library, exams): getBoundingClientRect của ô đầu tiên trong từng danh sách của ba hub, ở 360 và 1440 px.
+escape: |
+  verify:screen và verify:site đo từng màn riêng, không có phép đo nào so cỡ ô danh sách giữa các hub, nên một màn có ô cao gấp rưỡi màn bên cạnh vẫn sạch.
+  Ba hướng nháp agent gửi lần đầu giữ nguyên cỡ bìa của màn cũ (5 hoặc 6 bìa mỗi hàng) và agent không đo ô so với /decks và /exams trước khi gửi; chủ dự án phải tự thấy trên ảnh.
+prevention:
+  - type: process
+    what: Khi dựng các hướng cho một hub, đo ô danh sách và khối tối của hub đó cạnh các hub đã làm (/exams, /decks) và ghi số vào bản thiết kế trước khi gửi ảnh cho chủ dự án.
+  - type: test
+    what: Bản dựng thật của /stories khoá cỡ ô bằng test (số cột của lưới bìa ở từng bề rộng, cỡ bìa trong khối tối); ghi ref khi mục này đóng.
+files:
+  - apps/web/src/features/stories/ui/story-shelf.tsx
+  - apps/web/src/features/stories/ui/stories-view.tsx
+  - apps/web/src/features/stories/ui/stories-hero.tsx
+  - apps/web/src/shared/ui/objects/story-book.tsx
+tags: [stories, hub, item-size, cover, consistency]
