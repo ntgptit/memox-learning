@@ -1,0 +1,22 @@
+id: 2026-12-23-curated-heading-wraps-and-band-spacing
+analysis_version: 2
+title: Màn Bộ thẻ mẫu, tiêu đề trạng thái trống xuống dòng ở chữ Rất lớn và khoảng cách trong dải tối lệch ở 768 px
+status: OPEN
+kind: technical
+found_by: agent
+severity: minor
+area: [decks]
+class: ui-regression
+pattern: verification-scope-gap
+symptom: |
+  /curated, 360 px, cỡ chữ Rất lớn, trạng thái trống: tiêu đề "Chưa có bộ thẻ mẫu nào" xuống dòng với dòng cuối "thẻ mẫu nào" (luật short-heading-wraps).
+  /curated, 768 px, có dữ liệu: trong dải tối các nhóm cách nhau 20 px nhưng bên trong nhóm cách 12 px (luật 4 của lưới).
+detection: |
+  Thấy khi chạy verify:site --route /curated --final yes với --text-size xl và --widths 768,1024 để kiểm lần hạ chiều cao DeckAreaTabs.
+  Đo lại trên bản build không có thay đổi đó: hai lỗi y hệt, nên không do lần sửa này.
+prevention:
+  - type: process
+    what: Sửa khi /curated được dựng lại theo công thức khối tối (dải tối cũ sẽ bỏ); đo lại bằng hai lệnh trên.
+files:
+  - apps/web/src/features/decks/ui/deck-list-stage.tsx
+tags: [curated, large-type, tablet, spacing]

@@ -1,0 +1,61 @@
+id: 2026-12-23-deck-area-tabs-taller-than-tabs
+analysis_version: 2
+title: Viên chuyển "Của tôi / Bộ thẻ mẫu" cao 52 px trong khi tab chuẩn của app cao 44 px
+status: FIXED
+kind: technical
+found_by: user
+severity: minor
+area: [decks]
+class: ui-regression
+pattern: visual-hierarchy-gap
+reported: |
+  của tôi/bộ thẻ mẫu có vẻ hơi lớn nhỉ? vấn đề này đến từ primitive component đúng không?
+  hãy đánh giá toàn app có nên giảm chiều cao của component này
+symptom: |
+  Trên điện thoại viên chuyển cao 52 px (mỗi ô 44 px cộng đệm 4 px hai phía), cao hơn nút lọc và nút "+" 44 px đứng cùng hàng. Từ 768 px cao 48 px.
+  TabsList của components/ui, ReadHubSwitcher và ảnh đích S15 đều là 44 px cả khối với viên bên trong 36 px.
+detection: |
+  Chủ dự án nhìn ảnh bản build của PR #28 sau khi viên chuyển xuống đứng cùng hàng với hai nút biểu tượng.
+escape: |
+  verify:site chỉ có sàn 44 px cho vùng chạm, không có trần hay phép so chiều cao giữa các điều khiển cùng loại. So SP với ảnh đích không đo chiều cao của ph/seg.
+  Trước đây viên chuyển đứng một mình trong dải tối nên không có gì cạnh nó để lộ chênh lệch.
+direct_cause: |
+  DeckAreaTabs là bản vẽ tay bằng link. Link thường không nhận lớp vùng chạm 44 px của behaviour.css (lớp đó dành cho button, role tab và các trigger),
+  nên mỗi ô được vẽ hẳn h-11 rồi bọc thêm p-1.
+why_chain:
+  - Vì sao cao 52 px? Ô 44 px nằm trong khung đệm 4 px.
+  - Vì sao ô 44 px? Để đạt vùng chạm tối thiểu, do link không có lớp vùng chạm sẵn.
+  - Vì sao không dùng TabsList? Hai mục là hai trang (điều hướng), không phải tab trong một trang, nên được vẽ riêng.
+  - Vì sao vẽ riêng lại lệch cỡ? Không có thành phần dùng chung cho "viên chuyển khu bằng link"; ReadHubSwitcher đã giải đúng bằng before:-inset-y-1 nhưng nằm riêng cho màn Đọc.
+root_cause: |
+  Cùng một kiểu điều khiển có ba bản vẽ tay (ReadHubSwitcher, DeckAreaTabs, TeachAreaTabs) và DESIGN.md không ghi chiều cao chuẩn của nó.
+fix: |
+  DeckAreaTabs cao 44 px cả khối ở mọi bề rộng (nav h-11, link h-full nên viên 36 px), mỗi link có lớp vùng chạm before:-inset-y-1 để vẫn đủ 44 px.
+  DESIGN.md ghi chiều cao chuẩn của viên chuyển.
+regression:
+  risk: low
+  affected: /decks và /curated (cùng dùng DeckAreaTabs)
+  verified: deck-area-tabs.test.tsx (2 test thấy đỏ trước khi sửa); đo trên bản build nav 200x44, link 36 px, lớp chạm 44 px ở 360 và 1440 px, vi, en, chữ Rất lớn, tối; verify:site /decks sạch ở chữ thường, Rất lớn, 768 và 1024 px; /curated không thêm lỗi nào so với trước khi sửa.
+similar:
+  query: "rg -n 'bg-segment-on' apps/web/src --glob '*.tsx'"
+  results:
+    - where: apps/web/src/components/ui/tabs.tsx
+      action: not_applicable
+      note: TabsList 44 px cả khối, trigger nhận lớp vùng chạm của behaviour.css.
+    - where: apps/web/src/shared/ui/app/read-hub-switcher.tsx
+      action: not_applicable
+      note: Đã 44 px cả khối với before:-inset-y-1.
+    - where: apps/web/src/features/classes/ui/teach-area-tabs.tsx
+      action: follow_up
+      ref: DESIGN.md
+      note: Ô h-11 trong p-1 có viền (54 px), nền trắng có viền thay vì nền xám chìm. Sửa khi tới lượt khu giáo viên, cùng lúc gộp ba bản thành một thành phần dùng chung.
+prevention:
+  - type: test
+    what: Viên chuyển cao h-11 cả khối, link lấp đầy và có lớp vùng chạm.
+    ref: apps/web/src/features/decks/ui/deck-area-tabs.test.tsx
+  - type: convention
+    what: Viên chuyển dạng pill (TabsList hoặc bản bằng link) cao 44 px cả khối, viên bên trong 36 px; bản bằng link tự thêm lớp vùng chạm.
+    ref: DESIGN.md
+files:
+  - apps/web/src/features/decks/ui/deck-area-tabs.tsx
+tags: [decks, tabs, segmented, height, touch-target]
