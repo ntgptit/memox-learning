@@ -1,73 +1,65 @@
-import { FileTextIcon, HeadphonesIcon } from 'lucide-react'
+import { ChevronRightIcon } from 'lucide-react'
 
-import { Badge } from '@/components/ui/badge'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useT } from '@/shared/hooks/use-t'
-import { glueLastWord } from '@/shared/lib/glue-last-word'
-import { AppLink, ExamPaper, sectionSurfaceClassName } from '@/shared/ui'
+import { cn } from '@/shared/lib/utils'
+import { AppLink } from '@/shared/ui'
 
 import type { ExamFormat } from '../data/exam-catalogue'
-import type { Skill } from '../domain/exam-model'
 
-import { nth } from './use-part-names'
-import { SKILL_LABEL, useExamText } from './use-exam-text'
+import { AnswerSheet, WritingSheet } from './exam-format-sheets'
+import { SKILL_LABEL, type Translate } from './use-exam-text'
 
-const SKILL_ICON = { listening: HeadphonesIcon, reading: FileTextIcon } as const
+const WRITING_FORMAT_CODE = 'topik-ii'
 
-function SkillChip({ skill, part }: { skill: Skill; part: string }) {
-  const t = useT()
-  const Icon = SKILL_ICON[skill]
-  return (
-    <Badge variant="secondary" data-part={part}>
-      <Icon data-icon="inline-start" aria-hidden="true" className="max-md:hidden" />
-      {t(SKILL_LABEL[skill])}
-    </Badge>
-  )
+function levelsOf(t: Translate, { levelMin, levelMax }: ExamFormat): string | null {
+  if (levelMin === null || levelMax === null) return null
+  return levelMin === levelMax ? t('exam.hub.level', { level: levelMin }) : t('exam.hub.levels', { min: levelMin, max: levelMax })
 }
 
 export function ExamFormatCard({ format, part }: { format: ExamFormat; part: string }) {
   const t = useT()
-  const text = useExamText()
-  const label = t('exam.hub.sample.label', { format: format.name })
-  const levels =
-    format.levelMin === null || format.levelMax === null
-      ? null
-      : format.levelMin === format.levelMax
-        ? t('exam.hub.level', { level: format.levelMin })
-        : t('exam.hub.levels', { min: format.levelMin, max: format.levelMax })
+  const writing = format.code === WRITING_FORMAT_CODE
+  const Sheet = writing ? WritingSheet : AnswerSheet
+  const levels = levelsOf(t, format)
+  const skills = format.skills.length === 0 ? null : format.skills.map((skill) => t(SKILL_LABEL[skill])).join(', ')
   return (
-    <li className="@container flex h-full w-82 shrink-0 flex-col large-type:max-md:w-84 md:w-auto">
+    <li className="@container min-w-0">
       <AppLink
         to="/exams/formats/$formatId"
         params={{ formatId: format.id }}
-        data-slot="section-surface"
-        data-surface="tray"
         data-part={part}
-        className={sectionSurfaceClassName({
-          surface: 'tray',
-          className:
-            'group flex h-full items-start gap-3 rounded-4xl p-3 text-card-foreground transition duration-200 ease-out hover:border-ring hover:shadow-card-hover motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none md:flex-row md:items-center md:gap-6 md:p-6',
-        })}
+        className={cn(
+          'flex h-full min-h-55 flex-col justify-between gap-4 rounded-4xl p-4 text-foreground transition duration-200 ease-out hover:shadow-card-hover motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none',
+          '@3xs:flex-row @3xs:items-center @3xs:max-md:min-h-34 large-type:flex-row large-type:items-center large-type:max-md:min-h-34 md:min-h-51 md:p-6 lg:px-8 lg:py-7',
+          writing ? 'bg-accent' : 'bg-pillar-exam',
+        )}
       >
-        <div aria-hidden="true" className="shrink-0 md:hidden">
-          <ExamPaper part={`${part}/scl`} size="xs" lang={text.locale} label={label} />
-        </div>
-        <div className="shrink-0 max-md:hidden">
-          <ExamPaper part={`${part}/scl`} size="sm" lang={text.locale} label={label} />
-        </div>
-        <span data-slot="exam-format-card-body" data-part={`${part}/stack`} className="flex min-w-0 flex-1 flex-col gap-2">
-          <span data-part={`${part}/stack/h2`} className="text-balance type-heading text-foreground">{glueLastWord(format.name)}</span>
-          {levels === null ? null : <span data-part={`${part}/stack/meta`} className="type-meta text-muted-foreground">{levels}</span>}
-          {format.skills.length === 0 ? null : (
-            <span data-part={`${part}/stack/cl`} className="flex flex-wrap gap-1.5 md:gap-2">
-              {format.skills.map((skill, index) => (
-                <SkillChip key={skill} skill={skill} part={`${part}/stack/cl/${nth('chip', index)}`} />
-              ))}
+        <span data-part={`${part}/stack`} className="flex min-w-0 flex-col items-start @3xs:max-md:justify-center md:self-stretch">
+          <span data-part={`${part}/stack/h2`} className="type-title md:max-lg:type-heading">{format.name}</span>
+          {levels === null && skills === null ? null : (
+            <span data-part={`${part}/stack/meta`} className="type-meta text-muted-foreground md:mt-1 md:type-body">
+              {levels === null ? null : <span className="max-md:block">{levels}</span>}
+              {levels === null || skills === null ? null : <span className="max-md:hidden">. </span>}
+              {skills === null ? null : <span className="max-md:block">{skills}</span>}
             </span>
           )}
-          <span data-part={`${part}/stack/meta-2`} className="mt-auto type-meta text-muted-foreground">{t('exam.hub.formatCount', { count: format.examCount })}</span>
-          <span data-part={`${part}/stack/more`} className="type-label text-link">{t('exam.hub.seeFormat')} ›</span>
+          <span data-part={`${part}/stack/meta-2`} className="type-body text-muted-foreground max-md:hidden">{t('exam.hub.formatCount', { count: format.examCount })}</span>
+          <span data-part={`${part}/stack/more`} className="mt-auto inline-flex items-center gap-1 pt-2 type-item text-accent-foreground max-md:hidden">
+            <span>{t('exam.hub.seeFormat')}</span>
+            <ChevronRightIcon aria-hidden="true" className="size-4.5" />
+          </span>
         </span>
+        <Sheet part={`${part}/scl`} className="h-26 self-end @3xs:self-center large-type:self-center md:h-40" />
       </AppLink>
+    </li>
+  )
+}
+
+export function ExamFormatCardSkeleton() {
+  return (
+    <li className="min-w-0">
+      <Skeleton className="h-55 md:h-51" />
     </li>
   )
 }
