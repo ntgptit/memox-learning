@@ -10,7 +10,7 @@ Mỗi quyết định một file `NNNN-chu-de.md` (4 chữ số, không dùng l�
 | [0004](0004-ui-rules-design-md.md) | Luật giao diện chỉ ở `DESIGN.md` và skill `ui`; từ 2026-12-09 component Astryx thay thẻ HTML gốc, kể cả bố cục (phần Astryx bị thay bởi 0006; phần `BloomClay*` bị thay một phần bởi 0007) |
 | [0005](0005-learner-site-five-areas.md) | Site học có năm khu Học, Bộ thẻ, Luyện thi, Truyện, Lớp học; thanh trên máy tính, năm tab điện thoại, Tôi từ ảnh đại diện (Đề xuất) |
 | [0006](0006-shadcn-presentation-layer.md) | Tầng hiển thị bằng shadcn: bỏ Astryx, viết mới mọi màn (M24), không chuyển đổi |
-| [0007](0007-remove-flower-motif.md) | Bỏ mô-típ hoa và đổi tên app thành MemoX: mức thuộc 5 nấc thay hoa nhớ, logo không hoa, minh hoạ và bảng màu tên trung tính; định danh kỹ thuật `studybloom` giữ (M24, 24.N0–N3) |
+| [0007](0007-remove-flower-motif.md) | Bỏ mô-típ hoa và đổi tên app thành MemoX: mức thuộc 5 nấc thay hoa nhớ (điều này bị thay 2026-12-23 bằng 7 hộp ôn), logo không hoa, minh hoạ và bảng màu tên trung tính; định danh kỹ thuật `studybloom` giữ (M24, 24.N0–N3) |
 | [0008](0008-default-illustration-set.md) | Bộ 30 minh hoạ mặc định cho bìa bộ thẻ, bìa truyện, lớp học, trạng thái rỗng; người dùng tự chọn (cột `illustration_key`, ngoại lệ 0006 cho 24.N5) |
 | [0009](0009-illustration-key-storage.md) | Lưu minh hoạ chọn: cột `illustration_key smallint null` (1…30) trên `decks`, `classes`, `stories`; bộ thẻ ghi qua PowerSync, lớp và truyện qua RPC đặt riêng; sửa phạm vi RPC của 0008 mục 4 (24.N5) |
 | [0010](0010-no-comments-in-web-source.md) | Không comment trong `apps/web/src` (cả test, `components/ui`), trừ comment có chức năng; công cụ `scripts/strip-comments.mjs`, máy kiểm SC49 trong `pnpm lint` |

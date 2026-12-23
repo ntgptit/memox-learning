@@ -145,7 +145,7 @@ describe('DeckDetailScreen DB -> UI study, SRS, maintenance & card edit reflecti
     expect(await screen.findByRole('link', { name: 'Học 2 thẻ mới' })).toBeInTheDocument()
   })
 
-  it('updates counts, due status, mastery steps, maintenance actions, and edited card texts from DB writes', async () => {
+  it('updates counts, due status, review boxes, maintenance actions, and edited card texts from DB writes', async () => {
     const deck = await decks.create(OWNER, { firstName: 'Từ vựng', secondName: '', firstLanguageId: 1, secondLanguageId: 2, parentId: null })
     const c1 = await cards.create(OWNER, { deckId: deck.id, first: { text: '김치' }, second: { text: 'kim chi' } })
     const c2 = await cards.create(OWNER, { deckId: deck.id, first: { text: '국수' }, second: { text: 'mì sợi' } })
@@ -166,7 +166,7 @@ describe('DeckDetailScreen DB -> UI study, SRS, maintenance & card edit reflecti
     await waitFor(() => expect(statFigure('thẻ mới')).toHaveTextContent('1'))
     expect(screen.getByRole('link', { name: 'Học 1 thẻ mới' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /김치/ })).toHaveAccessibleDescription('Hộp 1')
-    expect(within(screen.getByRole('link', { name: /김치/ })).getByRole('img', { name: 'Mức thuộc 0 nấc' })).toBeInTheDocument()
+    expect(within(screen.getByRole('link', { name: /김치/ })).getByRole('img', { name: 'Hộp 1/7' })).toBeInTheDocument()
 
     const twoDaysAgo = new Date(Date.now() - 2 * DAY).toISOString()
     await database.execute('UPDATE card_progress SET last_answered_at = ? WHERE id = ?', [twoDaysAgo, c1.id])
@@ -179,7 +179,7 @@ describe('DeckDetailScreen DB -> UI study, SRS, maintenance & card edit reflecti
     expect(screen.getByRole('link', { name: 'Học 1 thẻ mới' })).toBeInTheDocument()
     const c1RowAfterReview = screen.getByRole('link', { name: /김치/ })
     expect(c1RowAfterReview).toHaveAccessibleDescription('Hộp 2')
-    expect(within(c1RowAfterReview).getByRole('img', { name: 'Mức thuộc 1 nấc' })).toBeInTheDocument()
+    expect(within(c1RowAfterReview).getByRole('img', { name: 'Hộp 2/7' })).toBeInTheDocument()
 
     await maintenance.setExcluded([c2.id], true)
     await waitFor(() => expect(statFigure('thẻ mới')).toHaveTextContent('0'))
@@ -192,7 +192,7 @@ describe('DeckDetailScreen DB -> UI study, SRS, maintenance & card edit reflecti
     await maintenance.relearnDeck([deck.id])
     await waitFor(() => expect(statFigure('thẻ mới')).toHaveTextContent('2'))
     expect(screen.getByRole('link', { name: /김치/ })).toHaveAccessibleDescription('Mới')
-    expect(within(screen.getByRole('link', { name: /김치/ })).getByRole('img', { name: 'Mức thuộc 0 nấc' })).toBeInTheDocument()
+    expect(within(screen.getByRole('link', { name: /김치/ })).getByRole('img', { name: 'Mới, chưa vào hộp ôn' })).toBeInTheDocument()
 
     await database.execute("UPDATE card_progress SET box_id = 'box-100', attempt_count = 3, success_count = 3, last_answered_at = ? WHERE id = ?", [nowIso, c1.id])
     await waitFor(() => expect(statFigure('đã thuộc')).toHaveTextContent('1'))

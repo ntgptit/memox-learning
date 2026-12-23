@@ -23,18 +23,18 @@ describe('statistics reflect live SQLite writes', () => {
     for (const tables of [STATS_TABLES, TODAY_CARDS_TABLES, WEEK_LEARNED_TABLES, LATEST_DAY_SUMMARY_TABLES]) expect(tables).toContain('study_day_cards')
     expect(STATS_TABLES).toContain('card_progress')
   })
-  it('refreshes time, reviews, learned, recall and mastery', async () => {
+  it('refreshes time, reviews, learned, recall and boxes', async () => {
     const { db, cards } = await studyFixture()
     mock.db = db
     const { container } = await renderWithRouter(<StatsScreen />)
-    await screen.findByRole('heading', { name: 'Mức thuộc của 3 thẻ' })
+    await screen.findByRole('heading', { name: 'Hộp ôn của 3 thẻ' })
     const figures = container.querySelector('[data-part="stats"]')!
     expect(figures).toHaveTextContent('0 phút')
     const bars = container.querySelectorAll('[data-part="sec/chartbars"] li')
     expect(bars.length).toBeGreaterThan(0)
     for (const bar of bars) expect(bar).toHaveAttribute('aria-label', expect.stringContaining('0 phút'))
     expect(figures).toHaveTextContent('—')
-    expect(screen.getByRole('listitem', { name: '0 nấc: 3 thẻ' })).toBeInTheDocument()
+    expect(screen.getByRole('listitem', { name: 'Mới: 3 thẻ' })).toBeInTheDocument()
     await act(async () => {
       await progress(db, cards[0]!, 1)
       await progress(db, cards[1]!, 100)
@@ -44,8 +44,9 @@ describe('statistics reflect live SQLite writes', () => {
     expect(figures.querySelector('[data-part="stats/stat-2"]')).toHaveTextContent('2')
     expect(figures.querySelector('[data-part="stats/stat-3"]')).toHaveTextContent('1')
     expect(figures.querySelector('[data-part="stats/stat-4"]')).toHaveTextContent('50')
-    expect(screen.getByRole('listitem', { name: '5 nấc: 1 thẻ' })).toBeInTheDocument()
-    expect(screen.getByRole('listitem', { name: '0 nấc: 2 thẻ' })).toBeInTheDocument()
+    expect(screen.getByRole('listitem', { name: 'Đã thuộc: 1 thẻ' })).toBeInTheDocument()
+    expect(screen.getByRole('listitem', { name: 'Hộp 1: 1 thẻ' })).toBeInTheDocument()
+    expect(screen.getByRole('listitem', { name: 'Mới: 1 thẻ' })).toBeInTheDocument()
   })
   it('refreshes streak figures and today detail', async () => {
     const { db, cards } = await studyFixture()

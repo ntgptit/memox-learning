@@ -1,6 +1,7 @@
 # 0007 — Bỏ mô-típ hoa và đổi tên app
 
 - Trạng thái: Accepted (chủ dự án, 2026-12-10; bổ sung cùng ngày: đổi tên app thành MemoX). Thay một phần [0004](0004-ui-rules-design-md.md) (giữ SVG `BloomClay*`) và phần nhận diện "Tím hoa" mà [0005](0005-learner-site-five-areas.md), [0006](0006-shadcn-presentation-layer.md) nhắc tới. Ngoại lệ có giới hạn của [0006](0006-shadcn-presentation-layer.md) điều 4. Kế hoạch: WP 24.N0 đến 24.N3 trong [`docs/plans/wbs.md`](../../plans/wbs.md) §24; kiểm kê từng file: [`2026-12-10-remove-flower-motif.md`](../../plans/2026-12-10-remove-flower-motif.md).
+- Điều 2 bị thay ngày 2026-12-23 (chủ dự án): bỏ thang "mức thuộc 5 nấc", hiển thị thẳng 7 hộp ôn. Lý do: hai thang trên cùng một hàng thẻ gây nhầm, và hai màn quy đổi hộp ra nấc bằng hai công thức khác nhau. Luật hiện hành: [`business-rules.md`](../../product/business-rules.md) §5, "Hộp ôn của N thẻ". Các điều khác giữ nguyên.
 
 ## Bối cảnh
 
@@ -18,7 +19,7 @@ Chủ dự án chốt 2026-12-10: bỏ hẳn mô-típ hoa khỏi app, từ logo 
 ## Quyết định
 
 1. **Không còn hoa.** Logo, màu, token, vật thể, minh hoạ, chuỗi giao diện và tên trong code không dùng hình hoa, cánh hoa, chữ "hoa nhớ", "nở", `bloom`, `blossom`, `petal`. Trừ các định danh kỹ thuật giữ nguyên ở mục 9.
-2. **Hoa nhớ thành "mức thuộc 5 nấc".** Giữ luật cũ: mỗi nấc là 20 % tiến độ; chưa đủ một nấc thì tính 0 (1–19 % là 0 nấc, không khen sớm). Vẽ bằng thanh 5 đoạn hoặc vòng tiến độ, không hình cánh hoa. S37 "Hoa nhớ của N thẻ" đổi thành "Mức thuộc của N thẻ". *Chờ chủ dự án chọn ở 24.N1:* thanh 5 đoạn hay vòng tiến độ; chữ của từng hàng (thay "Nở đủ", "N cánh", "Chưa nở").
+2. **Hoa nhớ thành "mức thuộc 5 nấc".** *(Đã bị thay 2026-12-23, xem đầu trang.)* Giữ luật cũ: mỗi nấc là 20 % tiến độ; chưa đủ một nấc thì tính 0 (1–19 % là 0 nấc, không khen sớm). Vẽ bằng thanh 5 đoạn hoặc vòng tiến độ, không hình cánh hoa. S37 "Hoa nhớ của N thẻ" đổi thành "Mức thuộc của N thẻ". *Chờ chủ dự án chọn ở 24.N1:* thanh 5 đoạn hay vòng tiến độ; chữ của từng hàng (thay "Nở đủ", "N cánh", "Chưa nở").
 3. **Màu hồng: hai phương án trên cùng một bảng, không có mặc định.** *Chờ chủ dự án chọn ở 24.N1.*
    - (a) Giữ hồng làm màu nhấn phụ, chỉ cho chuỗi ngày và vạch thẻ. Token đặt tên theo vai trò, không dùng "blossom" (đề xuất: `--mark`, lớp `bg-mark`, `border-mark`; tên chốt ở N1).
    - (b) Bỏ hồng: chỉ còn tím, các màu trung tính và màu trụ cột.

@@ -17,7 +17,7 @@ const DAYS = ['2026-11-26', '2026-11-27', '2026-11-28', '2026-11-29', '2026-11-3
 const model = (overrides: Partial<StatsModel> = {}): StatsModel => ({
   figures: { studyMs: 192 * 60_000, change: 0.18, reviews: 248, learned: 36, recall: 0.86 },
   chart: { unit: 'day', from: DAYS[0]!, columns: DAYS.map((day, index) => ({ start: day, end: day, minutes: index === 13 ? 29 : 10, last: index === 13 })), top: 40, empty: false },
-  mastery: { total: 170, bySteps: { 0: 15, 1: 28, 2: 50, 3: 35, 4: 24, 5: 18 } },
+  boxes: { total: 170, byBox: { 0: 15, 1: 28, 2: 30, 3: 20, 4: 20, 5: 15, 6: 14, 7: 10, 100: 18 } },
   streak: { current: 15, longest: 32, daysInMonth: 9 },
   exams: { count: 3, latest: { score: 168, max: 200 }, change: 13 },
   pairs: [],
@@ -41,7 +41,7 @@ describe('StatsView (S37, SCR-C-STATS)', () => {
     assertScreenContracts(container)
   })
 
-  it('draws the period, the four figures, the chart, the mastery levels and the rows (ST-C-STATS-LOADED)', async () => {
+  it('draws the period, the four figures, the chart, the review boxes and the rows (ST-C-STATS-LOADED)', async () => {
     const { container } = await draw()
     expect(screen.getByRole('heading', { level: 1, name: 'Tiến độ' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: '2 tuần', selected: true })).toBeInTheDocument()
@@ -52,8 +52,8 @@ describe('StatsView (S37, SCR-C-STATS)', () => {
     expect(screen.getByRole('heading', { name: 'Phút học mỗi ngày' })).toBeInTheDocument()
     expect(screen.getByText('26/11 đến hôm nay')).toBeInTheDocument()
     expect(screen.getByText('Cao nhất: 29 phút')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Mức thuộc của 170 thẻ' })).toBeInTheDocument()
-    expect(screen.getByRole('listitem', { name: '5 nấc: 18 thẻ' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Hộp ôn của 170 thẻ' })).toBeInTheDocument()
+    expect(screen.getByRole('listitem', { name: 'Đã thuộc: 18 thẻ' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /15 ngày liên tiếp/ })).toHaveAttribute('href', '/stats/streak')
     expect(screen.getByRole('link', { name: /Luyện thi/ })).toHaveAttribute('href', '/exams/history')
     expect(screen.getByText('3 lượt làm bài thi trong khoảng này, gần nhất 168/200, tăng 13 điểm')).toBeInTheDocument()
@@ -78,9 +78,9 @@ describe('StatsView (S37, SCR-C-STATS)', () => {
     assertScreenContracts(container)
   })
 
-  it('hides the mastery block without cards and keeps the streak row (ST-C-STATS-NO-CARDS); no exam row without a graded exam', async () => {
-    const { container } = await draw({ model: model({ mastery: null, exams: null }) })
-    expect(screen.queryByRole('heading', { name: /Mức thuộc/ })).toBeNull()
+  it('hides the box block without cards and keeps the streak row (ST-C-STATS-NO-CARDS); no exam row without a graded exam', async () => {
+    const { container } = await draw({ model: model({ boxes: null, exams: null }) })
+    expect(screen.queryByRole('heading', { name: /Hộp ôn/ })).toBeNull()
     expect(screen.getByRole('link', { name: /15 ngày liên tiếp/ })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Luyện thi/ })).toBeNull()
     assertScreenContracts(container)

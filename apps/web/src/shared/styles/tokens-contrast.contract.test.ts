@@ -150,7 +150,7 @@ describe.each([
 describe.each([
   ['light', ':root'],
   ['dark', '.dark'],
-])('the %s ring of an empty mastery step reaches 3:1', (_mode, selector) => {
+])('the %s ring of an empty box segment reaches 3:1', (_mode, selector) => {
   const own = tokensOf(selector)
   const light = tokensOf(':root')
   const colour = (name: string) => parse(own.get(name) ?? light.get(name) ?? '#000000')

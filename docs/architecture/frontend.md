@@ -41,7 +41,7 @@ Trong feature không có thư mục `components/` (chỉ có `src/components/ui`
 
 ## `shared/ui`
 
-Vật thể và khối dùng chung nhiều feature (thẻ học, tờ đề, bìa truyện, vé lớp, mức thuộc, khung màn, hộp thoại xác nhận…), dựng trên `components/ui` và Tailwind theo token; tên theo **vai trò**, không mang tên thư viện, không mang mô-típ hoa (`bloom`, `blossom`, `petal`; [ADR-0007](decisions/0007-remove-flower-motif.md)). Viết mới trong M24 ([ADR-0006](decisions/0006-shadcn-presentation-layer.md)). Không import từ `features/`.
+Vật thể và khối dùng chung nhiều feature (thẻ học, tờ đề, bìa truyện, vé lớp, thanh hộp ôn, khung màn, hộp thoại xác nhận…), dựng trên `components/ui` và Tailwind theo token; tên theo **vai trò**, không mang tên thư viện, không mang mô-típ hoa (`bloom`, `blossom`, `petal`; [ADR-0007](decisions/0007-remove-flower-motif.md)). Viết mới trong M24 ([ADR-0006](decisions/0006-shadcn-presentation-layer.md)). Không import từ `features/`.
 
 ## Âm thanh khi app bị ẩn
 

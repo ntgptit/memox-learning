@@ -15,12 +15,12 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
 | Lỗi kỹ thuật | 16 | 2 | 3 | 0 | 4 | 25 |
-| Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 0 | 2 |
-| **Tổng** | **18** | **2** | **3** | **0** | **4** | **27** |
+| Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 1 | 3 |
+| **Tổng** | **18** | **2** | **3** | **0** | **5** | **28** |
 
 Chưa sửa (`OPEN`): **2**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **27/27** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **28/28** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -63,6 +63,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 |---|---|---|---|---|---|---|
 | [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking) | Bấm Back thoát bài thi mà không hỏi | rule-violation | major | FIXED | agent | Đặc tả khu luyện thi §6.1: thoát giữa chừng có xác nhận (docs/product/features/topik-exam-client.md) |
 | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt) | Chọn cài đặt mới nhưng app lặng lẽ mở lại lượt cũ | rule-violation | major | FIXED | agent | TPK-CLI-11 (docs/product/features/topik-exam-client.md) |
+| [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales) | Thẻ hiện mức thuộc 5 nấc cạnh hộp ôn 1..7, và số nấc khác nhau giữa danh sách thẻ và Tiến độ | rule-ambiguity | minor | FIXED | user | business-rules.md §1.1 (hộp 1..7), business-rules.md §5 Hộp ôn của N thẻ (chủ dự án 2026-12-23) |
 
 ## 3. Lỗi do người dùng bắt được
 
@@ -72,6 +73,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus) | Vạch ngang StudyCard cắt xuyên chữ khi không có Header và ô nhập hiện viền focus kép | ui-regression | major | FIXED | user | Luật toàn cục :focus-visible đang vẽ ra 2 đường viền tím đồng tâm tách nhau bởi khe trắng 2px; data-slot="study-card-ru… | Unit test JSDOM không đo giao cắt hình học giữa vạch absolute với chữ trên thẻ vắng Header, còn verify-screen-surface chỉ kiểm tra độ tương phản vòng focus >=… |
 | [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain) | Đăng nhập Google ở project Vercel mới quay về domain cũ study-bloom-mu | compat | major | FIXED | user | Vì đã deploy sang 1 project vercel mới, nhưng có vẻ chưa chuyển hết, chức năng google authen thì đang trỏ về link cũ | Lần chuyển project ngày 2026-12-21 không chạy lại mục Supabase Auth của vercel-setup.md và không thử đăng nhập trên domain mới. |
 | [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) | Icon buttons and mastery indicator in deck card list had no visible tooltips on hover | a11y | minor | FIXED | user | item icon trong màn hình chả có tooltip gì? đọc người dùng cả hiểu gì | Unit tests and axe checks only verified `aria-label` (for screen readers) and click handlers, never checking whether sighted users get visible tooltips on hove… |
+| [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales) | Thẻ hiện mức thuộc 5 nấc cạnh hộp ôn 1..7, và số nấc khác nhau giữa danh sách thẻ và Tiến độ | rule-ambiguity | minor | FIXED | user | Dự án có vẻ đang có lẫn lộn giữa 2 khái niệm 5 nấc và 7 box trong app. Thiết kế ban đầu là 7box | Test của từng công thức chỉ kiểm công thức đó, không test nào so cùng một thẻ giữa hai màn; test của danh sách thẻ khẳng định "Hộp 1" và "0 nấc" cùng lúc mà co… |
 
 ## Pattern kỹ thuật
 
@@ -95,7 +97,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `visual-hierarchy-gap` | 2 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) |
 | `implicit-state-clobbered` | 1 | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) |
 | `verification-scope-gap` | 2 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list) |
-| `spec-rule-gap` | 5 · **lặp lại** | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave) |
+| `spec-rule-gap` | 6 · **lặp lại** | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave), [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales) |
 
 **`default-behaviour-unoverridden`** — Một mặc định của framework/trình duyệt/thư viện làm việc không mong muốn và code không ghi đè (router cuộn lên đầu, thanh cuộn hiện, vai trò ARIA mặc định).
 
@@ -236,6 +238,12 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Back khi đang làm hiện hộp hỏi; đồng ý thì đi đúng nơi Back định tới. ([2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking))
 - [ ] `convention`: Luật TPK-CLI-61. ([2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking))
 - [ ] `test`: Có lượt đang làm thì hỏi; làm tiếp giữ lượt, làm lại tạo lượt mới. ([2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt))
+
+**`rule-ambiguity`** — Luật chưa rõ hoặc mâu thuẫn nên làm sai: kèm cách luật được làm rõ
+
+- [ ] `test`: Mỗi hộp 0..7 vẽ một số đoạn khác nhau và "đã thuộc" khác hộp 7. ([2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales))
+- [ ] `test`: Tiến độ giữ từng hộp một hàng riêng, hộp 1 không gộp với Mới. ([2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales))
+- [ ] `convention`: business-rules §5 ghi summarizeSrsBox là nguồn duy nhất của số đoạn, cấm quy đổi hộp sang thang khác. ([2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales))
 
 ## Chi tiết từng lỗi
 
@@ -1156,6 +1164,49 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `convention`: Luật TPK-CLI-63. (`docs/product/features/topik-exam-client.md`)
 - **File liên quan:** `apps/web/src/features/exams/hooks/use-exam-writing.ts`, `apps/web/src/features/exams/data/writing-drafts.ts`
 - **Thẻ:** `draft`, `writing`
+
+<a id="2026-12-23-card-box-shown-on-two-scales"></a>
+### 2026-12-23-card-box-shown-on-two-scales — Thẻ hiện mức thuộc 5 nấc cạnh hộp ôn 1..7, và số nấc khác nhau giữa danh sách thẻ và Tiến độ
+
+- **Loại:** Lỗi nghiệp vụ · nhóm `rule-ambiguity` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `spec-rule-gap`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** decks, stats, srs, shared-ui
+- **Luật liên quan:** business-rules.md §1.1 (hộp 1..7); business-rules.md §5 Hộp ôn của N thẻ (chủ dự án 2026-12-23)
+- **Người dùng nói:**
+  > Dự án có vẻ đang có lẫn lộn giữa 2 khái niệm 5 nấc và 7 box trong app. Thiết kế ban đầu là 7box
+- **Triệu chứng:**
+  Một hàng thẻ hiện "2/5" cạnh nhãn "Hộp 4". Thẻ ở hộp 3 là 2 nấc ở danh sách thẻ và Tìm kiếm nhưng 1 nấc ở Tiến độ; hộp 6 là 4 và 3.
+  Thẻ ở hộp 1 hiện 0 nấc như thẻ mới; ở danh sách thẻ, lên hộp 3→4 và 6→7 không đổi thanh.
+- **Nguyên nhân trực tiếp:**
+  cardMasteryPercent (decks) tính hộp ÷ 7, còn Tiến độ đọc srs_boxes.progress_percent (hộp ÷ 8); cả hai rồi bị làm tròn xuống thang 5 nấc 20 %.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao hai số khác nhau? Mỗi màn tự đổi hộp ra phần trăm bằng công thức riêng rồi mới đổi ra nấc.
+  2. Vì sao phải đổi? Thanh có 5 đoạn vì kế thừa hoa nhớ năm cánh, trong khi lịch ôn có 7 hộp.
+  3. Vì sao thang 5 còn lại khi bỏ hoa? ADR 0007 giữ luật cũ và chỉ đổi hình vẽ, không đối chiếu với bộ hộp ở business-rules §1.1.
+  4. Vì sao không ai thấy? Luật không nói thanh lấy số từ đâu, nên không có một nguồn duy nhất để test giữa các màn.
+- **Nguyên nhân gốc:**
+  Luật hiển thị thêm một thang thứ hai cho cùng một dữ liệu mà không chỉ định nguồn tính duy nhất và không đối chiếu với bộ hộp SRS.
+- **Cách sửa:**
+  Bỏ thang 5 nấc. Hàng thẻ và kết quả tìm kiếm mang thẳng vị trí hộp, Tiến độ đếm theo srs_boxes.position; số đoạn lấy từ summarizeSrsBox. Sửa business-rules §5, ADR 0007 điều 2, DESIGN.md.
+- **Phát hiện thế nào:**
+  Chủ dự án báo; tính lại hai công thức cho hộp 1..7 bằng node rồi so kết quả.
+- **Vì sao lọt qua các kiểm tra:**
+  Test của từng công thức chỉ kiểm công thức đó, không test nào so cùng một thẻ giữa hai màn; test của danh sách thẻ khẳng định "Hộp 1" và "0 nấc" cùng lúc mà coi là đúng.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Hàng thẻ ở trang bộ thẻ, kết quả tìm kiếm, khối hộp ôn ở Tiến độ. Không đổi lịch ôn, schema hay cách ghi tiến độ.
+  - Đã kiểm: Unit và integration test của decks, stats, srs; verify:screen các route /decks/$deckId, /search, /stats ở 360 và 1440 px, sáng và tối.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'progressPercent|\* 100\)' apps/web/src/features/{srs,review,study,catalogue,decks,stats,home}`
+  - `not_applicable` apps/web/src/features/srs/domain/box-maturity.ts: progressPercent làm tròn khác progress_percent của DB nhưng không nơi nào hiển thị; màn Ôn tập chỉ dùng index.
+  - `not_applicable` apps/web/src/features/review/screens/review-content.tsx: Hiện progress_percent của DB kèm "Hộp n/7", đúng §1.1.
+  - `not_applicable` apps/web/src/features/exams/domain/mistake-srs.ts: Sổ lỗi luyện thi có lịch 5 hộp riêng cho câu thi (WBS-EXM-P2-03), không phải thẻ từ vựng; chủ dự án được báo, giữ nguyên.
+- **Phòng ngừa:**
+  - `test`: Mỗi hộp 0..7 vẽ một số đoạn khác nhau và "đã thuộc" khác hộp 7. (`apps/web/src/shared/ui/objects/box-meter.test.tsx`)
+  - `test`: Tiến độ giữ từng hộp một hàng riêng, hộp 1 không gộp với Mới. (`apps/web/src/features/stats/domain/box-counts.test.ts`)
+  - `convention`: business-rules §5 ghi summarizeSrsBox là nguồn duy nhất của số đoạn, cấm quy đổi hộp sang thang khác.
+- **File liên quan:** `apps/web/src/features/decks/screens/deck-card-rows.ts`, `apps/web/src/features/decks/screens/search-model.ts`, `apps/web/src/features/decks/ui/deck-card-row.tsx`, `apps/web/src/features/decks/ui/search-results.tsx`, `apps/web/src/features/stats/domain/box-counts.ts`, `apps/web/src/features/stats/data/stats-reader.ts`, `apps/web/src/shared/ui/objects/box-meter.tsx`, `apps/web/src/features/srs/domain/box-position.ts`
+- **Thẻ:** `srs`, `box`, `mastery`, `two-sources`
 
 <a id="2026-12-23-ebook-reader-answer-test-fails-under-load"></a>
 ### 2026-12-23-ebook-reader-answer-test-fails-under-load — Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh

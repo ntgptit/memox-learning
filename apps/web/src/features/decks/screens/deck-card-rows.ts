@@ -1,6 +1,5 @@
 import { cardLearningStage, isDeckCardDue, type CardWithSides } from '@/features/catalogue'
-
-import { cardMasteryPercent } from '../domain/card-mastery'
+import { SRS_NEW_POSITION, type SrsBoxPosition } from '@/features/srs'
 
 export type DeckCardStatus = { kind: 'due' } | { kind: 'new' } | { kind: 'learned' } | { kind: 'excluded' } | { kind: 'box'; box: number }
 
@@ -11,7 +10,7 @@ export interface DeckCardRowModel {
   transcription?: string | null
   note?: string | null
   status: DeckCardStatus | null
-  masteryPercent: number
+  box: SrsBoxPosition
 }
 
 function statusOf(card: CardWithSides, now: Date): DeckCardStatus | null {
@@ -30,6 +29,6 @@ export function deckCardRow(card: CardWithSides, now: Date): DeckCardRowModel {
     transcription: card.first.transcription,
     note: card.first.note ?? card.second.note,
     status: statusOf(card, now),
-    masteryPercent: cardMasteryPercent(cardLearningStage(card), card.boxPosition ?? 0),
+    box: card.boxPosition ?? SRS_NEW_POSITION,
   }
 }

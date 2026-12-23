@@ -2,7 +2,7 @@
 
 Gói hình mẫu để phủ lại site học (người học và khu giảng dạy) theo nhận diện ở `../start/`, đã bỏ mô-típ hoa và đổi tên app thành MemoX ([ADR 0007](../../../architecture/decisions/0007-remove-flower-motif.md), WP 24.N1). Tên app lấy từ một biến `APP_NAME` trong `tools/kit.py`.
 
-**Nhận diện sau 24.N1 (chủ dự án chọn 2026-12-10):** bỏ hồng, trụ cột Tiến độ màu xanh mòng két, mức thuộc 5 nấc vẽ bằng thanh 5 đoạn với chữ hàng "n nấc" (en "n of 5"), logo B chữ lồng MX. Mỗi lựa chọn là một hằng trong `tools/kit.py`; `tools/build.py` không còn cờ. Màu AA khớp `apps/web/src/index.css` (24.1). Lịch sử so phương án ở `review/24-n1/`.
+**Nhận diện sau 24.N1 (chủ dự án chọn 2026-12-10):** bỏ hồng, trụ cột Tiến độ màu xanh mòng két, mức thuộc 5 nấc vẽ bằng thanh 5 đoạn với chữ hàng "n nấc" (en "n of 5"; **concept cũ: app dùng thanh 7 hộp từ 2026-12-23**, xem ADR 0007), logo B chữ lồng MX. Mỗi lựa chọn là một hằng trong `tools/kit.py`; `tools/build.py` không còn cờ. Màu AA khớp `apps/web/src/index.css` (24.1). Lịch sử so phương án ở `review/24-n1/`.
 
 | Mục | Nội dung |
 |---|---|

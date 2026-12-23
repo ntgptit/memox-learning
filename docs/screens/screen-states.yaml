@@ -2092,14 +2092,14 @@ states:
   category: data
   state: Loaded
   trigger: Data available
-  expected: 'S37 (M34 Q34.1): Obsidian bg-stage header (dark scheme-stage) housing the four KPI figures (study time with period delta, cards reviewed, new cards learned, recall share) above the floating filter tray (-mt-6 md:-mt-10 on --surface-raised holding SelectTrigger size="sm" 44 px language-pair filter alongside the 1/2/4/12-week TabsList) over a --surface-tint canvas; below it, --surface-raised Bento cards for the study-time chart (per day for 1–2 weeks, per week for 4–12 weeks, with peak pill and CTA to /study/today on zero study), mastery level rows ("Mức thuộc của N thẻ", 5 levels down to 0) and quick links into streak and exam history (card-row-bottom = 0)'
+  expected: 'S37 (M34 Q34.1): Obsidian bg-stage header (dark scheme-stage) housing the four KPI figures (study time with period delta, cards reviewed, new cards learned, recall share) above the floating filter tray (-mt-6 md:-mt-10 on --surface-raised holding SelectTrigger size="sm" 44 px language-pair filter alongside the 1/2/4/12-week TabsList) over a --surface-tint canvas; below it, --surface-raised Bento cards for the study-time chart (per day for 1–2 weeks, per week for 4–12 weeks, with peak pill and CTA to /study/today on zero study), review box rows ("Hộp ôn của N thẻ": learned, boxes 7 down to 1, new) and quick links into streak and exam history (card-row-bottom = 0)'
   verify: e2e+visual
 - id: ST-C-STATS-NO-CARDS
   screen: SCR-C-STATS
   category: data
   state: No cards
   trigger: The learner has no card
-  expected: The "Mức thuộc" block is not shown; the streak row still is
+  expected: The "Hộp ôn" block is not shown; the streak row still is
   verify: unit
 - id: ST-C-STATS-EXAMS
   screen: SCR-C-STATS

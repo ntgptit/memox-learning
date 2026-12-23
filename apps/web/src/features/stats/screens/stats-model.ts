@@ -1,6 +1,6 @@
 import type { StatsData } from '../data/stats-reader'
 import type { ExamSummary } from '../domain/exam-summary'
-import type { MasteryCounts } from '../domain/mastery-counts'
+import type { BoxCounts } from '../domain/box-counts'
 import { axisMax, bucketUnit, periodBuckets, periodChange, reviewAnswerCount, reviewQuality, studyMinutes, studyMs, sumTotals, type BucketUnit, type StatsPeriod } from '../domain/stats-period'
 
 export interface StatsChartColumn {
@@ -19,7 +19,7 @@ export interface StatsModel {
     recall: number | null
   }
   chart: { unit: BucketUnit; from: string; columns: StatsChartColumn[]; top: number; empty: boolean }
-  mastery: MasteryCounts | null
+  boxes: BoxCounts | null
   streak: StatsData['streak']
   exams: ExamSummary | null
   pairs: { value: string; label: string }[]
@@ -49,7 +49,7 @@ export function statsModel(data: StatsData, period: StatsPeriod): StatsModel {
       recall: reviewQuality(totals),
     },
     chart: { unit: bucketUnit(period), from: data.series[0]?.day ?? '', columns, top: axisMax(most), empty: most === 0 },
-    mastery: data.mastery.total === 0 ? null : data.mastery,
+    boxes: data.boxes.total === 0 ? null : data.boxes,
     streak: data.streak,
     exams: data.exams.count === 0 ? null : data.exams,
     pairs: data.pairs.length < 2 ? [] : data.pairs.map((pair) => ({ value: valueOf(pair), label: pair.label })),

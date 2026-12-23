@@ -183,8 +183,8 @@ test('SC45 keeps the identifiers of ADR 0007 item 9 and skips comments', () => {
 })
 
 test('SC45 reads the web source with tests, e2e, the app shell files and the edge functions', () => {
-  assert.equal(inFlowerScope('apps/web/src/features/stats/domain/mastery-counts.ts'), true)
-  assert.equal(inFlowerScope('apps/web/src/features/stats/domain/mastery-counts.test.ts'), true)
+  assert.equal(inFlowerScope('apps/web/src/features/stats/domain/box-counts.ts'), true)
+  assert.equal(inFlowerScope('apps/web/src/features/stats/domain/box-counts.test.ts'), true)
   assert.equal(inFlowerScope('apps/web/src/shared/styles/behaviour.css'), true)
   assert.equal(inFlowerScope('apps/web/e2e/pwa.spec.ts'), true)
   assert.equal(inFlowerScope('apps/web/index.html'), true)
