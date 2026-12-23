@@ -1,44 +1,47 @@
-/* Blank input line matches print size */
-[data-book^="korean-grammar-in-use/"] .eb-blank-input {
+/* Blank input line matches print size; resting border-bottom yields cleanly to Core :focus & [data-grade-status] */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-blank-input {
   font-family: var(--kgiu-serif);
   font-size: inherit;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-blank-input:not(:focus):not(:focus-visible):not([data-grade-status]) {
   border-bottom-color: var(--eb-ink);
 }
 
 /* K16: passage-box thin frame around fill passage (prose indent, dialogue hanging, 〈title〉 + • hanging bullets) */
-[data-book^="korean-grammar-in-use/"] .kgiu-passage-box {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-passage-box {
   border-color: var(--eb-field-edge);
   background-color: transparent;
 }
 
-[data-book^="korean-grammar-in-use/"] .kgiu-passage-box [data-passage-prose="true"] {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-passage-box [data-passage-prose="true"] {
   text-indent: 1em;
 }
 
-[data-book^="korean-grammar-in-use/"] .kgiu-passage-box [data-passage-heading="true"] {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-passage-box [data-passage-heading="true"] {
   text-align: center;
   font-family: var(--kgiu-sans);
   font-weight: 700;
   margin-bottom: 0.25rem;
 }
 
-[data-book^="korean-grammar-in-use/"] .kgiu-passage-box [data-passage-bullet="true"] {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-passage-box [data-passage-bullet="true"] {
   padding-left: 1rem;
   text-indent: -1rem;
 }
 
 /* Dotted dividers between large-picture fill items & speech-bubble styles (UO-22 / K3) */
-[data-book^="korean-grammar-in-use/"] [data-block-kind="exercise-fill"] [data-media-size="large"] > .eb-f-item + .eb-f-item {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind="exercise-fill"] [data-media-size="large"] > .eb-f-item + .eb-f-item {
   border-top: 1px dotted var(--eb-paper-edge);
   padding-top: 0.75rem;
 }
 
-[data-book^="korean-grammar-in-use/"] .kgiu-speech-col-header {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-speech-col-header {
   background-color: color-mix(in srgb, var(--eb-accent-soft) 55%, var(--eb-paper));
   color: var(--eb-ink);
 }
 
-[data-book^="korean-grammar-in-use/"] .kgiu-speech-bubble {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-speech-bubble {
   position: relative;
   background-color: var(--eb-paper);
   border: 1.5px solid var(--eb-paper-edge);
@@ -46,17 +49,17 @@
   padding: 0.75rem 1rem;
 }
 
-[data-book^="korean-grammar-in-use/"] .kgiu-speech-arrow {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-speech-arrow {
   color: var(--eb-ink-muted);
 }
 
 /* K9 sequence-4 gallery arrow placement */
-[data-book^="korean-grammar-in-use/"] .kgiu-seq-4-num {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-seq-4-num {
   color: var(--eb-ink-accent);
   border: 1px solid var(--eb-paper-edge);
 }
 
-[data-book^="korean-grammar-in-use/"] .kgiu-seq-4-arrow {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-seq-4-arrow {
   position: absolute;
   left: -0.95rem;
   top: 42%;
@@ -64,94 +67,94 @@
 }
 
 /* Audio disc / headphone trigger (UO-48 / UO-52 / US-34) */
-[data-book^="korean-grammar-in-use/"] .kgiu-disc-btn {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-disc-btn {
   background-color: var(--kgiu-disc-bg);
   border-color: var(--kgiu-disc-ring);
   color: var(--kgiu-disc-label);
 }
 
-[data-book^="korean-grammar-in-use/"] .kgiu-disc-prefix {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-disc-prefix {
   font-size: calc(0.6875rem * var(--eb-font-scale, 1));
 }
 
-[data-book^="korean-grammar-in-use/"] .kgiu-disc-btn[data-audio-status="playing"],
-[data-book^="korean-grammar-in-use/"] .kgiu-disc-btn[data-audio-status="loading"] {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-disc-btn[data-audio-status="playing"],
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-disc-btn[data-audio-status="loading"] {
   border-color: var(--eb-accent);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--eb-accent) 28%, transparent);
 }
 
-[data-book^="korean-grammar-in-use/"] .kgiu-disc-num {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-disc-num {
   color: var(--kgiu-disc-num);
 }
 
 /* Substitution drill table: compact 28-32px rows on mouse, 44px on coarse pointer, dynamic col split (UO-16) */
-[data-book^="korean-grammar-in-use/"] .kgiu-drill-table {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-drill-table {
   font-family: var(--kgiu-sans);
   font-size: calc(0.9375rem * var(--eb-font-scale, 1));
 }
 
-[data-book^="korean-grammar-in-use/"] .kgiu-drill-row {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-drill-row {
   background-color: transparent;
   color: var(--eb-ink);
   min-height: 2rem;
 }
 
 @media (pointer: coarse), (max-width: 639px) {
-  [data-book^="korean-grammar-in-use/"] .kgiu-drill-row,
-  [data-book^="korean-grammar-in-use/"] .kgiu-tip-entry {
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-drill-row,
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-tip-entry {
     min-height: 44px;
   }
 }
 
-[data-book^="korean-grammar-in-use/"] .kgiu-brush-text,
-[data-book^="korean-grammar-in-use/"] .kgiu-brush-chapter-badge {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-brush-text,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-brush-chapter-badge {
   color: #ffffff;
 }
 
-[data-book^="korean-grammar-in-use/"] .kgiu-drill-cell-a {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-drill-cell-a {
   background-color: var(--kgiu-slot-a-bg);
   color: var(--eb-ink);
 }
 
-[data-book^="korean-grammar-in-use/"] .kgiu-drill-cell-b {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-drill-cell-b {
   background-color: var(--kgiu-slot-b-bg);
   color: var(--eb-ink);
 }
 
 @media (min-width: 640px) {
-  [data-book^="korean-grammar-in-use/"] .kgiu-drill-two-col {
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-drill-two-col {
     grid-template-columns: minmax(0, var(--kgiu-drill-col-a, 40%)) minmax(0, 1fr);
   }
 
-  [data-book^="korean-grammar-in-use/"] .kgiu-drill-cell-a + .kgiu-drill-cell-b {
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-drill-cell-a + .kgiu-drill-cell-b {
     border-left: 1px dotted var(--eb-field-edge);
   }
 }
 
-[data-book^="korean-grammar-in-use/"] .kgiu-drill-row[aria-pressed="true"] {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-drill-row[aria-pressed="true"] {
   outline: 2px solid var(--eb-accent);
   outline-offset: -2px;
 }
 
 /* Compact Tip bubble & glossary-box (UO-18 / US-24 / US-25) */
-[data-book^="korean-grammar-in-use/"] .kgiu-tip-bubble {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-tip-bubble {
   background-color: var(--eb-paper);
   border-color: var(--kgiu-tip-edge);
   font-family: var(--kgiu-sans);
   font-size: calc(0.875rem * var(--eb-font-scale, 1));
 }
 
-[data-book^="korean-grammar-in-use/"] .kgiu-tip-badge {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-tip-badge {
   background-color: var(--kgiu-tip-badge-bg);
   color: #ffffff;
 }
 
-[data-book^="korean-grammar-in-use/"] .kgiu-tip-meaning {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-tip-meaning {
   font-family: var(--kgiu-sans) !important;
   font-size: calc(0.8125rem * var(--eb-font-scale, 1));
 }
 
-[data-book^="korean-grammar-in-use/"] [data-vocab-kind="glossary-box"] {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-vocab-kind="glossary-box"] {
   background-color: var(--eb-paper);
   border: 1px solid var(--kgiu-tip-edge);
   border-radius: 0.5rem;
@@ -159,8 +162,8 @@
   gap: 0.5rem;
 }
 
-[data-book^="korean-grammar-in-use/"] [data-vocab-kind="glossary-box"] > h3,
-[data-book^="korean-grammar-in-use/"] [data-vocab-kind="glossary-box"] > h4 {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-vocab-kind="glossary-box"] > h3,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-vocab-kind="glossary-box"] > h4 {
   display: inline-flex;
   align-self: flex-start;
   background-color: var(--kgiu-tip-badge-bg);

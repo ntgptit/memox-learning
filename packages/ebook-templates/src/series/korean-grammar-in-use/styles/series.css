@@ -9,7 +9,7 @@
 @import './responsive.css';
 
 /* D2: opt-in content-visibility strictly scoped to KGIU books (never Core global). */
-[data-book^="korean-grammar-in-use/"] [data-page-id] {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-page-id] {
   content-visibility: auto;
   contain-intrinsic-size: auto 960px;
 }

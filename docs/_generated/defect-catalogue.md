@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 16 | 1 | 3 | 9 | 4 | 33 |
+| Lỗi kỹ thuật | 17 | 1 | 3 | 9 | 4 | 34 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 0 | 2 |
-| **Tổng** | **18** | **1** | **3** | **9** | **4** | **35** |
+| **Tổng** | **19** | **1** | **3** | **9** | **4** | **36** |
 
 Chưa sửa (`OPEN`): **1**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **35/35** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **36/36** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -35,6 +35,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt) | Thiết bị thứ hai ghi đè bài thi đã nộp | data-integrity | critical | FIXED | agent |
 | [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave) | Mất bài viết TOPIK đang gõ khi bấm Back hoặc tải lại | data-integrity | critical | FIXED | agent |
 | [2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width) | Core exercise-fill đặt nowrap cho câu mẫu, dùng flex-wrap chèn khoảng trắng giả trước đuôi tiếng Hàn và đo ô bằng đơn vị ch làm cắt chữ Hangul | ui-regression | critical | FIXED | review |
+| [2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie) | CSS của sách KGIU ngang độ ưu tiên (0,2,0) với primitives.css nên bị Core đè ngược trên bản build production | ui-regression | critical | FIXED | agent |
 | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter) | Workflow APK vẫn chọn package web cũ sau khi đổi tên MemoX | other | major | FIXED | agent |
 | [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout) | Build APK thiếu ebook-templates do checkout bỏ sót packages | other | major | FIXED | test |
 | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background) | Âm thanh bài nghe luyện thi vẫn chạy khi chuyển sang app khác | compat | major | FIXED | user |
@@ -101,7 +102,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `requirement-misread` | 0 | — |
 | `visual-hierarchy-gap` | 2 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) |
 | `implicit-state-clobbered` | 1 | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) |
-| `verification-scope-gap` | 3 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list), [2026-12-23-ebook-core-book-presentation-leak](#2026-12-23-ebook-core-book-presentation-leak) |
+| `verification-scope-gap` | 4 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list), [2026-12-23-ebook-core-book-presentation-leak](#2026-12-23-ebook-core-book-presentation-leak), [2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie) |
 | `spec-rule-gap` | 5 · **lặp lại** | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave) |
 
 **`default-behaviour-unoverridden`** — Một mặc định của framework/trình duyệt/thư viện làm việc không mong muốn và code không ghi đè (router cuộn lên đầu, thanh cuộn hiện, vai trò ARIA mặc định).
@@ -171,6 +172,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 ### Chỗ tương tự còn mở (`follow_up`)
 
 - [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain): `CORS của bucket R2 nháp và secret INVITE_REDIRECT_URL` — Agent không đọc được hai cấu hình này; cần thử tải tệp lên và gửi một thư mời ở domain mới. (theo dõi: docs/runbooks/vercel-setup.md)
+- [2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie): `packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/recipe.css` — Phát hiện TOPIK II có 175 phần tử .eb-text-underline ở unit-01 (và 2 ở unit-02, 36 ở unit-04, 1 ở unit-06) đổi theo thứ tự nạp CSS. Sách đang phát hành nên giữ nguyên trong legacy cap, báo chủ dự án quyết định. (theo dõi: packages/ebook-templates/tests/architecture-guard.test.ts)
 
 ## Checklist phòng ngừa
 
@@ -198,6 +200,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Unit test trong `kgiu-ui4-blockers.test.tsx` kiểm `xs` blank, `passage-box` không bật flex, tách dòng ` ` ở `segments`, `columns-2`/`columns-3` và `{{blank}}` trần vs ngoặc. ([2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip))
 - [ ] `guard`: 5 phép đo `UI6-A1..A5` trong `tools/ebook-pipeline/audit-lab.mjs` chạy trên cả 8 chương. ([2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip))
 - [ ] `test`: Test trong `kgiu-ui4-blockers.test.tsx` xác minh `<th scope=rowgroup|row>` sau `rowSpan` với `headerColumns: 2`, `aria-disabled`, `data-action` và `role="status"`. ([2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics](#2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics))
+- [ ] `guard`: Guard tĩnh checkBookCssCoreSpecificityTies trong architecture-guard-css.ts + architecture-guard.test.ts chặn mọi selector trong series/ và volumes/ có độ ưu tiên <= (0,2,0) hoặc ngang/thấp hơn selector Core primitives.css trên cùng phần tử và thuộc tính. ([2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie))
+- [ ] `process`: Mọi ảnh duyệt và đo tự động (audit-lab.mjs, shoot.mjs) phải chạy trên bản build production (VITE_E2E=1) sau khi màn chào tắt hẳn, ghi vào tools/ebook-pipeline/README.md và lessons-learned.md. ([2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie))
 - [ ] `guard`: Kiểm tự động trong `audit-lab.mjs` đặt `--eb-font-scale: 1.3` và báo lỗi nếu tỷ lệ đoạn chữ co giãn dưới ngưỡng. ([2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale))
 
 **`verification-gap`** — Kiểm chứng sai hoặc thiếu: ảnh gây hiểu lầm, chưa chụp, đo sai, báo xong khi chưa kiểm
@@ -1441,6 +1445,58 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `test`: Test trong `kgiu-ui4-blockers.test.tsx` xác minh `<th scope=rowgroup|row>` sau `rowSpan` với `headerColumns: 2`, `aria-disabled`, `data-action` và `role="status"`. (`packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx`)
 - **File liên quan:** `packages/ebook-templates/src/core/schema/blocks.ts`, `packages/ebook-templates/src/core/primitives/book-cue-table.tsx`, `packages/ebook-templates/src/core/blocks/exercise-footer.tsx`, `packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx`
 - **Thẻ:** `ebook`, `core`, `a11y`, `table-rowspan`, `keyboard-focus`
+
+<a id="2026-12-23-ebook-css-load-order-specificity-tie"></a>
+### 2026-12-23-ebook-css-load-order-specificity-tie — CSS của sách KGIU ngang độ ưu tiên (0,2,0) với primitives.css nên bị Core đè ngược trên bản build production
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `critical` · FIXED
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** ebooks
+- **Người dùng nói:**
+  > Lỗi chặn UI-8 mục A: app chạy bản build nhưng mọi đợt duyệt hình UI-2..UI-7 đều chụp trên `vite dev`, làm lọt lỗi phụ thuộc thứ tự nạp CSS giữa sách và Core.
+- **Triệu chứng:**
+  Trên bản build production (`vite build --outDir dist-e2e`), CSS của chunk sách (`ebook-vol-korean-grammar-in-use-*`) được nạp trước `renderer-*.css` (`primitives.css` của Core), ngược với thứ tự trên `vite dev`.
+  Mọi selector có cùng độ ưu tiên `(0,2,0)` giữa `[data-book^="korean-grammar-in-use/"] .eb-*` (hoặc class riêng đứng cùng phần tử với `.eb-*`) và `[data-ebook-root] .eb-*` đều bị Core thắng ngược trên bản build:
+  - `.eb-blank-input`: chữ 20 px rộng 66,84 px bị co thành 16 px rộng 53,47 px.
+  - `.eb-text-underline`: gạch chân mảnh 1,5 px màu mực chữ thường biến thành 2 px màu nhấn đậm 600.
+  - `.eb-given-answer`: chữ viết tay màu mực biến thành màu nhấn.
+  - `.kgiu-speaker.eb-accent-ink` (Sơ cấp): đổi màu chữ từ `rgb(85,78,69)` sang `rgb(110,69,40)`.
+  - `.eb-dialogue-translation-box` (Cao cấp): mất nền trong suốt, bị đè nền xám và viền đặc.
+  Đo bằng `order.mjs` trên `1b76718`: 50–363 phần tử/chương ở cả 8 chương KGIU đổi kiểu theo thứ tự nạp CSS. Phép đo cùng cách trên các sách đã phát hành cũng phát hiện TOPIK II bị ảnh hưởng (unit-01: 175 phần tử `.eb-text-underline`, unit-02: 2, unit-04: 36, unit-06: 1; Tiếng Hàn tổng hợp 1–6: 0).
+- **Nguyên nhân trực tiếp:**
+  Các selector của `series/korean-grammar-in-use/styles/*.css` và `volumes/korean-grammar-in-use/*/styles/palette.css` chỉ gắn `[data-book...]` (độ ưu tiên `(0,2,0)` cho rule cơ bản), bằng đúng `[data-ebook-root] .eb-*` `(0,2,0)` của `core/styles/primitives.css`; đồng thời bản build production phát CSS của volume trước `renderer-*.css`.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Selector sách KGIU chỉ viết `[data-book...]` không ghép `[data-ebook-root]` nên các rule nền chỉ đạt `(0,2,0)`, ngang hàng với `[data-ebook-root] .eb-*` trong `primitives.css`.
+  2. Trên `vite dev`, module CSS của volume được nạp động sau `primitives.css` nên sách tình cờ thắng; trên `vite build`, thứ tự ghép chunk CSS đảo ngược khiến Core đè sách.
+  3. Toàn bộ các vòng chụp ảnh duyệt (`audit-lab.mjs`, `shoot.mjs`, UI-2..UI-7) đều chạy trên `vite dev` và chưa có guard tĩnh nào kiểm tra độ ưu tiên giữa `series/`/`volumes/` với `core/styles/primitives.css`.
+- **Nguyên nhân gốc:**
+  Quy trình duyệt hình chạy trên `vite dev` thay vì bản build production, kết hợp với việc thiếu guard tĩnh kiểm tra xung đột độ ưu tiên CSS giữa kit sách và Core `primitives.css`, nên lỗi phụ thuộc thứ tự nạp chunk bị che khuất suốt 6 vòng duyệt.
+- **Cách sửa:**
+  Chọn hướng 2 (tăng độ ưu tiên riêng cho KGIU, không sửa `primitives.css` vì hướng `@layer` sẽ làm đổi 175+ phần tử `.eb-text-underline` trên sách TOPIK II đang phát hành):
+  1) Nâng toàn bộ 13 tệp CSS của KGIU (`series/korean-grammar-in-use/styles/*.css` và `volumes/korean-grammar-in-use/*/styles/palette.css`) sang tiền tố ghép `[data-ebook-root][data-book...]` (độ ưu tiên tăng đều `+0,1,0`, giữ nguyên quan hệ giữa `series` và `palette`).
+  2) Tách quy tắc `border-bottom-color` ở trạng thái nghỉ của `.eb-blank-input` trong `fill-and-drills.css` với `:not(:focus):not(:focus-visible):not([data-grade-status])` để không ngang độ ưu tiên `(0,3,0)` với các trạng thái `:focus` và `[data-grade-status]` của Core.
+  3) Bổ sung guard tĩnh `checkBookCssCoreSpecificityTies` trong `architecture-guard-css.ts` + `architecture-guard.test.ts` (0 ngoại lệ cho KGIU và sách mới; danh sách đếm giảm dần cho sách đã phát hành; có ca vi phạm cố ý).
+  4) Đổi quy trình chụp duyệt sang bản build (`VITE_E2E=1`) có chờ tắt màn chào ở `audit-lab.mjs`, `shoot.mjs`, `tools/ebook-pipeline/README.md` và `lessons-learned.md`.
+- **Phát hiện thế nào:**
+  Phát hiện trong lúc kiểm chứng UI-7 khi chụp ảnh trên bản build `dist-e2e` sạch (cổng 4186) và đối chiếu trực quan với ảnh gốc `before/` chụp từ `vite dev`; Lead xác nhận bằng `order.mjs` và chốt thành lỗi chặn ở UI-8.
+- **Vì sao lọt qua các kiểm tra:**
+  Mọi vòng duyệt hình UI-2..UI-7 đều chạy trên `vite dev` (nơi volume CSS tình cờ đứng sau `primitives.css`), nên 100% ảnh đối chiếu, `audit-lab.mjs`, unit test và `core-regression-baseline` đều xanh dù bản build production hiển thị sai hàng trăm phần tử mỗi chương.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Toàn bộ 3 cuốn KGIU (sáng/tối, 360/1440 px) và các trạng thái tương tác `:focus`, `[data-grade-status]` của ô điền; giữ nguyên 100% sách Tiếng Hàn tổng hợp 1–6 và TOPIK II.
+  - Đã kiểm: Đã chạy `order.mjs` trên bản build `dist-e2e` cho cả 8 chương KGIU × 1440/360 px × sáng và tối (0 phần tử đổi theo thứ tự ở 32/32 tổ hợp), chạy `architecture-guard.test.ts` (13/13 xanh) và đối chiếu 332 ảnh bản build với `before/` (đã duyệt). (`packages/ebook-templates/tests/architecture-guard-css.ts`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `pnpm --filter @memox/ebook-templates exec vitest run tests/architecture-guard.test.ts`
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/styles/: Đã nâng toàn bộ 10 tệp CSS series KGIU sang [data-ebook-root][data-book...] và tách :not(:focus):not([data-grade-status]) cho .eb-blank-input.
+  - `fixed` packages/ebook-templates/src/volumes/korean-grammar-in-use/: Đã nâng toàn bộ 3 tệp palette.css của Sơ cấp, Trung cấp, Cao cấp sang [data-ebook-root][data-book...].
+  - `follow_up` packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/recipe.css: Phát hiện TOPIK II có 175 phần tử .eb-text-underline ở unit-01 (và 2 ở unit-02, 36 ở unit-04, 1 ở unit-06) đổi theo thứ tự nạp CSS. Sách đang phát hành nên giữ nguyên trong legacy cap, báo chủ dự án quyết định. → packages/ebook-templates/tests/architecture-guard.test.ts
+  - `not_applicable` packages/ebook-templates/src/series/korean-general/series.css: Đo trên unit-01 và unit-05 của Tập 1–6: 0 phần tử đổi theo thứ tự nạp CSS; giữ nguyên trong legacy cap vì sách đang phát hành.
+  - Kết luận: Đã kiểm tra toàn bộ sách đã phát hành từ workspace số hóa cũ theo đúng phạm vi UI-8.
+- **Phòng ngừa:**
+  - `guard`: Guard tĩnh checkBookCssCoreSpecificityTies trong architecture-guard-css.ts + architecture-guard.test.ts chặn mọi selector trong series/ và volumes/ có độ ưu tiên <= (0,2,0) hoặc ngang/thấp hơn selector Core primitives.css trên cùng phần tử và thuộc tính. (`packages/ebook-templates/tests/architecture-guard-css.ts`)
+  - `process`: Mọi ảnh duyệt và đo tự động (audit-lab.mjs, shoot.mjs) phải chạy trên bản build production (VITE_E2E=1) sau khi màn chào tắt hẳn, ghi vào tools/ebook-pipeline/README.md và lessons-learned.md. (`tools/ebook-pipeline/README.md`)
+- **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/styles/fill-and-drills.css`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/examples-and-emphasis.css`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/tokens-and-typography.css`, `packages/ebook-templates/src/volumes/korean-grammar-in-use/beginner/styles/palette.css`, `packages/ebook-templates/src/volumes/korean-grammar-in-use/intermediate/styles/palette.css`, `packages/ebook-templates/src/volumes/korean-grammar-in-use/advanced/styles/palette.css`, `packages/ebook-templates/tests/architecture-guard-css.ts`, `packages/ebook-templates/tests/architecture-guard.test.ts`
+- **Thẻ:** `ebook`, `css`, `specificity`, `build-vs-dev`, `architecture-guard`
 
 <a id="2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale"></a>
 ### 2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale — Stylesheet KGIU dùng font-size rem cố định không nhân --eb-font-scale khiến nút cỡ chữ trình đọc không có tác dụng

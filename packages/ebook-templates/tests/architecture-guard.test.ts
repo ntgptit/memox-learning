@@ -16,6 +16,7 @@ import {
   countFileLines,
   formatRel,
 } from './architecture-guard-checks.ts'
+import { checkBookCssCoreSpecificityTies } from './architecture-guard-css.ts'
 
 const pkgRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const repoRoot = resolve(pkgRoot, '../..')
@@ -383,6 +384,49 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
         'export interface DemoStrategy { readonly id: string; readonly enabled?: boolean }',
       ),
     ).toHaveLength(1)
+  })
+
+  it('forbids series/volume CSS from tying or losing specificity against Core primitives.css', () => {
+    const coreCss = readFileSync(join(srcRoot, 'core/styles/primitives.css'), 'utf8')
+    const LEGACY_TIE_CAPS: Readonly<Record<string, number>> = {
+      'src/series/korean-general/series.css': 20,
+      'src/volumes/topik/topik-2-recipe/kit/recipe.css': 106,
+    }
+    const bookCssFiles = cssFiles.filter((file) => {
+      const rel = formatRel(pkgRoot, file)
+      return rel.startsWith('src/series/') || rel.startsWith('src/volumes/')
+    })
+    const unexpected: string[] = []
+    for (const file of bookCssFiles) {
+      const rel = formatRel(pkgRoot, file)
+      const hits = checkBookCssCoreSpecificityTies(coreCss, rel, readFileSync(file, 'utf8'))
+      const cap = LEGACY_TIE_CAPS[rel] ?? 0
+      if (hits.length > cap) {
+        unexpected.push(...hits)
+      }
+    }
+    expect(unexpected).toEqual([])
+    expect(
+      checkBookCssCoreSpecificityTies(
+        coreCss,
+        'src/series/demo/styles.css',
+        '[data-book="demo/a"] .eb-blank-input { font-size: 20px; }',
+      ),
+    ).toHaveLength(1)
+    expect(
+      checkBookCssCoreSpecificityTies(
+        coreCss,
+        'src/series/demo/styles.css',
+        '[data-book="demo/a"] .demo-speaker { color: red; }',
+      ),
+    ).toHaveLength(1)
+    expect(
+      checkBookCssCoreSpecificityTies(
+        coreCss,
+        'src/series/demo/styles.css',
+        '[data-ebook-root][data-book="demo/a"] .eb-blank-input { font-size: 20px; }',
+      ),
+    ).toEqual([])
   })
 
   it('locks EbookTemplateKit root keys and requires all 6 strategies on every registered volume and fallbackReadingKit', async () => {
