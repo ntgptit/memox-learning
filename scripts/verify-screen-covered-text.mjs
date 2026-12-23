@@ -16,6 +16,12 @@ export function collectCoveredText() {
     const style = getComputedStyle(element)
     return rect.width > 0 && rect.height > 0 && style.visibility !== 'hidden' && style.display !== 'none' && Number(style.opacity) > 0
   }
+  // The owner of a text line is not asked for a box: a column squeezed to 0 px wide (overflow visible) still draws its words, one a line, outside its
+  // empty box (the band of /notifications from 768 px). A box that clips its text is taken away by clipped() below.
+  const shown = (element) => {
+    const style = getComputedStyle(element)
+    return style.visibility !== 'hidden' && style.display !== 'none' && Number(style.opacity) > 0
+  }
   const reachable = (element) => element.closest('[inert], [aria-hidden="true"], [hidden]') === null
   const frameOf = (element) => {
     for (let node = element; node !== null && node !== document.body; node = node.parentElement) {
@@ -55,7 +61,7 @@ export function collectCoveredText() {
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
   for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
     const owner = node.parentElement
-    if (owner === null || node.textContent.trim() === '' || owner.closest('svg, script, style') !== null || !reachable(owner) || !visible(owner)) continue
+    if (owner === null || node.textContent.trim() === '' || owner.closest('svg, script, style') !== null || !reachable(owner) || !shown(owner)) continue
     const range = document.createRange()
     range.selectNodeContents(node)
     for (const whole of range.getClientRects()) {

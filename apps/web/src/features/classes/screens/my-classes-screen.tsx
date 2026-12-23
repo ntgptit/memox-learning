@@ -8,7 +8,7 @@ import { useMyClasses } from '../hooks/use-my-classes'
 import { MyClassesView } from '../ui/my-classes-view'
 
 import { JoinClassSheet } from './join-class-sheet'
-import { myClassesModel } from './my-classes-model'
+import { EMPTY_MY_CLASSES_MODEL, myClassesModel } from './my-classes-model'
 
 export interface MyClassesScreenProps {
   joinOpen: boolean
@@ -25,7 +25,7 @@ export function MyClassesScreen({ joinOpen, onJoinOpenChange, onJoined }: MyClas
   const failed = states.some((state) => state.status === 'error')
   const status = failed ? (online ? 'error' : 'offline') : classes.state.status === 'ready' && assignments.state.status === 'ready' ? 'ready' : 'loading'
   const model = useMemo(
-    () => (classes.state.status === 'ready' && assignments.state.status === 'ready' ? myClassesModel(classes.state.value, assignments.state.value, now) : { rows: [], tickets: [] }),
+    () => (classes.state.status === 'ready' && assignments.state.status === 'ready' ? myClassesModel(classes.state.value, assignments.state.value, now) : EMPTY_MY_CLASSES_MODEL),
     [classes.state, assignments.state, now],
   )
   const retry = () => {
@@ -35,6 +35,7 @@ export function MyClassesScreen({ joinOpen, onJoinOpenChange, onJoined }: MyClas
   return (
     <MyClassesView
       status={status}
+      stage={model.stage}
       rows={model.rows}
       tickets={model.tickets}
       onRetry={retry}

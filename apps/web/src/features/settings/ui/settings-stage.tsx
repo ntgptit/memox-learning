@@ -62,7 +62,7 @@ export function SettingsStageBand({
         )}
       </div>
       {actions === undefined ? null : (
-        <ActionGroup className="shrink-0">{actions}</ActionGroup>
+        <ActionGroup className="shrink-0 md:w-auto">{actions}</ActionGroup>
       )}
     </div>
   )
