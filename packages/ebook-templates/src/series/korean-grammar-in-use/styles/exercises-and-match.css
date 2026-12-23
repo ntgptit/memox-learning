@@ -230,3 +230,11 @@
   filter: brightness(0.92) contrast(1.02);
   box-shadow: 0 0 0 1px var(--eb-paper-edge);
 }
+
+@media (max-width: 639px) {
+  /* Pictures stay inside their card, clear of the connector dots */
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-match-node [data-media-slot] {
+    max-width: 100%;
+    min-width: 0;
+  }
+}

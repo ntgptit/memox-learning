@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 21 | 1 | 3 | 12 | 4 | 41 |
+| Lỗi kỹ thuật | 22 | 1 | 3 | 12 | 4 | 42 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 0 | 2 |
-| **Tổng** | **23** | **1** | **3** | **12** | **4** | **43** |
+| **Tổng** | **24** | **1** | **3** | **12** | **4** | **44** |
 
 Chưa sửa (`OPEN`): **1**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **43/43** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **44/44** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -70,6 +70,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug) | Test pointerMatches đỏ vì Chromium mới không còn làm mất pointer coarse sau khi chụp fullPage | compat | minor | FIXED | gate |
 | [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second) | Nhớ lại: đồng hồ chạy khi app bị ẩn, có lúc hiện 11 giây | async-state | minor | FIXED | agent |
 | [2026-12-23-ebook-kgiu-item-number-width](#2026-12-23-ebook-kgiu-item-number-width) | Bài điền KGIU: chữ các câu so le 4,5 px vì số câu (1), (4) rộng khác nhau | ui-regression | minor | FIXED | agent |
+| [2026-12-23-ebook-kgiu-match-picture-overflow](#2026-12-23-ebook-kgiu-match-picture-overflow) | Bài nối KGIU ở 360 px: tranh tràn khỏi thẻ 5,2 px | ui-regression | minor | FIXED | agent |
 | [2026-12-23-ebook-kgiu-undefined-css-variable](#2026-12-23-ebook-kgiu-undefined-css-variable) | Khung công thức trong ô ghi chú KGIU không có viền vì CSS gọi biến chưa định nghĩa | ui-regression | minor | FIXED | agent |
 
 ## 2. Lỗi nghiệp vụ
@@ -105,7 +106,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `access-control-gap` | 0 | — |
 | `environment-assumption` | 2 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug) |
 | `evidence-misleading` | 2 · **lặp lại** | [2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector), [2026-12-23-ebook-strict-guard-stripped-keys](#2026-12-23-ebook-strict-guard-stripped-keys) |
-| `unmeasured-assumption` | 4 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width), [2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip), [2026-12-23-ebook-kgiu-item-number-width](#2026-12-23-ebook-kgiu-item-number-width) |
+| `unmeasured-assumption` | 5 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width), [2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip), [2026-12-23-ebook-kgiu-item-number-width](#2026-12-23-ebook-kgiu-item-number-width), [2026-12-23-ebook-kgiu-match-picture-overflow](#2026-12-23-ebook-kgiu-match-picture-overflow) |
 | `requirement-misread` | 0 | — |
 | `visual-hierarchy-gap` | 2 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) |
 | `implicit-state-clobbered` | 1 | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) |
@@ -214,6 +215,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `tooling`: `check-layout-fields.mjs` đo mép trái chữ Hàn và dòng dịch của mọi dòng `prose`, lệch quá 1 px là lỗi. ([2026-12-23-ebook-kgiu-bullet-rule-outranked-volume](#2026-12-23-ebook-kgiu-bullet-rule-outranked-volume))
 - [ ] `guard`: Kiểm tự động trong `audit-lab.mjs` đặt `--eb-font-scale: 1.3` và báo lỗi nếu tỷ lệ đoạn chữ co giãn dưới ngưỡng. ([2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale))
 - [ ] `tooling`: `check-layout-fields.mjs` đo mép trái thân câu của mọi bài điền, lệch quá 1 px là lỗi. ([2026-12-23-ebook-kgiu-item-number-width](#2026-12-23-ebook-kgiu-item-number-width))
+- [ ] `tooling`: `print-detail-checks.mjs` so mép tranh với mép thẻ nối; bỏ luật sửa hoặc đặt tranh rộng hơn thẻ thì đỏ. ([2026-12-23-ebook-kgiu-match-picture-overflow](#2026-12-23-ebook-kgiu-match-picture-overflow))
 - [ ] `tooling`: Chạy `tools/ebook-pipeline/check-visible-text.mjs` trên bản build production cho mọi chương KGIU (1440 & 360 px, `en` & `vi`) để chặn bất kỳ chuỗi in nào trong `document.json` hoặc ô nguồn rỗng bị ẩn bởi `.sr-only`, `display: none`, `visibility: hidden`, `opacity: 0`, `font-size: 0` hoặc hộp 0 px. ([2026-12-23-ebook-kgiu-missing-printed-text](#2026-12-23-ebook-kgiu-missing-printed-text))
 - [ ] `test`: Bộ test `kgiu-ui10-phase1.test.tsx` và `tools/ebook-pipeline/selftest.mjs` khóa chặt hành vi `continuedPrompt`, `NoteCallout` title trên mọi biến thể, ô nguồn rỗng `contents` ở cả `en`/`vi`, và kiểm bộ tách chuỗi của `check-visible-text.mjs`. ([2026-12-23-ebook-kgiu-missing-printed-text](#2026-12-23-ebook-kgiu-missing-printed-text))
 - [ ] `test`: `css-variables-guard.test.ts` đỏ khi CSS của gói ebook đọc biến không được định nghĩa mà không có giá trị dự phòng. ([2026-12-23-ebook-kgiu-undefined-css-variable](#2026-12-23-ebook-kgiu-undefined-css-variable))
@@ -1614,6 +1616,39 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `tooling`: `check-layout-fields.mjs` đo mép trái thân câu của mọi bài điền, lệch quá 1 px là lỗi. (`tools/ebook-pipeline/check-layout-fields.mjs`)
 - **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/styles/tokens-and-typography.css`
 - **Thẻ:** `ebooks`, `kgiu`, `typography`
+
+<a id="2026-12-23-ebook-kgiu-match-picture-overflow"></a>
+### 2026-12-23-ebook-kgiu-match-picture-overflow — Bài nối KGIU ở 360 px: tranh tràn khỏi thẻ 5,2 px
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `unmeasured-assumption`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Ở 360 px, tranh trong thẻ của bài nối lấn qua viền phải của thẻ 5,2 px, chạm vào chấm nối. Gặp ở mọi bài nối có tranh: Sơ cấp unit-07, unit-09, unit-18.
+- **Nguyên nhân trực tiếp:**
+  Khung tranh có bề rộng cố định và là phần tử flex nên `min-width` mặc định là `auto`: nó không co khi thẻ hẹp hơn tranh.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao tràn: thẻ ở 360 px hẹp hơn tranh cộng lề, mà tranh không được phép co.
+  2. Vì sao người viết không thấy: bề rộng tranh được chọn theo ảnh 1440 px, ở đó thẻ rộng hơn tranh cả trăm px.
+  3. Vì sao kiểm tra bỏ lọt: phép kiểm tràn ngang đo theo trang; tranh tràn khỏi thẻ nhưng vẫn nằm trong trang nên trang không cuộn ngang.
+- **Nguyên nhân gốc:**
+  Bề rộng cố định của tranh chưa được đo ở 360 px, và công cụ chỉ đo tràn ở mức trang, không đo phần tử con với khung chứa nó.
+- **Cách sửa:**
+  Dưới 640 px, tranh trong thẻ nối có `max-width: 100%` và `min-width: 0`.
+- **Phát hiện thế nào:**
+  Xem ảnh SC 254 ở 360 px cạnh bản in, rồi đo mép phải của tranh với mép phải của thẻ.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Chỉ thẻ nối có tranh của ba cuốn KGIU dưới 640 px; ở 414 và 600 px vị trí không đổi.
+  - Đã kiểm: Đo mọi chương có bài nối ở 360, 414, 600 px: trước 5,2 px ngoài thẻ ở 360 px, sau nằm trong thẻ 7 px. `check-layout-fields.mjs` trên 39 chương ở 1440 và 360 px: 0 sai.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'data-media-slot' packages/ebook-templates/src/series/korean-grammar-in-use`
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/match-exercise.tsx: Cả thẻ nguồn lẫn thẻ đích dùng chung `.kgiu-match-node` nên một luật phủ cả hai cột.
+  - `not_applicable` packages/ebook-templates/src/series/korean-grammar-in-use/blocks-shared.tsx: Đo 947 tranh của 39 chương ở 360 px với khung cha: 0 tranh tràn.
+- **Phòng ngừa:**
+  - `tooling`: `print-detail-checks.mjs` so mép tranh với mép thẻ nối; bỏ luật sửa hoặc đặt tranh rộng hơn thẻ thì đỏ. (`tools/ebook-pipeline/print-detail-checks.mjs`)
+- **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/styles/exercises-and-match.css`
+- **Thẻ:** `ebooks`, `kgiu`, `mobile`
 
 <a id="2026-12-23-ebook-kgiu-missing-printed-text"></a>
 ### 2026-12-23-ebook-kgiu-missing-printed-text — Chữ in trong sách KGIU bị ẩn mất trên màn hình ở ba vị trí (đề bài mới trong khung nối tiếp, tiêu đề page-note, mục lục ô nguồn rỗng)
