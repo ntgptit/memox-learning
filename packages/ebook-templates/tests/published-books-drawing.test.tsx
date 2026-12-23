@@ -155,11 +155,11 @@ describe('drawing of published books', () => {
     expect(runs).toContain('바다에\n가요. ')
   })
 
-  it.each(defaultDrawings)('%s, %s: the idle check button is a disabled control and choices carry no mark', async (key, drawing) => {
+  it.each(defaultDrawings)('%s, %s: the idle check button follows the grading of the book, disabled for the published books, and choices carry no mark', async (key, drawing) => {
     const root = await draw(key, drawing)
     const idle = checkButtons(root)
     expect(idle).toHaveLength(3)
-    for (const button of idle) expect([button.disabled, button.hasAttribute('aria-disabled')]).toEqual([true, false])
+    for (const button of idle) expect([button.disabled, button.hasAttribute('aria-disabled')]).toEqual(isKgiu(key) ? [false, true] : [true, false])
     expect(root.querySelector('.eb-fill-choice-opt')).toBeNull()
   })
 

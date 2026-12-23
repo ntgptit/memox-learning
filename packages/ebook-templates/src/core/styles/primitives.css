@@ -348,14 +348,6 @@
   font-weight: 600;
 }
 
-/* The right option after "show answers", where the question strategy of the book has no look of its own */
-[data-ebook-root] .eb-choice-btn[data-choice-correct-revealed],
-[data-ebook-root] .eb-image-card[data-choice-correct-revealed] {
-  border-color: var(--eb-grade-correct-ink);
-  background-color: var(--eb-grade-correct-bg);
-  opacity: 1;
-}
-
 @media (max-width: 639px) {
   [data-ebook-root] [data-zoom-scroll="true"] > * {
     min-width: 560px;
@@ -455,6 +447,14 @@
 
 [data-ebook-root] button.eb-image-card:hover:not(:disabled) {
   border-color: var(--eb-accent);
+}
+
+/* The right option after "show answers", where the question strategy of the book has no look of its own */
+[data-ebook-root] .eb-choice-btn:where([data-choice-correct-revealed]),
+[data-ebook-root] .eb-image-card:where([data-choice-correct-revealed]) {
+  border-color: var(--eb-grade-correct-ink);
+  background-color: var(--eb-grade-correct-bg);
+  opacity: 1;
 }
 
 [data-ebook-root] .eb-text-underline {
