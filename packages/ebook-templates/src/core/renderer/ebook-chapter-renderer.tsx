@@ -248,6 +248,7 @@ export function EbookChapterRenderer({
       data-book={effectiveMode === 'crafted' && volume !== null ? volume.templateKey : undefined}
       data-chapter-accent={document.chapterAccent ?? 'primary'}
       data-ebook-mode={effectiveMode}
+      data-wide-tables={volume?.kit.strategies.wideTables?.scroll}
       data-font-scale={safeScale === 1 ? undefined : String(safeScale)}
       style={rootStyle}
       className="flex flex-col gap-8"

@@ -22,7 +22,7 @@ import { KgiuFrameGroup } from './page-layout-helpers.tsx'
 import { createKgiuPageLayout, kgiuPageLayout } from './page-layout.tsx'
 import { createKgiuQuestionStrategy } from './question-strategy.tsx'
 import { KgiuSpeakingDrill } from './speaking-drill.tsx'
-import { kgiuTextPresentation } from './text-presentation.tsx'
+import { kgiuTextPresentation, kgiuWideTables } from './text-presentation.tsx'
 
 export {
   createKgiuPageLayout,
@@ -283,5 +283,6 @@ export const kgiuSeriesKit: EbookTemplateKit = defineEbookKit({
     exerciseBehavior: retryThenRevealBehavior,
     audioTrigger: kgiuDiscAudioStrategy,
     text: kgiuTextPresentation,
+    wideTables: kgiuWideTables,
   },
 })

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import type { TextPresentationStrategy } from '../../core/strategies/contracts.ts'
+import type { TextPresentationStrategy, WideTableStrategy } from '../../core/strategies/contracts.ts'
 
 const GRAMMAR_FORM_RE = /((?:★)?[–~](?:\([^)\s]{1,5}\))?[가-힣ㄱ-ㅎㅏ-ㅣ/]{1,10}(?:\([^)\s]{1,4}\))?)/g
 
@@ -49,3 +49,5 @@ export const kgiuTextPresentation: TextPresentationStrategy = {
     return longest > 0 ? Math.max(7, Math.min(34, Math.round(longest * 1.45) + 3)) : undefined
   },
 }
+
+export const kgiuWideTables: WideTableStrategy = { id: 'kgiu-wide-tables', scroll: 'hold-first-column' }

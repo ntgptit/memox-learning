@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 22 | 2 | 3 | 18 | 4 | 49 |
+| Lỗi kỹ thuật | 22 | 2 | 3 | 19 | 4 | 50 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 0 | 2 |
-| **Tổng** | **24** | **2** | **3** | **18** | **4** | **51** |
+| **Tổng** | **24** | **2** | **3** | **19** | **4** | **52** |
 
 Chưa sửa (`OPEN`): **1**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **51/51** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **52/52** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -77,6 +77,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-ebook-kgiu-css-names-core-utility](#2026-12-23-ebook-kgiu-css-names-core-utility) | CSS của bộ KGIU nêu tên lớp Tailwind mà Core dùng, máy kiểm kiến trúc đỏ sau commit phần A của UI-12 | verification-gap | minor | FIXED | test |
 | [2026-12-23-ebook-kgiu-item-number-width](#2026-12-23-ebook-kgiu-item-number-width) | Bài điền KGIU: chữ các câu so le 4,5 px vì số câu (1), (4) rộng khác nhau | ui-regression | minor | FIXED | agent |
 | [2026-12-23-ebook-kgiu-match-picture-overflow](#2026-12-23-ebook-kgiu-match-picture-overflow) | Bài nối KGIU ở 360 px: tranh tràn khỏi thẻ 5,2 px | ui-regression | minor | FIXED | agent |
+| [2026-12-23-ebook-kgiu-reading-lost-held-column](#2026-12-23-ebook-kgiu-reading-lost-held-column) | KGIU ở chế độ đọc mất cột đầu dính và bóng báo bảng còn cột bên phải | ui-regression | minor | FIXED | review |
 | [2026-12-23-ebook-kgiu-ui11-reading-details](#2026-12-23-ebook-kgiu-ui11-reading-details) | Bốn chỗ khó đọc của kit KGIU: gạch chân đứt, đầu hàng khác màu, dải tiêu đề che khối trên, chữ trong khung nhỏ | ui-regression | minor | FIXED | review |
 | [2026-12-23-ebook-kgiu-undefined-css-variable](#2026-12-23-ebook-kgiu-undefined-css-variable) | Khung công thức trong ô ghi chú KGIU không có viền vì CSS gọi biến chưa định nghĩa | ui-regression | minor | FIXED | agent |
 
@@ -106,7 +107,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `default-behaviour-unoverridden` | 3 · **lặp lại** | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background), [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking), [2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics](#2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics) |
 | `transient-state-as-stable` | 4 · **lặp lại** | [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused), [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card), [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers), [2026-12-23-ebook-progressive-mount-anchor-overwrite](#2026-12-23-ebook-progressive-mount-anchor-overwrite) |
 | `unstable-dependency-loop` | 0 | — |
-| `shared-change-unchecked-consumers` | 4 · **lặp lại** | [2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility), [2026-12-23-ebook-core-drew-published-books-differently](#2026-12-23-ebook-core-drew-published-books-differently), [2026-12-23-ebook-kgiu-bullet-rule-outranked-volume](#2026-12-23-ebook-kgiu-bullet-rule-outranked-volume), [2026-12-23-ebook-kgiu-css-names-core-utility](#2026-12-23-ebook-kgiu-css-names-core-utility) |
+| `shared-change-unchecked-consumers` | 5 · **lặp lại** | [2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility), [2026-12-23-ebook-core-drew-published-books-differently](#2026-12-23-ebook-core-drew-published-books-differently), [2026-12-23-ebook-kgiu-bullet-rule-outranked-volume](#2026-12-23-ebook-kgiu-bullet-rule-outranked-volume), [2026-12-23-ebook-kgiu-css-names-core-utility](#2026-12-23-ebook-kgiu-css-names-core-utility), [2026-12-23-ebook-kgiu-reading-lost-held-column](#2026-12-23-ebook-kgiu-reading-lost-held-column) |
 | `partial-rollout` | 9 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment), [2026-12-23-ebook-fill-line-breaks-dropped-in-lines](#2026-12-23-ebook-fill-line-breaks-dropped-in-lines), [2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale), [2026-12-23-ebook-kgiu-ui11-reading-details](#2026-12-23-ebook-kgiu-ui11-reading-details), [2026-12-23-ebook-reader-missing-resolve-media-meta](#2026-12-23-ebook-reader-missing-resolve-media-meta) |
 | `bulk-edit-collateral` | 0 | — |
 | `contract-mismatch` | 5 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error), [2026-12-23-ebook-core-cue-table-cell-lines-row-key](#2026-12-23-ebook-core-cue-table-cell-lines-row-key), [2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading) |
@@ -233,6 +234,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Bộ test `kgiu-ui10-phase1.test.tsx` và `tools/ebook-pipeline/selftest.mjs` khóa chặt hành vi `continuedPrompt`, `NoteCallout` title trên mọi biến thể, ô nguồn rỗng `contents` ở cả `en`/`vi`, và kiểm bộ tách chuỗi của `check-visible-text.mjs`. ([2026-12-23-ebook-kgiu-missing-printed-text](#2026-12-23-ebook-kgiu-missing-printed-text))
 - [ ] `tooling`: `measureLanding` nhảy tới hai trang của mỗi chương và báo khi lệch quá 2 px; bộ đo không còn tắt `content-visibility`. ([2026-12-23-ebook-kgiu-page-jump-lands-off-target](#2026-12-23-ebook-kgiu-page-jump-lands-off-target))
 - [ ] `test`: CSS KGIU không được có `content-visibility` hay `contain-intrinsic-size`. ([2026-12-23-ebook-kgiu-page-jump-lands-off-target](#2026-12-23-ebook-kgiu-page-jump-lands-off-target))
+- [ ] `test`: Kiểm thuộc tính `data-wide-tables` của từng tập ở từng chế độ, và mọi luật giữ cột hay vẽ bóng trong CSS của Core phải nằm dưới thuộc tính đó. ([2026-12-23-ebook-kgiu-reading-lost-held-column](#2026-12-23-ebook-kgiu-reading-lost-held-column))
+- [ ] `convention`: Hướng dẫn thiết kế: hành vi phải còn ở chế độ đọc thì khai ở kit và đọc qua thuộc tính của gốc sách, không viết dưới `data-book`. ([2026-12-23-ebook-kgiu-reading-lost-held-column](#2026-12-23-ebook-kgiu-reading-lost-held-column))
 - [ ] `tooling`: `measureReadingFlow`: số đoạn gạch chân, màu các ô đầu hàng, dải tiêu đề so với khối trên, cỡ chữ trong khung. ([2026-12-23-ebook-kgiu-ui11-reading-details](#2026-12-23-ebook-kgiu-ui11-reading-details))
 - [ ] `test`: Gạch chân một phần tử; dải tiêu đề không có lề âm sau khối khác. ([2026-12-23-ebook-kgiu-ui11-reading-details](#2026-12-23-ebook-kgiu-ui11-reading-details))
 - [ ] `test`: `css-variables-guard.test.ts` đỏ khi CSS của gói ebook đọc biến không được định nghĩa mà không có giá trị dự phòng. ([2026-12-23-ebook-kgiu-undefined-css-variable](#2026-12-23-ebook-kgiu-undefined-css-variable))
@@ -1905,6 +1908,41 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `test`: CSS KGIU không được có `content-visibility` hay `contain-intrinsic-size`. (`packages/ebook-templates/tests/kgiu-ui12-reading-flow.test.tsx`)
 - **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/styles/series.css`, `apps/web/src/features/ebooks/hooks/use-selected-page-scroll.ts`, `apps/web/src/features/ebooks/hooks/use-ebook-reader.ts`, `tools/ebook-pipeline/check-layout-fields.mjs`, `tools/ebook-pipeline/reading-flow-checks.mjs`
 - **Thẻ:** `ebooks`, `kgiu`, `layout`
+
+<a id="2026-12-23-ebook-kgiu-reading-lost-held-column"></a>
+### 2026-12-23-ebook-kgiu-reading-lost-held-column — KGIU ở chế độ đọc mất cột đầu dính và bóng báo bảng còn cột bên phải
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `shared-change-unchecked-consumers`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Sau `7d69c98`, bảng rộng của ba cuốn KGIU ở chế độ đọc cuộn ngang mà cột đầu trôi theo và không có bóng ở mép. Ở 360 px người học không biết bảng còn cột bên phải.
+- **Nguyên nhân trực tiếp:**
+  Hai luật CSS được chuyển từ Core sang `controls.css` của KGIU, dưới `[data-book^="korean-grammar-in-use/"]`. Chế độ đọc không ghi `data-book` ở gốc sách và dùng kit đọc chung, nên luật không khớp.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao luật không khớp: nó gắn với `data-book`, chỉ có ở chế độ dựng theo sách.
+  2. Vì sao gắn với `data-book`: mọi kiểu riêng của KGIU đều nằm trong CSS của bộ sách, và chưa có cách nào để kit của sách báo cho chế độ đọc.
+  3. Vì sao không thấy lúc sửa: bản sửa chỉ so sách cũ với `main`; test của KGIU chỉ kiểm chế độ dựng theo sách, không kiểm chế độ đọc còn lại gì.
+- **Nguyên nhân gốc:**
+  Hành vi thuộc về sách (cách giữ bảng rộng) được đặt vào lớp trang trí của chế độ dựng theo sách, nên mất khi đổi chế độ.
+- **Cách sửa:**
+  Strategy tuỳ chọn `wideTables` của kit; gốc sách ghi `data-wide-tables` theo kit của tập ở mọi chế độ, và CSS của Core chỉ giữ cột, vẽ bóng dưới thuộc tính đó. Bản sao trong `controls.css` bỏ. Kit không khai thì vẽ như `main`.
+- **Phát hiện thế nào:**
+  Tự nêu khi báo số đo của bản sửa cho sách đã phát hành; phiên Lead yêu cầu giữ hành vi này cho KGIU.
+- **Vì sao lọt qua các kiểm tra:**
+  Phạm vi so ảnh là sách đã phát hành. KGIU ở chế độ đọc trước và sau bản sửa không được so.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Bảng rộng của KGIU ở cả hai chế độ; sách khác không có thuộc tính nên không đổi.
+  - Đã kiểm: Test chặn: KGIU có `data-wide-tables` ở hai chế độ, 7 tập đã phát hành không có. Số đo từng trang so với `main` ghi trong báo cáo UI-12. (`packages/ebook-templates/tests/published-books-drawing.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'data-book\^=' packages/ebook-templates/src/series/korean-grammar-in-use/styles/controls.css`
+  - `not_applicable` packages/ebook-templates/src/series/korean-grammar-in-use/styles/controls.css: Viền focus, ô trống 44 px và dấu trên lựa chọn ở chế độ đọc giữ như `main`: phiên Lead quyết định hỏi chủ dự án sau.
+- **Phòng ngừa:**
+  - `test`: Kiểm thuộc tính `data-wide-tables` của từng tập ở từng chế độ, và mọi luật giữ cột hay vẽ bóng trong CSS của Core phải nằm dưới thuộc tính đó. (`packages/ebook-templates/tests/published-books-drawing.test.tsx`)
+  - `convention`: Hướng dẫn thiết kế: hành vi phải còn ở chế độ đọc thì khai ở kit và đọc qua thuộc tính của gốc sách, không viết dưới `data-book`. (`docs/product/features/ebooks/book-design-guide.md`)
+- **File liên quan:** `packages/ebook-templates/src/core/renderer/ebook-chapter-renderer.tsx`, `packages/ebook-templates/src/core/styles/primitives.css`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/controls.css`
+- **Thẻ:** `ebooks`, `core`, `kgiu`, `reading-mode`
 
 <a id="2026-12-23-ebook-kgiu-ui11-reading-details"></a>
 ### 2026-12-23-ebook-kgiu-ui11-reading-details — Bốn chỗ khó đọc của kit KGIU: gạch chân đứt, đầu hàng khác màu, dải tiêu đề che khối trên, chữ trong khung nhỏ

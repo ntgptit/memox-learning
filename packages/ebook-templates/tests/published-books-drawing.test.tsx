@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -169,6 +172,28 @@ describe('drawing of published books', () => {
   it.each(keys)('%s, reading: a table title without a badge has nothing beside it', async (key) => {
     const caption = (await draw(key, 'reading')).querySelector('caption')!
     expect(caption.firstElementChild!.childElementCount).toBe(1)
+  })
+})
+
+describe('wide tables', () => {
+  it.each(publishedKeys.flatMap((key) => [[key, 'crafted'], [key, 'reading']] as const))('%s, %s: nothing is held while they scroll', async (key, drawing) => {
+    expect((await draw(key, drawing)).hasAttribute('data-wide-tables')).toBe(false)
+  })
+
+  it.each(keys.filter(isKgiu).flatMap((key) => [[key, 'crafted'], [key, 'reading']] as const))('%s, %s: the first column is held and the hidden side is marked', async (key, drawing) => {
+    const root = await draw(key, drawing)
+    expect(root.dataset['wideTables']).toBe('hold-first-column')
+    expect(root.querySelector('[data-block="table"] table')!.classList).toContain('eb-cue-table-sticky')
+    expect(root.querySelector('[data-block="table"] .eb-cue-table-scroll')).not.toBeNull()
+  })
+
+  it('the Core holds columns only for books that ask for it', () => {
+    const css = readFileSync(resolve(import.meta.dirname, '../src/core/styles/primitives.css'), 'utf8')
+    const rules = css.split('}').filter((rule) => /eb-cue-table-(?:sticky|scroll)/.test(rule))
+    expect(rules.filter((rule) => rule.includes('position: sticky') || rule.includes('background-image'))).toHaveLength(2)
+    for (const selector of rules.flatMap((rule) => rule.split('{').at(-2)!.split(/,\s*\n/)).filter((s) => /eb-cue-table-(?:sticky|scroll)/.test(s))) {
+      expect(selector).toContain('[data-wide-tables="hold-first-column"]')
+    }
   })
 })
 

@@ -1,4 +1,4 @@
-/* Blanks, choices and scrolling tables the Core leaves plain. Imported first: every other series rule may override it. */
+/* Blanks and choices the Core leaves plain. Imported first: every other series rule may override it. */
 [data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-blank-input:focus,
 [data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-blank-input:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--eb-accent) 45%, transparent);
@@ -26,18 +26,6 @@
 
 [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-fill-blank] {
   max-width: 100%;
-}
-
-[data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-cue-table-scroll {
-  background-image:
-    linear-gradient(to right, var(--eb-paper), var(--eb-paper)),
-    linear-gradient(to right, var(--eb-paper), var(--eb-paper)),
-    linear-gradient(to right, color-mix(in srgb, var(--eb-ink) 14%, transparent), transparent),
-    linear-gradient(to left, color-mix(in srgb, var(--eb-ink) 14%, transparent), transparent);
-  background-position: left center, right center, left center, right center;
-  background-repeat: no-repeat;
-  background-size: 20px 100%, 20px 100%, 14px 100%, 14px 100%;
-  background-attachment: local, local, scroll, scroll;
 }
 
 [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-star-mark {
@@ -68,19 +56,4 @@
 [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-choice-correct-selected="true"],
 [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-choice-correct-selected="true"] button {
   opacity: 1 !important;
-}
-
-@media (max-width: 639px) {
-  [data-ebook-root]:where([data-book^="korean-grammar-in-use/"]) table.eb-cue-table-sticky thead tr th:first-child,
-  [data-ebook-root]:where([data-book^="korean-grammar-in-use/"]) table.eb-cue-table-sticky tbody tr th:first-child,
-  [data-ebook-root]:where([data-book^="korean-grammar-in-use/"]) table.eb-cue-table-sticky tbody tr td:first-child {
-    position: sticky;
-    left: 0;
-    z-index: 1;
-    background-color: var(--eb-paper);
-  }
-
-  [data-ebook-root]:where([data-book^="korean-grammar-in-use/"]) table.eb-cue-table-sticky thead tr th:first-child {
-    background-color: var(--eb-table-head-bg, var(--eb-surface-soft));
-  }
 }

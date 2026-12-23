@@ -19,7 +19,7 @@ import {
   kgiuSeriesOptionalCapabilities,
 } from '../../../../series/korean-grammar-in-use/kit.tsx'
 import { createKgiuQuestionStrategy } from '../../../../series/korean-grammar-in-use/question-strategy.tsx'
-import { kgiuTextPresentation } from '../../../../series/korean-grammar-in-use/text-presentation.tsx'
+import { kgiuTextPresentation, kgiuWideTables } from '../../../../series/korean-grammar-in-use/text-presentation.tsx'
 import { BEGINNER_APPENDIX_HEADINGS } from './appendix-headings.tsx'
 
 function BeginnerFrameGroup(props: FrameRenderProps): ReactNode {
@@ -308,5 +308,6 @@ export const kgiuBeginnerKit: EbookTemplateKit = defineEbookKit({
     exerciseBehavior: retryThenRevealBehavior,
     audioTrigger: kgiuDiscAudioStrategy,
     text: kgiuTextPresentation,
+    wideTables: kgiuWideTables,
   },
 })

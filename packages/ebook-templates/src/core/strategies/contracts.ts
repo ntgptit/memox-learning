@@ -260,6 +260,13 @@ export interface AudioTriggerStrategy {
   readonly Render: (props: AudioTriggerRenderProps) => ReactNode
 }
 
+/** How a table wider than a phone is held while it scrolls. It belongs to the book, so it also applies in reading mode. */
+export interface WideTableStrategy {
+  readonly id: string
+  /** The first column stays in place and a shadow marks the side with more columns. */
+  readonly scroll: 'hold-first-column'
+}
+
 export interface EbookStrategies {
   readonly pageLayout: PageLayoutStrategy
   readonly chart: ChartRenderStrategy
@@ -268,4 +275,5 @@ export interface EbookStrategies {
   readonly writeSurface: WriteSurfaceStrategy
   readonly audioTrigger: AudioTriggerStrategy
   readonly text?: TextPresentationStrategy
+  readonly wideTables?: WideTableStrategy
 }

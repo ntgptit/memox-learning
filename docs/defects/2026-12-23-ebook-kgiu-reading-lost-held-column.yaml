@@ -1,0 +1,49 @@
+id: 2026-12-23-ebook-kgiu-reading-lost-held-column
+analysis_version: 2
+title: "KGIU ở chế độ đọc mất cột đầu dính và bóng báo bảng còn cột bên phải"
+status: FIXED
+kind: technical
+found_by: review
+severity: minor
+area: [ebooks]
+class: ui-regression
+pattern: shared-change-unchecked-consumers
+symptom: |
+  Sau `7d69c98`, bảng rộng của ba cuốn KGIU ở chế độ đọc cuộn ngang mà cột đầu trôi theo và không có bóng ở mép. Ở 360 px người học không biết bảng còn cột bên phải.
+detection: |
+  Tự nêu khi báo số đo của bản sửa cho sách đã phát hành; phiên Lead yêu cầu giữ hành vi này cho KGIU.
+direct_cause: |
+  Hai luật CSS được chuyển từ Core sang `controls.css` của KGIU, dưới `[data-book^="korean-grammar-in-use/"]`. Chế độ đọc không ghi `data-book` ở gốc sách và dùng kit đọc chung, nên luật không khớp.
+why_chain:
+- "Vì sao luật không khớp: nó gắn với `data-book`, chỉ có ở chế độ dựng theo sách."
+- "Vì sao gắn với `data-book`: mọi kiểu riêng của KGIU đều nằm trong CSS của bộ sách, và chưa có cách nào để kit của sách báo cho chế độ đọc."
+- "Vì sao không thấy lúc sửa: bản sửa chỉ so sách cũ với `main`; test của KGIU chỉ kiểm chế độ dựng theo sách, không kiểm chế độ đọc còn lại gì."
+escape: |
+  Phạm vi so ảnh là sách đã phát hành. KGIU ở chế độ đọc trước và sau bản sửa không được so.
+root_cause: |
+  Hành vi thuộc về sách (cách giữ bảng rộng) được đặt vào lớp trang trí của chế độ dựng theo sách, nên mất khi đổi chế độ.
+fix: |
+  Strategy tuỳ chọn `wideTables` của kit; gốc sách ghi `data-wide-tables` theo kit của tập ở mọi chế độ, và CSS của Core chỉ giữ cột, vẽ bóng dưới thuộc tính đó. Bản sao trong `controls.css` bỏ. Kit không khai thì vẽ như `main`.
+regression:
+  risk: low
+  affected: Bảng rộng của KGIU ở cả hai chế độ; sách khác không có thuộc tính nên không đổi.
+  verified: "Test chặn: KGIU có `data-wide-tables` ở hai chế độ, 7 tập đã phát hành không có. Số đo từng trang so với `main` ghi trong báo cáo UI-12."
+  ref: packages/ebook-templates/tests/published-books-drawing.test.tsx
+similar:
+  query: "rg -n 'data-book\\^=' packages/ebook-templates/src/series/korean-grammar-in-use/styles/controls.css"
+  results:
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/styles/controls.css
+    action: not_applicable
+    note: "Viền focus, ô trống 44 px và dấu trên lựa chọn ở chế độ đọc giữ như `main`: phiên Lead quyết định hỏi chủ dự án sau."
+prevention:
+- type: test
+  what: "Kiểm thuộc tính `data-wide-tables` của từng tập ở từng chế độ, và mọi luật giữ cột hay vẽ bóng trong CSS của Core phải nằm dưới thuộc tính đó."
+  ref: packages/ebook-templates/tests/published-books-drawing.test.tsx
+- type: convention
+  what: "Hướng dẫn thiết kế: hành vi phải còn ở chế độ đọc thì khai ở kit và đọc qua thuộc tính của gốc sách, không viết dưới `data-book`."
+  ref: docs/product/features/ebooks/book-design-guide.md
+files:
+- packages/ebook-templates/src/core/renderer/ebook-chapter-renderer.tsx
+- packages/ebook-templates/src/core/styles/primitives.css
+- packages/ebook-templates/src/series/korean-grammar-in-use/styles/controls.css
+tags: [ebooks, core, kgiu, reading-mode]
