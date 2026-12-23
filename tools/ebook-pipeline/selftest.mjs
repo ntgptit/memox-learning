@@ -1981,6 +1981,22 @@ if (cmd === 'build') {
     assert.ok(!matchTexts.includes('숨긴 오른쪽'), 'right labelHidden must be allowlisted')
   })
 
+  await t('KGIU translation rule expects every sentence translation that says more than its blanks; reading mode compares word by word', async () => {
+    const { extractSentenceTranslations } = await import('./translation-checks.mjs')
+    const item = (itemId, ...texts) => ({ itemId, segments: [...texts.map((text) => ({ kind: 'text', text })), { kind: 'blank', blankId: `${itemId}-b` }] })
+    const set = { kind: 'exercise-set', payload: { children: [{ blockId: 'x2', kind: 'exercise-fill', payload: { groups: [{ items: [item('g1', '산')] }] } }] } }
+    const doc = { pages: [{ pageId: 'p', blocks: [{ blockId: 'x1', kind: 'exercise-fill', payload: { items: [item('a', '산이 '), item('b', '('), item('c', 'Seoul '), item('d', '강'), { itemId: 'e', lines: [] }] } }, set] }] }
+    const found = extractSentenceTranslations(doc, {
+      'item:a': 'The mountain {{blank}}.', 'item:b': '({{blank:1}}).', 'item:c': 'Seoul {{blank}}', 'item:e': 'Lines have their own keys', 'item:g1': 'Mountain',
+    })
+    const { findMissingVisibleStrings } = await import('./check-visible-text.mjs')
+    const printed = [{ pageId: 'p', text: '. ②제가 →' }, { pageId: 'p', text: '. (크다)' }]
+    const onPage = { p: '했다. 제가 → ② . (–아/어요) (작다)' }
+    assert.equal(findMissingVisibleStrings(printed, onPage, 'vi').length, 2)
+    assert.deepEqual(findMissingVisibleStrings(printed, onPage, 'vi', { anyOrder: true }).map((m) => m.text), ['. (크다)'])
+    assert.deepEqual(found.map(({ blockId, itemId, words }) => [blockId, itemId, words]), [['x1', 'a', 'Themountain'], ['x2', 'g1', 'Mountain']])
+  })
+
   console.log(`selftest: ${n} groups passed`)
 } finally {
   try {

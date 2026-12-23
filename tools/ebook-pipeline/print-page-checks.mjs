@@ -89,6 +89,8 @@ export function measurePrintPages({ list, vw }) {
       if (!wide) return undefined
       const pins = all('.eb-diagram-pin', root)
       const own = pins.filter((n) => n.querySelector('[data-pin-translation]'))
+      // An English label repeats itself in the English translation, so nothing stands under it there
+      if (own.length === 0 && pins.every((n) => !/\p{Script=Hangul}/u.test(n.textContent)) && !x.translated) return undefined
       if (own.length === 0) return say('không nhãn nào có dòng dịch')
       const frame = rect(root.querySelector('.kgiu-diagram-frame'))
       for (const pin of own) {

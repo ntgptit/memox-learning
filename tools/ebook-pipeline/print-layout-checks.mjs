@@ -183,8 +183,9 @@ export function measurePrintLayout({ list, vw }) {
       for (const pin of pins) {
         if (!clear(pin) || parseFloat(css(pin).borderTopWidth) > 0 || css(pin).boxShadow !== 'none') say(`nhãn "${pin.textContent}" còn nền hay viền`)
         const r = rect(pin)
+        if (pin.dataset.pinLine === 'one' && [...pin.querySelectorAll('span')].some((n) => rect(n).height > parseFloat(css(n).fontSize) * 2)) say(`nhãn "${pin.textContent}" xuống dòng`)
         if (r.left < frame.left || r.right > frame.right || r.top < frame.top || r.bottom > frame.bottom) say(`nhãn "${pin.textContent}" ra ngoài tranh`)
-        if (r.width > frame.width * 0.22) say(`nhãn "${pin.textContent}" rộng ${Math.round((r.width / frame.width) * 100)}% tranh`)
+        if (r.width > frame.width * (pin.dataset.pinLine === 'one' ? 0.45 : 0.22)) say(`nhãn "${pin.textContent}" rộng ${Math.round((r.width / frame.width) * 100)}% tranh`)
         if (parseFloat(css(pin).fontSize) < 13) say(`nhãn "${pin.textContent}" cỡ ${css(pin).fontSize}`)
       }
     },
@@ -198,9 +199,10 @@ export function measurePrintLayout({ list, vw }) {
         if (x.badge && css(num).color === css(title).color) say('số không khác màu chữ')
       }
       if (x.look === 'word-box') {
-        if (parseFloat(css(title).borderTopWidth) < 2 || clear(title)) say('không có khung viền dày')
+        const box = node.querySelector('.kgiu-beg-word-box')
+        if (!box.contains(title) || parseFloat(css(box).borderTopWidth) < 2 || clear(box)) say('không có khung viền dày')
         const badge = node.querySelector('span')
-        if (x.badge && (rect(badge).right > rect(title).left || !near(rect(badge).top, rect(title).top, 6))) say('huy hiệu không nằm ngoài mép trái, ngang mép trên')
+        if (x.badge && (rect(badge).right > rect(box).left || !near(rect(badge).top, rect(box).top, 6))) say('huy hiệu không nằm ngoài mép trái, ngang mép trên')
         const word = title.querySelector('strong')
         if (x.marked && (!word || css(word).color === css(title).color || css(word).fontFamily === css(title).fontFamily)) say('chữ Hàn không phải chữ đỏ có chân')
       }

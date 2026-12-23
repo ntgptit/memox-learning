@@ -6,6 +6,7 @@
 // Usage:
 //   node tools/ebook-pipeline/check-layout-fields.mjs [--targets beginner/unit-02,...]
 //     [--base-url http://127.0.0.1:4191] [--workspace D:/Work/kgiu-ebook/ws] [--widths 1440,360]
+//     [--mode reading]  the same chapters in reading mode: translations, overflow and item pictures only
 //     [--art-root <dir-outside-repo>]  measure real pictures instead of placeholders   [--jobs 4]  chapters at a time per width
 import fs from 'node:fs'
 import { createRequire } from 'node:module'
@@ -18,6 +19,7 @@ import { extractPrintLayout, measurePrintLayout } from './print-layout-checks.mj
 import { extractPrintPages, measurePrintPages } from './print-page-checks.mjs'
 import { measureCompareCards } from './compare-card-checks.mjs'
 import { measureQuestionText } from './question-text-checks.mjs'
+import { extractSentenceTranslations, measureReadingMode, measureTranslations } from './translation-checks.mjs'
 import { extractLineBreaks, extractReadingChecks, measureLanding, measureLineBreaks, measureReadingFlow } from './reading-flow-checks.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -150,7 +152,24 @@ function artFiles(artRoot, wsRoot, book, unit) {
   return [path.join(wsRoot, book, 'art', `${unit}-manifest.yaml`), ...pictures].filter((f) => fs.existsSync(f))
 }
 
-async function measureWidth(browser, { baseUrl, wsRoot, artRoot, target, width }) {
+async function measureLanguages(page, doc, prefix, { vw, reading }) {
+  const parts = []
+  for (const lang of ['en', 'vi']) {
+    const file = `${prefix}.${lang}.translations.json`
+    if (!fs.existsSync(file)) continue
+    const button = page.locator('button', { hasText: new RegExp(`^${lang}$`, 'i') }).first()
+    await button.click()
+    await page.waitForTimeout(150)
+    parts.push(await page.evaluate(measureTranslations, { list: extractSentenceTranslations(doc, JSON.parse(fs.readFileSync(file, 'utf8'))), lang }))
+    if (lang === 'vi' && !reading) {
+      const labels = extractPrintPages(doc).filter((x) => x.rule === 'label-translation')
+      parts.push(await page.evaluate(measurePrintPages, { list: labels.map((x) => ({ ...x, translated: true })), vw }))
+    }
+  }
+  return parts
+}
+
+async function measureWidth(browser, { baseUrl, wsRoot, artRoot, target, width, reading }) {
   const [book, unit] = target.split('/')
   const prefix = path.join(wsRoot, book, unit, unit)
   const doc = JSON.parse(fs.readFileSync(`${prefix}.document.json`, 'utf8'))
@@ -193,6 +212,13 @@ async function measureWidth(browser, { baseUrl, wsRoot, artRoot, target, width }
       ),
     )
     await page.waitForTimeout(350)
+
+    if (reading) {
+      await page.getByRole('button', { name: /Chế độ đọc/ }).click()
+      await page.waitForFunction((ids) => ids.every((id) => document.querySelector(`[data-page-id="${id}"]`)) && !document.querySelector('[data-page-pending]'), pageIds, { timeout: 45000 })
+      const parts = [await page.evaluate(measureReadingMode), ...(await measureLanguages(page, doc, prefix, { vw: width, reading }))]
+      return { target, width, count: parts.reduce((n, p) => n + p.count, 0), errors: parts.flatMap((p) => p.errors) }
+    }
 
     const errors = await page.evaluate(
       ({ checks: list, vw }) => {
@@ -415,6 +441,7 @@ async function measureWidth(browser, { baseUrl, wsRoot, artRoot, target, width }
       await page.evaluate(measureQuestionText, { vw: width }),
       await page.evaluate(measureLanding),
       await page.evaluate(measureLineBreaks, extractLineBreaks(doc)),
+      ...(await measureLanguages(page, doc, prefix, { vw: width, reading })),
     ]
     return { target, width, count: checks.length + parts.reduce((n, p) => n + p.count, 0), errors: [...errors, ...parts.flatMap((p) => p.errors)] }
   } finally {
@@ -453,7 +480,7 @@ async function main() {
         while (queue.length > 0) {
           const target = queue.shift()
           try {
-            results.push(await measureWidth(browser, { baseUrl, wsRoot, artRoot, target, width }))
+            results.push(await measureWidth(browser, { baseUrl, wsRoot, artRoot, target, width, reading: args.mode === 'reading' }))
           } catch (err) {
             results.push({ target, width, count: 0, errors: [`ERROR ${String(err?.message ?? err).slice(0, 200)}`] })
           }
@@ -464,7 +491,7 @@ async function main() {
       for (const r of results) {
         totalErrors += r.errors.length
         const detail = r.errors.map((s) => `\n   ${s}`).join('')
-        console.log(`[layout-fields ${width}px] ${r.target}: ${r.count} khối kiểm, ${r.errors.length} sai${detail}`)
+        console.log(`[layout-fields ${width}px${args.mode === 'reading' ? ' đọc' : ''}] ${r.target}: ${r.count} khối kiểm, ${r.errors.length} sai${detail}`)
       }
     }
     console.log(`Tổng sai: ${totalErrors}`)

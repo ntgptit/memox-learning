@@ -5,7 +5,7 @@
 //     --targets 1:unit-02,1:unit-05,1:unit-21,1:unit-26,2:unit-10,2:unit-11,3:unit-02,3:unit-15
 //     --base-url http://127.0.0.1:4186
 //     [--art-root <dir-outside-repo>]
-//     [--widths 1440,360] [--langs en,vi]
+//     [--widths 1440,360] [--langs en,vi] [--mode reading]
 import fs from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
@@ -461,7 +461,10 @@ export function collectExpectedPrintedStrings(doc, enTranslations = {}) {
   return list
 }
 
-export function findMissingVisibleStrings(expectedList, visibleTextByPageId, lang) {
+const WORD_OR_CIRCLED = /[\p{L}\p{Nd}]+|[\u2460-\u2473]/gu
+
+/** `anyOrder`: reading mode sets the marks and circled numbers around a blank apart, so there only every word has to be on the page. */
+export function findMissingVisibleStrings(expectedList, visibleTextByPageId, lang, { anyOrder = false } = {}) {
   const missing = []
   for (const item of expectedList) {
     if (item.langScope === 'en' && lang !== 'en') continue
@@ -469,7 +472,8 @@ export function findMissingVisibleStrings(expectedList, visibleTextByPageId, lan
     const compactPage = pageText.replace(/\s+/g, '')
     const needle = item.text
     const compactNeedle = needle.replace(/\s+/g, '')
-    if (!pageText.includes(needle) && !compactPage.includes(compactNeedle)) {
+    const wordsShown = anyOrder && (needle.match(WORD_OR_CIRCLED) ?? []).every((word) => compactPage.includes(word))
+    if (!pageText.includes(needle) && !compactPage.includes(compactNeedle) && !wordsShown) {
       missing.push(item)
     }
   }
@@ -503,7 +507,7 @@ function collectArtFiles(artRoot, workDir, unit) {
     .map((entry) => path.join(finalDir, entry.name))
 }
 
-async function checkTarget(browser, { book, unit, baseUrl, widths, langs, artRoot }) {
+async function checkTarget(browser, { book, unit, baseUrl, widths, langs, artRoot, reading }) {
   const unitDir = path.join(WORKSPACE, book.workDir, unit)
   const docPath = path.join(unitDir, `${unit}.document.json`)
   const enPath = path.join(unitDir, `${unit}.en.translations.json`)
@@ -531,6 +535,7 @@ async function checkTarget(browser, { book, unit, baseUrl, widths, langs, artRoo
     await page.goto(`${baseUrl}/dev/ebook-lab`, { waitUntil: 'networkidle' })
     await page.waitForFunction(() => !document.getElementById('launch'), null, { timeout: 30000 })
     await page.setInputFiles('#ebook-lab-file-input', files)
+    if (reading) await page.getByRole('button', { name: /Chế độ đọc/ }).click()
     await page.waitForFunction(
       (ids) =>
         ids.every((id) => document.querySelector(`[data-page-id="${id}"]`)) &&
@@ -588,7 +593,7 @@ async function checkTarget(browser, { book, unit, baseUrl, widths, langs, artRoo
         return out
       })
 
-      const missing = findMissingVisibleStrings(expected, visibleByPage, lang)
+      const missing = findMissingVisibleStrings(expected, visibleByPage, lang, { anyOrder: reading })
       log.push(
         `[visible-text] ${book.workDir}/${unit} ${width}px ${lang}: checked=${expected.length} missing=${missing.length}`,
       )
@@ -625,7 +630,7 @@ async function main() {
     const queue = [...targets]
     const worker = async () => {
       for (let target = queue.shift(); target; target = queue.shift()) {
-        const res = await checkTarget(browser, { ...target, baseUrl, widths, langs, artRoot })
+        const res = await checkTarget(browser, { ...target, baseUrl, widths, langs, artRoot, reading: args.mode === 'reading' })
         for (const f of res.findings) totalMissing += f.missing.length
       }
     }

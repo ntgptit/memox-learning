@@ -85,8 +85,8 @@ export function measureQuestionText({ vw }) {
   // The title of the book; the title of a chapter may be longer than a phone is wide
   for (const title of all('.kgiu-running-footer > span:has(strong)')) check(title, rect(title).height < px(css(title).fontSize) * 2.4, 'tên sách ở chân trang xuống hai dòng')
 
-  // Opening pictures are never taller than the column is wide
-  for (const pic of all('[data-kgiu-example="warmup"] .eb-line-scene > img[data-media-slot]')) if (wide && book.endsWith('/beginner') && !pic.closest('[data-media-width]')) check(pic, rect(pic).height <= rect(pic).width + 1, () => `tranh câu mẫu cao ${Math.round(rect(pic).height)}px, rộng ${Math.round(rect(pic).width)}px`)
+  // Opening pictures are never taller than the column is wide; a standing figure is up to 210px in a column of 150px
+  for (const pic of all('[data-kgiu-example="warmup"] .eb-line-scene > img[data-media-slot]')) if (wide && book.endsWith('/beginner') && !pic.closest('[data-media-width]')) check(pic, rect(pic).height <= rect(pic).width * (pic.dataset.mediaShape === 'tall' ? 1.45 : 1) + 1, () => `tranh câu mẫu cao ${Math.round(rect(pic).height)}px, rộng ${Math.round(rect(pic).width)}px`)
 
   // Words of a picture that an exercise asks about read like text
   for (const cap of all('[data-frame-kind="exercise"] [data-block-kind="illustration-gallery"] figcaption:not([data-kgiu-gallery-cap])')) check(cap, px(css(cap).fontSize) >= 15, () => `lời trong tranh cỡ ${css(cap).fontSize}`)
