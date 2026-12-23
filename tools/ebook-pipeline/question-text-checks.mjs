@@ -61,6 +61,38 @@ export function measureQuestionText({ vw }) {
     if (part) check(table, all('tbody tr:first-child .eb-text-bold', table).every((n) => px(css(n).borderBottomWidth) > 0), 'trợ từ không có gạch dưới')
   }
 
+  // Conjugation tables of Advanced: a line under every cell that does not end the table, and between all columns
+  if (book.endsWith('/advanced')) for (const table of all('[data-kgiu-table="default"] table')) {
+    const rows = all('tbody tr', table)
+    const cells = rows.flatMap((row) => [...row.children])
+    // The line between two columns may belong to the cell on its left, such as a label over several rows
+    const ruledFromLeft = (cell) => cells.some((c) => near(rect(c).right, rect(cell).left) && rect(c).top < rect(cell).bottom - 2 && rect(c).bottom > rect(cell).top + 2 && px(css(c).borderRightWidth) > 0)
+    rows.forEach((row, idx) => {
+      for (const cell of row.children) {
+        if (idx + cell.rowSpan < rows.length) check(table, px(css(cell).borderBottomWidth) > 0, () => `thiếu vạch ngang dưới "${cell.textContent.trim().slice(0, 20)}"`)
+        if (rect(cell).left > rect(table).left + 4) check(table, px(css(cell).borderLeftWidth) > 0 || ruledFromLeft(cell), () => `thiếu vạch dọc trước "${cell.textContent.trim().slice(0, 20)}"`)
+      }
+    })
+  }
+
+  // Compare tables: a line across several columns is ruled off from the row above and open to the cells it heads
+  for (const cell of all('[data-kgiu-table="compare-table"] tbody td[colspan]:not([colspan="1"]):first-child')) {
+    const row = cell.parentElement
+    const above = [...(row.previousElementSibling?.children ?? [])].filter((c) => c.rowSpan === 1)
+    check(cell, above.every((c) => px(css(c).borderBottomWidth) > 0), 'thiếu vạch trên dòng chung của nhiều cột')
+    check(cell, px(css(cell).borderBottomWidth) === 0 && px(css(row).borderBottomWidth) === 0, 'thừa vạch dưới dòng chung của nhiều cột')
+  }
+
+  // Cards of a compare table: criteria one under the other, each with its translation at the same left edge
+  for (const lead of all('[data-compare-criteria]')) {
+    const parts = all('[data-compare-criterion]', lead)
+    check(lead, parts.every((n, idx) => idx === 0 || rect(n).top >= rect(parts[idx - 1]).bottom - 1), 'tiêu chí của thẻ nằm cạnh nhau')
+    for (const part of parts) {
+      const lefts = all('span', part).filter((n) => n.childElementCount === 0).map((n) => Math.min(...lineRects(n).map((r) => r.left)))
+      check(lead, lefts.every((x) => near(x, lefts[0], 3)), () => `tiêu chí và lời dịch lệch mép: ${lefts.map(Math.round).join(', ')}`)
+    }
+  }
+
   // Situation tables: a line under every row, one alignment per column, numbers on one line
   for (const table of all('[data-kgiu-table="situation-table"]')) {
     const rows = all('tbody tr', table)

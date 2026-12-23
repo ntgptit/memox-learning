@@ -61,6 +61,15 @@ export async function measureTranslations({ list, lang }) {
     if (source.textContent.trim() === text) errors.push(`${placeOf(n)} [${lang}] bản dịch lặp lại chữ gốc "${text.slice(0, 40)}"`)
   }
 
+  // Unnamed blanks of one translation are equally wide: a narrow one has lost its bracket
+  for (const n of translated(document).filter((x) => x.closest('[data-page-id]'))) {
+    const blanks = [...n.querySelectorAll('[data-inline-blank=""]')].filter((b) => b.closest(`[lang="${lang}"]`) === n)
+    if (blanks.length < 2) continue
+    const widths = blanks.map((b) => b.getBoundingClientRect().width)
+    count += 1
+    if (Math.max(...widths) - Math.min(...widths) > 2) errors.push(`${placeOf(n)} [${lang}] chỗ trống trong một lời dịch rộng khác nhau: ${widths.map(Math.round).join(', ')}`)
+  }
+
   for (const button of buttons()) if (button.getAttribute('aria-pressed') === 'true') button.click()
   await settle()
   return { count, errors: [...new Set(errors)] }

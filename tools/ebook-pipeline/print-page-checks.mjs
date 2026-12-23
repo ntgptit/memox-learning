@@ -177,7 +177,7 @@ export function measurePrintPages({ list, vw }) {
     const want = sign.dataset.cellSign === 'cross' ? 1.5 : 1.125
     check(sign, near(size, want, 0.05) && near((first.left + first.right) / 2, (cell.left + cell.right) / 2, 3), () => `dấu ${sign.dataset.cellSign} cỡ ${size.toFixed(2)}em, lệch giữa ô ${Math.round((first.left + first.right - cell.left - cell.right) / 2)}px`)
   }
-  for (const phrase of all('[data-cell-phrase]')) check(phrase, css(phrase).textAlign === 'center', 'ô một cụm từ không canh giữa')
+  for (const phrase of all('[data-cell-phrase]').filter((n) => !n.closest('[data-compare-criterion]'))) check(phrase, css(phrase).textAlign === 'center', 'ô một cụm từ không canh giữa')
 
   // Bold words of a table are ink on no ground
   for (const mark of all('[data-block-kind="cue-table"] .eb-ev-mark:not([data-evidence="a"], [data-evidence="b"], [data-evidence="c"])')) {
