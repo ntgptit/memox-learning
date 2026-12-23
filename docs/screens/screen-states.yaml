@@ -454,7 +454,7 @@ states:
   category: domain
   state: No decks yet
   trigger: Learner has no deck
-  expected: 'Slide "Thêm bộ thẻ đầu tiên" (M23 23.11, S05b): a clay empty-state illustration (no flower, star or sparkle; ADR 0007) beside the title, one action opening the curated library. M29 29.6: drawn again (the clay backpack of the default set, lost in the M24 rewrite), in the same places as the objects of the other slides: compact beside the title below 1280, in the object column from 1280'
+  expected: 'Slide "Thêm bộ thẻ đầu tiên" (M23 23.11, S05b): an empty-state illustration (no flower, star or sparkle; ADR 0007) beside the title, one action opening the curated library. M29 29.6: drawn again (the backpack of the default set, lost in the M24 rewrite), in the same places as the objects of the other slides: compact beside the title below 1280, in the object column from 1280'
   verify: unit
 - id: ST-C-HOME-NEXT-RESUME
   screen: SCR-C-HOME
