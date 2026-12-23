@@ -239,16 +239,8 @@
   --object-page-line: #e3ddf0;
   --object-sheen: rgb(255 255 255 / 0.55);
   --track: #e7e3f1;
-  --clay-1: #3b2aa8;
-  --clay-2: #6a52ee;
-  --clay-3: #a796ff;
-  --clay-cream: #fbf9f3;
-  --clay-paper-2: #efe9dd;
   --clay-pop: #f4d24c;
   --clay-pop-deep: #dda81e;
-  --clay-sub: #f2a27c;
-  --clay-sub-deep: #c76a43;
-  --clay-shine: #ffffff;
   --stage: #161144;
   --stage-muted: #c2bde3;
   --stage-glow: rgb(72 118 255 / 0.28);
@@ -321,15 +313,8 @@
   --object-page-line: #c9c1ea;
   --object-sheen: rgb(255 255 255 / 0.4);
   --track: #4a4372;
-  --clay-1: #4a36c8;
-  --clay-2: #7d68ff;
-  --clay-3: #b3a6ff;
-  --clay-cream: #f3f0ea;
-  --clay-paper-2: #ddd7cb;
   --clay-pop: #fbda83;
   --clay-pop-deep: #d9a93b;
-  --clay-sub: #f6b08f;
-  --clay-sub-deep: #c97a55;
 }
 
 .dark {

@@ -1,7 +1,7 @@
 ---
 name: tactile-clay-svg
 description: >-
-  Vẽ hoặc sửa minh hoạ SVG của MemoX: hình lớn kiểu tĩnh vật, biểu tượng nhỏ đất sét (không hoa, sao, lấp lánh) khi DESIGN.md cho phép dùng.
+  Vẽ hoặc sửa minh hoạ SVG của MemoX: hình lớn và biểu tượng nhỏ kiểu tĩnh vật (không hoa, sao, lấp lánh) khi DESIGN.md cho phép dùng.
 ---
 
 # Vẽ minh hoạ SVG
@@ -11,7 +11,7 @@ Khi nào được dùng là luật của `DESIGN.md` (mục "Nhận diện"). Sk
 | | Dùng cho | Kiểu | Token |
 |---|---|---|---|
 | **Loại A** (khung 140×120) | Bộ 30 hình (`CoverIllustration`), hình "hoàn thành" (`Illustration`) | Tĩnh vật ([ADR 0012](../../../docs/architecture/decisions/0012-still-life-illustration-style.md)) | `--still-*` |
-| **Loại B** (khung 36×36, 28–56 px) | Biểu tượng nhỏ như `daypart.tsx` | Đất sét tiết chế | `--clay-*` |
+| **Loại B** (khung 36×36, 28–56 px) | Biểu tượng nhỏ như `daypart.tsx` | Tĩnh vật, rút gọn | `--still-*` |
 
 Cả hai loại: không hoa, không sao, không tia hay chấm lấp lánh (ADR-0007), không mặt hoạt hình, không `<filter>`, `<text>`, `<image>`, không màu viết trần.
 
@@ -26,9 +26,9 @@ Khối vẽ ở `apps/web/src/shared/ui/illustration/still-life-parts.tsx`: `Fac
 5. **Đứng trên mặt bàn:** `Contact` ở `cy` 104–107, đáy vật chạm bóng. Vật nằm hoặc bay (vé, bút, lá, máy bay) dùng một bản sao màu `shadow` lệch 3–5 px, `opacity` 0.13–0.14.
 6. Vật nền sáng (`paper`) phải có mặt tối hoặc viền đủ rõ trên bìa trắng.
 
-## 2. Loại B: biểu tượng đất sét
+## 2. Loại B: biểu tượng
 
-Toạ độ trong `4..32`, 4–6 phần tử, tối đa 3 vai trò vật liệu, bo rộng, không bóng tiếp đất. Độ dày của hình tròn là hình tròn đặc màu `-deep` dịch xuống 2.5–3.5 px, không quầng mờ. Gradient dùng `useId()` làm tiền tố id; `<stop>` đặt màu bằng `style`. Hình mẫu: `references/gold-anchors.md`.
+Cùng khối vẽ, token và luật hai mặt sáng tối của Loại A. Khác ở mức rút gọn: toạ độ trong `2..34`, 3–6 phần tử, tối đa 3 chất liệu, nét từ 1,8 trở lên, không bóng tiếp đất. Phải nhận ra ở 28 px. Hình mẫu: `apps/web/src/shared/ui/objects/daypart.tsx`.
 
 ## 3. Trợ năng
 
