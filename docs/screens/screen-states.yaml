@@ -8234,7 +8234,7 @@ states:
   category: data
   state: Loading
   trigger: First local read
-  expected: Skeleton cards with role=status
+  expected: Skeleton of the dark block with role=status, then a skeleton of the list (rows below 768 px, covers from 768 px)
   verify: unit
 - id: ST-C-STORIES-ERROR
   screen: SCR-C-STORIES
@@ -8262,7 +8262,7 @@ states:
   category: data
   state: Loaded
   trigger: Stories on the device
-  expected: 'M31 Q31.1: outer --surface-tint backdrop with dark bg-stage bg-stage-story hero (story.catalogue.stageLead, story.catalogue.libraryCount, story.catalogue.totalCount, Đọc tiếp featured row with --stage-rail-story progress bar), My library section, and Discover section with raised Bento filter toolbar on --surface-raised above Obsidian Hardcover story cards by level and genre in equal-height grids'
+  expected: 'Owner 2026-12-23 (docs/plans/2026-12-23-stories-hub-stage-design.md): page ground bg-background; from 768 px a flat header (story.catalogue.title), below 768 px no header: the dark block comes first and ONE row under it holds the Sách / Truyện switch and the filter button (icon with the count of filters on); ONE dark block (bg-stage bg-stage-story, data-part band) that holds the story to keep reading: story.continue.label, the title as its heading, story.continue.chapter, the share read as the figure (story.stage.readUnit) with a progress bar, the only filled button (story.detail.continue, opens the chapter), from 768 px a text link to the story page, and a decorative StoryBook that stays inside the block; then My library without a frame (below 768 px the first three stories as rows, from 768 px one row of covers: 4, 5 from 1024 px, 7 from 1280 px; story.library.all opens ?tab=library) and Discover without a frame (level chips in one scrolling line below 768 px; one row a story below 768 px, covers in 4 columns, 5 from 1024 px and 7 from 1280 px; the caption under a cover says the chapters only, the row says chapters and level)'
   verify: unit+visual
 - id: ST-C-STORIES-LIBRARY-EMPTY
   screen: SCR-C-STORIES
@@ -8270,6 +8270,20 @@ states:
   state: Library empty
   trigger: My library tab with no story
   expected: story.library.emptyTitle + browse the catalogue
+  verify: unit
+- id: ST-C-STORIES-START
+  screen: SCR-C-STORIES
+  category: domain
+  state: Nothing being read
+  trigger: No unfinished reading place and a story with chapters that was never opened
+  expected: 'The dark block invites one story: the first library story without a reading place (label story.tab.library), else the newest catalogue story without one that was not opened outside the library either (label story.stage.newest); its title as the heading, its level, the chapter count as the figure (story.stage.chaptersUnit), no progress bar, the only filled button story.stage.open to /stories/$storyId; the Discover filters do not change it'
+  verify: unit
+- id: ST-C-STORIES-ALL-READ
+  screen: SCR-C-STORIES
+  category: domain
+  state: Every story read
+  trigger: Every story with chapters has a finished reading place
+  expected: The dark block says story.stage.done as its heading, in words with no number, and story.catalogue.emptyBody; no button and no cover
   verify: unit
 - id: ST-C-STORY-LOADING
   screen: SCR-C-STORY
