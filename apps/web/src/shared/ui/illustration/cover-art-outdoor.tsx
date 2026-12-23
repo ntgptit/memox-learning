@@ -1,126 +1,120 @@
-import { CREAM, Ground, LINE, SHINE } from './clay-spot'
-import { useClayFill } from './use-clay-fill'
+import { Contact, Disc, Edge, Face } from './still-life-parts'
 
 export function SpotCactus() {
-  const fill = useClayFill()
   return (
     <>
-      <Ground rx={36} />
-      <rect x="40" y="44" width="14" height="28" rx="7" fill={fill('sea')} />
-      <rect x="44" y="62" width="22" height="11" rx="5.5" fill={fill('sea')} />
-      <rect x="86" y="34" width="14" height="26" rx="7" fill={fill('sea')} />
-      <rect x="74" y="50" width="22" height="11" rx="5.5" fill={fill('sea')} />
-      <rect x="58" y="25" width="24" height="56" rx="12" fill="var(--clay-sea-deep)" />
-      <rect x="58" y="22" width="24" height="56" rx="12" fill={fill('sea')} />
-      <rect x="62" y="30" width="4" height="34" rx="2" fill={SHINE} opacity="0.3" />
-      <rect x="44" y="80" width="52" height="24" rx="9" fill="var(--clay-sub-deep)" />
-      <rect x="44" y="76" width="52" height="24" rx="9" fill={fill('sub')} />
-      <rect x="38" y="70" width="64" height="12" rx="6" fill={fill('sub')} />
-      <rect x="44" y="72.5" width="40" height="2.5" rx="1.25" fill={SHINE} opacity="0.35" />
+      <Contact rx={30} />
+      <Edge d="M62 60 H52 C46 60 43 57 43 51 V42" tone="teal" width={10} />
+      <Edge d="M78 51 H90 C96 51 99 48 99 42 V34" tone="teal-deep" width={10} />
+      <Face d="M57 74 V32 C57 15 83 15 83 32 V74Z" tone="teal" />
+      <Face d="M72 19.4 C78.6 20 83 24.4 83 32 V74 H72Z" tone="teal-deep" />
+      <Edge d="M64 28 V70 M70 25 V70 M76.6 28 V70" tone="paper" width={1} opacity="0.4" />
+      <Edge d="M60.6 36 h1.6 M66.4 44 h1.6 M60.6 54 h1.6 M73 36 h1.6 M79 46 h1.6 M73 56 h1.6 M66.4 63 h1.6 M42.4 45 h1.6 M98 39 h1.6" tone="paper-bright" width={1.5} opacity="0.8" />
+      <Face d="M46 80 H94 L88 105.5 H52Z" tone="brick" />
+      <Face d="M78 80 H94 L88 105.5 H76Z" tone="brick-deep" />
+      <Face d="M46 80 H94 L93.2 83.4 H46.8Z" tone="brick-deep" opacity="0.7" />
+      <Face d="M42 71 H98 V80.6 H42Z" tone="brick" />
+      <Face d="M80 71 H98 V80.6 H80Z" tone="brick-deep" />
+      <Edge d="M50 91 H90" tone="paper" width={1.6} opacity="0.5" />
     </>
   )
 }
 
 export function SpotMountain() {
-  const fill = useClayFill()
   return (
     <>
-      <Ground rx={46} />
-      <path d="M74 100 L97 58 L120 100 Z" fill="var(--clay-sea-deep)" transform="translate(0 4)" />
-      <path d="M74 100 L97 58 L120 100 Z" fill={fill('sea')} />
-      <path d="M26 100 L64 30 L102 100 Z" fill="var(--clay-1)" transform="translate(0 5)" />
-      <path d="M26 100 L64 30 L102 100 Z" fill={fill('pri')} />
-      <path d="M51 54 L64 30 L77 54 Z" fill={fill('paper')} />
-      <circle cx="55" cy="53" r="5" fill={fill('paper')} />
-      <circle cx="64" cy="54" r="5" fill={fill('paper')} />
-      <circle cx="73" cy="53" r="5" fill={fill('paper')} />
-      <rect x="40" y="70" width="20" height="3.5" rx="1.75" fill={SHINE} opacity="0.3" transform="rotate(-61 50 71.75)" />
-      <rect x="91" y="76" width="12" height="3" rx="1.5" fill={SHINE} opacity="0.35" transform="rotate(-61 97 77.5)" />
+      <Disc cx={104} cy={34} rx={9} tone="brass" />
+      <Face d="M96 50 L68 104 H128Z" tone="teal" />
+      <Face d="M96 50 L99 70 L94 82 L102 104 H128Z" tone="teal-deep" />
+      <Face d="M60 20 L12 104 H72 L58 78 L66 54Z" tone="ink-soft" />
+      <Face d="M60 20 L66 54 L58 78 L72 104 H110Z" tone="ink" />
+      <Face d="M60 20 L43 49.8 L50 46.6 L54.6 55 L61.6 46 L64.8 47.4Z" tone="paper-bright" />
+      <Face d="M60 20 L64.8 47.4 L70 45 L74.6 54 L80.2 54Z" tone="paper-shade" />
+      <Edge d="M40 72 L32 86 M48 82 L43 92" tone="ink" width={1.4} opacity="0.6" />
+      <Edge d="M78 72 L86 88" tone="ink-deep" width={1.4} opacity="0.6" />
+      <Face d="M8 106 C26 93 54 96 74 99 C96 94 120 96 132 106Z" tone="teal-deep" />
+      <Face d="M24 100 L29 86 L34 100Z M34 100 L38 89 L42 100Z M102 101 L107 87 L112 101Z" tone="teal" />
     </>
   )
 }
 
 export function SpotLeaf() {
-  const fill = useClayFill()
   return (
     <>
-      <Ground rx={42} />
-      <ellipse cx="96" cy="78" rx="16" ry="8" fill={fill('sub')} transform="rotate(-30 96 78)" />
-      <path d="M34 94 A62 62 0 0 1 112 30 A62 62 0 0 1 34 94 Z" fill="var(--clay-sea-deep)" transform="translate(0 4)" />
-      <path d="M34 94 A62 62 0 0 1 112 30 A62 62 0 0 1 34 94 Z" fill={fill('sea')} />
-      <rect x="30" y="60" width="100" height="4" rx="2" fill="var(--clay-sea-deep)" opacity="0.55" transform="rotate(-39 73 62)" />
-      <rect x="56" y="60" width="16" height="3" rx="1.5" fill="var(--clay-sea-deep)" opacity="0.45" transform="rotate(-80 64 61.5)" />
-      <rect x="72" y="47" width="16" height="3" rx="1.5" fill="var(--clay-sea-deep)" opacity="0.45" transform="rotate(-80 80 48.5)" />
-      <rect x="62" y="70" width="16" height="3" rx="1.5" fill="var(--clay-sea-deep)" opacity="0.45" transform="rotate(5 70 71.5)" />
-      <rect x="78" y="57" width="16" height="3" rx="1.5" fill="var(--clay-sea-deep)" opacity="0.45" transform="rotate(5 86 58.5)" />
-      <rect x="22" y="92" width="18" height="6" rx="3" fill="var(--clay-sea-deep)" transform="rotate(-39 31 95)" />
-      <ellipse cx="54" cy="58" rx="8" ry="3.5" fill={SHINE} opacity="0.3" transform="rotate(-50 54 58)" />
+      <g transform="translate(4 7)">
+        <Face d="M32 94 C26 54 62 23 112 20 C116 68 80 102 32 94Z" tone="shadow" opacity="0.13" />
+      </g>
+      <Edge d="M20 105 L35 91" tone="teal-deep" width={3.6} />
+      <Face d="M32 94 C26 54 62 23 112 20 C90 44 60 70 32 94Z" tone="teal" />
+      <Face d="M32 94 C60 70 90 44 112 20 C116 68 80 102 32 94Z" tone="teal-deep" />
+      <Edge d="M32 94 C60 70 90 44 112 20" tone="paper" width={1.8} opacity="0.85" />
+      <Edge d="M46 82 C43 76 41 68 41.6 62 M58 71.6 C54 63 53 54 54 47 M70.6 60.6 C67 52 67 43 69 35.6 M83.6 48 C81.6 41 83 33 86 26.6" tone="paper" width={1.1} opacity="0.5" />
+      <Edge d="M46 82 C54 87 62 90 70 90.4 M58 71.6 C67 77 77 79 86 78 M70.6 60.6 C80 65 90 66 99 63 M83.6 48 C92 51 100 50.6 107.6 47" tone="paper" width={1.1} opacity="0.5" />
     </>
   )
 }
 
 export function SpotRain() {
-  const fill = useClayFill()
-  const cloud = (
-    <>
-      <circle cx="52" cy="50" r="18" />
-      <circle cx="78" cy="42" r="22" />
-      <circle cx="98" cy="56" r="14" />
-      <rect x="28" y="48" width="84" height="28" rx="14" />
-    </>
-  )
   return (
     <>
-      <Ground rx={40} />
-      <rect x="40" y="82" width="8" height="15" rx="4" fill={fill('sea')} />
-      <rect x="58" y="88" width="8" height="15" rx="4" fill={fill('sea')} />
-      <rect x="76" y="82" width="8" height="15" rx="4" fill={fill('sea')} />
-      <rect x="94" y="88" width="8" height="15" rx="4" fill={fill('sea')} />
-      <g fill="var(--clay-1)" transform="translate(0 5)">
-        {cloud}
-      </g>
-      <g fill="var(--clay-2)">{cloud}</g>
-      <ellipse cx="70" cy="30" rx="9" ry="4" fill={SHINE} opacity="0.3" transform="rotate(-20 70 30)" />
+      <Face d="M58 60 C48 58 48 44 58 42 C60 26 82 20 91 32 C102 24 118 34 114 48 C126 52 124 66 112 66Z" tone="ink-soft" />
+      <Face d="M34 80 C16 80 14 58 31 55 C31 38 54 31 63 44 C73 31 97 37 97 55 C113 56 113 80 96 80Z" tone="glass" />
+      <Face d="M97 55 C113 56 113 80 96 80 H34 C26.6 80 22 76.6 20 72 C44 78 82 74 90 44.6 C94.6 47 97 50.6 97 55Z" tone="glass-deep" />
+      <Edge d="M42 86 L38 97 M58 86 L51 105 M74 86 L70 97 M90 86 L83 105" tone="ink" width={2.4} />
+      <Edge d="M34 101 L32.6 105 M66 101.6 L64.8 105 M98 91 L95 99" tone="glass-deep" width={2.4} />
     </>
   )
 }
 
 export function SpotUmbrella() {
-  const fill = useClayFill()
   return (
     <>
-      <Ground rx={36} />
-      <rect x="67" y="56" width="6" height="42" rx="3" fill="var(--clay-1)" />
-      <rect x="54" y="92" width="19" height="7" rx="3.5" fill="var(--clay-1)" />
-      <rect x="54" y="84" width="7" height="15" rx="3.5" fill="var(--clay-1)" />
-      <path d="M24 64 A46 42 0 0 1 116 64 Z" fill="var(--clay-sub-deep)" transform="translate(0 5)" />
-      <path d="M24 64 A46 42 0 0 1 116 64 Z" fill={fill('sub')} />
-      <path d="M56 64 A14 42 0 0 1 84 64 Z" fill={fill('pop')} />
-      <ellipse cx="42" cy="44" rx="10" ry="4" fill={SHINE} opacity="0.32" transform="rotate(-38 42 44)" />
-      <circle cx="70" cy="21" r="4.5" fill={fill('pop')} />
-      <rect x="24" y="62" width="92" height="4" rx="2" fill="var(--clay-sub-deep)" opacity="0.5" />
-      <rect x="68" y="24" width="4" height="40" rx="2" fill="var(--clay-pop-deep)" opacity="0.35" />
+      <Contact rx={16} />
+      <g transform="rotate(9 70 60)">
+        <Edge d="M70 12 V22" tone="ink-deep" width={3} />
+        <Edge d="M70 56 V94" tone="ink-deep" width={2.8} />
+        <Edge d="M70 92 C70 105 54 105 54 94" tone="brass-deep" width={4.6} />
+        <Face d="M14 64 C16 36 42 20 70 20 C98 20 124 36 126 64 C119 57 105 57 98 64 C91 57 77 57 70 64 C63 57 49 57 42 64 C35 57 21 57 14 64Z" tone="brick" />
+        <Face d="M70 20 C98 20 124 36 126 64 C119 57 105 57 98 64 C91 57 77 57 70 64Z" tone="brick-deep" />
+        <Face d="M70 20 C56 28 44 44 42 64 C49 57 63 57 70 64Z" tone="paper" opacity="0.14" />
+        <Edge d="M70 20 C56 28 44 44 42 64" tone="brick-deep" width={1.2} />
+        <Edge d="M70 20 V63 M70 20 C84 28 96 44 98 64" tone="paper" width={1} opacity="0.35" />
+        <Edge d="M22 52 C25 44 31 37.5 38 33" tone="paper" width={1.8} opacity="0.5" />
+        <Disc cx={14.6} cy={64} rx={1.5} tone="brass" />
+        <Disc cx={42} cy={64} rx={1.5} tone="brass" />
+        <Disc cx={70} cy={64} rx={1.5} tone="brass" />
+        <Disc cx={98} cy={64} rx={1.5} tone="brass" />
+        <Disc cx={125.4} cy={64} rx={1.5} tone="brass" />
+      </g>
     </>
   )
 }
 
 export function SpotBus() {
-  const fill = useClayFill()
   return (
     <>
-      <Ground rx={40} />
-      <rect x="38" y="86" width="14" height="18" rx="5" fill="var(--clay-1)" />
-      <rect x="88" y="86" width="14" height="18" rx="5" fill="var(--clay-1)" />
-      <rect x="30" y="28" width="80" height="70" rx="16" fill="var(--clay-pop-deep)" />
-      <rect x="30" y="22" width="80" height="70" rx="16" fill={fill('pop')} />
-      <rect x="42" y="25" width="56" height="3" rx="1.5" fill={SHINE} opacity="0.45" />
-      <rect x="52" y="30" width="36" height="7" rx="3.5" fill={fill('paper')} />
-      <rect x="38" y="41" width="64" height="26" rx="8" fill={fill('paper')} stroke={LINE} strokeWidth="1.5" />
-      <rect x="44" y="44" width="26" height="2.5" rx="1.25" fill={SHINE} opacity="0.8" />
-      <circle cx="46" cy="78" r="5.5" fill={CREAM} />
-      <circle cx="94" cy="78" r="5.5" fill={CREAM} />
-      <rect x="58" y="76" width="24" height="5" rx="2.5" fill="var(--clay-pop-deep)" />
-      <rect x="34" y="86" width="72" height="8" rx="4" fill="var(--clay-1)" />
+      <Contact rx={58} />
+      <Face d="M34 35 H76 L79 41 H31Z" tone="paper-deep" />
+      <Face d="M19 40 H113 C118 40 121 43 122 48 L126 76 V96 H14 V45 A5 5 0 0 1 19 40Z" tone="paper" />
+      <Face d="M19 40 H113 C116.4 40 118.8 41.4 120.2 44 H14.1 A5 5 0 0 1 19 40Z" tone="paper-shade" />
+      <Face d="M14 73 H125.6 L126 76 V96 H14Z" tone="teal" />
+      <Face d="M14 89 H126 V96 H14Z" tone="teal-deep" />
+      <Edge d="M14 73 H125.4" tone="brass" width={2} />
+      <Face d="M20 49 H37 V68 H20Z M40 49 H57 V68 H40Z M60 49 H77 V68 H60Z" tone="glass-deep" />
+      <Face d="M20 49 H31 L22 68 H20Z M40 49 H51 L42 68 H40Z M60 49 H71 L62 68 H60Z" tone="glass" />
+      <Face d="M91 48 H106 V92 H91Z" tone="ink-deep" />
+      <Face d="M93 50 H97.6 V90 H93Z M99.4 50 H104 V90 H99.4Z" tone="glass" />
+      <Face d="M109.6 49 H117 C118 49 118.8 49.8 119 51 L121.8 69 H109.6Z" tone="glass-deep" />
+      <Face d="M109.6 49 H116 L111 69 H109.6Z" tone="glass" />
+      <Face d="M121.6 80 H126 V85 H120.6Z" tone="brass" />
+      <Face d="M14 79 H17.4 V86 H14Z" tone="brick" />
+      <Face d="M25 96 A13 13 0 0 1 51 96Z M68 96 A12 12 0 0 1 90 96Z" tone="ink-deep" />
+      <Disc cx={38} cy={95.5} rx={10} tone="ink" />
+      <Disc cx={38} cy={95.5} rx={5.6} tone="paper-shade" />
+      <Disc cx={38} cy={95.5} rx={2} tone="ink-deep" />
+      <Disc cx={79} cy={95.5} rx={10} tone="ink" />
+      <Disc cx={79} cy={95.5} rx={5.6} tone="paper-shade" />
+      <Disc cx={79} cy={95.5} rx={2} tone="ink-deep" />
     </>
   )
 }
