@@ -13,13 +13,13 @@ mỗi màn hình liệt kê route, vai trò, **state** (data / interaction / acc
 
 ## Tổng quan
 
-6 site · 35 đối tượng · 237 màn hình · 1352 state (access 37, connectivity 75, data 484, domain 207, interaction 549) · 926 hành động.
+6 site · 35 đối tượng · 237 màn hình · 1353 state (access 37, connectivity 75, data 484, domain 208, interaction 549) · 926 hành động.
 
 Loại màn hình: dialog 76, layout 3, popover 3, route 126, sheet 14, tab 4, toast 2, view 7, wizard 2.
 
 | Site | Đối tượng sử dụng | Vòng đời | Màn hình | State | Hành động |
 |---|---|---|---|---|---|
-| [SITE-CLIENT](#site-client) | Signed-in learners; teachers (any account that teaches a class or owns exams) see the extra "Teach" tab | EXISTING | 127 | 795 | 534 |
+| [SITE-CLIENT](#site-client) | Signed-in learners; teachers (any account that teaches a class or owns exams) see the extra "Teach" tab | EXISTING | 127 | 796 | 534 |
 | [SITE-ADMIN](#site-admin) | Accounts with app_metadata role admin / super_admin; editor sees content + exams only (admin-nav.ts) | EXISTING | 91 | 519 | 372 |
 | [SITE-PUBLIC](#site-public) | Anyone (signed out); the root redirect also routes signed-in users | EXISTING | 9 | 38 | 20 |
 | [SITE-NATIVE](#site-native) | Learners on the installed native app | EXISTING | 0 | 0 | 0 |
