@@ -152,6 +152,7 @@ export function BinaryCompactChoiceItem({
   picked,
   status,
   isLocked,
+  answerRevealed,
   host,
   onToggle,
 }: {
@@ -168,6 +169,7 @@ export function BinaryCompactChoiceItem({
   picked: ReadonlySet<string>
   status: EbookItemGradeStatus | undefined
   isLocked: boolean
+  answerRevealed: boolean
   host: ExerciseSession['host']
   onToggle: (optionId: string) => void
 }): ReactNode {
@@ -192,7 +194,14 @@ export function BinaryCompactChoiceItem({
           </div>
           <div {...optionGroup} className="flex shrink-0 items-center gap-2">
             {item.options.map((opt) => (
-              <BookChoiceButton key={opt.optionId} compact disabled={isLocked} selected={picked.has(opt.optionId)} onClick={() => onToggle(opt.optionId)}>
+              <BookChoiceButton
+                key={opt.optionId}
+                compact
+                disabled={isLocked}
+                selected={picked.has(opt.optionId)}
+                correctMark={answerRevealed && item.correctOptionIds?.includes(opt.optionId) ? host.t('ebook.exercise.correctOptionMark') : undefined}
+                onClick={() => onToggle(opt.optionId)}
+              >
                 {renderInlineEmphasis(opt.label)}
               </BookChoiceButton>
             ))}

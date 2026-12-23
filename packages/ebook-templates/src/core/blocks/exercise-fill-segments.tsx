@@ -56,6 +56,8 @@ export function renderFillSegments({
   itemNumber,
   answersByItem,
   statusOf,
+  isAnswerRevealed,
+  referenceAnswerOf,
   spacingNoteOf,
   refOf,
   host,
@@ -67,6 +69,8 @@ export function renderFillSegments({
   itemNumber: string
   answersByItem: Record<string, EbookAnswerValue | undefined>
   statusOf: (itemId: string) => EbookItemGradeStatus | undefined
+  isAnswerRevealed?: (itemId: string) => boolean
+  referenceAnswerOf?: (itemId: string) => string | undefined
   spacingNoteOf?: (itemId: string) => string | undefined
   refOf: (itemId: string) => { blockId: string; itemId: string; exerciseVersion: number }
   host: EbookRuntimeHost
@@ -169,6 +173,7 @@ export function renderFillSegments({
             options={segment.options}
             answer={answersByItem[segment.choiceId]}
             status={statusOf(segment.choiceId)}
+            correctOptionId={isAnswerRevealed?.(segment.choiceId) ? segment.correctOptionId : undefined}
             disabled={lockedOf(segment.choiceId)}
             ariaLabel={ariaLabel}
             trailing={leadingPunct}
@@ -185,7 +190,9 @@ export function renderFillSegments({
     const st = statusOf(segment.blankId)
     const spacingNote = spacingNoteOf?.(segment.blankId)
     const spacingId = spacingNote !== undefined ? `seg-space-${segment.blankId}` : undefined
-    const blankDescribedBy = [segDescribedBy, spacingId].filter((id): id is string => id !== undefined).join(' ') || undefined
+    const refAnswer = isAnswerRevealed?.(segment.blankId) ? referenceAnswerOf?.(segment.blankId) : undefined
+    const ansId = refAnswer !== undefined ? `seg-ans-${segment.blankId}` : undefined
+    const blankDescribedBy = [segDescribedBy, ansId, spacingId].filter((id): id is string => id !== undefined).join(' ') || undefined
 
     return (
       <span key={segment.blankId} data-fill-blank="" data-grade-status={st} className="inline-flex flex-wrap items-baseline gap-1.5">
@@ -205,6 +212,11 @@ export function renderFillSegments({
         </span>
         {segHintNode}
         {st && st !== 'unavailable_media' ? <BookGradeBadge status={st} label={host.t(`ebook.grade.${st}`)} /> : null}
+        {refAnswer !== undefined ? (
+          <span id={ansId} data-revealed-answer={segment.blankId} className="eb-revealed-answer">
+            {host.t('ebook.exercise.answerPrefix')}: {renderInlineEmphasis(refAnswer)}
+          </span>
+        ) : null}
         {spacingNote !== undefined ? (
           <span id={spacingId} data-spacing-note={segment.blankId} className="eb-revealed-answer">
             {host.t('ebook.exercise.spacingNote')}: {renderInlineEmphasis(spacingNote)}

@@ -16,7 +16,7 @@ import { sourceItemNumber } from './page-materials.tsx'
 type MatchBlock = Extract<EbookExerciseBlock, { kind: 'exercise-match' }>
 
 export function ExerciseMatchView({ block, session }: { block: MatchBlock; session: ExerciseSession }): ReactNode {
-  const { host, coreKit, capabilities, domIdPrefix, answersByItem, statusOf, lockedOf, refOf, changeAnswer } = session
+  const { host, coreKit, capabilities, domIdPrefix, answersByItem, statusOf, lockedOf, isAnswerRevealed, refOf, changeAnswer } = session
   const rightOptions = block.payload.rightOptions
   const optionById = new Map(rightOptions.map((opt) => [opt.optionId, opt]))
   const leftById = new Map(block.payload.leftItems.map((left) => [left.itemId, left]))
@@ -36,6 +36,11 @@ export function ExerciseMatchView({ block, session }: { block: MatchBlock; sessi
       : null
     const st = isGiven ? undefined : statusOf(left.itemId)
     const isLocked = isGiven || lockedOf(left.itemId)
+    const revealed = !isGiven && isAnswerRevealed(left.itemId)
+    const correctMarkOf = (optionId: string) =>
+      revealed && block.payload.pairs.some((pair) => pair.itemId === left.itemId && pair.optionId === optionId)
+        ? host.t('ebook.exercise.correctOptionMark')
+        : undefined
     const leftMedia = renderItemMedia(session, left, left.label, block.payload.mediaSize)
     const resolvedNumber =
       number === null
@@ -102,6 +107,7 @@ export function ExerciseMatchView({ block, session }: { block: MatchBlock; sessi
                   disabled={isLocked}
                   selected={selectedOpt === opt.optionId}
                   ariaLabel={caption ? `${badge} ${caption}` : badge}
+                  correctMark={correctMarkOf(opt.optionId)}
                   onClick={() => {
                     if (isLocked) return
                     changeAnswer(refOf(left.itemId), { kind: 'match', optionId: opt.optionId })
@@ -119,6 +125,7 @@ export function ExerciseMatchView({ block, session }: { block: MatchBlock; sessi
                 key={opt.optionId}
                 disabled={isLocked}
                 selected={selectedOpt === opt.optionId}
+                correctMark={correctMarkOf(opt.optionId)}
                 onClick={() => {
                   if (isLocked) return
                   changeAnswer(refOf(left.itemId), { kind: 'match', optionId: opt.optionId })

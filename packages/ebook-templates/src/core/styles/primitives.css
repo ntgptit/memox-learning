@@ -199,6 +199,20 @@
   }
 }
 
+/* The same books in reading mode: no word leaves its cell, and a column of example sentences keeps a readable width; the table scrolls instead */
+[data-ebook-root]:where([data-ebook-mode="reading"][data-wide-tables]) [data-cell-speakers],
+[data-ebook-root]:where([data-ebook-mode="reading"][data-wide-tables]) [data-cell-line-row="marked"] {
+  grid-template-columns: auto minmax(min-content, 1fr);
+}
+
+[data-ebook-root]:where([data-ebook-mode="reading"][data-wide-tables]) [data-cell-line-body] {
+  min-width: min-content;
+}
+
+[data-ebook-root]:where([data-ebook-mode="reading"][data-wide-tables]) [data-cell-examples] {
+  min-width: calc(8rem * var(--eb-font-scale, 1));
+}
+
 [data-ebook-root] .eb-f-item {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -332,6 +346,14 @@
   font-size: calc(0.875rem * var(--eb-font-scale, 1));
   color: var(--eb-grade-correct-ink);
   font-weight: 600;
+}
+
+/* The right option after "show answers", where the question strategy of the book has no look of its own */
+[data-ebook-root] .eb-choice-btn[data-choice-correct-revealed],
+[data-ebook-root] .eb-image-card[data-choice-correct-revealed] {
+  border-color: var(--eb-grade-correct-ink);
+  background-color: var(--eb-grade-correct-bg);
+  opacity: 1;
 }
 
 @media (max-width: 639px) {

@@ -8,6 +8,14 @@ import { resolveTranslation } from './translation-text.ts'
 
 /** A remark in brackets without any Hangul explains the example above it. */
 const FOREIGN_REMARK_RE = /^\s*\([^가-힣]+\)\s*$/
+const LINE_MARKER_RE = /^\s*(?:•|\(\d+\))\s+/
+const LONG_EXAMPLE = 12
+
+/** An example sentence is a turn, or a line behind a bullet or a number, that is longer than a word or two. */
+function isExampleLine(line: { readonly text: string; readonly speaker?: string }): boolean {
+  if (line.speaker === undefined && !LINE_MARKER_RE.test(line.text)) return false
+  return stripInlineEmphasis(line.text).replace(LINE_MARKER_RE, '').trim().length >= LONG_EXAMPLE
+}
 
 function joinLeadingDash(raw: string): string {
   return raw.replace(/(^|[\s(/*_=])([–—-])(?=\S)/g, '$1$2\u2060')
@@ -78,7 +86,7 @@ export function renderCueTableCell(
   if (!hasExtras) return cell.audioCue ? mainLine : withFloor(cell.text, opts?.floor, mainLine)
 
   return (
-    <div data-cue-cell-stack="" className="flex flex-col gap-1">
+    <div data-cue-cell-stack="" data-cell-examples={cell.lines?.some(isExampleLine) ? '' : undefined} className="flex flex-col gap-1">
       {cell.assetId ? (
         imgSrc ? (
           <img src={imgSrc} alt={imgAlt} className="max-h-24 w-auto self-start rounded object-contain" />
@@ -134,9 +142,9 @@ export function renderCueTableCell(
                   )
                 ) : null}
                 {speakerNode !== null || leadMarker ? (
-                  <div className={rowClass}>
+                  <div data-cell-line-row={speakerNode !== null ? 'speech' : 'marked'} className={rowClass}>
                     {speakerNode ?? <span className="eb-cell-line-marker shrink-0">{leadMarker}</span>}
-                    <div className="flex min-w-0 flex-col gap-0.5">
+                    <div data-cell-line-body="" className="flex min-w-0 flex-col gap-0.5">
                       {bodyText ? <p className="whitespace-pre-line text-pretty">{renderInlineEmphasis(line.speaker ? line.text : bodyText)}</p> : null}
                       {lineTr ? (
                         <p lang={host.translationLang} className="eb-muted-ink whitespace-pre-line text-pretty text-xs font-normal">

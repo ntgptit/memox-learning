@@ -125,6 +125,8 @@ export function renderFillLines({
                     itemNumber,
                     answersByItem,
                     statusOf,
+                    isAnswerRevealed,
+                    referenceAnswerOf,
                     spacingNoteOf,
                     refOf,
                     host,

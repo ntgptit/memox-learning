@@ -1,0 +1,54 @@
+id: 2026-12-23-kgiu-reading-table-text-leaves-its-cell
+analysis_version: 2
+title: "Chế độ đọc 360 px: chữ trong bảng tràn khỏi ô và đè cột bên, cột câu ví dụ còn khoảng 70 px"
+status: FIXED
+kind: technical
+found_by: review
+severity: major
+area: [ebooks]
+class: ui-regression
+pattern: verification-scope-gap
+symptom: |
+  TC 272: tên ở cột đầu đè lên cột bên. TC 154, 280: câu ví dụ chạm cột bên, mỗi dòng một hai từ. 8 trong 556 bảng có chữ tràn ô ở mỗi thứ tiếng.
+detection: |
+  Phiên soát Sonnet vòng 2 đo chữ so với mép ô; Lead xem ảnh thấy cột câu ví dụ bị ép.
+reported: |
+  "Chữ đè chữ trong bảng ở Chế độ đọc 360 px."
+direct_cause: |
+  Dòng có người nói hay dấu đầu dòng nằm trong lưới `auto minmax(0,1fr)` và thân dòng có `min-w-0`, nên cột chữ co được về 0; chữ Hàn `keep-all` không ngắt giữa từ nên tràn ra.
+why_chain:
+- "Vì sao chữ đè: ô hẹp hơn từ dài nhất trong ô."
+- "Vì sao ô hẹp vậy: lưới trong ô báo bề rộng tối thiểu bằng 0 nên bảng không biết phải rộng ra và cuộn."
+- "Vì sao bản thường không bị mà chế độ đọc bị: CSS của cuốn sách đặt bề rộng ở bản thường, còn chế độ đọc không mang CSS đó."
+- "Vì sao không bắt được: phép đo chế độ đọc chỉ xét tràn ngang cả trang, không xét chữ trong ô."
+escape: |
+  Bảng nằm trong khung cuộn nên trang không tràn; phép đo cấp trang luôn xanh.
+root_cause: |
+  Đo tràn ở cấp trang mà không đo ở cấp ô.
+fix: |
+  Ở chế độ đọc của sách khai `wideTables`: lưới trong ô không co dưới từ dài nhất; ô có câu ví dụ (dòng có người nói, dấu đầu dòng hay số, từ 12 chữ) rộng ít nhất 8rem và bảng cuộn. Sách không khai thì giữ nguyên.
+regression:
+  risk: medium
+  affected: Mọi bảng của KGIU ở chế độ đọc.
+  verified: "Đo mọi ô của 75 chương ở 360 px, tiếng Anh và tiếng Việt: 0 chữ tràn; bản dựng cũ đỏ ở TC 115, 146, 154, 272, 280, 309, 312, CC 46, 102. Bảng TC 272 vẫn vừa màn."
+  ref: packages/ebook-templates/tests/kgiu-ui16.test.tsx
+similar:
+  query: "rg -n 'auto_minmax\\(0,1fr\\)' packages/ebook-templates/src/core"
+  results:
+  - where: packages/ebook-templates/src/core/blocks/cue-table-cell.tsx
+    action: fixed
+    note: "Cả dòng có người nói và dòng có dấu đầu dòng."
+  - where: packages/ebook-templates/src/core/blocks/exercise-table.tsx
+    action: not_applicable
+    note: "KGIU không dùng loại bảng bài tập này."
+prevention:
+- type: test
+  what: "Chỉ ô có câu ví dụ dài mới xin bề rộng dễ đọc."
+  ref: packages/ebook-templates/tests/kgiu-ui16.test.tsx
+- type: guard
+  what: "Chế độ đọc 360 px: không chữ nào ra khỏi ô, cột câu ví dụ rộng từ 127 px."
+  ref: tools/ebook-pipeline/translation-checks.mjs
+files:
+- packages/ebook-templates/src/core/blocks/cue-table-cell.tsx
+- packages/ebook-templates/src/core/styles/primitives.css
+tags: [kgiu, reading, table, mobile]

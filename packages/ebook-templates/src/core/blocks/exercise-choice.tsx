@@ -139,6 +139,7 @@ export function ExerciseChoiceView({ block, session }: { block: ChoiceBlock; ses
           picked={picked}
           status={st}
           isLocked={isLocked}
+          answerRevealed={isAnswerRevealed(item.itemId)}
           host={host}
           onToggle={toggle}
         />
@@ -147,6 +148,7 @@ export function ExerciseChoiceView({ block, session }: { block: ChoiceBlock; ses
 
     const answerRevealed = isAnswerRevealed(item.itemId)
     const correctSet = new Set(item.correctOptionIds)
+    const correctMarkOf = (optionId: string) => (answerRevealed && correctSet.has(optionId) ? host.t('ebook.exercise.correctOptionMark') : undefined)
     const answerArea = hasVisualOptions ? (
       <question.VisualOptionGrid groupProps={optionGroup} optionCount={item.options.length}>
         {item.options.map((opt, optIdx) => {
@@ -168,6 +170,7 @@ export function ExerciseChoiceView({ block, session }: { block: ChoiceBlock; ses
                 selected={picked.has(opt.optionId)}
                 disabled={isLocked}
                 isCorrectRevealed={isCorrectRevealed}
+                correctMark={correctMarkOf(opt.optionId)}
                 isWrongSelected={isWrongSelected}
                 ariaLabel={caption ? `${badge} ${caption}` : badge}
                 onSelect={() => toggle(opt.optionId)}
@@ -207,6 +210,7 @@ export function ExerciseChoiceView({ block, session }: { block: ChoiceBlock; ses
               selected={picked.has(opt.optionId)}
               disabled={isLocked}
               isCorrectRevealed={isCorrectRevealed}
+              correctMark={correctMarkOf(opt.optionId)}
               isWrongSelected={isWrongSelected}
               ariaLabel={caption ? `${badge} ${caption}` : `${badge} ${alt}`.trim()}
               onSelect={() => toggle(opt.optionId)}
@@ -234,6 +238,7 @@ export function ExerciseChoiceView({ block, session }: { block: ChoiceBlock; ses
             selected={picked.has(opt.optionId)}
             disabled={isLocked}
             isCorrectRevealed={answerRevealed && correctSet.has(opt.optionId)}
+            correctMark={correctMarkOf(opt.optionId)}
             isWrongSelected={st === 'incorrect' && picked.has(opt.optionId) && !correctSet.has(opt.optionId)}
             onSelect={() => toggle(opt.optionId)}
           />

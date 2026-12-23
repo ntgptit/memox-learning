@@ -248,7 +248,7 @@ export function FillChoiceSegment({
             const isWrongSelected = status === 'incorrect' && isSelected
             const isCorrectSelected = status === 'correct' && isSelected
             const control = (
-              <BookChoiceButton key={opt.optionId} compact disabled={disabled} selected={isSelected} onClick={() => onPick(opt.optionId)}>
+              <BookChoiceButton key={opt.optionId} compact disabled={disabled} selected={isSelected} correctMark={ChoiceMark === undefined && isCorrectRevealed ? host.t('ebook.exercise.correctOptionMark') : undefined} onClick={() => onPick(opt.optionId)}>
                 {renderInlineEmphasis(opt.label)}
                 {ChoiceMark && isWrongSelected ? <ChoiceMark state="wrong" /> : null}
                 {ChoiceMark && isCorrectSelected ? <ChoiceMark state="correct" /> : null}

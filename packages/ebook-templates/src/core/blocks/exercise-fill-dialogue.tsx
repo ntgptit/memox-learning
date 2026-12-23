@@ -38,6 +38,8 @@ export function ExerciseFillDialogue({
     blockPrompt,
     answersByItem,
     statusOf,
+    isAnswerRevealed,
+    referenceAnswerOf,
     spacingNoteOf,
     lockedOf,
     isRevealed,
@@ -88,6 +90,8 @@ export function ExerciseFillDialogue({
             itemNumber: fillItemLabels[idx] ?? String(idx + 1),
             answersByItem,
             statusOf,
+            isAnswerRevealed,
+            referenceAnswerOf,
             spacingNoteOf,
             refOf,
             host: answerHost,
@@ -101,6 +105,8 @@ export function ExerciseFillDialogue({
             itemNumber: fillItemLabels[idx] ?? String(idx + 1),
             answersByItem,
             statusOf,
+            isAnswerRevealed,
+            referenceAnswerOf,
             spacingNoteOf,
             refOf,
             host: answerHost,
@@ -111,6 +117,7 @@ export function ExerciseFillDialogue({
             const answer = answersByItem[item.itemId]
             const val = answer?.kind === 'text' ? answer.value : ''
             const st = statusOf(item.itemId)
+            const refAnswer = isAnswerRevealed(item.itemId) ? referenceAnswerOf(item.itemId) : undefined
             const { leading, rest } = extractLeadingPunctuation(item.promptAfter)
             const num = itemNumber ?? idx + 1
             return (
@@ -131,6 +138,11 @@ export function ExerciseFillDialogue({
                   <BookGradeBadge status={st} label={st ? host.t(`ebook.grade.${st}`) : undefined} />
                 </span>
                 {rest ? <span>{renderInlineEmphasis(rest)}</span> : null}
+                {refAnswer !== undefined ? (
+                  <span data-revealed-answer={item.itemId} className="eb-revealed-answer">
+                    {host.t('ebook.exercise.answerPrefix')}: {renderInlineEmphasis(refAnswer)}
+                  </span>
+                ) : null}
               </>
             )
           })()

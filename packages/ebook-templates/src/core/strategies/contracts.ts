@@ -93,6 +93,8 @@ export interface ChoiceOptionRenderProps {
   selected: boolean
   disabled: boolean
   isCorrectRevealed?: boolean
+  /** What the mark on the right option says; set once the answer is shown. */
+  correctMark?: string
   isWrongSelected?: boolean
   compact?: boolean
   choiceLayout?: 'stack' | 'row'
@@ -111,6 +113,8 @@ export interface VisualOptionCardRenderProps {
   selected: boolean
   disabled: boolean
   isCorrectRevealed?: boolean
+  /** What the mark on the right option says; set once the answer is shown. */
+  correctMark?: string
   isWrongSelected?: boolean
   ariaLabel: string
   onSelect: () => void
@@ -263,7 +267,7 @@ export interface AudioTriggerStrategy {
   readonly Render: (props: AudioTriggerRenderProps) => ReactNode
 }
 
-/** How a table wider than a phone is held while it scrolls. It belongs to the book, so it also applies in reading mode. */
+/** How a table wider than a phone is held while it scrolls. It belongs to the book, so it also applies in reading mode. Its example sentences stay readable there. */
 export interface WideTableStrategy {
   readonly id: string
   /** The first column stays in place and a shadow marks the side with more columns. */

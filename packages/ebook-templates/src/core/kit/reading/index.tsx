@@ -134,7 +134,8 @@ export const fallbackReadingKit: EbookTemplateKit = defineEbookKit({
 /** The reading kit of a book: it keeps what the book itself asks for, whatever the look of the page. */
 export function readingKitFor(bookKit: EbookTemplateKit | undefined): EbookTemplateKit {
   if (bookKit === undefined) return fallbackReadingKit
-  const { translations, wideTables, itemPictures } = bookKit.strategies
-  if (translations === undefined && wideTables === undefined && itemPictures === undefined) return fallbackReadingKit
-  return extendEbookKit(fallbackReadingKit, { strategies: { translations, wideTables, itemPictures } })
+  const { translations, wideTables, itemPictures, exerciseBehavior } = bookKit.strategies
+  const sameBehavior = exerciseBehavior === fallbackReadingKit.strategies.exerciseBehavior
+  if (sameBehavior && translations === undefined && wideTables === undefined && itemPictures === undefined) return fallbackReadingKit
+  return extendEbookKit(fallbackReadingKit, { strategies: { translations, wideTables, itemPictures, exerciseBehavior } })
 }
