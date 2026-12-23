@@ -8,8 +8,10 @@ import {
   KgiuItemSourceBox,
   KgiuPageKindContext,
   renderKgiuChapterTestStemItem,
+  renderKgiuContextItem,
   renderKgiuItemBox,
 } from './fill-prompt-helpers.tsx'
+import { NewsFrame } from './news-frame.tsx'
 import type { KgiuFillItemAppearance } from './supported-appearances.ts'
 
 export { KgiuFillBody } from './fill-body-layouts.tsx'
@@ -202,14 +204,14 @@ function renderSpeechBubbleItem(props: FillItemRenderProps, withArrow: boolean):
   return renderKgiuItemShell(props, body)
 }
 
-function renderItemSourceItem(props: FillItemRenderProps): ReactNode {
+function renderItemSourceItem(props: FillItemRenderProps, frame?: (source: ReactNode) => ReactNode): ReactNode {
   if (props.isContext) return renderKgiuContextItem(props)
   const sourceBox = hasFillPromptContent(props) ? (
     <KgiuItemSourceBox itemId={props.itemId} {...props.promptParts} />
   ) : null
   return (
     <div data-kgiu-item-source-group={props.itemId} className="flex flex-col gap-2">
-      {sourceBox}
+      {sourceBox !== null && frame !== undefined ? frame(sourceBox) : sourceBox}
       {renderDefaultInlineFlowItem(props, { omitPrompt: true })}
     </div>
   )
@@ -233,21 +235,6 @@ function renderColumns3Item(props: FillItemRenderProps): ReactNode {
       </div>
     )
   return renderKgiuItemShell(props, body, { bogiBox: false })
-}
-
-function renderKgiuContextItem(props: FillItemRenderProps): ReactNode {
-  return (
-    <div data-fill-context="true" className="flex items-baseline gap-2 text-base leading-relaxed text-[var(--eb-ink)]">
-      {props.hasNumberedItems ? (
-        <span aria-hidden="true" data-fill-context-spacer="" className="inline-block min-w-7 shrink-0" />
-      ) : null}
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        {props.prompt}
-        {props.hintHead}
-        {props.renderInlineFlowBody()}
-      </div>
-    </div>
-  )
 }
 
 function renderColumnHeaderItem(props: FillItemRenderProps): ReactNode {
@@ -278,7 +265,9 @@ export const KGIU_FILL_ITEM_LAYOUTS: Readonly<Record<KgiuFillItemAppearance, Kgi
   'columns-2': (props) =>
     props.isContext ? renderKgiuContextItem(props) : renderDefaultInlineFlowItem(props, { bogiSpanFull: true }),
   'columns-3': renderColumns3Item,
-  'item-source': renderItemSourceItem,
+  headlines: (props) => (props.isContext ? renderKgiuContextItem(props) : renderDefaultInlineFlowItem(props)),
+  'item-news': (props) => renderItemSourceItem(props, (source) => <NewsFrame hook="item">{source}</NewsFrame>),
+  'item-source': (props) => renderItemSourceItem(props),
   'item-box': (props) => renderKgiuItemBox(props, renderKgiuContextItem),
   'stem-box': (props) => renderKgiuChapterTestStemItem(props, true, renderKgiuContextItem),
 }

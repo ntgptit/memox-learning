@@ -36,6 +36,33 @@ export function sizeNumberCells(
   )
 }
 
+const CELL_SIGNS: Readonly<Record<string, string>> = { '○': 'ring', '×': 'cross', '→': 'arrow' }
+const PHRASE_ROW_EM = 15
+
+/** A cell that opens with a sign alone carries its name; short one-phrase cells of a row are centred together, as printed. */
+export function markSignAndPhraseCells(
+  rows: readonly (readonly ReactNode[])[],
+  cellText: readonly (readonly string[])[] | undefined,
+  spans: readonly (readonly { colSpan?: number }[])[] | undefined,
+  hasRowHead: boolean,
+): readonly (readonly ReactNode[])[] {
+  if (cellText === undefined) return rows
+  return rows.map((row, rowIdx) => {
+    const texts = row.map((_, cellIdx) => stripInlineEmphasis(cellText[rowIdx]?.[cellIdx] ?? '').trim())
+    const isPhrase = (cellIdx: number) => texts[cellIdx] !== '' && !(hasRowHead && cellIdx === 0) && !/^[•(]/.test(texts[cellIdx]!)
+    const fits = texts.every((text, cellIdx) => !isPhrase(cellIdx) || textEm(text) <= PHRASE_ROW_EM)
+    return row.map((cell, cellIdx) => {
+      const sign = CELL_SIGNS[texts[cellIdx]!.split('\n')[0]!]
+      const centred = isPhrase(cellIdx) && (fits || (spans?.[rowIdx]?.[cellIdx]?.colSpan ?? 1) > 1)
+      return sign === undefined && !centred ? cell : (
+        <div key={cellIdx} data-cell-sign={sign} data-cell-phrase={centred ? '' : undefined}>
+          {cell}
+        </div>
+      )
+    })
+  })
+}
+
 /** "Base Form | –아/어요 | Base Form | –아/어요" repeats every 2 columns; undefined when the heads do not repeat. */
 export function repeatedHeadSpan(headers: readonly string[]): number | undefined {
   for (let span = 2; span * 2 <= headers.length; span += 1) {

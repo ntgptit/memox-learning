@@ -57,7 +57,7 @@
     margin-inline: 0 auto;
   }
 
-  /* K49: example-box columns=2|3 grid from 640px (shares cluster path with legacy columns-2) */
+  /* K49: example-box columns=2|3 grid from 640px */
   [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind="example-box"][data-columns="2"] [data-example-cluster="true"] {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

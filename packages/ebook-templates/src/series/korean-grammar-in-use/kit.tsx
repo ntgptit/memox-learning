@@ -17,6 +17,7 @@ import { KgiuCueTable } from './cue-table.tsx'
 import { KgiuExerciseMatch } from './match-exercise.tsx'
 import { KgiuDialogueBlock, KgiuExampleBox, KgiuLabeledDiagram } from './media-blocks.tsx'
 import { KgiuMissingPicture } from './missing-picture.tsx'
+import { KgiuNoteMarker } from './note-marker.tsx'
 import { KgiuFrameGroup } from './page-layout-helpers.tsx'
 import { createKgiuPageLayout, kgiuPageLayout } from './page-layout.tsx'
 import { createKgiuQuestionStrategy } from './question-strategy.tsx'
@@ -98,7 +99,7 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
   },
   ExampleFrame: ({ label, variant, appearance, children }) => {
     const cleanLabel = label?.replace(/\s*·\s*Example\s*$/i, '')
-    if (appearance === 'prose' || appearance === 'word-forms' || appearance === 'columns-2') {
+    if (appearance === 'prose' || appearance === 'word-forms') {
       return <div data-kgiu-example={appearance} className="flex flex-col gap-2">{children}</div>
     }
     if (appearance === 'warmup') {
@@ -186,10 +187,11 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
         <div
           data-kgiu-note="prose"
           data-note-marker={marker ? 'true' : undefined}
+          data-note-level={level}
           data-note-source-empty={sourceEmpty}
           className={`flex items-baseline gap-3 leading-relaxed text-[var(--eb-ink)] ${indent}`}
         >
-          {marker ? <span data-marker-kind={/^\d+$/.test(marker) ? 'number' : 'sign'} className="kgiu-note-marker shrink-0 font-bold">{marker}</span> : null}
+          {marker ? <KgiuNoteMarker marker={marker} /> : null}
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             {title ? <p data-note-title="" className="font-bold text-[var(--eb-ink)]">{renderInlineEmphasis(title)}</p> : null}
             <div data-note-body-stack="" className="min-w-0">{children}</div>

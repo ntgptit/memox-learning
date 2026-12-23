@@ -131,8 +131,8 @@ describe('UI-11 Section A: US2-3, UO2-28/US2-25, US2-26, US2-36, TC 59-61, K51, 
             {
               blockId: 'ex-tc59',
               kind: 'example-box',
-              appearance: 'columns-2',
-              payload: {
+              appearance: 'prose',
+              payload: { columns: 2,
                 lines: [
                   { lineId: 'd1', speaker: '가', text: '주말에 영화 볼까?', groupStart: true },
                   { lineId: 'd2', speaker: '가', text: '내일 도서관에 갈 거니?' },

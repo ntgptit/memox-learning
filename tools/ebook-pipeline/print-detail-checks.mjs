@@ -39,7 +39,7 @@ export function measurePrintDetails(vw) {
 
   // Speaker column: wrapped speech and "= …" lines start under the speech
   for (const text of all('[data-kgiu-example] [data-line-text]')) {
-    if (!/prose|columns-2|warmup/.test(text.closest('[data-kgiu-example]').dataset.kgiuExample)) continue
+    if (!/prose|warmup/.test(text.closest('[data-kgiu-example]').dataset.kgiuExample)) continue
     const line = text.closest('.eb-example-line')
     const who = line.querySelector('[data-example-speaker]')
     const left = rect(text).left
@@ -54,12 +54,14 @@ export function measurePrintDetails(vw) {
   }
 
   // A/B pairs are separated by space only
-  const pairSel = `[data-kgiu-example="prose"] [data-group-start], [data-kgiu-example="columns-2"] [data-example-cluster]${beginner ? ', [data-block-kind="dialogue"] [data-group-start]' : ''}`
+  const pairSel = `[data-kgiu-example="prose"] [data-group-start]${beginner ? ', [data-block-kind="dialogue"] [data-group-start]' : ''}`
   for (const g of all(pairSel)) check(g, px(css(g).borderTopWidth) === 0, 'còn đường kẻ giữa hai cặp hội thoại')
 
   // Opening examples of Beginner
   if (beginner && wide) {
     for (const scene of all('[data-kgiu-example="warmup"] .eb-line-scene[data-line-scene]')) {
+      // The declared picture column (K71) is measured by print-page-checks
+      if (scene.closest('[data-media-width]')) continue
       const pic = scene.querySelector('[data-media-slot]')
       const text = scene.lastElementChild
       const small = scene.closest('[data-page-id]').dataset.pageId.endsWith('284')

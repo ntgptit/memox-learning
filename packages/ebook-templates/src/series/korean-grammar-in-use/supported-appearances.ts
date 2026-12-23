@@ -3,6 +3,7 @@ export const KGIU_FILL_BODY_APPEARANCES = [
   'columns-2',
   'columns-3',
   'example-first',
+  'headlines',
   'passage-box',
   'picture-first',
   'picture-left',
@@ -15,7 +16,9 @@ export const KGIU_FILL_ITEM_APPEARANCES = [
   'column-header',
   'columns-2',
   'columns-3',
+  'headlines',
   'item-box',
+  'item-news',
   'item-source',
   'passage-box',
   'speech-bubble',
@@ -46,11 +49,15 @@ export const KGIU_CUE_TABLE_APPEARANCES = [
 
 export const KGIU_DIALOGUE_APPEARANCES = ['translation-box', 'warmup'] as const
 
-export const KGIU_EXAMPLE_BOX_APPEARANCES = ['columns-2', 'formula', 'prose', 'warmup', 'word-forms'] as const
+export const KGIU_EXAMPLE_BOX_APPEARANCES = ['formula', 'prose', 'warmup', 'word-forms'] as const
 
-export const KGIU_LABELED_DIAGRAM_APPEARANCES = ['numbers', 'overlay'] as const
+export const KGIU_LABELED_DIAGRAM_APPEARANCES = ['numbers', 'overlay', 'overlay-flow-arrow'] as const
 
 export const KGIU_PAGE_NOTE_APPEARANCES = ['erratum', 'prose', 'reference'] as const
+
+export const KGIU_ILLUSTRATION_APPEARANCES = ['flow-arrow'] as const
+
+export const KGIU_READING_PASSAGE_APPEARANCES = ['flow-arrow'] as const
 
 export const KGIU_SECTION_HEADING_APPEARANCES = [
   'column',
@@ -79,8 +86,10 @@ export const KGIU_SUPPORTED_APPEARANCES_BY_KIND: Readonly<Record<string, readonl
   'example-box': KGIU_EXAMPLE_BOX_APPEARANCES,
   'exercise-choice': KGIU_CHOICE_APPEARANCES,
   'exercise-fill': FILL_APPEARANCE_LIST,
+  illustration: KGIU_ILLUSTRATION_APPEARANCES,
   'illustration-gallery': KGIU_GALLERY_APPEARANCES,
   'labeled-diagram': KGIU_LABELED_DIAGRAM_APPEARANCES,
   'page-note': KGIU_PAGE_NOTE_APPEARANCES,
+  'reading-passage': KGIU_READING_PASSAGE_APPEARANCES,
   'section-heading': KGIU_SECTION_HEADING_APPEARANCES,
 }

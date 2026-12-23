@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url'
 import { WORKSPACE, parseArgs, runMain } from './books.mjs'
 import { measurePrintDetails } from './print-detail-checks.mjs'
 import { extractPrintLayout, measurePrintLayout } from './print-layout-checks.mjs'
+import { extractPrintPages, measurePrintPages } from './print-page-checks.mjs'
 import { extractLineBreaks, extractReadingChecks, measureLanding, measureLineBreaks, measureReadingFlow } from './reading-flow-checks.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -64,7 +65,7 @@ export function extractLayoutChecks(doc) {
         const lines = Array.isArray(p.lines) ? p.lines : []
         const hasBulletFalse = lines.some((l) => l && l.bullet === false)
         const hasPlainProse =
-          (node.appearance === undefined || node.appearance === 'prose' || node.appearance === 'columns-2') &&
+          (node.appearance === undefined || node.appearance === 'prose') &&
           lines.some(
             (l) =>
               l &&
@@ -246,14 +247,16 @@ async function measureWidth(browser, { baseUrl, wsRoot, artRoot, target, width }
                   const sr = rect(s)
                   const tr = rect(t)
                   if (tr.height === 0 || tr.width === 0) return null
-                  return tr.top >= sr.bottom - 4 ? 'below' : tr.left >= sr.left + 40 ? 'beside' : '?'
+                  if (tr.top < sr.bottom - 4) return tr.left >= sr.left + 40 ? 'beside' : '?'
+                  // A translation too long for the rest of the line takes the next one
+                  return sr.right + tr.width + 8 > rect(l).right ? x.translationPlacement : 'below'
                 })
                 .filter(Boolean)
               const bad = modes.filter((m) => m !== x.translationPlacement).length
               if (bad > 0) out.push(`${x.id} ${x.translationPlacement}: ${bad}/${modes.length} dòng vẽ ngược`)
             }
             if (isDesktop && Array.isArray(x.lines) && ls.length === x.lines.length) {
-              const isProse = x.appearance === null || x.appearance === 'prose' || x.appearance === 'columns-2'
+              const isProse = x.appearance === null || x.appearance === 'prose'
               for (let i = 0; i < x.lines.length; i += 1) {
                 const meta = x.lines[i]
                 const el = ls[i]
@@ -371,7 +374,8 @@ async function measureWidth(browser, { baseUrl, wsRoot, artRoot, target, width }
             }
           }
 
-          if (x.widthPercent && x.widthPercent < 100) {
+          // A picture printed beside the next block or inside a passage is measured by print-page-checks
+          if (x.widthPercent && x.widthPercent < 100 && !e.closest('[data-kgiu-page-group^="beside"], [data-picture-flow]')) {
             // Measure what the reader sees, never the wrapper: the wrapper is right even when the picture inside is capped.
             // Below 640px the field asks for the full width.
             const isPicture = x.kind === 'illustration' || x.kind === 'labeled-diagram'
@@ -404,6 +408,7 @@ async function measureWidth(browser, { baseUrl, wsRoot, artRoot, target, width }
       details,
       await page.evaluate(measureReadingFlow, { ...extractReadingChecks(doc), vw: width }),
       await page.evaluate(measurePrintLayout, { list: extractPrintLayout(doc), vw: width }),
+      await page.evaluate(measurePrintPages, { list: extractPrintPages(doc), vw: width }),
       await page.evaluate(measureLanding),
       await page.evaluate(measureLineBreaks, extractLineBreaks(doc)),
     ]

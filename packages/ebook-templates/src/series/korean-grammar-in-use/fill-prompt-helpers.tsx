@@ -220,3 +220,18 @@ export function renderKgiuChapterTestStemItem(
     </div>
   )
 }
+
+export function renderKgiuContextItem(props: FillItemRenderProps): ReactNode {
+  return (
+    <div data-fill-context="true" className="flex items-baseline gap-2 text-base leading-relaxed text-[var(--eb-ink)]">
+      {props.hasNumberedItems ? (
+        <span aria-hidden="true" data-fill-context-spacer="" className="inline-block min-w-7 shrink-0" />
+      ) : null}
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        {props.prompt}
+        {props.hintHead}
+        {props.renderInlineFlowBody()}
+      </div>
+    </div>
+  )
+}

@@ -7,37 +7,37 @@
   --kgiu-who: calc(var(--kgiu-who-em) * 0.9375rem * var(--eb-font-scale, 1) + 0.5rem);
 }
 
-[data-ebook-root][data-book^="korean-grammar-in-use/"] :is([data-kgiu-example="prose"], [data-kgiu-example="columns-2"], [data-kgiu-example="warmup"]) .eb-example-line[data-line-speaker="true"] [data-slot="source-text"] {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] :is([data-kgiu-example="prose"], [data-kgiu-example="warmup"]) .eb-example-line[data-line-speaker="true"] [data-slot="source-text"] {
   display: grid;
   grid-template-columns: minmax(var(--kgiu-who), auto) minmax(0, 1fr);
   align-items: baseline;
 }
 
-[data-ebook-root][data-book^="korean-grammar-in-use/"] :is([data-kgiu-example="prose"], [data-kgiu-example="columns-2"], [data-kgiu-example="warmup"]) .eb-example-line[data-line-speaker="true"] [data-example-speaker] {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] :is([data-kgiu-example="prose"], [data-kgiu-example="warmup"]) .eb-example-line[data-line-speaker="true"] [data-example-speaker] {
   margin-right: 0;
   padding-right: 0.375rem;
 }
 
-[data-ebook-root][data-book^="korean-grammar-in-use/"] :is([data-kgiu-example="prose"], [data-kgiu-example="columns-2"], [data-kgiu-example="warmup"]) .eb-example-line[data-line-speaker="true"] .eb-example-line-translation {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] :is([data-kgiu-example="prose"], [data-kgiu-example="warmup"]) .eb-example-line[data-line-speaker="true"] .eb-example-line-translation {
   padding-left: var(--kgiu-who);
 }
 
-[data-ebook-root][data-book^="korean-grammar-in-use/"] :is([data-kgiu-example="prose"], [data-kgiu-example="columns-2"], [data-kgiu-example="warmup"]) .eb-example-line[data-line-speaker="true"] + .eb-example-line[data-line-prefix="arrow"] .eb-example-line-source [data-slot="source-text"] {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] :is([data-kgiu-example="prose"], [data-kgiu-example="warmup"]) .eb-example-line[data-line-speaker="true"] + .eb-example-line[data-line-prefix="arrow"] .eb-example-line-source [data-slot="source-text"] {
   padding-left: var(--kgiu-who);
 }
 
-[data-ebook-root][data-book^="korean-grammar-in-use/"] :is([data-kgiu-example="prose"], [data-kgiu-example="columns-2"], [data-kgiu-example="warmup"]) .eb-example-line[data-line-speaker="true"] + .eb-example-line[data-line-prefix="arrow"] .eb-example-line-translation {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] :is([data-kgiu-example="prose"], [data-kgiu-example="warmup"]) .eb-example-line[data-line-speaker="true"] + .eb-example-line[data-line-prefix="arrow"] .eb-example-line-translation {
   padding-left: calc(var(--kgiu-who) + 0.875rem);
 }
 
 /* A translation that starts with the speaker's name again lines up with the name */
-[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-speaker-names="names"] :is([data-kgiu-example="prose"], [data-kgiu-example="columns-2"], [data-kgiu-example="warmup"]) .eb-example-line[data-line-speaker="true"] .eb-example-line-translation {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-speaker-names="names"] :is([data-kgiu-example="prose"], [data-kgiu-example="warmup"]) .eb-example-line[data-line-speaker="true"] .eb-example-line-translation {
   padding-left: 0;
 }
 
 /* The books separate A/B pairs by space only */
-[data-ebook-root][data-book^="korean-grammar-in-use/"] :is([data-kgiu-example="prose"], [data-kgiu-example="columns-2"], [data-kgiu-example="warmup"]) [data-group-start="true"]:not(.eb-line-scene),
-[data-ebook-root][data-book^="korean-grammar-in-use/"] :is([data-kgiu-example="prose"], [data-kgiu-example="columns-2"], [data-kgiu-example="warmup"]) [data-example-cluster="true"] {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] :is([data-kgiu-example="prose"], [data-kgiu-example="warmup"]) [data-group-start="true"]:not(.eb-line-scene),
+[data-ebook-root][data-book^="korean-grammar-in-use/"] :is([data-kgiu-example="prose"], [data-kgiu-example="warmup"]) [data-example-cluster="true"] {
   border-top: 0;
 }
 
@@ -99,7 +99,7 @@
 }
 
 @media (min-width: 640px) {
-  [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind="example-box"][data-translation-placement="beside"] :is([data-kgiu-example="prose"], [data-kgiu-example="columns-2"], [data-kgiu-example="warmup"]) .eb-example-line[data-line-speaker="true"] .eb-example-line-translation {
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind="example-box"][data-translation-placement="beside"] :is([data-kgiu-example="prose"], [data-kgiu-example="warmup"]) .eb-example-line[data-line-speaker="true"] .eb-example-line-translation {
     padding-left: 0;
   }
 

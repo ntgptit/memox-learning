@@ -105,7 +105,7 @@ export function renderCueTableCell(
             const speakerNode = line.speaker ? (
               <span data-cell-line-speaker="" className="eb-cell-line-marker shrink-0 whitespace-nowrap">{renderInlineEmphasis(line.speaker)}</span>
             ) : null
-            const lineKind = line.speaker ? 'speech' : bulletMatch ? 'bullet' : numMatch ? 'numbered' : line.text?.startsWith('☞') ? 'pointer' : FOREIGN_REMARK_RE.test(line.text) ? 'remark' : undefined
+            const lineKind = line.speaker ? 'speech' : bulletMatch ? 'bullet' : numMatch ? 'numbered' : line.text?.startsWith('☞') ? 'pointer' : line.text?.startsWith('→') ? 'arrow' : FOREIGN_REMARK_RE.test(line.text) ? 'remark' : undefined
             const lineClass = speakerNode !== null ? 'col-span-2 grid grid-cols-subgrid gap-y-0.5' : 'col-span-2 flex flex-col gap-0.5'
             const rowClass = speakerNode !== null ? 'col-span-2 grid grid-cols-subgrid items-baseline' : 'grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-1.5'
             return (

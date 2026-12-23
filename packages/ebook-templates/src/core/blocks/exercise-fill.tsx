@@ -222,6 +222,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
       return {
         itemId: item.itemId,
         kind,
+        text: item.lines ? ('lines' as const) : item.segments ? ('passage' as const) : undefined,
         sourceLabel: item.sourceLabel,
         node: sentenceRows[idx],
       }

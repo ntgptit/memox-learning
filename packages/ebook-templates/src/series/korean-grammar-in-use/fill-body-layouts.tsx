@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
 import type { FillBodyRenderProps, FillBodyRowEntry } from '../../core/strategies/contracts.ts'
+import { NewsFrame } from './news-frame.tsx'
 import type { KgiuFillBodyAppearance } from './supported-appearances.ts'
 
 type KgiuFillBodyLayout = (props: FillBodyRenderProps) => ReactNode
@@ -150,7 +151,7 @@ export const KGIU_FILL_BODY_LAYOUTS: Readonly<Record<KgiuFillBodyAppearance, Kgi
       props,
       <div
         data-passage-box="true"
-        className="kgiu-passage-box flex flex-col gap-3 border border-[var(--eb-field-edge)] bg-transparent p-4 sm:p-6"
+        className="kgiu-passage-box flex flex-col gap-3 border border-[var(--eb-field-edge)] p-4 sm:p-6"
       >
         {props.rows}
       </div>,
@@ -175,6 +176,11 @@ export const KGIU_FILL_BODY_LAYOUTS: Readonly<Record<KgiuFillBodyAppearance, Kgi
       </>,
     )
   },
+  headlines: (props) =>
+    renderDefaultFillBody(
+      { ...props, wordBank: props.wordBank ? <NewsFrame hook="headlines">{props.wordBank}</NewsFrame> : null },
+      renderRowsWithMergedBogi(props),
+    ),
   'picture-first': (props) => {
     const allMaterialIds = props.materials.map((entry) => entry.id)
     return renderKgiuFillFrame(
@@ -224,6 +230,19 @@ export const KGIU_FILL_BODY_LAYOUTS: Readonly<Record<KgiuFillBodyAppearance, Kgi
       }
     }
     if (leftPicIds.length === 0) return renderDefaultFillBody(props, renderRowsWithMergedBogi(props))
+    if (props.rowEntries.length === 1 && props.rowEntries[0]!.text === 'passage') {
+      return renderKgiuFillFrame(
+        props,
+        <>
+          {props.wordBank}
+          <div data-picture-flow="left" className="flex flex-col gap-4">
+            {props.renderMaterials(leftPicIds)}
+            {rightMatIds.length > 0 ? props.renderMaterials(rightMatIds) : null}
+            {props.rows}
+          </div>
+        </>,
+      )
+    }
     return renderKgiuFillFrame(
       props,
       <div data-picture-left="true" className="kgiu-pic-left-layout flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-6">

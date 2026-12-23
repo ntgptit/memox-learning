@@ -142,7 +142,7 @@ describe('UI-9 Round 2 (K35-K40, B12-B14, appearance registry)', () => {
     expect(grid!.className).toContain('sm:grid-cols-3')
   })
 
-  it('K37: renders example-box columns-2 partitioned into clusters by groupStart', async () => {
+  it('K37: renders a two-column example-box partitioned into clusters by groupStart', async () => {
     const inter = await loadVolumeDefinition('korean-grammar-in-use/intermediate')
     const doc = makeDoc('korean-grammar-in-use/intermediate', [
       {
@@ -154,9 +154,10 @@ describe('UI-9 Round 2 (K35-K40, B12-B14, appearance registry)', () => {
           {
             blockId: 'ex-k37',
             kind: 'example-box',
-            appearance: 'columns-2',
+            appearance: 'prose',
             fallbackText: 'examples',
             payload: {
+              columns: 2,
               lines: [
                 { lineId: 'e1', text: '사과를 먹었어요.' },
                 { lineId: 'e2', text: '배를 먹었어요.' },
@@ -169,7 +170,7 @@ describe('UI-9 Round 2 (K35-K40, B12-B14, appearance registry)', () => {
       },
     ])
     const { container } = render(<EbookChapterRenderer document={doc} volume={inter!} host={makeHost()} mode="crafted" />)
-    expect(container.querySelector('[data-kgiu-example="columns-2"]')).not.toBeNull()
+    expect(container.querySelector('[data-kgiu-example="prose"]')).not.toBeNull()
     expect(container.querySelectorAll('[data-example-cluster="true"]')).toHaveLength(2)
   })
 

@@ -10,6 +10,7 @@ import {
   KgiuSharedExerciseLeadWrapper,
   renderAlignedCompareBlocks,
 } from './page-layout-helpers.tsx'
+import { groupPageBlocks, renderGroupedBlock } from './page-pairs.tsx'
 import { KgiuSharedExerciseTranslationContext, KgiuSingleTestNumContext } from './question-strategy.tsx'
 import { KgiuDrillTipContext } from './speaking-drill.tsx'
 import { KgiuWithTip } from './tip-bubble.tsx'
@@ -157,7 +158,7 @@ export function createKgiuPageLayout(options?: {
             items.length === 1 &&
             items[0]!.sourceLabel !== undefined &&
             rawPrompt.length > 0 &&
-            !/^(?:\d+\.|〔)/.test(rawPrompt)
+            !/^(?:\d+\.|〔|※)/.test(rawPrompt)
           ) {
             singleTestNumByBlockId.set(blk.blockId, items[0]!.sourceLabel)
           }
@@ -168,7 +169,7 @@ export function createKgiuPageLayout(options?: {
         setRevealedByExerciseId((prev) => ({ ...prev, [exerciseId]: !prev[exerciseId] }))
       }
 
-      const wrappedRenderBlock = (blk: EbookBlock): ReactNode => {
+      const renderSingleBlock = (blk: EbookBlock): ReactNode => {
         const isIndented = indentedUnderMarkerIds.has(blk.blockId)
         const testQNum = singleTestNumByBlockId.get(blk.blockId)
         const maybeIndent = (node: ReactNode) =>
@@ -209,6 +210,8 @@ export function createKgiuPageLayout(options?: {
         return maybeIndent(renderBlock(blk))
       }
 
+      const pageGroups = groupPageBlocks(visibleBlocks)
+      const wrappedRenderBlock = (blk: EbookBlock): ReactNode => renderGroupedBlock(pageGroups, blk, renderSingleBlock)
       const runs = groupFrameRuns(visibleBlocks)
 
       return (

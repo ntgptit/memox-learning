@@ -5,7 +5,7 @@ import { useHost } from '../../core/kit/context.tsx'
 import type { EbookOptionalCapabilities } from '../../core/kit/contract.ts'
 import { DefaultCueTable } from '../../core/primitives/book-cue-table.tsx'
 import { renderInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
-import { KgiuTableFootnote, repeatedHeadSpan, sizeNumberCells } from './cue-table-helpers.tsx'
+import { KgiuTableFootnote, markSignAndPhraseCells, repeatedHeadSpan, sizeNumberCells } from './cue-table-helpers.tsx'
 
 type CueTableProps = Parameters<NonNullable<EbookOptionalCapabilities['CueTable']>>[0]
 
@@ -77,7 +77,9 @@ export function KgiuCueTable({ footnoteParts, ...given }: CueTableProps): ReactN
       )
     : props.appearance === 'number-table'
       ? sizeNumberCells(props.rows, props.cellText)
-      : props.rows
+      : props.appearance === 'compare-table' || props.appearance === 'situation-table'
+        ? markSignAndPhraseCells(props.rows, props.cellText, props.cellMeta, props.rowHeader === true)
+        : props.rows
 
   if (props.appearance === 'contents-2' && rows.length > 1) {
     const mid = Math.ceil(rows.length / 2)

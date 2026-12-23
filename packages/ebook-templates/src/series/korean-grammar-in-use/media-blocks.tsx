@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 import { PictureBubbles, splitBubbleLines, type PictureBubble } from '../../core/blocks/picture-bubbles.tsx'
 import { useKit } from '../../core/kit/context.tsx'
@@ -132,6 +132,7 @@ export function KgiuExampleBox({
   variant,
   columns,
   frameStyle,
+  mediaWidthPercent,
   explicitLabel,
   framedLines,
   hasCaptions,
@@ -151,7 +152,7 @@ export function KgiuExampleBox({
       }
     }
   }
-  const useMultiColumn = columns !== undefined || appearance === 'columns-2'
+  const useMultiColumn = columns !== undefined
   const resolvedLabel = explicitLabel
   const bodyOpts =
     prefixIndentByLineId.size > 0 || useMultiColumn
@@ -175,7 +176,14 @@ export function KgiuExampleBox({
   ) : (
     lines
   )
-  return frameStyle === undefined ? body : <div data-frame-style={frameStyle}>{body}</div>
+  if (frameStyle === undefined && mediaWidthPercent === undefined) return body
+  const pictureColumn =
+    mediaWidthPercent === undefined ? undefined : ({ '--kgiu-scene-pic': `${String(mediaWidthPercent)}%` } as CSSProperties)
+  return (
+    <div data-frame-style={frameStyle} data-media-width={mediaWidthPercent} style={pictureColumn}>
+      {body}
+    </div>
+  )
 }
 
 export function KgiuLabeledDiagram({
@@ -184,12 +192,14 @@ export function KgiuLabeledDiagram({
   caption,
   appearance,
   labelStyle,
+  labelTranslation,
+  translationLang,
   assetId,
   zoomable,
   hotspots,
 }: LabeledDiagramCapabilityProps): ReactNode {
   const { coreKit, capabilities } = useKit()
-  const isOverlay = appearance === 'overlay'
+  const isOverlay = appearance === 'overlay' || appearance === 'overlay-flow-arrow'
   const isNumbers = appearance === 'numbers'
   const overlayNode = (
     <capabilities.LabeledDiagramOverlay src={src} alt={alt} appearance={appearance} assetId={assetId} zoomable={zoomable}>
@@ -215,6 +225,7 @@ export function KgiuLabeledDiagram({
                   <>
                     <span className="sm:hidden">{pinText}</span>
                     <span className="hidden whitespace-nowrap sm:inline">{renderInlineEmphasis(spot.label)}</span>
+                    {spot.translated ? <span lang={translationLang} data-pin-translation="" className="hidden sm:inline">{renderInlineEmphasis(spot.translated)}</span> : null}
                   </>
                 ) : (
                   pinText
@@ -226,7 +237,7 @@ export function KgiuLabeledDiagram({
     </capabilities.LabeledDiagramOverlay>
   )
   return (
-    <div data-appearance={appearance} data-label-style={labelStyle} data-zoomable={zoomable ? 'true' : undefined} className="flex flex-col gap-3">
+    <div data-appearance={appearance} data-label-style={labelStyle} data-label-translation={labelTranslation} data-zoomable={zoomable ? 'true' : undefined} className="flex flex-col gap-3">
       {caption && isOverlay ? (
         <p data-diagram-caption="top" className="eb-diagram-caption-top text-center text-pretty text-base font-bold">
           {renderInlineEmphasis(caption)}
@@ -256,7 +267,7 @@ export function KgiuLabeledDiagram({
             <coreKit.VocabChip
               key={spot.itemId}
               term={spot.label}
-              subtext={spot.meaning}
+              subtext={spot.translated ?? spot.meaning}
               media={<coreKit.ItemNumber value={spot.marker ?? idx + 1} />}
               saved={spot.saved}
               onSelect={spot.onSelect}

@@ -53,6 +53,7 @@ try {
   const { loadKitSchema, remapDocumentMedia, collectExpectedImageRefs, collectLostKeys, validateStrictDocument } = await import('./strict-schema-guard.mjs')
   const { extractLayoutChecks } = await import('./check-layout-fields.mjs')
   const { extractPrintLayout } = await import('./print-layout-checks.mjs')
+  const { extractPrintPages } = await import('./print-page-checks.mjs')
   const { computeCandidateHash, planAssets, remapDocument, resolveReferencedCacheOnlySlots, validateAudioManifestRows } = await import('./deploy-chapter.mjs')
   const { checkTracks } = await import('./upload-and-attach-audio.mjs')
   const { checkTrackMap, diffTranslationLanguages } = await import('./setup-book.mjs')
@@ -199,6 +200,30 @@ try {
     assert.deepEqual(list.map((x) => [x.id, x.rule]), declared.map((b, idx) => [b.blockId, rules[idx]]))
     const by = Object.fromEntries(list.map((x) => [x.id, x]))
     assert.deepEqual([by.k60.beside, by.k61.rest, by.k63.pictures, by.k68.marked], [true, 1, 1, true])
+  })
+
+  await t('print-page-checks measures every declared K70–K74 field and nothing else', () => {
+    const block = (blockId, kind, payload, appearance) => ({ blockId, kind, appearance, payload })
+    const declared = [
+      block('k70', 'labeled-diagram', { labelTranslation: 'below', hotspots: [] }, 'overlay'),
+      block('k71', 'example-box', { mediaWidthPercent: 40, lines: [] }),
+      block('k72', 'illustration', { besideNext: 'right', widthPercent: 35 }),
+      block('k73', 'exercise-fill', { items: [{ prompt: '산' }, { kind: 'context' }] }, 'item-news'),
+      block('k73h', 'exercise-fill', { wordBank: ['산', '강'], items: [] }, 'headlines'),
+      block('k74', 'labeled-diagram', { hotspots: [] }, 'overlay-flow-arrow'),
+      block('flow', 'exercise-fill', { materialBlockIds: ['pic'], items: [{ segments: [] }] }, 'picture-left'),
+      block('s', 'cue-table', { rows: [] }, 'sentence'),
+    ]
+    const plain = [
+      block('pic', 'illustration', { widthPercent: 45 }),
+      block('talk', 'exercise-fill', { items: [{ lines: [] }] }, 'picture-left'),
+      block('dia', 'labeled-diagram', { hotspots: [] }, 'overlay'),
+    ]
+    const list = extractPrintPages({ pages: [{ blocks: [...declared, ...plain] }] })
+    const rules = ['label-translation', 'picture-column', 'beside-next', 'item-news', 'headlines', 'flow-arrow', 'picture-flow', 'sentence']
+    assert.deepEqual(list.map((x) => [x.id, x.rule]), declared.map((b, idx) => [b.blockId, rules[idx]]))
+    const by = Object.fromEntries(list.map((x) => [x.id, x]))
+    assert.deepEqual([by.k71.width, by.k72.side, by.k72.width, by.k72.next, by.k73.count, by.k73h.words, by.flow.width], [40, 'right', 35, 'k73', 1, 2, 45])
   })
 
   await t('DOM hooks queried by the measuring tools exist in the kit or the app', () => {

@@ -28,8 +28,11 @@
 
   --kgiu-note-bg: #fefbe6;
   --kgiu-note-edge: #e2dca8;
-  --kgiu-compare-bg: #ffffff;
-  --kgiu-compare-edge: #c7bfd4;
+  --kgiu-compare-bg: #fefbe6;
+  --kgiu-compare-edge: #e2dca8;
+  --kgiu-tbl-compare-head: #dfdce1;
+  --kgiu-tbl-compare-ink: #1f1d22;
+  --kgiu-tbl-arrow-ink: #8aa4cc;
   --kgiu-exercise-bg: #f2f0c9;
   --kgiu-exercise-edge: #d4d198;
   --kgiu-formula-bg: #f1e9ef;
@@ -81,8 +84,11 @@
 
   --kgiu-note-bg: #2b291b;
   --kgiu-note-edge: #4d482b;
-  --kgiu-compare-bg: #1f1e24;
-  --kgiu-compare-edge: #4a4554;
+  --kgiu-compare-bg: #2b291b;
+  --kgiu-compare-edge: #4d482b;
+  --kgiu-tbl-compare-head: #38363d;
+  --kgiu-tbl-compare-ink: #f3f1f6;
+  --kgiu-tbl-arrow-ink: #6f8fc2;
   --kgiu-exercise-bg: #26271a;
   --kgiu-exercise-edge: #45472b;
   --kgiu-formula-bg: #2c222b;

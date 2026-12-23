@@ -124,6 +124,8 @@ export interface FillMaterialEntry {
 export interface FillBodyRowEntry {
   readonly itemId: string
   readonly kind: 'context' | 'given' | 'question'
+  /** `passage`: one running text with blanks; `lines`: turns or lines of their own. */
+  readonly text?: 'passage' | 'lines'
   readonly sourceLabel?: string
   readonly node: ReactNode
 }
