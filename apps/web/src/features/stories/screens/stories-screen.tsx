@@ -28,7 +28,7 @@ function StoriesContent({ onRetry }: { onRetry: () => void }) {
 
   const model = useMemo(() => {
     if (catalogue.status !== 'ready' || facets.status !== 'ready' || places.status !== 'ready') return null
-    return buildStoriesModel({ stories: catalogue.data.stories, continueReading: places.data, facets: facets.data, search, coverUrls })
+    return buildStoriesModel({ stories: catalogue.data.stories, continueReading: places.data, openedIds: catalogue.data.readingIds, facets: facets.data, search, coverUrls })
   }, [catalogue, facets, places, search, coverUrls])
 
   const changeFilter = (filter: CatalogueFilter) => void navigate({ to: '/stories', search: searchOf(tab, filter), replace: true, resetScroll: false })

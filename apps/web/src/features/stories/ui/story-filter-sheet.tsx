@@ -23,21 +23,36 @@ export interface StoryFilterSheetProps {
   languages: StoryFacets['languages']
   onFilterChange: (filter: CatalogueFilter) => void
   onClear: () => void
+  compact?: boolean
 }
 
-export function StoryFilterSheet({ filter, activeCount, tags, languages, onFilterChange, onClear }: StoryFilterSheetProps) {
+export function StoryFilterSheet({ filter, activeCount, tags, languages, onFilterChange, onClear, compact = false }: StoryFilterSheetProps) {
   const t = useT()
   const isMobile = useIsMobile()
   const searchId = useId()
   const learnableId = useId()
   const set = (change: Partial<CatalogueFilter>) => onFilterChange({ ...filter, ...change })
+  const label = activeCount === 0 ? t('story.filter.label') : t('story.filter.labelActive', { count: activeCount })
   return (
     <Sheet>
-      <SheetTrigger render={<Button variant="outline" size="sm" aria-label={activeCount === 0 ? t('story.filter.label') : t('story.filter.labelActive', { count: activeCount })} />}>
-        <ListFilterIcon data-icon="inline-start" aria-hidden="true" />
-        {t('story.filter.label')}
-        {activeCount === 0 ? null : <Badge variant="secondary">{activeCount}</Badge>}
-      </SheetTrigger>
+      {compact ? (
+        <SheetTrigger render={<Button variant="quiet" size="icon" className="relative" aria-label={label} />}>
+          <ListFilterIcon aria-hidden="true" />
+          {activeCount === 0 ? null : (
+            <span className="absolute -top-1 -right-1 rounded-full bg-background p-0.5">
+              <span data-chip="" className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 type-label text-accent-foreground tabular-nums">
+                {activeCount}
+              </span>
+            </span>
+          )}
+        </SheetTrigger>
+      ) : (
+        <SheetTrigger render={<Button variant="outline" size="sm" aria-label={label} />}>
+          <ListFilterIcon data-icon="inline-start" aria-hidden="true" />
+          {t('story.filter.label')}
+          {activeCount === 0 ? null : <Badge variant="secondary">{activeCount}</Badge>}
+        </SheetTrigger>
+      )}
       <SheetContent side={isMobile ? 'bottom' : 'right'} closeLabel={t('common.close')}>
         <SheetHeader>
           <SheetTitle>{t('story.filter.label')}</SheetTitle>

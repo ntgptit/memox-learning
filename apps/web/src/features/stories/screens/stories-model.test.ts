@@ -44,16 +44,47 @@ function reading(storyId: string, overrides: Partial<ContinueReadingStory> = {})
 }
 
 describe('buildStoriesModel', () => {
-  it('puts the most recent unfinished story first and reads its place from the reading row (S31 Đọc tiếp)', () => {
+  it('keeps the most recent unfinished story on the stage and reads its place from the reading row (S31 Đọc tiếp)', () => {
     const stories = [story('a', { inLibrary: true }), story('b', { inLibrary: true })]
     const model = buildStoriesModel({ stories, continueReading: [reading('a', { isFinished: true, percent: 100 }), reading('b')], facets, search: {}, coverUrls: {} })
-    expect(model.hero?.id).toBe('b')
-    expect(model.hero?.reading).toMatchObject({ chapterId: 'b-c3', chapterNumber: 3, percent: 25 })
+    expect(model.stage?.kind).toBe('continue')
+    expect(model.stage?.story.id).toBe('b')
+    expect(model.stage?.story.reading).toMatchObject({ chapterId: 'b-c3', chapterNumber: 3, percent: 25 })
   })
 
-  it('has no hero when nothing is being read', () => {
-    const model = buildStoriesModel({ stories: [story('a')], continueReading: [], facets, search: {}, coverUrls: {} })
-    expect(model.hero).toBeNull()
+  it('invites the first library story that was never opened when nothing is being read (ST-C-STORIES-START)', () => {
+    const stories = [story('a'), story('b', { inLibrary: true }), story('c', { inLibrary: true })]
+    const model = buildStoriesModel({ stories, continueReading: [reading('b', { isFinished: true, percent: 100 })], facets, search: {}, coverUrls: {} })
+    expect(model.stage).toMatchObject({ kind: 'start', inLibrary: true, story: { id: 'c', reading: null } })
+  })
+
+  it('invites the newest story that was never opened when the library has none (ST-C-STORIES-START)', () => {
+    const stories = [story('a'), story('b'), story('c', { inLibrary: true })]
+    const model = buildStoriesModel({ stories, continueReading: [reading('a', { isFinished: true, percent: 100 }), reading('c', { isFinished: true, percent: 100 })], facets, search: {}, coverUrls: {} })
+    expect(model.stage).toMatchObject({ kind: 'start', inLibrary: false, story: { id: 'b' } })
+  })
+
+  it('does not call a story new when it was opened outside the library', () => {
+    const stories = [story('a'), story('b'), story('c', { inLibrary: true })]
+    const model = buildStoriesModel({ stories, continueReading: [reading('c', { isFinished: true, percent: 100 })], openedIds: ['a'], facets, search: {}, coverUrls: {} })
+    expect(model.stage).toMatchObject({ kind: 'start', inLibrary: false, story: { id: 'b' } })
+  })
+
+  it('never invites a story without chapters', () => {
+    const stories = [story('a', { inLibrary: true, chapterCount: 0 }), story('b', { chapterCount: 0 }), story('c')]
+    const model = buildStoriesModel({ stories, continueReading: [], facets, search: {}, coverUrls: {} })
+    expect(model.stage).toMatchObject({ kind: 'start', inLibrary: false, story: { id: 'c' } })
+  })
+
+  it('keeps the stage whatever the discover filters say', () => {
+    const stories = [story('a', { levelTagId: 'l1' }), story('b', { levelTagId: 'l2' })]
+    const model = buildStoriesModel({ stories, continueReading: [], facets, search: { level: 'l2' }, coverUrls: {} })
+    expect(model.stage).toMatchObject({ kind: 'start', story: { id: 'a' } })
+  })
+
+  it('has no story on the stage when every story was read to the end (ST-C-STORIES-ALL-READ)', () => {
+    const model = buildStoriesModel({ stories: [story('a')], continueReading: [reading('a', { isFinished: true, percent: 100 })], facets, search: {}, coverUrls: {} })
+    expect(model.stage).toBeNull()
   })
 
   it('lists the library with the stories being read first, each with its reading place', () => {
