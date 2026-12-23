@@ -1,5 +1,5 @@
 import { CheckIcon, ChevronRightIcon, RotateCcwIcon } from 'lucide-react'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useIntl } from 'react-intl'
 
 import { Badge } from '@/components/ui/badge'
@@ -51,7 +51,7 @@ export function StoryChapterList({ storyId, titleLang, chapters, onReset }: Stor
   const intl = useIntl()
   const [asked, setAsked] = useState<StoryPageChapter | null>(null)
   const [asking, setAsking] = useState(false)
-  const anyProgress = chapters.some(hasProgress)
+  const listId = useId()
   return (
     <>
       <ul data-part="rows" aria-label={t('story.detail.chapters')} className="flex flex-col divide-y divide-border">
@@ -59,16 +59,20 @@ export function StoryChapterList({ storyId, titleLang, chapters, onReset }: Stor
           const part = `rows/row${index === 0 ? '' : `-${index + 1}`}`
           const isCurrent = chapter.state === 'current'
           return (
-            <li key={chapter.id} data-part={part} className="flex items-center gap-1 py-1 first:pt-0 last:pb-0">
-              <AppLink
-                to="/stories/$storyId/chapters/$chapterId"
-                params={{ storyId, chapterId: chapter.id }}
+            <li key={chapter.id} data-part={part} className="py-1 first:pt-0 last:pb-0">
+              <div
                 className={cn(
-                  'flex min-h-20 min-w-0 flex-1 items-center gap-3 rounded-2xl px-3 py-3 motion-safe:transition-colors motion-safe:duration-150 md:gap-4 md:px-4',
-                  anyProgress && 'max-md:pr-1',
+                  'relative flex min-h-20 items-center gap-3 rounded-2xl px-3 py-3 motion-safe:transition-colors motion-safe:duration-150 md:gap-4 md:px-4',
                   isCurrent ? 'bg-pillar-story/20 hover:bg-pillar-story/30' : 'hover:bg-secondary/60',
                 )}
               >
+                <AppLink
+                  to="/stories/$storyId/chapters/$chapterId"
+                  params={{ storyId, chapterId: chapter.id }}
+                  aria-labelledby={`${listId}-${chapter.id}-title`}
+                  aria-describedby={chapter.state === 'unread' ? undefined : `${listId}-${chapter.id}-mark`}
+                  className="absolute inset-0 rounded-2xl"
+                />
                 <span
                   data-part={`${part}/rlead/lic`}
                   aria-hidden="true"
@@ -76,9 +80,9 @@ export function StoryChapterList({ storyId, titleLang, chapters, onReset }: Stor
                 >
                   {chapter.number}
                 </span>
-                <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2">
-                  <span className="flex min-w-0 flex-1 basis-56 flex-col gap-1">
-                    <span data-part={`${part}/rb/tt`} className="type-item text-foreground">
+                <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2">
+                  <div className="flex min-w-0 flex-1 basis-56 flex-col gap-1">
+                    <span id={`${listId}-${chapter.id}-title`} data-part={`${part}/rb/tt`} className="type-item text-foreground">
                       {intl.formatMessage(
                         { id: 'story.chapter.titled' },
                         {
@@ -98,27 +102,29 @@ export function StoryChapterList({ storyId, titleLang, chapters, onReset }: Stor
                         {t('story.chapter.wordCount', { count: chapter.wordCount })}
                       </span>
                     ) : null}
-                  </span>
-                  <ChapterMark part={`${part}/end/chip`} state={chapter.state} />
-                </span>
+                  </div>
+                  <div className="flex items-center empty:hidden">
+                    <span id={`${listId}-${chapter.id}-mark`} className="flex empty:hidden">
+                      <ChapterMark part={`${part}/end/chip`} state={chapter.state} />
+                    </span>
+                    {hasProgress(chapter) ? (
+                      <Button
+                        variant="quiet"
+                        size="icon"
+                        className="relative -my-2"
+                        aria-label={t('story.chapter.reset.action', { number: chapter.number })}
+                        onClick={() => {
+                          setAsked(chapter)
+                          setAsking(true)
+                        }}
+                      >
+                        <RotateCcwIcon aria-hidden="true" className="size-4" />
+                      </Button>
+                    ) : null}
+                  </div>
+                </div>
                 <ChevronRightIcon aria-hidden="true" className="size-5 shrink-0 text-link" />
-              </AppLink>
-              {hasProgress(chapter) ? (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                className="max-md:-mr-3"
-                  aria-label={t('story.chapter.reset.action', { number: chapter.number })}
-                  onClick={() => {
-                    setAsked(chapter)
-                    setAsking(true)
-                  }}
-                >
-                  <RotateCcwIcon aria-hidden="true" />
-                </Button>
-              ) : anyProgress ? (
-                <span aria-hidden="true" className="size-11 shrink-0 max-md:-mr-3" />
-              ) : null}
+              </div>
             </li>
           )
         })}

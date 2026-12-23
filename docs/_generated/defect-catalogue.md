@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 19 | 2 | 4 | 0 | 7 | 32 |
+| Lỗi kỹ thuật | 19 | 2 | 4 | 0 | 8 | 33 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 2 | 4 |
-| **Tổng** | **21** | **2** | **4** | **0** | **9** | **36** |
+| **Tổng** | **21** | **2** | **4** | **0** | **10** | **37** |
 
 Chưa sửa (`OPEN`): **4**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **36/36** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **37/37** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -60,6 +60,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size) | Lượt đêm 2026-12-22 đỏ ở test đo thời gian, ebook-art-gen và 59 dòng đo giao diện | verification-gap | minor | OPEN | gate |
 | [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug) | Test pointerMatches đỏ vì Chromium mới không còn làm mất pointer coarse sau khi chụp fullPage | compat | minor | FIXED | gate |
 | [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second) | Nhớ lại: đồng hồ chạy khi app bị ẩn, có lúc hiện 11 giây | async-state | minor | FIXED | agent |
+| [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced) | Nút đặt lại tiến độ chương nằm xấu ở cuối hàng, ngang hàng với mũi tên và lặp ở mọi dòng | ui-regression | minor | FIXED | user |
 | [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph) | Lưu chương truyện ghi lại mọi đoạn dù không đổi, máy người đọc tải lại cả chương | performance | minor | FIXED | agent |
 | [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges) | Trang một bộ thẻ có 24 mép lệch 1,5–8 px và một chữ điều khiển xuống dòng ở hàng thẻ | other | minor | OPEN | agent |
 | [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish) | Minh hoạ mặc định của bộ thẻ trông trẻ con, như đồ chơi | other | minor | FIXED | user |
@@ -87,6 +88,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds) | Mở chương truyện rất chậm khi truyện nằm trong thư viện, LEFT JOIN tới view PowerSync quét cả bảng | performance | major | FIXED | user | Kiến trúc load truyện của backend đang có vấn đề, load rất chậm. Điều tra nguyên nhân | Test repository dựng bảng thật với vài dòng, không phải view trên JSON của PowerSync, nên không lộ query plan và luôn nhanh. packaged-sql chỉ kiểm câu biên dịc… |
 | [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) | Icon buttons and mastery indicator in deck card list had no visible tooltips on hover | a11y | minor | FIXED | user | item icon trong màn hình chả có tooltip gì? đọc người dùng cả hiểu gì | Unit tests and axe checks only verified `aria-label` (for screen readers) and click handlers, never checking whether sighted users get visible tooltips on hove… |
 | [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales) | Thẻ hiện mức thuộc 5 nấc cạnh hộp ôn 1..7, và số nấc khác nhau giữa danh sách thẻ và Tiến độ | rule-ambiguity | minor | FIXED | user | Dự án có vẻ đang có lẫn lộn giữa 2 khái niệm 5 nấc và 7 box trong app. Thiết kế ban đầu là 7box | Test của từng công thức chỉ kiểm công thức đó, không test nào so cùng một thẻ giữa hai màn; test của danh sách thẻ khẳng định "Hộp 1" và "0 nấc" cùng lúc mà co… |
+| [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced) | Nút đặt lại tiến độ chương nằm xấu ở cuối hàng, ngang hàng với mũi tên và lặp ở mọi dòng | ui-regression | minor | FIXED | user | Cái vị trí nút reset đặt xấu thế? | Agent có xem ảnh 360 px nhưng dữ liệu mẫu chỉ có vài chương đã đọc và tên ngắn, và chỉ soát thẳng hàng, vùng chạm, tràn; không soát việc phụ có nổi bằng việc c… |
 | [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish) | Minh hoạ mặc định của bộ thẻ trông trẻ con, như đồ chơi | other | minor | FIXED | user | Vẽ lại svg cho toàn bộ svg sử dụng cho bộ thẻ. Nhìn đang rất trẻ con, không chuyên nghiệp lắm | Test chỉ kiểm khung, token và số phần tử; không có phép đo nào cho vẻ trẻ con, và lần duyệt trước chỉ có một phong cách nên không có gì để so. |
 
 ## Pattern kỹ thuật
@@ -106,7 +108,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `access-control-gap` | 0 | — |
 | `environment-assumption` | 4 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug), [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load), [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load) |
 | `evidence-misleading` | 0 | — |
-| `unmeasured-assumption` | 2 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds) |
+| `unmeasured-assumption` | 3 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced), [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds) |
 | `requirement-misread` | 0 | — |
 | `visual-hierarchy-gap` | 3 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips), [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges) |
 | `implicit-state-clobbered` | 1 | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) |
@@ -201,6 +203,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 
 - [ ] `test`: Kiểm tra StudyCard có Header giữ vạch trong luồng flex và thẻ không có Header không sinh study-card-rule. ([2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus))
 - [ ] `test`: Cấm các class focus-visible:ring-* cạnh tranh trên trường nhập và focus-visible:border-ring trên Button/TabsTrigger/Toggle/Badge. ([2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus))
+- [ ] `test`: Nút đặt lại đứng ngay sau nhãn của chương, không nằm trong link, và mũi tên là phần tử cuối của hàng. ([2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced))
+- [ ] `guard`: verify:screen hiểu link rỗng phủ cả hàng không che chữ, và vẫn bắt link có nền hay có chữ riêng. ([2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced))
 - [ ] `test`: Mở mỗi chương thì trang về đầu đúng một lần. ([2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll))
 - [ ] `test`: Nút sang chương sau gửi giờ bấm; chỗ đọc cũ hơn giờ đó bị bỏ, mới hơn thì giữ. ([2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll))
 
@@ -1238,6 +1242,44 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `convention`: business-rules §5 ghi summarizeSrsBox là nguồn duy nhất của số đoạn, cấm quy đổi hộp sang thang khác.
 - **File liên quan:** `apps/web/src/features/decks/screens/deck-card-rows.ts`, `apps/web/src/features/decks/screens/search-model.ts`, `apps/web/src/features/decks/ui/deck-card-row.tsx`, `apps/web/src/features/decks/ui/search-results.tsx`, `apps/web/src/features/stats/domain/box-counts.ts`, `apps/web/src/features/stats/data/stats-reader.ts`, `apps/web/src/shared/ui/objects/box-meter.tsx`, `apps/web/src/features/srs/domain/box-position.ts`
 - **Thẻ:** `srs`, `box`, `mastery`, `two-sources`
+
+<a id="2026-12-23-chapter-reset-button-misplaced"></a>
+### 2026-12-23-chapter-reset-button-misplaced — Nút đặt lại tiến độ chương nằm xấu ở cuối hàng, ngang hàng với mũi tên và lặp ở mọi dòng
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `unmeasured-assumption`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** stories
+- **Người dùng nói:**
+  > Cái vị trí nút reset đặt xấu thế?
+- **Triệu chứng:**
+  Trên điện thoại, mỗi hàng chương có hai biểu tượng tím cạnh nhau ở cuối hàng; mũi tên bị đẩy vào trong và tên chương hẹp lại.
+- **Nguyên nhân trực tiếp:**
+  Nút dùng biến thể ghost màu link, đặt thành một cột 44 px riêng bên ngoài link của hàng, sau mũi tên.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao nhìn xấu? Hành động hiếm dùng có cùng màu, cùng cỡ và đứng cạnh mũi tên của việc chính.
+  2. Vì sao nó đứng ở cuối hàng? Cả hàng là một link, không đặt được nút bên trong, nên nút bị đẩy ra ngoài.
+  3. Vì sao không đổi cấu trúc hàng? Agent chọn cách ít sửa nhất rồi coi bố cục là đạt.
+  4. Vì sao không bị chặn? Ảnh kiểm chỉ có dữ liệu nhẹ, không có trường hợp mọi hàng đều có nút.
+- **Nguyên nhân gốc:**
+  Thêm hành động phụ vào hàng danh sách theo chỗ dễ đặt nhất, và duyệt ảnh với dữ liệu không giống người dùng thật.
+- **Cách sửa:**
+  Nút nằm ngay sau nhãn "Đã đọc" hoặc "Đang đọc", màu chữ phụ, biểu tượng 16 px, vùng chạm vẫn 44 px. Một link phủ cả hàng nên bấm đâu cũng mở chương; mũi tên trở lại mép phải ở mọi hàng, bỏ cột trống.
+- **Phát hiện thế nào:**
+  Người dùng gửi ảnh chụp production với truyện có mọi chương đã đọc.
+- **Vì sao lọt qua các kiểm tra:**
+  Agent có xem ảnh 360 px nhưng dữ liệu mẫu chỉ có vài chương đã đọc và tên ngắn, và chỉ soát thẳng hàng, vùng chạm, tràn; không soát việc phụ có nổi bằng việc chính không (DESIGN.md luật 3).
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Hàng chương ở trang truyện, gồm mở chương, viền focus và tên đọc cho trình đọc màn hình (nhãn trạng thái chuyển sang phần mô tả của link).
+  - Đã kiểm: Unit test của stories; đo trên Chromium ở 360 và 1440 px cho mũi tên cùng một toạ độ x ở mọi hàng, bấm nút mở hộp hỏi, bấm mép phải hàng mở chương.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'ChevronRightIcon' apps/web/src/features -l | xargs rg -ln 'size="icon"'`
+  - Kết luận: Đã xem từng file khớp. Nút biểu tượng ở các file đó là nút chuyển slide hoặc tháng, nút trên thanh, hoặc menu của hàng bảng; mũi tên cùng file nằm ở nút hay hàng khác, không đứng cạnh nút phụ.
+- **Phòng ngừa:**
+  - `test`: Nút đặt lại đứng ngay sau nhãn của chương, không nằm trong link, và mũi tên là phần tử cuối của hàng. (`apps/web/src/features/stories/ui/story-page-view.test.tsx`)
+  - `guard`: verify:screen hiểu link rỗng phủ cả hàng không che chữ, và vẫn bắt link có nền hay có chữ riêng. (`scripts/verify-screen-covered-text.test.mjs`)
+- **File liên quan:** `scripts/verify-screen-covered-text.mjs`, `apps/web/src/features/stories/ui/story-chapter-list.tsx`
+- **Thẻ:** `layout`, `row`, `secondary-action`, `reset`
 
 <a id="2026-12-23-chapter-save-rewrites-every-paragraph"></a>
 ### 2026-12-23-chapter-save-rewrites-every-paragraph — Lưu chương truyện ghi lại mọi đoạn dù không đổi, máy người đọc tải lại cả chương

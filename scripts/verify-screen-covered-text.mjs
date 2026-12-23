@@ -4,7 +4,8 @@
 // visible control; a failure is an overlap over 1 px each way where, at its centre, the topmost element is the control.
 // Left out: the part of a line its box clips (sr-only text, a line cut off). As hit-overlap does: the control's own text and the text of its <label>; controls or text under a modal (inert, aria-hidden) or hidden;
 // a control in a fixed or sticky frame against text outside it (the page scrolls under the frame), or in an open popup (menu, listbox, dialog, popover)
-// against text outside it (drawn over the page on purpose); text in svg.
+// against text outside it (drawn over the page on purpose); text in svg; an empty, see-through link over
+// the row whose text names it (it hides nothing).
 // collectCoveredText runs in the page (page.evaluate); the rule is a pure function, so the unit tests cover it.
 
 /** Runs in the page: [{ control, text, width, height }] for every line of text a control is drawn over. */
@@ -39,8 +40,15 @@ export function collectCoveredText() {
     }
     return out
   }
+  // A row opened by one link laid over it (a second button in the row cannot sit inside the link): an empty link named by the row's text draws nothing.
+  const seeThroughLink = (element) => {
+    if (!element.matches('a[href][aria-labelledby]') || element.childNodes.length > 0) return false
+    const style = getComputedStyle(element)
+    return style.backgroundColor === 'rgba(0, 0, 0, 0)' && style.backgroundImage === 'none' && style.backdropFilter === 'none'
+      && ['::before', '::after'].every((pseudo) => ['none', 'normal'].includes(getComputedStyle(element, pseudo).content))
+  }
   const controls = [...document.querySelectorAll(CONTROLS)]
-    .filter((element) => reachable(element) && visible(element))
+    .filter((element) => reachable(element) && visible(element) && !seeThroughLink(element))
     .map((element) => ({ element, box: clipped(element.parentElement ?? element, element.getBoundingClientRect()), frame: frameOf(element), layer: layerOf(element), labels: [...(element.labels ?? [])] }))
     .filter(({ box }) => box.right - box.left > 1 && box.bottom - box.top > 1)
   const lines = []
