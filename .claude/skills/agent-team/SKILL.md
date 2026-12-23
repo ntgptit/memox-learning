@@ -27,7 +27,7 @@ Có **hai cách chạy team**, chọn theo nơi Lead đang chạy:
 
 **A. Phiên cloud (claude.ai/code, app điện thoại): mỗi vai trò là một phiên cloud con.** Phiên cloud chạy headless, nên agent teams không tạo được teammate: Agent tool có `name` vẫn chỉ ra subagent (đã thử 2026-11-16, phiên "Agent team setup"). Ở đây Lead dựng team bằng phiên con:
 
-1. **Tạo phiên con** bằng `create_session` cho từng vai trò cần dùng. Lead (chủ dự án đã yêu cầu bằng `/agent-team`) tự tạo, không hỏi chủ dự án từng lần (chủ dự án chốt 2026-12-09); **tối đa 3 phiên con chạy cùng lúc**, kể cả phiên soát (Reviewer): đủ 3 thì chờ một phiên xong rồi mới tạo phiên mới. Phiên con không tự tạo phiên; trong `prompt` của phiên con ghi rõ điều này.
+1. **Tạo phiên con** bằng `create_session` cho từng vai trò cần dùng. Lead (chủ dự án đã yêu cầu bằng `/agent-team`) tự tạo, không hỏi chủ dự án từng lần (chủ dự án chốt 2026-12-09); **tối đa 6 phiên con chạy cùng lúc** (chủ dự án 2026-12-23, trước đó là 3), kể cả phiên soát (Reviewer): đủ 6 thì chờ một phiên xong rồi mới tạo phiên mới. Phiên con không tự tạo phiên; trong `prompt` của phiên con ghi rõ điều này.
    - `model` và `effort` theo bảng trên (`claude-opus-5-6` / `claude-sonnet-5-6` / `claude-haiku-5-5`, `medium`). Việc ở cột Haiku: tạo phiên con của vai trò đó với `model: claude-haiku-5-5`.
    - `append_system_prompt`: thân file `.claude/agents/<role>.md` (bỏ frontmatter), rồi chép **nguyên văn** đoạn sau (thay `<…>`):
      > Bạn là phiên con vai trò <role> của Lead `<session id của Lead>`. Báo kết quả cho Lead bằng tool `mcp__claude-code-remote__send_message` với `session_id` = `<session id của Lead>` (nếu tool chưa có thì nạp bằng ToolSearch `select:mcp__claude-code-remote__send_message`). KHÔNG dùng tool `SendMessage`: nó chỉ nhắn agent trong cùng phiên và không tới được Lead. Gửi xong phải thấy kết quả thành công; nếu lỗi thì thử lại đúng tool trên, vẫn lỗi thì ghi rõ lỗi ở cuối câu trả lời. Tin của Lead tới trong lúc bạn đang làm nằm trong hàng đợi thông báo, không tự hiện ra: sau mỗi commit (và trước khi bắt đầu một màn hay một việc mới) gọi `ReadNotifications` (nạp bằng ToolSearch `select:ReadNotifications` nếu chưa có) và làm theo tin đổi thứ tự hay phạm vi ngay ở bước kế tiếp; không làm được thì trả lời lý do.
@@ -64,7 +64,7 @@ Phiên con không dùng chung task list; Lead giữ danh sách việc và trạn
   - merge nhánh vào `main`.
 
   Cách làm:
-  - Lead mở phiên Reviewer, tính vào giới hạn 3 phiên. Brief nêu: việc cần duyệt, các phương án, căn cứ (luật, số đo, ảnh, diff, kết quả gate), phương án Lead chọn.
+  - Lead mở phiên Reviewer, tính vào giới hạn 6 phiên. Brief nêu: việc cần duyệt, các phương án, căn cứ (luật, số đo, ảnh, diff, kết quả gate), phương án Lead chọn.
   - Reviewer chỉ đọc, đo và chụp, rồi trả lời ĐẠT hoặc KHÔNG ĐẠT kèm căn cứ.
   - ĐẠT thì Lead tự làm, không hỏi chủ dự án.
   - KHÔNG ĐẠT có căn cứ thì Lead sửa theo, hoặc bàn lại một lượt. Hai bên vẫn không thống nhất thì mới hỏi chủ dự án.
@@ -104,7 +104,7 @@ Phiên con không dùng chung task list; Lead giữ danh sách việc và trạn
 
 **Luật khi làm theo team**
 
-- Lead chỉ lập team khi chủ dự án yêu cầu trong phiên. Khi đã được yêu cầu, Lead tự tạo phiên cloud con (tối đa 3 chạy cùng lúc, mục A.1), không hỏi từng lần; subagent trong phiên (`Agent`, `Task`, `Workflow`, kể cả teammate ở cách B) vẫn phải hỏi chủ dự án từng lần theo `CLAUDE.md`. Phiên con không tự tạo phiên hay subagent.
+- Lead chỉ lập team khi chủ dự án yêu cầu trong phiên. Khi đã được yêu cầu, Lead tự tạo phiên cloud con (tối đa 6 chạy cùng lúc, mục A.1), không hỏi từng lần; subagent trong phiên (`Agent`, `Task`, `Workflow`, kể cả teammate ở cách B) vẫn phải hỏi chủ dự án từng lần theo `CLAUDE.md`. Phiên con không tự tạo phiên hay subagent.
 - **Lập team đúng cách ở cách B:** mỗi teammate là một lần gọi Agent tool **có `name`** (tên ngắn, ví dụ `ba`, `ui`, `be`, `qa`, `deploy`) và `subagent_type` là agent type của vai trò; không dùng `subagent_type: "fork"`, không truyền `isolation`. Gọi không có `name` thì chỉ ra subagent, không ra teammate. Lead tạo task trong task list chung và giao việc qua `SendMessage` theo tên. Ngoài lúc được yêu cầu lập team, Lead không đặt `name` cho subagent (khi agent teams bật, subagent có tên sẽ thành teammate).
 - Không thay Sonnet bằng Haiku cho toàn bộ UI Dev, BE Dev hay Tester; chỉ giao Haiku việc ở cột cuối. Teammate chạy Haiku gặp việc vượt phạm vi (bố cục, state, migration, RLS, transaction, sync) thì dừng và nhắn Lead để chuyển Sonnet.
 - Mỗi teammate sở hữu một nhóm file riêng; hai teammate không sửa cùng một file.
