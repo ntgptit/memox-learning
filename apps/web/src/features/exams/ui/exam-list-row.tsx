@@ -62,15 +62,13 @@ function ExamSkillBadges({ sections }: { sections: ExamListItem['sections'] }) {
 function Trace({ item }: { item: ExamListItem }) {
   const t = useT()
   if (item.myOpenAttempts > 0) return <Badge variant="secondary">{t('exam.status.in_progress')}</Badge>
-  if (item.myAttempts === 0) return <span className="inline-flex min-h-7 items-center type-meta text-muted-foreground">{t('exam.row.notStarted')}</span>
+  if (item.myAttempts === 0) return <span className="type-meta text-muted-foreground">{t('exam.row.notStarted')}</span>
   const text = item.myBest === null ? t('exam.row.attempts', { count: item.myAttempts }) : t('exam.row.attemptsBest', { count: item.myAttempts, score: item.myBest.score, max: item.myBest.max })
-  return <span className="inline-flex min-h-7 items-center type-meta text-muted-foreground tabular-nums">{text}</span>
+  return <span className="type-meta text-muted-foreground tabular-nums">{text}</span>
 }
 
-export function ExamListRow({ item, withFeatures = false, chevron = withFeatures, part }: { item: ExamListItem; withFeatures?: boolean; chevron?: boolean; part?: string }) {
+export function ExamListRow({ item, part }: { item: ExamListItem; part: string }) {
   const t = useT()
-  const size = sizeLine(t, item.sections, item.questionCount)
-  const features = withFeatures ? featuresLine(t, item.features) : ''
   return (
     <li className="min-w-0">
       <AppLink to="/exams/$examId" params={{ examId: item.examId }} data-part={part} className={EXAM_ROW_LINK}>
@@ -78,10 +76,9 @@ export function ExamListRow({ item, withFeatures = false, chevron = withFeatures
           part={part}
           lead={<ExamSkillLead sections={item.sections} />}
           title={item.title}
-          badge={<ExamSkillBadges sections={item.sections} />}
-          meta={features === '' ? size : t('exam.row.features', { size, features })}
+          meta={sizeLine(t, item.sections, item.questionCount)}
           trailing={<Trace item={item} />}
-          chevron={chevron}
+          chevron
         />
       </AppLink>
     </li>

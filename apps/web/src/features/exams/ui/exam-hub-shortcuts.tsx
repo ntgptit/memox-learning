@@ -18,6 +18,7 @@ export interface MistakeSummary {
 export interface ExamHubShortcutsProps {
   mistakeSummary?: MistakeSummary
   beside: boolean
+  className?: string
 }
 
 function mistakesBody(t: Translate, { dueCount, total }: MistakeSummary): string {
@@ -25,7 +26,7 @@ function mistakesBody(t: Translate, { dueCount, total }: MistakeSummary): string
   return total > 0 ? t('exam.hub.quickMistakesClear', { total }) : t('exam.hub.quickMistakesEmpty')
 }
 
-export function ExamHubShortcuts({ mistakeSummary = { dueCount: 0, total: 0 }, beside }: ExamHubShortcutsProps) {
+export function ExamHubShortcuts({ mistakeSummary = { dueCount: 0, total: 0 }, beside, className }: ExamHubShortcutsProps) {
   const t = useT()
   const shortcuts = [
     { to: '/exams/sprint', icon: ZapIcon, tile: 'bg-pillar-exam text-pillar-exam-foreground', title: t('exam.hub.quickSprintTitle'), body: t('exam.hub.quickSprintBody', { minutes: MICRO_SPRINT_SECONDS / 60 }), due: 0 },
@@ -36,7 +37,7 @@ export function ExamHubShortcuts({ mistakeSummary = { dueCount: 0, total: 0 }, b
     { to: '/exams/listening', icon: HeadphonesIcon, tile: 'bg-pillar-class text-pillar-class-foreground', title: t('exam.hub.quickListeningTitle'), body: t('exam.hub.quickListeningBody'), due: 0 },
   ] as const
   return (
-    <nav aria-label={t('exam.hub.shortcuts')} data-part="quick">
+    <nav aria-label={t('exam.hub.shortcuts')} data-part="quick" className={className}>
       <ul className={cn('grid grid-cols-3 gap-x-2 gap-y-5 md:grid-cols-6', beside && 'lg:flex lg:h-full lg:flex-col lg:justify-between lg:gap-y-0')}>
         {shortcuts.map(({ to, icon: Icon, tile, title, body, due }, index) => {
           const part = `quick/${nth('q', index)}`

@@ -11,17 +11,25 @@ import { AnswerSheet, WritingSheet } from './exam-format-sheets'
 import { SKILL_LABEL, type Translate } from './use-exam-text'
 
 const WRITING_FORMAT_CODE = 'topik-ii'
+const DELIVERY_AT_END = /^(.*\S)\s+(\([^()]+\))$/u
 
 function levelsOf(t: Translate, { levelMin, levelMax }: ExamFormat): string | null {
   if (levelMin === null || levelMax === null) return null
   return levelMin === levelMax ? t('exam.hub.level', { level: levelMin }) : t('exam.hub.levels', { min: levelMin, max: levelMax })
 }
 
+function headingOf(t: Translate, format: ExamFormat): { title: string; levels: string | null } {
+  const levels = levelsOf(t, format)
+  const [, title, delivery] = DELIVERY_AT_END.exec(format.name) ?? []
+  if (levels === null || title === undefined || delivery === undefined) return { title: format.name, levels }
+  return { title, levels: `${levels} ${delivery}` }
+}
+
 export function ExamFormatCard({ format, part }: { format: ExamFormat; part: string }) {
   const t = useT()
   const writing = format.code === WRITING_FORMAT_CODE
   const Sheet = writing ? WritingSheet : AnswerSheet
-  const levels = levelsOf(t, format)
+  const { title, levels } = headingOf(t, format)
   const skills = format.skills.length === 0 ? null : format.skills.map((skill) => t(SKILL_LABEL[skill])).join(', ')
   return (
     <li className="@container min-w-0">
@@ -36,12 +44,12 @@ export function ExamFormatCard({ format, part }: { format: ExamFormat; part: str
         )}
       >
         <span data-part={`${part}/stack`} className="flex min-w-0 flex-col items-start @3xs:max-md:justify-center md:self-stretch">
-          <span data-part={`${part}/stack/h2`} className="type-title md:max-lg:type-heading">{format.name}</span>
+          <span data-part={`${part}/stack/h2`} className="break-keep type-title md:max-lg:type-heading">{title}</span>
           {levels === null && skills === null ? null : (
             <span data-part={`${part}/stack/meta`} className="type-meta text-muted-foreground md:mt-1 md:type-body">
-              {levels === null ? null : <span className="max-md:block">{levels}</span>}
-              {levels === null || skills === null ? null : <span className="max-md:hidden">. </span>}
-              {skills === null ? null : <span className="max-md:block">{skills}</span>}
+              {levels === null ? null : <span className="max-lg:block">{levels}</span>}
+              {levels === null || skills === null ? null : <span className="max-lg:hidden">. </span>}
+              {skills === null ? null : <span className="max-lg:block">{skills}</span>}
             </span>
           )}
           <span data-part={`${part}/stack/meta-2`} className="type-body text-muted-foreground max-md:hidden">{t('exam.hub.formatCount', { count: format.examCount })}</span>

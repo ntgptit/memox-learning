@@ -43,6 +43,22 @@ describe('ExamHubStage with an attempt in progress (ST-C-EXAM-HUB-IN-PROGRESS, A
     assertScreenContracts(container)
   })
 
+  it('throws the shadow of the page it lies on, not the darker one of its own dark scope', async () => {
+    const { unmount } = await renderWithRouter(<ExamHubStage item={resume()} />)
+    const block = await screen.findByRole('region', { name: 'TOPIK I kỳ 102' })
+    expect(block).not.toHaveClass('shadow-paper-lift')
+    expect(block.parentElement).toHaveClass('shadow-paper-lift', 'rounded-4xl')
+    expect(block.parentElement).not.toHaveClass('dark')
+    unmount()
+    renderWithIntl(<ExamHubStageSkeleton />)
+    expect(screen.getByRole('status').parentElement).toHaveClass('shadow-paper-lift')
+  })
+
+  it('never breaks a Korean word of the title in two', async () => {
+    await renderWithRouter(<ExamHubStage item={resume({ title: 'TOPIK II 제102회 듣기' })} />)
+    expect(await screen.findByRole('heading', { name: 'TOPIK II 제102회 듣기' })).toHaveClass('break-keep', 'line-clamp-2')
+  })
+
   it('says the progress once to a screen reader: the bar has the words, the big number is a picture', async () => {
     await renderWithRouter(<ExamHubStage item={resume()} />)
     expect(await screen.findByRole('progressbar', { name: 'Làm bài thi cả đề, đã trả lời 23 trên 70' })).toHaveAttribute('aria-valuenow', '33')

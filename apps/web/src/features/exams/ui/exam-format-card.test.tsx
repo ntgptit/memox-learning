@@ -25,6 +25,14 @@ describe('ExamFormatCard (ACT-C-EXAM-HUB-FORMAT, TPK-CLI-02)', () => {
     for (const words of ['TOPIK I', 'Cấp 1–2', 'Nghe, Đọc', '20 đề đang mở', 'Xem đề']) expect(within(link).getByText(words)).toBeInTheDocument()
   })
 
+  it('writes the delivery that ends a format name on the level line, so the title keeps to one line on a phone', async () => {
+    const { link, unmount } = await card({ ...topikTwo, name: 'TOPIK II (PBT)' })
+    for (const words of ['TOPIK II', 'Cấp 3–6 (PBT)']) expect(within(link).getByText(words)).toBeInTheDocument()
+    unmount()
+    const bare = await card({ ...topikTwo, name: 'TOPIK II (PBT)', levelMin: null, levelMax: null })
+    expect(within(bare.link).getByText('TOPIK II (PBT)')).toBeInTheDocument()
+  })
+
   it('writes the exam parts as words, not as chips', async () => {
     const { container } = await card(topikOne)
     expect(container.querySelector('[data-slot="badge"]')).toBeNull()

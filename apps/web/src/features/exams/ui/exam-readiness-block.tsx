@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from 'motion/react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useT } from '@/shared/hooks/use-t'
+import { glueLastWord } from '@/shared/lib/glue-last-word'
 import { clampPercent } from '@/shared/lib/percent'
 import { cn } from '@/shared/lib/utils'
 import { AppLink } from '@/shared/ui'
@@ -102,9 +103,9 @@ export function ExamReadinessBlock({ formatName, target, readiness, onConfigure 
         <p className="type-meta text-muted-foreground tabular-nums md:col-start-2 md:row-start-1">{t('exam.readiness.dailyHint', { minutes: readiness.recommendedDailyMinutes })}</p>
       </div>
 
-      <Button variant="link" data-part="goal/btn" onClick={onConfigure} className="justify-self-start px-0 md:col-start-2 md:row-start-1">
+      <Button variant="link" size="sm" data-part="goal/btn" onClick={onConfigure} className="justify-self-start px-0 md:col-start-2 md:row-start-1 md:self-center">
         {t('exam.readiness.editGoal')}
-        <ChevronRightIcon data-icon="inline-end" aria-hidden="true" />
+        <ChevronRightIcon aria-hidden="true" />
       </Button>
 
       {readiness.topLeverages.length > 0 ? (
@@ -116,7 +117,7 @@ export function ExamReadinessBlock({ formatName, target, readiness, onConfigure 
                 <div className="flex min-w-0 flex-col gap-0.5">
                   <span className="truncate type-item text-foreground">{leverage.instruction}</span>
                   <span className="type-meta text-muted-foreground">
-                    {t(SKILL_LABEL[leverage.skill])} · {t('exam.readiness.leverageLoss', { points: leverage.averageLostPoints })}
+                    {glueLastWord(`${t(SKILL_LABEL[leverage.skill])} · ${t('exam.readiness.leverageLoss', { points: leverage.averageLostPoints })}`)}
                   </span>
                 </div>
                 <AppLink to="/exams/sprint" search={{ skill: leverage.skill, focus: leverage.focus }} className={GROUP_LINK}>
