@@ -2416,7 +2416,7 @@ states:
   category: data
   state: Loaded
   trigger: Data available
-  expected: 'M31 Q31.1: outer --surface-tint backdrop with dark bg-stage bg-stage-exam hero, quick-action Bento cards for Micro-Sprint and Mistake Vault (exam.hub.quickMistakesEmpty when empty), ExamReadinessCard, elevated running attempt cards (exam.hub.badgeRunning + inline progress bar), format cards on --surface-raised Bento surfaces, practice/test rows, and a single Exam History entry at the bottom'
+  expected: 'M31 Q31.1: outer --surface-tint backdrop with dark bg-stage bg-stage-exam hero, quick-action Bento cards for Micro-Sprint and Mistake Vault (exam.hub.quickMistakesEmpty when empty), ExamReadinessCard, elevated running attempt cards under the exam.hub.open heading (inline progress bar, no in-progress badge on the card: the heading already says it, owner 2026-12-23), format cards on --surface-raised Bento surfaces, practice/test rows, and a single Exam History entry at the bottom'
   verify: e2e+visual
 - id: ST-C-EXAM-HUB-FORMATS
   screen: SCR-C-EXAM-HUB
@@ -2465,7 +2465,7 @@ states:
   category: data
   state: Loaded
   trigger: Data available
-  expected: 'M32 Q32.1: outer --surface-tint backdrop with dark bg-stage bg-stage-exam hero and raised --surface-raised Bento list; every running attempt latest first, each a strip with gradient ring, scope, answered count and Làm tiếp'
+  expected: 'M32 Q32.1: outer --surface-tint backdrop with dark bg-stage bg-stage-exam hero and raised --surface-raised Bento list; every running attempt latest first, each a strip with gradient ring, scope, answered count and Làm tiếp (no in-progress badge, owner 2026-12-23)'
   verify: unit+visual
 - id: ST-C-EXAM-OPEN-OFFLINE
   screen: SCR-C-EXAM-OPEN
@@ -3057,7 +3057,7 @@ states:
   category: domain
   state: Resume existing session
   trigger: Unfinished attempt
-  expected: Resume row
+  expected: Resume row under the exam.hub.open heading, no in-progress badge on the row (owner 2026-12-23)
   verify: e2e
 - id: ST-C-EXAM-HISTORY-OTHER-SCALE
   screen: SCR-C-EXAM-HISTORY

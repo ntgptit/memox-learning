@@ -732,7 +732,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | ST-C-EXAM-HUB-LOADING | data | Loading | Local database query pending | Status line announced (role=status); no layout jump when data arrives |
 | ST-C-EXAM-HUB-ERROR | data | Error | Catalogue read fails | exam.hub.errorTitle + exam.retry |
 | ST-C-EXAM-HUB-EMPTY | data | Empty | No published exam | exam.hub.emptyTitle/Body |
-| ST-C-EXAM-HUB-LOADED | data | Loaded | Data available | M31 Q31.1: outer --surface-tint backdrop with dark bg-stage bg-stage-exam hero, quick-action Bento cards for Micro-Sprint and Mistake Vault (exam.hub.quickMistakesEmpty when empty), ExamReadinessCard, elevated running attempt cards (exam.hub.badgeRunning + inline progress bar), format cards on --surface-raised Bento surfaces, practice/test rows, and a single Exam History entry at the bottom |
+| ST-C-EXAM-HUB-LOADED | data | Loaded | Data available | M31 Q31.1: outer --surface-tint backdrop with dark bg-stage bg-stage-exam hero, quick-action Bento cards for Micro-Sprint and Mistake Vault (exam.hub.quickMistakesEmpty when empty), ExamReadinessCard, elevated running attempt cards under the exam.hub.open heading (inline progress bar, no in-progress badge on the card: the heading already says it, owner 2026-12-23), format cards on --surface-raised Bento surfaces, practice/test rows, and a single Exam History entry at the bottom |
 | ST-C-EXAM-HUB-FORMATS | data | Several exam formats | Two or more formats have a published exam | One card a format side by side on --surface-raised Bento cards (a scrolling row on a phone, equal-height grid from md with card-row-bottom = 0) with native 1:1 ExamPaper size sm (no CSS scale-75); the matching parts of the cards (name, levels, skill chips, exam count) sit at the same height |
 | ST-C-EXAM-HUB-OFFLINE | connectivity | Offline | No network | Downloaded exams usable; online-only data shows exam.error.network + retry |
 | ST-C-EXAM-HUB-IN-PROGRESS | domain | Resume existing session | Unfinished attempt | Resume row |
@@ -793,7 +793,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | ST-C-EXAM-OPEN-LOADING | data | Loading | Local database query pending | Two strip skeletons in a role=status named common.loading |
 | ST-C-EXAM-OPEN-ERROR | data | Error | Read fails | exam.open.errorTitle + retry |
 | ST-C-EXAM-OPEN-EMPTY | data | Empty | No running attempt (all submitted or discarded) | exam.open.emptyTitle/Body + button back to the hub |
-| ST-C-EXAM-OPEN-LOADED | data | Loaded | Data available | M32 Q32.1: outer --surface-tint backdrop with dark bg-stage bg-stage-exam hero and raised --surface-raised Bento list; every running attempt latest first, each a strip with gradient ring, scope, answered count and Làm tiếp |
+| ST-C-EXAM-OPEN-LOADED | data | Loaded | Data available | M32 Q32.1: outer --surface-tint backdrop with dark bg-stage bg-stage-exam hero and raised --surface-raised Bento list; every running attempt latest first, each a strip with gradient ring, scope, answered count and Làm tiếp (no in-progress badge, owner 2026-12-23) |
 | ST-C-EXAM-OPEN-DISCARD | interaction | Destructive confirmation | Discard chosen in the row's ⋯ menu | ConfirmDialog exam.discard.title/body/confirm; exam.discard.done on success, exam.discard.failed on failure (the row stays) |
 | ST-C-EXAM-OPEN-OFFLINE | connectivity | Offline | No network | Works fully (attempts are on the device) |
 
@@ -1157,7 +1157,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | ST-C-EXAM-HISTORY-ERROR | data | Error | Read fails | exam.history.errorTitle + retry |
 | ST-C-EXAM-HISTORY-EMPTY | data | Empty | No attempt | exam.history.emptyTitle/Body |
 | ST-C-EXAM-HISTORY-LOADED | data | Loaded | Data available | M32 Q32.1: outer --surface-tint backdrop with dark bg-stage bg-stage-exam hero, raised --surface-raised Bento format picker and attempts list (attempts of an old exam version labelled); no progress chart (concept S30) |
-| ST-C-EXAM-HISTORY-IN-PROGRESS | domain | Resume existing session | Unfinished attempt | Resume row |
+| ST-C-EXAM-HISTORY-IN-PROGRESS | domain | Resume existing session | Unfinished attempt | Resume row under the exam.hub.open heading, no in-progress badge on the row (owner 2026-12-23) |
 | ST-C-EXAM-HISTORY-OTHER-SCALE | domain | Attempts on another scale | Some whole-paper mocks were graded on another exam structure or scale than the latest | Best, average and change count only the attempts on the latest one's structure and scale (TPK-HIS-03); a line says how many were left out (exam.history.otherScale) and each such attempt is marked (exam.history.otherScaleRow) |
 
 **State không áp dụng:** access — inherited:SCR-C-SHELL; connectivity — inherited:SCR-C-SHELL; interaction — Read-only view: its interactions are navigation/filter actions (actions.yaml) with no presentation state of their own.

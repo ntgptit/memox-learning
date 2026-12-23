@@ -53,12 +53,12 @@ describe('ExamOpenView (S26, SCR-C-EXAM-OPEN)', () => {
     assertScreenContracts(error.container)
   })
 
-  it('frames open attempts under an Obsidian Sapphire stage in Bento cards with running badges and framed loading skeleton', async () => {
+  it('frames open attempts under an Obsidian Sapphire stage in Bento cards without repeating the page title as a badge, and a framed loading skeleton', async () => {
     const { container, unmount } = await renderWithRouter(<ExamOpenView {...props()} />)
     await screen.findByRole('link', { name: 'Làm tiếp TOPIK I kỳ 102' })
     expect(container.firstElementChild).toHaveClass('bg-surface-tint')
     expect(container.querySelector('[data-part="band"]')).toHaveClass('dark', 'scheme-stage', 'bg-stage', 'bg-stage-exam')
-    expect(container.querySelectorAll('[data-part="rows"] [data-slot="badge"]')).toHaveLength(2)
+    expect(container.querySelectorAll('[data-part="rows"] [data-slot="badge"]')).toHaveLength(0)
     expect(container.querySelector('[data-part="rows/row"]')).toHaveClass('bg-surface-raised', 'shadow-card-rest')
     assertScreenContracts(container)
     unmount()
