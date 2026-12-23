@@ -4,11 +4,11 @@ import {
   computeRealColumns,
   detectRepeatingColumnGroups,
   MobileRepeatingGroupTables,
-  ScrollableTableBox,
   type CueTableCellMeta,
   type CueTableHeaderCellView,
 } from './book-cue-table-parts.tsx'
 import { renderInlineEmphasis, stripInlineEmphasis } from './book-inline-text.tsx'
+import { ScrollableTableBox } from './book-scroll-table-box.tsx'
 import { mergeRowNotesIntoLastCell } from './book-table-notes.tsx'
 import { BookTableColumnGroupRow, columnsUnderBlankGroups, type BookTableColumnGroup } from './book-table-groups.tsx'
 
@@ -87,6 +87,9 @@ export function DefaultCueTable({
     return headerColCount >= 2 && !nextCols.includes(1) && !nextRowCoversCol1Horizontally
   })
 
+  /** The first column stays in view while the table scrolls; a cell wider than the row heads scrolls with the rest. */
+  const holdsFirstColumn = repeatingPlan === null
+  const heldSpan = Math.max(1, headerColCount)
   const headViews: readonly CueTableHeaderCellView[] = headerCells ?? headers.map((header) => ({ content: renderInlineEmphasis(header) }))
   const headsMatchColumns = headViews.every((view) => (view.colSpan ?? 1) === 1)
   const mergedHeads: ReadonlySet<number> =
@@ -100,6 +103,7 @@ export function DefaultCueTable({
         scope="col"
         rowSpan={rowSpan}
         colSpan={view.colSpan && view.colSpan > 1 ? view.colSpan : undefined}
+        data-sticky-col={holdsFirstColumn && idx === 0 && (view.colSpan ?? 1) <= heldSpan ? 'true' : undefined}
         data-cell-tone={view.tone}
         className="whitespace-nowrap px-3 py-2 font-semibold text-foreground"
       >
@@ -112,10 +116,10 @@ export function DefaultCueTable({
     <div className={wrapperClassName}>
       <ScrollableTableBox ariaLabel={stripInlineEmphasis(label)} measureKey={translationLang}>
         <table
-          data-sticky-first-col={repeatingPlan === null && !hasExplicitSpans ? 'true' : undefined}
+          data-sticky-first-col={holdsFirstColumn ? 'true' : undefined}
           data-has-col-groups={columnGroups && columnGroups.length > 0 ? 'true' : undefined}
           className={`w-full border-collapse text-left text-sm ${
-            repeatingPlan === null && !hasExplicitSpans ? 'eb-cue-table-sticky' : ''
+            holdsFirstColumn ? 'eb-cue-table-sticky' : ''
           }`}
         >
           {caption || badge ? (
@@ -135,6 +139,7 @@ export function DefaultCueTable({
             <BookTableColumnGroupRow
               groups={columnGroups}
               translationLang={translationLang}
+              holdsFirstColumn={holdsFirstColumn}
               rowClassName="border-b border-border bg-muted/50"
               cellClassName="whitespace-nowrap px-3 py-2 font-semibold text-foreground"
               renderBlank={
@@ -188,7 +193,7 @@ export function DefaultCueTable({
                     const colSpan = meta?.colSpan && meta.colSpan > 1 ? meta.colSpan : undefined
                     const realCol = realCols[rowIdx]?.[cellIdx] ?? cellIdx
                     const isRowHead = realCol >= 0 && realCol < headerColCount
-                    const isStickyCol = cellIdx === 0 && repeatingPlan === null && !hasExplicitSpans
+                    const isStickyCol = holdsFirstColumn && realCol === 0 && (colSpan ?? 1) <= heldSpan
                     if (isRowHead) {
                       return (
                         <th key={cellIdx} scope={rowSpan !== undefined && rowSpan > 1 ? 'rowgroup' : 'row'} rowSpan={rowSpan} colSpan={colSpan} data-row-header="true" data-row-header-col={realCol > 0 ? String(realCol) : undefined} data-sticky-col={isStickyCol ? 'true' : undefined} data-cell-tone={meta?.tone} className="px-3 py-2 text-left font-semibold text-foreground">

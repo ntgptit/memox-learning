@@ -179,16 +179,14 @@
 }
 
 @media (max-width: 639px) {
-  [data-ebook-root]:where([data-wide-tables="hold-first-column"]) table.eb-cue-table-sticky thead tr th:first-child,
-  [data-ebook-root]:where([data-wide-tables="hold-first-column"]) table.eb-cue-table-sticky tbody tr th:first-child,
-  [data-ebook-root]:where([data-wide-tables="hold-first-column"]) table.eb-cue-table-sticky tbody tr td:first-child {
+  [data-ebook-root]:where([data-wide-tables="hold-first-column"]) .eb-cue-table-scroll:not([data-first-column="scrolls"]) table.eb-cue-table-sticky [data-sticky-col="true"] {
     position: sticky;
     left: 0;
     z-index: 1;
     background-color: var(--eb-paper);
   }
 
-  [data-ebook-root]:where([data-wide-tables="hold-first-column"]) table.eb-cue-table-sticky thead tr th:first-child {
+  [data-ebook-root]:where([data-wide-tables="hold-first-column"]) .eb-cue-table-scroll:not([data-first-column="scrolls"]) table.eb-cue-table-sticky thead [data-sticky-col="true"] {
     background-color: var(--eb-table-head-bg, var(--eb-surface-soft));
   }
 }

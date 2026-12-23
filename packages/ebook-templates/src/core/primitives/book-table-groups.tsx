@@ -25,6 +25,7 @@ export function BookTableColumnGroupRow({
   rowClassName,
   cellClassName,
   renderBlank,
+  holdsFirstColumn = false,
 }: {
   groups: readonly BookTableColumnGroup[] | undefined
   translationLang?: string
@@ -32,6 +33,7 @@ export function BookTableColumnGroupRow({
   cellClassName: string
   /** Draws the cells of a group without a label; an empty cell when absent. */
   renderBlank?: (startCol: number, span: number) => ReactNode
+  holdsFirstColumn?: boolean
 }): ReactNode {
   if (groups === undefined || groups.length === 0) return null
   const starts = groups.map((_, idx) => groups.slice(0, idx).reduce((sum, prev) => sum + prev.span, 0))
@@ -41,9 +43,9 @@ export function BookTableColumnGroupRow({
         group.label.length === 0 && renderBlank ? (
           renderBlank(starts[idx]!, group.span)
         ) : group.label.length === 0 ? (
-          <td key={`blank-${String(idx)}`} colSpan={group.span} className={cellClassName} />
+          <td key={`blank-${String(idx)}`} colSpan={group.span} data-sticky-col={holdsFirstColumn && idx === 0 && group.span === 1 ? 'true' : undefined} className={cellClassName} />
         ) : (
-          <th key={`${group.label}-${String(idx)}`} scope="colgroup" colSpan={group.span} className={`${cellClassName} text-center`}>
+          <th key={`${group.label}-${String(idx)}`} scope="colgroup" colSpan={group.span} data-sticky-col={holdsFirstColumn && idx === 0 && group.span === 1 ? 'true' : undefined} className={`${cellClassName} text-center`}>
             <span className="flex flex-col items-center gap-0.5">
               <span>{renderInlineEmphasis(group.label)}</span>
               {group.translated ? (

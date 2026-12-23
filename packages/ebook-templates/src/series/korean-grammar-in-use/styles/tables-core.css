@@ -228,8 +228,12 @@
   border-right: 1px solid color-mix(in srgb, var(--kgiu-table-edge) 55%, transparent);
 }
 
-[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell table:has(tbody th[scope="rowgroup"]) td:last-child,
-[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell table:has(tbody th[scope="rowgroup"]) th:last-child {
+/* The last cell of a row is not always the last column: a cell merged over several rows draws the rule on its left itself */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell table:has(tbody th[scope="rowgroup"]) :is(td, th):not(:first-child) {
+  border-left: 1px solid color-mix(in srgb, var(--kgiu-table-edge) 55%, transparent);
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell table:has(tbody th[scope="rowgroup"]) :is(td, th):last-child {
   border-right: 0;
 }
 

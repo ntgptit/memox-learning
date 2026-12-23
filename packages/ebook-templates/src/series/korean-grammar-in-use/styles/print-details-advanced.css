@@ -25,3 +25,22 @@
     grid-template-columns: repeat(3, auto);
   }
 }
+
+/* Conjugation tables: a dotted rule between all columns and all rows, beside and under merged cells too */
+[data-ebook-root][data-book="korean-grammar-in-use/advanced"] .kgiu-table-shell[data-kgiu-table="default"] table tr:not(.sr-only) :is(td, th):not(:first-child) {
+  border-left: 1px dotted var(--kgiu-adv-table-rule);
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/advanced"] .kgiu-table-shell[data-kgiu-table="default"] table tr:not(.sr-only) :is(td, th):not(:last-child) {
+  border-right: 1px dotted var(--kgiu-adv-table-rule);
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/advanced"] .kgiu-table-shell[data-kgiu-table="default"] tbody tr,
+[data-ebook-root][data-book="korean-grammar-in-use/advanced"] .kgiu-table-shell[data-kgiu-table="default"] tbody tr :is(td, th) {
+  border-bottom: 1px dotted var(--kgiu-adv-table-rule) !important;
+}
+
+/* A double rule between the repeated pairs of columns */
+[data-ebook-root][data-book="korean-grammar-in-use/advanced"] .kgiu-table-shell[data-kgiu-table="default"][data-kgiu-repeat-heads="2"] table tr:not(.sr-only) :is(td, th):nth-child(2n):not(:last-child) {
+  border-right: 3px double var(--kgiu-table-edge);
+}

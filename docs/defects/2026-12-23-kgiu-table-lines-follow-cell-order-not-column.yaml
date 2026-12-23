@@ -1,0 +1,52 @@
+id: 2026-12-23-kgiu-table-lines-follow-cell-order-not-column
+analysis_version: 2
+title: "Bảng KGIU có ô gộp: đường kẻ bị đứt, cột giữ lại khi cuộn là ô đầu của hàng chứ không phải cột đầu"
+status: FIXED
+kind: technical
+found_by: review
+severity: major
+area: [ebooks]
+class: ui-regression
+pattern: default-behaviour-unoverridden
+symptom: |
+  TC 17, 18, 34, 35, 37, 316, 320: vạch dọc trước cột "+ …" chỉ có ở hàng đầu của mỗi nhóm. Cuốn Cao cấp thiếu hết vạch dọc giữa các cột và thiếu vạch ngang ở bảng có ô gộp. Ở 360 px, bảng có ô gộp dọc cuộn ngang thì ô giữ lại đổi theo hàng, người học mất nhãn.
+detection: |
+  Phiên soát độc lập so ảnh app với bản in (SN3-04, SN3-14) và cuộn bảng ở 360 px (SN3-07).
+reported: |
+  "Đánh dấu ô theo cột thật (`computeRealColumns`), không theo `:first-child`."
+direct_cause: |
+  CSS chọn ô bằng `:first-child`, `:last-child`; hàng nằm dưới một ô gộp dọc có ít ô hơn nên ô đầu của nó là cột thứ hai. Kiểu bảng của Cao cấp chỉ khai vạch ngang giữa các hàng không có ô gộp.
+why_chain:
+- "Vì sao vạch đứt: hàng dưới ô gộp có thứ tự ô khác cột thật."
+- "Vì sao dùng thứ tự ô: bảng đầu tiên của bộ không có ô gộp, luật viết cho nó rồi áp cho mọi bảng."
+- "Vì sao không ai thấy: phép đo bảng kiểm bề rộng và chữ, không kiểm đường kẻ có chạy hết các hàng."
+escape: |
+  Bộ đo không so đường kẻ; các lượt so ảnh trước xem trang ở cỡ thu nhỏ, nơi vạch chấm mảnh khó thấy.
+root_cause: |
+  Vị trí trong hàng của HTML được coi là cột của bảng.
+fix: |
+  Core ghi `data-sticky-col` theo cột thật và thả cột ra khi nó chiếm quá 40 % khung cuộn (`data-first-column="scrolls"`). Bảng có ô gộp vẽ vạch trái ở mọi ô không đứng đầu hàng. Cao cấp kẻ chấm giữa mọi cột và mọi hàng.
+regression:
+  risk: medium
+  affected: Bảng của ba cuốn KGIU; sách khác dùng bảng xếp chồng của main nên không đổi.
+  verified: "Xem ảnh CC 31, 78, 141, 349, 350, TC 17, 34, 320 cạnh bản in; cuộn TC 17, 34, CC 31 ở 360 px; sách cũ so với main 0 khác."
+  ref: packages/ebook-templates/tests/kgiu-ui14.test.tsx
+similar:
+  query: "rg -n ':first-child|:last-child' packages/ebook-templates/src/series/korean-grammar-in-use packages/ebook-templates/src/core/styles"
+  results:
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/styles/tables-core.css
+    action: fixed
+    note: "Vạch dọc của bảng có ô gộp."
+  - where: packages/ebook-templates/src/core/styles/primitives.css
+    action: fixed
+    note: "Cột giữ lại chọn theo `data-sticky-col`."
+prevention:
+- type: test
+  what: "Bảng có ô gộp dọc: chỉ ô của cột đầu thật được giữ lại."
+  ref: packages/ebook-templates/tests/kgiu-ui14.test.tsx
+files:
+- packages/ebook-templates/src/core/primitives/book-cue-table.tsx
+- packages/ebook-templates/src/core/primitives/book-scroll-table-box.tsx
+- packages/ebook-templates/src/series/korean-grammar-in-use/styles/tables-core.css
+- packages/ebook-templates/src/series/korean-grammar-in-use/styles/print-details-advanced.css
+tags: [kgiu, table, rowspan, sticky]

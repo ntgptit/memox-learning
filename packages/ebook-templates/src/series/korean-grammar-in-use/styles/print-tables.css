@@ -87,15 +87,11 @@
   color: var(--kgiu-tbl-compare-ink);
 }
 
-/* Tables inside a yellow frame of Advanced: grey head, a double rule between the repeated pairs */
+/* Tables inside a yellow frame of Advanced: grey head; the double rule between the repeated pairs is in print-details-advanced.css */
 [data-ebook-root][data-book="korean-grammar-in-use/advanced"] .kgiu-frame-note [data-kgiu-table="default"] {
   --kgiu-table-head-bg: var(--kgiu-tbl-compare-head);
   --kgiu-table-head-ink: var(--kgiu-tbl-compare-ink);
   --kgiu-table-edge: var(--kgiu-tbl-frame-edge);
-}
-
-[data-ebook-root][data-book="korean-grammar-in-use/advanced"] [data-kgiu-repeat-heads="2"] :is(th, td):nth-child(2n):not(:last-child) {
-  border-right: 3px double var(--kgiu-table-edge);
 }
 
 /* Situation table of Intermediate: two sheets with a large arrow between them */
