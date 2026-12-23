@@ -19,7 +19,7 @@ import { extractPrintLayout, measurePrintLayout } from './print-layout-checks.mj
 import { extractPrintPages, measurePrintPages } from './print-page-checks.mjs'
 import { measureCompareCards } from './compare-card-checks.mjs'
 import { measureLegendWords, measureQuestionText, measureRevealedChoices } from './question-text-checks.mjs'
-import { extractSentenceTranslations, measureReadingMode, measureTranslations } from './translation-checks.mjs'
+import { extractSentenceTranslations, measureCellText, measureReadingAnswers, measureReadingMode, measureTranslations } from './translation-checks.mjs'
 import { extractLineBreaks, extractReadingChecks, measureLanding, measureLineBreaks, measureReadingFlow } from './reading-flow-checks.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -161,6 +161,7 @@ async function measureLanguages(page, doc, prefix, { vw, reading }) {
     await button.click()
     await page.waitForTimeout(150)
     parts.push(await page.evaluate(measureTranslations, { list: extractSentenceTranslations(doc, JSON.parse(fs.readFileSync(file, 'utf8'))), lang }))
+    if (vw < 640 && reading) parts.push(await page.evaluate(measureCellText, { lang }))
     if (vw < 640 && !reading) parts.push(await page.evaluate(measureLegendWords, { lang }))
     if (lang === 'vi' && !reading) {
       const labels = extractPrintPages(doc).filter((x) => x.rule === 'label-translation')
@@ -218,6 +219,8 @@ async function measureWidth(browser, { baseUrl, wsRoot, artRoot, target, width, 
       await page.getByRole('button', { name: /Chế độ đọc/ }).click()
       await page.waitForFunction((ids) => ids.every((id) => document.querySelector(`[data-page-id="${id}"]`)) && !document.querySelector('[data-page-pending]'), pageIds, { timeout: 45000 })
       const parts = [await page.evaluate(measureReadingMode), ...(await measureLanguages(page, doc, prefix, { vw: width, reading }))]
+      // Last, because it answers the exercises
+      parts.push(await page.evaluate(measureReadingAnswers))
       return { target, width, count: parts.reduce((n, p) => n + p.count, 0), errors: parts.flatMap((p) => p.errors) }
     }
 

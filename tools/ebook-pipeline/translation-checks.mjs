@@ -92,3 +92,79 @@ export function measureReadingMode() {
   }
   return { count, errors: [...new Set(errors)] }
 }
+
+/** Runs in the page, reading mode on a phone: no text leaves its table cell, and a column of example sentences is wide enough to read. */
+export function measureCellText({ lang }) {
+  const errors = []
+  let count = 0
+  for (const cell of document.querySelectorAll('[data-page-id] th, [data-page-id] td')) {
+    const box = cell.getBoundingClientRect()
+    if (box.width < 2 || cell.closest('.sr-only')) continue
+    count += 1
+    const place = cell.closest('[data-block]')?.dataset.block ?? cell.closest('[data-page-id]').dataset.pageId
+    const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT)
+    let worst = 0
+    let sample = ''
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (node.data.trim() === '' || node.parentElement.closest('.sr-only')) continue
+      const range = document.createRange()
+      range.selectNodeContents(node)
+      for (const r of range.getClientRects()) {
+        const over = Math.max(r.right - box.right, box.left - r.left)
+        if (over > worst) [worst, sample] = [over, node.data.trim().slice(0, 30)]
+      }
+    }
+    if (worst > 2) errors.push(`${place} [đọc ${lang}] chữ "${sample}" tràn khỏi ô ${Math.round(worst)}px`)
+    const examples = cell.querySelector('[data-cell-examples]')
+    if (examples && examples.getBoundingClientRect().width < 127) errors.push(`${place} [đọc ${lang}] cột câu ví dụ chỉ rộng ${Math.round(examples.getBoundingClientRect().width)}px`)
+  }
+  return { count, errors: [...new Set(errors)] }
+}
+
+/** Runs in the page, reading mode, last: answers every exercise wrongly, checks it and shows the answers. Every wrong question must then show its answer. */
+export async function measureReadingAnswers() {
+  const errors = []
+  let count = 0
+  const settle = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+  const type = (input, value) => {
+    const proto = input.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype
+    Object.getOwnPropertyDescriptor(proto, 'value').set.call(input, value)
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  }
+  for (const footer of document.querySelectorAll('[data-page-id] [data-exercise-footer]')) {
+    const block = footer.closest('[data-block]')
+    for (const input of block.querySelectorAll('input[type="text"]:not([disabled]), input:not([type]):not([disabled]), textarea:not([disabled])')) type(input, '가')
+    const groups = new Set([...block.querySelectorAll('.eb-choice-btn, .eb-image-card')].filter((n) => !footer.contains(n)).map((n) => n.closest('[data-match-row], [data-fill-choice], [data-choice-layout]')).filter(Boolean))
+    for (const group of groups) group.querySelector('button:not([disabled])')?.click()
+    await settle()
+    footer.querySelector('[data-action="check"] button')?.click()
+    await settle()
+    const wrong = block.querySelectorAll('[data-grade-status="incorrect"]').length
+    const show = footer.querySelector('[data-action="reveal-answers"] button')
+    if (!show) {
+      if (wrong > 0) errors.push(`${block.dataset.block} [đọc] có câu sai nhưng không có nút xem đáp án`)
+      continue
+    }
+    const lines = (option) => {
+      const mark = option.querySelector('[data-revealed-correct]')
+      const middles = []
+      const walker = document.createTreeWalker(option, NodeFilter.SHOW_TEXT)
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (mark?.contains(node)) continue
+        const range = document.createRange()
+        range.selectNodeContents(node)
+        middles.push(...[...range.getClientRects()].filter((r) => r.width > 0.5).map((r) => (r.top + r.bottom) / 2))
+      }
+      return middles.sort((a, b) => a - b).filter((y, i, list) => i === 0 || y - list[i - 1] > 8).length
+    }
+    const before = new Map([...block.querySelectorAll('.eb-choice-btn')].map((option) => [option, lines(option)]))
+    show.click()
+    await settle()
+    if (innerWidth < 640) for (const [option, was] of before) if (option.isConnected && lines(option) !== was) errors.push(`${block.dataset.block} [đọc] chữ của lựa chọn từ ${was} thành ${lines(option)} dòng sau khi hiện đáp án`)
+    const said = Number(/\d+/.exec(footer.querySelector('[role="status"]')?.textContent ?? '')?.[0] ?? 0)
+    const shown = new Set([...block.querySelectorAll('[data-revealed-answer], [data-revealed-correct], [data-choice-correction]')].filter((n) => n.getClientRects().length > 0)).size
+    count += 1
+    if (said === 0 || shown < said) errors.push(`${block.dataset.block} [đọc] báo hiện đáp án của ${said} câu, vẽ ${shown}`)
+  }
+  return { count, errors: [...new Set(errors)] }
+}
