@@ -5,6 +5,7 @@ import { useHost } from '../../../../core/kit/context.tsx'
 import type { EbookCoreKit, EbookTemplateKit } from '../../../../core/kit/contract.ts'
 import { renderInlineEmphasis } from '../../../../core/primitives/book-inline-text.tsx'
 import { defaultStrategies } from '../../../../core/strategies/defaults.tsx'
+import { retryThenRevealBehavior } from '../../../../core/strategies/exercise-behavior.ts'
 import type { FrameRenderProps } from '../../../../core/strategies/page-frames.tsx'
 import { kgiuDiscAudioStrategy } from '../../../../series/korean-grammar-in-use/audio-disc.tsx'
 import { KgiuBrushBanner } from '../../../../series/korean-grammar-in-use/brush-label.tsx'
@@ -254,6 +255,7 @@ export const kgiuIntermediateKit: EbookTemplateKit = defineEbookKit({
     ...defaultStrategies,
     pageLayout: intermediatePageLayout,
     question: createKgiuQuestionStrategy({ hideExerciseTranslationsByDefault: true }),
+    exerciseBehavior: retryThenRevealBehavior,
     audioTrigger: kgiuDiscAudioStrategy,
   },
 })

@@ -432,7 +432,7 @@ export function useExerciseSession(
   const blockRef = { blockId: block.blockId, exerciseVersion: block.exerciseVersion }
   const blockPromptParts = bilingualText(host, block.payload.prompt, translationKey.prompt(block.blockId))
   const blockPrompt = embed ? embed.label : (blockPromptParts.source ?? blockPromptParts.translated)
-  const retryMode = strategies.question.retryIncorrectAndReveal === true
+  const behavior = strategies.exerciseBehavior
   const [revealedWrongIds, setRevealedWrongIds] = useState<ReadonlySet<string>>(() => new Set())
   const [lastRevealedCount, setLastRevealedCount] = useState<number>(0)
   const activeRevealedWrongIds = canReset ? revealedWrongIds : new Set<string>()
@@ -453,46 +453,35 @@ export function useExerciseSession(
 
   const questionGroups = buildQuestionGroups(block)
 
-  const hasUnrevealedWrong = retryMode && incorrectCheckedIds.some((id) => !activeRevealedWrongIds.has(id))
+  const hasUnrevealedWrong = behavior.canRevealWrongAnswers({
+    incorrectCheckedIds,
+    revealedWrongIds: activeRevealedWrongIds,
+  })
   const revealWrongAnswers = () => {
-    if (!retryMode || incorrectCheckedIds.length === 0) return
-    const next = new Set(activeRevealedWrongIds)
-    const newlyRevealedIds = new Set<string>()
-    for (const id of incorrectCheckedIds) {
-      if (!next.has(id)) {
-        next.add(id)
-        newlyRevealedIds.add(id)
-      }
-    }
-    setRevealedWrongIds(next)
-    const countSource = newlyRevealedIds.size > 0 ? newlyRevealedIds : next
-    const revealedQuestions =
-      questionGroups.length > 0
-        ? questionGroups.filter((g) => g.targetIds.some((id) => countSource.has(id))).length
-        : countSource.size
-    setLastRevealedCount(revealedQuestions > 0 ? revealedQuestions : countSource.size)
+    const update = behavior.computeRevealUpdate({
+      incorrectCheckedIds,
+      revealedWrongIds: activeRevealedWrongIds,
+      questionGroups,
+    })
+    if (update === null) return
+    setRevealedWrongIds(update.nextRevealedIds)
+    setLastRevealedCount(update.revealedCount)
   }
 
   const isAnswerRevealed = (itemId: string) =>
-    retryMode && activeRevealedWrongIds.has(itemId) && statusOf(itemId) === 'incorrect'
+    behavior.isItemAnswerRevealed({
+      itemId,
+      displayStatus: statusOf(itemId),
+      revealedWrongIds: activeRevealedWrongIds,
+    })
 
-  let scoreOverride: { correct: number; total: number } | null = null
-  if (retryMode && anyChecked && block.kind === 'exercise-fill') {
-    let totalQuestions = 0
-    let correctQuestions = 0
-    let hasMultiBlank = false
-    for (const group of questionGroups) {
-      if (group.targetIds.length > 1) hasMultiBlank = true
-      if (group.targetIds.some((id) => liveStatusOf(id) === 'unavailable_media')) continue
-      totalQuestions += 1
-      if (group.targetIds.every((id) => checkedIds.has(id) && liveStatusOf(id) === 'correct')) {
-        correctQuestions += 1
-      }
-    }
-    if (hasMultiBlank && totalQuestions > 0) {
-      scoreOverride = { correct: correctQuestions, total: totalQuestions }
-    }
-  }
+  const scoreOverride = behavior.computeScoreOverride({
+    blockKind: block.kind,
+    anyChecked,
+    questionGroups,
+    checkedIds,
+    liveStatusOf,
+  })
 
   let statusAnnouncement = ''
   if (activeRevealedCount > 0 && activeRevealedWrongIds.size > 0) {
@@ -552,11 +541,13 @@ export function useExerciseSession(
     reset,
     blockRef,
     statusOf,
-    lockedOf: (itemId) => {
-      if (!showCheckButton || !checkedIds.has(itemId)) return false
-      if (!retryMode) return true
-      return liveStatusOf(itemId) !== 'incorrect' || activeRevealedWrongIds.has(itemId)
-    },
+    lockedOf: (itemId) =>
+      behavior.isItemLocked({
+        showCheckButton,
+        isChecked: checkedIds.has(itemId),
+        liveStatus: liveStatusOf(itemId),
+        isRevealedWrong: activeRevealedWrongIds.has(itemId),
+      }),
     isRevealed: (itemId) => checkedIds.has(itemId),
     isAnswerRevealed,
     referenceAnswerOf: (itemId) => referenceById.get(itemId),

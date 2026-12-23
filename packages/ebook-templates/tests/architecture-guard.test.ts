@@ -419,9 +419,9 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
     ).toHaveLength(1)
   })
 
-  it('locks EbookTemplateKit root keys and requires all 5 strategies on every registered volume and fallbackReadingKit', async () => {
+  it('locks EbookTemplateKit root keys and requires all 6 strategies on every registered volume and fallbackReadingKit', async () => {
     const ALLOWED_KIT_KEYS = new Set(['coreKit', 'optionalCapabilities', 'strategies'])
-    const REQUIRED_STRATEGIES = ['pageLayout', 'chart', 'question', 'writeSurface', 'audioTrigger'] as const
+    const REQUIRED_STRATEGIES = ['pageLayout', 'chart', 'question', 'exerciseBehavior', 'writeSurface', 'audioTrigger'] as const
 
     const contractSrc = readFileSync(join(srcRoot, 'core/kit/contract.ts'), 'utf8')
     const ifaceMatch = /export interface EbookTemplateKit\s*\{([^}]*)\}/.exec(contractSrc)

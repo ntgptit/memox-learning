@@ -40,6 +40,7 @@ export {
 export { defineEbookKit, extendEbookKit, type EbookKitInput, type EbookKitOverrides } from '../kit/builder.ts'
 export { EbookRenderProvider, defaultOptionalCapabilities, useEbookRenderContext, useHost, useKit, useRenderMode } from '../kit/context.tsx'
 export { AsideContinuationProvider, useAsideContinuation, type AsideContinuationState } from '../strategies/aside-context.tsx'
+export { lockOnCheckBehavior, retryThenRevealBehavior } from '../strategies/exercise-behavior.ts'
 export { createStackedPageLayout, DefaultFrameGroup, groupFrameRuns, type FrameRenderProps } from '../strategies/page-layout.tsx'
 export type {
   AudioTriggerRenderProps,
@@ -49,6 +50,12 @@ export type {
   ChartRenderStrategy,
   ChoiceOptionRenderProps,
   EbookStrategies,
+  ExerciseBehaviorStrategy,
+  ExerciseQuestionGroupRef,
+  FillBodyRenderProps,
+  FillInlineFlowOptions,
+  FillItemRenderProps,
+  FillMaterialEntry,
   PageLayoutProps,
   PageLayoutStrategy,
   QuestionBlockPromptProps,

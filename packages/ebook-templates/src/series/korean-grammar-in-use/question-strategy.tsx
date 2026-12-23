@@ -76,7 +76,6 @@ export function createKgiuQuestionStrategy(options?: {
   return {
     ...textbookQuestionStrategy,
     id: hideByDefault ? 'kgiu-korean-only-exercise' : 'kgiu-bilingual-exercise',
-    retryIncorrectAndReveal: true,
     FillBody: KgiuFillBody,
     FillItem: KgiuFillItem,
     ExerciseScope: hideByDefault

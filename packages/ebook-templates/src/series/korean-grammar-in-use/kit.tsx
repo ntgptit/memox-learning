@@ -2,16 +2,12 @@ import { useContext, useState, type ReactNode } from 'react'
 
 import { defineEbookKit } from '../../core/kit/builder.ts'
 import { EbookHostOverrideProvider, useHost } from '../../core/kit/context.tsx'
-import type {
-  EbookCoreKit,
-  EbookIllustrationGalleryItem,
-  EbookOptionalCapabilities,
-  EbookTemplateKit,
-} from '../../core/kit/contract.ts'
+import type { EbookCoreKit, EbookIllustrationGalleryItem, EbookOptionalCapabilities, EbookTemplateKit } from '../../core/kit/contract.ts'
 import { renderInlineEmphasis, stripInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
 import { isExerciseBlock, type EbookBlock } from '../../core/schema/index.ts'
 import type { PageLayoutStrategy } from '../../core/strategies/contracts.ts'
 import { defaultStrategies } from '../../core/strategies/defaults.tsx'
+import { retryThenRevealBehavior } from '../../core/strategies/exercise-behavior.ts'
 import { groupFrameRuns, renderFrameBlocks, type FrameRenderProps } from '../../core/strategies/page-frames.tsx'
 import { kgiuDiscAudioStrategy } from './audio-disc.tsx'
 import { KgiuCueTable } from './cue-table.tsx'
@@ -954,6 +950,7 @@ export const kgiuSeriesKit: EbookTemplateKit = defineEbookKit({
     ...defaultStrategies,
     pageLayout: kgiuPageLayout,
     question: createKgiuQuestionStrategy(),
+    exerciseBehavior: retryThenRevealBehavior,
     audioTrigger: kgiuDiscAudioStrategy,
   },
 })

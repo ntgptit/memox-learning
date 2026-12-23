@@ -3,6 +3,7 @@ import type { ReactNode, RefObject } from 'react'
 import type {
   EbookAudioCue,
   EbookBlock,
+  EbookExerciseBlock,
   EbookItemGradeStatus,
   EbookPageModel,
 } from '../schema/index.ts'
@@ -166,7 +167,6 @@ export interface FillItemRenderProps {
 
 export interface QuestionPresentationStrategy {
   readonly id: string
-  readonly retryIncorrectAndReveal?: boolean
   readonly ExerciseScope?: (props: { blockId: string; blockKind: string; hasTranslations?: boolean; children: ReactNode }) => ReactNode
   readonly BlockPrompt: (props: QuestionBlockPromptProps) => ReactNode
   readonly ItemFrame: (props: QuestionItemFrameProps) => ReactNode
@@ -225,10 +225,47 @@ export interface AudioTriggerStrategy {
   readonly Render: (props: AudioTriggerRenderProps) => ReactNode
 }
 
+export interface ExerciseQuestionGroupRef {
+  readonly label: string
+  readonly targetIds: readonly string[]
+}
+
+export interface ExerciseBehaviorStrategy {
+  readonly id: string
+  readonly isItemLocked: (ctx: {
+    readonly showCheckButton: boolean
+    readonly isChecked: boolean
+    readonly liveStatus: EbookItemGradeStatus | undefined
+    readonly isRevealedWrong: boolean
+  }) => boolean
+  readonly canRevealWrongAnswers: (ctx: {
+    readonly incorrectCheckedIds: readonly string[]
+    readonly revealedWrongIds: ReadonlySet<string>
+  }) => boolean
+  readonly computeRevealUpdate: (ctx: {
+    readonly incorrectCheckedIds: readonly string[]
+    readonly revealedWrongIds: ReadonlySet<string>
+    readonly questionGroups: readonly ExerciseQuestionGroupRef[]
+  }) => { readonly nextRevealedIds: ReadonlySet<string>; readonly revealedCount: number } | null
+  readonly isItemAnswerRevealed: (ctx: {
+    readonly itemId: string
+    readonly displayStatus: EbookItemGradeStatus | undefined
+    readonly revealedWrongIds: ReadonlySet<string>
+  }) => boolean
+  readonly computeScoreOverride: (ctx: {
+    readonly blockKind: EbookExerciseBlock['kind']
+    readonly anyChecked: boolean
+    readonly questionGroups: readonly ExerciseQuestionGroupRef[]
+    readonly checkedIds: ReadonlySet<string>
+    readonly liveStatusOf: (itemId: string) => EbookItemGradeStatus | undefined
+  }) => { readonly correct: number; readonly total: number } | null
+}
+
 export interface EbookStrategies {
   readonly pageLayout: PageLayoutStrategy
   readonly chart: ChartRenderStrategy
   readonly question: QuestionPresentationStrategy
+  readonly exerciseBehavior: ExerciseBehaviorStrategy
   readonly writeSurface: WriteSurfaceStrategy
   readonly audioTrigger: AudioTriggerStrategy
 }
