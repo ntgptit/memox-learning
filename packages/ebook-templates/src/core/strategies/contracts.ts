@@ -1,12 +1,6 @@
 import type { ReactNode, RefObject } from 'react'
 
-import type {
-  EbookAudioCue,
-  EbookBlock,
-  EbookExerciseBlock,
-  EbookItemGradeStatus,
-  EbookPageModel,
-} from '../schema/index.ts'
+import type { EbookAudioCue, EbookBlock, EbookExerciseBlock, EbookItemGradeStatus, EbookPageModel } from '../schema/index.ts'
 
 export type ChartPayload = Extract<EbookBlock, { kind: 'chart' }>['payload']
 
@@ -133,6 +127,7 @@ export interface FillBodyRowEntry {
 export interface FillBodyRenderProps {
   readonly appearance?: string
   readonly layout: 'sentences' | 'dialogue'
+  readonly columns?: 2 | 3
   readonly surface?: string
   readonly mediaSize?: string
   readonly hasGroups: boolean

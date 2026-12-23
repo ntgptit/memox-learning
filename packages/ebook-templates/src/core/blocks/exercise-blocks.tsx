@@ -86,6 +86,10 @@ function ExerciseBlockBody({
         />
       ) : null}
 
+      {block.kind === 'exercise-match' && block.payload.wordBank && block.payload.wordBank.length > 0 ? (
+        <capabilities.WordBank words={block.payload.wordBank} />
+      ) : null}
+
       {blockMaterials !== undefined && blockMaterials.length > 0 ? <ItemMaterials ids={blockMaterials} /> : null}
 
       {block.kind === 'exercise-fill' ? <ExerciseFillView block={block} session={session} /> : null}

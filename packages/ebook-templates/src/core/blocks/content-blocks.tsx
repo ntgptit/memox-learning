@@ -680,7 +680,6 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
       const renderLine = (
         line: (typeof block.payload.lines)[number],
         prefixIndentByLineId?: ReadonlyMap<string, string>,
-        suppressBulletLineIds?: ReadonlySet<string>,
       ) => {
         const translated = tr(translationKey.line(line.lineId), line.text)
         const callout = line.role === 'callout'
@@ -724,7 +723,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
             data-line-role={line.role}
             data-line-speaker={line.speaker ? 'true' : undefined}
             data-line-prefix={/^\s*[→=]/.test(line.text) ? 'arrow' : undefined}
-            data-line-bullet={suppressBulletLineIds?.has(line.lineId) ? 'none' : undefined}
+            data-line-bullet={line.bullet === false ? 'none' : undefined}
             className={callout || caption ? 'eb-example-line flex flex-col items-center gap-0.5 text-center' : 'eb-example-line flex flex-col gap-0.5'}
           >
             <div
@@ -776,7 +775,6 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
       const renderFramedBody = (opts?: {
         readonly prefixIndentByLineId?: ReadonlyMap<string, string>
         readonly splitClusters?: boolean
-        readonly suppressBulletLineIds?: ReadonlySet<string>
       }) => {
         if (hasFramedScenes) {
           return (
@@ -803,7 +801,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
                       )
                     ) : null}
                     <div className="flex min-w-0 flex-1 flex-col gap-2">
-                      {scene.lines.map((line) => renderLine(line, opts?.prefixIndentByLineId, opts?.suppressBulletLineIds))}
+                      {scene.lines.map((line) => renderLine(line, opts?.prefixIndentByLineId))}
                     </div>
                   </div>
                 )
@@ -823,7 +821,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
               data-example-cluster="true"
               className={clusterIdx > 0 ? 'mt-2 border-t border-[var(--eb-paper-edge)]/60 pt-3' : undefined}
             >
-              {cluster.map((line) => renderLine(line, opts.prefixIndentByLineId, opts.suppressBulletLineIds))}
+              {cluster.map((line) => renderLine(line, opts.prefixIndentByLineId))}
             </div>
           ))
         }
@@ -834,10 +832,10 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
               data-group-start="true"
               className={idx > 0 ? 'mt-2 border-t border-[var(--eb-paper-edge)]/60 pt-3' : undefined}
             >
-              {renderLine(line, opts?.prefixIndentByLineId, opts?.suppressBulletLineIds)}
+              {renderLine(line, opts?.prefixIndentByLineId)}
             </div>
           ) : (
-            renderLine(line, opts?.prefixIndentByLineId, opts?.suppressBulletLineIds)
+            renderLine(line, opts?.prefixIndentByLineId)
           ),
         )
       }
@@ -1070,17 +1068,23 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
             caption={diagramCaption}
             appearance={block.appearance}
             assetId={block.payload.assetId}
+            zoomable={block.payload.zoomable}
             hotspots={hotspotViews}
           />
         )
       }
       return (
-        <div data-appearance={block.appearance} className="flex flex-col gap-3">
+        <div
+          data-appearance={block.appearance}
+          data-zoomable={block.payload.zoomable ? 'true' : undefined}
+          className="flex flex-col gap-3"
+        >
           <capabilities.LabeledDiagramOverlay
             src={diagramSrc}
             alt={diagramAlt}
             appearance={block.appearance}
             assetId={block.payload.assetId}
+            zoomable={block.payload.zoomable}
           >
             {diagramSrc !== null
               ? hotspotViews.map((spot, idx) => {

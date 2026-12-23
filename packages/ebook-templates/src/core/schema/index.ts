@@ -24,6 +24,8 @@ export {
   cueTableRichCellSchema,
   hangeulStrokeRowSchema,
   hangeulStrokeTableBlockSchema,
+  hasGivenFillTarget,
+  hasNonGivenFillTarget,
   isExerciseBlock,
   isExerciseFillAllGivenItem,
   isExerciseFillContextItem,

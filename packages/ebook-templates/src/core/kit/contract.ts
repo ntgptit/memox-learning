@@ -117,7 +117,6 @@ export interface ExampleBoxCapabilityProps {
   readonly renderFramedBody: (opts?: {
     readonly prefixIndentByLineId?: ReadonlyMap<string, string>
     readonly splitClusters?: boolean
-    readonly suppressBulletLineIds?: ReadonlySet<string>
   }) => ReactNode
   readonly renderCaptions: () => ReactNode
 }
@@ -139,6 +138,7 @@ export interface LabeledDiagramCapabilityProps {
   readonly caption?: string
   readonly appearance?: string
   readonly assetId: string
+  readonly zoomable?: boolean
   readonly hotspots: readonly LabeledDiagramHotspotView[]
 }
 
@@ -181,7 +181,7 @@ export interface EbookOptionalCapabilities {
     columns?: 2 | 3
     appearance?: string
   }) => ReactNode
-  LabeledDiagramOverlay?: (props: { src: string | null; alt: string; appearance?: string; assetId?: string; children: ReactNode }) => ReactNode
+  LabeledDiagramOverlay?: (props: { src: string | null; alt: string; appearance?: string; assetId?: string; zoomable?: boolean; children: ReactNode }) => ReactNode
   LabeledDiagram?: (props: LabeledDiagramCapabilityProps) => ReactNode
   DialogueBlock?: (props: DialogueBlockCapabilityProps) => ReactNode
   ExampleBox?: (props: ExampleBoxCapabilityProps) => ReactNode

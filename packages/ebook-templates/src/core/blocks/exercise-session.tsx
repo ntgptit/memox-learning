@@ -11,6 +11,7 @@ import {
   exerciseRevealOnCheckIds,
   extractGradableItems,
   gradeExerciseBlock,
+  hasNonGivenFillTarget,
   isExerciseFillContextItem,
   translationKey,
   type EbookAnswerValue,
@@ -184,7 +185,10 @@ export function useExerciseSession(
     pendingCheckableCount === 0 &&
     !anyChecked &&
     !canReset
+  const isSampleOnlyFill =
+    block.kind === 'exercise-fill' && !hasNonGivenFillTarget(exerciseBlockItems(block.payload))
   const showCheckButton =
+    !isSampleOnlyFill &&
     !writeShowingAllModelGrids &&
     !workedExampleGuideOpen &&
     (revealIds.size > 0 ||

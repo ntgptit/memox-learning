@@ -228,6 +228,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
       <CustomFillBody
         appearance={appearance}
         layout={block.payload.layout ?? 'sentences'}
+        columns={block.payload.columns}
         surface={surface}
         mediaSize={block.payload.mediaSize}
         hasGroups={groups !== undefined}
@@ -243,6 +244,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
   return (
     <div
       data-fill-layout={block.payload.layout ?? 'sentences'}
+      data-fill-columns={block.payload.columns}
       data-fill-surface={surface}
       data-fill-appearance={appearance}
       data-media-size={block.payload.mediaSize}

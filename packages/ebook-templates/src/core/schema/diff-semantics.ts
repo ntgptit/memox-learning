@@ -187,9 +187,14 @@ function itemSemanticSignature(
       }
       for (const item of block.payload.leftItems) {
         const sortedPairs = (pairsByItem.get(item.itemId) ?? []).sort()
+        const baseOptions = groupOptionsByItem.get(item.itemId) ?? rightIds
+        const options =
+          block.payload.wordBank && block.payload.wordBank.length > 0
+            ? stableJson({ options: baseOptions, wordBank: block.payload.wordBank })
+            : baseOptions
         map.set(item.itemId, {
           answers: item.given === true ? stableJson({ pairs: sortedPairs, given: true }) : stableJson(sortedPairs),
-          options: groupOptionsByItem.get(item.itemId) ?? rightIds,
+          options,
         })
       }
       break

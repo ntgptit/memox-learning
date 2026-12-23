@@ -8,6 +8,8 @@ import {
   exerciseBlockItems,
   exerciseFillItemSegments,
   exerciseSetPartBlocks,
+  hasGivenFillTarget,
+  hasNonGivenFillTarget,
   isExerciseBlock,
   type EbookBlock,
   type EbookContentBlock,
@@ -524,6 +526,39 @@ function refineProtectedTranscriptPages(
   })
 }
 
+function refineSampleOnlyFillBlocks(
+  pages: ReadonlyArray<{ blocks: ReadonlyArray<EbookBlock> }>,
+  ctx: z.RefinementCtx,
+): void {
+  const flatExercises: Array<{ pageIdx: number; blockIdx: number; block: EbookBlock }> = []
+  pages.forEach((page, pageIdx) => {
+    page.blocks.forEach((block, blockIdx) => {
+      if (isExerciseBlock(block)) {
+        flatExercises.push({ pageIdx, blockIdx, block })
+      }
+    })
+  })
+  flatExercises.forEach((entry, idx) => {
+    if (entry.block.kind !== 'exercise-fill') return
+    const items = exerciseBlockItems(entry.block.payload)
+    if (items.length === 0 || hasNonGivenFillTarget(items)) return
+    const next = flatExercises[idx + 1]?.block
+    const hasValidContinuation =
+      hasGivenFillTarget(items) &&
+      next !== undefined &&
+      next.kind === 'exercise-fill' &&
+      next.payload.continuedPrompt === true &&
+      hasNonGivenFillTarget(exerciseBlockItems(next.payload))
+    if (!hasValidContinuation) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['pages', entry.pageIdx, 'blocks', entry.blockIdx, 'payload'],
+        message: 'exercise-fill block must have at least one non-given item to answer unless the next exercise block is an exercise-fill with continuedPrompt: true',
+      })
+    }
+  })
+}
+
 export const ebookChapterDocumentSchema = z
   .object({
     schemaVersion: z.literal(1),
@@ -618,6 +653,7 @@ export const ebookChapterDocumentSchema = z
         )
       })
     })
+    refineSampleOnlyFillBlocks(doc.pages, ctx)
   })
 
 export type EbookChapterDocument = z.infer<typeof ebookChapterDocumentSchema>

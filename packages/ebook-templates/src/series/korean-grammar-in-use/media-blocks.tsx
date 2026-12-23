@@ -101,22 +101,13 @@ export function KgiuExampleBox({
       }
     }
   }
-  const suppressBulletLineIds = new Set<string>()
-  for (let i = 1; i < framedLines.length; i += 1) {
-    const prevText = framedLines[i - 1]!.text
-    const currText = framedLines[i]!.text
-    if (prevText.includes('(○)') && currText.includes('(×)')) {
-      suppressBulletLineIds.add(framedLines[i]!.lineId)
-    }
-  }
   const useMultiColumn = columns !== undefined || appearance === 'columns-2'
   const resolvedLabel = explicitLabel
   const bodyOpts =
-    prefixIndentByLineId.size > 0 || useMultiColumn || suppressBulletLineIds.size > 0
+    prefixIndentByLineId.size > 0 || useMultiColumn
       ? {
           prefixIndentByLineId: prefixIndentByLineId.size > 0 ? prefixIndentByLineId : undefined,
           splitClusters: useMultiColumn,
-          suppressBulletLineIds: suppressBulletLineIds.size > 0 ? suppressBulletLineIds : undefined,
         }
       : undefined
   const frame = (

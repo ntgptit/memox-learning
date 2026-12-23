@@ -242,8 +242,8 @@ describe('UI-10 Phase 1: missing printed text blockers (UO2-1..3) and K41-K48 co
                 widthPercent: 60,
                 lines: [
                   { lineId: 'el-1', text: '학교에 갑니다. (○)' },
-                  { lineId: 'el-2', text: '학교를 갑니다. (×)' },
-                  { lineId: 'el-3', text: '집에 갑니다.' },
+                  { lineId: 'el-2', text: '학교를 갑니다. (×)', bullet: false },
+                  { lineId: 'el-3', text: '집에 갑니다. (×)' },
                 ],
               },
             },
@@ -340,7 +340,7 @@ describe('UI-10 Phase 1: missing printed text blockers (UO2-1..3) and K41-K48 co
     expect(exBox.dataset.widthPercent).toBe('60')
     expect(exBox.style.getPropertyValue('--eb-width-pct')).toBe('60%')
 
-    // K48: (x) immediately after (o) suppresses bullet, third line keeps default bullet
+    // K53: explicit bullet: false suppresses bullet; (x) without bullet: false keeps default bullet
     const exLines = [...exBox.querySelectorAll('.eb-example-line')]
     expect(exLines[0]?.getAttribute('data-line-bullet')).toBeNull()
     expect(exLines[1]?.getAttribute('data-line-bullet')).toBe('none')

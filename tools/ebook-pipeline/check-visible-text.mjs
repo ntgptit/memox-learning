@@ -28,6 +28,7 @@ const ART_EXT_RE = /\.(?:webp|png|jpe?g|avif)$/i
 // 8. labeled-diagram hotspots[].label when appearance === 'numbers': only marker/number is printed on the figure (C14).
 // 9. exercise/lead block translations: hidden behind per-exercise translation toggle by default (US-16 / N-4).
 // 10. K1 self-translations (translation text identical to Korean source text) & non-empty-source contents/contents-2 EN keys.
+// 11. exercise-match leftItems[].label & rightOptions[].label when labelHidden === true: picture-only match node label is sr-only (SC 254).
 export const INTENTIONALLY_HIDDEN_REASONS = Object.freeze([
   'fallbackText',
   'audioCue.transcriptFallback',
@@ -39,6 +40,7 @@ export const INTENTIONALLY_HIDDEN_REASONS = Object.freeze([
   'labeled-diagram hotspots[].label when appearance=numbers',
   'exercise & exercise-lead translations behind toggle',
   'K1 self-translations & non-empty-source contents EN layer',
+  'exercise-match label when labelHidden=true',
 ])
 
 export function stripInlineMarkup(raw) {
@@ -331,10 +333,15 @@ function collectBlockStrings(list, pageId, block, enTranslations, isInExerciseFr
 
     case 'exercise-match':
       checkExercisePrompt(payload.prompt)
+      for (const [wi, word] of (payload.wordBank ?? []).entries()) {
+        pushExpected(list, pageId, blockId, `payload.wordBank[${wi}]`, word)
+      }
       for (const [li, item] of (payload.leftItems ?? []).entries()) {
+        if (item.labelHidden === true) continue
         pushExpected(list, pageId, blockId, `payload.leftItems[${li}].label`, item.label, { splitLines: true })
       }
       for (const [ri, opt] of (payload.rightOptions ?? []).entries()) {
+        if (opt.labelHidden === true) continue
         pushExpected(list, pageId, blockId, `payload.rightOptions[${ri}].label`, opt.label, { splitLines: true })
       }
       break

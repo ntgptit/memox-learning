@@ -45,7 +45,7 @@ function frameAccessibleName(frame: EbookBlockFrame, blocks: readonly EbookBlock
 
 type FrameSegment =
   | { kind: 'full'; blocks: EbookBlock[] }
-  | { kind: 'columns'; col1: EbookBlock[]; col2: EbookBlock[] }
+  | { kind: 'columns'; col1: EbookBlock[]; col2: EbookBlock[]; col3: EbookBlock[] }
 
 function partitionFrameColumns(blocks: readonly EbookBlock[]): FrameSegment[] {
   const segments: FrameSegment[] = []
@@ -59,10 +59,11 @@ function partitionFrameColumns(blocks: readonly EbookBlock[]): FrameSegment[] {
     }
     let last = segments.at(-1)
     if (last?.kind !== 'columns') {
-      last = { kind: 'columns', col1: [], col2: [] }
+      last = { kind: 'columns', col1: [], col2: [], col3: [] }
       segments.push(last)
     }
-    if (col === 2) last.col2.push(block)
+    if (col === 3) last.col3.push(block)
+    else if (col === 2) last.col2.push(block)
     else last.col1.push(block)
   }
   return segments
@@ -82,14 +83,28 @@ export function renderFrameBlocks(blocks: readonly EbookBlock[], renderBlock: (b
             </div>
           )
         }
+        const hasThird = seg.col3.length > 0
         return (
-          <div key={`cols-${String(idx)}`} data-frame-columns="" className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
+          <div
+            key={`cols-${String(idx)}`}
+            data-frame-columns={hasThird ? '3' : ''}
+            className={
+              hasThird
+                ? 'grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5'
+                : 'grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6'
+            }
+          >
             <div data-frame-column="1" className="flex min-w-0 flex-col gap-4">
               {seg.col1.map((block) => renderBlock(block))}
             </div>
             <div data-frame-column="2" className="flex min-w-0 flex-col gap-4">
               {seg.col2.map((block) => renderBlock(block))}
             </div>
+            {hasThird ? (
+              <div data-frame-column="3" className="flex min-w-0 flex-col gap-4">
+                {seg.col3.map((block) => renderBlock(block))}
+              </div>
+            ) : null}
           </div>
         )
       })}

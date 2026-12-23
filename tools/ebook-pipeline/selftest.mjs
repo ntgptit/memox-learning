@@ -1757,6 +1757,49 @@ if (cmd === 'build') {
     })
     assert.notEqual(cliRun.status, 0)
     assert.match(cliRun.stderr + cliRun.stdout, /Pass --targets/)
+
+    // SC 254 / CC 55: exercise-match labelHidden skipped for both left & right, wordBank audited
+    const matchDoc = {
+      schemaVersion: 1,
+      templateKey: 'korean-grammar-in-use/beginner',
+      pages: [
+        {
+          pageId: 'p-m',
+          pageOrder: 1,
+          pageLabel: '254',
+          pageKind: 'exercise',
+          blocks: [
+            {
+              blockId: 'm-1',
+              kind: 'exercise-match',
+              exerciseVersion: 1,
+              payload: {
+                prompt: '그림을 연결하세요.',
+                wordBank: ['기쁘다', '슬프다'],
+                leftItems: [
+                  { itemId: 'ml1', label: '숨긴 왼쪽', labelHidden: true, assetId: 'img-l1' },
+                  { itemId: 'ml2', label: '보이는 왼쪽' },
+                ],
+                rightOptions: [
+                  { optionId: 'mr1', label: '숨긴 오른쪽', labelHidden: true, assetId: 'img-r1' },
+                  { optionId: 'mr2', label: '보이는 오른쪽' },
+                ],
+                pairs: [
+                  { itemId: 'ml1', optionId: 'mr1' },
+                  { itemId: 'ml2', optionId: 'mr2' },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    }
+    const matchExp = collectExpectedPrintedStrings(matchDoc, {})
+    const matchTexts = matchExp.map((e) => e.text)
+    assert.ok(matchTexts.includes('기쁘다'), 'exercise-match wordBank must be audited')
+    assert.ok(matchTexts.includes('보이는 왼쪽') && matchTexts.includes('보이는 오른쪽'))
+    assert.ok(!matchTexts.includes('숨긴 왼쪽'), 'left labelHidden must be allowlisted')
+    assert.ok(!matchTexts.includes('숨긴 오른쪽'), 'right labelHidden must be allowlisted')
   })
 
   console.log(`selftest: ${n} groups passed`)

@@ -12,7 +12,7 @@ export const blockRegionSchema = z.enum(BLOCK_REGIONS)
 export const blockFrameSchema = z.object({
   frameId: scopedIdSchema,
   kind: z.string().trim().min(1),
-  column: z.union([z.literal(1), z.literal(2)]).optional(),
+  column: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
   label: z.string().trim().min(1).optional(),
   continued: z.boolean().optional(),
 })
@@ -240,6 +240,7 @@ export const exampleBoxBlockSchema = blockBaseSchema.extend({
             assetId: mediaAssetIdSchema.optional(),
             alt: z.string().trim().min(1).optional(),
             groupStart: z.boolean().optional(),
+            bullet: z.boolean().optional(),
           })
           .superRefine((line, ctx) => {
             if (line.alt !== undefined && line.assetId === undefined) {
@@ -958,11 +959,21 @@ export const exerciseFillItemSchema = z
     }
   })
 
-function hasNonGivenFillTarget(items: ReadonlyArray<z.infer<typeof exerciseFillItemSchema>>): boolean {
+export function hasNonGivenFillTarget(items: ReadonlyArray<z.infer<typeof exerciseFillItemSchema>>): boolean {
   for (const item of items) {
     if (item.isContext === true) continue
     if (item.segments === undefined && item.lines === undefined) return true
     if (exerciseFillItemSegments(item).some((seg) => seg.kind !== 'text' && seg.given !== true)) return true
+  }
+  return false
+}
+
+export function hasGivenFillTarget(items: ReadonlyArray<z.infer<typeof exerciseFillItemSchema>>): boolean {
+  for (const item of items) {
+    if (item.isContext === true) continue
+    if (item.segments !== undefined || item.lines !== undefined) {
+      if (exerciseFillItemSegments(item).some((seg) => seg.kind !== 'text' && seg.given === true)) return true
+    }
   }
   return false
 }
@@ -974,6 +985,7 @@ export const exerciseFillBlockSchema = exerciseBaseSchema.extend({
     continuedPrompt: z.boolean().optional(),
     audioCue: ebookAudioCueSchema.optional(),
     layout: z.enum(['sentences', 'dialogue']).optional(),
+    columns: z.union([z.literal(2), z.literal(3)]).optional(),
     surface: z.string().trim().min(1).optional(),
     mediaSize: z.literal('large').optional(),
     materialBlockIds: z.array(scopedIdSchema).min(1).optional(),
@@ -987,7 +999,7 @@ export const exerciseFillBlockSchema = exerciseBaseSchema.extend({
     ctx.addIssue({ code: 'custom', path: ['payload', 'groups'], message: 'groups cannot be used with the dialogue layout' })
   }
   const items = exerciseBlockItems(block.payload)
-  if (items.length > 0 && !hasNonGivenFillTarget(items)) {
+  if (items.length > 0 && !hasNonGivenFillTarget(items) && !hasGivenFillTarget(items)) {
     ctx.addIssue({ code: 'custom', path: ['payload'], message: 'exercise-fill block must have at least one non-given item to answer' })
   }
 })
@@ -1102,6 +1114,7 @@ export const exerciseMatchBlockSchema = exerciseBaseSchema.extend({
       audioCue: ebookAudioCueSchema.optional(),
       mediaSize: z.literal('large').optional(),
       materialBlockIds: z.array(scopedIdSchema).min(1).optional(),
+      wordBank: z.array(z.string().trim().min(1)).optional(),
       leftItems: z
         .array(
           z
@@ -1587,6 +1600,7 @@ export const labeledDiagramBlockSchema = blockBaseSchema.extend({
     assetId: mediaAssetIdSchema,
     alt: z.string().trim().min(1),
     caption: z.string().trim().min(1).optional(),
+    zoomable: z.boolean().optional(),
     widthPercent: widthPercentSchema,
     hotspots: z
       .array(
