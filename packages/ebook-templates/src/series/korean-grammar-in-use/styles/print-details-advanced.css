@@ -37,6 +37,7 @@
 
 [data-ebook-root][data-book="korean-grammar-in-use/advanced"] .kgiu-table-shell[data-kgiu-table="default"] tbody tr,
 [data-ebook-root][data-book="korean-grammar-in-use/advanced"] .kgiu-table-shell[data-kgiu-table="default"] tbody tr :is(td, th) {
+  --kgiu-group-row-rule: 1px dotted var(--kgiu-adv-table-rule);
   border-bottom: 1px dotted var(--kgiu-adv-table-rule) !important;
 }
 

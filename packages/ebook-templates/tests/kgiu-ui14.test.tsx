@@ -103,6 +103,16 @@ describe('translations of sentences with blanks', () => {
     }
   })
 
+  it('gives every blank of a translation its brackets', async () => {
+    const translated = makeHost({ translations: { 'item:q1': 'There are ({{blank}}) hills, ({{blank}}) rivers and ({{blank}}).' } })
+    const el = await draw('intermediate', fill([{}]), translated)
+    fireEvent.click(toggles(el)[0]!)
+    const shown = el.querySelector('[data-sentence-translation]')!
+    expect(all(shown, '[data-inline-blank-wrap]').map((n) => n.textContent)).toEqual(['(\u00A0)', '(\u00A0)', '(\u00A0).'])
+    expect(all(shown, '[data-inline-blank-bare]')).toHaveLength(0)
+    expect(shown.textContent!.replace(/\u00A0/g, '_')).toBe('There are (_) hills, (_) rivers and (_).')
+  })
+
   it('has no button when every translation is only blanks and marks', async () => {
     const el = await draw('intermediate', fill([{}, {}]), makeHost({ translations: { 'item:q1': '({{blank}}).', 'item:q2': '{{blank}}, {{blank:2}}!' } }))
     expect(toggles(el)).toHaveLength(0)

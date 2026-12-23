@@ -46,6 +46,16 @@
   align-self: center;
 }
 
+/* A line across several columns that heads the cells under it: ruled off from the row above, open to the row below */
+[data-ebook-root][data-book^="korean-grammar-in-use/"]:not([data-book$="beginner"]) [data-kgiu-table="compare-table"] tbody tr:has(+ tr > td[colspan]:not([colspan="1"]):first-child) > :is(td, th):not([rowspan]) {
+  --kgiu-group-row-rule: 1px dotted var(--kgiu-table-edge);
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"]:not([data-book$="beginner"]) [data-kgiu-table="compare-table"] tbody tr:has(> td[colspan]:not([colspan="1"]):first-child),
+[data-ebook-root][data-book^="korean-grammar-in-use/"]:not([data-book$="beginner"]) [data-kgiu-table="compare-table"] tbody tr > td[colspan]:not([colspan="1"]):first-child {
+  border-bottom: 0;
+}
+
 /* → before an explanation hangs like the printed arrow */
 [data-ebook-root][data-book^="korean-grammar-in-use/"]:not([data-book$="beginner"]) [data-kgiu-table="compare-table"] [data-cell-line-kind="arrow"] {
   padding-left: 1.25em;
@@ -158,6 +168,16 @@
 [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-compare-stacked] [data-compare-criterion] + [data-compare-criterion] {
   border-left: 1px solid var(--kgiu-table-edge);
   padding-left: 0.5rem;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-compare-stacked] [data-compare-criterion] [data-cell-phrase] {
+  text-align: left;
+}
+
+/* A narrow card has no room for two criteria in a row, so they always stand one under the other */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-compare-stacked] [data-compare-criteria] {
+  flex-direction: column;
+  row-gap: 0.25rem;
 }
 
 [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-compare-entry="beside"] [data-compare-card-entry] {

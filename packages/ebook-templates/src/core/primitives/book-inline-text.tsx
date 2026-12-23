@@ -47,6 +47,7 @@ function boundBlank(key: string, opening: string, blank: ReactNode, closing: str
   )
 }
 
+/** `bound`: the kit binds the signs around a blank; the text after one blank is then read again, as it may open the next. */
 function renderNodes(source: readonly InlineNode[], prefix: string, bound: boolean): ReactNode[] {
   const signs = (pattern: RegExp, text: string) => (bound ? (pattern.exec(text)?.[0] ?? '') : '')
   const nodes = [...source]
@@ -80,6 +81,11 @@ function renderNodes(source: readonly InlineNode[], prefix: string, bound: boole
         out.push(boundBlank(key, headQuote, wrapped, tail))
         if (closeMatch && afterNode?.kind === 'text') {
           const rest = afterClose.slice(tail.length)
+          if (bound) {
+            nodes[idx + 2] = { kind: 'text', text: rest }
+            idx += 2
+            continue
+          }
           if (rest.length > 0) out.push(renderTextRun(rest, `${key}-rest`))
           idx += 3
         } else {
@@ -147,6 +153,11 @@ function renderNodes(source: readonly InlineNode[], prefix: string, bound: boole
           )
           out.push(boundBlank(key, quote, wrapped, tail))
           const rest = afterClose.slice(tail.length)
+          if (bound) {
+            nodes[idx + 1] = { kind: 'text', text: rest }
+            idx += 1
+            continue
+          }
           if (rest.length > 0) out.push(renderTextRun(rest, `${key}-rest`))
           idx += 2
           continue

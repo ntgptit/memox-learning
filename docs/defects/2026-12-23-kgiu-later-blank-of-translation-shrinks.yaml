@@ -1,0 +1,49 @@
+id: 2026-12-23-kgiu-later-blank-of-translation-shrinks
+analysis_version: 2
+title: "Lời dịch có từ hai chỗ trống: chỗ trống thứ hai co thành một gạch nhỏ"
+status: FIXED
+kind: technical
+found_by: review
+severity: major
+area: [ebooks]
+class: ui-regression
+pattern: partial-rollout
+symptom: |
+  SC 36: "Có (     ) ti vi và (_) máy tính." Chỗ trống đầu rộng bình thường, các chỗ sau chỉ còn một gạch vài px. 79 lời dịch mỗi thứ tiếng bị.
+detection: |
+  Lead xem ảnh khi nghiệm thu `fddb960`.
+reported: |
+  "Chỗ thứ hai co lại thành một gạch nhỏ."
+direct_cause: |
+  `renderNodes` cắt dấu ")" của chỗ trống trước khỏi đoạn chữ rồi vẽ ngay phần còn lại, không xét dấu "(" ở cuối phần đó. Chỗ trống kế tiếp mất dấu mở ngoặc nên được vẽ theo kiểu không ngoặc, có bề rộng theo phần trăm của một khung co theo chữ.
+why_chain:
+- "Vì sao chỗ trống co lại: nó bị coi là chỗ trống không có ngoặc."
+- "Vì sao mất dấu ngoặc: đoạn chữ giữa hai chỗ trống chỉ được đọc một lần, cho chỗ trống đứng trước."
+- "Vì sao trước đây không thấy: lời dịch của câu có hai chỗ trống mới bắt đầu được vẽ ở UI-14; test của hàm này chỉ có câu một chỗ trống."
+escape: |
+  Phép đo lời dịch kiểm chữ có mặt, không kiểm hình của chỗ trống.
+root_cause: |
+  Hàm vẽ xử lý một chỗ trống mỗi lần và không có ca kiểm nhiều chỗ trống trong một câu.
+fix: |
+  Khi kit buộc dấu vào chỗ trống, phần chữ sau dấu ")" được đưa lại vào hàng chờ để xét như đoạn chữ mới. Sách khác có 124 câu cùng dạng nên vẫn vẽ như `main`.
+regression:
+  risk: medium
+  affected: Mọi chữ có chỗ trống trong KGIU ở bản thường.
+  verified: "Test ba chỗ trống trong một câu; luật đo bề rộng chỗ trống trên 75 chương, tiếng Anh và tiếng Việt; sách cũ so với main 010766f 0 khác."
+  ref: packages/ebook-templates/tests/kgiu-ui14.test.tsx
+similar:
+  query: "rg -n 'CLOSE_PAREN_START|OPEN_PAREN_END' packages/ebook-templates/src"
+  results:
+  - where: packages/ebook-templates/src/core/primitives/book-inline-text.tsx
+    action: fixed
+    note: "Cả hai nhánh (chỗ trống có và không có dấu mở ngoặc) đều đọc lại phần chữ sau."
+prevention:
+- type: test
+  what: "Ba chỗ trống trong một lời dịch đều giữ đủ hai dấu ngoặc."
+  ref: packages/ebook-templates/tests/kgiu-ui14.test.tsx
+- type: guard
+  what: "Mọi chỗ trống không tên trong một lời dịch rộng như nhau."
+  ref: tools/ebook-pipeline/translation-checks.mjs
+files:
+- packages/ebook-templates/src/core/primitives/book-inline-text.tsx
+tags: [kgiu, translation, blank]
