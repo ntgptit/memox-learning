@@ -26,7 +26,7 @@ function choiceCheckableItems(block: EbookBlock): ChoiceItemLabel[] {
   return exerciseBlockItems(block.payload)
     .map((item, idx) => ({
       itemId: item.itemId,
-      ungraded: item.ungraded === true,
+      ungraded: item.ungraded === true || item.given === true,
       label: item.sourceLabel?.trim() || String(idx + 1),
     }))
     .filter((entry) => !entry.ungraded)

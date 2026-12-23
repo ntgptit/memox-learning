@@ -1,0 +1,70 @@
+id: 2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip
+analysis_version: 2
+title: "Đoạn văn nhiều ô trống bị ép flex ngắt dòng, mất xuống dòng \\n trong segments, bóng cuộn bảng bị che và khung ảnh thiếu bị tràn chữ"
+status: FIXED
+kind: technical
+found_by: review
+severity: major
+area:
+- ebooks
+class: ui-regression
+pattern: unmeasured-assumption
+symptom: |
+  Sau khi Lead soát UI-5 (UI-6 A2, A3, A4, A5): (1) đoạn văn `passage-box` CC tr. 239 và đoạn nhiều ô trống bật `display: flex` khi có ô `size: "line"`, làm ngắt dòng và tạo hở quanh ô trống; (2) `\n` trong `segments` ở CC tr. 254 bị gộp thành một dòng thay vì hai dòng có gạch chân thẳng mép phải; (3) bóng cuộn của `.eb-cue-table-scroll` vẽ bằng `background-image` trên container bị che kín bởi `table` nền đục nên bảng số 360 px không có dấu hiệu cuộn; (4) khung `.eb-image-placeholder` trong `content-blocks.tsx` và `exercise-session.tsx` thiếu `overflow-hidden` khiến `alt` dài ở SC tr. 329 tràn 46 px đè sang tranh kế.
+detection: |
+  Lead mở ảnh ghép trên cả 8 chương ở 1440 px và 360 px (`tmp/ui5v/p6.jpg`, `p14.jpg`, `p15.jpg`, `m1.jpg`).
+direct_cause: |
+  (1) `exercise-fill-segments.tsx` luôn bật `data-fill="line"` (flex) bất kể đoạn có nhiều ô hay nằm trong `passage-box`; (2) `exercise-fill.tsx` chỉ giữ `\n` khi có `surface` thay vì tách dòng cho mọi `segments` chứa `\n`; (3) `book-cue-table.tsx` dựa vào `background-image` phía sau `table` thay vì lớp phủ trên bề mặt khi `scrollWidth > clientWidth`; (4) `KgiuImagePlaceholder` đã thêm `overflow-hidden` ở UI-5 nhưng bỏ sót các `.eb-image-placeholder` của Core trong `content-blocks.tsx` và `exercise-session.tsx`.
+why_chain:
+- "Khi làm K16 và E5 ở UI-5, chỉ sửa ở nhánh kit (`KgiuImagePlaceholder`, `.kgiu-passage-box`) mà không kiểm các nhánh vẽ gốc trong Core (`content-blocks.tsx`, `exercise-fill-segments.tsx`, `book-cue-table.tsx`)."
+- "Phép đo D4 ở `audit-lab.mjs` chỉ kiểm `getComputedStyle(wrap).backgroundImage !== 'none'`, không kiểm xem `table` đục bên trong có che mất bóng hay không."
+- "Không có phép đo tự động cho `display: flex` trong `passage-box`, tách dòng `\n` ở `segments`, và tràn chữ `scrollHeight > clientHeight` ở mọi `[role=img][data-media-slot]`."
+root_cause: |
+  Sửa lỗi giao diện cục bộ theo từng chỗ thấy trên 3 chương thử đầu tiên mà chưa tổng quát hoá thành quy tắc Core và chưa có phép đo DOM kiểm đúng điều người học nhìn thấy trên cả 8 chương.
+fix: |
+  (1) Trong `book-blank-input.tsx` và `exercise-fill-segments.tsx`, thêm `inlineLineMode` để ô `size: "line"` trong `passage-box` và đoạn nhiều ô luôn chảy liền trong dòng (không bật flex); (2) tách `item.segments` theo `\n` bằng `splitSegmentsByNewline` trong `exercise-fill.tsx` để mỗi dòng con tự giữ `data-fill="line"` thẳng mép phải; (3) bọc bảng cuộn trong `ScrollableTableBox` (`book-cue-table.tsx`) đặt `data-scroll-right`/`data-scroll-left` vẽ lớp phủ bóng trên bề mặt bảng; (4) thêm `overflow-hidden` và `line-clamp` cho toàn bộ `.eb-image-placeholder` trong `content-blocks.tsx` và `exercise-session.tsx`.
+escape: |
+  `audit-lab.mjs` UI-5 chỉ chạy đầy đủ trên 3 chương cũ và phép đo D4 không phát hiện bảng đục che bóng cuộn.
+regression:
+  risk: low
+  affected: "Mọi `exercise-fill` có `\n` tách dòng sạch, `passage-box` chảy chữ tự nhiên, bảng cuộn ngang có bóng mép rõ trên mọi nền ô, và khung giữ chỗ ảnh không tràn chữ; `core-regression-baseline.test.tsx` của Tập 1–6 và TOPIK II không đổi."
+  verified: "Chạy unit test mới trong `kgiu-ui4-blockers.test.tsx`, `core-regression-baseline.test.tsx` và 5 phép đo UI-6 A1–A5 trong `audit-lab.mjs` (đều đỏ trên `095c592` và đạt 0 lỗi sau sửa)."
+  ref: packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx
+similar:
+  query: 'rg -n "eb-image-placeholder|data-fill=\"line\"|eb-cue-table-scroll" packages/ebook-templates/src'
+  results:
+  - where: packages/ebook-templates/src/core/blocks/content-blocks.tsx:1063
+    action: fixed
+    note: "Bổ sung `overflow-hidden` và `line-clamp` cho tất cả 4 nhánh `.eb-image-placeholder`."
+  - where: packages/ebook-templates/src/core/blocks/exercise-session.tsx:165
+    action: fixed
+    note: "Bổ sung `overflow-hidden` và `line-clamp-4` cho cả `large` lẫn `default`."
+  - where: packages/ebook-templates/src/core/blocks/exercise-fill-segments.tsx:266
+    action: fixed
+    note: "Tắt flex `data-fill=line` khi `inlineLineBlanks` (trong `passage-box` hoặc dòng >= 2 ô)."
+  - where: packages/ebook-templates/src/core/primitives/book-cue-table.tsx:16
+    action: fixed
+    note: "Thêm `ScrollableTableBox` với `ResizeObserver` phát `data-scroll-right`/`data-scroll-left`."
+prevention:
+- type: test
+  what: "Unit test trong `kgiu-ui4-blockers.test.tsx` kiểm `xs` blank, `passage-box` không bật flex, tách dòng `\n` ở `segments`, `columns-2`/`columns-3` và `{{blank}}` trần vs ngoặc."
+  ref: packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx
+- type: guard
+  what: "5 phép đo `UI6-A1..A5` trong `tools/ebook-pipeline/audit-lab.mjs` chạy trên cả 8 chương."
+  ref: tools/ebook-pipeline/audit-lab.mjs
+files:
+- packages/ebook-templates/src/core/schema/blocks.ts
+- packages/ebook-templates/src/core/primitives/book-blank-input.tsx
+- packages/ebook-templates/src/core/primitives/book-inline-text.tsx
+- packages/ebook-templates/src/core/primitives/book-cue-table.tsx
+- packages/ebook-templates/src/core/blocks/exercise-fill-segments.tsx
+- packages/ebook-templates/src/core/blocks/exercise-fill.tsx
+- packages/ebook-templates/src/core/blocks/exercise-session.tsx
+- packages/ebook-templates/src/core/blocks/content-blocks.tsx
+- packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx
+tags:
+- ebook
+- core
+- layout
+- cue-table
+- exercise-fill

@@ -214,7 +214,7 @@ screens:
   impl: [apps/web/src/app/dev/ebook-lab-page.tsx, apps/web/src/app/dev/ebook-lab-controls.tsx]
   layouts: [mobile, desktop]
   lifecycle: EXISTING
-  reason: 'Development-only preview lab for @memox/ebook-templates (WBS-EBK-FND-04, PLT-02, PLT-03): previews crafted vs reading modes, light vs dark, translation overlay, volume switching and interactive exercises on self-authored pilot fixtures. Excluded from production builds by DEV_ROUTE_FILES and guarded by scripts/check-production-bundle.mjs. Not a product screen.'
+  reason: 'Development-only preview lab for @memox/ebook-templates (WBS-EBK-FND-04, PLT-02, PLT-03, UI-2): previews crafted vs reading modes, light vs dark, translation layer switching (en/vi) and toggle, volume switching, interactive exercises on self-authored pilot fixtures, and local file-picker loading of external chapter JSON + translation JSON files outside git (EB8). Excluded from production builds by DEV_ROUTE_FILES and guarded by scripts/check-production-bundle.mjs. Not a product screen.'
   tests: [packages/ebook-templates/tests/volumes.test.tsx, scripts/check-production-bundle.mjs]
   status: OUT_OF_SCOPE
 - id: SCR-D-THEME-GALLERY

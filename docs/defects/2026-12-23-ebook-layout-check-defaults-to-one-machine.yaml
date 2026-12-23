@@ -1,0 +1,51 @@
+id: 2026-12-23-ebook-layout-check-defaults-to-one-machine
+analysis_version: 2
+title: "Công cụ đo bố cục ebook lấy một thư mục trên máy cá nhân làm mặc định khi thiếu EBOOK_WORKSPACE"
+status: FIXED
+kind: technical
+found_by: review
+severity: minor
+area: [ebooks]
+class: tooling
+pattern: environment-assumption
+symptom: |
+  Chạy `check-layout-fields.mjs` mà không khai workspace thì công cụ đọc một ổ đĩa chỉ có trên một máy. Máy khác nhận lỗi không tìm thấy thư mục; máy đó thì đo một workspace mà người chạy không chọn.
+detection: |
+  Lead đọc diff trước khi gộp nhánh.
+reported: |
+  "`tools/ebook-pipeline/check-layout-fields.mjs:460` có đường dẫn máy này làm mặc định, và dòng 8 nhắc nó. Repo dùng `EBOOK_WORKSPACE`."
+direct_cause: |
+  `wsRoot` có vế dự phòng cuối là đường dẫn tuyệt đối của máy viết ra công cụ.
+why_chain:
+- "Vì sao công cụ đọc sai chỗ: vế dự phòng cuối là một đường dẫn tuyệt đối."
+- "Vì sao có vế đó: công cụ bắt đầu là script tạm ngoài git, khi đưa vào repo giữ nguyên giá trị tiện tay."
+- "Vì sao không ai thấy: mọi lần chạy đều truyền --workspace nên vế dự phòng không bao giờ được dùng."
+- "Vì sao không bị chặn: tự kiểm của pipeline không có luật nào cấm đường dẫn của một máy."
+escape: |
+  Tự kiểm chỉ gọi các hàm đo, không chạy công cụ khi thiếu workspace.
+root_cause: |
+  Đưa script tạm vào repo mà không có luật máy kiểm về đường dẫn cá nhân.
+fix: |
+  Bỏ mặc định. Thiếu cả `--workspace` lẫn `EBOOK_WORKSPACE` thì dừng với mã 1 và nói cách khai. Chú thích cách dùng ghi `EBOOK_WORKSPACE=<dir>`.
+regression:
+  risk: low
+  affected: Người chạy công cụ mà không khai workspace.
+  verified: "Chạy không khai gì: mã 1, báo cách khai; chạy bằng EBOOK_WORKSPACE và bằng --workspace: đo như cũ."
+  ref: tools/ebook-pipeline/selftest.mjs
+similar:
+  query: "rg -n '[A-Z]:[/\\\\]' tools/ebook-pipeline"
+  results:
+  - where: tools/ebook-pipeline/check-layout-fields.mjs
+    action: fixed
+    note: "Cả mặc định và chú thích cách dùng."
+  - where: tools/ebook-pipeline/selftest.mjs
+    action: not_applicable
+    note: "Chỉ còn chỗ cài chuẩn của Git Bash trên Windows, có kiểm tồn tại trước khi dùng."
+prevention:
+- type: test
+  what: "Không script nào của pipeline ghi thư mục của một máy; thiếu workspace thì báo lỗi rõ."
+  ref: tools/ebook-pipeline/selftest.mjs
+files:
+- tools/ebook-pipeline/check-layout-fields.mjs
+- tools/ebook-pipeline/selftest.mjs
+tags: [ebook-pipeline, workspace]

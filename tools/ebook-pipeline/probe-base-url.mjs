@@ -57,8 +57,8 @@ runMain(async () => {
       return {
         img: list.length,
         broken: list.filter((im) => !im.complete || im.naturalWidth === 0).length,
-        placeholders: [...document.querySelectorAll('[data-book] [data-media-status], [data-book] [data-image-status]')]
-          .map((e) => e.getAttribute('data-media-status') ?? e.getAttribute('data-image-status'))
+        placeholders: [...document.querySelectorAll('[data-book] .eb-image-placeholder')]
+          .map((e) => (e.getAttribute('aria-label') ?? '').slice(0, 40))
           .slice(0, 10),
       }
     })

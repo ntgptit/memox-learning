@@ -5,6 +5,9 @@ import type { EbookBlock } from '../schema/index.ts'
 import { useStudyGuide } from '../study-guide/index.ts'
 import { AsideContinuationProvider } from './aside-context.tsx'
 import type { PageLayoutStrategy } from './contracts.ts'
+import { createStackedPageLayout, DefaultFrameGroup, groupFrameRuns, type FrameRenderProps } from './page-frames.tsx'
+
+export { createStackedPageLayout, DefaultFrameGroup, groupFrameRuns, type FrameRenderProps }
 
 interface PairedRow {
   key: string
@@ -124,10 +127,7 @@ function nextRowHasExplicitContinuationAside(resolved: readonly ResolvedAsideRow
   return false
 }
 
-export const stackedPageLayout: PageLayoutStrategy = {
-  id: 'stacked',
-  Render: ({ blocks, renderBlock }) => <>{blocks.map((block) => renderBlock(block))}</>,
-}
+export const stackedPageLayout: PageLayoutStrategy = createStackedPageLayout()
 
 export function createSplitAsidePageLayout(options?: {
   gridClassName?: string

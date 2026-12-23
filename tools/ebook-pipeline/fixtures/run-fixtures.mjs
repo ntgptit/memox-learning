@@ -16,11 +16,50 @@ try {
   const workspace = join(tmp, 'workspace')
   mkdirSync(join(workspace, 'book-3'), { recursive: true })
   mkdirSync(join(workspace, 'book-7'), { recursive: true })
-  copyFileSync(join(here, 'synthetic-books.json'), join(workspace, 'books.json'))
+  mkdirSync(join(workspace, 'book-8'), { recursive: true })
+  const synthBooks = JSON.parse(readFileSync(join(here, 'synthetic-books.json'), 'utf8'))
+  synthBooks.books['8'] = {
+    slug: 'kgiu-synth',
+    seriesSlug: 'korean-grammar-in-use',
+    templateKey: 'korean-grammar-in-use/beginner',
+    title: 'KGIU Synthetic Test Book',
+    level: 'Beginner',
+    sourceLanguageCode: 'ko',
+    fidelityTier: 'crafted',
+    accessMode: 'public_authenticated',
+    translationLanguages: ['en', 'vi'],
+    forbidEvidenceHighlight: true,
+    chapterCount: 2,
+    workDir: 'book-8',
+    scansDir: 'book-8/scans',
+    slotPrefix: 'ks-',
+    slotGrammar: '^ks-(?:cover|p\\d{3})-[a-z0-9]+(?:-[a-z0-9]+)*$',
+    audio: { dir: 'book-8/audio', fileNaming: 'track-map', fileRegex: '^\\d{3}\\.mp3$' },
+    pageFileOffset: 0,
+    chapterRanges: [[13, 14], [15, 16]],
+    chapterTitles: ['Synthetic Unit 1', 'Synthetic Unit 2'],
+    reservedOwners: {},
+    units: {
+      'unit-01': {
+        accent: 'primary',
+        tracks: [{ from: 1, to: 1 }, { from: 100, to: 100 }],
+      },
+    },
+  }
+  writeFileSync(join(workspace, 'books.json'), JSON.stringify(synthBooks, null, 2))
   copyFileSync(join(here, 'synthetic-track-map.json'), join(workspace, 'book-3', 'track-map.json'))
   writeFileSync(
     join(workspace, 'book-7', 'track-map.json'),
     JSON.stringify({ tracks: [{ trackKey: 'cd1-track-18', label: 'CD1 TRACK 18', chapter: 7, page: 126, dur_ms: 1000, file: '18.mp3' }] }),
+  )
+  writeFileSync(
+    join(workspace, 'book-8', 'track-map.json'),
+    JSON.stringify({
+      tracks: [
+        { trackKey: 'track-001', label: 'Track 01', chapter: 1, page: 13, dur_ms: 1000, file: '001.mp3' },
+        { trackKey: 'track-100', label: 'Track 100', chapter: 1, page: 14, dur_ms: 1000, file: '100.mp3' },
+      ],
+    }),
   )
 
   const py = process.platform === 'win32' ? 'python' : 'python3'
@@ -280,7 +319,217 @@ try {
     if (!usageOk) failed += 1
     console.log(`${(usageOk ? 'PASS' : 'FAIL').padEnd(8)} ${'missing-book-arg'.padEnd(36)} expect=[usage exit 1] exit=${usage.status}`)
 
-    const total = Object.keys(expected).length + 11
+    // KGIU Book 8 fixtures: track-NNN, multi-lang parity, D11 == guard, cellId row rule, promptless speaking-drill
+    const writeKgiuUnit = (dirName, mutate) => {
+      const uDir = join(tmp, dirName, 'unit-01')
+      mkdirSync(uDir, { recursive: true })
+      const doc = {
+        schemaVersion: 1,
+        templateKey: 'korean-grammar-in-use/beginner',
+        chapterAccent: 'primary',
+        pages: [
+          {
+            pageId: 'u01-p13',
+            pageOrder: 1,
+            pageLabel: '13',
+            side: 'right',
+            pageKind: 'chapter-opener',
+            blocks: [
+              {
+                blockId: 'u01-p13-h1',
+                kind: 'section-heading',
+                payload: {
+                  title: '명사',
+                  level: 1,
+                  audioCue: { cueId: 'u01-cue-001', trackKey: 'track-001', assetId: null, label: 'Track 01', transcriptFallback: '명사' },
+                },
+              },
+              {
+                blockId: 'u01-p13-tbl',
+                kind: 'cue-table',
+                payload: {
+                  headers: ['기본형', '변화'],
+                  rows: [
+                    { lineId: 'u01-r-cell', cells: [{ cellId: 'c1', text: '==가다==' }, { cellId: 'c2', text: '가요' }] },
+                    { lineId: 'u01-r-plain', cells: ['오다', '와요'] },
+                  ],
+                },
+              },
+              {
+                blockId: 'u01-p13-sd',
+                kind: 'speaking-drill',
+                payload: {
+                  modelLines: [{ lineId: 'u01-ml-1', text: '학교에 가요.' }],
+                  cuePairs: [{ itemId: 'u01-cp-1', chips: ['도서관'] }],
+                },
+              },
+            ],
+          },
+          {
+            pageId: 'u01-p14',
+            pageOrder: 2,
+            pageLabel: '14',
+            side: 'left',
+            pageKind: 'practice',
+            blocks: [
+              {
+                blockId: 'u01-p14-h1',
+                kind: 'section-heading',
+                payload: {
+                  title: '연습',
+                  level: 2,
+                  audioCue: { cueId: 'u01-cue-100', trackKey: 'track-100', assetId: null, label: 'Track 100', transcriptFallback: '연습' },
+                },
+              },
+              {
+                blockId: 'u01-p14-ex',
+                kind: 'exercise-fill',
+                exerciseVersion: 1,
+                payload: {
+                  prompt: '빈칸을 채우세요.',
+                  items: [
+                    {
+                      itemId: 'u01-f-ex',
+                      lines: [{ lineId: 'u01-fl-ex', speaker: '가', segments: [{ kind: 'blank', blankId: 'u01-b-ex', acceptedAnswers: ['가요'], given: true }] }],
+                    },
+                    {
+                      itemId: 'u01-f-1',
+                      lines: [{ lineId: 'u01-fl-1', speaker: '나', segments: [{ kind: 'blank', blankId: 'u01-b-1', acceptedAnswers: ['와요'] }] }],
+                    },
+                  ],
+                },
+              },
+            ],
+          },
+        ],
+      }
+      const en = {
+        'block:u01-p13-h1': 'Nouns',
+        'block:u01-p14-h1': 'Practice',
+        'cell:u01-p13-tbl:c1': 'go',
+        'cell:u01-p13-tbl:c2': 'goes',
+        'line:u01-r-plain': 'come / comes',
+        'line:u01-ml-1': 'I go to school.',
+        'line:u01-fl-ex': 'Go.',
+        'line:u01-fl-1': 'Come.',
+      }
+      const vi = {
+        'block:u01-p13-h1': 'Danh từ',
+        'block:u01-p14-h1': 'Luyện tập',
+        'cell:u01-p13-tbl:c1': 'đi',
+        'cell:u01-p13-tbl:c2': 'đi (lịch sự)',
+        'line:u01-r-plain': 'đến',
+        'line:u01-ml-1': 'Tôi đến trường.',
+        'line:u01-fl-ex': 'Đi.',
+        'line:u01-fl-1': 'Đến.',
+      }
+      const audio = [
+        { trackKey: 'track-001', label: 'Track 01' },
+        { trackKey: 'track-100', label: 'Track 100' },
+      ]
+      mutate(doc, en, vi, audio)
+      writeFileSync(join(uDir, 'unit-01.document.json'), JSON.stringify(doc, null, 1))
+      writeFileSync(join(uDir, 'unit-01.en.translations.json'), JSON.stringify(en, null, 1))
+      writeFileSync(join(uDir, 'unit-01.vi.translations.json'), JSON.stringify(vi, null, 1))
+      writeFileSync(join(uDir, 'unit-01.audio-tracks.json'), JSON.stringify(audio, null, 1))
+      return uDir
+    }
+
+    const runKgiu = (uDir, name, expectCodes) => {
+      const r = spawnSync(
+        process.execPath,
+        ['--experimental-strip-types', '--no-warnings', verifier, '--book', '8', '--unit', 'unit-01', '--unit-dir', uDir, '--skip-asset-check'],
+        { encoding: 'utf8', env },
+      )
+      const out = `${r.stdout}\n${r.stderr}`
+      const ok = expectCodes.length === 0 ? r.status === 0 : r.status !== 0 && expectCodes.every((c) => out.includes(c))
+      if (!ok) {
+        failed += 1
+        console.error(`--- ${name} output ---\n${out.trim()}`)
+      }
+      console.log(`${(ok ? 'PASS' : 'FAIL').padEnd(8)} ${name.padEnd(36)} expect=[${expectCodes.length ? expectCodes.join(', ') : 'PASS'}] exit=${r.status}`)
+    }
+
+    runKgiu(writeKgiuUnit('kgiu-valid', () => {}), 'kgiu-valid-multilang-track-nnn', [])
+
+    runKgiu(
+      writeKgiuUnit('kgiu-parity', (_doc, en) => {
+        en['prompt:u01-p14-ex'] = 'Fill in the blank.'
+      }),
+      'kgiu-translation-key-parity-drift',
+      ['TRANSLATION_KEY_PARITY(vi)'],
+    )
+
+    runKgiu(
+      writeKgiuUnit('kgiu-row-cell-conflict', (_doc, en, vi) => {
+        en['line:u01-r-cell'] = 'dup en'
+        vi['line:u01-r-cell'] = 'dup vi'
+      }),
+      'kgiu-cue-table-row-and-cell',
+      ['CUE_TABLE_ROW_AND_CELL_TRANSLATION(en)', 'CUE_TABLE_ROW_AND_CELL_TRANSLATION(u01-p13-tbl)'],
+    )
+
+    runKgiu(
+      writeKgiuUnit('kgiu-d11-forbidden', (doc, en, vi) => {
+        doc.pages[0].blocks.push(
+          {
+            blockId: 'u01-p13-dlg',
+            kind: 'dialogue',
+            payload: {
+              speakers: [{ speakerId: 's1', name: '가' }],
+              lines: [{ lineId: 'u01-dl-1', speakerId: 's1', text: '==안녕==' }],
+            },
+          },
+          {
+            blockId: 'u01-p13-note',
+            kind: 'page-note',
+            payload: { tone: 'info', body: '==참고==' },
+          },
+          {
+            blockId: 'u01-p13-rp',
+            kind: 'reading-passage',
+            payload: { paragraphs: [{ lineId: 'u01-rp-1', text: '==읽기==' }] },
+          },
+          {
+            blockId: 'u01-p13-wr',
+            kind: 'exercise-write',
+            exerciseVersion: 1,
+            payload: { prompt: '쓰기', items: [{ itemId: 'u01-w-1', sampleAnswer: '==예시==' }] },
+          },
+        )
+        en['line:u01-dl-1'] = 'Hi'
+        vi['line:u01-dl-1'] = 'Chào'
+        en['line:u01-rp-1'] = 'Read'
+        vi['line:u01-rp-1'] = 'Đọc'
+      }),
+      'kgiu-d11-forbidden-evidence-all-4',
+      [
+        'FORBIDDEN_EVIDENCE_MARKUP(u01-p13-dlg)',
+        'FORBIDDEN_EVIDENCE_MARKUP(u01-p13-note)',
+        'FORBIDDEN_EVIDENCE_MARKUP(u01-p13-rp)',
+        'FORBIDDEN_EVIDENCE_MARKUP(u01-p13-wr)',
+      ],
+    )
+
+    // TOPIK (Book 7, forbidEvidenceHighlight unset) still allows == in dialogue/page-note/reading-passage
+    const topikEvidenceOk = writeTopikUnit('topik-evidence-ok', (doc, vi) => {
+      doc.pages[0].blocks.push(
+        {
+          blockId: 'u07-p126-note',
+          kind: 'page-note',
+          payload: { tone: 'info', body: '==근거==' },
+        },
+        {
+          blockId: 'u07-p126-rp',
+          kind: 'reading-passage',
+          payload: { paragraphs: [{ lineId: 'u07-rp-1', text: '==문장==' }] },
+        },
+      )
+      vi['line:u07-rp-1'] = 'câu văn'
+    })
+    runTopik(topikEvidenceOk, 'topik-d11-evidence-still-allowed', null)
+
+    const total = Object.keys(expected).length + 16
     console.log(failed === 0 ? `fixtures OK (${total} cases)` : `${failed} fixture(s) failed`)
     process.exitCode = failed === 0 ? 0 : 1
   }

@@ -1,0 +1,62 @@
+id: 2026-12-23-kgiu-translation-button-and-drawing-disagree
+analysis_version: 2
+title: "Nút Hiện bản dịch của KGIU không khớp với lời dịch được vẽ: có nút mà không hiện gì, có lời dịch mà không hiện hoặc không có nút"
+status: FIXED
+kind: technical
+found_by: review
+severity: major
+area: [ebooks]
+class: ui-regression
+pattern: contract-mismatch
+symptom: |
+  Câu điền dạng `segments` không bao giờ hiện lời dịch dù dữ liệu có. Bài chỉ có lời dịch gồm chỗ trống và dấu câu vẫn có nút, bấm không ra gì. Bài không in đề (SC 132, 135, 153, TC 277, CC 55) có lời dịch mà không có nút. Tiêu đề khung từ, tiêu đề đoạn đọc và ghi chú, dòng đầu bài điền không vẽ lời dịch.
+detection: |
+  Phiên soát độc lập đối chiếu khoá dịch với chữ trên trang (SN3-03, SN3-06, SN3-09, SN3-10); bài không có nút do phép đo mới tìm ra.
+reported: |
+  "Nút phải tính từ đúng danh sách sẽ vẽ, dùng chung một hàm."
+direct_cause: |
+  Nút hỏi "có khoá dịch nào không" còn từng view tự quyết định vẽ lời nào; không view nào đọc khoá `item:` của câu dạng `segments`. Nút lại do phần vẽ đề bài đặt, nên bài không có đề thì mất nút.
+why_chain:
+- "Vì sao nút và phần vẽ lệch nhau: hai nơi tự tính, một nơi theo khoá, một nơi theo view."
+- "Vì sao khoá `item:` bị bỏ: nó ra đời cho câu viết lại; câu điền có lời dịch theo dòng nên không ai nối khoá của câu một dòng."
+- "Vì sao không ai thấy: phép kiểm chữ hiện chỉ đối chiếu chữ in, không đối chiếu khoá dịch với trang sau khi bấm nút."
+escape: |
+  Kiểm khoá dịch lúc số hoá chỉ kiểm dữ liệu có đủ khoá, không kiểm khoá đó có tới được mắt người học.
+root_cause: |
+  Danh sách lời dịch của một bài không có một chủ: thêm khoá vào dữ liệu không bắt buộc ai phải vẽ nó.
+fix: |
+  `exercise-translations.ts` liệt kê lời dịch của một bài theo đúng thứ tự vẽ; nút và view dùng chung. Lời chỉ gồm chỗ trống và dấu câu bị loại ở `resolveTranslation`. `ExerciseScope` nhận `header: 'none'` để tự đặt nút khi bài không in đề. Tiêu đề và dòng đầu bài vẽ lời dịch khi kit khai.
+regression:
+  risk: medium
+  affected: Mọi bài tập có lời dịch của KGIU; sách khác chỉ đổi khi kit của nó khai.
+  verified: "75 chương, tiếng Anh và tiếng Việt, 1440 và 360 px, bản thường và Chế độ đọc: 0 nút không ra gì, 0 lời dịch của câu không hiện."
+  ref: packages/ebook-templates/tests/kgiu-ui14.test.tsx
+similar:
+  query: "rg -n 'translationKey\\.' packages/ebook-templates/src"
+  results:
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/page-layout-helpers.tsx
+    action: fixed
+    note: "Ghi chú không có gì để hiện thì không có nút (SN3-09)."
+  - where: packages/ebook-templates/src/volumes/korean-grammar-in-use/beginner/kit/appendix-headings.tsx
+    action: fixed
+    note: "Tiêu đề khung từ SC 347, 348 vẽ lời dịch (SN3-06)."
+  - where: "khoá `footnote:` của bảng (60 khoá)"
+    action: not_applicable
+    note: "Đã vẽ từ trước; phép đo của phiên soát sót vì dấu ★, * ở đầu chú thích được vẽ riêng."
+  - where: "nhãn 연습 1/2 và nhãn Tip"
+    action: not_applicable
+    note: "Lead chốt không vẽ lời dịch của hai nhãn này."
+prevention:
+- type: guard
+  what: "Bấm mọi nút bản dịch: nút nào không làm hiện thêm chữ thì đỏ; khoá `item:` nào có lời mà không vào trang thì đỏ."
+  ref: tools/ebook-pipeline/translation-checks.mjs
+- type: test
+  what: "Lời dịch dưới câu, không có nút khi lời chỉ gồm chỗ trống, có nút khi bài không in đề."
+  ref: packages/ebook-templates/tests/kgiu-ui14.test.tsx
+files:
+- packages/ebook-templates/src/core/blocks/exercise-translations.ts
+- packages/ebook-templates/src/core/blocks/exercise-blocks.tsx
+- packages/ebook-templates/src/core/blocks/fill-sentence.tsx
+- packages/ebook-templates/src/core/blocks/translation-text.ts
+- packages/ebook-templates/src/series/korean-grammar-in-use/question-strategy.tsx
+tags: [kgiu, translation, exercise]

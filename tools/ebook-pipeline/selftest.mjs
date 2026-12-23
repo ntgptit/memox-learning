@@ -29,10 +29,14 @@ try {
     PendingValueError,
     DEFAULT_REPO,
     assertOutsideRepo,
+    bookTranslationLanguages,
     chapterPageRange,
     chaptersFromArgs,
+    expectedTrackLabel,
     extractPrintedPageNumber,
     extractSupabaseProjectRef,
+    formatTrackKey,
+    formatTrackRange,
     getBook,
     need,
     parseArgs,
@@ -46,7 +50,10 @@ try {
     verifyAudioTrackParity,
   } = await import('./books.mjs')
   const { assertTrustedBase, redactText, sanitizeUrlForLog } = await import('./browser.mjs')
-  const { loadKitSchema, remapDocumentMedia, collectExpectedImageRefs } = await import('./strict-schema-guard.mjs')
+  const { loadKitSchema, remapDocumentMedia, collectExpectedImageRefs, collectLostKeys, validateStrictDocument } = await import('./strict-schema-guard.mjs')
+  const { extractLayoutChecks } = await import('./check-layout-fields.mjs')
+  const { extractPrintLayout } = await import('./print-layout-checks.mjs')
+  const { extractPrintPages } = await import('./print-page-checks.mjs')
   const { computeCandidateHash, planAssets, remapDocument, resolveReferencedCacheOnlySlots, validateAudioManifestRows } = await import('./deploy-chapter.mjs')
   const { checkTracks } = await import('./upload-and-attach-audio.mjs')
   const { checkTrackMap, diffTranslationLanguages } = await import('./setup-book.mjs')
@@ -68,6 +75,199 @@ try {
   await t('resolveRepo defaults to memox-learning repo root', () => {
     assert.ok(fs.existsSync(path.join(DEFAULT_REPO, 'packages', 'ebook-templates', 'src', 'core', 'schema', 'index.ts')))
     assert.equal(resolveRepo(), process.env.EBOOK_REPO ? path.resolve(process.env.EBOOK_REPO) : DEFAULT_REPO)
+  })
+
+  await t('UI-9 KGIU supported-appearances guard rejects unknown appearance on KGIU and ignores non-KGIU', () => {
+    const baseFillBlock = (appearance) => ({
+      blockId: 'f1',
+      kind: 'exercise-fill',
+      exerciseVersion: 1,
+      appearance,
+      fallbackText: 'fill',
+      payload: {
+        items: [{ itemId: 'i1', segments: [{ kind: 'blank', blankId: 'b1', acceptedAnswers: ['네'] }] }],
+      },
+    })
+    const makeSampleDoc = (templateKey, appearance) => ({
+      schemaVersion: 1,
+      templateKey,
+      pages: [{ pageId: 'p1', pageOrder: 1, pageLabel: '1', pageKind: 'exercise', blocks: [baseFillBlock(appearance)] }],
+    })
+    const okRes = validateStrictDocument(makeSampleDoc('korean-grammar-in-use/advanced', 'item-source'), kitSchema)
+    assert.equal(okRes.ok, true, `expected valid KGIU appearance to pass: ${okRes.errors.join('; ')}`)
+    const badRes = validateStrictDocument(makeSampleDoc('korean-grammar-in-use/advanced', 'unknown-kgiu-look'), kitSchema)
+    assert.equal(badRes.ok, false)
+    assert.ok(badRes.errors.some((e) => e.includes('UNSUPPORTED_KGIU_APPEARANCE')), `got: ${badRes.errors.join('; ')}`)
+    const otherRes = validateStrictDocument(makeSampleDoc('korean-general/book-1', 'custom-other-look'), kitSchema)
+    assert.equal(otherRes.ok, true, `non-KGIU should not be restricted by KGIU appearance list: ${otherRes.errors.join('; ')}`)
+  })
+
+  await t('strict-schema-guard rejects documents whose keys the schema would strip', () => {
+    const makeDoc = (mutate) => {
+      const doc = {
+        schemaVersion: 1,
+        templateKey: 'korean-general/book-1',
+        pages: [
+          {
+            pageId: 'p1',
+            pageOrder: 1,
+            pageLabel: '1',
+            pageKind: 'exercise',
+            blocks: ['e1', 'e2'].map((blockId) => ({
+              blockId,
+              kind: 'example-box',
+              fallbackText: '예문',
+              payload: { lines: [{ lineId: `${blockId}-l1`, text: '하나' }, { lineId: `${blockId}-l2`, text: '둘' }] },
+            })),
+          },
+        ],
+      }
+      mutate?.(doc)
+      return doc
+    }
+    const clean = validateStrictDocument(makeDoc(), kitSchema)
+    assert.equal(clean.ok, true, clean.errors.join('; '))
+
+    const lossy = validateStrictDocument(
+      makeDoc((doc) => {
+        doc.futurePageRule = 'x'
+        doc.pages[0].blocks[0].payload.futureLayout = 2
+        for (const b of doc.pages[0].blocks) for (const l of b.payload.lines) l.futureMark = false
+      }),
+      kitSchema,
+    )
+    assert.equal(lossy.ok, false)
+    assert.ok(lossy.data, 'parsed data stays available to callers that report further errors')
+    const lost = lossy.errors.filter((e) => e.startsWith('LOST_KEY'))
+    assert.equal(lost.length, 3, lost.join('\n'))
+    assert.ok(lost.some((e) => e.includes('futurePageRule') && e.includes('×1')))
+    assert.ok(lost.some((e) => e.includes('example-box') && e.includes('futureLayout') && e.includes('e1')))
+    assert.ok(lost.some((e) => e.includes('example-box') && e.includes('payload.lines[].futureMark') && e.includes('×4')))
+  })
+
+  await t('check-layout-fields without a workspace says how to name one', () => {
+    const run = spawnSync(process.execPath, [path.join(here, 'check-layout-fields.mjs')], { encoding: 'utf8', env: { ...process.env, EBOOK_WORKSPACE: '', EBOOK_BOOKS_JSON: '' } })
+    assert.equal(run.status, 1)
+    assert.match(run.stderr, /No workspace\. Pass --workspace <dir> or set EBOOK_WORKSPACE/)
+  })
+
+  await t('no pipeline script names a folder of one machine', () => {
+    const own = /\b[A-Z]:[\\/]+(?!Program Files)\w|\/(?:Users|home)\/\w/
+    const files = fs.readdirSync(here).filter((f) => /\.(mjs|ts|sh|py)$/.test(f))
+    const hits = files.flatMap((f) => fs.readFileSync(path.join(here, f), 'utf8').split('\n').flatMap((l, i) => (own.test(l) ? [`${f}:${i + 1}`] : [])))
+    assert.deepEqual(hits, [])
+    assert.ok(own.test(['D:', 'Work', 'ws'].join('/')))
+  })
+
+  await t('check-layout-fields measures every exercise-fill and match bank it can be wrong about', () => {
+    const blank = (extra) => ({ kind: 'blank', blankId: 'b', acceptedAnswers: ['x'], ...extra })
+    const block = (blockId, kind, payload, appearance) => ({ blockId, kind, appearance, payload })
+    const checks = extractLayoutChecks({
+      pages: [
+        {
+          blocks: [
+            block('plain', 'exercise-fill', { items: [{ itemId: 'a', segments: [blank()] }, { itemId: 'b', segments: [blank()] }] }),
+            block('sample', 'exercise-fill', { items: [{ itemId: 'a', segments: [blank({ given: true })] }] }),
+            block('inline', 'exercise-fill', { promptPlacement: 'inline', items: [{ itemId: 'a', prompt: '가다', segments: [blank({ labelPlacement: 'target' })] }] }),
+            block('match', 'exercise-match', { wordBank: ['가', '나'], leftItems: [], rightOptions: [{ optionId: 'o1', labelHidden: true }, { optionId: 'o2' }] }),
+            block('match-plain', 'exercise-match', { leftItems: [], rightOptions: [{ optionId: 'o1' }] }),
+          ],
+        },
+      ],
+    })
+    const by = Object.fromEntries(checks.map((c) => [c.id, c]))
+    assert.equal(by.plain.questionCount, 2)
+    assert.equal(by.plain.columns, null)
+    assert.equal(by.sample.questionCount, 0)
+    assert.equal(by.inline.inlinePromptCount, 1)
+    assert.equal(by.inline.targetLabelCount, 1)
+    assert.deepEqual([by.match.words, by.match.hiddenRight], [2, ['o1']])
+    assert.equal(by['match-plain'], undefined)
+  })
+
+  await t('print-layout-checks measures every declared K57–K69 field and nothing else', () => {
+    const block = (blockId, kind, payload, appearance) => ({ blockId, kind, appearance, payload })
+    const blank = (extra) => ({ kind: 'blank', blankId: 'b', acceptedAnswers: ['x'], ...extra })
+    const item = (extra) => ({ itemId: 'i', assetId: 'p', ...extra })
+    const declared = [
+      block('k57', 'cue-table', { rows: [{ cells: ['산', { text: '', lines: [{ speaker: '가', text: '강' }] }] }] }),
+      block('k58', 'exercise-fill', { items: [item({ lines: [{ lineId: 'l', bubble: 'thought', segments: [blank()] }] })] }),
+      block('k58d', 'dialogue', { lines: [{ lineId: 'l', bubble: 'speech', text: '산' }, { lineId: 'm', text: '강' }] }),
+      block('k59', 'exercise-match', { columnHeads: ['가', '나'], leftItems: [], rightOptions: [] }),
+      block('k60', 'exercise-fill', { groups: [{ groupId: 'g', numberHidden: true, assetId: 'p', items: [] }, { groupId: 'h', items: [] }] }, 'picture-left'),
+      block('k61', 'exercise-fill', { items: [item({ segments: [blank({ size: 'rest' }), blank({ size: 'rest', given: true })] })] }),
+      block('k63', 'exercise-fill', { mediaPlacement: 'above', items: [item({}), { itemId: 'j' }] }),
+      block('k64', 'illustration-gallery', { items: [item({})] }, 'timeline'),
+      block('k66', 'reading-passage', { columns: 3, paragraphs: [{}, {}] }),
+      block('k67', 'labeled-diagram', { labelStyle: 'plain', hotspots: [{}] }),
+      block('k68', 'section-heading', { title: '**산**', badge: '1' }, 'word-box'),
+      block('k69', 'example-box', { frameStyle: 'dotted', lines: [] }),
+    ]
+    const plain = [
+      block('a', 'cue-table', { rows: [{ cells: [{ text: '', lines: [{ text: '강' }] }] }] }),
+      block('b', 'exercise-fill', { items: [item({ segments: [blank({ size: 'l' })] })] }, 'columns-2'),
+      block('c', 'section-heading', { title: '산' }, 'band'),
+      block('d', 'labeled-diagram', { hotspots: [{}] }),
+    ]
+    const list = extractPrintLayout({ pages: [{ blocks: [...declared, ...plain] }] })
+    const rules = ['cell-speaker', 'bubble', 'bubble', 'column-heads', 'group', 'rest-blank', 'media-above', 'timeline', 'passage-columns', 'plain-label', 'heading', 'frame-style']
+    assert.deepEqual(list.map((x) => [x.id, x.rule]), declared.map((b, idx) => [b.blockId, rules[idx]]))
+    const by = Object.fromEntries(list.map((x) => [x.id, x]))
+    assert.deepEqual([by.k60.beside, by.k61.rest, by.k63.pictures, by.k68.marked], [true, 1, 1, true])
+  })
+
+  await t('print-page-checks measures every declared K70–K74 field and nothing else', () => {
+    const block = (blockId, kind, payload, appearance) => ({ blockId, kind, appearance, payload })
+    const declared = [
+      block('k70', 'labeled-diagram', { labelTranslation: 'below', hotspots: [] }, 'overlay'),
+      block('k71', 'example-box', { mediaWidthPercent: 40, lines: [] }),
+      block('k72', 'illustration', { besideNext: 'right', widthPercent: 35 }),
+      block('k73', 'exercise-fill', { items: [{ prompt: '산' }, { kind: 'context' }] }, 'item-news'),
+      block('k73h', 'exercise-fill', { wordBank: ['산', '강'], items: [] }, 'headlines'),
+      block('k74', 'labeled-diagram', { hotspots: [] }, 'overlay-flow-arrow'),
+      block('flow', 'exercise-fill', { materialBlockIds: ['pic'], items: [{ segments: [] }] }, 'picture-left'),
+      block('s', 'cue-table', { rows: [] }, 'sentence'),
+    ]
+    const plain = [
+      block('pic', 'illustration', { widthPercent: 45 }),
+      block('talk', 'exercise-fill', { items: [{ lines: [] }] }, 'picture-left'),
+      block('dia', 'labeled-diagram', { hotspots: [] }, 'overlay'),
+    ]
+    const list = extractPrintPages({ pages: [{ blocks: [...declared, ...plain] }] })
+    const rules = ['label-translation', 'picture-column', 'beside-next', 'item-news', 'headlines', 'flow-arrow', 'picture-flow', 'sentence']
+    assert.deepEqual(list.map((x) => [x.id, x.rule]), declared.map((b, idx) => [b.blockId, rules[idx]]))
+    const by = Object.fromEntries(list.map((x) => [x.id, x]))
+    assert.deepEqual([by.k71.width, by.k72.side, by.k72.width, by.k72.next, by.k73.count, by.k73h.words, by.flow.width], [40, 'right', 35, 'k73', 1, 2, 45])
+  })
+
+  await t('DOM hooks queried by the measuring tools exist in the kit or the app', () => {
+    const roots = [path.join(DEFAULT_REPO, 'packages', 'ebook-templates', 'src'), path.join(DEFAULT_REPO, 'apps', 'web', 'src')]
+    const sources = roots.flatMap((root) =>
+      fs
+        .readdirSync(root, { recursive: true, withFileTypes: true })
+        .filter((e) => e.isFile() && /\.(tsx?|css)$/.test(e.name))
+        .map((e) => fs.readFileSync(path.join(e.parentPath, e.name), 'utf8')),
+    )
+    const all = sources.join('\n')
+    const camel = (attr) => attr.slice(5).replace(/-(\w)/g, (_, c) => c.toUpperCase())
+    // Attributes a tool sets itself before querying them.
+    const own = new Set(['data-grid-ebook-pixel', 'data-test-badge', 'data-answered-target'])
+    const missing = []
+    for (const file of fs.readdirSync(here).filter((f) => /\.(mjs|ts)$/.test(f) && f !== 'selftest.mjs')) {
+      const text = fs.readFileSync(path.join(here, file), 'utf8')
+      for (const [, attr] of text.matchAll(/\[(data-[a-z0-9-]+)/g)) {
+        if (!own.has(attr) && !all.includes(attr) && !all.includes(`dataset.${camel(attr)}`)) missing.push(`${file}: ${attr}`)
+      }
+    }
+    assert.deepEqual([...new Set(missing)], [])
+  })
+
+  await t('strict-schema-guard ignores defaults the schema adds, reports lost array members', () => {
+    assert.deepEqual(collectLostKeys({ a: 1, list: [{ b: 1 }] }, { a: 1, added: true, list: [{ b: 1, extra: 0 }] }), [])
+    assert.deepEqual(
+      collectLostKeys({ list: [{ b: 1 }, { b: 2 }], gone: { deep: 1 } }, { list: [{ b: 1 }] }).map((x) => x.path),
+      ['list[1]', 'gone'],
+    )
   })
 
   await t('B03 assertOutsideRepo rejects repo paths including ..external dot-prefixed segments', () => {
@@ -1310,6 +1510,505 @@ if (cmd === 'build') {
     const src = fs.readFileSync(new URL('./verify-live.mjs', import.meta.url), 'utf8')
     const loop = src.slice(src.indexOf('const clipped = []'), src.indexOf('const rowOverlap = []'))
     assert.match(loop, /if \(el\.closest\('\.sr-only'\)\) continue/)
+  })
+
+  await t('KGIU track-NNN format, {from, to} without cd, expectedTrackLabel, and multi-lang helpers', () => {
+    assert.equal(expectedTrackLabel('cd1-track-01'), 'CD1 TRACK 01')
+    assert.equal(expectedTrackLabel('track-001'), 'Track 01')
+    assert.equal(expectedTrackLabel('track-099'), 'Track 99')
+    assert.equal(expectedTrackLabel('track-100'), 'Track 100')
+    assert.equal(expectedTrackLabel('track-226'), 'Track 226')
+    assert.equal(expectedTrackLabel('track-000'), null)
+    assert.equal(expectedTrackLabel('track-01'), null)
+    assert.equal(formatTrackKey(undefined, 7), 'track-007')
+    assert.equal(formatTrackKey(null, 100), 'track-100')
+    assert.equal(formatTrackKey(2, 5), 'cd2-track-05')
+    assert.equal(formatTrackRange({ from: 74, to: 77 }), 'track-074..077')
+    assert.equal(formatTrackRange({ cd: 1, from: 1, to: 4 }), 'cd1-track-01..04')
+    assert.deepEqual(bookTranslationLanguages({ translationLanguages: ['en', 'vi'] }), ['en', 'vi'])
+    assert.deepEqual(bookTranslationLanguages({}), ['vi'])
+
+    const kgiuBook = {
+      number: 9,
+      chapterCount: 2,
+      audio: { fileNaming: 'track-map', fileRegex: '^\\d{3}\\.mp3$' },
+      audioPath: '/virtual/audio',
+      chapterRanges: [[13, 24], [25, 36]],
+      units: { 'unit-01': { accent: 'primary', tracks: [{ from: 1, to: 2 }, { from: 100, to: 100 }] } },
+    }
+    assert.deepEqual(
+      unitSpec(kgiuBook, 'unit-01').trackKeys,
+      ['track-001', 'track-002', 'track-100'],
+    )
+    assert.deepEqual(
+      validateAudioManifestRows(
+        [
+          { trackKey: 'track-001', label: 'Track 01' },
+          { trackKey: 'track-100', label: 'Track 100' },
+        ],
+        new Set(['track-001', 'track-100']),
+      ),
+      [
+        { trackKey: 'track-001', label: 'Track 01' },
+        { trackKey: 'track-100', label: 'Track 100' },
+      ],
+    )
+    assert.throws(() => validateAudioManifestRows([{ trackKey: 'track-000', label: 'Track 00' }], new Set(['track-000'])), /invalid trackKey/)
+    assert.throws(() => validateAudioManifestRows([{ trackKey: 'track-001', label: 'Track 1' }], new Set(['track-001'])), /expected "Track 01"/)
+
+    const tmRes = checkTrackMap(
+      kgiuBook,
+      {
+        tracks: [
+          { trackKey: 'track-001', label: 'Track 01', chapter: 1, dur_ms: 1000, file: '001.mp3' },
+          { trackKey: 'track-100', label: 'Track 100', chapter: 1, dur_ms: 2000, file: '100.mp3' },
+        ],
+      },
+      ['001.mp3', '100.mp3'],
+    )
+    assert.deepEqual(tmRes.problems, [])
+
+    const ctRes = checkTracks(
+      kgiuBook,
+      [
+        { trackKey: 'track-001', label: 'Track 01', dur_ms: 1000, file: '001.mp3' },
+        { trackKey: 'track-100', label: 'Track 100', dur_ms: 1000, file: '100.mp3' },
+      ],
+      { resolveFile: (_d, f) => `/virtual/${f}`, probe: () => 1000 },
+    )
+    assert.deepEqual(ctRes.problems, [])
+
+    const parity = verifyAudioTrackParity(
+      [{ trackKey: 'track-001', label: 'Track 01' }],
+      [{ track_key: 'track-001', label: 'Track 01', chapter_id: 'ch-1' }],
+      'ch-1',
+      kgiuBook,
+    )
+    assert.deepEqual(parity, [])
+  })
+
+  await t('KGIU cross-walker media parity: extractMediaAssetIds matches remapDocumentMedia on every new media field (C3, C4, C10)', () => {
+    const doc = {
+      schemaVersion: 1,
+      templateKey: 'korean-grammar-in-use/beginner',
+      chapterAccent: 'primary',
+      pages: [
+        {
+          pageId: 'p1',
+          pageOrder: 1,
+          pageLabel: '14',
+          side: 'left',
+          pageKind: 'lesson',
+          blocks: [
+            {
+              blockId: 'h-1',
+              kind: 'section-heading',
+              payload: {
+                title: '문법',
+                level: 2,
+                audioCue: { cueId: 'cue-h1', trackKey: 'track-001', assetId: 'aud-h1', label: 'Track 01', transcriptFallback: '가' },
+              },
+            },
+            {
+              blockId: 'd-1',
+              kind: 'dialogue',
+              payload: {
+                speakers: [{ speakerId: 's1', name: '민수', avatarAssetId: 'img-avatar-1' }],
+                lines: [
+                  {
+                    lineId: 'dl-1',
+                    speakerId: 's1',
+                    text: '안녕하세요.',
+                    assetId: 'img-dl-1',
+                    alt: '인사 그림',
+                    audioCue: { cueId: 'cue-dl1', trackKey: 'track-002', assetId: 'aud-dl1', label: 'Track 02', transcriptFallback: '안녕하세요' },
+                  },
+                ],
+              },
+            },
+            {
+              blockId: 'ex-1',
+              kind: 'example-box',
+              payload: {
+                lines: [
+                  {
+                    lineId: 'el-1',
+                    text: '학교에 가요.',
+                    assetId: 'img-el-1',
+                    alt: '학교 그림',
+                    audioCue: { cueId: 'cue-el1', trackKey: 'track-003', assetId: 'aud-el1', label: 'Track 03', transcriptFallback: '학교' },
+                  },
+                ],
+              },
+            },
+            {
+              blockId: 'tbl-1',
+              kind: 'cue-table',
+              payload: {
+                audioCue: { cueId: 'cue-tbl1', trackKey: 'track-004', assetId: 'aud-tbl1', label: 'Track 04', transcriptFallback: '표' },
+                headers: ['A', 'B'],
+                headerCells: [
+                  {
+                    cellId: 'hc-1',
+                    text: 'A',
+                    assetId: 'img-hc-1',
+                    alt: '헤더 그림',
+                    audioCue: { cueId: 'cue-hc1', trackKey: 'track-005', assetId: 'aud-hc1', label: 'Track 05', transcriptFallback: '에이' },
+                    lines: [{ lineId: 'hcl-1', text: '보조', assetId: 'img-hcl-1', alt: '헤더 줄 그림' }],
+                  },
+                  { cellId: 'hc-2', text: 'B' },
+                ],
+                rows: [
+                  {
+                    lineId: 'r-1',
+                    cells: [
+                      {
+                        cellId: 'c-1',
+                        text: '가다',
+                        assetId: 'img-c-1',
+                        alt: '셀 그림',
+                        audioCue: { cueId: 'cue-c1', trackKey: 'track-006', assetId: 'aud-c1', label: 'Track 06', transcriptFallback: '가다' },
+                      },
+                      {
+                        cellId: 'c-2',
+                        text: '',
+                        lines: [{ lineId: 'cl-1', text: '가요', assetId: 'img-cl-1', alt: '셀 줄 그림' }],
+                      },
+                    ],
+                  },
+                ],
+              },
+            },
+            {
+              blockId: 'ill-1',
+              kind: 'illustration',
+              payload: { assetId: 'img-ill-1', alt: '단독 그림' },
+            },
+          ],
+        },
+      ],
+    }
+
+    const parsed = kitSchema.ebookChapterDocumentSchema.safeParse(doc)
+    assert.equal(parsed.success, true, parsed.success ? '' : JSON.stringify(parsed.error.issues))
+
+    const slotToUuid = new Map()
+    let seq = 1
+    const resolveSlot = (slot) => {
+      if (!slotToUuid.has(slot)) {
+        slotToUuid.set(slot, `00000000-0000-4000-8000-${String(seq++).padStart(12, '0')}`)
+      }
+      return slotToUuid.get(slot)
+    }
+
+    const schemaIds = kitSchema.extractMediaAssetIds(parsed.data)
+    const cloned = structuredClone(parsed.data)
+    const remappedIds = remapDocumentMedia(cloned, resolveSlot)
+    const schemaIdsAfterRemap = kitSchema.extractMediaAssetIds(cloned)
+
+    assert.equal(schemaIds.length, 14)
+    assert.deepEqual(remappedIds, schemaIdsAfterRemap)
+    assert.deepEqual(schemaIds, [
+      'aud-c1',
+      'aud-dl1',
+      'aud-el1',
+      'aud-h1',
+      'aud-hc1',
+      'aud-tbl1',
+      'img-avatar-1',
+      'img-c-1',
+      'img-cl-1',
+      'img-dl-1',
+      'img-el-1',
+      'img-hc-1',
+      'img-hcl-1',
+      'img-ill-1',
+    ])
+    assert.equal(schemaIds.includes('aud-h1'), true)
+    assert.equal(schemaIds.includes('img-dl-1'), true)
+    assert.equal(schemaIds.includes('img-el-1'), true)
+    assert.equal(schemaIds.includes('aud-tbl1'), true)
+    assert.equal(schemaIds.includes('img-hc-1'), true)
+    assert.equal(schemaIds.includes('img-hcl-1'), true)
+    assert.equal(schemaIds.includes('img-c-1'), true)
+    assert.equal(schemaIds.includes('img-cl-1'), true)
+
+    const expectedImages = collectExpectedImageRefs(parsed.data)
+    assert.equal(expectedImages.total, 8)
+    const cueEntries = collectCueEntries(parsed.data)
+    assert.deepEqual(
+      cueEntries.map((e) => e.cue.cueId),
+      ['cue-h1', 'cue-dl1', 'cue-el1', 'cue-tbl1', 'cue-hc1', 'cue-c1'],
+    )
+  })
+
+  await t('KGIU interaction-cues skips given items and plans exercise-fill lines without shifting indices', () => {
+    const choice = gradePlanOf('exercise-choice', {
+      items: [
+        {
+          itemId: 'c-ex',
+          given: true,
+          options: [{ optionId: 'o1', label: 'A' }, { optionId: 'o2', label: 'B' }],
+          correctOptionIds: ['o1'],
+        },
+        {
+          itemId: 'c-real',
+          options: [{ optionId: 'o3', label: 'C' }, { optionId: 'o4', label: 'D' }],
+          correctOptionIds: ['o4'],
+        },
+      ],
+    })
+    assert.deepEqual(choice.graded, { mode: 'click', part: undefined, itemId: 'c-real', right: 1, wrong: 0 })
+
+    const match = gradePlanOf('exercise-match', {
+      leftItems: [
+        { itemId: 'm-ex', label: '보기', given: true },
+        { itemId: 'm-real', label: '질문' },
+      ],
+      rightOptions: [{ optionId: 'r1', label: 'ⓐ' }, { optionId: 'r2', label: 'ⓑ' }],
+      pairs: [{ itemId: 'm-ex', optionId: 'r1' }, { itemId: 'm-real', optionId: 'r2' }],
+    })
+    assert.deepEqual(match.graded, { mode: 'click', part: undefined, itemId: 'm-real', right: 1, wrong: 0 })
+
+    const fill = gradePlanOf('exercise-fill', {
+      items: [
+        {
+          itemId: 'f-ex',
+          lines: [
+            {
+              lineId: 'fl-1',
+              segments: [{ kind: 'blank', blankId: 'b-ex', acceptedAnswers: ['가요'], given: true }],
+            },
+          ],
+        },
+        {
+          itemId: 'f-real',
+          lines: [
+            {
+              lineId: 'fl-2',
+              segments: [
+                { kind: 'text', text: '책을 ' },
+                { kind: 'blank', blankId: 'b-real', acceptedAnswers: ['읽어요'] },
+              ],
+            },
+          ],
+        },
+      ],
+    })
+    assert.deepEqual(fill.graded, { mode: 'type', part: undefined, itemId: 'b-real', input: 0, right: '읽어요', wrong: '테스트' })
+  })
+
+  await t('UI-10 Phase 1: sentence & contents-2 appearances, K41-K44 schema fields, K45 promptless exercise, and visible-text extractor', async () => {
+    const { collectExpectedPrintedStrings, findMissingVisibleStrings } = await import('./check-visible-text.mjs')
+    const sampleDoc = {
+      schemaVersion: 1,
+      templateKey: 'korean-grammar-in-use/beginner',
+      pages: [
+        {
+          pageId: 'p1',
+          pageOrder: 1,
+          pageLabel: '14',
+          pageKind: 'lesson',
+          blocks: [
+            {
+              blockId: 't-sent',
+              kind: 'cue-table',
+              appearance: 'sentence',
+              payload: {
+                headers: ['A', 'B'],
+                headerHidden: true,
+                widthPercent: 70,
+                translationPlacement: 'beside',
+                rows: [{ lineId: 'r1', cells: [{ text: '저는' }, { text: '학생이에요.' }] }],
+              },
+            },
+            {
+              blockId: 't-toc2',
+              kind: 'cue-table',
+              appearance: 'contents-2',
+              payload: {
+                headers: ['No.', 'Title'],
+                headerHidden: true,
+                rows: [{ lineId: 'r2', cells: [{ text: '03' }, { cellId: 'c3', text: '' }] }],
+              },
+            },
+            {
+              blockId: 'n1',
+              kind: 'page-note',
+              appearance: 'prose',
+              payload: { tone: 'info', title: '중요한 제목', body: '설명 내용' },
+            },
+            {
+              blockId: 'f1',
+              kind: 'exercise-fill',
+              exerciseVersion: 1,
+              frame: { frameId: 'fr1', kind: 'exercise', continued: true },
+              payload: {
+                prompt: '보여야 하는 지시문',
+                items: [
+                  {
+                    itemId: 'i1',
+                    segments: [
+                      { kind: 'text', text: '문장 ' },
+                      { kind: 'blank', blankId: 'b1', label: '(1)', labelPlacement: 'sentence', acceptedAnswers: ['네'] },
+                    ],
+                  },
+                ],
+              },
+            },
+            {
+              blockId: 'f2',
+              kind: 'exercise-fill',
+              exerciseVersion: 1,
+              payload: {
+                continuedPrompt: true,
+                prompt: '숨겨지는 반복 지시문',
+                items: [{ itemId: 'i2', segments: [{ kind: 'blank', blankId: 'b2', acceptedAnswers: ['예'] }] }],
+              },
+            },
+          ],
+        },
+      ],
+    }
+    const res = validateStrictDocument(sampleDoc, kitSchema)
+    assert.equal(res.ok, true, `expected UI-10 Phase 1 doc to pass strict guard: ${res.errors.join('; ')}`)
+
+    const expected = collectExpectedPrintedStrings(sampleDoc, { 'cell:t-toc2:c3': 'Numbers' })
+    const texts = expected.map((e) => e.text)
+    assert.ok(texts.includes('중요한 제목'), 'UO2-2 note title must be audited')
+    assert.ok(texts.includes('Numbers'), 'UO2-3 empty-source contents EN cell must be audited')
+    assert.ok(texts.includes('보여야 하는 지시문'), 'UO2-1 prompt without continuedPrompt must be audited')
+    assert.ok(!texts.includes('숨겨지는 반복 지시문'), 'K41 prompt with continuedPrompt=true is allowlisted')
+
+    const missing = findMissingVisibleStrings(expected, { p1: '저는 학생이에요. 03 설명 내용 문장 (1)' }, 'vi')
+    const missingTexts = missing.map((m) => m.text)
+    assert.ok(missingTexts.includes('중요한 제목'))
+    assert.ok(missingTexts.includes('Numbers'))
+    assert.ok(missingTexts.includes('보여야 하는 지시문'))
+
+    // K56: the label sits inside the preceding sentence, so that is the string to look for
+    const targetDoc = {
+      pages: [
+        {
+          pageId: 'p1',
+          blocks: [
+            {
+              blockId: 'f1',
+              kind: 'exercise-fill',
+              payload: {
+                items: [
+                  { itemId: 'i1', segments: [{ kind: 'text', text: '__하나__ 둘 __셋__ →' }, { kind: 'blank', blankId: 'b', label: '①', labelPlacement: 'target', acceptedAnswers: ['넷'] }] },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    }
+    const targetTexts = collectExpectedPrintedStrings(targetDoc, {}).map((x) => x.text)
+    assert.ok(targetTexts.includes('하나 둘 ①셋 →'), targetTexts.join(' | '))
+
+    // Lead bugs #1-4 on check-visible-text.mjs: strip ==a:...== & ==[c:...]==, handle ({{blank}}), and CLI parseArgs(argv)
+    const { stripInlineMarkup } = await import('./check-visible-text.mjs')
+    assert.equal(stripInlineMarkup('==a:강조== 와 ==[c:파랑]=='), '강조 와 [파랑]')
+    const blankDoc = {
+      schemaVersion: 1,
+      templateKey: 'korean-grammar-in-use/advanced',
+      pages: [
+        {
+          pageId: 'p-b',
+          pageOrder: 1,
+          pageLabel: '42',
+          pageKind: 'chapter-test',
+          blocks: [
+            {
+              blockId: 'c-b',
+              kind: 'exercise-choice',
+              exerciseVersion: 1,
+              payload: {
+                prompt: '빈칸에 들어갈 말을 고르세요.',
+                items: [
+                  {
+                    itemId: 'q-b',
+                    prompt: '오늘은 ({{blank}}) 좋습니다.',
+                    options: [{ optionId: 'o1', label: '날씨가' }],
+                    correctOptionIds: ['o1'],
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    }
+    const blankExp = collectExpectedPrintedStrings(blankDoc, {})
+    assert.equal(findMissingVisibleStrings(blankExp, { 'p-b': '빈칸에 들어갈 말을 고르세요. 오늘은 ( ) 좋습니다. 날씨가' }, 'en').length, 0)
+
+    const cliRun = spawnSync(process.execPath, [path.join(here, 'check-visible-text.mjs')], {
+      encoding: 'utf8',
+      env: { ...process.env, EBOOK_WORKSPACE: synthWs, EBOOK_BOOKS_JSON: synthCfg },
+    })
+    assert.notEqual(cliRun.status, 0)
+    assert.match(cliRun.stderr + cliRun.stdout, /Pass --targets/)
+
+    // SC 254 / CC 55: exercise-match labelHidden skipped for both left & right, wordBank audited
+    const matchDoc = {
+      schemaVersion: 1,
+      templateKey: 'korean-grammar-in-use/beginner',
+      pages: [
+        {
+          pageId: 'p-m',
+          pageOrder: 1,
+          pageLabel: '254',
+          pageKind: 'exercise',
+          blocks: [
+            {
+              blockId: 'm-1',
+              kind: 'exercise-match',
+              exerciseVersion: 1,
+              payload: {
+                prompt: '그림을 연결하세요.',
+                wordBank: ['기쁘다', '슬프다'],
+                leftItems: [
+                  { itemId: 'ml1', label: '숨긴 왼쪽', labelHidden: true, assetId: 'img-l1' },
+                  { itemId: 'ml2', label: '보이는 왼쪽' },
+                ],
+                rightOptions: [
+                  { optionId: 'mr1', label: '숨긴 오른쪽', labelHidden: true, assetId: 'img-r1' },
+                  { optionId: 'mr2', label: '보이는 오른쪽' },
+                ],
+                pairs: [
+                  { itemId: 'ml1', optionId: 'mr1' },
+                  { itemId: 'ml2', optionId: 'mr2' },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    }
+    const matchExp = collectExpectedPrintedStrings(matchDoc, {})
+    const matchTexts = matchExp.map((e) => e.text)
+    assert.ok(matchTexts.includes('기쁘다'), 'exercise-match wordBank must be audited')
+    assert.ok(matchTexts.includes('보이는 왼쪽') && matchTexts.includes('보이는 오른쪽'))
+    assert.ok(!matchTexts.includes('숨긴 왼쪽'), 'left labelHidden must be allowlisted')
+    assert.ok(!matchTexts.includes('숨긴 오른쪽'), 'right labelHidden must be allowlisted')
+  })
+
+  await t('KGIU translation rule expects every sentence translation that says more than its blanks; reading mode compares word by word', async () => {
+    const { extractSentenceTranslations } = await import('./translation-checks.mjs')
+    const item = (itemId, ...texts) => ({ itemId, segments: [...texts.map((text) => ({ kind: 'text', text })), { kind: 'blank', blankId: `${itemId}-b` }] })
+    const set = { kind: 'exercise-set', payload: { children: [{ blockId: 'x2', kind: 'exercise-fill', payload: { groups: [{ items: [item('g1', '산')] }] } }] } }
+    const doc = { pages: [{ pageId: 'p', blocks: [{ blockId: 'x1', kind: 'exercise-fill', payload: { items: [item('a', '산이 '), item('b', '('), item('c', 'Seoul '), item('d', '강'), { itemId: 'e', lines: [] }] } }, set] }] }
+    const found = extractSentenceTranslations(doc, {
+      'item:a': 'The mountain {{blank}}.', 'item:b': '({{blank:1}}).', 'item:c': 'Seoul {{blank}}', 'item:e': 'Lines have their own keys', 'item:g1': 'Mountain',
+    })
+    const { findMissingVisibleStrings } = await import('./check-visible-text.mjs')
+    const printed = [{ pageId: 'p', text: '. ②제가 →' }, { pageId: 'p', text: '. (크다)' }]
+    const onPage = { p: '했다. 제가 → ② . (–아/어요) (작다)' }
+    assert.equal(findMissingVisibleStrings(printed, onPage, 'vi').length, 2)
+    assert.deepEqual(findMissingVisibleStrings(printed, onPage, 'vi', { anyOrder: true }).map((m) => m.text), ['. (크다)'])
+    assert.deepEqual(found.map(({ blockId, itemId, words }) => [blockId, itemId, words]), [['x1', 'a', 'Themountain'], ['x2', 'g1', 'Mountain']])
   })
 
   console.log(`selftest: ${n} groups passed`)

@@ -17,14 +17,16 @@ import { pathToFileURL } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 import {
   DEFAULTS,
-  TRACK_KEY_RE,
   adminClient,
   assertOutsideRepo,
   assetCachePathForBook,
   bookFromArgs,
+  bookTranslationLanguages,
   buildHashIndex,
   callMedia,
   chapterPageRange,
+  expectedTrackLabel,
+  formatTrackKey,
   loadAssetMaps,
   need,
   pad2,
@@ -203,11 +205,10 @@ export function validateAudioManifestRows(audioTracksRaw, usedTrackKeys = null) 
   for (let i = 0; i < list.length; i++) {
     const t = list[i]
     const trackKey = typeof (t?.trackKey ?? t?.track_key) === 'string' ? String(t.trackKey ?? t.track_key).trim() : ''
-    const m = TRACK_KEY_RE.exec(trackKey)
-    if (!m) throw new Error(`audio-tracks.json[${i}]: invalid trackKey "${trackKey}" (expected cdX-track-NN)`)
+    const expectedLabel = expectedTrackLabel(trackKey)
+    if (!expectedLabel) throw new Error(`audio-tracks.json[${i}]: invalid trackKey "${trackKey}" (expected cdX-track-NN or track-NNN)`)
     if (seen.has(trackKey)) throw new Error(`audio-tracks.json[${i}]: duplicate trackKey "${trackKey}"`)
     seen.add(trackKey)
-    const expectedLabel = `CD${m[1]} TRACK ${m[2]}`
     if (typeof t?.label !== 'string' || t.label.trim() !== expectedLabel) {
       throw new Error(`audio-tracks.json[${i}]: label ${JSON.stringify(t?.label)}, expected "${expectedLabel}"`)
     }
@@ -304,7 +305,7 @@ async function publishParentBookIfReady(sb, book, existingBook, { allowPartialBo
     } else if (book.units && typeof book.units === 'object') {
       for (const spec of Object.values(book.units)) {
         for (const r of spec?.tracks ?? []) {
-          for (let t = r.from; t <= r.to; t++) requiredDeclared.add(`cd${r.cd}-track-${pad2(t)}`)
+          for (let t = r.from; t <= r.to; t++) requiredDeclared.add(formatTrackKey(r.cd, t))
         }
       }
     }
@@ -455,7 +456,9 @@ async function main() {
     unitDir = path.join(book.dir, unit)
     rawDoc = readJson(path.join(unitDir, `${unit}.document.json`))
     translationsByCode = collectUnitTranslationFiles(unitDir, unit)
-    if (!translationsByCode.vi) throw new Error(`Missing ${unit}.vi.translations.json in ${unitDir}`)
+    for (const code of bookTranslationLanguages(book)) {
+      if (!translationsByCode[code]) throw new Error(`Missing ${unit}.${code}.translations.json in ${unitDir}`)
+    }
     const audioTracksRaw = readJson(path.join(unitDir, `${unit}.audio-tracks.json`))
     if (rawDoc.templateKey !== book.templateKey) throw new Error(`${unit}.document.json templateKey ${rawDoc.templateKey}, expected ${book.templateKey}`)
     const preStrict = validateStrictDocument(rawDoc, schema)

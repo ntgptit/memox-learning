@@ -1,36 +1,40 @@
 import type { ReactNode } from 'react'
 
-import { BookBlankInput, BookGradeBadge, BookItemHint, renderInlineEmphasis } from '../primitives/index.ts'
-import { exerciseBlockGroups, exerciseBlockItems, isExerciseFillContextItem, type EbookExerciseBlock } from '../schema/index.ts'
+import { BookItemHint } from '../primitives/index.ts'
+import {
+  exerciseBlockGroups,
+  exerciseBlockItems,
+  exerciseFillItemSegments,
+  isExerciseFillAllGivenItem,
+  isExerciseFillContextItem,
+  type EbookExerciseBlock,
+} from '../schema/index.ts'
 import { AudioTrigger } from './audio-trigger.tsx'
+import { createFillBodyBuilders } from './exercise-fill-bodies.tsx'
 import { ExerciseFillDialogue } from './exercise-fill-dialogue.tsx'
-import { OpenBlankSamples, renderContextSegments, renderFillSegments } from './exercise-fill-segments.tsx'
+import { OpenBlankSamples, renderContextSegments } from './exercise-fill-segments.tsx'
+import { renderSingleBlankItem } from './exercise-fill-single.tsx'
+import { fillLineTranslation } from './exercise-translations.ts'
 import { computeItemLabels, computeItemNumbers, ExerciseItemGroups } from './exercise-groups.tsx'
-import { BilingualPrompt, extractLeadingPunctuation, renderItemMedia, type ExerciseSession } from './exercise-session.tsx'
+import { splitBubbleLines, withPictureBubbles } from './picture-bubbles.tsx'
+import { BilingualPrompt, renderItemMedia, type ExerciseSession } from './exercise-session.tsx'
+import { ItemMaterials, sourceItemNumber, usePageMaterials } from './page-materials.tsx'
 
 type FillBlock = Extract<EbookExerciseBlock, { kind: 'exercise-fill' }>
 
 export function ExerciseFillView({ block, session }: { block: FillBlock; session: ExerciseSession }): ReactNode {
-  const {
-    host,
-    answerHost,
-    coreKit,
-    capabilities,
-    blockPrompt,
-    answersByItem,
-    statusOf,
-    lockedOf,
-    isRevealed,
-    refOf,
-    hintIdOf,
-    itemPromptPartsOf,
-    changeAnswer,
-  } = session
+  const { host, coreKit, capabilities, strategies, isRevealed, hintIdOf, itemPromptPartsOf } = session
+  const pageMaterials = usePageMaterials()
   const items = exerciseBlockItems(block.payload)
   const groups = exerciseBlockGroups(block.payload)
   const fillItemNumbers = computeItemNumbers(items, groups)
   const fillItemLabels = computeItemLabels(items, groups)
   const hasNumberedFillItems = fillItemNumbers.some((num) => num !== null)
+  const surface = block.payload.surface
+  const appearance = block.appearance
+  const preserveNewlines = Boolean(surface)
+  const CustomFillItem = strategies.question.FillItem
+  const CustomFillBody = strategies.question.FillBody
 
   if (block.payload.layout === 'dialogue') {
     return (
@@ -49,203 +53,214 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
     const itemNumber = fillItemNumbers[idx]
     const promptParts = itemPromptPartsOf(item.itemId, item.prompt)
     const hasPrompt = Boolean(promptParts.source || promptParts.translated)
-    const itemMediaNode = renderItemMedia(host, item, item.speaker ?? (itemNumber !== null ? `#${fillItemLabels[idx] ?? ''}` : ''))
+    const promptNode = hasPrompt ? (
+      <div data-fill-item-prompt={item.itemId}>
+        <BilingualPrompt {...promptParts} className="text-pretty text-sm font-medium" />
+      </div>
+    ) : null
     const hintId = hintIdOf(item)
     const describedBy = isContext ? undefined : hintId
+    const resolvedNum = item.sourceLabel !== undefined ? sourceItemNumber(item, '') : (itemNumber ?? null)
+    const numLabel = item.sourceLabel ?? fillItemLabels[idx] ?? (resolvedNum !== null ? String(resolvedNum) : String(idx + 1))
+    const bodyContext = { isContext, preserveNewlines, numLabel, describedBy, session }
+    const { bubbles, rest: sentenceLines } = splitBubbleLines(item.lines)
+    const sentenceItem = bubbles.length === 0 ? item : { ...item, lines: [...sentenceLines] }
+    const { renderBubbleLine } = createFillBodyBuilders({ ...bodyContext, item, media: null, audioCueNode: null })
+    const itemMediaNode = withPictureBubbles(
+      renderItemMedia(
+        session,
+        item,
+        item.speaker ?? (itemNumber !== null ? `#${fillItemLabels[idx] ?? ''}` : ''),
+        block.payload.mediaSize,
+      ),
+      bubbles.map((line) => ({ lineId: line.lineId, kind: line.bubble, speaker: line.speaker, content: renderBubbleLine(line) })),
+      item.pictureNames,
+    )
+    const itemHintNode = hintId !== undefined ? <BookItemHint id={hintId} text={item.hint} /> : null
     const hintHead =
-      hintId === undefined ? null : itemMediaNode === null ? (
-        <BookItemHint id={hintId} text={item.hint} />
+      itemHintNode === null ? null : itemMediaNode === null ? (
+        itemHintNode
       ) : (
         <div data-fill-hint-head="" className="flex items-center gap-2">
           {itemMediaNode}
-          <BookItemHint id={hintId} text={item.hint} />
+          {itemHintNode}
         </div>
       )
     const media = hintHead === null ? itemMediaNode : null
+    const audioCueNode = item.audioCue ? <AudioTrigger cue={item.audioCue} /> : null
+    const allGiven = isContext ? false : isExerciseFillAllGivenItem(item)
+    const allSegs = isContext ? [] : exerciseFillItemSegments(item)
+    const hasSegmentLabel = allSegs.some((seg) => seg.kind !== 'text' && seg.label !== undefined)
+    const hideNumber = hasSegmentLabel || (allGiven && item.sourceLabel === undefined)
+    const numberNode =
+      !hideNumber && resolvedNum !== null ? (
+        <span className="shrink-0">
+          <coreKit.ItemNumber value={resolvedNum} sourceLabel={item.sourceLabel} />
+        </span>
+      ) : allGiven ? (
+        <span className="eb-given-badge shrink-0 rounded-full border px-2 py-0.5 text-xs font-semibold">
+          {host.t('ebook.exercise.givenLabel')}
+        </span>
+      ) : null
+    const openSamplesNode = isContext ? null : <OpenBlankSamples segments={allSegs} isRevealed={isRevealed} host={host} />
+    const hasSegmentsOrLines = item.segments !== undefined || item.lines !== undefined
+
+    const { renderInlineFlowLinesRange, renderInlineFlowBody, renderStandardBody } = createFillBodyBuilders({ ...bodyContext, item: sentenceItem, media, audioCueNode })
+
+    const renderSingle = (opts?: { readonly useEmUnits?: boolean }): ReactNode =>
+      renderSingleBlankItem({
+        item,
+        idx,
+        resolvedNum,
+        fillItemLabels,
+        promptParts,
+        hasPrompt,
+        itemMediaNode,
+        media,
+        hintId,
+        hintHead,
+        describedBy,
+        useEmUnits: opts?.useEmUnits === true,
+        session,
+      })
+
+    if (CustomFillItem !== undefined) {
+      return (
+        <CustomFillItem
+          key={item.itemId}
+          appearance={appearance}
+          promptPlacement={block.payload.promptPlacement}
+          index={idx}
+          itemId={item.itemId}
+          isContext={isContext}
+          isAllGiven={allGiven}
+          hasNumberedItems={hasNumberedFillItems}
+          hasSegmentsOrLines={hasSegmentsOrLines}
+          hasLines={item.lines !== undefined}
+          mediaPlacement={block.payload.mediaPlacement}
+          lineCount={sentenceLines.length}
+          leadLineCount={Math.max(0, sentenceLines.findIndex((line) => line.segments.some((segment) => segment.kind !== 'text')))}
+          sourceLabel={item.sourceLabel}
+          hideNumber={hideNumber}
+          number={numberNode}
+          prompt={promptNode}
+          promptParts={promptParts}
+          hintHead={hintHead}
+          itemMedia={itemMediaNode}
+          itemHint={itemHintNode}
+          media={media}
+          audioCue={audioCueNode}
+          openSamples={openSamplesNode}
+          renderContextLines={() =>
+            sentenceLines.map((line) => ({ lineId: line.lineId, content: renderContextSegments(line.segments), translated: fillLineTranslation(host, line) }))
+          }
+          renderInlineFlowBody={renderInlineFlowBody}
+          renderInlineFlowLineRange={renderInlineFlowLinesRange}
+          renderStandardBody={renderStandardBody}
+          renderSingleBlank={renderSingle}
+        />
+      )
+    }
 
     if (isContext) {
       return (
         <div key={item.itemId} data-fill-context="true" className="flex items-baseline gap-2 text-base leading-relaxed text-[var(--eb-ink)]">
           {hasNumberedFillItems ? <span aria-hidden="true" data-fill-context-spacer="" className="inline-block min-w-7 shrink-0" /> : null}
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            {hasPrompt ? (
-              <div data-fill-item-prompt={item.itemId}>
-                <BilingualPrompt {...promptParts} className="text-pretty text-sm font-medium" />
-              </div>
-            ) : null}
+            {promptNode}
             {hintHead}
-            <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1.5">
-              {media}
-              {item.speaker ? <strong className="eb-accent-ink shrink-0 text-base font-bold">{renderInlineEmphasis(item.speaker)}:</strong> : null}
-              {item.audioCue ? <AudioTrigger cue={item.audioCue} /> : null}
-              {renderContextSegments(item.segments ?? [])}
-            </div>
+            {renderStandardBody()}
           </div>
         </div>
       )
     }
 
-    const num = itemNumber ?? idx + 1
-    if (item.segments !== undefined) {
+    if (hasSegmentsOrLines) {
       return (
-        <div key={item.itemId} data-numbered-row="" className="flex items-baseline gap-2 text-base leading-relaxed">
-          <span className="shrink-0">
-            <coreKit.ItemNumber value={num} />
-          </span>
+        <div
+          key={item.itemId}
+          data-numbered-row={!hideNumber ? '' : undefined}
+          data-given-item={allGiven ? 'true' : undefined}
+          className="flex items-baseline gap-2 text-base leading-relaxed"
+        >
+          {numberNode}
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            {hasPrompt ? (
-              <div data-fill-item-prompt={item.itemId}>
-                <BilingualPrompt {...promptParts} className="text-pretty text-sm font-medium" />
-              </div>
-            ) : null}
+            {promptNode}
             {hintHead}
-            <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-2">
-              {media}
-              {item.speaker ? <strong className="eb-accent-ink shrink-0 text-base font-bold">{renderInlineEmphasis(item.speaker)}:</strong> : null}
-              {item.audioCue ? <AudioTrigger cue={item.audioCue} /> : null}
-              {renderFillSegments({
-                segments: item.segments,
-                blockPrompt,
-                itemNumber: fillItemLabels[idx] ?? String(num),
-                answersByItem,
-                statusOf,
-                refOf,
-                host: answerHost,
-                lockedOf,
-                describedBy,
-              })}
-            </div>
-            <OpenBlankSamples segments={item.segments} isRevealed={isRevealed} host={host} />
+            {renderStandardBody()}
+            {openSamplesNode}
           </div>
         </div>
       )
     }
 
-    const answer = answersByItem[item.itemId]
-    const val = answer?.kind === 'text' ? answer.value : ''
-    const st = statusOf(item.itemId)
-    const hasAfter = Boolean(item.promptAfter && item.promptAfter.trim().length > 0)
-    const hasBefore = Boolean(item.promptBefore && item.promptBefore.trim().length > 0)
-
-    if (!hasAfter && !hasBefore) {
-      return (
-        <div key={item.itemId} data-numbered-row="" data-grade-status={st} className="flex items-baseline gap-2">
-          <span className="shrink-0">
-            <coreKit.ItemNumber value={num} />
-          </span>
-          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-            {hasPrompt ? (
-              <div data-fill-item-prompt={item.itemId}>
-                <BilingualPrompt {...promptParts} className="text-pretty text-sm font-medium" />
-              </div>
-            ) : null}
-            {hintHead}
-            <div className="flex items-center gap-3">
-              {media}
-              {item.speaker ? <strong className="eb-accent-ink shrink-0 text-base font-bold">{renderInlineEmphasis(item.speaker)}:</strong> : null}
-              <div className="min-w-0 flex-1 pr-3 sm:pr-7">
-                <BookBlankInput
-                  value={val}
-                  ariaLabel={`${promptParts.source ?? promptParts.translated ?? blockPrompt ?? ''} #${fillItemLabels[idx] ?? String(num)}`.trim()}
-                  describedBy={describedBy}
-                  status={st}
-                  disabled={lockedOf(item.itemId)}
-                  fullWidth
-                  onChange={(nextVal) => changeAnswer(refOf(item.itemId), { kind: 'text', value: nextVal })}
-                />
-              </div>
-              {item.audioCue ? <AudioTrigger cue={item.audioCue} /> : null}
-              <BookGradeBadge status={st} label={st ? host.t(`ebook.grade.${st}`) : undefined} />
-            </div>
-          </div>
-        </div>
-      )
-    }
-
-    if (!hasAfter && hasBefore) {
-      return (
-        <div key={item.itemId} data-numbered-row="" data-grade-status={st} className="flex items-baseline gap-2">
-          <span className="shrink-0">
-            <coreKit.ItemNumber value={num} />
-          </span>
-          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-            {hasPrompt ? (
-              <div data-fill-item-prompt={item.itemId}>
-                <BilingualPrompt {...promptParts} className="text-pretty text-sm font-medium" />
-              </div>
-            ) : null}
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-2">
-                {itemMediaNode}
-                {item.speaker ? <strong className="eb-accent-ink shrink-0 text-base font-bold">{renderInlineEmphasis(item.speaker)}:</strong> : null}
-                <span className="text-pretty text-base">{renderInlineEmphasis(item.promptBefore ?? '')}</span>
-                {item.audioCue ? <AudioTrigger cue={item.audioCue} /> : null}
-              </div>
-              <BookGradeBadge status={st} label={st ? host.t(`ebook.grade.${st}`) : undefined} />
-            </div>
-            <BookItemHint id={hintId} text={item.hint} />
-            <div className="pr-3 sm:pr-7">
-              <BookBlankInput
-                value={val}
-                ariaLabel={`${item.promptBefore ?? blockPrompt ?? ''} #${fillItemLabels[idx] ?? String(num)}`.trim()}
-                describedBy={describedBy}
-                status={st}
-                disabled={lockedOf(item.itemId)}
-                fullWidth
-                onChange={(nextVal) => changeAnswer(refOf(item.itemId), { kind: 'text', value: nextVal })}
-              />
-            </div>
-          </div>
-        </div>
-      )
-    }
-
-    const { leading, rest } = extractLeadingPunctuation(item.promptAfter)
-    return (
-      <div key={item.itemId} data-numbered-row="" className="flex items-baseline gap-2">
-        <span className="shrink-0">
-          <coreKit.ItemNumber value={num} />
-        </span>
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          {hasPrompt ? (
-            <div data-fill-item-prompt={item.itemId}>
-              <BilingualPrompt {...promptParts} className="text-pretty text-sm font-medium" />
-            </div>
-          ) : null}
-          {hintHead}
-          <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-2">
-            {media}
-            {item.speaker ? <strong className="eb-accent-ink shrink-0 text-base font-bold">{renderInlineEmphasis(item.speaker)}:</strong> : null}
-            <coreKit.AnswerLine
-              before={item.promptBefore}
-              after={rest || undefined}
-              status={st}
-              input={
-                <span className="inline-flex items-baseline whitespace-nowrap">
-                  <BookBlankInput
-                    value={val}
-                    ariaLabel={`${blockPrompt ?? ''} #${fillItemLabels[idx] ?? String(num)}`.trim()}
-                    describedBy={describedBy}
-                    status={st}
-                    disabled={lockedOf(item.itemId)}
-                    onChange={(nextVal) => changeAnswer(refOf(item.itemId), { kind: 'text', value: nextVal })}
-                  />
-                  {leading ? <span>{leading}</span> : null}
-                </span>
-              }
-            />
-            {item.audioCue ? <AudioTrigger cue={item.audioCue} /> : null}
-            <BookGradeBadge status={st} label={st ? host.t(`ebook.grade.${st}`) : undefined} />
-          </div>
-        </div>
-      </div>
-    )
+    return renderSingle({ useEmUnits: false })
   })
 
+  const wordBankNode =
+    block.payload.wordBank && block.payload.wordBank.length > 0 ? <capabilities.WordBank words={block.payload.wordBank} /> : null
+  const materialIds = block.payload.materialBlockIds ?? []
+  const rowsNode =
+    groups !== undefined ? (
+      <ExerciseItemGroups
+        blockId={block.blockId}
+        appearance={appearance}
+        mediaSize={block.payload.mediaSize}
+        groups={groups}
+        itemIds={items.map((item) => item.itemId)}
+        rows={sentenceRows}
+      />
+    ) : (
+      sentenceRows
+    )
+
+  if (CustomFillBody !== undefined) {
+    const rowEntries = items.map((item, idx) => {
+      const isCtx = isExerciseFillContextItem(item)
+      const kind: 'context' | 'given' | 'question' = isCtx
+        ? 'context'
+        : isExerciseFillAllGivenItem(item)
+          ? 'given'
+          : 'question'
+      return {
+        itemId: item.itemId,
+        kind,
+        text: item.lines ? ('lines' as const) : item.segments ? ('passage' as const) : undefined,
+        sourceLabel: item.sourceLabel,
+        node: sentenceRows[idx],
+      }
+    })
+    return (
+      <CustomFillBody
+        appearance={appearance}
+        layout={block.payload.layout ?? 'sentences'}
+        columns={block.payload.columns}
+        promptPlacement={block.payload.promptPlacement}
+        surface={surface}
+        mediaSize={block.payload.mediaSize}
+        hasGroups={groups !== undefined}
+        wordBank={wordBankNode}
+        materials={materialIds.map((id) => ({ id, kind: pageMaterials.get(id)?.kind }))}
+        renderMaterials={(ids) => <ItemMaterials ids={ids} />}
+        rowEntries={rowEntries}
+        rows={rowsNode}
+      />
+    )
+  }
+
   return (
-    <div data-fill-layout={block.payload.layout ?? 'sentences'} className="flex flex-col gap-3">
-      {block.payload.wordBank && block.payload.wordBank.length > 0 ? <capabilities.WordBank words={block.payload.wordBank} /> : null}
-      {groups === undefined ? sentenceRows : <ExerciseItemGroups blockId={block.blockId} groups={groups} itemIds={items.map((item) => item.itemId)} rows={sentenceRows} />}
+    <div
+      data-fill-layout={block.payload.layout ?? 'sentences'}
+      data-fill-columns={block.payload.columns}
+      data-prompt-placement={block.payload.promptPlacement}
+      data-fill-surface={surface}
+      data-fill-appearance={appearance}
+      data-media-size={block.payload.mediaSize}
+      className="flex flex-col gap-3"
+    >
+      {wordBankNode}
+      {materialIds.length > 0 ? <ItemMaterials ids={materialIds} /> : null}
+      {rowsNode}
     </div>
   )
 }

@@ -4,6 +4,7 @@ import { defineEbookKit, extendEbookKit } from '../src/core/kit/builder.ts'
 import { fallbackReadingCoreKit } from '../src/core/kit/reading/index.tsx'
 import { CHAPTER_ACCENTS, ebookChapterDocumentSchema } from '../src/core/schema/index.ts'
 import type { EbookStrategies } from '../src/core/strategies/contracts.ts'
+import { lockOnCheckBehavior } from '../src/core/strategies/exercise-behavior.ts'
 
 function fakeStrategies(tag: string): EbookStrategies {
   return {
@@ -18,6 +19,7 @@ function fakeStrategies(tag: string): EbookStrategies {
       VisualOptionGrid: ({ children }) => <div>{children}</div>,
       VisualOptionCard: () => null,
     },
+    exerciseBehavior: { ...lockOnCheckBehavior, id: `behavior-${tag}` },
     writeSurface: {
       id: `write-${tag}`,
       countChars: (text) => text.length,

@@ -1,0 +1,47 @@
+id: 2026-12-23-ebook-print-check-shrinking-column
+analysis_version: 2
+title: "Luật đo tranh cạnh lời thoại của KGIU vẫn xanh khi tranh nhỏ, vì cột đem so co theo tranh"
+status: FIXED
+kind: technical
+found_by: test
+severity: minor
+area: [ebooks]
+class: verification-gap
+pattern: evidence-misleading
+symptom: |
+  `print-page-checks.mjs` không báo gì khi tranh cạnh lời thoại bị ép còn 114 px (đúng ra 286 px). Người học không thấy gì khác, vì bản vẽ hiện tại đúng.
+detection: |
+  Chèn CSS làm hỏng tranh rồi chạy lại luật đo, lúc soát các luật chưa có phép thử phá.
+direct_cause: |
+  Luật so bề rộng tranh với bề rộng `.kgiu-pic-left-media`. Cột này có bề rộng `auto` và trần 36%, nên khi tranh có bề rộng cố định nhỏ thì cột co theo và tỉ lệ luôn là 100%.
+why_chain:
+- "Vì sao so với cột: lỗi gặp thật là trần 40% theo phần trăm, khi đó cột vẫn rộng 286 px nên luật có báo."
+- "Vì sao không thấy cột co được: chỉ xem luật xanh trên bản đã sửa, chưa phá lại hình theo cách khác."
+- "Vì sao chưa phá: luật được thêm sau lượt chạy 30 phép thử phá của phần C, và không có bước nào bắt luật mới phải có phép thử đi kèm trước khi commit."
+escape: |
+  30 phép thử phá của phần C chạy trước khi luật này được thêm.
+root_cause: |
+  Luật đo thêm muộn được commit mà chưa chứng minh là đỏ được.
+fix: |
+  So với 36% bề rộng của hàng `.kgiu-pic-left-layout`, là khung không phụ thuộc vào tranh.
+regression:
+  risk: low
+  affected: "Chỉ bộ đo; không đổi hình của app."
+  verified: "Hai cách phá (trần 40%, bề rộng 114 px) đều đỏ; 10 chương có `picture-left` 0 sai (tranh 206 đến 286 px trên 286 px)."
+  ref: tools/ebook-pipeline/print-page-checks.mjs
+similar:
+  query: "rg -n '/ *(rect|frame|box|column).*width|\\* 0\\.' tools/ebook-pipeline -g '*-checks.mjs'"
+  results:
+  - where: tools/ebook-pipeline/print-page-checks.mjs
+    action: fixed
+    note: "Một luật sai khung. Ba luật tỉ lệ khác (dòng 114, 126, 137) chia cho khối hoặc nhóm chiếm hết hàng và đã đỏ trong lượt phá phần C."
+  - where: tools/ebook-pipeline/print-layout-checks.mjs
+    action: not_applicable
+    note: "Hai luật chia cho nhóm và khung tranh, không co theo phần được đo."
+prevention:
+- type: process
+  what: "Luật đo mới phải đỏ ít nhất một lần khi phá hình trước khi commit, kể cả luật thêm sau lượt phá chung. Khung đem so phải không co theo thứ được đo."
+  ref: tools/ebook-pipeline/README.md
+files:
+- tools/ebook-pipeline/print-page-checks.mjs
+tags: [ebooks, kgiu, layout-check]

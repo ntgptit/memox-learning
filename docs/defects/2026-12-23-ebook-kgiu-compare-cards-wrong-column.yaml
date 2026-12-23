@@ -1,0 +1,49 @@
+id: 2026-12-23-ebook-kgiu-compare-cards-wrong-column
+analysis_version: 2
+title: "Bảng so sánh KGIU xếp thành thẻ ở màn hẹp đặt nội dung dưới sai tiêu đề khi có ô gộp"
+status: FIXED
+kind: technical
+found_by: review
+severity: critical
+area: [ebooks]
+class: other
+pattern: evidence-misleading
+symptom: |
+  Ở 360 px, sáu trang có bảng so sánh từ ba cột (Intermediate 115, 146, 270, 271, 371; Advanced 102) đặt ghi chú và ví dụ của mẫu này dưới tên mẫu khác. Tám trang nữa mất tiêu chí của từng hàng: tiêu chí thành một thẻ riêng tên "·".
+detection: |
+  Phiên soát Opus chụp từng trang ở 360 px và so bằng mắt với bản in.
+direct_cause: |
+  Nhánh xếp thẻ trong `cue-table.tsx` lấy `row[colIdx]`, tức thứ tự ô trong dữ liệu, thay cho cột thật. Hàng nằm dưới một ô `rowSpan` hay sau một ô `colSpan` có ít ô hơn, nên mọi ô sau đó lệch cột.
+why_chain:
+- "Vì sao dùng thứ tự ô: nhánh được viết cho bảng không có ô gộp, và bảng rộng ngay bên cạnh để trình duyệt tự tính cột nên không lộ ra."
+- "Vì sao không dùng hàm tính cột có sẵn: `computeRealColumns` nằm trong Core và chỉ bảng của Core gọi, người viết thẻ không biết có nó."
+- "Vì sao bộ đo báo 0 sai: nó chỉ hỏi mỗi chữ trong dữ liệu có hiện trên trang hay không. Chữ nằm dưới sai tiêu đề vẫn là chữ có hiện."
+escape: |
+  Bộ đo bố cục 75 chương và bộ đo chữ hiện đều xanh ở 360 px. Test của thẻ chỉ dùng bảng không có ô gộp. Báo cáo UI-12 so bản in ở 1440 px, là bề rộng vẽ bảng chứ không vẽ thẻ.
+root_cause: |
+  Cùng một dữ liệu có hai cách vẽ theo bề rộng, mà không phép đo nào so hai cách vẽ với nhau.
+fix: |
+  Thẻ do `compare-cards.tsx` dựng từ lưới cột thật: ô gộp lặp lại ở mọi thẻ nó phủ, tiêu chí đầu hàng (một hay hai tầng) nằm trong từng dòng của thẻ, không còn thẻ "·". Bảng xếp thẻ vẽ đủ caption, badge, footnote, audioCue.
+regression:
+  risk: medium
+  affected: "Mọi `compare-table` từ ba cột của ba cuốn KGIU ở màn dưới 640 px. Bảng ở màn rộng và sách khác không đổi."
+  verified: "`measureCompareCards` so từng thẻ với cột tương ứng của bảng rộng trên mọi bảng của 75 chương, 1440 và 360 px: 0 sai. Test đỏ khi đổi chỗ hai giá trị giữa hai thẻ."
+  ref: packages/ebook-templates/tests/kgiu-compare-cards.test.tsx
+similar:
+  query: "rg -n 'row\\[|cells\\[|\\[colIdx\\]|\\[columnIndex\\]' packages/ebook-templates/src/series/korean-grammar-in-use packages/ebook-templates/src/core"
+  results:
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/cue-table.tsx
+    action: fixed
+    note: "Chỗ duy nhất xếp bảng thành thẻ. Các bảng khác chỉ có một cách vẽ, trình duyệt tự tính cột."
+prevention:
+- type: guard
+  what: "`check-layout-fields.mjs` gọi `measureCompareCards`: mỗi thẻ phải có đúng tiêu đề, tiêu chí và giá trị của cột tương ứng trong bảng rộng cùng khối."
+  ref: tools/ebook-pipeline/compare-card-checks.mjs
+- type: test
+  what: "Bảng tự viết có `rowSpan`, `colSpan`, tiêu đề gộp và tiêu chí hai tầng chạy qua cùng phép so."
+  ref: packages/ebook-templates/tests/kgiu-compare-cards.test.tsx
+files:
+- packages/ebook-templates/src/series/korean-grammar-in-use/compare-cards.tsx
+- packages/ebook-templates/src/series/korean-grammar-in-use/cue-table.tsx
+- tools/ebook-pipeline/compare-card-checks.mjs
+tags: [ebooks, kgiu, table, mobile]

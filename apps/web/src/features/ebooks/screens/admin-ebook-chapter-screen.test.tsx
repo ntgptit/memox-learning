@@ -1,8 +1,8 @@
-import { getVolumeManifest } from '@memox/ebook-templates/registry'
+import { getVolumeManifest, loadVolumeDefinition } from '@memox/ebook-templates/registry'
 import { formatMinTemplateVersion, type EbookChapterDocument } from '@memox/ebook-templates/schema'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { resetToasts, useToasts } from '@/shared/hooks/use-toast'
 
@@ -176,6 +176,10 @@ function ToastProbe() {
     </div>
   )
 }
+
+beforeAll(async () => {
+  await loadVolumeDefinition('korean-general/book-1')
+})
 
 describe('AdminEbookChapterScreen', () => {
   let matchingHash = ''

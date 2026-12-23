@@ -1,0 +1,79 @@
+id: 2026-12-23-ebook-kgiu-missing-printed-text
+analysis_version: 2
+title: "Chữ in trong sách KGIU bị ẩn mất trên màn hình ở ba vị trí (đề bài mới trong khung nối tiếp, tiêu đề page-note, mục lục ô nguồn rỗng)"
+status: FIXED
+kind: technical
+found_by: review
+severity: critical
+area:
+- ebooks
+class: ui-regression
+pattern: verification-scope-gap
+symptom: |
+  Khi soát bản build production của 8 chương KGIU (đợt 2 vòng 1, báo cáo `ui2-r1-opus.md`), phát hiện 3 lỗi chặn làm mất chữ in thật của sách trước mắt người học:
+  1) UO2-1 (CC 247, 251, 255; TC 189): bài tập mới (bài 2) nằm đầu khung `frame.continued: true` bị đặt `data-continued-prompt="hidden"` (`sr-only`), người học thấy câu hỏi nhưng mất số bài và đề bài.
+  2) UO2-2 (SC 75): hai `page-note` kiểu `prose` có `payload.title` ("N + 하다 → N하다", "뭐 해요?") bị mất hoàn toàn tiêu đề trên màn hình vì `NoteCallout` chỉ vẽ `title` ở nhánh `box` mà bỏ qua nhánh `prose`, `reference`, `erratum`.
+  3) UO2-3 (SC 25): bảng mục lục `contents` có các hàng tiếng Hàn rỗng (`03 Numbers`, `04 Dates and Days of the Week`, `05 Time`); ở lớp `en` chỉ còn số mà mất tên mục vì `hideContentsEn` ẩn toàn bộ `[lang="en"]`; ở lớp `vi` chỉ còn bản dịch tiếng Việt mà mất chữ in tiếng Anh gốc của sách.
+detection: |
+  Opus bắt được trong đợt soát giao diện 2 vòng 1 (UO2-1, UO2-2, UO2-3) khi đối chiếu 166 trang bản build với bản quét in thật; Lead xác nhận trên bản quét và đưa vào mục A của UI-10.
+reported: |
+  UO2-1..3 trong `review/ui2-r1-opus.md` và mục A của `briefs/ui-10.md`: Ba mục chặn đều là chữ in trong sách không hiện trên app, lọt qua sáu vòng duyệt vì chưa có phép kiểm tự động so mọi chuỗi hiển thị trong dữ liệu với chữ nhìn thấy được trên bản build.
+direct_cause: |
+  1) `exercise-blocks.tsx` và `KgiuContinuedFirstContext` dựa vào `frame.continued` (khung nối tiếp) để suy ra đề bài lặp lại thay vì cờ tường minh `payload.continuedPrompt`.
+  2) `NoteCallout` trong `series/korean-grammar-in-use/kit.tsx` không kết xuất `title` ở các nhánh `prose`, `reference`, `erratum`.
+  3) `[data-kgiu-hide-en="true"] [lang="en"] { display: none; }` trong `examples-and-emphasis.css` ẩn luôn ô có `cell.text` rỗng, và `renderCueTableCell` không lấy chữ tiếng Anh gốc từ `host.sourceTranslations['en']` khi đang xem lớp `vi`.
+why_chain:
+- "Ba nhánh vẽ riêng trong kit KGIU (ẩn đề khung nối tiếp, `NoteCallout`, `hideContentsEn` của mục lục) đã bỏ qua hoặc ẩn các chuỗi in có sẵn trong `document.json` / lớp `en`."
+- "Hợp đồng ẩn đề bài lúc trước mượn `frame.continued` thay vì cờ tường minh cho bài tập nối tiếp, còn `NoteCallout` và `hideContentsEn` chưa xử lý đủ mọi tổ hợp trường dữ liệu (`title` trên `prose`/`reference`/`erratum`, `cell.text === ''` trên `contents`)."
+- "Phép kiểm phủ trường văn bản cũ (`text-field-reach.test.tsx`) chỉ kiểm `innerHTML.includes()` trên fixture sách cũ, không kiểm chữ thực sự nhìn thấy được (loại `.sr-only`, `display: none`, `font-size: 0`, hộp 0 px) trên dữ liệu thật của kit KGIU ở cả `en` và `vi`."
+root_cause: |
+  Thiếu phép kiểm tự động đối chiếu từng chuỗi hiển thị trong `document.json` (và lớp `en` in thật) với chữ thực sự nhìn thấy được trên DOM bản build sau khi áp CSS của kit, khiến ba lỗi mất chữ lọt qua 6 vòng kiểm thử và duyệt hình.
+fix: |
+  1) UO2-1 / K41: Thêm trường tuỳ chọn `continuedPrompt` vào 7 schema bài tập trong `core/schema/blocks.ts`; `exercise-blocks.tsx` và `exercise-set.tsx` truyền `block.payload.continuedPrompt === true` thay vì `block.frame?.continued`; bỏ `KgiuContinuedFirstContext` khỏi `page-layout.tsx` và `question-strategy.tsx`.
+  2) UO2-2: `NoteCallout` (`series/korean-grammar-in-use/kit.tsx`) vẽ `title` (`data-note-title`) ở cả ba nhánh `prose`, `reference`, `erratum`.
+  3) UO2-3: `renderCueTableCell` (`core/blocks/content-blocks.tsx`) gắn `data-cell-source-empty="true"` khi ô nguồn rỗng và lấy chữ in tiếng Anh từ `host.sourceTranslations?.['en']` khi đang xem lớp ngôn ngữ khác; CSS `examples-and-emphasis.css` miễn trừ `:not([data-cell-source-empty="true"])` khỏi `[data-kgiu-hide-en="true"]`.
+  4) Thêm công cụ kiểm tự động `tools/ebook-pipeline/check-visible-text.mjs` (kèm unit test trong `selftest.mjs`) và bộ unit test `packages/ebook-templates/tests/kgiu-ui10-phase1.test.tsx`.
+escape: |
+  `text-field-reach.test.tsx` chỉ chạy trên fixture sách cũ với `innerHTML.includes` nên không bắt được phần tử bị ẩn bằng `.sr-only` hay `display: none` và không kiểm các nhánh override của kit KGIU; còn `audit-lab.mjs` chỉ đo lưới, tràn ngang, tương phản và vùng chạm mà không kiểm mất chữ.
+regression:
+  risk: low
+  affected: Các khối bài tập có `frame.continued`, khối `page-note` (mọi `appearance`) và bảng `cue-table` (`contents`/`contents-2`) của KGIU; các sách cũ không dùng `continuedPrompt` và không chịu ảnh hưởng CSS KGIU.
+  verified: Đã chạy `kgiu-ui10-phase1.test.tsx`, `core-regression-baseline.test.tsx`, toàn bộ `@memox/ebook-templates` unit test và `tools/ebook-pipeline/selftest.mjs`; chạy `check-visible-text.mjs` trên bản build `dist-e2e` cho đủ 8 chương (1440/360 px × en/vi).
+  ref: packages/ebook-templates/tests/kgiu-ui10-phase1.test.tsx
+similar:
+  query: "rg -n 'display:\\s*none|sr-only|data-kgiu-hide-en|NoteCallout' packages/ebook-templates/src/series/korean-grammar-in-use/"
+  results:
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/question-strategy.tsx
+    action: fixed
+    note: "Chỉ ẩn đề bài khi `continued === true` (từ `payload.continuedPrompt`), không còn dùng `frame.continued`."
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/kit.tsx
+    action: fixed
+    note: "Đã vẽ `title` ở toàn bộ 4 nhánh `NoteCallout` (`box`, `prose`, `reference`, `erratum`)."
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/styles/examples-and-emphasis.css
+    action: fixed
+    note: "Miễn trừ `[data-cell-source-empty=\"true\"]` khỏi `[data-kgiu-hide-en=\"true\"]` để không ẩn chữ in của ô nguồn rỗng ở `contents` và `contents-2`."
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/styles/examples-and-emphasis.css
+    action: not_applicable
+    note: "`.eb-given-badge` cố ý giữ cho trình đọc màn hình vì chữ `보기` in thật đã nằm ở `sourceLabel` của câu mẫu."
+prevention:
+  - type: tooling
+    what: "Chạy `tools/ebook-pipeline/check-visible-text.mjs` trên bản build production cho mọi chương KGIU (1440 & 360 px, `en` & `vi`) để chặn bất kỳ chuỗi in nào trong `document.json` hoặc ô nguồn rỗng bị ẩn bởi `.sr-only`, `display: none`, `visibility: hidden`, `opacity: 0`, `font-size: 0` hoặc hộp 0 px."
+    ref: tools/ebook-pipeline/check-visible-text.mjs
+  - type: test
+    what: "Bộ test `kgiu-ui10-phase1.test.tsx` và `tools/ebook-pipeline/selftest.mjs` khóa chặt hành vi `continuedPrompt`, `NoteCallout` title trên mọi biến thể, ô nguồn rỗng `contents` ở cả `en`/`vi`, và kiểm bộ tách chuỗi của `check-visible-text.mjs`."
+    ref: packages/ebook-templates/tests/kgiu-ui10-phase1.test.tsx
+files:
+- packages/ebook-templates/src/core/schema/blocks.ts
+- packages/ebook-templates/src/core/blocks/content-blocks.tsx
+- packages/ebook-templates/src/core/blocks/exercise-blocks.tsx
+- packages/ebook-templates/src/core/blocks/exercise-set.tsx
+- packages/ebook-templates/src/series/korean-grammar-in-use/kit.tsx
+- packages/ebook-templates/src/series/korean-grammar-in-use/page-layout.tsx
+- packages/ebook-templates/src/series/korean-grammar-in-use/question-strategy.tsx
+- packages/ebook-templates/src/series/korean-grammar-in-use/styles/examples-and-emphasis.css
+- tools/ebook-pipeline/check-visible-text.mjs
+tags:
+- ebooks
+- kgiu
+- visible-text
+- accessibility

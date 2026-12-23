@@ -32,6 +32,7 @@ import { ebookLanguageStorageKey } from './use-ebook-detail'
 import { useEbookOfflineDownload } from './use-ebook-offline-download'
 import { useEbookReadingAnchor } from './use-ebook-reading-anchor'
 import { useEbookVocab } from './use-ebook-vocab'
+import { useSelectedPageScroll } from './use-selected-page-scroll'
 
 const EMPTY_TRANSLATIONS: Record<string, string> = {}
 const EMPTY_SOURCE_TRANSLATIONS: Record<string, Readonly<Record<string, string>>> = {}
@@ -65,6 +66,7 @@ export interface UseEbookReaderResult {
   translations: Readonly<Record<string, string>>
   sourceTranslations: Readonly<Record<string, Readonly<Record<string, string>>>>
   activePageId: string | null
+  initialTargetPageId: string | null
   onSelectPage: (pageId: string | null) => void
   answers: Readonly<Record<string, EbookAnswerState>>
   onAnswerChange: (ref: { blockId: string; itemId: string; exerciseVersion: number }, value: EbookAnswerValue) => void
@@ -166,6 +168,7 @@ export function useEbookReader({
       ? null
       : (VOLUME_CACHE.get(templateKey) ?? (volumeEntry?.key === templateKey ? volumeEntry.definition : null))
   const activePageId = pageState.chapterId === chapterId ? pageState.pageId : null
+  useSelectedPageScroll(activePageId)
   const templateOutdated = isTemplateOutdated(bundle?.revision?.minTemplateVersion, loadedVolume?.templateVersion ?? null)
 
   const mediaAssetIds = useMemo(() => (document === null ? [] : extractMediaAssetIds(document)), [document])
@@ -218,7 +221,7 @@ export function useEbookReader({
 
   const download = useEbookOfflineDownload(ebookId, templateKey)
 
-  const { persistPageAnchor } = useEbookReadingAnchor({
+  const { persistPageAnchor, initialTargetPageId } = useEbookReadingAnchor({
     database,
     userId,
     ebookId,
@@ -286,6 +289,7 @@ export function useEbookReader({
     translations,
     sourceTranslations,
     activePageId,
+    initialTargetPageId,
     onSelectPage,
     ...answerState,
     audio,

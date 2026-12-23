@@ -1,12 +1,16 @@
 // @vitest-environment jsdom
+import { EbookChapterRenderer, type EbookRuntimeHost } from '@memox/ebook-templates/renderer'
 import type { EbookChapterDocument } from '@memox/ebook-templates/schema'
-import { act, renderHook, waitFor } from '@testing-library/react'
+import { act, render, renderHook, waitFor } from '@testing-library/react'
+import { createElement } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { LocalDatabase } from '@/infrastructure/powersync/use-local-database'
 
 import { localSchemaSql } from '../../../../tests/local-schema'
 import { SqliteTestDatabase } from '../../../../tests/sqlite-test-database'
+import { saveEbookReadingAnchor } from '../data/ebook-repository'
+import type { EbookChapterProgress } from '../domain/ebook-models'
 
 import { useEbookReadingAnchor } from './use-ebook-reading-anchor'
 
@@ -323,5 +327,151 @@ describe('useEbookReadingAnchor', () => {
     })
 
     unmount()
+  })
+
+  it('does not overwrite saved reading anchor with page 1 when leaving or hiding before a late block mounts', async () => {
+    const db = createMockDb()
+    await saveEbookReadingAnchor(db, {
+      userId: 'user-1',
+      ebookId: 'eb-1',
+      chapterId: 'ch-1',
+      revisionId: 'rev-1',
+      pageId: 'p2',
+      blockId: 'b4',
+      charOffset: 0,
+      blockPosition: 3,
+      completionPct: 100,
+    })
+
+    window.document.body.append(createBlockEl('b1', 40, 220))
+
+    const savedProgress: EbookChapterProgress = {
+      chapterId: 'ch-1',
+      revisionId: 'rev-1',
+      pageId: 'p2',
+      blockId: 'b4',
+      charOffset: 0,
+      blockPosition: 3,
+      completionPct: 100,
+      readAt: null,
+    }
+
+    const { unmount } = renderHook(() =>
+      useEbookReadingAnchor({
+        database: db,
+        userId: 'user-1',
+        ebookId: 'eb-1',
+        chapterId: 'ch-1',
+        revisionId: 'rev-1',
+        document: MULTI_PAGE_DOC,
+        savedProgress,
+        scrollDebounceMs: 10,
+      }),
+    )
+
+    act(() => {
+      window.dispatchEvent(new Event('pagehide'))
+    })
+    unmount()
+
+    await new Promise((resolve) => setTimeout(resolve, 60))
+    const chapterRow = await db.getOptional<{ page_id: string; block_id: string; block_position: number; completion_pct: number }>(
+      'SELECT page_id, block_id, block_position, completion_pct FROM user_ebook_chapter_progress WHERE chapter_id = ?',
+      ['ch-1'],
+    )
+    expect(chapterRow?.block_id).toBe('b4')
+    expect(chapterRow?.page_id).toBe('p2')
+  })
+
+  it('mounts through saved target page immediately under progressiveMount and preserves anchor on leave', async () => {
+    const db = createMockDb()
+    const longDoc: EbookChapterDocument = {
+      schemaVersion: 1,
+      templateKey: 'korean-general/book-1',
+      pages: Array.from({ length: 20 }, (_, i) => ({
+        pageId: `lp-${String(i + 1)}`,
+        pageOrder: i + 1,
+        pageLabel: String(i + 1),
+        pageKind: 'lesson' as const,
+        blocks: [{ blockId: `lb-${String(i + 1)}`, kind: 'page-note' as const, payload: { tone: 'info' as const, body: `P${String(i + 1)}` } }],
+      })),
+    }
+    await saveEbookReadingAnchor(db, {
+      userId: 'user-1',
+      ebookId: 'eb-1',
+      chapterId: 'ch-long',
+      revisionId: 'rev-1',
+      pageId: 'lp-14',
+      blockId: 'lb-14',
+      charOffset: 0,
+      blockPosition: 13,
+      completionPct: 70,
+    })
+
+    const savedProgress: EbookChapterProgress = {
+      chapterId: 'ch-long',
+      revisionId: 'rev-1',
+      pageId: 'lp-14',
+      blockId: 'lb-14',
+      charOffset: 0,
+      blockPosition: 13,
+      completionPct: 70,
+      readAt: null,
+    }
+
+    const host: EbookRuntimeHost = {
+      sessionContext: { ebookId: 'eb-1', chapterId: 'ch-long', revisionId: 'rev-1' },
+      t: (key) => key,
+      controls: {
+        Button: ({ children, onClick }) => createElement('button', { type: 'button', onClick }, children),
+        Input: ({ value, onChange, ariaLabel }) => createElement('input', { value, 'aria-label': ariaLabel, onChange: (e: { target: { value: string } }) => onChange(e.target.value) }),
+        Textarea: ({ value, onChange, ariaLabel }) => createElement('textarea', { value, 'aria-label': ariaLabel, onChange: (e: { target: { value: string } }) => onChange(e.target.value) }),
+      },
+      resolveMediaUrl: () => null,
+      answers: {},
+      onAnswerChange: () => {},
+      onCheckBlock: () => {},
+      onRequestResetBlock: () => {},
+      savedVocabKeys: new Set(),
+      onOpenVocab: () => {},
+      onPlayAudio: () => {},
+      audioState: { activeCueId: null, status: 'idle' },
+      showTranslation: true,
+      translationLang: 'en',
+      translations: {},
+    }
+
+    function Harness() {
+      const { initialTargetPageId } = useEbookReadingAnchor({
+        database: db,
+        userId: 'user-1',
+        ebookId: 'eb-1',
+        chapterId: 'ch-long',
+        revisionId: 'rev-1',
+        document: longDoc,
+        savedProgress,
+        scrollDebounceMs: 10,
+      })
+      return createElement(EbookChapterRenderer, {
+        document: longDoc,
+        host,
+        volume: null,
+        mode: 'reading',
+        progressiveMount: true,
+        initialTargetPageId,
+      })
+    }
+
+    const view = render(createElement(Harness))
+    expect(view.container.querySelector('[data-block="lb-14"]')).not.toBeNull()
+    expect(view.container.querySelectorAll('[data-page-pending]').length).toBe(6)
+    view.unmount()
+
+    await new Promise((resolve) => setTimeout(resolve, 60))
+    const chapterRow = await db.getOptional<{ page_id: string; block_id: string }>(
+      'SELECT page_id, block_id FROM user_ebook_chapter_progress WHERE chapter_id = ?',
+      ['ch-long'],
+    )
+    expect(chapterRow).toEqual({ page_id: 'lp-14', block_id: 'lb-14' })
   })
 })

@@ -58,6 +58,11 @@ function collectBlockCues(block, page, out) {
         ;(p.hotspots ?? []).forEach((spot, i) => isCueObject(spot?.audioCue) && pushCue(spot.audioCue, `${prefix}.hotspots[${i}].audioCue`))
         break
       case 'cue-table':
+        ;(p.headerCells ?? []).forEach((cell, cIdx) => {
+          if (cell && typeof cell === 'object' && isCueObject(cell.audioCue)) {
+            pushCue(cell.audioCue, `${prefix}.headerCells[${cIdx}].audioCue`)
+          }
+        })
         ;(p.rows ?? []).forEach((row, rIdx) => {
           ;(row.cells ?? []).forEach((cell, cIdx) => {
             if (cell && typeof cell === 'object' && isCueObject(cell.audioCue)) {
@@ -189,6 +194,7 @@ function choicePlan(payload, part) {
   let graded = null
   const ungraded = []
   for (const item of items) {
+    if (item.given === true) continue
     const opts = item.options ?? []
     const n = opts.length
     if (item.ungraded === true) {
@@ -222,7 +228,7 @@ function choicePlan(payload, part) {
 }
 
 function matchPlan(payload, part) {
-  const left = payload.leftItems?.[0]
+  const left = (payload.leftItems ?? []).find((item) => item.given !== true)
   if (!left) return { graded: null, gradedParts: [], open: [], ungraded: [], autosave: [], unsupported: [] }
   const group = payload.groups?.find((g) => g.itemIds.includes(left.itemId))
   const opts = group ? payload.rightOptions.filter((o) => group.optionIds.includes(o.optionId)) : payload.rightOptions
@@ -291,15 +297,20 @@ function fillPlan(payload, part) {
   const open = []
   for (const item of itemsOf(payload)) {
     if (isContextItem(item)) continue
-    if (item.segments === undefined) {
+    const segs =
+      item.lines !== undefined
+        ? item.lines.flatMap((line) => line.segments ?? [])
+        : item.segments
+    if (segs === undefined) {
       if (!graded && (item.acceptedAnswers ?? []).length > 0) {
         graded = { mode: 'type', part, itemId: item.itemId, input, right: item.acceptedAnswers[0], wrong: '테스트' }
       }
       input++
       continue
     }
-    for (const sg of item.segments) {
+    for (const sg of segs) {
       if (sg.kind === 'blank') {
+        if (sg.given === true) continue
         if (sg.open === true) {
           if (typeof sg.sampleAnswer === 'string') {
             open.push({ part, input, itemId: sg.blankId, blankId: sg.blankId, sampleAnswer: sg.sampleAnswer })
@@ -308,7 +319,7 @@ function fillPlan(payload, part) {
           graded = { mode: 'type', part, itemId: sg.blankId, input, right: sg.acceptedAnswers[0], wrong: '테스트' }
         }
         input++
-      } else if (sg.kind === 'choice' && !graded) {
+      } else if (sg.kind === 'choice' && sg.given !== true && !graded) {
         const rightIdx = (sg.options ?? []).findIndex((o) => o.optionId === sg.correctOptionId)
         const wrongIdx = (sg.options ?? []).findIndex((o) => o.optionId !== sg.correctOptionId)
         if (rightIdx >= 0 && wrongIdx >= 0) {

@@ -83,7 +83,37 @@ export class MissingAudioFileError extends Error {}
 export class ConfigMissingError extends Error {}
 
 export const pad2 = (n) => String(n).padStart(2, '0')
-export const TRACK_KEY_RE = /^cd([1-9])-track-(\d{2})$/
+export const pad3 = (n) => String(n).padStart(3, '0')
+export const TRACK_KEY_RE = /^(?:cd([1-9])-track-(\d{2})|track-(\d{3}))$/
+
+export function formatTrackKey(cd, trackNo) {
+  if (cd === undefined || cd === null) return `track-${pad3(trackNo)}`
+  return `cd${cd}-track-${pad2(trackNo)}`
+}
+
+export function expectedTrackLabel(trackKey) {
+  const m = TRACK_KEY_RE.exec(String(trackKey ?? ''))
+  if (!m) return null
+  if (m[1] !== undefined) return `CD${m[1]} TRACK ${m[2]}`
+  const num = Number.parseInt(m[3], 10)
+  if (!Number.isInteger(num) || num < 1) return null
+  return `Track ${num < 100 ? pad2(num) : String(num)}`
+}
+
+export function formatTrackRange(range) {
+  if (range.cd === undefined || range.cd === null) return `track-${pad3(range.from)}..${pad3(range.to)}`
+  return `cd${range.cd}-track-${pad2(range.from)}..${pad2(range.to)}`
+}
+
+export function bookTranslationLanguages(book) {
+  if (Array.isArray(book?.translationLanguages) && book.translationLanguages.length > 0) {
+    const langs = book.translationLanguages
+      .map((entry) => (typeof entry === 'string' ? entry : entry?.code))
+      .filter((code) => typeof code === 'string' && code.trim().length > 0)
+    if (langs.length > 0) return langs
+  }
+  return ['vi']
+}
 
 export function getDeclaredSlotPrefixes(excludeBookNo = null) {
   const prefixes = []
@@ -177,7 +207,7 @@ export function unitSpec(book, unit) {
   const spec = units[unit]
   if (!spec) throw new Error(`books.json: Book ${book.number} has no ${unit} in "units"`)
   const trackKeys = []
-  for (const r of spec.tracks) for (let t = r.from; t <= r.to; t++) trackKeys.push(`cd${r.cd}-track-${pad2(t)}`)
+  for (const r of spec.tracks) for (let t = r.from; t <= r.to; t++) trackKeys.push(formatTrackKey(r.cd, t))
   return { ...spec, startPage: chapterPageRange(book, Number(unit.slice(5))).from, trackKeys }
 }
 
@@ -196,8 +226,8 @@ export function trackFileName(book, track) {
     return track.file
   }
   const m = TRACK_KEY_RE.exec(track.trackKey ?? '')
-  if (!m) throw new Error(`trackKey "${track.trackKey}" must match cdX-track-NN`)
-  const derived = `cd${m[1]}-${m[2]}.mp3`
+  if (!m || !expectedTrackLabel(track.trackKey)) throw new Error(`trackKey "${track.trackKey}" must match cdX-track-NN or track-NNN`)
+  const derived = m[1] !== undefined ? `cd${m[1]}-${m[2]}.mp3` : `${m[3]}.mp3`
   if (track.file !== undefined && track.file !== derived) throw new Error(`${track.trackKey}: track-map.json lists "${track.file}", expected "${derived}"`)
   return derived
 }
@@ -379,7 +409,7 @@ export function verifyAudioTrackParity(requestedTracks, dbTracks, chapterId, boo
     for (const spec of Object.values(book.units)) {
       const seenInUnit = new Set()
       for (const r of spec?.tracks ?? []) {
-        for (let t = r.from; t <= r.to; t++) seenInUnit.add(`cd${r.cd}-track-${pad2(t)}`)
+        for (let t = r.from; t <= r.to; t++) seenInUnit.add(formatTrackKey(r.cd, t))
       }
       for (const tk of seenInUnit) claimCount.set(tk, (claimCount.get(tk) ?? 0) + 1)
     }

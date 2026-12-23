@@ -1,0 +1,44 @@
+id: 2026-12-23-ebook-kgiu-match-picture-overflow
+analysis_version: 2
+title: "Bài nối KGIU ở 360 px: tranh tràn khỏi thẻ 5,2 px"
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area: [ebooks]
+class: ui-regression
+pattern: unmeasured-assumption
+symptom: |
+  Ở 360 px, tranh trong thẻ của bài nối lấn qua viền phải của thẻ 5,2 px, chạm vào chấm nối. Gặp ở mọi bài nối có tranh: Sơ cấp unit-07, unit-09, unit-18.
+detection: |
+  Xem ảnh SC 254 ở 360 px cạnh bản in, rồi đo mép phải của tranh với mép phải của thẻ.
+direct_cause: |
+  Khung tranh có bề rộng cố định và là phần tử flex nên `min-width` mặc định là `auto`: nó không co khi thẻ hẹp hơn tranh.
+why_chain:
+- "Vì sao tràn: thẻ ở 360 px hẹp hơn tranh cộng lề, mà tranh không được phép co."
+- "Vì sao người viết không thấy: bề rộng tranh được chọn theo ảnh 1440 px, ở đó thẻ rộng hơn tranh cả trăm px."
+- "Vì sao kiểm tra bỏ lọt: phép kiểm tràn ngang đo theo trang; tranh tràn khỏi thẻ nhưng vẫn nằm trong trang nên trang không cuộn ngang."
+root_cause: |
+  Bề rộng cố định của tranh chưa được đo ở 360 px, và công cụ chỉ đo tràn ở mức trang, không đo phần tử con với khung chứa nó.
+fix: |
+  Dưới 640 px, tranh trong thẻ nối có `max-width: 100%` và `min-width: 0`.
+regression:
+  risk: low
+  affected: Chỉ thẻ nối có tranh của ba cuốn KGIU dưới 640 px; ở 414 và 600 px vị trí không đổi.
+  verified: "Đo mọi chương có bài nối ở 360, 414, 600 px: trước 5,2 px ngoài thẻ ở 360 px, sau nằm trong thẻ 7 px. `check-layout-fields.mjs` trên 39 chương ở 1440 và 360 px: 0 sai."
+similar:
+  query: "rg -n 'data-media-slot' packages/ebook-templates/src/series/korean-grammar-in-use"
+  results:
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/match-exercise.tsx
+    action: fixed
+    note: "Cả thẻ nguồn lẫn thẻ đích dùng chung `.kgiu-match-node` nên một luật phủ cả hai cột."
+  - where: packages/ebook-templates/src/series/korean-grammar-in-use/blocks-shared.tsx
+    action: not_applicable
+    note: "Đo 947 tranh của 39 chương ở 360 px với khung cha: 0 tranh tràn."
+prevention:
+- type: tooling
+  what: "`print-detail-checks.mjs` so mép tranh với mép thẻ nối; bỏ luật sửa hoặc đặt tranh rộng hơn thẻ thì đỏ."
+  ref: tools/ebook-pipeline/print-detail-checks.mjs
+files:
+- packages/ebook-templates/src/series/korean-grammar-in-use/styles/exercises-and-match.css
+tags: [ebooks, kgiu, mobile]

@@ -1,5 +1,6 @@
 import {
   exerciseBlockItems,
+  exerciseFillItemSegments,
   exerciseSetPartBlocks,
   isExerciseBlock,
   isExerciseFillContextItem,
@@ -17,13 +18,14 @@ export function checkableBlockItemIds(block: EbookBlock): string[] {
   switch (block.kind) {
     case 'exercise-choice':
       return exerciseBlockItems(block.payload)
-        .filter((item) => item.ungraded !== true)
+        .filter((item) => item.ungraded !== true && item.given !== true)
         .map((item) => item.itemId)
     case 'exercise-fill':
       return exerciseBlockItems(block.payload).flatMap((item) => {
         if (isExerciseFillContextItem(item)) return []
-        if (item.segments !== undefined) {
-          return item.segments.flatMap((seg) => {
+        if (item.segments !== undefined || item.lines !== undefined) {
+          return exerciseFillItemSegments(item).flatMap((seg) => {
+            if (seg.kind === 'text' || seg.given === true) return []
             if (seg.kind === 'blank') {
               return seg.open === true && seg.sampleAnswer === undefined ? [] : [seg.blankId]
             }
@@ -34,7 +36,7 @@ export function checkableBlockItemIds(block: EbookBlock): string[] {
         return [item.itemId]
       })
     case 'exercise-match':
-      return block.payload.leftItems.map((item) => item.itemId)
+      return block.payload.leftItems.filter((item) => item.given !== true).map((item) => item.itemId)
     case 'exercise-order':
       return block.payload.items.map((item) => item.itemId)
     case 'exercise-write':

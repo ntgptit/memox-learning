@@ -8,7 +8,7 @@ import { defineConfig, loadEnv } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 /** Built file names of the Korean font (Noto Sans KR, index.css): split into many unicode subsets, so only the subsets a page draws are fetched. */
-const OPTIONAL_FONT_FILES = ['noto-sans-kr', 'noto-serif-kr'].map((font) => `**/assets/${font}-*.woff2`)
+const OPTIONAL_FONT_FILES = ['noto-sans-kr', 'noto-serif-kr', 'nanum-pen-script', 'nanum-brush-script'].map((font) => `**/assets/${font}-*.woff2`)
 const EBOOK_VOLUME_CHUNKS = ['**/assets/ebook-vol-*.{js,css}', '**/assets/ebook-series-*.{js,css}']
 
 /**
@@ -144,6 +144,8 @@ export default defineConfig(({ command, mode }) => {
               { name: 'react', test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
               { name: 'supabase', test: /[\\/]node_modules[\\/]@supabase[\\/]/ },
               { name: 'ebook-vol-font-noto-serif-kr', test: /[\\/]node_modules[\\/]@fontsource[\\/]noto-serif-kr[\\/]/ },
+              { name: 'ebook-vol-font-nanum-pen-script', test: /[\\/]node_modules[\\/]@fontsource[\\/]nanum-pen-script[\\/]/ },
+              { name: 'ebook-vol-font-nanum-brush-script', test: /[\\/]node_modules[\\/]@fontsource[\\/]nanum-brush-script[\\/]/ },
               { name: ebookVolumeChunkName, debugName: 'ebook-volumes', test: EBOOK_VOLUME_MODULE },
               { name: 'ebook-series', test: /[\\/]packages[\\/]ebook-templates[\\/]src[\\/]series[\\/]/ },
             ],
