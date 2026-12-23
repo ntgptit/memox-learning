@@ -4515,6 +4515,12 @@ actions:
   expected: Reader at that chapter
   priority: secondary
   kind: navigation
+- id: ACT-C-STORY-CHAPTER-RESET
+  screen: SCR-C-STORY
+  action: Reset the progress of a chapter
+  expected: Asks first (ConfirmDialog), then the chapter loses its read mark and its saved place, other chapters keep theirs; local write + toast, works offline (STY-20, AC-ST27)
+  priority: secondary
+  notes: 'Chủ dự án yêu cầu 2026-12-23. Code: hooks/use-chapter-reset.ts, data/story-repository.ts resetChapterProgress; test: story-page-view.test.tsx, story-repository.test.ts, story-chapter-reset.test.sql'
 - id: ACT-C-STORY-WORDS-ADD
   screen: SCR-C-STORY
   action: Pick words and add N words to a deck
@@ -4628,7 +4634,7 @@ actions:
 - id: ACT-C-STORY-READER-NEXT
   screen: SCR-C-STORY-READER
   action: Next / previous chapter
-  expected: Reader at the neighbouring published chapter
+  expected: Reader at the neighbouring published chapter; the next chapter always opens at the top of the page (STY-12, AC-ST25)
   priority: primary
   kind: navigation
 - id: ACT-C-STORY-READER-FONT

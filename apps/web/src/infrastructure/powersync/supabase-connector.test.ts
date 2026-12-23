@@ -122,6 +122,20 @@ describe('SupabaseConnector', () => {
     expect(complete).toHaveBeenCalledOnce()
   })
 
+  it('uploads a chapter reset with the time it was made, and keeps it queued while the server cannot be reached (STY-20)', async () => {
+    const entry = { table: 'story_chapter_resets', id: 'r1', op: UpdateType.PUT, opData: { chapter_id: 'c2', reset_at: '2026-12-23T10:00:00.000Z' } }
+    const sent = fakeSupabase({ rpc: { data: 'reset', error: null } })
+    const online = fakeDatabase([entry])
+    await new SupabaseConnector(sent.client, 'https://ps.example').uploadData(online.database)
+    expect(sent.calls).toContainEqual(['rpc', 'fc_stories_reset_chapter_progress', { p_chapter_id: 'c2', p_reset_at: '2026-12-23T10:00:00.000Z' }])
+    expect(online.complete).toHaveBeenCalledOnce()
+
+    const failed = fakeSupabase({ rpc: { data: null, error: { message: 'Failed to fetch' } } })
+    const offline = fakeDatabase([entry])
+    await expect(new SupabaseConnector(failed.client, 'https://ps.example').uploadData(offline.database)).rejects.toThrow()
+    expect(offline.complete).not.toHaveBeenCalled()
+  })
+
   it('skips a reading position whose local row is gone', async () => {
     const { client, calls } = fakeSupabase()
     const { database, complete } = fakeDatabase([{ table: 'user_story_progress', id: 'local-1', op: UpdateType.PATCH }], null)

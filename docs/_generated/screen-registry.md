@@ -13,13 +13,13 @@ mỗi màn hình liệt kê route, vai trò, **state** (data / interaction / acc
 
 ## Tổng quan
 
-6 site · 35 đối tượng · 237 màn hình · 1348 state (access 37, connectivity 75, data 483, domain 204, interaction 549) · 924 hành động.
+6 site · 35 đối tượng · 237 màn hình · 1348 state (access 37, connectivity 75, data 483, domain 204, interaction 549) · 925 hành động.
 
 Loại màn hình: dialog 76, layout 3, popover 3, route 126, sheet 14, tab 4, toast 2, view 7, wizard 2.
 
 | Site | Đối tượng sử dụng | Vòng đời | Màn hình | State | Hành động |
 |---|---|---|---|---|---|
-| [SITE-CLIENT](#site-client) | Signed-in learners; teachers (any account that teaches a class or owns exams) see the extra "Teach" tab | EXISTING | 127 | 791 | 532 |
+| [SITE-CLIENT](#site-client) | Signed-in learners; teachers (any account that teaches a class or owns exams) see the extra "Teach" tab | EXISTING | 127 | 791 | 533 |
 | [SITE-ADMIN](#site-admin) | Accounts with app_metadata role admin / super_admin; editor sees content + exams only (admin-nav.ts) | EXISTING | 91 | 519 | 372 |
 | [SITE-PUBLIC](#site-public) | Anyone (signed out); the root redirect also routes signed-in users | EXISTING | 9 | 38 | 20 |
 | [SITE-NATIVE](#site-native) | Learners on the installed native app | EXISTING | 0 | 0 | 0 |
@@ -3073,6 +3073,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | ACT-C-STORY-READ | Read / continue chapter N | primary | navigation | Reader at the chapter from resumeTarget (STY-13) |
 | ACT-C-STORY-LIBRARY | Add to / remove from library | secondary | — | Local write + toast; content downloads or is freed (STY-10) |
 | ACT-C-STORY-CHAPTER | Open a chapter | secondary | navigation | Reader at that chapter |
+| ACT-C-STORY-CHAPTER-RESET | Reset the progress of a chapter | secondary | — | Asks first (ConfirmDialog), then the chapter loses its read mark and its saved place, other chapters keep theirs; local write + toast, works offline (STY-20, AC-ST27) |
 | ACT-C-STORY-WORDS-ADD | Pick words and add N words to a deck | secondary | — | SCR-C-STORY-ADD-WORDS with the picked words (STY-67) |
 
 ##### SCR-C-STORY-ADD-WORDS — Add story words to a deck (one word from the reader, or the picked words of the story page) (dialog)
@@ -3140,7 +3141,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | ACT-C-STORY-READER-CHAPTER-COMMENTS | Bình luận chương | secondary | — | Scrolls to the bottom-of-page chapter comments section below the chapter footer |
 | ACT-C-STORY-READER-COMMENT-MODE | Choose chapter or paragraph comments on mobile | secondary | — | Opens chapter comments sheet directly, or reveals per-paragraph comment buttons on mobile with a Done button to exit |
 | ACT-C-STORY-READER-LIKE | Yêu thích / bỏ yêu thích chương | secondary | — | One control only: the heart on the reading bar, pressed while the chapter is liked; the chapter end has no second like button (DESIGN.md: no two buttons doing the same thing; UI-C-004, D1(a) 2026-12-12). Local write on the learner's like row, uploaded later (offline too); the story's count moves on the server (STY-20, STY-21) |
-| ACT-C-STORY-READER-NEXT | Next / previous chapter | primary | navigation | Reader at the neighbouring published chapter |
+| ACT-C-STORY-READER-NEXT | Next / previous chapter | primary | navigation | Reader at the neighbouring published chapter; the next chapter always opens at the top of the page (STY-12, AC-ST25) |
 | ACT-C-STORY-READER-FONT | Change the text size | secondary | — | Card font of the story language changes and is saved |
 | ACT-C-STORY-READER-TRANSLATION | Turn the translation on or off for the chapter | secondary | — | Every translation shown or hidden; the choice is remembered for the story on this device (STY-51) |
 | ACT-C-STORY-READER-PARAGRAPH-TRANSLATION | Tap a translated paragraph | secondary | — | That paragraph's translation alone is shown or hidden (STY-51) |

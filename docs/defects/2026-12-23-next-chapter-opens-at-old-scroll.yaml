@@ -1,0 +1,57 @@
+id: 2026-12-23-next-chapter-opens-at-old-scroll
+analysis_version: 2
+title: Nút sang chương sau của trình đọc truyện mở chương mới ở cuối trang hoặc chỗ đọc cũ, không ở đầu trang
+status: FIXED
+kind: technical
+found_by: user
+severity: major
+area: [stories]
+class: ui-regression
+pattern: default-behaviour-unoverridden
+symptom: |
+  Đọc hết một chương, bấm nút sang chương sau thì chương mới không hiện từ đầu trang.
+detection: |
+  Người dùng báo. Kiểm lại bằng Playwright 360 và 1440 px: cuộn hết chương 3, bấm sang chương 4 đã có chỗ đọc ở đoạn 28 rồi đo scrollY.
+reported: |
+  Fix nút sang chương mới thì phải hiển thị vị trí đầu page.
+escape: |
+  Test của useReadingAnchor chỉ kiểm việc về đúng chỗ đã lưu; không test nào mở chương từ một trang đang cuộn sâu, và e2e đang tắt.
+direct_cause: |
+  Route của trình đọc bị loại khỏi phục hồi cuộn của router, nhưng useReadingAnchor không cuộn khi chương chưa có chỗ đọc; chương đã có chỗ đọc thì luôn về chỗ đó, kể cả khi bấm nút sang chương sau.
+why_chain:
+  - Vì sao chương mới không ở đầu trang? Không có gì cuộn trang về đầu khi đổi chương.
+  - Vì sao không có gì cuộn? Router được bảo bỏ qua route này để màn đọc tự lo cuộn, còn màn đọc chỉ lo trường hợp có chỗ đọc.
+  - Vì sao trường hợp còn lại bị bỏ sót? STY-19 chỉ tả việc phục hồi chỗ đọc, không nói chương mới mở ở đâu.
+  - Vì sao không ai thấy? Mọi kiểm tra đều mở chương bằng địa chỉ, trang lúc đó vốn đã ở đầu.
+root_cause: |
+  Tắt một hành vi mặc định của router mà đặc tả và test không nêu phần việc màn đọc phải làm thay.
+fix: |
+  useOpenAtTop đưa trang về đầu mỗi khi mở một chương, trước khi phục hồi chỗ đọc. Nút sang chương sau gửi giờ bấm qua history state; chỗ đọc lưu trước giờ đó bị bỏ qua, chỗ đọc lưu sau đó vẫn dùng khi tải lại trang.
+regression:
+  risk: medium
+  affected: Mọi cách mở trình đọc truyện, gồm "Đọc tiếp", danh sách chương, mục lục và tải lại trang.
+  verified: Trình duyệt thật ở 360 và 1440 px cho scrollY 0 sau khi bấm; đọc tiếp rồi tải lại trang về chỗ đang đọc, lệch dưới 35 px.
+  ref: apps/web/src/features/stories/hooks/use-open-at-top.test.tsx
+similar:
+  query: "rg -n 'restoresScroll|scrollRestoration|resetScroll' apps/web/src"
+  results:
+    - where: apps/web/src/app/routing/scroll-restoration.ts
+      action: not_applicable
+      note: Trình đọc truyện là route duy nhất bị loại khỏi phục hồi cuộn; trình đọc ebook vẫn để router cuộn về đầu.
+    - where: các route có resetScroll false
+      action: not_applicable
+      note: Chỉ đổi bộ lọc hay tab trên cùng một trang, giữ chỗ cuộn là chủ ý và đã có contract test.
+prevention:
+  - type: test
+    what: Mở mỗi chương thì trang về đầu đúng một lần.
+    ref: apps/web/src/features/stories/hooks/use-open-at-top.test.tsx
+  - type: test
+    what: Nút sang chương sau gửi giờ bấm; chỗ đọc cũ hơn giờ đó bị bỏ, mới hơn thì giữ.
+    ref: apps/web/src/features/stories/domain/reading-position.test.ts
+files:
+  - apps/web/src/features/stories/hooks/use-open-at-top.ts
+  - apps/web/src/features/stories/hooks/use-reading-anchor.ts
+  - apps/web/src/features/stories/screens/story-reader-screen.tsx
+  - apps/web/src/features/stories/ui/reader-view.tsx
+  - apps/web/src/app/routing/scroll-restoration.ts
+tags: [scroll, next-chapter, reader, router]

@@ -52,11 +52,12 @@ export function advancePosition(
   index: number,
   charOffset: number,
   readAt: string,
+  reachedEnd = false,
 ): ReadingPosition {
   const safeIndex = clampIndex(blocks, index)
   const block = blocks[safeIndex]
   const offset = clampOffset(block, charOffset)
-  const finished = isChapterFinished(blocks, safeIndex, offset)
+  const finished = reachedEnd || isChapterFinished(blocks, safeIndex, offset)
   const readChapterIds = finished && !previous.readChapterIds.includes(chapterId) ? [...previous.readChapterIds, chapterId] : previous.readChapterIds
   return {
     chapterId,

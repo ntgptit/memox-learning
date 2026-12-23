@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { chapterResumePosition, mergePositions, parseReadChapterIds, resumeTarget, START_POSITION } from './reading-position'
+import { chapterResumePosition, isStartPlace, mergePositions, openAtStart, parseReadChapterIds, resetChapter, resumeTarget, START_POSITION } from './reading-position'
 
 const chapters = [
   { id: 'c2', position: 2 },
@@ -65,5 +65,36 @@ describe('chapterResumePosition (AC-ST24)', () => {
 
   it('starts a chapter with no place of its own at the top, keeping the chapters already read', () => {
     expect(chapterResumePosition(story, {}, 'c2')).toEqual({ ...START_POSITION, chapterId: 'c2', readChapterIds: ['c1'] })
+  })
+})
+
+describe('openAtStart (AC-ST25)', () => {
+  const saved = { ...START_POSITION, chapterId: 'c3', paragraphId: 'p9', paragraphPosition: 9, ratio: 1, readChapterIds: ['c2', 'c3'], readAt: '2026-12-23T08:00:00.000Z' }
+
+  it('leaves out a place saved before the learner moved on to the chapter, and keeps the read chapters', () => {
+    expect(openAtStart(saved, 'c3', Date.parse('2026-12-23T09:00:00.000Z'))).toEqual({ ...START_POSITION, chapterId: 'c3', readChapterIds: ['c2', 'c3'] })
+  })
+
+  it('keeps a place saved since then, so a reload comes back to it', () => {
+    expect(openAtStart(saved, 'c3', Date.parse('2026-12-23T07:00:00.000Z'))).toBe(saved)
+  })
+
+  it('keeps the place when the chapter was opened any other way', () => {
+    expect(openAtStart(saved, 'c3', undefined)).toBe(saved)
+  })
+})
+
+describe('resetChapter (STY-20)', () => {
+  const at = '2026-12-23T10:00:00.000Z'
+  const position = { ...START_POSITION, chapterId: 'c2', paragraphId: 'p5', charOffset: 4, paragraphPosition: 5, ratio: 0.6, readChapterIds: ['c1', 'c2'], readAt: '2026-12-23T08:00:00.000Z' }
+
+  it('drops only the read mark of a chapter the story did not stop in', () => {
+    expect(resetChapter(position, 'c1', at)).toEqual({ ...position, readChapterIds: ['c2'] })
+  })
+
+  it('puts the story at the start of the chapter it stopped in', () => {
+    const reset = resetChapter(position, 'c2', at)
+    expect(reset).toEqual({ ...START_POSITION, chapterId: 'c2', readChapterIds: ['c1'], readAt: at })
+    expect(isStartPlace(reset)).toBe(true)
   })
 })
