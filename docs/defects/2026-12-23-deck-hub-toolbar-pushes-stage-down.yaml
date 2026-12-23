@@ -1,0 +1,62 @@
+id: 2026-12-23-deck-hub-toolbar-pushes-stage-down
+analysis_version: 2
+title: Màn Bộ thẻ mới trên điện thoại có một hàng công cụ đẩy khối tối xuống thấp hơn các màn khác
+status: FIXED
+kind: technical
+found_by: user
+severity: minor
+area: [decks]
+class: ui-regression
+pattern: visual-hierarchy-gap
+reported: |
+  Cái toolbar gồm của tôi/bộ thẻ mẫu, export,.... đang làm giao diện mất đi 1 dòng, here panel đang bị tụt 1 phần so với các màn khác, nên di chuyển các chức năng này vào đâu đó để gọn gàng hơn nhưng vẫn phải tiện để sử dụng
+symptom: |
+  Chủ dự án, xem ảnh bản build của PR #28: "Cái toolbar gồm của tôi/bộ thẻ mẫu, export,.... đang làm giao diện mất đi 1 dòng, here panel đang bị tụt 1 phần so với
+  các màn khác, nên di chuyển các chức năng này vào đâu đó để gọn gàng hơn nhưng vẫn phải tiện để sử dụng".
+  Ở 360 px khối tối bắt đầu ở 208 px, màn Luyện thi ở 92 px; hàng tab và hai nút biểu tượng cao 80 px, bên dưới còn một hàng lọc 60 px nữa.
+detection: |
+  Chủ dự án nhìn ảnh trước khi merge.
+escape: |
+  Thiết kế chỉ so màn này với chính nó trước và sau. Không có phép đo hay bước xem nào đặt hai hub cạnh nhau để so vị trí khối tối.
+  verify:site không có luật "khối tối của các hub bắt đầu cùng một chỗ".
+direct_cause: |
+  Khi bỏ dải tối, hàng tab và nút Nhập, Tạo được giữ nguyên vị trí cũ (trên cùng) thay vì xếp lại theo thứ tự ưu tiên của màn mới.
+why_chain:
+  - Vì sao khối tối bị đẩy xuống? Hàng tab và nút đứng trước nó.
+  - Vì sao hàng đó đứng trước? Ở bản cũ nó nằm trong dải tối đầu trang; lúc dựng lại nó được dời ra ngoài nhưng giữ chỗ.
+  - Vì sao không ai thấy lệch với màn Luyện thi? Bản nháp và ảnh kiểm chứng chỉ có màn Bộ thẻ, không đặt cạnh màn đã làm xong.
+root_cause: |
+  Công thức "một khối tối chứa việc chính" chưa ghi vị trí của khối tối là điều kiện chung của mọi hub, nên mỗi màn tự xếp phần đầu trang.
+fix: |
+  Dưới 768 px không còn hàng đầu trang: khối tối đứng ngay dưới thanh trên. Tab, nút lọc (biểu tượng) và nút "+" (menu Tạo bộ thẻ, Nhập thẻ) gom vào một hàng dưới khối tối;
+  "Chọn bộ thẻ" nằm cuối tờ lọc. Từ 768 px giữ đầu trang vì tên màn đã chiếm hàng đó.
+regression:
+  risk: low
+  affected: Màn /decks dưới 768 px; trang một bộ thẻ vẫn dùng thanh lọc có khung
+  verified: Test của deck-list-view (thứ tự khối tối và hàng công cụ, menu thêm, chọn từ tờ lọc); verify:site --route /decks ở cỡ chữ thường, Rất lớn, 768 và 1024 px; ảnh 360 px sáng, tối, tiếng Anh, Rất lớn.
+similar:
+  query: "rg -n 'bg-stage' apps/web/src/features --glob '*-view.tsx' --glob '*-stage.tsx' -l"
+  results:
+    - where: apps/web/src/features/exams/ui/exam-hub-view.tsx
+      action: not_applicable
+      note: Khối tối là phần tử đầu tiên dưới thanh trên trên điện thoại.
+    - where: apps/web/src/features/stories/ui/stories-view.tsx
+      action: follow_up
+      ref: DESIGN.md
+      note: Còn dùng dải tối M31; áp cùng điều kiện khi tới lượt của màn này.
+    - where: apps/web/src/features/classes/ui/my-classes-view.tsx
+      action: follow_up
+      ref: DESIGN.md
+      note: Như trên.
+prevention:
+  - type: test
+    what: Dưới 768 px khối tối đứng trước tab; tab, lọc và thêm nằm trong một hàng.
+    ref: apps/web/src/features/decks/ui/deck-list-view.test.tsx
+  - type: convention
+    what: Ở hub theo công thức khối tối, trên điện thoại khối tối là phần tử đầu tiên dưới thanh trên; điều hướng phụ và công cụ của danh sách đứng sau nó. Khi xem một hub mới, đặt ảnh cạnh hub đã xong.
+    ref: DESIGN.md
+files:
+  - apps/web/src/features/decks/ui/deck-list-view.tsx
+  - apps/web/src/features/decks/ui/deck-hub-head.tsx
+  - apps/web/src/features/decks/ui/deck-filter-sheet.tsx
+tags: [decks, hub, stage, toolbar, phone]

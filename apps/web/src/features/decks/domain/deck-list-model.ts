@@ -48,7 +48,21 @@ export interface PairPlan {
   newCount: number
   hasOpenRootSession: boolean
   dueDecks: { id: string; name: string; dueCount: number }[]
+  leadDeck: LeadDeck | null
   stages: DeckStages
+}
+
+export interface LeadDeck {
+  id: string
+  name: string
+  termLang: string
+}
+
+function leadDeckOf(decks: readonly DeckWithSummary[], codes: ReadonlyMap<number, string>): LeadDeck | null {
+  const [lead] = decks
+    .filter((deck) => deck.summary.cardCount > 0)
+    .sort((a, b) => b.summary.dueCount - a.summary.dueCount || b.summary.newCount - a.summary.newCount || b.summary.cardCount - a.summary.cardCount)
+  return lead === undefined ? null : { id: lead.id, name: deckDisplayName(lead), termLang: codes.get(lead.firstLanguageId) ?? 'und' }
 }
 
 export function dueDecksOf(decks: readonly DeckNode[]): PairPlan['dueDecks'] {
@@ -188,6 +202,7 @@ export function buildDeckListModel(source: DeckListSource, view: DeckListView): 
           .filter((deck) => deck.summary.dueCount > 0)
           .map((deck) => ({ id: deck.id, name: deckDisplayName(deck), dueCount: deck.summary.dueCount }))
           .sort((a, b) => b.dueCount - a.dueCount),
+        leadDeck: leadDeckOf(decks, source.codes),
         stages: {
           learned: decks.reduce((sum, deck) => sum + deck.summary.learnedCount, 0),
           late: decks.reduce((sum, deck) => sum + deck.summary.lateLearningCount, 0),

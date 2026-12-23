@@ -8,16 +8,19 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { Skeleton } from '@/components/ui/skeleton'
 import type { DeckSort } from '@/features/preferences'
 import { useT } from '@/shared/hooks/use-t'
-import { ActionGroup, AppLink, BentoGrid, CoverIllustration, EMPTY_STATE_ILLUSTRATION, SectionSurface, StagePageShell } from '@/shared/ui'
+import { useFormFactor } from '@/shared/hooks/use-form-factor'
+import { ActionGroup, AppLink, CoverIllustration, EMPTY_STATE_ILLUSTRATION } from '@/shared/ui'
 
 import type { DeckNode } from '../domain/deck-list-model'
 import type { DeckFilter } from '../domain/deck-study-group'
 import type { LibraryPlan } from '../screens/library-plan'
 
+import { DeckCoverTile } from './deck-cover-tile'
+import { DeckFilterSheet } from './deck-filter-sheet'
+import { DeckHubBar, DeckHubHead } from './deck-hub-head'
+import { DeckHubStage, DeckHubStageSkeleton, type DeckHubStageCard } from './deck-hub-stage'
 import { DeckListControls } from './deck-list-controls'
-import { DeckListStageContent } from './deck-list-stage'
 import { DeckTile } from './deck-tile'
-import { LibraryBand } from './library-band'
 import { SelectionBar } from './selection-bar'
 
 export interface DeckListSelection {
@@ -51,6 +54,7 @@ export interface DeckListViewProps {
   onShowHiddenChange: (show: boolean) => void
   plan: LibraryPlan
   coverTerms: ReadonlyMap<string, readonly string[]>
+  stageCard: DeckHubStageCard | null
   renderMenu?: (deck: DeckNode) => ReactNode
   selection?: DeckListSelection
   stateFilter: DeckFilter
@@ -58,14 +62,32 @@ export interface DeckListViewProps {
   filterCounts: Readonly<Record<DeckFilter, number>>
 }
 
-function DeckGridSkeleton() {
+const COVER_GRID = 'grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6 md:gap-y-10 lg:grid-cols-4 large-type:md:grid-cols-2 large-type:lg:grid-cols-3'
+const ROW_LIST = 'divide-y divide-border border-y border-border'
+
+function DeckListSkeleton({ covers }: { covers: boolean }) {
+  if (covers) {
+    return (
+      <ul aria-hidden="true" className={COVER_GRID}>
+        {[0, 1, 2, 3].map((index) => (
+          <li key={index} className="flex flex-col gap-3">
+            <Skeleton className="h-48" />
+            <Skeleton className="h-4 w-3/4" />
+            <Skeleton className="h-3 w-1/2" />
+          </li>
+        ))}
+      </ul>
+    )
+  }
   return (
-    <ul aria-hidden="true" className="grid grid-cols-2 large-type:max-md:grid-cols-1 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6 md:gap-y-10 lg:grid-cols-4">
+    <ul aria-hidden="true" className={ROW_LIST}>
       {[0, 1, 2, 3].map((index) => (
-        <li key={index} className="flex flex-col gap-3 rounded-3xl border border-border bg-surface-raised p-4 shadow-card-rest">
-          <Skeleton className="aspect-7/5" />
-          <Skeleton className="h-4 w-3/4" />
-          <Skeleton className="h-3 w-1/2" />
+        <li key={index} className="flex min-h-20 items-center gap-3.5 py-3.5">
+          <Skeleton className="size-16" />
+          <div className="flex flex-1 flex-col gap-2">
+            <Skeleton className="h-4 w-3/5" />
+            <Skeleton className="h-3 w-2/5" />
+          </div>
         </li>
       ))}
     </ul>
@@ -148,101 +170,141 @@ function DeckSelectionBar({ selection }: { selection: DeckListSelection }) {
 
 const DECK_PAGE_SIZE = 12
 
-export function DeckListView(props: DeckListViewProps) {
+function FilteredEmpty(props: DeckListViewProps) {
   const t = useT()
-  const { status, decks, rootCount, pairChoices, pair, plan } = props
+  return (
+    <Empty className="py-6 md:py-10">
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <ListFilterIcon aria-hidden="true" />
+        </EmptyMedia>
+        <EmptyTitle>{t('deck.filter.empty')}</EmptyTitle>
+      </EmptyHeader>
+      {props.stateFilter !== 'all' || props.pair !== null ? (
+        <EmptyContent>
+          <Button
+            variant="outline"
+            onClick={() => {
+              props.onStateFilterChange('all')
+              props.onPairChange(null)
+            }}
+          >
+            {t('deck.filter.reset')}
+          </Button>
+        </EmptyContent>
+      ) : null}
+    </Empty>
+  )
+}
+
+function DeckLibrary(props: DeckListViewProps & { covers: boolean }) {
+  const t = useT()
+  const { decks, pairChoices, pair, plan, covers, selection } = props
   const filterKey = `${props.stateFilter}|${pair ?? ''}|${props.sort}|${props.showHidden}`
   const [paging, setPaging] = useState({ key: filterKey, count: DECK_PAGE_SIZE })
   const shownCount = paging.key === filterKey ? paging.count : DECK_PAGE_SIZE
   const visibleDecks = decks.slice(0, shownCount)
   const remaining = decks.length - visibleDecks.length
   const pairLabel = pairChoices.find((choice) => choice.key === pair)?.label ?? t('deck.home.library.all')
-  const isEmptyLibrary = status === 'ready' && rootCount === 0 && props.hiddenCount === 0
-  const tray =
-    status === 'loading' ? (
-      <SectionSurface surface="tray" density="flush" aria-hidden="true" className="overflow-hidden">
-        <Skeleton className="h-24 md:h-28" />
-      </SectionSurface>
-    ) : status === 'ready' && !isEmptyLibrary ? (
-      <LibraryBand plan={plan} label={pairLabel} />
-    ) : null
+  const startSelect = selection === undefined || selection.active ? undefined : () => selection.onStart()
   return (
-    <StagePageShell
-      launchState={status}
-      band={<DeckListStageContent showSummary={status === 'ready' && rootCount > 0} rootCount={rootCount} hasTray={tray !== null} />}
-      tray={tray}
-      bodyClassName="gap-8 pt-8 md:gap-10 md:pt-10"
-    >
-      {status === 'error' ? (
-        <Alert variant="destructive">
-          <AlertTitle>{t('deck.list.errorTitle')}</AlertTitle>
-          <AlertDescription>{t('deck.list.errorBody')}</AlertDescription>
-        </Alert>
-      ) : status === 'loading' ? (
-        <div role="status" aria-busy="true" aria-label={t('common.loading')} className="flex flex-col gap-8">
-          <DeckGridSkeleton />
-        </div>
-      ) : isEmptyLibrary ? (
-        <SectionSurface className="p-6 md:p-10">
+    <>
+      <DeckHubStage plan={plan} label={pairLabel} card={props.stageCard} />
+      <section aria-label={t('deck.home.all')} className="flex min-w-0 flex-col gap-4 md:gap-6">
+        {covers ? (
+          <DeckListControls flat {...props} onStartSelect={startSelect} />
+        ) : (
+          <DeckHubBar
+            filters={
+              <DeckFilterSheet
+                compact
+                pairChoices={pairChoices}
+                pair={pair}
+                onPairChange={props.onPairChange}
+                sort={props.sort}
+                onSortChange={props.onSortChange}
+                hiddenCount={props.hiddenCount}
+                showHidden={props.showHidden}
+                onShowHiddenChange={props.onShowHiddenChange}
+                stateFilter={props.stateFilter}
+                onStateFilterChange={props.onStateFilterChange}
+                filterCounts={props.filterCounts}
+                onSelectDecks={startSelect}
+              />
+            }
+          />
+        )}
+        {decks.length === 0 ? (
+          <FilteredEmpty {...props} />
+        ) : (
+          <>
+            <ul data-part="g4" aria-label={t('deck.home.all')} className={covers ? COVER_GRID : ROW_LIST}>
+              {visibleDecks.map((deck, index) => {
+                const tile = {
+                  part: `g4/cvw${index === 0 ? '' : `-${index + 1}`}`,
+                  deck,
+                  menu: selection?.active === true ? undefined : props.renderMenu?.(deck),
+                  selection: tileSelection(selection, deck.id),
+                }
+                return covers ? <DeckCoverTile key={deck.id} {...tile} /> : <DeckTile key={deck.id} flat {...tile} />
+              })}
+            </ul>
+            {remaining > 0 ? (
+              <div className="flex justify-center pt-2">
+                <Button type="button" variant="outline" onClick={() => setPaging({ key: filterKey, count: shownCount + DECK_PAGE_SIZE })}>
+                  {t('deck.list.more', { count: remaining })}
+                </Button>
+              </div>
+            ) : null}
+          </>
+        )}
+        {selection?.active === true ? <DeckSelectionBar selection={selection} /> : null}
+      </section>
+    </>
+  )
+}
+
+function hubContent(props: DeckListViewProps, covers: boolean, errorTitle: string, errorBody: string): ReactNode {
+  if (props.status === 'error') {
+    return (
+      <Alert variant="destructive">
+        <AlertTitle>{errorTitle}</AlertTitle>
+        <AlertDescription>{errorBody}</AlertDescription>
+      </Alert>
+    )
+  }
+  if (props.status === 'loading') {
+    return (
+      <>
+        <DeckHubStageSkeleton />
+        {covers ? null : <DeckHubBar />}
+        <DeckListSkeleton covers={covers} />
+      </>
+    )
+  }
+  if (props.rootCount === 0 && props.hiddenCount === 0) {
+    return (
+      <>
+        {covers ? null : <DeckHubBar />}
+        <div className="py-6 md:py-10">
           <DeckListEmpty />
-        </SectionSurface>
-      ) : (
-        <>
-          <DeckListControls {...props} onStartSelect={props.selection === undefined || props.selection.active ? undefined : () => props.selection?.onStart()} />
-          {decks.length === 0 ? (
-            <SectionSurface className="p-6 md:p-10">
-              <Empty>
-                <EmptyHeader>
-                  <EmptyMedia variant="icon">
-                    <ListFilterIcon aria-hidden="true" />
-                  </EmptyMedia>
-                  <EmptyTitle>{t('deck.filter.empty')}</EmptyTitle>
-                </EmptyHeader>
-                {props.stateFilter !== 'all' || props.pair !== null ? (
-                  <EmptyContent>
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        props.onStateFilterChange('all')
-                        props.onPairChange(null)
-                      }}
-                    >
-                      {t('deck.filter.reset')}
-                    </Button>
-                  </EmptyContent>
-                ) : null}
-              </Empty>
-            </SectionSurface>
-          ) : (
-            <>
-              <BentoGrid as="ul" columns={3} part="g4" aria-label={t('deck.home.all')}>
-                {visibleDecks.map((deck, index) => (
-                  <DeckTile
-                    key={deck.id}
-                    part={`g4/cvw${index === 0 ? '' : `-${index + 1}`}`}
-                    deck={deck}
-                    terms={props.coverTerms.get(deck.id)}
-                    menu={props.selection?.active === true ? undefined : props.renderMenu?.(deck)}
-                    selection={tileSelection(props.selection, deck.id)}
-                  />
-                ))}
-              </BentoGrid>
-              {remaining > 0 ? (
-                <div className="flex justify-center pt-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setPaging({ key: filterKey, count: shownCount + DECK_PAGE_SIZE })}
-                  >
-                    {t('deck.list.more', { count: remaining })}
-                  </Button>
-                </div>
-              ) : null}
-            </>
-          )}
-          {props.selection?.active === true ? <DeckSelectionBar selection={props.selection} /> : null}
-        </>
-      )}
-    </StagePageShell>
+        </div>
+      </>
+    )
+  }
+  return <DeckLibrary {...props} covers={covers} />
+}
+
+export function DeckListView(props: DeckListViewProps) {
+  const t = useT()
+  const covers = useFormFactor() === 'desktop'
+  return (
+    <div data-launch-state={props.status} className="flex flex-1 flex-col bg-background">
+      <div className="mx-auto flex w-full max-w-312 min-w-0 flex-col gap-6 px-4 pt-4 pb-14 md:gap-10 md:px-6 md:pt-7 md:pb-16">
+        {covers ? <DeckHubHead /> : <h1 data-part="ph/h1" className="type-display sr-only">{t('deck.home.title')}</h1>}
+        {props.status === 'error' && !covers ? <DeckHubBar /> : null}
+        {hubContent(props, covers, t('deck.list.errorTitle'), t('deck.list.errorBody'))}
+      </div>
+    </div>
   )
 }

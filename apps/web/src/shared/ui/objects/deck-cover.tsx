@@ -17,6 +17,8 @@ const SIZE: Readonly<Record<DeckCoverSize, string>> = {
   hero: '@container h-36 md:h-58',
 }
 
+export const DECK_COVER_TILE_CAPTION_TOP = 'top-54 large-type:top-61'
+
 export interface DeckCoverProps {
   kind?: DeckCoverKind
   pair?: string
@@ -248,6 +250,7 @@ export function DeckCoverCaption({
   inProgressPercent,
   part,
   className,
+  textClassName,
 }: {
   name: string
   summary: ReactNode
@@ -258,11 +261,12 @@ export function DeckCoverCaption({
   inProgressPercent?: number
   part?: string
   className?: string
+  textClassName?: string
 }) {
   return (
     <div data-slot="deck-cover-caption" className={cn('flex min-w-0 flex-col', className)}>
-      <p data-part={partOf(part, 'cv-t')} className="mt-4.5 truncate type-item md:mt-6">{name}</p>
-      <p id={summaryId} data-part={partOf(part, 'cv-s')} className="mt-1 truncate text-muted-foreground type-meta">
+      <p data-part={partOf(part, 'cv-t')} className={cn('mt-4.5 truncate type-item md:mt-6', textClassName)}>{name}</p>
+      <p id={summaryId} data-part={partOf(part, 'cv-s')} className={cn('mt-1 truncate text-muted-foreground type-meta', textClassName)}>
         {summary}
         {status === undefined ? null : <span className="text-foreground">{`, ${status}`}</span>}
       </p>
