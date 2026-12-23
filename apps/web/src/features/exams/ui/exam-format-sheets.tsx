@@ -76,9 +76,9 @@ export function WritingSheet({ part, className }: { part?: string; className?: s
         <path d="M7 22h20v122H7z" fill="var(--clay-pop)" />
         <path d="M20 22h7v122h-7z" className="fill-object opacity-40" />
         <path d="M7 22h7v122H7z" fill="var(--clay-pop-deep)" />
-        <path d="M7 144h20l-10 34z" fill="var(--clay-paper-2)" />
+        <path d="M7 144h20l-10 34z" fill="var(--still-paper)" />
         <path d="M13.4 166h7.2L17 178z" className="fill-foreground" />
-        <path d="M7 12a5 5 0 0 1 5-5h10a5 5 0 0 1 5 5v6H7z" fill="var(--clay-3)" />
+        <path d="M7 12a5 5 0 0 1 5-5h10a5 5 0 0 1 5 5v6H7z" fill="var(--still-ink-soft)" />
         <path d="M7 16h20v8H7z" className="fill-object-sheet-mark" />
       </g>
     </svg>

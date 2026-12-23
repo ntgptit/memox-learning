@@ -39,9 +39,9 @@ OPEN = [('TOPIK I kỳ 102', 'Thi thử cả đề, câu 23 trên 70', 'Còn 38 
 HUB_MX = ("url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5.6 22.4V9.6l5.27 6.93 5.27-6.93 10.26 12.8M26.4 9.6l-10.26 12.8' "
           "fill='none' stroke='%23fff' stroke-opacity='.05' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")")
 HUB_CSS = """<style>
-.xh{--sheet:#FFFFFF;--a-bd:#E3E8F2;--a-ink:#1D4E89;--a-ol:#9FB4D3;--w-bd:#DCD6EE;--w-gr:#C9BDF5;--w-ink:#191536;--tip:#1C1640;--l1:rgba(25,21,54,.06);--l2:rgba(45,28,140,.12);
+.xh{--sheet:#FFFFFF;--a-bd:#E3E8F2;--a-ink:#1D4E89;--a-ol:#9FB4D3;--w-bd:#DCD6EE;--w-gr:#C9BDF5;--w-ink:#191536;--tip:#1C1640;--era:#5B569C;--l1:rgba(25,21,54,.06);--l2:rgba(45,28,140,.12);
  --ac:#ECE7FD;--acf:#5B3FE4;--chip:#E9E7F2;--chipf:#5E5A7A;--pillar-exam:#DEEBFC;--pillar-vocab:#ECE7FD;--pillar-story:#FBE6DB;--pillar-class:#D9F0E6;--pillar-progress:#D6EFF1;padding-top:28px}
-.app.dark .xh{--sheet:#1C1936;--a-bd:rgba(168,203,245,.26);--a-ink:#A8CBF5;--a-ol:rgba(168,203,245,.5);--w-bd:rgba(201,191,255,.26);--w-gr:rgba(201,191,255,.3);--w-ink:#F2F0FF;--tip:#8A84B0;
+.app.dark .xh{--sheet:#1C1936;--a-bd:rgba(168,203,245,.26);--a-ink:#A8CBF5;--a-ol:rgba(168,203,245,.5);--w-bd:rgba(201,191,255,.26);--w-gr:rgba(201,191,255,.3);--w-ink:#F2F0FF;--tip:#8A84B0;--era:#918BD0;
  --l1:rgba(0,0,0,.3);--l2:rgba(0,0,0,.48);--ac:#26214A;--acf:#9E8EFF;--chip:#2A2547;--chipf:#B5B0D6;--pillar-exam:#222C53;--pillar-vocab:#302A5A;--pillar-story:#402A3A;--pillar-class:#1F3242;--pillar-progress:#1C304B}
 .xh .h1{line-height:1.28;font-weight:600}.xh .h2,.xh .tt{font-weight:500}.xh .more{font-weight:500;font-size:14px;min-height:44px}
 .xart{display:block;overflow:visible;flex:none;width:var(--W);height:var(--H)}.xart foreignObject{overflow:visible}.xbox{position:absolute;inset:0;color:#191536}.xm{display:none}

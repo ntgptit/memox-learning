@@ -98,8 +98,8 @@ def writing_sheet(w, h, d, head, cell, fs, tfs, pen):
     width = pen * 34 / 190
     pencil = (f'<svg viewBox="0 0 34 190" width="{width:.1f}" height="{pen}" style="position:absolute;left:{cx - width / 2 - left:.1f}px;top:{cy - pen / 2 - upper:.1f}px;'
               f'transform:rotate({PEN_TURN}deg);filter:drop-shadow(-3px -3px 3px rgba(40,20,90,.16))"><path d="M7 22h20v122H7z" fill="#F4D24C"/><path d="M20 22h7v122h-7z" fill="#F9E389"/>'
-              f'<path d="M7 22h7v122H7z" fill="#DDA81E"/><path d="M7 144h20l-10 34z" fill="#EFE9DD"/><path d="M13.4 166h7.2L17 178z" fill="var(--tip)"/>'
-              f'<path d="M7 12a5 5 0 0 1 5-5h10a5 5 0 0 1 5 5v6H7z" fill="#A796FF"/><path d="M7 16h20v8H7z" fill="#9FB4D3"/></svg>')
+              f'<path d="M7 22h7v122H7z" fill="#DDA81E"/><path d="M7 144h20l-10 34z" fill="#F1EADC"/><path d="M13.4 166h7.2L17 178z" fill="var(--tip)"/>'
+              f'<path d="M7 12a5 5 0 0 1 5-5h10a5 5 0 0 1 5 5v6H7z" fill="var(--era)"/><path d="M7 16h20v8H7z" fill="#9FB4D3"/></svg>')
     paper = f'<span style="position:absolute;left:{-left:.1f}px;top:{-upper:.1f}px;width:{sw:.1f}px;height:{sh:.1f}px">{layer(sw, sh, w, h, d, card_paper(w, "var(--w-bd)"), inner)}</span>'
     return W, H, paper + pencil
 

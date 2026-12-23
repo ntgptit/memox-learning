@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 23 | 2 | 5 | 0 | 8 | 38 |
+| Lỗi kỹ thuật | 24 | 2 | 5 | 0 | 8 | 39 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 2 | 4 |
-| **Tổng** | **25** | **2** | **5** | **0** | **10** | **42** |
+| **Tổng** | **26** | **2** | **5** | **0** | **10** | **43** |
 
 Chưa sửa (`OPEN`): **6**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **42/42** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **43/43** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -71,6 +71,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish) | Minh hoạ mặc định của bộ thẻ trông trẻ con, như đồ chơi | other | minor | FIXED | user |
 | [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load) | Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh | verification-gap | minor | OPEN | test |
 | [2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change) | Hai thẻ đề cạnh nhau ở trang loại đề lệch 8 px sau khi bỏ chiều cao tối thiểu của dòng "Chưa làm" | ui-regression | minor | FIXED | agent |
+| [2026-12-23-pencil-turns-black-after-merge](#2026-12-23-pencil-turns-black-after-merge) | Bút chì trên thẻ TOPIK II có đầu và tẩy đen sau khi merge main vì main đã xoá hai token màu | ui-regression | minor | FIXED | agent |
 | [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load) | Test tích hợp màn ôn (Guess, "Tôi quên từ này") đỏ một lần trong gate, chạy riêng thì xanh | other | minor | OPEN | gate |
 | [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon) | Mục "Lớp học" ở thanh trên nằm dưới biểu tượng tìm kiếm ở 768–820 px khi cỡ chữ Lớn hoặc Rất lớn | ui-regression | minor | OPEN | agent |
 
@@ -111,7 +112,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `shared-change-unchecked-consumers` | 1 | [2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change) |
 | `partial-rollout` | 6 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment), [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph) |
 | `bulk-edit-collateral` | 0 | — |
-| `contract-mismatch` | 3 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error) |
+| `contract-mismatch` | 4 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error), [2026-12-23-pencil-turns-black-after-merge](#2026-12-23-pencil-turns-black-after-merge) |
 | `access-control-gap` | 0 | — |
 | `environment-assumption` | 4 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug), [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load), [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load) |
 | `evidence-misleading` | 0 | — |
@@ -219,6 +220,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `convention`: Phần tử của lưới mà hàng xóm có thể ẩn (theo cỡ chữ, bề rộng, lúc tải) phải ghi rõ hàng hoặc cột, không dựa vào xếp ô tự động. ([2026-12-23-exam-hub-button-jumps-when-sheet-hides](#2026-12-23-exam-hub-button-jumps-when-sheet-hides))
 - [ ] `test`: Mở mỗi chương thì trang về đầu đúng một lần. ([2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll))
 - [ ] `test`: Nút sang chương sau gửi giờ bấm; chỗ đọc cũ hơn giờ đó bị bỏ, mới hơn thì giữ. ([2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll))
+- [ ] `test`: Mọi token được đọc bằng var(--tên) hoặc (--tên) phải được khai báo, hoặc nằm trong danh sách do thư viện đặt. ([2026-12-23-pencil-turns-black-after-merge](#2026-12-23-pencil-turns-black-after-merge))
 - [ ] `process`: Sửa ở việc riêng của khung app (chừa chỗ hoặc thu gọn mục ở cỡ chữ lớn), rồi đo bằng verify:screen --widths 768,820 --text-size xl; luật covered của verify-screen đã bắt được lỗi này khi đo đúng bề rộng. ([2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon))
 
 **`verification-gap`** — Kiểm chứng sai hoặc thiếu: ảnh gây hiểu lầm, chưa chụp, đo sai, báo xong khi chưa kiểm
@@ -1559,6 +1561,41 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `test`: Nút sang chương sau gửi giờ bấm; chỗ đọc cũ hơn giờ đó bị bỏ, mới hơn thì giữ. (`apps/web/src/features/stories/domain/reading-position.test.ts`)
 - **File liên quan:** `apps/web/src/features/stories/hooks/use-open-at-top.ts`, `apps/web/src/features/stories/hooks/use-reading-anchor.ts`, `apps/web/src/features/stories/screens/story-reader-screen.tsx`, `apps/web/src/features/stories/ui/reader-view.tsx`, `apps/web/src/app/routing/scroll-restoration.ts`
 - **Thẻ:** `scroll`, `next-chapter`, `reader`, `router`
+
+<a id="2026-12-23-pencil-turns-black-after-merge"></a>
+### 2026-12-23-pencil-turns-black-after-merge — Bút chì trên thẻ TOPIK II có đầu và tẩy đen sau khi merge main vì main đã xoá hai token màu
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `contract-mismatch`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** exams, shared-ui
+- **Triệu chứng:**
+  Trên thẻ TOPIK II ở /exams, đầu bút và cục tẩy là hai mảng đen đặc, thay cho màu gỗ và màu tím.
+- **Nguyên nhân trực tiếp:**
+  exam-format-sheets.tsx đọc --clay-paper-2 và --clay-3; ADR 0012 trên main xoá hai token này vì ở main không còn nơi dùng.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao đen? fill của SVG trỏ tới biến không tồn tại thì lấy giá trị ban đầu là đen.
+  2. Vì sao biến không còn? Main dọn các token --clay-* không còn nơi dùng, trong lúc nhánh này đang thêm nơi dùng mới.
+  3. Vì sao merge không báo? Quan hệ giữa tên biến trong tsx và khai báo trong css là chuỗi chữ, TypeScript, lint và build đều không đối chiếu.
+  4. Vì sao không có kiểm tra? Các contract test về token chỉ kiểm giá trị và tương phản của token đã khai báo, không kiểm chiều ngược lại.
+- **Nguyên nhân gốc:**
+  Không có kiểm tra tự động nào giữ hợp đồng "token được đọc thì phải được khai báo", nên xoá hoặc đổi tên token chỉ lộ ra khi có người nhìn đúng chỗ.
+- **Cách sửa:**
+  Đầu bút dùng --still-paper, cục tẩy dùng --still-ink-soft (bộ màu của ADR 0012). Thêm contract test quét mọi var(--tên) không có giá trị dự phòng trong tsx, ts, css. ADR 0012 ghi thêm nơi còn dùng hai màu vàng --clay-pop.
+- **Phát hiện thế nào:**
+  Nhìn ảnh chụp bản build cuối trước khi mở PR. Trước đó gate xanh, verify:site của /exams sạch và lượt cả site không báo gì.
+- **Vì sao lọt qua các kiểm tra:**
+  Git merge không xung đột vì hai nhánh sửa hai file khác nhau. Trình duyệt vẽ đen khi fill trỏ tới biến không có và không ghi lỗi console. Không kiểm tra nào so tên biến được đọc với tên được khai báo.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `none` — Không ảnh hưởng nơi nào khác (đã kiểm phạm vi sửa)
+  - Ảnh hưởng: Hai mảng màu của bút chì trên thẻ TOPIK II
+  - Đã kiểm: Contract test mới; ảnh thẻ ở chế độ sáng và tối.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `npx vitest run src/shared/styles/declared-tokens.contract.test.ts (trước khi sửa màu)`
+  - Kết luận: 208 token được đọc trong apps/web/src, trước khi sửa chỉ thiếu đúng hai token này; các tên còn lại do Base UI hoặc theme của Tailwind đặt, ghi trong danh sách của test.
+- **Phòng ngừa:**
+  - `test`: Mọi token được đọc bằng var(--tên) hoặc (--tên) phải được khai báo, hoặc nằm trong danh sách do thư viện đặt. (`apps/web/src/shared/styles/declared-tokens.contract.test.ts`)
+- **File liên quan:** `apps/web/src/features/exams/ui/exam-format-sheets.tsx`, `apps/web/src/index.css`
+- **Thẻ:** `token`, `svg`, `merge`, `exams`
 
 <a id="2026-12-23-read-chapter-recounted-from-reading-position"></a>
 ### 2026-12-23-read-chapter-recounted-from-reading-position — Chương truyện đã đọc xong bị tính lại theo chỗ đọc hiện tại, tới cuối chương rồi cuộn lên thì mất dấu đã đọc
