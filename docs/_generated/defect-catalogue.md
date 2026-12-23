@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 22 | 3 | 3 | 19 | 4 | 51 |
+| Lỗi kỹ thuật | 22 | 3 | 4 | 19 | 4 | 52 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 0 | 2 |
-| **Tổng** | **24** | **3** | **3** | **19** | **4** | **53** |
+| **Tổng** | **24** | **3** | **4** | **19** | **4** | **54** |
 
 Chưa sửa (`OPEN`): **1**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **53/53** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **54/54** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -58,6 +58,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics](#2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics) | Core bảng dùng chỉ số mảng bỏ qua rowSpan làm sai thẻ th, còn chân bài dùng disabled và selector :first-child gây mất focus và tô nhầm nút | ui-regression | major | FIXED | review |
 | [2026-12-23-ebook-fill-line-breaks-dropped-in-lines](#2026-12-23-ebook-fill-line-breaks-dropped-in-lines) | Chỗ xuống dòng in trong câu của bài điền và khung luyện nói bị vẽ liền một dòng | ui-regression | major | FIXED | review |
 | [2026-12-23-ebook-kgiu-bullet-rule-outranked-volume](#2026-12-23-ebook-kgiu-bullet-rule-outranked-volume) | Câu ví dụ ngoài khung của KGIU Cao cấp hiện dấu • và dòng dịch lệch chữ Hàn sau khi thêm lines[].bullet | ui-regression | major | FIXED | agent |
+| [2026-12-23-ebook-kgiu-dev-marker-in-bundle](#2026-12-23-ebook-kgiu-dev-marker-in-bundle) | Bộ KGIU đặt thuộc tính trùng dấu của trang dev, bước kiểm bản build production đỏ | verification-gap | major | FIXED | gate |
 | [2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale) | Stylesheet KGIU dùng font-size rem cố định không nhân --eb-font-scale khiến nút cỡ chữ trình đọc không có tác dụng | ui-regression | major | FIXED | review |
 | [2026-12-23-ebook-kgiu-item-picture-column-file-width](#2026-12-23-ebook-kgiu-item-picture-column-file-width) | Cột tranh của câu rộng bằng file ảnh gốc, chữ còn vài chục px | ui-regression | major | FIXED | review |
 | [2026-12-23-ebook-kgiu-page-jump-lands-off-target](#2026-12-23-ebook-kgiu-page-jump-lands-off-target) | Nhảy tới một trang sách KGIU dừng lệch hơn 1000 px | ui-regression | major | FIXED | review |
@@ -119,7 +120,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `requirement-misread` | 0 | — |
 | `visual-hierarchy-gap` | 2 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) |
 | `implicit-state-clobbered` | 1 | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) |
-| `verification-scope-gap` | 6 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list), [2026-12-23-ebook-core-book-presentation-leak](#2026-12-23-ebook-core-book-presentation-leak), [2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie), [2026-12-23-ebook-kgiu-missing-printed-text](#2026-12-23-ebook-kgiu-missing-printed-text), [2026-12-23-ebook-kgiu-undefined-css-variable](#2026-12-23-ebook-kgiu-undefined-css-variable) |
+| `verification-scope-gap` | 7 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list), [2026-12-23-ebook-core-book-presentation-leak](#2026-12-23-ebook-core-book-presentation-leak), [2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie), [2026-12-23-ebook-kgiu-dev-marker-in-bundle](#2026-12-23-ebook-kgiu-dev-marker-in-bundle), [2026-12-23-ebook-kgiu-missing-printed-text](#2026-12-23-ebook-kgiu-missing-printed-text), [2026-12-23-ebook-kgiu-undefined-css-variable](#2026-12-23-ebook-kgiu-undefined-css-variable) |
 | `spec-rule-gap` | 5 · **lặp lại** | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave) |
 
 **`default-behaviour-unoverridden`** — Một mặc định của framework/trình duyệt/thư viện làm việc không mong muốn và code không ghi đè (router cuộn lên đầu, thanh cuộn hiện, vai trò ARIA mặc định).
@@ -250,6 +251,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `guard`: 5 guard tĩnh G-a..G-e trong architecture-guard.test.ts + architecture-guard-checks.ts (kèm ca vi phạm cố ý cho từng luật) chặn token riêng trong Core, AST đọc appearance trong Core, vượt trần dòng, thành viên boolean trên *Strategy và selector bám thẻ con trong series/volume CSS. ([2026-12-23-ebook-core-book-presentation-leak](#2026-12-23-ebook-core-book-presentation-leak))
 - [ ] `convention`: Bổ sung mục 2026-12-23 vào ADR-0011, cập nhật ebook-core-strategy-design.md và thêm bảng 'Muốn thêm kiểu trình bày thì sửa ở đâu' vào book-design-guide.md. ([2026-12-23-ebook-core-book-presentation-leak](#2026-12-23-ebook-core-book-presentation-leak))
 - [ ] `process`: Sửa CSS của kit cũng chạy đủ test kit (`all.sh`, khoảng 50 giây) trước commit; máy kiểm kiến trúc là test chặn. ([2026-12-23-ebook-kgiu-css-names-core-utility](#2026-12-23-ebook-kgiu-css-names-core-utility))
+- [ ] `test`: Test kit đọc `DEV_MARKERS` của `check-production-bundle.mjs` và chặn mọi dấu đó trong mã nguồn kit, không cần build. ([2026-12-23-ebook-kgiu-dev-marker-in-bundle](#2026-12-23-ebook-kgiu-dev-marker-in-bundle))
 - [ ] `test`: Selftest đối chiếu mọi thuộc tính `data-*` trong bộ chọn của các công cụ đo với mã nguồn kit và app; tên không có thật thì đỏ. ([2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector))
 - [ ] `tooling`: `check-layout-fields.mjs` báo lỗi khi bài có câu hỏi mà không đo được hàng nào, thay vì bỏ qua. ([2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector))
 - [ ] `process`: Luật đo mới phải đỏ ít nhất một lần khi phá hình trước khi commit, kể cả luật thêm sau lượt phá chung. Khung đem so phải không co theo thứ được đo. ([2026-12-23-ebook-print-check-shrinking-column](#2026-12-23-ebook-print-check-shrinking-column))
@@ -1688,6 +1690,40 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `process`: Sửa CSS của kit cũng chạy đủ test kit (`all.sh`, khoảng 50 giây) trước commit; máy kiểm kiến trúc là test chặn. (`packages/ebook-templates/tests/architecture-guard.test.ts`)
 - **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/styles/reading-flow.css`, `packages/ebook-templates/src/core/blocks/artifact-parts.tsx`, `tools/ebook-pipeline/reading-flow-checks.mjs`
 - **Thẻ:** `ebooks`, `kgiu`, `architecture`
+
+<a id="2026-12-23-ebook-kgiu-dev-marker-in-bundle"></a>
+### 2026-12-23-ebook-kgiu-dev-marker-in-bundle — Bộ KGIU đặt thuộc tính trùng dấu của trang dev, bước kiểm bản build production đỏ
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Gate (typecheck, lint, build, CI)
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Bước "web: no dev-only code in the bundle" của `pnpm gate` đỏ: chunk của sách KGIU chứa `data-gallery-`. Người học không thấy gì khác, nhưng nhánh không gộp được và bản build production không ra được.
+- **Nguyên nhân trực tiếp:**
+  `GalleryTurns` trong `blocks-shared.tsx` có `data-gallery-turns`. `check-production-bundle.mjs` coi mọi chuỗi `data-gallery-` là dấu của trang gallery dev.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao đặt tên đó: khối thuộc kiểu `gallery` của sách, và người viết không biết tiền tố này đã dành cho trang dev.
+  2. Vì sao không thấy khi làm: mọi lần đo giao diện dùng bản build `VITE_E2E=1`, là bản được phép giữ trang dev nên bước kiểm tự bỏ qua.
+  3. Vì sao không có kiểm nào sớm hơn: danh sách dấu cấm chỉ được đọc sau khi build production, không có test nào của kit đọc nó.
+- **Nguyên nhân gốc:**
+  Luật đặt tên của bản production chỉ được kiểm ở bước cuối trước khi gộp, còn việc phát triển kit dùng một bản build khác.
+- **Cách sửa:**
+  Bỏ thuộc tính: không CSS, test hay bộ đo nào đọc nó. Danh sách cấm giữ nguyên.
+- **Phát hiện thế nào:**
+  Phiên Lead gộp thử nhánh với `main` rồi chạy `pnpm gate --keep-going`.
+- **Vì sao lọt qua các kiểm tra:**
+  Test kit, typecheck, lint và bản build e2e đều không đọc danh sách dấu cấm. Báo cáo UI-12 ghi rõ là chưa chạy `pnpm gate`.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Lời thoại dưới tranh của `gallery` ở ba cuốn KGIU; chỉ mất một thuộc tính không ai đọc.
+  - Đã kiểm: `pnpm --filter @memox/web build` không đặt `VITE_E2E`: check-production-bundle OK. Test mới đỏ khi đặt lại thuộc tính. (`packages/ebook-templates/tests/dev-markers-guard.test.ts`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `Test mới quét mọi file .ts, .tsx, .css trong packages/ebook-templates/src với cả danh sách DEV_MARKERS`
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/blocks-shared.tsx: Chỗ duy nhất trong kit. Trong apps/web/src chỉ các file của trang dev có dấu này, và chúng bị loại khỏi bản production.
+- **Phòng ngừa:**
+  - `test`: Test kit đọc `DEV_MARKERS` của `check-production-bundle.mjs` và chặn mọi dấu đó trong mã nguồn kit, không cần build. (`packages/ebook-templates/tests/dev-markers-guard.test.ts`)
+- **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/blocks-shared.tsx`, `packages/ebook-templates/tests/dev-markers-guard.test.ts`
+- **Thẻ:** `ebooks`, `kgiu`, `bundle`, `gate`
 
 <a id="2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale"></a>
 ### 2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale — Stylesheet KGIU dùng font-size rem cố định không nhân --eb-font-scale khiến nút cỡ chữ trình đọc không có tác dụng

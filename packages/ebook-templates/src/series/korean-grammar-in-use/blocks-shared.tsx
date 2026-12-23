@@ -133,7 +133,7 @@ function GalleryTurns({ turns, translated }: { turns: readonly ParsedSpeakerTurn
   const translatedLines = parseMultilineDialogue(translated)?.map((turn) => turn.text) ?? translated.split('\n')
   const paired = translatedLines.length === turns.length ? translatedLines : null
   return (
-    <div data-gallery-turns="" className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2 gap-y-1.5">
+    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2 gap-y-1.5">
       {turns.map((turn, idx) => (
         <div key={idx} className="contents">
           <span className="kgiu-speaker font-sans font-bold">{renderInlineEmphasis(turn.speaker)}</span>
