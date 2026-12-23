@@ -13,7 +13,6 @@ import {
   tableRowSubGroupSpans,
   translationKey,
   type EbookContentBlock,
-  type EbookCueTableCell,
 } from '../schema/index.ts'
 import type { EbookRuntimeHost } from '../host/runtime-host.ts'
 import { useAsideContinuation } from '../strategies/aside-context.tsx'
@@ -21,6 +20,7 @@ import { useStudyGuide } from '../study-guide/index.ts'
 import { ArtifactCardView } from './artifact-card-view.tsx'
 import { AudioTrigger, triggerAudioCue } from './audio-trigger.tsx'
 import { ChartBlockView } from './chart-block.tsx'
+import { renderCueTableCell } from './cue-table-cell.tsx'
 import { EbookFlagSvg } from './flags.tsx'
 import { SpeakingDrillView } from './speaking-drill-view.tsx'
 import { bilingualText, resolveTranslation } from './translation-text.ts'
@@ -71,162 +71,6 @@ export function BilingualLine({
   )
 }
 
-function joinLeadingDash(raw: string): string {
-  return raw.replace(/(^|[\s(/*_=])([–—-])(?=\S)/g, '$1$2\u2060')
-}
-
-function renderCueTableCell(
-  host: EbookRuntimeHost,
-  blockId: string,
-  cell: EbookCueTableCell,
-  opts?: { readonly joinLeadingDash?: boolean },
-): ReactNode {
-  if (typeof cell === 'string') return renderInlineEmphasis(opts?.joinLeadingDash ? joinLeadingDash(cell) : cell)
-  const hasText = cell.text.trim().length > 0
-  const cellTranslation = cell.cellId
-    ? resolveTranslation(host, translationKey.cell(blockId, cell.cellId), hasText ? cell.text : undefined, {
-        alwaysShow: !hasText,
-      })
-    : undefined
-  const emptySourceEn =
-    !hasText && cell.cellId && host.translationLang !== 'en'
-      ? host.sourceTranslations?.['en']?.[translationKey.cell(blockId, cell.cellId)]?.trim()
-      : undefined
-  const showEmptySourceEn = Boolean(emptySourceEn && emptySourceEn !== cellTranslation)
-  const displayText = opts?.joinLeadingDash ? joinLeadingDash(cell.text) : cell.text
-  const imgSrc = cell.assetId ? host.resolveMediaUrl(cell.assetId) : null
-  const imgAlt = stripInlineEmphasis(cell.alt ?? cell.text)
-  const label = hasText ? (
-    cell.vocabId ? (
-      <button
-        type="button"
-        className="eb-accent-ink whitespace-pre-line text-left font-semibold underline-offset-4 hover:underline"
-        onClick={() =>
-          host.onOpenVocab({
-            vocabId: cell.vocabId as string,
-            term: cell.text,
-            meaning: host.translations[translationKey.vocab(cell.vocabId as string)],
-            audioCue: cell.audioCue,
-          })
-        }
-      >
-        {renderInlineEmphasis(displayText)}
-      </button>
-    ) : (
-      <span className="whitespace-pre-line">{renderInlineEmphasis(displayText)}</span>
-    )
-  ) : null
-  const mainLine =
-    label !== null && cell.audioCue ? (
-      <span className="inline-flex flex-nowrap items-center gap-3 whitespace-nowrap">
-        {label}
-        <AudioTrigger cue={cell.audioCue} compactIconOnly />
-      </span>
-    ) : label !== null ? (
-      label
-    ) : cell.audioCue ? (
-      <AudioTrigger cue={cell.audioCue} compactIconOnly />
-    ) : null
-
-  const hasExtras = Boolean(cell.assetId || cell.lines?.length || cellTranslation || showEmptySourceEn)
-  if (!hasExtras) return mainLine
-
-  return (
-    <div data-cue-cell-stack="" className="flex flex-col gap-1">
-      {cell.assetId ? (
-        imgSrc ? (
-          <img src={imgSrc} alt={imgAlt} className="max-h-24 w-auto self-start rounded object-contain" />
-        ) : (
-          <div role="img" aria-label={imgAlt} className="eb-image-placeholder overflow-hidden rounded border border-dashed border-border px-2 py-1 text-xs">
-            <span className="line-clamp-3">{renderInlineEmphasis(cell.alt ?? '')}</span>
-          </div>
-        )
-      ) : null}
-      {mainLine}
-      {cell.lines && cell.lines.length > 0 ? (
-        <div className="flex flex-col gap-1.5">
-          {cell.lines.map((line) => {
-            const lineImg = line.assetId ? host.resolveMediaUrl(line.assetId) : null
-            const lineMeta = line.assetId ? host.resolveMediaMeta?.(line.assetId) : undefined
-            const useMetaAlt = host.showTranslation && Boolean(lineMeta?.alt)
-            const rawLineAlt = useMetaAlt ? lineMeta!.alt! : (line.alt ?? lineMeta?.alt ?? line.text)
-            const lineAlt = stripInlineEmphasis(rawLineAlt)
-            const lineAspect =
-              lineMeta?.width && lineMeta?.height
-                ? { aspectRatio: `${String(lineMeta.width)} / ${String(lineMeta.height)}` }
-                : undefined
-            const lineTr = resolveTranslation(host, translationKey.line(line.lineId), line.text)
-            const bulletMatch = line.text ? /^\s*(•)\s+(.*)$/.exec(line.text) : null
-            const numMatch = !bulletMatch && line.text ? /^\s*(\(\d+\))\s+(.*)$/.exec(line.text) : null
-            const leadMarker = bulletMatch?.[1] ?? numMatch?.[1]
-            const bodyText = bulletMatch?.[2] ?? numMatch?.[2] ?? line.text
-            const lineKind = bulletMatch ? 'bullet' : numMatch ? 'numbered' : line.text?.startsWith('☞') ? 'pointer' : undefined
-            return (
-              <div key={line.lineId} data-cue-cell-stack="" data-cell-line-kind={lineKind} className="flex flex-col gap-0.5">
-                {line.assetId ? (
-                  lineImg ? (
-                    <img src={lineImg} alt={lineAlt} data-media-slot={line.assetId} className="max-h-24 w-auto self-start rounded object-contain" />
-                  ) : (
-                    <div
-                      role="img"
-                      aria-label={lineAlt}
-                      lang={useMetaAlt ? host.translationLang : undefined}
-                      data-media-slot={line.assetId}
-                      style={lineAspect}
-                      className="eb-image-placeholder flex items-center justify-center overflow-hidden rounded border border-dashed border-border px-2 py-1 text-xs"
-                    >
-                      <span data-slot="placeholder-label" className="line-clamp-3">{renderInlineEmphasis(rawLineAlt)}</span>
-                    </div>
-                  )
-                ) : null}
-                {leadMarker ? (
-                  <div className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-1.5">
-                    <span className="eb-cell-line-marker shrink-0">{leadMarker}</span>
-                    <div className="flex min-w-0 flex-col gap-0.5">
-                      {bodyText ? <p className="whitespace-pre-line text-pretty">{renderInlineEmphasis(bodyText)}</p> : null}
-                      {lineTr ? (
-                        <p lang={host.translationLang} className="eb-muted-ink whitespace-pre-line text-pretty text-xs font-normal">
-                          {renderInlineEmphasis(lineTr)}
-                        </p>
-                      ) : null}
-                    </div>
-                  </div>
-                ) : (
-                  <>
-                    {line.text ? <p className="whitespace-pre-line text-pretty">{renderInlineEmphasis(line.text)}</p> : null}
-                    {lineTr ? (
-                      <p lang={host.translationLang} className="eb-muted-ink whitespace-pre-line text-pretty text-xs font-normal">
-                        {renderInlineEmphasis(lineTr)}
-                      </p>
-                    ) : null}
-                  </>
-                )}
-              </div>
-            )
-          })}
-        </div>
-      ) : null}
-      {showEmptySourceEn && emptySourceEn ? (
-        <span data-cell-source-empty="true" lang="en" className="whitespace-pre-line text-pretty text-sm">
-          {renderInlineEmphasis(emptySourceEn)}
-        </span>
-      ) : null}
-      {cellTranslation ? (
-        <span
-          data-cell-source-empty={!hasText ? 'true' : undefined}
-          lang={host.translationLang}
-          className={
-            hasText || showEmptySourceEn
-              ? 'eb-muted-ink whitespace-pre-line text-pretty text-xs font-normal'
-              : 'whitespace-pre-line text-pretty text-sm'
-          }
-        >
-          {renderInlineEmphasis(cellTranslation)}
-        </span>
-      ) : null}
-    </div>
-  )
-}
 function vocabGridClass(kind: 'vocab-grid' | 'vocab-strip' | 'glossary-box', columns?: number): string {
   if (kind === 'vocab-strip') return 'flex flex-wrap gap-2'
   if (kind === 'glossary-box') return 'grid auto-rows-fr grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3'
@@ -443,6 +287,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
         text: line.text,
         translation: tr(translationKey.line(line.lineId), line.text),
         groupStart: line.groupStart,
+        bubble: line.bubble,
         audioCue: line.audioCue ? <AudioTrigger cue={line.audioCue} /> : undefined,
       }))
       const lineViewById = new Map(lineViews.map((v) => [v.lineId, v]))
@@ -560,7 +405,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
             {block.payload.title ? <h3 data-free-name="" className="text-balance text-base font-semibold text-foreground">{renderInlineEmphasis(block.payload.title)}</h3> : null}
             {block.payload.audioCue ? <AudioTrigger cue={block.payload.audioCue} /> : null}
           </div>
-          <div data-has-speakers={hasAnySpeaker ? 'true' : undefined} className="eb-reading-paragraphs flex flex-col gap-3">
+          <div data-has-speakers={hasAnySpeaker ? 'true' : undefined} data-paragraph-columns={block.payload.columns} className="eb-reading-paragraphs flex flex-col gap-3">
             {block.payload.paragraphs.map((para) => {
               const translated = tr(translationKey.line(para.lineId), para.text)
               const avatarSrc = para.avatarAssetId ? host.resolveMediaUrl(para.avatarAssetId) : null
@@ -885,6 +730,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
             appearance={block.appearance}
             variant={variant}
             columns={block.payload.columns}
+            frameStyle={block.payload.frameStyle}
             explicitLabel={explicitLabel}
             defaultLabel={defaultLabel}
             framedLines={framed.map((line) => ({
@@ -1078,6 +924,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
         <capabilities.IllustrationGallery
           columns={block.payload.columns}
           appearance={block.appearance}
+          frameStyle={block.payload.frameStyle}
           items={block.payload.items.map((item) => {
             const { source, translated } = bilingualText(host, item.caption, translationKey.item(item.itemId))
             return {
@@ -1085,6 +932,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
               src: host.resolveMediaUrl(item.assetId),
               alt: item.alt,
               caption: source && translated ? `${source} · ${translated}` : (source ?? translated),
+              captionParts: { source, translated },
             }
           })}
         />
@@ -1123,6 +971,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
             alt={diagramAlt}
             caption={diagramCaption}
             appearance={block.appearance}
+            labelStyle={block.payload.labelStyle}
             assetId={block.payload.assetId}
             zoomable={block.payload.zoomable}
             hotspots={hotspotViews}

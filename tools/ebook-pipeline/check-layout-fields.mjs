@@ -2,7 +2,7 @@
 // (K42 translationPlacement, K43 widthPercent on the picture itself, K49 example-box columns, K51 exercise-fill columns,
 //  K50 example-only fill, K52 3-column frames, K53 lines[].bullet, K54 group materials, K55 inline prompts,
 //  K56 target labels, match wordBank + labelHidden) renders as specified at 1440 px and collapses properly at 360 px,
-// plus the KGIU print details that no field declares (print-detail-checks.mjs) and the line-flow rules (reading-flow-checks.mjs).
+// K57–K69 (print-layout-checks.mjs), plus the KGIU print details that no field declares (print-detail-checks.mjs) and the line-flow rules (reading-flow-checks.mjs).
 // Usage:
 //   node tools/ebook-pipeline/check-layout-fields.mjs [--targets beginner/unit-02,...]
 //     [--base-url http://127.0.0.1:4191] [--workspace D:/Work/kgiu-ebook/ws] [--widths 1440,360]
@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url'
 
 import { WORKSPACE, parseArgs, runMain } from './books.mjs'
 import { measurePrintDetails } from './print-detail-checks.mjs'
+import { extractPrintLayout, measurePrintLayout } from './print-layout-checks.mjs'
 import { extractLineBreaks, extractReadingChecks, measureLanding, measureLineBreaks, measureReadingFlow } from './reading-flow-checks.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -377,7 +378,7 @@ async function measureWidth(browser, { baseUrl, wsRoot, artRoot, target, width }
             const seen = isPicture
               ? [...e.querySelectorAll('img[data-media-slot], [role="img"][data-media-slot]')].slice(0, 1)
               : x.kind === 'illustration-gallery'
-                ? [...e.querySelectorAll('.kgiu-seq-4, figure')]
+                ? [...e.querySelectorAll('.kgiu-seq-4, .kgiu-comic, .kgiu-timeline, figure')]
                 : [e]
             const ps = e.parentElement ? getComputedStyle(e.parentElement) : null
             const pw = ps ? rect(e.parentElement).width - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight) : 0
@@ -402,6 +403,7 @@ async function measureWidth(browser, { baseUrl, wsRoot, artRoot, target, width }
     const parts = [
       details,
       await page.evaluate(measureReadingFlow, { ...extractReadingChecks(doc), vw: width }),
+      await page.evaluate(measurePrintLayout, { list: extractPrintLayout(doc), vw: width }),
       await page.evaluate(measureLanding),
       await page.evaluate(measureLineBreaks, extractLineBreaks(doc)),
     ]

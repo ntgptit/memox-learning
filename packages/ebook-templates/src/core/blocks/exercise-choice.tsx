@@ -14,12 +14,14 @@ import {
   BinaryCompactChoiceItem,
   ChoiceImagePlaceholder,
   ChoiceLinesStem,
+  ChoiceLineText,
   GivenChoiceItem,
 } from './exercise-choice-items.tsx'
 import { computeItemLabels, computeItemNumbers, ExerciseItemGroups } from './exercise-groups.tsx'
 import { BilingualPrompt, classifyExamStem, renderItemMedia, type ExerciseSession } from './exercise-session.tsx'
 import { EbookFlagSvg } from './flags.tsx'
 import { ItemMaterials, sourceItemNumber, useImplicitExerciseMaterials } from './page-materials.tsx'
+import { splitBubbleLines, withPictureBubbles } from './picture-bubbles.tsx'
 
 type ChoiceBlock = Extract<EbookExerciseBlock, { kind: 'exercise-choice' }>
 
@@ -70,8 +72,12 @@ export function ExerciseChoiceView({ block, session }: { block: ChoiceBlock; ses
     ) : null
     const promptParts = itemPromptPartsOf(item.itemId, item.prompt)
     const promptText = promptParts.source ?? promptParts.translated
-    const itemMedia = renderItemMedia(host, item, promptText ?? `#${itemLabel}`, block.payload.mediaSize)
-    const linesNode = <ChoiceLinesStem item={item} host={host} />
+    const { bubbles, rest: stemLines } = splitBubbleLines(item.lines)
+    const itemMedia = withPictureBubbles(
+      renderItemMedia(host, item, promptText ?? `#${itemLabel}`, block.payload.mediaSize),
+      bubbles.map((line) => ({ lineId: line.lineId, kind: line.bubble, speaker: line.speaker, content: <ChoiceLineText line={line} host={host} /> })),
+    )
+    const linesNode = <ChoiceLinesStem itemId={item.itemId} lines={stemLines} host={host} />
     const showCorrection = item.correction !== undefined && (st === 'correct' || isLocked || isAnswerRevealed(item.itemId))
     const correctionNode = showCorrection ? (
       <p data-choice-correction={item.itemId} className="eb-muted-ink whitespace-pre-line text-pretty text-sm font-medium">

@@ -15,6 +15,7 @@ import { ExerciseFillDialogue } from './exercise-fill-dialogue.tsx'
 import { OpenBlankSamples, renderContextSegments } from './exercise-fill-segments.tsx'
 import { renderSingleBlankItem } from './exercise-fill-single.tsx'
 import { computeItemLabels, computeItemNumbers, ExerciseItemGroups } from './exercise-groups.tsx'
+import { splitBubbleLines, withPictureBubbles } from './picture-bubbles.tsx'
 import { BilingualPrompt, renderItemMedia, type ExerciseSession } from './exercise-session.tsx'
 import { ItemMaterials, sourceItemNumber, usePageMaterials } from './page-materials.tsx'
 
@@ -56,14 +57,23 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
         <BilingualPrompt {...promptParts} className="text-pretty text-sm font-medium" />
       </div>
     ) : null
-    const itemMediaNode = renderItemMedia(
-      host,
-      item,
-      item.speaker ?? (itemNumber !== null ? `#${fillItemLabels[idx] ?? ''}` : ''),
-      block.payload.mediaSize,
-    )
     const hintId = hintIdOf(item)
     const describedBy = isContext ? undefined : hintId
+    const resolvedNum = item.sourceLabel !== undefined ? sourceItemNumber(item, '') : (itemNumber ?? null)
+    const numLabel = item.sourceLabel ?? fillItemLabels[idx] ?? (resolvedNum !== null ? String(resolvedNum) : String(idx + 1))
+    const bodyContext = { isContext, preserveNewlines, numLabel, describedBy, session }
+    const { bubbles, rest: sentenceLines } = splitBubbleLines(item.lines)
+    const sentenceItem = bubbles.length === 0 ? item : { ...item, lines: [...sentenceLines] }
+    const { renderBubbleLine } = createFillBodyBuilders({ ...bodyContext, item, media: null, audioCueNode: null })
+    const itemMediaNode = withPictureBubbles(
+      renderItemMedia(
+        host,
+        item,
+        item.speaker ?? (itemNumber !== null ? `#${fillItemLabels[idx] ?? ''}` : ''),
+        block.payload.mediaSize,
+      ),
+      bubbles.map((line) => ({ lineId: line.lineId, kind: line.bubble, speaker: line.speaker, content: renderBubbleLine(line) })),
+    )
     const itemHintNode = hintId !== undefined ? <BookItemHint id={hintId} text={item.hint} /> : null
     const hintHead =
       itemHintNode === null ? null : itemMediaNode === null ? (
@@ -79,9 +89,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
     const allGiven = isContext ? false : isExerciseFillAllGivenItem(item)
     const allSegs = isContext ? [] : exerciseFillItemSegments(item)
     const hasSegmentLabel = allSegs.some((seg) => seg.kind !== 'text' && seg.label !== undefined)
-    const resolvedNum = item.sourceLabel !== undefined ? sourceItemNumber(item, '') : (itemNumber ?? null)
     const hideNumber = hasSegmentLabel || (allGiven && item.sourceLabel === undefined)
-    const numLabel = item.sourceLabel ?? fillItemLabels[idx] ?? (resolvedNum !== null ? String(resolvedNum) : String(idx + 1))
     const numberNode =
       !hideNumber && resolvedNum !== null ? (
         <span className="shrink-0">
@@ -95,16 +103,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
     const openSamplesNode = isContext ? null : <OpenBlankSamples segments={allSegs} isRevealed={isRevealed} host={host} />
     const hasSegmentsOrLines = item.segments !== undefined || item.lines !== undefined
 
-    const { renderInlineFlowLinesRange, renderInlineFlowBody, renderStandardBody } = createFillBodyBuilders({
-      item,
-      isContext,
-      preserveNewlines,
-      numLabel,
-      media,
-      audioCueNode,
-      describedBy,
-      session,
-    })
+    const { renderInlineFlowLinesRange, renderInlineFlowBody, renderStandardBody } = createFillBodyBuilders({ ...bodyContext, item: sentenceItem, media, audioCueNode })
 
     const renderSingle = (opts?: { readonly useEmUnits?: boolean }): ReactNode =>
       renderSingleBlankItem({
@@ -136,7 +135,8 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
           hasNumberedItems={hasNumberedFillItems}
           hasSegmentsOrLines={hasSegmentsOrLines}
           hasLines={item.lines !== undefined}
-          lineCount={item.lines?.length ?? 0}
+          mediaPlacement={block.payload.mediaPlacement}
+          lineCount={sentenceLines.length}
           sourceLabel={item.sourceLabel}
           hideNumber={hideNumber}
           number={numberNode}
@@ -149,7 +149,7 @@ export function ExerciseFillView({ block, session }: { block: FillBlock; session
           audioCue={audioCueNode}
           openSamples={openSamplesNode}
           renderContextLines={() =>
-            (item.lines ?? []).map((line) => ({ lineId: line.lineId, content: renderContextSegments(line.segments) }))
+            sentenceLines.map((line) => ({ lineId: line.lineId, content: renderContextSegments(line.segments) }))
           }
           renderInlineFlowBody={renderInlineFlowBody}
           renderInlineFlowLineRange={renderInlineFlowLinesRange}

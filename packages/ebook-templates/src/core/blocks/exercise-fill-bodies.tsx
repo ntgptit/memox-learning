@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { renderInlineEmphasis } from '../primitives/index.ts'
-import type { EbookExerciseBlock } from '../schema/index.ts'
+import type { EbookExerciseBlock, ExerciseFillLine } from '../schema/index.ts'
 import type { FillInlineFlowOptions } from '../strategies/contracts.ts'
 import {
   renderContextSegments,
@@ -30,6 +30,7 @@ export function createFillBodyBuilders(ctx: FillBodyBuildersContext): {
   readonly renderInlineFlowLinesRange: (start: number, end?: number, opts?: FillInlineFlowOptions) => ReactNode
   readonly renderInlineFlowBody: (opts?: FillInlineFlowOptions) => ReactNode
   readonly renderStandardBody: () => ReactNode
+  readonly renderBubbleLine: (line: ExerciseFillLine) => ReactNode
 } {
   const { item, isContext, preserveNewlines, numLabel, media, audioCueNode, describedBy, session } = ctx
   const {
@@ -44,9 +45,9 @@ export function createFillBodyBuilders(ctx: FillBodyBuildersContext): {
     refOf,
   } = session
 
-  const renderInlineFlowLinesRange = (start: number, end?: number, opts?: FillInlineFlowOptions): ReactNode =>
+  const renderFlowLines = (lines: readonly ExerciseFillLine[], opts?: FillInlineFlowOptions): ReactNode =>
     renderFillLines({
-      lines: (item.lines ?? []).slice(start, end),
+      lines,
       isContext,
       inlineFlow: true,
       preserveNewlines,
@@ -63,6 +64,11 @@ export function createFillBodyBuilders(ctx: FillBodyBuildersContext): {
       describedBy,
       isPassageBox: opts?.flow === 'prose',
     })
+
+  const renderInlineFlowLinesRange = (start: number, end?: number, opts?: FillInlineFlowOptions): ReactNode =>
+    renderFlowLines((item.lines ?? []).slice(start, end), opts)
+
+  const renderBubbleLine = (line: ExerciseFillLine): ReactNode => renderFlowLines([{ ...line, speaker: undefined }])
 
   const renderInlineFlowBody = (opts?: FillInlineFlowOptions): ReactNode => {
     const activeMedia = opts?.mediaPlacement === 'external' ? null : media
@@ -192,5 +198,5 @@ export function createFillBodyBuilders(ctx: FillBodyBuildersContext): {
     )
   }
 
-  return { renderInlineFlowLinesRange, renderInlineFlowBody, renderStandardBody }
+  return { renderInlineFlowLinesRange, renderInlineFlowBody, renderStandardBody, renderBubbleLine }
 }

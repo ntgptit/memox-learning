@@ -11,6 +11,13 @@ export { extractAttachedTail, splitSegmentsByNewline }
 
 type FillSegments = readonly ExerciseFillSegment[]
 
+const FLOW_WORD_RE = /(?:\*\*[\s\S]*?\*\*|__[\s\S]*?__|==[\s\S]*?==|\[\[[\s\S]*?\]\]|\{\{blank[^}]*\}\}|\S)+\s*|\s+/g
+
+/** Words of a sentence whose blank takes the rest of the line; a marked span stays whole so its underline is not cut. */
+export function splitFlowWords(text: string): readonly string[] {
+  return text.match(FLOW_WORD_RE) ?? []
+}
+
 export interface InlineFlowRenderResult {
   content: ReactNode
   statusNodes: ReactNode[]
@@ -52,6 +59,7 @@ export function renderInlineFlowSegments({
   const statusNodes: ReactNode[] = []
 
   const movedLabelByTextIdx = resolveMovedLabels(segments)
+  const fillsRest = segments.some((segment) => segment.kind === 'blank' && segment.given !== true && segment.size === 'rest')
 
   const content = segments.map((segment, segIdx) => {
     if (segment.kind === 'text') {
@@ -59,6 +67,12 @@ export function renderInlineFlowSegments({
       const textToRender = prev !== undefined && prev.kind !== 'text' ? extractAttachedTail(segment.text).rest : segment.text
       const moved = movedLabelByTextIdx.get(segIdx)
       if (textToRender.length === 0 && moved === undefined) return null
+      if (fillsRest && moved === undefined) {
+        const afterRest = prev?.kind === 'blank' && prev.given !== true && prev.size === 'rest'
+        return splitFlowWords(afterRest ? textToRender.trimStart() : textToRender).map((word, wordIdx) => (
+          <span key={`txt-${segIdx}-${wordIdx}`} data-flow-word="">{renderInlineEmphasis(word)}</span>
+        ))
+      }
       return <span key={`txt-${segIdx}`}>{renderTextWithMovedLabel(textToRender, moved)}</span>
     }
 
@@ -199,7 +213,7 @@ export function renderInlineFlowSegments({
     const val = answer?.kind === 'text' ? answer.value : ''
     const st = statusOf(segment.blankId)
     const blankSize = segment.size ?? 'm'
-    const useFlexLine = blankSize === 'line' && !inlineLineBlanks
+    const useFlexLine = blankSize === 'rest' || (blankSize === 'line' && !inlineLineBlanks)
     if (useFlexLine) hasLineBlank = true
 
     if (st && st !== 'unavailable_media') {
@@ -245,7 +259,7 @@ export function renderInlineFlowSegments({
             status={st}
             sizePreset={blankSize}
             useEmUnits
-            inlineLineMode={inlineLineBlanks}
+            inlineLineMode={inlineLineBlanks && blankSize !== 'rest'}
             disabled={lockedOf(segment.blankId)}
             onChange={(nextVal) => host.onAnswerChange(refOf(segment.blankId), { kind: 'text', value: nextVal })}
           />

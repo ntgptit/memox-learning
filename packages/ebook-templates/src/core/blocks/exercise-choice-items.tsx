@@ -9,6 +9,7 @@ import { resolveTranslation } from './translation-text.ts'
 
 type ChoiceBlock = Extract<EbookExerciseBlock, { kind: 'exercise-choice' }>
 type ChoiceItem = NonNullable<ChoiceBlock['payload']['items']>[number]
+type ChoiceLine = NonNullable<ChoiceItem['lines']>[number]
 
 export function ChoiceImagePlaceholder(): ReactNode {
   return (
@@ -22,11 +23,33 @@ export function ChoiceImagePlaceholder(): ReactNode {
   )
 }
 
-export function ChoiceLinesStem({ item, host }: { item: ChoiceItem; host: ExerciseSession['host'] }): ReactNode {
-  if (!item.lines || item.lines.length === 0) return null
+export function ChoiceLineText({ line, host }: { line: ChoiceLine; host: ExerciseSession['host'] }): ReactNode {
+  const tr = resolveTranslation(host, translationKey.line(line.lineId), line.text)
   return (
-    <div data-choice-lines={item.itemId} data-choice-dialogue-stem="" className="flex min-w-0 flex-col gap-1 text-base leading-relaxed">
-      {item.lines.map((line) => {
+    <>
+      <p className="text-pretty">{renderInlineEmphasis(line.text)}</p>
+      {tr ? (
+        <p lang={host.translationLang} className="eb-muted-ink text-pretty text-sm">
+          {renderInlineEmphasis(tr)}
+        </p>
+      ) : null}
+    </>
+  )
+}
+
+export function ChoiceLinesStem({
+  itemId,
+  lines,
+  host,
+}: {
+  itemId: string
+  lines: readonly ChoiceLine[]
+  host: ExerciseSession['host']
+}): ReactNode {
+  if (lines.length === 0) return null
+  return (
+    <div data-choice-lines={itemId} data-choice-dialogue-stem="" className="flex min-w-0 flex-col gap-1 text-base leading-relaxed">
+      {lines.map((line) => {
         const tr = resolveTranslation(host, translationKey.line(line.lineId), line.text)
         return (
           <div key={line.lineId} className="flex flex-col gap-0.5">

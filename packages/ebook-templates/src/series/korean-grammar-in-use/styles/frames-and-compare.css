@@ -169,3 +169,30 @@
 [data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-item-materials {
   gap: 8px;
 }
+
+/* Plain labels of a diagram are ink on the drawing itself, sized with it so they stay inside its bubbles; below 640px the numbered list stays */
+@media (min-width: 640px) {
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-label-style="plain"] .kgiu-diagram-frame {
+    container-type: inline-size;
+  }
+
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-label-style="plain"] .eb-diagram-pin {
+    width: max-content;
+    max-width: 19cqw;
+    min-width: 0;
+    min-height: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    padding: 0;
+    color: #18181b;
+    font-size: clamp(0.8125rem, 3cqw, calc(1rem * var(--eb-font-scale, 1)));
+    line-height: 1.25;
+    word-break: keep-all;
+  }
+
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-label-style="plain"] .eb-diagram-pin span {
+    white-space: pre-line;
+    text-wrap: balance;
+  }
+}

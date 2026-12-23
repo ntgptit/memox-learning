@@ -60,7 +60,7 @@ export async function measureLineBreaks(breaks) {
         if (/^(INPUT|TEXTAREA|SELECT)$/.test(n.tagName)) chars.push({ ch: '\u0001', node: n })
         continue
       }
-      if (n.parentElement.closest('.sr-only, style, script, svg')) continue
+      if (n.parentElement.closest('.sr-only, style, script, svg, figcaption [lang]:not([lang="ko"])')) continue
       for (let i = 0; i < n.data.length; i += 1) if (!/[\s\u2060\u200b-\u200d]/.test(n.data[i])) chars.push({ ch: n.data[i], node: n, i })
     }
     return { chars, text: chars.map((c) => c.ch).join('') }

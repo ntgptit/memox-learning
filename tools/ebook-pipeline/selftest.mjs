@@ -52,6 +52,7 @@ try {
   const { assertTrustedBase, redactText, sanitizeUrlForLog } = await import('./browser.mjs')
   const { loadKitSchema, remapDocumentMedia, collectExpectedImageRefs, collectLostKeys, validateStrictDocument } = await import('./strict-schema-guard.mjs')
   const { extractLayoutChecks } = await import('./check-layout-fields.mjs')
+  const { extractPrintLayout } = await import('./print-layout-checks.mjs')
   const { computeCandidateHash, planAssets, remapDocument, resolveReferencedCacheOnlySlots, validateAudioManifestRows } = await import('./deploy-chapter.mjs')
   const { checkTracks } = await import('./upload-and-attach-audio.mjs')
   const { checkTrackMap, diffTranslationLanguages } = await import('./setup-book.mjs')
@@ -167,6 +168,37 @@ try {
     assert.equal(by.inline.targetLabelCount, 1)
     assert.deepEqual([by.match.words, by.match.hiddenRight], [2, ['o1']])
     assert.equal(by['match-plain'], undefined)
+  })
+
+  await t('print-layout-checks measures every declared K57–K69 field and nothing else', () => {
+    const block = (blockId, kind, payload, appearance) => ({ blockId, kind, appearance, payload })
+    const blank = (extra) => ({ kind: 'blank', blankId: 'b', acceptedAnswers: ['x'], ...extra })
+    const item = (extra) => ({ itemId: 'i', assetId: 'p', ...extra })
+    const declared = [
+      block('k57', 'cue-table', { rows: [{ cells: ['산', { text: '', lines: [{ speaker: '가', text: '강' }] }] }] }),
+      block('k58', 'exercise-fill', { items: [item({ lines: [{ lineId: 'l', bubble: 'thought', segments: [blank()] }] })] }),
+      block('k58d', 'dialogue', { lines: [{ lineId: 'l', bubble: 'speech', text: '산' }, { lineId: 'm', text: '강' }] }),
+      block('k59', 'exercise-match', { columnHeads: ['가', '나'], leftItems: [], rightOptions: [] }),
+      block('k60', 'exercise-fill', { groups: [{ groupId: 'g', numberHidden: true, assetId: 'p', items: [] }, { groupId: 'h', items: [] }] }, 'picture-left'),
+      block('k61', 'exercise-fill', { items: [item({ segments: [blank({ size: 'rest' }), blank({ size: 'rest', given: true })] })] }),
+      block('k63', 'exercise-fill', { mediaPlacement: 'above', items: [item({}), { itemId: 'j' }] }),
+      block('k64', 'illustration-gallery', { items: [item({})] }, 'timeline'),
+      block('k66', 'reading-passage', { columns: 3, paragraphs: [{}, {}] }),
+      block('k67', 'labeled-diagram', { labelStyle: 'plain', hotspots: [{}] }),
+      block('k68', 'section-heading', { title: '**산**', badge: '1' }, 'word-box'),
+      block('k69', 'example-box', { frameStyle: 'dotted', lines: [] }),
+    ]
+    const plain = [
+      block('a', 'cue-table', { rows: [{ cells: [{ text: '', lines: [{ text: '강' }] }] }] }),
+      block('b', 'exercise-fill', { items: [item({ segments: [blank({ size: 'l' })] })] }, 'columns-2'),
+      block('c', 'section-heading', { title: '산' }, 'band'),
+      block('d', 'labeled-diagram', { hotspots: [{}] }),
+    ]
+    const list = extractPrintLayout({ pages: [{ blocks: [...declared, ...plain] }] })
+    const rules = ['cell-speaker', 'bubble', 'bubble', 'column-heads', 'group', 'rest-blank', 'media-above', 'timeline', 'passage-columns', 'plain-label', 'heading', 'frame-style']
+    assert.deepEqual(list.map((x) => [x.id, x.rule]), declared.map((b, idx) => [b.blockId, rules[idx]]))
+    const by = Object.fromEntries(list.map((x) => [x.id, x]))
+    assert.deepEqual([by.k60.beside, by.k61.rest, by.k63.pictures, by.k68.marked], [true, 1, 1, true])
   })
 
   await t('DOM hooks queried by the measuring tools exist in the kit or the app', () => {

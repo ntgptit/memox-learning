@@ -29,6 +29,7 @@ const ART_EXT_RE = /\.(?:webp|png|jpe?g|avif)$/i
 // 9. exercise/lead block translations: hidden behind per-exercise translation toggle by default (US-16 / N-4).
 // 10. K1 self-translations (translation text identical to Korean source text) & non-empty-source contents/contents-2 EN keys.
 // 11. exercise-match leftItems[].label & rightOptions[].label when labelHidden === true: picture-only match node label is sr-only (SC 254).
+// 12. speaker of a line with `bubble` (fill / choice items, dialogue): the picture shows who talks, the name is sr-only (K58).
 export const INTENTIONALLY_HIDDEN_REASONS = Object.freeze([
   'fallbackText',
   'audioCue.transcriptFallback',
@@ -41,6 +42,7 @@ export const INTENTIONALLY_HIDDEN_REASONS = Object.freeze([
   'exercise & exercise-lead translations behind toggle',
   'K1 self-translations & non-empty-source contents EN layer',
   'exercise-match label when labelHidden=true',
+  'speaker of a picture bubble line',
 ])
 
 export function stripInlineMarkup(raw) {
@@ -150,7 +152,7 @@ function collectFillItems(list, pageId, blockId, prefix, items) {
     collectFillSegments(list, pageId, blockId, p, item.segments)
     if (Array.isArray(item.lines)) {
       item.lines.forEach((line, li) => {
-        if (line?.speaker) pushExpected(list, pageId, blockId, `${p}.lines[${li}].speaker`, line.speaker)
+        if (line?.speaker && !line.bubble) pushExpected(list, pageId, blockId, `${p}.lines[${li}].speaker`, line.speaker)
         collectFillSegments(list, pageId, blockId, `${p}.lines[${li}]`, line?.segments)
       })
     }
@@ -200,7 +202,7 @@ function collectBlockStrings(list, pageId, block, enTranslations, isInExerciseFr
       pushExpected(list, pageId, blockId, 'payload.title', payload.title)
       const speakerById = new Map((payload.speakers ?? []).map((s) => [s.speakerId, s.name]))
       for (const [li, line] of (payload.lines ?? []).entries()) {
-        const spName = line.speaker ?? speakerById.get(line.speakerId)
+        const spName = line.bubble ? undefined : (line.speaker ?? speakerById.get(line.speakerId))
         pushExpected(list, pageId, blockId, `payload.lines[${li}].speaker`, spName)
         pushExpected(list, pageId, blockId, `payload.lines[${li}].text`, line.text, { splitLines: true })
       }
@@ -263,6 +265,7 @@ function collectBlockStrings(list, pageId, block, enTranslations, isInExerciseFr
             }
           }
           for (const [li, line] of (cell.lines ?? []).entries()) {
+            pushExpected(list, pageId, blockId, `payload.rows[${ri}].cells[${ci}].lines[${li}].speaker`, line?.speaker)
             if (line?.text) {
               const strippedLead = String(line.text).replace(/^\s*(?:•|\(\d+\))\s+/, '')
               pushExpected(list, pageId, blockId, `payload.rows[${ri}].cells[${ci}].lines[${li}].text`, strippedLead, {
@@ -325,6 +328,10 @@ function collectBlockStrings(list, pageId, block, enTranslations, isInExerciseFr
           for (const [oi, opt] of (item.options ?? []).entries()) {
             pushExpected(list, pageId, blockId, `${prefix}[${ii}].options[${oi}].label`, opt.label, { splitLines: true })
           }
+          for (const [li, line] of (item.lines ?? []).entries()) {
+            if (!line?.bubble) pushExpected(list, pageId, blockId, `${prefix}[${ii}].lines[${li}].speaker`, line?.speaker)
+            pushExpected(list, pageId, blockId, `${prefix}[${ii}].lines[${li}].text`, line?.text, { splitLines: true })
+          }
         }
       }
       if (Array.isArray(payload.groups)) {
@@ -343,6 +350,8 @@ function collectBlockStrings(list, pageId, block, enTranslations, isInExerciseFr
       for (const [wi, word] of (payload.wordBank ?? []).entries()) {
         pushExpected(list, pageId, blockId, `payload.wordBank[${wi}]`, word)
       }
+      pushExpected(list, pageId, blockId, 'payload.columnHeads[0]', payload.columnHeads?.[0])
+      pushExpected(list, pageId, blockId, 'payload.columnHeads[1]', payload.columnHeads?.[1])
       for (const [li, item] of (payload.leftItems ?? []).entries()) {
         if (item.labelHidden === true) continue
         pushExpected(list, pageId, blockId, `payload.leftItems[${li}].label`, item.label, { splitLines: true })

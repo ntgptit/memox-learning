@@ -68,7 +68,7 @@ export function measurePrintDetails(vw) {
       check(pic, near(picRect.width, small ? 96 : 150), () => `tranh mở đầu rộng ${Math.round(picRect.width)}px`)
       const off = picRect.top + picRect.height / 2 - (textRect.top + textRect.height / 2)
       check(scene, near(off, 0, 1.5), () => `chữ mở đầu lệch giữa tranh ${off.toFixed(1)}px`)
-      if (scene.previousElementSibling && scene.dataset.groupStart) {
+      if (scene.previousElementSibling && scene.dataset.groupStart && !scene.closest('[data-frame-style]')) {
         const rule = css(scene, '::before')
         const left = rect(scene).left + px(rule.left)
         const right = rect(scene).right - px(rule.right)

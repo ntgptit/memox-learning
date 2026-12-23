@@ -19,6 +19,7 @@ import {
   kgiuSeriesOptionalCapabilities,
 } from '../../../../series/korean-grammar-in-use/kit.tsx'
 import { createKgiuQuestionStrategy } from '../../../../series/korean-grammar-in-use/question-strategy.tsx'
+import { BEGINNER_APPENDIX_HEADINGS } from './appendix-headings.tsx'
 
 function BeginnerFrameGroup(props: FrameRenderProps): ReactNode {
   if (props.frame.kind === 'exercise') {
@@ -166,6 +167,10 @@ const beginnerCoreKit: EbookCoreKit = {
   SectionHeading: ({ title, subtitle, translation, badge, level = 2, appearance, audioCue }) => {
     if (appearance === 'question') {
       return kgiuSeriesCoreKit.SectionHeading({ title, subtitle, translation, badge, level, appearance, audioCue })
+    }
+    const AppendixHeading = appearance === undefined ? undefined : BEGINNER_APPENDIX_HEADINGS[appearance]
+    if (AppendixHeading !== undefined) {
+      return <AppendixHeading title={title} translation={translation} badge={badge} level={level} appearance={appearance} audioCue={audioCue} />
     }
     const titleIsEnglish = !/[가-힣]/.test(title)
 

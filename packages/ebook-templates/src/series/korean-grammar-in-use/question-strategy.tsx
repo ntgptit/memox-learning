@@ -6,7 +6,7 @@ import type { QuestionPresentationStrategy } from '../../core/strategies/contrac
 import { textbookQuestionStrategy } from '../../core/strategies/question-textbook.tsx'
 import { KgiuChoiceGroupLabelContext, KgiuChoiceList, KgiuChoiceOption } from './choice-helpers.tsx'
 import { KgiuFillBody, KgiuFillItem } from './fill-layouts.tsx'
-import { KgiuItemGroups } from './media-blocks.tsx'
+import { KgiuItemGroups } from './item-groups.tsx'
 
 export const KgiuSingleTestNumContext = createContext<string | null>(null)
 const KgiuExerciseToggleContext = createContext<{ blockId: string; toggleControl: ReactNode } | null>(null)

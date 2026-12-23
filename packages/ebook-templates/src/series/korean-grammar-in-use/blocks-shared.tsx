@@ -3,6 +3,9 @@ import type { ReactNode } from 'react'
 import { useHost } from '../../core/kit/context.tsx'
 import type { EbookIllustrationGalleryItem } from '../../core/kit/contract.ts'
 import { renderInlineEmphasis, stripInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
+import type { EbookBlockFrameStyle } from '../../core/schema/index.ts'
+import { KgiuComicStrip, KgiuTimeline } from './comic-galleries.tsx'
+import { parseMultilineDialogue, type ParsedSpeakerTurn } from './fill-prompt-helpers.tsx'
 
 export function shouldShowKgiuHeadingTranslation(
   translationLang: string | undefined,
@@ -124,17 +127,48 @@ export function KgiuImagePlaceholder({
   )
 }
 
-export function KgiuIllustrationGallery({
-  items,
-  columns,
-  appearance,
-  captionAboveBilingual = false,
-}: {
+/** A dialogue printed under its picture: every turn on its own line, its translation right below it. */
+function GalleryTurns({ turns, translated }: { turns: readonly ParsedSpeakerTurn[]; translated: string }): ReactNode {
+  const host = useHost()
+  const translatedLines = parseMultilineDialogue(translated)?.map((turn) => turn.text) ?? translated.split('\n')
+  const paired = translatedLines.length === turns.length ? translatedLines : null
+  return (
+    <div data-gallery-turns="" className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2 gap-y-1.5">
+      {turns.map((turn, idx) => (
+        <div key={idx} className="contents">
+          <span className="kgiu-speaker font-sans font-bold">{renderInlineEmphasis(turn.speaker)}</span>
+          <div className="min-w-0">
+            <p className="text-pretty">{renderInlineEmphasis(turn.text)}</p>
+            {paired ? <p lang={host.translationLang} className="kgiu-translation-line text-pretty text-sm">{renderInlineEmphasis(paired[idx]!)}</p> : null}
+          </div>
+        </div>
+      ))}
+      {translated && !paired ? <p lang={host.translationLang} className="kgiu-translation-line col-span-2 whitespace-pre-line text-sm">{renderInlineEmphasis(translated)}</p> : null}
+    </div>
+  )
+}
+
+interface KgiuGalleryProps {
   items: readonly EbookIllustrationGalleryItem[]
   columns?: 2 | 3
   appearance?: string
+  frameStyle?: EbookBlockFrameStyle
   captionAboveBilingual?: boolean
-}): ReactNode {
+}
+
+export function KgiuIllustrationGallery({ frameStyle, ...props }: KgiuGalleryProps): ReactNode {
+  const body =
+    props.appearance === 'comic-5' ? (
+      <KgiuComicStrip items={props.items} />
+    ) : props.appearance === 'timeline' ? (
+      <KgiuTimeline items={props.items} />
+    ) : (
+      <GalleryGrid {...props} />
+    )
+  return frameStyle === undefined ? body : <div data-frame-style={frameStyle}>{body}</div>
+}
+
+function GalleryGrid({ items, columns, appearance, captionAboveBilingual = false }: KgiuGalleryProps): ReactNode {
   const host = useHost()
   if (appearance === 'sequence-4') {
     return (
@@ -198,16 +232,16 @@ export function KgiuIllustrationGallery({
             : columns === 3
               ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
               : 'grid-cols-1 sm:grid-cols-2'
-  const useCapAbove = captionAboveBilingual && appearance !== 'grid-3' && appearance !== 'sequence-4'
+  const useCapAbove = captionAboveBilingual && appearance !== 'grid-3' && appearance !== 'grid-5'
   return (
     <div data-appearance={appearance} className={`grid ${isCompactGrid ? 'gap-3' : 'gap-4'} ${gridCols}`}>
       {items.map((item) => {
-        const capParts = item.caption ? item.caption.split(' · ') : []
-        const koCap = capParts[0]?.trim() ?? ''
-        const rawTrCap = capParts.length > 1 ? capParts.slice(1).join(' · ').trim() : ''
+        const koCap = item.captionParts?.source ?? item.caption ?? ''
+        const rawTrCap = item.captionParts?.translated ?? ''
+        const turns = parseMultilineDialogue(koCap)
         const trCap = /^[①-⑳]/.test(koCap) ? rawTrCap.replace(/^[①-⑳]\s*/, '') : rawTrCap
         const aboveCaptionNode =
-          useCapAbove && item.caption ? (
+          useCapAbove && turns === null && item.caption ? (
             <figcaption data-kgiu-gallery-cap="above" className="kgiu-beg-gal-cap flex flex-col items-center gap-0.5 text-center">
               <span className="text-pretty font-medium text-[var(--eb-ink)]">{renderInlineEmphasis(koCap)}</span>
               {trCap ? (
@@ -230,8 +264,10 @@ export function KgiuIllustrationGallery({
             ) : (
               <KgiuImagePlaceholder alt={item.alt} aspect={isCompactGrid ? '1 / 1' : undefined} />
             )}
-            {!useCapAbove && item.caption ? (
-              <figcaption className="text-center text-pretty text-xs text-[var(--eb-ink-muted)]">
+            {turns !== null ? (
+              <figcaption className="w-full"><GalleryTurns turns={turns} translated={rawTrCap} /></figcaption>
+            ) : !useCapAbove && item.caption ? (
+              <figcaption className={`text-center text-pretty ${appearance === 'grid-5' ? 'text-sm font-medium text-[var(--eb-ink)]' : 'text-xs text-[var(--eb-ink-muted)]'}`}>
                 {renderInlineEmphasis(item.caption)}
               </figcaption>
             ) : null}

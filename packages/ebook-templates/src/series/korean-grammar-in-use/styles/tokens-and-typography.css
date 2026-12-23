@@ -31,6 +31,11 @@
   --kgiu-tbl-situation-ink: #1d2738;
   --kgiu-tbl-split-bg: #efeeec;
 
+  --kgiu-bubble-speech-edge: #8b8b8b;
+  --kgiu-bubble-thought-bg: #fdf6a6;
+  --kgiu-bubble-thought-edge: #b9a13c;
+  --kgiu-frame-dotted: #a9795c;
+
   font-family: var(--kgiu-sans);
 }
 
@@ -59,6 +64,11 @@
   --kgiu-tbl-situation-head: #243245;
   --kgiu-tbl-situation-ink: #edf4fc;
   --kgiu-tbl-split-bg: #26282e;
+
+  --kgiu-bubble-speech-edge: #7f7f86;
+  --kgiu-bubble-thought-bg: #45401c;
+  --kgiu-bubble-thought-edge: #9a8a3c;
+  --kgiu-frame-dotted: #b98d70;
 }
 
 /* UO2-12: remove narrow 65ch prose cap inside KGIU so English explanations & translations match Korean width */

@@ -115,16 +115,18 @@ function renderDefaultInlineFlowItem(
   props: FillItemRenderProps,
   opts?: { flow?: 'lines' | 'prose'; bogiSpanFull?: boolean; omitPrompt?: boolean },
 ): ReactNode {
-  if (props.itemMedia !== null && props.itemHint !== null) {
-    const body = (
+  const isAbove = props.mediaPlacement === 'above'
+  if (props.itemMedia !== null && (isAbove || props.itemHint !== null)) {
+    const sentence = props.renderInlineFlowBody({ mediaPlacement: 'external', flow: opts?.flow })
+    const body = isAbove ? (
+      <div data-media-above="" className="flex min-w-0 flex-col gap-2.5">{props.itemMedia}{props.itemHint}{sentence}</div>
+    ) : (
       <div data-kgiu-media-hint-row="true" className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
         <div className="kgiu-item-media-col flex flex-col items-center gap-1 sm:shrink-0">
           {props.itemMedia}
           <div className="kgiu-item-media-hint text-center">{props.itemHint}</div>
         </div>
-        <div className="min-w-0 flex-1">
-          {props.renderInlineFlowBody({ mediaPlacement: 'external', flow: opts?.flow })}
-        </div>
+        <div className="min-w-0 flex-1">{sentence}</div>
       </div>
     )
     return renderKgiuItemShell(props, body, {

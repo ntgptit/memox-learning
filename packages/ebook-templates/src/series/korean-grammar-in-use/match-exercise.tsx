@@ -85,6 +85,9 @@ export function KgiuExerciseMatch({
     correctPairByLeft,
   })
 
+  const columnHeads = block.payload.columnHeads
+  const groupProps = (side: 0 | 1) =>
+    columnHeads ? { role: 'group', 'aria-label': stripInlineEmphasis(columnHeads[side]) } : undefined
   const leftNumbers = useMemo(() => computeLeftNumbers(leftItems), [leftItems])
 
   const handleSelectLeft = (itemId: string, label: string) => {
@@ -125,7 +128,13 @@ export function KgiuExerciseMatch({
     >
       <MatchLinesSvg lines={lines} />
 
-      <div className="col-start-1 flex flex-col justify-between gap-2.5 sm:gap-3">
+      {columnHeads?.map((head, side) => (
+        <p key={side} aria-hidden="true" data-match-head={side === 0 ? 'left' : 'right'} className={`kgiu-match-head text-center font-bold ${side === 0 ? 'col-start-1' : 'col-start-3'}`}>
+          {renderInlineEmphasis(head)}
+        </p>
+      ))}
+
+      <div {...groupProps(0)} className="col-start-1 flex flex-col justify-between gap-2.5 sm:gap-3">
         {leftItems.map((left, idx) => {
           const isGiven = left.given === true
           const locked = isGiven || lockedOf(left.itemId)
@@ -204,7 +213,7 @@ export function KgiuExerciseMatch({
         })}
       </div>
 
-      <div className="col-start-3 flex flex-col justify-between gap-2.5 sm:gap-3">
+      <div {...groupProps(1)} className="col-start-3 flex flex-col justify-between gap-2.5 sm:gap-3">
         {rightOptions.map((opt, optIdx) => {
           const badge = alphaBadge(optIdx, rightBadges)
           const canPick = activeLeftId !== null

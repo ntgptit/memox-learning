@@ -1,6 +1,6 @@
 import type { ReactNode, RefObject } from 'react'
 
-import type { EbookAudioCue, EbookBlock, EbookExerciseBlock, EbookItemGradeStatus, EbookPageModel, ExercisePromptPlacement } from '../schema/index.ts'
+import type { EbookAudioCue, EbookBlock, EbookExerciseBlock, EbookItemGradeStatus, EbookPageModel, ExerciseItemGroup, ExercisePromptPlacement } from '../schema/index.ts'
 
 export type ChartPayload = Extract<EbookBlock, { kind: 'chart' }>['payload']
 
@@ -148,6 +148,7 @@ export interface FillInlineFlowOptions {
 export interface FillItemRenderProps {
   readonly appearance?: string
   readonly promptPlacement?: ExercisePromptPlacement
+  readonly mediaPlacement?: 'above'
   readonly index: number
   readonly itemId: string
   readonly isContext: boolean
@@ -174,8 +175,7 @@ export interface FillItemRenderProps {
   readonly renderSingleBlank: (opts?: { readonly useEmUnits?: boolean }) => ReactNode
 }
 
-export interface QuestionItemGroupEntry {
-  readonly groupId: string
+export interface QuestionItemGroupEntry extends Readonly<Pick<ExerciseItemGroup, 'groupId' | 'numberHidden' | 'mediaPlacement' | 'mediaWidthPercent'>> {
   readonly index: number
   readonly alt?: string
   readonly materials?: ReactNode

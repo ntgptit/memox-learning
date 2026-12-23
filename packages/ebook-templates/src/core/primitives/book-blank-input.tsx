@@ -40,7 +40,7 @@ export function BookBlankInput({
   describedBy,
 }: BookBlankInputProps): ReactNode {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
-  const isLineTextarea = sizePreset === 'line' && !inlineLineMode
+  const isLineTextarea = (sizePreset === 'line' || sizePreset === 'rest') && !inlineLineMode
 
   useLayoutEffect(() => {
     if (!isLineTextarea) return
@@ -57,7 +57,7 @@ export function BookBlankInput({
         rows={1}
         data-hit="inline"
         data-ebook-blank=""
-        data-blank-size="line"
+        data-blank-size={sizePreset}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={stripInlineEmphasis(placeholder)}

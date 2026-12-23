@@ -174,6 +174,9 @@ export function ExerciseItemGroups({
           groupId: group.groupId,
           index: groupIdx,
           alt: group.alt,
+          numberHidden: group.numberHidden,
+          mediaPlacement: group.mediaPlacement,
+          mediaWidthPercent: group.mediaWidthPercent,
           materials: renderGroupMaterials(group),
           renderStimulus: (opts) => (
             <GroupStimulus blockId={blockId} group={group} groupNumber={groupIdx + 1} pictureLeft={opts?.framed === false} />

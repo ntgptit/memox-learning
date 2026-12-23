@@ -306,6 +306,7 @@ export const cueTableCellLineSchema = z
   .object({
     lineId: scopedIdSchema,
     speaker: z.string().trim().min(1).max(12).optional(),
+    groupStart: z.boolean().optional(),
     text: z.string(),
     assetId: mediaAssetIdSchema.optional(),
     alt: z.string().trim().min(1).optional(),

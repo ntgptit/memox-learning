@@ -1,13 +1,14 @@
 import type { ReactNode } from 'react'
 
+import { PictureBubbles, splitBubbleLines, type PictureBubble } from '../../core/blocks/picture-bubbles.tsx'
 import { useKit } from '../../core/kit/context.tsx'
 import type {
   DialogueBlockCapabilityProps,
+  DialogueBlockLineView,
   ExampleBoxCapabilityProps,
   LabeledDiagramCapabilityProps,
 } from '../../core/kit/contract.ts'
 import { renderInlineEmphasis, stripInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
-import type { QuestionItemGroupsProps } from '../../core/strategies/contracts.ts'
 import { textEm } from './cue-table-helpers.tsx'
 
 const SPOKEN_NAME_RE = /^[가-힣]{2,}$/
@@ -24,6 +25,36 @@ function SpeakerColumn({ speakers, children }: { speakers: readonly string[]; ch
     >
       {children}
     </div>
+  )
+}
+
+/** Words printed inside the picture come right after it, in bubbles; the turns of the dialogue follow. */
+function DialogueTurns({
+  lines,
+  renderTurn,
+}: {
+  lines: readonly DialogueBlockLineView[]
+  renderTurn: (line: DialogueBlockLineView, idx: number) => ReactNode
+}): ReactNode {
+  const { bubbles, rest } = splitBubbleLines(lines)
+  if (bubbles.length === 0) return lines.map(renderTurn)
+  const views: PictureBubble[] = bubbles.map((line) => ({
+    lineId: line.lineId,
+    kind: line.bubble,
+    speaker: line.speaker,
+    content: (
+      <>
+        <p className="min-w-0 whitespace-pre-line text-pretty">{renderInlineEmphasis(line.text)}</p>
+        {line.translation ? <p className="kgiu-translation-line min-w-0 whitespace-pre-line text-pretty">{renderInlineEmphasis(line.translation)}</p> : null}
+        {line.audioCue}
+      </>
+    ),
+  }))
+  return (
+    <>
+      <PictureBubbles bubbles={views} />
+      {rest.map(renderTurn)}
+    </>
   )
 }
 
@@ -65,14 +96,14 @@ export function KgiuDialogueBlock({
             >
               {renderSceneMedia(scene)}
               <div className="flex min-w-0 flex-1 flex-col gap-2">
-                {scene.lines.map((line, idx) => renderLine(line, idx, lineOpts))}
+                <DialogueTurns lines={scene.lines} renderTurn={(line, idx) => renderLine(line, idx, lineOpts)} />
               </div>
             </div>
           ))}
         </div>
       ) : (
         <div data-slot="dialogue-body" className="flex flex-col gap-2">
-          {lines.map((line, idx) => renderLine(line, idx, lineOpts))}
+          <DialogueTurns lines={lines} renderTurn={(line, idx) => renderLine(line, idx, lineOpts)} />
         </div>
       )}
       {boxedTranslations.length > 0 ? (
@@ -100,6 +131,7 @@ export function KgiuExampleBox({
   appearance,
   variant,
   columns,
+  frameStyle,
   explicitLabel,
   framedLines,
   hasCaptions,
@@ -134,13 +166,16 @@ export function KgiuExampleBox({
     </coreKit.ExampleFrame>
   )
   const speakers = framedLines.flatMap((line) => (line.speaker ? [line.speaker.trim()] : []))
-  if (!hasCaptions) return <SpeakerColumn speakers={speakers}>{frame}</SpeakerColumn>
-  return (
+  const lines = <SpeakerColumn speakers={speakers}>{frame}</SpeakerColumn>
+  const body = hasCaptions ? (
     <div data-example-captioned="" className="flex flex-col gap-3">
-      <SpeakerColumn speakers={speakers}>{frame}</SpeakerColumn>
+      {lines}
       {renderCaptions()}
     </div>
+  ) : (
+    lines
   )
+  return frameStyle === undefined ? body : <div data-frame-style={frameStyle}>{body}</div>
 }
 
 export function KgiuLabeledDiagram({
@@ -148,6 +183,7 @@ export function KgiuLabeledDiagram({
   alt,
   caption,
   appearance,
+  labelStyle,
   assetId,
   zoomable,
   hotspots,
@@ -167,7 +203,7 @@ export function KgiuLabeledDiagram({
                 type="button"
                 data-diagram-pin={spot.itemId}
                 aria-label={pinAriaLabel}
-                style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
+                style={{ left: `${spot.x}%`, top: labelStyle === 'plain' ? `max(${spot.y}%, 1.4em)` : `${spot.y}%` }}
                 onClick={spot.onSelect}
                 className={
                   isOverlay
@@ -190,7 +226,7 @@ export function KgiuLabeledDiagram({
     </capabilities.LabeledDiagramOverlay>
   )
   return (
-    <div data-appearance={appearance} data-zoomable={zoomable ? 'true' : undefined} className="flex flex-col gap-3">
+    <div data-appearance={appearance} data-label-style={labelStyle} data-zoomable={zoomable ? 'true' : undefined} className="flex flex-col gap-3">
       {caption && isOverlay ? (
         <p data-diagram-caption="top" className="eb-diagram-caption-top text-center text-pretty text-base font-bold">
           {renderInlineEmphasis(caption)}
@@ -228,48 +264,6 @@ export function KgiuLabeledDiagram({
           ))}
         </div>
       )}
-    </div>
-  )
-}
-
-export function KgiuItemGroups({ blockId, appearance, mediaSize, groups }: QuestionItemGroupsProps): ReactNode {
-  const { coreKit } = useKit()
-  const isPictureLeft = appearance === 'picture-left'
-  return (
-    <div data-groups-appearance={appearance} data-media-size={mediaSize} className="flex flex-col gap-6">
-      {groups.map((group) => {
-        const numberId = `${blockId}-group-${String(group.index + 1)}`
-        if (isPictureLeft) {
-          return (
-            <div
-              key={group.groupId}
-              data-item-group={group.groupId}
-              data-picture-left="true"
-              role="group"
-              aria-label={group.alt ?? `#${String(group.index + 1)}`}
-              className="flex flex-col gap-3"
-            >
-              {group.materials}
-              <div className="flex flex-col gap-3 sm:grid sm:grid-cols-[minmax(11rem,28%)_minmax(0,1fr)] sm:items-start sm:gap-5">
-                {group.renderStimulus({ framed: false })}
-                <div className="flex min-w-0 flex-col gap-2.5">{group.items}</div>
-              </div>
-            </div>
-          )
-        }
-        return (
-          <div key={group.groupId} data-item-group={group.groupId} role="group" aria-labelledby={numberId} className="flex flex-col gap-3">
-            {group.materials}
-            <div className="flex items-start gap-2">
-              <span id={numberId} data-item-group-number="" className="shrink-0">
-                <coreKit.ItemNumber value={group.index + 1} />
-              </span>
-              <div className="min-w-0 flex-1">{group.renderStimulus({ framed: true })}</div>
-            </div>
-            <div className="flex flex-col gap-3 sm:pl-9">{group.items}</div>
-          </div>
-        )
-      })}
     </div>
   )
 }

@@ -5,6 +5,9 @@ import type {
   EbookBlock,
   EbookBlockKind,
   EbookCueTableLayout,
+  EbookBlockFrameStyle,
+  EbookDiagramLabelStyle,
+  EbookLineBubble,
   EbookExampleBoxVariant,
   EbookPageSide,
 } from '../schema/index.ts'
@@ -69,6 +72,8 @@ export interface EbookIllustrationGalleryItem {
   src: string | null
   alt: string
   caption?: string
+  /** `caption` before the two languages are joined. */
+  captionParts?: { readonly source?: string; readonly translated?: string }
 }
 
 export interface DialogueBlockLineView {
@@ -77,6 +82,7 @@ export interface DialogueBlockLineView {
   readonly text: string
   readonly translation?: string
   readonly groupStart?: boolean
+  readonly bubble?: EbookLineBubble
   readonly audioCue?: ReactNode
 }
 
@@ -110,6 +116,7 @@ export interface ExampleBoxCapabilityProps {
   readonly appearance?: string
   readonly variant: EbookExampleBoxVariant
   readonly columns?: 2 | 3
+  readonly frameStyle?: EbookBlockFrameStyle
   readonly explicitLabel?: string
   readonly defaultLabel?: string
   readonly framedLines: readonly ExampleBoxLineView[]
@@ -137,6 +144,7 @@ export interface LabeledDiagramCapabilityProps {
   readonly alt: string
   readonly caption?: string
   readonly appearance?: string
+  readonly labelStyle?: EbookDiagramLabelStyle
   readonly assetId: string
   readonly zoomable?: boolean
   readonly hotspots: readonly LabeledDiagramHotspotView[]
@@ -184,6 +192,7 @@ export interface EbookOptionalCapabilities {
     items: readonly EbookIllustrationGalleryItem[]
     columns?: 2 | 3
     appearance?: string
+    frameStyle?: EbookBlockFrameStyle
   }) => ReactNode
   LabeledDiagramOverlay?: (props: { src: string | null; alt: string; appearance?: string; assetId?: string; zoomable?: boolean; children: ReactNode }) => ReactNode
   LabeledDiagram?: (props: LabeledDiagramCapabilityProps) => ReactNode
