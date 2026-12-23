@@ -13,6 +13,7 @@ import { AppLink, CoverIllustration, EMPTY_STATE_ILLUSTRATION, ReadHubSwitcher, 
 import type { CatalogueFilter } from '../domain/story-catalogue'
 import type { StoriesModel } from '../screens/stories-model'
 
+import { DRAFT_VARIANT, StoriesDraft } from './stories-draft'
 import { StoriesHero } from './stories-hero'
 import { StoryFilterSheet } from './story-filter-sheet'
 import { StoryShelfGrid, StoryShelfLink } from './story-shelf'
@@ -289,6 +290,7 @@ export function StoriesView({ status, model, tab, onFilterChange, onClear, onRet
   }
   if (tab === 'library') return <LibraryPage model={model} />
   const hero = model.hero !== null && model.hero.reading !== null ? { ...model.hero, reading: model.hero.reading } : null
+  if (hero !== null && DRAFT_VARIANT !== 'now') return <StoriesDraft model={model} hero={hero} onFilterChange={onFilterChange} onClear={onClear} />
   return (
     <StagePageShell
       tone="story"

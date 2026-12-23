@@ -23,9 +23,10 @@ export interface StoryFilterSheetProps {
   languages: StoryFacets['languages']
   onFilterChange: (filter: CatalogueFilter) => void
   onClear: () => void
+  compact?: boolean
 }
 
-export function StoryFilterSheet({ filter, activeCount, tags, languages, onFilterChange, onClear }: StoryFilterSheetProps) {
+export function StoryFilterSheet({ filter, activeCount, tags, languages, onFilterChange, onClear, compact = false }: StoryFilterSheetProps) {
   const t = useT()
   const isMobile = useIsMobile()
   const searchId = useId()
@@ -33,10 +34,10 @@ export function StoryFilterSheet({ filter, activeCount, tags, languages, onFilte
   const set = (change: Partial<CatalogueFilter>) => onFilterChange({ ...filter, ...change })
   return (
     <Sheet>
-      <SheetTrigger render={<Button variant="outline" size="sm" aria-label={activeCount === 0 ? t('story.filter.label') : t('story.filter.labelActive', { count: activeCount })} />}>
-        <ListFilterIcon data-icon="inline-start" aria-hidden="true" />
-        {t('story.filter.label')}
-        {activeCount === 0 ? null : <Badge variant="secondary">{activeCount}</Badge>}
+      <SheetTrigger render={<Button variant={compact ? 'quiet' : 'outline'} size={compact ? 'icon' : 'sm'} aria-label={activeCount === 0 ? t('story.filter.label') : t('story.filter.labelActive', { count: activeCount })} />}>
+        <ListFilterIcon data-icon={compact ? undefined : 'inline-start'} aria-hidden="true" />
+        {compact ? null : t('story.filter.label')}
+        {activeCount === 0 || compact ? null : <Badge variant="secondary">{activeCount}</Badge>}
       </SheetTrigger>
       <SheetContent side={isMobile ? 'bottom' : 'right'} closeLabel={t('common.close')}>
         <SheetHeader>
