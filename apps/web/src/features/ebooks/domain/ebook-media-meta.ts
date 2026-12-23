@@ -54,7 +54,7 @@ function collectBlockMediaMeta(
       return
     case 'speaking-drill':
       if (block.payload.modelAssetId) {
-        putMeta(map, block.payload.modelAssetId, blockAltTr)
+        putMeta(map, block.payload.modelAssetId, block.payload.modelAlt ?? blockAltTr)
       }
       return
     case 'cue-table':

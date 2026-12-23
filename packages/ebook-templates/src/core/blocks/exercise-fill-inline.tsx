@@ -120,19 +120,15 @@ export function renderInlineFlowSegments({
           </span>
         )
       }
-      const firstSpaceIdx = labelNode !== null ? givenValue.indexOf(' ') : -1
-      const givenFirstWord = firstSpaceIdx > 0 ? givenValue.slice(0, firstSpaceIdx) : null
-      const givenRestWords = firstSpaceIdx > 0 ? givenValue.slice(firstSpaceIdx) : null
+      const labelJoined = labelNode !== null && givenValue.includes(' ')
       return (
         <span key={segment.blankId} data-given="true" className="inline">
           <span className="sr-only">{givenLabel}: </span>
-          {labelNode !== null && givenFirstWord !== null ? (
+          {labelJoined ? (
             <>
-              <span className="whitespace-nowrap">
-                {labelNode}
-                <span className="eb-f-given eb-given-answer italic">{renderInlineEmphasis(givenFirstWord)}</span>
-              </span>
-              <span className="eb-f-given eb-given-answer italic">{renderInlineEmphasis(givenRestWords!)}</span>
+              {labelNode}
+              {'\u2060'}
+              <span className="eb-f-given eb-given-answer italic">{renderInlineEmphasis(givenValue)}</span>
             </>
           ) : (
             <span className={labelNode !== null ? 'whitespace-nowrap' : undefined}>

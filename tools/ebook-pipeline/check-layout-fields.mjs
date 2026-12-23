@@ -2,11 +2,11 @@
 // (K42 translationPlacement, K43 widthPercent on the picture itself, K49 example-box columns, K51 exercise-fill columns,
 //  K50 example-only fill, K52 3-column frames, K53 lines[].bullet, K54 group materials, K55 inline prompts,
 //  K56 target labels, match wordBank + labelHidden) renders as specified at 1440 px and collapses properly at 360 px,
-// plus the KGIU print details that no field declares (print-detail-checks.mjs).
+// plus the KGIU print details that no field declares (print-detail-checks.mjs) and the line-flow rules (reading-flow-checks.mjs).
 // Usage:
 //   node tools/ebook-pipeline/check-layout-fields.mjs [--targets beginner/unit-02,...]
 //     [--base-url http://127.0.0.1:4191] [--workspace D:/Work/kgiu-ebook/ws] [--widths 1440,360]
-//     [--art-root <dir-outside-repo>]  measure real pictures instead of placeholders
+//     [--art-root <dir-outside-repo>]  measure real pictures instead of placeholders   [--jobs 4]  chapters at a time per width
 import fs from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url'
 
 import { WORKSPACE, parseArgs, runMain } from './books.mjs'
 import { measurePrintDetails } from './print-detail-checks.mjs'
+import { extractLineBreaks, extractReadingChecks, measureLanding, measureLineBreaks, measureReadingFlow } from './reading-flow-checks.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const REPO = process.env.REPO ? path.resolve(process.env.REPO) : path.resolve(HERE, '..', '..')
@@ -177,12 +178,11 @@ async function measureWidth(browser, { baseUrl, wsRoot, artRoot, target, width }
       { timeout: 45000 },
     )
     await page.evaluate(async () => {
-      for (const el of document.querySelectorAll('[data-page-id]')) el.style.contentVisibility = 'visible'
       await document.fonts.ready
     })
     await page.evaluate(() =>
       Promise.all(
-        [...document.querySelectorAll('[data-width-percent] img')].map((img) => {
+        [...document.querySelectorAll('[data-width-percent] img, .kgiu-item-media-col img')].map((img) => {
           img.loading = 'eager'
           return img.decode().catch(() => {})
         }),
@@ -399,7 +399,13 @@ async function measureWidth(browser, { baseUrl, wsRoot, artRoot, target, width }
       { checks, vw: width },
     )
     const details = await page.evaluate(measurePrintDetails, width)
-    return { target, width, count: checks.length + details.count, errors: [...errors, ...details.errors] }
+    const parts = [
+      details,
+      await page.evaluate(measureReadingFlow, { ...extractReadingChecks(doc), vw: width }),
+      await page.evaluate(measureLanding),
+      await page.evaluate(measureLineBreaks, extractLineBreaks(doc)),
+    ]
+    return { target, width, count: checks.length + parts.reduce((n, p) => n + p.count, 0), errors: [...errors, ...parts.flatMap((p) => p.errors)] }
   } finally {
     await page.close()
   }
@@ -442,7 +448,7 @@ async function main() {
           }
         }
       }
-      await Promise.all(Array.from({ length: 4 }, worker))
+      await Promise.all(Array.from({ length: Number(args.jobs) || 4 }, worker))
       results.sort((a, b) => a.target.localeCompare(b.target))
       for (const r of results) {
         totalErrors += r.errors.length

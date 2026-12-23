@@ -141,7 +141,7 @@
   [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell:not([data-kgiu-table="number-table"]):not([data-kgiu-table="irregular-table"]):not([data-kgiu-table="label-column"]):not([data-kgiu-table="contents"]):not([data-kgiu-table="picture-verbs"]) table:not(:has(thead th:nth-child(6))) th,
   [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell:not([data-kgiu-table="number-table"]):not([data-kgiu-table="irregular-table"]):not([data-kgiu-table="label-column"]):not([data-kgiu-table="contents"]):not([data-kgiu-table="picture-verbs"]) table:not(:has(thead th:nth-child(6))) td {
     padding: 0.25rem 0.25rem;
-    white-space: normal;
+    white-space: pre-line;
     word-break: keep-all;
     overflow-wrap: break-word;
   }

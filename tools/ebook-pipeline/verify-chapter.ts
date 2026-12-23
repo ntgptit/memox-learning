@@ -287,6 +287,14 @@ doc.pages.forEach((p: any, idx: number) => {
   }
 })
 
+if (isKgiu) {
+  for (const block of doc.pages.flatMap((p: any) => p.blocks)) {
+    if (block.kind === 'speaking-drill' && block.payload.modelAssetId && !block.payload.modelAlt) {
+      errors.push(`MODEL_ALT_MISSING(${block.blockId}): modelAssetId needs modelAlt (the Korean alt of the model picture)`)
+    }
+  }
+}
+
 const purityIssues = findUnexpectedLocalizedText(doc)
 for (const issue of purityIssues) errors.push(`PURITY: ${issue.path}: ${issue.text}`)
 

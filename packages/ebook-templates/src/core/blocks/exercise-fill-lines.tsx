@@ -9,7 +9,7 @@ import {
   type ExerciseFillLine,
 } from '../schema/index.ts'
 import { renderInlineFlowSegments } from './exercise-fill-inline.tsx'
-import { renderContextSegments, renderFillSegments } from './exercise-fill-segments.tsx'
+import { renderContextSegments, renderFillSegments, splitSegmentsByNewline } from './exercise-fill-segments.tsx'
 import { resolveTranslation } from './translation-text.ts'
 
 export function renderFillLines({
@@ -58,36 +58,41 @@ export function renderFillLines({
           const isPassageHeading =
             isPassageBox && !hasSpeaker && line.segments.every((s) => s.kind === 'text') && trimmedLine.startsWith('〈') && trimmedLine.endsWith('〉')
           const isPassageBullet = isPassageBox && !hasSpeaker && !isPassageHeading && /^\s*•\s/.test(lineText)
-          const lineBlankCount = line.segments.filter((s) => s.kind !== 'text').length
-          const rendered = isContext
-            ? { content: renderContextSegments(line.segments), statusNodes: [] as ReactNode[], hasLineBlank: false }
-            : renderInlineFlowSegments({
-                segments: line.segments,
-                blockPrompt,
-                itemNumber,
-                answersByItem,
-                statusOf,
-                isAnswerRevealed,
-                referenceAnswerOf,
-                spacingNoteOf,
-                refOf,
-                host,
-                lockedOf,
-                describedBy,
-                inlineLineBlanks: isPassageBox || lineBlankCount >= 2,
-              })
+          const subLines = (preserveNewlines ? [line.segments] : splitSegmentsByNewline(line.segments)).map((segments) =>
+            isContext
+              ? { content: renderContextSegments(segments), statusNodes: [] as ReactNode[], hasLineBlank: false }
+              : renderInlineFlowSegments({
+                  segments,
+                  blockPrompt,
+                  itemNumber,
+                  answersByItem,
+                  statusOf,
+                  isAnswerRevealed,
+                  referenceAnswerOf,
+                  spacingNoteOf,
+                  refOf,
+                  host,
+                  lockedOf,
+                  describedBy,
+                  inlineLineBlanks: isPassageBox || segments.filter((s) => s.kind !== 'text').length >= 2,
+                }),
+          )
+          const statusNodes = subLines.flatMap((sub) => sub.statusNodes)
           return (
             <div key={line.lineId} className="contents">
               {line.speaker ? <span className="eb-f-who">{renderInlineEmphasis(line.speaker)}</span> : null}
-              <p
-                data-fill={rendered.hasLineBlank ? 'line' : undefined}
-                data-passage-heading={isPassageHeading ? 'true' : undefined}
-                data-passage-bullet={isPassageBullet ? 'true' : undefined}
-                className={`eb-f-text${preserveNewlines ? ' whitespace-pre-line' : ''}`}
-              >
-                {rendered.content}
-              </p>
-              {rendered.statusNodes.length > 0 ? <div className="eb-f-status">{rendered.statusNodes}</div> : null}
+              {subLines.map((sub, subIdx) => (
+                <p
+                  key={`sub-${String(subIdx)}`}
+                  data-fill={sub.hasLineBlank ? 'line' : undefined}
+                  data-passage-heading={isPassageHeading ? 'true' : undefined}
+                  data-passage-bullet={isPassageBullet ? 'true' : undefined}
+                  className={`eb-f-text${preserveNewlines ? ' whitespace-pre-line' : ''}`}
+                >
+                  {sub.content}
+                </p>
+              ))}
+              {statusNodes.length > 0 ? <div className="eb-f-status">{statusNodes}</div> : null}
               {lineTr ? (
                 <p lang={host.translationLang} className="eb-f-tr eb-muted-ink text-pretty text-sm">
                   {renderInlineEmphasis(lineTr)}

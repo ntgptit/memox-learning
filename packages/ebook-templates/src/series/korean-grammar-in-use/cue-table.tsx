@@ -169,8 +169,11 @@ export function KgiuCueTable({ footnoteParts, ...given }: CueTableProps): ReactN
     )
   }
 
+  const firstHead = props.headers[0] ?? ''
+  const hasEmptyCorner = props.columnGroups?.[0]?.label === '' && !/[\p{L}\p{N}]/u.test(firstHead)
   const tableEl = (
     <div
+      data-kgiu-corner={hasEmptyCorner ? 'empty' : undefined}
       data-kgiu-table={props.appearance ?? 'default'}
       data-kgiu-repeat-heads={repeatedHeadSpan(props.headers)}
       data-kgiu-hide-en={hideContentsEn ? 'true' : undefined}

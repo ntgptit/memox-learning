@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
 
 import type { EbookRuntimeHost } from '../host/runtime-host.ts'
 import { BookBlankInput, BookGradeBadge, BookRevealDisclosure, renderInlineEmphasis, stripInlineEmphasis } from '../primitives/index.ts'
@@ -79,7 +79,13 @@ export function renderFillSegments({
       const prev = segIdx > 0 ? segments[segIdx - 1] : undefined
       const textToRender = prev !== undefined && prev.kind !== 'text' ? extractLeadingPunctuation(segment.text).rest : segment.text
       if (textToRender.length === 0) return null
-      return <span key={`txt-${segIdx}`}>{renderInlineEmphasis(textToRender)}</span>
+      if (!textToRender.includes('\n')) return <span key={`txt-${segIdx}`}>{renderInlineEmphasis(textToRender)}</span>
+      return textToRender.split('\n').map((part, partIdx) => (
+        <Fragment key={`txt-${segIdx}-${String(partIdx)}`}>
+          {partIdx > 0 ? <span aria-hidden="true" data-segment-break="" className="h-0 basis-full" /> : null}
+          {part.length > 0 ? <span>{renderInlineEmphasis(part)}</span> : null}
+        </Fragment>
+      ))
     }
 
     const next = segments[segIdx + 1]

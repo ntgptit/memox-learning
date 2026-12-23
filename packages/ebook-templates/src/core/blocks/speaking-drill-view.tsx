@@ -37,7 +37,7 @@ export function SpeakingDrillView({ block }: { block: SpeakingDrillBlock }): Rea
 
       <coreKit.ExampleFrame label={modelLabel}>
         {modelImgSrc ? (
-          <img src={modelImgSrc} alt={stripInlineEmphasis(modelLabel)} className="max-h-56 w-auto self-start rounded-xl object-contain" />
+          <img src={modelImgSrc} alt={stripInlineEmphasis(block.payload.modelAlt ?? modelLabel)} className="max-h-56 w-auto self-start rounded-xl object-contain" />
         ) : null}
         {block.payload.modelLines.map((line) => {
           const translated = tr(translationKey.line(line.lineId), line.text)

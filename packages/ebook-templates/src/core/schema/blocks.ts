@@ -224,6 +224,26 @@ export const grammarBoxBlockSchema = blockBaseSchema.extend({
 export const EXAMPLE_BOX_VARIANTS = ['default', 'bogi', 'ordering', 'spiral-outline'] as const
 export type EbookExampleBoxVariant = (typeof EXAMPLE_BOX_VARIANTS)[number]
 
+function checkExampleColumns(
+  payload: { columns?: number; lines: ReadonlyArray<{ role?: string; column?: number }> },
+  ctx: z.RefinementCtx,
+): void {
+  if (!payload.lines.some((line) => line.column !== undefined)) return
+  if (payload.columns === undefined) {
+    ctx.addIssue({ code: 'custom', path: ['columns'], message: 'lines[].column needs columns on the example-box' })
+    return
+  }
+  for (const [idx, line] of payload.lines.entries()) {
+    if (line.role === 'caption') continue
+    const path = ['lines', idx, 'column']
+    if (line.column === undefined) {
+      ctx.addIssue({ code: 'custom', path, message: 'column must be declared on every line once one line declares it' })
+    } else if (line.column > payload.columns) {
+      ctx.addIssue({ code: 'custom', path, message: `column ${String(line.column)} exceeds columns ${String(payload.columns)}` })
+    }
+  }
+}
+
 export const exampleBoxBlockSchema = blockBaseSchema.extend({
   kind: z.literal('example-box'),
   payload: z.object({
@@ -245,6 +265,7 @@ export const exampleBoxBlockSchema = blockBaseSchema.extend({
             alt: z.string().trim().min(1).optional(),
             groupStart: z.boolean().optional(),
             bullet: z.boolean().optional(),
+            column: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
           })
           .superRefine((line, ctx) => {
             if (line.alt !== undefined && line.assetId === undefined) {
@@ -253,7 +274,7 @@ export const exampleBoxBlockSchema = blockBaseSchema.extend({
           }),
       )
       .min(1),
-  }),
+  }).superRefine(checkExampleColumns),
 })
 
 export const cueTableCellLineSchema = z
@@ -1545,6 +1566,7 @@ export const speakingDrillBlockSchema = blockBaseSchema.extend({
     modelLabel: z.string().trim().min(1).optional(),
     modelLines: z.array(speakingDrillModelLineSchema).min(1),
     modelAssetId: mediaAssetIdSchema.optional(),
+    modelAlt: z.string().trim().min(1).optional(),
     cuePairs: z.array(speakingDrillCuePairSchema).optional(),
     variant: z.string().trim().min(1).optional(),
   }),

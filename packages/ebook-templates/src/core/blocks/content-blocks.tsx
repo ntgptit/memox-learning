@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 import type { DialogueBlockLineView } from '../kit/contract.ts'
 import { useEbookRenderContext, useHost, useKit } from '../kit/context.tsx'
@@ -806,6 +806,20 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
                   </div>
                 )
               })}
+            </div>
+          )
+        }
+        const lineColumns = [...new Set(framed.flatMap((line) => line.column ?? []))].sort((a, b) => a - b)
+        if (lineColumns.length > 0) {
+          const perColumn = lineColumns.map((column) => framed.filter((line) => line.column === column))
+          const gridVars = { '--eb-example-cols': block.payload.columns, '--eb-example-rows': Math.max(...perColumn.map((lines) => lines.length)) } as CSSProperties
+          return (
+            <div data-example-columns="" style={gridVars}>
+              {perColumn.map((lines, idx) => (
+                <div key={lines[0]!.lineId} data-example-column={lineColumns[idx]}>
+                  {lines.map((line) => renderLine(line, opts?.prefixIndentByLineId))}
+                </div>
+              ))}
             </div>
           )
         }

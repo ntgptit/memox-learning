@@ -98,7 +98,8 @@ export function measurePrintDetails(vw) {
   for (const head of all('.kgiu-table-shell thead')) {
     const rows = [...head.rows].filter((r) => !r.classList.contains('sr-only'))
     if (rows.length < 2) continue
-    check(head, [...rows[0].cells].every((c) => c.textContent.trim() !== ''), 'hàng nhóm cột còn ô trống')
+    // A corner without a label is printed empty when it takes both head rows (SC 346)
+    check(head, [...rows[0].cells].every((c) => c.textContent.trim() !== '' || c.rowSpan > 1), 'hàng nhóm cột còn ô trống')
   }
 
   // Double rule between repeated column pairs

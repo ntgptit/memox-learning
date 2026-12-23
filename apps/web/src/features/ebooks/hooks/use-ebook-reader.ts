@@ -32,6 +32,7 @@ import { ebookLanguageStorageKey } from './use-ebook-detail'
 import { useEbookOfflineDownload } from './use-ebook-offline-download'
 import { useEbookReadingAnchor } from './use-ebook-reading-anchor'
 import { useEbookVocab } from './use-ebook-vocab'
+import { useSelectedPageScroll } from './use-selected-page-scroll'
 
 const EMPTY_TRANSLATIONS: Record<string, string> = {}
 const EMPTY_SOURCE_TRANSLATIONS: Record<string, Readonly<Record<string, string>>> = {}
@@ -167,6 +168,7 @@ export function useEbookReader({
       ? null
       : (VOLUME_CACHE.get(templateKey) ?? (volumeEntry?.key === templateKey ? volumeEntry.definition : null))
   const activePageId = pageState.chapterId === chapterId ? pageState.pageId : null
+  useSelectedPageScroll(activePageId)
   const templateOutdated = isTemplateOutdated(bundle?.revision?.minTemplateVersion, loadedVolume?.templateVersion ?? null)
 
   const mediaAssetIds = useMemo(() => (document === null ? [] : extractMediaAssetIds(document)), [document])

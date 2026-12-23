@@ -33,7 +33,7 @@ export function KgiuSpeakingDrill({
   const promptTr = resolveTranslation(host, translationKey.prompt(block.blockId), promptSource)
   const modelImgSrc = block.payload.modelAssetId ? host.resolveMediaUrl(block.payload.modelAssetId) : null
   const modelMeta = block.payload.modelAssetId ? host.resolveMediaMeta?.(block.payload.modelAssetId) : undefined
-  const modelAltText = modelMeta?.alt ?? ''
+  const modelAltText = block.payload.modelAlt ?? modelMeta?.alt ?? ''
   const modelAspect =
     modelMeta?.width && modelMeta?.height
       ? `${String(modelMeta.width)} / ${String(modelMeta.height)}`
@@ -141,7 +141,7 @@ export function KgiuSpeakingDrill({
             <div
               role="img"
               aria-label={stripInlineEmphasis(modelAltText) || block.payload.modelAssetId}
-              lang={host.showTranslation && modelAltText ? host.translationLang : undefined}
+              lang={block.payload.modelAlt === undefined && host.showTranslation && modelAltText ? host.translationLang : undefined}
               data-media-slot={block.payload.modelAssetId}
               style={{ aspectRatio: modelAspect }}
               className="kgiu-img-placeholder flex w-full shrink-0 flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-3 text-center text-xs sm:w-[30%]"
