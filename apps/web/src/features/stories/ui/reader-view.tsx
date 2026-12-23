@@ -75,6 +75,7 @@ function ChapterEnd(props: ReaderViewProps) {
               to="/stories/$storyId/chapters/$chapterId"
               data-part="rlay/reader/endch/btn"
               params={{ storyId: props.storyId, chapterId: props.next.id }}
+              state={() => ({ chapterStartAt: Date.now() })}
               className={cn(buttonVariants({ size: 'default' }), 'grow md:ml-auto md:grow-0')}
             >
               {t('story.chapter.number', { number: props.next.number })}

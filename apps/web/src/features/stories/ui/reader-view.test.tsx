@@ -113,6 +113,14 @@ describe('ReaderView (S33, SCR-C-STORY-READER)', () => {
     expect(screen.getByText('Truyện đang chờ tải về máy. Kết nối mạng để hoàn tất.')).toBeInTheDocument()
   })
 
+  it('asks for the next chapter from its start (ACT-C-STORY-READER-NEXT, AC-ST25)', async () => {
+    const { router } = await renderWithRouter(<ReaderView {...props()} />)
+    const before = Date.now()
+    await userEvent.click(screen.getByRole('link', { name: 'Chương 4' }))
+    expect(router.state.location.pathname).toBe('/stories/s1/chapters/c4')
+    expect(router.state.location.state.chapterStartAt).toBeGreaterThanOrEqual(before)
+  })
+
   it('reads the chapter in the story language with its place and the next chapter (ST-C-STORY-READER-LOADED, ACT-C-STORY-READER-NEXT)', async () => {
     const { container } = await renderWithRouter(<ReaderView {...props()} />)
     expect(screen.getByRole('heading', { level: 1, name: '기차 안에서' })).toHaveAttribute('lang', 'ko')

@@ -1,6 +1,6 @@
 import { browserDraftStorage, readDeviceDraft, writeDeviceDraft, type DraftStorage } from '@/shared/lib/device-draft'
 
-import { parseReadChapterIds, type ReadingPosition } from '../domain/reading-position'
+import { parseReadChapterIds, resetChapter, type ReadingPosition } from '../domain/reading-position'
 
 const PREFIX = 'studybloom.story.reading-position.'
 
@@ -37,4 +37,9 @@ export function readPositionBackup(userId: string, storyId: string, storage: Dra
 
 export function writePositionBackup(userId: string, storyId: string, position: ReadingPosition | null, storage: DraftStorage | null = browserDraftStorage()): void {
   writeDeviceDraft(keyOf(userId, storyId), position === null ? '' : JSON.stringify(position), storage)
+}
+
+export function resetChapterInBackup(userId: string, storyId: string, chapterId: string, at: string, storage: DraftStorage | null = browserDraftStorage()): void {
+  const kept = readPositionBackup(userId, storyId, storage)
+  if (kept !== null) writePositionBackup(userId, storyId, resetChapter(kept, chapterId, at), storage)
 }

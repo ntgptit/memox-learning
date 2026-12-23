@@ -1,5 +1,6 @@
 -- Saves the caller's reading position in a story, merged with what the server holds (STY-16, STY-17). The newest read_at keeps the
--- position; read chapters are always the union, so an older upload adds its chapters without moving the position back.
+-- position; read chapters are always the union, so an older upload adds its chapters without moving the position back. A chapter the
+-- learner reset (fc_stories_reset_chapter_progress) is not added back until it has a place read after the reset (STY-20).
 CREATE OR REPLACE FUNCTION public.fc_stories_save_reading_position(p_story_id uuid, p_chapter_id uuid, p_paragraph_id uuid, p_char_offset integer,
     p_paragraph_position integer, p_ratio double precision, p_read_chapter_ids jsonb, p_read_at timestamp with time zone) RETURNS text
     LANGUAGE plpgsql SECURITY DEFINER
@@ -33,7 +34,9 @@ begin
   end if;
   select coalesce(jsonb_agg(distinct c.id), '[]'::jsonb) into v_read
     from jsonb_array_elements_text(case when jsonb_typeof(p_read_chapter_ids) = 'array' then p_read_chapter_ids else '[]'::jsonb end) r(value)
-    join public.story_chapters c on c.id::text = r.value and c.story_id = p_story_id;
+    join public.story_chapters c on c.id::text = r.value and c.story_id = p_story_id
+   where not exists (select 1 from public.user_chapter_progress u
+                      where u.user_id = v_user and u.chapter_id = c.id and u.reset_at is not null and u.read_at <= u.reset_at);
 
   select * into v_row from public.user_story_progress where user_id = v_user and story_id = p_story_id for update;
   if not found then
@@ -68,8 +71,8 @@ GRANT ALL ON FUNCTION public.fc_stories_save_reading_position(p_story_id uuid, p
 comment on function public.fc_stories_save_reading_position(p_story_id uuid, p_chapter_id uuid, p_paragraph_id uuid, p_char_offset integer, p_paragraph_position integer, p_ratio double precision, p_read_chapter_ids jsonb, p_read_at timestamp with time zone) is '
 domain: stories
 primary_entity: user_story_progress
-purpose: Save the caller''s reading position in a story, merged with the server''s - the newest read_at keeps the position, read chapters are the union; saved or stale (STY-16, STY-17, AC-ST19, AC-ST20)
-reads: stories, story_chapters, story_paragraphs, user_story_progress
+purpose: Save the caller''s reading position in a story, merged with the server''s - the newest read_at keeps the position, read chapters are the union, less the chapters reset and not read since; saved or stale (STY-16, STY-17, STY-20, AC-ST19, AC-ST20)
+reads: stories, story_chapters, story_paragraphs, user_story_progress, user_chapter_progress
 writes: user_story_progress
 access: authenticated (own row)
 sync_impact: user_stories

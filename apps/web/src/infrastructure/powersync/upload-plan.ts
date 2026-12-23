@@ -17,6 +17,7 @@ export type UploadAction =
   | { kind: 'deleteExamTarget'; targetId: string }
   | { kind: 'saveReadingPosition'; progressId: string }
   | { kind: 'saveChapterPosition'; progressId: string }
+  | { kind: 'resetChapterProgress'; reset: { p_chapter_id: unknown; p_reset_at: unknown } }
   | { kind: 'saveEbookLibrary'; libraryId: string }
   | { kind: 'saveEbookBookProgress'; progressId: string }
   | { kind: 'saveEbookChapterProgress'; progressId: string }
@@ -115,6 +116,12 @@ export function planUpload(entry: CrudEntry): UploadAction {
 
   if (entry.table === 'user_chapter_progress') {
     return entry.op === UpdateType.DELETE ? { kind: 'skip', reason: 'a place in a chapter is never deleted' } : { kind: 'saveChapterPosition', progressId: entry.id }
+  }
+
+  if (entry.table === 'story_chapter_resets') {
+    if (entry.op !== UpdateType.PUT) return { kind: 'skip', reason: 'story_chapter_resets is insert-only' }
+    const { chapter_id, reset_at } = entry.opData ?? {}
+    return { kind: 'resetChapterProgress', reset: { p_chapter_id: chapter_id, p_reset_at: reset_at } }
   }
 
   const ebookAction = planEbookUpload(entry)

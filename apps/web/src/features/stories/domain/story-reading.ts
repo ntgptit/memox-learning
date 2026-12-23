@@ -1,4 +1,4 @@
-import type { ChapterPlaces, ReadingPosition } from './reading-position'
+import { isStartPlace, type ChapterPlaces, type ReadingPosition } from './reading-position'
 import type { StorySummary } from './story-catalogue'
 
 export interface ChapterLink {
@@ -28,7 +28,7 @@ export type ChapterState = 'read' | 'current' | 'new' | 'unread'
 
 export function chapterState(chapter: ChapterLink, position: ReadingPosition, now: Date, places: ChapterPlaces): ChapterState {
   if (position.readChapterIds.includes(chapter.id)) return 'read'
-  if (position.chapterId === chapter.id || places[chapter.id] !== undefined) return 'current'
+  if ((position.chapterId === chapter.id && !isStartPlace(position)) || places[chapter.id] !== undefined) return 'current'
   if (chapter.firstPublishedAt === null) return 'unread'
   const ageMs = now.getTime() - new Date(chapter.firstPublishedAt).getTime()
   return ageMs >= 0 && ageMs <= NEW_CHAPTER_DAYS * 86_400_000 ? 'new' : 'unread'

@@ -48,6 +48,7 @@ function props(overrides: Partial<StoryPageViewProps> = {}): StoryPageViewProps 
     offline: false,
     libraryBusy: false,
     onToggleLibrary: vi.fn(),
+    onResetChapter: vi.fn(),
     onRetry: vi.fn(),
     words: { status: 'ready', words: [word('기차'), word('창밖')], picked: new Set(), shown: 20, onToggle: vi.fn(), onPickAll: vi.fn(), onPickNone: vi.fn(), onMore: vi.fn(), onAdd: vi.fn() },
     ...overrides,
@@ -81,6 +82,20 @@ describe('StoryPageView (S32, SCR-C-STORY)', () => {
     expect(chapters[0]).toHaveAccessibleName(/Chương 1: 봄방학.*Đã đọc/)
     expect(chapters[1]).toHaveAttribute('href', '/stories/s1/chapters/c2')
     expect(screen.getByText('봄방학')).toHaveAttribute('lang', 'ko')
+    assertScreenContracts(container)
+  })
+
+  it('resets one chapter after asking, and only offers it where there is progress (ACT-C-STORY-CHAPTER-RESET, AC-ST27)', async () => {
+    const onResetChapter = vi.fn()
+    const chapters = [...model().chapters, { id: 'c3', number: 3, title: '바다', state: 'unread' as const, wordCount: 100, readingMinutes: 1 }]
+    const { container } = await renderWithRouter(<StoryPageView {...props({ model: model({ chapters }), onResetChapter })} />)
+    expect(screen.getAllByRole('button', { name: /Đặt lại tiến độ/ })).toHaveLength(2)
+    await userEvent.click(screen.getByRole('button', { name: 'Đặt lại tiến độ chương 1' }))
+    await userEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Huỷ' }))
+    expect(onResetChapter).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: 'Đặt lại tiến độ chương 1' }))
+    await userEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Đặt lại' }))
+    expect(onResetChapter).toHaveBeenCalledExactlyOnceWith('c1')
     assertScreenContracts(container)
   })
 

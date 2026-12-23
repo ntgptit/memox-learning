@@ -36,7 +36,7 @@ describe('chapterState', () => {
 
   it('marks read before current, and current before new', () => {
     expect(chapterState(chapter, { ...START_POSITION, chapterId: 'c1', readChapterIds: ['c1'] }, now, {})).toBe('read')
-    expect(chapterState(chapter, { ...START_POSITION, chapterId: 'c1' }, now, {})).toBe('current')
+    expect(chapterState(chapter, { ...START_POSITION, chapterId: 'c1', paragraphId: 'p1', paragraphPosition: 1 }, now, {})).toBe('current')
     expect(chapterState(chapter, START_POSITION, now, {})).toBe('new')
   })
 
@@ -49,6 +49,10 @@ describe('chapterState', () => {
   it('is plain once older than a week or without a publish date', () => {
     expect(chapterState({ ...chapter, firstPublishedAt: '2026-11-20T00:00:00.000Z' }, START_POSITION, now, {})).toBe('unread')
     expect(chapterState({ ...chapter, firstPublishedAt: null }, START_POSITION, now, {})).toBe('unread')
+  })
+
+  it('is not being read after a reset, even where the story stopped (STY-20)', () => {
+    expect(chapterState({ ...chapter, firstPublishedAt: null }, { ...START_POSITION, chapterId: 'c1', readAt: now.toISOString() }, now, {})).toBe('unread')
   })
 })
 
