@@ -208,6 +208,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Cấm các class focus-visible:ring-* cạnh tranh trên trường nhập và focus-visible:border-ring trên Button/TabsTrigger/Toggle/Badge. ([2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus))
 - [ ] `test`: Nút đặt lại đứng ngay sau nhãn của chương, không nằm trong link, và mũi tên là phần tử cuối của hàng. ([2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced))
 - [ ] `guard`: verify:screen hiểu link rỗng phủ cả hàng không che chữ, và vẫn bắt link có nền hay có chữ riêng. ([2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced))
+- [ ] `guard`: Luật `table-scroll` coi mọi bảng phải vuốt ngang là lỗi, ở trang mẫu trong gate và ở chương thật. ([2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout))
 - [ ] `guard`: Bước `ebook-layout` của `pnpm gate` dựng trang mẫu có đủ các tổ hợp trên, cho mọi volume, bằng Chromium thật ở 360 và 1440 px; mỗi luật tự kiểm trên một ví dụ hỏng. ([2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout))
 - [ ] `tooling`: Cùng bộ luật chạy trên chương thật trong `grid-ebook.mjs`, nên tổ hợp mới lộ ra ở sách thật được thêm vào trang mẫu bằng đúng luật đã bắt nó. ([2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout))
 - [ ] `test`: Mở mỗi chương thì trang về đầu đúng một lần. ([2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll))
@@ -1428,8 +1429,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **Nguyên nhân gốc:**
   Không có kiểm tra bố cục nào bằng trình duyệt thật ở mức component trong cổng trước merge, nên lỗi của component chỉ thấy được ở bước cuối, trên từng chương sách.
 - **Cách sửa:**
-  Bản dịch của hàng thành một hàng phụ trải hết bề rộng; ô chữ dài, đuôi ngữ pháp và nhãn nhóm có bề rộng tối thiểu; đệm ô nhỏ hơn ở 360 px; bảng còn phải cuộn thì mờ dần
-  mép phải; O/X vào cột nội dung; khung ảnh giãn đều; ảnh nhỏ căn theo dòng chữ; số câu sát lề; ký hiệu chú thích in một lần.
+  Bản dịch của hàng thành một hàng phụ trải hết bề rộng; ô chữ dài, đuôi ngữ pháp và nhãn nhóm có bề rộng tối thiểu; đệm ô nhỏ hơn ở 360 px; bảng không vừa khung (đo thật bằng `useTableFit`)
+  được thu đệm và chữ nhưng vẫn là bảng; chỉ bảng thu rồi vẫn tràn mới đổi sang thẻ theo hàng (chủ dự án chốt 2026-12-23: không lạm dụng dạng thẻ); lịch 7 ngày giữ dạng lịch với 7 cột đều; O/X vào cột nội dung; khung ảnh giãn đều; ảnh nhỏ căn theo dòng chữ; số câu sát lề; ký hiệu chú thích in một lần.
 - **Phát hiện thế nào:**
   Kẻ lưới 8 px lên bản dựng cục bộ đọc dữ liệu thật rồi đo toạ độ chữ và khung; `grid-ebook.mjs` báo xanh vì chỉ đo cạnh trong từng ô, không đo quan hệ
   giữa các phần tử cùng hàng.
@@ -1444,9 +1445,10 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `fixed` packages/ebook-templates/src/core/blocks/exercise-table.tsx (nhãn nhóm có bản dịch): Bề rộng tối thiểu trước đó không tính bản dịch của nhãn.
   - `not_applicable` packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/q53-infographic.tsx: Bảng số liệu ngắn, ô toàn số; guard đo fixture của volume TOPIK không báo lỗi.
 - **Phòng ngừa:**
+  - `guard`: Luật `table-scroll` coi mọi bảng phải vuốt ngang là lỗi, ở trang mẫu trong gate và ở chương thật. (`tools/ebook-pipeline/reading-rules.mjs`)
   - `guard`: Bước `ebook-layout` của `pnpm gate` dựng trang mẫu có đủ các tổ hợp trên, cho mọi volume, bằng Chromium thật ở 360 và 1440 px; mỗi luật tự kiểm trên một ví dụ hỏng. (`packages/ebook-templates/tests/layout/layout-check.mjs`)
   - `tooling`: Cùng bộ luật chạy trên chương thật trong `grid-ebook.mjs`, nên tổ hợp mới lộ ra ở sách thật được thêm vào trang mẫu bằng đúng luật đã bắt nó. (`tools/ebook-pipeline/reading-rules.mjs`)
-- **File liên quan:** `packages/ebook-templates/src/core/blocks/content-blocks.tsx`, `packages/ebook-templates/src/core/blocks/exercise-choice.tsx`, `packages/ebook-templates/src/core/blocks/exercise-table.tsx`, `packages/ebook-templates/src/core/blocks/exercise-session.tsx`, `packages/ebook-templates/src/core/blocks/exercise-groups.tsx`, `packages/ebook-templates/src/core/blocks/chart-block.tsx`, `packages/ebook-templates/src/core/kit/context.tsx`, `packages/ebook-templates/src/core/primitives/book-table-notes.tsx`, `packages/ebook-templates/src/series/korean-general/kit.tsx`
+- **File liên quan:** `packages/ebook-templates/src/core/blocks/content-blocks.tsx`, `packages/ebook-templates/src/core/blocks/exercise-choice.tsx`, `packages/ebook-templates/src/core/blocks/exercise-table.tsx`, `packages/ebook-templates/src/core/blocks/exercise-session.tsx`, `packages/ebook-templates/src/core/blocks/exercise-groups.tsx`, `packages/ebook-templates/src/core/blocks/chart-block.tsx`, `packages/ebook-templates/src/core/kit/context.tsx`, `packages/ebook-templates/src/core/primitives/book-table-notes.tsx`, `packages/ebook-templates/src/core/primitives/book-table-stack.ts`, `packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/ranking-table.tsx`, `packages/ebook-templates/src/series/korean-general/kit.tsx`
 - **Thẻ:** `ebook`, `layout`, `table`, `alignment`, `mobile`, `grid`
 
 <a id="2026-12-23-ebook-reader-answer-test-fails-under-load"></a>

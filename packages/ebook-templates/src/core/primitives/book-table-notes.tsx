@@ -39,7 +39,7 @@ export function BookTableRowNote({
   return (
     <tr data-table-row-note="" className={rowClassName}>
       <td colSpan={columnCount - coveredColumns} className={cellClassName}>
-        <p className="tr-translation-vi eb-muted-ink sticky left-1.5 max-w-[calc(100cqi-2rem)] text-pretty text-xs font-normal leading-5 sm:left-4">
+        <p className="tr-translation-vi eb-muted-ink sticky left-2 max-w-[calc(100cqi-2rem)] text-pretty text-xs font-normal leading-5 sm:left-4">
           {renderInlineEmphasis(note)}
         </p>
       </td>
@@ -78,7 +78,7 @@ const GRAMMAR_ENDING = /^[-–].{7,}/
 
 export function BookTableCellText({ text, children }: { text: string; children: ReactNode }): ReactNode {
   const trimmed = text.trim()
-  if (trimmed.length >= LONG_CELL_TEXT) return <div className="min-w-24">{children}</div>
-  if (GRAMMAR_ENDING.test(trimmed)) return <div className="min-w-18">{children}</div>
+  if (trimmed.length >= LONG_CELL_TEXT) return <div data-cell-floor="" className="min-w-24">{children}</div>
+  if (GRAMMAR_ENDING.test(trimmed)) return <div data-cell-floor="" className="min-w-18">{children}</div>
   return children
 }

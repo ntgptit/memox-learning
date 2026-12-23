@@ -2,14 +2,14 @@
 // Shared by the component guard (packages/ebook-templates/tests/layout/layout-check.mjs, run by `pnpm gate`, no backend) and grid-ebook.mjs (published chapters).
 //
 //   squashed-cell   a table cell so narrow that its text runs down in a column of 5+ lines
-//   scroll-cue      a table cut at the right edge, by any amount, with nothing that says more columns follow
+//   table-scroll    a table that has to be swiped sideways: on a narrow screen it must change shape instead (cards per row, fixed calendar)
 //   choice-indent   answer buttons under a question that do not start where the question text starts
 //   figure-row      picture frames side by side with different heights
 //   number-thumb    an item number that is not level with the thumbnail beside it
 //   group-number    a group number that is not level with the first line of the framed text beside it
 //   number-inset    an item number that does not start on the left edge of its row
 //   caption-repeat  a caption that prints its marker twice ("ⓐ · ⓐ …")
-export const READING_RULES = ['squashed-cell', 'scroll-cue', 'choice-indent', 'figure-row', 'number-thumb', 'group-number', 'number-inset', 'caption-repeat']
+export const READING_RULES = ['squashed-cell', 'table-scroll', 'choice-indent', 'figure-row', 'number-thumb', 'group-number', 'number-inset', 'caption-repeat']
 
 /** Runs in the page (page.evaluate): self-contained, reads the DOM only. Returns [{ rule, page, delta, text }]. */
 export function collectReadingReport() {
@@ -50,7 +50,7 @@ export function collectReadingReport() {
     while (frame && !['auto', 'scroll'].includes(getComputedStyle(frame).overflowX)) frame = frame.parentElement
     if (!frame) continue
     const overflow = frame.scrollWidth - frame.clientWidth
-    if (overflow > 1 && !(parseFloat(getComputedStyle(frame).getPropertyValue('--eb-scroll-fade')) > 0)) add('scroll-cue', table, overflow)
+    if (overflow > 1) add('table-scroll', table, overflow)
   }
 
   for (const item of all('[data-choice-layout="binary-compact"]')) {

@@ -14,6 +14,8 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO = resolve(HERE, '../../../..')
 const BOOKS = ['korean-general/book-1', 'korean-general/book-2', 'korean-general/book-3', 'korean-general/book-4', 'korean-general/book-5', 'korean-general/book-6', 'topik/topik-2-recipe']
 const WIDTHS = [360, 1440]
+/** Cards per row are the last resort: only the tables that stay too wide after shrinking may use them, and only on a phone. */
+const STACKED = { 360: ['lay-column-groups', 'lay-chart'], 1440: [] }
 
 /** One broken layout per rule: a rule that stops finding its own example would let everything pass. */
 const BROKEN = `<body style="margin:0;font:14px/20px sans-serif"><div data-page-id="broken" style="width:600px">
@@ -82,6 +84,8 @@ try {
       })
       const report = await page.evaluate(collectReadingReport)
       for (const entry of report) failures.push(`${book} ${String(width)}px ${entry.rule} ${entry.page}: ${String(entry.delta)} "${entry.text}"`)
+      const stacked = await page.evaluate(() => [...document.querySelectorAll('[data-page-id="layout-guard"] [data-table-fit="stacked"]')].map((el) => el.closest('[data-block]').dataset.block))
+      if (stacked.join() !== STACKED[width].join()) failures.push(`${book} ${String(width)}px tables shown as cards: ${stacked.join(', ') || 'none'} (expected ${STACKED[width].join(', ') || 'none'})`)
       if (shots !== undefined) await page.locator('[data-page-id="layout-guard"]').screenshot({ path: join(shots, `${book.replaceAll('/', '-')}-${String(width)}.png`) })
     }
     await page.close()

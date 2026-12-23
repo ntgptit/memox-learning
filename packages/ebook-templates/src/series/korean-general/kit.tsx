@@ -6,6 +6,7 @@ import { textbookStrategies } from '../../core/strategies/defaults.tsx'
 import { renderInlineEmphasis, stripInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
 import { BookTableColumnGroupRow, type BookTableColumnGroup } from '../../core/primitives/book-table-groups.tsx'
 import { BookTableRowNote, spansWithRowNotes } from '../../core/primitives/book-table-notes.tsx'
+import { isCalendarTable, stackedCellProps, useTableFit, type BookTableColumn } from '../../core/primitives/book-table-stack.ts'
 import type {
   EbookCoreKit,
   EbookOptionalCapabilities,
@@ -145,7 +146,7 @@ function SeriesHangeulStrokeTable({ caption, rows }: { caption?: string; rows: r
   const colSound = host.t('ebook.hangeul.colSound')
   const colStrokes = host.t('ebook.hangeul.colStrokes')
   return (
-    <div tabIndex={0} role="region" aria-label={stripInlineEmphasis(caption) ?? colStrokes} data-table-scroll="" className="overflow-x-auto rounded-2xl border border-border">
+    <div tabIndex={0} role="region" aria-label={stripInlineEmphasis(caption) ?? colStrokes} className="overflow-x-auto rounded-2xl border border-border">
       <table className="w-full border-collapse text-left text-sm">
         {caption ? (
           <caption className="kg-example-frame border-b border-border px-4 py-2 text-left text-pretty text-sm font-bold">
@@ -337,6 +338,7 @@ function SeriesCueTable({
   firstCellSpans,
   secondCellSpans,
   rowNotes,
+  columns,
   headerHidden = false,
 }: {
   caption?: string
@@ -348,14 +350,16 @@ function SeriesCueTable({
   firstCellSpans?: readonly number[]
   secondCellSpans?: readonly number[]
   rowNotes?: readonly (string | undefined)[]
+  columns?: readonly BookTableColumn[]
   headerHidden?: boolean
 }) {
+  const { frameRef, frameProps } = useTableFit()
   const firstSpans = spansWithRowNotes(firstCellSpans, rowNotes)
   const secondSpans = spansWithRowNotes(secondCellSpans, rowNotes)
   const host = useHost()
   return (
     <div tabIndex={0} role="region" aria-label={stripInlineEmphasis(caption) ?? host.t('ebook.table.label')} className="flex flex-col gap-1.5 overflow-x-auto">
-      <div data-table-scroll="" className="@container overflow-x-auto rounded-2xl border border-border">
+      <div ref={frameRef} {...frameProps} data-table-calendar={isCalendarTable(headers) ? '' : undefined} className="@container overflow-x-auto rounded-2xl border border-border">
         <table className="w-full border-collapse text-left text-sm">
           {caption || badge ? (
             <caption className="kg-example-frame border-b border-border px-4 py-2 text-left text-pretty text-sm font-bold">
@@ -366,10 +370,10 @@ function SeriesCueTable({
             </caption>
           ) : null}
           <thead>
-            <BookTableColumnGroupRow groups={columnGroups} rowClassName="kg-example-frame border-b border-border" cellClassName="px-1.5 sm:px-4 py-2.5 sm:whitespace-nowrap font-bold" />
+            <BookTableColumnGroupRow groups={columnGroups} rowClassName="kg-example-frame border-b border-border" cellClassName="px-2 sm:px-4 py-2.5 sm:whitespace-nowrap font-bold" />
             <tr className={headerHidden ? 'sr-only' : 'kg-example-frame border-b border-border'}>
               {headers.map((header, idx) => (
-                <th key={`${renderInlineEmphasis(header)}-${String(idx)}`} className="px-1.5 sm:px-4 py-2.5 sm:whitespace-nowrap font-bold">
+                <th key={`${renderInlineEmphasis(header)}-${String(idx)}`} className="px-2 sm:px-4 py-2.5 sm:whitespace-nowrap font-bold">
                   {renderInlineEmphasis(header)}
                 </th>
               ))}
@@ -392,7 +396,7 @@ function SeriesCueTable({
                             ? span1
                             : undefined
                       return (
-                        <td key={cIdx} rowSpan={rowSpan} className="px-1.5 sm:px-4 py-2.5">
+                        <td key={cIdx} {...stackedCellProps(columns?.[cIdx], cIdx)} rowSpan={rowSpan} className="px-2 sm:px-4 py-2.5">
                           {cell}
                         </td>
                       )
@@ -405,7 +409,7 @@ function SeriesCueTable({
                     firstCellSpans={firstCellSpans}
                     secondCellSpans={secondCellSpans}
                     rowClassName="border-b border-border last:border-b-0"
-                    cellClassName="px-1.5 sm:px-4 pb-2.5"
+                    cellClassName="px-2 sm:px-4 pb-2.5"
                   />
                 </Fragment>
               )

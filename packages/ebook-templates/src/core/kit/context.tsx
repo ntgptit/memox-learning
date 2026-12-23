@@ -12,6 +12,7 @@ import type {
 import { renderInlineEmphasis, stripInlineEmphasis } from '../primitives/book-inline-text.tsx'
 import { BookTableColumnGroupRow, type BookTableColumnGroup } from '../primitives/book-table-groups.tsx'
 import { BookTableRowNote, spansWithRowNotes } from '../primitives/book-table-notes.tsx'
+import { isCalendarTable, stackedCellProps, useTableFit, type BookTableColumn } from '../primitives/book-table-stack.ts'
 import { fallbackReadingKit } from './reading/index.tsx'
 import type { EbookStrategies } from '../strategies/contracts.ts'
 
@@ -21,7 +22,7 @@ function DefaultHangeulStrokeTable({ caption, rows }: { caption?: string; rows: 
   const colSound = ctx ? ctx.host.t('ebook.hangeul.colSound') : DEFAULT_EBOOK_I18N['ebook.hangeul.colSound']
   const colStrokes = ctx ? ctx.host.t('ebook.hangeul.colStrokes') : DEFAULT_EBOOK_I18N['ebook.hangeul.colStrokes']
   return (
-    <div tabIndex={0} role="region" aria-label={stripInlineEmphasis(caption) ?? colStrokes} data-table-scroll="" className="overflow-x-auto rounded-xl border border-border">
+    <div tabIndex={0} role="region" aria-label={stripInlineEmphasis(caption) ?? colStrokes} className="overflow-x-auto rounded-xl border border-border">
       <table className="w-full border-collapse text-left text-sm">
         {caption ? <caption className="border-b border-border bg-muted/40 px-3 py-2 text-left font-semibold text-foreground">{renderInlineEmphasis(caption)}</caption> : null}
         <thead>
@@ -68,6 +69,7 @@ function DefaultCueTable({
   firstCellSpans,
   secondCellSpans,
   rowNotes,
+  columns,
   headerHidden = false,
 }: {
   caption?: string
@@ -79,18 +81,20 @@ function DefaultCueTable({
   firstCellSpans?: readonly number[]
   secondCellSpans?: readonly number[]
   rowNotes?: readonly (string | undefined)[]
+  columns?: readonly BookTableColumn[]
   headerHidden?: boolean
 }) {
+  const { frameRef, frameProps } = useTableFit()
   const firstSpans = spansWithRowNotes(firstCellSpans, rowNotes)
   const secondSpans = spansWithRowNotes(secondCellSpans, rowNotes)
   const ctx = useContext(EbookRenderContext)
   const label = caption ?? (ctx ? ctx.host.t('ebook.table.label') : DEFAULT_EBOOK_I18N['ebook.table.label'])
   return (
     <div tabIndex={0} role="region" aria-label={stripInlineEmphasis(label)} className="flex flex-col gap-1.5 overflow-x-auto">
-      <div data-table-scroll="" className="@container overflow-x-auto rounded-xl border border-border">
+      <div ref={frameRef} {...frameProps} data-table-calendar={isCalendarTable(headers) ? '' : undefined} className="@container overflow-x-auto rounded-xl border border-border">
         <table className="w-full border-collapse text-left text-sm">
           {caption || badge ? (
-            <caption className="border-b border-border bg-muted/40 px-1.5 sm:px-3 py-2 text-left font-semibold text-foreground">
+            <caption className="border-b border-border bg-muted/40 px-2 sm:px-3 py-2 text-left font-semibold text-foreground">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 {caption ? <span>{renderInlineEmphasis(caption)}</span> : null}
                 {badge ? <span className="text-xs font-medium text-muted-foreground">{renderInlineEmphasis(badge)}</span> : null}
@@ -98,10 +102,10 @@ function DefaultCueTable({
             </caption>
           ) : null}
           <thead>
-            <BookTableColumnGroupRow groups={columnGroups} rowClassName="border-b border-border bg-muted/50" cellClassName="px-1.5 sm:px-3 py-2 sm:whitespace-nowrap font-semibold text-foreground" />
+            <BookTableColumnGroupRow groups={columnGroups} rowClassName="border-b border-border bg-muted/50" cellClassName="px-2 sm:px-3 py-2 sm:whitespace-nowrap font-semibold text-foreground" />
             <tr className={headerHidden ? 'sr-only' : 'border-b border-border bg-muted/50'}>
               {headers.map((header, idx) => (
-                <th key={`${header}-${String(idx)}`} className="px-1.5 sm:px-3 py-2 sm:whitespace-nowrap font-semibold text-foreground">
+                <th key={`${header}-${String(idx)}`} className="px-2 sm:px-3 py-2 sm:whitespace-nowrap font-semibold text-foreground">
                   {renderInlineEmphasis(header)}
                 </th>
               ))}
@@ -124,7 +128,7 @@ function DefaultCueTable({
                             ? span1
                             : undefined
                       return (
-                        <td key={cellIdx} rowSpan={rowSpan} className="px-1.5 sm:px-3 py-2 text-foreground">
+                        <td key={cellIdx} {...stackedCellProps(columns?.[cellIdx], cellIdx)} rowSpan={rowSpan} className="px-2 sm:px-3 py-2 text-foreground">
                           {cell}
                         </td>
                       )
@@ -137,7 +141,7 @@ function DefaultCueTable({
                     firstCellSpans={firstCellSpans}
                     secondCellSpans={secondCellSpans}
                     rowClassName="border-b border-border last:border-b-0"
-                    cellClassName="px-1.5 sm:px-3 pb-2.5"
+                    cellClassName="px-2 sm:px-3 pb-2.5"
                   />
                 </Fragment>
               )
@@ -177,7 +181,7 @@ export const defaultOptionalCapabilities: Required<EbookOptionalCapabilities> = 
       ))}
     </div>
   ),
-  CueTable: ({ caption, badge, footnote, headers, rows, columnGroups, firstCellSpans, secondCellSpans, rowNotes, headerHidden }) => (
+  CueTable: ({ caption, badge, footnote, headers, rows, columnGroups, firstCellSpans, secondCellSpans, rowNotes, columns, headerHidden }) => (
     <DefaultCueTable
       caption={caption}
       badge={badge}
@@ -188,6 +192,7 @@ export const defaultOptionalCapabilities: Required<EbookOptionalCapabilities> = 
       firstCellSpans={firstCellSpans}
       secondCellSpans={secondCellSpans}
       rowNotes={rowNotes}
+      columns={columns}
       headerHidden={headerHidden}
     />
   ),

@@ -97,6 +97,30 @@ const blocks: EbookBlock[] = [
     },
   },
   {
+    blockId: 'lay-calendar-events',
+    kind: 'cue-table',
+    payload: {
+      headers: ['일', '월', '화', '수', '목', '금', '토'],
+      rows: [
+        { lineId: 'cev-1', cells: ['11', '12', '13 (한국어 시험)', '14', '15', '16 (민준 생일)', '17 (동아리 모임)'] },
+        { lineId: 'cev-2', cells: ['18', '19', '20', '21', '22', '23 (한글날)', '24'] },
+      ],
+    },
+  },
+  {
+    blockId: 'lay-column-groups',
+    kind: 'cue-table',
+    payload: {
+      caption: '지역별 방문객',
+      columnGroups: [{ label: '', span: 1 }, { label: '작년', span: 2 }, { label: '올해', span: 2 }],
+      headers: ['지역', '방문객', '숙박 여행', '방문객', '숙박 여행'],
+      rows: [
+        { lineId: 'cgr-1', cells: ['제주도', '1,240,000명', '860,000명', '1,310,000명', '905,000명'] },
+        { lineId: 'cgr-2', cells: ['강원도', '980,000명', '410,000명', '1,020,000명', '455,000명'] },
+      ],
+    },
+  },
+  {
     blockId: 'lay-grouped',
     kind: 'cue-table',
     payload: {
@@ -218,6 +242,7 @@ export const LAYOUT_PAGE: EbookChapterDocument['pages'][number] = {
 export const LAYOUT_TRANSLATIONS_VI: Readonly<Record<string, string>> = {
   'line:cal-1': 'Tuần 1: thứ năm ngày 1 – thứ bảy ngày 3',
   'line:cal-2': 'Tuần 2: chủ nhật ngày 4 – thứ bảy ngày 10',
+  'line:cev-1': 'Tuần 3: thứ ba ngày 13 là ngày thi tiếng Hàn',
   'line:grp-1': 'Chi tiêu: tiền ăn chiếm 40.8 phần trăm tổng số tiền đã tiêu trong tháng',
   'line:grp-2': 'Chi tiêu: tiền đi lại chiếm 22.6 phần trăm tổng số tiền đã tiêu trong tháng',
   'chartCategory:lay-chart:health': 'Tình trạng sức khỏe',

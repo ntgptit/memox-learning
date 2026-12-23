@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
 
 import { useEbookRenderContext, useHost, useKit } from '../kit/context.tsx'
-import { BookRevealDisclosure, BookTableCellText, BookTableGroupLabel, renderInlineEmphasis, stripInlineEmphasis } from '../primitives/index.ts'
+import { BookRevealDisclosure, BookTableCellText, BookTableGroupLabel, sizeOfTexts, tableColumns, renderInlineEmphasis, stripInlineEmphasis } from '../primitives/index.ts'
 import {
+  cueTableCellText,
   isKnownEbookBlockKind,
   UNSUPPORTED_BLOCK_TYPE_ID,
   assertNever,
@@ -1079,6 +1080,11 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
             }),
           )}
           rowNotes={block.payload.rows.map((row) => tr(translationKey.line(row.lineId)))}
+          columns={tableColumns(
+            block.payload.headers,
+            (colIdx) => sizeOfTexts(block.payload.rows.map((row) => cueTableCellText(row.cells[colIdx] ?? ''))),
+            block.payload.columnGroups,
+          )}
           columnGroups={block.payload.columnGroups}
           firstCellSpans={firstSpans}
           secondCellSpans={secondSpans}

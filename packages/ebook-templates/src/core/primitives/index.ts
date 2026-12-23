@@ -33,5 +33,6 @@ export {
 } from './book-reveal-disclosure.tsx'
 export { BookTableColumnGroupRow, BookTableGroupLabel, type BookTableColumnGroup } from './book-table-groups.tsx'
 export { BookTableCellText, BookTableRowNote, mergeRowNotesIntoLastCell, spansWithRowNotes } from './book-table-notes.tsx'
+export { isCalendarTable, sizeOfTexts, stackedCellProps, tableColumns, useTableFit, type BookTableColumn } from './book-table-stack.ts'
 export { BookTranslationSource, type BookTranslationSourceProps } from './book-translation-source.tsx'
 export { BookWriteArea, type BookWriteAreaProps } from './book-write-area.tsx'
