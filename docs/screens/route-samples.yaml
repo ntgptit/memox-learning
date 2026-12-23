@@ -371,6 +371,8 @@ states:
   ST-C-EXAM-HUB-LOADED: route
   # Two formats side by side (seed exams-formats: TOPIK I beside TOPIK II), so the formats row is a row (R2 follow-up, Lead 2026-12-11).
   ST-C-EXAM-HUB-FORMATS: {path: /exams, flags: --signed-in yes --seed exams-formats}
+  # The exams seed without an attempt in progress: the dark block offers the newest exam instead of a resume.
+  ST-C-EXAM-HUB-NEWEST: {path: /exams, flags: --signed-in yes --seed exams:0}
   ST-C-EXAM-OPEN-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
   ST-C-EXAM-OPEN-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
   ST-C-EXAM-OPEN-EMPTY: empty

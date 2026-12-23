@@ -18,6 +18,7 @@ export const DEFAULT_READER_SURFACE: ReaderSurfaceMode = 'default'
 export const DEFAULT_READER_LINE_HEIGHT: ReaderLineHeight = 'normal'
 export const DEFAULT_READER_FONT_FAMILY: ReaderFontFamily = 'sans'
 export const DEFAULT_READER_INLINE_COMMENTS = true
+export const DEFAULT_READER_INLINE_TRANSLATIONS = true
 
 export function isReaderTheme(value: unknown): value is ReaderTheme {
   return typeof value === 'string' && READER_THEMES.some((entry) => entry === value)

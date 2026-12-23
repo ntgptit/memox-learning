@@ -192,7 +192,7 @@ export function ExerciseItemGroups({
         return (
           <div key={group.groupId} data-item-group={group.groupId} role="group" aria-labelledby={numberId} className="flex flex-col gap-3">
             {renderGroupMaterials(group)}
-            <div className="flex items-start gap-2">
+            <div className={`flex gap-2 ${group.assetId ? 'items-start' : 'items-baseline'}`}>
               <span id={numberId} data-item-group-number="" className="shrink-0">
                 <coreKit.ItemNumber value={groupIdx + 1} />
               </span>

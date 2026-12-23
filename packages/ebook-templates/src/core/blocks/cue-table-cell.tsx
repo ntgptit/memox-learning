@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 import type { EbookRuntimeHost } from '../host/runtime-host.ts'
-import { renderInlineEmphasis, stripInlineEmphasis } from '../primitives/index.ts'
+import { BookTableCellText, renderInlineEmphasis, stripInlineEmphasis } from '../primitives/index.ts'
 import { translationKey, type EbookCueTableCell } from '../schema/index.ts'
 import { AudioTrigger } from './audio-trigger.tsx'
 import { resolveTranslation } from './translation-text.ts'
@@ -13,13 +13,20 @@ function joinLeadingDash(raw: string): string {
   return raw.replace(/(^|[\s(/*_=])([–—-])(?=\S)/g, '$1$2\u2060')
 }
 
+/** `readable` gives a long text the narrowest width it can still be read in. */
+export type CueCellFloor = 'readable' | undefined
+
+function withFloor(text: string, floor: CueCellFloor, content: ReactNode): ReactNode {
+  return floor === 'readable' ? <BookTableCellText text={text}>{content}</BookTableCellText> : content
+}
+
 export function renderCueTableCell(
   host: EbookRuntimeHost,
   blockId: string,
   cell: EbookCueTableCell,
-  opts?: { readonly joinLeadingDash?: boolean },
+  opts?: { readonly joinLeadingDash?: boolean; readonly floor?: CueCellFloor },
 ): ReactNode {
-  if (typeof cell === 'string') return renderInlineEmphasis(opts?.joinLeadingDash ? joinLeadingDash(cell) : cell)
+  if (typeof cell === 'string') return withFloor(cell, opts?.floor, renderInlineEmphasis(opts?.joinLeadingDash ? joinLeadingDash(cell) : cell))
   const hasText = cell.text.trim().length > 0
   const cellTranslation = cell.cellId
     ? resolveTranslation(host, translationKey.cell(blockId, cell.cellId), hasText ? cell.text : undefined, {
@@ -68,7 +75,7 @@ export function renderCueTableCell(
 
   const hasSpeakers = cell.lines?.some((line) => line.speaker !== undefined) ?? false
   const hasExtras = Boolean(cell.assetId || cell.lines?.length || cellTranslation || showEmptySourceEn)
-  if (!hasExtras) return mainLine
+  if (!hasExtras) return cell.audioCue ? mainLine : withFloor(cell.text, opts?.floor, mainLine)
 
   return (
     <div data-cue-cell-stack="" className="flex flex-col gap-1">

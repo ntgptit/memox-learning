@@ -12,6 +12,7 @@ import type {
   EbookExampleBoxVariant,
   EbookPageSide,
 } from '../schema/index.ts'
+import type { BookTableColumn } from '../primitives/book-table-stack.ts'
 import type { EbookStrategies } from '../strategies/contracts.ts'
 
 export type EbookRenderMode = 'crafted' | 'reading' | 'sheet'
@@ -188,6 +189,9 @@ export interface EbookOptionalCapabilities {
     firstCellSpans?: readonly number[]
     secondCellSpans?: readonly number[]
     cellMeta?: readonly (readonly { rowSpan?: number; colSpan?: number; tone?: string }[])[]
+    /** Translation of a whole row, one per row. */
+    rowNotes?: readonly (string | undefined)[]
+    columns?: readonly BookTableColumn[]
     headerHidden?: boolean
     rowHeader?: boolean
     headerColumns?: number

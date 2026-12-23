@@ -11,6 +11,7 @@ import {
   type EbookExerciseBlock,
 } from '../schema/index.ts'
 import type { ExerciseQuestionGroupRef } from '../strategies/contracts.ts'
+import type { EbookStrategies } from '../strategies/contracts.ts'
 import { EbookFlagSvg } from './flags.tsx'
 
 const LEADING_PUNCT_RE = /^([?,.:;!)\]}\u3002\uFF1F\uFF0C\uFF01\uFF1A\uFF1B\uFF09\uFF3D\u300D\u300F\u3009\u300B\u201D\u2019]+)/
@@ -115,13 +116,30 @@ export function BilingualPrompt({
   )
 }
 
+/** Puts a pictogram on the baseline of the text next to it. */
+function TextLevelMedia({ children }: { children: ReactNode }): ReactNode {
+  return (
+    <span className="inline-flex shrink-0 items-center text-sm">
+      <span aria-hidden="true" className="w-0">{'\u200b'}</span>
+      {children}
+    </span>
+  )
+}
+
 export function renderItemMedia(
-  { host, capabilities }: { readonly host: EbookRuntimeHost; readonly capabilities: ResolvedOptionalCapabilities },
+  {
+    host,
+    capabilities,
+    strategies,
+  }: { readonly host: EbookRuntimeHost; readonly capabilities: ResolvedOptionalCapabilities; readonly strategies: EbookStrategies },
   media: { flagCode?: string; assetId?: string; alt?: string },
   alt: string,
   size?: 'large',
 ): ReactNode {
-  if (media.flagCode) return <EbookFlagSvg code={media.flagCode} />
+  if (media.flagCode) {
+    const flag = <EbookFlagSvg code={media.flagCode} />
+    return strategies.itemPictures === undefined ? <TextLevelMedia>{flag}</TextLevelMedia> : flag
+  }
   if (!media.assetId) return null
   const src = host.resolveMediaUrl(media.assetId)
   const meta = host.resolveMediaMeta?.(media.assetId)
@@ -129,7 +147,7 @@ export function renderItemMedia(
   const rawAlt = useMetaAlt ? meta!.alt! : (media.alt ?? meta?.alt ?? alt)
   const resolvedAlt = stripInlineEmphasis(rawAlt)
   if (src) {
-    return (
+    const picture = (
       <img
         src={src}
         alt={resolvedAlt}
@@ -138,6 +156,7 @@ export function renderItemMedia(
         className={size === 'large' ? 'max-h-56 w-auto max-w-full shrink-0 rounded-lg object-contain' : 'size-8 shrink-0 rounded object-cover'}
       />
     )
+    return size === undefined && strategies.itemPictures === undefined ? <TextLevelMedia>{picture}</TextLevelMedia> : picture
   }
   if (capabilities.MissingPicture === undefined || (size === undefined && !media.alt && !meta?.alt)) return null
   return (

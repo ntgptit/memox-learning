@@ -70,7 +70,7 @@ export function BookTableGroupLabel({
 }): ReactNode {
   if (!translated) return children
   return (
-    <span className="flex flex-col gap-0.5">
+    <span data-cell-floor="" className="flex min-w-16 flex-col gap-0.5">
       <span>{children}</span>
       <span lang={translationLang} className="eb-muted-ink text-pretty text-xs font-normal">
         {renderInlineEmphasis(translated)}

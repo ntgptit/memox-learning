@@ -11,7 +11,7 @@ import selectStudyDayCardIdSql from './sql/select-study-day-card-id.sql?raw';
 import selectStudyDayPairStatIdSql from './sql/select-study-day-pair-stat-id.sql?raw';
 import selectStudyDayIdSql from './sql/select-study-day-id.sql?raw';
 import selectDayTotalsSql from './sql/select-day-totals.sql?raw';
-import selectCardCountsByProgressSql from './sql/select-card-counts-by-progress.sql?raw';
+import selectCardCountsByBoxSql from './sql/select-card-counts-by-box.sql?raw';
 import selectExamScoreHistorySql from './sql/select-exam-score-history.sql?raw';
 
 import insertStudyDayCardSql from './sql/insert-study-day-card.sql?raw';
@@ -94,6 +94,6 @@ export const updatePairStatRepeatingMs = defineStatement(updatePairStatRepeating
 
 export const selectDistinctCardsOfDay = defineStatement<[string], Readonly<{ card_count: number }>>(selectDistinctCardsOfDaySql);
 
-export const selectCardCountsByProgress = defineStatement<[], Readonly<{ percent: number; cards: number }>>(selectCardCountsByProgressSql);
+export const selectCardCountsByBox = defineStatement<[], Readonly<{ position: number; cards: number }>>(selectCardCountsByBoxSql);
 
 export const selectExamScoreHistory = defineStatement<[number], Readonly<{ graded_at: string; total_score: number; max_score: number }>>(selectExamScoreHistorySql);

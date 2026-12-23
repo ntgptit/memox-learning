@@ -1,0 +1,61 @@
+id: 2026-12-23-read-chapter-recounted-from-reading-position
+analysis_version: 2
+title: Chương truyện đã đọc xong bị tính lại theo chỗ đọc hiện tại, tới cuối chương rồi cuộn lên thì mất dấu đã đọc
+status: FIXED
+kind: business
+found_by: user
+severity: major
+area: [stories]
+class: rule-gap
+pattern: spec-rule-gap
+symptom: |
+  Tới cuối chương rồi cuộn ngược lên ngay thì chương không thành "Đã đọc". Mở lại một chương đã đọc và dừng ở giữa thì % của truyện ở "Đọc tiếp" giảm.
+detection: |
+  Người dùng báo. Test đỏ tái hiện cả hai: cuộn tới cuối rồi lên lại trong 2 giây; và chương 3/12 đã đọc có tỉ lệ 0,1 cho 18 % thay vì 25 %.
+reported: |
+  Việc tính là đã đọc xong thì không tính lại. Chỉ cần đi đến cuối chương lần đầu thì đã tính lad đọc xong. Đùng tính lại vì vị trí đọc của chương. Để linh hoạt thì có nút reset tiến độ từng chương là xong
+escape: |
+  Test chỉ kiểm chương được đánh dấu khi người đọc dừng ở cuối, và % khi chương đang đọc dở; không ca nào quay ngược lên hay đọc lại chương đã xong.
+rules: ["docs/product/features/stories.md STY-13"]
+direct_cause: |
+  Dấu đã đọc chỉ được tính lúc ghi, 2 giây sau khi dừng cuộn, từ chỗ đang đứng lúc đó. toContinueReading dùng tỉ lệ của chỗ đọc mà không xem chương đã đọc hay chưa.
+why_chain:
+  - Vì sao mất dấu đã đọc? Lần ghi xảy ra khi người đọc đã cuộn khỏi cuối chương.
+  - Vì sao lần ghi quyết định? Dấu đã đọc được suy ra từ chỗ đọc, không phải một mốc riêng khi tới cuối.
+  - Vì sao % giảm? Công thức của "Đọc tiếp" cũng chỉ lấy tỉ lệ của chỗ đọc.
+  - Vì sao thiết kế như vậy? STY-13 nói khi nào chương thành đã đọc nhưng không nói dấu đó giữ nguyên và ghi vào lúc nào.
+root_cause: |
+  Đặc tả gộp "đã đọc" với "chỗ đang đọc" và không nêu dấu đã đọc là một lần, giữ mãi cho tới khi người đọc đặt lại.
+fix: |
+  Ghi dấu đã đọc ngay lúc tới cuối chương lần đầu và giữ nó ở mọi lần ghi sau; chương đã đọc tính trọn trong % của truyện. Thêm nút đặt lại tiến độ từng chương, kèm RPC và giờ đặt lại ở server để bản ghi cũ không đưa dấu trở lại (STY-13, STY-20).
+regression:
+  risk: medium
+  affected: Ghi chỗ đọc, hợp nhất nhiều máy, nhãn chương, "Đọc tiếp" ở trang chủ và trang Truyện.
+  verified: Unit test của stories và powersync, pnpm test:db, và luồng đọc hết chương rồi đặt lại trên trình duyệt thật ở 360 và 1440 px.
+  ref: supabase/tests/sql/story-chapter-reset.test.sql
+similar:
+  query: "rg -n 'readChapterIds|completion_pct|completed_chapters' apps/web/src/features"
+  results:
+    - where: apps/web/src/features/stories/domain/story-reading.ts chapterState
+      action: not_applicable
+      note: Xem danh sách đã đọc trước chỗ đọc nên nhãn không bị tính lại.
+    - where: apps/web/src/features/ebooks/data/sql (completion_pct)
+      action: not_applicable
+      note: Ebook giữ mức hoàn thành cao nhất ở cả máy (highestPctByChapterRef, Math.max khi gộp) lẫn server (greatest), nên đọc lại không làm giảm.
+prevention:
+  - type: test
+    what: Tới cuối chương thì ghi ngay, cuộn ngược lên vẫn giữ dấu đã đọc.
+    ref: apps/web/src/features/stories/hooks/use-reading-anchor.test.tsx
+  - type: test
+    what: Chương đã đọc tính trọn trong % của truyện dù chỗ đọc ở đâu.
+    ref: apps/web/src/features/stories/domain/continue-reading.test.ts
+  - type: test
+    what: Bản ghi trước lần đặt lại không đưa dấu đã đọc trở lại; đọc lại sau đó thì tính.
+    ref: supabase/tests/sql/story-chapter-reset.test.sql
+files:
+  - apps/web/src/features/stories/hooks/use-reading-anchor.ts
+  - apps/web/src/features/stories/domain/reading-anchor.ts
+  - apps/web/src/features/stories/domain/continue-reading.ts
+  - apps/web/src/features/stories/data/story-repository.ts
+  - supabase/schemas/public/functions/stories/fc_stories_save_reading_position.sql
+tags: [progress, read-mark, reset, chapter, offline]

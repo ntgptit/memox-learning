@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 import type { EbookRuntimeHost } from '../host/runtime-host.ts'
 import { useHost, useKit } from '../kit/context.tsx'
 import { stripInlineEmphasis } from '../primitives/book-inline-text.tsx'
+import { BookTableCellText } from '../primitives/book-table-notes.tsx'
+import { stackedCellProps, useTableFit } from '../primitives/book-table-stack.ts'
 import { translationKey, type EbookBlock, type EbookChartSeries } from '../schema/index.ts'
 import type { ChartPayload, ChartPreparedData, ChartSvgA11yProps } from '../strategies/contracts.ts'
 import { formatChartValue } from './chart-geometry.ts'
@@ -88,9 +90,12 @@ export function ChartBlockView({ block, compact = false }: { block: ChartBlock; 
     frameRef,
   }
 
+  const { frameRef: tableFrameRef, frameProps: tableFrameProps } = useTableFit()
   const renderDataTable = (showTable: boolean): ReactNode => (
     <div
       data-chart-table={showTable ? 'visible' : 'hidden'}
+      ref={tableFrameRef}
+      {...tableFrameProps}
       className={showTable ? 'overflow-x-auto rounded-xl border border-border' : 'sr-only'}
       {...(showTable ? { role: 'region', tabIndex: 0, 'aria-labelledby': captionId } : {})}
     >
@@ -100,11 +105,11 @@ export function ChartBlockView({ block, compact = false }: { block: ChartBlock; 
         </caption>
         <thead>
           <tr className={showTable ? 'border-b border-border bg-muted/50' : undefined}>
-            <th scope="col" className={showTable ? 'px-3 py-2 font-semibold text-foreground' : undefined}>
+            <th scope="col" className={showTable ? 'px-2 sm:px-3 py-2 font-semibold text-foreground' : undefined}>
               {host.t('ebook.chart.category')}
             </th>
             {payload.series.map((series) => (
-              <th key={series.seriesId} scope="col" className={showTable ? 'px-3 py-2 text-right font-semibold text-foreground' : undefined}>
+              <th key={series.seriesId} scope="col" className={showTable ? 'px-2 sm:px-3 py-2 text-right font-semibold text-foreground' : undefined}>
                 {seriesHeader(series)}
               </th>
             ))}
@@ -113,11 +118,11 @@ export function ChartBlockView({ block, compact = false }: { block: ChartBlock; 
         <tbody>
           {categoryTranslations.map(({ category, translated: label }, catIdx) => (
             <tr key={category.categoryId} className={showTable ? 'border-b border-border last:border-b-0' : undefined}>
-              <th scope="row" className={showTable ? 'px-3 py-1.5 font-normal text-foreground' : undefined}>
-                {label ? `${category.label} (${label})` : category.label}
+              <th scope="row" {...stackedCellProps(undefined, 0)} className={showTable ? 'px-2 sm:px-3 py-1.5 font-normal text-foreground' : undefined}>
+                <BookTableCellText text={showTable ? `${category.label}${label ?? ''}` : ''}>{label ? `${category.label} (${label})` : category.label}</BookTableCellText>
               </th>
               {payload.series.map((series) => (
-                <td key={series.seriesId} className={showTable ? 'px-3 py-1.5 text-right tabular-nums text-foreground' : undefined}>
+                <td key={series.seriesId} {...stackedCellProps({ label: seriesHeader(series), size: 'short' }, 1)} className={showTable ? 'px-2 sm:px-3 py-1.5 text-right tabular-nums text-foreground' : undefined}>
                   {formatChartValue(series.values[catIdx] ?? 0)}
                 </td>
               ))}

@@ -67,8 +67,8 @@ describe('synced table lists stay aligned', () => {
     expect(mismatches).toEqual([])
   })
 
-  it('has exactly four upload-only tables: the device log, the inbox marks, the support chat marks and the review reminder receipts', () => {
-    expect(appSchema.tables.filter((table) => table.insertOnly).map((table) => table.name)).toEqual(['client_logs', 'notification_marks', 'support_marks', 'srs_reminder_receipts_queue'])
+  it('has exactly five upload-only tables: the device log, the inbox marks, the support chat marks, the review reminder receipts and the chapter resets', () => {
+    expect(appSchema.tables.filter((table) => table.insertOnly).map((table) => table.name)).toEqual(['client_logs', 'notification_marks', 'support_marks', 'srs_reminder_receipts_queue', 'story_chapter_resets'])
   })
 
   it('covers the 21 learner tables, the 21 exam and curated tables (docs/architecture/offline-sync.md), the 2 inbox tables, the 2 support chat tables, the 12 story tables and the 13 ebook tables, never deleted_rows', () => {

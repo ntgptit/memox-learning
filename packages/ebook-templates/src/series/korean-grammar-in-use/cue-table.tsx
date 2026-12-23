@@ -5,6 +5,7 @@ import { useHost } from '../../core/kit/context.tsx'
 import type { EbookOptionalCapabilities } from '../../core/kit/contract.ts'
 import { DefaultCueTable } from '../../core/primitives/book-cue-table.tsx'
 import { renderInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
+import { mergeRowNotesIntoLastCell } from '../../core/primitives/book-table-notes.tsx'
 import { CompareCards } from './compare-cards.tsx'
 import { KgiuTableFootnote, markSignAndPhraseCells, repeatedHeadSpan, sentenceMarks, sizeNumberCells } from './cue-table-helpers.tsx'
 
@@ -20,6 +21,8 @@ export function KgiuCueTable({ footnoteParts, ...given }: CueTableProps): ReactN
   const host = useHost()
   const props = {
     ...given,
+    rows: mergeRowNotesIntoLastCell(given.rows, given.rowNotes, given.firstCellSpans, given.secondCellSpans, host.translationLang),
+    rowNotes: undefined,
     blankGroups: 'merge-head' as const,
     footnote: footnoteParts ? (
       <KgiuTableFootnote source={footnoteParts.source} translated={footnoteParts.translated} translationLang={host.translationLang} />

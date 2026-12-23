@@ -3,16 +3,16 @@ import { RefreshCwIcon, Volume2Icon } from 'lucide-react'
 import { Avatar, AvatarFallback, AvatarGroup } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { masteryLevel } from '@/shared/lib/mastery-level'
+import { SRS_BOX_POSITIONS, summarizeSrsBox } from '@/features/srs'
 import {
   ClassTicket,
   DeckCover,
   DeckCoverCaption,
   DeckCoverThumb,
   ExamPaper,
-  CaptionedMasteryMeter,
+  CaptionedBoxMeter,
   Illustration,
-  MasteryMeter,
+  BoxMeter,
   SrsMaturityBadge,
   MiniKey,
   MiniSheet,
@@ -230,6 +230,11 @@ export function ShowcaseObjects() {
           <Sample label="ExamPaper xs (1:1 hàng di động, 4 chấm đáp án)">
             <ExamPaper size="xs" selected={1} lang="ko" label="Tờ đề TOPIK II thu gọn" />
           </Sample>
+          <Sample label="ExamPaper stage (khối tối của trang Luyện thi): nằm trọn trong khung, khoảng hở trên và dưới bằng nhau; điện thoại chỉ còn vạch" className="w-full">
+            <div className="dark scheme-stage @container flex h-50 w-full max-w-3xl items-center justify-end rounded-4xl bg-stage bg-stage-exam pr-5 md:h-100 md:pr-10">
+              <ExamPaper size="stage" format="Cả đề" lang="vi" label="Tờ đề TOPIK I trong khối tối" />
+            </div>
+          </Sample>
           <Sample label="ObjectCompact (cỡ gọn trên điện thoại, cạnh chữ của dải đầu trang; M24 r2 P6): tờ đề wide, sách upright" className="items-center gap-6">
             <div className="flex h-24 w-30 items-center justify-center">
               <ObjectCompact><ExamPaper size="md" format="Nghe" heading="TOPIK II 제102회 듣기" lang="vi" label="Tờ đề TOPIK II" /></ObjectCompact>
@@ -251,27 +256,23 @@ export function ShowcaseObjects() {
           </Sample>
         </div>
         <div className="flex flex-wrap items-start gap-x-12 gap-y-8">
-          <Sample label="MasteryMeter 0 đến 5 nấc (20 % mỗi nấc; 19 % là 0 nấc)" className="*:flex-col *:flex-nowrap *:items-start">
-            {[0, 19, 20, 55, 80, 100].map((percent) => {
-              const { steps } = masteryLevel(percent)
+          <Sample label="BoxMeter (Mới, hộp 1 đến 7, Đã thuộc màu success)" className="*:flex-col *:flex-nowrap *:items-start">
+            {SRS_BOX_POSITIONS.map((position) => {
+              const { filledBoxes, totalBoxes, stage } = summarizeSrsBox(position)
+              const name = stage === 'new' ? 'Mới' : stage === 'learned' ? 'Đã thuộc' : `Hộp ${position}/${totalBoxes}`
               return (
-                <span key={percent} className="flex items-center gap-3 type-meta">
-                  <MasteryMeter steps={steps} label={`${steps} nấc`} />
-                  <MasteryMeter steps={steps} label={`${steps} nấc`} size="sm" />
-                  <span className="text-muted-foreground">
-                    {percent} % → {steps} nấc
-                  </span>
+                <span key={position} className="flex items-center gap-3 type-meta">
+                  <BoxMeter filled={filledBoxes} total={totalBoxes} learned={stage === 'learned'} label={name} />
+                  <BoxMeter filled={filledBoxes} total={totalBoxes} learned={stage === 'learned'} label={name} size="sm" />
+                  <span className="text-muted-foreground">{name}</span>
                 </span>
               )
             })}
           </Sample>
-          <Sample label="CaptionedMasteryMeter (hàng thẻ: thanh cỡ sm và chữ n nấc, trong ô 44 và đứng riêng)">
-            {[0, 3, 5].map((steps) => (
-              <span key={steps} className="flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-muted">
-                <CaptionedMasteryMeter steps={steps} label={`Mức thuộc ${steps} nấc`} caption={`${steps} nấc`} size="sm" />
-              </span>
-            ))}
-            <CaptionedMasteryMeter steps={2} label="Mức thuộc 2 nấc" caption="2 nấc" size="sm" />
+          <Sample label="CaptionedBoxMeter (hàng kết quả tìm kiếm)">
+            <CaptionedBoxMeter filled={0} total={7} label="Mới" caption="0/7" size="sm" />
+            <CaptionedBoxMeter filled={4} total={7} label="Hộp 4/7" caption="4/7" size="sm" />
+            <CaptionedBoxMeter filled={7} total={7} learned label="Đã thuộc" caption="Đã thuộc" size="sm" />
           </Sample>
           <Sample label="SrsMaturityBadge (phổ 9 hộp SRS: 0 mới → 1..7 học → 8 thuộc)">
             {([0, 1, 2, 3, 4, 5, 6, 7, 8] as const).map((index) => (
@@ -323,7 +324,7 @@ export function ShowcaseObjects() {
             </div>
             <div className="flex items-center gap-3">
               <MiniSheet />
-              <MasteryMeter steps={2} label="2 nấc" />
+              <BoxMeter filled={2} total={7} label="Hộp 2/7" />
               <StreakIcon />
               <Illustration kind="done" className="w-28" />
             </div>

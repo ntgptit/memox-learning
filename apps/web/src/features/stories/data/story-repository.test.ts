@@ -5,7 +5,7 @@ import { SqliteTestDatabase } from '../../../../tests/sqlite-test-database'
 
 import { START_POSITION } from '../domain/reading-position'
 
-import { addToLibrary, readCatalogue, readLibraryStoryIds, readLocalParagraphs, readStory, readStoryFacets, removeFromLibrary, savePosition } from './story-repository'
+import { addToLibrary, readCatalogue, readLibraryStoryIds, readLocalParagraphs, readStory, readStoryFacets, removeFromLibrary, resetChapterProgress, savePosition } from './story-repository'
 
 const USER = '00000000-0000-4000-8000-0000000000bb'
 
@@ -137,6 +137,36 @@ describe('stories (local SQLite)', () => {
       c3: { paragraphId: 'p1', charOffset: 0, paragraphPosition: 1, ratio: 0.1, readAt: '2026-12-06T02:00:00.000Z' },
     })
     expect(database.raw.prepare('SELECT COUNT(*) AS n FROM user_chapter_progress').get()).toEqual({ n: 2 })
+  })
+
+  it('forgets the read mark and the place of one chapter and queues the reset (STY-20, AC-ST27)', async () => {
+    const one = { ...START_POSITION, chapterId: 'c1', paragraphId: 'p1', paragraphPosition: 1, ratio: 1, readChapterIds: ['c1'], readAt: '2026-12-06T01:00:00.000Z' }
+    await savePosition(database, USER, 's1', one, '2026-12-06T01:00:00.000Z')
+    const two = { ...START_POSITION, chapterId: 'c2', paragraphId: 'p7', paragraphPosition: 7, ratio: 1, readChapterIds: ['c1', 'c2'], readAt: '2026-12-06T02:00:00.000Z' }
+    await savePosition(database, USER, 's1', two, '2026-12-06T02:00:00.000Z')
+    database.raw.prepare('DELETE FROM ps_crud').run()
+
+    await resetChapterProgress(database, 's1', 'c1', '2026-12-06T03:00:00.000Z')
+
+    const detail = await readStory(database, 's1')
+    expect(detail?.position).toEqual({ ...two, readChapterIds: ['c2'] })
+    expect(Object.keys(detail?.chapterPlaces ?? {})).toEqual(['c2'])
+    const queued = (database.raw.prepare('SELECT data FROM ps_crud ORDER BY id').all() as { data: string }[]).map((row) => JSON.parse(row.data) as { type: string; op: string; data: unknown })
+    expect(queued.filter((entry) => entry.type === 'story_chapter_resets')).toMatchObject([{ op: 'PUT', data: { chapter_id: 'c1', reset_at: '2026-12-06T03:00:00.000Z' } }])
+  })
+
+  it('resets the chapter the story stopped in to its start, in every local row (STY-17, STY-20)', async () => {
+    const row = (id: string, readAt: string) => ({
+      id, user_id: USER, story_id: 's1', chapter_id: 'c2', paragraph_id: 'p3', char_offset: 5, paragraph_position: 3, ratio: 1, read_at: readAt, created_at: readAt, updated_at: readAt,
+    })
+    for (const [id, readAt] of [['server', '2026-12-06T02:00:00.000Z'], ['local', '2026-12-06T01:00:00.000Z']] as const) {
+      insert(database, 'user_chapter_progress', row(id, readAt))
+      insert(database, 'user_story_progress', { ...row(id, readAt), read_chapter_ids: '["c1","c2"]' })
+    }
+    await resetChapterProgress(database, 's1', 'c2', '2026-12-06T03:00:00.000Z')
+    const detail = await readStory(database, 's1')
+    expect(detail?.position).toEqual({ ...START_POSITION, chapterId: 'c2', readChapterIds: ['c1'], readAt: '2026-12-06T03:00:00.000Z' })
+    expect(detail?.chapterPlaces).toEqual({})
   })
 
   it('reads the newest place of a chapter when a device saved it twice before it synced (STY-17)', async () => {

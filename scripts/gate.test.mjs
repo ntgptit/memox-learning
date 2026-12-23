@@ -106,7 +106,7 @@ test('the next step is ready, heavy first, then plan order', () => {
 // Defect 2026-12-09-unit-timeouts-under-parallel-gate-recur: the unit tests ran beside the build and the lint, and tests that take 5 s alone timed out.
 test('the Vitest runs, the build and the lint share the CPU group; light steps stay outside it', () => {
   const expected = new Map([
-    [null, ['ebook-templates-test', 'srs-reminder-test', 'unit', 'web-build', 'web-lint']],
+    [null, ['ebook-layout', 'ebook-templates-test', 'srs-reminder-test', 'unit', 'web-build', 'web-lint']],
     ['apps/web/src/features/decks/ui/deck-detail-view.tsx', ['unit', 'web-build', 'web-lint']],
   ])
   for (const [file, ids] of expected) {
@@ -293,6 +293,12 @@ test('a diff in packages/ebook-templates runs ebook-templates checks and web bui
   assert.equal(webNeedsBuild(['packages/ebook-templates/src/volumes/korean-general/book-1/styles/palette.css']), true)
   const allPlan = ids(null)
   assert.ok(allPlan.includes('ebook-templates-test'))
+})
+
+test('ebook components and the reading rules run the layout guard; a web screen does not', () => {
+  assert.ok(ids(['packages/ebook-templates/src/series/korean-general/kit.tsx']).includes('ebook-layout'))
+  assert.ok(ids(['tools/ebook-pipeline/reading-rules.mjs']).includes('ebook-layout'))
+  assert.ok(!ids(['apps/web/src/features/decks/ui/deck-detail-view.tsx']).includes('ebook-layout'))
 })
 
 test('a diff in packages/srs-reminder runs its own checks, the web checks and the edge tests (M41 41.1)', () => {

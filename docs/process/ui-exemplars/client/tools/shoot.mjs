@@ -16,7 +16,7 @@ const b = await chromium.launch({executablePath: process.env.CHROME || '/usr/bin
 const report = {}
 const measure = (W) => {
   const out = {overflow: document.documentElement.scrollWidth - W, small: [], clipped: []}
-  const skip = el => el.closest('.av,.cv,.tk-l,.mtabs,.ep,.msh,.bk,.fc,.glass,.kbd,.cal span,.chartx,.qgrid')
+  const skip = el => el.closest('.av,.cv,.tk-l,.mtabs,.ep,.xart,.xls,.msh,.bk,.fc,.glass,.kbd,.cal span,.chartx,.qgrid')
   for (const el of document.querySelectorAll('body *')) {
     if (!el.childNodes.length) continue
     const hasText = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())

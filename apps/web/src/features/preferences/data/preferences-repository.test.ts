@@ -54,6 +54,7 @@ describe('user preferences (local SQLite)', () => {
       'exam.practice.auto_submit': null,
       'exam.practice.check_each': null,
       'exam.auto_advance': false,
+      'exam.format.last_used': null,
       'reminder.enabled': true,
       'reminder.windows': [{ start: '08:00', end: '21:00' }],
       'notifications.categories': {},
@@ -61,6 +62,7 @@ describe('user preferences (local SQLite)', () => {
       'story.reader.line_height': 'normal',
       'story.reader.font_family': 'sans',
       'story.reader.inline_comments': true,
+      'story.reader.inline_translations': true,
       'reader.surface': 'default',
     })
   })

@@ -239,23 +239,8 @@
   --object-page-line: #e3ddf0;
   --object-sheen: rgb(255 255 255 / 0.55);
   --track: #e7e3f1;
-  --clay-1: #3b2aa8;
-  --clay-2: #6a52ee;
-  --clay-3: #a796ff;
-  --clay-cream: #fbf9f3;
-  --clay-paper-2: #efe9dd;
   --clay-pop: #f4d24c;
   --clay-pop-deep: #dda81e;
-  --clay-ok: #16653e;
-  --clay-ok-deep: #0f4b2d;
-  --clay-ok-light: #3fa671;
-  --clay-sub: #f2a27c;
-  --clay-sub-deep: #c76a43;
-  --clay-sea: #5fc2ae;
-  --clay-sea-deep: #2b8b79;
-  --clay-line: rgb(22 26 32 / 0.12);
-  --clay-shine: #ffffff;
-  --clay-shadow: #1c1640;
   --stage: #161144;
   --stage-muted: #c2bde3;
   --stage-glow: rgb(72 118 255 / 0.28);
@@ -277,6 +262,46 @@
   --book-rim: rgb(255 255 255 / 0.72);
 }
 
+:root, .scheme-paper, .scheme-sepia {
+  --still-ink-deep: #26234a;
+  --still-ink: #3b3770;
+  --still-ink-soft: #5b569c;
+  --still-stone: #a99e8b;
+  --still-paper-bright: #fdfaf3;
+  --still-paper: #f1eadc;
+  --still-paper-shade: #ddd3c0;
+  --still-paper-deep: #bfb39d;
+  --still-brass: #dba94c;
+  --still-brass-deep: #b98330;
+  --still-brick: #c0634a;
+  --still-brick-deep: #964836;
+  --still-teal: #3e7d78;
+  --still-teal-deep: #2a5a59;
+  --still-glass: #b9cfdd;
+  --still-glass-deep: #86a6bb;
+  --still-shadow: #26234a;
+}
+
+.dark {
+  --still-ink-deep: #514c8c;
+  --still-ink: #6a64ae;
+  --still-ink-soft: #918bd0;
+  --still-stone: #a99e8b;
+  --still-paper-bright: #fdfaf3;
+  --still-paper: #f1eadc;
+  --still-paper-shade: #ddd3c0;
+  --still-paper-deep: #bfb39d;
+  --still-brass: #dba94c;
+  --still-brass-deep: #b98330;
+  --still-brick: #d07a60;
+  --still-brick-deep: #a95a45;
+  --still-teal: #57998f;
+  --still-teal-deep: #3c736f;
+  --still-glass: #b9cfdd;
+  --still-glass-deep: #86a6bb;
+  --still-shadow: #05040c;
+}
+
 .dark {
   --object: #f5f3ff;
   --object-stack-back: #6b52f0;
@@ -288,22 +313,8 @@
   --object-page-line: #c9c1ea;
   --object-sheen: rgb(255 255 255 / 0.4);
   --track: #4a4372;
-  --clay-1: #4a36c8;
-  --clay-2: #7d68ff;
-  --clay-3: #b3a6ff;
-  --clay-cream: #f3f0ea;
-  --clay-paper-2: #ddd7cb;
   --clay-pop: #fbda83;
   --clay-pop-deep: #d9a93b;
-  --clay-ok: #3b9d6b;
-  --clay-ok-deep: #25704a;
-  --clay-ok-light: #72cfa0;
-  --clay-sub: #f6b08f;
-  --clay-sub-deep: #c97a55;
-  --clay-sea: #78d3c0;
-  --clay-sea-deep: #3a9c89;
-  --clay-line: rgb(255 255 255 / 0.14);
-  --clay-shadow: #05040c;
 }
 
 .dark {
@@ -1503,6 +1514,9 @@ input[data-slot='input-group-control']:is(:-webkit-autofill, :autofill):focus-vi
 
 @utility grid-rows-content-fill {
   grid-template-rows: auto 1fr;
+}
+@utility grid-rows-fill-content {
+  grid-template-rows: 1fr auto;
 }
 
 #launch:not([hidden]) {

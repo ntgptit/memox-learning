@@ -15,8 +15,8 @@ const CLOSE_PAREN_START = /^([)\uFF09][.,\u3002\uFF0C]?)/
 /** Signs that belong to the blank they touch: quotes that open before it, and the punctuation right after it. */
 const OPENING_AT_END = /[\u2018\u201C\u300C\u300E\u3008\u300A]+$/
 const CLOSING_AT_START = /^[.,?!:;)\]'"\u2019\u201D\u2026\u3001\u3002\uFF0C\uFF1F\uFF01\uFF09\u300D\u300F\u3009\u300B]+/
-/** Signs a kit may want to set apart from the words around them. */
-const TEXT_RUN_SIGN = /[★–~]/
+/** Signs a kit may want to set apart from the words around them: a star, or the dash of a grammar form. */
+const TEXT_RUN_SIGN = /★|[–~](?=[가-힣ㄱ-ㅎㅏ-ㅣ/(])|(?<![^\s/(·])-(?=[가-힣ㄱ-ㅎㅏ-ㅣ(])/
 
 function renderTextRun(text: string, key: string): ReactNode {
   return TEXT_RUN_SIGN.test(text) ? <InlineTextRun key={key} text={text} /> : text
@@ -64,7 +64,7 @@ function renderNodes(source: readonly InlineNode[], prefix: string, bound: boole
         const head = node.text.slice(0, node.text.length - openMatch[1]!.length)
         const headQuote = signs(OPENING_AT_END, head)
         const before = head.slice(0, head.length - headQuote.length)
-        if (before.length > 0) out.push(before)
+        if (before.length > 0) out.push(renderTextRun(before, key))
         const afterNode = nodes[idx + 2]
         const closeMatch = afterNode?.kind === 'text' ? CLOSE_PAREN_START.exec(afterNode.text) : null
         const closeText = closeMatch?.[1] ?? ''
@@ -80,7 +80,7 @@ function renderNodes(source: readonly InlineNode[], prefix: string, bound: boole
         out.push(boundBlank(key, headQuote, wrapped, tail))
         if (closeMatch && afterNode?.kind === 'text') {
           const rest = afterClose.slice(tail.length)
-          if (rest.length > 0) out.push(rest)
+          if (rest.length > 0) out.push(renderTextRun(rest, `${key}-rest`))
           idx += 3
         } else {
           idx += 2
@@ -147,7 +147,7 @@ function renderNodes(source: readonly InlineNode[], prefix: string, bound: boole
           )
           out.push(boundBlank(key, quote, wrapped, tail))
           const rest = afterClose.slice(tail.length)
-          if (rest.length > 0) out.push(rest)
+          if (rest.length > 0) out.push(renderTextRun(rest, `${key}-rest`))
           idx += 2
           continue
         }

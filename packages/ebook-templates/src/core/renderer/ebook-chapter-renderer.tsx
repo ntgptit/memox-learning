@@ -9,7 +9,7 @@ import { PageMaterialsProvider } from '../blocks/page-materials.tsx'
 import type { EbookRuntimeHost } from '../host/runtime-host.ts'
 import { EbookRenderProvider, useHost, useKit } from '../kit/context.tsx'
 import type { EbookRenderMode, EbookVolumeDefinition } from '../kit/contract.ts'
-import { fallbackReadingKit } from '../kit/reading/index.tsx'
+import { readingKitFor } from '../kit/reading/index.tsx'
 import { collectImplicitArtifactMaterialPairs, collectPageMaterialBlocks, collectReplayCues, isExerciseBlock, type EbookBlock, type EbookChapterDocument, type EbookPageModel } from '../schema/index.ts'
 import { EvidenceOverlay, StudyGuideProvider, useStudyGuide } from '../study-guide/index.ts'
 
@@ -187,7 +187,8 @@ export function EbookChapterRenderer({
   availableTrackKeys,
 }: EbookChapterRendererProps): ReactNode {
   const effectiveMode: EbookRenderMode = mode === 'crafted' && volume !== null ? 'crafted' : 'reading'
-  const effectiveKit = effectiveMode === 'crafted' && volume !== null ? volume.kit : fallbackReadingKit
+  const readingKit = useMemo(() => readingKitFor(volume?.kit), [volume?.kit])
+  const effectiveKit = effectiveMode === 'crafted' && volume !== null ? volume.kit : readingKit
   const pagesToRender = activePageId ? document.pages.filter((page) => page.pageId === activePageId) : document.pages
   const safeScale = Number.isFinite(fontScale) && fontScale > 0 ? fontScale : 1
   const rootStyle = safeScale === 1 ? undefined : ({ '--eb-font-scale': String(safeScale) } as CSSProperties)
@@ -247,7 +248,7 @@ export function EbookChapterRenderer({
       data-book={effectiveMode === 'crafted' && volume !== null ? volume.templateKey : undefined}
       data-chapter-accent={document.chapterAccent ?? 'primary'}
       data-ebook-mode={effectiveMode}
-      data-wide-tables={volume?.kit.strategies.wideTables?.scroll}
+      data-wide-tables={effectiveKit.strategies.wideTables?.scroll}
       data-font-scale={safeScale === 1 ? undefined : String(safeScale)}
       style={rootStyle}
       className="flex flex-col gap-8"

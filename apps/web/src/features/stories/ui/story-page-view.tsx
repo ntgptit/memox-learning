@@ -25,6 +25,7 @@ export interface StoryPageViewProps {
   offline: boolean
   libraryBusy: boolean
   onToggleLibrary: () => void
+  onResetChapter: (chapterId: string) => void
   onRetry: () => void
   words: Omit<StoryWordsPanelProps, 'titleLang'>
   comments?: ReactNode
@@ -149,7 +150,7 @@ function StoryBand({ model, libraryBusy, onToggleLibrary }: { model: StoryPageMo
   )
 }
 
-export function StoryPageView({ status, model, offline, libraryBusy, onToggleLibrary, onRetry, words, comments }: StoryPageViewProps) {
+export function StoryPageView({ status, model, offline, libraryBusy, onToggleLibrary, onResetChapter, onRetry, words, comments }: StoryPageViewProps) {
   const t = useT()
   if (status === 'loading' || (status === 'ready' && model === null)) {
     return (
@@ -268,7 +269,7 @@ export function StoryPageView({ status, model, offline, libraryBusy, onToggleLib
                 </EmptyHeader>
               </Empty>
             ) : (
-              <StoryChapterList storyId={model.id} titleLang={model.titleLang} chapters={model.chapters} />
+              <StoryChapterList storyId={model.id} titleLang={model.titleLang} chapters={model.chapters} onReset={onResetChapter} />
             )}
           </TabsContent>
           {model.glossary ? (

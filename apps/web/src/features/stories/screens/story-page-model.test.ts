@@ -56,7 +56,7 @@ function detail(overrides: Partial<StoryDetail> = {}): StoryDetail {
 describe('buildStoryPageModel (S32)', () => {
   it('shows every chapter left part-read as being read, not only the last one (AC-ST24)', () => {
     const place = { paragraphId: 'p7', charOffset: 12, paragraphPosition: 7, ratio: 0.7, readAt: '2026-12-08T00:00:00Z' }
-    const model = buildStoryPageModel({ detail: detail({ position: { ...START_POSITION, chapterId: 'c3', readChapterIds: [] }, chapterPlaces: { c2: place } }), facets, coverUrls: {}, now: NOW, uiLocale: 'vi' })
+    const model = buildStoryPageModel({ detail: detail({ position: { ...START_POSITION, chapterId: 'c3', paragraphId: 'p1', paragraphPosition: 1 }, chapterPlaces: { c2: place } }), facets, coverUrls: {}, now: NOW, uiLocale: 'vi' })
     expect(model.chapters.map((chapter) => chapter.state)).toEqual(['unread', 'current', 'current'])
     expect(model.resume).toEqual({ kind: 'continue', chapterId: 'c3', number: 3 })
   })

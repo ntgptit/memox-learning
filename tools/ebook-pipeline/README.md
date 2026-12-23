@@ -141,6 +141,10 @@ EBOOK_WORKSPACE=/path/to/workspace EBOOK_TARGET_PROJECT=<project-ref> \
 EBOOK_WORKSPACE=/path/to/workspace EBOOK_TARGET_PROJECT=<project-ref> \
   node tools/ebook-pipeline/grid-ebook.mjs --book 3 --chapter 2 --base-url http://localhost:4180
 
+# Luật dễ đọc (ô bảng bị bóp, bảng phải vuốt ngang, nút lệch chữ, khung ảnh so le...; định nghĩa ở reading-rules.mjs) chạy ở hai chỗ:
+# grid-ebook.mjs đo trên chương thật; guard dưới đây đo mọi volume trên nội dung mẫu, không cần tài khoản, và nằm trong `pnpm gate` (bước ebook-layout)
+node packages/ebook-templates/tests/layout/layout-check.mjs [--book korean-general/book-1] [--shots <thư mục>]
+
 # Chụp từng trang app và ghép song song với bản quét gốc để đối chiếu trực quan
 EBOOK_WORKSPACE=/path/to/workspace EBOOK_TARGET_PROJECT=<project-ref> \
   node tools/ebook-pipeline/capture-pages.mjs --book 3 --chapters 2 --base-url http://localhost:4180

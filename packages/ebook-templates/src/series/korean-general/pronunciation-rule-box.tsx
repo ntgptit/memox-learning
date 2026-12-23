@@ -1,4 +1,5 @@
 import type { EbookCustomBlockRenderProps } from '../../core/kit/contract.ts'
+import { renderInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
 import { translationKey } from '../../core/schema/index.ts'
 import { pronunciationRuleBoxDataSchema } from './pronunciation-rule-box.schema.ts'
 
@@ -53,14 +54,14 @@ export function renderPronunciationRuleBox({ blockId, data, fallbackText, mode, 
         ) : null}
         {hasRule ? (
           <div className="mb-2 flex flex-col gap-0.5">
-            {ruleSource ? <p>{ruleSource}</p> : null}
-            {ruleTranslated ? <p className="text-muted-foreground">{ruleTranslated}</p> : null}
+            {ruleSource ? <p>{renderInlineEmphasis(ruleSource)}</p> : null}
+            {ruleTranslated ? <p className="text-muted-foreground">{renderInlineEmphasis(ruleTranslated)}</p> : null}
           </div>
         ) : null}
         <ul className="flex flex-col gap-1">
           {examples.map((ex, idx) => (
             <li key={`${ex.written}-${idx}`}>
-              <span className="font-medium">{ex.written}</span>{' '}
+              <span className="font-medium">{renderInlineEmphasis(ex.written)}</span>{' '}
               <span className="text-muted-foreground">[{ex.spoken}]</span>
             </li>
           ))}
@@ -83,14 +84,14 @@ export function renderPronunciationRuleBox({ blockId, data, fallbackText, mode, 
       >
         {hasRule ? (
           <div className="flex max-w-prose flex-col gap-1">
-            {ruleSource ? <p className="text-pretty text-sm leading-relaxed">{ruleSource}</p> : null}
-            {ruleTranslated ? <p className="eb-muted-ink text-pretty text-sm leading-relaxed">{ruleTranslated}</p> : null}
+            {ruleSource ? <p className="text-pretty text-sm leading-relaxed">{renderInlineEmphasis(ruleSource)}</p> : null}
+            {ruleTranslated ? <p className="eb-muted-ink text-pretty text-sm leading-relaxed">{renderInlineEmphasis(ruleTranslated)}</p> : null}
           </div>
         ) : null}
         <ul className={`flex flex-col gap-1.5 text-sm ${hasRule ? 'border-t border-[var(--eb-paper-edge)] pt-2.5' : ''}`}>
           {examples.map((ex, idx) => (
             <li key={`${ex.written}-${idx}`} className="flex flex-wrap items-baseline gap-2">
-              <span className="font-semibold">{ex.written}</span>
+              <span className="font-semibold">{renderInlineEmphasis(ex.written)}</span>
               <span className="kg-accent-ink font-medium">[{ex.spoken}]</span>
             </li>
           ))}

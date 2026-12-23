@@ -97,7 +97,7 @@ export function ReaderBar({
             <span className="max-md:hidden">{t('story.reader.translation')}</span>
           </Toggle>
         ) : null}
-        <ReaderSettingsPopover font={props.font} appearance={props.appearance} />
+        <ReaderSettingsPopover font={props.font} appearance={props.appearance} hasTranslations={props.hasTranslations} />
         <Button data-part="rbar/icb-3" variant="quiet" size="icon" aria-label={t('story.like.like')} aria-pressed={props.liked === true} disabled={props.liked === null || props.likeBusy} onClick={props.onLike}>
           <HeartIcon aria-hidden="true" className={cn(props.liked === true && 'fill-current text-pillar-story-foreground')} />
         </Button>

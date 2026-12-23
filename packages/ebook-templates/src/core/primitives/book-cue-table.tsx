@@ -9,6 +9,7 @@ import {
   type CueTableHeaderCellView,
 } from './book-cue-table-parts.tsx'
 import { renderInlineEmphasis, stripInlineEmphasis } from './book-inline-text.tsx'
+import { mergeRowNotesIntoLastCell } from './book-table-notes.tsx'
 import { BookTableColumnGroupRow, columnsUnderBlankGroups, type BookTableColumnGroup } from './book-table-groups.tsx'
 
 export { detectRepeatingColumnGroups, type CueTableCellMeta, type CueTableHeaderCellView }
@@ -19,6 +20,8 @@ export interface DefaultCueTableProps {
   footnote?: ReactNode
   audioCue?: ReactNode
   appearance?: string
+  /** Translation of a whole row; it goes under the last cell, so the table keeps its columns. */
+  rowNotes?: readonly (string | undefined)[]
   headers: readonly string[]
   headerCells?: readonly CueTableHeaderCellView[]
   rows: readonly (readonly ReactNode[])[]
@@ -44,7 +47,8 @@ export function DefaultCueTable({
   appearance,
   headers,
   headerCells,
-  rows,
+  rows: printedRows,
+  rowNotes,
   columnGroups,
   blankGroups = 'empty-cell',
   firstCellSpans,
@@ -57,6 +61,7 @@ export function DefaultCueTable({
   translationLang,
   fallbackLabel,
 }: DefaultCueTableProps): ReactNode {
+  const rows = mergeRowNotesIntoLastCell(printedRows, rowNotes, firstCellSpans, secondCellSpans, translationLang)
   const label = caption ?? fallbackLabel
   const headerColCount = headerColumns !== undefined ? headerColumns : rowHeader ? 1 : 0
   const hasExplicitSpans =

@@ -1,0 +1,21 @@
+id: 2026-12-23-top-bar-last-tab-under-search-icon
+analysis_version: 2
+title: Mục "Lớp học" ở thanh trên nằm dưới biểu tượng tìm kiếm ở 768–820 px khi cỡ chữ Lớn hoặc Rất lớn
+status: OPEN
+kind: technical
+found_by: agent
+severity: minor
+area: [shell]
+class: ui-regression
+pattern: verification-scope-gap
+symptom: |
+  Máy tính bảng dựng đứng, cỡ chữ Lớn hoặc Rất lớn: chữ "Lớp học" (en "Classes") chồng lên biểu tượng tìm kiếm và trạng thái đồng bộ, khó đọc và dễ chạm nhầm.
+detection: |
+  Thấy khi đo /exams ở 768 px, cỡ chữ Rất lớn; đo lại trên /decks, màn không bị nhánh này sửa. Chồng (vi, en): 69 px ở 768 và 17 px ở 820 với chữ Lớn; 97 px và 45 px với chữ Rất lớn. Từ 912 px và ở cỡ chữ thường thì không chồng.
+prevention:
+  - type: process
+    what: Sửa ở việc riêng của khung app (chừa chỗ hoặc thu gọn mục ở cỡ chữ lớn), rồi đo bằng verify:screen --widths 768,820 --text-size xl; luật covered của verify-screen đã bắt được lỗi này khi đo đúng bề rộng.
+files:
+  - apps/web/src/shared/ui/app/frame-variants.ts
+  - apps/web/src/shared/ui/app/top-bar.tsx
+tags: [top-bar, tablet, large-type, overlap]

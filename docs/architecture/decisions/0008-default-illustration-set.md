@@ -1,6 +1,6 @@
 # 0008 — Bộ 30 minh hoạ mặc định, người dùng tự chọn
 
-- Trạng thái: Accepted (chủ dự án, 2026-12-10). Ngoại lệ có giới hạn của [0006](0006-shadcn-presentation-layer.md) điều 4, chỉ cho WP 24.N5. Kế hoạch: WP 24.N4, 24.N5 trong [`docs/plans/wbs.md`](../../plans/wbs.md) §24.
+- Trạng thái: Accepted (chủ dự án, 2026-12-10). Chất liệu đất sét ở mục 1 bị thay bởi [0012](0012-still-life-illustration-style.md) (2026-12-23). Ngoại lệ có giới hạn của [0006](0006-shadcn-presentation-layer.md) điều 4, chỉ cho WP 24.N5. Kế hoạch: WP 24.N4, 24.N5 trong [`docs/plans/wbs.md`](../../plans/wbs.md) §24.
 
 ## Bối cảnh
 

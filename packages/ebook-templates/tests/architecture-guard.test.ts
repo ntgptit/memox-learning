@@ -271,7 +271,8 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
 
     const PREEXISTING_CORE_TOKEN_ALLOWLIST: Readonly<Record<string, number>> = {
       'src/core/blocks/artifact-surfaces.tsx': 1,
-      'src/core/blocks/content-blocks.tsx': 2,
+      'src/core/blocks/content-blocks.tsx': 1,
+      'src/core/primitives/book-table-notes.tsx': 2,
       'src/core/renderer/ebook-chapter-renderer.tsx': 1,
       'src/core/schema/diff-semantics.ts': 2,
       'src/core/schema/document.ts': 6,

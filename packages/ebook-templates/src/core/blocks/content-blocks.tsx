@@ -2,8 +2,9 @@ import type { CSSProperties, ReactNode } from 'react'
 
 import type { DialogueBlockLineView } from '../kit/contract.ts'
 import { useEbookRenderContext, useHost, useKit } from '../kit/context.tsx'
-import { BookTableGroupLabel, renderInlineEmphasis, stripInlineEmphasis } from '../primitives/index.ts'
+import { BookTableGroupLabel, sizeOfTexts, tableColumns, renderInlineEmphasis, stripInlineEmphasis } from '../primitives/index.ts'
 import {
+  cueTableCellText,
   isKnownEbookBlockKind,
   UNSUPPORTED_BLOCK_TYPE_ID,
   assertNever,
@@ -109,14 +110,23 @@ function UnsupportedBlockNotice({
   )
 }
 
+const CAPTION_MARKER = /^[\u2460-\u2473\u24d0-\u24e9]\s*/
+
+export function joinBilingualCaption(source: string | undefined, translated: string | undefined): string | undefined {
+  if (!source || !translated) return source ?? translated
+  const marker = CAPTION_MARKER.exec(source)?.[0].trim()
+  if (marker === undefined || !translated.startsWith(marker)) return `${source} · ${translated}`
+  if (source.trim() === marker) return translated
+  return `${source} · ${translated.slice(marker.length).trim()}`
+}
+
 function captionText(host: EbookRuntimeHost, blockId: string, caption?: string): string | undefined {
   const { source, translated } = bilingualText(host, caption, translationKey.caption(blockId))
-  if (source && translated) return `${source} · ${translated}`
-  return source ?? translated
+  return joinBilingualCaption(source, translated)
 }
 
 export function ContentBlockView({ block }: { block: EbookContentBlock }): ReactNode {
-  const { coreKit, capabilities } = useKit()
+  const { coreKit, capabilities, strategies } = useKit()
   const host = useHost()
   const { mode, templateKey, customBlockRenderers } = useEbookRenderContext()
   const aside = useAsideContinuation()
@@ -826,45 +836,28 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
           headerCells={resolvedHeaderCells}
           headerColumns={block.payload.headerColumns}
           cellEmpty={cellEmpty}
-          cellText={block.payload.rows.map((row) => row.cells.map((cell) => (typeof cell === 'string' ? cell : cell.text)))}
-          rows={block.payload.rows.map((row, rowIdx) => {
-            const rowHasCellTranslations = cueTableRowHasCellTranslations(row)
-            const rowTr = rowHasCellTranslations ? undefined : tr(translationKey.line(row.lineId))
-            let lastVisibleIdx = row.cells.length - 1
-            for (let idx = row.cells.length - 1; idx >= 0; idx -= 1) {
-              const hiddenByFirst = idx === 0 && firstSpans?.[rowIdx] === 0
-              const hiddenBySecond = idx === 1 && secondSpans?.[rowIdx] === 0
-              if (!hiddenByFirst && !hiddenBySecond) {
-                lastVisibleIdx = idx
-                break
-              }
-            }
-            return row.cells.map((cell, cellIdx) => {
-              const rendered =
-                cellIdx === 0 && row.group !== undefined ? (
-                  <BookTableGroupLabel
-                    key={`group-${row.lineId}`}
-                    translated={showTr ? resolveTranslation(host, translationKey.rowGroup(block.blockId, row.group)) : undefined}
-                    translationLang={host.translationLang}
-                  >
-                    {renderCueTableCell(host, block.blockId, cell)}
-                  </BookTableGroupLabel>
-                ) : (
-                  renderCueTableCell(host, block.blockId, cell)
-                )
-              if (rowTr && cellIdx === lastVisibleIdx) {
-                return (
-                  <div key={`row-tr-${row.lineId}`} data-cue-cell-stack="" className="flex flex-col gap-0.5">
-                    <div>{rendered}</div>
-                    <p lang={host.translationLang} className="tr-translation-vi eb-muted-ink text-pretty text-xs font-normal leading-5">
-                      {renderInlineEmphasis(rowTr)}
-                    </p>
-                  </div>
-                )
-              }
-              return rendered
-            })
-          })}
+          cellText={block.payload.rows.map((row) => row.cells.map((cell) => cueTableCellText(cell)))}
+          rows={block.payload.rows.map((row) =>
+            row.cells.map((cell, cellIdx) => {
+              const rendered = renderCueTableCell(host, block.blockId, cell, { floor: strategies.wideTables === undefined ? 'readable' : undefined })
+              if (cellIdx !== 0 || row.group === undefined) return rendered
+              return (
+                <BookTableGroupLabel
+                  key={`group-${row.lineId}`}
+                  translated={showTr ? resolveTranslation(host, translationKey.rowGroup(block.blockId, row.group)) : undefined}
+                  translationLang={host.translationLang}
+                >
+                  {rendered}
+                </BookTableGroupLabel>
+              )
+            }),
+          )}
+          rowNotes={block.payload.rows.map((row) => (cueTableRowHasCellTranslations(row) ? undefined : tr(translationKey.line(row.lineId))))}
+          columns={tableColumns(
+            block.payload.headers,
+            (colIdx) => sizeOfTexts(block.payload.rows.map((row) => cueTableCellText(row.cells[colIdx] ?? ''))),
+            block.payload.columnGroups,
+          )}
           columnGroups={resolvedColumnGroups}
           firstCellSpans={firstSpans}
           secondCellSpans={secondSpans}
@@ -932,7 +925,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
               itemId: item.itemId,
               src: host.resolveMediaUrl(item.assetId),
               alt: item.alt,
-              caption: source && translated ? `${source} · ${translated}` : (source ?? translated),
+              caption: joinBilingualCaption(source, translated),
               captionParts: { source, translated },
             }
           })}

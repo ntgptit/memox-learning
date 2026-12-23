@@ -20,6 +20,24 @@ export interface RepeatingGroupPlan {
   groups: ReadonlyArray<{ label: string; translated?: string; startCol: number; span: number }>
 }
 
+/** Whether a table has cells the stacking table cannot draw: merged or toned cells, joined heads, row heads or a recording. */
+export function needsScrollingTable({
+  audioCue,
+  rowHeader,
+  headerCells,
+  headerColumns,
+  cellMeta,
+}: {
+  audioCue?: ReactNode
+  rowHeader?: boolean
+  headerCells?: readonly CueTableHeaderCellView[]
+  headerColumns?: number
+  cellMeta?: readonly (readonly CueTableCellMeta[])[]
+}): boolean {
+  if (audioCue !== undefined || rowHeader === true || headerCells !== undefined || headerColumns !== undefined) return true
+  return cellMeta?.some((row) => row.some((cell) => (cell.rowSpan ?? 1) > 1 || (cell.colSpan ?? 1) > 1 || cell.tone !== undefined)) ?? false
+}
+
 export function ScrollableTableBox({
   ariaLabel,
   measureKey,

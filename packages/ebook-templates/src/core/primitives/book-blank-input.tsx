@@ -103,7 +103,7 @@ export function BookBlankInput({
       spellCheck={false}
       style={widthStyle}
       className={`eb-blank-input inline-block h-7 rounded-none border-0 border-b-[1.5px] bg-transparent px-1 py-0 text-base leading-normal align-baseline outline-none disabled:cursor-default disabled:opacity-85 ${
-        fullWidth ? 'w-full min-w-20' : sizePreset === 'xs' ? 'min-w-[3.5em] max-w-full' : 'min-w-[6ch] max-w-full'
+        fullWidth ? 'w-full min-w-16 sm:min-w-20' : sizePreset === 'xs' ? 'min-w-[3.5em] max-w-full' : 'min-w-[6ch] max-w-full'
       }`}
     />
   )

@@ -19,7 +19,7 @@ import {
   kgiuSeriesOptionalCapabilities,
 } from '../../../../series/korean-grammar-in-use/kit.tsx'
 import { createKgiuQuestionStrategy } from '../../../../series/korean-grammar-in-use/question-strategy.tsx'
-import { kgiuTextPresentation, kgiuWideTables } from '../../../../series/korean-grammar-in-use/text-presentation.tsx'
+import { kgiuItemPictures, kgiuTextPresentation, kgiuWideTables } from '../../../../series/korean-grammar-in-use/text-presentation.tsx'
 
 function OpenerBrushBlob({ badge }: { badge: string }): ReactNode {
   const numMatch = /^(\d+)(.*)$/.exec(badge.trim())
@@ -260,5 +260,6 @@ export const kgiuIntermediateKit: EbookTemplateKit = defineEbookKit({
     audioTrigger: kgiuDiscAudioStrategy,
     text: kgiuTextPresentation,
     wideTables: kgiuWideTables,
+    itemPictures: kgiuItemPictures,
   },
 })

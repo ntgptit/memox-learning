@@ -454,7 +454,7 @@ states:
   category: domain
   state: No decks yet
   trigger: Learner has no deck
-  expected: 'Slide "Thêm bộ thẻ đầu tiên" (M23 23.11, S05b): a clay empty-state illustration (no flower, star or sparkle; ADR 0007) beside the title, one action opening the curated library. M29 29.6: drawn again (the clay backpack of the default set, lost in the M24 rewrite), in the same places as the objects of the other slides: compact beside the title below 1280, in the object column from 1280'
+  expected: 'Slide "Thêm bộ thẻ đầu tiên" (M23 23.11, S05b): an empty-state illustration (no flower, star or sparkle; ADR 0007) beside the title, one action opening the curated library. M29 29.6: drawn again (the backpack of the default set, lost in the M24 rewrite), in the same places as the objects of the other slides: compact beside the title below 1280, in the object column from 1280'
   verify: unit
 - id: ST-C-HOME-NEXT-RESUME
   screen: SCR-C-HOME
@@ -510,7 +510,7 @@ states:
   category: domain
   state: Exam block
   trigger: Published exams or own attempts exist (examTilesFrom)
-  expected: 'Luyện thi block (open exams, submitted attempts; "Cần mạng" when a figure cannot be read) in the explore area; hidden otherwise (TPK-CLI-01). M23 (S05, 23.12): its own "Luyện thi TOPIK" block of flat rows, each led by a small exam sheet: the exam in progress ("Đã trả lời n trên N", the same figure as the hero bar, M24 P2; Làm tiếp), the first listed exam never taken (Bắt đầu; left out when every listed exam was taken), and the Lịch sử thi row (submitted count; the best score is not read for the home page) opening /exams/history; "Khu thi" opens /exams (a figure that cannot be read: home.tile.offline). M29 29.6: from 1024 the content blocks (Đọc tiếp, Luyện thi TOPIK, Bộ thẻ mẫu, and Lớp của tôi when it only has the Vào lớp slot) go two across in their order; a lone last block takes the whole row, its rows side by side on one raised strip'
+  expected: 'Luyện thi block (open exams, submitted attempts; "Cần mạng" when a figure cannot be read) in the explore area; hidden otherwise (TPK-CLI-01). M23 (S05, 23.12): its own "Luyện thi TOPIK" block of flat rows, each led by a small exam sheet: the exam in progress ("Đã trả lời n trên N", the same figure as the hero bar, M24 P2; Làm tiếp), the first listed exam never taken (Bắt đầu; left out when every listed exam was taken; the listed exams start with the format used last, TPK-CLI-65), and the Lịch sử thi row (submitted count; the best score is not read for the home page) opening /exams/history; "Khu thi" opens /exams (a figure that cannot be read: home.tile.offline). M29 29.6: from 1024 the content blocks (Đọc tiếp, Luyện thi TOPIK, Bộ thẻ mẫu, and Lớp của tôi when it only has the Vào lớp slot) go two across in their order; a lone last block takes the whole row, its rows side by side on one raised strip'
   verify: unit
 - id: ST-C-HOME-STREAK
   screen: SCR-C-HOME
@@ -2092,14 +2092,14 @@ states:
   category: data
   state: Loaded
   trigger: Data available
-  expected: 'S37 (M34 Q34.1): Obsidian bg-stage header (dark scheme-stage) housing the four KPI figures (study time with period delta, cards reviewed, new cards learned, recall share) above the floating filter tray (-mt-6 md:-mt-10 on --surface-raised holding SelectTrigger size="sm" 44 px language-pair filter alongside the 1/2/4/12-week TabsList) over a --surface-tint canvas; below it, --surface-raised Bento cards for the study-time chart (per day for 1–2 weeks, per week for 4–12 weeks, with peak pill and CTA to /study/today on zero study), mastery level rows ("Mức thuộc của N thẻ", 5 levels down to 0) and quick links into streak and exam history (card-row-bottom = 0)'
+  expected: 'S37 (M34 Q34.1): Obsidian bg-stage header (dark scheme-stage) housing the four KPI figures (study time with period delta, cards reviewed, new cards learned, recall share) above the floating filter tray (-mt-6 md:-mt-10 on --surface-raised holding SelectTrigger size="sm" 44 px language-pair filter alongside the 1/2/4/12-week TabsList) over a --surface-tint canvas; below it, --surface-raised Bento cards for the study-time chart (per day for 1–2 weeks, per week for 4–12 weeks, with peak pill and CTA to /study/today on zero study), review box rows ("Hộp ôn của N thẻ": learned, boxes 7 down to 1, new) and quick links into streak and exam history (card-row-bottom = 0)'
   verify: e2e+visual
 - id: ST-C-STATS-NO-CARDS
   screen: SCR-C-STATS
   category: data
   state: No cards
   trigger: The learner has no card
-  expected: The "Mức thuộc" block is not shown; the streak row still is
+  expected: The "Hộp ôn" block is not shown; the streak row still is
   verify: unit
 - id: ST-C-STATS-EXAMS
   screen: SCR-C-STATS
@@ -2395,42 +2395,49 @@ states:
   category: data
   state: Loading
   trigger: Local database query pending
-  expected: Status line announced (role=status); no layout jump when data arrives
+  expected: Status line announced (role=status); the dark block is already drawn at its own height, so no layout jump when data arrives
   verify: e2e
 - id: ST-C-EXAM-HUB-ERROR
   screen: SCR-C-EXAM-HUB
   category: data
   state: Error
   trigger: Catalogue read fails
-  expected: exam.hub.errorTitle + exam.retry
+  expected: exam.hub.errorTitle + exam.retry; no dark block
   verify: e2e
 - id: ST-C-EXAM-HUB-EMPTY
   screen: SCR-C-EXAM-HUB
   category: data
   state: Empty
   trigger: No published exam
-  expected: exam.hub.emptyTitle/Body
+  expected: exam.hub.emptyTitle/Body; no dark block
   verify: e2e
 - id: ST-C-EXAM-HUB-LOADED
   screen: SCR-C-EXAM-HUB
   category: data
   state: Loaded
   trigger: Data available
-  expected: 'M31 Q31.1: outer --surface-tint backdrop with dark bg-stage bg-stage-exam hero, quick-action Bento cards for Micro-Sprint and Mistake Vault (exam.hub.quickMistakesEmpty when empty), ExamReadinessCard, elevated running attempt cards (exam.hub.badgeRunning + inline progress bar), format cards on --surface-raised Bento surfaces, practice/test rows, and a single Exam History entry at the bottom'
+  expected: 'One dark block (bg-stage bg-stage-exam, data-part band) holds the one task and the only filled button (TPK-CLI-66). The format cards sit on pillar-exam and accent grounds, a sheet wholly inside each. The six shortcuts (exam.hub.quickMistakesEmpty when the vault is empty), the teacher drills, the goal or the readiness, the exam and practice rows and a single Exam History row lie flat on the page, parted by hairlines (owner 2026-12-23)'
   verify: e2e+visual
 - id: ST-C-EXAM-HUB-FORMATS
   screen: SCR-C-EXAM-HUB
   category: data
   state: Several exam formats
   trigger: Two or more formats have a published exam
-  expected: 'One card a format side by side on --surface-raised Bento cards (a scrolling row on a phone, equal-height grid from md with card-row-bottom = 0) with native 1:1 ExamPaper size sm (no CSS scale-75); the matching parts of the cards (name, levels, skill chips, exam count) sit at the same height'
+  expected: 'One card a format: under each other on a phone (owner 2026-12-23), two side by side and of one height from 768 px, where a lone card and an odd last one take the whole row; at the largest text size they stack under 1024 px too. Every card keeps its text on the left and its sheet on the right, centred. topik-ii has the writing sheet on accent, every other format the answer sheet on pillar-exam. The format used last comes first, the others keep the catalogue order; the order changes only when the page is opened again (TPK-CLI-65)'
   verify: e2e+visual
 - id: ST-C-EXAM-HUB-IN-PROGRESS
   screen: SCR-C-EXAM-HUB
   category: domain
   state: Resume existing session
   trigger: Unfinished attempt
-  expected: Resume row
+  expected: 'The dark block offers the attempt started last: title, scope, time left or no limit, answered count with a progress bar, and exam.attempt.resume. The other attempts are one link with their number to /exams/open (TPK-CLI-66)'
+  verify: e2e
+- id: ST-C-EXAM-HUB-NEWEST
+  screen: SCR-C-EXAM-HUB
+  category: data
+  state: No attempt in progress
+  trigger: A published exam and no unfinished attempt
+  expected: 'The dark block offers the newest exam not taken of the format used last, else its newest one, else a practice exam (TPK-CLI-66): title, exam.overview.emptyTitle or the attempts and best score, question count, minutes, and a link to its page; no progress bar'
   verify: e2e
 - id: ST-C-EXAM-HUB-OFFLINE
   screen: SCR-C-EXAM-HUB
@@ -2465,7 +2472,7 @@ states:
   category: data
   state: Loaded
   trigger: Data available
-  expected: 'M32 Q32.1: outer --surface-tint backdrop with dark bg-stage bg-stage-exam hero and raised --surface-raised Bento list; every running attempt latest first, each a strip with gradient ring, scope, answered count and Làm tiếp'
+  expected: 'M32 Q32.1: outer --surface-tint backdrop with dark bg-stage bg-stage-exam hero and raised --surface-raised Bento list; every running attempt latest first, each a strip with gradient ring, scope, answered count and Làm tiếp (no in-progress badge, owner 2026-12-23)'
   verify: unit+visual
 - id: ST-C-EXAM-OPEN-OFFLINE
   screen: SCR-C-EXAM-OPEN
@@ -3057,7 +3064,7 @@ states:
   category: domain
   state: Resume existing session
   trigger: Unfinished attempt
-  expected: Resume row
+  expected: Resume row under the exam.hub.open heading, no in-progress badge on the row (owner 2026-12-23)
   verify: e2e
 - id: ST-C-EXAM-HISTORY-OTHER-SCALE
   screen: SCR-C-EXAM-HISTORY
@@ -8577,7 +8584,7 @@ states:
   category: domain
   state: Translation available
   trigger: A learnable story's chapter has translations (STY-51)
-  expected: Switch story.reader.translation in the header (remembered per story on the device) and a button per paragraph (story.reader.paragraphTranslation); shown translations sit under their paragraphs as secondary text with the translation language's lang
+  expected: Switch story.reader.translation in the header (remembered per story on the device) and a button per paragraph (story.reader.paragraphTranslation) unless story.reader.inlineTranslations is off in the reader settings, when the text takes the full width; shown translations sit under their paragraphs as secondary text with the translation language's lang
   verify: unit
 - id: ST-C-STORY-READER-RESUMED
   screen: SCR-C-STORY-READER

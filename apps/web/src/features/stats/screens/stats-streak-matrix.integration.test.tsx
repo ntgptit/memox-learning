@@ -86,7 +86,7 @@ async function recordDayActivity(
   })
 }
 
-describe('StatsScreen & StreakScreen period, multi-pair, mastery, streak & calendar matrix', () => {
+describe('StatsScreen & StreakScreen period, multi-pair, boxes, streak & calendar matrix', () => {
   let database: LiveSqliteTestDatabase
   let decks: DeckRepository
   let cards: CardRepository
@@ -108,7 +108,7 @@ describe('StatsScreen & StreakScreen period, multi-pair, mastery, streak & calen
     local.current = null
   })
 
-  it('switches 1w/2w/4w/12w periods, filters by language pair, and updates 5-step mastery after progress & maintenance writes', async () => {
+  it('switches 1w/2w/4w/12w periods, filters by language pair, and updates review boxes after progress & maintenance writes', async () => {
     const today = new Date()
     const tenDaysAgo = addDays(today, -10)
     const twentyDaysAgo = addDays(today, -20)
@@ -137,7 +137,7 @@ describe('StatsScreen & StreakScreen period, multi-pair, mastery, streak & calen
     )
 
     const { container } = await renderWithRouter(<StatsScreen />, '/stats')
-    await screen.findByRole('heading', { name: 'Mức thuộc của 5 thẻ' })
+    await screen.findByRole('heading', { name: 'Hộp ôn của 5 thẻ' })
     expect(screen.queryByRole('combobox', { name: 'Cặp ngôn ngữ' })).toBeNull()
 
     await act(async () => {
@@ -216,21 +216,21 @@ describe('StatsScreen & StreakScreen period, multi-pair, mastery, streak & calen
       await advanceCardToBox(database, sessions, deckKo.id, koCards[2]!.id, 7, today)
     })
 
-    await waitFor(() => expect(screen.getByRole('listitem', { name: '5 nấc: 1 thẻ' })).toBeInTheDocument())
-    expect(screen.getByRole('listitem', { name: '3 nấc: 1 thẻ' })).toBeInTheDocument()
-    expect(screen.getByRole('listitem', { name: '2 nấc: 1 thẻ' })).toBeInTheDocument()
-    expect(screen.getByRole('listitem', { name: '0 nấc: 2 thẻ' })).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByRole('listitem', { name: 'Đã thuộc: 1 thẻ' })).toBeInTheDocument())
+    expect(screen.getByRole('listitem', { name: 'Hộp 5: 1 thẻ' })).toBeInTheDocument()
+    expect(screen.getByRole('listitem', { name: 'Hộp 4: 1 thẻ' })).toBeInTheDocument()
+    expect(screen.getByRole('listitem', { name: 'Mới: 2 thẻ' })).toBeInTheDocument()
 
     await act(async () => {
       await maintenance.setExcluded([koCards[3]!.id], true)
     })
-    await screen.findByRole('heading', { name: 'Mức thuộc của 4 thẻ' })
-    expect(screen.getByRole('listitem', { name: '0 nấc: 1 thẻ' })).toBeInTheDocument()
+    await screen.findByRole('heading', { name: 'Hộp ôn của 4 thẻ' })
+    expect(screen.getByRole('listitem', { name: 'Mới: 1 thẻ' })).toBeInTheDocument()
 
     await act(async () => {
       await maintenance.resetStatistics([deckKo.id])
     })
-    await waitFor(() => expect(screen.getByRole('listitem', { name: '0 nấc: 4 thẻ' })).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByRole('listitem', { name: 'Mới: 4 thẻ' })).toBeInTheDocument())
   })
 
   it('keeps streak alive when studied yesterday without today', async () => {

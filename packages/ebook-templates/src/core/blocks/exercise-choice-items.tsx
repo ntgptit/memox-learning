@@ -177,26 +177,28 @@ export function BinaryCompactChoiceItem({
       className="flex flex-col gap-2 border-b border-[var(--eb-paper-edge)]/60 pb-3 last:border-b-0"
     >
       {itemMaterialIds !== undefined && itemMaterialIds.length > 0 ? <ItemMaterials ids={itemMaterialIds} /> : null}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex min-w-0 flex-col gap-1">
-          <NumberedRow number={numberNode} className="min-w-0">
-            {itemMedia}
-            <BilingualPrompt {...promptParts} className="text-pretty text-sm font-medium" />
-            {item.audioCue ? <AudioTrigger cue={item.audioCue} ownerBlockId={blockId} /> : null}
-            <BookGradeBadge status={status} label={status ? host.t(`ebook.grade.${status}`) : undefined} />
-          </NumberedRow>
-          {linesNode}
-          <BookItemHint id={hintId} text={item.hint} />
-          {correctionNode}
+      <NumberedRow number={numberNode} className="min-w-0">
+        <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 flex-col gap-1">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              {itemMedia}
+              <BilingualPrompt {...promptParts} className="text-pretty text-sm font-medium" />
+              {item.audioCue ? <AudioTrigger cue={item.audioCue} ownerBlockId={blockId} /> : null}
+              <BookGradeBadge status={status} label={status ? host.t(`ebook.grade.${status}`) : undefined} />
+            </div>
+            {linesNode}
+            <BookItemHint id={hintId} text={item.hint} />
+            {correctionNode}
+          </div>
+          <div {...optionGroup} className="flex shrink-0 items-center gap-2">
+            {item.options.map((opt) => (
+              <BookChoiceButton key={opt.optionId} compact disabled={isLocked} selected={picked.has(opt.optionId)} onClick={() => onToggle(opt.optionId)}>
+                {renderInlineEmphasis(opt.label)}
+              </BookChoiceButton>
+            ))}
+          </div>
         </div>
-        <div {...optionGroup} className="flex shrink-0 items-center gap-2">
-          {item.options.map((opt) => (
-            <BookChoiceButton key={opt.optionId} compact disabled={isLocked} selected={picked.has(opt.optionId)} onClick={() => onToggle(opt.optionId)}>
-              {renderInlineEmphasis(opt.label)}
-            </BookChoiceButton>
-          ))}
-        </div>
-      </div>
+      </NumberedRow>
     </div>
   )
 }

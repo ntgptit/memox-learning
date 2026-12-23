@@ -15,7 +15,7 @@ defineVisualScreens([
     mocks: mockExamMedia,
     ready: async (page) => {
       await seedExamDevice(page)
-      await expect(page.getByRole('link', { name: /TOPIK I/ })).toBeVisible()
+      await expect(page.getByRole('region', { name: 'Chọn loại đề' }).getByRole('link', { name: /TOPIK I/ })).toBeVisible()
     },
   },
   {

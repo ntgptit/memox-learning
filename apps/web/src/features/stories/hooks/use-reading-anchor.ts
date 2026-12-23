@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { appLifecycle } from '@/infrastructure/capacitor/app-lifecycle'
 import { createLogger } from '@/shared/logging/logger'
 
-import { advancePosition, chapterRatio, hasReadEnough, READ_DWELL_MS, resumeAnchor, type AnchorBlock, type ResumeAnchor } from '../domain/reading-anchor'
+import { advancePosition, chapterRatio, hasReadEnough, isChapterFinished, READ_DWELL_MS, resumeAnchor, type AnchorBlock, type ResumeAnchor } from '../domain/reading-anchor'
 import type { ReadingPosition } from '../domain/reading-position'
 
 import { lastBlockShown, readAnchor, scrollToAnchor } from './reading-anchor-dom'
@@ -50,6 +50,7 @@ interface Session {
   anchor: ResumeAnchor | null
   scrollInputAt: number
   scrolled: boolean
+  finished: boolean
   startedAt: number
   ownScrollAt: number
   userScrollAt: number
@@ -80,7 +81,7 @@ export function useReadingAnchor({ chapterId, blocks: drawnBlocks, position, sav
     latest.current = { position, save }
   }, [position, save])
 
-  const session = useRef<Session>({ line: null, anchor: null, scrollInputAt: 0, scrolled: false, startedAt: 0, ownScrollAt: 0, userScrollAt: 0 })
+  const session = useRef<Session>({ line: null, anchor: null, scrollInputAt: 0, scrolled: false, finished: false, startedAt: 0, ownScrollAt: 0, userScrollAt: 0 })
   const [resumedAnchor, setResumedAnchor] = useState<ResumeAnchor | null>(null)
   const [progress, setProgress] = useState(0)
 
@@ -117,6 +118,7 @@ export function useReadingAnchor({ chapterId, blocks: drawnBlocks, position, sav
     const state = session.current
     state.startedAt = Date.now()
     state.scrolled = false
+    state.finished = false
     const timers: { save: ReturnType<typeof setTimeout> | null; frame: number | null } = { save: null, frame: null }
 
     const write = () => {
@@ -127,7 +129,7 @@ export function useReadingAnchor({ chapterId, blocks: drawnBlocks, position, sav
       if (anchor === null) return
       state.anchor = anchor
       const current = latest.current.position
-      const next = advancePosition(current, chapterId, blocks, anchor.index, anchor.charOffset, new Date().toISOString())
+      const next = advancePosition(current, chapterId, blocks, anchor.index, anchor.charOffset, new Date().toISOString(), state.finished)
       if (samePlace(current, next)) return
       latest.current = { ...latest.current, position: next }
       latest.current.save(next).catch((error: unknown) => log.warn('saving the reading position failed', error))
@@ -155,6 +157,10 @@ export function useReadingAnchor({ chapterId, blocks: drawnBlocks, position, sav
         state.line = readAnchor(blocks)
         state.anchor = liveAnchor(blocks) ?? state.anchor
         state.scrolled = true
+        if (state.anchor !== null && !latest.current.position.readChapterIds.includes(chapterId) && isChapterFinished(blocks, state.anchor.index, state.anchor.charOffset)) {
+          state.finished = true
+          write()
+        }
       }
       if (timers.frame === null && typeof requestAnimationFrame === 'function') timers.frame = requestAnimationFrame(measure)
       if (!state.scrolled) return

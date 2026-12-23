@@ -1,6 +1,6 @@
 {
   "source": "/home/user/study-bloom-v1/src/shared/db/supabase/database.type.ts",
-  "count": 456,
+  "count": 457,
   "routines": {
     "fc_notifications_register_push_device": {
       "overloads": [
@@ -5402,6 +5402,20 @@
           },
           {
             "name": "p_story_id",
+            "optional": false
+          }
+        ]
+      ]
+    },
+    "fc_stories_reset_chapter_progress": {
+      "overloads": [
+        [
+          {
+            "name": "p_chapter_id",
+            "optional": false
+          },
+          {
+            "name": "p_reset_at",
             "optional": false
           }
         ]

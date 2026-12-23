@@ -1,6 +1,5 @@
-import { cardLearningStage, deckDisplayName, folderDeckIds, languagePairLabel, visibleBranchIds, type CardWithSides } from '@/features/catalogue'
-
-import { cardMasteryPercent } from '../domain/card-mastery'
+import { deckDisplayName, folderDeckIds, languagePairLabel, visibleBranchIds, type CardWithSides } from '@/features/catalogue'
+import { SRS_NEW_POSITION, type SrsBoxPosition } from '@/features/srs'
 
 export const SEARCH_LIMIT = 100
 export const DECK_SEARCH_LIMIT = 20
@@ -22,7 +21,7 @@ export interface SearchRow {
   meaning: string
   deckName: string
   lang: string
-  masteryPercent: number
+  box: SrsBoxPosition
 }
 
 export interface SearchDeckRow {
@@ -120,7 +119,7 @@ export function searchRows(cards: readonly CardWithSides[], decks: readonly Deck
       meaning: card.second.text,
       deckName: deck === undefined ? '' : deckDisplayName(deck),
       lang: deck === undefined ? '' : (codeOf.get(deck.firstLanguageId) ?? ''),
-      masteryPercent: cardMasteryPercent(cardLearningStage(card), card.boxPosition ?? 0),
+      box: card.boxPosition ?? SRS_NEW_POSITION,
     }
   })
 }

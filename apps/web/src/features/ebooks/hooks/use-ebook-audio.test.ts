@@ -89,6 +89,27 @@ afterEach(() => {
 })
 
 describe('useEbookAudio', () => {
+  it('treats a picture as available while its URL is loading, and as missing only once the fetch came back without it', async () => {
+    let settle: (urls: Record<string, string>) => void = () => undefined
+    const fetchUrls = vi.fn(() => new Promise<Record<string, string>>((resolve) => { settle = resolve }))
+    const mediaAssetIds = ['picture-ok', 'picture-missing']
+    const { result } = renderHook(() => useEbookAudio({ tracks: [], mediaAssetIds, fetchUrls }), { wrapper: IntlWrapper })
+
+    expect([...result.current.availableMediaAssetIds].sort()).toEqual(['picture-missing', 'picture-ok'])
+
+    await act(async () => settle({ 'picture-ok': 'https://r2.test/ok.webp' }))
+    expect([...result.current.availableMediaAssetIds]).toEqual(['picture-ok'])
+  })
+
+  it('reports pictures as missing when the URL fetch fails', async () => {
+    const fetchUrls = vi.fn(() => Promise.reject(new Error('offline')))
+    const mediaAssetIds = ['picture-ok']
+    const { result } = renderHook(() => useEbookAudio({ tracks: [], mediaAssetIds, fetchUrls }), { wrapper: IntlWrapper })
+
+    await act(async () => undefined)
+    expect(result.current.availableMediaAssetIds.size).toBe(0)
+  })
+
   it('fires coming-soon info toast and does not call audio.play() for pending tracks', async () => {
     const fakeAudio = createFakeAudio()
     const fetchUrls = vi.fn(async () => ({ 'asset-ready-1': 'https://r2.test/ready.mp3' }))

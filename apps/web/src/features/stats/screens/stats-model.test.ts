@@ -16,7 +16,7 @@ function data(overrides: Partial<StatsData> = {}): StatsData {
     series: series('2026-11-26', '2026-12-09'),
     previous: series('2026-11-12', '2026-11-25'),
     pairs: [],
-    mastery: { total: 0, bySteps: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } },
+    boxes: { total: 0, byBox: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 100: 0 } },
     streak: { current: 0, longest: 0, daysInMonth: 0 },
     exams: { count: 0, latest: null, change: null },
     ...overrides,
@@ -72,15 +72,15 @@ describe('statsModel (S37, BUSINESS_RULES §5 "Màn Tiến độ theo concept")'
     expect(model.chart.top).toBeGreaterThan(0)
   })
 
-  it('hides the mastery block without cards (ST-C-STATS-NO-CARDS) and the exam row without a graded exam (ST-C-STATS-EXAMS)', () => {
+  it('hides the box block without cards (ST-C-STATS-NO-CARDS) and the exam row without a graded exam (ST-C-STATS-EXAMS)', () => {
     const empty = statsModel(data(), 2)
-    expect(empty.mastery).toBeNull()
+    expect(empty.boxes).toBeNull()
     expect(empty.exams).toBeNull()
     const full = statsModel(
-      data({ mastery: { total: 3, bySteps: { 0: 1, 1: 0, 2: 0, 3: 0, 4: 0, 5: 2 } }, exams: { count: 2, latest: { score: 168, max: 200 }, change: 13 } }),
+      data({ boxes: { total: 3, byBox: { 0: 1, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 100: 2 } }, exams: { count: 2, latest: { score: 168, max: 200 }, change: 13 } }),
       2,
     )
-    expect(full.mastery?.total).toBe(3)
+    expect(full.boxes?.total).toBe(3)
     expect(full.exams).toEqual({ count: 2, latest: { score: 168, max: 200 }, change: 13 })
   })
 

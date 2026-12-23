@@ -183,8 +183,8 @@ test('SC45 keeps the identifiers of ADR 0007 item 9 and skips comments', () => {
 })
 
 test('SC45 reads the web source with tests, e2e, the app shell files and the edge functions', () => {
-  assert.equal(inFlowerScope('apps/web/src/features/stats/domain/mastery-counts.ts'), true)
-  assert.equal(inFlowerScope('apps/web/src/features/stats/domain/mastery-counts.test.ts'), true)
+  assert.equal(inFlowerScope('apps/web/src/features/stats/domain/box-counts.ts'), true)
+  assert.equal(inFlowerScope('apps/web/src/features/stats/domain/box-counts.test.ts'), true)
   assert.equal(inFlowerScope('apps/web/src/shared/styles/behaviour.css'), true)
   assert.equal(inFlowerScope('apps/web/e2e/pwa.spec.ts'), true)
   assert.equal(inFlowerScope('apps/web/index.html'), true)
@@ -349,6 +349,7 @@ test('SC47: a class object is mint and an exam sheet is sky, whatever screen hol
   assert.equal(OBJECT_PILLARS['apps/web/src/features/classes/ui/class-mark-tile.tsx'], 'class')
   assert.equal(OBJECT_PILLARS['apps/web/src/features/classes/ui/assignment-due.tsx'], 'class')
   assert.equal(OBJECT_PILLARS['apps/web/src/shared/ui/objects/exam-paper.tsx'], 'exam')
+  assert.equal(OBJECT_PILLARS['apps/web/src/features/exams/ui/exam-format-sheets.tsx'], 'exam')
   const files = [
     { path: 'apps/web/src/features/classes/ui/my-classes-view.tsx', text: '<AssignmentDateTile at={row.tileAt} tone={row.tone} />\n<ClassTicket code="2A"\n  tone={ticket.tone} />' },
     { path: 'apps/web/src/features/classes/ui/teaching-classes-view.tsx', text: '<ClassMarkTile size="sm" mark={row.mark} tone={row.tone} />' },

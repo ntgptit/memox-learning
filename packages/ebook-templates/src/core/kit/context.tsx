@@ -13,6 +13,8 @@ import type {
 import { DefaultCueTable } from '../primitives/book-cue-table.tsx'
 import { renderInlineEmphasis, stripInlineEmphasis } from '../primitives/book-inline-text.tsx'
 import { TextPresentationContext } from '../primitives/inline-text-run.tsx'
+import { needsScrollingTable } from '../primitives/book-cue-table-parts.tsx'
+import { StackingCueTable } from '../primitives/book-stacking-table.tsx'
 import { fallbackReadingKit } from './reading/index.tsx'
 import type { EbookStrategies } from '../strategies/contracts.ts'
 
@@ -74,7 +76,7 @@ function DefaultIllustrationGallery({
   return (
     <div data-appearance={appearance} className={`grid gap-4 ${gridCols}`}>
       {items.map((item) => (
-        <div key={item.itemId}>
+        <div key={item.itemId} className="grid">
           <IllustrationFrame src={item.src} alt={item.alt} caption={item.caption} />
         </div>
       ))}
@@ -112,7 +114,11 @@ export const defaultOptionalCapabilities: ResolvedOptionalCapabilities = {
   CueTable: (props) => {
     const ctx = useContext(EbookRenderContext)
     const fallbackLabel = ctx ? ctx.host.t('ebook.table.label') : DEFAULT_EBOOK_I18N['ebook.table.label']
-    return <DefaultCueTable {...props} fallbackLabel={fallbackLabel} />
+    return ctx?.strategies.wideTables !== undefined || needsScrollingTable(props) ? (
+      <DefaultCueTable {...props} fallbackLabel={fallbackLabel} />
+    ) : (
+      <StackingCueTable {...props} fallbackLabel={fallbackLabel} />
+    )
   },
   MatchConnector: ({ children }) => <div className="flex flex-col gap-3">{children}</div>,
   IllustrationGallery: ({ items, columns, appearance }) => (

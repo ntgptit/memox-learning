@@ -16,6 +16,7 @@ import { useExamDownload } from '../hooks/use-exam-download'
 import { useExamPreferences } from '../hooks/use-exam-preferences'
 import { useExamList, useExamRead } from '../hooks/use-exam-read'
 import { useMyAssignment } from '../hooks/use-my-assignment'
+import { useRememberExamFormat } from '../hooks/use-remember-exam-format'
 import { ExamAttemptsTab, ExamWordsTab, type ExamWordsState } from '../ui/exam-attempts-tab'
 import { ExamDetailView, type AssignmentNotice, type ExamTab } from '../ui/exam-detail-view'
 import { ExamOverviewTab } from '../ui/exam-overview-tab'
@@ -69,6 +70,7 @@ export function ExamDetailScreen({ examId, tab, onTabChange, assignmentId, onSta
   const data = state.status === 'ready' ? state.value : null
   const overview = data?.overview ?? null
   useFrameTitle(overview?.title)
+  useRememberExamFormat(overview === null ? null : { formatId: overview.formatId })
   const download = useExamDownload(overview?.version.id ?? null)
   const myAssignment = useMyAssignment(assignmentId)
   const words = useExamWords(overview?.version.features.vocabularyDeckId ?? null)

@@ -144,12 +144,14 @@ describe('drawing of published books', () => {
     for (const slot of typed.querySelectorAll('[data-fill-blank]')) expect(slot.className).not.toContain('max-w')
   })
 
-  it.each(defaultDrawings)('%s, %s: text stays one run — star, grammar form, line break and root language', async (key, drawing) => {
+  it.each(defaultDrawings)('%s, %s: only a grammar ending is kept whole — star, line break and root language stay plain', async (key, drawing) => {
     const root = await draw(key, drawing)
     expect(root.hasAttribute('lang')).toBe(false)
     expect(root.querySelector('sup, [data-grammar-form], [data-segment-break]')).toBeNull()
     const runs = [...root.querySelectorAll('*')].filter((el) => el.childElementCount === 0).map((el) => el.textContent)
-    expect(runs).toContain('★ 산에 –다고 해요.')
+    expect(runs).not.toContain('★')
+    const ending = [...root.querySelectorAll('.whitespace-nowrap')].filter((el) => el.textContent === '–다고')
+    expect(ending.map((el) => el.parentElement!.textContent)).toContain('★ 산에 –다고 해요.')
     expect(runs).toContain('바다에\n가요. ')
   })
 

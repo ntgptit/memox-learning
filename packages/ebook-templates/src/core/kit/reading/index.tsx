@@ -1,6 +1,6 @@
 import { renderInlineEmphasis, stripInlineEmphasis } from '../../primitives/book-inline-text.tsx'
 import { readingStrategies } from '../../strategies/defaults.tsx'
-import { defineEbookKit } from '../builder.ts'
+import { defineEbookKit, extendEbookKit } from '../builder.ts'
 import type { EbookCoreKit, EbookTemplateKit } from '../contract.ts'
 
 export const FALLBACK_READING_MARKER_CLASS = 'ebook-reading-surface'
@@ -129,3 +129,9 @@ export const fallbackReadingKit: EbookTemplateKit = defineEbookKit({
   coreKit: fallbackReadingCoreKit,
   strategies: readingStrategies,
 })
+
+/** The reading kit of a book: it keeps what the book itself asks for, whatever the look of the page. */
+export function readingKitFor(bookKit: EbookTemplateKit | undefined): EbookTemplateKit {
+  const wideTables = bookKit?.strategies.wideTables
+  return wideTables === undefined ? fallbackReadingKit : extendEbookKit(fallbackReadingKit, { strategies: { wideTables } })
+}

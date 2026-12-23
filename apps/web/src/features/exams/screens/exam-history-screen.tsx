@@ -4,6 +4,7 @@ import { useOnlineStatus } from '@/shared/hooks/use-online-status'
 
 import type { ExamBackend } from '../data/exam-backend'
 import type { Scope } from '../domain/exam-model'
+import { defaultFormat } from '../domain/format-order'
 import { useExamRead } from '../hooks/use-exam-read'
 import { ExamHistoryView } from '../ui/exam-history-view'
 
@@ -19,8 +20,8 @@ export function ExamHistoryScreen({ formatId, onFormatChange }: ExamHistoryScree
   const online = useOnlineStatus()
   const read = useCallback(
     async (backend: ExamBackend) => {
-      const formats = await backend.listFormats()
-      const chosen = formats.find((format) => format.id === formatId) ?? formats[0] ?? null
+      const [formats, recentFormatId] = await Promise.all([backend.listFormats(), backend.readRecentFormat?.() ?? null])
+      const chosen = defaultFormat(formats, formatId, recentFormatId)
       if (chosen === null) return { formats, chosen: null, rows: [], scales: new Map<string, string>() }
       const [rows, progress] = await Promise.all([backend.listMyAttempts({ formatId: chosen.id }), backend.getProgress(chosen.id)])
       return { formats, chosen: chosen.id, rows, scales: scalesOf(progress) }

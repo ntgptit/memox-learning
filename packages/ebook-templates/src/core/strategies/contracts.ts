@@ -267,6 +267,15 @@ export interface WideTableStrategy {
   readonly scroll: 'hold-first-column'
 }
 
+/**
+ * Pictures of exercise items that hold what the learner has to read. It belongs to the book, so it also applies in reading mode.
+ * A kit without it keeps them as pictograms on the line of the text.
+ */
+export interface ItemPictureStrategy {
+  readonly id: string
+  readonly size: 'readable'
+}
+
 export interface EbookStrategies {
   readonly pageLayout: PageLayoutStrategy
   readonly chart: ChartRenderStrategy
@@ -276,4 +285,5 @@ export interface EbookStrategies {
   readonly audioTrigger: AudioTriggerStrategy
   readonly text?: TextPresentationStrategy
   readonly wideTables?: WideTableStrategy
+  readonly itemPictures?: ItemPictureStrategy
 }
