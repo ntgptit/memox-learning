@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 import { useIntl } from 'react-intl'
 
 import { useAuth } from '@/features/auth'
@@ -10,11 +10,11 @@ import {
   CONTINUE_EBOOK_TABLES,
   EBOOK_CATALOGUE_TABLES,
   fetchOnlineContinueEbooks,
-  fetchOnlineEbookShelf,
   readContinueEbooks,
   readEbookShelf,
   reconcileContinueEbooks,
   type EbookSummary,
+  type OnlineCatalogueEbook,
   type OnlineContinueEbooks,
 } from '@/features/ebooks'
 import { useExamHomeSamples, useExamHomeSummary } from '@/features/exams'
@@ -65,6 +65,8 @@ interface OnlineEbooksState {
   snapshot: OnlineContinueEbooks
 }
 
+type ShelfEbook = OnlineCatalogueEbook & Partial<Pick<EbookSummary, 'lastChapterId'>>
+
 const DAY_TABLES = [...new Set([...STUDY_STREAK_TABLES, ...TODAY_CARDS_TABLES, ...WEEK_LEARNED_TABLES])]
 
 async function readDay(database: SqlDatabase) {
@@ -97,7 +99,7 @@ export function useHomePage(): HomeViewData {
   const assignments = useMyAssignments().state
   const [curatedWanted, setCuratedWanted] = useState(false)
   const [onlineEbooks, setOnlineEbooks] = useState<OnlineEbooksState | null>(null)
-  const [onlineShelfBooks, setOnlineShelfBooks] = useState<readonly EbookSummary[]>(NO_READING)
+  const [onlineShelfBooks, setOnlineShelfBooks] = useState<readonly OnlineCatalogueEbook[]>(NO_READING)
   const networkOnline = useOnlineStatus()
   const library = useServerRead(listLibrary, 'the curated library for the home page', curatedWanted).state
 
@@ -130,32 +132,22 @@ export function useHomePage(): HomeViewData {
   const hydratedOnlineEbooks = attachInitialEbookSignatures(onlineEbooks, userId, ebookEpoch, ebookSignatureKey)
   if (hydratedOnlineEbooks !== onlineEbooks) setOnlineEbooks(hydratedOnlineEbooks)
 
+  const signaturesAtFetchStart = useEffectEvent(() => (ebookSignatureKey === null ? null : parseEbookSignatures(ebookSignatureKey)))
   useEffect(() => {
     if (client === null || !networkOnline) return
     const controller = new AbortController()
-    const signatures = ebookSignatureKey === null ? null : parseEbookSignatures(ebookSignatureKey)
+    const signatures = signaturesAtFetchStart()
     void fetchOnlineContinueEbooks(client, CONTINUE_EBOOK_LIMIT)
       .then((snapshot) => {
-        if (!controller.signal.aborted) setOnlineEbooks({ userId, epoch: ebookEpoch, signatures, snapshot })
+        if (controller.signal.aborted) return
+        setOnlineEbooks({ userId, epoch: ebookEpoch, signatures, snapshot })
+        setOnlineShelfBooks(snapshot.catalogue)
       })
       .catch(() => undefined)
     return () => {
       controller.abort()
     }
-  }, [client, ebookEpoch, ebookSignatureKey, networkOnline, userId])
-
-  useEffect(() => {
-    if (client === null || !networkOnline) return
-    const controller = new AbortController()
-    void fetchOnlineEbookShelf(client)
-      .then((shelf) => {
-        if (!controller.signal.aborted) setOnlineShelfBooks(shelf.books)
-      })
-      .catch(() => undefined)
-    return () => {
-      controller.abort()
-    }
-  }, [client, networkOnline, userId])
+  }, [client, ebookEpoch, networkOnline, userId])
 
   const onlineForUser = hydratedOnlineEbooks !== null && hydratedOnlineEbooks.userId === userId ? hydratedOnlineEbooks : null
   const activeEbookRows = useMemo(
@@ -255,8 +247,8 @@ function metadataName(metadata: Record<string, unknown> | undefined): string | n
 
 function fillEbooks(
   active: readonly HomeReadingEbook[],
-  localBooks: readonly EbookSummary[],
-  onlineBooks: readonly EbookSummary[],
+  localBooks: readonly ShelfEbook[],
+  onlineBooks: readonly ShelfEbook[],
 ): HomeReadingEbook[] {
   const seen = new Set(active.map((book) => book.ebookId))
   const extra: HomeReadingEbook[] = []

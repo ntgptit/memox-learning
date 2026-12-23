@@ -383,6 +383,42 @@ describe('ebook-online-api', () => {
     ])
   })
 
+  it('returns the whole visible catalogue with the continue-reading cards from one read of each table', async () => {
+    const { client, queries } = createFakeClient({
+      ...HIDDEN_RESUME,
+      ebook_series: {
+        data: [
+          { id: 's-2', title: 'Luyện thi', sort_order: 2 },
+          { id: 's-1', title: 'Tiếng Hàn tổng hợp', sort_order: 1 },
+        ],
+      },
+      ebooks: {
+        data: [
+          { ...BOOK, id: 'eb-3', series_id: 's-2', title: 'Đề 1', level: null, cover_media_id: 'media-3' },
+          { ...BOOK, id: 'eb-2', title: 'Sơ cấp 2', level: 'Sơ cấp 2' },
+          BOOK,
+        ],
+      },
+      ebook_chapters: { data: [...CHAPTERS, { ...CHAPTERS[0], id: 'ch-x', ebook_id: 'eb-3' }] },
+    })
+
+    const { rows, catalogue } = await fetchOnlineContinueEbooks(client, 4)
+
+    expect(rows.map((row) => row.ebookId)).toEqual(['eb-1'])
+    expect(catalogue).toEqual([
+      { id: 'eb-1', title: 'Sơ cấp 1', level: 'Sơ cấp 1', seriesTitle: 'Tiếng Hàn tổng hợp', coverMediaId: null, chapterCount: 2 },
+      { id: 'eb-2', title: 'Sơ cấp 2', level: 'Sơ cấp 2', seriesTitle: 'Tiếng Hàn tổng hợp', coverMediaId: null, chapterCount: 0 },
+      { id: 'eb-3', title: 'Đề 1', level: null, seriesTitle: 'Luyện thi', coverMediaId: 'media-3', chapterCount: 1 },
+    ])
+    expect(queries.map((query) => query.table).sort()).toEqual([
+      'ebook_chapters',
+      'ebook_series',
+      'ebooks',
+      'user_ebook_book_progress',
+      'user_ebook_chapter_progress',
+    ])
+  })
+
   it('lists visible ebooks for the command palette with series title and chapter count', async () => {
     const { client, queries } = createFakeClient(HIDDEN_RESUME)
     expect(await fetchOnlinePaletteEbooks(client)).toEqual([
