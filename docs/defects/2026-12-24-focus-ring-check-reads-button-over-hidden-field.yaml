@@ -1,0 +1,21 @@
+id: 2026-12-24-focus-ring-check-reads-button-over-hidden-field
+analysis_version: 2
+title: verify-screen báo viền focus 1:1 cho ô nhập nằm khuất dưới chân hộp thoại, dù viền thật vẫn rõ
+status: OPEN
+kind: technical
+found_by: agent
+severity: minor
+area: [tooling, admin]
+class: verification-gap
+pattern: evidence-misleading
+symptom: |
+  verify:screen --text-size lg ở 360 px trên hộp thoại "Thêm ngôn ngữ", "Thêm loại tệp" (/admin/catalogue) và "Cấp Premium" (/admin/users/<id>): "focus-ring input 1:1 (#5b3fe4 on #5b3fe4)".
+detection: |
+  Mở ảnh: ô đang focus có viền tím rõ. Ô bị báo là ô phải cuộn mới thấy; điểm ngay trên mép của nó trùng nút Lưu ở chân hộp thoại, nên phép đo lấy màu nút làm màu nền quanh ô (paintedAround dùng elementsFromPoint).
+  Phép đo focus với preventScroll; người dùng nhấn Tab thì trình duyệt cuộn ô vào tầm nhìn.
+prevention:
+  - type: process
+    what: Sửa paintedAround để bỏ qua điểm nằm ngoài vùng cuộn của ô (ô bị cha cuộn cắt) và thêm test cho trường hợp đó; tới lúc sửa, gặp cặp màu giống hệt nhau trong hộp thoại dài thì mở ảnh trước khi kết luận.
+files:
+  - scripts/verify-screen-surface.mjs
+tags: [verify-screen, focus-ring, false-positive, dialog]

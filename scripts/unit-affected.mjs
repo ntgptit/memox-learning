@@ -37,6 +37,7 @@ const RELATED_ROOTS = [`${WEB}/src/`, `${WEB}/tests/`]
 
 export const ALWAYS = [
   'src/app/shell/launch.contract.test.ts',
+  'src/app/shell/first-paint.contract.test.ts',
   'src/app/pwa/push-sw.contract.test.ts',
   'src/architecture-guard.test.ts',
   'src/features/auth/domain/permission-codes.contract.test.ts',
@@ -68,6 +69,7 @@ export const ALWAYS = [
   'src/shared/hooks/back-navigation.contract.test.ts',
   'src/shared/lib/language-name.contract.test.ts',
   'src/shared/lib/reader-theme.test.ts',
+  'src/shared/lib/text-size.test.ts',
   'src/shared/lib/utils.test.ts',
   'src/shared/styles/behaviour-layers.contract.test.ts',
   'src/shared/styles/declared-tokens.contract.test.ts',

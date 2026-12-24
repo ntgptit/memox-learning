@@ -48,5 +48,5 @@ test('names the seed and fixture of a route measured in several variants', () =>
 })
 
 test('the report says the mode each probe runs in, read from the probes (never "warning" for one that blocks)', () => {
-  assert.equal(modeLine({ fold: 'warn', misalign: { md: 'block', xl: 'warn', tablet: 'warn', desktop: 'block' }, ragged: 'block' }), 'Chế độ: fold-budget cảnh báo; row-misalign chặn ở bề rộng điện thoại và cỡ thường, cảnh báo ở Rất lớn, cảnh báo trên 600 và dưới 1280, chặn từ 1280 ở cỡ thường; ragged-actions chặn.')
+  assert.equal(modeLine({ fold: 'warn', misalign: { md: 'block', lg: 'warn', tablet: 'warn', desktop: 'block' }, ragged: 'block' }), 'Chế độ: fold-budget cảnh báo; row-misalign chặn ở bề rộng điện thoại và cỡ thường, cảnh báo ở Lớn, cảnh báo trên 600 và dưới 1280, chặn từ 1280 ở cỡ thường; ragged-actions chặn.')
 })

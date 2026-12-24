@@ -122,7 +122,7 @@ export function LearnerFrame({ children }: { children: ReactNode }) {
           </Link>
         ))}
       </TopBarNav>
-      <CommandPaletteTrigger label={t('nav.searchEntry')} className="ml-auto hidden w-60 large-type:w-72 xl:inline-flex" onClick={() => setPaletteOpen(true)} />
+      <CommandPaletteTrigger label={t('nav.searchEntry')} className="ml-auto hidden w-64 large-type:w-72 xl:inline-flex" onClick={() => setPaletteOpen(true)} />
       <div className="ml-auto flex shrink-0 items-center gap-1 xl:ml-0">
         <Button type="button" variant="quiet" size="icon" className="xl:hidden" aria-label={t('nav.command.open')} onClick={() => setPaletteOpen(true)}>
           <SearchIcon aria-hidden="true" />

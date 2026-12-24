@@ -4,7 +4,7 @@ import { useRef } from 'react'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { LANGUAGE_NAME, SUPPORTED_LOCALES, type AppLocale } from '@/l10n/locales'
 import { useT } from '@/shared/hooks/use-t'
-import type { TextSize } from '@/shared/lib/text-size'
+import { TEXT_SIZES, type TextSize } from '@/shared/lib/text-size'
 import { cn } from '@/shared/lib/utils'
 import { centreOf, type RevealOrigin } from '@/shared/lib/view-transition'
 import type { ThemePreference } from '@/shared/stores/appearance-store'
@@ -12,7 +12,6 @@ import type { ThemePreference } from '@/shared/stores/appearance-store'
 import { SelectSettingRow, SettingSection } from './setting-rows'
 
 const THEMES: readonly ThemePreference[] = ['light', 'dark', 'system']
-const TEXT_SIZES: readonly TextSize[] = ['sm', 'md', 'lg', 'xl']
 const LANGUAGES = SUPPORTED_LOCALES.map((value) => ({ value, label: LANGUAGE_NAME[value] }))
 
 function ThemePicture({ theme }: { theme: ThemePreference }) {

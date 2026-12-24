@@ -76,6 +76,12 @@ describe('LearnerFrame', () => {
     teaching.canTeach = false
   })
 
+  it('gives the search box the width its longest translation needs beside the shortcut hint (defect 2026-12-23-top-bar-last-tab-under-search-icon)', async () => {
+    openAt('/decks', { nav: 'decks' })
+    await screen.findByText('page body')
+    expect(screen.getByRole('button', { name: 'Tìm thẻ…' })).toHaveClass('w-64', 'large-type:w-72')
+  })
+
   it('gives a page below an area a back button and its name in the phone bar', async () => {
     openAt('/stats/streak', { nav: 'streak' })
     expect(await screen.findByRole('button', { name: 'Quay lại' })).toBeInTheDocument()

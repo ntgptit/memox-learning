@@ -1,0 +1,60 @@
+id: 2026-12-24-large-text-squeezes-tray-labels-and-preview
+analysis_version: 2
+title: Ở cỡ chữ to, khay tiến độ trang Học tách "4" và "ngày", tên người học bị cắt ở 768 px, nhãn form bộ thẻ xuống dòng làm lệch hai ô, cột xem trước đề không cuộn được bằng bàn phím
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area: [home, decks, exams, shell]
+class: ui-regression
+pattern: verification-scope-gap
+symptom: |
+  /study, 360 px: "4" và "ngày" nằm hai dòng trong khay. /study, 768 px: tên "Maya" thành "May…", "4 ngày liên t…", chú thích bên phải dồn bốn dòng.
+  /decks/new và /decks/:id/edit, 1440 px: "Ngôn ngữ từ vựng (mặt trước)" xuống dòng, nhãn bên cạnh thì không.
+  /teach/exams/:id, 1440 px: cột xem trước dài hơn màn và thành vùng cuộn mà bàn phím không vào được (axe scrollable-region-focusable).
+  Màn khởi động: khoảng cách và nút phóng theo chữ (12,5 px, 55 px).
+detection: |
+  Đo toàn site học (107 dòng) ở cỡ Lớn 125%, nền sáng, 360 và 1440 px, rồi nhìn ảnh ở 768 px.
+direct_cause: |
+  Các hình (vòng tiến độ, ngọn lửa, cột nhỏ) và nhãn dài giữ nguyên chỗ khi chữ to lên. Cột xem trước đặt overflow-y-auto mà không nhận focus. CSS của màn khởi động viết khoảng cách bằng rem.
+why_chain:
+  - Vì sao chữ bị dồn? Hình không nhường chỗ ở khoảng 768 tới 1024 px; luật nhường chỗ chỉ viết cho điện thoại.
+  - Vì sao chỉ cho điện thoại? Lúc viết, cỡ chữ to chỉ được đo ở 360 px.
+  - Vì sao chỉ 360 px? Quy trình đo toàn site chạy cỡ thường; cỡ to chỉ chạy cho màn đang sửa, ở bề rộng của màn đó.
+root_cause: |
+  Chưa từng có lượt đo toàn site ở cỡ chữ to, nên lỗi ở màn không ai đụng tới nằm yên.
+fix: |
+  Dưới 1024 px ở cỡ Lớn, khay bỏ ba hình và viên mục tiêu chỉ ghi số; form dùng tên ngắn "Mặt trước", "Mặt sau" ở mọi bề rộng; cột xem trước nhận focus; màn khởi động dùng px cho khoảng cách.
+regression:
+  risk: low
+  affected: Trang Học, form bộ thẻ, khung soạn đề (thêm một điểm dừng Tab), màn khởi động
+  verified: Đo lại 14 dòng của các route đã sửa ở cỡ Lớn; verify:site toàn site cỡ Mặc định.
+similar:
+  query: "rg -n 'overflow-y-auto' apps/web/src/shared/ui apps/web/src/features --glob '*.tsx'"
+  results:
+    - where: apps/web/src/shared/ui/page-shells.tsx
+      action: fixed
+      note: Cột xem trước của mọi màn dùng WorkbenchShell.
+    - where: apps/web/src/features/stories/ui/admin-chapter-view.tsx
+      action: not_applicable
+      note: Đo 93 dòng khu quản trị ở cỡ Lớn (360 và 1440 px), axe không báo vùng cuộn nào thiếu focus.
+    - where: apps/web/src/features/ebooks/ui/admin-ebook-chapter-view.tsx
+      action: not_applicable
+      note: Cùng lượt đo đó, axe sạch.
+prevention:
+  - type: test
+    what: Khay và viên mục tiêu nhường chỗ dưới 1024 px ở cỡ Lớn.
+    ref: apps/web/src/features/home/ui/home-progress-tray.test.tsx
+  - type: test
+    what: Hai nhãn ngôn ngữ dùng tên ngắn ở cỡ Lớn.
+    ref: apps/web/src/features/decks/ui/deck-form-view.test.tsx
+  - type: test
+    what: Cột xem trước nhận được focus.
+    ref: apps/web/src/shared/ui/page-shells.test.tsx
+files:
+  - apps/web/src/features/home/ui/home-progress-tray.tsx
+  - apps/web/src/features/home/ui/home-top-row.tsx
+  - apps/web/src/features/decks/ui/deck-form-view.tsx
+  - apps/web/src/shared/ui/page-shells.tsx
+  - apps/web/src/index.css
+tags: [large-type, tablet, home, deck-form, focus]

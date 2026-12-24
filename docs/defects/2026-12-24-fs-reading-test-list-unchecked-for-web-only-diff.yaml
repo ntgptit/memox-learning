@@ -1,0 +1,24 @@
+id: 2026-12-24-fs-reading-test-list-unchecked-for-web-only-diff
+analysis_version: 2
+title: Thêm test đọc file bằng fs mà quên danh sách ALWAYS thì gate chỉ báo khi diff có đụng scripts/
+status: OPEN
+kind: technical
+found_by: gate
+severity: minor
+area: [tooling, ci]
+class: verification-gap
+pattern: verification-scope-gap
+symptom: |
+  Nhánh cỡ chữ 125% thêm first-paint.contract.test.ts và text-size.test.ts (đọc index.html và index.css) mà không ghi vào ALWAYS của scripts/unit-affected.mjs. Gate đỏ ở "every test that reads source files with fs is in ALWAYS".
+  Gate chỉ bắt được vì nhánh này có sửa cả scripts/. Máy kiểm nằm ở scripts/unit-affected.test.mjs, chỉ chạy trong vùng scripts; một diff chỉ có apps/web sẽ qua.
+detection: |
+  pnpm gate trên nhánh; đọc scripts/gate.mjs (dòng 78 và 147) để biết vùng nào chạy bước đó.
+fix: |
+  Đã thêm hai test vào ALWAYS. Chưa vá lỗ của gate.
+prevention:
+  - type: process
+    what: Cho vùng web của scripts/gate.mjs chạy thêm scripts/unit-affected.test.mjs (dưới 1 giây) và thêm ca vào gate.test.mjs; làm ở việc riêng của gate.
+files:
+  - scripts/gate.mjs
+  - scripts/unit-affected.mjs
+tags: [gate, unit-affected, always-list]

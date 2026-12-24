@@ -7,7 +7,7 @@ import { classifyFoldBudget, collectFoldBudget, FOLD_BUDGET_MIN, FOLD_BUDGET_MOD
 const at = (gap, over = {}) => ({ part: 'band', bandBottom: 576 - gap, tabTop: 576, gap, followed: true, ...over })
 
 // P6 (docs/process/m24-home-review/r2/README.md): at 360 × 640 and the normal text size, the band's bottom stays 48 px above the tab bar, so the next
-// block's title shows on the first screen; a screen with nothing after its band is exempt; at "Rất lớn" the run only reports.
+// block's title shows on the first screen; a screen with nothing after its band is exempt; at "Lớn" the run only reports.
 describe('fold budget rules', () => {
   it('reports a band that leaves less than 48 px above the tab bar at 360 × 640, normal size', () => {
     assert.equal(FOLD_BUDGET_MIN, 48)
@@ -17,9 +17,9 @@ describe('fold budget rules', () => {
     assert.deepEqual(classifyFoldBudget(at(47), where).over.map((entry) => entry.short), [1])
   })
 
-  it('exempts a band with no block after it, and only reports at the "Rất lớn" size', () => {
+  it('exempts a band with no block after it, and only reports at the "Lớn" size', () => {
     assert.deepEqual(classifyFoldBudget(at(-50, { followed: false }), { width: 360, height: 640, textSize: '' }).over, [])
-    assert.deepEqual(classifyFoldBudget(at(-50), { width: 360, height: 640, textSize: 'xl' }).over.map((entry) => entry.info), [true])
+    assert.deepEqual(classifyFoldBudget(at(-50), { width: 360, height: 640, textSize: 'lg' }).over.map((entry) => entry.info), [true])
   })
 
   it('measures the rule at 360 × 640 only: 800 and a desktop are recorded for the histogram, not reported', () => {
@@ -28,14 +28,14 @@ describe('fold budget rules', () => {
     assert.deepEqual(classifyFoldBudget(null, { width: 360, height: 640, textSize: '' }), { over: [], all: [] })
   })
 
-  it('blocks a short band at 360 × 640 and the normal size (owner 2026-12-11); "Rất lớn" only reports', () => {
+  it('blocks a short band at 360 × 640 and the normal size (owner 2026-12-11); "Lớn" only reports', () => {
     assert.equal(FOLD_BUDGET_MODE, 'block')
     const row = { width: 360, foldBudget: [{ ...at(-141), short: 189, info: false }] }
     assert.deepEqual(foldBudgetFailures(row), ['fold budget: band ends 141 px below the tab bar, 189 px short of the 48 px that shows the next block (P6, the owner\'s rule)'])
     assert.deepEqual(foldBudgetWarnings(row), [], 'a failure is not also a warning')
-    const xl = { width: 360, foldBudget: [{ ...at(-50), short: 98, info: true }] }
-    assert.deepEqual(foldBudgetFailures(xl), [])
-    assert.deepEqual(foldBudgetWarnings(xl), ['fold budget: band ends 50 px below the tab bar, 98 px short of the 48 px that shows the next block (P6, "Rất lớn": report only)'])
+    const lg = { width: 360, foldBudget: [{ ...at(-50), short: 98, info: true }] }
+    assert.deepEqual(foldBudgetFailures(lg), [])
+    assert.deepEqual(foldBudgetWarnings(lg), ['fold budget: band ends 50 px below the tab bar, 98 px short of the 48 px that shows the next block (P6, "Lớn": report only)'])
     assert.deepEqual(foldBudgetFailures({ width: 360 }), [])
     assert.deepEqual(foldBudgetWarnings({ width: 360 }), [])
   })

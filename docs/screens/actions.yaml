@@ -1449,8 +1449,8 @@ actions:
   notes: 'Ẩn từ 24.3 vì không có bảng màu phụ trên token shadcn; dữ liệu appearance.app_theme giữ nguyên; bật lại khi chủ dự án chọn màu (Lead quyết A, Reviewer session_01RqMnKdgLJQE47E2tPJ93pr đạt)'
 - id: ACT-C-SETTINGS-APPEARANCE-TEXT-SIZE
   screen: SCR-C-SETTINGS-APPEARANCE
-  action: Interface text size (small, default, large, extra large)
-  expected: The whole interface scales at once (root font size), before first paint next load; synced (user_preferences appearance.text_size)
+  action: Interface text size (small, default, large)
+  expected: The whole interface scales at once (root font size; large is 125% with unchanged spacing), before first paint next load; synced (user_preferences appearance.text_size); a saved "extra large" reads as large
   priority: secondary
   kind: form
 - id: ACT-C-SETTINGS-ACCOUNT-SIGN-OUT

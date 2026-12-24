@@ -26,7 +26,7 @@
   }
 }
 @custom-variant focus-visible (&:focus-visible, &[data-preview~='focus']);
-@custom-variant large-type (:where(html[data-text-size='xl']) &);
+@custom-variant large-type (:where(html[data-text-size='lg']) &);
 @custom-variant active (&:active, &[data-preview~='active']);
 @custom-variant lift {
   @media (hover: hover) {
@@ -1495,11 +1495,8 @@
     font-size: 85.7143%;
   }
   html[data-text-size='lg'] {
-    font-size: 114.2857%;
-  }
-  html[data-text-size='xl'] {
     --spacing: 4px;
-    font-size: 142.8571%;
+    font-size: 125%;
   }
 }
 
@@ -1620,12 +1617,12 @@ input[data-slot='input-group-control']:is(:-webkit-autofill, :autofill):focus-vi
 
 .launch-status {
   position: absolute;
-  top: calc(100% + 1rem);
+  top: calc(100% + 16px);
   left: 50%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.625rem;
+  gap: 10px;
   transform: translateX(-50%);
   opacity: 0;
   pointer-events: none;
@@ -1647,8 +1644,8 @@ input[data-slot='input-group-control']:is(:-webkit-autofill, :autofill):focus-vi
 }
 
 .launch-retry {
-  min-height: 2.75rem;
-  padding: 0 1.25rem;
+  min-height: 44px;
+  padding: 0 20px;
   border: 1px solid var(--border);
   border-radius: 9999px;
   background-color: var(--card);

@@ -44,6 +44,13 @@ describe('HomeProgressTray', () => {
     expect(links[2]!.querySelector('[aria-hidden="true"].md\\:hidden')).toHaveTextContent('7 ngày')
   })
 
+  it('gives the words the room of the ring, the flame and the bars below 1024 px at the large text size', async () => {
+    const { container } = await draw({ streak: { current: 4, longest: 21, week: weekOf(3, 3) } })
+    const streak = container.querySelector('[data-part="tray/streak"]')!
+    for (const picture of [streak.querySelector('svg')!, container.querySelector('[data-part="tray/learned"] [data-slot="progress-ring"]')!, container.querySelector('[data-slot="week-sparkline"]')!]) expect(picture).toHaveClass('large-type:max-lg:hidden')
+    expect(within(streak as HTMLElement).getByText('4 ngày')).toHaveClass('whitespace-nowrap')
+  })
+
   it('shows the streak with its record and this week from Monday, the studied days filled and today ringed (ST-C-HOME-STREAK)', async () => {
     const { container } = await draw({ streak: { current: 4, longest: 21, week: weekOf(3, 3) } })
     const streak = container.querySelector('[data-part="tray/streak"]')!

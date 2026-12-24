@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
@@ -39,6 +39,12 @@ describe('HomeTopRow', () => {
     expect(words.firstElementChild).toHaveTextContent('Chào buổi sáng,')
     expect(words.lastElementChild).toHaveTextContent('Maya')
     expect(words.lastElementChild).toHaveClass('truncate')
+  })
+
+  it('says only the count in the pill on a tablet at the large text size, so the name beside it stays whole', async () => {
+    await draw({ done: 12, total: 40, percent: 30 })
+    const pill = await screen.findByRole('link', { name: 'Hôm nay 12 trên 40 thẻ' })
+    expect(within(pill).getByText('Hôm nay')).toHaveClass('md:not-sr-only', 'large-type:max-lg:sr-only')
   })
 
   it('shows the compact pill below 1280 and mounts HomeGoalCard on the right from 1280, hiding both while loading (M30 Q30.1)', async () => {

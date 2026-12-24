@@ -1,0 +1,54 @@
+id: 2026-12-24-notice-sentence-jumps-beside-title-when-picture-hides
+analysis_version: 2
+title: Khối tối lúc trống và lúc lỗi, câu giải thích nhảy lên góc phải và tiêu đề bị bóp nhiều dòng khi hình ẩn (cỡ chữ to, từ 768 px)
+status: FIXED
+kind: technical
+found_by: agent
+severity: major
+area: [shell, home, decks, ebooks, stories, classes, exams]
+class: ui-regression
+pattern: default-behaviour-unoverridden
+recurrence_of: 2026-12-23-exam-hub-button-jumps-when-sheet-hides
+symptom: |
+  Từ 768 px, cỡ chữ to: câu giải thích nằm ở góc trên bên phải khối tối thay vì dưới tiêu đề. Câu càng dài thì tiêu đề càng hẹp: "Chưa có bài học nào" ở /ebooks thành năm dòng, mỗi dòng một chữ.
+  Gặp ở mọi màn dùng StageNotice (trống, lỗi, ngoại tuyến), có từ PR 35.
+detection: |
+  Nhìn ảnh bản build ở 1440 px khi đo 39 trạng thái của menu ở cỡ chữ Lớn 125%. Script đo báo đúng một khối tối, không tràn, nên vẫn tính là đạt; dấu hiệu duy nhất là luật tiêu đề ngắn xuống dòng.
+escape: |
+  Mục trước chỉ thêm test cho khối của /exams và một câu quy ước. StageNotice viết sau đó một ngày, có thêm một phần thứ ba (câu giải thích) không ghi hàng, và không test nào hỏi luật này ở thành phần mới.
+  Ảnh của PR 35 chụp ở cỡ Mặc định; cỡ to chỉ đo bằng script.
+direct_cause: |
+  Tiêu đề và phần chữ của lưới StageNotice không ghi hàng, cột. Hình là display none ở cỡ chữ to, nên luật xếp ô tự động của CSS grid đặt phần chữ vào ô trống cạnh tiêu đề; cột đó rộng theo nội dung nên giành chỗ của tiêu đề.
+why_chain:
+  - Vì sao câu nhảy lên? Ô cột 2 hàng 1 trống vì hình ẩn, và câu được xếp tự động vào ô trống đầu tiên.
+  - Vì sao không ghi hàng cột? Khi viết StageNotice chỉ nhìn bản có hình, lúc đó xếp tự động ra đúng chỗ.
+  - Vì sao quy ước của lần trước không chặn? Nó là một câu trong sổ lỗi, không có máy nào đọc.
+  - Vì sao không có máy? Lần trước sửa một chỗ và thêm test cho đúng chỗ đó, không biến thành luật cho mọi lưới có hình ẩn được.
+root_cause: |
+  Bài học về một cơ chế (lưới có phần tử ẩn được) chỉ thành lời dặn và một test cục bộ, nên thành phần mới lặp lại y nguyên.
+fix: |
+  Tiêu đề ghi col-start-1 row-start-1, phần chữ col-start-1 row-start-2, cả hai rộng hai cột khi hình ẩn. Thêm luật vào bộ kiểm màn dùng chung.
+regression:
+  risk: low
+  affected: Mọi màn dùng StageNotice; ở cỡ Mặc định vị trí không đổi vì các ô ghi ra đúng bằng ô xếp tự động cũ
+  verified: 39 trạng thái menu ở cỡ Lớn tại 360 và 1440 px, 14 trạng thái ở 768 và 1024 px; verify:site toàn site cỡ Mặc định.
+similar:
+  query: "rg -n 'large-type:(max-[a-z]+:|md:|lg:)?hidden' apps/web/src --glob '*.tsx' --glob '*.ts'"
+  results:
+    - where: apps/web/src/shared/ui/hub-stage-variants.ts
+      action: not_applicable
+      note: Khối của Bộ thẻ, Sách, Truyện, Lớp học chỉ có một phần chữ xếp tự động, phần chân ghi row-start-2 nên không có gì để dồn lên.
+    - where: apps/web/src/features/home/ui/home-next.tsx
+      action: not_applicable
+      note: Tiêu đề là phần tử tự động duy nhất, câu dẫn ghi row-start-2, hai hình ghi hàng cột.
+prevention:
+  - type: guard
+    what: Trong một lưới có phần tử ẩn được theo cỡ chữ, nhiều nhất một phần tử được xếp tự động; bộ kiểm màn dùng chung báo lỗi ở mọi test đang gọi assertScreenContracts.
+    ref: apps/web/tests/ui-contracts.ts
+  - type: test
+    what: StageNotice giữ tiêu đề, câu, nút ở hàng 1, 2, 3.
+    ref: apps/web/src/shared/ui/stage-notice.test.tsx
+files:
+  - apps/web/src/shared/ui/stage-notice.tsx
+  - apps/web/tests/ui-contracts.ts
+tags: [grid, auto-placement, large-type, stage-notice]

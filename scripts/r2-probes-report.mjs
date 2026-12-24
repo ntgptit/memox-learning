@@ -73,13 +73,13 @@ const range = ({ low, high }) => `${low === -Infinity ? '< ' + high : high === n
 /** The route, with the seed and fixture of its run when it has them (one route is measured in several variants). */
 const where = (entry) => `${entry.route}${entry.run ? ` (${entry.run})` : ''}`
 const cell = (text) => String(text).replace(/\|/g, '\\|')
-const sizeName = (size) => (size === 'xl' ? 'Rất lớn (xl)' : 'thường (md)')
+const sizeName = (size) => ({ sm: 'Nhỏ (sm)', lg: 'Lớn (lg)' }[size] ?? 'thường (md)')
 
 const modeName = (mode) => (mode === 'block' ? 'chặn' : 'cảnh báo')
 
 /** The mode each probe runs in now, read from the probes (a report never says "warning" for a probe that already blocks). */
 export function modeLine({ fold = FOLD_BUDGET_MODE, misalign = ROW_MISALIGN_MODES, ragged = RAGGED_ACTIONS_MODE } = {}) {
-  return `Chế độ: fold-budget ${modeName(fold)}; row-misalign ${modeName(misalign.md)} ở bề rộng điện thoại và cỡ thường, ${modeName(misalign.xl)} ở Rất lớn, ${modeName(misalign.tablet)} trên 600 và dưới 1280, ${modeName(misalign.desktop)} từ 1280 ở cỡ thường; ragged-actions ${modeName(ragged)}.`
+  return `Chế độ: fold-budget ${modeName(fold)}; row-misalign ${modeName(misalign.md)} ở bề rộng điện thoại và cỡ thường, ${modeName(misalign.lg)} ở Lớn, ${modeName(misalign.tablet)} trên 600 và dưới 1280, ${modeName(misalign.desktop)} từ 1280 ở cỡ thường; ragged-actions ${modeName(ragged)}.`
 }
 
 /** The report as markdown. Pure. */
@@ -91,7 +91,7 @@ export function toMarkdown(summary, { commit = '' } = {}) {
     `Một số đo được tính một lần cho mỗi route, state và chỗ (slide sau của carousel lặp lại số của slide đầu). Ngưỡng là của README vòng 2, chưa đổi. ${modeLine()}`,
     '',
   ]
-  lines.push(`## P6 fold-budget`, '', `Khoảng từ đáy \`[data-part="band"]\` tới mép trên thanh tab ở màn đầu (px; âm là dải lấn dưới thanh tab). Luật: ≥ ${FOLD_BUDGET_MIN} px ở 360×640, cỡ chữ thường; miễn khi sau dải không có khối nào; ở cỡ Rất lớn chỉ báo. Chỉ màn có cả dải và thanh tab được đo.`, '')
+  lines.push(`## P6 fold-budget`, '', `Khoảng từ đáy \`[data-part="band"]\` tới mép trên thanh tab ở màn đầu (px; âm là dải lấn dưới thanh tab). Luật: ≥ ${FOLD_BUDGET_MIN} px ở 360×640, cỡ chữ thường; miễn khi sau dải không có khối nào; ở cỡ Lớn chỉ báo. Chỉ màn có cả dải và thanh tab được đo.`, '')
   for (const combo of summary) {
     lines.push(`### 360×${combo.height}, cỡ chữ ${sizeName(combo.textSize)}: ${combo.fold.measured} số đo`, '', '| Khoảng (px) | Số chỗ |', '|---|---|')
     for (const bucket of combo.fold.histogram) lines.push(`| ${range(bucket)} | ${bucket.count} |`)

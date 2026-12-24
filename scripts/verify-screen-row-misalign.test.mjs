@@ -15,15 +15,15 @@ describe('row misalign rules', () => {
     assert.equal(classifyRowMisalign([entry(22), entry(2)]).all.length, 2)
   })
 
-  it('fails the row at the normal text size, and only warns at "Rất lớn" until the owner answers the /decks question', () => {
-    assert.deepEqual(ROW_MISALIGN_MODES, { md: 'block', xl: 'warn', tablet: 'warn', desktop: 'block' })
+  it('fails the row at the normal text size, and only warns at "Lớn" until the owner answers the /decks question', () => {
+    assert.deepEqual(ROW_MISALIGN_MODES, { md: 'block', lg: 'warn', tablet: 'warn', desktop: 'block' })
     assert.equal(rowMisalignMode(''), 'block', 'a run without --text-size is the normal size')
     const md = { width: 360, rowMisalign: [entry(22)], rowMisalignTextSize: 'md' }
     assert.deepEqual(rowMisalignFailures(md), ['1 row(s) of deck-cover-caption with parts out of line (P7, block): part 2 of 3 items 22 px apart at sec/g5 ("32 thẻ" / "100 thẻ")'])
     assert.deepEqual(rowMisalignWarnings(md), [])
-    const xl = { ...md, rowMisalignTextSize: 'xl' }
-    assert.deepEqual(rowMisalignFailures(xl), [])
-    assert.deepEqual(rowMisalignWarnings(xl), ['1 row(s) of deck-cover-caption with parts out of line (P7, warning): part 2 of 3 items 22 px apart at sec/g5 ("32 thẻ" / "100 thẻ")'])
+    const lg = { ...md, rowMisalignTextSize: 'lg' }
+    assert.deepEqual(rowMisalignFailures(lg), [])
+    assert.deepEqual(rowMisalignWarnings(lg), ['1 row(s) of deck-cover-caption with parts out of line (P7, warning): part 2 of 3 items 22 px apart at sec/g5 ("32 thẻ" / "100 thẻ")'])
     assert.deepEqual(rowMisalignWarnings({ width: 360 }), [])
   })
 
@@ -41,8 +41,8 @@ describe('row misalign rules', () => {
     assert.deepEqual(rowMisalignWarnings(desktop), [])
   })
 
-  it('only warns at "Rất lớn" at every width', () => {
-    for (const width of [360, 768, 1280, 1440]) assert.equal(rowMisalignMode('xl', width), 'warn', `${width}`)
+  it('only warns at "Lớn" at every width', () => {
+    for (const width of [360, 768, 1280, 1440]) assert.equal(rowMisalignMode('lg', width), 'warn', `${width}`)
   })
 })
 
