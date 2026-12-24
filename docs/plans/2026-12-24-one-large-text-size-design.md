@@ -30,7 +30,7 @@ Ngày: 2026-12-24. Chủ dự án hỏi "cỡ chữ Rất lớn=> check lại xe
 ## Sửa kèm, tìm ra khi đo cỡ Lớn
 
 - `StageNotice`: câu giải thích nhảy lên cạnh tiêu đề khi hình ẩn; giờ ba phần ghi rõ hàng (sổ lỗi `2026-12-24-notice-sentence-jumps-beside-title-when-picture-hides`).
-- Thanh trên: dưới 1024 px chỉ còn dấu MX; ở cỡ Lớn ô tìm kiếm hẹp lại và bỏ gợi ý phím tắt (đóng `2026-12-23-top-bar-last-tab-under-search-icon`).
+- Thanh trên: mục cuối chồng lên ô tìm kiếm. Trang Đọc của main (PR 45) bớt một mục nên hết chồng; ở đây chỉ nới ô tìm kiếm 16 px cho chữ gợi ý tiếng Anh (đóng `2026-12-23-top-bar-last-tab-under-search-icon`).
 - Trang Học dưới 1024 px, nhãn của form bộ thẻ, cột xem trước không focus được, khoảng cách của màn khởi động (`2026-12-24-large-text-squeezes-tray-labels-and-preview`).
 
 Còn để: ở cỡ Lớn, một số tiêu đề và nhãn ngắn xuống hai dòng (site học và khu quản trị). Đó là chữ to chứ không phải hỏng, nên không thu cỡ chữ lại để tránh.

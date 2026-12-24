@@ -26,11 +26,12 @@ why_chain:
 root_cause: |
   Thanh trên không có ngân sách bề rộng cho trường hợp xấu nhất (giáo viên, chữ to, 768 px), nên mỗi phần thêm vào tự tính là vừa.
 fix: |
-  Dưới 1024 px chỉ hiện dấu MX, không hiện chữ MemoX. Ở cỡ Lớn ô tìm kiếm hẹp lại (224 px) và bỏ gợi ý phím tắt; ở cỡ thường ô rộng 256 px để câu tiếng Anh không bị cắt. Đệm của mục giảm tới 1280 px ở cỡ Lớn.
+  PR 45 (trang Đọc) gộp Sách và Truyện thành một mục, thanh trên bớt một mục nên hết chồng: khoảng hở nhỏ nhất từ âm 51 px lên 24 px.
+  Trước khi main có PR đó, nhánh cỡ chữ 125% đã chữa bằng cách ẩn chữ MemoX ở máy tính bảng và thu ô tìm kiếm; đo lại sau khi gộp main thấy không cần nên bỏ. Chỉ giữ một sửa: ô tìm kiếm rộng 256 px thay cho 240 px, vì chữ gợi ý tiếng Anh bị cắt ở cỡ Mặc định.
 regression:
   risk: low
-  affected: Thanh trên của mọi màn học từ 768 px; ô tìm kiếm của khu quản trị bỏ gợi ý phím tắt ở cỡ Lớn
-  verified: Khoảng hở ở 8 bề rộng × 3 ngôn ngữ × 2 cỡ chữ × người học và giáo viên, nhỏ nhất 10 px; verify:site toàn site.
+  affected: Thanh trên của mọi màn học; ô tìm kiếm rộng thêm 16 px từ 1280 px
+  verified: Khoảng hở ở 8 bề rộng (768 tới 1440) × 3 ngôn ngữ × 2 cỡ chữ × người học và giáo viên, nhỏ nhất 24 px (vi, giáo viên, 768 px, cỡ Mặc định).
 similar:
   query: "rg -n 'CommandPaletteTrigger|<Logo' apps/web/src --glob '*.tsx'"
   results:
@@ -39,13 +40,13 @@ similar:
       note: Khu quản trị để các mục ở cột bên, thanh trên chỉ có đường dẫn và ô tìm kiếm nên không chồng.
 prevention:
   - type: test
-    what: Thanh trên giữ dấu MX ở máy tính bảng và ô tìm kiếm hẹp hơn ở cỡ Lớn.
+    what: Ô tìm kiếm giữ bề rộng đủ cho bản dịch dài nhất cạnh gợi ý phím tắt.
     ref: apps/web/src/app/shell/learner-frame.test.tsx
   - type: process
-    what: Thêm mục hay đổi cỡ ở thanh trên thì đo với tài khoản giáo viên ở 768 và 1440 px, cỡ Lớn (verify:screen --route /teach/classes --rpc classes --widths 768,1440 --text-size lg); luật covered bắt được chồng chữ.
+    what: Thêm mục hay đổi cỡ ở thanh trên thì đo với tài khoản giáo viên ở 768 và 1440 px, cỡ Lớn (verify:screen --route /teach/classes --rpc classes --widths 768,1440 --text-size lg); luật covered bắt được chồng chữ. Chỗ hở 24 px không đủ cho thêm một mục.
 files:
   - apps/web/src/app/shell/learner-frame.tsx
-  - apps/web/src/shared/ui/app/command-palette.tsx
+  - apps/web/src/app/shell/nav-map.ts
   - apps/web/src/shared/ui/app/frame-variants.ts
   - apps/web/src/shared/ui/app/top-bar.tsx
 tags: [top-bar, tablet, large-type, overlap]

@@ -80,11 +80,6 @@ function makeGroups(query: string): CommandPaletteGroup[] {
 }
 
 describe('CommandPalette', () => {
-  it('drops the shortcut hint from the search box at the large text size so its words stay whole', () => {
-    renderWithIntl(<CommandPaletteTrigger label="Tìm thẻ…" shortcut="Ctrl K" onClick={() => undefined} />)
-    expect(screen.getByText('Ctrl K')).toHaveClass('large-type:hidden')
-  })
-
   it('opens from the trigger button and exposes dialog, combobox, listbox and option roles', async () => {
     const user = userEvent.setup()
     renderWithIntl(<PaletteHarness initialOpen={false} groups={makeGroups} />)

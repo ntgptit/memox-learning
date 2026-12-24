@@ -8,7 +8,7 @@ import type { MessageId } from '@/l10n/messages'
 import { FrameTitleContext, useFrameTitleState } from '@/shared/hooks/use-frame-title'
 import { useGoBack } from '@/shared/hooks/use-go-back'
 import { useT } from '@/shared/hooks/use-t'
-import { AppFrame, Logo, LogoMark, PhoneBar, PhoneBarTitle, SyncStatusPopover, TabBar, TabBarItemContent, tabBarLinkVariants, TopBar, TopBarNav, topBarLinkVariants } from '@/shared/ui'
+import { AppFrame, Logo, PhoneBar, PhoneBarTitle, SyncStatusPopover, TabBar, TabBarItemContent, tabBarLinkVariants, TopBar, TopBarNav, topBarLinkVariants } from '@/shared/ui'
 import { CommandPaletteTrigger } from '@/shared/ui/app/command-palette'
 import { useCommandPaletteShortcut } from '@/shared/ui/app/use-command-palette-shortcut'
 
@@ -107,9 +107,8 @@ export function LearnerFrame({ children }: { children: ReactNode }) {
 
   const topBar = (
     <TopBar>
-      <Link to="/study" aria-label={t('nav.home')} className="inline-flex min-h-11 min-w-11 shrink-0 items-center rounded-2xl">
-        <LogoMark className="size-7 text-logo lg:hidden" />
-        <Logo className="hidden lg:inline-flex" />
+      <Link to="/study" aria-label={t('nav.home')} className="shrink-0 rounded-2xl">
+        <Logo />
       </Link>
       <TopBarNav aria-label={t('nav.main')}>
         {topBarAreas(canTeach).map((area) => (
@@ -123,7 +122,7 @@ export function LearnerFrame({ children }: { children: ReactNode }) {
           </Link>
         ))}
       </TopBarNav>
-      <CommandPaletteTrigger label={t('nav.searchEntry')} className="ml-auto hidden w-64 large-type:w-56 xl:inline-flex" onClick={() => setPaletteOpen(true)} />
+      <CommandPaletteTrigger label={t('nav.searchEntry')} className="ml-auto hidden w-64 large-type:w-72 xl:inline-flex" onClick={() => setPaletteOpen(true)} />
       <div className="ml-auto flex shrink-0 items-center gap-1 xl:ml-0">
         <Button type="button" variant="quiet" size="icon" className="xl:hidden" aria-label={t('nav.command.open')} onClick={() => setPaletteOpen(true)}>
           <SearchIcon aria-hidden="true" />

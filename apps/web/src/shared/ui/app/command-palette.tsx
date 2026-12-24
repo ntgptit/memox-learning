@@ -77,7 +77,7 @@ export function CommandPaletteTrigger({ label, shortcut, className, onClick }: {
         <SearchIcon aria-hidden="true" className="size-4 shrink-0" />
         <span className="truncate type-meta">{label}</span>
       </span>
-      <kbd aria-hidden="true" className="shrink-0 large-type:hidden rounded-sm border border-border bg-secondary px-1.5 py-0.5 type-label text-muted-foreground">
+      <kbd aria-hidden="true" className="shrink-0 rounded-sm border border-border bg-secondary px-1.5 py-0.5 type-label text-muted-foreground">
         {keys}
       </kbd>
     </Button>

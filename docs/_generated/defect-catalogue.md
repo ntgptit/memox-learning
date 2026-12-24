@@ -412,8 +412,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `process`: Khi dựng các hướng cho một hub, đo ô danh sách và khối tối của hub đó cạnh các hub đã làm (/exams, /decks, /stories) và ghi số vào bản thiết kế trước khi gửi ảnh cho chủ dự án. ([2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs))
 - [ ] `test`: Trang Truyện đã gộp vào /read (2026-12-24), nên test của StoriesView bỏ cùng màn; test của StoriesHubStage khoá bìa trong khối tối là vật trang trí nằm trong khối. ([2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs))
 - [ ] `convention`: DESIGN.md, mục "Trang Truyện", ghi cỡ ô và số cột của danh sách truyện để hub làm sau (/ebooks) có con số để theo. ([2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs))
-- [ ] `test`: Thanh trên giữ dấu MX ở máy tính bảng và ô tìm kiếm hẹp hơn ở cỡ Lớn. ([2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon))
-- [ ] `process`: Thêm mục hay đổi cỡ ở thanh trên thì đo với tài khoản giáo viên ở 768 và 1440 px, cỡ Lớn (verify:screen --route /teach/classes --rpc classes --widths 768,1440 --text-size lg); luật covered bắt được chồng chữ. ([2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon))
+- [ ] `test`: Ô tìm kiếm giữ bề rộng đủ cho bản dịch dài nhất cạnh gợi ý phím tắt. ([2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon))
+- [ ] `process`: Thêm mục hay đổi cỡ ở thanh trên thì đo với tài khoản giáo viên ở 768 và 1440 px, cỡ Lớn (verify:screen --route /teach/classes --rpc classes --widths 768,1440 --text-size lg); luật covered bắt được chồng chữ. Chỗ hở 24 px không đủ cho thêm một mục. ([2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon))
 - [ ] `guard`: Mọi selector `.dark` trong CSS của kit phải loại trừ các lớp giấy sáng; danh sách lớp đọc từ `@custom-variant dark` của index.css nên thêm lớp giấy mới thì guard đỏ. Cấm luôn prefers-color-scheme trong kit. ([2026-12-24-ebook-dark-rules-apply-on-light-reading-paper](#2026-12-24-ebook-dark-rules-apply-on-light-reading-paper))
 - [ ] `test`: Mỗi bảng màu của trình đọc truyện và ebook phải mang đúng lớp tông. ([2026-12-24-ebook-dark-rules-apply-on-light-reading-paper](#2026-12-24-ebook-dark-rules-apply-on-light-reading-paper))
 - [ ] `test`: Lời giảng chỉ hiện một thứ tiếng ở vi và en, khi tắt bản dịch và ở chế độ đọc. ([2026-12-24-ebook-explanation-shown-in-two-languages](#2026-12-24-ebook-explanation-shown-in-two-languages))
@@ -4227,7 +4227,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **Nguyên nhân gốc:**
   Thanh trên không có ngân sách bề rộng cho trường hợp xấu nhất (giáo viên, chữ to, 768 px), nên mỗi phần thêm vào tự tính là vừa.
 - **Cách sửa:**
-  Dưới 1024 px chỉ hiện dấu MX, không hiện chữ MemoX. Ở cỡ Lớn ô tìm kiếm hẹp lại (224 px) và bỏ gợi ý phím tắt; ở cỡ thường ô rộng 256 px để câu tiếng Anh không bị cắt. Đệm của mục giảm tới 1280 px ở cỡ Lớn.
+  PR 45 (trang Đọc) gộp Sách và Truyện thành một mục, thanh trên bớt một mục nên hết chồng: khoảng hở nhỏ nhất từ âm 51 px lên 24 px.
+  Trước khi main có PR đó, nhánh cỡ chữ 125% đã chữa bằng cách ẩn chữ MemoX ở máy tính bảng và thu ô tìm kiếm; đo lại sau khi gộp main thấy không cần nên bỏ. Chỉ giữ một sửa: ô tìm kiếm rộng 256 px thay cho 240 px, vì chữ gợi ý tiếng Anh bị cắt ở cỡ Mặc định.
 - **Phát hiện thế nào:**
   Thấy khi đo /exams ở 768 px, cỡ chữ Rất lớn; đo lại trên /decks, màn không bị nhánh này sửa. Chồng (vi, en): 69 px ở 768 và 17 px ở 820 với chữ Lớn; 97 px và 45 px với chữ Rất lớn. Từ 912 px và ở cỡ chữ thường thì không chồng.
   Thấy thêm ngày 2026-12-23 khi đo /teach/classes và /teach/exams (tài khoản giáo viên có thêm mục "Giảng dạy")
@@ -4235,15 +4236,15 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   Cùng hai số đo đó hiện lại ngày 2026-12-23 trên /classes (dữ liệu giả `--rpc classes` là tài khoản có lớp đang dạy nên có mục "Giảng dạy"): verify:site --route /classes --final yes --widths 768,1024 và --text-size xl đỏ ở đúng luật covered của thanh trên; phần thân màn /classes sạch.
   Đo lại 2026-12-24 ở cỡ Lớn mới (125%), khoảng hở giữa chữ cuối và ô tìm kiếm, tiếng Việt: âm 26 px ở 768, âm 34 px ở 1440 với tài khoản giáo viên; ở cỡ thường âm 51 px ở 768 với tài khoản giáo viên.
 - **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
-  - Ảnh hưởng: Thanh trên của mọi màn học từ 768 px; ô tìm kiếm của khu quản trị bỏ gợi ý phím tắt ở cỡ Lớn
-  - Đã kiểm: Khoảng hở ở 8 bề rộng × 3 ngôn ngữ × 2 cỡ chữ × người học và giáo viên, nhỏ nhất 10 px; verify:site toàn site.
+  - Ảnh hưởng: Thanh trên của mọi màn học; ô tìm kiếm rộng thêm 16 px từ 1280 px
+  - Đã kiểm: Khoảng hở ở 8 bề rộng (768 tới 1440) × 3 ngôn ngữ × 2 cỡ chữ × người học và giáo viên, nhỏ nhất 24 px (vi, giáo viên, 768 px, cỡ Mặc định).
 - **Kiểm tra chỗ tương tự (横展開):**
   - Truy vấn: `rg -n 'CommandPaletteTrigger|<Logo' apps/web/src --glob '*.tsx'`
   - `not_applicable` apps/web/src/app/admin/admin-frame.tsx: Khu quản trị để các mục ở cột bên, thanh trên chỉ có đường dẫn và ô tìm kiếm nên không chồng.
 - **Phòng ngừa:**
-  - `test`: Thanh trên giữ dấu MX ở máy tính bảng và ô tìm kiếm hẹp hơn ở cỡ Lớn. (`apps/web/src/app/shell/learner-frame.test.tsx`)
-  - `process`: Thêm mục hay đổi cỡ ở thanh trên thì đo với tài khoản giáo viên ở 768 và 1440 px, cỡ Lớn (verify:screen --route /teach/classes --rpc classes --widths 768,1440 --text-size lg); luật covered bắt được chồng chữ.
-- **File liên quan:** `apps/web/src/app/shell/learner-frame.tsx`, `apps/web/src/shared/ui/app/command-palette.tsx`, `apps/web/src/shared/ui/app/frame-variants.ts`, `apps/web/src/shared/ui/app/top-bar.tsx`
+  - `test`: Ô tìm kiếm giữ bề rộng đủ cho bản dịch dài nhất cạnh gợi ý phím tắt. (`apps/web/src/app/shell/learner-frame.test.tsx`)
+  - `process`: Thêm mục hay đổi cỡ ở thanh trên thì đo với tài khoản giáo viên ở 768 và 1440 px, cỡ Lớn (verify:screen --route /teach/classes --rpc classes --widths 768,1440 --text-size lg); luật covered bắt được chồng chữ. Chỗ hở 24 px không đủ cho thêm một mục.
+- **File liên quan:** `apps/web/src/app/shell/learner-frame.tsx`, `apps/web/src/app/shell/nav-map.ts`, `apps/web/src/shared/ui/app/frame-variants.ts`, `apps/web/src/shared/ui/app/top-bar.tsx`
 - **Thẻ:** `top-bar`, `tablet`, `large-type`, `overlap`
 
 <a id="2026-12-24-e2e-build-reused-after-package-edit"></a>
