@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 40 | 6 | 10 | 34 | 17 | 107 |
+| Lỗi kỹ thuật | 41 | 6 | 10 | 34 | 17 | 108 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 2 | 4 |
-| **Tổng** | **42** | **6** | **10** | **34** | **19** | **111** |
+| **Tổng** | **43** | **6** | **10** | **34** | **19** | **112** |
 
 Chưa sửa (`OPEN`): **7**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **111/111** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **112/112** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -139,6 +139,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-24-ebook-admin-no-book-publish](#2026-12-24-ebook-admin-no-book-publish) | Admin ebook không có hành động xuất bản cả cuốn, đổi trạng thái sách không kiểm chương, ngôn ngữ dịch và audio | other | minor | FIXED | user |
 | [2026-12-24-ebook-reading-mode-long-string-overflows](#2026-12-24-ebook-reading-mode-long-string-overflows) | Chế độ đọc của ebook tràn ngang trên điện thoại khi câu có chuỗi dài không có dấu cách | ui-regression | minor | FIXED | agent |
 | [2026-12-24-ebook-rule-table-squashed-by-short-words](#2026-12-24-ebook-rule-table-squashed-by-short-words) | Bảng quy tắc nhiều cột của sách KGIU chảy chữ dọc 5–8 dòng trên điện thoại khi lời giảng hiện tiếng Việt | ui-regression | minor | FIXED | test |
+| [2026-12-24-ebook-verify-live-flags-swipeable-tables](#2026-12-24-ebook-verify-live-flags-swipeable-tables) | verify-live báo bảng rộng bị cắt ở 360 px dù người đọc vuốt ngang xem được hết | tooling | minor | FIXED | agent |
 | [2026-12-24-ebook-visible-text-skips-headings](#2026-12-24-ebook-visible-text-skips-headings) | Công cụ kiểm chữ hiện trên trang sách chưa bao giờ kiểm tiêu đề vì tìm sai tên khối | verification-gap | minor | FIXED | test |
 | [2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background) | KGIU Sơ cấp, chữ chìm vào nền ở thẻ phụ lục (tr. 346) và đầu bảng Check It Out (tr. 320) | ui-regression | minor | FIXED | agent |
 | [2026-12-24-rpc-names-test-rereads-every-source-file](#2026-12-24-rpc-names-test-rereads-every-source-file) | rpc-names.test.ts hết giờ 5 giây trong gate vì mỗi ca đọc lại toàn bộ mã nguồn | other | minor | FIXED | gate |
@@ -193,7 +194,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `contract-mismatch` | 9 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error), [2026-12-23-ebook-core-cue-table-cell-lines-row-key](#2026-12-23-ebook-core-cue-table-cell-lines-row-key), [2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading), [2026-12-23-kgiu-translation-button-and-drawing-disagree](#2026-12-23-kgiu-translation-button-and-drawing-disagree), [2026-12-23-pencil-turns-black-after-merge](#2026-12-23-pencil-turns-black-after-merge), [2026-12-24-ebook-explanation-shown-in-two-languages](#2026-12-24-ebook-explanation-shown-in-two-languages), [2026-12-24-ebook-visible-text-skips-headings](#2026-12-24-ebook-visible-text-skips-headings) |
 | `access-control-gap` | 0 | — |
 | `environment-assumption` | 8 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug), [2026-12-23-ebook-layout-check-defaults-to-one-machine](#2026-12-23-ebook-layout-check-defaults-to-one-machine), [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load), [2026-12-23-ebook-tests-race-volume-import](#2026-12-23-ebook-tests-race-volume-import), [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load), [2026-12-24-rpc-names-test-rereads-every-source-file](#2026-12-24-rpc-names-test-rereads-every-source-file), [2026-12-24-shared-worker-test-waits-on-misread-ellipsis](#2026-12-24-shared-worker-test-waits-on-misread-ellipsis) |
-| `evidence-misleading` | 7 · **lặp lại** | [2026-12-23-ebook-kgiu-compare-cards-wrong-column](#2026-12-23-ebook-kgiu-compare-cards-wrong-column), [2026-12-23-ebook-kgiu-item-picture-column-file-width](#2026-12-23-ebook-kgiu-item-picture-column-file-width), [2026-12-23-ebook-kgiu-width-percent-picture-capped](#2026-12-23-ebook-kgiu-width-percent-picture-capped), [2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector), [2026-12-23-ebook-print-check-shrinking-column](#2026-12-23-ebook-print-check-shrinking-column), [2026-12-23-ebook-strict-guard-stripped-keys](#2026-12-23-ebook-strict-guard-stripped-keys), [2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule](#2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule) |
+| `evidence-misleading` | 8 · **lặp lại** | [2026-12-23-ebook-kgiu-compare-cards-wrong-column](#2026-12-23-ebook-kgiu-compare-cards-wrong-column), [2026-12-23-ebook-kgiu-item-picture-column-file-width](#2026-12-23-ebook-kgiu-item-picture-column-file-width), [2026-12-23-ebook-kgiu-width-percent-picture-capped](#2026-12-23-ebook-kgiu-width-percent-picture-capped), [2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector), [2026-12-23-ebook-print-check-shrinking-column](#2026-12-23-ebook-print-check-shrinking-column), [2026-12-23-ebook-strict-guard-stripped-keys](#2026-12-23-ebook-strict-guard-stripped-keys), [2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule](#2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule), [2026-12-24-ebook-verify-live-flags-swipeable-tables](#2026-12-24-ebook-verify-live-flags-swipeable-tables) |
 | `unmeasured-assumption` | 12 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced), [2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width), [2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip), [2026-12-23-ebook-kgiu-item-number-width](#2026-12-23-ebook-kgiu-item-number-width), [2026-12-23-ebook-kgiu-match-picture-overflow](#2026-12-23-ebook-kgiu-match-picture-overflow), [2026-12-23-ebook-kgiu-page-jump-lands-off-target](#2026-12-23-ebook-kgiu-page-jump-lands-off-target), [2026-12-23-kgiu-picture-legend-splits-word](#2026-12-23-kgiu-picture-legend-splits-word), [2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast](#2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast), [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds), [2026-12-24-ebook-chapter-studio-media-status-forbidden](#2026-12-24-ebook-chapter-studio-media-status-forbidden), [2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table) |
 | `requirement-misread` | 0 | — |
 | `visual-hierarchy-gap` | 6 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips), [2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs), [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges), [2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name), [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down) |
@@ -460,6 +461,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 **`tooling`** — Dùng sai công cụ, lệnh, môi trường
 
 - [ ] `test`: Không script nào của pipeline ghi thư mục của một máy; thiếu workspace thì báo lỗi rõ. ([2026-12-23-ebook-layout-check-defaults-to-one-machine](#2026-12-23-ebook-layout-check-defaults-to-one-machine))
+- [ ] `test`: Trang mẫu có nội dung bị cắt thật, nội dung trong khung vuốt, khung vuốt quá rộng và phần chỉ dành cho máy đọc màn hình. ([2026-12-24-ebook-verify-live-flags-swipeable-tables](#2026-12-24-ebook-verify-live-flags-swipeable-tables))
 
 **`other`** — Không thuộc nhóm nào ở trên (dùng hiếm, thêm nhóm nếu lặp lại)
 
@@ -4338,6 +4340,43 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `tooling`: Bài mới đo bằng reading-rules.mjs ở mọi ngôn ngữ của sách, không chỉ ngôn ngữ in.
 - **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/styles/responsive.css`, `packages/ebook-templates/tests/explanation-language-kgiu.test.tsx`
 - **Thẻ:** `kgiu`, `mobile`, `table`, `language`
+
+<a id="2026-12-24-ebook-verify-live-flags-swipeable-tables"></a>
+### 2026-12-24-ebook-verify-live-flags-swipeable-tables — verify-live báo bảng rộng bị cắt ở 360 px dù người đọc vuốt ngang xem được hết
+
+- **Loại:** Lỗi kỹ thuật · nhóm `tooling` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `evidence-misleading`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** ebook-pipeline
+- **Triệu chứng:**
+  `verify-live.mjs --book 3 --chapters "1 2"` thoát 1 với `clipped.w360` ở cả hai bài, trong khi tràn khung bằng 0 và bảng nằm trong khung vuốt ngang có sẵn.
+- **Nguyên nhân trực tiếp:**
+  Vòng đo trong verify-live.mjs so mọi phần tử con với hộp `overflow-x: clip` của trang mà không xem giữa hai phần tử có khung cuộn ngang hay không.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Bảng rộng hơn trang bị tính là bị cắt, vì phép đo chỉ so mép phải của phần tử con với mép của hộp ngoài.
+  2. Phép đo không biết khung vuốt vì grid-ebook.mjs có luật riêng cho khung cuộn còn verify-live.mjs thì không; hai công cụ tự viết phép đo của mình.
+  3. Không ai thấy vì phép đo nằm trong một hàm chạy trên trang thật, và test duy nhất của nó chỉ tìm một chuỗi trong mã nguồn.
+- **Nguyên nhân gốc:**
+  Phép đo của công cụ kiểm định được viết liền trong kịch bản chạy live, nên không có test nào chạy nó trên trang mẫu có cả trường hợp đúng lẫn sai.
+- **Cách sửa:**
+  Tách phép đo ra clipped-boxes.mjs. Phần tử nằm trong khung vuốt ngang không bị tính là cắt, nhưng bản thân khung đó vẫn bị xét: khung rộng quá trang vẫn báo.
+- **Phát hiện thế nào:**
+  Agent chạy verify-live cho cuốn Cao cấp sau khi phát hành lại 76 bài, rồi đo từng bảng bị báo: khung `eb-cue-table-scroll` rộng 326 px, nội dung 448 và 537 px, `role=region`, `tabindex=0`.
+- **Vì sao lọt qua các kiểm tra:**
+  Selftest đọc chuỗi `el.closest('.sr-only')` trong mã nguồn chứ không chạy phép đo.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Chỉ verify-live.mjs; không đụng ứng dụng.
+  - Đã kiểm: Test bằng Chromium đỏ với luật cũ (thừa hai mục nằm trong khung vuốt), xanh với luật mới. Chạy lại trên trang thật: bài 1 và 2 cuốn Cao cấp đạt ở 1440, 768 và 360 px. (`tools/ebook-pipeline/clipped-boxes.test.mjs`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'overflowX' tools/ebook-pipeline --glob '*.mjs'`
+  - `fixed` tools/ebook-pipeline/verify-live.mjs: Dùng measureClippedBoxes.
+  - `not_applicable` tools/ebook-pipeline/grid-ebook.mjs: Đã miễn khung cuộn khai báo (`isDeclaredScrollFrame`).
+  - `not_applicable` tools/ebook-pipeline/audit-lab.mjs: Chỉ xét chính khung cuộn, và đòi khung có dấu hiệu vuốt.
+  - `not_applicable` tools/ebook-pipeline/reading-rules.mjs: Đi ngược lên tìm khung cuộn trước khi so.
+- **Phòng ngừa:**
+  - `test`: Trang mẫu có nội dung bị cắt thật, nội dung trong khung vuốt, khung vuốt quá rộng và phần chỉ dành cho máy đọc màn hình. (`tools/ebook-pipeline/clipped-boxes.test.mjs`)
+- **File liên quan:** `tools/ebook-pipeline/clipped-boxes.mjs`, `tools/ebook-pipeline/verify-live.mjs`, `tools/ebook-pipeline/test-all.mjs`
+- **Thẻ:** `ebooks`, `verify-live`, `tooling`
 
 <a id="2026-12-24-ebook-visible-text-skips-headings"></a>
 ### 2026-12-24-ebook-visible-text-skips-headings — Công cụ kiểm chữ hiện trên trang sách chưa bao giờ kiểm tiêu đề vì tìm sai tên khối

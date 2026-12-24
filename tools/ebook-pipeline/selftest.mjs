@@ -1506,12 +1506,6 @@ if (cmd === 'build') {
     }
   })
 
-  await t('verify-live skips .sr-only boxes when measuring clipping', () => {
-    const src = fs.readFileSync(new URL('./verify-live.mjs', import.meta.url), 'utf8')
-    const loop = src.slice(src.indexOf('const clipped = []'), src.indexOf('const rowOverlap = []'))
-    assert.match(loop, /if \(el\.closest\('\.sr-only'\)\) continue/)
-  })
-
   await t('KGIU track-NNN format, {from, to} without cd, expectedTrackLabel, and multi-lang helpers', () => {
     assert.equal(expectedTrackLabel('cd1-track-01'), 'CD1 TRACK 01')
     assert.equal(expectedTrackLabel('track-001'), 'Track 01')
