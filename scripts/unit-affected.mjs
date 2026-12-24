@@ -67,6 +67,7 @@ export const ALWAYS = [
   'src/infrastructure/supabase/rpc-names.test.ts',
   'src/shared/hooks/back-navigation.contract.test.ts',
   'src/shared/lib/language-name.contract.test.ts',
+  'src/shared/lib/reader-theme.test.ts',
   'src/shared/lib/utils.test.ts',
   'src/shared/styles/behaviour-layers.contract.test.ts',
   'src/shared/styles/declared-tokens.contract.test.ts',

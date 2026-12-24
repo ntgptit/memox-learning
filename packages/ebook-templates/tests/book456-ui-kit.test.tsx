@@ -10,7 +10,7 @@ import { BOOK456_ARTIFACT_PAGE, BOOK456_ARTIFACT_TRANSLATIONS_VI } from '../fixt
 import { EbookChapterRenderer, type EbookRuntimeHost } from '../src/core/renderer/index.ts'
 import { ARTIFACT_CARD_VARIANTS, CORE_BLOCK_KINDS, ebookChapterDocumentSchema, type EbookChapterDocument } from '../src/core/schema/index.ts'
 import { getVolumeManifest, listRegisteredVolumes, loadVolumeDefinition } from '../src/volumes/registry.ts'
-import { expectPaletteMeetsAa, paletteModes, readVolumePalette, tokensOf, type ChapterAccent } from './support/palette.ts'
+import { darkBlock, expectPaletteMeetsAa, paletteModes, readVolumePalette, tokensOf, type ChapterAccent } from './support/palette.ts'
 
 afterEach(cleanup)
 
@@ -104,10 +104,10 @@ describe('Books 4–6 UI kit (WBS-EBK-V456-03)', () => {
   it.each(PRINT)('$book overrides in dark mode every token a colour cluster sets in light mode', ({ book }) => {
     const css = readVolumePalette(book)
     const lightBase = Object.keys(tokensOf(css, `[data-book="${book}"]`))
-    expect(Object.keys(tokensOf(css, `.dark [data-book="${book}"]`)).sort()).toEqual(lightBase.sort())
+    expect(Object.keys(tokensOf(css, darkBlock(`[data-book="${book}"]`))).sort()).toEqual(lightBase.sort())
     for (const accent of ['secondary', 'tertiary'] as const) {
       const light = Object.keys(tokensOf(css, `[data-book="${book}"][data-chapter-accent="${accent}"]`))
-      const dark = Object.keys(tokensOf(css, `.dark [data-book="${book}"][data-chapter-accent="${accent}"]`))
+      const dark = Object.keys(tokensOf(css, darkBlock(`[data-book="${book}"][data-chapter-accent="${accent}"]`)))
       expect(dark.sort(), `${book} ${accent}`).toEqual(light.sort())
     }
   })

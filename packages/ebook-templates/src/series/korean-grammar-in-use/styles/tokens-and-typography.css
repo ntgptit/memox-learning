@@ -45,7 +45,7 @@
   font-family: var(--kgiu-sans);
 }
 
-.dark [data-ebook-root][data-book^="korean-grammar-in-use/"] {
+.dark [data-ebook-root][data-book^="korean-grammar-in-use/"]:not(:where(.scheme-paper *, .scheme-sepia *)) {
   --kgiu-red: #ff8e95;
   --kgiu-green: #7ee0a8;
   --kgiu-blue: #7ac8eb;
@@ -170,7 +170,7 @@
   color: var(--kgiu-table-head-bg, var(--kgiu-blue));
 }
 
-.dark [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-question-heading {
+.dark [data-ebook-root][data-book^="korean-grammar-in-use/"]:not(:where(.scheme-paper *, .scheme-sepia *)) .kgiu-question-heading {
   color: var(--kgiu-blue);
 }
 

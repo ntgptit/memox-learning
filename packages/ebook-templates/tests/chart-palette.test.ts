@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 import { CHART_PALETTE_SIZE } from '../src/core/blocks/chart-geometry.ts'
-import { contrast, readVolumePalette, type ChapterAccent } from './support/palette.ts'
+import { contrast, darkBlock, readVolumePalette, type ChapterAccent } from './support/palette.ts'
 
 const pkgRoot = join(dirname(fileURLToPath(import.meta.url)), '..')
 const MIN_SERIES_DISTANCE = 0.08
@@ -61,7 +61,7 @@ function distance(a: string, b: string): number {
 
 const primitives = readFileSync(join(pkgRoot, 'src/core/styles/primitives.css'), 'utf8')
 const defaultLight = blockTokens(primitives, ':where([data-ebook-root])')
-const defaultDark = { ...defaultLight, ...blockTokens(primitives, ':where(.dark [data-ebook-root])') }
+const defaultDark = { ...defaultLight, ...blockTokens(primitives, `:where(${darkBlock('[data-ebook-root]')})`) }
 
 interface ChartMode {
   name: string
@@ -80,10 +80,10 @@ function resolveColours(tokens: Record<string, string>, accent: string): string[
 function bookModes(book: string): ChartMode[] {
   const css = readVolumePalette(book)
   const light = blockTokens(css, `[data-book="${book}"]`)
-  const dark = blockTokens(css, `.dark [data-book="${book}"]`)
+  const dark = blockTokens(css, darkBlock(`[data-book="${book}"]`))
   return ACCENTS.flatMap((accent) => {
     const lightCluster = accent === 'primary' ? {} : blockTokens(css, `[data-book="${book}"][data-chapter-accent="${accent}"]`)
-    const darkCluster = accent === 'primary' ? {} : blockTokens(css, `.dark [data-book="${book}"][data-chapter-accent="${accent}"]`)
+    const darkCluster = accent === 'primary' ? {} : blockTokens(css, darkBlock(`[data-book="${book}"][data-chapter-accent="${accent}"]`))
     const lightTokens = { ...defaultLight, ...light, ...lightCluster }
     const darkTokens = { ...defaultDark, ...light, ...lightCluster, ...dark, ...darkCluster }
     return [

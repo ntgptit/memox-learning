@@ -17,7 +17,7 @@ import {
   countFileLines,
   formatRel,
 } from './architecture-guard-checks.ts'
-import { checkBookCssCoreSpecificityTies } from './architecture-guard-css.ts'
+import { checkBookCssCoreSpecificityTies, checkDarkSelectorsSpareLightPaper, LIGHT_PAPER_EXCLUSION, splitTopLevelSelectors } from './architecture-guard-css.ts'
 
 const pkgRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const repoRoot = resolve(pkgRoot, '../..')
@@ -83,7 +83,7 @@ export function checkVolumeCssScoping(relPath: string, css: string): string[] {
   for (const match of stripped.matchAll(blockRe)) {
     const selectorGroup = (match[1] ?? '').trim()
     if (selectorGroup.length === 0 || selectorGroup.startsWith('from') || selectorGroup.startsWith('to') || /^\d+%$/.test(selectorGroup)) continue
-    for (const selector of selectorGroup.split(',')) {
+    for (const selector of splitTopLevelSelectors(selectorGroup)) {
       const trimmed = selector.trim()
       if (trimmed.length === 0) continue
       if (!trimmed.includes(expectedAttr)) {
@@ -471,6 +471,24 @@ describe('@memox/ebook-templates architecture & dependency guard (WBS-EBK-FND-01
         '[data-ebook-root][data-book="demo/a"] .eb-blank-input { font-size: 20px; }',
       ),
     ).toEqual([])
+  })
+
+  it('keeps every .dark rule off light reading paper, for the same schemes the app leaves out of its dark: variant', () => {
+    const appCss = readFileSync(join(repoRoot, 'apps/web/src/index.css'), 'utf8')
+    const variant = /@custom-variant dark \(([^;]+)\);/.exec(appCss)?.[1] ?? ''
+    const lightSchemes = [...new Set([...variant.matchAll(/\.(scheme-[\w-]+) \*/g)].map((match) => match[1]!))]
+    expect(lightSchemes).toContain('scheme-paper')
+    const violations = cssFiles.flatMap((file) => checkDarkSelectorsSpareLightPaper(formatRel(pkgRoot, file), readFileSync(file, 'utf8'), lightSchemes))
+    expect(violations).toEqual([])
+
+    const check = (css: string) => checkDarkSelectorsSpareLightPaper('src/demo.css', css, lightSchemes)
+    expect(check('.dark [data-book="demo/a"] { --eb-paper: #000; }')).toHaveLength(1)
+    expect(check(':where(.dark [data-ebook-root]) { --eb-paper: #000; }')).toHaveLength(1)
+    expect(check('.dark [data-book="demo/a"]:not(:where(.scheme-paper *)) img { opacity: 0.9; }')).toHaveLength(1)
+    expect(check(`.dark [data-book="demo/a"] img${LIGHT_PAPER_EXCLUSION} { opacity: 0.9; }`)).toHaveLength(1)
+    expect(check('@media (prefers-color-scheme: dark) { [data-book="demo/a"] { --eb-paper: #000; } }')).toHaveLength(1)
+    expect(check(`.dark [data-ebook-root][data-book="demo/a"][data-chapter-accent="secondary"]${LIGHT_PAPER_EXCLUSION} img { opacity: 0.9; }`)).toEqual([])
+    expect(check(`:where(.dark [data-ebook-root]${LIGHT_PAPER_EXCLUSION}) { --eb-paper: #000; }`)).toEqual([])
   })
 
   it('locks EbookTemplateKit root keys and requires all 6 strategies on every registered volume and fallbackReadingKit', async () => {

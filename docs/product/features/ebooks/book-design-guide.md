@@ -143,6 +143,8 @@ Mọi kit và màn Ebook bắt buộc thỏa mãn 8 quy tắc đã kiểm chứn
    - Tiến độ hoàn thành chương tính **kết hợp đọc + làm bài tập** theo quy tắc `core/schema/practice-items.ts` (`collectPracticeExerciseItems`): đếm mọi mục có thể kiểm tra ở đúng `exerciseVersion` hiện tại (bao gồm bài tập chấm tự động, câu `exercise-write` có `sampleAnswer`, và chỗ trống `open` có `sampleAnswer`), đồng thời **loại trừ** trang bài mẫu (`studyGuideMode === 'worked-example'`), dòng ngữ cảnh (`isContext`) và mục không chấm không có câu mẫu. Chương có mục thực hành chỉ đạt 100% hoàn thành khi vừa đọc xong vừa hoàn thành đủ các mục đó.
 8. **Chế độ Đọc tập trung (`reading`) & Nền tối (`dark`):**
    - Giấy nền Sáng và Tối bắt buộc khác màu nhau và mọi cặp màu chữ/biểu đồ đạt chuẩn tương phản ở cả 2 chế độ.
+   - Trang đọc có năm màu nền dùng chung với truyện (`shared/lib/reader-theme.ts`, `shared/ui/reader-theme-picker.tsx`): sáng dịu, giấy ấm, xanh trà, tối dịu, đêm sâu; mặc định theo giao diện app. Người đọc chọn được giấy sáng khi app đang tối, nên mọi selector `.dark` viết tay trong kit phải chừa giấy sáng: `:where(.dark [data-ebook-root]:not(:where(.scheme-paper *, .scheme-sepia *)))`. `architecture-guard.test.ts` chặn selector thiếu phần này và chặn `prefers-color-scheme`.
+   - Màu giấy của năm nền đặt ở cuối `apps/web/src/index.css` (`--eb-paper`, `--eb-surface-soft`); nền sáng dịu giữ nguyên màu giấy của bản in.
    - Biểu đồ tuân thủ bộ kiểm `chart-palette.test.ts` (khoảng cách màu OKLab ≥ 0,08, tránh trùng màu cụm chương, độ tương phản ≥ 3:1 trên cả giấy sáng lẫn giấy tối).
 
 ---

@@ -226,7 +226,7 @@
   margin-inline: auto;
 }
 
-.dark [data-ebook-root][data-book^="korean-grammar-in-use/"] img {
+.dark [data-ebook-root][data-book^="korean-grammar-in-use/"]:not(:where(.scheme-paper *, .scheme-sepia *)) img {
   filter: brightness(0.92) contrast(1.02);
   box-shadow: 0 0 0 1px var(--eb-paper-edge);
 }

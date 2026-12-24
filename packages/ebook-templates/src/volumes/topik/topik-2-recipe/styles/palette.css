@@ -75,7 +75,7 @@
   --eb-chart-8: #57214d;
 }
 
-.dark [data-book="topik/topik-2-recipe"] {
+.dark [data-book="topik/topik-2-recipe"]:not(:where(.scheme-paper *, .scheme-sepia *)) {
   --eb-banner: #3a3958;
   --eb-banner-text: #ffffff;
   --eb-accent: #a3a2d6;
@@ -160,7 +160,7 @@
   --tr-hanji-fiber: #b0a1b5;
 }
 
-.dark [data-book="topik/topik-2-recipe"][data-chapter-accent="secondary"] {
+.dark [data-book="topik/topik-2-recipe"][data-chapter-accent="secondary"]:not(:where(.scheme-paper *, .scheme-sepia *)) {
   --eb-banner: #4a3443;
   --eb-banner-text: #ffffff;
   --eb-accent: #cfa3bf;
@@ -188,7 +188,7 @@
   --tr-hanji-fiber: #98b190;
 }
 
-.dark [data-book="topik/topik-2-recipe"][data-chapter-accent="tertiary"] {
+.dark [data-book="topik/topik-2-recipe"][data-chapter-accent="tertiary"]:not(:where(.scheme-paper *, .scheme-sepia *)) {
   --eb-banner: #34422c;
   --eb-banner-text: #ffffff;
   --eb-accent: #a9c38f;
@@ -216,7 +216,7 @@
   --tr-hanji-fiber: #c1a59f;
 }
 
-.dark [data-book="topik/topik-2-recipe"][data-chapter-accent="quaternary"] {
+.dark [data-book="topik/topik-2-recipe"][data-chapter-accent="quaternary"]:not(:where(.scheme-paper *, .scheme-sepia *)) {
   --eb-banner: #4c3837;
   --eb-banner-text: #ffffff;
   --eb-accent: #d8b5b0;

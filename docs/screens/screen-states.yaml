@@ -9357,7 +9357,7 @@ states:
   category: interaction
   state: Live admin preview mode or translation toggled
   trigger: Switching crafted vs reading mode or translation language in the live preview panel
-  expected: Re-renders EbookChapterRenderer live on draft JSON with selected draft translations and signed media URLs
+  expected: Re-renders EbookChapterRenderer live on draft JSON with selected draft translations and signed media URLs; the light, dark and warm paper buttons pin the reading surface as the reader does (scheme-paper, dark, readerThemeProps sepia), whatever the admin app mode
   verify: unit
 - id: ST-A-EBOOK-AUDIO-LOADED
   screen: SCR-A-EBOOK-AUDIO
@@ -9431,16 +9431,32 @@ states:
   screen: SCR-C-EBOOK-READER
   category: interaction
   state: Sepia surface
-  trigger: 'The reader turns on the sepia surface'
+  trigger: 'The reader picks the warm paper palette'
   expected: 'Reading surface uses the scheme-sepia class (D4), only on the reader; choice kept in user_preferences `reader.surface` with a localStorage fallback (useReaderTheme)'
+  verify: unit
+  lifecycle: EXISTING
+- id: ST-C-EBOOK-READER-THEME
+  screen: SCR-C-EBOOK-READER
+  category: interaction
+  state: Reading palette differs from the app mode
+  trigger: 'A palette (paper, sepia, sage, night, amoled) is chosen while the app is light or dark'
+  expected: 'The whole reading surface follows the palette: paper, sepia and sage are light paper with dark text, night and amoled are dark paper with light text, and no `.dark` rule of the book kit applies on light paper (packages/ebook-templates/tests/architecture-guard.test.ts); auto follows the app and looks as printed'
   verify: unit
   lifecycle: EXISTING
 - id: ST-C-STORY-READER-SEPIA
   screen: SCR-C-STORY-READER
   category: interaction
   state: Sepia surface
-  trigger: 'The reader turns on the sepia surface'
+  trigger: 'The reader picks the warm paper palette'
   expected: 'Same surface and storage as the ebook reader (useReaderTheme, D4)'
+  verify: unit
+  lifecycle: EXISTING
+- id: ST-C-STORY-READER-THEME
+  screen: SCR-C-STORY-READER
+  category: interaction
+  state: Reading palette differs from the app mode
+  trigger: 'A palette (paper, sepia, sage, night, amoled) is chosen while the app is light or dark'
+  expected: 'The whole reading surface, buttons and links included, follows the palette (readerThemeProps: data-reader-theme with scheme-paper, scheme-sepia or dark); auto follows the app; the choice is the one of the ebook reader'
   verify: unit
   lifecycle: EXISTING
 - id: ST-A-SHELL-NAV-BADGES

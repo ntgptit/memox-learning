@@ -1,46 +1,38 @@
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react'
 
-export type ReaderSurface = 'default' | 'sepia'
+import { DEFAULT_READER_THEME, isReaderTheme, type ReaderTheme } from '@/shared/lib/reader-theme'
 
-export const READER_SURFACE_STORAGE_KEY = 'memox:reader-surface:v1'
-export const READER_SEPIA_CLASS = 'scheme-sepia'
+export const READER_THEME_STORAGE_KEY = 'memox:reader-surface:v1'
 
-export interface ReaderSurfaceSync {
-  stored: ReaderSurface | null | undefined
-  save: (surface: ReaderSurface, onFailed: () => void) => void | PromiseLike<unknown>
+export interface ReaderThemeSync {
+  stored: ReaderTheme | undefined
+  save: (theme: ReaderTheme, onFailed: () => void) => void | PromiseLike<unknown>
 }
 
-export interface ReaderTheme {
-  surface: ReaderSurface
-  isSepia: boolean
-  schemeClass: typeof READER_SEPIA_CLASS | undefined
-  setSurface: (surface: ReaderSurface) => void
-  toggleSepia: () => void
+export interface ReaderThemeControls {
+  theme: ReaderTheme
+  setTheme: (theme: ReaderTheme) => void
 }
 
 const listeners = new Set<() => void>()
-let memory: ReaderSurface | null = null
+let memory: ReaderTheme | null = null
 
-function isReaderSurface(value: unknown): value is ReaderSurface {
-  return value === 'default' || value === 'sepia'
-}
-
-function readStored(): ReaderSurface {
+function readStored(): ReaderTheme {
   if (memory !== null) return memory
   try {
-    const stored = window.localStorage.getItem(READER_SURFACE_STORAGE_KEY)
-    memory = isReaderSurface(stored) ? stored : 'default'
+    const stored = window.localStorage.getItem(READER_THEME_STORAGE_KEY)
+    memory = isReaderTheme(stored) ? stored : DEFAULT_READER_THEME
   } catch {
-    memory = 'default'
+    memory = DEFAULT_READER_THEME
   }
   return memory
 }
 
-function writeStored(surface: ReaderSurface): void {
-  memory = surface
+function writeStored(theme: ReaderTheme): void {
+  memory = theme
   for (const listener of listeners) listener()
   try {
-    window.localStorage.setItem(READER_SURFACE_STORAGE_KEY, surface)
+    window.localStorage.setItem(READER_THEME_STORAGE_KEY, theme)
   } catch {
     return
   }
@@ -49,8 +41,8 @@ function writeStored(surface: ReaderSurface): void {
 function subscribe(listener: () => void): () => void {
   listeners.add(listener)
   const onStorage = (event: StorageEvent) => {
-    if (event.key !== READER_SURFACE_STORAGE_KEY) return
-    memory = isReaderSurface(event.newValue) ? event.newValue : 'default'
+    if (event.key !== READER_THEME_STORAGE_KEY) return
+    memory = isReaderTheme(event.newValue) ? event.newValue : DEFAULT_READER_THEME
     listener()
   }
   window.addEventListener('storage', onStorage)
@@ -64,18 +56,18 @@ function isThenable(value: unknown): value is PromiseLike<unknown> {
   return typeof value === 'object' && value !== null && typeof (value as { then?: unknown }).then === 'function'
 }
 
-export function resetReaderSurfaceMemory(): void {
+export function resetReaderThemeMemory(): void {
   memory = null
 }
 
-export function useReaderTheme(sync?: ReaderSurfaceSync): ReaderTheme {
-  const surface = useSyncExternalStore(subscribe, readStored, () => 'default' as const)
+export function useReaderTheme(sync?: ReaderThemeSync): ReaderThemeControls {
+  const theme = useSyncExternalStore(subscribe, readStored, () => DEFAULT_READER_THEME)
   const stored = sync?.stored
   const save = sync?.save
-  const pending = useRef<ReaderSurface | null>(null)
+  const pending = useRef<ReaderTheme | null>(null)
 
   useEffect(() => {
-    if (!isReaderSurface(stored)) return
+    if (stored === undefined) return
     if (pending.current !== null) {
       if (pending.current === stored) pending.current = null
       return
@@ -83,8 +75,8 @@ export function useReaderTheme(sync?: ReaderSurfaceSync): ReaderTheme {
     if (stored !== readStored()) writeStored(stored)
   }, [stored])
 
-  const setSurface = useCallback(
-    (next: ReaderSurface) => {
+  const setTheme = useCallback(
+    (next: ReaderTheme) => {
       writeStored(next)
       if (save === undefined) return
       pending.current = next
@@ -101,7 +93,6 @@ export function useReaderTheme(sync?: ReaderSurfaceSync): ReaderTheme {
     },
     [save],
   )
-  const toggleSepia = useCallback(() => setSurface(readStored() === 'sepia' ? 'default' : 'sepia'), [setSurface])
 
-  return { surface, isSepia: surface === 'sepia', schemeClass: surface === 'sepia' ? READER_SEPIA_CLASS : undefined, setSurface, toggleSepia }
+  return { theme, setTheme }
 }

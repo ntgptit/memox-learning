@@ -20,6 +20,7 @@ import {
   translationKey,
 } from '../src/core/schema/index.ts'
 import { explanationLines } from '../src/volumes/topik/topik-2-recipe/model/recipe-lines.ts'
+import { darkBlock } from './support/palette.ts'
 
 function baseDoc(pageOverrides: Record<string, unknown> = {}) {
   return {
@@ -449,7 +450,7 @@ describe('strict schema, migrator hardening, grading cleanup, and dark-mode char
       return match![1]!
     }
 
-    for (const selector of ['[data-book="topik/topik-2-recipe"] {', '.dark [data-book="topik/topik-2-recipe"] {']) {
+    for (const selector of ['[data-book="topik/topik-2-recipe"] {', `${darkBlock('[data-book="topik/topik-2-recipe"]')} {`]) {
       const block = readBlock(selector)
       expect(luminance(tokenHex(block, '--tr-bar-2'))).toBeGreaterThan(luminance(tokenHex(block, '--tr-bar-1')))
       expect(luminance(tokenHex(block, '--tr-bar-3'))).toBeGreaterThan(luminance(tokenHex(block, '--tr-bar-1')))

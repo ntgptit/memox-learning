@@ -208,7 +208,7 @@
   --kgiu-tbl-compare-ink: #1e1f2b;
 }
 
-.dark [data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-frame-note [data-kgiu-table="compare-table"] {
+.dark [data-ebook-root][data-book="korean-grammar-in-use/beginner"]:not(:where(.scheme-paper *, .scheme-sepia *)) .kgiu-frame-note [data-kgiu-table="compare-table"] {
   --kgiu-tbl-compare-head: #3a3732;
   --kgiu-tbl-compare-ink: #f4f1ec;
 }

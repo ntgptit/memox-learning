@@ -58,4 +58,5 @@ export { StageNotice, type StageNoticeKind, type StageNoticeProps } from './stag
 export { StudyPageLink } from './study-page-link'
 export { AdminPageHeader, AdminPageShell, FocusPageShell, StagePageShell, WorkbenchShell } from './page-shells'
 export { FileField, type FileFieldProps } from './file-field'
+export { ReaderThemePicker, type ReaderThemePickerProps } from './reader-theme-picker'
 export { HangulKeyboard, HangulKeyboardToggle, type HangulKeyboardLabels, type HangulKeyboardProps } from './hangul-keyboard'

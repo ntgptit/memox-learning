@@ -9,9 +9,9 @@ import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle } from '@/compo
 import { Skeleton } from '@/components/ui/skeleton'
 import { Slider } from '@/components/ui/slider'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { READER_SEPIA_CLASS, useReaderTheme } from '@/shared/hooks/use-reader-theme'
 import { useT } from '@/shared/hooks/use-t'
 import { glueLastWord } from '@/shared/lib/glue-last-word'
+import { readerThemeProps } from '@/shared/lib/reader-theme'
 import { cn } from '@/shared/lib/utils'
 import { ActionGroup, AppLink, SectionSurface, sectionSurfaceClassName } from '@/shared/ui'
 
@@ -178,11 +178,7 @@ export function ReaderView(props: ReaderViewProps) {
   const showParagraphComments = paragraphCommentsMode || ((props.appearance?.inlineComments ?? true) && !mobileSheet)
   const ready = props.status === 'ready'
   const readingMinutes = ready ? estimateReadingMinutes(props.blocks.blocks) : 0
-  const readerSurface = useReaderTheme(props.appearance?.surfaceSync)
-  const explicitTheme = props.appearance?.theme !== undefined && props.appearance.theme !== 'auto' ? props.appearance.theme : undefined
-  const nonSepiaExplicit = explicitTheme !== undefined && explicitTheme !== 'sepia'
-  const useSepiaScheme = !nonSepiaExplicit && (explicitTheme === 'sepia' || readerSurface.isSepia)
-  const readerTheme = nonSepiaExplicit ? explicitTheme : useSepiaScheme ? 'sepia' : undefined
+  const themeProps = readerThemeProps(props.appearance?.theme ?? 'auto')
   const percent = Math.round(100 * props.chapterProgress)
   const hideChrome = chromeHidden && ready && !panel.open && !paragraphPicking
 
@@ -196,7 +192,7 @@ export function ReaderView(props: ReaderViewProps) {
   }
 
   return (
-    <div data-slot="reader" data-reader-theme={readerTheme} className={cn('flex min-h-dvh flex-col bg-background text-foreground transition-colors duration-200', useSepiaScheme && READER_SEPIA_CLASS)}>
+    <div data-slot="reader" {...themeProps} className={cn('flex min-h-dvh flex-col bg-background text-foreground transition-colors duration-200', themeProps.className)}>
       <ReaderBar props={props} panelId={panelId} hidden={hideChrome} onTocOpenChange={(open) => open && setChromeHidden(false)} />
       <div data-part="rlay" className="mx-auto flex w-full max-w-360 flex-1 px-4 md:px-6">
         <div aria-hidden="true" className="hidden min-w-0 flex-1 basis-0 lg:block xl:min-w-28" />
