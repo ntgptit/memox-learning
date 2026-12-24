@@ -1,0 +1,46 @@
+id: 2026-12-24-ebook-publish-client-shipped-before-migration
+analysis_version: 2
+title: Nút Xuất bản sách lên production trước khi RPC của nó có trên Supabase
+status: FIXED
+kind: technical
+found_by: user
+severity: major
+area: [ebooks, deploy]
+class: verification-gap
+pattern: partial-rollout
+reported: |
+  Có lỗi, nhưng show toast ở nền, đọc không thấy, mà cũng không xuất bản được
+symptom: |
+  Bấm "Xuất bản sách" ở trang admin luôn báo lỗi; form sửa cũng đã bỏ lựa chọn "Đã xuất bản", nên không còn đường nào trên trang admin để xuất bản sách.
+detection: |
+  Chủ dự án thử trên điện thoại. Truy vấn pg_proc trên project thật xác nhận không có fc_ebooks_publish_book.
+direct_cause: |
+  PR 38 được merge và tự deploy khi migration 20261224090000 chưa áp lên project thật.
+why_chain:
+  - Merge vào main tự deploy app ngay, còn migration phải áp riêng bằng tay.
+  - Agent biết migration chưa áp nhưng vẫn merge theo lệnh rồi mới hỏi về migration, thay vì hỏi trước khi merge.
+  - Quy trình ở production.md chỉ nói migration áp trước thì phải vào main ngay, không nói app gọi RPC mới thì phải áp migration trước khi merge.
+root_cause: |
+  Quy trình phát hành không ghi thứ tự bắt buộc giữa migration và app gọi RPC mới.
+fix: |
+  Áp migration lên project thật (chủ dự án đồng ý trong phiên). Thêm thứ tự bắt buộc vào docs/runbooks/production.md mục 1.
+escape: |
+  pnpm gate chạy trên PostgreSQL cục bộ đã có migration, không so với project thật.
+regression:
+  risk: low
+  affected: Xuất bản sách ở trang admin và fc_ebooks_upsert_book.
+  verified: |
+    Lịch sử 356 dòng bằng 356 file, digest hai bên bằng nhau; md5 thân ba hàm trùng file; authenticated gọi được hai hàm public, anon không. Áp xong nút vẫn lỗi vì một nguyên nhân khác, xem 2026-12-24-ebook-publish-reads-forbidden-media-table.
+  ref: docs/runbooks/production.md
+similar:
+  query: So supabase_migrations.schema_migrations của project thật với supabase/migrations theo tên và version
+  results: []
+  note: Không còn migration nào trong repo chưa áp.
+prevention:
+  - type: process
+    what: App gọi RPC hoặc cột mới thì áp migration trước khi merge vào main; chủ dự án bảo merge mà migration chưa áp thì hỏi việc áp trước.
+    ref: docs/runbooks/production.md
+files:
+  - supabase/migrations/20261224090000_create_fc_ebooks_publish_book.sql
+  - docs/runbooks/production.md
+tags: [migration, deploy, rpc]

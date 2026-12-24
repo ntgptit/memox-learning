@@ -1,0 +1,26 @@
+id: 2026-12-24-ebook-chapter-studio-media-status-forbidden
+analysis_version: 2
+title: Màn soạn chương ebook đọc thẳng media_assets nên trạng thái media và xuất bản chương có media bị 403
+status: OPEN
+kind: technical
+found_by: agent
+severity: major
+area: [ebooks, admin]
+class: verification-gap
+pattern: unmeasured-assumption
+symptom: |
+  loadMediaAssetStatuses trả 42501 trên database thật, nên màn soạn chương không biết trạng thái media, và xuất bản một chương có media từ màn này dừng trước khi gọi fc_ebooks_publish_chapter_revision. Đường CLI deploy-chapter.mjs không qua hàm này.
+detection: |
+  Tìm anh em của 2026-12-24-ebook-publish-reads-forbidden-media-table. Đọc code và has_table_privilege trên project thật; chưa bấm thử trên màn thật.
+direct_cause: |
+  authenticated không có quyền SELECT trên media_assets, còn loadMediaAssetStatuses select thẳng bảng này.
+escape: |
+  Test của màn soạn chương giả lập loadMediaAssetStatuses; bảy đầu sách đều xuất bản chương qua CLI nên lỗi không lộ.
+prevention:
+  - type: test
+    what: Khi sửa, thêm RPC trả trạng thái media cho người có quyền stories.edit, kèm test SQL dưới vai trò authenticated, và bỏ select thẳng media_assets.
+files:
+  - apps/web/src/features/ebooks/data/ebook-admin-api.ts
+  - apps/web/src/features/ebooks/hooks/use-admin-ebook-chapter.ts
+  - apps/web/src/features/ebooks/hooks/use-admin-chapter-media.ts
+tags: [publish, media, permission]
