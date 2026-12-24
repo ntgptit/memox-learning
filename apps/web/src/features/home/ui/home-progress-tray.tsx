@@ -46,7 +46,7 @@ function WeekSparkline({ days }: { days: HomeProgress['weekDays'] }) {
   ]
   const peak = Math.max(1, ...padded.map((day) => day.learnedCards))
   return (
-    <svg aria-hidden="true" data-slot="week-sparkline" data-part="tray/gain/spark" viewBox="0 0 84 28" className="hidden h-7 w-21 shrink-0 md:block">
+    <svg aria-hidden="true" data-slot="week-sparkline" data-part="tray/gain/spark" viewBox="0 0 84 28" className="hidden h-7 w-21 shrink-0 md:block large-type:max-lg:hidden">
       {padded.map((day, index) => {
         const active = day.learnedCards > 0
         const height = active ? Math.max(SPARKLINE_ACTIVE_MIN, Math.round((day.learnedCards / peak) * SPARKLINE_MAX)) : SPARKLINE_EMPTY
@@ -83,7 +83,7 @@ export function HomeProgressTray({ progress }: { progress: HomeProgress }) {
     >
       <li className="min-w-0 p-1 md:p-2 lg:col-span-3">
         <AppLink to="/stats" data-part="tray/learned" className={CELL}>
-          <ProgressRing value={learned.percent} className="hidden md:block md:size-12" />
+          <ProgressRing value={learned.percent} className="hidden md:block md:size-12 large-type:max-lg:hidden" />
           <span className="flex min-w-0 flex-col gap-0.5 md:gap-1">
             <span className="type-item tabular-nums">{t('home.progress.learned', { count: learned.count })}</span>
             <span aria-hidden="true" className="text-muted-foreground type-meta md:hidden">{t('home.progress.learnedShort')}</span>
@@ -95,8 +95,8 @@ export function HomeProgressTray({ progress }: { progress: HomeProgress }) {
       <li className="min-w-0 p-1 md:p-2 lg:col-span-5">
         <AppLink to="/stats/streak" data-part="tray/streak" className={cn(CELL, 'md:flex-col md:items-stretch md:gap-3')}>
           <span className="flex min-w-0 items-center gap-1 md:gap-2">
-            <StreakIcon className="size-5" />
-            <span className="type-item tabular-nums md:hidden">{t('home.progress.streakShort', { count: streak.current })}</span>
+            <StreakIcon className="size-5 large-type:max-lg:hidden" />
+            <span className="whitespace-nowrap type-item tabular-nums md:hidden">{t('home.progress.streakShort', { count: streak.current })}</span>
             <span className="hidden min-w-0 truncate type-item tabular-nums md:inline">{t('home.progress.streak', { count: streak.current })}</span>
             {streak.longest > 0 ? <span className="ml-auto hidden shrink-0 pl-2 text-muted-foreground type-meta xl:inline">{t('home.progress.record', { count: streak.longest })}</span> : null}
           </span>

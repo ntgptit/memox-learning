@@ -64,6 +64,16 @@ describe('LearnerFrame', () => {
     teaching.canTeach = false
   })
 
+  it('leaves the areas room beside the search: the mark alone on a tablet, a narrower search box at the large text size (defect 2026-12-23-top-bar-last-tab-under-search-icon)', async () => {
+    const { container } = openAt('/decks', { nav: 'decks' })
+    await screen.findByText('page body')
+    const home = within(container.querySelector<HTMLElement>('[data-slot="top-bar"]')!).getByRole('link', { name: 'MemoX, về trang Học' })
+    expect(home).toHaveClass('min-h-11', 'min-w-11')
+    expect(home.querySelector('[data-slot="logo"]')).toHaveClass('hidden', 'lg:inline-flex')
+    expect(home.querySelector(':scope > [data-slot="logo-mark"]')).toHaveClass('lg:hidden')
+    expect(screen.getByRole('button', { name: 'Tìm thẻ…' })).toHaveClass('w-64', 'large-type:w-56')
+  })
+
   it('gives a page below an area a back button and its name in the phone bar', async () => {
     openAt('/stats/streak', { nav: 'streak' })
     expect(await screen.findByRole('button', { name: 'Quay lại' })).toBeInTheDocument()

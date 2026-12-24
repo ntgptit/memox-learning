@@ -1,7 +1,7 @@
 id: 2026-12-23-top-bar-last-tab-under-search-icon
 analysis_version: 2
 title: Mục "Lớp học" ở thanh trên nằm dưới biểu tượng tìm kiếm ở 768–820 px khi cỡ chữ Lớn hoặc Rất lớn
-status: OPEN
+status: FIXED
 kind: technical
 found_by: agent
 severity: minor
@@ -15,10 +15,37 @@ detection: |
   Thấy thêm ngày 2026-12-23 khi đo /teach/classes và /teach/exams (tài khoản giáo viên có thêm mục "Giảng dạy")
   ở 768 px cỡ chữ thường, biểu tượng trạng thái đồng bộ đè 3,3 px lên chữ "Giảng dạy"; ở 1440 px cỡ chữ Rất lớn, chữ "Giảng dạy" nằm dưới ô tìm kiếm 78,8 px.
   Cùng hai số đo đó hiện lại ngày 2026-12-23 trên /classes (dữ liệu giả `--rpc classes` là tài khoản có lớp đang dạy nên có mục "Giảng dạy"): verify:site --route /classes --final yes --widths 768,1024 và --text-size xl đỏ ở đúng luật covered của thanh trên; phần thân màn /classes sạch.
+  Đo lại 2026-12-24 ở cỡ Lớn mới (125%), khoảng hở giữa chữ cuối và ô tìm kiếm, tiếng Việt: âm 26 px ở 768, âm 34 px ở 1440 với tài khoản giáo viên; ở cỡ thường âm 51 px ở 768 với tài khoản giáo viên.
+direct_cause: |
+  Thanh trên không co được: tên app, sáu hoặc bảy mục và cụm biểu tượng cộng lại rộng hơn 768 px khi chữ to hoặc có thêm "Giảng dạy". Ở 1280 px trở lên, ô tìm kiếm còn được nới từ 240 lên 288 px đúng lúc chữ của các mục to ra.
+why_chain:
+  - Vì sao chữ chồng lên biểu tượng? Các mục không co và không xuống dòng, phần thừa tràn sang cụm bên phải.
+  - Vì sao thanh rộng quá? Tên app viết đủ chữ và đệm của mục không giảm ở máy tính bảng; mục "Giảng dạy" và cỡ chữ to được thêm sau.
+  - Vì sao không ai thấy khi thêm? Lượt đo mặc định chỉ có 360 và 1440 px, tài khoản người học, cỡ chữ thường.
+  - Vì sao lượt đo không có các tổ hợp đó? Mỗi thứ (bề rộng, vai trò, cỡ chữ, ngôn ngữ) được thêm riêng, không có phép đo nào cho thanh trên ở tổ hợp rộng nhất.
+root_cause: |
+  Thanh trên không có ngân sách bề rộng cho trường hợp xấu nhất (giáo viên, chữ to, 768 px), nên mỗi phần thêm vào tự tính là vừa.
+fix: |
+  Dưới 1024 px chỉ hiện dấu MX, không hiện chữ MemoX. Ở cỡ Lớn ô tìm kiếm hẹp lại (224 px) và bỏ gợi ý phím tắt; ở cỡ thường ô rộng 256 px để câu tiếng Anh không bị cắt. Đệm của mục giảm tới 1280 px ở cỡ Lớn.
+regression:
+  risk: low
+  affected: Thanh trên của mọi màn học từ 768 px; ô tìm kiếm của khu quản trị bỏ gợi ý phím tắt ở cỡ Lớn
+  verified: Khoảng hở ở 8 bề rộng × 3 ngôn ngữ × 2 cỡ chữ × người học và giáo viên, nhỏ nhất 10 px; verify:site toàn site.
+similar:
+  query: "rg -n 'CommandPaletteTrigger|<Logo' apps/web/src --glob '*.tsx'"
+  results:
+    - where: apps/web/src/app/admin/admin-frame.tsx
+      action: not_applicable
+      note: Khu quản trị để các mục ở cột bên, thanh trên chỉ có đường dẫn và ô tìm kiếm nên không chồng.
 prevention:
+  - type: test
+    what: Thanh trên giữ dấu MX ở máy tính bảng và ô tìm kiếm hẹp hơn ở cỡ Lớn.
+    ref: apps/web/src/app/shell/learner-frame.test.tsx
   - type: process
-    what: Sửa ở việc riêng của khung app (chừa chỗ hoặc thu gọn mục ở cỡ chữ lớn), rồi đo bằng verify:screen --widths 768,820 --text-size xl; luật covered của verify-screen đã bắt được lỗi này khi đo đúng bề rộng.
+    what: Thêm mục hay đổi cỡ ở thanh trên thì đo với tài khoản giáo viên ở 768 và 1440 px, cỡ Lớn (verify:screen --route /teach/classes --rpc classes --widths 768,1440 --text-size lg); luật covered bắt được chồng chữ.
 files:
+  - apps/web/src/app/shell/learner-frame.tsx
+  - apps/web/src/shared/ui/app/command-palette.tsx
   - apps/web/src/shared/ui/app/frame-variants.ts
   - apps/web/src/shared/ui/app/top-bar.tsx
 tags: [top-bar, tablet, large-type, overlap]

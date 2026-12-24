@@ -1,7 +1,7 @@
 import { cva } from 'class-variance-authority'
 
 export const topBarLinkVariants = cva(
-  'relative flex h-full shrink-0 items-center justify-center px-2 whitespace-nowrap type-nav motion-safe:transition-colors after:absolute after:inset-x-1/6 after:-bottom-px after:h-0.5 after:rounded-full after:motion-safe:transition-colors lg:px-3 large-type:max-lg:px-1.5',
+  'relative flex h-full shrink-0 items-center justify-center px-2 whitespace-nowrap type-nav motion-safe:transition-colors after:absolute after:inset-x-1/6 after:-bottom-px after:h-0.5 after:rounded-full after:motion-safe:transition-colors lg:px-3 large-type:max-xl:px-2',
   {
     variants: {
       active: {

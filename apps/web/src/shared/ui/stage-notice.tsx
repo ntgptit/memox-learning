@@ -60,10 +60,10 @@ export function StageNotice({ kind = 'plain', tone = 'default', heading: Heading
     <div {...LIVE[kind]} className={HUB_STAGE_LIFT}>
       <section aria-labelledby={titleId} data-part="band" className={cn(HUB_STAGE_BLOCK, 'h-full', STAGE_TONE[tone])}>
         <HubStageWatermark />
-        <Heading id={titleId} data-part="band/h2" className={cn('relative col-span-2 px-5 pt-5 text-balance type-title md:self-end md:px-10 md:pt-8', hasFigure && 'md:col-span-1 md:pr-0 md:large-type:pr-10')}>
+        <Heading id={titleId} data-part="band/h2" className={cn('relative col-span-2 col-start-1 row-start-1 px-5 pt-5 text-balance type-title md:self-end md:px-10 md:pt-8', hasFigure && 'md:col-span-1 md:pr-0 md:large-type:col-span-2 md:large-type:pr-10')}>
           {title}
         </Heading>
-        <div className={cn('relative min-w-0 px-5 pt-2 md:px-10', hasFigure ? 'pr-0 large-type:pr-5 md:pr-0 md:large-type:pr-10' : 'col-span-2', button === undefined && 'pb-5 md:pb-8')}>
+        <div className={cn('relative col-start-1 row-start-2 min-w-0 px-5 pt-2 md:px-10', hasFigure ? 'pr-0 large-type:col-span-2 large-type:pr-5 md:pr-0 md:large-type:pr-10' : 'col-span-2', button === undefined && 'pb-5 md:pb-8')}>
           <p data-part="band/meta" className="max-w-prose type-meta text-muted-foreground md:type-lead">
             {glueLastWord(body)}
           </p>

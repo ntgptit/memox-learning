@@ -22,7 +22,7 @@ export function HomeTopRow({ greeting, today }: { greeting: { kind: GreetingKind
         <>
           <AppLink to="/study/today" data-part="band/toprow/pill" data-chip="" className={PILL}>
             <ProgressRing value={today.percent} />
-            <span className="sr-only md:not-sr-only">{t('home.top.today')}</span>{' '}
+            <span className="sr-only md:not-sr-only large-type:max-lg:sr-only">{t('home.top.today')}</span>{' '}
             {t('home.top.todayCards', { done: today.done, total: today.total })}
           </AppLink>
           <div className="hidden shrink-0 xl:block">

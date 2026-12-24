@@ -150,5 +150,6 @@ describe('WorkbenchShell', () => {
     expect(container.querySelector('[data-slot="workbench-nav"]')).toHaveClass('@container', 'min-w-0', 'lg:z-20')
     expect(container.querySelector('[data-slot="workbench-main"]')).toHaveClass('@container', 'min-w-0')
     expect(container.querySelector('[data-slot="workbench-preview"]')).toHaveClass('@container', 'min-w-0', 'xl:z-20')
+    expect(container.querySelector('[data-slot="workbench-preview"]')).toHaveAttribute('tabindex', '0')
   })
 })

@@ -99,4 +99,35 @@ describe('assertScreenContracts', () => {
     )
     expect(() => assertScreenContracts(container)).toThrow(/free-name-overflow-guard/)
   })
+
+  it('catches a grid whose picture hides at the large text size while two other cells are placed by the browser, so one of them jumps into the freed cell', () => {
+    const bad = render(
+      <div className="grid grid-cols-stage-figure">
+        <h2>Chưa có bài học nào</h2>
+        <div>Sách sẽ hiện ở đây.</div>
+        <div aria-hidden="true" className="col-start-2 row-start-1 large-type:hidden" />
+        <div className="row-start-3">Nút</div>
+      </div>,
+    )
+    expect(findScreenContractViolations(bad.container)).toEqual([expect.stringMatching(/^hidden-cell-reflow:.*Chưa có bài học nào.*Sách sẽ hiện ở đây/)])
+
+    const pinned = render(
+      <div className="grid grid-cols-stage-figure">
+        <div aria-hidden="true" className="absolute inset-0" />
+        <h2 className="col-start-1 row-start-1">Chưa có bài học nào</h2>
+        <div className="col-start-1 row-start-2">Sách sẽ hiện ở đây.</div>
+        <div aria-hidden="true" className="col-start-2 row-start-1 large-type:max-lg:hidden" />
+      </div>,
+    )
+    expect(findScreenContractViolations(pinned.container)).toEqual([])
+
+    const oneAuto = render(
+      <div className="grid grid-cols-stage-figure">
+        <div>Chữ</div>
+        <div aria-hidden="true" className="col-start-2 row-start-1 large-type:hidden" />
+        <div className="col-span-2 row-start-2">Nút</div>
+      </div>,
+    )
+    expect(findScreenContractViolations(oneAuto.container)).toEqual([])
+  })
 })

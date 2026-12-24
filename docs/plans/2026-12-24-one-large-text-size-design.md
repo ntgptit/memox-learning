@@ -27,6 +27,14 @@ Ngày: 2026-12-24. Chủ dự án hỏi "cỡ chữ Rất lớn=> check lại xe
 
 `--text-size` của `verify:screen` nhận `sm`, `md`, `lg`. Một test so danh sách này với `TEXT_SIZES` của app, nên thêm hay bỏ mức mà quên máy đo thì test đỏ. Luật dành cho `xl` của `fold-budget` và `row-misalign` (chỉ báo, không chặn) chuyển sang `lg`.
 
+## Sửa kèm, tìm ra khi đo cỡ Lớn
+
+- `StageNotice`: câu giải thích nhảy lên cạnh tiêu đề khi hình ẩn; giờ ba phần ghi rõ hàng (sổ lỗi `2026-12-24-notice-sentence-jumps-beside-title-when-picture-hides`).
+- Thanh trên: dưới 1024 px chỉ còn dấu MX; ở cỡ Lớn ô tìm kiếm hẹp lại và bỏ gợi ý phím tắt (đóng `2026-12-23-top-bar-last-tab-under-search-icon`).
+- Trang Học dưới 1024 px, nhãn của form bộ thẻ, cột xem trước không focus được, khoảng cách của màn khởi động (`2026-12-24-large-text-squeezes-tray-labels-and-preview`).
+
+Còn để: ở cỡ Lớn, một số tiêu đề và nhãn ngắn xuống hai dòng (site học và khu quản trị). Đó là chữ to chứ không phải hỏng, nên không thu cỡ chữ lại để tránh.
+
 ## Không làm
 
 Không đổi lượt đo mỗi đêm (vẫn cỡ thường), không bật zoom trang trong bản cài, không gỡ bớt luật `large-type:` nào mà 125% có thể không cần.

@@ -62,6 +62,14 @@ function isHorizontalFlexOrGrid(element: Element): boolean {
   return raw.some((token) => token.endsWith(':flex-row'))
 }
 
+const HIDES_AT_LARGE_TYPE = /^(?:[\w-]+:)*large-type:(?:[\w-]+:)*hidden$/
+
+function isPlacedByBrowser(element: Element): boolean {
+  const bases = baseTokens(element)
+  if (bases.includes('absolute') || bases.includes('fixed') || bases.includes('sr-only') || element.hasAttribute('hidden')) return false
+  return !bases.some((token) => /^row-start-\d+$/.test(token))
+}
+
 export function findScreenContractViolations(container: HTMLElement, options: ScreenContractOptions = {}): string[] {
   const violations: string[] = []
 
@@ -146,6 +154,21 @@ export function findScreenContractViolations(container: HTMLElement, options: Sc
         `free-name-overflow-guard: ${describeNode(freeName)} inside flex/grid lacks truncate, line-clamp-*, or min-w-0 on its flex/grid item chain`,
       )
     }
+  }
+
+  const reflowingGrids = new Set<Element>()
+  for (const cell of container.querySelectorAll('[class*="large-type:"]')) {
+    const grid = cell.parentElement
+    if (grid === null || reflowingGrids.has(grid)) continue
+    if (!rawTokens(cell).some((token) => HIDES_AT_LARGE_TYPE.test(token))) continue
+    const gridBases = baseTokens(grid)
+    if (!gridBases.includes('grid') && !gridBases.includes('inline-grid')) continue
+    const auto = [...grid.children].filter((child) => child !== cell && isPlacedByBrowser(child))
+    if (auto.length < 2) continue
+    reflowingGrids.add(grid)
+    violations.push(
+      `hidden-cell-reflow: ${describeNode(cell)} hides at the large text size, so ${auto.map(describeNode).join(', ')} move into its cell; give them row-start-*`,
+    )
   }
 
   return violations
