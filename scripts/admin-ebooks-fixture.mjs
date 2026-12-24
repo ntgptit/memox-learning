@@ -9,6 +9,9 @@ export const ADMIN_EBOOK_ID = '00000000-0000-4000-8000-0000000eb101'
 export const ADMIN_EBOOK_2_ID = '00000000-0000-4000-8000-0000000eb102'
 export const ADMIN_EBOOK_CHAPTER_ID = '00000000-0000-4000-8000-0000000eb201'
 export const ADMIN_EBOOK_CHAPTER_2_ID = '00000000-0000-4000-8000-0000000eb202'
+export const ADMIN_EBOOK_2_CHAPTER_ID = '00000000-0000-4000-8000-0000000eb203'
+export const ADMIN_EBOOK_2_CHAPTER_2_ID = '00000000-0000-4000-8000-0000000eb204'
+export const ADMIN_EBOOK_2_REVISION_ID = '00000000-0000-4000-8000-0000000eb302'
 export const ADMIN_EBOOK_REVISION_ID = '00000000-0000-4000-8000-0000000eb301'
 
 const STAMP = '2026-12-10T03:00:00Z'
@@ -153,6 +156,8 @@ const BOOKS = [
 const TRANSLATION_LANGUAGES = [
   { ebook_id: ADMIN_EBOOK_ID, language_id: 2, status: 'published', position: 1 },
   { ebook_id: ADMIN_EBOOK_ID, language_id: 1, status: 'draft', position: 2 },
+  // Book 2 is a draft that is ready to publish, with one chapter and one audio file still missing (ST-A-EBOOK-DETAIL-PUBLISH-CONFIRM).
+  { ebook_id: ADMIN_EBOOK_2_ID, language_id: 2, status: 'published', position: 1 },
 ]
 
 const CHAPTERS = [
@@ -172,6 +177,26 @@ const CHAPTERS = [
     chapter_number: 2,
     title: '제2과 학교',
     page_label_range: '51–70',
+    status: 'draft',
+    published_revision_id: null,
+    updated_at: STAMP,
+  },
+  {
+    id: ADMIN_EBOOK_2_CHAPTER_ID,
+    ebook_id: ADMIN_EBOOK_2_ID,
+    chapter_number: 1,
+    title: '제1과 만남',
+    page_label_range: '11–28',
+    status: 'published',
+    published_revision_id: ADMIN_EBOOK_2_REVISION_ID,
+    updated_at: STAMP,
+  },
+  {
+    id: ADMIN_EBOOK_2_CHAPTER_2_ID,
+    ebook_id: ADMIN_EBOOK_2_ID,
+    chapter_number: 2,
+    title: '제2과 약속',
+    page_label_range: '29–46',
     status: 'draft',
     published_revision_id: null,
     updated_at: STAMP,
@@ -205,6 +230,19 @@ const REVISIONS = [
     content_hash: 'fixture-hash-unit1',
     published_at: STAMP,
   },
+  {
+    id: ADMIN_EBOOK_2_REVISION_ID,
+    chapter_id: ADMIN_EBOOK_2_CHAPTER_ID,
+    ebook_id: ADMIN_EBOOK_2_ID,
+    revision_number: 1,
+    template_key: 'korean-general/book-2',
+    schema_version: 1,
+    min_template_version: '1.0.0',
+    document_json: PURE_KOREAN_DOC,
+    media_asset_ids: [],
+    content_hash: 'fixture-hash-book2-unit1',
+    published_at: STAMP,
+  },
 ]
 
 const TRANSLATION_REVISIONS = [
@@ -230,6 +268,17 @@ const AUDIO_TRACKS = [
     chapter_id: ADMIN_EBOOK_CHAPTER_ID,
     track_key: 'cd1-track-02',
     label: 'CD1 Track 02 · Luyện nghe Bài 1',
+    media_asset_id: null,
+    duration_ms: null,
+    status: 'pending',
+    updated_at: STAMP,
+  },
+  {
+    id: `${ADMIN_EBOOK_2_ID}:cd1-track-01`,
+    ebook_id: ADMIN_EBOOK_2_ID,
+    chapter_id: ADMIN_EBOOK_2_CHAPTER_ID,
+    track_key: 'cd1-track-01',
+    label: 'CD1 Track 01',
     media_asset_id: null,
     duration_ms: null,
     status: 'pending',

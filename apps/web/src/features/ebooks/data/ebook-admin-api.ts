@@ -32,6 +32,7 @@ export {
   attachAudioTrackMedia,
   isConflictError,
   publishChapterRevision,
+  publishEbook,
   saveChapterDraft,
   setEbookTranslationLanguage,
   upsertAudioTrackSlot,
@@ -69,12 +70,13 @@ export async function listAdminEbooksCatalogue(client: SupabaseClient): Promise<
 }
 
 export async function loadAdminEbookDetail(client: SupabaseClient, ebookId: string): Promise<AdminEbookDetailData> {
-  const [booksRes, seriesRes, translationsRes, chaptersRes, revisionsRes, languages] = await Promise.all([
+  const [booksRes, seriesRes, translationsRes, chaptersRes, revisionsRes, tracksRes, languages] = await Promise.all([
     client.from('ebooks').select('id, series_id, slug, title, level, template_key, fidelity_tier, source_language_id, cover_media_id, access_mode, status, updated_at').eq('id', ebookId).is('deleted_at', null),
     client.from('ebook_series').select('id, slug, title, description, language_id, cover_media_id, status, sort_order, updated_at').is('deleted_at', null).order('sort_order'),
     client.from('ebook_translation_languages').select('ebook_id, language_id, status, position').eq('ebook_id', ebookId).order('position'),
     client.from('ebook_chapters').select('id, ebook_id, chapter_number, title, page_label_range, status, published_revision_id, updated_at').eq('ebook_id', ebookId).is('deleted_at', null).order('chapter_number'),
     client.from('ebook_chapter_revisions').select('id, revision_number').eq('ebook_id', ebookId),
+    client.from('ebook_audio_tracks').select('id, ebook_id, chapter_id, track_key, label, media_asset_id, duration_ms, status, updated_at').eq('ebook_id', ebookId).order('track_key'),
     listAdminLanguages(client),
   ])
   if (booksRes.error) throw booksRes.error
@@ -82,6 +84,7 @@ export async function loadAdminEbookDetail(client: SupabaseClient, ebookId: stri
   if (translationsRes.error) throw translationsRes.error
   if (chaptersRes.error) throw chaptersRes.error
   if (revisionsRes.error) throw revisionsRes.error
+  if (tracksRes.error) throw tracksRes.error
 
   const allSeries = ((seriesRes.data ?? []) as SeriesRecord[]).map(mapSeries)
   const bookRecord = ((booksRes.data ?? []) as BookRecord[]).find((row) => row.id === ebookId) ?? null
@@ -98,7 +101,11 @@ export async function loadAdminEbookDetail(client: SupabaseClient, ebookId: stri
     .filter((row) => row.ebook_id === ebookId)
     .map(mapTranslation)
 
-  return { book, series, allSeries, translations, chapters, languages }
+  const audioTracks = ((tracksRes.data ?? []) as AudioTrackRecord[])
+    .filter((row) => row.ebook_id === ebookId)
+    .map(mapAudioTrack)
+
+  return { book, series, allSeries, translations, chapters, audioTracks, languages }
 }
 
 export async function loadAdminChapterStudio(
