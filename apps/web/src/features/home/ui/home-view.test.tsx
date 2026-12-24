@@ -128,10 +128,13 @@ describe('HomeView', () => {
   })
 
   it('shows the read error with a retry and no partial content (ST-C-HOME-ERROR)', async () => {
-    await draw({ status: 'error' })
-    expect(screen.getByText('Không đọc được dữ liệu học trên máy.')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Thử lại' })).toBeInTheDocument()
-    expect(screen.queryByRole('heading')).toBeNull()
+    const { container } = await draw({ status: 'error' })
+    const band = container.querySelector('[data-part="band"]')
+    expect(band).toHaveClass('dark', 'scheme-stage', 'bg-stage', 'rounded-4xl')
+    expect(screen.getByRole('alert')).toHaveTextContent('Không đọc được dữ liệu học')
+    expect(band).toContainElement(screen.getByRole('button', { name: 'Thử lại' }))
+    expect(screen.getAllByRole('heading')).toHaveLength(1)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Không đọc được dữ liệu học')
   })
 
   it('greets and shows today in the top-row chip below 1280 and in the one tilted glass card of the hero from 1280, outside the slides (ACT-C-HOME-ALL, ST-C-HOME-PROGRESS-*)', async () => {
@@ -386,6 +389,17 @@ describe('HomeView', () => {
     expect(labels.map((label) => label.textContent)).toEqual(['Làm tiếp', 'Ôn tập ngay'])
     expect(labels.map((label) => label.getAttribute('aria-hidden'))).toEqual([null, 'true'])
     expect(labels[1]).toHaveClass('invisible')
+  })
+
+  it('gives the lead the whole width under the title and the object below 768 px, and the main button the rest of the row beside the arrows (defect 2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360)', async () => {
+    await draw()
+    const carousel = screen.getByRole('region', { name: 'Việc cần làm' })
+    const lead = carousel.querySelector('[data-part="band/hero2/txt/lead"]')!
+    expect(lead).toHaveClass('col-span-2', 'md:col-span-1')
+    const action = carousel.querySelector('[data-part="band/hero2/cta/cl/btn"]')!
+    expect(action).toHaveClass('flex-1', 'md:flex-none')
+    expect(action.querySelector('[data-icon="inline-end"]')).toHaveClass('max-md:hidden')
+    expect(carousel.querySelector('[data-part="band/hero2/cta/cl/ctl"]')).toHaveClass('shrink-0', 'md:shrink')
   })
 
   it('shows the position dots at every width, between the previous and next buttons', async () => {

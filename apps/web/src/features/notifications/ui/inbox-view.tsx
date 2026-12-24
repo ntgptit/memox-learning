@@ -119,7 +119,7 @@ export function InboxView(props: InboxViewProps) {
     )
   } else if (props.status === 'error') {
     body = (
-      <SectionSurface density="flush">
+      <SectionSurface density="flush" className="max-md:px-5">
         <Empty>
           <EmptyHeader>
             <EmptyTitle>{t('notification.error.title')}</EmptyTitle>
@@ -130,7 +130,7 @@ export function InboxView(props: InboxViewProps) {
     )
   } else if (total === 0 && !isFiltered) {
     body = (
-      <SectionSurface density="flush">
+      <SectionSurface density="flush" className="max-md:px-5">
         <Empty>
           <EmptyHeader>
             <EmptyMedia>
@@ -144,7 +144,7 @@ export function InboxView(props: InboxViewProps) {
     )
   } else if (total === 0) {
     body = (
-      <SectionSurface density="flush">
+      <SectionSurface density="flush" className="max-md:px-5">
         <Empty>
           <EmptyHeader>
             <EmptyTitle>{t('notification.empty.filtered')}</EmptyTitle>

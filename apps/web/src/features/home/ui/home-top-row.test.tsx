@@ -28,9 +28,17 @@ describe('HomeTopRow', () => {
     const { container } = await draw()
     const name = await screen.findByText('Maya')
     const greeting = container.querySelector('[data-part="band/toprow/greet"]')!
-    expect(name).toHaveClass('text-foreground')
-    expect(greeting).toHaveClass('type-heading')
+    expect(name).toHaveClass('text-foreground', 'type-heading')
     expect(greeting).toHaveTextContent('Chào buổi sáng, Maya')
+  })
+
+  it('gives the name a line of its own below 768 px, so the greeting beside the chip never cuts it (defect 2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360)', async () => {
+    const { container } = await draw()
+    const words = container.querySelector('[data-part="band/toprow/greet"]')!.lastElementChild!
+    expect(words).toHaveClass('flex-col', 'md:block')
+    expect(words.firstElementChild).toHaveTextContent('Chào buổi sáng,')
+    expect(words.lastElementChild).toHaveTextContent('Maya')
+    expect(words.lastElementChild).toHaveClass('truncate')
   })
 
   it('shows the compact pill below 1280 and mounts HomeGoalCard on the right from 1280, hiding both while loading (M30 Q30.1)', async () => {

@@ -2,19 +2,12 @@ import type { ReactNode } from 'react'
 
 import { cn } from '@/shared/lib/utils'
 
+import { STAGE_TONE, type StagePageTone } from './hub-stage-variants'
 import { adminPageVariants, type AdminPageVariantProps } from './page-variants'
 
-export type StagePageTone = 'default' | 'exam' | 'story' | 'class'
 export type StageTrayOffset = 'default' | 'compact'
 export type StagePageSurface = 'flat' | 'stage'
 export type StagePageWidth = 'page' | 'reading'
-
-const STAGE_TONE: Readonly<Record<StagePageTone, string | undefined>> = {
-  default: undefined,
-  exam: 'bg-stage-exam',
-  story: 'bg-stage-story',
-  class: 'bg-stage-class',
-}
 
 const TRAY_OFFSET: Readonly<Record<StagePageSurface, Readonly<Record<StageTrayOffset, string>>>> = {
   flat: { default: '-mt-6 md:-mt-10', compact: '-mt-5 md:-mt-8' },

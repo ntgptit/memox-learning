@@ -3,6 +3,7 @@ export const vi = {
   'deck.progressLabel': 'Tiến độ {name}',
 
   'deck.list.create': 'Tạo bộ thẻ',
+  'deck.list.otherWays': 'Cách khác để bắt đầu',
   'deck.list.emptyTitle': 'Chưa có bộ thẻ nào',
   'deck.list.emptyBody': 'Tạo bộ thẻ đầu tiên, chọn hai ngôn ngữ rồi thêm thẻ để bắt đầu học.',
   'deck.list.errorTitle': 'Không đọc được danh sách bộ thẻ',
@@ -169,6 +170,7 @@ export const en: Record<keyof typeof vi, string> = {
   'deck.progressLabel': '{name} progress',
 
   'deck.list.create': 'Create deck',
+  'deck.list.otherWays': 'Other ways to start',
   'deck.list.emptyTitle': 'No decks yet',
   'deck.list.emptyBody': 'Create your first deck, pick two languages, then add cards to start learning.',
   'deck.list.errorTitle': 'Could not read the deck list',
@@ -334,6 +336,7 @@ export const ko: Record<keyof typeof vi, string> = {
   'deck.dueCount': '{count, plural, other {복습 예정 #장}}',
   'deck.progressLabel': '{name} 진도',
   'deck.list.create': '덱 만들기',
+  'deck.list.otherWays': '다른 방법으로 시작',
   'deck.list.emptyTitle': '덱 없음',
   'deck.list.emptyBody': '첫 덱을 만들고 두 언어를 고른 뒤 카드를 추가해 학습을 시작하십시오.',
   'deck.list.errorTitle': '덱 목록을 읽을 수 없음',

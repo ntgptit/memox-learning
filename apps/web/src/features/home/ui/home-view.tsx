@@ -1,11 +1,9 @@
 import type { ReactNode } from 'react'
 
-import { Alert, AlertAction, AlertDescription } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
-import { BentoGrid, BentoGridItem, StagePageShell } from '@/shared/ui'
+import { BentoGrid, BentoGridItem, StageNotice, StagePageShell } from '@/shared/ui'
 
 import { HomeCurated, HomeExams } from './home-explore-blocks'
 import { HomeClasses, HomeDeckTools, HomeStudying } from './home-learning-blocks'
@@ -24,15 +22,8 @@ export function HomeView({ data }: HomeViewProps) {
   if (data.status === 'loading') return <HomeSkeleton />
   if (data.status === 'error') {
     return (
-      <div data-launch-state={data.status} className={cn(WRAP, 'py-10')}>
-        <Alert variant="destructive">
-          <AlertDescription>{t('home.error')}</AlertDescription>
-          <AlertAction>
-            <Button variant="outline" size="sm" onClick={() => window.location.reload()}>
-              {t('common.retry')}
-            </Button>
-          </AlertAction>
-        </Alert>
+      <div data-launch-state={data.status} className={cn(WRAP, 'pt-4 pb-14 md:pt-2 md:pb-16')}>
+        <StageNotice kind="error" heading="h1" title={t('home.error')} body={t('common.localReadError')} onRetry={() => window.location.reload()} />
       </div>
     )
   }

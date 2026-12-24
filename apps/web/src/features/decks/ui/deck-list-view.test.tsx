@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -53,6 +53,7 @@ const donePlan: LibraryPlan = { dueCount: 0, newCount: 0, step: null, targets: [
 function props(overrides: Partial<DeckListViewProps> = {}): DeckListViewProps {
   return {
     status: 'ready',
+    onRetry: vi.fn(),
     decks: [deck()],
     rootCount: 1,
     pairChoices: [{ key: '1-2', label: 'KO → VI' }],
@@ -110,17 +111,31 @@ describe('DeckListView (S15, SCR-C-DECK-LIST)', () => {
     expect(screen.queryByRole('list', { name: 'Danh sách bộ thẻ' })).not.toBeInTheDocument()
   })
 
-  it('says the list could not be read (ST-C-DECK-LIST-ERROR)', async () => {
-    await renderWithRouter(<DeckListView {...props({ status: 'error', decks: [] })} />)
+  it('says in the dark block that the list could not be read, and reads it again (ST-C-DECK-LIST-ERROR)', async () => {
+    const onRetry = vi.fn()
+    const { container } = await renderWithRouter(<DeckListView {...props({ status: 'error', decks: [], onRetry })} />)
     expect(await screen.findByRole('alert')).toHaveTextContent('Không đọc được danh sách bộ thẻ')
+    const retry = screen.getByRole('button', { name: 'Thử lại' })
+    expect(container.querySelector('[data-part="band"]')).toContainElement(retry)
+    fireEvent.click(retry)
+    expect(onRetry).toHaveBeenCalledOnce()
   })
 
-  it('offers create, import and curated decks when there is no deck (ST-C-DECK-LIST-EMPTY)', async () => {
+  it('offers to create a deck in the dark block and, flat under it, to import or to pick a curated deck (ST-C-DECK-LIST-EMPTY)', async () => {
     const { container } = await renderWithRouter(<DeckListView {...props({ decks: [], rootCount: 0, plan: donePlan })} />)
     expect(await screen.findByText('Chưa có bộ thẻ nào')).toBeInTheDocument()
-    expect(container.querySelector('[data-slot="cover-illustration"][data-key="16"]')).not.toBeNull()
-    expect(screen.getByRole('link', { name: 'Tạo bộ thẻ' })).toHaveAttribute('href', '/decks/new')
-    expect(screen.getAllByRole('link', { name: 'Bộ thẻ mẫu' }).at(-1)).toHaveAttribute('href', '/curated')
+    const band = container.querySelector('[data-part="band"]')!
+    expect(band).toHaveTextContent('Chưa có bộ thẻ nào')
+    expect(band.querySelector('[data-slot="cover-illustration"][data-key="16"]')).not.toBeNull()
+    const create = screen.getByRole('link', { name: 'Tạo bộ thẻ' })
+    expect(create).toHaveAttribute('href', '/decks/new')
+    expect(create).toHaveAttribute('data-primary-action')
+    expect(band).toContainElement(create)
+    const others = screen.getByRole('list', { name: 'Cách khác để bắt đầu' })
+    expect(band.contains(others)).toBe(false)
+    expect(within(others).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/curated', '/decks/import'])
+    expect(within(others).getByRole('link', { name: 'Bộ thẻ mẫu' })).toHaveAccessibleDescription(/quản trị viên biên soạn/)
+    expect(container.querySelectorAll('[data-primary-action]')).toHaveLength(1)
   })
 
   it('lists each deck as a cover from 768 px: a link that says what waits, with its learned percent (ST-C-DECK-LIST-LOADED, ACT-C-DECK-LIST-OPEN)', async () => {
@@ -338,12 +353,12 @@ describe('DeckListView (S15, SCR-C-DECK-LIST)', () => {
     assertScreenContracts(container)
   })
 
-  it('draws no dark block when the library is empty, and keeps the way to the curated decks', async () => {
+  it('keeps the dark block first on a phone when the library is empty, then the tabs', async () => {
     const { container } = await renderWithRouter(<DeckListView {...props({ decks: [], rootCount: 0, plan: donePlan })} />)
     expect(await screen.findByText('Chưa có bộ thẻ nào')).toBeInTheDocument()
-    expect(container.querySelector('[data-part="band"]')).toBeNull()
     expect(container.querySelector('[data-part="cl"]')).toBeNull()
     expect(screen.getByRole('navigation', { name: 'Khu bộ thẻ' })).toBeInTheDocument()
+    expect(container.querySelectorAll('[data-part="band"]')).toHaveLength(1)
   })
 
   it('keeps the dark block when the filters match no deck, since it counts the whole view', async () => {
@@ -434,6 +449,8 @@ describe('DeckListView below 768 px (owner 2026-12-23: rows on a phone, covers f
     expect(await screen.findByRole('navigation', { name: 'Khu bộ thẻ' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Thêm bộ thẻ' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Lọc bộ thẻ' })).toBeNull()
+    const band = empty.container.querySelector('[data-part="band"]')!
+    expect(band.compareDocumentPosition(screen.getByRole('navigation', { name: 'Khu bộ thẻ' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     empty.unmount()
     await renderWithRouter(<DeckListView {...props({ status: 'loading', decks: [] })} />)
     const busy = await screen.findByRole('status', { name: 'Đang tải…' })

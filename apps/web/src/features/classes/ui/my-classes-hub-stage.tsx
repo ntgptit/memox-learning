@@ -4,7 +4,7 @@ import { buttonVariants } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
-import { AppLink, HUB_STAGE_BLOCK, HUB_STAGE_FIGURE, HUB_STAGE_FOOT, HUB_STAGE_LIFT, HUB_STAGE_WORDS, HubStageWatermark } from '@/shared/ui'
+import { AppLink, HUB_STAGE_BLOCK, HUB_STAGE_FIGURE, HUB_STAGE_FOOT, HUB_STAGE_LIFT, HUB_STAGE_WORDS, HubStageWatermark, StageNotice } from '@/shared/ui'
 
 import { AssignmentDateLeaf, AssignmentDueChip } from './assignment-due'
 import type { MyClassesStage } from './my-classes-types'
@@ -14,30 +14,11 @@ const BLOCK = cn(HUB_STAGE_BLOCK, 'bg-stage-class')
 const ACTION = buttonVariants({ size: 'lg', className: 'w-full md:w-auto md:self-start' })
 const TITLE_ID = 'my-classes-hub-stage-title'
 
-function StageClear() {
-  const t = useT()
-  return (
-    <div className={HUB_STAGE_LIFT}>
-      <section aria-labelledby={TITLE_ID} data-part="band" className={BLOCK}>
-        <HubStageWatermark />
-        <div className={cn(HUB_STAGE_WORDS, 'col-span-2 pr-5 pb-5 md:pr-10 md:pb-8')}>
-          <h2 id={TITLE_ID} data-part="band/h2" className="type-title">
-            {t('class.myClasses.stage.clear')}
-          </h2>
-          <p data-part="band/meta" className="mt-2 type-meta text-muted-foreground md:type-lead">
-            {t('class.myClasses.stage.clearBody')}
-          </p>
-        </div>
-      </section>
-    </div>
-  )
-}
-
 export function MyClassesHubStage({ stage }: { stage: MyClassesStage }) {
   const t = useT()
   const { formatNumber } = useIntl()
   const detail = useAssignmentDetail()
-  if (stage.kind === 'clear') return <StageClear />
+  if (stage.kind === 'clear') return <StageNotice tone="class" title={t('class.myClasses.stage.clear')} body={t('class.myClasses.stage.clearBody')} />
   const { row, todoCount } = stage
   return (
     <div className={HUB_STAGE_LIFT}>

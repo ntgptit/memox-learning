@@ -145,7 +145,7 @@ export function TeachClassView(props: TeachClassViewProps & { classId: string })
             <Skeleton className="h-24" />
           </SectionSurface>
         ) : props.status === 'notFound' ? (
-          <SectionSurface density="flush">
+          <SectionSurface density="flush" className="max-md:px-5">
             <Empty>
               <EmptyHeader>
                 <EmptyTitle>{t('class.detail.notFoundTitle')}</EmptyTitle>

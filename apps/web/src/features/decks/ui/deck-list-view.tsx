@@ -1,15 +1,14 @@
 import { useState, type ReactNode } from 'react'
 import { EyeIcon, EyeOffIcon, ListFilterIcon, PlusIcon, Trash2Icon, UndoIcon } from 'lucide-react'
 
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import { Empty, EmptyContent, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { DeckSort } from '@/features/preferences'
 import { useT } from '@/shared/hooks/use-t'
 import { useFormFactor } from '@/shared/hooks/use-form-factor'
-import { ActionGroup, AppLink, CoverIllustration, EMPTY_STATE_ILLUSTRATION } from '@/shared/ui'
+import { AppLink, HUB_STAGE_ACTION, StageNotice } from '@/shared/ui'
 
 import type { DeckNode } from '../domain/deck-list-model'
 import type { DeckFilter } from '../domain/deck-study-group'
@@ -20,6 +19,7 @@ import { DeckFilterSheet } from './deck-filter-sheet'
 import { DeckHubBar, DeckHubHead } from './deck-hub-head'
 import { DeckHubStage, DeckHubStageSkeleton, type DeckHubStageCard } from './deck-hub-stage'
 import { DeckListControls } from './deck-list-controls'
+import { DeckStartWays } from './deck-start-ways'
 import { DeckTile } from './deck-tile'
 import { SelectionBar } from './selection-bar'
 
@@ -42,6 +42,7 @@ export interface DeckListSelection {
 
 export interface DeckListViewProps {
   status: 'loading' | 'error' | 'ready'
+  onRetry: () => void
   decks: readonly DeckNode[]
   rootCount: number
   pairChoices: readonly { key: string; label: string }[]
@@ -94,32 +95,25 @@ function DeckListSkeleton({ covers }: { covers: boolean }) {
   )
 }
 
+function DeckListError({ onRetry }: { onRetry: () => void }) {
+  const t = useT()
+  return <StageNotice kind="error" title={t('deck.list.errorTitle')} body={t('common.localReadError')} onRetry={onRetry} />
+}
+
 function DeckListEmpty() {
   const t = useT()
   return (
-    <Empty>
-      <EmptyHeader>
-        <EmptyMedia>
-          <CoverIllustration illustrationKey={EMPTY_STATE_ILLUSTRATION['ST-C-DECK-LIST-EMPTY']} seed="ST-C-DECK-LIST-EMPTY" className="size-28" />
-        </EmptyMedia>
-        <EmptyTitle>{t('deck.list.emptyTitle')}</EmptyTitle>
-        <EmptyDescription>{t('deck.list.emptyBody')}</EmptyDescription>
-      </EmptyHeader>
-      <EmptyContent className="gap-2">
-        <AppLink to="/decks/new" className={buttonVariants({ size: 'lg' })}>
+    <StageNotice
+      title={t('deck.list.emptyTitle')}
+      body={t('deck.list.emptyBody')}
+      illustration="ST-C-DECK-LIST-EMPTY"
+      action={
+        <AppLink to="/decks/new" data-part="band/btn" data-primary-action="" className={buttonVariants({ size: 'lg', className: HUB_STAGE_ACTION })}>
           <PlusIcon data-icon="inline-start" aria-hidden="true" />
           {t('deck.list.create')}
         </AppLink>
-        <ActionGroup className="justify-center gap-4">
-          <AppLink to="/decks/import" className={buttonVariants({ variant: 'outline' })}>
-            {t('deck.home.importShort')}
-          </AppLink>
-          <AppLink to="/curated" className={buttonVariants({ variant: 'outline' })}>
-            {t('curated.title')}
-          </AppLink>
-        </ActionGroup>
-      </EmptyContent>
-    </Empty>
+      }
+    />
   )
 }
 
@@ -264,13 +258,13 @@ function DeckLibrary(props: DeckListViewProps & { covers: boolean }) {
   )
 }
 
-function hubContent(props: DeckListViewProps, covers: boolean, errorTitle: string, errorBody: string): ReactNode {
+function hubContent(props: DeckListViewProps, covers: boolean): ReactNode {
   if (props.status === 'error') {
     return (
-      <Alert variant="destructive">
-        <AlertTitle>{errorTitle}</AlertTitle>
-        <AlertDescription>{errorBody}</AlertDescription>
-      </Alert>
+      <>
+        <DeckListError onRetry={props.onRetry} />
+        {covers ? null : <DeckHubBar />}
+      </>
     )
   }
   if (props.status === 'loading') {
@@ -285,10 +279,9 @@ function hubContent(props: DeckListViewProps, covers: boolean, errorTitle: strin
   if (props.rootCount === 0 && props.hiddenCount === 0) {
     return (
       <>
+        <DeckListEmpty />
         {covers ? null : <DeckHubBar />}
-        <div className="py-6 md:py-10">
-          <DeckListEmpty />
-        </div>
+        <DeckStartWays />
       </>
     )
   }
@@ -302,8 +295,7 @@ export function DeckListView(props: DeckListViewProps) {
     <div data-launch-state={props.status} className="flex flex-1 flex-col bg-background">
       <div className="mx-auto flex w-full max-w-312 min-w-0 flex-col gap-6 px-4 pt-4 pb-14 md:gap-10 md:px-6 md:pt-7 md:pb-16">
         {covers ? <DeckHubHead /> : <h1 data-part="ph/h1" className="type-display sr-only">{t('deck.home.title')}</h1>}
-        {props.status === 'error' && !covers ? <DeckHubBar /> : null}
-        {hubContent(props, covers, t('deck.list.errorTitle'), t('deck.list.errorBody'))}
+        {hubContent(props, covers)}
       </div>
     </div>
   )

@@ -11,11 +11,11 @@ export function HomeTopRow({ greeting, today }: { greeting: { kind: GreetingKind
   const t = useT()
   return (
     <div data-part="band/toprow" className="flex flex-row items-center justify-between gap-2 large-type:max-md:flex-wrap md:gap-3">
-      <p data-part="band/toprow/greet" className="flex min-w-0 flex-1 items-center gap-2 text-muted-foreground type-heading md:mr-auto md:gap-2.5">
+      <p data-part="band/toprow/greet" className="flex min-w-0 flex-1 items-center gap-2 text-muted-foreground large-type:max-md:flex-auto md:mr-auto md:gap-2.5">
         <DaypartIcon part={greeting.kind} className="size-7 shrink-0 md:size-9" />
-        <span className="min-w-0 truncate">
-          {t(`home.greeting.${greeting.kind}`)}{' '}
-          <span className="text-foreground">{greeting.name ?? t('home.greeting.fallbackName')}</span>
+        <span className="flex min-w-0 flex-col md:block md:truncate">
+          <span className="truncate type-label md:type-heading">{t(`home.greeting.${greeting.kind}`)}</span>{' '}
+          <span className="truncate type-heading text-foreground">{greeting.name ?? t('home.greeting.fallbackName')}</span>
         </span>
       </p>
       {today === null ? null : (

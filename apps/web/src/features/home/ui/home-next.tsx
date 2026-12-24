@@ -96,7 +96,7 @@ export function HomeNextBlock({ slides }: { slides: HomeSlide[] }) {
   const followingLabel = following === undefined ? t('home.next.slides.next') : t('home.next.following', { what: t(following.what) })
   const controls = (part: (name: string) => string | undefined) =>
     count > 1 ? (
-      <div data-part={part('cta/cl/ctl')} className="ml-auto flex min-w-0 items-center gap-1 md:ml-0 md:gap-3">
+      <div data-part={part('cta/cl/ctl')} className="ml-auto flex shrink-0 items-center gap-1 md:ml-0 md:min-w-0 md:shrink md:gap-3">
         <Button data-part={part('cta/cl/ctl/rbtn')} variant="outline" size={isMobile ? 'icon' : 'icon-sm'} aria-label={t('home.next.slides.previous')} disabled={current === 0} onClick={() => go(-1)}>
           <ChevronLeftIcon aria-hidden="true" />
         </Button>
@@ -150,22 +150,20 @@ export function HomeNextBlock({ slides }: { slides: HomeSlide[] }) {
                       data-part={part('txt/meta')}
                       data-slide-anchor="meta"
                       className={cn(
-                        'block w-fit max-w-full truncate rounded-full border border-border bg-card px-3 py-1 text-muted-foreground type-label',
+                        'block w-fit max-w-full truncate rounded-full border border-border bg-card px-3 py-1 text-muted-foreground type-label large-type:max-md:rounded-2xl large-type:max-md:text-balance large-type:max-md:whitespace-normal',
                         WORDS_3D,
                       )}
                     >
                       {t('home.next.position', { n: slideIndex + 1, total: count, what: t(slide.what) })}
                     </p>
                   ) : null}
-                  <div className="flex items-start gap-3 md:gap-6 lg:gap-8">
-                    <div className={cn('flex min-w-0 flex-1 flex-col gap-2 large-type:max-xl:gap-1 md:gap-3 xl:gap-2.5', WORDS_3D)}>
-                      <h1 data-part={part('txt/h1')} data-slide-anchor="title" data-free-name={titleNamesData(slide.next) ? '' : undefined} className="line-clamp-3 text-balance type-display xl:line-clamp-2">{words.title}</h1>
-                      <p data-part={part('txt/lead')} className="line-clamp-2 text-muted-foreground type-lead">{words.lead}</p>
-                    </div>
-                    <div className={cn('flex h-24 w-34 shrink-0 items-center justify-center md:hidden', OBJECT_3D)}>
+                  <div className="grid grid-cols-fill-content gap-x-3 gap-y-2 large-type:max-xl:gap-y-1 md:grid-rows-content-fill md:gap-x-6 md:gap-y-3 lg:gap-x-8 xl:grid-cols-1 xl:gap-y-2.5">
+                    <h1 data-part={part('txt/h1')} data-slide-anchor="title" data-free-name={titleNamesData(slide.next) ? '' : undefined} className={cn('line-clamp-4 min-w-0 self-center text-balance type-display large-type:max-md:col-span-2 md:line-clamp-3 md:self-auto xl:line-clamp-2', WORDS_3D)}>{words.title}</h1>
+                    <p data-part={part('txt/lead')} className={cn('col-span-2 row-start-2 line-clamp-2 min-w-0 text-muted-foreground type-lead large-type:max-md:line-clamp-3 md:col-span-1', WORDS_3D)}>{words.lead}</p>
+                    <div className={cn('col-start-2 row-start-1 flex h-24 w-34 items-center justify-center large-type:max-md:hidden md:hidden', OBJECT_3D)}>
                       <HomeNextObject next={slide.next} compact />
                     </div>
-                    <div data-part={part('txt/obj')} aria-hidden="true" className={cn('hidden h-28 w-42 shrink-0 items-center justify-center md:flex lg:h-44 lg:w-68 large-type:lg:h-28 large-type:lg:w-42 xl:hidden', OBJECT_3D)}>
+                    <div data-part={part('txt/obj')} aria-hidden="true" className={cn('col-start-2 row-span-2 row-start-1 hidden h-28 w-42 items-center justify-center md:flex lg:h-44 lg:w-68 large-type:lg:h-28 large-type:lg:w-42 xl:hidden', OBJECT_3D)}>
                       <div className="flex w-full justify-center zoom-compact-wide lg:zoom-compact-upright large-type:lg:zoom-compact-wide">
                         <HomeNextObject next={slide.next} />
                       </div>
@@ -190,7 +188,7 @@ export function HomeNextBlock({ slides }: { slides: HomeSlide[] }) {
                       </div>
                     )}
                     <div className="mt-1 large-type:max-xl:mt-0 flex flex-wrap items-center gap-2 md:flex-nowrap md:gap-3">
-                      <AppLink {...slide.link} data-part={part('cta/cl/btn')} data-slide-anchor="action" className={buttonVariants({ size: 'lg', className: 'w-fit' })}>
+                      <AppLink {...slide.link} data-part={part('cta/cl/btn')} data-slide-anchor="action" className={buttonVariants({ size: 'lg', className: 'flex-1 md:w-fit md:flex-none' })}>
                         <span className="grid justify-items-center">
                           {actionLabels.map((each) => (
                             <span
@@ -204,7 +202,7 @@ export function HomeNextBlock({ slides }: { slides: HomeSlide[] }) {
                             </span>
                           ))}
                         </span>
-                        <ChevronRightIcon data-icon="inline-end" aria-hidden="true" />
+                        <ChevronRightIcon data-icon="inline-end" aria-hidden="true" className="max-md:hidden" />
                       </AppLink>
                       {controls(part)}
                     </div>

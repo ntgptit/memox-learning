@@ -145,9 +145,11 @@ describe('EbookShelfView (SCR-C-EBOOKS)', () => {
     expect(screen.getByRole('button', { name: 'Xem tất cả sách' })).toBeInTheDocument()
   })
 
-  it('shows the shelf without a dark block when no book has a lesson yet', async () => {
+  it('says in the dark block that no book has a lesson yet, above the shelf', async () => {
     const { container } = await renderWithRouter(<EbookShelfView {...props({ stage: null })} />)
-    expect(container.querySelector('[data-part="band"]')).toBeNull()
+    const band = container.querySelector('[data-part="band"]')
+    expect(band).toHaveTextContent('Chưa có bài học nào')
+    expect(band).toContainElement(screen.getByRole('link', { name: 'Vào trang Học' }))
     expect(screen.getByRole('region', { name: 'Tủ giáo trình' })).toBeInTheDocument()
   })
 
@@ -159,21 +161,26 @@ describe('EbookShelfView (SCR-C-EBOOKS)', () => {
     expect(container.querySelector('[data-part="ph"]')).not.toBeNull()
   })
 
-  it('says the shelf failed and offers a retry, with no dark block and the switch still on a phone', async () => {
+  it('says in the dark block that the shelf failed and offers a retry, the switch still under it on a phone', async () => {
     const onRetry = vi.fn()
     const { container } = await renderWithRouter(<EbookShelfView {...props({ status: 'error', stage: null, seriesGroups: [], allBooksCount: 0, onRetry })} />)
     expect(container.querySelector('[data-launch-state="error"]')).not.toBeNull()
-    expect(container.querySelector('[data-part="band"]')).toBeNull()
-    expect(container.querySelector('[data-part="ph"]')).not.toBeNull()
+    const band = container.querySelector('[data-part="band"]')
+    const bar = container.querySelector('[data-part="ph"]')
+    expect(band).toContainElement(screen.getByRole('button', { name: 'Thử lại' }))
+    expect(band!.compareDocumentPosition(bar!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(screen.getByText('Không thể tải danh sách ebook')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Thử lại' }))
     expect(onRetry).toHaveBeenCalledTimes(1)
   })
 
-  it('says there is no book yet without a dark block or a frame (ST-C-EBOOKS-EMPTY)', async () => {
+  it('says in the dark block that there is no book yet, with a way to keep studying (ST-C-EBOOKS-EMPTY)', async () => {
     const { container } = await renderWithRouter(<EbookShelfView {...props({ stage: null, seriesGroups: [], allBooksCount: 0, libraryCount: 0, levels: [] })} />)
-    expect(screen.getByText('Chưa có sách giáo trình nào')).toBeInTheDocument()
-    expect(container.querySelector('[data-part="band"]')).toBeNull()
+    const band = container.querySelector('[data-part="band"]')
+    expect(band).toHaveTextContent('Chưa có sách giáo trình nào')
+    expect(band!.querySelector('[data-slot="cover-illustration"]')).not.toBeNull()
+    expect(screen.getByRole('link', { name: 'Vào trang Học' })).toHaveAttribute('href', '/study')
+    expect(band).toContainElement(screen.getByRole('link', { name: 'Vào trang Học' }))
     expect(container.querySelector('[data-slot="section-surface"]')).toBeNull()
     expect(container.querySelector('[data-part="ph"]')).not.toBeNull()
   })

@@ -6,7 +6,7 @@ import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/u
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
@@ -158,12 +158,10 @@ export function TeachingClassesView({ status, onRetry, classes, archived, onCrea
               </h1>
               <TeachAreaTabs current="classes" />
             </div>
-            {empty ? null : (
-              <Button data-part="panel/create" size="lg" onClick={onCreate}>
-                <PlusIcon data-icon="inline-start" aria-hidden="true" />
-                {t('class.teach.create')}
-              </Button>
-            )}
+            <Button data-part="panel/create" size="lg" onClick={onCreate}>
+              <PlusIcon data-icon="inline-start" aria-hidden="true" />
+              {t('class.teach.create')}
+            </Button>
           </header>
         }
         bodyClassName="gap-6 pt-6 md:gap-8 md:pt-8"
@@ -232,7 +230,7 @@ export function TeachingClassesView({ status, onRetry, classes, archived, onCrea
         ) : (
           <>
             {empty ? (
-              <SectionSurface density="flush">
+              <SectionSurface density="flush" className="max-md:px-5">
                 <Empty>
                   <EmptyHeader>
                     <EmptyMedia>
@@ -241,12 +239,6 @@ export function TeachingClassesView({ status, onRetry, classes, archived, onCrea
                     <EmptyTitle>{t('class.teach.emptyTitle')}</EmptyTitle>
                     <EmptyDescription>{t('class.teach.emptyBody')}</EmptyDescription>
                   </EmptyHeader>
-                  <EmptyContent>
-                    <Button data-part="panel/create" size="lg" onClick={onCreate}>
-                      <PlusIcon data-icon="inline-start" aria-hidden="true" />
-                      {t('class.teach.create')}
-                    </Button>
-                  </EmptyContent>
                 </Empty>
               </SectionSurface>
             ) : filtered.length === 0 ? (

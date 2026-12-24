@@ -1,7 +1,6 @@
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -9,7 +8,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useFormFactor } from '@/shared/hooks/use-form-factor'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
-import { AppLink, CoverIllustration, EMPTY_STATE_ILLUSTRATION, ReadHubSwitcher, ROW_LIST, StagePageShell } from '@/shared/ui'
+import { AppLink, CoverIllustration, EMPTY_STATE_ILLUSTRATION, ReadHubSwitcher, ROW_LIST, StageNotice, StagePageShell, StudyPageLink } from '@/shared/ui'
 
 import type { CatalogueFilter } from '../domain/story-catalogue'
 import type { StoriesModel, StoryShelfItem } from '../screens/stories-model'
@@ -239,16 +238,8 @@ function hubContent(props: StoriesViewProps, covers: boolean, t: ReturnType<type
   if (status === 'error') {
     return (
       <>
+        <StageNotice kind="error" tone="story" title={t('story.error.title')} body={t('story.error.body')} onRetry={props.onRetry} />
         {covers ? null : <HubBar />}
-        <Alert variant="destructive">
-          <AlertTitle>{t('story.error.title')}</AlertTitle>
-          <AlertDescription>{t('story.error.body')}</AlertDescription>
-          <AlertAction>
-            <Button variant="outline" size="sm" onClick={props.onRetry}>
-              {t('common.retry')}
-            </Button>
-          </AlertAction>
-        </Alert>
       </>
     )
   }
@@ -264,16 +255,8 @@ function hubContent(props: StoriesViewProps, covers: boolean, t: ReturnType<type
   if (model.catalogueCount === 0) {
     return (
       <>
+        <StageNotice tone="story" title={t('story.catalogue.emptyTitle')} body={t('story.catalogue.emptyBody')} illustration="ST-C-STORIES-EMPTY" action={<StudyPageLink />} />
         {covers ? null : <HubBar />}
-        <Empty className="py-6 md:py-10">
-          <EmptyHeader>
-            <EmptyMedia>
-              <CoverIllustration illustrationKey={EMPTY_STATE_ILLUSTRATION['ST-C-STORIES-EMPTY']} seed="ST-C-STORIES-EMPTY" className="size-28" />
-            </EmptyMedia>
-            <EmptyTitle>{t('story.catalogue.emptyTitle')}</EmptyTitle>
-            <EmptyDescription>{t('story.catalogue.emptyBody')}</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
       </>
     )
   }

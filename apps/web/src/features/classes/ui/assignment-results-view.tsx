@@ -180,7 +180,7 @@ export function AssignmentResultsView(props: AssignmentResultsViewProps) {
             <Skeleton className="h-18" />
           </SectionSurface>
         ) : status === 'notFound' ? (
-          <SectionSurface density="flush">
+          <SectionSurface density="flush" className="max-md:px-5">
             <Empty>
               <EmptyHeader>
                 <EmptyTitle>{t('class.results.notFoundTitle')}</EmptyTitle>

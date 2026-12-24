@@ -63,19 +63,25 @@ describe('StoriesView (S31, SCR-C-STORIES)', () => {
     assertScreenContracts(container)
   })
 
-  it('says the read failed and tries again, without a dark block (ST-C-STORIES-ERROR)', async () => {
+  it('says the read failed and tries again from the dark block, the switch under it (ST-C-STORIES-ERROR)', async () => {
     const onRetry = vi.fn()
     const { container } = await renderWithRouter(<StoriesView {...props({ status: 'error', model: null, onRetry })} />)
-    expect(screen.getByText('Chưa mở được truyện')).toBeInTheDocument()
-    expect(container.querySelector('[data-part="band"]')).toBeNull()
+    const band = container.querySelector('[data-part="band"]')
+    expect(band).toHaveClass('bg-stage', 'bg-stage-story')
+    expect(screen.getByRole('alert')).toHaveTextContent('Chưa mở được truyện')
+    expect(band).toContainElement(screen.getByRole('button', { name: 'Thử lại' }))
     await userEvent.click(screen.getByRole('button', { name: 'Thử lại' }))
     expect(onRetry).toHaveBeenCalled()
   })
 
-  it('says there is no story yet, flat and without a dark block (ST-C-STORIES-EMPTY)', async () => {
+  it('says there is no story yet in the dark block, with a way to keep studying (ST-C-STORIES-EMPTY)', async () => {
     const { container } = await renderWithRouter(<StoriesView {...props({ model: model({ catalogueCount: 0, stage: null, library: [], discover: [] }) })} />)
-    expect(screen.getByText('Chưa có truyện nào')).toBeInTheDocument()
-    expect(container.querySelector('[data-part="band"]')).toBeNull()
+    const band = container.querySelector('[data-part="band"]')
+    expect(band).toHaveClass('bg-stage', 'bg-stage-story')
+    expect(band).toHaveTextContent('Chưa có truyện nào')
+    expect(band!.querySelector('[data-slot="cover-illustration"][data-key="28"]')).not.toBeNull()
+    expect(band).toContainElement(screen.getByRole('link', { name: 'Vào trang Học' }))
+    expect(screen.getByRole('link', { name: 'Vào trang Học' })).toHaveAttribute('href', '/study')
     expect(container.querySelector('.shadow-card-rest')).toBeNull()
   })
 

@@ -6,7 +6,7 @@ import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/u
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
@@ -148,7 +148,6 @@ export function TeachExamsView({ status, onRetry, exams, onCreate, dialog }: Tea
   const [statusFilter, setStatusFilter] = useState<ExamStatusFilter>('all')
   const current = exams.filter((exam) => exam.archivedAt === null)
   const archived = exams.filter((exam) => exam.archivedAt !== null)
-  const empty = status === 'ready' && exams.length === 0
   const showTray = status === 'ready' && current.length > 0
   const normalizedQuery = normalizeSearch(query)
   const filtered = current.filter((exam) => matchesExam(exam, normalizedQuery, statusFilter))
@@ -166,12 +165,10 @@ export function TeachExamsView({ status, onRetry, exams, onCreate, dialog }: Tea
               </h1>
               <TeachAreaTabs current="exams" />
             </div>
-            {empty ? null : (
-              <Button size="lg" onClick={onCreate}>
-                <PlusIcon data-icon="inline-start" aria-hidden="true" />
-                {t('class.exams.createShort')}
-              </Button>
-            )}
+            <Button size="lg" onClick={onCreate}>
+              <PlusIcon data-icon="inline-start" aria-hidden="true" />
+              {t('class.exams.createShort')}
+            </Button>
           </header>
         }
         bodyClassName="gap-6 pt-6 md:gap-8 md:pt-8"
@@ -237,7 +234,7 @@ export function TeachExamsView({ status, onRetry, exams, onCreate, dialog }: Tea
             </AlertAction>
           </Alert>
         ) : exams.length === 0 ? (
-          <SectionSurface density="flush">
+          <SectionSurface density="flush" className="max-md:px-5">
             <Empty>
               <EmptyHeader>
                 <EmptyMedia>
@@ -248,12 +245,6 @@ export function TeachExamsView({ status, onRetry, exams, onCreate, dialog }: Tea
                 <EmptyTitle>{t('class.exams.emptyTitle')}</EmptyTitle>
                 <EmptyDescription>{t('class.exams.emptyBody')}</EmptyDescription>
               </EmptyHeader>
-              <EmptyContent>
-                <Button size="lg" onClick={onCreate}>
-                  <PlusIcon data-icon="inline-start" aria-hidden="true" />
-                  {t('class.exams.create')}
-                </Button>
-              </EmptyContent>
             </Empty>
           </SectionSurface>
         ) : (

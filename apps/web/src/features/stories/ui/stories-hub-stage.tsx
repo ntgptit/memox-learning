@@ -8,7 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useFormFactor } from '@/shared/hooks/use-form-factor'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
-import { AppLink, HUB_STAGE_BLOCK, HUB_STAGE_FIGURE, HUB_STAGE_FOOT, HUB_STAGE_LIFT, HUB_STAGE_WORDS, HubStageWatermark, StoryBook } from '@/shared/ui'
+import { AppLink, HUB_STAGE_BLOCK, HUB_STAGE_FIGURE, HUB_STAGE_FOOT, HUB_STAGE_LIFT, HUB_STAGE_WORDS, HubStageWatermark, StageNotice, StoryBook } from '@/shared/ui'
 
 import type { StoriesStage, StoryShelfItem } from '../screens/stories-model'
 
@@ -80,29 +80,10 @@ function StageBlock({ story, words, progress, actions }: { story: StoryShelfItem
   )
 }
 
-function StageDone() {
-  const t = useT()
-  return (
-    <div className={HUB_STAGE_LIFT}>
-      <section aria-labelledby={TITLE_ID} data-part="band" className={BLOCK}>
-        <HubStageWatermark />
-        <div className={cn(HUB_STAGE_WORDS, 'col-span-2 pr-5 pb-5 md:pr-10 md:pb-8')}>
-          <h2 id={TITLE_ID} data-part="band/h2" className="type-title">
-            {t('story.stage.done')}
-          </h2>
-          <p data-part="band/meta" className="mt-2 type-meta text-muted-foreground md:type-lead">
-            {t('story.catalogue.emptyBody')}
-          </p>
-        </div>
-      </section>
-    </div>
-  )
-}
-
 export function StoriesHubStage({ stage }: { stage: StoriesStage | null }) {
   const t = useT()
   const { formatNumber } = useIntl()
-  if (stage === null) return <StageDone />
+  if (stage === null) return <StageNotice tone="story" title={t('story.stage.done')} body={t('story.catalogue.emptyBody')} />
   const { story } = stage
   if (stage.kind === 'start') {
     return (

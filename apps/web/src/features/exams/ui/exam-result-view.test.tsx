@@ -73,6 +73,7 @@ describe('ExamResultView (S28, SCR-C-EXAM-RESULT)', () => {
     expect(reviewLink).toHaveAttribute('href', '/exams/attempts/a3/review')
     expect(reviewLink).toHaveClass('bg-primary')
     expect(screen.getByRole('link', { name: 'Làm lại' })).not.toHaveClass('bg-primary')
+    expect(screen.getByRole('link', { name: 'Xem lại bài làm' }).querySelector('[data-icon="inline-end"]')).toHaveClass('max-md:hidden')
     expect(screen.getByRole('link', { name: 'Xem lại câu 2, Sai' })).toHaveAttribute('href', '/exams/attempts/a3/review?q=2')
   })
 

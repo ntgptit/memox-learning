@@ -70,6 +70,7 @@ export function DeckListScreen() {
     <>
       <DeckListView
         status={list.status === 'error' ? 'error' : model === null ? 'loading' : 'ready'}
+        onRetry={() => window.location.reload()}
         decks={model?.roots ?? []}
         rootCount={model?.rootCount ?? 0}
         pairChoices={model?.pairChoices ?? []}
