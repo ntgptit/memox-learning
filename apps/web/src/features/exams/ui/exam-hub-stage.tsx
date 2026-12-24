@@ -8,7 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useT } from '@/shared/hooks/use-t'
 import { clampPercent } from '@/shared/lib/percent'
 import { cn } from '@/shared/lib/utils'
-import { AppLink, ExamPaper, LogoMonogram } from '@/shared/ui'
+import { AppLink, ExamPaper, HUB_STAGE_LIFT, HubStageWatermark } from '@/shared/ui'
 
 import { attemptProgress } from '../domain/attempt-progress'
 
@@ -17,7 +17,6 @@ import { minutesOf, openAttemptLines, scopeLine, scopeName, sizeLine, type OpenA
 
 export type ExamHubStageItem = { kind: 'resume'; attempt: OpenAttemptItem; others: number } | { kind: 'newest'; exam: ExamListItem }
 
-const LIFT = 'min-w-0 rounded-4xl shadow-paper-lift'
 const BLOCK = 'dark scheme-stage @container grid h-full grid-cols-fill-content overflow-hidden rounded-4xl bg-stage bg-stage-exam text-foreground md:min-h-100 md:grid-rows-fill-content'
 const WORDS = 'relative flex min-w-0 flex-col items-start pt-5 pb-3 pl-5 large-type:pr-5 md:pt-8 md:pb-3.5 md:pl-10 md:large-type:pr-10'
 const FOOT = 'relative col-span-2 row-start-2 flex min-w-0 flex-col px-5 md:col-span-1 md:pr-0 md:pb-8 md:pl-10 md:large-type:pr-10'
@@ -73,16 +72,12 @@ function newestWords(t: Translate, exam: ExamListItem): StageWords {
   }
 }
 
-function Watermark() {
-  return <LogoMonogram className="absolute -top-21.5 -left-49 size-128 opacity-5 md:-top-72.5 md:-left-100 md:size-275" />
-}
-
 function StageBlock({ words, action, others }: { words: StageWords; action: ReactNode; others?: ReactNode }) {
   const { locale, formatNumber } = useIntl()
   return (
-    <div className={LIFT}>
+    <div className={HUB_STAGE_LIFT}>
       <section aria-labelledby={TITLE_ID} data-part="band" className={BLOCK}>
-        <Watermark />
+        <HubStageWatermark />
         <div className={WORDS}>
           <p data-part="band/lb" className="inline-flex w-fit items-center rounded-full border border-border bg-card px-3 py-1 type-label text-muted-foreground">{words.label}</p>
           <h2 id={TITLE_ID} data-part="band/h2" data-free-name="" className="mt-3.5 line-clamp-2 break-keep type-title">{words.title}</h2>
@@ -151,9 +146,9 @@ export function ExamHubStage({ item }: { item: ExamHubStageItem }) {
 export function ExamHubStageSkeleton() {
   const t = useT()
   return (
-    <div className={LIFT}>
+    <div className={HUB_STAGE_LIFT}>
       <div role="status" aria-busy="true" aria-label={t('common.loading')} data-part="band" className={BLOCK}>
-        <Watermark />
+        <HubStageWatermark />
         <div className={WORDS}>
           <Skeleton className="h-7 w-28" />
           <Skeleton className="mt-4.5 h-5 w-40 md:mt-5 md:h-10 md:w-72" />
