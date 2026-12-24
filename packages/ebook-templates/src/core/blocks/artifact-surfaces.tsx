@@ -4,7 +4,7 @@ import { useHost } from '../kit/context.tsx'
 import { renderInlineEmphasis } from '../primitives/index.ts'
 import { translationKey } from '../schema/index.ts'
 import { AdBannerBackdrop, NoticePosterOrnament, selectAdBannerMotif } from './artifact-motifs.tsx'
-import { ArtifactFields, ArtifactLines, ArtifactPicture, ArtifactShell, ArtifactTitle, type ArtifactCardBlock } from './artifact-parts.tsx'
+import { ArtifactFields, ArtifactLines, ArtifactPicture, ArtifactShell, ArtifactTitle, ArtifactTitleTranslation, type ArtifactCardBlock } from './artifact-parts.tsx'
 import { resolveTranslation } from './translation-text.ts'
 
 type ArtifactView = (props: { block: ArtifactCardBlock }) => ReactNode
@@ -59,6 +59,7 @@ function ChalkboardPoster({ block }: { block: ArtifactCardBlock }): ReactNode {
           {title ? (
             <h3 className="text-center text-lg font-bold tracking-wide text-[#ffffff] underline decoration-[#d6d8de]/50 underline-offset-4">
               {renderInlineEmphasis(title)}
+              <ArtifactTitleTranslation />
             </h3>
           ) : null}
           <ArtifactPicture assetId={avatarAssetId} className="mx-auto max-h-40 w-auto rounded-lg" />

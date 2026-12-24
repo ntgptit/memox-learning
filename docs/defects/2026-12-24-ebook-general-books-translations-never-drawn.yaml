@@ -1,7 +1,7 @@
 id: 2026-12-24-ebook-general-books-translations-never-drawn
 analysis_version: 2
 title: Lời dịch có trong dữ liệu của Tiếng Hàn tổng hợp nhưng bộ vẽ không đọc khoá đó nên người học không thấy
-status: OPEN
+status: FIXED
 kind: technical
 found_by: agent
 severity: major
@@ -9,42 +9,60 @@ area: [ebooks]
 class: ui-regression
 pattern: contract-mismatch
 symptom: |
-  Bật bản dịch tiếng Việt, câu hỏi trắc nghiệm, câu đúng/sai, câu điền, tiêu đề điểm ngữ pháp, tiêu đề khung từ và bài đọc, cùng nội dung thẻ kiểu mặc định của Tập 6 vẫn chỉ có tiếng Hàn, dù bản dịch đã nằm trong dữ liệu.
+  Bật bản dịch tiếng Việt, câu hỏi trắc nghiệm, câu đúng/sai, câu điền, nhãn bài nối, thẻ gợi ý bài nói, tiêu đề điểm ngữ pháp, tiêu đề khung từ và bài đọc, cùng nội dung thẻ kiểu mặc định của Tập 6 vẫn chỉ có tiếng Hàn, dù bản dịch đã nằm trong dữ liệu.
 detection: |
   Tra soát 7 cuốn (114 chương đang xuất bản) sau khi xong ngôn ngữ giải thích: vẽ từng chương bằng bộ vẽ của app rồi tìm từng lời dịch trong chữ hiện ra; đối chiếu với trang thật trên các chương đã mở, không khoá nào chỉ trang thật làm mất.
 direct_cause: |
-  Dữ liệu ghi lời dịch câu hỏi ở khoá `item:`, còn `exercise-session.tsx` chỉ đọc `itemPrompt:`. Lời dịch câu điền và tiêu đề chỉ vẽ khi kit khai `fillSentences`/`titles: 'below'`, mà chỉ KGIU khai. Nhánh cuối của `renderExtendedArtifactVariant` vẽ `line.text` mà không tra `line:`.
+  Dữ liệu ghi lời dịch câu hỏi ở khoá `item:`, còn `exercise-session.tsx` chỉ đọc `itemPrompt:`. Lời dịch câu điền và tiêu đề chỉ vẽ khi kit khai `fillSentences`/`titles: 'below'`, mà chỉ KGIU khai. Nhánh cuối của `renderExtendedArtifactVariant` vẽ `line.text` mà không tra `line:`. Khối bài nối và thẻ gợi ý bài nói không tra khoá nào cho dòng của mình.
 why_chain:
   - "Vì sao có lời dịch mà không hiện: khoá trong dữ liệu không phải khoá mà khối đọc, hoặc khối không đọc khoá nào."
   - "Vì sao lệch khoá không bị báo: cả `item:` lẫn `itemPrompt:` đều là khoá hợp lệ, và kiểm khoá chỉ so với danh sách khoá, không so với thứ được vẽ."
   - "Vì sao bản sửa 2026-12-23 không chữa: nó khai cách vẽ cho kit KGIU để giữ nguyên sách khác, và không ghi lại rằng sách khác còn thiếu."
+root_cause: |
+  Không có phép kiểm nào so lời dịch trong dữ liệu với chữ được vẽ, cho mọi loại khối và mọi sách.
+fix: |
+  `itemPromptParts` lấy khoá `item:` khi câu hỏi có in mà không có `itemPrompt:`. Kit Tiếng Hàn tổng hợp khai `translations` với `titles: 'below'` và `fillSentences: 'without-answer'`: lời dịch câu điền có thể nói ra đáp án chỉ hiện khi câu đã khoá. Tiêu đề điểm ngữ pháp, khung từ, hội thoại và mọi kiểu thẻ, dòng của thẻ mặc định, nhãn bài nối và thẻ gợi ý bài nói đều vẽ lời dịch của mình.
 escape: |
-  Phép kiểm lời dịch có tới trang hay không (`translation-checks.mjs`) chỉ xem câu điền dạng `segments`; câu hỏi, tiêu đề và thẻ không có phép kiểm nào.
+  Phép kiểm lời dịch có tới trang hay không (`translation-checks.mjs`) chỉ xem câu điền dạng `segments`; câu hỏi, tiêu đề, thẻ, bài nối và bài nói không có phép kiểm nào.
+regression:
+  risk: medium
+  affected: "Mọi trang sách có lời dịch: Tiếng Hàn tổng hợp Tập 1–6; KGIU Trung cấp và Cao cấp có thêm dòng dịch dưới tiêu đề khung từ."
+  verified: "Test mới cho sáu tập ở hai chế độ vẽ. Vẽ 114 chương và các chương KGIU bằng code cũ và mới: tắt bản dịch thì HTML không đổi. Mở 139 chương trong phòng thử ở 360 và 1440 px: không thêm chỗ tràn nào."
+  ref: packages/ebook-templates/tests/translation-reach.test.tsx
 similar:
   query: "rg -n 'translationKey\\.(item|itemPrompt|block|line)\\(' packages/ebook-templates/src --glob '!*.test.*'"
   results:
     - where: packages/ebook-templates/src/core/blocks/exercise-session.tsx
-      action: follow_up
-      ref: 2026-12-24-ebook-general-books-translations-never-drawn
-      note: "Câu hỏi: 766 lời dịch ở khoá `item:` không hiện (T1 173, T2 317, T4 164, T5 112)."
+      action: fixed
+      note: "Câu hỏi: 766 lời dịch ở khoá `item:` (T1 173, T2 317, T4 164, T5 112)."
     - where: packages/ebook-templates/src/core/blocks/exercise-translations.ts
-      action: follow_up
-      ref: 2026-12-24-ebook-general-books-translations-never-drawn
-      note: "Câu điền: 780 lời dịch không hiện (T1 102, T2 417, T3 12, T4 190, T5 59). Lời dịch có thể lộ đáp án, phải soát trước khi cho hiện."
+      action: fixed
+      note: "Câu điền: vẽ 114 chương với câu trả lời đã kiểm tra thì đủ 802 trên 802 lời dịch; trước khi kiểm tra chỉ hiện câu không có ô trống hoặc câu dịch có ghi chỗ trống."
     - where: packages/ebook-templates/src/core/blocks/artifact-card-extra.tsx
-      action: follow_up
-      ref: 2026-12-24-ebook-general-books-translations-never-drawn
-      note: "Thẻ kiểu mặc định: 82 dòng của Tập 6 không hiện lời dịch."
+      action: fixed
+      note: "Thẻ kiểu mặc định: 82 dòng của Tập 6."
     - where: packages/ebook-templates/src/core/blocks/content-blocks.tsx
-      action: follow_up
-      ref: 2026-12-24-ebook-general-books-translations-never-drawn
-      note: "Tiêu đề in trong sách: 483 lời dịch không hiện, gồm tiêu đề điểm ngữ pháp, khung từ, bài đọc, thẻ."
+      action: fixed
+      note: "Tiêu đề in trong sách của sáu tập. Tiêu đề của khung mẹo là nhãn, giữ luật cũ là không dịch."
+    - where: packages/ebook-templates/src/core/blocks/exercise-match.tsx
+      action: fixed
+      note: "Nhãn bài nối. Lần tra soát đầu xếp nhầm vào nhóm không có chữ in. Nhãn lặp ở nhiều dòng (`듣기`) không dịch vì lời dịch chỉ đánh số dòng."
+    - where: packages/ebook-templates/src/core/blocks/speaking-drill-view.tsx
+      action: fixed
+      note: "Thẻ gợi ý bài nói, cũng bị xếp nhầm ở lần tra soát đầu."
+    - where: packages/ebook-templates/src/core/blocks/content-blocks.tsx
+      action: not_applicable
+      note: "47 nhãn sơ đồ: lời dịch là lời mô tả chỗ trên hình, không phải nghĩa của nhãn, nên không vẽ."
 prevention:
-  - type: guard
-    what: "Khi sửa, thêm phép kiểm vẽ chương rồi đối chiếu mọi khoá dịch có chữ in với chữ hiện ra, chạy cho mọi sách; khoá cố ý không vẽ phải khai lý do."
+  - type: test
+    ref: packages/ebook-templates/tests/translation-reach.test.tsx
+    what: "Khối nào của sách in chữ có lời dịch thì thêm khối đó vào test này; lời dịch không tới trang làm test đỏ ở cả sáu tập."
 files:
   - packages/ebook-templates/src/core/blocks/exercise-session.tsx
   - packages/ebook-templates/src/core/blocks/exercise-translations.ts
   - packages/ebook-templates/src/core/blocks/artifact-card-extra.tsx
   - packages/ebook-templates/src/core/blocks/content-blocks.tsx
+  - packages/ebook-templates/src/core/blocks/exercise-match.tsx
+  - packages/ebook-templates/src/core/blocks/speaking-drill-view.tsx
+  - packages/ebook-templates/src/series/korean-general/kit.tsx
 tags: [ebooks, translation, korean-general]

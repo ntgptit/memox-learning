@@ -71,6 +71,7 @@ export function SpeakingDrillView({ block }: { block: SpeakingDrillBlock }): Rea
           }
         >
           {block.payload.cuePairs.map((pair, idx) => {
+            const cueTranslation = tr(translationKey.item(pair.itemId), pair.chips.join(' '))
             const pairImgSrc = pair.assetId ? host.resolveMediaUrl(pair.assetId) : null
             const cardClass =
               variant === 'memo-card' && mode === 'crafted'
@@ -105,6 +106,11 @@ export function SpeakingDrillView({ block }: { block: SpeakingDrillBlock }): Rea
                     ))}
                   </div>
                 </div>
+                {cueTranslation ? (
+                  <p lang={host.translationLang} className="eb-muted-ink text-pretty text-sm">
+                    {renderInlineEmphasis(cueTranslation)}
+                  </p>
+                ) : null}
                 {(pair.sampleLines && pair.sampleLines.length > 0) || pair.sampleAnswer ? (
                   <BookRevealDisclosure
                     itemId={pair.itemId}

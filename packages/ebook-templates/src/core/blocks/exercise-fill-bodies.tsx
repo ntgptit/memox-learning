@@ -47,7 +47,7 @@ export function createFillBodyBuilders(ctx: FillBodyBuildersContext): {
     refOf,
     host,
   } = session
-  const sentenceTr = fillSentenceTranslation(host, item)
+  const sentenceTr = fillSentenceTranslation(host, item, lockedOf)
 
   const renderFlowLines = (lines: readonly ExerciseFillLine[], opts?: FillInlineFlowOptions): ReactNode =>
     renderFillLines({

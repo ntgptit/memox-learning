@@ -8,10 +8,11 @@ import {
   renderInlineEmphasis,
   splitOptionBadge,
 } from '../primitives/index.ts'
-import type { EbookExerciseBlock } from '../schema/index.ts'
+import { translationKey, type EbookExerciseBlock } from '../schema/index.ts'
 import { AudioTrigger } from './audio-trigger.tsx'
 import { NumberedRow, renderItemMedia, type ExerciseSession } from './exercise-session.tsx'
 import { sourceItemNumber } from './page-materials.tsx'
+import { resolveTranslation } from './translation-text.ts'
 
 type MatchBlock = Extract<EbookExerciseBlock, { kind: 'exercise-match' }>
 
@@ -20,6 +21,11 @@ export function ExerciseMatchView({ block, session }: { block: MatchBlock; sessi
   const rightOptions = block.payload.rightOptions
   const optionById = new Map(rightOptions.map((opt) => [opt.optionId, opt]))
   const leftById = new Map(block.payload.leftItems.map((left) => [left.itemId, left]))
+  /** A label that several rows repeat ("Listening", "Picture") names what the row points at, so its translation only counts the rows. */
+  const labelTranslation = (left: (typeof block.payload.leftItems)[number]): string | undefined =>
+    left.labelHidden || block.payload.leftItems.some((other) => other !== left && other.label === left.label)
+      ? undefined
+      : resolveTranslation(host, translationKey.item(left.itemId), left.label)
 
   const renderMatchRow = (
     left: (typeof block.payload.leftItems)[number],
@@ -48,6 +54,8 @@ export function ExerciseMatchView({ block, session }: { block: MatchBlock; sessi
           ? sourceItemNumber(left, '')
           : null
         : sourceItemNumber(left, number)
+    const label = <span className={left.labelHidden ? 'sr-only' : 'text-pretty text-sm font-medium'}>{renderInlineEmphasis(left.label)}</span>
+    const translated = labelTranslation(left)
     const leftContent = (
       <>
         {isGiven ? (
@@ -56,7 +64,16 @@ export function ExerciseMatchView({ block, session }: { block: MatchBlock; sessi
           </span>
         ) : null}
         {leftMedia}
-        <span className={left.labelHidden ? 'sr-only' : 'text-pretty text-sm font-medium'}>{renderInlineEmphasis(left.label)}</span>
+        {translated === undefined ? (
+          label
+        ) : (
+          <div className="flex min-w-0 flex-col gap-0.5">
+            {label}
+            <span lang={host.translationLang} className="eb-muted-ink text-pretty text-sm">
+              {renderInlineEmphasis(translated)}
+            </span>
+          </div>
+        )}
         {left.audioCue ? <AudioTrigger cue={left.audioCue} /> : null}
         <BookGradeBadge status={st} label={st ? host.t(`ebook.grade.${st}`) : undefined} />
       </>

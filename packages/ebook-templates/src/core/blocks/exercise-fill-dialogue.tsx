@@ -59,7 +59,7 @@ export function ExerciseFillDialogue({
     const hasPrompt = Boolean(promptParts.source || promptParts.translated)
     const hintId = hintIdOf(item)
     const describedBy = isContext || allGiven ? undefined : hintId
-    const sentenceTr = <FillSentenceTranslation text={fillSentenceTranslation(host, item)} host={host} />
+    const sentenceTr = <FillSentenceTranslation text={fillSentenceTranslation(host, item, lockedOf)} host={host} />
     const hint = <BookItemHint id={hintId} text={item.hint} />
     const media = renderItemMedia(
       session,

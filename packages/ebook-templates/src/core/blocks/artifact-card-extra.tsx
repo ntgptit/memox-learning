@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 
 import { renderInlineEmphasis, stripInlineEmphasis } from '../primitives/index.ts'
 import { translationKey, type EbookBlock } from '../schema/index.ts'
+import { ArtifactTitleTranslation, PlainCardLine } from './artifact-parts.tsx'
 
 type ArtifactCardBlock = Extract<EbookBlock, { kind: 'artifact-card' }>
 
@@ -27,7 +28,7 @@ export function renderExtendedArtifactVariant({
           <header className="eb-artifact-sms-header flex items-center justify-between gap-3 border-b px-4 py-2.5">
             <div className="flex min-w-0 items-center gap-2.5">
               {avatarSrc ? <img src={avatarSrc} alt="" className="size-9 shrink-0 rounded-full border border-[var(--eb-paper-edge)] object-cover" /> : null}
-              {title ? <h3 className="min-w-0 break-words text-sm font-bold tracking-tight">{renderInlineEmphasis(title)}</h3> : null}
+              {title ? <h3 className="min-w-0 break-words text-sm font-bold tracking-tight">{renderInlineEmphasis(title)}<ArtifactTitleTranslation /></h3> : null}
             </div>
             <span aria-hidden="true" className="eb-artifact-sms-dot size-2 shrink-0 rounded-full" />
           </header>
@@ -65,7 +66,7 @@ export function renderExtendedArtifactVariant({
         {title || avatarSrc ? (
           <header className="eb-artifact-ticket-header flex items-center gap-3 border-b px-4 py-3 sm:px-5">
             {avatarSrc ? <img src={avatarSrc} alt="" className="size-10 shrink-0 rounded-lg border border-[var(--eb-paper-edge)] object-cover" /> : null}
-            {title ? <h3 className="eb-accent-ink min-w-0 break-words text-base font-extrabold tracking-tight">{renderInlineEmphasis(title)}</h3> : null}
+            {title ? <h3 className="eb-accent-ink min-w-0 break-words text-base font-extrabold tracking-tight">{renderInlineEmphasis(title)}<ArtifactTitleTranslation /></h3> : null}
           </header>
         ) : null}
         {fields && fields.length > 0 ? (
@@ -106,7 +107,7 @@ export function renderExtendedArtifactVariant({
           <header className="eb-artifact-notice-header flex items-center gap-3 border-b px-4 py-3 sm:px-5">
             <span aria-hidden="true" className="eb-artifact-notice-mark inline-flex size-6 shrink-0 items-center justify-center rounded-md text-sm font-extrabold">!</span>
             {avatarSrc ? <img src={avatarSrc} alt="" className="size-9 shrink-0 rounded-lg border border-[var(--eb-paper-edge)] object-cover" /> : null}
-            {title ? <h3 className="eb-accent-ink min-w-0 break-words text-base font-extrabold tracking-tight">{renderInlineEmphasis(title)}</h3> : null}
+            {title ? <h3 className="eb-accent-ink min-w-0 break-words text-base font-extrabold tracking-tight">{renderInlineEmphasis(title)}<ArtifactTitleTranslation /></h3> : null}
           </header>
         ) : null}
         <div className="flex flex-col gap-3 p-4 sm:p-5">
@@ -147,7 +148,7 @@ export function renderExtendedArtifactVariant({
         {title || avatarSrc ? (
           <header className="eb-artifact-form-header flex items-center gap-3 border-b px-4 py-3 sm:px-5">
             {avatarSrc ? <img src={avatarSrc} alt="" className="size-11 shrink-0 rounded-xl border border-[var(--eb-paper-edge)] object-cover" /> : null}
-            {title ? <h3 className="min-w-0 break-words text-base font-extrabold tracking-tight">{renderInlineEmphasis(title)}</h3> : null}
+            {title ? <h3 className="min-w-0 break-words text-base font-extrabold tracking-tight">{renderInlineEmphasis(title)}<ArtifactTitleTranslation /></h3> : null}
           </header>
         ) : null}
         {fields && fields.length > 0 ? (
@@ -181,7 +182,7 @@ export function renderExtendedArtifactVariant({
     <article data-artifact-variant={variant} className="eb-chip-surface flex flex-col gap-3 rounded-2xl border-2 p-4 shadow-xs sm:p-5">
       <div className="flex items-center gap-3 border-b border-[var(--eb-paper-edge)]/70 pb-3">
         {avatarSrc ? <img src={avatarSrc} alt={stripInlineEmphasis(title) ?? ''} className="size-12 shrink-0 rounded-lg border border-[var(--eb-paper-edge)] object-cover" /> : null}
-        {title ? <h3 className="min-w-0 break-words text-base font-extrabold tracking-tight">{renderInlineEmphasis(title)}</h3> : null}
+        {title ? <h3 className="min-w-0 break-words text-base font-extrabold tracking-tight">{renderInlineEmphasis(title)}<ArtifactTitleTranslation /></h3> : null}
       </div>
       {fields && fields.length > 0 ? (
         <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -196,7 +197,7 @@ export function renderExtendedArtifactVariant({
       {lines && lines.length > 0 ? (
         <div className="flex flex-col gap-1">
           {lines.map((line) => (
-            <p key={line.lineId} className="min-w-0 break-words text-pretty text-sm">{renderInlineEmphasis(line.text)}</p>
+            <PlainCardLine key={line.lineId} text={line.text} translated={tr(translationKey.line(line.lineId))} />
           ))}
         </div>
       ) : null}
