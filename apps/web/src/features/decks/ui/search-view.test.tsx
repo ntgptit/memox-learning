@@ -20,12 +20,21 @@ describe('SearchView (S22, SCR-C-SEARCH)', () => {
     assertScreenContracts(container)
     expect(container.firstElementChild).toHaveClass('bg-surface-tint')
     const band = container.querySelector('[data-part="band"]')
-    expect(band).toHaveClass('bg-stage')
+    expect(band).not.toHaveClass('bg-stage')
     expect(within(band as HTMLElement).getByText('Tìm trong mọi bộ thẻ')).toHaveClass('md:hidden')
     expect(container.querySelector('[data-part="field"]')?.parentElement).toHaveClass('bg-surface-raised', 'shadow-popover-elevated')
     expect(container.querySelector('.bg-surface-raised [data-slot="empty"]')).not.toBeNull()
     expect(screen.getByText('Bạn muốn tìm gì?')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Xoá nội dung tìm' })).toBeNull()
+  })
+
+  it('keeps the title on the left edge of the narrow results column', async () => {
+    const { container } = await draw({ query: '', results: { status: 'idle' } })
+    const head = container.querySelector('[data-part="band"]')?.parentElement
+    const body = container.querySelector('[data-slot="stage-page-body"]')
+    expect(head).toHaveClass('max-w-240')
+    expect(body).toHaveClass('max-w-240')
+    expect(body).not.toHaveClass('max-w-312')
   })
 
   it('announces a running search with framed bento skeletons (ST-C-SEARCH-LOADING) and says when it fails (ST-C-SEARCH-ERROR)', async () => {

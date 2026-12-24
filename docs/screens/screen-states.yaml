@@ -447,7 +447,7 @@ states:
   category: data
   state: Error
   trigger: Local DB read fails
-  expected: Error message with retry/recovery action; no partial content (home.error, the retry reloads the page; M24 24.2b)
+  expected: 'The dark block of the page says the study data could not be read (home.error, common.localReadError, role=alert) and holds the one filled button, Thử lại, which reloads the page; no partial content (M24 24.2b; dark block in every state, owner 2026-12-24)'
   verify: unit
 - id: ST-C-HOME-NEXT-START
   screen: SCR-C-HOME
@@ -714,14 +714,14 @@ states:
   category: data
   state: Error
   trigger: Local DB unreadable
-  expected: deck.list.errorTitle/Body
+  expected: 'The dark block (bg-stage) says deck.list.errorTitle, common.localReadError (role=alert) and holds the one filled button, Thử lại, which reloads the page; the tabs and the add menu stay under it below md (owner 2026-12-24)'
   verify: unit
 - id: ST-C-DECK-LIST-EMPTY
   screen: SCR-C-DECK-LIST
   category: data
   state: Empty
   trigger: No deck
-  expected: deck.list.emptyTitle/Body with create/import/curated
+  expected: 'The dark block (bg-stage) says deck.list.emptyTitle/Body beside its illustration and holds the one filled button, Tạo bộ thẻ; under it, flat, the two other ways to start: import cards and the curated decks (owner 2026-12-24)'
   verify: e2e
 - id: ST-C-DECK-LIST-LOADED
   screen: SCR-C-DECK-LIST
@@ -2402,14 +2402,14 @@ states:
   category: data
   state: Error
   trigger: Catalogue read fails
-  expected: exam.hub.errorTitle + exam.retry; no dark block
+  expected: 'The dark block (bg-stage bg-stage-exam) says exam.hub.errorTitle and why (role=alert), with the one filled button exam.retry (owner 2026-12-24)'
   verify: e2e
 - id: ST-C-EXAM-HUB-EMPTY
   screen: SCR-C-EXAM-HUB
   category: data
   state: Empty
   trigger: No published exam
-  expected: exam.hub.emptyTitle/Body; no dark block
+  expected: 'The dark block (bg-stage bg-stage-exam) says exam.hub.emptyTitle/Body beside its illustration, with the one filled button to /study; the same block when an exam type exists and none of its exams is published (owner 2026-12-24)'
   verify: e2e
 - id: ST-C-EXAM-HUB-LOADED
   screen: SCR-C-EXAM-HUB
@@ -2903,7 +2903,7 @@ states:
   category: data
   state: Error
   trigger: Read fails
-  expected: exam.result.errorTitle + retry
+  expected: exam.result.errorTitle + retry; the dark block names the page (exam.result.title), no loading skeleton
   verify: unit
 - id: ST-C-EXAM-RESULT-LOADED
   screen: SCR-C-EXAM-RESULT
@@ -3477,21 +3477,21 @@ states:
   category: data
   state: Error
   trigger: A class or assignment read fails
-  expected: Error message (class.teach.errorTitle, class.teach.errorBody) with Thử lại, flat on the page, no dark block; the way to join by code stays available as an outline button under the message
+  expected: 'The dark block (bg-stage bg-stage-class) says class.teach.errorTitle, class.teach.errorBody (role=alert) with the one filled button Thử lại; the way to join by code stays available as an outline button under the block (owner 2026-12-24)'
   verify: unit
 - id: ST-C-MY-CLASSES-OFFLINE
   screen: SCR-C-MY-CLASSES
   category: connectivity
   state: Offline
   trigger: No network (class data is read through RPC, §6i)
-  expected: Says the class area needs the network (class.myClasses.offlineTitle, class.myClasses.offlineBody), with Thử lại, flat on the page, no dark block; nothing typed is lost; no stale figures invented
+  expected: 'The dark block (bg-stage bg-stage-class) says the class area needs the network (class.myClasses.offlineTitle, class.myClasses.offlineBody) with the one filled button Thử lại; nothing typed is lost; no stale figures invented (owner 2026-12-24)'
   verify: manual
 - id: ST-C-MY-CLASSES-EMPTY
   screen: SCR-C-MY-CLASSES
   category: data
   state: Not in any class
   trigger: The server answers that the learner is in no class
-  expected: Empty state inviting the learner to join with a code (class.myClasses.emptyTitle, class.myClasses.emptyBody; its button opens SCR-C-JOIN-CLASS and is the one filled button), flat on the page, no dark block; no empty ticket or assignment list
+  expected: 'The dark block (bg-stage bg-stage-class) invites the learner to join with a code (class.myClasses.emptyTitle, class.myClasses.emptyBody; its button opens SCR-C-JOIN-CLASS and is the one filled button) beside its illustration; the privacy line under it; no empty ticket or assignment list (owner 2026-12-24)'
   verify: unit
 - id: ST-C-MY-CLASSES-LOADED
   screen: SCR-C-MY-CLASSES
@@ -3624,7 +3624,7 @@ states:
   category: data
   state: Empty
   trigger: No class
-  expected: class.teach.emptyTitle/Body
+  expected: 'class.teach.emptyTitle/Body under the dark block, which keeps the one filled button, Tạo lớp (owner 2026-12-24)'
   verify: e2e
 - id: ST-C-TEACH-CLASSES-LOADED
   screen: SCR-C-TEACH-CLASSES
@@ -3992,7 +3992,7 @@ states:
   category: data
   state: Empty
   trigger: No exam
-  expected: class.exams.emptyTitle/Body
+  expected: 'class.exams.emptyTitle/Body under the dark block, which keeps the one filled button, Tạo đề (owner 2026-12-24)'
   verify: e2e
 - id: ST-C-TEACH-EXAMS-LOADED
   screen: SCR-C-TEACH-EXAMS
@@ -4303,7 +4303,7 @@ states:
   category: data
   state: Error
   trigger: Read fails
-  expected: exam.result.errorTitle + retry
+  expected: exam.result.errorTitle + retry; the dark block names the page (exam.result.title), no loading skeleton
   verify: unit
 - id: ST-C-TEACH-TRIAL-RESULT-LOADED
   screen: SCR-C-TEACH-TRIAL-RESULT
@@ -4520,7 +4520,7 @@ states:
   category: data
   state: Error
   trigger: Read fails
-  expected: exam.result.errorTitle + retry
+  expected: exam.result.errorTitle + retry; the dark block names the page (exam.result.title), no loading skeleton
   verify: unit
 - id: ST-A-TRIAL-RESULT-LOADED
   screen: SCR-A-TRIAL-RESULT
@@ -8248,14 +8248,14 @@ states:
   category: data
   state: Error
   trigger: Local read fails
-  expected: story.error.title/body + retry
+  expected: 'The dark block (bg-stage bg-stage-story) says story.error.title/body (role=alert) with the one filled button common.retry; the Books/Stories switch stays under it below md (owner 2026-12-24)'
   verify: unit
 - id: ST-C-STORIES-EMPTY
   screen: SCR-C-STORIES
   category: data
   state: Empty
   trigger: No published story on the device
-  expected: story.catalogue.emptyTitle/Body
+  expected: 'The dark block (bg-stage bg-stage-story) says story.catalogue.emptyTitle/Body beside its illustration, with the one filled button to /study; the Books/Stories switch stays under it below md (owner 2026-12-24)'
   verify: unit
 - id: ST-C-STORIES-NO-MATCH
   screen: SCR-C-STORIES
@@ -9098,21 +9098,21 @@ states:
   category: data
   state: Loaded shelf with the dark block and one series-grouped shelf
   trigger: Opening /ebooks online via Supabase or offline with downloaded books in PowerSync SQLite
-  expected: 'Page on bg-background. From md a flat page title (ebooks.title); below md the title is sr-only. One dark block (bg-stage, rounded-4xl, shadow-paper-lift) holds the book in progress: label ebooks.shelf.continueLabel, title as h2 (two lines at most), lesson count plus the downloaded note, the share read as the type-score figure with a progress bar, the checked exercises line when the book has exercises, the only filled button (resume the lesson; open the book page when there is no lesson to resume) and from md a text link to the contents; the 5:7 cover is decoration inside the block. Below md the Books/Stories switch sits right under the block. One shelf section (ebooks.shelf.catalogueTitle) lists every book once, grouped by series (h3): rows below md (small cover, title on two lines, level and lesson count, a downloaded mark, progress bar), 5:7 covers from md (4 columns, 5 from lg, 7 from xl) with the downloaded tick on the cover; every item links to /ebooks/$ebookId. Falls back to local downloaded books offline; on read failure with no local books shows Alert ebooks.shelf.loadError and ebooks.shelf.loadErrorBody with retry and no dark block.'
+  expected: 'Page on bg-background. From md a flat page title (ebooks.title); below md the title is sr-only. One dark block (bg-stage, rounded-4xl, shadow-paper-lift) holds the book in progress: label ebooks.shelf.continueLabel, title as h2 (two lines at most), lesson count plus the downloaded note, the share read as the type-score figure with a progress bar, the checked exercises line when the book has exercises, the only filled button (resume the lesson; open the book page when there is no lesson to resume) and from md a text link to the contents; the 5:7 cover is decoration inside the block. Below md the Books/Stories switch sits right under the block. One shelf section (ebooks.shelf.catalogueTitle) lists every book once, grouped by series (h3): rows below md (small cover, title on two lines, level and lesson count, a downloaded mark, progress bar), 5:7 covers from md (4 columns, 5 from lg, 7 from xl) with the downloaded tick on the cover; every item links to /ebooks/$ebookId. Falls back to local downloaded books offline; on read failure with no local books the dark block says ebooks.shelf.loadError and ebooks.shelf.loadErrorBody (role=alert) with retry as the one filled button (owner 2026-12-24).'
   verify: unit+visual
 - id: ST-C-EBOOKS-START
   screen: SCR-C-EBOOKS
   category: domain
   state: No book in progress
   trigger: No book has reading progress and at least one book has a lesson
-  expected: 'The dark block invites one book: the first downloaded book with lessons (label ebooks.shelf.inLibrary), else the first book of the shelf with lessons (label ebooks.stage.start); its title as the heading, its level, the lesson count as the figure, no progress bar, and the only filled button opens the book page (ebooks.shelf.openBook). The shelf filters do not change the invited book. When no book has a lesson the block is left out.'
+  expected: 'The dark block invites one book: the first downloaded book with lessons (label ebooks.shelf.inLibrary), else the first book of the shelf with lessons (label ebooks.stage.start); its title as the heading, its level, the lesson count as the figure, no progress bar, and the only filled button opens the book page (ebooks.shelf.openBook). The shelf filters do not change the invited book. When no book has a lesson the block says so (ebooks.stage.noLessonTitle, ebooks.stage.noLessonBody) with the one filled button to /study (owner 2026-12-24).'
   verify: unit
 - id: ST-C-EBOOKS-EMPTY
   screen: SCR-C-EBOOKS
   category: data
   state: Empty shelf
   trigger: Opening /ebooks when no published ebooks are synced locally
-  expected: Shows a flat Empty state with book illustration, ebooks.shelf.emptyTitle and ebooks.shelf.emptyBody; no dark block; the Books/Stories switch stays below md
+  expected: 'The dark block (bg-stage) says ebooks.shelf.emptyTitle and ebooks.shelf.emptyBody beside the book illustration, with the one filled button to /study; the Books/Stories switch stays under it below md (owner 2026-12-24)'
   verify: unit+visual
 - id: ST-C-EBOOKS-LIBRARY-FILTER
   screen: SCR-C-EBOOKS

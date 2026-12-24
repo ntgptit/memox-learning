@@ -1,0 +1,56 @@
+id: 2026-12-23-drill-label-shortened-against-spec-wording
+analysis_version: 2
+title: Rút nhãn nút "Luyện lại câu sai hoặc bỏ trống" thành "câu chưa đúng" làm mất chữ "bỏ trống" mà luật TPK-CLI-57 đã chốt
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area: [exams]
+class: verification-gap
+pattern: verification-scope-gap
+symptom: |
+  Trong lúc sửa nhãn nút luyện lại bị tràn trên điện thoại (mục `2026-12-23-flat-heads-phone-tray-gap-and-alignment`), agent rút chuỗi tiếng Việt `exam.result.drillCta`
+  từ "Luyện lại {count} câu sai hoặc bỏ trống" thành "Luyện lại {count} câu chưa đúng". Bản này nằm trong cây làm việc, đã qua test, typecheck, lint và đã chụp ảnh, chưa commit.
+  Luật TPK-CLI-57 (chủ dự án chốt 2026-12-21) tách câu sai với câu bỏ trống: kho câu sai chỉ nhận câu trả lời sai, câu bỏ trống luyện lại bằng đúng nút này, và đặc tả gọi nút bằng tên "Luyện lại câu sai hoặc bỏ trống".
+  Trang Câu sai lại dùng "câu chưa đúng" cho riêng câu sai (`exam.mistakes.emptyBody`), nên cùng một cụm từ sẽ mang hai nghĩa ở hai màn.
+detection: |
+  Trước khi commit, agent tìm chuỗi cũ trong tài liệu để xem còn chỗ nào nhắc nhãn cũ:
+  `rg -n "sai hoặc bỏ trống" apps/web/src docs/screens docs/product DESIGN.md` ra `docs/product/features/topik-exam-client.md:153` (TPK-CLI-57).
+direct_cause: |
+  Nhãn mới được chọn theo bề rộng (230,6 px trong 250 px chỗ) và theo một chuỗi có sẵn trong app, không đối chiếu với đặc tả nghiệp vụ nơi nhãn cũ được trích nguyên văn.
+why_chain:
+  - Nhãn mới bỏ chữ "bỏ trống" vì agent coi đây là việc rút chữ cho vừa nút, một sửa đổi thuần trình bày.
+  - Agent chỉ tìm chuỗi cũ trong test (không test nào khẳng định) rồi sửa; bước tìm trong `docs/product` chạy sau khi đã đổi, đo và chụp ảnh, tức là quá muộn so với lúc chọn chữ.
+  - Quy trình sửa chuỗi i18n không có bước nào buộc tra đặc tả trước. AGENTS.md miễn đăng ký sổ màn cho việc sửa chuỗi i18n, test không khẳng định nhãn, và bộ đo giao diện chỉ đo bề rộng, nên một nhãn sai ý vẫn xanh ở mọi kiểm tra.
+root_cause: |
+  Đổi chữ trên nút được coi là việc trình bày nên không tra đặc tả nghiệp vụ trước khi chọn chữ; không kiểm tra tự động nào nối nhãn nút với luật đã trích tên nó.
+fix: |
+  Nhãn tiếng Việt thành "Luyện lại {count} câu sai, bỏ trống": giữ đủ hai ý, chỉ đổi "hoặc" thành dấu phẩy. Để vừa nút 296 px trên điện thoại, biểu tượng trang trí của nút ẩn dưới `md` (nhãn 218,8 px trong 250 px chỗ; số câu ba chữ số 231,9 px).
+  Tên nút trong TPK-CLI-57 cập nhật theo nhãn mới, ghi rõ ý không đổi. Chuỗi tiếng Anh và tiếng Hàn không đổi (tiếng Hàn vẫn ghi "틀리거나 비운").
+regression:
+  risk: low
+  affected: Chỉ nút luyện lại ở trang kết quả bài thi (`exam-score-sheet.tsx`); trang kết quả thử đề không có nút này.
+  verified: Test mới của trang kết quả (đỏ rồi xanh); đo nhãn trên bản build e2e ở 360 và 1440 px; nhìn ảnh 360 px.
+  ref: apps/web/src/features/exams/ui/exam-result-view.test.tsx
+similar:
+  query: |
+    git diff origin/main -- apps/web/src/l10n/messages | rg "^[-+]  '"   (mọi chuỗi i18n mà PR 35 đổi)
+    rg -o 'nút "[^"]{6,60}"' docs/product   (mọi tên nút được đặc tả trích nguyên văn)
+  results:
+    - where: Các chuỗi i18n khác trong PR 35
+      action: not_applicable
+      note: PR 35 chỉ đổi đúng một chuỗi, `exam.result.drillCta` tiếng Việt; không còn chuỗi nào khác để đối chiếu.
+  note: Đặc tả trích tên 40 nút; trong PR này chỉ nút luyện lại bị đổi chữ và đã khớp lại với TPK-CLI-57.
+prevention:
+  - type: test
+    what: Test của trang kết quả khẳng định nhãn nút luyện lại có cả "sai" và "bỏ trống" (dẫn TPK-CLI-57 trong tên test), nên rút mất một ý sẽ đỏ.
+    ref: apps/web/src/features/exams/ui/exam-result-view.test.tsx
+  - type: process
+    what: Trước khi đổi chữ của một nút hay tiêu đề, chạy `rg -n "<chuỗi cũ>" docs/product docs/screens DESIGN.md`; chuỗi được một luật trích thì giữ đủ ý của luật và sửa tên trong luật cùng thay đổi.
+files:
+  - apps/web/src/l10n/messages/exams.ts
+  - apps/web/src/features/exams/ui/exam-score-sheet.tsx
+  - apps/web/src/features/exams/ui/exam-result-view.test.tsx
+  - docs/product/features/topik-exam-client.md
+refs: ["PR #35"]
+tags: [i18n, button-label, business-rule, exam-result, tpk-cli-57]

@@ -1,0 +1,122 @@
+id: 2026-12-23-flat-heads-phone-tray-gap-and-alignment
+analysis_version: 2
+title: Sau khi làm phẳng đầu trang, ô nổi che góc bo của khối tối trên điện thoại, đầu trang phẳng thừa khoảng trống, tiêu đề lệch cột hẹp, nhãn và dòng chữ trong khối tối bị bóp
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area: [shell, home, exams, stories, decks, classes]
+class: ui-regression
+pattern: visual-hierarchy-gap
+symptom: |
+  Trên bản đầu của PR 35 (khối tối cách A, đầu trang phẳng), nhìn ảnh 39 màn ở 360 và 1440 px:
+  1. Điện thoại, /study, trang kết quả bài thi và kết quả thử đề: ô nổi rộng đúng bằng khối tối và đè lên mép dưới của nó, che mất hai góc bo dưới; khối trông như bị cắt ngang.
+  2. Điện thoại, /stories/$storyId: bốn nhãn (cấp, thể loại, "Dịch song song", "Từ được chú giải") xếp thành 4 hàng cạnh bìa, khối cao 472 px (trước PR: 3 hàng).
+     Cùng nguyên nhân: nút "Luyện lại 44 câu sai hoặc bỏ trống" ở trang kết quả có nhãn rộng 283 px trong nút chỉ còn 250 px chỗ, nhãn tràn vào lề và gần chạm mép nút.
+  3. Mọi đầu trang phẳng không có ô nổi (Câu sai, Trợ giúp, Cài đặt, Menu, Thông báo, Chuỗi ngày...): dòng cuối của đầu trang cách khối đầu tiên 40–61 px trên điện thoại và 56–83 px trên máy tính, trong khi màn có ô nổi chỉ cách 16 px.
+  4. Máy tính, /search và /join/$token: tiêu đề bắt đầu ở 120 px và 336 px trong khi cột nội dung bên dưới bắt đầu ở 264 px và 440 px.
+  5. Điện thoại, cỡ chữ "Rất lớn", /study: dòng "Việc 1 trên 3, lượt học đang dở" trong khối tối xuống hai dòng (một chữ rơi xuống), làm tiêu đề của các việc lệch nhau 26 px khi chuyển việc. Trên `main` dòng này vừa một dòng.
+detection: |
+  Chủ dự án yêu cầu "Chụp ảnh các phần thay đổi theo A". Agent chụp 39 màn (trước, sau sáng, sau tối) ở 360 và 1440 px, ghép thành 12 ảnh và nhìn từng ảnh: thấy bốn chỗ trên, báo chủ dự án.
+  Chủ dự án trả lời: "Sửa 4 điểm đó đi".
+  Số đo lấy bằng script Playwright trên bản build e2e: khoảng cách từ mép dưới của chữ cuối trong đầu trang tới khối kế tiếp, mép trái của tiêu đề và của khối đầu thân trang, bề rộng từng nhãn và chỗ trống của nhãn trong nút.
+  Điểm 5 lộ ra khi đo 24 dòng của các màn đã đổi với `--text-size xl` rồi đo cùng các dòng trên một bản build của `origin/main`: 4 dòng của /study đỏ ở nhánh mà sạch ở `main` (orphan và "slide steady").
+direct_cause: |
+  1. Khung đặt khay nổi của khối tối `mx-4` (bằng lề của khối) và kéo khay lên −24 px ở mọi bề rộng: dưới `md` khay rộng bằng khối nên phủ kín mép dưới và hai góc bo.
+  2. Khối tối trên điện thoại hẹp đi 32 px (cách mép 16 px mỗi bên). Cột chữ cạnh bìa truyện còn 190 px, không đủ cho hai nhãn một hàng (86,8 + 8 + 102 px); nút rộng 296 px không đủ cho nhãn 283 px.
+     Cùng cơ chế cho điểm 5: ở cỡ chữ Rất lớn ba cụm dài nhất của dòng "Việc N trên M" rộng 283–297 px, cộng 26 px lề và viền của viên là 309–323 px, vừa 328 px của `main` nhưng không vừa 296 px của khối mới; dòng này là dòng duy nhất trong khối không khoá một dòng.
+  3. Đầu trang phẳng giữ lề đáy của dải tối cũ (`pb-6 md:pb-8..10`, vốn là phần nền tối dưới chữ), cộng với lề trên của thân trang (`pt-6 md:pt-8`): hai lề cộng lại sau khi nền tối biến mất.
+  4. Hai màn thu hẹp thân trang bằng `bodyClassName` (`max-w-240`, `max-w-180`) còn đầu trang vẫn rộng theo trang; khi còn dải tối thì dải che đi sự lệch này.
+why_chain:
+  - Bốn chỗ xấu xuất hiện vì phần đầu trang được đổi hình (dải tối dính mép thành khối bo cách mép, hoặc thành chữ trên nền trang) nhưng lề, độ kéo của khay và bề rộng cột vẫn là số của hình cũ.
+  - Các số đó nằm rải ở từng màn (lề đáy viết tay trong hơn hai chục view, bề rộng thân trang trong `bodyClassName`) và khung không giữ luật nào về khoảng cách đầu trang tới thân hay về bề rộng đầu trang theo thân, nên đổi khung không kéo các màn theo.
+  - Bản đầu được kiểm bằng `verify:site` cho cả site và ảnh của 11 màn. Bộ đo không có luật nào cho góc bo bị che, khoảng trống thừa hay mép tiêu đề lệch cột, nên 188/199 dòng sạch không nói gì về bốn chỗ này; chỉ khi chụp và nhìn đủ 39 màn đã đổi mới thấy.
+root_cause: |
+  Đổi hình của phần đầu trang ở khung dùng chung mà không thiết kế lại lề, khay và bề rộng ở hình mới; các số đó do từng màn tự giữ nên khung không ép được, và phép đo tự động không nhìn thấy loại lỗi này. Việc nhìn ảnh mọi màn đã đổi chưa phải là một bước trước khi báo xong.
+escape: |
+  `verify:site` chỉ có luật cho tràn ngang, vỡ dòng, điều khiển bị cắt, chữ bị che, axe, font; không có luật cho khoảng cách đầu trang tới thân, góc bo bị che hay mép tiêu đề so với cột.
+  Test của khung kiểm class nên xanh với mọi con số. Ở bản đầu agent chỉ nhìn 11 trong 39 màn đã đổi.
+fix: |
+  Khung `StagePageShell` giữ ba luật thay cho từng màn:
+  - Khay của khối tối dưới `md` nằm dưới khối, cách 12 px (`mt-3`), từ `md` mới đè lên (`md:-mt-10` / `md:-mt-8`). Ba màn có khối tối kèm khay bỏ lề đáy dành cho phần đè lên dưới `md` (home-view `pb-4`, exam-result-view và khung đang tải của deck-detail-view `pb-6`).
+  - Đầu trang phẳng không có khay luôn `pb-0 md:pb-0` (ghi đè sau `bandClassName`): khoảng tới thân trang là lề trên của thân, 24 px và từ `md` 32 px. Xoá lề đáy thừa ở 21 file (12 `bandClassName`, 9 khối bọc bên trong đầu trang).
+  - Thêm `width="reading"`: đầu trang và thân trang cùng trần 960 px; /search dùng nó thay cho `max-w-240` trong `bodyClassName`.
+  Từng màn:
+  - /join/$token: chữ đầu trang căn giữa từ `md` (`md:items-center md:text-center`), cùng trục với vé và thẻ ở giữa; điện thoại vẫn căn trái. Không thu cột tiêu đề về 560 px vì tiêu đề xuống 2 dòng, đẩy nút "Vào lớp" xuống khoảng 90 px.
+  - /stories/$storyId: danh sách nhãn ra khỏi cột cạnh bìa, nằm trên hàng bìa và tiêu đề, dùng cả bề rộng khối; biểu tượng của nhãn "Dịch song song" ẩn dưới `md` (nhãn 154,4 px còn 130,4 px) để hai nhãn dài vừa một hàng. Nhãn còn 2 hàng, khối cao 447 px.
+  - /study: dòng "Việc N trên M" trong khối tối luôn một dòng, thiếu chỗ thì cắt bằng dấu ba chấm (`block max-w-full truncate`), như mọi dòng chữ khác của khối; chỉ cắt ở cỡ chữ Rất lớn trên 360 px, trình đọc màn hình vẫn đọc đủ.
+  - Nút luyện lại ở trang kết quả: chuỗi tiếng Việt `exam.result.drillCta` rút thành "Luyện lại {count} câu sai, bỏ trống" (giữ đủ hai ý của TPK-CLI-57) và biểu tượng của nút ẩn dưới `md`; nhãn 218,8 px trong 250 px chỗ (số câu ba chữ số: 231,9 px). Đặc tả TPK-CLI-57 cập nhật tên nút. Bản rút đầu tiên ("câu chưa đúng") bị bỏ, xem mục `2026-12-23-drill-label-shortened-against-spec-wording`.
+regression:
+  risk: medium
+  affected: Mọi màn dùng StagePageShell (53 nơi dùng, gồm route quản trị dùng lại view của người học); ba màn có khối tối kèm khay trên điện thoại; mọi đầu trang phẳng không có khay.
+  verified: |
+    `pnpm verify:site --final yes` cho cả site trên bản build cuối của các điểm 1–4: 197/199 dòng sạch; hai dòng đỏ là lỗi cũ đã có mục mở (`2026-12-23-deck-detail-rows-near-miss-edges`, `2026-12-23-admin-support-search-placeholder-cut`).
+    24 dòng của 15 màn đã đổi ở 768 và 1024 px: 21 sạch; 3 dòng đỏ đều là tab "Giảng dạy" nằm dưới biểu tượng đồng bộ ở 768 px (mục mở `2026-12-23-top-bar-last-tab-under-search-icon`).
+    Cùng 24 dòng ở cỡ chữ Rất lớn, so với bản build của `origin/main`: sau khi sửa điểm 5, 7 dòng của /study cho đúng tập lỗi của `main` (4 dòng đỏ có sẵn: lưới ở trạng thái đang tải, tiêu đề thông báo đồng bộ, tab "Giảng dạy", khoảng trống ở 1440 px), và sạch 7/7 ở cỡ thường. Các màn khác đã có cùng tập lỗi với `main` từ trước điểm 5.
+    Nhìn ảnh 360 và 1440 px chế độ sáng của 39 màn, ảnh chế độ tối của 6 màn, ảnh cỡ chữ Rất lớn của 4 màn. Unit test cạnh 28 file đã đổi xanh.
+  ref: apps/web/src/shared/ui/page-shells.test.tsx
+similar:
+  query: |
+    rg -n "<StagePageShell" apps/web/src (53 nơi dùng) và ba phép đo Playwright trên bản build e2e:
+    (a) 39 màn dùng khung ở 360 và 1440 px: khoảng cách chữ cuối đầu trang tới khối kế tiếp, mép trái tiêu đề và mép trái khối đầu thân trang;
+    (b) 77 route của người học ở 360 và 1440 px: mọi nút `whitespace-nowrap` có nhãn rộng hơn chỗ trống bên trong lề của nút;
+    (c) rg -n "bodyClassName=" apps/web/src | rg "max-w" (màn thu hẹp thân trang).
+  results:
+    - where: 26 route có đầu trang phẳng không khay (Cài đặt và 8 trang con, Câu sai, Trợ giúp, Menu, Thông báo, Mở đề, Đấu trường, Bộ thẻ mẫu, kết quả bài giao, lớp của giáo viên, Chuỗi ngày...)
+      action: fixed
+      note: Sau sửa đều 24 px ở 360 và 32 px ở 1440; /stats/streak và lớp của giáo viên đo ra 37/49 và 24/43 vì phép đo lấy mép chữ bên trong ô số liệu và ô biểu tượng, mép ô vẫn cách 24/32.
+    - where: /study, dòng "Việc N trên M" ở cỡ chữ Rất lớn
+      action: fixed
+      note: Điểm 5; đo bằng `--text-size xl` trên nhánh và trên bản build của `origin/main`.
+      ref: apps/web/src/features/home/ui/home-next-object.test.tsx
+    - where: Nhãn nút luyện lại ở cỡ chữ Rất lớn, 360 px
+      action: not_applicable
+      note: Nhãn mới rộng xấp xỉ bằng nút nên chạm sát hai mép viên; trên `main` nhãn cũ đã tràn ra ngoài nút ở cỡ chữ này. Không tệ hơn `main`, bộ đo báo sạch; chưa sửa trong PR 35.
+    - where: /ebooks/$ebookId (nhãn cạnh bìa trong khối tối)
+      action: not_applicable
+      note: Chỉ có một nhãn cạnh bìa, không xếp chồng; ảnh 360 px bình thường.
+    - where: Trang kết quả thử đề của giáo viên (hai nút xếp dọc trên điện thoại)
+      action: not_applicable
+      note: Nhãn hai nút rộng 140 và 54 px trong 250 px chỗ; xếp dọc giống trang kết quả bài thi của người học, không tràn.
+    - where: Các nút khác bị phép đo (b) báo (Trước, Câu tiếp, Thêm ghi chú, Chọn câu, liên kết bỏ qua)
+      action: not_applicable
+      note: Đều là nút biểu tượng có nhãn ẩn (`sr-only`) hoặc liên kết bỏ qua 1 px; phép đo tính cả chữ ẩn. Không nút nào có nhãn hiện tràn lề.
+    - where: Màn thu hẹp thân trang bằng bodyClassName
+      action: fixed
+      note: Chỉ có /search và /join/$token; sau sửa mép tiêu đề /search là 264 px bằng mép cột, tâm tiêu đề /join là 720 px bằng tâm thẻ.
+    - where: Trang chi tiết bộ thẻ và trang soạn đề (khối tối riêng, không qua StagePageShell)
+      action: not_applicable
+      note: Không dùng khung này nên không đổi trong PR 35; việc có giữ khối tối riêng của chúng hay không là câu hỏi còn chờ chủ dự án (ghi ở biên bản 2026-12-23-ui-polish-meeting-minutes.md).
+prevention:
+  - type: test
+    what: Test của khung khẳng định ba luật — khay của khối tối `mt-3` dưới md và chỉ đè lên từ md; đầu trang phẳng không khay luôn `pb-0 md:pb-0` dù màn truyền lề đáy; `width="reading"` đặt cùng trần bề rộng cho đầu trang và thân trang.
+    ref: apps/web/src/shared/ui/page-shells.test.tsx
+  - type: test
+    what: Test của từng màn — nhãn chi tiết truyện nằm ngoài hàng bìa và đứng trước hàng đó; /search khai cùng trần bề rộng cho đầu và thân; đầu trang /join căn giữa từ md; khay màn Học `mt-3 md:-mt-8`.
+    ref: apps/web/src/features/stories/ui/story-page-view.test.tsx
+  - type: test
+    what: Test của trang kết quả khẳng định nút luyện lại mang nhãn "Luyện lại {count} câu sai, bỏ trống" và biểu tượng của nó có `max-md:hidden`.
+    ref: apps/web/src/features/exams/ui/exam-result-view.test.tsx
+  - type: test
+    what: Test của khối việc cần làm khẳng định dòng "Việc N trên M" có `block max-w-full truncate` và không còn `inline-flex`, nên không thể xuống hai dòng.
+    ref: apps/web/src/features/home/ui/home-next-object.test.tsx
+  - type: convention
+    what: DESIGN.md, mục "Khối tối toàn hệ thống", ghi ba luật của khung; màn không tự thêm lề đáy cho đầu trang phẳng và không thu hẹp thân trang bằng `bodyClassName`.
+    ref: DESIGN.md
+  - type: process
+    what: Đổi hình học của khung dùng chung thì ngoài `verify:site` cả site còn chụp và nhìn ảnh 360 và 1440 px của mọi màn dùng khung (không chỉ vài màn mẫu) trước khi báo xong, vì bộ đo không có luật cho khoảng trống thừa, góc bo bị che hay mép lệch cột.
+  - type: process
+    what: Thu hẹp một khối chứa chữ thì đo các màn dùng khối đó với `--text-size xl` trên nhánh và trên bản build của `origin/main` (cùng danh sách dòng), rồi so tập lỗi; lượt đo cỡ thường không thấy dòng chữ vừa khít.
+files:
+  - apps/web/src/shared/ui/page-shells.tsx
+  - apps/web/src/shared/ui/page-shells.test.tsx
+  - apps/web/src/features/stories/ui/story-page-view.tsx
+  - apps/web/src/features/decks/ui/search-view.tsx
+  - apps/web/src/features/classes/ui/join-by-link-view.tsx
+  - apps/web/src/features/home/ui/home-view.tsx
+  - apps/web/src/features/home/ui/home-next.tsx
+  - apps/web/src/features/exams/ui/exam-result-view.tsx
+  - apps/web/src/features/exams/ui/exam-score-sheet.tsx
+  - apps/web/src/l10n/messages/exams.ts
+refs: ["PR #35"]
+tags: [stage-page-shell, flat-page-head, tray, dark-block, spacing, alignment, story-detail, button-label]

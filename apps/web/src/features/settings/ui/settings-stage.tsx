@@ -28,7 +28,7 @@ export function SettingsStageBand({
     <div
       className={cn(
         'flex flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-6',
-        compact ? 'px-4 py-4 md:px-10 md:py-6' : 'px-4 pt-4 pb-6 md:px-10 md:pt-8 md:pb-8',
+        compact ? 'px-4 pt-4 md:px-10 md:pt-6' : 'px-4 pt-4 md:px-10 md:pt-8',
       )}
     >
       <div className="flex min-w-0 max-w-3xl flex-1 flex-col gap-2">

@@ -59,7 +59,7 @@ export function AuthoringReviewView(props: AuthoringReviewViewProps) {
         launchState={props.status === 'loading' ? 'loading' : 'error'}
         ariaBusy={props.status === 'loading' || undefined}
         tone="exam"
-        bandClassName="px-4 pt-4 pb-6 md:px-10 md:pt-7 md:pb-8"
+        bandClassName="px-4 pt-4 md:px-10 md:pt-7"
         band={
           <div className="flex flex-col gap-2">
             <div className="max-md:hidden">{back}</div>
@@ -130,7 +130,7 @@ export function AuthoringReviewView(props: AuthoringReviewViewProps) {
     <StagePageShell
       launchState={props.status}
       tone="exam"
-      bandClassName={hasVersionTray ? 'px-4 pt-4 pb-10 md:px-10 md:pt-7 md:pb-14' : 'px-4 pt-4 pb-6 md:px-10 md:pt-7 md:pb-8'}
+      bandClassName={hasVersionTray ? 'px-4 pt-4 pb-10 md:px-10 md:pt-7 md:pb-14' : 'px-4 pt-4 md:px-10 md:pt-7'}
       band={
         <div className="flex max-w-3xl flex-col gap-2">
           <div className="max-md:hidden">{back}</div>

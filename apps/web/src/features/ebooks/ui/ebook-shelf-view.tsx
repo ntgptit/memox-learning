@@ -1,7 +1,6 @@
 import { CheckIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -10,7 +9,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useFormFactor } from '@/shared/hooks/use-form-factor'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
-import { CoverIllustration, ReadHubSwitcher, ROW_LIST } from '@/shared/ui'
+import { CoverIllustration, EMPTY_STATE_ILLUSTRATION, ReadHubSwitcher, ROW_LIST, StageNotice, StudyPageLink } from '@/shared/ui'
 
 import type { EbookSummary } from '../domain/ebook-models'
 import type { EbookSeriesGroup, EbookShelfFilter, EbookShelfStage } from '../domain/ebook-shelf-model'
@@ -20,7 +19,6 @@ import { EbookRow, EbookRowList } from './ebook-row'
 import { EbookShelfCard, EbookShelfGrid } from './ebook-shelf-card'
 
 const ALL_LEVELS = '__all__'
-const BOOK_ILLUSTRATION_KEY = 13
 const SECTION = 'flex min-w-0 flex-col gap-4 md:gap-6'
 
 export interface EbookShelfViewProps {
@@ -139,7 +137,7 @@ function NoMatch({ libraryEmpty, onClearFilters }: { libraryEmpty: boolean; onCl
     <Empty className="py-6 md:py-10">
       <EmptyHeader>
         <EmptyMedia>
-          <CoverIllustration illustrationKey={BOOK_ILLUSTRATION_KEY} seed={libraryEmpty ? 'ST-C-EBOOKS-LIBRARY-EMPTY' : 'ST-C-EBOOKS-NO-MATCH'} className="size-28" />
+          <CoverIllustration illustrationKey={EMPTY_STATE_ILLUSTRATION['ST-C-EBOOKS-EMPTY']} seed={libraryEmpty ? 'ST-C-EBOOKS-LIBRARY-EMPTY' : 'ST-C-EBOOKS-NO-MATCH'} className="size-28" />
         </EmptyMedia>
         <EmptyTitle>{t(libraryEmpty ? 'ebooks.shelf.libraryEmptyTitle' : 'ebooks.shelf.noMatchTitle')}</EmptyTitle>
         <EmptyDescription>{t(libraryEmpty ? 'ebooks.shelf.libraryEmptyBody' : 'ebooks.shelf.noMatchBody')}</EmptyDescription>
@@ -199,16 +197,8 @@ function shelfContent(props: EbookShelfViewProps, covers: boolean, t: ReturnType
   if (props.status === 'error') {
     return (
       <>
+        <StageNotice kind="error" title={t('ebooks.shelf.loadError')} body={t('ebooks.shelf.loadErrorBody')} onRetry={props.onRetry} />
         {covers ? null : <HubBar />}
-        <Alert variant="destructive">
-          <AlertTitle>{t('ebooks.shelf.loadError')}</AlertTitle>
-          <AlertDescription>{t('ebooks.shelf.loadErrorBody')}</AlertDescription>
-          <AlertAction>
-            <Button variant="outline" size="sm" onClick={props.onRetry}>
-              {t('ebooks.shelf.retry')}
-            </Button>
-          </AlertAction>
-        </Alert>
       </>
     )
   }
@@ -224,23 +214,19 @@ function shelfContent(props: EbookShelfViewProps, covers: boolean, t: ReturnType
   if (props.allBooksCount === 0) {
     return (
       <>
+        <StageNotice title={t('ebooks.shelf.emptyTitle')} body={t('ebooks.shelf.emptyBody')} illustration="ST-C-EBOOKS-EMPTY" action={<StudyPageLink />} />
         {covers ? null : <HubBar />}
-        <Empty className="py-6 md:py-10">
-          <EmptyHeader>
-            <EmptyMedia>
-              <CoverIllustration illustrationKey={BOOK_ILLUSTRATION_KEY} seed="ST-C-EBOOKS-EMPTY" className="size-28" />
-            </EmptyMedia>
-            <EmptyTitle>{t('ebooks.shelf.emptyTitle')}</EmptyTitle>
-            <EmptyDescription>{t('ebooks.shelf.emptyBody')}</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
       </>
     )
   }
   const { stage } = props
   return (
     <>
-      {stage === null ? null : <EbookHubStage stage={stage} coverUrl={coverOf(stage.book, props.coverUrls)} />}
+      {stage === null ? (
+        <StageNotice title={t('ebooks.stage.noLessonTitle')} body={t('ebooks.stage.noLessonBody')} illustration="ST-C-EBOOKS-EMPTY" action={<StudyPageLink />} />
+      ) : (
+        <EbookHubStage stage={stage} coverUrl={coverOf(stage.book, props.coverUrls)} />
+      )}
       {covers ? null : <HubBar />}
       <ShelfSection props={props} covers={covers} />
     </>

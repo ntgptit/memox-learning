@@ -182,7 +182,7 @@ describe('DeckDetailStatus', () => {
     assertScreenContracts(container)
     unmount()
     const errorRender = await renderWithRouter(<DeckDetailStatus status="error" />)
-    expect(await screen.findByRole('alert')).toHaveTextContent('Không đọc được danh sách bộ thẻ')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Không đọc được bộ thẻ')
     assertScreenContracts(errorRender.container)
   })
 })

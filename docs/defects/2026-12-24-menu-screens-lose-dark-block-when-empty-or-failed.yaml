@@ -1,0 +1,72 @@
+id: 2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed
+analysis_version: 2
+title: Màn trên menu mất khối tối khi trống, khi lỗi, khi ngoại tuyến (Bộ thẻ, Luyện thi, Sách, Truyện, Lớp học, Học)
+status: FIXED
+kind: business
+found_by: user
+severity: major
+area: [home, decks, exams, ebooks, stories, classes, shell]
+class: scope-miss
+pattern: partial-rollout
+rules:
+  - "Chủ dự án 2026-12-23: mỗi hub một khối tối chứa việc chính và nút đặc màu duy nhất, phần còn lại phẳng"
+  - "Chủ dự án 2026-12-24: mọi màn trên menu có khối tối ở mọi trạng thái"
+reported: "Về vùng tối, đã đảm bảo 100% rằng các màn hình trên menu đã có vùng tối đúng không? / Phải làm. Cấm được lười"
+symptom: |
+  Mở từng mục menu ở từng trạng thái trên bản dựng của PR 35: năm hub (Bộ thẻ, Luyện thi, Sách, Truyện, Lớp học) không có khối tối khi trống và khi lỗi, Học không có khi lỗi. Người mới, chưa có bộ thẻ hay lớp nào, gặp đúng các màn này trước tiên.
+detection: |
+  Chủ dự án hỏi. Agent viết script Playwright mở 7 mục menu × mọi trạng thái (36 ca), đếm phần tử `data-part="band"`, và thấy các ca đếm ra 0.
+direct_cause: |
+  Khối tối của mỗi hub là một thành phần nhận dữ liệu (bộ thẻ đến hạn, đề đang làm, cuốn đang đọc…). Không có dữ liệu thì view trả về thẳng `Empty` hoặc `Alert` trên nền trang, không qua khối.
+why_chain:
+  - Vì sao mất khối tối? Nhánh trống và nhánh lỗi của từng view vẽ `Empty` và `Alert` cũ, không phải khối tối.
+  - Vì sao các nhánh đó giữ kiểu cũ? Bản thiết kế từng hub chỉ mô tả màn có dữ liệu và ghi "khi đó không có khối tối" cho trạng thái trống, không ai hỏi lại chủ dự án.
+  - Vì sao năm hub liên tiếp cùng thiếu? Mỗi hub chép công thức của hub trước, kể cả chỗ thiếu.
+  - Vì sao không kiểm tra nào thấy? Ảnh duyệt và verify:site chạy trên màn có dữ liệu; trạng thái trống và lỗi được đo lỗi tràn, tương phản, nhưng không có luật "màn này phải có khối tối".
+root_cause: |
+  Công thức khối tối được duyệt và kiểm bằng ảnh màn có dữ liệu; danh sách trạng thái của sổ màn không được đối chiếu với công thức khi làm từng hub.
+escape: |
+  Bản thiết kế của từng hub viết sẵn ngoại lệ cho trạng thái trống nên test và ảnh làm theo ngoại lệ đó. Báo cáo gửi chủ dự án chỉ có ảnh màn có dữ liệu, không nói rõ các trạng thái khác không có khối tối.
+fix: |
+  - `StageNotice` (shared/ui): một khối tối cho lời báo trống, lỗi, ngoại tuyến, đã xong; cùng khung với năm hub (`hub-stage-variants.ts`).
+  - Năm hub và Học dùng nó ở các trạng thái đó, với nút đặc màu duy nhất nằm trong khối.
+  - Giảng dạy lúc trống: nút Tạo lớp, Tạo đề ở lại trong khối thay vì chuyển xuống thẻ trống.
+  - DESIGN.md và sổ màn ghi luật "mọi trạng thái".
+regression:
+  risk: medium
+  affected: Trạng thái trống, lỗi, ngoại tuyến của /study, /decks, /exams, /ebooks, /stories, /classes và trạng thái trống của /teach/classes, /teach/exams.
+  verified: |
+    36 ca (7 mục menu × mọi trạng thái) trên bản dựng, mỗi ca đếm đúng một khối tối: 360 px sáng, tối, cỡ chữ Rất lớn, tiếng Anh, tiếng Hàn; 1440 px sáng. Dưới 768 px khối là phần tử đầu tiên dưới thanh trên. Unit test của từng view.
+  ref: apps/web/src/shared/ui/stage-notice.test.tsx
+similar:
+  query: "rg -n '<Empty|<Alert variant=\"destructive\"' trong các view của 7 mục menu; và script đếm khối tối ở 36 ca"
+  results:
+    - where: apps/web/src/features/classes/ui/teaching-classes-view.tsx
+      action: fixed
+      note: Có khối tối nhưng lúc trống nút đặc nằm ngoài khối; đã đưa vào khối.
+    - where: apps/web/src/features/classes/ui/teach-exams-view.tsx
+      action: fixed
+      note: Có khối tối nhưng lúc trống nút đặc nằm ngoài khối; đã đưa vào khối.
+    - where: apps/web/src/features/exams/ui/exam-result-view.tsx
+      action: fixed
+      note: Không phải mục menu; lúc lỗi khối tối vẽ khung đang tải mãi, nay ghi tên màn.
+prevention:
+  - type: test
+    what: Test của StageNotice và của từng hub kiểm khối tối và nút đặc màu ở trạng thái trống và lỗi.
+    ref: apps/web/src/shared/ui/stage-notice.test.tsx
+  - type: convention
+    what: DESIGN.md mục "Khối tối toàn hệ thống" ghi mọi mục menu có khối tối ở mọi trạng thái.
+    ref: DESIGN.md
+  - type: process
+    what: Bản thiết kế một hub liệt kê mọi trạng thái trong sổ màn và ảnh gửi duyệt có cả màn trống và màn lỗi.
+files:
+  - apps/web/src/shared/ui/stage-notice.tsx
+  - apps/web/src/shared/ui/hub-stage-variants.ts
+  - apps/web/src/features/home/ui/home-view.tsx
+  - apps/web/src/features/decks/ui/deck-list-view.tsx
+  - apps/web/src/features/exams/ui/exam-hub-view.tsx
+  - apps/web/src/features/ebooks/ui/ebook-shelf-view.tsx
+  - apps/web/src/features/stories/ui/stories-view.tsx
+  - apps/web/src/features/classes/ui/my-classes-view.tsx
+refs: ["PR #35"]
+tags: [dark-block, empty-state, error-state, menu, hub]

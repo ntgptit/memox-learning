@@ -82,11 +82,11 @@ export function ExamScoreSheet({ result, change, hasRuler, trialScope, review, d
         <ActionGroup data-part="band/actions" className="pt-1">
           <AppLink {...review} data-part="band/actions/review" className={buttonVariants({ size: 'lg' })}>
             {t('exam.result.review')}
-            <ChevronRightIcon data-icon="inline-end" aria-hidden="true" />
+            <ChevronRightIcon data-icon="inline-end" aria-hidden="true" className="max-md:hidden" />
           </AppLink>
           {drill !== null && drill.count > 0 ? (
             <AppLink {...drill.link} data-part="band/actions/drill" className={buttonVariants({ variant: 'secondary', size: 'lg' })}>
-              <RotateCcwIcon data-icon="inline-start" aria-hidden="true" />
+              <RotateCcwIcon data-icon="inline-start" aria-hidden="true" className="max-md:hidden" />
               {t('exam.result.drillCta', { count: drill.count })}
             </AppLink>
           ) : null}

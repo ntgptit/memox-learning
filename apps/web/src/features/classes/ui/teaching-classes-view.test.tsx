@@ -31,6 +31,7 @@ describe('TeachingClassesView (S46, SCR-C-TEACH-CLASSES)', () => {
     const onCreate = vi.fn()
     const a = await renderWithRouter(<TeachingClassesView {...base} onCreate={onCreate} status="ready" classes={[]} archived={[]} />)
     expect(await screen.findByText('Chưa có lớp nào')).toBeInTheDocument()
+    expect(a.container.querySelector('[data-part="band"]')).toContainElement(screen.getByRole('button', { name: 'Tạo lớp' }))
     await userEvent.click(screen.getByRole('button', { name: 'Tạo lớp' }))
     expect(onCreate).toHaveBeenCalled()
     a.unmount()

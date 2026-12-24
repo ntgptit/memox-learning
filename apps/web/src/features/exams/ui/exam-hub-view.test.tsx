@@ -96,11 +96,12 @@ describe('ExamHubView (S23, SCR-C-EXAM-HUB)', () => {
     expect(within(shortcuts).getByRole('list')).toHaveClass('lg:flex-col')
   })
 
-  it('lets the ways to practise take a whole row when there is no task to offer', async () => {
+  it('keeps the dark block beside the ways to practise when no exam is published yet', async () => {
     const { container } = await renderWithRouter(<ExamHubView {...props({ stage: null })} />)
     const shortcuts = await screen.findByRole('navigation', { name: 'Cách luyện' })
-    expect(bands(container)).toHaveLength(0)
-    expect(within(shortcuts).getByRole('list')).not.toHaveClass('lg:flex-col')
+    expect(bands(container)).toHaveLength(1)
+    expect(bands(container)[0]).toHaveTextContent('Chưa có đề thi nào')
+    expect(within(shortcuts).getByRole('list')).toHaveClass('lg:flex-col')
     assertScreenContracts(container)
   })
 
@@ -180,21 +181,24 @@ describe('ExamHubView (S23, SCR-C-EXAM-HUB)', () => {
     assertScreenContracts(container)
   })
 
-  it('shows the error box or the empty state with no dark block (ST-C-EXAM-HUB-ERROR, -EMPTY, -OFFLINE)', async () => {
+  it('says a failed read or an empty catalogue in the dark block, each with its one way on (ST-C-EXAM-HUB-ERROR, -EMPTY, -OFFLINE)', async () => {
     const onRetry = vi.fn()
     const { container, unmount } = await renderWithRouter(<ExamHubView {...props({ status: 'error', online: false, onRetry, formats: [], stage: null })} />)
-    expect(await screen.findByText('Không tải được khu luyện thi')).toBeInTheDocument()
+    expect(await screen.findByText('Không tải được đề thi')).toBeInTheDocument()
     expect(screen.getByText('Cần có kết nối mạng. Kiểm tra mạng rồi thử lại.')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Thử lại' }))
     expect(onRetry).toHaveBeenCalledOnce()
-    expect(bands(container)).toHaveLength(0)
+    expect(bands(container)).toHaveLength(1)
+    expect(bands(container)[0]).toHaveClass('bg-stage-exam')
+    expect(bands(container)[0]).toContainElement(screen.getByRole('button', { name: 'Thử lại' }))
     expect(container.firstElementChild).toHaveAttribute('data-launch-state', 'error')
     assertScreenContracts(container)
     unmount()
     const empty = await renderWithRouter(<ExamHubView {...props({ formats: [], stage: null })} />)
     expect(await screen.findByText('Chưa có đề thi nào')).toBeInTheDocument()
-    expect(empty.container.querySelector('[data-slot="cover-illustration"][data-key="12"]')).not.toBeNull()
-    expect(bands(empty.container)).toHaveLength(0)
+    expect(bands(empty.container)).toHaveLength(1)
+    expect(bands(empty.container)[0]!.querySelector('[data-slot="cover-illustration"][data-key="12"]')).not.toBeNull()
+    expect(bands(empty.container)[0]).toContainElement(screen.getByRole('link', { name: 'Vào trang Học' }))
     expect(screen.queryByRole('navigation', { name: 'Cách luyện' })).toBeNull()
     assertScreenContracts(empty.container)
   })

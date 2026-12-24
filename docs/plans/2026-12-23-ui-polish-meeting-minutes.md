@@ -313,20 +313,20 @@ Script nháp và script chụp ảnh của phiên này nằm ngoài repo, phiên
 
 Cập nhật ở phiên tiếp theo (2026-12-23, cùng ngày):
 
-- PR #28 (màn Bộ thẻ) và PR #29 (màn Truyện, hướng B: điện thoại xếp hàng, máy tính bìa) đã merge. PR #31 (màn Lớp học, hướng A) và PR #32 (bản sửa `/notifications`) đã mở, chờ chủ dự án nói merge.
+- PR #28 (màn Bộ thẻ) và PR #29 (màn Truyện, hướng B: điện thoại xếp hàng, máy tính bìa) đã merge. PR #31 (màn Lớp học, hướng A), PR #32 (bản sửa `/notifications`) và PR #33 (màn Sách, hướng B) đã merge ngày 2026-12-23 theo lời chủ dự án ("Merge PR 31 32 33"); bản deploy production của commit `519b518` đã READY.
 - Nhập thẻ và Chọn bộ thẻ trên điện thoại: chủ dự án chốt **giữ** hai lần bấm.
 - Bản sửa `/notifications`: chủ dự án đồng ý mở PR nhỏ riêng (PR #32).
-- Màn không phải hub: chủ dự án yêu cầu "check xem làm thế nào để đồng bộ toàn hệ thống". Đã rà 78 màn của người học (50 màn có khối hoặc dải tối, 13 màn có nút đặc màu trong đó), gửi ba cách bằng ảnh; chủ dự án chọn **cách A**: chỉ màn có việc chính trong khối mới giữ khối tối (theo hình khối bo góc của hub), mọi màn còn lại dùng đầu trang phẳng. Chưa làm; đòn bẩy là `StagePageShell` (`shared/ui/page-shells.tsx`), làm theo đợt trong PR riêng sau màn Sách.
+- Màn không phải hub: chủ dự án yêu cầu "check xem làm thế nào để đồng bộ toàn hệ thống". Đã rà 78 màn của người học (50 màn có khối hoặc dải tối, 13 màn có nút đặc màu trong đó), gửi ba cách bằng ảnh; chủ dự án chọn **cách A**: chỉ màn có việc chính trong khối mới giữ khối tối (theo hình khối bo góc của hub), mọi màn còn lại dùng đầu trang phẳng. Đã dựng trên nhánh `claude/flat-page-heads` (xếp chồng trên PR #31, #32, #33): `StagePageShell` mặc định `surface="flat"`, tám view giữ khối tối khai `surface="stage"`. Thiết kế: [`2026-12-23-flat-page-heads-design.md`](2026-12-23-flat-page-heads-design.md).
 - Màn Sách (`/ebooks`): chủ dự án chọn **hướng B** (một tủ sách; "Đã tải ngoại tuyến" là nút lọc và dấu trên từng cuốn; điện thoại xếp hàng, máy tính bìa). Thiết kế: [`2026-12-23-ebooks-hub-stage-design.md`](2026-12-23-ebooks-hub-stage-design.md).
 
 Chờ chủ dự án quyết:
 
-1. Merge PR #31 và PR #32.
+1. Merge PR #35 (khối tối cách A, đang là PR nháp).
 2. Các lựa chọn Claude tự quyết, chủ dự án chưa xem riêng: luật mời truyện ở màn Truyện; ở màn Lớp học khối tối không có nút khi không còn việc, hàng lớp trên điện thoại không lặp bài sắp tới, tên mục "Bài giao khác"; ở màn Sách luật chọn cuốn để mời (đã tải trước, rồi cuốn đầu tủ).
 
 Việc tiếp theo theo thứ tự đã thống nhất:
 
-1. Khối tối cách A trên toàn hệ thống (bản thiết kế, rồi làm theo đợt).
+1. Sau khối tối cách A: trang chi tiết bộ thẻ và chi tiết đề của giáo viên (khối tối không có nút chính) giữ hay làm phẳng; cập nhật mô tả state trong sổ màn còn nhắc "dải tối".
 2. `/curated`: còn dải tối cũ, chuyển tab từ `/decks` sang trông khác kiểu cho tới lượt của nó.
 3. Khu thi bên trong, rồi các họ còn lại ở mục 2.14.
 

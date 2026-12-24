@@ -6,7 +6,7 @@ import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/u
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
@@ -148,7 +148,6 @@ export function TeachExamsView({ status, onRetry, exams, onCreate, dialog }: Tea
   const [statusFilter, setStatusFilter] = useState<ExamStatusFilter>('all')
   const current = exams.filter((exam) => exam.archivedAt === null)
   const archived = exams.filter((exam) => exam.archivedAt !== null)
-  const empty = status === 'ready' && exams.length === 0
   const showTray = status === 'ready' && current.length > 0
   const normalizedQuery = normalizeSearch(query)
   const filtered = current.filter((exam) => matchesExam(exam, normalizedQuery, statusFilter))
@@ -156,21 +155,20 @@ export function TeachExamsView({ status, onRetry, exams, onCreate, dialog }: Tea
   return (
     <>
       <StagePageShell
+        surface="stage"
         tone="exam"
         band={
-          <header className="flex flex-wrap items-center justify-between gap-4 px-4 pt-4 pb-6 md:px-10 md:pt-7 md:pb-10">
+          <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-4 px-4 pt-4 pb-6 md:gap-x-4 md:px-10 md:pt-7 md:pb-10">
             <div className="flex flex-wrap items-center gap-4 md:gap-6">
               <h1 aria-label={areaTitle} className="max-w-3xl text-balance type-display text-foreground max-md:sr-only">
                 {glueLastWord(areaTitle)}
               </h1>
               <TeachAreaTabs current="exams" />
             </div>
-            {empty ? null : (
-              <Button size="lg" onClick={onCreate}>
-                <PlusIcon data-icon="inline-start" aria-hidden="true" />
-                {t('class.exams.createShort')}
-              </Button>
-            )}
+            <Button size="lg" className="max-md:h-11 max-md:px-4" onClick={onCreate}>
+              <PlusIcon data-icon="inline-start" aria-hidden="true" className="max-md:hidden" />
+              {t('class.exams.createShort')}
+            </Button>
           </header>
         }
         bodyClassName="gap-6 pt-6 md:gap-8 md:pt-8"
@@ -236,7 +234,7 @@ export function TeachExamsView({ status, onRetry, exams, onCreate, dialog }: Tea
             </AlertAction>
           </Alert>
         ) : exams.length === 0 ? (
-          <SectionSurface density="flush">
+          <SectionSurface density="flush" className="max-md:px-5">
             <Empty>
               <EmptyHeader>
                 <EmptyMedia>
@@ -247,12 +245,6 @@ export function TeachExamsView({ status, onRetry, exams, onCreate, dialog }: Tea
                 <EmptyTitle>{t('class.exams.emptyTitle')}</EmptyTitle>
                 <EmptyDescription>{t('class.exams.emptyBody')}</EmptyDescription>
               </EmptyHeader>
-              <EmptyContent>
-                <Button size="lg" onClick={onCreate}>
-                  <PlusIcon data-icon="inline-start" aria-hidden="true" />
-                  {t('class.exams.create')}
-                </Button>
-              </EmptyContent>
             </Empty>
           </SectionSurface>
         ) : (

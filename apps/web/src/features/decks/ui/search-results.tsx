@@ -110,7 +110,7 @@ export function SearchResultsPanel({ results, query }: { results: SearchResults;
   const t = useT()
   if (results.status === 'idle') {
     return (
-      <SectionSurface density="flush">
+      <SectionSurface density="flush" className="max-md:px-5">
         <Empty>
           <EmptyHeader>
             <EmptyMedia variant="icon">
@@ -155,7 +155,7 @@ export function SearchResultsPanel({ results, query }: { results: SearchResults;
   const decks = results.decks ?? []
   if (decks.length === 0 && results.rows.length === 0) {
     return (
-      <SectionSurface density="flush">
+      <SectionSurface density="flush" className="max-md:px-5">
         <Empty>
           <EmptyHeader role="status">
             <EmptyMedia variant="icon">

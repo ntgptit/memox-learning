@@ -172,6 +172,8 @@ describe('HomeNextBlock carousel DOM order and peek reset with interactive deskt
     expect(buttons.at(-1)).toHaveAccessibleName('Việc sau')
     const meta = active.querySelector('[data-part="band/hero2/txt/meta"]')!
     expect(meta).toHaveClass('rounded-full', 'border', 'border-border', 'bg-card')
+    expect(meta).toHaveClass('block', 'max-w-full', 'truncate')
+    expect(meta).not.toHaveClass('inline-flex')
 
     fireEvent.click(within(active).getByRole('button', { name: 'Xem nghĩa' }))
     expect(within(active).getByText('Canh kim chi')).toBeInTheDocument()

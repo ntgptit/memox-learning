@@ -14,18 +14,19 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 44 | 6 | 10 | 34 | 17 | 111 |
-| Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 2 | 4 |
-| **Tổng** | **46** | **6** | **10** | **34** | **19** | **115** |
+| Lỗi kỹ thuật | 50 | 6 | 12 | 34 | 17 | 119 |
+| Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 3 | 5 |
+| **Tổng** | **52** | **6** | **12** | **34** | **20** | **124** |
 
-Chưa sửa (`OPEN`): **8**.
+Chưa sửa (`OPEN`): **9**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **115/115** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **124/124** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
 | [2026-12-24-ebook-chapter-studio-media-status-forbidden](#2026-12-24-ebook-chapter-studio-media-status-forbidden) | Màn soạn chương ebook đọc thẳng media_assets nên trạng thái media và xuất bản chương có media bị 403 | verification-gap | major | OPEN | agent |
 | [2026-12-24-ebook-coverage-check-ignores-question-translations](#2026-12-24-ebook-coverage-check-ignores-question-translations) | Kiểm khoá dịch chỉ đòi dòng và từ vựng nên sách xuất bản với câu hỏi chưa dịch | verification-gap | major | OPEN | agent |
+| [2026-12-24-large-text-level-unmeasured-cuts-titles](#2026-12-24-large-text-level-unmeasured-cuts-titles) | Cỡ chữ Lớn (114%) cắt tên bài và tên sách trong khối tối trên điện thoại, vì máy đo chỉ chạy cỡ Mặc định và Rất lớn | ui-regression | major | OPEN | agent |
 | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size) | Lượt đêm 2026-12-22 đỏ ở test đo thời gian, ebook-art-gen và 59 dòng đo giao diện | verification-gap | minor | OPEN | gate |
 | [2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut) | Ô tìm ở trang hỗ trợ của admin cắt chữ gợi ý "Tìm theo tên hoặc e-mail" ở 1440 px | ui-regression | minor | OPEN | agent |
 | [2026-12-23-curated-heading-wraps-and-band-spacing](#2026-12-23-curated-heading-wraps-and-band-spacing) | Màn Bộ thẻ mẫu, tiêu đề trạng thái trống xuống dòng ở chữ Rất lớn và khoảng cách trong dải tối lệch ở 768 px | ui-regression | minor | OPEN | agent |
@@ -99,6 +100,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-24-ebook-publish-client-shipped-before-migration](#2026-12-24-ebook-publish-client-shipped-before-migration) | Nút Xuất bản sách lên production trước khi RPC của nó có trên Supabase | verification-gap | major | FIXED | user |
 | [2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table) | Nút Xuất bản sách đọc thẳng media_assets, bảng client không có quyền, nên không bao giờ gọi tới RPC | verification-gap | major | FIXED | user |
 | [2026-12-24-ebook-reopen-lands-off-saved-place](#2026-12-24-ebook-reopen-lands-off-saved-place) | Mở lại một bài sách thì trang dừng lệch khỏi chỗ đang đọc, và chỗ lệch được lưu đè | ui-regression | major | FIXED | agent |
+| [2026-12-24-large-text-level-unmeasured-cuts-titles](#2026-12-24-large-text-level-unmeasured-cuts-titles) | Cỡ chữ Lớn (114%) cắt tên bài và tên sách trong khối tối trên điện thoại, vì máy đo chỉ chạy cỡ Mặc định và Rất lớn | ui-regression | major | OPEN | agent |
 | [2026-12-24-toast-hidden-behind-dialog-scrim](#2026-12-24-toast-hidden-behind-dialog-scrim) | Toast hiện khi hộp thoại đang mở bị lớp mờ của hộp thoại che, không đọc được | ui-regression | major | FIXED | user |
 | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second) | Cả màn làm bài vẽ lại mỗi giây theo đồng hồ | performance | minor | FIXED | agent |
 | [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) | Icon buttons and mastery indicator in deck card list had no visible tooltips on hover | a11y | minor | FIXED | user |
@@ -119,6 +121,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name) | Nút "⋯" của bộ thẻ đè lên tên bộ và lấn vùng chạm của hàng ở màn Bộ thẻ mới | ui-regression | minor | FIXED | agent |
 | [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down) | Màn Bộ thẻ mới trên điện thoại có một hàng công cụ đẩy khối tối xuống thấp hơn các màn khác | ui-regression | minor | FIXED | user |
 | [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish) | Minh hoạ mặc định của bộ thẻ trông trẻ con, như đồ chơi | other | minor | FIXED | user |
+| [2026-12-23-drill-label-shortened-against-spec-wording](#2026-12-23-drill-label-shortened-against-spec-wording) | Rút nhãn nút "Luyện lại câu sai hoặc bỏ trống" thành "câu chưa đúng" làm mất chữ "bỏ trống" mà luật TPK-CLI-57 đã chốt | verification-gap | minor | FIXED | agent |
 | [2026-12-23-ebook-answers-say-missing-media-while-loading](#2026-12-23-ebook-answers-say-missing-media-while-loading) | Câu đã chấm hiện "Thiếu media ngoại tuyến" trong lúc ảnh và âm thanh còn đang tải | async-state | minor | FIXED | agent |
 | [2026-12-23-ebook-kgiu-css-names-core-utility](#2026-12-23-ebook-kgiu-css-names-core-utility) | CSS của bộ KGIU nêu tên lớp Tailwind mà Core dùng, máy kiểm kiến trúc đỏ sau commit phần A của UI-12 | verification-gap | minor | FIXED | test |
 | [2026-12-23-ebook-kgiu-item-number-width](#2026-12-23-ebook-kgiu-item-number-width) | Bài điền KGIU: chữ các câu so le 4,5 px vì số câu (1), (4) rộng khác nhau | ui-regression | minor | FIXED | agent |
@@ -132,12 +135,14 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load) | Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh | verification-gap | minor | FIXED | test |
 | [2026-12-23-ebook-tests-race-volume-import](#2026-12-23-ebook-tests-race-volume-import) | Test tải sách ngoại tuyến đỏ khi máy nặng tải, vì lần nạp kit đầu tiên tính vào 1 giây của waitFor | other | minor | FIXED | gate |
 | [2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change) | Hai thẻ đề cạnh nhau ở trang loại đề lệch 8 px sau khi bỏ chiều cao tối thiểu của dòng "Chưa làm" | ui-regression | minor | FIXED | agent |
+| [2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment) | Sau khi làm phẳng đầu trang, ô nổi che góc bo của khối tối trên điện thoại, đầu trang phẳng thừa khoảng trống, tiêu đề lệch cột hẹp, nhãn và dòng chữ trong khối tối bị bóp | ui-regression | minor | FIXED | agent |
 | [2026-12-23-kgiu-compare-card-criteria-mixed-layout](#2026-12-23-kgiu-compare-card-criteria-mixed-layout) | Thẻ so sánh TC 371 vẽ tiêu chí hai tầng theo hai kiểu trong một thẻ, chữ lệch lời dịch | ui-regression | minor | FIXED | review |
 | [2026-12-23-kgiu-correct-mark-squeezes-option-text](#2026-12-23-kgiu-correct-mark-squeezes-option-text) | Ở 360 px, nhãn 'Đáp án đúng' bóp chữ của lựa chọn dài thành cột hẹp | ui-regression | minor | FIXED | review |
 | [2026-12-23-kgiu-picture-legend-splits-word](#2026-12-23-kgiu-picture-legend-splits-word) | SC 24 tiếng Anh ở 360 px: 'sister/brother' gãy giữa từ trong chú giải tranh | ui-regression | minor | FIXED | review |
 | [2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast](#2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast) | KGIU: vòng focus của ô điền quá nhạt, chữ trang mở chương và tranh đứng nhỏ hơn bản in, nhãn sơ đồ bị ngắt dòng | ui-regression | minor | FIXED | review |
 | [2026-12-23-pencil-turns-black-after-merge](#2026-12-23-pencil-turns-black-after-merge) | Bút chì trên thẻ TOPIK II có đầu và tẩy đen sau khi merge main vì main đã xoá hai token màu | ui-regression | minor | FIXED | agent |
 | [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load) | Test tích hợp màn ôn (Guess, "Tôi quên từ này") đỏ một lần trong gate, chạy riêng thì xanh | other | minor | OPEN | gate |
+| [2026-12-23-shared-shell-geometry-change-breaks-two-screens](#2026-12-23-shared-shell-geometry-change-breaks-two-screens) | Đổi lề của khung trang dùng chung (StagePageShell) làm trang soát đề của quản trị cuộn ngang và chữ "4 ngày" ở màn Học xuống dòng | other | minor | FIXED | gate |
 | [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs) | Ô truyện ở màn Truyện to hơn ô danh sách ở các hub khác (bìa 221 × 309 px, cả ô cao 405 px so với 302 px của Bộ thẻ) | ui-regression | minor | FIXED | user |
 | [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon) | Mục "Lớp học" ở thanh trên nằm dưới biểu tượng tìm kiếm ở 768–820 px khi cỡ chữ Lớn hoặc Rất lớn | ui-regression | minor | OPEN | agent |
 | [2026-12-24-ebook-admin-no-book-publish](#2026-12-24-ebook-admin-no-book-publish) | Admin ebook không có hành động xuất bản cả cuốn, đổi trạng thái sách không kiểm chương, ngôn ngữ dịch và audio | other | minor | FIXED | user |
@@ -145,9 +150,13 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-24-ebook-rule-table-squashed-by-short-words](#2026-12-24-ebook-rule-table-squashed-by-short-words) | Bảng quy tắc nhiều cột của sách KGIU chảy chữ dọc 5–8 dòng trên điện thoại khi lời giảng hiện tiếng Việt | ui-regression | minor | FIXED | test |
 | [2026-12-24-ebook-verify-live-flags-swipeable-tables](#2026-12-24-ebook-verify-live-flags-swipeable-tables) | verify-live báo bảng rộng bị cắt ở 360 px dù người đọc vuốt ngang xem được hết | tooling | minor | FIXED | agent |
 | [2026-12-24-ebook-visible-text-skips-headings](#2026-12-24-ebook-visible-text-skips-headings) | Công cụ kiểm chữ hiện trên trang sách chưa bao giờ kiểm tiêu đề vì tìm sai tên khối | verification-gap | minor | FIXED | test |
+| [2026-12-24-empty-text-touches-card-edge-on-phone](#2026-12-24-empty-text-touches-card-edge-on-phone) | Chữ của khối trống chạm sát mép thẻ trên điện thoại (Đề của tôi, Lớp học của giáo viên, Tìm thẻ, Thông báo) | ui-regression | minor | FIXED | agent |
+| [2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360](#2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360) | Màn Học trên điện thoại 360 px, khối tối mới cắt tên trong lời chào, cắt câu dẫn và đẩy nút mũi tên xuống hàng riêng | ui-regression | minor | FIXED | agent |
 | [2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background) | KGIU Sơ cấp, chữ chìm vào nền ở thẻ phụ lục (tr. 346) và đầu bảng Check It Out (tr. 320) | ui-regression | minor | FIXED | agent |
+| [2026-12-24-locale-measurement-ran-in-vietnamese](#2026-12-24-locale-measurement-ran-in-vietnamese) | Lượt đo giao diện tiếng Anh và tiếng Hàn thực ra chạy bằng tiếng Việt vì đặt sai chỗ lưu ngôn ngữ | verification-gap | minor | FIXED | agent |
 | [2026-12-24-rpc-names-test-rereads-every-source-file](#2026-12-24-rpc-names-test-rereads-every-source-file) | rpc-names.test.ts hết giờ 5 giây trong gate vì mỗi ca đọc lại toàn bộ mã nguồn | other | minor | FIXED | gate |
 | [2026-12-24-shared-worker-test-waits-on-misread-ellipsis](#2026-12-24-shared-worker-test-waits-on-misread-ellipsis) | Test shared worker qua proxy đỏ khi máy bận vì trang thử không khai charset, bước chờ qua ngay | verification-gap | minor | FIXED | gate |
+| [2026-12-24-short-title-wraps-beside-picture-in-notice](#2026-12-24-short-title-wraps-beside-picture-in-notice) | Tiêu đề ngắn của khối tối lúc trống và lúc lỗi xuống hai dòng ở 360 px vì đứng cạnh hình | ui-regression | minor | FIXED | gate |
 
 ## 2. Lỗi nghiệp vụ
 
@@ -156,6 +165,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking) | Bấm Back thoát bài thi mà không hỏi | rule-violation | major | FIXED | agent | Đặc tả khu luyện thi §6.1: thoát giữa chừng có xác nhận (docs/product/features/topik-exam-client.md) |
 | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt) | Chọn cài đặt mới nhưng app lặng lẽ mở lại lượt cũ | rule-violation | major | FIXED | agent | TPK-CLI-11 (docs/product/features/topik-exam-client.md) |
 | [2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position) | Chương truyện đã đọc xong bị tính lại theo chỗ đọc hiện tại, tới cuối chương rồi cuộn lên thì mất dấu đã đọc | rule-gap | major | FIXED | user | docs/product/features/stories.md STY-13 |
+| [2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed](#2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed) | Màn trên menu mất khối tối khi trống, khi lỗi, khi ngoại tuyến (Bộ thẻ, Luyện thi, Sách, Truyện, Lớp học, Học) | scope-miss | major | FIXED | user | Chủ dự án 2026-12-23: mỗi hub một khối tối chứa việc chính và nút đặc màu duy nhất, phần còn lại phẳng, Chủ dự án 2026-12-24: mọi màn trên menu có khối tối ở mọi trạng thái |
 | [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales) | Thẻ hiện mức thuộc 5 nấc cạnh hộp ôn 1..7, và số nấc khác nhau giữa danh sách thẻ và Tiến độ | rule-ambiguity | minor | FIXED | user | business-rules.md §1.1 (hộp 1..7), business-rules.md §5 Hộp ôn của N thẻ (chủ dự án 2026-12-23) |
 
 ## 3. Lỗi do người dùng bắt được
@@ -171,6 +181,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-24-ebook-explanation-shown-in-two-languages](#2026-12-24-ebook-explanation-shown-in-two-languages) | Chọn tiếng Việt nhưng lời giảng của sách KGIU vẫn hiện tiếng Anh, tiếng Việt chỉ nằm thêm bên dưới | ui-regression | major | FIXED | user | "Ở sách, khi đổi ngôn ngữ học ví dụ tiếng Anh và tiếng Việt. Khi switch 2 giữa 2 ngôn ngữ thì tiếng Việt cần thay thế l… | Các vòng soát KGIU so app với bản in và kiểm mọi chữ in phải hiện ra, nên hiện cả hai thứ tiếng được tính là đúng. Không ca kiểm nào đứng ở vai người học không… |
 | [2026-12-24-ebook-publish-client-shipped-before-migration](#2026-12-24-ebook-publish-client-shipped-before-migration) | Nút Xuất bản sách lên production trước khi RPC của nó có trên Supabase | verification-gap | major | FIXED | user | Có lỗi, nhưng show toast ở nền, đọc không thấy, mà cũng không xuất bản được | pnpm gate chạy trên PostgreSQL cục bộ đã có migration, không so với project thật. |
 | [2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table) | Nút Xuất bản sách đọc thẳng media_assets, bảng client không có quyền, nên không bao giờ gọi tới RPC | verification-gap | major | FIXED | user | Chưa publish được, điều tra log | pnpm gate không chạy client thật với quyền thật; verify:screen dùng RPC và bảng giả; e2e đang tắt. |
+| [2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed](#2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed) | Màn trên menu mất khối tối khi trống, khi lỗi, khi ngoại tuyến (Bộ thẻ, Luyện thi, Sách, Truyện, Lớp học, Học) | scope-miss | major | FIXED | user | Về vùng tối, đã đảm bảo 100% rằng các màn hình trên menu đã có vùng tối đúng không? / Phải làm. Cấm được lười | Bản thiết kế của từng hub viết sẵn ngoại lệ cho trạng thái trống nên test và ảnh làm theo ngoại lệ đó. Báo cáo gửi chủ dự án chỉ có ảnh màn có dữ liệu, không n… |
 | [2026-12-24-toast-hidden-behind-dialog-scrim](#2026-12-24-toast-hidden-behind-dialog-scrim) | Toast hiện khi hộp thoại đang mở bị lớp mờ của hộp thoại che, không đọc được | ui-regression | major | FIXED | user | Có lỗi, nhưng show toast ở nền, đọc không thấy, mà cũng không xuất bản được | Test của màn chỉ kiểm toast có trong DOM; jsdom không vẽ nên không thấy bị che. verify:screen đo hộp xác nhận nhưng không đi qua bước lỗi sau khi xác nhận. |
 | [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) | Icon buttons and mastery indicator in deck card list had no visible tooltips on hover | a11y | minor | FIXED | user | item icon trong màn hình chả có tooltip gì? đọc người dùng cả hiểu gì | Unit tests and axe checks only verified `aria-label` (for screen readers) and click handlers, never checking whether sighted users get visible tooltips on hove… |
 | [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales) | Thẻ hiện mức thuộc 5 nấc cạnh hộp ôn 1..7, và số nấc khác nhau giữa danh sách thẻ và Tiến độ | rule-ambiguity | minor | FIXED | user | Dự án có vẻ đang có lẫn lộn giữa 2 khái niệm 5 nấc và 7 box trong app. Thiết kế ban đầu là 7box | Test của từng công thức chỉ kiểm công thức đó, không test nào so cùng một thẻ giữa hai màn; test của danh sách thẻ khẳng định "Hộp 1" và "0 nấc" cùng lúc mà co… |
@@ -189,21 +200,21 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 
 | Pattern | Đã gặp | Mục |
 |---|---|---|
-| `default-behaviour-unoverridden` | 10 · **lặp lại** | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background), [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking), [2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics](#2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics), [2026-12-23-exam-hub-button-jumps-when-sheet-hides](#2026-12-23-exam-hub-button-jumps-when-sheet-hides), [2026-12-23-kgiu-compare-card-criteria-mixed-layout](#2026-12-23-kgiu-compare-card-criteria-mixed-layout), [2026-12-23-kgiu-table-lines-follow-cell-order-not-column](#2026-12-23-kgiu-table-lines-follow-cell-order-not-column), [2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll), [2026-12-23-notifications-heading-squeezed-by-actions](#2026-12-23-notifications-heading-squeezed-by-actions), [2026-12-24-ebook-reading-mode-long-string-overflows](#2026-12-24-ebook-reading-mode-long-string-overflows), [2026-12-24-toast-hidden-behind-dialog-scrim](#2026-12-24-toast-hidden-behind-dialog-scrim) |
+| `default-behaviour-unoverridden` | 11 · **lặp lại** | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background), [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking), [2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics](#2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics), [2026-12-23-exam-hub-button-jumps-when-sheet-hides](#2026-12-23-exam-hub-button-jumps-when-sheet-hides), [2026-12-23-kgiu-compare-card-criteria-mixed-layout](#2026-12-23-kgiu-compare-card-criteria-mixed-layout), [2026-12-23-kgiu-table-lines-follow-cell-order-not-column](#2026-12-23-kgiu-table-lines-follow-cell-order-not-column), [2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll), [2026-12-23-notifications-heading-squeezed-by-actions](#2026-12-23-notifications-heading-squeezed-by-actions), [2026-12-24-ebook-reading-mode-long-string-overflows](#2026-12-24-ebook-reading-mode-long-string-overflows), [2026-12-24-empty-text-touches-card-edge-on-phone](#2026-12-24-empty-text-touches-card-edge-on-phone), [2026-12-24-toast-hidden-behind-dialog-scrim](#2026-12-24-toast-hidden-behind-dialog-scrim) |
 | `transient-state-as-stable` | 6 · **lặp lại** | [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused), [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card), [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers), [2026-12-23-ebook-answers-say-missing-media-while-loading](#2026-12-23-ebook-answers-say-missing-media-while-loading), [2026-12-23-ebook-progressive-mount-anchor-overwrite](#2026-12-23-ebook-progressive-mount-anchor-overwrite), [2026-12-24-ebook-reopen-lands-off-saved-place](#2026-12-24-ebook-reopen-lands-off-saved-place) |
 | `unstable-dependency-loop` | 1 | [2026-12-23-reader-redraws-whole-chapter-on-scroll](#2026-12-23-reader-redraws-whole-chapter-on-scroll) |
-| `shared-change-unchecked-consumers` | 7 · **lặp lại** | [2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility), [2026-12-23-ebook-core-drew-published-books-differently](#2026-12-23-ebook-core-drew-published-books-differently), [2026-12-23-ebook-kgiu-bullet-rule-outranked-volume](#2026-12-23-ebook-kgiu-bullet-rule-outranked-volume), [2026-12-23-ebook-kgiu-css-names-core-utility](#2026-12-23-ebook-kgiu-css-names-core-utility), [2026-12-23-ebook-kgiu-reading-lost-held-column](#2026-12-23-ebook-kgiu-reading-lost-held-column), [2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change), [2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background) |
-| `partial-rollout` | 18 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment), [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph), [2026-12-23-class-hub-five-type-sizes-on-phone](#2026-12-23-class-hub-five-type-sizes-on-phone), [2026-12-23-ebook-fill-line-breaks-dropped-in-lines](#2026-12-23-ebook-fill-line-breaks-dropped-in-lines), [2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale), [2026-12-23-ebook-kgiu-ui11-reading-details](#2026-12-23-ebook-kgiu-ui11-reading-details), [2026-12-23-ebook-reader-missing-resolve-media-meta](#2026-12-23-ebook-reader-missing-resolve-media-meta), [2026-12-23-kgiu-later-blank-of-translation-shrinks](#2026-12-23-kgiu-later-blank-of-translation-shrinks), [2026-12-23-kgiu-reading-mode-locks-wrong-answers](#2026-12-23-kgiu-reading-mode-locks-wrong-answers), [2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule](#2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule), [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs), [2026-12-24-ebook-dark-rules-apply-on-light-reading-paper](#2026-12-24-ebook-dark-rules-apply-on-light-reading-paper), [2026-12-24-ebook-publish-client-shipped-before-migration](#2026-12-24-ebook-publish-client-shipped-before-migration), [2026-12-24-ebook-rule-table-squashed-by-short-words](#2026-12-24-ebook-rule-table-squashed-by-short-words) |
+| `shared-change-unchecked-consumers` | 9 · **lặp lại** | [2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility), [2026-12-23-ebook-core-drew-published-books-differently](#2026-12-23-ebook-core-drew-published-books-differently), [2026-12-23-ebook-kgiu-bullet-rule-outranked-volume](#2026-12-23-ebook-kgiu-bullet-rule-outranked-volume), [2026-12-23-ebook-kgiu-css-names-core-utility](#2026-12-23-ebook-kgiu-css-names-core-utility), [2026-12-23-ebook-kgiu-reading-lost-held-column](#2026-12-23-ebook-kgiu-reading-lost-held-column), [2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change), [2026-12-23-shared-shell-geometry-change-breaks-two-screens](#2026-12-23-shared-shell-geometry-change-breaks-two-screens), [2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360](#2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360), [2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background) |
+| `partial-rollout` | 19 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment), [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph), [2026-12-23-class-hub-five-type-sizes-on-phone](#2026-12-23-class-hub-five-type-sizes-on-phone), [2026-12-23-ebook-fill-line-breaks-dropped-in-lines](#2026-12-23-ebook-fill-line-breaks-dropped-in-lines), [2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale), [2026-12-23-ebook-kgiu-ui11-reading-details](#2026-12-23-ebook-kgiu-ui11-reading-details), [2026-12-23-ebook-reader-missing-resolve-media-meta](#2026-12-23-ebook-reader-missing-resolve-media-meta), [2026-12-23-kgiu-later-blank-of-translation-shrinks](#2026-12-23-kgiu-later-blank-of-translation-shrinks), [2026-12-23-kgiu-reading-mode-locks-wrong-answers](#2026-12-23-kgiu-reading-mode-locks-wrong-answers), [2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule](#2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule), [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs), [2026-12-24-ebook-dark-rules-apply-on-light-reading-paper](#2026-12-24-ebook-dark-rules-apply-on-light-reading-paper), [2026-12-24-ebook-publish-client-shipped-before-migration](#2026-12-24-ebook-publish-client-shipped-before-migration), [2026-12-24-ebook-rule-table-squashed-by-short-words](#2026-12-24-ebook-rule-table-squashed-by-short-words), [2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed](#2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed) |
 | `bulk-edit-collateral` | 0 | — |
 | `contract-mismatch` | 10 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error), [2026-12-23-ebook-core-cue-table-cell-lines-row-key](#2026-12-23-ebook-core-cue-table-cell-lines-row-key), [2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading), [2026-12-23-kgiu-translation-button-and-drawing-disagree](#2026-12-23-kgiu-translation-button-and-drawing-disagree), [2026-12-23-pencil-turns-black-after-merge](#2026-12-23-pencil-turns-black-after-merge), [2026-12-24-ebook-explanation-shown-in-two-languages](#2026-12-24-ebook-explanation-shown-in-two-languages), [2026-12-24-ebook-general-books-translations-never-drawn](#2026-12-24-ebook-general-books-translations-never-drawn), [2026-12-24-ebook-visible-text-skips-headings](#2026-12-24-ebook-visible-text-skips-headings) |
 | `access-control-gap` | 0 | — |
 | `environment-assumption` | 8 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug), [2026-12-23-ebook-layout-check-defaults-to-one-machine](#2026-12-23-ebook-layout-check-defaults-to-one-machine), [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load), [2026-12-23-ebook-tests-race-volume-import](#2026-12-23-ebook-tests-race-volume-import), [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load), [2026-12-24-rpc-names-test-rereads-every-source-file](#2026-12-24-rpc-names-test-rereads-every-source-file), [2026-12-24-shared-worker-test-waits-on-misread-ellipsis](#2026-12-24-shared-worker-test-waits-on-misread-ellipsis) |
-| `evidence-misleading` | 8 · **lặp lại** | [2026-12-23-ebook-kgiu-compare-cards-wrong-column](#2026-12-23-ebook-kgiu-compare-cards-wrong-column), [2026-12-23-ebook-kgiu-item-picture-column-file-width](#2026-12-23-ebook-kgiu-item-picture-column-file-width), [2026-12-23-ebook-kgiu-width-percent-picture-capped](#2026-12-23-ebook-kgiu-width-percent-picture-capped), [2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector), [2026-12-23-ebook-print-check-shrinking-column](#2026-12-23-ebook-print-check-shrinking-column), [2026-12-23-ebook-strict-guard-stripped-keys](#2026-12-23-ebook-strict-guard-stripped-keys), [2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule](#2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule), [2026-12-24-ebook-verify-live-flags-swipeable-tables](#2026-12-24-ebook-verify-live-flags-swipeable-tables) |
+| `evidence-misleading` | 9 · **lặp lại** | [2026-12-23-ebook-kgiu-compare-cards-wrong-column](#2026-12-23-ebook-kgiu-compare-cards-wrong-column), [2026-12-23-ebook-kgiu-item-picture-column-file-width](#2026-12-23-ebook-kgiu-item-picture-column-file-width), [2026-12-23-ebook-kgiu-width-percent-picture-capped](#2026-12-23-ebook-kgiu-width-percent-picture-capped), [2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector), [2026-12-23-ebook-print-check-shrinking-column](#2026-12-23-ebook-print-check-shrinking-column), [2026-12-23-ebook-strict-guard-stripped-keys](#2026-12-23-ebook-strict-guard-stripped-keys), [2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule](#2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule), [2026-12-24-ebook-verify-live-flags-swipeable-tables](#2026-12-24-ebook-verify-live-flags-swipeable-tables), [2026-12-24-locale-measurement-ran-in-vietnamese](#2026-12-24-locale-measurement-ran-in-vietnamese) |
 | `unmeasured-assumption` | 12 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced), [2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width), [2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip), [2026-12-23-ebook-kgiu-item-number-width](#2026-12-23-ebook-kgiu-item-number-width), [2026-12-23-ebook-kgiu-match-picture-overflow](#2026-12-23-ebook-kgiu-match-picture-overflow), [2026-12-23-ebook-kgiu-page-jump-lands-off-target](#2026-12-23-ebook-kgiu-page-jump-lands-off-target), [2026-12-23-kgiu-picture-legend-splits-word](#2026-12-23-kgiu-picture-legend-splits-word), [2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast](#2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast), [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds), [2026-12-24-ebook-chapter-studio-media-status-forbidden](#2026-12-24-ebook-chapter-studio-media-status-forbidden), [2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table) |
 | `requirement-misread` | 0 | — |
-| `visual-hierarchy-gap` | 6 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips), [2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs), [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges), [2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name), [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down) |
+| `visual-hierarchy-gap` | 8 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips), [2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs), [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges), [2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name), [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down), [2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment), [2026-12-24-short-title-wraps-beside-picture-in-notice](#2026-12-24-short-title-wraps-beside-picture-in-notice) |
 | `implicit-state-clobbered` | 1 | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) |
-| `verification-scope-gap` | 19 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list), [2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut), [2026-12-23-answer-sheet-numbers-fail-choice-list-guard](#2026-12-23-answer-sheet-numbers-fail-choice-list-guard), [2026-12-23-curated-heading-wraps-and-band-spacing](#2026-12-23-curated-heading-wraps-and-band-spacing), [2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout), [2026-12-23-ebook-core-book-presentation-leak](#2026-12-23-ebook-core-book-presentation-leak), [2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie), [2026-12-23-ebook-kgiu-dev-marker-in-bundle](#2026-12-23-ebook-kgiu-dev-marker-in-bundle), [2026-12-23-ebook-kgiu-missing-printed-text](#2026-12-23-ebook-kgiu-missing-printed-text), [2026-12-23-ebook-kgiu-phone-exercise-layout](#2026-12-23-ebook-kgiu-phone-exercise-layout), [2026-12-23-ebook-kgiu-question-lines-and-table-marks](#2026-12-23-ebook-kgiu-question-lines-and-table-marks), [2026-12-23-ebook-kgiu-undefined-css-variable](#2026-12-23-ebook-kgiu-undefined-css-variable), [2026-12-23-ebook-long-title-in-pill-wraps](#2026-12-23-ebook-long-title-in-pill-wraps), [2026-12-23-kgiu-correct-mark-squeezes-option-text](#2026-12-23-kgiu-correct-mark-squeezes-option-text), [2026-12-23-kgiu-reading-table-text-leaves-its-cell](#2026-12-23-kgiu-reading-table-text-leaves-its-cell), [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon), [2026-12-24-e2e-build-reused-after-package-edit](#2026-12-24-e2e-build-reused-after-package-edit), [2026-12-24-ebook-coverage-check-ignores-question-translations](#2026-12-24-ebook-coverage-check-ignores-question-translations) |
+| `verification-scope-gap` | 21 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list), [2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut), [2026-12-23-answer-sheet-numbers-fail-choice-list-guard](#2026-12-23-answer-sheet-numbers-fail-choice-list-guard), [2026-12-23-curated-heading-wraps-and-band-spacing](#2026-12-23-curated-heading-wraps-and-band-spacing), [2026-12-23-drill-label-shortened-against-spec-wording](#2026-12-23-drill-label-shortened-against-spec-wording), [2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout), [2026-12-23-ebook-core-book-presentation-leak](#2026-12-23-ebook-core-book-presentation-leak), [2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie), [2026-12-23-ebook-kgiu-dev-marker-in-bundle](#2026-12-23-ebook-kgiu-dev-marker-in-bundle), [2026-12-23-ebook-kgiu-missing-printed-text](#2026-12-23-ebook-kgiu-missing-printed-text), [2026-12-23-ebook-kgiu-phone-exercise-layout](#2026-12-23-ebook-kgiu-phone-exercise-layout), [2026-12-23-ebook-kgiu-question-lines-and-table-marks](#2026-12-23-ebook-kgiu-question-lines-and-table-marks), [2026-12-23-ebook-kgiu-undefined-css-variable](#2026-12-23-ebook-kgiu-undefined-css-variable), [2026-12-23-ebook-long-title-in-pill-wraps](#2026-12-23-ebook-long-title-in-pill-wraps), [2026-12-23-kgiu-correct-mark-squeezes-option-text](#2026-12-23-kgiu-correct-mark-squeezes-option-text), [2026-12-23-kgiu-reading-table-text-leaves-its-cell](#2026-12-23-kgiu-reading-table-text-leaves-its-cell), [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon), [2026-12-24-e2e-build-reused-after-package-edit](#2026-12-24-e2e-build-reused-after-package-edit), [2026-12-24-ebook-coverage-check-ignores-question-translations](#2026-12-24-ebook-coverage-check-ignores-question-translations), [2026-12-24-large-text-level-unmeasured-cuts-titles](#2026-12-24-large-text-level-unmeasured-cuts-titles) |
 | `spec-rule-gap` | 9 · **lặp lại** | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave), [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales), [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish), [2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position), [2026-12-24-ebook-admin-no-book-publish](#2026-12-24-ebook-admin-no-book-publish) |
 
 **`default-behaviour-unoverridden`** — Một mặc định của framework/trình duyệt/thư viện làm việc không mong muốn và code không ghi đè (router cuộn lên đầu, thanh cuộn hiện, vai trò ARIA mặc định).
@@ -361,6 +372,13 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `guard`: Luật row-misalign của verify-screen chặn hai thẻ cạnh nhau lệch hàng; đo mọi route dùng file đã sửa, không chỉ màn đang làm. ([2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change))
 - [ ] `test`: Phần chân của khối tối và của khung chờ luôn ở hàng 2 của lưới. ([2026-12-23-exam-hub-button-jumps-when-sheet-hides](#2026-12-23-exam-hub-button-jumps-when-sheet-hides))
 - [ ] `convention`: Phần tử của lưới mà hàng xóm có thể ẩn (theo cỡ chữ, bề rộng, lúc tải) phải ghi rõ hàng hoặc cột, không dựa vào xếp ô tự động. ([2026-12-23-exam-hub-button-jumps-when-sheet-hides](#2026-12-23-exam-hub-button-jumps-when-sheet-hides))
+- [ ] `test`: Test của khung khẳng định ba luật — khay của khối tối `mt-3` dưới md và chỉ đè lên từ md; đầu trang phẳng không khay luôn `pb-0 md:pb-0` dù màn truyền lề đáy; `width="reading"` đặt cùng trần bề rộng cho đầu trang và thân trang. ([2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment))
+- [ ] `test`: Test của từng màn — nhãn chi tiết truyện nằm ngoài hàng bìa và đứng trước hàng đó; /search khai cùng trần bề rộng cho đầu và thân; đầu trang /join căn giữa từ md; khay màn Học `mt-3 md:-mt-8`. ([2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment))
+- [ ] `test`: Test của trang kết quả khẳng định nút luyện lại mang nhãn "Luyện lại {count} câu sai, bỏ trống" và biểu tượng của nó có `max-md:hidden`. ([2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment))
+- [ ] `test`: Test của khối việc cần làm khẳng định dòng "Việc N trên M" có `block max-w-full truncate` và không còn `inline-flex`, nên không thể xuống hai dòng. ([2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment))
+- [ ] `convention`: DESIGN.md, mục "Khối tối toàn hệ thống", ghi ba luật của khung; màn không tự thêm lề đáy cho đầu trang phẳng và không thu hẹp thân trang bằng `bodyClassName`. ([2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment))
+- [ ] `process`: Đổi hình học của khung dùng chung thì ngoài `verify:site` cả site còn chụp và nhìn ảnh 360 và 1440 px của mọi màn dùng khung (không chỉ vài màn mẫu) trước khi báo xong, vì bộ đo không có luật cho khoảng trống thừa, góc bo bị che hay mép lệch cột. ([2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment))
+- [ ] `process`: Thu hẹp một khối chứa chữ thì đo các màn dùng khối đó với `--text-size xl` trên nhánh và trên bản build của `origin/main` (cùng danh sách dòng), rồi so tập lỗi; lượt đo cỡ thường không thấy dòng chữ vừa khít. ([2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment))
 - [ ] `guard`: Bảng chia đuôi Cao cấp: mọi ô không ở hàng cuối có vạch dưới, mọi ô không ở cột đầu có vạch trái; dòng chung của bảng so sánh có vạch trên và không có vạch dưới. ([2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule](#2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule))
 - [ ] `guard`: Tiêu chí của thẻ đứng dưới nhau, chữ và lời dịch cùng mép trái. ([2026-12-23-kgiu-compare-card-criteria-mixed-layout](#2026-12-23-kgiu-compare-card-criteria-mixed-layout))
 - [ ] `test`: Nhãn đáp án đúng nằm trong khung xếp dọc cùng chữ của lựa chọn. ([2026-12-23-kgiu-correct-mark-squeezes-option-text](#2026-12-23-kgiu-correct-mark-squeezes-option-text))
@@ -400,8 +418,15 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Màn đọc cuộn tới khối đã lưu sau khi khung thật của tập sách đã vẽ. ([2026-12-24-ebook-reopen-lands-off-saved-place](#2026-12-24-ebook-reopen-lands-off-saved-place))
 - [ ] `test`: Mọi kiểu bảng cuộn trên điện thoại phải có min-width cho cột trong responsive.css. ([2026-12-24-ebook-rule-table-squashed-by-short-words](#2026-12-24-ebook-rule-table-squashed-by-short-words))
 - [ ] `tooling`: Bài mới đo bằng reading-rules.mjs ở mọi ngôn ngữ của sách, không chỉ ngôn ngữ in. ([2026-12-24-ebook-rule-table-squashed-by-short-words](#2026-12-24-ebook-rule-table-squashed-by-short-words))
+- [ ] `process`: Khi đặt `Empty` trong thẻ `flush`, thẻ mang lề `max-md:px-5`; chạy lại câu tìm ở mục similar khi thêm màn trống mới. ([2026-12-24-empty-text-touches-card-edge-on-phone](#2026-12-24-empty-text-touches-card-edge-on-phone))
+- [ ] `test`: Test của hàng lời chào giữ lời chào và tên ở hai dòng trên điện thoại. ([2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360](#2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360))
+- [ ] `process`: Khi sửa, đo lại /study ở 360, 390 và 412 px với 2 và 3 việc trên cả nhánh và `main`; mọi chữ `main` hiện đủ thì nhánh cũng phải hiện đủ, và nút chính với cụm mũi tên cùng một hàng. ([2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360](#2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360))
+- [ ] `process`: Đổi bề rộng của một khung dùng chung thì so ảnh với `main` cho mọi nơi dùng trước khi báo xong; verify:site không coi chữ bị cắt bằng dấu ba chấm là lỗi. ([2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360](#2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360))
 - [ ] `guard`: check-layout-fields đo tương phản mọi chữ của chương thật với nền của nó, từng bản dịch, nền sáng và tối; dưới 3:1 là sai. Chữ trên tranh hay nét vẽ không được đo, phải nhìn ảnh. ([2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background))
 - [ ] `test`: Trang thử có chữ chìm, chữ mờ, chữ trên tranh, nút tắt; luật phải báo đúng chữ chìm ở đúng nền. ([2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background))
+- [ ] `process`: Chờ chủ dự án chọn số mức cỡ chữ. Gộp còn một mức to thì mức đó dùng `large-type:` và `--spacing` cố định, và `--text-size` của verify-screen phải nhận đủ mọi mức có trong Cài đặt (test đối chiếu với TEXT_SIZES của app). Giữ bốn mức thì bật `large-type:` cho cả `lg` và đo thêm `lg`. ([2026-12-24-large-text-level-unmeasured-cuts-titles](#2026-12-24-large-text-level-unmeasured-cuts-titles))
+- [ ] `test`: Test của StageNotice giữ tiêu đề rộng hết khối và hình ở hàng của câu dẫn trên điện thoại. ([2026-12-24-short-title-wraps-beside-picture-in-notice](#2026-12-24-short-title-wraps-beside-picture-in-notice))
+- [ ] `process`: Script đo tạm một màn dùng lại hàm của scripts/verify-screen-*.mjs thay vì chỉ kiểm một điều. ([2026-12-24-short-title-wraps-beside-picture-in-notice](#2026-12-24-short-title-wraps-beside-picture-in-notice))
 - [ ] `test`: Toast nằm trên lớp mờ và nội dung của AlertDialog, Dialog, Sheet; đóng toast không đóng hộp thoại. ([2026-12-24-toast-hidden-behind-dialog-scrim](#2026-12-24-toast-hidden-behind-dialog-scrim))
 
 **`verification-gap`** — Kiểm chứng sai hoặc thiếu: ảnh gây hiểu lầm, chưa chụp, đo sai, báo xong khi chưa kiểm
@@ -410,6 +435,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `process`: Điều tra riêng từng nhóm; không nới ngưỡng hay tắt test để lượt đêm xanh. ([2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size))
 - [ ] `guard`: Guard có sẵn chặn mảng số mới trong ui/ và screens/ tới khi được ghi lý do. ([2026-12-23-answer-sheet-numbers-fail-choice-list-guard](#2026-12-23-answer-sheet-numbers-fail-choice-list-guard))
 - [ ] `process`: Kế hoạch có tạo file mới trong ui/ hoặc screens/ thì bước kiểm của việc đó chạy thêm src/shared/lib và src/shared/styles, nơi đặt các contract test quét cả repo. ([2026-12-23-answer-sheet-numbers-fail-choice-list-guard](#2026-12-23-answer-sheet-numbers-fail-choice-list-guard))
+- [ ] `test`: Test của trang kết quả khẳng định nhãn nút luyện lại có cả "sai" và "bỏ trống" (dẫn TPK-CLI-57 trong tên test), nên rút mất một ý sẽ đỏ. ([2026-12-23-drill-label-shortened-against-spec-wording](#2026-12-23-drill-label-shortened-against-spec-wording))
+- [ ] `process`: Trước khi đổi chữ của một nút hay tiêu đề, chạy `rg -n "<chuỗi cũ>" docs/product docs/screens DESIGN.md`; chuỗi được một luật trích thì giữ đủ ý của luật và sửa tên trong luật cùng thay đổi. ([2026-12-23-drill-label-shortened-against-spec-wording](#2026-12-23-drill-label-shortened-against-spec-wording))
 - [ ] `guard`: 5 guard tĩnh G-a..G-e trong architecture-guard.test.ts + architecture-guard-checks.ts (kèm ca vi phạm cố ý cho từng luật) chặn token riêng trong Core, AST đọc appearance trong Core, vượt trần dòng, thành viên boolean trên *Strategy và selector bám thẻ con trong series/volume CSS. ([2026-12-23-ebook-core-book-presentation-leak](#2026-12-23-ebook-core-book-presentation-leak))
 - [ ] `convention`: Bổ sung mục 2026-12-23 vào ADR-0011, cập nhật ebook-core-strategy-design.md và thêm bảng 'Muốn thêm kiểu trình bày thì sửa ở đâu' vào book-design-guide.md. ([2026-12-23-ebook-core-book-presentation-leak](#2026-12-23-ebook-core-book-presentation-leak))
 - [ ] `process`: Sửa CSS của kit cũng chạy đủ test kit (`all.sh`, khoảng 50 giây) trước commit; máy kiểm kiến trúc là test chặn. ([2026-12-23-ebook-kgiu-css-names-core-utility](#2026-12-23-ebook-kgiu-css-names-core-utility))
@@ -425,6 +452,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `process`: App gọi RPC hoặc cột mới thì áp migration trước khi merge vào main; chủ dự án bảo merge mà migration chưa áp thì hỏi việc áp trước. ([2026-12-24-ebook-publish-client-shipped-before-migration](#2026-12-24-ebook-publish-client-shipped-before-migration))
 - [ ] `test`: Test màn dùng client từ chối mọi lệnh đọc media_assets như server thật, không giả lập hàm đọc. ([2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table))
 - [ ] `test`: Mọi tên khối trong check-visible-text.mjs phải là khối có thật của schema. ([2026-12-24-ebook-visible-text-skips-headings](#2026-12-24-ebook-visible-text-skips-headings))
+- [ ] `process`: Công cụ đo có tham số trạng thái (ngôn ngữ, cỡ chữ, ngoại tuyến) phải tự kiểm trang đã vào đúng trạng thái đó và báo đỏ khi không. ([2026-12-24-locale-measurement-ran-in-vietnamese](#2026-12-24-locale-measurement-ran-in-vietnamese))
 - [ ] `test`: Proxy giả trả lời chậm 200 ms nên bước chờ không có tác dụng làm test đỏ mọi lần, không tuỳ tốc độ máy. ([2026-12-24-shared-worker-test-waits-on-misread-ellipsis](#2026-12-24-shared-worker-test-waits-on-misread-ellipsis))
 
 **`performance`** — Hiệu năng: giả định nhanh hơn mà đo không đúng, hoặc chậm đi
@@ -484,6 +512,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Bảng tự viết có `rowSpan`, `colSpan`, tiêu đề gộp và tiêu chí hai tầng chạy qua cùng phép so. ([2026-12-23-ebook-kgiu-compare-cards-wrong-column](#2026-12-23-ebook-kgiu-compare-cards-wrong-column))
 - [ ] `convention`: Quy ước test của app web: kết quả nằm sau một `import()` động thì nạp module đó trong `beforeAll`, không tăng timeout. ([2026-12-23-ebook-tests-race-volume-import](#2026-12-23-ebook-tests-race-volume-import))
 - [ ] `process`: Tái hiện khi máy bận rồi đổi chỗ chờ theo thời gian thành chờ theo điều kiện; không tăng timeout để che. ([2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load))
+- [ ] `test`: Test của khung khẳng định khung bọc của đầu trang phẳng có `overflow-x-clip` và khay của khối tối giữ `mx-4` trên điện thoại. ([2026-12-23-shared-shell-geometry-change-breaks-two-screens](#2026-12-23-shared-shell-geometry-change-breaks-two-screens))
+- [ ] `process`: Sửa lề, bề rộng hay vị trí trong `shared/ui/page-shells.tsx` thì chạy `pnpm verify:site --final yes` cho cả site (gồm route quản trị dùng lại view của người học) trước khi commit, không chỉ các màn mẫu. ([2026-12-23-shared-shell-geometry-change-breaks-two-screens](#2026-12-23-shared-shell-geometry-change-breaks-two-screens))
 - [ ] `test`: Server từ chối xuất bản sách chưa có chương phát hành hoặc chưa có ngôn ngữ dịch xuất bản, qua cả fc_ebooks_publish_book lẫn fc_ebooks_upsert_book. ([2026-12-24-ebook-admin-no-book-publish](#2026-12-24-ebook-admin-no-book-publish))
 - [ ] `test`: Trang cuốn sách có nút xuất bản với hộp kiểm tra; form sửa chỉ có "Đã xuất bản" khi sách đã xuất bản. ([2026-12-24-ebook-admin-no-book-publish](#2026-12-24-ebook-admin-no-book-publish))
 - [ ] `convention`: Test quét toàn repo đọc tệp một lần lúc nạp, không đọc trong từng ca. ([2026-12-24-rpc-names-test-rereads-every-source-file](#2026-12-24-rpc-names-test-rereads-every-source-file))
@@ -508,6 +538,12 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Tới cuối chương thì ghi ngay, cuộn ngược lên vẫn giữ dấu đã đọc. ([2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position))
 - [ ] `test`: Chương đã đọc tính trọn trong % của truyện dù chỗ đọc ở đâu. ([2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position))
 - [ ] `test`: Bản ghi trước lần đặt lại không đưa dấu đã đọc trở lại; đọc lại sau đó thì tính. ([2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position))
+
+**`scope-miss`** — Thiếu hoặc thừa chức năng so với phạm vi đã chốt
+
+- [ ] `test`: Test của StageNotice và của từng hub kiểm khối tối và nút đặc màu ở trạng thái trống và lỗi. ([2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed](#2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed))
+- [ ] `convention`: DESIGN.md mục "Khối tối toàn hệ thống" ghi mọi mục menu có khối tối ở mọi trạng thái. ([2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed](#2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed))
+- [ ] `process`: Bản thiết kế một hub liệt kê mọi trạng thái trong sổ màn và ảnh gửi duyệt có cả màn trống và màn lỗi. ([2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed](#2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed))
 
 ## Chi tiết từng lỗi
 
@@ -1833,6 +1869,46 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `convention`: Luật Loại A của skill nêu tỷ lệ vật thật, hai mặt sáng tối và cổng 6 hình mẫu có hình đang dùng đặt cạnh để so. (`.claude/skills/tactile-clay-svg/SKILL.md`)
 - **File liên quan:** `apps/web/src/shared/ui/illustration/still-life-parts.tsx`, `apps/web/src/shared/ui/illustration/cover-illustration.tsx`, `.claude/skills/tactile-clay-svg/SKILL.md`
 - **Thẻ:** `illustration`, `svg`, `deck-cover`, `style`
+
+<a id="2026-12-23-drill-label-shortened-against-spec-wording"></a>
+### 2026-12-23-drill-label-shortened-against-spec-wording — Rút nhãn nút "Luyện lại câu sai hoặc bỏ trống" thành "câu chưa đúng" làm mất chữ "bỏ trống" mà luật TPK-CLI-57 đã chốt
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** exams
+- **Triệu chứng:**
+  Trong lúc sửa nhãn nút luyện lại bị tràn trên điện thoại (mục `2026-12-23-flat-heads-phone-tray-gap-and-alignment`), agent rút chuỗi tiếng Việt `exam.result.drillCta`
+  từ "Luyện lại {count} câu sai hoặc bỏ trống" thành "Luyện lại {count} câu chưa đúng". Bản này nằm trong cây làm việc, đã qua test, typecheck, lint và đã chụp ảnh, chưa commit.
+  Luật TPK-CLI-57 (chủ dự án chốt 2026-12-21) tách câu sai với câu bỏ trống: kho câu sai chỉ nhận câu trả lời sai, câu bỏ trống luyện lại bằng đúng nút này, và đặc tả gọi nút bằng tên "Luyện lại câu sai hoặc bỏ trống".
+  Trang Câu sai lại dùng "câu chưa đúng" cho riêng câu sai (`exam.mistakes.emptyBody`), nên cùng một cụm từ sẽ mang hai nghĩa ở hai màn.
+- **Nguyên nhân trực tiếp:**
+  Nhãn mới được chọn theo bề rộng (230,6 px trong 250 px chỗ) và theo một chuỗi có sẵn trong app, không đối chiếu với đặc tả nghiệp vụ nơi nhãn cũ được trích nguyên văn.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Nhãn mới bỏ chữ "bỏ trống" vì agent coi đây là việc rút chữ cho vừa nút, một sửa đổi thuần trình bày.
+  2. Agent chỉ tìm chuỗi cũ trong test (không test nào khẳng định) rồi sửa; bước tìm trong `docs/product` chạy sau khi đã đổi, đo và chụp ảnh, tức là quá muộn so với lúc chọn chữ.
+  3. Quy trình sửa chuỗi i18n không có bước nào buộc tra đặc tả trước. AGENTS.md miễn đăng ký sổ màn cho việc sửa chuỗi i18n, test không khẳng định nhãn, và bộ đo giao diện chỉ đo bề rộng, nên một nhãn sai ý vẫn xanh ở mọi kiểm tra.
+- **Nguyên nhân gốc:**
+  Đổi chữ trên nút được coi là việc trình bày nên không tra đặc tả nghiệp vụ trước khi chọn chữ; không kiểm tra tự động nào nối nhãn nút với luật đã trích tên nó.
+- **Cách sửa:**
+  Nhãn tiếng Việt thành "Luyện lại {count} câu sai, bỏ trống": giữ đủ hai ý, chỉ đổi "hoặc" thành dấu phẩy. Để vừa nút 296 px trên điện thoại, biểu tượng trang trí của nút ẩn dưới `md` (nhãn 218,8 px trong 250 px chỗ; số câu ba chữ số 231,9 px).
+  Tên nút trong TPK-CLI-57 cập nhật theo nhãn mới, ghi rõ ý không đổi. Chuỗi tiếng Anh và tiếng Hàn không đổi (tiếng Hàn vẫn ghi "틀리거나 비운").
+- **Phát hiện thế nào:**
+  Trước khi commit, agent tìm chuỗi cũ trong tài liệu để xem còn chỗ nào nhắc nhãn cũ:
+  `rg -n "sai hoặc bỏ trống" apps/web/src docs/screens docs/product DESIGN.md` ra `docs/product/features/topik-exam-client.md:153` (TPK-CLI-57).
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Chỉ nút luyện lại ở trang kết quả bài thi (`exam-score-sheet.tsx`); trang kết quả thử đề không có nút này.
+  - Đã kiểm: Test mới của trang kết quả (đỏ rồi xanh); đo nhãn trên bản build e2e ở 360 và 1440 px; nhìn ảnh 360 px. (`apps/web/src/features/exams/ui/exam-result-view.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `git diff origin/main -- apps/web/src/l10n/messages | rg "^[-+] '" (mọi chuỗi i18n mà PR 35 đổi) rg -o 'nút "[^"]{6,60}"' docs/product (mọi tên nút được đặc tả trích nguyên văn)`
+  - `not_applicable` Các chuỗi i18n khác trong PR 35: PR 35 chỉ đổi đúng một chuỗi, `exam.result.drillCta` tiếng Việt; không còn chuỗi nào khác để đối chiếu.
+  - Kết luận: Đặc tả trích tên 40 nút; trong PR này chỉ nút luyện lại bị đổi chữ và đã khớp lại với TPK-CLI-57.
+- **Phòng ngừa:**
+  - `test`: Test của trang kết quả khẳng định nhãn nút luyện lại có cả "sai" và "bỏ trống" (dẫn TPK-CLI-57 trong tên test), nên rút mất một ý sẽ đỏ. (`apps/web/src/features/exams/ui/exam-result-view.test.tsx`)
+  - `process`: Trước khi đổi chữ của một nút hay tiêu đề, chạy `rg -n "<chuỗi cũ>" docs/product docs/screens DESIGN.md`; chuỗi được một luật trích thì giữ đủ ý của luật và sửa tên trong luật cùng thay đổi.
+- **File liên quan:** `apps/web/src/l10n/messages/exams.ts`, `apps/web/src/features/exams/ui/exam-score-sheet.tsx`, `apps/web/src/features/exams/ui/exam-result-view.test.tsx`, `docs/product/features/topik-exam-client.md`
+- **Tham chiếu:** PR #35
+- **Thẻ:** `i18n`, `button-label`, `business-rule`, `exam-result`, `tpk-cli-57`
 
 <a id="2026-12-23-ebook-answers-say-missing-media-while-loading"></a>
 ### 2026-12-23-ebook-answers-say-missing-media-while-loading — Câu đã chấm hiện "Thiếu media ngoại tuyến" trong lúc ảnh và âm thanh còn đang tải
@@ -3291,6 +3367,76 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **File liên quan:** `apps/web/src/features/exams/ui/exam-hub-stage.tsx`
 - **Thẻ:** `grid`, `auto-placement`, `large-type`, `skeleton`, `exams`
 
+<a id="2026-12-23-flat-heads-phone-tray-gap-and-alignment"></a>
+### 2026-12-23-flat-heads-phone-tray-gap-and-alignment — Sau khi làm phẳng đầu trang, ô nổi che góc bo của khối tối trên điện thoại, đầu trang phẳng thừa khoảng trống, tiêu đề lệch cột hẹp, nhãn và dòng chữ trong khối tối bị bóp
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `visual-hierarchy-gap`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** shell, home, exams, stories, decks, classes
+- **Triệu chứng:**
+  Trên bản đầu của PR 35 (khối tối cách A, đầu trang phẳng), nhìn ảnh 39 màn ở 360 và 1440 px:
+  1. Điện thoại, /study, trang kết quả bài thi và kết quả thử đề: ô nổi rộng đúng bằng khối tối và đè lên mép dưới của nó, che mất hai góc bo dưới; khối trông như bị cắt ngang.
+  2. Điện thoại, /stories/$storyId: bốn nhãn (cấp, thể loại, "Dịch song song", "Từ được chú giải") xếp thành 4 hàng cạnh bìa, khối cao 472 px (trước PR: 3 hàng).
+     Cùng nguyên nhân: nút "Luyện lại 44 câu sai hoặc bỏ trống" ở trang kết quả có nhãn rộng 283 px trong nút chỉ còn 250 px chỗ, nhãn tràn vào lề và gần chạm mép nút.
+  3. Mọi đầu trang phẳng không có ô nổi (Câu sai, Trợ giúp, Cài đặt, Menu, Thông báo, Chuỗi ngày...): dòng cuối của đầu trang cách khối đầu tiên 40–61 px trên điện thoại và 56–83 px trên máy tính, trong khi màn có ô nổi chỉ cách 16 px.
+  4. Máy tính, /search và /join/$token: tiêu đề bắt đầu ở 120 px và 336 px trong khi cột nội dung bên dưới bắt đầu ở 264 px và 440 px.
+  5. Điện thoại, cỡ chữ "Rất lớn", /study: dòng "Việc 1 trên 3, lượt học đang dở" trong khối tối xuống hai dòng (một chữ rơi xuống), làm tiêu đề của các việc lệch nhau 26 px khi chuyển việc. Trên `main` dòng này vừa một dòng.
+- **Nguyên nhân trực tiếp:**
+  1. Khung đặt khay nổi của khối tối `mx-4` (bằng lề của khối) và kéo khay lên −24 px ở mọi bề rộng: dưới `md` khay rộng bằng khối nên phủ kín mép dưới và hai góc bo.
+  2. Khối tối trên điện thoại hẹp đi 32 px (cách mép 16 px mỗi bên). Cột chữ cạnh bìa truyện còn 190 px, không đủ cho hai nhãn một hàng (86,8 + 8 + 102 px); nút rộng 296 px không đủ cho nhãn 283 px.
+     Cùng cơ chế cho điểm 5: ở cỡ chữ Rất lớn ba cụm dài nhất của dòng "Việc N trên M" rộng 283–297 px, cộng 26 px lề và viền của viên là 309–323 px, vừa 328 px của `main` nhưng không vừa 296 px của khối mới; dòng này là dòng duy nhất trong khối không khoá một dòng.
+  3. Đầu trang phẳng giữ lề đáy của dải tối cũ (`pb-6 md:pb-8..10`, vốn là phần nền tối dưới chữ), cộng với lề trên của thân trang (`pt-6 md:pt-8`): hai lề cộng lại sau khi nền tối biến mất.
+  4. Hai màn thu hẹp thân trang bằng `bodyClassName` (`max-w-240`, `max-w-180`) còn đầu trang vẫn rộng theo trang; khi còn dải tối thì dải che đi sự lệch này.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Bốn chỗ xấu xuất hiện vì phần đầu trang được đổi hình (dải tối dính mép thành khối bo cách mép, hoặc thành chữ trên nền trang) nhưng lề, độ kéo của khay và bề rộng cột vẫn là số của hình cũ.
+  2. Các số đó nằm rải ở từng màn (lề đáy viết tay trong hơn hai chục view, bề rộng thân trang trong `bodyClassName`) và khung không giữ luật nào về khoảng cách đầu trang tới thân hay về bề rộng đầu trang theo thân, nên đổi khung không kéo các màn theo.
+  3. Bản đầu được kiểm bằng `verify:site` cho cả site và ảnh của 11 màn. Bộ đo không có luật nào cho góc bo bị che, khoảng trống thừa hay mép tiêu đề lệch cột, nên 188/199 dòng sạch không nói gì về bốn chỗ này; chỉ khi chụp và nhìn đủ 39 màn đã đổi mới thấy.
+- **Nguyên nhân gốc:**
+  Đổi hình của phần đầu trang ở khung dùng chung mà không thiết kế lại lề, khay và bề rộng ở hình mới; các số đó do từng màn tự giữ nên khung không ép được, và phép đo tự động không nhìn thấy loại lỗi này. Việc nhìn ảnh mọi màn đã đổi chưa phải là một bước trước khi báo xong.
+- **Cách sửa:**
+  Khung `StagePageShell` giữ ba luật thay cho từng màn:
+  - Khay của khối tối dưới `md` nằm dưới khối, cách 12 px (`mt-3`), từ `md` mới đè lên (`md:-mt-10` / `md:-mt-8`). Ba màn có khối tối kèm khay bỏ lề đáy dành cho phần đè lên dưới `md` (home-view `pb-4`, exam-result-view và khung đang tải của deck-detail-view `pb-6`).
+  - Đầu trang phẳng không có khay luôn `pb-0 md:pb-0` (ghi đè sau `bandClassName`): khoảng tới thân trang là lề trên của thân, 24 px và từ `md` 32 px. Xoá lề đáy thừa ở 21 file (12 `bandClassName`, 9 khối bọc bên trong đầu trang).
+  - Thêm `width="reading"`: đầu trang và thân trang cùng trần 960 px; /search dùng nó thay cho `max-w-240` trong `bodyClassName`.
+  Từng màn:
+  - /join/$token: chữ đầu trang căn giữa từ `md` (`md:items-center md:text-center`), cùng trục với vé và thẻ ở giữa; điện thoại vẫn căn trái. Không thu cột tiêu đề về 560 px vì tiêu đề xuống 2 dòng, đẩy nút "Vào lớp" xuống khoảng 90 px.
+  - /stories/$storyId: danh sách nhãn ra khỏi cột cạnh bìa, nằm trên hàng bìa và tiêu đề, dùng cả bề rộng khối; biểu tượng của nhãn "Dịch song song" ẩn dưới `md` (nhãn 154,4 px còn 130,4 px) để hai nhãn dài vừa một hàng. Nhãn còn 2 hàng, khối cao 447 px.
+  - /study: dòng "Việc N trên M" trong khối tối luôn một dòng, thiếu chỗ thì cắt bằng dấu ba chấm (`block max-w-full truncate`), như mọi dòng chữ khác của khối; chỉ cắt ở cỡ chữ Rất lớn trên 360 px, trình đọc màn hình vẫn đọc đủ.
+  - Nút luyện lại ở trang kết quả: chuỗi tiếng Việt `exam.result.drillCta` rút thành "Luyện lại {count} câu sai, bỏ trống" (giữ đủ hai ý của TPK-CLI-57) và biểu tượng của nút ẩn dưới `md`; nhãn 218,8 px trong 250 px chỗ (số câu ba chữ số: 231,9 px). Đặc tả TPK-CLI-57 cập nhật tên nút. Bản rút đầu tiên ("câu chưa đúng") bị bỏ, xem mục `2026-12-23-drill-label-shortened-against-spec-wording`.
+- **Phát hiện thế nào:**
+  Chủ dự án yêu cầu "Chụp ảnh các phần thay đổi theo A". Agent chụp 39 màn (trước, sau sáng, sau tối) ở 360 và 1440 px, ghép thành 12 ảnh và nhìn từng ảnh: thấy bốn chỗ trên, báo chủ dự án.
+  Chủ dự án trả lời: "Sửa 4 điểm đó đi".
+  Số đo lấy bằng script Playwright trên bản build e2e: khoảng cách từ mép dưới của chữ cuối trong đầu trang tới khối kế tiếp, mép trái của tiêu đề và của khối đầu thân trang, bề rộng từng nhãn và chỗ trống của nhãn trong nút.
+  Điểm 5 lộ ra khi đo 24 dòng của các màn đã đổi với `--text-size xl` rồi đo cùng các dòng trên một bản build của `origin/main`: 4 dòng của /study đỏ ở nhánh mà sạch ở `main` (orphan và "slide steady").
+- **Vì sao lọt qua các kiểm tra:**
+  `verify:site` chỉ có luật cho tràn ngang, vỡ dòng, điều khiển bị cắt, chữ bị che, axe, font; không có luật cho khoảng cách đầu trang tới thân, góc bo bị che hay mép tiêu đề so với cột.
+  Test của khung kiểm class nên xanh với mọi con số. Ở bản đầu agent chỉ nhìn 11 trong 39 màn đã đổi.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Mọi màn dùng StagePageShell (53 nơi dùng, gồm route quản trị dùng lại view của người học); ba màn có khối tối kèm khay trên điện thoại; mọi đầu trang phẳng không có khay.
+  - Đã kiểm: `pnpm verify:site --final yes` cho cả site trên bản build cuối của các điểm 1–4: 197/199 dòng sạch; hai dòng đỏ là lỗi cũ đã có mục mở (`2026-12-23-deck-detail-rows-near-miss-edges`, `2026-12-23-admin-support-search-placeholder-cut`). 24 dòng của 15 màn đã đổi ở 768 và 1024 px: 21 sạch; 3 dòng đỏ đều là tab "Giảng dạy" nằm dưới biểu tượng đồng bộ ở 768 px (mục mở `2026-12-23-top-bar-last-tab-under-search-icon`). Cùng 24 dòng ở cỡ chữ Rất lớn, so với bản build của `origin/main`: sau khi sửa điểm 5, 7 dòng của /study cho đúng tập lỗi của `main` (4 dòng đỏ có sẵn: lưới ở trạng thái đang tải, tiêu đề thông báo đồng bộ, tab "Giảng dạy", khoảng trống ở 1440 px), và sạch 7/7 ở cỡ thường. Các màn khác đã có cùng tập lỗi với `main` từ trước điểm 5. Nhìn ảnh 360 và 1440 px chế độ sáng của 39 màn, ảnh chế độ tối của 6 màn, ảnh cỡ chữ Rất lớn của 4 màn. Unit test cạnh 28 file đã đổi xanh. (`apps/web/src/shared/ui/page-shells.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "<StagePageShell" apps/web/src (53 nơi dùng) và ba phép đo Playwright trên bản build e2e: (a) 39 màn dùng khung ở 360 và 1440 px: khoảng cách chữ cuối đầu trang tới khối kế tiếp, mép trái tiêu đề và mép trái khối đầu thân trang; (b) 77 route của người học ở 360 và 1440 px: mọi nút `whitespace-nowrap` có nhãn rộng hơn chỗ trống bên trong lề của nút; (c) rg -n "bodyClassName=" apps/web/src | rg "max-w" (màn thu hẹp thân trang).`
+  - `fixed` 26 route có đầu trang phẳng không khay (Cài đặt và 8 trang con, Câu sai, Trợ giúp, Menu, Thông báo, Mở đề, Đấu trường, Bộ thẻ mẫu, kết quả bài giao, lớp của giáo viên, Chuỗi ngày...): Sau sửa đều 24 px ở 360 và 32 px ở 1440; /stats/streak và lớp của giáo viên đo ra 37/49 và 24/43 vì phép đo lấy mép chữ bên trong ô số liệu và ô biểu tượng, mép ô vẫn cách 24/32.
+  - `fixed` /study, dòng "Việc N trên M" ở cỡ chữ Rất lớn: Điểm 5; đo bằng `--text-size xl` trên nhánh và trên bản build của `origin/main`. → apps/web/src/features/home/ui/home-next-object.test.tsx
+  - `not_applicable` Nhãn nút luyện lại ở cỡ chữ Rất lớn, 360 px: Nhãn mới rộng xấp xỉ bằng nút nên chạm sát hai mép viên; trên `main` nhãn cũ đã tràn ra ngoài nút ở cỡ chữ này. Không tệ hơn `main`, bộ đo báo sạch; chưa sửa trong PR 35.
+  - `not_applicable` /ebooks/$ebookId (nhãn cạnh bìa trong khối tối): Chỉ có một nhãn cạnh bìa, không xếp chồng; ảnh 360 px bình thường.
+  - `not_applicable` Trang kết quả thử đề của giáo viên (hai nút xếp dọc trên điện thoại): Nhãn hai nút rộng 140 và 54 px trong 250 px chỗ; xếp dọc giống trang kết quả bài thi của người học, không tràn.
+  - `not_applicable` Các nút khác bị phép đo (b) báo (Trước, Câu tiếp, Thêm ghi chú, Chọn câu, liên kết bỏ qua): Đều là nút biểu tượng có nhãn ẩn (`sr-only`) hoặc liên kết bỏ qua 1 px; phép đo tính cả chữ ẩn. Không nút nào có nhãn hiện tràn lề.
+  - `fixed` Màn thu hẹp thân trang bằng bodyClassName: Chỉ có /search và /join/$token; sau sửa mép tiêu đề /search là 264 px bằng mép cột, tâm tiêu đề /join là 720 px bằng tâm thẻ.
+  - `not_applicable` Trang chi tiết bộ thẻ và trang soạn đề (khối tối riêng, không qua StagePageShell): Không dùng khung này nên không đổi trong PR 35; việc có giữ khối tối riêng của chúng hay không là câu hỏi còn chờ chủ dự án (ghi ở biên bản 2026-12-23-ui-polish-meeting-minutes.md).
+- **Phòng ngừa:**
+  - `test`: Test của khung khẳng định ba luật — khay của khối tối `mt-3` dưới md và chỉ đè lên từ md; đầu trang phẳng không khay luôn `pb-0 md:pb-0` dù màn truyền lề đáy; `width="reading"` đặt cùng trần bề rộng cho đầu trang và thân trang. (`apps/web/src/shared/ui/page-shells.test.tsx`)
+  - `test`: Test của từng màn — nhãn chi tiết truyện nằm ngoài hàng bìa và đứng trước hàng đó; /search khai cùng trần bề rộng cho đầu và thân; đầu trang /join căn giữa từ md; khay màn Học `mt-3 md:-mt-8`. (`apps/web/src/features/stories/ui/story-page-view.test.tsx`)
+  - `test`: Test của trang kết quả khẳng định nút luyện lại mang nhãn "Luyện lại {count} câu sai, bỏ trống" và biểu tượng của nó có `max-md:hidden`. (`apps/web/src/features/exams/ui/exam-result-view.test.tsx`)
+  - `test`: Test của khối việc cần làm khẳng định dòng "Việc N trên M" có `block max-w-full truncate` và không còn `inline-flex`, nên không thể xuống hai dòng. (`apps/web/src/features/home/ui/home-next-object.test.tsx`)
+  - `convention`: DESIGN.md, mục "Khối tối toàn hệ thống", ghi ba luật của khung; màn không tự thêm lề đáy cho đầu trang phẳng và không thu hẹp thân trang bằng `bodyClassName`. (`DESIGN.md`)
+  - `process`: Đổi hình học của khung dùng chung thì ngoài `verify:site` cả site còn chụp và nhìn ảnh 360 và 1440 px của mọi màn dùng khung (không chỉ vài màn mẫu) trước khi báo xong, vì bộ đo không có luật cho khoảng trống thừa, góc bo bị che hay mép lệch cột.
+  - `process`: Thu hẹp một khối chứa chữ thì đo các màn dùng khối đó với `--text-size xl` trên nhánh và trên bản build của `origin/main` (cùng danh sách dòng), rồi so tập lỗi; lượt đo cỡ thường không thấy dòng chữ vừa khít.
+- **File liên quan:** `apps/web/src/shared/ui/page-shells.tsx`, `apps/web/src/shared/ui/page-shells.test.tsx`, `apps/web/src/features/stories/ui/story-page-view.tsx`, `apps/web/src/features/decks/ui/search-view.tsx`, `apps/web/src/features/classes/ui/join-by-link-view.tsx`, `apps/web/src/features/home/ui/home-view.tsx`, `apps/web/src/features/home/ui/home-next.tsx`, `apps/web/src/features/exams/ui/exam-result-view.tsx`, `apps/web/src/features/exams/ui/exam-score-sheet.tsx`, `apps/web/src/l10n/messages/exams.ts`
+- **Tham chiếu:** PR #35
+- **Thẻ:** `stage-page-shell`, `flat-page-head`, `tray`, `dark-block`, `spacing`, `alignment`, `story-detail`, `button-label`
+
 <a id="2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule"></a>
 ### 2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule — Bảng Cao cấp vẫn thiếu vạch ngang ở hàng nằm cạnh ô gộp, bảng so sánh CC 102 kẻ vạch dưới thay vì trên dòng chung
 
@@ -3914,6 +4060,46 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **File liên quan:** `apps/web/src/features/review/screens/review-flow.integration.test.tsx`
 - **Thẻ:** `flaky`, `gate`, `vitest`
 
+<a id="2026-12-23-shared-shell-geometry-change-breaks-two-screens"></a>
+### 2026-12-23-shared-shell-geometry-change-breaks-two-screens — Đổi lề của khung trang dùng chung (StagePageShell) làm trang soát đề của quản trị cuộn ngang và chữ "4 ngày" ở màn Học xuống dòng
+
+- **Loại:** Lỗi kỹ thuật · nhóm `other` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `shared-change-unchecked-consumers`
+- **Phát hiện bởi:** Gate (typecheck, lint, build, CI)
+- **Khu vực:** shell
+- **Triệu chứng:**
+  Sau lần đầu thêm `surface` cho StagePageShell (đầu trang phẳng mặc định, khối tối cách mép trên điện thoại):
+  - /admin/exams/$examId và /admin/exams/$examId/review ở 1440 px: trang cuộn ngang, 1 phần tử nằm ngoài khung nhìn.
+  - /study ở 360 px: liên kết chuỗi ngày trong khay ("4 ngày") xuống hai dòng (luật control-wraps), ở mọi dòng seed của /study.
+- **Nguyên nhân trực tiếp:**
+  Đầu trang phẳng kéo ra 40 px mỗi bên (`md:-mx-10`) để mép chữ thẳng với thân trang, trong khi khung bọc chỉ đệm 24 px (`md:px-6`): hộp của đầu trang vượt khung 16 px.
+  Ở layout người học 1440 px khung được canh giữa nên phần vượt không chạm mép; ở layout quản trị (có cột menu) khung lấp đầy vùng nội dung nên phần vượt tạo cuộn ngang.
+  Khối tối trên điện thoại lùi vào 16 px, và khay nổi được lùi thêm thành 32 px mỗi bên: khay hẹp đi 32 px so với trước, không còn đủ chỗ cho bốn ô của khay màn Học.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Trang cuộn ngang và chữ xuống dòng vì hai lề mới của khung dùng chung làm một hộp rộng hơn khung chứa và một hộp hẹp hơn nội dung của nó.
+  2. Hai lề đó được chọn bằng suy luận trên layout người học ở 1440 px và trên bốn màn mẫu, không tính tới layout quản trị dùng lại cùng view và tới khay nhiều ô của màn Học.
+  3. Khung có 37 nơi dùng nhưng test của khung chỉ kiểm class, không có phép đo nào chạy trên các nơi dùng trước khi sửa xong; phép đo cả site là bước duy nhất nhìn thấy mọi nơi dùng.
+- **Nguyên nhân gốc:**
+  Sửa hình học của một khung dùng chung mà chỉ soát vài nơi dùng tiêu biểu; các nơi dùng khác bố cục (layout quản trị, khay nhiều ô) chỉ lộ ra khi đo cả site.
+- **Cách sửa:**
+  Khung bọc của đầu trang phẳng cắt phần tràn ngang (`overflow-x-clip`): phần vượt chỉ là lề trong suốt của đầu trang, chữ vẫn bắt đầu đúng mép thân trang.
+  Khay nổi của khối tối trên điện thoại giữ lề 16 px như trước (rộng bằng khối), không lùi thêm.
+- **Phát hiện thế nào:**
+  `pnpm verify:site --final yes` cho cả site trước khi commit: 188/199 dòng sạch; hai nhóm lỗi trên là mới (các dòng còn lại là lỗi cũ đã có mục mở).
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Mọi màn dùng StagePageShell (37 nơi); bóng của khay nổi nay bị cắt ở mép khung bọc (24 px ngoài khay từ md).
+  - Đã kiểm: Đo lại /study (7/7 dòng sạch), /admin/exams/$examId (3/3) và /review (2/2); đo 768 và 1024 px cho /settings/learning, /stats, /study/today; nhìn ảnh 360 và 1440 px của 11 màn. (`apps/web/src/shared/ui/page-shells.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -l "StagePageShell" apps/web/src; pnpm verify:site --final yes`
+  - `not_applicable` /curated ở 768 px (khoảng cách nhóm trong đầu trang): Lỗi có từ trước, đã có mục mở 2026-12-23-curated-heading-wraps-and-band-spacing; số đo giống hệt trước thay đổi.
+  - `not_applicable` /decks/$deckId (mép gần thẳng hàng, chữ xuống dòng trong hàng thẻ): Trang này không dùng khung ở trạng thái có dữ liệu; lỗi cũ, đã có mục mở 2026-12-23-deck-detail-rows-near-miss-edges.
+  - Kết luận: Phép đo cả site phủ mọi nơi dùng khung; ngoài hai nhóm đã sửa không còn dòng nào đỏ do thay đổi này.
+- **Phòng ngừa:**
+  - `test`: Test của khung khẳng định khung bọc của đầu trang phẳng có `overflow-x-clip` và khay của khối tối giữ `mx-4` trên điện thoại. (`apps/web/src/shared/ui/page-shells.test.tsx`)
+  - `process`: Sửa lề, bề rộng hay vị trí trong `shared/ui/page-shells.tsx` thì chạy `pnpm verify:site --final yes` cho cả site (gồm route quản trị dùng lại view của người học) trước khi commit, không chỉ các màn mẫu.
+- **File liên quan:** `apps/web/src/shared/ui/page-shells.tsx`, `apps/web/src/shared/ui/page-shells.test.tsx`
+- **Thẻ:** `stage-page-shell`, `horizontal-scroll`, `tray`, `flat-page-head`
+
 <a id="2026-12-23-story-chapter-opens-in-20-seconds"></a>
 ### 2026-12-23-story-chapter-opens-in-20-seconds — Mở chương truyện rất chậm khi truyện nằm trong thư viện, LEFT JOIN tới view PowerSync quét cả bảng
 
@@ -4513,6 +4699,93 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **File liên quan:** `tools/ebook-pipeline/check-visible-text.mjs`, `tools/ebook-pipeline/explanation-marks.test.mjs`
 - **Thẻ:** `ebook-pipeline`, `guard`
 
+<a id="2026-12-24-empty-text-touches-card-edge-on-phone"></a>
+### 2026-12-24-empty-text-touches-card-edge-on-phone — Chữ của khối trống chạm sát mép thẻ trên điện thoại (Đề của tôi, Lớp học của giáo viên, Tìm thẻ, Thông báo)
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `default-behaviour-unoverridden`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** classes, decks, notifications
+- **Triệu chứng:**
+  /teach/exams chưa có đề, 360 px: câu "Soạn một đề theo khung TOPIK có sẵn, viết…" chạy sát hai mép thẻ trắng; bản tiếng Anh chạm hẳn mép.
+- **Nguyên nhân trực tiếp:**
+  `Empty` không có lề ngang dưới `md` (`px-0`) và `SectionSurface density="flush"` cũng không có lề, nên đặt thẳng `Empty` trong thẻ `flush` thì chữ không còn lề nào.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao chữ chạm mép? Cả thẻ lẫn khối trống đều không có lề ngang trên điện thoại.
+  2. Vì sao cả hai cùng bỏ lề? Mỗi bên giả định bên kia giữ lề; phần lớn nơi dùng tự thêm `px-*` hoặc dùng thẻ có lề sẵn.
+  3. Vì sao chín chỗ bị sót? Màn trống ít được chụp ở 360 px, và verify:screen không đo khoảng cách từ chữ tới mép thẻ.
+- **Nguyên nhân gốc:**
+  Không có quy ước bên nào giữ lề khi ghép `Empty` với thẻ `flush`, và trạng thái trống không được nhìn ở 360 px.
+- **Cách sửa:**
+  Thêm lề 20 px dưới `md` cho thẻ ở cả chín chỗ đặt thẳng `Empty` trong `SectionSurface density="flush"`.
+- **Phát hiện thế nào:**
+  Nhìn ảnh 36 trạng thái của các mục menu ở 360 px.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Trạng thái trống của sáu view dưới 768 px; từ 768 px không đổi.
+  - Đã kiểm: Unit test của classes, notifications, search chạy qua; chụp lại /teach/exams và /teach/classes lúc trống ở 360 px.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -nU '<SectionSurface density="flush">\s*\n\s*<Empty' apps/web/src -g '*.tsx' (sau khi sửa: 0 kết quả)`
+  - `fixed` apps/web/src/features/classes/ui/teach-class-view.tsx: Cùng mẫu, đã thêm lề.
+  - `fixed` apps/web/src/features/classes/ui/assignment-results-view.tsx: Cùng mẫu, đã thêm lề.
+  - `fixed` apps/web/src/features/decks/ui/search-results.tsx: Hai chỗ cùng mẫu, đã thêm lề.
+  - `fixed` apps/web/src/features/notifications/ui/inbox-view.tsx: Ba chỗ cùng mẫu, đã thêm lề.
+- **Phòng ngừa:**
+  - `process`: Khi đặt `Empty` trong thẻ `flush`, thẻ mang lề `max-md:px-5`; chạy lại câu tìm ở mục similar khi thêm màn trống mới.
+- **File liên quan:** `apps/web/src/features/classes/ui/teach-exams-view.tsx`, `apps/web/src/features/classes/ui/teaching-classes-view.tsx`, `apps/web/src/features/classes/ui/teach-class-view.tsx`, `apps/web/src/features/classes/ui/assignment-results-view.tsx`, `apps/web/src/features/decks/ui/search-results.tsx`, `apps/web/src/features/notifications/ui/inbox-view.tsx`
+- **Tham chiếu:** PR #35
+- **Thẻ:** `empty-state`, `padding`, `phone`
+
+<a id="2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360"></a>
+### 2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360 — Màn Học trên điện thoại 360 px, khối tối mới cắt tên trong lời chào, cắt câu dẫn và đẩy nút mũi tên xuống hàng riêng
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `shared-change-unchecked-consumers`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** home, exams
+- **Triệu chứng:**
+  Nhánh của PR 35 so với `main` (87f1ee3), /study, 360 px, cỡ chữ thường:
+  1. Tên trong lời chào bị cắt: "Khuya rồi, o…", "Khuya rồi, M…"; `main` hiện đủ "offline", "Maya".
+  2. Câu dẫn bị cắt ở cuối dòng hai: "Ôn ngay khi thẻ vừa đến hạn để nhớ lâu…", "Lớp Sơ cấp 2A đang chờ bài của…"; `main` hiện đủ.
+  3. Có 3 việc thì hai nút mũi tên và các chấm rơi xuống hàng riêng dưới nút chính, bên trái để trống; mép dưới của khối thấp hơn `main` 52 px (có bài giao) và 80 px (có đề thi đang làm).
+  Cùng nguyên nhân ở trang kết quả thử đề (/teach/exams và /admin/exams, 360 px): nút "Làm lại" rơi xuống hàng riêng, mép dưới của khối thấp hơn `main` 60 px. Không có chữ nào bị cắt.
+  Ở 390 và 412 px, /study có 3 việc và trang kết quả thử đề không bị: không cắt thêm chữ, mép dưới bằng `main`. /study có 2 việc chưa đo ở hai bề rộng này.
+- **Nguyên nhân trực tiếp:**
+  Khối tối cách mép màn 16 px mỗi bên nên phần trong hẹp hơn `main` 32 px. Ở 360 px chỗ còn lại không đủ cho lời chào cạnh viên "0 trên 3 thẻ" (home-top-row.tsx, `truncate`), cho câu dẫn cạnh hình (home-next.tsx, `line-clamp-2`) và cho nút chính cùng cụm mũi tên ba chấm trên một hàng (`flex flex-wrap`).
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao tên, câu dẫn bị cắt và mũi tên rơi hàng? Phần trong của khối hẹp đi 32 px, mà lời chào, câu dẫn và hàng nút đã dùng hết bề rộng cũ.
+  2. Vì sao khối hẹp đi mà chữ bên trong không xếp lại? Thay đổi nằm ở `StagePageShell`; các màn dùng nó không được sửa cùng lúc.
+  3. Vì sao không ai thấy khi giao bản đầu? Chỉ nhìn ảnh từng màn riêng lẻ và chạy verify:site; công cụ này không coi chữ kết thúc bằng dấu ba chấm là lỗi.
+  4. Vì sao không so với `main`? Quy trình đổi một khung dùng chung chưa đòi so từng nơi dùng với bản trước ở bề rộng hẹp nhất (360 px).
+- **Nguyên nhân gốc:**
+  Đổi bề rộng của khung dùng chung mà không so chữ của từng màn dùng nó với `main` ở 360 px, nên phần chữ hết chỗ không ai biết.
+- **Cách sửa:**
+  - Lời chào trên điện thoại xếp hai dòng (lời chào, tên); viên "0 trên 3 thẻ" giữ chỗ bên phải.
+  - Câu dẫn ở Học nằm dưới tiêu đề và hình, dùng hết bề rộng khối; tiêu đề được tới bốn dòng trên điện thoại.
+  - Nút chính co giãn theo chỗ còn lại và bỏ mũi nhọn trên điện thoại, nên đứng cùng hàng với cụm mũi tên. Trang kết quả thi bỏ mũi nhọn của "Xem lại bài làm" trên điện thoại.
+  - Cỡ chữ Rất lớn trên điện thoại: bỏ hình nhỏ như các hub khác, viên tiến độ xuống hàng riêng, câu dẫn ba dòng, nhãn "Việc 1 trên 4…" được xuống dòng.
+  - Hôm nay, Lớp học và Đề của tôi (giáo viên): bỏ biểu tượng trong nút chính trên điện thoại để hai điều khiển đứng cùng hàng từ 390 px.
+- **Phát hiện thế nào:**
+  Chủ dự án yêu cầu "Chụp ảnh toàn bộ phần màn hình mà lệch với main". Agent dựng `main` và nhánh cạnh nhau, chụp mọi màn ở 360 và 1440 px, ghép ảnh trước/sau và nhìn ảnh của /study.
+  Đo lại bằng Playwright trên hai bản build ở 360, 390 và 412 px: mép dưới của khối và các dòng chữ có `scrollWidth > clientWidth` hoặc vượt số dòng cho phép.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: /study, /study/today, /teach/classes, /teach/exams, trang kết quả thi và kết quả thử đề dưới 768 px; từ 768 px không đổi.
+  - Đã kiểm: Đếm chữ bị cắt trên bản dựng, nhánh và `main` cạnh nhau: /study ở 360, 390, 412 px với 2 và 4 việc, người mới, lỗi, đang tải; tiếng Việt, Anh, Hàn; cỡ chữ thường và Rất lớn. Nhánh chỉ còn cắt tên bộ thẻ dài trong hàng danh sách, đúng như `main`; ở cỡ Rất lớn và tiếng Anh nhánh hiện đủ hơn `main`. (`apps/web/src/features/home/ui/home-top-row.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -l 'surface="stage"' apps/web/src/features -g '*.tsx' rồi so ảnh nhánh với main ở 360 px`
+  - `fixed` apps/web/src/features/exams/ui/exam-score-sheet.tsx: Nút "Làm lại" của trang kết quả thử đề về lại cùng hàng với "Xem lại bài làm" ở 360 px.
+  - `not_applicable` apps/web/src/features/stories/ui/story-page-view.tsx: Ảnh so với main ở 360 px không cắt thêm chữ và không rơi hàng.
+  - `not_applicable` apps/web/src/features/ebooks/ui/ebook-detail-view.tsx: Ảnh so với main ở 360 px không cắt thêm chữ và không rơi hàng.
+  - `fixed` apps/web/src/features/study/ui/today-view.tsx: Ở 390 và 412 px hai nút rơi thành hai hàng, main một hàng. Bỏ mũi nhọn của nút chính trên điện thoại thì về một hàng.
+  - `fixed` apps/web/src/features/classes/ui/teach-exams-view.tsx: Ở 390 và 412 px nút Tạo đề rơi xuống dưới viên chuyển, main cùng hàng. Nút trên điện thoại cao 44 px và bỏ dấu cộng thì về cùng hàng.
+  - `fixed` apps/web/src/features/classes/ui/teaching-classes-view.tsx: Cùng cách sửa. Ở 390 px main cũng rơi hàng, nay cùng hàng. Ở 360 px vẫn hai hàng như main.
+- **Phòng ngừa:**
+  - `test`: Test của hàng lời chào giữ lời chào và tên ở hai dòng trên điện thoại. (`apps/web/src/features/home/ui/home-top-row.test.tsx`)
+  - `process`: Khi sửa, đo lại /study ở 360, 390 và 412 px với 2 và 3 việc trên cả nhánh và `main`; mọi chữ `main` hiện đủ thì nhánh cũng phải hiện đủ, và nút chính với cụm mũi tên cùng một hàng.
+  - `process`: Đổi bề rộng của một khung dùng chung thì so ảnh với `main` cho mọi nơi dùng trước khi báo xong; verify:site không coi chữ bị cắt bằng dấu ba chấm là lỗi.
+- **File liên quan:** `apps/web/src/features/home/ui/home-top-row.tsx`, `apps/web/src/features/home/ui/home-next.tsx`, `apps/web/src/features/exams/ui/exam-score-sheet.tsx`, `apps/web/src/features/study/ui/today-view.tsx`, `apps/web/src/features/classes/ui/teach-exams-view.tsx`, `apps/web/src/features/classes/ui/teaching-classes-view.tsx`, `apps/web/src/shared/ui/page-shells.tsx`
+- **Tham chiếu:** PR #35
+- **Thẻ:** `home`, `phone`, `truncate`, `dark-block`, `wrap`
+
 <a id="2026-12-24-kgiu-text-sinks-into-heading-background"></a>
 ### 2026-12-24-kgiu-text-sinks-into-heading-background — KGIU Sơ cấp, chữ chìm vào nền ở thẻ phụ lục (tr. 346) và đầu bảng Check It Out (tr. 320)
 
@@ -4547,6 +4820,104 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `test`: Trang thử có chữ chìm, chữ mờ, chữ trên tranh, nút tắt; luật phải báo đúng chữ chìm ở đúng nền. (`tools/ebook-pipeline/text-contrast-checks.test.mjs`)
 - **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/styles/frames-and-compare.css`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/print-details-beginner.css`, `tools/ebook-pipeline/check-layout-fields.mjs`, `tools/ebook-pipeline/text-contrast-checks.mjs`
 - **Thẻ:** `ebook`, `kgiu`, `contrast`, `css`, `dark-mode`
+
+<a id="2026-12-24-large-text-level-unmeasured-cuts-titles"></a>
+### 2026-12-24-large-text-level-unmeasured-cuts-titles — Cỡ chữ Lớn (114%) cắt tên bài và tên sách trong khối tối trên điện thoại, vì máy đo chỉ chạy cỡ Mặc định và Rất lớn
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · OPEN
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** shell, home, classes, ebooks, decks
+- **Triệu chứng:**
+  360 px, cỡ chữ Lớn: tên việc ở /study ("Làm bài giao: Đề luyện tập 05, phầ…"), tên bài ở /classes ("Đề luyện tập 05,…"), tên sách ở /ebooks ("Tiếng Hàn tổng hợp ·…") và nhãn "Cả thư viện" ở /decks bị cắt. Ở Mặc định và Rất lớn các chữ này đều đủ, nên chữ Lớn đọc được ít hơn chữ Rất lớn.
+- **Phát hiện thế nào:**
+  Chủ dự án hỏi cỡ Rất lớn có cần không; đo 15 màn ở 100, 114, 125, 130 và 143% để so. Bản main trước PR 35 cũng bị ở đúng các màn đó.
+  Biến thể `large-type:` (ẩn hình trang trí, nhường chỗ cho chữ) chỉ bật ở `xl`; ở `lg` hình vẫn chiếm chỗ và mọi khoảng cách phóng theo rem (khối tối rộng 323 thay vì 328 px).
+  `--text-size` của verify-screen chỉ nhận `md` và `xl`, nên mức Lớn chưa từng được đo.
+- **Phòng ngừa:**
+  - `process`: Chờ chủ dự án chọn số mức cỡ chữ. Gộp còn một mức to thì mức đó dùng `large-type:` và `--spacing` cố định, và `--text-size` của verify-screen phải nhận đủ mọi mức có trong Cài đặt (test đối chiếu với TEXT_SIZES của app). Giữ bốn mức thì bật `large-type:` cho cả `lg` và đo thêm `lg`.
+- **File liên quan:** `apps/web/src/index.css`, `apps/web/src/shared/lib/text-size.ts`, `scripts/verify-screen-text-size.mjs`
+- **Thẻ:** `text-size`, `large-type`, `truncation`, `phone`, `verify-screen`
+
+<a id="2026-12-24-locale-measurement-ran-in-vietnamese"></a>
+### 2026-12-24-locale-measurement-ran-in-vietnamese — Lượt đo giao diện tiếng Anh và tiếng Hàn thực ra chạy bằng tiếng Việt vì đặt sai chỗ lưu ngôn ngữ
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `evidence-misleading`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** process
+- **Triệu chứng:**
+  Script đo khối tối chạy với `--locale en` và `--locale ko` báo đạt, nhưng chữ in ra vẫn là tiếng Việt ("Khuya rồi, offline…").
+- **Nguyên nhân trực tiếp:**
+  Script ghi ngôn ngữ vào khoá `memox.locale` của localStorage, khoá app không đọc. App đọc `ui.locale` trong bảng `user_preferences` và `PreferencesBridge` ghi đè mọi giá trị khác.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao đo sai ngôn ngữ? Khoá lưu được đoán theo tên app, không tra trong code.
+  2. Vì sao script vẫn báo đạt? Nó không kiểm ngôn ngữ của trang (`html lang`) trước khi đo.
+  3. Vì sao thiếu bước kiểm đó? Script mới chỉ được viết cho tiếng Việt, tham số ngôn ngữ thêm sau mà không thử một ca biết trước kết quả.
+- **Nguyên nhân gốc:**
+  Thêm một tham số vào công cụ đo mà không có phép thử chứng minh tham số có tác dụng.
+- **Cách sửa:**
+  Script ghi `ui.locale` vào `user_preferences`, chờ `html lang` đổi rồi mới đo, và báo lỗi khi không đổi. Chạy lại đủ 36 trạng thái bằng tiếng Anh và tiếng Hàn.
+- **Phát hiện thế nào:**
+  Đọc phần chữ mà script in kèm mỗi dòng kết quả.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `none` — Không ảnh hưởng nơi nào khác (đã kiểm phạm vi sửa)
+  - Ảnh hưởng: Chỉ script đo tạm của phiên, không đụng code app.
+  - Đã kiểm: Chữ in ra và ảnh là tiếng Anh, tiếng Hàn.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'locale' scripts/verify-screen.mjs scripts/verify-screen-text-size.mjs`
+  - `not_applicable` scripts/verify-screen-text-size.mjs: Cỡ chữ đã được ghi vào `user_preferences`, đúng nơi app đọc.
+  - `fixed` script đo 36 trạng thái của menu, bốn ca "đang tải" (Sách, Lớp học, Lớp dạy, Đề của tôi): Cùng kiểu lỗi. Mở thẳng địa chỉ thì màn chào còn che trang (hoặc đã hết chờ và sang lỗi), script vẫn đếm khối tối phía sau và báo đạt; thấy khi nhìn ảnh tổng. Nay chuyển trang bên trong app, đếm khung đang tải và báo đỏ khi màn chào che; đo lại 8 màn, mỗi màn một khối tối nhìn thấy được.
+- **Phòng ngừa:**
+  - `process`: Công cụ đo có tham số trạng thái (ngôn ngữ, cỡ chữ, ngoại tuyến) phải tự kiểm trang đã vào đúng trạng thái đó và báo đỏ khi không.
+- **File liên quan:** `scripts/verify-screen-text-size.mjs`
+- **Tham chiếu:** PR #35
+- **Thẻ:** `verification`, `locale`, `playwright`
+
+<a id="2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed"></a>
+### 2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed — Màn trên menu mất khối tối khi trống, khi lỗi, khi ngoại tuyến (Bộ thẻ, Luyện thi, Sách, Truyện, Lớp học, Học)
+
+- **Loại:** Lỗi nghiệp vụ · nhóm `scope-miss` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `partial-rollout`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** home, decks, exams, ebooks, stories, classes, shell
+- **Luật liên quan:** Chủ dự án 2026-12-23: mỗi hub một khối tối chứa việc chính và nút đặc màu duy nhất, phần còn lại phẳng; Chủ dự án 2026-12-24: mọi màn trên menu có khối tối ở mọi trạng thái
+- **Người dùng nói:**
+  > Về vùng tối, đã đảm bảo 100% rằng các màn hình trên menu đã có vùng tối đúng không? / Phải làm. Cấm được lười
+- **Triệu chứng:**
+  Mở từng mục menu ở từng trạng thái trên bản dựng của PR 35: năm hub (Bộ thẻ, Luyện thi, Sách, Truyện, Lớp học) không có khối tối khi trống và khi lỗi, Học không có khi lỗi. Người mới, chưa có bộ thẻ hay lớp nào, gặp đúng các màn này trước tiên.
+- **Nguyên nhân trực tiếp:**
+  Khối tối của mỗi hub là một thành phần nhận dữ liệu (bộ thẻ đến hạn, đề đang làm, cuốn đang đọc…). Không có dữ liệu thì view trả về thẳng `Empty` hoặc `Alert` trên nền trang, không qua khối.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao mất khối tối? Nhánh trống và nhánh lỗi của từng view vẽ `Empty` và `Alert` cũ, không phải khối tối.
+  2. Vì sao các nhánh đó giữ kiểu cũ? Bản thiết kế từng hub chỉ mô tả màn có dữ liệu và ghi "khi đó không có khối tối" cho trạng thái trống, không ai hỏi lại chủ dự án.
+  3. Vì sao năm hub liên tiếp cùng thiếu? Mỗi hub chép công thức của hub trước, kể cả chỗ thiếu.
+  4. Vì sao không kiểm tra nào thấy? Ảnh duyệt và verify:site chạy trên màn có dữ liệu; trạng thái trống và lỗi được đo lỗi tràn, tương phản, nhưng không có luật "màn này phải có khối tối".
+- **Nguyên nhân gốc:**
+  Công thức khối tối được duyệt và kiểm bằng ảnh màn có dữ liệu; danh sách trạng thái của sổ màn không được đối chiếu với công thức khi làm từng hub.
+- **Cách sửa:**
+  - `StageNotice` (shared/ui): một khối tối cho lời báo trống, lỗi, ngoại tuyến, đã xong; cùng khung với năm hub (`hub-stage-variants.ts`).
+  - Năm hub và Học dùng nó ở các trạng thái đó, với nút đặc màu duy nhất nằm trong khối.
+  - Giảng dạy lúc trống: nút Tạo lớp, Tạo đề ở lại trong khối thay vì chuyển xuống thẻ trống.
+  - DESIGN.md và sổ màn ghi luật "mọi trạng thái".
+- **Phát hiện thế nào:**
+  Chủ dự án hỏi. Agent viết script Playwright mở 7 mục menu × mọi trạng thái (36 ca), đếm phần tử `data-part="band"`, và thấy các ca đếm ra 0.
+- **Vì sao lọt qua các kiểm tra:**
+  Bản thiết kế của từng hub viết sẵn ngoại lệ cho trạng thái trống nên test và ảnh làm theo ngoại lệ đó. Báo cáo gửi chủ dự án chỉ có ảnh màn có dữ liệu, không nói rõ các trạng thái khác không có khối tối.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Trạng thái trống, lỗi, ngoại tuyến của /study, /decks, /exams, /ebooks, /stories, /classes và trạng thái trống của /teach/classes, /teach/exams.
+  - Đã kiểm: 36 ca (7 mục menu × mọi trạng thái) trên bản dựng, mỗi ca đếm đúng một khối tối: 360 px sáng, tối, cỡ chữ Rất lớn, tiếng Anh, tiếng Hàn; 1440 px sáng. Dưới 768 px khối là phần tử đầu tiên dưới thanh trên. Unit test của từng view. (`apps/web/src/shared/ui/stage-notice.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n '<Empty|<Alert variant="destructive"' trong các view của 7 mục menu; và script đếm khối tối ở 36 ca`
+  - `fixed` apps/web/src/features/classes/ui/teaching-classes-view.tsx: Có khối tối nhưng lúc trống nút đặc nằm ngoài khối; đã đưa vào khối.
+  - `fixed` apps/web/src/features/classes/ui/teach-exams-view.tsx: Có khối tối nhưng lúc trống nút đặc nằm ngoài khối; đã đưa vào khối.
+  - `fixed` apps/web/src/features/exams/ui/exam-result-view.tsx: Không phải mục menu; lúc lỗi khối tối vẽ khung đang tải mãi, nay ghi tên màn.
+- **Phòng ngừa:**
+  - `test`: Test của StageNotice và của từng hub kiểm khối tối và nút đặc màu ở trạng thái trống và lỗi. (`apps/web/src/shared/ui/stage-notice.test.tsx`)
+  - `convention`: DESIGN.md mục "Khối tối toàn hệ thống" ghi mọi mục menu có khối tối ở mọi trạng thái. (`DESIGN.md`)
+  - `process`: Bản thiết kế một hub liệt kê mọi trạng thái trong sổ màn và ảnh gửi duyệt có cả màn trống và màn lỗi.
+- **File liên quan:** `apps/web/src/shared/ui/stage-notice.tsx`, `apps/web/src/shared/ui/hub-stage-variants.ts`, `apps/web/src/features/home/ui/home-view.tsx`, `apps/web/src/features/decks/ui/deck-list-view.tsx`, `apps/web/src/features/exams/ui/exam-hub-view.tsx`, `apps/web/src/features/ebooks/ui/ebook-shelf-view.tsx`, `apps/web/src/features/stories/ui/stories-view.tsx`, `apps/web/src/features/classes/ui/my-classes-view.tsx`
+- **Tham chiếu:** PR #35
+- **Thẻ:** `dark-block`, `empty-state`, `error-state`, `menu`, `hub`
 
 <a id="2026-12-24-rpc-names-test-rereads-every-source-file"></a>
 ### 2026-12-24-rpc-names-test-rereads-every-source-file — rpc-names.test.ts hết giờ 5 giây trong gate vì mỗi ca đọc lại toàn bộ mã nguồn
@@ -4618,6 +4989,43 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `test`: Proxy giả trả lời chậm 200 ms nên bước chờ không có tác dụng làm test đỏ mọi lần, không tuỳ tốc độ máy. (`scripts/browser-check.test.mjs`)
 - **File liên quan:** `scripts/browser-check.test.mjs`
 - **Thẻ:** `playwright`, `charset`, `race`, `gate`, `flaky-test`
+
+<a id="2026-12-24-short-title-wraps-beside-picture-in-notice"></a>
+### 2026-12-24-short-title-wraps-beside-picture-in-notice — Tiêu đề ngắn của khối tối lúc trống và lúc lỗi xuống hai dòng ở 360 px vì đứng cạnh hình
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `visual-hierarchy-gap`
+- **Phát hiện bởi:** Gate (typecheck, lint, build, CI)
+- **Khu vực:** decks, shell
+- **Triệu chứng:**
+  /decks chưa có bộ nào, 360 px: "Chưa có bộ thẻ nào" thành hai dòng, dòng cuối "bộ thẻ nào".
+- **Nguyên nhân trực tiếp:**
+  `StageNotice` đặt tiêu đề trong cột cạnh hình 96 px, nên ở 360 px tiêu đề chỉ còn khoảng 180 px.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao tiêu đề xuống dòng? Cột chữ hẹp vì hình chiếm một phần bề rộng khối.
+  2. Vì sao dùng cột đó? `StageNotice` chép khung của khối có dữ liệu, nơi tiêu đề là tên dài và được phép nhiều dòng.
+  3. Vì sao 36 ca đo trước đó không thấy? Script đếm khối tối chỉ kiểm chữ bị cắt và phần tử lòi ra ngoài, không kiểm chữ ngắn bị xuống dòng.
+  4. Vì sao không ai thấy khi nhìn ảnh? Hai dòng vẫn đọc được nên không bị coi là lỗi; luật của verify:screen mới định nghĩa đó là lỗi.
+- **Nguyên nhân gốc:**
+  Script đo riêng cho việc này không dùng lại các luật chữ có sẵn của verify:screen, nên các ca nó báo đạt chưa qua luật xuống dòng.
+- **Cách sửa:**
+  Dưới 768 px tiêu đề của `StageNotice` chiếm cả bề rộng khối, hình đứng cạnh câu dẫn. Từ 768 px giữ nguyên hình bên phải.
+- **Phát hiện thế nào:**
+  verify:site cả site, luật short-heading-wraps.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Mọi khối báo trống, lỗi, ngoại tuyến, đã xong của 7 mục menu dưới 768 px.
+  - Đã kiểm: Lượt cả site trước khi sửa đỏ ở /decks, /exams, /stories, /ebooks. Sau khi sửa: 23/23 dòng của các route liên quan sạch (verify:screen --final yes); 36 trạng thái ở 360 px tiếng Việt, Anh, Hàn không còn tiêu đề nào xuống dòng ở cỡ chữ thường. (`apps/web/src/shared/ui/stage-notice.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `script đo 36 ca (7 mục menu × mọi trạng thái) có thêm luật chữ của scripts/verify-screen-wrap.mjs, 360 px, tiếng Việt, Anh, Hàn`
+  - `fixed` apps/web/src/l10n/messages/decks.ts: Chín tiêu đề trống, lỗi, ngoại tuyến của Học, Bộ thẻ, Luyện thi, Sách, Lớp học vẫn dài hơn 288 px; rút gọn chuỗi (ví dụ "Không đọc được bộ thẻ", "Chưa có sách nào", "Could not load classes").
+  - `fixed` apps/web/src/features/home/ui/home-next.tsx: Cùng lượt đo bắt được tiêu đề việc ở /study nhảy 14 px khi lướt vì canh giữa theo hình; nay canh từ trên như main.
+  - `not_applicable` cỡ chữ Rất lớn ở 360 px: Tiêu đề xuống hai dòng cân nhau khi người dùng tự phóng chữ; verify:site đo cỡ thường.
+- **Phòng ngừa:**
+  - `test`: Test của StageNotice giữ tiêu đề rộng hết khối và hình ở hàng của câu dẫn trên điện thoại. (`apps/web/src/shared/ui/stage-notice.test.tsx`)
+  - `process`: Script đo tạm một màn dùng lại hàm của scripts/verify-screen-*.mjs thay vì chỉ kiểm một điều.
+- **File liên quan:** `apps/web/src/shared/ui/stage-notice.tsx`, `apps/web/src/features/home/ui/home-next.tsx`
+- **Tham chiếu:** PR #35
+- **Thẻ:** `dark-block`, `heading`, `wrap`, `phone`
 
 <a id="2026-12-24-toast-hidden-behind-dialog-scrim"></a>
 ### 2026-12-24-toast-hidden-behind-dialog-scrim — Toast hiện khi hộp thoại đang mở bị lớp mờ của hộp thoại che, không đọc được

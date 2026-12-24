@@ -60,7 +60,7 @@ describe('JoinByLinkScreen (S36, SCR-C-JOIN-LINK)', () => {
     expect(await screen.findByText('Bạn vào lớp với tên Maya.')).toBeInTheDocument()
     assertScreenContracts(container)
     const band = document.querySelector('[data-part="band"]')
-    expect(band).toHaveClass('bg-stage', 'bg-stage-class')
+    expect(band).not.toHaveClass('bg-stage')
     expect(band?.querySelector('[data-part="h1"]')?.parentElement).toHaveClass('max-w-3xl')
     const preview = document.querySelector('[data-part="preview"]')
     expect(preview).not.toBeNull()

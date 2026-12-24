@@ -193,7 +193,7 @@ export function AuthoringStatusView({ status, online, onRetry, back, backLabel }
       launchState={status === 'loading' ? 'loading' : 'error'}
       ariaBusy={status === 'loading' || undefined}
       tone="exam"
-      bandClassName="px-4 pt-4 pb-6 md:px-10 md:pt-7 md:pb-8"
+      bandClassName="px-4 pt-4 md:px-10 md:pt-7"
       band={
         <AppLink {...back} className={cn(BACK_LINK, 'self-start motion-safe:transition-colors')}>
           <BackLinkContent label={backLabel} />
