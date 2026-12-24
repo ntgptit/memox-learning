@@ -71,6 +71,12 @@ begin
     end if;
   end if;
 
+  if v_status = 'published' and not exists (
+    select 1 from public.ebooks b where b.id = v_id and b.status = 'published' and b.deleted_at is null
+  ) then
+    perform private.fc_ebooks_validate_book_publishable(v_id);
+  end if;
+
   insert into public.ebooks (
     id, series_id, slug, title, level, template_key, fidelity_tier,
     source_language_id, cover_media_id, access_mode, status, published_at
@@ -107,8 +113,8 @@ GRANT ALL ON FUNCTION public.fc_ebooks_upsert_book(p_id uuid, p_series_id uuid, 
 comment on function public.fc_ebooks_upsert_book(p_id uuid, p_series_id uuid, p_slug text, p_title text, p_level text, p_template_key text, p_fidelity_tier text, p_source_language_id smallint, p_cover_media_id uuid, p_access_mode text, p_status text) is '
 domain: ebooks
 primary_entity: ebook
-purpose: Create or update an ebook within a series with template, access mode, media and status validation
-reads: ebook_series, languages, media_assets, ebooks
+purpose: Create or update an ebook within a series with template, access mode, media and status validation; moving it to published needs a published chapter and a published translation language, saving an already published ebook does not
+reads: ebook_series, languages, media_assets, ebooks, ebook_chapters, ebook_translation_languages
 writes: ebooks
 access: authenticated (content editor)
 sync_impact: global_ebook_catalogue

@@ -3316,13 +3316,13 @@ screens:
   route_files: [apps/web/src/routes/_admin/admin/ebooks.$ebookId.index.tsx]
   parent: SCR-A-EBOOKS
   roles: [admin, editor]
-  primary_action: Manage book settings, translation languages, chapters, or open the audio track manager
+  primary_action: Publish the whole book after a readiness check, or manage book settings, translation languages, chapters, and the audio track manager
   functional_source: [docs/product/features/ebooks/README.md, docs/product/features/ebooks/architecture.md]
-  impl: [apps/web/src/routes/_admin/admin/ebooks.$ebookId.index.tsx, apps/web/src/features/ebooks/screens/admin-ebook-detail-screen.tsx, apps/web/src/features/ebooks/ui/admin-ebook-detail-view.tsx, apps/web/src/features/ebooks/ui/admin-ebook-dialogs.tsx, apps/web/src/features/ebooks/ui/admin-ebook-sub-dialogs.tsx, apps/web/src/features/ebooks/hooks/use-admin-ebook-detail.ts, apps/web/src/features/ebooks/data/ebook-admin-api.ts]
+  impl: [apps/web/src/routes/_admin/admin/ebooks.$ebookId.index.tsx, apps/web/src/features/ebooks/screens/admin-ebook-detail-screen.tsx, apps/web/src/features/ebooks/ui/admin-ebook-detail-view.tsx, apps/web/src/features/ebooks/ui/admin-ebook-dialogs.tsx, apps/web/src/features/ebooks/ui/admin-ebook-sub-dialogs.tsx, apps/web/src/features/ebooks/ui/admin-ebook-publish-dialog.tsx, apps/web/src/features/ebooks/domain/book-publish-readiness.ts, apps/web/src/features/ebooks/hooks/use-admin-ebook-detail.ts, apps/web/src/features/ebooks/data/ebook-admin-api.ts]
   layouts: [mobile, desktop]
   state_na: {access: 'inherited:SCR-A-SHELL', connectivity: 'Admin reads and writes Supabase directly; failed reads show an Alert with retry.', domain: 'Chapters show draft, published, or archived status and published revision metadata.'}
   lifecycle: EXISTING
-  tests: [apps/web/src/features/ebooks/data/ebook-admin-api.test.ts]
+  tests: [apps/web/src/features/ebooks/data/ebook-admin-api.test.ts, apps/web/src/features/ebooks/domain/book-publish-readiness.test.ts, apps/web/src/features/ebooks/screens/admin-ebook-detail-screen.test.tsx]
 - id: SCR-A-EBOOK-CHAPTER
   site: SITE-ADMIN
   object: OBJ-EBOOK

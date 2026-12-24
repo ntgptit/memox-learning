@@ -1,0 +1,76 @@
+id: 2026-12-24-ebook-admin-no-book-publish
+analysis_version: 2
+title: Admin ebook không có hành động xuất bản cả cuốn, đổi trạng thái sách không kiểm chương, ngôn ngữ dịch và audio
+status: FIXED
+kind: technical
+found_by: user
+severity: minor
+area: [ebooks, admin]
+class: other
+pattern: spec-rule-gap
+symptom: |
+  Trang /admin/ebooks không có nút xuất bản cả cuốn như trang truyện: sách được xuất bản bằng cách đổi ô "Trạng thái" trong form "Sửa thông tin sách", chương phải xuất bản từng bài. Form cho đặt "Đã xuất bản" cả khi sách chưa có chương nào phát hành, chưa có ngôn ngữ dịch hoặc còn thiếu audio.
+detection: |
+  Chủ dự án hỏi chỗ xuất bản ebook rồi so với module truyện. Đọc code xác nhận: truyện có PublishStoryDialog và fc_stories_publish_draft_chapters; ebook chỉ có AdminBookDialog gọi fc_ebooks_upsert_book. Chưa thử trên trang thật.
+direct_cause: |
+  fc_ebooks_upsert_book nhận p_status = 'published' mà chỉ kiểm metadata và ảnh bìa. Bước kiểm đủ chương, ngôn ngữ dịch và audio chỉ nằm trong publishParentBookIfReady của tools/ebook-pipeline/deploy-chapter.mjs, nên trang admin không đi qua.
+why_chain:
+  - Trang admin không đi qua bước kiểm nào vì xuất bản sách chỉ là một giá trị của ô Trạng thái trong form metadata, không phải một hành động riêng.
+  - Server không chặn thay vì fc_ebooks_upsert_book được viết như RPC lưu metadata; điều kiện nội dung chỉ được cài ở CLI deploy-chapter.mjs.
+  - Đặc tả ebook chỉ tả quyền hiển thị khi sách đã published, không ghi điều kiện để một cuốn được chuyển sang published, nên người viết RPC, form và test SQL đều không có luật nào để đối chiếu.
+root_cause: |
+  Đặc tả thiếu điều kiện xuất bản cả cuốn. Luật chỉ tồn tại ngầm trong một công cụ CLI, không ở tài liệu và không ở server.
+fix: |
+  Thêm RPC fc_ebooks_publish_book và hàm private.fc_ebooks_validate_book_publishable; fc_ebooks_upsert_book gọi cùng hàm khi sách chuyển sang published (lưu lại sách đang published không bị kiểm lại). Trang cuốn sách có nút "Xuất bản sách" mở hộp kiểm tra; form sửa không còn đặt được "Đã xuất bản" cho sách chưa xuất bản. Luật ghi ở docs/product/features/ebooks/data-and-sync.md mục 2.1.
+reported: |
+  Thiếu nút publish cho cả cuốn như module truyện là hơi sai lầm trong thiết kế nhỉ?
+escape: |
+  supabase/tests/sql/ebooks-rls-and-publish.test.sql tạo sách ngay ở trạng thái 'published' khi chưa có chương nào và coi là hợp lệ, nên bộ test giữ đúng hành vi thiếu kiểm này thay vì chặn nó. Bảy đầu sách đều xuất bản được qua CLI (có kiểm), nên thiếu sót ở trang admin không lộ ra.
+regression:
+  risk: medium
+  affected: Mọi đường ghi trạng thái sách (trang admin, deploy-chapter.mjs, setup-book.mjs, deploy_covers.mjs).
+  verified: |
+    pnpm test:db (từ chối qua cả hai đường, sách đang published lưu lại được), vitest của features/ebooks, verify:screen trang và hộp xác nhận ở 360/1440 sáng và tối. Chưa áp migration lên project Supabase thật.
+  ref: supabase/tests/sql/ebooks-rls-and-publish.test.sql
+similar:
+  query: rg -ln "p_status" supabase/schemas/public/functions | xargs rg -l "'published'"
+  results:
+    - where: supabase/schemas/public/functions/ebooks/fc_ebooks_upsert_series.sql
+      action: not_applicable
+      note: Nhận bộ sách published khi chưa có sách; không gây hại vì mỗi sách bên trong có điều kiện riêng.
+    - where: supabase/schemas/public/functions/ebooks/fc_ebooks_set_translation_language.sql
+      action: not_applicable
+      note: Trạng thái ngôn ngữ là một trong hai điều kiện của sách, không cần điều kiện nội dung riêng.
+    - where: supabase/schemas/public/functions/ebooks/fc_ebooks_upsert_chapter.sql
+      action: not_applicable
+      note: Đã từ chối published khi chương chưa có revision.
+    - where: supabase/schemas/public/functions/stories/fc_stories_set_story_status.sql
+      action: not_applicable
+      note: Cố ý cho xuất bản truyện chưa có chương (STY-01).
+    - where: supabase/schemas/public/functions/stories/fc_stories_set_chapter_status.sql
+      action: not_applicable
+      note: Đã đòi ít nhất một khối nội dung.
+    - where: supabase/schemas/public/functions/content/fc_content_set_curated_deck_status.sql
+      action: not_applicable
+      note: Đã đòi ít nhất một thẻ.
+  note: |
+    Không sửa thêm chỗ nào. Chương ebook đã đòi revision; bộ thẻ mẫu đã đòi ít nhất một thẻ; truyện cố ý cho xuất bản khi chưa có chương (STY-01). Bộ sách và ngôn ngữ dịch xuất bản khi rỗng vẫn được nhận; sách bên trong giờ có điều kiện riêng.
+prevention:
+  - type: test
+    what: Server từ chối xuất bản sách chưa có chương phát hành hoặc chưa có ngôn ngữ dịch xuất bản, qua cả fc_ebooks_publish_book lẫn fc_ebooks_upsert_book.
+    ref: supabase/tests/sql/ebooks-rls-and-publish.test.sql
+  - type: test
+    what: Trang cuốn sách có nút xuất bản với hộp kiểm tra; form sửa chỉ có "Đã xuất bản" khi sách đã xuất bản.
+    ref: apps/web/src/features/ebooks/screens/admin-ebook-detail-screen.test.tsx
+files:
+  - apps/web/src/features/ebooks/ui/admin-ebook-dialogs.tsx
+  - apps/web/src/features/ebooks/ui/admin-ebook-detail-view.tsx
+  - supabase/schemas/public/functions/ebooks/fc_ebooks_upsert_book.sql
+  - tools/ebook-pipeline/deploy-chapter.mjs
+  - supabase/tests/sql/ebooks-rls-and-publish.test.sql
+  - supabase/schemas/public/functions/ebooks/fc_ebooks_publish_book.sql
+  - supabase/schemas/private/functions/ebooks/fc_ebooks_validate_book_publishable.sql
+  - apps/web/src/features/ebooks/ui/admin-ebook-publish-dialog.tsx
+  - apps/web/src/features/ebooks/screens/admin-ebook-detail-screen.test.tsx
+  - docs/product/features/ebooks/data-and-sync.md
+tags: [publish, admin, readiness]

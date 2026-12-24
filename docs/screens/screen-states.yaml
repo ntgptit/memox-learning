@@ -9287,7 +9287,7 @@ states:
   category: interaction
   state: Create or edit book dialog open
   trigger: Clicking New book or Edit on a book row
-  expected: Opens Dialog with series, slug, title, level, template_key from listRegisteredVolumes(), source_language_id, access_mode, and status submitting fc_ebooks_upsert_book (shows ebooks.admin.saveError toast on failure)
+  expected: Opens Dialog with series, slug, title, level, template_key from listRegisteredVolumes(), source_language_id, access_mode, and status submitting fc_ebooks_upsert_book (published is offered only for a book already published, with hint ebooks.admin.publish.formHint otherwise; shows ebooks.admin.saveError toast on failure)
   verify: unit
 - id: ST-A-EBOOK-DETAIL-LOADED
   screen: SCR-A-EBOOK-DETAIL
@@ -9309,6 +9309,13 @@ states:
   state: Translation language status updated
   trigger: Adding or toggling a translation language status between draft, published, and archived
   expected: Calls fc_ebooks_set_translation_language and refreshes the translation language table (on failure shows ebooks.admin.saveError; when a published chapter uses the language as the source of a translation exercise the server refuses draft or archived and the toast shows ebooks.admin.detail.languageIsTranslationSource)
+  verify: unit
+- id: ST-A-EBOOK-DETAIL-PUBLISH-CONFIRM
+  screen: SCR-A-EBOOK-DETAIL
+  category: interaction
+  state: Publish book check open
+  trigger: Clicking ebooks.admin.publish.action on a book that is not published
+  expected: Opens ConfirmDialog listing published chapters out of all created chapters (naming the unpublished ones), published translation languages, audio slots without an MP3 (ebooks.admin.publish.audioMissing and ebooks.admin.publish.audioMissingHint), an unpublished series, and an access mode other than public_authenticated (ebooks.admin.publish.accessLimited). No published chapter or no published language disables the confirm button; missing chapters, missing audio, an unpublished series, or limited access only warn. Success shows toast ebooks.admin.publish.done and reloads; a server refusal shows its reason (ebooks.admin.publish.refused.*) and reloads; any other failure shows ebooks.admin.saveError and keeps the dialog
   verify: unit
 - id: ST-A-EBOOK-DETAIL-CHAPTER-DIALOG
   screen: SCR-A-EBOOK-DETAIL

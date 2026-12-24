@@ -5069,7 +5069,7 @@ actions:
 - id: ACT-A-EBOOKS-EDIT-BOOK
   screen: SCR-A-EBOOKS
   action: Edit an existing ebook metadata
-  expected: Opens prefilled book dialog and updates via fc_ebooks_upsert_book
+  expected: Opens prefilled book dialog and updates via fc_ebooks_upsert_book (a book that is not published cannot be set to published here; that is ACT-A-EBOOK-DETAIL-PUBLISH-BOOK)
   priority: secondary
   kind: form
 - id: ACT-A-EBOOKS-OPEN-BOOK
@@ -5083,6 +5083,12 @@ actions:
   action: Edit ebook settings
   expected: Opens book dialog and calls fc_ebooks_upsert_book
   priority: secondary
+  kind: form
+- id: ACT-A-EBOOK-DETAIL-PUBLISH-BOOK
+  screen: SCR-A-EBOOK-DETAIL
+  action: Publish the whole book
+  expected: Shown while the book is not published. Opens the readiness check; confirming publishes a draft cover, then calls fc_ebooks_publish_book, which refuses a book with no published chapter or no published translation language
+  priority: primary
   kind: form
 - id: ACT-A-EBOOK-DETAIL-SET-TRANSLATION
   screen: SCR-A-EBOOK-DETAIL
