@@ -34,6 +34,7 @@ Bộ tài liệu này là nguồn sự thật về chiến lược, kiến trúc
 - **Sinh & kiểm định ảnh minh họa:** `tools/ebook-art-gen/`, [`docs/runbooks/art-check.md`](../../../runbooks/art-check.md)
 - **Kiến trúc Core v2 & Study-Guide Annotations:** [ADR-0011](../../../architecture/decisions/0011-ebook-core-factory-and-strategy.md), [`ebook-core-strategy-design.md`](../../../architecture/ebook-core-strategy-design.md), [`ebook-study-guide-annotations-design.md`](../../../architecture/ebook-study-guide-annotations-design.md)
 - Kế hoạch triển khai chi tiết (WBS): [`docs/plans/ebook-wbs.md`](../../../plans/ebook-wbs.md)
+- Kế hoạch ngôn ngữ giải thích (WBS): [`docs/plans/ebook-explanation-language-wbs.md`](../../../plans/ebook-explanation-language-wbs.md)
 - Kiến trúc frontend & luật phẳng: [`docs/architecture/frontend.md`](../../../architecture/frontend.md)
 - Đồng bộ ngoại tuyến PowerSync: [`docs/architecture/offline-sync.md`](../../../architecture/offline-sync.md)
 - Lưu trữ media trên Cloudflare R2: [`docs/runbooks/media-r2.md`](../../../runbooks/media-r2.md)

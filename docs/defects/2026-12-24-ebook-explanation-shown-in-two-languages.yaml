@@ -1,0 +1,31 @@
+id: 2026-12-24-ebook-explanation-shown-in-two-languages
+analysis_version: 2
+title: Chọn tiếng Việt nhưng lời giảng của sách KGIU vẫn hiện tiếng Anh, tiếng Việt chỉ nằm thêm bên dưới
+status: OPEN
+kind: technical
+found_by: user
+severity: major
+area: [ebooks]
+class: ui-regression
+pattern: contract-mismatch
+symptom: |
+  Trong ba cuốn Korean Grammar in Use, khi chọn Tiếng Việt, mỗi tiêu đề, đề bài và ô bảng in bằng tiếng Anh hiện cả hai thứ tiếng. Tên bài trong mục lục vẫn là tiếng Anh.
+detection: |
+  Chủ dự án mở sách trên trang thật ngay sau khi xuất bản, gửi ảnh trang đọc và mục lục.
+reported: |
+  "Ở sách, khi đổi ngôn ngữ học ví dụ tiếng Anh và tiếng Việt. Khi switch 2 giữa 2 ngôn ngữ thì tiếng Việt cần thay thế luôn tiếng Anh chứ không phải chỉ đặt bên dưới như vậy. Làm loạn sách"
+  "Đây là sách học tiếng Hàn, thì tất nhiên sách phải giữ tiếng Hàn"
+  "Chức năng ebook là chức năng hướng đến nhiều đối tượng học tập ở các quốc gia khác nhau mà. Phần ngôn ngữ bản dịch sẽ nên là việc chọn ngôn ngữ tiếng mẹ đẻ để tối đa hóa lượng người dùng có thể đọc sách"
+direct_cause: |
+  document_json không ghi đoạn nào là nội dung học, đoạn nào là lời giảng, nên phần vẽ coi mọi chữ in là chữ nguồn và đặt bản dịch bên dưới. Riêng ô bảng in trống, cue-table-cell.tsx cố tình vẽ thêm lớp tiếng Anh (UO2-3 của 2026-12-23-ebook-kgiu-missing-printed-text); quyết định đó nay bị thay.
+escape: |
+  Các vòng soát KGIU so app với bản in và kiểm mọi chữ in phải hiện ra, nên hiện cả hai thứ tiếng được tính là đúng. Không ca kiểm nào đứng ở vai người học không đọc được tiếng Anh.
+prevention:
+  - type: test
+    what: Theo docs/plans/ebook-explanation-language-wbs.md, CORE-03 kiểm lời giảng chỉ hiện một thứ tiếng, TOOL-02 chặn xuất bản khi lời giảng chưa phân loại.
+files:
+  - packages/ebook-templates/src/core/blocks/translation-text.ts
+  - packages/ebook-templates/src/core/blocks/cue-table-cell.tsx
+  - packages/ebook-templates/src/core/schema/document.ts
+  - apps/web/src/features/ebooks/ui/ebook-chapter-list.tsx
+tags: [kgiu, translation, language]
