@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 37 | 4 | 10 | 34 | 12 | 97 |
+| Lỗi kỹ thuật | 38 | 4 | 10 | 34 | 12 | 98 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 2 | 4 |
-| **Tổng** | **39** | **4** | **10** | **34** | **14** | **101** |
+| **Tổng** | **40** | **4** | **10** | **34** | **14** | **102** |
 
 Chưa sửa (`OPEN`): **7**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **101/101** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **102/102** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -89,6 +89,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-notifications-heading-squeezed-by-actions](#2026-12-23-notifications-heading-squeezed-by-actions) | Trang Thông báo từ 768 px, cột tiêu đề bị ép về 0 px, dòng "2 thông báo chưa đọc" gãy mỗi từ một dòng và nằm dưới nút "Đánh dấu tất cả đã đọc"; máy đo báo sạch | ui-regression | major | FIXED | agent |
 | [2026-12-23-reader-redraws-whole-chapter-on-scroll](#2026-12-23-reader-redraws-whole-chapter-on-scroll) | Trình đọc truyện vẽ lại cả chương ở mỗi nhịp cuộn, chương dài cuộn giật | performance | major | FIXED | agent |
 | [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds) | Mở chương truyện rất chậm khi truyện nằm trong thư viện, LEFT JOIN tới view PowerSync quét cả bảng | performance | major | FIXED | user |
+| [2026-12-24-ebook-dark-rules-apply-on-light-reading-paper](#2026-12-24-ebook-dark-rules-apply-on-light-reading-paper) | App nền tối, trang đọc ebook chọn nền Sáng hoặc Giấy ấm thì giấy vẫn đen và chữ thân bài chìm | ui-regression | major | FIXED | agent |
 | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second) | Cả màn làm bài vẽ lại mỗi giây theo đồng hồ | performance | minor | FIXED | agent |
 | [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) | Icon buttons and mastery indicator in deck card list had no visible tooltips on hover | a11y | minor | FIXED | user |
 | [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row) | Điền ở Học mới: "Tôi quên" không lưu khi thẻ thiếu dòng card_progress | data-integrity | minor | FIXED | agent |
@@ -173,7 +174,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `transient-state-as-stable` | 5 · **lặp lại** | [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused), [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card), [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers), [2026-12-23-ebook-answers-say-missing-media-while-loading](#2026-12-23-ebook-answers-say-missing-media-while-loading), [2026-12-23-ebook-progressive-mount-anchor-overwrite](#2026-12-23-ebook-progressive-mount-anchor-overwrite) |
 | `unstable-dependency-loop` | 1 | [2026-12-23-reader-redraws-whole-chapter-on-scroll](#2026-12-23-reader-redraws-whole-chapter-on-scroll) |
 | `shared-change-unchecked-consumers` | 7 · **lặp lại** | [2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility), [2026-12-23-ebook-core-drew-published-books-differently](#2026-12-23-ebook-core-drew-published-books-differently), [2026-12-23-ebook-kgiu-bullet-rule-outranked-volume](#2026-12-23-ebook-kgiu-bullet-rule-outranked-volume), [2026-12-23-ebook-kgiu-css-names-core-utility](#2026-12-23-ebook-kgiu-css-names-core-utility), [2026-12-23-ebook-kgiu-reading-lost-held-column](#2026-12-23-ebook-kgiu-reading-lost-held-column), [2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change), [2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background) |
-| `partial-rollout` | 15 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment), [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph), [2026-12-23-class-hub-five-type-sizes-on-phone](#2026-12-23-class-hub-five-type-sizes-on-phone), [2026-12-23-ebook-fill-line-breaks-dropped-in-lines](#2026-12-23-ebook-fill-line-breaks-dropped-in-lines), [2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale), [2026-12-23-ebook-kgiu-ui11-reading-details](#2026-12-23-ebook-kgiu-ui11-reading-details), [2026-12-23-ebook-reader-missing-resolve-media-meta](#2026-12-23-ebook-reader-missing-resolve-media-meta), [2026-12-23-kgiu-later-blank-of-translation-shrinks](#2026-12-23-kgiu-later-blank-of-translation-shrinks), [2026-12-23-kgiu-reading-mode-locks-wrong-answers](#2026-12-23-kgiu-reading-mode-locks-wrong-answers), [2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule](#2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule), [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs) |
+| `partial-rollout` | 16 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment), [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph), [2026-12-23-class-hub-five-type-sizes-on-phone](#2026-12-23-class-hub-five-type-sizes-on-phone), [2026-12-23-ebook-fill-line-breaks-dropped-in-lines](#2026-12-23-ebook-fill-line-breaks-dropped-in-lines), [2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale), [2026-12-23-ebook-kgiu-ui11-reading-details](#2026-12-23-ebook-kgiu-ui11-reading-details), [2026-12-23-ebook-reader-missing-resolve-media-meta](#2026-12-23-ebook-reader-missing-resolve-media-meta), [2026-12-23-kgiu-later-blank-of-translation-shrinks](#2026-12-23-kgiu-later-blank-of-translation-shrinks), [2026-12-23-kgiu-reading-mode-locks-wrong-answers](#2026-12-23-kgiu-reading-mode-locks-wrong-answers), [2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule](#2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule), [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs), [2026-12-24-ebook-dark-rules-apply-on-light-reading-paper](#2026-12-24-ebook-dark-rules-apply-on-light-reading-paper) |
 | `bulk-edit-collateral` | 0 | — |
 | `contract-mismatch` | 7 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error), [2026-12-23-ebook-core-cue-table-cell-lines-row-key](#2026-12-23-ebook-core-cue-table-cell-lines-row-key), [2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading), [2026-12-23-kgiu-translation-button-and-drawing-disagree](#2026-12-23-kgiu-translation-button-and-drawing-disagree), [2026-12-23-pencil-turns-black-after-merge](#2026-12-23-pencil-turns-black-after-merge) |
 | `access-control-gap` | 0 | — |
@@ -367,6 +368,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Test của StoriesView khoá số cột lưới bìa theo bề rộng (4, 5 từ 1024 px, 7 từ 1280 px), số bìa của hàng thư viện và việc điện thoại dùng hàng với bìa cỡ s; test của StoriesHubStage khoá bìa trong khối tối là vật trang trí nằm trong khối. ([2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs))
 - [ ] `convention`: DESIGN.md, mục "Trang Truyện", ghi cỡ ô và số cột của danh sách truyện để hub làm sau (/ebooks) có con số để theo. ([2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs))
 - [ ] `process`: Sửa ở việc riêng của khung app (chừa chỗ hoặc thu gọn mục ở cỡ chữ lớn), rồi đo bằng verify:screen --widths 768,820 --text-size xl; luật covered của verify-screen đã bắt được lỗi này khi đo đúng bề rộng. ([2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon))
+- [ ] `guard`: Mọi selector `.dark` trong CSS của kit phải loại trừ các lớp giấy sáng; danh sách lớp đọc từ `@custom-variant dark` của index.css nên thêm lớp giấy mới thì guard đỏ. Cấm luôn prefers-color-scheme trong kit. ([2026-12-24-ebook-dark-rules-apply-on-light-reading-paper](#2026-12-24-ebook-dark-rules-apply-on-light-reading-paper))
+- [ ] `test`: Mỗi bảng màu của trình đọc truyện và ebook phải mang đúng lớp tông. ([2026-12-24-ebook-dark-rules-apply-on-light-reading-paper](#2026-12-24-ebook-dark-rules-apply-on-light-reading-paper))
 - [ ] `test`: Trang ở Chế độ đọc phải mang luật ngắt từ dài ở khung, không ở từng khối. ([2026-12-24-ebook-reading-mode-long-string-overflows](#2026-12-24-ebook-reading-mode-long-string-overflows))
 - [ ] `tooling`: check-layout-fields --mode reading --widths 360 báo trang tràn ngang; chạy cho mỗi chương trước khi nạp. ([2026-12-24-ebook-reading-mode-long-string-overflows](#2026-12-24-ebook-reading-mode-long-string-overflows))
 - [ ] `guard`: check-layout-fields đo tương phản mọi chữ của chương thật với nền của nó, từng bản dịch, nền sáng và tối; dưới 3:1 là sai. Chữ trên tranh hay nét vẽ không được đo, phải nhìn ảnh. ([2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background))
@@ -3960,6 +3963,46 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `process`: Sửa ở việc riêng của khung app (chừa chỗ hoặc thu gọn mục ở cỡ chữ lớn), rồi đo bằng verify:screen --widths 768,820 --text-size xl; luật covered của verify-screen đã bắt được lỗi này khi đo đúng bề rộng.
 - **File liên quan:** `apps/web/src/shared/ui/app/frame-variants.ts`, `apps/web/src/shared/ui/app/top-bar.tsx`
 - **Thẻ:** `top-bar`, `tablet`, `large-type`, `overlap`
+
+<a id="2026-12-24-ebook-dark-rules-apply-on-light-reading-paper"></a>
+### 2026-12-24-ebook-dark-rules-apply-on-light-reading-paper — App nền tối, trang đọc ebook chọn nền Sáng hoặc Giấy ấm thì giấy vẫn đen và chữ thân bài chìm
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `partial-rollout`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** ebooks, stories
+- **Triệu chứng:**
+  App để nền tối, mở bảng Cỡ chữ của trình đọc ebook rồi chọn "Sáng" hoặc "Giấy ấm": nền quanh sách sáng lên, giấy sách vẫn đen, chữ thân bài thành chữ tối trên giấy đen. Dính mọi cuốn (7 cuốn đang phát hành và 3 cuốn KGIU nháp), cả khung xem trước của quản trị. Trình đọc truyện bị nhẹ hơn: chọn màu nền ngược tông với app thì nút Bản dịch, Từ vựng, Bình luận mờ đi (1,1 đến 3,2:1).
+- **Nguyên nhân trực tiếp:**
+  32 selector `.dark …` viết tay trong 15 file CSS của kit vẫn khớp khi trang đọc nằm trong `.scheme-paper` hoặc `.scheme-sepia`, nên `--eb-paper` và các màu nền giữ bản tối, trong khi màu chữ thừa kế từ trang đọc đã là màu của giấy sáng.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Giấy vẫn đen vì `.dark` nằm ở thẻ html và mọi luật tối của kit chỉ hỏi "có `.dark` ở trên không".
+  2. Lớp tiện ích `dark:` của Tailwind đã loại trừ giấy sáng ngay trong `@custom-variant dark` của `index.css`; CSS viết tay trong kit không đi qua biến thể đó nên không được loại trừ theo.
+  3. Lúc thêm nền Sáng và Giấy ấm cho trình đọc, chỉ biến thể `dark:` được sửa; không ai tìm các selector `.dark` viết tay ở package khác.
+  4. Mọi phép đo màu của kit bật tắt `.dark` trên thẻ html của trang lab, nơi không có vùng đọc mang màu riêng, nên tổ hợp "app tối, giấy sáng" chưa từng được đo.
+- **Nguyên nhân gốc:**
+  Quy ước "giấy sáng nằm trong app tối" chỉ sống ở một dòng của `index.css`; không có máy kiểm bắt CSS của kit theo quy ước đó.
+- **Cách sửa:**
+  Cả 32 selector chừa phần nằm trong giấy sáng bằng `:not(:where(.scheme-paper *, .scheme-sepia *))` (độ ưu tiên không đổi). Trình đọc truyện và ebook dùng chung `readerThemeProps` (shared/lib/reader-theme.ts): mỗi bảng màu ghim luôn tông sáng hoặc tối cho cả vùng đọc.
+- **Phát hiện thế nào:**
+  Kiểm app thật sau khi gộp PR #37: app tối, chọn Sáng. Đo tương phản mọi chữ của trang: số chữ dưới 3:1 là 6 (TOPIK II chương 12), 39 (Sơ cấp 2 chương 1), 42 (Cao cấp 5 chương 8), cùng số ở 1440 và 390 px.
+- **Vì sao lọt qua các kiểm tra:**
+  Test của kit chỉ so khối sáng với khối tối; bước đo chương thật chạy trên lab chỉ có hai tông. Ảnh trên app thật chụp ở chế độ theo app.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Màu của mọi sách ở nền tối và màu của trình đọc truyện khi chọn bảng màu.
+  - Đã kiểm: 76 chương KGIU, từng phần tử và ::before, ::after: theo app sáng và tối thì bản cũ và bản mới khác 0; mỗi bảng màu ở app sáng và app tối khác 0; 0 chữ dưới 4,5:1. Đối chứng bằng bản cũ báo 34 chữ chìm. Ba cuốn đang phát hành trên app thật ở app tối: 0 chữ dưới 3:1 với cả năm bảng màu. (`packages/ebook-templates/tests/architecture-guard.test.ts`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "\.dark\b" apps/web/src packages/ebook-templates/src --glob '*.css' --glob '*.tsx'; rg -n "prefers-color-scheme" packages/ebook-templates/src`
+  - `fixed` packages/ebook-templates/src (32 selector, 15 file): Sau khi sửa còn 0 selector `.dark` thiếu phần loại trừ; kit không dùng prefers-color-scheme. → packages/ebook-templates/tests/architecture-guard.test.ts
+  - `fixed` apps/web/src/features/stories/ui/reader-view.tsx: Bốn màu nền sáng dịu, xanh trà, tối dịu, đêm sâu chỉ đổi màu nền và chữ, không ghim tông cho nút và liên kết. → apps/web/src/features/stories/ui/reader-view.test.tsx
+  - `fixed` apps/web/src/features/ebooks/ui/admin-ebook-chapter-preview.tsx: Khung xem trước của quản trị dùng cùng cách ghim tông. → apps/web/src/features/ebooks/screens/admin-ebook-chapter-screen.test.tsx
+  - `not_applicable` apps/web/src/index.css:285,305,320: Ba khối `.dark` này đặt token cho cả app; `.scheme-paper` và `.scheme-sepia` đặt lại token ở vùng đọc.
+  - `not_applicable` apps/web/src/components/ui/chart.tsx:8: Biểu đồ của app không nằm trong vùng đọc nào; biểu đồ của ebook là SVG của kit.
+- **Phòng ngừa:**
+  - `guard`: Mọi selector `.dark` trong CSS của kit phải loại trừ các lớp giấy sáng; danh sách lớp đọc từ `@custom-variant dark` của index.css nên thêm lớp giấy mới thì guard đỏ. Cấm luôn prefers-color-scheme trong kit. (`packages/ebook-templates/tests/architecture-guard.test.ts`)
+  - `test`: Mỗi bảng màu của trình đọc truyện và ebook phải mang đúng lớp tông. (`apps/web/src/shared/lib/reader-theme.test.ts`)
+- **File liên quan:** `packages/ebook-templates/src/core/styles/primitives.css`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/tokens-and-typography.css`, `packages/ebook-templates/src/volumes/topik/topik-2-recipe/styles/palette.css`, `apps/web/src/shared/lib/reader-theme.ts`, `apps/web/src/features/ebooks/ui/ebook-reader-view.tsx`, `apps/web/src/features/ebooks/ui/admin-ebook-chapter-preview.tsx`, `apps/web/src/features/stories/ui/reader-view.tsx`
+- **Thẻ:** `ebook`, `stories`, `dark-mode`, `contrast`, `css`, `reader-theme`
 
 <a id="2026-12-24-ebook-reading-mode-long-string-overflows"></a>
 ### 2026-12-24-ebook-reading-mode-long-string-overflows — Chế độ đọc của ebook tràn ngang trên điện thoại khi câu có chuỗi dài không có dấu cách

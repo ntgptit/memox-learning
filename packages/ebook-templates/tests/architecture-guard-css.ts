@@ -10,7 +10,10 @@ interface CssRule {
 
 type Specificity = readonly [number, number, number]
 
-function splitTopLevelSelectors(input: string): string[] {
+/** Appended to the book root of every `.dark` selector: a reader on light paper inside a dark app must keep the light palette. Adds no specificity. */
+export const LIGHT_PAPER_EXCLUSION = ':not(:where(.scheme-paper *, .scheme-sepia *))'
+
+export function splitTopLevelSelectors(input: string): string[] {
   const out: string[] = []
   let cur = ''
   let depth = 0
@@ -213,11 +216,27 @@ function isBookRootOnlySelector(selector: string): boolean {
   return /^(?:\.dark\s+)?(?:\[data-ebook-root\])?\[data-book[^\]]+\]$/.test(trimmed)
 }
 
+/** `lightSchemes`: the classes the app's own `dark:` variant leaves out (apps/web/src/index.css). */
+export function checkDarkSelectorsSpareLightPaper(relPath: string, css: string, lightSchemes: readonly string[]): string[] {
+  const clean = css.replace(/\/\*[\s\S]*?\*\//g, '')
+  const violations: string[] = []
+  for (const match of clean.matchAll(/([^{};]+)\{/g)) {
+    for (const selector of splitTopLevelSelectors(match[1]!.trim())) {
+      if (/^@media\b.*prefers-color-scheme/.test(selector)) violations.push(`${relPath}: "${selector}" follows the device, not the app theme`)
+      if (!/\.dark(?![\w-])/.test(selector)) continue
+      const root = /\.dark\s+((?:\[data-(?:ebook-root|book)[^\]]*\]|\[data-chapter-accent[^\]]*\])+)(\S*(?: \*, \S+ \*\)\))?)/.exec(selector)
+      const missing = lightSchemes.filter((scheme) => !(root?.[2] ?? '').includes(`.${scheme} *`))
+      if (missing.length > 0) violations.push(`${relPath}: "${selector}" also applies inside .${missing.join(' and .')}; append ${LIGHT_PAPER_EXCLUSION} to the book root`)
+    }
+  }
+  return violations
+}
+
 export function checkBookCssCoreSpecificityTies(coreCss: string, bookRelPath: string, bookCss: string): string[] {
   const coreRules = parseCssRules(coreCss).filter(
     (rule) => !rule.selector.startsWith(':where(') && !rule.selector.includes('[data-study-guide'),
   )
-  const bookRules = parseCssRules(bookCss)
+  const bookRules = parseCssRules(bookCss.replaceAll(LIGHT_PAPER_EXCLUSION, ''))
   const violations: string[] = []
 
   for (const bookRule of bookRules) {
