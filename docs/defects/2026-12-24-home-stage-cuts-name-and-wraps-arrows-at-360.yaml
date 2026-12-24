@@ -1,0 +1,34 @@
+id: 2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360
+analysis_version: 2
+title: Màn Học trên điện thoại 360 px, khối tối mới cắt tên trong lời chào, cắt câu dẫn và đẩy nút mũi tên xuống hàng riêng
+status: OPEN
+kind: technical
+found_by: agent
+severity: minor
+area: [home, exams]
+class: ui-regression
+pattern: shared-change-unchecked-consumers
+symptom: |
+  Nhánh của PR 35 so với `main` (87f1ee3), /study, 360 px, cỡ chữ thường:
+  1. Tên trong lời chào bị cắt: "Khuya rồi, o…", "Khuya rồi, M…"; `main` hiện đủ "offline", "Maya".
+  2. Câu dẫn bị cắt ở cuối dòng hai: "Ôn ngay khi thẻ vừa đến hạn để nhớ lâu…", "Lớp Sơ cấp 2A đang chờ bài của…"; `main` hiện đủ.
+  3. Có 3 việc thì hai nút mũi tên và các chấm rơi xuống hàng riêng dưới nút chính, bên trái để trống; mép dưới của khối thấp hơn `main` 52 px (có bài giao) và 80 px (có đề thi đang làm).
+  Cùng nguyên nhân ở trang kết quả thử đề (/teach/exams và /admin/exams, 360 px): nút "Làm lại" rơi xuống hàng riêng, mép dưới của khối thấp hơn `main` 60 px. Không có chữ nào bị cắt.
+  Ở 390 và 412 px, /study có 3 việc và trang kết quả thử đề không bị: không cắt thêm chữ, mép dưới bằng `main`. /study có 2 việc chưa đo ở hai bề rộng này.
+detection: |
+  Chủ dự án yêu cầu "Chụp ảnh toàn bộ phần màn hình mà lệch với main". Agent dựng `main` và nhánh cạnh nhau, chụp mọi màn ở 360 và 1440 px, ghép ảnh trước/sau và nhìn ảnh của /study.
+  Đo lại bằng Playwright trên hai bản build ở 360, 390 và 412 px: mép dưới của khối và các dòng chữ có `scrollWidth > clientWidth` hoặc vượt số dòng cho phép.
+direct_cause: |
+  Khối tối cách mép màn 16 px mỗi bên nên phần trong hẹp hơn `main` 32 px. Ở 360 px chỗ còn lại không đủ cho lời chào cạnh viên "0 trên 3 thẻ" (home-top-row.tsx, `truncate`), cho câu dẫn cạnh hình (home-next.tsx, `line-clamp-2`) và cho nút chính cùng cụm mũi tên ba chấm trên một hàng (`flex flex-wrap`).
+prevention:
+  - type: process
+    what: Khi sửa, đo lại /study ở 360, 390 và 412 px với 2 và 3 việc trên cả nhánh và `main`; mọi chữ `main` hiện đủ thì nhánh cũng phải hiện đủ, và nút chính với cụm mũi tên cùng một hàng.
+  - type: process
+    what: Đổi bề rộng của một khung dùng chung thì so ảnh với `main` cho mọi nơi dùng trước khi báo xong; verify:site không coi chữ bị cắt bằng dấu ba chấm là lỗi.
+files:
+  - apps/web/src/features/home/ui/home-top-row.tsx
+  - apps/web/src/features/home/ui/home-next.tsx
+  - apps/web/src/features/exams/ui/exam-result-view.tsx
+  - apps/web/src/shared/ui/page-shells.tsx
+refs: ["PR #35"]
+tags: [home, phone, truncate, dark-block, wrap]
