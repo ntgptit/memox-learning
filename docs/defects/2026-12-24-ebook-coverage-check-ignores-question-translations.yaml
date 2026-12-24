@@ -1,0 +1,24 @@
+id: 2026-12-24-ebook-coverage-check-ignores-question-translations
+analysis_version: 2
+title: Kiểm khoá dịch chỉ đòi dòng và từ vựng nên sách xuất bản với câu hỏi chưa dịch
+status: OPEN
+kind: technical
+found_by: agent
+severity: major
+area: [ebooks]
+class: verification-gap
+pattern: verification-scope-gap
+symptom: |
+  365 câu hỏi in của 7 cuốn không có lời dịch tiếng Việt ở bất kỳ khoá nào, nhiều nhất là Tập 6 (245 trên 364 câu, đủ 15 bài), rồi Tập 1 (72) và TOPIK II (42).
+detection: |
+  Tra soát 7 cuốn (114 chương đang xuất bản): lấy mọi câu hỏi in bằng `extractPrintedTexts` rồi so với lời dịch đã lưu.
+direct_cause: |
+  `extractRequiredTranslationKeys` chỉ trả khoá `line:` và `vocab:`; thiếu lời dịch câu hỏi, tiêu đề hay nhãn thì kiểm vẫn qua.
+escape: |
+  Luật 12 ghi "0 thiếu", nhưng máy kiểm đứng sau luật chỉ nhìn hai loại khoá, nên C1 báo đạt cho chương còn câu hỏi chưa dịch.
+prevention:
+  - type: guard
+    what: "Khi sửa, tính khoá bắt buộc từ chữ in thật (`extractPrintedTexts`), trừ chữ chỉ là mẫu ngữ pháp, nhãn 보기 hay ký hiệu; chương đã xuất bản được dịch bù trước khi siết."
+files:
+  - packages/ebook-templates/src/core/schema/document.ts
+tags: [ebooks, translation, coverage]

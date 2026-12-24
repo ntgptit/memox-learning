@@ -50,6 +50,30 @@ function groupLinesByScene<T extends { lineId: string; assetId?: string; alt?: s
   return scenes
 }
 
+function BlockTitleTranslation({ blockId, title, className = '' }: { blockId: string; title: string; className?: string }): ReactNode {
+  const host = useHost()
+  const text = titleTranslation(host, translationKey.block(blockId), title)
+  if (text === undefined) return null
+  return (
+    <p data-title-translation="" lang={host.translationLang} className={`eb-muted-ink text-pretty text-sm ${className}`}>
+      {renderInlineEmphasis(text)}
+    </p>
+  )
+}
+
+function SmallBlockTitle({ blockId, title, className }: { blockId: string; title: string | undefined; className: string }): ReactNode {
+  const host = useHost()
+  if (!title) return null
+  const heading = <h3 {...explanationAttrs(host, translationKey.block(blockId))} className={className}>{renderInlineEmphasis(title)}</h3>
+  if (titleTranslation(host, translationKey.block(blockId), title) === undefined) return heading
+  return (
+    <div className="flex min-w-0 flex-col gap-0.5">
+      {heading}
+      <BlockTitleTranslation blockId={blockId} title={title} />
+    </div>
+  )
+}
+
 export function BilingualLine({
   source,
   translated,
@@ -260,7 +284,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
           : 'flex flex-col gap-3'
       return (
         <div data-vocab-kind={block.kind} className={wrapperClass}>
-          {block.payload.title ? <h3 {...explanationAttrs(host, translationKey.block(block.blockId))} className="text-sm font-semibold">{renderInlineEmphasis(block.payload.title)}</h3> : null}
+          <SmallBlockTitle blockId={block.blockId} title={block.payload.title} className="text-sm font-semibold" />
           <div className={gridClass}>
             {block.payload.entries.map((entry) => {
               const meaning = host.translations[translationKey.vocab(entry.vocabId)]
@@ -393,7 +417,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
         <div data-appearance={block.appearance} className="eb-dialogue flex flex-col gap-3">
           {hasHeader ? (
             <div className="flex flex-wrap items-center justify-between gap-2">
-              {block.payload.title ? <h3 {...explanationAttrs(host, translationKey.block(block.blockId))} className="text-sm font-semibold text-foreground">{renderInlineEmphasis(block.payload.title)}</h3> : null}
+              <SmallBlockTitle blockId={block.blockId} title={block.payload.title} className="text-sm font-semibold text-foreground" />
               {block.payload.audioCue ? <AudioTrigger cue={block.payload.audioCue} /> : null}
             </div>
           ) : null}
@@ -509,6 +533,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
               </span>
             ) : null}
           </div>
+          <BlockTitleTranslation blockId={block.blockId} title={block.payload.title} className="-mt-2 sm:pl-5" />
           {explainSource ? (
             <p {...explanationAttrs(host, translationKey.explain(block.blockId))} className="max-w-prose text-pretty text-sm leading-relaxed text-[var(--eb-ink)] sm:pl-5">
               {renderInlineEmphasis(explainSource)}
