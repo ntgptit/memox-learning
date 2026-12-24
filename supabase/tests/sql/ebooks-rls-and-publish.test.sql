@@ -159,7 +159,7 @@ select t.expect_error(format($q$select public.fc_ebooks_publish_chapter_revision
 select public.fc_ebooks_save_chapter_draft(
   (select id from t.ids where name = 'ch1'), 1, '1.0.0',
   '{"blocks":[{"id":"b1","type":"exercise","exerciseVersion":1}]}'::jsonb,
-  '{"911":{"b1":"Chao hoi"},"en-ebk":{"b1":"Greetings"}}'::jsonb,
+  '{"911":{"b1":"Chao hoi","chapter:title":" Bai 1: Chao hoi "},"en-ebk":{"b1":"Greetings","chapter:title":" "}}'::jsonb,
   array['10000000-0000-4000-8000-0000000000a3']::uuid[],
   'hash-r1'
 );
@@ -191,6 +191,8 @@ begin
   assert (select count(*) from public.ebook_chapter_revisions where chapter_id = v_ch1) = 1, 'no duplicate revision row';
   assert (select count(*) from public.ebook_chapter_translation_revisions where revision_id = v_r1) = 2, 'both 911 and en-ebk translations published';
   assert (select status from public.ebook_audio_tracks where ebook_id = (select id from t.ids where name = 'book') and track_key = 'u1-listen-1') = 'pending', 'audio track slot starts pending';
+  assert (select title = 'Unit 1: Greetings' and title_translations = jsonb_build_object('vi-ebk', 'Bai 1: Chao hoi') from public.ebook_chapters where id = v_ch1),
+    'the translated title is kept by language code, a blank one is left out, the printed title stays';
 end $$;
 
 -- Publishing the whole book: refused without a published chapter or a published translation language, by the action and by the form alike.

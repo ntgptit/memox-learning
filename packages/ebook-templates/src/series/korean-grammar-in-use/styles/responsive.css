@@ -178,6 +178,17 @@
     min-width: 5.5rem;
   }
 
+  /* A rule table of up to four columns fits the page (within a few px); from five columns on it scrolls anyway, so its columns get the width of a forms table */
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="rule"] th,
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="rule"] td {
+    min-width: 4rem;
+  }
+
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="rule"] table:has(tr :nth-child(5):is(th, td)) th,
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="rule"] table:has(tr :nth-child(5):is(th, td)) td {
+    min-width: 5.5rem;
+  }
+
   [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="irregular-table"] th:first-child,
   [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-table-shell[data-kgiu-table="irregular-table"] td:first-child {
     min-width: 6rem;

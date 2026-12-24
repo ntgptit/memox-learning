@@ -111,6 +111,24 @@ export const formatCoverage = (coverage) =>
     .map(([code, { translated, total }]) => `${code} ${translated}/${total}`)
     .join(', ')
 
+/**
+ * The title of the chapter in the table of contents, in every language: taken from the chapter heading (level 1) that prints the same text,
+ * unless the layer already has `chapter:title`. A heading that is not an explanation (a Korean title) gives nothing: the printed title stays.
+ * `untranslated` names the languages that will show the printed title.
+ */
+export function addChapterTitle(schema, doc, title, translations) {
+  const key = schema.translationKey.chapterTitle
+  const marked = new Set(doc.explanation?.keys ?? [])
+  const heading = doc.pages
+    .flatMap((page) => page.blocks)
+    .find((block) => block.kind === 'section-heading' && block.payload.level === 1 && block.payload.title === title && marked.has(schema.translationKey.block(block.blockId)))
+  const withTitle = Object.entries(translations).map(([code, layer]) => {
+    const translated = layer[key] ?? (heading ? layer[schema.translationKey.block(heading.blockId)] : undefined)
+    return [code, translated === undefined ? layer : { ...layer, [key]: translated }]
+  })
+  return { translations: Object.fromEntries(withTitle), untranslated: withTitle.filter(([, layer]) => layer[key] === undefined).map(([code]) => code) }
+}
+
 /** Translation layers and the person's decisions that lie next to a chapter file. */
 export function readUnitExplanationInputs(dir, unit) {
   const read = (name) => JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8').replace(/^\uFEFF/, ''))

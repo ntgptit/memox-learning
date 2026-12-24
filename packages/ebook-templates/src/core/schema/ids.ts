@@ -19,6 +19,7 @@ export const scopedIdSchema = z
 export const mediaAssetIdSchema = z.string().min(1).max(128)
 
 export type TranslationScope =
+  | 'chapter'
   | 'block'
   | 'item'
   | 'line'
@@ -45,6 +46,8 @@ export type TranslationScope =
   | 'custom'
 
 export const translationKey = {
+  /** Title of the chapter in the table of contents. The printed title lives outside the document, so no language has to carry it. */
+  chapterTitle: 'chapter:title',
   block: (blockId: string): `block:${string}` => `block:${blockId}`,
   item: (itemId: string): `item:${string}` => `item:${itemId}`,
   line: (lineId: string): `line:${string}` => `line:${lineId}`,
@@ -73,6 +76,7 @@ export const translationKey = {
 } as const
 
 const TRANSLATION_SCOPES: ReadonlySet<string> = new Set<TranslationScope>([
+  'chapter',
   'block',
   'item',
   'line',

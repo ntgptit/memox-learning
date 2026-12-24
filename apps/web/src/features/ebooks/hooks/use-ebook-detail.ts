@@ -19,6 +19,7 @@ import {
   readEbookLocalRevisionIds,
   removeEbookFromLibrary,
 } from '../data/ebook-repository'
+import { withChapterTitlesIn } from '../domain/chapter-title'
 import { mergeEbookDetail } from '../domain/ebook-merge'
 import type { EbookDetailData } from '../domain/ebook-models'
 import { resolveDetailResume } from '../domain/ebook-resume'
@@ -158,6 +159,7 @@ export function useEbookDetail(ebookId: string): UseEbookDetailResult {
   const coverUrls = usePublishedMediaUrls([coverMediaId])
   const coverUrl = coverMediaId === null ? null : (coverUrls[coverMediaId] ?? null)
   const { selectedLanguageId, onSelectLanguage } = useExplanationLanguage(ebookId, detail?.translationLanguages)
+  const shownDetail = useMemo(() => (detail === null ? null : withChapterTitlesIn(detail, selectedLanguageId)), [detail, selectedLanguageId])
 
   const download = useEbookOfflineDownload(ebookId, detail?.ebook.templateKey ?? null)
   const libraryBusy = removeBusy || download.phase === 'downloading'
@@ -203,7 +205,7 @@ export function useEbookDetail(ebookId: string): UseEbookDetailResult {
 
   return {
     status,
-    detail,
+    detail: shownDetail,
     coverUrl,
     libraryBusy,
     downloadedOnDevice,

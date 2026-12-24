@@ -22,6 +22,7 @@ import {
   reportReplacedBlocks,
   resolveChapterDocument,
 } from '../domain/ebook-document-gate'
+import { chapterInLanguage, withChapterTitlesIn } from '../domain/chapter-title'
 import type { EbookChapterBundle } from '../domain/ebook-models'
 import { translationsByLanguageCode } from '../domain/translation-source-validation'
 
@@ -171,6 +172,14 @@ export function useEbookReader({
     return match?.code
   }, [bundle?.translationLanguages, selectedLanguageId])
 
+  const shownBundle = useMemo(
+    () =>
+      bundle === null
+        ? null
+        : { ...withChapterTitlesIn(bundle, selectedLanguageId), chapter: chapterInLanguage(bundle.chapter, selectedLanguageCode) },
+    [bundle, selectedLanguageCode, selectedLanguageId],
+  )
+
   const translations = useMemo(() => {
     if (bundle === null || selectedLanguageId === null) return EMPTY_TRANSLATIONS
     return bundle.translationsByLanguageId[selectedLanguageId] ?? EMPTY_TRANSLATIONS
@@ -233,7 +242,7 @@ export function useEbookReader({
 
   return {
     status,
-    bundle,
+    bundle: shownBundle,
     document,
     loadedVolume,
     templateOutdated,

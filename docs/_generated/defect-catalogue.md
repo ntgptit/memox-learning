@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 38 | 5 | 10 | 34 | 17 | 104 |
+| Lỗi kỹ thuật | 38 | 6 | 10 | 34 | 17 | 105 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 2 | 4 |
-| **Tổng** | **40** | **5** | **10** | **34** | **19** | **108** |
+| **Tổng** | **40** | **6** | **10** | **34** | **19** | **109** |
 
 Chưa sửa (`OPEN`): **9**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **108/108** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **109/109** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -138,6 +138,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon) | Mục "Lớp học" ở thanh trên nằm dưới biểu tượng tìm kiếm ở 768–820 px khi cỡ chữ Lớn hoặc Rất lớn | ui-regression | minor | OPEN | agent |
 | [2026-12-24-ebook-admin-no-book-publish](#2026-12-24-ebook-admin-no-book-publish) | Admin ebook không có hành động xuất bản cả cuốn, đổi trạng thái sách không kiểm chương, ngôn ngữ dịch và audio | other | minor | FIXED | user |
 | [2026-12-24-ebook-reading-mode-long-string-overflows](#2026-12-24-ebook-reading-mode-long-string-overflows) | Chế độ đọc của ebook tràn ngang trên điện thoại khi câu có chuỗi dài không có dấu cách | ui-regression | minor | FIXED | agent |
+| [2026-12-24-ebook-rule-table-squashed-by-short-words](#2026-12-24-ebook-rule-table-squashed-by-short-words) | Bảng quy tắc nhiều cột của sách KGIU chảy chữ dọc 5–8 dòng trên điện thoại khi lời giảng hiện tiếng Việt | ui-regression | minor | FIXED | test |
 | [2026-12-24-ebook-visible-text-skips-headings](#2026-12-24-ebook-visible-text-skips-headings) | Công cụ kiểm chữ hiện trên trang sách chưa bao giờ kiểm tiêu đề vì tìm sai tên khối | verification-gap | minor | FIXED | test |
 | [2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background) | KGIU Sơ cấp, chữ chìm vào nền ở thẻ phụ lục (tr. 346) và đầu bảng Check It Out (tr. 320) | ui-regression | minor | FIXED | agent |
 | [2026-12-24-rpc-names-test-rereads-every-source-file](#2026-12-24-rpc-names-test-rereads-every-source-file) | rpc-names.test.ts hết giờ 5 giây trong gate vì mỗi ca đọc lại toàn bộ mã nguồn | other | minor | FIXED | gate |
@@ -187,7 +188,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `transient-state-as-stable` | 5 · **lặp lại** | [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused), [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card), [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers), [2026-12-23-ebook-answers-say-missing-media-while-loading](#2026-12-23-ebook-answers-say-missing-media-while-loading), [2026-12-23-ebook-progressive-mount-anchor-overwrite](#2026-12-23-ebook-progressive-mount-anchor-overwrite) |
 | `unstable-dependency-loop` | 1 | [2026-12-23-reader-redraws-whole-chapter-on-scroll](#2026-12-23-reader-redraws-whole-chapter-on-scroll) |
 | `shared-change-unchecked-consumers` | 7 · **lặp lại** | [2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility), [2026-12-23-ebook-core-drew-published-books-differently](#2026-12-23-ebook-core-drew-published-books-differently), [2026-12-23-ebook-kgiu-bullet-rule-outranked-volume](#2026-12-23-ebook-kgiu-bullet-rule-outranked-volume), [2026-12-23-ebook-kgiu-css-names-core-utility](#2026-12-23-ebook-kgiu-css-names-core-utility), [2026-12-23-ebook-kgiu-reading-lost-held-column](#2026-12-23-ebook-kgiu-reading-lost-held-column), [2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change), [2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background) |
-| `partial-rollout` | 16 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment), [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph), [2026-12-23-class-hub-five-type-sizes-on-phone](#2026-12-23-class-hub-five-type-sizes-on-phone), [2026-12-23-ebook-fill-line-breaks-dropped-in-lines](#2026-12-23-ebook-fill-line-breaks-dropped-in-lines), [2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale), [2026-12-23-ebook-kgiu-ui11-reading-details](#2026-12-23-ebook-kgiu-ui11-reading-details), [2026-12-23-ebook-reader-missing-resolve-media-meta](#2026-12-23-ebook-reader-missing-resolve-media-meta), [2026-12-23-kgiu-later-blank-of-translation-shrinks](#2026-12-23-kgiu-later-blank-of-translation-shrinks), [2026-12-23-kgiu-reading-mode-locks-wrong-answers](#2026-12-23-kgiu-reading-mode-locks-wrong-answers), [2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule](#2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule), [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs), [2026-12-24-ebook-publish-client-shipped-before-migration](#2026-12-24-ebook-publish-client-shipped-before-migration) |
+| `partial-rollout` | 17 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment), [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph), [2026-12-23-class-hub-five-type-sizes-on-phone](#2026-12-23-class-hub-five-type-sizes-on-phone), [2026-12-23-ebook-fill-line-breaks-dropped-in-lines](#2026-12-23-ebook-fill-line-breaks-dropped-in-lines), [2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale), [2026-12-23-ebook-kgiu-ui11-reading-details](#2026-12-23-ebook-kgiu-ui11-reading-details), [2026-12-23-ebook-reader-missing-resolve-media-meta](#2026-12-23-ebook-reader-missing-resolve-media-meta), [2026-12-23-kgiu-later-blank-of-translation-shrinks](#2026-12-23-kgiu-later-blank-of-translation-shrinks), [2026-12-23-kgiu-reading-mode-locks-wrong-answers](#2026-12-23-kgiu-reading-mode-locks-wrong-answers), [2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule](#2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule), [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs), [2026-12-24-ebook-publish-client-shipped-before-migration](#2026-12-24-ebook-publish-client-shipped-before-migration), [2026-12-24-ebook-rule-table-squashed-by-short-words](#2026-12-24-ebook-rule-table-squashed-by-short-words) |
 | `bulk-edit-collateral` | 0 | — |
 | `contract-mismatch` | 9 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error), [2026-12-23-ebook-core-cue-table-cell-lines-row-key](#2026-12-23-ebook-core-cue-table-cell-lines-row-key), [2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading), [2026-12-23-kgiu-translation-button-and-drawing-disagree](#2026-12-23-kgiu-translation-button-and-drawing-disagree), [2026-12-23-pencil-turns-black-after-merge](#2026-12-23-pencil-turns-black-after-merge), [2026-12-24-ebook-explanation-shown-in-two-languages](#2026-12-24-ebook-explanation-shown-in-two-languages), [2026-12-24-ebook-visible-text-skips-headings](#2026-12-24-ebook-visible-text-skips-headings) |
 | `access-control-gap` | 0 | — |
@@ -386,6 +387,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Theo docs/plans/ebook-explanation-language-wbs.md, CORE-03 kiểm lời giảng chỉ hiện một thứ tiếng, TOOL-02 chặn xuất bản khi lời giảng chưa phân loại. ([2026-12-24-ebook-explanation-shown-in-two-languages](#2026-12-24-ebook-explanation-shown-in-two-languages))
 - [ ] `test`: Trang ở Chế độ đọc phải mang luật ngắt từ dài ở khung, không ở từng khối. ([2026-12-24-ebook-reading-mode-long-string-overflows](#2026-12-24-ebook-reading-mode-long-string-overflows))
 - [ ] `tooling`: check-layout-fields --mode reading --widths 360 báo trang tràn ngang; chạy cho mỗi chương trước khi nạp. ([2026-12-24-ebook-reading-mode-long-string-overflows](#2026-12-24-ebook-reading-mode-long-string-overflows))
+- [ ] `test`: Mọi kiểu bảng cuộn trên điện thoại phải có min-width cho cột trong responsive.css. ([2026-12-24-ebook-rule-table-squashed-by-short-words](#2026-12-24-ebook-rule-table-squashed-by-short-words))
+- [ ] `tooling`: Bài mới đo bằng reading-rules.mjs ở mọi ngôn ngữ của sách, không chỉ ngôn ngữ in. ([2026-12-24-ebook-rule-table-squashed-by-short-words](#2026-12-24-ebook-rule-table-squashed-by-short-words))
 - [ ] `guard`: check-layout-fields đo tương phản mọi chữ của chương thật với nền của nó, từng bản dịch, nền sáng và tối; dưới 3:1 là sai. Chữ trên tranh hay nét vẽ không được đo, phải nhìn ảnh. ([2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background))
 - [ ] `test`: Trang thử có chữ chìm, chữ mờ, chữ trên tranh, nút tắt; luật phải báo đúng chữ chìm ở đúng nền. ([2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background))
 - [ ] `test`: Toast nằm trên lớp mờ và nội dung của AlertDialog, Dialog, Sheet; đóng toast không đóng hộp thoại. ([2026-12-24-toast-hidden-behind-dialog-scrim](#2026-12-24-toast-hidden-behind-dialog-scrim))
@@ -4180,6 +4183,42 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `tooling`: check-layout-fields --mode reading --widths 360 báo trang tràn ngang; chạy cho mỗi chương trước khi nạp. (`tools/ebook-pipeline/check-layout-fields.mjs`)
 - **File liên quan:** `packages/ebook-templates/src/core/kit/reading/index.tsx`
 - **Thẻ:** `ebook`, `reading-mode`, `overflow`, `mobile`, `line-break`
+
+<a id="2026-12-24-ebook-rule-table-squashed-by-short-words"></a>
+### 2026-12-24-ebook-rule-table-squashed-by-short-words — Bảng quy tắc nhiều cột của sách KGIU chảy chữ dọc 5–8 dòng trên điện thoại khi lời giảng hiện tiếng Việt
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `partial-rollout`
+- **Phát hiện bởi:** Test (unit hoặc e2e) báo đỏ
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Ở 360 px, sau khi lời giảng thay hẳn chữ in, 54 ô của bảng kiểu `rule` trong 82 bảng chỉ còn rộng một từ: "Không / có / phụ / âm / cuối". Ví dụ Sơ cấp bài 20 trang 272. Lỗi chưa lên trang thật.
+- **Nguyên nhân trực tiếp:**
+  Bảng trong khung cuộn co mỗi cột về từ dài nhất. Từ tiếng Anh dài ("Consonant") giữ cột đủ rộng, từ tiếng Việt chỉ 2–5 chữ cái nên cột co lại.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao cột co lại? Bảng `rule` không khai bề rộng cột tối thiểu, bề rộng chỉ dựa vào từ dài nhất trong ô.
+  2. Vì sao riêng `rule` thiếu? Các kiểu `default`, `forms`, `voice`, `irregular-table` đã có mức tối thiểu từ UO2-28; `rule` lúc đó trông ổn nhờ chữ tiếng Anh nên không được thêm.
+  3. Vì sao không ai thấy phụ thuộc đó? Kit chỉ được soát với chữ in của sách; không có phép kiểm nào thử bảng với ngôn ngữ có từ ngắn.
+- **Nguyên nhân gốc:**
+  Luật bề rộng cột được thêm theo từng kiểu bảng đã thấy lỗi, không áp cho mọi kiểu bảng có thể cuộn.
+- **Cách sửa:**
+  Bảng `rule` dưới 640 px: cột tối thiểu 4rem; từ năm cột trở lên 5.5rem như bảng `forms`.
+- **Phát hiện thế nào:**
+  Phép đo trước và sau trên 76 bài KGIU thật (luật squashed-cell của reading-rules.mjs) trước khi gửi ảnh cho chủ dự án.
+- **Vì sao lọt qua các kiểm tra:**
+  Test của renderer chạy trên jsdom, không có bố cục; 3 bài thử đầu tiên không có bảng `rule` năm cột.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Bảng kiểu rule của ba cuốn KGIU trên điện thoại, cả bản tiếng Anh.
+  - Đã kiểm: Đo lại 25 bài có bảng rule ở 360 px, vi còn 0 ô bị ép (trước 54), en còn 0 (trước 1); hai bảng (Sơ cấp bài 24 trang 313, bài 25 trang 322) cuộn ngang thêm 4–8 px. Test "gives every table that scrolls on a phone a smallest column width" đỏ khi bỏ luật.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `Luật squashed-cell trên cả 76 bài KGIU ở 360 và 1440 px, vi và en`
+  - `not_applicable` Cao cấp bài 03 trang 45, bảng verb-pairs: Ô có cả tiếng Hàn và nghĩa, 6 dòng; giống hệt bản đang phát hành, đọc được.
+  - `not_applicable` Trung cấp bài 10 trang 173, bảng label-column: Cột nhãn hẹp có chủ đích, 5 dòng; giống hệt bản đang phát hành.
+- **Phòng ngừa:**
+  - `test`: Mọi kiểu bảng cuộn trên điện thoại phải có min-width cho cột trong responsive.css.
+  - `tooling`: Bài mới đo bằng reading-rules.mjs ở mọi ngôn ngữ của sách, không chỉ ngôn ngữ in.
+- **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/styles/responsive.css`, `packages/ebook-templates/tests/explanation-language-kgiu.test.tsx`
+- **Thẻ:** `kgiu`, `mobile`, `table`, `language`
 
 <a id="2026-12-24-ebook-visible-text-skips-headings"></a>
 ### 2026-12-24-ebook-visible-text-skips-headings — Công cụ kiểm chữ hiện trên trang sách chưa bao giờ kiểm tiêu đề vì tìm sai tên khối

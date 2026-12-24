@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { checkExplanations, classifyPrintedTexts, lostKorean, markExplanations } from './explanation-marks.mjs'
+import { addChapterTitle, checkExplanations, classifyPrintedTexts, lostKorean, markExplanations } from './explanation-marks.mjs'
 import { collectExpectedStringsForLanguage } from './check-visible-text.mjs'
 import { loadKitSchema } from './strict-schema-guard.mjs'
 
@@ -155,4 +155,20 @@ test('the command marks a file in place only with --write, and fails while a tex
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+})
+
+test('the chapter title of the table of contents takes the translation of the heading with the same text', () => {
+  const doc = chapter([heading('h-other', 'Let us practise'), { blockId: 'h-title', kind: 'section-heading', payload: { title: 'Tenses', level: 1 } }], { explanation: { language: 'en', keys: ['block:h-title'] } })
+  const layers = { en: { 'note:x': 'a' }, vi: { 'block:h-title': 'Thì' }, ja: {}, fr: { 'block:h-title': 'Temps', 'chapter:title': 'Les temps' } }
+  const { translations, untranslated } = addChapterTitle(schema, doc, 'Tenses', layers)
+  assert.deepEqual(translations.vi, { 'block:h-title': 'Thì', 'chapter:title': 'Thì' })
+  assert.deepEqual(translations.fr, layers.fr, 'a title written by a person stays')
+  assert.deepEqual(translations.ja, {}, 'a language without the heading gets no title')
+  assert.deepEqual(untranslated, ['en', 'ja'])
+  assert.deepEqual(layers.vi, { 'block:h-title': 'Thì' }, 'the input is not changed')
+  const none = addChapterTitle(schema, doc, 'Good Things to Know', { vi: { 'block:h-title': 'Thì' } })
+  assert.deepEqual([none.translations, none.untranslated], [{ vi: { 'block:h-title': 'Thì' } }, ['vi']])
+  const korean = chapter([{ blockId: 'h-title', kind: 'section-heading', payload: { title: '시제', level: 1 } }])
+  assert.deepEqual(addChapterTitle(schema, korean, '시제', { vi: { 'block:h-title': 'Thì' } }).translations.vi, { 'block:h-title': 'Thì' }, 'a title in the learning language stays')
+  for (const [code, layer] of Object.entries(translations)) assert.deepEqual(schema.checkTranslationKeyCoverage(doc, layer, []).unexpected.filter((key) => key === 'chapter:title'), [], code)
 })

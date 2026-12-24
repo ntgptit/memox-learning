@@ -107,4 +107,12 @@ describe('KGIU source', () => {
     expect(labels.length).toBeGreaterThan(0)
     expect(labels.filter((label) => !css.includes(`${label}[lang]:not([lang="en"]):not([lang="ko"])`))).toEqual([])
   })
+
+  it('gives every table that scrolls on a phone a smallest column width: Vietnamese words are short and would squash a column to one word a line', () => {
+    const css = readFileSync(join(src, 'series/korean-grammar-in-use/styles/responsive.css'), 'utf8')
+    const widths = [...css.matchAll(/([^{}]*)\{\s*min-width: ([\d.]+)rem;\s*\}/g)]
+    for (const table of ['default', 'forms', 'voice', 'irregular-table', 'rule']) {
+      expect(widths.some(([, selectors]) => selectors?.includes(`[data-kgiu-table="${table}"]`)), table).toBe(true)
+    }
+  })
 })

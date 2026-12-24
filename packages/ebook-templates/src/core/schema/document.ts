@@ -1039,7 +1039,7 @@ export function checkTranslationKeyCoverage(
   translations: Readonly<Record<string, string>>,
   requiredKeys: readonly string[] = extractRequiredTranslationKeys(doc),
 ): TranslationKeyCoverage {
-  const known = new Set(extractTranslationKeys(doc))
+  const known = new Set([translationKey.chapterTitle, ...extractTranslationKeys(doc)])
   const provided = Object.keys(translations)
   const malformed = provided.filter((key) => parseTranslationKey(key) === null).sort()
   const malformedSet = new Set(malformed)

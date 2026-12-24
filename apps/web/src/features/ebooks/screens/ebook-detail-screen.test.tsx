@@ -271,6 +271,24 @@ describe('EbookDetailScreen (SCR-C-EBOOK-DETAIL)', () => {
     expect(within(toc).getByText('Bài 1 · Trang 31–50')).toBeInTheDocument()
   })
 
+  it('names the chapters in the explanation language and keeps the printed title of the others', async () => {
+    const db = createDb({ withBook: true, inLibrary: true })
+    db.raw.exec(`
+      INSERT INTO ebook_chapters (id, ebook_id, chapter_number, title, title_translations, page_label_range, published_revision_id, published_at, updated_at) VALUES
+        ('ch-2', 'eb-1', 2, 'Tenses', '{"en":"Tenses","vi":"Thì"}', '41–58', 'rev-2', '2026-12-10T00:00:00.000Z', '2026-12-10T00:00:00.000Z'),
+        ('ch-3', 'eb-1', 3, '시제', '{}', '59–60', 'rev-3', '2026-12-10T00:00:00.000Z', '2026-12-10T00:00:00.000Z');
+    `)
+    testDb = db
+    testSupabaseClient = null
+
+    await renderWithRouter(<EbookDetailScreen ebookId="eb-1" />, '/ebooks/eb-1')
+
+    const toc = await screen.findByRole('region', { name: 'Mục lục bài học' })
+    expect(within(toc).getByText('Thì')).toHaveAttribute('lang', 'vi')
+    expect(within(toc).queryByText('Tenses')).toBeNull()
+    expect(within(toc).getByText('시제')).toHaveAttribute('lang', 'ko')
+  })
+
   it('shows pending offline status when in library without local revisions and uses default-sized secondary actions', async () => {
     testDb = createDb({ withBook: true, inLibrary: true, downloaded: false })
     testSupabaseClient = null

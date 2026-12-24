@@ -228,6 +228,14 @@ describe('EbookReaderScreen (SCR-C-EBOOK-READER)', () => {
     })
   })
 
+  it('names the chapter in the explanation language', async () => {
+    const db = createReaderDb()
+    db.raw.exec(`UPDATE ebook_chapters SET title_translations = '{"vi":"Thì"}' WHERE id = 'ch-1'`)
+    testDb = db
+    await renderWithRouter(<EbookReaderScreen ebookId="eb-1" chapterId="ch-1" fetchUrls={async () => ({})} />, '/ebooks/eb-1/chapters/ch-1')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Thì' })).toHaveAttribute('lang', 'vi')
+  })
+
   it('does not leak ch-1 reading progress into ch-2 when switching chapters while mounted', async () => {
     const db = createReaderDb()
     const ch2Doc: EbookChapterDocument = {

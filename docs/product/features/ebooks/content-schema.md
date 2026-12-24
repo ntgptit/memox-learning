@@ -244,6 +244,7 @@ Trường tuỳ chọn ở gốc `document_json`:
 - **Khoá không có trong `keys`:** là nội dung học, vẽ như mục 3.1: giữ chữ in, nghĩa nằm dưới và bật/tắt được.
 - **Bài không có `explanation`:** hiển thị y như trước.
 - `lang` của mỗi đoạn là thứ tiếng đang hiện thật; đoạn là lời giảng mang thêm `data-explanation`. CSS của kit bám vai trò này, không bám `lang="en"`.
+- **Tên bài ở mục lục và thanh tiêu đề:** khoá tuỳ chọn `chapter:title` trong từng lớp dịch. Hàm xuất bản chép nó vào `ebook_chapters.title_translations`; thiếu thì hiện `title` in. `deploy-chapter.mjs` tự lấy từ đầu đề cấp 1 trùng tên bài khi đầu đề đó là lời giảng; tên bài in bằng ngôn ngữ học giữ nguyên.
 - Thay theo khoá, không theo nội dung chữ. Đáp án, lựa chọn chấm điểm và ID không bao giờ bị thay, nên thêm `explanation` không bắt tăng `exerciseVersion`.
 
 **Khoá có thể là lời giảng, theo loại khối** (nguồn duy nhất trong code: `mapPrintedTexts` ở `packages/ebook-templates/src/core/schema/printed-text.ts`):
