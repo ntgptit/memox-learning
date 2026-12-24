@@ -8236,6 +8236,62 @@ states:
   trigger: Save or status change in flight
   expected: Buttons busy; toast admin.stories.chapter.contentSaved / chapter.statusDone.*; refusal toast admin.stories.error.*
   verify: unit
+- id: ST-C-READ-LOADING
+  screen: SCR-C-READ
+  category: data
+  state: Loading
+  trigger: 'First read of books and stories'
+  expected: 'Skeleton of the dark block (role=status, busy) until both parts settle; skeleton covers for the part still loading, a part that is ready is shown'
+  verify: unit
+- id: ST-C-READ-ERROR
+  screen: SCR-C-READ
+  category: data
+  state: Error
+  trigger: 'A read of books or stories fails'
+  expected: 'One part failed and the other has something to offer: the dark block stays on that part, the failed shelf shows its own error with an outline retry (ebooks.shelf.loadError or story.error.title). Nothing to offer: the dark block says read.loadErrorTitle/Body (role=alert) with the one filled button common.retry, and the error is not repeated below'
+  verify: unit
+- id: ST-C-READ-EMPTY
+  screen: SCR-C-READ
+  category: data
+  state: Empty
+  trigger: 'No published book and no published story'
+  expected: 'The dark block says read.emptyTitle/Body beside its illustration, with the one filled button to /study; no tabs and filters'
+  verify: unit
+- id: ST-C-READ-NO-MATCH
+  screen: SCR-C-READ
+  category: data
+  state: No match
+  trigger: 'Kind, level or story filters match nothing'
+  expected: 'read.noMatchTitle/Body + clear filters'
+  verify: unit
+- id: ST-C-READ-LOADED
+  screen: SCR-C-READ
+  category: data
+  state: Loaded
+  trigger: 'Books or stories to show'
+  expected: 'From 768 px a flat title, below 768 px the title is sr-only. ONE dark block (data-part band) holds the unfinished book or story read last: label, title, place, share read as the figure with a progress bar, the only filled button, a decorative cover. Under it Discover / My library, kind and level filters, then one shelf per book series and one shelf of stories: six covers in a row on desktop, two on a phone; each shelf shows six at most with See all, a chosen kind shows everything'
+  verify: unit+visual
+- id: ST-C-READ-START
+  screen: SCR-C-READ
+  category: domain
+  state: Nothing being read
+  trigger: 'No unfinished book or story'
+  expected: 'The dark block invites a book with lessons (a downloaded one first), else a story never opened (library first, then the newest), and its only filled button opens that page. No book has a lesson: ebooks.stage.noLessonTitle/Body with a button to /study. Everything read: read.allReadTitle, no button'
+  verify: unit
+- id: ST-C-READ-LIBRARY
+  screen: SCR-C-READ
+  category: data
+  state: My library
+  trigger: '?tab=library with saved items'
+  expected: 'Saved books and saved stories, what is being read first, with progress'
+  verify: unit
+- id: ST-C-READ-LIBRARY-EMPTY
+  screen: SCR-C-READ
+  category: data
+  state: My library empty
+  trigger: '?tab=library with nothing saved'
+  expected: 'read.libraryEmptyTitle/Body + an outline browse button under the dark block; when the block itself has nothing to offer (offline, nothing on the device) it says this, with browse as the one filled button'
+  verify: unit
 - id: ST-C-STORIES-LOADING
   screen: SCR-C-STORIES
   category: data

@@ -295,13 +295,13 @@ screens:
   kind: layout
   route_files: [apps/web/src/routes/_app.tsx, apps/web/src/routes/__root.tsx]
   roles: [learner, teacher]
-  primary_action: 'Switch area (ADR 0005, expanded 2026-12-16): six learner areas on desktop Học, Bộ thẻ, Luyện thi, Sách, Truyện, Lớp học (+ Giảng dạy for a teacher), search, bell and avatar menu (Tiến độ, Chuỗi ngày học, Giảng dạy, Cài đặt, Trợ giúp, Trang quản trị, Đăng xuất); no side bar (routes.md, the concept chose the top bar). Phone: top bar (52 px: the logo on Học, an area''s name on its root page, ← and the page''s own name below it; search, bell, avatar) and five bottom tabs (64 px: Học, Bộ thẻ, Luyện thi, Đọc, Lớp học; D1 2026-12-16: Đọc is one tab for Sách and Truyện that opens the hub read last, /ebooks by default, via phoneTabAreas and useReadHub); Focus pages (staticData.immersive) hide both bars, Form pages (staticData.form) hide the tabs. On a phone the tabs also leave the layout while a text field has focus (behaviour.css), and what sits over them (bottom-above-tabs: toasts, selection bar) drops to the bottom edge. The sync status is a row of the notification list; the bell carries a dot once offline or failed for 5 s'
+  primary_action: 'Switch area (ADR 0005, expanded 2026-12-16): five learner areas on desktop, the same as the phone tabs (owner 2026-12-24: Sách and Truyện are one Đọc item): Học, Bộ thẻ, Luyện thi, Đọc, Lớp học (+ Giảng dạy for a teacher), search, bell and avatar menu (Tiến độ, Chuỗi ngày học, Giảng dạy, Cài đặt, Trợ giúp, Trang quản trị, Đăng xuất); no side bar (routes.md, the concept chose the top bar). Phone: top bar (52 px: the logo on Học, an area''s name on its root page, ← and the page''s own name below it; search, bell, avatar) and five bottom tabs (64 px: Học, Bộ thẻ, Luyện thi, Đọc, Lớp học; D1 2026-12-16: Đọc is one tab for Sách and Truyện; since 2026-12-24 it opens one page for both, /read, SCR-C-READ); Focus pages (staticData.immersive) hide both bars, Form pages (staticData.form) hide the tabs. On a phone the tabs also leave the layout while a text field has focus (behaviour.css), and what sits over them (bottom-above-tabs: toasts, selection bar) drops to the bottom edge. The sync status is a row of the notification list; the bell carries a dot once offline or failed for 5 s'
   functional_source: [AGENTS.md (Chip đồng bộ), docs/architecture/offline-sync.md, docs/product/business-rules.md#6f, docs/architecture/decisions/0005-learner-site-five-areas.md, docs/process/ui-exemplars/client/routes.md]
-  impl: [apps/web/src/app/layout/root-layout.tsx, apps/web/src/app/layout/app-layout.tsx, apps/web/src/app/shell/learner-frame.tsx, apps/web/src/app/shell/learner-command-palette.tsx, apps/web/src/app/shell/command-palette-index.ts, apps/web/src/app/shell/use-palette-classes.ts, apps/web/src/app/shell/use-toggle-theme.ts, apps/web/src/app/shell/account-menu.tsx, apps/web/src/app/shell/use-support-dot.ts, apps/web/src/app/shell/notification-bell.tsx, apps/web/src/app/shell/nav-map.ts, apps/web/src/app/shell/area-icons.ts, apps/web/src/app/shell/use-frame-sync.ts, apps/web/src/app/shell/sync-status-of.ts, apps/web/src/app/shell/sync-log-policy.ts, apps/web/src/app/shell/use-settled-notice.ts, apps/web/src/app/shell/toast-bridge.tsx, apps/web/src/shared/ui/app/app-frame.tsx, apps/web/src/shared/ui/app/command-palette.tsx, apps/web/src/shared/ui/app/use-command-palette-shortcut.ts, apps/web/src/shared/ui/app/top-bar.tsx, apps/web/src/shared/ui/app/phone-bar.tsx, apps/web/src/shared/ui/app/tab-bar.tsx, apps/web/src/shared/ui/app/frame-variants.ts, apps/web/src/shared/ui/app/sync-status.ts, apps/web/src/shared/ui/app/sync-status-meta.ts, apps/web/src/shared/ui/confirm-dialog.tsx, apps/web/src/app/shell/read-area-memory.ts, apps/web/src/shared/hooks/use-visual-viewport-height.ts]
+  impl: [apps/web/src/app/layout/root-layout.tsx, apps/web/src/app/layout/app-layout.tsx, apps/web/src/app/shell/learner-frame.tsx, apps/web/src/app/shell/learner-command-palette.tsx, apps/web/src/app/shell/command-palette-index.ts, apps/web/src/app/shell/use-palette-classes.ts, apps/web/src/app/shell/use-toggle-theme.ts, apps/web/src/app/shell/account-menu.tsx, apps/web/src/app/shell/use-support-dot.ts, apps/web/src/app/shell/notification-bell.tsx, apps/web/src/app/shell/nav-map.ts, apps/web/src/app/shell/area-icons.ts, apps/web/src/app/shell/use-frame-sync.ts, apps/web/src/app/shell/sync-status-of.ts, apps/web/src/app/shell/sync-log-policy.ts, apps/web/src/app/shell/use-settled-notice.ts, apps/web/src/app/shell/toast-bridge.tsx, apps/web/src/shared/ui/app/app-frame.tsx, apps/web/src/shared/ui/app/command-palette.tsx, apps/web/src/shared/ui/app/use-command-palette-shortcut.ts, apps/web/src/shared/ui/app/top-bar.tsx, apps/web/src/shared/ui/app/phone-bar.tsx, apps/web/src/shared/ui/app/tab-bar.tsx, apps/web/src/shared/ui/app/frame-variants.ts, apps/web/src/shared/ui/app/sync-status.ts, apps/web/src/shared/ui/app/sync-status-meta.ts, apps/web/src/shared/ui/confirm-dialog.tsx, apps/web/src/shared/hooks/use-visual-viewport-height.ts]
   layouts: [mobile, desktop]
   state_na: {domain: No domain lifecycle on this screen.}
   lifecycle: EXISTING
-  tests: [apps/web/src/app/layout/app-layout.test.tsx, apps/web/src/app/shell/nav-map.test.ts, apps/web/src/app/shell/sync-status-of.test.ts, apps/web/src/app/shell/sync-log-policy.test.ts, apps/web/src/app/shell/use-settled-notice.test.ts, apps/web/src/app/shell/learner-frame.test.tsx, apps/web/src/app/shell/learner-command-palette.test.tsx, apps/web/src/app/shell/command-palette-index.test.ts, apps/web/src/shared/ui/app/command-palette.test.tsx, apps/web/src/shared/ui/app/use-command-palette-shortcut.test.tsx, apps/web/src/app/shell/account-menu.test.tsx, apps/web/src/app/shell/toast-bridge.test.tsx, apps/web/src/app/shell/read-area-memory.test.ts, apps/web/src/shared/hooks/use-visual-viewport-height.test.ts]
+  tests: [apps/web/src/app/layout/app-layout.test.tsx, apps/web/src/app/shell/nav-map.test.ts, apps/web/src/app/shell/sync-status-of.test.ts, apps/web/src/app/shell/sync-log-policy.test.ts, apps/web/src/app/shell/use-settled-notice.test.ts, apps/web/src/app/shell/learner-frame.test.tsx, apps/web/src/app/shell/learner-command-palette.test.tsx, apps/web/src/app/shell/command-palette-index.test.ts, apps/web/src/shared/ui/app/command-palette.test.tsx, apps/web/src/shared/ui/app/use-command-palette-shortcut.test.tsx, apps/web/src/app/shell/account-menu.test.tsx, apps/web/src/app/shell/toast-bridge.test.tsx, apps/web/src/shared/hooks/use-visual-viewport-height.test.ts]
 - id: SCR-C-SYNC-POPOVER
   site: SITE-CLIENT
   object: OBJ-SYNC
@@ -2990,22 +2990,40 @@ screens:
   state_na: {access: 'inherited:parent screen', connectivity: 'inherited:parent screen', domain: No domain lifecycle on this screen., data: Opened by the leave guard; no fetch of its own.}
   lifecycle: EXISTING
   tests: [apps/web/src/features/stories/screens/admin-chapter-screen.test.tsx]
+- id: SCR-C-READ
+  site: SITE-CLIENT
+  object: OBJ-EBOOK
+  name: Read hub (books and stories on one page, Discover and My library)
+  kind: route
+  route: /read | /ebooks | /stories
+  route_files: [apps/web/src/routes/_app/read.tsx, apps/web/src/routes/_app/ebooks/index.tsx, apps/web/src/routes/_app/stories.index.tsx, apps/web/src/routes/_app/stories.tsx]
+  parent: SCR-C-SHELL
+  roles: [learner, teacher]
+  primary_action: 'Continue the book or story read last from the dark block, or open one from its cover. One page for the whole Read area (owner 2026-12-24, replaces SCR-C-EBOOKS and SCR-C-STORIES): /ebooks and /stories redirect here with the kind chosen and the rest of the address kept'
+  functional_source: [docs/product/business-rules.md#6f, docs/product/features/stories.md, docs/product/features/ebooks/README.md]
+  impl: [apps/web/src/features/reading/screens/reading-screen.tsx, apps/web/src/features/reading/screens/reading-model.ts, apps/web/src/features/reading/domain/read-search.ts, apps/web/src/features/reading/ui/reading-view.tsx, apps/web/src/features/reading/ui/reading-stage.tsx, apps/web/src/features/ebooks/ui/ebook-hub-stage.tsx, apps/web/src/features/stories/ui/stories-hub-stage.tsx, apps/web/src/features/reading/ui/reading-filter-bar.tsx, apps/web/src/features/reading/ui/reading-shelves.tsx, apps/web/src/features/ebooks/hooks/use-ebook-shelf.ts, apps/web/src/features/ebooks/ui/ebook-shelf-card.tsx, apps/web/src/features/ebooks/domain/ebook-shelf-model.ts, apps/web/src/features/ebooks/domain/ebook-merge.ts, apps/web/src/features/ebooks/data/ebook-online-api.ts, apps/web/src/features/ebooks/data/ebook-repository.ts, apps/web/src/features/stories/hooks/use-story-shelf.ts, apps/web/src/features/stories/ui/story-shelf.tsx, apps/web/src/features/stories/ui/story-filter-sheet.tsx, apps/web/src/features/stories/domain/story-shelf-model.ts, apps/web/src/features/stories/domain/story-catalogue.ts, apps/web/src/features/stories/data/continue-reading.ts, apps/web/src/features/media/hooks/use-published-media-urls.ts]
+  layouts: [mobile, desktop]
+  state_na: {access: 'inherited:SCR-C-SHELL', connectivity: 'Books are read online first and fall back to the books on the device; stories are read from the device. Covers need the network and fall back to the drawn cover.', interaction: 'Tab, kind, level and story filters live in the address; no presentation state of their own.'}
+  lifecycle: EXISTING
+  tests: [apps/web/src/features/reading/screens/reading-screen.integration.test.tsx, apps/web/src/features/reading/screens/reading-model.test.ts, apps/web/src/features/reading/ui/reading-view.test.tsx, apps/web/src/features/ebooks/ui/ebook-hub-stage.test.tsx, apps/web/src/features/stories/ui/stories-hub-stage.test.tsx, apps/web/src/features/reading/domain/read-search.test.ts, apps/web/src/features/stories/domain/story-shelf-model.test.ts, apps/web/src/features/ebooks/domain/ebook-shelf-model.test.ts]
 - id: SCR-C-STORIES
   site: SITE-CLIENT
   object: OBJ-STORY
   name: Stories area root (catalogue and my library)
   kind: route
   route: /stories
-  route_files: [apps/web/src/routes/_app/stories.index.tsx, apps/web/src/routes/_app/stories.tsx]
+  route_files: []
   parent: SCR-C-SHELL
   roles: [learner]
   primary_action: 'Open a story. Target M23 (S31; area from 23.8, layout 23.30): root page of its own area Truyện (fourth tab), no longer under Bộ thẻ (stories.md I58 replaces I15)'
   functional_source: [docs/product/features/stories.md, docs/process/ui-exemplars/client/routes.md (S31)]
-  impl: [apps/web/src/features/stories/screens/stories-screen.tsx, apps/web/src/features/stories/screens/stories-model.ts, apps/web/src/features/stories/ui/stories-view.tsx, apps/web/src/features/stories/ui/stories-hub-stage.tsx, apps/web/src/features/stories/ui/story-row.tsx, apps/web/src/features/stories/ui/story-shelf.tsx, apps/web/src/features/stories/ui/story-filter-sheet.tsx, apps/web/src/features/stories/data/continue-reading.ts, apps/web/src/features/media/hooks/use-published-media-urls.ts, apps/web/src/features/stories/hooks/use-story-catalogue.ts, apps/web/src/features/stories/hooks/use-story-facets.ts, apps/web/src/features/stories/domain/story-catalogue.ts, apps/web/src/features/stories/domain/story-catalogue-search.ts, apps/web/src/features/stories/domain/story-reading.ts]
+  impl: []
   layouts: [mobile, desktop]
-  state_na: {access: 'inherited:SCR-C-SHELL', connectivity: 'Read from the device (global_story_catalogue): the same offline; covers need the network and fall back to the illustrated cover.', interaction: 'Filters and tabs live in the address; no presentation state of their own.'}
-  lifecycle: EXISTING
-  tests: [apps/web/src/features/stories/ui/stories-view.test.tsx, apps/web/src/features/stories/screens/stories-model.test.ts, apps/web/src/features/stories/domain/story-catalogue.test.ts, apps/web/src/features/stories/domain/story-catalogue-search.test.ts, apps/web/src/features/stories/domain/story-reading.test.ts, apps/web/src/features/stories/data/story-repository.test.ts]
+  state_na: {access: 'inherited:SCR-C-SHELL', connectivity: 'Read from the device (global_story_catalogue): the same offline; covers need the network and fall back to the illustrated cover.', domain: Only published stories are synced and listed (STY-03)., interaction: 'Filters and tabs live in the address; no presentation state of their own.'}
+  lifecycle: DEPRECATED
+  reason: 'Merged into the one Read page /read (SCR-C-READ, owner 2026-12-24); the old address redirects there.'
+  status: OUT_OF_SCOPE
+  tests: []
 - id: SCR-C-STORY
   site: SITE-CLIENT
   object: OBJ-STORY
@@ -3013,7 +3031,7 @@ screens:
   kind: route
   route: /stories/$storyId
   route_files: ['apps/web/src/routes/_app/stories.$storyId.index.tsx']
-  parent: SCR-C-STORIES
+  parent: SCR-C-READ
   roles: [learner]
   primary_action: Read or continue chapter N
   functional_source: [docs/product/features/stories.md]
@@ -3231,16 +3249,18 @@ screens:
   name: Ebook shelf (one dark block holding the book to read, one series-grouped shelf, downloaded and level filters)
   kind: route
   route: /ebooks
-  route_files: [apps/web/src/routes/_app/ebooks/index.tsx]
+  route_files: []
   parent: SCR-C-SHELL
   roles: [learner, teacher]
   primary_action: Continue the in-progress textbook from the dark block, or open the invited book or any published book of the series shelf
   functional_source: [docs/product/features/ebooks/README.md, docs/product/features/ebooks/architecture.md]
-  impl: [apps/web/src/features/ebooks/screens/ebook-shelf-screen.tsx, apps/web/src/features/ebooks/ui/ebook-shelf-view.tsx, apps/web/src/features/ebooks/ui/ebook-stage.tsx, apps/web/src/features/ebooks/ui/ebook-hub-stage.tsx, apps/web/src/features/ebooks/ui/ebook-row.tsx, apps/web/src/features/ebooks/ui/ebook-shelf-card.tsx, apps/web/src/features/ebooks/hooks/use-ebook-shelf.ts, apps/web/src/features/ebooks/data/ebook-online-api.ts, apps/web/src/features/ebooks/data/ebook-online-mappers.ts, apps/web/src/features/ebooks/data/ebook-repository.ts, apps/web/src/features/ebooks/data/statements.ts, apps/web/src/features/ebooks/domain/ebook-merge.ts, apps/web/src/features/ebooks/domain/ebook-shelf-model.ts]
+  impl: []
   layouts: [mobile, desktop]
-  state_na: {access: 'inherited:SCR-C-SHELL', connectivity: 'Online-first via Supabase with local PowerSync downloaded fallback offline; covers degrade to neutral surface offline.'}
-  lifecycle: EXISTING
-  tests: [apps/web/src/features/ebooks/screens/ebook-shelf-screen.test.tsx, apps/web/src/features/ebooks/ui/ebook-shelf-view.test.tsx, apps/web/src/features/ebooks/ui/ebook-hub-stage.test.tsx, apps/web/src/features/ebooks/ui/ebook-row.test.tsx, apps/web/src/features/ebooks/domain/ebook-shelf-model.test.ts, apps/web/src/features/ebooks/data/ebook-online-api.test.ts, apps/web/src/features/ebooks/data/ebook-repository.test.ts]
+  state_na: {access: 'inherited:SCR-C-SHELL', connectivity: 'Online-first via Supabase with local PowerSync downloaded fallback offline; covers degrade to neutral surface offline.', domain: 'Only visible public_authenticated published ebooks are shown to learners.'}
+  lifecycle: DEPRECATED
+  reason: 'Merged into the one Read page /read (SCR-C-READ, owner 2026-12-24); the old address redirects there.'
+  status: OUT_OF_SCOPE
+  tests: []
 - id: SCR-C-EBOOK-PREVIEW
   site: SITE-CLIENT
   object: OBJ-EBOOK
@@ -3248,7 +3268,7 @@ screens:
   kind: route
   route: /ebooks/preview
   route_files: []
-  parent: SCR-C-EBOOKS
+  parent: SCR-C-READ
   roles: [learner, teacher]
   primary_action: Preview the Unit 1 interactive ebook pilot in crafted or reading mode, switch volume styles and pages, toggle Vietnamese translation, and try interactive exercises
   functional_source: [docs/product/features/ebooks/README.md, docs/product/features/ebooks/architecture.md]
@@ -3266,7 +3286,7 @@ screens:
   kind: route
   route: /ebooks/$ebookId
   route_files: [apps/web/src/routes/_app/ebooks/$ebookId/index.tsx]
-  parent: SCR-C-EBOOKS
+  parent: SCR-C-READ
   roles: [learner, teacher]
   primary_action: Resume reading the active chapter or start chapter 1 from the Dark Stage Hero
   functional_source: [docs/product/features/ebooks/README.md, docs/product/features/ebooks/architecture.md]

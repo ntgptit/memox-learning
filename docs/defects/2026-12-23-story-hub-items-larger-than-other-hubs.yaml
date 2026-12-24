@@ -37,7 +37,7 @@ regression:
     Chỉ route /stories (và trang ?tab=library của nó). StoryBook và StoryBookCaption ở shared/ui không đổi; StoryShelfGrid và StoryShelfLink chỉ có stories-view.tsx dùng. Trang một truyện, trình đọc, trang Học và /ebooks không đụng.
   verified: |
     Vitest: features/stories và l10n 504 test qua. verify:site --route /stories --final yes sạch ở 360 và 1440 px, sáng và tối; thêm --widths 768,1024 và --text-size xl đều sạch. Đo lại ô bằng Playwright trên bản build e2e ở 360 và 1440 px; nhìn ảnh ở 360, 768, 1024, 1440 px.
-  ref: apps/web/src/features/stories/ui/stories-view.test.tsx
+  ref: apps/web/src/features/stories/ui/stories-hub-stage.test.tsx
 similar:
   query: |
     rg -n "<StoryBook\b|<EbookBookCover\b|size=\"l\"" apps/web/src/features apps/web/src/app --glob '!*.test.*'
@@ -60,8 +60,8 @@ prevention:
   - type: process
     what: Khi dựng các hướng cho một hub, đo ô danh sách và khối tối của hub đó cạnh các hub đã làm (/exams, /decks, /stories) và ghi số vào bản thiết kế trước khi gửi ảnh cho chủ dự án.
   - type: test
-    what: Test của StoriesView khoá số cột lưới bìa theo bề rộng (4, 5 từ 1024 px, 7 từ 1280 px), số bìa của hàng thư viện và việc điện thoại dùng hàng với bìa cỡ s; test của StoriesHubStage khoá bìa trong khối tối là vật trang trí nằm trong khối.
-    ref: apps/web/src/features/stories/ui/stories-view.test.tsx
+    what: Trang Truyện đã gộp vào /read (2026-12-24), nên test của StoriesView bỏ cùng màn; test của StoriesHubStage khoá bìa trong khối tối là vật trang trí nằm trong khối.
+    ref: apps/web/src/features/stories/ui/stories-hub-stage.test.tsx
   - type: convention
     what: DESIGN.md, mục "Trang Truyện", ghi cỡ ô và số cột của danh sách truyện để hub làm sau (/ebooks) có con số để theo.
     ref: DESIGN.md

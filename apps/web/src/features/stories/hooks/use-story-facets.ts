@@ -3,7 +3,7 @@ import { useLiveRead, type LiveRead } from '@/shared/hooks/use-live-read'
 
 import { readStoryFacets, STORY_FACET_TABLES, type StoryFacets } from '../data/story-repository'
 
-export function useStoryFacets(): LiveRead<StoryFacets> {
+export function useStoryFacets(attempt: number | null = null): LiveRead<StoryFacets> {
   const database = useLocalDatabase()
-  return useLiveRead(database, readStoryFacets, STORY_FACET_TABLES, 50, null, 'stories:facets')
+  return useLiveRead(database, readStoryFacets, STORY_FACET_TABLES, 50, attempt, 'stories:facets')
 }
