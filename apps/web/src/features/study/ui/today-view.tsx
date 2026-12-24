@@ -190,7 +190,7 @@ function AllLink({ action, kind, primary, part }: { action: TodayAllAction; kind
   return (
     <AppLink {...action.target} data-part={part} className={buttonVariants({ variant: primary ? 'default' : 'outline', size: 'lg' })}>
       <span data-part={`${part}/span`}>{label}</span>
-      {primary ? <ChevronRightIcon data-icon="inline-end" aria-hidden="true" /> : null}
+      {primary ? <ChevronRightIcon data-icon="inline-end" aria-hidden="true" className="max-md:hidden" /> : null}
     </AppLink>
   )
 }

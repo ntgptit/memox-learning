@@ -151,15 +151,15 @@ export function TeachingClassesView({ status, onRetry, classes, archived, onCrea
         surface="stage"
         tone="class"
         band={
-          <header data-part="ph" className="flex flex-wrap items-center justify-between gap-4 px-4 pt-4 pb-6 md:px-10 md:pt-7 md:pb-10">
+          <header data-part="ph" className="flex flex-wrap items-center justify-between gap-x-3 gap-y-4 px-4 pt-4 pb-6 md:gap-x-4 md:px-10 md:pt-7 md:pb-10">
             <div className="flex flex-wrap items-center gap-4 md:gap-6">
               <h1 data-part="ph/h1" aria-label={areaTitle} className="max-w-3xl text-balance type-display text-foreground max-md:sr-only">
                 {glueLastWord(areaTitle)}
               </h1>
               <TeachAreaTabs current="classes" />
             </div>
-            <Button data-part="panel/create" size="lg" onClick={onCreate}>
-              <PlusIcon data-icon="inline-start" aria-hidden="true" />
+            <Button data-part="panel/create" size="lg" className="max-md:h-11 max-md:px-4" onClick={onCreate}>
+              <PlusIcon data-icon="inline-start" aria-hidden="true" className="max-md:hidden" />
               {t('class.teach.create')}
             </Button>
           </header>

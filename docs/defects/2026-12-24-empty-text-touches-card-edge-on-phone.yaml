@@ -1,0 +1,53 @@
+id: 2026-12-24-empty-text-touches-card-edge-on-phone
+analysis_version: 2
+title: Chữ của khối trống chạm sát mép thẻ trên điện thoại (Đề của tôi, Lớp học của giáo viên, Tìm thẻ, Thông báo)
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area: [classes, decks, notifications]
+class: ui-regression
+pattern: default-behaviour-unoverridden
+symptom: |
+  /teach/exams chưa có đề, 360 px: câu "Soạn một đề theo khung TOPIK có sẵn, viết…" chạy sát hai mép thẻ trắng; bản tiếng Anh chạm hẳn mép.
+detection: Nhìn ảnh 36 trạng thái của các mục menu ở 360 px.
+direct_cause: |
+  `Empty` không có lề ngang dưới `md` (`px-0`) và `SectionSurface density="flush"` cũng không có lề, nên đặt thẳng `Empty` trong thẻ `flush` thì chữ không còn lề nào.
+why_chain:
+  - Vì sao chữ chạm mép? Cả thẻ lẫn khối trống đều không có lề ngang trên điện thoại.
+  - Vì sao cả hai cùng bỏ lề? Mỗi bên giả định bên kia giữ lề; phần lớn nơi dùng tự thêm `px-*` hoặc dùng thẻ có lề sẵn.
+  - Vì sao chín chỗ bị sót? Màn trống ít được chụp ở 360 px, và verify:screen không đo khoảng cách từ chữ tới mép thẻ.
+root_cause: |
+  Không có quy ước bên nào giữ lề khi ghép `Empty` với thẻ `flush`, và trạng thái trống không được nhìn ở 360 px.
+fix: Thêm lề 20 px dưới `md` cho thẻ ở cả chín chỗ đặt thẳng `Empty` trong `SectionSurface density="flush"`.
+regression:
+  risk: low
+  affected: Trạng thái trống của sáu view dưới 768 px; từ 768 px không đổi.
+  verified: Unit test của classes, notifications, search chạy qua; chụp lại /teach/exams và /teach/classes lúc trống ở 360 px.
+similar:
+  query: "rg -nU '<SectionSurface density=\"flush\">\\s*\\n\\s*<Empty' apps/web/src -g '*.tsx' (sau khi sửa: 0 kết quả)"
+  results:
+    - where: apps/web/src/features/classes/ui/teach-class-view.tsx
+      action: fixed
+      note: Cùng mẫu, đã thêm lề.
+    - where: apps/web/src/features/classes/ui/assignment-results-view.tsx
+      action: fixed
+      note: Cùng mẫu, đã thêm lề.
+    - where: apps/web/src/features/decks/ui/search-results.tsx
+      action: fixed
+      note: Hai chỗ cùng mẫu, đã thêm lề.
+    - where: apps/web/src/features/notifications/ui/inbox-view.tsx
+      action: fixed
+      note: Ba chỗ cùng mẫu, đã thêm lề.
+prevention:
+  - type: process
+    what: Khi đặt `Empty` trong thẻ `flush`, thẻ mang lề `max-md:px-5`; chạy lại câu tìm ở mục similar khi thêm màn trống mới.
+files:
+  - apps/web/src/features/classes/ui/teach-exams-view.tsx
+  - apps/web/src/features/classes/ui/teaching-classes-view.tsx
+  - apps/web/src/features/classes/ui/teach-class-view.tsx
+  - apps/web/src/features/classes/ui/assignment-results-view.tsx
+  - apps/web/src/features/decks/ui/search-results.tsx
+  - apps/web/src/features/notifications/ui/inbox-view.tsx
+refs: ["PR #35"]
+tags: [empty-state, padding, phone]

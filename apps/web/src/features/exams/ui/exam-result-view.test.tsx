@@ -96,6 +96,8 @@ describe('ExamResultView (S28, SCR-C-EXAM-RESULT)', () => {
     loadingView.unmount()
     const errorView = await renderWithRouter(<ExamResultView {...props({ status: 'error', result: null })} />)
     expect(await screen.findByText('Không tải được kết quả')).toBeInTheDocument()
+    expect(errorView.container.querySelector('[data-slot="skeleton"]')).toBeNull()
+    expect(errorView.container.querySelector('[data-part="band"]')).toContainElement(screen.getByRole('heading', { level: 1, name: 'Kết quả' }))
     assertScreenContracts(errorView.container)
   })
 

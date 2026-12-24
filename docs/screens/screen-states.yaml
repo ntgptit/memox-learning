@@ -2903,7 +2903,7 @@ states:
   category: data
   state: Error
   trigger: Read fails
-  expected: exam.result.errorTitle + retry
+  expected: exam.result.errorTitle + retry; the dark block names the page (exam.result.title), no loading skeleton
   verify: unit
 - id: ST-C-EXAM-RESULT-LOADED
   screen: SCR-C-EXAM-RESULT
@@ -4303,7 +4303,7 @@ states:
   category: data
   state: Error
   trigger: Read fails
-  expected: exam.result.errorTitle + retry
+  expected: exam.result.errorTitle + retry; the dark block names the page (exam.result.title), no loading skeleton
   verify: unit
 - id: ST-C-TEACH-TRIAL-RESULT-LOADED
   screen: SCR-C-TEACH-TRIAL-RESULT
@@ -4520,7 +4520,7 @@ states:
   category: data
   state: Error
   trigger: Read fails
-  expected: exam.result.errorTitle + retry
+  expected: exam.result.errorTitle + retry; the dark block names the page (exam.result.title), no loading skeleton
   verify: unit
 - id: ST-A-TRIAL-RESULT-LOADED
   screen: SCR-A-TRIAL-RESULT

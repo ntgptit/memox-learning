@@ -1316,7 +1316,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | State ID | Nhóm | State | Khi nào | Hiển thị / hành vi |
 |---|---|---|---|---|
 | ST-C-EXAM-RESULT-LOADING | data | Loading | Local database query pending | Status line announced (role=status); no layout jump when data arrives |
-| ST-C-EXAM-RESULT-ERROR | data | Error | Read fails | exam.result.errorTitle + retry |
+| ST-C-EXAM-RESULT-ERROR | data | Error | Read fails | exam.result.errorTitle + retry; the dark block names the page (exam.result.title), no loading skeleton |
 | ST-C-EXAM-RESULT-LOADED | data | Loaded | Data available | M32 Q32.1: outer --surface-tint backdrop with dark Obsidian Sapphire Showcase hero stage (bg-stage bg-stage-exam: score with its maximum, level line, change, review and again CTAs, and 3-column KPI summary card for accuracy, answered, and time; scale note when a level line shows; <= 4 font sizes on phone), floating raised Bento tray (-mt-6 md:-mt-10) on --surface-raised holding per-section score cards with bars when present, then --surface-raised Bento analysis grid below for the exam's level thresholds ruler (LevelRuler, whole mock only; none when no bands, as a trial result), question map by part (QuestionMap: right/wrong/blank, filter, each number opens review), weakest question groups (WeakGroups), and latest attempts of the same scope as bars (RecentAttempts / RecentBars; concept S28); no per-question time chart (29.8, Decision Gate 2) |
 | ST-C-EXAM-RESULT-FILTERED-EMPTY | data | Filtered empty | Filter matches nothing | exam.result.noneInFilter |
 | ST-C-EXAM-RESULT-EXPIRED | domain | Expired | Submitted by timer | exam.result.expired note |
@@ -1513,7 +1513,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | State ID | Nhóm | State | Khi nào | Hiển thị / hành vi |
 |---|---|---|---|---|
 | ST-C-TEACH-TRIAL-RESULT-LOADING | data | Loading | Local database query pending | Status line announced (role=status); no layout jump when data arrives |
-| ST-C-TEACH-TRIAL-RESULT-ERROR | data | Error | Read fails | exam.result.errorTitle + retry |
+| ST-C-TEACH-TRIAL-RESULT-ERROR | data | Error | Read fails | exam.result.errorTitle + retry; the dark block names the page (exam.result.title), no loading skeleton |
 | ST-C-TEACH-TRIAL-RESULT-LOADED | data | Loaded | Data available | A paper score sheet (score with its maximum, level line, change, accuracy, answered, time, review and again; the scale note when a level line shows), the exam's level thresholds as a ruler read from the scale bands of the attempt's version (whole mock only; none when the result carries no bands, as a trial result from the server), score per part with a bar, the question map by part (right/wrong/blank, filter, each number opens the review), the weakest question groups, the latest attempts of the same scope as bars (exam.result.recent, RecentBars; concept S28); no per-question time chart (29.8, Decision Gate 2) |
 | ST-C-TEACH-TRIAL-RESULT-FILTERED-EMPTY | data | Filtered empty | Filter matches nothing | exam.result.noneInFilter |
 | ST-C-TEACH-TRIAL-RESULT-NOT-OWNER | access | Unauthorized | Teacher opens a class/exam they do not own, or a learner opens /teach/* | RLS/RPC refuses; not-found or error state, no data leak |
@@ -5369,7 +5369,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | State ID | Nhóm | State | Khi nào | Hiển thị / hành vi |
 |---|---|---|---|---|
 | ST-A-TRIAL-RESULT-LOADING | data | Loading | Local database query pending | Status line announced (role=status); no layout jump when data arrives |
-| ST-A-TRIAL-RESULT-ERROR | data | Error | Read fails | exam.result.errorTitle + retry |
+| ST-A-TRIAL-RESULT-ERROR | data | Error | Read fails | exam.result.errorTitle + retry; the dark block names the page (exam.result.title), no loading skeleton |
 | ST-A-TRIAL-RESULT-LOADED | data | Loaded | Data available | A paper score sheet (score with its maximum, level line, change, accuracy, answered, time, review and again; the scale note when a level line shows), the exam's level thresholds as a ruler read from the scale bands of the attempt's version (whole mock only; none when the result carries no bands, as a trial result from the server), score per part with a bar, the question map by part (right/wrong/blank, filter, each number opens the review), the weakest question groups, the latest attempts of the same scope as bars (exam.result.recent, RecentBars; concept S28); no per-question time chart (29.8, Decision Gate 2) |
 | ST-A-TRIAL-RESULT-FILTERED-EMPTY | data | Filtered empty | Filter matches nothing | exam.result.noneInFilter |
 | ST-A-TRIAL-RESULT-EXPIRED | domain | Expired | Submitted by timer | exam.result.expired note |

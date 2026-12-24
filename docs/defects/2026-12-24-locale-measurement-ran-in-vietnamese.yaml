@@ -1,0 +1,40 @@
+id: 2026-12-24-locale-measurement-ran-in-vietnamese
+analysis_version: 2
+title: Lượt đo giao diện tiếng Anh và tiếng Hàn thực ra chạy bằng tiếng Việt vì đặt sai chỗ lưu ngôn ngữ
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area: [process]
+class: verification-gap
+pattern: evidence-misleading
+symptom: |
+  Script đo khối tối chạy với `--locale en` và `--locale ko` báo đạt, nhưng chữ in ra vẫn là tiếng Việt ("Khuya rồi, offline…").
+detection: Đọc phần chữ mà script in kèm mỗi dòng kết quả.
+direct_cause: |
+  Script ghi ngôn ngữ vào khoá `memox.locale` của localStorage, khoá app không đọc. App đọc `ui.locale` trong bảng `user_preferences` và `PreferencesBridge` ghi đè mọi giá trị khác.
+why_chain:
+  - Vì sao đo sai ngôn ngữ? Khoá lưu được đoán theo tên app, không tra trong code.
+  - Vì sao script vẫn báo đạt? Nó không kiểm ngôn ngữ của trang (`html lang`) trước khi đo.
+  - Vì sao thiếu bước kiểm đó? Script mới chỉ được viết cho tiếng Việt, tham số ngôn ngữ thêm sau mà không thử một ca biết trước kết quả.
+root_cause: |
+  Thêm một tham số vào công cụ đo mà không có phép thử chứng minh tham số có tác dụng.
+fix: |
+  Script ghi `ui.locale` vào `user_preferences`, chờ `html lang` đổi rồi mới đo, và báo lỗi khi không đổi. Chạy lại đủ 36 trạng thái bằng tiếng Anh và tiếng Hàn.
+regression:
+  risk: none
+  affected: Chỉ script đo tạm của phiên, không đụng code app.
+  verified: Chữ in ra và ảnh là tiếng Anh, tiếng Hàn.
+similar:
+  query: "rg -n 'locale' scripts/verify-screen.mjs scripts/verify-screen-text-size.mjs"
+  results:
+    - where: scripts/verify-screen-text-size.mjs
+      action: not_applicable
+      note: Cỡ chữ đã được ghi vào `user_preferences`, đúng nơi app đọc.
+prevention:
+  - type: process
+    what: Công cụ đo có tham số trạng thái (ngôn ngữ, cỡ chữ, ngoại tuyến) phải tự kiểm trang đã vào đúng trạng thái đó và báo đỏ khi không.
+files:
+  - scripts/verify-screen-text-size.mjs
+refs: ["PR #35"]
+tags: [verification, locale, playwright]
