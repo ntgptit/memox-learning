@@ -1,10 +1,10 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
-import { parseCatalogueSearch } from '@/features/stories'
-import { StoriesScreen } from '@/features/stories/screens/stories-screen'
+import { parseReadSearch } from '@/features/reading'
 
 export const Route = createFileRoute('/_app/stories/')({
-  staticData: { nav: 'stories' },
-  validateSearch: parseCatalogueSearch,
-  component: StoriesScreen,
+  validateSearch: parseReadSearch,
+  beforeLoad: ({ search }) => {
+    throw redirect({ to: '/read', search: { ...search, kind: 'story' }, replace: true })
+  },
 })

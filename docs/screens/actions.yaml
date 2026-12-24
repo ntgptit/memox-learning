@@ -4476,6 +4476,52 @@ actions:
   action: Về truyện
   expected: SCR-A-STORY
   priority: secondary
+- id: ACT-C-READ-OPEN
+  screen: SCR-C-READ
+  action: Open a book or a story
+  expected: '/ebooks/$ebookId or /stories/$storyId'
+  priority: primary
+  kind: navigation
+- id: ACT-C-READ-TAB
+  screen: SCR-C-READ
+  action: Switch Discover / My library
+  expected: '?tab=library in the address; kind and level kept'
+  priority: secondary
+  kind: navigation
+- id: ACT-C-READ-KIND
+  screen: SCR-C-READ
+  action: Choose All, Books or Stories
+  expected: '?kind=book or ?kind=story in the address'
+  priority: secondary
+  kind: filter
+- id: ACT-C-READ-LEVEL
+  screen: SCR-C-READ
+  action: Choose a level
+  expected: '?level=<level name>; books and stories of that level'
+  priority: secondary
+  kind: filter
+- id: ACT-C-READ-STORY-FILTER
+  screen: SCR-C-READ
+  action: Filter stories (search, genre, language, learnable), shown when Stories is chosen
+  expected: 'Filtered stories; filter kept in the address'
+  priority: secondary
+  kind: filter
+- id: ACT-C-READ-SEE-ALL
+  screen: SCR-C-READ
+  action: See all of a shelf
+  expected: 'The same page with that kind chosen, nothing cut'
+  priority: secondary
+  kind: navigation
+- id: ACT-C-READ-CLEAR
+  screen: SCR-C-READ
+  action: Clear filters
+  expected: 'Everything on the current tab'
+  priority: secondary
+- id: ACT-C-READ-RETRY
+  screen: SCR-C-READ
+  action: Try the failed part again
+  expected: 'Reads that part again'
+  priority: secondary
 - id: ACT-C-STORIES-OPEN
   screen: SCR-C-STORIES
   action: Open a story
@@ -5178,8 +5224,8 @@ actions:
   lifecycle: EXISTING
 - id: ACT-C-SHELL-READ-TAB
   screen: SCR-C-SHELL
-  action: 'Open the Read tab (phone)'
-  expected: 'Opens the reading hub read last, /ebooks or /stories, /ebooks by default (useReadHub)'
+  action: 'Open the Read area (phone tab, desktop top bar)'
+  expected: 'Opens the Read hub /read (SCR-C-READ), books and stories on one page'
   priority: primary
   kind: navigation
   lifecycle: EXISTING

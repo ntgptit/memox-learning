@@ -58,7 +58,7 @@ export function EbookDetailBand({
     <section aria-labelledby="ebook-detail-title" className="flex flex-col px-4 pt-4 pb-5 md:px-10 md:pt-7 md:pb-10">
       <AppLink
         data-part="band/more"
-        to="/ebooks"
+        to="/read"
         className="inline-flex min-h-11 items-center gap-1 self-start text-muted-foreground type-label hover:text-foreground max-md:hidden"
       >
         <ChevronLeftIcon aria-hidden="true" className="size-4" />

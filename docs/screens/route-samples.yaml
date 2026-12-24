@@ -48,6 +48,9 @@ profiles:
 - id: inbox
   flags: --signed-in yes --seed inbox
   prefixes: [/notifications]
+- id: read
+  flags: --signed-in yes --seed stories+ebooks --rpc stories
+  prefixes: [/read]
 - id: stories
   flags: --signed-in yes --seed stories --rpc stories
   prefixes: [/stories]
@@ -71,6 +74,10 @@ samples:
     skip: Root redirect only (to /login, /study or the chosen site); every destination is measured on its own.
   '/auth/callback':
     skip: Handles the sign-in link and redirects at once; there is no link to handle in a measured run.
+  '/ebooks':
+    skip: Alias that redirects to /read?kind=book (routes/_app/ebooks/index.tsx); /read is measured on its own.
+  '/stories':
+    skip: Alias that redirects to /read?kind=story (routes/_app/stories.index.tsx); /read is measured on its own.
   '/study/streak':
     skip: Alias that redirects to /stats/streak (routes/_app/study/streak.tsx); /stats/streak is measured on its own (M26 26.7, verify-screen fails a row that left its route).
   '/settings/reminders':
@@ -670,12 +677,13 @@ states:
   ST-A-STORY-CHAPTER-ERROR: error
   ST-A-STORY-CHAPTER-EMPTY: empty
   ST-A-STORY-CHAPTER-LOADED: route
-  ST-C-STORIES-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
-  ST-C-STORIES-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
-  ST-C-STORIES-EMPTY: empty
-  ST-C-STORIES-NO-MATCH: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
-  ST-C-STORIES-LOADED: route
-  ST-C-STORIES-LIBRARY-EMPTY: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
+  ST-C-READ-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
+  ST-C-READ-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
+  ST-C-READ-EMPTY: empty
+  ST-C-READ-NO-MATCH: {path: '/read?kind=story&q=zzz', flags: --signed-in yes --seed stories+ebooks --rpc stories}
+  ST-C-READ-LOADED: route
+  ST-C-READ-LIBRARY: {path: '/read?tab=library', flags: --signed-in yes --seed stories+ebooks --rpc stories}
+  ST-C-READ-LIBRARY-EMPTY: {path: '/read?tab=library', flags: --signed-in yes}
   ST-C-STORY-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
   ST-C-STORY-NOT-FOUND: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
   ST-C-STORY-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
@@ -713,8 +721,6 @@ states:
   ST-A-CATALOGUE-MEDIA-RULE-DIALOG-OPEN: {path: '/admin/catalogue?tab=media', flags: --signed-in yes --admin yes --rpc admin, click: Thêm loại tệp}
   ST-A-CATALOGUE-MEDIA-RULE-DELETE-CONFIRM: {path: '/admin/catalogue?tab=media', flags: --signed-in yes --admin yes --rpc admin, click: Thao tác với audio/ogg > Xoá}
   ST-A-SETTINGS-DETAILS-DIALOG-OPEN: {path: /admin/settings, flags: --signed-in yes --admin yes --rpc admin, click: Sửa mô tả study.new_cards_per_day_default}
-  ST-C-EBOOKS-LOADED: route
-  ST-C-EBOOKS-EMPTY: empty
   ST-C-EBOOK-DETAIL-LOADED: route
   ST-C-EBOOK-READER-LOADED: route
   ST-A-EBOOKS-LOADED: route

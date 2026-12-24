@@ -1,12 +1,10 @@
-import type { ReactNode } from 'react'
-
 import { useT } from '@/shared/hooks/use-t'
 import { glueLastWord } from '@/shared/lib/glue-last-word'
 import { cn } from '@/shared/lib/utils'
 import { sharedObjectProps, storyCoverTransitionName } from '@/shared/lib/view-transition'
 import { AppLink, StoryBook, StoryBookCaption } from '@/shared/ui'
 
-import type { StoryShelfItem } from '../screens/stories-model'
+import type { StoryShelfItem } from '../domain/story-shelf-model'
 
 function useCaption() {
   const t = useT()
@@ -36,13 +34,5 @@ export function StoryShelfLink({ story, part, className }: { story: StoryShelfIt
         <StoryBookCaption title={story.title} titleLang={story.titleLang} progressLabel={caption.label} progressPercent={caption.percent} />
       </AppLink>
     </li>
-  )
-}
-
-export function StoryShelfGrid({ label, part, children, className }: { label: string; part?: string; children: ReactNode; className?: string }) {
-  return (
-    <ul data-part={part} aria-label={label} className={cn('grid grid-cols-2 gap-x-4 gap-y-6 large-type:max-sm:grid-cols-1 sm:grid-cols-3 md:grid-cols-4 md:gap-x-6 lg:grid-cols-5 md:gap-y-8', className)}>
-      {children}
-    </ul>
   )
 }

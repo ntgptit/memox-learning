@@ -153,7 +153,6 @@ export const PRIMARY = {
   deck: 'deck-learned-percent',
   'exam-attempt': 'answered-questions',
   'study-session': 'session-percent',
-  'story-reading': 'story-read-percent',
   today: 'today-done-cards',
 }
 
@@ -230,7 +229,6 @@ export const KEYS = {
   'home.reading.chapter': { object: 'story-reading', idea: 'position', vars: { number: 'chapter-number', total: 'chapter-count' } },
   'story.reader.place': { object: 'story-reading', idea: 'position', vars: { number: 'chapter-number', total: 'chapter-count' } },
   'story.reader.progress': { object: 'chapter-reading', idea: 'progress', vars: { percent: 'chapter-read-percent' } },
-  'story.continue.read': { object: 'story-reading', idea: 'progress', primary: true, vars: { percent: 'story-read-percent' } },
   'story.detail.progressCount': { object: 'story-reading', idea: 'chapters-read', vars: { done: 'read-chapters', total: 'chapter-count' } },
 
   // Ebook exercises and reading progress.

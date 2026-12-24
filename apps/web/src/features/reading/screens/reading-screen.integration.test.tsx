@@ -1,3 +1,4 @@
+import { createMemoryHistory, createRootRoute, createRoute, createRouter, Outlet, RouterProvider } from '@tanstack/react-router'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -6,11 +7,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { clearReadCache } from '@/shared/hooks/use-live-read'
 
 import { localSchemaSql } from '../../../../tests/local-schema'
-import { renderWithRouter } from '../../../../tests/router'
+import { renderWithIntl } from '../../../../tests/render'
 import { SqliteTestDatabase } from '../../../../tests/sqlite-test-database'
 import { assertScreenContracts } from '../../../../tests/ui-contracts'
 
-import { EbookShelfScreen } from './ebook-shelf-screen'
+import { parseReadSearch } from '../domain/read-search'
+
+import { ReadingScreen } from './reading-screen'
 
 let testDb: SqliteTestDatabase | null = null
 let testSupabaseClient: SupabaseClient | null = null
@@ -95,83 +98,86 @@ afterEach(() => {
   clearReadCache()
 })
 
-describe('EbookShelfScreen (SCR-C-EBOOKS)', () => {
-  it('shows empty state when no published books exist', async () => {
+async function openRead(path = '/read') {
+  const root = createRootRoute()
+  const site = createRoute({ getParentRoute: () => root, id: '_app', component: Outlet })
+  const read = createRoute({ getParentRoute: () => site, path: '/read', validateSearch: parseReadSearch, component: ReadingScreen })
+  const router = createRouter({ routeTree: root.addChildren([site.addChildren([read])]), history: createMemoryHistory({ initialEntries: [path] }) })
+  const result = renderWithIntl(<RouterProvider router={router} />)
+  await router.load()
+  return { ...result, router }
+}
+
+const hrefsIn = (name: string) => within(screen.getByRole('list', { name })).getAllByRole('link').map((link) => link.getAttribute('href'))
+
+describe('ReadingScreen (SCR-C-READ)', () => {
+  it('says there is nothing to read yet (ST-C-READ-EMPTY)', async () => {
     testDb = createMockDb({ withBooks: false })
-    await renderWithRouter(<EbookShelfScreen />, '/ebooks')
-
-    expect(await screen.findByText('Chưa có sách giáo trình nào')).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: /thử nghiệm/i })).not.toBeInTheDocument()
+    await openRead()
+    expect(await screen.findByText('Chưa có gì để đọc')).toBeInTheDocument()
   })
 
-  it('renders Catalogue Stage, offline shelf, series-grouped 5:7 books, and filters by downloaded and level', async () => {
+  it('shows a shelf per series and keeps kind, level and tab in the address (ST-C-READ-LOADED)', async () => {
     testDb = createMockDb({ withBooks: true })
-    await renderWithRouter(<EbookShelfScreen />, '/ebooks')
+    const { container, router } = await openRead()
+    expect(await screen.findByRole('heading', { level: 2, name: 'Tiếng Hàn tổng hợp' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Đọc' })).toBeInTheDocument()
+    expect(hrefsIn('Tiếng Hàn tổng hợp')).toEqual(['/ebooks/eb-1', '/ebooks/eb-2'])
+    expect(screen.getByRole('link', { name: 'Xem tất cả: Tiếng Hàn tổng hợp' })).toHaveAttribute('href', '/read?kind=book')
+    expect(screen.queryByRole('button', { name: 'Lọc truyện' })).not.toBeInTheDocument()
+    assertScreenContracts(container)
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Sách giáo trình' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 2, name: 'Đã tải ngoại tuyến' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 3, name: 'Tiếng Hàn tổng hợp' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('link', { name: 'Thư viện của tôi' }))
+    await waitFor(() => expect(hrefsIn('Sách')).toEqual(['/ebooks/eb-1']))
+    expect(router.state.location.search).toEqual({ tab: 'library' })
 
-    const catalogueSection = screen.getByRole('region', { name: 'Tủ giáo trình' })
-    const links = within(catalogueSection).getAllByRole('link')
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/ebooks/eb-1', '/ebooks/eb-2'])
-
-    await userEvent.click(screen.getByRole('button', { name: 'Đã tải ngoại tuyến (1)' }))
-    expect(within(catalogueSection).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/ebooks/eb-1'])
-
-    await userEvent.click(screen.getByRole('button', { name: 'Sơ cấp 2' }))
-    expect(screen.getByText('Không có cuốn sách nào phù hợp')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Bỏ bộ lọc' }))
-    expect(within(catalogueSection).getAllByRole('link')).toHaveLength(2)
+    await userEvent.click(screen.getByRole('button', { name: 'Truyện' }))
+    expect(await screen.findByText('Thư viện của bạn còn trống')).toBeInTheDocument()
+    expect(router.state.location.search).toEqual({ tab: 'library', kind: 'story' })
+    expect(screen.getByRole('button', { name: 'Lọc truyện' })).toBeInTheDocument()
   })
 
-  it('reads a cover address once and reuses it when the shelf opens again', async () => {
+  it('clears a filter that matches nothing (ST-C-READ-NO-MATCH, ACT-C-READ-CLEAR)', async () => {
+    testDb = createMockDb({ withBooks: true })
+    const { router } = await openRead('/read?kind=story&q=zzz')
+    expect(await screen.findByText('Không có gì khớp bộ lọc')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Bỏ bộ lọc' }))
+    expect(await screen.findByRole('list', { name: 'Tiếng Hàn tổng hợp' })).toBeInTheDocument()
+    expect(router.state.location.search).toEqual({})
+  })
+
+  it('reads a cover address once and reuses it when the page opens again', async () => {
     const coverUrl = 'https://media.example/shelf-cover-1.webp'
     const invoke = vi.fn().mockResolvedValue({ data: { urls: { 'shelf-cover-1': coverUrl } }, error: null })
     testDb = createMockDb({ withBooks: true })
     testSupabaseClient = Object.assign(createOnlineShelfClient(undefined, 'shelf-cover-1'), { functions: { invoke } })
 
-    const first = await renderWithRouter(<EbookShelfScreen />, '/ebooks')
+    const first = await openRead()
     await waitFor(() => expect(document.querySelector(`img[src="${coverUrl}"]`)).not.toBeNull())
     first.unmount()
 
-    await renderWithRouter(<EbookShelfScreen />, '/ebooks')
+    await openRead()
     await waitFor(() => expect(document.querySelector(`img[src="${coverUrl}"]`)).not.toBeNull())
     expect(invoke).toHaveBeenCalledTimes(1)
   })
 
-  it('renders Continue Reading Hero with page-level h1, h2 book title, and direct chapter resume CTA', async () => {
-    testDb = createMockDb({ withBooks: true, withProgress: true })
-    const { container } = await renderWithRouter(<EbookShelfScreen />, '/ebooks')
-
-    expect(await screen.findByRole('heading', { level: 1, name: 'Sách giáo trình' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 2, name: 'Sơ cấp 1' })).toBeInTheDocument()
-    const resumeLink = screen.getByRole('link', { name: 'Đọc tiếp' })
-    expect(resumeLink).toHaveAttribute('href', '/ebooks/eb-1/chapters/ch-1')
-    expect(screen.getByRole('link', { name: 'Xem mục lục' })).toHaveAttribute('href', '/ebooks/eb-1')
-    assertScreenContracts(container)
-  })
-
-  it('loads online-first with local downloaded merge and falls back to local SQLite offline', async () => {
+  it('reads books online first, falls back to the device offline, and says so when neither works (ST-C-READ-ERROR)', async () => {
     testDb = createMockDb({ withBooks: true })
     testSupabaseClient = createOnlineShelfClient()
-
-    const onlineView = await renderWithRouter(<EbookShelfScreen />, '/ebooks')
-    const catalogueOnline = await screen.findByRole('region', { name: 'Tủ giáo trình' })
-    expect(within(catalogueOnline).getByText('Sơ cấp 1 (Online)', { selector: '[data-free-name]' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Đã tải ngoại tuyến (1)' })).toBeInTheDocument()
-    onlineView.unmount()
+    const online = await openRead()
+    expect(await screen.findByText('Sơ cấp 1 (Online)', { selector: '[data-free-name]' })).toBeInTheDocument()
+    online.unmount()
 
     testSupabaseClient = createOnlineShelfClient(new TypeError('Failed to fetch'))
     clearReadCache()
-    const offlineView = await renderWithRouter(<EbookShelfScreen />, '/ebooks')
-    const catalogueOffline = await screen.findByRole('region', { name: 'Tủ giáo trình' })
-    expect(within(catalogueOffline).getByText('Sơ cấp 1', { selector: '[data-free-name]' })).toBeInTheDocument()
-    offlineView.unmount()
+    const offline = await openRead()
+    expect(await screen.findByText('Sơ cấp 1', { selector: '[data-free-name]' })).toBeInTheDocument()
+    offline.unmount()
 
     testDb = createMockDb({ withBooks: false })
     clearReadCache()
-    await renderWithRouter(<EbookShelfScreen />, '/ebooks')
+    await openRead()
     expect(await screen.findByText('Không thể tải danh sách ebook')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Thử lại' })).toBeInTheDocument()
   })
 })

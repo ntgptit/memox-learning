@@ -8222,6 +8222,55 @@ states:
   trigger: Save or status change in flight
   expected: Buttons busy; toast admin.stories.chapter.contentSaved / chapter.statusDone.*; refusal toast admin.stories.error.*
   verify: unit
+- id: ST-C-READ-LOADING
+  screen: SCR-C-READ
+  category: data
+  state: Loading
+  trigger: 'First read of books and stories'
+  expected: 'Skeleton covers, busy; a part that is ready is shown while the other still loads'
+  verify: unit
+- id: ST-C-READ-ERROR
+  screen: SCR-C-READ
+  category: data
+  state: Error
+  trigger: 'A read of books or stories fails'
+  expected: 'The failed part shows its own error with retry (ebooks.shelf.loadError or story.error.title); the other part stays usable'
+  verify: unit
+- id: ST-C-READ-EMPTY
+  screen: SCR-C-READ
+  category: data
+  state: Empty
+  trigger: 'No published book and no published story'
+  expected: 'read.emptyTitle/Body'
+  verify: unit
+- id: ST-C-READ-NO-MATCH
+  screen: SCR-C-READ
+  category: data
+  state: No match
+  trigger: 'Kind, level or story filters match nothing'
+  expected: 'read.noMatchTitle/Body + clear filters'
+  verify: unit
+- id: ST-C-READ-LOADED
+  screen: SCR-C-READ
+  category: data
+  state: Loaded
+  trigger: 'Books or stories to show'
+  expected: 'Title, Discover / My library, kind and level filters, then one shelf per book series and one shelf of stories: six covers in a row on desktop, two on a phone; each shelf shows six at most with See all, a chosen kind shows everything'
+  verify: unit+visual
+- id: ST-C-READ-LIBRARY
+  screen: SCR-C-READ
+  category: data
+  state: My library
+  trigger: '?tab=library with saved items'
+  expected: 'Saved books and saved stories, what is being read first, with progress'
+  verify: unit
+- id: ST-C-READ-LIBRARY-EMPTY
+  screen: SCR-C-READ
+  category: data
+  state: My library empty
+  trigger: '?tab=library with nothing saved'
+  expected: 'read.libraryEmptyTitle/Body + browse'
+  verify: unit
 - id: ST-C-STORIES-LOADING
   screen: SCR-C-STORIES
   category: data

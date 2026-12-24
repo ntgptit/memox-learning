@@ -1,7 +1,4 @@
-import { parseTimestampMs } from './ebook-merge'
 import type { EbookSeriesSummary, EbookSummary } from './ebook-models'
-
-export type EbookShelfFilter = 'all' | 'library'
 
 export interface EbookSeriesGroup {
   seriesId: string
@@ -16,53 +13,6 @@ export function isBookDownloaded(book: Pick<EbookSummary, 'inLibrary' | 'downloa
 
 export function isBookDownloadIncomplete(book: Pick<EbookSummary, 'inLibrary' | 'downloadedOnDevice'>): boolean {
   return book.inLibrary && !book.downloadedOnDevice
-}
-
-export function hasReadingProgress(book: Pick<EbookSummary, 'completionPct' | 'lastChapterId'>): boolean {
-  return book.lastChapterId !== null || book.completionPct > 0
-}
-
-export function pickContinueEbook(books: readonly EbookSummary[]): EbookSummary | null {
-  const candidates = books
-    .map((book, index) => ({ book, index }))
-    .filter(({ book }) => hasReadingProgress(book))
-
-  if (candidates.length === 0) return null
-
-  candidates.sort((a, b) => {
-    const timeDiff = parseTimestampMs(b.book.lastReadAt) - parseTimestampMs(a.book.lastReadAt)
-    if (timeDiff !== 0) return timeDiff
-    const pctDiff = b.book.completionPct - a.book.completionPct
-    if (pctDiff !== 0) return pctDiff
-    return a.index - b.index
-  })
-
-  return candidates[0]?.book ?? null
-}
-
-export function extractDistinctLevels(books: readonly EbookSummary[]): string[] {
-  const seen = new Set<string>()
-  const levels: string[] = []
-  for (const book of books) {
-    const level = book.level?.trim() ?? ''
-    if (level !== '' && !seen.has(level)) {
-      seen.add(level)
-      levels.push(level)
-    }
-  }
-  return levels
-}
-
-export function filterShelfBooks(
-  books: readonly EbookSummary[],
-  filter: EbookShelfFilter,
-  levelFilter: string | null,
-): EbookSummary[] {
-  return books.filter((book) => {
-    if (filter === 'library' && !isBookDownloaded(book)) return false
-    if (levelFilter !== null && (book.level?.trim() ?? '') !== levelFilter) return false
-    return true
-  })
 }
 
 export function groupBooksBySeries(

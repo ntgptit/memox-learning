@@ -1,7 +1,5 @@
-import type { StoryFacets, StoryTag } from '../data/story-repository'
-import type { ContinueReadingStory } from '../domain/continue-reading'
-import { filterCatalogue, type CatalogueFilter, type StorySummary } from '../domain/story-catalogue'
-import { filterOfSearch, type CatalogueSearch } from '../domain/story-catalogue-search'
+import type { ContinueReadingStory } from './continue-reading'
+import { filterCatalogue, type CatalogueFilter, type StorySummary } from './story-catalogue'
 
 export interface StoryReadingPlace {
   chapterId: string
@@ -22,23 +20,38 @@ export interface StoryShelfItem {
   reading: StoryReadingPlace | null
 }
 
-export interface StoriesModel {
-  hero: StoryShelfItem | null
-  library: StoryShelfItem[]
-  discover: StoryShelfItem[]
-  catalogueCount: number
-  filter: CatalogueFilter
-  sheetFilterCount: number
-  levels: StoryTag[]
-  tags: StoryTag[]
-  languages: StoryFacets['languages']
+export interface StoryShelfTag {
+  id: string
+  name: string
 }
 
-export interface StoriesSource {
+export interface StoryShelfLanguage {
+  id: number
+  code: string
+  name: string
+}
+
+export interface StoryShelfFacets<Tag extends StoryShelfTag, Language extends StoryShelfLanguage> {
+  levels: readonly Tag[]
+  tags: readonly Tag[]
+  languages: Language[]
+  allLanguages: readonly StoryShelfLanguage[]
+}
+
+export interface StoryShelf<Tag extends StoryShelfTag = StoryShelfTag, Language extends StoryShelfLanguage = StoryShelfLanguage> {
+  total: number
+  discover: StoryShelfItem[]
+  library: StoryShelfItem[]
+  levels: string[]
+  tags: Tag[]
+  languages: Language[]
+}
+
+export interface StoryShelfSource<Tag extends StoryShelfTag, Language extends StoryShelfLanguage> {
   stories: readonly StorySummary[]
   continueReading: readonly ContinueReadingStory[]
-  facets: StoryFacets
-  search: CatalogueSearch
+  facets: StoryShelfFacets<Tag, Language>
+  filter: CatalogueFilter
   coverUrls: Readonly<Record<string, string>>
 }
 
@@ -46,7 +59,13 @@ function placeOf(row: ContinueReadingStory): StoryReadingPlace {
   return { chapterId: row.chapterId, chapterNumber: row.chapterNumber, chapterCount: row.chapterCount, percent: row.percent, isFinished: row.isFinished }
 }
 
-export function buildStoriesModel({ stories, continueReading, facets, search, coverUrls }: StoriesSource): StoriesModel {
+export function buildStoryShelf<Tag extends StoryShelfTag, Language extends StoryShelfLanguage>({
+  stories,
+  continueReading,
+  facets,
+  filter,
+  coverUrls,
+}: StoryShelfSource<Tag, Language>): StoryShelf<Tag, Language> {
   const places = new Map(continueReading.map((row) => [row.storyId, placeOf(row)]))
   const levelName = new Map(facets.levels.map((level) => [level.id, level.name]))
   const languageCode = new Map(facets.allLanguages.map((language) => [language.id, language.code]))
@@ -61,26 +80,21 @@ export function buildStoriesModel({ stories, continueReading, facets, search, co
     reading: places.get(story.id) ?? null,
   })
 
-  const byId = new Map(stories.map((story) => [story.id, story]))
-  const heroRow = continueReading.find((row) => !row.isFinished && byId.has(row.storyId))
+  const shown = filterCatalogue(stories, filter)
   const readingOrder = new Map(continueReading.map((row, index) => [row.storyId, index]))
-  const library = stories
+  const library = shown
     .filter((story) => story.inLibrary)
     .map((story, index) => ({ story, rank: readingOrder.get(story.id) ?? continueReading.length + index }))
     .sort((a, b) => a.rank - b.rank)
     .map(({ story }) => item(story))
 
-  const filter = filterOfSearch(search)
   const usedLevels = new Set(stories.map((story) => story.levelTagId))
   const usedTags = new Set(stories.flatMap((story) => story.tagIds))
   return {
-    hero: heroRow === undefined ? null : item(byId.get(heroRow.storyId)!),
+    total: stories.length,
+    discover: shown.map((story) => ({ ...item(story), reading: null })),
     library,
-    discover: filterCatalogue(stories, filter).map((story) => ({ ...item(story), reading: null })),
-    catalogueCount: stories.length,
-    filter,
-    sheetFilterCount: [filter.tagId !== null, filter.languageId !== null, filter.learnableOnly, filter.query !== ''].filter(Boolean).length,
-    levels: facets.levels.filter((level) => usedLevels.has(level.id)),
+    levels: facets.levels.filter((level) => usedLevels.has(level.id)).map((level) => level.name),
     tags: facets.tags.filter((tag) => usedTags.has(tag.id)),
     languages: facets.languages,
   }

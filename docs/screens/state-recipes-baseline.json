@@ -1,6 +1,6 @@
 {
   "_comment": "Data states without a recipe per screen (ui_inventory routes --check). Only goes down: `routes --update-baseline` after adding recipes. Exceptions: 262 -> 263 on 2026-12-12, a native-only state the web run had never drawn (defect 2026-12-12-native-reminders-screen-never-measured); 263 -> 264 and 264 -> 265 on 2026-12-12 (P4), the transient Loading state of the new route screens SCR-A-EXAM-FORMATS and SCR-A-EXAM-FRAMES (transient: shown only while a read is pending; needs a stalled read in verify-screen, like every route screen).",
-  "total": 289,
+  "total": 287,
   "missing": {
     "SCR-A-ANSWER-KEY": 1,
     "SCR-A-AUDIT": 2,
@@ -91,6 +91,7 @@
     "SCR-C-MY-CLASSES": 2,
     "SCR-C-NEW-EXAM": 1,
     "SCR-C-NOTIFICATIONS": 3,
+    "SCR-C-READ": 2,
     "SCR-C-REVIEW": 3,
     "SCR-C-SEARCH": 5,
     "SCR-C-SETTINGS-ACCOUNT": 1,
@@ -100,7 +101,6 @@
     "SCR-C-SHELL": 1,
     "SCR-C-SPEECH-PROBLEM": 1,
     "SCR-C-STATS": 6,
-    "SCR-C-STORIES": 4,
     "SCR-C-STORY": 5,
     "SCR-C-STORY-ADD-WORDS": 2,
     "SCR-C-STORY-COMMENTS": 4,

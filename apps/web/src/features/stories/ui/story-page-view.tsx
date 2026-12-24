@@ -53,11 +53,11 @@ function ReadAction({ model }: { model: StoryPageModel }) {
 function StoryBand({ model, libraryBusy, onToggleLibrary }: { model: StoryPageModel; libraryBusy: boolean; onToggleLibrary: () => void }) {
   const t = useT()
   const lang = model.titleLang === '' ? undefined : model.titleLang
-  const morph = sharedObjectProps(storyCoverTransitionName(model.id), ['/stories'])
+  const morph = sharedObjectProps(storyCoverTransitionName(model.id), ['/read'])
   const book = <StoryBook title={model.title} titleLang={model.titleLang} level={model.level} image={model.image} illustration={{ key: model.illustrationKey, seed: model.id }} size="l" />
   return (
     <section aria-labelledby="story-title" className="flex flex-col px-4 pt-4 pb-5 md:px-10 md:pt-7 md:pb-10">
-      <AppLink data-part="band/more" to="/stories" className="inline-flex min-h-11 items-center gap-1 self-start text-muted-foreground type-label hover:text-foreground max-md:hidden">
+      <AppLink data-part="band/more" to="/read" className="inline-flex min-h-11 items-center gap-1 self-start text-muted-foreground type-label hover:text-foreground max-md:hidden">
         <ChevronLeftIcon aria-hidden="true" className="size-4" />
         {t('story.catalogue.title')}
       </AppLink>
@@ -185,7 +185,7 @@ export function StoryPageView({ status, model, offline, libraryBusy, onToggleLib
         launchState="error"
         band={
           <div className="flex flex-col gap-2 px-4 py-5 md:px-10 md:py-8">
-            <AppLink to="/stories" className="inline-flex min-h-11 items-center gap-1 self-start text-muted-foreground type-label hover:text-foreground">
+            <AppLink to="/read" className="inline-flex min-h-11 items-center gap-1 self-start text-muted-foreground type-label hover:text-foreground">
               <ChevronLeftIcon aria-hidden="true" className="size-4" />
               {t('story.catalogue.title')}
             </AppLink>
@@ -215,7 +215,7 @@ export function StoryPageView({ status, model, offline, libraryBusy, onToggleLib
         launchState="ready"
         band={
           <div className="flex flex-col gap-2 px-4 py-5 md:px-10 md:py-8">
-            <AppLink to="/stories" className="inline-flex min-h-11 items-center gap-1 self-start text-muted-foreground type-label hover:text-foreground">
+            <AppLink to="/read" className="inline-flex min-h-11 items-center gap-1 self-start text-muted-foreground type-label hover:text-foreground">
               <ChevronLeftIcon aria-hidden="true" className="size-4" />
               {t('story.catalogue.title')}
             </AppLink>
@@ -232,7 +232,7 @@ export function StoryPageView({ status, model, offline, libraryBusy, onToggleLib
               </EmptyTitle>
               <EmptyDescription>{t('story.detail.notFoundBody')}</EmptyDescription>
             </EmptyHeader>
-            <AppLink to="/stories" className={buttonVariants({ variant: 'outline' })}>
+            <AppLink to="/read" className={buttonVariants({ variant: 'outline' })}>
               {t('story.library.browse')}
             </AppLink>
           </Empty>

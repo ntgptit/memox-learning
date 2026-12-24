@@ -22,7 +22,6 @@ export const vi = {
   'sync.popover.offlineExams': 'Đề thi đã tải',
   'sync.popover.offlineEbooks': 'Sách đã tải',
   'sync.popover.offlineError': 'Chưa đọc được thông tin kho ngoại tuyến.',
-  'nav.readHub.switcher': 'Chuyển mục Đọc',
 
   'common.loading': 'Đang tải…',
   'common.close': 'Đóng',
@@ -226,7 +225,6 @@ export const en: Record<keyof typeof vi, string> = {
   'sync.popover.offlineExams': 'Offline exams',
   'sync.popover.offlineEbooks': 'Offline books',
   'sync.popover.offlineError': 'Could not read offline storage details.',
-  'nav.readHub.switcher': 'Switch reading section',
 
   'common.loading': 'Loading…',
   'common.close': 'Close',
@@ -429,7 +427,6 @@ export const ko: Record<keyof typeof vi, string> = {
   'sync.popover.offlineExams': '저장된 시험',
   'sync.popover.offlineEbooks': '저장된 교재',
   'sync.popover.offlineError': '오프라인 저장소 정보를 불러오지 못했습니다.',
-  'nav.readHub.switcher': '읽기 영역 전환',
   'common.loading': '불러오는 중…',
   'common.close': '닫기',
   'common.illustration.1': '국수 한 그릇',
