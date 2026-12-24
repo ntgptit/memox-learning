@@ -1,5 +1,6 @@
 import type { ReactNode, RefObject } from 'react'
 
+import type { BilingualParts } from '../explanation/lang-attrs.ts'
 import type { EbookAudioCue, EbookBlock, EbookItemGradeStatus, EbookPageModel, ExerciseItemGroup, ExercisePromptPlacement } from '../schema/index.ts'
 import type { ExerciseBehaviorStrategy, ExerciseQuestionGroupRef } from './behavior-contracts.ts'
 import type { InlineChoiceMarkProps, TextPresentationStrategy, TranslationStrategy } from './text-contracts.ts'
@@ -57,9 +58,7 @@ export interface ChartRenderStrategy {
   readonly Render: (props: ChartRenderProps) => ReactNode
 }
 
-export interface QuestionBlockPromptProps {
-  source?: string
-  translated?: string
+export interface QuestionBlockPromptProps extends BilingualParts {
   audioCue?: ReactNode
   replayControl?: ReactNode
   outdatedLabel?: string
@@ -173,7 +172,7 @@ export interface FillItemRenderProps {
   readonly hideNumber: boolean
   readonly number: ReactNode
   readonly prompt: ReactNode
-  readonly promptParts: { readonly source?: string; readonly translated?: string }
+  readonly promptParts: BilingualParts
   readonly hintHead: ReactNode
   readonly itemMedia: ReactNode
   readonly itemHint: ReactNode

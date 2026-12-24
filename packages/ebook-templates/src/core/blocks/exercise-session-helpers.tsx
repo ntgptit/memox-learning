@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { explanationLangAttrs, type BilingualParts } from '../explanation/lang-attrs.ts'
 import type { EbookRuntimeHost } from '../host/runtime-host.ts'
 import { useHost } from '../kit/context.tsx'
 import type { ResolvedOptionalCapabilities } from '../kit/contract.ts'
@@ -56,12 +57,11 @@ export function classifyExamStem(source: string | undefined): ExamStemKind | und
 export function BilingualPrompt({
   source,
   translated,
+  explanationLang,
   className,
   preserveLines = false,
   stemKind,
-}: {
-  source?: string
-  translated?: string
+}: BilingualParts & {
   className: string
   preserveLines?: boolean
   stemKind?: ExamStemKind
@@ -87,6 +87,7 @@ export function BilingualPrompt({
           return (
             <span
               key={idx}
+              {...explanationLangAttrs(explanationLang)}
               data-exam-stem={paraKind}
               className={`${lines}${isDirective ? className : isBullet ? 'text-pretty text-sm font-normal leading-relaxed' : 'text-pretty text-base font-normal leading-relaxed'}`}
             >
@@ -104,7 +105,7 @@ export function BilingualPrompt({
   }
   return (
     <span className="flex min-w-0 flex-col gap-0.5">
-      <span data-exam-stem={stemKind} className={`${lines}${className}`}>
+      <span {...explanationLangAttrs(explanationLang)} data-exam-stem={stemKind} className={`${lines}${className}`}>
         {renderInlineEmphasis(source)}
       </span>
       {translated ? (

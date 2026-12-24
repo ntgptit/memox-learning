@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 
+import type { BilingualParts } from '../explanation/lang-attrs.ts'
 import type { EbookRuntimeHost } from '../host/runtime-host.ts'
 import { useEbookRenderContext, useHost, useKit } from '../kit/context.tsx'
 import { useStudyGuide } from '../study-guide/index.ts'
@@ -48,7 +49,7 @@ export interface ExerciseSession {
   mode: 'crafted' | 'reading' | 'sheet'
   domIdPrefix: string
   blockPrompt: string | undefined
-  blockPromptParts: { source?: string; translated?: string }
+  blockPromptParts: BilingualParts
   answersByItem: Record<string, EbookAnswerValue | undefined>
   anyOutdated: boolean
   anyChecked: boolean

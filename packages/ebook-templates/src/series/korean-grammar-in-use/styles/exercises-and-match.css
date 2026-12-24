@@ -12,9 +12,9 @@
 }
 
 [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-page-kind="chapter-test"] .kgiu-choice-stem p,
-[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-page-kind="chapter-test"] .kgiu-choice-stem span:not([lang="en"]):not([lang="vi"]),
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-page-kind="chapter-test"] .kgiu-choice-stem span:not([lang]:not([lang="ko"]):where(:not([data-explanation]))),
 [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-fill-stem-box="true"].kgiu-choice-stem p,
-[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-fill-stem-box="true"].kgiu-choice-stem span:not([lang="en"]):not([lang="vi"]) {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-fill-stem-box="true"].kgiu-choice-stem span:not([lang]:not([lang="ko"]):where(:not([data-explanation]))) {
   font-size: inherit;
   font-weight: 400;
   white-space: pre-wrap;

@@ -1,3 +1,4 @@
+import { explanationLangAttrs } from '../../core/explanation/lang-attrs.ts'
 import { useHost } from '../../core/kit/context.tsx'
 import type { EbookCoreKit, EbookOptionalCapabilities } from '../../core/kit/contract.ts'
 import { renderInlineEmphasis, stripInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
@@ -45,14 +46,14 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
       ) : null}
     </section>
   ),
-  ChapterHeader: ({ title, subtitle, translation, badge, audioCue }) => {
+  ChapterHeader: ({ title, titleLang, badgeLang, subtitle, translation, badge, audioCue }) => {
     const host = useHost()
     return (
       <header className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-baseline gap-3">
-            {badge ? <span className="kgiu-chapter-badge rounded-full px-3 py-1 text-sm font-extrabold">{renderInlineEmphasis(badge)}</span> : null}
-            <h1 className="text-balance text-3xl font-extrabold tracking-tight sm:text-4xl">{renderInlineEmphasis(title)}</h1>
+            {badge ? <span {...explanationLangAttrs(badgeLang)} className="kgiu-chapter-badge rounded-full px-3 py-1 text-sm font-extrabold">{renderInlineEmphasis(badge)}</span> : null}
+            <h1 {...explanationLangAttrs(titleLang)} className="text-balance text-3xl font-extrabold tracking-tight sm:text-4xl">{renderInlineEmphasis(title)}</h1>
           </div>
           {audioCue}
         </div>
@@ -65,12 +66,12 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
       </header>
     )
   },
-  SectionHeading: ({ title, subtitle, translation, badge, level = 2, appearance, audioCue }) => {
+  SectionHeading: ({ title, titleLang, badgeLang, subtitle, translation, badge, level = 2, appearance, audioCue }) => {
     if (appearance === 'question') {
       return (
         <div data-kgiu-heading="question" className="flex flex-col gap-1">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="kgiu-question-heading text-pretty font-bold tracking-tight">{renderInlineEmphasis(title)}</h3>
+            <h3 {...explanationLangAttrs(titleLang)} className="kgiu-question-heading text-pretty font-bold tracking-tight">{renderInlineEmphasis(title)}</h3>
             {audioCue}
           </div>
           <KgiuHeadingTranslation translation={translation} level={level} appearance={appearance} />
@@ -82,8 +83,8 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
       <div data-kgiu-heading={appearance ?? `level-${String(level)}`} className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
-            {badge ? <span className="kgiu-heading-badge inline-flex items-center justify-center rounded-full px-3 py-1 text-xs font-bold">{renderInlineEmphasis(badge)}</span> : null}
-            <Tag className="text-balance text-xl font-bold tracking-tight">{renderInlineEmphasis(title)}</Tag>
+            {badge ? <span {...explanationLangAttrs(badgeLang)} className="kgiu-heading-badge inline-flex items-center justify-center rounded-full px-3 py-1 text-xs font-bold">{renderInlineEmphasis(badge)}</span> : null}
+            <Tag {...explanationLangAttrs(titleLang)} className="text-balance text-xl font-bold tracking-tight">{renderInlineEmphasis(title)}</Tag>
           </div>
           {subtitle ? <p className="text-sm text-[var(--eb-ink-muted)]">{renderInlineEmphasis(subtitle)}</p> : null}
           <KgiuHeadingTranslation translation={translation} level={level} appearance={appearance} />
@@ -176,7 +177,7 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
     const display = sourceLabel !== undefined ? sourceLabel : typeof value === 'number' ? `(${String(value)})` : String(value)
     return <span className="kgiu-item-num inline-flex shrink-0 items-baseline tabular-nums">{renderInlineEmphasis(display)}</span>
   },
-  NoteCallout: ({ tone, title, titleTranslation, translationLang, body, appearance, marker, level, children }) => {
+  NoteCallout: ({ tone, title, titleLang, titleTranslation, translationLang, body, appearance, marker, level, children }) => {
     const indent = level === 2 ? 'pl-4' : level === 3 ? 'pl-8' : ''
     const sourceEmpty = !body ? 'true' : undefined
     const titleTr = titleTranslation ? <p lang={translationLang} className="kgiu-translation-line text-pretty">{renderInlineEmphasis(titleTranslation)}</p> : null
@@ -191,7 +192,7 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
         >
           {marker ? <KgiuNoteMarker marker={marker} /> : null}
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            {title ? <p data-note-title="" className="font-bold text-[var(--eb-ink)]">{renderInlineEmphasis(title)}</p> : null}
+            {title ? <p {...explanationLangAttrs(titleLang)} data-note-title="" className="font-bold text-[var(--eb-ink)]">{renderInlineEmphasis(title)}</p> : null}
             {titleTr}
             <div data-note-body-stack="" className="min-w-0">{children}</div>
           </div>
@@ -203,7 +204,7 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
         <div data-kgiu-note="reference" data-note-source-empty={sourceEmpty} className="kgiu-note-reference flex items-start gap-2 py-1 font-medium">
           <span data-kgiu-ref-icon="" aria-hidden="true" className="shrink-0">☞</span>
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            {title ? <p data-note-title="" className="font-bold">{renderInlineEmphasis(title)}</p> : null}
+            {title ? <p {...explanationLangAttrs(titleLang)} data-note-title="" className="font-bold">{renderInlineEmphasis(title)}</p> : null}
             {titleTr}
             <div data-note-body-stack="" className="min-w-0">{children}</div>
           </div>
@@ -213,7 +214,7 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
     if (appearance === 'erratum') {
       return (
         <div data-kgiu-note="erratum" data-note-source-empty={sourceEmpty} className="kgiu-note-erratum flex flex-col gap-1 rounded-lg border px-4 py-2 text-xs leading-relaxed">
-          {title ? <p data-note-title="" className="font-bold text-[var(--eb-ink)]">{renderInlineEmphasis(title)}</p> : null}
+          {title ? <p {...explanationLangAttrs(titleLang)} data-note-title="" className="font-bold text-[var(--eb-ink)]">{renderInlineEmphasis(title)}</p> : null}
           {titleTr}
           <div data-note-body-stack="" className="min-w-0">{children}</div>
         </div>
@@ -221,7 +222,7 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
     }
     return (
       <aside data-kgiu-note={appearance ?? tone} data-note-source-empty={sourceEmpty} className="kgiu-frame-note flex flex-col gap-2 rounded-lg border p-4">
-        {title ? <h4 className="font-bold text-[var(--eb-ink)]">{renderInlineEmphasis(title)}</h4> : null}
+        {title ? <h4 {...explanationLangAttrs(titleLang)} className="font-bold text-[var(--eb-ink)]">{renderInlineEmphasis(title)}</h4> : null}
         <div data-note-body-stack="" className="text-pretty leading-relaxed">{children}</div>
       </aside>
     )

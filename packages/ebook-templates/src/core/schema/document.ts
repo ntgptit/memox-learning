@@ -21,6 +21,7 @@ import {
   ebookEvidenceLinkSchema,
   studyGuideModeSchema,
 } from './evidence.ts'
+import { explanationSchema, refineExplanation } from './explanation.ts'
 import { parseTranslationKey, scopedIdSchema, templateKeySchema, translationKey } from './ids.ts'
 
 export const PAGE_SIDES = ['left', 'right', 'spread'] as const
@@ -580,9 +581,11 @@ export const ebookChapterDocumentSchema = z
       })
       .strict()
       .optional(),
+    explanation: explanationSchema.optional(),
     pages: z.array(ebookPageSchema).min(1),
   })
   .superRefine((doc, ctx) => {
+    refineExplanation(doc, ctx)
     const seen = {
       page: new Set<string>(),
       pageOrder: new Set<number>(),

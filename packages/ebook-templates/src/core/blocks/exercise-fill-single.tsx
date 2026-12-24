@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import type { BilingualParts } from '../explanation/lang-attrs.ts'
 import { BookBlankInput, BookGradeBadge, BookItemHint, renderInlineEmphasis } from '../primitives/index.ts'
 import type { EbookExerciseBlock } from '../schema/index.ts'
 import { AudioTrigger } from './audio-trigger.tsx'
@@ -28,7 +29,7 @@ export function renderSingleBlankItem({
   idx: number
   resolvedNum: string | number | null
   fillItemLabels: readonly (string | null)[]
-  promptParts: { source?: string; translated?: string }
+  promptParts: BilingualParts
   hasPrompt: boolean
   itemMediaNode: ReactNode
   media: ReactNode

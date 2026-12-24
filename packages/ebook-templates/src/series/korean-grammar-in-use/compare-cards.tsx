@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { PrintedRun } from '../../core/explanation/printed-run.tsx'
 import { computeRealColumns, type CueTableCellMeta, type CueTableHeaderCellView } from '../../core/primitives/book-cue-table-parts.tsx'
 import { renderInlineEmphasis, stripInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
 import type { BookTableColumnGroup } from '../../core/primitives/book-table-groups.tsx'
@@ -127,7 +128,7 @@ export function CompareCards(props: CompareCardsProps): ReactNode {
             <div className="kgiu-compare-stack-head border-b border-[var(--kgiu-table-edge)] px-3 py-2 text-center font-semibold">
               {group ? (
                 <div data-compare-card-group="">
-                  {renderInlineEmphasis(group.label)}
+                  <PrintedRun explanationLang={group.explanationLang}>{renderInlineEmphasis(group.label)}</PrintedRun>
                   {group.translated ? <span lang={translationLang} className="eb-muted-ink block text-xs font-normal">{renderInlineEmphasis(group.translated)}</span> : null}
                 </div>
               ) : null}

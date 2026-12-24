@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react'
 
+import { explanationLangAttrs } from '../explanation/lang-attrs.ts'
 import { renderInlineEmphasis } from './book-inline-text.tsx'
 
 export interface BookTableColumnGroup {
   label: string
+  /** Language of `label` when it explains the lesson. */
+  explanationLang?: string
   translated?: string
   span: number
 }
@@ -47,7 +50,7 @@ export function BookTableColumnGroupRow({
         ) : (
           <th key={`${group.label}-${String(idx)}`} scope="colgroup" colSpan={group.span} data-sticky-col={holdsFirstColumn && idx === 0 && group.span === 1 ? 'true' : undefined} className={`${cellClassName} text-center`}>
             <span className="flex flex-col items-center gap-0.5">
-              <span>{renderInlineEmphasis(group.label)}</span>
+              <span {...explanationLangAttrs(group.explanationLang)}>{renderInlineEmphasis(group.label)}</span>
               {group.translated ? (
                 <span lang={translationLang} className="eb-muted-ink text-xs font-normal">
                   {renderInlineEmphasis(group.translated)}

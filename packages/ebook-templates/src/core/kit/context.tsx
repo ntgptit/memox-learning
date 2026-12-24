@@ -141,6 +141,8 @@ export const defaultOptionalCapabilities: ResolvedOptionalCapabilities = {
 export interface EbookChapterMeta {
   badge?: string
   title?: string
+  /** Language of `title` when it explains the lesson. */
+  titleLang?: string
 }
 
 export interface EbookRenderContextValue {

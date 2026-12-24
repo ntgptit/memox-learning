@@ -21,13 +21,13 @@
 
 /* ○ and × are drawn at one size whatever the font gives them */
 [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-cell-sign]::first-line,
-[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-cell-sign] [data-cue-cell-stack] span:not([lang])::first-line {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-cell-sign] [data-cue-cell-stack] span:not([lang]:where(:not([data-explanation])))::first-line {
   font-family: var(--kgiu-serif);
   font-size: 1.125em;
 }
 
 [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-cell-sign="cross"]::first-line,
-[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-cell-sign="cross"] [data-cue-cell-stack] span:not([lang])::first-line {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-cell-sign="cross"] [data-cue-cell-stack] span:not([lang]:where(:not([data-explanation])))::first-line {
   font-size: 1.5em;
   font-weight: 400;
   line-height: 0.8;
@@ -61,7 +61,7 @@
   padding-left: 1.25em;
 }
 
-[data-ebook-root][data-book^="korean-grammar-in-use/"]:not([data-book$="beginner"]) [data-kgiu-table="compare-table"] [data-cell-line-kind="arrow"] p:not([lang]) {
+[data-ebook-root][data-book^="korean-grammar-in-use/"]:not([data-book$="beginner"]) [data-kgiu-table="compare-table"] [data-cell-line-kind="arrow"] p:not([lang]:where(:not([data-explanation]))) {
   text-indent: -1.25em;
 }
 
@@ -70,11 +70,11 @@
   padding-left: 1.5em;
 }
 
-[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-cell-line-kind="pointer"] p:not([lang]) {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-cell-line-kind="pointer"] p:not([lang]:where(:not([data-explanation]))) {
   text-indent: -1.5em;
 }
 
-[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-cell-line-kind="pointer"] p:not([lang])::first-letter {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-cell-line-kind="pointer"] p:not([lang]:where(:not([data-explanation])))::first-letter {
   color: var(--kgiu-pointer-ink);
   margin-right: 0.35em;
 }

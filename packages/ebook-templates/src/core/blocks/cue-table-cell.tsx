@@ -4,7 +4,7 @@ import type { EbookRuntimeHost } from '../host/runtime-host.ts'
 import { BookTableCellText, renderInlineEmphasis, stripInlineEmphasis } from '../primitives/index.ts'
 import { translationKey, type EbookCueTableCell } from '../schema/index.ts'
 import { AudioTrigger } from './audio-trigger.tsx'
-import { resolveTranslation } from './translation-text.ts'
+import { explanationAttrs, resolveTranslation, translationLangOf } from './translation-text.ts'
 
 /** A remark in brackets without any Hangul explains the example above it. */
 const FOREIGN_REMARK_RE = /^\s*\([^가-힣]+\)\s*$/
@@ -46,6 +46,7 @@ export function renderCueTableCell(
       ? host.sourceTranslations?.['en']?.[translationKey.cell(blockId, cell.cellId)]?.trim()
       : undefined
   const showEmptySourceEn = Boolean(emptySourceEn && emptySourceEn !== cellTranslation)
+  const cellAttrs = cell.cellId ? explanationAttrs(host, translationKey.cell(blockId, cell.cellId)) : {}
   const displayText = opts?.joinLeadingDash ? joinLeadingDash(cell.text) : cell.text
   const imgSrc = cell.assetId ? host.resolveMediaUrl(cell.assetId) : null
   const imgAlt = stripInlineEmphasis(cell.alt ?? cell.text)
@@ -66,7 +67,7 @@ export function renderCueTableCell(
         {renderInlineEmphasis(displayText)}
       </button>
     ) : (
-      <span className="whitespace-pre-line">{renderInlineEmphasis(displayText)}</span>
+      <span {...cellAttrs} className="whitespace-pre-line">{renderInlineEmphasis(displayText)}</span>
     )
   ) : null
   const mainLine =
@@ -145,7 +146,7 @@ export function renderCueTableCell(
                   <div data-cell-line-row={speakerNode !== null ? 'speech' : 'marked'} className={rowClass}>
                     {speakerNode ?? <span className="eb-cell-line-marker shrink-0">{leadMarker}</span>}
                     <div data-cell-line-body="" className="flex min-w-0 flex-col gap-0.5">
-                      {bodyText ? <p className="whitespace-pre-line text-pretty">{renderInlineEmphasis(line.speaker ? line.text : bodyText)}</p> : null}
+                      {bodyText ? <p {...explanationAttrs(host, translationKey.line(line.lineId))} className="whitespace-pre-line text-pretty">{renderInlineEmphasis(line.speaker ? line.text : bodyText)}</p> : null}
                       {lineTr ? (
                         <p lang={host.translationLang} className="eb-muted-ink whitespace-pre-line text-pretty text-xs font-normal">
                           {renderInlineEmphasis(lineTr)}
@@ -155,7 +156,7 @@ export function renderCueTableCell(
                   </div>
                 ) : (
                   <>
-                    {line.text ? <p className="whitespace-pre-line text-pretty">{renderInlineEmphasis(line.text)}</p> : null}
+                    {line.text ? <p {...explanationAttrs(host, translationKey.line(line.lineId))} className="whitespace-pre-line text-pretty">{renderInlineEmphasis(line.text)}</p> : null}
                     {lineTr ? (
                       <p lang={host.translationLang} className="eb-muted-ink whitespace-pre-line text-pretty text-xs font-normal">
                         {renderInlineEmphasis(lineTr)}
@@ -176,7 +177,7 @@ export function renderCueTableCell(
       {cellTranslation ? (
         <span
           data-cell-source-empty={!hasText ? 'true' : undefined}
-          lang={host.translationLang}
+          lang={cell.cellId ? translationLangOf(host, translationKey.cell(blockId, cell.cellId)) : host.translationLang}
           className={
             hasText || showEmptySourceEn
               ? 'eb-muted-ink whitespace-pre-line text-pretty text-xs font-normal'

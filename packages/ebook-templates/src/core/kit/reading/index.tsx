@@ -1,3 +1,4 @@
+import { explanationLangAttrs } from '../../explanation/lang-attrs.ts'
 import { renderInlineEmphasis, stripInlineEmphasis } from '../../primitives/book-inline-text.tsx'
 import { readingStrategies } from '../../strategies/defaults.tsx'
 import { defineEbookKit, extendEbookKit } from '../builder.ts'
@@ -12,26 +13,26 @@ export const fallbackReadingCoreKit: EbookCoreKit = {
       {children}
     </section>
   ),
-  ChapterHeader: ({ title, subtitle, translation, badge, appearance, audioCue }) => {
+  ChapterHeader: ({ title, titleLang, badgeLang, subtitle, translation, badge, appearance, audioCue }) => {
     const resolvedSub = subtitle ?? translation
     return (
       <header data-appearance={appearance} className="flex flex-col gap-1 border-b border-border pb-4">
-        {badge ? <span className="text-sm font-semibold uppercase tracking-wide text-primary">{renderInlineEmphasis(badge)}</span> : null}
+        {badge ? <span {...explanationLangAttrs(badgeLang)} className="text-sm font-semibold uppercase tracking-wide text-primary">{renderInlineEmphasis(badge)}</span> : null}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-2xl font-bold text-foreground">{renderInlineEmphasis(title)}</h1>
+          <h1 {...explanationLangAttrs(titleLang)} className="text-2xl font-bold text-foreground">{renderInlineEmphasis(title)}</h1>
           {audioCue}
         </div>
         {resolvedSub ? <p className="text-sm text-muted-foreground">{renderInlineEmphasis(resolvedSub)}</p> : null}
       </header>
     )
   },
-  SectionHeading: ({ title, subtitle, translation, badge, appearance, audioCue }) => {
+  SectionHeading: ({ title, titleLang, badgeLang, subtitle, translation, badge, appearance, audioCue }) => {
     const resolvedSub = subtitle ?? translation
     return (
       <div data-appearance={appearance} className="flex flex-col gap-1 pt-2">
-        {badge ? <span className="text-sm font-semibold text-primary">{renderInlineEmphasis(badge)}</span> : null}
+        {badge ? <span {...explanationLangAttrs(badgeLang)} className="text-sm font-semibold text-primary">{renderInlineEmphasis(badge)}</span> : null}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-semibold text-foreground">{renderInlineEmphasis(title)}</h2>
+          <h2 {...explanationLangAttrs(titleLang)} className="text-lg font-semibold text-foreground">{renderInlineEmphasis(title)}</h2>
           {audioCue}
         </div>
         {resolvedSub ? <p className="text-sm text-muted-foreground">{renderInlineEmphasis(resolvedSub)}</p> : null}
@@ -95,7 +96,7 @@ export const fallbackReadingCoreKit: EbookCoreKit = {
     ) : (
       <span className="inline-flex h-6 items-center text-base font-semibold text-foreground">{renderInlineEmphasis(value)}</span>
     ),
-  NoteCallout: ({ tone, title, titleTranslation, translationLang, appearance, marker, level, children }) => {
+  NoteCallout: ({ tone, title, titleLang, titleTranslation, translationLang, appearance, marker, level, children }) => {
     const indent = level === 3 ? 'pl-8' : level === 2 ? 'pl-4' : ''
     const shell =
       appearance === 'prose'
@@ -103,7 +104,7 @@ export const fallbackReadingCoreKit: EbookCoreKit = {
         : `rounded-xl border border-border bg-muted/50 p-4 text-sm text-foreground ${indent}`
     return (
       <aside data-tone={tone} data-appearance={appearance} data-note-level={level} className={shell}>
-        {title ? <div className="mb-1 font-semibold">{renderInlineEmphasis(title)}</div> : null}
+        {title ? <div {...explanationLangAttrs(titleLang)} className="mb-1 font-semibold">{renderInlineEmphasis(title)}</div> : null}
         {titleTranslation ? <p lang={translationLang} className="mb-1 text-muted-foreground">{renderInlineEmphasis(titleTranslation)}</p> : null}
         <div className={marker ? 'flex items-baseline gap-2' : undefined}>
           {marker ? <span data-note-marker="" className="shrink-0 font-semibold text-foreground">{renderInlineEmphasis(marker)}</span> : null}

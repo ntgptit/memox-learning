@@ -36,6 +36,7 @@ function ExerciseBlockBody({
       {!embed && (blockPrompt || block.payload.audioCue || replayTarget !== undefined || anyOutdated) ? (
         <strategies.question.BlockPrompt
           source={blockPromptParts.source}
+          explanationLang={blockPromptParts.explanationLang}
           translated={blockPromptParts.translated}
           continued={block.payload.continuedPrompt === true}
           audioCue={block.payload.audioCue ? <AudioTrigger cue={block.payload.audioCue} ownerBlockId={block.blockId} /> : undefined}

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { explanationLangAttrs } from '../../core/explanation/lang-attrs.ts'
 import { renderInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
 
 export type BrushBannerVariant = 'plum-brush' | 'olive-brush' | 'wine-brush' | 'slate-brush' | 'violet-brush'
@@ -12,11 +13,13 @@ function splitBannerCadence(title: string): { head: string; tail: string } {
 
 export function KgiuBrushBanner({
   title,
+  titleLang,
   chapterBadge,
   variant,
   showSplatter = false,
 }: {
   title: string
+  titleLang?: string
   chapterBadge?: string
   variant: BrushBannerVariant
   showSplatter?: boolean
@@ -59,7 +62,7 @@ export function KgiuBrushBanner({
               </span>
             ) : null}
           </span>
-          <span className="kgiu-brush-text relative z-10 inline text-white">
+          <span {...explanationLangAttrs(titleLang)} className="kgiu-brush-text relative z-10 inline text-white">
             <span className="kgiu-brush-head font-extrabold leading-tight">{renderInlineEmphasis(head)}</span>
             {tail ? (
               <>
@@ -94,7 +97,7 @@ export function KgiuBrushBanner({
             opacity="0.72"
           />
         </svg>
-        <span className="kgiu-brush-text relative z-10 inline text-white">
+        <span {...explanationLangAttrs(titleLang)} className="kgiu-brush-text relative z-10 inline text-white">
           <span className="kgiu-brush-head font-extrabold leading-tight">{renderInlineEmphasis(head)}</span>
           {tail ? (
             <>

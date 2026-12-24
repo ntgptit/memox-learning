@@ -15,10 +15,10 @@
 }
 
 [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-choice-lines]:has([data-choice-line-speaker]) [data-choice-line]:not(:has([data-choice-line-speaker])) [data-choice-line-text],
-[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-choice-lines]:has([data-choice-line-speaker]) [data-choice-line]:not(:has([data-choice-line-speaker])) p[lang] {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-choice-lines]:has([data-choice-line-speaker]) [data-choice-line]:not(:has([data-choice-line-speaker])) p[lang]:where(:not([data-explanation])) {
   grid-column: 1 / -1;
 }
 
-[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-choice-lines] [data-choice-line]:has([data-choice-line-speaker]) p[lang] {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-choice-lines] [data-choice-line]:has([data-choice-line-speaker]) p[lang]:where(:not([data-explanation])) {
   grid-column: 2;
 }

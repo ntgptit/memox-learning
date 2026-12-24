@@ -17,11 +17,11 @@
   [data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-dialogue,
   [data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-example-line-source,
   [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-drill-model,
-  [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind="reading-passage"] p:not([lang="en"]):not([lang="vi"]),
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind="reading-passage"] p:not([lang]:not([lang="ko"]):where(:not([data-explanation]))),
   [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind^="exercise-"] [data-fill-lines],
   [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind^="exercise-"] [data-choice-lines],
   [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind="exercise-write"] textarea,
-  [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind="exercise-write"] p:not([lang="en"]):not([lang="vi"]),
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind="exercise-write"] p:not([lang]:not([lang="ko"]):where(:not([data-explanation]))),
   [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind="artifact-card"],
   [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-match-board,
   [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-choice-opt,
@@ -39,13 +39,12 @@
   }
 
   [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-note],
-  [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-note] p:not([lang="en"]):not([lang="vi"]) {
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-note] p:not([lang]:not([lang="ko"]):where(:not([data-explanation]))) {
     font-size: calc(1.09375rem * var(--eb-font-scale, 1));
     line-height: 1.65;
   }
 
-  [data-ebook-root][data-book^="korean-grammar-in-use/"] [lang="en"],
-  [data-ebook-root][data-book^="korean-grammar-in-use/"] [lang="vi"],
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] [lang]:where(:not([lang="ko"]):not([data-explanation])),
   [data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-example-line-translation,
   [data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-dialogue-translation,
   [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-translation-line {
@@ -53,7 +52,7 @@
     line-height: 1.55;
   }
 
-  [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-note-source-empty="true"] p[lang] {
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-note-source-empty="true"] p[lang]:where(:not([data-explanation])) {
     font-size: calc(1rem * var(--eb-font-scale, 1));
     line-height: 1.65;
   }

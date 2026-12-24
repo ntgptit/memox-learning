@@ -1,3 +1,4 @@
+import type { BilingualParts } from '../explanation/lang-attrs.ts'
 import type { ReactNode } from 'react'
 
 import type { EbookRuntimeHost } from '../host/runtime-host.ts'
@@ -38,6 +39,12 @@ export interface HangeulStrokeRow {
   audio?: ReactNode
 }
 
+/** Given only for a title or a badge that explains the lesson: the language it is drawn in. */
+export interface EbookHeadingLangs {
+  readonly titleLang?: string
+  readonly badgeLang?: string
+}
+
 export interface EbookCoreKit {
   PageFrame: (props: {
     pageLabel: string
@@ -48,8 +55,8 @@ export interface EbookCoreKit {
     pageCount?: number
     children: ReactNode
   }) => ReactNode
-  ChapterHeader: (props: { title: string; subtitle?: string; translation?: string; badge?: string; appearance?: string; audioCue?: ReactNode }) => ReactNode
-  SectionHeading: (props: { title: string; subtitle?: string; translation?: string; badge?: string; level?: 1 | 2 | 3; appearance?: string; audioCue?: ReactNode }) => ReactNode
+  ChapterHeader: (props: { title: string; subtitle?: string; translation?: string; badge?: string; appearance?: string; audioCue?: ReactNode } & EbookHeadingLangs) => ReactNode
+  SectionHeading: (props: { title: string; subtitle?: string; translation?: string; badge?: string; level?: 1 | 2 | 3; appearance?: string; audioCue?: ReactNode } & EbookHeadingLangs) => ReactNode
   ExampleFrame: (props: { label?: string; variant?: EbookExampleBoxVariant; appearance?: string; children: ReactNode }) => ReactNode
   DialogueItem: (props: { speaker: string; children: ReactNode; translation?: string; translationLang?: string; appearance?: string }) => ReactNode
   VocabChip: (props: { term: string; subtext?: string; media?: ReactNode; saved?: boolean; onSelect?: () => void }) => ReactNode
@@ -58,6 +65,8 @@ export interface EbookCoreKit {
   NoteCallout: (props: {
     tone: 'info' | 'tip' | 'culture' | 'pronunciation' | 'warning'
     title?: string
+    /** Given only for a title that explains the lesson: the language it is drawn in. */
+    titleLang?: string
     /** Given only when the kit draws translations of titles (strategies.translations). */
     titleTranslation?: string
     translationLang?: string
@@ -78,7 +87,7 @@ export interface EbookIllustrationGalleryItem {
   alt: string
   caption?: string
   /** `caption` before the two languages are joined. */
-  captionParts?: { readonly source?: string; readonly translated?: string }
+  captionParts?: BilingualParts
 }
 
 export interface DialogueBlockLineView {
@@ -137,6 +146,7 @@ export interface ExampleBoxCapabilityProps {
 export interface LabeledDiagramHotspotView {
   readonly itemId: string
   readonly label: string
+  readonly explanationLang?: string
   readonly translated?: string
   readonly marker?: string
   readonly x: number
@@ -179,7 +189,7 @@ export interface EbookOptionalCapabilities {
     badge?: string
     footnote?: string
     /** Printed footnote and its translation, for layouts that stack them instead of joining them. */
-    footnoteParts?: { source?: string; translated?: string }
+    footnoteParts?: BilingualParts
     audioCue?: ReactNode
     layout?: EbookCueTableLayout
     appearance?: string

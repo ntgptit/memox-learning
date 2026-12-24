@@ -6,11 +6,12 @@ import { ContentBlockView } from '../blocks/content-blocks.tsx'
 import { ExerciseBlockView } from '../blocks/exercise-blocks.tsx'
 import { ExerciseSetView } from '../blocks/exercise-set.tsx'
 import { PageMaterialsProvider } from '../blocks/page-materials.tsx'
+import { localizeExplanation } from '../explanation/localize-explanation.ts'
 import type { EbookRuntimeHost } from '../host/runtime-host.ts'
-import { EbookRenderProvider, useHost, useKit } from '../kit/context.tsx'
+import { EbookRenderProvider, useHost, useKit, type EbookChapterMeta } from '../kit/context.tsx'
 import type { EbookRenderMode, EbookVolumeDefinition } from '../kit/contract.ts'
 import { readingKitFor } from '../kit/reading/index.tsx'
-import { collectImplicitArtifactMaterialPairs, collectPageMaterialBlocks, collectReplayCues, isExerciseBlock, type EbookBlock, type EbookChapterDocument, type EbookPageModel } from '../schema/index.ts'
+import { collectImplicitArtifactMaterialPairs, collectPageMaterialBlocks, collectReplayCues, isExerciseBlock, translationKey, type EbookBlock, type EbookChapterDocument, type EbookPageModel } from '../schema/index.ts'
 import { EvidenceOverlay, StudyGuideProvider, useStudyGuide } from '../study-guide/index.ts'
 
 function BlockView({ block }: { block: EbookBlock }) {
@@ -147,11 +148,11 @@ export interface EbookChapterRendererProps {
   availableTrackKeys?: ReadonlySet<string>
 }
 
-function findChapterMeta(document: EbookChapterDocument): { badge?: string; title?: string } | undefined {
+function findChapterMeta(document: EbookChapterDocument, languages: EbookRuntimeHost['explanationLanguages']): EbookChapterMeta | undefined {
   for (const page of document.pages) {
     for (const block of page.blocks) {
       if (block.kind === 'section-heading' && block.payload.level === 1) {
-        return { badge: block.payload.badge, title: block.payload.title }
+        return { badge: block.payload.badge, title: block.payload.title, titleLang: languages?.get(translationKey.block(block.blockId)) }
       }
     }
   }
@@ -173,9 +174,31 @@ function initialMountedPageCount(pages: readonly EbookPageModel[], progressive: 
   return Math.min(pages.length, Math.max(PROGRESSIVE_INITIAL_PAGES, idx >= 0 ? idx + 1 : PROGRESSIVE_INITIAL_PAGES))
 }
 
+/** The chapter with its explanations in the picked language. Answers and scrolling do not run this again. */
+function useLocalizedChapter(printed: EbookChapterDocument, host: EbookRuntimeHost): { document: EbookChapterDocument; host: EbookRuntimeHost } {
+  const { translations, sourceTranslations, translationLang } = host
+  const localized = useMemo(
+    () => localizeExplanation(printed, { translations, sourceTranslations, language: translationLang }),
+    [printed, translations, sourceTranslations, translationLang],
+  )
+  const localizedHost = useMemo(
+    () =>
+      localized.languages === undefined
+        ? host
+        : {
+            ...host,
+            translations: localized.translations,
+            sourceTranslations: localized.sourceTranslations,
+            explanationLanguages: localized.languages,
+          },
+    [host, localized],
+  )
+  return { document: localized.document, host: localizedHost }
+}
+
 export function EbookChapterRenderer({
-  document,
-  host,
+  document: printedDocument,
+  host: appHost,
   volume = null,
   mode = 'crafted',
   activePageId = null,
@@ -186,6 +209,7 @@ export function EbookChapterRenderer({
   availableMediaAssetIds,
   availableTrackKeys,
 }: EbookChapterRendererProps): ReactNode {
+  const { document, host } = useLocalizedChapter(printedDocument, appHost)
   const effectiveMode: EbookRenderMode = mode === 'crafted' && volume !== null ? 'crafted' : 'reading'
   const readingKit = useMemo(() => readingKitFor(volume?.kit), [volume?.kit])
   const effectiveKit = effectiveMode === 'crafted' && volume !== null ? volume.kit : readingKit
@@ -238,7 +262,7 @@ export function EbookChapterRenderer({
     return map
   }, [document])
 
-  const chapterMeta = useMemo(() => findChapterMeta(document), [document])
+  const chapterMeta = useMemo(() => findChapterMeta(document, host.explanationLanguages), [document, host.explanationLanguages])
 
   return (
     <div

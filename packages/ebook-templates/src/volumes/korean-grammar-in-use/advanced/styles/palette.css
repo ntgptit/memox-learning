@@ -138,8 +138,7 @@
   color: #2e3159;
 }
 
-[data-ebook-root][data-book="korean-grammar-in-use/advanced"] .kgiu-adv-opener-sheet [lang="en"],
-[data-ebook-root][data-book="korean-grammar-in-use/advanced"] .kgiu-adv-opener-sheet [lang="vi"],
+[data-ebook-root][data-book="korean-grammar-in-use/advanced"] .kgiu-adv-opener-sheet [lang]:where(:not([lang="ko"]):not([data-explanation])),
 [data-ebook-root][data-book="korean-grammar-in-use/advanced"] .kgiu-adv-opener-sheet .kgiu-translation-line,
 [data-ebook-root][data-book="korean-grammar-in-use/advanced"] .kgiu-adv-opener-sheet .eb-muted-ink {
   color: rgba(255, 255, 255, 0.94);

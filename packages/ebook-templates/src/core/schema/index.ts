@@ -3,6 +3,8 @@ export {
   collectPracticeExerciseItems,
   type PracticeExerciseItem,
 } from './practice-items.ts'
+export { extractExplainableKeys, type EbookExplanation } from './explanation.ts'
+export { extractPrintedTexts, mapPrintedTexts, type PrintedTextVisitor } from './printed-text.ts'
 export { ebookAudioCueSchema, validateAudioCueDuration, type EbookAudioCue } from './audio.ts'
 export {
   ARTIFACT_CARD_VARIANTS,
