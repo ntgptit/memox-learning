@@ -1,0 +1,46 @@
+id: 2026-12-24-toast-hidden-behind-dialog-scrim
+analysis_version: 2
+title: Toast hiện khi hộp thoại đang mở bị lớp mờ của hộp thoại che, không đọc được
+status: FIXED
+kind: technical
+found_by: user
+severity: major
+area: [components-ui]
+class: ui-regression
+pattern: default-behaviour-unoverridden
+reported: |
+  Có lỗi, nhưng show toast ở nền, đọc không thấy, mà cũng không xuất bản được
+symptom: |
+  Ở hộp "Xuất bản sách" trên điện thoại, RPC lỗi thì toast "Không lưu được thay đổi" hiện dưới lớp mờ nên không đọc được. Xảy ra với mọi toast hiện khi AlertDialog, Dialog hoặc Sheet đang mở.
+detection: |
+  Chủ dự án gửi ảnh chụp trên điện thoại. Tái hiện bằng verify:screen, bấm "Xuất bản sách > Xuất bản sách" với RPC không có fixture.
+direct_cause: |
+  ToastViewport và lớp mờ của AlertDialog, Dialog, Sheet cùng z-50. Portal của hộp thoại gắn vào body sau portal của toast nên vẽ đè lên.
+why_chain:
+  - Cùng z-index thì thứ tự DOM quyết định, mà Toaster gắn một lần khi app mở còn hộp thoại gắn mỗi lần mở.
+  - components/ui giữ z-50 mặc định của shadcn cho mọi lớp nổi, không có thứ bậc giữa toast và hộp thoại.
+  - Không có test hay lượt đo nào mở hộp thoại rồi làm hành động thất bại, nên tổ hợp toast cùng hộp thoại chưa từng được nhìn.
+root_cause: |
+  Mặc định z-50 chung của các lớp nổi được giữ nguyên mà không quyết định lớp nào phải nằm trên khi cùng hiện.
+fix: |
+  ToastViewport dùng z-60, trên mọi lớp nổi khác của app (đều z-50).
+escape: |
+  Test của màn chỉ kiểm toast có trong DOM; jsdom không vẽ nên không thấy bị che. verify:screen đo hộp xác nhận nhưng không đi qua bước lỗi sau khi xác nhận.
+regression:
+  risk: low
+  affected: Mọi toast của app, chỉ khi có lớp nổi khác đang mở.
+  verified: |
+    toast.test.tsx (AlertDialog, Dialog, Sheet) đỏ trước, xanh sau. verify:screen hộp xuất bản ở trạng thái lỗi, 360 và 1440, sáng và tối; đã mở ảnh xem.
+  ref: apps/web/src/components/ui/toast.test.tsx
+similar:
+  query: rg -n "z-(50|60|\\[)" apps/web/src --glob '*.tsx'
+  results: []
+  note: Các lớp nổi còn lại (select, popover, menu, combobox, tooltip) mở từ trong hộp thoại nên gắn sau và nằm trên đúng ý; chỉ toast được gắn trước.
+prevention:
+  - type: test
+    what: Toast nằm trên lớp mờ và nội dung của AlertDialog, Dialog, Sheet; đóng toast không đóng hộp thoại.
+    ref: apps/web/src/components/ui/toast.test.tsx
+files:
+  - apps/web/src/components/ui/toast.tsx
+  - apps/web/src/components/ui/toast.test.tsx
+tags: [toast, z-index, dialog]
