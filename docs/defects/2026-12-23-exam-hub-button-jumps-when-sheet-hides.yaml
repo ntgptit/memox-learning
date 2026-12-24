@@ -1,0 +1,48 @@
+id: 2026-12-23-exam-hub-button-jumps-when-sheet-hides
+analysis_version: 2
+title: Khối tối trang Luyện thi có thanh tiến độ và nút nhảy lên góc phải khi tờ đề ẩn (cỡ chữ Rất lớn, lúc đang tải)
+status: FIXED
+kind: technical
+found_by: agent
+severity: major
+area: [exams]
+class: ui-regression
+pattern: default-behaviour-unoverridden
+symptom: |
+  Từ 768 px, cỡ chữ Rất lớn: thanh tiến độ và nút "Làm tiếp" nằm ở góc trên bên phải khối tối, chữ bị dồn vào nửa trái, tên đề bị cắt "TOPIK I kỳ…".
+  Khung chờ ở máy tính cũng đặt hai thanh xám của nút ở góc đó.
+detection: |
+  Nhìn ảnh cả trang ở 768 và 1024 px, cỡ chữ Rất lớn, trước khi mở PR. Script đo 16 tình huống × 6 bề rộng báo đạt ở đúng các lượt này.
+escape: |
+  Script đo coi "tờ đề ẩn" là không có gì để đo và chỉ hỏi nút có nằm trong màn đầu không: nút ở sát đỉnh khối thì càng đạt.
+  verify-screen mặc định đo ở cỡ chữ thường, không đo khung chờ. Test của component chạy trên jsdom, không có bố cục.
+direct_cause: |
+  Phần chân của khối (thanh tiến độ, nút) không ghi hàng của lưới. Khi ô tờ đề là display none hoặc không được vẽ, luật xếp ô tự động của CSS grid đặt phần chân vào ô trống cạnh phần chữ ở hàng 1.
+why_chain:
+  - Vì sao nút nhảy lên? Phần chân được xếp tự động vào ô trống đầu tiên, tức cột 2 hàng 1.
+  - Vì sao ô đó trống? Tờ đề ẩn ở cỡ chữ Rất lớn và khung chờ không vẽ tờ đề, còn bố cục chỉ được viết cho lúc có tờ đề.
+  - Vì sao không thấy sớm? Bộ đo chỉ hỏi các điều kiện của bản vẽ (tờ đề cân, nút trong màn đầu), không hỏi thứ tự đọc của khối, nên trạng thái thiếu tờ đề luôn đạt.
+  - Vì sao bộ đo thiếu câu hỏi đó? Danh sách tình huống lấy từ bản vẽ, mà bản vẽ không có hình cho cỡ chữ Rất lớn ở máy tính và cho lúc đang tải.
+root_cause: |
+  Trạng thái "tờ đề không có mặt" không được vẽ hay mô tả trong thiết kế, nên cả code lẫn phép đo đều ngầm giả định tờ đề luôn ở đó.
+fix: |
+  Phần chân ghi rõ row-start-2. Script đo thêm luật: con số, thanh tiến độ, nút phải nối nhau từ trên xuống. Xem ảnh cả trang ở mọi cỡ chữ và khung chờ trước khi báo xong.
+regression:
+  risk: low
+  affected: Chỉ khối tối của /exams và khung chờ của nó
+  verified: 25 tình huống × 6 bề rộng trên bản build; ảnh khung chờ ở 360, 768, 1440; verify:site --route /exams ở cỡ chữ thường và Rất lớn.
+similar:
+  query: "rg -n 'large-type:(max-[a-z]+:|md:|lg:)?hidden' apps/web/src --glob '*.tsx'"
+  results:
+    - where: apps/web/src/shared/ui/objects/exam-paper.tsx
+      action: not_applicable
+      note: Phần tử bị ẩn là con cuối của một cột flex, không có phần tử nào sau nó để dồn lên.
+prevention:
+  - type: test
+    what: Phần chân của khối tối và của khung chờ luôn ở hàng 2 của lưới.
+    ref: apps/web/src/features/exams/ui/exam-hub-stage.test.tsx
+  - type: convention
+    what: Phần tử của lưới mà hàng xóm có thể ẩn (theo cỡ chữ, bề rộng, lúc tải) phải ghi rõ hàng hoặc cột, không dựa vào xếp ô tự động.
+files:
+  - apps/web/src/features/exams/ui/exam-hub-stage.tsx
+tags: [grid, auto-placement, large-type, skeleton, exams]

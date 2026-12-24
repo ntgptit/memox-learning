@@ -1,5 +1,5 @@
-import { groupBooksBySeries, type EbookSeriesSummary, type EbookSummary } from '@/features/ebooks'
-import type { StoryShelfData, StoryShelfItem } from '@/features/stories'
+import { groupBooksBySeries, pickStageEbook, type EbookSeriesSummary, type EbookShelfStage, type EbookSummary } from '@/features/ebooks'
+import type { StoriesStage, StoryShelfData, StoryShelfItem } from '@/features/stories'
 
 import { countStoryFilters, storyFilterOf, type ReadKind, type ReadSearch } from '../domain/read-search'
 
@@ -11,7 +11,10 @@ export interface BookShelf {
   books: EbookSummary[]
 }
 
+export type ReadingStage = { kind: 'book'; stage: EbookShelfStage } | { kind: 'story'; stage: StoriesStage } | { kind: 'loading' | 'error' | 'empty' | 'libraryEmpty' | 'noLesson' | 'allRead' }
+
 export interface ReadingModel {
+  stage: ReadingStage
   tab: 'discover' | 'library'
   kind: ReadKind | null
   level: string | null
@@ -31,6 +34,26 @@ const levelOf = (book: EbookSummary): string => book.level?.trim() ?? ''
 
 function lastReadFirst(books: readonly EbookSummary[]): EbookSummary[] {
   return [...books].sort((a, b) => (b.lastReadAt ?? '').localeCompare(a.lastReadAt ?? ''))
+}
+
+const readTime = (iso: string | null | undefined): number => Date.parse(iso ?? '') || 0
+
+function stageOf({ books, stories }: Pick<ReadingSource, 'books' | 'stories'>): ReadingStage {
+  if (books.status === 'loading' || stories.status === 'loading') return { kind: 'loading' }
+  const unfinished = books.books.filter((book) => book.completionPct < 100)
+  const book = pickStageEbook(unfinished)
+  const story = stories.shelf?.stage ?? null
+  const bookStage: ReadingStage | null = book === null ? null : { kind: 'book', stage: book }
+  const storyStage: ReadingStage | null = story === null ? null : { kind: 'story', stage: story }
+  if (book?.kind === 'continue' && story?.kind === 'continue') {
+    return readTime(story.readAt) > readTime(book.book.lastReadAt) ? { kind: 'story', stage: story } : { kind: 'book', stage: book }
+  }
+  if (story?.kind === 'continue') return { kind: 'story', stage: story }
+  const invited = bookStage ?? storyStage
+  if (invited !== null) return invited
+  if (books.status === 'error' || stories.status === 'error') return { kind: 'error' }
+  if (books.books.some((item) => item.completionPct >= 100) || (stories.shelf?.total ?? 0) > 0) return { kind: 'allRead' }
+  return { kind: books.books.length === 0 ? 'empty' : 'noLesson' }
 }
 
 export function buildReadingModel({ search, books, stories }: ReadingSource): ReadingModel {
@@ -58,15 +81,19 @@ export function buildReadingModel({ search, books, stories }: ReadingSource): Re
 
   const nothingShown = (!withBooks || shownBooks.length === 0) && (!withStories || shownStories.length === 0)
   const filtered = level !== null || countStoryFilters(storyFilterOf(search)) > 0
-  const notice = !settled || !nothingShown ? null : filtered ? 'noMatch' : tab === 'library' ? 'libraryEmpty' : 'empty'
+  const offered = stageOf({ books, stories })
+  const notice = !settled || !nothingShown || offered.kind === 'empty' ? null : filtered ? 'noMatch' : tab === 'library' ? 'libraryEmpty' : 'empty'
+
+  const holdsLibraryNotice = notice === 'libraryEmpty' && offered.kind === 'error'
 
   return {
+    stage: holdsLibraryNotice ? { kind: 'libraryEmpty' } : offered,
     tab,
     kind,
     level,
     levels,
     books: withBooks ? { status: booksStatus, shelves } : null,
     stories: withStories ? { status: stories.status, items: shownStories } : null,
-    notice,
+    notice: holdsLibraryNotice ? null : notice,
   }
 }

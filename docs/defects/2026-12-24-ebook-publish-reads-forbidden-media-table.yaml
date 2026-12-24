@@ -1,0 +1,54 @@
+id: 2026-12-24-ebook-publish-reads-forbidden-media-table
+analysis_version: 2
+title: Nút Xuất bản sách đọc thẳng media_assets, bảng client không có quyền, nên không bao giờ gọi tới RPC
+status: FIXED
+kind: technical
+found_by: user
+severity: major
+area: [ebooks, admin]
+class: verification-gap
+pattern: unmeasured-assumption
+reported: |
+  Chưa publish được, điều tra log
+symptom: |
+  Sau khi đã áp migration, bấm "Xuất bản sách" với cuốn có ảnh bìa vẫn báo "Không lưu được thay đổi". Trạng thái sách không đổi.
+detection: |
+  Log Supabase 2026-12-24 01:51:32 UTC: GET media_assets trả 403 từ điện thoại của chủ dự án, Postgres ghi "permission denied for table media_assets" (42501), không có lệnh gọi fc_ebooks_publish_book nào.
+direct_cause: |
+  publishBook gọi loadMediaAssetStatuses (select thẳng media_assets) trước RPC để xem ảnh bìa còn nháp không. Vai trò authenticated không có quyền SELECT trên bảng này.
+why_chain:
+  - Hàm loadMediaAssetStatuses có sẵn trong lớp data của ebook nên được dùng lại mà không kiểm quyền đọc bảng.
+  - Test của màn giả lập chính hàm đó trả dữ liệu, nên không thể thấy lệnh đọc bị từ chối.
+  - Lần báo lỗi đầu, agent thấy thiếu RPC thì kết luận đó là nguyên nhân duy nhất, không đọc log API xem lệnh nào thật sự thất bại; câu truy vấn log trả rỗng (RPC chưa từng được gọi) là dấu hiệu bị bỏ qua.
+root_cause: |
+  Giả định client đọc được media_assets không được đo trên database thật hay PostgreSQL cục bộ, và mock ở đúng ranh giới cần kiểm che mất giả định đó.
+fix: |
+  Gọi fc_ebooks_publish_book trước; chỉ khi server từ chối với ebook_cover_not_published mới xuất bản ảnh bìa rồi gọi lại. Không đọc media_assets từ nút này nữa.
+escape: |
+  pnpm gate không chạy client thật với quyền thật; verify:screen dùng RPC và bảng giả; e2e đang tắt.
+regression:
+  risk: low
+  affected: Nút Xuất bản sách.
+  verified: |
+    Test màn với client từ chối đọc bảng (42501): ba test đỏ với code cũ, xanh với code mới. Trên project thật (chỉ đọc): cả ba cuốn KGIU có ảnh bìa published, đủ chương và ngôn ngữ.
+  ref: apps/web/src/features/ebooks/screens/admin-ebook-detail-screen.test.tsx
+similar:
+  query: rg -n "loadMediaAssetStatuses" apps/web/src --glob '!*.test.*'
+  results:
+    - where: apps/web/src/features/ebooks/hooks/use-admin-ebook-chapter.ts
+      action: follow_up
+      ref: 2026-12-24-ebook-chapter-studio-media-status-forbidden
+      note: Xuất bản chương có media từ màn soạn JSON cũng đọc media_assets nên bị 403; cần một RPC trả trạng thái media (migration mới).
+    - where: apps/web/src/features/ebooks/hooks/use-admin-chapter-media.ts
+      action: follow_up
+      ref: 2026-12-24-ebook-chapter-studio-media-status-forbidden
+      note: Danh sách trạng thái media của màn soạn chương bị 403 cùng lý do.
+  note: media_assets là bảng duy nhất client gọi thẳng trong khu ebook admin mà authenticated không đọc được (đã đo bằng has_table_privilege trên project thật).
+prevention:
+  - type: test
+    what: Test màn dùng client từ chối mọi lệnh đọc media_assets như server thật, không giả lập hàm đọc.
+    ref: apps/web/src/features/ebooks/screens/admin-ebook-detail-screen.test.tsx
+files:
+  - apps/web/src/features/ebooks/hooks/use-admin-ebook-detail.ts
+  - apps/web/src/features/ebooks/screens/admin-ebook-detail-screen.test.tsx
+tags: [publish, media, permission]

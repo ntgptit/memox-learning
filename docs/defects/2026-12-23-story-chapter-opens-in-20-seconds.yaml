@@ -1,0 +1,67 @@
+id: 2026-12-23-story-chapter-opens-in-20-seconds
+analysis_version: 2
+title: Mở chương truyện rất chậm khi truyện nằm trong thư viện, LEFT JOIN tới view PowerSync quét cả bảng
+status: FIXED
+kind: technical
+found_by: user
+severity: major
+area: [stories, ebooks, home, powersync]
+class: performance
+pattern: unmeasured-assumption
+symptom: |
+  Truyện đã thêm vào thư viện mở chương rất chậm, càng nhiều bản dịch trên máy càng chậm; truy vấn khác phải chờ trong lúc đó.
+detection: |
+  Đo trên Chromium với dữ liệu giả, chương 600 đoạn: 600 bản dịch 515 ms, 2.400 bản dịch 2.715 ms, 23.800 bản dịch 23.217 ms.
+  EXPLAIN QUERY PLAN báo SCAN ps_data__story_paragraph_translations LEFT-JOIN dù index paragraph_language có sẵn. Chưa đo trên máy của người báo.
+reported: |
+  Kiến trúc load truyện của backend đang có vấn đề, load rất chậm. Điều tra nguyên nhân
+escape: |
+  Test repository dựng bảng thật với vài dòng, không phải view trên JSON của PowerSync, nên không lộ query plan và luôn nhanh. packaged-sql chỉ kiểm câu biên dịch được. Truyện đầu tiên có hơn 23.000 bản dịch trên máy mới làm lỗi thấy rõ.
+direct_cause: |
+  select-chapter-paragraphs.sql LEFT JOIN story_paragraph_translations theo paragraph_id và language_id. Bảng PowerSync là view, index là index biểu thức; SQLite không dùng index đó cho vế phải của LEFT JOIN nên quét cả bảng cho từng đoạn.
+why_chain:
+  - Vì sao mở chương chậm? Mỗi đoạn của chương quét toàn bộ bảng bản dịch trên máy.
+  - Vì sao quét khi đã có index? SQLite không dùng index biểu thức cho vế phải LEFT JOIN tới một view, trừ khi nối theo id.
+  - Vì sao không ai biết? Khai báo index được coi là đủ, không ai xem query plan trên đúng hình dạng bảng của PowerSync.
+  - Vì sao quy trình không bắt? Schema test dùng bảng thường, và không có bước nào kiểm query plan của câu SQL đóng gói.
+root_cause: |
+  Khẳng định "có index nên nhanh" chưa từng được kiểm trên schema dạng PowerSync, và bộ test không có schema đó để kiểm.
+fix: |
+  Lấy bản dịch bằng subquery tương quan, dùng được index. Sửa cùng cách bốn câu cùng kiểu ở Ebook và Trang chủ. Thêm schema test dạng PowerSync và guard query plan cho mọi câu đọc.
+regression:
+  risk: low
+  affected: Đọc chương truyện trên máy, mặt thẻ ở Trang chủ, kệ sách, chi tiết sách và Đọc tiếp của Ebook. Không đổi schema, đồng bộ hay đường ghi.
+  verified: Unit test của stories, ebooks/data, home và infrastructure/powersync; đo lại file đã sửa trên Chromium với 23.800 bản dịch còn 19 ms, đủ 600 đoạn. Mỗi khoá nối có UNIQUE phía server nên subquery trả đúng một dòng như LEFT JOIN.
+similar:
+  query: "EXPLAIN QUERY PLAN mọi features/**/data/sql/{select,count}-*.sql trên powersyncSchemaSql(), lọc SCAN … LEFT-JOIN"
+  results:
+    - where: apps/web/src/features/home/data/sql/select-card-face.sql
+      action: fixed
+      note: Quét card_sides một lần cho mỗi thẻ; chuyển sang subquery.
+    - where: apps/web/src/features/ebooks/data/sql/select-ebook-catalogue.sql
+      action: fixed
+      note: Quét user_ebook_chapter_progress cho từng chương; chuyển sang subquery.
+    - where: apps/web/src/features/ebooks/data/sql/select-ebook-by-id.sql
+      action: fixed
+      note: Như trên.
+    - where: apps/web/src/features/ebooks/data/sql/select-continue-reading-ebooks.sql
+      action: fixed
+      note: Như trên.
+    - where: "LEFT JOIN languages (select-ebook-translation-languages, select-card-face, select-continue-reading)"
+      action: not_applicable
+      note: Danh mục ngôn ngữ nhỏ và cố định, mỗi câu chỉ trả vài dòng; ghi ở SMALL_CATALOGUES của guard.
+prevention:
+  - type: guard
+    what: Mọi câu đọc đóng gói được EXPLAIN trên schema dạng PowerSync; LEFT JOIN quét cả bảng (trừ danh mục ngôn ngữ) làm test đỏ.
+    ref: apps/web/src/infrastructure/powersync/packaged-sql.contract.test.ts
+  - type: convention
+    what: Hướng dẫn SQL đóng gói ghi rõ không LEFT JOIN theo cột khác id, dùng subquery hoặc JOIN.
+    ref: apps/web/src/features/AGENTS.md
+files:
+  - apps/web/src/features/stories/data/sql/select-chapter-paragraphs.sql
+  - apps/web/src/features/home/data/sql/select-card-face.sql
+  - apps/web/src/features/ebooks/data/sql/select-ebook-catalogue.sql
+  - apps/web/src/features/ebooks/data/sql/select-ebook-by-id.sql
+  - apps/web/src/features/ebooks/data/sql/select-continue-reading-ebooks.sql
+  - apps/web/tests/powersync-schema.ts
+tags: [sqlite, query-plan, left-join, powersync, slow]

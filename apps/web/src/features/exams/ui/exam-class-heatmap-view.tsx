@@ -162,7 +162,7 @@ export function ExamClassHeatmapView(props: ExamClassHeatmapViewProps) {
       launchState={status}
       ariaBusy={status === 'loading' || undefined}
       tone="exam"
-      bandClassName={hasTray ? 'px-4 pt-4 pb-10 md:px-10 md:pt-7 md:pb-14' : 'px-4 pt-4 pb-6 md:px-10 md:pt-7 md:pb-9'}
+      bandClassName={hasTray ? 'px-4 pt-4 pb-10 md:px-10 md:pt-7 md:pb-14' : 'px-4 pt-4 md:px-10 md:pt-7'}
       band={
         <section aria-labelledby="class-heatmap-title" className="flex flex-col gap-2">
           <div className="max-md:hidden">

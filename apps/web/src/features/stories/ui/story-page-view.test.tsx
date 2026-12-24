@@ -48,6 +48,7 @@ function props(overrides: Partial<StoryPageViewProps> = {}): StoryPageViewProps 
     offline: false,
     libraryBusy: false,
     onToggleLibrary: vi.fn(),
+    onResetChapter: vi.fn(),
     onRetry: vi.fn(),
     words: { status: 'ready', words: [word('기차'), word('창밖')], picked: new Set(), shown: 20, onToggle: vi.fn(), onPickAll: vi.fn(), onPickNone: vi.fn(), onMore: vi.fn(), onAdd: vi.fn() },
     ...overrides,
@@ -78,10 +79,46 @@ describe('StoryPageView (S32, SCR-C-STORY)', () => {
     expect(screen.getByRole('heading', { level: 1, name: '강릉행 기차표' })).toHaveAttribute('lang', 'ko')
     expect(screen.getByRole('link', { name: 'Đọc tiếp chương 2' })).toHaveAttribute('href', '/stories/s1/chapters/c2')
     const chapters = within(screen.getByRole('list', { name: 'Các chương' })).getAllByRole('link')
-    expect(chapters[0]).toHaveAccessibleName(/Chương 1: 봄방학.*Đã đọc/)
+    expect(chapters[0]).toHaveAccessibleName('Chương 1: 봄방학')
+    expect(chapters[0]).toHaveAccessibleDescription('Đã đọc')
     expect(chapters[1]).toHaveAttribute('href', '/stories/s1/chapters/c2')
     expect(screen.getByText('봄방학')).toHaveAttribute('lang', 'ko')
     assertScreenContracts(container)
+  })
+
+  it('gives the facts the full width of the block, above the cover and title row, so they do not stack beside the cover on phones', async () => {
+    const { container } = await renderWithRouter(<StoryPageView {...props()} />)
+    const facts = screen.getByRole('list', { name: 'Thông tin truyện' })
+    const title = screen.getByRole('heading', { level: 1, name: '강릉행 기차표' })
+    const row = container.querySelector('[data-part="band/shero/row"]')
+    expect(row).not.toBeNull()
+    expect(row).toContainElement(title)
+    expect(row).not.toContainElement(facts)
+    expect(facts.compareDocumentPosition(row as Element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(within(facts).getAllByRole('listitem')).toHaveLength(4)
+  })
+
+  it('resets one chapter after asking, and only offers it where there is progress (ACT-C-STORY-CHAPTER-RESET, AC-ST27)', async () => {
+    const onResetChapter = vi.fn()
+    const chapters = [...model().chapters, { id: 'c3', number: 3, title: '바다', state: 'unread' as const, wordCount: 100, readingMinutes: 1 }]
+    const { container } = await renderWithRouter(<StoryPageView {...props({ model: model({ chapters }), onResetChapter })} />)
+    expect(screen.getAllByRole('button', { name: /Đặt lại tiến độ/ })).toHaveLength(2)
+    await userEvent.click(screen.getByRole('button', { name: 'Đặt lại tiến độ chương 1' }))
+    await userEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Huỷ' }))
+    expect(onResetChapter).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: 'Đặt lại tiến độ chương 1' }))
+    await userEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Đặt lại' }))
+    expect(onResetChapter).toHaveBeenCalledExactlyOnceWith('c1')
+    assertScreenContracts(container)
+  })
+
+  it('keeps the reset beside the mark of its chapter, never inside the link or at the row end (ACT-C-STORY-CHAPTER-RESET)', async () => {
+    await renderWithRouter(<StoryPageView {...props()} />)
+    const row = within(screen.getByRole('list', { name: 'Các chương' })).getAllByRole('listitem')[0] as HTMLElement
+    const reset = within(row).getByRole('button', { name: 'Đặt lại tiến độ chương 1' })
+    expect(reset.closest('a')).toBeNull()
+    expect(reset.previousElementSibling).toHaveTextContent('Đã đọc')
+    expect(row.firstElementChild?.lastElementChild?.tagName).toBe('svg')
   })
 
   it('shows the like count, hidden at zero (ST-C-STORY-LIKES)', async () => {

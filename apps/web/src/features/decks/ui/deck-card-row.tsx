@@ -5,25 +5,27 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { summarizeSrsBox, type SrsBoxPosition } from '@/features/srs'
 import { useT } from '@/shared/hooks/use-t'
-import { MASTERY_LEVEL_STEPS, masteryLevel } from '@/shared/lib/mastery-level'
 import { cn } from '@/shared/lib/utils'
 import { AppLink } from '@/shared/ui'
 
 import type { DeckCardRowModel, DeckCardStatus } from '../screens/deck-card-rows'
 
-const MASTERY_BAR_HEIGHTS = ['h-2', 'h-3', 'h-4', 'h-5', 'h-6'] as const
+const BOX_BAR_HEIGHTS = ['h-1.5', 'h-2.5', 'h-3', 'h-3.5', 'h-4.5', 'h-5', 'h-6'] as const
 
-function CardMastery({ steps, label }: { steps: number; label: string }) {
-  const filled = Math.min(MASTERY_LEVEL_STEPS, Math.max(0, Math.floor(steps)))
-  const mastered = filled === MASTERY_LEVEL_STEPS
-  const fillClass = mastered ? 'bg-success' : 'bg-rail-fill'
-  const captionClass = mastered ? 'text-success' : filled > 0 ? 'text-foreground' : 'text-muted-foreground'
+function CardBox({ position }: { position: SrsBoxPosition }) {
+  const t = useT()
+  const { stage, filledBoxes: filled, totalBoxes: total } = summarizeSrsBox(position)
+  const learned = stage === 'learned'
+  const label = t('card.list.boxLevel', { stage, box: filled, total })
+  const fillClass = learned ? 'bg-success' : 'bg-rail-fill'
+  const captionClass = learned ? 'text-success' : filled > 0 ? 'text-foreground' : 'text-muted-foreground'
   return (
     <Tooltip>
       <TooltipTrigger render={<span className="flex w-11 shrink-0 flex-col items-center justify-center gap-1" />}>
-        <span role="img" aria-label={label} className="inline-flex h-6 items-end gap-1">
-          {MASTERY_BAR_HEIGHTS.map((height, index) => (
+        <span role="img" aria-label={label} className="inline-flex h-6 items-end gap-0.5">
+          {BOX_BAR_HEIGHTS.map((height, index) => (
             <span
               key={index}
               data-filled={index < filled ? '' : undefined}
@@ -36,7 +38,7 @@ function CardMastery({ steps, label }: { steps: number; label: string }) {
           ))}
         </span>
         <span aria-hidden="true" className={cn('type-meta whitespace-nowrap tabular-nums', captionClass)}>
-          {`${filled}/${MASTERY_LEVEL_STEPS}`}
+          {`${filled}/${total}`}
         </span>
       </TooltipTrigger>
       <TooltipContent>{label}</TooltipContent>
@@ -79,12 +81,11 @@ export function DeckCardRow({ deckId, card, termLang, onSpeak, onToggleExcluded,
   const t = useT()
   const chipId = useId()
   const excluded = card.status?.kind === 'excluded'
-  const { steps } = masteryLevel(card.masteryPercent)
   const transcription = card.transcription?.trim() ?? ''
   const note = card.note?.trim() ?? ''
   const body = (
     <>
-      <CardMastery steps={steps} label={t('card.list.mastery', { steps })} />
+      <CardBox position={card.box} />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
           <span lang={termLang} className="truncate break-keep type-item text-foreground">

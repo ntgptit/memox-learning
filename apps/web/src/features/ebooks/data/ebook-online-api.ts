@@ -46,7 +46,7 @@ const NETWORK_ERROR_PATTERN =
 const BOOK_SELECT =
   'id, series_id, slug, title, level, template_key, fidelity_tier, source_language_id, cover_media_id'
 const CHAPTER_SELECT =
-  'id, ebook_id, chapter_number, title, page_label_range, published_revision_id, estimated_size_bytes'
+  'id, ebook_id, chapter_number, title, title_translations, page_label_range, published_revision_id, estimated_size_bytes'
 
 export function isNetworkUnavailableError(error: unknown): boolean {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return true

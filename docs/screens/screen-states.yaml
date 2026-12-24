@@ -447,14 +447,14 @@ states:
   category: data
   state: Error
   trigger: Local DB read fails
-  expected: Error message with retry/recovery action; no partial content (home.error, the retry reloads the page; M24 24.2b)
+  expected: 'The dark block of the page says the study data could not be read (home.error, common.localReadError, role=alert) and holds the one filled button, Thử lại, which reloads the page; no partial content (M24 24.2b; dark block in every state, owner 2026-12-24)'
   verify: unit
 - id: ST-C-HOME-NEXT-START
   screen: SCR-C-HOME
   category: domain
   state: No decks yet
   trigger: Learner has no deck
-  expected: 'Slide "Thêm bộ thẻ đầu tiên" (M23 23.11, S05b): a clay empty-state illustration (no flower, star or sparkle; ADR 0007) beside the title, one action opening the curated library. M29 29.6: drawn again (the clay backpack of the default set, lost in the M24 rewrite), in the same places as the objects of the other slides: compact beside the title below 1280, in the object column from 1280'
+  expected: 'Slide "Thêm bộ thẻ đầu tiên" (M23 23.11, S05b): an empty-state illustration (no flower, star or sparkle; ADR 0007) beside the title, one action opening the curated library. M29 29.6: drawn again (the backpack of the default set, lost in the M24 rewrite), in the same places as the objects of the other slides: compact beside the title below 1280, in the object column from 1280'
   verify: unit
 - id: ST-C-HOME-NEXT-RESUME
   screen: SCR-C-HOME
@@ -510,7 +510,7 @@ states:
   category: domain
   state: Exam block
   trigger: Published exams or own attempts exist (examTilesFrom)
-  expected: 'Luyện thi block (open exams, submitted attempts; "Cần mạng" when a figure cannot be read) in the explore area; hidden otherwise (TPK-CLI-01). M23 (S05, 23.12): its own "Luyện thi TOPIK" block of flat rows, each led by a small exam sheet: the exam in progress ("Đã trả lời n trên N", the same figure as the hero bar, M24 P2; Làm tiếp), the first listed exam never taken (Bắt đầu; left out when every listed exam was taken), and the Lịch sử thi row (submitted count; the best score is not read for the home page) opening /exams/history; "Khu thi" opens /exams (a figure that cannot be read: home.tile.offline). M29 29.6: from 1024 the content blocks (Đọc tiếp, Luyện thi TOPIK, Bộ thẻ mẫu, and Lớp của tôi when it only has the Vào lớp slot) go two across in their order; a lone last block takes the whole row, its rows side by side on one raised strip'
+  expected: 'Luyện thi block (open exams, submitted attempts; "Cần mạng" when a figure cannot be read) in the explore area; hidden otherwise (TPK-CLI-01). M23 (S05, 23.12): its own "Luyện thi TOPIK" block of flat rows, each led by a small exam sheet: the exam in progress ("Đã trả lời n trên N", the same figure as the hero bar, M24 P2; Làm tiếp), the first listed exam never taken (Bắt đầu; left out when every listed exam was taken; the listed exams start with the format used last, TPK-CLI-65), and the Lịch sử thi row (submitted count; the best score is not read for the home page) opening /exams/history; "Khu thi" opens /exams (a figure that cannot be read: home.tile.offline). M29 29.6: from 1024 the content blocks (Đọc tiếp, Luyện thi TOPIK, Bộ thẻ mẫu, and Lớp của tôi when it only has the Vào lớp slot) go two across in their order; a lone last block takes the whole row, its rows side by side on one raised strip'
   verify: unit
 - id: ST-C-HOME-STREAK
   screen: SCR-C-HOME
@@ -714,21 +714,21 @@ states:
   category: data
   state: Error
   trigger: Local DB unreadable
-  expected: deck.list.errorTitle/Body
+  expected: 'The dark block (bg-stage) says deck.list.errorTitle, common.localReadError (role=alert) and holds the one filled button, Thử lại, which reloads the page; the tabs and the add menu stay under it below md (owner 2026-12-24)'
   verify: unit
 - id: ST-C-DECK-LIST-EMPTY
   screen: SCR-C-DECK-LIST
   category: data
   state: Empty
   trigger: No deck
-  expected: deck.list.emptyTitle/Body with create/import/curated
+  expected: 'The dark block (bg-stage) says deck.list.emptyTitle/Body beside its illustration and holds the one filled button, Tạo bộ thẻ; under it, flat, the two other ways to start: import cards and the curated decks (owner 2026-12-24)'
   verify: e2e
 - id: ST-C-DECK-LIST-LOADED
   screen: SCR-C-DECK-LIST
   category: data
   state: Loaded
   trigger: Data available
-  expected: 'M31 Q31.1: outer --surface-tint backdrop with dark bg-stage hero (deck.home.title, DeckAreaTabs, deck.home.stageLead, deck.home.stageCount, and secondary library actions), raised floating LibraryBand command tray (-mt-6 md:-mt-10) on --surface-raised (deck.home.library.summary and primary study button — one pair: link, several waiting: pair menu), raised Bento filter toolbar (DeckListControls with state chips, pair filter from two pairs, quiet sort menu and quiet select button), then Obsidian Aurora deck tiles on --surface-tint: cover, name, size and what waits (deck.row.empty for a deck without cards), Đã thuộc N % with a 2-layer plain bar'
+  expected: 'Owner 2026-12-23 (docs/plans/2026-12-23-decks-hub-stage-design.md): page ground bg-background; from 768 px a flat header (deck.home.title, DeckAreaTabs, import and create), below 768 px no header: the dark block comes first and ONE row under it holds DeckAreaTabs, the filter button (icon with the count of filters on; its sheet ends with deck.select.start) and the add menu (deck.home.addMenu: create, import); ONE dark block (bg-stage, data-part band) that holds the study step of the view: a label (deck.home.library.all or the pair), the count as its heading (deck.home.stage.dueUnit or newUnit), the hint of the step with deck.home.stage.newLeft, the only filled button (one pair: link; several waiting: pair menu) and a decorative study card with the first word of the lead deck; then, from 768 px, the filters without a frame (state chips, pair filter from two pairs, quiet sort menu and quiet select button) and the decks without a frame: below 768 px one row a deck parted by lines (small cover, name, what waits, Đã thuộc N % with a 2-layer plain bar), from 768 px one DeckCover tile a deck in 3 columns, 4 from 1024 px (deck.row.empty for a deck without cards)'
   verify: e2e+visual
 - id: ST-C-DECK-LIST-FILTERED-EMPTY
   screen: SCR-C-DECK-LIST
@@ -765,7 +765,7 @@ states:
   category: interaction
   state: Selected
   trigger: Selection mode
-  expected: 'Checkbox in the card''s top corner, selected ring, bar above the tab bar: done, Đã chọn N, select all, hide, delete, ⋮ (relearn, show); Escape or done leaves; the last deck scrolls clear of the bar'
+  expected: 'Checkbox at the end of the row on a phone and in the cover''s top corner from 768 px, selected ring, bar above the tab bar: done, Đã chọn N, select all, hide, delete, ⋮ (relearn, show); Escape or done leaves; the last deck scrolls clear of the bar'
   verify: e2e
 - id: ST-C-DECK-LIST-SELECT-DELETE
   screen: SCR-C-DECK-LIST
@@ -2092,14 +2092,14 @@ states:
   category: data
   state: Loaded
   trigger: Data available
-  expected: 'S37 (M34 Q34.1): Obsidian bg-stage header (dark scheme-stage) housing the four KPI figures (study time with period delta, cards reviewed, new cards learned, recall share) above the floating filter tray (-mt-6 md:-mt-10 on --surface-raised holding SelectTrigger size="sm" 44 px language-pair filter alongside the 1/2/4/12-week TabsList) over a --surface-tint canvas; below it, --surface-raised Bento cards for the study-time chart (per day for 1–2 weeks, per week for 4–12 weeks, with peak pill and CTA to /study/today on zero study), mastery level rows ("Mức thuộc của N thẻ", 5 levels down to 0) and quick links into streak and exam history (card-row-bottom = 0)'
+  expected: 'S37 (M34 Q34.1): Obsidian bg-stage header (dark scheme-stage) housing the four KPI figures (study time with period delta, cards reviewed, new cards learned, recall share) above the floating filter tray (-mt-6 md:-mt-10 on --surface-raised holding SelectTrigger size="sm" 44 px language-pair filter alongside the 1/2/4/12-week TabsList) over a --surface-tint canvas; below it, --surface-raised Bento cards for the study-time chart (per day for 1–2 weeks, per week for 4–12 weeks, with peak pill and CTA to /study/today on zero study), review box rows ("Hộp ôn của N thẻ": learned, boxes 7 down to 1, new) and quick links into streak and exam history (card-row-bottom = 0)'
   verify: e2e+visual
 - id: ST-C-STATS-NO-CARDS
   screen: SCR-C-STATS
   category: data
   state: No cards
   trigger: The learner has no card
-  expected: The "Mức thuộc" block is not shown; the streak row still is
+  expected: The "Hộp ôn" block is not shown; the streak row still is
   verify: unit
 - id: ST-C-STATS-EXAMS
   screen: SCR-C-STATS
@@ -2395,42 +2395,49 @@ states:
   category: data
   state: Loading
   trigger: Local database query pending
-  expected: Status line announced (role=status); no layout jump when data arrives
+  expected: Status line announced (role=status); the dark block is already drawn at its own height, so no layout jump when data arrives
   verify: e2e
 - id: ST-C-EXAM-HUB-ERROR
   screen: SCR-C-EXAM-HUB
   category: data
   state: Error
   trigger: Catalogue read fails
-  expected: exam.hub.errorTitle + exam.retry
+  expected: 'The dark block (bg-stage bg-stage-exam) says exam.hub.errorTitle and why (role=alert), with the one filled button exam.retry (owner 2026-12-24)'
   verify: e2e
 - id: ST-C-EXAM-HUB-EMPTY
   screen: SCR-C-EXAM-HUB
   category: data
   state: Empty
   trigger: No published exam
-  expected: exam.hub.emptyTitle/Body
+  expected: 'The dark block (bg-stage bg-stage-exam) says exam.hub.emptyTitle/Body beside its illustration, with the one filled button to /study; the same block when an exam type exists and none of its exams is published (owner 2026-12-24)'
   verify: e2e
 - id: ST-C-EXAM-HUB-LOADED
   screen: SCR-C-EXAM-HUB
   category: data
   state: Loaded
   trigger: Data available
-  expected: 'M31 Q31.1: outer --surface-tint backdrop with dark bg-stage bg-stage-exam hero, quick-action Bento cards for Micro-Sprint and Mistake Vault (exam.hub.quickMistakesEmpty when empty), ExamReadinessCard, elevated running attempt cards (exam.hub.badgeRunning + inline progress bar), format cards on --surface-raised Bento surfaces, practice/test rows, and a single Exam History entry at the bottom'
+  expected: 'One dark block (bg-stage bg-stage-exam, data-part band) holds the one task and the only filled button (TPK-CLI-66). The format cards sit on pillar-exam and accent grounds, a sheet wholly inside each. The six shortcuts (exam.hub.quickMistakesEmpty when the vault is empty), the teacher drills, the goal or the readiness, the exam and practice rows and a single Exam History row lie flat on the page, parted by hairlines (owner 2026-12-23)'
   verify: e2e+visual
 - id: ST-C-EXAM-HUB-FORMATS
   screen: SCR-C-EXAM-HUB
   category: data
   state: Several exam formats
   trigger: Two or more formats have a published exam
-  expected: 'One card a format side by side on --surface-raised Bento cards (a scrolling row on a phone, equal-height grid from md with card-row-bottom = 0) with native 1:1 ExamPaper size sm (no CSS scale-75); the matching parts of the cards (name, levels, skill chips, exam count) sit at the same height'
+  expected: 'One card a format: under each other on a phone (owner 2026-12-23), two side by side and of one height from 768 px, where a lone card and an odd last one take the whole row; at the largest text size they stack under 1024 px too. Every card keeps its text on the left and its sheet on the right, centred. topik-ii has the writing sheet on accent, every other format the answer sheet on pillar-exam. The format used last comes first, the others keep the catalogue order; the order changes only when the page is opened again (TPK-CLI-65)'
   verify: e2e+visual
 - id: ST-C-EXAM-HUB-IN-PROGRESS
   screen: SCR-C-EXAM-HUB
   category: domain
   state: Resume existing session
   trigger: Unfinished attempt
-  expected: Resume row
+  expected: 'The dark block offers the attempt started last: title, scope, time left or no limit, answered count with a progress bar, and exam.attempt.resume. The other attempts are one link with their number to /exams/open (TPK-CLI-66)'
+  verify: e2e
+- id: ST-C-EXAM-HUB-NEWEST
+  screen: SCR-C-EXAM-HUB
+  category: data
+  state: No attempt in progress
+  trigger: A published exam and no unfinished attempt
+  expected: 'The dark block offers the newest exam not taken of the format used last, else its newest one, else a practice exam (TPK-CLI-66): title, exam.overview.emptyTitle or the attempts and best score, question count, minutes, and a link to its page; no progress bar'
   verify: e2e
 - id: ST-C-EXAM-HUB-OFFLINE
   screen: SCR-C-EXAM-HUB
@@ -2465,7 +2472,7 @@ states:
   category: data
   state: Loaded
   trigger: Data available
-  expected: 'M32 Q32.1: outer --surface-tint backdrop with dark bg-stage bg-stage-exam hero and raised --surface-raised Bento list; every running attempt latest first, each a strip with gradient ring, scope, answered count and Làm tiếp'
+  expected: 'M32 Q32.1: outer --surface-tint backdrop with dark bg-stage bg-stage-exam hero and raised --surface-raised Bento list; every running attempt latest first, each a strip with gradient ring, scope, answered count and Làm tiếp (no in-progress badge, owner 2026-12-23)'
   verify: unit+visual
 - id: ST-C-EXAM-OPEN-OFFLINE
   screen: SCR-C-EXAM-OPEN
@@ -2896,7 +2903,7 @@ states:
   category: data
   state: Error
   trigger: Read fails
-  expected: exam.result.errorTitle + retry
+  expected: exam.result.errorTitle + retry; the dark block names the page (exam.result.title), no loading skeleton
   verify: unit
 - id: ST-C-EXAM-RESULT-LOADED
   screen: SCR-C-EXAM-RESULT
@@ -3057,7 +3064,7 @@ states:
   category: domain
   state: Resume existing session
   trigger: Unfinished attempt
-  expected: Resume row
+  expected: Resume row under the exam.hub.open heading, no in-progress badge on the row (owner 2026-12-23)
   verify: e2e
 - id: ST-C-EXAM-HISTORY-OTHER-SCALE
   screen: SCR-C-EXAM-HISTORY
@@ -3463,42 +3470,49 @@ states:
   category: data
   state: Loading
   trigger: The class and assignment reads (RPC) pending
-  expected: One skeleton of the page (role=status) until both reads settle; no layout jump when data arrives
+  expected: The skeleton of the dark block (role=status, the one status of the page) and of the list under it until both reads settle; no layout jump when data arrives
   verify: unit
 - id: ST-C-MY-CLASSES-ERROR
   screen: SCR-C-MY-CLASSES
   category: data
   state: Error
   trigger: A class or assignment read fails
-  expected: Error message (class.teach.errorTitle, class.teach.errorBody) with Thử lại; the way to join by code stays available
+  expected: 'The dark block (bg-stage bg-stage-class) says class.teach.errorTitle, class.teach.errorBody (role=alert) with the one filled button Thử lại; the way to join by code stays available as an outline button under the block (owner 2026-12-24)'
   verify: unit
 - id: ST-C-MY-CLASSES-OFFLINE
   screen: SCR-C-MY-CLASSES
   category: connectivity
   state: Offline
   trigger: No network (class data is read through RPC, §6i)
-  expected: Says the class area needs the network (class.myClasses.offlineTitle, class.myClasses.offlineBody), with Thử lại; nothing typed is lost; no stale figures invented
+  expected: 'The dark block (bg-stage bg-stage-class) says the class area needs the network (class.myClasses.offlineTitle, class.myClasses.offlineBody) with the one filled button Thử lại; nothing typed is lost; no stale figures invented (owner 2026-12-24)'
   verify: manual
 - id: ST-C-MY-CLASSES-EMPTY
   screen: SCR-C-MY-CLASSES
   category: data
   state: Not in any class
   trigger: The server answers that the learner is in no class
-  expected: Empty state inviting the learner to join with a code (class.myClasses.emptyTitle, class.myClasses.emptyBody; its button opens SCR-C-JOIN-CLASS and is the one filled button); no empty ticket or assignment list
+  expected: 'The dark block (bg-stage bg-stage-class) invites the learner to join with a code (class.myClasses.emptyTitle, class.myClasses.emptyBody; its button opens SCR-C-JOIN-CLASS and is the one filled button) beside its illustration; the privacy line under it; no empty ticket or assignment list (owner 2026-12-24)'
   verify: unit
 - id: ST-C-MY-CLASSES-LOADED
   screen: SCR-C-MY-CLASSES
   category: data
   state: Loaded
   trigger: The learner is in at least one class
-  expected: 'M31 Q31.1: outer --surface-tint backdrop with dark bg-stage bg-stage-class hero (class.myClasses.classCount, class.myClasses.todoCount, Vào lớp bằng mã); raised command/summary tray (-mt-6 md:-mt-10); every assignment still to do across all classes and those not open yet on --surface-raised Bento cards, the nearest due first (date tile, exam name, class and teacher, mode and attempts left, due chip; the whole row opens it), then one class ticket per class opening its page (class name, teacher; the tile shows the initials of the class name, not a join code, and no member count: plan A3a, A3e, Q23.4; the class''s next assignment and its due chip), then the privacy line. Nothing left to do says class.myClasses.todoNone; an assignment without a due date says class.myClasses.due.none. One filled button per viewport (DESIGN.md rule 3 wins over the concept, A3b): Làm bài of the first open assignment when there is one, otherwise Vào lớp bằng mã'
+  expected: 'Owner 2026-12-23 (direction A, docs/plans/2026-12-23-classes-hub-stage-design.md): flat bg-background page. One dark block (bg-stage bg-stage-class) is the first thing under the top bar on a phone (the page name shows only from md): label class.myClasses.stage.label, the name of the first assignment to do (nearest due first), its class, teacher, mode and attempts left, its due chip, the count of assignments to do as the figure (class.myClasses.stage.todoUnit), the only filled button Làm bài (class.mine.start) opening that assignment, and a decorative calendar leaf of the due date (hidden at the largest text size). Then, flat: the other assignments (class.myClasses.otherTitle), one row each (date tile, exam name, class and teacher, mode and attempts left, due chip; a row to do is one link, no button of its own); Lớp của tôi with the outline button Vào lớp bằng mã beside its title, one row per class below md (mark, class name, teacher) and one class ticket per class from md (the tile shows the initials of the class name, not a join code, and no member count: plan A3a, A3e, Q23.4; the class''s next assignment and its due chip); then the privacy line without a box. An assignment without a due date says class.myClasses.due.none on its chip and on the calendar leaf. One filled button on the page: Làm bài of the dark block; Vào lớp bằng mã is never filled while the learner is in a class (ST-C-MY-CLASSES-CLEAR).'
   verify: unit+visual
 - id: ST-C-MY-CLASSES-NOT-OPEN
   screen: SCR-C-MY-CLASSES
   category: domain
   state: Assignment not open yet
   trigger: An assignment's opens_at is in the future (§6i.1)
-  expected: The row ends with a lock chip saying when it opens (Mở lúc 08:00, 14/12) and has no Làm bài; it is not a link
+  expected: The row ends with a lock chip saying when it opens (Mở lúc 08:00, 14/12); it is not a link and has no arrow. One not open yet is never the assignment of the dark block; when only such rows are left their section is titled class.myClasses.notOpenTitle
+  verify: unit
+- id: ST-C-MY-CLASSES-CLEAR
+  screen: SCR-C-MY-CLASSES
+  category: domain
+  state: Nothing left to do
+  trigger: The learner is in a class and no assignment is to do (all done, or only ones not open yet)
+  expected: The dark block says class.myClasses.stage.clear with class.myClasses.stage.clearBody, without a figure, a calendar leaf or a button; Vào lớp bằng mã stays the outline button beside Lớp của tôi; the page has no filled button
   verify: unit
 - id: ST-C-MY-CLASSES-JOIN
   screen: SCR-C-MY-CLASSES
@@ -3610,7 +3624,7 @@ states:
   category: data
   state: Empty
   trigger: No class
-  expected: class.teach.emptyTitle/Body
+  expected: 'class.teach.emptyTitle/Body under the dark block, which keeps the one filled button, Tạo lớp (owner 2026-12-24)'
   verify: e2e
 - id: ST-C-TEACH-CLASSES-LOADED
   screen: SCR-C-TEACH-CLASSES
@@ -3978,7 +3992,7 @@ states:
   category: data
   state: Empty
   trigger: No exam
-  expected: class.exams.emptyTitle/Body
+  expected: 'class.exams.emptyTitle/Body under the dark block, which keeps the one filled button, Tạo đề (owner 2026-12-24)'
   verify: e2e
 - id: ST-C-TEACH-EXAMS-LOADED
   screen: SCR-C-TEACH-EXAMS
@@ -4289,7 +4303,7 @@ states:
   category: data
   state: Error
   trigger: Read fails
-  expected: exam.result.errorTitle + retry
+  expected: exam.result.errorTitle + retry; the dark block names the page (exam.result.title), no loading skeleton
   verify: unit
 - id: ST-C-TEACH-TRIAL-RESULT-LOADED
   screen: SCR-C-TEACH-TRIAL-RESULT
@@ -4506,7 +4520,7 @@ states:
   category: data
   state: Error
   trigger: Read fails
-  expected: exam.result.errorTitle + retry
+  expected: exam.result.errorTitle + retry; the dark block names the page (exam.result.title), no loading skeleton
   verify: unit
 - id: ST-A-TRIAL-RESULT-LOADED
   screen: SCR-A-TRIAL-RESULT
@@ -6518,7 +6532,7 @@ states:
   category: domain
   state: Nothing due
   trigger: No new or due card anywhere
-  expected: Today shows deck.home.hero.done; study button absent (as ST-C-DECK-LIST-NOTHING-TODAY)
+  expected: The dark block shows deck.home.hero.done; study button absent (as ST-C-DECK-LIST-NOTHING-TODAY)
   verify: e2e
 - id: ST-C-DECK-LIST-SAVE-FAILED
   screen: SCR-C-DECK-LIST
@@ -6532,14 +6546,14 @@ states:
   category: domain
   state: Today plan
   trigger: Visible root decks exist
-  expected: 'One row per ordered pair: due/new counts, unfinished-session note, one step button (review → resume → learn) with exact count in its name'
+  expected: 'The dark block counts the pairs in view together: its heading is the count of the step (review → resume → learn), one step button with the exact count in its name; several pairs waiting open a pair menu'
   verify: e2e
 - id: ST-C-DECK-LIST-NOTHING-TODAY
   screen: SCR-C-DECK-LIST
   category: domain
   state: Nothing to study today
   trigger: No pair has due or new cards and no open root session
-  expected: 'Version D: Today shows deck.home.hero.done with a check icon and deck.home.hero.doneHint; no step button'
+  expected: 'The dark block says deck.home.hero.done as its heading, in words with no number, and deck.home.hero.doneHint; no step button'
   verify: unit
 - id: ST-C-DECK-LIST-DETAIL-STUDY
   screen: SCR-C-DECK-LIST
@@ -8227,21 +8241,21 @@ states:
   category: data
   state: Loading
   trigger: 'First read of books and stories'
-  expected: 'Skeleton covers, busy; a part that is ready is shown while the other still loads'
+  expected: 'Skeleton of the dark block (role=status, busy) until both parts settle; skeleton covers for the part still loading, a part that is ready is shown'
   verify: unit
 - id: ST-C-READ-ERROR
   screen: SCR-C-READ
   category: data
   state: Error
   trigger: 'A read of books or stories fails'
-  expected: 'The failed part shows its own error with retry (ebooks.shelf.loadError or story.error.title); the other part stays usable'
+  expected: 'One part failed and the other has something to offer: the dark block stays on that part, the failed shelf shows its own error with an outline retry (ebooks.shelf.loadError or story.error.title). Nothing to offer: the dark block says read.loadErrorTitle/Body (role=alert) with the one filled button common.retry, and the error is not repeated below'
   verify: unit
 - id: ST-C-READ-EMPTY
   screen: SCR-C-READ
   category: data
   state: Empty
   trigger: 'No published book and no published story'
-  expected: 'read.emptyTitle/Body'
+  expected: 'The dark block says read.emptyTitle/Body beside its illustration, with the one filled button to /study; no tabs and filters'
   verify: unit
 - id: ST-C-READ-NO-MATCH
   screen: SCR-C-READ
@@ -8255,8 +8269,15 @@ states:
   category: data
   state: Loaded
   trigger: 'Books or stories to show'
-  expected: 'Title, Discover / My library, kind and level filters, then one shelf per book series and one shelf of stories: six covers in a row on desktop, two on a phone; each shelf shows six at most with See all, a chosen kind shows everything'
+  expected: 'From 768 px a flat title, below 768 px the title is sr-only. ONE dark block (data-part band) holds the unfinished book or story read last: label, title, place, share read as the figure with a progress bar, the only filled button, a decorative cover. Under it Discover / My library, kind and level filters, then one shelf per book series and one shelf of stories: six covers in a row on desktop, two on a phone; each shelf shows six at most with See all, a chosen kind shows everything'
   verify: unit+visual
+- id: ST-C-READ-START
+  screen: SCR-C-READ
+  category: domain
+  state: Nothing being read
+  trigger: 'No unfinished book or story'
+  expected: 'The dark block invites a book with lessons (a downloaded one first), else a story never opened (library first, then the newest), and its only filled button opens that page. No book has a lesson: ebooks.stage.noLessonTitle/Body with a button to /study. Everything read: read.allReadTitle, no button'
+  verify: unit
 - id: ST-C-READ-LIBRARY
   screen: SCR-C-READ
   category: data
@@ -8269,28 +8290,28 @@ states:
   category: data
   state: My library empty
   trigger: '?tab=library with nothing saved'
-  expected: 'read.libraryEmptyTitle/Body + browse'
+  expected: 'read.libraryEmptyTitle/Body + an outline browse button under the dark block; when the block itself has nothing to offer (offline, nothing on the device) it says this, with browse as the one filled button'
   verify: unit
 - id: ST-C-STORIES-LOADING
   screen: SCR-C-STORIES
   category: data
   state: Loading
   trigger: First local read
-  expected: Skeleton cards with role=status
+  expected: Skeleton of the dark block with role=status, then a skeleton of the list (rows below 768 px, covers from 768 px)
   verify: unit
 - id: ST-C-STORIES-ERROR
   screen: SCR-C-STORIES
   category: data
   state: Error
   trigger: Local read fails
-  expected: story.error.title/body + retry
+  expected: 'The dark block (bg-stage bg-stage-story) says story.error.title/body (role=alert) with the one filled button common.retry; the Books/Stories switch stays under it below md (owner 2026-12-24)'
   verify: unit
 - id: ST-C-STORIES-EMPTY
   screen: SCR-C-STORIES
   category: data
   state: Empty
   trigger: No published story on the device
-  expected: story.catalogue.emptyTitle/Body
+  expected: 'The dark block (bg-stage bg-stage-story) says story.catalogue.emptyTitle/Body beside its illustration, with the one filled button to /study; the Books/Stories switch stays under it below md (owner 2026-12-24)'
   verify: unit
 - id: ST-C-STORIES-NO-MATCH
   screen: SCR-C-STORIES
@@ -8304,7 +8325,7 @@ states:
   category: data
   state: Loaded
   trigger: Stories on the device
-  expected: 'M31 Q31.1: outer --surface-tint backdrop with dark bg-stage bg-stage-story hero (story.catalogue.stageLead, story.catalogue.libraryCount, story.catalogue.totalCount, Đọc tiếp featured row with --stage-rail-story progress bar), My library section, and Discover section with raised Bento filter toolbar on --surface-raised above Obsidian Hardcover story cards by level and genre in equal-height grids'
+  expected: 'Owner 2026-12-23 (docs/plans/2026-12-23-stories-hub-stage-design.md): page ground bg-background; from 768 px a flat header (story.catalogue.title), below 768 px no header: the dark block comes first and ONE row under it holds the Sách / Truyện switch and the filter button (icon with the count of filters on); ONE dark block (bg-stage bg-stage-story, data-part band) that holds the story to keep reading: story.continue.label, the title as its heading, story.continue.chapter, the share read as the figure (story.stage.readUnit) with a progress bar, the only filled button (story.detail.continue, opens the chapter), from 768 px a text link to the story page, and a decorative StoryBook that stays inside the block; then My library without a frame (below 768 px the first three stories as rows, from 768 px one row of covers: 4, 5 from 1024 px, 7 from 1280 px; story.library.all opens ?tab=library) and Discover without a frame (level chips in one scrolling line below 768 px; one row a story below 768 px, covers in 4 columns, 5 from 1024 px and 7 from 1280 px; the caption under a cover says the chapters only, the row says chapters and level)'
   verify: unit+visual
 - id: ST-C-STORIES-LIBRARY-EMPTY
   screen: SCR-C-STORIES
@@ -8312,6 +8333,20 @@ states:
   state: Library empty
   trigger: My library tab with no story
   expected: story.library.emptyTitle + browse the catalogue
+  verify: unit
+- id: ST-C-STORIES-START
+  screen: SCR-C-STORIES
+  category: domain
+  state: Nothing being read
+  trigger: No unfinished reading place and a story with chapters that was never opened
+  expected: 'The dark block invites one story: the first library story without a reading place (label story.tab.library), else the newest catalogue story without one that was not opened outside the library either (label story.stage.newest); its title as the heading, its level, the chapter count as the figure (story.stage.chaptersUnit), no progress bar, the only filled button story.stage.open to /stories/$storyId; the Discover filters do not change it'
+  verify: unit
+- id: ST-C-STORIES-ALL-READ
+  screen: SCR-C-STORIES
+  category: domain
+  state: Every story read
+  trigger: Every story with chapters has a finished reading place
+  expected: The dark block says story.stage.done as its heading, in words with no number, and story.catalogue.emptyBody; no button and no cover
   verify: unit
 - id: ST-C-STORY-LOADING
   screen: SCR-C-STORY
@@ -8626,7 +8661,7 @@ states:
   category: domain
   state: Translation available
   trigger: A learnable story's chapter has translations (STY-51)
-  expected: Switch story.reader.translation in the header (remembered per story on the device) and a button per paragraph (story.reader.paragraphTranslation); shown translations sit under their paragraphs as secondary text with the translation language's lang
+  expected: Switch story.reader.translation in the header (remembered per story on the device) and a button per paragraph (story.reader.paragraphTranslation) unless story.reader.inlineTranslations is off in the reader settings, when the text takes the full width; shown translations sit under their paragraphs as secondary text with the translation language's lang
   verify: unit
 - id: ST-C-STORY-READER-RESUMED
   screen: SCR-C-STORY-READER
@@ -9117,23 +9152,30 @@ states:
 - id: ST-C-EBOOKS-LOADED
   screen: SCR-C-EBOOKS
   category: data
-  state: Loaded shelf with Dark Stage Hero, offline shelf, and series-grouped books
+  state: Loaded shelf with the dark block and one series-grouped shelf
   trigger: Opening /ebooks online via Supabase or offline with downloaded books in PowerSync SQLite
-  expected: Outer --surface-tint layout with Dark Stage Hero (Continue Reading Hero with upright 5:7 cover, ObjectCompact on mobile, stage pills, progress bar, and primary size="lg" CTA when a book has reading progress; otherwise Catalogue Stage with total and downloaded pill counts), Downloaded Offline horizontal/grid shelf when libraryCount > 0 and filter is all, elevated ToggleGroup filter bar (All/Downloaded plus level chips when multiple levels exist), and series-grouped 5:7 book shelves with title, level pill, chapter count, progress bar, offline indicator, and link to /ebooks/$ebookId (falls back to local downloaded books offline; on read failure with no local books shows Alert ebooks.shelf.loadError and ebooks.shelf.loadErrorBody with retry)
+  expected: 'Page on bg-background. From md a flat page title (ebooks.title); below md the title is sr-only. One dark block (bg-stage, rounded-4xl, shadow-paper-lift) holds the book in progress: label ebooks.shelf.continueLabel, title as h2 (two lines at most), lesson count plus the downloaded note, the share read as the type-score figure with a progress bar, the checked exercises line when the book has exercises, the only filled button (resume the lesson; open the book page when there is no lesson to resume) and from md a text link to the contents; the 5:7 cover is decoration inside the block. Below md the Books/Stories switch sits right under the block. One shelf section (ebooks.shelf.catalogueTitle) lists every book once, grouped by series (h3): rows below md (small cover, title on two lines, level and lesson count, a downloaded mark, progress bar), 5:7 covers from md (4 columns, 5 from lg, 7 from xl) with the downloaded tick on the cover; every item links to /ebooks/$ebookId. Falls back to local downloaded books offline; on read failure with no local books the dark block says ebooks.shelf.loadError and ebooks.shelf.loadErrorBody (role=alert) with retry as the one filled button (owner 2026-12-24).'
   verify: unit+visual
+- id: ST-C-EBOOKS-START
+  screen: SCR-C-EBOOKS
+  category: domain
+  state: No book in progress
+  trigger: No book has reading progress and at least one book has a lesson
+  expected: 'The dark block invites one book: the first downloaded book with lessons (label ebooks.shelf.inLibrary), else the first book of the shelf with lessons (label ebooks.stage.start); its title as the heading, its level, the lesson count as the figure, no progress bar, and the only filled button opens the book page (ebooks.shelf.openBook). The shelf filters do not change the invited book. When no book has a lesson the block says so (ebooks.stage.noLessonTitle, ebooks.stage.noLessonBody) with the one filled button to /study (owner 2026-12-24).'
+  verify: unit
 - id: ST-C-EBOOKS-EMPTY
   screen: SCR-C-EBOOKS
   category: data
   state: Empty shelf
   trigger: Opening /ebooks when no published ebooks are synced locally
-  expected: Shows elevated Empty state with book illustration, ebooks.shelf.emptyTitle and ebooks.shelf.emptyBody
+  expected: 'The dark block (bg-stage) says ebooks.shelf.emptyTitle and ebooks.shelf.emptyBody beside the book illustration, with the one filled button to /study; the Books/Stories switch stays under it below md (owner 2026-12-24)'
   verify: unit+visual
 - id: ST-C-EBOOKS-LIBRARY-FILTER
   screen: SCR-C-EBOOKS
   category: interaction
-  state: Library and level filters active
-  trigger: Switching the elevated ToggleGroup shelf filter between All books and Downloaded, or picking a level filter chip
-  expected: Filters displayed series shelves by downloaded membership (user_ebook_library deleted_at IS NULL) and/or book level; shows Empty state ebooks.shelf.libraryEmptyTitle/Body with Show all CTA when no downloaded books exist, or no-match Empty state with Clear filters CTA
+  state: Downloaded and level filters active
+  trigger: Pressing the Downloaded toggle (ebooks.shelf.filterLibrary) or picking a level chip
+  expected: Filters the one shelf by downloaded membership (user_ebook_library deleted_at IS NULL with every published lesson on the device) and/or book level; the dark block stays as it is; shows a flat Empty state ebooks.shelf.libraryEmptyTitle/Body with Show all CTA when the toggle is on and no book is downloaded, or the no-match Empty state with Clear filters CTA. Level chips show only when the shelf has two levels or more.
   verify: unit
 - id: ST-C-EBOOK-PREVIEW-LOADED
   screen: SCR-C-EBOOK-PREVIEW
@@ -9301,7 +9343,7 @@ states:
   category: interaction
   state: Create or edit book dialog open
   trigger: Clicking New book or Edit on a book row
-  expected: Opens Dialog with series, slug, title, level, template_key from listRegisteredVolumes(), source_language_id, access_mode, and status submitting fc_ebooks_upsert_book (shows ebooks.admin.saveError toast on failure)
+  expected: Opens Dialog with series, slug, title, level, template_key from listRegisteredVolumes(), source_language_id, access_mode, and status submitting fc_ebooks_upsert_book (published is offered only for a book already published, with hint ebooks.admin.publish.formHint otherwise; shows ebooks.admin.saveError toast on failure)
   verify: unit
 - id: ST-A-EBOOK-DETAIL-LOADED
   screen: SCR-A-EBOOK-DETAIL
@@ -9323,6 +9365,13 @@ states:
   state: Translation language status updated
   trigger: Adding or toggling a translation language status between draft, published, and archived
   expected: Calls fc_ebooks_set_translation_language and refreshes the translation language table (on failure shows ebooks.admin.saveError; when a published chapter uses the language as the source of a translation exercise the server refuses draft or archived and the toast shows ebooks.admin.detail.languageIsTranslationSource)
+  verify: unit
+- id: ST-A-EBOOK-DETAIL-PUBLISH-CONFIRM
+  screen: SCR-A-EBOOK-DETAIL
+  category: interaction
+  state: Publish book check open
+  trigger: Clicking ebooks.admin.publish.action on a book that is not published
+  expected: Opens ConfirmDialog listing published chapters out of all created chapters (naming the unpublished ones), published translation languages, audio slots without an MP3 (ebooks.admin.publish.audioMissing and ebooks.admin.publish.audioMissingHint), an unpublished series, and an access mode other than public_authenticated (ebooks.admin.publish.accessLimited). No published chapter or no published language disables the confirm button; missing chapters, missing audio, an unpublished series, or limited access only warn. Success shows toast ebooks.admin.publish.done and reloads; a server refusal shows its reason (ebooks.admin.publish.refused.*) and reloads; any other failure shows ebooks.admin.saveError and keeps the dialog
   verify: unit
 - id: ST-A-EBOOK-DETAIL-CHAPTER-DIALOG
   screen: SCR-A-EBOOK-DETAIL
@@ -9364,7 +9413,7 @@ states:
   category: interaction
   state: Live admin preview mode or translation toggled
   trigger: Switching crafted vs reading mode or translation language in the live preview panel
-  expected: Re-renders EbookChapterRenderer live on draft JSON with selected draft translations and signed media URLs
+  expected: Re-renders EbookChapterRenderer live on draft JSON with selected draft translations and signed media URLs; the light, dark and warm paper buttons pin the reading surface as the reader does (scheme-paper, dark, readerThemeProps sepia), whatever the admin app mode
   verify: unit
 - id: ST-A-EBOOK-AUDIO-LOADED
   screen: SCR-A-EBOOK-AUDIO
@@ -9438,16 +9487,32 @@ states:
   screen: SCR-C-EBOOK-READER
   category: interaction
   state: Sepia surface
-  trigger: 'The reader turns on the sepia surface'
+  trigger: 'The reader picks the warm paper palette'
   expected: 'Reading surface uses the scheme-sepia class (D4), only on the reader; choice kept in user_preferences `reader.surface` with a localStorage fallback (useReaderTheme)'
+  verify: unit
+  lifecycle: EXISTING
+- id: ST-C-EBOOK-READER-THEME
+  screen: SCR-C-EBOOK-READER
+  category: interaction
+  state: Reading palette differs from the app mode
+  trigger: 'A palette (paper, sepia, sage, night, amoled) is chosen while the app is light or dark'
+  expected: 'The whole reading surface follows the palette: paper, sepia and sage are light paper with dark text, night and amoled are dark paper with light text, and no `.dark` rule of the book kit applies on light paper (packages/ebook-templates/tests/architecture-guard.test.ts); auto follows the app and looks as printed'
   verify: unit
   lifecycle: EXISTING
 - id: ST-C-STORY-READER-SEPIA
   screen: SCR-C-STORY-READER
   category: interaction
   state: Sepia surface
-  trigger: 'The reader turns on the sepia surface'
+  trigger: 'The reader picks the warm paper palette'
   expected: 'Same surface and storage as the ebook reader (useReaderTheme, D4)'
+  verify: unit
+  lifecycle: EXISTING
+- id: ST-C-STORY-READER-THEME
+  screen: SCR-C-STORY-READER
+  category: interaction
+  state: Reading palette differs from the app mode
+  trigger: 'A palette (paper, sepia, sage, night, amoled) is chosen while the app is light or dark'
+  expected: 'The whole reading surface, buttons and links included, follows the palette (readerThemeProps: data-reader-theme with scheme-paper, scheme-sepia or dark); auto follows the app; the choice is the one of the ebook reader'
   verify: unit
   lifecycle: EXISTING
 - id: ST-A-SHELL-NAV-BADGES

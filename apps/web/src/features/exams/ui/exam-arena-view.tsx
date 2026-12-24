@@ -103,7 +103,7 @@ export function ExamArenaView(props: ExamArenaViewProps) {
       launchState={status}
       ariaBusy={status === 'loading' || undefined}
       tone="exam"
-      bandClassName="px-4 pt-3 pb-6 md:px-10 md:pt-7 md:pb-9"
+      bandClassName="px-4 pt-3 md:px-10 md:pt-7"
       band={
         <section aria-labelledby="exam-arena-title" className="flex flex-col gap-3">
           <AppLink to="/exams" className={cn(BACK_LINK, 'self-start max-md:hidden')}>

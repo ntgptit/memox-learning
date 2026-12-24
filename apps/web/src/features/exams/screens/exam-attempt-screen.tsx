@@ -23,6 +23,7 @@ import { clearPracticeTime } from '../hooks/use-practice-clock'
 import { useExamPreferences } from '../hooks/use-exam-preferences'
 import { useExamRoutes, type ExamLink } from '../hooks/use-exam-routes'
 import { useMediaRead } from '../hooks/use-media-urls'
+import { useRememberExamFormat } from '../hooks/use-remember-exam-format'
 import { ExamAttemptView, type SaveState } from '../ui/exam-attempt-view'
 import type { PaletteCell } from '../ui/exam-palette'
 import { scopeLine, SKILL_LABEL } from '../ui/use-exam-text'
@@ -77,6 +78,7 @@ function AttemptScreen({ attemptId, onNavigate, onRetry }: ExamAttemptScreenProp
   const leaving = useRef(false)
   const device = useExamDevice(running && info.trial !== true ? attemptId : null, onRetry)
   const working = running && !device.taken
+  useRememberExamFormat(working && info.trial !== true ? { examId: info.examId } : null)
   const guard = useLeaveGuard(() => working && !leaving.current, { warnOnReload: false })
   const shownConfirm = device.taken ? null : (confirm ?? (guard.blocked ? 'exit' : null))
   const closeConfirm = () => {

@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import {
   computeBookExercisePct,
   computeChapterExerciseStats,
+  extractPracticeItemsFromDocument,
   isChapterFinished,
 } from './ebook-exercise-progress'
 import {
@@ -240,5 +241,108 @@ describe('ebook-progress', () => {
       { chapterId: 'c1', blockId: 'ex-1', itemId: 'i2', exerciseVersion: 2, isChecked: false, clientEventAt: '2026-12-20T00:02:00.000Z', deletedAt: '2026-12-20T00:02:00.000Z' },
     ])
     expect(stats).toEqual({ exerciseChecked: 1, exerciseTotal: 2 })
+  })
+
+  it('excludes given worked examples and includes exercise-fill lines in practice item totals', () => {
+    const docWithGiven: EbookChapterDocument = {
+      schemaVersion: 1,
+      templateKey: 'korean-grammar-in-use/beginner',
+      pages: [
+        {
+          pageId: 'p1',
+          pageOrder: 1,
+          pageLabel: '12',
+          pageKind: 'exercise',
+          blocks: [
+            {
+              blockId: 'ex-fill-lines',
+              kind: 'exercise-fill',
+              exerciseVersion: 1,
+              payload: {
+                items: [
+                  {
+                    itemId: 'item-ex',
+                    lines: [
+                      {
+                        lineId: 'l-ex',
+                        speaker: '가',
+                        segments: [
+                          { kind: 'blank', blankId: 'b-ex', acceptedAnswers: ['가요'], given: true },
+                        ],
+                      },
+                    ],
+                  },
+                  {
+                    itemId: 'item-q',
+                    lines: [
+                      {
+                        lineId: 'l-q',
+                        speaker: '나',
+                        segments: [
+                          { kind: 'blank', blankId: 'b-q', acceptedAnswers: ['와요'] },
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+            },
+            {
+              blockId: 'ex-choice-given',
+              kind: 'exercise-choice',
+              exerciseVersion: 1,
+              payload: {
+                items: [
+                  {
+                    itemId: 'cg-1',
+                    given: true,
+                    options: [
+                      { optionId: 'o1', label: 'A' },
+                      { optionId: 'o2', label: 'B' },
+                    ],
+                    correctOptionIds: ['o1'],
+                  },
+                  {
+                    itemId: 'cg-2',
+                    options: [
+                      { optionId: 'o3', label: 'C' },
+                      { optionId: 'o4', label: 'D' },
+                    ],
+                    correctOptionIds: ['o4'],
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    }
+
+    const items = extractPracticeItemsFromDocument(docWithGiven)
+    expect(items).toEqual([
+      { blockId: 'ex-fill-lines', itemId: 'b-q', exerciseVersion: 1 },
+      { blockId: 'ex-choice-given', itemId: 'cg-2', exerciseVersion: 1 },
+    ])
+    const stats = computeChapterExerciseStats(items, [
+      {
+        chapterId: 'c1',
+        blockId: 'ex-fill-lines',
+        itemId: 'b-q',
+        exerciseVersion: 1,
+        isChecked: true,
+        clientEventAt: '2026-12-23T01:00:00.000Z',
+        deletedAt: null,
+      },
+      {
+        chapterId: 'c1',
+        blockId: 'ex-choice-given',
+        itemId: 'cg-2',
+        exerciseVersion: 1,
+        isChecked: true,
+        clientEventAt: '2026-12-23T01:01:00.000Z',
+        deletedAt: null,
+      },
+    ])
+    expect(stats).toEqual({ exerciseChecked: 2, exerciseTotal: 2 })
   })
 })

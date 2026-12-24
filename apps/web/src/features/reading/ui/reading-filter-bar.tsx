@@ -1,6 +1,7 @@
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { StoryFilterSheet, type StoryShelfData } from '@/features/stories'
+import { useFormFactor } from '@/shared/hooks/use-form-factor'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
 import { AppLink } from '@/shared/ui'
@@ -9,7 +10,7 @@ import { countStoryFilters, withKind, withLevel, withStoryFilter, withTab, type 
 import type { ReadingModel } from '../screens/reading-model'
 
 const ALL = 'all'
-const TAB = 'flex h-11 items-center rounded-full px-4 type-label text-muted-foreground motion-safe:transition motion-safe:duration-150 motion-safe:ease-out hover:text-foreground max-md:flex-1 max-md:justify-center md:h-10'
+const TAB = 'relative flex h-9 items-center rounded-full px-4 type-label text-muted-foreground before:absolute before:inset-x-0 before:-inset-y-1 motion-safe:transition motion-safe:duration-150 motion-safe:ease-out hover:text-foreground max-md:flex-1 max-md:justify-center'
 const ACTIVE_TAB = 'bg-segment-on text-foreground shadow-segment-on'
 
 export function ReadingTabs({ tab, search }: { tab: ReadingModel['tab']; search: ReadSearch }) {
@@ -19,7 +20,7 @@ export function ReadingTabs({ tab, search }: { tab: ReadingModel['tab']; search:
     { id: 'library', label: t('read.tab.library') },
   ] as const
   return (
-    <nav data-part="ph/seg" aria-label={t('read.tab.label')} className="flex shrink-0 rounded-full bg-chip p-1 inset-shadow-groove max-md:w-full">
+    <nav data-part="ph/seg" aria-label={t('read.tab.label')} className="flex h-11 shrink-0 rounded-full bg-chip p-1 inset-shadow-groove max-md:w-full">
       {tabs.map(({ id, label }) => (
         <AppLink key={id} to="/read" search={withTab(search, id)} replace aria-current={id === tab ? 'page' : undefined} className={cn(TAB, id === tab && ACTIVE_TAB)}>
           {label}
@@ -39,10 +40,12 @@ export interface ReadingFilterBarProps {
 
 export function ReadingFilterBar({ model, search, storyFilter, storyFacets, onSearchChange }: ReadingFilterBarProps) {
   const t = useT()
+  const roomy = useFormFactor() === 'desktop'
   const levels = [{ value: ALL, label: t('read.level.all') }, ...model.levels.map((level) => ({ value: level, label: level }))]
   return (
-    <div data-filter-bar="" className="flex flex-wrap items-center gap-x-6 gap-y-3">
+    <div data-filter-bar="" className="flex min-w-0 scrollbar-none items-center gap-x-3 max-md:-mx-4 max-md:overflow-x-auto max-md:px-4 md:flex-wrap md:gap-x-6 md:gap-y-3">
       <ToggleGroup
+        className="shrink-0 flex-nowrap"
         aria-label={t('read.kind.label')}
         value={[model.kind ?? ALL]}
         onValueChange={(value: string[]) => {
@@ -55,8 +58,8 @@ export function ReadingFilterBar({ model, search, storyFilter, storyFacets, onSe
         <ToggleGroupItem value="story">{t('nav.stories')}</ToggleGroupItem>
       </ToggleGroup>
       {model.levels.length < 2 && model.level === null ? null : (
-        <div className="flex items-center gap-3">
-          <span aria-hidden="true" className="text-muted-foreground type-label">
+        <div className="flex shrink-0 items-center gap-3">
+          <span aria-hidden="true" className="text-muted-foreground type-label max-md:hidden">
             {t('read.level.label')}
           </span>
           <Select items={levels} value={model.level ?? ALL} onValueChange={(value: string | null) => onSearchChange(withLevel(search, value === null || value === ALL ? null : value))}>
@@ -77,6 +80,7 @@ export function ReadingFilterBar({ model, search, storyFilter, storyFacets, onSe
       )}
       {model.kind !== 'story' || storyFacets === null ? null : (
         <StoryFilterSheet
+          compact={!roomy}
           filter={storyFilter}
           activeCount={countStoryFilters(storyFilter)}
           tags={storyFacets.tags}

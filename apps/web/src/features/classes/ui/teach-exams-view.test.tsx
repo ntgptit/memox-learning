@@ -29,13 +29,14 @@ describe('TeachExamsView (S49, SCR-C-TEACH-EXAMS)', () => {
     expect(full.textContent).not.toMatch(/chưa soạn/)
   })
 
-  it('opens "Soạn đề mới" (ACT-C-TEACH-EXAMS-CREATE), and shows the empty and error states (ST-C-TEACH-EXAMS-EMPTY, -ERROR)', async () => {
+  it('opens the new exam from the dark block, also with no exam yet (ACT-C-TEACH-EXAMS-CREATE), and shows the empty and error states (ST-C-TEACH-EXAMS-EMPTY, -ERROR)', async () => {
     const onCreate = vi.fn()
     const onRetry = vi.fn()
     const first = await renderWithRouter(<TeachExamsView status="ready" onRetry={onRetry} exams={[]} onCreate={onCreate} dialog={null} />)
     expect(await screen.findByText('Chưa có đề nào')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Tạo đề' })).toBeNull()
-    await userEvent.click(screen.getByRole('button', { name: 'Soạn đề mới' }))
+    expect(first.container.querySelector('[data-part="band"]')).toContainElement(screen.getByRole('button', { name: 'Tạo đề' }))
+    expect(screen.getAllByRole('button')).toHaveLength(1)
+    await userEvent.click(screen.getByRole('button', { name: 'Tạo đề' }))
     expect(onCreate).toHaveBeenCalled()
     first.unmount()
     await renderWithRouter(<TeachExamsView status="error" onRetry={onRetry} exams={[]} onCreate={onCreate} dialog={null} />)

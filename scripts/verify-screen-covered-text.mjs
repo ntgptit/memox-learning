@@ -4,7 +4,8 @@
 // visible control; a failure is an overlap over 1 px each way where, at its centre, the topmost element is the control.
 // Left out: the part of a line its box clips (sr-only text, a line cut off). As hit-overlap does: the control's own text and the text of its <label>; controls or text under a modal (inert, aria-hidden) or hidden;
 // a control in a fixed or sticky frame against text outside it (the page scrolls under the frame), or in an open popup (menu, listbox, dialog, popover)
-// against text outside it (drawn over the page on purpose); text in svg.
+// against text outside it (drawn over the page on purpose); text in svg; an empty, see-through link over
+// the row whose text names it (it hides nothing).
 // collectCoveredText runs in the page (page.evaluate); the rule is a pure function, so the unit tests cover it.
 
 /** Runs in the page: [{ control, text, width, height }] for every line of text a control is drawn over. */
@@ -14,6 +15,12 @@ export function collectCoveredText() {
     const rect = element.getBoundingClientRect()
     const style = getComputedStyle(element)
     return rect.width > 0 && rect.height > 0 && style.visibility !== 'hidden' && style.display !== 'none' && Number(style.opacity) > 0
+  }
+  // The owner of a text line is not asked for a box: a column squeezed to 0 px wide (overflow visible) still draws its words, one a line, outside its
+  // empty box (the band of /notifications from 768 px). A box that clips its text is taken away by clipped() below.
+  const shown = (element) => {
+    const style = getComputedStyle(element)
+    return style.visibility !== 'hidden' && style.display !== 'none' && Number(style.opacity) > 0
   }
   const reachable = (element) => element.closest('[inert], [aria-hidden="true"], [hidden]') === null
   const frameOf = (element) => {
@@ -39,15 +46,22 @@ export function collectCoveredText() {
     }
     return out
   }
+  // A row opened by one link laid over it (a second button in the row cannot sit inside the link): an empty link named by the row's text draws nothing.
+  const seeThroughLink = (element) => {
+    if (!element.matches('a[href][aria-labelledby]') || element.childNodes.length > 0) return false
+    const style = getComputedStyle(element)
+    return style.backgroundColor === 'rgba(0, 0, 0, 0)' && style.backgroundImage === 'none' && style.backdropFilter === 'none'
+      && ['::before', '::after'].every((pseudo) => ['none', 'normal'].includes(getComputedStyle(element, pseudo).content))
+  }
   const controls = [...document.querySelectorAll(CONTROLS)]
-    .filter((element) => reachable(element) && visible(element))
+    .filter((element) => reachable(element) && visible(element) && !seeThroughLink(element))
     .map((element) => ({ element, box: clipped(element.parentElement ?? element, element.getBoundingClientRect()), frame: frameOf(element), layer: layerOf(element), labels: [...(element.labels ?? [])] }))
     .filter(({ box }) => box.right - box.left > 1 && box.bottom - box.top > 1)
   const lines = []
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
   for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
     const owner = node.parentElement
-    if (owner === null || node.textContent.trim() === '' || owner.closest('svg, script, style') !== null || !reachable(owner) || !visible(owner)) continue
+    if (owner === null || node.textContent.trim() === '' || owner.closest('svg, script, style') !== null || !reachable(owner) || !shown(owner)) continue
     const range = document.createRange()
     range.selectNodeContents(node)
     for (const whole of range.getClientRects()) {

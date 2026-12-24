@@ -1,0 +1,69 @@
+id: 2026-12-23-ebook-core-drew-published-books-differently
+analysis_version: 2
+title: "Bản dựng KGIU làm sách Korean General và TOPIK đang phát hành vẽ khác main"
+status: FIXED
+kind: technical
+found_by: review
+severity: major
+area: [ebooks]
+class: ui-regression
+pattern: shared-change-unchecked-consumers
+symptom: |
+  So với `main`, 54/171 trang của 10 chương mẫu sách cũ vẽ khác: ô trống rộng theo độ dài đáp án, dấu ★ nhỏ và nhô lên, dạng ngữ pháp bị giữ trên một dòng, đoạn có xuống dòng bị tách, chữ Hàn rộng thêm 1–2 % ở dấu cách. Sau khi chấm bài còn khác nút Kiểm tra bị khoá, dấu trên lựa chọn trong câu, ô trống ở điện thoại; chế độ đọc thừa 8 px dưới tên bảng. Ở 114 chương còn thêm 10 trang: khung giấy quanh bài điền có `surface`, chữ mô tả trong ô thay tranh, dòng dịch trùng nguyên văn bị ẩn.
+detection: |
+  Phiên Lead vẽ cùng các chương đã phát hành bằng bản `main` và bản nhánh rồi so từng trang; phần sau khi chấm và chế độ đọc do bộ so mở rộng thêm các trạng thái đó.
+reported: |
+  "Lỗi chặn merge: hình sách đang phát hành đổi so với main."
+direct_cause: |
+  Các kiểu vẽ viết cho KGIU nằm thẳng trong Core (`book-inline-text`, `book-blank-input`, `exercise-fill-*`, `exercise-footer`, `ebook-chapter-renderer`, `primitives.css`) và chạy cho mọi sách. Riêng chữ rộng thêm là do Core luôn ghi `lang="ko"` ở gốc sách, làm Noto Sans KR dùng dấu cách rộng hơn.
+why_chain:
+- "Vì sao sách cũ đổi hình: kiểu vẽ của KGIU nằm trong Core, không qua kit."
+- "Vì sao nằm trong Core: chúng được viết như bản vá chung (dễ đọc, dễ bấm), không mang tên KGIU, nên guard cấm Core biết KGIU không thấy."
+- "Vì sao không ai thấy hình đổi: test hồi quy của sách cũ chỉ ghim cấu trúc của một tài liệu mẫu, không ghim bề rộng ô trống, ★, thẻ ngôn ngữ; các lượt trước báo 0 trang đổi dựa trên bộ mẫu không có những chỗ này."
+escape: |
+  Không lượt nào vẽ chương thật của sách cũ bằng bản `main` để so. Test đơn vị của nút Kiểm tra và cây DOM được sửa theo hành vi mới, thay vì báo rằng hành vi cũ đã mất.
+root_cause: |
+  Luật "sách cũ giữ nguyên hình" chỉ được kiểm bằng tên gọi trong Core, không bằng kết quả vẽ; thay đổi chung không có tên sách lọt qua.
+fix: |
+  Core trở về hình của `main`. KGIU tự bật phần của mình: strategy tùy chọn `text`, `QuestionPresentationStrategy.InlineChoiceMark`, `ExerciseBehaviorStrategy.idleCheckButton`, `text.repeatedTranslation`, mảnh `MissingPicture`, và `styles/controls.css` cho ô trống, viền focus, bảng cuộn ngang. Các test của sách cũ trở lại kiểm nút `disabled`.
+regression:
+  risk: medium
+  affected: Mọi sách đã phát hành (trở về hình cũ) và KGIU ở chế độ đọc (dùng kit đọc chung nên cũng theo hình cũ).
+  verified: "Bộ so từng trang với `main` (chữ, vị trí, màu, viền, bóng, độ mờ) ở 1280 và 360 px; số đo ghi trong báo cáo UI-12. Trên bản dựng fa69d68 bộ so báo 54/171 trang khác ở 10 chương mẫu, sau khi sửa: 0."
+  ref: packages/ebook-templates/tests/published-books-drawing.test.tsx
+similar:
+  query: "git diff origin/main -- packages/ebook-templates/src/core"
+  results:
+  - where: packages/ebook-templates/src/core/blocks/exercise-footer.tsx
+    action: fixed
+    note: "Nút Kiểm tra khi chưa có gì để chấm: `disabled` như cũ, KGIU chọn `reachable`."
+  - where: packages/ebook-templates/src/core/blocks/exercise-groups.tsx
+    action: fixed
+    note: "Dấu đúng, sai trên lựa chọn trong câu chỉ vẽ khi kit có `InlineChoiceMark`."
+  - where: packages/ebook-templates/src/core/primitives/book-cue-table.tsx
+    action: fixed
+    note: "Phần bên phải tên bảng chỉ có khi bảng có nhãn hoặc track; trước đó khối rỗng thêm 8 px."
+  - where: packages/ebook-templates/src/core/blocks/exercise-fill.tsx
+    action: fixed
+    note: "Khung giấy theo `surface` chỉ còn trong `FillBody` của KGIU."
+  - where: packages/ebook-templates/src/core/blocks/translation-text.ts
+    action: fixed
+    note: "Dòng dịch trùng nguyên văn: như cũ, chỉ đề bài, chú thích và biểu đồ bỏ; KGIU bỏ ở mọi nơi."
+  - where: packages/ebook-templates/src/core/blocks/exercise-session-helpers.tsx
+    action: fixed
+    note: "Tranh không tải được: như cũ, nhóm câu giữ ô trống, câu không vẽ gì; KGIU vẽ ô có mô tả qua `MissingPicture`."
+  - where: packages/ebook-templates/src/core/styles/primitives.css
+    action: fixed
+    note: "Viền focus, ô trống 44 px ở điện thoại, bóng cuộn, cột đầu dính chuyển sang CSS của KGIU."
+prevention:
+- type: test
+  what: "Vẽ dữ liệu mẫu bằng từng tập ngoài KGIU và bằng chế độ đọc, ghim bề rộng ô trống, ★, dạng ngữ pháp, xuống dòng, thẻ ngôn ngữ, nút Kiểm tra, dấu trên lựa chọn, tên bảng."
+  ref: packages/ebook-templates/tests/published-books-drawing.test.tsx
+- type: convention
+  what: "Hướng dẫn thiết kế: mặc định của Core là hình đang phát hành, kiểu mới do kit bật; trước khi gộp so từng trang với `main` ở hai bề rộng và các trạng thái."
+  ref: docs/product/features/ebooks/book-design-guide.md
+files:
+- packages/ebook-templates/src/core/strategies/text-contracts.ts
+- packages/ebook-templates/src/series/korean-grammar-in-use/text-presentation.tsx
+- packages/ebook-templates/src/series/korean-grammar-in-use/styles/controls.css
+tags: [ebooks, core, kgiu, regression]

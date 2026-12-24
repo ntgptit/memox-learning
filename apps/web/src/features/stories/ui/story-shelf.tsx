@@ -1,23 +1,13 @@
-import { useT } from '@/shared/hooks/use-t'
-import { glueLastWord } from '@/shared/lib/glue-last-word'
 import { cn } from '@/shared/lib/utils'
 import { sharedObjectProps, storyCoverTransitionName } from '@/shared/lib/view-transition'
 import { AppLink, StoryBook, StoryBookCaption } from '@/shared/ui'
 
 import type { StoryShelfItem } from '../domain/story-shelf-model'
 
-function useCaption() {
-  const t = useT()
-  return (story: StoryShelfItem): { label: string; percent?: number } => {
-    if (story.reading !== null && story.reading.isFinished) return { label: t('story.card.finished'), percent: story.reading.percent }
-    if (story.reading !== null) return { label: t('story.continue.chapter', { number: story.reading.chapterNumber, total: story.reading.chapterCount }), percent: story.reading.percent }
-    if (story.level === '') return { label: t('story.catalogue.chapters', { count: story.chapterCount }) }
-    return { label: t('story.card.chaptersLevel', { count: story.chapterCount, level: glueLastWord(story.level) }) }
-  }
-}
+import { useStoryLine } from './use-story-line'
 
 export function StoryShelfLink({ story, part, className }: { story: StoryShelfItem; part?: string; className?: string }) {
-  const caption = useCaption()(story)
+  const line = useStoryLine()(story)
   return (
     <li data-part={part} className={cn('flex min-w-0 flex-col', className)}>
       <AppLink to="/stories/$storyId" params={{ storyId: story.id }} className="flex min-w-0 flex-col rounded-2xl">
@@ -31,7 +21,7 @@ export function StoryShelfLink({ story, part, className }: { story: StoryShelfIt
             className="aspect-5/7 h-auto w-full md:h-auto md:w-full"
           />
         </div>
-        <StoryBookCaption title={story.title} titleLang={story.titleLang} progressLabel={caption.label} progressPercent={caption.percent} />
+        <StoryBookCaption title={story.title} titleLang={story.titleLang} progressLabel={line.label} progressPercent={line.percent} />
       </AppLink>
     </li>
   )

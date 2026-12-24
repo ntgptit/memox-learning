@@ -37,6 +37,7 @@ function EbookDetailSkeleton() {
   const t = useT()
   return (
     <StagePageShell
+      surface="stage"
       launchState="loading"
       ariaBusy
       band={
@@ -95,7 +96,7 @@ export function EbookDetailView({
 
   if (status === 'error') {
     return (
-      <StagePageShell launchState="error" band={fallbackBand} bodyClassName="pt-6 md:pt-8">
+      <StagePageShell surface="stage" launchState="error" band={fallbackBand} bodyClassName="pt-6 md:pt-8">
         <SectionSurface className="rounded-4xl p-6">
           <Alert variant="destructive">
             <AlertTitle>{t('ebooks.detail.loadError')}</AlertTitle>
@@ -113,7 +114,7 @@ export function EbookDetailView({
 
   if (status === 'offline') {
     return (
-      <StagePageShell launchState="ready" band={fallbackBand} bodyClassName="pt-6 md:pt-8">
+      <StagePageShell surface="stage" launchState="ready" band={fallbackBand} bodyClassName="pt-6 md:pt-8">
         <SectionSurface density="flush" className="rounded-4xl px-0 py-6 max-sm:border-0 max-sm:bg-transparent max-sm:shadow-none sm:p-6 md:p-10">
           <Empty className="p-0 text-wrap md:p-0">
             <EmptyHeader>
@@ -141,7 +142,7 @@ export function EbookDetailView({
 
   if (status === 'notFound' || detail === null) {
     return (
-      <StagePageShell launchState="ready" band={fallbackBand} bodyClassName="pt-6 md:pt-8">
+      <StagePageShell surface="stage" launchState="ready" band={fallbackBand} bodyClassName="pt-6 md:pt-8">
         <SectionSurface density="flush" className="rounded-4xl px-0 py-6 max-sm:border-0 max-sm:bg-transparent max-sm:shadow-none sm:p-6 md:p-10">
           <Empty className="p-0 text-wrap md:p-0">
             <EmptyHeader>
@@ -171,6 +172,7 @@ export function EbookDetailView({
   return (
     <>
       <StagePageShell
+        surface="stage"
         launchState="ready"
         band={
           <EbookDetailBand

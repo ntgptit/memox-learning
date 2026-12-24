@@ -5,11 +5,10 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
 import { matchRanges } from '@/features/catalogue'
+import { summarizeSrsBox, type SrsBoxPosition } from '@/features/srs'
 import { useT } from '@/shared/hooks/use-t'
 import { leadingSyllable } from '@/shared/lib/leading-syllable'
-import { MASTERY_LEVEL_STEPS, masteryLevel } from '@/shared/lib/mastery-level'
-import { cn } from '@/shared/lib/utils'
-import { AppLink, DeckCoverThumb, SectionSurface, sectionSurfaceClassName } from '@/shared/ui'
+import { AppLink, CaptionedBoxMeter, DeckCoverThumb, SectionSurface, sectionSurfaceClassName } from '@/shared/ui'
 
 import type { SearchDeckRow, SearchRow } from '../screens/search-model'
 
@@ -39,24 +38,12 @@ function Marked({ text, query }: { text: string; query: string }) {
   return parts
 }
 
-function SearchMastery({ steps, label, caption }: { steps: number; label: string; caption: string }) {
-  const filled = Math.min(MASTERY_LEVEL_STEPS, Math.max(0, Math.floor(steps)))
-  return (
-    <span className="inline-flex shrink-0 flex-col items-center gap-1">
-      <span role="img" aria-label={label} className="inline-flex h-1.5 w-9 shrink-0 gap-0.5">
-        {Array.from({ length: MASTERY_LEVEL_STEPS }, (_, index) => (
-          <span
-            key={index}
-            data-filled={index < filled ? '' : undefined}
-            className={cn('h-full flex-1 rounded-sm', index < filled ? 'bg-rail-fill' : 'border border-subtle-foreground bg-rail')}
-          />
-        ))}
-      </span>
-      <span aria-hidden="true" className="type-meta whitespace-nowrap text-muted-foreground tabular-nums">
-        {caption}
-      </span>
-    </span>
-  )
+function SearchBox({ position }: { position: SrsBoxPosition }) {
+  const t = useT()
+  const { stage, filledBoxes: filled, totalBoxes: total } = summarizeSrsBox(position)
+  const learned = stage === 'learned'
+  const label = t('card.list.boxLevel', { stage, box: filled, total })
+  return <CaptionedBoxMeter filled={filled} total={total} learned={learned} label={label} caption={learned ? label : `${filled}/${total}`} size="sm" className="min-w-14" />
 }
 
 function DeckResultRow({ deck, query }: { deck: SearchDeckRow; query: string }) {
@@ -87,7 +74,6 @@ function DeckResultRow({ deck, query }: { deck: SearchDeckRow; query: string }) 
 
 function ResultRow({ row, query, part }: { row: SearchRow; query: string; part: string }) {
   const t = useT()
-  const steps = masteryLevel(row.masteryPercent).steps
   const meta = t('search.rowMeta', { meaning: row.meaning, deck: row.deckName })
   return (
     <li className="min-w-0">
@@ -112,7 +98,7 @@ function ResultRow({ row, query, part }: { row: SearchRow; query: string; part: 
         </span>
         <span data-part={`${part}/end`} className="shrink-0">
           <span data-part={`${part}/end/mcap`} className="inline-flex">
-            <SearchMastery steps={steps} label={t('card.list.mastery', { steps })} caption={t('stats.mastery.row', { steps })} />
+            <SearchBox position={row.box} />
           </span>
         </span>
       </AppLink>
@@ -124,7 +110,7 @@ export function SearchResultsPanel({ results, query }: { results: SearchResults;
   const t = useT()
   if (results.status === 'idle') {
     return (
-      <SectionSurface density="flush">
+      <SectionSurface density="flush" className="max-md:px-5">
         <Empty>
           <EmptyHeader>
             <EmptyMedia variant="icon">
@@ -169,7 +155,7 @@ export function SearchResultsPanel({ results, query }: { results: SearchResults;
   const decks = results.decks ?? []
   if (decks.length === 0 && results.rows.length === 0) {
     return (
-      <SectionSurface density="flush">
+      <SectionSurface density="flush" className="max-md:px-5">
         <Empty>
           <EmptyHeader role="status">
             <EmptyMedia variant="icon">

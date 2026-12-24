@@ -4,11 +4,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   DEFAULT_READER_FONT_FAMILY,
   DEFAULT_READER_INLINE_COMMENTS,
+  DEFAULT_READER_INLINE_TRANSLATIONS,
   DEFAULT_READER_LINE_HEIGHT,
-  DEFAULT_READER_THEME,
   type PreferenceValues,
 } from '@/features/preferences'
 import type { LocalDatabase } from '@/infrastructure/powersync/use-local-database'
+import { resetReaderThemeMemory } from '@/shared/hooks/use-reader-theme'
+import { DEFAULT_READER_THEME } from '@/shared/lib/reader-theme'
 
 import { clearReaderPreferencesCache, useReaderPreferences } from './use-reader-preferences'
 
@@ -34,6 +36,8 @@ function makeValues(overrides: Partial<PreferenceValues> = {}): PreferenceValues
     'story.reader.line_height': DEFAULT_READER_LINE_HEIGHT,
     'story.reader.font_family': DEFAULT_READER_FONT_FAMILY,
     'story.reader.inline_comments': DEFAULT_READER_INLINE_COMMENTS,
+    'story.reader.inline_translations': DEFAULT_READER_INLINE_TRANSLATIONS,
+    'reader.surface': 'default',
     ...overrides,
   } as PreferenceValues
 }
@@ -41,6 +45,8 @@ function makeValues(overrides: Partial<PreferenceValues> = {}): PreferenceValues
 describe('useReaderPreferences', () => {
   beforeEach(() => {
     clearReaderPreferencesCache()
+    window.localStorage.clear()
+    resetReaderThemeMemory()
     mockRead.mockReset()
     mockSave.mockReset()
   })
@@ -60,7 +66,8 @@ describe('useReaderPreferences', () => {
     })
 
     expect(result.current.theme).toBe('night')
-    expect(mockSave).toHaveBeenCalledWith('story.reader.theme', 'night')
+    expect(mockSave).toHaveBeenCalledWith('story.reader.theme', 'night', expect.any(Function))
+    expect(mockSave).toHaveBeenCalledWith('reader.surface', 'default', expect.any(Function))
 
     mockRead.mockReturnValue({ status: 'ready', data: makeValues({ 'story.reader.theme': 'paper', 'story.reader.font_family': 'serif' }) })
     rerender()
@@ -70,6 +77,20 @@ describe('useReaderPreferences', () => {
     mockRead.mockReturnValue({ status: 'ready', data: makeValues({ 'story.reader.theme': 'night', 'story.reader.font_family': 'serif' }) })
     rerender()
     expect(result.current.theme).toBe('night')
+  })
+
+  it('turns the per-paragraph translation buttons off at once, saves the choice and keeps it across remounts', () => {
+    mockRead.mockReturnValue({ status: 'ready', data: makeValues() })
+    const first = renderHook(() => useReaderPreferences(fakeDatabase, 'user-1'))
+    expect(first.result.current.inlineTranslations).toBe(true)
+    act(() => first.result.current.onInlineTranslationsChange(false))
+    expect(first.result.current.inlineTranslations).toBe(false)
+    expect(mockSave).toHaveBeenCalledWith('story.reader.inline_translations', false)
+    first.unmount()
+
+    mockRead.mockReturnValue({ status: 'loading' })
+    const second = renderHook(() => useReaderPreferences(fakeDatabase, 'user-1'))
+    expect(second.result.current.inlineTranslations).toBe(false)
   })
 
   it('keeps the cached theme synchronously across remounts while the database read is loading', () => {

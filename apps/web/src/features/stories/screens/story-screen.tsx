@@ -8,6 +8,7 @@ import { useOnlineStatus } from '@/shared/hooks/use-online-status'
 import { useT } from '@/shared/hooks/use-t'
 
 import { useAddStoryWords } from '../hooks/use-add-story-words'
+import { useChapterReset } from '../hooks/use-chapter-reset'
 import { useLibraryToggle } from '../hooks/use-library-toggle'
 import { useStoryDetail } from '../hooks/use-story-detail'
 import { useStoryFacets } from '../hooks/use-story-facets'
@@ -32,6 +33,7 @@ function StoryContent({ storyId, onRetry }: { storyId: string; onRetry: () => vo
   const { locale } = useIntl()
   const online = useOnlineStatus()
   const library = useLibraryToggle()
+  const resetChapter = useChapterReset(storyId)
   const story = detail.status === 'ready' ? detail.data?.story : undefined
   const coverUrls = usePublishedMediaUrls([story?.coverAssetId ?? null])
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set())
@@ -73,6 +75,7 @@ function StoryContent({ storyId, onRetry }: { storyId: string; onRetry: () => vo
         offline={!online}
         libraryBusy={library.busy}
         onToggleLibrary={() => model !== null && void library.toggle(model.id, model.inLibrary)}
+        onResetChapter={(chapterId) => void resetChapter(chapterId)}
         onRetry={onRetry}
         words={words}
         comments={model === null ? null : <StoryPageComments storyId={storyId} chapterId={null} title={t('story.comments.storyTitle')} />}

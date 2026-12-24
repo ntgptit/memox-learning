@@ -30,6 +30,7 @@ declare
   v_distinct_media_ids uuid[];
   v_published_media_count integer;
   v_unlisted_media_count integer;
+  v_title_translations jsonb;
 begin
   perform public.fc_accounts_assert_permission('stories.edit');
   if p_chapter_id is null then
@@ -199,8 +200,14 @@ begin
 
   v_size_bytes := octet_length(v_draft.document_json::text) + octet_length(v_draft.draft_translations_json::text);
 
+  select coalesce(jsonb_object_agg(l.code, btrim(e.value ->> 'chapter:title')), '{}'::jsonb) into v_title_translations
+  from jsonb_each(v_draft.draft_translations_json) as e
+  join public.languages l on e.key in (l.code, l.id::text)
+  where btrim(coalesce(e.value ->> 'chapter:title', '')) <> '';
+
   update public.ebook_chapters
   set published_revision_id = v_revision_id,
+      title_translations = v_title_translations,
       status = 'published',
       estimated_size_bytes = v_size_bytes,
       published_at = coalesce(published_at, now())
@@ -216,7 +223,7 @@ GRANT ALL ON FUNCTION public.fc_ebooks_publish_chapter_revision(p_chapter_id uui
 comment on function public.fc_ebooks_publish_chapter_revision(p_chapter_id uuid, p_expected_published_revision_id uuid, p_candidate_hash text, p_idempotency_key text, p_audio_tracks jsonb) is '
 domain: ebooks
 primary_entity: ebook_chapter_revision
-purpose: Atomically publish an immutable chapter revision and its translations after checking every media asset the document references is listed (ids compared case-insensitively) and published, upsert declared audio track slots (a key claimed by two chapters becomes shared) while preserving existing attachments, and swap published_revision_id; refuses a translation exercise whose source language is not a published translation language of the ebook or whose source passage is empty
+purpose: Atomically publish an immutable chapter revision and its translations after checking every media asset the document references is listed (ids compared case-insensitively) and published, upsert declared audio track slots (a key claimed by two chapters becomes shared) while preserving existing attachments, copy the translated chapter title (key chapter:title) of every language to the chapter, and swap published_revision_id; refuses a translation exercise whose source language is not a published translation language of the ebook or whose source passage is empty
 reads: ebook_chapters, ebook_chapter_drafts, ebooks, media_assets, ebook_chapter_revisions, languages, ebook_translation_languages
 writes: ebook_chapter_revisions, ebook_chapter_translation_revisions, ebook_audio_tracks, ebook_chapters
 access: authenticated (content editor)

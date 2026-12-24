@@ -1,44 +1,23 @@
-import { KeyRoundIcon, RotateCcwIcon, ShieldIcon, WifiOffIcon } from 'lucide-react'
+import { ChevronRightIcon, KeyRoundIcon, ShieldIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/ui/alert'
-import { Button, buttonVariants } from '@/components/ui/button'
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useFormFactor } from '@/shared/hooks/use-form-factor'
 import { useT } from '@/shared/hooks/use-t'
 import { glueLastWord } from '@/shared/lib/glue-last-word'
 import { cn } from '@/shared/lib/utils'
-import { AppLink, BentoGrid, BentoGridItem, ClassTicket, CoverIllustration, EMPTY_STATE_ILLUSTRATION, SectionSurface, StagePageShell } from '@/shared/ui'
-
-import type { AssignmentMode } from '../data/assignment-rpc'
-import type { DueOf } from '../domain/my-classes-page'
+import { AppLink, ClassTicket, HUB_STAGE_ACTION, ROW_LIST, StageNotice } from '@/shared/ui'
 
 import { AssignmentDateTile, AssignmentDueChip } from './assignment-due'
-import { MyClassesHero } from './my-classes-hero'
-
-export interface MyAssignmentRow {
-  id: string
-  examId: string
-  title: string
-  className: string
-  teacher: string | null
-  mode: AssignmentMode
-  attemptsLeft: number | null
-  kind: 'todo' | 'notOpen'
-  due: DueOf
-  tileAt: string | null
-}
-
-export interface MyClassTicketItem {
-  id: string
-  name: string
-  teacher: string | null
-  mark: string
-  next: { title: string; due: DueOf } | null
-}
+import { ClassMarkTile } from './class-mark-tile'
+import { MyClassesHubStage, MyClassesHubStageSkeleton } from './my-classes-hub-stage'
+import type { MyAssignmentRow, MyClassesStage, MyClassTicketItem } from './my-classes-types'
+import { useAssignmentDetail } from './use-assignment-detail'
 
 export interface MyClassesViewProps {
   status: 'loading' | 'error' | 'offline' | 'ready'
+  stage: MyClassesStage
   rows: readonly MyAssignmentRow[]
   tickets: readonly MyClassTicketItem[]
   onRetry: () => void
@@ -47,116 +26,119 @@ export interface MyClassesViewProps {
 }
 
 const nth = (base: string, index: number) => (index === 0 ? base : `${base}-${index + 1}`)
-const ROW_BASE = 'flex min-w-0 flex-wrap items-start gap-x-3 gap-y-3 md:flex-nowrap md:items-center md:gap-4'
+const ROW = 'flex min-h-20 min-w-0 items-center gap-3.5 rounded-2xl py-3'
+const SECTION = 'flex min-w-0 flex-col gap-2'
+const SECTION_HEAD = 'flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2'
 
-function useRowDetail() {
+function JoinButton({ filled = false, onJoin }: { filled?: boolean; onJoin: () => void }) {
   const t = useT()
-  return (row: MyAssignmentRow) => {
-    const where = row.teacher === null ? row.className : t('class.myClasses.where', { className: row.className, teacher: row.teacher })
-    if (row.kind === 'notOpen') return `${where}.`
-    const mode = t(row.mode === 'mock' ? 'class.assign.mock' : 'class.assign.practice')
-    if (row.attemptsLeft === null) return t('class.myClasses.detail', { where, mode })
-    return t('class.myClasses.detailLeft', { where, mode, left: t('class.myClasses.attemptsLeft', { count: row.attemptsLeft }) })
-  }
+  const look = filled ? ({ variant: 'default', size: 'lg', 'data-part': 'band/btn', 'data-primary-action': '', className: HUB_STAGE_ACTION } as const) : ({ variant: 'outline' } as const)
+  return (
+    <Button {...look} onClick={onJoin}>
+      <KeyRoundIcon data-icon="inline-start" aria-hidden="true" />
+      {t('class.join.open')}
+    </Button>
+  )
 }
 
-function AssignmentRow({ row, part, filled }: { row: MyAssignmentRow; part: string; filled: boolean }) {
-  const t = useT()
-  const detail = useRowDetail()
+function AssignmentRow({ row, part }: { row: MyAssignmentRow; part: string }) {
+  const detail = useAssignmentDetail()
   const body = (
     <>
       <span data-part={`${part}/rlead`} className="shrink-0">
         <AssignmentDateTile part={`${part}/rlead/dt`} at={row.tileAt} />
       </span>
-      <span data-part={`${part}/rb`} className="flex min-w-0 flex-1 flex-col gap-1">
-        <span data-part={`${part}/rb/tt`} data-free-name="" className="text-pretty type-item text-foreground">
-          {row.title}
-        </span>
-        <span data-part={`${part}/rb/st`} className="text-pretty type-meta text-muted-foreground">
-          {detail(row)}
-        </span>
-      </span>
-      <span data-part={`${part}/end`} className="flex w-full flex-wrap items-center gap-2 pl-16 md:w-auto md:shrink-0 md:gap-3 md:pl-0">
-        <AssignmentDueChip part={`${part}/end/chip`} due={row.due} />
-        {row.kind === 'todo' ? (
-          <span data-part={`${part}/end/btn`} className={buttonVariants({ variant: filled ? 'default' : 'secondary', size: 'sm' })}>
-            {t('class.mine.start')}
+      <span className="flex min-w-0 flex-1 flex-col gap-1.5 md:flex-row md:items-center md:gap-4">
+        <span data-part={`${part}/rb`} className="flex min-w-0 flex-1 flex-col gap-1">
+          <span data-part={`${part}/rb/tt`} data-free-name="" className="line-clamp-2 type-item text-foreground md:line-clamp-1">
+            {row.title}
+          </span>{' '}
+          <span data-part={`${part}/rb/st`} className="truncate type-meta text-muted-foreground">
+            {detail(row)}
           </span>
-        ) : null}
+        </span>{' '}
+        <span data-part={`${part}/end`} className="flex shrink-0 self-start md:self-auto">
+          <AssignmentDueChip part={`${part}/end/chip`} due={row.due} />
+        </span>
       </span>
     </>
   )
   if (row.kind === 'notOpen') {
     return (
-      <li data-part={part} className={cn(ROW_BASE, 'py-4 last:pb-1')}>
+      <li data-part={part} className={ROW}>
         {body}
+        <span aria-hidden="true" className="size-5 shrink-0" />
       </li>
     )
   }
   return (
-    <li className="min-w-0 py-1 last:pb-0">
-      <AppLink
-        data-part={part}
-        to="/exams/$examId"
-        params={{ examId: row.examId }}
-        search={{ assignment: row.id }}
-        className={cn(ROW_BASE, '-mx-3 rounded-2xl px-3 py-3 transition-colors hover:bg-accent/50 motion-reduce:transition-none')}
-      >
+    <li className="min-w-0">
+      <AppLink data-part={part} to="/exams/$examId" params={{ examId: row.examId }} search={{ assignment: row.id }} className={ROW}>
         {body}
+        <ChevronRightIcon aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
       </AppLink>
     </li>
   )
 }
 
-function AssignmentsCard({ rows, firstTodo }: { rows: readonly MyAssignmentRow[]; firstTodo: number }) {
-  const t = useT()
+function OtherAssignments({ rows, title }: { rows: readonly MyAssignmentRow[]; title: string }) {
+  if (rows.length === 0) return null
   return (
-    <SectionSurface
-      as="section"
-      surface="tray"
-      data-part="sec"
-      aria-labelledby="my-classes-todo"
-      className="flex flex-col gap-4 px-5 py-5 md:px-7 md:py-6"
-    >
-      <div data-part="sec/sh" className="flex flex-col gap-1">
-        <h2 id="my-classes-todo" data-part="sec/sh/h2" className="type-heading text-foreground">
-          {t('class.myClasses.todoTitle')}
+    <section data-part="sec" aria-labelledby="my-classes-other" className={SECTION}>
+      <div data-part="sec/sh" className={SECTION_HEAD}>
+        <h2 id="my-classes-other" data-part="sec/sh/h2" className="type-heading text-foreground">
+          {title}
         </h2>
-        <p data-part="sec/sh/meta" className="text-pretty type-meta text-muted-foreground">
-          {glueLastWord(t('class.myClasses.todoHint'))}
-        </p>
       </div>
-      {rows.length === 0 ? (
-        <p className="border-t border-border pt-4 type-body text-muted-foreground">{t('class.myClasses.todoNone')}</p>
-      ) : (
-        <ul data-part="sec/rows" className="flex flex-col divide-y divide-border border-t border-border">
-          {rows.map((row, index) => (
-            <AssignmentRow key={row.id} row={row} part={`sec/rows/${nth('row', index)}`} filled={index === firstTodo} />
-          ))}
-        </ul>
-      )}
-    </SectionSurface>
+      <ul data-part="sec/rows" className={ROW_LIST}>
+        {rows.map((row, index) => (
+          <AssignmentRow key={row.id} row={row} part={`sec/rows/${nth('row', index)}`} />
+        ))}
+      </ul>
+    </section>
   )
 }
 
-function Tickets({ tickets }: { tickets: readonly MyClassTicketItem[] }) {
+function ClassRows({ tickets }: { tickets: readonly MyClassTicketItem[] }) {
   const t = useT()
   return (
-    <BentoGrid
-      as="ul"
-      columns={2}
-      stretchOddLast
-      part="sec-2/g2"
-      className="large-type:lg:grid-cols-1 large-type:lg:*:last:odd:col-span-1"
-    >
+    <ul data-part="sec-2/rows" className={ROW_LIST}>
       {tickets.map((ticket, index) => (
-        <BentoGridItem key={ticket.id} as="li">
+        <li key={ticket.id} className="min-w-0">
+          <AppLink
+            to="/classes/$classId"
+            params={{ classId: ticket.id }}
+            aria-label={t('class.myClasses.ticket', { name: ticket.name })}
+            data-part={`sec-2/rows/${nth('row', index)}`}
+            className={ROW}
+          >
+            <ClassMarkTile mark={ticket.mark} size="sm" />
+            <span className="flex min-w-0 flex-1 flex-col gap-1">
+              <span data-free-name="" className="line-clamp-2 type-item text-foreground">
+                {ticket.name}
+              </span>
+              {ticket.teacher === null ? null : <span className="truncate type-meta text-muted-foreground">{ticket.teacher}</span>}
+            </span>
+            <ChevronRightIcon aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+          </AppLink>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function ClassTickets({ tickets }: { tickets: readonly MyClassTicketItem[] }) {
+  const t = useT()
+  return (
+    <ul data-part="sec-2/g2" className="grid min-w-0 grid-cols-1 gap-x-6 gap-y-2 md:grid-cols-2 lg:grid-cols-3 large-type:md:grid-cols-1 large-type:lg:grid-cols-2">
+      {tickets.map((ticket, index) => (
+        <li key={ticket.id} className="flex min-w-0">
           <AppLink
             to="/classes/$classId"
             params={{ classId: ticket.id }}
             aria-label={t('class.myClasses.ticket', { name: ticket.name })}
             data-part={`sec-2/g2/${nth('tk', index)}`}
-            className="flex h-full flex-1 flex-col rounded-3xl"
+            className="flex h-full min-w-0 flex-1 flex-col rounded-3xl"
           >
             <ClassTicket
               code={ticket.mark}
@@ -175,112 +157,112 @@ function Tickets({ tickets }: { tickets: readonly MyClassTicketItem[] }) {
               }
             />
           </AppLink>
-        </BentoGridItem>
+        </li>
       ))}
-    </BentoGrid>
+    </ul>
+  )
+}
+
+function ClassesSection({ tickets, asTickets, onJoin }: { tickets: readonly MyClassTicketItem[]; asTickets: boolean; onJoin: () => void }) {
+  const t = useT()
+  return (
+    <section data-part="sec-2" aria-labelledby="my-classes-list" className={SECTION}>
+      <div data-part="sec-2/sh" className={SECTION_HEAD}>
+        <h2 id="my-classes-list" data-part="sec-2/sh/h2" className="type-heading text-foreground">
+          {t('class.myClasses.classesTitle')}
+        </h2>
+        <JoinButton onJoin={onJoin} />
+      </div>
+      {asTickets ? <ClassTickets tickets={tickets} /> : <ClassRows tickets={tickets} />}
+    </section>
   )
 }
 
 function Loading() {
-  const t = useT()
   return (
-    <SectionSurface role="status" aria-busy="true" aria-label={t('common.loading')} className="flex flex-col gap-6 p-5 md:p-7">
-      <Skeleton className="h-20" />
-      <Skeleton className="h-20" />
-      <Skeleton className="h-44" />
-    </SectionSurface>
+    <>
+      <MyClassesHubStageSkeleton />
+      <div aria-hidden="true" className="flex flex-col gap-3">
+        <Skeleton className="h-8 w-40" />
+        <Skeleton className="h-20" />
+        <Skeleton className="h-20" />
+        <Skeleton className="h-20" />
+      </div>
+    </>
   )
 }
 
-function Failed({ offline, onRetry }: { offline: boolean; onRetry: () => void }) {
+function Failed({ offline, onRetry, onJoin }: { offline: boolean; onRetry: () => void; onJoin: () => void }) {
   const t = useT()
   return (
-    <SectionSurface className="p-5 md:p-6">
-      <Alert variant={offline ? 'default' : 'destructive'}>
-        {offline ? <WifiOffIcon aria-hidden="true" /> : null}
-        <AlertTitle>{t(offline ? 'class.myClasses.offlineTitle' : 'class.teach.errorTitle')}</AlertTitle>
-        <AlertDescription>{t(offline ? 'class.myClasses.offlineBody' : 'class.teach.errorBody')}</AlertDescription>
-        <AlertAction>
-          <Button variant="outline" size="sm" onClick={onRetry}>
-            <RotateCcwIcon data-icon="inline-start" aria-hidden="true" />
-            {t('common.retry')}
-          </Button>
-        </AlertAction>
-      </Alert>
-    </SectionSurface>
+    <>
+      <StageNotice
+        kind={offline ? 'offline' : 'error'}
+        tone="class"
+        title={t(offline ? 'class.myClasses.offlineTitle' : 'class.teach.errorTitle')}
+        body={t(offline ? 'class.myClasses.offlineBody' : 'class.teach.errorBody')}
+        onRetry={onRetry}
+      />
+      <div>
+        <JoinButton onJoin={onJoin} />
+      </div>
+    </>
+  )
+}
+
+function PrivacyTip() {
+  const t = useT()
+  return (
+    <p data-part="tip" className="flex items-start gap-3 type-meta text-muted-foreground">
+      <ShieldIcon aria-hidden="true" className="size-5 shrink-0" />
+      <span>{glueLastWord(t('class.myClasses.privacy'))}</span>
+    </p>
   )
 }
 
 function NoClass({ onJoin }: { onJoin: () => void }) {
   const t = useT()
   return (
-    <SectionSurface className="rounded-4xl p-6 md:p-10">
-      <Empty className="py-2 md:p-0">
-        <EmptyHeader>
-          <EmptyMedia>
-            <CoverIllustration illustrationKey={EMPTY_STATE_ILLUSTRATION['ST-C-MY-CLASSES-EMPTY']} seed="ST-C-MY-CLASSES-EMPTY" className="size-28" />
-          </EmptyMedia>
-          <EmptyTitle>{t('class.myClasses.emptyTitle')}</EmptyTitle>
-          <EmptyDescription>{glueLastWord(t('class.myClasses.emptyBody'))}</EmptyDescription>
-        </EmptyHeader>
-        <EmptyContent>
-          <Button size="lg" onClick={onJoin}>
-            <KeyRoundIcon data-icon="inline-start" aria-hidden="true" />
-            {t('class.join.open')}
-          </Button>
-        </EmptyContent>
-      </Empty>
-    </SectionSurface>
+    <>
+      <StageNotice tone="class" title={t('class.myClasses.emptyTitle')} body={t('class.myClasses.emptyBody')} illustration="ST-C-MY-CLASSES-EMPTY" action={<JoinButton filled onJoin={onJoin} />} />
+      <PrivacyTip />
+    </>
   )
 }
 
-export function MyClassesView({ status, rows, tickets, onRetry, onJoin, dialog }: MyClassesViewProps) {
+function Loaded({ stage, rows, tickets, asTickets, onJoin }: Pick<MyClassesViewProps, 'stage' | 'rows' | 'tickets' | 'onJoin'> & { asTickets: boolean }) {
   const t = useT()
-  const empty = status === 'ready' && tickets.length === 0
-  const loaded = status === 'ready' && !empty
-  const firstTodo = rows.findIndex((row) => row.kind === 'todo')
-  const todoCount = rows.filter((row) => row.kind === 'todo').length
-  const joinFilled = status === 'ready' && firstTodo === -1
   return (
     <>
-      <StagePageShell
-        tone="class"
-        launchState={status === 'offline' ? 'error' : status}
-        band={
-          <MyClassesHero
-            loading={status === 'loading'}
-            loaded={loaded}
-            empty={empty}
-            joinFilled={joinFilled}
-            classCount={tickets.length}
-            todoCount={todoCount}
-            onJoin={onJoin}
-          />
-        }
-        tray={loaded ? <AssignmentsCard rows={rows} firstTodo={firstTodo} /> : null}
-        bodyClassName="gap-8 pt-6 md:gap-10 md:pt-10"
-      >
-        {status === 'loading' ? <Loading /> : null}
-        {status === 'error' || status === 'offline' ? <Failed offline={status === 'offline'} onRetry={onRetry} /> : null}
-        {empty ? <NoClass onJoin={onJoin} /> : null}
-        {loaded ? (
-          <>
-            <section data-part="sec-2" aria-labelledby="my-classes-list" className="flex min-w-0 flex-col gap-4">
-              <div data-part="sec-2/sh">
-                <h2 id="my-classes-list" data-part="sec-2/sh/h2" className="type-heading text-foreground">
-                  {t('class.myClasses.classesTitle')}
-                </h2>
-              </div>
-              <Tickets tickets={tickets} />
-            </section>
-            <p data-part="tip" className="flex items-start gap-3 rounded-2xl border border-pillar-class-foreground/15 bg-pillar-class px-4 py-4 type-meta text-pillar-class-foreground">
-              <ShieldIcon aria-hidden="true" className="size-5 shrink-0" />
-              <span>{glueLastWord(t('class.myClasses.privacy'))}</span>
-            </p>
-          </>
-        ) : null}
-      </StagePageShell>
-      {dialog}
+      <MyClassesHubStage stage={stage} />
+      <OtherAssignments rows={rows} title={t(stage.kind === 'todo' ? 'class.myClasses.otherTitle' : 'class.myClasses.notOpenTitle')} />
+      <ClassesSection tickets={tickets} asTickets={asTickets} onJoin={onJoin} />
+      <PrivacyTip />
+    </>
+  )
+}
+
+function pageContent({ status, stage, rows, tickets, onRetry, onJoin }: MyClassesViewProps, desktop: boolean): ReactNode {
+  if (status === 'loading') return <Loading />
+  if (status !== 'ready') return <Failed offline={status === 'offline'} onRetry={onRetry} onJoin={onJoin} />
+  if (tickets.length === 0) return <NoClass onJoin={onJoin} />
+  return <Loaded stage={stage} rows={rows} tickets={tickets} asTickets={desktop} onJoin={onJoin} />
+}
+
+export function MyClassesView(props: MyClassesViewProps) {
+  const t = useT()
+  const desktop = useFormFactor() === 'desktop'
+  return (
+    <>
+      <div data-launch-state={props.status === 'offline' ? 'error' : props.status} className="flex flex-1 flex-col bg-background">
+        <div className="mx-auto flex w-full max-w-312 min-w-0 flex-col gap-6 px-4 pt-4 pb-14 md:gap-10 md:px-6 md:pt-7 md:pb-16">
+          <h1 data-part="ph/h1" className={cn('type-display text-foreground', !desktop && 'sr-only')}>
+            {t('class.myClasses.title')}
+          </h1>
+          {pageContent(props, desktop)}
+        </div>
+      </div>
+      {props.dialog}
     </>
   )
 }

@@ -8,6 +8,7 @@ const DRAWING_ONLY: readonly { file: string; name: string; why: string }[] = [
   { file: 'features/stats/ui/streak-calendar.tsx', name: 'WEEKDAYS', why: 'the order the calendar columns are drawn in' },
   { file: 'features/classes/screens/assign-exam-flow.tsx', name: 'ATTEMPT_CHOICES', why: 'shortcuts inside the range the form validates (1..MAX_ATTEMPTS_LIMIT, classes/domain/assignment-form.ts), which it imports' },
   { file: 'shared/ui/objects/exam-paper.tsx', name: 'BLANK_OPTIONS', why: 'the four blank option lines of the decorative exam sheet' },
+  { file: 'features/exams/ui/exam-format-sheets.tsx', name: 'ANSWERS', why: 'the filled circle of each question on the decorative answer sheet' },
   { file: 'features/wallet/ui/coin-adjust-dialog.tsx', name: 'QUICK_AMOUNTS', why: 'shortcut buttons that fill the amount field; the field validates any amount' },
 ]
 const srcDir = join(__dirname, '..', '..')

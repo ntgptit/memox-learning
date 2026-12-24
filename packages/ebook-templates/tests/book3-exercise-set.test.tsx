@@ -135,8 +135,15 @@ function makeHost(overrides: Partial<EbookRuntimeHost> = {}): EbookRuntimeHost {
     sessionContext: { ebookId: 'eb-1', chapterId: 'ch-1', revisionId: 'rev-1' },
     t: (key) => key,
     controls: {
-      Button: ({ children, onClick, disabled, ariaLabel, type = 'button' }) => (
-        <button type={type} onClick={onClick} disabled={disabled} aria-label={ariaLabel}>
+      Button: ({ children, onClick, disabled, ariaDisabled, dataAction, ariaLabel, type = 'button' }) => (
+        <button
+          type={type}
+          onClick={ariaDisabled ? undefined : onClick}
+          disabled={disabled}
+          aria-disabled={ariaDisabled || undefined}
+          data-action={dataAction}
+          aria-label={ariaLabel}
+        >
           {children}
         </button>
       ),

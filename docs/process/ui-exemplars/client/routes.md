@@ -5,7 +5,7 @@ Màn concept là mục tiêu hình thức. Dữ liệu, trạng thái, luật ng
 
 ## Điều hướng
 
-- Năm khu, giống nhau trên máy tính và điện thoại: **Học** `/study`, **Bộ thẻ** `/decks`, **Luyện thi** `/exams`, **Truyện** `/stories`, **Lớp học** `/classes`.
+- Năm khu, giống nhau trên máy tính và điện thoại: **Học** `/study`, **Bộ thẻ** `/decks`, **Luyện thi** `/exams`, **Đọc** `/read` (sách và truyện), **Lớp học** `/classes`.
 - Máy tính: thanh trên cao 64, nội dung ≤ 1200 px: logo, năm khu (người dạy có thêm **Giảng dạy**), ô tìm, chuông, ảnh đại diện. Menu ảnh đại diện: Tiến độ, Chuỗi ngày học, Giảng dạy*, Cài đặt, Trợ giúp, Trang quản trị**, Đăng xuất.
 - Điện thoại: thanh trên 52 (logo hoặc ← và tiêu đề; tìm, chuông, ảnh đại diện) và năm tab 64 ở đáy, nhãn 12 px.
 - Khuôn Tập trung (phiên học, làm bài, xem lại, đọc chương, tự phát) không có thanh điều hướng.
@@ -96,7 +96,7 @@ Tách khỏi Bộ thẻ thành khu riêng: đọc tiếp, thư viện của tôi
 
 | Màn | Route | Tên | Khuôn | Registry | Ghi chú |
 |---|---|---|---|---|---|
-| S31 | `/stories` | Truyện | Khu: trang gốc | SCR-C-STORIES | Đọc tiếp ở đầu, rồi Thư viện của tôi và Khám phá theo cấp độ, thể loại. |
+| S31 | `/read` | Đọc | Khu: trang gốc | SCR-C-READ | Khối tối giữ sách hoặc truyện đọc gần nhất, rồi Khám phá và Thư viện của tôi theo loại, trình độ; `/stories` và `/ebooks` chuyển hướng về đây. |
 | S32 | `/stories/$storyId` | Trang truyện | Chi tiết | SCR-C-STORY, SCR-C-STORY-ADD-WORDS | Đọc thử không tự thêm vào thư viện; tab Từ vựng chọn từ để thêm vào bộ thẻ. |
 | S33 | `/stories/$storyId/chapters/$chapterId` | Đọc chương | Tập trung | SCR-C-STORY-READER, SCR-C-STORY-TERM, SCR-C-STORY-COMMENTS | Chú giải từ: khung nổi trên máy tính, sheet trên điện thoại. Bình luận theo đoạn: cột phải trên máy tính, sheet trên điện thoại. |
 

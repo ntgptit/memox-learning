@@ -1,0 +1,58 @@
+id: 2026-12-24-ebook-explanation-shown-in-two-languages
+analysis_version: 2
+title: Chọn tiếng Việt nhưng lời giảng của sách KGIU vẫn hiện tiếng Anh, tiếng Việt chỉ nằm thêm bên dưới
+status: FIXED
+kind: technical
+found_by: user
+severity: major
+area: [ebooks]
+class: ui-regression
+pattern: contract-mismatch
+symptom: |
+  Trong ba cuốn Korean Grammar in Use, khi chọn Tiếng Việt, mỗi tiêu đề, đề bài và ô bảng in bằng tiếng Anh hiện cả hai thứ tiếng. Tên bài trong mục lục vẫn là tiếng Anh.
+detection: |
+  Chủ dự án mở sách trên trang thật ngay sau khi xuất bản, gửi ảnh trang đọc và mục lục.
+reported: |
+  "Ở sách, khi đổi ngôn ngữ học ví dụ tiếng Anh và tiếng Việt. Khi switch 2 giữa 2 ngôn ngữ thì tiếng Việt cần thay thế luôn tiếng Anh chứ không phải chỉ đặt bên dưới như vậy. Làm loạn sách"
+  "Đây là sách học tiếng Hàn, thì tất nhiên sách phải giữ tiếng Hàn"
+  "Chức năng ebook là chức năng hướng đến nhiều đối tượng học tập ở các quốc gia khác nhau mà. Phần ngôn ngữ bản dịch sẽ nên là việc chọn ngôn ngữ tiếng mẹ đẻ để tối đa hóa lượng người dùng có thể đọc sách"
+direct_cause: |
+  document_json không ghi đoạn nào là nội dung học, đoạn nào là lời giảng, nên phần vẽ coi mọi chữ in là chữ nguồn và đặt bản dịch bên dưới. Riêng ô bảng in trống, cue-table-cell.tsx cố tình vẽ thêm lớp tiếng Anh (UO2-3 của 2026-12-23-ebook-kgiu-missing-printed-text); quyết định đó nay bị thay.
+why_chain:
+  - Phần vẽ đặt bản dịch dưới mọi chữ in vì dữ liệu chỉ có một loại chữ in, không phân biệt nội dung học với lời giảng.
+  - Dữ liệu không phân biệt vì các sách làm trước in cả lời giảng bằng tiếng Hàn; KGIU là bộ đầu tiên in lời giảng bằng một thứ tiếng thứ ba.
+  - Lúc số hoá KGIU, luật "chữ in phải luôn hiện" được áp nguyên cho sách mới mà không hỏi người học chọn tiếng Việt cần đọc gì.
+root_cause: |
+  Hợp đồng dữ liệu sách được chốt theo bộ sách đầu tiên và không được xét lại khi nhận một loại sách khác.
+fix: |
+  Mỗi bài liệt kê các khoá là lời giảng (`explanation`, ADR 0013); một bước chạy trước khi vẽ thay chúng bằng ngôn ngữ đã chọn. Tên bài lấy theo khoá `chapter:title`. Đánh dấu và phát hành lại 76 bài KGIU. Bỏ dòng tiếng Anh ghi cứng ở cue-table-cell.tsx.
+escape: |
+  Các vòng soát KGIU so app với bản in và kiểm mọi chữ in phải hiện ra, nên hiện cả hai thứ tiếng được tính là đúng. Không ca kiểm nào đứng ở vai người học không đọc được tiếng Anh.
+regression:
+  risk: medium
+  affected: Mọi sách ở trang đọc, mục lục và công cụ phát hành bài.
+  verified: |
+    798 lượt so HTML của 190 bài chưa đánh dấu: 0 khác biệt. Sau khi phát hành lại, mở cả 76 bài trên trang thật bằng tiếng Việt: 0 đoạn tiếng Anh sót, 0 tràn khung, 0 lỗi trang; chỗ đọc và 9 đáp án của bài 3 còn nguyên.
+  ref: packages/ebook-templates/tests/explanation-language.test.tsx
+similar:
+  query: node --experimental-strip-types tools/ebook-pipeline/mark-explanations.mjs trên 190 bài đang phát hành của 10 cuốn
+  results:
+    - where: Korean Grammar in Use, 76 bài
+      action: fixed
+      note: Đánh dấu và phát hành lại.
+    - where: Tiếng Hàn tổng hợp 1–6 và TOPIK II, 114 bài
+      action: not_applicable
+      note: Không in lời giảng bằng thứ tiếng khác ngôn ngữ học.
+prevention:
+  - type: test
+    what: Lời giảng chỉ hiện một thứ tiếng ở vi và en, khi tắt bản dịch và ở chế độ đọc.
+    ref: packages/ebook-templates/tests/explanation-language.test.tsx
+  - type: guard
+    what: verify-chapter.ts và deploy-chapter.mjs dừng khi lời giảng chưa phân loại.
+    ref: tools/ebook-pipeline/explanation-marks.test.mjs
+files:
+  - packages/ebook-templates/src/core/blocks/translation-text.ts
+  - packages/ebook-templates/src/core/blocks/cue-table-cell.tsx
+  - packages/ebook-templates/src/core/schema/document.ts
+  - apps/web/src/features/ebooks/ui/ebook-chapter-list.tsx
+tags: [kgiu, translation, language]

@@ -66,6 +66,10 @@ EBOOK_WORKSPACE=/path/to/workspace \
 # Kiểm chặt Zod + migrator (replacedBlocks = []) + custom-block volume/payload
 node tools/ebook-pipeline/strict-schema-guard.mjs /path/to/workspace/sample-exam-prep/unit-01/unit-01.document.json
 
+# Đánh dấu lời giảng (Luật 14): in thống kê và đoạn cần người soát; thêm --write để ghi `explanation` vào document.json.
+# Chạy lại cho cùng kết quả. Mã thoát 1 khi còn đoạn chưa quyết. Tệp dịch <unit>.<lang>.translations.json phải nằm cạnh.
+node --experimental-strip-types tools/ebook-pipeline/mark-explanations.mjs --write /path/to/workspace/sample-grammar/unit-01/unit-01.document.json
+
 # Đối soát phụ lục giáo trình (track, đáp án, trang văn hóa, đối chiếu từ vựng phụ lục)
 EBOOK_WORKSPACE=/path/to/workspace \
   node --experimental-strip-types tools/ebook-pipeline/reconcile-appendix.ts --book 2 unit-01
@@ -119,6 +123,10 @@ EBOOK_WORKSPACE=/path/to/workspace EBOOK_TARGET_PROJECT=<project-ref> \
 
 ### Kiểm định trình duyệt thật, Lưới 8px & Đối chiếu bản in (cổng mặc định `4180`)
 
+> **Luật chụp duyệt bắt buộc:** mọi ảnh duyệt và bộ đo tự động (`audit-lab.mjs`, `capture-pages.mjs`, `grid-ebook.mjs`, script chụp ngoài git) **phải chạy trên bản build production (`VITE_E2E=1 vite build --outDir dist-e2e` + `vite preview`)**, tuyệt đối không chạy trên `vite dev` (thứ tự ghép CSS chunk của `vite dev` khác bản build và từng che khuất lỗi ngang độ ưu tiên). Trước khi chụp hoặc đo, mọi script phải chờ màn chào `#launch` bị gỡ hoàn toàn (`!document.getElementById('launch')`) để ảnh đầu trang không bị che.
+
+> **Đo bố cục KGIU không cần deploy:** `check-layout-fields.mjs --base-url <preview> --workspace <dir> --targets "beginner/unit-02,…" [--widths 1440,360]` nạp chương vào `/dev/ebook-lab` rồi đo từng trường bố cục của dữ liệu; các chi tiết theo bản in (cột người nói, chú thích bảng, Tip, bảng số, tranh nối…) nằm ở `print-detail-checks.mjs`, các trường K57–K69 (bong bóng, đầu cột, dòng thời gian, tiêu đề phụ lục…) ở `print-layout-checks.mjs`, các trường K70–K74 cùng hình trang theo bản in (nhãn có dịch, cột tranh, tranh cạnh khối, khung báo, mũi tên ↓, bảng so sánh, dấu ○ ×…) ở `print-page-checks.mjs`; bảng so sánh xếp thành thẻ ở màn hẹp được so từng thẻ với cột của bảng rộng ở `compare-card-checks.mjs`; chữ của câu hỏi (dấu câu dính ô trống, lời thoại 가/나 thẳng cột, nhãn chấm dưới đề ở màn hẹp, tên trên tranh), sơ đồ câu, bảng tình huống và những thứ phải vừa ở 360 px nằm ở `question-text-checks.mjs`; lời dịch của từng câu, nút bản dịch không hiện gì và lời dịch lặp chữ gốc nằm ở `translation-checks.mjs`, chạy cho cả tiếng Anh và tiếng Việt. Thêm `--mode reading` để đo Chế độ đọc (tràn ngang, tranh của mục, lời dịch); `check-visible-text.mjs` cũng nhận cờ này. Thêm luật CSS thuần cho KGIU thì thêm phép đo ở đây và thử bỏ luật để thấy nó đỏ.
+
 ```bash
 # Dựng bản preview local khi nhánh chưa gộp main (tự bắc cầu CORS Edge Function trong Playwright;
 # browser.mjs kiểm khớp project ref giữa build.json của preview và CLI trước khi đăng nhập)
@@ -136,6 +144,10 @@ EBOOK_WORKSPACE=/path/to/workspace EBOOK_TARGET_PROJECT=<project-ref> \
 # Đo lưới 8px, Sáng/Tối, SVG CTM (hỗ trợ nhãn xoay), scroll-frame, vùng chạm 44px, tương phản WCAG AA & tự dọn tiến độ
 EBOOK_WORKSPACE=/path/to/workspace EBOOK_TARGET_PROJECT=<project-ref> \
   node tools/ebook-pipeline/grid-ebook.mjs --book 3 --chapter 2 --base-url http://localhost:4180
+
+# Luật dễ đọc (ô bảng bị bóp, bảng phải vuốt ngang, nút lệch chữ, khung ảnh so le...; định nghĩa ở reading-rules.mjs) chạy ở hai chỗ:
+# grid-ebook.mjs đo trên chương thật; guard dưới đây đo mọi volume trên nội dung mẫu, không cần tài khoản, và nằm trong `pnpm gate` (bước ebook-layout)
+node packages/ebook-templates/tests/layout/layout-check.mjs [--book korean-general/book-1] [--shots <thư mục>]
 
 # Chụp từng trang app và ghép song song với bản quét gốc để đối chiếu trực quan
 EBOOK_WORKSPACE=/path/to/workspace EBOOK_TARGET_PROJECT=<project-ref> \
@@ -163,7 +175,7 @@ EBOOK_WORKSPACE=/path/to/workspace EBOOK_TARGET_PROJECT=<project-ref> \
 
 ## 3. Tự kiểm offline (không cần DB, mạng hay `books.json` thật)
 
-Chạy toàn bộ 4 bộ tự kiểm trên một bản checkout sạch của `memox-learning` (cũng được gọi tự động bởi `pnpm gate` khi diff đụng `tools/ebook-pipeline/`):
+Chạy toàn bộ các bộ tự kiểm trên một bản checkout sạch của `memox-learning` (cũng được gọi tự động bởi `pnpm gate` khi diff đụng `tools/ebook-pipeline/`):
 
 ```bash
 node tools/ebook-pipeline/test-all.mjs

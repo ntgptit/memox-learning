@@ -1,0 +1,24 @@
+id: 2026-12-23-top-bar-last-tab-under-search-icon
+analysis_version: 2
+title: Mục "Lớp học" ở thanh trên nằm dưới biểu tượng tìm kiếm ở 768–820 px khi cỡ chữ Lớn hoặc Rất lớn
+status: OPEN
+kind: technical
+found_by: agent
+severity: minor
+area: [shell]
+class: ui-regression
+pattern: verification-scope-gap
+symptom: |
+  Máy tính bảng dựng đứng, cỡ chữ Lớn hoặc Rất lớn: chữ "Lớp học" (en "Classes") chồng lên biểu tượng tìm kiếm và trạng thái đồng bộ, khó đọc và dễ chạm nhầm.
+detection: |
+  Thấy khi đo /exams ở 768 px, cỡ chữ Rất lớn; đo lại trên /decks, màn không bị nhánh này sửa. Chồng (vi, en): 69 px ở 768 và 17 px ở 820 với chữ Lớn; 97 px và 45 px với chữ Rất lớn. Từ 912 px và ở cỡ chữ thường thì không chồng.
+  Thấy thêm ngày 2026-12-23 khi đo /teach/classes và /teach/exams (tài khoản giáo viên có thêm mục "Giảng dạy")
+  ở 768 px cỡ chữ thường, biểu tượng trạng thái đồng bộ đè 3,3 px lên chữ "Giảng dạy"; ở 1440 px cỡ chữ Rất lớn, chữ "Giảng dạy" nằm dưới ô tìm kiếm 78,8 px.
+  Cùng hai số đo đó hiện lại ngày 2026-12-23 trên /classes (dữ liệu giả `--rpc classes` là tài khoản có lớp đang dạy nên có mục "Giảng dạy"): verify:site --route /classes --final yes --widths 768,1024 và --text-size xl đỏ ở đúng luật covered của thanh trên; phần thân màn /classes sạch.
+prevention:
+  - type: process
+    what: Sửa ở việc riêng của khung app (chừa chỗ hoặc thu gọn mục ở cỡ chữ lớn), rồi đo bằng verify:screen --widths 768,820 --text-size xl; luật covered của verify-screen đã bắt được lỗi này khi đo đúng bề rộng.
+files:
+  - apps/web/src/shared/ui/app/frame-variants.ts
+  - apps/web/src/shared/ui/app/top-bar.tsx
+tags: [top-bar, tablet, large-type, overlap]

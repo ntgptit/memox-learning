@@ -1,0 +1,58 @@
+id: 2026-12-23-card-box-shown-on-two-scales
+analysis_version: 2
+title: Thẻ hiện mức thuộc 5 nấc cạnh hộp ôn 1..7, và số nấc khác nhau giữa danh sách thẻ và Tiến độ
+status: FIXED
+kind: business
+found_by: user
+severity: minor
+area: [decks, stats, srs, shared-ui]
+class: rule-ambiguity
+pattern: spec-rule-gap
+symptom: |
+  Một hàng thẻ hiện "2/5" cạnh nhãn "Hộp 4". Thẻ ở hộp 3 là 2 nấc ở danh sách thẻ và Tìm kiếm nhưng 1 nấc ở Tiến độ; hộp 6 là 4 và 3.
+  Thẻ ở hộp 1 hiện 0 nấc như thẻ mới; ở danh sách thẻ, lên hộp 3→4 và 6→7 không đổi thanh.
+detection: |
+  Chủ dự án báo; tính lại hai công thức cho hộp 1..7 bằng node rồi so kết quả.
+reported: |
+  Dự án có vẻ đang có lẫn lộn giữa 2 khái niệm 5 nấc và 7 box trong app. Thiết kế ban đầu là 7box
+escape: |
+  Test của từng công thức chỉ kiểm công thức đó, không test nào so cùng một thẻ giữa hai màn; test của danh sách thẻ khẳng định "Hộp 1" và "0 nấc" cùng lúc mà coi là đúng.
+rules: ["business-rules.md §1.1 (hộp 1..7)", "business-rules.md §5 Hộp ôn của N thẻ (chủ dự án 2026-12-23)"]
+direct_cause: |
+  cardMasteryPercent (decks) tính hộp ÷ 7, còn Tiến độ đọc srs_boxes.progress_percent (hộp ÷ 8); cả hai rồi bị làm tròn xuống thang 5 nấc 20 %.
+why_chain:
+  - Vì sao hai số khác nhau? Mỗi màn tự đổi hộp ra phần trăm bằng công thức riêng rồi mới đổi ra nấc.
+  - Vì sao phải đổi? Thanh có 5 đoạn vì kế thừa hoa nhớ năm cánh, trong khi lịch ôn có 7 hộp.
+  - Vì sao thang 5 còn lại khi bỏ hoa? ADR 0007 giữ luật cũ và chỉ đổi hình vẽ, không đối chiếu với bộ hộp ở business-rules §1.1.
+  - Vì sao không ai thấy? Luật không nói thanh lấy số từ đâu, nên không có một nguồn duy nhất để test giữa các màn.
+root_cause: |
+  Luật hiển thị thêm một thang thứ hai cho cùng một dữ liệu mà không chỉ định nguồn tính duy nhất và không đối chiếu với bộ hộp SRS.
+fix: |
+  Bỏ thang 5 nấc. Hàng thẻ và kết quả tìm kiếm mang thẳng vị trí hộp, Tiến độ đếm theo srs_boxes.position; số đoạn lấy từ summarizeSrsBox. Sửa business-rules §5, ADR 0007 điều 2, DESIGN.md.
+regression:
+  risk: low
+  affected: Hàng thẻ ở trang bộ thẻ, kết quả tìm kiếm, khối hộp ôn ở Tiến độ. Không đổi lịch ôn, schema hay cách ghi tiến độ.
+  verified: Unit và integration test của decks, stats, srs; verify:screen các route /decks/$deckId, /search, /stats ở 360 và 1440 px, sáng và tối.
+similar:
+  query: "rg -n 'progressPercent|\\* 100\\)' apps/web/src/features/{srs,review,study,catalogue,decks,stats,home}"
+  results:
+    - where: apps/web/src/features/srs/domain/box-maturity.ts
+      action: not_applicable
+      note: progressPercent làm tròn khác progress_percent của DB nhưng không nơi nào hiển thị; màn Ôn tập chỉ dùng index.
+    - where: apps/web/src/features/review/screens/review-content.tsx
+      action: not_applicable
+      note: Hiện progress_percent của DB kèm "Hộp n/7", đúng §1.1.
+    - where: apps/web/src/features/exams/domain/mistake-srs.ts
+      action: not_applicable
+      note: Sổ lỗi luyện thi có lịch 5 hộp riêng cho câu thi (WBS-EXM-P2-03), không phải thẻ từ vựng; chủ dự án được báo, giữ nguyên.
+prevention:
+  - type: test
+    what: Mỗi hộp 0..7 vẽ một số đoạn khác nhau và "đã thuộc" khác hộp 7.
+    ref: apps/web/src/shared/ui/objects/box-meter.test.tsx
+  - type: test
+    what: Tiến độ giữ từng hộp một hàng riêng, hộp 1 không gộp với Mới.
+    ref: apps/web/src/features/stats/domain/box-counts.test.ts
+  - type: convention
+    what: business-rules §5 ghi summarizeSrsBox là nguồn duy nhất của số đoạn, cấm quy đổi hộp sang thang khác.
+files: [apps/web/src/features/decks/screens/deck-card-rows.ts, apps/web/src/features/decks/screens/search-model.ts, apps/web/src/features/decks/ui/deck-card-row.tsx, apps/web/src/features/decks/ui/search-results.tsx, apps/web/src/features/stats/domain/box-counts.ts, apps/web/src/features/stats/data/stats-reader.ts, apps/web/src/shared/ui/objects/box-meter.tsx, apps/web/src/features/srs/domain/box-position.ts]
+tags: [srs, box, mastery, two-sources]

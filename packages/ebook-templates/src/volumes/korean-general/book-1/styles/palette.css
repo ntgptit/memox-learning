@@ -20,7 +20,7 @@
   --eb-memo-tape: rgba(223, 102, 33, 0.25);
 }
 
-.dark [data-book="korean-general/book-1"] {
+.dark [data-book="korean-general/book-1"]:not(:where(.scheme-paper *, .scheme-sepia *)) {
   --eb-banner: #8f4412;
   --eb-banner-text: #ffffff;
   --eb-accent: #eb843c;
@@ -52,7 +52,7 @@
   --eb-memo-tape: rgba(19, 132, 128, 0.24);
 }
 
-.dark [data-book="korean-general/book-1"][data-chapter-accent="secondary"] {
+.dark [data-book="korean-general/book-1"][data-chapter-accent="secondary"]:not(:where(.scheme-paper *, .scheme-sepia *)) {
   --eb-banner: #135c59;
   --eb-banner-text: #ffffff;
   --eb-accent: #2cb5ae;
@@ -72,7 +72,7 @@
   --eb-memo-tape: rgba(79, 98, 168, 0.24);
 }
 
-.dark [data-book="korean-general/book-1"][data-chapter-accent="tertiary"] {
+.dark [data-book="korean-general/book-1"][data-chapter-accent="tertiary"]:not(:where(.scheme-paper *, .scheme-sepia *)) {
   --eb-banner: #36457d;
   --eb-banner-text: #ffffff;
   --eb-accent: #7f91d9;

@@ -1,0 +1,56 @@
+id: 2026-12-24-ebook-verify-live-flags-swipeable-tables
+analysis_version: 2
+title: verify-live báo bảng rộng bị cắt ở 360 px dù người đọc vuốt ngang xem được hết
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area: [ebook-pipeline]
+class: tooling
+pattern: evidence-misleading
+symptom: |
+  `verify-live.mjs --book 3 --chapters "1 2"` thoát 1 với `clipped.w360` ở cả hai bài, trong khi tràn khung bằng 0 và bảng nằm trong khung vuốt ngang có sẵn.
+detection: |
+  Agent chạy verify-live cho cuốn Cao cấp sau khi phát hành lại 76 bài, rồi đo từng bảng bị báo: khung `eb-cue-table-scroll` rộng 326 px, nội dung 448 và 537 px, `role=region`, `tabindex=0`.
+direct_cause: |
+  Vòng đo trong verify-live.mjs so mọi phần tử con với hộp `overflow-x: clip` của trang mà không xem giữa hai phần tử có khung cuộn ngang hay không.
+why_chain:
+  - Bảng rộng hơn trang bị tính là bị cắt, vì phép đo chỉ so mép phải của phần tử con với mép của hộp ngoài.
+  - Phép đo không biết khung vuốt vì grid-ebook.mjs có luật riêng cho khung cuộn còn verify-live.mjs thì không; hai công cụ tự viết phép đo của mình.
+  - Không ai thấy vì phép đo nằm trong một hàm chạy trên trang thật, và test duy nhất của nó chỉ tìm một chuỗi trong mã nguồn.
+root_cause: |
+  Phép đo của công cụ kiểm định được viết liền trong kịch bản chạy live, nên không có test nào chạy nó trên trang mẫu có cả trường hợp đúng lẫn sai.
+fix: |
+  Tách phép đo ra clipped-boxes.mjs. Phần tử nằm trong khung vuốt ngang không bị tính là cắt, nhưng bản thân khung đó vẫn bị xét: khung rộng quá trang vẫn báo.
+escape: |
+  Selftest đọc chuỗi `el.closest('.sr-only')` trong mã nguồn chứ không chạy phép đo.
+regression:
+  risk: low
+  affected: Chỉ verify-live.mjs; không đụng ứng dụng.
+  verified: |
+    Test bằng Chromium đỏ với luật cũ (thừa hai mục nằm trong khung vuốt), xanh với luật mới. Chạy lại trên trang thật: bài 1 và 2 cuốn Cao cấp đạt ở 1440, 768 và 360 px.
+  ref: tools/ebook-pipeline/clipped-boxes.test.mjs
+similar:
+  query: "rg -n 'overflowX' tools/ebook-pipeline --glob '*.mjs'"
+  results:
+    - where: tools/ebook-pipeline/verify-live.mjs
+      action: fixed
+      note: Dùng measureClippedBoxes.
+    - where: tools/ebook-pipeline/grid-ebook.mjs
+      action: not_applicable
+      note: Đã miễn khung cuộn khai báo (`isDeclaredScrollFrame`).
+    - where: tools/ebook-pipeline/audit-lab.mjs
+      action: not_applicable
+      note: Chỉ xét chính khung cuộn, và đòi khung có dấu hiệu vuốt.
+    - where: tools/ebook-pipeline/reading-rules.mjs
+      action: not_applicable
+      note: Đi ngược lên tìm khung cuộn trước khi so.
+prevention:
+  - type: test
+    what: Trang mẫu có nội dung bị cắt thật, nội dung trong khung vuốt, khung vuốt quá rộng và phần chỉ dành cho máy đọc màn hình.
+    ref: tools/ebook-pipeline/clipped-boxes.test.mjs
+files:
+  - tools/ebook-pipeline/clipped-boxes.mjs
+  - tools/ebook-pipeline/verify-live.mjs
+  - tools/ebook-pipeline/test-all.mjs
+tags: [ebooks, verify-live, tooling]

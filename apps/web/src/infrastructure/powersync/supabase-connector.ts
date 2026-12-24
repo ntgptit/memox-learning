@@ -208,6 +208,8 @@ export class SupabaseConnector implements PowerSyncBackendConnector {
         return this.saveReadingPosition(database, action.progressId)
       case 'saveChapterPosition':
         return this.saveChapterPosition(database, action.progressId)
+      case 'resetChapterProgress':
+        return throwIfError(await this.supabase.rpc('fc_stories_reset_chapter_progress', action.reset))
       case 'saveEbookLibrary':
       case 'saveEbookBookProgress':
       case 'saveEbookChapterProgress':

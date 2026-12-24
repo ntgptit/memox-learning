@@ -113,6 +113,14 @@ describe('ReaderView (S33, SCR-C-STORY-READER)', () => {
     expect(screen.getByText('Truyện đang chờ tải về máy. Kết nối mạng để hoàn tất.')).toBeInTheDocument()
   })
 
+  it('asks for the next chapter from its start (ACT-C-STORY-READER-NEXT, AC-ST25)', async () => {
+    const { router } = await renderWithRouter(<ReaderView {...props()} />)
+    const before = Date.now()
+    await userEvent.click(screen.getByRole('link', { name: 'Chương 4' }))
+    expect(router.state.location.pathname).toBe('/stories/s1/chapters/c4')
+    expect(router.state.location.state.chapterStartAt).toBeGreaterThanOrEqual(before)
+  })
+
   it('reads the chapter in the story language with its place and the next chapter (ST-C-STORY-READER-LOADED, ACT-C-STORY-READER-NEXT)', async () => {
     const { container } = await renderWithRouter(<ReaderView {...props()} />)
     expect(screen.getByRole('heading', { level: 1, name: '기차 안에서' })).toHaveAttribute('lang', 'ko')
@@ -307,6 +315,35 @@ describe('ReaderView (S33, SCR-C-STORY-READER)', () => {
     expect(screen.getByRole('button', { name: 'Bình luận' })).toBeInTheDocument()
   })
 
+  it.each([
+    ['paper', 'scheme-paper'],
+    ['sage', 'scheme-paper'],
+    ['sepia', 'scheme-sepia'],
+    ['night', 'dark'],
+    ['amoled', 'dark'],
+  ] as const)('pins the whole reading surface to the tone of the %s palette (ST-C-STORY-READER-THEME)', async (theme, tone) => {
+    const { container } = await renderWithRouter(
+      <ReaderView
+        {...props({
+          appearance: {
+            theme,
+            lineHeight: 'relaxed',
+            fontFamily: 'serif',
+            inlineComments: false,
+            inlineTranslations: true,
+            onThemeChange: vi.fn(),
+            onLineHeightChange: vi.fn(),
+            onFontFamilyChange: vi.fn(),
+            onInlineCommentsChange: vi.fn(),
+            onInlineTranslationsChange: vi.fn(),
+          },
+        })}
+      />,
+    )
+    expect(container.querySelector('[data-slot="reader"]')).toHaveClass(tone)
+    expect(container.querySelector('[data-slot="reader"]')).toHaveAttribute('data-reader-theme', theme)
+  })
+
   it('controls eye-care page colors, font style, line height, and inline comments (ACT-C-STORY-READER-APPEARANCE)', async () => {
     const onThemeChange = vi.fn()
     const onLineHeightChange = vi.fn()
@@ -320,16 +357,19 @@ describe('ReaderView (S33, SCR-C-STORY-READER)', () => {
             lineHeight: 'relaxed',
             fontFamily: 'serif',
             inlineComments: false,
+            inlineTranslations: true,
             onThemeChange,
             onLineHeightChange,
             onFontFamilyChange,
             onInlineCommentsChange,
+            onInlineTranslationsChange: vi.fn(),
           },
           blocks: { ...props().blocks, lineHeight: 'relaxed', fontFamily: 'serif', inlineComments: false },
         })}
       />,
     )
     expect(container.querySelector('[data-slot="reader"]')).toHaveAttribute('data-reader-theme', 'sepia')
+    expect(container.querySelector('[data-slot="reader"]')).toHaveClass('scheme-sepia')
     expect(container.querySelector('[data-reading-text]')).toHaveClass('leading-10', 'reader-font-serif')
     expect(screen.queryByRole('button', { name: '7 bình luận' })).toBeNull()
 
@@ -340,6 +380,52 @@ describe('ReaderView (S33, SCR-C-STORY-READER)', () => {
     expect(onFontFamilyChange).toHaveBeenCalledWith('sans')
     await userEvent.click(screen.getByRole('button', { name: 'Gọn' }))
     expect(onLineHeightChange).toHaveBeenCalledWith('compact')
+  })
+
+  it('hides the per-paragraph translation buttons and frees their column when the reader turns them off (ACT-C-STORY-READER-APPEARANCE, ST-C-STORY-READER-TRANSLATION)', async () => {
+    const onInlineTranslationsChange = vi.fn()
+    const appearance = {
+      theme: 'auto',
+      lineHeight: 'normal',
+      fontFamily: 'sans',
+      inlineComments: false,
+      inlineTranslations: false,
+      onThemeChange: vi.fn(),
+      onLineHeightChange: vi.fn(),
+      onFontFamilyChange: vi.fn(),
+      onInlineCommentsChange: vi.fn(),
+      onInlineTranslationsChange,
+    } as const
+    const readerBlocks = { ...props().blocks, shownParagraphs: new Set(['p1']), inlineComments: false, inlineTranslations: false }
+    const { container } = await renderWithRouter(<ReaderView {...props({ appearance, blocks: readerBlocks })} />)
+    expect(screen.queryByRole('button', { name: 'Bản dịch của đoạn này' })).toBeNull()
+    expect(screen.queryByText('Bà nhìn ra ngoài cửa sổ.')).toBeNull()
+    expect(container.querySelector('#story-block-p1')).not.toHaveClass('flex')
+    expect(screen.getByRole('button', { name: 'Bản dịch' })).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cỡ chữ' }))
+    await userEvent.click(await screen.findByRole('switch', { name: 'Dịch từng đoạn' }))
+    expect(onInlineTranslationsChange.mock.calls[0]?.[0]).toBe(true)
+  })
+
+  it('still shows the whole chapter translation with the per-paragraph buttons off, and offers no switch without translations', async () => {
+    const appearance = {
+      theme: 'auto',
+      lineHeight: 'normal',
+      fontFamily: 'sans',
+      inlineComments: true,
+      inlineTranslations: false,
+      onThemeChange: vi.fn(),
+      onLineHeightChange: vi.fn(),
+      onFontFamilyChange: vi.fn(),
+      onInlineCommentsChange: vi.fn(),
+      onInlineTranslationsChange: vi.fn(),
+    } as const
+    await renderWithRouter(<ReaderView {...props({ appearance, hasTranslations: false, blocks: { ...props().blocks, translationsShown: true, inlineTranslations: false } })} />)
+    expect(screen.getByText('Bà nhìn ra ngoài cửa sổ.')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Cỡ chữ' }))
+    expect(await screen.findByRole('switch', { name: 'Bình luận từng đoạn' })).toBeInTheDocument()
+    expect(screen.queryByRole('switch', { name: 'Dịch từng đoạn' })).toBeNull()
   })
 
   it('opens the table of contents drawer, highlights the current chapter, and toggles library (ACT-C-STORY-READER-TOC)', async () => {

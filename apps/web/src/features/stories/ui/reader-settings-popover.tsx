@@ -1,4 +1,4 @@
-import { ALargeSmallIcon, CheckIcon, MinusIcon, PlusIcon } from 'lucide-react'
+import { ALargeSmallIcon, MinusIcon, PlusIcon } from 'lucide-react'
 import { useId } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -6,29 +6,14 @@ import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/compone
 import { Separator } from '@/components/ui/separator'
 import { Switch } from '@/components/ui/switch'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import {
-  READER_FONT_FAMILIES,
-  READER_LINE_HEIGHTS,
-  READER_PALETTE_THEMES,
-  type ReaderFontFamily,
-  type ReaderLineHeight,
-  type ReaderPaletteTheme,
-} from '@/features/preferences'
+import { READER_FONT_FAMILIES, READER_LINE_HEIGHTS, type ReaderFontFamily, type ReaderLineHeight } from '@/features/preferences'
 import type { MessageId } from '@/l10n/messages'
-import { useReaderTheme } from '@/shared/hooks/use-reader-theme'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
+import { ReaderThemePicker } from '@/shared/ui'
 
 import type { ReaderAppearanceControls } from '../hooks/use-reader-preferences'
 import type { ReaderViewProps } from './reader-view-types'
-
-const THEME_LABEL: Readonly<Record<ReaderPaletteTheme, MessageId>> = {
-  paper: 'story.reader.theme.paper',
-  sepia: 'story.reader.theme.sepia',
-  sage: 'story.reader.theme.sage',
-  night: 'story.reader.theme.night',
-  amoled: 'story.reader.theme.amoled',
-}
 
 const FONT_LABEL: Readonly<Record<ReaderFontFamily, MessageId>> = {
   sans: 'story.reader.font.sans',
@@ -44,14 +29,15 @@ const LINE_HEIGHT_LABEL: Readonly<Record<ReaderLineHeight, MessageId>> = {
 export function ReaderSettingsPopover({
   font,
   appearance,
+  hasTranslations,
 }: {
   font: ReaderViewProps['font']
   appearance?: ReaderAppearanceControls
+  hasTranslations: boolean
 }) {
   const t = useT()
-  const readerSurface = useReaderTheme(appearance?.surfaceSync)
-  const followId = useId()
   const inlineCommentsId = useId()
+  const inlineTranslationsId = useId()
   if (font === null && appearance === undefined) return null
 
   return (
@@ -63,49 +49,7 @@ export function ReaderSettingsPopover({
         <PopoverTitle className="sr-only">{t('story.reader.appearance')}</PopoverTitle>
         <div className="flex flex-col gap-4">
           {appearance === undefined ? null : (
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center justify-between gap-2">
-                <label htmlFor={followId} className="type-label text-foreground">
-                  {t('story.reader.followAppTheme')}
-                </label>
-                <Switch
-                  id={followId}
-                  checked={appearance.theme === 'auto' && !readerSurface.isSepia}
-                  onCheckedChange={(checked) => {
-                    readerSurface.setSurface(checked ? 'default' : 'sepia')
-                    appearance.onThemeChange(checked ? 'auto' : 'sepia')
-                  }}
-                />
-              </div>
-              <div role="radiogroup" aria-label={t('story.reader.pageColor')} className="grid grid-cols-5 gap-2">
-                {READER_PALETTE_THEMES.map((preset) => {
-                  const isSepiaActive = appearance.theme === 'sepia' || (appearance.theme === 'auto' && readerSurface.isSepia)
-                  const active = preset === 'sepia' ? isSepiaActive : appearance.theme === preset
-                  return (
-                    <Button
-                      key={preset}
-                      variant="outline"
-                      size="sm"
-                      role="radio"
-                      aria-checked={active}
-                      aria-label={t(THEME_LABEL[preset])}
-                      title={t(THEME_LABEL[preset])}
-                      data-reader-theme={preset}
-                      onClick={() => {
-                        readerSurface.setSurface(preset === 'sepia' ? 'sepia' : 'default')
-                        appearance.onThemeChange(preset)
-                      }}
-                      className={cn(
-                        'h-11 rounded-xl border-border bg-background px-0 text-foreground hover:bg-card',
-                        active && 'ring-2 ring-primary ring-offset-2 ring-offset-popover',
-                      )}
-                    >
-                      {active ? <CheckIcon aria-hidden="true" className="size-4" /> : <span aria-hidden="true">Aa</span>}
-                    </Button>
-                  )
-                })}
-              </div>
-            </div>
+            <ReaderThemePicker theme={appearance.theme} onThemeChange={appearance.onThemeChange} />
           )}
 
           {font === null ? null : (
@@ -173,6 +117,14 @@ export function ReaderSettingsPopover({
                 </label>
                 <Switch id={inlineCommentsId} checked={appearance.inlineComments} onCheckedChange={appearance.onInlineCommentsChange} />
               </div>
+              {hasTranslations ? (
+                <div className="flex items-center justify-between gap-2">
+                  <label htmlFor={inlineTranslationsId} className="type-label text-foreground">
+                    {t('story.reader.inlineTranslations')}
+                  </label>
+                  <Switch id={inlineTranslationsId} checked={appearance.inlineTranslations} onCheckedChange={appearance.onInlineTranslationsChange} />
+                </div>
+              ) : null}
             </>
           )}
         </div>

@@ -38,6 +38,9 @@ declare module '@tanstack/react-router' {
   interface Register {
     router: typeof router
   }
+  interface HistoryState {
+    chapterStartAt?: number
+  }
   interface StaticDataRouteOption {
     immersive?: boolean
     focusFrame?: boolean

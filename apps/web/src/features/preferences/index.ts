@@ -1,5 +1,6 @@
 export { useKeyboardMode, useKeyboardModeSetting } from './hooks/use-keyboard-mode'
 export { usePreferenceValues, useSavePreference } from './hooks/use-preferences'
+export { useReaderThemePreference } from './hooks/use-reader-theme-preference'
 export { useReminderSettings, useReminderStatus } from './hooks/use-reminder-settings'
 export { readSpeechLanguages, SPEECH_LANGUAGE_TABLES, type SpeechLanguage } from './data/speech-languages'
 export { PREFERENCE_TABLES, readPreferences, savePreference } from './data/preferences-repository'
@@ -12,10 +13,9 @@ export type { PreferenceKey, PreferenceValues } from './domain/preferences'
 export {
   DEFAULT_READER_FONT_FAMILY,
   DEFAULT_READER_INLINE_COMMENTS,
+  DEFAULT_READER_INLINE_TRANSLATIONS,
   DEFAULT_READER_LINE_HEIGHT,
-  DEFAULT_READER_THEME,
   READER_FONT_FAMILIES,
   READER_LINE_HEIGHTS,
-  READER_PALETTE_THEMES,
 } from './domain/reader-preference-values'
-export type { ReaderFontFamily, ReaderLineHeight, ReaderPaletteTheme, ReaderTheme } from './domain/reader-preference-values'
+export type { ReaderFontFamily, ReaderLineHeight } from './domain/reader-preference-values'

@@ -1,0 +1,24 @@
+/* A blank and the signs that touch it stay on one line: no line starts with ".", ")" or a closing quote */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-inline-blank-bound] {
+  white-space: nowrap !important;
+}
+
+/* Turns of a dialogue in a question: labels in one column, text and its translation in the other */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-choice-lines]:has([data-choice-line-speaker]) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-choice-lines]:has([data-choice-line-speaker]) :is([data-choice-line], [data-choice-line-source]) {
+  display: contents;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-choice-lines]:has([data-choice-line-speaker]) [data-choice-line]:not(:has([data-choice-line-speaker])) [data-choice-line-text],
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-choice-lines]:has([data-choice-line-speaker]) [data-choice-line]:not(:has([data-choice-line-speaker])) p[lang]:where(:not([data-explanation])) {
+  grid-column: 1 / -1;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-choice-lines] [data-choice-line]:has([data-choice-line-speaker]) p[lang]:where(:not([data-explanation])) {
+  grid-column: 2;
+}

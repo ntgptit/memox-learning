@@ -1,0 +1,54 @@
+id: 2026-12-23-reader-redraws-whole-chapter-on-scroll
+analysis_version: 2
+title: Trình đọc truyện vẽ lại cả chương ở mỗi nhịp cuộn, chương dài cuộn giật
+status: FIXED
+kind: technical
+found_by: agent
+severity: major
+area: [stories]
+class: performance
+pattern: unstable-dependency-loop
+symptom: |
+  Chương khoảng 1.000 đoạn mở chậm và cuộn giật: mỗi nhịp cuộn chặn trang 200–600 ms trên máy yếu, 1,6–2,9 giây khi mỗi đoạn có 3 từ chú giải.
+detection: |
+  Playwright với CPU chậm 4 lần, chương 1.051 đoạn, 390 và 1440 px: đếm long task khi mở, khi lăn chuột 20 nhịp và khi bật bản dịch một đoạn.
+direct_cause: |
+  Tiến độ đọc là state của màn và đổi theo từng nhịp cuộn; ReaderBlocks không memo nên vẽ lại mọi đoạn. useChapterBlocks còn dựng mảng đoạn mới ở mỗi lần vẽ, làm mọi useMemo phía sau chạy lại.
+why_chain:
+  - Vì sao cuộn giật? Mỗi nhịp cuộn React vẽ lại toàn bộ đoạn của chương.
+  - Vì sao vẽ lại đoạn không đổi? Danh sách đoạn và callback đổi danh tính ở mỗi lần vẽ, và không có ranh giới memo nào.
+  - Vì sao không ai thấy? Chương mẫu của test và của verify:screen chỉ có vài đoạn, vẽ lại hết vẫn nhanh.
+  - Vì sao không bị chặn khi bỏ giới hạn số đoạn? Quyết định 2026-12-12 cho chương dài tuỳ ý chỉ kiểm phía lưu, không đo trình đọc với chương dài.
+root_cause: |
+  Bỏ giới hạn độ dài chương mà không đo trình đọc ở độ dài mới, và không có test nào kiểm số đoạn bị vẽ lại.
+fix: |
+  Chia chương thành nhóm 20 đoạn có memo, chỉ nhóm có gì đổi mới vẽ lại; useChapterBlocks giữ nguyên kết quả khi dữ liệu không đổi. Nút và popover chỉ dựng khi nhóm gần khung nhìn, chữ và chỗ trống của nút luôn có trong trang nên vị trí đọc và thanh kéo không lệch.
+regression:
+  risk: medium
+  affected: Trình đọc truyện và bản xem trước chương ở trang quản trị; bật bản dịch từng đoạn, bình luận, tra từ, tô đoạn đang đọc.
+  verified: Unit test của stories; đo trình duyệt cho thấy 0 trên 1.051 đoạn đổi vị trí hay cỡ khi nút được dựng, chiều cao trang lúc mở bằng bản cũ.
+  ref: apps/web/src/features/stories/ui/reader-chapter-blocks.test.tsx
+similar:
+  query: "rg -n 'setProgress|addEventListener\\(.scroll' apps/web/src/features apps/web/src/shared"
+  results:
+    - where: apps/web/src/features/ebooks/ui/ebook-reader-view.tsx
+      action: not_applicable
+      note: Chỉ đổi state khi thanh trên ẩn hoặc hiện, không đổi theo từng nhịp cuộn.
+    - where: apps/web/src/features/ebooks/hooks/use-ebook-reading-anchor.ts
+      action: not_applicable
+      note: Sự kiện cuộn chỉ ghi ref và hẹn giờ lưu, không đổi state.
+    - where: apps/web/src/features/{media,exams} (setProgress)
+      action: not_applicable
+      note: Tiến độ tải tệp, không gắn với cuộn hay danh sách dài.
+prevention:
+  - type: test
+    what: Vẽ lại với callback và tập mới nhưng nội dung như cũ không vẽ lại đoạn nào; mỗi loại thay đổi chỉ vẽ lại một phần chương.
+    ref: apps/web/src/features/stories/ui/reader-chapter-blocks.test.tsx
+  - type: test
+    what: useChapterBlocks trả về cùng một đối tượng khi các dòng không đổi.
+    ref: apps/web/src/features/stories/hooks/use-chapter-blocks.test.tsx
+files:
+  - apps/web/src/features/stories/ui/reader-blocks.tsx
+  - apps/web/src/features/stories/ui/reader-chapter-blocks.tsx
+  - apps/web/src/features/stories/hooks/use-chapter-blocks.ts
+tags: [scroll, memo, rerender, long-list, slow]

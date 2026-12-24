@@ -4,7 +4,9 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { savePreference } from '@/features/preferences'
 import { clearReadCache } from '@/shared/hooks/use-live-read'
+import { resetReaderThemeMemory } from '@/shared/hooks/use-reader-theme'
 import { resetToasts, useToasts } from '@/shared/hooks/use-toast'
 
 import { localSchemaSql } from '../../../../tests/local-schema'
@@ -113,6 +115,10 @@ const READER_TEST_DOC: EbookChapterDocument = {
   ],
 }
 
+async function volumeKitDrawn() {
+  await waitFor(() => expect(document.querySelector('[data-book]')).not.toBeNull())
+}
+
 function ToastProbe() {
   const toasts = useToasts()
   return (
@@ -166,6 +172,8 @@ afterEach(() => {
   streamFetch.mockClear()
   clearReadCache()
   resetToasts()
+  window.localStorage.clear()
+  resetReaderThemeMemory()
 })
 
 describe('EbookReaderScreen (SCR-C-EBOOK-READER)', () => {
@@ -194,6 +202,7 @@ describe('EbookReaderScreen (SCR-C-EBOOK-READER)', () => {
     expect(streamFetch).not.toHaveBeenCalled()
     expect(await screen.findByText('Đã tải ngoại tuyến')).toBeInTheDocument()
 
+    await volumeKitDrawn()
     const listenButtons = screen.getAllByRole('button', { name: /Nghe/ })
     await userEvent.click(listenButtons[0] as HTMLElement)
     expect(playSpy).not.toHaveBeenCalled()
@@ -226,6 +235,14 @@ describe('EbookReaderScreen (SCR-C-EBOOK-READER)', () => {
       )
       expect(row?.deleted_at).not.toBeNull()
     })
+  })
+
+  it('names the chapter in the explanation language', async () => {
+    const db = createReaderDb()
+    db.raw.exec(`UPDATE ebook_chapters SET title_translations = '{"vi":"Thì"}' WHERE id = 'ch-1'`)
+    testDb = db
+    await renderWithRouter(<EbookReaderScreen ebookId="eb-1" chapterId="ch-1" fetchUrls={async () => ({})} />, '/ebooks/eb-1/chapters/ch-1')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Thì' })).toHaveAttribute('lang', 'vi')
   })
 
   it('does not leak ch-1 reading progress into ch-2 when switching chapters while mounted', async () => {
@@ -349,6 +366,29 @@ describe('EbookReaderScreen (SCR-C-EBOOK-READER)', () => {
     expect(screen.queryByText('I am a first-year student.')).toBeNull()
   })
 
+  it('returns to the saved block after the book kit replaces the first drawing', async () => {
+    const db = createReaderDb()
+    testDb = db
+    db.raw.exec(`
+      UPDATE ebooks SET template_key = 'korean-general/book-2' WHERE id = 'eb-1';
+      UPDATE ebook_chapter_revisions SET template_key = 'korean-general/book-2',
+        document_json = replace(document_json, 'korean-general/book-1', 'korean-general/book-2') WHERE id = 'rev-1';
+      INSERT INTO user_ebook_chapter_progress (id, user_id, ebook_id, chapter_id, revision_id, page_id, block_id, char_offset, block_position, completion_pct, read_at, updated_at) VALUES
+        ('user-1:ch-1', 'user-1', 'eb-1', 'ch-1', 'rev-1', 'p1', 'blk-reading', 0, 2, 100, '2026-12-10T00:00:00.000Z', '2026-12-10T00:00:00.000Z');
+    `)
+    const drawnWithKit: boolean[] = []
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {
+      drawnWithKit.push(document.querySelector('[data-book]') !== null)
+    })
+    try {
+      await renderWithRouter(<EbookReaderScreen ebookId="eb-1" chapterId="ch-1" fetchUrls={async () => ({})} />, '/ebooks/eb-1/chapters/ch-1')
+      await volumeKitDrawn()
+      await waitFor(() => expect(drawnWithKit.at(-1)).toBe(true))
+    } finally {
+      scrollTo.mockRestore()
+    }
+  })
+
   it('marks the chapter reader route immersive and auto-hides the mobile bar on scroll down', async () => {
     expect(EbookChapterRoute.options.staticData).toEqual({ nav: 'ebooks', immersive: true })
     testDb = createReaderDb()
@@ -369,5 +409,40 @@ describe('EbookReaderScreen (SCR-C-EBOOK-READER)', () => {
     Object.defineProperty(window, 'scrollY', { value: 120, writable: true, configurable: true })
     fireEvent.scroll(window)
     expect(bar?.getAttribute('data-mobile-hidden')).toBeNull()
+  })
+
+  it('opens on the palette chosen in the story reader and saves a new one for both (ACT-C-EBOOK-READER-APPEARANCE, ST-C-EBOOK-READER-THEME)', async () => {
+    const db = createReaderDb()
+    testDb = db
+    await savePreference(db, 'user-1', 'story.reader.theme', 'night')
+    const saved = () => db.getAll<{ key: string; value: string }>("SELECT key, value FROM user_preferences WHERE key IN ('story.reader.theme', 'reader.surface') ORDER BY key")
+
+    await renderWithRouter(<EbookReaderScreen ebookId="eb-1" chapterId="ch-1" fetchUrls={async () => ({})} />, '/ebooks/eb-1/chapters/ch-1')
+    await screen.findByText('한국')
+    const reader = document.querySelector('[data-slot="ebook-reader"]')
+    await waitFor(() => expect(reader).toHaveAttribute('data-reader-theme', 'night'))
+    expect(reader).toHaveClass('dark')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Tuỳ chỉnh đọc' }))
+    await userEvent.click(await screen.findByRole('radio', { name: 'Giấy ấm' }))
+    expect(reader).toHaveAttribute('data-reader-theme', 'sepia')
+    expect(reader).toHaveClass('scheme-sepia')
+    expect(reader).not.toHaveClass('dark')
+    await waitFor(async () =>
+      expect(await saved()).toEqual([
+        { key: 'reader.surface', value: '"sepia"' },
+        { key: 'story.reader.theme', value: '"sepia"' },
+      ]),
+    )
+
+    await userEvent.click(screen.getByRole('switch', { name: 'Theo giao diện app' }))
+    expect(reader).not.toHaveAttribute('data-reader-theme')
+    expect(reader).not.toHaveClass('scheme-sepia')
+    await waitFor(async () =>
+      expect(await saved()).toEqual([
+        { key: 'reader.surface', value: '"default"' },
+        { key: 'story.reader.theme', value: '"auto"' },
+      ]),
+    )
   })
 })

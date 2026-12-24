@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { renderWithIntl } from '../../../../tests/render'
 
 import logoMarkSource from './assets/logo-mark.svg?raw'
-import { Logo, LogoMark } from './logo'
+import { Logo, LogoMark, LogoMonogram } from './logo'
 
 const pathOf = (svg: string) => /<path d="([^"]+)"/.exec(svg)?.[1]
 const strokeOf = (svg: string) => /<path [^>]*stroke-width="([^"]+)"/.exec(svg)?.[1]
@@ -30,6 +30,20 @@ describe('LogoMark', () => {
     const ids = [...container.querySelectorAll('mask')].map((mask) => mask.id)
     expect(new Set(ids).size).toBe(2)
     for (const [index, rect] of [...container.querySelectorAll('rect[mask]')].entries()) expect(rect).toHaveAttribute('mask', `url(#${ids[index]})`)
+  })
+})
+
+describe('LogoMonogram', () => {
+  it('draws the strokes of the same MX monogram in the colour of the text around it, with no tile, as decoration', () => {
+    const { container } = renderWithIntl(<LogoMonogram className="opacity-5" />)
+    const svg = container.querySelector('svg')
+    expect(svg).toHaveAttribute('aria-hidden', 'true')
+    expect(svg).toHaveClass('opacity-5')
+    expect(svg?.querySelector('rect, mask')).toBeNull()
+    expect(svg?.querySelector('path')).toHaveAttribute('d', pathOf(logoMarkSource))
+    expect(svg?.querySelector('path')).toHaveAttribute('stroke-width', strokeOf(logoMarkSource))
+    expect(svg?.querySelector('path')).toHaveAttribute('stroke', 'currentColor')
+    expect(svg?.querySelector('path')).toHaveAttribute('fill', 'none')
   })
 })
 

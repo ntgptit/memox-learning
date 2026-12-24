@@ -3,15 +3,27 @@ import { z } from 'zod'
 import { ebookAudioCueSchema } from './audio.ts'
 import { chartPayloadSchema } from './chart.ts'
 import { customTypeIdSchema, mediaAssetIdSchema, scopedIdSchema } from './ids.ts'
+import { parseInlineNodes, type InlineNode } from './inline-text.ts'
 import { countWongojiPackedRows } from './wongoji.ts'
 
 export const BLOCK_REGIONS = ['header', 'main', 'left-col', 'right-col', 'sidebar', 'footer'] as const
 export type EbookBlockRegion = (typeof BLOCK_REGIONS)[number]
 export const blockRegionSchema = z.enum(BLOCK_REGIONS)
 
+export const blockFrameSchema = z.object({
+  frameId: scopedIdSchema,
+  kind: z.string().trim().min(1),
+  column: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
+  label: z.string().trim().min(1).optional(),
+  continued: z.boolean().optional(),
+})
+export type EbookBlockFrame = z.infer<typeof blockFrameSchema>
+
 const blockBaseSchema = z.object({
   blockId: scopedIdSchema,
   region: blockRegionSchema.optional(),
+  appearance: z.string().trim().min(1).optional(),
+  frame: blockFrameSchema.optional(),
   fallbackText: z.string().trim().min(1).optional(),
 })
 
@@ -54,8 +66,50 @@ export const sectionHeadingBlockSchema = blockBaseSchema.extend({
     title: z.string().trim().min(1),
     subtitle: z.string().trim().min(1).optional(),
     level: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
+    audioCue: ebookAudioCueSchema.optional(),
   }),
 })
+
+export const TRANSLATION_PLACEMENTS = ['beside', 'below'] as const
+export type EbookTranslationPlacement = (typeof TRANSLATION_PLACEMENTS)[number]
+
+export const BLANK_LABEL_PLACEMENTS = ['blank', 'sentence', 'target'] as const
+export type BlankLabelPlacement = (typeof BLANK_LABEL_PLACEMENTS)[number]
+
+export const EXERCISE_PROMPT_PLACEMENTS = ['above', 'inline'] as const
+export type ExercisePromptPlacement = (typeof EXERCISE_PROMPT_PLACEMENTS)[number]
+
+export const LINE_BUBBLES = ['speech', 'thought'] as const
+export type EbookLineBubble = (typeof LINE_BUBBLES)[number]
+
+export const EXERCISE_GROUP_MEDIA_PLACEMENTS = ['left', 'above'] as const
+export type ExerciseGroupMediaPlacement = (typeof EXERCISE_GROUP_MEDIA_PLACEMENTS)[number]
+
+export const BLOCK_FRAME_STYLES = ['dotted'] as const
+export type EbookBlockFrameStyle = (typeof BLOCK_FRAME_STYLES)[number]
+
+export const DIAGRAM_LABEL_STYLES = ['plain'] as const
+export type EbookDiagramLabelStyle = (typeof DIAGRAM_LABEL_STYLES)[number]
+
+/** Where the translation of a diagram label is printed; a diagram that prints none leaves it out. */
+export const DIAGRAM_LABEL_TRANSLATIONS = ['below'] as const
+export type EbookDiagramLabelTranslation = (typeof DIAGRAM_LABEL_TRANSLATIONS)[number]
+
+/** Side of the picture when it is printed next to the block that follows it. */
+export const PICTURE_SIDES = ['left', 'right'] as const
+export type EbookPictureSide = (typeof PICTURE_SIDES)[number]
+
+const widthPercentSchema = z.number().int().min(20).max(100).optional()
+
+function refineBubblesFirst(lines: ReadonlyArray<{ bubble?: EbookLineBubble }>, ctx: z.RefinementCtx): void {
+  let sentenceSeen = false
+  lines.forEach((line, idx) => {
+    if (line.bubble === undefined) sentenceSeen = true
+    else if (sentenceSeen) {
+      ctx.addIssue({ code: 'custom', path: ['lines', idx, 'bubble'], message: 'picture bubbles are read before the sentence, so bubble lines come first' })
+    }
+  })
+}
 
 export const pageNoteBlockSchema = blockBaseSchema.extend({
   kind: z.literal('page-note'),
@@ -64,6 +118,14 @@ export const pageNoteBlockSchema = blockBaseSchema.extend({
     title: z.string().trim().min(1).optional(),
     body: z.string().optional(),
     continuation: z.boolean().optional(),
+    translationPlacement: z.enum(TRANSLATION_PLACEMENTS).optional(),
+    marker: z
+      .string()
+      .trim()
+      .min(1)
+      .refine((marker) => Array.from(marker).length <= 4, 'marker is 1 to 4 characters')
+      .optional(),
+    level: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
   }),
 })
 
@@ -99,13 +161,23 @@ export const glossaryBoxBlockSchema = blockBaseSchema.extend({
   }),
 })
 
-export const dialogueLineSchema = z.object({
-  lineId: scopedIdSchema,
-  speakerId: scopedIdSchema,
-  text: z.string().trim().min(1),
-  audioCue: ebookAudioCueSchema.optional(),
-  highlightedTerms: z.array(highlightedTermSchema).optional(),
-})
+export const dialogueLineSchema = z
+  .object({
+    lineId: scopedIdSchema,
+    speakerId: scopedIdSchema,
+    text: z.string().trim().min(1),
+    audioCue: ebookAudioCueSchema.optional(),
+    highlightedTerms: z.array(highlightedTermSchema).optional(),
+    assetId: mediaAssetIdSchema.optional(),
+    alt: z.string().trim().min(1).optional(),
+    groupStart: z.boolean().optional(),
+    bubble: z.enum(LINE_BUBBLES).optional(),
+  })
+  .superRefine((line, ctx) => {
+    if (line.alt !== undefined && line.assetId === undefined) {
+      ctx.addIssue({ code: 'custom', path: ['alt'], message: 'alt describes the line picture, so it needs assetId' })
+    }
+  })
 
 export const dialogueBlockSchema = blockBaseSchema.extend({
   kind: z.literal('dialogue'),
@@ -147,6 +219,7 @@ export const readingPassageBlockSchema = blockBaseSchema.extend({
     .object({
       title: z.string().trim().min(1).optional(),
       audioCue: ebookAudioCueSchema.optional(),
+      columns: z.union([z.literal(2), z.literal(3)]).optional(),
       paragraphs: z.array(readingPassageParagraphSchema).min(1),
     })
     .superRefine((payload, ctx) => {
@@ -183,30 +256,95 @@ export const grammarBoxBlockSchema = blockBaseSchema.extend({
 export const EXAMPLE_BOX_VARIANTS = ['default', 'bogi', 'ordering', 'spiral-outline'] as const
 export type EbookExampleBoxVariant = (typeof EXAMPLE_BOX_VARIANTS)[number]
 
+function checkExampleColumns(
+  payload: { columns?: number; lines: ReadonlyArray<{ role?: string; column?: number }> },
+  ctx: z.RefinementCtx,
+): void {
+  if (!payload.lines.some((line) => line.column !== undefined)) return
+  if (payload.columns === undefined) {
+    ctx.addIssue({ code: 'custom', path: ['columns'], message: 'lines[].column needs columns on the example-box' })
+    return
+  }
+  for (const [idx, line] of payload.lines.entries()) {
+    if (line.role === 'caption') continue
+    const path = ['lines', idx, 'column']
+    if (line.column === undefined) {
+      ctx.addIssue({ code: 'custom', path, message: 'column must be declared on every line once one line declares it' })
+    } else if (line.column > payload.columns) {
+      ctx.addIssue({ code: 'custom', path, message: `column ${String(line.column)} exceeds columns ${String(payload.columns)}` })
+    }
+  }
+}
+
 export const exampleBoxBlockSchema = blockBaseSchema.extend({
   kind: z.literal('example-box'),
   payload: z.object({
     label: z.string().trim().min(1).optional(),
     variant: z.enum(EXAMPLE_BOX_VARIANTS).optional(),
+    columns: z.union([z.literal(2), z.literal(3)]).optional(),
+    translationPlacement: z.enum(TRANSLATION_PLACEMENTS).optional(),
+    widthPercent: widthPercentSchema,
+    /** Width of the picture column of lines with a picture, in percent of the block. */
+    mediaWidthPercent: widthPercentSchema,
+    frameStyle: z.enum(BLOCK_FRAME_STYLES).optional(),
     lines: z
       .array(
-        z.object({
-          lineId: scopedIdSchema,
-          speaker: z.string().trim().min(1).optional(),
-          text: z.string().trim().min(1),
-          audioCue: ebookAudioCueSchema.optional(),
-          role: z.enum(['callout', 'caption']).optional(),
-        }),
+        z
+          .object({
+            lineId: scopedIdSchema,
+            speaker: z.string().trim().min(1).optional(),
+            text: z.string().trim().min(1),
+            audioCue: ebookAudioCueSchema.optional(),
+            role: z.enum(['callout', 'caption']).optional(),
+            assetId: mediaAssetIdSchema.optional(),
+            alt: z.string().trim().min(1).optional(),
+            groupStart: z.boolean().optional(),
+            bullet: z.boolean().optional(),
+            column: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
+          })
+          .superRefine((line, ctx) => {
+            if (line.alt !== undefined && line.assetId === undefined) {
+              ctx.addIssue({ code: 'custom', path: ['alt'], message: 'alt describes the line picture, so it needs assetId' })
+            }
+          }),
       )
       .min(1),
-  }),
+  }).superRefine(checkExampleColumns),
 })
 
-export const cueTableRichCellSchema = z.object({
-  text: z.string(),
-  audioCue: ebookAudioCueSchema.optional(),
-  vocabId: scopedIdSchema.optional(),
-})
+export const cueTableCellLineSchema = z
+  .object({
+    lineId: scopedIdSchema,
+    speaker: z.string().trim().min(1).max(12).optional(),
+    groupStart: z.boolean().optional(),
+    text: z.string(),
+    assetId: mediaAssetIdSchema.optional(),
+    alt: z.string().trim().min(1).optional(),
+  })
+  .superRefine((line, ctx) => {
+    if (line.alt !== undefined && line.assetId === undefined) {
+      ctx.addIssue({ code: 'custom', path: ['alt'], message: 'alt describes the cell line picture, so it needs assetId' })
+    }
+  })
+
+export const cueTableRichCellSchema = z
+  .object({
+    text: z.string(),
+    cellId: scopedIdSchema.refine((id) => !id.includes(':'), 'cellId cannot use ":"').optional(),
+    lines: z.array(cueTableCellLineSchema).min(1).optional(),
+    audioCue: ebookAudioCueSchema.optional(),
+    vocabId: scopedIdSchema.optional(),
+    assetId: mediaAssetIdSchema.optional(),
+    alt: z.string().trim().min(1).optional(),
+    tone: z.string().trim().min(1).optional(),
+    rowSpan: z.number().int().min(1).optional(),
+    colSpan: z.number().int().min(1).optional(),
+  })
+  .superRefine((cell, ctx) => {
+    if (cell.alt !== undefined && cell.assetId === undefined) {
+      ctx.addIssue({ code: 'custom', path: ['alt'], message: 'alt describes the cell picture, so it needs assetId' })
+    }
+  })
 
 export const cueTableCellSchema = z.union([z.string(), cueTableRichCellSchema])
 export type EbookCueTableCell = z.infer<typeof cueTableCellSchema>
@@ -375,6 +513,128 @@ function refineTableGroups(
 export const CUE_TABLE_LAYOUTS = ['default', 'two-col', 'vocab-columns'] as const
 export type EbookCueTableLayout = (typeof CUE_TABLE_LAYOUTS)[number]
 
+function refineCueTableSpans(
+  payload: {
+    headers: readonly string[]
+    headerCells?: readonly EbookCueTableCell[]
+    rows: ReadonlyArray<{ group?: string; subGroup?: string; cells: readonly EbookCueTableCell[] }>
+  },
+  ctx: z.RefinementCtx,
+): void {
+  const numCols = payload.headers.length
+  const seenCellIds = new Set<string>()
+  const checkCellId = (cell: EbookCueTableCell, path: Array<string | number>) => {
+    if (typeof cell === 'string' || cell.cellId === undefined) return
+    if (seenCellIds.has(cell.cellId)) {
+      ctx.addIssue({ code: 'custom', path: [...path, 'cellId'], message: `duplicate cellId "${cell.cellId}" in cue-table` })
+    }
+    seenCellIds.add(cell.cellId)
+  }
+
+  if (payload.headerCells !== undefined) {
+    let headerCols = 0
+    payload.headerCells.forEach((cell, idx) => {
+      checkCellId(cell, ['headerCells', idx])
+      if (typeof cell !== 'string') {
+        if ((cell.rowSpan ?? 1) > 1) {
+          ctx.addIssue({ code: 'custom', path: ['headerCells', idx, 'rowSpan'], message: 'headerCells cannot span multiple rows' })
+        }
+        headerCols += cell.colSpan ?? 1
+      } else {
+        headerCols += 1
+      }
+    })
+    if (headerCols !== numCols) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['headerCells'],
+        message: `headerCells cover ${String(headerCols)} columns but there are ${String(numCols)} headers`,
+      })
+    }
+  }
+
+  let hasExplicitSpans = false
+  let hasRowGroups = false
+  payload.rows.forEach((row, rowIdx) => {
+    if (row.group !== undefined || row.subGroup !== undefined) hasRowGroups = true
+    row.cells.forEach((cell, cellIdx) => {
+      checkCellId(cell, ['rows', rowIdx, 'cells', cellIdx])
+      if (typeof cell !== 'string' && (cell.rowSpan !== undefined || cell.colSpan !== undefined)) {
+        hasExplicitSpans = true
+      }
+    })
+  })
+
+  if (!hasExplicitSpans) return
+
+  if (hasRowGroups) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['rows'],
+      message: 'rowSpan/colSpan cannot be combined with row group or subGroup',
+    })
+    return
+  }
+
+  const numRows = payload.rows.length
+  const occupied: boolean[][] = Array.from({ length: numRows }, () => Array.from({ length: numCols }, () => false))
+
+  payload.rows.forEach((row, rowIdx) => {
+    let col = 0
+    row.cells.forEach((cell, cellIdx) => {
+      while (col < numCols && occupied[rowIdx]![col]) col += 1
+      const rs = typeof cell === 'string' ? 1 : (cell.rowSpan ?? 1)
+      const cs = typeof cell === 'string' ? 1 : (cell.colSpan ?? 1)
+      if (col >= numCols) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['rows', rowIdx, 'cells', cellIdx],
+          message: `row ${String(rowIdx)} has more cells than the ${String(numCols)} table columns`,
+        })
+        return
+      }
+      if (col + cs > numCols) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['rows', rowIdx, 'cells', cellIdx, 'colSpan'],
+          message: `colSpan ${String(cs)} from column ${String(col)} exceeds ${String(numCols)} columns`,
+        })
+      }
+      if (rowIdx + rs > numRows) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['rows', rowIdx, 'cells', cellIdx, 'rowSpan'],
+          message: `rowSpan ${String(rs)} from row ${String(rowIdx)} exceeds ${String(numRows)} rows`,
+        })
+      }
+      const rEnd = Math.min(numRows, rowIdx + rs)
+      const cEnd = Math.min(numCols, col + cs)
+      let overlapped = false
+      for (let r = rowIdx; r < rEnd; r += 1) {
+        for (let c = col; c < cEnd; c += 1) {
+          if (occupied[r]![c]) overlapped = true
+          occupied[r]![c] = true
+        }
+      }
+      if (overlapped) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['rows', rowIdx, 'cells', cellIdx],
+          message: 'cell rowSpan/colSpan overlaps another spanned cell',
+        })
+      }
+      col += cs
+    })
+    if (occupied[rowIdx]!.some((filled) => !filled)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['rows', rowIdx, 'cells'],
+        message: `row ${String(rowIdx)} does not cover all ${String(numCols)} table columns`,
+      })
+    }
+  })
+}
+
 export const cueTableBlockSchema = blockBaseSchema.extend({
   kind: z.literal('cue-table'),
   payload: z
@@ -382,10 +642,16 @@ export const cueTableBlockSchema = blockBaseSchema.extend({
       caption: z.string().trim().min(1).optional(),
       badge: z.string().trim().min(1).max(60).optional(),
       footnote: z.string().trim().min(1).max(200).optional(),
+      audioCue: ebookAudioCueSchema.optional(),
       layout: z.enum(CUE_TABLE_LAYOUTS).optional(),
+      translationPlacement: z.enum(TRANSLATION_PLACEMENTS).optional(),
+      widthPercent: widthPercentSchema,
       columnGroups: z.array(tableColumnGroupSchema).min(1).optional(),
       headers: z.array(z.string().trim().min(1)).min(1),
+      headerCells: z.array(cueTableCellSchema).min(1).optional(),
       headerHidden: z.boolean().optional(),
+      rowHeader: z.boolean().optional(),
+      headerColumns: z.number().int().min(0).optional(),
       rows: z
         .array(
           z.object({
@@ -398,8 +664,16 @@ export const cueTableBlockSchema = blockBaseSchema.extend({
         .min(1),
     })
     .superRefine((payload, ctx) => {
+      if (payload.headerColumns !== undefined && payload.headerColumns > payload.headers.length) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['headerColumns'],
+          message: `headerColumns (${String(payload.headerColumns)}) cannot exceed the ${String(payload.headers.length)} table columns`,
+        })
+      }
       refineTableGroups(payload, ctx, () => true)
       refineCueTableSubGroups(payload, ctx)
+      refineCueTableSpans(payload, ctx)
     }),
 })
 
@@ -421,6 +695,9 @@ export const hangeulStrokeTableBlockSchema = blockBaseSchema.extend({
   }),
 })
 
+export const EXERCISE_FILL_BLANK_SIZES = ['xs', 's', 'm', 'l', 'line', 'rest'] as const
+export type ExerciseFillBlankSize = (typeof EXERCISE_FILL_BLANK_SIZES)[number]
+
 export const exerciseFillSegmentSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('text'),
@@ -432,16 +709,53 @@ export const exerciseFillSegmentSchema = z.discriminatedUnion('kind', [
     acceptedAnswers: z.array(z.string().trim().min(1)).min(1).optional(),
     open: z.boolean().optional(),
     sampleAnswer: z.string().trim().min(1).optional(),
+    hint: z.string().trim().min(1).optional(),
+    label: z.string().trim().min(1).optional(),
+    labelPlacement: z.enum(BLANK_LABEL_PLACEMENTS).optional(),
+    given: z.boolean().optional(),
+    size: z.enum(EXERCISE_FILL_BLANK_SIZES).optional(),
   }),
   z.object({
     kind: z.literal('choice'),
     choiceId: scopedIdSchema.refine((id) => !id.includes(':'), 'choiceId cannot use ":"'),
     options: z.array(z.object({ optionId: scopedIdSchema, label: z.string().trim().min(1) })).min(2),
     correctOptionId: scopedIdSchema,
+    hint: z.string().trim().min(1).optional(),
+    label: z.string().trim().min(1).optional(),
+    labelPlacement: z.enum(BLANK_LABEL_PLACEMENTS).optional(),
+    given: z.boolean().optional(),
   }),
 ])
 
 export type ExerciseFillSegment = z.infer<typeof exerciseFillSegmentSchema>
+
+export const exerciseFillLineSchema = z.object({
+  lineId: scopedIdSchema,
+  speaker: z.string().trim().min(1).optional(),
+  bubble: z.enum(LINE_BUBBLES).optional(),
+  segments: z.array(exerciseFillSegmentSchema).min(1),
+})
+
+export type ExerciseFillLine = z.infer<typeof exerciseFillLineSchema>
+
+export function exerciseFillItemSegments(item: {
+  segments?: readonly ExerciseFillSegment[]
+  lines?: ReadonlyArray<{ segments: readonly ExerciseFillSegment[] }>
+}): readonly ExerciseFillSegment[] {
+  if (item.lines !== undefined) return item.lines.flatMap((line) => line.segments)
+  return item.segments ?? []
+}
+
+export function isExerciseFillAllGivenItem(item: {
+  isContext?: boolean
+  segments?: readonly ExerciseFillSegment[]
+  lines?: ReadonlyArray<{ segments: readonly ExerciseFillSegment[] }>
+}): boolean {
+  if (item.isContext === true) return false
+  if (item.segments === undefined && item.lines === undefined) return false
+  const answerSegs = exerciseFillItemSegments(item).filter((seg) => seg.kind !== 'text')
+  return answerSegs.length > 0 && answerSegs.every((seg) => seg.given === true)
+}
 
 export function exerciseFillSegmentAnswerId(segment: ExerciseFillSegment): string | null {
   if (segment.kind === 'blank') return segment.blankId
@@ -460,17 +774,42 @@ function exerciseItemGroupSchema<T extends z.ZodType<{ itemId: string }>>(item: 
   return z.object({ ...exerciseItemGroupFields, items: z.array(item).min(1) })
 }
 
+function exerciseFillItemGroupSchema<T extends z.ZodType<{ itemId: string }>>(item: T) {
+  return z.object({
+    ...exerciseItemGroupFields,
+    materialBlockIds: z.array(scopedIdSchema).min(1).max(6).optional(),
+    numberHidden: z.boolean().optional(),
+    mediaPlacement: z.enum(EXERCISE_GROUP_MEDIA_PLACEMENTS).optional(),
+    mediaWidthPercent: widthPercentSchema,
+    items: z.array(item).min(1),
+  })
+}
+
 export interface ExerciseItemGroup {
   groupId: string
   itemIds: readonly string[]
   prompt?: string
   assetId?: string
   alt?: string
+  materialBlockIds?: readonly string[]
+  numberHidden?: boolean
+  mediaPlacement?: ExerciseGroupMediaPlacement
+  mediaWidthPercent?: number
 }
 
 interface GroupedPayload<T> {
   items?: readonly T[]
-  groups?: ReadonlyArray<{ groupId: string; prompt?: string; assetId?: string; alt?: string; items: readonly T[] }>
+  groups?: ReadonlyArray<{
+    groupId: string
+    prompt?: string
+    assetId?: string
+    alt?: string
+    materialBlockIds?: readonly string[]
+    numberHidden?: boolean
+    mediaPlacement?: ExerciseGroupMediaPlacement
+    mediaWidthPercent?: number
+    items: readonly T[]
+  }>
 }
 
 type GroupedItem<P> = P extends { items?: ReadonlyArray<infer T> } ? T : never
@@ -487,6 +826,10 @@ export function exerciseBlockGroups<T extends { itemId: string }>(payload: Group
     ...(group.prompt === undefined ? {} : { prompt: group.prompt }),
     ...(group.assetId === undefined ? {} : { assetId: group.assetId }),
     ...(group.alt === undefined ? {} : { alt: group.alt }),
+    ...(group.materialBlockIds === undefined ? {} : { materialBlockIds: group.materialBlockIds }),
+    ...(group.numberHidden === undefined ? {} : { numberHidden: group.numberHidden }),
+    ...(group.mediaPlacement === undefined ? {} : { mediaPlacement: group.mediaPlacement }),
+    ...(group.mediaWidthPercent === undefined ? {} : { mediaWidthPercent: group.mediaWidthPercent }),
   }))
 }
 
@@ -528,11 +871,16 @@ export function refineExerciseItemGroups(
       ctx.addIssue({ code: 'custom', path: ['payload', 'groups', groupIdx, 'groupId'], message: `duplicate groupId "${group.groupId}"` })
     }
     seenGroupIds.add(group.groupId)
-    if (group.prompt === undefined && group.assetId === undefined) {
-      ctx.addIssue({ code: 'custom', path: ['payload', 'groups', groupIdx], message: 'a group needs a prompt or a picture' })
+    if (group.prompt === undefined && group.assetId === undefined && (group.materialBlockIds === undefined || group.materialBlockIds.length === 0)) {
+      ctx.addIssue({ code: 'custom', path: ['payload', 'groups', groupIdx], message: 'a group needs a prompt, a picture, or materialBlockIds' })
     }
     if (group.alt !== undefined && group.assetId === undefined) {
       ctx.addIssue({ code: 'custom', path: ['payload', 'groups', groupIdx, 'alt'], message: 'alt describes the group picture, so it needs assetId' })
+    }
+    for (const field of ['mediaPlacement', 'mediaWidthPercent'] as const) {
+      if (group[field] !== undefined && group.assetId === undefined) {
+        ctx.addIssue({ code: 'custom', path: ['payload', 'groups', groupIdx, field], message: `${field} places the group picture, so it needs assetId` })
+      }
     }
     if (group.items.every((item) => isExerciseFillContextItem(item))) {
       ctx.addIssue({ code: 'custom', path: ['payload', 'groups', groupIdx, 'items'], message: 'a group needs at least one item to answer' })
@@ -544,28 +892,31 @@ interface ExerciseFillContextCandidate {
   itemId: string
   acceptedAnswers?: readonly string[]
   segments?: readonly ExerciseFillSegment[]
+  lines?: ReadonlyArray<{ segments: readonly ExerciseFillSegment[] }>
 }
 
 function refineExerciseFillContextItem(item: ExerciseFillContextCandidate, ctx: z.RefinementCtx): void {
-  if (item.segments === undefined) {
+  if (item.segments === undefined && item.lines === undefined) {
     ctx.addIssue({
       code: 'custom',
       path: ['segments'],
       message: `Context exercise-fill item "${item.itemId}" requires text-only segments`,
     })
   } else {
-    if (item.segments.some((segment) => segment.kind !== 'text')) {
+    const segs = exerciseFillItemSegments(item)
+    const targetPath = item.lines !== undefined ? ['lines'] : ['segments']
+    if (segs.some((segment) => segment.kind !== 'text')) {
       ctx.addIssue({
         code: 'custom',
-        path: ['segments'],
+        path: targetPath,
         message: `Context exercise-fill item "${item.itemId}" must not contain blank or choice segments`,
       })
     }
-    const hasText = item.segments.some((segment) => segment.kind === 'text' && segment.text.trim().length > 0)
+    const hasText = segs.some((segment) => segment.kind === 'text' && segment.text.trim().length > 0)
     if (!hasText) {
       ctx.addIssue({
         code: 'custom',
-        path: ['segments'],
+        path: targetPath,
         message: `Context exercise-fill item "${item.itemId}" requires at least one non-empty text segment`,
       })
     }
@@ -587,11 +938,47 @@ export function isOpenFillBlank(segment: ExerciseFillSegment): boolean {
   return segment.kind === 'blank' && segment.open === true
 }
 
+function inlineNodesHaveUnderline(nodes: readonly InlineNode[]): boolean {
+  for (const node of nodes) {
+    if (node.kind === 'underline') return true
+    if ('children' in node && inlineNodesHaveUnderline(node.children)) return true
+  }
+  return false
+}
+
+function refineTargetLabelPlacements(
+  segments: readonly ExerciseFillSegment[],
+  basePath: Array<string | number>,
+  ctx: z.RefinementCtx,
+): void {
+  segments.forEach((segment, segIdx) => {
+    if (segment.kind === 'text' || segment.labelPlacement !== 'target') return
+    if (segment.label === undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: [...basePath, segIdx, 'label'],
+        message: 'labelPlacement "target" requires a label on the blank or choice segment',
+      })
+    }
+    const prev = segIdx > 0 ? segments[segIdx - 1] : undefined
+    if (prev === undefined || prev.kind !== 'text' || !inlineNodesHaveUnderline(parseInlineNodes(prev.text))) {
+      ctx.addIssue({
+        code: 'custom',
+        path: [...basePath, segIdx, 'labelPlacement'],
+        message: 'labelPlacement "target" requires the immediately preceding text segment to contain an underlined __...__ span',
+      })
+    }
+  })
+}
+
 function refineFillBlankSegment(
   segment: Extract<ExerciseFillSegment, { kind: 'blank' }>,
   path: Array<string | number>,
   ctx: z.RefinementCtx,
 ): void {
+  if (segment.given === true && segment.open === true) {
+    ctx.addIssue({ code: 'custom', path: [...path, 'given'], message: 'a given blank cannot be open' })
+  }
   if (segment.open === true) {
     if (segment.acceptedAnswers !== undefined) {
       ctx.addIssue({ code: 'custom', path: [...path, 'acceptedAnswers'], message: 'an open blank is not graded, so it has no acceptedAnswers' })
@@ -610,33 +997,56 @@ export const exerciseFillItemSchema = z
   .object({
     itemId: scopedIdSchema,
     isContext: z.boolean().optional(),
+    sourceLabel: z.string().trim().min(1).max(8).optional(),
     prompt: z.string().trim().min(1).optional(),
     promptBefore: z.string().optional(),
     promptAfter: z.string().optional(),
     acceptedAnswers: z.array(z.string().trim().min(1)).min(1).optional(),
     segments: z.array(exerciseFillSegmentSchema).min(1).optional(),
+    lines: z.array(exerciseFillLineSchema).min(1).optional(),
     speaker: z.string().trim().min(1).optional(),
     caseSensitive: z.boolean().optional(),
     ignorePunctuation: z.boolean().optional(),
+    ignoreWhitespace: z.boolean().optional(),
     hint: z.string().trim().min(1).optional(),
     assetId: mediaAssetIdSchema.optional(),
+    alt: z.string().trim().min(1).optional(),
+    /** Names the book prints on the picture of this item, from left to right. */
+    pictureNames: z.array(z.string().trim().min(1)).min(1).max(4).optional(),
     flagCode: flagCodeSchema.optional(),
     audioCue: ebookAudioCueSchema.optional(),
   })
   .superRefine((item, ctx) => {
+    if (item.alt !== undefined && item.assetId === undefined) {
+      ctx.addIssue({ code: 'custom', path: ['alt'], message: 'alt describes the item picture, so it needs assetId' })
+    }
+    if (item.pictureNames !== undefined && item.assetId === undefined) {
+      ctx.addIssue({ code: 'custom', path: ['pictureNames'], message: 'pictureNames are printed on the item picture, so they need assetId' })
+    }
+    if (item.lines !== undefined && item.segments !== undefined) {
+      ctx.addIssue({ code: 'custom', path: ['lines'], message: 'an exercise-fill item cannot define both lines and segments' })
+      return
+    }
+    refineBubblesFirst(item.lines ?? [], ctx)
     if (item.isContext === true) {
       refineExerciseFillContextItem(item, ctx)
       return
     }
-    if (item.segments !== undefined) {
-      const answerIds = item.segments.flatMap((segment) => {
+    if (item.segments !== undefined || item.lines !== undefined) {
+      const segEntries: Array<{ segment: ExerciseFillSegment; path: Array<string | number> }> =
+        item.lines !== undefined
+          ? item.lines.flatMap((line, lineIdx) =>
+              line.segments.map((segment, segIdx) => ({ segment, path: ['lines', lineIdx, 'segments', segIdx] })),
+            )
+          : (item.segments ?? []).map((segment, segIdx) => ({ segment, path: ['segments', segIdx] }))
+      const answerIds = segEntries.flatMap(({ segment }) => {
         const id = exerciseFillSegmentAnswerId(segment)
         return id === null ? [] : [id]
       })
       if (answerIds.length === 0) {
         ctx.addIssue({
           code: 'custom',
-          path: ['segments'],
+          path: [item.lines !== undefined ? 'lines' : 'segments'],
           message: 'segments must include at least one blank or choice segment',
         })
       }
@@ -645,27 +1055,32 @@ export const exerciseFillItemSchema = z
         if (seenAnswerIds.has(answerId)) {
           ctx.addIssue({
             code: 'custom',
-            path: ['segments'],
+            path: [item.lines !== undefined ? 'lines' : 'segments'],
             message: `Duplicate blankId or choiceId "${answerId}" within item "${item.itemId}"`,
           })
         }
         seenAnswerIds.add(answerId)
       }
-      item.segments.forEach((segment, segIdx) => {
-        if (segment.kind === 'blank') refineFillBlankSegment(segment, ['segments', segIdx], ctx)
-        if (segment.kind !== 'choice') return
+      if (item.lines !== undefined) {
+        item.lines.forEach((line, lineIdx) => refineTargetLabelPlacements(line.segments, ['lines', lineIdx, 'segments'], ctx))
+      } else if (item.segments !== undefined) {
+        refineTargetLabelPlacements(item.segments, ['segments'], ctx)
+      }
+      for (const { segment, path } of segEntries) {
+        if (segment.kind === 'blank') refineFillBlankSegment(segment, path, ctx)
+        if (segment.kind !== 'choice') continue
         const optionIds = segment.options.map((opt) => opt.optionId)
         if (new Set(optionIds).size !== optionIds.length) {
-          ctx.addIssue({ code: 'custom', path: ['segments', segIdx, 'options'], message: 'choice segment options must have unique optionIds' })
+          ctx.addIssue({ code: 'custom', path: [...path, 'options'], message: 'choice segment options must have unique optionIds' })
         }
         if (!optionIds.includes(segment.correctOptionId)) {
           ctx.addIssue({
             code: 'custom',
-            path: ['segments', segIdx, 'correctOptionId'],
+            path: [...path, 'correctOptionId'],
             message: `correctOptionId "${segment.correctOptionId}" does not exist in the choice segment options`,
           })
         }
-      })
+      }
       return
     }
 
@@ -685,20 +1100,50 @@ export const exerciseFillItemSchema = z
     }
   })
 
+export function hasNonGivenFillTarget(items: ReadonlyArray<z.infer<typeof exerciseFillItemSchema>>): boolean {
+  for (const item of items) {
+    if (item.isContext === true) continue
+    if (item.segments === undefined && item.lines === undefined) return true
+    if (exerciseFillItemSegments(item).some((seg) => seg.kind !== 'text' && seg.given !== true)) return true
+  }
+  return false
+}
+
+export function hasGivenFillTarget(items: ReadonlyArray<z.infer<typeof exerciseFillItemSchema>>): boolean {
+  for (const item of items) {
+    if (item.isContext === true) continue
+    if (item.segments !== undefined || item.lines !== undefined) {
+      if (exerciseFillItemSegments(item).some((seg) => seg.kind !== 'text' && seg.given === true)) return true
+    }
+  }
+  return false
+}
+
 export const exerciseFillBlockSchema = exerciseBaseSchema.extend({
   kind: z.literal('exercise-fill'),
   payload: z.object({
     prompt: z.string().trim().min(1).optional(),
+    continuedPrompt: z.boolean().optional(),
+    promptPlacement: z.enum(EXERCISE_PROMPT_PLACEMENTS).optional(),
     audioCue: ebookAudioCueSchema.optional(),
     layout: z.enum(['sentences', 'dialogue']).optional(),
+    columns: z.union([z.literal(2), z.literal(3)]).optional(),
+    surface: z.string().trim().min(1).optional(),
+    mediaSize: z.literal('large').optional(),
+    mediaPlacement: z.literal('above').optional(),
+    materialBlockIds: z.array(scopedIdSchema).min(1).optional(),
     wordBank: z.array(z.string().trim().min(1)).optional(),
     items: z.array(exerciseFillItemSchema).min(1).optional(),
-    groups: z.array(exerciseItemGroupSchema(exerciseFillItemSchema)).optional(),
+    groups: z.array(exerciseFillItemGroupSchema(exerciseFillItemSchema)).optional(),
   }),
 }).superRefine((block, ctx) => {
   refineExerciseItemGroups(block, ctx)
   if (block.payload.groups !== undefined && block.payload.layout === 'dialogue') {
     ctx.addIssue({ code: 'custom', path: ['payload', 'groups'], message: 'groups cannot be used with the dialogue layout' })
+  }
+  const items = exerciseBlockItems(block.payload)
+  if (items.length > 0 && !hasNonGivenFillTarget(items) && !hasGivenFillTarget(items)) {
+    ctx.addIssue({ code: 'custom', path: ['payload'], message: 'exercise-fill block must have at least one non-given item to answer' })
   }
 })
 
@@ -711,22 +1156,37 @@ export const exerciseChoiceOptionSchema = z.object({
   chart: chartPayloadSchema.optional(),
 })
 
+export const exerciseChoiceLineSchema = z.object({
+  lineId: scopedIdSchema,
+  speaker: z.string().trim().min(1).optional(),
+  bubble: z.enum(LINE_BUBBLES).optional(),
+  text: z.string().trim().min(1),
+})
+
 export const exerciseChoiceItemSchema = z
   .object({
     itemId: scopedIdSchema,
     prompt: z.string().trim().min(1).optional(),
+    lines: z.array(exerciseChoiceLineSchema).min(1).optional(),
     multiple: z.boolean().optional(),
     ungraded: z.boolean().optional(),
+    given: z.boolean().optional(),
     choiceLayout: z.enum(['stack', 'row']).optional(),
     options: z.array(exerciseChoiceOptionSchema).min(2),
     correctOptionIds: z.array(scopedIdSchema).min(1).optional(),
+    correction: z.string().trim().min(1).optional(),
     hint: z.string().trim().min(1).optional(),
     assetId: mediaAssetIdSchema.optional(),
+    alt: z.string().trim().min(1).optional(),
     flagCode: flagCodeSchema.optional(),
     audioCue: ebookAudioCueSchema.optional(),
     ...exerciseItemSourceFields,
   })
   .superRefine((item, ctx) => {
+    if (item.alt !== undefined && item.assetId === undefined) {
+      ctx.addIssue({ code: 'custom', path: ['alt'], message: 'alt describes the item picture, so it needs assetId' })
+    }
+    refineBubblesFirst(item.lines ?? [], ctx)
     const optionSet = new Set(item.options.map((opt) => opt.optionId))
     item.options.forEach((opt, optIdx) => {
       if (opt.chart !== undefined && (opt.assetId !== undefined || opt.assetIds !== undefined || opt.flagCode !== undefined)) {
@@ -740,6 +1200,9 @@ export const exerciseChoiceItemSchema = z
         ctx.addIssue({ code: 'custom', path: ['options', optIdx, 'assetIds'], message: 'assetIds must not repeat an asset' })
       }
     })
+    if (item.given === true && item.ungraded === true) {
+      ctx.addIssue({ code: 'custom', path: ['given'], message: 'a given choice item cannot be ungraded' })
+    }
     if (item.ungraded === true) {
       if (item.correctOptionIds !== undefined) {
         ctx.addIssue({ code: 'custom', path: ['correctOptionIds'], message: 'an ungraded item has no correctOptionIds' })
@@ -772,37 +1235,75 @@ export const exerciseChoiceBlockSchema = exerciseBaseSchema.extend({
   kind: z.literal('exercise-choice'),
   payload: z.object({
     prompt: z.string().trim().min(1).optional(),
+    continuedPrompt: z.boolean().optional(),
     audioCue: ebookAudioCueSchema.optional(),
+    mediaSize: z.literal('large').optional(),
+    materialBlockIds: z.array(scopedIdSchema).min(1).optional(),
     items: z.array(exerciseChoiceItemSchema).min(1).optional(),
     groups: z.array(exerciseItemGroupSchema(exerciseChoiceItemSchema)).optional(),
   }),
-}).superRefine(refineExerciseItemGroups)
+}).superRefine((block, ctx) => {
+  refineExerciseItemGroups(block, ctx)
+  const items = exerciseBlockItems(block.payload)
+  if (items.length > 0 && items.every((item) => item.given === true)) {
+    ctx.addIssue({ code: 'custom', path: ['payload'], message: 'exercise-choice block must have at least one non-given item to answer' })
+  }
+})
 
 export const exerciseMatchBlockSchema = exerciseBaseSchema.extend({
   kind: z.literal('exercise-match'),
   payload: z
     .object({
       prompt: z.string().trim().min(1).optional(),
+      continuedPrompt: z.boolean().optional(),
       audioCue: ebookAudioCueSchema.optional(),
+      mediaSize: z.literal('large').optional(),
+      materialBlockIds: z.array(scopedIdSchema).min(1).optional(),
+      wordBank: z.array(z.string().trim().min(1)).optional(),
+      columnHeads: z.tuple([z.string().trim().min(1), z.string().trim().min(1)]).optional(),
       leftItems: z
         .array(
-          z.object({
-            itemId: scopedIdSchema,
-            label: z.string().trim().min(1),
-            assetId: mediaAssetIdSchema.optional(),
-            flagCode: flagCodeSchema.optional(),
-            audioCue: ebookAudioCueSchema.optional(),
-          }),
+          z
+            .object({
+              itemId: scopedIdSchema,
+              sourceLabel: z.string().trim().min(1).max(8).optional(),
+              label: z.string().trim().min(1),
+              labelHidden: z.boolean().optional(),
+              given: z.boolean().optional(),
+              assetId: mediaAssetIdSchema.optional(),
+              alt: z.string().trim().min(1).optional(),
+              flagCode: flagCodeSchema.optional(),
+              audioCue: ebookAudioCueSchema.optional(),
+            })
+            .superRefine((item, ctx) => {
+              if (item.alt !== undefined && item.assetId === undefined) {
+                ctx.addIssue({ code: 'custom', path: ['alt'], message: 'alt describes the item picture, so it needs assetId' })
+              }
+              if (item.labelHidden === true && item.assetId === undefined && item.flagCode === undefined) {
+                ctx.addIssue({ code: 'custom', path: ['labelHidden'], message: 'labelHidden requires assetId or flagCode' })
+              }
+            }),
         )
         .min(2),
       rightOptions: z
         .array(
-          z.object({
-            optionId: scopedIdSchema,
-            label: z.string().trim().min(1),
-            assetId: mediaAssetIdSchema.optional(),
-            flagCode: flagCodeSchema.optional(),
-          }),
+          z
+            .object({
+              optionId: scopedIdSchema,
+              label: z.string().trim().min(1),
+              labelHidden: z.boolean().optional(),
+              assetId: mediaAssetIdSchema.optional(),
+              alt: z.string().trim().min(1).optional(),
+              flagCode: flagCodeSchema.optional(),
+            })
+            .superRefine((opt, ctx) => {
+              if (opt.alt !== undefined && opt.assetId === undefined) {
+                ctx.addIssue({ code: 'custom', path: ['alt'], message: 'alt describes the option picture, so it needs assetId' })
+              }
+              if (opt.labelHidden === true && opt.assetId === undefined && opt.flagCode === undefined) {
+                ctx.addIssue({ code: 'custom', path: ['labelHidden'], message: 'labelHidden requires assetId or flagCode' })
+              }
+            }),
         )
         .min(2),
       pairs: z
@@ -826,6 +1327,15 @@ export const exerciseMatchBlockSchema = exerciseBaseSchema.extend({
     .superRefine((payload, ctx) => {
       const leftSet = new Set(payload.leftItems.map((item) => item.itemId))
       const rightSet = new Set(payload.rightOptions.map((opt) => opt.optionId))
+      const pairedLeftIds = new Set(payload.pairs.map((pair) => pair.itemId))
+      if (payload.leftItems.every((item) => item.given === true)) {
+        ctx.addIssue({ code: 'custom', path: ['leftItems'], message: 'exercise-match block must have at least one non-given item to answer' })
+      }
+      payload.leftItems.forEach((item, idx) => {
+        if (item.given === true && !pairedLeftIds.has(item.itemId)) {
+          ctx.addIssue({ code: 'custom', path: ['leftItems', idx, 'given'], message: `given leftItem "${item.itemId}" must have a matching pair` })
+        }
+      })
       for (const pair of payload.pairs) {
         if (!leftSet.has(pair.itemId)) {
           ctx.addIssue({ code: 'custom', path: ['pairs'], message: `pair itemId "${pair.itemId}" not found in leftItems` })
@@ -889,9 +1399,13 @@ export const exerciseOrderItemSchema = z
     correctOrders: z.array(z.array(scopedIdSchema).min(2)).min(1),
     hint: z.string().trim().min(1).optional(),
     assetId: mediaAssetIdSchema.optional(),
+    alt: z.string().trim().min(1).optional(),
     audioCue: ebookAudioCueSchema.optional(),
   })
   .superRefine((item, ctx) => {
+    if (item.alt !== undefined && item.assetId === undefined) {
+      ctx.addIssue({ code: 'custom', path: ['alt'], message: 'alt describes the item picture, so it needs assetId' })
+    }
     const tokenIds = new Set(item.tokens.map((t) => t.optionId))
     for (const order of item.correctOrders) {
       if (order.length !== item.tokens.length || new Set(order).size !== item.tokens.length) {
@@ -910,7 +1424,10 @@ export const exerciseOrderBlockSchema = exerciseBaseSchema.extend({
   kind: z.literal('exercise-order'),
   payload: z.object({
     prompt: z.string().trim().min(1).optional(),
+    continuedPrompt: z.boolean().optional(),
     audioCue: ebookAudioCueSchema.optional(),
+    mediaSize: z.literal('large').optional(),
+    materialBlockIds: z.array(scopedIdSchema).min(1).optional(),
     items: z.array(exerciseOrderItemSchema).min(1),
   }),
 })
@@ -947,28 +1464,38 @@ export const exerciseWriteBlockSchema = exerciseBaseSchema.extend({
   kind: z.literal('exercise-write'),
   payload: z.object({
     prompt: z.string().trim().min(1).optional(),
+    continuedPrompt: z.boolean().optional(),
     audioCue: ebookAudioCueSchema.optional(),
+    mediaSize: z.literal('large').optional(),
+    materialBlockIds: z.array(scopedIdSchema).min(1).optional(),
     surface: z.enum(['default', 'notebook', 'translation', 'email', 'letter-pad']).optional(),
     replayOf: z.object({ blockId: scopedIdSchema }).strict().optional(),
     responseLanguage: z.string().regex(TRANSLATION_SOURCE_LANGUAGE_REGEX, 'responseLanguage must be a language code such as "vi"').optional(),
     items: z
       .array(
-        z.object({
-          itemId: scopedIdSchema,
-          prompt: z.string().trim().min(1).optional(),
-          minChars: z.number().int().min(1).optional(),
-          maxChars: z.number().int().min(1).optional(),
-          sampleAnswer: z.string().trim().min(1).optional(),
-          displayModelInGrid: z.boolean().optional(),
-          exampleGridLabel: z.string().trim().min(1).max(60).optional(),
-          exampleGridText: z.string().trim().min(1).max(160).optional(),
-          hint: z.string().trim().min(1).optional(),
-          assetId: mediaAssetIdSchema.optional(),
-          audioCue: ebookAudioCueSchema.optional(),
-          translationSource: translationSourceSchema.optional(),
-          cueChips: z.array(z.string().trim().min(1)).min(1).max(4).optional(),
-          ...exerciseItemSourceFields,
-        }),
+        z
+          .object({
+            itemId: scopedIdSchema,
+            prompt: z.string().trim().min(1).optional(),
+            minChars: z.number().int().min(1).optional(),
+            maxChars: z.number().int().min(1).optional(),
+            sampleAnswer: z.string().trim().min(1).optional(),
+            displayModelInGrid: z.boolean().optional(),
+            exampleGridLabel: z.string().trim().min(1).max(60).optional(),
+            exampleGridText: z.string().trim().min(1).max(160).optional(),
+            hint: z.string().trim().min(1).optional(),
+            assetId: mediaAssetIdSchema.optional(),
+            alt: z.string().trim().min(1).optional(),
+            audioCue: ebookAudioCueSchema.optional(),
+            translationSource: translationSourceSchema.optional(),
+            cueChips: z.array(z.string().trim().min(1)).min(1).max(4).optional(),
+            ...exerciseItemSourceFields,
+          })
+          .superRefine((item, ctx) => {
+            if (item.alt !== undefined && item.assetId === undefined) {
+              ctx.addIssue({ code: 'custom', path: ['alt'], message: 'alt describes the item picture, so it needs assetId' })
+            }
+          }),
       )
       .min(1),
   }),
@@ -1032,6 +1559,7 @@ export const exerciseTableCellSchema = z.discriminatedUnion('kind', [
     acceptedAnswers: z.array(z.string().trim().min(1)).optional(),
     caseSensitive: z.boolean().optional(),
     ignorePunctuation: z.boolean().optional(),
+    ignoreWhitespace: z.boolean().optional(),
   }),
   z.object({
     kind: z.literal('check'),
@@ -1061,6 +1589,7 @@ export const exerciseTableBlockSchema = exerciseBaseSchema.extend({
   payload: z
     .object({
       prompt: z.string().trim().min(1).optional(),
+      continuedPrompt: z.boolean().optional(),
       audioCue: ebookAudioCueSchema.optional(),
       columnGroups: z.array(tableColumnGroupSchema).min(1).optional(),
       headers: z.array(z.string().trim().min(1)).min(1),
@@ -1102,6 +1631,7 @@ export const speakingDrillBlockSchema = blockBaseSchema.extend({
     modelLabel: z.string().trim().min(1).optional(),
     modelLines: z.array(speakingDrillModelLineSchema).min(1),
     modelAssetId: mediaAssetIdSchema.optional(),
+    modelAlt: z.string().trim().min(1).optional(),
     cuePairs: z.array(speakingDrillCuePairSchema).optional(),
     variant: z.string().trim().min(1).optional(),
   }),
@@ -1195,6 +1725,8 @@ export const illustrationGalleryBlockSchema = blockBaseSchema.extend({
   payload: z.object({
     items: z.array(illustrationGalleryItemSchema).min(1),
     columns: z.union([z.literal(2), z.literal(3)]).optional(),
+    widthPercent: widthPercentSchema,
+    frameStyle: z.enum(BLOCK_FRAME_STYLES).optional(),
   }),
 })
 
@@ -1206,6 +1738,8 @@ export const illustrationBlockSchema = blockBaseSchema.extend({
     caption: z.string().trim().min(1).optional(),
     aspectRatio: z.string().trim().min(1).optional(),
     zoomable: z.boolean().optional(),
+    widthPercent: widthPercentSchema,
+    besideNext: z.enum(PICTURE_SIDES).optional(),
   }),
 })
 
@@ -1215,11 +1749,16 @@ export const labeledDiagramBlockSchema = blockBaseSchema.extend({
     assetId: mediaAssetIdSchema,
     alt: z.string().trim().min(1),
     caption: z.string().trim().min(1).optional(),
+    zoomable: z.boolean().optional(),
+    widthPercent: widthPercentSchema,
+    labelStyle: z.enum(DIAGRAM_LABEL_STYLES).optional(),
+    labelTranslation: z.enum(DIAGRAM_LABEL_TRANSLATIONS).optional(),
     hotspots: z
       .array(
         z.object({
           itemId: scopedIdSchema,
           label: z.string().trim().min(1),
+          marker: z.string().trim().min(1).max(4).optional(),
           x: z.number().min(0).max(100),
           y: z.number().min(0).max(100),
           audioCue: ebookAudioCueSchema.optional(),
@@ -1314,8 +1853,8 @@ export function exerciseSetPartAnswerIds(part: ExerciseSetPart): string[] {
     case 'exercise-fill':
       return part.payload.items.flatMap((item) => {
         if (isExerciseFillContextItem(item)) return []
-        if (item.segments === undefined) return [item.itemId]
-        return item.segments.flatMap((segment) => {
+        if (item.segments === undefined && item.lines === undefined) return [item.itemId]
+        return exerciseFillItemSegments(item).flatMap((segment) => {
           const id = exerciseFillSegmentAnswerId(segment)
           return id === null ? [] : [id]
         })
@@ -1325,6 +1864,30 @@ export function exerciseSetPartAnswerIds(part: ExerciseSetPart): string[] {
     case 'exercise-table':
       return exerciseTableAnswerCells(part.payload.rows).map((cell) => cell.itemId)
     case 'exercise-choice':
+    case 'exercise-order':
+    case 'exercise-write':
+      return part.payload.items.map((item) => item.itemId)
+  }
+}
+
+export function exerciseSetPartAnswerableIds(part: ExerciseSetPart): string[] {
+  switch (part.kind) {
+    case 'exercise-fill':
+      return part.payload.items.flatMap((item) => {
+        if (isExerciseFillContextItem(item)) return []
+        if (item.segments === undefined && item.lines === undefined) return [item.itemId]
+        return exerciseFillItemSegments(item).flatMap((segment) => {
+          if (segment.kind !== 'text' && segment.given === true) return []
+          const id = exerciseFillSegmentAnswerId(segment)
+          return id === null ? [] : [id]
+        })
+      })
+    case 'exercise-choice':
+      return part.payload.items.filter((item) => item.given !== true).map((item) => item.itemId)
+    case 'exercise-match':
+      return part.payload.leftItems.filter((item) => item.given !== true).map((item) => item.itemId)
+    case 'exercise-table':
+      return exerciseTableAnswerCells(part.payload.rows).map((cell) => cell.itemId)
     case 'exercise-order':
     case 'exercise-write':
       return part.payload.items.map((item) => item.itemId)
@@ -1366,6 +1929,15 @@ function refineExerciseSet(
     })
     for (const answerId of exerciseSetPartAnswerIds(part)) {
       if (answerId.includes(':')) ctx.addIssue({ code: 'custom', path: partPath, message: `answer id "${answerId}" of an exercise-set cannot use ":"` })
+    }
+    if (part.kind === 'exercise-fill' && !hasNonGivenFillTarget(part.payload.items)) {
+      ctx.addIssue({ code: 'custom', path: partPath, message: 'exercise-fill part must have at least one non-given item to answer' })
+    }
+    if (part.kind === 'exercise-choice' && part.payload.items.every((item) => item.given === true)) {
+      ctx.addIssue({ code: 'custom', path: partPath, message: 'exercise-choice part must have at least one non-given item to answer' })
+    }
+    if (part.kind === 'exercise-match' && part.payload.leftItems.every((item) => item.given === true)) {
+      ctx.addIssue({ code: 'custom', path: partPath, message: 'exercise-match part must have at least one non-given item to answer' })
     }
     if (part.kind === 'exercise-write') {
       part.payload.items.forEach((item, itemIdx) => {
@@ -1409,6 +1981,7 @@ export const exerciseSetBlockSchema = exerciseBaseSchema.extend({
   kind: z.literal('exercise-set'),
   payload: z.object({
     prompt: z.string().trim().min(1).optional(),
+    continuedPrompt: z.boolean().optional(),
     audioCue: ebookAudioCueSchema.optional(),
     assetId: mediaAssetIdSchema.optional(),
     alt: z.string().trim().min(1).optional(),

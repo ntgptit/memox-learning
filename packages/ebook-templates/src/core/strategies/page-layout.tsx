@@ -5,6 +5,9 @@ import type { EbookBlock } from '../schema/index.ts'
 import { useStudyGuide } from '../study-guide/index.ts'
 import { AsideContinuationProvider } from './aside-context.tsx'
 import type { PageLayoutStrategy } from './contracts.ts'
+import { createStackedPageLayout, DefaultFrameGroup, groupFrameRuns, type FrameRenderProps } from './page-frames.tsx'
+
+export { createStackedPageLayout, DefaultFrameGroup, groupFrameRuns, type FrameRenderProps }
 
 interface PairedRow {
   key: string
@@ -124,10 +127,7 @@ function nextRowHasExplicitContinuationAside(resolved: readonly ResolvedAsideRow
   return false
 }
 
-export const stackedPageLayout: PageLayoutStrategy = {
-  id: 'stacked',
-  Render: ({ blocks, renderBlock }) => <>{blocks.map((block) => renderBlock(block))}</>,
-}
+export const stackedPageLayout: PageLayoutStrategy = createStackedPageLayout()
 
 export function createSplitAsidePageLayout(options?: {
   gridClassName?: string
@@ -214,7 +214,7 @@ export function createSplitAsidePageLayout(options?: {
                       aria-hidden="true"
                       className="tr-haeseol tr-haeseol-start relative flex-1 border-l sm:rounded-tl-[20px] sm:border-t sm:pl-6"
                     >
-                      <span className="tr-haeseol-pill inline-block rounded-full px-3 py-0.5 text-xs font-bold leading-4 sm:absolute sm:top-0 sm:left-5 sm:-translate-y-1/2">
+                      <span className="tr-haeseol-pill inline-block rounded-[calc(0.5lh+0.125rem)] px-3 py-0.5 text-xs font-bold leading-4 sm:absolute sm:top-0 sm:left-5 sm:-translate-y-1/2">
                         {renderInlineEmphasis(row.headerCapTitle)}
                       </span>
                     </div>

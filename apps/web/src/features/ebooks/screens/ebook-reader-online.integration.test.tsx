@@ -1,8 +1,9 @@
+import { loadVolumeDefinition } from '@memox/ebook-templates/registry'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { EbookChapterDocument } from '@memox/ebook-templates/schema'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { clearReadCache } from '@/shared/hooks/use-live-read'
 import { resetToasts } from '@/shared/hooks/use-toast'
@@ -198,6 +199,10 @@ function createOnlineReaderClient(error?: unknown) {
   return { from, rpc, client: { from, rpc } as unknown as SupabaseClient }
 }
 
+beforeAll(async () => {
+  await loadVolumeDefinition('korean-general/book-1')
+})
+
 afterEach(() => {
   testDb = null
   testSupabaseClient = null
@@ -283,6 +288,7 @@ describe('EbookReaderScreen online-first and download-only sync', () => {
       expect(document.querySelector('[data-ebook-mode="crafted"]')).not.toBeNull()
     })
 
+    await waitFor(() => expect(document.querySelector('[data-book]')).not.toBeNull())
     const optO = screen.getByRole('button', { name: 'Đúng (O)' })
     await userEvent.click(optO)
 

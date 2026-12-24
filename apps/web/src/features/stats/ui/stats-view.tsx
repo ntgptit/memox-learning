@@ -10,7 +10,7 @@ import { AppLink, BentoGrid, SectionSurface, StagePageShell } from '@/shared/ui'
 
 import { ALL_PAIRS, STATS_PERIODS, type StatsPeriod } from '../domain/stats-period'
 
-import { MasteryLevelRows } from './mastery-level-rows'
+import { BoxCountRows } from './box-count-rows'
 import { STATS_BACK_LINK } from './stats-blocks'
 import { StatsFigures } from './stats-figures'
 import { StatsLinks } from './stats-links'
@@ -98,7 +98,7 @@ export function StatsView({ status, model, period, onPeriodChange, pair, onPairC
     <StagePageShell
       launchState={status}
       band={band}
-      bandClassName={tray !== null ? 'px-4 pt-4 pb-10 md:px-10 md:pt-8 md:pb-16' : 'px-4 pt-4 pb-6 md:px-10 md:pt-8 md:pb-8'}
+      bandClassName={tray !== null ? 'px-4 pt-4 pb-10 md:px-10 md:pt-8 md:pb-16' : 'px-4 pt-4 md:px-10 md:pt-8'}
       tray={tray}
       bodyClassName="gap-6 pt-6 md:pt-8"
     >
@@ -133,7 +133,7 @@ export function StatsView({ status, model, period, onPeriodChange, pair, onPairC
           <StudyTimeChart chart={model.chart} />
           <div data-part="sec-2" className="min-w-0">
             <BentoGrid columns={2} stretchOddLast part="sec-2/g2">
-              {model.mastery === null ? null : <MasteryLevelRows mastery={model.mastery} />}
+              {model.boxes === null ? null : <BoxCountRows boxes={model.boxes} />}
               <StatsLinks streak={model.streak} exams={model.exams} />
             </BentoGrid>
           </div>

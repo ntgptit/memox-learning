@@ -55,6 +55,7 @@ export const ebook_chapters = new Table(
     ebook_id: column.text,
     chapter_number: column.integer,
     title: column.text,
+    title_translations: column.text,
     page_label_range: column.text,
     published_revision_id: column.text,
     estimated_size_bytes: column.integer,

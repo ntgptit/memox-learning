@@ -1,5 +1,5 @@
-import { ListFilterIcon } from 'lucide-react'
-import { useId } from 'react'
+import { ListChecksIcon, ListFilterIcon } from 'lucide-react'
+import { useId, useState } from 'react'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -36,19 +36,31 @@ function activeCount({ stateFilter, pair, sort, showHidden }: FilterSheetProps):
   return [stateFilter !== 'all', pair !== null, sortKey(sort) !== sortKey(DEFAULT_DECK_SORT), showHidden].filter(Boolean).length
 }
 
-export function DeckFilterSheet(props: FilterSheetProps) {
+export function DeckFilterSheet({ compact = false, onSelectDecks, ...props }: FilterSheetProps & { compact?: boolean; onSelectDecks?: () => void }) {
   const t = useT()
+  const [open, setOpen] = useState(false)
   const sortLabel = useDeckSortLabel()
   const hiddenId = useId()
   const { pairChoices, pair, onPairChange, sort, onSortChange, hiddenCount, showHidden, onShowHiddenChange, stateFilter, onStateFilterChange, filterCounts } = props
   const count = activeCount(props)
   return (
-    <Sheet>
-      <SheetTrigger render={<Button variant="outline" size="sm" aria-label={count === 0 ? t('deck.filter.label') : t('deck.filter.labelActive', { count })} />}>
-        <ListFilterIcon data-icon="inline-start" aria-hidden="true" />
-        {t('deck.filter.label')}
-        {count === 0 ? null : <Badge variant="secondary">{count}</Badge>}
-      </SheetTrigger>
+    <Sheet open={open} onOpenChange={setOpen}>
+      {compact ? (
+        <SheetTrigger render={<Button variant="quiet" size="icon" className="relative" aria-label={count === 0 ? t('deck.filter.label') : t('deck.filter.labelActive', { count })} />}>
+          <ListFilterIcon aria-hidden="true" />
+          {count === 0 ? null : (
+            <span className="absolute -top-1 -right-1 rounded-full bg-background p-0.5">
+              <span data-chip="" className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 type-label text-accent-foreground tabular-nums">{count}</span>
+            </span>
+          )}
+        </SheetTrigger>
+      ) : (
+        <SheetTrigger render={<Button variant="outline" size="sm" aria-label={count === 0 ? t('deck.filter.label') : t('deck.filter.labelActive', { count })} />}>
+          <ListFilterIcon data-icon="inline-start" aria-hidden="true" />
+          {t('deck.filter.label')}
+          {count === 0 ? null : <Badge variant="secondary">{count}</Badge>}
+        </SheetTrigger>
+      )}
       <SheetContent side="bottom" closeLabel={t('common.close')}>
         <SheetHeader>
           <SheetTitle>{t('deck.filter.label')}</SheetTitle>
@@ -120,6 +132,19 @@ export function DeckFilterSheet(props: FilterSheetProps) {
               <FieldLabel htmlFor={hiddenId}>{t('deck.list.showHidden', { count: hiddenCount })}</FieldLabel>
             </Field>
           ) : null}
+          {onSelectDecks === undefined ? null : (
+            <Button
+              variant="outline"
+              className="self-start"
+              onClick={() => {
+                setOpen(false)
+                onSelectDecks()
+              }}
+            >
+              <ListChecksIcon data-icon="inline-start" aria-hidden="true" />
+              {t('deck.select.start')}
+            </Button>
+          )}
         </SheetBody>
       </SheetContent>
     </Sheet>

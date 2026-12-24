@@ -1498,7 +1498,7 @@ actions:
   screen: SCR-C-EXAM-HUB
   action: Open format
   expected: /exams/formats/$formatId
-  priority: primary
+  priority: secondary
   kind: navigation
 - id: ACT-C-EXAM-HUB-HISTORY
   screen: SCR-C-EXAM-HUB
@@ -1510,7 +1510,13 @@ actions:
   screen: SCR-C-EXAM-HUB
   action: Resume attempt
   expected: /exams/attempts/$id
-  priority: secondary
+  priority: primary
+  kind: navigation
+- id: ACT-C-EXAM-HUB-TAKE
+  screen: SCR-C-EXAM-HUB
+  action: Open the exam the page offers
+  expected: /exams/$examId, where the mode is chosen (TPK-CLI-50); only when no attempt is in progress
+  priority: primary
   kind: navigation
 - id: ACT-C-EXAM-HUB-SEE-ALL-OPEN
   screen: SCR-C-EXAM-HUB
@@ -4476,11 +4482,17 @@ actions:
   action: Về truyện
   expected: SCR-A-STORY
   priority: secondary
+- id: ACT-C-READ-CONTINUE
+  screen: SCR-C-READ
+  action: Continue the book or story read last, from the dark block
+  expected: 'Opens the lesson (/ebooks/$ebookId/chapters/$chapterId) or the chapter (/stories/$storyId/chapters/$chapterId) being read; an invited book or story opens its own page'
+  priority: primary
+  kind: navigation
 - id: ACT-C-READ-OPEN
   screen: SCR-C-READ
   action: Open a book or a story
   expected: '/ebooks/$ebookId or /stories/$storyId'
-  priority: primary
+  priority: secondary
   kind: navigation
 - id: ACT-C-READ-TAB
   screen: SCR-C-READ
@@ -4561,6 +4573,12 @@ actions:
   expected: Reader at that chapter
   priority: secondary
   kind: navigation
+- id: ACT-C-STORY-CHAPTER-RESET
+  screen: SCR-C-STORY
+  action: Reset the progress of a chapter
+  expected: Asks first (ConfirmDialog), then the chapter loses its read mark and its saved place, other chapters keep theirs; local write + toast, works offline (STY-20, AC-ST27)
+  priority: secondary
+  notes: 'Chủ dự án yêu cầu 2026-12-23. Code: hooks/use-chapter-reset.ts, data/story-repository.ts resetChapterProgress; test: story-page-view.test.tsx, story-repository.test.ts, story-chapter-reset.test.sql'
 - id: ACT-C-STORY-WORDS-ADD
   screen: SCR-C-STORY
   action: Pick words and add N words to a deck
@@ -4674,7 +4692,7 @@ actions:
 - id: ACT-C-STORY-READER-NEXT
   screen: SCR-C-STORY-READER
   action: Next / previous chapter
-  expected: Reader at the neighbouring published chapter
+  expected: Reader at the neighbouring published chapter; the next chapter always opens at the top of the page (STY-12, AC-ST25)
   priority: primary
   kind: navigation
 - id: ACT-C-STORY-READER-FONT
@@ -4705,8 +4723,8 @@ actions:
   notes: 'M28 (WBS 28.6), chủ dự án duyệt RP6 2026-12-13. Code: hooks/use-reading-anchor.ts startOver, hooks/use-resume-notice.ts; test: use-reading-anchor.test.tsx, use-resume-notice.test.tsx'
 - id: ACT-C-STORY-READER-APPEARANCE
   screen: SCR-C-STORY-READER
-  action: Chọn màu nền dịu mắt, kiểu chữ, giãn dòng và bật/tắt bình luận từng đoạn
-  expected: Vùng đọc đổi ngay sang tông màu dịu mắt đã chọn (auto, paper, sepia, sage, night, amoled), kiểu chữ, giãn dòng hoặc ẩn/hiện icon bình luận đoạn; đồng bộ vào user_preferences của tài khoản
+  action: Chọn màu nền dịu mắt, kiểu chữ, giãn dòng và bật/tắt bình luận từng đoạn, dịch từng đoạn
+  expected: Vùng đọc đổi ngay sang tông màu dịu mắt đã chọn (auto, paper, sepia, sage, night, amoled), kiểu chữ, giãn dòng hoặc ẩn/hiện icon bình luận đoạn, icon dịch đoạn (công tắc dịch chỉ có khi chương có bản dịch; tắt thì đoạn đang mở riêng cũng ẩn bản dịch); đồng bộ vào user_preferences của tài khoản
   priority: secondary
 - id: ACT-C-STORY-READER-TOC
   screen: SCR-C-STORY-READER
@@ -5103,7 +5121,7 @@ actions:
 - id: ACT-A-EBOOKS-EDIT-BOOK
   screen: SCR-A-EBOOKS
   action: Edit an existing ebook metadata
-  expected: Opens prefilled book dialog and updates via fc_ebooks_upsert_book
+  expected: Opens prefilled book dialog and updates via fc_ebooks_upsert_book (a book that is not published cannot be set to published here; that is ACT-A-EBOOK-DETAIL-PUBLISH-BOOK)
   priority: secondary
   kind: form
 - id: ACT-A-EBOOKS-OPEN-BOOK
@@ -5117,6 +5135,12 @@ actions:
   action: Edit ebook settings
   expected: Opens book dialog and calls fc_ebooks_upsert_book
   priority: secondary
+  kind: form
+- id: ACT-A-EBOOK-DETAIL-PUBLISH-BOOK
+  screen: SCR-A-EBOOK-DETAIL
+  action: Publish the whole book
+  expected: Shown while the book is not published. Opens the readiness check; confirming publishes a draft cover, then calls fc_ebooks_publish_book, which refuses a book with no published chapter or no published translation language
+  priority: primary
   kind: form
 - id: ACT-A-EBOOK-DETAIL-SET-TRANSLATION
   screen: SCR-A-EBOOK-DETAIL
@@ -5231,15 +5255,22 @@ actions:
   lifecycle: EXISTING
 - id: ACT-C-EBOOK-READER-SEPIA
   screen: SCR-C-EBOOK-READER
-  action: 'Toggle sepia surface'
-  expected: 'Reader surface switches between default and sepia and the choice is kept'
+  action: 'Choose the warm paper (sepia) palette'
+  expected: 'Reading page turns to warm paper, sheet included, whatever the app mode; the choice is kept'
+  priority: secondary
+  kind: form
+  lifecycle: EXISTING
+- id: ACT-C-EBOOK-READER-APPEARANCE
+  screen: SCR-C-EBOOK-READER
+  action: 'Chọn màu nền đọc (theo app, sáng dịu, giấy ấm, xanh trà, tối dịu, đêm sâu)'
+  expected: 'Vùng đọc và giấy sách đổi ngay sang màu đã chọn, chữ luôn đọc được dù app đang sáng hay tối; dùng chung bảng chọn (shared/ui/reader-theme-picker) và lựa chọn với trình đọc truyện, lưu vào user_preferences `story.reader.theme` và `reader.surface`'
   priority: secondary
   kind: form
   lifecycle: EXISTING
 - id: ACT-C-STORY-READER-SEPIA
   screen: SCR-C-STORY-READER
-  action: 'Toggle sepia surface'
-  expected: 'Reader surface switches between default and sepia and the choice is kept'
+  action: 'Choose the warm paper (sepia) palette'
+  expected: 'Reading page turns to warm paper whatever the app mode; the choice is kept'
   priority: secondary
   kind: form
   lifecycle: EXISTING

@@ -9,10 +9,10 @@ import type { SearchRow } from '../screens/search-model'
 
 import { SearchView, type SearchViewProps } from './search-view'
 
-const row = (id: string, word: string, meaning: string, masteryPercent = 0): SearchRow => ({ id, deckId: 'food', word, meaning, deckName: 'Món ăn Hàn Quốc', lang: 'ko', masteryPercent })
+const row = (id: string, word: string, meaning: string, box: SearchRow['box'] = 0): SearchRow => ({ id, deckId: 'food', word, meaning, deckName: 'Món ăn Hàn Quốc', lang: 'ko', box })
 
 const draw = (props: Partial<SearchViewProps> = {}) =>
-  renderWithRouter(<SearchView query="김치" onQueryChange={vi.fn()} scope={null} onScopeChange={vi.fn()} results={{ status: 'ready', rows: [row('c1', '김치찌개', 'canh kim chi', 40), row('c2', '김치', 'kim chi', 100)], more: false }} {...props} />)
+  renderWithRouter(<SearchView query="김치" onQueryChange={vi.fn()} scope={null} onScopeChange={vi.fn()} results={{ status: 'ready', rows: [row('c1', '김치찌개', 'canh kim chi', 100), row('c2', '김치', 'kim chi', 100)], more: false }} {...props} />)
 
 describe('SearchView (S22, SCR-C-SEARCH)', () => {
   it('gives tips in a bento card inside the obsidian stage shell before a query (ST-C-SEARCH-INITIAL)', async () => {
@@ -20,12 +20,21 @@ describe('SearchView (S22, SCR-C-SEARCH)', () => {
     assertScreenContracts(container)
     expect(container.firstElementChild).toHaveClass('bg-surface-tint')
     const band = container.querySelector('[data-part="band"]')
-    expect(band).toHaveClass('bg-stage')
+    expect(band).not.toHaveClass('bg-stage')
     expect(within(band as HTMLElement).getByText('Tìm trong mọi bộ thẻ')).toHaveClass('md:hidden')
     expect(container.querySelector('[data-part="field"]')?.parentElement).toHaveClass('bg-surface-raised', 'shadow-popover-elevated')
     expect(container.querySelector('.bg-surface-raised [data-slot="empty"]')).not.toBeNull()
     expect(screen.getByText('Bạn muốn tìm gì?')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Xoá nội dung tìm' })).toBeNull()
+  })
+
+  it('keeps the title on the left edge of the narrow results column', async () => {
+    const { container } = await draw({ query: '', results: { status: 'idle' } })
+    const head = container.querySelector('[data-part="band"]')?.parentElement
+    const body = container.querySelector('[data-slot="stage-page-body"]')
+    expect(head).toHaveClass('max-w-240')
+    expect(body).toHaveClass('max-w-240')
+    expect(body).not.toHaveClass('max-w-312')
   })
 
   it('announces a running search with framed bento skeletons (ST-C-SEARCH-LOADING) and says when it fails (ST-C-SEARCH-ERROR)', async () => {
@@ -52,8 +61,8 @@ describe('SearchView (S22, SCR-C-SEARCH)', () => {
     expect(rows[0]).toHaveAttribute('href', '/decks/food/cards/c1')
     expect(within(rows[0]!).getByText('김치', { selector: 'mark' })).toHaveClass('rounded-sm')
     expect(within(rows[0]!).getByText('canh kim chi, trong Món ăn Hàn Quốc')).toBeInTheDocument()
-    expect(within(rows[1]!).getByRole('img', { name: 'Mức thuộc 5 nấc' })).toBeInTheDocument()
-    expect(within(rows[1]!).getByText('5 nấc')).toBeVisible()
+    expect(within(rows[1]!).getByRole('img', { name: 'Đã thuộc' })).toBeInTheDocument()
+    expect(within(rows[1]!).getByText('Đã thuộc')).toBeVisible()
   })
 
   it('says when nothing matches in a bento card (ST-C-SEARCH-FILTERED-EMPTY) and when there are more than shown (ST-C-SEARCH-TOO-MANY)', async () => {
@@ -88,7 +97,7 @@ describe('SearchView (S22, SCR-C-SEARCH)', () => {
         status: 'ready',
         decks: [{ id: 'soups', name: 'Các món canh', pairLabel: 'KO → VI', cardCount: 12, illustrationKey: null }],
         moreDecks: false,
-        rows: [row('c1', '김치찌개', 'canh kim chi', 40)],
+        rows: [row('c1', '김치찌개', 'canh kim chi', 100)],
         more: false,
       },
     })

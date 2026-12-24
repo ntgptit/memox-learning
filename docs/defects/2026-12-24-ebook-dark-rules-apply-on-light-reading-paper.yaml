@@ -1,0 +1,70 @@
+id: 2026-12-24-ebook-dark-rules-apply-on-light-reading-paper
+analysis_version: 2
+title: App nền tối, trang đọc ebook chọn nền Sáng hoặc Giấy ấm thì giấy vẫn đen và chữ thân bài chìm
+status: FIXED
+kind: technical
+found_by: agent
+severity: major
+area: [ebooks, stories]
+class: ui-regression
+pattern: partial-rollout
+symptom: |
+  App để nền tối, mở bảng Cỡ chữ của trình đọc ebook rồi chọn "Sáng" hoặc "Giấy ấm": nền quanh sách sáng lên, giấy sách vẫn đen, chữ thân bài thành chữ tối trên giấy đen. Dính mọi cuốn (7 cuốn đang phát hành và 3 cuốn KGIU nháp), cả khung xem trước của quản trị. Trình đọc truyện bị nhẹ hơn: chọn màu nền ngược tông với app thì nút Bản dịch, Từ vựng, Bình luận mờ đi (1,1 đến 3,2:1).
+detection: |
+  Kiểm app thật sau khi gộp PR #37: app tối, chọn Sáng. Đo tương phản mọi chữ của trang: số chữ dưới 3:1 là 6 (TOPIK II chương 12), 39 (Sơ cấp 2 chương 1), 42 (Cao cấp 5 chương 8), cùng số ở 1440 và 390 px.
+direct_cause: |
+  32 selector `.dark …` viết tay trong 15 file CSS của kit vẫn khớp khi trang đọc nằm trong `.scheme-paper` hoặc `.scheme-sepia`, nên `--eb-paper` và các màu nền giữ bản tối, trong khi màu chữ thừa kế từ trang đọc đã là màu của giấy sáng.
+why_chain:
+  - Giấy vẫn đen vì `.dark` nằm ở thẻ html và mọi luật tối của kit chỉ hỏi "có `.dark` ở trên không".
+  - Lớp tiện ích `dark:` của Tailwind đã loại trừ giấy sáng ngay trong `@custom-variant dark` của `index.css`; CSS viết tay trong kit không đi qua biến thể đó nên không được loại trừ theo.
+  - Lúc thêm nền Sáng và Giấy ấm cho trình đọc, chỉ biến thể `dark:` được sửa; không ai tìm các selector `.dark` viết tay ở package khác.
+  - Mọi phép đo màu của kit bật tắt `.dark` trên thẻ html của trang lab, nơi không có vùng đọc mang màu riêng, nên tổ hợp "app tối, giấy sáng" chưa từng được đo.
+root_cause: |
+  Quy ước "giấy sáng nằm trong app tối" chỉ sống ở một dòng của `index.css`; không có máy kiểm bắt CSS của kit theo quy ước đó.
+escape: |
+  Test của kit chỉ so khối sáng với khối tối; bước đo chương thật chạy trên lab chỉ có hai tông. Ảnh trên app thật chụp ở chế độ theo app.
+fix: |
+  Cả 32 selector chừa phần nằm trong giấy sáng bằng `:not(:where(.scheme-paper *, .scheme-sepia *))` (độ ưu tiên không đổi). Trình đọc truyện và ebook dùng chung `readerThemeProps` (shared/lib/reader-theme.ts): mỗi bảng màu ghim luôn tông sáng hoặc tối cho cả vùng đọc.
+regression:
+  risk: medium
+  affected: Màu của mọi sách ở nền tối và màu của trình đọc truyện khi chọn bảng màu.
+  verified: |
+    76 chương KGIU, từng phần tử và ::before, ::after: theo app sáng và tối thì bản cũ và bản mới khác 0; mỗi bảng màu ở app sáng và app tối khác 0; 0 chữ dưới 4,5:1. Đối chứng bằng bản cũ báo 34 chữ chìm. Ba cuốn đang phát hành trên app thật ở app tối: 0 chữ dưới 3:1 với cả năm bảng màu.
+  ref: packages/ebook-templates/tests/architecture-guard.test.ts
+similar:
+  query: rg -n "\.dark\b" apps/web/src packages/ebook-templates/src --glob '*.css' --glob '*.tsx'; rg -n "prefers-color-scheme" packages/ebook-templates/src
+  results:
+    - where: packages/ebook-templates/src (32 selector, 15 file)
+      action: fixed
+      note: Sau khi sửa còn 0 selector `.dark` thiếu phần loại trừ; kit không dùng prefers-color-scheme.
+      ref: packages/ebook-templates/tests/architecture-guard.test.ts
+    - where: apps/web/src/features/stories/ui/reader-view.tsx
+      action: fixed
+      note: Bốn màu nền sáng dịu, xanh trà, tối dịu, đêm sâu chỉ đổi màu nền và chữ, không ghim tông cho nút và liên kết.
+      ref: apps/web/src/features/stories/ui/reader-view.test.tsx
+    - where: apps/web/src/features/ebooks/ui/admin-ebook-chapter-preview.tsx
+      action: fixed
+      note: Khung xem trước của quản trị dùng cùng cách ghim tông.
+      ref: apps/web/src/features/ebooks/screens/admin-ebook-chapter-screen.test.tsx
+    - where: apps/web/src/index.css:285,305,320
+      action: not_applicable
+      note: Ba khối `.dark` này đặt token cho cả app; `.scheme-paper` và `.scheme-sepia` đặt lại token ở vùng đọc.
+    - where: apps/web/src/components/ui/chart.tsx:8
+      action: not_applicable
+      note: Biểu đồ của app không nằm trong vùng đọc nào; biểu đồ của ebook là SVG của kit.
+prevention:
+  - type: guard
+    what: Mọi selector `.dark` trong CSS của kit phải loại trừ các lớp giấy sáng; danh sách lớp đọc từ `@custom-variant dark` của index.css nên thêm lớp giấy mới thì guard đỏ. Cấm luôn prefers-color-scheme trong kit.
+    ref: packages/ebook-templates/tests/architecture-guard.test.ts
+  - type: test
+    what: Mỗi bảng màu của trình đọc truyện và ebook phải mang đúng lớp tông.
+    ref: apps/web/src/shared/lib/reader-theme.test.ts
+files:
+  - packages/ebook-templates/src/core/styles/primitives.css
+  - packages/ebook-templates/src/series/korean-grammar-in-use/styles/tokens-and-typography.css
+  - packages/ebook-templates/src/volumes/topik/topik-2-recipe/styles/palette.css
+  - apps/web/src/shared/lib/reader-theme.ts
+  - apps/web/src/features/ebooks/ui/ebook-reader-view.tsx
+  - apps/web/src/features/ebooks/ui/admin-ebook-chapter-preview.tsx
+  - apps/web/src/features/stories/ui/reader-view.tsx
+tags: [ebook, stories, dark-mode, contrast, css, reader-theme]

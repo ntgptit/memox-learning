@@ -214,7 +214,7 @@ screens:
   impl: [apps/web/src/app/dev/ebook-lab-page.tsx, apps/web/src/app/dev/ebook-lab-controls.tsx]
   layouts: [mobile, desktop]
   lifecycle: EXISTING
-  reason: 'Development-only preview lab for @memox/ebook-templates (WBS-EBK-FND-04, PLT-02, PLT-03): previews crafted vs reading modes, light vs dark, translation overlay, volume switching and interactive exercises on self-authored pilot fixtures. Excluded from production builds by DEV_ROUTE_FILES and guarded by scripts/check-production-bundle.mjs. Not a product screen.'
+  reason: 'Development-only preview lab for @memox/ebook-templates (WBS-EBK-FND-04, PLT-02, PLT-03, UI-2): previews crafted vs reading modes, light vs dark, translation layer switching (en/vi) and toggle, volume switching, interactive exercises on self-authored pilot fixtures, and local file-picker loading of external chapter JSON + translation JSON files outside git (EB8). Excluded from production builds by DEV_ROUTE_FILES and guarded by scripts/check-production-bundle.mjs. Not a product screen.'
   tests: [packages/ebook-templates/tests/volumes.test.tsx, scripts/check-production-bundle.mjs]
   status: OUT_OF_SCOPE
 - id: SCR-D-THEME-GALLERY
@@ -434,7 +434,7 @@ screens:
   roles: [learner]
   primary_action: Start the next study step of a language pair (Today), or of one deck (its card's quick action)
   functional_source: [docs/product/business-rules.md#6b]
-  impl: [apps/web/src/features/decks/screens/deck-list-screen.tsx, apps/web/src/features/decks/screens/library-plan.ts, apps/web/src/features/decks/ui/deck-list-view.tsx, apps/web/src/features/decks/ui/deck-tile.tsx, apps/web/src/features/decks/ui/library-band.tsx, apps/web/src/features/decks/ui/deck-area-tabs.tsx, apps/web/src/features/decks/screens/use-deck-list-selection.ts, apps/web/src/features/decks/ui/selection-bar.tsx, apps/web/src/features/decks/ui/deck-selection-dialogs.tsx]
+  impl: [apps/web/src/features/decks/screens/deck-list-screen.tsx, apps/web/src/features/decks/screens/library-plan.ts, apps/web/src/features/decks/ui/deck-list-view.tsx, apps/web/src/features/decks/ui/deck-tile.tsx, apps/web/src/features/decks/ui/deck-cover-tile.tsx, apps/web/src/features/decks/ui/deck-hub-stage.tsx, apps/web/src/features/decks/ui/deck-hub-head.tsx, apps/web/src/features/decks/ui/deck-area-tabs.tsx, apps/web/src/features/decks/screens/use-deck-list-selection.ts, apps/web/src/features/decks/ui/selection-bar.tsx, apps/web/src/features/decks/ui/deck-selection-dialogs.tsx]
   features: [FEAT-CATEGORY-BROWSE, FEAT-CATEGORY-SCREEN, FEAT-CATEGORY-MANAGE, FEAT-CATEGORY-SELECTION, FEAT-CATEGORY-DATA-MANIPULATE, FEAT-LANGUAGE-PAIRS]
   layouts: [mobile, desktop]
   state_na: {access: 'inherited:SCR-C-SHELL', connectivity: 'inherited:SCR-C-SHELL'}
@@ -975,7 +975,7 @@ screens:
   parent: SCR-C-SHELL
   roles: [learner]
   primary_action: Read progress for a period (1, 2, 4 or 12 weeks)
-  impl: [apps/web/src/features/stats/screens/stats-screen.tsx, apps/web/src/features/stats/screens/use-stats-page.ts, apps/web/src/features/stats/screens/stats-model.ts, apps/web/src/features/stats/ui/stats-view.tsx, apps/web/src/features/stats/ui/stats-blocks.tsx, apps/web/src/features/stats/ui/stats-figures.tsx, apps/web/src/features/stats/ui/study-time-chart.tsx, apps/web/src/features/stats/ui/mastery-level-rows.tsx, apps/web/src/features/stats/ui/stats-links.tsx, apps/web/src/features/stats/ui/use-bucket-labels.ts, apps/web/src/features/stats/ui/stats-types.ts]
+  impl: [apps/web/src/features/stats/screens/stats-screen.tsx, apps/web/src/features/stats/screens/use-stats-page.ts, apps/web/src/features/stats/screens/stats-model.ts, apps/web/src/features/stats/ui/stats-view.tsx, apps/web/src/features/stats/ui/stats-blocks.tsx, apps/web/src/features/stats/ui/stats-figures.tsx, apps/web/src/features/stats/ui/study-time-chart.tsx, apps/web/src/features/stats/ui/box-count-rows.tsx, apps/web/src/features/stats/ui/stats-links.tsx, apps/web/src/features/stats/ui/use-bucket-labels.ts, apps/web/src/features/stats/ui/stats-types.ts]
   features: [FEAT-STAT-SCREEN, FEAT-USER-STATISTICS]
   layouts: [mobile, desktop]
   state_na: {access: 'inherited:SCR-C-SHELL', connectivity: 'inherited:SCR-C-SHELL', domain: Metrics are data., interaction: 'Read-only view: its interactions are navigation/filter actions (actions.yaml)
@@ -1171,9 +1171,9 @@ screens:
   route_files: [apps/web/src/routes/_app/exams.index.tsx, apps/web/src/routes/_app/exams.tsx]
   parent: SCR-C-SHELL
   roles: [learner]
-  primary_action: Open a format
+  primary_action: Resume the attempt started last, else open the newest exam not taken (TPK-CLI-66)
   functional_source: [docs/product/features/topik-exam-client.md]
-  impl: [apps/web/src/features/exams/screens/exam-hub-screen.tsx, apps/web/src/features/exams/hooks/use-exam-hub.ts, apps/web/src/features/exams/ui/exam-hub-view.tsx, apps/web/src/features/exams/ui/exam-list-row.tsx, apps/web/src/features/exams/ui/open-attempt-row.tsx, apps/web/src/features/exams/ui/exam-blocks.tsx, apps/web/src/features/exams/ui/exam-ui.ts]
+  impl: [apps/web/src/features/exams/screens/exam-hub-screen.tsx, apps/web/src/features/exams/hooks/use-exam-hub.ts, apps/web/src/features/exams/ui/exam-hub-view.tsx, apps/web/src/features/exams/ui/exam-hub-stage.tsx, apps/web/src/features/exams/ui/exam-hub-shortcuts.tsx, apps/web/src/features/exams/ui/exam-format-card.tsx, apps/web/src/features/exams/ui/exam-format-sheets.tsx, apps/web/src/features/exams/ui/exam-hub-remediations.tsx, apps/web/src/features/exams/ui/exam-readiness-block.tsx, apps/web/src/features/exams/ui/exam-list-row.tsx, apps/web/src/features/exams/ui/exam-blocks.tsx, apps/web/src/features/exams/ui/exam-ui.ts]
   layouts: [mobile, desktop]
   state_na: {access: 'inherited:SCR-C-SHELL', interaction: 'Read-only view: its interactions are navigation/filter actions (actions.yaml) with no presentation state of their own.'}
   lifecycle: EXISTING
@@ -1441,11 +1441,11 @@ screens:
   parent: SCR-C-EXAM-HUB
   roles: [learner]
   functional_source: [docs/plans/exam-mastery-wbs.md]
-  impl: [apps/web/src/features/exams/ui/exam-target-dialog.tsx, apps/web/src/features/exams/ui/exam-readiness-card.tsx, apps/web/src/features/exams/hooks/use-exam-targets.ts]
+  impl: [apps/web/src/features/exams/ui/exam-target-dialog.tsx, apps/web/src/features/exams/ui/exam-readiness-block.tsx, apps/web/src/features/exams/hooks/use-exam-targets.ts]
   layouts: [mobile, desktop]
   state_na: {access: 'inherited:parent screen', connectivity: 'inherited:parent screen', data: 'Opened with data from the parent screen; no fetch of its own.'}
   lifecycle: EXISTING
-  tests: [apps/web/src/features/exams/ui/exam-target-dialog.test.tsx, apps/web/src/features/exams/ui/exam-readiness-card.test.tsx]
+  tests: [apps/web/src/features/exams/ui/exam-target-dialog.test.tsx, apps/web/src/features/exams/ui/exam-readiness-block.test.tsx]
 - id: SCR-C-EXAM-PLACEMENT
   site: SITE-CLIENT
   object: OBJ-EXAM-ATTEMPT
@@ -1550,12 +1550,12 @@ screens:
   primary_action: Do an open assignment (Làm bài)
   functional_source: [docs/product/business-rules.md#6i, docs/product/features/edu-platform.md, docs/process/ui-exemplars/client/routes.md (S34), docs/architecture/decisions/0005-learner-site-five-areas.md]
   route_files: [apps/web/src/routes/_app/classes.index.tsx]
-  impl: [apps/web/src/features/classes/screens/my-classes-screen.tsx, apps/web/src/features/classes/screens/my-classes-model.ts, apps/web/src/features/classes/ui/my-classes-view.tsx, apps/web/src/features/classes/ui/assignment-due.tsx, apps/web/src/features/classes/ui/use-due-words.ts, apps/web/src/features/classes/domain/my-classes-page.ts]
+  impl: [apps/web/src/features/classes/screens/my-classes-screen.tsx, apps/web/src/features/classes/screens/my-classes-model.ts, apps/web/src/features/classes/ui/my-classes-view.tsx, apps/web/src/features/classes/ui/my-classes-hub-stage.tsx, apps/web/src/features/classes/ui/assignment-due.tsx, apps/web/src/features/classes/ui/use-due-words.ts, apps/web/src/features/classes/domain/my-classes-page.ts]
   layouts: [mobile, desktop]
   state_na: {access: 'inherited:SCR-C-SHELL'}
   lifecycle: EXISTING
   notes: 'Owner decision D1 (2026-12-09, docs/plans/client-site-redesign.md): route, area and fifth tab built in WP 23.14.'
-  tests: [apps/web/src/features/classes/domain/my-classes-page.test.ts, apps/web/src/features/classes/screens/my-classes-model.test.ts, apps/web/src/features/classes/ui/my-classes-view.test.tsx]
+  tests: [apps/web/src/features/classes/domain/my-classes-page.test.ts, apps/web/src/features/classes/screens/my-classes-model.test.ts, apps/web/src/features/classes/ui/my-classes-view.test.tsx, apps/web/src/features/classes/ui/my-classes-hub-stage.test.tsx]
 - id: SCR-C-MY-CLASS
   site: SITE-CLIENT
   object: OBJ-CLASS
@@ -2946,7 +2946,7 @@ screens:
   roles: [admin, editor]
   primary_action: Save the chapter
   functional_source: [docs/product/features/stories.md, docs/product/features/stories-multilingual.md]
-  impl: [apps/web/src/features/stories/screens/admin-chapter-screen.tsx, apps/web/src/features/stories/hooks/use-chapter-editor.ts, apps/web/src/features/stories/ui/admin-chapter-view.tsx, apps/web/src/features/stories/ui/chapter-block-editor.tsx, apps/web/src/features/stories/ui/chapter-block-terms.tsx, apps/web/src/features/stories/ui/story-text-editor.tsx, apps/web/src/features/stories/ui/reader-blocks.tsx, apps/web/src/features/stories/domain/story-editor-blocks.ts, apps/web/src/features/stories/domain/story-markup.ts, apps/web/src/features/stories/domain/chapter-text.ts, apps/web/src/features/stories/hooks/use-whole-text.ts, apps/web/src/features/stories/ui/chapter-whole-text-editor.tsx, apps/web/src/shared/styles/behaviour.css]
+  impl: [apps/web/src/features/stories/screens/admin-chapter-screen.tsx, apps/web/src/features/stories/hooks/use-chapter-editor.ts, apps/web/src/features/stories/ui/admin-chapter-view.tsx, apps/web/src/features/stories/ui/chapter-block-editor.tsx, apps/web/src/features/stories/ui/chapter-block-terms.tsx, apps/web/src/features/stories/ui/story-text-editor.tsx, apps/web/src/features/stories/ui/reader-blocks.tsx, apps/web/src/features/stories/ui/reader-chapter-blocks.tsx, apps/web/src/features/stories/domain/story-editor-blocks.ts, apps/web/src/features/stories/domain/story-markup.ts, apps/web/src/features/stories/domain/chapter-text.ts, apps/web/src/features/stories/hooks/use-whole-text.ts, apps/web/src/features/stories/ui/chapter-whole-text-editor.tsx, apps/web/src/shared/styles/behaviour.css]
   layouts: [mobile, desktop]
   state_na: {access: 'inherited:SCR-A-SHELL'}
   lifecycle: EXISTING
@@ -2999,13 +2999,13 @@ screens:
   route_files: [apps/web/src/routes/_app/read.tsx, apps/web/src/routes/_app/ebooks/index.tsx, apps/web/src/routes/_app/stories.index.tsx, apps/web/src/routes/_app/stories.tsx]
   parent: SCR-C-SHELL
   roles: [learner, teacher]
-  primary_action: 'Open a book or a story from its cover. One page for the whole Read area (owner 2026-12-24, replaces SCR-C-EBOOKS and SCR-C-STORIES): /ebooks and /stories redirect here with the kind chosen and the rest of the address kept'
+  primary_action: 'Continue the book or story read last from the dark block, or open one from its cover. One page for the whole Read area (owner 2026-12-24, replaces SCR-C-EBOOKS and SCR-C-STORIES): /ebooks and /stories redirect here with the kind chosen and the rest of the address kept'
   functional_source: [docs/product/business-rules.md#6f, docs/product/features/stories.md, docs/product/features/ebooks/README.md]
-  impl: [apps/web/src/features/reading/screens/reading-screen.tsx, apps/web/src/features/reading/screens/reading-model.ts, apps/web/src/features/reading/domain/read-search.ts, apps/web/src/features/reading/ui/reading-view.tsx, apps/web/src/features/reading/ui/reading-filter-bar.tsx, apps/web/src/features/reading/ui/reading-shelves.tsx, apps/web/src/features/ebooks/hooks/use-ebook-shelf.ts, apps/web/src/features/ebooks/ui/ebook-shelf-card.tsx, apps/web/src/features/ebooks/domain/ebook-shelf-model.ts, apps/web/src/features/ebooks/domain/ebook-merge.ts, apps/web/src/features/ebooks/data/ebook-online-api.ts, apps/web/src/features/ebooks/data/ebook-repository.ts, apps/web/src/features/stories/hooks/use-story-shelf.ts, apps/web/src/features/stories/ui/story-shelf.tsx, apps/web/src/features/stories/ui/story-filter-sheet.tsx, apps/web/src/features/stories/domain/story-shelf-model.ts, apps/web/src/features/stories/domain/story-catalogue.ts, apps/web/src/features/stories/data/continue-reading.ts, apps/web/src/features/media/hooks/use-published-media-urls.ts]
+  impl: [apps/web/src/features/reading/screens/reading-screen.tsx, apps/web/src/features/reading/screens/reading-model.ts, apps/web/src/features/reading/domain/read-search.ts, apps/web/src/features/reading/ui/reading-view.tsx, apps/web/src/features/reading/ui/reading-stage.tsx, apps/web/src/features/ebooks/ui/ebook-hub-stage.tsx, apps/web/src/features/stories/ui/stories-hub-stage.tsx, apps/web/src/features/reading/ui/reading-filter-bar.tsx, apps/web/src/features/reading/ui/reading-shelves.tsx, apps/web/src/features/ebooks/hooks/use-ebook-shelf.ts, apps/web/src/features/ebooks/ui/ebook-shelf-card.tsx, apps/web/src/features/ebooks/domain/ebook-shelf-model.ts, apps/web/src/features/ebooks/domain/ebook-merge.ts, apps/web/src/features/ebooks/data/ebook-online-api.ts, apps/web/src/features/ebooks/data/ebook-repository.ts, apps/web/src/features/stories/hooks/use-story-shelf.ts, apps/web/src/features/stories/ui/story-shelf.tsx, apps/web/src/features/stories/ui/story-filter-sheet.tsx, apps/web/src/features/stories/domain/story-shelf-model.ts, apps/web/src/features/stories/domain/story-catalogue.ts, apps/web/src/features/stories/data/continue-reading.ts, apps/web/src/features/media/hooks/use-published-media-urls.ts]
   layouts: [mobile, desktop]
-  state_na: {access: 'inherited:SCR-C-SHELL', connectivity: 'Books are read online first and fall back to the books on the device; stories are read from the device. Covers need the network and fall back to the drawn cover.', domain: 'Only published books and stories are listed (STY-03).', interaction: 'Tab, kind, level and story filters live in the address; no presentation state of their own.'}
+  state_na: {access: 'inherited:SCR-C-SHELL', connectivity: 'Books are read online first and fall back to the books on the device; stories are read from the device. Covers need the network and fall back to the drawn cover.', interaction: 'Tab, kind, level and story filters live in the address; no presentation state of their own.'}
   lifecycle: EXISTING
-  tests: [apps/web/src/features/reading/screens/reading-screen.integration.test.tsx, apps/web/src/features/reading/screens/reading-model.test.ts, apps/web/src/features/reading/ui/reading-view.test.tsx, apps/web/src/features/reading/domain/read-search.test.ts, apps/web/src/features/stories/domain/story-shelf-model.test.ts, apps/web/src/features/ebooks/domain/ebook-shelf-model.test.ts]
+  tests: [apps/web/src/features/reading/screens/reading-screen.integration.test.tsx, apps/web/src/features/reading/screens/reading-model.test.ts, apps/web/src/features/reading/ui/reading-view.test.tsx, apps/web/src/features/ebooks/ui/ebook-hub-stage.test.tsx, apps/web/src/features/stories/ui/stories-hub-stage.test.tsx, apps/web/src/features/reading/domain/read-search.test.ts, apps/web/src/features/stories/domain/story-shelf-model.test.ts, apps/web/src/features/ebooks/domain/ebook-shelf-model.test.ts]
 - id: SCR-C-STORIES
   site: SITE-CLIENT
   object: OBJ-STORY
@@ -3115,11 +3115,11 @@ screens:
   roles: [learner]
   primary_action: Next chapter
   functional_source: [docs/product/features/stories.md]
-  impl: [apps/web/src/features/stories/screens/story-reader-screen.tsx, apps/web/src/features/stories/screens/reader-model.ts, apps/web/src/features/stories/ui/reader-view.tsx, apps/web/src/features/stories/ui/reader-view-types.ts, apps/web/src/features/stories/ui/reader-bar.tsx, apps/web/src/features/stories/ui/reader-blocks.tsx, apps/web/src/features/stories/ui/reader-settings-popover.tsx, apps/web/src/features/stories/ui/reader-toc-sheet.tsx, apps/web/src/features/stories/ui/reader-words.tsx, apps/web/src/features/stories/hooks/use-reader-panel.ts, apps/web/src/features/stories/hooks/use-reader-preferences.ts, apps/web/src/features/stories/hooks/use-save-shortcut.ts, apps/web/src/features/stories/hooks/use-saved-story-words.ts, apps/web/src/features/stories/hooks/use-chapter-blocks.ts, apps/web/src/features/stories/hooks/use-reading-anchor.ts, apps/web/src/features/stories/hooks/reading-anchor-dom.ts, apps/web/src/features/stories/hooks/use-resume-notice.ts, apps/web/src/features/media/hooks/use-published-media-urls.ts, apps/web/src/features/stories/hooks/use-chapter-like.ts, apps/web/src/features/stories/data/chapter-likes.ts, apps/web/src/features/stories/hooks/use-comment-counts.ts, apps/web/src/features/stories/hooks/use-translation-toggle.ts, apps/web/src/shared/hooks/use-reader-theme.ts]
+  impl: [apps/web/src/features/stories/screens/story-reader-screen.tsx, apps/web/src/features/stories/screens/reader-model.ts, apps/web/src/features/stories/ui/reader-view.tsx, apps/web/src/features/stories/ui/reader-view-types.ts, apps/web/src/features/stories/ui/reader-bar.tsx, apps/web/src/features/stories/ui/reader-blocks.tsx, apps/web/src/features/stories/ui/reader-chapter-blocks.tsx, apps/web/src/features/stories/ui/reader-settings-popover.tsx, apps/web/src/features/stories/ui/reader-toc-sheet.tsx, apps/web/src/features/stories/ui/reader-words.tsx, apps/web/src/features/stories/hooks/use-reader-panel.ts, apps/web/src/features/stories/hooks/use-reader-preferences.ts, apps/web/src/features/stories/hooks/use-save-shortcut.ts, apps/web/src/features/stories/hooks/use-saved-story-words.ts, apps/web/src/features/stories/hooks/use-chapter-blocks.ts, apps/web/src/features/stories/hooks/use-reading-anchor.ts, apps/web/src/features/stories/hooks/reading-anchor-dom.ts, apps/web/src/features/stories/hooks/use-resume-notice.ts, apps/web/src/features/media/hooks/use-published-media-urls.ts, apps/web/src/features/stories/hooks/use-chapter-like.ts, apps/web/src/features/stories/data/chapter-likes.ts, apps/web/src/features/stories/hooks/use-comment-counts.ts, apps/web/src/features/stories/hooks/use-translation-toggle.ts, apps/web/src/shared/hooks/use-reader-theme.ts, apps/web/src/shared/lib/reader-theme.ts, apps/web/src/shared/ui/reader-theme-picker.tsx, apps/web/src/features/preferences/hooks/use-reader-theme-preference.ts]
   layouts: [mobile, desktop]
   state_na: {access: 'inherited:SCR-C-SHELL'}
   lifecycle: EXISTING
-  tests: [apps/web/src/features/stories/ui/reader-view.test.tsx, apps/web/src/features/stories/screens/reader-model.test.ts, apps/web/src/features/stories/hooks/use-reader-panel.test.tsx, apps/web/src/features/stories/hooks/use-save-shortcut.test.tsx, apps/web/src/features/stories/hooks/use-saved-story-words.test.tsx, apps/web/src/features/stories/hooks/use-reading-anchor.test.tsx, apps/web/src/features/stories/hooks/use-resume-notice.test.tsx, apps/web/src/features/stories/domain/reading-anchor.test.ts, apps/web/src/features/stories/hooks/use-translation-toggle.test.ts, apps/web/src/features/stories/domain/story-reading.test.ts, apps/web/src/shared/hooks/use-reader-theme.test.ts]
+  tests: [apps/web/src/features/stories/ui/reader-view.test.tsx, apps/web/src/features/stories/ui/reader-chapter-blocks.test.tsx, apps/web/src/features/stories/screens/reader-model.test.ts, apps/web/src/features/stories/hooks/use-reader-panel.test.tsx, apps/web/src/features/stories/hooks/use-save-shortcut.test.tsx, apps/web/src/features/stories/hooks/use-saved-story-words.test.tsx, apps/web/src/features/stories/hooks/use-reading-anchor.test.tsx, apps/web/src/features/stories/hooks/use-resume-notice.test.tsx, apps/web/src/features/stories/domain/reading-anchor.test.ts, apps/web/src/features/stories/hooks/use-translation-toggle.test.ts, apps/web/src/features/stories/domain/story-reading.test.ts, apps/web/src/shared/hooks/use-reader-theme.test.ts, apps/web/src/shared/lib/reader-theme.test.ts, apps/web/src/shared/ui/reader-theme-picker.test.tsx]
 - id: SCR-A-STORY-COMMENTS
   site: SITE-ADMIN
   object: OBJ-STORY-COMMENT
@@ -3246,13 +3246,13 @@ screens:
 - id: SCR-C-EBOOKS
   site: SITE-CLIENT
   object: OBJ-EBOOK
-  name: Ebook shelf (Dark Stage Hero, offline shelf, series-grouped catalogue, and level/offline filters)
+  name: Ebook shelf (one dark block holding the book to read, one series-grouped shelf, downloaded and level filters)
   kind: route
   route: /ebooks
   route_files: []
   parent: SCR-C-SHELL
   roles: [learner, teacher]
-  primary_action: Continue the in-progress textbook from the Dark Stage Hero or open a published book from the series shelf
+  primary_action: Continue the in-progress textbook from the dark block, or open the invited book or any published book of the series shelf
   functional_source: [docs/product/features/ebooks/README.md, docs/product/features/ebooks/architecture.md]
   impl: []
   layouts: [mobile, desktop]
@@ -3306,11 +3306,11 @@ screens:
   roles: [learner, teacher]
   primary_action: Read and complete interactive exercises in crafted or reading mode with online-first or downloaded offline content and audio cues
   functional_source: [docs/product/features/ebooks/README.md, docs/product/features/ebooks/architecture.md]
-  impl: [apps/web/src/features/ebooks/screens/ebook-reader-screen.tsx, apps/web/src/features/ebooks/screens/ebook-host-config.ts, apps/web/src/features/ebooks/ui/ebook-reader-view.tsx, apps/web/src/features/ebooks/ui/ebook-font-size-popover.tsx, apps/web/src/features/ebooks/ui/ebook-reader-states.tsx, apps/web/src/features/ebooks/ui/ebook-vocab-dialog.tsx, apps/web/src/features/ebooks/ui/ebook-controls.tsx, apps/web/src/features/ebooks/hooks/use-ebook-reader.ts, apps/web/src/features/ebooks/hooks/use-ebook-chapter-source.ts, apps/web/src/features/ebooks/hooks/use-ebook-answers.ts, apps/web/src/features/ebooks/hooks/use-ebook-reading-anchor.ts, apps/web/src/features/ebooks/hooks/use-ebook-vocab.ts, apps/web/src/features/ebooks/hooks/use-ebook-audio.ts, apps/web/src/features/ebooks/hooks/use-ebook-font-scale.ts, apps/web/src/features/ebooks/domain/ebook-merge.ts, apps/web/src/features/ebooks/domain/reading-anchor.ts, apps/web/src/features/ebooks/domain/ebook-progress.ts, apps/web/src/features/ebooks/data/ebook-online-api.ts, apps/web/src/features/ebooks/data/ebook-online-mappers.ts, apps/web/src/features/ebooks/data/ebook-repository.ts, apps/web/src/shared/hooks/use-reader-theme.ts]
+  impl: [apps/web/src/features/ebooks/screens/ebook-reader-screen.tsx, apps/web/src/features/ebooks/screens/ebook-host-config.ts, apps/web/src/features/ebooks/ui/ebook-reader-view.tsx, apps/web/src/features/ebooks/ui/ebook-font-size-popover.tsx, apps/web/src/features/ebooks/ui/ebook-reader-states.tsx, apps/web/src/features/ebooks/ui/ebook-vocab-dialog.tsx, apps/web/src/features/ebooks/ui/ebook-controls.tsx, apps/web/src/features/ebooks/hooks/use-ebook-reader.ts, apps/web/src/features/ebooks/hooks/use-ebook-chapter-source.ts, apps/web/src/features/ebooks/hooks/use-ebook-answers.ts, apps/web/src/features/ebooks/hooks/use-ebook-reading-anchor.ts, apps/web/src/features/ebooks/hooks/use-ebook-vocab.ts, apps/web/src/features/ebooks/hooks/use-ebook-audio.ts, apps/web/src/features/ebooks/hooks/use-ebook-font-scale.ts, apps/web/src/features/ebooks/domain/ebook-merge.ts, apps/web/src/features/ebooks/domain/reading-anchor.ts, apps/web/src/features/ebooks/domain/ebook-progress.ts, apps/web/src/features/ebooks/data/ebook-online-api.ts, apps/web/src/features/ebooks/data/ebook-online-mappers.ts, apps/web/src/features/ebooks/data/ebook-repository.ts, apps/web/src/shared/hooks/use-reader-theme.ts, apps/web/src/shared/lib/reader-theme.ts, apps/web/src/shared/ui/reader-theme-picker.tsx, apps/web/src/features/preferences/hooks/use-reader-theme-preference.ts]
   layouts: [mobile, desktop]
   state_na: {access: 'inherited:SCR-C-SHELL'}
   lifecycle: EXISTING
-  tests: [apps/web/src/features/ebooks/screens/ebook-reader-screen.test.tsx, apps/web/src/features/ebooks/screens/ebook-reader-online.integration.test.tsx, apps/web/src/features/ebooks/data/ebook-online-api.test.ts, apps/web/src/features/ebooks/hooks/use-ebook-audio.test.ts, apps/web/src/features/ebooks/hooks/use-ebook-answers.test.ts, apps/web/src/features/ebooks/hooks/use-ebook-reading-anchor.test.ts, apps/web/src/features/ebooks/hooks/use-ebook-font-scale.test.ts, apps/web/src/features/ebooks/domain/reading-anchor.test.ts, apps/web/src/features/ebooks/domain/ebook-progress.test.ts, apps/web/src/shared/hooks/use-reader-theme.test.ts]
+  tests: [apps/web/src/features/ebooks/screens/ebook-reader-screen.test.tsx, apps/web/src/features/ebooks/screens/ebook-reader-online.integration.test.tsx, apps/web/src/features/ebooks/data/ebook-online-api.test.ts, apps/web/src/features/ebooks/hooks/use-ebook-audio.test.ts, apps/web/src/features/ebooks/hooks/use-ebook-answers.test.ts, apps/web/src/features/ebooks/hooks/use-ebook-reading-anchor.test.ts, apps/web/src/features/ebooks/hooks/use-ebook-font-scale.test.ts, apps/web/src/features/ebooks/domain/reading-anchor.test.ts, apps/web/src/features/ebooks/domain/ebook-progress.test.ts, apps/web/src/shared/hooks/use-reader-theme.test.ts, apps/web/src/shared/lib/reader-theme.test.ts, apps/web/src/shared/ui/reader-theme-picker.test.tsx]
 - id: SCR-A-EBOOKS
   site: SITE-ADMIN
   object: OBJ-EBOOK
@@ -3336,13 +3336,13 @@ screens:
   route_files: [apps/web/src/routes/_admin/admin/ebooks.$ebookId.index.tsx]
   parent: SCR-A-EBOOKS
   roles: [admin, editor]
-  primary_action: Manage book settings, translation languages, chapters, or open the audio track manager
+  primary_action: Publish the whole book after a readiness check, or manage book settings, translation languages, chapters, and the audio track manager
   functional_source: [docs/product/features/ebooks/README.md, docs/product/features/ebooks/architecture.md]
-  impl: [apps/web/src/routes/_admin/admin/ebooks.$ebookId.index.tsx, apps/web/src/features/ebooks/screens/admin-ebook-detail-screen.tsx, apps/web/src/features/ebooks/ui/admin-ebook-detail-view.tsx, apps/web/src/features/ebooks/ui/admin-ebook-dialogs.tsx, apps/web/src/features/ebooks/ui/admin-ebook-sub-dialogs.tsx, apps/web/src/features/ebooks/hooks/use-admin-ebook-detail.ts, apps/web/src/features/ebooks/data/ebook-admin-api.ts]
+  impl: [apps/web/src/routes/_admin/admin/ebooks.$ebookId.index.tsx, apps/web/src/features/ebooks/screens/admin-ebook-detail-screen.tsx, apps/web/src/features/ebooks/ui/admin-ebook-detail-view.tsx, apps/web/src/features/ebooks/ui/admin-ebook-dialogs.tsx, apps/web/src/features/ebooks/ui/admin-ebook-sub-dialogs.tsx, apps/web/src/features/ebooks/ui/admin-ebook-publish-dialog.tsx, apps/web/src/features/ebooks/domain/book-publish-readiness.ts, apps/web/src/features/ebooks/hooks/use-admin-ebook-detail.ts, apps/web/src/features/ebooks/data/ebook-admin-api.ts]
   layouts: [mobile, desktop]
   state_na: {access: 'inherited:SCR-A-SHELL', connectivity: 'Admin reads and writes Supabase directly; failed reads show an Alert with retry.', domain: 'Chapters show draft, published, or archived status and published revision metadata.'}
   lifecycle: EXISTING
-  tests: [apps/web/src/features/ebooks/data/ebook-admin-api.test.ts]
+  tests: [apps/web/src/features/ebooks/data/ebook-admin-api.test.ts, apps/web/src/features/ebooks/domain/book-publish-readiness.test.ts, apps/web/src/features/ebooks/screens/admin-ebook-detail-screen.test.tsx]
 - id: SCR-A-EBOOK-CHAPTER
   site: SITE-ADMIN
   object: OBJ-EBOOK

@@ -22,11 +22,11 @@ const languages = [
 ]
 
 describe('searchRows (S22, SCR-C-SEARCH)', () => {
-  it('names each card by its word, meaning, deck and the language of its front, with its mastery', () => {
+  it('names each card by its word, meaning, deck and the language of its front, with its box', () => {
     const rows = searchRows([card('c1', 'food', '김치', 'kim chi', 100), card('c2', 'trip', '김치전', 'bánh xèo kim chi', 3)], decks, languages)
     expect(rows).toEqual([
-      { id: 'c1', deckId: 'food', word: '김치', meaning: 'kim chi', deckName: 'Món ăn Hàn Quốc', lang: 'ko', masteryPercent: 100 },
-      { id: 'c2', deckId: 'trip', word: '김치전', meaning: 'bánh xèo kim chi', deckName: 'Seoul trip', lang: 'ko', masteryPercent: 43 },
+      { id: 'c1', deckId: 'food', word: '김치', meaning: 'kim chi', deckName: 'Món ăn Hàn Quốc', lang: 'ko', box: 100 },
+      { id: 'c2', deckId: 'trip', word: '김치전', meaning: 'bánh xèo kim chi', deckName: 'Seoul trip', lang: 'ko', box: 3 },
     ])
   })
 

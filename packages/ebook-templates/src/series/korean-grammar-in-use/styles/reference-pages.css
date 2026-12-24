@@ -1,0 +1,175 @@
+/* Reference pages of the beginner book (SC 360-374): grammar notes in two columns under a dotted rule.
+   The element that holds the blocks of a page becomes one when a block is a reference heading; every other page keeps its drawing. */
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] :has(> [data-block] [data-kgiu-heading^="reference-"]):not(.kgiu-frame, .kgiu-beg-compare-card) {
+  --kgiu-ref-gap: 0.5rem;
+  display: block;
+  color: var(--eb-ink);
+}
+
+/* These pages have no opener plate in print, so the first page of the chapter is drawn like the others */
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-beg-opener-sheet:has([data-kgiu-heading^="reference-"]) {
+  background-color: transparent;
+  padding: 1.5rem 1rem 2rem;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] :has(> [data-block] [data-kgiu-heading^="reference-"]):not(.kgiu-frame, .kgiu-beg-compare-card) > * + * {
+  margin-top: var(--kgiu-ref-gap);
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] :has(> [data-block] [data-kgiu-heading^="reference-"]):not(.kgiu-frame, .kgiu-beg-compare-card) > * + :has([data-kgiu-heading="reference-unit"]) {
+  margin-top: 1.75rem;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] :has(> [data-block] [data-kgiu-heading^="reference-"]):not(.kgiu-frame, .kgiu-beg-compare-card) > * + :has([data-kgiu-heading="reference-item"]):not(.kgiu-frame) {
+  margin-top: 1.125rem;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] :has(> [data-block] [data-kgiu-heading^="reference-"]):not(.kgiu-frame, .kgiu-beg-compare-card) > :has([data-kgiu-heading="reference-unit"]) + :has([data-kgiu-heading="reference-item"]),
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] :has(> [data-block] [data-kgiu-heading^="reference-"]):not(.kgiu-frame, .kgiu-beg-compare-card) > :has([data-kgiu-heading="reference-title"]) + :has([data-kgiu-heading="reference-item"]) {
+  margin-top: 0.75rem;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] :has(> [data-block] [data-kgiu-heading^="reference-"]):not(.kgiu-frame, .kgiu-beg-compare-card) :is([data-block]:has([data-kgiu-heading]), [data-kgiu-heading]) {
+  break-after: avoid;
+  break-inside: avoid;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-beg-ref-title {
+  color: var(--kgiu-beg-heading-ink);
+  font-family: var(--kgiu-serif);
+  font-size: calc(1.375rem * var(--eb-font-scale, 1));
+  font-weight: 400;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-beg-ref-unit {
+  border: 2px solid var(--kgiu-beg-brown);
+  border-radius: 0.625rem;
+  background-color: var(--kgiu-beg-gold);
+  color: var(--kgiu-beg-gold-ink);
+  font-family: var(--kgiu-sans);
+  font-size: calc(1.0625rem * var(--eb-font-scale, 1));
+  padding: 0.25rem 0.875rem;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-beg-ref-unit [lang]:where(:not([data-explanation])) {
+  color: inherit;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-beg-ref-item {
+  color: var(--eb-ink);
+  font-family: var(--kgiu-sans);
+  font-size: calc(1.0625rem * var(--eb-font-scale, 1));
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-heading="reference-item"] [data-kgiu-ref-badge="round"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  margin-right: 0.125rem;
+  border-radius: 9999px;
+  background-color: var(--kgiu-beg-brown);
+  color: #ffffff;
+  font-size: 0.8125rem;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-beg-ref-label {
+  border-radius: 0.5rem;
+  background-color: #4b4742;
+  color: #ffffff;
+  font-family: var(--kgiu-sans);
+  font-size: calc(0.8125rem * var(--eb-font-scale, 1));
+  padding: 0.25rem 0.75rem;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-heading="reference-compare"] .kgiu-beg-ref-label {
+  background-color: var(--kgiu-beg-brown);
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-beg-ref-label [lang]:where(:not([data-explanation])) {
+  color: inherit;
+  font-size: inherit;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-heading^="reference-"] [data-kgiu-ref-rule] {
+  border-top: 2px dotted var(--kgiu-beg-rule-dot);
+}
+
+/* Remarks and comparisons have no sheet under them, only smaller sans text */
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] :has(> [data-block] [data-kgiu-heading^="reference-"]):not(.kgiu-frame, .kgiu-beg-compare-card) :is(.kgiu-frame-note, .kgiu-frame-compare, .kgiu-beg-compare-card) {
+  gap: 0.375rem;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] :has(> [data-block] [data-kgiu-heading^="reference-"]):not(.kgiu-frame, .kgiu-beg-compare-card) > .kgiu-frame:has([data-kgiu-heading]) {
+  margin-top: 0.875rem;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] :has(> [data-block] [data-kgiu-heading^="reference-"]):not(.kgiu-frame, .kgiu-beg-compare-card) [data-kgiu-note="prose"],
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] :has(> [data-block] [data-kgiu-heading^="reference-"]):not(.kgiu-frame, .kgiu-beg-compare-card) [data-kgiu-note="prose"] p:not([lang]:not([lang="ko"]):where(:not([data-explanation]))) {
+  font-family: var(--kgiu-serif);
+  font-size: calc(0.9375rem * var(--eb-font-scale, 1));
+  line-height: 1.65;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] :has(> [data-block] [data-kgiu-heading^="reference-"]):not(.kgiu-frame, .kgiu-beg-compare-card) .kgiu-frame [data-kgiu-note="prose"],
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] :has(> [data-block] [data-kgiu-heading^="reference-"]):not(.kgiu-frame, .kgiu-beg-compare-card) .kgiu-frame [data-kgiu-note="prose"] p:not([lang]:not([lang="ko"]):where(:not([data-explanation]))) {
+  font-family: var(--kgiu-sans);
+  font-size: calc(0.875rem * var(--eb-font-scale, 1));
+  line-height: 1.6;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] :has(> [data-block] [data-kgiu-heading^="reference-"]):not(.kgiu-frame, .kgiu-beg-compare-card) [data-kgiu-note="prose"] {
+  column-gap: 0.375rem;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] :has(> [data-block] [data-kgiu-heading^="reference-"]):not(.kgiu-frame, .kgiu-beg-compare-card) [data-kgiu-note="prose"][data-note-level="2"] {
+  padding-left: 0.625rem;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] :has(> [data-block] [data-kgiu-heading^="reference-"]):not(.kgiu-frame, .kgiu-beg-compare-card) [data-kgiu-note="prose"] .kgiu-note-marker {
+  color: var(--eb-ink);
+  font-weight: 400;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] :has(> [data-block] [data-kgiu-heading^="reference-"]):not(.kgiu-frame, .kgiu-beg-compare-card) [data-kgiu-note="prose"] .kgiu-note-marker[data-marker-kind="number"] {
+  font-family: var(--kgiu-sans);
+  font-weight: 700;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] :has(> [data-block] [data-kgiu-heading^="reference-"]):not(.kgiu-frame, .kgiu-beg-compare-card) [data-kgiu-under-marker="true"] {
+  padding-left: 1.5rem;
+}
+
+/* "The examples are in the lessons": small line at the right end of the page head */
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] :has(> [data-block] [data-kgiu-heading^="reference-"]):not(.kgiu-frame, .kgiu-beg-compare-card) [data-kgiu-note="reference"] {
+  justify-content: flex-end;
+  padding: 0;
+  text-align: right;
+}
+
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] :has(> [data-block] [data-kgiu-heading^="reference-"]):not(.kgiu-frame, .kgiu-beg-compare-card) [data-kgiu-note="reference"] [data-kgiu-ref-icon] {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  [data-ebook-root][data-book="korean-grammar-in-use/beginner"] :has(> [data-block] [data-kgiu-heading^="reference-"]):not(.kgiu-frame, .kgiu-beg-compare-card) {
+    column-count: 2;
+    column-gap: 2.75rem;
+    column-rule: 2px dotted var(--kgiu-beg-rule-dot);
+  }
+
+  [data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-beg-opener-sheet:has([data-kgiu-heading^="reference-"]) {
+    padding: 2rem 2rem 3.5rem;
+  }
+
+  [data-ebook-root][data-book="korean-grammar-in-use/beginner"] :has(> [data-block] [data-kgiu-heading^="reference-"]):not(.kgiu-frame, .kgiu-beg-compare-card) > :is(:has([data-kgiu-heading="tab"]), :has([data-kgiu-note="reference"])) {
+    column-span: all;
+    margin-bottom: 1.25rem;
+  }
+}

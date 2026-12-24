@@ -1,0 +1,49 @@
+id: 2026-12-23-deck-hub-menu-over-deck-name
+analysis_version: 2
+title: Nút "⋯" của bộ thẻ đè lên tên bộ và lấn vùng chạm của hàng ở màn Bộ thẻ mới
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area: [decks]
+class: ui-regression
+pattern: visual-hierarchy-gap
+symptom: |
+  Màn /decks dựng lại (hàng phẳng trên điện thoại, bìa từ 768 px), với tên bộ dài: ở 768–1440 px nút "⋯" vẽ đè 28 px lên tên bộ; ở 360 px vùng chạm của nút
+  lấn 5 px ra ngoài hàng và nhận lần chạm của liên kết hàng.
+detection: |
+  pnpm verify:site --route /decks --final yes trên bản build, trước khi commit: 4 lỗi (hit-overlap ở 360, covered ở 1440), bộ dữ liệu library có tên dài.
+escape: |
+  Ảnh nháp và ảnh bản build chụp với dữ liệu mẫu tên ngắn nên không thấy. Test của component chạy trên jsdom, không có bố cục.
+direct_cause: |
+  Nút "⋯" đặt bằng absolute lệch ra ngoài mép phải của hàng (-right-2), nên không còn nằm trọn trên liên kết. Ở bìa, chỗ chừa cho nút là padding của dòng tên:
+  hộp của dòng tên vẫn rộng tới dưới nút.
+why_chain:
+  - Vì sao nút đè tên? Dòng tên chỉ được chừa chỗ bằng padding, hộp của nó vẫn chồng lên nút; ở hàng thì nút bị kéo ra ngoài liên kết.
+  - Vì sao đặt như vậy? Vị trí và khoảng chừa chép từ ô bộ thẻ có khung, nơi nút nằm trong padding của khung; bỏ khung thì không còn padding đó.
+  - Vì sao không thấy sớm? Chỉ nhìn ảnh với tên ngắn; phép đo của repo chưa chạy cho tới khi dựng xong.
+root_cause: |
+  Dời một điều khiển sang bố cục mới mà không chạy phép đo của repo với bộ dữ liệu tên dài ngay sau lần dựng đầu.
+fix: |
+  Nút "⋯" nằm trọn trong hàng và trong ô bìa (right-0). Hàng chừa pr-10 cho nút; ở bìa, dòng tên và dòng số thẻ chừa bằng margin (mr-10) nên hộp của chúng dừng trước nút,
+  còn thanh tiến độ vẫn rộng bằng bìa.
+regression:
+  risk: low
+  affected: Hàng và bìa bộ thẻ của /decks; ô bộ thẻ có khung ở trang một bộ thẻ không đổi
+  verified: verify:site --route /decks --final yes sạch ở cỡ chữ thường, Rất lớn và ở 768, 1024 px.
+similar:
+  query: "rg -n 'absolute (top|bottom)-[0-9./]+ -?right-' apps/web/src/features --glob '*.tsx'"
+  results:
+    - where: apps/web/src/features/decks/ui/deck-tile.tsx
+      action: not_applicable
+      note: Kiểu có khung giữ vị trí cũ (top-2 right-1.5 trong padding của khung), verify:site của /decks/<id> không báo lỗi này.
+prevention:
+  - type: test
+    what: Tên và số thẻ của bìa dừng trước nút "⋯"; hàng chừa chỗ cho vùng chạm của nút; nút nằm trong ô.
+    ref: apps/web/src/features/decks/ui/deck-list-view.test.tsx
+  - type: process
+    what: Dựng xong một màn thì chạy verify:site của route ngay, trước khi xem ảnh với dữ liệu mẫu đẹp.
+files:
+  - apps/web/src/features/decks/ui/deck-tile.tsx
+  - apps/web/src/features/decks/ui/deck-cover-tile.tsx
+tags: [decks, menu, hit-area, covered-text]

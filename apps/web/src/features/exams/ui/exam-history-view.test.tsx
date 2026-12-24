@@ -60,6 +60,12 @@ describe('ExamHistoryView (S30, SCR-C-EXAM-HISTORY)', () => {
     expect(link).toHaveAttribute('href', '/exams/attempts/a1/result')
   })
 
+  it('says in progress once, in the heading of the running group, not again on each row (ST-C-EXAM-HISTORY-IN-PROGRESS)', async () => {
+    await renderWithRouter(<ExamHistoryView {...props()} />)
+    await screen.findByRole('link', { name: 'Làm tiếp TOPIK I kỳ 102' })
+    expect(screen.getAllByText('Đang làm dở')).toEqual([screen.getByRole('heading', { name: 'Đang làm dở' })])
+  })
+
   it('shows no level badge for a mock below the first level stored as level 0', async () => {
     await renderWithRouter(<ExamHistoryView {...props({ closed: [{ ...row, totalScore: 10, level: 0 }] })} />)
     const link = await screen.findByRole('link', { name: /TOPIK I kỳ 99/ })
@@ -101,7 +107,7 @@ describe('ExamHistoryView (S30, SCR-C-EXAM-HISTORY)', () => {
     const { container, unmount } = await renderWithRouter(<ExamHistoryView {...props()} />)
     await screen.findByText('+13')
     expect(container.firstElementChild).toHaveClass('bg-surface-tint')
-    expect(container.querySelector('[data-part="band"]')).toHaveClass('dark', 'scheme-stage', 'bg-stage', 'bg-stage-exam')
+    expect(container.querySelector('[data-part="band"]')).not.toHaveClass('bg-stage')
     expect(container.querySelector('[data-filter-bar]')).toHaveClass('bg-surface-raised', 'shadow-popover-elevated')
     expect(container.querySelector('[data-part="sec/rows"] [data-slot="mini-trophy"]')).not.toBeNull()
     assertScreenContracts(container)

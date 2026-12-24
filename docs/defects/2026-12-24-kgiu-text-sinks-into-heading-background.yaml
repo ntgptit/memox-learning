@@ -1,0 +1,52 @@
+id: 2026-12-24-kgiu-text-sinks-into-heading-background
+analysis_version: 2
+title: KGIU Sơ cấp, chữ chìm vào nền ở thẻ phụ lục (tr. 346) và đầu bảng Check It Out (tr. 320)
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area: [ebooks]
+class: ui-regression
+pattern: shared-change-unchecked-consumers
+symptom: |
+  Trang 346 cuốn Sơ cấp: dòng dịch trong thẻ nâu "Good Things to Know" là chữ xám trên nền nâu, 1,35:1. Trang 320: dòng mẫu ngữ pháp ở đầu bảng "Check It Out!" là chữ vàng nhạt trên nền tím nhạt, 1,10:1. Nền đầu bảng đó cũng khác bản in (xám be).
+detection: |
+  Mở chương 27 trên app thật sau khi nạp nháp và nhìn ảnh chụp. Sau đó đo tương phản mọi chữ của 75 chương ở nền sáng và tối thì ra thêm trang 320.
+direct_cause: |
+  Luật màu bản dịch của cả bộ sách (`[lang="vi"]` dùng `--eb-ink-muted`) đè màu trắng thừa kế từ `.kgiu-beg-tab-card`. Màu chữ đậm ở đầu bảng (`--kgiu-head-strong`, vàng nhạt) dành cho đầu bảng nền đậm nhưng áp cho cả `compare-table` có đầu bảng nền nhạt.
+why_chain:
+  - Chữ chìm vì màu chữ và màu nền do hai luật khác nhau đặt, không luật nào biết luật kia.
+  - Thẻ phụ lục và bảng so sánh được thêm sau các luật màu chung; thẻ mở chương có luật riêng cho bản dịch, thẻ phụ lục thì không.
+  - Các lượt soát nhìn vị trí, cỡ chữ và bản dịch có hiện hay không, nên chữ có mặt mà không đọc được vẫn đạt.
+  - Bộ kiểm chương thật không có luật nào đo cặp màu chữ và nền đã vẽ, nên lỗi chỉ lộ khi có người nhìn đúng trang đó.
+root_cause: |
+  Bộ kiểm chạy trên chương thật chỉ đo bố cục và chữ có hiện, không đo chữ có đọc được trên nền của nó.
+fix: |
+  Bản dịch trong thẻ phụ lục dùng màu trắng. Chữ đậm ở đầu bảng so sánh của cuốn Sơ cấp theo màu chữ của đầu bảng. Đầu bảng trong khung "Check It Out!" có nền xám be như bản in (tr. 307, 320), có bản nền tối.
+regression:
+  risk: low
+  affected: Chỉ CSS có `data-book="korean-grammar-in-use/beginner"`; đầu bảng trong khung "What's the Difference?" và bảng ngoài khung giữ màu cũ.
+  verified: Chạy check-layout-fields trên 75 chương ở 1440 px và ba chương có bảng này ở 360 px, 0 sai; xem ảnh tr. 307, 320, 346 ở nền sáng và tối.
+similar:
+  query: node tools/ebook-pipeline/check-layout-fields.mjs --widths 1440 (75 chương KGIU, hai bản dịch, nền sáng và tối)
+  results:
+    - where: packages/ebook-templates/src/series/korean-grammar-in-use/styles/print-details-beginner.css
+      action: fixed
+      note: Hai chỗ trên là toàn bộ chữ dưới 3:1 trong 75 chương.
+      ref: tools/ebook-pipeline/text-contrast-checks.mjs
+    - where: packages/ebook-templates/src/volumes/korean-grammar-in-use/beginner/styles/palette.css:118
+      action: not_applicable
+      note: Thẻ mở chương đã có luật màu trắng cho bản dịch.
+prevention:
+  - type: guard
+    what: check-layout-fields đo tương phản mọi chữ của chương thật với nền của nó, từng bản dịch, nền sáng và tối; dưới 3:1 là sai. Chữ trên tranh hay nét vẽ không được đo, phải nhìn ảnh.
+    ref: tools/ebook-pipeline/text-contrast-checks.mjs
+  - type: test
+    what: Trang thử có chữ chìm, chữ mờ, chữ trên tranh, nút tắt; luật phải báo đúng chữ chìm ở đúng nền.
+    ref: tools/ebook-pipeline/text-contrast-checks.test.mjs
+files:
+  - packages/ebook-templates/src/series/korean-grammar-in-use/styles/frames-and-compare.css
+  - packages/ebook-templates/src/series/korean-grammar-in-use/styles/print-details-beginner.css
+  - tools/ebook-pipeline/check-layout-fields.mjs
+  - tools/ebook-pipeline/text-contrast-checks.mjs
+tags: [ebook, kgiu, contrast, css, dark-mode]

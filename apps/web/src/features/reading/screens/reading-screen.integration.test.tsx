@@ -132,9 +132,18 @@ describe('ReadingScreen (SCR-C-READ)', () => {
     expect(router.state.location.search).toEqual({ tab: 'library' })
 
     await userEvent.click(screen.getByRole('button', { name: 'Truyện' }))
-    expect(await screen.findByText('Thư viện của bạn còn trống')).toBeInTheDocument()
+    expect(await screen.findByText('Thư viện còn trống')).toBeInTheDocument()
     expect(router.state.location.search).toEqual({ tab: 'library', kind: 'story' })
     expect(screen.getByRole('button', { name: 'Lọc truyện' })).toBeInTheDocument()
+  })
+
+  it('holds the book being read in the dark block, with its resume button (ACT-C-READ-CONTINUE)', async () => {
+    testDb = createMockDb({ withBooks: true, withProgress: true })
+    const { container } = await openRead('/read?kind=story')
+    const resume = await screen.findByRole('link', { name: 'Đọc tiếp' })
+    expect(resume).toHaveAttribute('href', '/ebooks/eb-1/chapters/ch-1')
+    expect(resume).toHaveAttribute('data-primary-action')
+    expect(container.querySelectorAll('[data-part="band"]')).toHaveLength(1)
   })
 
   it('clears a filter that matches nothing (ST-C-READ-NO-MATCH, ACT-C-READ-CLEAR)', async () => {
@@ -165,19 +174,19 @@ describe('ReadingScreen (SCR-C-READ)', () => {
     testDb = createMockDb({ withBooks: true })
     testSupabaseClient = createOnlineShelfClient()
     const online = await openRead()
-    expect(await screen.findByText('Sơ cấp 1 (Online)', { selector: '[data-free-name]' })).toBeInTheDocument()
+    expect(await screen.findAllByText('Sơ cấp 1 (Online)', { selector: '[data-free-name]' })).toHaveLength(2)
     online.unmount()
 
     testSupabaseClient = createOnlineShelfClient(new TypeError('Failed to fetch'))
     clearReadCache()
     const offline = await openRead()
-    expect(await screen.findByText('Sơ cấp 1', { selector: '[data-free-name]' })).toBeInTheDocument()
+    expect(await screen.findAllByText('Sơ cấp 1', { selector: '[data-free-name]' })).toHaveLength(2)
     offline.unmount()
 
     testDb = createMockDb({ withBooks: false })
     clearReadCache()
     await openRead()
-    expect(await screen.findByText('Không thể tải danh sách ebook')).toBeInTheDocument()
+    expect(await screen.findByText('Chưa tải được trang Đọc')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Thử lại' })).toBeInTheDocument()
   })
 })

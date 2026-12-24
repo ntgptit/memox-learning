@@ -17,14 +17,16 @@ import { pathToFileURL } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 import {
   DEFAULTS,
-  TRACK_KEY_RE,
   adminClient,
   assertOutsideRepo,
   assetCachePathForBook,
   bookFromArgs,
+  bookTranslationLanguages,
   buildHashIndex,
   callMedia,
   chapterPageRange,
+  expectedTrackLabel,
+  formatTrackKey,
   loadAssetMaps,
   need,
   pad2,
@@ -39,6 +41,7 @@ import {
   withFileLock,
   writeJsonAtomic,
 } from './books.mjs'
+import { addChapterTitle, checkExplanations, formatCoverage, readUnitExplanationInputs } from './explanation-marks.mjs'
 import { loadKitSchema, remapDocumentMedia, validateStrictDocument } from './strict-schema-guard.mjs'
 import { collectCueEntries } from './interaction-cues.mjs'
 
@@ -203,11 +206,10 @@ export function validateAudioManifestRows(audioTracksRaw, usedTrackKeys = null) 
   for (let i = 0; i < list.length; i++) {
     const t = list[i]
     const trackKey = typeof (t?.trackKey ?? t?.track_key) === 'string' ? String(t.trackKey ?? t.track_key).trim() : ''
-    const m = TRACK_KEY_RE.exec(trackKey)
-    if (!m) throw new Error(`audio-tracks.json[${i}]: invalid trackKey "${trackKey}" (expected cdX-track-NN)`)
+    const expectedLabel = expectedTrackLabel(trackKey)
+    if (!expectedLabel) throw new Error(`audio-tracks.json[${i}]: invalid trackKey "${trackKey}" (expected cdX-track-NN or track-NNN)`)
     if (seen.has(trackKey)) throw new Error(`audio-tracks.json[${i}]: duplicate trackKey "${trackKey}"`)
     seen.add(trackKey)
-    const expectedLabel = `CD${m[1]} TRACK ${m[2]}`
     if (typeof t?.label !== 'string' || t.label.trim() !== expectedLabel) {
       throw new Error(`audio-tracks.json[${i}]: label ${JSON.stringify(t?.label)}, expected "${expectedLabel}"`)
     }
@@ -304,7 +306,7 @@ async function publishParentBookIfReady(sb, book, existingBook, { allowPartialBo
     } else if (book.units && typeof book.units === 'object') {
       for (const spec of Object.values(book.units)) {
         for (const r of spec?.tracks ?? []) {
-          for (let t = r.from; t <= r.to; t++) requiredDeclared.add(`cd${r.cd}-track-${pad2(t)}`)
+          for (let t = r.from; t <= r.to; t++) requiredDeclared.add(formatTrackKey(r.cd, t))
         }
       }
     }
@@ -455,12 +457,25 @@ async function main() {
     unitDir = path.join(book.dir, unit)
     rawDoc = readJson(path.join(unitDir, `${unit}.document.json`))
     translationsByCode = collectUnitTranslationFiles(unitDir, unit)
-    if (!translationsByCode.vi) throw new Error(`Missing ${unit}.vi.translations.json in ${unitDir}`)
+    for (const code of bookTranslationLanguages(book)) {
+      if (!translationsByCode[code]) throw new Error(`Missing ${unit}.${code}.translations.json in ${unitDir}`)
+    }
     const audioTracksRaw = readJson(path.join(unitDir, `${unit}.audio-tracks.json`))
     if (rawDoc.templateKey !== book.templateKey) throw new Error(`${unit}.document.json templateKey ${rawDoc.templateKey}, expected ${book.templateKey}`)
     const preStrict = validateStrictDocument(rawDoc, schema)
     if (!preStrict.ok) {
       throw new Error(`${unit}.document.json fails strict validation before deploy:\n  ${preStrict.errors.slice(0, 15).join('\n  ')}`)
+    }
+    const { translations, learning } = readUnitExplanationInputs(unitDir, unit)
+    const explanations = checkExplanations(schema, preStrict.data, translations, { learning })
+    if (explanations.errors.length > 0) {
+      throw new Error(`${unit}: explanations are not ready to publish (run mark-explanations.mjs):\n  ${explanations.errors.slice(0, 15).join('\n  ')}`)
+    }
+    const named = addChapterTitle(schema, preStrict.data, title, translationsByCode)
+    translationsByCode = named.translations
+    if (preStrict.data.explanation) {
+      console.log(`Explanations translated: ${formatCoverage(explanations.coverage)}`)
+      if (named.untranslated.length > 0) console.log(`Chapter title stays "${title}" in: ${named.untranslated.join(', ')} (write "chapter:title" in the translations file)`)
     }
     const usedTrackKeys = new Set(collectCueEntries(preStrict.data).map((e) => e.cue.trackKey))
     audioTracks = validateAudioManifestRows(audioTracksRaw, usedTrackKeys)

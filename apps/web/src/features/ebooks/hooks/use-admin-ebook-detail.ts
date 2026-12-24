@@ -1,17 +1,20 @@
 import { useCallback, useEffect, useState } from 'react'
 
+import { publishMedia } from '@/features/media'
 import { getSupabaseClient } from '@/infrastructure/supabase/client'
 import { useT } from '@/shared/hooks/use-t'
 import { useToast } from '@/shared/hooks/use-toast'
 
 import {
   loadAdminEbookDetail,
+  publishEbook,
   setEbookTranslationLanguage,
   upsertEbook,
   upsertEbookChapter,
   type UpsertBookInput,
   type UpsertChapterInput,
 } from '../data/ebook-admin-api'
+import { bookPublishRefusal } from '../domain/book-publish-readiness'
 import type { AdminEbookDetailData, AdminEbookStatus } from '../domain/ebook-admin-models'
 import { translationSourceRefusal } from '../domain/translation-source-validation'
 
@@ -21,6 +24,7 @@ export interface UseAdminEbookDetailResult {
   busy: boolean
   reload: () => void
   saveBook: (input: UpsertBookInput) => Promise<boolean>
+  publishBook: () => Promise<boolean>
   setTranslationLanguage: (languageId: number, status: AdminEbookStatus, position: number) => Promise<boolean>
   saveChapter: (input: UpsertChapterInput) => Promise<boolean>
 }
@@ -75,6 +79,32 @@ export function useAdminEbookDetail(ebookId: string): UseAdminEbookDetailResult 
     [reload, t, toast],
   )
 
+  const coverMediaId = data?.book?.coverMediaId ?? null
+  const publishBook = useCallback(async (): Promise<boolean> => {
+    const client = getSupabaseClient()
+    if (client === null) return false
+    setBusy(true)
+    try {
+      try {
+        await publishEbook(client, ebookId)
+      } catch (error) {
+        if (coverMediaId === null || bookPublishRefusal(error) !== 'ebook_cover_not_published') throw error
+        await publishMedia(client, coverMediaId)
+        await publishEbook(client, ebookId)
+      }
+      toast.add({ title: t('ebooks.admin.publish.done'), type: 'success' })
+      reload()
+      return true
+    } catch (error) {
+      const refusal = bookPublishRefusal(error)
+      toast.add({ title: t(refusal === null ? 'ebooks.admin.saveError' : `ebooks.admin.publish.refused.${refusal}`), type: 'error', priority: 'high' })
+      if (refusal !== null) reload()
+      return false
+    } finally {
+      setBusy(false)
+    }
+  }, [coverMediaId, ebookId, reload, t, toast])
+
   const setTranslationLanguage = useCallback(
     async (languageId: number, nextStatus: AdminEbookStatus, position: number): Promise<boolean> => {
       const client = getSupabaseClient()
@@ -120,5 +150,5 @@ export function useAdminEbookDetail(ebookId: string): UseAdminEbookDetailResult 
     [reload, t, toast],
   )
 
-  return { status, data, busy, reload, saveBook, setTranslationLanguage, saveChapter }
+  return { status, data, busy, reload, saveBook, publishBook, setTranslationLanguage, saveChapter }
 }

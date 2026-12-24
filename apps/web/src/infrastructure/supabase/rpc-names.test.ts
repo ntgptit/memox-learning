@@ -28,27 +28,29 @@ function sources(dir: string): string[] {
 }
 
 const files = ['apps/web/src', 'apps/web/e2e', 'apps/web/tests', 'supabase/functions'].flatMap((folder) => sources(join(repoRoot, folder)))
-const scanned = files.filter((file) => !/infrastructure[\\/]supabase[\\/]rpc-names(\.test)?\.ts$/.test(file))
+const scanned = files
+  .filter((file) => !/infrastructure[\\/]supabase[\\/]rpc-names(\.test)?\.ts$/.test(file))
+  .map((file) => ({ path: relative(repoRoot, file), text: readFileSync(file, 'utf8') }))
 
 describe('the routine names the app sends', () => {
   it('reads the live routine list and the mapping', () => {
-    expect(known.size).toBe(456)
+    expect(known.size).toBe(458)
     expect(oldNames.size).toBe(364)
     expect(scanned.length).toBeGreaterThan(200)
   })
 
   it('all exist in the database', () => {
-    const unknown = scanned.flatMap((file) => findUnknownRoutineNames(readFileSync(file, 'utf8'), known).map((name) => `${relative(repoRoot, file)}: ${name}`))
+    const unknown = scanned.flatMap(({ path, text }) => findUnknownRoutineNames(text, known).map((name) => `${path}: ${name}`))
     expect(unknown).toEqual([])
   })
 
   it('include no old name', () => {
-    const old = scanned.flatMap((file) => findOldRoutineNames(readFileSync(file, 'utf8'), oldNames).map((name) => `${relative(repoRoot, file)}: ${name}`))
+    const old = scanned.flatMap(({ path, text }) => findOldRoutineNames(text, oldNames).map((name) => `${path}: ${name}`))
     expect(old).toEqual([])
   })
 
   it('call at least the routines the app is known to use', () => {
-    const used = new Set(scanned.flatMap((file) => findRoutineNames(readFileSync(file, 'utf8'))))
+    const used = new Set(scanned.flatMap(({ text }) => findRoutineNames(text)))
     for (const name of ['fc_accounts_initialize_my_account', 'fc_accounts_list_my_roles', 'fc_admin_get_dashboard_stats']) expect(used.has(name)).toBe(true)
   })
 })

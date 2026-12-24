@@ -1,0 +1,63 @@
+id: 2026-12-23-class-hub-five-type-sizes-on-phone
+analysis_version: 2
+title: Khối tối màn Lớp học làm màn có 5 cỡ chữ trên điện thoại (tối đa 4), và con số to bị đọc rời khỏi đơn vị
+status: FIXED
+kind: technical
+found_by: gate
+severity: minor
+area: [classes]
+class: ui-regression
+pattern: partial-rollout
+symptom: |
+  pnpm verify:site --route /classes --final yes, 360 px, sáng và tối: "5 type sizes on the phone (SC32: at most 4): 14, 15, 17, 22, 56 px". Con số "2" (type-score, 56 px) của khối tối được tính là cỡ chữ thứ năm; trình đọc màn hình đọc "2" và "bài cần làm" thành hai mẩu rời.
+detection: |
+  verify:site báo đỏ ngay lần đo đầu của bản dựng thật, trước khi commit (bản nháp ba hướng không được đo bằng verify:site).
+direct_cause: |
+  my-classes-hub-stage.tsx vẽ dòng số (data-part="band/score") như chữ thường. Khối tối của /classes có cả tên đề (type-title 22 px) lẫn con số (type-score 56 px), cộng với 14, 15, 17 px của nhãn, hàng và đơn vị là 5 cỡ.
+why_chain:
+  - Vì sao có 5 cỡ? Vì con số to được vẽ như chữ giao diện, trong khi khối đã có một tiêu đề 22 px.
+  - Vì sao không làm như /exams (khối cũng có tiêu đề và con số)? Ở /exams dòng số là aria-hidden và câu đầy đủ nằm trong chữ sr-only; agent chép khung khối từ /stories (con số là chữ đọc được khi không có câu đọc riêng) mà không chép phần này.
+  - Vì sao chép thiếu? Mỗi hub tự viết lại khối tối trong file của mình (exam-hub-stage, deck-hub-stage, stories-hub-stage, my-classes-hub-stage); luật "con số to là hình, câu đọc nằm riêng" chỉ có trong code của /exams, không có trong DESIGN.md hay một component chung.
+  - Vì sao test viết trước không bắt? Test của khối chỉ kiểm nội dung và class của con số, không kiểm nó ẩn với trình đọc; số cỡ chữ chỉ đo được trên trình duyệt thật.
+root_cause: |
+  Công thức khối tối được chép tay cho từng hub và phần xử lý con số to (hình trang trí kèm câu đọc riêng) không được ghi thành luật, nên hub mới có cả tiêu đề lẫn con số thì vượt 4 cỡ chữ cho tới khi máy đo báo.
+fix: |
+  Dòng số của khối tối là aria-hidden; câu "2 bài cần làm" (class.myClasses.todoCount) nằm trong chữ sr-only của dòng phụ, như /exams. Đo lại: 4 cỡ (14, 15, 17, 22 px) ở cả tám trạng thái đã chụp.
+regression:
+  risk: low
+  affected: Chỉ khối tối của /classes.
+  verified: |
+    verify:site --route /classes --final yes sạch (360, 1440 px, sáng và tối); Vitest features/classes qua; đo bằng collectPhoneMetrics trên tám trạng thái (có bài, hết bài, chỉ một bài, không hạn, tên dài, 5 lớp, chưa có lớp).
+  ref: apps/web/src/features/classes/ui/my-classes-hub-stage.test.tsx
+similar:
+  query: |
+    rg -n "type-score" apps/web/src/features apps/web/src/app --glob '!*.test.*'
+  results:
+    - where: apps/web/src/features/exams/ui/exam-hub-stage.tsx
+      action: not_applicable
+      note: Đã là aria-hidden kèm câu sr-only; đây là mẫu được theo.
+    - where: apps/web/src/features/stories/ui/stories-hub-stage.tsx
+      action: not_applicable
+      note: Dòng số là aria-hidden khi có câu đọc riêng; verify:site --route /stories sạch (4 cỡ) ngày 2026-12-23.
+    - where: apps/web/src/features/decks/ui/deck-hub-stage.tsx
+      action: not_applicable
+      note: Con số chính là tiêu đề cấp 2 của khối (không có type-title riêng), màn có 4 cỡ; verify:site --route /decks sạch ở PR 28.
+    - where: apps/web/src/features/exams/ui/exam-score-sheet.tsx
+      action: not_applicable
+      note: Trang kết quả, con số là tiêu đề cấp 1 của trang, không phải khối tối của hub.
+    - where: apps/web/src/features/classes/ui/assignment-due.tsx (AssignmentDateLeaf)
+      action: not_applicable
+      note: Chữ trên vật thể (data-object) và ô chứa là aria-hidden; luật 5 của DESIGN.md không tính.
+prevention:
+  - type: test
+    what: Test của MyClassesHubStage khoá dòng số là aria-hidden và câu "2 bài cần làm" nằm trong chữ sr-only.
+    ref: apps/web/src/features/classes/ui/my-classes-hub-stage.test.tsx
+  - type: guard
+    what: verify:site (luật SC32, tối đa 4 cỡ chữ ở 360 px) chạy trên bản dựng thật của mọi hub trước khi commit; bản nháp nhiều hướng không thay được lần đo này.
+    ref: scripts/verify-screen-phone.mjs
+  - type: convention
+    what: DESIGN.md, mục "Trang Lớp học", ghi khối tối có cả tiêu đề lẫn con số thì con số là hình (aria-hidden) và câu đọc nằm riêng.
+    ref: DESIGN.md
+files:
+  - apps/web/src/features/classes/ui/my-classes-hub-stage.tsx
+tags: [classes, hub, type-sizes, sc32, aria-hidden]

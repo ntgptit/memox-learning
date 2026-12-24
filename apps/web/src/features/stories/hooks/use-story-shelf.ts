@@ -32,7 +32,7 @@ export function useStoryShelf(filter: CatalogueFilter): UseStoryShelfResult {
 
   const shelf = useMemo(() => {
     if (catalogue.status !== 'ready' || facets.status !== 'ready' || places.status !== 'ready') return null
-    return buildStoryShelf({ stories: catalogue.data.stories, continueReading: places.data, facets: facets.data, filter, coverUrls })
+    return buildStoryShelf({ stories: catalogue.data.stories, continueReading: places.data, openedIds: catalogue.data.readingIds, facets: facets.data, filter, coverUrls })
   }, [catalogue, facets, places, filter, coverUrls])
 
   const failed = catalogue.status === 'error' || facets.status === 'error' || places.status === 'error'

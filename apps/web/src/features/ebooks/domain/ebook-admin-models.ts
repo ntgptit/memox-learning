@@ -103,6 +103,7 @@ export interface AdminEbookDetailData {
   allSeries: AdminEbookSeriesRow[]
   translations: AdminEbookTranslationRow[]
   chapters: AdminEbookChapterRow[]
+  audioTracks: AdminAudioTrackRow[]
   languages: AdminLanguageOption[]
 }
 

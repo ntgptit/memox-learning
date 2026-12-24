@@ -1,0 +1,45 @@
+id: 2026-12-23-ebook-reader-answer-test-fails-under-load
+analysis_version: 2
+title: Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh
+status: FIXED
+kind: technical
+found_by: test
+severity: minor
+area: [ebooks]
+class: verification-gap
+pattern: environment-assumption
+symptom: |
+  Ca "toasts pending audio without calling play()..." đỏ ở dòng 213: `expected undefined to be 'user-1:ch-1:blk-reading:item-r1:1'`, câu trả lời chưa có trong user_ebook_answers khi waitFor hết giờ.
+detection: |
+  `node scripts/unit-affected.mjs` chạy song song với `pnpm verify:site`: 1 đỏ trên 1425. Chạy lại cả bộ một mình: 1425 xanh; chạy riêng file ba lần: xanh cả ba. Nghi waitFor mặc định 1 giây không đủ khi máy bận; chưa tái hiện có kiểm soát nên chưa kết luận nguyên nhân.
+  Gặp lại 2026-12-24 trong pnpm gate, lần này ở bước bấm nút nghe. Tái hiện được bằng cách giữ `loadVolumeDefinition` rồi thả ra giữa lúc test lấy nút và bấm: `isConnected` của nút là false và test đỏ y hệt.
+direct_cause: |
+  Trang đọc vẽ trước bằng bộ vẽ chung, khi bộ vẽ của cuốn sách nạp xong thì dựng lại các khối. Test lấy nút trước lúc đó và bấm sau, nên cú bấm rơi vào nút đã bị gỡ khỏi trang.
+why_chain:
+  - Vì sao không có toast hay câu trả lời? Nút được bấm không còn trên trang nên không có xử lý nào chạy.
+  - Vì sao nút bị gỡ? Bộ vẽ của cuốn sách nạp bằng import động và thay bộ vẽ chung sau khi trang đã hiện.
+  - Vì sao chỉ đỏ khi máy bận? Lúc rảnh, import động xong trước khi test tới bước bấm; test không chờ tường minh mà dựa vào tốc độ đó.
+root_cause: |
+  Test chờ các chữ có sẵn ở lần vẽ đầu, không chờ trạng thái cuối của trang đọc trước khi thao tác.
+fix: |
+  Test chờ `[data-book]` (bộ vẽ của cuốn sách đã vẽ) trước khi lấy và bấm nút. App không đổi; câu trả lời giữ ở hook nên không mất khi bộ vẽ được thay.
+escape: |
+  Chạy riêng file hoặc chạy lại cả bộ đều xanh, nên lỗi được ghi là do máy bận.
+regression:
+  risk: none
+  affected: Chỉ file test.
+  verified: Với bộ vẽ bị giữ lại rồi thả đúng lúc, ca cũ đỏ; ca mới chờ nên qua. Chạy 6 bản song song đều xanh.
+prevention:
+  - type: test
+    what: Test bấm vào nội dung sách trên trang đọc phải gọi `volumeKitDrawn()` trước khi lấy phần tử.
+similar:
+  query: "rg -n 'EbookReaderScreen ebookId' apps/web/src --glob '*.test.tsx'"
+  results:
+    - where: apps/web/src/features/ebooks/screens/ebook-reader-online.integration.test.tsx
+      action: fixed
+      note: Ca bấm O và "Kiểm tra" cũng chờ `[data-book]` trước.
+  note: Các ca còn lại không bấm vào nội dung sách.
+files:
+  - apps/web/src/features/ebooks/screens/ebook-reader-screen.test.tsx
+  - apps/web/src/features/ebooks/screens/ebook-reader-online.integration.test.tsx
+tags: [flaky, unit-test, waitfor]

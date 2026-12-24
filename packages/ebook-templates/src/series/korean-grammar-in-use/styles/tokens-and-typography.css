@@ -1,0 +1,283 @@
+/* Shared visual tokens & print-faithful typography for the Korean Grammar in Use series.
+   Strictly scoped under [data-book^="korean-grammar-in-use/"] so Korean General & TOPIK II are untouched. */
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] {
+  --kgiu-serif: 'Noto Serif KR', Georgia, 'Times New Roman', serif;
+  --kgiu-sans: var(--font-sans, 'Be Vietnam Pro', 'Noto Sans KR', system-ui, -apple-system, sans-serif);
+  --kgiu-hand: 'Nanum Pen Script', 'Noto Sans KR', cursive;
+
+  --kgiu-red: #a8242e;
+  --kgiu-green: #1e6b47;
+  --kgiu-blue: #1f5e7a;
+  --kgiu-head-strong: #ffe18c;
+
+  --kgiu-slot-a-bg: #f3e0ec;
+  --kgiu-slot-b-bg: #ebeaf6;
+
+  --kgiu-disc-bg: #e2dfe5;
+  --kgiu-disc-ring: #b9b4bf;
+  --kgiu-disc-label: #4a4650;
+  --kgiu-disc-num: #9f2334;
+
+  --kgiu-choice-stem-bg: #f0f1f5;
+  --kgiu-tip-edge: #c7bfd0;
+  --kgiu-tip-badge-bg: #7a3b6a;
+
+  --kgiu-tbl-compare-head: #e5e4f0;
+  --kgiu-tbl-compare-ink: #1e1f2b;
+  --kgiu-tbl-num-head: #e5e4e2;
+  --kgiu-tbl-changed-bg: #dcebf7;
+  --kgiu-tbl-situation-head: #dce8f5;
+  --kgiu-tbl-situation-ink: #1d2738;
+  --kgiu-tbl-split-bg: #efeeec;
+
+  --kgiu-bubble-speech-edge: #8b8b8b;
+  --kgiu-bubble-thought-bg: #fdf6a6;
+  --kgiu-bubble-thought-edge: #b9a13c;
+  --kgiu-frame-dotted: #a9795c;
+
+  --kgiu-pointer-ink: #b84a12;
+  --kgiu-bulb-ink: #a3304f;
+  --kgiu-news-ink: #6f9a3a;
+  --kgiu-news-warm: #e9e3cd;
+  --kgiu-news-pink: #f3dcd0;
+
+  font-family: var(--kgiu-sans);
+}
+
+.dark [data-ebook-root][data-book^="korean-grammar-in-use/"]:not(:where(.scheme-paper *, .scheme-sepia *)) {
+  --kgiu-red: #ff8e95;
+  --kgiu-green: #7ee0a8;
+  --kgiu-blue: #7ac8eb;
+  --kgiu-head-strong: #ffe18c;
+
+  --kgiu-slot-a-bg: #3b2434;
+  --kgiu-slot-b-bg: #242942;
+
+  --kgiu-disc-bg: #2c2a33;
+  --kgiu-disc-ring: #5a5566;
+  --kgiu-disc-label: #d4cfd9;
+  --kgiu-disc-num: #ff9aa6;
+
+  --kgiu-choice-stem-bg: #232530;
+  --kgiu-tip-edge: #4a4457;
+  --kgiu-tip-badge-bg: #8c477a;
+
+  --kgiu-tbl-compare-head: #2c2d3d;
+  --kgiu-tbl-compare-ink: #f0f1f8;
+  --kgiu-tbl-num-head: #2e3037;
+  --kgiu-tbl-changed-bg: #203244;
+  --kgiu-tbl-situation-head: #243245;
+  --kgiu-tbl-situation-ink: #edf4fc;
+  --kgiu-tbl-split-bg: #26282e;
+
+  --kgiu-bubble-speech-edge: #7f7f86;
+  --kgiu-bubble-thought-bg: #45401c;
+  --kgiu-bubble-thought-edge: #9a8a3c;
+  --kgiu-frame-dotted: #b98d70;
+
+  --kgiu-pointer-ink: #ffa570;
+  --kgiu-bulb-ink: #ff9db3;
+  --kgiu-news-ink: #93bd5c;
+  --kgiu-news-warm: #3a3626;
+  --kgiu-news-pink: #40302a;
+}
+
+/* UO2-12: remove narrow 65ch prose cap inside KGIU so English explanations & translations match Korean width */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block] p,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block] [lang]:where(:not([data-explanation])) {
+  max-width: none;
+}
+
+/* UO2-16: Beginner gallery caption above image (~17px ink KO + EN below) */
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-beg-gal-cap {
+  font-size: calc(1.0625rem * var(--eb-font-scale, 1));
+  line-height: 1.45;
+}
+
+/* Hide Core speaker colons in KGIU (UO-10) */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-speaker-colon] {
+  display: none;
+}
+
+/* Speaker label subtle print styling (UO-10) */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-speaker,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-f-who,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-example-speaker] {
+  font-family: var(--kgiu-sans);
+  font-size: calc(0.9375rem * var(--eb-font-scale, 1));
+  font-weight: 500;
+  color: var(--eb-ink-muted);
+}
+
+/* Print-faithful type scale — ALL sizes multiplied by --eb-font-scale (US-8 / UO-54) */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-dialogue,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-example-line-source,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-drill-model,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind="reading-passage"] p:not([lang]:not([lang="ko"]):where(:not([data-explanation]))),
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind^="exercise-"] [data-fill-lines],
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind^="exercise-"] [data-choice-lines],
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind="exercise-write"] textarea,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind="exercise-write"] p:not([lang]:not([lang="ko"]):where(:not([data-explanation]))),
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind="artifact-card"],
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-match-board,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-choice-opt,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-choice-stem,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-fill-layout] [data-numbered-row],
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-fill-layout] [data-given-item],
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-f-item {
+  font-family: var(--kgiu-serif);
+  font-size: calc(1.0625rem * var(--eb-font-scale, 1));
+  line-height: 1.65;
+}
+
+/* B5: Unified exercise prompt typography per book (beats [lang="en"] 15px rule!); C10 preserve spaces in (   ) */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-ex-prompt,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-ex-prompt[lang]:where(:not([lang="ko"]):not([data-explanation])),
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-frame-kind="exercise"] [data-block-kind="page-note"] p:not([lang]:not([lang="ko"]):where(:not([data-explanation]))) {
+  font-family: var(--kgiu-sans);
+  font-size: calc(1rem * var(--eb-font-scale, 1));
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--eb-ink);
+  max-width: none;
+  white-space: pre-wrap;
+}
+
+@media (min-width: 640px) {
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-ex-prompt,
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-ex-prompt[lang]:where(:not([lang="ko"]):not([data-explanation])),
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-frame-kind="exercise"] [data-block-kind="page-note"] p:not([lang]:not([lang="ko"]):where(:not([data-explanation]))) {
+    font-size: calc(1.0625rem * var(--eb-font-scale, 1));
+  }
+}
+
+/* K23: Exercise prompt leading number (bold muted grey, no dot) + matching exercise-lead page-note marker */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-prompt-num,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-frame-kind="exercise"] .kgiu-note-marker {
+  font-family: var(--kgiu-sans);
+  font-size: calc(1.0625rem * var(--eb-font-scale, 1));
+  font-weight: 700;
+  color: var(--eb-ink-muted);
+}
+
+/* K20: Blue question sub-heading (e.g. SC 37 몇 년?) */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-question-heading {
+  font-family: var(--kgiu-sans);
+  font-size: calc(1.125rem * var(--eb-font-scale, 1));
+  color: var(--kgiu-table-head-bg, var(--kgiu-blue));
+}
+
+.dark [data-ebook-root][data-book^="korean-grammar-in-use/"]:not(:where(.scheme-paper *, .scheme-sepia *)) .kgiu-question-heading {
+  color: var(--kgiu-blue);
+}
+
+/* K18: Align item number horizontally with top edge of item picture */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-f-item[data-has-media="true"] {
+  align-items: start;
+}
+
+/* K18: Item image sizes across all 3 books (large = 28%, default = 16%) */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] img[data-media-size="default"],
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [role="img"][data-media-size="default"] {
+  width: 6.5rem;
+  min-width: 5.5rem;
+  height: auto;
+  max-height: 7.5rem;
+  object-fit: contain;
+}
+
+/* Explanation Korean text (16px mobile -> 17.5px desktop), excluding EN/VI translations (UO-6 / US-7) */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-note],
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-note] p:not([lang]:not([lang="ko"]):where(:not([data-explanation]))) {
+  max-width: none;
+  font-size: calc(1rem * var(--eb-font-scale, 1));
+  line-height: 1.65;
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind="reading-passage"] p {
+  max-width: none;
+}
+
+/* Bordered reading passage box matching print (US-17) */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind="reading-passage"] {
+  background-color: var(--eb-paper);
+  border: 1px solid var(--eb-paper-edge);
+  border-radius: 0.5rem;
+  padding: 1rem 1.25rem;
+}
+
+/* Artifact card (diary / news) serif paper card (US-28) */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind="artifact-card"] [data-slot="artifact-surface"] {
+  background-color: var(--eb-paper);
+  border-color: var(--eb-paper-edge);
+}
+
+/* Translations: strictly smaller & sans-serif (UO-6 / US-7 / US-25) */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [lang]:where(:not([lang="ko"]):not([data-explanation])),
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-example-line-translation,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-dialogue-translation,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-translation-line {
+  font-family: var(--kgiu-sans);
+  font-size: calc(0.84375rem * var(--eb-font-scale, 1));
+  line-height: 1.55;
+  color: var(--eb-ink-muted);
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-note-source-empty="true"] p[lang]:where(:not([data-explanation])),
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind="cue-table"] td > span[lang]:where(:not([data-explanation])):only-child {
+  font-size: calc(1rem * var(--eb-font-scale, 1));
+  line-height: 1.65;
+  color: var(--eb-ink);
+}
+
+/* Keep UI buttons & footer controls at readable scaled sans size regardless of lang */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-exercise-footer] button,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-ex-tr-toggle {
+  font-family: var(--kgiu-sans);
+  font-size: calc(0.875rem * var(--eb-font-scale, 1));
+}
+
+/* Inline choice buttons inherit sentence size (UO-25 / US-22) */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-fill-choice] button {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: 1.4;
+}
+
+/* The print fonts (serif and handwriting) only draw Latin and Korean, so an explanation in any other language uses the reading font */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-explanation]:not([lang="en"]):not([lang="ko"]) {
+  font-family: var(--kgiu-sans);
+}
+
+/* Lesson band titles & opener typography scaled with --eb-font-scale */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-lesson-title {
+  font-size: calc(clamp(1.5rem, 4.5vw, 2.375rem) * var(--eb-font-scale, 1));
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-brush-head {
+  font-size: calc(clamp(1.1875rem, 3vw, 1.375rem) * var(--eb-font-scale, 1));
+}
+
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-brush-tail {
+  font-size: calc(clamp(0.9375rem, 2.5vw, 1.125rem) * var(--eb-font-scale, 1));
+}
+
+/* Item numbers: crisp smaller sans (UO-11 / US-29) */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-item-num {
+  font-family: var(--kgiu-sans);
+  font-size: calc(0.9375rem * var(--eb-font-scale, 1));
+  font-weight: 600;
+  color: var(--eb-ink-accent);
+}
+
+/* The UI font has no tabular figures: "(1)" is 1.31em and "(4)" 1.61em, so item bodies would start at different x. */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .eb-f-item .kgiu-item-num {
+  min-width: 1.625em;
+}
+
+/* Smaller example font inside note/compare frames (UO-19 / US-39) */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-frame-note [data-kgiu-example] .eb-example-line-source,
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-frame-compare [data-kgiu-example] .eb-example-line-source {
+  font-size: calc(1rem * var(--eb-font-scale, 1));
+}

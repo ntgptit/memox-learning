@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 
-import { useHost } from '../kit/context.tsx'
+import { useHost, useKit } from '../kit/context.tsx'
 import { BookGradeBadge, BookInlineResetConfirm } from '../primitives/index.ts'
 import type { EbookAnswerValue, EbookBlockGradeResult, EbookItemGradeStatus } from '../schema/index.ts'
 
@@ -71,7 +71,11 @@ export function ExerciseFooter({
   reset,
   onCheck,
   onConfirmReset,
+  hasUnrevealedWrong = false,
+  onRevealAnswers,
+  statusAnnouncement,
   grade,
+  scoreOverride,
   unavailableMediaCount,
   showScore,
 }: {
@@ -83,25 +87,51 @@ export function ExerciseFooter({
   reset: ResetConfirmState
   onCheck: () => void
   onConfirmReset: () => void
+  hasUnrevealedWrong?: boolean
+  onRevealAnswers?: () => void
+  statusAnnouncement?: string
   grade: EbookBlockGradeResult | null
+  scoreOverride?: { correct: number; total: number } | null
   unavailableMediaCount: number
   showScore: boolean
 }): ReactNode {
   const host = useHost()
+  const { idleCheckButton } = useKit().strategies.exerciseBehavior
   const { showResetConfirm, resetAnchorRef, askReset, cancelReset } = reset
+  const effectiveScore =
+    scoreOverride ?? (grade !== null && grade.gradableCount > 0 ? { correct: grade.correctCount, total: grade.gradableCount } : null)
   if (!showCheckButton && !canReset && !grade && unavailableMediaCount === 0) return null
+  const checkDisabled = pendingCheckableCount === 0
   return (
-    <div data-exercise-footer="" className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--eb-paper-edge)]/70 pt-3">
+    <div data-exercise-footer="" lang={host.uiLang} className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--eb-paper-edge)]/70 pt-3">
       <div className="flex flex-wrap items-center gap-2">
         {showCheckButton ? (
-          <host.controls.Button
-            size="md"
-            disabled={pendingCheckableCount === 0}
-            variant={pendingCheckableCount > 0 ? 'primary' : anyChecked ? 'outline' : 'secondary'}
-            onClick={onCheck}
-          >
-            {host.t('ebook.exercise.check')}
-          </host.controls.Button>
+          <span data-action="check" data-disabled={checkDisabled ? 'true' : undefined} className="inline-flex">
+            <host.controls.Button
+              size="md"
+              disabled={checkDisabled && idleCheckButton === 'disabled'}
+              ariaDisabled={checkDisabled && idleCheckButton === 'reachable'}
+              dataAction="check"
+              variant={pendingCheckableCount > 0 ? 'primary' : anyChecked ? 'outline' : 'secondary'}
+              onClick={() => {
+                if (!checkDisabled) onCheck()
+              }}
+            >
+              {host.t('ebook.exercise.check')}
+            </host.controls.Button>
+          </span>
+        ) : null}
+        {hasUnrevealedWrong && onRevealAnswers ? (
+          <span data-action="reveal-answers" className="inline-flex">
+            <host.controls.Button
+              size="sm"
+              dataAction="reveal-answers"
+              variant="outline"
+              onClick={onRevealAnswers}
+            >
+              {host.t('ebook.exercise.showAnswers')}
+            </host.controls.Button>
+          </span>
         ) : null}
         {canReset ? (
           showResetConfirm ? (
@@ -113,25 +143,30 @@ export function ExerciseFooter({
               onCancel={cancelReset}
             />
           ) : (
-            <span ref={resetAnchorRef} className="inline-flex">
-              <host.controls.Button size="sm" variant="quiet" onClick={askReset}>
+            <span ref={resetAnchorRef} data-action="reset" className="inline-flex">
+              <host.controls.Button size="sm" dataAction="reset" variant="quiet" onClick={askReset}>
                 {host.t('ebook.exercise.reset')}
               </host.controls.Button>
             </span>
           )
         ) : null}
       </div>
-      {showScore && ((grade !== null && grade.gradableCount > 0) || unavailableMediaCount > 0) ? (
+      {showScore && (effectiveScore !== null || unavailableMediaCount > 0) ? (
         <div className="flex flex-wrap items-center gap-2">
-          {grade !== null && grade.gradableCount > 0 ? (
+          {effectiveScore !== null ? (
             <BookGradeBadge
-              status={grade.correctCount === grade.gradableCount ? 'correct' : 'draft'}
-              label={host.t('ebook.exercise.score', { correct: grade.correctCount, total: grade.gradableCount })}
+              status={effectiveScore.correct === effectiveScore.total ? 'correct' : 'draft'}
+              label={host.t('ebook.exercise.score', { correct: effectiveScore.correct, total: effectiveScore.total })}
             />
           ) : null}
           {unavailableMediaCount > 0 ? (
             <BookGradeBadge status="unavailable_media" label={host.t('ebook.exercise.unavailableMedia', { count: unavailableMediaCount })} />
           ) : null}
+        </div>
+      ) : null}
+      {showCheckButton || showScore ? (
+        <div role="status" aria-live="polite" className="sr-only">
+          {statusAnnouncement ?? ''}
         </div>
       ) : null}
     </div>

@@ -17,6 +17,8 @@
  *   edge     supabase/functions (Edge Functions, TypeScript)   typecheck, lint, its unit tests
  *   db       the rest of supabase/, powersync/                 test:db on real PostgreSQL, plus the unit tests that guard client/server parity
  *   scripts  scripts/                                          node --test of every scripts/*.test.mjs (as test:scripts)
+ *   ebook-templates  packages/ebook-templates                 with web; also ebook-layout: the reading rules on every volume in a real Chromium
+ *   ebook-layout     tools/ebook-pipeline/reading-rules.mjs    the same layout guard, with tools:ebook-pipeline
  *   verify-screen  docs/screens/*.yaml|json (registry, route samples, recipe baseline)  node --test of scripts/verify-screen*.test.mjs (sample ids vs seeds), with tools:ui-inventory and tools:qa-artifacts
  *   tools:X  tools/X (Python)                                  that tool's unittest; tools:qa-artifacts also for docs/qa, wbs task YAML, docs/product
  *   registry apps/web/src, docs/screens, wbs task YAML, docs/product, tools/ui-inventory (with their own area)   `ui_inventory validate` on the real registry
@@ -82,6 +84,7 @@ function baseAreasOf(file) {
   // Task files of the screen registry: tools/ui-inventory/tests/test_tasks.py validates docs/tasks/_template.yaml against the real registry.
   if (/^docs\/tasks\/[^/]+\.yaml$/.test(file)) return ['tools:ui-inventory']
   const tool = /^tools\/([^/]+)\//.exec(file)?.[1]
+  if (file === 'tools/ebook-pipeline/reading-rules.mjs') return ['tools:ebook-pipeline', 'ebook-layout']
   if (tool === 'ebook-pipeline') return ['tools:ebook-pipeline']
   if (tool !== undefined && PYTHON_TOOLS.includes(tool)) return [`tools:${tool}`]
   return []
@@ -113,6 +116,10 @@ export function planGate(areas, { unitArgs = [], webBuild = true } = {}) {
     steps.push(step('ebook-templates-typecheck', 'ebook-templates: typecheck', 'pnpm', ['--filter', EBOOK_TEMPLATES, 'run', 'typecheck']))
     steps.push(step('ebook-templates-lint', 'ebook-templates: lint', 'pnpm', ['--filter', EBOOK_TEMPLATES, 'run', 'lint']))
     steps.push(step('ebook-templates-test', 'ebook-templates: unit tests & dependency guard', 'pnpm', ['--filter', EBOOK_TEMPLATES, 'run', 'test'], { group: CPU_GROUP }))
+  }
+  // Real Chromium, synthetic content, no backend: the misalignments jsdom cannot see. About 10 s.
+  if (has('ebook-templates') || has('ebook-layout')) {
+    steps.push(step('ebook-layout', 'ebook-templates: component layout (reading rules, real browser)', 'node', ['packages/ebook-templates/tests/layout/layout-check.mjs'], { group: CPU_GROUP }))
   }
   if (has('srs-reminder')) {
     steps.push(step('srs-reminder-typecheck', 'srs-reminder: typecheck', 'pnpm', ['--filter', SRS_REMINDER, 'run', 'typecheck']))
@@ -172,7 +179,7 @@ export function webNeedsBuild(changedFiles) {
 
 /** Areas for a diff; `null` changedFiles (no base) means every area. */
 export function areasFor(changedFiles) {
-  const all = new Set(['web', 'ebook-templates', 'srs-reminder', 'edge', 'db', 'scripts', 'verify-screen', ...PYTHON_TOOLS.map((tool) => `tools:${tool}`), 'tools:ebook-pipeline', 'registry'])
+  const all = new Set(['web', 'ebook-templates', 'ebook-layout', 'srs-reminder', 'edge', 'db', 'scripts', 'verify-screen', ...PYTHON_TOOLS.map((tool) => `tools:${tool}`), 'tools:ebook-pipeline', 'registry'])
   if (changedFiles === null) return all
   return new Set(changedFiles.flatMap(areasOf))
 }

@@ -103,8 +103,8 @@ test('a learner practises a section: each question is checked on its own, then t
   // The exam area is a tile of the home page (BUSINESS_RULES §6f), not a tab.
   await expect(page.getByRole('navigation', { name: 'Điều hướng chính' }).locator('visible=true').getByRole('link')).toHaveCount(4)
   await homeTiles(page).getByRole('link', { name: /^Đề thi\s*1\s*đề đang mở/ }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Thi thử' })).toBeVisible()
-  const format = page.getByRole('link', { name: /TOPIK I/ })
+  await expect(page.getByRole('heading', { level: 1, name: 'Luyện thi' })).toBeVisible()
+  const format = page.getByRole('region', { name: 'Chọn loại đề' }).getByRole('link', { name: /TOPIK I/ })
   await expect(format).toContainText('Cấp 1–2')
   await expect(format).toContainText(/Nghe.*Đọc/)
   expect(await fitsWidth(page)).toBe(true)

@@ -24,19 +24,86 @@ SR_CSS = '''<style>
 </style>'''
 
 
-@screen('S31', 'Truyện', '/stories', 'Truyện', 'SCR-C-STORIES', 'Khu: trang gốc', 'Đọc tiếp ở đầu, rồi Thư viện của tôi và Khám phá theo cấp độ, thể loại.')
+# Trang Truyện: chủ dự án chọn hướng B ngày 2026-12-23 (docs/plans/2026-12-23-stories-hub-stage-design.md). Cùng công thức với S23 và S15: một khối tối giữ
+# truyện đang đọc dở, phần còn lại phẳng; điện thoại xếp hàng, từ 768 px xếp bìa (7 cột ở 1440 px). Khối tối dùng lại CSS `.xst` của s_exams.HUB_CSS.
+STH_CSS = """<style>
+.sth .ph{padding-top:8px}
+.stst{height:auto;min-height:384px;margin-top:28px;background-image:radial-gradient(38% 64% at 72% 56%,rgba(224,122,74,.22),transparent),radial-gradient(42% 70% at 0% 100%,rgba(107,82,240,.24),transparent),radial-gradient(40% 60% at 100% 0%,rgba(107,82,240,.24),transparent)}
+.stst .xw{width:560px}.stst .xt{margin-top:14px}.stst .xsc{margin-top:auto;padding-top:16px}.stst .xbar span{background:#F4B183}.stst .xgo{margin-top:20px}
+.stst .xmore{display:inline-flex;align-items:center;gap:4px;min-height:52px;font-size:16px;font-weight:500;color:#F2F0FF}
+.stcv .bkw{--bw:192px;--bh:269px}.stcv .bkw .kt{font-size:24px}
+.stbar{align-items:center;gap:8px;margin-top:24px}.stbar .icb{margin-left:auto}
+.sth .sec{margin-top:40px}.sth .sh{align-items:baseline}
+.sth .books{grid-template-columns:repeat(7,minmax(0,1fr));gap:32px 24px;margin-top:24px}.sth .books .bk{height:auto;aspect-ratio:5/7}.sth .books .kt{font-size:17px}
+.sth .books .lv{font-size:11px;height:22px;padding:0 8px}.sth .bk-t{min-height:2.7em}
+.stfl{display:flex;align-items:center;gap:8px;margin-top:20px}.stq{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--btnline);font-size:14px;font-weight:500;color:var(--ink)}
+.strows{display:none}.strows .row{min-height:80px;gap:14px}.strows .tt{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strows .bar{height:6px;margin-top:8px;max-width:240px}.strows .go{color:var(--ink2)}
+@media (max-width:719px){
+ .stbar{display:flex}.stst{min-height:0;margin-top:0}.stst .xw{width:auto}.stst .xt{width:170px}.stst .xsc{margin-top:16px;padding-top:0}.stst .xgo{margin-top:16px;padding-bottom:12px}.stst .xmore{display:none}
+ .stcv{position:absolute;right:20px;top:36px}.stcv .bkw{--bw:96px;--bh:134px}.stcv .bkw .kt{font-size:14px;word-break:keep-all}.stcv .bk{padding:12px 8px 0 14px}.stcv .lv{display:none}
+ .sth .sec{margin-top:24px}.sth .books{display:none}.strows{display:block;margin-top:12px}
+ .stfl{overflow-x:auto;margin:16px -16px 0;padding:0 16px}.stfl .xtg a{white-space:nowrap}
+}
+</style>"""
+
+
+def story_row(part, key, progress=True):
+    """Hàng truyện trên điện thoại: bìa nhỏ, tên, chương đang đọc hoặc số chương và cấp độ, thanh tiến độ khi đã đọc."""
+    s = STORIES[key]
+    reading = progress and s['at']
+    if reading:
+        label = 'Đã đọc hết' if s['at'] >= s['ch'] else f'Chương {s["at"]} trên {s["ch"]}'
+        line = f'<span class="st">{label}</span>{bar(round(100 * s["at"] / s["ch"]), "story")}'
+    else:
+        line = f'<span class="st">{s["ch"]} chương, {s["lv"]}</span>'
+    return (f'<a class="row" data-part="{part}">{book(key, "s", caption=False)}<span class="rb"><span class="tt kr">{s["ko"]}</span>{line}</span>'
+            f'<span class="go">{ic("cr", 20, 2.2)}</span></a>')
+
+
+def story_cover(part, key, progress=True):
+    """Bìa truyện từ 768 px: bìa 5:7, tên, và một dòng phụ chỉ ghi chương (cấp độ đã có trên bìa)."""
+    s = STORIES[key]
+    if progress and s['at']:
+        label = 'Đã đọc hết' if s['at'] >= s['ch'] else f'Chương {s["at"]} trên {s["ch"]}'
+        prog = f'<div class="bk-p"><span>{label}</span>{bar(round(100 * s["at"] / s["ch"]), "story")}</div>'
+    else:
+        prog = f'<div class="bk-p"><span>{s["ch"]} chương</span></div>'
+    return f'<div data-part="{part}">{book(key, caption=False)}<div class="bk-t kr">{s["ko"]}</div>{prog}</div>'
+
+
+@screen('S31', 'Truyện', '/stories', 'Truyện', 'SCR-C-STORIES', 'Khu: trang gốc',
+        'Khối tối giữ truyện đang đọc dở với nút đặc màu duy nhất. Điện thoại: khối tối ngay dưới thanh trên, một hàng Sách / Truyện và lọc dưới nó, rồi xếp hàng; từ 768 px có đầu trang và xếp bìa. Chủ dự án chọn 2026-12-23.')
 def s31():
-    lib = ''.join(book(k) for k in ('train', 'door', 'umbrella', 'suitcase', 'tea'))
-    disc = ''.join(book(k, progress=False) for k in ('tea', 'produce', 'stetho', 'book', 'suitcase'))
-    lv = ''.join(chip(t, 'accent' if i == 0 else 'gray') for i, t in enumerate(['Mọi cấp', 'Sơ cấp 1', 'Sơ cấp 2', 'Trung cấp 1', 'Trung cấp 2']))
+    from s_exams import HUB_CSS
+    mine = ('train', 'door', 'umbrella', 'suitcase', 'produce', 'tea')
+    every = ('tea', 'produce', 'stetho', 'book', 'suitcase', 'umbrella', 'door', 'train')
     s = STORIES['train']
-    body = f'''<section class="band"><div class="wrap"><div class="shero">{book("train", "l", caption=False)}<div>
-  <div class="meta" style="font-weight:600">Đọc tiếp</div><h1 class="h1 mt8">{s["vi"]}</h1><p class="lead mt8"><span class="kr">{s["ko"]}</span>, chương 3: <span class="kr">기차 안에서</span></p>
-  <div class="mt16" style="max-width:420px">{bar(35, "story")}<div class="meta mt8">Đã đọc 35% chương 3, chương 3 trên 12</div></div>
-  <div class="cl mt24">{btn("Đọc tiếp chương 3", "p", chev=True)}{btn("Trang truyện", "s", cls="hide-m")}</div></div></div></div></section>
-  <section class="wrap sec">{sh("Thư viện của tôi", more("Tất cả 6"), "Truyện trong thư viện được tải về máy để đọc khi không có mạng")}<div class="books hs">{lib}</div></section>
-  <section class="wrap sec">{sh("Khám phá")}<div class="cl gap8">{lv}</div><div class="books mt24">{disc}</div></section>'''
-    return SR_CSS + page(body, active='truyen', mtitle='Truyện', mactions=f'<a class="icb">{ic("search", 21)}</a><a class="icb">{ic("bell", 21)}<i class="dot"></i></a><a class="icb">{avatar("M", "vocab", 32)}</a>')
+    pct = round(100 * s['at'] / s['ch'])
+    lv = ''.join(f'<a class="{"on" if i == 0 else ""}">{t}</a>' for i, t in enumerate(['Mọi cấp', 'Sơ cấp 1', 'Sơ cấp 2', 'Trung cấp 1', 'Trung cấp 2']))
+    stage = f"""<div class="xlift"><section class="xst stst" data-part="band"><div class="xw"><span class="xlb" data-part="band/lb">Đọc tiếp</span>
+  <h2 class="xt kr" data-part="band/h2">{s["ko"]}</h2><p class="xmeta" data-part="band/meta">Chương {s["at"]} trên {s["ch"]}</p>
+  <p class="xsc num" data-part="band/score"><b data-part="band/score/b">{pct}%</b><span data-part="band/score/u">đã đọc</span></p>
+  <div class="xbar" data-part="band/bar"><span style="width:{pct}%"></span></div>
+  <div class="xgo"><a class="btn p" data-part="band/btn">Đọc tiếp chương {s["at"]}</a><a class="xmore" data-part="band/more">Trang truyện {ic("cr", 18, 2.2)}</a></div></div>
+  <div class="stcv" data-part="band/scl">{book("train", caption=False)}</div></section></div>"""
+    lib_covers = ''.join(story_cover('books/' + nth_part('bkw', n), k) for n, k in enumerate(mine))
+    lib_rows = ''.join(story_row('books/' + nth_part('bkw', n), k) for n, k in enumerate(mine[:3]))
+    disc_covers = ''.join(story_cover('books-2/' + nth_part('bkw', n), k, progress=False) for n, k in enumerate(every))
+    disc_rows = ''.join(story_row('books-2/' + nth_part('bkw', n), k, progress=False) for n, k in enumerate(every))
+    body = f"""<div class="wrap xh sth"><div class="ph hide-m" data-part="ph"><h1 class="h1" data-part="ph/h1">Truyện</h1></div>
+  {stage}
+  <div class="stbar hide-d" data-part="ph">{seg(["Sách", "Truyện"], 1)}<a class="icb" title="Lọc truyện">{ic("filter", 21)}</a></div>
+  <section class="sec">{sh("Thư viện của tôi", more("Tất cả 6"), '<span class="hide-m">Truyện trong thư viện được tải về máy để đọc khi không có mạng</span>')}
+  <div class="books" data-part="books">{lib_covers}</div><div class="rows strows">{lib_rows}</div></section>
+  <section class="sec">{sh("Khám phá", f'<a class="stq hide-m">{ic("filter", 16)}Lọc truyện</a>')}
+  <div class="stfl" data-part="cl"><div class="xtg">{lv}</div></div>
+  <div class="books" data-part="books-2">{disc_covers}</div><div class="rows strows">{disc_rows}</div></section></div>"""
+    return SR_CSS + HUB_CSS + STH_CSS + page(body, active='truyen', mtitle='Truyện')
+
+
+def nth_part(name, index):
+    return name if index == 0 else f'{name}-{index + 1}'
 
 
 @screen('S32', 'Trang truyện', '/stories/$storyId', 'Truyện', 'SCR-C-STORY, SCR-C-STORY-ADD-WORDS', 'Chi tiết', 'Đọc thử không tự thêm vào thư viện; tab Từ vựng chọn từ để thêm vào bộ thẻ.')

@@ -48,6 +48,36 @@ describe('collectCoveredText in the browser', () => {
     assert.deepEqual(await coveredIn(alert(120)), [])
   })
 
+  it('leaves the text of a row alone under an empty, see-through link that opens the whole row, and still finds one that draws something', async () => {
+    const row = (style, inside = '') => `
+      <div style="position:relative;width:328px;padding:12px">
+        <a href="#" aria-labelledby="t" style="position:absolute;inset:0;${style}">${inside}</a>
+        <span id="t">Chương 1</span> <span>81 phút đọc</span>
+      </div>`
+    assert.deepEqual(await coveredIn(row('')), [])
+    assert.ok((await coveredIn(row('background:white'))).length >= 1, 'a filled link hides the text')
+    assert.ok((await coveredIn(row('', 'Mở'))).length >= 1, 'a link with its own text is drawn over the text')
+  })
+
+  // The band of /notifications from 768 px (defect 2026-12-23-notifications-heading-squeezed-by-actions): the action group is as wide as the row and
+  // does not shrink, so the text column (flex: 1 1 0%, min-width: 0) is 0 px wide. Its text is still drawn, one word a line, under the button.
+  const band = (actions) => `
+    <div style="display:flex;align-items:flex-end;gap:8px;width:720px;margin:16px">
+      <div style="flex:1 1 0%;min-width:0"><p style="margin:0">2 thông báo chưa đọc</p></div>
+      <div style="${actions}"><button style="height:36px;margin:0">Đánh dấu tất cả đã đọc</button></div>
+    </div>`
+
+  it('finds text drawn out of a column squeezed to 0 px wide (the box is empty, the words are not)', async () => {
+    const covered = await coveredIn(band('width:100%;flex-shrink:0'), 768)
+    assert.ok(covered.length >= 1, JSON.stringify(covered))
+    assert.equal(covered[0].control, 'Đánh dấu tất cả đã đọc')
+    assert.equal(covered[0].text, '2 thông báo chưa đọc')
+  })
+
+  it('leaves the same band alone when the action group is only as wide as its buttons', async () => {
+    assert.deepEqual(await coveredIn(band('flex-shrink:0'), 768), [])
+  })
+
   it('leaves the page under an open popup (menu, listbox, dialog) alone, and still finds text a control covers inside the popup (24.2y)', async () => {
     const covered = await coveredIn(`
       <h1 style="margin:0;font-size:32px;line-height:40px">Từ vựng tiếng Anh giao tiếp hằng ngày</h1>

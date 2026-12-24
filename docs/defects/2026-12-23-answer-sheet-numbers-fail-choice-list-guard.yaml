@@ -1,0 +1,42 @@
+id: 2026-12-23-answer-sheet-numbers-fail-choice-list-guard
+analysis_version: 2
+title: Tờ 답안지 vẽ trong ui/ có mảng số, làm đỏ guard "danh sách lựa chọn nằm cùng luật kiểm"
+status: FIXED
+kind: technical
+found_by: gate
+severity: minor
+area: [exams]
+class: verification-gap
+pattern: verification-scope-gap
+symptom: |
+  pnpm gate đỏ ở src/shared/lib/ui-choice-lists.contract.test.ts vì ANSWERS và CHOICES của exam-format-sheets.tsx, dù 901 test của features/exams và shared/ui/objects đều xanh.
+detection: |
+  pnpm gate chạy cả bộ test sau khi merge origin/main, trước khi mở PR.
+direct_cause: |
+  Guard quét mọi mảng số viết hoa trong ui/ và screens/, chỉ bỏ qua tên có trong DRAWING_ONLY; hai mảng dùng để vẽ tờ giấy chưa được ghi ở đó.
+why_chain:
+  - Vì sao guard đỏ? File mới có hai mảng số trong ui/ mà không có trong danh sách chỉ để vẽ.
+  - Vì sao tới gate mới biết? Bốn việc sau khi tạo file chỉ chạy test của features/exams và shared/ui/objects.
+  - Vì sao chỉ chạy hai thư mục đó? Kế hoạch ghi lệnh test theo thư mục được sửa, không ghi các contract test quét cả repo.
+root_cause: |
+  Kế hoạch chọn test theo thư mục được sửa, trong khi luật của repo nằm ở contract test đặt ngoài thư mục đó.
+fix: |
+  CHOICES thay bằng số lượng CHOICE_COUNT; ANSWERS ghi vào DRAWING_ONLY kèm lý do, cùng kiểu BLANK_OPTIONS của ExamPaper.
+regression:
+  risk: none
+  affected: Chỉ cách khai báo số trong hình vẽ; SVG vẽ ra không đổi
+  verified: src/shared/lib và exam-format-card.test.tsx xanh; pnpm gate chạy lại.
+similar:
+  query: "npx vitest run src/shared/lib (guard quét mọi file của ui/ và screens/)"
+  results: []
+  note: Sau khi sửa guard không còn báo file nào.
+prevention:
+  - type: guard
+    what: Guard có sẵn chặn mảng số mới trong ui/ và screens/ tới khi được ghi lý do.
+    ref: apps/web/src/shared/lib/ui-choice-lists.contract.test.ts
+  - type: process
+    what: Kế hoạch có tạo file mới trong ui/ hoặc screens/ thì bước kiểm của việc đó chạy thêm src/shared/lib và src/shared/styles, nơi đặt các contract test quét cả repo.
+files:
+  - apps/web/src/features/exams/ui/exam-format-sheets.tsx
+  - apps/web/src/shared/lib/ui-choice-lists.contract.test.ts
+tags: [contract-test, gate, exams]

@@ -1,16 +1,20 @@
-import { createContext, useContext, type ReactNode } from 'react'
+import { createContext, useContext, useMemo, type ReactNode } from 'react'
 
 import { DEFAULT_EBOOK_I18N, type EbookRuntimeHost } from '../host/runtime-host.ts'
 import type { EbookAudioCue } from '../schema/index.ts'
 import type {
   EbookCustomBlockRenderer,
-  EbookOptionalCapabilities,
+  EbookIllustrationGalleryItem,
   EbookRenderMode,
   EbookTemplateKit,
   HangeulStrokeRow,
+  ResolvedOptionalCapabilities,
 } from './contract.ts'
+import { DefaultCueTable } from '../primitives/book-cue-table.tsx'
 import { renderInlineEmphasis, stripInlineEmphasis } from '../primitives/book-inline-text.tsx'
-import { BookTableColumnGroupRow, type BookTableColumnGroup } from '../primitives/book-table-groups.tsx'
+import { TextPresentationContext } from '../primitives/inline-text-run.tsx'
+import { needsScrollingTable } from '../primitives/book-cue-table-parts.tsx'
+import { StackingCueTable } from '../primitives/book-stacking-table.tsx'
 import { fallbackReadingKit } from './reading/index.tsx'
 import type { EbookStrategies } from '../strategies/contracts.ts'
 
@@ -57,84 +61,30 @@ function DefaultHangeulStrokeTable({ caption, rows }: { caption?: string; rows: 
   )
 }
 
-function DefaultCueTable({
-  caption,
-  badge,
-  footnote,
-  headers,
-  rows,
-  columnGroups,
-  firstCellSpans,
-  secondCellSpans,
-  headerHidden = false,
+function DefaultIllustrationGallery({
+  items,
+  columns,
+  appearance,
 }: {
-  caption?: string
-  badge?: string
-  footnote?: string
-  headers: readonly string[]
-  rows: readonly (readonly ReactNode[])[]
-  columnGroups?: readonly BookTableColumnGroup[]
-  firstCellSpans?: readonly number[]
-  secondCellSpans?: readonly number[]
-  headerHidden?: boolean
+  items: readonly EbookIllustrationGalleryItem[]
+  columns?: 2 | 3
+  appearance?: string
 }) {
   const ctx = useContext(EbookRenderContext)
-  const label = caption ?? (ctx ? ctx.host.t('ebook.table.label') : DEFAULT_EBOOK_I18N['ebook.table.label'])
+  const IllustrationFrame = ctx?.kit.coreKit.IllustrationFrame ?? fallbackReadingKit.coreKit.IllustrationFrame
+  const gridCols = columns === 3 ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2'
   return (
-    <div tabIndex={0} role="region" aria-label={stripInlineEmphasis(label)} className="flex flex-col gap-1.5 overflow-x-auto">
-      <div className="overflow-x-auto rounded-xl border border-border">
-        <table className="w-full border-collapse text-left text-sm">
-          {caption || badge ? (
-            <caption className="border-b border-border bg-muted/40 px-3 py-2 text-left font-semibold text-foreground">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                {caption ? <span>{renderInlineEmphasis(caption)}</span> : null}
-                {badge ? <span className="text-xs font-medium text-muted-foreground">{renderInlineEmphasis(badge)}</span> : null}
-              </div>
-            </caption>
-          ) : null}
-          <thead>
-            <BookTableColumnGroupRow groups={columnGroups} rowClassName="border-b border-border bg-muted/50" cellClassName="whitespace-nowrap px-3 py-2 font-semibold text-foreground" />
-            <tr className={headerHidden ? 'sr-only' : 'border-b border-border bg-muted/50'}>
-              {headers.map((header, idx) => (
-                <th key={`${header}-${String(idx)}`} className="whitespace-nowrap px-3 py-2 font-semibold text-foreground">
-                  {renderInlineEmphasis(header)}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((cells, rowIdx) => {
-              const span0 = firstCellSpans?.[rowIdx] ?? 1
-              const span1 = secondCellSpans?.[rowIdx] ?? 1
-              return (
-                <tr key={rowIdx} className="border-b border-border last:border-b-0">
-                  {cells.map((cell, cellIdx) => {
-                    if (cellIdx === 0 && span0 === 0) return null
-                    if (cellIdx === 1 && span1 === 0) return null
-                    const rowSpan =
-                      cellIdx === 0 && span0 > 1
-                        ? span0
-                        : cellIdx === 1 && span1 > 1
-                          ? span1
-                          : undefined
-                    return (
-                      <td key={cellIdx} rowSpan={rowSpan} className="px-3 py-2 text-foreground">
-                        {cell}
-                      </td>
-                    )
-                  })}
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-      </div>
-      {footnote ? <p className="text-xs text-muted-foreground">{renderInlineEmphasis(footnote)}</p> : null}
+    <div data-appearance={appearance} className={`grid gap-4 ${gridCols}`}>
+      {items.map((item) => (
+        <div key={item.itemId} className="grid">
+          <IllustrationFrame src={item.src} alt={item.alt} caption={item.caption} />
+        </div>
+      ))}
     </div>
   )
 }
 
-export const defaultOptionalCapabilities: Required<EbookOptionalCapabilities> = {
+export const defaultOptionalCapabilities: ResolvedOptionalCapabilities = {
   WritingGridCell: ({ glyph, guide, trace }) => (
     <div
       data-trace={trace ? 'true' : undefined}
@@ -161,22 +111,21 @@ export const defaultOptionalCapabilities: Required<EbookOptionalCapabilities> = 
       ))}
     </div>
   ),
-  CueTable: ({ caption, badge, footnote, headers, rows, columnGroups, firstCellSpans, secondCellSpans, headerHidden }) => (
-    <DefaultCueTable
-      caption={caption}
-      badge={badge}
-      footnote={footnote}
-      headers={headers}
-      rows={rows}
-      columnGroups={columnGroups}
-      firstCellSpans={firstCellSpans}
-      secondCellSpans={secondCellSpans}
-      headerHidden={headerHidden}
-    />
-  ),
+  CueTable: (props) => {
+    const ctx = useContext(EbookRenderContext)
+    const fallbackLabel = ctx ? ctx.host.t('ebook.table.label') : DEFAULT_EBOOK_I18N['ebook.table.label']
+    return ctx?.strategies.wideTables !== undefined || needsScrollingTable(props) ? (
+      <DefaultCueTable {...props} fallbackLabel={fallbackLabel} />
+    ) : (
+      <StackingCueTable {...props} fallbackLabel={fallbackLabel} />
+    )
+  },
   MatchConnector: ({ children }) => <div className="flex flex-col gap-3">{children}</div>,
-  LabeledDiagramOverlay: ({ src, alt, children }) => (
-    <div className="relative overflow-hidden rounded-xl border border-border bg-muted/20">
+  IllustrationGallery: ({ items, columns, appearance }) => (
+    <DefaultIllustrationGallery items={items} columns={columns} appearance={appearance} />
+  ),
+  LabeledDiagramOverlay: ({ src, alt, appearance, children }) => (
+    <div data-appearance={appearance} className="relative overflow-hidden rounded-xl border border-border bg-muted/20">
       {src ? (
         <img src={src} alt={stripInlineEmphasis(alt)} className="block h-auto w-full object-contain" />
       ) : (
@@ -189,13 +138,21 @@ export const defaultOptionalCapabilities: Required<EbookOptionalCapabilities> = 
   ),
 }
 
+export interface EbookChapterMeta {
+  badge?: string
+  title?: string
+  /** Language of `title` when it explains the lesson. */
+  titleLang?: string
+}
+
 export interface EbookRenderContextValue {
   kit: EbookTemplateKit
-  capabilities: Required<EbookOptionalCapabilities>
+  capabilities: ResolvedOptionalCapabilities
   strategies: EbookStrategies
   host: EbookRuntimeHost
   mode: EbookRenderMode
   templateKey?: string
+  chapterMeta?: EbookChapterMeta
   customBlockRenderers: Readonly<Record<string, EbookCustomBlockRenderer>>
   availableMediaAssetIds?: ReadonlySet<string>
   availableTrackKeys?: ReadonlySet<string>
@@ -209,6 +166,7 @@ export function EbookRenderProvider({
   host,
   mode,
   templateKey,
+  chapterMeta,
   customBlockRenderers,
   availableMediaAssetIds,
   availableTrackKeys,
@@ -219,6 +177,7 @@ export function EbookRenderProvider({
   host: EbookRuntimeHost
   mode: EbookRenderMode
   templateKey?: string
+  chapterMeta?: EbookChapterMeta
   customBlockRenderers?: Readonly<Record<string, EbookCustomBlockRenderer>>
   availableMediaAssetIds?: ReadonlySet<string>
   availableTrackKeys?: ReadonlySet<string>
@@ -226,29 +185,53 @@ export function EbookRenderProvider({
   children: ReactNode
 }) {
   const effectiveKit = kit ?? fallbackReadingKit
-  const capabilities: Required<EbookOptionalCapabilities> = {
-    ...defaultOptionalCapabilities,
-    ...(effectiveKit.optionalCapabilities ?? {}),
-  }
-  const strategies: EbookStrategies = effectiveKit.strategies
+  const translationPolicy = effectiveKit.strategies.translations
+  const value = useMemo<EbookRenderContextValue>(() => {
+    const capabilities: ResolvedOptionalCapabilities = {
+      ...defaultOptionalCapabilities,
+      ...(effectiveKit.optionalCapabilities ?? {}),
+    }
+    return {
+      kit: effectiveKit,
+      capabilities,
+      strategies: effectiveKit.strategies,
+      host: translationPolicy === undefined ? host : { ...host, translationPolicy },
+      mode,
+      templateKey,
+      chapterMeta,
+      customBlockRenderers: customBlockRenderers ?? {},
+      availableMediaAssetIds,
+      availableTrackKeys,
+      replayCues,
+    }
+  }, [
+    availableMediaAssetIds,
+    availableTrackKeys,
+    chapterMeta,
+    customBlockRenderers,
+    effectiveKit,
+    host,
+    mode,
+    replayCues,
+    templateKey,
+    translationPolicy,
+  ])
   return (
-    <EbookRenderContext.Provider
-      value={{
-        kit: effectiveKit,
-        capabilities,
-        strategies,
-        host,
-        mode,
-        templateKey,
-        customBlockRenderers: customBlockRenderers ?? {},
-        availableMediaAssetIds,
-        availableTrackKeys,
-        replayCues,
-      }}
-    >
-      {children}
+    <EbookRenderContext.Provider value={value}>
+      <TextPresentationContext.Provider value={effectiveKit.strategies.text}>{children}</TextPresentationContext.Provider>
     </EbookRenderContext.Provider>
   )
+}
+
+export function EbookHostOverrideProvider({
+  host,
+  children,
+}: {
+  host: EbookRuntimeHost
+  children: ReactNode
+}): ReactNode {
+  const parent = useEbookRenderContext()
+  return <EbookRenderContext.Provider value={{ ...parent, host }}>{children}</EbookRenderContext.Provider>
 }
 
 export function useEbookRenderContext(): EbookRenderContextValue {
@@ -257,7 +240,7 @@ export function useEbookRenderContext(): EbookRenderContextValue {
   return ctx
 }
 
-export function useKit(): EbookTemplateKit & { capabilities: Required<EbookOptionalCapabilities>; strategies: EbookStrategies } {
+export function useKit(): EbookTemplateKit & { capabilities: ResolvedOptionalCapabilities; strategies: EbookStrategies } {
   const ctx = useEbookRenderContext()
   return { ...ctx.kit, capabilities: ctx.capabilities, strategies: ctx.strategies }
 }

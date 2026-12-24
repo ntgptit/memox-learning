@@ -136,7 +136,7 @@ describe('DeckListScreen & DeckDetailScreen hierarchy, multi-pair & SRS interval
     await decks.setHidden(subB.id, true)
 
     const listView = await renderWithRouter(<DeckListScreen />, '/decks')
-    expect(await screen.findByText('1 thẻ đến hạn, 2 thẻ mới')).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: '1 thẻ đến hạn' })).toHaveTextContent('Còn 2 thẻ mới chưa học')
     expect(screen.getByRole('link', { name: 'Bộ gốc' })).toHaveAccessibleDescription('1 bộ con · Đã thuộc 0%')
     expect(screen.getByText('1 cần ôn')).toBeInTheDocument()
     listView.unmount()

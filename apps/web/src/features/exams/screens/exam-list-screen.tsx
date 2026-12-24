@@ -7,6 +7,7 @@ import type { ExamBackend } from '../data/exam-backend'
 import type { ExamKind, Skill } from '../domain/exam-model'
 import { examsOfSkill, skillFilterOptions } from '../domain/exam-skill-filter'
 import { useExamRead } from '../hooks/use-exam-read'
+import { useRememberExamFormat } from '../hooks/use-remember-exam-format'
 import { ExamListView } from '../ui/exam-list-view'
 
 export interface ExamListScreenProps {
@@ -28,6 +29,7 @@ export function ExamListScreen({ formatId, kind, onKindChange }: ExamListScreenP
 
   const data = state.status === 'ready' ? state.value : null
   useFrameTitle(data?.format?.name)
+  useRememberExamFormat(data?.format == null ? null : { formatId: data.format.id })
   const view = useMemo(() => {
     const all = data?.exams ?? []
     const ofKind = all.filter((exam) => exam.kind === kind)

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { START_POSITION } from '../domain/reading-position'
 
-import { readPositionBackup, writePositionBackup } from './reading-position-backup'
+import { readPositionBackup, resetChapterInBackup, writePositionBackup } from './reading-position-backup'
 
 function memoryStorage(): Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> & { items: Map<string, string> } {
   const items = new Map<string, string>()
@@ -20,6 +20,15 @@ describe('the reading position kept on the device while the page closes (STY-18)
     writePositionBackup('u1', 's1', null, storage)
     expect(readPositionBackup('u1', 's1', storage)).toBeNull()
     expect(storage.items.size).toBe(0)
+  })
+
+  it('forgets a chapter that was reset, so the copy cannot mark it read again (STY-20)', () => {
+    const storage = memoryStorage()
+    resetChapterInBackup('u1', 's1', 'c1', '2026-12-23T10:00:00.000Z', storage)
+    expect(storage.items.size).toBe(0)
+    writePositionBackup('u1', 's1', PLACE, storage)
+    resetChapterInBackup('u1', 's1', 'c1', '2026-12-23T10:00:00.000Z', storage)
+    expect(readPositionBackup('u1', 's1', storage)).toEqual({ ...PLACE, readChapterIds: [] })
   })
 
   it('ignores text that is not a reading position, and a missing storage', () => {

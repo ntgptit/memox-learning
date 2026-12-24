@@ -170,7 +170,7 @@ export function AssignmentResultsView(props: AssignmentResultsViewProps) {
     return (
       <StagePageShell
         tone="class"
-        band={<div className="flex flex-col gap-3 px-4 pt-4 pb-6 md:px-10 md:pt-7 md:pb-8">{back}</div>}
+        band={<div className="flex flex-col gap-3 px-4 pt-4 md:px-10 md:pt-7">{back}</div>}
         bodyClassName="gap-6 pt-6 md:pt-8"
       >
         {status === 'loading' ? (
@@ -180,7 +180,7 @@ export function AssignmentResultsView(props: AssignmentResultsViewProps) {
             <Skeleton className="h-18" />
           </SectionSurface>
         ) : status === 'notFound' ? (
-          <SectionSurface density="flush">
+          <SectionSurface density="flush" className="max-md:px-5">
             <Empty>
               <EmptyHeader>
                 <EmptyTitle>{t('class.results.notFoundTitle')}</EmptyTitle>
@@ -214,7 +214,7 @@ export function AssignmentResultsView(props: AssignmentResultsViewProps) {
       <StagePageShell
         tone="class"
         band={
-          <div className="flex flex-col gap-3 px-4 pt-4 pb-6 md:gap-4 md:px-10 md:pt-7 md:pb-10">
+          <div className="flex flex-col gap-3 px-4 pt-4 md:gap-4 md:px-10 md:pt-7">
             {back}
             <header data-part="ph" className="flex items-start justify-between gap-4">
               <div className="flex min-w-0 flex-1 flex-col gap-2">

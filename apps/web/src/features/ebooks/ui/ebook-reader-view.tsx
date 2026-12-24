@@ -13,9 +13,9 @@ import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import { Toggle } from '@/components/ui/toggle'
-import { useReaderTheme, type ReaderSurfaceSync } from '@/shared/hooks/use-reader-theme'
 import { useT } from '@/shared/hooks/use-t'
 import { languageDisplayName } from '@/shared/lib/language-name'
+import { readerThemeProps, type ReaderTheme } from '@/shared/lib/reader-theme'
 import { cn } from '@/shared/lib/utils'
 import { AppLink, StickyBar } from '@/shared/ui'
 
@@ -23,7 +23,7 @@ import type { PersonalVocabDeck } from '../data/ebook-vocab-cards'
 import type { EbookChapterBundle } from '../domain/ebook-models'
 import type { EbookFontScaleControls } from '../hooks/use-ebook-font-scale'
 
-import { EbookFontSizePopover, type EbookReaderSurfaceOption } from './ebook-font-size-popover'
+import { EbookFontSizePopover } from './ebook-font-size-popover'
 import { EbookReaderNotices } from './ebook-reader-notices'
 import { EbookReaderStateView } from './ebook-reader-states'
 import { EbookVocabDialog } from './ebook-vocab-dialog'
@@ -46,14 +46,16 @@ export interface EbookReaderViewProps {
   showStudyGuide?: boolean
   selectedLanguageId: number | null
   activePageId: string | null
+  initialTargetPageId?: string | null
   offlineStatus: 'offline' | 'online'
   downloadBusy: boolean
   downloadedOnDevice?: boolean
   font?: EbookFontScaleControls
-  surfaceSync?: ReaderSurfaceSync
+  readerTheme: ReaderTheme
   activeVocab: EbookVocabRef | null
   personalDecks: readonly PersonalVocabDeck[]
   vocabSaving: boolean
+  onReaderThemeChange: (theme: ReaderTheme) => void
   onSelectChapter: (chapterId: string) => void
   onSelectPage: (pageId: string | null) => void
   onSelectLanguage: (languageId: number) => void
@@ -64,10 +66,6 @@ export interface EbookReaderViewProps {
   onCloseVocab: () => void
   onSaveVocab: (deckId: string | null) => void
   onRetry: () => void
-}
-
-function appDarkActive(): boolean {
-  return typeof window !== 'undefined' && window.document.documentElement.classList.contains('dark')
 }
 
 export function EbookReaderView({
@@ -88,14 +86,16 @@ export function EbookReaderView({
   showStudyGuide = true,
   selectedLanguageId,
   activePageId,
+  initialTargetPageId = null,
   offlineStatus,
   downloadBusy,
   downloadedOnDevice = false,
   font,
-  surfaceSync,
+  readerTheme,
   activeVocab,
   personalDecks,
   vocabSaving,
+  onReaderThemeChange,
   onSelectChapter,
   onSelectPage,
   onSelectLanguage,
@@ -109,8 +109,6 @@ export function EbookReaderView({
 }: EbookReaderViewProps) {
   const t = useT()
   const { locale } = useIntl()
-  const readerTheme = useReaderTheme(surfaceSync)
-  const [toneOverride, setToneOverride] = useState<'auto' | 'light' | 'dark'>('auto')
   const [barHidden, setBarHidden] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const lastScrollYRef = useRef(0)
@@ -174,35 +172,11 @@ export function EbookReaderView({
 
   const activePageLabel = pageItems.find((item) => item.value === (activePageId ?? '__all__'))?.label ?? ''
   const canDownloadOffline = offlineStatus === 'online' && !downloadedOnDevice
-  const currentSurface: EbookReaderSurfaceOption = readerTheme.isSepia
-    ? 'sepia'
-    : toneOverride === 'auto'
-      ? appDarkActive()
-        ? 'dark'
-        : 'light'
-      : toneOverride
-  const surfaceClass = readerTheme.isSepia
-    ? readerTheme.schemeClass
-    : toneOverride === 'light'
-      ? 'scheme-paper'
-      : toneOverride === 'dark'
-        ? 'dark'
-        : undefined
-
-  const handleSurfaceChange = (next: EbookReaderSurfaceOption) => {
-    if (next === 'sepia') {
-      setToneOverride('auto')
-      readerTheme.setSurface('sepia')
-      return
-    }
-    setToneOverride(next)
-    readerTheme.setSurface('default')
-  }
-
+  const themeProps = readerThemeProps(readerTheme)
   const hideMobileBar = barHidden && !settingsOpen
 
   return (
-    <div data-slot="ebook-reader" className={cn('flex min-h-dvh flex-col bg-background text-foreground transition-colors duration-200', surfaceClass)}>
+    <div data-slot="ebook-reader" {...themeProps} className={cn('flex min-h-dvh flex-col bg-background text-foreground transition-colors duration-200', themeProps.className)}>
       <StickyBar
         data-part="rbar"
         data-mobile-hidden={hideMobileBar ? 'true' : undefined}
@@ -221,7 +195,7 @@ export function EbookReaderView({
             <ChevronLeftIcon aria-hidden="true" />
           </AppLink>
           <div className="flex min-w-0 flex-1 flex-col">
-            <h1 data-free-name="" className="truncate type-item text-foreground">
+            <h1 data-free-name="" lang={bundle.chapter.titleLang} className="truncate type-item text-foreground">
               {bundle.chapter.title}
             </h1>
             <p className="truncate type-meta text-muted-foreground">
@@ -254,8 +228,8 @@ export function EbookReaderView({
           ) : null}
           <EbookFontSizePopover
             font={font}
-            surface={currentSurface}
-            onSurfaceChange={handleSurfaceChange}
+            readerTheme={readerTheme}
+            onReaderThemeChange={onReaderThemeChange}
             onOpenChange={(open) => {
               setSettingsOpen(open)
               if (open) setBarHidden(false)
@@ -297,6 +271,7 @@ export function EbookReaderView({
           volume={loadedVolume}
           mode={mode}
           activePageId={activePageId}
+          initialTargetPageId={initialTargetPageId}
           fontScale={font?.scale}
           showStudyGuide={showStudyGuide}
           availableMediaAssetIds={availableMediaAssetIds}

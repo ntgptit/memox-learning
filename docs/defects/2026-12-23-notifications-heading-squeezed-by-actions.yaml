@@ -1,0 +1,61 @@
+id: 2026-12-23-notifications-heading-squeezed-by-actions
+analysis_version: 2
+title: Trang Thông báo từ 768 px, cột tiêu đề bị ép về 0 px, dòng "2 thông báo chưa đọc" gãy mỗi từ một dòng và nằm dưới nút "Đánh dấu tất cả đã đọc"; máy đo báo sạch
+status: FIXED
+kind: technical
+found_by: agent
+severity: major
+area: [notifications, settings, scripts]
+class: ui-regression
+pattern: default-behaviour-unoverridden
+symptom: |
+  /notifications ở 768, 1024 và 1440 px: trong khối tối đầu trang, dòng "2 thông báo chưa đọc" gãy thành 5 dòng (mỗi từ một dòng, cao 144 px thay vì 29 px), hai nút "Đánh dấu tất cả đã đọc" và Cài đặt nằm đè lên từ cuối, khối cao hơn khoảng 115 px. Điện thoại (360 px) không bị.
+detection: |
+  Phiên rà soát 2026-12-23 (biên bản docs/plans/2026-12-23-ui-polish-meeting-minutes.md, mục 2.7) nhìn ảnh ở 768 px và thấy chữ vỡ trong khi verify:screen báo sạch. Phiên này đo lại trên main (2ae4ed1): cột chữ (cha của h1) rộng 0 px ở cả ba bề rộng, nhóm nút rộng 640, 896, 1120 px (hết hàng); pnpm verify:site --route /notifications --final yes vẫn "RESULT: clean".
+direct_cause: |
+  inbox-view.tsx đặt <ActionGroup className="shrink-0"> cạnh cột chữ trong một hàng flex từ md. ActionGroup mặc định có w-full; cộng với shrink-0 nó giữ 100% bề rộng hàng, nên cột chữ (flex-1, min-w-0) co về 0 px. Chữ vẫn vẽ tràn ra ngoài hộp 0 px, mỗi từ một dòng.
+why_chain:
+  - Vì sao cột chữ rộng 0 px? Vì nhóm nút bên cạnh rộng 100% hàng và không co, phần còn lại cho cột chữ là 0.
+  - Vì sao nhóm nút rộng 100%? Commit 438c898 (2026-12-22) đổi thẻ <div className="flex shrink-0 items-center gap-2"> thành <ActionGroup className="shrink-0"> mà không biết ActionGroup mặc định w-full (để tự xếp chồng trên điện thoại); mặc định đó không được ghi đè ở chỗ dùng trong hàng ngang.
+  - Vì sao không ai thấy? Lượt đổi 73 màn đó chỉ đo bằng verify:screen; máy đo báo sạch ở 1440 px dù lỗi có ở đó.
+  - Vì sao máy đo báo sạch? Luật "chữ nằm dưới điều khiển" (scripts/verify-screen-covered-text.mjs) bỏ qua mọi dòng chữ mà phần tử chứa nó có hộp rỗng (rộng 0 px), coi như không vẽ gì. Một cột bị ép về 0 px với overflow visible vẫn vẽ chữ, đúng trường hợp hỏng nặng nhất lại bị loại khỏi phép đo.
+root_cause: |
+  Mặc định w-full của ActionGroup không được ghi đè khi nó đứng trong một hàng ngang, và luật đo chữ bị đè loại các phần tử có hộp rỗng nên không kiểm tra nào bắt được cột chữ bị ép về 0 px.
+fix: |
+  inbox-view.tsx và settings-stage.tsx: nhóm nút của khối đầu trang thêm md:w-auto (chỉ rộng bằng các nút từ md; điện thoại giữ nguyên). scripts/verify-screen-covered-text.mjs: dòng chữ không còn bị loại vì hộp của phần tử chứa nó rỗng; chỉ loại khi phần tử ẩn (display, visibility, opacity) hoặc khi một hộp cắt mất chữ (clipped()).
+regression:
+  risk: medium
+  affected: |
+    Hai nhóm nút ở khối đầu trang (Thông báo; Cài đặt chưa có nơi nào truyền nút). Luật covered-text của verify-screen chạy trên mọi màn của site: nới điều kiện có thể làm lộ lỗi ở màn khác.
+  verified: |
+    Trước khi sửa app, máy đo đã vá báo đỏ đúng lỗi này ("Đánh dấu tất cả đã đọc" over "2 thông báo chưa đọc" ở 1440 px, sáng và tối). Sau khi sửa: verify:site --route /notifications --final yes sạch ở 360 và 1440 px, ở 768 và 1024 px, và ở cỡ chữ XL; đo lại cột chữ rộng 352, 608, 768 px, dòng phụ 1 dòng cao 29 px; nhìn ảnh 1024 px. Quét cả site bằng luật đã vá (verify:site --site all --loop yes, 842 s): 197/199 dòng sạch, không dòng nào đỏ vì covered.
+  ref: scripts/verify-screen-covered-text.test.mjs
+similar:
+  query: |
+    rg -n "<ActionGroup" apps/web/src --glob '!*.test.*'   (118 chỗ trong 101 file; lọc các chỗ có shrink-0, ml-auto, flex-none hoặc đứng trong hàng ngang)
+    pnpm verify:site --site all --loop yes   (cả site, sau khi vá luật covered-text)
+  results:
+    - where: apps/web/src/features/settings/ui/settings-stage.tsx
+      action: fixed
+      note: Cùng mẫu <ActionGroup className="shrink-0"> trong hàng md:flex-row; chưa nơi nào truyền actions nên chưa lộ, sửa cùng lúc.
+    - where: apps/web/src/features/exams/ui/authoring-header.tsx
+      action: not_applicable
+      note: Đã có w-fit cùng shrink-0.
+    - where: 38 chỗ còn lại đứng trong hàng ngang (stories, accounts, content, exams, ebooks, decks, cards, import, wallet, admin, organizations, media)
+      action: not_applicable
+      note: Mỗi chỗ đã ghi đè bề rộng (sm:w-auto, md:w-auto, lg:w-auto, xl:w-auto hoặc w-fit); các chỗ không có className đứng một mình trên hàng của nó.
+    - where: Cả site, 199 dòng của verify:site --site all (360 và 1440 px), đo bằng luật covered-text đã vá
+      action: not_applicable
+      note: 197 dòng sạch; cột "covered" bằng 0 ở mọi dòng. Hai dòng đỏ là lỗi đang mở có sẵn, không liên quan (2026-12-23-deck-detail-rows-near-miss-edges ở /decks/<id>, 2026-12-23-admin-support-search-placeholder-cut ở /admin/support?c=...).
+prevention:
+  - type: guard
+    what: Luật covered-text của verify-screen bắt chữ vẽ tràn khỏi một cột bị ép về 0 px (trước đây loại vì hộp rỗng); có test tái hiện đúng khối đầu trang của /notifications và ca đối chứng nhóm nút chỉ rộng bằng nút.
+    ref: scripts/verify-screen-covered-text.test.mjs
+  - type: test
+    what: Test của InboxView khoá nhóm nút đầu trang có md:w-auto cùng shrink-0.
+    ref: apps/web/src/features/notifications/ui/inbox-view.test.tsx
+files:
+  - apps/web/src/features/notifications/ui/inbox-view.tsx
+  - apps/web/src/features/settings/ui/settings-stage.tsx
+  - scripts/verify-screen-covered-text.mjs
+tags: [notifications, action-group, flex, zero-width, covered-text, verify-screen]

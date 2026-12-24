@@ -53,28 +53,28 @@ Bài học đắt giá từ đợt hoàn thiện TOPIK II (PR #931–#936): **tu
 
 Toàn bộ mã template nằm trong workspace package `packages/ebook-templates/src/` (`@memox/ebook-templates`) và phải tuân thủ kiến trúc 4 cấp `Core → Series → Volume → Chapter`:
 
-### 3.1. Headless Core + Abstract Factory + 5 Strategy
-- **Core là Headless cho hành vi:** mọi Zod schema (`./schema`), chấm điểm, lưu đáp án qua `EbookRuntimeHost`, kiểm tra thiếu media, i18n, ARIA và điều hướng đều sống ở `core/`. **Không** nhân bản logic bài tập vào từng `volume/`.
+### 3.1. Headless Core + Abstract Factory + 6 Strategy
+- **Core là Headless cho hành vi:** mọi Zod schema (`./schema`), chấm điểm, lưu đáp án qua `EbookRuntimeHost`, kiểm tra thiếu media, i18n, ARIA và điều hướng đều sống ở `core/`. Core chỉ truyền `appearance` xuống kit, **không** rẽ nhánh theo tên `appearance` cụ thể và **không** nhân bản logic bài tập vào từng `volume/`.
 - **Khởi tạo Kit qua Functional Builder (`defineEbookKit` / `extendEbookKit`):**
   - Mỗi `EbookTemplateKit` gồm đúng 3 phần tường minh:
     1. `coreKit` (bắt buộc): `PageFrame`, `ChapterHeader`, `SectionHeading`, `ExampleFrame`, `DialogueItem`, `VocabChip`, `AnswerLine`, `ItemNumber`, `NoteCallout`, `IllustrationFrame`.
-    2. `optionalCapabilities` (tùy chọn): chỉ khai báo những capability tập sách dùng (`WritingGridCell`, `WordBank`, `CueTable`, `MatchConnector`, `LabeledDiagramOverlay`…). Nếu tập không cung cấp, Core rơi về bản mặc định sạch.
-    3. `strategies` (**bắt buộc khai báo tường minh trên 100% kit**, gồm `koreanGeneralSeriesKit`, `topikRecipeKit`, `fallbackReadingKit`): `pageLayout`, `chart`, `question`, `writeSurface`, `audioTrigger`.
+    2. `optionalCapabilities` (tùy chọn): chỉ khai báo những capability tập sách dùng (`WritingGridCell`, `WordBank`, `CueTable`, `MatchConnector`, `IllustrationGallery`, `LabeledDiagramOverlay`, `LabeledDiagram`, `DialogueBlock`, `ExampleBox`, `SpeakingDrill`, `ExerciseMatch`, `MissingPicture`…). Nếu tập không cung cấp, Core rơi về bản mặc định sạch.
+    3. `strategies` (**bắt buộc khai báo tường minh trên 100% kit**, gồm `koreanGeneralSeriesKit`, `topikRecipeKit`, `kgiu*Kit`, `fallbackReadingKit`): `pageLayout`, `chart`, `question`, `exerciseBehavior`, `writeSurface`, `audioTrigger`. Không thêm thành viên kiểu `boolean` vào interface `*Strategy`. Thêm một strategy tùy chọn là `text` (`TextPresentationStrategy`: thẻ ngôn ngữ ở gốc sách, dấu ★ và dạng ngữ pháp, xuống dòng trong câu điền, bề rộng ô trống theo đáp án): kit không khai thì chữ vẽ y như sách đã phát hành.
 - **Grading Guard Chain (`core/schema/grading.ts`):** mọi dạng bài tập đi qua đúng thứ tự bất biến:
   `context → missing media (unavailable_media) → ungraded (draft/omit) → unanswered → evaluate`.
   Nhờ đó khi mất mạng thiếu ảnh/audio, bài tập không bao giờ bị chấm sai oan.
 
-### 3.2. 4 luật khóa tự động của `architecture-guard.test.ts`
+### 3.2. Các luật khóa tự động của `architecture-guard.test.ts`
 Mọi PR đụng `packages/ebook-templates/` phải đi qua bộ guard tĩnh (không dựa vào trí nhớ):
 1. **Cấm `core/strategies/` import ngược `series/` hoặc `volumes/`.**
-2. **100% kit phải khai báo đầy đủ `strategies` tường minh** (không ngầm định cờ rẽ nhánh).
-3. **Cấm cờ đặc thù sách trên `EbookTemplateKit`** (như `asideColumn`, `chartStyle`) — muốn khác hành vi dàn trang/biểu đồ/câu hỏi thì cắm Strategy.
-4. **Cấm CSS hack `:has(> div` chọc vào DOM nội bộ của Core.** Ngoài ra, cấm `Core` import tĩnh `registry`/`volumes`, cấm import chéo giữa các `Volume`, cấm `./schema` import React, cấm chuỗi UI cứng không qua `t()`, và cấm `@media` không được scope dưới `[data-book="<templateKey>"]`.
+2. **100% kit phải khai báo đầy đủ 6 `strategies` tường minh** (không ngầm định cờ rẽ nhánh, cấm thành viên `boolean` trên `*Strategy` — **G-d**).
+3. **Cấm cờ đặc thù sách trên `EbookTemplateKit`** và **cấm Core đọc nghĩa `appearance` hay nhắc lớp riêng của sách** (**G-a**, **G-b**).
+4. **Cấm CSS hack `:has(> div` và selector bám thẻ con `.eb-… > thẻ` / `[data-block-kind…] > thẻ`** trong cả `series/` và `volumes/` (**G-e**; dùng móc `data-slot` do Core đặt). Khóa cỡ file ≤ 300 dòng cho file mới/tách (**G-c**), cấm `Core` import tĩnh `registry`/`volumes`, cấm import chéo giữa các `Volume`, cấm `./schema` import React, và cấm `@media` không scope dưới `[data-book="<templateKey>"]`.
 
 ### 3.3. Quy tắc chống trừu tượng hóa sớm & Tách Series
 - Cuốn đầu tiên của một bộ sách viết độc lập trong `volumes/<series>/<volume>/`.
 - Chỉ khi có từ **2 cuốn cùng bộ** mới rút phần thật sự giống nhau lên `series/<series>/kit.tsx` và ghép bằng composition/spread (`extendEbookKit(seriesKit, { ... })`). **Cấm tuyệt đối kế thừa OOP `class extends`** ở tầng React UI.
-- Mọi thay đổi ở Core phải giữ **0% hồi quy cho Tập 1–6 đã xuất bản** (`core-regression-baseline.test.tsx`).
+- Mọi thay đổi ở Core phải giữ **0% hồi quy cho Tập 1–6 và TOPIK đã xuất bản** (`core-regression-baseline.test.tsx`, `published-books-drawing.test.tsx`). Hành vi hay kiểu vẽ mới, kể cả bản vá chung như cỡ ô trống, viền focus, nút bị khoá, đều do kit bật qua strategy hoặc CSS của bộ sách; mặc định của Core là hình đang phát hành, cả ở chế độ đọc. Trước khi gộp, vẽ các chương đã phát hành bằng bản `main` và bản nhánh rồi so từng trang ở 1280 và 360 px, cả lúc chưa làm, đã chấm và ở chế độ đọc.
 
 ### 3.4. Bảng chọn: Thêm Core Block vs Optional Capability vs Strategy vs Custom Block
 
@@ -84,6 +84,21 @@ Mọi PR đụng `packages/ebook-templates/` phải đi qua bộ guard tĩnh (kh
 | Khác hẳn cách trình bày 1 khối đã có (bố cục 2 cột, đề thi, 원고지, tai nghe) | Viết `Strategy` mới trong `volume/kit/` hoặc `core/strategies/` | Không đổi Zod schema nếu không cần; không đụng kit sách cũ |
 | Khối đặc thù chỉ có ở đúng 1 đầu sách (ví dụ `q53-infographic`, `recipe-pattern`, `listening-transcript`) | `custom-block` trong `volumes/<series>/<vol>/custom-blocks/` | `customTypeId` đúng namespace `<series>/<vol>:<name>`, `payloadVersion`, validator Zod thuần trong `model/custom-blocks.schema.ts`, có bản `reading` dự phòng và `fallbackText` an toàn (không lộ đáp án!) |
 | Biến thể thẻ tư liệu (`artifact-card.variant`) | Thêm vào danh sách mở `ARTIFACT_CARD_VARIANTS` ở Core | Chỉ tận dụng các trường có sẵn (`title`, `fields`, `lines`, `avatarAssetId`, `placement`), app cũ rơi về thẻ mặc định |
+
+### 3.5. Muốn thêm kiểu trình bày thì sửa ở đâu?
+
+| Muốn thêm / đổi kiểu trình bày cho… | Sửa ở đâu | Không được sửa |
+|---|---|---|
+| Một `appearance` mới của `exercise-fill` (bố cục câu hoặc khung bài) | Thêm một dòng trong bảng `Record<appearance, layout>` ở `series/<bộ>/fill-layouts.tsx` (cắm qua `strategies.question.FillItem` / `FillBody`) + CSS theo đối tượng trong `series/<bộ>/styles/` | `core/blocks/exercise-fill*.tsx` |
+| Bố cục nhóm câu hỏi (`groups` trong bài tập) | `strategies.question.ItemGroups` trong `series/<bộ>/` hoặc `volumes/<bộ>/<tập>/kit/` | `core/blocks/exercise-groups.tsx` |
+| Xem đáp án cho `exercise-table`, `exercise-order`, `exercise-set` trong bộ Korean Grammar in Use | Chưa nối: ba cuốn không dùng ba loại này. Nút "Xem đáp án" của kit sẽ khoá ô của bảng và bài sắp xếp mà không hiện đáp án, còn `exercise-set` không có nút. Trước khi dùng loại nào trong bộ này, cho view của Core nhận `isAnswerRevealed` như `exercise-choice` và `exercise-match` đang nhận | Đưa dữ liệu vào sách rồi mới nối |
+| Hành vi khóa / làm lại câu sai / xem đáp án / cách gom điểm | Viết một `ExerciseBehaviorStrategy` thuần (không JSX, không cờ boolean) trong `core/strategies/` rồi khai báo trong `strategies.exerciseBehavior` của kit | Thêm cờ boolean vào `QuestionPresentationStrategy` hay `EbookTemplateKit` |
+| Cách đặt chữ chạy (★, dạng ngữ pháp, xuống dòng trong câu điền, bề rộng ô trống, dấu câu dính ô trống, thẻ ngôn ngữ) | Khai `strategies.text` trong kit của bộ sách | `core/primitives/book-inline-text.tsx`, `book-blank-input.tsx` |
+| Giữ cột đầu và báo còn cột bên phải của bảng rộng, cả ở chế độ đọc | Khai `strategies.wideTables` trong kit; gốc sách ghi `data-wide-tables`, CSS của Core đọc thuộc tính đó. Hành vi nào phải còn ở chế độ đọc cũng theo cách này: không viết dưới `[data-book=…]`, vì chế độ đọc không ghi `data-book` | `core/primitives/book-cue-table.tsx`, luật cuộn bảng trong `core/styles/primitives.css` |
+| Cách hiện lời dịch (ẩn lời trùng chữ gốc, lời dịch dưới câu điền, lời dịch dưới tiêu đề) và cỡ tranh của một mục bài tập, cả ở chế độ đọc | Khai `strategies.translations` và `strategies.itemPictures` trong kit. Hai strategy này cùng `wideTables` (giữ cột đầu, và ở chế độ đọc giữ bề rộng dễ đọc cho cột câu ví dụ) và `exerciseBehavior` (khoá câu, xem đáp án) thuộc về sách: `readingKitFor` chuyển chúng sang kit của chế độ đọc. Nút "Hiện bản dịch" tính từ `core/blocks/exercise-translations.ts`, cùng danh sách với phần vẽ: view nào vẽ thêm một lời dịch thì thêm lời đó vào đây | `core/kit/reading/index.tsx`, `core/blocks/translation-text.ts` |
+| Kiểu vẽ `dialogue`, `example-box`, `labeled-diagram`, `illustration-gallery`, `cue-table`, `speaking-drill`, `exercise-match` theo `appearance` | Cài `optionalCapabilities` tương ứng (`DialogueBlock`, `ExampleBox`, `LabeledDiagram`, `IllustrationGallery`, `CueTable`, `SpeakingDrill`, `ExerciseMatch`) trong `series/` hoặc `volume/` | Thêm `if (block.appearance === ...)` vào `core/blocks/content-blocks.tsx` hoặc `core/kit/context.tsx` |
+| Kiểu CSS cho một phần tử nằm trong markup của Core | Nếu chưa có móc tên, thêm `data-slot="..."` ở Core rồi viết selector `[data-slot="..."]` trong CSS của series/volume | Viết selector `.eb-… > div:first-child` hay `:has(> div)` bám cấu trúc thẻ con |
+| Màu sắc, nhãn mục, trang mở chương riêng từng cuốn trong cùng bộ | `volumes/<bộ>/<cuốn>/kit/kit.tsx` và `volumes/<bộ>/<cuốn>/styles/palette.css` (scope dưới `[data-book="<templateKey>"]`) | Sửa `volumes/` của cuốn khác hoặc đưa tên sách vào `core/` |
 
 ---
 
@@ -128,6 +143,8 @@ Mọi kit và màn Ebook bắt buộc thỏa mãn 8 quy tắc đã kiểm chứn
    - Tiến độ hoàn thành chương tính **kết hợp đọc + làm bài tập** theo quy tắc `core/schema/practice-items.ts` (`collectPracticeExerciseItems`): đếm mọi mục có thể kiểm tra ở đúng `exerciseVersion` hiện tại (bao gồm bài tập chấm tự động, câu `exercise-write` có `sampleAnswer`, và chỗ trống `open` có `sampleAnswer`), đồng thời **loại trừ** trang bài mẫu (`studyGuideMode === 'worked-example'`), dòng ngữ cảnh (`isContext`) và mục không chấm không có câu mẫu. Chương có mục thực hành chỉ đạt 100% hoàn thành khi vừa đọc xong vừa hoàn thành đủ các mục đó.
 8. **Chế độ Đọc tập trung (`reading`) & Nền tối (`dark`):**
    - Giấy nền Sáng và Tối bắt buộc khác màu nhau và mọi cặp màu chữ/biểu đồ đạt chuẩn tương phản ở cả 2 chế độ.
+   - Trang đọc có năm màu nền dùng chung với truyện (`shared/lib/reader-theme.ts`, `shared/ui/reader-theme-picker.tsx`): sáng dịu, giấy ấm, xanh trà, tối dịu, đêm sâu; mặc định theo giao diện app. Người đọc chọn được giấy sáng khi app đang tối, nên mọi selector `.dark` viết tay trong kit phải chừa giấy sáng: `:where(.dark [data-ebook-root]:not(:where(.scheme-paper *, .scheme-sepia *)))`. `architecture-guard.test.ts` chặn selector thiếu phần này và chặn `prefers-color-scheme`.
+   - Màu giấy của năm nền đặt ở cuối `apps/web/src/index.css` (`--eb-paper`, `--eb-surface-soft`); nền sáng dịu giữ nguyên màu giấy của bản in.
    - Biểu đồ tuân thủ bộ kiểm `chart-palette.test.ts` (khoảng cách màu OKLab ≥ 0,08, tránh trùng màu cụm chương, độ tương phản ≥ 3:1 trên cả giấy sáng lẫn giấy tối).
 
 ---

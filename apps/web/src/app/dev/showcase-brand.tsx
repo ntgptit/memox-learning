@@ -1,4 +1,4 @@
-import { Logo, LogoMark } from '@/shared/ui'
+import { Logo, LogoMark, LogoMonogram } from '@/shared/ui'
 
 import { Sample, ShowcaseSection } from './showcase-section'
 
@@ -11,6 +11,9 @@ export function ShowcaseBrand() {
         </Sample>
         <Sample label="Dấu và wordmark">
           <Logo />
+        </Sample>
+        <Sample label="Nét chữ MX (nền mờ của khối tối)">
+          <LogoMonogram className="size-16 text-logo" />
         </Sample>
       </div>
       <div className="grid gap-4 md:grid-cols-2">

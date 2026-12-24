@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { useHost } from '../kit/context.tsx'
-import { BookBlankInput, BookCheckToggle, BookGradeBadge, BookTableColumnGroupRow, BookTableGroupLabel, renderInlineEmphasis, stripInlineEmphasis } from '../primitives/index.ts'
+import { BookBlankInput, BookCheckToggle, BookGradeBadge, BookTableCellText, BookTableColumnGroupRow, BookTableGroupLabel, sizeOfTexts, stackedCellProps, tableColumns, useTableFit, renderInlineEmphasis, stripInlineEmphasis } from '../primitives/index.ts'
 import {
   EXERCISE_TABLE_CHECKED,
   tableRowGroupSpans,
@@ -11,12 +11,13 @@ import {
   type EbookItemGradeStatus,
   type ExerciseTableCell,
 } from '../schema/index.ts'
+import { resolveTranslation } from './translation-text.ts'
 
 type ExerciseTableBlock = Extract<EbookExerciseBlock, { kind: 'exercise-table' }>
 type CheckCell = Extract<ExerciseTableCell, { kind: 'check' }>
 
-const CELL_CLASS = 'border-r border-[var(--eb-paper-edge)] px-2.5 py-2 align-middle last:border-r-0 sm:px-3 sm:py-2.5'
-const HEAD_CELL_CLASS = 'whitespace-nowrap border-r border-[var(--eb-paper-edge)] px-2.5 py-2 font-bold last:border-r-0 sm:px-3 sm:py-2.5'
+const CELL_CLASS = 'border-r border-[var(--eb-paper-edge)] px-2 py-2 align-middle last:border-r-0 sm:px-2.5 sm:py-2.5'
+const HEAD_CELL_CLASS = 'border-r border-[var(--eb-paper-edge)] px-2 py-2 font-bold last:border-r-0 sm:whitespace-nowrap sm:px-2.5 sm:py-2.5'
 
 function isTicked(value: EbookAnswerValue | undefined): boolean {
   return value?.kind === 'choice' && value.optionIds.includes(EXERCISE_TABLE_CHECKED)
@@ -27,6 +28,7 @@ export function ExerciseTableView({
   label,
   answersByItem,
   statusOf,
+  spacingNoteOf,
   lockedOf,
   onAnswer,
 }: {
@@ -34,12 +36,23 @@ export function ExerciseTableView({
   label: string
   answersByItem: Readonly<Record<string, EbookAnswerValue | undefined>>
   statusOf: (itemId: string) => EbookItemGradeStatus | undefined
+  spacingNoteOf?: (itemId: string) => string | undefined
   lockedOf: (itemId: string) => boolean
   onAnswer: (itemId: string, value: EbookAnswerValue) => void
 }): ReactNode {
   const host = useHost()
   const { headers, rows, columnGroups } = block.payload
   const spans = tableRowGroupSpans(rows)
+  const { frameRef, frameProps } = useTableFit()
+  const columns = tableColumns(
+    headers,
+    (colIdx) => {
+      const cells = rows.flatMap((row) => row.cells[colIdx] ?? [])
+      const size = sizeOfTexts(cells.map((cell) => (cell.kind === 'static' ? cell.text : '')))
+      return size === 'short' && cells.some((cell) => cell.kind === 'input') ? 'half' : size
+    },
+    columnGroups,
+  )
 
   const groupSiblings = (rowCells: readonly ExerciseTableCell[], cell: CheckCell) =>
     cell.exclusiveGroup === undefined
@@ -61,7 +74,7 @@ export function ExerciseTableView({
   }
 
   return (
-    <div tabIndex={0} role="region" aria-label={stripInlineEmphasis(label)} className="overflow-x-auto rounded-lg border border-[var(--eb-paper-edge)]">
+    <div ref={frameRef} {...frameProps} tabIndex={0} role="region" aria-label={stripInlineEmphasis(label)} className="overflow-x-auto rounded-lg border border-[var(--eb-paper-edge)]">
       <table className="w-full border-collapse text-left text-sm">
         <thead>
           <BookTableColumnGroupRow groups={columnGroups} rowClassName="eb-table-head border-b border-[var(--eb-paper-edge)]" cellClassName={HEAD_CELL_CLASS} />
@@ -85,18 +98,20 @@ export function ExerciseTableView({
                   if (cell.kind === 'static') {
                     const merged = cellIdx === 0 && row.group !== undefined
                     const translated =
-                      merged && host.showTranslation && row.group !== undefined
-                        ? host.translations[translationKey.rowGroup(block.blockId, row.group)]
+                      merged && row.group !== undefined
+                        ? resolveTranslation(host, translationKey.rowGroup(block.blockId, row.group), cell.text)
                         : undefined
                     return (
-                      <td key={`s-${String(cellIdx)}`} rowSpan={merged && span > 1 ? span : undefined} className={`${CELL_CLASS} font-medium`}>
-                        {merged ? <BookTableGroupLabel translated={translated}>{renderInlineEmphasis(cell.text)}</BookTableGroupLabel> : renderInlineEmphasis(cell.text)}
+                      <td key={`s-${String(cellIdx)}`} {...stackedCellProps(columns[cellIdx], cellIdx)} rowSpan={merged && span > 1 ? span : undefined} className={`${CELL_CLASS} font-medium`}>
+                        <BookTableCellText text={cell.text}>
+                          {merged ? <BookTableGroupLabel translated={translated} translationLang={host.translationLang}>{renderInlineEmphasis(cell.text)}</BookTableGroupLabel> : renderInlineEmphasis(cell.text)}
+                        </BookTableCellText>
                       </td>
                     )
                   }
                   if (cell.kind === 'check') {
                     return (
-                      <td key={cell.itemId} className={`${CELL_CLASS} text-center`}>
+                      <td key={cell.itemId} {...stackedCellProps(columns[cellIdx], cellIdx)} className={`${CELL_CLASS} text-center`}>
                         <BookCheckToggle
                           checked={isTicked(answersByItem[cell.itemId])}
                           ariaLabel={`${rowLabel} ${headerLabel}`.trim()}
@@ -108,18 +123,28 @@ export function ExerciseTableView({
                   }
                   const answer = answersByItem[cell.itemId]
                   const st = statusOf(cell.itemId)
+                  const spacingNote = spacingNoteOf?.(cell.itemId)
+                  const spacingId = spacingNote !== undefined ? `seg-space-${cell.itemId}` : undefined
                   return (
-                    <td key={cell.itemId} data-grade-status={st} className={CELL_CLASS}>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <BookBlankInput
-                          value={answer?.kind === 'text' ? answer.value : ''}
-                          ariaLabel={`${headerLabel} ${cell.itemId}`.trim()}
-                          status={st}
-                          disabled={lockedOf(cell.itemId)}
-                          fullWidth
-                          onChange={(nextVal) => onAnswer(cell.itemId, { kind: 'text', value: nextVal })}
-                        />
-                        <BookGradeBadge status={st} label={st ? host.t(`ebook.grade.${st}`) : undefined} />
+                    <td key={cell.itemId} {...stackedCellProps(columns[cellIdx], cellIdx)} data-grade-status={st} className={CELL_CLASS}>
+                      <div className="flex flex-col gap-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <BookBlankInput
+                            value={answer?.kind === 'text' ? answer.value : ''}
+                            ariaLabel={`${headerLabel} ${cell.itemId}`.trim()}
+                            describedBy={spacingId}
+                            status={st}
+                            disabled={lockedOf(cell.itemId)}
+                            fullWidth
+                            onChange={(nextVal) => onAnswer(cell.itemId, { kind: 'text', value: nextVal })}
+                          />
+                          <BookGradeBadge status={st} label={st ? host.t(`ebook.grade.${st}`) : undefined} />
+                        </div>
+                        {spacingNote !== undefined ? (
+                          <p id={spacingId} data-spacing-note={cell.itemId} className="eb-revealed-answer">
+                            {host.t('ebook.exercise.spacingNote')}: {renderInlineEmphasis(spacingNote)}
+                          </p>
+                        ) : null}
                       </div>
                     </td>
                   )

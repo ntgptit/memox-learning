@@ -8,15 +8,18 @@ export function fitsOneRow(widths: readonly number[], gap: number, available: nu
 
 function naturalWidths(element: HTMLElement): number[] {
   const shown = [...element.children].filter((child): child is HTMLElement => child instanceof HTMLElement && getComputedStyle(child).display !== 'none')
-  return shown.map((child) => {
-    const { width, flexShrink } = child.style
+  if (shown.length === 0) return []
+  const saved = shown.map((child) => ({ width: child.style.width, flexShrink: child.style.flexShrink }))
+  for (const child of shown) {
     child.style.width = 'max-content'
     child.style.flexShrink = '0'
-    const natural = child.getBoundingClientRect().width
-    child.style.width = width
-    child.style.flexShrink = flexShrink
-    return natural
-  })
+  }
+  const widths = shown.map((child) => child.getBoundingClientRect().width)
+  for (let i = 0; i < shown.length; i += 1) {
+    shown[i]!.style.width = saved[i]!.width
+    shown[i]!.style.flexShrink = saved[i]!.flexShrink
+  }
+  return widths
 }
 
 export function useActionGroupLayout(ref: RefObject<HTMLElement | null>) {
@@ -24,7 +27,8 @@ export function useActionGroupLayout(ref: RefObject<HTMLElement | null>) {
     const element = ref.current
     if (element === null) return
     const measure = () => {
-      delete element.dataset.stacked
+      const wasStacked = element.dataset.stacked !== undefined
+      if (wasStacked) delete element.dataset.stacked
       const gap = Number.parseFloat(getComputedStyle(element).columnGap) || 0
       const stacked = !fitsOneRow(naturalWidths(element), gap, element.clientWidth)
       if (stacked) element.dataset.stacked = ''

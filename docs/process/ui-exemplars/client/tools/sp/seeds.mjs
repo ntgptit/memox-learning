@@ -240,6 +240,50 @@ export function progressSeed() {
   return s
 }
 
+/**
+ * `examHub`: the exam hub as S23 draws it (owner 2026-12-23): a TOPIK I mock with 23 of 70 answers and 38 minutes left at the pinned clock, one more
+ * attempt on the same exam, three exams, three practice exams, three attempts handed in and twelve mistakes due.
+ */
+export function examHubSeed() {
+  const s = []
+  const submitted = (n, versionId, score, max, at) => {
+    s.push(["INSERT INTO exam_attempts (id, user_id, version_id, mode, skill, status, started_at, deadline_at, submitted_at, last_activity_at, assignment_id) VALUES (?, ?, ?, 'mock', NULL, 'submitted', ?, NULL, ?, ?, NULL)", [id('e4', n), USER_ID, versionId, at, at, at]])
+    s.push(["INSERT INTO exam_results (id, user_id, total_score, max_score, graded_at) VALUES (?, ?, ?, ?, ?)", [id('e4', n), USER_ID, score, max, at]])
+  }
+  const formats = [['topik-i', 'TOPIK I', [[1, 80], [2, 140]]], ['topik-ii', 'TOPIK II', [[3, 120], [4, 150], [5, 190], [6, 230]]]]
+  formats.forEach(([code, name, bands], index) => {
+    const scale = id('e2', index)
+    s.push(['INSERT INTO exam_formats (id, code, delivery, name) VALUES (?, ?, ?, ?)', [id('e1', index), code, 'pbt', name]])
+    s.push(['INSERT INTO exam_scoring_scales (id, blueprint_id, version) VALUES (?, ?, 1)', [scale, code]])
+    for (const [level, min] of bands) s.push(['INSERT INTO exam_scoring_bands (id, scale_id, level, min_total) VALUES (?, ?, ?, ?)', [`${scale}:${level}`, scale, level, min]])
+  })
+  // [format, title, kind, questions and minutes of Nghe, then of Đọc]
+  const exams = [[0, 'TOPIK I kỳ 103', 'test', 30, 40, 40, 60], [0, 'TOPIK I kỳ 102', 'test', 30, 40, 40, 60], [1, 'TOPIK II kỳ 103', 'test', 50, 80, 54, 100],
+    [0, 'Đề luyện tập 05', 'practice', 20, 30, 20, 30], [0, 'Đề luyện tập 04', 'practice', 15, 20, 15, 20], [0, 'Đề luyện tập 03', 'practice', 20, 30, 20, 30]]
+  const versions = exams.map(([format, title, kind, heard, heardMinutes, read, readMinutes], index) => {
+    const [code, name] = formats[format]
+    const sections = [['listening', heard, heardMinutes], ['reading', read, readMinutes]].map(([skill, count, minutes], n) => ({ skill, position: n + 1, question_count: count, duration_seconds: minutes * 60, max_score: 100 }))
+    s.push(['INSERT INTO exams (id, vocabulary_deck_id) VALUES (?, NULL)', [id('e5', index)]])
+    s.push([
+      `INSERT INTO exam_versions (id, exam_id, version, scale_id, total_questions, total_score, total_seconds, published_at, unpublished_at, exam, format, sections, blueprint)
+       VALUES (?, ?, 1, ?, ?, 200, ?, '2026-11-11T00:00:00.000Z', NULL, ?, ?, ?, ?)`,
+      [id('e6', index), id('e5', index), id('e2', format), heard + read, (heardMinutes + readMinutes) * 60, JSON.stringify({ code: `s23-${index}`, title, kind }), JSON.stringify({ code, delivery: 'pbt', name }),
+        JSON.stringify(sections), JSON.stringify({ id: code, version: 1 })],
+    ])
+    return id('e6', index)
+  })
+  const running = "INSERT INTO exam_attempts (id, user_id, version_id, mode, skill, status, started_at, deadline_at, submitted_at, last_activity_at, assignment_id) VALUES (?, ?, ?, ?, ?, 'in_progress', ?, ?, NULL, ?, NULL)"
+  s.push([running, [id('e3', 1), USER_ID, versions[1], 'mock', null, '2026-12-09T00:58:00.000Z', '2026-12-09T02:38:00.000Z', '2026-12-09T01:58:00.000Z']])
+  s.push([running, [id('e3', 2), USER_ID, versions[1], 'practice', 'listening', '2026-12-07T02:00:00.000Z', null, '2026-12-07T02:00:00.000Z']])
+  for (let n = 1; n <= 23; n += 1) s.push(['INSERT INTO exam_attempt_answers (id, attempt_id, user_id, question_ref, answer, time_ms, checked_at, is_correct, saved_at) VALUES (?, ?, ?, ?, ?, 30000, NULL, NULL, ?)', [`${id('e3', 1)}:q${n}`, id('e3', 1), USER_ID, `q${n}`, JSON.stringify(1), '2026-12-09T01:40:00.000Z']])
+  submitted(1, versions[1], 113, 200, '2026-11-28T03:00:00.000Z')
+  submitted(2, versions[4], 27, 30, '2026-12-02T03:00:00.000Z')
+  submitted(3, versions[4], 29, 30, '2026-12-05T03:00:00.000Z')
+  const [due, wrong] = ['2026-12-09T01:00:00.000Z', '2026-12-08T01:00:00.000Z']
+  for (let n = 1; n <= 12; n += 1) s.push(["INSERT INTO exam_mistake_vault (id, user_id, exam_id, version_id, question_ref, skill, box, wrong_count, streak, next_review_at, last_wrong_at, last_reviewed_at, mastered_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'reading', 1, 1, 0, ?, ?, NULL, NULL, ?, ?)", [id('e7', n), USER_ID, id('e5', 1), versions[1], `q${n}`, due, wrong, wrong, wrong]])
+  return s
+}
+
 
 // `stories`: S31–S33 (M24 24.2g), shared with verify-screen's `--seed stories`.
 export { storiesSeed, storyId, TRAIN_CHAPTER_3 } from '../../../../../../scripts/stories-seed.mjs'

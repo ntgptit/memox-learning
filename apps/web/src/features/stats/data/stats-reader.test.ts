@@ -49,7 +49,7 @@ describe('readStats (local SQLite, client schema)', () => {
     expect(data.series.at(-2)).toMatchObject({ rightRepeatCount: 1, wrongRepeatCount: 0 })
   })
 
-  it('counts every card by its mastery level: a card without progress is at 0 steps, an excluded card is not counted', async () => {
+  it('counts every card by its review box: a card without progress is new, an excluded card is not counted', async () => {
     await database.execute(
       `INSERT INTO srs_boxes (id, position, review_interval_ms, progress_percent, wrong_answer_action, created_at) VALUES
         ('box-0', 0, 0, 0, 'move_to_first_box', '2026-01-01'),
@@ -62,8 +62,8 @@ describe('readStats (local SQLite, client schema)', () => {
         ('k1', ?1, 'box-100', 3, 3, 0), ('k2', ?1, 'box-4', 2, 1, 0), ('k3', ?1, 'box-0', 0, 0, 0), ('k4', ?1, 'box-100', 3, 3, 1)`,
       [OWNER],
     )
-    const { mastery } = await readStats(database, { period: 2, pair: null, today: TODAY })
-    expect(mastery).toEqual({ total: 4, bySteps: { 0: 2, 1: 0, 2: 1, 3: 0, 4: 0, 5: 1 } })
+    const { boxes } = await readStats(database, { period: 2, pair: null, today: TODAY })
+    expect(boxes).toEqual({ total: 4, byBox: { 0: 2, 1: 0, 2: 0, 3: 0, 4: 1, 5: 0, 6: 0, 7: 0, 100: 1 } })
   })
 
   it('reads the streak, the study days of the month and the exams graded in the period', async () => {

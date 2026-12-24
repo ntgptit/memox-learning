@@ -119,7 +119,7 @@ export function InboxView(props: InboxViewProps) {
     )
   } else if (props.status === 'error') {
     body = (
-      <SectionSurface density="flush">
+      <SectionSurface density="flush" className="max-md:px-5">
         <Empty>
           <EmptyHeader>
             <EmptyTitle>{t('notification.error.title')}</EmptyTitle>
@@ -130,7 +130,7 @@ export function InboxView(props: InboxViewProps) {
     )
   } else if (total === 0 && !isFiltered) {
     body = (
-      <SectionSurface density="flush">
+      <SectionSurface density="flush" className="max-md:px-5">
         <Empty>
           <EmptyHeader>
             <EmptyMedia>
@@ -144,7 +144,7 @@ export function InboxView(props: InboxViewProps) {
     )
   } else if (total === 0) {
     body = (
-      <SectionSurface density="flush">
+      <SectionSurface density="flush" className="max-md:px-5">
         <Empty>
           <EmptyHeader>
             <EmptyTitle>{t('notification.empty.filtered')}</EmptyTitle>
@@ -181,7 +181,7 @@ export function InboxView(props: InboxViewProps) {
     <>
       <StagePageShell
         band={
-          <div className="flex flex-col gap-3 px-4 pt-4 pb-6 md:flex-row md:items-end md:justify-between md:gap-6 md:px-10 md:pt-8 md:pb-8">
+          <div className="flex flex-col gap-3 px-4 pt-4 md:flex-row md:items-end md:justify-between md:gap-6 md:px-10 md:pt-8">
             <div className="flex min-w-0 max-w-3xl flex-1 flex-col gap-2">
               <h1 data-part="h1" aria-label={t('notification.title')} className="max-md:sr-only type-display text-foreground">
                 {glueLastWord(t('notification.title'))}
@@ -190,7 +190,7 @@ export function InboxView(props: InboxViewProps) {
                 {t('notification.summary.unread', { count: unreadCount })}
               </p>
             </div>
-            <ActionGroup className="shrink-0">
+            <ActionGroup className="shrink-0 md:w-auto">
               <Button data-part="more" variant="outline" size="sm" disabled={!props.hasUnread} onClick={props.onReadAll}>
                 <CheckIcon data-icon="inline-start" aria-hidden="true" />
                 {t('notification.action.read_all')}

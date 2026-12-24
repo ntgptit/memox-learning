@@ -1,0 +1,53 @@
+id: 2026-12-23-deck-illustrations-look-childish
+analysis_version: 2
+title: Minh hoạ mặc định của bộ thẻ trông trẻ con, như đồ chơi
+status: FIXED
+kind: technical
+found_by: user
+severity: minor
+area: [decks, shared-ui]
+class: other
+pattern: spec-rule-gap
+symptom: |
+  30 hình trên bìa bộ thẻ có khối tròn mập, màu bão hoà, vệt bóng trắng và tỷ lệ kiểu emoji (xe đạp bánh to, máy bay thân ống), không hợp một app học nghiêm túc.
+reported: |
+  Vẽ lại svg cho toàn bộ svg sử dụng cho bộ thẻ. Nhìn đang rất trẻ con, không chuyên nghiệp lắm
+detection: |
+  Chủ dự án xem bìa bộ thẻ; ảnh tấm 30 hình ở /dev cho thấy điểm chung nằm ở luật vẽ, không ở một hình.
+direct_cause: |
+  Skill tactile-clay-svg buộc bo góc >= 18 %, chỉ khối đơn giản, tối đa 16 phần tử và vệt phản sáng trắng; test của bộ hình còn giữ các giới hạn đó.
+why_chain:
+  - Hình trông như đồ chơi vì mọi vật bị ép về khối tròn bóng, mất tỷ lệ và chi tiết thật.
+  - Khối tròn bóng là vì luật chất liệu đất sét áp cho mọi hình lớn, kể cả bìa bộ thẻ.
+  - Luật chỉ mô tả chất liệu và chống lỗi render, không nêu cảm giác cần đạt hay tỷ lệ vật thật, nên hình đúng luật vẫn sai ý.
+root_cause: |
+  Luật vẽ minh hoạ thiếu tiêu chí về tỷ lệ và mức trưởng thành của hình; nó chỉ quy định chất liệu, và chất liệu đó tự sinh ra vẻ đồ chơi.
+fix: |
+  Vẽ lại 30 hình và hình hoàn thành theo kiểu tĩnh vật (ADR 0012), màu ở token --still-*, viết lại luật Loại A của skill; chủ dự án chọn hướng trên tấm 6 hình mẫu trước khi vẽ cả bộ.
+escape: |
+  Test chỉ kiểm khung, token và số phần tử; không có phép đo nào cho vẻ trẻ con, và lần duyệt trước chỉ có một phong cách nên không có gì để so.
+regression:
+  risk: low
+  affected: Mọi nơi dùng CoverIllustration (bìa bộ thẻ, bìa truyện, lớp học, ô chọn hình, trạng thái rỗng) và Illustration trên /dev
+  verified: Unit test của shared/ui, home, decks; ảnh /dev đủ 31 hình sáng và tối; khoá và tên hình không đổi
+similar:
+  query: "rg -l -- '--clay-' apps/web/src"
+  results:
+    - where: apps/web/src/shared/ui/objects/daypart.tsx
+      action: fixed
+      note: Bốn biểu tượng buổi trong ngày vẽ lại cùng kiểu và cùng token, chủ dự án giao sau khi đọc báo cáo
+    - where: apps/web/src/shared/ui/objects/mini-objects.tsx
+      action: not_applicable
+      note: Cúp và chìa khoá đã vẽ phẳng, chỉ mượn hai màu vàng của bộ đất sét
+prevention:
+  - type: test
+    what: Mỗi hình chỉ dùng token --still-*, không gradient, filter hay màu trần, nên kiểu bóng nhựa không quay lại được.
+    ref: apps/web/src/shared/ui/illustration/cover-illustration.test.tsx
+  - type: convention
+    what: Luật Loại A của skill nêu tỷ lệ vật thật, hai mặt sáng tối và cổng 6 hình mẫu có hình đang dùng đặt cạnh để so.
+    ref: .claude/skills/tactile-clay-svg/SKILL.md
+files:
+  - apps/web/src/shared/ui/illustration/still-life-parts.tsx
+  - apps/web/src/shared/ui/illustration/cover-illustration.tsx
+  - .claude/skills/tactile-clay-svg/SKILL.md
+tags: [illustration, svg, deck-cover, style]

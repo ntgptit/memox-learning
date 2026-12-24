@@ -199,6 +199,7 @@ samples:
   '/admin/ebooks/$ebookId':
     paths:
     - '/admin/ebooks/00000000-0000-4000-8000-0000000eb101'
+    - '/admin/ebooks/00000000-0000-4000-8000-0000000eb102'
   '/admin/ebooks/$ebookId/chapters/$chapterId':
     paths:
     - '/admin/ebooks/00000000-0000-4000-8000-0000000eb101/chapters/00000000-0000-4000-8000-0000000eb201'
@@ -378,6 +379,8 @@ states:
   ST-C-EXAM-HUB-LOADED: route
   # Two formats side by side (seed exams-formats: TOPIK I beside TOPIK II), so the formats row is a row (R2 follow-up, Lead 2026-12-11).
   ST-C-EXAM-HUB-FORMATS: {path: /exams, flags: --signed-in yes --seed exams-formats}
+  # The exams seed without an attempt in progress: the dark block offers the newest exam instead of a resume.
+  ST-C-EXAM-HUB-NEWEST: {path: /exams, flags: --signed-in yes --seed exams:0}
   ST-C-EXAM-OPEN-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
   ST-C-EXAM-OPEN-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
   ST-C-EXAM-OPEN-EMPTY: empty
@@ -678,10 +681,11 @@ states:
   ST-A-STORY-CHAPTER-EMPTY: empty
   ST-A-STORY-CHAPTER-LOADED: route
   ST-C-READ-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}
-  ST-C-READ-ERROR: {missing: 'needs a failing local read (the device database), which the e2e build cannot make fail yet'}
-  ST-C-READ-EMPTY: empty
+  ST-C-READ-ERROR: empty
+  ST-C-READ-EMPTY: {missing: 'the empty run of its route has no online book list, so it draws the error state; needs its own seed or fixture state'}
   ST-C-READ-NO-MATCH: {path: '/read?kind=story&q=zzz', flags: --signed-in yes --seed stories+ebooks --rpc stories}
   ST-C-READ-LOADED: route
+  ST-C-READ-START: {missing: 'a variant its route seed does not draw (filter, search, partial or specific data); needs its own seed or input'}
   ST-C-READ-LIBRARY: {path: '/read?tab=library', flags: --signed-in yes --seed stories+ebooks --rpc stories}
   ST-C-READ-LIBRARY-EMPTY: {path: '/read?tab=library', flags: --signed-in yes}
   ST-C-STORY-LOADING: {missing: 'transient: shown only while a read is pending; needs a stalled read in verify-screen'}

@@ -49,6 +49,10 @@ describe('toContinueReading', () => {
     expect(toContinueReading(row({ chapter_number: 1, ratio: 0, read_chapter_ids: '[]' })).percent).toBe(0)
   })
 
+  it('counts a read chapter whole, wherever the learner is in it now (STY-13)', () => {
+    expect(toContinueReading(row({ ratio: 0.1 })).percent).toBe(25)
+  })
+
   it('is read to the end once the last chapter is read, and only then at 100', () => {
     const last = toContinueReading(row({ chapter_id: 'c12', chapter_number: 12, ratio: 1, read_chapter_ids: '["c12"]' }))
     expect(last.isFinished).toBe(true)

@@ -14,17 +14,24 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 16 | 1 | 3 | 0 | 4 | 24 |
-| Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 0 | 2 |
-| **Tổng** | **18** | **1** | **3** | **0** | **4** | **26** |
+| Lỗi kỹ thuật | 47 | 6 | 12 | 34 | 17 | 116 |
+| Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 3 | 5 |
+| **Tổng** | **49** | **6** | **12** | **34** | **20** | **121** |
 
-Chưa sửa (`OPEN`): **1**.
+Chưa sửa (`OPEN`): **8**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **26/26** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **121/121** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
+| [2026-12-24-ebook-chapter-studio-media-status-forbidden](#2026-12-24-ebook-chapter-studio-media-status-forbidden) | Màn soạn chương ebook đọc thẳng media_assets nên trạng thái media và xuất bản chương có media bị 403 | verification-gap | major | OPEN | agent |
+| [2026-12-24-large-text-level-unmeasured-cuts-titles](#2026-12-24-large-text-level-unmeasured-cuts-titles) | Cỡ chữ Lớn (114%) cắt tên bài và tên sách trong khối tối trên điện thoại, vì máy đo chỉ chạy cỡ Mặc định và Rất lớn | ui-regression | major | OPEN | agent |
 | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size) | Lượt đêm 2026-12-22 đỏ ở test đo thời gian, ebook-art-gen và 59 dòng đo giao diện | verification-gap | minor | OPEN | gate |
+| [2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut) | Ô tìm ở trang hỗ trợ của admin cắt chữ gợi ý "Tìm theo tên hoặc e-mail" ở 1440 px | ui-regression | minor | OPEN | agent |
+| [2026-12-23-curated-heading-wraps-and-band-spacing](#2026-12-23-curated-heading-wraps-and-band-spacing) | Màn Bộ thẻ mẫu, tiêu đề trạng thái trống xuống dòng ở chữ Rất lớn và khoảng cách trong dải tối lệch ở 768 px | ui-regression | minor | OPEN | agent |
+| [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges) | Trang một bộ thẻ có 24 mép lệch 1,5–8 px và một chữ điều khiển xuống dòng ở hàng thẻ | other | minor | OPEN | agent |
+| [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load) | Test tích hợp màn ôn (Guess, "Tôi quên từ này") đỏ một lần trong gate, chạy riêng thì xanh | other | minor | OPEN | gate |
+| [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon) | Mục "Lớp học" ở thanh trên nằm dưới biểu tượng tìm kiếm ở 768–820 px khi cỡ chữ Lớn hoặc Rất lớn | ui-regression | minor | OPEN | agent |
 
 ## 1. Lỗi kỹ thuật
 
@@ -34,6 +41,10 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card) | Đoán: bấm "Tôi quên từ này" lúc đang giữ thẻ đúng thì thẻ kế bị quên | async-state | critical | FIXED | agent |
 | [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt) | Thiết bị thứ hai ghi đè bài thi đã nộp | data-integrity | critical | FIXED | agent |
 | [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave) | Mất bài viết TOPIK đang gõ khi bấm Back hoặc tải lại | data-integrity | critical | FIXED | agent |
+| [2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width) | Core exercise-fill đặt nowrap cho câu mẫu, dùng flex-wrap chèn khoảng trắng giả trước đuôi tiếng Hàn và đo ô bằng đơn vị ch làm cắt chữ Hangul | ui-regression | critical | FIXED | review |
+| [2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie) | CSS của sách KGIU ngang độ ưu tiên (0,2,0) với primitives.css nên bị Core đè ngược trên bản build production | ui-regression | critical | FIXED | agent |
+| [2026-12-23-ebook-kgiu-compare-cards-wrong-column](#2026-12-23-ebook-kgiu-compare-cards-wrong-column) | Bảng so sánh KGIU xếp thành thẻ ở màn hẹp đặt nội dung dưới sai tiêu đề khi có ô gộp | other | critical | FIXED | review |
+| [2026-12-23-ebook-kgiu-missing-printed-text](#2026-12-23-ebook-kgiu-missing-printed-text) | Chữ in trong sách KGIU bị ẩn mất trên màn hình ở ba vị trí (đề bài mới trong khung nối tiếp, tiêu đề page-note, mục lục ô nguồn rỗng) | ui-regression | critical | FIXED | review |
 | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter) | Workflow APK vẫn chọn package web cũ sau khi đổi tên MemoX | other | major | FIXED | agent |
 | [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout) | Build APK thiếu ebook-templates do checkout bỏ sót packages | other | major | FIXED | test |
 | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background) | Âm thanh bài nghe luyện thi vẫn chạy khi chuyển sang app khác | compat | major | FIXED | user |
@@ -46,6 +57,47 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error) | Bài viết quá dài lại báo lỗi mạng | other | major | FIXED | agent |
 | [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment) | Nghe sai đoạn khi hai câu dùng chung một tệp âm thanh | async-state | major | FIXED | agent |
 | [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off) | Số chữ 원고지 không khớp tờ giấy, dấu nháy sai chỗ ở mép dòng | data-integrity | major | FIXED | agent |
+| [2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout) | Sách tiếng Hàn lệch hàng, ô bảng bị bóp, bảng bị cắt mép ở 360 px, chỉ lộ khi mở sách thật | ui-regression | major | FIXED | agent |
+| [2026-12-23-ebook-core-book-presentation-leak](#2026-12-23-ebook-core-book-presentation-leak) | Kiểu trình bày riêng của bộ KGIU (appearance, lớp kgiu-*, cờ boolean trên Strategy, CSS bám thẻ con) rò vào Core | verification-gap | major | FIXED | review |
+| [2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility) | CSS chung của Core đặt content-visibility: auto lên mọi sách gây paint containment cắt tràn | ui-regression | major | FIXED | review |
+| [2026-12-23-ebook-core-cue-table-cell-lines-row-key](#2026-12-23-ebook-core-cue-table-cell-lines-row-key) | cue-table có ô dùng lines nhưng không có cellId vẫn bị đòi khoá line:<row.lineId> | data-integrity | major | FIXED | review |
+| [2026-12-23-ebook-core-drew-published-books-differently](#2026-12-23-ebook-core-drew-published-books-differently) | Bản dựng KGIU làm sách Korean General và TOPIK đang phát hành vẽ khác main | ui-regression | major | FIXED | review |
+| [2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip) | Đoạn văn nhiều ô trống bị ép flex ngắt dòng, mất xuống dòng \n trong segments, bóng cuộn bảng bị che và khung ảnh thiếu bị tràn chữ | ui-regression | major | FIXED | review |
+| [2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading) | exercise-session đọc sai số câu theo chỉ số ô trống, còn lựa chọn trong câu (FillChoiceSegment) thiếu viền đỏ/xanh sau khi chấm | a11y | major | FIXED | review |
+| [2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics](#2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics) | Core bảng dùng chỉ số mảng bỏ qua rowSpan làm sai thẻ th, còn chân bài dùng disabled và selector :first-child gây mất focus và tô nhầm nút | ui-regression | major | FIXED | review |
+| [2026-12-23-ebook-fill-line-breaks-dropped-in-lines](#2026-12-23-ebook-fill-line-breaks-dropped-in-lines) | Chỗ xuống dòng in trong câu của bài điền và khung luyện nói bị vẽ liền một dòng | ui-regression | major | FIXED | review |
+| [2026-12-23-ebook-kgiu-bullet-rule-outranked-volume](#2026-12-23-ebook-kgiu-bullet-rule-outranked-volume) | Câu ví dụ ngoài khung của KGIU Cao cấp hiện dấu • và dòng dịch lệch chữ Hàn sau khi thêm lines[].bullet | ui-regression | major | FIXED | agent |
+| [2026-12-23-ebook-kgiu-dev-marker-in-bundle](#2026-12-23-ebook-kgiu-dev-marker-in-bundle) | Bộ KGIU đặt thuộc tính trùng dấu của trang dev, bước kiểm bản build production đỏ | verification-gap | major | FIXED | gate |
+| [2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale) | Stylesheet KGIU dùng font-size rem cố định không nhân --eb-font-scale khiến nút cỡ chữ trình đọc không có tác dụng | ui-regression | major | FIXED | review |
+| [2026-12-23-ebook-kgiu-item-picture-column-file-width](#2026-12-23-ebook-kgiu-item-picture-column-file-width) | Cột tranh của câu rộng bằng file ảnh gốc, chữ còn vài chục px | ui-regression | major | FIXED | review |
+| [2026-12-23-ebook-kgiu-page-jump-lands-off-target](#2026-12-23-ebook-kgiu-page-jump-lands-off-target) | Nhảy tới một trang sách KGIU dừng lệch hơn 1000 px | ui-regression | major | FIXED | review |
+| [2026-12-23-ebook-kgiu-phone-exercise-layout](#2026-12-23-ebook-kgiu-phone-exercise-layout) | Bài tập, bảng tranh và chân trang KGIU chật hoặc lệch ở 360 px dù bản 1440 px đúng bản in | ui-regression | major | FIXED | review |
+| [2026-12-23-ebook-kgiu-question-lines-and-table-marks](#2026-12-23-ebook-kgiu-question-lines-and-table-marks) | Dòng chữ của câu hỏi và nét của bảng KGIU sai chỗ: dấu câu rời ô trống, lời thoại thẳng nhãn, thiếu vạch, số hàng bị ngắt | ui-regression | major | FIXED | review |
+| [2026-12-23-ebook-kgiu-width-percent-picture-capped](#2026-12-23-ebook-kgiu-width-percent-picture-capped) | Tranh KGIU có widthPercent vẽ nhỏ hơn cỡ đã khai, bộ đo vẫn báo đạt | ui-regression | major | FIXED | review |
+| [2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector) | check-layout-fields báo 0 sai vì tìm móc DOM không tồn tại, nên không đo gì | verification-gap | major | FIXED | agent |
+| [2026-12-23-ebook-progressive-mount-anchor-overwrite](#2026-12-23-ebook-progressive-mount-anchor-overwrite) | Mở chương ebook theo lô khiến rời trang hoặc pagehide trong lúc chờ khôi phục ghi đè chỗ đọc dở về đầu chương | async-state | major | FIXED | review |
+| [2026-12-23-ebook-reader-missing-resolve-media-meta](#2026-12-23-ebook-reader-missing-resolve-media-meta) | Trình đọc thật và trang xem trước admin không truyền resolveMediaMeta vào EbookRuntimeHost | a11y | major | FIXED | review |
+| [2026-12-23-ebook-strict-guard-stripped-keys](#2026-12-23-ebook-strict-guard-stripped-keys) | strict-schema-guard báo đạt trong khi schema lược mất trường bố cục của chương | verification-gap | major | FIXED | review |
+| [2026-12-23-exam-hub-button-jumps-when-sheet-hides](#2026-12-23-exam-hub-button-jumps-when-sheet-hides) | Khối tối trang Luyện thi có thanh tiến độ và nút nhảy lên góc phải khi tờ đề ẩn (cỡ chữ Rất lớn, lúc đang tải) | ui-regression | major | FIXED | agent |
+| [2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule](#2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule) | Bảng Cao cấp vẫn thiếu vạch ngang ở hàng nằm cạnh ô gộp, bảng so sánh CC 102 kẻ vạch dưới thay vì trên dòng chung | ui-regression | major | FIXED | review |
+| [2026-12-23-kgiu-later-blank-of-translation-shrinks](#2026-12-23-kgiu-later-blank-of-translation-shrinks) | Lời dịch có từ hai chỗ trống: chỗ trống thứ hai co thành một gạch nhỏ | ui-regression | major | FIXED | review |
+| [2026-12-23-kgiu-reading-mode-locks-wrong-answers](#2026-12-23-kgiu-reading-mode-locks-wrong-answers) | Chế độ đọc khoá ngay câu sai và không cho xem đáp án, khác cách chấm của cuốn sách | ui-regression | major | FIXED | review |
+| [2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule](#2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule) | Chế độ đọc của sách KGIU vẽ tranh bài nối cỡ 24 px và lặp lại bản dịch trùng chữ gốc | ui-regression | major | FIXED | review |
+| [2026-12-23-kgiu-reading-table-text-leaves-its-cell](#2026-12-23-kgiu-reading-table-text-leaves-its-cell) | Chế độ đọc 360 px: chữ trong bảng tràn khỏi ô và đè cột bên, cột câu ví dụ còn khoảng 70 px | ui-regression | major | FIXED | review |
+| [2026-12-23-kgiu-table-lines-follow-cell-order-not-column](#2026-12-23-kgiu-table-lines-follow-cell-order-not-column) | Bảng KGIU có ô gộp: đường kẻ bị đứt, cột giữ lại khi cuộn là ô đầu của hàng chứ không phải cột đầu | ui-regression | major | FIXED | review |
+| [2026-12-23-kgiu-translation-button-and-drawing-disagree](#2026-12-23-kgiu-translation-button-and-drawing-disagree) | Nút Hiện bản dịch của KGIU không khớp với lời dịch được vẽ: có nút mà không hiện gì, có lời dịch mà không hiện hoặc không có nút | ui-regression | major | FIXED | review |
+| [2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll) | Nút sang chương sau của trình đọc truyện mở chương mới ở cuối trang hoặc chỗ đọc cũ, không ở đầu trang | ui-regression | major | FIXED | user |
+| [2026-12-23-notifications-heading-squeezed-by-actions](#2026-12-23-notifications-heading-squeezed-by-actions) | Trang Thông báo từ 768 px, cột tiêu đề bị ép về 0 px, dòng "2 thông báo chưa đọc" gãy mỗi từ một dòng và nằm dưới nút "Đánh dấu tất cả đã đọc"; máy đo báo sạch | ui-regression | major | FIXED | agent |
+| [2026-12-23-reader-redraws-whole-chapter-on-scroll](#2026-12-23-reader-redraws-whole-chapter-on-scroll) | Trình đọc truyện vẽ lại cả chương ở mỗi nhịp cuộn, chương dài cuộn giật | performance | major | FIXED | agent |
+| [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds) | Mở chương truyện rất chậm khi truyện nằm trong thư viện, LEFT JOIN tới view PowerSync quét cả bảng | performance | major | FIXED | user |
+| [2026-12-24-ebook-chapter-studio-media-status-forbidden](#2026-12-24-ebook-chapter-studio-media-status-forbidden) | Màn soạn chương ebook đọc thẳng media_assets nên trạng thái media và xuất bản chương có media bị 403 | verification-gap | major | OPEN | agent |
+| [2026-12-24-ebook-dark-rules-apply-on-light-reading-paper](#2026-12-24-ebook-dark-rules-apply-on-light-reading-paper) | App nền tối, trang đọc ebook chọn nền Sáng hoặc Giấy ấm thì giấy vẫn đen và chữ thân bài chìm | ui-regression | major | FIXED | agent |
+| [2026-12-24-ebook-explanation-shown-in-two-languages](#2026-12-24-ebook-explanation-shown-in-two-languages) | Chọn tiếng Việt nhưng lời giảng của sách KGIU vẫn hiện tiếng Anh, tiếng Việt chỉ nằm thêm bên dưới | ui-regression | major | FIXED | user |
+| [2026-12-24-ebook-publish-client-shipped-before-migration](#2026-12-24-ebook-publish-client-shipped-before-migration) | Nút Xuất bản sách lên production trước khi RPC của nó có trên Supabase | verification-gap | major | FIXED | user |
+| [2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table) | Nút Xuất bản sách đọc thẳng media_assets, bảng client không có quyền, nên không bao giờ gọi tới RPC | verification-gap | major | FIXED | user |
+| [2026-12-24-ebook-reopen-lands-off-saved-place](#2026-12-24-ebook-reopen-lands-off-saved-place) | Mở lại một bài sách thì trang dừng lệch khỏi chỗ đang đọc, và chỗ lệch được lưu đè | ui-regression | major | FIXED | agent |
+| [2026-12-24-large-text-level-unmeasured-cuts-titles](#2026-12-24-large-text-level-unmeasured-cuts-titles) | Cỡ chữ Lớn (114%) cắt tên bài và tên sách trong khối tối trên điện thoại, vì máy đo chỉ chạy cỡ Mặc định và Rất lớn | ui-regression | major | OPEN | agent |
+| [2026-12-24-toast-hidden-behind-dialog-scrim](#2026-12-24-toast-hidden-behind-dialog-scrim) | Toast hiện khi hộp thoại đang mở bị lớp mờ của hộp thoại che, không đọc được | ui-regression | major | FIXED | user |
 | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second) | Cả màn làm bài vẽ lại mỗi giây theo đồng hồ | performance | minor | FIXED | agent |
 | [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) | Icon buttons and mastery indicator in deck card list had no visible tooltips on hover | a11y | minor | FIXED | user |
 | [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row) | Điền ở Học mới: "Tôi quên" không lưu khi thẻ thiếu dòng card_progress | data-integrity | minor | FIXED | agent |
@@ -54,6 +106,53 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size) | Lượt đêm 2026-12-22 đỏ ở test đo thời gian, ebook-art-gen và 59 dòng đo giao diện | verification-gap | minor | OPEN | gate |
 | [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug) | Test pointerMatches đỏ vì Chromium mới không còn làm mất pointer coarse sau khi chụp fullPage | compat | minor | FIXED | gate |
 | [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second) | Nhớ lại: đồng hồ chạy khi app bị ẩn, có lúc hiện 11 giây | async-state | minor | FIXED | agent |
+| [2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut) | Ô tìm ở trang hỗ trợ của admin cắt chữ gợi ý "Tìm theo tên hoặc e-mail" ở 1440 px | ui-regression | minor | OPEN | agent |
+| [2026-12-23-answer-sheet-numbers-fail-choice-list-guard](#2026-12-23-answer-sheet-numbers-fail-choice-list-guard) | Tờ 답안지 vẽ trong ui/ có mảng số, làm đỏ guard "danh sách lựa chọn nằm cùng luật kiểm" | verification-gap | minor | FIXED | gate |
+| [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced) | Nút đặt lại tiến độ chương nằm xấu ở cuối hàng, ngang hàng với mũi tên và lặp ở mọi dòng | ui-regression | minor | FIXED | user |
+| [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph) | Lưu chương truyện ghi lại mọi đoạn dù không đổi, máy người đọc tải lại cả chương | performance | minor | FIXED | agent |
+| [2026-12-23-class-hub-five-type-sizes-on-phone](#2026-12-23-class-hub-five-type-sizes-on-phone) | Khối tối màn Lớp học làm màn có 5 cỡ chữ trên điện thoại (tối đa 4), và con số to bị đọc rời khỏi đơn vị | ui-regression | minor | FIXED | gate |
+| [2026-12-23-curated-heading-wraps-and-band-spacing](#2026-12-23-curated-heading-wraps-and-band-spacing) | Màn Bộ thẻ mẫu, tiêu đề trạng thái trống xuống dòng ở chữ Rất lớn và khoảng cách trong dải tối lệch ở 768 px | ui-regression | minor | OPEN | agent |
+| [2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs) | Viên chuyển "Của tôi / Bộ thẻ mẫu" cao 52 px và viên chuyển khu giáo viên cao 54 px trong khi tab chuẩn của app cao 44 px | ui-regression | minor | FIXED | user |
+| [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges) | Trang một bộ thẻ có 24 mép lệch 1,5–8 px và một chữ điều khiển xuống dòng ở hàng thẻ | other | minor | OPEN | agent |
+| [2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name) | Nút "⋯" của bộ thẻ đè lên tên bộ và lấn vùng chạm của hàng ở màn Bộ thẻ mới | ui-regression | minor | FIXED | agent |
+| [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down) | Màn Bộ thẻ mới trên điện thoại có một hàng công cụ đẩy khối tối xuống thấp hơn các màn khác | ui-regression | minor | FIXED | user |
+| [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish) | Minh hoạ mặc định của bộ thẻ trông trẻ con, như đồ chơi | other | minor | FIXED | user |
+| [2026-12-23-drill-label-shortened-against-spec-wording](#2026-12-23-drill-label-shortened-against-spec-wording) | Rút nhãn nút "Luyện lại câu sai hoặc bỏ trống" thành "câu chưa đúng" làm mất chữ "bỏ trống" mà luật TPK-CLI-57 đã chốt | verification-gap | minor | FIXED | agent |
+| [2026-12-23-ebook-answers-say-missing-media-while-loading](#2026-12-23-ebook-answers-say-missing-media-while-loading) | Câu đã chấm hiện "Thiếu media ngoại tuyến" trong lúc ảnh và âm thanh còn đang tải | async-state | minor | FIXED | agent |
+| [2026-12-23-ebook-kgiu-css-names-core-utility](#2026-12-23-ebook-kgiu-css-names-core-utility) | CSS của bộ KGIU nêu tên lớp Tailwind mà Core dùng, máy kiểm kiến trúc đỏ sau commit phần A của UI-12 | verification-gap | minor | FIXED | test |
+| [2026-12-23-ebook-kgiu-item-number-width](#2026-12-23-ebook-kgiu-item-number-width) | Bài điền KGIU: chữ các câu so le 4,5 px vì số câu (1), (4) rộng khác nhau | ui-regression | minor | FIXED | agent |
+| [2026-12-23-ebook-kgiu-match-picture-overflow](#2026-12-23-ebook-kgiu-match-picture-overflow) | Bài nối KGIU ở 360 px: tranh tràn khỏi thẻ 5,2 px | ui-regression | minor | FIXED | agent |
+| [2026-12-23-ebook-kgiu-reading-lost-held-column](#2026-12-23-ebook-kgiu-reading-lost-held-column) | KGIU ở chế độ đọc mất cột đầu dính và bóng báo bảng còn cột bên phải | ui-regression | minor | FIXED | review |
+| [2026-12-23-ebook-kgiu-ui11-reading-details](#2026-12-23-ebook-kgiu-ui11-reading-details) | Bốn chỗ khó đọc của kit KGIU: gạch chân đứt, đầu hàng khác màu, dải tiêu đề che khối trên, chữ trong khung nhỏ | ui-regression | minor | FIXED | review |
+| [2026-12-23-ebook-kgiu-undefined-css-variable](#2026-12-23-ebook-kgiu-undefined-css-variable) | Khung công thức trong ô ghi chú KGIU không có viền vì CSS gọi biến chưa định nghĩa | ui-regression | minor | FIXED | agent |
+| [2026-12-23-ebook-layout-check-defaults-to-one-machine](#2026-12-23-ebook-layout-check-defaults-to-one-machine) | Công cụ đo bố cục ebook lấy một thư mục trên máy cá nhân làm mặc định khi thiếu EBOOK_WORKSPACE | tooling | minor | FIXED | review |
+| [2026-12-23-ebook-long-title-in-pill-wraps](#2026-12-23-ebook-long-title-in-pill-wraps) | Tiêu đề dài trong nhãn viên thuốc của hộp tip xuống hai dòng thành cục méo, đuôi ngữ pháp bị ngắt sau dấu gạch | ui-regression | minor | FIXED | user |
+| [2026-12-23-ebook-print-check-shrinking-column](#2026-12-23-ebook-print-check-shrinking-column) | Luật đo tranh cạnh lời thoại của KGIU vẫn xanh khi tranh nhỏ, vì cột đem so co theo tranh | verification-gap | minor | FIXED | test |
+| [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load) | Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh | verification-gap | minor | FIXED | test |
+| [2026-12-23-ebook-tests-race-volume-import](#2026-12-23-ebook-tests-race-volume-import) | Test tải sách ngoại tuyến đỏ khi máy nặng tải, vì lần nạp kit đầu tiên tính vào 1 giây của waitFor | other | minor | FIXED | gate |
+| [2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change) | Hai thẻ đề cạnh nhau ở trang loại đề lệch 8 px sau khi bỏ chiều cao tối thiểu của dòng "Chưa làm" | ui-regression | minor | FIXED | agent |
+| [2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment) | Sau khi làm phẳng đầu trang, ô nổi che góc bo của khối tối trên điện thoại, đầu trang phẳng thừa khoảng trống, tiêu đề lệch cột hẹp, nhãn và dòng chữ trong khối tối bị bóp | ui-regression | minor | FIXED | agent |
+| [2026-12-23-kgiu-compare-card-criteria-mixed-layout](#2026-12-23-kgiu-compare-card-criteria-mixed-layout) | Thẻ so sánh TC 371 vẽ tiêu chí hai tầng theo hai kiểu trong một thẻ, chữ lệch lời dịch | ui-regression | minor | FIXED | review |
+| [2026-12-23-kgiu-correct-mark-squeezes-option-text](#2026-12-23-kgiu-correct-mark-squeezes-option-text) | Ở 360 px, nhãn 'Đáp án đúng' bóp chữ của lựa chọn dài thành cột hẹp | ui-regression | minor | FIXED | review |
+| [2026-12-23-kgiu-picture-legend-splits-word](#2026-12-23-kgiu-picture-legend-splits-word) | SC 24 tiếng Anh ở 360 px: 'sister/brother' gãy giữa từ trong chú giải tranh | ui-regression | minor | FIXED | review |
+| [2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast](#2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast) | KGIU: vòng focus của ô điền quá nhạt, chữ trang mở chương và tranh đứng nhỏ hơn bản in, nhãn sơ đồ bị ngắt dòng | ui-regression | minor | FIXED | review |
+| [2026-12-23-pencil-turns-black-after-merge](#2026-12-23-pencil-turns-black-after-merge) | Bút chì trên thẻ TOPIK II có đầu và tẩy đen sau khi merge main vì main đã xoá hai token màu | ui-regression | minor | FIXED | agent |
+| [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load) | Test tích hợp màn ôn (Guess, "Tôi quên từ này") đỏ một lần trong gate, chạy riêng thì xanh | other | minor | OPEN | gate |
+| [2026-12-23-shared-shell-geometry-change-breaks-two-screens](#2026-12-23-shared-shell-geometry-change-breaks-two-screens) | Đổi lề của khung trang dùng chung (StagePageShell) làm trang soát đề của quản trị cuộn ngang và chữ "4 ngày" ở màn Học xuống dòng | other | minor | FIXED | gate |
+| [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs) | Ô truyện ở màn Truyện to hơn ô danh sách ở các hub khác (bìa 221 × 309 px, cả ô cao 405 px so với 302 px của Bộ thẻ) | ui-regression | minor | FIXED | user |
+| [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon) | Mục "Lớp học" ở thanh trên nằm dưới biểu tượng tìm kiếm ở 768–820 px khi cỡ chữ Lớn hoặc Rất lớn | ui-regression | minor | OPEN | agent |
+| [2026-12-24-ebook-admin-no-book-publish](#2026-12-24-ebook-admin-no-book-publish) | Admin ebook không có hành động xuất bản cả cuốn, đổi trạng thái sách không kiểm chương, ngôn ngữ dịch và audio | other | minor | FIXED | user |
+| [2026-12-24-ebook-reading-mode-long-string-overflows](#2026-12-24-ebook-reading-mode-long-string-overflows) | Chế độ đọc của ebook tràn ngang trên điện thoại khi câu có chuỗi dài không có dấu cách | ui-regression | minor | FIXED | agent |
+| [2026-12-24-ebook-rule-table-squashed-by-short-words](#2026-12-24-ebook-rule-table-squashed-by-short-words) | Bảng quy tắc nhiều cột của sách KGIU chảy chữ dọc 5–8 dòng trên điện thoại khi lời giảng hiện tiếng Việt | ui-regression | minor | FIXED | test |
+| [2026-12-24-ebook-verify-live-flags-swipeable-tables](#2026-12-24-ebook-verify-live-flags-swipeable-tables) | verify-live báo bảng rộng bị cắt ở 360 px dù người đọc vuốt ngang xem được hết | tooling | minor | FIXED | agent |
+| [2026-12-24-ebook-visible-text-skips-headings](#2026-12-24-ebook-visible-text-skips-headings) | Công cụ kiểm chữ hiện trên trang sách chưa bao giờ kiểm tiêu đề vì tìm sai tên khối | verification-gap | minor | FIXED | test |
+| [2026-12-24-empty-text-touches-card-edge-on-phone](#2026-12-24-empty-text-touches-card-edge-on-phone) | Chữ của khối trống chạm sát mép thẻ trên điện thoại (Đề của tôi, Lớp học của giáo viên, Tìm thẻ, Thông báo) | ui-regression | minor | FIXED | agent |
+| [2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360](#2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360) | Màn Học trên điện thoại 360 px, khối tối mới cắt tên trong lời chào, cắt câu dẫn và đẩy nút mũi tên xuống hàng riêng | ui-regression | minor | FIXED | agent |
+| [2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background) | KGIU Sơ cấp, chữ chìm vào nền ở thẻ phụ lục (tr. 346) và đầu bảng Check It Out (tr. 320) | ui-regression | minor | FIXED | agent |
+| [2026-12-24-locale-measurement-ran-in-vietnamese](#2026-12-24-locale-measurement-ran-in-vietnamese) | Lượt đo giao diện tiếng Anh và tiếng Hàn thực ra chạy bằng tiếng Việt vì đặt sai chỗ lưu ngôn ngữ | verification-gap | minor | FIXED | agent |
+| [2026-12-24-rpc-names-test-rereads-every-source-file](#2026-12-24-rpc-names-test-rereads-every-source-file) | rpc-names.test.ts hết giờ 5 giây trong gate vì mỗi ca đọc lại toàn bộ mã nguồn | other | minor | FIXED | gate |
+| [2026-12-24-shared-worker-test-waits-on-misread-ellipsis](#2026-12-24-shared-worker-test-waits-on-misread-ellipsis) | Test shared worker qua proxy đỏ khi máy bận vì trang thử không khai charset, bước chờ qua ngay | verification-gap | minor | FIXED | gate |
+| [2026-12-24-short-title-wraps-beside-picture-in-notice](#2026-12-24-short-title-wraps-beside-picture-in-notice) | Tiêu đề ngắn của khối tối lúc trống và lúc lỗi xuống hai dòng ở 360 px vì đứng cạnh hình | ui-regression | minor | FIXED | gate |
 
 ## 2. Lỗi nghiệp vụ
 
@@ -61,6 +160,9 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 |---|---|---|---|---|---|---|
 | [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking) | Bấm Back thoát bài thi mà không hỏi | rule-violation | major | FIXED | agent | Đặc tả khu luyện thi §6.1: thoát giữa chừng có xác nhận (docs/product/features/topik-exam-client.md) |
 | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt) | Chọn cài đặt mới nhưng app lặng lẽ mở lại lượt cũ | rule-violation | major | FIXED | agent | TPK-CLI-11 (docs/product/features/topik-exam-client.md) |
+| [2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position) | Chương truyện đã đọc xong bị tính lại theo chỗ đọc hiện tại, tới cuối chương rồi cuộn lên thì mất dấu đã đọc | rule-gap | major | FIXED | user | docs/product/features/stories.md STY-13 |
+| [2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed](#2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed) | Màn trên menu mất khối tối khi trống, khi lỗi, khi ngoại tuyến (Bộ thẻ, Luyện thi, Sách, Truyện, Lớp học, Học) | scope-miss | major | FIXED | user | Chủ dự án 2026-12-23: mỗi hub một khối tối chứa việc chính và nút đặc màu duy nhất, phần còn lại phẳng, Chủ dự án 2026-12-24: mọi màn trên menu có khối tối ở mọi trạng thái |
+| [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales) | Thẻ hiện mức thuộc 5 nấc cạnh hộp ôn 1..7, và số nấc khác nhau giữa danh sách thẻ và Tiến độ | rule-ambiguity | minor | FIXED | user | business-rules.md §1.1 (hộp 1..7), business-rules.md §5 Hộp ôn của N thẻ (chủ dự án 2026-12-23) |
 
 ## 3. Lỗi do người dùng bắt được
 
@@ -69,7 +171,23 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background) | Âm thanh bài nghe luyện thi vẫn chạy khi chuyển sang app khác | compat | major | FIXED | user | Ở chức năng luyện thi ở client site, khi đang nghe mà chuyển app, Audio nó vẫn chạy mặc dù không hề nghe đc gì cả. | Test của ExamAudio chỉ phủ tải, tua, lặp, giới hạn lượt; không test nào đổi visibilityState, và kiểm màn chụp ảnh tĩnh không phát âm thanh. |
 | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus) | Vạch ngang StudyCard cắt xuyên chữ khi không có Header và ô nhập hiện viền focus kép | ui-regression | major | FIXED | user | Luật toàn cục :focus-visible đang vẽ ra 2 đường viền tím đồng tâm tách nhau bởi khe trắng 2px; data-slot="study-card-ru… | Unit test JSDOM không đo giao cắt hình học giữa vạch absolute với chữ trên thẻ vắng Header, còn verify-screen-surface chỉ kiểm tra độ tương phản vòng focus >=… |
 | [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain) | Đăng nhập Google ở project Vercel mới quay về domain cũ study-bloom-mu | compat | major | FIXED | user | Vì đã deploy sang 1 project vercel mới, nhưng có vẻ chưa chuyển hết, chức năng google authen thì đang trỏ về link cũ | Lần chuyển project ngày 2026-12-21 không chạy lại mục Supabase Auth của vercel-setup.md và không thử đăng nhập trên domain mới. |
+| [2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll) | Nút sang chương sau của trình đọc truyện mở chương mới ở cuối trang hoặc chỗ đọc cũ, không ở đầu trang | ui-regression | major | FIXED | user | Fix nút sang chương mới thì phải hiển thị vị trí đầu page. | Test của useReadingAnchor chỉ kiểm việc về đúng chỗ đã lưu; không test nào mở chương từ một trang đang cuộn sâu, và e2e đang tắt. |
+| [2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position) | Chương truyện đã đọc xong bị tính lại theo chỗ đọc hiện tại, tới cuối chương rồi cuộn lên thì mất dấu đã đọc | rule-gap | major | FIXED | user | Việc tính là đã đọc xong thì không tính lại. Chỉ cần đi đến cuối chương lần đầu thì đã tính lad đọc xong. Đùng tính lại… | Test chỉ kiểm chương được đánh dấu khi người đọc dừng ở cuối, và % khi chương đang đọc dở; không ca nào quay ngược lên hay đọc lại chương đã xong. |
+| [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds) | Mở chương truyện rất chậm khi truyện nằm trong thư viện, LEFT JOIN tới view PowerSync quét cả bảng | performance | major | FIXED | user | Kiến trúc load truyện của backend đang có vấn đề, load rất chậm. Điều tra nguyên nhân | Test repository dựng bảng thật với vài dòng, không phải view trên JSON của PowerSync, nên không lộ query plan và luôn nhanh. packaged-sql chỉ kiểm câu biên dịc… |
+| [2026-12-24-ebook-explanation-shown-in-two-languages](#2026-12-24-ebook-explanation-shown-in-two-languages) | Chọn tiếng Việt nhưng lời giảng của sách KGIU vẫn hiện tiếng Anh, tiếng Việt chỉ nằm thêm bên dưới | ui-regression | major | FIXED | user | "Ở sách, khi đổi ngôn ngữ học ví dụ tiếng Anh và tiếng Việt. Khi switch 2 giữa 2 ngôn ngữ thì tiếng Việt cần thay thế l… | Các vòng soát KGIU so app với bản in và kiểm mọi chữ in phải hiện ra, nên hiện cả hai thứ tiếng được tính là đúng. Không ca kiểm nào đứng ở vai người học không… |
+| [2026-12-24-ebook-publish-client-shipped-before-migration](#2026-12-24-ebook-publish-client-shipped-before-migration) | Nút Xuất bản sách lên production trước khi RPC của nó có trên Supabase | verification-gap | major | FIXED | user | Có lỗi, nhưng show toast ở nền, đọc không thấy, mà cũng không xuất bản được | pnpm gate chạy trên PostgreSQL cục bộ đã có migration, không so với project thật. |
+| [2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table) | Nút Xuất bản sách đọc thẳng media_assets, bảng client không có quyền, nên không bao giờ gọi tới RPC | verification-gap | major | FIXED | user | Chưa publish được, điều tra log | pnpm gate không chạy client thật với quyền thật; verify:screen dùng RPC và bảng giả; e2e đang tắt. |
+| [2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed](#2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed) | Màn trên menu mất khối tối khi trống, khi lỗi, khi ngoại tuyến (Bộ thẻ, Luyện thi, Sách, Truyện, Lớp học, Học) | scope-miss | major | FIXED | user | Về vùng tối, đã đảm bảo 100% rằng các màn hình trên menu đã có vùng tối đúng không? / Phải làm. Cấm được lười | Bản thiết kế của từng hub viết sẵn ngoại lệ cho trạng thái trống nên test và ảnh làm theo ngoại lệ đó. Báo cáo gửi chủ dự án chỉ có ảnh màn có dữ liệu, không n… |
+| [2026-12-24-toast-hidden-behind-dialog-scrim](#2026-12-24-toast-hidden-behind-dialog-scrim) | Toast hiện khi hộp thoại đang mở bị lớp mờ của hộp thoại che, không đọc được | ui-regression | major | FIXED | user | Có lỗi, nhưng show toast ở nền, đọc không thấy, mà cũng không xuất bản được | Test của màn chỉ kiểm toast có trong DOM; jsdom không vẽ nên không thấy bị che. verify:screen đo hộp xác nhận nhưng không đi qua bước lỗi sau khi xác nhận. |
 | [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) | Icon buttons and mastery indicator in deck card list had no visible tooltips on hover | a11y | minor | FIXED | user | item icon trong màn hình chả có tooltip gì? đọc người dùng cả hiểu gì | Unit tests and axe checks only verified `aria-label` (for screen readers) and click handlers, never checking whether sighted users get visible tooltips on hove… |
+| [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales) | Thẻ hiện mức thuộc 5 nấc cạnh hộp ôn 1..7, và số nấc khác nhau giữa danh sách thẻ và Tiến độ | rule-ambiguity | minor | FIXED | user | Dự án có vẻ đang có lẫn lộn giữa 2 khái niệm 5 nấc và 7 box trong app. Thiết kế ban đầu là 7box | Test của từng công thức chỉ kiểm công thức đó, không test nào so cùng một thẻ giữa hai màn; test của danh sách thẻ khẳng định "Hộp 1" và "0 nấc" cùng lúc mà co… |
+| [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced) | Nút đặt lại tiến độ chương nằm xấu ở cuối hàng, ngang hàng với mũi tên và lặp ở mọi dòng | ui-regression | minor | FIXED | user | Cái vị trí nút reset đặt xấu thế? | Agent có xem ảnh 360 px nhưng dữ liệu mẫu chỉ có vài chương đã đọc và tên ngắn, và chỉ soát thẳng hàng, vùng chạm, tràn; không soát việc phụ có nổi bằng việc c… |
+| [2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs) | Viên chuyển "Của tôi / Bộ thẻ mẫu" cao 52 px và viên chuyển khu giáo viên cao 54 px trong khi tab chuẩn của app cao 44 px | ui-regression | minor | FIXED | user | của tôi/bộ thẻ mẫu có vẻ hơi lớn nhỉ? vấn đề này đến từ primitive component đúng không? hãy đánh giá toàn app có nên gi… | verify:site chỉ có sàn 44 px cho vùng chạm, không có trần hay phép so chiều cao giữa các điều khiển cùng loại. So SP với ảnh đích không đo chiều cao của ph/seg… |
+| [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down) | Màn Bộ thẻ mới trên điện thoại có một hàng công cụ đẩy khối tối xuống thấp hơn các màn khác | ui-regression | minor | FIXED | user | Cái toolbar gồm của tôi/bộ thẻ mẫu, export,.... đang làm giao diện mất đi 1 dòng, here panel đang bị tụt 1 phần so với… | Thiết kế chỉ so màn này với chính nó trước và sau. Không có phép đo hay bước xem nào đặt hai hub cạnh nhau để so vị trí khối tối. verify:site không có luật "kh… |
+| [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish) | Minh hoạ mặc định của bộ thẻ trông trẻ con, như đồ chơi | other | minor | FIXED | user | Vẽ lại svg cho toàn bộ svg sử dụng cho bộ thẻ. Nhìn đang rất trẻ con, không chuyên nghiệp lắm | Test chỉ kiểm khung, token và số phần tử; không có phép đo nào cho vẻ trẻ con, và lần duyệt trước chỉ có một phong cách nên không có gì để so. |
+| [2026-12-23-ebook-long-title-in-pill-wraps](#2026-12-23-ebook-long-title-in-pill-wraps) | Tiêu đề dài trong nhãn viên thuốc của hộp tip xuống hai dòng thành cục méo, đuôi ngữ pháp bị ngắt sau dấu gạch | ui-regression | minor | FIXED | user | Đoạn title này mày làm cái gì mà nhìn tởm thế? | Agent đã gửi chính ảnh có lỗi này mà chỉ soát phần bảng đang sửa, và chỉ nêu chỗ ngắt dòng như việc còn lại. Bộ luật đo không có luật về nhãn bo tròn hay chỗ n… |
+| [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs) | Ô truyện ở màn Truyện to hơn ô danh sách ở các hub khác (bìa 221 × 309 px, cả ô cao 405 px so với 302 px của Bộ thẻ) | ui-regression | minor | FIXED | user | về tổng thể item trong truyện cũng lớn hơn các trang khác nữa, tiện thể thì fix luôn | verify:screen và verify:site đo từng màn riêng, không có phép đo nào so cỡ ô danh sách giữa các hub, nên một màn có ô cao gấp rưỡi màn bên cạnh vẫn sạch. Ba hư… |
+| [2026-12-24-ebook-admin-no-book-publish](#2026-12-24-ebook-admin-no-book-publish) | Admin ebook không có hành động xuất bản cả cuốn, đổi trạng thái sách không kiểm chương, ngôn ngữ dịch và audio | other | minor | FIXED | user | Thiếu nút publish cho cả cuốn như module truyện là hơi sai lầm trong thiết kế nhỉ? | supabase/tests/sql/ebooks-rls-and-publish.test.sql tạo sách ngay ở trạng thái 'published' khi chưa có chương nào và coi là hợp lệ, nên bộ test giữ đúng hành vi… |
 
 ## Pattern kỹ thuật
 
@@ -78,22 +196,22 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 
 | Pattern | Đã gặp | Mục |
 |---|---|---|
-| `default-behaviour-unoverridden` | 2 · **lặp lại** | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background), [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking) |
-| `transient-state-as-stable` | 3 · **lặp lại** | [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused), [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card), [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers) |
-| `unstable-dependency-loop` | 0 | — |
-| `shared-change-unchecked-consumers` | 0 | — |
-| `partial-rollout` | 5 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment) |
+| `default-behaviour-unoverridden` | 11 · **lặp lại** | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background), [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking), [2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics](#2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics), [2026-12-23-exam-hub-button-jumps-when-sheet-hides](#2026-12-23-exam-hub-button-jumps-when-sheet-hides), [2026-12-23-kgiu-compare-card-criteria-mixed-layout](#2026-12-23-kgiu-compare-card-criteria-mixed-layout), [2026-12-23-kgiu-table-lines-follow-cell-order-not-column](#2026-12-23-kgiu-table-lines-follow-cell-order-not-column), [2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll), [2026-12-23-notifications-heading-squeezed-by-actions](#2026-12-23-notifications-heading-squeezed-by-actions), [2026-12-24-ebook-reading-mode-long-string-overflows](#2026-12-24-ebook-reading-mode-long-string-overflows), [2026-12-24-empty-text-touches-card-edge-on-phone](#2026-12-24-empty-text-touches-card-edge-on-phone), [2026-12-24-toast-hidden-behind-dialog-scrim](#2026-12-24-toast-hidden-behind-dialog-scrim) |
+| `transient-state-as-stable` | 6 · **lặp lại** | [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused), [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card), [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers), [2026-12-23-ebook-answers-say-missing-media-while-loading](#2026-12-23-ebook-answers-say-missing-media-while-loading), [2026-12-23-ebook-progressive-mount-anchor-overwrite](#2026-12-23-ebook-progressive-mount-anchor-overwrite), [2026-12-24-ebook-reopen-lands-off-saved-place](#2026-12-24-ebook-reopen-lands-off-saved-place) |
+| `unstable-dependency-loop` | 1 | [2026-12-23-reader-redraws-whole-chapter-on-scroll](#2026-12-23-reader-redraws-whole-chapter-on-scroll) |
+| `shared-change-unchecked-consumers` | 9 · **lặp lại** | [2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility), [2026-12-23-ebook-core-drew-published-books-differently](#2026-12-23-ebook-core-drew-published-books-differently), [2026-12-23-ebook-kgiu-bullet-rule-outranked-volume](#2026-12-23-ebook-kgiu-bullet-rule-outranked-volume), [2026-12-23-ebook-kgiu-css-names-core-utility](#2026-12-23-ebook-kgiu-css-names-core-utility), [2026-12-23-ebook-kgiu-reading-lost-held-column](#2026-12-23-ebook-kgiu-reading-lost-held-column), [2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change), [2026-12-23-shared-shell-geometry-change-breaks-two-screens](#2026-12-23-shared-shell-geometry-change-breaks-two-screens), [2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360](#2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360), [2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background) |
+| `partial-rollout` | 19 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment), [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph), [2026-12-23-class-hub-five-type-sizes-on-phone](#2026-12-23-class-hub-five-type-sizes-on-phone), [2026-12-23-ebook-fill-line-breaks-dropped-in-lines](#2026-12-23-ebook-fill-line-breaks-dropped-in-lines), [2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale), [2026-12-23-ebook-kgiu-ui11-reading-details](#2026-12-23-ebook-kgiu-ui11-reading-details), [2026-12-23-ebook-reader-missing-resolve-media-meta](#2026-12-23-ebook-reader-missing-resolve-media-meta), [2026-12-23-kgiu-later-blank-of-translation-shrinks](#2026-12-23-kgiu-later-blank-of-translation-shrinks), [2026-12-23-kgiu-reading-mode-locks-wrong-answers](#2026-12-23-kgiu-reading-mode-locks-wrong-answers), [2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule](#2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule), [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs), [2026-12-24-ebook-dark-rules-apply-on-light-reading-paper](#2026-12-24-ebook-dark-rules-apply-on-light-reading-paper), [2026-12-24-ebook-publish-client-shipped-before-migration](#2026-12-24-ebook-publish-client-shipped-before-migration), [2026-12-24-ebook-rule-table-squashed-by-short-words](#2026-12-24-ebook-rule-table-squashed-by-short-words), [2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed](#2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed) |
 | `bulk-edit-collateral` | 0 | — |
-| `contract-mismatch` | 3 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error) |
+| `contract-mismatch` | 9 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error), [2026-12-23-ebook-core-cue-table-cell-lines-row-key](#2026-12-23-ebook-core-cue-table-cell-lines-row-key), [2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading), [2026-12-23-kgiu-translation-button-and-drawing-disagree](#2026-12-23-kgiu-translation-button-and-drawing-disagree), [2026-12-23-pencil-turns-black-after-merge](#2026-12-23-pencil-turns-black-after-merge), [2026-12-24-ebook-explanation-shown-in-two-languages](#2026-12-24-ebook-explanation-shown-in-two-languages), [2026-12-24-ebook-visible-text-skips-headings](#2026-12-24-ebook-visible-text-skips-headings) |
 | `access-control-gap` | 0 | — |
-| `environment-assumption` | 2 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug) |
-| `evidence-misleading` | 0 | — |
-| `unmeasured-assumption` | 1 | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second) |
+| `environment-assumption` | 8 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug), [2026-12-23-ebook-layout-check-defaults-to-one-machine](#2026-12-23-ebook-layout-check-defaults-to-one-machine), [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load), [2026-12-23-ebook-tests-race-volume-import](#2026-12-23-ebook-tests-race-volume-import), [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load), [2026-12-24-rpc-names-test-rereads-every-source-file](#2026-12-24-rpc-names-test-rereads-every-source-file), [2026-12-24-shared-worker-test-waits-on-misread-ellipsis](#2026-12-24-shared-worker-test-waits-on-misread-ellipsis) |
+| `evidence-misleading` | 9 · **lặp lại** | [2026-12-23-ebook-kgiu-compare-cards-wrong-column](#2026-12-23-ebook-kgiu-compare-cards-wrong-column), [2026-12-23-ebook-kgiu-item-picture-column-file-width](#2026-12-23-ebook-kgiu-item-picture-column-file-width), [2026-12-23-ebook-kgiu-width-percent-picture-capped](#2026-12-23-ebook-kgiu-width-percent-picture-capped), [2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector), [2026-12-23-ebook-print-check-shrinking-column](#2026-12-23-ebook-print-check-shrinking-column), [2026-12-23-ebook-strict-guard-stripped-keys](#2026-12-23-ebook-strict-guard-stripped-keys), [2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule](#2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule), [2026-12-24-ebook-verify-live-flags-swipeable-tables](#2026-12-24-ebook-verify-live-flags-swipeable-tables), [2026-12-24-locale-measurement-ran-in-vietnamese](#2026-12-24-locale-measurement-ran-in-vietnamese) |
+| `unmeasured-assumption` | 12 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced), [2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width), [2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip), [2026-12-23-ebook-kgiu-item-number-width](#2026-12-23-ebook-kgiu-item-number-width), [2026-12-23-ebook-kgiu-match-picture-overflow](#2026-12-23-ebook-kgiu-match-picture-overflow), [2026-12-23-ebook-kgiu-page-jump-lands-off-target](#2026-12-23-ebook-kgiu-page-jump-lands-off-target), [2026-12-23-kgiu-picture-legend-splits-word](#2026-12-23-kgiu-picture-legend-splits-word), [2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast](#2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast), [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds), [2026-12-24-ebook-chapter-studio-media-status-forbidden](#2026-12-24-ebook-chapter-studio-media-status-forbidden), [2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table) |
 | `requirement-misread` | 0 | — |
-| `visual-hierarchy-gap` | 2 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) |
+| `visual-hierarchy-gap` | 8 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips), [2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs), [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges), [2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name), [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down), [2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment), [2026-12-24-short-title-wraps-beside-picture-in-notice](#2026-12-24-short-title-wraps-beside-picture-in-notice) |
 | `implicit-state-clobbered` | 1 | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) |
-| `verification-scope-gap` | 2 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list) |
-| `spec-rule-gap` | 5 · **lặp lại** | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave) |
+| `verification-scope-gap` | 19 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list), [2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut), [2026-12-23-answer-sheet-numbers-fail-choice-list-guard](#2026-12-23-answer-sheet-numbers-fail-choice-list-guard), [2026-12-23-curated-heading-wraps-and-band-spacing](#2026-12-23-curated-heading-wraps-and-band-spacing), [2026-12-23-drill-label-shortened-against-spec-wording](#2026-12-23-drill-label-shortened-against-spec-wording), [2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout), [2026-12-23-ebook-core-book-presentation-leak](#2026-12-23-ebook-core-book-presentation-leak), [2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie), [2026-12-23-ebook-kgiu-dev-marker-in-bundle](#2026-12-23-ebook-kgiu-dev-marker-in-bundle), [2026-12-23-ebook-kgiu-missing-printed-text](#2026-12-23-ebook-kgiu-missing-printed-text), [2026-12-23-ebook-kgiu-phone-exercise-layout](#2026-12-23-ebook-kgiu-phone-exercise-layout), [2026-12-23-ebook-kgiu-question-lines-and-table-marks](#2026-12-23-ebook-kgiu-question-lines-and-table-marks), [2026-12-23-ebook-kgiu-undefined-css-variable](#2026-12-23-ebook-kgiu-undefined-css-variable), [2026-12-23-ebook-long-title-in-pill-wraps](#2026-12-23-ebook-long-title-in-pill-wraps), [2026-12-23-kgiu-correct-mark-squeezes-option-text](#2026-12-23-kgiu-correct-mark-squeezes-option-text), [2026-12-23-kgiu-reading-table-text-leaves-its-cell](#2026-12-23-kgiu-reading-table-text-leaves-its-cell), [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon), [2026-12-24-large-text-level-unmeasured-cuts-titles](#2026-12-24-large-text-level-unmeasured-cuts-titles) |
+| `spec-rule-gap` | 9 · **lặp lại** | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave), [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales), [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish), [2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position), [2026-12-24-ebook-admin-no-book-publish](#2026-12-24-ebook-admin-no-book-publish) |
 
 **`default-behaviour-unoverridden`** — Một mặc định của framework/trình duyệt/thư viện làm việc không mong muốn và code không ghi đè (router cuộn lên đầu, thanh cuộn hiện, vai trò ARIA mặc định).
 
@@ -162,6 +280,14 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 ### Chỗ tương tự còn mở (`follow_up`)
 
 - [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain): `CORS của bucket R2 nháp và secret INVITE_REDIRECT_URL` — Agent không đọc được hai cấu hình này; cần thử tải tệp lên và gửi một thư mời ở domain mới. (theo dõi: docs/runbooks/vercel-setup.md)
+- [2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs): `ba bản viên chuyển bằng link (read-hub-switcher.tsx, deck-area-tabs.tsx, teach-area-tabs.tsx)` — Gộp thành một thành phần dùng chung khi tới lượt khu giáo viên. (theo dõi: DESIGN.md)
+- [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down): `apps/web/src/features/stories/ui/stories-view.tsx` — Còn dùng dải tối M31; áp cùng điều kiện khi tới lượt của màn này. (theo dõi: DESIGN.md)
+- [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down): `apps/web/src/features/classes/ui/my-classes-view.tsx` — Như trên. (theo dõi: DESIGN.md)
+- [2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie): `packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/recipe.css` — Phát hiện TOPIK II có 175 phần tử .eb-text-underline ở unit-01 (và 2 ở unit-02, 36 ở unit-04, 1 ở unit-06) đổi theo thứ tự nạp CSS. Sách đang phát hành nên giữ nguyên trong legacy cap, báo chủ dự án quyết định. (theo dõi: packages/ebook-templates/tests/architecture-guard.test.ts)
+- [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs): `apps/web/src/features/ebooks/ui/ebook-shelf-card.tsx, ebook-shelf-hero.tsx (route /ebooks)` — Cùng cỡ cũ. Đo 2026-12-23 ở 1440 px, bìa 221 × 309 px, ô 221 × 403 px, khối đầu trang 408 px với bìa 240 × 336 px; ở 360 px ô 156 × 305 px. /ebooks là hub chưa làm lại; làm cùng công thức và cỡ ô của /stories khi tới lượt. (theo dõi: docs/plans/2026-12-23-stories-hub-stage-design.md)
+- [2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table): `apps/web/src/features/ebooks/hooks/use-admin-ebook-chapter.ts` — Xuất bản chương có media từ màn soạn JSON cũng đọc media_assets nên bị 403; cần một RPC trả trạng thái media (migration mới). (theo dõi: 2026-12-24-ebook-chapter-studio-media-status-forbidden)
+- [2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table): `apps/web/src/features/ebooks/hooks/use-admin-chapter-media.ts` — Danh sách trạng thái media của màn soạn chương bị 403 cùng lý do. (theo dõi: 2026-12-24-ebook-chapter-studio-media-status-forbidden)
+- [2026-12-24-rpc-names-test-rereads-every-source-file](#2026-12-24-rpc-names-test-rereads-every-source-file): `apps/web/src: declared-tokens, app-locale-dates, tokens-contrast, in-page-navigation-scroll, published-media-urls, back-navigation (.contract.test.ts)` — Mỗi ca 3,2–3,4 giây trong nhóm, còn dưới mốc nhưng cùng kiểu đọc cả cây nguồn trong ca thử; khi repo lớn thêm sẽ hỏng y như vậy. (theo dõi: Chuyển phần đọc tệp ra lúc nạp test, một PR riêng)
 
 ## Checklist phòng ngừa
 
@@ -178,20 +304,158 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Thao tác sau câu cuối không đổi gì và không báo lỗi lưu ([2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers))
 - [ ] `test`: Ẩn app thì đồng hồ đứng; không bao giờ hiện quá giới hạn ([2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second))
 - [ ] `guard`: Đỏ khi một ExamAudio có key không gồm startSeconds. ([2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment))
+- [ ] `test`: Test giữ lần tải URL ở trạng thái chờ và đòi tài nguyên được coi là có sẵn; chỉ thành thiếu khi kết quả về mà không có nó. ([2026-12-23-ebook-answers-say-missing-media-while-loading](#2026-12-23-ebook-answers-say-missing-media-while-loading))
+- [ ] `test`: Test `use-ebook-reading-anchor.test.ts` chạy thật qua đường `progressiveMount={true}` trên chương 20 trang, kiểm tra rời trang/pagehide trước khi khối đích dựng và kiểm tra `initialTargetPageId` dựng ngay trang đích. ([2026-12-23-ebook-progressive-mount-anchor-overwrite](#2026-12-23-ebook-progressive-mount-anchor-overwrite))
+- [ ] `test`: Test `kgiu-ui10-phase2.test.tsx` khoá hành vi prop `progressiveMount`, `initialTargetPageId` và reset khi đổi chương. ([2026-12-23-ebook-progressive-mount-anchor-overwrite](#2026-12-23-ebook-progressive-mount-anchor-overwrite))
 
 **`ui-regression`** — Giao diện lệch sau khi sửa: cỡ, khoảng cách, căn chỉnh, tràn, dính viền
 
 - [ ] `test`: Kiểm tra StudyCard có Header giữ vạch trong luồng flex và thẻ không có Header không sinh study-card-rule. ([2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus))
 - [ ] `test`: Cấm các class focus-visible:ring-* cạnh tranh trên trường nhập và focus-visible:border-ring trên Button/TabsTrigger/Toggle/Badge. ([2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus))
+- [ ] `process`: Sửa ở việc riêng của trang hỗ trợ (rút chữ hoặc nới ô), rồi đo lại bằng verify:site --route của dòng này; lượt cả site phải đỏ cho tới lúc đó. ([2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut))
+- [ ] `test`: Nút đặt lại đứng ngay sau nhãn của chương, không nằm trong link, và mũi tên là phần tử cuối của hàng. ([2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced))
+- [ ] `guard`: verify:screen hiểu link rỗng phủ cả hàng không che chữ, và vẫn bắt link có nền hay có chữ riêng. ([2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced))
+- [ ] `test`: Test của MyClassesHubStage khoá dòng số là aria-hidden và câu "2 bài cần làm" nằm trong chữ sr-only. ([2026-12-23-class-hub-five-type-sizes-on-phone](#2026-12-23-class-hub-five-type-sizes-on-phone))
+- [ ] `guard`: verify:site (luật SC32, tối đa 4 cỡ chữ ở 360 px) chạy trên bản dựng thật của mọi hub trước khi commit; bản nháp nhiều hướng không thay được lần đo này. ([2026-12-23-class-hub-five-type-sizes-on-phone](#2026-12-23-class-hub-five-type-sizes-on-phone))
+- [ ] `convention`: DESIGN.md, mục "Trang Lớp học", ghi khối tối có cả tiêu đề lẫn con số thì con số là hình (aria-hidden) và câu đọc nằm riêng. ([2026-12-23-class-hub-five-type-sizes-on-phone](#2026-12-23-class-hub-five-type-sizes-on-phone))
+- [ ] `process`: Sửa khi /curated được dựng lại theo công thức khối tối (dải tối cũ sẽ bỏ); đo lại bằng hai lệnh trên. ([2026-12-23-curated-heading-wraps-and-band-spacing](#2026-12-23-curated-heading-wraps-and-band-spacing))
+- [ ] `test`: Viên chuyển cao h-11 cả khối, link lấp đầy và có lớp vùng chạm. ([2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs))
+- [ ] `test`: Viên chuyển khu giáo viên cao h-11 cả khối, link lấp đầy, có lớp vùng chạm, nền bg-chip không viền. ([2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs))
+- [ ] `convention`: Viên chuyển dạng pill (TabsList hoặc bản bằng link) cao 44 px cả khối, viên bên trong 36 px; bản bằng link tự thêm lớp vùng chạm. ([2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs))
+- [ ] `test`: Tên và số thẻ của bìa dừng trước nút "⋯"; hàng chừa chỗ cho vùng chạm của nút; nút nằm trong ô. ([2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name))
+- [ ] `process`: Dựng xong một màn thì chạy verify:site của route ngay, trước khi xem ảnh với dữ liệu mẫu đẹp. ([2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name))
+- [ ] `test`: Dưới 768 px khối tối đứng trước tab; tab, lọc và thêm nằm trong một hàng. ([2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down))
+- [ ] `convention`: Ở hub theo công thức khối tối, trên điện thoại khối tối là phần tử đầu tiên dưới thanh trên; điều hướng phụ và công cụ của danh sách đứng sau nó. Khi xem một hub mới, đặt ảnh cạnh hub đã xong. ([2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down))
+- [ ] `guard`: Luật `table-scroll` coi mọi bảng phải vuốt ngang là lỗi, ở trang mẫu trong gate và ở chương thật. ([2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout))
+- [ ] `guard`: Bước `ebook-layout` của `pnpm gate` dựng trang mẫu có đủ các tổ hợp trên, cho mọi volume, bằng Chromium thật ở 360 và 1440 px; mỗi luật tự kiểm trên một ví dụ hỏng. ([2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout))
+- [ ] `tooling`: Cùng bộ luật chạy trên chương thật trong `grid-ebook.mjs`, nên tổ hợp mới lộ ra ở sách thật được thêm vào trang mẫu bằng đúng luật đã bắt nó. ([2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout))
+- [ ] `guard`: Guard trong architecture-guard.test.ts chặn content-visibility và contain: paint|strict|content trong mọi tệp src/core/styles/*.css, buộc volume tự bật dưới [data-book=<templateKey>]. ([2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility))
+- [ ] `test`: Vẽ dữ liệu mẫu bằng từng tập ngoài KGIU và bằng chế độ đọc, ghim bề rộng ô trống, ★, dạng ngữ pháp, xuống dòng, thẻ ngôn ngữ, nút Kiểm tra, dấu trên lựa chọn, tên bảng. ([2026-12-23-ebook-core-drew-published-books-differently](#2026-12-23-ebook-core-drew-published-books-differently))
+- [ ] `convention`: Hướng dẫn thiết kế: mặc định của Core là hình đang phát hành, kiểu mới do kit bật; trước khi gộp so từng trang với `main` ở hai bề rộng và các trạng thái. ([2026-12-23-ebook-core-drew-published-books-differently](#2026-12-23-ebook-core-drew-published-books-differently))
+- [ ] `test`: Test trong `kgiu-ui4-blockers.test.tsx` kiểm nhánh `given` không có `whitespace-nowrap`, `.eb-f-glue` dính đuôi không khoảng trắng, và `size: line` vẽ `<textarea>`. ([2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width))
+- [ ] `guard`: Bổ sung đo tràn chữ `input`/`textarea` (`scrollWidth > clientWidth`) và vùng chạm ≥ 44 px vào `tools/ebook-pipeline/audit-lab.mjs`. ([2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width))
+- [ ] `test`: Unit test trong `kgiu-ui4-blockers.test.tsx` kiểm `xs` blank, `passage-box` không bật flex, tách dòng ` ` ở `segments`, `columns-2`/`columns-3` và `{{blank}}` trần vs ngoặc. ([2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip))
+- [ ] `guard`: 5 phép đo `UI6-A1..A5` trong `tools/ebook-pipeline/audit-lab.mjs` chạy trên cả 8 chương. ([2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip))
+- [ ] `test`: Test trong `kgiu-ui4-blockers.test.tsx` xác minh `<th scope=rowgroup|row>` sau `rowSpan` với `headerColumns: 2`, `aria-disabled`, `data-action` và `role="status"`. ([2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics](#2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics))
+- [ ] `guard`: Guard tĩnh checkBookCssCoreSpecificityTies trong architecture-guard-css.ts + architecture-guard.test.ts chặn mọi selector trong series/ và volumes/ có độ ưu tiên <= (0,2,0) hoặc ngang/thấp hơn selector Core primitives.css trên cùng phần tử và thuộc tính. ([2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie))
+- [ ] `process`: Mọi ảnh duyệt và đo tự động (audit-lab.mjs, shoot.mjs) phải chạy trên bản build production (VITE_E2E=1) sau khi màn chào tắt hẳn, ghi vào tools/ebook-pipeline/README.md và lessons-learned.md. ([2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie))
+- [ ] `tooling`: `measureLineBreaks` tìm từng `\n` của tài liệu trên trang và báo khi hai bên nằm cùng một dòng hoặc không thấy. ([2026-12-23-ebook-fill-line-breaks-dropped-in-lines](#2026-12-23-ebook-fill-line-breaks-dropped-in-lines))
+- [ ] `test`: `\n` trong `lines[]` thành hàng riêng, tên người nói chỉ hiện một lần. ([2026-12-23-ebook-fill-line-breaks-dropped-in-lines](#2026-12-23-ebook-fill-line-breaks-dropped-in-lines))
+- [ ] `tooling`: `check-layout-fields.mjs` đo mép trái chữ Hàn và dòng dịch của mọi dòng `prose`, lệch quá 1 px là lỗi. ([2026-12-23-ebook-kgiu-bullet-rule-outranked-volume](#2026-12-23-ebook-kgiu-bullet-rule-outranked-volume))
+- [ ] `guard`: Kiểm tự động trong `audit-lab.mjs` đặt `--eb-font-scale: 1.3` và báo lỗi nếu tỷ lệ đoạn chữ co giãn dưới ngưỡng. ([2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale))
+- [ ] `tooling`: `check-layout-fields.mjs` đo mép trái thân câu của mọi bài điền, lệch quá 1 px là lỗi. ([2026-12-23-ebook-kgiu-item-number-width](#2026-12-23-ebook-kgiu-item-number-width))
+- [ ] `tooling`: `measureReadingFlow` so bề rộng ô với tranh thật (`--art-root`). ([2026-12-23-ebook-kgiu-item-picture-column-file-width](#2026-12-23-ebook-kgiu-item-picture-column-file-width))
+- [ ] `test`: Bộ test UI-12; phép đo cần trình duyệt nên nằm ở bộ đo. ([2026-12-23-ebook-kgiu-item-picture-column-file-width](#2026-12-23-ebook-kgiu-item-picture-column-file-width))
+- [ ] `tooling`: `print-detail-checks.mjs` so mép tranh với mép thẻ nối; bỏ luật sửa hoặc đặt tranh rộng hơn thẻ thì đỏ. ([2026-12-23-ebook-kgiu-match-picture-overflow](#2026-12-23-ebook-kgiu-match-picture-overflow))
+- [ ] `tooling`: Chạy `tools/ebook-pipeline/check-visible-text.mjs` trên bản build production cho mọi chương KGIU (1440 & 360 px, `en` & `vi`) để chặn bất kỳ chuỗi in nào trong `document.json` hoặc ô nguồn rỗng bị ẩn bởi `.sr-only`, `display: none`, `visibility: hidden`, `opacity: 0`, `font-size: 0` hoặc hộp 0 px. ([2026-12-23-ebook-kgiu-missing-printed-text](#2026-12-23-ebook-kgiu-missing-printed-text))
+- [ ] `test`: Bộ test `kgiu-ui10-phase1.test.tsx` và `tools/ebook-pipeline/selftest.mjs` khóa chặt hành vi `continuedPrompt`, `NoteCallout` title trên mọi biến thể, ô nguồn rỗng `contents` ở cả `en`/`vi`, và kiểm bộ tách chuỗi của `check-visible-text.mjs`. ([2026-12-23-ebook-kgiu-missing-printed-text](#2026-12-23-ebook-kgiu-missing-printed-text))
+- [ ] `tooling`: `measureLanding` nhảy tới hai trang của mỗi chương và báo khi lệch quá 2 px; bộ đo không còn tắt `content-visibility`. ([2026-12-23-ebook-kgiu-page-jump-lands-off-target](#2026-12-23-ebook-kgiu-page-jump-lands-off-target))
+- [ ] `test`: CSS KGIU không được có `content-visibility` hay `contain-intrinsic-size`. ([2026-12-23-ebook-kgiu-page-jump-lands-off-target](#2026-12-23-ebook-kgiu-page-jump-lands-off-target))
+- [ ] `guard`: `check-layout-fields.mjs` gọi `measureQuestionText`: ở 360 px nhãn chấm nằm dưới đề, sơ đồ câu và bảng tranh không cuộn, bản dịch thẳng chữ Hàn, tên sách một dòng, lời trong tranh từ 15 px. ([2026-12-23-ebook-kgiu-phone-exercise-layout](#2026-12-23-ebook-kgiu-phone-exercise-layout))
+- [ ] `test`: Câu trắc nghiệm có đề xếp nhãn chấm theo cột cho tới khi màn đủ rộng. ([2026-12-23-ebook-kgiu-phone-exercise-layout](#2026-12-23-ebook-kgiu-phone-exercise-layout))
+- [ ] `guard`: `measureQuestionText` kiểm: dấu câu cùng dòng với ô trống, lời thoại thẳng cột, vạch dưới mọi hàng, một cách canh cho mỗi cột, số hàng không ngắt, khung không đè số trang. ([2026-12-23-ebook-kgiu-question-lines-and-table-marks](#2026-12-23-ebook-kgiu-question-lines-and-table-marks))
+- [ ] `test`: Dữ liệu tự viết cho ô trống có dấu nháy, đề hai lời thoại, sơ đồ gạch một phần và ví dụ có dấu (○). ([2026-12-23-ebook-kgiu-question-lines-and-table-marks](#2026-12-23-ebook-kgiu-question-lines-and-table-marks))
+- [ ] `test`: Kiểm thuộc tính `data-wide-tables` của từng tập ở từng chế độ, và mọi luật giữ cột hay vẽ bóng trong CSS của Core phải nằm dưới thuộc tính đó. ([2026-12-23-ebook-kgiu-reading-lost-held-column](#2026-12-23-ebook-kgiu-reading-lost-held-column))
+- [ ] `convention`: Hướng dẫn thiết kế: hành vi phải còn ở chế độ đọc thì khai ở kit và đọc qua thuộc tính của gốc sách, không viết dưới `data-book`. ([2026-12-23-ebook-kgiu-reading-lost-held-column](#2026-12-23-ebook-kgiu-reading-lost-held-column))
+- [ ] `tooling`: `measureReadingFlow`: số đoạn gạch chân, màu các ô đầu hàng, dải tiêu đề so với khối trên, cỡ chữ trong khung. ([2026-12-23-ebook-kgiu-ui11-reading-details](#2026-12-23-ebook-kgiu-ui11-reading-details))
+- [ ] `test`: Gạch chân một phần tử; dải tiêu đề không có lề âm sau khối khác. ([2026-12-23-ebook-kgiu-ui11-reading-details](#2026-12-23-ebook-kgiu-ui11-reading-details))
+- [ ] `test`: `css-variables-guard.test.ts` đỏ khi CSS của gói ebook đọc biến không được định nghĩa mà không có giá trị dự phòng. ([2026-12-23-ebook-kgiu-undefined-css-variable](#2026-12-23-ebook-kgiu-undefined-css-variable))
+- [ ] `tooling`: `check-layout-fields.mjs` đo chính tấm tranh (lưới tranh thì đo cả lưới), lệch quá 3% là lỗi; `--art-root` để đo ảnh thật. ([2026-12-23-ebook-kgiu-width-percent-picture-capped](#2026-12-23-ebook-kgiu-width-percent-picture-capped))
+- [ ] `test`: Với tranh có `widthPercent` ở mọi chỗ đứng (trang, bài tập, tư liệu, ô so sánh, hình có nhãn), không luật định cỡ nào mạnh hơn luật K43. ([2026-12-23-ebook-kgiu-width-percent-picture-capped](#2026-12-23-ebook-kgiu-width-percent-picture-capped))
+- [ ] `guard`: Luật `pill-wrap` và `ending-split` chạy trong gate trên trang mẫu có hộp tip, ghi chú và tiêu đề bảng dài, và trên chương thật trong grid-ebook. ([2026-12-23-ebook-long-title-in-pill-wraps](#2026-12-23-ebook-long-title-in-pill-wraps))
+- [ ] `test`: Tách tiêu đề hộp tip, và giữ dấu gạch với đuôi ngữ pháp mà không đổi chữ. ([2026-12-23-ebook-long-title-in-pill-wraps](#2026-12-23-ebook-long-title-in-pill-wraps))
+- [ ] `test`: Dòng cuối của thẻ đề giữ cùng chiều cao với chip, chữ và điểm. ([2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change))
+- [ ] `guard`: Luật row-misalign của verify-screen chặn hai thẻ cạnh nhau lệch hàng; đo mọi route dùng file đã sửa, không chỉ màn đang làm. ([2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change))
+- [ ] `test`: Phần chân của khối tối và của khung chờ luôn ở hàng 2 của lưới. ([2026-12-23-exam-hub-button-jumps-when-sheet-hides](#2026-12-23-exam-hub-button-jumps-when-sheet-hides))
+- [ ] `convention`: Phần tử của lưới mà hàng xóm có thể ẩn (theo cỡ chữ, bề rộng, lúc tải) phải ghi rõ hàng hoặc cột, không dựa vào xếp ô tự động. ([2026-12-23-exam-hub-button-jumps-when-sheet-hides](#2026-12-23-exam-hub-button-jumps-when-sheet-hides))
+- [ ] `test`: Test của khung khẳng định ba luật — khay của khối tối `mt-3` dưới md và chỉ đè lên từ md; đầu trang phẳng không khay luôn `pb-0 md:pb-0` dù màn truyền lề đáy; `width="reading"` đặt cùng trần bề rộng cho đầu trang và thân trang. ([2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment))
+- [ ] `test`: Test của từng màn — nhãn chi tiết truyện nằm ngoài hàng bìa và đứng trước hàng đó; /search khai cùng trần bề rộng cho đầu và thân; đầu trang /join căn giữa từ md; khay màn Học `mt-3 md:-mt-8`. ([2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment))
+- [ ] `test`: Test của trang kết quả khẳng định nút luyện lại mang nhãn "Luyện lại {count} câu sai, bỏ trống" và biểu tượng của nó có `max-md:hidden`. ([2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment))
+- [ ] `test`: Test của khối việc cần làm khẳng định dòng "Việc N trên M" có `block max-w-full truncate` và không còn `inline-flex`, nên không thể xuống hai dòng. ([2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment))
+- [ ] `convention`: DESIGN.md, mục "Khối tối toàn hệ thống", ghi ba luật của khung; màn không tự thêm lề đáy cho đầu trang phẳng và không thu hẹp thân trang bằng `bodyClassName`. ([2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment))
+- [ ] `process`: Đổi hình học của khung dùng chung thì ngoài `verify:site` cả site còn chụp và nhìn ảnh 360 và 1440 px của mọi màn dùng khung (không chỉ vài màn mẫu) trước khi báo xong, vì bộ đo không có luật cho khoảng trống thừa, góc bo bị che hay mép lệch cột. ([2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment))
+- [ ] `process`: Thu hẹp một khối chứa chữ thì đo các màn dùng khối đó với `--text-size xl` trên nhánh và trên bản build của `origin/main` (cùng danh sách dòng), rồi so tập lỗi; lượt đo cỡ thường không thấy dòng chữ vừa khít. ([2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment))
+- [ ] `guard`: Bảng chia đuôi Cao cấp: mọi ô không ở hàng cuối có vạch dưới, mọi ô không ở cột đầu có vạch trái; dòng chung của bảng so sánh có vạch trên và không có vạch dưới. ([2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule](#2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule))
+- [ ] `guard`: Tiêu chí của thẻ đứng dưới nhau, chữ và lời dịch cùng mép trái. ([2026-12-23-kgiu-compare-card-criteria-mixed-layout](#2026-12-23-kgiu-compare-card-criteria-mixed-layout))
+- [ ] `test`: Nhãn đáp án đúng nằm trong khung xếp dọc cùng chữ của lựa chọn. ([2026-12-23-kgiu-correct-mark-squeezes-option-text](#2026-12-23-kgiu-correct-mark-squeezes-option-text))
+- [ ] `guard`: Ở 360 px, làm và kiểm mọi câu trắc nghiệm rồi so số dòng chữ của từng lựa chọn trước và sau. ([2026-12-23-kgiu-correct-mark-squeezes-option-text](#2026-12-23-kgiu-correct-mark-squeezes-option-text))
+- [ ] `test`: Ba chỗ trống trong một lời dịch đều giữ đủ hai dấu ngoặc. ([2026-12-23-kgiu-later-blank-of-translation-shrinks](#2026-12-23-kgiu-later-blank-of-translation-shrinks))
+- [ ] `guard`: Mọi chỗ trống không tên trong một lời dịch rộng như nhau. ([2026-12-23-kgiu-later-blank-of-translation-shrinks](#2026-12-23-kgiu-later-blank-of-translation-shrinks))
+- [ ] `test`: Chữ trong chú giải có chỗ ngắt sau dấu gạch chéo và giữ nguyên nội dung. ([2026-12-23-kgiu-picture-legend-splits-word](#2026-12-23-kgiu-picture-legend-splits-word))
+- [ ] `guard`: Ở 360 px, không từ nào trong chú giải tranh nằm trên hai dòng, tiếng Anh và tiếng Việt. ([2026-12-23-kgiu-picture-legend-splits-word](#2026-12-23-kgiu-picture-legend-splits-word))
+- [ ] `test`: Bài điền, bài chọn, lựa chọn trong câu và bài nối đều hiện đáp án ở chế độ đọc. ([2026-12-23-kgiu-reading-mode-locks-wrong-answers](#2026-12-23-kgiu-reading-mode-locks-wrong-answers))
+- [ ] `guard`: Chế độ đọc: làm mọi bài, bấm Xem đáp án, đếm đáp án vẽ ra. ([2026-12-23-kgiu-reading-mode-locks-wrong-answers](#2026-12-23-kgiu-reading-mode-locks-wrong-answers))
+- [ ] `test`: Kit đọc nhận ba strategy của sách; tranh của mục mang `eb-item-picture`; lời trùng chữ gốc chỉ hiện một lần. ([2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule](#2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule))
+- [ ] `guard`: `check-layout-fields.mjs --mode reading` đo cỡ tranh, cách cắt, tràn ngang và lời dịch lặp ở Chế độ đọc. ([2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule](#2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule))
+- [ ] `test`: Chỉ ô có câu ví dụ dài mới xin bề rộng dễ đọc. ([2026-12-23-kgiu-reading-table-text-leaves-its-cell](#2026-12-23-kgiu-reading-table-text-leaves-its-cell))
+- [ ] `guard`: Chế độ đọc 360 px: không chữ nào ra khỏi ô, cột câu ví dụ rộng từ 127 px. ([2026-12-23-kgiu-reading-table-text-leaves-its-cell](#2026-12-23-kgiu-reading-table-text-leaves-its-cell))
+- [ ] `guard`: Bộ đo kiểm nhãn sơ đồ một dòng, bề rộng nhãn và chiều cao tranh theo tỉ lệ. ([2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast](#2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast))
+- [ ] `test`: Tranh được đánh dấu đứng theo tỉ lệ của chính nó. ([2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast](#2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast))
+- [ ] `test`: Bảng có ô gộp dọc: chỉ ô của cột đầu thật được giữ lại. ([2026-12-23-kgiu-table-lines-follow-cell-order-not-column](#2026-12-23-kgiu-table-lines-follow-cell-order-not-column))
+- [ ] `guard`: Bấm mọi nút bản dịch: nút nào không làm hiện thêm chữ thì đỏ; khoá `item:` nào có lời mà không vào trang thì đỏ. ([2026-12-23-kgiu-translation-button-and-drawing-disagree](#2026-12-23-kgiu-translation-button-and-drawing-disagree))
+- [ ] `test`: Lời dịch dưới câu, không có nút khi lời chỉ gồm chỗ trống, có nút khi bài không in đề. ([2026-12-23-kgiu-translation-button-and-drawing-disagree](#2026-12-23-kgiu-translation-button-and-drawing-disagree))
+- [ ] `test`: Mở mỗi chương thì trang về đầu đúng một lần. ([2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll))
+- [ ] `test`: Nút sang chương sau gửi giờ bấm; chỗ đọc cũ hơn giờ đó bị bỏ, mới hơn thì giữ. ([2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll))
+- [ ] `guard`: Luật covered-text của verify-screen bắt chữ vẽ tràn khỏi một cột bị ép về 0 px (trước đây loại vì hộp rỗng); có test tái hiện đúng khối đầu trang của /notifications và ca đối chứng nhóm nút chỉ rộng bằng nút. ([2026-12-23-notifications-heading-squeezed-by-actions](#2026-12-23-notifications-heading-squeezed-by-actions))
+- [ ] `test`: Test của InboxView khoá nhóm nút đầu trang có md:w-auto cùng shrink-0. ([2026-12-23-notifications-heading-squeezed-by-actions](#2026-12-23-notifications-heading-squeezed-by-actions))
+- [ ] `test`: Mọi token được đọc bằng var(--tên) hoặc (--tên) phải được khai báo, hoặc nằm trong danh sách do thư viện đặt. ([2026-12-23-pencil-turns-black-after-merge](#2026-12-23-pencil-turns-black-after-merge))
+- [ ] `process`: Khi dựng các hướng cho một hub, đo ô danh sách và khối tối của hub đó cạnh các hub đã làm (/exams, /decks, /stories) và ghi số vào bản thiết kế trước khi gửi ảnh cho chủ dự án. ([2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs))
+- [ ] `test`: Test của StoriesView khoá số cột lưới bìa theo bề rộng (4, 5 từ 1024 px, 7 từ 1280 px), số bìa của hàng thư viện và việc điện thoại dùng hàng với bìa cỡ s; test của StoriesHubStage khoá bìa trong khối tối là vật trang trí nằm trong khối. ([2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs))
+- [ ] `convention`: DESIGN.md, mục "Trang Truyện", ghi cỡ ô và số cột của danh sách truyện để hub làm sau (/ebooks) có con số để theo. ([2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs))
+- [ ] `process`: Sửa ở việc riêng của khung app (chừa chỗ hoặc thu gọn mục ở cỡ chữ lớn), rồi đo bằng verify:screen --widths 768,820 --text-size xl; luật covered của verify-screen đã bắt được lỗi này khi đo đúng bề rộng. ([2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon))
+- [ ] `guard`: Mọi selector `.dark` trong CSS của kit phải loại trừ các lớp giấy sáng; danh sách lớp đọc từ `@custom-variant dark` của index.css nên thêm lớp giấy mới thì guard đỏ. Cấm luôn prefers-color-scheme trong kit. ([2026-12-24-ebook-dark-rules-apply-on-light-reading-paper](#2026-12-24-ebook-dark-rules-apply-on-light-reading-paper))
+- [ ] `test`: Mỗi bảng màu của trình đọc truyện và ebook phải mang đúng lớp tông. ([2026-12-24-ebook-dark-rules-apply-on-light-reading-paper](#2026-12-24-ebook-dark-rules-apply-on-light-reading-paper))
+- [ ] `test`: Lời giảng chỉ hiện một thứ tiếng ở vi và en, khi tắt bản dịch và ở chế độ đọc. ([2026-12-24-ebook-explanation-shown-in-two-languages](#2026-12-24-ebook-explanation-shown-in-two-languages))
+- [ ] `guard`: verify-chapter.ts và deploy-chapter.mjs dừng khi lời giảng chưa phân loại. ([2026-12-24-ebook-explanation-shown-in-two-languages](#2026-12-24-ebook-explanation-shown-in-two-languages))
+- [ ] `test`: Trang ở Chế độ đọc phải mang luật ngắt từ dài ở khung, không ở từng khối. ([2026-12-24-ebook-reading-mode-long-string-overflows](#2026-12-24-ebook-reading-mode-long-string-overflows))
+- [ ] `tooling`: check-layout-fields --mode reading --widths 360 báo trang tràn ngang; chạy cho mỗi chương trước khi nạp. ([2026-12-24-ebook-reading-mode-long-string-overflows](#2026-12-24-ebook-reading-mode-long-string-overflows))
+- [ ] `test`: Hook cuộn lại khi khung đổi, theo khối người đọc đã cuộn tới, và không lưu nhầm khối kế tiếp. ([2026-12-24-ebook-reopen-lands-off-saved-place](#2026-12-24-ebook-reopen-lands-off-saved-place))
+- [ ] `test`: Màn đọc cuộn tới khối đã lưu sau khi khung thật của tập sách đã vẽ. ([2026-12-24-ebook-reopen-lands-off-saved-place](#2026-12-24-ebook-reopen-lands-off-saved-place))
+- [ ] `test`: Mọi kiểu bảng cuộn trên điện thoại phải có min-width cho cột trong responsive.css. ([2026-12-24-ebook-rule-table-squashed-by-short-words](#2026-12-24-ebook-rule-table-squashed-by-short-words))
+- [ ] `tooling`: Bài mới đo bằng reading-rules.mjs ở mọi ngôn ngữ của sách, không chỉ ngôn ngữ in. ([2026-12-24-ebook-rule-table-squashed-by-short-words](#2026-12-24-ebook-rule-table-squashed-by-short-words))
+- [ ] `process`: Khi đặt `Empty` trong thẻ `flush`, thẻ mang lề `max-md:px-5`; chạy lại câu tìm ở mục similar khi thêm màn trống mới. ([2026-12-24-empty-text-touches-card-edge-on-phone](#2026-12-24-empty-text-touches-card-edge-on-phone))
+- [ ] `test`: Test của hàng lời chào giữ lời chào và tên ở hai dòng trên điện thoại. ([2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360](#2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360))
+- [ ] `process`: Khi sửa, đo lại /study ở 360, 390 và 412 px với 2 và 3 việc trên cả nhánh và `main`; mọi chữ `main` hiện đủ thì nhánh cũng phải hiện đủ, và nút chính với cụm mũi tên cùng một hàng. ([2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360](#2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360))
+- [ ] `process`: Đổi bề rộng của một khung dùng chung thì so ảnh với `main` cho mọi nơi dùng trước khi báo xong; verify:site không coi chữ bị cắt bằng dấu ba chấm là lỗi. ([2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360](#2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360))
+- [ ] `guard`: check-layout-fields đo tương phản mọi chữ của chương thật với nền của nó, từng bản dịch, nền sáng và tối; dưới 3:1 là sai. Chữ trên tranh hay nét vẽ không được đo, phải nhìn ảnh. ([2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background))
+- [ ] `test`: Trang thử có chữ chìm, chữ mờ, chữ trên tranh, nút tắt; luật phải báo đúng chữ chìm ở đúng nền. ([2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background))
+- [ ] `process`: Chờ chủ dự án chọn số mức cỡ chữ. Gộp còn một mức to thì mức đó dùng `large-type:` và `--spacing` cố định, và `--text-size` của verify-screen phải nhận đủ mọi mức có trong Cài đặt (test đối chiếu với TEXT_SIZES của app). Giữ bốn mức thì bật `large-type:` cho cả `lg` và đo thêm `lg`. ([2026-12-24-large-text-level-unmeasured-cuts-titles](#2026-12-24-large-text-level-unmeasured-cuts-titles))
+- [ ] `test`: Test của StageNotice giữ tiêu đề rộng hết khối và hình ở hàng của câu dẫn trên điện thoại. ([2026-12-24-short-title-wraps-beside-picture-in-notice](#2026-12-24-short-title-wraps-beside-picture-in-notice))
+- [ ] `process`: Script đo tạm một màn dùng lại hàm của scripts/verify-screen-*.mjs thay vì chỉ kiểm một điều. ([2026-12-24-short-title-wraps-beside-picture-in-notice](#2026-12-24-short-title-wraps-beside-picture-in-notice))
+- [ ] `test`: Toast nằm trên lớp mờ và nội dung của AlertDialog, Dialog, Sheet; đóng toast không đóng hộp thoại. ([2026-12-24-toast-hidden-behind-dialog-scrim](#2026-12-24-toast-hidden-behind-dialog-scrim))
 
 **`verification-gap`** — Kiểm chứng sai hoặc thiếu: ảnh gây hiểu lầm, chưa chụp, đo sai, báo xong khi chưa kiểm
 
 - [ ] `process`: Thêm hoặc đổi tên thư mục skill thì chạy node scripts/check-ui.mjs trước merge và hỏi chủ dự án để thêm tên vào ALLOWED_SKILLS. ([2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list))
 - [ ] `process`: Điều tra riêng từng nhóm; không nới ngưỡng hay tắt test để lượt đêm xanh. ([2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size))
+- [ ] `guard`: Guard có sẵn chặn mảng số mới trong ui/ và screens/ tới khi được ghi lý do. ([2026-12-23-answer-sheet-numbers-fail-choice-list-guard](#2026-12-23-answer-sheet-numbers-fail-choice-list-guard))
+- [ ] `process`: Kế hoạch có tạo file mới trong ui/ hoặc screens/ thì bước kiểm của việc đó chạy thêm src/shared/lib và src/shared/styles, nơi đặt các contract test quét cả repo. ([2026-12-23-answer-sheet-numbers-fail-choice-list-guard](#2026-12-23-answer-sheet-numbers-fail-choice-list-guard))
+- [ ] `test`: Test của trang kết quả khẳng định nhãn nút luyện lại có cả "sai" và "bỏ trống" (dẫn TPK-CLI-57 trong tên test), nên rút mất một ý sẽ đỏ. ([2026-12-23-drill-label-shortened-against-spec-wording](#2026-12-23-drill-label-shortened-against-spec-wording))
+- [ ] `process`: Trước khi đổi chữ của một nút hay tiêu đề, chạy `rg -n "<chuỗi cũ>" docs/product docs/screens DESIGN.md`; chuỗi được một luật trích thì giữ đủ ý của luật và sửa tên trong luật cùng thay đổi. ([2026-12-23-drill-label-shortened-against-spec-wording](#2026-12-23-drill-label-shortened-against-spec-wording))
+- [ ] `guard`: 5 guard tĩnh G-a..G-e trong architecture-guard.test.ts + architecture-guard-checks.ts (kèm ca vi phạm cố ý cho từng luật) chặn token riêng trong Core, AST đọc appearance trong Core, vượt trần dòng, thành viên boolean trên *Strategy và selector bám thẻ con trong series/volume CSS. ([2026-12-23-ebook-core-book-presentation-leak](#2026-12-23-ebook-core-book-presentation-leak))
+- [ ] `convention`: Bổ sung mục 2026-12-23 vào ADR-0011, cập nhật ebook-core-strategy-design.md và thêm bảng 'Muốn thêm kiểu trình bày thì sửa ở đâu' vào book-design-guide.md. ([2026-12-23-ebook-core-book-presentation-leak](#2026-12-23-ebook-core-book-presentation-leak))
+- [ ] `process`: Sửa CSS của kit cũng chạy đủ test kit (`all.sh`, khoảng 50 giây) trước commit; máy kiểm kiến trúc là test chặn. ([2026-12-23-ebook-kgiu-css-names-core-utility](#2026-12-23-ebook-kgiu-css-names-core-utility))
+- [ ] `test`: Test kit đọc `DEV_MARKERS` của `check-production-bundle.mjs` và chặn mọi dấu đó trong mã nguồn kit, không cần build. ([2026-12-23-ebook-kgiu-dev-marker-in-bundle](#2026-12-23-ebook-kgiu-dev-marker-in-bundle))
+- [ ] `test`: Selftest đối chiếu mọi thuộc tính `data-*` trong bộ chọn của các công cụ đo với mã nguồn kit và app; tên không có thật thì đỏ. ([2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector))
+- [ ] `tooling`: `check-layout-fields.mjs` báo lỗi khi bài có câu hỏi mà không đo được hàng nào, thay vì bỏ qua. ([2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector))
+- [ ] `process`: Luật đo mới phải đỏ ít nhất một lần khi phá hình trước khi commit, kể cả luật thêm sau lượt phá chung. Khung đem so phải không co theo thứ được đo. ([2026-12-23-ebook-print-check-shrinking-column](#2026-12-23-ebook-print-check-shrinking-column))
+- [ ] `test`: Test bấm vào nội dung sách trên trang đọc phải gọi `volumeKitDrawn()` trước khi lấy phần tử. ([2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load))
+- [ ] `test`: Selftest có ca khoá lạ ở gốc tài liệu, payload và dòng (gộp đúng số lần) phải bị từ chối, và ca schema thêm giá trị mặc định phải được chấp nhận. ([2026-12-23-ebook-strict-guard-stripped-keys](#2026-12-23-ebook-strict-guard-stripped-keys))
+- [ ] `test`: Khi sửa, thêm RPC trả trạng thái media cho người có quyền stories.edit, kèm test SQL dưới vai trò authenticated, và bỏ select thẳng media_assets. ([2026-12-24-ebook-chapter-studio-media-status-forbidden](#2026-12-24-ebook-chapter-studio-media-status-forbidden))
+- [ ] `process`: App gọi RPC hoặc cột mới thì áp migration trước khi merge vào main; chủ dự án bảo merge mà migration chưa áp thì hỏi việc áp trước. ([2026-12-24-ebook-publish-client-shipped-before-migration](#2026-12-24-ebook-publish-client-shipped-before-migration))
+- [ ] `test`: Test màn dùng client từ chối mọi lệnh đọc media_assets như server thật, không giả lập hàm đọc. ([2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table))
+- [ ] `test`: Mọi tên khối trong check-visible-text.mjs phải là khối có thật của schema. ([2026-12-24-ebook-visible-text-skips-headings](#2026-12-24-ebook-visible-text-skips-headings))
+- [ ] `process`: Công cụ đo có tham số trạng thái (ngôn ngữ, cỡ chữ, ngoại tuyến) phải tự kiểm trang đã vào đúng trạng thái đó và báo đỏ khi không. ([2026-12-24-locale-measurement-ran-in-vietnamese](#2026-12-24-locale-measurement-ran-in-vietnamese))
+- [ ] `test`: Proxy giả trả lời chậm 200 ms nên bước chờ không có tác dụng làm test đỏ mọi lần, không tuỳ tốc độ máy. ([2026-12-24-shared-worker-test-waits-on-misread-ellipsis](#2026-12-24-shared-worker-test-waits-on-misread-ellipsis))
 
 **`performance`** — Hiệu năng: giả định nhanh hơn mà đo không đúng, hoặc chậm đi
 
 - [ ] `test`: View của màn làm bài không vẽ lại theo từng giây của đồng hồ. ([2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second))
+- [ ] `test`: Lưu lại cùng nội dung không ghi dòng nào; mỗi loại thay đổi chỉ ghi đúng dòng của nó. ([2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph))
+- [ ] `test`: Vẽ lại với callback và tập mới nhưng nội dung như cũ không vẽ lại đoạn nào; mỗi loại thay đổi chỉ vẽ lại một phần chương. ([2026-12-23-reader-redraws-whole-chapter-on-scroll](#2026-12-23-reader-redraws-whole-chapter-on-scroll))
+- [ ] `test`: useChapterBlocks trả về cùng một đối tượng khi các dòng không đổi. ([2026-12-23-reader-redraws-whole-chapter-on-scroll](#2026-12-23-reader-redraws-whole-chapter-on-scroll))
+- [ ] `guard`: Mọi câu đọc đóng gói được EXPLAIN trên schema dạng PowerSync; LEFT JOIN quét cả bảng (trừ danh mục ngôn ngữ) làm test đỏ. ([2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds))
+- [ ] `convention`: Hướng dẫn SQL đóng gói ghi rõ không LEFT JOIN theo cột khác id, dùng subquery hoặc JOIN. ([2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds))
 
 **`data-integrity`** — Dữ liệu sai, mất, trùng, không đồng bộ
 
@@ -203,10 +467,14 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `convention`: Luật TPK-CLI-62. ([2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off))
 - [ ] `test`: Rời màn rồi mở lại vẫn còn bài; lưu xong thì nháp trên máy được xoá. ([2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave))
 - [ ] `convention`: Luật TPK-CLI-63. ([2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave))
+- [ ] `test`: Unit test trong `kgiu-core-c5-c8-c9.test.tsx` phủ hàng chỉ có `cell.lines`, hàng trộn chữ thường với `cell.lines` và hàng thường. ([2026-12-23-ebook-core-cue-table-cell-lines-row-key](#2026-12-23-ebook-core-cue-table-cell-lines-row-key))
 
 **`a11y`** — Truy cập: nhãn, focus, tương phản
 
 - [ ] `test`: Hover tooltip assertions in deck-detail-view.test.tsx cover every icon-only action and mastery indicator in the deck card list. ([2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips))
+- [ ] `test`: Test trong `kgiu-ui4-blockers.test.tsx` phủ bài có câu `given` đứng đầu, câu 2 ô, `sourceLabel` `(6)`/`(7)`, đếm câu khi hiện đáp án và trạng thái `FillChoiceSegment`. ([2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading))
+- [ ] `guard`: Phép kiểm tương tác A1 trong `tools/ebook-pipeline/audit-lab.mjs` tự điền sai, chấm và bấm `Xem đáp án` trên SC 294, TC 180 và CC 40. ([2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading))
+- [ ] `test`: Unit test `ebook-media-meta.test.ts` xác nhận `buildDocumentMediaMetaResolver` ưu tiên bản dịch `alt` khi bật dịch và trả `alt` gốc khi tắt dịch. ([2026-12-23-ebook-reader-missing-resolve-media-meta](#2026-12-23-ebook-reader-missing-resolve-media-meta))
 
 **`compat`** — Trình duyệt, thiết bị, môi trường chạy
 
@@ -218,6 +486,11 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Test nhận phiên lời mời, từ chối khi đang đăng nhập, từ chối fragment loại khác. ([2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback))
 - [ ] `test`: Test tự đặt trạng thái mất cảm ứng qua CDP nên không phụ thuộc phiên bản Chromium. ([2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug))
 
+**`tooling`** — Dùng sai công cụ, lệnh, môi trường
+
+- [ ] `test`: Không script nào của pipeline ghi thư mục của một máy; thiếu workspace thì báo lỗi rõ. ([2026-12-23-ebook-layout-check-defaults-to-one-machine](#2026-12-23-ebook-layout-check-defaults-to-one-machine))
+- [ ] `test`: Trang mẫu có nội dung bị cắt thật, nội dung trong khung vuốt, khung vuốt quá rộng và phần chỉ dành cho máy đọc màn hình. ([2026-12-24-ebook-verify-live-flags-swipeable-tables](#2026-12-24-ebook-verify-live-flags-swipeable-tables))
+
 **`other`** — Không thuộc nhóm nào ở trên (dùng hiếm, thêm nhóm nếu lặp lại)
 
 - [ ] `guard`: Dùng --fail-if-no-match để dừng khi bộ lọc không chọn package. ([2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter))
@@ -225,6 +498,19 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Bảng ca ngoặc, ngoặc toàn góc, đáp án chỉ có ngoặc, phần tuỳ chọn ([2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong))
 - [ ] `test`: Bài quá dài hiện đúng lý do và không gọi lưu. ([2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error))
 - [ ] `convention`: Luật TPK-CLI-64. ([2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error))
+- [ ] `process`: Sửa ở việc riêng của danh sách thẻ rồi đo lại route bằng verify:site --route; lượt đêm đang phải đỏ ở route này. ([2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges))
+- [ ] `test`: Mỗi hình chỉ dùng token --still-*, không gradient, filter hay màu trần, nên kiểu bóng nhựa không quay lại được. ([2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish))
+- [ ] `convention`: Luật Loại A của skill nêu tỷ lệ vật thật, hai mặt sáng tối và cổng 6 hình mẫu có hình đang dùng đặt cạnh để so. ([2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish))
+- [ ] `guard`: `check-layout-fields.mjs` gọi `measureCompareCards`: mỗi thẻ phải có đúng tiêu đề, tiêu chí và giá trị của cột tương ứng trong bảng rộng cùng khối. ([2026-12-23-ebook-kgiu-compare-cards-wrong-column](#2026-12-23-ebook-kgiu-compare-cards-wrong-column))
+- [ ] `test`: Bảng tự viết có `rowSpan`, `colSpan`, tiêu đề gộp và tiêu chí hai tầng chạy qua cùng phép so. ([2026-12-23-ebook-kgiu-compare-cards-wrong-column](#2026-12-23-ebook-kgiu-compare-cards-wrong-column))
+- [ ] `convention`: Quy ước test của app web: kết quả nằm sau một `import()` động thì nạp module đó trong `beforeAll`, không tăng timeout. ([2026-12-23-ebook-tests-race-volume-import](#2026-12-23-ebook-tests-race-volume-import))
+- [ ] `process`: Tái hiện khi máy bận rồi đổi chỗ chờ theo thời gian thành chờ theo điều kiện; không tăng timeout để che. ([2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load))
+- [ ] `test`: Test của khung khẳng định khung bọc của đầu trang phẳng có `overflow-x-clip` và khay của khối tối giữ `mx-4` trên điện thoại. ([2026-12-23-shared-shell-geometry-change-breaks-two-screens](#2026-12-23-shared-shell-geometry-change-breaks-two-screens))
+- [ ] `process`: Sửa lề, bề rộng hay vị trí trong `shared/ui/page-shells.tsx` thì chạy `pnpm verify:site --final yes` cho cả site (gồm route quản trị dùng lại view của người học) trước khi commit, không chỉ các màn mẫu. ([2026-12-23-shared-shell-geometry-change-breaks-two-screens](#2026-12-23-shared-shell-geometry-change-breaks-two-screens))
+- [ ] `test`: Server từ chối xuất bản sách chưa có chương phát hành hoặc chưa có ngôn ngữ dịch xuất bản, qua cả fc_ebooks_publish_book lẫn fc_ebooks_upsert_book. ([2026-12-24-ebook-admin-no-book-publish](#2026-12-24-ebook-admin-no-book-publish))
+- [ ] `test`: Trang cuốn sách có nút xuất bản với hộp kiểm tra; form sửa chỉ có "Đã xuất bản" khi sách đã xuất bản. ([2026-12-24-ebook-admin-no-book-publish](#2026-12-24-ebook-admin-no-book-publish))
+- [ ] `convention`: Test quét toàn repo đọc tệp một lần lúc nạp, không đọc trong từng ca. ([2026-12-24-rpc-names-test-rereads-every-source-file](#2026-12-24-rpc-names-test-rereads-every-source-file))
+- [ ] `process`: Test hết giờ trong gate mà chạy riêng thì xanh thì chạy lại cả nhóm khi máy rảnh và đo từng phần trước khi kết luận là do máy bận. ([2026-12-24-rpc-names-test-rereads-every-source-file](#2026-12-24-rpc-names-test-rereads-every-source-file))
 
 ### Lỗi nghiệp vụ
 
@@ -233,6 +519,24 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Back khi đang làm hiện hộp hỏi; đồng ý thì đi đúng nơi Back định tới. ([2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking))
 - [ ] `convention`: Luật TPK-CLI-61. ([2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking))
 - [ ] `test`: Có lượt đang làm thì hỏi; làm tiếp giữ lượt, làm lại tạo lượt mới. ([2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt))
+
+**`rule-ambiguity`** — Luật chưa rõ hoặc mâu thuẫn nên làm sai: kèm cách luật được làm rõ
+
+- [ ] `test`: Mỗi hộp 0..7 vẽ một số đoạn khác nhau và "đã thuộc" khác hộp 7. ([2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales))
+- [ ] `test`: Tiến độ giữ từng hộp một hàng riêng, hộp 1 không gộp với Mới. ([2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales))
+- [ ] `convention`: business-rules §5 ghi summarizeSrsBox là nguồn duy nhất của số đoạn, cấm quy đổi hộp sang thang khác. ([2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales))
+
+**`rule-gap`** — Luật chưa có cho tình huống này
+
+- [ ] `test`: Tới cuối chương thì ghi ngay, cuộn ngược lên vẫn giữ dấu đã đọc. ([2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position))
+- [ ] `test`: Chương đã đọc tính trọn trong % của truyện dù chỗ đọc ở đâu. ([2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position))
+- [ ] `test`: Bản ghi trước lần đặt lại không đưa dấu đã đọc trở lại; đọc lại sau đó thì tính. ([2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position))
+
+**`scope-miss`** — Thiếu hoặc thừa chức năng so với phạm vi đã chốt
+
+- [ ] `test`: Test của StageNotice và của từng hub kiểm khối tối và nút đặc màu ở trạng thái trống và lỗi. ([2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed](#2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed))
+- [ ] `convention`: DESIGN.md mục "Khối tối toàn hệ thống" ghi mọi mục menu có khối tối ở mọi trạng thái. ([2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed](#2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed))
+- [ ] `process`: Bản thiết kế một hub liệt kê mọi trạng thái trong sổ màn và ảnh gửi duyệt có cả màn trống và màn lỗi. ([2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed](#2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed))
 
 ## Chi tiết từng lỗi
 
@@ -1153,6 +1457,3510 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `convention`: Luật TPK-CLI-63. (`docs/product/features/topik-exam-client.md`)
 - **File liên quan:** `apps/web/src/features/exams/hooks/use-exam-writing.ts`, `apps/web/src/features/exams/data/writing-drafts.ts`
 - **Thẻ:** `draft`, `writing`
+
+<a id="2026-12-23-admin-support-search-placeholder-cut"></a>
+### 2026-12-23-admin-support-search-placeholder-cut — Ô tìm ở trang hỗ trợ của admin cắt chữ gợi ý "Tìm theo tên hoặc e-mail" ở 1440 px
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · OPEN
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** admin, support
+- **Triệu chứng:**
+  /admin/support có hội thoại đang mở, 1440 px, sáng và tối: chữ gợi ý cần 198 px mà ô chỉ có 185 px nên bị cắt cuối.
+- **Phát hiện thế nào:**
+  verify:site --site all --final yes trên nhánh trang Luyện thi: 196/199 dòng sạch. Đo lại đúng dòng này trên bản build của main (1edbf9d) ra cùng lỗi, nên không do nhánh đó.
+- **Phòng ngừa:**
+  - `process`: Sửa ở việc riêng của trang hỗ trợ (rút chữ hoặc nới ô), rồi đo lại bằng verify:site --route của dòng này; lượt cả site phải đỏ cho tới lúc đó.
+- **File liên quan:** `apps/web/src/features/support/ui/support-admin-inbox.tsx`
+- **Thẻ:** `verify-site`, `placeholder`, `admin`
+
+<a id="2026-12-23-answer-sheet-numbers-fail-choice-list-guard"></a>
+### 2026-12-23-answer-sheet-numbers-fail-choice-list-guard — Tờ 답안지 vẽ trong ui/ có mảng số, làm đỏ guard "danh sách lựa chọn nằm cùng luật kiểm"
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Gate (typecheck, lint, build, CI)
+- **Khu vực:** exams
+- **Triệu chứng:**
+  pnpm gate đỏ ở src/shared/lib/ui-choice-lists.contract.test.ts vì ANSWERS và CHOICES của exam-format-sheets.tsx, dù 901 test của features/exams và shared/ui/objects đều xanh.
+- **Nguyên nhân trực tiếp:**
+  Guard quét mọi mảng số viết hoa trong ui/ và screens/, chỉ bỏ qua tên có trong DRAWING_ONLY; hai mảng dùng để vẽ tờ giấy chưa được ghi ở đó.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao guard đỏ? File mới có hai mảng số trong ui/ mà không có trong danh sách chỉ để vẽ.
+  2. Vì sao tới gate mới biết? Bốn việc sau khi tạo file chỉ chạy test của features/exams và shared/ui/objects.
+  3. Vì sao chỉ chạy hai thư mục đó? Kế hoạch ghi lệnh test theo thư mục được sửa, không ghi các contract test quét cả repo.
+- **Nguyên nhân gốc:**
+  Kế hoạch chọn test theo thư mục được sửa, trong khi luật của repo nằm ở contract test đặt ngoài thư mục đó.
+- **Cách sửa:**
+  CHOICES thay bằng số lượng CHOICE_COUNT; ANSWERS ghi vào DRAWING_ONLY kèm lý do, cùng kiểu BLANK_OPTIONS của ExamPaper.
+- **Phát hiện thế nào:**
+  pnpm gate chạy cả bộ test sau khi merge origin/main, trước khi mở PR.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `none` — Không ảnh hưởng nơi nào khác (đã kiểm phạm vi sửa)
+  - Ảnh hưởng: Chỉ cách khai báo số trong hình vẽ; SVG vẽ ra không đổi
+  - Đã kiểm: src/shared/lib và exam-format-card.test.tsx xanh; pnpm gate chạy lại.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `npx vitest run src/shared/lib (guard quét mọi file của ui/ và screens/)`
+  - Kết luận: Sau khi sửa guard không còn báo file nào.
+- **Phòng ngừa:**
+  - `guard`: Guard có sẵn chặn mảng số mới trong ui/ và screens/ tới khi được ghi lý do. (`apps/web/src/shared/lib/ui-choice-lists.contract.test.ts`)
+  - `process`: Kế hoạch có tạo file mới trong ui/ hoặc screens/ thì bước kiểm của việc đó chạy thêm src/shared/lib và src/shared/styles, nơi đặt các contract test quét cả repo.
+- **File liên quan:** `apps/web/src/features/exams/ui/exam-format-sheets.tsx`, `apps/web/src/shared/lib/ui-choice-lists.contract.test.ts`
+- **Thẻ:** `contract-test`, `gate`, `exams`
+
+<a id="2026-12-23-card-box-shown-on-two-scales"></a>
+### 2026-12-23-card-box-shown-on-two-scales — Thẻ hiện mức thuộc 5 nấc cạnh hộp ôn 1..7, và số nấc khác nhau giữa danh sách thẻ và Tiến độ
+
+- **Loại:** Lỗi nghiệp vụ · nhóm `rule-ambiguity` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `spec-rule-gap`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** decks, stats, srs, shared-ui
+- **Luật liên quan:** business-rules.md §1.1 (hộp 1..7); business-rules.md §5 Hộp ôn của N thẻ (chủ dự án 2026-12-23)
+- **Người dùng nói:**
+  > Dự án có vẻ đang có lẫn lộn giữa 2 khái niệm 5 nấc và 7 box trong app. Thiết kế ban đầu là 7box
+- **Triệu chứng:**
+  Một hàng thẻ hiện "2/5" cạnh nhãn "Hộp 4". Thẻ ở hộp 3 là 2 nấc ở danh sách thẻ và Tìm kiếm nhưng 1 nấc ở Tiến độ; hộp 6 là 4 và 3.
+  Thẻ ở hộp 1 hiện 0 nấc như thẻ mới; ở danh sách thẻ, lên hộp 3→4 và 6→7 không đổi thanh.
+- **Nguyên nhân trực tiếp:**
+  cardMasteryPercent (decks) tính hộp ÷ 7, còn Tiến độ đọc srs_boxes.progress_percent (hộp ÷ 8); cả hai rồi bị làm tròn xuống thang 5 nấc 20 %.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao hai số khác nhau? Mỗi màn tự đổi hộp ra phần trăm bằng công thức riêng rồi mới đổi ra nấc.
+  2. Vì sao phải đổi? Thanh có 5 đoạn vì kế thừa hoa nhớ năm cánh, trong khi lịch ôn có 7 hộp.
+  3. Vì sao thang 5 còn lại khi bỏ hoa? ADR 0007 giữ luật cũ và chỉ đổi hình vẽ, không đối chiếu với bộ hộp ở business-rules §1.1.
+  4. Vì sao không ai thấy? Luật không nói thanh lấy số từ đâu, nên không có một nguồn duy nhất để test giữa các màn.
+- **Nguyên nhân gốc:**
+  Luật hiển thị thêm một thang thứ hai cho cùng một dữ liệu mà không chỉ định nguồn tính duy nhất và không đối chiếu với bộ hộp SRS.
+- **Cách sửa:**
+  Bỏ thang 5 nấc. Hàng thẻ và kết quả tìm kiếm mang thẳng vị trí hộp, Tiến độ đếm theo srs_boxes.position; số đoạn lấy từ summarizeSrsBox. Sửa business-rules §5, ADR 0007 điều 2, DESIGN.md.
+- **Phát hiện thế nào:**
+  Chủ dự án báo; tính lại hai công thức cho hộp 1..7 bằng node rồi so kết quả.
+- **Vì sao lọt qua các kiểm tra:**
+  Test của từng công thức chỉ kiểm công thức đó, không test nào so cùng một thẻ giữa hai màn; test của danh sách thẻ khẳng định "Hộp 1" và "0 nấc" cùng lúc mà coi là đúng.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Hàng thẻ ở trang bộ thẻ, kết quả tìm kiếm, khối hộp ôn ở Tiến độ. Không đổi lịch ôn, schema hay cách ghi tiến độ.
+  - Đã kiểm: Unit và integration test của decks, stats, srs; verify:screen các route /decks/$deckId, /search, /stats ở 360 và 1440 px, sáng và tối.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'progressPercent|\* 100\)' apps/web/src/features/{srs,review,study,catalogue,decks,stats,home}`
+  - `not_applicable` apps/web/src/features/srs/domain/box-maturity.ts: progressPercent làm tròn khác progress_percent của DB nhưng không nơi nào hiển thị; màn Ôn tập chỉ dùng index.
+  - `not_applicable` apps/web/src/features/review/screens/review-content.tsx: Hiện progress_percent của DB kèm "Hộp n/7", đúng §1.1.
+  - `not_applicable` apps/web/src/features/exams/domain/mistake-srs.ts: Sổ lỗi luyện thi có lịch 5 hộp riêng cho câu thi (WBS-EXM-P2-03), không phải thẻ từ vựng; chủ dự án được báo, giữ nguyên.
+- **Phòng ngừa:**
+  - `test`: Mỗi hộp 0..7 vẽ một số đoạn khác nhau và "đã thuộc" khác hộp 7. (`apps/web/src/shared/ui/objects/box-meter.test.tsx`)
+  - `test`: Tiến độ giữ từng hộp một hàng riêng, hộp 1 không gộp với Mới. (`apps/web/src/features/stats/domain/box-counts.test.ts`)
+  - `convention`: business-rules §5 ghi summarizeSrsBox là nguồn duy nhất của số đoạn, cấm quy đổi hộp sang thang khác.
+- **File liên quan:** `apps/web/src/features/decks/screens/deck-card-rows.ts`, `apps/web/src/features/decks/screens/search-model.ts`, `apps/web/src/features/decks/ui/deck-card-row.tsx`, `apps/web/src/features/decks/ui/search-results.tsx`, `apps/web/src/features/stats/domain/box-counts.ts`, `apps/web/src/features/stats/data/stats-reader.ts`, `apps/web/src/shared/ui/objects/box-meter.tsx`, `apps/web/src/features/srs/domain/box-position.ts`
+- **Thẻ:** `srs`, `box`, `mastery`, `two-sources`
+
+<a id="2026-12-23-chapter-reset-button-misplaced"></a>
+### 2026-12-23-chapter-reset-button-misplaced — Nút đặt lại tiến độ chương nằm xấu ở cuối hàng, ngang hàng với mũi tên và lặp ở mọi dòng
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `unmeasured-assumption`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** stories
+- **Người dùng nói:**
+  > Cái vị trí nút reset đặt xấu thế?
+- **Triệu chứng:**
+  Trên điện thoại, mỗi hàng chương có hai biểu tượng tím cạnh nhau ở cuối hàng; mũi tên bị đẩy vào trong và tên chương hẹp lại.
+- **Nguyên nhân trực tiếp:**
+  Nút dùng biến thể ghost màu link, đặt thành một cột 44 px riêng bên ngoài link của hàng, sau mũi tên.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao nhìn xấu? Hành động hiếm dùng có cùng màu, cùng cỡ và đứng cạnh mũi tên của việc chính.
+  2. Vì sao nó đứng ở cuối hàng? Cả hàng là một link, không đặt được nút bên trong, nên nút bị đẩy ra ngoài.
+  3. Vì sao không đổi cấu trúc hàng? Agent chọn cách ít sửa nhất rồi coi bố cục là đạt.
+  4. Vì sao không bị chặn? Ảnh kiểm chỉ có dữ liệu nhẹ, không có trường hợp mọi hàng đều có nút.
+- **Nguyên nhân gốc:**
+  Thêm hành động phụ vào hàng danh sách theo chỗ dễ đặt nhất, và duyệt ảnh với dữ liệu không giống người dùng thật.
+- **Cách sửa:**
+  Nút nằm ngay sau nhãn "Đã đọc" hoặc "Đang đọc", màu chữ phụ, biểu tượng 16 px, vùng chạm vẫn 44 px. Một link phủ cả hàng nên bấm đâu cũng mở chương; mũi tên trở lại mép phải ở mọi hàng, bỏ cột trống.
+- **Phát hiện thế nào:**
+  Người dùng gửi ảnh chụp production với truyện có mọi chương đã đọc.
+- **Vì sao lọt qua các kiểm tra:**
+  Agent có xem ảnh 360 px nhưng dữ liệu mẫu chỉ có vài chương đã đọc và tên ngắn, và chỉ soát thẳng hàng, vùng chạm, tràn; không soát việc phụ có nổi bằng việc chính không (DESIGN.md luật 3).
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Hàng chương ở trang truyện, gồm mở chương, viền focus và tên đọc cho trình đọc màn hình (nhãn trạng thái chuyển sang phần mô tả của link).
+  - Đã kiểm: Unit test của stories; đo trên Chromium ở 360 và 1440 px cho mũi tên cùng một toạ độ x ở mọi hàng, bấm nút mở hộp hỏi, bấm mép phải hàng mở chương.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'ChevronRightIcon' apps/web/src/features -l | xargs rg -ln 'size="icon"'`
+  - Kết luận: Đã xem từng file khớp. Nút biểu tượng ở các file đó là nút chuyển slide hoặc tháng, nút trên thanh, hoặc menu của hàng bảng; mũi tên cùng file nằm ở nút hay hàng khác, không đứng cạnh nút phụ.
+- **Phòng ngừa:**
+  - `test`: Nút đặt lại đứng ngay sau nhãn của chương, không nằm trong link, và mũi tên là phần tử cuối của hàng. (`apps/web/src/features/stories/ui/story-page-view.test.tsx`)
+  - `guard`: verify:screen hiểu link rỗng phủ cả hàng không che chữ, và vẫn bắt link có nền hay có chữ riêng. (`scripts/verify-screen-covered-text.test.mjs`)
+- **File liên quan:** `scripts/verify-screen-covered-text.mjs`, `apps/web/src/features/stories/ui/story-chapter-list.tsx`
+- **Thẻ:** `layout`, `row`, `secondary-action`, `reset`
+
+<a id="2026-12-23-chapter-save-rewrites-every-paragraph"></a>
+### 2026-12-23-chapter-save-rewrites-every-paragraph — Lưu chương truyện ghi lại mọi đoạn dù không đổi, máy người đọc tải lại cả chương
+
+- **Loại:** Lỗi kỹ thuật · nhóm `performance` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `partial-rollout`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** stories, database, powersync
+- **Triệu chứng:**
+  Mỗi lần biên tập viên lưu chương, mọi đoạn và mọi từ đánh dấu tay đều bị ghi lại. PowerSync gửi lại cả chương xuống máy có truyện trong thư viện.
+- **Nguyên nhân trực tiếp:**
+  Ba câu upsert story_paragraphs và câu upsert story_glossary_terms dùng ON CONFLICT DO UPDATE không có WHERE, nên dòng giống hệt vẫn được ghi.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao máy tải lại cả chương? Mọi dòng của chương đều có bản ghi mới trong replication.
+  2. Vì sao dòng không đổi cũng có bản ghi mới? Upsert không so giá trị cũ và mới trước khi ghi.
+  3. Vì sao câu bản dịch có so mà câu đoạn thì không? Điều kiện so chỉ được thêm cho story_paragraph_translations, không rà các upsert còn lại của cùng hàm.
+  4. Vì sao không ai thấy? Test chỉ kiểm nội dung sau khi lưu, không kiểm dòng nào bị ghi.
+- **Nguyên nhân gốc:**
+  Luật "chỉ ghi dòng đổi trên bảng đồng bộ" được áp cho một bảng rồi dừng, và không có test nào đo số dòng bị ghi.
+- **Cách sửa:**
+  Thêm WHERE … IS DISTINCT FROM cho bốn câu upsert (migration 20261223090000). Chèn một đoạn vào giữa vẫn ghi các đoạn phía sau vì position của chúng đổi thật.
+- **Phát hiện thế nào:**
+  Đọc fc_stories_save_chapter_content khi điều tra truyện load chậm; test so ctid trước và sau khi lưu cùng nội dung cho thấy cả 5 dòng bị ghi.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Lưu nội dung chương, đồng bộ đoạn và từ đánh dấu xuống máy người đọc.
+  - Đã kiểm: pnpm test:db qua hết; test mới kiểm đổi chữ, nghĩa, chú thích ảnh, loại đoạn, đổi chỗ, bỏ và khôi phục đoạn đều được ghi đúng dòng. (`supabase/tests/sql/story-content-unchanged-rows.test.sql`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `đọc mọi ON CONFLICT DO UPDATE và UPDATE của fc_stories_save_chapter_content và fc_stories_match_chapter_terms`
+  - `not_applicable` supabase/schemas/private/functions/stories/fc_stories_match_chapter_terms.sql: Câu cập nhật đã có điều kiện IS DISTINCT FROM.
+  - `not_applicable` story_paragraph_translations trong fc_stories_save_chapter_content: Đã có điều kiện so body và deleted_at.
+- **Phòng ngừa:**
+  - `test`: Lưu lại cùng nội dung không ghi dòng nào; mỗi loại thay đổi chỉ ghi đúng dòng của nó. (`supabase/tests/sql/story-content-unchanged-rows.test.sql`)
+- **File liên quan:** `supabase/schemas/public/functions/stories/fc_stories_save_chapter_content.sql`, `supabase/migrations/20261223090000_alter_fc_stories_save_chapter_content_changed_rows.sql`
+- **Thẻ:** `upsert`, `powersync`, `sync`, `slow`
+
+<a id="2026-12-23-class-hub-five-type-sizes-on-phone"></a>
+### 2026-12-23-class-hub-five-type-sizes-on-phone — Khối tối màn Lớp học làm màn có 5 cỡ chữ trên điện thoại (tối đa 4), và con số to bị đọc rời khỏi đơn vị
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `partial-rollout`
+- **Phát hiện bởi:** Gate (typecheck, lint, build, CI)
+- **Khu vực:** classes
+- **Triệu chứng:**
+  pnpm verify:site --route /classes --final yes, 360 px, sáng và tối: "5 type sizes on the phone (SC32: at most 4): 14, 15, 17, 22, 56 px". Con số "2" (type-score, 56 px) của khối tối được tính là cỡ chữ thứ năm; trình đọc màn hình đọc "2" và "bài cần làm" thành hai mẩu rời.
+- **Nguyên nhân trực tiếp:**
+  my-classes-hub-stage.tsx vẽ dòng số (data-part="band/score") như chữ thường. Khối tối của /classes có cả tên đề (type-title 22 px) lẫn con số (type-score 56 px), cộng với 14, 15, 17 px của nhãn, hàng và đơn vị là 5 cỡ.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao có 5 cỡ? Vì con số to được vẽ như chữ giao diện, trong khi khối đã có một tiêu đề 22 px.
+  2. Vì sao không làm như /exams (khối cũng có tiêu đề và con số)? Ở /exams dòng số là aria-hidden và câu đầy đủ nằm trong chữ sr-only; agent chép khung khối từ /stories (con số là chữ đọc được khi không có câu đọc riêng) mà không chép phần này.
+  3. Vì sao chép thiếu? Mỗi hub tự viết lại khối tối trong file của mình (exam-hub-stage, deck-hub-stage, stories-hub-stage, my-classes-hub-stage); luật "con số to là hình, câu đọc nằm riêng" chỉ có trong code của /exams, không có trong DESIGN.md hay một component chung.
+  4. Vì sao test viết trước không bắt? Test của khối chỉ kiểm nội dung và class của con số, không kiểm nó ẩn với trình đọc; số cỡ chữ chỉ đo được trên trình duyệt thật.
+- **Nguyên nhân gốc:**
+  Công thức khối tối được chép tay cho từng hub và phần xử lý con số to (hình trang trí kèm câu đọc riêng) không được ghi thành luật, nên hub mới có cả tiêu đề lẫn con số thì vượt 4 cỡ chữ cho tới khi máy đo báo.
+- **Cách sửa:**
+  Dòng số của khối tối là aria-hidden; câu "2 bài cần làm" (class.myClasses.todoCount) nằm trong chữ sr-only của dòng phụ, như /exams. Đo lại: 4 cỡ (14, 15, 17, 22 px) ở cả tám trạng thái đã chụp.
+- **Phát hiện thế nào:**
+  verify:site báo đỏ ngay lần đo đầu của bản dựng thật, trước khi commit (bản nháp ba hướng không được đo bằng verify:site).
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Chỉ khối tối của /classes.
+  - Đã kiểm: verify:site --route /classes --final yes sạch (360, 1440 px, sáng và tối); Vitest features/classes qua; đo bằng collectPhoneMetrics trên tám trạng thái (có bài, hết bài, chỉ một bài, không hạn, tên dài, 5 lớp, chưa có lớp). (`apps/web/src/features/classes/ui/my-classes-hub-stage.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "type-score" apps/web/src/features apps/web/src/app --glob '!*.test.*'`
+  - `not_applicable` apps/web/src/features/exams/ui/exam-hub-stage.tsx: Đã là aria-hidden kèm câu sr-only; đây là mẫu được theo.
+  - `not_applicable` apps/web/src/features/stories/ui/stories-hub-stage.tsx: Dòng số là aria-hidden khi có câu đọc riêng; verify:site --route /stories sạch (4 cỡ) ngày 2026-12-23.
+  - `not_applicable` apps/web/src/features/decks/ui/deck-hub-stage.tsx: Con số chính là tiêu đề cấp 2 của khối (không có type-title riêng), màn có 4 cỡ; verify:site --route /decks sạch ở PR 28.
+  - `not_applicable` apps/web/src/features/exams/ui/exam-score-sheet.tsx: Trang kết quả, con số là tiêu đề cấp 1 của trang, không phải khối tối của hub.
+  - `not_applicable` apps/web/src/features/classes/ui/assignment-due.tsx (AssignmentDateLeaf): Chữ trên vật thể (data-object) và ô chứa là aria-hidden; luật 5 của DESIGN.md không tính.
+- **Phòng ngừa:**
+  - `test`: Test của MyClassesHubStage khoá dòng số là aria-hidden và câu "2 bài cần làm" nằm trong chữ sr-only. (`apps/web/src/features/classes/ui/my-classes-hub-stage.test.tsx`)
+  - `guard`: verify:site (luật SC32, tối đa 4 cỡ chữ ở 360 px) chạy trên bản dựng thật của mọi hub trước khi commit; bản nháp nhiều hướng không thay được lần đo này. (`scripts/verify-screen-phone.mjs`)
+  - `convention`: DESIGN.md, mục "Trang Lớp học", ghi khối tối có cả tiêu đề lẫn con số thì con số là hình (aria-hidden) và câu đọc nằm riêng. (`DESIGN.md`)
+- **File liên quan:** `apps/web/src/features/classes/ui/my-classes-hub-stage.tsx`
+- **Thẻ:** `classes`, `hub`, `type-sizes`, `sc32`, `aria-hidden`
+
+<a id="2026-12-23-curated-heading-wraps-and-band-spacing"></a>
+### 2026-12-23-curated-heading-wraps-and-band-spacing — Màn Bộ thẻ mẫu, tiêu đề trạng thái trống xuống dòng ở chữ Rất lớn và khoảng cách trong dải tối lệch ở 768 px
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · OPEN
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** decks
+- **Triệu chứng:**
+  /curated, 360 px, cỡ chữ Rất lớn, trạng thái trống: tiêu đề "Chưa có bộ thẻ mẫu nào" xuống dòng với dòng cuối "thẻ mẫu nào" (luật short-heading-wraps).
+  /curated, 768 px, có dữ liệu: trong dải tối các nhóm cách nhau 20 px nhưng bên trong nhóm cách 12 px (luật 4 của lưới).
+- **Phát hiện thế nào:**
+  Thấy khi chạy verify:site --route /curated --final yes với --text-size xl và --widths 768,1024 để kiểm lần hạ chiều cao DeckAreaTabs.
+  Đo lại trên bản build không có thay đổi đó: hai lỗi y hệt, nên không do lần sửa này.
+- **Phòng ngừa:**
+  - `process`: Sửa khi /curated được dựng lại theo công thức khối tối (dải tối cũ sẽ bỏ); đo lại bằng hai lệnh trên.
+- **File liên quan:** `apps/web/src/features/decks/ui/deck-list-stage.tsx`
+- **Thẻ:** `curated`, `large-type`, `tablet`, `spacing`
+
+<a id="2026-12-23-deck-area-tabs-taller-than-tabs"></a>
+### 2026-12-23-deck-area-tabs-taller-than-tabs — Viên chuyển "Của tôi / Bộ thẻ mẫu" cao 52 px và viên chuyển khu giáo viên cao 54 px trong khi tab chuẩn của app cao 44 px
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `visual-hierarchy-gap`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** decks, classes
+- **Người dùng nói:**
+  > của tôi/bộ thẻ mẫu có vẻ hơi lớn nhỉ? vấn đề này đến từ primitive component đúng không?
+  > hãy đánh giá toàn app có nên giảm chiều cao của component này
+  > (sau khi nghe đánh giá và thấy DeckAreaTabs đã sửa) Sửa nốt TeachAreaTabs đi
+- **Triệu chứng:**
+  Trên điện thoại viên chuyển cao 52 px (mỗi ô 44 px cộng đệm 4 px hai phía), cao hơn nút lọc và nút "+" 44 px đứng cùng hàng. Từ 768 px cao 48 px.
+  TabsList của components/ui, ReadHubSwitcher và ảnh đích S15 đều là 44 px cả khối với viên bên trong 36 px.
+- **Nguyên nhân trực tiếp:**
+  DeckAreaTabs là bản vẽ tay bằng link. Link thường không nhận lớp vùng chạm 44 px của behaviour.css (lớp đó dành cho button, role tab và các trigger),
+  nên mỗi ô được vẽ hẳn h-11 rồi bọc thêm p-1.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao cao 52 px? Ô 44 px nằm trong khung đệm 4 px.
+  2. Vì sao ô 44 px? Để đạt vùng chạm tối thiểu, do link không có lớp vùng chạm sẵn.
+  3. Vì sao không dùng TabsList? Hai mục là hai trang (điều hướng), không phải tab trong một trang, nên được vẽ riêng.
+  4. Vì sao vẽ riêng lại lệch cỡ? Không có thành phần dùng chung cho "viên chuyển khu bằng link"; ReadHubSwitcher đã giải đúng bằng before:-inset-y-1 nhưng nằm riêng cho màn Đọc.
+- **Nguyên nhân gốc:**
+  Cùng một kiểu điều khiển có ba bản vẽ tay (ReadHubSwitcher, DeckAreaTabs, TeachAreaTabs) và DESIGN.md không ghi chiều cao chuẩn của nó.
+- **Cách sửa:**
+  DeckAreaTabs cao 44 px cả khối ở mọi bề rộng (nav h-11, link h-full nên viên 36 px), mỗi link có lớp vùng chạm before:-inset-y-1 để vẫn đủ 44 px.
+  TeachAreaTabs (/teach/classes, /teach/exams) sửa cùng cách và đổi từ nền bg-card có viền sang nền bg-chip chìm như các viên chuyển khác.
+  DESIGN.md ghi chiều cao chuẩn của viên chuyển.
+- **Phát hiện thế nào:**
+  Chủ dự án nhìn ảnh bản build của PR #28 sau khi viên chuyển xuống đứng cùng hàng với hai nút biểu tượng.
+- **Vì sao lọt qua các kiểm tra:**
+  verify:site chỉ có sàn 44 px cho vùng chạm, không có trần hay phép so chiều cao giữa các điều khiển cùng loại. So SP với ảnh đích không đo chiều cao của ph/seg.
+  Trước đây viên chuyển đứng một mình trong dải tối nên không có gì cạnh nó để lộ chênh lệch.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: /decks và /curated (DeckAreaTabs); /teach/classes và /teach/exams (TeachAreaTabs)
+  - Đã kiểm: deck-area-tabs.test.tsx (2 test thấy đỏ trước khi sửa); đo trên bản build nav 200x44, link 36 px, lớp chạm 44 px ở 360 và 1440 px, vi, en, chữ Rất lớn, tối; verify:site /decks sạch ở chữ thường, Rất lớn, 768 và 1024 px; /curated không thêm lỗi nào so với trước khi sửa. Với TeachAreaTabs, teach-area-tabs.test.tsx (3 test thấy đỏ trước khi sửa); verify:site /teach/classes và /teach/exams ở chữ thường sạch, ở chữ Rất lớn và 768, 1024 px kết quả y hệt trước khi sửa (chỉ còn lỗi có sẵn của thanh trên); nhìn ảnh 360 và 1440 px trước và sau.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'bg-segment-on' apps/web/src --glob '*.tsx'`
+  - `not_applicable` apps/web/src/components/ui/tabs.tsx: TabsList 44 px cả khối, trigger nhận lớp vùng chạm của behaviour.css.
+  - `not_applicable` apps/web/src/shared/ui/app/read-hub-switcher.tsx: Đã 44 px cả khối với before:-inset-y-1.
+  - `fixed` apps/web/src/features/classes/ui/teach-area-tabs.tsx: Ô h-11 trong p-1 có viền (54 px), nền bg-card có viền. Đã hạ về 44 px và đổi nền trong cùng PR theo lời chủ dự án. Việc gộp ba bản thành một thành phần dùng chung chưa làm (DESIGN.md).
+  - `follow_up` ba bản viên chuyển bằng link (read-hub-switcher.tsx, deck-area-tabs.tsx, teach-area-tabs.tsx): Gộp thành một thành phần dùng chung khi tới lượt khu giáo viên. → DESIGN.md
+- **Phòng ngừa:**
+  - `test`: Viên chuyển cao h-11 cả khối, link lấp đầy và có lớp vùng chạm. (`apps/web/src/features/decks/ui/deck-area-tabs.test.tsx`)
+  - `test`: Viên chuyển khu giáo viên cao h-11 cả khối, link lấp đầy, có lớp vùng chạm, nền bg-chip không viền. (`apps/web/src/features/classes/ui/teach-area-tabs.test.tsx`)
+  - `convention`: Viên chuyển dạng pill (TabsList hoặc bản bằng link) cao 44 px cả khối, viên bên trong 36 px; bản bằng link tự thêm lớp vùng chạm. (`DESIGN.md`)
+- **File liên quan:** `apps/web/src/features/decks/ui/deck-area-tabs.tsx`, `apps/web/src/features/classes/ui/teach-area-tabs.tsx`
+- **Thẻ:** `decks`, `tabs`, `segmented`, `height`, `touch-target`
+
+<a id="2026-12-23-deck-detail-rows-near-miss-edges"></a>
+### 2026-12-23-deck-detail-rows-near-miss-edges — Trang một bộ thẻ có 24 mép lệch 1,5–8 px và một chữ điều khiển xuống dòng ở hàng thẻ
+
+- **Loại:** Lỗi kỹ thuật · nhóm `other` · mức `minor` · OPEN
+- **Pattern kỹ thuật:** `visual-hierarchy-gap`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** decks
+- **Triệu chứng:**
+  verify:screen trên /decks/<id> (seed library) đỏ 3 lỗi: near miss 24 ở 360 và 1440 (đỉnh span lệch 4 px, cao lệch 2 px), và "chương trình họp" xuống dòng ở 360.
+- **Phát hiện thế nào:**
+  verify:site --site client --loop yes: 105/106 route sạch, chỉ route này đỏ. Đo lại với apps/web/src của main (a16b6ca) ra đúng 3 lỗi đó, nên không do bộ minh hoạ mới.
+- **Phòng ngừa:**
+  - `process`: Sửa ở việc riêng của danh sách thẻ rồi đo lại route bằng verify:site --route; lượt đêm đang phải đỏ ở route này.
+- **File liên quan:** `apps/web/src/features/decks/ui/deck-detail-view.tsx`
+- **Thẻ:** `verify-site`, `near-miss`, `card-list`
+
+<a id="2026-12-23-deck-hub-menu-over-deck-name"></a>
+### 2026-12-23-deck-hub-menu-over-deck-name — Nút "⋯" của bộ thẻ đè lên tên bộ và lấn vùng chạm của hàng ở màn Bộ thẻ mới
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `visual-hierarchy-gap`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** decks
+- **Triệu chứng:**
+  Màn /decks dựng lại (hàng phẳng trên điện thoại, bìa từ 768 px), với tên bộ dài: ở 768–1440 px nút "⋯" vẽ đè 28 px lên tên bộ; ở 360 px vùng chạm của nút
+  lấn 5 px ra ngoài hàng và nhận lần chạm của liên kết hàng.
+- **Nguyên nhân trực tiếp:**
+  Nút "⋯" đặt bằng absolute lệch ra ngoài mép phải của hàng (-right-2), nên không còn nằm trọn trên liên kết. Ở bìa, chỗ chừa cho nút là padding của dòng tên:
+  hộp của dòng tên vẫn rộng tới dưới nút.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao nút đè tên? Dòng tên chỉ được chừa chỗ bằng padding, hộp của nó vẫn chồng lên nút; ở hàng thì nút bị kéo ra ngoài liên kết.
+  2. Vì sao đặt như vậy? Vị trí và khoảng chừa chép từ ô bộ thẻ có khung, nơi nút nằm trong padding của khung; bỏ khung thì không còn padding đó.
+  3. Vì sao không thấy sớm? Chỉ nhìn ảnh với tên ngắn; phép đo của repo chưa chạy cho tới khi dựng xong.
+- **Nguyên nhân gốc:**
+  Dời một điều khiển sang bố cục mới mà không chạy phép đo của repo với bộ dữ liệu tên dài ngay sau lần dựng đầu.
+- **Cách sửa:**
+  Nút "⋯" nằm trọn trong hàng và trong ô bìa (right-0). Hàng chừa pr-10 cho nút; ở bìa, dòng tên và dòng số thẻ chừa bằng margin (mr-10) nên hộp của chúng dừng trước nút,
+  còn thanh tiến độ vẫn rộng bằng bìa.
+- **Phát hiện thế nào:**
+  pnpm verify:site --route /decks --final yes trên bản build, trước khi commit: 4 lỗi (hit-overlap ở 360, covered ở 1440), bộ dữ liệu library có tên dài.
+- **Vì sao lọt qua các kiểm tra:**
+  Ảnh nháp và ảnh bản build chụp với dữ liệu mẫu tên ngắn nên không thấy. Test của component chạy trên jsdom, không có bố cục.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Hàng và bìa bộ thẻ của /decks; ô bộ thẻ có khung ở trang một bộ thẻ không đổi
+  - Đã kiểm: verify:site --route /decks --final yes sạch ở cỡ chữ thường, Rất lớn và ở 768, 1024 px.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'absolute (top|bottom)-[0-9./]+ -?right-' apps/web/src/features --glob '*.tsx'`
+  - `not_applicable` apps/web/src/features/decks/ui/deck-tile.tsx: Kiểu có khung giữ vị trí cũ (top-2 right-1.5 trong padding của khung), verify:site của /decks/<id> không báo lỗi này.
+- **Phòng ngừa:**
+  - `test`: Tên và số thẻ của bìa dừng trước nút "⋯"; hàng chừa chỗ cho vùng chạm của nút; nút nằm trong ô. (`apps/web/src/features/decks/ui/deck-list-view.test.tsx`)
+  - `process`: Dựng xong một màn thì chạy verify:site của route ngay, trước khi xem ảnh với dữ liệu mẫu đẹp.
+- **File liên quan:** `apps/web/src/features/decks/ui/deck-tile.tsx`, `apps/web/src/features/decks/ui/deck-cover-tile.tsx`
+- **Thẻ:** `decks`, `menu`, `hit-area`, `covered-text`
+
+<a id="2026-12-23-deck-hub-toolbar-pushes-stage-down"></a>
+### 2026-12-23-deck-hub-toolbar-pushes-stage-down — Màn Bộ thẻ mới trên điện thoại có một hàng công cụ đẩy khối tối xuống thấp hơn các màn khác
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `visual-hierarchy-gap`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** decks
+- **Người dùng nói:**
+  > Cái toolbar gồm của tôi/bộ thẻ mẫu, export,.... đang làm giao diện mất đi 1 dòng, here panel đang bị tụt 1 phần so với các màn khác, nên di chuyển các chức năng này vào đâu đó để gọn gàng hơn nhưng vẫn phải tiện để sử dụng
+- **Triệu chứng:**
+  Chủ dự án, xem ảnh bản build của PR #28: "Cái toolbar gồm của tôi/bộ thẻ mẫu, export,.... đang làm giao diện mất đi 1 dòng, here panel đang bị tụt 1 phần so với
+  các màn khác, nên di chuyển các chức năng này vào đâu đó để gọn gàng hơn nhưng vẫn phải tiện để sử dụng".
+  Ở 360 px khối tối bắt đầu ở 208 px, màn Luyện thi ở 92 px; hàng tab và hai nút biểu tượng cao 80 px, bên dưới còn một hàng lọc 60 px nữa.
+- **Nguyên nhân trực tiếp:**
+  Khi bỏ dải tối, hàng tab và nút Nhập, Tạo được giữ nguyên vị trí cũ (trên cùng) thay vì xếp lại theo thứ tự ưu tiên của màn mới.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao khối tối bị đẩy xuống? Hàng tab và nút đứng trước nó.
+  2. Vì sao hàng đó đứng trước? Ở bản cũ nó nằm trong dải tối đầu trang; lúc dựng lại nó được dời ra ngoài nhưng giữ chỗ.
+  3. Vì sao không ai thấy lệch với màn Luyện thi? Bản nháp và ảnh kiểm chứng chỉ có màn Bộ thẻ, không đặt cạnh màn đã làm xong.
+- **Nguyên nhân gốc:**
+  Công thức "một khối tối chứa việc chính" chưa ghi vị trí của khối tối là điều kiện chung của mọi hub, nên mỗi màn tự xếp phần đầu trang.
+- **Cách sửa:**
+  Dưới 768 px không còn hàng đầu trang: khối tối đứng ngay dưới thanh trên. Tab, nút lọc (biểu tượng) và nút "+" (menu Tạo bộ thẻ, Nhập thẻ) gom vào một hàng dưới khối tối;
+  "Chọn bộ thẻ" nằm cuối tờ lọc. Từ 768 px giữ đầu trang vì tên màn đã chiếm hàng đó.
+- **Phát hiện thế nào:**
+  Chủ dự án nhìn ảnh trước khi merge.
+- **Vì sao lọt qua các kiểm tra:**
+  Thiết kế chỉ so màn này với chính nó trước và sau. Không có phép đo hay bước xem nào đặt hai hub cạnh nhau để so vị trí khối tối.
+  verify:site không có luật "khối tối của các hub bắt đầu cùng một chỗ".
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Màn /decks dưới 768 px; trang một bộ thẻ vẫn dùng thanh lọc có khung
+  - Đã kiểm: Test của deck-list-view (thứ tự khối tối và hàng công cụ, menu thêm, chọn từ tờ lọc); verify:site --route /decks ở cỡ chữ thường, Rất lớn, 768 và 1024 px; ảnh 360 px sáng, tối, tiếng Anh, Rất lớn.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'bg-stage' apps/web/src/features --glob '*-view.tsx' --glob '*-stage.tsx' -l`
+  - `not_applicable` apps/web/src/features/exams/ui/exam-hub-view.tsx: Khối tối là phần tử đầu tiên dưới thanh trên trên điện thoại.
+  - `follow_up` apps/web/src/features/stories/ui/stories-view.tsx: Còn dùng dải tối M31; áp cùng điều kiện khi tới lượt của màn này. → DESIGN.md
+  - `follow_up` apps/web/src/features/classes/ui/my-classes-view.tsx: Như trên. → DESIGN.md
+- **Phòng ngừa:**
+  - `test`: Dưới 768 px khối tối đứng trước tab; tab, lọc và thêm nằm trong một hàng. (`apps/web/src/features/decks/ui/deck-list-view.test.tsx`)
+  - `convention`: Ở hub theo công thức khối tối, trên điện thoại khối tối là phần tử đầu tiên dưới thanh trên; điều hướng phụ và công cụ của danh sách đứng sau nó. Khi xem một hub mới, đặt ảnh cạnh hub đã xong. (`DESIGN.md`)
+- **File liên quan:** `apps/web/src/features/decks/ui/deck-list-view.tsx`, `apps/web/src/features/decks/ui/deck-hub-head.tsx`, `apps/web/src/features/decks/ui/deck-filter-sheet.tsx`
+- **Thẻ:** `decks`, `hub`, `stage`, `toolbar`, `phone`
+
+<a id="2026-12-23-deck-illustrations-look-childish"></a>
+### 2026-12-23-deck-illustrations-look-childish — Minh hoạ mặc định của bộ thẻ trông trẻ con, như đồ chơi
+
+- **Loại:** Lỗi kỹ thuật · nhóm `other` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `spec-rule-gap`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** decks, shared-ui
+- **Người dùng nói:**
+  > Vẽ lại svg cho toàn bộ svg sử dụng cho bộ thẻ. Nhìn đang rất trẻ con, không chuyên nghiệp lắm
+- **Triệu chứng:**
+  30 hình trên bìa bộ thẻ có khối tròn mập, màu bão hoà, vệt bóng trắng và tỷ lệ kiểu emoji (xe đạp bánh to, máy bay thân ống), không hợp một app học nghiêm túc.
+- **Nguyên nhân trực tiếp:**
+  Skill tactile-clay-svg buộc bo góc >= 18 %, chỉ khối đơn giản, tối đa 16 phần tử và vệt phản sáng trắng; test của bộ hình còn giữ các giới hạn đó.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Hình trông như đồ chơi vì mọi vật bị ép về khối tròn bóng, mất tỷ lệ và chi tiết thật.
+  2. Khối tròn bóng là vì luật chất liệu đất sét áp cho mọi hình lớn, kể cả bìa bộ thẻ.
+  3. Luật chỉ mô tả chất liệu và chống lỗi render, không nêu cảm giác cần đạt hay tỷ lệ vật thật, nên hình đúng luật vẫn sai ý.
+- **Nguyên nhân gốc:**
+  Luật vẽ minh hoạ thiếu tiêu chí về tỷ lệ và mức trưởng thành của hình; nó chỉ quy định chất liệu, và chất liệu đó tự sinh ra vẻ đồ chơi.
+- **Cách sửa:**
+  Vẽ lại 30 hình và hình hoàn thành theo kiểu tĩnh vật (ADR 0012), màu ở token --still-*, viết lại luật Loại A của skill; chủ dự án chọn hướng trên tấm 6 hình mẫu trước khi vẽ cả bộ.
+- **Phát hiện thế nào:**
+  Chủ dự án xem bìa bộ thẻ; ảnh tấm 30 hình ở /dev cho thấy điểm chung nằm ở luật vẽ, không ở một hình.
+- **Vì sao lọt qua các kiểm tra:**
+  Test chỉ kiểm khung, token và số phần tử; không có phép đo nào cho vẻ trẻ con, và lần duyệt trước chỉ có một phong cách nên không có gì để so.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Mọi nơi dùng CoverIllustration (bìa bộ thẻ, bìa truyện, lớp học, ô chọn hình, trạng thái rỗng) và Illustration trên /dev
+  - Đã kiểm: Unit test của shared/ui, home, decks; ảnh /dev đủ 31 hình sáng và tối; khoá và tên hình không đổi
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -l -- '--clay-' apps/web/src`
+  - `fixed` apps/web/src/shared/ui/objects/daypart.tsx: Bốn biểu tượng buổi trong ngày vẽ lại cùng kiểu và cùng token, chủ dự án giao sau khi đọc báo cáo
+  - `not_applicable` apps/web/src/shared/ui/objects/mini-objects.tsx: Cúp và chìa khoá đã vẽ phẳng, chỉ mượn hai màu vàng của bộ đất sét
+- **Phòng ngừa:**
+  - `test`: Mỗi hình chỉ dùng token --still-*, không gradient, filter hay màu trần, nên kiểu bóng nhựa không quay lại được. (`apps/web/src/shared/ui/illustration/cover-illustration.test.tsx`)
+  - `convention`: Luật Loại A của skill nêu tỷ lệ vật thật, hai mặt sáng tối và cổng 6 hình mẫu có hình đang dùng đặt cạnh để so. (`.claude/skills/tactile-clay-svg/SKILL.md`)
+- **File liên quan:** `apps/web/src/shared/ui/illustration/still-life-parts.tsx`, `apps/web/src/shared/ui/illustration/cover-illustration.tsx`, `.claude/skills/tactile-clay-svg/SKILL.md`
+- **Thẻ:** `illustration`, `svg`, `deck-cover`, `style`
+
+<a id="2026-12-23-drill-label-shortened-against-spec-wording"></a>
+### 2026-12-23-drill-label-shortened-against-spec-wording — Rút nhãn nút "Luyện lại câu sai hoặc bỏ trống" thành "câu chưa đúng" làm mất chữ "bỏ trống" mà luật TPK-CLI-57 đã chốt
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** exams
+- **Triệu chứng:**
+  Trong lúc sửa nhãn nút luyện lại bị tràn trên điện thoại (mục `2026-12-23-flat-heads-phone-tray-gap-and-alignment`), agent rút chuỗi tiếng Việt `exam.result.drillCta`
+  từ "Luyện lại {count} câu sai hoặc bỏ trống" thành "Luyện lại {count} câu chưa đúng". Bản này nằm trong cây làm việc, đã qua test, typecheck, lint và đã chụp ảnh, chưa commit.
+  Luật TPK-CLI-57 (chủ dự án chốt 2026-12-21) tách câu sai với câu bỏ trống: kho câu sai chỉ nhận câu trả lời sai, câu bỏ trống luyện lại bằng đúng nút này, và đặc tả gọi nút bằng tên "Luyện lại câu sai hoặc bỏ trống".
+  Trang Câu sai lại dùng "câu chưa đúng" cho riêng câu sai (`exam.mistakes.emptyBody`), nên cùng một cụm từ sẽ mang hai nghĩa ở hai màn.
+- **Nguyên nhân trực tiếp:**
+  Nhãn mới được chọn theo bề rộng (230,6 px trong 250 px chỗ) và theo một chuỗi có sẵn trong app, không đối chiếu với đặc tả nghiệp vụ nơi nhãn cũ được trích nguyên văn.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Nhãn mới bỏ chữ "bỏ trống" vì agent coi đây là việc rút chữ cho vừa nút, một sửa đổi thuần trình bày.
+  2. Agent chỉ tìm chuỗi cũ trong test (không test nào khẳng định) rồi sửa; bước tìm trong `docs/product` chạy sau khi đã đổi, đo và chụp ảnh, tức là quá muộn so với lúc chọn chữ.
+  3. Quy trình sửa chuỗi i18n không có bước nào buộc tra đặc tả trước. AGENTS.md miễn đăng ký sổ màn cho việc sửa chuỗi i18n, test không khẳng định nhãn, và bộ đo giao diện chỉ đo bề rộng, nên một nhãn sai ý vẫn xanh ở mọi kiểm tra.
+- **Nguyên nhân gốc:**
+  Đổi chữ trên nút được coi là việc trình bày nên không tra đặc tả nghiệp vụ trước khi chọn chữ; không kiểm tra tự động nào nối nhãn nút với luật đã trích tên nó.
+- **Cách sửa:**
+  Nhãn tiếng Việt thành "Luyện lại {count} câu sai, bỏ trống": giữ đủ hai ý, chỉ đổi "hoặc" thành dấu phẩy. Để vừa nút 296 px trên điện thoại, biểu tượng trang trí của nút ẩn dưới `md` (nhãn 218,8 px trong 250 px chỗ; số câu ba chữ số 231,9 px).
+  Tên nút trong TPK-CLI-57 cập nhật theo nhãn mới, ghi rõ ý không đổi. Chuỗi tiếng Anh và tiếng Hàn không đổi (tiếng Hàn vẫn ghi "틀리거나 비운").
+- **Phát hiện thế nào:**
+  Trước khi commit, agent tìm chuỗi cũ trong tài liệu để xem còn chỗ nào nhắc nhãn cũ:
+  `rg -n "sai hoặc bỏ trống" apps/web/src docs/screens docs/product DESIGN.md` ra `docs/product/features/topik-exam-client.md:153` (TPK-CLI-57).
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Chỉ nút luyện lại ở trang kết quả bài thi (`exam-score-sheet.tsx`); trang kết quả thử đề không có nút này.
+  - Đã kiểm: Test mới của trang kết quả (đỏ rồi xanh); đo nhãn trên bản build e2e ở 360 và 1440 px; nhìn ảnh 360 px. (`apps/web/src/features/exams/ui/exam-result-view.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `git diff origin/main -- apps/web/src/l10n/messages | rg "^[-+] '" (mọi chuỗi i18n mà PR 35 đổi) rg -o 'nút "[^"]{6,60}"' docs/product (mọi tên nút được đặc tả trích nguyên văn)`
+  - `not_applicable` Các chuỗi i18n khác trong PR 35: PR 35 chỉ đổi đúng một chuỗi, `exam.result.drillCta` tiếng Việt; không còn chuỗi nào khác để đối chiếu.
+  - Kết luận: Đặc tả trích tên 40 nút; trong PR này chỉ nút luyện lại bị đổi chữ và đã khớp lại với TPK-CLI-57.
+- **Phòng ngừa:**
+  - `test`: Test của trang kết quả khẳng định nhãn nút luyện lại có cả "sai" và "bỏ trống" (dẫn TPK-CLI-57 trong tên test), nên rút mất một ý sẽ đỏ. (`apps/web/src/features/exams/ui/exam-result-view.test.tsx`)
+  - `process`: Trước khi đổi chữ của một nút hay tiêu đề, chạy `rg -n "<chuỗi cũ>" docs/product docs/screens DESIGN.md`; chuỗi được một luật trích thì giữ đủ ý của luật và sửa tên trong luật cùng thay đổi.
+- **File liên quan:** `apps/web/src/l10n/messages/exams.ts`, `apps/web/src/features/exams/ui/exam-score-sheet.tsx`, `apps/web/src/features/exams/ui/exam-result-view.test.tsx`, `docs/product/features/topik-exam-client.md`
+- **Tham chiếu:** PR #35
+- **Thẻ:** `i18n`, `button-label`, `business-rule`, `exam-result`, `tpk-cli-57`
+
+<a id="2026-12-23-ebook-answers-say-missing-media-while-loading"></a>
+### 2026-12-23-ebook-answers-say-missing-media-while-loading — Câu đã chấm hiện "Thiếu media ngoại tuyến" trong lúc ảnh và âm thanh còn đang tải
+
+- **Loại:** Lỗi kỹ thuật · nhóm `async-state` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `transient-state-as-stable`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Mở một chương đã làm bài khi đang có mạng: các câu có ảnh hoặc âm thanh hiện nhãn "Thiếu media ngoại tuyến" vài giây rồi mới đổi về đúng/sai.
+- **Nguyên nhân trực tiếp:**
+  `useEbookAudio` dựng `availableMediaAssetIds` từ `signedUrls`, vốn rỗng cho tới khi lần lấy URL ký sẵn đầu tiên trả về; bộ chấm hiểu tài nguyên không có trong tập là bị thiếu.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao hiện nhãn thiếu? Tập tài nguyên có sẵn rỗng trong lúc chờ URL.
+  2. Vì sao tập rỗng được hiểu là thiếu? Hook chỉ trả một tập, không phân biệt "chưa biết" với "đã hỏi và không có".
+  3. Vì sao test không bắt? Test của hook chỉ xem giá trị sau khi URL đã về, không ca nào giữ lần tải lại để nhìn trạng thái trung gian.
+- **Nguyên nhân gốc:**
+  Trạng thái đang tải không được biểu diễn trong hook, và không có test nào xem giá trị trước khi lần tải đầu xong.
+- **Cách sửa:**
+  Hook nhớ bộ tài nguyên nào đã có kết quả tải (kể cả lỗi); trước đó mọi tài nguyên của chương được coi là có sẵn.
+- **Phát hiện thế nào:**
+  Thấy trong ảnh chụp lúc đo lưới chương thật; chụp lại sau khi ảnh tải xong thì nhãn biến mất.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Chấm bài và nhãn trạng thái trong trình đọc; khi ngoại tuyến thật thì lần tải lỗi và nhãn thiếu vẫn hiện.
+  - Đã kiểm: Hai test mới của hook (đang tải, tải lỗi) và toàn bộ test của features/ebooks. (`apps/web/src/features/ebooks/hooks/use-ebook-audio.test.ts`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'availableMediaAssetIds|signedUrls' apps/web/src packages/ebook-templates/src`
+  - `not_applicable` apps/web/src/features/ebooks/screens/admin-ebook-chapter-screen.tsx: Màn quản trị lấy tập này từ trạng thái media trong cơ sở dữ liệu, không từ URL ký sẵn.
+- **Phòng ngừa:**
+  - `test`: Test giữ lần tải URL ở trạng thái chờ và đòi tài nguyên được coi là có sẵn; chỉ thành thiếu khi kết quả về mà không có nó. (`apps/web/src/features/ebooks/hooks/use-ebook-audio.test.ts`)
+- **File liên quan:** `apps/web/src/features/ebooks/hooks/use-ebook-audio.ts`
+- **Thẻ:** `ebook`, `media`, `loading`, `grading`
+
+<a id="2026-12-23-ebook-components-misaligned-only-visible-in-real-layout"></a>
+### 2026-12-23-ebook-components-misaligned-only-visible-in-real-layout — Sách tiếng Hàn lệch hàng, ô bảng bị bóp, bảng bị cắt mép ở 360 px, chỉ lộ khi mở sách thật
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Đo 91 chương (1.693 trang) của 6 quyển Tiếng Hàn tổng hợp ở 360 và 1440 px: 97 ô bảng bị bóp thành cột một chữ mỗi dòng, 120 bảng bị cắt mép phải
+  mà không có dấu hiệu cuộn được, nút O/X lùi trái 36 px so với chữ câu hỏi (950 câu), 75 cặp khung ảnh cạnh nhau cao thấp khác nhau, số câu thấp hơn
+  chữ 11 px khi có ảnh nhỏ (213 câu), số nhóm cao hơn chữ trong khung 13–17 px, số câu thụt vào 2–7 px so với lề, chú thích lặp ký hiệu "ⓐ · ⓐ".
+- **Nguyên nhân trực tiếp:**
+  Mỗi hiện tượng một dòng code dùng chung: bản dịch cả hàng bị đặt vào ô cuối hẹp nhất (`content-blocks.tsx`), ô chữ dài không có bề rộng tối thiểu,
+  nhóm O/X nằm ngoài cột nội dung của `NumberedRow`, khung trong lưới ảnh không giãn theo hàng, đường nền của hàng có ảnh là đáy ảnh, `ItemNumber` căn giữa,
+  chú thích nối nguồn và bản dịch mà không bỏ ký hiệu trùng.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao người đọc thấy lệch? Component dùng chung xếp sai khi gặp tổ hợp nội dung thật (hàng có bản dịch, câu có ảnh nhỏ, bảng 5–7 cột ở 360 px).
+  2. Vì sao tổ hợp đó không lộ lúc viết component? Test của package chạy trên jsdom, không có bố cục; fixture không chứa các tổ hợp này.
+  3. Vì sao các bước đo bằng trình duyệt cũng bỏ lọt? Chúng chỉ chạy sau khi nhập sách, theo từng chương, cần tài khoản, và không có luật nào về quan hệ giữa các phần tử cùng hàng.
+- **Nguyên nhân gốc:**
+  Không có kiểm tra bố cục nào bằng trình duyệt thật ở mức component trong cổng trước merge, nên lỗi của component chỉ thấy được ở bước cuối, trên từng chương sách.
+- **Cách sửa:**
+  Bản dịch của hàng thành một hàng phụ trải hết bề rộng; ô chữ dài, đuôi ngữ pháp và nhãn nhóm có bề rộng tối thiểu; đệm ô nhỏ hơn ở 360 px; bảng không vừa khung (đo thật bằng `useTableFit`)
+  được thu đệm và chữ nhưng vẫn là bảng; chỉ bảng thu rồi vẫn tràn mới đổi sang thẻ theo hàng (chủ dự án chốt 2026-12-23: không lạm dụng dạng thẻ); lịch 7 ngày giữ dạng lịch với 7 cột đều; O/X vào cột nội dung; khung ảnh giãn đều; ảnh nhỏ căn theo dòng chữ; số câu sát lề; ký hiệu chú thích in một lần.
+- **Phát hiện thế nào:**
+  Kẻ lưới 8 px lên bản dựng cục bộ đọc dữ liệu thật rồi đo toạ độ chữ và khung; `grid-ebook.mjs` báo xanh vì chỉ đo cạnh trong từng ô, không đo quan hệ
+  giữa các phần tử cùng hàng.
+- **Vì sao lọt qua các kiểm tra:**
+  jsdom không tính bố cục; `grid-ebook.mjs` và `verify-live.mjs` đo tràn trang, vùng chạm, tương phản và lưới 8 px bên trong ô, không so mép giữa các phần tử cùng hàng.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Mọi volume dùng component chung, gồm TOPIK II (bảng TOPIK giữ cách đặt bản dịch cũ qua `mergeRowNotesIntoLastCell`).
+  - Đã kiểm: Guard bố cục trên 7 volume × 360/1440 px, toàn bộ test của package, và đo lại 91 chương thật bằng cùng bộ luật (0 lỗi). (`packages/ebook-templates/tests/layout/layout-check.mjs`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n '<table|overflow-x-auto' packages/ebook-templates/src; đo lại 91 chương thật bằng collectReadingReport`
+  - `fixed` packages/ebook-templates/src/core/blocks/chart-block.tsx (bảng số liệu của biểu đồ): Cùng lỗi ô nhãn bị bóp và cắt mép không có dấu hiệu; lần đo lại sau bản sửa đầu mới lộ, đã thêm vào trang mẫu của guard.
+  - `fixed` packages/ebook-templates/src/core/blocks/exercise-table.tsx (nhãn nhóm có bản dịch): Bề rộng tối thiểu trước đó không tính bản dịch của nhãn.
+  - `not_applicable` packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/q53-infographic.tsx: Bảng số liệu ngắn, ô toàn số; guard đo fixture của volume TOPIK không báo lỗi.
+- **Phòng ngừa:**
+  - `guard`: Luật `table-scroll` coi mọi bảng phải vuốt ngang là lỗi, ở trang mẫu trong gate và ở chương thật. (`tools/ebook-pipeline/reading-rules.mjs`)
+  - `guard`: Bước `ebook-layout` của `pnpm gate` dựng trang mẫu có đủ các tổ hợp trên, cho mọi volume, bằng Chromium thật ở 360 và 1440 px; mỗi luật tự kiểm trên một ví dụ hỏng. (`packages/ebook-templates/tests/layout/layout-check.mjs`)
+  - `tooling`: Cùng bộ luật chạy trên chương thật trong `grid-ebook.mjs`, nên tổ hợp mới lộ ra ở sách thật được thêm vào trang mẫu bằng đúng luật đã bắt nó. (`tools/ebook-pipeline/reading-rules.mjs`)
+- **File liên quan:** `packages/ebook-templates/src/core/blocks/content-blocks.tsx`, `packages/ebook-templates/src/core/blocks/exercise-choice.tsx`, `packages/ebook-templates/src/core/blocks/exercise-table.tsx`, `packages/ebook-templates/src/core/blocks/exercise-session.tsx`, `packages/ebook-templates/src/core/blocks/exercise-groups.tsx`, `packages/ebook-templates/src/core/blocks/chart-block.tsx`, `packages/ebook-templates/src/core/kit/context.tsx`, `packages/ebook-templates/src/core/primitives/book-table-notes.tsx`, `packages/ebook-templates/src/core/primitives/book-table-stack.ts`, `packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/ranking-table.tsx`, `packages/ebook-templates/src/series/korean-general/kit.tsx`
+- **Thẻ:** `ebook`, `layout`, `table`, `alignment`, `mobile`, `grid`
+
+<a id="2026-12-23-ebook-core-book-presentation-leak"></a>
+### 2026-12-23-ebook-core-book-presentation-leak — Kiểu trình bày riêng của bộ KGIU (appearance, lớp kgiu-*, cờ boolean trên Strategy, CSS bám thẻ con) rò vào Core
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Người dùng nói:**
+  > ADR-0011: sách mới chỉ cài Strategy và Volume, Core không biết sách nào đang được vẽ. So 51dc476 với 97c5520 phát hiện V1-V6 rò vào Core và guard chưa bắt được.
+- **Triệu chứng:**
+  Sau các đợt UI-1..UI-6 (commit 97c5520), so với 51dc476:
+  (V1) Core đọc nghĩa `appearance` trực tiếp ở 17 vị trí trong `exercise-fill.tsx`, `content-blocks.tsx`, `exercise-groups.tsx`, `kit/context.tsx`.
+  (V2) 17 dòng lớp CSS riêng `kgiu-*` xuất hiện trong `core/blocks/exercise-fill.tsx`.
+  (V3) 2 cờ boolean (`retryIncorrectAndReveal`, `inlineFlowFill`) được thêm vào `QuestionPresentationStrategy`.
+  (V4–V5) 6 file Core và 3 file series KGIU vượt trần cỡ file (`exercise-fill` 761, `exercise-fill-segments` 657, `content-blocks` 1706, `kit.tsx` 960, `series.css` 1879), cùng 29 selector CSS trong `series/` và `volumes/` bám trực tiếp thứ tự thẻ con của Core (`.eb-dialogue > div:first-child`, `.eb-example-line-source > p`, `[data-block-kind="artifact-card"] > div`, `table.eb-cue-table-sticky > tbody > tr > td:first-child`).
+- **Nguyên nhân trực tiếp:**
+  Triển khai các biến thể `appearance` và hành vi làm lại/xem đáp án trực tiếp bằng `if/else`, class `kgiu-*` và cờ boolean trong `src/core/` thay vì tách Strategy/Capability và móc `data-slot`, trong khi `architecture-guard.test.ts` chỉ kiểm import layer, khóa gốc của `EbookTemplateKit` và `:has(> div` ở `volumes/`.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Các hợp đồng K (speech-bubble, passage-box, columns-2/3, picture-right, picture-left, translation-box, word-forms, overlay, numbers) được mô tả theo trường `appearance`, nên khi làm nhanh đã nhánh thẳng trong `core/blocks/` và thêm cờ boolean trên `QuestionPresentationStrategy`.
+  2. CSS tinh chỉnh bản in được viết nhắm trực tiếp thẻ con của Core (`.eb-* > p`, `.eb-dialogue > div:first-child`) thay vì đặt móc `data-slot` có tên ở Core.
+  3. Bộ kiểm tĩnh `architecture-guard.test.ts` chưa có guard AST/regex cho đọc nghĩa `appearance`, lớp riêng của sách trong Core, cờ boolean trên `*Strategy`, cỡ file và selector bám thẻ con trên cả `series/` lẫn `volumes/`.
+- **Nguyên nhân gốc:**
+  Thiếu guard kiến trúc tự động phủ đúng các ranh giới của ADR-0011 (cấm đọc `appearance`, cấm token riêng của sách trong Core, cấm boolean trên `*Strategy`, khóa cỡ file, cấm CSS bám thẻ con trên cả `series/` và `volumes/`), khiến vi phạm tầng lọt qua toàn bộ test chức năng và lint.
+- **Cách sửa:**
+  1) Thêm 5 guard G-a..G-e trong `architecture-guard.test.ts` + `architecture-guard-checks.ts` (chạy đỏ đúng V1–V5 trên 97c5520).
+  2) Ủy quyền bố cục bài điền và nhóm câu hỏi sang `QuestionPresentationStrategy` (`FillBody`, `FillItem`, `ItemGroups`), bỏ `inlineFlowFill` và mọi class `kgiu-*` khỏi `core/blocks/exercise-fill.tsx`, gom layout KGIU vào bảng tra `series/korean-grammar-in-use/fill-layouts.tsx`.
+  3) Tách `retryIncorrectAndReveal` thành Strategy thuần thứ 6 `ExerciseBehaviorStrategy` (`lockOnCheckBehavior` / `retryThenRevealBehavior`) khai báo tường minh ở 100% kit.
+  4) Đưa `translation-box`, `word-forms`, `overlay`, `numbers`, `grid-*`, `sequence-*` sang `optionalCapabilities` (`DialogueBlock`, `ExampleBox`, `LabeledDiagram`, `IllustrationGallery`); gắn móc `data-slot` / `data-sticky-col` ở Core và bỏ toàn bộ 29 selector bám thẻ con trong CSS KGIU.
+  5) Tách 6 file Core và 3 file series KGIU về dưới trần dòng (≤ 300 / ≤ 328 / ≤ 1261), giữ nguyên thứ tự áp CSS và 0 điểm ảnh khác biệt.
+- **Phát hiện thế nào:**
+  Lead phát hiện khi kiểm kiến trúc đối chiếu commit 51dc476 với 97c5520 theo ADR-0011 sau đợt UI-6.
+- **Vì sao lọt qua các kiểm tra:**
+  Toàn bộ unit test chức năng, `core-regression-baseline.test.tsx`, `oxlint` và bộ đo lưới/ảnh chụp chỉ kiểm hành vi hiển thị đúng, còn `architecture-guard.test.ts` cũ thiếu 5 luật G-a..G-e và bỏ sót thư mục `src/series/`.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Toàn bộ renderer bài tập, khối nội dung (`dialogue`, `example-box`, `labeled-diagram`, `illustration-gallery`, `cue-table`) và CSS của bộ KGIU, Tập 1–6 và TOPIK II.
+  - Đã kiểm: Đã chạy đủ 61 file test `@memox/ebook-templates` (gồm `core-regression-baseline.test.tsx` không đổi mốc và 12/12 guard với baseline UI-7 = 0), typecheck/lint/unit `apps/web`, `tools/ebook-pipeline/test-all.mjs`, đối chiếu 332 ảnh `before` vs `after` (0 khác biệt ngoài nhiễu nền 97c5520) và đo tốc độ mở `beginner/unit-05`. (`packages/ebook-templates/tests/architecture-guard.test.ts`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `pnpm --filter @memox/ebook-templates exec vitest run tests/architecture-guard.test.ts`
+  - `fixed` packages/ebook-templates/src/core/blocks/exercise-fill.tsx: Đã chuyển toàn bộ 17 dòng kgiu-* và 7 chỗ đọc appearance sang series/korean-grammar-in-use/fill-layouts.tsx.
+  - `fixed` packages/ebook-templates/src/core/blocks/content-blocks.tsx: Đã chuyển 5 chỗ đọc appearance sang optionalCapabilities (DialogueBlock, ExampleBox, LabeledDiagram) và hạ từ 1706 xuống 1106 dòng.
+  - `fixed` packages/ebook-templates/src/core/blocks/exercise-groups.tsx: Đã chuyển picture-left sang QuestionPresentationStrategy.ItemGroups.
+  - `fixed` packages/ebook-templates/src/core/kit/context.tsx: Đã bỏ 4 nhánh grid-*/sequence-* khỏi DefaultIllustrationGallery.
+  - `fixed` packages/ebook-templates/src/core/strategies/contracts.ts: Đã thay 2 cờ boolean bằng FillBody/FillItem và ExerciseBehaviorStrategy.
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/styles/series.css: Đã thay 29 selector bám thẻ con (series + advanced/beginner palette) sang móc data-slot / data-sticky-col và tách series.css thành 9 file theo đối tượng.
+  - Kết luận: Các chỗ có sẵn từ trước (tr-recipe-card, topik/topik-2-recipe:listening-transcript, 1 selector trong recipe.css) giữ trong danh sách ngoại lệ có đếm, không tăng thêm.
+- **Phòng ngừa:**
+  - `guard`: 5 guard tĩnh G-a..G-e trong architecture-guard.test.ts + architecture-guard-checks.ts (kèm ca vi phạm cố ý cho từng luật) chặn token riêng trong Core, AST đọc appearance trong Core, vượt trần dòng, thành viên boolean trên *Strategy và selector bám thẻ con trong series/volume CSS. (`packages/ebook-templates/tests/architecture-guard.test.ts`)
+  - `convention`: Bổ sung mục 2026-12-23 vào ADR-0011, cập nhật ebook-core-strategy-design.md và thêm bảng 'Muốn thêm kiểu trình bày thì sửa ở đâu' vào book-design-guide.md. (`docs/product/features/ebooks/book-design-guide.md`)
+- **File liên quan:** `packages/ebook-templates/tests/architecture-guard.test.ts`, `packages/ebook-templates/tests/architecture-guard-checks.ts`, `packages/ebook-templates/src/core/strategies/exercise-behavior.ts`, `packages/ebook-templates/src/core/strategies/contracts.ts`, `packages/ebook-templates/src/core/blocks/exercise-fill.tsx`, `packages/ebook-templates/src/core/blocks/content-blocks.tsx`, `packages/ebook-templates/src/series/korean-grammar-in-use/fill-layouts.tsx`, `packages/ebook-templates/src/series/korean-grammar-in-use/media-blocks.tsx`
+- **Thẻ:** `ebook`, `core-v2`, `strategy`, `architecture-guard`, `refactoring`
+
+<a id="2026-12-23-ebook-core-css-unscoped-content-visibility"></a>
+### 2026-12-23-ebook-core-css-unscoped-content-visibility — CSS chung của Core đặt content-visibility: auto lên mọi sách gây paint containment cắt tràn
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `shared-change-unchecked-consumers`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Rule `[data-ebook-root] [data-page-id] { content-visibility: auto; contain-intrinsic-size: auto 960px; }` trong `core/styles/primitives.css` áp paint containment cho mọi cuốn sách (kể cả Tập 1–6 và TOPIK II), có nguy cơ cắt mọi phần tử tràn mép trang (dải bìa, bóng, mũi tên, chốt) kể cả khi trang đang hiển thị.
+- **Nguyên nhân trực tiếp:**
+  Đặt trực tiếp `content-visibility: auto` lên selector dùng chung `[data-ebook-root] [data-page-id]` trong `packages/ebook-templates/src/core/styles/primitives.css` thay vì scope riêng theo kit tự bật.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Luật D2 cho KGIU cần content-visibility: auto trên vỏ trang nhưng được viết thẳng vào primitives.css dùng chung của Core.
+  2. Không xét tác dụng phụ paint containment của content-visibility: auto lên các tập sách đã xuất bản (Tập 1–6, TOPIK II).
+  3. Bộ guard tĩnh architecture-guard.test.ts chỉ kiểm phạm vi CSS của volume mà chưa chặn content-visibility hay paint containment trong CSS chung của Core.
+- **Nguyên nhân gốc:**
+  Không có guard chặn các thuộc tính CSS gây containment/clipping trong stylesheet chung của Core, nên tối ưu riêng cho một bộ sách bị áp đại trà cho mọi sách khác.
+- **Cách sửa:**
+  Gỡ `[data-ebook-root] [data-page-id] { content-visibility: auto; ... }` khỏi `core/styles/primitives.css` để CSS của Tập 1–6 và TOPIK II không bị áp paint containment; chỉ bật `content-visibility` có phạm vi riêng `[data-book="korean-grammar-in-use/..."]` trong kit KGIU, đồng thời thêm guard tĩnh trong `architecture-guard.test.ts`.
+- **Phát hiện thế nào:**
+  Lead phát hiện khi đọc diff UI-1 trên nhánh `ntgptit/feat-ebook-kgiu-kit` trước khi chuyển sang UI-2.
+- **Vì sao lọt qua các kiểm tra:**
+  `core-regression-baseline.test.tsx` chỉ kiểm cấu trúc DOM/HTML bằng jsdom, không chạy bộ layout/paint thực của trình duyệt để thấy paint containment cắt phần tử tràn.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Chỉ gỡ rule mới thêm ở UI-1 trong `primitives.css`, khôi phục hành vi paint của Tập 1–6 và TOPIK II về đúng `origin/main`.
+  - Đã kiểm: Chạy `architecture-guard.test.ts`, `core-regression-baseline.test.tsx`, `pnpm --filter @memox/ebook-templates run test`. (`packages/ebook-templates/tests/architecture-guard.test.ts`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "content-visibility|\bcontain:" packages/ebook-templates/src apps/web/src`
+  - `fixed` packages/ebook-templates/src/core/styles/primitives.css:93: Đã gỡ rule unscoped content-visibility: auto khỏi Core CSS.
+- **Phòng ngừa:**
+  - `guard`: Guard trong architecture-guard.test.ts chặn content-visibility và contain: paint|strict|content trong mọi tệp src/core/styles/*.css, buộc volume tự bật dưới [data-book=<templateKey>]. (`packages/ebook-templates/tests/architecture-guard.test.ts`)
+- **File liên quan:** `packages/ebook-templates/src/core/styles/primitives.css`, `packages/ebook-templates/tests/architecture-guard.test.ts`, `docs/product/features/ebooks/content-schema.md`
+- **Thẻ:** `ebook`, `content-visibility`, `paint-containment`, `css-scoping`
+
+<a id="2026-12-23-ebook-core-cue-table-cell-lines-row-key"></a>
+### 2026-12-23-ebook-core-cue-table-cell-lines-row-key — cue-table có ô dùng lines nhưng không có cellId vẫn bị đòi khoá line:<row.lineId>
+
+- **Loại:** Lỗi kỹ thuật · nhóm `data-integrity` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `contract-mismatch`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Khi chạy `verify-chapter.ts` trên `advanced/unit-15`, bảng so sánh ở tr. 237, 241, 245, 249 có các ô chứa mảng `lines` (mỗi dòng có `lineId` riêng) mà không đặt `cellId`. `extractTranslationKeys` vẫn phát ra khoá `line:<row.lineId>`, khiến `verify-chapter` thoát mã 1 với 8 lỗi `MISSING_REQUIRED_KEY` (`en` và `vi`).
+- **Nguyên nhân trực tiếp:**
+  Hàm `cueTableRowHasCellId` trong `packages/ebook-templates/src/core/schema/document.ts` chỉ kiểm tra `cell.cellId !== undefined`, bỏ sót trường hợp ô có mảng `cell.lines` khác rỗng vốn đã tạo khoá dịch `line:<cellLineId>` riêng; cùng kiểm tra lặp lại ở `content-blocks.tsx` và `tools/ebook-pipeline/verify-chapter.ts`.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Khi thêm luật bỏ qua `line:<row.lineId>` cho hàng dịch theo ô ở UI-1, hàm kiểm tra chỉ viết cho `cellId` (trường mới của bài K11) mà quên nhánh `cell.lines` đã có từ C1.
+  2. Ba nơi cùng cần biết một hàng `cue-table` đã dịch ở mức ô (`document.ts`, `content-blocks.tsx`, `verify-chapter.ts`) nhưng mỗi nơi tự kiểm `cell.cellId !== undefined` riêng lẻ.
+  3. Unit test UI-1 chỉ phủ hàng có `cellId`, chưa có test cho hàng chỉ có `cell.lines` hoặc hàng trộn chữ thường với ô `cell.lines`.
+- **Nguyên nhân gốc:**
+  Quy ước nhận biết hàng `cue-table` dịch ở mức ô chỉ xét một phần schema (`cellId`) và bị lặp lại ở nhiều nơi thay vì dùng một hàm chuẩn duy nhất phủ cả `cellId` lẫn `cell.lines` khác rỗng.
+- **Cách sửa:**
+  Đổi và export hàm dùng chung `cueTableRowHasCellTranslations` trong `packages/ebook-templates/src/core/schema/document.ts` (và `index.ts`) nhận cả `cell.cellId !== undefined` lẫn `cell.lines !== undefined && cell.lines.length > 0`; gọi lại hàm này trong `content-blocks.tsx` và gom thêm khoá `line:<cellLineId>` trong `tools/ebook-pipeline/verify-chapter.ts` để chặn trùng khoá hàng và ô.
+- **Phát hiện thế nào:**
+  Lead chạy `verify-chapter.ts --book 3 --unit unit-15` trên dữ liệu thật của Cao cấp chương 15.
+- **Vì sao lọt qua các kiểm tra:**
+  Các chương thử trước (`beginner/unit-21`, `intermediate/unit-10`, `advanced/unit-02`) chỉ dùng `cellId` chứ không có bảng so sánh chỉ dùng `cell.lines`, nên lỗi chỉ lộ khi số hoá `advanced/unit-15`.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Hàng `cue-table` có ô `lines` khác rỗng không còn bị đòi `line:<row.lineId>` và không in trùng bản dịch hàng; hàng không có `cellId` lẫn `lines` (hoặc `lines` rỗng) giữ nguyên hành vi đòi `line:<row.lineId>`.
+  - Đã kiểm: Chạy test mới trong `kgiu-core-c5-c8-c9.test.tsx`, `verify-chapter.ts --book 3 --unit unit-15` (0 lỗi), và `verify-chapter.ts` trên `1:unit-21`, `2:unit-10`, `3:unit-02`. (`packages/ebook-templates/tests/kgiu-core-c5-c8-c9.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "cueTableRowHasCellId|cellId" packages/ebook-templates/src tools/ebook-pipeline apps/web/src/features/ebooks`
+  - `fixed` packages/ebook-templates/src/core/schema/document.ts:922: Thay bằng hàm export `cueTableRowHasCellTranslations` kiểm cả `cellId` và `lines.length > 0`.
+  - `fixed` packages/ebook-templates/src/core/blocks/content-blocks.tsx:1450: Dùng lại `cueTableRowHasCellTranslations(row)` thay vì tự duyệt `cellId`.
+  - `fixed` tools/ebook-pipeline/verify-chapter.ts:744: Bổ sung khoá `line:<cellLineId>` của `cell.lines` vào kiểm tra xung đột khoá hàng và ô.
+- **Phòng ngừa:**
+  - `test`: Unit test trong `kgiu-core-c5-c8-c9.test.tsx` phủ hàng chỉ có `cell.lines`, hàng trộn chữ thường với `cell.lines` và hàng thường. (`packages/ebook-templates/tests/kgiu-core-c5-c8-c9.test.tsx`)
+- **File liên quan:** `packages/ebook-templates/src/core/schema/document.ts`, `packages/ebook-templates/src/core/schema/index.ts`, `packages/ebook-templates/src/core/blocks/content-blocks.tsx`, `packages/ebook-templates/tests/kgiu-core-c5-c8-c9.test.tsx`, `tools/ebook-pipeline/verify-chapter.ts`
+- **Thẻ:** `ebook`, `core`, `schema`, `cue-table`, `translation-keys`
+
+<a id="2026-12-23-ebook-core-drew-published-books-differently"></a>
+### 2026-12-23-ebook-core-drew-published-books-differently — Bản dựng KGIU làm sách Korean General và TOPIK đang phát hành vẽ khác main
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `shared-change-unchecked-consumers`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Người dùng nói:**
+  > "Lỗi chặn merge: hình sách đang phát hành đổi so với main."
+- **Triệu chứng:**
+  So với `main`, 54/171 trang của 10 chương mẫu sách cũ vẽ khác: ô trống rộng theo độ dài đáp án, dấu ★ nhỏ và nhô lên, dạng ngữ pháp bị giữ trên một dòng, đoạn có xuống dòng bị tách, chữ Hàn rộng thêm 1–2 % ở dấu cách. Sau khi chấm bài còn khác nút Kiểm tra bị khoá, dấu trên lựa chọn trong câu, ô trống ở điện thoại; chế độ đọc thừa 8 px dưới tên bảng. Ở 114 chương còn thêm 10 trang: khung giấy quanh bài điền có `surface`, chữ mô tả trong ô thay tranh, dòng dịch trùng nguyên văn bị ẩn.
+- **Nguyên nhân trực tiếp:**
+  Các kiểu vẽ viết cho KGIU nằm thẳng trong Core (`book-inline-text`, `book-blank-input`, `exercise-fill-*`, `exercise-footer`, `ebook-chapter-renderer`, `primitives.css`) và chạy cho mọi sách. Riêng chữ rộng thêm là do Core luôn ghi `lang="ko"` ở gốc sách, làm Noto Sans KR dùng dấu cách rộng hơn.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao sách cũ đổi hình: kiểu vẽ của KGIU nằm trong Core, không qua kit.
+  2. Vì sao nằm trong Core: chúng được viết như bản vá chung (dễ đọc, dễ bấm), không mang tên KGIU, nên guard cấm Core biết KGIU không thấy.
+  3. Vì sao không ai thấy hình đổi: test hồi quy của sách cũ chỉ ghim cấu trúc của một tài liệu mẫu, không ghim bề rộng ô trống, ★, thẻ ngôn ngữ; các lượt trước báo 0 trang đổi dựa trên bộ mẫu không có những chỗ này.
+- **Nguyên nhân gốc:**
+  Luật "sách cũ giữ nguyên hình" chỉ được kiểm bằng tên gọi trong Core, không bằng kết quả vẽ; thay đổi chung không có tên sách lọt qua.
+- **Cách sửa:**
+  Core trở về hình của `main`. KGIU tự bật phần của mình: strategy tùy chọn `text`, `QuestionPresentationStrategy.InlineChoiceMark`, `ExerciseBehaviorStrategy.idleCheckButton`, `text.repeatedTranslation`, mảnh `MissingPicture`, và `styles/controls.css` cho ô trống, viền focus, bảng cuộn ngang. Các test của sách cũ trở lại kiểm nút `disabled`.
+- **Phát hiện thế nào:**
+  Phiên Lead vẽ cùng các chương đã phát hành bằng bản `main` và bản nhánh rồi so từng trang; phần sau khi chấm và chế độ đọc do bộ so mở rộng thêm các trạng thái đó.
+- **Vì sao lọt qua các kiểm tra:**
+  Không lượt nào vẽ chương thật của sách cũ bằng bản `main` để so. Test đơn vị của nút Kiểm tra và cây DOM được sửa theo hành vi mới, thay vì báo rằng hành vi cũ đã mất.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Mọi sách đã phát hành (trở về hình cũ) và KGIU ở chế độ đọc (dùng kit đọc chung nên cũng theo hình cũ).
+  - Đã kiểm: Bộ so từng trang với `main` (chữ, vị trí, màu, viền, bóng, độ mờ) ở 1280 và 360 px; số đo ghi trong báo cáo UI-12. Trên bản dựng fa69d68 bộ so báo 54/171 trang khác ở 10 chương mẫu, sau khi sửa: 0. (`packages/ebook-templates/tests/published-books-drawing.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `git diff origin/main -- packages/ebook-templates/src/core`
+  - `fixed` packages/ebook-templates/src/core/blocks/exercise-footer.tsx: Nút Kiểm tra khi chưa có gì để chấm: `disabled` như cũ, KGIU chọn `reachable`.
+  - `fixed` packages/ebook-templates/src/core/blocks/exercise-groups.tsx: Dấu đúng, sai trên lựa chọn trong câu chỉ vẽ khi kit có `InlineChoiceMark`.
+  - `fixed` packages/ebook-templates/src/core/primitives/book-cue-table.tsx: Phần bên phải tên bảng chỉ có khi bảng có nhãn hoặc track; trước đó khối rỗng thêm 8 px.
+  - `fixed` packages/ebook-templates/src/core/blocks/exercise-fill.tsx: Khung giấy theo `surface` chỉ còn trong `FillBody` của KGIU.
+  - `fixed` packages/ebook-templates/src/core/blocks/translation-text.ts: Dòng dịch trùng nguyên văn: như cũ, chỉ đề bài, chú thích và biểu đồ bỏ; KGIU bỏ ở mọi nơi.
+  - `fixed` packages/ebook-templates/src/core/blocks/exercise-session-helpers.tsx: Tranh không tải được: như cũ, nhóm câu giữ ô trống, câu không vẽ gì; KGIU vẽ ô có mô tả qua `MissingPicture`.
+  - `fixed` packages/ebook-templates/src/core/styles/primitives.css: Viền focus, ô trống 44 px ở điện thoại, bóng cuộn, cột đầu dính chuyển sang CSS của KGIU.
+- **Phòng ngừa:**
+  - `test`: Vẽ dữ liệu mẫu bằng từng tập ngoài KGIU và bằng chế độ đọc, ghim bề rộng ô trống, ★, dạng ngữ pháp, xuống dòng, thẻ ngôn ngữ, nút Kiểm tra, dấu trên lựa chọn, tên bảng. (`packages/ebook-templates/tests/published-books-drawing.test.tsx`)
+  - `convention`: Hướng dẫn thiết kế: mặc định của Core là hình đang phát hành, kiểu mới do kit bật; trước khi gộp so từng trang với `main` ở hai bề rộng và các trạng thái. (`docs/product/features/ebooks/book-design-guide.md`)
+- **File liên quan:** `packages/ebook-templates/src/core/strategies/text-contracts.ts`, `packages/ebook-templates/src/series/korean-grammar-in-use/text-presentation.tsx`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/controls.css`
+- **Thẻ:** `ebooks`, `core`, `kgiu`, `regression`
+
+<a id="2026-12-23-ebook-core-fill-layout-and-hangul-width"></a>
+### 2026-12-23-ebook-core-fill-layout-and-hangul-width — Core exercise-fill đặt nowrap cho câu mẫu, dùng flex-wrap chèn khoảng trắng giả trước đuôi tiếng Hàn và đo ô bằng đơn vị ch làm cắt chữ Hangul
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `critical` · FIXED
+- **Pattern kỹ thuật:** `unmeasured-assumption`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Trong vòng soát UI-3 (UO-1, UO-2, US-9, N-2): (1) nhánh `given` của `exercise-fill-segments.tsx` dùng `whitespace-nowrap` khiến câu mẫu dài tràn 170–223 px khỏi khung 328 px ở 360 px; (2) bố cục `flex-wrap gap-1.5` tạo khoảng trắng giả giữa ô trống và đuôi tiếng Hàn (`고`, `에서`) gây sai chính tả và rớt dòng vụn; (3) ô điền dùng đơn vị `ch` (đo theo số `0` Latin) và trần `36ch` khiến 9/24 đáp án Hangul cả dòng bị cắt ngang.
+- **Nguyên nhân trực tiếp:**
+  `exercise-fill-segments.tsx` bọc đoạn `given` bằng `whitespace-nowrap`, trải các phân đoạn câu trong container `flex-wrap gap-1.5`, và `book-blank-input.tsx` tính bề rộng ô theo ký tự `ch` với trần cứng `36ch`.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Core giả định mọi câu điền ngắn (một cụm từ) nên dùng flex-wrap + gap và đặt nowrap cho cả nhánh `given` lẫn phần điền.
+  2. Tính bề rộng ô từ số ký tự `ch` mà không đo thực tế trên câu Hangul dài (một âm tiết Hangul rộng gần 2ch) nên câu viết cả dòng bị cắt chữ.
+  3. Bộ kiểm thử tự động `audit-lab.mjs` chưa đo `input`/`textarea` bị tràn (`scrollWidth > clientWidth`) và chưa kiểm clipping trên văn bản nội tuyến dài ở 360 px.
+- **Nguyên nhân gốc:**
+  Thiết kế bố cục điền chỗ trống dựa trên giả định chiều rộng ký tự Latin và câu ngắn, thiếu phép đo hình học trực tiếp trên trình duyệt cho ô nhập và câu mẫu dài tiếng Hàn.
+- **Cách sửa:**
+  Gỡ `whitespace-nowrap` khỏi nhánh `given` và dùng `box-decoration-break: clone` để gạch chân theo từng dòng; bổ sung trường tuỳ chọn `blank.size` (`s|m|l|line`) trong schema và nhánh chiến lược `inlineFlowFill` (bật cho KGIU, giữ nguyên sách cũ) vẽ câu chảy inline trong `<p>`, dán đuôi tiếng Hàn bằng `.eb-f-glue`, đặt bề rộng theo `em` và dùng `<textarea>` tự cao cho ô cả dòng (`size: "line"`).
+- **Phát hiện thế nào:**
+  Người soát Opus và Sonnet đo hình học DOM ở 360 px và 1440 px trên ba chương thử KGIU (UO-1, UO-2, US-9, N-2).
+- **Vì sao lọt qua các kiểm tra:**
+  Unit test jsdom không chạy layout engine nên không thấy overflow của `whitespace-nowrap`, khoảng trắng do `gap-1.5`, hay `input.scrollWidth > clientWidth`; `audit-lab.mjs` bản cũ bỏ qua `input` và `textarea`.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Nhánh `inlineFlowFill` chỉ bật qua chiến lược câu hỏi của KGIU; Tập 1–6 và TOPIK II giữ nguyên DOM và mốc hồi quy, ngoại trừ gỡ `whitespace-nowrap` ở nhánh `given` giúp tránh tràn màn nhỏ.
+  - Đã kiểm: Chạy `kgiu-ui4-blockers.test.tsx`, `core-regression-baseline.test.tsx`, `pnpm --filter @memox/ebook-templates run test` và kiểm đo `input`/`textarea` trong `audit-lab.mjs`. (`packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "whitespace-nowrap|ch\b" packages/ebook-templates/src/core/blocks/exercise-fill-segments.tsx packages/ebook-templates/src/core/primitives/book-blank-input.tsx`
+  - `not_applicable` packages/ebook-templates/src/core/blocks/exercise-fill-segments.tsx:458: Chỉ giữ nowrap trên nhóm ô + đuôi ngắn ở nhánh sách cũ; nhánh `given` không còn nowrap.
+  - `fixed` packages/ebook-templates/src/core/primitives/book-blank-input.tsx:81: Bổ sung nhánh `size` dùng đơn vị `em` và `textarea` tự cao khi `size === 'line'`.
+- **Phòng ngừa:**
+  - `test`: Test trong `kgiu-ui4-blockers.test.tsx` kiểm nhánh `given` không có `whitespace-nowrap`, `.eb-f-glue` dính đuôi không khoảng trắng, và `size: line` vẽ `<textarea>`. (`packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx`)
+  - `guard`: Bổ sung đo tràn chữ `input`/`textarea` (`scrollWidth > clientWidth`) và vùng chạm ≥ 44 px vào `tools/ebook-pipeline/audit-lab.mjs`. (`tools/ebook-pipeline/audit-lab.mjs`)
+- **File liên quan:** `packages/ebook-templates/src/core/schema/blocks.ts`, `packages/ebook-templates/src/core/blocks/exercise-fill-segments.tsx`, `packages/ebook-templates/src/core/primitives/book-blank-input.tsx`, `packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx`
+- **Thẻ:** `ebook`, `core`, `exercise-fill`, `hangul`, `mobile-overflow`
+
+<a id="2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip"></a>
+### 2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip — Đoạn văn nhiều ô trống bị ép flex ngắt dòng, mất xuống dòng \n trong segments, bóng cuộn bảng bị che và khung ảnh thiếu bị tràn chữ
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `unmeasured-assumption`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Sau khi Lead soát UI-5 (UI-6 A2, A3, A4, A5): (1) đoạn văn `passage-box` CC tr. 239 và đoạn nhiều ô trống bật `display: flex` khi có ô `size: "line"`, làm ngắt dòng và tạo hở quanh ô trống; (2) `\n` trong `segments` ở CC tr. 254 bị gộp thành một dòng thay vì hai dòng có gạch chân thẳng mép phải; (3) bóng cuộn của `.eb-cue-table-scroll` vẽ bằng `background-image` trên container bị che kín bởi `table` nền đục nên bảng số 360 px không có dấu hiệu cuộn; (4) khung `.eb-image-placeholder` trong `content-blocks.tsx` và `exercise-session.tsx` thiếu `overflow-hidden` khiến `alt` dài ở SC tr. 329 tràn 46 px đè sang tranh kế.
+- **Nguyên nhân trực tiếp:**
+  (1) `exercise-fill-segments.tsx` luôn bật `data-fill="line"` (flex) bất kể đoạn có nhiều ô hay nằm trong `passage-box`; (2) `exercise-fill.tsx` chỉ giữ `\n` khi có `surface` thay vì tách dòng cho mọi `segments` chứa `\n`; (3) `book-cue-table.tsx` dựa vào `background-image` phía sau `table` thay vì lớp phủ trên bề mặt khi `scrollWidth > clientWidth`; (4) `KgiuImagePlaceholder` đã thêm `overflow-hidden` ở UI-5 nhưng bỏ sót các `.eb-image-placeholder` của Core trong `content-blocks.tsx` và `exercise-session.tsx`.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Khi làm K16 và E5 ở UI-5, chỉ sửa ở nhánh kit (`KgiuImagePlaceholder`, `.kgiu-passage-box`) mà không kiểm các nhánh vẽ gốc trong Core (`content-blocks.tsx`, `exercise-fill-segments.tsx`, `book-cue-table.tsx`).
+  2. Phép đo D4 ở `audit-lab.mjs` chỉ kiểm `getComputedStyle(wrap).backgroundImage !== 'none'`, không kiểm xem `table` đục bên trong có che mất bóng hay không.
+  3. Không có phép đo tự động cho `display: flex` trong `passage-box`, tách dòng ` ` ở `segments`, và tràn chữ `scrollHeight > clientHeight` ở mọi `[role=img][data-media-slot]`.
+- **Nguyên nhân gốc:**
+  Sửa lỗi giao diện cục bộ theo từng chỗ thấy trên 3 chương thử đầu tiên mà chưa tổng quát hoá thành quy tắc Core và chưa có phép đo DOM kiểm đúng điều người học nhìn thấy trên cả 8 chương.
+- **Cách sửa:**
+  (1) Trong `book-blank-input.tsx` và `exercise-fill-segments.tsx`, thêm `inlineLineMode` để ô `size: "line"` trong `passage-box` và đoạn nhiều ô luôn chảy liền trong dòng (không bật flex); (2) tách `item.segments` theo `\n` bằng `splitSegmentsByNewline` trong `exercise-fill.tsx` để mỗi dòng con tự giữ `data-fill="line"` thẳng mép phải; (3) bọc bảng cuộn trong `ScrollableTableBox` (`book-cue-table.tsx`) đặt `data-scroll-right`/`data-scroll-left` vẽ lớp phủ bóng trên bề mặt bảng; (4) thêm `overflow-hidden` và `line-clamp` cho toàn bộ `.eb-image-placeholder` trong `content-blocks.tsx` và `exercise-session.tsx`.
+- **Phát hiện thế nào:**
+  Lead mở ảnh ghép trên cả 8 chương ở 1440 px và 360 px (`tmp/ui5v/p6.jpg`, `p14.jpg`, `p15.jpg`, `m1.jpg`).
+- **Vì sao lọt qua các kiểm tra:**
+  `audit-lab.mjs` UI-5 chỉ chạy đầy đủ trên 3 chương cũ và phép đo D4 không phát hiện bảng đục che bóng cuộn.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Mọi `exercise-fill` có ` ` tách dòng sạch, `passage-box` chảy chữ tự nhiên, bảng cuộn ngang có bóng mép rõ trên mọi nền ô, và khung giữ chỗ ảnh không tràn chữ; `core-regression-baseline.test.tsx` của Tập 1–6 và TOPIK II không đổi.
+  - Đã kiểm: Chạy unit test mới trong `kgiu-ui4-blockers.test.tsx`, `core-regression-baseline.test.tsx` và 5 phép đo UI-6 A1–A5 trong `audit-lab.mjs` (đều đỏ trên `095c592` và đạt 0 lỗi sau sửa). (`packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "eb-image-placeholder|data-fill=\"line\"|eb-cue-table-scroll" packages/ebook-templates/src`
+  - `fixed` packages/ebook-templates/src/core/blocks/content-blocks.tsx:1063: Bổ sung `overflow-hidden` và `line-clamp` cho tất cả 4 nhánh `.eb-image-placeholder`.
+  - `fixed` packages/ebook-templates/src/core/blocks/exercise-session.tsx:165: Bổ sung `overflow-hidden` và `line-clamp-4` cho cả `large` lẫn `default`.
+  - `fixed` packages/ebook-templates/src/core/blocks/exercise-fill-segments.tsx:266: Tắt flex `data-fill=line` khi `inlineLineBlanks` (trong `passage-box` hoặc dòng >= 2 ô).
+  - `fixed` packages/ebook-templates/src/core/primitives/book-cue-table.tsx:16: Thêm `ScrollableTableBox` với `ResizeObserver` phát `data-scroll-right`/`data-scroll-left`.
+- **Phòng ngừa:**
+  - `test`: Unit test trong `kgiu-ui4-blockers.test.tsx` kiểm `xs` blank, `passage-box` không bật flex, tách dòng ` ` ở `segments`, `columns-2`/`columns-3` và `{{blank}}` trần vs ngoặc. (`packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx`)
+  - `guard`: 5 phép đo `UI6-A1..A5` trong `tools/ebook-pipeline/audit-lab.mjs` chạy trên cả 8 chương. (`tools/ebook-pipeline/audit-lab.mjs`)
+- **File liên quan:** `packages/ebook-templates/src/core/schema/blocks.ts`, `packages/ebook-templates/src/core/primitives/book-blank-input.tsx`, `packages/ebook-templates/src/core/primitives/book-inline-text.tsx`, `packages/ebook-templates/src/core/primitives/book-cue-table.tsx`, `packages/ebook-templates/src/core/blocks/exercise-fill-segments.tsx`, `packages/ebook-templates/src/core/blocks/exercise-fill.tsx`, `packages/ebook-templates/src/core/blocks/exercise-session.tsx`, `packages/ebook-templates/src/core/blocks/content-blocks.tsx`, `packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx`
+- **Thẻ:** `ebook`, `core`, `layout`, `cue-table`, `exercise-fill`
+
+<a id="2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading"></a>
+### 2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading — exercise-session đọc sai số câu theo chỉ số ô trống, còn lựa chọn trong câu (FillChoiceSegment) thiếu viền đỏ/xanh sau khi chấm
+
+- **Loại:** Lỗi kỹ thuật · nhóm `a11y` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `contract-mismatch`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Sau UI-4 (A1, A2): (1) `exercise-session.tsx` tạo danh sách câu sai bằng `idx + 1` trên mảng ô chấm phẳng (`liveGrade.items`) và đếm số câu hiện đáp án theo số ô trống thay vì số câu, khiến SC 294 đọc "Câu 1, 2, 3, 4, 5, 6, 7 chưa đúng" / "7 câu" cho bài 6 câu, còn bài có câu mẫu đứng đầu (TC 174, TC 180, CC 40) bị lệch số 1–4 thay vì 2–5; (2) `FillChoiceSegment` ở SC 289 giữ nguyên màu vàng cho lựa chọn sai sau khi chấm và chỉ gắn dấu ✓ mờ cho đáp án đúng.
+- **Nguyên nhân trực tiếp:**
+  `exercise-session.tsx` không nhóm mục chấm theo câu hỏi (`sourceLabel`) khi tạo `statusAnnouncement` và `lastRevealedCount`; `FillChoiceSegment` trong `exercise-groups.tsx` không phát thuộc tính `data-choice-wrong` / `data-choice-correct-revealed` cùng CSS viền đỏ/xanh như `exercise-choice`.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Khi bổ sung `scoreOverride` theo câu ở UI-4 (N-1), chỉ đổi bộ đếm điểm số mà giữ nguyên vòng lặp `liveGrade.items.forEach((_, idx) => idx + 1)` ở thông báo `role=status` và `lastRevealedCount`.
+  2. Khi thêm kiểu sai/đúng cho `ChoiceOption` của `exercise-choice`, quên đồng bộ cùng trạng thái đỏ/xanh cho `FillChoiceSegment` nằm trong `exercise-groups.tsx`.
+  3. Bộ test `kgiu-ui4-blockers.test.tsx` chỉ kiểm sự tồn tại của `statusSummary` mà chưa kiểm danh sách số câu sai trên bài có `given` đầu, câu hai ô và `sourceLabel` không bắt đầu từ 1.
+- **Nguyên nhân gốc:**
+  Logic nhóm câu hỏi (`sourceLabel` + gộp nhiều ô) không được dùng thống nhất cho cả điểm số, thông báo `role=status` và bộ đếm `Xem đáp án`, còn kiểu trạng thái chấm của hai loại câu chọn nằm ở hai component tách biệt.
+- **Cách sửa:**
+  Tạo hàm `buildQuestionGroups` trong `exercise-session.tsx` dùng chung cho điểm số, danh sách câu sai (`sourceLabel` bỏ ngoặc, mỗi câu một lần) và `lastRevealedCount` theo câu; thêm `data-choice-wrong`, `data-choice-correct-selected`, `data-choice-correct-revealed` kèm chữ cho trình đọc màn hình trong `FillChoiceSegment` và CSS viền đỏ/xanh tương đồng `exercise-choice` trong `primitives.css`.
+- **Phát hiện thế nào:**
+  Lead chạy thử thao tác làm bài và xem ảnh `tmp/lead-ui4/a1.jpg`, `a2.jpg`, `a4.jpg` trên commit `6aff093`.
+- **Vì sao lọt qua các kiểm tra:**
+  Unit test UI-4 không kiểm `statusIncorrectList` trên bài có câu mẫu đầu và câu hai ô, cũng không kiểm trạng thái DOM của `FillChoiceSegment` sau khi chấm sai và bấm `Xem đáp án`.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Mọi sách có `role="status"` nhận danh sách số câu chính xác theo `sourceLabel` và `FillChoiceSegment` hiển thị rõ đúng/sai sau khi chấm; không đổi schema hay dữ liệu lưu.
+  - Đã kiểm: Chạy `kgiu-ui4-blockers.test.tsx`, toàn bộ test `@memox/ebook-templates` và phép đo tương tác A1 trong `audit-lab.mjs`. (`packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "statusIncorrectList|FillChoiceSegment" packages/ebook-templates/src`
+  - `fixed` packages/ebook-templates/src/core/blocks/exercise-session.tsx:480: Dùng `questionGroups` thống nhất cho `scoreOverride`, `wrongLabels` và `lastRevealedCount`.
+  - `fixed` packages/ebook-templates/src/core/blocks/exercise-groups.tsx:225: Bổ sung `data-choice-wrong`, `data-choice-correct-selected`, `data-choice-correct-revealed` và chữ `sr-only`.
+- **Phòng ngừa:**
+  - `test`: Test trong `kgiu-ui4-blockers.test.tsx` phủ bài có câu `given` đứng đầu, câu 2 ô, `sourceLabel` `(6)`/`(7)`, đếm câu khi hiện đáp án và trạng thái `FillChoiceSegment`. (`packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx`)
+  - `guard`: Phép kiểm tương tác A1 trong `tools/ebook-pipeline/audit-lab.mjs` tự điền sai, chấm và bấm `Xem đáp án` trên SC 294, TC 180 và CC 40. (`tools/ebook-pipeline/audit-lab.mjs`)
+- **File liên quan:** `packages/ebook-templates/src/core/blocks/exercise-session.tsx`, `packages/ebook-templates/src/core/blocks/exercise-groups.tsx`, `packages/ebook-templates/src/core/styles/primitives.css`, `packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx`
+- **Thẻ:** `ebook`, `core`, `a11y`, `grading`, `live-region`
+
+<a id="2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics"></a>
+### 2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics — Core bảng dùng chỉ số mảng bỏ qua rowSpan làm sai thẻ th, còn chân bài dùng disabled và selector :first-child gây mất focus và tô nhầm nút
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `default-behaviour-unoverridden`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Trong vòng soát UI-3 (UO-33, UO-40, N-3): (1) ở bảng có `rowSpan` hai cột đầu (Cao cấp tr. 31, 34), hàng kế dưới không khai ô bị gộp nên `cellIdx === 0` gán nhầm cột 2 thành `<th>` ở hàng dưới nhưng lại để `<td>` ở hàng trên; (2) nút `Làm lại` nằm trong `<span>` riêng nên khớp `button:first-child` và bị tô kiểu nút `Kiểm tra`; (3) bấm `Kiểm tra` bằng bàn phím khiến thuộc tính HTML `disabled` khoá nút và làm focus rơi về `<body>`.
+- **Nguyên nhân trực tiếp:**
+  `book-cue-table.tsx` kiểm `cellIdx === 0` thay vì tính chỉ số cột thật qua lưới `rowSpan`/`colSpan`; `exercise-footer.tsx` dùng thuộc tính `disabled` mà không gán `data-action` rõ ràng cho từng nút.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Khi hỗ trợ `rowSpan`/`colSpan` trong `book-cue-table.tsx`, tác giả vẫn giữ điều kiện `cellIdx === 0` cho đầu hàng mà không theo dõi ma trận ô đã chiếm.
+  2. Chân bài tập không đặt thuộc tính định danh hành động (`data-action`) nên kit phải dựa vào `button:first-child`, vốn dễ gãy khi nút có wrapper `<span>`.
+  3. Dùng mặc định HTML `disabled` cho nút `Kiểm tra` sau khi bấm mà không xét hành vi trình duyệt đánh rơi focus bàn phím về `<body>`.
+- **Nguyên nhân gốc:**
+  Core thiếu hợp đồng tường minh cho số cột đầu hàng sau gộp ô (`headerColumns`) và cho định danh/trạng thái trợ năng của các nút hành động trong chân bài tập.
+- **Cách sửa:**
+  Thêm trường `headerColumns?: number` vào `cue-table` và tính chỉ số cột thật qua `rowSpan`/`colSpan` trong `book-cue-table.tsx` để phát `<th scope="row|rowgroup">`; thêm `data-action="check|reveal-answers|reset"` và `aria-disabled` (thay `disabled`) ở `exercise-footer.tsx` kèm vùng `role="status"` cho mọi sách.
+- **Phát hiện thế nào:**
+  Người soát Opus và Sonnet kiểm DOM bảng `cue-table`, CSS chân bài và thử điều hướng bàn phím trên `/dev/ebook-lab` (UO-33, UO-40, N-3).
+- **Vì sao lọt qua các kiểm tra:**
+  Các test cũ không có ca `rowSpan` nhiều cột đầu và không kiểm hành vi giữ focus khi bấm `Kiểm tra` hay chọn nút bằng `data-action`.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Mọi sách nhận thêm `data-action`, `aria-disabled` ở nút `Kiểm tra` và `role="status"` (ngoại lệ đã duyệt trong `ui-4-fix.md`); bảng không khai `headerColumns` vẫn giữ mặc định 1 cột đầu như cũ nhưng tính đúng cột thật khi có `rowSpan`.
+  - Đã kiểm: Cập nhật 6 test kiểm thuộc tính `aria-disabled` và thêm test hồi quy trong `kgiu-ui4-blockers.test.tsx`; toàn bộ 60 tệp test `@memox/ebook-templates` đạt. (`packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "button:first-child|disabled=" packages/ebook-templates/src/core/blocks/exercise-footer.tsx packages/ebook-templates/src/series/korean-grammar-in-use/styles/`
+  - `fixed` packages/ebook-templates/src/core/blocks/exercise-footer.tsx:108: Đã thay bằng `data-action="check"` và `ariaDisabled`.
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/styles/series.css:845: Đã chọn nút theo `[data-action="check"]` thay vì `button:first-child`.
+- **Phòng ngừa:**
+  - `test`: Test trong `kgiu-ui4-blockers.test.tsx` xác minh `<th scope=rowgroup|row>` sau `rowSpan` với `headerColumns: 2`, `aria-disabled`, `data-action` và `role="status"`. (`packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx`)
+- **File liên quan:** `packages/ebook-templates/src/core/schema/blocks.ts`, `packages/ebook-templates/src/core/primitives/book-cue-table.tsx`, `packages/ebook-templates/src/core/blocks/exercise-footer.tsx`, `packages/ebook-templates/tests/kgiu-ui4-blockers.test.tsx`
+- **Thẻ:** `ebook`, `core`, `a11y`, `table-rowspan`, `keyboard-focus`
+
+<a id="2026-12-23-ebook-css-load-order-specificity-tie"></a>
+### 2026-12-23-ebook-css-load-order-specificity-tie — CSS của sách KGIU ngang độ ưu tiên (0,2,0) với primitives.css nên bị Core đè ngược trên bản build production
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `critical` · FIXED
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** ebooks
+- **Người dùng nói:**
+  > Lỗi chặn UI-8 mục A: app chạy bản build nhưng mọi đợt duyệt hình UI-2..UI-7 đều chụp trên `vite dev`, làm lọt lỗi phụ thuộc thứ tự nạp CSS giữa sách và Core.
+- **Triệu chứng:**
+  Trên bản build production (`vite build --outDir dist-e2e`), CSS của chunk sách (`ebook-vol-korean-grammar-in-use-*`) được nạp trước `renderer-*.css` (`primitives.css` của Core), ngược với thứ tự trên `vite dev`.
+  Mọi selector có cùng độ ưu tiên `(0,2,0)` giữa `[data-book^="korean-grammar-in-use/"] .eb-*` (hoặc class riêng đứng cùng phần tử với `.eb-*`) và `[data-ebook-root] .eb-*` đều bị Core thắng ngược trên bản build:
+  - `.eb-blank-input`: chữ 20 px rộng 66,84 px bị co thành 16 px rộng 53,47 px.
+  - `.eb-text-underline`: gạch chân mảnh 1,5 px màu mực chữ thường biến thành 2 px màu nhấn đậm 600.
+  - `.eb-given-answer`: chữ viết tay màu mực biến thành màu nhấn.
+  - `.kgiu-speaker.eb-accent-ink` (Sơ cấp): đổi màu chữ từ `rgb(85,78,69)` sang `rgb(110,69,40)`.
+  - `.eb-dialogue-translation-box` (Cao cấp): mất nền trong suốt, bị đè nền xám và viền đặc.
+  Đo bằng `order.mjs` trên `1b76718`: 50–363 phần tử/chương ở cả 8 chương KGIU đổi kiểu theo thứ tự nạp CSS. Phép đo cùng cách trên các sách đã phát hành cũng phát hiện TOPIK II bị ảnh hưởng (unit-01: 175 phần tử `.eb-text-underline`, unit-02: 2, unit-04: 36, unit-06: 1; Tiếng Hàn tổng hợp 1–6: 0).
+- **Nguyên nhân trực tiếp:**
+  Các selector của `series/korean-grammar-in-use/styles/*.css` và `volumes/korean-grammar-in-use/*/styles/palette.css` chỉ gắn `[data-book...]` (độ ưu tiên `(0,2,0)` cho rule cơ bản), bằng đúng `[data-ebook-root] .eb-*` `(0,2,0)` của `core/styles/primitives.css`; đồng thời bản build production phát CSS của volume trước `renderer-*.css`.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Selector sách KGIU chỉ viết `[data-book...]` không ghép `[data-ebook-root]` nên các rule nền chỉ đạt `(0,2,0)`, ngang hàng với `[data-ebook-root] .eb-*` trong `primitives.css`.
+  2. Trên `vite dev`, module CSS của volume được nạp động sau `primitives.css` nên sách tình cờ thắng; trên `vite build`, thứ tự ghép chunk CSS đảo ngược khiến Core đè sách.
+  3. Toàn bộ các vòng chụp ảnh duyệt (`audit-lab.mjs`, `shoot.mjs`, UI-2..UI-7) đều chạy trên `vite dev` và chưa có guard tĩnh nào kiểm tra độ ưu tiên giữa `series/`/`volumes/` với `core/styles/primitives.css`.
+- **Nguyên nhân gốc:**
+  Quy trình duyệt hình chạy trên `vite dev` thay vì bản build production, kết hợp với việc thiếu guard tĩnh kiểm tra xung đột độ ưu tiên CSS giữa kit sách và Core `primitives.css`, nên lỗi phụ thuộc thứ tự nạp chunk bị che khuất suốt 6 vòng duyệt.
+- **Cách sửa:**
+  Chọn hướng 2 (tăng độ ưu tiên riêng cho KGIU, không sửa `primitives.css` vì hướng `@layer` sẽ làm đổi 175+ phần tử `.eb-text-underline` trên sách TOPIK II đang phát hành):
+  1) Nâng toàn bộ 13 tệp CSS của KGIU (`series/korean-grammar-in-use/styles/*.css` và `volumes/korean-grammar-in-use/*/styles/palette.css`) sang tiền tố ghép `[data-ebook-root][data-book...]` (độ ưu tiên tăng đều `+0,1,0`, giữ nguyên quan hệ giữa `series` và `palette`).
+  2) Tách quy tắc `border-bottom-color` ở trạng thái nghỉ của `.eb-blank-input` trong `fill-and-drills.css` với `:not(:focus):not(:focus-visible):not([data-grade-status])` để không ngang độ ưu tiên `(0,3,0)` với các trạng thái `:focus` và `[data-grade-status]` của Core.
+  3) Bổ sung guard tĩnh `checkBookCssCoreSpecificityTies` trong `architecture-guard-css.ts` + `architecture-guard.test.ts` (0 ngoại lệ cho KGIU và sách mới; danh sách đếm giảm dần cho sách đã phát hành; có ca vi phạm cố ý).
+  4) Đổi quy trình chụp duyệt sang bản build (`VITE_E2E=1`) có chờ tắt màn chào ở `audit-lab.mjs`, `shoot.mjs`, `tools/ebook-pipeline/README.md` và `lessons-learned.md`.
+- **Phát hiện thế nào:**
+  Phát hiện trong lúc kiểm chứng UI-7 khi chụp ảnh trên bản build `dist-e2e` sạch (cổng 4186) và đối chiếu trực quan với ảnh gốc `before/` chụp từ `vite dev`; Lead xác nhận bằng `order.mjs` và chốt thành lỗi chặn ở UI-8.
+- **Vì sao lọt qua các kiểm tra:**
+  Mọi vòng duyệt hình UI-2..UI-7 đều chạy trên `vite dev` (nơi volume CSS tình cờ đứng sau `primitives.css`), nên 100% ảnh đối chiếu, `audit-lab.mjs`, unit test và `core-regression-baseline` đều xanh dù bản build production hiển thị sai hàng trăm phần tử mỗi chương.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Toàn bộ 3 cuốn KGIU (sáng/tối, 360/1440 px) và các trạng thái tương tác `:focus`, `[data-grade-status]` của ô điền; giữ nguyên 100% sách Tiếng Hàn tổng hợp 1–6 và TOPIK II.
+  - Đã kiểm: Đã chạy `order.mjs` trên bản build `dist-e2e` cho cả 8 chương KGIU × 1440/360 px × sáng và tối (0 phần tử đổi theo thứ tự ở 32/32 tổ hợp), chạy `architecture-guard.test.ts` (13/13 xanh) và đối chiếu 332 ảnh bản build với `before/` (đã duyệt). (`packages/ebook-templates/tests/architecture-guard-css.ts`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `pnpm --filter @memox/ebook-templates exec vitest run tests/architecture-guard.test.ts`
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/styles/: Đã nâng toàn bộ 10 tệp CSS series KGIU sang [data-ebook-root][data-book...] và tách :not(:focus):not([data-grade-status]) cho .eb-blank-input.
+  - `fixed` packages/ebook-templates/src/volumes/korean-grammar-in-use/: Đã nâng toàn bộ 3 tệp palette.css của Sơ cấp, Trung cấp, Cao cấp sang [data-ebook-root][data-book...].
+  - `follow_up` packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/recipe.css: Phát hiện TOPIK II có 175 phần tử .eb-text-underline ở unit-01 (và 2 ở unit-02, 36 ở unit-04, 1 ở unit-06) đổi theo thứ tự nạp CSS. Sách đang phát hành nên giữ nguyên trong legacy cap, báo chủ dự án quyết định. → packages/ebook-templates/tests/architecture-guard.test.ts
+  - `not_applicable` packages/ebook-templates/src/series/korean-general/series.css: Đo trên unit-01 và unit-05 của Tập 1–6: 0 phần tử đổi theo thứ tự nạp CSS; giữ nguyên trong legacy cap vì sách đang phát hành.
+  - Kết luận: Đã kiểm tra toàn bộ sách đã phát hành từ workspace số hóa cũ theo đúng phạm vi UI-8.
+- **Phòng ngừa:**
+  - `guard`: Guard tĩnh checkBookCssCoreSpecificityTies trong architecture-guard-css.ts + architecture-guard.test.ts chặn mọi selector trong series/ và volumes/ có độ ưu tiên <= (0,2,0) hoặc ngang/thấp hơn selector Core primitives.css trên cùng phần tử và thuộc tính. (`packages/ebook-templates/tests/architecture-guard-css.ts`)
+  - `process`: Mọi ảnh duyệt và đo tự động (audit-lab.mjs, shoot.mjs) phải chạy trên bản build production (VITE_E2E=1) sau khi màn chào tắt hẳn, ghi vào tools/ebook-pipeline/README.md và lessons-learned.md. (`tools/ebook-pipeline/README.md`)
+- **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/styles/fill-and-drills.css`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/examples-and-emphasis.css`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/tokens-and-typography.css`, `packages/ebook-templates/src/volumes/korean-grammar-in-use/beginner/styles/palette.css`, `packages/ebook-templates/src/volumes/korean-grammar-in-use/intermediate/styles/palette.css`, `packages/ebook-templates/src/volumes/korean-grammar-in-use/advanced/styles/palette.css`, `packages/ebook-templates/tests/architecture-guard-css.ts`, `packages/ebook-templates/tests/architecture-guard.test.ts`
+- **Thẻ:** `ebook`, `css`, `specificity`, `build-vs-dev`, `architecture-guard`
+
+<a id="2026-12-23-ebook-fill-line-breaks-dropped-in-lines"></a>
+### 2026-12-23-ebook-fill-line-breaks-dropped-in-lines — Chỗ xuống dòng in trong câu của bài điền và khung luyện nói bị vẽ liền một dòng
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `partial-rollout`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  `\n` trong `items[].lines[].segments[].text` bị trình duyệt gộp thành khoảng trắng: 25 trang KGIU có câu chạy liền (SC 61, TC 16, CC 77…). Cùng lỗi ở `speaking-drill` (TC 35, 39, 326, 358), nhãn nhóm cột và ô bảng ở 360 px (SC 127, TC 226).
+- **Nguyên nhân trực tiếp:**
+  `exercise-fill-segments.tsx` tách dòng cho `item.segments`, nhưng nhánh `lines[]` (`exercise-fill-lines.tsx`) đưa thẳng cả đoạn vào một `<p>` không giữ xuống dòng. Các khối khác tự gắn `whitespace-pre-line` từng chỗ nên chỗ quên thì mất.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao mất xuống dòng: thẻ chữ có `white-space: normal` nên ` ` thành khoảng trắng.
+  2. Vì sao thẻ đó thiếu: mỗi khối phải tự nhớ gắn lớp giữ xuống dòng, và lần sửa trước chỉ sửa đường `item.segments`.
+  3. Vì sao không ai thấy: không có phép đo nào hỏi mọi ` ` của dữ liệu có thành hai dòng trên trang hay không.
+- **Nguyên nhân gốc:**
+  Quy ước `\n` là xuống dòng được áp từng chỗ thay vì một luật chung cho mọi khối, và không có máy kiểm trên dữ liệu thật.
+- **Cách sửa:**
+  `lines[]` tách mỗi dòng in thành một hàng trong cột chữ; ô dòng (`data-fill="line"`) ngắt bằng phần tử hết bề ngang. KGIU có một luật kế thừa `white-space: pre-line` cho mọi khối (`reading-flow.css`).
+- **Phát hiện thế nào:**
+  Lead soi ảnh app cạnh bản in, rồi đếm mọi trường có `\n` trong 75 chương.
+- **Vì sao lọt qua các kiểm tra:**
+  `check-visible-text` gộp khoảng trắng trước khi so nên câu chạy liền vẫn đạt; test cũ chỉ phủ `item.segments`.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Mọi bài điền có `lines[]`. Sách ngoài KGIU chỉ đổi nếu dữ liệu có `\n` trong `lines[].segments` và bài không có `surface`.
+  - Đã kiểm: Đo mọi `\n` được vẽ của 75 chương ở 1440 và 360 px: 0 chỗ chạy liền, 0 chỗ không tìm thấy. (`packages/ebook-templates/tests/kgiu-ui12-reading-flow.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'renderInlineEmphasis\(' packages/ebook-templates/src/core/blocks packages/ebook-templates/src/series`
+  - `fixed` packages/ebook-templates/src/core/blocks/exercise-fill-lines.tsx: Tách theo dòng in.
+  - `fixed` packages/ebook-templates/src/core/blocks/exercise-fill-segments.tsx: Nhánh flex của ô dòng.
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/styles/responsive.css: Ô bảng ở 360 px đặt lại `white-space: normal`, nay là `pre-line`.
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/styles/reading-flow.css: Luật kế thừa cho mọi khối còn lại, gồm `speaking-drill`.
+- **Phòng ngừa:**
+  - `tooling`: `measureLineBreaks` tìm từng `\n` của tài liệu trên trang và báo khi hai bên nằm cùng một dòng hoặc không thấy. (`tools/ebook-pipeline/reading-flow-checks.mjs`)
+  - `test`: `\n` trong `lines[]` thành hàng riêng, tên người nói chỉ hiện một lần. (`packages/ebook-templates/tests/kgiu-ui12-reading-flow.test.tsx`)
+- **File liên quan:** `packages/ebook-templates/src/core/blocks/exercise-fill-lines.tsx`, `packages/ebook-templates/src/core/blocks/exercise-fill-segments.tsx`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/reading-flow.css`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/responsive.css`, `tools/ebook-pipeline/reading-flow-checks.mjs`
+- **Thẻ:** `ebooks`, `kgiu`, `layout`
+
+<a id="2026-12-23-ebook-kgiu-bullet-rule-outranked-volume"></a>
+### 2026-12-23-ebook-kgiu-bullet-rule-outranked-volume — Câu ví dụ ngoài khung của KGIU Cao cấp hiện dấu • và dòng dịch lệch chữ Hàn sau khi thêm lines[].bullet
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `shared-change-unchecked-consumers`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Cuốn Cao cấp in câu ví dụ ngoài khung vàng không có dấu "•". Sau bản `19dd2c1`, 60 khối ngoài khung lại hiện dấu; còn dòng khai `bullet: false` thì chữ Hàn sát lề trong khi dòng dịch thụt 16 px.
+- **Nguyên nhân trực tiếp:**
+  Luật vẽ dấu của series thêm `:not([data-line-bullet="none"])`, nên có độ ưu tiên cao hơn luật "bỏ dấu ngoài khung" trong bảng màu Cao cấp. Luật cũ chỉ còn thắng ở dòng có `bullet: false`, và ở đó nó đặt thụt lề về 0 cho riêng chữ Hàn.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao dấu quay lại: thêm một điều kiện `:not()` làm luật dùng chung mạnh hơn luật ghi đè của từng cuốn.
+  2. Vì sao có luật ghi đè: trước K53, việc có dấu hay không được đoán theo cuốn và theo khung, chưa có trường trong dữ liệu; khi thêm trường thì không gỡ cách đoán cũ.
+  3. Vì sao lọt: phép đo K53 coi dòng không khai `bullet: false` mà có dấu là đúng, và không đo thụt lề của dòng dịch; bản sửa không được xem trên cuốn Cao cấp.
+- **Nguyên nhân gốc:**
+  Hai nguồn quyết định cùng một việc (trường dữ liệu và luật riêng của cuốn) cùng tồn tại, và thay đổi ở luật dùng chung không được kiểm ở cuốn đang ghi đè nó.
+- **Cách sửa:**
+  Gỡ luật đoán trong bảng màu Cao cấp; dấu "•" chỉ còn do `lines[].bullet`. Chữ Hàn và dòng dịch cùng thụt 16 px dù có dấu hay không. Bộ dựng ghi `bullet: false` cho các khối in không có dấu (việc của Lead).
+- **Phát hiện thế nào:**
+  Dựng thử CC 174 với `bullet: false` trên mọi dòng theo yêu cầu của Lead, rồi so với bản in.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Mọi `example-box` kiểu `prose` của cuốn Cao cấp. Chương chưa dựng lại vẫn hiện dấu "•" như từ bản `19dd2c1`.
+  - Đã kiểm: `check-layout-fields.mjs` trên bản dữ liệu thử của CC tr. 170-174 và 39 chương của `ws-ui11` ở 1440 và 360 px: 0 sai; trên bản build cũ thì đỏ 7 dòng. Xem CC 174 cạnh bản in. (`tools/ebook-pipeline/check-layout-fields.mjs`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'data-kgiu-example' packages/ebook-templates/src/volumes/korean-grammar-in-use`
+  - `not_applicable` packages/ebook-templates/src/volumes/korean-grammar-in-use/beginner/styles/palette.css: Luật của thẻ so sánh chỉ áp cho kiểu `warmup`, không đụng luật dấu của `prose`.
+- **Phòng ngừa:**
+  - `tooling`: `check-layout-fields.mjs` đo mép trái chữ Hàn và dòng dịch của mọi dòng `prose`, lệch quá 1 px là lỗi. (`tools/ebook-pipeline/check-layout-fields.mjs`)
+- **File liên quan:** `packages/ebook-templates/src/volumes/korean-grammar-in-use/advanced/styles/palette.css`
+- **Thẻ:** `ebooks`, `kgiu`, `css-specificity`
+
+<a id="2026-12-23-ebook-kgiu-compare-cards-wrong-column"></a>
+### 2026-12-23-ebook-kgiu-compare-cards-wrong-column — Bảng so sánh KGIU xếp thành thẻ ở màn hẹp đặt nội dung dưới sai tiêu đề khi có ô gộp
+
+- **Loại:** Lỗi kỹ thuật · nhóm `other` · mức `critical` · FIXED
+- **Pattern kỹ thuật:** `evidence-misleading`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Ở 360 px, sáu trang có bảng so sánh từ ba cột (Intermediate 115, 146, 270, 271, 371; Advanced 102) đặt ghi chú và ví dụ của mẫu này dưới tên mẫu khác. Tám trang nữa mất tiêu chí của từng hàng: tiêu chí thành một thẻ riêng tên "·".
+- **Nguyên nhân trực tiếp:**
+  Nhánh xếp thẻ trong `cue-table.tsx` lấy `row[colIdx]`, tức thứ tự ô trong dữ liệu, thay cho cột thật. Hàng nằm dưới một ô `rowSpan` hay sau một ô `colSpan` có ít ô hơn, nên mọi ô sau đó lệch cột.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao dùng thứ tự ô: nhánh được viết cho bảng không có ô gộp, và bảng rộng ngay bên cạnh để trình duyệt tự tính cột nên không lộ ra.
+  2. Vì sao không dùng hàm tính cột có sẵn: `computeRealColumns` nằm trong Core và chỉ bảng của Core gọi, người viết thẻ không biết có nó.
+  3. Vì sao bộ đo báo 0 sai: nó chỉ hỏi mỗi chữ trong dữ liệu có hiện trên trang hay không. Chữ nằm dưới sai tiêu đề vẫn là chữ có hiện.
+- **Nguyên nhân gốc:**
+  Cùng một dữ liệu có hai cách vẽ theo bề rộng, mà không phép đo nào so hai cách vẽ với nhau.
+- **Cách sửa:**
+  Thẻ do `compare-cards.tsx` dựng từ lưới cột thật: ô gộp lặp lại ở mọi thẻ nó phủ, tiêu chí đầu hàng (một hay hai tầng) nằm trong từng dòng của thẻ, không còn thẻ "·". Bảng xếp thẻ vẽ đủ caption, badge, footnote, audioCue.
+- **Phát hiện thế nào:**
+  Phiên soát Opus chụp từng trang ở 360 px và so bằng mắt với bản in.
+- **Vì sao lọt qua các kiểm tra:**
+  Bộ đo bố cục 75 chương và bộ đo chữ hiện đều xanh ở 360 px. Test của thẻ chỉ dùng bảng không có ô gộp. Báo cáo UI-12 so bản in ở 1440 px, là bề rộng vẽ bảng chứ không vẽ thẻ.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Mọi `compare-table` từ ba cột của ba cuốn KGIU ở màn dưới 640 px. Bảng ở màn rộng và sách khác không đổi.
+  - Đã kiểm: `measureCompareCards` so từng thẻ với cột tương ứng của bảng rộng trên mọi bảng của 75 chương, 1440 và 360 px: 0 sai. Test đỏ khi đổi chỗ hai giá trị giữa hai thẻ. (`packages/ebook-templates/tests/kgiu-compare-cards.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'row\[|cells\[|\[colIdx\]|\[columnIndex\]' packages/ebook-templates/src/series/korean-grammar-in-use packages/ebook-templates/src/core`
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/cue-table.tsx: Chỗ duy nhất xếp bảng thành thẻ. Các bảng khác chỉ có một cách vẽ, trình duyệt tự tính cột.
+- **Phòng ngừa:**
+  - `guard`: `check-layout-fields.mjs` gọi `measureCompareCards`: mỗi thẻ phải có đúng tiêu đề, tiêu chí và giá trị của cột tương ứng trong bảng rộng cùng khối. (`tools/ebook-pipeline/compare-card-checks.mjs`)
+  - `test`: Bảng tự viết có `rowSpan`, `colSpan`, tiêu đề gộp và tiêu chí hai tầng chạy qua cùng phép so. (`packages/ebook-templates/tests/kgiu-compare-cards.test.tsx`)
+- **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/compare-cards.tsx`, `packages/ebook-templates/src/series/korean-grammar-in-use/cue-table.tsx`, `tools/ebook-pipeline/compare-card-checks.mjs`
+- **Thẻ:** `ebooks`, `kgiu`, `table`, `mobile`
+
+<a id="2026-12-23-ebook-kgiu-css-names-core-utility"></a>
+### 2026-12-23-ebook-kgiu-css-names-core-utility — CSS của bộ KGIU nêu tên lớp Tailwind mà Core dùng, máy kiểm kiến trúc đỏ sau commit phần A của UI-12
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `shared-change-unchecked-consumers`
+- **Phát hiện bởi:** Test (unit hoặc e2e) báo đỏ
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  `architecture-guard.test.ts` (G-a) báo 26 chỗ "private token" trong `src/core` sau commit 8b908ed. Người học không thấy gì khác.
+- **Nguyên nhân trực tiếp:**
+  `reading-flow.css` dùng bộ chọn `.max-w-prose` để bắt chữ trong khung thư. Máy kiểm coi mọi lớp có trong CSS của cuốn mà không có trong CSS của Core là lớp riêng của cuốn, nên mọi chỗ Core dùng lớp tiện ích đó thành vi phạm.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao dùng `.max-w-prose`: một đường vẽ của khung thư là `span` không có móc riêng, chỉ có lớp tiện ích.
+  2. Vì sao không thấy trước khi commit: dòng CSS đó là sửa cuối cùng của phần A; sau nó chỉ chạy lại file test mới, typecheck và lint.
+  3. Vì sao chỉ chạy một phần: sửa CSS được coi là không ảnh hưởng test kit, trong khi máy kiểm kiến trúc đọc chính các file CSS.
+- **Nguyên nhân gốc:**
+  Sửa CSS của cuốn sau lần chạy đủ test mà không chạy lại máy kiểm kiến trúc.
+- **Cách sửa:**
+  Thêm móc `data-artifact-line-text` ở Core cho dòng chữ của khung; CSS của cuốn chọn theo móc đó. Dòng dịch loại bằng `.eb-muted-ink`, lớp của Core.
+- **Phát hiện thế nào:**
+  Chạy lại toàn bộ test kit khi làm schema phần B.
+- **Vì sao lọt qua các kiểm tra:**
+  Lần chạy đủ 859 test là trước dòng CSS cuối.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Cỡ chữ trong khung thư, khung viền của ba cuốn KGIU.
+  - Đã kiểm: Test kit 866/866 (gồm máy kiểm kiến trúc), typecheck sạch. (`packages/ebook-templates/tests/architecture-guard.test.ts`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'max-w-|text-pretty|leading-|whitespace-' packages/ebook-templates/src/series packages/ebook-templates/src/volumes -g '*.css'`
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/styles/reading-flow.css: Hai chỗ, cùng một bộ chọn.
+- **Phòng ngừa:**
+  - `process`: Sửa CSS của kit cũng chạy đủ test kit (`all.sh`, khoảng 50 giây) trước commit; máy kiểm kiến trúc là test chặn. (`packages/ebook-templates/tests/architecture-guard.test.ts`)
+- **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/styles/reading-flow.css`, `packages/ebook-templates/src/core/blocks/artifact-parts.tsx`, `tools/ebook-pipeline/reading-flow-checks.mjs`
+- **Thẻ:** `ebooks`, `kgiu`, `architecture`
+
+<a id="2026-12-23-ebook-kgiu-dev-marker-in-bundle"></a>
+### 2026-12-23-ebook-kgiu-dev-marker-in-bundle — Bộ KGIU đặt thuộc tính trùng dấu của trang dev, bước kiểm bản build production đỏ
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Gate (typecheck, lint, build, CI)
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Bước "web: no dev-only code in the bundle" của `pnpm gate` đỏ: chunk của sách KGIU chứa `data-gallery-`. Người học không thấy gì khác, nhưng nhánh không gộp được và bản build production không ra được.
+- **Nguyên nhân trực tiếp:**
+  `GalleryTurns` trong `blocks-shared.tsx` có `data-gallery-turns`. `check-production-bundle.mjs` coi mọi chuỗi `data-gallery-` là dấu của trang gallery dev.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao đặt tên đó: khối thuộc kiểu `gallery` của sách, và người viết không biết tiền tố này đã dành cho trang dev.
+  2. Vì sao không thấy khi làm: mọi lần đo giao diện dùng bản build `VITE_E2E=1`, là bản được phép giữ trang dev nên bước kiểm tự bỏ qua.
+  3. Vì sao không có kiểm nào sớm hơn: danh sách dấu cấm chỉ được đọc sau khi build production, không có test nào của kit đọc nó.
+- **Nguyên nhân gốc:**
+  Luật đặt tên của bản production chỉ được kiểm ở bước cuối trước khi gộp, còn việc phát triển kit dùng một bản build khác.
+- **Cách sửa:**
+  Bỏ thuộc tính: không CSS, test hay bộ đo nào đọc nó. Danh sách cấm giữ nguyên.
+- **Phát hiện thế nào:**
+  Phiên Lead gộp thử nhánh với `main` rồi chạy `pnpm gate --keep-going`.
+- **Vì sao lọt qua các kiểm tra:**
+  Test kit, typecheck, lint và bản build e2e đều không đọc danh sách dấu cấm. Báo cáo UI-12 ghi rõ là chưa chạy `pnpm gate`.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Lời thoại dưới tranh của `gallery` ở ba cuốn KGIU; chỉ mất một thuộc tính không ai đọc.
+  - Đã kiểm: `pnpm --filter @memox/web build` không đặt `VITE_E2E`: check-production-bundle OK. Test mới đỏ khi đặt lại thuộc tính. (`packages/ebook-templates/tests/dev-markers-guard.test.ts`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `Test mới quét mọi file .ts, .tsx, .css trong packages/ebook-templates/src với cả danh sách DEV_MARKERS`
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/blocks-shared.tsx: Chỗ duy nhất trong kit. Trong apps/web/src chỉ các file của trang dev có dấu này, và chúng bị loại khỏi bản production.
+- **Phòng ngừa:**
+  - `test`: Test kit đọc `DEV_MARKERS` của `check-production-bundle.mjs` và chặn mọi dấu đó trong mã nguồn kit, không cần build. (`packages/ebook-templates/tests/dev-markers-guard.test.ts`)
+- **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/blocks-shared.tsx`, `packages/ebook-templates/tests/dev-markers-guard.test.ts`
+- **Thẻ:** `ebooks`, `kgiu`, `bundle`, `gate`
+
+<a id="2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale"></a>
+### 2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale — Stylesheet KGIU dùng font-size rem cố định không nhân --eb-font-scale khiến nút cỡ chữ trình đọc không có tác dụng
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `partial-rollout`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Khi người học chỉnh cỡ chữ trình đọc lên 1,3× hoặc 1,5× (`--eb-font-scale`), 66%–85% đoạn chữ trên cả ba cuốn KGIU (Sơ cấp 78%, Trung cấp 85%, Cao cấp 66%) giữ nguyên kích thước không đổi (US-8, UO-54).
+- **Nguyên nhân trực tiếp:**
+  Các tệp `series.css` và ba `palette.css` của bộ `korean-grammar-in-use` khai báo trực tiếp `font-size: <số>rem` (hoặc `clamp(<rem>, <vw>, <rem>)`) mà không nhân với `var(--eb-font-scale, 1)`.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Trình đọc MemoX điều chỉnh cỡ chữ bằng biến CSS `--eb-font-scale` thay vì đổi `font-size` trên `html`.
+  2. Khi tinh chỉnh tỉ lệ cỡ chữ bản in trong UI-3, các luật mới trong `series.css` và ba `palette.css` viết thẳng đơn vị `rem` mà không bọc `calc(... * var(--eb-font-scale, 1))`.
+  3. Bộ kiểm `audit-lab.mjs` chỉ đo ở `--eb-font-scale: 1`, không thử đổi `--eb-font-scale` để phát hiện văn bản không co giãn.
+- **Nguyên nhân gốc:**
+  Thiếu phép kiểm tự động xác minh phản hồi của văn bản khi thay đổi `--eb-font-scale`, nên các quy tắc cỡ chữ cố định bằng `rem` dễ dàng lọt vào stylesheet của volume.
+- **Cách sửa:**
+  Nhân `var(--eb-font-scale, 1)` vào mọi khai báo `font-size` trong `series/korean-grammar-in-use/styles/series.css` và cả ba `volumes/korean-grammar-in-use/*/styles/palette.css`; đồng thời bổ sung phép kiểm `--eb-font-scale: 1.3` trong `tools/ebook-pipeline/audit-lab.mjs`.
+- **Phát hiện thế nào:**
+  Người soát Opus và Sonnet kiểm thực tế thanh trượt cỡ chữ trên `/dev/ebook-lab` với `--eb-font-scale: 1.3` và `1.5` (US-8, UO-54).
+- **Vì sao lọt qua các kiểm tra:**
+  `audit-lab.mjs` và unit test jsdom chỉ kiểm ở tỉ lệ mặc định 1.0, không đo tỷ số `fontSize(1.3) / fontSize(1.0)` trên DOM thật.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Chỉ đổi stylesheet của bộ `korean-grammar-in-use`; ở `--eb-font-scale: 1` kích thước tính ra giống hệt thiết kế bản in, còn khi tăng cỡ chữ toàn bộ nội dung co giãn đồng bộ.
+  - Đã kiểm: Chạy truy vấn `rg` xác nhận 0 khai báo `font-size: <số>rem` cố định còn sót trong bộ KGIU và chạy kiểm `--eb-font-scale: 1.3` trong `audit-lab.mjs`. (`tools/ebook-pipeline/audit-lab.mjs`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "font-size:\s*[0-9.]+rem" packages/ebook-templates/src/series/korean-grammar-in-use/styles/ packages/ebook-templates/src/volumes/korean-grammar-in-use/`
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/styles/series.css: 0 khai báo `font-size` cố định không nhân `--eb-font-scale`.
+  - `fixed` packages/ebook-templates/src/volumes/korean-grammar-in-use/: Cả 3 `palette.css` đều nhân `var(--eb-font-scale, 1)`.
+- **Phòng ngừa:**
+  - `guard`: Kiểm tự động trong `audit-lab.mjs` đặt `--eb-font-scale: 1.3` và báo lỗi nếu tỷ lệ đoạn chữ co giãn dưới ngưỡng. (`tools/ebook-pipeline/audit-lab.mjs`)
+- **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/styles/series.css`, `packages/ebook-templates/src/volumes/korean-grammar-in-use/beginner/styles/palette.css`, `packages/ebook-templates/src/volumes/korean-grammar-in-use/intermediate/styles/palette.css`, `packages/ebook-templates/src/volumes/korean-grammar-in-use/advanced/styles/palette.css`, `tools/ebook-pipeline/audit-lab.mjs`
+- **Thẻ:** `ebook`, `font-scale`, `typography`, `accessibility`
+
+<a id="2026-12-23-ebook-kgiu-item-number-width"></a>
+### 2026-12-23-ebook-kgiu-item-number-width — Bài điền KGIU: chữ các câu so le 4,5 px vì số câu (1), (4) rộng khác nhau
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `unmeasured-assumption`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Trong mọi bài điền của ba cuốn KGIU, câu (1) bắt đầu sớm hơn câu (4) 4,5 px; bản in thẳng cột. Dưới 640 px, ô trống của CC 123 so le theo.
+- **Nguyên nhân trực tiếp:**
+  Mỗi câu là một lưới riêng có cột số `auto`. Số câu dùng `tabular-nums` nhưng Be Vietnam Pro không có chữ số cùng bề rộng: "(1)" rộng 1,31em, "(4)" rộng 1,61em.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao so le: cột số co theo chữ, mà bề rộng chữ số khác nhau.
+  2. Vì sao không ai chặn: class `tabular-nums` làm người viết tin rằng các số đã cùng bề rộng.
+  3. Vì sao lọt: chưa có phép đo mép trái giữa các câu; soát bằng mắt không thấy rõ 4 px.
+- **Nguyên nhân gốc:**
+  Tin vào tên thuộc tính CSS mà không đo font thật, và công cụ đo bố cục không so mép trái giữa các câu cùng bài.
+- **Cách sửa:**
+  `.eb-f-item .kgiu-item-num` có `min-width: 1.625em` (rộng hơn số một chữ số rộng nhất).
+- **Phát hiện thế nào:**
+  Phép đo K55 ở 360 px sau khi sửa bộ chọn của `check-layout-fields.mjs`.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Mọi bài điền của ba cuốn KGIU, thân câu lùi tối đa 4,5 px; sách khác không dùng `.kgiu-item-num`.
+  - Đã kiểm: `check-layout-fields.mjs` trên 39 chương ở 1440 và 360 px: 0 sai; bỏ luật này thì đỏ ở mọi bài có câu (1).
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'tabular-nums' packages/ebook-templates/src/series/korean-grammar-in-use`
+  - `not_applicable` packages/ebook-templates/src/series/korean-grammar-in-use/question-strategy.tsx: Số đề bài đứng riêng một dòng, không có dòng nào khác để so cột.
+  - `not_applicable` packages/ebook-templates/src/series/korean-grammar-in-use/match-exercise.tsx: Số nằm trong ô riêng của từng vế nối; hình soát ở SC 254, CC 55 không so le thấy được.
+- **Phòng ngừa:**
+  - `tooling`: `check-layout-fields.mjs` đo mép trái thân câu của mọi bài điền, lệch quá 1 px là lỗi. (`tools/ebook-pipeline/check-layout-fields.mjs`)
+- **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/styles/tokens-and-typography.css`
+- **Thẻ:** `ebooks`, `kgiu`, `typography`
+
+<a id="2026-12-23-ebook-kgiu-item-picture-column-file-width"></a>
+### 2026-12-23-ebook-kgiu-item-picture-column-file-width — Cột tranh của câu rộng bằng file ảnh gốc, chữ còn vài chục px
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `evidence-misleading`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  SC 48 (cả hai bài): ô `.kgiu-item-media-col` rộng 512 px trong khi tranh hiện 108 px, chữ A/B xuống dòng từng chữ. SC 44, 58 cùng cách vẽ.
+- **Nguyên nhân trực tiếp:**
+  Ô có bề rộng tự động, còn tranh trong ô rộng theo phần trăm của chính ô; trình duyệt lấy cỡ gốc của file ảnh (512 px) làm bề rộng ô.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao ô rộng 512 px: phần trăm bên trong một hộp tự co được tính sau, nên hộp lấy cỡ gốc của ảnh.
+  2. Vì sao không đặt bề rộng ô: lúc dựng chỉ có khung thay ảnh, không có cỡ gốc.
+  3. Vì sao không phát hiện: test và ảnh duyệt chạy với khung thay ảnh, không với file ảnh thật.
+- **Nguyên nhân gốc:**
+  Bố cục phụ thuộc cỡ file ảnh nhưng được kiểm bằng khung thay ảnh.
+- **Cách sửa:**
+  Từ 640 px ô có bề rộng của tranh (16% tối thiểu 108 px; tranh lớn 28% tối thiểu 176 px), tranh rộng 100% ô.
+- **Phát hiện thế nào:**
+  Lead đo bề rộng ô và tranh trên trang có ảnh thật.
+- **Vì sao lọt qua các kiểm tra:**
+  Các lượt duyệt UI-9, UI-10 dùng khung thay ảnh nên ô co đúng.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Câu của bài điền có cả tranh và gợi ý dưới tranh.
+  - Đã kiểm: Bộ đo có tranh thật, 75 chương: ô và tranh lệch dưới 2 px; đã xem SC 48. (`packages/ebook-templates/tests/kgiu-ui12-reading-flow.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'sm:shrink-0|shrink-0' packages/ebook-templates/src/series/korean-grammar-in-use -g '*.tsx'`
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/styles/reading-flow.css: Bề rộng ô.
+  - `not_applicable` packages/ebook-templates/src/series/korean-grammar-in-use/speaking-drill.tsx: Ảnh mẫu là phần tử flex trực tiếp, phần trăm tính theo hàng.
+- **Phòng ngừa:**
+  - `tooling`: `measureReadingFlow` so bề rộng ô với tranh thật (`--art-root`). (`tools/ebook-pipeline/reading-flow-checks.mjs`)
+  - `test`: Bộ test UI-12; phép đo cần trình duyệt nên nằm ở bộ đo. (`packages/ebook-templates/tests/kgiu-ui12-reading-flow.test.tsx`)
+- **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/styles/reading-flow.css`, `tools/ebook-pipeline/reading-flow-checks.mjs`
+- **Thẻ:** `ebooks`, `kgiu`, `layout`
+
+<a id="2026-12-23-ebook-kgiu-match-picture-overflow"></a>
+### 2026-12-23-ebook-kgiu-match-picture-overflow — Bài nối KGIU ở 360 px: tranh tràn khỏi thẻ 5,2 px
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `unmeasured-assumption`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Ở 360 px, tranh trong thẻ của bài nối lấn qua viền phải của thẻ 5,2 px, chạm vào chấm nối. Gặp ở mọi bài nối có tranh: Sơ cấp unit-07, unit-09, unit-18.
+- **Nguyên nhân trực tiếp:**
+  Khung tranh có bề rộng cố định và là phần tử flex nên `min-width` mặc định là `auto`: nó không co khi thẻ hẹp hơn tranh.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao tràn: thẻ ở 360 px hẹp hơn tranh cộng lề, mà tranh không được phép co.
+  2. Vì sao người viết không thấy: bề rộng tranh được chọn theo ảnh 1440 px, ở đó thẻ rộng hơn tranh cả trăm px.
+  3. Vì sao kiểm tra bỏ lọt: phép kiểm tràn ngang đo theo trang; tranh tràn khỏi thẻ nhưng vẫn nằm trong trang nên trang không cuộn ngang.
+- **Nguyên nhân gốc:**
+  Bề rộng cố định của tranh chưa được đo ở 360 px, và công cụ chỉ đo tràn ở mức trang, không đo phần tử con với khung chứa nó.
+- **Cách sửa:**
+  Dưới 640 px, tranh trong thẻ nối có `max-width: 100%` và `min-width: 0`.
+- **Phát hiện thế nào:**
+  Xem ảnh SC 254 ở 360 px cạnh bản in, rồi đo mép phải của tranh với mép phải của thẻ.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Chỉ thẻ nối có tranh của ba cuốn KGIU dưới 640 px; ở 414 và 600 px vị trí không đổi.
+  - Đã kiểm: Đo mọi chương có bài nối ở 360, 414, 600 px: trước 5,2 px ngoài thẻ ở 360 px, sau nằm trong thẻ 7 px. `check-layout-fields.mjs` trên 39 chương ở 1440 và 360 px: 0 sai.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'data-media-slot' packages/ebook-templates/src/series/korean-grammar-in-use`
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/match-exercise.tsx: Cả thẻ nguồn lẫn thẻ đích dùng chung `.kgiu-match-node` nên một luật phủ cả hai cột.
+  - `not_applicable` packages/ebook-templates/src/series/korean-grammar-in-use/blocks-shared.tsx: Đo 947 tranh của 39 chương ở 360 px với khung cha: 0 tranh tràn.
+- **Phòng ngừa:**
+  - `tooling`: `print-detail-checks.mjs` so mép tranh với mép thẻ nối; bỏ luật sửa hoặc đặt tranh rộng hơn thẻ thì đỏ. (`tools/ebook-pipeline/print-detail-checks.mjs`)
+- **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/styles/exercises-and-match.css`
+- **Thẻ:** `ebooks`, `kgiu`, `mobile`
+
+<a id="2026-12-23-ebook-kgiu-missing-printed-text"></a>
+### 2026-12-23-ebook-kgiu-missing-printed-text — Chữ in trong sách KGIU bị ẩn mất trên màn hình ở ba vị trí (đề bài mới trong khung nối tiếp, tiêu đề page-note, mục lục ô nguồn rỗng)
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `critical` · FIXED
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Người dùng nói:**
+  > UO2-1..3 trong `review/ui2-r1-opus.md` và mục A của `briefs/ui-10.md`: Ba mục chặn đều là chữ in trong sách không hiện trên app, lọt qua sáu vòng duyệt vì chưa có phép kiểm tự động so mọi chuỗi hiển thị trong dữ liệu với chữ nhìn thấy được trên bản build.
+- **Triệu chứng:**
+  Khi soát bản build production của 8 chương KGIU (đợt 2 vòng 1, báo cáo `ui2-r1-opus.md`), phát hiện 3 lỗi chặn làm mất chữ in thật của sách trước mắt người học:
+  1) UO2-1 (CC 247, 251, 255; TC 189): bài tập mới (bài 2) nằm đầu khung `frame.continued: true` bị đặt `data-continued-prompt="hidden"` (`sr-only`), người học thấy câu hỏi nhưng mất số bài và đề bài.
+  2) UO2-2 (SC 75): hai `page-note` kiểu `prose` có `payload.title` ("N + 하다 → N하다", "뭐 해요?") bị mất hoàn toàn tiêu đề trên màn hình vì `NoteCallout` chỉ vẽ `title` ở nhánh `box` mà bỏ qua nhánh `prose`, `reference`, `erratum`.
+  3) UO2-3 (SC 25): bảng mục lục `contents` có các hàng tiếng Hàn rỗng (`03 Numbers`, `04 Dates and Days of the Week`, `05 Time`); ở lớp `en` chỉ còn số mà mất tên mục vì `hideContentsEn` ẩn toàn bộ `[lang="en"]`; ở lớp `vi` chỉ còn bản dịch tiếng Việt mà mất chữ in tiếng Anh gốc của sách.
+- **Nguyên nhân trực tiếp:**
+  1) `exercise-blocks.tsx` và `KgiuContinuedFirstContext` dựa vào `frame.continued` (khung nối tiếp) để suy ra đề bài lặp lại thay vì cờ tường minh `payload.continuedPrompt`.
+  2) `NoteCallout` trong `series/korean-grammar-in-use/kit.tsx` không kết xuất `title` ở các nhánh `prose`, `reference`, `erratum`.
+  3) `[data-kgiu-hide-en="true"] [lang="en"] { display: none; }` trong `examples-and-emphasis.css` ẩn luôn ô có `cell.text` rỗng, và `renderCueTableCell` không lấy chữ tiếng Anh gốc từ `host.sourceTranslations['en']` khi đang xem lớp `vi`.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Ba nhánh vẽ riêng trong kit KGIU (ẩn đề khung nối tiếp, `NoteCallout`, `hideContentsEn` của mục lục) đã bỏ qua hoặc ẩn các chuỗi in có sẵn trong `document.json` / lớp `en`.
+  2. Hợp đồng ẩn đề bài lúc trước mượn `frame.continued` thay vì cờ tường minh cho bài tập nối tiếp, còn `NoteCallout` và `hideContentsEn` chưa xử lý đủ mọi tổ hợp trường dữ liệu (`title` trên `prose`/`reference`/`erratum`, `cell.text === ''` trên `contents`).
+  3. Phép kiểm phủ trường văn bản cũ (`text-field-reach.test.tsx`) chỉ kiểm `innerHTML.includes()` trên fixture sách cũ, không kiểm chữ thực sự nhìn thấy được (loại `.sr-only`, `display: none`, `font-size: 0`, hộp 0 px) trên dữ liệu thật của kit KGIU ở cả `en` và `vi`.
+- **Nguyên nhân gốc:**
+  Thiếu phép kiểm tự động đối chiếu từng chuỗi hiển thị trong `document.json` (và lớp `en` in thật) với chữ thực sự nhìn thấy được trên DOM bản build sau khi áp CSS của kit, khiến ba lỗi mất chữ lọt qua 6 vòng kiểm thử và duyệt hình.
+- **Cách sửa:**
+  1) UO2-1 / K41: Thêm trường tuỳ chọn `continuedPrompt` vào 7 schema bài tập trong `core/schema/blocks.ts`; `exercise-blocks.tsx` và `exercise-set.tsx` truyền `block.payload.continuedPrompt === true` thay vì `block.frame?.continued`; bỏ `KgiuContinuedFirstContext` khỏi `page-layout.tsx` và `question-strategy.tsx`.
+  2) UO2-2: `NoteCallout` (`series/korean-grammar-in-use/kit.tsx`) vẽ `title` (`data-note-title`) ở cả ba nhánh `prose`, `reference`, `erratum`.
+  3) UO2-3: `renderCueTableCell` (`core/blocks/content-blocks.tsx`) gắn `data-cell-source-empty="true"` khi ô nguồn rỗng và lấy chữ in tiếng Anh từ `host.sourceTranslations?.['en']` khi đang xem lớp ngôn ngữ khác; CSS `examples-and-emphasis.css` miễn trừ `:not([data-cell-source-empty="true"])` khỏi `[data-kgiu-hide-en="true"]`.
+  4) Thêm công cụ kiểm tự động `tools/ebook-pipeline/check-visible-text.mjs` (kèm unit test trong `selftest.mjs`) và bộ unit test `packages/ebook-templates/tests/kgiu-ui10-phase1.test.tsx`.
+- **Phát hiện thế nào:**
+  Opus bắt được trong đợt soát giao diện 2 vòng 1 (UO2-1, UO2-2, UO2-3) khi đối chiếu 166 trang bản build với bản quét in thật; Lead xác nhận trên bản quét và đưa vào mục A của UI-10.
+- **Vì sao lọt qua các kiểm tra:**
+  `text-field-reach.test.tsx` chỉ chạy trên fixture sách cũ với `innerHTML.includes` nên không bắt được phần tử bị ẩn bằng `.sr-only` hay `display: none` và không kiểm các nhánh override của kit KGIU; còn `audit-lab.mjs` chỉ đo lưới, tràn ngang, tương phản và vùng chạm mà không kiểm mất chữ.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Các khối bài tập có `frame.continued`, khối `page-note` (mọi `appearance`) và bảng `cue-table` (`contents`/`contents-2`) của KGIU; các sách cũ không dùng `continuedPrompt` và không chịu ảnh hưởng CSS KGIU.
+  - Đã kiểm: Đã chạy `kgiu-ui10-phase1.test.tsx`, `core-regression-baseline.test.tsx`, toàn bộ `@memox/ebook-templates` unit test và `tools/ebook-pipeline/selftest.mjs`; chạy `check-visible-text.mjs` trên bản build `dist-e2e` cho đủ 8 chương (1440/360 px × en/vi). (`packages/ebook-templates/tests/kgiu-ui10-phase1.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'display:\s*none|sr-only|data-kgiu-hide-en|NoteCallout' packages/ebook-templates/src/series/korean-grammar-in-use/`
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/question-strategy.tsx: Chỉ ẩn đề bài khi `continued === true` (từ `payload.continuedPrompt`), không còn dùng `frame.continued`.
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/kit.tsx: Đã vẽ `title` ở toàn bộ 4 nhánh `NoteCallout` (`box`, `prose`, `reference`, `erratum`).
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/styles/examples-and-emphasis.css: Miễn trừ `[data-cell-source-empty="true"]` khỏi `[data-kgiu-hide-en="true"]` để không ẩn chữ in của ô nguồn rỗng ở `contents` và `contents-2`.
+  - `not_applicable` packages/ebook-templates/src/series/korean-grammar-in-use/styles/examples-and-emphasis.css: `.eb-given-badge` cố ý giữ cho trình đọc màn hình vì chữ `보기` in thật đã nằm ở `sourceLabel` của câu mẫu.
+- **Phòng ngừa:**
+  - `tooling`: Chạy `tools/ebook-pipeline/check-visible-text.mjs` trên bản build production cho mọi chương KGIU (1440 & 360 px, `en` & `vi`) để chặn bất kỳ chuỗi in nào trong `document.json` hoặc ô nguồn rỗng bị ẩn bởi `.sr-only`, `display: none`, `visibility: hidden`, `opacity: 0`, `font-size: 0` hoặc hộp 0 px. (`tools/ebook-pipeline/check-visible-text.mjs`)
+  - `test`: Bộ test `kgiu-ui10-phase1.test.tsx` và `tools/ebook-pipeline/selftest.mjs` khóa chặt hành vi `continuedPrompt`, `NoteCallout` title trên mọi biến thể, ô nguồn rỗng `contents` ở cả `en`/`vi`, và kiểm bộ tách chuỗi của `check-visible-text.mjs`. (`packages/ebook-templates/tests/kgiu-ui10-phase1.test.tsx`)
+- **File liên quan:** `packages/ebook-templates/src/core/schema/blocks.ts`, `packages/ebook-templates/src/core/blocks/content-blocks.tsx`, `packages/ebook-templates/src/core/blocks/exercise-blocks.tsx`, `packages/ebook-templates/src/core/blocks/exercise-set.tsx`, `packages/ebook-templates/src/series/korean-grammar-in-use/kit.tsx`, `packages/ebook-templates/src/series/korean-grammar-in-use/page-layout.tsx`, `packages/ebook-templates/src/series/korean-grammar-in-use/question-strategy.tsx`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/examples-and-emphasis.css`, `tools/ebook-pipeline/check-visible-text.mjs`
+- **Thẻ:** `ebooks`, `kgiu`, `visible-text`, `accessibility`
+
+<a id="2026-12-23-ebook-kgiu-page-jump-lands-off-target"></a>
+### 2026-12-23-ebook-kgiu-page-jump-lands-off-target — Nhảy tới một trang sách KGIU dừng lệch hơn 1000 px
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `unmeasured-assumption`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Mở sách ở trang đang đọc dừng cách đầu trang 1069–3230 px (TC 104: 1109 px); cuộn lại lần hai mới đúng. Ngoài ra, chọn một trang trong menu đọc sách giữ nguyên vị trí cuộn cũ nên có thể rơi vào giữa hoặc cuối trang mới.
+- **Nguyên nhân trực tiếp:**
+  `series.css` đặt `content-visibility: auto` với `contain-intrinsic-size: auto 960px`, trong khi trang thật cao 1200–2700 px. Trình duyệt tính đích theo chiều cao ước lượng. Menu chọn trang thì chỉ đổi trang được vẽ, không cuộn.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao lệch: các trang phía trên chưa được vẽ, chiều cao là số ước lượng.
+  2. Vì sao dùng số ước lượng: `content-visibility` được bật để giảm chi phí bố cục mà chưa đo chi phí thật.
+  3. Vì sao không phát hiện: các công cụ chụp và đo đều tự tắt `content-visibility` trước khi chạy nên không gặp đúng cảnh người đọc gặp.
+- **Nguyên nhân gốc:**
+  Một tối ưu hiệu năng được bật theo giả định, và bộ đo tắt chính nó đi trước khi đo.
+- **Cách sửa:**
+  Bỏ `content-visibility` của KGIU: bố cục lại cả chương dài nhất (52 trang, CPU chậm 4 lần) tốn 7–38 ms, lần đầu 300–480 ms. Chọn trang thì cuộn về đầu trang (`use-selected-page-scroll.ts`).
+- **Phát hiện thế nào:**
+  Lead chụp TC 104 bằng `scrollIntoView` thấy lệch; đo lại trên SC unit-05, TC unit-05, CC unit-04.
+- **Vì sao lọt qua các kiểm tra:**
+  `check-layout-fields` và script chụp đặt `contentVisibility = visible` trước khi đo.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Cuộn và bố cục của mọi chương KGIU; menu chọn trang của mọi sách.
+  - Đã kiểm: Bộ đo nhảy tới hai trang mỗi chương, 75 chương, 1440 và 360 px: lệch 0 px. (`packages/ebook-templates/tests/kgiu-ui12-reading-flow.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'content-visibility|contain-intrinsic|scrollIntoView' packages/ebook-templates/src apps/web/src/features/ebooks`
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/styles/series.css: Bỏ luật.
+  - `not_applicable` apps/web/src/features/ebooks/hooks/use-ebook-reading-anchor.ts: Cuộn một lần tới khối đã lưu; trang phía trên luôn được vẽ trước nên đích đúng.
+  - `fixed` apps/web/src/features/ebooks/hooks/use-selected-page-scroll.ts: Menu chọn trang.
+- **Phòng ngừa:**
+  - `tooling`: `measureLanding` nhảy tới hai trang của mỗi chương và báo khi lệch quá 2 px; bộ đo không còn tắt `content-visibility`. (`tools/ebook-pipeline/reading-flow-checks.mjs`)
+  - `test`: CSS KGIU không được có `content-visibility` hay `contain-intrinsic-size`. (`packages/ebook-templates/tests/kgiu-ui12-reading-flow.test.tsx`)
+- **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/styles/series.css`, `apps/web/src/features/ebooks/hooks/use-selected-page-scroll.ts`, `apps/web/src/features/ebooks/hooks/use-ebook-reader.ts`, `tools/ebook-pipeline/check-layout-fields.mjs`, `tools/ebook-pipeline/reading-flow-checks.mjs`
+- **Thẻ:** `ebooks`, `kgiu`, `layout`
+
+<a id="2026-12-23-ebook-kgiu-phone-exercise-layout"></a>
+### 2026-12-23-ebook-kgiu-phone-exercise-layout — Bài tập, bảng tranh và chân trang KGIU chật hoặc lệch ở 360 px dù bản 1440 px đúng bản in
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Ở 360 px: bấm Kiểm tra xong, nhãn "Đúng"/"Chưa đúng" chen cạnh đề trắc nghiệm nên đề hẹp lại khoảng 40% (42 trang). Sơ đồ câu bốn ô (Beginner 14) và bảng tranh (Intermediate 104) phải cuộn ngang mới đọc hết. Lời trong tranh cần đọc để làm bài thành chú thích xám 12 px (Advanced 83). Bản dịch hội thoại không thẳng với chữ Hàn (Beginner 75, 279). Tên sách ở chân trang xuống hai dòng (Intermediate 340, 384). Chú giải của hình cách dòng quá rộng (Beginner 24, 37).
+- **Nguyên nhân trực tiếp:**
+  Hàng đầu của câu trắc nghiệm là một hàng `flex` có `justify-between`, nên nhãn chấm lấy chỗ của đề ngay khi xuất hiện. Các chỗ còn lại dùng cỡ chữ, khoảng cách và bề rộng tối thiểu của màn rộng, không có luật riêng cho màn hẹp.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao không có luật cho màn hẹp: mỗi chi tiết được dựng theo bản in, mà bản in chỉ so được ở 1440 px.
+  2. Vì sao đo ở 360 px vẫn xanh: phép đo chỉ hỏi khối có tràn khỏi trang không. Bảng cuộn được trong khung của nó và đề hẹp lại đều không tràn trang.
+  3. Vì sao không thấy nhãn chấm ép đề: mọi lượt đo KGIU chạy khi chưa làm bài, còn nhãn chỉ có sau khi bấm Kiểm tra.
+- **Nguyên nhân gốc:**
+  Màn hẹp chỉ có một tiêu chí là "không tràn trang"; chưa có tiêu chí đọc được không cần cuộn, và chưa đo trạng thái sau khi kiểm bài.
+- **Cách sửa:**
+  Nhãn chấm nằm dưới đề (câu có đề) hoặc trên phần câu (câu không có đề) ở màn dưới 640 px, bề rộng của đề không đổi. `small-screens.css` cho sơ đồ câu và bảng tranh vừa màn, lời trong tranh cỡ 15 px màu mực. Hàng dịch của hội thoại Beginner thụt bằng cột nhãn. Tên sách ở chân trang không xuống dòng. Danh sách nhãn của hình chia cột theo bề rộng.
+- **Phát hiện thế nào:**
+  Phiên soát Opus chụp từng trang ở 360 px, và đo bề rộng đề trước rồi sau khi bấm Kiểm tra.
+- **Vì sao lọt qua các kiểm tra:**
+  Bộ đo bố cục 75 chương xanh ở cả hai bề rộng. Ảnh soát của các đợt UI-9 đến UI-12 ở 360 px chỉ xem trang lúc chưa trả lời.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Câu trắc nghiệm, sơ đồ câu, bảng có tranh, chân trang của ba cuốn KGIU ở màn dưới 640 px.
+  - Đã kiểm: `measureQuestionText` trên 75 chương, 1440 và 360 px: 0 sai; mỗi luật đỏ khi làm hỏng. 24 câu của năm chương đo trước và sau khi bấm Kiểm tra ở 360 px: 0 câu đổi bề rộng. (`tools/ebook-pipeline/question-text-checks.mjs`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'gradeBadge|justify-between' packages/ebook-templates/src/series/korean-grammar-in-use`
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/question-strategy.tsx: Cả hai nhánh của câu trắc nghiệm. Nhánh không có đề trước đó đổi bề rộng theo chiều ngược lại: rộng ra sau khi kiểm.
+- **Phòng ngừa:**
+  - `guard`: `check-layout-fields.mjs` gọi `measureQuestionText`: ở 360 px nhãn chấm nằm dưới đề, sơ đồ câu và bảng tranh không cuộn, bản dịch thẳng chữ Hàn, tên sách một dòng, lời trong tranh từ 15 px. (`tools/ebook-pipeline/question-text-checks.mjs`)
+  - `test`: Câu trắc nghiệm có đề xếp nhãn chấm theo cột cho tới khi màn đủ rộng. (`packages/ebook-templates/tests/kgiu-ui13.test.tsx`)
+- **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/question-strategy.tsx`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/small-screens.css`, `packages/ebook-templates/src/series/korean-grammar-in-use/footer.tsx`, `packages/ebook-templates/src/series/korean-grammar-in-use/media-blocks.tsx`, `packages/ebook-templates/src/volumes/korean-grammar-in-use/beginner/kit/kit.tsx`, `tools/ebook-pipeline/question-text-checks.mjs`
+- **Thẻ:** `ebooks`, `kgiu`, `mobile`, `exercise`
+
+<a id="2026-12-23-ebook-kgiu-question-lines-and-table-marks"></a>
+### 2026-12-23-ebook-kgiu-question-lines-and-table-marks — Dòng chữ của câu hỏi và nét của bảng KGIU sai chỗ: dấu câu rời ô trống, lời thoại thẳng nhãn, thiếu vạch, số hàng bị ngắt
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Dấu ")." và dấu nháy đứng một mình ở đầu dòng sau ô trống (Advanced 342). Lời thoại 가/나 trong đề trắc nghiệm xuống dòng dưới nhãn thay vì dưới chữ (58 câu trên 26 trang). Sơ đồ câu thứ hai của Beginner 14 gạch dưới cả từ trong khi sách chỉ gạch trợ từ. Bảng Intermediate 126 thiếu vạch giữa hai hàng đầu. Số trang đè lên khung gạch đứt của trang kiểm tra (Intermediate 112, 190). Trong một cột có ô canh giữa, ô canh trái, và ví dụ có dấu (○) (×) bị canh giữa. Số hàng "(1)" vỡ thành hai dòng ở 1440 px (Advanced 80, 254).
+- **Nguyên nhân trực tiếp:**
+  Ô trống trong câu và chữ quanh nó là các phần tử rời, trình duyệt được ngắt dòng giữa chúng. Đề nhiều dòng vẽ nhãn và chữ trong cùng một đoạn. Luật CSS "hàng giữa của nhóm không có vạch" và luật canh giữa cụm ngắn áp cho mọi kiểu bảng, kể cả `situation-table`. Ô số hàng cho ngắt ở mọi ký tự nên bề rộng tối thiểu của nó là một ký tự.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao luật bảng áp quá rộng: chúng viết cho `compare-table` nhưng selector nhận mọi bảng trong khung.
+  2. Vì sao không ai thấy: mỗi luật chỉ được xem ở trang mà nó được viết ra.
+  3. Vì sao bộ đo không báo: nó đo các trường khai trong dữ liệu. Chỗ ngắt dòng, vạch của từng hàng và cách canh của từng cột không phải là trường, nên không có phép đo nào hỏi tới.
+- **Nguyên nhân gốc:**
+  Bộ đo chỉ kiểm điều dữ liệu khai, chưa kiểm những quy ước chung của trang in: chữ thẳng cột, dấu câu dính chữ, mỗi hàng một vạch.
+- **Cách sửa:**
+  Khi kit bật `strategies.text.blankPunctuation`, Core bọc ô trống cùng dấu chạm vào nó trong một thẻ không có kiểu. Core cũng đặt thuộc tính cho nhãn, chữ của từng dòng đề; kit giữ thẻ đó trên một dòng và xếp nhãn, chữ thành hai cột. Sơ đồ câu suy ra "gạch một phần" từ chữ đậm chỉ phủ một phần của từ. Luật bỏ vạch và luật canh giữa không áp cho `situation-table`. Khung gạch đứt dừng trên số trang. Số hàng không ngắt.
+- **Phát hiện thế nào:**
+  Phiên soát Opus so từng trang với bản in ở 1280 và 360 px. Số hàng bị vỡ do agent thấy khi viết phép đo mới.
+- **Vì sao lọt qua các kiểm tra:**
+  `ui-12.md` ghi bảng 126 "đủ vạch" từ một ảnh thu nhỏ. Bộ đo bố cục và bộ đo chữ hiện đều xanh.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Đề trắc nghiệm nhiều dòng, ô trống trong câu, `sentence`, `situation-table`, trang kiểm tra Intermediate. Ở sách khác Core chỉ thêm thuộc tính không có kiểu; lượt so đầu thấy năm trang TOPIK bị tách chữ quanh ô trống nên việc bọc được chuyển cho kit bật.
+  - Đã kiểm: `measureQuestionText` trên 75 chương, 1440 và 360 px: 0 sai. Trước khi sửa số hàng, phép đo báo đúng 11 hàng của hai bảng. (`tools/ebook-pipeline/question-text-checks.mjs`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'data-group-mid|markSignAndPhraseCells|overflow-wrap: anywhere' packages/ebook-templates/src/series/korean-grammar-in-use`
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/styles/tables-core.css: Luật hàng giữa của nhóm loại `situation-table`.
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/cue-table.tsx: Chỉ `compare-table` canh giữa cụm ngắn.
+- **Phòng ngừa:**
+  - `guard`: `measureQuestionText` kiểm: dấu câu cùng dòng với ô trống, lời thoại thẳng cột, vạch dưới mọi hàng, một cách canh cho mỗi cột, số hàng không ngắt, khung không đè số trang. (`tools/ebook-pipeline/question-text-checks.mjs`)
+  - `test`: Dữ liệu tự viết cho ô trống có dấu nháy, đề hai lời thoại, sơ đồ gạch một phần và ví dụ có dấu (○). (`packages/ebook-templates/tests/kgiu-ui13.test.tsx`)
+- **File liên quan:** `packages/ebook-templates/src/core/primitives/book-inline-text.tsx`, `packages/ebook-templates/src/core/blocks/exercise-choice-items.tsx`, `packages/ebook-templates/src/series/korean-grammar-in-use/cue-table-helpers.tsx`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/question-text.css`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/tables-core.css`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/tables-variants.css`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/print-details-intermediate.css`
+- **Thẻ:** `ebooks`, `kgiu`, `table`, `exercise`
+
+<a id="2026-12-23-ebook-kgiu-reading-lost-held-column"></a>
+### 2026-12-23-ebook-kgiu-reading-lost-held-column — KGIU ở chế độ đọc mất cột đầu dính và bóng báo bảng còn cột bên phải
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `shared-change-unchecked-consumers`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Sau `7d69c98`, bảng rộng của ba cuốn KGIU ở chế độ đọc cuộn ngang mà cột đầu trôi theo và không có bóng ở mép. Ở 360 px người học không biết bảng còn cột bên phải.
+- **Nguyên nhân trực tiếp:**
+  Hai luật CSS được chuyển từ Core sang `controls.css` của KGIU, dưới `[data-book^="korean-grammar-in-use/"]`. Chế độ đọc không ghi `data-book` ở gốc sách và dùng kit đọc chung, nên luật không khớp.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao luật không khớp: nó gắn với `data-book`, chỉ có ở chế độ dựng theo sách.
+  2. Vì sao gắn với `data-book`: mọi kiểu riêng của KGIU đều nằm trong CSS của bộ sách, và chưa có cách nào để kit của sách báo cho chế độ đọc.
+  3. Vì sao không thấy lúc sửa: bản sửa chỉ so sách cũ với `main`; test của KGIU chỉ kiểm chế độ dựng theo sách, không kiểm chế độ đọc còn lại gì.
+- **Nguyên nhân gốc:**
+  Hành vi thuộc về sách (cách giữ bảng rộng) được đặt vào lớp trang trí của chế độ dựng theo sách, nên mất khi đổi chế độ.
+- **Cách sửa:**
+  Strategy tuỳ chọn `wideTables` của kit; gốc sách ghi `data-wide-tables` theo kit của tập ở mọi chế độ, và CSS của Core chỉ giữ cột, vẽ bóng dưới thuộc tính đó. Bản sao trong `controls.css` bỏ. Kit không khai thì vẽ như `main`.
+- **Phát hiện thế nào:**
+  Tự nêu khi báo số đo của bản sửa cho sách đã phát hành; phiên Lead yêu cầu giữ hành vi này cho KGIU.
+- **Vì sao lọt qua các kiểm tra:**
+  Phạm vi so ảnh là sách đã phát hành. KGIU ở chế độ đọc trước và sau bản sửa không được so.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Bảng rộng của KGIU ở cả hai chế độ; sách khác không có thuộc tính nên không đổi.
+  - Đã kiểm: Test chặn: KGIU có `data-wide-tables` ở hai chế độ, 7 tập đã phát hành không có. Số đo từng trang so với `main` ghi trong báo cáo UI-12. (`packages/ebook-templates/tests/published-books-drawing.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'data-book\^=' packages/ebook-templates/src/series/korean-grammar-in-use/styles/controls.css`
+  - `not_applicable` packages/ebook-templates/src/series/korean-grammar-in-use/styles/controls.css: Viền focus, ô trống 44 px và dấu trên lựa chọn ở chế độ đọc giữ như `main`: phiên Lead quyết định hỏi chủ dự án sau.
+- **Phòng ngừa:**
+  - `test`: Kiểm thuộc tính `data-wide-tables` của từng tập ở từng chế độ, và mọi luật giữ cột hay vẽ bóng trong CSS của Core phải nằm dưới thuộc tính đó. (`packages/ebook-templates/tests/published-books-drawing.test.tsx`)
+  - `convention`: Hướng dẫn thiết kế: hành vi phải còn ở chế độ đọc thì khai ở kit và đọc qua thuộc tính của gốc sách, không viết dưới `data-book`. (`docs/product/features/ebooks/book-design-guide.md`)
+- **File liên quan:** `packages/ebook-templates/src/core/renderer/ebook-chapter-renderer.tsx`, `packages/ebook-templates/src/core/styles/primitives.css`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/controls.css`
+- **Thẻ:** `ebooks`, `core`, `kgiu`, `reading-mode`
+
+<a id="2026-12-23-ebook-kgiu-ui11-reading-details"></a>
+### 2026-12-23-ebook-kgiu-ui11-reading-details — Bốn chỗ khó đọc của kit KGIU: gạch chân đứt, đầu hàng khác màu, dải tiêu đề che khối trên, chữ trong khung nhỏ
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `partial-rollout`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Câu mẫu có nhãn (1) bị đứt gạch chân sau từ đầu (TC 235, 285; CC 199, 216, 230). Ô đầu hàng của cùng một cột có hai màu nền (SC 322). Dải vàng của tiêu đề giữa trang kéo ngược lên che khối trên (SC 15, 347, 350). Chữ trong khung đoạn văn và khung thư nhỏ hơn chữ câu hỏi (CC 42, 341, 342, 356).
+- **Nguyên nhân trực tiếp:**
+  Nhãn được giữ liền từ đầu bằng cách tách câu làm hai phần tử. Màu đầu hàng gắn theo `scope` (row trắng, rowgroup xanh). Lề âm của dải tiêu đề áp cho mọi dải, không chỉ dải mở trang. Khung dùng `font-size: inherit` nên lấy cỡ của phần tử bọc.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao vẽ sai: mỗi luật được viết theo đúng một trang mẫu (SC 83, trang mở bài).
+  2. Vì sao trang khác hỏng: không có điều kiện giới hạn luật vào cảnh của trang mẫu.
+  3. Vì sao lọt: không có phép đo nào so các ô cùng cột, dải với khối trên nó, hay cỡ chữ trong khung với chữ câu hỏi.
+- **Nguyên nhân gốc:**
+  Luật trình bày viết cho một trang mẫu được áp cho cả bộ mà không có phép đo quan hệ giữa các phần tử.
+- **Cách sửa:**
+  Câu mẫu là một phần tử gạch chân. Mọi đầu hàng của bảng quy tắc Sơ cấp nền xanh, chỉ trắng khi một đầu cột gộp phủ cột đầu hàng. Dải tiêu đề chỉ có lề âm khi là khối đầu trang. Khung chữ có cỡ chữ riêng bằng chữ câu hỏi.
+- **Phát hiện thế nào:**
+  Lead soi ảnh app cạnh bản in khi nghiệm thu UI-11.
+- **Vì sao lọt qua các kiểm tra:**
+  Ảnh duyệt của UI-9 đến UI-11 chọn trang khác; bộ đo không hỏi các quan hệ này.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Bảng quy tắc của Sơ cấp, tiêu đề cấp 2, khung chữ và câu mẫu của ba cuốn.
+  - Đã kiểm: Bộ đo 75 chương ở 1440 và 360 px không còn lỗi nào thuộc bốn luật này; đã xem SC 15, 19, 83, 322, 346, TC 235, CC 42, 341. (`packages/ebook-templates/tests/kgiu-ui12-reading-flow.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'font-size: inherit|margin-top: -|scope=' packages/ebook-templates/src/series/korean-grammar-in-use packages/ebook-templates/src/volumes/korean-grammar-in-use`
+  - `fixed` packages/ebook-templates/src/core/blocks/exercise-fill-inline.tsx: Gạch chân liền; dùng chung cho mọi sách, chữ không đổi.
+  - `fixed` packages/ebook-templates/src/volumes/korean-grammar-in-use/beginner/styles/palette.css: Màu đầu hàng.
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/styles/reading-flow.css: Lề dải tiêu đề và cỡ chữ trong khung.
+  - `not_applicable` packages/ebook-templates/src/volumes/korean-grammar-in-use/advanced/styles/palette.css: Tiêu đề ghi chú đã có luật riêng khi không đứng đầu khung.
+- **Phòng ngừa:**
+  - `tooling`: `measureReadingFlow`: số đoạn gạch chân, màu các ô đầu hàng, dải tiêu đề so với khối trên, cỡ chữ trong khung. (`tools/ebook-pipeline/reading-flow-checks.mjs`)
+  - `test`: Gạch chân một phần tử; dải tiêu đề không có lề âm sau khối khác. (`packages/ebook-templates/tests/kgiu-ui12-reading-flow.test.tsx`)
+- **File liên quan:** `packages/ebook-templates/src/core/blocks/exercise-fill-inline.tsx`, `packages/ebook-templates/src/volumes/korean-grammar-in-use/beginner/styles/palette.css`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/reading-flow.css`, `tools/ebook-pipeline/reading-flow-checks.mjs`
+- **Thẻ:** `ebooks`, `kgiu`, `layout`
+
+<a id="2026-12-23-ebook-kgiu-undefined-css-variable"></a>
+### 2026-12-23-ebook-kgiu-undefined-css-variable — Khung công thức trong ô ghi chú KGIU không có viền vì CSS gọi biến chưa định nghĩa
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  SC 69: bản in có khung viền quanh ba công thức trong ô "Check It Out!", app không có viền dù báo cáo UI-10 ghi K49 đã có viền.
+- **Nguyên nhân trực tiếp:**
+  `layout-fields.css` ghi `border: 1px solid var(--kgiu-border-soft)`; biến này không được định nghĩa ở đâu, nên cả khai báo `border` mất hiệu lực và còn đè luật đúng trong bảng màu cuốn Sơ cấp.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao mất viền: khai báo dùng biến không có giá trị là không hợp lệ lúc tính, trình duyệt đưa `border` về mặc định.
+  2. Vì sao tên biến sai: tên được viết theo dự đoán, không tra danh sách biến của kit.
+  3. Vì sao lọt: CSS không báo lỗi khi biến thiếu, repo không có phép kiểm biến, và báo cáo ghi đạt khi chưa đo trên bản build.
+- **Nguyên nhân gốc:**
+  Không có máy kiểm nào đối chiếu biến CSS được đọc với biến được định nghĩa.
+- **Cách sửa:**
+  Dùng `var(--kgiu-table-edge, var(--eb-paper-edge))`, biến có ở cả ba cuốn cho nền sáng và tối.
+- **Phát hiện thế nào:**
+  So trang app với bản in ở UI-11, rồi đọc `getComputedStyle`: `border: 0px none`.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `none` — Không ảnh hưởng nơi nào khác (đã kiểm phạm vi sửa)
+  - Ảnh hưởng: Khung công thức nằm trong ô ghi chú của ba cuốn KGIU.
+  - Đã kiểm: `check-layout-fields.mjs` đo bề rộng viền trên bản build; xem lại SC 69 cạnh bản in.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `Tách mọi `var(--x)` không có giá trị dự phòng trong CSS của packages/ebook-templates và apps/web, đối chiếu với mọi nơi định nghĩa`
+  - Kết luận: Chỉ `--kgiu-border-soft` là biến không được định nghĩa; các biến `--text-*--line-height` của apps/web do Tailwind sinh.
+- **Phòng ngừa:**
+  - `test`: `css-variables-guard.test.ts` đỏ khi CSS của gói ebook đọc biến không được định nghĩa mà không có giá trị dự phòng. (`packages/ebook-templates/tests/css-variables-guard.test.ts`)
+- **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/styles/layout-fields.css`
+- **Thẻ:** `ebooks`, `kgiu`, `css`
+
+<a id="2026-12-23-ebook-kgiu-width-percent-picture-capped"></a>
+### 2026-12-23-ebook-kgiu-width-percent-picture-capped — Tranh KGIU có widthPercent vẽ nhỏ hơn cỡ đã khai, bộ đo vẫn báo đạt
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `evidence-misleading`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Khối tranh khai `widthPercent` (K43) có khung đúng cỡ nhưng tranh bên trong nhỏ hơn nhiều. Cao cấp: tranh trong bài tập còn 40% cỡ đã khai (CC 160: 50 thành 20). Sơ cấp: còn 72% (SC 36: 50 thành 36). Hình có nhãn dừng ở 446 px, tranh cao dừng ở 512 px, tranh trong ô bảng so sánh còn 65%. Tổng cộng 43 tranh ở 1440 px và 4 tranh ở 360 px.
+- **Nguyên nhân trực tiếp:**
+  Các giới hạn viết trước K43 (`max-width` 40%, 72%, 65%; lớp `max-w-md`, `max-w-xs`, `max-h-96`) vẫn áp lên tranh nằm trong khung đã thu theo `--eb-width-pct`, nên hai lần thu nhân với nhau. Khối đứng sau dải tên bài còn bị chừa thêm 72 px mỗi bên cho đĩa Track (SC 37, 322).
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao tranh nhỏ: khung đã thu theo phần trăm, tranh bên trong lại bị giới hạn cũ thu thêm lần nữa.
+  2. Vì sao giới hạn cũ còn: K43 chỉ thêm luật cho khung bọc, không rà những luật đang định cỡ tranh.
+  3. Vì sao bộ đo báo đạt: `check-layout-fields.mjs` đo bề rộng khung bọc, thứ mà chính luật K43 đặt, nên không thể sai.
+- **Nguyên nhân gốc:**
+  Phép đo kiểm lại đúng phần tử mà luật mới đặt cỡ, không đo thứ người đọc nhìn thấy; vì vậy nó không phát hiện được các giới hạn cũ bên trong.
+- **Cách sửa:**
+  Tranh, ô thay tranh và khung hình có nhãn trong khối `data-width-percent` rộng 100% khung, bỏ mọi `max-width`, `max-height` cũ; khối không khai giữ nguyên. Phần chừa cho đĩa Track của khối canh giữa chỉ còn bằng phần lề còn thiếu.
+- **Phát hiện thế nào:**
+  Phiên Lead đo thẳng tấm tranh thay vì khung bọc trên mọi khối có `widthPercent`.
+- **Vì sao lọt qua các kiểm tra:**
+  Bộ đo bố cục đo khung bọc nên luôn đạt; ảnh duyệt của các lượt trước chỉ xem tranh có đúng chỗ, không đo tỉ lệ với bản in.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Mọi tranh có `widthPercent` của ba cuốn KGIU, to lên đúng cỡ in; sách khác không dùng trường này.
+  - Đã kiểm: Bộ đo mới trên bản dựng 841abc0: 43 sai ở 1440 và 1280 px, 4 sai ở 360 px; trên bản sửa: 0 ở cả ba bề rộng, 34 chương có trường này. Đã xem SC 37, 39, 206, 224, 242, 322, TC 23, 74, 177, 235, CC 160, 199 cạnh bản in. (`packages/ebook-templates/tests/kgiu-ui11-picture-width.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'max-w-|max-h-|max-width|max-height' packages/ebook-templates/src/series/korean-grammar-in-use packages/ebook-templates/src/volumes/korean-grammar-in-use`
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/styles/opener-and-bands.css: 40% và 72% nay chỉ còn tác dụng với tranh không khai `widthPercent`.
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/styles/frames-and-compare.css: 65% trong ô bảng so sánh: như trên (TC 23, 177).
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/kit.tsx: `max-h-96` của tranh và `max-w-md`, `max-w-2xl` của hình có nhãn: như trên.
+  - `not_applicable` packages/ebook-templates/src/series/korean-grammar-in-use/match-helpers.tsx: Tranh trong thẻ nối không có `widthPercent`.
+- **Phòng ngừa:**
+  - `tooling`: `check-layout-fields.mjs` đo chính tấm tranh (lưới tranh thì đo cả lưới), lệch quá 3% là lỗi; `--art-root` để đo ảnh thật. (`tools/ebook-pipeline/check-layout-fields.mjs`)
+  - `test`: Với tranh có `widthPercent` ở mọi chỗ đứng (trang, bài tập, tư liệu, ô so sánh, hình có nhãn), không luật định cỡ nào mạnh hơn luật K43. (`packages/ebook-templates/tests/kgiu-ui11-picture-width.test.tsx`)
+- **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/styles/layout-fields.css`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/examples-and-emphasis.css`, `tools/ebook-pipeline/check-layout-fields.mjs`
+- **Thẻ:** `ebooks`, `kgiu`, `layout`, `verification`
+
+<a id="2026-12-23-ebook-layout-check-defaults-to-one-machine"></a>
+### 2026-12-23-ebook-layout-check-defaults-to-one-machine — Công cụ đo bố cục ebook lấy một thư mục trên máy cá nhân làm mặc định khi thiếu EBOOK_WORKSPACE
+
+- **Loại:** Lỗi kỹ thuật · nhóm `tooling` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `environment-assumption`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Người dùng nói:**
+  > "`tools/ebook-pipeline/check-layout-fields.mjs:460` có đường dẫn máy này làm mặc định, và dòng 8 nhắc nó. Repo dùng `EBOOK_WORKSPACE`."
+- **Triệu chứng:**
+  Chạy `check-layout-fields.mjs` mà không khai workspace thì công cụ đọc một ổ đĩa chỉ có trên một máy. Máy khác nhận lỗi không tìm thấy thư mục; máy đó thì đo một workspace mà người chạy không chọn.
+- **Nguyên nhân trực tiếp:**
+  `wsRoot` có vế dự phòng cuối là đường dẫn tuyệt đối của máy viết ra công cụ.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao công cụ đọc sai chỗ: vế dự phòng cuối là một đường dẫn tuyệt đối.
+  2. Vì sao có vế đó: công cụ bắt đầu là script tạm ngoài git, khi đưa vào repo giữ nguyên giá trị tiện tay.
+  3. Vì sao không ai thấy: mọi lần chạy đều truyền --workspace nên vế dự phòng không bao giờ được dùng.
+  4. Vì sao không bị chặn: tự kiểm của pipeline không có luật nào cấm đường dẫn của một máy.
+- **Nguyên nhân gốc:**
+  Đưa script tạm vào repo mà không có luật máy kiểm về đường dẫn cá nhân.
+- **Cách sửa:**
+  Bỏ mặc định. Thiếu cả `--workspace` lẫn `EBOOK_WORKSPACE` thì dừng với mã 1 và nói cách khai. Chú thích cách dùng ghi `EBOOK_WORKSPACE=<dir>`.
+- **Phát hiện thế nào:**
+  Lead đọc diff trước khi gộp nhánh.
+- **Vì sao lọt qua các kiểm tra:**
+  Tự kiểm chỉ gọi các hàm đo, không chạy công cụ khi thiếu workspace.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Người chạy công cụ mà không khai workspace.
+  - Đã kiểm: Chạy không khai gì: mã 1, báo cách khai; chạy bằng EBOOK_WORKSPACE và bằng --workspace: đo như cũ. (`tools/ebook-pipeline/selftest.mjs`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n '[A-Z]:[/\\]' tools/ebook-pipeline`
+  - `fixed` tools/ebook-pipeline/check-layout-fields.mjs: Cả mặc định và chú thích cách dùng.
+  - `not_applicable` tools/ebook-pipeline/selftest.mjs: Chỉ còn chỗ cài chuẩn của Git Bash trên Windows, có kiểm tồn tại trước khi dùng.
+- **Phòng ngừa:**
+  - `test`: Không script nào của pipeline ghi thư mục của một máy; thiếu workspace thì báo lỗi rõ. (`tools/ebook-pipeline/selftest.mjs`)
+- **File liên quan:** `tools/ebook-pipeline/check-layout-fields.mjs`, `tools/ebook-pipeline/selftest.mjs`
+- **Thẻ:** `ebook-pipeline`, `workspace`
+
+<a id="2026-12-23-ebook-layout-check-vacuous-selector"></a>
+### 2026-12-23-ebook-layout-check-vacuous-selector — check-layout-fields báo 0 sai vì tìm móc DOM không tồn tại, nên không đo gì
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `evidence-misleading`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Phép đo K51 (số cột bài điền) và K55 (ô trống thẳng cột) trong `check-layout-fields.mjs` luôn báo 0 sai, kể cả khi gỡ hẳn lưới cột. K56 tìm nhãn bằng một thuộc tính kit chưa từng vẽ.
+- **Nguyên nhân trực tiếp:**
+  Công cụ chọn hàng bằng `[data-fill-item]` và nhãn bằng `[data-target-label-marker]`; hai thuộc tính này không có trong kit. Danh sách hàng rỗng nên điều kiện `length >= 2` bỏ qua mọi phép so.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao luôn đạt: không tìm thấy phần tử nào thì nhánh đo bị bỏ qua thay vì báo lỗi.
+  2. Vì sao dùng tên không có thật: bộ chọn được viết theo tên dự đoán, trước hoặc song song với phần vẽ, không đối chiếu với DOM.
+  3. Vì sao lọt: công cụ chưa bao giờ được chạy trên một bản cố tình làm hỏng, nên không ai biết nó có thể đỏ hay không.
+- **Nguyên nhân gốc:**
+  Phép kiểm mới được công nhận khi thấy xanh, không có bước chứng minh nó đỏ khi giao diện sai.
+- **Cách sửa:**
+  Đo theo móc thật (`.eb-f-item`, `[data-kgiu-item-box]`, `[data-numbered-row]`, `[data-segment-label="target"]`); bài có câu mà không đo được hàng nào thì là lỗi. Mở rộng cho mọi bài điền: đúng số cột khai báo, không khai thì một cột; thân câu thẳng cột; K50, K54, K55, K56, hộp từ và nhãn ẩn của bài nối. Số khối được đo trên 39 chương là 824.
+- **Phát hiện thế nào:**
+  Đọc lại công cụ trước khi dùng kết quả của nó cho UI-11: `rg 'data-fill-item'` không có trong mã nguồn kit.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `none` — Không ảnh hưởng nơi nào khác (đã kiểm phạm vi sửa)
+  - Ảnh hưởng: Chỉ công cụ kiểm, không đụng app.
+  - Đã kiểm: Chèn CSS phá từng thứ một (bỏ lưới cột, bỏ bề rộng số câu, lưới gợi ý, dời tư liệu nhóm, dời nhãn, hiện nhãn ẩn): phép đo tương ứng đều đỏ; bỏ CSS phá thì 0 sai ở 1440 và 360 px.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `Tách mọi thuộc tính `data-*` dùng trong bộ chọn của tools/ebook-pipeline rồi tìm trong packages/ebook-templates/src và apps/web/src`
+  - `fixed` tools/ebook-pipeline/probe-base-url.mjs: `[data-media-status]` và `[data-image-status]` không có thật nên danh sách ô giữ chỗ luôn rỗng; đổi sang `.eb-image-placeholder`.
+  - `fixed` tools/ebook-pipeline/verify-live.mjs: Bỏ `[data-unsupported-block]`; `[data-ebook-unsupported-block]` đứng cạnh nó là móc thật nên phép đo trước giờ vẫn chạy.
+  - `not_applicable` tools/ebook-pipeline/verify-interactions.mjs: `data-answered-target` do chính công cụ gắn vào trước khi tìm.
+- **Phòng ngừa:**
+  - `test`: Selftest đối chiếu mọi thuộc tính `data-*` trong bộ chọn của các công cụ đo với mã nguồn kit và app; tên không có thật thì đỏ. (`tools/ebook-pipeline/selftest.mjs`)
+  - `tooling`: `check-layout-fields.mjs` báo lỗi khi bài có câu hỏi mà không đo được hàng nào, thay vì bỏ qua. (`tools/ebook-pipeline/check-layout-fields.mjs`)
+- **File liên quan:** `tools/ebook-pipeline/check-layout-fields.mjs`, `tools/ebook-pipeline/selftest.mjs`
+- **Thẻ:** `ebooks`, `kgiu`, `measurement`
+
+<a id="2026-12-23-ebook-long-title-in-pill-wraps"></a>
+### 2026-12-23-ebook-long-title-in-pill-wraps — Tiêu đề dài trong nhãn viên thuốc của hộp tip xuống hai dòng thành cục méo, đuôi ngữ pháp bị ngắt sau dấu gạch
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** ebooks
+- **Người dùng nói:**
+  > Đoạn title này mày làm cái gì mà nhìn tởm thế?
+- **Triệu chứng:**
+  Ở 360 px, hộp tip của trang ngữ pháp quyển 4 hiện tiêu đề dài trong nhãn nền đậm bo tròn hai đầu, chữ xuống hai dòng, dòng sau chỉ còn một từ. Trong bảng ngay trên, "-은가 보다" bị ngắt thành "-" cuối dòng và "은가 보다" ở dòng sau.
+- **Nguyên nhân trực tiếp:**
+  `SeriesNoteCallout` đặt nguyên tiêu đề vào nhãn `rounded-full` vốn vẽ cho chữ "TIPS". Trình duyệt được phép ngắt dòng sau dấu gạch nối, và `renderInlineEmphasis` không giữ dấu gạch với đuôi đứng sau nó.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao nhãn méo? Bo tròn hai đầu chỉ đúng khi chữ nằm trên một dòng, mà tiêu đề dài hơn bề rộng hộp.
+  2. Vì sao tiêu đề dài vào nhãn? Component coi mọi `title` là từ nhãn ngắn; dữ liệu có cả "TIPS", "TIPS và nội dung" và tiêu đề ngữ pháp dài.
+  3. Vì sao không ai thấy? Trang mẫu của bộ kiểm không có hộp tip với tiêu đề dài, và không luật nào đo số dòng trong nhãn.
+- **Nguyên nhân gốc:**
+  Trang mẫu chỉ chứa loại khối đã từng hỏng, nên khối nhận chữ tự do khác (hộp tip, nhãn tiêu đề bảng) chưa bao giờ được thử với chữ dài.
+- **Cách sửa:**
+  Hộp tip tách tiêu đề: từ nhãn ngắn ở lại trong nhãn, phần nội dung hoặc tiêu đề dài thành tiêu đề chữ đậm không nền. Các nhãn của sách 합격 레시피 bo góc bằng nửa chiều cao một dòng, nên một dòng vẫn là viên thuốc, hai dòng là khung bo góc.
+  `renderInlineEmphasis` giữ dấu gạch và đuôi ngữ pháp trên cùng một dòng, chữ không đổi; hộp quy tắc phát âm trước đây in chữ thẳng nay cũng đi qua hàm này.
+- **Phát hiện thế nào:**
+  Người dùng phóng to ảnh trang thật ở 360 px. Hai luật mới chạy trên bản dựng trước khi sửa: 1 nhãn xuống dòng và 81 chỗ ngắt sau dấu gạch (66 ở 360 px, 15 ở 1440 px) trong 90 chương đo được.
+- **Vì sao lọt qua các kiểm tra:**
+  Agent đã gửi chính ảnh có lỗi này mà chỉ soát phần bảng đang sửa, và chỉ nêu chỗ ngắt dòng như việc còn lại. Bộ luật đo không có luật về nhãn bo tròn hay chỗ ngắt dòng; trang mẫu không có hộp tip.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Mọi chữ đi qua `renderInlineEmphasis` ở tất cả các quyển; hộp tip của 6 quyển Tiếng Hàn tổng hợp; nhãn tiêu đề của sách 합격 레시피.
+  - Đã kiểm: Test của package, bộ kiểm bố cục 7 quyển ở 360 và 1440 px, đo lại 91 chương thật của 6 quyển, không còn lỗi nào. (`packages/ebook-templates/tests/tip-title.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'rounded-full' packages/ebook-templates/src -g '*.tsx'`
+  - `fixed` packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/ranking-table.tsx: Nhãn tiêu đề bảng xuống hai dòng ở 360 px, luật mới bắt được.
+  - `fixed` packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/recipe-notes.tsx: Nhãn của ghi chú giải thích, cùng lỗi; bản vẽ thứ hai của nhãn này ở page-layout.tsx sửa cùng cách.
+  - `fixed` packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/kit.tsx: Nhãn tiêu đề đề thi, luật mới bắt được trên trang mẫu có sẵn.
+  - `fixed` packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/q53-infographic.tsx: Nhãn tiêu đề ô của câu 53 nhận chữ tự do, được phép xuống dòng ở điện thoại.
+  - `not_applicable` packages/ebook-templates/src/core/study-guide/evidence-overlay.tsx: Chữ dài trong nhãn dẫn chứng bị cắt bằng dấu ba chấm, không xuống dòng.
+  - `not_applicable` packages/ebook-templates/src/core/primitives/book-grade-badge.tsx: Chữ là nhãn trạng thái cố định của app, không phải nội dung sách.
+- **Phòng ngừa:**
+  - `guard`: Luật `pill-wrap` và `ending-split` chạy trong gate trên trang mẫu có hộp tip, ghi chú và tiêu đề bảng dài, và trên chương thật trong grid-ebook. (`tools/ebook-pipeline/reading-rules.mjs`)
+  - `test`: Tách tiêu đề hộp tip, và giữ dấu gạch với đuôi ngữ pháp mà không đổi chữ. (`packages/ebook-templates/tests/tip-title.test.tsx`)
+- **File liên quan:** `packages/ebook-templates/src/series/korean-general/pronunciation-rule-box.tsx`, `packages/ebook-templates/src/series/korean-general/kit.tsx`, `packages/ebook-templates/src/series/korean-general/tip-title.ts`, `packages/ebook-templates/src/core/primitives/book-inline-text.tsx`, `packages/ebook-templates/src/core/strategies/page-layout.tsx`, `packages/ebook-templates/tests/layout/layout-document.ts`
+- **Thẻ:** `ebook`, `tip`, `pill`, `line-break`, `mobile`
+
+<a id="2026-12-23-ebook-print-check-shrinking-column"></a>
+### 2026-12-23-ebook-print-check-shrinking-column — Luật đo tranh cạnh lời thoại của KGIU vẫn xanh khi tranh nhỏ, vì cột đem so co theo tranh
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `evidence-misleading`
+- **Phát hiện bởi:** Test (unit hoặc e2e) báo đỏ
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  `print-page-checks.mjs` không báo gì khi tranh cạnh lời thoại bị ép còn 114 px (đúng ra 286 px). Người học không thấy gì khác, vì bản vẽ hiện tại đúng.
+- **Nguyên nhân trực tiếp:**
+  Luật so bề rộng tranh với bề rộng `.kgiu-pic-left-media`. Cột này có bề rộng `auto` và trần 36%, nên khi tranh có bề rộng cố định nhỏ thì cột co theo và tỉ lệ luôn là 100%.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao so với cột: lỗi gặp thật là trần 40% theo phần trăm, khi đó cột vẫn rộng 286 px nên luật có báo.
+  2. Vì sao không thấy cột co được: chỉ xem luật xanh trên bản đã sửa, chưa phá lại hình theo cách khác.
+  3. Vì sao chưa phá: luật được thêm sau lượt chạy 30 phép thử phá của phần C, và không có bước nào bắt luật mới phải có phép thử đi kèm trước khi commit.
+- **Nguyên nhân gốc:**
+  Luật đo thêm muộn được commit mà chưa chứng minh là đỏ được.
+- **Cách sửa:**
+  So với 36% bề rộng của hàng `.kgiu-pic-left-layout`, là khung không phụ thuộc vào tranh.
+- **Phát hiện thế nào:**
+  Chèn CSS làm hỏng tranh rồi chạy lại luật đo, lúc soát các luật chưa có phép thử phá.
+- **Vì sao lọt qua các kiểm tra:**
+  30 phép thử phá của phần C chạy trước khi luật này được thêm.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Chỉ bộ đo; không đổi hình của app.
+  - Đã kiểm: Hai cách phá (trần 40%, bề rộng 114 px) đều đỏ; 10 chương có `picture-left` 0 sai (tranh 206 đến 286 px trên 286 px). (`tools/ebook-pipeline/print-page-checks.mjs`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n '/ *(rect|frame|box|column).*width|\* 0\.' tools/ebook-pipeline -g '*-checks.mjs'`
+  - `fixed` tools/ebook-pipeline/print-page-checks.mjs: Một luật sai khung. Ba luật tỉ lệ khác (dòng 114, 126, 137) chia cho khối hoặc nhóm chiếm hết hàng và đã đỏ trong lượt phá phần C.
+  - `not_applicable` tools/ebook-pipeline/print-layout-checks.mjs: Hai luật chia cho nhóm và khung tranh, không co theo phần được đo.
+- **Phòng ngừa:**
+  - `process`: Luật đo mới phải đỏ ít nhất một lần khi phá hình trước khi commit, kể cả luật thêm sau lượt phá chung. Khung đem so phải không co theo thứ được đo. (`tools/ebook-pipeline/README.md`)
+- **File liên quan:** `tools/ebook-pipeline/print-page-checks.mjs`
+- **Thẻ:** `ebooks`, `kgiu`, `layout-check`
+
+<a id="2026-12-23-ebook-progressive-mount-anchor-overwrite"></a>
+### 2026-12-23-ebook-progressive-mount-anchor-overwrite — Mở chương ebook theo lô khiến rời trang hoặc pagehide trong lúc chờ khôi phục ghi đè chỗ đọc dở về đầu chương
+
+- **Loại:** Lỗi kỹ thuật · nhóm `async-state` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `transient-state-as-stable`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Người dùng nói:**
+  > UO2-46 & UO2-47 trong `review/ui2-r1-opus.md`, mục D của `briefs/ui-10.md` và lưu ý số 1 từ Lead: rời trang, ẩn tab hay đổi chương trong lúc chờ mở dần làm `flushVisible()` lưu đầu chương đè lên chỗ đọc cũ; `shouldMountProgressively` tắt khi `userAgent` có `jsdom` nên không unit test nào chạy qua đường này.
+- **Triệu chứng:**
+  Với các chương dài trên 16 trang (như Sơ cấp unit-05 có 52 trang), `EbookChapterRenderer` dựng ban đầu 3 trang rồi mở dần từng trang. Khi người học quay lại chương có vị trí đọc dở ở cuối chương (ví dụ 70%), khối đích chưa tồn tại trong DOM ngay khung đầu; nếu người học rời chương, ẩn tab (`visibilitychange`) hoặc tải lại/đóng trang (`pagehide`) trong khoảng chờ đó (1,4–2,9 giây), `flushVisible()` đọc khối đầu tiên đang thấy trong DOM và ghi đè vị trí đã lưu về trang 1.
+- **Nguyên nhân trực tiếp:**
+  1) `use-ebook-reading-anchor.ts` cho phép `flushVisible()` và `onScroll()` lưu vị trí đang hiển thị ngay cả khi `restoredKeyRef.current !== chapterKey` (khôi phục ban đầu chưa hoàn tất).
+  2) `EbookChapterRenderer` luôn khởi đầu ở `PROGRESSIVE_INITIAL_PAGES` (3 trang) mà không biết trang đích đã lưu, nên trang đích nằm ở cuối chương bị đẩy sang các khung vẽ sau.
+  3) `shouldMountProgressively` tự tắt khi gặp `jsdom` mà không nhận prop điều khiển, khiến toàn bộ unit test bỏ qua nhánh mở dần.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Khi `flushVisible()` chạy lúc unmount/pagehide trước khi khối đích xuất hiện trong DOM, `detectVisibleBlockSlot` chỉ thấy các trang đầu đã dựng nên lưu đè trang 1 lên DB.
+  2. Nhánh mở dần trong `EbookChapterRenderer` không nhận `initialTargetPageId` để dựng luôn từ trang 1 tới trang đích ở lần vẽ đầu, và `useEbookReadingAnchor` không chặn ghi trong lúc chờ khôi phục.
+  3. `shouldMountProgressively` ẩn hoàn toàn khỏi môi trường `jsdom` bằng kiểm tra chuỗi `userAgent` cứng, nên không có unit test nào thực thi nhánh mở dần kết hợp khôi phục vị trí đọc.
+- **Nguyên nhân gốc:**
+  Trạng thái trung gian của cơ chế mở trang theo lô (chưa dựng tới trang đích đã lưu) được `useEbookReadingAnchor` coi như trạng thái ổn định để lưu tiến độ, đồng thời nhánh mở dần bị tắt cứng trong `jsdom` nên test tự động không bao phủ đường chạy thật.
+- **Cách sửa:**
+  1) `EbookChapterRenderer` nhận hai prop mới `progressiveMount?: boolean` (UO2-47) và `initialTargetPageId?: string | null` (UO2-46): khi mở dần có trang đích đã lưu, lần dựng đầu tiên bao gồm trọn các trang từ đầu tới trang đích (`Math.max(PROGRESSIVE_INITIAL_PAGES, targetIdx + 1)`).
+  2) `useEbookReadingAnchor` trả về `initialTargetPageId` (nối qua `useEbookReader` → `EbookReaderScreen` → `EbookReaderView` → `EbookChapterRenderer`) và chặn `flushVisible()`/`onScroll()` không lưu khi `restoredKeyRef.current !== chapterKey`.
+  3) Viết test đỏ trước rồi xanh lại cho cả `use-ebook-reading-anchor.test.ts` (gồm ca chạy thật đường `progressiveMount={true}` với 20 trang giả lập) và `kgiu-ui10-phase2.test.tsx`.
+- **Phát hiện thế nào:**
+  Opus phát hiện từ phân tích code và đo thời gian mở dần (UO2-46, UO2-47 trong `review/ui2-r1-opus.md`), Sonnet xác nhận và dựng test tái hiện trong đợt 2 vòng 2 (`anchor.test.tsx`).
+- **Vì sao lọt qua các kiểm tra:**
+  `shouldMountProgressively` trả `false` khi `navigator.userAgent` chứa `jsdom`, nên toàn bộ `use-ebook-reading-anchor.test.ts` và test renderer trước UI-10 luôn dựng đủ mọi trang ngay khung đầu và bỏ lọt lỗi ghi đè trong khoảng chờ.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Luồng mở chương ebook, khôi phục vị trí đọc, lưu tiến độ khi cuộn/ẩn tab/rời chương và đổi chương.
+  - Đã kiểm: Đã chạy `use-ebook-reading-anchor.test.ts` (gồm ca tái hiện đỏ trước khi sửa và ca tích hợp 20 trang `progressiveMount={true}`) cùng `kgiu-ui10-phase2.test.tsx` (kiểm `progressiveMount`, `initialTargetPageId`, đổi chương) và toàn bộ unit test `features/ebooks`. (`apps/web/src/features/ebooks/hooks/use-ebook-reading-anchor.test.ts`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'shouldMountProgressively|useEbookReadingAnchor|data-page-pending' packages/ebook-templates/src apps/web/src`
+  - `fixed` packages/ebook-templates/src/core/renderer/ebook-chapter-renderer.tsx: Thêm `progressiveMount` và `initialTargetPageId` để dựng từ trang đầu tới trang đích ngay lần render đầu.
+  - `fixed` apps/web/src/features/ebooks/hooks/use-ebook-reading-anchor.ts: Chặn `flushVisible` và `onScroll` trước khi `restoredKeyRef.current === chapterKey`; trả `initialTargetPageId` cho renderer.
+  - `not_applicable` apps/web/src/features/ebooks/ui/admin-ebook-chapter-preview.tsx: Màn xem trước admin không lưu reading anchor của người học.
+- **Phòng ngừa:**
+  - `test`: Test `use-ebook-reading-anchor.test.ts` chạy thật qua đường `progressiveMount={true}` trên chương 20 trang, kiểm tra rời trang/pagehide trước khi khối đích dựng và kiểm tra `initialTargetPageId` dựng ngay trang đích. (`apps/web/src/features/ebooks/hooks/use-ebook-reading-anchor.test.ts`)
+  - `test`: Test `kgiu-ui10-phase2.test.tsx` khoá hành vi prop `progressiveMount`, `initialTargetPageId` và reset khi đổi chương. (`packages/ebook-templates/tests/kgiu-ui10-phase2.test.tsx`)
+- **File liên quan:** `packages/ebook-templates/src/core/renderer/ebook-chapter-renderer.tsx`, `apps/web/src/features/ebooks/hooks/use-ebook-reading-anchor.ts`, `apps/web/src/features/ebooks/hooks/use-ebook-reader.ts`, `apps/web/src/features/ebooks/screens/ebook-reader-screen.tsx`, `apps/web/src/features/ebooks/ui/ebook-reader-view.tsx`
+- **Thẻ:** `ebooks`, `reading-anchor`, `progressive-mount`
+
+<a id="2026-12-23-ebook-reader-answer-test-fails-under-load"></a>
+### 2026-12-23-ebook-reader-answer-test-fails-under-load — Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `environment-assumption`
+- **Phát hiện bởi:** Test (unit hoặc e2e) báo đỏ
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Ca "toasts pending audio without calling play()..." đỏ ở dòng 213: `expected undefined to be 'user-1:ch-1:blk-reading:item-r1:1'`, câu trả lời chưa có trong user_ebook_answers khi waitFor hết giờ.
+- **Nguyên nhân trực tiếp:**
+  Trang đọc vẽ trước bằng bộ vẽ chung, khi bộ vẽ của cuốn sách nạp xong thì dựng lại các khối. Test lấy nút trước lúc đó và bấm sau, nên cú bấm rơi vào nút đã bị gỡ khỏi trang.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao không có toast hay câu trả lời? Nút được bấm không còn trên trang nên không có xử lý nào chạy.
+  2. Vì sao nút bị gỡ? Bộ vẽ của cuốn sách nạp bằng import động và thay bộ vẽ chung sau khi trang đã hiện.
+  3. Vì sao chỉ đỏ khi máy bận? Lúc rảnh, import động xong trước khi test tới bước bấm; test không chờ tường minh mà dựa vào tốc độ đó.
+- **Nguyên nhân gốc:**
+  Test chờ các chữ có sẵn ở lần vẽ đầu, không chờ trạng thái cuối của trang đọc trước khi thao tác.
+- **Cách sửa:**
+  Test chờ `[data-book]` (bộ vẽ của cuốn sách đã vẽ) trước khi lấy và bấm nút. App không đổi; câu trả lời giữ ở hook nên không mất khi bộ vẽ được thay.
+- **Phát hiện thế nào:**
+  `node scripts/unit-affected.mjs` chạy song song với `pnpm verify:site`: 1 đỏ trên 1425. Chạy lại cả bộ một mình: 1425 xanh; chạy riêng file ba lần: xanh cả ba. Nghi waitFor mặc định 1 giây không đủ khi máy bận; chưa tái hiện có kiểm soát nên chưa kết luận nguyên nhân.
+  Gặp lại 2026-12-24 trong pnpm gate, lần này ở bước bấm nút nghe. Tái hiện được bằng cách giữ `loadVolumeDefinition` rồi thả ra giữa lúc test lấy nút và bấm: `isConnected` của nút là false và test đỏ y hệt.
+- **Vì sao lọt qua các kiểm tra:**
+  Chạy riêng file hoặc chạy lại cả bộ đều xanh, nên lỗi được ghi là do máy bận.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `none` — Không ảnh hưởng nơi nào khác (đã kiểm phạm vi sửa)
+  - Ảnh hưởng: Chỉ file test.
+  - Đã kiểm: Với bộ vẽ bị giữ lại rồi thả đúng lúc, ca cũ đỏ; ca mới chờ nên qua. Chạy 6 bản song song đều xanh.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'EbookReaderScreen ebookId' apps/web/src --glob '*.test.tsx'`
+  - `fixed` apps/web/src/features/ebooks/screens/ebook-reader-online.integration.test.tsx: Ca bấm O và "Kiểm tra" cũng chờ `[data-book]` trước.
+  - Kết luận: Các ca còn lại không bấm vào nội dung sách.
+- **Phòng ngừa:**
+  - `test`: Test bấm vào nội dung sách trên trang đọc phải gọi `volumeKitDrawn()` trước khi lấy phần tử.
+- **File liên quan:** `apps/web/src/features/ebooks/screens/ebook-reader-screen.test.tsx`, `apps/web/src/features/ebooks/screens/ebook-reader-online.integration.test.tsx`
+- **Thẻ:** `flaky`, `unit-test`, `waitfor`
+
+<a id="2026-12-23-ebook-reader-missing-resolve-media-meta"></a>
+### 2026-12-23-ebook-reader-missing-resolve-media-meta — Trình đọc thật và trang xem trước admin không truyền resolveMediaMeta vào EbookRuntimeHost
+
+- **Loại:** Lỗi kỹ thuật · nhóm `a11y` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `partial-rollout`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Khi thêm `resolveMediaMeta` ở UI-2/UI-3 để cung cấp `alt` đã dịch và tỉ lệ khung ảnh cho ô trống khi thiếu tranh (UO-36), hàm này chỉ được nối ở `/dev/ebook-lab`, còn hai màn hình thật `EbookReaderScreen` và `AdminEbookChapterScreen` bỏ trống, khiến trình đọc thật mất mô tả ảnh đã dịch và thông tin khung ảnh.
+- **Nguyên nhân trực tiếp:**
+  Chỉ truyền `resolveMediaMeta` trong `apps/web/src/app/dev/ebook-lab-page.tsx`, không xây dựng bộ giải metadata chung từ tài liệu chương để gắn cho `ebook-reader-screen.tsx` và `admin-ebook-chapter-screen.tsx`.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. `resolveMediaMeta` được khai báo tuỳ chọn (`?`) trên `EbookRuntimeHost` để không làm gãy các bài test cũ.
+  2. Khi thêm tính năng cho vòng kiểm thử lab, chỉ nối `resolveMediaMeta` vào `ebook-lab-page.tsx` mà quên rà soát toàn bộ nơi khởi tạo `EbookRuntimeHost`.
+  3. Vòng kiểm UI-2/UI-3 chỉ chạy trên `/dev/ebook-lab`, không kiểm các màn hình thật `EbookReaderScreen` và `AdminEbookChapterScreen`.
+- **Nguyên nhân gốc:**
+  Thiếu kiểm tra danh sách toàn bộ nơi khởi tạo `EbookRuntimeHost` khi mở rộng hợp đồng tuỳ chọn giữa trình đọc web và `@memox/ebook-templates`.
+- **Cách sửa:**
+  Tạo helper dùng chung `buildDocumentMediaMetaResolver` trong `apps/web/src/features/ebooks/domain/ebook-media-meta.ts` (trích xuất `alt` ưu tiên bản dịch theo `showTranslation` cho mọi loại khối) và nối vào cả `EbookReaderScreen` lẫn `AdminEbookChapterScreen` (cùng `uiLang` cho nút giao diện).
+- **Phát hiện thế nào:**
+  Người soát Opus kiểm mọi nơi dựng `EbookRuntimeHost` trong `apps/web/src` (UO-36) và Sonnet xác nhận lại ở vòng 2.
+- **Vì sao lọt qua các kiểm tra:**
+  TypeScript không báo lỗi vì `resolveMediaMeta` là thuộc tính tuỳ chọn, còn bài kiểm trình duyệt chỉ mở `/dev/ebook-lab`.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: `EbookReaderScreen` và `AdminEbookChapterScreen` nhận thêm `resolveMediaMeta` và `uiLang`; không đổi truy vấn DB hay đường tải ảnh.
+  - Đã kiểm: Chạy `ebook-media-meta.test.ts`, `ebook-reader-screen.test.tsx`, `admin-ebook-chapter-screen.test.tsx` và `pnpm --filter @memox/web run typecheck`. (`apps/web/src/features/ebooks/domain/ebook-media-meta.test.ts`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "resolveMediaMeta" apps/web/src packages/ebook-templates/src`
+  - `fixed` apps/web/src/features/ebooks/screens/ebook-reader-screen.tsx:60: Đã nối `buildDocumentMediaMetaResolver` vào `EbookReaderScreen`.
+  - `fixed` apps/web/src/features/ebooks/screens/admin-ebook-chapter-screen.tsx:38: Đã nối `buildDocumentMediaMetaResolver` vào `AdminEbookChapterScreen`.
+  - `not_applicable` apps/web/src/app/dev/ebook-lab-page.tsx:139: Lab giữ resolver từ manifest + tài liệu.
+- **Phòng ngừa:**
+  - `test`: Unit test `ebook-media-meta.test.ts` xác nhận `buildDocumentMediaMetaResolver` ưu tiên bản dịch `alt` khi bật dịch và trả `alt` gốc khi tắt dịch. (`apps/web/src/features/ebooks/domain/ebook-media-meta.test.ts`)
+- **File liên quan:** `apps/web/src/features/ebooks/domain/ebook-media-meta.ts`, `apps/web/src/features/ebooks/domain/ebook-media-meta.test.ts`, `apps/web/src/features/ebooks/screens/ebook-reader-screen.tsx`, `apps/web/src/features/ebooks/screens/admin-ebook-chapter-screen.tsx`
+- **Thẻ:** `ebook`, `reader`, `admin-preview`, `media-meta`
+
+<a id="2026-12-23-ebook-strict-guard-stripped-keys"></a>
+### 2026-12-23-ebook-strict-guard-stripped-keys — strict-schema-guard báo đạt trong khi schema lược mất trường bố cục của chương
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `evidence-misleading`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Người dùng nói:**
+  > "`tools/ebook-pipeline/strict-schema-guard.mjs` báo đạt cả khi schema bỏ mất trường: Zod mặc định lược khoá lạ, guard chỉ xem `safeParse` có lỗi không. Guard này là chốt trước khi deploy, nên app bản cũ nhận dữ liệu mới sẽ mất bố cục mà không ai biết."
+- **Triệu chứng:**
+  Đưa chương có `columns` (K51), `lines[].bullet` (K53), `groups[].materialBlockIds` (K54), `promptPlacement` (K55) qua `strict-schema-guard.mjs` ở bản `ed99ae5` (schema chưa có các trường này): exit 0, "OK", trong khi tài liệu sau khi parse không còn trường nào trong số đó.
+- **Nguyên nhân trực tiếp:**
+  `z.object()` mặc định lược khoá lạ mà không sinh issue; `validateStrictDocument` chỉ đọc `safeParse().success` rồi trả `parsed.data` đã mất khoá.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao mất trường mà vẫn đạt: guard coi `success` là đủ, không so tài liệu vào với tài liệu ra.
+  2. Vì sao không ai thấy: chỉ lớp trang (`ebookPageSchema`) và payload `custom` của TOPIK có `.strict()`; khối và payload thì không, nên tên 'strict' của guard chỉ đúng với một phần tài liệu.
+  3. Vì sao quy trình cho qua: test của guard chỉ có ca dữ liệu sai kiểu, không có ca dữ liệu mới hơn schema; dữ liệu và schema được làm ở hai nơi nên lệch phiên bản là tình huống thường gặp mà không có phép kiểm nào.
+- **Nguyên nhân gốc:**
+  Chốt trước deploy chỉ kiểm "dữ liệu có hợp lệ với schema không", không kiểm "schema có giữ trọn dữ liệu không", và không có test cho chiều thứ hai.
+- **Cách sửa:**
+  `collectLostKeys(input, parsed)` so khoá theo chiều sâu (cả phần tử mảng), `validateStrictDocument` báo `LOST_KEY(<loại khối> <đường dẫn khoá>) ×<số lần>` kèm khối đầu tiên bị; payload `custom` cũng được so. Khoá do schema thêm (giá trị mặc định) không tính. `verify-chapter.ts`, `deploy-chapter.mjs`, `reconcile-appendix.ts` dùng chung hàm này nên được sửa theo.
+- **Phát hiện thế nào:**
+  Lead thử guard với dữ liệu mới trên bản code cũ khi giao UI-11.
+- **Vì sao lọt qua các kiểm tra:**
+  Selftest và fixture của guard không có tài liệu mang khoá lạ, nên guard xanh ở mọi lần chạy; người soát đọc chữ "OK" như là "không mất gì".
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Mọi lần chạy verify, deploy và reconcile của chín sách cũ; chương nào có khoá thừa từ trước giờ bị chặn.
+  - Đã kiểm: Chạy guard trên 85 chương KGIU (`ws`, `ws-ui11`) và 6 tài liệu mẫu trong `packages/ebook-templates/fixtures`, 67 ca fixture và 24 ca reconcile: không ca nào mất khoá. Dữ liệu thật của chín sách cũ không có trên máy này nên chưa chạy. (`tools/ebook-pipeline/selftest.mjs`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'safeParse' tools/ebook-pipeline packages/ebook-templates/src/core/schema`
+  - `not_applicable` packages/ebook-templates/src/core/schema/migrator.ts: Đường đọc của app: lược khoá lạ là chủ ý để app cũ vẫn mở được dữ liệu mới; việc chặn thuộc về chốt trước deploy.
+  - `fixed` packages/ebook-templates/src/core/schema/custom-registry.ts: Guard so cả `payload.data` của khối custom với dữ liệu trả về từ `validateCustomBlockPayload`.
+- **Phòng ngừa:**
+  - `test`: Selftest có ca khoá lạ ở gốc tài liệu, payload và dòng (gộp đúng số lần) phải bị từ chối, và ca schema thêm giá trị mặc định phải được chấp nhận. (`tools/ebook-pipeline/selftest.mjs`)
+- **File liên quan:** `tools/ebook-pipeline/strict-schema-guard.mjs`, `tools/ebook-pipeline/selftest.mjs`
+- **Thẻ:** `ebooks`, `schema`, `deploy-guard`
+
+<a id="2026-12-23-ebook-tests-race-volume-import"></a>
+### 2026-12-23-ebook-tests-race-volume-import — Test tải sách ngoại tuyến đỏ khi máy nặng tải, vì lần nạp kit đầu tiên tính vào 1 giây của waitFor
+
+- **Loại:** Lỗi kỹ thuật · nhóm `other` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `environment-assumption`
+- **Phát hiện bởi:** Gate (typecheck, lint, build, CI)
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  `ebook-detail-screen.test.tsx`, "downloads book for offline on click…", đỏ một lần trong gate: `expected undefined to be null`, tức chưa có dòng nào trong `user_ebook_library`. Chạy riêng ba lần đều đạt.
+- **Nguyên nhân trực tiếp:**
+  Bấm tải thì `useEbookOfflineDownload` gọi `loadVolumeDefinition` trước khi ghi thư viện. Trong test đó là lần `import()` đầu tiên của cả bộ kit: khoảng 100 ms lúc máy rảnh, 735 ms khi chạy cả bộ unit cùng test kit và typecheck. `waitFor` chỉ chờ 1000 ms nên máy nặng hơn nữa thì hết giờ.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao dòng thư viện chưa có: bước nạp kit chưa xong, nên code chưa tới lệnh ghi.
+  2. Vì sao test không chờ bước nạp: test chỉ chờ kết quả cuối, và không thấy có một `import()` nằm giữa cú bấm và kết quả.
+  3. Vì sao lọt tới giờ: bước nạp nhanh khi chạy riêng file, và không có quy ước nào cho test có `import()` động ở giữa.
+- **Nguyên nhân gốc:**
+  Test dùng hạn chờ theo giây cho một việc có thời gian phụ thuộc tải của máy, thay vì chờ chính việc đó.
+- **Cách sửa:**
+  Ba file test nạp kit trong `beforeAll`. Không tăng timeout, không sửa màn. Cú bấm không bị bỏ qua: nút chuyển sang `disabled` ngay sau khi bấm ở cả 7 lượt đo, kể cả lượt nặng tải.
+- **Phát hiện thế nào:**
+  Phiên Lead chạy `pnpm gate --keep-going` lúc máy nặng tải.
+- **Vì sao lọt qua các kiểm tra:**
+  Mọi lần chạy file riêng đều xanh. Chỉ lượt gate nặng tải mới làm bước nạp chậm gần 1 giây.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Chỉ ba file test.
+  - Đã kiểm: Làm chậm lần nạp đầu 3 giây: test cũ đỏ 6, test mới đạt 31/31. Làm chậm 1,5 giây thì ra đúng thông báo lỗi của gate. (`apps/web/src/features/ebooks/screens/ebook-detail-screen.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `Chèn độ trễ 1,5 giây vào mọi lần gọi loadVolumeDefinition rồi chạy vitest run src/features/ebooks src/app`
+  - `fixed` apps/web/src/features/ebooks/screens/ebook-detail-screen.test.tsx: Hai test.
+  - `fixed` apps/web/src/features/ebooks/screens/ebook-reader-online.integration.test.tsx: Hai test.
+  - `fixed` apps/web/src/features/ebooks/screens/admin-ebook-chapter-screen.test.tsx: Năm test chờ nút Lưu, Xuất bản mở khoá sau khi kit nạp xong.
+- **Phòng ngừa:**
+  - `convention`: Quy ước test của app web: kết quả nằm sau một `import()` động thì nạp module đó trong `beforeAll`, không tăng timeout. (`apps/web/src/AGENTS.md`)
+- **File liên quan:** `apps/web/src/features/ebooks/screens/ebook-detail-screen.test.tsx`, `apps/web/src/features/ebooks/screens/ebook-reader-online.integration.test.tsx`, `apps/web/src/features/ebooks/screens/admin-ebook-chapter-screen.test.tsx`, `apps/web/src/AGENTS.md`
+- **Thẻ:** `flaky`, `gate`, `vitest`, `ebooks`
+
+<a id="2026-12-23-exam-cards-out-of-line-after-hub-row-change"></a>
+### 2026-12-23-exam-cards-out-of-line-after-hub-row-change — Hai thẻ đề cạnh nhau ở trang loại đề lệch 8 px sau khi bỏ chiều cao tối thiểu của dòng "Chưa làm"
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `shared-change-unchecked-consumers`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** exams
+- **Triệu chứng:**
+  /exams/formats/<id> ở 1440 px: dòng cuối của thẻ có chip "Đang làm" cao hơn thẻ ghi "Chưa làm" 8 px, nên dòng số câu và đường kẻ của hai thẻ cạnh nhau không thẳng hàng.
+- **Nguyên nhân trực tiếp:**
+  Trace (chip, "Chưa làm" hoặc điểm) dùng chung cho hàng ở trang Luyện thi và thẻ ở trang loại đề. Bản mới bỏ min-h-7 của Trace để hàng gọn hơn; min-h-7 còn lại trên dòng cuối của thẻ tính cả lề trên nên không giữ được chiều cao của chip.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao lệch? Chip cao 28 px, chữ cao 20 px, và không còn gì giữ hai trường hợp bằng nhau.
+  2. Vì sao mất chỗ giữ? min-h-7 nằm trong Trace và bị bỏ khi dựng lại hàng của trang Luyện thi.
+  3. Vì sao không thấy khi sửa? Chỉ đo /exams; Trace được khai báo trong cùng file với hàng nên trông như phần riêng của hàng, trong khi ExamListCard cùng file cũng dùng nó.
+- **Nguyên nhân gốc:**
+  Phần giữ chiều cao cho bố cục của thẻ nằm trong component con dùng chung, không nằm ở chính dòng cần nó, nên sửa cho nơi này làm hỏng nơi kia.
+- **Cách sửa:**
+  Dòng cuối của ExamListCard tự bọc Trace bằng một ô min-h-7; hàng ở trang Luyện thi không cần chiều cao đó.
+- **Phát hiện thế nào:**
+  verify:site --site all --final yes (luật row-misalign, P7), chạy trước khi mở PR vì nhánh có sửa shared/ui.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Thẻ đề ở /exams/formats/$formatId; hàng ở /exams không đổi
+  - Đã kiểm: exam-list-row.test.tsx; verify:site --route của trang loại đề và /exams.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n '<Trace|EXAM_ROW_LINK|<ExamRowContent|<ExamPaper' apps/web/src --glob '*.tsx'`
+  - `not_applicable` apps/web/src/features/exams/ui/exam-attempts-tab.tsx: Hàng dùng ExamRowContent, không dùng Trace; verify:site của /exams/$examId sạch.
+  - `not_applicable` apps/web/src/features/exams/ui/exam-trials-view.tsx: Như trên, danh sách lượt thử của admin và giáo viên.
+- **Phòng ngừa:**
+  - `test`: Dòng cuối của thẻ đề giữ cùng chiều cao với chip, chữ và điểm. (`apps/web/src/features/exams/ui/exam-list-row.test.tsx`)
+  - `guard`: Luật row-misalign của verify-screen chặn hai thẻ cạnh nhau lệch hàng; đo mọi route dùng file đã sửa, không chỉ màn đang làm. (`scripts/verify-screen-row-misalign.mjs`)
+- **File liên quan:** `apps/web/src/features/exams/ui/exam-list-row.tsx`
+- **Thẻ:** `row-misalign`, `shared-component`, `exams`
+
+<a id="2026-12-23-exam-hub-button-jumps-when-sheet-hides"></a>
+### 2026-12-23-exam-hub-button-jumps-when-sheet-hides — Khối tối trang Luyện thi có thanh tiến độ và nút nhảy lên góc phải khi tờ đề ẩn (cỡ chữ Rất lớn, lúc đang tải)
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `default-behaviour-unoverridden`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** exams
+- **Triệu chứng:**
+  Từ 768 px, cỡ chữ Rất lớn: thanh tiến độ và nút "Làm tiếp" nằm ở góc trên bên phải khối tối, chữ bị dồn vào nửa trái, tên đề bị cắt "TOPIK I kỳ…".
+  Khung chờ ở máy tính cũng đặt hai thanh xám của nút ở góc đó.
+- **Nguyên nhân trực tiếp:**
+  Phần chân của khối (thanh tiến độ, nút) không ghi hàng của lưới. Khi ô tờ đề là display none hoặc không được vẽ, luật xếp ô tự động của CSS grid đặt phần chân vào ô trống cạnh phần chữ ở hàng 1.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao nút nhảy lên? Phần chân được xếp tự động vào ô trống đầu tiên, tức cột 2 hàng 1.
+  2. Vì sao ô đó trống? Tờ đề ẩn ở cỡ chữ Rất lớn và khung chờ không vẽ tờ đề, còn bố cục chỉ được viết cho lúc có tờ đề.
+  3. Vì sao không thấy sớm? Bộ đo chỉ hỏi các điều kiện của bản vẽ (tờ đề cân, nút trong màn đầu), không hỏi thứ tự đọc của khối, nên trạng thái thiếu tờ đề luôn đạt.
+  4. Vì sao bộ đo thiếu câu hỏi đó? Danh sách tình huống lấy từ bản vẽ, mà bản vẽ không có hình cho cỡ chữ Rất lớn ở máy tính và cho lúc đang tải.
+- **Nguyên nhân gốc:**
+  Trạng thái "tờ đề không có mặt" không được vẽ hay mô tả trong thiết kế, nên cả code lẫn phép đo đều ngầm giả định tờ đề luôn ở đó.
+- **Cách sửa:**
+  Phần chân ghi rõ row-start-2. Script đo thêm luật: con số, thanh tiến độ, nút phải nối nhau từ trên xuống. Xem ảnh cả trang ở mọi cỡ chữ và khung chờ trước khi báo xong.
+- **Phát hiện thế nào:**
+  Nhìn ảnh cả trang ở 768 và 1024 px, cỡ chữ Rất lớn, trước khi mở PR. Script đo 16 tình huống × 6 bề rộng báo đạt ở đúng các lượt này.
+- **Vì sao lọt qua các kiểm tra:**
+  Script đo coi "tờ đề ẩn" là không có gì để đo và chỉ hỏi nút có nằm trong màn đầu không: nút ở sát đỉnh khối thì càng đạt.
+  verify-screen mặc định đo ở cỡ chữ thường, không đo khung chờ. Test của component chạy trên jsdom, không có bố cục.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Chỉ khối tối của /exams và khung chờ của nó
+  - Đã kiểm: 25 tình huống × 6 bề rộng trên bản build; ảnh khung chờ ở 360, 768, 1440; verify:site --route /exams ở cỡ chữ thường và Rất lớn.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'large-type:(max-[a-z]+:|md:|lg:)?hidden' apps/web/src --glob '*.tsx'`
+  - `not_applicable` apps/web/src/shared/ui/objects/exam-paper.tsx: Phần tử bị ẩn là con cuối của một cột flex, không có phần tử nào sau nó để dồn lên.
+- **Phòng ngừa:**
+  - `test`: Phần chân của khối tối và của khung chờ luôn ở hàng 2 của lưới. (`apps/web/src/features/exams/ui/exam-hub-stage.test.tsx`)
+  - `convention`: Phần tử của lưới mà hàng xóm có thể ẩn (theo cỡ chữ, bề rộng, lúc tải) phải ghi rõ hàng hoặc cột, không dựa vào xếp ô tự động.
+- **File liên quan:** `apps/web/src/features/exams/ui/exam-hub-stage.tsx`
+- **Thẻ:** `grid`, `auto-placement`, `large-type`, `skeleton`, `exams`
+
+<a id="2026-12-23-flat-heads-phone-tray-gap-and-alignment"></a>
+### 2026-12-23-flat-heads-phone-tray-gap-and-alignment — Sau khi làm phẳng đầu trang, ô nổi che góc bo của khối tối trên điện thoại, đầu trang phẳng thừa khoảng trống, tiêu đề lệch cột hẹp, nhãn và dòng chữ trong khối tối bị bóp
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `visual-hierarchy-gap`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** shell, home, exams, stories, decks, classes
+- **Triệu chứng:**
+  Trên bản đầu của PR 35 (khối tối cách A, đầu trang phẳng), nhìn ảnh 39 màn ở 360 và 1440 px:
+  1. Điện thoại, /study, trang kết quả bài thi và kết quả thử đề: ô nổi rộng đúng bằng khối tối và đè lên mép dưới của nó, che mất hai góc bo dưới; khối trông như bị cắt ngang.
+  2. Điện thoại, /stories/$storyId: bốn nhãn (cấp, thể loại, "Dịch song song", "Từ được chú giải") xếp thành 4 hàng cạnh bìa, khối cao 472 px (trước PR: 3 hàng).
+     Cùng nguyên nhân: nút "Luyện lại 44 câu sai hoặc bỏ trống" ở trang kết quả có nhãn rộng 283 px trong nút chỉ còn 250 px chỗ, nhãn tràn vào lề và gần chạm mép nút.
+  3. Mọi đầu trang phẳng không có ô nổi (Câu sai, Trợ giúp, Cài đặt, Menu, Thông báo, Chuỗi ngày...): dòng cuối của đầu trang cách khối đầu tiên 40–61 px trên điện thoại và 56–83 px trên máy tính, trong khi màn có ô nổi chỉ cách 16 px.
+  4. Máy tính, /search và /join/$token: tiêu đề bắt đầu ở 120 px và 336 px trong khi cột nội dung bên dưới bắt đầu ở 264 px và 440 px.
+  5. Điện thoại, cỡ chữ "Rất lớn", /study: dòng "Việc 1 trên 3, lượt học đang dở" trong khối tối xuống hai dòng (một chữ rơi xuống), làm tiêu đề của các việc lệch nhau 26 px khi chuyển việc. Trên `main` dòng này vừa một dòng.
+- **Nguyên nhân trực tiếp:**
+  1. Khung đặt khay nổi của khối tối `mx-4` (bằng lề của khối) và kéo khay lên −24 px ở mọi bề rộng: dưới `md` khay rộng bằng khối nên phủ kín mép dưới và hai góc bo.
+  2. Khối tối trên điện thoại hẹp đi 32 px (cách mép 16 px mỗi bên). Cột chữ cạnh bìa truyện còn 190 px, không đủ cho hai nhãn một hàng (86,8 + 8 + 102 px); nút rộng 296 px không đủ cho nhãn 283 px.
+     Cùng cơ chế cho điểm 5: ở cỡ chữ Rất lớn ba cụm dài nhất của dòng "Việc N trên M" rộng 283–297 px, cộng 26 px lề và viền của viên là 309–323 px, vừa 328 px của `main` nhưng không vừa 296 px của khối mới; dòng này là dòng duy nhất trong khối không khoá một dòng.
+  3. Đầu trang phẳng giữ lề đáy của dải tối cũ (`pb-6 md:pb-8..10`, vốn là phần nền tối dưới chữ), cộng với lề trên của thân trang (`pt-6 md:pt-8`): hai lề cộng lại sau khi nền tối biến mất.
+  4. Hai màn thu hẹp thân trang bằng `bodyClassName` (`max-w-240`, `max-w-180`) còn đầu trang vẫn rộng theo trang; khi còn dải tối thì dải che đi sự lệch này.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Bốn chỗ xấu xuất hiện vì phần đầu trang được đổi hình (dải tối dính mép thành khối bo cách mép, hoặc thành chữ trên nền trang) nhưng lề, độ kéo của khay và bề rộng cột vẫn là số của hình cũ.
+  2. Các số đó nằm rải ở từng màn (lề đáy viết tay trong hơn hai chục view, bề rộng thân trang trong `bodyClassName`) và khung không giữ luật nào về khoảng cách đầu trang tới thân hay về bề rộng đầu trang theo thân, nên đổi khung không kéo các màn theo.
+  3. Bản đầu được kiểm bằng `verify:site` cho cả site và ảnh của 11 màn. Bộ đo không có luật nào cho góc bo bị che, khoảng trống thừa hay mép tiêu đề lệch cột, nên 188/199 dòng sạch không nói gì về bốn chỗ này; chỉ khi chụp và nhìn đủ 39 màn đã đổi mới thấy.
+- **Nguyên nhân gốc:**
+  Đổi hình của phần đầu trang ở khung dùng chung mà không thiết kế lại lề, khay và bề rộng ở hình mới; các số đó do từng màn tự giữ nên khung không ép được, và phép đo tự động không nhìn thấy loại lỗi này. Việc nhìn ảnh mọi màn đã đổi chưa phải là một bước trước khi báo xong.
+- **Cách sửa:**
+  Khung `StagePageShell` giữ ba luật thay cho từng màn:
+  - Khay của khối tối dưới `md` nằm dưới khối, cách 12 px (`mt-3`), từ `md` mới đè lên (`md:-mt-10` / `md:-mt-8`). Ba màn có khối tối kèm khay bỏ lề đáy dành cho phần đè lên dưới `md` (home-view `pb-4`, exam-result-view và khung đang tải của deck-detail-view `pb-6`).
+  - Đầu trang phẳng không có khay luôn `pb-0 md:pb-0` (ghi đè sau `bandClassName`): khoảng tới thân trang là lề trên của thân, 24 px và từ `md` 32 px. Xoá lề đáy thừa ở 21 file (12 `bandClassName`, 9 khối bọc bên trong đầu trang).
+  - Thêm `width="reading"`: đầu trang và thân trang cùng trần 960 px; /search dùng nó thay cho `max-w-240` trong `bodyClassName`.
+  Từng màn:
+  - /join/$token: chữ đầu trang căn giữa từ `md` (`md:items-center md:text-center`), cùng trục với vé và thẻ ở giữa; điện thoại vẫn căn trái. Không thu cột tiêu đề về 560 px vì tiêu đề xuống 2 dòng, đẩy nút "Vào lớp" xuống khoảng 90 px.
+  - /stories/$storyId: danh sách nhãn ra khỏi cột cạnh bìa, nằm trên hàng bìa và tiêu đề, dùng cả bề rộng khối; biểu tượng của nhãn "Dịch song song" ẩn dưới `md` (nhãn 154,4 px còn 130,4 px) để hai nhãn dài vừa một hàng. Nhãn còn 2 hàng, khối cao 447 px.
+  - /study: dòng "Việc N trên M" trong khối tối luôn một dòng, thiếu chỗ thì cắt bằng dấu ba chấm (`block max-w-full truncate`), như mọi dòng chữ khác của khối; chỉ cắt ở cỡ chữ Rất lớn trên 360 px, trình đọc màn hình vẫn đọc đủ.
+  - Nút luyện lại ở trang kết quả: chuỗi tiếng Việt `exam.result.drillCta` rút thành "Luyện lại {count} câu sai, bỏ trống" (giữ đủ hai ý của TPK-CLI-57) và biểu tượng của nút ẩn dưới `md`; nhãn 218,8 px trong 250 px chỗ (số câu ba chữ số: 231,9 px). Đặc tả TPK-CLI-57 cập nhật tên nút. Bản rút đầu tiên ("câu chưa đúng") bị bỏ, xem mục `2026-12-23-drill-label-shortened-against-spec-wording`.
+- **Phát hiện thế nào:**
+  Chủ dự án yêu cầu "Chụp ảnh các phần thay đổi theo A". Agent chụp 39 màn (trước, sau sáng, sau tối) ở 360 và 1440 px, ghép thành 12 ảnh và nhìn từng ảnh: thấy bốn chỗ trên, báo chủ dự án.
+  Chủ dự án trả lời: "Sửa 4 điểm đó đi".
+  Số đo lấy bằng script Playwright trên bản build e2e: khoảng cách từ mép dưới của chữ cuối trong đầu trang tới khối kế tiếp, mép trái của tiêu đề và của khối đầu thân trang, bề rộng từng nhãn và chỗ trống của nhãn trong nút.
+  Điểm 5 lộ ra khi đo 24 dòng của các màn đã đổi với `--text-size xl` rồi đo cùng các dòng trên một bản build của `origin/main`: 4 dòng của /study đỏ ở nhánh mà sạch ở `main` (orphan và "slide steady").
+- **Vì sao lọt qua các kiểm tra:**
+  `verify:site` chỉ có luật cho tràn ngang, vỡ dòng, điều khiển bị cắt, chữ bị che, axe, font; không có luật cho khoảng cách đầu trang tới thân, góc bo bị che hay mép tiêu đề so với cột.
+  Test của khung kiểm class nên xanh với mọi con số. Ở bản đầu agent chỉ nhìn 11 trong 39 màn đã đổi.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Mọi màn dùng StagePageShell (53 nơi dùng, gồm route quản trị dùng lại view của người học); ba màn có khối tối kèm khay trên điện thoại; mọi đầu trang phẳng không có khay.
+  - Đã kiểm: `pnpm verify:site --final yes` cho cả site trên bản build cuối của các điểm 1–4: 197/199 dòng sạch; hai dòng đỏ là lỗi cũ đã có mục mở (`2026-12-23-deck-detail-rows-near-miss-edges`, `2026-12-23-admin-support-search-placeholder-cut`). 24 dòng của 15 màn đã đổi ở 768 và 1024 px: 21 sạch; 3 dòng đỏ đều là tab "Giảng dạy" nằm dưới biểu tượng đồng bộ ở 768 px (mục mở `2026-12-23-top-bar-last-tab-under-search-icon`). Cùng 24 dòng ở cỡ chữ Rất lớn, so với bản build của `origin/main`: sau khi sửa điểm 5, 7 dòng của /study cho đúng tập lỗi của `main` (4 dòng đỏ có sẵn: lưới ở trạng thái đang tải, tiêu đề thông báo đồng bộ, tab "Giảng dạy", khoảng trống ở 1440 px), và sạch 7/7 ở cỡ thường. Các màn khác đã có cùng tập lỗi với `main` từ trước điểm 5. Nhìn ảnh 360 và 1440 px chế độ sáng của 39 màn, ảnh chế độ tối của 6 màn, ảnh cỡ chữ Rất lớn của 4 màn. Unit test cạnh 28 file đã đổi xanh. (`apps/web/src/shared/ui/page-shells.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "<StagePageShell" apps/web/src (53 nơi dùng) và ba phép đo Playwright trên bản build e2e: (a) 39 màn dùng khung ở 360 và 1440 px: khoảng cách chữ cuối đầu trang tới khối kế tiếp, mép trái tiêu đề và mép trái khối đầu thân trang; (b) 77 route của người học ở 360 và 1440 px: mọi nút `whitespace-nowrap` có nhãn rộng hơn chỗ trống bên trong lề của nút; (c) rg -n "bodyClassName=" apps/web/src | rg "max-w" (màn thu hẹp thân trang).`
+  - `fixed` 26 route có đầu trang phẳng không khay (Cài đặt và 8 trang con, Câu sai, Trợ giúp, Menu, Thông báo, Mở đề, Đấu trường, Bộ thẻ mẫu, kết quả bài giao, lớp của giáo viên, Chuỗi ngày...): Sau sửa đều 24 px ở 360 và 32 px ở 1440; /stats/streak và lớp của giáo viên đo ra 37/49 và 24/43 vì phép đo lấy mép chữ bên trong ô số liệu và ô biểu tượng, mép ô vẫn cách 24/32.
+  - `fixed` /study, dòng "Việc N trên M" ở cỡ chữ Rất lớn: Điểm 5; đo bằng `--text-size xl` trên nhánh và trên bản build của `origin/main`. → apps/web/src/features/home/ui/home-next-object.test.tsx
+  - `not_applicable` Nhãn nút luyện lại ở cỡ chữ Rất lớn, 360 px: Nhãn mới rộng xấp xỉ bằng nút nên chạm sát hai mép viên; trên `main` nhãn cũ đã tràn ra ngoài nút ở cỡ chữ này. Không tệ hơn `main`, bộ đo báo sạch; chưa sửa trong PR 35.
+  - `not_applicable` /ebooks/$ebookId (nhãn cạnh bìa trong khối tối): Chỉ có một nhãn cạnh bìa, không xếp chồng; ảnh 360 px bình thường.
+  - `not_applicable` Trang kết quả thử đề của giáo viên (hai nút xếp dọc trên điện thoại): Nhãn hai nút rộng 140 và 54 px trong 250 px chỗ; xếp dọc giống trang kết quả bài thi của người học, không tràn.
+  - `not_applicable` Các nút khác bị phép đo (b) báo (Trước, Câu tiếp, Thêm ghi chú, Chọn câu, liên kết bỏ qua): Đều là nút biểu tượng có nhãn ẩn (`sr-only`) hoặc liên kết bỏ qua 1 px; phép đo tính cả chữ ẩn. Không nút nào có nhãn hiện tràn lề.
+  - `fixed` Màn thu hẹp thân trang bằng bodyClassName: Chỉ có /search và /join/$token; sau sửa mép tiêu đề /search là 264 px bằng mép cột, tâm tiêu đề /join là 720 px bằng tâm thẻ.
+  - `not_applicable` Trang chi tiết bộ thẻ và trang soạn đề (khối tối riêng, không qua StagePageShell): Không dùng khung này nên không đổi trong PR 35; việc có giữ khối tối riêng của chúng hay không là câu hỏi còn chờ chủ dự án (ghi ở biên bản 2026-12-23-ui-polish-meeting-minutes.md).
+- **Phòng ngừa:**
+  - `test`: Test của khung khẳng định ba luật — khay của khối tối `mt-3` dưới md và chỉ đè lên từ md; đầu trang phẳng không khay luôn `pb-0 md:pb-0` dù màn truyền lề đáy; `width="reading"` đặt cùng trần bề rộng cho đầu trang và thân trang. (`apps/web/src/shared/ui/page-shells.test.tsx`)
+  - `test`: Test của từng màn — nhãn chi tiết truyện nằm ngoài hàng bìa và đứng trước hàng đó; /search khai cùng trần bề rộng cho đầu và thân; đầu trang /join căn giữa từ md; khay màn Học `mt-3 md:-mt-8`. (`apps/web/src/features/stories/ui/story-page-view.test.tsx`)
+  - `test`: Test của trang kết quả khẳng định nút luyện lại mang nhãn "Luyện lại {count} câu sai, bỏ trống" và biểu tượng của nó có `max-md:hidden`. (`apps/web/src/features/exams/ui/exam-result-view.test.tsx`)
+  - `test`: Test của khối việc cần làm khẳng định dòng "Việc N trên M" có `block max-w-full truncate` và không còn `inline-flex`, nên không thể xuống hai dòng. (`apps/web/src/features/home/ui/home-next-object.test.tsx`)
+  - `convention`: DESIGN.md, mục "Khối tối toàn hệ thống", ghi ba luật của khung; màn không tự thêm lề đáy cho đầu trang phẳng và không thu hẹp thân trang bằng `bodyClassName`. (`DESIGN.md`)
+  - `process`: Đổi hình học của khung dùng chung thì ngoài `verify:site` cả site còn chụp và nhìn ảnh 360 và 1440 px của mọi màn dùng khung (không chỉ vài màn mẫu) trước khi báo xong, vì bộ đo không có luật cho khoảng trống thừa, góc bo bị che hay mép lệch cột.
+  - `process`: Thu hẹp một khối chứa chữ thì đo các màn dùng khối đó với `--text-size xl` trên nhánh và trên bản build của `origin/main` (cùng danh sách dòng), rồi so tập lỗi; lượt đo cỡ thường không thấy dòng chữ vừa khít.
+- **File liên quan:** `apps/web/src/shared/ui/page-shells.tsx`, `apps/web/src/shared/ui/page-shells.test.tsx`, `apps/web/src/features/stories/ui/story-page-view.tsx`, `apps/web/src/features/decks/ui/search-view.tsx`, `apps/web/src/features/classes/ui/join-by-link-view.tsx`, `apps/web/src/features/home/ui/home-view.tsx`, `apps/web/src/features/home/ui/home-next.tsx`, `apps/web/src/features/exams/ui/exam-result-view.tsx`, `apps/web/src/features/exams/ui/exam-score-sheet.tsx`, `apps/web/src/l10n/messages/exams.ts`
+- **Tham chiếu:** PR #35
+- **Thẻ:** `stage-page-shell`, `flat-page-head`, `tray`, `dark-block`, `spacing`, `alignment`, `story-detail`, `button-label`
+
+<a id="2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule"></a>
+### 2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule — Bảng Cao cấp vẫn thiếu vạch ngang ở hàng nằm cạnh ô gộp, bảng so sánh CC 102 kẻ vạch dưới thay vì trên dòng chung
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `evidence-misleading`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Người dùng nói:**
+  > "Vạch ngang của bảng Cao cấp chưa đủ (SN3-14)."
+- **Triệu chứng:**
+  CC 78, 141, 165: không có vạch giữa hàng "과거…" và "현재", dù báo cáo trước ghi bảng đã kẻ đủ mọi hàng. CC 102: dòng "단, …" chạy qua hai cột không có vạch phía trên và lại có vạch phía dưới, ngược với bản in.
+- **Nguyên nhân trực tiếp:**
+  Luật chung của bộ bỏ vạch dưới mọi hàng có `data-group-mid` bằng `border-bottom: 0 !important` và có độ ưu tiên cao hơn luật mới của Cao cấp. Luật đó đúng cho Trung cấp, nơi hai ví dụ thuộc một nhóm.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao thiếu vạch: luật cũ của cả bộ thắng luật mới của cuốn Cao cấp.
+  2. Vì sao không thấy khi sửa: ảnh kiểm được thu nhỏ còn khoảng 60 %, vạch chấm 1 px không còn nhìn ra, nhưng vẫn được ghi là đạt.
+  3. Vì sao phép đo không báo: không luật nào đo đường kẻ của bảng chia đuôi; bộ 75 chương xanh được hiểu nhầm là đã phủ.
+  4. Vì sao thiếu luật đo: sửa hình của đường kẻ được coi là việc xem mắt, nên không ai viết phép đo cùng bản sửa.
+- **Nguyên nhân gốc:**
+  Chi tiết mảnh 1 px được duyệt bằng ảnh thu nhỏ, và bản sửa hình không kèm phép đo.
+- **Cách sửa:**
+  Luật nhóm hàng đọc biến `--kgiu-group-row-rule`; bảng chia đuôi Cao cấp đặt biến này thành vạch chấm. Ở bảng so sánh, dòng chạy qua nhiều cột và đứng đầu hàng dưới ô gộp có vạch phía trên, không có vạch phía dưới.
+- **Phát hiện thế nào:**
+  Lead xem ảnh của từng trang ở cỡ thật khi nghiệm thu `fddb960`.
+- **Vì sao lọt qua các kiểm tra:**
+  Báo cáo UI-14 dựa vào ảnh thu nhỏ và vào bộ đo không có luật cho đường kẻ.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Bảng chia đuôi của Cao cấp và bảng so sánh CC 102; Trung cấp không đặt biến nên giữ nguyên.
+  - Đã kiểm: Chụp riêng bảng CC 78, 141, 165, 102 ở cỡ gấp đôi và so với bản in; luật đo mới 0 lỗi trên 75 chương. (`tools/ebook-pipeline/question-text-checks.mjs`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'border-bottom: 0' packages/ebook-templates/src/series/korean-grammar-in-use packages/ebook-templates/src/volumes/korean-grammar-in-use`
+  - `not_applicable` packages/ebook-templates/src/series/korean-grammar-in-use/styles/print-tables.css: Hàng mở đầu bằng tranh nối tiếp hàng trên; bản in không kẻ vạch ở đó.
+- **Phòng ngừa:**
+  - `guard`: Bảng chia đuôi Cao cấp: mọi ô không ở hàng cuối có vạch dưới, mọi ô không ở cột đầu có vạch trái; dòng chung của bảng so sánh có vạch trên và không có vạch dưới. (`tools/ebook-pipeline/question-text-checks.mjs`)
+- **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/styles/tables-core.css`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/print-details-advanced.css`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/print-tables.css`
+- **Thẻ:** `kgiu`, `table`, `rule`, `evidence`
+
+<a id="2026-12-23-kgiu-compare-card-criteria-mixed-layout"></a>
+### 2026-12-23-kgiu-compare-card-criteria-mixed-layout — Thẻ so sánh TC 371 vẽ tiêu chí hai tầng theo hai kiểu trong một thẻ, chữ lệch lời dịch
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `default-behaviour-unoverridden`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Người dùng nói:**
+  > "Vẽ một kiểu cho mọi hàng, chữ và lời dịch thẳng mép trái."
+- **Triệu chứng:**
+  Ở 360 px, "상황" và "가정" nằm dưới nhau còn "시제" và "현재" nằm cạnh nhau trong cùng một thẻ. Chữ "가정", "현재" lệch sang phải so với lời dịch của nó.
+- **Nguyên nhân trực tiếp:**
+  Hàng tiêu chí dùng `flex-wrap`, nên xuống dòng hay không tuỳ độ dài chữ. Ô một cụm từ mang luật canh giữa của bảng rộng khi được đặt vào thẻ.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao hai kiểu: trình duyệt tự quyết định xuống dòng theo bề rộng chữ.
+  2. Vì sao lệch chữ: thẻ dùng lại nguyên nội dung ô của bảng, kể cả cách canh.
+  3. Vì sao không ai thấy: phép đo thẻ chỉ kiểm nội dung nằm đúng cột in, không kiểm cách xếp tiêu chí.
+- **Nguyên nhân gốc:**
+  Kiểu xếp trong thẻ hẹp được giao cho việc tự xuống dòng thay vì chọn một kiểu.
+- **Cách sửa:**
+  Hai tiêu chí luôn đứng dưới nhau; ô một cụm từ trong tiêu chí canh trái.
+- **Phát hiện thế nào:**
+  Lead xem ảnh khi nghiệm thu `fddb960`.
+- **Vì sao lọt qua các kiểm tra:**
+  `compare-card-checks.mjs` so nội dung, không so hình.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Thẻ so sánh có hai cột tiêu chí (TC 270, 271, 371) ở màn hẹp.
+  - Đã kiểm: Xem ảnh TC 146, 270, 271, 371 và CC 102 ở 360 px; luật đo mới 0 lỗi trên 75 chương. (`tools/ebook-pipeline/question-text-checks.mjs`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'flex-wrap' packages/ebook-templates/src/series/korean-grammar-in-use/compare-cards.tsx`
+  - `not_applicable` packages/ebook-templates/src/series/korean-grammar-in-use/compare-cards.tsx: Hàng tên bảng, nhãn và track được phép xuống dòng vì mỗi bảng chỉ có một hàng.
+- **Phòng ngừa:**
+  - `guard`: Tiêu chí của thẻ đứng dưới nhau, chữ và lời dịch cùng mép trái. (`tools/ebook-pipeline/question-text-checks.mjs`)
+- **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/styles/print-tables.css`
+- **Thẻ:** `kgiu`, `compare-card`, `mobile`
+
+<a id="2026-12-23-kgiu-correct-mark-squeezes-option-text"></a>
+### 2026-12-23-kgiu-correct-mark-squeezes-option-text — Ở 360 px, nhãn 'Đáp án đúng' bóp chữ của lựa chọn dài thành cột hẹp
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Người dùng nói:**
+  > "Nhãn nằm cùng hàng và không co, nên lựa chọn dài bị dồn vào cột hẹp."
+- **Triệu chứng:**
+  TC 130 câu 3: hiện đáp án xong, lựa chọn ④ từ ba dòng thành tám dòng, mỗi dòng một hai từ. 122 trong 198 lựa chọn đúng cao thêm từ 20 px ở 360 px.
+- **Nguyên nhân trực tiếp:**
+  Trong `KgiuChoiceOption`, nhãn `shrink-0` là phần tử thứ ba của hàng `flex`, nên lấy chỗ của chữ ở mọi bề rộng.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao chữ thành cột hẹp: nhãn chiếm khoảng 90 px của hàng rộng khoảng 210 px.
+  2. Vì sao không ai thấy: bộ đo 75 chương chỉ mở trang, chưa làm bài và chưa bấm Xem đáp án.
+  3. Vì sao lỗi cùng loại đã sửa mà còn sót: lần trước (nhãn chấm chen cạnh đề) chỉ sửa và đo phần đề, không rà các nhãn khác hiện ra sau khi kiểm bài.
+- **Nguyên nhân gốc:**
+  Trạng thái sau khi kiểm bài không nằm trong phạm vi đo bố cục.
+- **Cách sửa:**
+  Chữ và nhãn nằm chung một khung: khung hẹp xếp dọc (nhãn dưới chữ), từ 640 px xếp ngang như cũ. Hàng chỉ có số ①②③④ vẫn xếp ngang.
+- **Phát hiện thế nào:**
+  Phiên soát Opus vòng 2 đo chiều cao lựa chọn trước và sau khi hiện đáp án.
+- **Vì sao lọt qua các kiểm tra:**
+  Phép đo ở 360 px chỉ xét trạng thái chưa làm bài.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Lựa chọn của câu trắc nghiệm KGIU sau khi hiện đáp án, khung hẹp.
+  - Đã kiểm: Đo 75 chương ở 360 px: số dòng chữ của mỗi lựa chọn trước và sau khi hiện đáp án bằng nhau; bản dựng cũ đỏ ở TC 130, TC 190, TC 354, CC. (`packages/ebook-templates/tests/kgiu-ui14.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'data-revealed-correct|data-grade' packages/ebook-templates/src/series/korean-grammar-in-use`
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/choice-helpers.tsx: Nhãn xuống dưới chữ ở khung hẹp.
+  - `not_applicable` packages/ebook-templates/src/series/korean-grammar-in-use/inline-choice-mark.tsx: Lựa chọn trong câu chỉ thêm dấu ✓, chữ của nhãn ẩn cho trình đọc màn hình.
+- **Phòng ngừa:**
+  - `test`: Nhãn đáp án đúng nằm trong khung xếp dọc cùng chữ của lựa chọn. (`packages/ebook-templates/tests/kgiu-ui14.test.tsx`)
+  - `guard`: Ở 360 px, làm và kiểm mọi câu trắc nghiệm rồi so số dòng chữ của từng lựa chọn trước và sau. (`tools/ebook-pipeline/question-text-checks.mjs`)
+- **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/choice-helpers.tsx`
+- **Thẻ:** `kgiu`, `mobile`, `choice`
+
+<a id="2026-12-23-kgiu-later-blank-of-translation-shrinks"></a>
+### 2026-12-23-kgiu-later-blank-of-translation-shrinks — Lời dịch có từ hai chỗ trống: chỗ trống thứ hai co thành một gạch nhỏ
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `partial-rollout`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Người dùng nói:**
+  > "Chỗ thứ hai co lại thành một gạch nhỏ."
+- **Triệu chứng:**
+  SC 36: "Có (     ) ti vi và (_) máy tính." Chỗ trống đầu rộng bình thường, các chỗ sau chỉ còn một gạch vài px. 79 lời dịch mỗi thứ tiếng bị.
+- **Nguyên nhân trực tiếp:**
+  `renderNodes` cắt dấu ")" của chỗ trống trước khỏi đoạn chữ rồi vẽ ngay phần còn lại, không xét dấu "(" ở cuối phần đó. Chỗ trống kế tiếp mất dấu mở ngoặc nên được vẽ theo kiểu không ngoặc, có bề rộng theo phần trăm của một khung co theo chữ.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao chỗ trống co lại: nó bị coi là chỗ trống không có ngoặc.
+  2. Vì sao mất dấu ngoặc: đoạn chữ giữa hai chỗ trống chỉ được đọc một lần, cho chỗ trống đứng trước.
+  3. Vì sao trước đây không thấy: lời dịch của câu có hai chỗ trống mới bắt đầu được vẽ ở UI-14; test của hàm này chỉ có câu một chỗ trống.
+- **Nguyên nhân gốc:**
+  Hàm vẽ xử lý một chỗ trống mỗi lần và không có ca kiểm nhiều chỗ trống trong một câu.
+- **Cách sửa:**
+  Khi kit buộc dấu vào chỗ trống, phần chữ sau dấu ")" được đưa lại vào hàng chờ để xét như đoạn chữ mới. Sách khác có 124 câu cùng dạng nên vẫn vẽ như `main`.
+- **Phát hiện thế nào:**
+  Lead xem ảnh khi nghiệm thu `fddb960`.
+- **Vì sao lọt qua các kiểm tra:**
+  Phép đo lời dịch kiểm chữ có mặt, không kiểm hình của chỗ trống.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Mọi chữ có chỗ trống trong KGIU ở bản thường.
+  - Đã kiểm: Test ba chỗ trống trong một câu; luật đo bề rộng chỗ trống trên 75 chương, tiếng Anh và tiếng Việt; sách cũ so với main 010766f 0 khác. (`packages/ebook-templates/tests/kgiu-ui14.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'CLOSE_PAREN_START|OPEN_PAREN_END' packages/ebook-templates/src`
+  - `fixed` packages/ebook-templates/src/core/primitives/book-inline-text.tsx: Cả hai nhánh (chỗ trống có và không có dấu mở ngoặc) đều đọc lại phần chữ sau.
+- **Phòng ngừa:**
+  - `test`: Ba chỗ trống trong một lời dịch đều giữ đủ hai dấu ngoặc. (`packages/ebook-templates/tests/kgiu-ui14.test.tsx`)
+  - `guard`: Mọi chỗ trống không tên trong một lời dịch rộng như nhau. (`tools/ebook-pipeline/translation-checks.mjs`)
+- **File liên quan:** `packages/ebook-templates/src/core/primitives/book-inline-text.tsx`
+- **Thẻ:** `kgiu`, `translation`, `blank`
+
+<a id="2026-12-23-kgiu-picture-legend-splits-word"></a>
+### 2026-12-23-kgiu-picture-legend-splits-word — SC 24 tiếng Anh ở 360 px: 'sister/brother' gãy giữa từ trong chú giải tranh
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `unmeasured-assumption`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Người dùng nói:**
+  > "SC 24 tiếng Anh ở 360, sister/brother gãy giữa từ."
+- **Triệu chứng:**
+  Chú giải hai cột của tranh vẽ "sister/br" rồi "other" ở dòng dưới.
+- **Nguyên nhân trực tiếp:**
+  Lời dịch trong chú giải là phần tử `min-w-0 flex-1` nên co nhỏ hơn từ dài nhất; trình duyệt không ngắt sau "/" nên cắt giữa từ.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao gãy: cột chữ còn khoảng 50 px, từ dài nhất cần gần 100 px.
+  2. Vì sao cột chữ hẹp vậy: chú giải ở màn hẹp đổi sang hai cột (tối thiểu 9rem) để bớt dài.
+  3. Vì sao không thấy khi đổi: bề rộng 9rem chọn theo từ tiếng Việt và ảnh một vài trang, không đo mọi chú giải ở cả hai thứ tiếng.
+- **Nguyên nhân gốc:**
+  Chọn bề rộng cột mà không đo từ dài nhất của dữ liệu thật.
+- **Cách sửa:**
+  Cho ngắt dòng sau dấu "/", và lời dịch rơi xuống dưới từ gốc khi từ dài nhất không vừa phần còn lại của hàng.
+- **Phát hiện thế nào:**
+  Phiên soát Opus vòng 2 xem ảnh và đo từ gãy trong chú giải.
+- **Vì sao lọt qua các kiểm tra:**
+  Không có phép đo nào tìm từ gãy giữa chừng trong chú giải.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Mục từ vựng và chú giải tranh của KGIU.
+  - Đã kiểm: Đo 75 chương ở 360 px, tiếng Anh và tiếng Việt: không từ nào gãy; bản dựng cũ đỏ ở SC 24. (`packages/ebook-templates/tests/kgiu-ui14.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'minmax\(|min-w-0 flex-1' packages/ebook-templates/src/series/korean-grammar-in-use`
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/kit.tsx: `VocabChip` là chỗ duy nhất vẽ chữ của chú giải.
+- **Phòng ngừa:**
+  - `test`: Chữ trong chú giải có chỗ ngắt sau dấu gạch chéo và giữ nguyên nội dung. (`packages/ebook-templates/tests/kgiu-ui14.test.tsx`)
+  - `guard`: Ở 360 px, không từ nào trong chú giải tranh nằm trên hai dòng, tiếng Anh và tiếng Việt. (`tools/ebook-pipeline/question-text-checks.mjs`)
+- **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/kit.tsx`, `packages/ebook-templates/src/series/korean-grammar-in-use/breakable-slashes.tsx`, `packages/ebook-templates/src/series/korean-grammar-in-use/media-blocks.tsx`
+- **Thẻ:** `kgiu`, `mobile`, `legend`
+
+<a id="2026-12-23-kgiu-reading-mode-locks-wrong-answers"></a>
+### 2026-12-23-kgiu-reading-mode-locks-wrong-answers — Chế độ đọc khoá ngay câu sai và không cho xem đáp án, khác cách chấm của cuốn sách
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `partial-rollout`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Người dùng nói:**
+  > "Chế độ đọc phải giữ cách chấm của cuốn sách."
+- **Triệu chứng:**
+  Ở chế độ đọc của KGIU, kiểm bài xong câu sai bị khoá và không có nút Xem đáp án. Khi truyền cách chấm của sách qua thì nút có mà bấm không hiện gì ở bài điền, bài chọn và bài nối.
+- **Nguyên nhân trực tiếp:**
+  `readingKitFor` không chuyển `exerciseBehavior`. Các view mặc định của Core (đoạn điền chuẩn, nút lựa chọn, bài nối) chưa từng vẽ đáp án đã hiện, vì trước đó chỉ kit KGIU ở bản thường có trạng thái này.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao câu sai bị khoá: kit của chế độ đọc dùng cách chấm mặc định.
+  2. Vì sao cách chấm bị mất: danh sách strategy chuyển sang chế độ đọc viết theo từng lỗi gặp phải, không rà cả danh sách strategy của sách.
+  3. Vì sao view mặc định thiếu đáp án: khi thêm cách chấm thử lại rồi xem đáp án, chỉ sửa các view mà bản thường của KGIU dùng.
+  4. Vì sao không bắt được: không có phép đo nào làm bài ở chế độ đọc.
+- **Nguyên nhân gốc:**
+  Hành vi mới của bài tập được nối cho một chế độ mà không có danh sách view phải theo.
+- **Cách sửa:**
+  `readingKitFor` chuyển `exerciseBehavior`; sách khai cách khoá mặc định vẫn dùng đúng kit đọc cũ. Đoạn điền chuẩn, bài điền dạng hội thoại, nút lựa chọn, thẻ tranh và bài nối của Core vẽ đáp án khi strategy cho hiện. Ở màn hẹp nhãn nằm dưới chữ của lựa chọn.
+- **Phát hiện thế nào:**
+  Lead đối chiếu chế độ đọc với `review/ui-final.md` mục 1 điểm 3.
+- **Vì sao lọt qua các kiểm tra:**
+  Test và phép đo của Xem đáp án chỉ chạy ở bản thường.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Bài tập của KGIU ở chế độ đọc; bài hai lựa chọn ngắn cả ở bản thường.
+  - Đã kiểm: Làm sai, kiểm và xem đáp án mọi bài tập của 75 chương ở chế độ đọc: số đáp án vẽ ra không ít hơn số câu báo; sách cũ so với main 010766f trước và sau khi kiểm bài. (`packages/ebook-templates/tests/kgiu-ui16.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'isAnswerRevealed' packages/ebook-templates/src/core/blocks`
+  - `fixed` packages/ebook-templates/src/core/blocks/exercise-fill-segments.tsx: Đoạn điền chuẩn hiện đáp án cạnh chỗ trống.
+  - `fixed` packages/ebook-templates/src/core/blocks/exercise-match.tsx: Nút đúng của bài nối được đánh dấu.
+  - `not_applicable` packages/ebook-templates/src/core/blocks/exercise-order.tsx: KGIU không có bài sắp xếp; sách khác khoá ngay nên không có trạng thái này.
+  - `not_applicable` packages/ebook-templates/src/core/blocks/exercise-table.tsx: KGIU không có bài điền trong bảng.
+- **Phòng ngừa:**
+  - `test`: Bài điền, bài chọn, lựa chọn trong câu và bài nối đều hiện đáp án ở chế độ đọc. (`packages/ebook-templates/tests/kgiu-ui16.test.tsx`)
+  - `guard`: Chế độ đọc: làm mọi bài, bấm Xem đáp án, đếm đáp án vẽ ra. (`tools/ebook-pipeline/translation-checks.mjs`)
+- **File liên quan:** `packages/ebook-templates/src/core/kit/reading/index.tsx`, `packages/ebook-templates/src/core/blocks/exercise-fill-segments.tsx`, `packages/ebook-templates/src/core/blocks/exercise-match.tsx`, `packages/ebook-templates/src/core/blocks/exercise-choice.tsx`, `packages/ebook-templates/src/core/primitives/book-choice-controls.tsx`, `packages/ebook-templates/src/core/strategies/question-textbook.tsx`
+- **Thẻ:** `kgiu`, `reading`, `exercise`
+
+<a id="2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule"></a>
+### 2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule — Chế độ đọc của sách KGIU vẽ tranh bài nối cỡ 24 px và lặp lại bản dịch trùng chữ gốc
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `partial-rollout`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Người dùng nói:**
+  > "SN3-01 là lỗi chặn: ở Chế độ đọc, tranh của mục bài tập trong sách KGIU phải thấy rõ như bản thường."
+- **Triệu chứng:**
+  Ở Chế độ đọc, tranh của mục bài tập chỉ còn cỡ một chữ và bị cắt mép, nên bài nối tranh SC 132, 135, 150, 153, 168, 254, 256 không làm được. Lời dịch giống hệt chữ gốc vẫn hiện thành dòng thứ hai.
+- **Nguyên nhân trực tiếp:**
+  Cỡ tranh nằm trong CSS dưới `[data-book=…]` và luật ẩn lời trùng nằm trong strategy `text` của kit KGIU. Chế độ đọc không ghi `data-book` và dùng kit đọc chung, nên mất cả hai.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao mất ở Chế độ đọc: bộ vẽ thay cả kit của sách bằng kit đọc chung.
+  2. Vì sao hai luật đó đi theo kit của trang in: chúng được khai cùng phần trang trí, không tách phần người học cần ở mọi chế độ.
+  3. Vì sao `wideTables` thì còn: nó được sửa riêng một lần cho bảng rộng, không thành luật chung cho mọi thứ thuộc về sách.
+  4. Vì sao không ai thấy: mọi phép đo bố cục và chữ hiện chỉ mở bản thường.
+- **Nguyên nhân gốc:**
+  Không có ranh giới giữa "cách trình bày của trang in" và "điều cuốn sách cần ở mọi chế độ", và không có phép đo nào cho Chế độ đọc của KGIU.
+- **Cách sửa:**
+  Strategy `translations`, `itemPictures`, `wideTables` thuộc về sách; `readingKitFor` ghép chúng vào kit đọc chung. Cỡ tranh của mục nằm trong CSS của Core (`.eb-item-picture`). Sách không khai thì nhận đúng kit đọc chung như cũ.
+- **Phát hiện thế nào:**
+  Phiên soát độc lập mở cả hai chế độ của cùng một trang và so (SN3-01, SN3-02).
+- **Vì sao lọt qua các kiểm tra:**
+  Bộ đo 75 chương không có lượt Chế độ đọc; lượt so sách cũ có, nhưng không kiểm sách KGIU.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Chế độ đọc của mọi sách.
+  - Đã kiểm: 114 chương sách cũ so với main 010766f ở Chế độ đọc, 1280 và 360 px: 0 khác. 75 chương KGIU ở Chế độ đọc, 1440 và 360 px: 0 lỗi. (`packages/ebook-templates/tests/kgiu-ui14.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'strategies\.' packages/ebook-templates/src/core/blocks packages/ebook-templates/src/core/renderer`
+  - `not_applicable` packages/ebook-templates/src/core/strategies/text-contracts.ts: Phần còn lại của strategy `text` (dấu ★, bề rộng ô trống, xuống dòng) là cách trình bày của trang in.
+  - `not_applicable` packages/ebook-templates/src/core/primitives/book-cue-table.tsx: `wideTables` đã đọc từ kit của sách, nay đi cùng đường `readingKitFor`.
+- **Phòng ngừa:**
+  - `test`: Kit đọc nhận ba strategy của sách; tranh của mục mang `eb-item-picture`; lời trùng chữ gốc chỉ hiện một lần. (`packages/ebook-templates/tests/kgiu-ui14.test.tsx`)
+  - `guard`: `check-layout-fields.mjs --mode reading` đo cỡ tranh, cách cắt, tràn ngang và lời dịch lặp ở Chế độ đọc. (`tools/ebook-pipeline/translation-checks.mjs`)
+- **File liên quan:** `packages/ebook-templates/src/core/kit/reading/index.tsx`, `packages/ebook-templates/src/core/kit/context.tsx`, `packages/ebook-templates/src/core/strategies/text-contracts.ts`, `packages/ebook-templates/src/core/styles/primitives.css`
+- **Thẻ:** `kgiu`, `reading-mode`, `pictures`, `translation`
+
+<a id="2026-12-23-kgiu-reading-table-text-leaves-its-cell"></a>
+### 2026-12-23-kgiu-reading-table-text-leaves-its-cell — Chế độ đọc 360 px: chữ trong bảng tràn khỏi ô và đè cột bên, cột câu ví dụ còn khoảng 70 px
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Người dùng nói:**
+  > "Chữ đè chữ trong bảng ở Chế độ đọc 360 px."
+- **Triệu chứng:**
+  TC 272: tên ở cột đầu đè lên cột bên. TC 154, 280: câu ví dụ chạm cột bên, mỗi dòng một hai từ. 8 trong 556 bảng có chữ tràn ô ở mỗi thứ tiếng.
+- **Nguyên nhân trực tiếp:**
+  Dòng có người nói hay dấu đầu dòng nằm trong lưới `auto minmax(0,1fr)` và thân dòng có `min-w-0`, nên cột chữ co được về 0; chữ Hàn `keep-all` không ngắt giữa từ nên tràn ra.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao chữ đè: ô hẹp hơn từ dài nhất trong ô.
+  2. Vì sao ô hẹp vậy: lưới trong ô báo bề rộng tối thiểu bằng 0 nên bảng không biết phải rộng ra và cuộn.
+  3. Vì sao bản thường không bị mà chế độ đọc bị: CSS của cuốn sách đặt bề rộng ở bản thường, còn chế độ đọc không mang CSS đó.
+  4. Vì sao không bắt được: phép đo chế độ đọc chỉ xét tràn ngang cả trang, không xét chữ trong ô.
+- **Nguyên nhân gốc:**
+  Đo tràn ở cấp trang mà không đo ở cấp ô.
+- **Cách sửa:**
+  Ở chế độ đọc của sách khai `wideTables`: lưới trong ô không co dưới từ dài nhất; ô có câu ví dụ (dòng có người nói, dấu đầu dòng hay số, từ 12 chữ) rộng ít nhất 8rem và bảng cuộn. Sách không khai thì giữ nguyên.
+- **Phát hiện thế nào:**
+  Phiên soát Sonnet vòng 2 đo chữ so với mép ô; Lead xem ảnh thấy cột câu ví dụ bị ép.
+- **Vì sao lọt qua các kiểm tra:**
+  Bảng nằm trong khung cuộn nên trang không tràn; phép đo cấp trang luôn xanh.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Mọi bảng của KGIU ở chế độ đọc.
+  - Đã kiểm: Đo mọi ô của 75 chương ở 360 px, tiếng Anh và tiếng Việt: 0 chữ tràn; bản dựng cũ đỏ ở TC 115, 146, 154, 272, 280, 309, 312, CC 46, 102. Bảng TC 272 vẫn vừa màn. (`packages/ebook-templates/tests/kgiu-ui16.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'auto_minmax\(0,1fr\)' packages/ebook-templates/src/core`
+  - `fixed` packages/ebook-templates/src/core/blocks/cue-table-cell.tsx: Cả dòng có người nói và dòng có dấu đầu dòng.
+  - `not_applicable` packages/ebook-templates/src/core/blocks/exercise-table.tsx: KGIU không dùng loại bảng bài tập này.
+- **Phòng ngừa:**
+  - `test`: Chỉ ô có câu ví dụ dài mới xin bề rộng dễ đọc. (`packages/ebook-templates/tests/kgiu-ui16.test.tsx`)
+  - `guard`: Chế độ đọc 360 px: không chữ nào ra khỏi ô, cột câu ví dụ rộng từ 127 px. (`tools/ebook-pipeline/translation-checks.mjs`)
+- **File liên quan:** `packages/ebook-templates/src/core/blocks/cue-table-cell.tsx`, `packages/ebook-templates/src/core/styles/primitives.css`
+- **Thẻ:** `kgiu`, `reading`, `table`, `mobile`
+
+<a id="2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast"></a>
+### 2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast — KGIU: vòng focus của ô điền quá nhạt, chữ trang mở chương và tranh đứng nhỏ hơn bản in, nhãn sơ đồ bị ngắt dòng
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `unmeasured-assumption`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Người dùng nói:**
+  > "Vòng focus của ô điền đạt tương phản ít nhất 3:1 ở nền sáng và tối."
+- **Triệu chứng:**
+  Vòng focus của ô điền không đạt 3:1 với nền. Danh sách ở trang mở chương Sơ cấp nhỏ hơn hẳn bản in. SC 47: "Near Future" và "Present Tense Forms" xuống hai dòng trong hình. SC 284: hai người đứng bị thu còn 150 px.
+- **Nguyên nhân trực tiếp:**
+  Vòng focus dùng màu nhấn pha trong suốt. Cỡ chữ danh sách theo cỡ chữ bảng chung. Nhãn trong sơ đồ bị giới hạn bề rộng như nhãn dài. Trần cao của tranh viết cho khung vuông.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao các cỡ này lệch: mỗi giá trị lấy từ luật chung của loại phần tử gần nhất.
+  2. Vì sao không sửa sớm: không phép đo nào so chúng với bản in hay với ngưỡng tương phản.
+  3. Vì sao thiếu phép đo: bộ đo sinh từ các trường dữ liệu mới, còn những giá trị này không gắn với trường nào.
+- **Nguyên nhân gốc:**
+  Giá trị hình thức được chọn bằng mắt trên một trang rồi coi là đúng cho cả bộ.
+- **Cách sửa:**
+  Vòng focus đặc 2 px màu nhấn của cuốn (đo 5,2 tới 8,0 : 1 ở sáng và tối). Danh sách trang mở chương theo bề rộng trang. Nhãn không phải tiếng Hàn dài tối đa ba từ nằm một dòng. Tranh có tỉ lệ rộng trên cao tối đa 0,6 được cao tới 210 px.
+- **Phát hiện thế nào:**
+  Phiên soát độc lập đo tương phản và so cỡ chữ với bản in (SN3-08, SN3-11, SN3-13); Lead thêm SC 284.
+- **Vì sao lọt qua các kiểm tra:**
+  axe không kiểm tương phản của vòng focus; ảnh duyệt chụp ở trạng thái không focus.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Trang mở chương và sơ đồ của Sơ cấp, ô điền của ba cuốn.
+  - Đã kiểm: Đo tương phản ở SC 50, TC 24, CC 36 sáng và tối; xem ảnh SC 25, 47, 59, 284, 309; bố cục 75 chương 0 lỗi. (`packages/ebook-templates/tests/kgiu-ui14.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'outline|focus' packages/ebook-templates/src/series/korean-grammar-in-use/styles`
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/styles/controls.css: Vòng focus của ô điền.
+- **Phòng ngừa:**
+  - `guard`: Bộ đo kiểm nhãn sơ đồ một dòng, bề rộng nhãn và chiều cao tranh theo tỉ lệ. (`tools/ebook-pipeline/print-layout-checks.mjs`)
+  - `test`: Tranh được đánh dấu đứng theo tỉ lệ của chính nó. (`packages/ebook-templates/tests/kgiu-ui14.test.tsx`)
+- **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/styles/controls.css`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/print-details-beginner.css`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/print-pages.css`, `packages/ebook-templates/src/series/korean-grammar-in-use/media-blocks.tsx`
+- **Thẻ:** `kgiu`, `contrast`, `focus`, `typography`
+
+<a id="2026-12-23-kgiu-table-lines-follow-cell-order-not-column"></a>
+### 2026-12-23-kgiu-table-lines-follow-cell-order-not-column — Bảng KGIU có ô gộp: đường kẻ bị đứt, cột giữ lại khi cuộn là ô đầu của hàng chứ không phải cột đầu
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `default-behaviour-unoverridden`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Người dùng nói:**
+  > "Đánh dấu ô theo cột thật (`computeRealColumns`), không theo `:first-child`."
+- **Triệu chứng:**
+  TC 17, 18, 34, 35, 37, 316, 320: vạch dọc trước cột "+ …" chỉ có ở hàng đầu của mỗi nhóm. Cuốn Cao cấp thiếu hết vạch dọc giữa các cột và thiếu vạch ngang ở bảng có ô gộp. Ở 360 px, bảng có ô gộp dọc cuộn ngang thì ô giữ lại đổi theo hàng, người học mất nhãn.
+- **Nguyên nhân trực tiếp:**
+  CSS chọn ô bằng `:first-child`, `:last-child`; hàng nằm dưới một ô gộp dọc có ít ô hơn nên ô đầu của nó là cột thứ hai. Kiểu bảng của Cao cấp chỉ khai vạch ngang giữa các hàng không có ô gộp.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao vạch đứt: hàng dưới ô gộp có thứ tự ô khác cột thật.
+  2. Vì sao dùng thứ tự ô: bảng đầu tiên của bộ không có ô gộp, luật viết cho nó rồi áp cho mọi bảng.
+  3. Vì sao không ai thấy: phép đo bảng kiểm bề rộng và chữ, không kiểm đường kẻ có chạy hết các hàng.
+- **Nguyên nhân gốc:**
+  Vị trí trong hàng của HTML được coi là cột của bảng.
+- **Cách sửa:**
+  Core ghi `data-sticky-col` theo cột thật và thả cột ra khi nó chiếm quá 40 % khung cuộn (`data-first-column="scrolls"`). Bảng có ô gộp vẽ vạch trái ở mọi ô không đứng đầu hàng. Cao cấp kẻ chấm giữa mọi cột và mọi hàng.
+- **Phát hiện thế nào:**
+  Phiên soát độc lập so ảnh app với bản in (SN3-04, SN3-14) và cuộn bảng ở 360 px (SN3-07).
+- **Vì sao lọt qua các kiểm tra:**
+  Bộ đo không so đường kẻ; các lượt so ảnh trước xem trang ở cỡ thu nhỏ, nơi vạch chấm mảnh khó thấy.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Bảng của ba cuốn KGIU; sách khác dùng bảng xếp chồng của main nên không đổi.
+  - Đã kiểm: Xem ảnh CC 31, 78, 141, 349, 350, TC 17, 34, 320 cạnh bản in; cuộn TC 17, 34, CC 31 ở 360 px; sách cũ so với main 0 khác. (`packages/ebook-templates/tests/kgiu-ui14.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n ':first-child|:last-child' packages/ebook-templates/src/series/korean-grammar-in-use packages/ebook-templates/src/core/styles`
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/styles/tables-core.css: Vạch dọc của bảng có ô gộp.
+  - `fixed` packages/ebook-templates/src/core/styles/primitives.css: Cột giữ lại chọn theo `data-sticky-col`.
+- **Phòng ngừa:**
+  - `test`: Bảng có ô gộp dọc: chỉ ô của cột đầu thật được giữ lại. (`packages/ebook-templates/tests/kgiu-ui14.test.tsx`)
+- **File liên quan:** `packages/ebook-templates/src/core/primitives/book-cue-table.tsx`, `packages/ebook-templates/src/core/primitives/book-scroll-table-box.tsx`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/tables-core.css`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/print-details-advanced.css`
+- **Thẻ:** `kgiu`, `table`, `rowspan`, `sticky`
+
+<a id="2026-12-23-kgiu-translation-button-and-drawing-disagree"></a>
+### 2026-12-23-kgiu-translation-button-and-drawing-disagree — Nút Hiện bản dịch của KGIU không khớp với lời dịch được vẽ: có nút mà không hiện gì, có lời dịch mà không hiện hoặc không có nút
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `contract-mismatch`
+- **Phát hiện bởi:** Review hoặc QA của người/agent khác
+- **Khu vực:** ebooks
+- **Người dùng nói:**
+  > "Nút phải tính từ đúng danh sách sẽ vẽ, dùng chung một hàm."
+- **Triệu chứng:**
+  Câu điền dạng `segments` không bao giờ hiện lời dịch dù dữ liệu có. Bài chỉ có lời dịch gồm chỗ trống và dấu câu vẫn có nút, bấm không ra gì. Bài không in đề (SC 132, 135, 153, TC 277, CC 55) có lời dịch mà không có nút. Tiêu đề khung từ, tiêu đề đoạn đọc và ghi chú, dòng đầu bài điền không vẽ lời dịch.
+- **Nguyên nhân trực tiếp:**
+  Nút hỏi "có khoá dịch nào không" còn từng view tự quyết định vẽ lời nào; không view nào đọc khoá `item:` của câu dạng `segments`. Nút lại do phần vẽ đề bài đặt, nên bài không có đề thì mất nút.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao nút và phần vẽ lệch nhau: hai nơi tự tính, một nơi theo khoá, một nơi theo view.
+  2. Vì sao khoá `item:` bị bỏ: nó ra đời cho câu viết lại; câu điền có lời dịch theo dòng nên không ai nối khoá của câu một dòng.
+  3. Vì sao không ai thấy: phép kiểm chữ hiện chỉ đối chiếu chữ in, không đối chiếu khoá dịch với trang sau khi bấm nút.
+- **Nguyên nhân gốc:**
+  Danh sách lời dịch của một bài không có một chủ: thêm khoá vào dữ liệu không bắt buộc ai phải vẽ nó.
+- **Cách sửa:**
+  `exercise-translations.ts` liệt kê lời dịch của một bài theo đúng thứ tự vẽ; nút và view dùng chung. Lời chỉ gồm chỗ trống và dấu câu bị loại ở `resolveTranslation`. `ExerciseScope` nhận `header: 'none'` để tự đặt nút khi bài không in đề. Tiêu đề và dòng đầu bài vẽ lời dịch khi kit khai.
+- **Phát hiện thế nào:**
+  Phiên soát độc lập đối chiếu khoá dịch với chữ trên trang (SN3-03, SN3-06, SN3-09, SN3-10); bài không có nút do phép đo mới tìm ra.
+- **Vì sao lọt qua các kiểm tra:**
+  Kiểm khoá dịch lúc số hoá chỉ kiểm dữ liệu có đủ khoá, không kiểm khoá đó có tới được mắt người học.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Mọi bài tập có lời dịch của KGIU; sách khác chỉ đổi khi kit của nó khai.
+  - Đã kiểm: 75 chương, tiếng Anh và tiếng Việt, 1440 và 360 px, bản thường và Chế độ đọc: 0 nút không ra gì, 0 lời dịch của câu không hiện. (`packages/ebook-templates/tests/kgiu-ui14.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'translationKey\.' packages/ebook-templates/src`
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/page-layout-helpers.tsx: Ghi chú không có gì để hiện thì không có nút (SN3-09).
+  - `fixed` packages/ebook-templates/src/volumes/korean-grammar-in-use/beginner/kit/appendix-headings.tsx: Tiêu đề khung từ SC 347, 348 vẽ lời dịch (SN3-06).
+  - `not_applicable` khoá `footnote:` của bảng (60 khoá): Đã vẽ từ trước; phép đo của phiên soát sót vì dấu ★, * ở đầu chú thích được vẽ riêng.
+  - `not_applicable` nhãn 연습 1/2 và nhãn Tip: Lead chốt không vẽ lời dịch của hai nhãn này.
+- **Phòng ngừa:**
+  - `guard`: Bấm mọi nút bản dịch: nút nào không làm hiện thêm chữ thì đỏ; khoá `item:` nào có lời mà không vào trang thì đỏ. (`tools/ebook-pipeline/translation-checks.mjs`)
+  - `test`: Lời dịch dưới câu, không có nút khi lời chỉ gồm chỗ trống, có nút khi bài không in đề. (`packages/ebook-templates/tests/kgiu-ui14.test.tsx`)
+- **File liên quan:** `packages/ebook-templates/src/core/blocks/exercise-translations.ts`, `packages/ebook-templates/src/core/blocks/exercise-blocks.tsx`, `packages/ebook-templates/src/core/blocks/fill-sentence.tsx`, `packages/ebook-templates/src/core/blocks/translation-text.ts`, `packages/ebook-templates/src/series/korean-grammar-in-use/question-strategy.tsx`
+- **Thẻ:** `kgiu`, `translation`, `exercise`
+
+<a id="2026-12-23-next-chapter-opens-at-old-scroll"></a>
+### 2026-12-23-next-chapter-opens-at-old-scroll — Nút sang chương sau của trình đọc truyện mở chương mới ở cuối trang hoặc chỗ đọc cũ, không ở đầu trang
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `default-behaviour-unoverridden`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** stories
+- **Người dùng nói:**
+  > Fix nút sang chương mới thì phải hiển thị vị trí đầu page.
+- **Triệu chứng:**
+  Đọc hết một chương, bấm nút sang chương sau thì chương mới không hiện từ đầu trang.
+- **Nguyên nhân trực tiếp:**
+  Route của trình đọc bị loại khỏi phục hồi cuộn của router, nhưng useReadingAnchor không cuộn khi chương chưa có chỗ đọc; chương đã có chỗ đọc thì luôn về chỗ đó, kể cả khi bấm nút sang chương sau.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao chương mới không ở đầu trang? Không có gì cuộn trang về đầu khi đổi chương.
+  2. Vì sao không có gì cuộn? Router được bảo bỏ qua route này để màn đọc tự lo cuộn, còn màn đọc chỉ lo trường hợp có chỗ đọc.
+  3. Vì sao trường hợp còn lại bị bỏ sót? STY-19 chỉ tả việc phục hồi chỗ đọc, không nói chương mới mở ở đâu.
+  4. Vì sao không ai thấy? Mọi kiểm tra đều mở chương bằng địa chỉ, trang lúc đó vốn đã ở đầu.
+- **Nguyên nhân gốc:**
+  Tắt một hành vi mặc định của router mà đặc tả và test không nêu phần việc màn đọc phải làm thay.
+- **Cách sửa:**
+  useOpenAtTop đưa trang về đầu mỗi khi mở một chương, trước khi phục hồi chỗ đọc. Nút sang chương sau gửi giờ bấm qua history state; chỗ đọc lưu trước giờ đó bị bỏ qua, chỗ đọc lưu sau đó vẫn dùng khi tải lại trang.
+- **Phát hiện thế nào:**
+  Người dùng báo. Kiểm lại bằng Playwright 360 và 1440 px: cuộn hết chương 3, bấm sang chương 4 đã có chỗ đọc ở đoạn 28 rồi đo scrollY.
+- **Vì sao lọt qua các kiểm tra:**
+  Test của useReadingAnchor chỉ kiểm việc về đúng chỗ đã lưu; không test nào mở chương từ một trang đang cuộn sâu, và e2e đang tắt.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Mọi cách mở trình đọc truyện, gồm "Đọc tiếp", danh sách chương, mục lục và tải lại trang.
+  - Đã kiểm: Trình duyệt thật ở 360 và 1440 px cho scrollY 0 sau khi bấm; đọc tiếp rồi tải lại trang về chỗ đang đọc, lệch dưới 35 px. (`apps/web/src/features/stories/hooks/use-open-at-top.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'restoresScroll|scrollRestoration|resetScroll' apps/web/src`
+  - `not_applicable` apps/web/src/app/routing/scroll-restoration.ts: Trình đọc truyện là route duy nhất bị loại khỏi phục hồi cuộn; trình đọc ebook vẫn để router cuộn về đầu.
+  - `not_applicable` các route có resetScroll false: Chỉ đổi bộ lọc hay tab trên cùng một trang, giữ chỗ cuộn là chủ ý và đã có contract test.
+- **Phòng ngừa:**
+  - `test`: Mở mỗi chương thì trang về đầu đúng một lần. (`apps/web/src/features/stories/hooks/use-open-at-top.test.tsx`)
+  - `test`: Nút sang chương sau gửi giờ bấm; chỗ đọc cũ hơn giờ đó bị bỏ, mới hơn thì giữ. (`apps/web/src/features/stories/domain/reading-position.test.ts`)
+- **File liên quan:** `apps/web/src/features/stories/hooks/use-open-at-top.ts`, `apps/web/src/features/stories/hooks/use-reading-anchor.ts`, `apps/web/src/features/stories/screens/story-reader-screen.tsx`, `apps/web/src/features/stories/ui/reader-view.tsx`, `apps/web/src/app/routing/scroll-restoration.ts`
+- **Thẻ:** `scroll`, `next-chapter`, `reader`, `router`
+
+<a id="2026-12-23-notifications-heading-squeezed-by-actions"></a>
+### 2026-12-23-notifications-heading-squeezed-by-actions — Trang Thông báo từ 768 px, cột tiêu đề bị ép về 0 px, dòng "2 thông báo chưa đọc" gãy mỗi từ một dòng và nằm dưới nút "Đánh dấu tất cả đã đọc"; máy đo báo sạch
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `default-behaviour-unoverridden`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** notifications, settings, scripts
+- **Triệu chứng:**
+  /notifications ở 768, 1024 và 1440 px: trong khối tối đầu trang, dòng "2 thông báo chưa đọc" gãy thành 5 dòng (mỗi từ một dòng, cao 144 px thay vì 29 px), hai nút "Đánh dấu tất cả đã đọc" và Cài đặt nằm đè lên từ cuối, khối cao hơn khoảng 115 px. Điện thoại (360 px) không bị.
+- **Nguyên nhân trực tiếp:**
+  inbox-view.tsx đặt <ActionGroup className="shrink-0"> cạnh cột chữ trong một hàng flex từ md. ActionGroup mặc định có w-full; cộng với shrink-0 nó giữ 100% bề rộng hàng, nên cột chữ (flex-1, min-w-0) co về 0 px. Chữ vẫn vẽ tràn ra ngoài hộp 0 px, mỗi từ một dòng.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao cột chữ rộng 0 px? Vì nhóm nút bên cạnh rộng 100% hàng và không co, phần còn lại cho cột chữ là 0.
+  2. Vì sao nhóm nút rộng 100%? Commit 438c898 (2026-12-22) đổi thẻ <div className="flex shrink-0 items-center gap-2"> thành <ActionGroup className="shrink-0"> mà không biết ActionGroup mặc định w-full (để tự xếp chồng trên điện thoại); mặc định đó không được ghi đè ở chỗ dùng trong hàng ngang.
+  3. Vì sao không ai thấy? Lượt đổi 73 màn đó chỉ đo bằng verify:screen; máy đo báo sạch ở 1440 px dù lỗi có ở đó.
+  4. Vì sao máy đo báo sạch? Luật "chữ nằm dưới điều khiển" (scripts/verify-screen-covered-text.mjs) bỏ qua mọi dòng chữ mà phần tử chứa nó có hộp rỗng (rộng 0 px), coi như không vẽ gì. Một cột bị ép về 0 px với overflow visible vẫn vẽ chữ, đúng trường hợp hỏng nặng nhất lại bị loại khỏi phép đo.
+- **Nguyên nhân gốc:**
+  Mặc định w-full của ActionGroup không được ghi đè khi nó đứng trong một hàng ngang, và luật đo chữ bị đè loại các phần tử có hộp rỗng nên không kiểm tra nào bắt được cột chữ bị ép về 0 px.
+- **Cách sửa:**
+  inbox-view.tsx và settings-stage.tsx: nhóm nút của khối đầu trang thêm md:w-auto (chỉ rộng bằng các nút từ md; điện thoại giữ nguyên). scripts/verify-screen-covered-text.mjs: dòng chữ không còn bị loại vì hộp của phần tử chứa nó rỗng; chỉ loại khi phần tử ẩn (display, visibility, opacity) hoặc khi một hộp cắt mất chữ (clipped()).
+- **Phát hiện thế nào:**
+  Phiên rà soát 2026-12-23 (biên bản docs/plans/2026-12-23-ui-polish-meeting-minutes.md, mục 2.7) nhìn ảnh ở 768 px và thấy chữ vỡ trong khi verify:screen báo sạch. Phiên này đo lại trên main (2ae4ed1): cột chữ (cha của h1) rộng 0 px ở cả ba bề rộng, nhóm nút rộng 640, 896, 1120 px (hết hàng); pnpm verify:site --route /notifications --final yes vẫn "RESULT: clean".
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Hai nhóm nút ở khối đầu trang (Thông báo; Cài đặt chưa có nơi nào truyền nút). Luật covered-text của verify-screen chạy trên mọi màn của site: nới điều kiện có thể làm lộ lỗi ở màn khác.
+  - Đã kiểm: Trước khi sửa app, máy đo đã vá báo đỏ đúng lỗi này ("Đánh dấu tất cả đã đọc" over "2 thông báo chưa đọc" ở 1440 px, sáng và tối). Sau khi sửa: verify:site --route /notifications --final yes sạch ở 360 và 1440 px, ở 768 và 1024 px, và ở cỡ chữ XL; đo lại cột chữ rộng 352, 608, 768 px, dòng phụ 1 dòng cao 29 px; nhìn ảnh 1024 px. Quét cả site bằng luật đã vá (verify:site --site all --loop yes, 842 s): 197/199 dòng sạch, không dòng nào đỏ vì covered. (`scripts/verify-screen-covered-text.test.mjs`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "<ActionGroup" apps/web/src --glob '!*.test.*' (118 chỗ trong 101 file; lọc các chỗ có shrink-0, ml-auto, flex-none hoặc đứng trong hàng ngang) pnpm verify:site --site all --loop yes (cả site, sau khi vá luật covered-text)`
+  - `fixed` apps/web/src/features/settings/ui/settings-stage.tsx: Cùng mẫu <ActionGroup className="shrink-0"> trong hàng md:flex-row; chưa nơi nào truyền actions nên chưa lộ, sửa cùng lúc.
+  - `not_applicable` apps/web/src/features/exams/ui/authoring-header.tsx: Đã có w-fit cùng shrink-0.
+  - `not_applicable` 38 chỗ còn lại đứng trong hàng ngang (stories, accounts, content, exams, ebooks, decks, cards, import, wallet, admin, organizations, media): Mỗi chỗ đã ghi đè bề rộng (sm:w-auto, md:w-auto, lg:w-auto, xl:w-auto hoặc w-fit); các chỗ không có className đứng một mình trên hàng của nó.
+  - `not_applicable` Cả site, 199 dòng của verify:site --site all (360 và 1440 px), đo bằng luật covered-text đã vá: 197 dòng sạch; cột "covered" bằng 0 ở mọi dòng. Hai dòng đỏ là lỗi đang mở có sẵn, không liên quan (2026-12-23-deck-detail-rows-near-miss-edges ở /decks/<id>, 2026-12-23-admin-support-search-placeholder-cut ở /admin/support?c=...).
+- **Phòng ngừa:**
+  - `guard`: Luật covered-text của verify-screen bắt chữ vẽ tràn khỏi một cột bị ép về 0 px (trước đây loại vì hộp rỗng); có test tái hiện đúng khối đầu trang của /notifications và ca đối chứng nhóm nút chỉ rộng bằng nút. (`scripts/verify-screen-covered-text.test.mjs`)
+  - `test`: Test của InboxView khoá nhóm nút đầu trang có md:w-auto cùng shrink-0. (`apps/web/src/features/notifications/ui/inbox-view.test.tsx`)
+- **File liên quan:** `apps/web/src/features/notifications/ui/inbox-view.tsx`, `apps/web/src/features/settings/ui/settings-stage.tsx`, `scripts/verify-screen-covered-text.mjs`
+- **Thẻ:** `notifications`, `action-group`, `flex`, `zero-width`, `covered-text`, `verify-screen`
+
+<a id="2026-12-23-pencil-turns-black-after-merge"></a>
+### 2026-12-23-pencil-turns-black-after-merge — Bút chì trên thẻ TOPIK II có đầu và tẩy đen sau khi merge main vì main đã xoá hai token màu
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `contract-mismatch`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** exams, shared-ui
+- **Triệu chứng:**
+  Trên thẻ TOPIK II ở /exams, đầu bút và cục tẩy là hai mảng đen đặc, thay cho màu gỗ và màu tím.
+- **Nguyên nhân trực tiếp:**
+  exam-format-sheets.tsx đọc --clay-paper-2 và --clay-3; ADR 0012 trên main xoá hai token này vì ở main không còn nơi dùng.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao đen? fill của SVG trỏ tới biến không tồn tại thì lấy giá trị ban đầu là đen.
+  2. Vì sao biến không còn? Main dọn các token --clay-* không còn nơi dùng, trong lúc nhánh này đang thêm nơi dùng mới.
+  3. Vì sao merge không báo? Quan hệ giữa tên biến trong tsx và khai báo trong css là chuỗi chữ, TypeScript, lint và build đều không đối chiếu.
+  4. Vì sao không có kiểm tra? Các contract test về token chỉ kiểm giá trị và tương phản của token đã khai báo, không kiểm chiều ngược lại.
+- **Nguyên nhân gốc:**
+  Không có kiểm tra tự động nào giữ hợp đồng "token được đọc thì phải được khai báo", nên xoá hoặc đổi tên token chỉ lộ ra khi có người nhìn đúng chỗ.
+- **Cách sửa:**
+  Đầu bút dùng --still-paper, cục tẩy dùng --still-ink-soft (bộ màu của ADR 0012). Thêm contract test quét mọi var(--tên) không có giá trị dự phòng trong tsx, ts, css.
+  Cùng ngày chủ dự án đổi hình trên thẻ sang nét mảnh nên bút chì đã bỏ; contract test giữ lại.
+- **Phát hiện thế nào:**
+  Nhìn ảnh chụp bản build cuối trước khi mở PR. Trước đó gate xanh, verify:site của /exams sạch và lượt cả site không báo gì.
+- **Vì sao lọt qua các kiểm tra:**
+  Git merge không xung đột vì hai nhánh sửa hai file khác nhau. Trình duyệt vẽ đen khi fill trỏ tới biến không có và không ghi lỗi console. Không kiểm tra nào so tên biến được đọc với tên được khai báo.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `none` — Không ảnh hưởng nơi nào khác (đã kiểm phạm vi sửa)
+  - Ảnh hưởng: Hai mảng màu của bút chì trên thẻ TOPIK II
+  - Đã kiểm: Contract test mới; ảnh thẻ ở chế độ sáng và tối.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `npx vitest run src/shared/styles/declared-tokens.contract.test.ts (trước khi sửa màu)`
+  - Kết luận: 208 token được đọc trong apps/web/src, trước khi sửa chỉ thiếu đúng hai token này; các tên còn lại do Base UI hoặc theme của Tailwind đặt, ghi trong danh sách của test.
+- **Phòng ngừa:**
+  - `test`: Mọi token được đọc bằng var(--tên) hoặc (--tên) phải được khai báo, hoặc nằm trong danh sách do thư viện đặt. (`apps/web/src/shared/styles/declared-tokens.contract.test.ts`)
+- **File liên quan:** `apps/web/src/features/exams/ui/exam-format-sheets.tsx`, `apps/web/src/index.css`
+- **Thẻ:** `token`, `svg`, `merge`, `exams`
+
+<a id="2026-12-23-read-chapter-recounted-from-reading-position"></a>
+### 2026-12-23-read-chapter-recounted-from-reading-position — Chương truyện đã đọc xong bị tính lại theo chỗ đọc hiện tại, tới cuối chương rồi cuộn lên thì mất dấu đã đọc
+
+- **Loại:** Lỗi nghiệp vụ · nhóm `rule-gap` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `spec-rule-gap`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** stories
+- **Luật liên quan:** docs/product/features/stories.md STY-13
+- **Người dùng nói:**
+  > Việc tính là đã đọc xong thì không tính lại. Chỉ cần đi đến cuối chương lần đầu thì đã tính lad đọc xong. Đùng tính lại vì vị trí đọc của chương. Để linh hoạt thì có nút reset tiến độ từng chương là xong
+- **Triệu chứng:**
+  Tới cuối chương rồi cuộn ngược lên ngay thì chương không thành "Đã đọc". Mở lại một chương đã đọc và dừng ở giữa thì % của truyện ở "Đọc tiếp" giảm.
+- **Nguyên nhân trực tiếp:**
+  Dấu đã đọc chỉ được tính lúc ghi, 2 giây sau khi dừng cuộn, từ chỗ đang đứng lúc đó. toContinueReading dùng tỉ lệ của chỗ đọc mà không xem chương đã đọc hay chưa.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao mất dấu đã đọc? Lần ghi xảy ra khi người đọc đã cuộn khỏi cuối chương.
+  2. Vì sao lần ghi quyết định? Dấu đã đọc được suy ra từ chỗ đọc, không phải một mốc riêng khi tới cuối.
+  3. Vì sao % giảm? Công thức của "Đọc tiếp" cũng chỉ lấy tỉ lệ của chỗ đọc.
+  4. Vì sao thiết kế như vậy? STY-13 nói khi nào chương thành đã đọc nhưng không nói dấu đó giữ nguyên và ghi vào lúc nào.
+- **Nguyên nhân gốc:**
+  Đặc tả gộp "đã đọc" với "chỗ đang đọc" và không nêu dấu đã đọc là một lần, giữ mãi cho tới khi người đọc đặt lại.
+- **Cách sửa:**
+  Ghi dấu đã đọc ngay lúc tới cuối chương lần đầu và giữ nó ở mọi lần ghi sau; chương đã đọc tính trọn trong % của truyện. Thêm nút đặt lại tiến độ từng chương, kèm RPC và giờ đặt lại ở server để bản ghi cũ không đưa dấu trở lại (STY-13, STY-20).
+- **Phát hiện thế nào:**
+  Người dùng báo. Test đỏ tái hiện cả hai: cuộn tới cuối rồi lên lại trong 2 giây; và chương 3/12 đã đọc có tỉ lệ 0,1 cho 18 % thay vì 25 %.
+- **Vì sao lọt qua các kiểm tra:**
+  Test chỉ kiểm chương được đánh dấu khi người đọc dừng ở cuối, và % khi chương đang đọc dở; không ca nào quay ngược lên hay đọc lại chương đã xong.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Ghi chỗ đọc, hợp nhất nhiều máy, nhãn chương, "Đọc tiếp" ở trang chủ và trang Truyện.
+  - Đã kiểm: Unit test của stories và powersync, pnpm test:db, và luồng đọc hết chương rồi đặt lại trên trình duyệt thật ở 360 và 1440 px. (`supabase/tests/sql/story-chapter-reset.test.sql`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'readChapterIds|completion_pct|completed_chapters' apps/web/src/features`
+  - `not_applicable` apps/web/src/features/stories/domain/story-reading.ts chapterState: Xem danh sách đã đọc trước chỗ đọc nên nhãn không bị tính lại.
+  - `not_applicable` apps/web/src/features/ebooks/data/sql (completion_pct): Ebook giữ mức hoàn thành cao nhất ở cả máy (highestPctByChapterRef, Math.max khi gộp) lẫn server (greatest), nên đọc lại không làm giảm.
+- **Phòng ngừa:**
+  - `test`: Tới cuối chương thì ghi ngay, cuộn ngược lên vẫn giữ dấu đã đọc. (`apps/web/src/features/stories/hooks/use-reading-anchor.test.tsx`)
+  - `test`: Chương đã đọc tính trọn trong % của truyện dù chỗ đọc ở đâu. (`apps/web/src/features/stories/domain/continue-reading.test.ts`)
+  - `test`: Bản ghi trước lần đặt lại không đưa dấu đã đọc trở lại; đọc lại sau đó thì tính. (`supabase/tests/sql/story-chapter-reset.test.sql`)
+- **File liên quan:** `apps/web/src/features/stories/hooks/use-reading-anchor.ts`, `apps/web/src/features/stories/domain/reading-anchor.ts`, `apps/web/src/features/stories/domain/continue-reading.ts`, `apps/web/src/features/stories/data/story-repository.ts`, `supabase/schemas/public/functions/stories/fc_stories_save_reading_position.sql`
+- **Thẻ:** `progress`, `read-mark`, `reset`, `chapter`, `offline`
+
+<a id="2026-12-23-reader-redraws-whole-chapter-on-scroll"></a>
+### 2026-12-23-reader-redraws-whole-chapter-on-scroll — Trình đọc truyện vẽ lại cả chương ở mỗi nhịp cuộn, chương dài cuộn giật
+
+- **Loại:** Lỗi kỹ thuật · nhóm `performance` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `unstable-dependency-loop`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** stories
+- **Triệu chứng:**
+  Chương khoảng 1.000 đoạn mở chậm và cuộn giật: mỗi nhịp cuộn chặn trang 200–600 ms trên máy yếu, 1,6–2,9 giây khi mỗi đoạn có 3 từ chú giải.
+- **Nguyên nhân trực tiếp:**
+  Tiến độ đọc là state của màn và đổi theo từng nhịp cuộn; ReaderBlocks không memo nên vẽ lại mọi đoạn. useChapterBlocks còn dựng mảng đoạn mới ở mỗi lần vẽ, làm mọi useMemo phía sau chạy lại.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao cuộn giật? Mỗi nhịp cuộn React vẽ lại toàn bộ đoạn của chương.
+  2. Vì sao vẽ lại đoạn không đổi? Danh sách đoạn và callback đổi danh tính ở mỗi lần vẽ, và không có ranh giới memo nào.
+  3. Vì sao không ai thấy? Chương mẫu của test và của verify:screen chỉ có vài đoạn, vẽ lại hết vẫn nhanh.
+  4. Vì sao không bị chặn khi bỏ giới hạn số đoạn? Quyết định 2026-12-12 cho chương dài tuỳ ý chỉ kiểm phía lưu, không đo trình đọc với chương dài.
+- **Nguyên nhân gốc:**
+  Bỏ giới hạn độ dài chương mà không đo trình đọc ở độ dài mới, và không có test nào kiểm số đoạn bị vẽ lại.
+- **Cách sửa:**
+  Chia chương thành nhóm 20 đoạn có memo, chỉ nhóm có gì đổi mới vẽ lại; useChapterBlocks giữ nguyên kết quả khi dữ liệu không đổi. Nút và popover chỉ dựng khi nhóm gần khung nhìn, chữ và chỗ trống của nút luôn có trong trang nên vị trí đọc và thanh kéo không lệch.
+- **Phát hiện thế nào:**
+  Playwright với CPU chậm 4 lần, chương 1.051 đoạn, 390 và 1440 px: đếm long task khi mở, khi lăn chuột 20 nhịp và khi bật bản dịch một đoạn.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Trình đọc truyện và bản xem trước chương ở trang quản trị; bật bản dịch từng đoạn, bình luận, tra từ, tô đoạn đang đọc.
+  - Đã kiểm: Unit test của stories; đo trình duyệt cho thấy 0 trên 1.051 đoạn đổi vị trí hay cỡ khi nút được dựng, chiều cao trang lúc mở bằng bản cũ. (`apps/web/src/features/stories/ui/reader-chapter-blocks.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'setProgress|addEventListener\(.scroll' apps/web/src/features apps/web/src/shared`
+  - `not_applicable` apps/web/src/features/ebooks/ui/ebook-reader-view.tsx: Chỉ đổi state khi thanh trên ẩn hoặc hiện, không đổi theo từng nhịp cuộn.
+  - `not_applicable` apps/web/src/features/ebooks/hooks/use-ebook-reading-anchor.ts: Sự kiện cuộn chỉ ghi ref và hẹn giờ lưu, không đổi state.
+  - `not_applicable` apps/web/src/features/{media,exams} (setProgress): Tiến độ tải tệp, không gắn với cuộn hay danh sách dài.
+- **Phòng ngừa:**
+  - `test`: Vẽ lại với callback và tập mới nhưng nội dung như cũ không vẽ lại đoạn nào; mỗi loại thay đổi chỉ vẽ lại một phần chương. (`apps/web/src/features/stories/ui/reader-chapter-blocks.test.tsx`)
+  - `test`: useChapterBlocks trả về cùng một đối tượng khi các dòng không đổi. (`apps/web/src/features/stories/hooks/use-chapter-blocks.test.tsx`)
+- **File liên quan:** `apps/web/src/features/stories/ui/reader-blocks.tsx`, `apps/web/src/features/stories/ui/reader-chapter-blocks.tsx`, `apps/web/src/features/stories/hooks/use-chapter-blocks.ts`
+- **Thẻ:** `scroll`, `memo`, `rerender`, `long-list`, `slow`
+
+<a id="2026-12-23-review-flow-guess-test-fails-under-load"></a>
+### 2026-12-23-review-flow-guess-test-fails-under-load — Test tích hợp màn ôn (Guess, "Tôi quên từ này") đỏ một lần trong gate, chạy riêng thì xanh
+
+- **Loại:** Lỗi kỹ thuật · nhóm `other` · mức `minor` · OPEN
+- **Pattern kỹ thuật:** `environment-assumption`
+- **Phát hiện bởi:** Gate (typecheck, lint, build, CI)
+- **Khu vực:** review
+- **Triệu chứng:**
+  review-flow.integration.test.tsx báo không tìm thấy chữ 비빔밥 trong lượt gate đầu; chạy riêng file và lượt gate thứ hai đều xanh, không sửa gì ở khu review.
+- **Phát hiện thế nào:**
+  pnpm gate chạy song song 119 file test. Chưa tìm nguyên nhân gốc; nghi chờ theo thời gian khi máy bận.
+- **Phòng ngừa:**
+  - `process`: Tái hiện khi máy bận rồi đổi chỗ chờ theo thời gian thành chờ theo điều kiện; không tăng timeout để che.
+- **File liên quan:** `apps/web/src/features/review/screens/review-flow.integration.test.tsx`
+- **Thẻ:** `flaky`, `gate`, `vitest`
+
+<a id="2026-12-23-shared-shell-geometry-change-breaks-two-screens"></a>
+### 2026-12-23-shared-shell-geometry-change-breaks-two-screens — Đổi lề của khung trang dùng chung (StagePageShell) làm trang soát đề của quản trị cuộn ngang và chữ "4 ngày" ở màn Học xuống dòng
+
+- **Loại:** Lỗi kỹ thuật · nhóm `other` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `shared-change-unchecked-consumers`
+- **Phát hiện bởi:** Gate (typecheck, lint, build, CI)
+- **Khu vực:** shell
+- **Triệu chứng:**
+  Sau lần đầu thêm `surface` cho StagePageShell (đầu trang phẳng mặc định, khối tối cách mép trên điện thoại):
+  - /admin/exams/$examId và /admin/exams/$examId/review ở 1440 px: trang cuộn ngang, 1 phần tử nằm ngoài khung nhìn.
+  - /study ở 360 px: liên kết chuỗi ngày trong khay ("4 ngày") xuống hai dòng (luật control-wraps), ở mọi dòng seed của /study.
+- **Nguyên nhân trực tiếp:**
+  Đầu trang phẳng kéo ra 40 px mỗi bên (`md:-mx-10`) để mép chữ thẳng với thân trang, trong khi khung bọc chỉ đệm 24 px (`md:px-6`): hộp của đầu trang vượt khung 16 px.
+  Ở layout người học 1440 px khung được canh giữa nên phần vượt không chạm mép; ở layout quản trị (có cột menu) khung lấp đầy vùng nội dung nên phần vượt tạo cuộn ngang.
+  Khối tối trên điện thoại lùi vào 16 px, và khay nổi được lùi thêm thành 32 px mỗi bên: khay hẹp đi 32 px so với trước, không còn đủ chỗ cho bốn ô của khay màn Học.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Trang cuộn ngang và chữ xuống dòng vì hai lề mới của khung dùng chung làm một hộp rộng hơn khung chứa và một hộp hẹp hơn nội dung của nó.
+  2. Hai lề đó được chọn bằng suy luận trên layout người học ở 1440 px và trên bốn màn mẫu, không tính tới layout quản trị dùng lại cùng view và tới khay nhiều ô của màn Học.
+  3. Khung có 37 nơi dùng nhưng test của khung chỉ kiểm class, không có phép đo nào chạy trên các nơi dùng trước khi sửa xong; phép đo cả site là bước duy nhất nhìn thấy mọi nơi dùng.
+- **Nguyên nhân gốc:**
+  Sửa hình học của một khung dùng chung mà chỉ soát vài nơi dùng tiêu biểu; các nơi dùng khác bố cục (layout quản trị, khay nhiều ô) chỉ lộ ra khi đo cả site.
+- **Cách sửa:**
+  Khung bọc của đầu trang phẳng cắt phần tràn ngang (`overflow-x-clip`): phần vượt chỉ là lề trong suốt của đầu trang, chữ vẫn bắt đầu đúng mép thân trang.
+  Khay nổi của khối tối trên điện thoại giữ lề 16 px như trước (rộng bằng khối), không lùi thêm.
+- **Phát hiện thế nào:**
+  `pnpm verify:site --final yes` cho cả site trước khi commit: 188/199 dòng sạch; hai nhóm lỗi trên là mới (các dòng còn lại là lỗi cũ đã có mục mở).
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Mọi màn dùng StagePageShell (37 nơi); bóng của khay nổi nay bị cắt ở mép khung bọc (24 px ngoài khay từ md).
+  - Đã kiểm: Đo lại /study (7/7 dòng sạch), /admin/exams/$examId (3/3) và /review (2/2); đo 768 và 1024 px cho /settings/learning, /stats, /study/today; nhìn ảnh 360 và 1440 px của 11 màn. (`apps/web/src/shared/ui/page-shells.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -l "StagePageShell" apps/web/src; pnpm verify:site --final yes`
+  - `not_applicable` /curated ở 768 px (khoảng cách nhóm trong đầu trang): Lỗi có từ trước, đã có mục mở 2026-12-23-curated-heading-wraps-and-band-spacing; số đo giống hệt trước thay đổi.
+  - `not_applicable` /decks/$deckId (mép gần thẳng hàng, chữ xuống dòng trong hàng thẻ): Trang này không dùng khung ở trạng thái có dữ liệu; lỗi cũ, đã có mục mở 2026-12-23-deck-detail-rows-near-miss-edges.
+  - Kết luận: Phép đo cả site phủ mọi nơi dùng khung; ngoài hai nhóm đã sửa không còn dòng nào đỏ do thay đổi này.
+- **Phòng ngừa:**
+  - `test`: Test của khung khẳng định khung bọc của đầu trang phẳng có `overflow-x-clip` và khay của khối tối giữ `mx-4` trên điện thoại. (`apps/web/src/shared/ui/page-shells.test.tsx`)
+  - `process`: Sửa lề, bề rộng hay vị trí trong `shared/ui/page-shells.tsx` thì chạy `pnpm verify:site --final yes` cho cả site (gồm route quản trị dùng lại view của người học) trước khi commit, không chỉ các màn mẫu.
+- **File liên quan:** `apps/web/src/shared/ui/page-shells.tsx`, `apps/web/src/shared/ui/page-shells.test.tsx`
+- **Thẻ:** `stage-page-shell`, `horizontal-scroll`, `tray`, `flat-page-head`
+
+<a id="2026-12-23-story-chapter-opens-in-20-seconds"></a>
+### 2026-12-23-story-chapter-opens-in-20-seconds — Mở chương truyện rất chậm khi truyện nằm trong thư viện, LEFT JOIN tới view PowerSync quét cả bảng
+
+- **Loại:** Lỗi kỹ thuật · nhóm `performance` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `unmeasured-assumption`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** stories, ebooks, home, powersync
+- **Người dùng nói:**
+  > Kiến trúc load truyện của backend đang có vấn đề, load rất chậm. Điều tra nguyên nhân
+- **Triệu chứng:**
+  Truyện đã thêm vào thư viện mở chương rất chậm, càng nhiều bản dịch trên máy càng chậm; truy vấn khác phải chờ trong lúc đó.
+- **Nguyên nhân trực tiếp:**
+  select-chapter-paragraphs.sql LEFT JOIN story_paragraph_translations theo paragraph_id và language_id. Bảng PowerSync là view, index là index biểu thức; SQLite không dùng index đó cho vế phải của LEFT JOIN nên quét cả bảng cho từng đoạn.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao mở chương chậm? Mỗi đoạn của chương quét toàn bộ bảng bản dịch trên máy.
+  2. Vì sao quét khi đã có index? SQLite không dùng index biểu thức cho vế phải LEFT JOIN tới một view, trừ khi nối theo id.
+  3. Vì sao không ai biết? Khai báo index được coi là đủ, không ai xem query plan trên đúng hình dạng bảng của PowerSync.
+  4. Vì sao quy trình không bắt? Schema test dùng bảng thường, và không có bước nào kiểm query plan của câu SQL đóng gói.
+- **Nguyên nhân gốc:**
+  Khẳng định "có index nên nhanh" chưa từng được kiểm trên schema dạng PowerSync, và bộ test không có schema đó để kiểm.
+- **Cách sửa:**
+  Lấy bản dịch bằng subquery tương quan, dùng được index. Sửa cùng cách bốn câu cùng kiểu ở Ebook và Trang chủ. Thêm schema test dạng PowerSync và guard query plan cho mọi câu đọc.
+- **Phát hiện thế nào:**
+  Đo trên Chromium với dữ liệu giả, chương 600 đoạn: 600 bản dịch 515 ms, 2.400 bản dịch 2.715 ms, 23.800 bản dịch 23.217 ms.
+  EXPLAIN QUERY PLAN báo SCAN ps_data__story_paragraph_translations LEFT-JOIN dù index paragraph_language có sẵn. Chưa đo trên máy của người báo.
+- **Vì sao lọt qua các kiểm tra:**
+  Test repository dựng bảng thật với vài dòng, không phải view trên JSON của PowerSync, nên không lộ query plan và luôn nhanh. packaged-sql chỉ kiểm câu biên dịch được. Truyện đầu tiên có hơn 23.000 bản dịch trên máy mới làm lỗi thấy rõ.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Đọc chương truyện trên máy, mặt thẻ ở Trang chủ, kệ sách, chi tiết sách và Đọc tiếp của Ebook. Không đổi schema, đồng bộ hay đường ghi.
+  - Đã kiểm: Unit test của stories, ebooks/data, home và infrastructure/powersync; đo lại file đã sửa trên Chromium với 23.800 bản dịch còn 19 ms, đủ 600 đoạn. Mỗi khoá nối có UNIQUE phía server nên subquery trả đúng một dòng như LEFT JOIN.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `EXPLAIN QUERY PLAN mọi features/**/data/sql/{select,count}-*.sql trên powersyncSchemaSql(), lọc SCAN … LEFT-JOIN`
+  - `fixed` apps/web/src/features/home/data/sql/select-card-face.sql: Quét card_sides một lần cho mỗi thẻ; chuyển sang subquery.
+  - `fixed` apps/web/src/features/ebooks/data/sql/select-ebook-catalogue.sql: Quét user_ebook_chapter_progress cho từng chương; chuyển sang subquery.
+  - `fixed` apps/web/src/features/ebooks/data/sql/select-ebook-by-id.sql: Như trên.
+  - `fixed` apps/web/src/features/ebooks/data/sql/select-continue-reading-ebooks.sql: Như trên.
+  - `not_applicable` LEFT JOIN languages (select-ebook-translation-languages, select-card-face, select-continue-reading): Danh mục ngôn ngữ nhỏ và cố định, mỗi câu chỉ trả vài dòng; ghi ở SMALL_CATALOGUES của guard.
+- **Phòng ngừa:**
+  - `guard`: Mọi câu đọc đóng gói được EXPLAIN trên schema dạng PowerSync; LEFT JOIN quét cả bảng (trừ danh mục ngôn ngữ) làm test đỏ. (`apps/web/src/infrastructure/powersync/packaged-sql.contract.test.ts`)
+  - `convention`: Hướng dẫn SQL đóng gói ghi rõ không LEFT JOIN theo cột khác id, dùng subquery hoặc JOIN. (`apps/web/src/features/AGENTS.md`)
+- **File liên quan:** `apps/web/src/features/stories/data/sql/select-chapter-paragraphs.sql`, `apps/web/src/features/home/data/sql/select-card-face.sql`, `apps/web/src/features/ebooks/data/sql/select-ebook-catalogue.sql`, `apps/web/src/features/ebooks/data/sql/select-ebook-by-id.sql`, `apps/web/src/features/ebooks/data/sql/select-continue-reading-ebooks.sql`, `apps/web/tests/powersync-schema.ts`
+- **Thẻ:** `sqlite`, `query-plan`, `left-join`, `powersync`, `slow`
+
+<a id="2026-12-23-story-hub-items-larger-than-other-hubs"></a>
+### 2026-12-23-story-hub-items-larger-than-other-hubs — Ô truyện ở màn Truyện to hơn ô danh sách ở các hub khác (bìa 221 × 309 px, cả ô cao 405 px so với 302 px của Bộ thẻ)
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `partial-rollout`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** stories, shared-ui
+- **Người dùng nói:**
+  > về tổng thể item trong truyện cũng lớn hơn các trang khác nữa, tiện thể thì fix luôn
+- **Triệu chứng:**
+  Màn /stories, 1440 px: mỗi truyện là một ô 221 × 405 px (bìa 221 × 309 px), 5 ô mỗi hàng. Màn /decks của PR #28: ô 282 × 302 px (bìa 282 × 192 px). Hàng của /exams cao 73 px.
+  Màn /stories, 360 px: ô ở Khám phá 156 × 309 px (bìa 156 × 218 px), ô ở Thư viện 120 × 259 px. Hàng bộ thẻ ở /decks cao 95 px, hàng đề ở /exams cao 98 px.
+  Khối tối của /stories cũng cao hơn: 408 px ở 1440 px (bìa 240 × 336 px) so với 313 px của /decks.
+- **Nguyên nhân trực tiếp:**
+  Lưới bìa của /stories (StoryShelfGrid) là 2 cột trên điện thoại và 5 cột từ 1024 px trong khung 1200 px, nên mỗi bìa rộng 221 px (tỉ lệ 5:7, cao 309 px) và chú thích dành sẵn hai dòng tên, cả ô cao 405 px. Khối đầu trang dùng StoryBook cỡ l (240 × 336 px). Các hub đã làm lại theo công thức mới dùng hàng 73 đến 98 px hoặc bìa ngang cao 192 px.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao ô truyện to hơn? Vì màn /stories vẫn dùng lưới bìa và cỡ bìa của đợt M31, trong khi /exams và /decks đã đổi sang hàng và bìa thấp hơn.
+  2. Vì sao /stories chưa đổi? Vì công thức hub mới được áp từng màn một (Luyện thi, rồi Bộ thẻ); màn Truyện là màn kế tiếp trong hàng đợi.
+  3. Vì sao ba hướng nháp của agent vẫn giữ cỡ cũ? Vì agent chỉ đổi khối tối và nền theo công thức, coi cỡ bìa là phần "giữ nguyên", và không đo ô cạnh các hub đã làm trước khi gửi ảnh.
+  4. Vì sao không máy nào bắt? Vì verify:screen và verify:site đo từng route riêng; công thức hub (DESIGN.md) không ghi cỡ ô danh sách nên không có gì để so giữa các hub.
+- **Nguyên nhân gốc:**
+  Công thức hub được áp dần từng màn và chỉ mô tả khối tối cùng nền phẳng, không có con số nào cho cỡ ô danh sách; vòng làm một hub không có bước đo ô cạnh các hub đã xong, nên màn chưa làm (và cả bản nháp của màn đang làm) giữ cỡ ô cũ mà không phép đo nào báo.
+- **Cách sửa:**
+  Dựng lại /stories theo hướng B (docs/plans/2026-12-23-stories-hub-stage-design.md): dưới 768 px mỗi truyện một hàng 328 × 87 px (bìa nhỏ 46 × 62 px); từ 768 px lưới bìa 4 cột, 5 cột từ 1024 px, 7 cột từ 1280 px, ở 1440 px bìa 151 × 211 px và cả ô 151 × 307 px. Bìa trong khối tối 96 × 134 px trên điện thoại và 192 × 269 px từ 768 px; khối tối cao 298 px (trước 320) và 386 px (trước 408).
+  Khối tối 386 px ở máy tính vẫn cao hơn /decks (313 px) và gần /exams (400 px): nó chứa thêm thanh tiến độ và dòng chương như khối của /exams.
+- **Phát hiện thế nào:**
+  Chủ dự án nói sau khi xem ảnh ba hướng nháp của màn Truyện ở 360 và 1440 px. Đo lại bằng Playwright trên bản build e2e (seed stories, library, exams): getBoundingClientRect của ô đầu tiên trong từng danh sách của ba hub, ở 360 và 1440 px.
+- **Vì sao lọt qua các kiểm tra:**
+  verify:screen và verify:site đo từng màn riêng, không có phép đo nào so cỡ ô danh sách giữa các hub, nên một màn có ô cao gấp rưỡi màn bên cạnh vẫn sạch.
+  Ba hướng nháp agent gửi lần đầu giữ nguyên cỡ bìa của màn cũ (5 hoặc 6 bìa mỗi hàng) và agent không đo ô so với /decks và /exams trước khi gửi; chủ dự án phải tự thấy trên ảnh.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Chỉ route /stories (và trang ?tab=library của nó). StoryBook và StoryBookCaption ở shared/ui không đổi; StoryShelfGrid và StoryShelfLink chỉ có stories-view.tsx dùng. Trang một truyện, trình đọc, trang Học và /ebooks không đụng.
+  - Đã kiểm: Vitest: features/stories và l10n 504 test qua. verify:site --route /stories --final yes sạch ở 360 và 1440 px, sáng và tối; thêm --widths 768,1024 và --text-size xl đều sạch. Đo lại ô bằng Playwright trên bản build e2e ở 360 và 1440 px; nhìn ảnh ở 360, 768, 1024, 1440 px. (`apps/web/src/features/stories/ui/stories-view.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "<StoryBook\b|<EbookBookCover\b|size=\"l\"" apps/web/src/features apps/web/src/app --glob '!*.test.*' và đo ô danh sách của từng hub bằng Playwright (getBoundingClientRect của ô đầu tiên, 360 và 1440 px): /decks, /exams, /stories, /ebooks.`
+  - `follow_up` apps/web/src/features/ebooks/ui/ebook-shelf-card.tsx, ebook-shelf-hero.tsx (route /ebooks): Cùng cỡ cũ. Đo 2026-12-23 ở 1440 px, bìa 221 × 309 px, ô 221 × 403 px, khối đầu trang 408 px với bìa 240 × 336 px; ở 360 px ô 156 × 305 px. /ebooks là hub chưa làm lại; làm cùng công thức và cỡ ô của /stories khi tới lượt. → docs/plans/2026-12-23-stories-hub-stage-design.md
+  - `not_applicable` apps/web/src/features/stories/ui/story-page-view.tsx, apps/web/src/features/ebooks/ui/ebook-detail-band.tsx (StoryBook cỡ l): Trang một truyện và một cuốn sách, bìa là vật thể chính duy nhất của trang chứ không phải ô trong danh sách.
+  - `not_applicable` apps/web/src/features/home/ui/home-reading.tsx: Khối "Đọc tiếp" của trang Học dùng bìa cỡ m trong một hàng ngang ngắn, không phải lưới danh mục; cỡ ô ở đó đã được duyệt ở M29.
+  - `not_applicable` apps/web/src/features/decks, apps/web/src/features/exams (route /decks, /exams): Hai hub đã làm theo công thức mới; số đo của chúng là mốc so (hàng 73 đến 98 px, bìa bộ thẻ 282 × 192 px).
+- **Phòng ngừa:**
+  - `process`: Khi dựng các hướng cho một hub, đo ô danh sách và khối tối của hub đó cạnh các hub đã làm (/exams, /decks, /stories) và ghi số vào bản thiết kế trước khi gửi ảnh cho chủ dự án.
+  - `test`: Test của StoriesView khoá số cột lưới bìa theo bề rộng (4, 5 từ 1024 px, 7 từ 1280 px), số bìa của hàng thư viện và việc điện thoại dùng hàng với bìa cỡ s; test của StoriesHubStage khoá bìa trong khối tối là vật trang trí nằm trong khối. (`apps/web/src/features/stories/ui/stories-view.test.tsx`)
+  - `convention`: DESIGN.md, mục "Trang Truyện", ghi cỡ ô và số cột của danh sách truyện để hub làm sau (/ebooks) có con số để theo. (`DESIGN.md`)
+- **File liên quan:** `apps/web/src/features/stories/ui/story-shelf.tsx`, `apps/web/src/features/stories/ui/stories-view.tsx`, `apps/web/src/features/stories/ui/stories-hub-stage.tsx`, `apps/web/src/features/stories/ui/story-row.tsx`, `apps/web/src/shared/ui/objects/story-book.tsx`
+- **Thẻ:** `stories`, `hub`, `item-size`, `cover`, `consistency`
+
+<a id="2026-12-23-top-bar-last-tab-under-search-icon"></a>
+### 2026-12-23-top-bar-last-tab-under-search-icon — Mục "Lớp học" ở thanh trên nằm dưới biểu tượng tìm kiếm ở 768–820 px khi cỡ chữ Lớn hoặc Rất lớn
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · OPEN
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** shell
+- **Triệu chứng:**
+  Máy tính bảng dựng đứng, cỡ chữ Lớn hoặc Rất lớn: chữ "Lớp học" (en "Classes") chồng lên biểu tượng tìm kiếm và trạng thái đồng bộ, khó đọc và dễ chạm nhầm.
+- **Phát hiện thế nào:**
+  Thấy khi đo /exams ở 768 px, cỡ chữ Rất lớn; đo lại trên /decks, màn không bị nhánh này sửa. Chồng (vi, en): 69 px ở 768 và 17 px ở 820 với chữ Lớn; 97 px và 45 px với chữ Rất lớn. Từ 912 px và ở cỡ chữ thường thì không chồng.
+  Thấy thêm ngày 2026-12-23 khi đo /teach/classes và /teach/exams (tài khoản giáo viên có thêm mục "Giảng dạy")
+  ở 768 px cỡ chữ thường, biểu tượng trạng thái đồng bộ đè 3,3 px lên chữ "Giảng dạy"; ở 1440 px cỡ chữ Rất lớn, chữ "Giảng dạy" nằm dưới ô tìm kiếm 78,8 px.
+  Cùng hai số đo đó hiện lại ngày 2026-12-23 trên /classes (dữ liệu giả `--rpc classes` là tài khoản có lớp đang dạy nên có mục "Giảng dạy"): verify:site --route /classes --final yes --widths 768,1024 và --text-size xl đỏ ở đúng luật covered của thanh trên; phần thân màn /classes sạch.
+- **Phòng ngừa:**
+  - `process`: Sửa ở việc riêng của khung app (chừa chỗ hoặc thu gọn mục ở cỡ chữ lớn), rồi đo bằng verify:screen --widths 768,820 --text-size xl; luật covered của verify-screen đã bắt được lỗi này khi đo đúng bề rộng.
+- **File liên quan:** `apps/web/src/shared/ui/app/frame-variants.ts`, `apps/web/src/shared/ui/app/top-bar.tsx`
+- **Thẻ:** `top-bar`, `tablet`, `large-type`, `overlap`
+
+<a id="2026-12-24-ebook-admin-no-book-publish"></a>
+### 2026-12-24-ebook-admin-no-book-publish — Admin ebook không có hành động xuất bản cả cuốn, đổi trạng thái sách không kiểm chương, ngôn ngữ dịch và audio
+
+- **Loại:** Lỗi kỹ thuật · nhóm `other` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `spec-rule-gap`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** ebooks, admin
+- **Người dùng nói:**
+  > Thiếu nút publish cho cả cuốn như module truyện là hơi sai lầm trong thiết kế nhỉ?
+- **Triệu chứng:**
+  Trang /admin/ebooks không có nút xuất bản cả cuốn như trang truyện: sách được xuất bản bằng cách đổi ô "Trạng thái" trong form "Sửa thông tin sách", chương phải xuất bản từng bài. Form cho đặt "Đã xuất bản" cả khi sách chưa có chương nào phát hành, chưa có ngôn ngữ dịch hoặc còn thiếu audio.
+- **Nguyên nhân trực tiếp:**
+  fc_ebooks_upsert_book nhận p_status = 'published' mà chỉ kiểm metadata và ảnh bìa. Bước kiểm đủ chương, ngôn ngữ dịch và audio chỉ nằm trong publishParentBookIfReady của tools/ebook-pipeline/deploy-chapter.mjs, nên trang admin không đi qua.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Trang admin không đi qua bước kiểm nào vì xuất bản sách chỉ là một giá trị của ô Trạng thái trong form metadata, không phải một hành động riêng.
+  2. Server không chặn thay vì fc_ebooks_upsert_book được viết như RPC lưu metadata; điều kiện nội dung chỉ được cài ở CLI deploy-chapter.mjs.
+  3. Đặc tả ebook chỉ tả quyền hiển thị khi sách đã published, không ghi điều kiện để một cuốn được chuyển sang published, nên người viết RPC, form và test SQL đều không có luật nào để đối chiếu.
+- **Nguyên nhân gốc:**
+  Đặc tả thiếu điều kiện xuất bản cả cuốn. Luật chỉ tồn tại ngầm trong một công cụ CLI, không ở tài liệu và không ở server.
+- **Cách sửa:**
+  Thêm RPC fc_ebooks_publish_book và hàm private.fc_ebooks_validate_book_publishable; fc_ebooks_upsert_book gọi cùng hàm khi sách chuyển sang published (lưu lại sách đang published không bị kiểm lại). Trang cuốn sách có nút "Xuất bản sách" mở hộp kiểm tra; form sửa không còn đặt được "Đã xuất bản" cho sách chưa xuất bản. Luật ghi ở docs/product/features/ebooks/data-and-sync.md mục 2.1.
+- **Phát hiện thế nào:**
+  Chủ dự án hỏi chỗ xuất bản ebook rồi so với module truyện. Đọc code xác nhận: truyện có PublishStoryDialog và fc_stories_publish_draft_chapters; ebook chỉ có AdminBookDialog gọi fc_ebooks_upsert_book. Chưa thử trên trang thật.
+- **Vì sao lọt qua các kiểm tra:**
+  supabase/tests/sql/ebooks-rls-and-publish.test.sql tạo sách ngay ở trạng thái 'published' khi chưa có chương nào và coi là hợp lệ, nên bộ test giữ đúng hành vi thiếu kiểm này thay vì chặn nó. Bảy đầu sách đều xuất bản được qua CLI (có kiểm), nên thiếu sót ở trang admin không lộ ra.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Mọi đường ghi trạng thái sách (trang admin, deploy-chapter.mjs, setup-book.mjs, deploy_covers.mjs).
+  - Đã kiểm: pnpm test:db (từ chối qua cả hai đường, sách đang published lưu lại được), vitest của features/ebooks, verify:screen trang và hộp xác nhận ở 360/1440 sáng và tối. Chưa áp migration lên project Supabase thật. (`supabase/tests/sql/ebooks-rls-and-publish.test.sql`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -ln "p_status" supabase/schemas/public/functions | xargs rg -l "'published'"`
+  - `not_applicable` supabase/schemas/public/functions/ebooks/fc_ebooks_upsert_series.sql: Nhận bộ sách published khi chưa có sách; không gây hại vì mỗi sách bên trong có điều kiện riêng.
+  - `not_applicable` supabase/schemas/public/functions/ebooks/fc_ebooks_set_translation_language.sql: Trạng thái ngôn ngữ là một trong hai điều kiện của sách, không cần điều kiện nội dung riêng.
+  - `not_applicable` supabase/schemas/public/functions/ebooks/fc_ebooks_upsert_chapter.sql: Đã từ chối published khi chương chưa có revision.
+  - `not_applicable` supabase/schemas/public/functions/stories/fc_stories_set_story_status.sql: Cố ý cho xuất bản truyện chưa có chương (STY-01).
+  - `not_applicable` supabase/schemas/public/functions/stories/fc_stories_set_chapter_status.sql: Đã đòi ít nhất một khối nội dung.
+  - `not_applicable` supabase/schemas/public/functions/content/fc_content_set_curated_deck_status.sql: Đã đòi ít nhất một thẻ.
+  - Kết luận: Không sửa thêm chỗ nào. Chương ebook đã đòi revision; bộ thẻ mẫu đã đòi ít nhất một thẻ; truyện cố ý cho xuất bản khi chưa có chương (STY-01). Bộ sách và ngôn ngữ dịch xuất bản khi rỗng vẫn được nhận; sách bên trong giờ có điều kiện riêng.
+- **Phòng ngừa:**
+  - `test`: Server từ chối xuất bản sách chưa có chương phát hành hoặc chưa có ngôn ngữ dịch xuất bản, qua cả fc_ebooks_publish_book lẫn fc_ebooks_upsert_book. (`supabase/tests/sql/ebooks-rls-and-publish.test.sql`)
+  - `test`: Trang cuốn sách có nút xuất bản với hộp kiểm tra; form sửa chỉ có "Đã xuất bản" khi sách đã xuất bản. (`apps/web/src/features/ebooks/screens/admin-ebook-detail-screen.test.tsx`)
+- **File liên quan:** `apps/web/src/features/ebooks/ui/admin-ebook-dialogs.tsx`, `apps/web/src/features/ebooks/ui/admin-ebook-detail-view.tsx`, `supabase/schemas/public/functions/ebooks/fc_ebooks_upsert_book.sql`, `tools/ebook-pipeline/deploy-chapter.mjs`, `supabase/tests/sql/ebooks-rls-and-publish.test.sql`, `supabase/schemas/public/functions/ebooks/fc_ebooks_publish_book.sql`, `supabase/schemas/private/functions/ebooks/fc_ebooks_validate_book_publishable.sql`, `apps/web/src/features/ebooks/ui/admin-ebook-publish-dialog.tsx`, `apps/web/src/features/ebooks/screens/admin-ebook-detail-screen.test.tsx`, `docs/product/features/ebooks/data-and-sync.md`
+- **Thẻ:** `publish`, `admin`, `readiness`
+
+<a id="2026-12-24-ebook-chapter-studio-media-status-forbidden"></a>
+### 2026-12-24-ebook-chapter-studio-media-status-forbidden — Màn soạn chương ebook đọc thẳng media_assets nên trạng thái media và xuất bản chương có media bị 403
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `major` · OPEN
+- **Pattern kỹ thuật:** `unmeasured-assumption`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** ebooks, admin
+- **Triệu chứng:**
+  loadMediaAssetStatuses trả 42501 trên database thật, nên màn soạn chương không biết trạng thái media, và xuất bản một chương có media từ màn này dừng trước khi gọi fc_ebooks_publish_chapter_revision. Đường CLI deploy-chapter.mjs không qua hàm này.
+- **Nguyên nhân trực tiếp:**
+  authenticated không có quyền SELECT trên media_assets, còn loadMediaAssetStatuses select thẳng bảng này.
+- **Phát hiện thế nào:**
+  Tìm anh em của 2026-12-24-ebook-publish-reads-forbidden-media-table. Đọc code và has_table_privilege trên project thật; chưa bấm thử trên màn thật.
+- **Vì sao lọt qua các kiểm tra:**
+  Test của màn soạn chương giả lập loadMediaAssetStatuses; bảy đầu sách đều xuất bản chương qua CLI nên lỗi không lộ.
+- **Phòng ngừa:**
+  - `test`: Khi sửa, thêm RPC trả trạng thái media cho người có quyền stories.edit, kèm test SQL dưới vai trò authenticated, và bỏ select thẳng media_assets.
+- **File liên quan:** `apps/web/src/features/ebooks/data/ebook-admin-api.ts`, `apps/web/src/features/ebooks/hooks/use-admin-ebook-chapter.ts`, `apps/web/src/features/ebooks/hooks/use-admin-chapter-media.ts`
+- **Thẻ:** `publish`, `media`, `permission`
+
+<a id="2026-12-24-ebook-dark-rules-apply-on-light-reading-paper"></a>
+### 2026-12-24-ebook-dark-rules-apply-on-light-reading-paper — App nền tối, trang đọc ebook chọn nền Sáng hoặc Giấy ấm thì giấy vẫn đen và chữ thân bài chìm
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `partial-rollout`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** ebooks, stories
+- **Triệu chứng:**
+  App để nền tối, mở bảng Cỡ chữ của trình đọc ebook rồi chọn "Sáng" hoặc "Giấy ấm": nền quanh sách sáng lên, giấy sách vẫn đen, chữ thân bài thành chữ tối trên giấy đen. Dính mọi cuốn (7 cuốn đang phát hành và 3 cuốn KGIU nháp), cả khung xem trước của quản trị. Trình đọc truyện bị nhẹ hơn: chọn màu nền ngược tông với app thì nút Bản dịch, Từ vựng, Bình luận mờ đi (1,1 đến 3,2:1).
+- **Nguyên nhân trực tiếp:**
+  32 selector `.dark …` viết tay trong 15 file CSS của kit vẫn khớp khi trang đọc nằm trong `.scheme-paper` hoặc `.scheme-sepia`, nên `--eb-paper` và các màu nền giữ bản tối, trong khi màu chữ thừa kế từ trang đọc đã là màu của giấy sáng.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Giấy vẫn đen vì `.dark` nằm ở thẻ html và mọi luật tối của kit chỉ hỏi "có `.dark` ở trên không".
+  2. Lớp tiện ích `dark:` của Tailwind đã loại trừ giấy sáng ngay trong `@custom-variant dark` của `index.css`; CSS viết tay trong kit không đi qua biến thể đó nên không được loại trừ theo.
+  3. Lúc thêm nền Sáng và Giấy ấm cho trình đọc, chỉ biến thể `dark:` được sửa; không ai tìm các selector `.dark` viết tay ở package khác.
+  4. Mọi phép đo màu của kit bật tắt `.dark` trên thẻ html của trang lab, nơi không có vùng đọc mang màu riêng, nên tổ hợp "app tối, giấy sáng" chưa từng được đo.
+- **Nguyên nhân gốc:**
+  Quy ước "giấy sáng nằm trong app tối" chỉ sống ở một dòng của `index.css`; không có máy kiểm bắt CSS của kit theo quy ước đó.
+- **Cách sửa:**
+  Cả 32 selector chừa phần nằm trong giấy sáng bằng `:not(:where(.scheme-paper *, .scheme-sepia *))` (độ ưu tiên không đổi). Trình đọc truyện và ebook dùng chung `readerThemeProps` (shared/lib/reader-theme.ts): mỗi bảng màu ghim luôn tông sáng hoặc tối cho cả vùng đọc.
+- **Phát hiện thế nào:**
+  Kiểm app thật sau khi gộp PR #37: app tối, chọn Sáng. Đo tương phản mọi chữ của trang: số chữ dưới 3:1 là 6 (TOPIK II chương 12), 39 (Sơ cấp 2 chương 1), 42 (Cao cấp 5 chương 8), cùng số ở 1440 và 390 px.
+- **Vì sao lọt qua các kiểm tra:**
+  Test của kit chỉ so khối sáng với khối tối; bước đo chương thật chạy trên lab chỉ có hai tông. Ảnh trên app thật chụp ở chế độ theo app.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Màu của mọi sách ở nền tối và màu của trình đọc truyện khi chọn bảng màu.
+  - Đã kiểm: 76 chương KGIU, từng phần tử và ::before, ::after: theo app sáng và tối thì bản cũ và bản mới khác 0; mỗi bảng màu ở app sáng và app tối khác 0; 0 chữ dưới 4,5:1. Đối chứng bằng bản cũ báo 34 chữ chìm. Ba cuốn đang phát hành trên app thật ở app tối: 0 chữ dưới 3:1 với cả năm bảng màu. (`packages/ebook-templates/tests/architecture-guard.test.ts`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "\.dark\b" apps/web/src packages/ebook-templates/src --glob '*.css' --glob '*.tsx'; rg -n "prefers-color-scheme" packages/ebook-templates/src`
+  - `fixed` packages/ebook-templates/src (32 selector, 15 file): Sau khi sửa còn 0 selector `.dark` thiếu phần loại trừ; kit không dùng prefers-color-scheme. → packages/ebook-templates/tests/architecture-guard.test.ts
+  - `fixed` apps/web/src/features/stories/ui/reader-view.tsx: Bốn màu nền sáng dịu, xanh trà, tối dịu, đêm sâu chỉ đổi màu nền và chữ, không ghim tông cho nút và liên kết. → apps/web/src/features/stories/ui/reader-view.test.tsx
+  - `fixed` apps/web/src/features/ebooks/ui/admin-ebook-chapter-preview.tsx: Khung xem trước của quản trị dùng cùng cách ghim tông. → apps/web/src/features/ebooks/screens/admin-ebook-chapter-screen.test.tsx
+  - `not_applicable` apps/web/src/index.css:285,305,320: Ba khối `.dark` này đặt token cho cả app; `.scheme-paper` và `.scheme-sepia` đặt lại token ở vùng đọc.
+  - `not_applicable` apps/web/src/components/ui/chart.tsx:8: Biểu đồ của app không nằm trong vùng đọc nào; biểu đồ của ebook là SVG của kit.
+- **Phòng ngừa:**
+  - `guard`: Mọi selector `.dark` trong CSS của kit phải loại trừ các lớp giấy sáng; danh sách lớp đọc từ `@custom-variant dark` của index.css nên thêm lớp giấy mới thì guard đỏ. Cấm luôn prefers-color-scheme trong kit. (`packages/ebook-templates/tests/architecture-guard.test.ts`)
+  - `test`: Mỗi bảng màu của trình đọc truyện và ebook phải mang đúng lớp tông. (`apps/web/src/shared/lib/reader-theme.test.ts`)
+- **File liên quan:** `packages/ebook-templates/src/core/styles/primitives.css`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/tokens-and-typography.css`, `packages/ebook-templates/src/volumes/topik/topik-2-recipe/styles/palette.css`, `apps/web/src/shared/lib/reader-theme.ts`, `apps/web/src/features/ebooks/ui/ebook-reader-view.tsx`, `apps/web/src/features/ebooks/ui/admin-ebook-chapter-preview.tsx`, `apps/web/src/features/stories/ui/reader-view.tsx`
+- **Thẻ:** `ebook`, `stories`, `dark-mode`, `contrast`, `css`, `reader-theme`
+
+<a id="2026-12-24-ebook-explanation-shown-in-two-languages"></a>
+### 2026-12-24-ebook-explanation-shown-in-two-languages — Chọn tiếng Việt nhưng lời giảng của sách KGIU vẫn hiện tiếng Anh, tiếng Việt chỉ nằm thêm bên dưới
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `contract-mismatch`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** ebooks
+- **Người dùng nói:**
+  > "Ở sách, khi đổi ngôn ngữ học ví dụ tiếng Anh và tiếng Việt. Khi switch 2 giữa 2 ngôn ngữ thì tiếng Việt cần thay thế luôn tiếng Anh chứ không phải chỉ đặt bên dưới như vậy. Làm loạn sách"
+  > "Đây là sách học tiếng Hàn, thì tất nhiên sách phải giữ tiếng Hàn"
+  > "Chức năng ebook là chức năng hướng đến nhiều đối tượng học tập ở các quốc gia khác nhau mà. Phần ngôn ngữ bản dịch sẽ nên là việc chọn ngôn ngữ tiếng mẹ đẻ để tối đa hóa lượng người dùng có thể đọc sách"
+- **Triệu chứng:**
+  Trong ba cuốn Korean Grammar in Use, khi chọn Tiếng Việt, mỗi tiêu đề, đề bài và ô bảng in bằng tiếng Anh hiện cả hai thứ tiếng. Tên bài trong mục lục vẫn là tiếng Anh.
+- **Nguyên nhân trực tiếp:**
+  document_json không ghi đoạn nào là nội dung học, đoạn nào là lời giảng, nên phần vẽ coi mọi chữ in là chữ nguồn và đặt bản dịch bên dưới. Riêng ô bảng in trống, cue-table-cell.tsx cố tình vẽ thêm lớp tiếng Anh (UO2-3 của 2026-12-23-ebook-kgiu-missing-printed-text); quyết định đó nay bị thay.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Phần vẽ đặt bản dịch dưới mọi chữ in vì dữ liệu chỉ có một loại chữ in, không phân biệt nội dung học với lời giảng.
+  2. Dữ liệu không phân biệt vì các sách làm trước in cả lời giảng bằng tiếng Hàn; KGIU là bộ đầu tiên in lời giảng bằng một thứ tiếng thứ ba.
+  3. Lúc số hoá KGIU, luật "chữ in phải luôn hiện" được áp nguyên cho sách mới mà không hỏi người học chọn tiếng Việt cần đọc gì.
+- **Nguyên nhân gốc:**
+  Hợp đồng dữ liệu sách được chốt theo bộ sách đầu tiên và không được xét lại khi nhận một loại sách khác.
+- **Cách sửa:**
+  Mỗi bài liệt kê các khoá là lời giảng (`explanation`, ADR 0013); một bước chạy trước khi vẽ thay chúng bằng ngôn ngữ đã chọn. Tên bài lấy theo khoá `chapter:title`. Đánh dấu và phát hành lại 76 bài KGIU. Bỏ dòng tiếng Anh ghi cứng ở cue-table-cell.tsx.
+- **Phát hiện thế nào:**
+  Chủ dự án mở sách trên trang thật ngay sau khi xuất bản, gửi ảnh trang đọc và mục lục.
+- **Vì sao lọt qua các kiểm tra:**
+  Các vòng soát KGIU so app với bản in và kiểm mọi chữ in phải hiện ra, nên hiện cả hai thứ tiếng được tính là đúng. Không ca kiểm nào đứng ở vai người học không đọc được tiếng Anh.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Mọi sách ở trang đọc, mục lục và công cụ phát hành bài.
+  - Đã kiểm: 798 lượt so HTML của 190 bài chưa đánh dấu: 0 khác biệt. Sau khi phát hành lại, mở cả 76 bài trên trang thật bằng tiếng Việt: 0 đoạn tiếng Anh sót, 0 tràn khung, 0 lỗi trang; chỗ đọc và 9 đáp án của bài 3 còn nguyên. (`packages/ebook-templates/tests/explanation-language.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `node --experimental-strip-types tools/ebook-pipeline/mark-explanations.mjs trên 190 bài đang phát hành của 10 cuốn`
+  - `fixed` Korean Grammar in Use, 76 bài: Đánh dấu và phát hành lại.
+  - `not_applicable` Tiếng Hàn tổng hợp 1–6 và TOPIK II, 114 bài: Không in lời giảng bằng thứ tiếng khác ngôn ngữ học.
+- **Phòng ngừa:**
+  - `test`: Lời giảng chỉ hiện một thứ tiếng ở vi và en, khi tắt bản dịch và ở chế độ đọc. (`packages/ebook-templates/tests/explanation-language.test.tsx`)
+  - `guard`: verify-chapter.ts và deploy-chapter.mjs dừng khi lời giảng chưa phân loại. (`tools/ebook-pipeline/explanation-marks.test.mjs`)
+- **File liên quan:** `packages/ebook-templates/src/core/blocks/translation-text.ts`, `packages/ebook-templates/src/core/blocks/cue-table-cell.tsx`, `packages/ebook-templates/src/core/schema/document.ts`, `apps/web/src/features/ebooks/ui/ebook-chapter-list.tsx`
+- **Thẻ:** `kgiu`, `translation`, `language`
+
+<a id="2026-12-24-ebook-publish-client-shipped-before-migration"></a>
+### 2026-12-24-ebook-publish-client-shipped-before-migration — Nút Xuất bản sách lên production trước khi RPC của nó có trên Supabase
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `partial-rollout`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** ebooks, deploy
+- **Người dùng nói:**
+  > Có lỗi, nhưng show toast ở nền, đọc không thấy, mà cũng không xuất bản được
+- **Triệu chứng:**
+  Bấm "Xuất bản sách" ở trang admin luôn báo lỗi; form sửa cũng đã bỏ lựa chọn "Đã xuất bản", nên không còn đường nào trên trang admin để xuất bản sách.
+- **Nguyên nhân trực tiếp:**
+  PR 38 được merge và tự deploy khi migration 20261224090000 chưa áp lên project thật.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Merge vào main tự deploy app ngay, còn migration phải áp riêng bằng tay.
+  2. Agent biết migration chưa áp nhưng vẫn merge theo lệnh rồi mới hỏi về migration, thay vì hỏi trước khi merge.
+  3. Quy trình ở production.md chỉ nói migration áp trước thì phải vào main ngay, không nói app gọi RPC mới thì phải áp migration trước khi merge.
+- **Nguyên nhân gốc:**
+  Quy trình phát hành không ghi thứ tự bắt buộc giữa migration và app gọi RPC mới.
+- **Cách sửa:**
+  Áp migration lên project thật (chủ dự án đồng ý trong phiên). Thêm thứ tự bắt buộc vào docs/runbooks/production.md mục 1.
+- **Phát hiện thế nào:**
+  Chủ dự án thử trên điện thoại. Truy vấn pg_proc trên project thật xác nhận không có fc_ebooks_publish_book.
+- **Vì sao lọt qua các kiểm tra:**
+  pnpm gate chạy trên PostgreSQL cục bộ đã có migration, không so với project thật.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Xuất bản sách ở trang admin và fc_ebooks_upsert_book.
+  - Đã kiểm: Lịch sử 356 dòng bằng 356 file, digest hai bên bằng nhau; md5 thân ba hàm trùng file; authenticated gọi được hai hàm public, anon không. Áp xong nút vẫn lỗi vì một nguyên nhân khác, xem 2026-12-24-ebook-publish-reads-forbidden-media-table. (`docs/runbooks/production.md`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `So supabase_migrations.schema_migrations của project thật với supabase/migrations theo tên và version`
+  - Kết luận: Không còn migration nào trong repo chưa áp.
+- **Phòng ngừa:**
+  - `process`: App gọi RPC hoặc cột mới thì áp migration trước khi merge vào main; chủ dự án bảo merge mà migration chưa áp thì hỏi việc áp trước. (`docs/runbooks/production.md`)
+- **File liên quan:** `supabase/migrations/20261224090000_create_fc_ebooks_publish_book.sql`, `docs/runbooks/production.md`
+- **Thẻ:** `migration`, `deploy`, `rpc`
+
+<a id="2026-12-24-ebook-publish-reads-forbidden-media-table"></a>
+### 2026-12-24-ebook-publish-reads-forbidden-media-table — Nút Xuất bản sách đọc thẳng media_assets, bảng client không có quyền, nên không bao giờ gọi tới RPC
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `unmeasured-assumption`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** ebooks, admin
+- **Người dùng nói:**
+  > Chưa publish được, điều tra log
+- **Triệu chứng:**
+  Sau khi đã áp migration, bấm "Xuất bản sách" với cuốn có ảnh bìa vẫn báo "Không lưu được thay đổi". Trạng thái sách không đổi.
+- **Nguyên nhân trực tiếp:**
+  publishBook gọi loadMediaAssetStatuses (select thẳng media_assets) trước RPC để xem ảnh bìa còn nháp không. Vai trò authenticated không có quyền SELECT trên bảng này.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Hàm loadMediaAssetStatuses có sẵn trong lớp data của ebook nên được dùng lại mà không kiểm quyền đọc bảng.
+  2. Test của màn giả lập chính hàm đó trả dữ liệu, nên không thể thấy lệnh đọc bị từ chối.
+  3. Lần báo lỗi đầu, agent thấy thiếu RPC thì kết luận đó là nguyên nhân duy nhất, không đọc log API xem lệnh nào thật sự thất bại; câu truy vấn log trả rỗng (RPC chưa từng được gọi) là dấu hiệu bị bỏ qua.
+- **Nguyên nhân gốc:**
+  Giả định client đọc được media_assets không được đo trên database thật hay PostgreSQL cục bộ, và mock ở đúng ranh giới cần kiểm che mất giả định đó.
+- **Cách sửa:**
+  Gọi fc_ebooks_publish_book trước; chỉ khi server từ chối với ebook_cover_not_published mới xuất bản ảnh bìa rồi gọi lại. Không đọc media_assets từ nút này nữa.
+- **Phát hiện thế nào:**
+  Log Supabase 2026-12-24 01:51:32 UTC: GET media_assets trả 403 từ điện thoại của chủ dự án, Postgres ghi "permission denied for table media_assets" (42501), không có lệnh gọi fc_ebooks_publish_book nào.
+- **Vì sao lọt qua các kiểm tra:**
+  pnpm gate không chạy client thật với quyền thật; verify:screen dùng RPC và bảng giả; e2e đang tắt.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Nút Xuất bản sách.
+  - Đã kiểm: Test màn với client từ chối đọc bảng (42501): ba test đỏ với code cũ, xanh với code mới. Trên project thật (chỉ đọc): cả ba cuốn KGIU có ảnh bìa published, đủ chương và ngôn ngữ. (`apps/web/src/features/ebooks/screens/admin-ebook-detail-screen.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "loadMediaAssetStatuses" apps/web/src --glob '!*.test.*'`
+  - `follow_up` apps/web/src/features/ebooks/hooks/use-admin-ebook-chapter.ts: Xuất bản chương có media từ màn soạn JSON cũng đọc media_assets nên bị 403; cần một RPC trả trạng thái media (migration mới). → 2026-12-24-ebook-chapter-studio-media-status-forbidden
+  - `follow_up` apps/web/src/features/ebooks/hooks/use-admin-chapter-media.ts: Danh sách trạng thái media của màn soạn chương bị 403 cùng lý do. → 2026-12-24-ebook-chapter-studio-media-status-forbidden
+  - Kết luận: media_assets là bảng duy nhất client gọi thẳng trong khu ebook admin mà authenticated không đọc được (đã đo bằng has_table_privilege trên project thật).
+- **Phòng ngừa:**
+  - `test`: Test màn dùng client từ chối mọi lệnh đọc media_assets như server thật, không giả lập hàm đọc. (`apps/web/src/features/ebooks/screens/admin-ebook-detail-screen.test.tsx`)
+- **File liên quan:** `apps/web/src/features/ebooks/hooks/use-admin-ebook-detail.ts`, `apps/web/src/features/ebooks/screens/admin-ebook-detail-screen.test.tsx`
+- **Thẻ:** `publish`, `media`, `permission`
+
+<a id="2026-12-24-ebook-reading-mode-long-string-overflows"></a>
+### 2026-12-24-ebook-reading-mode-long-string-overflows — Chế độ đọc của ebook tràn ngang trên điện thoại khi câu có chuỗi dài không có dấu cách
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `default-behaviour-unoverridden`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Ở 360 px, trang 373 cuốn Sơ cấp trong Chế độ đọc rộng hơn màn hình 65 px. Câu gây tràn có một chuỗi gồm bảy từ tiếng Anh nối bằng dấu gạch chéo và dấu cộng, không có dấu cách.
+- **Nguyên nhân trực tiếp:**
+  Khung trang của Chế độ đọc đặt `break-keep` mà không đặt luật ngắt từ dài hơn dòng; mặc định của trình duyệt là để chuỗi đó chạy ra ngoài.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Trang tràn vì trình duyệt không ngắt một chuỗi không có dấu cách, dù chuỗi dài hơn dòng.
+  2. Khung trang giữ nguyên từ tiếng Hàn (`break-keep`) nhưng không kèm lối thoát cho chuỗi dài; từng khối con tự thêm `break-words`, khối nào quên thì tràn.
+  3. Các sách đã nạp không có chuỗi nào dài hơn 280 px trong đoạn văn, nên phép đo tràn ở 360 px luôn đạt và không ai thấy khung thiếu luật.
+- **Nguyên nhân gốc:**
+  Luật ngắt từ dài được đặt ở từng khối thay vì ở khung trang, nên đúng hay sai tuỳ vào dữ liệu đã gặp.
+- **Cách sửa:**
+  Đặt `break-words` ở khung trang của Chế độ đọc để mọi khối thừa hưởng.
+- **Phát hiện thế nào:**
+  check-layout-fields --mode reading --widths 360 trên chương 28, chạy trước khi nạp chương mới.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Mọi sách ở Chế độ đọc. Luật chỉ có tác dụng với từ dài hơn cả dòng.
+  - Đã kiểm: Ở 360 px, so vị trí từng đoạn chữ khi có và khi bỏ luật trên 114 chương (1963 trang) của các sách đang phát hành, 0 khác; cùng phép so trên trang 373 thì thấy khác. check-layout-fields ở Chế độ đọc 0 sai cho hai chương mới ở 1440 và 360 px.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "break-keep" packages/ebook-templates/src -g '*.tsx'`
+  - `fixed` packages/ebook-templates/src/core/kit/reading/index.tsx:10: Khung trang của Chế độ đọc. → packages/ebook-templates/tests/kgiu-reference-pages.test.tsx
+  - `not_applicable` packages/ebook-templates/src/volumes/korean-grammar-in-use/{beginner,intermediate,advanced}/kit/kit.tsx: Ảnh trang 373 ở 360 px cho thấy chuỗi dài ngắt đúng trong khung; check-layout-fields 76 chương ở 360 px 0 tràn.
+  - `not_applicable` packages/ebook-templates/src/series/korean-general/kit.tsx, packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/kit.tsx: Hình của sách đang phát hành giữ nguyên trong đợt này; 1963 trang của chúng không có chuỗi nào dài hơn dòng ở Chế độ đọc 360 px.
+- **Phòng ngừa:**
+  - `test`: Trang ở Chế độ đọc phải mang luật ngắt từ dài ở khung, không ở từng khối. (`packages/ebook-templates/tests/kgiu-reference-pages.test.tsx`)
+  - `tooling`: check-layout-fields --mode reading --widths 360 báo trang tràn ngang; chạy cho mỗi chương trước khi nạp. (`tools/ebook-pipeline/check-layout-fields.mjs`)
+- **File liên quan:** `packages/ebook-templates/src/core/kit/reading/index.tsx`
+- **Thẻ:** `ebook`, `reading-mode`, `overflow`, `mobile`, `line-break`
+
+<a id="2026-12-24-ebook-reopen-lands-off-saved-place"></a>
+### 2026-12-24-ebook-reopen-lands-off-saved-place — Mở lại một bài sách thì trang dừng lệch khỏi chỗ đang đọc, và chỗ lệch được lưu đè
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `transient-state-as-stable`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Trên trang thật, mở lại bài 3, 6 và 4 của cuốn Sơ cấp KGIU: khối đang đọc nằm cách mép trên từ -19 tới -479 px thay vì ngay dưới thanh trên. Bài 5 đúng. Mở lại nhiều lần thì chỗ đọc trôi dần.
+- **Nguyên nhân trực tiếp:**
+  use-ebook-reading-anchor.ts cuộn một lần ngay khi khối xuất hiện, lúc trang còn vẽ bằng khung tạm. Khung của tập sách nạp xong thì trang vẽ lại với chiều cao khác mà không cuộn lại. Sự kiện cuộn sau đó lại dò khối theo vạch 160 px, nên khối kế tiếp được lưu thay cho khối đã lưu nếu khối này ngắn.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Trang cuộn một lần rồi coi là xong, vì hook chỉ biết khối đã có trong DOM, không biết trang còn vẽ lại.
+  2. Hook không biết vì trình đọc không báo khung của tập sách đã nạp xong hay chưa.
+  3. Không test nào lộ ra điều đó, vì test của hook dùng khối giả đứng yên, không có bước vẽ lại.
+  4. Mục 2026-12-23-ebook-kgiu-page-jump-lands-off-target đã soát đúng file này và kết luận "đích đúng" bằng suy luận, không đo.
+- **Nguyên nhân gốc:**
+  Việc soát chỗ tương tự được phép kết luận bằng suy luận từ code, không đòi số đo trên trang chạy thật.
+- **Cách sửa:**
+  Trình đọc báo `layoutSettled` khi khung của tập sách đã có hoặc nạp hỏng; hook cuộn lại tới khối đang đọc đúng lúc đó, theo khối người đọc đã tự cuộn tới nếu có. Khối đã lưu được giữ tới khi người đọc thật sự cuộn. Đích trừ chiều cao thanh trên bằng `stickyInset`, chuyển từ trình đọc truyện sang shared/lib.
+- **Phát hiện thế nào:**
+  Agent đo vị trí khối theo thời gian khi kiểm chỗ đọc sau lúc phát hành lại bài 3. Bài 6 và 4 lúc đó chưa phát hành lại, nên lỗi có từ trước.
+- **Vì sao lọt qua các kiểm tra:**
+  verify-live.mjs và bộ đo KGIU mở bài từ đầu trang, không mở lại ở giữa bài. jsdom không có bố cục nên test đơn vị không thấy lệch.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Chỗ đọc của mọi sách; thanh trên của trình đọc truyện (chỉ đổi chỗ đặt hàm).
+  - Đã kiểm: Bản build production với dữ liệu thật, mỗi bài mở lại hai lần: bài 3 và 6 ở 1440 px khối đã lưu nằm ở 65 px (thanh trên 57 px); bài 4 ở 360 px nằm ở 92 px, không bị che. Khối được lưu không đổi giữa hai lần mở. 783 test của ebooks và stories đạt; bỏ đường nối `layoutSettled` thì test màn đỏ. (`apps/web/src/features/ebooks/hooks/use-ebook-reading-anchor.test.ts`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'scrollIntoView|scrollTo\(' apps/web/src --glob '!*.test.*'`
+  - `fixed` apps/web/src/features/ebooks/hooks/use-ebook-reading-anchor.ts: Cuộn lại khi khung của tập sách đã vẽ.
+  - `not_applicable` apps/web/src/features/stories/hooks/use-reading-anchor.ts: Truyện không nạp khung riêng nên không có lần vẽ lại sau khi cuộn; đã trừ thanh trên từ trước.
+  - `not_applicable` apps/web/src/features/ebooks/hooks/use-selected-page-scroll.ts: Cuộn về đầu trang (0), không phụ thuộc chiều cao nội dung.
+- **Phòng ngừa:**
+  - `test`: Hook cuộn lại khi khung đổi, theo khối người đọc đã cuộn tới, và không lưu nhầm khối kế tiếp. (`apps/web/src/features/ebooks/hooks/use-ebook-reading-anchor.test.ts`)
+  - `test`: Màn đọc cuộn tới khối đã lưu sau khi khung thật của tập sách đã vẽ. (`apps/web/src/features/ebooks/screens/ebook-reader-screen.test.tsx`)
+- **File liên quan:** `apps/web/src/features/ebooks/hooks/use-ebook-reading-anchor.ts`, `apps/web/src/features/ebooks/hooks/ebook-anchor-dom.ts`, `apps/web/src/features/ebooks/hooks/use-ebook-reader.ts`, `apps/web/src/shared/lib/sticky-inset.ts`
+- **Thẻ:** `ebooks`, `reading-place`, `scroll`
+
+<a id="2026-12-24-ebook-rule-table-squashed-by-short-words"></a>
+### 2026-12-24-ebook-rule-table-squashed-by-short-words — Bảng quy tắc nhiều cột của sách KGIU chảy chữ dọc 5–8 dòng trên điện thoại khi lời giảng hiện tiếng Việt
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `partial-rollout`
+- **Phát hiện bởi:** Test (unit hoặc e2e) báo đỏ
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Ở 360 px, sau khi lời giảng thay hẳn chữ in, 54 ô của bảng kiểu `rule` trong 82 bảng chỉ còn rộng một từ: "Không / có / phụ / âm / cuối". Ví dụ Sơ cấp bài 20 trang 272. Lỗi chưa lên trang thật.
+- **Nguyên nhân trực tiếp:**
+  Bảng trong khung cuộn co mỗi cột về từ dài nhất. Từ tiếng Anh dài ("Consonant") giữ cột đủ rộng, từ tiếng Việt chỉ 2–5 chữ cái nên cột co lại.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao cột co lại? Bảng `rule` không khai bề rộng cột tối thiểu, bề rộng chỉ dựa vào từ dài nhất trong ô.
+  2. Vì sao riêng `rule` thiếu? Các kiểu `default`, `forms`, `voice`, `irregular-table` đã có mức tối thiểu từ UO2-28; `rule` lúc đó trông ổn nhờ chữ tiếng Anh nên không được thêm.
+  3. Vì sao không ai thấy phụ thuộc đó? Kit chỉ được soát với chữ in của sách; không có phép kiểm nào thử bảng với ngôn ngữ có từ ngắn.
+- **Nguyên nhân gốc:**
+  Luật bề rộng cột được thêm theo từng kiểu bảng đã thấy lỗi, không áp cho mọi kiểu bảng có thể cuộn.
+- **Cách sửa:**
+  Bảng `rule` dưới 640 px: cột tối thiểu 4rem; từ năm cột trở lên 5.5rem như bảng `forms`.
+- **Phát hiện thế nào:**
+  Phép đo trước và sau trên 76 bài KGIU thật (luật squashed-cell của reading-rules.mjs) trước khi gửi ảnh cho chủ dự án.
+- **Vì sao lọt qua các kiểm tra:**
+  Test của renderer chạy trên jsdom, không có bố cục; 3 bài thử đầu tiên không có bảng `rule` năm cột.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Bảng kiểu rule của ba cuốn KGIU trên điện thoại, cả bản tiếng Anh.
+  - Đã kiểm: Đo lại 25 bài có bảng rule ở 360 px, vi còn 0 ô bị ép (trước 54), en còn 0 (trước 1); hai bảng (Sơ cấp bài 24 trang 313, bài 25 trang 322) cuộn ngang thêm 4–8 px. Test "gives every table that scrolls on a phone a smallest column width" đỏ khi bỏ luật.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `Luật squashed-cell trên cả 76 bài KGIU ở 360 và 1440 px, vi và en`
+  - `not_applicable` Cao cấp bài 03 trang 45, bảng verb-pairs: Ô có cả tiếng Hàn và nghĩa, 6 dòng; giống hệt bản đang phát hành, đọc được.
+  - `not_applicable` Trung cấp bài 10 trang 173, bảng label-column: Cột nhãn hẹp có chủ đích, 5 dòng; giống hệt bản đang phát hành.
+- **Phòng ngừa:**
+  - `test`: Mọi kiểu bảng cuộn trên điện thoại phải có min-width cho cột trong responsive.css.
+  - `tooling`: Bài mới đo bằng reading-rules.mjs ở mọi ngôn ngữ của sách, không chỉ ngôn ngữ in.
+- **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/styles/responsive.css`, `packages/ebook-templates/tests/explanation-language-kgiu.test.tsx`
+- **Thẻ:** `kgiu`, `mobile`, `table`, `language`
+
+<a id="2026-12-24-ebook-verify-live-flags-swipeable-tables"></a>
+### 2026-12-24-ebook-verify-live-flags-swipeable-tables — verify-live báo bảng rộng bị cắt ở 360 px dù người đọc vuốt ngang xem được hết
+
+- **Loại:** Lỗi kỹ thuật · nhóm `tooling` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `evidence-misleading`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** ebook-pipeline
+- **Triệu chứng:**
+  `verify-live.mjs --book 3 --chapters "1 2"` thoát 1 với `clipped.w360` ở cả hai bài, trong khi tràn khung bằng 0 và bảng nằm trong khung vuốt ngang có sẵn.
+- **Nguyên nhân trực tiếp:**
+  Vòng đo trong verify-live.mjs so mọi phần tử con với hộp `overflow-x: clip` của trang mà không xem giữa hai phần tử có khung cuộn ngang hay không.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Bảng rộng hơn trang bị tính là bị cắt, vì phép đo chỉ so mép phải của phần tử con với mép của hộp ngoài.
+  2. Phép đo không biết khung vuốt vì grid-ebook.mjs có luật riêng cho khung cuộn còn verify-live.mjs thì không; hai công cụ tự viết phép đo của mình.
+  3. Không ai thấy vì phép đo nằm trong một hàm chạy trên trang thật, và test duy nhất của nó chỉ tìm một chuỗi trong mã nguồn.
+- **Nguyên nhân gốc:**
+  Phép đo của công cụ kiểm định được viết liền trong kịch bản chạy live, nên không có test nào chạy nó trên trang mẫu có cả trường hợp đúng lẫn sai.
+- **Cách sửa:**
+  Tách phép đo ra clipped-boxes.mjs. Phần tử nằm trong khung vuốt ngang không bị tính là cắt, nhưng bản thân khung đó vẫn bị xét: khung rộng quá trang vẫn báo.
+- **Phát hiện thế nào:**
+  Agent chạy verify-live cho cuốn Cao cấp sau khi phát hành lại 76 bài, rồi đo từng bảng bị báo: khung `eb-cue-table-scroll` rộng 326 px, nội dung 448 và 537 px, `role=region`, `tabindex=0`.
+- **Vì sao lọt qua các kiểm tra:**
+  Selftest đọc chuỗi `el.closest('.sr-only')` trong mã nguồn chứ không chạy phép đo.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Chỉ verify-live.mjs; không đụng ứng dụng.
+  - Đã kiểm: Test bằng Chromium đỏ với luật cũ (thừa hai mục nằm trong khung vuốt), xanh với luật mới. Chạy lại trên trang thật: bài 1 và 2 cuốn Cao cấp đạt ở 1440, 768 và 360 px. (`tools/ebook-pipeline/clipped-boxes.test.mjs`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'overflowX' tools/ebook-pipeline --glob '*.mjs'`
+  - `fixed` tools/ebook-pipeline/verify-live.mjs: Dùng measureClippedBoxes.
+  - `not_applicable` tools/ebook-pipeline/grid-ebook.mjs: Đã miễn khung cuộn khai báo (`isDeclaredScrollFrame`).
+  - `not_applicable` tools/ebook-pipeline/audit-lab.mjs: Chỉ xét chính khung cuộn, và đòi khung có dấu hiệu vuốt.
+  - `not_applicable` tools/ebook-pipeline/reading-rules.mjs: Đi ngược lên tìm khung cuộn trước khi so.
+- **Phòng ngừa:**
+  - `test`: Trang mẫu có nội dung bị cắt thật, nội dung trong khung vuốt, khung vuốt quá rộng và phần chỉ dành cho máy đọc màn hình. (`tools/ebook-pipeline/clipped-boxes.test.mjs`)
+- **File liên quan:** `tools/ebook-pipeline/clipped-boxes.mjs`, `tools/ebook-pipeline/verify-live.mjs`, `tools/ebook-pipeline/test-all.mjs`
+- **Thẻ:** `ebooks`, `verify-live`, `tooling`
+
+<a id="2026-12-24-ebook-visible-text-skips-headings"></a>
+### 2026-12-24-ebook-visible-text-skips-headings — Công cụ kiểm chữ hiện trên trang sách chưa bao giờ kiểm tiêu đề vì tìm sai tên khối
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `contract-mismatch`
+- **Phát hiện bởi:** Test (unit hoặc e2e) báo đỏ
+- **Khu vực:** ebooks, tooling
+- **Triệu chứng:**
+  check-visible-text.mjs có nhánh cho khối `section-header`, còn schema chỉ có `section-heading`. Tiêu đề, phụ đề và nhãn của mọi bài không nằm trong danh sách chữ phải hiện, nên một tiêu đề bị ẩn vẫn được báo là đủ.
+- **Nguyên nhân trực tiếp:**
+  Tên khối trong `switch (kind)` gõ sai. `switch` không có nhánh khớp thì rơi vào `default: break`, không báo gì.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao tiêu đề không được kiểm? Nhánh của nó mang tên `section-header`, không khối nào có tên đó.
+  2. Vì sao không ai thấy? Nhánh mặc định bỏ qua im lặng, còn số chữ đã kiểm vẫn lớn nên báo cáo trông đủ.
+  3. Vì sao test cũ không bắt được? Các ca trong selftest.mjs chỉ dựng những khối vừa sửa, không có ca nào đối chiếu tên khối của công cụ với danh sách khối của schema.
+- **Nguyên nhân gốc:**
+  Tên khối là hợp đồng giữa schema và công cụ, nhưng không có phép đối chiếu nào giữa hai bên khi thêm một nhánh kiểm.
+- **Cách sửa:**
+  Đổi nhánh thành `section-heading` và thêm test đối chiếu mọi tên khối của công cụ với schema.
+- **Phát hiện thế nào:**
+  Test mới của tools/ebook-pipeline (explanation-marks.test.mjs) đòi tiêu đề có trong danh sách chữ phải hiện và đỏ ngay lần chạy đầu.
+- **Vì sao lọt qua các kiểm tra:**
+  File là JavaScript không kiểm kiểu, nên tên khối sai không làm typecheck đỏ; test chỉ kiểm từng khối riêng lẻ.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Chỉ công cụ kiểm; app không đổi. Bài cũ có tiêu đề cố ý ẩn có thể bị báo thiếu ở lần kiểm sau.
+  - Đã kiểm: node tools/ebook-pipeline/test-all.mjs qua 6/6 bộ; ca "the visible-text guard names only block kinds that exist" đỏ nếu gõ sai tên khối.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "section-header'" tools/ebook-pipeline packages/ebook-templates/src apps/web/src`
+  - Kết luận: Không còn chỗ nào dùng tên khối sai.
+- **Phòng ngừa:**
+  - `test`: Mọi tên khối trong check-visible-text.mjs phải là khối có thật của schema.
+- **File liên quan:** `tools/ebook-pipeline/check-visible-text.mjs`, `tools/ebook-pipeline/explanation-marks.test.mjs`
+- **Thẻ:** `ebook-pipeline`, `guard`
+
+<a id="2026-12-24-empty-text-touches-card-edge-on-phone"></a>
+### 2026-12-24-empty-text-touches-card-edge-on-phone — Chữ của khối trống chạm sát mép thẻ trên điện thoại (Đề của tôi, Lớp học của giáo viên, Tìm thẻ, Thông báo)
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `default-behaviour-unoverridden`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** classes, decks, notifications
+- **Triệu chứng:**
+  /teach/exams chưa có đề, 360 px: câu "Soạn một đề theo khung TOPIK có sẵn, viết…" chạy sát hai mép thẻ trắng; bản tiếng Anh chạm hẳn mép.
+- **Nguyên nhân trực tiếp:**
+  `Empty` không có lề ngang dưới `md` (`px-0`) và `SectionSurface density="flush"` cũng không có lề, nên đặt thẳng `Empty` trong thẻ `flush` thì chữ không còn lề nào.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao chữ chạm mép? Cả thẻ lẫn khối trống đều không có lề ngang trên điện thoại.
+  2. Vì sao cả hai cùng bỏ lề? Mỗi bên giả định bên kia giữ lề; phần lớn nơi dùng tự thêm `px-*` hoặc dùng thẻ có lề sẵn.
+  3. Vì sao chín chỗ bị sót? Màn trống ít được chụp ở 360 px, và verify:screen không đo khoảng cách từ chữ tới mép thẻ.
+- **Nguyên nhân gốc:**
+  Không có quy ước bên nào giữ lề khi ghép `Empty` với thẻ `flush`, và trạng thái trống không được nhìn ở 360 px.
+- **Cách sửa:**
+  Thêm lề 20 px dưới `md` cho thẻ ở cả chín chỗ đặt thẳng `Empty` trong `SectionSurface density="flush"`.
+- **Phát hiện thế nào:**
+  Nhìn ảnh 36 trạng thái của các mục menu ở 360 px.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Trạng thái trống của sáu view dưới 768 px; từ 768 px không đổi.
+  - Đã kiểm: Unit test của classes, notifications, search chạy qua; chụp lại /teach/exams và /teach/classes lúc trống ở 360 px.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -nU '<SectionSurface density="flush">\s*\n\s*<Empty' apps/web/src -g '*.tsx' (sau khi sửa: 0 kết quả)`
+  - `fixed` apps/web/src/features/classes/ui/teach-class-view.tsx: Cùng mẫu, đã thêm lề.
+  - `fixed` apps/web/src/features/classes/ui/assignment-results-view.tsx: Cùng mẫu, đã thêm lề.
+  - `fixed` apps/web/src/features/decks/ui/search-results.tsx: Hai chỗ cùng mẫu, đã thêm lề.
+  - `fixed` apps/web/src/features/notifications/ui/inbox-view.tsx: Ba chỗ cùng mẫu, đã thêm lề.
+- **Phòng ngừa:**
+  - `process`: Khi đặt `Empty` trong thẻ `flush`, thẻ mang lề `max-md:px-5`; chạy lại câu tìm ở mục similar khi thêm màn trống mới.
+- **File liên quan:** `apps/web/src/features/classes/ui/teach-exams-view.tsx`, `apps/web/src/features/classes/ui/teaching-classes-view.tsx`, `apps/web/src/features/classes/ui/teach-class-view.tsx`, `apps/web/src/features/classes/ui/assignment-results-view.tsx`, `apps/web/src/features/decks/ui/search-results.tsx`, `apps/web/src/features/notifications/ui/inbox-view.tsx`
+- **Tham chiếu:** PR #35
+- **Thẻ:** `empty-state`, `padding`, `phone`
+
+<a id="2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360"></a>
+### 2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360 — Màn Học trên điện thoại 360 px, khối tối mới cắt tên trong lời chào, cắt câu dẫn và đẩy nút mũi tên xuống hàng riêng
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `shared-change-unchecked-consumers`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** home, exams
+- **Triệu chứng:**
+  Nhánh của PR 35 so với `main` (87f1ee3), /study, 360 px, cỡ chữ thường:
+  1. Tên trong lời chào bị cắt: "Khuya rồi, o…", "Khuya rồi, M…"; `main` hiện đủ "offline", "Maya".
+  2. Câu dẫn bị cắt ở cuối dòng hai: "Ôn ngay khi thẻ vừa đến hạn để nhớ lâu…", "Lớp Sơ cấp 2A đang chờ bài của…"; `main` hiện đủ.
+  3. Có 3 việc thì hai nút mũi tên và các chấm rơi xuống hàng riêng dưới nút chính, bên trái để trống; mép dưới của khối thấp hơn `main` 52 px (có bài giao) và 80 px (có đề thi đang làm).
+  Cùng nguyên nhân ở trang kết quả thử đề (/teach/exams và /admin/exams, 360 px): nút "Làm lại" rơi xuống hàng riêng, mép dưới của khối thấp hơn `main` 60 px. Không có chữ nào bị cắt.
+  Ở 390 và 412 px, /study có 3 việc và trang kết quả thử đề không bị: không cắt thêm chữ, mép dưới bằng `main`. /study có 2 việc chưa đo ở hai bề rộng này.
+- **Nguyên nhân trực tiếp:**
+  Khối tối cách mép màn 16 px mỗi bên nên phần trong hẹp hơn `main` 32 px. Ở 360 px chỗ còn lại không đủ cho lời chào cạnh viên "0 trên 3 thẻ" (home-top-row.tsx, `truncate`), cho câu dẫn cạnh hình (home-next.tsx, `line-clamp-2`) và cho nút chính cùng cụm mũi tên ba chấm trên một hàng (`flex flex-wrap`).
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao tên, câu dẫn bị cắt và mũi tên rơi hàng? Phần trong của khối hẹp đi 32 px, mà lời chào, câu dẫn và hàng nút đã dùng hết bề rộng cũ.
+  2. Vì sao khối hẹp đi mà chữ bên trong không xếp lại? Thay đổi nằm ở `StagePageShell`; các màn dùng nó không được sửa cùng lúc.
+  3. Vì sao không ai thấy khi giao bản đầu? Chỉ nhìn ảnh từng màn riêng lẻ và chạy verify:site; công cụ này không coi chữ kết thúc bằng dấu ba chấm là lỗi.
+  4. Vì sao không so với `main`? Quy trình đổi một khung dùng chung chưa đòi so từng nơi dùng với bản trước ở bề rộng hẹp nhất (360 px).
+- **Nguyên nhân gốc:**
+  Đổi bề rộng của khung dùng chung mà không so chữ của từng màn dùng nó với `main` ở 360 px, nên phần chữ hết chỗ không ai biết.
+- **Cách sửa:**
+  - Lời chào trên điện thoại xếp hai dòng (lời chào, tên); viên "0 trên 3 thẻ" giữ chỗ bên phải.
+  - Câu dẫn ở Học nằm dưới tiêu đề và hình, dùng hết bề rộng khối; tiêu đề được tới bốn dòng trên điện thoại.
+  - Nút chính co giãn theo chỗ còn lại và bỏ mũi nhọn trên điện thoại, nên đứng cùng hàng với cụm mũi tên. Trang kết quả thi bỏ mũi nhọn của "Xem lại bài làm" trên điện thoại.
+  - Cỡ chữ Rất lớn trên điện thoại: bỏ hình nhỏ như các hub khác, viên tiến độ xuống hàng riêng, câu dẫn ba dòng, nhãn "Việc 1 trên 4…" được xuống dòng.
+  - Hôm nay, Lớp học và Đề của tôi (giáo viên): bỏ biểu tượng trong nút chính trên điện thoại để hai điều khiển đứng cùng hàng từ 390 px.
+- **Phát hiện thế nào:**
+  Chủ dự án yêu cầu "Chụp ảnh toàn bộ phần màn hình mà lệch với main". Agent dựng `main` và nhánh cạnh nhau, chụp mọi màn ở 360 và 1440 px, ghép ảnh trước/sau và nhìn ảnh của /study.
+  Đo lại bằng Playwright trên hai bản build ở 360, 390 và 412 px: mép dưới của khối và các dòng chữ có `scrollWidth > clientWidth` hoặc vượt số dòng cho phép.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: /study, /study/today, /teach/classes, /teach/exams, trang kết quả thi và kết quả thử đề dưới 768 px; từ 768 px không đổi.
+  - Đã kiểm: Đếm chữ bị cắt trên bản dựng, nhánh và `main` cạnh nhau: /study ở 360, 390, 412 px với 2 và 4 việc, người mới, lỗi, đang tải; tiếng Việt, Anh, Hàn; cỡ chữ thường và Rất lớn. Nhánh chỉ còn cắt tên bộ thẻ dài trong hàng danh sách, đúng như `main`; ở cỡ Rất lớn và tiếng Anh nhánh hiện đủ hơn `main`. (`apps/web/src/features/home/ui/home-top-row.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -l 'surface="stage"' apps/web/src/features -g '*.tsx' rồi so ảnh nhánh với main ở 360 px`
+  - `fixed` apps/web/src/features/exams/ui/exam-score-sheet.tsx: Nút "Làm lại" của trang kết quả thử đề về lại cùng hàng với "Xem lại bài làm" ở 360 px.
+  - `not_applicable` apps/web/src/features/stories/ui/story-page-view.tsx: Ảnh so với main ở 360 px không cắt thêm chữ và không rơi hàng.
+  - `not_applicable` apps/web/src/features/ebooks/ui/ebook-detail-view.tsx: Ảnh so với main ở 360 px không cắt thêm chữ và không rơi hàng.
+  - `fixed` apps/web/src/features/study/ui/today-view.tsx: Ở 390 và 412 px hai nút rơi thành hai hàng, main một hàng. Bỏ mũi nhọn của nút chính trên điện thoại thì về một hàng.
+  - `fixed` apps/web/src/features/classes/ui/teach-exams-view.tsx: Ở 390 và 412 px nút Tạo đề rơi xuống dưới viên chuyển, main cùng hàng. Nút trên điện thoại cao 44 px và bỏ dấu cộng thì về cùng hàng.
+  - `fixed` apps/web/src/features/classes/ui/teaching-classes-view.tsx: Cùng cách sửa. Ở 390 px main cũng rơi hàng, nay cùng hàng. Ở 360 px vẫn hai hàng như main.
+- **Phòng ngừa:**
+  - `test`: Test của hàng lời chào giữ lời chào và tên ở hai dòng trên điện thoại. (`apps/web/src/features/home/ui/home-top-row.test.tsx`)
+  - `process`: Khi sửa, đo lại /study ở 360, 390 và 412 px với 2 và 3 việc trên cả nhánh và `main`; mọi chữ `main` hiện đủ thì nhánh cũng phải hiện đủ, và nút chính với cụm mũi tên cùng một hàng.
+  - `process`: Đổi bề rộng của một khung dùng chung thì so ảnh với `main` cho mọi nơi dùng trước khi báo xong; verify:site không coi chữ bị cắt bằng dấu ba chấm là lỗi.
+- **File liên quan:** `apps/web/src/features/home/ui/home-top-row.tsx`, `apps/web/src/features/home/ui/home-next.tsx`, `apps/web/src/features/exams/ui/exam-score-sheet.tsx`, `apps/web/src/features/study/ui/today-view.tsx`, `apps/web/src/features/classes/ui/teach-exams-view.tsx`, `apps/web/src/features/classes/ui/teaching-classes-view.tsx`, `apps/web/src/shared/ui/page-shells.tsx`
+- **Tham chiếu:** PR #35
+- **Thẻ:** `home`, `phone`, `truncate`, `dark-block`, `wrap`
+
+<a id="2026-12-24-kgiu-text-sinks-into-heading-background"></a>
+### 2026-12-24-kgiu-text-sinks-into-heading-background — KGIU Sơ cấp, chữ chìm vào nền ở thẻ phụ lục (tr. 346) và đầu bảng Check It Out (tr. 320)
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `shared-change-unchecked-consumers`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Trang 346 cuốn Sơ cấp: dòng dịch trong thẻ nâu "Good Things to Know" là chữ xám trên nền nâu, 1,35:1. Trang 320: dòng mẫu ngữ pháp ở đầu bảng "Check It Out!" là chữ vàng nhạt trên nền tím nhạt, 1,10:1. Nền đầu bảng đó cũng khác bản in (xám be).
+- **Nguyên nhân trực tiếp:**
+  Luật màu bản dịch của cả bộ sách (`[lang="vi"]` dùng `--eb-ink-muted`) đè màu trắng thừa kế từ `.kgiu-beg-tab-card`. Màu chữ đậm ở đầu bảng (`--kgiu-head-strong`, vàng nhạt) dành cho đầu bảng nền đậm nhưng áp cho cả `compare-table` có đầu bảng nền nhạt.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Chữ chìm vì màu chữ và màu nền do hai luật khác nhau đặt, không luật nào biết luật kia.
+  2. Thẻ phụ lục và bảng so sánh được thêm sau các luật màu chung; thẻ mở chương có luật riêng cho bản dịch, thẻ phụ lục thì không.
+  3. Các lượt soát nhìn vị trí, cỡ chữ và bản dịch có hiện hay không, nên chữ có mặt mà không đọc được vẫn đạt.
+  4. Bộ kiểm chương thật không có luật nào đo cặp màu chữ và nền đã vẽ, nên lỗi chỉ lộ khi có người nhìn đúng trang đó.
+- **Nguyên nhân gốc:**
+  Bộ kiểm chạy trên chương thật chỉ đo bố cục và chữ có hiện, không đo chữ có đọc được trên nền của nó.
+- **Cách sửa:**
+  Bản dịch trong thẻ phụ lục dùng màu trắng. Chữ đậm ở đầu bảng so sánh của cuốn Sơ cấp theo màu chữ của đầu bảng. Đầu bảng trong khung "Check It Out!" có nền xám be như bản in (tr. 307, 320), có bản nền tối.
+- **Phát hiện thế nào:**
+  Mở chương 27 trên app thật sau khi nạp nháp và nhìn ảnh chụp. Sau đó đo tương phản mọi chữ của 75 chương ở nền sáng và tối thì ra thêm trang 320.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Chỉ CSS có `data-book="korean-grammar-in-use/beginner"`; đầu bảng trong khung "What's the Difference?" và bảng ngoài khung giữ màu cũ.
+  - Đã kiểm: Chạy check-layout-fields trên 75 chương ở 1440 px và ba chương có bảng này ở 360 px, 0 sai; xem ảnh tr. 307, 320, 346 ở nền sáng và tối.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `node tools/ebook-pipeline/check-layout-fields.mjs --widths 1440 (75 chương KGIU, hai bản dịch, nền sáng và tối)`
+  - `fixed` packages/ebook-templates/src/series/korean-grammar-in-use/styles/print-details-beginner.css: Hai chỗ trên là toàn bộ chữ dưới 3:1 trong 75 chương. → tools/ebook-pipeline/text-contrast-checks.mjs
+  - `not_applicable` packages/ebook-templates/src/volumes/korean-grammar-in-use/beginner/styles/palette.css:118: Thẻ mở chương đã có luật màu trắng cho bản dịch.
+- **Phòng ngừa:**
+  - `guard`: check-layout-fields đo tương phản mọi chữ của chương thật với nền của nó, từng bản dịch, nền sáng và tối; dưới 3:1 là sai. Chữ trên tranh hay nét vẽ không được đo, phải nhìn ảnh. (`tools/ebook-pipeline/text-contrast-checks.mjs`)
+  - `test`: Trang thử có chữ chìm, chữ mờ, chữ trên tranh, nút tắt; luật phải báo đúng chữ chìm ở đúng nền. (`tools/ebook-pipeline/text-contrast-checks.test.mjs`)
+- **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/styles/frames-and-compare.css`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/print-details-beginner.css`, `tools/ebook-pipeline/check-layout-fields.mjs`, `tools/ebook-pipeline/text-contrast-checks.mjs`
+- **Thẻ:** `ebook`, `kgiu`, `contrast`, `css`, `dark-mode`
+
+<a id="2026-12-24-large-text-level-unmeasured-cuts-titles"></a>
+### 2026-12-24-large-text-level-unmeasured-cuts-titles — Cỡ chữ Lớn (114%) cắt tên bài và tên sách trong khối tối trên điện thoại, vì máy đo chỉ chạy cỡ Mặc định và Rất lớn
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · OPEN
+- **Pattern kỹ thuật:** `verification-scope-gap`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** shell, home, classes, ebooks, decks
+- **Triệu chứng:**
+  360 px, cỡ chữ Lớn: tên việc ở /study ("Làm bài giao: Đề luyện tập 05, phầ…"), tên bài ở /classes ("Đề luyện tập 05,…"), tên sách ở /ebooks ("Tiếng Hàn tổng hợp ·…") và nhãn "Cả thư viện" ở /decks bị cắt. Ở Mặc định và Rất lớn các chữ này đều đủ, nên chữ Lớn đọc được ít hơn chữ Rất lớn.
+- **Phát hiện thế nào:**
+  Chủ dự án hỏi cỡ Rất lớn có cần không; đo 15 màn ở 100, 114, 125, 130 và 143% để so. Bản main trước PR 35 cũng bị ở đúng các màn đó.
+  Biến thể `large-type:` (ẩn hình trang trí, nhường chỗ cho chữ) chỉ bật ở `xl`; ở `lg` hình vẫn chiếm chỗ và mọi khoảng cách phóng theo rem (khối tối rộng 323 thay vì 328 px).
+  `--text-size` của verify-screen chỉ nhận `md` và `xl`, nên mức Lớn chưa từng được đo.
+- **Phòng ngừa:**
+  - `process`: Chờ chủ dự án chọn số mức cỡ chữ. Gộp còn một mức to thì mức đó dùng `large-type:` và `--spacing` cố định, và `--text-size` của verify-screen phải nhận đủ mọi mức có trong Cài đặt (test đối chiếu với TEXT_SIZES của app). Giữ bốn mức thì bật `large-type:` cho cả `lg` và đo thêm `lg`.
+- **File liên quan:** `apps/web/src/index.css`, `apps/web/src/shared/lib/text-size.ts`, `scripts/verify-screen-text-size.mjs`
+- **Thẻ:** `text-size`, `large-type`, `truncation`, `phone`, `verify-screen`
+
+<a id="2026-12-24-locale-measurement-ran-in-vietnamese"></a>
+### 2026-12-24-locale-measurement-ran-in-vietnamese — Lượt đo giao diện tiếng Anh và tiếng Hàn thực ra chạy bằng tiếng Việt vì đặt sai chỗ lưu ngôn ngữ
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `evidence-misleading`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** process
+- **Triệu chứng:**
+  Script đo khối tối chạy với `--locale en` và `--locale ko` báo đạt, nhưng chữ in ra vẫn là tiếng Việt ("Khuya rồi, offline…").
+- **Nguyên nhân trực tiếp:**
+  Script ghi ngôn ngữ vào khoá `memox.locale` của localStorage, khoá app không đọc. App đọc `ui.locale` trong bảng `user_preferences` và `PreferencesBridge` ghi đè mọi giá trị khác.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao đo sai ngôn ngữ? Khoá lưu được đoán theo tên app, không tra trong code.
+  2. Vì sao script vẫn báo đạt? Nó không kiểm ngôn ngữ của trang (`html lang`) trước khi đo.
+  3. Vì sao thiếu bước kiểm đó? Script mới chỉ được viết cho tiếng Việt, tham số ngôn ngữ thêm sau mà không thử một ca biết trước kết quả.
+- **Nguyên nhân gốc:**
+  Thêm một tham số vào công cụ đo mà không có phép thử chứng minh tham số có tác dụng.
+- **Cách sửa:**
+  Script ghi `ui.locale` vào `user_preferences`, chờ `html lang` đổi rồi mới đo, và báo lỗi khi không đổi. Chạy lại đủ 36 trạng thái bằng tiếng Anh và tiếng Hàn.
+- **Phát hiện thế nào:**
+  Đọc phần chữ mà script in kèm mỗi dòng kết quả.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `none` — Không ảnh hưởng nơi nào khác (đã kiểm phạm vi sửa)
+  - Ảnh hưởng: Chỉ script đo tạm của phiên, không đụng code app.
+  - Đã kiểm: Chữ in ra và ảnh là tiếng Anh, tiếng Hàn.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'locale' scripts/verify-screen.mjs scripts/verify-screen-text-size.mjs`
+  - `not_applicable` scripts/verify-screen-text-size.mjs: Cỡ chữ đã được ghi vào `user_preferences`, đúng nơi app đọc.
+  - `fixed` script đo 36 trạng thái của menu, bốn ca "đang tải" (Sách, Lớp học, Lớp dạy, Đề của tôi): Cùng kiểu lỗi. Mở thẳng địa chỉ thì màn chào còn che trang (hoặc đã hết chờ và sang lỗi), script vẫn đếm khối tối phía sau và báo đạt; thấy khi nhìn ảnh tổng. Nay chuyển trang bên trong app, đếm khung đang tải và báo đỏ khi màn chào che; đo lại 8 màn, mỗi màn một khối tối nhìn thấy được.
+- **Phòng ngừa:**
+  - `process`: Công cụ đo có tham số trạng thái (ngôn ngữ, cỡ chữ, ngoại tuyến) phải tự kiểm trang đã vào đúng trạng thái đó và báo đỏ khi không.
+- **File liên quan:** `scripts/verify-screen-text-size.mjs`
+- **Tham chiếu:** PR #35
+- **Thẻ:** `verification`, `locale`, `playwright`
+
+<a id="2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed"></a>
+### 2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed — Màn trên menu mất khối tối khi trống, khi lỗi, khi ngoại tuyến (Bộ thẻ, Luyện thi, Sách, Truyện, Lớp học, Học)
+
+- **Loại:** Lỗi nghiệp vụ · nhóm `scope-miss` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `partial-rollout`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** home, decks, exams, ebooks, stories, classes, shell
+- **Luật liên quan:** Chủ dự án 2026-12-23: mỗi hub một khối tối chứa việc chính và nút đặc màu duy nhất, phần còn lại phẳng; Chủ dự án 2026-12-24: mọi màn trên menu có khối tối ở mọi trạng thái
+- **Người dùng nói:**
+  > Về vùng tối, đã đảm bảo 100% rằng các màn hình trên menu đã có vùng tối đúng không? / Phải làm. Cấm được lười
+- **Triệu chứng:**
+  Mở từng mục menu ở từng trạng thái trên bản dựng của PR 35: năm hub (Bộ thẻ, Luyện thi, Sách, Truyện, Lớp học) không có khối tối khi trống và khi lỗi, Học không có khi lỗi. Người mới, chưa có bộ thẻ hay lớp nào, gặp đúng các màn này trước tiên.
+- **Nguyên nhân trực tiếp:**
+  Khối tối của mỗi hub là một thành phần nhận dữ liệu (bộ thẻ đến hạn, đề đang làm, cuốn đang đọc…). Không có dữ liệu thì view trả về thẳng `Empty` hoặc `Alert` trên nền trang, không qua khối.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao mất khối tối? Nhánh trống và nhánh lỗi của từng view vẽ `Empty` và `Alert` cũ, không phải khối tối.
+  2. Vì sao các nhánh đó giữ kiểu cũ? Bản thiết kế từng hub chỉ mô tả màn có dữ liệu và ghi "khi đó không có khối tối" cho trạng thái trống, không ai hỏi lại chủ dự án.
+  3. Vì sao năm hub liên tiếp cùng thiếu? Mỗi hub chép công thức của hub trước, kể cả chỗ thiếu.
+  4. Vì sao không kiểm tra nào thấy? Ảnh duyệt và verify:site chạy trên màn có dữ liệu; trạng thái trống và lỗi được đo lỗi tràn, tương phản, nhưng không có luật "màn này phải có khối tối".
+- **Nguyên nhân gốc:**
+  Công thức khối tối được duyệt và kiểm bằng ảnh màn có dữ liệu; danh sách trạng thái của sổ màn không được đối chiếu với công thức khi làm từng hub.
+- **Cách sửa:**
+  - `StageNotice` (shared/ui): một khối tối cho lời báo trống, lỗi, ngoại tuyến, đã xong; cùng khung với năm hub (`hub-stage-variants.ts`).
+  - Năm hub và Học dùng nó ở các trạng thái đó, với nút đặc màu duy nhất nằm trong khối.
+  - Giảng dạy lúc trống: nút Tạo lớp, Tạo đề ở lại trong khối thay vì chuyển xuống thẻ trống.
+  - DESIGN.md và sổ màn ghi luật "mọi trạng thái".
+- **Phát hiện thế nào:**
+  Chủ dự án hỏi. Agent viết script Playwright mở 7 mục menu × mọi trạng thái (36 ca), đếm phần tử `data-part="band"`, và thấy các ca đếm ra 0.
+- **Vì sao lọt qua các kiểm tra:**
+  Bản thiết kế của từng hub viết sẵn ngoại lệ cho trạng thái trống nên test và ảnh làm theo ngoại lệ đó. Báo cáo gửi chủ dự án chỉ có ảnh màn có dữ liệu, không nói rõ các trạng thái khác không có khối tối.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Trạng thái trống, lỗi, ngoại tuyến của /study, /decks, /exams, /ebooks, /stories, /classes và trạng thái trống của /teach/classes, /teach/exams.
+  - Đã kiểm: 36 ca (7 mục menu × mọi trạng thái) trên bản dựng, mỗi ca đếm đúng một khối tối: 360 px sáng, tối, cỡ chữ Rất lớn, tiếng Anh, tiếng Hàn; 1440 px sáng. Dưới 768 px khối là phần tử đầu tiên dưới thanh trên. Unit test của từng view. (`apps/web/src/shared/ui/stage-notice.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n '<Empty|<Alert variant="destructive"' trong các view của 7 mục menu; và script đếm khối tối ở 36 ca`
+  - `fixed` apps/web/src/features/classes/ui/teaching-classes-view.tsx: Có khối tối nhưng lúc trống nút đặc nằm ngoài khối; đã đưa vào khối.
+  - `fixed` apps/web/src/features/classes/ui/teach-exams-view.tsx: Có khối tối nhưng lúc trống nút đặc nằm ngoài khối; đã đưa vào khối.
+  - `fixed` apps/web/src/features/exams/ui/exam-result-view.tsx: Không phải mục menu; lúc lỗi khối tối vẽ khung đang tải mãi, nay ghi tên màn.
+- **Phòng ngừa:**
+  - `test`: Test của StageNotice và của từng hub kiểm khối tối và nút đặc màu ở trạng thái trống và lỗi. (`apps/web/src/shared/ui/stage-notice.test.tsx`)
+  - `convention`: DESIGN.md mục "Khối tối toàn hệ thống" ghi mọi mục menu có khối tối ở mọi trạng thái. (`DESIGN.md`)
+  - `process`: Bản thiết kế một hub liệt kê mọi trạng thái trong sổ màn và ảnh gửi duyệt có cả màn trống và màn lỗi.
+- **File liên quan:** `apps/web/src/shared/ui/stage-notice.tsx`, `apps/web/src/shared/ui/hub-stage-variants.ts`, `apps/web/src/features/home/ui/home-view.tsx`, `apps/web/src/features/decks/ui/deck-list-view.tsx`, `apps/web/src/features/exams/ui/exam-hub-view.tsx`, `apps/web/src/features/ebooks/ui/ebook-shelf-view.tsx`, `apps/web/src/features/stories/ui/stories-view.tsx`, `apps/web/src/features/classes/ui/my-classes-view.tsx`
+- **Tham chiếu:** PR #35
+- **Thẻ:** `dark-block`, `empty-state`, `error-state`, `menu`, `hub`
+
+<a id="2026-12-24-rpc-names-test-rereads-every-source-file"></a>
+### 2026-12-24-rpc-names-test-rereads-every-source-file — rpc-names.test.ts hết giờ 5 giây trong gate vì mỗi ca đọc lại toàn bộ mã nguồn
+
+- **Loại:** Lỗi kỹ thuật · nhóm `other` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `environment-assumption`
+- **Phát hiện bởi:** Gate (typecheck, lint, build, CI)
+- **Khu vực:** infrastructure
+- **Triệu chứng:**
+  Bước "unit tests by diff" của pnpm gate đỏ: hai ca "all exist in the database" và "include no old name" báo "Test timed out in 5000ms" (5,1–6,9 giây). Chạy riêng tệp thì 6/6 xanh, nên lúc đầu bị coi là do máy bận.
+- **Nguyên nhân trực tiếp:**
+  Ba ca thử đều gọi readFileSync cho cả 2.676 tệp. Khi nhóm 43 tệp test đọc đĩa chạy song song, mỗi lượt đọc 1,2 giây thành hơn 5 giây và tính vào thời gian chờ của ca.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Ca thử quá 5 giây vì phần lớn thời gian là đọc đĩa đồng bộ, không phải quét.
+  2. Mỗi ca tự đọc lại cả cây nguồn vì test viết khi repo còn ít tệp, lúc đó một lượt đọc không đáng kể.
+  3. Số tệp tăng dần mà không có gì báo thời gian của ca đang tiến gần mốc; lượt đỏ đầu tiên được giải thích là máy bận vì chạy riêng thì xanh.
+- **Nguyên nhân gốc:**
+  Chi phí của test quét toàn repo tăng theo số tệp nhưng nằm trong từng ca thử, và một lượt "chạy riêng thì xanh" được nhận làm kết luận thay vì đo thời gian.
+- **Cách sửa:**
+  Đọc mỗi tệp một lần khi nạp test, ba ca dùng chung nội dung đã đọc. Không tăng thời gian chờ, không bớt tệp được quét. Hai ca còn 27 và 42 ms.
+- **Phát hiện thế nào:**
+  Đỏ ba lượt trên hai commit, lượt cuối khi máy đã rảnh (node scripts/unit-affected.mjs). Đo từng phần: liệt kê 2.676 tệp 55 ms, đọc hết 12,1 MB khoảng 1,2 giây mỗi lần, hai phép quét 20 và 42 ms.
+- **Vì sao lọt qua các kiểm tra:**
+  Gate chỉ in đạt hay hỏng của cả bước, không in ca nào sắp chạm mốc 5 giây.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Chỉ rpc-names.test.ts.
+  - Đã kiểm: Thêm tệp thử có tên hàm sai và tên cũ thì hai ca đỏ đúng dòng, bỏ đi thì xanh; nhóm unit theo diff 1332/1332.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `vitest run --reporter=json trên danh sách ALWAYS của scripts/unit-affected.mjs, xếp theo thời gian từng ca`
+  - `fixed` apps/web/src/infrastructure/supabase/rpc-names.test.ts: Đọc một lần, từ hơn 5 giây còn dưới 50 ms mỗi ca.
+  - `follow_up` apps/web/src: declared-tokens, app-locale-dates, tokens-contrast, in-page-navigation-scroll, published-media-urls, back-navigation (.contract.test.ts): Mỗi ca 3,2–3,4 giây trong nhóm, còn dưới mốc nhưng cùng kiểu đọc cả cây nguồn trong ca thử; khi repo lớn thêm sẽ hỏng y như vậy. → Chuyển phần đọc tệp ra lúc nạp test, một PR riêng
+- **Phòng ngừa:**
+  - `convention`: Test quét toàn repo đọc tệp một lần lúc nạp, không đọc trong từng ca.
+  - `process`: Test hết giờ trong gate mà chạy riêng thì xanh thì chạy lại cả nhóm khi máy rảnh và đo từng phần trước khi kết luận là do máy bận.
+- **File liên quan:** `apps/web/src/infrastructure/supabase/rpc-names.test.ts`
+- **Tham chiếu:** PR #36
+- **Thẻ:** `flaky`, `gate`, `vitest`, `timeout`
+
+<a id="2026-12-24-shared-worker-test-waits-on-misread-ellipsis"></a>
+### 2026-12-24-shared-worker-test-waits-on-misread-ellipsis — Test shared worker qua proxy đỏ khi máy bận vì trang thử không khai charset, bước chờ qua ngay
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `environment-assumption`
+- **Phát hiện bởi:** Gate (typecheck, lint, build, CI)
+- **Khu vực:** scripts
+- **Triệu chứng:**
+  pnpm gate đỏ ở scripts/browser-check.test.mjs, test "a shared worker request that context.route never sees goes to that proxy": mong 'failed' nhưng nhận 'â€¦'. Chạy riêng file thì đạt.
+- **Nguyên nhân trực tiếp:**
+  Máy chủ giả trả `content-type: text/html` không kèm charset, nên Chromium đọc dấu "…" (UTF-8) thành "â€¦". Bước chờ "chữ khác '…'" đúng ngay từ đầu và test đọc kết quả trước khi worker trả lời.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Test nhận 'â€¦' vì đọc chữ của trang khi worker chưa gửi kết quả.
+  2. Bước chờ không chờ gì, vì chữ trên trang đã khác '…' ngay khi trang mở do sai bảng mã.
+  3. Trên máy rảnh worker trả lời nhanh hơn lúc đọc, nên test vẫn xanh và không ai thấy bước chờ vô tác dụng.
+  4. Test không có tình huống nào làm câu trả lời tới chậm, nên một bước chờ hỏng chỉ lộ ra khi máy bận.
+- **Nguyên nhân gốc:**
+  Bước chờ của test chưa từng được thử với câu trả lời chậm, nên việc nó không chờ bị che bởi tốc độ của máy.
+- **Cách sửa:**
+  Trang thử khai `charset=utf-8`. Proxy giả trả lời sau 200 ms, nên bước chờ mà hỏng thì test đỏ trên mọi máy.
+- **Phát hiện thế nào:**
+  pnpm gate --keep-going trước khi gộp nhánh kit KGIU, đỏ hai lần lúc máy bận. Cho proxy giả trả lời chậm 200 ms thì bản chưa sửa đỏ mọi lần, bản sửa xanh mọi lần.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `none` — Không ảnh hưởng nơi nào khác (đã kiểm phạm vi sửa)
+  - Ảnh hưởng: Chỉ file test, không đổi code chạy.
+  - Đã kiểm: Chạy test này ba lần và cả file scripts/browser-check.test.mjs (21/21); bản chưa sửa charset với proxy chậm thì đỏ.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "text/html" scripts tools packages apps/web/e2e -g '*.{mjs,js,ts,tsx,py}'`
+  - `not_applicable` scripts/browser-check.test.mjs:222: Trang chỉ có chữ ASCII và test không chờ theo chữ của trang.
+  - Kết luận: Các test khác dựng trang bằng setContent, nhận chuỗi đã giải mã nên không phụ thuộc charset.
+- **Phòng ngừa:**
+  - `test`: Proxy giả trả lời chậm 200 ms nên bước chờ không có tác dụng làm test đỏ mọi lần, không tuỳ tốc độ máy. (`scripts/browser-check.test.mjs`)
+- **File liên quan:** `scripts/browser-check.test.mjs`
+- **Thẻ:** `playwright`, `charset`, `race`, `gate`, `flaky-test`
+
+<a id="2026-12-24-short-title-wraps-beside-picture-in-notice"></a>
+### 2026-12-24-short-title-wraps-beside-picture-in-notice — Tiêu đề ngắn của khối tối lúc trống và lúc lỗi xuống hai dòng ở 360 px vì đứng cạnh hình
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `visual-hierarchy-gap`
+- **Phát hiện bởi:** Gate (typecheck, lint, build, CI)
+- **Khu vực:** decks, shell
+- **Triệu chứng:**
+  /decks chưa có bộ nào, 360 px: "Chưa có bộ thẻ nào" thành hai dòng, dòng cuối "bộ thẻ nào".
+- **Nguyên nhân trực tiếp:**
+  `StageNotice` đặt tiêu đề trong cột cạnh hình 96 px, nên ở 360 px tiêu đề chỉ còn khoảng 180 px.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao tiêu đề xuống dòng? Cột chữ hẹp vì hình chiếm một phần bề rộng khối.
+  2. Vì sao dùng cột đó? `StageNotice` chép khung của khối có dữ liệu, nơi tiêu đề là tên dài và được phép nhiều dòng.
+  3. Vì sao 36 ca đo trước đó không thấy? Script đếm khối tối chỉ kiểm chữ bị cắt và phần tử lòi ra ngoài, không kiểm chữ ngắn bị xuống dòng.
+  4. Vì sao không ai thấy khi nhìn ảnh? Hai dòng vẫn đọc được nên không bị coi là lỗi; luật của verify:screen mới định nghĩa đó là lỗi.
+- **Nguyên nhân gốc:**
+  Script đo riêng cho việc này không dùng lại các luật chữ có sẵn của verify:screen, nên các ca nó báo đạt chưa qua luật xuống dòng.
+- **Cách sửa:**
+  Dưới 768 px tiêu đề của `StageNotice` chiếm cả bề rộng khối, hình đứng cạnh câu dẫn. Từ 768 px giữ nguyên hình bên phải.
+- **Phát hiện thế nào:**
+  verify:site cả site, luật short-heading-wraps.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Mọi khối báo trống, lỗi, ngoại tuyến, đã xong của 7 mục menu dưới 768 px.
+  - Đã kiểm: Lượt cả site trước khi sửa đỏ ở /decks, /exams, /stories, /ebooks. Sau khi sửa: 23/23 dòng của các route liên quan sạch (verify:screen --final yes); 36 trạng thái ở 360 px tiếng Việt, Anh, Hàn không còn tiêu đề nào xuống dòng ở cỡ chữ thường. (`apps/web/src/shared/ui/stage-notice.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `script đo 36 ca (7 mục menu × mọi trạng thái) có thêm luật chữ của scripts/verify-screen-wrap.mjs, 360 px, tiếng Việt, Anh, Hàn`
+  - `fixed` apps/web/src/l10n/messages/decks.ts: Chín tiêu đề trống, lỗi, ngoại tuyến của Học, Bộ thẻ, Luyện thi, Sách, Lớp học vẫn dài hơn 288 px; rút gọn chuỗi (ví dụ "Không đọc được bộ thẻ", "Chưa có sách nào", "Could not load classes").
+  - `fixed` apps/web/src/features/home/ui/home-next.tsx: Cùng lượt đo bắt được tiêu đề việc ở /study nhảy 14 px khi lướt vì canh giữa theo hình; nay canh từ trên như main.
+  - `not_applicable` cỡ chữ Rất lớn ở 360 px: Tiêu đề xuống hai dòng cân nhau khi người dùng tự phóng chữ; verify:site đo cỡ thường.
+- **Phòng ngừa:**
+  - `test`: Test của StageNotice giữ tiêu đề rộng hết khối và hình ở hàng của câu dẫn trên điện thoại. (`apps/web/src/shared/ui/stage-notice.test.tsx`)
+  - `process`: Script đo tạm một màn dùng lại hàm của scripts/verify-screen-*.mjs thay vì chỉ kiểm một điều.
+- **File liên quan:** `apps/web/src/shared/ui/stage-notice.tsx`, `apps/web/src/features/home/ui/home-next.tsx`
+- **Tham chiếu:** PR #35
+- **Thẻ:** `dark-block`, `heading`, `wrap`, `phone`
+
+<a id="2026-12-24-toast-hidden-behind-dialog-scrim"></a>
+### 2026-12-24-toast-hidden-behind-dialog-scrim — Toast hiện khi hộp thoại đang mở bị lớp mờ của hộp thoại che, không đọc được
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `default-behaviour-unoverridden`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** components-ui
+- **Người dùng nói:**
+  > Có lỗi, nhưng show toast ở nền, đọc không thấy, mà cũng không xuất bản được
+- **Triệu chứng:**
+  Ở hộp "Xuất bản sách" trên điện thoại, RPC lỗi thì toast "Không lưu được thay đổi" hiện dưới lớp mờ nên không đọc được. Xảy ra với mọi toast hiện khi AlertDialog, Dialog hoặc Sheet đang mở.
+- **Nguyên nhân trực tiếp:**
+  ToastViewport và lớp mờ của AlertDialog, Dialog, Sheet cùng z-50. Portal của hộp thoại gắn vào body sau portal của toast nên vẽ đè lên.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Cùng z-index thì thứ tự DOM quyết định, mà Toaster gắn một lần khi app mở còn hộp thoại gắn mỗi lần mở.
+  2. components/ui giữ z-50 mặc định của shadcn cho mọi lớp nổi, không có thứ bậc giữa toast và hộp thoại.
+  3. Không có test hay lượt đo nào mở hộp thoại rồi làm hành động thất bại, nên tổ hợp toast cùng hộp thoại chưa từng được nhìn.
+- **Nguyên nhân gốc:**
+  Mặc định z-50 chung của các lớp nổi được giữ nguyên mà không quyết định lớp nào phải nằm trên khi cùng hiện.
+- **Cách sửa:**
+  ToastViewport dùng z-60, trên mọi lớp nổi khác của app (đều z-50).
+- **Phát hiện thế nào:**
+  Chủ dự án gửi ảnh chụp trên điện thoại. Tái hiện bằng verify:screen, bấm "Xuất bản sách > Xuất bản sách" với RPC không có fixture.
+- **Vì sao lọt qua các kiểm tra:**
+  Test của màn chỉ kiểm toast có trong DOM; jsdom không vẽ nên không thấy bị che. verify:screen đo hộp xác nhận nhưng không đi qua bước lỗi sau khi xác nhận.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Mọi toast của app, chỉ khi có lớp nổi khác đang mở.
+  - Đã kiểm: toast.test.tsx (AlertDialog, Dialog, Sheet) đỏ trước, xanh sau. verify:screen hộp xuất bản ở trạng thái lỗi, 360 và 1440, sáng và tối; đã mở ảnh xem. (`apps/web/src/components/ui/toast.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "z-(50|60|\\[)" apps/web/src --glob '*.tsx'`
+  - Kết luận: Các lớp nổi còn lại (select, popover, menu, combobox, tooltip) mở từ trong hộp thoại nên gắn sau và nằm trên đúng ý; chỉ toast được gắn trước.
+- **Phòng ngừa:**
+  - `test`: Toast nằm trên lớp mờ và nội dung của AlertDialog, Dialog, Sheet; đóng toast không đóng hộp thoại. (`apps/web/src/components/ui/toast.test.tsx`)
+- **File liên quan:** `apps/web/src/components/ui/toast.tsx`, `apps/web/src/components/ui/toast.test.tsx`
+- **Thẻ:** `toast`, `z-index`, `dialog`
 
 ## Ý nghĩa các giá trị
 

@@ -29,7 +29,7 @@ Chọn theo tác động thực tế lên code, không theo từ khoá; không c
 
 | Skill / nguồn | Dùng khi |
 |---|---|
-| `ui` (`.claude/skills/ui/SKILL.md`; luật ở `DESIGN.md`) | Mọi việc giao diện: dựng, sửa, redesign, review màn, component, theme, ảnh. Điều khiển chỉ dùng component trong `components/ui` của `apps/web/src`, xem component có sẵn trước khi dùng, không đoán prop; luật viết code ở [`docs/architecture/shadcn-rules.md`](docs/architecture/shadcn-rules.md). Vẽ SVG 3D: `tactile-clay-svg` (chỉ cách vẽ) |
+| `ui` (`.claude/skills/ui/SKILL.md`; luật ở `DESIGN.md`) | Mọi việc giao diện: dựng, sửa, redesign, review màn, component, theme, ảnh. Điều khiển chỉ dùng component trong `components/ui` của `apps/web/src`, xem component có sẵn trước khi dùng, không đoán prop; luật viết code ở [`docs/architecture/shadcn-rules.md`](docs/architecture/shadcn-rules.md). Vẽ minh hoạ SVG: `tactile-clay-svg` (chỉ cách vẽ) |
 | `vercel-react-best-practices` | Viết, sửa, review component, hook, luồng nạp dữ liệu React (app là Vite SPA: bỏ phần RSC/server/`next/*`) |
 | `modern-web-guidance` (không cài skill vì mô tả của nó đòi chạy cho mọi việc HTML/CSS; dùng CLI) | Chỉ khi phải dùng API nền tảng web mà shadcn không phủ (`Intl`, ngày giờ, sanitize HTML, hiệu năng tải). CLI ghim: `pnpm dlx modern-web-guidance@1.0.0 search "<từ khoá>" --skill-version 2026_11_09-5bcc021b < /dev/null` |
 | `webapp-testing` | Kiểm hành vi và giao diện trên trình duyệt thật bằng Playwright Node có sẵn (skill `agent-browser` tắt trong `.claude/settings.json` vì CLI của nó không được cài) |

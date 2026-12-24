@@ -1,5 +1,5 @@
 import type { EbookChapterDocument } from '@memox/ebook-templates/schema'
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 
 import type { LocalDatabase } from '@/infrastructure/powersync/use-local-database'
 import { createLogger } from '@/shared/logging/logger'
@@ -13,57 +13,22 @@ import {
   type DocumentBlockSlot,
 } from '../domain/reading-anchor'
 
+import { detectVisibleBlockSlot, findBlockElement, scrollToBlock } from './ebook-anchor-dom'
+
 const log = createLogger('ebook-reading-anchor')
 const DEFAULT_SCROLL_DEBOUNCE_MS = 400
-const VIEWPORT_TOP_ANCHOR_PX = 160
-const VIEWPORT_BOTTOM_TOLERANCE_PX = 4
+const HELD_SCROLL_TOLERANCE_PX = 4
 
-function isMeasuredRect(rect: DOMRect): boolean {
-  return !(rect.height === 0 && rect.top === 0 && rect.bottom === 0)
+interface HeldPlace {
+  chapterKey: string
+  slot: DocumentBlockSlot
+  scrollY: number
 }
 
-function isAtDocumentBottom(viewportHeight: number): boolean {
-  const root = window.document.documentElement
-  if (root === null || viewportHeight <= 0) return false
-  const scrollHeight = root.scrollHeight
-  return scrollHeight > viewportHeight && window.scrollY + viewportHeight >= scrollHeight - VIEWPORT_BOTTOM_TOLERANCE_PX
-}
-
-function isLastBlockReached(lastSlot: DocumentBlockSlot): boolean {
-  const lastElement = window.document.querySelector(`[data-block="${lastSlot.blockId}"]`)
-  if (lastElement === null) return false
-  const lastRect = lastElement.getBoundingClientRect()
-  if (!isMeasuredRect(lastRect)) return false
-  const viewportHeight = window.innerHeight
-  if (viewportHeight <= 0) return false
-  return lastRect.bottom <= viewportHeight + VIEWPORT_BOTTOM_TOLERANCE_PX || isAtDocumentBottom(viewportHeight)
-}
-
-function detectVisibleBlockSlot(blocks: readonly DocumentBlockSlot[]): DocumentBlockSlot | null {
-  if (blocks.length === 0 || typeof window === 'undefined') return blocks[0] ?? null
-  const lastSlot = blocks[blocks.length - 1]
-  if (lastSlot !== undefined && isLastBlockReached(lastSlot)) return lastSlot
-  let best: DocumentBlockSlot | null = null
-  let sawMeasuredRect = false
-
-  for (const slot of blocks) {
-    const element = window.document.querySelector(`[data-block="${slot.blockId}"]`)
-    if (element === null) continue
-    const rect = element.getBoundingClientRect()
-    if (!isMeasuredRect(rect)) continue
-    sawMeasuredRect = true
-    if (rect.top <= VIEWPORT_TOP_ANCHOR_PX) {
-      best = slot
-    } else if (best === null && rect.bottom > 0) {
-      best = slot
-      break
-    } else {
-      break
-    }
-  }
-
-  if (!sawMeasuredRect) return null
-  return best ?? blocks[0] ?? null
+function readPlace(held: HeldPlace | null, chapterKey: string, blocks: readonly DocumentBlockSlot[]): DocumentBlockSlot | null {
+  const readerHasNotMoved =
+    held !== null && held.chapterKey === chapterKey && Math.abs(window.scrollY - held.scrollY) <= HELD_SCROLL_TOLERANCE_PX
+  return readerHasNotMoved ? held.slot : detectVisibleBlockSlot(blocks)
 }
 
 interface ChapterAnchorTarget {
@@ -84,10 +49,12 @@ export interface UseEbookReadingAnchorOptions {
   document: EbookChapterDocument | null
   savedProgress: EbookChapterProgress | null
   scrollDebounceMs?: number
+  layoutSettled?: boolean
 }
 
 export interface UseEbookReadingAnchorResult {
   persistPageAnchor: (pageId: string | null) => void
+  initialTargetPageId: string | null
 }
 
 export function useEbookReadingAnchor({
@@ -99,9 +66,15 @@ export function useEbookReadingAnchor({
   document,
   savedProgress,
   scrollDebounceMs = DEFAULT_SCROLL_DEBOUNCE_MS,
+  layoutSettled = true,
 }: UseEbookReadingAnchorOptions): UseEbookReadingAnchorResult {
   const blocks = useMemo(() => (document === null ? [] : collectDocumentBlocks(document)), [document])
+  const initialTargetPageId = useMemo(
+    () => (document === null ? null : (resolveReadingAnchor(document, savedProgress)?.pageId ?? null)),
+    [document, savedProgress],
+  )
   const restoredKeyRef = useRef<string | null>(null)
+  const heldPlaceRef = useRef<HeldPlace | null>(null)
   const lastSavedKeyRef = useRef<string | null>(null)
   const highestPctByChapterRef = useRef<Map<string, number>>(new Map())
   const activeSlotByChapterRef = useRef<Map<string, DocumentBlockSlot>>(new Map())
@@ -166,8 +139,9 @@ export function useEbookReadingAnchor({
 
     const finalizeRestore = (targetElement: Element | null) => {
       if (restoredKeyRef.current === chapterKey) return
-      if (targetElement !== null && 'scrollIntoView' in targetElement && typeof targetElement.scrollIntoView === 'function') {
-        targetElement.scrollIntoView({ block: 'start' })
+      if (targetElement !== null) {
+        scrollToBlock(targetElement)
+        heldPlaceRef.current = { chapterKey, slot: initialSlot, scrollY: window.scrollY }
       }
       restoredKeyRef.current = chapterKey
       lastSavedKeyRef.current = null
@@ -181,7 +155,7 @@ export function useEbookReadingAnchor({
       return
     }
 
-    const immediateElement = window.document.querySelector(`[data-block="${resolved.blockId}"]`)
+    const immediateElement = findBlockElement(resolved.blockId)
     if (immediateElement !== null) {
       finalizeRestore(immediateElement)
       return
@@ -189,7 +163,7 @@ export function useEbookReadingAnchor({
 
     let rafId: number | null = null
     const tryFindAndRestore = (): boolean => {
-      const element = window.document.querySelector(`[data-block="${resolved.blockId}"]`)
+      const element = findBlockElement(resolved.blockId)
       if (element === null) return false
       finalizeRestore(element)
       return true
@@ -218,8 +192,20 @@ export function useEbookReadingAnchor({
     }
   }, [blocks, chapterId, database, document, ebookId, persistSlotFor, revisionId, savedProgress, userId])
 
+  useLayoutEffect(() => {
+    const chapterKey = `${chapterId}:${revisionId ?? ''}`
+    if (!layoutSettled || restoredKeyRef.current !== chapterKey) return
+    const slot = activeSlotByChapterRef.current.get(chapterId)
+    if (slot === undefined || slot.blockPosition === 0) return
+    const element = findBlockElement(slot.blockId)
+    if (element === null) return
+    scrollToBlock(element)
+    heldPlaceRef.current = { chapterKey, slot, scrollY: window.scrollY }
+  }, [chapterId, layoutSettled, revisionId])
+
   useEffect(() => {
     if (document === null || blocks.length === 0 || typeof window === 'undefined') return
+    const chapterKey = `${chapterId}:${revisionId ?? ''}`
     const target: ChapterAnchorTarget = { database, userId, ebookId, chapterId, revisionId, blocks }
     const timers: { save: ReturnType<typeof setTimeout> | null } = { save: null }
 
@@ -228,8 +214,9 @@ export function useEbookReadingAnchor({
         clearTimeout(timers.save)
         timers.save = null
       }
+      if (restoredKeyRef.current !== chapterKey) return
       const visible =
-        detectVisibleBlockSlot(target.blocks) ??
+        readPlace(heldPlaceRef.current, chapterKey, target.blocks) ??
         activeSlotByChapterRef.current.get(target.chapterId) ??
         target.blocks[0]
       if (visible !== undefined && visible !== null) {
@@ -238,7 +225,8 @@ export function useEbookReadingAnchor({
     }
 
     const onScroll = () => {
-      const visible = detectVisibleBlockSlot(target.blocks)
+      if (restoredKeyRef.current !== chapterKey) return
+      const visible = readPlace(heldPlaceRef.current, chapterKey, target.blocks)
       if (visible !== null) activeSlotByChapterRef.current.set(target.chapterId, visible)
       if (timers.save !== null) clearTimeout(timers.save)
       timers.save = setTimeout(flushVisible, scrollDebounceMs)
@@ -271,5 +259,5 @@ export function useEbookReadingAnchor({
     [blocks, chapterId, database, document, ebookId, persistSlotFor, revisionId, userId],
   )
 
-  return { persistPageAnchor }
+  return { persistPageAnchor, initialTargetPageId }
 }

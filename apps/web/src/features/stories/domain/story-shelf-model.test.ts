@@ -74,4 +74,24 @@ describe('buildStoryShelf', () => {
     expect(model.levels).toEqual(['Sơ cấp 2'])
     expect(model.tags).toEqual([])
   })
+
+  it('keeps the most recent unfinished story on the stage, with when it was read', () => {
+    const stories = [story('a', { inLibrary: true }), story('b', { inLibrary: true })]
+    const model = buildStoryShelf({ stories, continueReading: [reading('a', { isFinished: true, percent: 100 }), reading('b', { readAt: '2026-12-20T00:00:00.000Z' })], facets, filter: NO_FILTER, coverUrls: {} })
+    expect(model.stage).toMatchObject({ kind: 'continue', readAt: '2026-12-20T00:00:00.000Z', story: { id: 'b', reading: { chapterId: 'b-c3', percent: 25 } } })
+  })
+
+  it('invites the first library story never opened, then the newest never opened, never one without chapters (ST-C-READ-START)', () => {
+    const finished = (id: string) => reading(id, { isFinished: true, percent: 100 })
+    const pick = (stories: StorySummary[], continueReading: ContinueReadingStory[], openedIds: string[] = []) => buildStoryShelf({ stories, continueReading, openedIds, facets, filter: NO_FILTER, coverUrls: {} }).stage
+    expect(pick([story('a'), story('b', { inLibrary: true }), story('c', { inLibrary: true })], [finished('b')])).toMatchObject({ kind: 'start', inLibrary: true, story: { id: 'c' } })
+    expect(pick([story('a'), story('b'), story('c', { inLibrary: true })], [finished('c')], ['a'])).toMatchObject({ kind: 'start', inLibrary: false, story: { id: 'b' } })
+    expect(pick([story('a', { inLibrary: true, chapterCount: 0 }), story('c')], [])).toMatchObject({ inLibrary: false, story: { id: 'c' } })
+    expect(pick([story('a')], [finished('a')])).toBeNull()
+  })
+
+  it('keeps the stage whatever the filters say', () => {
+    const model = buildStoryShelf({ stories: [story('a', { isLearnable: false }), story('b')], continueReading: [], facets, filter: { ...NO_FILTER, learnableOnly: true }, coverUrls: {} })
+    expect(model.stage).toMatchObject({ kind: 'start', story: { id: 'a' } })
+  })
 })

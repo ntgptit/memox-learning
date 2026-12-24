@@ -69,6 +69,7 @@ export interface EbookChapterRow {
   ebook_id: string
   chapter_number: number
   title: string
+  title_translations: string | null
   page_label_range: string | null
   published_revision_id: string | null
   estimated_size_bytes: number | null

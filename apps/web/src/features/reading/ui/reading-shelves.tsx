@@ -84,7 +84,7 @@ export function BookShelves({ model, search, bookCovers, onRetryBooks }: Omit<Re
   const t = useT()
   if (model.books === null) return null
   if (model.books.status === 'loading') return <ShelfSkeleton />
-  if (model.books.status === 'error') return <PartError title={t('ebooks.shelf.loadError')} body={t('ebooks.shelf.loadErrorBody')} onRetry={onRetryBooks} />
+  if (model.books.status === 'error') return model.stage.kind === 'error' ? null : <PartError title={t('ebooks.shelf.loadError')} body={t('ebooks.shelf.loadErrorBody')} onRetry={onRetryBooks} />
   const overview = model.kind === null
   return model.books.shelves.map((shelf) => (
     <Shelf key={shelf.id} title={shelf.title === '' ? t('nav.ebooks') : shelf.title} more={overview && (model.tab === 'discover' || shelf.books.length > OVERVIEW_LIMIT) ? { kind: 'book', search } : null}>
@@ -99,7 +99,7 @@ export function StoriesShelf({ model, search, onRetryStories }: Pick<ReadingShel
   const t = useT()
   if (model.stories === null) return null
   if (model.stories.status === 'loading') return <ShelfSkeleton />
-  if (model.stories.status === 'error') return <PartError title={t('story.error.title')} body={t('story.error.body')} onRetry={onRetryStories} />
+  if (model.stories.status === 'error') return model.stage.kind === 'error' ? null : <PartError title={t('story.error.title')} body={t('story.error.body')} onRetry={onRetryStories} />
   if (model.stories.items.length === 0) return null
   const overview = model.kind === null
   return (

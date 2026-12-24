@@ -64,7 +64,7 @@ export function HelpView({ topics, firstTopic, chatEnabled }: HelpViewProps) {
   return (
     <StagePageShell
       band={
-        <div className="flex max-w-3xl flex-col gap-2 px-4 pt-4 pb-6 md:px-10 md:pt-8 md:pb-10">
+        <div className="flex max-w-3xl flex-col gap-2 px-4 pt-4 md:px-10 md:pt-8">
           <h1 data-part="h1" aria-label={t('help.title')} className="text-balance type-display text-foreground">
             {glueLastWord(t('help.title'))}
           </h1>

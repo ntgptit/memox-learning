@@ -34,16 +34,21 @@ export function ExamResultView({ status, online, onRetry, result, recent, trialS
   if (status !== 'ready' || result === null) {
     return (
       <StagePageShell
+        surface="stage"
         launchState={status}
         ariaBusy={status === 'loading' || undefined}
         tone="exam"
         bandClassName="px-4 pt-4 pb-8 md:px-10 md:pt-8 md:pb-12"
         band={
-          <div aria-hidden="true" className="flex flex-col gap-3">
-            <Skeleton className="h-5 w-48" />
-            <Skeleton className="h-14 w-40" />
-            <Skeleton className="h-11 w-64" />
-          </div>
+          status === 'error' ? (
+            <h1 className="type-display text-foreground">{t('exam.result.title')}</h1>
+          ) : (
+            <div aria-hidden="true" className="flex flex-col gap-3">
+              <Skeleton className="h-5 w-48" />
+              <Skeleton className="h-14 w-40" />
+              <Skeleton className="h-11 w-64" />
+            </div>
+          )
         }
         bodyClassName="gap-6 pt-6 md:pt-8"
       >
@@ -66,9 +71,10 @@ export function ExamResultView({ status, online, onRetry, result, recent, trialS
   const hasTiming = result.questions.some((question) => question.timeMs > 0)
   return (
     <StagePageShell
+      surface="stage"
       launchState={status}
       tone="exam"
-      bandClassName={hasTray ? 'px-4 pt-4 pb-10 md:px-10 md:pt-8 md:pb-14' : 'px-4 pt-4 pb-6 md:px-10 md:pt-8 md:pb-8'}
+      bandClassName={hasTray ? 'px-4 pt-4 pb-6 md:px-10 md:pt-8 md:pb-14' : 'px-4 pt-4 pb-6 md:px-10 md:pt-8 md:pb-8'}
       band={
         <ExamScoreSheet
           result={result}
