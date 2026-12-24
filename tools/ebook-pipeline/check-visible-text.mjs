@@ -262,10 +262,10 @@ function collectBlockStrings(list, pageId, block, enTranslations, isInExerciseFr
           } else if (cell.cellId) {
             const enCell = enTranslations[`cell:${blockId}:${cell.cellId}`]
             if (enCell) {
-              // An unmarked empty cell shows its English text in both languages (UO2-3); a marked one shows the picked language.
+              // An empty cell shows the picked language only (ADR 0013, which replaces UO2-3).
               pushExpected(list, pageId, blockId, `payload.rows[${ri}].cells[${ci}].emptySourceEn`, enCell, {
                 splitLines: true,
-                langScope: 'all',
+                langScope: explained.has(`cell:${blockId}:${cell.cellId}`) ? 'all' : 'en',
               })
             }
           }

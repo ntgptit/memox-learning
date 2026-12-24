@@ -41,11 +41,6 @@ export function renderCueTableCell(
         alwaysShow: !hasText,
       })
     : undefined
-  const emptySourceEn =
-    !hasText && cell.cellId && host.translationLang !== 'en'
-      ? host.sourceTranslations?.['en']?.[translationKey.cell(blockId, cell.cellId)]?.trim()
-      : undefined
-  const showEmptySourceEn = Boolean(emptySourceEn && emptySourceEn !== cellTranslation)
   const cellAttrs = cell.cellId ? explanationAttrs(host, translationKey.cell(blockId, cell.cellId)) : {}
   const displayText = opts?.joinLeadingDash ? joinLeadingDash(cell.text) : cell.text
   const imgSrc = cell.assetId ? host.resolveMediaUrl(cell.assetId) : null
@@ -83,7 +78,7 @@ export function renderCueTableCell(
     ) : null
 
   const hasSpeakers = cell.lines?.some((line) => line.speaker !== undefined) ?? false
-  const hasExtras = Boolean(cell.assetId || cell.lines?.length || cellTranslation || showEmptySourceEn)
+  const hasExtras = Boolean(cell.assetId || cell.lines?.length || cellTranslation)
   if (!hasExtras) return cell.audioCue ? mainLine : withFloor(cell.text, opts?.floor, mainLine)
 
   return (
@@ -169,17 +164,12 @@ export function renderCueTableCell(
           })}
         </div>
       ) : null}
-      {showEmptySourceEn && emptySourceEn ? (
-        <span data-cell-source-empty="true" lang="en" className="whitespace-pre-line text-pretty text-sm">
-          {renderInlineEmphasis(emptySourceEn)}
-        </span>
-      ) : null}
       {cellTranslation ? (
         <span
           data-cell-source-empty={!hasText ? 'true' : undefined}
           lang={cell.cellId ? translationLangOf(host, translationKey.cell(blockId, cell.cellId)) : host.translationLang}
           className={
-            hasText || showEmptySourceEn
+            hasText
               ? 'eb-muted-ink whitespace-pre-line text-pretty text-xs font-normal'
               : 'whitespace-pre-line text-pretty text-sm'
           }
