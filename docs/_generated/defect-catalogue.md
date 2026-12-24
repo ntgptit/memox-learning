@@ -14,16 +14,17 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 42 | 4 | 11 | 34 | 13 | 104 |
+| Lỗi kỹ thuật | 43 | 4 | 11 | 34 | 16 | 108 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 3 | 5 |
-| **Tổng** | **44** | **4** | **11** | **34** | **16** | **109** |
+| **Tổng** | **45** | **4** | **11** | **34** | **19** | **113** |
 
-Chưa sửa (`OPEN`): **7**.
+Chưa sửa (`OPEN`): **8**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **109/109** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **113/113** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
+| [2026-12-24-ebook-chapter-studio-media-status-forbidden](#2026-12-24-ebook-chapter-studio-media-status-forbidden) | Màn soạn chương ebook đọc thẳng media_assets nên trạng thái media và xuất bản chương có media bị 403 | verification-gap | major | OPEN | agent |
 | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size) | Lượt đêm 2026-12-22 đỏ ở test đo thời gian, ebook-art-gen và 59 dòng đo giao diện | verification-gap | minor | OPEN | gate |
 | [2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut) | Ô tìm ở trang hỗ trợ của admin cắt chữ gợi ý "Tìm theo tên hoặc e-mail" ở 1440 px | ui-regression | minor | OPEN | agent |
 | [2026-12-23-curated-heading-wraps-and-band-spacing](#2026-12-23-curated-heading-wraps-and-band-spacing) | Màn Bộ thẻ mẫu, tiêu đề trạng thái trống xuống dòng ở chữ Rất lớn và khoảng cách trong dải tối lệch ở 768 px | ui-regression | minor | OPEN | agent |
@@ -89,6 +90,10 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-notifications-heading-squeezed-by-actions](#2026-12-23-notifications-heading-squeezed-by-actions) | Trang Thông báo từ 768 px, cột tiêu đề bị ép về 0 px, dòng "2 thông báo chưa đọc" gãy mỗi từ một dòng và nằm dưới nút "Đánh dấu tất cả đã đọc"; máy đo báo sạch | ui-regression | major | FIXED | agent |
 | [2026-12-23-reader-redraws-whole-chapter-on-scroll](#2026-12-23-reader-redraws-whole-chapter-on-scroll) | Trình đọc truyện vẽ lại cả chương ở mỗi nhịp cuộn, chương dài cuộn giật | performance | major | FIXED | agent |
 | [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds) | Mở chương truyện rất chậm khi truyện nằm trong thư viện, LEFT JOIN tới view PowerSync quét cả bảng | performance | major | FIXED | user |
+| [2026-12-24-ebook-chapter-studio-media-status-forbidden](#2026-12-24-ebook-chapter-studio-media-status-forbidden) | Màn soạn chương ebook đọc thẳng media_assets nên trạng thái media và xuất bản chương có media bị 403 | verification-gap | major | OPEN | agent |
+| [2026-12-24-ebook-publish-client-shipped-before-migration](#2026-12-24-ebook-publish-client-shipped-before-migration) | Nút Xuất bản sách lên production trước khi RPC của nó có trên Supabase | verification-gap | major | FIXED | user |
+| [2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table) | Nút Xuất bản sách đọc thẳng media_assets, bảng client không có quyền, nên không bao giờ gọi tới RPC | verification-gap | major | FIXED | user |
+| [2026-12-24-toast-hidden-behind-dialog-scrim](#2026-12-24-toast-hidden-behind-dialog-scrim) | Toast hiện khi hộp thoại đang mở bị lớp mờ của hộp thoại che, không đọc được | ui-regression | major | FIXED | user |
 | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second) | Cả màn làm bài vẽ lại mỗi giây theo đồng hồ | performance | minor | FIXED | agent |
 | [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) | Icon buttons and mastery indicator in deck card list had no visible tooltips on hover | a11y | minor | FIXED | user |
 | [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row) | Điền ở Học mới: "Tôi quên" không lưu khi thẻ thiếu dòng card_progress | data-integrity | minor | FIXED | agent |
@@ -161,7 +166,10 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll) | Nút sang chương sau của trình đọc truyện mở chương mới ở cuối trang hoặc chỗ đọc cũ, không ở đầu trang | ui-regression | major | FIXED | user | Fix nút sang chương mới thì phải hiển thị vị trí đầu page. | Test của useReadingAnchor chỉ kiểm việc về đúng chỗ đã lưu; không test nào mở chương từ một trang đang cuộn sâu, và e2e đang tắt. |
 | [2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position) | Chương truyện đã đọc xong bị tính lại theo chỗ đọc hiện tại, tới cuối chương rồi cuộn lên thì mất dấu đã đọc | rule-gap | major | FIXED | user | Việc tính là đã đọc xong thì không tính lại. Chỉ cần đi đến cuối chương lần đầu thì đã tính lad đọc xong. Đùng tính lại… | Test chỉ kiểm chương được đánh dấu khi người đọc dừng ở cuối, và % khi chương đang đọc dở; không ca nào quay ngược lên hay đọc lại chương đã xong. |
 | [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds) | Mở chương truyện rất chậm khi truyện nằm trong thư viện, LEFT JOIN tới view PowerSync quét cả bảng | performance | major | FIXED | user | Kiến trúc load truyện của backend đang có vấn đề, load rất chậm. Điều tra nguyên nhân | Test repository dựng bảng thật với vài dòng, không phải view trên JSON của PowerSync, nên không lộ query plan và luôn nhanh. packaged-sql chỉ kiểm câu biên dịc… |
+| [2026-12-24-ebook-publish-client-shipped-before-migration](#2026-12-24-ebook-publish-client-shipped-before-migration) | Nút Xuất bản sách lên production trước khi RPC của nó có trên Supabase | verification-gap | major | FIXED | user | Có lỗi, nhưng show toast ở nền, đọc không thấy, mà cũng không xuất bản được | pnpm gate chạy trên PostgreSQL cục bộ đã có migration, không so với project thật. |
+| [2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table) | Nút Xuất bản sách đọc thẳng media_assets, bảng client không có quyền, nên không bao giờ gọi tới RPC | verification-gap | major | FIXED | user | Chưa publish được, điều tra log | pnpm gate không chạy client thật với quyền thật; verify:screen dùng RPC và bảng giả; e2e đang tắt. |
 | [2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed](#2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed) | Màn trên menu mất khối tối khi trống, khi lỗi, khi ngoại tuyến (Bộ thẻ, Luyện thi, Sách, Truyện, Lớp học, Học) | scope-miss | major | FIXED | user | Về vùng tối, đã đảm bảo 100% rằng các màn hình trên menu đã có vùng tối đúng không? / Phải làm. Cấm được lười | Bản thiết kế của từng hub viết sẵn ngoại lệ cho trạng thái trống nên test và ảnh làm theo ngoại lệ đó. Báo cáo gửi chủ dự án chỉ có ảnh màn có dữ liệu, không n… |
+| [2026-12-24-toast-hidden-behind-dialog-scrim](#2026-12-24-toast-hidden-behind-dialog-scrim) | Toast hiện khi hộp thoại đang mở bị lớp mờ của hộp thoại che, không đọc được | ui-regression | major | FIXED | user | Có lỗi, nhưng show toast ở nền, đọc không thấy, mà cũng không xuất bản được | Test của màn chỉ kiểm toast có trong DOM; jsdom không vẽ nên không thấy bị che. verify:screen đo hộp xác nhận nhưng không đi qua bước lỗi sau khi xác nhận. |
 | [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips) | Icon buttons and mastery indicator in deck card list had no visible tooltips on hover | a11y | minor | FIXED | user | item icon trong màn hình chả có tooltip gì? đọc người dùng cả hiểu gì | Unit tests and axe checks only verified `aria-label` (for screen readers) and click handlers, never checking whether sighted users get visible tooltips on hove… |
 | [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales) | Thẻ hiện mức thuộc 5 nấc cạnh hộp ôn 1..7, và số nấc khác nhau giữa danh sách thẻ và Tiến độ | rule-ambiguity | minor | FIXED | user | Dự án có vẻ đang có lẫn lộn giữa 2 khái niệm 5 nấc và 7 box trong app. Thiết kế ban đầu là 7box | Test của từng công thức chỉ kiểm công thức đó, không test nào so cùng một thẻ giữa hai màn; test của danh sách thẻ khẳng định "Hộp 1" và "0 nấc" cùng lúc mà co… |
 | [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced) | Nút đặt lại tiến độ chương nằm xấu ở cuối hàng, ngang hàng với mũi tên và lặp ở mọi dòng | ui-regression | minor | FIXED | user | Cái vị trí nút reset đặt xấu thế? | Agent có xem ảnh 360 px nhưng dữ liệu mẫu chỉ có vài chương đã đọc và tên ngắn, và chỉ soát thẳng hàng, vùng chạm, tràn; không soát việc phụ có nổi bằng việc c… |
@@ -179,17 +187,17 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 
 | Pattern | Đã gặp | Mục |
 |---|---|---|
-| `default-behaviour-unoverridden` | 10 · **lặp lại** | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background), [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking), [2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics](#2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics), [2026-12-23-exam-hub-button-jumps-when-sheet-hides](#2026-12-23-exam-hub-button-jumps-when-sheet-hides), [2026-12-23-kgiu-compare-card-criteria-mixed-layout](#2026-12-23-kgiu-compare-card-criteria-mixed-layout), [2026-12-23-kgiu-table-lines-follow-cell-order-not-column](#2026-12-23-kgiu-table-lines-follow-cell-order-not-column), [2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll), [2026-12-23-notifications-heading-squeezed-by-actions](#2026-12-23-notifications-heading-squeezed-by-actions), [2026-12-24-ebook-reading-mode-long-string-overflows](#2026-12-24-ebook-reading-mode-long-string-overflows), [2026-12-24-empty-text-touches-card-edge-on-phone](#2026-12-24-empty-text-touches-card-edge-on-phone) |
+| `default-behaviour-unoverridden` | 11 · **lặp lại** | [2026-12-21-exam-audio-plays-in-background](#2026-12-21-exam-audio-plays-in-background), [2026-12-22-back-leaves-exam-without-asking](#2026-12-22-back-leaves-exam-without-asking), [2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics](#2026-12-23-ebook-core-table-rowspan-headers-and-footer-semantics), [2026-12-23-exam-hub-button-jumps-when-sheet-hides](#2026-12-23-exam-hub-button-jumps-when-sheet-hides), [2026-12-23-kgiu-compare-card-criteria-mixed-layout](#2026-12-23-kgiu-compare-card-criteria-mixed-layout), [2026-12-23-kgiu-table-lines-follow-cell-order-not-column](#2026-12-23-kgiu-table-lines-follow-cell-order-not-column), [2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll), [2026-12-23-notifications-heading-squeezed-by-actions](#2026-12-23-notifications-heading-squeezed-by-actions), [2026-12-24-ebook-reading-mode-long-string-overflows](#2026-12-24-ebook-reading-mode-long-string-overflows), [2026-12-24-empty-text-touches-card-edge-on-phone](#2026-12-24-empty-text-touches-card-edge-on-phone), [2026-12-24-toast-hidden-behind-dialog-scrim](#2026-12-24-toast-hidden-behind-dialog-scrim) |
 | `transient-state-as-stable` | 5 · **lặp lại** | [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused), [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card), [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers), [2026-12-23-ebook-answers-say-missing-media-while-loading](#2026-12-23-ebook-answers-say-missing-media-while-loading), [2026-12-23-ebook-progressive-mount-anchor-overwrite](#2026-12-23-ebook-progressive-mount-anchor-overwrite) |
 | `unstable-dependency-loop` | 1 | [2026-12-23-reader-redraws-whole-chapter-on-scroll](#2026-12-23-reader-redraws-whole-chapter-on-scroll) |
 | `shared-change-unchecked-consumers` | 9 · **lặp lại** | [2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility), [2026-12-23-ebook-core-drew-published-books-differently](#2026-12-23-ebook-core-drew-published-books-differently), [2026-12-23-ebook-kgiu-bullet-rule-outranked-volume](#2026-12-23-ebook-kgiu-bullet-rule-outranked-volume), [2026-12-23-ebook-kgiu-css-names-core-utility](#2026-12-23-ebook-kgiu-css-names-core-utility), [2026-12-23-ebook-kgiu-reading-lost-held-column](#2026-12-23-ebook-kgiu-reading-lost-held-column), [2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change), [2026-12-23-shared-shell-geometry-change-breaks-two-screens](#2026-12-23-shared-shell-geometry-change-breaks-two-screens), [2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360](#2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360), [2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background) |
-| `partial-rollout` | 16 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment), [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph), [2026-12-23-class-hub-five-type-sizes-on-phone](#2026-12-23-class-hub-five-type-sizes-on-phone), [2026-12-23-ebook-fill-line-breaks-dropped-in-lines](#2026-12-23-ebook-fill-line-breaks-dropped-in-lines), [2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale), [2026-12-23-ebook-kgiu-ui11-reading-details](#2026-12-23-ebook-kgiu-ui11-reading-details), [2026-12-23-ebook-reader-missing-resolve-media-meta](#2026-12-23-ebook-reader-missing-resolve-media-meta), [2026-12-23-kgiu-later-blank-of-translation-shrinks](#2026-12-23-kgiu-later-blank-of-translation-shrinks), [2026-12-23-kgiu-reading-mode-locks-wrong-answers](#2026-12-23-kgiu-reading-mode-locks-wrong-answers), [2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule](#2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule), [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs), [2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed](#2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed) |
+| `partial-rollout` | 17 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment), [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph), [2026-12-23-class-hub-five-type-sizes-on-phone](#2026-12-23-class-hub-five-type-sizes-on-phone), [2026-12-23-ebook-fill-line-breaks-dropped-in-lines](#2026-12-23-ebook-fill-line-breaks-dropped-in-lines), [2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale), [2026-12-23-ebook-kgiu-ui11-reading-details](#2026-12-23-ebook-kgiu-ui11-reading-details), [2026-12-23-ebook-reader-missing-resolve-media-meta](#2026-12-23-ebook-reader-missing-resolve-media-meta), [2026-12-23-kgiu-later-blank-of-translation-shrinks](#2026-12-23-kgiu-later-blank-of-translation-shrinks), [2026-12-23-kgiu-reading-mode-locks-wrong-answers](#2026-12-23-kgiu-reading-mode-locks-wrong-answers), [2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule](#2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule), [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs), [2026-12-24-ebook-publish-client-shipped-before-migration](#2026-12-24-ebook-publish-client-shipped-before-migration), [2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed](#2026-12-24-menu-screens-lose-dark-block-when-empty-or-failed) |
 | `bulk-edit-collateral` | 0 | — |
 | `contract-mismatch` | 7 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error), [2026-12-23-ebook-core-cue-table-cell-lines-row-key](#2026-12-23-ebook-core-cue-table-cell-lines-row-key), [2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading), [2026-12-23-kgiu-translation-button-and-drawing-disagree](#2026-12-23-kgiu-translation-button-and-drawing-disagree), [2026-12-23-pencil-turns-black-after-merge](#2026-12-23-pencil-turns-black-after-merge) |
 | `access-control-gap` | 0 | — |
 | `environment-assumption` | 8 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug), [2026-12-23-ebook-layout-check-defaults-to-one-machine](#2026-12-23-ebook-layout-check-defaults-to-one-machine), [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load), [2026-12-23-ebook-tests-race-volume-import](#2026-12-23-ebook-tests-race-volume-import), [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load), [2026-12-24-rpc-names-test-rereads-every-source-file](#2026-12-24-rpc-names-test-rereads-every-source-file), [2026-12-24-shared-worker-test-waits-on-misread-ellipsis](#2026-12-24-shared-worker-test-waits-on-misread-ellipsis) |
 | `evidence-misleading` | 8 · **lặp lại** | [2026-12-23-ebook-kgiu-compare-cards-wrong-column](#2026-12-23-ebook-kgiu-compare-cards-wrong-column), [2026-12-23-ebook-kgiu-item-picture-column-file-width](#2026-12-23-ebook-kgiu-item-picture-column-file-width), [2026-12-23-ebook-kgiu-width-percent-picture-capped](#2026-12-23-ebook-kgiu-width-percent-picture-capped), [2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector), [2026-12-23-ebook-print-check-shrinking-column](#2026-12-23-ebook-print-check-shrinking-column), [2026-12-23-ebook-strict-guard-stripped-keys](#2026-12-23-ebook-strict-guard-stripped-keys), [2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule](#2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule), [2026-12-24-locale-measurement-ran-in-vietnamese](#2026-12-24-locale-measurement-ran-in-vietnamese) |
-| `unmeasured-assumption` | 10 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced), [2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width), [2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip), [2026-12-23-ebook-kgiu-item-number-width](#2026-12-23-ebook-kgiu-item-number-width), [2026-12-23-ebook-kgiu-match-picture-overflow](#2026-12-23-ebook-kgiu-match-picture-overflow), [2026-12-23-ebook-kgiu-page-jump-lands-off-target](#2026-12-23-ebook-kgiu-page-jump-lands-off-target), [2026-12-23-kgiu-picture-legend-splits-word](#2026-12-23-kgiu-picture-legend-splits-word), [2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast](#2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast), [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds) |
+| `unmeasured-assumption` | 12 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced), [2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width), [2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip), [2026-12-23-ebook-kgiu-item-number-width](#2026-12-23-ebook-kgiu-item-number-width), [2026-12-23-ebook-kgiu-match-picture-overflow](#2026-12-23-ebook-kgiu-match-picture-overflow), [2026-12-23-ebook-kgiu-page-jump-lands-off-target](#2026-12-23-ebook-kgiu-page-jump-lands-off-target), [2026-12-23-kgiu-picture-legend-splits-word](#2026-12-23-kgiu-picture-legend-splits-word), [2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast](#2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast), [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds), [2026-12-24-ebook-chapter-studio-media-status-forbidden](#2026-12-24-ebook-chapter-studio-media-status-forbidden), [2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table) |
 | `requirement-misread` | 0 | — |
 | `visual-hierarchy-gap` | 7 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips), [2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs), [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges), [2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name), [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down), [2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment) |
 | `implicit-state-clobbered` | 1 | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) |
@@ -268,6 +276,8 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 - [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down): `apps/web/src/features/classes/ui/my-classes-view.tsx` — Như trên. (theo dõi: DESIGN.md)
 - [2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie): `packages/ebook-templates/src/volumes/topik/topik-2-recipe/kit/recipe.css` — Phát hiện TOPIK II có 175 phần tử .eb-text-underline ở unit-01 (và 2 ở unit-02, 36 ở unit-04, 1 ở unit-06) đổi theo thứ tự nạp CSS. Sách đang phát hành nên giữ nguyên trong legacy cap, báo chủ dự án quyết định. (theo dõi: packages/ebook-templates/tests/architecture-guard.test.ts)
 - [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs): `apps/web/src/features/ebooks/ui/ebook-shelf-card.tsx, ebook-shelf-hero.tsx (route /ebooks)` — Cùng cỡ cũ. Đo 2026-12-23 ở 1440 px, bìa 221 × 309 px, ô 221 × 403 px, khối đầu trang 408 px với bìa 240 × 336 px; ở 360 px ô 156 × 305 px. /ebooks là hub chưa làm lại; làm cùng công thức và cỡ ô của /stories khi tới lượt. (theo dõi: docs/plans/2026-12-23-stories-hub-stage-design.md)
+- [2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table): `apps/web/src/features/ebooks/hooks/use-admin-ebook-chapter.ts` — Xuất bản chương có media từ màn soạn JSON cũng đọc media_assets nên bị 403; cần một RPC trả trạng thái media (migration mới). (theo dõi: 2026-12-24-ebook-chapter-studio-media-status-forbidden)
+- [2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table): `apps/web/src/features/ebooks/hooks/use-admin-chapter-media.ts` — Danh sách trạng thái media của màn soạn chương bị 403 cùng lý do. (theo dõi: 2026-12-24-ebook-chapter-studio-media-status-forbidden)
 - [2026-12-24-rpc-names-test-rereads-every-source-file](#2026-12-24-rpc-names-test-rereads-every-source-file): `apps/web/src: declared-tokens, app-locale-dates, tokens-contrast, in-page-navigation-scroll, published-media-urls, back-navigation (.contract.test.ts)` — Mỗi ca 3,2–3,4 giây trong nhóm, còn dưới mốc nhưng cùng kiểu đọc cả cây nguồn trong ca thử; khi repo lớn thêm sẽ hỏng y như vậy. (theo dõi: Chuyển phần đọc tệp ra lúc nạp test, một PR riêng)
 
 ## Checklist phòng ngừa
@@ -392,6 +402,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `process`: Đổi bề rộng của một khung dùng chung thì so ảnh với `main` cho mọi nơi dùng trước khi báo xong; verify:site không coi chữ bị cắt bằng dấu ba chấm là lỗi. ([2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360](#2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360))
 - [ ] `guard`: check-layout-fields đo tương phản mọi chữ của chương thật với nền của nó, từng bản dịch, nền sáng và tối; dưới 3:1 là sai. Chữ trên tranh hay nét vẽ không được đo, phải nhìn ảnh. ([2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background))
 - [ ] `test`: Trang thử có chữ chìm, chữ mờ, chữ trên tranh, nút tắt; luật phải báo đúng chữ chìm ở đúng nền. ([2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background))
+- [ ] `test`: Toast nằm trên lớp mờ và nội dung của AlertDialog, Dialog, Sheet; đóng toast không đóng hộp thoại. ([2026-12-24-toast-hidden-behind-dialog-scrim](#2026-12-24-toast-hidden-behind-dialog-scrim))
 
 **`verification-gap`** — Kiểm chứng sai hoặc thiếu: ảnh gây hiểu lầm, chưa chụp, đo sai, báo xong khi chưa kiểm
 
@@ -410,6 +421,9 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `process`: Luật đo mới phải đỏ ít nhất một lần khi phá hình trước khi commit, kể cả luật thêm sau lượt phá chung. Khung đem so phải không co theo thứ được đo. ([2026-12-23-ebook-print-check-shrinking-column](#2026-12-23-ebook-print-check-shrinking-column))
 - [ ] `process`: Không chạy unit test song song với verify:site khi lấy kết quả; người sửa cần tái hiện dưới tải rồi mới đổi cách chờ, loại trừ khả năng câu trả lời bị mất thật. ([2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load))
 - [ ] `test`: Selftest có ca khoá lạ ở gốc tài liệu, payload và dòng (gộp đúng số lần) phải bị từ chối, và ca schema thêm giá trị mặc định phải được chấp nhận. ([2026-12-23-ebook-strict-guard-stripped-keys](#2026-12-23-ebook-strict-guard-stripped-keys))
+- [ ] `test`: Khi sửa, thêm RPC trả trạng thái media cho người có quyền stories.edit, kèm test SQL dưới vai trò authenticated, và bỏ select thẳng media_assets. ([2026-12-24-ebook-chapter-studio-media-status-forbidden](#2026-12-24-ebook-chapter-studio-media-status-forbidden))
+- [ ] `process`: App gọi RPC hoặc cột mới thì áp migration trước khi merge vào main; chủ dự án bảo merge mà migration chưa áp thì hỏi việc áp trước. ([2026-12-24-ebook-publish-client-shipped-before-migration](#2026-12-24-ebook-publish-client-shipped-before-migration))
+- [ ] `test`: Test màn dùng client từ chối mọi lệnh đọc media_assets như server thật, không giả lập hàm đọc. ([2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table))
 - [ ] `process`: Công cụ đo có tham số trạng thái (ngôn ngữ, cỡ chữ, ngoại tuyến) phải tự kiểm trang đã vào đúng trạng thái đó và báo đỏ khi không. ([2026-12-24-locale-measurement-ran-in-vietnamese](#2026-12-24-locale-measurement-ran-in-vietnamese))
 - [ ] `test`: Proxy giả trả lời chậm 200 ms nên bước chờ không có tác dụng làm test đỏ mọi lần, không tuỳ tốc độ máy. ([2026-12-24-shared-worker-test-waits-on-misread-ellipsis](#2026-12-24-shared-worker-test-waits-on-misread-ellipsis))
 
@@ -4188,6 +4202,100 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **File liên quan:** `apps/web/src/features/ebooks/ui/admin-ebook-dialogs.tsx`, `apps/web/src/features/ebooks/ui/admin-ebook-detail-view.tsx`, `supabase/schemas/public/functions/ebooks/fc_ebooks_upsert_book.sql`, `tools/ebook-pipeline/deploy-chapter.mjs`, `supabase/tests/sql/ebooks-rls-and-publish.test.sql`, `supabase/schemas/public/functions/ebooks/fc_ebooks_publish_book.sql`, `supabase/schemas/private/functions/ebooks/fc_ebooks_validate_book_publishable.sql`, `apps/web/src/features/ebooks/ui/admin-ebook-publish-dialog.tsx`, `apps/web/src/features/ebooks/screens/admin-ebook-detail-screen.test.tsx`, `docs/product/features/ebooks/data-and-sync.md`
 - **Thẻ:** `publish`, `admin`, `readiness`
 
+<a id="2026-12-24-ebook-chapter-studio-media-status-forbidden"></a>
+### 2026-12-24-ebook-chapter-studio-media-status-forbidden — Màn soạn chương ebook đọc thẳng media_assets nên trạng thái media và xuất bản chương có media bị 403
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `major` · OPEN
+- **Pattern kỹ thuật:** `unmeasured-assumption`
+- **Phát hiện bởi:** Agent tự phát hiện (đọc code, đo đạc, chụp ảnh, tự soát)
+- **Khu vực:** ebooks, admin
+- **Triệu chứng:**
+  loadMediaAssetStatuses trả 42501 trên database thật, nên màn soạn chương không biết trạng thái media, và xuất bản một chương có media từ màn này dừng trước khi gọi fc_ebooks_publish_chapter_revision. Đường CLI deploy-chapter.mjs không qua hàm này.
+- **Nguyên nhân trực tiếp:**
+  authenticated không có quyền SELECT trên media_assets, còn loadMediaAssetStatuses select thẳng bảng này.
+- **Phát hiện thế nào:**
+  Tìm anh em của 2026-12-24-ebook-publish-reads-forbidden-media-table. Đọc code và has_table_privilege trên project thật; chưa bấm thử trên màn thật.
+- **Vì sao lọt qua các kiểm tra:**
+  Test của màn soạn chương giả lập loadMediaAssetStatuses; bảy đầu sách đều xuất bản chương qua CLI nên lỗi không lộ.
+- **Phòng ngừa:**
+  - `test`: Khi sửa, thêm RPC trả trạng thái media cho người có quyền stories.edit, kèm test SQL dưới vai trò authenticated, và bỏ select thẳng media_assets.
+- **File liên quan:** `apps/web/src/features/ebooks/data/ebook-admin-api.ts`, `apps/web/src/features/ebooks/hooks/use-admin-ebook-chapter.ts`, `apps/web/src/features/ebooks/hooks/use-admin-chapter-media.ts`
+- **Thẻ:** `publish`, `media`, `permission`
+
+<a id="2026-12-24-ebook-publish-client-shipped-before-migration"></a>
+### 2026-12-24-ebook-publish-client-shipped-before-migration — Nút Xuất bản sách lên production trước khi RPC của nó có trên Supabase
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `partial-rollout`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** ebooks, deploy
+- **Người dùng nói:**
+  > Có lỗi, nhưng show toast ở nền, đọc không thấy, mà cũng không xuất bản được
+- **Triệu chứng:**
+  Bấm "Xuất bản sách" ở trang admin luôn báo lỗi; form sửa cũng đã bỏ lựa chọn "Đã xuất bản", nên không còn đường nào trên trang admin để xuất bản sách.
+- **Nguyên nhân trực tiếp:**
+  PR 38 được merge và tự deploy khi migration 20261224090000 chưa áp lên project thật.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Merge vào main tự deploy app ngay, còn migration phải áp riêng bằng tay.
+  2. Agent biết migration chưa áp nhưng vẫn merge theo lệnh rồi mới hỏi về migration, thay vì hỏi trước khi merge.
+  3. Quy trình ở production.md chỉ nói migration áp trước thì phải vào main ngay, không nói app gọi RPC mới thì phải áp migration trước khi merge.
+- **Nguyên nhân gốc:**
+  Quy trình phát hành không ghi thứ tự bắt buộc giữa migration và app gọi RPC mới.
+- **Cách sửa:**
+  Áp migration lên project thật (chủ dự án đồng ý trong phiên). Thêm thứ tự bắt buộc vào docs/runbooks/production.md mục 1.
+- **Phát hiện thế nào:**
+  Chủ dự án thử trên điện thoại. Truy vấn pg_proc trên project thật xác nhận không có fc_ebooks_publish_book.
+- **Vì sao lọt qua các kiểm tra:**
+  pnpm gate chạy trên PostgreSQL cục bộ đã có migration, không so với project thật.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Xuất bản sách ở trang admin và fc_ebooks_upsert_book.
+  - Đã kiểm: Lịch sử 356 dòng bằng 356 file, digest hai bên bằng nhau; md5 thân ba hàm trùng file; authenticated gọi được hai hàm public, anon không. Áp xong nút vẫn lỗi vì một nguyên nhân khác, xem 2026-12-24-ebook-publish-reads-forbidden-media-table. (`docs/runbooks/production.md`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `So supabase_migrations.schema_migrations của project thật với supabase/migrations theo tên và version`
+  - Kết luận: Không còn migration nào trong repo chưa áp.
+- **Phòng ngừa:**
+  - `process`: App gọi RPC hoặc cột mới thì áp migration trước khi merge vào main; chủ dự án bảo merge mà migration chưa áp thì hỏi việc áp trước. (`docs/runbooks/production.md`)
+- **File liên quan:** `supabase/migrations/20261224090000_create_fc_ebooks_publish_book.sql`, `docs/runbooks/production.md`
+- **Thẻ:** `migration`, `deploy`, `rpc`
+
+<a id="2026-12-24-ebook-publish-reads-forbidden-media-table"></a>
+### 2026-12-24-ebook-publish-reads-forbidden-media-table — Nút Xuất bản sách đọc thẳng media_assets, bảng client không có quyền, nên không bao giờ gọi tới RPC
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `unmeasured-assumption`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** ebooks, admin
+- **Người dùng nói:**
+  > Chưa publish được, điều tra log
+- **Triệu chứng:**
+  Sau khi đã áp migration, bấm "Xuất bản sách" với cuốn có ảnh bìa vẫn báo "Không lưu được thay đổi". Trạng thái sách không đổi.
+- **Nguyên nhân trực tiếp:**
+  publishBook gọi loadMediaAssetStatuses (select thẳng media_assets) trước RPC để xem ảnh bìa còn nháp không. Vai trò authenticated không có quyền SELECT trên bảng này.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Hàm loadMediaAssetStatuses có sẵn trong lớp data của ebook nên được dùng lại mà không kiểm quyền đọc bảng.
+  2. Test của màn giả lập chính hàm đó trả dữ liệu, nên không thể thấy lệnh đọc bị từ chối.
+  3. Lần báo lỗi đầu, agent thấy thiếu RPC thì kết luận đó là nguyên nhân duy nhất, không đọc log API xem lệnh nào thật sự thất bại; câu truy vấn log trả rỗng (RPC chưa từng được gọi) là dấu hiệu bị bỏ qua.
+- **Nguyên nhân gốc:**
+  Giả định client đọc được media_assets không được đo trên database thật hay PostgreSQL cục bộ, và mock ở đúng ranh giới cần kiểm che mất giả định đó.
+- **Cách sửa:**
+  Gọi fc_ebooks_publish_book trước; chỉ khi server từ chối với ebook_cover_not_published mới xuất bản ảnh bìa rồi gọi lại. Không đọc media_assets từ nút này nữa.
+- **Phát hiện thế nào:**
+  Log Supabase 2026-12-24 01:51:32 UTC: GET media_assets trả 403 từ điện thoại của chủ dự án, Postgres ghi "permission denied for table media_assets" (42501), không có lệnh gọi fc_ebooks_publish_book nào.
+- **Vì sao lọt qua các kiểm tra:**
+  pnpm gate không chạy client thật với quyền thật; verify:screen dùng RPC và bảng giả; e2e đang tắt.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Nút Xuất bản sách.
+  - Đã kiểm: Test màn với client từ chối đọc bảng (42501): ba test đỏ với code cũ, xanh với code mới. Trên project thật (chỉ đọc): cả ba cuốn KGIU có ảnh bìa published, đủ chương và ngôn ngữ. (`apps/web/src/features/ebooks/screens/admin-ebook-detail-screen.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "loadMediaAssetStatuses" apps/web/src --glob '!*.test.*'`
+  - `follow_up` apps/web/src/features/ebooks/hooks/use-admin-ebook-chapter.ts: Xuất bản chương có media từ màn soạn JSON cũng đọc media_assets nên bị 403; cần một RPC trả trạng thái media (migration mới). → 2026-12-24-ebook-chapter-studio-media-status-forbidden
+  - `follow_up` apps/web/src/features/ebooks/hooks/use-admin-chapter-media.ts: Danh sách trạng thái media của màn soạn chương bị 403 cùng lý do. → 2026-12-24-ebook-chapter-studio-media-status-forbidden
+  - Kết luận: media_assets là bảng duy nhất client gọi thẳng trong khu ebook admin mà authenticated không đọc được (đã đo bằng has_table_privilege trên project thật).
+- **Phòng ngừa:**
+  - `test`: Test màn dùng client từ chối mọi lệnh đọc media_assets như server thật, không giả lập hàm đọc. (`apps/web/src/features/ebooks/screens/admin-ebook-detail-screen.test.tsx`)
+- **File liên quan:** `apps/web/src/features/ebooks/hooks/use-admin-ebook-detail.ts`, `apps/web/src/features/ebooks/screens/admin-ebook-detail-screen.test.tsx`
+- **Thẻ:** `publish`, `media`, `permission`
+
 <a id="2026-12-24-ebook-reading-mode-long-string-overflows"></a>
 ### 2026-12-24-ebook-reading-mode-long-string-overflows — Chế độ đọc của ebook tràn ngang trên điện thoại khi câu có chuỗi dài không có dấu cách
 
@@ -4494,6 +4602,42 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `test`: Proxy giả trả lời chậm 200 ms nên bước chờ không có tác dụng làm test đỏ mọi lần, không tuỳ tốc độ máy. (`scripts/browser-check.test.mjs`)
 - **File liên quan:** `scripts/browser-check.test.mjs`
 - **Thẻ:** `playwright`, `charset`, `race`, `gate`, `flaky-test`
+
+<a id="2026-12-24-toast-hidden-behind-dialog-scrim"></a>
+### 2026-12-24-toast-hidden-behind-dialog-scrim — Toast hiện khi hộp thoại đang mở bị lớp mờ của hộp thoại che, không đọc được
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · FIXED
+- **Pattern kỹ thuật:** `default-behaviour-unoverridden`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** components-ui
+- **Người dùng nói:**
+  > Có lỗi, nhưng show toast ở nền, đọc không thấy, mà cũng không xuất bản được
+- **Triệu chứng:**
+  Ở hộp "Xuất bản sách" trên điện thoại, RPC lỗi thì toast "Không lưu được thay đổi" hiện dưới lớp mờ nên không đọc được. Xảy ra với mọi toast hiện khi AlertDialog, Dialog hoặc Sheet đang mở.
+- **Nguyên nhân trực tiếp:**
+  ToastViewport và lớp mờ của AlertDialog, Dialog, Sheet cùng z-50. Portal của hộp thoại gắn vào body sau portal của toast nên vẽ đè lên.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Cùng z-index thì thứ tự DOM quyết định, mà Toaster gắn một lần khi app mở còn hộp thoại gắn mỗi lần mở.
+  2. components/ui giữ z-50 mặc định của shadcn cho mọi lớp nổi, không có thứ bậc giữa toast và hộp thoại.
+  3. Không có test hay lượt đo nào mở hộp thoại rồi làm hành động thất bại, nên tổ hợp toast cùng hộp thoại chưa từng được nhìn.
+- **Nguyên nhân gốc:**
+  Mặc định z-50 chung của các lớp nổi được giữ nguyên mà không quyết định lớp nào phải nằm trên khi cùng hiện.
+- **Cách sửa:**
+  ToastViewport dùng z-60, trên mọi lớp nổi khác của app (đều z-50).
+- **Phát hiện thế nào:**
+  Chủ dự án gửi ảnh chụp trên điện thoại. Tái hiện bằng verify:screen, bấm "Xuất bản sách > Xuất bản sách" với RPC không có fixture.
+- **Vì sao lọt qua các kiểm tra:**
+  Test của màn chỉ kiểm toast có trong DOM; jsdom không vẽ nên không thấy bị che. verify:screen đo hộp xác nhận nhưng không đi qua bước lỗi sau khi xác nhận.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Mọi toast của app, chỉ khi có lớp nổi khác đang mở.
+  - Đã kiểm: toast.test.tsx (AlertDialog, Dialog, Sheet) đỏ trước, xanh sau. verify:screen hộp xuất bản ở trạng thái lỗi, 360 và 1440, sáng và tối; đã mở ảnh xem. (`apps/web/src/components/ui/toast.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "z-(50|60|\\[)" apps/web/src --glob '*.tsx'`
+  - Kết luận: Các lớp nổi còn lại (select, popover, menu, combobox, tooltip) mở từ trong hộp thoại nên gắn sau và nằm trên đúng ý; chỉ toast được gắn trước.
+- **Phòng ngừa:**
+  - `test`: Toast nằm trên lớp mờ và nội dung của AlertDialog, Dialog, Sheet; đóng toast không đóng hộp thoại. (`apps/web/src/components/ui/toast.test.tsx`)
+- **File liên quan:** `apps/web/src/components/ui/toast.tsx`, `apps/web/src/components/ui/toast.test.tsx`
+- **Thẻ:** `toast`, `z-index`, `dialog`
 
 ## Ý nghĩa các giá trị
 

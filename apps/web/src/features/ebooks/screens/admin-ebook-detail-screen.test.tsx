@@ -10,12 +10,16 @@ import type { AdminEbookDetailData, AdminEbookStatus } from '../domain/ebook-adm
 import { AdminEbookDetailScreen } from './admin-ebook-detail-screen'
 
 const mockLoadDetail = vi.fn()
-const mockLoadMediaStatuses = vi.fn()
 const mockPublishMedia = vi.fn()
 const mockRpc = vi.fn()
 
 vi.mock('@/infrastructure/supabase/client', () => ({
-  getSupabaseClient: () => ({ rpc: (...args: unknown[]) => mockRpc(...args) }),
+  getSupabaseClient: () => ({
+    rpc: (...args: unknown[]) => mockRpc(...args),
+    from: (table: string) => ({
+      select: () => ({ in: () => Promise.resolve({ data: null, error: { code: '42501', message: `permission denied for table ${table}` } }) }),
+    }),
+  }),
 }))
 
 vi.mock('../data/ebook-admin-api', async () => {
@@ -23,7 +27,6 @@ vi.mock('../data/ebook-admin-api', async () => {
   return {
     ...actual,
     loadAdminEbookDetail: (...args: unknown[]) => mockLoadDetail(...args),
-    loadMediaAssetStatuses: (...args: unknown[]) => mockLoadMediaStatuses(...args),
   }
 })
 
@@ -93,7 +96,6 @@ describe('publishing a whole ebook (ST-A-EBOOK-DETAIL-PUBLISH-CONFIRM)', () => {
     vi.clearAllMocks()
     resetToasts()
     mockRpc.mockResolvedValue({ data: 'eb-1', error: null })
-    mockLoadMediaStatuses.mockResolvedValue({})
     mockPublishMedia.mockResolvedValue(undefined)
   })
 
@@ -127,14 +129,23 @@ describe('publishing a whole ebook (ST-A-EBOOK-DETAIL-PUBLISH-CONFIRM)', () => {
     expect(confirm).toBeEnabled()
   })
 
-  it('publishes a draft cover first', async () => {
-    mockLoadMediaStatuses.mockResolvedValue({ 'cover-1': 'draft' })
+  it('publishes a book with a published cover without touching the cover', async () => {
     await openScreen(makeData('draft', {}, 'cover-1'))
     const { confirm } = await openCheck()
     await userEvent.click(confirm)
-    await waitFor(() => expect(mockRpc).toHaveBeenCalledOnce())
+    await waitFor(() => expect(screen.getByTestId('toasts')).toHaveTextContent('Đã xuất bản sách.'))
+    expect(mockRpc).toHaveBeenCalledExactlyOnceWith('fc_ebooks_publish_book', { p_ebook_id: 'eb-1' })
+    expect(mockPublishMedia).not.toHaveBeenCalled()
+  })
+
+  it('publishes a draft cover when the server asks for it, then the book', async () => {
+    mockRpc.mockResolvedValueOnce({ data: null, error: { code: '23514', hint: 'ebook_cover_not_published' } })
+    await openScreen(makeData('draft', {}, 'cover-1'))
+    const { confirm } = await openCheck()
+    await userEvent.click(confirm)
+    await waitFor(() => expect(screen.getByTestId('toasts')).toHaveTextContent('Đã xuất bản sách.'))
     expect(mockPublishMedia).toHaveBeenCalledExactlyOnceWith(expect.anything(), 'cover-1')
-    expect(mockPublishMedia.mock.invocationCallOrder[0]).toBeLessThan(mockRpc.mock.invocationCallOrder[0] ?? 0)
+    expect(mockRpc).toHaveBeenCalledTimes(2)
   })
 
   it('says why the server refused and reloads', async () => {

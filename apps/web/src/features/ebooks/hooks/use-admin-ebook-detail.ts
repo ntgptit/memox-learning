@@ -7,7 +7,6 @@ import { useToast } from '@/shared/hooks/use-toast'
 
 import {
   loadAdminEbookDetail,
-  loadMediaAssetStatuses,
   publishEbook,
   setEbookTranslationLanguage,
   upsertEbook,
@@ -86,11 +85,13 @@ export function useAdminEbookDetail(ebookId: string): UseAdminEbookDetailResult 
     if (client === null) return false
     setBusy(true)
     try {
-      if (coverMediaId !== null) {
-        const statuses = await loadMediaAssetStatuses(client, [coverMediaId])
-        if (statuses[coverMediaId] === 'draft') await publishMedia(client, coverMediaId)
+      try {
+        await publishEbook(client, ebookId)
+      } catch (error) {
+        if (coverMediaId === null || bookPublishRefusal(error) !== 'ebook_cover_not_published') throw error
+        await publishMedia(client, coverMediaId)
+        await publishEbook(client, ebookId)
       }
-      await publishEbook(client, ebookId)
       toast.add({ title: t('ebooks.admin.publish.done'), type: 'success' })
       reload()
       return true
