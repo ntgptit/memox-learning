@@ -51,7 +51,7 @@
   --eb-evidence-badge-ink: #ffffff;
 }
 
-:where(.dark [data-ebook-root]) {
+:where(.dark [data-ebook-root]:not(:where(.scheme-paper *, .scheme-sepia *))) {
   --eb-accent: var(--primary, #818cf8);
   --eb-badge-bg: var(--primary, #4f46e5);
   --eb-accent-soft: color-mix(in srgb, var(--primary, #818cf8) 18%, transparent);

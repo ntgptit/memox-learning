@@ -17,6 +17,7 @@ import {
   type EbookChapterDocument,
 } from '../src/core/schema/index.ts'
 import { loadVolumeDefinition } from '../src/volumes/registry.ts'
+import { darkBlock } from './support/palette.ts'
 
 afterEach(cleanup)
 
@@ -95,11 +96,11 @@ describe('Book 2 UI Kit: Authentic Option A Palette & Shared Pronunciation Rule 
     const book2Css = readFileSync(join(pkgRoot, 'src/volumes/korean-general/book-2/styles/palette.css'), 'utf8')
 
     expect(book2Css).toContain('[data-book="korean-general/book-2"]')
-    expect(book2Css).toContain('.dark [data-book="korean-general/book-2"]')
+    expect(book2Css).toContain(darkBlock('[data-book="korean-general/book-2"]'))
     expect(book2Css).toContain('[data-book="korean-general/book-2"][data-chapter-accent="secondary"]')
-    expect(book2Css).toContain('.dark [data-book="korean-general/book-2"][data-chapter-accent="secondary"]')
+    expect(book2Css).toContain(darkBlock('[data-book="korean-general/book-2"][data-chapter-accent="secondary"]'))
     expect(book2Css).toContain('[data-book="korean-general/book-2"][data-chapter-accent="tertiary"]')
-    expect(book2Css).toContain('.dark [data-book="korean-general/book-2"][data-chapter-accent="tertiary"]')
+    expect(book2Css).toContain(darkBlock('[data-book="korean-general/book-2"][data-chapter-accent="tertiary"]'))
 
     const normalizedBook1 = book1Css.replaceAll('korean-general/book-1', 'korean-general/book-2').replace(/\r\n/g, '\n').trim()
     const normalizedBook2 = book2Css.replace(/\r\n/g, '\n').trim()
@@ -131,14 +132,14 @@ describe('Book 2 UI Kit: Authentic Option A Palette & Shared Pronunciation Rule 
     }
 
     const lightBase = parseTokens('[data-book="korean-general/book-2"]')
-    const darkBase = parseTokens('.dark [data-book="korean-general/book-2"]')
+    const darkBase = parseTokens(darkBlock('[data-book="korean-general/book-2"]'))
     const modes = [
       { name: 'light-primary', tokens: lightBase },
       { name: 'light-secondary', tokens: { ...lightBase, ...parseTokens('[data-book="korean-general/book-2"][data-chapter-accent="secondary"]') } },
       { name: 'light-tertiary', tokens: { ...lightBase, ...parseTokens('[data-book="korean-general/book-2"][data-chapter-accent="tertiary"]') } },
       { name: 'dark-primary', tokens: darkBase },
-      { name: 'dark-secondary', tokens: { ...darkBase, ...parseTokens('.dark [data-book="korean-general/book-2"][data-chapter-accent="secondary"]') } },
-      { name: 'dark-tertiary', tokens: { ...darkBase, ...parseTokens('.dark [data-book="korean-general/book-2"][data-chapter-accent="tertiary"]') } },
+      { name: 'dark-secondary', tokens: { ...darkBase, ...parseTokens(darkBlock('[data-book="korean-general/book-2"][data-chapter-accent="secondary"]')) } },
+      { name: 'dark-tertiary', tokens: { ...darkBase, ...parseTokens(darkBlock('[data-book="korean-general/book-2"][data-chapter-accent="tertiary"]')) } },
     ]
     for (const { name, tokens } of modes) {
       expect(contrastRatio(tokens['--eb-ink']!, tokens['--eb-paper']!), `${name} ink/paper`).toBeGreaterThanOrEqual(4.5)

@@ -63,7 +63,7 @@
   --kgiu-tip-edge: #d8c7d4;
 }
 
-.dark [data-ebook-root][data-book="korean-grammar-in-use/advanced"] {
+.dark [data-ebook-root][data-book="korean-grammar-in-use/advanced"]:not(:where(.scheme-paper *, .scheme-sepia *)) {
   --eb-paper: #191a1f;
   --eb-paper-edge: #343745;
   --eb-surface-soft: #22242d;

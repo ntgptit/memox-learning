@@ -57,7 +57,7 @@
   --kgiu-col-header-bg: #cddb6e;
 }
 
-.dark [data-ebook-root][data-book="korean-grammar-in-use/intermediate"] {
+.dark [data-ebook-root][data-book="korean-grammar-in-use/intermediate"]:not(:where(.scheme-paper *, .scheme-sepia *)) {
   --eb-paper: #1a191d;
   --eb-paper-edge: #38343f;
   --eb-surface-soft: #242229;

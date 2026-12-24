@@ -200,5 +200,5 @@ export const ALLOW = [
   { file: "apps/web/src/shared/lib/async-iterables.ts", name: "firstValueOf", reason: "Chỉ test của infrastructure/powersync/sync-snapshot.test.ts dùng; infrastructure/ cấm sửa trong M24, dọn sau main." },
   { file: "apps/web/src/shared/lib/dates.ts", name: "MS_PER_HOUR", reason: "Chỉ test của features/srs/domain dùng; vùng đó cấm sửa trong M24, dọn sau main." },
   { file: "apps/web/src/shared/lib/ids.ts", name: "isUuid", reason: "Test device-id.test.ts dùng để kiểm định dạng id; xét lại sau main." },
-  { file: "apps/web/src/shared/hooks/use-reader-theme.ts", name: "resetReaderSurfaceMemory", reason: "Test của use-reader-theme dùng để dọn bộ nhớ nền đọc giữa các test (store cấp module)." },
+  { file: "apps/web/src/shared/hooks/use-reader-theme.ts", name: "resetReaderThemeMemory", reason: "Test của use-reader-theme dùng để dọn bộ nhớ nền đọc giữa các test (store cấp module)." },
 ]

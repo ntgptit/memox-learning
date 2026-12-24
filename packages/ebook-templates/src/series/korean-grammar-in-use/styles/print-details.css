@@ -59,7 +59,7 @@
   --kgiu-pointer-ink: #b4472a;
 }
 
-.dark [data-ebook-root][data-book^="korean-grammar-in-use/"] {
+.dark [data-ebook-root][data-book^="korean-grammar-in-use/"]:not(:where(.scheme-paper *, .scheme-sepia *)) {
   --kgiu-pointer-ink: #f0987c;
 }
 

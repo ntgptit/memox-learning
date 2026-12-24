@@ -4,7 +4,7 @@ import { useMemo } from 'react'
 import { useIntl } from 'react-intl'
 
 import { useAuth } from '@/features/auth'
-import { usePreferenceValues, useSavePreference } from '@/features/preferences'
+import { usePreferenceValues, useReaderThemePreference, useSavePreference } from '@/features/preferences'
 import { useLocalDatabase } from '@/infrastructure/powersync/use-local-database'
 import { useFrameTitle } from '@/shared/hooks/use-frame-title'
 import { useT } from '@/shared/hooks/use-t'
@@ -45,14 +45,7 @@ export function EbookReaderScreen({
   const liveDatabase = database !== null && typeof database.onChangeWithCallback === 'function' ? database : null
   const prefRead = usePreferenceValues(liveDatabase)
   const savePref = useSavePreference(liveDatabase, ownerId)
-  const storedSurface = prefRead.status === 'ready' ? prefRead.data['reader.surface'] : undefined
-  const surfaceSync = useMemo(
-    () => ({
-      stored: storedSurface,
-      save: (surface: 'default' | 'sepia', onFailed: () => void) => savePref('reader.surface', surface, onFailed),
-    }),
-    [savePref, storedSurface],
-  )
+  const readerTheme = useReaderThemePreference(prefRead.status === 'ready' ? prefRead.data : null, savePref)
   useFrameTitle(reader.bundle?.chapter.title)
 
   const revisionId = reader.bundle?.revision?.id ?? ''
@@ -150,10 +143,11 @@ export function EbookReaderScreen({
       downloadBusy={reader.downloadBusy}
       downloadedOnDevice={reader.downloadedOnDevice}
       font={font}
-      surfaceSync={surfaceSync}
+      readerTheme={readerTheme.theme}
       activeVocab={reader.activeVocab}
       personalDecks={reader.personalDecks}
       vocabSaving={reader.vocabSaving}
+      onReaderThemeChange={readerTheme.setTheme}
       onSelectChapter={handleSelectChapter}
       onSelectPage={reader.onSelectPage}
       onSelectLanguage={reader.onSelectLanguage}
