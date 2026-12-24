@@ -15,6 +15,7 @@ import {
   parseArgs,
   runMain,
 } from './books.mjs'
+import { measureClippedBoxes } from './clipped-boxes.mjs'
 import { launch, login, waitForImages, waitForPlaying } from './browser.mjs'
 import { progressState, resetProgress } from './reset-progress.mjs'
 import { collectExpectedImageRefs } from './strict-schema-guard.mjs'
@@ -94,8 +95,9 @@ runMain(async () => {
   try {
     await login(page, BASE, admin, { expectedProjectRef: projectRef })
 
-    const measure = () =>
-      page.evaluate(() => {
+    const measure = async () => {
+      const clipped = await page.evaluate(measureClippedBoxes)
+      const snap = await page.evaluate(() => {
         const root = document.querySelector('[data-book]')
         const imgs = [...(root ?? document).querySelectorAll('img')]
         const broken = imgs.filter((im) => im.complete && im.naturalWidth === 0).map((im) => im.alt || im.src.slice(0, 80))
@@ -104,23 +106,6 @@ runMain(async () => {
         for (const im of imgs) {
           const bid = im.closest('[data-block]')?.getAttribute('data-block') ?? '__root__'
           imgsByBlock[bid] = (imgsByBlock[bid] ?? 0) + 1
-        }
-        const clipped = []
-        for (const el of (root ?? document).querySelectorAll('*')) {
-          const cs = getComputedStyle(el)
-          if (!['hidden', 'clip'].includes(cs.overflowX) || el.clientWidth === 0) continue
-          if (el.closest('.sr-only')) continue
-          const box = el.getBoundingClientRect()
-          for (const child of el.querySelectorAll('*')) {
-            const r = child.getBoundingClientRect()
-            if (r.width === 0 || r.height === 0) continue
-            if (child.closest('.sr-only')) continue
-            if (getComputedStyle(child).position === 'absolute' || getComputedStyle(child).position === 'fixed') continue
-            if (r.right > box.right + 1 || r.left < box.left - 1) {
-              clipped.push(`${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]} > ${(child.textContent ?? '').trim().slice(0, 30)}`)
-              break
-            }
-          }
         }
         const rowOverlap = []
         for (const row of (root ?? document).querySelectorAll('[data-match-row], [data-choice-layout="binary-compact"]')) {
@@ -147,10 +132,11 @@ runMain(async () => {
           notLoaded,
           unsupported: document.querySelectorAll('[data-ebook-unsupported-block]').length,
           fallbacks: [...document.querySelectorAll('*')].filter((el) => el.textContent?.trim() === 'Chế độ đọc dự phòng').length,
-          clipped: clipped.slice(0, 5),
           audioButtons: document.querySelectorAll('[data-audio-status]').length,
         }
       })
+      return { ...snap, clipped: clipped.slice(0, 5) }
+    }
 
     const missingOwnersFor = (expectedMedia, snap) => {
       const missingOwners = []

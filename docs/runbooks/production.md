@@ -38,6 +38,8 @@ Lịch sử `supabase_migrations.schema_migrations` đã được đồng bộ n
 
 Áp tiếp 2026-12-24 qua MCP (chủ dự án chọn "Áp ngay" trong phiên, **sau** khi PR #38 đã vào `main`, nên nút xuất bản sách lỗi trong khoảng giữa; sổ lỗi `2026-12-24-ebook-publish-client-shipped-before-migration`): `20261224090000_create_fc_ebooks_publish_book`, nội dung nguyên văn của file, `success`. Trước khi áp: 355 dòng, thân `fc_ebooks_upsert_book` trùng md5 với bản cũ trong repo (`bd435387b49239bfe0838fa347bdf20b`). Dòng lịch sử sửa `version` theo tên file trong khối `do` đếm đúng 1 dòng. Kiểm sau khi áp: 356 dòng = 356 file, digest `7f62d4d986c9cd6f2e496a093359505a` hai bên bằng nhau; md5 thân ba hàm trùng file; `authenticated` gọi được hai hàm `public`, `anon` không, hàm kiểm `private` không ai gọi trực tiếp.
 
+Áp tiếp 2026-12-24 qua MCP (chủ dự án chọn "Áp ngay" trong phiên, **trước** khi PR #41 vào `main`): `20261224110000_add_ebook_chapters_title_translations`, nội dung nguyên văn của file, `success`. Trước khi áp: 356 dòng, thân hàm xuất bản bài trùng md5 với bản cũ trong repo. Dòng lịch sử sửa `version` theo tên file. Kiểm sau khi áp: 357 dòng = 357 file, digest `164c473ddcc114553bf00752b730bfb7` hai bên bằng nhau; md5 thân hàm trùng file; `authenticated` gọi được, `anon` không. **Còn lại:** `powersync/sync-config.yaml` có thêm cột `title_translations`, chủ dự án phải triển khai; tới lúc đó bản đọc ngoại tuyến hiện tên bài in trong sách.
+
 Áp migration mới, theo thứ tự:
 
 1. Viết file mới trong `supabase/migrations/` (không sửa file đã áp), chạy `pnpm test:db` và `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers pnpm gate`.

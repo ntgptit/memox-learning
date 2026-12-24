@@ -3,7 +3,7 @@ import { EbookChapterRenderer, type EbookRuntimeHost } from '@memox/ebook-templa
 import type { EbookChapterDocument } from '@memox/ebook-templates/schema'
 import { act, render, renderHook, waitFor } from '@testing-library/react'
 import { createElement } from 'react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { LocalDatabase } from '@/infrastructure/powersync/use-local-database'
 
@@ -66,10 +66,16 @@ function createBlockEl(blockId: string, top: number, bottom: number): HTMLDivEle
   return el
 }
 
+const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
 const initialInnerHeight = window.innerHeight
 const initialScrollY = window.scrollY
 
+afterAll(() => {
+  scrollTo.mockRestore()
+})
+
 afterEach(() => {
+  scrollTo.mockClear()
   window.document.body.innerHTML = ''
   Object.defineProperty(window, 'innerHeight', { configurable: true, writable: true, value: initialInnerHeight })
   Object.defineProperty(window, 'scrollY', { configurable: true, writable: true, value: initialScrollY })
@@ -133,7 +139,6 @@ describe('useEbookReadingAnchor', () => {
 
   it('waits until the saved target block mounts in the DOM before marking anchor restoration complete', async () => {
     const db = createMockDb()
-    const scrollIntoView = vi.fn()
 
     const { unmount } = renderHook(() =>
       useEbookReadingAnchor({
@@ -157,17 +162,15 @@ describe('useEbookReadingAnchor', () => {
       }),
     )
 
-    expect(scrollIntoView).not.toHaveBeenCalled()
+    expect(scrollTo).not.toHaveBeenCalled()
 
-    const delayedBlock = window.document.createElement('div')
-    delayedBlock.setAttribute('data-block', 'b3')
-    delayedBlock.scrollIntoView = scrollIntoView
+    const delayedBlock = createBlockEl('b3', 900, 1200)
     act(() => {
       window.document.body.append(delayedBlock)
     })
 
     await waitFor(() => {
-      expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start' })
+      expect(scrollTo).toHaveBeenCalledWith({ top: 892, behavior: 'instant' })
     })
 
     unmount()
@@ -473,5 +476,107 @@ describe('useEbookReadingAnchor', () => {
       ['ch-long'],
     )
     expect(chapterRow).toEqual({ page_id: 'lp-14', block_id: 'lb-14' })
+  })
+
+  const SAVED_AT_B3: EbookChapterProgress = {
+    chapterId: 'ch-1',
+    revisionId: 'rev-1',
+    pageId: 'p2',
+    blockId: 'b3',
+    charOffset: 0,
+    blockPosition: 2,
+    completionPct: 75,
+    readAt: '2026-12-15T00:00:00.000Z',
+  }
+
+  function mountBlock(blockId: string, top: number, bottom: number) {
+    window.document.body.append(createBlockEl(blockId, top, bottom))
+  }
+
+  function mountTopBar(height: number) {
+    const bar = window.document.createElement('header')
+    bar.setAttribute('data-slot', 'sticky-bar')
+    bar.setAttribute('data-side', 'top')
+    bar.getBoundingClientRect = () => new DOMRect(0, 0, 300, height)
+    window.document.body.append(bar)
+  }
+
+  function renderSavedAnchor(db: LocalDatabase, layoutSettled: boolean) {
+    return renderHook(
+      (props: { layoutSettled: boolean }) =>
+        useEbookReadingAnchor({
+          database: db,
+          userId: 'user-1',
+          ebookId: 'eb-1',
+          chapterId: 'ch-1',
+          revisionId: 'rev-1',
+          document: MULTI_PAGE_DOC,
+          savedProgress: SAVED_AT_B3,
+          scrollDebounceMs: 10,
+          layoutSettled: props.layoutSettled,
+        }),
+      { initialProps: { layoutSettled } },
+    )
+  }
+
+  function savedBlock(db: SqliteTestDatabase) {
+    return db.getOptional<{ block_id: string }>('SELECT block_id FROM user_ebook_chapter_progress WHERE chapter_id = ?', ['ch-1'])
+  }
+
+  it('returns to the saved block once the book layout replaces the first drawing', () => {
+    const db = createMockDb()
+    mountBlock('b3', 71, 400)
+    const { rerender, unmount } = renderSavedAnchor(db, false)
+
+    window.document.body.innerHTML = ''
+    mountBlock('b3', 1300, 1600)
+    mountTopBar(56)
+    rerender({ layoutSettled: true })
+
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 1300 - 56 - 8, behavior: 'instant' })
+    unmount()
+  })
+
+  it('stays with the block the reader scrolled to while the book layout was loading', async () => {
+    const db = createMockDb()
+    Object.defineProperty(window, 'innerHeight', { configurable: true, writable: true, value: 800 })
+    mountBlock('b3', 71, 400)
+    const { rerender, unmount } = renderSavedAnchor(db, false)
+
+    window.document.body.innerHTML = ''
+    mountBlock('b1', -100, 60)
+    mountBlock('b2', 100, 700)
+    mountBlock('b3', 700, 1000)
+    mountBlock('b4', 1000, 1400)
+    Object.defineProperty(window, 'scrollY', { configurable: true, writable: true, value: 500 })
+    act(() => {
+      window.document.dispatchEvent(new Event('scroll'))
+    })
+
+    window.document.body.innerHTML = ''
+    mountBlock('b2', 900, 1200)
+    mountBlock('b3', 1200, 1500)
+    rerender({ layoutSettled: true })
+
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 500 + 900 - 8, behavior: 'instant' })
+    unmount()
+  })
+
+  it('keeps the saved block when reopening leaves a later short block above the reading line', async () => {
+    const db = createMockDb()
+    Object.defineProperty(window, 'innerHeight', { configurable: true, writable: true, value: 800 })
+    mountBlock('b3', 71, 110)
+    mountBlock('b4', 120, 1400)
+    const { unmount } = renderSavedAnchor(db, true)
+
+    act(() => {
+      window.document.dispatchEvent(new Event('scroll'))
+    })
+    await new Promise((resolve) => setTimeout(resolve, 40))
+    unmount()
+
+    await waitFor(async () => expect((await savedBlock(db))?.block_id).toBe('b3'))
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect((await savedBlock(db))?.block_id).toBe('b3')
   })
 })

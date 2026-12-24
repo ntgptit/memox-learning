@@ -366,6 +366,29 @@ describe('EbookReaderScreen (SCR-C-EBOOK-READER)', () => {
     expect(screen.queryByText('I am a first-year student.')).toBeNull()
   })
 
+  it('returns to the saved block after the book kit replaces the first drawing', async () => {
+    const db = createReaderDb()
+    testDb = db
+    db.raw.exec(`
+      UPDATE ebooks SET template_key = 'korean-general/book-2' WHERE id = 'eb-1';
+      UPDATE ebook_chapter_revisions SET template_key = 'korean-general/book-2',
+        document_json = replace(document_json, 'korean-general/book-1', 'korean-general/book-2') WHERE id = 'rev-1';
+      INSERT INTO user_ebook_chapter_progress (id, user_id, ebook_id, chapter_id, revision_id, page_id, block_id, char_offset, block_position, completion_pct, read_at, updated_at) VALUES
+        ('user-1:ch-1', 'user-1', 'eb-1', 'ch-1', 'rev-1', 'p1', 'blk-reading', 0, 2, 100, '2026-12-10T00:00:00.000Z', '2026-12-10T00:00:00.000Z');
+    `)
+    const drawnWithKit: boolean[] = []
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {
+      drawnWithKit.push(document.querySelector('[data-book]') !== null)
+    })
+    try {
+      await renderWithRouter(<EbookReaderScreen ebookId="eb-1" chapterId="ch-1" fetchUrls={async () => ({})} />, '/ebooks/eb-1/chapters/ch-1')
+      await volumeKitDrawn()
+      await waitFor(() => expect(drawnWithKit.at(-1)).toBe(true))
+    } finally {
+      scrollTo.mockRestore()
+    }
+  })
+
   it('marks the chapter reader route immersive and auto-hides the mobile bar on scroll down', async () => {
     expect(EbookChapterRoute.options.staticData).toEqual({ nav: 'ebooks', immersive: true })
     testDb = createReaderDb()

@@ -99,25 +99,25 @@ ID đầy đủ là `WBS-EBK-LANG-<mã>`.
 
 | Mã | Việc | Phụ thuộc | Cỡ | Tiêu chí xong | Trạng thái |
 |---|---|---|---|---|---|
-| `PILOT-01` | **Thử trên bài thật ở bản build cục bộ:** 3 bài Sơ cấp, ở `vi` và `en`, 360 và 1440 px, sáng và tối; đo tràn khung và tốc độ mở bài, đổi ngôn ngữ trước và sau khi sửa ở chế độ giả lập điện thoại chậm | `CORE-04`, `TOOL-02`, `WEB-01` | M | Gửi ảnh trước và sau, gồm hai trang chủ dự án đã chụp. Chủ dự án duyệt ảnh | ⛔ chờ duyệt ảnh. Đã đo cả 76 bài: ở `vi` không còn đoạn tiếng Anh thuần nào, bản `en` không đổi chiều cao; sửa cột bảng bị ép trên điện thoại (sổ lỗi `2026-12-24-ebook-rule-table-squashed-by-short-words`). Máy giả lập chậm 4 lần: mở bài 505 so với 498 ms (Sơ cấp 03), 1155 so với 1055 ms (Cao cấp 03); đổi ngôn ngữ 183 so với 160 ms, 402 so với 384 ms |
-| `REL-01` | **Đưa app lên:** `pnpm gate`, `verify:site` cho route ebook, sổ lỗi, PR, merge, theo dõi Vercel | `PILOT-01` | S | Gate xanh; Vercel `READY`; 10 cuốn đang phát hành hiển thị như trước. Merge khi chủ dự án đồng ý | ⛔ |
+| `PILOT-01` | **Thử trên bài thật ở bản build cục bộ:** 3 bài Sơ cấp, ở `vi` và `en`, 360 và 1440 px, sáng và tối; đo tràn khung và tốc độ mở bài, đổi ngôn ngữ trước và sau khi sửa ở chế độ giả lập điện thoại chậm | `CORE-04`, `TOOL-02`, `WEB-01` | M | Gửi ảnh trước và sau, gồm hai trang chủ dự án đã chụp. Chủ dự án duyệt ảnh | ✅ chủ dự án duyệt ảnh 2026-12-24. Đã đo cả 76 bài: ở `vi` không còn đoạn tiếng Anh thuần nào, bản `en` không đổi chiều cao; sửa cột bảng bị ép trên điện thoại (sổ lỗi `2026-12-24-ebook-rule-table-squashed-by-short-words`). Máy giả lập chậm 4 lần: mở bài 505 so với 498 ms (Sơ cấp 03), 1155 so với 1055 ms (Cao cấp 03); đổi ngôn ngữ 183 so với 160 ms, 402 so với 384 ms |
+| `REL-01` | **Đưa app lên:** `pnpm gate`, `verify:site` cho route ebook, sổ lỗi, PR, merge, theo dõi Vercel | `PILOT-01` | S | Gate xanh; Vercel `READY`; 10 cuốn đang phát hành hiển thị như trước. Merge khi chủ dự án đồng ý | ✅ PR #41, Vercel `READY` 2026-12-24 |
 
 ### Đợt 1f — Cập nhật dữ liệu
 
 | Mã | Việc | Phụ thuộc | Cỡ | Tiêu chí xong | Trạng thái |
 |---|---|---|---|---|---|
-| `ROLL-01` | **Phát hành thử một bài Sơ cấp** trên trang thật | `REL-01` | S | Kiểm bằng tài khoản thử: chỗ đọc, phần trăm và đáp án còn nguyên; máy đã tải sách nhận bài mới; có cách quay lại nội dung bài trước. Chủ dự án duyệt trước khi phát hành | ⛔ |
-| `ROLL-02` | **76 bài KGIU:** chạy `TOOL-01`, soát các đoạn lẫn hai thứ tiếng, phát hành theo từng cuốn (Sơ cấp 28, Trung cấp 26, Cao cấp 22) | `ROLL-01` | L | 0 lỗi chặn của `TOOL-02`; `verify-live.mjs` qua ở cả 76 bài; file gốc trong `EBOOK_WORKSPACE` cũng có `explanation` | ⬜ |
+| `ROLL-01` | **Phát hành thử một bài Sơ cấp** trên trang thật | `REL-01` | S | Kiểm bằng tài khoản thử: chỗ đọc, phần trăm và đáp án còn nguyên; máy đã tải sách nhận bài mới; có cách quay lại nội dung bài trước. Chủ dự án duyệt trước khi phát hành | ✅ bài 3, 2026-12-24: chỗ đọc, 32 % và 9 đáp án còn nguyên trên trình duyệt cũ và mới. Bản trước còn trong `ebook_chapter_revisions`. Máy đã tải sách: chưa thử trên máy thật, chỉ có test |
+| `ROLL-02` | **76 bài KGIU:** chạy `TOOL-01`, soát các đoạn lẫn hai thứ tiếng, phát hành theo từng cuốn (Sơ cấp 28, Trung cấp 26, Cao cấp 22) | `ROLL-01` | L | 0 lỗi chặn của `TOOL-02`; `verify-live.mjs` qua ở cả 76 bài; file gốc trong `EBOOK_WORKSPACE` cũng có `explanation` | 🔶 76/76 bài đã phát hành 2026-12-24, 0 lỗi chặn. Mở từng bài trên trang thật bằng tiếng Việt: 0 đoạn tiếng Anh sót, 0 tràn khung (khoảng một phần ba số bài đo ở 360 px), 0 khối không hỗ trợ, 0 lỗi trang. Bằng tiếng Anh thử bài 5 của mỗi cuốn: 0 đoạn tiếng Việt trong nội dung. **Còn:** file gốc trên máy chủ dự án chưa có `explanation` và các sửa dữ liệu ở cuối mục này |
 | `ROLL-03` | **Rà 7 cuốn còn lại** (Tập 1–6 và TOPIK II) bằng `TOOL-01` | `ROLL-01` | M | Báo cáo từng cuốn: có lời giảng cần đánh dấu không. Cuốn cần đổi thì phát hành như `ROLL-02` | ✅ chạy trên cả 114 bài của 7 cuốn: không bài nào cần đánh dấu |
-| `ROLL-04` | **Đóng đợt 1:** cập nhật `lessons-learned.md`, skill `ebook-production`, sổ lỗi `FIXED`, trạng thái WBS này | `ROLL-02`, `ROLL-03` | S | Sách mới làm theo quy trình có sẵn bước đánh dấu lời giảng | ⬜ |
+| `ROLL-04` | **Đóng đợt 1:** cập nhật `lessons-learned.md`, skill `ebook-production`, sổ lỗi `FIXED`, trạng thái WBS này | `ROLL-02`, `ROLL-03` | S | Sách mới làm theo quy trình có sẵn bước đánh dấu lời giảng | ✅ `lessons-learned.md` mục 3; skill đã có bước Luật 14; bỏ dòng tiếng Anh ghi cứng ở `cue-table-cell.tsx` |
 
 ### Đợt 2 — Tên bài trong mục lục
 
 | Mã | Việc | Phụ thuộc | Cỡ | Tiêu chí xong | Trạng thái |
 |---|---|---|---|---|---|
-| `TITLE-01` | **Thiết kế và duyệt:** tên bài theo từng tiếng lưu sẵn lúc xuất bản (cột `jsonb` trên `ebook_chapters` hoặc bảng riêng); cùng luật dự phòng với lời giảng | `REL-01` | S | Chủ dự án chọn cách lưu và duyệt migration | ⛔ chờ duyệt migration. Thiết kế: khoá dịch `chapter:title`, cột `ebook_chapters.title_translations` (`jsonb`) |
-| `TITLE-02` | **Database và đồng bộ:** migration, hàm xuất bản, điền dữ liệu cho bài đã phát hành, `sync-config.yaml`, schema PowerSync | `TITLE-01` | M | `pnpm test:db`; `schema-parity.test.ts`; áp migration trước khi merge app. Chủ dự án triển khai `sync-config.yaml` | 🔶 code xong, `pnpm test:db` qua; chưa áp migration và chưa triển khai `sync-config.yaml` |
-| `TITLE-03` | **App:** mục lục, thanh tiêu đề và danh sách chuyển bài hiện tên theo ngôn ngữ giải thích, trực tuyến và offline | `TITLE-02` | M | "Tenses" hiện "Thì" khi chọn tiếng Việt; tên tiếng Hàn giữ nguyên; bài thiếu tên dịch hiện tên in | 🔶 code xong, có test trang giới thiệu và trang đọc; chưa có dữ liệu thật |
+| `TITLE-01` | **Thiết kế và duyệt:** tên bài theo từng tiếng lưu sẵn lúc xuất bản (cột `jsonb` trên `ebook_chapters` hoặc bảng riêng); cùng luật dự phòng với lời giảng | `REL-01` | S | Chủ dự án chọn cách lưu và duyệt migration | ✅ chủ dự án duyệt 2026-12-24. Thiết kế: khoá dịch `chapter:title`, cột `ebook_chapters.title_translations` (`jsonb`) |
+| `TITLE-02` | **Database và đồng bộ:** migration, hàm xuất bản, điền dữ liệu cho bài đã phát hành, `sync-config.yaml`, schema PowerSync | `TITLE-01` | M | `pnpm test:db`; `schema-parity.test.ts`; áp migration trước khi merge app. Chủ dự án triển khai `sync-config.yaml` | 🔶 migration đã áp lên production 2026-12-24. **Còn:** chủ dự án triển khai `sync-config.yaml` |
+| `TITLE-03` | **App:** mục lục, thanh tiêu đề và danh sách chuyển bài hiện tên theo ngôn ngữ giải thích, trực tuyến và offline | `TITLE-02` | M | "Tenses" hiện "Thì" khi chọn tiếng Việt; tên tiếng Hàn giữ nguyên; bài thiếu tên dịch hiện tên in | 🔶 28/28 bài Sơ cấp hiện tên tiếng Việt trên trang thật; tên tiếng Hàn của Trung cấp, Cao cấp giữ nguyên. **Còn:** bản ngoại tuyến chờ `sync-config.yaml` |
 
 Đợt 2 làm cùng đợt 1 để 76 bài KGIU chỉ phải phát hành lại một lần: hàm xuất bản lấy tên bài từ khoá `chapter:title`, nên migration phải áp trước `ROLL-01`. Bài chưa phát hành lại hiện tên in. Cả 28 bài Sơ cấp có đầu đề trùng tên bài, nên tên dịch lấy được tự động; tên bài của Trung cấp và Cao cấp in bằng tiếng Hàn nên giữ nguyên. Thẻ "Đọc tiếp" ở trang chủ vẫn hiện tên in, chưa thuộc phạm vi này.
 
@@ -128,7 +128,7 @@ Dữ liệu cần sửa khi phát hành lại (`ROLL-01`, `ROLL-02`), đều ở
 | Khi nào | Việc |
 |---|---|
 | `DOC-02`, `PILOT-01`, `REL-01`, `ROLL-01`, `TITLE-01` | Duyệt |
-| `ROLL-01` tới `ROLL-03` | Máy có `EBOOK_WORKSPACE` (file gốc và tài khoản admin thử). Phiên cloud không có các file này, nên bước phát hành chạy trên máy chủ dự án |
+| `ROLL-02` (phần còn lại) | Bài đã phát hành từ phiên cloud 2026-12-24. Trên máy có `EBOOK_WORKSPACE`: chạy `mark-explanations.mjs --write` cho 76 file `unit-XX.document.json`, làm các sửa dữ liệu ở cuối mục 4 trong `build.py`, rồi so với bản đang phát hành bằng `deploy-chapter.mjs --dry-run`. Chưa làm thì lần phát hành sau từ file gốc bị công cụ chặn vì thiếu `explanation` |
 | `TITLE-02` | Triển khai `sync-config.yaml` lên PowerSync |
 
 ## 6. Rủi ro

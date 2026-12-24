@@ -1,3 +1,5 @@
+import { stickyInset } from '@/shared/lib/sticky-inset'
+
 import type { AnchorBlock, ResumeAnchor } from '../domain/reading-anchor'
 
 export const blockAnchorId = (blockId: string) => `story-block-${blockId}`
@@ -9,15 +11,6 @@ const LINE_GAP_PX = 8
 type CaretDocument = Document & {
   caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null
   caretRangeFromPoint?: (x: number, y: number) => Range | null
-}
-
-export function stickyInset(): number {
-  let inset = 0
-  for (const bar of document.querySelectorAll('[data-slot="sticky-bar"][data-side="top"]')) {
-    const box = bar.getBoundingClientRect()
-    if (box.height > 0 && box.top <= box.height) inset = Math.max(inset, box.bottom)
-  }
-  return inset
 }
 
 const blockElement = (block: AnchorBlock | undefined) => (block === undefined ? null : document.getElementById(blockAnchorId(block.id)))

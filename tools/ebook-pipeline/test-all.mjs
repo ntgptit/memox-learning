@@ -8,6 +8,7 @@ const here = dirname(fileURLToPath(import.meta.url))
 const suites = [
   ['cover-id.test.mjs', ['--test', join(here, 'cover-id.test.mjs')]],
   ['text-contrast-checks.test.mjs', ['--test', join(here, 'text-contrast-checks.test.mjs')]],
+  ['clipped-boxes.test.mjs', ['--test', join(here, 'clipped-boxes.test.mjs')]],
   ['explanation-marks.test.mjs', ['--test', join(here, 'explanation-marks.test.mjs')]],
   ['selftest.mjs', [join(here, 'selftest.mjs')]],
   ['fixtures/run-fixtures.mjs', [join(here, 'fixtures', 'run-fixtures.mjs')]],

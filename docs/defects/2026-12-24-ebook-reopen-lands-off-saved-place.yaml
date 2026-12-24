@@ -1,0 +1,58 @@
+id: 2026-12-24-ebook-reopen-lands-off-saved-place
+analysis_version: 2
+title: Mở lại một bài sách thì trang dừng lệch khỏi chỗ đang đọc, và chỗ lệch được lưu đè
+status: FIXED
+kind: technical
+found_by: agent
+severity: major
+area: [ebooks]
+class: ui-regression
+pattern: transient-state-as-stable
+symptom: |
+  Trên trang thật, mở lại bài 3, 6 và 4 của cuốn Sơ cấp KGIU: khối đang đọc nằm cách mép trên từ -19 tới -479 px thay vì ngay dưới thanh trên. Bài 5 đúng. Mở lại nhiều lần thì chỗ đọc trôi dần.
+detection: |
+  Agent đo vị trí khối theo thời gian khi kiểm chỗ đọc sau lúc phát hành lại bài 3. Bài 6 và 4 lúc đó chưa phát hành lại, nên lỗi có từ trước.
+direct_cause: |
+  use-ebook-reading-anchor.ts cuộn một lần ngay khi khối xuất hiện, lúc trang còn vẽ bằng khung tạm. Khung của tập sách nạp xong thì trang vẽ lại với chiều cao khác mà không cuộn lại. Sự kiện cuộn sau đó lại dò khối theo vạch 160 px, nên khối kế tiếp được lưu thay cho khối đã lưu nếu khối này ngắn.
+why_chain:
+  - Trang cuộn một lần rồi coi là xong, vì hook chỉ biết khối đã có trong DOM, không biết trang còn vẽ lại.
+  - Hook không biết vì trình đọc không báo khung của tập sách đã nạp xong hay chưa.
+  - Không test nào lộ ra điều đó, vì test của hook dùng khối giả đứng yên, không có bước vẽ lại.
+  - Mục 2026-12-23-ebook-kgiu-page-jump-lands-off-target đã soát đúng file này và kết luận "đích đúng" bằng suy luận, không đo.
+root_cause: |
+  Việc soát chỗ tương tự được phép kết luận bằng suy luận từ code, không đòi số đo trên trang chạy thật.
+fix: |
+  Trình đọc báo `layoutSettled` khi khung của tập sách đã có hoặc nạp hỏng; hook cuộn lại tới khối đang đọc đúng lúc đó, theo khối người đọc đã tự cuộn tới nếu có. Khối đã lưu được giữ tới khi người đọc thật sự cuộn. Đích trừ chiều cao thanh trên bằng `stickyInset`, chuyển từ trình đọc truyện sang shared/lib.
+escape: |
+  verify-live.mjs và bộ đo KGIU mở bài từ đầu trang, không mở lại ở giữa bài. jsdom không có bố cục nên test đơn vị không thấy lệch.
+regression:
+  risk: medium
+  affected: Chỗ đọc của mọi sách; thanh trên của trình đọc truyện (chỉ đổi chỗ đặt hàm).
+  verified: |
+    Bản build production với dữ liệu thật, mỗi bài mở lại hai lần: bài 3 và 6 ở 1440 px khối đã lưu nằm ở 65 px (thanh trên 57 px); bài 4 ở 360 px nằm ở 92 px, không bị che. Khối được lưu không đổi giữa hai lần mở. 783 test của ebooks và stories đạt; bỏ đường nối `layoutSettled` thì test màn đỏ.
+  ref: apps/web/src/features/ebooks/hooks/use-ebook-reading-anchor.test.ts
+similar:
+  query: "rg -n 'scrollIntoView|scrollTo\\(' apps/web/src --glob '!*.test.*'"
+  results:
+    - where: apps/web/src/features/ebooks/hooks/use-ebook-reading-anchor.ts
+      action: fixed
+      note: Cuộn lại khi khung của tập sách đã vẽ.
+    - where: apps/web/src/features/stories/hooks/use-reading-anchor.ts
+      action: not_applicable
+      note: Truyện không nạp khung riêng nên không có lần vẽ lại sau khi cuộn; đã trừ thanh trên từ trước.
+    - where: apps/web/src/features/ebooks/hooks/use-selected-page-scroll.ts
+      action: not_applicable
+      note: Cuộn về đầu trang (0), không phụ thuộc chiều cao nội dung.
+prevention:
+  - type: test
+    what: Hook cuộn lại khi khung đổi, theo khối người đọc đã cuộn tới, và không lưu nhầm khối kế tiếp.
+    ref: apps/web/src/features/ebooks/hooks/use-ebook-reading-anchor.test.ts
+  - type: test
+    what: Màn đọc cuộn tới khối đã lưu sau khi khung thật của tập sách đã vẽ.
+    ref: apps/web/src/features/ebooks/screens/ebook-reader-screen.test.tsx
+files:
+  - apps/web/src/features/ebooks/hooks/use-ebook-reading-anchor.ts
+  - apps/web/src/features/ebooks/hooks/ebook-anchor-dom.ts
+  - apps/web/src/features/ebooks/hooks/use-ebook-reader.ts
+  - apps/web/src/shared/lib/sticky-inset.ts
+tags: [ebooks, reading-place, scroll]
