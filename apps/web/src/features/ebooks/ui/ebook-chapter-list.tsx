@@ -60,7 +60,7 @@ export function EbookChapterList({
               </span>
 
               <span className="flex min-w-0 flex-1 flex-col gap-1">
-                <span data-part={`${part}/rb/tt`} data-free-name="" lang="ko" className="break-keep type-item text-foreground">
+                <span data-part={`${part}/rb/tt`} data-free-name="" lang={chapter.titleLang ?? 'ko'} className="break-keep type-item text-foreground">
                   {chapter.title}
                 </span>
                 <span className="flex flex-wrap items-center gap-x-2 gap-y-1 type-meta text-muted-foreground">

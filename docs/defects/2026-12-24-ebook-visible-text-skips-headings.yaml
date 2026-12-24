@@ -1,0 +1,41 @@
+id: 2026-12-24-ebook-visible-text-skips-headings
+analysis_version: 2
+title: Công cụ kiểm chữ hiện trên trang sách chưa bao giờ kiểm tiêu đề vì tìm sai tên khối
+status: FIXED
+kind: technical
+found_by: test
+severity: minor
+area: [ebooks, tooling]
+class: verification-gap
+pattern: contract-mismatch
+symptom: |
+  check-visible-text.mjs có nhánh cho khối `section-header`, còn schema chỉ có `section-heading`. Tiêu đề, phụ đề và nhãn của mọi bài không nằm trong danh sách chữ phải hiện, nên một tiêu đề bị ẩn vẫn được báo là đủ.
+detection: |
+  Test mới của tools/ebook-pipeline (explanation-marks.test.mjs) đòi tiêu đề có trong danh sách chữ phải hiện và đỏ ngay lần chạy đầu.
+direct_cause: |
+  Tên khối trong `switch (kind)` gõ sai. `switch` không có nhánh khớp thì rơi vào `default: break`, không báo gì.
+why_chain:
+  - Vì sao tiêu đề không được kiểm? Nhánh của nó mang tên `section-header`, không khối nào có tên đó.
+  - Vì sao không ai thấy? Nhánh mặc định bỏ qua im lặng, còn số chữ đã kiểm vẫn lớn nên báo cáo trông đủ.
+  - Vì sao test cũ không bắt được? Các ca trong selftest.mjs chỉ dựng những khối vừa sửa, không có ca nào đối chiếu tên khối của công cụ với danh sách khối của schema.
+escape: |
+  File là JavaScript không kiểm kiểu, nên tên khối sai không làm typecheck đỏ; test chỉ kiểm từng khối riêng lẻ.
+root_cause: |
+  Tên khối là hợp đồng giữa schema và công cụ, nhưng không có phép đối chiếu nào giữa hai bên khi thêm một nhánh kiểm.
+fix: |
+  Đổi nhánh thành `section-heading` và thêm test đối chiếu mọi tên khối của công cụ với schema.
+regression:
+  risk: low
+  affected: Chỉ công cụ kiểm; app không đổi. Bài cũ có tiêu đề cố ý ẩn có thể bị báo thiếu ở lần kiểm sau.
+  verified: node tools/ebook-pipeline/test-all.mjs qua 6/6 bộ; ca "the visible-text guard names only block kinds that exist" đỏ nếu gõ sai tên khối.
+prevention:
+  - type: test
+    what: Mọi tên khối trong check-visible-text.mjs phải là khối có thật của schema.
+similar:
+  query: "rg -n \"section-header'\" tools/ebook-pipeline packages/ebook-templates/src apps/web/src"
+  results: []
+  note: Không còn chỗ nào dùng tên khối sai.
+files:
+  - tools/ebook-pipeline/check-visible-text.mjs
+  - tools/ebook-pipeline/explanation-marks.test.mjs
+tags: [ebook-pipeline, guard]

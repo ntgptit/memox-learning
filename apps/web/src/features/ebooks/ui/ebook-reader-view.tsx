@@ -195,7 +195,7 @@ export function EbookReaderView({
             <ChevronLeftIcon aria-hidden="true" />
           </AppLink>
           <div className="flex min-w-0 flex-1 flex-col">
-            <h1 data-free-name="" className="truncate type-item text-foreground">
+            <h1 data-free-name="" lang={bundle.chapter.titleLang} className="truncate type-item text-foreground">
               {bundle.chapter.title}
             </h1>
             <p className="truncate type-meta text-muted-foreground">

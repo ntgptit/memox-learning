@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { explanationLangAttrs } from '../../core/explanation/lang-attrs.ts'
 import { useHost } from '../../core/kit/context.tsx'
 import type { EbookIllustrationGalleryItem } from '../../core/kit/contract.ts'
 import { renderInlineEmphasis, stripInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
@@ -40,6 +41,7 @@ export function KgiuHeadingTranslation({
 
 export function KgiuLessonBand({
   title,
+  titleLang,
   subtitle,
   translation,
   audioCue,
@@ -47,6 +49,7 @@ export function KgiuLessonBand({
   badgeNode,
 }: {
   title: string
+  titleLang?: string
   subtitle?: string
   translation?: string
   audioCue?: ReactNode
@@ -61,7 +64,7 @@ export function KgiuLessonBand({
         <div className="flex min-w-0 items-center gap-4">
           {badgeNode}
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <h2 className="kgiu-lesson-title min-w-0 text-balance font-extrabold leading-tight tracking-tight">
+            <h2 {...explanationLangAttrs(titleLang)} className="kgiu-lesson-title min-w-0 text-balance font-extrabold leading-tight tracking-tight">
               {renderInlineEmphasis(title)}
             </h2>
             {subtitle ? <p className="text-sm opacity-90">{renderInlineEmphasis(subtitle)}</p> : null}
@@ -238,12 +241,13 @@ function GalleryGrid({ items, columns, appearance, captionAboveBilingual = false
       {items.map((item) => {
         const koCap = item.captionParts?.source ?? item.caption ?? ''
         const rawTrCap = item.captionParts?.translated ?? ''
+        const capAttrs = explanationLangAttrs(item.captionParts?.explanationLang)
         const turns = parseMultilineDialogue(koCap)
         const trCap = /^[①-⑳]/.test(koCap) ? rawTrCap.replace(/^[①-⑳]\s*/, '') : rawTrCap
         const aboveCaptionNode =
           useCapAbove && turns === null && item.caption ? (
             <figcaption data-kgiu-gallery-cap="above" className="kgiu-beg-gal-cap flex flex-col items-center gap-0.5 text-center">
-              <span className="text-pretty font-medium text-[var(--eb-ink)]">{renderInlineEmphasis(koCap)}</span>
+              <span {...capAttrs} className="text-pretty font-medium text-[var(--eb-ink)]">{renderInlineEmphasis(koCap)}</span>
               {trCap ? (
                 <span lang={host.translationLang} className="text-pretty text-sm text-[var(--eb-ink-muted)]">
                   {renderInlineEmphasis(trCap)}
@@ -267,7 +271,7 @@ function GalleryGrid({ items, columns, appearance, captionAboveBilingual = false
             {turns !== null ? (
               <figcaption className="w-full"><GalleryTurns turns={turns} translated={rawTrCap} /></figcaption>
             ) : !useCapAbove && item.caption ? (
-              <figcaption className={`text-center text-pretty ${appearance === 'grid-5' ? 'text-sm font-medium text-[var(--eb-ink)]' : 'text-xs text-[var(--eb-ink-muted)]'}`}>
+              <figcaption {...capAttrs} className={`text-center text-pretty ${appearance === 'grid-5' ? 'text-sm font-medium text-[var(--eb-ink)]' : 'text-xs text-[var(--eb-ink-muted)]'}`}>
                 {renderInlineEmphasis(item.caption)}
               </figcaption>
             ) : null}

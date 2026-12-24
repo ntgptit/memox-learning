@@ -41,6 +41,8 @@ export interface EbookChapterSummary {
   ebookId: string
   chapterNumber: number
   title: string
+  titleTranslations?: Readonly<Record<string, string>>
+  titleLang?: string
   pageLabelRange: string | null
   publishedRevisionId: string | null
   estimatedSizeBytes: number | null

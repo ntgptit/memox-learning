@@ -1,5 +1,6 @@
 import { createContext, type ReactNode } from 'react'
 
+import { explanationLangAttrs, type BilingualParts } from '../../core/explanation/lang-attrs.ts'
 import { useHost } from '../../core/kit/context.tsx'
 import { renderInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
 import type { FillItemRenderProps } from '../../core/strategies/contracts.ts'
@@ -42,7 +43,7 @@ export function splitLeadingCircledBadge(raw: string): { readonly badge: string 
   return { badge: m[1].trim(), body: m[2] }
 }
 
-export function KgiuStructuredText({ text, className }: { text: string; className?: string }): ReactNode {
+export function KgiuStructuredText({ text, className, explanationLang }: { text: string; className?: string; explanationLang?: string }): ReactNode {
   const turns = parseMultilineDialogue(text)
   if (turns !== null) {
     return (
@@ -53,13 +54,13 @@ export function KgiuStructuredText({ text, className }: { text: string; classNam
         {turns.map((turn, idx) => (
           <div key={idx} className="contents">
             <span className="kgiu-turn-speaker shrink-0 font-sans font-semibold">{renderInlineEmphasis(turn.speaker)}</span>
-            <span className="min-w-0 text-pretty">{renderInlineEmphasis(turn.text)}</span>
+            <span {...explanationLangAttrs(explanationLang)} className="min-w-0 text-pretty">{renderInlineEmphasis(turn.text)}</span>
           </div>
         ))}
       </div>
     )
   }
-  return <p className={`whitespace-pre-line text-pretty${className ? ` ${className}` : ''}`}>{renderInlineEmphasis(text)}</p>
+  return <p {...explanationLangAttrs(explanationLang)} className={`whitespace-pre-line text-pretty${className ? ` ${className}` : ''}`}>{renderInlineEmphasis(text)}</p>
 }
 
 export function KgiuPromptTranslation({ translated, className }: { translated?: string; className?: string }): ReactNode {
@@ -79,15 +80,14 @@ export function KgiuItemSourceBox({
   itemId,
   source,
   translated,
-}: {
+  explanationLang,
+}: BilingualParts & {
   itemId: string
-  source?: string
-  translated?: string
 }): ReactNode {
   if (!source && !translated) return null
   return (
     <div data-fill-item-prompt={itemId} data-kgiu-item-source="true" className="kgiu-item-source-box flex flex-col gap-1.5">
-      {source ? <KgiuStructuredText text={source} className="kgiu-item-source-text leading-relaxed" /> : null}
+      {source ? <KgiuStructuredText text={source} explanationLang={explanationLang} className="kgiu-item-source-text leading-relaxed" /> : null}
       <KgiuPromptTranslation translated={translated} />
     </div>
   )
@@ -97,11 +97,10 @@ export function KgiuItemHeadline({
   itemId,
   source,
   translated,
+  explanationLang,
   centered,
-}: {
+}: BilingualParts & {
   itemId: string
-  source?: string
-  translated?: string
   centered?: boolean
 }): ReactNode {
   if (!source && !translated) return null
@@ -111,16 +110,16 @@ export function KgiuItemHeadline({
       data-kgiu-item-headline={centered ? 'centered' : 'left'}
       className={`kgiu-item-headline flex flex-col gap-0.5${centered ? ' text-center' : ''}`}
     >
-      {source ? <p className="whitespace-pre-line text-pretty">{renderInlineEmphasis(source)}</p> : null}
+      {source ? <p {...explanationLangAttrs(explanationLang)} className="whitespace-pre-line text-pretty">{renderInlineEmphasis(source)}</p> : null}
       <KgiuPromptTranslation translated={translated} />
     </div>
   )
 }
 
-export function KgiuInlinePromptCell({ source, translated }: { source?: string; translated?: string }): ReactNode {
+export function KgiuInlinePromptCell({ source, translated, explanationLang }: BilingualParts): ReactNode {
   return (
     <div data-inline-item-prompt="" className="kgiu-inline-prompt min-w-0">
-      {source ? <p className="text-pretty">{renderInlineEmphasis(source)}</p> : null}
+      {source ? <p {...explanationLangAttrs(explanationLang)} className="text-pretty">{renderInlineEmphasis(source)}</p> : null}
       <KgiuPromptTranslation translated={translated} />
     </div>
   )
@@ -174,7 +173,7 @@ export function renderKgiuChapterTestStemItem(
     props.renderInlineFlowLineRange(0, leadLines)
   ) : showPrompt ? (
     <div data-fill-item-prompt={props.itemId} className="flex flex-col gap-1">
-      {props.promptParts.source ? <KgiuStructuredText text={props.promptParts.source} /> : null}
+      {props.promptParts.source ? <KgiuStructuredText text={props.promptParts.source} explanationLang={props.promptParts.explanationLang} /> : null}
       <KgiuPromptTranslation translated={props.promptParts.translated} />
     </div>
   ) : null

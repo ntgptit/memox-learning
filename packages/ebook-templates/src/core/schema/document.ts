@@ -21,6 +21,7 @@ import {
   ebookEvidenceLinkSchema,
   studyGuideModeSchema,
 } from './evidence.ts'
+import { explanationSchema, refineExplanation } from './explanation.ts'
 import { parseTranslationKey, scopedIdSchema, templateKeySchema, translationKey } from './ids.ts'
 
 export const PAGE_SIDES = ['left', 'right', 'spread'] as const
@@ -580,9 +581,11 @@ export const ebookChapterDocumentSchema = z
       })
       .strict()
       .optional(),
+    explanation: explanationSchema.optional(),
     pages: z.array(ebookPageSchema).min(1),
   })
   .superRefine((doc, ctx) => {
+    refineExplanation(doc, ctx)
     const seen = {
       page: new Set<string>(),
       pageOrder: new Set<number>(),
@@ -1036,7 +1039,7 @@ export function checkTranslationKeyCoverage(
   translations: Readonly<Record<string, string>>,
   requiredKeys: readonly string[] = extractRequiredTranslationKeys(doc),
 ): TranslationKeyCoverage {
-  const known = new Set(extractTranslationKeys(doc))
+  const known = new Set([translationKey.chapterTitle, ...extractTranslationKeys(doc)])
   const provided = Object.keys(translations)
   const malformed = provided.filter((key) => parseTranslationKey(key) === null).sort()
   const malformedSet = new Set(malformed)

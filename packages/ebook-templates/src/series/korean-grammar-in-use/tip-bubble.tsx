@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { printedLangAttrs } from '../../core/explanation/lang-attrs.ts'
 import { useHost } from '../../core/kit/context.tsx'
 import { renderInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
 import { translationKey, type EbookBlock } from '../../core/schema/index.ts'
@@ -17,7 +18,7 @@ export function KgiuTipBubble({ block }: { block: GlossaryBoxBlock }): ReactNode
       className="kgiu-tip-bubble relative mt-3 w-fit max-w-full rounded-xl border px-3.5 pt-4 pb-2"
     >
       <h4
-        lang="en"
+        {...printedLangAttrs(tipTitle, host.explanationLanguages?.get(translationKey.block(block.blockId)))}
         className="kgiu-tip-badge absolute -top-3 left-3 inline-flex items-center rounded-full px-2.5 py-0.5 font-sans text-xs font-extrabold leading-none"
       >
         {renderInlineEmphasis(tipTitle)}

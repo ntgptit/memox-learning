@@ -1,3 +1,4 @@
+import { explanationLangAttrs, type PrintedLangAttrs, type BilingualParts } from '../explanation/lang-attrs.ts'
 import type { EbookRuntimeHost } from '../host/runtime-host.ts'
 import { stripInlineEmphasis } from '../primitives/book-inline-text.tsx'
 
@@ -9,14 +10,15 @@ function isOnlyBlanks(text: string): boolean {
   return words.length < text.length && !/[\p{L}\p{N}]/u.test(words)
 }
 
-/** `repeated: 'hide'` drops a translation written exactly like its source; a kit may ask for that everywhere. */
+/** An explanation is part of the page, so it does not follow the translation switch. `repeated: 'hide'` drops a translation written exactly like its source; a kit may ask for that everywhere. */
 export function resolveTranslation(
   host: EbookRuntimeHost,
   key: string,
   source?: string,
   options?: { alwaysShow?: boolean; repeated?: 'hide' },
 ): string | undefined {
-  if (!host.showTranslation && options?.alwaysShow !== true) return undefined
+  const isExplanation = host.explanationLanguages?.has(key) === true
+  if (!host.showTranslation && options?.alwaysShow !== true && !isExplanation) return undefined
   const raw = host.translations[key]
   if (raw === undefined) return undefined
   if (options?.repeated === 'hide' && raw === source) return undefined
@@ -39,8 +41,19 @@ export function bilingualText(
   host: EbookRuntimeHost,
   source: string | undefined,
   key: string,
-): { source?: string; translated?: string } {
+): BilingualParts {
+  const explanationLang = host.explanationLanguages?.get(key)
   const translated = resolveTranslation(host, key, source, { repeated: 'hide' })
   if (source === undefined) return { translated }
-  return { source, translated }
+  return explanationLang === undefined ? { source, translated } : { source, translated, explanationLang }
+}
+
+/** Language and mark of the printed text behind a key; nothing for the language being learnt. */
+export function explanationAttrs(host: EbookRuntimeHost, key: string): PrintedLangAttrs {
+  return explanationLangAttrs(host.explanationLanguages?.get(key))
+}
+
+/** Language a translated text is written in: an explanation the picked language lacks is still in the printed one. */
+export function translationLangOf(host: EbookRuntimeHost, key: string): string | undefined {
+  return host.explanationLanguages?.get(key) ?? host.translationLang
 }

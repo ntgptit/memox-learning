@@ -147,7 +147,7 @@ streams:
       - SELECT id, series_id, slug, title, level, template_key, fidelity_tier, source_language_id, cover_media_id, access_mode, published_at, updated_at FROM ebooks WHERE is_visible = true AND access_mode = 'public_authenticated'
       - SELECT ebook_id || ':' || CAST(language_id AS TEXT) AS id, ebook_id, language_id, position, updated_at FROM ebook_translation_languages WHERE is_visible = true AND ebook_id IN (SELECT id FROM ebooks WHERE is_visible = true AND access_mode = 'public_authenticated')
       - SELECT ebook_id || ':' || CAST(translation_language_id AS TEXT) || ':' || curated_deck_id AS id, ebook_id, translation_language_id, curated_deck_id, created_at FROM ebook_deck_links WHERE is_visible = true
-      - SELECT id, ebook_id, chapter_number, title, page_label_range, published_revision_id, estimated_size_bytes, published_at, updated_at FROM ebook_chapters WHERE is_visible = true AND ebook_id IN (SELECT id FROM ebooks WHERE is_visible = true AND access_mode = 'public_authenticated')
+      - SELECT id, ebook_id, chapter_number, title, title_translations, page_label_range, published_revision_id, estimated_size_bytes, published_at, updated_at FROM ebook_chapters WHERE is_visible = true AND ebook_id IN (SELECT id FROM ebooks WHERE is_visible = true AND access_mode = 'public_authenticated')
 
   # Published chapter revisions, visible translation revisions, sheet profiles, and audio tracks of ONE ebook, synced while subscribed with {ebook_id}.
   # The client supplies ebook_id, so every query enforces is_visible = true and access_mode = 'public_authenticated' on parent books/chapters/languages.

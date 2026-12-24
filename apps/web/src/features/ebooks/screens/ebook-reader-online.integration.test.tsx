@@ -288,6 +288,7 @@ describe('EbookReaderScreen online-first and download-only sync', () => {
       expect(document.querySelector('[data-ebook-mode="crafted"]')).not.toBeNull()
     })
 
+    await waitFor(() => expect(document.querySelector('[data-book]')).not.toBeNull())
     const optO = screen.getByRole('button', { name: 'Đúng (O)' })
     await userEvent.click(optO)
 

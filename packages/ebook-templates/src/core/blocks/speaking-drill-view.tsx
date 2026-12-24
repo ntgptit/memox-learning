@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { PrintedRun } from '../explanation/printed-run.tsx'
 import { useEbookRenderContext, useHost, useKit } from '../kit/context.tsx'
 import { BookRevealDisclosure, renderInlineEmphasis, stripInlineEmphasis } from '../primitives/index.ts'
 import { translationKey, type EbookBlock } from '../schema/index.ts'
@@ -27,6 +28,7 @@ export function SpeakingDrillView({ block }: { block: SpeakingDrillBlock }): Rea
         <div className="flex flex-wrap items-center justify-between gap-2">
           <BilingualLine
             source={prompt.source}
+            explanationLang={prompt.explanationLang}
             translated={prompt.translated}
             translationLang={host.translationLang}
             sourceClassName="max-w-prose text-pretty text-sm font-semibold"
@@ -46,7 +48,7 @@ export function SpeakingDrillView({ block }: { block: SpeakingDrillBlock }): Rea
               <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                 <p className="text-pretty">
                   {line.speaker ? <strong className="eb-accent-ink mr-2 font-bold">{renderInlineEmphasis(line.speaker)}:</strong> : null}
-                  {renderInlineEmphasis(line.text)}
+                  <PrintedRun explanationLang={host.explanationLanguages?.get(translationKey.line(line.lineId))}>{renderInlineEmphasis(line.text)}</PrintedRun>
                 </p>
                 {line.audioCue ? <AudioTrigger cue={line.audioCue} /> : null}
               </div>

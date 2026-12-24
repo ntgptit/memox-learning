@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { explanationLangAttrs } from '../explanation/lang-attrs.ts'
 import { renderInlineEmphasis, stripInlineEmphasis } from './book-inline-text.tsx'
 import type { BookTableColumnGroup } from './book-table-groups.tsx'
 
@@ -17,7 +18,7 @@ export interface CueTableCellMeta {
 
 export interface RepeatingGroupPlan {
   leadCols: number
-  groups: ReadonlyArray<{ label: string; translated?: string; startCol: number; span: number }>
+  groups: ReadonlyArray<{ label: string; explanationLang?: string; translated?: string; startCol: number; span: number }>
 }
 
 /** Whether a table has cells the stacking table cannot draw: merged or toned cells, joined heads, row heads or a recording. */
@@ -51,10 +52,11 @@ export function detectRepeatingColumnGroups(
   const span = repeated[0]!.span
   if (span < 1 || repeated.some((g) => g.span !== span || g.label.trim().length === 0)) return null
   let cursor = leadCols
-  const slices: Array<{ label: string; translated?: string; startCol: number; span: number; subHeaders: string[] }> = []
+  const slices: Array<{ label: string; explanationLang?: string; translated?: string; startCol: number; span: number; subHeaders: string[] }> = []
   for (const g of repeated) {
     slices.push({
       label: g.label,
+      explanationLang: g.explanationLang,
       translated: g.translated,
       startCol: cursor,
       span: g.span,
@@ -69,7 +71,7 @@ export function detectRepeatingColumnGroups(
   if (!identicalHeaders && span < 2) return null
   return {
     leadCols,
-    groups: slices.map(({ label, translated, startCol, span: groupSpan }) => ({ label, translated, startCol, span: groupSpan })),
+    groups: slices.map(({ label, explanationLang, translated, startCol, span: groupSpan }) => ({ label, explanationLang, translated, startCol, span: groupSpan })),
   }
 }
 
@@ -177,7 +179,7 @@ export function MobileRepeatingGroupTables({
             className="eb-cue-table-scroll overflow-x-auto rounded-xl border border-border"
           >
             <div className="eb-cue-mobile-group-head border-b border-border bg-muted/50 px-3 py-2 text-sm font-semibold text-foreground">
-              <span>{renderInlineEmphasis(group.label)}</span>
+              <span {...explanationLangAttrs(group.explanationLang)}>{renderInlineEmphasis(group.label)}</span>
               {group.translated ? (
                 <span lang={translationLang} className="eb-muted-ink ml-2 text-xs font-normal">
                   {renderInlineEmphasis(group.translated)}

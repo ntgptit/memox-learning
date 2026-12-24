@@ -66,6 +66,10 @@ EBOOK_WORKSPACE=/path/to/workspace \
 # Kiểm chặt Zod + migrator (replacedBlocks = []) + custom-block volume/payload
 node tools/ebook-pipeline/strict-schema-guard.mjs /path/to/workspace/sample-exam-prep/unit-01/unit-01.document.json
 
+# Đánh dấu lời giảng (Luật 14): in thống kê và đoạn cần người soát; thêm --write để ghi `explanation` vào document.json.
+# Chạy lại cho cùng kết quả. Mã thoát 1 khi còn đoạn chưa quyết. Tệp dịch <unit>.<lang>.translations.json phải nằm cạnh.
+node --experimental-strip-types tools/ebook-pipeline/mark-explanations.mjs --write /path/to/workspace/sample-grammar/unit-01/unit-01.document.json
+
 # Đối soát phụ lục giáo trình (track, đáp án, trang văn hóa, đối chiếu từ vựng phụ lục)
 EBOOK_WORKSPACE=/path/to/workspace \
   node --experimental-strip-types tools/ebook-pipeline/reconcile-appendix.ts --book 2 unit-01
@@ -171,7 +175,7 @@ EBOOK_WORKSPACE=/path/to/workspace EBOOK_TARGET_PROJECT=<project-ref> \
 
 ## 3. Tự kiểm offline (không cần DB, mạng hay `books.json` thật)
 
-Chạy toàn bộ 4 bộ tự kiểm trên một bản checkout sạch của `memox-learning` (cũng được gọi tự động bởi `pnpm gate` khi diff đụng `tools/ebook-pipeline/`):
+Chạy toàn bộ các bộ tự kiểm trên một bản checkout sạch của `memox-learning` (cũng được gọi tự động bởi `pnpm gate` khi diff đụng `tools/ebook-pipeline/`):
 
 ```bash
 node tools/ebook-pipeline/test-all.mjs

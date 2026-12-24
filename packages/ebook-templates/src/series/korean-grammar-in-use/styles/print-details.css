@@ -88,7 +88,7 @@
 }
 
 [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-table="number-table"] :is(td, th),
-[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-table="number-table"] :is(td, th) span:not([lang]) {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-table="number-table"] :is(td, th) span:not([lang]:where(:not([data-explanation]))) {
   white-space: pre;
 }
 
@@ -109,7 +109,7 @@
     padding-inline: 0.25rem;
   }
 
-  [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-table="irregular-table"] tbody :is(td, th):first-child :is(span, p):not([lang]) {
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-table="irregular-table"] tbody :is(td, th):first-child :is(span, p):not([lang]:where(:not([data-explanation]))) {
     white-space: nowrap;
   }
 }

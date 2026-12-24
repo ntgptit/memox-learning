@@ -113,8 +113,7 @@
   border-color: rgba(255, 255, 255, 0.55);
 }
 
-[data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-beg-opener-card [lang="en"],
-[data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-beg-opener-card [lang="vi"],
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-beg-opener-card [lang]:where(:not([lang="ko"]):not([data-explanation])),
 [data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-beg-opener-card .kgiu-translation-line {
   color: rgba(255, 255, 255, 0.94);
 }
@@ -144,8 +143,7 @@
   font-weight: 800;
 }
 
-[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-page-kind="chapter-opener"] [data-kgiu-table="contents"] [lang="en"],
-[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-page-kind="chapter-opener"] [data-kgiu-table="contents"] [lang="vi"] {
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-page-kind="chapter-opener"] [data-kgiu-table="contents"] [lang]:where(:not([lang="ko"]):not([data-explanation])) {
   color: var(--eb-ink-muted);
 }
 
@@ -202,9 +200,8 @@
 
 /* Beginner exercise prompt normal weight like print (US-40 / B5 uniform across all Beginner prompts) */
 [data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-ex-prompt,
-[data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-ex-prompt[lang="en"],
-[data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-ex-prompt[lang="vi"],
-[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-frame-kind="exercise"] [data-block-kind="page-note"] p:not([lang="en"]):not([lang="vi"]) {
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-ex-prompt[lang]:where(:not([lang="ko"]):not([data-explanation])),
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-frame-kind="exercise"] [data-block-kind="page-note"] p:not([lang]:not([lang="ko"]):where(:not([data-explanation]))) {
   font-weight: 400;
 }
 
@@ -309,6 +306,13 @@
   filter: drop-shadow(0 2px 3px rgba(74, 46, 26, 0.2));
 }
 
+/* The handwriting font only draws Latin and Korean: any other language uses the reading font, which needs fewer pixels for the same height */
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-beg-more-pill[lang]:not([lang="en"]):not([lang="ko"]),
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-beg-practice-ribbon[lang]:not([lang="en"]):not([lang="ko"]) {
+  font-family: var(--kgiu-sans);
+  font-size: calc(1.125rem * var(--eb-font-scale, 1));
+}
+
 [data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-beg-practice-text {
   color: #ffffff;
   text-shadow:
@@ -354,8 +358,7 @@
 }
 
 [data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="rule"] tbody th[scope]:not([data-cell-tone]),
-[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="rule"] tbody th[scope]:not([data-cell-tone]) [lang="en"],
-[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="rule"] tbody th[scope]:not([data-cell-tone]) [lang="vi"] {
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="rule"] tbody th[scope]:not([data-cell-tone]) [lang]:where(:not([lang="ko"]):not([data-explanation])) {
   background-color: var(--kgiu-table-head-bg) !important;
   color: var(--kgiu-table-head-ink) !important;
   font-weight: 700;

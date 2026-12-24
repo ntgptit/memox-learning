@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react'
 
+import type { BilingualParts } from '../explanation/lang-attrs.ts'
 import { BookChoiceButton, BookGradeBadge, BookItemHint, renderInlineEmphasis } from '../primitives/index.ts'
 import { translationKey, type EbookExerciseBlock, type EbookItemGradeStatus } from '../schema/index.ts'
 import { AudioTrigger } from './audio-trigger.tsx'
 import { BilingualPrompt, NumberedRow, type ExerciseSession } from './exercise-session.tsx'
 import { ItemMaterials } from './page-materials.tsx'
-import { resolveTranslation } from './translation-text.ts'
+import { explanationAttrs, resolveTranslation } from './translation-text.ts'
 
 type ChoiceBlock = Extract<EbookExerciseBlock, { kind: 'exercise-choice' }>
 type ChoiceItem = NonNullable<ChoiceBlock['payload']['items']>[number]
@@ -27,7 +28,7 @@ export function ChoiceLineText({ line, host }: { line: ChoiceLine; host: Exercis
   const tr = resolveTranslation(host, translationKey.line(line.lineId), line.text)
   return (
     <>
-      <p className="text-pretty">{renderInlineEmphasis(line.text)}</p>
+      <p {...explanationAttrs(host, translationKey.line(line.lineId))} className="text-pretty">{renderInlineEmphasis(line.text)}</p>
       {tr ? (
         <p lang={host.translationLang} className="eb-muted-ink text-pretty text-sm">
           {renderInlineEmphasis(tr)}
@@ -60,7 +61,7 @@ export function ChoiceLinesStem({
                   <span data-speaker-colon="">:</span>
                 </strong>
               ) : null}
-              <span data-choice-line-text="">{renderInlineEmphasis(line.text)}</span>
+              <span {...explanationAttrs(host, translationKey.line(line.lineId))} data-choice-line-text="">{renderInlineEmphasis(line.text)}</span>
             </p>
             {tr ? (
               <p lang={host.translationLang} className="eb-muted-ink text-pretty text-sm">
@@ -91,7 +92,7 @@ export function GivenChoiceItem({
   numberNode: ReactNode
   givenBadge: ReactNode
   itemMedia: ReactNode
-  promptParts: { source?: string; translated?: string }
+  promptParts: BilingualParts
   promptText?: string
   linesNode: ReactNode
 }): ReactNode {
@@ -161,7 +162,7 @@ export function BinaryCompactChoiceItem({
   itemMaterialIds?: readonly string[]
   numberNode: ReactNode
   itemMedia: ReactNode
-  promptParts: { source?: string; translated?: string }
+  promptParts: BilingualParts
   linesNode: ReactNode
   hintId?: string
   correctionNode: ReactNode

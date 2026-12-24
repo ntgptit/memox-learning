@@ -25,7 +25,7 @@ export function KgiuCueTable({ footnoteParts, ...given }: CueTableProps): ReactN
     rowNotes: undefined,
     blankGroups: 'merge-head' as const,
     footnote: footnoteParts ? (
-      <KgiuTableFootnote source={footnoteParts.source} translated={footnoteParts.translated} translationLang={host.translationLang} />
+      <KgiuTableFootnote {...footnoteParts} translationLang={host.translationLang} />
     ) : undefined,
   }
   const fallbackLabel = host.t('ebook.table.label') || DEFAULT_EBOOK_I18N['ebook.table.label']

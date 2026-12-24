@@ -16,3 +16,4 @@ Mỗi quyết định một file `NNNN-chu-de.md` (4 chữ số, không dùng l�
 | [0010](0010-no-comments-in-web-source.md) | Không comment trong `apps/web/src` (cả test, `components/ui`), trừ comment có chức năng; công cụ `scripts/strip-comments.mjs`, máy kiểm SC49 trong `pnpm lint` |
 | [0011](0011-ebook-core-factory-and-strategy.md) | Kiến trúc Core v2 của `@memox/ebook-templates`: Headless Core + Abstract Factory (`defineEbookKit`) + 5 Strategy + Grading Guard Chain, áp dụng tường minh cho 100% kit (Đề xuất) |
 | [0012](0012-still-life-illustration-style.md) | Bộ minh hoạ mặc định và hình hoàn thành vẽ kiểu tĩnh vật (token `--still-*`), thay chất liệu đất sét của 0007 mục 5 và 0008 mục 1 |
+| [0013](0013-ebook-explanation-marks.md) | Dữ liệu ebook ghi rõ đoạn nào là lời giảng (`explanation`), trình đọc thay theo ngôn ngữ người học chọn |

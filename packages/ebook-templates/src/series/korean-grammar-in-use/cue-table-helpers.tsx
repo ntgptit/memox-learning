@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { explanationLangAttrs, type BilingualParts } from '../../core/explanation/lang-attrs.ts'
 import { renderInlineEmphasis, stripInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
 
 const LONG_CELL_CHARS = 7
@@ -94,18 +95,17 @@ const FOOTNOTE_SIGN_RE = /^\s*([*★※])\s*/
 
 export function KgiuTableFootnote({
   source,
+  explanationLang,
   translated,
   translationLang,
-}: {
-  source?: string
-  translated?: string
+}: BilingualParts & {
   translationLang?: string
 }): ReactNode {
   const sign = source ? FOOTNOTE_SIGN_RE.exec(source)?.[1] : undefined
   const ownLine = sign !== undefined && translated?.trimStart().startsWith(sign) ? translated.replace(FOOTNOTE_SIGN_RE, '') : translated
   return (
     <span data-table-footnote="" data-footnote-sign={sign} className="flex flex-col">
-      {source ? <span className="whitespace-pre-line">{renderInlineEmphasis(source)}</span> : null}
+      {source ? <span {...explanationLangAttrs(explanationLang)} className="whitespace-pre-line">{renderInlineEmphasis(source)}</span> : null}
       {ownLine ? (
         <span lang={translationLang} data-footnote-translation="">
           {renderInlineEmphasis(ownLine)}
