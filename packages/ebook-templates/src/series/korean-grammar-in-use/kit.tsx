@@ -141,7 +141,7 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
       </div>
     </div>
   ),
-  VocabChip: ({ term, subtext, media, saved, onSelect }) => {
+  VocabChip: ({ term, termLang, subtext, media, saved, onSelect }) => {
     const host = useHost()
     return (
       <button
@@ -154,7 +154,7 @@ export const kgiuSeriesCoreKit: EbookCoreKit = {
         <span className="flex min-w-0 flex-1 items-baseline gap-2">
           {media}
           <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2">
-            <strong className="shrink-0 font-bold text-[var(--eb-ink)]">{renderInlineEmphasis(term)}</strong>
+            <strong {...explanationLangAttrs(termLang)} className="shrink-0 font-bold text-[var(--eb-ink)]">{renderInlineEmphasis(term)}</strong>
             {subtext ? (
               <span lang={host.translationLang} className="min-w-0 flex-[1_1_min-content] text-pretty font-sans text-[var(--eb-ink-muted)] [overflow-wrap:break-word]">
                 {renderBreakableSlashes(subtext)}

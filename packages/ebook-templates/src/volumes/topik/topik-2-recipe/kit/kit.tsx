@@ -1,5 +1,6 @@
 import { createContext, useContext, type ReactNode } from 'react'
 
+import { explanationLangAttrs } from '../../../../core/explanation/lang-attrs.ts'
 import { defineEbookKit } from '../../../../core/kit/builder.ts'
 import type { EbookCoreKit, EbookOptionalCapabilities, EbookTemplateKit } from '../../../../core/kit/contract.ts'
 import { renderInlineEmphasis, stripInlineEmphasis } from '../../../../core/primitives/book-inline-text.tsx'
@@ -391,7 +392,7 @@ const recipeCoreKit: EbookCoreKit = {
     </div>
   ),
 
-  VocabChip: ({ term, subtext, media, saved, onSelect }) => (
+  VocabChip: ({ term, termLang, subtext, media, saved, onSelect }) => (
     <button
       type="button"
       onClick={onSelect}
@@ -401,7 +402,7 @@ const recipeCoreKit: EbookCoreKit = {
       {media ? <span className="shrink-0">{media}</span> : null}
       <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
         <span className="flex w-full items-center justify-between gap-2">
-          <span className="text-base font-bold">{renderInlineEmphasis(term)}</span>
+          <span {...explanationLangAttrs(termLang)} className="text-base font-bold">{renderInlineEmphasis(term)}</span>
           {saved ? (
             <span aria-hidden="true" className="eb-accent-ink text-sm font-bold">★</span>
           ) : null}

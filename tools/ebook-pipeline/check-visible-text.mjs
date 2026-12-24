@@ -11,7 +11,9 @@ import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { localizeExplanation } from '../../packages/ebook-templates/src/core/explanation/localize-explanation.ts'
 import { WORKSPACE, bookFromArgs, parseArgs, runMain } from './books.mjs'
+import { readUnitExplanationInputs } from './explanation-marks.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const REPO = path.resolve(HERE, '..', '..')
@@ -30,6 +32,7 @@ const ART_EXT_RE = /\.(?:webp|png|jpe?g|avif)$/i
 // 10. K1 self-translations (translation text identical to Korean source text) & non-empty-source contents/contents-2 EN keys.
 // 11. exercise-match leftItems[].label & rightOptions[].label when labelHidden === true: picture-only match node label is sr-only (SC 254).
 // 12. speaker of a line with `bubble` (fill / choice items, dialogue): the picture shows who talks, the name is sr-only (K58).
+// 13. the printed wording of a text listed in `explanation.keys` when another language is picked: that language is shown in its place.
 export const INTENTIONALLY_HIDDEN_REASONS = Object.freeze([
   'fallbackText',
   'audioCue.transcriptFallback',
@@ -43,6 +46,7 @@ export const INTENTIONALLY_HIDDEN_REASONS = Object.freeze([
   'K1 self-translations & non-empty-source contents EN layer',
   'exercise-match label when labelHidden=true',
   'speaker of a picture bubble line',
+  'printed wording of an explanation in another language',
 ])
 
 export function stripInlineMarkup(raw) {
@@ -160,7 +164,7 @@ function collectFillItems(list, pageId, blockId, prefix, items) {
   })
 }
 
-function collectBlockStrings(list, pageId, block, enTranslations, isInExerciseFrame) {
+function collectBlockStrings(list, pageId, block, enTranslations, isInExerciseFrame, explained) {
   const { blockId, kind, appearance, payload } = block
   if (!payload || typeof payload !== 'object') return
 
@@ -172,7 +176,7 @@ function collectBlockStrings(list, pageId, block, enTranslations, isInExerciseFr
   }
 
   switch (kind) {
-    case 'section-header':
+    case 'section-heading':
       pushExpected(list, pageId, blockId, 'payload.title', payload.title, { splitLines: true })
       pushExpected(list, pageId, blockId, 'payload.subtitle', payload.subtitle, { splitLines: true })
       pushExpected(list, pageId, blockId, 'payload.badge', payload.badge)
@@ -184,7 +188,7 @@ function collectBlockStrings(list, pageId, block, enTranslations, isInExerciseFr
       if (!isInExerciseFrame && enTranslations[`note:${blockId}`]) {
         const enNote = enTranslations[`note:${blockId}`]
         if (normalizeForVisibleMatch(enNote) !== normalizeForVisibleMatch(payload.body)) {
-          pushExpected(list, pageId, blockId, 'en.note', enNote, { splitLines: true, langScope: 'en' })
+          pushExpected(list, pageId, blockId, 'en.note', enNote, { splitLines: true, langScope: explained.has(`note:${blockId}`) ? 'all' : 'en' })
         }
       }
       break
@@ -258,7 +262,7 @@ function collectBlockStrings(list, pageId, block, enTranslations, isInExerciseFr
           } else if (cell.cellId) {
             const enCell = enTranslations[`cell:${blockId}:${cell.cellId}`]
             if (enCell) {
-              // Empty-source cell prints English text in BOTH en and vi (UO2-3)!
+              // An unmarked empty cell shows its English text in both languages (UO2-3); a marked one shows the picked language.
               pushExpected(list, pageId, blockId, `payload.rows[${ri}].cells[${ci}].emptySourceEn`, enCell, {
                 splitLines: true,
                 langScope: 'all',
@@ -447,7 +451,7 @@ function collectBlockStrings(list, pageId, block, enTranslations, isInExerciseFr
   }
 }
 
-export function collectExpectedPrintedStrings(doc, enTranslations = {}) {
+export function collectExpectedPrintedStrings(doc, enTranslations = {}, explained = new Set()) {
   const list = []
   for (const page of doc.pages ?? []) {
     for (const block of page.blocks ?? []) {
@@ -455,10 +459,18 @@ export function collectExpectedPrintedStrings(doc, enTranslations = {}) {
         block.frame !== undefined
           ? block.frame.kind === 'exercise'
           : page.pageKind === 'chapter-test' || page.pageKind === 'exercise'
-      collectBlockStrings(list, page.pageId, block, enTranslations, inExFrame)
+      collectBlockStrings(list, page.pageId, block, enTranslations, inExFrame, explained)
     }
   }
   return list
+}
+
+/** What the page must show in one language: the explanations a chapter marks are in that language, everything else is as printed. */
+export function collectExpectedStringsForLanguage(doc, translationsByCode, lang) {
+  const shown = localizeExplanation(doc, { translations: translationsByCode[lang] ?? {}, sourceTranslations: translationsByCode, language: lang })
+  const explained = new Set(doc.explanation?.keys ?? [])
+  const explainedEmpty = Object.fromEntries(Object.entries(shown.translations).filter(([key]) => explained.has(key)))
+  return collectExpectedPrintedStrings(shown.document, { ...shown.sourceTranslations?.en, ...explainedEmpty }, explained)
 }
 
 const WORD_OR_CIRCLED = /[\p{L}\p{Nd}]+|[\u2460-\u2473]/gu
@@ -518,8 +530,8 @@ async function checkTarget(browser, { book, unit, baseUrl, widths, langs, artRoo
   if (!fs.existsSync(docPath)) throw new Error(`Missing document JSON: ${docPath}`)
 
   const doc = JSON.parse(fs.readFileSync(docPath, 'utf8').replace(/^\uFEFF/, ''))
-  const enTr = fs.existsSync(enPath) ? JSON.parse(fs.readFileSync(enPath, 'utf8').replace(/^\uFEFF/, '')) : {}
-  const expected = collectExpectedPrintedStrings(doc, enTr)
+  const { translations } = readUnitExplanationInputs(unitDir, unit)
+  const expectedByLang = Object.fromEntries(langs.map((lang) => [lang, collectExpectedStringsForLanguage(doc, translations, lang)]))
   const pageIds = doc.pages.map((p) => p.pageId)
   const targetFindings = []
   const log = []
@@ -593,6 +605,7 @@ async function checkTarget(browser, { book, unit, baseUrl, widths, langs, artRoo
         return out
       })
 
+      const expected = expectedByLang[lang]
       const missing = findMissingVisibleStrings(expected, visibleByPage, lang, { anyOrder: reading })
       log.push(
         `[visible-text] ${book.workDir}/${unit} ${width}px ${lang}: checked=${expected.length} missing=${missing.length}`,
@@ -607,7 +620,7 @@ async function checkTarget(browser, { book, unit, baseUrl, widths, langs, artRoo
     await page.close()
   }
   console.log(log.join('\n'))
-  return { workDir: book.workDir, unit, checked: expected.length, findings: targetFindings }
+  return { workDir: book.workDir, unit, checked: Math.max(...langs.map((lang) => expectedByLang[lang].length)), findings: targetFindings }
 }
 
 async function main() {

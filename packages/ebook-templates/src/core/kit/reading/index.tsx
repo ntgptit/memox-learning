@@ -68,7 +68,7 @@ export const fallbackReadingCoreKit: EbookCoreKit = {
       ) : null}
     </div>
   ),
-  VocabChip: ({ term, subtext, media, saved, onSelect }) => (
+  VocabChip: ({ term, termLang, subtext, media, saved, onSelect }) => (
     <button
       type="button"
       onClick={onSelect}
@@ -77,7 +77,7 @@ export const fallbackReadingCoreKit: EbookCoreKit = {
     >
       {media ? <span className="shrink-0">{media}</span> : null}
       <span className="flex min-w-0 flex-col items-start">
-        <span className="text-sm font-medium text-foreground">{renderInlineEmphasis(term)}</span>
+        <span {...explanationLangAttrs(termLang)} className="text-sm font-medium text-foreground">{renderInlineEmphasis(term)}</span>
         {subtext ? <span className="text-sm text-muted-foreground">{renderInlineEmphasis(subtext)}</span> : null}
       </span>
     </button>

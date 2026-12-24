@@ -41,6 +41,7 @@ import {
   withFileLock,
   writeJsonAtomic,
 } from './books.mjs'
+import { checkExplanations, formatCoverage, readUnitExplanationInputs } from './explanation-marks.mjs'
 import { loadKitSchema, remapDocumentMedia, validateStrictDocument } from './strict-schema-guard.mjs'
 import { collectCueEntries } from './interaction-cues.mjs'
 
@@ -465,6 +466,12 @@ async function main() {
     if (!preStrict.ok) {
       throw new Error(`${unit}.document.json fails strict validation before deploy:\n  ${preStrict.errors.slice(0, 15).join('\n  ')}`)
     }
+    const { translations, learning } = readUnitExplanationInputs(unitDir, unit)
+    const explanations = checkExplanations(schema, preStrict.data, translations, { learning })
+    if (explanations.errors.length > 0) {
+      throw new Error(`${unit}: explanations are not ready to publish (run mark-explanations.mjs):\n  ${explanations.errors.slice(0, 15).join('\n  ')}`)
+    }
+    if (preStrict.data.explanation) console.log(`Explanations translated: ${formatCoverage(explanations.coverage)}`)
     const usedTrackKeys = new Set(collectCueEntries(preStrict.data).map((e) => e.cue.trackKey))
     audioTracks = validateAudioManifestRows(audioTracksRaw, usedTrackKeys)
     referencedSlots = new Set(schema.extractMediaAssetIds(preStrict.data))

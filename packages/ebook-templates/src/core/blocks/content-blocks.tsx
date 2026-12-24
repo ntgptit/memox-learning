@@ -1053,6 +1053,7 @@ export function ContentBlockView({ block }: { block: EbookContentBlock }): React
               <coreKit.VocabChip
                 key={spot.itemId}
                 term={spot.label}
+                termLang={spot.explanationLang}
                 subtext={spot.meaning}
                 media={<coreKit.ItemNumber value={spot.marker ?? idx + 1} />}
                 saved={spot.saved}

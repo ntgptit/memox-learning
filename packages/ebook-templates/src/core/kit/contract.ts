@@ -59,7 +59,7 @@ export interface EbookCoreKit {
   SectionHeading: (props: { title: string; subtitle?: string; translation?: string; badge?: string; level?: 1 | 2 | 3; appearance?: string; audioCue?: ReactNode } & EbookHeadingLangs) => ReactNode
   ExampleFrame: (props: { label?: string; variant?: EbookExampleBoxVariant; appearance?: string; children: ReactNode }) => ReactNode
   DialogueItem: (props: { speaker: string; children: ReactNode; translation?: string; translationLang?: string; appearance?: string }) => ReactNode
-  VocabChip: (props: { term: string; subtext?: string; media?: ReactNode; saved?: boolean; onSelect?: () => void }) => ReactNode
+  VocabChip: (props: { term: string; termLang?: string; subtext?: string; media?: ReactNode; saved?: boolean; onSelect?: () => void }) => ReactNode
   AnswerLine: (props: { index?: number; before?: string; after?: string; input: ReactNode; status?: string }) => ReactNode
   ItemNumber: (props: { value: number | string; sourceLabel?: string }) => ReactNode
   NoteCallout: (props: {

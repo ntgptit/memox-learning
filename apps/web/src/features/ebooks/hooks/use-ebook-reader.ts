@@ -28,10 +28,10 @@ import { translationsByLanguageCode } from '../domain/translation-source-validat
 import { useEbookAnswers } from './use-ebook-answers'
 import { useEbookAudio, type AudioElementLike, type EbookAudioController } from './use-ebook-audio'
 import { useEbookChapterSource } from './use-ebook-chapter-source'
-import { ebookLanguageStorageKey } from './use-ebook-detail'
 import { useEbookOfflineDownload } from './use-ebook-offline-download'
 import { useEbookReadingAnchor } from './use-ebook-reading-anchor'
 import { useEbookVocab } from './use-ebook-vocab'
+import { useExplanationLanguage } from './use-explanation-language'
 import { useSelectedPageScroll } from './use-selected-page-scroll'
 
 const EMPTY_TRANSLATIONS: Record<string, string> = {}
@@ -88,17 +88,6 @@ export interface UseEbookReaderResult {
   retry: () => void
 }
 
-function readPreferredLanguageId(ebookId: string): number | null {
-  try {
-    const raw = window.localStorage.getItem(ebookLanguageStorageKey(ebookId))
-    if (raw === null) return null
-    const parsed = Number(raw)
-    return Number.isInteger(parsed) && parsed > 0 ? parsed : null
-  } catch {
-    return null
-  }
-}
-
 export function useEbookReader({
   ebookId,
   chapterId,
@@ -113,10 +102,6 @@ export function useEbookReader({
   const [mode, setMode] = useState<'crafted' | 'reading'>('crafted')
   const [showTranslation, setShowTranslation] = useState(true)
   const [showStudyGuide, setShowStudyGuide] = useState(true)
-  const [pickedLanguage, setPickedLanguage] = useState<{ ebookId: string; languageId: number | null }>(() => ({
-    ebookId,
-    languageId: readPreferredLanguageId(ebookId),
-  }))
   const [pageState, setPageState] = useState<{ chapterId: string; pageId: string | null }>({ chapterId, pageId: null })
   const [volumeEntry, setVolumeEntry] = useState<{ key: string; definition: EbookVolumeDefinition } | null>(null)
 
@@ -179,17 +164,7 @@ export function useEbookReader({
     fetchUrls,
   })
 
-  const activePickedLanguageId =
-    pickedLanguage.ebookId === ebookId ? pickedLanguage.languageId : readPreferredLanguageId(ebookId)
-
-  const selectedLanguageId = useMemo(() => {
-    const langs = bundle?.translationLanguages ?? []
-    if (langs.length === 0) return null
-    if (activePickedLanguageId !== null && langs.some((item) => item.languageId === activePickedLanguageId)) {
-      return activePickedLanguageId
-    }
-    return langs[0]?.languageId ?? null
-  }, [activePickedLanguageId, bundle?.translationLanguages])
+  const { selectedLanguageId, onSelectLanguage } = useExplanationLanguage(ebookId, bundle?.translationLanguages)
 
   const selectedLanguageCode = useMemo(() => {
     const match = bundle?.translationLanguages.find((item) => item.languageId === selectedLanguageId)
@@ -206,18 +181,6 @@ export function useEbookReader({
     const languages = bundle.translationLanguages.map((lang) => ({ id: lang.languageId, code: lang.code }))
     return translationsByLanguageCode(bundle.translationsByLanguageId, languages)
   }, [bundle])
-
-  const onSelectLanguage = useCallback(
-    (languageId: number) => {
-      setPickedLanguage({ ebookId, languageId })
-      try {
-        window.localStorage.setItem(ebookLanguageStorageKey(ebookId), String(languageId))
-      } catch {
-        return
-      }
-    },
-    [ebookId],
-  )
 
   const download = useEbookOfflineDownload(ebookId, templateKey)
 

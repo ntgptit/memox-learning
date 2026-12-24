@@ -274,6 +274,7 @@ export function KgiuLabeledDiagram({
             <coreKit.VocabChip
               key={spot.itemId}
               term={spot.label}
+              termLang={spot.explanationLang}
               subtext={spot.translated ?? spot.meaning}
               media={<coreKit.ItemNumber value={spot.marker ?? idx + 1} />}
               saved={spot.saved}

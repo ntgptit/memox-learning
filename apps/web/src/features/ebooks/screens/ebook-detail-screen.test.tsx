@@ -264,7 +264,7 @@ describe('EbookDetailScreen (SCR-C-EBOOK-DETAIL)', () => {
     expect(screen.getByRole('link', { name: 'Đọc tiếp' })).toHaveAttribute('href', '/ebooks/eb-1/chapters/ch-2')
 
     const toc = screen.getByRole('region', { name: 'Mục lục bài học' })
-    expect(within(toc).getByRole('combobox', { name: 'Ngôn ngữ bản dịch' })).toBeInTheDocument()
+    expect(within(toc).getByRole('combobox', { name: 'Ngôn ngữ giải thích' })).toBeInTheDocument()
     expect(within(toc).getByText('Hoàn thành')).toBeInTheDocument()
     expect(within(toc).getByText('Đang học')).toBeInTheDocument()
     expect(within(toc).getByText('Đọc 40%')).toBeInTheDocument()

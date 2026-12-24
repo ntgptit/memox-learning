@@ -271,7 +271,7 @@ const advancedCoreKit: EbookCoreKit = {
           data-note-source-empty={!props.body ? 'true' : undefined}
           className="kgiu-frame-note flex flex-col gap-2 rounded-lg border p-4"
         >
-          <span lang="en" className="kgiu-adv-tip-pill inline-flex self-start rounded-full px-3 py-1 text-xs font-extrabold uppercase tracking-wider">
+          <span lang={props.titleLang ?? 'en'} className="kgiu-adv-tip-pill inline-flex self-start rounded-full px-3 py-1 text-xs font-extrabold uppercase tracking-wider">
             {props.title ? renderInlineEmphasis(props.title) : 'Tip'}
           </span>
           <div className="text-pretty leading-relaxed">{props.children}</div>

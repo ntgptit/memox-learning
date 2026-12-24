@@ -24,29 +24,7 @@ import type { EbookDetailData } from '../domain/ebook-models'
 import { resolveDetailResume } from '../domain/ebook-resume'
 
 import { useEbookOfflineDownload } from './use-ebook-offline-download'
-
-export function ebookLanguageStorageKey(ebookId: string): string {
-  return `memox.ebook.lang.${ebookId}`
-}
-
-function readStoredLanguageId(ebookId: string): number | null {
-  try {
-    const raw = window.localStorage.getItem(ebookLanguageStorageKey(ebookId))
-    if (raw === null) return null
-    const parsed = Number(raw)
-    return Number.isInteger(parsed) && parsed > 0 ? parsed : null
-  } catch {
-    return null
-  }
-}
-
-function writeStoredLanguageId(ebookId: string, languageId: number): void {
-  try {
-    window.localStorage.setItem(ebookLanguageStorageKey(ebookId), String(languageId))
-  } catch {
-    return
-  }
-}
+import { useExplanationLanguage } from './use-explanation-language'
 
 const EMPTY_REVISIONS: ReadonlySet<string> = new Set()
 
@@ -82,10 +60,6 @@ export function useEbookDetail(ebookId: string): UseEbookDetailResult {
   const [removeBusy, setRemoveBusy] = useState(false)
   const [removeConfirmOpen, setRemoveConfirmOpen] = useState(false)
   const [onlineState, setOnlineState] = useState<OnlineDetailState | null>(null)
-  const [pickedLanguage, setPickedLanguage] = useState<{ ebookId: string; languageId: number | null }>(() => ({
-    ebookId,
-    languageId: readStoredLanguageId(ebookId),
-  }))
 
   const requestKey = `${ebookId}:${String(attempt)}`
 
@@ -183,25 +157,7 @@ export function useEbookDetail(ebookId: string): UseEbookDetailResult {
 
   const coverUrls = usePublishedMediaUrls([coverMediaId])
   const coverUrl = coverMediaId === null ? null : (coverUrls[coverMediaId] ?? null)
-  const activePickedLanguageId =
-    pickedLanguage.ebookId === ebookId ? pickedLanguage.languageId : readStoredLanguageId(ebookId)
-
-  const selectedLanguageId = useMemo(() => {
-    const available = detail?.translationLanguages ?? []
-    if (available.length === 0) return null
-    if (activePickedLanguageId !== null && available.some((lang) => lang.languageId === activePickedLanguageId)) {
-      return activePickedLanguageId
-    }
-    return available[0]?.languageId ?? null
-  }, [activePickedLanguageId, detail])
-
-  const onSelectLanguage = useCallback(
-    (languageId: number) => {
-      setPickedLanguage({ ebookId, languageId })
-      writeStoredLanguageId(ebookId, languageId)
-    },
-    [ebookId],
-  )
+  const { selectedLanguageId, onSelectLanguage } = useExplanationLanguage(ebookId, detail?.translationLanguages)
 
   const download = useEbookOfflineDownload(ebookId, detail?.ebook.templateKey ?? null)
   const libraryBusy = removeBusy || download.phase === 'downloading'
