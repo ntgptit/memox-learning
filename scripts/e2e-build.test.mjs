@@ -24,6 +24,7 @@ beforeEach(() => {
   write('apps/web/src/main.tsx', 'main')
   write('apps/web/src/app/routeTree.gen.ts', 'generated v1')
   write('apps/web/public/robots.txt', 'robots')
+  write('packages/ebook/src/kit.tsx', 'kit')
   for (const name of BUILD_PACKAGES) write(`apps/web/node_modules/${name}/package.json`, JSON.stringify({ version: '1.0.0' }))
 })
 afterEach(() => rmSync(root, { recursive: true, force: true }))
@@ -48,6 +49,7 @@ describe('computeFingerprint', () => {
     ['the build config', () => write('apps/web/vite.config.ts', 'other config')],
     ['an .env file', () => write('apps/web/.env.local', 'VITE_X=2')],
     ['index.html', () => write('apps/web/index.html', '<html lang="vi"></html>')],
+    ['a workspace package the app imports', () => write('packages/ebook/src/kit.tsx', 'edited')],
     ['the lockfile', () => write('pnpm-lock.yaml', 'other lock')],
     ['an installed package version', () => write('apps/web/node_modules/vite/package.json', JSON.stringify({ version: '2.0.0' }))],
   ]) {

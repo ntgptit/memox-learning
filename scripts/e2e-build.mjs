@@ -6,7 +6,7 @@
 // A build is reused only when ALL of these hold; any doubt rebuilds (a stale build that passes a check is worse than a slow check):
 //   1. the fingerprint of what the build reads equals the one stored beside the output: the app source (src/, minus the generated route tree, which the
 //      build rewrites from src/routes), public/, index.html, vite.config.ts, the package and tsconfig files, every .env* file, the workspace and lock
-//      files; the environment the build reads (every VITE_* variable, NODE_ENV, VERCEL_GIT_COMMIT_SHA, the Node version); and the installed version of each
+//      files; every file of the workspace packages (packages/), which the app imports as source; the environment the build reads (every VITE_* variable, NODE_ENV, VERCEL_GIT_COMMIT_SHA, the Node version); and the installed version of each
 //      package the build is made with. A file or version that cannot be read makes the fingerprint unknown, and an unknown fingerprint never matches.
 //   2. the record exists. It is written only after a build finished, and deleted before the next one starts, so an interrupted build has none.
 //   3. index.html and the number of files in the output are what the record says (a partly deleted or edited output does not pass).
@@ -49,12 +49,14 @@ export function computeFingerprint({ root = DEFAULT_ROOT, env = process.env, nod
     const files = []
     for (const dir of ['src', 'public']) if (existsSync(join(web, dir))) walk(join(web, dir), web, files)
     for (const name of readdirSync(web)) if (/^(\.env.*|index\.html|vite\.config\.[cm]?[jt]s|package\.json|tsconfig.*\.json)$/.test(name) && statSync(join(web, name)).isFile()) files.push(name)
+    const packageFiles = []
+    if (existsSync(join(root, 'packages'))) walk(join(root, 'packages'), root, packageFiles)
     const rootFiles = ['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.npmrc'].filter((name) => existsSync(join(root, name)))
     for (const required of ['package.json', 'pnpm-lock.yaml']) if (!rootFiles.includes(required)) return null
     if (!files.includes('index.html') || !files.includes('package.json') || !files.some((file) => file.startsWith('src/'))) return null
     const hash = createHash('sha256')
     for (const file of files.sort()) hash.update(`file ${file} ${sha(readFileSync(join(web, file)))}\n`)
-    for (const file of rootFiles) hash.update(`root ${file} ${sha(readFileSync(join(root, file)))}\n`)
+    for (const file of rootFiles.concat(packageFiles.sort())) hash.update(`root ${file} ${sha(readFileSync(join(root, file)))}\n`)
     for (const key of Object.keys(env).filter((name) => name.startsWith('VITE_')).concat(ENV_KEYS).sort()) hash.update(`env ${key}=${env[key] ?? ''}\n`)
     hash.update(`node ${nodeVersion}\n`)
     for (const name of BUILD_PACKAGES) {
