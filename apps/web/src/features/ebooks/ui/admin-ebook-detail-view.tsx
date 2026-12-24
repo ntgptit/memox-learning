@@ -1,4 +1,4 @@
-import { BookOpenIcon, ChevronLeftIcon, FileCodeIcon, HeadphonesIcon, PencilIcon, PlusIcon } from 'lucide-react'
+import { BookOpenIcon, ChevronLeftIcon, FileCodeIcon, HeadphonesIcon, PencilIcon, PlusIcon, SendIcon } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 
@@ -24,7 +24,9 @@ export interface AdminEbookDetailViewProps {
   status: 'loading' | 'ready' | 'notFound' | 'error'
   data: AdminEbookDetailData | null
   busy: boolean
+  readyToPublish: boolean
   onRetry: () => void
+  onPublishBook: () => void
   onEditBook: () => void
   onSetTranslationLanguage: (languageId: number, nextStatus: AdminEbookStatus, position: number) => void
   onNewChapter: () => void
@@ -42,7 +44,9 @@ export function AdminEbookDetailView({
   status,
   data,
   busy,
+  readyToPublish,
   onRetry,
+  onPublishBook,
   onEditBook,
   onSetTranslationLanguage,
   onNewChapter,
@@ -100,6 +104,7 @@ export function AdminEbookDetailView({
   }
 
   const { book, series, translations, chapters, languages } = data
+  const publishIsPrimary = book.status !== 'published' && readyToPublish
   const configuredLangIds = new Set(translations.map((row) => row.languageId))
   const availableLangItems = languages
     .filter((lang) => !configuredLangIds.has(lang.id))
@@ -189,10 +194,16 @@ export function AdminEbookDetailView({
             <HeadphonesIcon data-icon="inline-start" aria-hidden="true" />
             {t('ebooks.admin.openAudio')}
           </AppLink>
-          <Button type="button" onClick={onNewChapter}>
+          <Button type="button" variant={publishIsPrimary ? 'outline' : 'default'} onClick={onNewChapter}>
             <PlusIcon data-icon="inline-start" aria-hidden="true" />
             {t('ebooks.admin.detail.newChapter')}
           </Button>
+          {book.status === 'published' ? null : (
+            <Button type="button" variant={publishIsPrimary ? 'default' : 'outline'} disabled={busy} onClick={onPublishBook}>
+              <SendIcon data-icon="inline-start" aria-hidden="true" />
+              {t('ebooks.admin.publish.action')}
+            </Button>
+          )}
         </ActionGroup>
       </header>
 

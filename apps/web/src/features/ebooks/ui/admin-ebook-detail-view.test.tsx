@@ -48,6 +48,7 @@ const DATA: AdminEbookDetailData = {
       updatedAt: '2026-12-10T00:00:00Z',
     },
   ],
+  audioTracks: [],
   languages: [
     { id: 2, code: 'vi', name: 'Vietnamese' },
     { id: 5, code: 'ko', name: 'Korean' },
@@ -63,6 +64,8 @@ describe('AdminEbookDetailView (SCR-A-EBOOK-DETAIL)', () => {
         status="ready"
         data={DATA}
         busy={false}
+        readyToPublish={false}
+        onPublishBook={noop}
         onRetry={noop}
         onEditBook={noop}
         onSetTranslationLanguage={noop}
@@ -83,6 +86,8 @@ describe('AdminEbookDetailView (SCR-A-EBOOK-DETAIL)', () => {
         status="loading"
         data={null}
         busy={false}
+        readyToPublish={false}
+        onPublishBook={noop}
         onRetry={noop}
         onEditBook={noop}
         onSetTranslationLanguage={noop}
@@ -100,6 +105,8 @@ describe('AdminEbookDetailView (SCR-A-EBOOK-DETAIL)', () => {
         status="error"
         data={null}
         busy={false}
+        readyToPublish={false}
+        onPublishBook={noop}
         onRetry={noop}
         onEditBook={noop}
         onSetTranslationLanguage={noop}
@@ -118,6 +125,8 @@ describe('AdminEbookDetailView (SCR-A-EBOOK-DETAIL)', () => {
         status="notFound"
         data={null}
         busy={false}
+        readyToPublish={false}
+        onPublishBook={noop}
         onRetry={noop}
         onEditBook={noop}
         onSetTranslationLanguage={noop}

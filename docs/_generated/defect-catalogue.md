@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 40 | 4 | 11 | 34 | 12 | 101 |
+| Lỗi kỹ thuật | 40 | 4 | 11 | 34 | 13 | 102 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 2 | 4 |
-| **Tổng** | **42** | **4** | **11** | **34** | **14** | **105** |
+| **Tổng** | **42** | **4** | **11** | **34** | **15** | **106** |
 
 Chưa sửa (`OPEN`): **8**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **105/105** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **106/106** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -133,6 +133,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-shared-shell-geometry-change-breaks-two-screens](#2026-12-23-shared-shell-geometry-change-breaks-two-screens) | Đổi lề của khung trang dùng chung (StagePageShell) làm trang soát đề của quản trị cuộn ngang và chữ "4 ngày" ở màn Học xuống dòng | other | minor | FIXED | gate |
 | [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs) | Ô truyện ở màn Truyện to hơn ô danh sách ở các hub khác (bìa 221 × 309 px, cả ô cao 405 px so với 302 px của Bộ thẻ) | ui-regression | minor | FIXED | user |
 | [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon) | Mục "Lớp học" ở thanh trên nằm dưới biểu tượng tìm kiếm ở 768–820 px khi cỡ chữ Lớn hoặc Rất lớn | ui-regression | minor | OPEN | agent |
+| [2026-12-24-ebook-admin-no-book-publish](#2026-12-24-ebook-admin-no-book-publish) | Admin ebook không có hành động xuất bản cả cuốn, đổi trạng thái sách không kiểm chương, ngôn ngữ dịch và audio | other | minor | FIXED | user |
 | [2026-12-24-ebook-reading-mode-long-string-overflows](#2026-12-24-ebook-reading-mode-long-string-overflows) | Chế độ đọc của ebook tràn ngang trên điện thoại khi câu có chuỗi dài không có dấu cách | ui-regression | minor | FIXED | agent |
 | [2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360](#2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360) | Màn Học trên điện thoại 360 px, khối tối mới cắt tên trong lời chào, cắt câu dẫn và đẩy nút mũi tên xuống hàng riêng | ui-regression | minor | OPEN | agent |
 | [2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background) | KGIU Sơ cấp, chữ chìm vào nền ở thẻ phụ lục (tr. 346) và đầu bảng Check It Out (tr. 320) | ui-regression | minor | FIXED | agent |
@@ -166,6 +167,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish) | Minh hoạ mặc định của bộ thẻ trông trẻ con, như đồ chơi | other | minor | FIXED | user | Vẽ lại svg cho toàn bộ svg sử dụng cho bộ thẻ. Nhìn đang rất trẻ con, không chuyên nghiệp lắm | Test chỉ kiểm khung, token và số phần tử; không có phép đo nào cho vẻ trẻ con, và lần duyệt trước chỉ có một phong cách nên không có gì để so. |
 | [2026-12-23-ebook-long-title-in-pill-wraps](#2026-12-23-ebook-long-title-in-pill-wraps) | Tiêu đề dài trong nhãn viên thuốc của hộp tip xuống hai dòng thành cục méo, đuôi ngữ pháp bị ngắt sau dấu gạch | ui-regression | minor | FIXED | user | Đoạn title này mày làm cái gì mà nhìn tởm thế? | Agent đã gửi chính ảnh có lỗi này mà chỉ soát phần bảng đang sửa, và chỉ nêu chỗ ngắt dòng như việc còn lại. Bộ luật đo không có luật về nhãn bo tròn hay chỗ n… |
 | [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs) | Ô truyện ở màn Truyện to hơn ô danh sách ở các hub khác (bìa 221 × 309 px, cả ô cao 405 px so với 302 px của Bộ thẻ) | ui-regression | minor | FIXED | user | về tổng thể item trong truyện cũng lớn hơn các trang khác nữa, tiện thể thì fix luôn | verify:screen và verify:site đo từng màn riêng, không có phép đo nào so cỡ ô danh sách giữa các hub, nên một màn có ô cao gấp rưỡi màn bên cạnh vẫn sạch. Ba hư… |
+| [2026-12-24-ebook-admin-no-book-publish](#2026-12-24-ebook-admin-no-book-publish) | Admin ebook không có hành động xuất bản cả cuốn, đổi trạng thái sách không kiểm chương, ngôn ngữ dịch và audio | other | minor | FIXED | user | Thiếu nút publish cho cả cuốn như module truyện là hơi sai lầm trong thiết kế nhỉ? | supabase/tests/sql/ebooks-rls-and-publish.test.sql tạo sách ngay ở trạng thái 'published' khi chưa có chương nào và coi là hợp lệ, nên bộ test giữ đúng hành vi… |
 
 ## Pattern kỹ thuật
 
@@ -189,7 +191,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `visual-hierarchy-gap` | 7 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips), [2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs), [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges), [2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name), [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down), [2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment) |
 | `implicit-state-clobbered` | 1 | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) |
 | `verification-scope-gap` | 18 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list), [2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut), [2026-12-23-answer-sheet-numbers-fail-choice-list-guard](#2026-12-23-answer-sheet-numbers-fail-choice-list-guard), [2026-12-23-curated-heading-wraps-and-band-spacing](#2026-12-23-curated-heading-wraps-and-band-spacing), [2026-12-23-drill-label-shortened-against-spec-wording](#2026-12-23-drill-label-shortened-against-spec-wording), [2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout), [2026-12-23-ebook-core-book-presentation-leak](#2026-12-23-ebook-core-book-presentation-leak), [2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie), [2026-12-23-ebook-kgiu-dev-marker-in-bundle](#2026-12-23-ebook-kgiu-dev-marker-in-bundle), [2026-12-23-ebook-kgiu-missing-printed-text](#2026-12-23-ebook-kgiu-missing-printed-text), [2026-12-23-ebook-kgiu-phone-exercise-layout](#2026-12-23-ebook-kgiu-phone-exercise-layout), [2026-12-23-ebook-kgiu-question-lines-and-table-marks](#2026-12-23-ebook-kgiu-question-lines-and-table-marks), [2026-12-23-ebook-kgiu-undefined-css-variable](#2026-12-23-ebook-kgiu-undefined-css-variable), [2026-12-23-ebook-long-title-in-pill-wraps](#2026-12-23-ebook-long-title-in-pill-wraps), [2026-12-23-kgiu-correct-mark-squeezes-option-text](#2026-12-23-kgiu-correct-mark-squeezes-option-text), [2026-12-23-kgiu-reading-table-text-leaves-its-cell](#2026-12-23-kgiu-reading-table-text-leaves-its-cell), [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon) |
-| `spec-rule-gap` | 8 · **lặp lại** | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave), [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales), [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish), [2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position) |
+| `spec-rule-gap` | 9 · **lặp lại** | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave), [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales), [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish), [2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position), [2026-12-24-ebook-admin-no-book-publish](#2026-12-24-ebook-admin-no-book-publish) |
 
 **`default-behaviour-unoverridden`** — Một mặc định của framework/trình duyệt/thư viện làm việc không mong muốn và code không ghi đè (router cuộn lên đầu, thanh cuộn hiện, vai trò ARIA mặc định).
 
@@ -463,6 +465,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `process`: Tái hiện khi máy bận rồi đổi chỗ chờ theo thời gian thành chờ theo điều kiện; không tăng timeout để che. ([2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load))
 - [ ] `test`: Test của khung khẳng định khung bọc của đầu trang phẳng có `overflow-x-clip` và khay của khối tối giữ `mx-4` trên điện thoại. ([2026-12-23-shared-shell-geometry-change-breaks-two-screens](#2026-12-23-shared-shell-geometry-change-breaks-two-screens))
 - [ ] `process`: Sửa lề, bề rộng hay vị trí trong `shared/ui/page-shells.tsx` thì chạy `pnpm verify:site --final yes` cho cả site (gồm route quản trị dùng lại view của người học) trước khi commit, không chỉ các màn mẫu. ([2026-12-23-shared-shell-geometry-change-breaks-two-screens](#2026-12-23-shared-shell-geometry-change-breaks-two-screens))
+- [ ] `test`: Server từ chối xuất bản sách chưa có chương phát hành hoặc chưa có ngôn ngữ dịch xuất bản, qua cả fc_ebooks_publish_book lẫn fc_ebooks_upsert_book. ([2026-12-24-ebook-admin-no-book-publish](#2026-12-24-ebook-admin-no-book-publish))
+- [ ] `test`: Trang cuốn sách có nút xuất bản với hộp kiểm tra; form sửa chỉ có "Đã xuất bản" khi sách đã xuất bản. ([2026-12-24-ebook-admin-no-book-publish](#2026-12-24-ebook-admin-no-book-publish))
 - [ ] `convention`: Test quét toàn repo đọc tệp một lần lúc nạp, không đọc trong từng ca. ([2026-12-24-rpc-names-test-rereads-every-source-file](#2026-12-24-rpc-names-test-rereads-every-source-file))
 - [ ] `process`: Test hết giờ trong gate mà chạy riêng thì xanh thì chạy lại cả nhóm khi máy rảnh và đo từng phần trước khi kết luận là do máy bận. ([2026-12-24-rpc-names-test-rereads-every-source-file](#2026-12-24-rpc-names-test-rereads-every-source-file))
 
@@ -4128,6 +4132,49 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `process`: Sửa ở việc riêng của khung app (chừa chỗ hoặc thu gọn mục ở cỡ chữ lớn), rồi đo bằng verify:screen --widths 768,820 --text-size xl; luật covered của verify-screen đã bắt được lỗi này khi đo đúng bề rộng.
 - **File liên quan:** `apps/web/src/shared/ui/app/frame-variants.ts`, `apps/web/src/shared/ui/app/top-bar.tsx`
 - **Thẻ:** `top-bar`, `tablet`, `large-type`, `overlap`
+
+<a id="2026-12-24-ebook-admin-no-book-publish"></a>
+### 2026-12-24-ebook-admin-no-book-publish — Admin ebook không có hành động xuất bản cả cuốn, đổi trạng thái sách không kiểm chương, ngôn ngữ dịch và audio
+
+- **Loại:** Lỗi kỹ thuật · nhóm `other` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `spec-rule-gap`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** ebooks, admin
+- **Người dùng nói:**
+  > Thiếu nút publish cho cả cuốn như module truyện là hơi sai lầm trong thiết kế nhỉ?
+- **Triệu chứng:**
+  Trang /admin/ebooks không có nút xuất bản cả cuốn như trang truyện: sách được xuất bản bằng cách đổi ô "Trạng thái" trong form "Sửa thông tin sách", chương phải xuất bản từng bài. Form cho đặt "Đã xuất bản" cả khi sách chưa có chương nào phát hành, chưa có ngôn ngữ dịch hoặc còn thiếu audio.
+- **Nguyên nhân trực tiếp:**
+  fc_ebooks_upsert_book nhận p_status = 'published' mà chỉ kiểm metadata và ảnh bìa. Bước kiểm đủ chương, ngôn ngữ dịch và audio chỉ nằm trong publishParentBookIfReady của tools/ebook-pipeline/deploy-chapter.mjs, nên trang admin không đi qua.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Trang admin không đi qua bước kiểm nào vì xuất bản sách chỉ là một giá trị của ô Trạng thái trong form metadata, không phải một hành động riêng.
+  2. Server không chặn thay vì fc_ebooks_upsert_book được viết như RPC lưu metadata; điều kiện nội dung chỉ được cài ở CLI deploy-chapter.mjs.
+  3. Đặc tả ebook chỉ tả quyền hiển thị khi sách đã published, không ghi điều kiện để một cuốn được chuyển sang published, nên người viết RPC, form và test SQL đều không có luật nào để đối chiếu.
+- **Nguyên nhân gốc:**
+  Đặc tả thiếu điều kiện xuất bản cả cuốn. Luật chỉ tồn tại ngầm trong một công cụ CLI, không ở tài liệu và không ở server.
+- **Cách sửa:**
+  Thêm RPC fc_ebooks_publish_book và hàm private.fc_ebooks_validate_book_publishable; fc_ebooks_upsert_book gọi cùng hàm khi sách chuyển sang published (lưu lại sách đang published không bị kiểm lại). Trang cuốn sách có nút "Xuất bản sách" mở hộp kiểm tra; form sửa không còn đặt được "Đã xuất bản" cho sách chưa xuất bản. Luật ghi ở docs/product/features/ebooks/data-and-sync.md mục 2.1.
+- **Phát hiện thế nào:**
+  Chủ dự án hỏi chỗ xuất bản ebook rồi so với module truyện. Đọc code xác nhận: truyện có PublishStoryDialog và fc_stories_publish_draft_chapters; ebook chỉ có AdminBookDialog gọi fc_ebooks_upsert_book. Chưa thử trên trang thật.
+- **Vì sao lọt qua các kiểm tra:**
+  supabase/tests/sql/ebooks-rls-and-publish.test.sql tạo sách ngay ở trạng thái 'published' khi chưa có chương nào và coi là hợp lệ, nên bộ test giữ đúng hành vi thiếu kiểm này thay vì chặn nó. Bảy đầu sách đều xuất bản được qua CLI (có kiểm), nên thiếu sót ở trang admin không lộ ra.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `medium` — Đụng mã dùng chung hoặc hành vi nhiều nơi: bắt buộc có test/ảnh làm bằng chứng
+  - Ảnh hưởng: Mọi đường ghi trạng thái sách (trang admin, deploy-chapter.mjs, setup-book.mjs, deploy_covers.mjs).
+  - Đã kiểm: pnpm test:db (từ chối qua cả hai đường, sách đang published lưu lại được), vitest của features/ebooks, verify:screen trang và hộp xác nhận ở 360/1440 sáng và tối. Chưa áp migration lên project Supabase thật. (`supabase/tests/sql/ebooks-rls-and-publish.test.sql`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -ln "p_status" supabase/schemas/public/functions | xargs rg -l "'published'"`
+  - `not_applicable` supabase/schemas/public/functions/ebooks/fc_ebooks_upsert_series.sql: Nhận bộ sách published khi chưa có sách; không gây hại vì mỗi sách bên trong có điều kiện riêng.
+  - `not_applicable` supabase/schemas/public/functions/ebooks/fc_ebooks_set_translation_language.sql: Trạng thái ngôn ngữ là một trong hai điều kiện của sách, không cần điều kiện nội dung riêng.
+  - `not_applicable` supabase/schemas/public/functions/ebooks/fc_ebooks_upsert_chapter.sql: Đã từ chối published khi chương chưa có revision.
+  - `not_applicable` supabase/schemas/public/functions/stories/fc_stories_set_story_status.sql: Cố ý cho xuất bản truyện chưa có chương (STY-01).
+  - `not_applicable` supabase/schemas/public/functions/stories/fc_stories_set_chapter_status.sql: Đã đòi ít nhất một khối nội dung.
+  - `not_applicable` supabase/schemas/public/functions/content/fc_content_set_curated_deck_status.sql: Đã đòi ít nhất một thẻ.
+  - Kết luận: Không sửa thêm chỗ nào. Chương ebook đã đòi revision; bộ thẻ mẫu đã đòi ít nhất một thẻ; truyện cố ý cho xuất bản khi chưa có chương (STY-01). Bộ sách và ngôn ngữ dịch xuất bản khi rỗng vẫn được nhận; sách bên trong giờ có điều kiện riêng.
+- **Phòng ngừa:**
+  - `test`: Server từ chối xuất bản sách chưa có chương phát hành hoặc chưa có ngôn ngữ dịch xuất bản, qua cả fc_ebooks_publish_book lẫn fc_ebooks_upsert_book. (`supabase/tests/sql/ebooks-rls-and-publish.test.sql`)
+  - `test`: Trang cuốn sách có nút xuất bản với hộp kiểm tra; form sửa chỉ có "Đã xuất bản" khi sách đã xuất bản. (`apps/web/src/features/ebooks/screens/admin-ebook-detail-screen.test.tsx`)
+- **File liên quan:** `apps/web/src/features/ebooks/ui/admin-ebook-dialogs.tsx`, `apps/web/src/features/ebooks/ui/admin-ebook-detail-view.tsx`, `supabase/schemas/public/functions/ebooks/fc_ebooks_upsert_book.sql`, `tools/ebook-pipeline/deploy-chapter.mjs`, `supabase/tests/sql/ebooks-rls-and-publish.test.sql`, `supabase/schemas/public/functions/ebooks/fc_ebooks_publish_book.sql`, `supabase/schemas/private/functions/ebooks/fc_ebooks_validate_book_publishable.sql`, `apps/web/src/features/ebooks/ui/admin-ebook-publish-dialog.tsx`, `apps/web/src/features/ebooks/screens/admin-ebook-detail-screen.test.tsx`, `docs/product/features/ebooks/data-and-sync.md`
+- **Thẻ:** `publish`, `admin`, `readiness`
 
 <a id="2026-12-24-ebook-reading-mode-long-string-overflows"></a>
 ### 2026-12-24-ebook-reading-mode-long-string-overflows — Chế độ đọc của ebook tràn ngang trên điện thoại khi câu có chuỗi dài không có dấu cách

@@ -1,6 +1,6 @@
 {
   "source": "/home/user/study-bloom-v1/src/shared/db/supabase/database.type.ts",
-  "count": 457,
+  "count": 458,
   "routines": {
     "fc_notifications_register_push_device": {
       "overloads": [
@@ -6474,6 +6474,16 @@
           {
             "name": "p_reminder",
             "optional": true
+          }
+        ]
+      ]
+    },
+    "fc_ebooks_publish_book": {
+      "overloads": [
+        [
+          {
+            "name": "p_ebook_id",
+            "optional": false
           }
         ]
       ]

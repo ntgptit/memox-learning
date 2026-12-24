@@ -46,6 +46,7 @@ export const OBJECTS = {
   'question-report': 'Báo cáo một câu hỏi',
   'story-chapter': 'Một chương truyện khi soạn',
   story: 'Một truyện khi soạn',
+  ebook: 'Một cuốn sách khi soạn',
   upload: 'Một tệp đang tải lên',
   format: 'Bộ định dạng số, không mang nghĩa riêng',
 }
@@ -98,6 +99,8 @@ export const QUANTITIES = {
   'page-count': { label: 'Số trang' },
   'done-items': { label: 'Số mục đã xong' },
   'translated-paragraphs': { label: 'Số đoạn đã dịch' },
+  'missing-audio-files': { label: 'Số slot âm thanh của sách chưa có tệp MP3' },
+  'audio-file-count': { label: 'Số slot âm thanh của sách' },
   'published-chapters': { label: 'Số chương đã xuất bản' },
   'upload-percent': { label: 'Phần trăm đã tải lên', base: 'upload-bytes' },
   'any-number': { label: 'Một số bất kỳ (bộ định dạng)' },
@@ -125,6 +128,7 @@ export const IDEAS = {
   'correct-rate': 'Tỉ lệ trả lời đúng',
   translation: 'Đoạn đã dịch',
   publishing: 'Chương đã xuất bản',
+  'missing-audio': 'Tệp âm thanh còn thiếu',
   'chapters-read': 'Số chương đã đọc xong trên tổng số chương của truyện',
   format: 'Chỉ định dạng',
 }
@@ -280,6 +284,8 @@ export const KEYS = {
   'admin.exams.report.rate': { object: 'question-report', idea: 'correct-rate', vars: { correct: 'correct-answers', answered: 'answered-questions' } },
   'admin.stories.chapter.translated': { object: 'story-chapter', idea: 'translation', vars: { translated: 'translated-paragraphs', total: 'item-count' } },
   'admin.stories.chapterCount': { object: 'story', idea: 'publishing', vars: { published: 'published-chapters', total: 'chapter-count' } },
+  'ebooks.admin.publish.chapters': { object: 'ebook', idea: 'publishing', vars: { published: 'published-chapters', total: 'chapter-count' } },
+  'ebooks.admin.publish.audioMissing': { object: 'ebook', idea: 'missing-audio', vars: { missing: 'missing-audio-files', total: 'audio-file-count' } },
   'admin.stories.field.coverUploading': { object: 'upload', idea: 'upload', vars: { percent: 'upload-percent' } },
 
   // Number formatters.

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useIntl } from 'react-intl'
 
 import { Button } from '@/components/ui/button'
-import { Field, FieldLabel } from '@/components/ui/field'
+import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Spinner } from '@/components/ui/spinner'
@@ -187,7 +187,8 @@ export function AdminBookDialog({
   }))
   const accessItems = ACCESS_MODES.map((value) => ({ value, label: t(`ebooks.admin.access.${value}`) }))
   const fidelityItems = FIDELITY_TIERS.map((value) => ({ value, label: t(`ebooks.admin.fidelity.${value}`) }))
-  const statusItems = STATUSES.map((value) => ({ value, label: t(`ebooks.admin.status.${value}`) }))
+  const alreadyPublished = initial?.status === 'published'
+  const statusItems = STATUSES.filter((value) => value !== 'published' || alreadyPublished).map((value) => ({ value, label: t(`ebooks.admin.status.${value}`) }))
 
   const handleSubmit = async () => {
     if (seriesId === '' || slug.trim() === '' || title.trim() === '') return
@@ -274,6 +275,7 @@ export function AdminBookDialog({
                   <SelectTrigger size="sm" aria-label={t('ebooks.admin.field.status')} className="w-full"><SelectValue /></SelectTrigger>
                   <SelectContent><SelectGroup>{statusItems.map((item) => (<SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>))}</SelectGroup></SelectContent>
                 </Select>
+                {alreadyPublished ? null : <FieldDescription>{t('ebooks.admin.publish.formHint')}</FieldDescription>}
               </Field>
             </div>
           </div>

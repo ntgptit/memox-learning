@@ -192,6 +192,7 @@ samples:
   '/admin/ebooks/$ebookId':
     paths:
     - '/admin/ebooks/00000000-0000-4000-8000-0000000eb101'
+    - '/admin/ebooks/00000000-0000-4000-8000-0000000eb102'
   '/admin/ebooks/$ebookId/chapters/$chapterId':
     paths:
     - '/admin/ebooks/00000000-0000-4000-8000-0000000eb101/chapters/00000000-0000-4000-8000-0000000eb201'
