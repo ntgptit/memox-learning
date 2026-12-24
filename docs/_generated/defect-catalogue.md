@@ -4483,6 +4483,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **Kiểm tra chỗ tương tự (横展開):**
   - Truy vấn: `rg -n 'locale' scripts/verify-screen.mjs scripts/verify-screen-text-size.mjs`
   - `not_applicable` scripts/verify-screen-text-size.mjs: Cỡ chữ đã được ghi vào `user_preferences`, đúng nơi app đọc.
+  - `fixed` script đo 36 trạng thái của menu, bốn ca "đang tải" (Sách, Lớp học, Lớp dạy, Đề của tôi): Cùng kiểu lỗi. Mở thẳng địa chỉ thì màn chào còn che trang (hoặc đã hết chờ và sang lỗi), script vẫn đếm khối tối phía sau và báo đạt; thấy khi nhìn ảnh tổng. Nay chuyển trang bên trong app, đếm khung đang tải và báo đỏ khi màn chào che; đo lại 8 màn, mỗi màn một khối tối nhìn thấy được.
 - **Phòng ngừa:**
   - `process`: Công cụ đo có tham số trạng thái (ngôn ngữ, cỡ chữ, ngoại tuyến) phải tự kiểm trang đã vào đúng trạng thái đó và báo đỏ khi không.
 - **File liên quan:** `scripts/verify-screen-text-size.mjs`
