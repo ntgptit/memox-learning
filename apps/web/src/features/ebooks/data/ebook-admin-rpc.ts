@@ -65,6 +65,11 @@ export async function upsertEbook(client: SupabaseClient, input: UpsertBookInput
   return String(data)
 }
 
+export async function publishEbook(client: SupabaseClient, ebookId: string): Promise<void> {
+  const { error } = await client.rpc('fc_ebooks_publish_book', { p_ebook_id: ebookId })
+  if (error) throw error
+}
+
 export interface UpsertChapterInput {
   id: string | null
   ebookId: string

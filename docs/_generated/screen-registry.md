@@ -13,14 +13,14 @@ mỗi màn hình liệt kê route, vai trò, **state** (data / interaction / acc
 
 ## Tổng quan
 
-6 site · 35 đối tượng · 237 màn hình · 1353 state (access 37, connectivity 75, data 484, domain 208, interaction 549) · 926 hành động.
+6 site · 35 đối tượng · 237 màn hình · 1354 state (access 37, connectivity 75, data 484, domain 208, interaction 550) · 927 hành động.
 
 Loại màn hình: dialog 76, layout 3, popover 3, route 126, sheet 14, tab 4, toast 2, view 7, wizard 2.
 
 | Site | Đối tượng sử dụng | Vòng đời | Màn hình | State | Hành động |
 |---|---|---|---|---|---|
 | [SITE-CLIENT](#site-client) | Signed-in learners; teachers (any account that teaches a class or owns exams) see the extra "Teach" tab | EXISTING | 127 | 796 | 534 |
-| [SITE-ADMIN](#site-admin) | Accounts with app_metadata role admin / super_admin; editor sees content + exams only (admin-nav.ts) | EXISTING | 91 | 519 | 372 |
+| [SITE-ADMIN](#site-admin) | Accounts with app_metadata role admin / super_admin; editor sees content + exams only (admin-nav.ts) | EXISTING | 91 | 520 | 373 |
 | [SITE-PUBLIC](#site-public) | Anyone (signed out); the root redirect also routes signed-in users | EXISTING | 9 | 38 | 20 |
 | [SITE-NATIVE](#site-native) | Learners on the installed native app | EXISTING | 0 | 0 | 0 |
 | [SITE-DEV](#site-dev) | Developers only (/dev, the shadcn showcase; a dev.* route left out of production builds) | EXISTING | 9 | 0 | 0 |
@@ -4693,6 +4693,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | ST-A-EBOOK-DETAIL-LOADED | data | Book overview, translation languages, and chapters loaded | Opening /admin/ebooks/$ebookId for an existing ebook | Displays book summary and edit button, translation language status manager using languageDisplayName (or ebooks.admin.detail.translationsEmpty), chapters list with page_label_range and published revision badge (or ebooks.admin.detail.chaptersEmpty), and link to /admin/ebooks/$ebookId/audio (on load failure shows Alert ebooks.admin.loadError; on mutation failure shows toast ebooks.admin.saveError) |
 | ST-A-EBOOK-DETAIL-EMPTY | data | Book detail not found or empty chapters | Opening /admin/ebooks/$ebookId when the backend returns no matching book or no chapters | Shows Empty state with ebooks.admin.notFoundTitle and ebooks.admin.notFoundBody cleanly without an error block and provides a link back to /admin/ebooks |
 | ST-A-EBOOK-DETAIL-TRANSLATION-UPDATED | interaction | Translation language status updated | Adding or toggling a translation language status between draft, published, and archived | Calls fc_ebooks_set_translation_language and refreshes the translation language table (on failure shows ebooks.admin.saveError; when a published chapter uses the language as the source of a translation exercise the server refuses draft or archived and the toast shows ebooks.admin.detail.languageIsTranslationSource) |
+| ST-A-EBOOK-DETAIL-PUBLISH-CONFIRM | interaction | Publish book check open | Clicking ebooks.admin.publish.action on a book that is not published | Opens ConfirmDialog listing published chapters out of all created chapters (naming the unpublished ones), published translation languages, audio slots without an MP3 (ebooks.admin.publish.audioMissing and ebooks.admin.publish.audioMissingHint), an unpublished series, and an access mode other than public_authenticated (ebooks.admin.publish.accessLimited). No published chapter or no published language disables the confirm button; missing chapters, missing audio, an unpublished series, or limited access only warn. Success shows toast ebooks.admin.publish.done and reloads; a server refusal shows its reason (ebooks.admin.publish.refused.*) and reloads; any other failure shows ebooks.admin.saveError and keeps the dialog |
 | ST-A-EBOOK-DETAIL-CHAPTER-DIALOG | interaction | Create or edit chapter dialog open | Clicking New chapter or Edit metadata on a chapter row | Opens Dialog for chapter_number, title, page_label_range, and status submitting fc_ebooks_upsert_chapter (on failure shows ebooks.admin.saveError; when the server refuses to publish a chapter whose translation exercise uses a source language the book does not publish it shows ebooks.admin.detail.chapterTranslationSourceRefused) |
 
 **State không áp dụng:** access — inherited:SCR-A-SHELL; connectivity — Admin reads and writes Supabase directly; failed reads show an Alert with retry.; domain — Chapters show draft, published, or archived status and published revision metadata.
@@ -4702,6 +4703,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | Action ID | Hành động | Mức | Loại | Kết quả |
 |---|---|---|---|---|
 | ACT-A-EBOOK-DETAIL-EDIT-BOOK | Edit ebook settings | secondary | form | Opens book dialog and calls fc_ebooks_upsert_book |
+| ACT-A-EBOOK-DETAIL-PUBLISH-BOOK | Publish the whole book | primary | form | Shown while the book is not published. Opens the readiness check; confirming publishes a draft cover, then calls fc_ebooks_publish_book, which refuses a book with no published chapter or no published translation language |
 | ACT-A-EBOOK-DETAIL-SET-TRANSLATION | Add or change translation language status | secondary | form | Calls fc_ebooks_set_translation_language with ebook_id, language_id, status, and position |
 | ACT-A-EBOOK-DETAIL-CREATE-CHAPTER | Create a new chapter row | primary | form | Opens chapter metadata dialog and calls fc_ebooks_upsert_chapter |
 | ACT-A-EBOOK-DETAIL-EDIT-CHAPTER-META | Edit chapter number, title, page range, or status | secondary | form | Opens chapter metadata dialog and calls fc_ebooks_upsert_chapter |
@@ -4719,7 +4721,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | ST-A-EBOOKS-LOADED | data | Series and books list loaded | Opening /admin/ebooks when ebook series and books exist on Supabase | Shows series list and books table with slug, level, template_key, access_mode, status badge, edit dialogs, and links to book detail and audio manager (or ebooks.admin.emptyBooks when a series exists without books; on load failure shows Alert ebooks.admin.loadError; on mutation failure shows toast ebooks.admin.saveError) |
 | ST-A-EBOOKS-EMPTY | data | Empty ebook studio catalogue | Opening /admin/ebooks when no ebook series or books exist yet | Shows Empty state with ebooks.admin.emptyTitle and ebooks.admin.emptyBody inviting editor to create a series and first book |
 | ST-A-EBOOKS-SERIES-DIALOG | interaction | Create or edit series dialog open | Clicking New series or Edit on a series row | Opens Dialog with slug, title, description, source language (localized via languageDisplayName), status, and sort_order submitting fc_ebooks_upsert_series (shows ebooks.admin.saveError toast on failure) |
-| ST-A-EBOOKS-BOOK-DIALOG | interaction | Create or edit book dialog open | Clicking New book or Edit on a book row | Opens Dialog with series, slug, title, level, template_key from listRegisteredVolumes(), source_language_id, access_mode, and status submitting fc_ebooks_upsert_book (shows ebooks.admin.saveError toast on failure) |
+| ST-A-EBOOKS-BOOK-DIALOG | interaction | Create or edit book dialog open | Clicking New book or Edit on a book row | Opens Dialog with series, slug, title, level, template_key from listRegisteredVolumes(), source_language_id, access_mode, and status submitting fc_ebooks_upsert_book (published is offered only for a book already published, with hint ebooks.admin.publish.formHint otherwise; shows ebooks.admin.saveError toast on failure) |
 | ST-A-EBOOKS-FILTERED | interaction | Filtered and paged | Search, status, series filters or sort set | Table filtered on the device (accents and case ignored), counts per status, pages of the shared table spec (adminEbookTableSpec), and ebooks.admin.emptyFiltered when nothing matches |
 
 **State không áp dụng:** access — inherited:SCR-A-SHELL; connectivity — Admin reads and writes Supabase directly; failed reads show an Alert with retry.; domain — Series and books display draft, published, and archived badges on their rows.
@@ -4731,7 +4733,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | ACT-A-EBOOKS-CREATE-SERIES | Create an ebook series | secondary | form | Opens series dialog and calls fc_ebooks_upsert_series |
 | ACT-A-EBOOKS-EDIT-SERIES | Edit an existing ebook series | secondary | form | Opens prefilled series dialog and updates via fc_ebooks_upsert_series |
 | ACT-A-EBOOKS-CREATE-BOOK | Create a new ebook in a series | primary | form | Opens book dialog with template_key from listRegisteredVolumes() and calls fc_ebooks_upsert_book |
-| ACT-A-EBOOKS-EDIT-BOOK | Edit an existing ebook metadata | secondary | form | Opens prefilled book dialog and updates via fc_ebooks_upsert_book |
+| ACT-A-EBOOKS-EDIT-BOOK | Edit an existing ebook metadata | secondary | form | Opens prefilled book dialog and updates via fc_ebooks_upsert_book (a book that is not published cannot be set to published here; that is ACT-A-EBOOK-DETAIL-PUBLISH-BOOK) |
 | ACT-A-EBOOKS-OPEN-BOOK | Open ebook detail studio | secondary | navigation | Navigates to /admin/ebooks/$ebookId |
 | ACT-A-EBOOKS-FILTER | Filter, sort and page ebooks | secondary | filter | Table updates on the device |
 

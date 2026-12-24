@@ -99,6 +99,7 @@ set local role authenticated;
 select t.as_user('00000000-0000-4000-8000-0000000000e2');
 select t.expect_error($q$select public.fc_ebooks_upsert_series(null, 's1', 'Series 1', '', 910::smallint, null, 'draft', 0)$q$, '42501');
 select t.expect_error($q$select public.fc_ebooks_upsert_book(null, gen_random_uuid(), 'b1', 'Book 1', 'A1', 'korean-general-v1', 'crafted', 910::smallint, null, 'public_authenticated', 'draft')$q$, '42501');
+select t.expect_error($q$select public.fc_ebooks_publish_book(gen_random_uuid())$q$, '42501');
 select t.expect_error($q$select public.fc_ebooks_set_translation_language(gen_random_uuid(), 911::smallint, 'published', 1)$q$, '42501');
 select t.expect_error($q$select public.fc_ebooks_upsert_chapter(null, gen_random_uuid(), 1, 'Ch 1', '1-10', 'draft')$q$, '42501');
 select t.expect_error($q$select public.fc_ebooks_save_chapter_draft(gen_random_uuid(), 1, '1.0.0', '{}'::jsonb, '{}'::jsonb, '{}'::uuid[], 'h1')$q$, '42501');
@@ -120,12 +121,15 @@ insert into t.ids values (
   'series',
   public.fc_ebooks_upsert_series(null, 'korean-gen', 'Korean General', 'Beginner series', 910::smallint, '10000000-0000-4000-8000-0000000000a1', 'draft', 1)
 );
+-- A new book has no chapter, so it cannot start as published.
+select t.expect_error(format($q$select public.fc_ebooks_upsert_book(null, %L, 'korean-gen-1', 'Korean General 1', '1A', 'korean-general/book-1', 'crafted', 910::smallint, null, 'public_authenticated', 'published')$q$,
+  (select id from t.ids where name = 'series')), '23514');
 insert into t.ids values (
   'book',
   public.fc_ebooks_upsert_book(
     null, (select id from t.ids where name = 'series'), 'korean-gen-1', 'Korean General 1', '1A',
     'korean-general/book-1', 'crafted', 910::smallint, '10000000-0000-4000-8000-0000000000a1',
-    'public_authenticated', 'published'
+    'public_authenticated', 'draft'
   )
 );
 select public.fc_ebooks_set_translation_language((select id from t.ids where name = 'book'), 911::smallint, 'published', 1);
@@ -188,6 +192,76 @@ begin
   assert (select count(*) from public.ebook_chapter_translation_revisions where revision_id = v_r1) = 2, 'both 911 and en-ebk translations published';
   assert (select status from public.ebook_audio_tracks where ebook_id = (select id from t.ids where name = 'book') and track_key = 'u1-listen-1') = 'pending', 'audio track slot starts pending';
 end $$;
+
+-- Publishing the whole book: refused without a published chapter or a published translation language, by the action and by the form alike.
+insert into t.ids values ('book_empty', public.fc_ebooks_upsert_book(
+  null, (select id from t.ids where name = 'series'), 'korean-empty', 'Empty Book', '1Z',
+  'korean-general/book-1', 'crafted', 910::smallint, null, 'public_authenticated', 'draft'
+));
+select public.fc_ebooks_set_translation_language((select id from t.ids where name = 'book_empty'), 911::smallint, 'published', 1);
+insert into t.ids values ('ch_empty', public.fc_ebooks_upsert_chapter(null, (select id from t.ids where name = 'book_empty'), 1, 'Draft only', '1-2', 'draft'));
+reset role;
+create function t.publish_refusal(p_sql text) returns text language plpgsql as $$
+declare
+  v_hint text;
+begin
+  execute p_sql;
+  return 'accepted';
+exception when check_violation then
+  get stacked diagnostics v_hint = pg_exception_hint;
+  return v_hint;
+end;
+$$;
+set local role authenticated;
+select t.as_user('00000000-0000-4000-8000-0000000000e1');
+do $$
+declare
+  v_book uuid := (select id from t.ids where name = 'book');
+  v_empty uuid := (select id from t.ids where name = 'book_empty');
+  v_series uuid := (select id from t.ids where name = 'series');
+  v_form text := 'select public.fc_ebooks_upsert_book(%L, %L, %L, %L, %L, %L, %L, 910::smallint, null, %L, %L)';
+begin
+  assert t.publish_refusal(format('select public.fc_ebooks_publish_book(%L)', v_empty)) = 'ebook_without_published_chapter', 'a book with only a draft chapter is refused';
+  assert t.publish_refusal(format(v_form, v_empty, v_series, 'korean-empty', 'Empty Book', '1Z', 'korean-general/book-1', 'crafted', 'public_authenticated', 'published')) = 'ebook_without_published_chapter', 'the form cannot go around the check';
+
+  perform public.fc_ebooks_set_translation_language(v_book, 911::smallint, 'draft', 1);
+  assert t.publish_refusal(format('select public.fc_ebooks_publish_book(%L)', v_book)) = 'ebook_without_published_language', 'a book with no published translation language is refused';
+  assert (select status from public.ebooks where id = v_book) = 'draft', 'a refused book stays a draft';
+  perform public.fc_ebooks_set_translation_language(v_book, 911::smallint, 'published', 1);
+
+  assert public.fc_ebooks_publish_book(v_book) = v_book, 'publishing returns the book';
+  assert (select status = 'published' and published_at is not null and title = 'Korean General 1' from public.ebooks where id = v_book), 'only the status changes';
+  assert public.fc_ebooks_publish_book(v_book) = v_book, 'publishing twice is harmless';
+end $$;
+select t.expect_error($q$select public.fc_ebooks_publish_book(gen_random_uuid())$q$, '22023');
+
+-- A published book keeps saving its details even when it no longer meets the check (cover and setup tools send the current status back).
+do $$
+declare
+  v_book uuid := (select id from t.ids where name = 'book');
+begin
+  perform public.fc_ebooks_set_translation_language(v_book, 911::smallint, 'draft', 1);
+  perform public.fc_ebooks_upsert_book(v_book, (select id from t.ids where name = 'series'), 'korean-gen-1', 'Korean General 1', '1A',
+    'korean-general/book-1', 'crafted', 910::smallint, '10000000-0000-4000-8000-0000000000a1', 'public_authenticated', 'published');
+  perform public.fc_ebooks_set_translation_language(v_book, 911::smallint, 'published', 1);
+end $$;
+
+-- A cover that is still a draft refuses the whole book.
+reset role;
+update public.ebooks set status = 'draft', cover_media_id = '10000000-0000-4000-8000-0000000000a2' where id = (select id from t.ids where name = 'book');
+set local role authenticated;
+select t.as_user('00000000-0000-4000-8000-0000000000e1');
+do $$
+declare
+  v_book uuid := (select id from t.ids where name = 'book');
+begin
+  assert t.publish_refusal(format('select public.fc_ebooks_publish_book(%L)', v_book)) = 'ebook_cover_not_published', 'a draft cover is refused';
+end $$;
+reset role;
+update public.ebooks set cover_media_id = '10000000-0000-4000-8000-0000000000a1' where id = (select id from t.ids where name = 'book');
+set local role authenticated;
+select t.as_user('00000000-0000-4000-8000-0000000000e1');
+select public.fc_ebooks_publish_book((select id from t.ids where name = 'book'));
 
 -- Immutability check (as postgres to bypass RLS/grant checks and hit the trigger directly).
 reset role;
@@ -498,11 +572,11 @@ select public.fc_ebooks_upsert_series(
 insert into t.ids values
   ('book_paid', public.fc_ebooks_upsert_book(
     null, (select id from t.ids where name = 'series'), 'korean-paid', 'Paid Book', '2A',
-    'korean-general/book-2', 'crafted', 910::smallint, '10000000-0000-4000-8000-0000000000a1', 'paid', 'published'
+    'korean-general/book-2', 'crafted', 910::smallint, '10000000-0000-4000-8000-0000000000a1', 'paid', 'draft'
   )),
   ('book_class', public.fc_ebooks_upsert_book(
     null, (select id from t.ids where name = 'series'), 'korean-class', 'Class Book', '2B',
-    'korean-general/book-2', 'crafted', 910::smallint, '10000000-0000-4000-8000-0000000000a1', 'class_assigned', 'published'
+    'korean-general/book-2', 'crafted', 910::smallint, '10000000-0000-4000-8000-0000000000a1', 'class_assigned', 'draft'
   )),
   ('book_draft', public.fc_ebooks_upsert_book(
     null, (select id from t.ids where name = 'series'), 'korean-draft', 'Draft Book', '2C',
@@ -541,6 +615,10 @@ insert into t.ids values
   ('rev_paid', public.fc_ebooks_publish_chapter_revision((select id from t.ids where name = 'ch_paid'), null, 'h-paid', 'idem-paid', '[]'::jsonb)),
   ('rev_class', public.fc_ebooks_publish_chapter_revision((select id from t.ids where name = 'ch_class'), null, 'h-class', 'idem-class', '[]'::jsonb)),
   ('rev_draft', public.fc_ebooks_publish_chapter_revision((select id from t.ids where name = 'ch_draft'), null, 'h-draft', 'idem-draft', '[]'::jsonb));
+select public.fc_ebooks_set_translation_language((select id from t.ids where name = 'book_paid'), 911::smallint, 'published', 1);
+select public.fc_ebooks_set_translation_language((select id from t.ids where name = 'book_class'), 911::smallint, 'published', 1);
+select public.fc_ebooks_publish_book((select id from t.ids where name = 'book_paid'));
+select public.fc_ebooks_publish_book((select id from t.ids where name = 'book_class'));
 
 -- Fix 2: Learner B gets 42501 on paid, class_assigned, never-published draft ebooks, AND archived chapter (EB12 lock-poisoning guard)
 -- across ALL 4 learner RPCs and direct table INSERTs!
@@ -780,11 +858,12 @@ insert into t.ids values (
   public.fc_ebooks_upsert_book(
     null, (select id from t.ids where name = 'series'), 'korean-gen-2', 'Korean General 2', '1B',
     'korean-general/book-1', 'crafted', 910::smallint, '10000000-0000-4000-8000-0000000000a1',
-    'public_authenticated', 'published'
+    'public_authenticated', 'draft'
   )
 );
 select public.fc_ebooks_set_translation_language((select id from t.ids where name = 'book_b'), 912::smallint, 'published', 1);
 reset role;
+update public.ebooks set status = 'published' where id = (select id from t.ids where name = 'book_b');
 insert into public.content_sources (id, name, url, license) values ('10000000-0000-4000-8000-0000000000b9', 'Ebook decks', 'https://example.test/ebook-decks', 'self_authored');
 insert into public.curated_decks (id, first_language_id, second_language_id, first_name, source_id, status, published_at) values
   ('10000000-0000-4000-8000-0000000000d1', 910, 911, 'Unit 1 (vi)', '10000000-0000-4000-8000-0000000000b9', 'published', now()),

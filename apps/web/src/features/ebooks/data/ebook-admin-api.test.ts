@@ -7,6 +7,7 @@ import {
   listAdminEbooksCatalogue,
   loadMediaAssetStatuses,
   publishChapterRevision,
+  publishEbook,
   saveChapterDraft,
   setEbookTranslationLanguage,
   upsertAudioTrackSlot,
@@ -172,6 +173,15 @@ describe('ebook-admin-api RPC wrappers', () => {
       p_media_asset_id: 'media-1',
       p_duration_ms: 42000,
     })
+  })
+
+  it('calls fc_ebooks_publish_book with the book id only and rethrows the refusal', async () => {
+    const { rpc, client } = createRpcClient({ data: 'book-1', error: null })
+    await publishEbook(client, 'book-1')
+    expect(rpc).toHaveBeenCalledWith('fc_ebooks_publish_book', { p_ebook_id: 'book-1' })
+
+    const refusal = { code: '23514', hint: 'ebook_without_published_chapter', message: 'refused' }
+    await expect(publishEbook(createRpcClient({ data: null, error: refusal }).client, 'book-1')).rejects.toBe(refusal)
   })
 
   it('detects SQLSTATE 40001 conflict errors', () => {
