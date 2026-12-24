@@ -30,7 +30,7 @@ regression:
   risk: low
   affected: Xuất bản sách ở trang admin và fc_ebooks_upsert_book.
   verified: |
-    Lịch sử 356 dòng bằng 356 file, digest hai bên bằng nhau; md5 thân ba hàm trùng file; authenticated gọi được hai hàm public, anon không. Chưa bấm nút trên trang thật.
+    Lịch sử 356 dòng bằng 356 file, digest hai bên bằng nhau; md5 thân ba hàm trùng file; authenticated gọi được hai hàm public, anon không. Áp xong nút vẫn lỗi vì một nguyên nhân khác, xem 2026-12-24-ebook-publish-reads-forbidden-media-table.
   ref: docs/runbooks/production.md
 similar:
   query: So supabase_migrations.schema_migrations của project thật với supabase/migrations theo tên và version
