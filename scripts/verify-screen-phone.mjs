@@ -24,7 +24,7 @@ export const MAX_TYPE_SIZES = 4
 /** Runs in the page: { targets: [{ label, width, height }], textSizes: [{ size, label }] }. */
 export function collectPhoneMetrics() {
   const TARGETS = 'a[href], button, input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="link"], [role="tab"], [role="menuitem"], [role="option"], [role="checkbox"], [role="radio"], [role="switch"], [role="slider"], [tabindex]:not([tabindex="-1"])'
-  // A select trigger shows its value in the field's type (type-input, 16 px), as an input does (defect 2026-12-10-phone-check-counts-hidden-form-input).
+  // A select trigger shows its value in the field's type (type-input, 14 px), as an input does (defect 2026-12-10-phone-check-counts-hidden-form-input).
   const EXEMPT_TEXT = '[data-object], input, textarea, select, [data-slot="select-trigger"], [contenteditable="true"], [data-chrome="tabs"], svg, [aria-hidden="true"]'
   // No one can touch or tab to a control that is hidden from assistive tech AND out of the tab order: the form input Base UI keeps beside a Select or a
   // Checkbox. A control with tabindex -1 alone is still pressed by hand, so it is still measured.

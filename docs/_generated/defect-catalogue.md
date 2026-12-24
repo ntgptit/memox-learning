@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 47 | 6 | 12 | 34 | 17 | 116 |
+| Lỗi kỹ thuật | 47 | 6 | 12 | 34 | 18 | 117 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 3 | 5 |
-| **Tổng** | **49** | **6** | **12** | **34** | **20** | **121** |
+| **Tổng** | **49** | **6** | **12** | **34** | **21** | **122** |
 
 Chưa sửa (`OPEN`): **8**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **121/121** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **122/122** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -150,6 +150,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360](#2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360) | Màn Học trên điện thoại 360 px, khối tối mới cắt tên trong lời chào, cắt câu dẫn và đẩy nút mũi tên xuống hàng riêng | ui-regression | minor | FIXED | agent |
 | [2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background) | KGIU Sơ cấp, chữ chìm vào nền ở thẻ phụ lục (tr. 346) và đầu bảng Check It Out (tr. 320) | ui-regression | minor | FIXED | agent |
 | [2026-12-24-locale-measurement-ran-in-vietnamese](#2026-12-24-locale-measurement-ran-in-vietnamese) | Lượt đo giao diện tiếng Anh và tiếng Hàn thực ra chạy bằng tiếng Việt vì đặt sai chỗ lưu ngôn ngữ | verification-gap | minor | FIXED | agent |
+| [2026-12-24-read-level-filter-drops-to-its-own-line](#2026-12-24-read-level-filter-drops-to-its-own-line) | Ô lọc Trình độ ở trang Đọc rớt xuống một dòng riêng và chữ to hơn chip bên cạnh | ui-regression | minor | FIXED | user |
 | [2026-12-24-rpc-names-test-rereads-every-source-file](#2026-12-24-rpc-names-test-rereads-every-source-file) | rpc-names.test.ts hết giờ 5 giây trong gate vì mỗi ca đọc lại toàn bộ mã nguồn | other | minor | FIXED | gate |
 | [2026-12-24-shared-worker-test-waits-on-misread-ellipsis](#2026-12-24-shared-worker-test-waits-on-misread-ellipsis) | Test shared worker qua proxy đỏ khi máy bận vì trang thử không khai charset, bước chờ qua ngay | verification-gap | minor | FIXED | gate |
 | [2026-12-24-short-title-wraps-beside-picture-in-notice](#2026-12-24-short-title-wraps-beside-picture-in-notice) | Tiêu đề ngắn của khối tối lúc trống và lúc lỗi xuống hai dòng ở 360 px vì đứng cạnh hình | ui-regression | minor | FIXED | gate |
@@ -188,6 +189,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-ebook-long-title-in-pill-wraps](#2026-12-23-ebook-long-title-in-pill-wraps) | Tiêu đề dài trong nhãn viên thuốc của hộp tip xuống hai dòng thành cục méo, đuôi ngữ pháp bị ngắt sau dấu gạch | ui-regression | minor | FIXED | user | Đoạn title này mày làm cái gì mà nhìn tởm thế? | Agent đã gửi chính ảnh có lỗi này mà chỉ soát phần bảng đang sửa, và chỉ nêu chỗ ngắt dòng như việc còn lại. Bộ luật đo không có luật về nhãn bo tròn hay chỗ n… |
 | [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs) | Ô truyện ở màn Truyện to hơn ô danh sách ở các hub khác (bìa 221 × 309 px, cả ô cao 405 px so với 302 px của Bộ thẻ) | ui-regression | minor | FIXED | user | về tổng thể item trong truyện cũng lớn hơn các trang khác nữa, tiện thể thì fix luôn | verify:screen và verify:site đo từng màn riêng, không có phép đo nào so cỡ ô danh sách giữa các hub, nên một màn có ô cao gấp rưỡi màn bên cạnh vẫn sạch. Ba hư… |
 | [2026-12-24-ebook-admin-no-book-publish](#2026-12-24-ebook-admin-no-book-publish) | Admin ebook không có hành động xuất bản cả cuốn, đổi trạng thái sách không kiểm chương, ngôn ngữ dịch và audio | other | minor | FIXED | user | Thiếu nút publish cho cả cuốn như module truyện là hơi sai lầm trong thiết kế nhỉ? | supabase/tests/sql/ebooks-rls-and-publish.test.sql tạo sách ngay ở trạng thái 'published' khi chưa có chương nào và coi là hợp lệ, nên bộ test giữ đúng hành vi… |
+| [2026-12-24-read-level-filter-drops-to-its-own-line](#2026-12-24-read-level-filter-drops-to-its-own-line) | Ô lọc Trình độ ở trang Đọc rớt xuống một dòng riêng và chữ to hơn chip bên cạnh | ui-regression | minor | FIXED | user | "phần trình độ lọt thỏm xuống dưới trông rất ngứa mắt" "Mà fontsize cảm giác cũng không giống nhau thì phải" "Thay đổi… | verify:screen không có luật cho điều khiển rớt dòng lẻ, và bỏ qua chữ trong ô chọn khi đếm cỡ chữ, nên trang báo sạch. |
 
 ## Pattern kỹ thuật
 
@@ -208,7 +210,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `evidence-misleading` | 9 · **lặp lại** | [2026-12-23-ebook-kgiu-compare-cards-wrong-column](#2026-12-23-ebook-kgiu-compare-cards-wrong-column), [2026-12-23-ebook-kgiu-item-picture-column-file-width](#2026-12-23-ebook-kgiu-item-picture-column-file-width), [2026-12-23-ebook-kgiu-width-percent-picture-capped](#2026-12-23-ebook-kgiu-width-percent-picture-capped), [2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector), [2026-12-23-ebook-print-check-shrinking-column](#2026-12-23-ebook-print-check-shrinking-column), [2026-12-23-ebook-strict-guard-stripped-keys](#2026-12-23-ebook-strict-guard-stripped-keys), [2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule](#2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule), [2026-12-24-ebook-verify-live-flags-swipeable-tables](#2026-12-24-ebook-verify-live-flags-swipeable-tables), [2026-12-24-locale-measurement-ran-in-vietnamese](#2026-12-24-locale-measurement-ran-in-vietnamese) |
 | `unmeasured-assumption` | 12 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced), [2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width), [2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip), [2026-12-23-ebook-kgiu-item-number-width](#2026-12-23-ebook-kgiu-item-number-width), [2026-12-23-ebook-kgiu-match-picture-overflow](#2026-12-23-ebook-kgiu-match-picture-overflow), [2026-12-23-ebook-kgiu-page-jump-lands-off-target](#2026-12-23-ebook-kgiu-page-jump-lands-off-target), [2026-12-23-kgiu-picture-legend-splits-word](#2026-12-23-kgiu-picture-legend-splits-word), [2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast](#2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast), [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds), [2026-12-24-ebook-chapter-studio-media-status-forbidden](#2026-12-24-ebook-chapter-studio-media-status-forbidden), [2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table) |
 | `requirement-misread` | 0 | — |
-| `visual-hierarchy-gap` | 8 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips), [2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs), [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges), [2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name), [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down), [2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment), [2026-12-24-short-title-wraps-beside-picture-in-notice](#2026-12-24-short-title-wraps-beside-picture-in-notice) |
+| `visual-hierarchy-gap` | 9 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips), [2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs), [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges), [2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name), [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down), [2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment), [2026-12-24-read-level-filter-drops-to-its-own-line](#2026-12-24-read-level-filter-drops-to-its-own-line), [2026-12-24-short-title-wraps-beside-picture-in-notice](#2026-12-24-short-title-wraps-beside-picture-in-notice) |
 | `implicit-state-clobbered` | 1 | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) |
 | `verification-scope-gap` | 19 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list), [2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut), [2026-12-23-answer-sheet-numbers-fail-choice-list-guard](#2026-12-23-answer-sheet-numbers-fail-choice-list-guard), [2026-12-23-curated-heading-wraps-and-band-spacing](#2026-12-23-curated-heading-wraps-and-band-spacing), [2026-12-23-drill-label-shortened-against-spec-wording](#2026-12-23-drill-label-shortened-against-spec-wording), [2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout), [2026-12-23-ebook-core-book-presentation-leak](#2026-12-23-ebook-core-book-presentation-leak), [2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie), [2026-12-23-ebook-kgiu-dev-marker-in-bundle](#2026-12-23-ebook-kgiu-dev-marker-in-bundle), [2026-12-23-ebook-kgiu-missing-printed-text](#2026-12-23-ebook-kgiu-missing-printed-text), [2026-12-23-ebook-kgiu-phone-exercise-layout](#2026-12-23-ebook-kgiu-phone-exercise-layout), [2026-12-23-ebook-kgiu-question-lines-and-table-marks](#2026-12-23-ebook-kgiu-question-lines-and-table-marks), [2026-12-23-ebook-kgiu-undefined-css-variable](#2026-12-23-ebook-kgiu-undefined-css-variable), [2026-12-23-ebook-long-title-in-pill-wraps](#2026-12-23-ebook-long-title-in-pill-wraps), [2026-12-23-kgiu-correct-mark-squeezes-option-text](#2026-12-23-kgiu-correct-mark-squeezes-option-text), [2026-12-23-kgiu-reading-table-text-leaves-its-cell](#2026-12-23-kgiu-reading-table-text-leaves-its-cell), [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon), [2026-12-24-large-text-level-unmeasured-cuts-titles](#2026-12-24-large-text-level-unmeasured-cuts-titles) |
 | `spec-rule-gap` | 9 · **lặp lại** | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave), [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales), [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish), [2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position), [2026-12-24-ebook-admin-no-book-publish](#2026-12-24-ebook-admin-no-book-publish) |
@@ -400,7 +402,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Test của InboxView khoá nhóm nút đầu trang có md:w-auto cùng shrink-0. ([2026-12-23-notifications-heading-squeezed-by-actions](#2026-12-23-notifications-heading-squeezed-by-actions))
 - [ ] `test`: Mọi token được đọc bằng var(--tên) hoặc (--tên) phải được khai báo, hoặc nằm trong danh sách do thư viện đặt. ([2026-12-23-pencil-turns-black-after-merge](#2026-12-23-pencil-turns-black-after-merge))
 - [ ] `process`: Khi dựng các hướng cho một hub, đo ô danh sách và khối tối của hub đó cạnh các hub đã làm (/exams, /decks, /stories) và ghi số vào bản thiết kế trước khi gửi ảnh cho chủ dự án. ([2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs))
-- [ ] `test`: Test của StoriesView khoá số cột lưới bìa theo bề rộng (4, 5 từ 1024 px, 7 từ 1280 px), số bìa của hàng thư viện và việc điện thoại dùng hàng với bìa cỡ s; test của StoriesHubStage khoá bìa trong khối tối là vật trang trí nằm trong khối. ([2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs))
+- [ ] `test`: Trang Truyện đã gộp vào /read (2026-12-24), nên test của StoriesView bỏ cùng màn; test của StoriesHubStage khoá bìa trong khối tối là vật trang trí nằm trong khối. ([2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs))
 - [ ] `convention`: DESIGN.md, mục "Trang Truyện", ghi cỡ ô và số cột của danh sách truyện để hub làm sau (/ebooks) có con số để theo. ([2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs))
 - [ ] `process`: Sửa ở việc riêng của khung app (chừa chỗ hoặc thu gọn mục ở cỡ chữ lớn), rồi đo bằng verify:screen --widths 768,820 --text-size xl; luật covered của verify-screen đã bắt được lỗi này khi đo đúng bề rộng. ([2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon))
 - [ ] `guard`: Mọi selector `.dark` trong CSS của kit phải loại trừ các lớp giấy sáng; danh sách lớp đọc từ `@custom-variant dark` của index.css nên thêm lớp giấy mới thì guard đỏ. Cấm luôn prefers-color-scheme trong kit. ([2026-12-24-ebook-dark-rules-apply-on-light-reading-paper](#2026-12-24-ebook-dark-rules-apply-on-light-reading-paper))
@@ -420,6 +422,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `guard`: check-layout-fields đo tương phản mọi chữ của chương thật với nền của nó, từng bản dịch, nền sáng và tối; dưới 3:1 là sai. Chữ trên tranh hay nét vẽ không được đo, phải nhìn ảnh. ([2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background))
 - [ ] `test`: Trang thử có chữ chìm, chữ mờ, chữ trên tranh, nút tắt; luật phải báo đúng chữ chìm ở đúng nền. ([2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background))
 - [ ] `process`: Chờ chủ dự án chọn số mức cỡ chữ. Gộp còn một mức to thì mức đó dùng `large-type:` và `--spacing` cố định, và `--text-size` của verify-screen phải nhận đủ mọi mức có trong Cài đặt (test đối chiếu với TEXT_SIZES của app). Giữ bốn mức thì bật `large-type:` cho cả `lg` và đo thêm `lg`. ([2026-12-24-large-text-level-unmeasured-cuts-titles](#2026-12-24-large-text-level-unmeasured-cuts-titles))
+- [ ] `test`: Test giữ hai ô loại và trình độ cùng một hàng trên điện thoại, và mũi tên ô chọn 16 px. ([2026-12-24-read-level-filter-drops-to-its-own-line](#2026-12-24-read-level-filter-drops-to-its-own-line))
+- [ ] `convention`: DESIGN.md, mục Trang Đọc, ghi cách xếp hàng lọc; mục Cỡ ghi chữ ô nhập 14 px và cỡ icon đi kèm. ([2026-12-24-read-level-filter-drops-to-its-own-line](#2026-12-24-read-level-filter-drops-to-its-own-line))
 - [ ] `test`: Test của StageNotice giữ tiêu đề rộng hết khối và hình ở hàng của câu dẫn trên điện thoại. ([2026-12-24-short-title-wraps-beside-picture-in-notice](#2026-12-24-short-title-wraps-beside-picture-in-notice))
 - [ ] `process`: Script đo tạm một màn dùng lại hàm của scripts/verify-screen-*.mjs thay vì chỉ kiểm một điều. ([2026-12-24-short-title-wraps-beside-picture-in-notice](#2026-12-24-short-title-wraps-beside-picture-in-notice))
 - [ ] `test`: Toast nằm trên lớp mờ và nội dung của AlertDialog, Dialog, Sheet; đóng toast không đóng hộp thoại. ([2026-12-24-toast-hidden-behind-dialog-scrim](#2026-12-24-toast-hidden-behind-dialog-scrim))
@@ -4168,7 +4172,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   Ba hướng nháp agent gửi lần đầu giữ nguyên cỡ bìa của màn cũ (5 hoặc 6 bìa mỗi hàng) và agent không đo ô so với /decks và /exams trước khi gửi; chủ dự án phải tự thấy trên ảnh.
 - **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
   - Ảnh hưởng: Chỉ route /stories (và trang ?tab=library của nó). StoryBook và StoryBookCaption ở shared/ui không đổi; StoryShelfGrid và StoryShelfLink chỉ có stories-view.tsx dùng. Trang một truyện, trình đọc, trang Học và /ebooks không đụng.
-  - Đã kiểm: Vitest: features/stories và l10n 504 test qua. verify:site --route /stories --final yes sạch ở 360 và 1440 px, sáng và tối; thêm --widths 768,1024 và --text-size xl đều sạch. Đo lại ô bằng Playwright trên bản build e2e ở 360 và 1440 px; nhìn ảnh ở 360, 768, 1024, 1440 px. (`apps/web/src/features/stories/ui/stories-view.test.tsx`)
+  - Đã kiểm: Vitest: features/stories và l10n 504 test qua. verify:site --route /stories --final yes sạch ở 360 và 1440 px, sáng và tối; thêm --widths 768,1024 và --text-size xl đều sạch. Đo lại ô bằng Playwright trên bản build e2e ở 360 và 1440 px; nhìn ảnh ở 360, 768, 1024, 1440 px. (`apps/web/src/features/stories/ui/stories-hub-stage.test.tsx`)
 - **Kiểm tra chỗ tương tự (横展開):**
   - Truy vấn: `rg -n "<StoryBook\b|<EbookBookCover\b|size=\"l\"" apps/web/src/features apps/web/src/app --glob '!*.test.*' và đo ô danh sách của từng hub bằng Playwright (getBoundingClientRect của ô đầu tiên, 360 và 1440 px): /decks, /exams, /stories, /ebooks.`
   - `follow_up` apps/web/src/features/ebooks/ui/ebook-shelf-card.tsx, ebook-shelf-hero.tsx (route /ebooks): Cùng cỡ cũ. Đo 2026-12-23 ở 1440 px, bìa 221 × 309 px, ô 221 × 403 px, khối đầu trang 408 px với bìa 240 × 336 px; ở 360 px ô 156 × 305 px. /ebooks là hub chưa làm lại; làm cùng công thức và cỡ ô của /stories khi tới lượt. → docs/plans/2026-12-23-stories-hub-stage-design.md
@@ -4177,7 +4181,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `not_applicable` apps/web/src/features/decks, apps/web/src/features/exams (route /decks, /exams): Hai hub đã làm theo công thức mới; số đo của chúng là mốc so (hàng 73 đến 98 px, bìa bộ thẻ 282 × 192 px).
 - **Phòng ngừa:**
   - `process`: Khi dựng các hướng cho một hub, đo ô danh sách và khối tối của hub đó cạnh các hub đã làm (/exams, /decks, /stories) và ghi số vào bản thiết kế trước khi gửi ảnh cho chủ dự án.
-  - `test`: Test của StoriesView khoá số cột lưới bìa theo bề rộng (4, 5 từ 1024 px, 7 từ 1280 px), số bìa của hàng thư viện và việc điện thoại dùng hàng với bìa cỡ s; test của StoriesHubStage khoá bìa trong khối tối là vật trang trí nằm trong khối. (`apps/web/src/features/stories/ui/stories-view.test.tsx`)
+  - `test`: Trang Truyện đã gộp vào /read (2026-12-24), nên test của StoriesView bỏ cùng màn; test của StoriesHubStage khoá bìa trong khối tối là vật trang trí nằm trong khối. (`apps/web/src/features/stories/ui/stories-hub-stage.test.tsx`)
   - `convention`: DESIGN.md, mục "Trang Truyện", ghi cỡ ô và số cột của danh sách truyện để hub làm sau (/ebooks) có con số để theo. (`DESIGN.md`)
 - **File liên quan:** `apps/web/src/features/stories/ui/story-shelf.tsx`, `apps/web/src/features/stories/ui/stories-view.tsx`, `apps/web/src/features/stories/ui/stories-hub-stage.tsx`, `apps/web/src/features/stories/ui/story-row.tsx`, `apps/web/src/shared/ui/objects/story-book.tsx`
 - **Thẻ:** `stories`, `hub`, `item-size`, `cover`, `consistency`
@@ -4817,6 +4821,49 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **File liên quan:** `apps/web/src/shared/ui/stage-notice.tsx`, `apps/web/src/shared/ui/hub-stage-variants.ts`, `apps/web/src/features/home/ui/home-view.tsx`, `apps/web/src/features/decks/ui/deck-list-view.tsx`, `apps/web/src/features/exams/ui/exam-hub-view.tsx`, `apps/web/src/features/ebooks/ui/ebook-shelf-view.tsx`, `apps/web/src/features/stories/ui/stories-view.tsx`, `apps/web/src/features/classes/ui/my-classes-view.tsx`
 - **Tham chiếu:** PR #35
 - **Thẻ:** `dark-block`, `empty-state`, `error-state`, `menu`, `hub`
+
+<a id="2026-12-24-read-level-filter-drops-to-its-own-line"></a>
+### 2026-12-24-read-level-filter-drops-to-its-own-line — Ô lọc Trình độ ở trang Đọc rớt xuống một dòng riêng và chữ to hơn chip bên cạnh
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `visual-hierarchy-gap`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** shell
+- **Người dùng nói:**
+  > "phần trình độ lọt thỏm xuống dưới trông rất ngứa mắt"
+  > "Mà fontsize cảm giác cũng không giống nhau thì phải"
+  > "Thay đổi lớn cũng được, giảm fontsize ở common về thành 14px"
+  > "icon đi kèm text cũng phải kích thước theo đấy"
+- **Triệu chứng:**
+  Người dùng: "phần trình độ lọt thỏm xuống dưới trông rất ngứa mắt"; "Mà fontsize cảm giác cũng không giống nhau thì phải"; "Thay đổi lớn cũng được, giảm fontsize ở common về thành 14px"; "icon đi kèm text cũng phải kích thước theo đấy".
+  /read trên màn hẹp: chip Tất cả, Sách, Truyện một dòng, nhãn "Trình độ" và ô chọn lẻ loi ở dòng dưới; chữ chip 14 px, chữ ô chọn 16 px, mũi tên 20 px.
+- **Nguyên nhân trực tiếp:**
+  Thanh lọc là `flex-wrap`, tổng bề rộng lớn hơn 328 px nên phần cuối rớt dòng. `SelectTrigger` dùng `type-input` 16 px, còn chip dùng `type-label` 14 px.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao ô trình độ đứng một mình? Hàng lọc cho xuống dòng tự do mà không có bố cục riêng cho điện thoại.
+  2. Vì sao chữ lệch cỡ? `type-input` giữ 16 px cho mọi ô để iOS không phóng to trang, dù ô chọn không gõ chữ nên không cần.
+  3. Vì sao không thấy khi làm? Ảnh 360 px được xem để tìm chữ bị cắt và khoảng cách giữa các nhóm, không soát từng điều khiển cùng hàng về dòng và cỡ chữ.
+  4. Vì sao phép đo không báo? verify:screen kiểm tràn ngang, vùng chạm và số cỡ chữ của cả màn, không kiểm điều khiển rớt dòng lẻ hay hai điều khiển cạnh nhau khác cỡ chữ.
+- **Nguyên nhân gốc:**
+  DESIGN.md chưa nói một hàng lọc phải xếp thế nào khi không đủ chỗ và các điều khiển trong hàng phải cùng cỡ chữ.
+- **Cách sửa:**
+  Dưới 768 px loại và trình độ là hai ô chọn bằng nhau trên một hàng, bộ lọc truyện cạnh viên chuyển; từ 768 px mọi thứ một hàng, bỏ nhãn "Trình độ" thừa. `type-input` về 14 px ở mọi nơi (ô gõ chữ trên iOS giữ 16 px), dòng trong danh sách chọn 14 px, mũi tên ô chọn 16 px.
+- **Phát hiện thế nào:**
+  Chủ dự án xem bản chạy thật và gửi ảnh.
+- **Vì sao lọt qua các kiểm tra:**
+  verify:screen không có luật cho điều khiển rớt dòng lẻ, và bỏ qua chữ trong ô chọn khi đếm cỡ chữ, nên trang báo sạch.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Trang /read; mọi ô nhập, ô nhiều dòng, ô chọn của cả site đổi cỡ chữ.
+  - Đã kiểm: Test màn /read và test lớp của SelectTrigger; verify:site cả site ở 360 và 1440 px, sáng và tối. (`apps/web/src/components/ui/input.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'type-input|size-5' apps/web/src/components/ui; rg -n 'data-filter-bar' apps/web/src -g '*.tsx'`
+  - `fixed` apps/web/src/features/reading/ui/reading-filter-bar.tsx: Chỗ người dùng báo.
+  - `fixed` apps/web/src/components/ui/select.tsx: Cùng `input.tsx`, `textarea.tsx`, `combobox.tsx` nhận cỡ mới từ `type-input` và `type-label`.
+- **Phòng ngừa:**
+  - `test`: Test giữ hai ô loại và trình độ cùng một hàng trên điện thoại, và mũi tên ô chọn 16 px. (`apps/web/src/features/reading/screens/reading-screen.integration.test.tsx`)
+  - `convention`: DESIGN.md, mục Trang Đọc, ghi cách xếp hàng lọc; mục Cỡ ghi chữ ô nhập 14 px và cỡ icon đi kèm. (`DESIGN.md`)
+- **File liên quan:** `apps/web/src/features/reading/ui/reading-filter-bar.tsx`, `apps/web/src/components/ui/select.tsx`, `apps/web/src/components/ui/combobox.tsx`, `apps/web/src/index.css`
+- **Thẻ:** `filter`, `phone`, `type-size`
 
 <a id="2026-12-24-rpc-names-test-rereads-every-source-file"></a>
 ### 2026-12-24-rpc-names-test-rereads-every-source-file — rpc-names.test.ts hết giờ 5 giây trong gate vì mỗi ca đọc lại toàn bộ mã nguồn

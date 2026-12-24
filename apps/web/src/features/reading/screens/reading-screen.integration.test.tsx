@@ -131,7 +131,9 @@ describe('ReadingScreen (SCR-C-READ)', () => {
     await waitFor(() => expect(hrefsIn('Sách')).toEqual(['/ebooks/eb-1']))
     expect(router.state.location.search).toEqual({ tab: 'library' })
 
-    await userEvent.click(screen.getByRole('button', { name: 'Truyện' }))
+    expect(screen.getByRole('combobox', { name: 'Trình độ' }).parentElement).toBe(screen.getByRole('combobox', { name: 'Loại' }).parentElement)
+    await userEvent.click(screen.getByRole('combobox', { name: 'Loại' }))
+    await userEvent.click(await screen.findByRole('option', { name: 'Truyện' }))
     expect(await screen.findByText('Thư viện còn trống')).toBeInTheDocument()
     expect(router.state.location.search).toEqual({ tab: 'library', kind: 'story' })
     expect(screen.getByRole('button', { name: 'Lọc truyện' })).toBeInTheDocument()

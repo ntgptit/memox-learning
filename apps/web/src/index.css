@@ -742,9 +742,14 @@
   font-weight: 400;
 }
 @utility type-input {
-  font-size: 1rem;
+  font-size: 0.875rem;
   line-height: 1.5;
   font-weight: 400;
+  @supports (-webkit-touch-callout: none) {
+    &:is(input, textarea, [contenteditable]) {
+      font-size: max(1rem, 16px);
+    }
+  }
 }
 @utility type-tab {
   font-size: min(0.75rem, 14px);

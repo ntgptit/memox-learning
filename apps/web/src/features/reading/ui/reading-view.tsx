@@ -6,11 +6,11 @@ import { AppLink, CoverIllustration, EMPTY_STATE_ILLUSTRATION } from '@/shared/u
 import { withoutFilters, type ReadSearch } from '../domain/read-search'
 import type { ReadingModel } from '../screens/reading-model'
 
-import { ReadingFilterBar, ReadingTabs, type ReadingFilterBarProps } from './reading-filter-bar'
+import { ReadingTools, type ReadingToolsProps } from './reading-filter-bar'
 import { ReadingStage } from './reading-stage'
 import { BookShelves, StoriesShelf, type ReadingShelvesProps } from './reading-shelves'
 
-export type ReadingViewProps = ReadingFilterBarProps & ReadingShelvesProps
+export type ReadingViewProps = ReadingToolsProps & ReadingShelvesProps
 
 const NOTICE = {
   empty: { title: 'read.emptyTitle', body: 'read.emptyBody', art: null },
@@ -69,10 +69,7 @@ export function ReadingView({ model, search, storyFilter, storyFacets, bookCover
           }}
         />
         {model.stage.kind === 'empty' ? null : (
-          <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:gap-x-6">
-            <ReadingTabs tab={model.tab} search={search} />
-            <ReadingFilterBar model={model} search={search} storyFilter={storyFilter} storyFacets={storyFacets} onSearchChange={onSearchChange} />
-          </div>
+          <ReadingTools model={model} search={search} storyFilter={storyFilter} storyFacets={storyFacets} onSearchChange={onSearchChange} />
         )}
         <div aria-busy={busy} className="flex min-w-0 flex-col gap-10 md:gap-12">
           <BookShelves model={model} search={search} bookCovers={bookCovers} onRetryBooks={onRetryBooks} />

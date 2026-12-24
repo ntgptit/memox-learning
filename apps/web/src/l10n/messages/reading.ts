@@ -5,7 +5,7 @@ export const vi = {
   'read.kind.label': 'Loại',
   'read.kind.all': 'Tất cả',
   'read.level.label': 'Trình độ',
-  'read.level.all': 'Tất cả cấp độ',
+  'read.level.all': 'Mọi cấp độ',
   'read.seeAll': 'Xem tất cả',
   'read.seeAllOf': 'Xem tất cả: {name}',
   'read.emptyTitle': 'Chưa có gì để đọc',
