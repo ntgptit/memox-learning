@@ -35,12 +35,24 @@ regression:
 similar:
   query: rg -ln "p_status" supabase/schemas/public/functions | xargs rg -l "'published'"
   results:
-    - supabase/schemas/public/functions/ebooks/fc_ebooks_upsert_series.sql
-    - supabase/schemas/public/functions/ebooks/fc_ebooks_set_translation_language.sql
-    - supabase/schemas/public/functions/ebooks/fc_ebooks_upsert_chapter.sql
-    - supabase/schemas/public/functions/stories/fc_stories_set_story_status.sql
-    - supabase/schemas/public/functions/stories/fc_stories_set_chapter_status.sql
-    - supabase/schemas/public/functions/content/fc_content_set_curated_deck_status.sql
+    - where: supabase/schemas/public/functions/ebooks/fc_ebooks_upsert_series.sql
+      action: not_applicable
+      note: Nhận bộ sách published khi chưa có sách; không gây hại vì mỗi sách bên trong có điều kiện riêng.
+    - where: supabase/schemas/public/functions/ebooks/fc_ebooks_set_translation_language.sql
+      action: not_applicable
+      note: Trạng thái ngôn ngữ là một trong hai điều kiện của sách, không cần điều kiện nội dung riêng.
+    - where: supabase/schemas/public/functions/ebooks/fc_ebooks_upsert_chapter.sql
+      action: not_applicable
+      note: Đã từ chối published khi chương chưa có revision.
+    - where: supabase/schemas/public/functions/stories/fc_stories_set_story_status.sql
+      action: not_applicable
+      note: Cố ý cho xuất bản truyện chưa có chương (STY-01).
+    - where: supabase/schemas/public/functions/stories/fc_stories_set_chapter_status.sql
+      action: not_applicable
+      note: Đã đòi ít nhất một khối nội dung.
+    - where: supabase/schemas/public/functions/content/fc_content_set_curated_deck_status.sql
+      action: not_applicable
+      note: Đã đòi ít nhất một thẻ.
   note: |
     Không sửa thêm chỗ nào. Chương ebook đã đòi revision; bộ thẻ mẫu đã đòi ít nhất một thẻ; truyện cố ý cho xuất bản khi chưa có chương (STY-01). Bộ sách và ngôn ngữ dịch xuất bản khi rỗng vẫn được nhận; sách bên trong giờ có điều kiện riêng.
 prevention:
