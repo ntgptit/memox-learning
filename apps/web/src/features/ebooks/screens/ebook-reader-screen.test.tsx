@@ -115,6 +115,10 @@ const READER_TEST_DOC: EbookChapterDocument = {
   ],
 }
 
+async function volumeKitDrawn() {
+  await waitFor(() => expect(document.querySelector('[data-book]')).not.toBeNull())
+}
+
 function ToastProbe() {
   const toasts = useToasts()
   return (
@@ -198,6 +202,7 @@ describe('EbookReaderScreen (SCR-C-EBOOK-READER)', () => {
     expect(streamFetch).not.toHaveBeenCalled()
     expect(await screen.findByText('Đã tải ngoại tuyến')).toBeInTheDocument()
 
+    await volumeKitDrawn()
     const listenButtons = screen.getAllByRole('button', { name: /Nghe/ })
     await userEvent.click(listenButtons[0] as HTMLElement)
     expect(playSpy).not.toHaveBeenCalled()

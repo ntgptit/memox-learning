@@ -18,7 +18,7 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 2 | 4 |
 | **Tổng** | **41** | **6** | **10** | **34** | **19** | **110** |
 
-Chưa sửa (`OPEN`): **9**.
+Chưa sửa (`OPEN`): **8**.
 
 Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **110/110** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
@@ -30,7 +30,6 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut) | Ô tìm ở trang hỗ trợ của admin cắt chữ gợi ý "Tìm theo tên hoặc e-mail" ở 1440 px | ui-regression | minor | OPEN | agent |
 | [2026-12-23-curated-heading-wraps-and-band-spacing](#2026-12-23-curated-heading-wraps-and-band-spacing) | Màn Bộ thẻ mẫu, tiêu đề trạng thái trống xuống dòng ở chữ Rất lớn và khoảng cách trong dải tối lệch ở 768 px | ui-regression | minor | OPEN | agent |
 | [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges) | Trang một bộ thẻ có 24 mép lệch 1,5–8 px và một chữ điều khiển xuống dòng ở hàng thẻ | other | minor | OPEN | agent |
-| [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load) | Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh | verification-gap | minor | OPEN | test |
 | [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load) | Test tích hợp màn ôn (Guess, "Tôi quên từ này") đỏ một lần trong gate, chạy riêng thì xanh | other | minor | OPEN | gate |
 | [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon) | Mục "Lớp học" ở thanh trên nằm dưới biểu tượng tìm kiếm ở 768–820 px khi cỡ chữ Lớn hoặc Rất lớn | ui-regression | minor | OPEN | agent |
 
@@ -126,7 +125,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-ebook-layout-check-defaults-to-one-machine](#2026-12-23-ebook-layout-check-defaults-to-one-machine) | Công cụ đo bố cục ebook lấy một thư mục trên máy cá nhân làm mặc định khi thiếu EBOOK_WORKSPACE | tooling | minor | FIXED | review |
 | [2026-12-23-ebook-long-title-in-pill-wraps](#2026-12-23-ebook-long-title-in-pill-wraps) | Tiêu đề dài trong nhãn viên thuốc của hộp tip xuống hai dòng thành cục méo, đuôi ngữ pháp bị ngắt sau dấu gạch | ui-regression | minor | FIXED | user |
 | [2026-12-23-ebook-print-check-shrinking-column](#2026-12-23-ebook-print-check-shrinking-column) | Luật đo tranh cạnh lời thoại của KGIU vẫn xanh khi tranh nhỏ, vì cột đem so co theo tranh | verification-gap | minor | FIXED | test |
-| [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load) | Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh | verification-gap | minor | OPEN | test |
+| [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load) | Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh | verification-gap | minor | FIXED | test |
 | [2026-12-23-ebook-tests-race-volume-import](#2026-12-23-ebook-tests-race-volume-import) | Test tải sách ngoại tuyến đỏ khi máy nặng tải, vì lần nạp kit đầu tiên tính vào 1 giây của waitFor | other | minor | FIXED | gate |
 | [2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change) | Hai thẻ đề cạnh nhau ở trang loại đề lệch 8 px sau khi bỏ chiều cao tối thiểu của dòng "Chưa làm" | ui-regression | minor | FIXED | agent |
 | [2026-12-23-kgiu-compare-card-criteria-mixed-layout](#2026-12-23-kgiu-compare-card-criteria-mixed-layout) | Thẻ so sánh TC 371 vẽ tiêu chí hai tầng theo hai kiểu trong một thẻ, chữ lệch lời dịch | ui-regression | minor | FIXED | review |
@@ -409,7 +408,7 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Selftest đối chiếu mọi thuộc tính `data-*` trong bộ chọn của các công cụ đo với mã nguồn kit và app; tên không có thật thì đỏ. ([2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector))
 - [ ] `tooling`: `check-layout-fields.mjs` báo lỗi khi bài có câu hỏi mà không đo được hàng nào, thay vì bỏ qua. ([2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector))
 - [ ] `process`: Luật đo mới phải đỏ ít nhất một lần khi phá hình trước khi commit, kể cả luật thêm sau lượt phá chung. Khung đem so phải không co theo thứ được đo. ([2026-12-23-ebook-print-check-shrinking-column](#2026-12-23-ebook-print-check-shrinking-column))
-- [ ] `process`: Không chạy unit test song song với verify:site khi lấy kết quả; người sửa cần tái hiện dưới tải rồi mới đổi cách chờ, loại trừ khả năng câu trả lời bị mất thật. ([2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load))
+- [ ] `test`: Test bấm vào nội dung sách trên trang đọc phải gọi `volumeKitDrawn()` trước khi lấy phần tử. ([2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load))
 - [ ] `test`: Selftest có ca khoá lạ ở gốc tài liệu, payload và dòng (gộp đúng số lần) phải bị từ chối, và ca schema thêm giá trị mặc định phải được chấp nhận. ([2026-12-23-ebook-strict-guard-stripped-keys](#2026-12-23-ebook-strict-guard-stripped-keys))
 - [ ] `test`: Khi sửa, thêm RPC trả trạng thái media cho người có quyền stories.edit, kèm test SQL dưới vai trò authenticated, và bỏ select thẳng media_assets. ([2026-12-24-ebook-chapter-studio-media-status-forbidden](#2026-12-24-ebook-chapter-studio-media-status-forbidden))
 - [ ] `process`: App gọi RPC hoặc cột mới thì áp migration trước khi merge vào main; chủ dự án bảo merge mà migration chưa áp thì hỏi việc áp trước. ([2026-12-24-ebook-publish-client-shipped-before-migration](#2026-12-24-ebook-publish-client-shipped-before-migration))
@@ -3066,17 +3065,37 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 <a id="2026-12-23-ebook-reader-answer-test-fails-under-load"></a>
 ### 2026-12-23-ebook-reader-answer-test-fails-under-load — Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh
 
-- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · OPEN
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · FIXED
 - **Pattern kỹ thuật:** `environment-assumption`
 - **Phát hiện bởi:** Test (unit hoặc e2e) báo đỏ
 - **Khu vực:** ebooks
 - **Triệu chứng:**
   Ca "toasts pending audio without calling play()..." đỏ ở dòng 213: `expected undefined to be 'user-1:ch-1:blk-reading:item-r1:1'`, câu trả lời chưa có trong user_ebook_answers khi waitFor hết giờ.
+- **Nguyên nhân trực tiếp:**
+  Trang đọc vẽ trước bằng bộ vẽ chung, khi bộ vẽ của cuốn sách nạp xong thì dựng lại các khối. Test lấy nút trước lúc đó và bấm sau, nên cú bấm rơi vào nút đã bị gỡ khỏi trang.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao không có toast hay câu trả lời? Nút được bấm không còn trên trang nên không có xử lý nào chạy.
+  2. Vì sao nút bị gỡ? Bộ vẽ của cuốn sách nạp bằng import động và thay bộ vẽ chung sau khi trang đã hiện.
+  3. Vì sao chỉ đỏ khi máy bận? Lúc rảnh, import động xong trước khi test tới bước bấm; test không chờ tường minh mà dựa vào tốc độ đó.
+- **Nguyên nhân gốc:**
+  Test chờ các chữ có sẵn ở lần vẽ đầu, không chờ trạng thái cuối của trang đọc trước khi thao tác.
+- **Cách sửa:**
+  Test chờ `[data-book]` (bộ vẽ của cuốn sách đã vẽ) trước khi lấy và bấm nút. App không đổi; câu trả lời giữ ở hook nên không mất khi bộ vẽ được thay.
 - **Phát hiện thế nào:**
   `node scripts/unit-affected.mjs` chạy song song với `pnpm verify:site`: 1 đỏ trên 1425. Chạy lại cả bộ một mình: 1425 xanh; chạy riêng file ba lần: xanh cả ba. Nghi waitFor mặc định 1 giây không đủ khi máy bận; chưa tái hiện có kiểm soát nên chưa kết luận nguyên nhân.
+  Gặp lại 2026-12-24 trong pnpm gate, lần này ở bước bấm nút nghe. Tái hiện được bằng cách giữ `loadVolumeDefinition` rồi thả ra giữa lúc test lấy nút và bấm: `isConnected` của nút là false và test đỏ y hệt.
+- **Vì sao lọt qua các kiểm tra:**
+  Chạy riêng file hoặc chạy lại cả bộ đều xanh, nên lỗi được ghi là do máy bận.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `none` — Không ảnh hưởng nơi nào khác (đã kiểm phạm vi sửa)
+  - Ảnh hưởng: Chỉ file test.
+  - Đã kiểm: Với bộ vẽ bị giữ lại rồi thả đúng lúc, ca cũ đỏ; ca mới chờ nên qua. Chạy 6 bản song song đều xanh.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'EbookReaderScreen ebookId' apps/web/src --glob '*.test.tsx'`
+  - `fixed` apps/web/src/features/ebooks/screens/ebook-reader-online.integration.test.tsx: Ca bấm O và "Kiểm tra" cũng chờ `[data-book]` trước.
+  - Kết luận: Các ca còn lại không bấm vào nội dung sách.
 - **Phòng ngừa:**
-  - `process`: Không chạy unit test song song với verify:site khi lấy kết quả; người sửa cần tái hiện dưới tải rồi mới đổi cách chờ, loại trừ khả năng câu trả lời bị mất thật.
-- **File liên quan:** `apps/web/src/features/ebooks/screens/ebook-reader-screen.test.tsx`
+  - `test`: Test bấm vào nội dung sách trên trang đọc phải gọi `volumeKitDrawn()` trước khi lấy phần tử.
+- **File liên quan:** `apps/web/src/features/ebooks/screens/ebook-reader-screen.test.tsx`, `apps/web/src/features/ebooks/screens/ebook-reader-online.integration.test.tsx`
 - **Thẻ:** `flaky`, `unit-test`, `waitfor`
 
 <a id="2026-12-23-ebook-reader-missing-resolve-media-meta"></a>
