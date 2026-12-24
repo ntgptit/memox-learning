@@ -144,8 +144,8 @@
 /* A1 / C3: Reference notes strictly blue & normal weight, beating [data-note-source-empty="true"] p[lang] ink rule */
 [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-note-reference,
 [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-note-reference p,
-[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-note-reference [lang],
-[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-note-reference[data-note-source-empty="true"] p[lang] {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-note-reference [lang]:where(:not([data-explanation])),
+[data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-note-reference[data-note-source-empty="true"] p[lang]:where(:not([data-explanation])) {
   color: var(--kgiu-ref-ink, var(--kgiu-blue));
   font-weight: 400;
 }

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { explanationLangAttrs, printedLangAttrs } from '../../../../core/explanation/lang-attrs.ts'
 import { defineEbookKit } from '../../../../core/kit/builder.ts'
 import { useHost } from '../../../../core/kit/context.tsx'
 import type { EbookCoreKit, EbookTemplateKit } from '../../../../core/kit/contract.ts'
@@ -106,22 +107,22 @@ const beginnerCoreKit: EbookCoreKit = {
     )
   },
 
-  ChapterHeader: ({ title, subtitle, translation, badge, audioCue }) => {
+  ChapterHeader: ({ title, titleLang, badgeLang, subtitle, translation, badge, audioCue }) => {
     const host = useHost()
-    const badgeParts = badge ? /^([A-Za-z]+)\s*(\d+\.?)$/.exec(badge.trim()) : null
+    const badgeParts = badge ? /^(\p{L}+)\s*(\d+\.?)$/u.exec(badge.trim()) : null
     return (
       <header data-opener-numbered={badge ? 'true' : 'false'} className="kgiu-beg-opener-card relative z-10 flex w-full flex-col gap-4 px-6 py-8 sm:w-[82%] sm:px-10 sm:py-10">
         {badge || audioCue ? (
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           {badgeParts ? (
-            <div lang="en" className="flex items-baseline gap-2">
+            <div lang={badgeLang ?? 'en'} className="flex items-baseline gap-2">
               <span className="kgiu-beg-unit-word font-bold opacity-90">{badgeParts[1]}</span>
               <span className="kgiu-beg-unit-num font-extrabold leading-none tracking-tight">
                 {badgeParts[2]!.endsWith('.') ? badgeParts[2] : `${badgeParts[2]}.`}
               </span>
             </div>
           ) : badge ? (
-            <span lang="en" className="kgiu-beg-unit-num font-extrabold leading-none tracking-tight">
+            <span lang={badgeLang ?? 'en'} className="kgiu-beg-unit-num font-extrabold leading-none tracking-tight">
               {renderInlineEmphasis(badge)}
             </span>
           ) : null}
@@ -129,7 +130,7 @@ const beginnerCoreKit: EbookCoreKit = {
         </div>
         ) : null}
         {badge ? <hr className="kgiu-beg-opener-rule border-t-2 border-dotted" /> : null}
-        <h1 lang="en" className="kgiu-opener-title text-balance font-extrabold leading-tight tracking-tight">
+        <h1 lang={titleLang ?? 'en'} className="kgiu-opener-title text-balance font-extrabold leading-tight tracking-tight">
           {renderInlineEmphasis(title)}
         </h1>
         {subtitle ? (
@@ -165,21 +166,21 @@ const beginnerCoreKit: EbookCoreKit = {
     </div>
   ),
 
-  SectionHeading: ({ title, subtitle, translation, badge, level = 2, appearance, audioCue }) => {
+  SectionHeading: ({ title, titleLang, badgeLang, subtitle, translation, badge, level = 2, appearance, audioCue }) => {
     if (appearance === 'question') {
-      return kgiuSeriesCoreKit.SectionHeading({ title, subtitle, translation, badge, level, appearance, audioCue })
+      return kgiuSeriesCoreKit.SectionHeading({ title, titleLang, badgeLang, subtitle, translation, badge, level, appearance, audioCue })
     }
     const AppendixHeading = appearance === undefined ? undefined : BEGINNER_APPENDIX_HEADINGS[appearance]
     if (AppendixHeading !== undefined) {
-      return <AppendixHeading title={title} translation={translation} badge={badge} level={level} appearance={appearance} audioCue={audioCue} />
+      return <AppendixHeading title={title} titleLang={titleLang} badgeLang={badgeLang} translation={translation} badge={badge} level={level} appearance={appearance} audioCue={audioCue} />
     }
-    const titleIsEnglish = !/[가-힣]/.test(title)
+    const titleAttrs = printedLangAttrs(title, titleLang)
 
     if (appearance === 'label-grammar' || appearance === 'label-talk') {
       return (
         <div data-kgiu-heading={appearance} className="flex flex-col gap-1">
           <div className="flex flex-nowrap items-center gap-3">
-            <h3 lang={titleIsEnglish ? 'en' : undefined} className="kgiu-beg-label-plain shrink-0 font-extrabold tracking-tight">
+            <h3 {...titleAttrs} className="kgiu-beg-label-plain shrink-0 font-extrabold tracking-tight">
               {renderInlineEmphasis(title)}
             </h3>
             <SteppedDottedRule />
@@ -194,7 +195,7 @@ const beginnerCoreKit: EbookCoreKit = {
       return (
         <div data-kgiu-heading="label-more" className="flex flex-col gap-1">
           <div className="flex flex-nowrap items-center justify-between gap-2">
-            <h3 lang={titleIsEnglish ? 'en' : undefined} className="kgiu-beg-more-pill inline-flex -rotate-2 items-center rounded-full px-6 py-1.5 font-bold leading-tight shadow-xs">
+            <h3 {...titleAttrs} className="kgiu-beg-more-pill inline-flex -rotate-2 items-center rounded-full px-6 py-1.5 font-bold leading-tight shadow-xs">
               <span>{renderInlineEmphasis(title)}</span>
             </h3>
             <div className="flex shrink-0 items-center gap-2">
@@ -211,7 +212,7 @@ const beginnerCoreKit: EbookCoreKit = {
       return (
         <div data-kgiu-heading="label-compare" className="-mt-6 flex flex-col gap-1">
           <div className="flex flex-nowrap items-center justify-between gap-2">
-            <h3 lang={titleIsEnglish ? 'en' : undefined} className="kgiu-beg-compare-tab inline-flex items-center rounded-b-lg border border-t-0 px-4 py-1 font-extrabold tracking-tight">
+            <h3 {...titleAttrs} className="kgiu-beg-compare-tab inline-flex items-center rounded-b-lg border border-t-0 px-4 py-1 font-extrabold tracking-tight">
               {renderInlineEmphasis(title)}
             </h3>
             {audioCue}
@@ -225,7 +226,7 @@ const beginnerCoreKit: EbookCoreKit = {
       return (
         <div data-kgiu-heading="label-practice" className="flex flex-col gap-1">
           <div className="flex flex-nowrap items-center justify-between gap-2">
-            <h3 lang={titleIsEnglish ? 'en' : undefined} className="kgiu-beg-practice-ribbon relative inline-flex -rotate-2 items-center px-7 py-2 font-bold leading-tight">
+            <h3 {...titleAttrs} className="kgiu-beg-practice-ribbon relative inline-flex -rotate-2 items-center px-7 py-2 font-bold leading-tight">
               <svg
                 aria-hidden="true"
                 viewBox="0 0 240 52"
@@ -249,7 +250,7 @@ const beginnerCoreKit: EbookCoreKit = {
     if (appearance === 'column') {
       return (
         <div data-kgiu-heading="column" className="flex flex-col gap-1">
-          <h4 className="kgiu-beg-column-bar px-4 py-2 text-center font-extrabold tracking-tight">
+          <h4 {...explanationLangAttrs(titleLang)} className="kgiu-beg-column-bar px-4 py-2 text-center font-extrabold tracking-tight">
             {renderInlineEmphasis(title)}
           </h4>
           <KgiuHeadingTranslation translation={translation} level={level} appearance={appearance} className="kgiu-translation-line text-center text-pretty" />
@@ -261,7 +262,7 @@ const beginnerCoreKit: EbookCoreKit = {
       return (
         <div data-kgiu-heading="sub-numbered" className="flex flex-col gap-1">
           <div className="flex flex-nowrap items-baseline justify-between gap-2">
-            <h3 lang={titleIsEnglish ? 'en' : undefined} className="kgiu-beg-sub-heading min-w-0 flex-1 text-pretty font-extrabold leading-snug tracking-tight">
+            <h3 {...titleAttrs} className="kgiu-beg-sub-heading min-w-0 flex-1 text-pretty font-extrabold leading-snug tracking-tight">
               <span className="kgiu-beg-sub-num mr-2 tabular-nums">{renderInlineEmphasis(badge)}</span>
               {renderInlineEmphasis(title)}
             </h3>
@@ -276,6 +277,7 @@ const beginnerCoreKit: EbookCoreKit = {
       return (
         <KgiuLessonBand
           title={title}
+          titleLang={titleLang}
           subtitle={subtitle}
           translation={translation}
           audioCue={audioCue}
@@ -291,7 +293,7 @@ const beginnerCoreKit: EbookCoreKit = {
       )
     }
 
-    return kgiuSeriesCoreKit.SectionHeading({ title, subtitle, translation, badge, level, appearance, audioCue })
+    return kgiuSeriesCoreKit.SectionHeading({ title, titleLang, badgeLang, subtitle, translation, badge, level, appearance, audioCue })
   },
 }
 

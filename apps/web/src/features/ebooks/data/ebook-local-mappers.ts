@@ -1,3 +1,4 @@
+import { parseTitleTranslations } from '../domain/chapter-title'
 import type { ChapterExerciseStats } from '../domain/ebook-exercise-progress'
 import type {
   EbookChapterProgress,
@@ -46,6 +47,7 @@ export function mapLocalChapter(row: EbookChapterRow, stats?: ChapterExerciseSta
     ebookId: row.ebook_id,
     chapterNumber: Number(row.chapter_number),
     title: row.title,
+    titleTranslations: parseTitleTranslations(row.title_translations),
     pageLabelRange: row.page_label_range,
     publishedRevisionId: row.published_revision_id,
     estimatedSizeBytes: row.estimated_size_bytes === null ? null : Number(row.estimated_size_bytes),

@@ -223,6 +223,8 @@ export interface EbookMediaMeta {
 export interface EbookRuntimeHost {
   /** Set by the renderer from the kit; an application leaves it out. */
   translationPolicy?: TranslationStrategy
+  /** Set by the renderer: the language each explanation is drawn in, by translation key. An application leaves it out. */
+  explanationLanguages?: ReadonlyMap<string, string>
   sessionContext: EbookSessionContext
   t: (key: string, values?: Record<string, string | number>) => string
   controls: EbookUiControls

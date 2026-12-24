@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { explanationLangAttrs } from '../../../../core/explanation/lang-attrs.ts'
 import { defineEbookKit } from '../../../../core/kit/builder.ts'
 import { useHost } from '../../../../core/kit/context.tsx'
 import type { EbookCoreKit, EbookTemplateKit } from '../../../../core/kit/contract.ts'
@@ -131,7 +132,7 @@ const advancedCoreKit: EbookCoreKit = {
     )
   },
 
-  ChapterHeader: ({ title, subtitle, translation, badge, audioCue }) => {
+  ChapterHeader: ({ title, titleLang, subtitle, translation, badge, audioCue }) => {
     const host = useHost()
     return (
       <header className="flex flex-col gap-6">
@@ -140,7 +141,7 @@ const advancedCoreKit: EbookCoreKit = {
           {audioCue}
         </div>
         <div className="flex flex-col items-start gap-2 sm:items-end sm:text-right">
-          <h1 className="kgiu-opener-title text-balance font-serif font-extrabold leading-tight tracking-tight">
+          <h1 {...explanationLangAttrs(titleLang)} className="kgiu-opener-title text-balance font-serif font-extrabold leading-tight tracking-tight">
             {renderInlineEmphasis(title)}
           </h1>
           {subtitle ? (
@@ -158,12 +159,12 @@ const advancedCoreKit: EbookCoreKit = {
     )
   },
 
-  SectionHeading: ({ title, subtitle, translation, badge, level = 2, appearance, audioCue }) => {
+  SectionHeading: ({ title, titleLang, subtitle, translation, badge, level = 2, appearance, audioCue }) => {
     if (appearance === 'label-grammar' || appearance === 'label-situation') {
       return (
         <div data-kgiu-heading={appearance} className="flex flex-col gap-1">
           <div className="flex flex-nowrap items-center justify-between gap-2">
-            <KgiuBrushBanner title={title} variant="wine-brush" />
+            <KgiuBrushBanner title={title} titleLang={titleLang} variant="wine-brush" />
             {audioCue}
           </div>
           <KgiuHeadingTranslation translation={translation} level={level} appearance={appearance} />
@@ -175,7 +176,7 @@ const advancedCoreKit: EbookCoreKit = {
       return (
         <div data-kgiu-heading={appearance} className="kgiu-adv-note-heading flex flex-col gap-1">
           <div className="flex flex-nowrap items-center justify-between gap-2">
-            <h3 className="kgiu-adv-olive-tab inline-flex -rotate-2 items-center px-4 py-1 font-extrabold tracking-tight shadow-2xs">
+            <h3 {...explanationLangAttrs(titleLang)} className="kgiu-adv-olive-tab inline-flex -rotate-2 items-center px-4 py-1 font-extrabold tracking-tight shadow-2xs">
               {renderInlineEmphasis(title)}
             </h3>
             {audioCue}
@@ -189,7 +190,7 @@ const advancedCoreKit: EbookCoreKit = {
       return (
         <div data-kgiu-heading="label-practice" className="flex flex-col gap-1">
           <div className="flex flex-nowrap items-center justify-between gap-2">
-            <KgiuBrushBanner title={title} variant="slate-brush" />
+            <KgiuBrushBanner title={title} titleLang={titleLang} variant="slate-brush" />
             {audioCue}
           </div>
           <KgiuHeadingTranslation translation={translation} level={level} appearance={appearance} />
@@ -205,6 +206,7 @@ const advancedCoreKit: EbookCoreKit = {
             <KgiuBrushBanner
               chapterBadge={splitCheck ? splitCheck[1] : undefined}
               title={splitCheck ? splitCheck[2]! : title}
+              titleLang={titleLang}
               variant="violet-brush"
             />
             {audioCue}
@@ -217,7 +219,7 @@ const advancedCoreKit: EbookCoreKit = {
     if (appearance === 'column') {
       return (
         <div data-kgiu-heading="column" className="flex flex-col gap-1">
-          <h4 className="kgiu-adv-column-bar rounded px-3 py-2 text-center font-extrabold tracking-tight">
+          <h4 {...explanationLangAttrs(titleLang)} className="kgiu-adv-column-bar rounded px-3 py-2 text-center font-extrabold tracking-tight">
             {renderInlineEmphasis(title)}
           </h4>
           <KgiuHeadingTranslation translation={translation} level={level} appearance={appearance} className="kgiu-translation-line text-center text-pretty" />
@@ -233,7 +235,7 @@ const advancedCoreKit: EbookCoreKit = {
               <span className="kgiu-adv-sub-badge inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-sm font-extrabold tabular-nums">
                 {renderInlineEmphasis(badge)}
               </span>
-              <h3 className="min-w-0 text-balance text-xl font-extrabold tracking-tight">
+              <h3 {...explanationLangAttrs(titleLang)} className="min-w-0 text-balance text-xl font-extrabold tracking-tight">
                 {renderInlineEmphasis(title)}
               </h3>
             </div>
@@ -248,6 +250,7 @@ const advancedCoreKit: EbookCoreKit = {
       return (
         <KgiuLessonBand
           title={title}
+          titleLang={titleLang}
           subtitle={subtitle}
           translation={translation}
           audioCue={audioCue}
@@ -268,7 +271,7 @@ const advancedCoreKit: EbookCoreKit = {
           data-note-source-empty={!props.body ? 'true' : undefined}
           className="kgiu-frame-note flex flex-col gap-2 rounded-lg border p-4"
         >
-          <span lang="en" className="kgiu-adv-tip-pill inline-flex self-start rounded-full px-3 py-1 text-xs font-extrabold uppercase tracking-wider">
+          <span lang={props.titleLang ?? 'en'} className="kgiu-adv-tip-pill inline-flex self-start rounded-full px-3 py-1 text-xs font-extrabold uppercase tracking-wider">
             {props.title ? renderInlineEmphasis(props.title) : 'Tip'}
           </span>
           <div className="text-pretty leading-relaxed">{props.children}</div>

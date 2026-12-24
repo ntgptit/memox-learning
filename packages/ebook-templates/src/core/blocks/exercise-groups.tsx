@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { explanationLangAttrs } from '../explanation/lang-attrs.ts'
 import type { EbookRuntimeHost } from '../host/runtime-host.ts'
 import { useHost, useKit } from '../kit/context.tsx'
 import { BookChoiceButton, BookGradeBadge, renderInlineEmphasis, stripInlineEmphasis } from '../primitives/index.ts'
@@ -87,7 +88,7 @@ function GroupStimulus({
 }): ReactNode {
   const host = useHost()
   const { capabilities } = useKit()
-  const parts = group.prompt === undefined ? {} : bilingualText(host, group.prompt, translationKey.groupPrompt(blockId, group.groupId))
+  const parts = group.prompt === undefined ? undefined : bilingualText(host, group.prompt, translationKey.groupPrompt(blockId, group.groupId))
   const src = group.assetId ? host.resolveMediaUrl(group.assetId) : null
   const meta = group.assetId ? host.resolveMediaMeta?.(group.assetId) : undefined
   const useMetaAlt = host.showTranslation && Boolean(meta?.alt)
@@ -97,7 +98,7 @@ function GroupStimulus({
     group.alt ??
     meta?.alt
   const resolvedAlt = stripInlineEmphasis(rawAlt) ?? host.t('ebook.exercise.groupPicture', { n: groupNumber })
-  if (!parts.source && !parts.translated && !group.assetId) return null
+  if (!parts?.source && !parts?.translated && !group.assetId) return null
   return (
     <div
       data-group-stimulus={group.groupId}
@@ -128,13 +129,13 @@ function GroupStimulus({
           <div className="eb-image-placeholder h-24 w-full rounded-lg" aria-hidden="true" />
         )
       ) : null}
-      {parts.source ? <p className="whitespace-pre-line text-pretty text-base leading-relaxed">{renderInlineEmphasis(parts.source)}</p> : null}
-      {parts.translated ? (
+      {parts?.source ? <p {...explanationLangAttrs(parts?.explanationLang)} className="whitespace-pre-line text-pretty text-base leading-relaxed">{renderInlineEmphasis(parts?.source)}</p> : null}
+      {parts?.translated ? (
         <p
           lang={host.translationLang}
-          className={parts.source ? 'eb-muted-ink whitespace-pre-line text-pretty text-sm' : 'whitespace-pre-line text-pretty text-base leading-relaxed'}
+          className={parts?.source ? 'eb-muted-ink whitespace-pre-line text-pretty text-sm' : 'whitespace-pre-line text-pretty text-base leading-relaxed'}
         >
-          {renderInlineEmphasis(parts.translated)}
+          {renderInlineEmphasis(parts?.translated)}
         </p>
       ) : null}
     </div>

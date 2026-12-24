@@ -181,34 +181,37 @@ export function EbookFontSizePopover({
           </div>
 
           <div className="flex flex-col gap-2.5">
+            {languageItems.length > 1 && selectedLanguageId !== null ? (
+              <div className="flex flex-col gap-2">
+                <span className="type-label text-foreground">{t('ebooks.detail.languageLabel')}</span>
+                <Select
+                  items={[...languageItems]}
+                  value={String(selectedLanguageId)}
+                  onValueChange={(next: string | null) => {
+                    if (next !== null) onSelectLanguage(Number(next))
+                  }}
+                >
+                  <SelectTrigger size="sm" aria-label={t('ebooks.detail.languageLabel')} className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      {languageItems.map((item) => (
+                        <SelectItem key={item.value} value={item.value}>
+                          {item.label}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </div>
+            ) : null}
             <div className="flex items-center justify-between gap-2">
               <label htmlFor={translationId} className="type-label text-foreground">
                 {t('ebooks.reader.languageLabel')}
               </label>
               <Switch id={translationId} checked={showTranslation} onCheckedChange={() => onToggleTranslation()} />
             </div>
-            {languageItems.length > 1 && selectedLanguageId !== null ? (
-              <Select
-                items={[...languageItems]}
-                value={String(selectedLanguageId)}
-                onValueChange={(next: string | null) => {
-                  if (next !== null) onSelectLanguage(Number(next))
-                }}
-              >
-                <SelectTrigger size="sm" aria-label={t('ebooks.reader.languageLabel')} className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    {languageItems.map((item) => (
-                      <SelectItem key={item.value} value={item.value}>
-                        {item.label}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            ) : null}
             {hasStudyGuide && onToggleStudyGuide ? (
               <div className="flex items-center justify-between gap-2">
                 <label htmlFor={studyGuideId} className="type-label text-foreground">

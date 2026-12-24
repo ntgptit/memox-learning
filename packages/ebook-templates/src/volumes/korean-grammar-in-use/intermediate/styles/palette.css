@@ -126,8 +126,7 @@
   color: #1e1d22;
 }
 
-[data-ebook-root][data-book="korean-grammar-in-use/intermediate"] .kgiu-int-opener-sheet [lang="en"],
-[data-ebook-root][data-book="korean-grammar-in-use/intermediate"] .kgiu-int-opener-sheet [lang="vi"],
+[data-ebook-root][data-book="korean-grammar-in-use/intermediate"] .kgiu-int-opener-sheet [lang]:where(:not([lang="ko"]):not([data-explanation])),
 [data-ebook-root][data-book="korean-grammar-in-use/intermediate"] .kgiu-int-opener-sheet .kgiu-translation-line,
 [data-ebook-root][data-book="korean-grammar-in-use/intermediate"] .kgiu-int-opener-sheet .eb-muted-ink {
   color: rgba(255, 255, 255, 0.94);
@@ -250,8 +249,7 @@
   border-right: 0;
 }
 
-[data-ebook-root][data-book="korean-grammar-in-use/intermediate"] [data-kgiu-table="verb-pairs"] [lang="en"],
-[data-ebook-root][data-book="korean-grammar-in-use/intermediate"] [data-kgiu-table="verb-pairs"] [lang="vi"] {
+[data-ebook-root][data-book="korean-grammar-in-use/intermediate"] [data-kgiu-table="verb-pairs"] [lang]:where(:not([lang="ko"]):not([data-explanation])) {
   font-size: calc(0.71875rem * var(--eb-font-scale, 1));
   line-height: 1.3;
   hyphens: auto;

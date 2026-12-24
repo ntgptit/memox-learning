@@ -42,7 +42,7 @@
     align-items: baseline;
   }
 
-  [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind="page-note"][data-translation-placement="beside"] [data-kgiu-note] [data-note-body-stack] [lang] {
+  [data-ebook-root][data-book^="korean-grammar-in-use/"] [data-block-kind="page-note"][data-translation-placement="beside"] [data-kgiu-note] [data-note-body-stack] [lang]:where(:not([data-explanation])) {
     margin-top: 0;
   }
 

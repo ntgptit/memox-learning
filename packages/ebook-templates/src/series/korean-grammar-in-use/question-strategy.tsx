@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
 
+import { printedLangAttrs } from '../../core/explanation/lang-attrs.ts'
 import type { EbookRuntimeHost } from '../../core/host/runtime-host.ts'
 import { EbookHostOverrideProvider, useHost } from '../../core/kit/context.tsx'
 import { renderInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
@@ -85,13 +86,13 @@ export function createKgiuQuestionStrategy(options?: {
           </KgiuExerciseTranslationScope>
         )
       : undefined,
-    BlockPrompt: ({ source, translated, audioCue, replayControl, outdatedLabel, continued, headerControl }) => {
+    BlockPrompt: ({ source, explanationLang, translated, audioCue, replayControl, outdatedLabel, continued, headerControl }) => {
       const host = useHost()
       const scopeInfo = useContext(KgiuExerciseToggleContext)
       const singleTestNum = useContext(KgiuSingleTestNumContext)
       const hidePromptVisually = continued === true
       const trailingControl = headerControl ?? scopeInfo?.toggleControl ?? null
-      const sourceIsAscii = source !== undefined && !/[가-힣]/.test(source)
+      const sourceLang = source === undefined ? {} : printedLangAttrs(source, explanationLang)
       const numPrefixMatch = source !== undefined ? /^(\d+)\.\s+([\s\S]+)$/.exec(source.trim()) : null
       const promptNum = numPrefixMatch?.[1]
       const promptBody = numPrefixMatch?.[2] ?? source
@@ -121,7 +122,7 @@ export function createKgiuQuestionStrategy(options?: {
                   </span>
                   <div className="flex min-w-0 flex-col gap-1">
                     {promptBody ? (
-                      <p lang={sourceIsAscii ? 'en' : undefined} className="kgiu-ex-prompt text-pretty leading-snug text-[var(--eb-ink)]">
+                      <p {...sourceLang} className="kgiu-ex-prompt text-pretty leading-snug text-[var(--eb-ink)]">
                         {renderInlineEmphasis(promptBody)}
                       </p>
                     ) : null}
@@ -135,7 +136,7 @@ export function createKgiuQuestionStrategy(options?: {
               ) : (
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   {source ? (
-                    <p lang={sourceIsAscii ? 'en' : undefined} className="kgiu-ex-prompt text-pretty leading-snug text-[var(--eb-ink)]">
+                    <p {...sourceLang} className="kgiu-ex-prompt text-pretty leading-snug text-[var(--eb-ink)]">
                       {renderInlineEmphasis(source)}
                     </p>
                   ) : null}

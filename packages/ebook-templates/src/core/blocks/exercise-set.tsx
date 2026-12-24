@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { explanationLangAttrs } from '../explanation/lang-attrs.ts'
 import { useEbookRenderContext, useHost, useKit } from '../kit/context.tsx'
 import {
   exerciseRevealOnCheckIds,
@@ -103,6 +104,7 @@ export function ExerciseSetView({ block }: { block: EbookExerciseSetBlock }): Re
       {promptParts.source || promptParts.translated || block.payload.audioCue || anyOutdated ? (
         <strategies.question.BlockPrompt
           source={promptParts.source}
+          explanationLang={promptParts.explanationLang}
           translated={promptParts.translated}
           continued={block.payload.continuedPrompt === true}
           audioCue={block.payload.audioCue ? <AudioTrigger cue={block.payload.audioCue} /> : undefined}
@@ -130,22 +132,22 @@ export function ExerciseSetView({ block }: { block: EbookExerciseSetBlock }): Re
         const labelId = `${block.blockId}~${part.partId}~label`
         const promptId = `${block.blockId}~${part.partId}~prompt`
         const partPromptParts =
-          part.prompt === undefined ? {} : bilingualText(host, part.prompt, translationKey.partPrompt(block.blockId, part.partId))
+          part.prompt === undefined ? undefined : bilingualText(host, part.prompt, translationKey.partPrompt(block.blockId, part.partId))
         return (
-          <div key={part.partId} data-exercise-part={part.partId} role="group" aria-labelledby={partPromptParts.source || partPromptParts.translated ? `${labelId} ${promptId}` : labelId} className="flex flex-col gap-3">
+          <div key={part.partId} data-exercise-part={part.partId} role="group" aria-labelledby={partPromptParts?.source || partPromptParts?.translated ? `${labelId} ${promptId}` : labelId} className="flex flex-col gap-3">
             <div className="flex items-baseline gap-2">
               <span id={labelId} className="shrink-0">
                 <coreKit.ItemNumber value={number} />
               </span>
-              {partPromptParts.source || partPromptParts.translated ? (
+              {partPromptParts?.source || partPromptParts?.translated ? (
                 <div id={promptId} className="flex min-w-0 flex-col gap-0.5">
-                  {partPromptParts.source ? <p className="text-pretty text-sm font-medium">{renderInlineEmphasis(partPromptParts.source)}</p> : null}
-                  {partPromptParts.translated ? (
+                  {partPromptParts?.source ? <p {...explanationLangAttrs(partPromptParts?.explanationLang)} className="text-pretty text-sm font-medium">{renderInlineEmphasis(partPromptParts?.source)}</p> : null}
+                  {partPromptParts?.translated ? (
                     <p
                       lang={host.translationLang}
-                      className={partPromptParts.source ? 'eb-muted-ink text-pretty text-sm' : 'text-pretty text-sm font-medium'}
+                      className={partPromptParts?.source ? 'eb-muted-ink text-pretty text-sm' : 'text-pretty text-sm font-medium'}
                     >
-                      {renderInlineEmphasis(partPromptParts.translated)}
+                      {renderInlineEmphasis(partPromptParts?.translated)}
                     </p>
                   ) : null}
                 </div>

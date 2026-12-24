@@ -41,6 +41,7 @@ import {
   withFileLock,
   writeJsonAtomic,
 } from './books.mjs'
+import { addChapterTitle, checkExplanations, formatCoverage, readUnitExplanationInputs } from './explanation-marks.mjs'
 import { loadKitSchema, remapDocumentMedia, validateStrictDocument } from './strict-schema-guard.mjs'
 import { collectCueEntries } from './interaction-cues.mjs'
 
@@ -464,6 +465,17 @@ async function main() {
     const preStrict = validateStrictDocument(rawDoc, schema)
     if (!preStrict.ok) {
       throw new Error(`${unit}.document.json fails strict validation before deploy:\n  ${preStrict.errors.slice(0, 15).join('\n  ')}`)
+    }
+    const { translations, learning } = readUnitExplanationInputs(unitDir, unit)
+    const explanations = checkExplanations(schema, preStrict.data, translations, { learning })
+    if (explanations.errors.length > 0) {
+      throw new Error(`${unit}: explanations are not ready to publish (run mark-explanations.mjs):\n  ${explanations.errors.slice(0, 15).join('\n  ')}`)
+    }
+    const named = addChapterTitle(schema, preStrict.data, title, translationsByCode)
+    translationsByCode = named.translations
+    if (preStrict.data.explanation) {
+      console.log(`Explanations translated: ${formatCoverage(explanations.coverage)}`)
+      if (named.untranslated.length > 0) console.log(`Chapter title stays "${title}" in: ${named.untranslated.join(', ')} (write "chapter:title" in the translations file)`)
     }
     const usedTrackKeys = new Set(collectCueEntries(preStrict.data).map((e) => e.cue.trackKey))
     audioTracks = validateAudioManifestRows(audioTracksRaw, usedTrackKeys)

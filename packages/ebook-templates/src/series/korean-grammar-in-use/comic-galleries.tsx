@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 
+import { explanationLangAttrs } from '../../core/explanation/lang-attrs.ts'
 import { useHost } from '../../core/kit/context.tsx'
 import type { EbookIllustrationGalleryItem } from '../../core/kit/contract.ts'
 import { renderInlineEmphasis, stripInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
@@ -56,7 +57,7 @@ export function KgiuTimeline({ items }: StripProps): ReactNode {
           <li key={item.itemId} data-timeline-item={idx % 2 === 0 ? 'above' : 'below'} className="kgiu-timeline-item min-w-0">
             <div data-timeline-text="" className="kgiu-timeline-text min-w-0">
               {date ? <p data-timeline-date="" className="font-sans font-bold tabular-nums">{renderInlineEmphasis(date)}</p> : null}
-              {event ? <p className="whitespace-pre-line text-pretty">{renderInlineEmphasis(event)}</p> : null}
+              {event ? <p {...explanationLangAttrs(item.captionParts?.explanationLang)} className="whitespace-pre-line text-pretty">{renderInlineEmphasis(event)}</p> : null}
               {translated ? <p lang={host.translationLang} className="kgiu-translation-line whitespace-pre-line text-pretty">{renderInlineEmphasis(translated)}</p> : null}
             </div>
             <div data-timeline-picture="" className="min-w-0">

@@ -51,7 +51,7 @@
   padding: 0.25rem 0.875rem;
 }
 
-[data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-beg-ref-unit [lang] {
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-beg-ref-unit [lang]:where(:not([data-explanation])) {
   color: inherit;
 }
 
@@ -87,7 +87,7 @@
   background-color: var(--kgiu-beg-brown);
 }
 
-[data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-beg-ref-label [lang] {
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-beg-ref-label [lang]:where(:not([data-explanation])) {
   color: inherit;
   font-size: inherit;
 }
@@ -111,14 +111,14 @@
 }
 
 [data-ebook-root][data-book="korean-grammar-in-use/beginner"] :has(> [data-block] [data-kgiu-heading^="reference-"]):not(.kgiu-frame, .kgiu-beg-compare-card) [data-kgiu-note="prose"],
-[data-ebook-root][data-book="korean-grammar-in-use/beginner"] :has(> [data-block] [data-kgiu-heading^="reference-"]):not(.kgiu-frame, .kgiu-beg-compare-card) [data-kgiu-note="prose"] p:not([lang="en"]):not([lang="vi"]) {
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] :has(> [data-block] [data-kgiu-heading^="reference-"]):not(.kgiu-frame, .kgiu-beg-compare-card) [data-kgiu-note="prose"] p:not([lang]:not([lang="ko"]):where(:not([data-explanation]))) {
   font-family: var(--kgiu-serif);
   font-size: calc(0.9375rem * var(--eb-font-scale, 1));
   line-height: 1.65;
 }
 
 [data-ebook-root][data-book="korean-grammar-in-use/beginner"] :has(> [data-block] [data-kgiu-heading^="reference-"]):not(.kgiu-frame, .kgiu-beg-compare-card) .kgiu-frame [data-kgiu-note="prose"],
-[data-ebook-root][data-book="korean-grammar-in-use/beginner"] :has(> [data-block] [data-kgiu-heading^="reference-"]):not(.kgiu-frame, .kgiu-beg-compare-card) .kgiu-frame [data-kgiu-note="prose"] p:not([lang="en"]):not([lang="vi"]) {
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] :has(> [data-block] [data-kgiu-heading^="reference-"]):not(.kgiu-frame, .kgiu-beg-compare-card) .kgiu-frame [data-kgiu-note="prose"] p:not([lang]:not([lang="ko"]):where(:not([data-explanation]))) {
   font-family: var(--kgiu-sans);
   font-size: calc(0.875rem * var(--eb-font-scale, 1));
   line-height: 1.6;

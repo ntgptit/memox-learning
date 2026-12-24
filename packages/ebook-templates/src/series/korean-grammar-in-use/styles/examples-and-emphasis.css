@@ -1,5 +1,5 @@
 /* Requirement #3 & UO2-3: hide synthetic non-printed EN lines inside opener TOC when lang=en, EXCEPT empty-source cells */
-[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-hide-en="true"] [lang="en"]:not([data-cell-source-empty="true"]) {
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-kgiu-hide-en="true"] [lang="en"]:where(:not([data-explanation])):not([data-cell-source-empty="true"]) {
   display: none;
 }
 

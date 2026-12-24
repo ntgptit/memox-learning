@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
 
 import { AudioTrigger } from '../../core/blocks/audio-trigger.tsx'
-import { resolveTranslation } from '../../core/blocks/translation-text.ts'
+import { explanationAttrs, resolveTranslation } from '../../core/blocks/translation-text.ts'
 import { useHost } from '../../core/kit/context.tsx'
 import type { EbookRenderMode } from '../../core/kit/contract.ts'
 import { renderInlineEmphasis, stripInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
@@ -89,7 +89,7 @@ export function KgiuSpeakingDrill({
                   {line.speaker ? (
                     <span className="kgiu-speaker">{renderInlineEmphasis(line.speaker)}</span>
                   ) : null}
-                  <p className="col-start-2 min-w-0 text-pretty">{renderInlineEmphasis(line.text)}</p>
+                  <p {...explanationAttrs(host, translationKey.line(line.lineId))} className="col-start-2 min-w-0 text-pretty">{renderInlineEmphasis(line.text)}</p>
                 </div>
                 {line.audioCue ? <AudioTrigger cue={line.audioCue} /> : null}
               </div>
@@ -110,7 +110,7 @@ export function KgiuSpeakingDrill({
       {promptSource || promptTr || block.payload.audioCue ? (
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            {promptSource ? <p className="text-pretty font-semibold">{renderInlineEmphasis(promptSource)}</p> : null}
+            {promptSource ? <p {...explanationAttrs(host, translationKey.prompt(block.blockId))} className="text-pretty font-semibold">{renderInlineEmphasis(promptSource)}</p> : null}
             {promptTr ? (
               <p lang={host.translationLang} className="kgiu-translation-line text-pretty">
                 {renderInlineEmphasis(promptTr)}

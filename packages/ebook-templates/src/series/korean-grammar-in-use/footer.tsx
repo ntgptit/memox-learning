@@ -8,7 +8,7 @@ function formatChapterFooterBadge(badge?: string): string | undefined {
   const trimmed = badge.trim()
   const kor = /^(\d+)\s*장\.?$/.exec(trimmed)
   if (kor) return kor[1]!
-  const eng = /^Unit\s+(\d+)\.?$/i.exec(trimmed)
+  const eng = /^\p{L}+\s+(\d+)\.?$/u.exec(trimmed)
   if (eng) return eng[1]!
   return trimmed.replace(/\.$/, '')
 }
@@ -28,7 +28,7 @@ export function KgiuRunningFooter({
   onOpener?: boolean
   hideEvenTitle?: boolean
 }): ReactNode {
-  const { chapterMeta } = useEbookRenderContext()
+  const { chapterMeta, host } = useEbookRenderContext()
   if (onOpener || pageLabel.length === 0) return null
 
   const numericPage = Number(pageLabel.replace(/[^\d]/g, ''))
@@ -39,7 +39,7 @@ export function KgiuRunningFooter({
     runningText && runningText.trim().length > 0
       ? runningText
       : [badgeNum, chapterMeta?.title].filter(Boolean).join('. ')
-  const chapterIsEnglish = levelLabel === 'Beginning'
+  const chapterLang = host.explanationLanguages !== undefined ? chapterMeta?.titleLang : levelLabel === 'Beginning' ? 'en' : undefined
 
   if (isEven) {
     return (
@@ -57,7 +57,7 @@ export function KgiuRunningFooter({
 
   return (
     <footer className="kgiu-running-footer relative z-10 mt-auto flex h-14 shrink-0 items-center justify-end gap-3 text-xs text-[var(--eb-ink-muted)]">
-      {chapterLabel ? <span lang={chapterIsEnglish ? 'en' : undefined}>{chapterLabel}</span> : null}
+      {chapterLabel ? <span lang={chapterLang}>{chapterLabel}</span> : null}
       <span className="text-sm font-medium tabular-nums text-[var(--eb-ink-muted)]">{pageLabel}</span>
     </footer>
   )

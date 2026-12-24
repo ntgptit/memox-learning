@@ -1,3 +1,4 @@
+import { explanationLangAttrs } from '../explanation/lang-attrs.ts'
 import { BookChartOptionCard, BookChoiceButton } from '../primitives/book-choice-controls.tsx'
 import { BookCorrectMark } from '../primitives/book-correct-mark.tsx'
 import { renderInlineEmphasis, stripInlineEmphasis } from '../primitives/book-inline-text.tsx'
@@ -6,12 +7,12 @@ import type { QuestionPresentationStrategy } from './contracts.ts'
 
 export const textbookQuestionStrategy: QuestionPresentationStrategy = {
   id: 'textbook',
-  BlockPrompt: ({ source, translated, audioCue, replayControl, outdatedLabel }) => (
+  BlockPrompt: ({ source, explanationLang, translated, audioCue, replayControl, outdatedLabel }) => (
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div className="flex flex-wrap items-center gap-3">
         {source || translated ? (
           <div className="flex max-w-prose flex-col gap-0.5">
-            {source ? <p className="text-pretty text-sm font-semibold">{renderInlineEmphasis(source)}</p> : null}
+            {source ? <p {...explanationLangAttrs(explanationLang)} className="text-pretty text-sm font-semibold">{renderInlineEmphasis(source)}</p> : null}
             {translated ? (
               <p className={source ? 'eb-muted-ink text-pretty text-sm' : 'text-pretty text-sm font-semibold'}>
                 {renderInlineEmphasis(translated)}

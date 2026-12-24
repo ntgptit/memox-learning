@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 
+import { explanationLangAttrs } from '../../core/explanation/lang-attrs.ts'
 import { PictureBubbles, splitBubbleLines, type PictureBubble } from '../../core/blocks/picture-bubbles.tsx'
 import { useKit } from '../../core/kit/context.tsx'
 import type {
@@ -230,7 +231,7 @@ export function KgiuLabeledDiagram({
                 {isOverlay ? (
                   <>
                     <span className="sm:hidden">{pinText}</span>
-                    <span className="hidden whitespace-nowrap sm:inline">{renderInlineEmphasis(spot.label)}</span>
+                    <span {...explanationLangAttrs(spot.explanationLang)} className="hidden whitespace-nowrap sm:inline">{renderInlineEmphasis(spot.label)}</span>
                     {spot.translated ? <span lang={translationLang} data-pin-translation="" className="hidden sm:inline">{renderInlineEmphasis(spot.translated)}</span> : null}
                   </>
                 ) : (
@@ -273,6 +274,7 @@ export function KgiuLabeledDiagram({
             <coreKit.VocabChip
               key={spot.itemId}
               term={spot.label}
+              termLang={spot.explanationLang}
               subtext={spot.translated ?? spot.meaning}
               media={<coreKit.ItemNumber value={spot.marker ?? idx + 1} />}
               saved={spot.saved}

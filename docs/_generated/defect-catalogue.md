@@ -14,22 +14,22 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 39 | 4 | 10 | 34 | 16 | 103 |
+| Lỗi kỹ thuật | 39 | 6 | 10 | 34 | 17 | 106 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 2 | 4 |
-| **Tổng** | **41** | **4** | **10** | **34** | **18** | **107** |
+| **Tổng** | **41** | **6** | **10** | **34** | **19** | **110** |
 
 Chưa sửa (`OPEN`): **8**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **107/107** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **110/110** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
 | [2026-12-24-ebook-chapter-studio-media-status-forbidden](#2026-12-24-ebook-chapter-studio-media-status-forbidden) | Màn soạn chương ebook đọc thẳng media_assets nên trạng thái media và xuất bản chương có media bị 403 | verification-gap | major | OPEN | agent |
+| [2026-12-24-ebook-explanation-shown-in-two-languages](#2026-12-24-ebook-explanation-shown-in-two-languages) | Chọn tiếng Việt nhưng lời giảng của sách KGIU vẫn hiện tiếng Anh, tiếng Việt chỉ nằm thêm bên dưới | ui-regression | major | OPEN | user |
 | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size) | Lượt đêm 2026-12-22 đỏ ở test đo thời gian, ebook-art-gen và 59 dòng đo giao diện | verification-gap | minor | OPEN | gate |
 | [2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut) | Ô tìm ở trang hỗ trợ của admin cắt chữ gợi ý "Tìm theo tên hoặc e-mail" ở 1440 px | ui-regression | minor | OPEN | agent |
 | [2026-12-23-curated-heading-wraps-and-band-spacing](#2026-12-23-curated-heading-wraps-and-band-spacing) | Màn Bộ thẻ mẫu, tiêu đề trạng thái trống xuống dòng ở chữ Rất lớn và khoảng cách trong dải tối lệch ở 768 px | ui-regression | minor | OPEN | agent |
 | [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges) | Trang một bộ thẻ có 24 mép lệch 1,5–8 px và một chữ điều khiển xuống dòng ở hàng thẻ | other | minor | OPEN | agent |
-| [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load) | Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh | verification-gap | minor | OPEN | test |
 | [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load) | Test tích hợp màn ôn (Guess, "Tôi quên từ này") đỏ một lần trong gate, chạy riêng thì xanh | other | minor | OPEN | gate |
 | [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon) | Mục "Lớp học" ở thanh trên nằm dưới biểu tượng tìm kiếm ở 768–820 px khi cỡ chữ Lớn hoặc Rất lớn | ui-regression | minor | OPEN | agent |
 
@@ -92,6 +92,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds) | Mở chương truyện rất chậm khi truyện nằm trong thư viện, LEFT JOIN tới view PowerSync quét cả bảng | performance | major | FIXED | user |
 | [2026-12-24-ebook-chapter-studio-media-status-forbidden](#2026-12-24-ebook-chapter-studio-media-status-forbidden) | Màn soạn chương ebook đọc thẳng media_assets nên trạng thái media và xuất bản chương có media bị 403 | verification-gap | major | OPEN | agent |
 | [2026-12-24-ebook-dark-rules-apply-on-light-reading-paper](#2026-12-24-ebook-dark-rules-apply-on-light-reading-paper) | App nền tối, trang đọc ebook chọn nền Sáng hoặc Giấy ấm thì giấy vẫn đen và chữ thân bài chìm | ui-regression | major | FIXED | agent |
+| [2026-12-24-ebook-explanation-shown-in-two-languages](#2026-12-24-ebook-explanation-shown-in-two-languages) | Chọn tiếng Việt nhưng lời giảng của sách KGIU vẫn hiện tiếng Anh, tiếng Việt chỉ nằm thêm bên dưới | ui-regression | major | OPEN | user |
 | [2026-12-24-ebook-publish-client-shipped-before-migration](#2026-12-24-ebook-publish-client-shipped-before-migration) | Nút Xuất bản sách lên production trước khi RPC của nó có trên Supabase | verification-gap | major | FIXED | user |
 | [2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table) | Nút Xuất bản sách đọc thẳng media_assets, bảng client không có quyền, nên không bao giờ gọi tới RPC | verification-gap | major | FIXED | user |
 | [2026-12-24-toast-hidden-behind-dialog-scrim](#2026-12-24-toast-hidden-behind-dialog-scrim) | Toast hiện khi hộp thoại đang mở bị lớp mờ của hộp thoại che, không đọc được | ui-regression | major | FIXED | user |
@@ -124,7 +125,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-ebook-layout-check-defaults-to-one-machine](#2026-12-23-ebook-layout-check-defaults-to-one-machine) | Công cụ đo bố cục ebook lấy một thư mục trên máy cá nhân làm mặc định khi thiếu EBOOK_WORKSPACE | tooling | minor | FIXED | review |
 | [2026-12-23-ebook-long-title-in-pill-wraps](#2026-12-23-ebook-long-title-in-pill-wraps) | Tiêu đề dài trong nhãn viên thuốc của hộp tip xuống hai dòng thành cục méo, đuôi ngữ pháp bị ngắt sau dấu gạch | ui-regression | minor | FIXED | user |
 | [2026-12-23-ebook-print-check-shrinking-column](#2026-12-23-ebook-print-check-shrinking-column) | Luật đo tranh cạnh lời thoại của KGIU vẫn xanh khi tranh nhỏ, vì cột đem so co theo tranh | verification-gap | minor | FIXED | test |
-| [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load) | Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh | verification-gap | minor | OPEN | test |
+| [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load) | Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh | verification-gap | minor | FIXED | test |
 | [2026-12-23-ebook-tests-race-volume-import](#2026-12-23-ebook-tests-race-volume-import) | Test tải sách ngoại tuyến đỏ khi máy nặng tải, vì lần nạp kit đầu tiên tính vào 1 giây của waitFor | other | minor | FIXED | gate |
 | [2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change) | Hai thẻ đề cạnh nhau ở trang loại đề lệch 8 px sau khi bỏ chiều cao tối thiểu của dòng "Chưa làm" | ui-regression | minor | FIXED | agent |
 | [2026-12-23-kgiu-compare-card-criteria-mixed-layout](#2026-12-23-kgiu-compare-card-criteria-mixed-layout) | Thẻ so sánh TC 371 vẽ tiêu chí hai tầng theo hai kiểu trong một thẻ, chữ lệch lời dịch | ui-regression | minor | FIXED | review |
@@ -137,6 +138,8 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon) | Mục "Lớp học" ở thanh trên nằm dưới biểu tượng tìm kiếm ở 768–820 px khi cỡ chữ Lớn hoặc Rất lớn | ui-regression | minor | OPEN | agent |
 | [2026-12-24-ebook-admin-no-book-publish](#2026-12-24-ebook-admin-no-book-publish) | Admin ebook không có hành động xuất bản cả cuốn, đổi trạng thái sách không kiểm chương, ngôn ngữ dịch và audio | other | minor | FIXED | user |
 | [2026-12-24-ebook-reading-mode-long-string-overflows](#2026-12-24-ebook-reading-mode-long-string-overflows) | Chế độ đọc của ebook tràn ngang trên điện thoại khi câu có chuỗi dài không có dấu cách | ui-regression | minor | FIXED | agent |
+| [2026-12-24-ebook-rule-table-squashed-by-short-words](#2026-12-24-ebook-rule-table-squashed-by-short-words) | Bảng quy tắc nhiều cột của sách KGIU chảy chữ dọc 5–8 dòng trên điện thoại khi lời giảng hiện tiếng Việt | ui-regression | minor | FIXED | test |
+| [2026-12-24-ebook-visible-text-skips-headings](#2026-12-24-ebook-visible-text-skips-headings) | Công cụ kiểm chữ hiện trên trang sách chưa bao giờ kiểm tiêu đề vì tìm sai tên khối | verification-gap | minor | FIXED | test |
 | [2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background) | KGIU Sơ cấp, chữ chìm vào nền ở thẻ phụ lục (tr. 346) và đầu bảng Check It Out (tr. 320) | ui-regression | minor | FIXED | agent |
 | [2026-12-24-rpc-names-test-rereads-every-source-file](#2026-12-24-rpc-names-test-rereads-every-source-file) | rpc-names.test.ts hết giờ 5 giây trong gate vì mỗi ca đọc lại toàn bộ mã nguồn | other | minor | FIXED | gate |
 | [2026-12-24-shared-worker-test-waits-on-misread-ellipsis](#2026-12-24-shared-worker-test-waits-on-misread-ellipsis) | Test shared worker qua proxy đỏ khi máy bận vì trang thử không khai charset, bước chờ qua ngay | verification-gap | minor | FIXED | gate |
@@ -160,6 +163,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-23-next-chapter-opens-at-old-scroll](#2026-12-23-next-chapter-opens-at-old-scroll) | Nút sang chương sau của trình đọc truyện mở chương mới ở cuối trang hoặc chỗ đọc cũ, không ở đầu trang | ui-regression | major | FIXED | user | Fix nút sang chương mới thì phải hiển thị vị trí đầu page. | Test của useReadingAnchor chỉ kiểm việc về đúng chỗ đã lưu; không test nào mở chương từ một trang đang cuộn sâu, và e2e đang tắt. |
 | [2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position) | Chương truyện đã đọc xong bị tính lại theo chỗ đọc hiện tại, tới cuối chương rồi cuộn lên thì mất dấu đã đọc | rule-gap | major | FIXED | user | Việc tính là đã đọc xong thì không tính lại. Chỉ cần đi đến cuối chương lần đầu thì đã tính lad đọc xong. Đùng tính lại… | Test chỉ kiểm chương được đánh dấu khi người đọc dừng ở cuối, và % khi chương đang đọc dở; không ca nào quay ngược lên hay đọc lại chương đã xong. |
 | [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds) | Mở chương truyện rất chậm khi truyện nằm trong thư viện, LEFT JOIN tới view PowerSync quét cả bảng | performance | major | FIXED | user | Kiến trúc load truyện của backend đang có vấn đề, load rất chậm. Điều tra nguyên nhân | Test repository dựng bảng thật với vài dòng, không phải view trên JSON của PowerSync, nên không lộ query plan và luôn nhanh. packaged-sql chỉ kiểm câu biên dịc… |
+| [2026-12-24-ebook-explanation-shown-in-two-languages](#2026-12-24-ebook-explanation-shown-in-two-languages) | Chọn tiếng Việt nhưng lời giảng của sách KGIU vẫn hiện tiếng Anh, tiếng Việt chỉ nằm thêm bên dưới | ui-regression | major | OPEN | user | "Ở sách, khi đổi ngôn ngữ học ví dụ tiếng Anh và tiếng Việt. Khi switch 2 giữa 2 ngôn ngữ thì tiếng Việt cần thay thế l… | Các vòng soát KGIU so app với bản in và kiểm mọi chữ in phải hiện ra, nên hiện cả hai thứ tiếng được tính là đúng. Không ca kiểm nào đứng ở vai người học không… |
 | [2026-12-24-ebook-publish-client-shipped-before-migration](#2026-12-24-ebook-publish-client-shipped-before-migration) | Nút Xuất bản sách lên production trước khi RPC của nó có trên Supabase | verification-gap | major | FIXED | user | Có lỗi, nhưng show toast ở nền, đọc không thấy, mà cũng không xuất bản được | pnpm gate chạy trên PostgreSQL cục bộ đã có migration, không so với project thật. |
 | [2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table) | Nút Xuất bản sách đọc thẳng media_assets, bảng client không có quyền, nên không bao giờ gọi tới RPC | verification-gap | major | FIXED | user | Chưa publish được, điều tra log | pnpm gate không chạy client thật với quyền thật; verify:screen dùng RPC và bảng giả; e2e đang tắt. |
 | [2026-12-24-toast-hidden-behind-dialog-scrim](#2026-12-24-toast-hidden-behind-dialog-scrim) | Toast hiện khi hộp thoại đang mở bị lớp mờ của hộp thoại che, không đọc được | ui-regression | major | FIXED | user | Có lỗi, nhưng show toast ở nền, đọc không thấy, mà cũng không xuất bản được | Test của màn chỉ kiểm toast có trong DOM; jsdom không vẽ nên không thấy bị che. verify:screen đo hộp xác nhận nhưng không đi qua bước lỗi sau khi xác nhận. |
@@ -184,9 +188,9 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `transient-state-as-stable` | 5 · **lặp lại** | [2026-12-22-exam-expires-while-clock-paused](#2026-12-22-exam-expires-while-clock-paused), [2026-12-22-guess-forget-hits-next-card](#2026-12-22-guess-forget-hits-next-card), [2026-12-22-learn-last-question-still-takes-answers](#2026-12-22-learn-last-question-still-takes-answers), [2026-12-23-ebook-answers-say-missing-media-while-loading](#2026-12-23-ebook-answers-say-missing-media-while-loading), [2026-12-23-ebook-progressive-mount-anchor-overwrite](#2026-12-23-ebook-progressive-mount-anchor-overwrite) |
 | `unstable-dependency-loop` | 1 | [2026-12-23-reader-redraws-whole-chapter-on-scroll](#2026-12-23-reader-redraws-whole-chapter-on-scroll) |
 | `shared-change-unchecked-consumers` | 7 · **lặp lại** | [2026-12-23-ebook-core-css-unscoped-content-visibility](#2026-12-23-ebook-core-css-unscoped-content-visibility), [2026-12-23-ebook-core-drew-published-books-differently](#2026-12-23-ebook-core-drew-published-books-differently), [2026-12-23-ebook-kgiu-bullet-rule-outranked-volume](#2026-12-23-ebook-kgiu-bullet-rule-outranked-volume), [2026-12-23-ebook-kgiu-css-names-core-utility](#2026-12-23-ebook-kgiu-css-names-core-utility), [2026-12-23-ebook-kgiu-reading-lost-held-column](#2026-12-23-ebook-kgiu-reading-lost-held-column), [2026-12-23-exam-cards-out-of-line-after-hub-row-change](#2026-12-23-exam-cards-out-of-line-after-hub-row-change), [2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background) |
-| `partial-rollout` | 17 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment), [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph), [2026-12-23-class-hub-five-type-sizes-on-phone](#2026-12-23-class-hub-five-type-sizes-on-phone), [2026-12-23-ebook-fill-line-breaks-dropped-in-lines](#2026-12-23-ebook-fill-line-breaks-dropped-in-lines), [2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale), [2026-12-23-ebook-kgiu-ui11-reading-details](#2026-12-23-ebook-kgiu-ui11-reading-details), [2026-12-23-ebook-reader-missing-resolve-media-meta](#2026-12-23-ebook-reader-missing-resolve-media-meta), [2026-12-23-kgiu-later-blank-of-translation-shrinks](#2026-12-23-kgiu-later-blank-of-translation-shrinks), [2026-12-23-kgiu-reading-mode-locks-wrong-answers](#2026-12-23-kgiu-reading-mode-locks-wrong-answers), [2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule](#2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule), [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs), [2026-12-24-ebook-dark-rules-apply-on-light-reading-paper](#2026-12-24-ebook-dark-rules-apply-on-light-reading-paper), [2026-12-24-ebook-publish-client-shipped-before-migration](#2026-12-24-ebook-publish-client-shipped-before-migration) |
+| `partial-rollout` | 18 · **lặp lại** | [2026-12-21-apk-package-filter](#2026-12-21-apk-package-filter), [2026-12-21-apk-sparse-checkout](#2026-12-21-apk-sparse-checkout), [2026-12-22-forget-fails-without-progress-row](#2026-12-22-forget-fails-without-progress-row), [2026-12-22-google-sign-in-returns-to-old-domain](#2026-12-22-google-sign-in-returns-to-old-domain), [2026-12-22-shared-recording-plays-previous-segment](#2026-12-22-shared-recording-plays-previous-segment), [2026-12-23-chapter-save-rewrites-every-paragraph](#2026-12-23-chapter-save-rewrites-every-paragraph), [2026-12-23-class-hub-five-type-sizes-on-phone](#2026-12-23-class-hub-five-type-sizes-on-phone), [2026-12-23-ebook-fill-line-breaks-dropped-in-lines](#2026-12-23-ebook-fill-line-breaks-dropped-in-lines), [2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale](#2026-12-23-ebook-kgiu-fixed-rem-bypassed-font-scale), [2026-12-23-ebook-kgiu-ui11-reading-details](#2026-12-23-ebook-kgiu-ui11-reading-details), [2026-12-23-ebook-reader-missing-resolve-media-meta](#2026-12-23-ebook-reader-missing-resolve-media-meta), [2026-12-23-kgiu-later-blank-of-translation-shrinks](#2026-12-23-kgiu-later-blank-of-translation-shrinks), [2026-12-23-kgiu-reading-mode-locks-wrong-answers](#2026-12-23-kgiu-reading-mode-locks-wrong-answers), [2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule](#2026-12-23-kgiu-reading-mode-lost-item-pictures-and-translation-rule), [2026-12-23-story-hub-items-larger-than-other-hubs](#2026-12-23-story-hub-items-larger-than-other-hubs), [2026-12-24-ebook-dark-rules-apply-on-light-reading-paper](#2026-12-24-ebook-dark-rules-apply-on-light-reading-paper), [2026-12-24-ebook-publish-client-shipped-before-migration](#2026-12-24-ebook-publish-client-shipped-before-migration), [2026-12-24-ebook-rule-table-squashed-by-short-words](#2026-12-24-ebook-rule-table-squashed-by-short-words) |
 | `bulk-edit-collateral` | 0 | — |
-| `contract-mismatch` | 7 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error), [2026-12-23-ebook-core-cue-table-cell-lines-row-key](#2026-12-23-ebook-core-cue-table-cell-lines-row-key), [2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading), [2026-12-23-kgiu-translation-button-and-drawing-disagree](#2026-12-23-kgiu-translation-button-and-drawing-disagree), [2026-12-23-pencil-turns-black-after-merge](#2026-12-23-pencil-turns-black-after-merge) |
+| `contract-mismatch` | 9 · **lặp lại** | [2026-12-22-exam-coach-refuses-capacitor-origin](#2026-12-22-exam-coach-refuses-capacitor-origin), [2026-12-22-invite-link-refused-by-callback](#2026-12-22-invite-link-refused-by-callback), [2026-12-22-long-writing-shows-network-error](#2026-12-22-long-writing-shows-network-error), [2026-12-23-ebook-core-cue-table-cell-lines-row-key](#2026-12-23-ebook-core-cue-table-cell-lines-row-key), [2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading](#2026-12-23-ebook-core-status-item-labels-and-inline-choice-grading), [2026-12-23-kgiu-translation-button-and-drawing-disagree](#2026-12-23-kgiu-translation-button-and-drawing-disagree), [2026-12-23-pencil-turns-black-after-merge](#2026-12-23-pencil-turns-black-after-merge), [2026-12-24-ebook-explanation-shown-in-two-languages](#2026-12-24-ebook-explanation-shown-in-two-languages), [2026-12-24-ebook-visible-text-skips-headings](#2026-12-24-ebook-visible-text-skips-headings) |
 | `access-control-gap` | 0 | — |
 | `environment-assumption` | 8 · **lặp lại** | [2026-12-22-nightly-red-timing-art-gen-tap-size](#2026-12-22-nightly-red-timing-art-gen-tap-size), [2026-12-22-pointer-test-relied-on-chromium-bug](#2026-12-22-pointer-test-relied-on-chromium-bug), [2026-12-23-ebook-layout-check-defaults-to-one-machine](#2026-12-23-ebook-layout-check-defaults-to-one-machine), [2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load), [2026-12-23-ebook-tests-race-volume-import](#2026-12-23-ebook-tests-race-volume-import), [2026-12-23-review-flow-guess-test-fails-under-load](#2026-12-23-review-flow-guess-test-fails-under-load), [2026-12-24-rpc-names-test-rereads-every-source-file](#2026-12-24-rpc-names-test-rereads-every-source-file), [2026-12-24-shared-worker-test-waits-on-misread-ellipsis](#2026-12-24-shared-worker-test-waits-on-misread-ellipsis) |
 | `evidence-misleading` | 7 · **lặp lại** | [2026-12-23-ebook-kgiu-compare-cards-wrong-column](#2026-12-23-ebook-kgiu-compare-cards-wrong-column), [2026-12-23-ebook-kgiu-item-picture-column-file-width](#2026-12-23-ebook-kgiu-item-picture-column-file-width), [2026-12-23-ebook-kgiu-width-percent-picture-capped](#2026-12-23-ebook-kgiu-width-percent-picture-capped), [2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector), [2026-12-23-ebook-print-check-shrinking-column](#2026-12-23-ebook-print-check-shrinking-column), [2026-12-23-ebook-strict-guard-stripped-keys](#2026-12-23-ebook-strict-guard-stripped-keys), [2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule](#2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule) |
@@ -382,8 +386,11 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `process`: Sửa ở việc riêng của khung app (chừa chỗ hoặc thu gọn mục ở cỡ chữ lớn), rồi đo bằng verify:screen --widths 768,820 --text-size xl; luật covered của verify-screen đã bắt được lỗi này khi đo đúng bề rộng. ([2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon))
 - [ ] `guard`: Mọi selector `.dark` trong CSS của kit phải loại trừ các lớp giấy sáng; danh sách lớp đọc từ `@custom-variant dark` của index.css nên thêm lớp giấy mới thì guard đỏ. Cấm luôn prefers-color-scheme trong kit. ([2026-12-24-ebook-dark-rules-apply-on-light-reading-paper](#2026-12-24-ebook-dark-rules-apply-on-light-reading-paper))
 - [ ] `test`: Mỗi bảng màu của trình đọc truyện và ebook phải mang đúng lớp tông. ([2026-12-24-ebook-dark-rules-apply-on-light-reading-paper](#2026-12-24-ebook-dark-rules-apply-on-light-reading-paper))
+- [ ] `test`: Theo docs/plans/ebook-explanation-language-wbs.md, CORE-03 kiểm lời giảng chỉ hiện một thứ tiếng, TOOL-02 chặn xuất bản khi lời giảng chưa phân loại. ([2026-12-24-ebook-explanation-shown-in-two-languages](#2026-12-24-ebook-explanation-shown-in-two-languages))
 - [ ] `test`: Trang ở Chế độ đọc phải mang luật ngắt từ dài ở khung, không ở từng khối. ([2026-12-24-ebook-reading-mode-long-string-overflows](#2026-12-24-ebook-reading-mode-long-string-overflows))
 - [ ] `tooling`: check-layout-fields --mode reading --widths 360 báo trang tràn ngang; chạy cho mỗi chương trước khi nạp. ([2026-12-24-ebook-reading-mode-long-string-overflows](#2026-12-24-ebook-reading-mode-long-string-overflows))
+- [ ] `test`: Mọi kiểu bảng cuộn trên điện thoại phải có min-width cho cột trong responsive.css. ([2026-12-24-ebook-rule-table-squashed-by-short-words](#2026-12-24-ebook-rule-table-squashed-by-short-words))
+- [ ] `tooling`: Bài mới đo bằng reading-rules.mjs ở mọi ngôn ngữ của sách, không chỉ ngôn ngữ in. ([2026-12-24-ebook-rule-table-squashed-by-short-words](#2026-12-24-ebook-rule-table-squashed-by-short-words))
 - [ ] `guard`: check-layout-fields đo tương phản mọi chữ của chương thật với nền của nó, từng bản dịch, nền sáng và tối; dưới 3:1 là sai. Chữ trên tranh hay nét vẽ không được đo, phải nhìn ảnh. ([2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background))
 - [ ] `test`: Trang thử có chữ chìm, chữ mờ, chữ trên tranh, nút tắt; luật phải báo đúng chữ chìm ở đúng nền. ([2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background))
 - [ ] `test`: Toast nằm trên lớp mờ và nội dung của AlertDialog, Dialog, Sheet; đóng toast không đóng hộp thoại. ([2026-12-24-toast-hidden-behind-dialog-scrim](#2026-12-24-toast-hidden-behind-dialog-scrim))
@@ -401,11 +408,12 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `test`: Selftest đối chiếu mọi thuộc tính `data-*` trong bộ chọn của các công cụ đo với mã nguồn kit và app; tên không có thật thì đỏ. ([2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector))
 - [ ] `tooling`: `check-layout-fields.mjs` báo lỗi khi bài có câu hỏi mà không đo được hàng nào, thay vì bỏ qua. ([2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector))
 - [ ] `process`: Luật đo mới phải đỏ ít nhất một lần khi phá hình trước khi commit, kể cả luật thêm sau lượt phá chung. Khung đem so phải không co theo thứ được đo. ([2026-12-23-ebook-print-check-shrinking-column](#2026-12-23-ebook-print-check-shrinking-column))
-- [ ] `process`: Không chạy unit test song song với verify:site khi lấy kết quả; người sửa cần tái hiện dưới tải rồi mới đổi cách chờ, loại trừ khả năng câu trả lời bị mất thật. ([2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load))
+- [ ] `test`: Test bấm vào nội dung sách trên trang đọc phải gọi `volumeKitDrawn()` trước khi lấy phần tử. ([2026-12-23-ebook-reader-answer-test-fails-under-load](#2026-12-23-ebook-reader-answer-test-fails-under-load))
 - [ ] `test`: Selftest có ca khoá lạ ở gốc tài liệu, payload và dòng (gộp đúng số lần) phải bị từ chối, và ca schema thêm giá trị mặc định phải được chấp nhận. ([2026-12-23-ebook-strict-guard-stripped-keys](#2026-12-23-ebook-strict-guard-stripped-keys))
 - [ ] `test`: Khi sửa, thêm RPC trả trạng thái media cho người có quyền stories.edit, kèm test SQL dưới vai trò authenticated, và bỏ select thẳng media_assets. ([2026-12-24-ebook-chapter-studio-media-status-forbidden](#2026-12-24-ebook-chapter-studio-media-status-forbidden))
 - [ ] `process`: App gọi RPC hoặc cột mới thì áp migration trước khi merge vào main; chủ dự án bảo merge mà migration chưa áp thì hỏi việc áp trước. ([2026-12-24-ebook-publish-client-shipped-before-migration](#2026-12-24-ebook-publish-client-shipped-before-migration))
 - [ ] `test`: Test màn dùng client từ chối mọi lệnh đọc media_assets như server thật, không giả lập hàm đọc. ([2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table))
+- [ ] `test`: Mọi tên khối trong check-visible-text.mjs phải là khối có thật của schema. ([2026-12-24-ebook-visible-text-skips-headings](#2026-12-24-ebook-visible-text-skips-headings))
 - [ ] `test`: Proxy giả trả lời chậm 200 ms nên bước chờ không có tác dụng làm test đỏ mọi lần, không tuỳ tốc độ máy. ([2026-12-24-shared-worker-test-waits-on-misread-ellipsis](#2026-12-24-shared-worker-test-waits-on-misread-ellipsis))
 
 **`performance`** — Hiệu năng: giả định nhanh hơn mà đo không đúng, hoặc chậm đi
@@ -3057,17 +3065,37 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 <a id="2026-12-23-ebook-reader-answer-test-fails-under-load"></a>
 ### 2026-12-23-ebook-reader-answer-test-fails-under-load — Test ebook-reader-screen đỏ khi máy bận, chạy riêng thì xanh
 
-- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · OPEN
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · FIXED
 - **Pattern kỹ thuật:** `environment-assumption`
 - **Phát hiện bởi:** Test (unit hoặc e2e) báo đỏ
 - **Khu vực:** ebooks
 - **Triệu chứng:**
   Ca "toasts pending audio without calling play()..." đỏ ở dòng 213: `expected undefined to be 'user-1:ch-1:blk-reading:item-r1:1'`, câu trả lời chưa có trong user_ebook_answers khi waitFor hết giờ.
+- **Nguyên nhân trực tiếp:**
+  Trang đọc vẽ trước bằng bộ vẽ chung, khi bộ vẽ của cuốn sách nạp xong thì dựng lại các khối. Test lấy nút trước lúc đó và bấm sau, nên cú bấm rơi vào nút đã bị gỡ khỏi trang.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao không có toast hay câu trả lời? Nút được bấm không còn trên trang nên không có xử lý nào chạy.
+  2. Vì sao nút bị gỡ? Bộ vẽ của cuốn sách nạp bằng import động và thay bộ vẽ chung sau khi trang đã hiện.
+  3. Vì sao chỉ đỏ khi máy bận? Lúc rảnh, import động xong trước khi test tới bước bấm; test không chờ tường minh mà dựa vào tốc độ đó.
+- **Nguyên nhân gốc:**
+  Test chờ các chữ có sẵn ở lần vẽ đầu, không chờ trạng thái cuối của trang đọc trước khi thao tác.
+- **Cách sửa:**
+  Test chờ `[data-book]` (bộ vẽ của cuốn sách đã vẽ) trước khi lấy và bấm nút. App không đổi; câu trả lời giữ ở hook nên không mất khi bộ vẽ được thay.
 - **Phát hiện thế nào:**
   `node scripts/unit-affected.mjs` chạy song song với `pnpm verify:site`: 1 đỏ trên 1425. Chạy lại cả bộ một mình: 1425 xanh; chạy riêng file ba lần: xanh cả ba. Nghi waitFor mặc định 1 giây không đủ khi máy bận; chưa tái hiện có kiểm soát nên chưa kết luận nguyên nhân.
+  Gặp lại 2026-12-24 trong pnpm gate, lần này ở bước bấm nút nghe. Tái hiện được bằng cách giữ `loadVolumeDefinition` rồi thả ra giữa lúc test lấy nút và bấm: `isConnected` của nút là false và test đỏ y hệt.
+- **Vì sao lọt qua các kiểm tra:**
+  Chạy riêng file hoặc chạy lại cả bộ đều xanh, nên lỗi được ghi là do máy bận.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `none` — Không ảnh hưởng nơi nào khác (đã kiểm phạm vi sửa)
+  - Ảnh hưởng: Chỉ file test.
+  - Đã kiểm: Với bộ vẽ bị giữ lại rồi thả đúng lúc, ca cũ đỏ; ca mới chờ nên qua. Chạy 6 bản song song đều xanh.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n 'EbookReaderScreen ebookId' apps/web/src --glob '*.test.tsx'`
+  - `fixed` apps/web/src/features/ebooks/screens/ebook-reader-online.integration.test.tsx: Ca bấm O và "Kiểm tra" cũng chờ `[data-book]` trước.
+  - Kết luận: Các ca còn lại không bấm vào nội dung sách.
 - **Phòng ngừa:**
-  - `process`: Không chạy unit test song song với verify:site khi lấy kết quả; người sửa cần tái hiện dưới tải rồi mới đổi cách chờ, loại trừ khả năng câu trả lời bị mất thật.
-- **File liên quan:** `apps/web/src/features/ebooks/screens/ebook-reader-screen.test.tsx`
+  - `test`: Test bấm vào nội dung sách trên trang đọc phải gọi `volumeKitDrawn()` trước khi lấy phần tử.
+- **File liên quan:** `apps/web/src/features/ebooks/screens/ebook-reader-screen.test.tsx`, `apps/web/src/features/ebooks/screens/ebook-reader-online.integration.test.tsx`
 - **Thẻ:** `flaky`, `unit-test`, `waitfor`
 
 <a id="2026-12-23-ebook-reader-missing-resolve-media-meta"></a>
@@ -4085,6 +4113,30 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - **File liên quan:** `packages/ebook-templates/src/core/styles/primitives.css`, `packages/ebook-templates/src/series/korean-grammar-in-use/styles/tokens-and-typography.css`, `packages/ebook-templates/src/volumes/topik/topik-2-recipe/styles/palette.css`, `apps/web/src/shared/lib/reader-theme.ts`, `apps/web/src/features/ebooks/ui/ebook-reader-view.tsx`, `apps/web/src/features/ebooks/ui/admin-ebook-chapter-preview.tsx`, `apps/web/src/features/stories/ui/reader-view.tsx`
 - **Thẻ:** `ebook`, `stories`, `dark-mode`, `contrast`, `css`, `reader-theme`
 
+<a id="2026-12-24-ebook-explanation-shown-in-two-languages"></a>
+### 2026-12-24-ebook-explanation-shown-in-two-languages — Chọn tiếng Việt nhưng lời giảng của sách KGIU vẫn hiện tiếng Anh, tiếng Việt chỉ nằm thêm bên dưới
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `major` · OPEN
+- **Pattern kỹ thuật:** `contract-mismatch`
+- **Phát hiện bởi:** Người dùng hoặc chủ dự án báo
+- **Khu vực:** ebooks
+- **Người dùng nói:**
+  > "Ở sách, khi đổi ngôn ngữ học ví dụ tiếng Anh và tiếng Việt. Khi switch 2 giữa 2 ngôn ngữ thì tiếng Việt cần thay thế luôn tiếng Anh chứ không phải chỉ đặt bên dưới như vậy. Làm loạn sách"
+  > "Đây là sách học tiếng Hàn, thì tất nhiên sách phải giữ tiếng Hàn"
+  > "Chức năng ebook là chức năng hướng đến nhiều đối tượng học tập ở các quốc gia khác nhau mà. Phần ngôn ngữ bản dịch sẽ nên là việc chọn ngôn ngữ tiếng mẹ đẻ để tối đa hóa lượng người dùng có thể đọc sách"
+- **Triệu chứng:**
+  Trong ba cuốn Korean Grammar in Use, khi chọn Tiếng Việt, mỗi tiêu đề, đề bài và ô bảng in bằng tiếng Anh hiện cả hai thứ tiếng. Tên bài trong mục lục vẫn là tiếng Anh.
+- **Nguyên nhân trực tiếp:**
+  document_json không ghi đoạn nào là nội dung học, đoạn nào là lời giảng, nên phần vẽ coi mọi chữ in là chữ nguồn và đặt bản dịch bên dưới. Riêng ô bảng in trống, cue-table-cell.tsx cố tình vẽ thêm lớp tiếng Anh (UO2-3 của 2026-12-23-ebook-kgiu-missing-printed-text); quyết định đó nay bị thay.
+- **Phát hiện thế nào:**
+  Chủ dự án mở sách trên trang thật ngay sau khi xuất bản, gửi ảnh trang đọc và mục lục.
+- **Vì sao lọt qua các kiểm tra:**
+  Các vòng soát KGIU so app với bản in và kiểm mọi chữ in phải hiện ra, nên hiện cả hai thứ tiếng được tính là đúng. Không ca kiểm nào đứng ở vai người học không đọc được tiếng Anh.
+- **Phòng ngừa:**
+  - `test`: Theo docs/plans/ebook-explanation-language-wbs.md, CORE-03 kiểm lời giảng chỉ hiện một thứ tiếng, TOOL-02 chặn xuất bản khi lời giảng chưa phân loại.
+- **File liên quan:** `packages/ebook-templates/src/core/blocks/translation-text.ts`, `packages/ebook-templates/src/core/blocks/cue-table-cell.tsx`, `packages/ebook-templates/src/core/schema/document.ts`, `apps/web/src/features/ebooks/ui/ebook-chapter-list.tsx`
+- **Thẻ:** `kgiu`, `translation`, `language`
+
 <a id="2026-12-24-ebook-publish-client-shipped-before-migration"></a>
 ### 2026-12-24-ebook-publish-client-shipped-before-migration — Nút Xuất bản sách lên production trước khi RPC của nó có trên Supabase
 
@@ -4193,6 +4245,76 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `tooling`: check-layout-fields --mode reading --widths 360 báo trang tràn ngang; chạy cho mỗi chương trước khi nạp. (`tools/ebook-pipeline/check-layout-fields.mjs`)
 - **File liên quan:** `packages/ebook-templates/src/core/kit/reading/index.tsx`
 - **Thẻ:** `ebook`, `reading-mode`, `overflow`, `mobile`, `line-break`
+
+<a id="2026-12-24-ebook-rule-table-squashed-by-short-words"></a>
+### 2026-12-24-ebook-rule-table-squashed-by-short-words — Bảng quy tắc nhiều cột của sách KGIU chảy chữ dọc 5–8 dòng trên điện thoại khi lời giảng hiện tiếng Việt
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `partial-rollout`
+- **Phát hiện bởi:** Test (unit hoặc e2e) báo đỏ
+- **Khu vực:** ebooks
+- **Triệu chứng:**
+  Ở 360 px, sau khi lời giảng thay hẳn chữ in, 54 ô của bảng kiểu `rule` trong 82 bảng chỉ còn rộng một từ: "Không / có / phụ / âm / cuối". Ví dụ Sơ cấp bài 20 trang 272. Lỗi chưa lên trang thật.
+- **Nguyên nhân trực tiếp:**
+  Bảng trong khung cuộn co mỗi cột về từ dài nhất. Từ tiếng Anh dài ("Consonant") giữ cột đủ rộng, từ tiếng Việt chỉ 2–5 chữ cái nên cột co lại.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao cột co lại? Bảng `rule` không khai bề rộng cột tối thiểu, bề rộng chỉ dựa vào từ dài nhất trong ô.
+  2. Vì sao riêng `rule` thiếu? Các kiểu `default`, `forms`, `voice`, `irregular-table` đã có mức tối thiểu từ UO2-28; `rule` lúc đó trông ổn nhờ chữ tiếng Anh nên không được thêm.
+  3. Vì sao không ai thấy phụ thuộc đó? Kit chỉ được soát với chữ in của sách; không có phép kiểm nào thử bảng với ngôn ngữ có từ ngắn.
+- **Nguyên nhân gốc:**
+  Luật bề rộng cột được thêm theo từng kiểu bảng đã thấy lỗi, không áp cho mọi kiểu bảng có thể cuộn.
+- **Cách sửa:**
+  Bảng `rule` dưới 640 px: cột tối thiểu 4rem; từ năm cột trở lên 5.5rem như bảng `forms`.
+- **Phát hiện thế nào:**
+  Phép đo trước và sau trên 76 bài KGIU thật (luật squashed-cell của reading-rules.mjs) trước khi gửi ảnh cho chủ dự án.
+- **Vì sao lọt qua các kiểm tra:**
+  Test của renderer chạy trên jsdom, không có bố cục; 3 bài thử đầu tiên không có bảng `rule` năm cột.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Bảng kiểu rule của ba cuốn KGIU trên điện thoại, cả bản tiếng Anh.
+  - Đã kiểm: Đo lại 25 bài có bảng rule ở 360 px, vi còn 0 ô bị ép (trước 54), en còn 0 (trước 1); hai bảng (Sơ cấp bài 24 trang 313, bài 25 trang 322) cuộn ngang thêm 4–8 px. Test "gives every table that scrolls on a phone a smallest column width" đỏ khi bỏ luật.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `Luật squashed-cell trên cả 76 bài KGIU ở 360 và 1440 px, vi và en`
+  - `not_applicable` Cao cấp bài 03 trang 45, bảng verb-pairs: Ô có cả tiếng Hàn và nghĩa, 6 dòng; giống hệt bản đang phát hành, đọc được.
+  - `not_applicable` Trung cấp bài 10 trang 173, bảng label-column: Cột nhãn hẹp có chủ đích, 5 dòng; giống hệt bản đang phát hành.
+- **Phòng ngừa:**
+  - `test`: Mọi kiểu bảng cuộn trên điện thoại phải có min-width cho cột trong responsive.css.
+  - `tooling`: Bài mới đo bằng reading-rules.mjs ở mọi ngôn ngữ của sách, không chỉ ngôn ngữ in.
+- **File liên quan:** `packages/ebook-templates/src/series/korean-grammar-in-use/styles/responsive.css`, `packages/ebook-templates/tests/explanation-language-kgiu.test.tsx`
+- **Thẻ:** `kgiu`, `mobile`, `table`, `language`
+
+<a id="2026-12-24-ebook-visible-text-skips-headings"></a>
+### 2026-12-24-ebook-visible-text-skips-headings — Công cụ kiểm chữ hiện trên trang sách chưa bao giờ kiểm tiêu đề vì tìm sai tên khối
+
+- **Loại:** Lỗi kỹ thuật · nhóm `verification-gap` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `contract-mismatch`
+- **Phát hiện bởi:** Test (unit hoặc e2e) báo đỏ
+- **Khu vực:** ebooks, tooling
+- **Triệu chứng:**
+  check-visible-text.mjs có nhánh cho khối `section-header`, còn schema chỉ có `section-heading`. Tiêu đề, phụ đề và nhãn của mọi bài không nằm trong danh sách chữ phải hiện, nên một tiêu đề bị ẩn vẫn được báo là đủ.
+- **Nguyên nhân trực tiếp:**
+  Tên khối trong `switch (kind)` gõ sai. `switch` không có nhánh khớp thì rơi vào `default: break`, không báo gì.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao tiêu đề không được kiểm? Nhánh của nó mang tên `section-header`, không khối nào có tên đó.
+  2. Vì sao không ai thấy? Nhánh mặc định bỏ qua im lặng, còn số chữ đã kiểm vẫn lớn nên báo cáo trông đủ.
+  3. Vì sao test cũ không bắt được? Các ca trong selftest.mjs chỉ dựng những khối vừa sửa, không có ca nào đối chiếu tên khối của công cụ với danh sách khối của schema.
+- **Nguyên nhân gốc:**
+  Tên khối là hợp đồng giữa schema và công cụ, nhưng không có phép đối chiếu nào giữa hai bên khi thêm một nhánh kiểm.
+- **Cách sửa:**
+  Đổi nhánh thành `section-heading` và thêm test đối chiếu mọi tên khối của công cụ với schema.
+- **Phát hiện thế nào:**
+  Test mới của tools/ebook-pipeline (explanation-marks.test.mjs) đòi tiêu đề có trong danh sách chữ phải hiện và đỏ ngay lần chạy đầu.
+- **Vì sao lọt qua các kiểm tra:**
+  File là JavaScript không kiểm kiểu, nên tên khối sai không làm typecheck đỏ; test chỉ kiểm từng khối riêng lẻ.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Chỉ công cụ kiểm; app không đổi. Bài cũ có tiêu đề cố ý ẩn có thể bị báo thiếu ở lần kiểm sau.
+  - Đã kiểm: node tools/ebook-pipeline/test-all.mjs qua 6/6 bộ; ca "the visible-text guard names only block kinds that exist" đỏ nếu gõ sai tên khối.
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `rg -n "section-header'" tools/ebook-pipeline packages/ebook-templates/src apps/web/src`
+  - Kết luận: Không còn chỗ nào dùng tên khối sai.
+- **Phòng ngừa:**
+  - `test`: Mọi tên khối trong check-visible-text.mjs phải là khối có thật của schema.
+- **File liên quan:** `tools/ebook-pipeline/check-visible-text.mjs`, `tools/ebook-pipeline/explanation-marks.test.mjs`
+- **Thẻ:** `ebook-pipeline`, `guard`
 
 <a id="2026-12-24-kgiu-text-sinks-into-heading-background"></a>
 ### 2026-12-24-kgiu-text-sinks-into-heading-background — KGIU Sơ cấp, chữ chìm vào nền ở thẻ phụ lục (tr. 346) và đầu bảng Check It Out (tr. 320)

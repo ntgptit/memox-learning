@@ -23,6 +23,7 @@ import {
   resolveRepo,
   unitSpec,
 } from './books.mjs'
+import { checkExplanations, formatCoverage, readUnitExplanationInputs } from './explanation-marks.mjs'
 import { loadKitSchema, validateStrictDocument } from './strict-schema-guard.mjs'
 
 const REPO = resolveRepo()
@@ -294,6 +295,10 @@ if (isKgiu) {
     }
   }
 }
+
+const explanationInputs = readUnitExplanationInputs(unitDir, unit)
+const explanations = checkExplanations(schema, doc, explanationInputs.translations, { learning: explanationInputs.learning })
+errors.push(...explanations.errors)
 
 const purityIssues = findUnexpectedLocalizedText(doc)
 for (const issue of purityIssues) errors.push(`PURITY: ${issue.path}: ${issue.text}`)
@@ -898,6 +903,7 @@ const summary = {
   chapterAccent: doc.chapterAccent,
   blocks: totalBlocks,
   exercises: totalExercises,
+  explanationsTranslated: doc.explanation ? formatCoverage(explanations.coverage) : 'none marked',
   gradableExerciseItems: gradableItemsChecked,
   contextRows,
   artifactVariants: Object.fromEntries(artifactVariants),

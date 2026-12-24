@@ -1,0 +1,48 @@
+id: 2026-12-24-ebook-rule-table-squashed-by-short-words
+analysis_version: 2
+title: Bảng quy tắc nhiều cột của sách KGIU chảy chữ dọc 5–8 dòng trên điện thoại khi lời giảng hiện tiếng Việt
+status: FIXED
+kind: technical
+found_by: test
+severity: minor
+area: [ebooks]
+class: ui-regression
+pattern: partial-rollout
+symptom: |
+  Ở 360 px, sau khi lời giảng thay hẳn chữ in, 54 ô của bảng kiểu `rule` trong 82 bảng chỉ còn rộng một từ: "Không / có / phụ / âm / cuối". Ví dụ Sơ cấp bài 20 trang 272. Lỗi chưa lên trang thật.
+detection: |
+  Phép đo trước và sau trên 76 bài KGIU thật (luật squashed-cell của reading-rules.mjs) trước khi gửi ảnh cho chủ dự án.
+direct_cause: |
+  Bảng trong khung cuộn co mỗi cột về từ dài nhất. Từ tiếng Anh dài ("Consonant") giữ cột đủ rộng, từ tiếng Việt chỉ 2–5 chữ cái nên cột co lại.
+why_chain:
+  - Vì sao cột co lại? Bảng `rule` không khai bề rộng cột tối thiểu, bề rộng chỉ dựa vào từ dài nhất trong ô.
+  - Vì sao riêng `rule` thiếu? Các kiểu `default`, `forms`, `voice`, `irregular-table` đã có mức tối thiểu từ UO2-28; `rule` lúc đó trông ổn nhờ chữ tiếng Anh nên không được thêm.
+  - Vì sao không ai thấy phụ thuộc đó? Kit chỉ được soát với chữ in của sách; không có phép kiểm nào thử bảng với ngôn ngữ có từ ngắn.
+escape: |
+  Test của renderer chạy trên jsdom, không có bố cục; 3 bài thử đầu tiên không có bảng `rule` năm cột.
+root_cause: |
+  Luật bề rộng cột được thêm theo từng kiểu bảng đã thấy lỗi, không áp cho mọi kiểu bảng có thể cuộn.
+fix: |
+  Bảng `rule` dưới 640 px: cột tối thiểu 4rem; từ năm cột trở lên 5.5rem như bảng `forms`.
+regression:
+  risk: low
+  affected: Bảng kiểu rule của ba cuốn KGIU trên điện thoại, cả bản tiếng Anh.
+  verified: Đo lại 25 bài có bảng rule ở 360 px, vi còn 0 ô bị ép (trước 54), en còn 0 (trước 1); hai bảng (Sơ cấp bài 24 trang 313, bài 25 trang 322) cuộn ngang thêm 4–8 px. Test "gives every table that scrolls on a phone a smallest column width" đỏ khi bỏ luật.
+prevention:
+  - type: test
+    what: Mọi kiểu bảng cuộn trên điện thoại phải có min-width cho cột trong responsive.css.
+  - type: tooling
+    what: Bài mới đo bằng reading-rules.mjs ở mọi ngôn ngữ của sách, không chỉ ngôn ngữ in.
+similar:
+  query: Luật squashed-cell trên cả 76 bài KGIU ở 360 và 1440 px, vi và en
+  results:
+    - where: Cao cấp bài 03 trang 45, bảng verb-pairs
+      action: not_applicable
+      note: Ô có cả tiếng Hàn và nghĩa, 6 dòng; giống hệt bản đang phát hành, đọc được.
+    - where: Trung cấp bài 10 trang 173, bảng label-column
+      action: not_applicable
+      note: Cột nhãn hẹp có chủ đích, 5 dòng; giống hệt bản đang phát hành.
+files:
+  - packages/ebook-templates/src/series/korean-grammar-in-use/styles/responsive.css
+  - packages/ebook-templates/tests/explanation-language-kgiu.test.tsx
+tags: [kgiu, mobile, table, language]
