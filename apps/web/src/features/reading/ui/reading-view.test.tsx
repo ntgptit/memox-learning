@@ -7,14 +7,14 @@ import type { ReadingModel } from '../screens/reading-model'
 
 import { ReadingView } from './reading-view'
 
-async function renderView(books: NonNullable<ReadingModel['books']>['status'], stage: ReadingModel['stage'], onRetry = vi.fn()) {
+async function renderView(books: NonNullable<ReadingModel['books']>['status'], stage: ReadingModel['stage'], onRetry = vi.fn(), shelves: NonNullable<ReadingModel['books']>['shelves'] = []) {
   const model: ReadingModel = {
     stage,
     tab: 'discover',
     kind: null,
     level: null,
     levels: [],
-    books: { status: books, shelves: [] },
+    books: { status: books, shelves },
     stories: { status: 'ready', items: [] },
     notice: null,
   }
@@ -77,5 +77,19 @@ describe('ReadingView dark block', () => {
     expect(view.getAllByRole('alert')).toHaveLength(1)
     await userEvent.click(view.getByRole('button', { name: 'Thử lại' }))
     expect(onRetry).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('ReadingView at the large text size (defect 2026-12-24-read-covers-fill-phone-at-large-text)', () => {
+  it('keeps two covers a row on a phone at every text size', async () => {
+    const view = await renderView('ready', { kind: 'allRead' }, vi.fn(), [{ id: 's1', title: 'Tiếng Hàn tổng hợp', books: [] }])
+    const shelf = view.getByRole('list', { name: 'Tiếng Hàn tổng hợp' })
+    expect(shelf).toHaveClass('grid-cols-2', 'sm:grid-cols-3', 'lg:grid-cols-6')
+    expect(shelf.className).not.toMatch(/large-type:\S*grid-cols-1/)
+  })
+
+  it('narrows the side padding of the two tabs on a phone so the longer label stays inside the pill', async () => {
+    const view = await renderView('ready', { kind: 'allRead' })
+    for (const name of ['Khám phá', 'Thư viện của tôi']) expect(view.getByRole('link', { name })).toHaveClass('px-4', 'max-md:px-2')
   })
 })
