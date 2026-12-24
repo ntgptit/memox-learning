@@ -12,6 +12,7 @@ import { Badge } from '@/components/ui/badge'
 import { Toggle } from '@/components/ui/toggle'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useT } from '@/shared/hooks/use-t'
+import { readerThemeProps } from '@/shared/lib/reader-theme'
 import { cn } from '@/shared/lib/utils'
 import { FileField, SectionSurface } from '@/shared/ui'
 
@@ -145,11 +146,11 @@ export interface AdminEbookChapterPreviewProps {
 type PreviewViewport = 'desktop' | 'mobile'
 type PreviewSurface = 'light' | 'dark' | 'sepia'
 
-const SURFACE_CLASS: Record<PreviewSurface, string> = {
-  light: 'scheme-paper bg-background text-foreground',
-  dark: 'dark bg-background text-foreground',
-  sepia: 'scheme-sepia bg-background text-foreground',
-}
+const SURFACE_PROPS = {
+  light: { className: 'scheme-paper' },
+  dark: { className: 'dark' },
+  sepia: readerThemeProps('sepia'),
+} as const satisfies Record<PreviewSurface, { className?: string }>
 
 export function AdminEbookChapterPreview({
   document,
@@ -244,9 +245,10 @@ export function AdminEbookChapterPreview({
           data-preview-frame=""
           data-preview-viewport={viewport}
           data-preview-surface={surface}
+          {...SURFACE_PROPS[surface]}
           className={cn(
-            'rounded-2xl border border-border p-4 transition-colors',
-            SURFACE_CLASS[surface],
+            'rounded-2xl border border-border bg-background p-4 text-foreground transition-colors',
+            SURFACE_PROPS[surface].className,
             viewport === 'mobile' && 'mx-auto w-full max-w-90 shadow-card-rest',
           )}
         >

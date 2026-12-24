@@ -54,4 +54,5 @@ export { sectionSurfaceClassName, type SectionSurfaceDensity, type SectionSurfac
 export { BentoGrid, BentoGridItem, SectionHeading, type BentoGridColumns, type SectionHeadingProps } from './section-patterns'
 export { AdminPageHeader, AdminPageShell, FocusPageShell, StagePageShell, WorkbenchShell, type StagePageTone } from './page-shells'
 export { FileField, type FileFieldProps } from './file-field'
+export { ReaderThemePicker, type ReaderThemePickerProps } from './reader-theme-picker'
 export { HangulKeyboard, HangulKeyboardToggle, type HangulKeyboardLabels, type HangulKeyboardProps } from './hangul-keyboard'

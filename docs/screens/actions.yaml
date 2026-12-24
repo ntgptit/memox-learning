@@ -5197,15 +5197,22 @@ actions:
   lifecycle: EXISTING
 - id: ACT-C-EBOOK-READER-SEPIA
   screen: SCR-C-EBOOK-READER
-  action: 'Toggle sepia surface'
-  expected: 'Reader surface switches between default and sepia and the choice is kept'
+  action: 'Choose the warm paper (sepia) palette'
+  expected: 'Reading page turns to warm paper, sheet included, whatever the app mode; the choice is kept'
+  priority: secondary
+  kind: form
+  lifecycle: EXISTING
+- id: ACT-C-EBOOK-READER-APPEARANCE
+  screen: SCR-C-EBOOK-READER
+  action: 'Chọn màu nền đọc (theo app, sáng dịu, giấy ấm, xanh trà, tối dịu, đêm sâu)'
+  expected: 'Vùng đọc và giấy sách đổi ngay sang màu đã chọn, chữ luôn đọc được dù app đang sáng hay tối; dùng chung bảng chọn (shared/ui/reader-theme-picker) và lựa chọn với trình đọc truyện, lưu vào user_preferences `story.reader.theme` và `reader.surface`'
   priority: secondary
   kind: form
   lifecycle: EXISTING
 - id: ACT-C-STORY-READER-SEPIA
   screen: SCR-C-STORY-READER
-  action: 'Toggle sepia surface'
-  expected: 'Reader surface switches between default and sepia and the choice is kept'
+  action: 'Choose the warm paper (sepia) palette'
+  expected: 'Reading page turns to warm paper whatever the app mode; the choice is kept'
   priority: secondary
   kind: form
   lifecycle: EXISTING

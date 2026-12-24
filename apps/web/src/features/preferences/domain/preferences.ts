@@ -19,21 +19,19 @@ import {
   DEFAULT_READER_INLINE_TRANSLATIONS,
   DEFAULT_READER_LINE_HEIGHT,
   DEFAULT_READER_SURFACE,
-  DEFAULT_READER_THEME,
   isReaderFontFamily,
   isReaderLineHeight,
   isReaderSurface,
-  isReaderTheme,
   type ReaderFontFamily,
   type ReaderLineHeight,
   type ReaderSurfaceMode,
-  type ReaderTheme,
 } from './reader-preference-values'
 import { DEFAULT_PRONUNCIATION_RULES, isPronunciationRule, type PronunciationRule } from '@/features/audio'
 import { DEFAULT_LOCALE, isAppLocale, type AppLocale } from '@/l10n/locales'
 import { DEFAULT_APP_THEME, isAppTheme, type AppTheme } from '@/shared/lib/app-theme'
 import { isCardFontModifiers } from '@/shared/lib/card-font'
 import { DEFAULT_KEYBOARD_MODE, isKeyboardMode, type KeyboardMode } from '@/shared/lib/keyboard-mode'
+import { DEFAULT_READER_THEME, isReaderTheme, type ReaderTheme } from '@/shared/lib/reader-theme'
 import { DEFAULT_TEXT_SIZE, isTextSize, type TextSize } from '@/shared/lib/text-size'
 import { DEFAULT_SPEECH_RATE, isSpeechRate, isVoiceChoices } from '@/shared/lib/speech'
 import {

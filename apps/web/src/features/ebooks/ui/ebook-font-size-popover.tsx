@@ -9,10 +9,10 @@ import { Spinner } from '@/components/ui/spinner'
 import { Switch } from '@/components/ui/switch'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useT } from '@/shared/hooks/use-t'
+import type { ReaderTheme } from '@/shared/lib/reader-theme'
+import { ReaderThemePicker } from '@/shared/ui'
 
 import type { EbookFontScaleControls } from '../hooks/use-ebook-font-scale'
-
-export type EbookReaderSurfaceOption = 'light' | 'dark' | 'sepia'
 
 export interface EbookSelectOption {
   value: string
@@ -21,8 +21,8 @@ export interface EbookSelectOption {
 
 export interface EbookFontSizePopoverProps {
   font?: EbookFontScaleControls
-  surface: EbookReaderSurfaceOption
-  onSurfaceChange: (surface: EbookReaderSurfaceOption) => void
+  readerTheme: ReaderTheme
+  onReaderThemeChange: (theme: ReaderTheme) => void
   onOpenChange?: (open: boolean) => void
   chapterId: string
   chapterItems: readonly EbookSelectOption[]
@@ -48,8 +48,8 @@ export interface EbookFontSizePopoverProps {
 
 export function EbookFontSizePopover({
   font,
-  surface,
-  onSurfaceChange,
+  readerTheme,
+  onReaderThemeChange,
   onOpenChange,
   chapterId,
   chapterItems,
@@ -84,28 +84,7 @@ export function EbookFontSizePopover({
       <PopoverContent align="end" className="max-h-below-reader-bar w-80 overflow-y-auto p-4">
         <PopoverTitle className="sr-only">{t('ebooks.reader.settings')}</PopoverTitle>
         <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-2">
-            <span className="type-label text-foreground">{t('ebooks.reader.surfaceLabel')}</span>
-            <ToggleGroup
-              aria-label={t('ebooks.reader.surfaceLabel')}
-              value={[surface]}
-              onValueChange={(value: string[]) => {
-                const next = value[0]
-                if (next === 'light' || next === 'dark' || next === 'sepia') onSurfaceChange(next)
-              }}
-              className="grid w-full grid-cols-3 gap-2"
-            >
-              <ToggleGroupItem value="light" className="w-full">
-                {t('ebooks.reader.surface.light')}
-              </ToggleGroupItem>
-              <ToggleGroupItem value="dark" className="w-full">
-                {t('ebooks.reader.surface.dark')}
-              </ToggleGroupItem>
-              <ToggleGroupItem value="sepia" className="w-full">
-                {t('ebooks.reader.surface.sepia')}
-              </ToggleGroupItem>
-            </ToggleGroup>
-          </div>
+          <ReaderThemePicker theme={readerTheme} onThemeChange={onReaderThemeChange} />
 
           {font === undefined ? null : (
             <>
