@@ -145,7 +145,7 @@ describe('UI-10 Phase 1: missing printed text blockers (UO2-1..3) and K41-K48 co
     expect(container.querySelector('[data-block="n-err"] [data-note-title]')?.textContent).toContain('주의할 점')
   })
 
-  it('UO2-3: contents cue-table renders printed English for empty-source cells in both en and vi modes', async () => {
+  it('UO2-3 / ADR 0013: a contents cell printed empty shows the picked language only', async () => {
     const begVol = await loadVolumeDefinition('korean-grammar-in-use/beginner')
     const doc: EbookChapterDocument = {
       schemaVersion: 1,
@@ -218,7 +218,7 @@ describe('UI-10 Phase 1: missing printed text blockers (UO2-1..3) and K41-K48 co
       />,
     )
     const viEmptyNodes = [...viView.container.querySelectorAll('[data-cell-source-empty="true"]')]
-    expect(viEmptyNodes.map((n) => `${n.getAttribute('lang')}:${n.textContent}`)).toEqual(['en:Numbers', 'vi:Số đếm'])
+    expect(viEmptyNodes.map((n) => `${n.getAttribute('lang')}:${n.textContent}`)).toEqual(['vi:Số đếm'])
   })
 
   it('K42, K43, K44, K46, K47, K48 and sentence cue-table parse and emit expected DOM contracts', async () => {

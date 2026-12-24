@@ -104,7 +104,7 @@ export function useEbookReader({
   const [showTranslation, setShowTranslation] = useState(true)
   const [showStudyGuide, setShowStudyGuide] = useState(true)
   const [pageState, setPageState] = useState<{ chapterId: string; pageId: string | null }>({ chapterId, pageId: null })
-  const [volumeEntry, setVolumeEntry] = useState<{ key: string; definition: EbookVolumeDefinition } | null>(null)
+  const [volumeEntry, setVolumeEntry] = useState<{ key: string; definition: EbookVolumeDefinition | null } | null>(null)
 
   const { sourceStatus, bundle, storedAnswerRows, offlineStatus, downloadedOnDevice } = useEbookChapterSource(
     ebookId,
@@ -139,11 +139,11 @@ export function useEbookReader({
     void loadVolumeDefinition(templateKey)
       .then((definition) => {
         if (definition !== null) VOLUME_CACHE.set(templateKey, definition)
-        if (!controller.signal.aborted && definition !== null) {
-          setVolumeEntry({ key: templateKey, definition })
-        }
+        if (!controller.signal.aborted) setVolumeEntry({ key: templateKey, definition })
       })
-      .catch(() => undefined)
+      .catch(() => {
+        if (!controller.signal.aborted) setVolumeEntry({ key: templateKey, definition: null })
+      })
     return () => {
       controller.abort()
     }
@@ -153,6 +153,7 @@ export function useEbookReader({
     templateKey === null
       ? null
       : (VOLUME_CACHE.get(templateKey) ?? (volumeEntry?.key === templateKey ? volumeEntry.definition : null))
+  const layoutSettled = loadedVolume !== null || (templateKey !== null && volumeEntry?.key === templateKey)
   const activePageId = pageState.chapterId === chapterId ? pageState.pageId : null
   useSelectedPageScroll(activePageId)
   const templateOutdated = isTemplateOutdated(bundle?.revision?.minTemplateVersion, loadedVolume?.templateVersion ?? null)
@@ -201,6 +202,7 @@ export function useEbookReader({
     revisionId: bundle?.revision?.id ?? null,
     document,
     savedProgress: bundle?.chapterProgress ?? null,
+    layoutSettled,
   })
 
   const onSelectPage = useCallback(

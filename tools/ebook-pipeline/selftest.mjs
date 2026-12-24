@@ -1883,7 +1883,9 @@ if (cmd === 'build') {
     const missing = findMissingVisibleStrings(expected, { p1: '저는 학생이에요. 03 설명 내용 문장 (1)' }, 'vi')
     const missingTexts = missing.map((m) => m.text)
     assert.ok(missingTexts.includes('중요한 제목'))
-    assert.ok(missingTexts.includes('Numbers'))
+    assert.ok(!missingTexts.includes('Numbers'), 'ADR 0013: an empty cell asks for the picked language only')
+    const missingInEnglish = findMissingVisibleStrings(expected, { p1: '저는 학생이에요. 03 설명 내용 문장 (1)' }, 'en').map((m) => m.text)
+    assert.ok(missingInEnglish.includes('Numbers'))
     assert.ok(missingTexts.includes('보여야 하는 지시문'))
 
     // K56: the label sits inside the preceding sentence, so that is the string to look for

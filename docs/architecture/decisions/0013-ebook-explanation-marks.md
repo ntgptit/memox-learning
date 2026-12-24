@@ -26,5 +26,5 @@ Bộ Korean Grammar in Use in hai loại chữ: nội dung học bằng tiếng 
 
 - Thêm một thứ tiếng chỉ cần nạp và xuất bản bản dịch, không sửa code.
 - Bài không khai `explanation` vẽ y như trước; app cũ bỏ qua trường này nên vẫn đọc được bài mới.
-- Luật "nguyên văn của sách luôn hiện" chỉ còn áp cho nội dung học. Quyết định UO2-3 (ô in trống của bảng mục lục luôn kèm tiếng Anh, sổ lỗi `2026-12-23-ebook-kgiu-missing-printed-text`) chỉ còn áp cho bài chưa khai `explanation`.
+- Luật "nguyên văn của sách luôn hiện" chỉ còn áp cho nội dung học. Quyết định UO2-3 (ô in trống của bảng mục lục luôn kèm tiếng Anh, sổ lỗi `2026-12-23-ebook-kgiu-missing-printed-text`) đã bỏ hẳn ngày 2026-12-24, sau khi cả 76 bài KGIU phát hành lại với `explanation`: ô in trống chỉ hiện ngôn ngữ đang chọn.
 - Rollback: phát hành lại bài không có `explanation`; bản app giữ nguyên.
