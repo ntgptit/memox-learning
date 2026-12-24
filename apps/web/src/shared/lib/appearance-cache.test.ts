@@ -32,10 +32,15 @@ describe('appearance cache', () => {
     expect(readAppearanceCache()).toEqual({ theme: 'light', appTheme: 'studybloom-bloom', locale: 'vi', textSize: DEFAULT_TEXT_SIZE })
   })
 
+  it('reads the extra large of an older version as large', () => {
+    window.localStorage.setItem(APPEARANCE_CACHE_KEY, JSON.stringify({ theme: 'light', locale: 'vi', textSize: 'xl' }))
+    expect(readAppearanceCache()?.textSize).toBe('lg')
+  })
+
   it('keeps the text size of a copy written when it sat in the colour presets', () => {
-    const older = { theme: 'light', locale: 'vi', palette: { baseColor: 'stone', themeColor: 'blue', font: 'geist', textSize: 'xl' } }
+    const older = { theme: 'light', locale: 'vi', palette: { baseColor: 'stone', themeColor: 'blue', font: 'geist', textSize: 'sm' } }
     window.localStorage.setItem(APPEARANCE_CACHE_KEY, JSON.stringify(older))
-    expect(readAppearanceCache()).toEqual({ theme: 'light', appTheme: 'studybloom-bloom', locale: 'vi', textSize: 'xl' })
+    expect(readAppearanceCache()).toEqual({ theme: 'light', appTheme: 'studybloom-bloom', locale: 'vi', textSize: 'sm' })
   })
 
   it('returns null when nothing is stored', () => {

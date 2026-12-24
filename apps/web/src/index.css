@@ -26,7 +26,7 @@
   }
 }
 @custom-variant focus-visible (&:focus-visible, &[data-preview~='focus']);
-@custom-variant large-type (:where(html[data-text-size='xl']) &);
+@custom-variant large-type (:where(html[data-text-size='lg']) &);
 @custom-variant active (&:active, &[data-preview~='active']);
 @custom-variant lift {
   @media (hover: hover) {
@@ -1490,11 +1490,8 @@
     font-size: 85.7143%;
   }
   html[data-text-size='lg'] {
-    font-size: 114.2857%;
-  }
-  html[data-text-size='xl'] {
     --spacing: 4px;
-    font-size: 142.8571%;
+    font-size: 125%;
   }
 }
 

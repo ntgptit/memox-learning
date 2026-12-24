@@ -2820,7 +2820,7 @@ Schema và cách ghi từng trường: `docs/screens/README.md`.
 | ACT-C-SETTINGS-APPEARANCE-LANG | UI language | secondary | form | Messages switch |
 | ACT-C-SETTINGS-APPEARANCE-PALETTE | Theme presets - theme colour, base colour, chart colour, radius, font; reset to default | secondary | form | Applied at once and before first paint next load; synced (user_preferences appearance.*) |
 | ACT-C-SETTINGS-APPEARANCE-APP-THEME | App theme palette (studybloom-bloom default; studybloom-ink, studybloom-terracotta kept as valid stored values) | secondary | form | Not shown since 24.3: Settings → Giao diện has no palette row. A palette saved before (user_preferences appearance.app_theme) stays stored and synced, but nothing applies it; every learner sees the index.css tokens |
-| ACT-C-SETTINGS-APPEARANCE-TEXT-SIZE | Interface text size (small, default, large, extra large) | secondary | form | The whole interface scales at once (root font size), before first paint next load; synced (user_preferences appearance.text_size) |
+| ACT-C-SETTINGS-APPEARANCE-TEXT-SIZE | Interface text size (small, default, large) | secondary | form | The whole interface scales at once (root font size; large is 125% with unchanged spacing), before first paint next load; synced (user_preferences appearance.text_size); a saved "extra large" reads as large |
 
 ##### SCR-C-SETTINGS-AUDIO — Audio settings (route)
 

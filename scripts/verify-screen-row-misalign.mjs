@@ -10,7 +10,7 @@
 // Mode (ROW_MISALIGN_MODES): at the normal text size it fails the row at a phone width (since the round after P7, 0 places left; Lead 2026-12-11)
 // and from 1280 px (KH-2 of docs/plans/2026-12-12-remediation-roadmap.md: P7 applies at 1440, the width of --final; M26 26.10 blocked it after a
 // whole-site --final run with no row out of line at 1440). Above a phone and under 1280 (768 and 1024, measured only with --widths) it warns. At
-// "Rất lớn" it warns at every width until the owner answers the /decks question (the "Đã thuộc 100%" label on two lines,
+// "Lớn" it warns at every width until the owner answers the /decks question (the "Đã thuộc 100%" label on two lines,
 // r2/probes-after-p7-p8.md, choice a/b/c pending).
 import { appendFileSync } from 'node:fs'
 
@@ -18,17 +18,17 @@ import { deviceOf } from './browser-check.mjs'
 
 /**
  * The mode by where the row was measured, at the normal text size: a phone width (deviceOf, up to 600 px) blocks, a tablet width (601 to 1279 px)
- * warns, a desktop width (from DESKTOP_MIN_WIDTH, 1280) blocks (KH-2). "Rất lớn" (xl) warns at every width until the owner answers the /decks
+ * warns, a desktop width (from DESKTOP_MIN_WIDTH, 1280) blocks (KH-2). "Lớn" (lg) warns at every width until the owner answers the /decks
  * "Đã thuộc 100%" question.
  */
-export const ROW_MISALIGN_MODES = { md: 'block', xl: 'warn', tablet: 'warn', desktop: 'block' }
+export const ROW_MISALIGN_MODES = { md: 'block', lg: 'warn', tablet: 'warn', desktop: 'block' }
 
 /** From this width (px) a row out of line blocks again at the normal text size (KH-2: 1440 of --final; 768 and 1024 keep warning). */
 export const DESKTOP_MIN_WIDTH = 1280
 
 /** The mode of a row measured at `textSize` (unset is the normal size) and `width` (unset is a phone: the probe's own unit tests). */
 export function rowMisalignMode(textSize, width) {
-  if (textSize === 'xl') return ROW_MISALIGN_MODES.xl
+  if (textSize === 'lg') return ROW_MISALIGN_MODES.lg
   if (width === undefined || deviceOf(width) === 'phone') return ROW_MISALIGN_MODES.md
   return width >= DESKTOP_MIN_WIDTH ? ROW_MISALIGN_MODES.desktop : ROW_MISALIGN_MODES.tablet
 }

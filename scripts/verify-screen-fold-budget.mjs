@@ -5,8 +5,8 @@
 //
 // Measure: gap = top of the tab bar ([data-slot="tab-bar"], sticky at the bottom of the screen) − bottom of the band, both at scroll 0. A negative gap
 // is the part of the band under the tab bar. Rule (owner's direction "giảm 30%"; README section 4 awaits the owner's yes): at 360 × 640 and the
-// normal text size, gap ≥ 48 px; a band with no block after it is exempt; at "Rất lớn" (xl) it is reported, never held against the screen.
-// Mode: FOLD_BUDGET_MODE 'block' (owner 2026-12-11: ≥ 48 px at 360 × 640, normal size): a short band fails the row; at "Rất lớn" it is reported only.
+// normal text size, gap ≥ 48 px; a band with no block after it is exempt; at "Lớn" (lg) it is reported, never held against the screen.
+// Mode: FOLD_BUDGET_MODE 'block' (owner 2026-12-11: ≥ 48 px at 360 × 640, normal size): a short band fails the row; at "Lớn" it is reported only.
 import { appendFileSync } from 'node:fs'
 
 export const FOLD_BUDGET_MODE = 'block'
@@ -46,17 +46,17 @@ export function collectFoldBudget() {
 
 /**
  * The measure of one row against the rule: { over, all }. `over` is what the row reports (gap short of FOLD_BUDGET_MIN at 360 × 640, the band
- * followed by a block; `info` at the xl size); `all` feeds the histogram. Pure.
+ * followed by a block; `info` at the lg size); `all` feeds the histogram. Pure.
  */
 export function classifyFoldBudget(found, { width, height, textSize }) {
   if (found === null || found === undefined) return { over: [], all: [] }
   const all = [found]
   const ruled = width <= 600 && height === FOLD_HEIGHT && found.followed && found.gap < FOLD_BUDGET_MIN
-  return { over: ruled ? [{ ...found, short: FOLD_BUDGET_MIN - found.gap, info: textSize === 'xl' }] : [], all }
+  return { over: ruled ? [{ ...found, short: FOLD_BUDGET_MIN - found.gap, info: textSize === 'lg' }] : [], all }
 }
 
 const describe = (entry) =>
-  `band ends ${entry.gap < 0 ? `${-entry.gap} px below` : `${entry.gap} px above`} the tab bar, ${entry.short} px short of the ${FOLD_BUDGET_MIN} px that shows the next block (P6, ${entry.info ? '"Rất lớn": report only' : 'the owner\'s rule'})`
+  `band ends ${entry.gap < 0 ? `${-entry.gap} px below` : `${entry.gap} px above`} the tab bar, ${entry.short} px short of the ${FOLD_BUDGET_MIN} px that shows the next block (P6, ${entry.info ? '"Lớn": report only' : 'the owner\'s rule'})`
 
 export function foldBudgetFailures(row, mode = FOLD_BUDGET_MODE) {
   const over = (row.foldBudget ?? []).filter((entry) => !entry.info)

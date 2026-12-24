@@ -1,6 +1,6 @@
 import { SUPPORTED_LOCALES, type AppLocale } from '@/l10n/messages'
 import { DEFAULT_APP_THEME, isAppTheme, type AppTheme } from '@/shared/lib/app-theme'
-import { DEFAULT_TEXT_SIZE, isTextSize, type TextSize } from '@/shared/lib/text-size'
+import { DEFAULT_TEXT_SIZE, isTextSize, readTextSize, type TextSize } from '@/shared/lib/text-size'
 
 export const APPEARANCE_CACHE_KEY = 'sb.appearance'
 
@@ -31,7 +31,7 @@ export function readAppearanceCache(storage: Storage | undefined = defaultStorag
     const { theme, locale, textSize, palette, appTheme } = parsed as Record<string, unknown>
     if (!THEMES.includes(theme as CachedTheme)) return null
     if (!SUPPORTED_LOCALES.includes(locale as AppLocale)) return null
-    const size = textSize ?? (typeof palette === 'object' && palette !== null ? (palette as Record<string, unknown>).textSize : undefined)
+    const size = readTextSize(textSize ?? (typeof palette === 'object' && palette !== null ? (palette as Record<string, unknown>).textSize : undefined))
     const base: AppearanceCache = { theme: theme as CachedTheme, locale: locale as AppLocale, textSize: isTextSize(size) ? size : DEFAULT_TEXT_SIZE }
     return { ...base, appTheme: isAppTheme(appTheme) ? appTheme : DEFAULT_APP_THEME }
   } catch {

@@ -32,7 +32,7 @@ import { DEFAULT_APP_THEME, isAppTheme, type AppTheme } from '@/shared/lib/app-t
 import { isCardFontModifiers } from '@/shared/lib/card-font'
 import { DEFAULT_KEYBOARD_MODE, isKeyboardMode, type KeyboardMode } from '@/shared/lib/keyboard-mode'
 import { DEFAULT_READER_THEME, isReaderTheme, type ReaderTheme } from '@/shared/lib/reader-theme'
-import { DEFAULT_TEXT_SIZE, isTextSize, type TextSize } from '@/shared/lib/text-size'
+import { DEFAULT_TEXT_SIZE, isTextSize, readTextSize, type TextSize } from '@/shared/lib/text-size'
 import { DEFAULT_SPEECH_RATE, isSpeechRate, isVoiceChoices } from '@/shared/lib/speech'
 import {
   DEFAULT_REMINDER_WINDOWS_SETTING,
@@ -126,7 +126,7 @@ const DEFINITIONS: {
 } = {
   'appearance.theme': { fallback: 'system', accepts: (value): value is ThemeChoice => value === 'system' || value === 'light' || value === 'dark' },
   'appearance.app_theme': { fallback: DEFAULT_APP_THEME, accepts: isAppTheme },
-  'appearance.text_size': { fallback: DEFAULT_TEXT_SIZE, accepts: isTextSize },
+  'appearance.text_size': { fallback: DEFAULT_TEXT_SIZE, accepts: isTextSize, read: readTextSize },
   'ui.locale': { fallback: DEFAULT_LOCALE, accepts: isAppLocale },
   'srs.repeat_order': { fallback: 'ascending', accepts: isRepeatOrder },
   'game.single.selection_mode': { fallback: DEFAULT_SINGLE_GAME_SELECTION, accepts: isSingleGameSelection },

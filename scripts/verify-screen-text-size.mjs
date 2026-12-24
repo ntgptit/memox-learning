@@ -1,11 +1,12 @@
-// The interface text size of a verify-screen run (`--text-size md|xl`, R2-0 of the M24 home review round 2): the run puts the size where the app
-// reads it, so the page is the one a learner who chose "Rất lớn" in Settings → Appearance sees.
+// The interface text size of a verify-screen run (`--text-size sm|md|lg`, R2-0 of the M24 home review round 2): the run puts the size where the app
+// reads it, so the page is the one a learner who chose that size in Settings → Appearance sees.
 //   - index.html applies `sb.appearance` (apps/web/src/shared/lib/appearance-cache.ts) before the first paint: an init script writes it.
 //   - Signed in, PreferencesBridge (apps/web/src/app/providers/preferences-bridge.tsx) rewrites the size from user_preferences, and a missing row
 //     reads as the "md" default; so the row is written too, with the id the app's preferences repository gives it.
 import { createHash } from 'node:crypto'
 
-export const TEXT_SIZES = ['md', 'xl']
+/** TEXT_SIZES of apps/web/src/shared/lib/text-size.ts; verify-screen-text-size.test.mjs keeps the two equal. */
+export const TEXT_SIZES = ['sm', 'md', 'lg']
 const TEXT_SIZE_KEY = 'appearance.text_size'
 /** apps/web/src/shared/lib/ids.ts STUDYBLOOM_ID_NAMESPACE. */
 const ID_NAMESPACE = '6f1d2c4e-8b3a-4e57-9c1f-2a7b5d9e0c13'

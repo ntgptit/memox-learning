@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Checks one route of the running app (docs/runbooks/verify-screen.md): 360 × 800 and 1440 × 900 px × light/dark (and 1920 × 1080 for horizontal overflow only), overflow, axe, Vietnamese/Korean fonts, optional diff with another build:
-//   node scripts/verify-screen.mjs --route /study | --routes /a,/b | --routes-file <file> [--loop yes | --final yes] [--quick yes] [--widths 360,1440] [--modes light|dark] [--shots all|fail|none] [--parallel 3] [--base http://localhost:4173] [--main http://localhost:4174] [--out <dir>] [--reload yes] [--signed-in yes] [--admin yes] [--seed library|tree|inbox|stories|support|exams[:<open attempts>]|exam-design[:idle]] [--seed-at /route] [--rpc teach-exams|classes|support|curated|admin|profile] [--click "<button name>[ > <menu item>]"] [--upload <file>] [--states data,empty] [--grid-shots yes] [--hints yes] [--expect-error yes] [--speech fake] [--phone-height 640|800] [--text-size md|xl] [--rpc-fail <rpc,...>]
+//   node scripts/verify-screen.mjs --route /study | --routes /a,/b | --routes-file <file> [--loop yes | --final yes] [--quick yes] [--widths 360,1440] [--modes light|dark] [--shots all|fail|none] [--parallel 3] [--base http://localhost:4173] [--main http://localhost:4174] [--out <dir>] [--reload yes] [--signed-in yes] [--admin yes] [--seed library|tree|inbox|stories|support|exams[:<open attempts>]|exam-design[:idle]] [--seed-at /route] [--rpc teach-exams|classes|support|curated|admin|profile] [--click "<button name>[ > <menu item>]"] [--upload <file>] [--states data,empty] [--grid-shots yes] [--hints yes] [--expect-error yes] [--speech fake] [--phone-height 640|800] [--text-size sm|md|lg] [--rpc-fail <rpc,...>]
 // For each width x light/dark it saves a screenshot and prints one table: horizontal overflow, elements sticking out of the viewport (a long name
 // that does not wrap shows up here), axe (wcag2a/aa, 21aa), console errors, the Vietnamese + Korean font report (glyphs drawn by a system font must be 0), and the
 // geometry of scripts/verify-screen-geometry.mjs: sibling edges that almost line up (near miss) and wrapped text past the readable measure at desktop (long lines).
@@ -122,9 +122,9 @@ export function parseArgs(argv) {
   if (options.hints !== '' && options.hints !== 'yes') throw new Error('--hints takes yes (show the first-run hints)')
   if (options.speech !== '' && options.speech !== 'fake') throw new Error('--speech takes fake (a silent voice for every seeded language: headless Chromium has none)')
   if (options['warn-only'] !== '' && options['warn-only'] !== 'yes') throw new Error('--warn-only takes yes (every failure of the run is listed as a warning)')
-  // R2-0: `--phone-height 640` measures a phone width at the fold of a small phone (default 800); `--text-size xl` as a learner who chose "Rất lớn".
+  // R2-0: `--phone-height 640` measures a phone width at the fold of a small phone (default 800); `--text-size lg` as a learner who chose "Lớn".
   if (options['phone-height'] !== '' && !['640', '800'].includes(options['phone-height'])) throw new Error('--phone-height takes 640 or 800 (the height of a phone width)')
-  if (options['text-size'] !== '' && !TEXT_SIZES.includes(options['text-size'])) throw new Error('--text-size takes md or xl (the interface text size of Settings → Appearance)')
+  if (options['text-size'] !== '' && !TEXT_SIZES.includes(options['text-size'])) throw new Error('--text-size takes sm, md or lg (the interface text size of Settings → Appearance)')
   if (options['expect-error'] !== '' && options['expect-error'] !== 'yes') throw new Error('--expect-error takes yes (the route is an error page on purpose, e.g. /no-such-page)')
   if (options.rpc !== '' && (!(options.rpc in RPC_FIXTURES) || options['signed-in'] === '')) throw new Error('--rpc takes teach-exams, classes, support, curated, admin or profile and needs --signed-in yes')
   // `--rpc-fail a,b`: those RPCs of the --rpc fixture fail as offline while the others answer (a read error beside data: the file rules of Media).
@@ -863,7 +863,7 @@ async function run(options, summary = []) {
   const runUnit = async ({ unit, origin, mainSide }) => {
     const first = unit.routes[0].rows[0]
     const context = await browser.newContext(contextOptions({ width: first.width, mode: first.mode, phoneHeight: options.phoneHeight }))
-    // `--text-size md|xl` (R2-0): the appearance cache index.html reads before the first paint; signed in, the preference row too (openRoute).
+    // `--text-size sm|md|lg` (R2-0): the appearance cache index.html reads before the first paint; signed in, the preference row too (openRoute).
     if (options.textSize !== '') await context.addInitScript(installTextSize, appearanceCacheValue(options.textSize))
     const seenHints = seenHintKeys(options)
     await context.addInitScript((run) => { globalThis.__STUDYBLOOM_LOG_RUN__ = run }, logRun)

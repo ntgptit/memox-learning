@@ -7,7 +7,7 @@
 // Measure: every drawn `[role="dialog"]` and `[role="alertdialog"]` (a closing one, `data-closed` or `data-ending-style`, is skipped); its box against
 // innerWidth × innerHeight, with the box of its title and of its footer (the action row) and whether a part of it scrolls, for the report.
 // Rule: the box runs past an edge of the viewport by more than DIALOG_FIT_SLACK px. It blocks at a phone width (≤ 600) and from 1280, at every text
-// size (the agreed fix of UI-A-001 names the "Rất lớn" size); at 768 and 1024 it warns (docs/runbooks/verify-screen.md: a new probe blocks at 360 and
+// size (the agreed fix of UI-A-001 names the "Rất lớn" size, "Lớn" 125% since 2026-12-24); at 768 and 1024 it warns (docs/runbooks/verify-screen.md: a new probe blocks at 360 and
 // 1440 only).
 import { appendFileSync } from 'node:fs'
 
