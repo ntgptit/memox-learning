@@ -14,13 +14,13 @@ các file `docs/defects/*.yaml`, file này chỉ để đọc.
 
 | Loại | agent | test | gate | review | user | Tổng |
 |---|---|---|---|---|---|---|
-| Lỗi kỹ thuật | 43 | 4 | 11 | 34 | 16 | 108 |
+| Lỗi kỹ thuật | 43 | 4 | 12 | 34 | 16 | 109 |
 | Lỗi nghiệp vụ | 2 | 0 | 0 | 0 | 3 | 5 |
-| **Tổng** | **45** | **4** | **11** | **34** | **19** | **113** |
+| **Tổng** | **45** | **4** | **12** | **34** | **19** | **114** |
 
 Chưa sửa (`OPEN`): **8**.
 
-Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **113/113** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
+Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, chỗ tương tự): **114/114** mục; 0 mục cũ còn trong `tools/defect-log/legacy-entries.txt` (danh sách chỉ co lại).
 
 | Mục | Tiêu đề | Nhóm | Mức | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
@@ -145,6 +145,7 @@ Phân tích v2 (nguyên nhân trực tiếp, tại sao, pattern, suy giảm, ch�
 | [2026-12-24-locale-measurement-ran-in-vietnamese](#2026-12-24-locale-measurement-ran-in-vietnamese) | Lượt đo giao diện tiếng Anh và tiếng Hàn thực ra chạy bằng tiếng Việt vì đặt sai chỗ lưu ngôn ngữ | verification-gap | minor | FIXED | agent |
 | [2026-12-24-rpc-names-test-rereads-every-source-file](#2026-12-24-rpc-names-test-rereads-every-source-file) | rpc-names.test.ts hết giờ 5 giây trong gate vì mỗi ca đọc lại toàn bộ mã nguồn | other | minor | FIXED | gate |
 | [2026-12-24-shared-worker-test-waits-on-misread-ellipsis](#2026-12-24-shared-worker-test-waits-on-misread-ellipsis) | Test shared worker qua proxy đỏ khi máy bận vì trang thử không khai charset, bước chờ qua ngay | verification-gap | minor | FIXED | gate |
+| [2026-12-24-short-title-wraps-beside-picture-in-notice](#2026-12-24-short-title-wraps-beside-picture-in-notice) | Tiêu đề ngắn của khối tối lúc trống và lúc lỗi xuống hai dòng ở 360 px vì đứng cạnh hình | ui-regression | minor | FIXED | gate |
 
 ## 2. Lỗi nghiệp vụ
 
@@ -199,7 +200,7 @@ Pattern gặp từ hai lần trở lên (`lặp lại`) nghĩa là một bản s
 | `evidence-misleading` | 8 · **lặp lại** | [2026-12-23-ebook-kgiu-compare-cards-wrong-column](#2026-12-23-ebook-kgiu-compare-cards-wrong-column), [2026-12-23-ebook-kgiu-item-picture-column-file-width](#2026-12-23-ebook-kgiu-item-picture-column-file-width), [2026-12-23-ebook-kgiu-width-percent-picture-capped](#2026-12-23-ebook-kgiu-width-percent-picture-capped), [2026-12-23-ebook-layout-check-vacuous-selector](#2026-12-23-ebook-layout-check-vacuous-selector), [2026-12-23-ebook-print-check-shrinking-column](#2026-12-23-ebook-print-check-shrinking-column), [2026-12-23-ebook-strict-guard-stripped-keys](#2026-12-23-ebook-strict-guard-stripped-keys), [2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule](#2026-12-23-kgiu-advanced-rows-beside-merged-cell-without-rule), [2026-12-24-locale-measurement-ran-in-vietnamese](#2026-12-24-locale-measurement-ran-in-vietnamese) |
 | `unmeasured-assumption` | 12 · **lặp lại** | [2026-12-22-attempt-screen-redraws-every-second](#2026-12-22-attempt-screen-redraws-every-second), [2026-12-23-chapter-reset-button-misplaced](#2026-12-23-chapter-reset-button-misplaced), [2026-12-23-ebook-core-fill-layout-and-hangul-width](#2026-12-23-ebook-core-fill-layout-and-hangul-width), [2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip](#2026-12-23-ebook-core-inline-passage-newlines-scroll-cue-and-placeholder-clip), [2026-12-23-ebook-kgiu-item-number-width](#2026-12-23-ebook-kgiu-item-number-width), [2026-12-23-ebook-kgiu-match-picture-overflow](#2026-12-23-ebook-kgiu-match-picture-overflow), [2026-12-23-ebook-kgiu-page-jump-lands-off-target](#2026-12-23-ebook-kgiu-page-jump-lands-off-target), [2026-12-23-kgiu-picture-legend-splits-word](#2026-12-23-kgiu-picture-legend-splits-word), [2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast](#2026-12-23-kgiu-sizes-and-focus-ring-below-print-and-contrast), [2026-12-23-story-chapter-opens-in-20-seconds](#2026-12-23-story-chapter-opens-in-20-seconds), [2026-12-24-ebook-chapter-studio-media-status-forbidden](#2026-12-24-ebook-chapter-studio-media-status-forbidden), [2026-12-24-ebook-publish-reads-forbidden-media-table](#2026-12-24-ebook-publish-reads-forbidden-media-table) |
 | `requirement-misread` | 0 | — |
-| `visual-hierarchy-gap` | 7 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips), [2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs), [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges), [2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name), [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down), [2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment) |
+| `visual-hierarchy-gap` | 8 · **lặp lại** | [2026-12-21-study-card-rule-and-double-focus](#2026-12-21-study-card-rule-and-double-focus), [2026-12-22-deck-card-list-missing-icon-tooltips](#2026-12-22-deck-card-list-missing-icon-tooltips), [2026-12-23-deck-area-tabs-taller-than-tabs](#2026-12-23-deck-area-tabs-taller-than-tabs), [2026-12-23-deck-detail-rows-near-miss-edges](#2026-12-23-deck-detail-rows-near-miss-edges), [2026-12-23-deck-hub-menu-over-deck-name](#2026-12-23-deck-hub-menu-over-deck-name), [2026-12-23-deck-hub-toolbar-pushes-stage-down](#2026-12-23-deck-hub-toolbar-pushes-stage-down), [2026-12-23-flat-heads-phone-tray-gap-and-alignment](#2026-12-23-flat-heads-phone-tray-gap-and-alignment), [2026-12-24-short-title-wraps-beside-picture-in-notice](#2026-12-24-short-title-wraps-beside-picture-in-notice) |
 | `implicit-state-clobbered` | 1 | [2026-12-22-guess-options-of-another-card](#2026-12-22-guess-options-of-another-card) |
 | `verification-scope-gap` | 18 · **lặp lại** | [2026-12-22-new-settings-reopen-old-attempt](#2026-12-22-new-settings-reopen-old-attempt), [2026-12-22-new-skill-not-in-allowed-list](#2026-12-22-new-skill-not-in-allowed-list), [2026-12-23-admin-support-search-placeholder-cut](#2026-12-23-admin-support-search-placeholder-cut), [2026-12-23-answer-sheet-numbers-fail-choice-list-guard](#2026-12-23-answer-sheet-numbers-fail-choice-list-guard), [2026-12-23-curated-heading-wraps-and-band-spacing](#2026-12-23-curated-heading-wraps-and-band-spacing), [2026-12-23-drill-label-shortened-against-spec-wording](#2026-12-23-drill-label-shortened-against-spec-wording), [2026-12-23-ebook-components-misaligned-only-visible-in-real-layout](#2026-12-23-ebook-components-misaligned-only-visible-in-real-layout), [2026-12-23-ebook-core-book-presentation-leak](#2026-12-23-ebook-core-book-presentation-leak), [2026-12-23-ebook-css-load-order-specificity-tie](#2026-12-23-ebook-css-load-order-specificity-tie), [2026-12-23-ebook-kgiu-dev-marker-in-bundle](#2026-12-23-ebook-kgiu-dev-marker-in-bundle), [2026-12-23-ebook-kgiu-missing-printed-text](#2026-12-23-ebook-kgiu-missing-printed-text), [2026-12-23-ebook-kgiu-phone-exercise-layout](#2026-12-23-ebook-kgiu-phone-exercise-layout), [2026-12-23-ebook-kgiu-question-lines-and-table-marks](#2026-12-23-ebook-kgiu-question-lines-and-table-marks), [2026-12-23-ebook-kgiu-undefined-css-variable](#2026-12-23-ebook-kgiu-undefined-css-variable), [2026-12-23-ebook-long-title-in-pill-wraps](#2026-12-23-ebook-long-title-in-pill-wraps), [2026-12-23-kgiu-correct-mark-squeezes-option-text](#2026-12-23-kgiu-correct-mark-squeezes-option-text), [2026-12-23-kgiu-reading-table-text-leaves-its-cell](#2026-12-23-kgiu-reading-table-text-leaves-its-cell), [2026-12-23-top-bar-last-tab-under-search-icon](#2026-12-23-top-bar-last-tab-under-search-icon) |
 | `spec-rule-gap` | 9 · **lặp lại** | [2026-12-22-fill-brackets-graded-wrong](#2026-12-22-fill-brackets-graded-wrong), [2026-12-22-recall-timer-background-and-extra-second](#2026-12-22-recall-timer-background-and-extra-second), [2026-12-22-second-device-overwrites-exam-attempt](#2026-12-22-second-device-overwrites-exam-attempt), [2026-12-22-wongoji-count-and-quotes-off](#2026-12-22-wongoji-count-and-quotes-off), [2026-12-22-writing-draft-lost-on-leave](#2026-12-22-writing-draft-lost-on-leave), [2026-12-23-card-box-shown-on-two-scales](#2026-12-23-card-box-shown-on-two-scales), [2026-12-23-deck-illustrations-look-childish](#2026-12-23-deck-illustrations-look-childish), [2026-12-23-read-chapter-recounted-from-reading-position](#2026-12-23-read-chapter-recounted-from-reading-position), [2026-12-24-ebook-admin-no-book-publish](#2026-12-24-ebook-admin-no-book-publish) |
@@ -402,6 +403,8 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
 - [ ] `process`: Đổi bề rộng của một khung dùng chung thì so ảnh với `main` cho mọi nơi dùng trước khi báo xong; verify:site không coi chữ bị cắt bằng dấu ba chấm là lỗi. ([2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360](#2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360))
 - [ ] `guard`: check-layout-fields đo tương phản mọi chữ của chương thật với nền của nó, từng bản dịch, nền sáng và tối; dưới 3:1 là sai. Chữ trên tranh hay nét vẽ không được đo, phải nhìn ảnh. ([2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background))
 - [ ] `test`: Trang thử có chữ chìm, chữ mờ, chữ trên tranh, nút tắt; luật phải báo đúng chữ chìm ở đúng nền. ([2026-12-24-kgiu-text-sinks-into-heading-background](#2026-12-24-kgiu-text-sinks-into-heading-background))
+- [ ] `test`: Test của StageNotice giữ tiêu đề rộng hết khối và hình ở hàng của câu dẫn trên điện thoại. ([2026-12-24-short-title-wraps-beside-picture-in-notice](#2026-12-24-short-title-wraps-beside-picture-in-notice))
+- [ ] `process`: Script đo tạm một màn dùng lại hàm của scripts/verify-screen-*.mjs thay vì chỉ kiểm một điều. ([2026-12-24-short-title-wraps-beside-picture-in-notice](#2026-12-24-short-title-wraps-beside-picture-in-notice))
 - [ ] `test`: Toast nằm trên lớp mờ và nội dung của AlertDialog, Dialog, Sheet; đóng toast không đóng hộp thoại. ([2026-12-24-toast-hidden-behind-dialog-scrim](#2026-12-24-toast-hidden-behind-dialog-scrim))
 
 **`verification-gap`** — Kiểm chứng sai hoặc thiếu: ảnh gây hiểu lầm, chưa chụp, đo sai, báo xong khi chưa kiểm
@@ -4602,6 +4605,43 @@ Gộp từ mục `prevention` của mọi lỗi, theo nhóm lỗi: rà các mụ
   - `test`: Proxy giả trả lời chậm 200 ms nên bước chờ không có tác dụng làm test đỏ mọi lần, không tuỳ tốc độ máy. (`scripts/browser-check.test.mjs`)
 - **File liên quan:** `scripts/browser-check.test.mjs`
 - **Thẻ:** `playwright`, `charset`, `race`, `gate`, `flaky-test`
+
+<a id="2026-12-24-short-title-wraps-beside-picture-in-notice"></a>
+### 2026-12-24-short-title-wraps-beside-picture-in-notice — Tiêu đề ngắn của khối tối lúc trống và lúc lỗi xuống hai dòng ở 360 px vì đứng cạnh hình
+
+- **Loại:** Lỗi kỹ thuật · nhóm `ui-regression` · mức `minor` · FIXED
+- **Pattern kỹ thuật:** `visual-hierarchy-gap`
+- **Phát hiện bởi:** Gate (typecheck, lint, build, CI)
+- **Khu vực:** decks, shell
+- **Triệu chứng:**
+  /decks chưa có bộ nào, 360 px: "Chưa có bộ thẻ nào" thành hai dòng, dòng cuối "bộ thẻ nào".
+- **Nguyên nhân trực tiếp:**
+  `StageNotice` đặt tiêu đề trong cột cạnh hình 96 px, nên ở 360 px tiêu đề chỉ còn khoảng 180 px.
+- **Phân tích "tại sao" (なぜなぜ):**
+  1. Vì sao tiêu đề xuống dòng? Cột chữ hẹp vì hình chiếm một phần bề rộng khối.
+  2. Vì sao dùng cột đó? `StageNotice` chép khung của khối có dữ liệu, nơi tiêu đề là tên dài và được phép nhiều dòng.
+  3. Vì sao 36 ca đo trước đó không thấy? Script đếm khối tối chỉ kiểm chữ bị cắt và phần tử lòi ra ngoài, không kiểm chữ ngắn bị xuống dòng.
+  4. Vì sao không ai thấy khi nhìn ảnh? Hai dòng vẫn đọc được nên không bị coi là lỗi; luật của verify:screen mới định nghĩa đó là lỗi.
+- **Nguyên nhân gốc:**
+  Script đo riêng cho việc này không dùng lại các luật chữ có sẵn của verify:screen, nên các ca nó báo đạt chưa qua luật xuống dòng.
+- **Cách sửa:**
+  Dưới 768 px tiêu đề của `StageNotice` chiếm cả bề rộng khối, hình đứng cạnh câu dẫn. Từ 768 px giữ nguyên hình bên phải.
+- **Phát hiện thế nào:**
+  verify:site cả site, luật short-heading-wraps.
+- **Kiểm tra suy giảm (デグレ):** rủi ro `low` — Có thể ảnh hưởng nhỏ, đã có test hoặc ảnh phủ
+  - Ảnh hưởng: Mọi khối báo trống, lỗi, ngoại tuyến, đã xong của 7 mục menu dưới 768 px.
+  - Đã kiểm: Lượt cả site trước khi sửa đỏ ở /decks, /exams, /stories, /ebooks. Sau khi sửa: 23/23 dòng của các route liên quan sạch (verify:screen --final yes); 36 trạng thái ở 360 px tiếng Việt, Anh, Hàn không còn tiêu đề nào xuống dòng ở cỡ chữ thường. (`apps/web/src/shared/ui/stage-notice.test.tsx`)
+- **Kiểm tra chỗ tương tự (横展開):**
+  - Truy vấn: `script đo 36 ca (7 mục menu × mọi trạng thái) có thêm luật chữ của scripts/verify-screen-wrap.mjs, 360 px, tiếng Việt, Anh, Hàn`
+  - `fixed` apps/web/src/l10n/messages/decks.ts: Chín tiêu đề trống, lỗi, ngoại tuyến của Học, Bộ thẻ, Luyện thi, Sách, Lớp học vẫn dài hơn 288 px; rút gọn chuỗi (ví dụ "Không đọc được bộ thẻ", "Chưa có sách nào", "Could not load classes").
+  - `fixed` apps/web/src/features/home/ui/home-next.tsx: Cùng lượt đo bắt được tiêu đề việc ở /study nhảy 14 px khi lướt vì canh giữa theo hình; nay canh từ trên như main.
+  - `not_applicable` cỡ chữ Rất lớn ở 360 px: Tiêu đề xuống hai dòng cân nhau khi người dùng tự phóng chữ; verify:site đo cỡ thường.
+- **Phòng ngừa:**
+  - `test`: Test của StageNotice giữ tiêu đề rộng hết khối và hình ở hàng của câu dẫn trên điện thoại. (`apps/web/src/shared/ui/stage-notice.test.tsx`)
+  - `process`: Script đo tạm một màn dùng lại hàm của scripts/verify-screen-*.mjs thay vì chỉ kiểm một điều.
+- **File liên quan:** `apps/web/src/shared/ui/stage-notice.tsx`, `apps/web/src/features/home/ui/home-next.tsx`
+- **Tham chiếu:** PR #35
+- **Thẻ:** `dark-block`, `heading`, `wrap`, `phone`
 
 <a id="2026-12-24-toast-hidden-behind-dialog-scrim"></a>
 ### 2026-12-24-toast-hidden-behind-dialog-scrim — Toast hiện khi hộp thoại đang mở bị lớp mờ của hộp thoại che, không đọc được

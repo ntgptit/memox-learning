@@ -1,0 +1,53 @@
+id: 2026-12-24-short-title-wraps-beside-picture-in-notice
+analysis_version: 2
+title: Tiêu đề ngắn của khối tối lúc trống và lúc lỗi xuống hai dòng ở 360 px vì đứng cạnh hình
+status: FIXED
+kind: technical
+found_by: gate
+severity: minor
+area: [decks, shell]
+class: ui-regression
+pattern: visual-hierarchy-gap
+symptom: |
+  /decks chưa có bộ nào, 360 px: "Chưa có bộ thẻ nào" thành hai dòng, dòng cuối "bộ thẻ nào".
+detection: verify:site cả site, luật short-heading-wraps.
+direct_cause: |
+  `StageNotice` đặt tiêu đề trong cột cạnh hình 96 px, nên ở 360 px tiêu đề chỉ còn khoảng 180 px.
+why_chain:
+  - Vì sao tiêu đề xuống dòng? Cột chữ hẹp vì hình chiếm một phần bề rộng khối.
+  - Vì sao dùng cột đó? `StageNotice` chép khung của khối có dữ liệu, nơi tiêu đề là tên dài và được phép nhiều dòng.
+  - Vì sao 36 ca đo trước đó không thấy? Script đếm khối tối chỉ kiểm chữ bị cắt và phần tử lòi ra ngoài, không kiểm chữ ngắn bị xuống dòng.
+  - Vì sao không ai thấy khi nhìn ảnh? Hai dòng vẫn đọc được nên không bị coi là lỗi; luật của verify:screen mới định nghĩa đó là lỗi.
+root_cause: |
+  Script đo riêng cho việc này không dùng lại các luật chữ có sẵn của verify:screen, nên các ca nó báo đạt chưa qua luật xuống dòng.
+fix: |
+  Dưới 768 px tiêu đề của `StageNotice` chiếm cả bề rộng khối, hình đứng cạnh câu dẫn. Từ 768 px giữ nguyên hình bên phải.
+regression:
+  risk: low
+  affected: Mọi khối báo trống, lỗi, ngoại tuyến, đã xong của 7 mục menu dưới 768 px.
+  verified: |
+    Lượt cả site trước khi sửa đỏ ở /decks, /exams, /stories, /ebooks. Sau khi sửa: 23/23 dòng của các route liên quan sạch (verify:screen --final yes); 36 trạng thái ở 360 px tiếng Việt, Anh, Hàn không còn tiêu đề nào xuống dòng ở cỡ chữ thường.
+  ref: apps/web/src/shared/ui/stage-notice.test.tsx
+similar:
+  query: "script đo 36 ca (7 mục menu × mọi trạng thái) có thêm luật chữ của scripts/verify-screen-wrap.mjs, 360 px, tiếng Việt, Anh, Hàn"
+  results:
+    - where: apps/web/src/l10n/messages/decks.ts
+      action: fixed
+      note: Chín tiêu đề trống, lỗi, ngoại tuyến của Học, Bộ thẻ, Luyện thi, Sách, Lớp học vẫn dài hơn 288 px; rút gọn chuỗi (ví dụ "Không đọc được bộ thẻ", "Chưa có sách nào", "Could not load classes").
+    - where: apps/web/src/features/home/ui/home-next.tsx
+      action: fixed
+      note: Cùng lượt đo bắt được tiêu đề việc ở /study nhảy 14 px khi lướt vì canh giữa theo hình; nay canh từ trên như main.
+    - where: cỡ chữ Rất lớn ở 360 px
+      action: not_applicable
+      note: Tiêu đề xuống hai dòng cân nhau khi người dùng tự phóng chữ; verify:site đo cỡ thường.
+prevention:
+  - type: test
+    what: Test của StageNotice giữ tiêu đề rộng hết khối và hình ở hàng của câu dẫn trên điện thoại.
+    ref: apps/web/src/shared/ui/stage-notice.test.tsx
+  - type: process
+    what: Script đo tạm một màn dùng lại hàm của scripts/verify-screen-*.mjs thay vì chỉ kiểm một điều.
+files:
+  - apps/web/src/shared/ui/stage-notice.tsx
+  - apps/web/src/features/home/ui/home-next.tsx
+refs: ["PR #35"]
+tags: [dark-block, heading, wrap, phone]

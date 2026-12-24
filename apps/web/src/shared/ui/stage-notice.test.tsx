@@ -21,8 +21,8 @@ describe('StageNotice', () => {
 
   it('gives the words the whole block when it has no picture and no action', () => {
     const { container } = renderWithIntl(<StageNotice title="Đã đọc hết" body="Sẽ có thêm." />)
-    const words = screen.getByRole('heading').parentElement
-    expect(words).toHaveClass('col-span-2', 'pr-5', 'pb-5')
+    expect(screen.getByRole('heading')).toHaveClass('col-span-2', 'px-5')
+    expect(screen.getByText('Sẽ có thêm.').parentElement).toHaveClass('col-span-2', 'px-5', 'pb-5')
     expect(container.querySelector('[data-part="band/scl"]')).toBeNull()
     expect(container.querySelector('[data-part="band/foot"]')).toBeNull()
   })
@@ -31,10 +31,16 @@ describe('StageNotice', () => {
     const { container } = renderWithIntl(<StageNotice title="Trống" body="Chưa có gì." illustration="ST-C-MY-CLASSES-EMPTY" action={<a href="/x">Mở</a>} />)
     const figure = container.querySelector('[data-part="band/scl"]')
     expect(figure).toHaveAttribute('aria-hidden', 'true')
-    expect(figure).toHaveClass('self-center', 'py-5', 'pr-5', 'large-type:hidden')
+    expect(figure).toHaveClass('self-center', 'pr-5', 'large-type:hidden')
     expect(figure!.querySelector('[data-slot="cover-illustration"][data-key="19"]')).not.toBeNull()
     expect(band(container)).toContainElement(screen.getByRole('link', { name: 'Mở' }))
-    expect(screen.getByRole('heading').parentElement).not.toHaveClass('col-span-2')
+  })
+
+  it('gives a short title the whole width on a phone, with the picture beside the sentence and not beside the title (defect 2026-12-24-short-title-wraps-beside-picture-in-notice)', () => {
+    const { container } = renderWithIntl(<StageNotice title="Chưa có bộ thẻ nào" body="Tạo bộ đầu tiên." illustration="ST-C-MY-CLASSES-EMPTY" />)
+    expect(screen.getByRole('heading')).toHaveClass('col-span-2', 'md:col-span-1')
+    expect(container.querySelector('[data-part="band/scl"]')).toHaveClass('row-start-2', 'md:row-start-1', 'md:row-span-3')
+    expect(screen.getByText('Tạo bộ đầu tiên.').parentElement).not.toHaveClass('col-span-2')
   })
 
   it('announces a failed read as an error block and offers one filled button to try again', async () => {

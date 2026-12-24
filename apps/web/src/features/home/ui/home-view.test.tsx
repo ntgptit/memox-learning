@@ -131,10 +131,10 @@ describe('HomeView', () => {
     const { container } = await draw({ status: 'error' })
     const band = container.querySelector('[data-part="band"]')
     expect(band).toHaveClass('dark', 'scheme-stage', 'bg-stage', 'rounded-4xl')
-    expect(screen.getByRole('alert')).toHaveTextContent('Không đọc được dữ liệu học')
+    expect(screen.getByRole('alert')).toHaveTextContent('Không đọc được dữ liệu')
     expect(band).toContainElement(screen.getByRole('button', { name: 'Thử lại' }))
     expect(screen.getAllByRole('heading')).toHaveLength(1)
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Không đọc được dữ liệu học')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Không đọc được dữ liệu')
   })
 
   it('greets and shows today in the top-row chip below 1280 and in the one tilted glass card of the hero from 1280, outside the slides (ACT-C-HOME-ALL, ST-C-HOME-PROGRESS-*)', async () => {

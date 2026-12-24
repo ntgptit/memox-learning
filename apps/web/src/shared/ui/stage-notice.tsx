@@ -7,7 +7,7 @@ import { glueLastWord } from '@/shared/lib/glue-last-word'
 import { cn } from '@/shared/lib/utils'
 
 import { HubStageWatermark } from './hub-stage-frame'
-import { HUB_STAGE_ACTION, HUB_STAGE_BLOCK, HUB_STAGE_FIGURE, HUB_STAGE_FOOT, HUB_STAGE_LIFT, HUB_STAGE_WORDS, STAGE_TONE, type StagePageTone } from './hub-stage-variants'
+import { HUB_STAGE_ACTION, HUB_STAGE_BLOCK, HUB_STAGE_FOOT, HUB_STAGE_LIFT, STAGE_TONE, type StagePageTone } from './hub-stage-variants'
 import { CoverIllustration } from './illustration/cover-illustration'
 import { EMPTY_STATE_ILLUSTRATION, type EmptyStateWithIllustration } from './illustration/empty-state-illustration'
 
@@ -60,21 +60,21 @@ export function StageNotice({ kind = 'plain', tone = 'default', heading: Heading
     <div {...LIVE[kind]} className={HUB_STAGE_LIFT}>
       <section aria-labelledby={titleId} data-part="band" className={cn(HUB_STAGE_BLOCK, 'h-full', STAGE_TONE[tone])}>
         <HubStageWatermark />
-        <div className={cn(HUB_STAGE_WORDS, 'md:justify-end', !hasFigure && 'col-span-2 pr-5 md:pr-10', button === undefined && 'pb-5 md:pb-8')}>
-          <Heading id={titleId} data-part="band/h2" className="type-title text-balance">
-            {title}
-          </Heading>
-          <p data-part="band/meta" className="mt-2 max-w-prose type-meta text-muted-foreground md:type-lead">
+        <Heading id={titleId} data-part="band/h2" className={cn('relative col-span-2 px-5 pt-5 text-balance type-title md:self-end md:px-10 md:pt-8', hasFigure && 'md:col-span-1 md:pr-0 md:large-type:pr-10')}>
+          {title}
+        </Heading>
+        <div className={cn('relative min-w-0 px-5 pt-2 md:px-10', hasFigure ? 'pr-0 large-type:pr-5 md:pr-0 md:large-type:pr-10' : 'col-span-2', button === undefined && 'pb-5 md:pb-8')}>
+          <p data-part="band/meta" className="max-w-prose type-meta text-muted-foreground md:type-lead">
             {glueLastWord(body)}
           </p>
         </div>
         {hasFigure ? (
-          <div aria-hidden="true" data-part="band/scl" className={HUB_STAGE_FIGURE}>
+          <div aria-hidden="true" data-part="band/scl" className="relative col-start-2 row-start-2 self-center pt-2 pr-5 pl-3 md:row-span-3 md:row-start-1 md:py-8 md:pr-10 md:pl-6 large-type:hidden">
             <NoticeFigure kind={kind} illustration={illustration} />
           </div>
         ) : null}
         {button === undefined ? null : (
-          <div data-part="band/foot" className={HUB_STAGE_FOOT}>
+          <div data-part="band/foot" className={cn(HUB_STAGE_FOOT, 'row-start-3')}>
             {button}
           </div>
         )}

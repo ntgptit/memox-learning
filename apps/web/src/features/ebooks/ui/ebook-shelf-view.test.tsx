@@ -169,7 +169,7 @@ describe('EbookShelfView (SCR-C-EBOOKS)', () => {
     const bar = container.querySelector('[data-part="ph"]')
     expect(band).toContainElement(screen.getByRole('button', { name: 'Thử lại' }))
     expect(band!.compareDocumentPosition(bar!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(screen.getByText('Không thể tải danh sách ebook')).toBeInTheDocument()
+    expect(screen.getByText('Không tải được sách')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Thử lại' }))
     expect(onRetry).toHaveBeenCalledTimes(1)
   })
@@ -177,7 +177,7 @@ describe('EbookShelfView (SCR-C-EBOOKS)', () => {
   it('says in the dark block that there is no book yet, with a way to keep studying (ST-C-EBOOKS-EMPTY)', async () => {
     const { container } = await renderWithRouter(<EbookShelfView {...props({ stage: null, seriesGroups: [], allBooksCount: 0, libraryCount: 0, levels: [] })} />)
     const band = container.querySelector('[data-part="band"]')
-    expect(band).toHaveTextContent('Chưa có sách giáo trình nào')
+    expect(band).toHaveTextContent('Chưa có sách nào')
     expect(band!.querySelector('[data-slot="cover-illustration"]')).not.toBeNull()
     expect(screen.getByRole('link', { name: 'Vào trang Học' })).toHaveAttribute('href', '/study')
     expect(band).toContainElement(screen.getByRole('link', { name: 'Vào trang Học' }))

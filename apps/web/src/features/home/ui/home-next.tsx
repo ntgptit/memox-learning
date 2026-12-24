@@ -158,7 +158,7 @@ export function HomeNextBlock({ slides }: { slides: HomeSlide[] }) {
                     </p>
                   ) : null}
                   <div className="grid grid-cols-fill-content gap-x-3 gap-y-2 large-type:max-xl:gap-y-1 md:grid-rows-content-fill md:gap-x-6 md:gap-y-3 lg:gap-x-8 xl:grid-cols-1 xl:gap-y-2.5">
-                    <h1 data-part={part('txt/h1')} data-slide-anchor="title" data-free-name={titleNamesData(slide.next) ? '' : undefined} className={cn('line-clamp-4 min-w-0 self-center text-balance type-display large-type:max-md:col-span-2 md:line-clamp-3 md:self-auto xl:line-clamp-2', WORDS_3D)}>{words.title}</h1>
+                    <h1 data-part={part('txt/h1')} data-slide-anchor="title" data-free-name={titleNamesData(slide.next) ? '' : undefined} className={cn('line-clamp-4 min-w-0 text-balance type-display large-type:max-md:col-span-2 md:line-clamp-3 xl:line-clamp-2', WORDS_3D)}>{words.title}</h1>
                     <p data-part={part('txt/lead')} className={cn('col-span-2 row-start-2 line-clamp-2 min-w-0 text-muted-foreground type-lead large-type:max-md:line-clamp-3 md:col-span-1', WORDS_3D)}>{words.lead}</p>
                     <div className={cn('col-start-2 row-start-1 flex h-24 w-34 items-center justify-center large-type:max-md:hidden md:hidden', OBJECT_3D)}>
                       <HomeNextObject next={slide.next} compact />

@@ -32,7 +32,7 @@ export const vi = {
   'exam.hub.levels': 'Cấp {min}–{max}',
   'exam.hub.emptyTitle': 'Chưa có đề thi nào',
   'exam.hub.emptyBody': 'Khi quản trị viên xuất bản đề, các đề sẽ hiện ở đây.',
-  'exam.hub.errorTitle': 'Không tải được khu luyện thi',
+  'exam.hub.errorTitle': 'Không tải được đề thi',
   'exam.hub.resumeOther': 'Làm tiếp {title}',
   'exam.open.title': 'Bài đang làm dở',
   'exam.open.emptyTitle': 'Không còn bài nào đang làm dở',

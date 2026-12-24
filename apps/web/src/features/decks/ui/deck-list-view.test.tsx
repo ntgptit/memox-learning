@@ -114,7 +114,7 @@ describe('DeckListView (S15, SCR-C-DECK-LIST)', () => {
   it('says in the dark block that the list could not be read, and reads it again (ST-C-DECK-LIST-ERROR)', async () => {
     const onRetry = vi.fn()
     const { container } = await renderWithRouter(<DeckListView {...props({ status: 'error', decks: [], onRetry })} />)
-    expect(await screen.findByRole('alert')).toHaveTextContent('Không đọc được danh sách bộ thẻ')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Không đọc được bộ thẻ')
     const retry = screen.getByRole('button', { name: 'Thử lại' })
     expect(container.querySelector('[data-part="band"]')).toContainElement(retry)
     fireEvent.click(retry)

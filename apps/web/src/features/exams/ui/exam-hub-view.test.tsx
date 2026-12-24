@@ -184,7 +184,7 @@ describe('ExamHubView (S23, SCR-C-EXAM-HUB)', () => {
   it('says a failed read or an empty catalogue in the dark block, each with its one way on (ST-C-EXAM-HUB-ERROR, -EMPTY, -OFFLINE)', async () => {
     const onRetry = vi.fn()
     const { container, unmount } = await renderWithRouter(<ExamHubView {...props({ status: 'error', online: false, onRetry, formats: [], stage: null })} />)
-    expect(await screen.findByText('Không tải được khu luyện thi')).toBeInTheDocument()
+    expect(await screen.findByText('Không tải được đề thi')).toBeInTheDocument()
     expect(screen.getByText('Cần có kết nối mạng. Kiểm tra mạng rồi thử lại.')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Thử lại' }))
     expect(onRetry).toHaveBeenCalledOnce()
