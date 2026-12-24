@@ -5,6 +5,7 @@ import { defineEbookKit } from '../../core/kit/builder.ts'
 import { useHost } from '../../core/kit/context.tsx'
 import { textbookStrategies } from '../../core/strategies/defaults.tsx'
 import { lockOnCheckBehavior } from '../../core/strategies/exercise-behavior.ts'
+import type { TranslationStrategy } from '../../core/strategies/contracts.ts'
 import { renderInlineEmphasis, stripInlineEmphasis } from '../../core/primitives/book-inline-text.tsx'
 import { BookTableColumnGroupRow, type BookTableColumnGroup } from '../../core/primitives/book-table-groups.tsx'
 import { BookTableRowNote, spansWithRowNotes } from '../../core/primitives/book-table-notes.tsx'
@@ -17,6 +18,8 @@ import type {
 } from '../../core/kit/contract.ts'
 import { HangeulStrokeDiagram } from './hangeul-strokes.tsx'
 import { splitTipTitle } from './tip-title.ts'
+
+const koreanGeneralTranslations: TranslationStrategy = { id: 'korean-general-translations', fillSentences: 'without-answer', titles: 'below' }
 
 function RibbonSectionBanner({ title, subtitle }: { title: string; subtitle?: string }) {
   const clipId = useId()
@@ -118,10 +121,14 @@ function SeriesChapterHeader({ title, subtitle, translation, badge }: { title: s
 function SeriesNoteCallout({
   tone,
   title,
+  titleTranslation,
+  translationLang,
   children,
 }: {
   tone: 'info' | 'tip' | 'culture' | 'pronunciation' | 'warning'
   title?: string
+  titleTranslation?: string
+  translationLang?: string
   children: ReactNode
 }) {
   const host = useHost()
@@ -142,6 +149,11 @@ function SeriesNoteCallout({
   return (
     <aside data-tone={tone} className="kg-soft-surface kg-note-callout flex flex-col gap-1.5 rounded-2xl border p-4 pl-5 text-sm">
       {title ? <div className="kg-accent-ink text-sm font-extrabold uppercase tracking-wider">{renderInlineEmphasis(title)}</div> : null}
+      {titleTranslation ? (
+        <p data-title-translation="" lang={translationLang} className="kg-muted-ink text-pretty text-sm">
+          {renderInlineEmphasis(titleTranslation)}
+        </p>
+      ) : null}
       <div className="leading-relaxed">{children}</div>
     </aside>
   )
@@ -435,5 +447,6 @@ export const koreanGeneralSeriesKit: EbookTemplateKit = defineEbookKit({
   strategies: {
     ...textbookStrategies,
     exerciseBehavior: lockOnCheckBehavior,
+    translations: koreanGeneralTranslations,
   },
 })

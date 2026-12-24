@@ -26,8 +26,8 @@ export interface TranslationStrategy {
   readonly id: string
   /** Hides a translation that adds nothing: it repeats the source, such as a name, or holds only blanks and signs. */
   readonly repeated?: 'hide'
-  /** Draws the translation of a fill sentence under it. */
-  readonly fillSentences?: 'below'
-  /** Draws the translation of the title of a note or a passage under it; the title of a tip is its label and keeps none. */
+  /** Draws the translation of a fill sentence under it. `'without-answer'` holds back one that could tell the answer until the learner can no longer change theirs. */
+  readonly fillSentences?: 'below' | 'without-answer'
+  /** Draws the translation of a printed title under it: a note, a passage, a grammar point, a word list or a card. The title of a tip is its label and keeps none. */
   readonly titles?: 'below'
 }

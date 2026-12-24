@@ -1,0 +1,45 @@
+id: 2026-12-24-e2e-build-reused-after-package-edit
+analysis_version: 2
+title: verify:site dùng lại bản build cũ sau khi sửa packages/ebook-templates nên báo sạch trên code cũ
+status: FIXED
+kind: technical
+found_by: agent
+severity: major
+area: [tooling, ebooks]
+class: verification-gap
+pattern: verification-scope-gap
+symptom: |
+  Sửa bộ vẽ sách rồi chạy `pnpm verify:site` thì in "e2e build reused (the inputs are unchanged)" và báo sạch, trong khi trang đang đo là bản build ba giờ trước.
+detection: |
+  Mở chương thật trên bản build đó: 0 tiêu đề dịch, trong khi vẽ bằng code mới thì có; bản build có giờ tạo cũ hơn file vừa sửa.
+direct_cause: |
+  `computeFingerprint` trong `scripts/e2e-build.mjs` chỉ băm file của `apps/web` và vài file ở gốc, không băm `packages/`, nơi app import thẳng mã nguồn.
+why_chain:
+  - "Vì sao đo trên code cũ: dấu vân tay không đổi khi sửa `packages/`, nên bản build được coi là còn đúng."
+  - "Vì sao dấu vân tay thiếu `packages/`: danh sách đầu vào viết tay theo thư mục của app, không tính các gói workspace mà app import."
+  - "Vì sao không ai thấy: test của `computeFingerprint` liệt kê đúng danh sách viết tay đó, và khi dùng lại bản build thì lệnh vẫn xanh."
+root_cause: |
+  Danh sách đầu vào của bản build không được đối chiếu với thứ app thật sự import.
+fix: |
+  Băm thêm mọi file trong `packages/`.
+escape: |
+  Dòng "reused" nằm giữa log và không phải lỗi; người chạy chỉ đọc dòng kết quả cuối.
+regression:
+  risk: low
+  affected: "Lệnh dùng `ensureE2eBuild` (verify:site và các script verify khác) build lại thêm mỗi khi `packages/` đổi, khoảng 5 giây."
+  verified: "Test đỏ trước khi sửa, xanh sau khi sửa; chạy lại verify:site thì in `built (the inputs changed since the build)`."
+  ref: scripts/e2e-build.test.mjs
+similar:
+  query: "rg -n 'computeFingerprint|staleReason' scripts --glob '*.mjs' --glob '!*.test.mjs'"
+  results:
+    - where: scripts/e2e-build.mjs
+      action: fixed
+      note: "Nơi duy nhất tính dấu vân tay; các lệnh verify gọi `ensureE2eBuild` của file này."
+prevention:
+  - type: test
+    ref: scripts/e2e-build.test.mjs
+    what: "Sửa một file trong `packages/` phải đổi dấu vân tay của bản build."
+files:
+  - scripts/e2e-build.mjs
+  - scripts/e2e-build.test.mjs
+tags: [verify-site, build-cache, packages]
