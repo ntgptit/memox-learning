@@ -1,0 +1,80 @@
+id: 2026-12-24-home-stage-cuts-name-and-wraps-arrows-at-360
+analysis_version: 2
+title: Màn Học trên điện thoại 360 px, khối tối mới cắt tên trong lời chào, cắt câu dẫn và đẩy nút mũi tên xuống hàng riêng
+status: FIXED
+kind: technical
+found_by: agent
+severity: minor
+area: [home, exams]
+class: ui-regression
+pattern: shared-change-unchecked-consumers
+symptom: |
+  Nhánh của PR 35 so với `main` (87f1ee3), /study, 360 px, cỡ chữ thường:
+  1. Tên trong lời chào bị cắt: "Khuya rồi, o…", "Khuya rồi, M…"; `main` hiện đủ "offline", "Maya".
+  2. Câu dẫn bị cắt ở cuối dòng hai: "Ôn ngay khi thẻ vừa đến hạn để nhớ lâu…", "Lớp Sơ cấp 2A đang chờ bài của…"; `main` hiện đủ.
+  3. Có 3 việc thì hai nút mũi tên và các chấm rơi xuống hàng riêng dưới nút chính, bên trái để trống; mép dưới của khối thấp hơn `main` 52 px (có bài giao) và 80 px (có đề thi đang làm).
+  Cùng nguyên nhân ở trang kết quả thử đề (/teach/exams và /admin/exams, 360 px): nút "Làm lại" rơi xuống hàng riêng, mép dưới của khối thấp hơn `main` 60 px. Không có chữ nào bị cắt.
+  Ở 390 và 412 px, /study có 3 việc và trang kết quả thử đề không bị: không cắt thêm chữ, mép dưới bằng `main`. /study có 2 việc chưa đo ở hai bề rộng này.
+detection: |
+  Chủ dự án yêu cầu "Chụp ảnh toàn bộ phần màn hình mà lệch với main". Agent dựng `main` và nhánh cạnh nhau, chụp mọi màn ở 360 và 1440 px, ghép ảnh trước/sau và nhìn ảnh của /study.
+  Đo lại bằng Playwright trên hai bản build ở 360, 390 và 412 px: mép dưới của khối và các dòng chữ có `scrollWidth > clientWidth` hoặc vượt số dòng cho phép.
+direct_cause: |
+  Khối tối cách mép màn 16 px mỗi bên nên phần trong hẹp hơn `main` 32 px. Ở 360 px chỗ còn lại không đủ cho lời chào cạnh viên "0 trên 3 thẻ" (home-top-row.tsx, `truncate`), cho câu dẫn cạnh hình (home-next.tsx, `line-clamp-2`) và cho nút chính cùng cụm mũi tên ba chấm trên một hàng (`flex flex-wrap`).
+why_chain:
+  - Vì sao tên, câu dẫn bị cắt và mũi tên rơi hàng? Phần trong của khối hẹp đi 32 px, mà lời chào, câu dẫn và hàng nút đã dùng hết bề rộng cũ.
+  - Vì sao khối hẹp đi mà chữ bên trong không xếp lại? Thay đổi nằm ở `StagePageShell`; các màn dùng nó không được sửa cùng lúc.
+  - Vì sao không ai thấy khi giao bản đầu? Chỉ nhìn ảnh từng màn riêng lẻ và chạy verify:site; công cụ này không coi chữ kết thúc bằng dấu ba chấm là lỗi.
+  - Vì sao không so với `main`? Quy trình đổi một khung dùng chung chưa đòi so từng nơi dùng với bản trước ở bề rộng hẹp nhất (360 px).
+root_cause: |
+  Đổi bề rộng của khung dùng chung mà không so chữ của từng màn dùng nó với `main` ở 360 px, nên phần chữ hết chỗ không ai biết.
+fix: |
+  - Lời chào trên điện thoại xếp hai dòng (lời chào, tên); viên "0 trên 3 thẻ" giữ chỗ bên phải.
+  - Câu dẫn ở Học nằm dưới tiêu đề và hình, dùng hết bề rộng khối; tiêu đề được tới bốn dòng trên điện thoại.
+  - Nút chính co giãn theo chỗ còn lại và bỏ mũi nhọn trên điện thoại, nên đứng cùng hàng với cụm mũi tên. Trang kết quả thi bỏ mũi nhọn của "Xem lại bài làm" trên điện thoại.
+  - Cỡ chữ Rất lớn trên điện thoại: bỏ hình nhỏ như các hub khác, viên tiến độ xuống hàng riêng, câu dẫn ba dòng, nhãn "Việc 1 trên 4…" được xuống dòng.
+  - Hôm nay, Lớp học và Đề của tôi (giáo viên): bỏ biểu tượng trong nút chính trên điện thoại để hai điều khiển đứng cùng hàng từ 390 px.
+regression:
+  risk: low
+  affected: /study, /study/today, /teach/classes, /teach/exams, trang kết quả thi và kết quả thử đề dưới 768 px; từ 768 px không đổi.
+  verified: |
+    Đếm chữ bị cắt trên bản dựng, nhánh và `main` cạnh nhau: /study ở 360, 390, 412 px với 2 và 4 việc, người mới, lỗi, đang tải; tiếng Việt, Anh, Hàn; cỡ chữ thường và Rất lớn. Nhánh chỉ còn cắt tên bộ thẻ dài trong hàng danh sách, đúng như `main`; ở cỡ Rất lớn và tiếng Anh nhánh hiện đủ hơn `main`.
+  ref: apps/web/src/features/home/ui/home-top-row.test.tsx
+similar:
+  query: "rg -l 'surface=\"stage\"' apps/web/src/features -g '*.tsx' rồi so ảnh nhánh với main ở 360 px"
+  results:
+    - where: apps/web/src/features/exams/ui/exam-score-sheet.tsx
+      action: fixed
+      note: Nút "Làm lại" của trang kết quả thử đề về lại cùng hàng với "Xem lại bài làm" ở 360 px.
+    - where: apps/web/src/features/stories/ui/story-page-view.tsx
+      action: not_applicable
+      note: Ảnh so với main ở 360 px không cắt thêm chữ và không rơi hàng.
+    - where: apps/web/src/features/ebooks/ui/ebook-detail-view.tsx
+      action: not_applicable
+      note: Ảnh so với main ở 360 px không cắt thêm chữ và không rơi hàng.
+    - where: apps/web/src/features/study/ui/today-view.tsx
+      action: fixed
+      note: Ở 390 và 412 px hai nút rơi thành hai hàng, main một hàng. Bỏ mũi nhọn của nút chính trên điện thoại thì về một hàng.
+    - where: apps/web/src/features/classes/ui/teach-exams-view.tsx
+      action: fixed
+      note: Ở 390 và 412 px nút Tạo đề rơi xuống dưới viên chuyển, main cùng hàng. Nút trên điện thoại cao 44 px và bỏ dấu cộng thì về cùng hàng.
+    - where: apps/web/src/features/classes/ui/teaching-classes-view.tsx
+      action: fixed
+      note: Cùng cách sửa. Ở 390 px main cũng rơi hàng, nay cùng hàng. Ở 360 px vẫn hai hàng như main.
+prevention:
+  - type: test
+    what: Test của hàng lời chào giữ lời chào và tên ở hai dòng trên điện thoại.
+    ref: apps/web/src/features/home/ui/home-top-row.test.tsx
+  - type: process
+    what: Khi sửa, đo lại /study ở 360, 390 và 412 px với 2 và 3 việc trên cả nhánh và `main`; mọi chữ `main` hiện đủ thì nhánh cũng phải hiện đủ, và nút chính với cụm mũi tên cùng một hàng.
+  - type: process
+    what: Đổi bề rộng của một khung dùng chung thì so ảnh với `main` cho mọi nơi dùng trước khi báo xong; verify:site không coi chữ bị cắt bằng dấu ba chấm là lỗi.
+files:
+  - apps/web/src/features/home/ui/home-top-row.tsx
+  - apps/web/src/features/home/ui/home-next.tsx
+  - apps/web/src/features/exams/ui/exam-score-sheet.tsx
+  - apps/web/src/features/study/ui/today-view.tsx
+  - apps/web/src/features/classes/ui/teach-exams-view.tsx
+  - apps/web/src/features/classes/ui/teaching-classes-view.tsx
+  - apps/web/src/shared/ui/page-shells.tsx
+refs: ["PR #35"]
+tags: [home, phone, truncate, dark-block, wrap]

@@ -150,7 +150,7 @@ Giữ nguyên TPK-HIS-01..04. Bổ sung:
   | Câu bỏ nhiều nhất | Câu chưa trả lời nhiều lần nhất; chưa từng bỏ câu nào thì không hiện dòng này |
 
 - **TPK-CLI-56.** (Chủ dự án chốt 2026-12-21.) Nhịp làm bài ở màn kết quả so thời gian từng câu với mốc của đề: thời lượng phần (Nghe, Đọc) ÷ số câu của phần đó trong lượt. Nộp sớm không làm mốc nhỏ đi. Đề không có thời lượng phần (lượt thử của admin) thì dùng trung vị thời gian các câu đã có thời gian.
-- **TPK-CLI-57.** (Chủ dự án chốt 2026-12-21.) Kho câu sai chỉ nhận câu đã trả lời sai; câu bỏ trống không vào kho. Câu bỏ trống vẫn luyện lại được bằng nút "Luyện lại câu sai hoặc bỏ trống" ở màn kết quả.
+- **TPK-CLI-57.** (Chủ dự án chốt 2026-12-21.) Kho câu sai chỉ nhận câu đã trả lời sai; câu bỏ trống không vào kho. Câu bỏ trống vẫn luyện lại được bằng nút "Luyện lại câu sai, bỏ trống" ở màn kết quả (nhãn rút gọn 2026-12-23 để vừa nút trên điện thoại; ý không đổi).
 - **TPK-CLI-22.** Xem lại một lượt đã nộp: từng câu với lời dẫn/bài đọc/âm thanh, lựa chọn của mình, đáp án đúng, lời giải, lời thoại; lọc theo sai, chưa trả lời, đúng, đã đánh dấu.
 - **TPK-CLI-23.** Màn "Lịch sử thi" toàn cục (mọi đề của một format) theo TPK-HIS-01/03, mở từ trang gốc khu thi.
 

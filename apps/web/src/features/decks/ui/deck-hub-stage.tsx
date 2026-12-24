@@ -8,7 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useFormFactor } from '@/shared/hooks/use-form-factor'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
-import { AppLink, LogoMonogram, StudyCard, StudyCardDeck, StudyCardHeader, StudyCardWord } from '@/shared/ui'
+import { AppLink, HUB_STAGE_BLOCK, HUB_STAGE_FOOT, HUB_STAGE_LIFT, HUB_STAGE_WORDS, HubStageWatermark, StudyCard, StudyCardDeck, StudyCardHeader, StudyCardWord } from '@/shared/ui'
 
 import type { LibraryPlan, LibraryStep, LibraryTarget } from '../screens/library-plan'
 
@@ -18,17 +18,11 @@ export interface DeckHubStageCard {
   deck: string
 }
 
-const LIFT = 'min-w-0 rounded-4xl shadow-paper-lift'
-const BLOCK = 'dark scheme-stage relative grid grid-cols-fill-content overflow-hidden rounded-4xl bg-stage text-foreground md:min-h-72 md:grid-rows-fill-content'
-const WORDS = 'relative flex min-w-0 flex-col items-start pt-5 pl-5 large-type:pr-5 md:pt-8 md:pl-10 md:large-type:pr-10'
-const FOOT = 'relative col-span-2 row-start-2 flex min-w-0 flex-col px-5 pt-4 pb-5 md:col-span-1 md:pt-6 md:pr-0 md:pb-8 md:pl-10 md:large-type:pr-10'
+const BLOCK = cn(HUB_STAGE_BLOCK, 'md:min-h-72')
+const FOOT = cn(HUB_STAGE_FOOT, 'md:pt-6')
 const ACTION = 'w-full md:w-auto md:self-start'
 const TITLE_ID = 'deck-hub-stage-title'
 const STEP_HINT = { review: 'deck.home.library.reviewHint', resume: 'deck.home.hero.resumeHint', learn: 'deck.home.hero.learnHint' } as const
-
-function Watermark() {
-  return <LogoMonogram className="absolute -top-21.5 -left-49 size-128 opacity-5 md:-top-72.5 md:-left-100 md:size-275" />
-}
 
 function StepLink({ step, pair, ...props }: { step: LibraryStep; pair: LibraryTarget } & Omit<ComponentProps<'a'>, 'href'>) {
   const search = { first: pair.firstLanguageId, second: pair.secondLanguageId }
@@ -89,10 +83,10 @@ export function DeckHubStage({ plan, label, card }: { plan: LibraryPlan; label: 
   const left = review && plan.newCount > 0 ? t('deck.home.stage.newLeft', { count: plan.newCount }) : null
   const action = step === null ? null : review ? t('deck.home.cta.review', { count: plan.dueCount }) : step === 'learn' ? t('deck.home.cta.learn', { count: plan.newCount }) : t('deck.home.hero.action.resume')
   return (
-    <div className={LIFT}>
+    <div className={HUB_STAGE_LIFT}>
       <section aria-labelledby={TITLE_ID} data-part="band" className={BLOCK}>
-        <Watermark />
-        <div className={cn(WORDS, step === null && 'pb-5 md:pb-8')}>
+        <HubStageWatermark />
+        <div className={cn(HUB_STAGE_WORDS, step === null && 'pb-5 md:pb-8')}>
           <p data-part="band/lb" className="inline-flex w-fit max-w-full items-center rounded-full border border-border bg-card px-3 py-1 type-label text-muted-foreground">
             <span className="truncate">{label}</span>
           </p>
@@ -132,10 +126,10 @@ export function DeckHubStage({ plan, label, card }: { plan: LibraryPlan; label: 
 export function DeckHubStageSkeleton() {
   const t = useT()
   return (
-    <div className={LIFT}>
+    <div className={HUB_STAGE_LIFT}>
       <div role="status" aria-busy="true" aria-label={t('common.loading')} data-part="band" className={BLOCK}>
-        <Watermark />
-        <div className={WORDS}>
+        <HubStageWatermark />
+        <div className={HUB_STAGE_WORDS}>
           <Skeleton className="h-7 w-28" />
           <Skeleton className="mt-4 h-14 w-40 md:mt-6 md:h-20 md:w-64" />
           <Skeleton className="mt-2 h-5 w-36 md:mt-3 md:w-80" />

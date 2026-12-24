@@ -100,7 +100,7 @@ describe('EbookShelfScreen (SCR-C-EBOOKS)', () => {
     testDb = createMockDb({ withBooks: false })
     await renderWithRouter(<EbookShelfScreen />, '/ebooks')
 
-    expect(await screen.findByText('Chưa có sách giáo trình nào')).toBeInTheDocument()
+    expect(await screen.findByText('Chưa có sách nào')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /thử nghiệm/i })).not.toBeInTheDocument()
   })
 
@@ -177,6 +177,6 @@ describe('EbookShelfScreen (SCR-C-EBOOKS)', () => {
     testDb = createMockDb({ withBooks: false })
     clearReadCache()
     await renderWithRouter(<EbookShelfScreen />, '/ebooks')
-    expect(await screen.findByText('Không thể tải danh sách ebook')).toBeInTheDocument()
+    expect(await screen.findByText('Không tải được sách')).toBeInTheDocument()
   })
 })

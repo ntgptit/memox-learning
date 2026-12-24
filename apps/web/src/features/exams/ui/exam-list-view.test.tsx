@@ -85,7 +85,7 @@ describe('ExamListView (S24, SCR-C-EXAM-LIST)', () => {
     const { container } = await renderWithRouter(<ExamListView {...props()} />)
     await screen.findByRole('link', { name: /TOPIK II kỳ 96/ })
     expect(container.querySelector('[data-slot="stage-page-shell"]')).toHaveClass('bg-surface-tint')
-    expect(container.querySelector('[data-part="band"]')).toHaveClass('dark', 'scheme-stage', 'bg-stage', 'bg-stage-exam')
+    expect(container.querySelector('[data-part="band"]')).not.toHaveClass('bg-stage')
     const sheet = screen.getByRole('img', { name: 'Tờ đề TOPIK II' })
     expect(sheet).toHaveAttribute('data-size', 'sm')
     expect(sheet).not.toHaveTextContent('TOPIK')

@@ -1,11 +1,10 @@
 import { ChevronRightIcon } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
-import { AppLink, CoverIllustration, EMPTY_STATE_ILLUSTRATION, MiniTrophy } from '@/shared/ui'
+import { AppLink, MiniTrophy, StageNotice, StudyPageLink } from '@/shared/ui'
 
 import type { ExamFormat } from '../data/exam-catalogue'
 import type { MyRemediation } from '../data/exam-class-heatmap'
@@ -13,7 +12,7 @@ import type { ExamTargetInput } from '../data/exam-mistake-store'
 import type { Skill } from '../domain/exam-model'
 import type { ExamReadiness, ExamTarget } from '../domain/readiness'
 
-import { EXAM_ROW_LINK, ExamLoadError, ExamRows, GROUP_LINK } from './exam-blocks'
+import { EXAM_ROW_LINK, ExamRows, GROUP_LINK } from './exam-blocks'
 import { ExamFormatCard, ExamFormatCardSkeleton } from './exam-format-card'
 import { ExamHubRemediations } from './exam-hub-remediations'
 import { ExamHubShortcuts, type MistakeSummary } from './exam-hub-shortcuts'
@@ -169,13 +168,23 @@ function HistoryRow({ closedCount }: { closedCount: number }) {
   )
 }
 
+function NoExamYet() {
+  const t = useT()
+  return <StageNotice tone="exam" title={t('exam.hub.emptyTitle')} body={t('exam.hub.emptyBody')} illustration="ST-C-EXAM-HUB-EMPTY" action={<StudyPageLink />} />
+}
+
+function HubError({ online, onRetry }: { online: boolean; onRetry: () => void }) {
+  const t = useT()
+  return <StageNotice kind="error" tone="exam" title={t('exam.hub.errorTitle')} body={t(online ? 'exam.error.generic' : 'exam.error.network')} onRetry={onRetry} />
+}
+
 function HubBody(props: ExamHubViewProps) {
   const { stage, formats, tests, practices, closedCount, mistakeSummary, remediations, readinessFormat, onSaveTarget } = props
   return (
     <div className="flex flex-col gap-7 md:gap-12">
       <div className={FIRST_BLOCKS}>
-        {stage === null ? null : <ExamHubStage item={stage} />}
-        <ExamHubShortcuts mistakeSummary={mistakeSummary} beside={stage !== null} className={stage === null ? 'max-lg:order-last lg:col-span-2' : BESIDE_STAGE} />
+        {stage === null ? <NoExamYet /> : <ExamHubStage item={stage} />}
+        <ExamHubShortcuts mistakeSummary={mistakeSummary} className={BESIDE_STAGE} />
         <ExamFormats>
           {formats.map((format, index) => (
             <ExamFormatCard key={format.id} format={format} part={`fmts/${nth('fmt', index)}`} />
@@ -199,7 +208,7 @@ function HubLoading({ mistakeSummary }: { mistakeSummary?: MistakeSummary }) {
   return (
     <div className={FIRST_BLOCKS}>
       <ExamHubStageSkeleton />
-      <ExamHubShortcuts mistakeSummary={mistakeSummary} beside className={BESIDE_STAGE} />
+      <ExamHubShortcuts mistakeSummary={mistakeSummary} className={BESIDE_STAGE} />
       <ExamFormats busy>
         <ExamFormatCardSkeleton />
         <ExamFormatCardSkeleton />
@@ -208,25 +217,10 @@ function HubLoading({ mistakeSummary }: { mistakeSummary?: MistakeSummary }) {
   )
 }
 
-function HubEmpty() {
-  const t = useT()
-  return (
-    <Empty>
-      <EmptyHeader>
-        <EmptyMedia>
-          <CoverIllustration illustrationKey={EMPTY_STATE_ILLUSTRATION['ST-C-EXAM-HUB-EMPTY']} seed="ST-C-EXAM-HUB-EMPTY" className="size-28" />
-        </EmptyMedia>
-        <EmptyTitle>{t('exam.hub.emptyTitle')}</EmptyTitle>
-        <EmptyDescription>{t('exam.hub.emptyBody')}</EmptyDescription>
-      </EmptyHeader>
-    </Empty>
-  )
-}
-
 function hubContent(props: ExamHubViewProps): ReactNode {
   if (props.status === 'loading') return <HubLoading mistakeSummary={props.mistakeSummary} />
-  if (props.status === 'error') return <ExamLoadError title="exam.hub.errorTitle" online={props.online} onRetry={props.onRetry} />
-  if (props.formats.length === 0) return <HubEmpty />
+  if (props.status === 'error') return <HubError online={props.online} onRetry={props.onRetry} />
+  if (props.formats.length === 0) return <NoExamYet />
   return <HubBody {...props} />
 }
 

@@ -1,0 +1,24 @@
+id: 2026-12-24-large-text-level-unmeasured-cuts-titles
+analysis_version: 2
+title: Cỡ chữ Lớn (114%) cắt tên bài và tên sách trong khối tối trên điện thoại, vì máy đo chỉ chạy cỡ Mặc định và Rất lớn
+status: OPEN
+kind: technical
+found_by: agent
+severity: major
+area: [shell, home, classes, ebooks, decks]
+class: ui-regression
+pattern: verification-scope-gap
+symptom: |
+  360 px, cỡ chữ Lớn: tên việc ở /study ("Làm bài giao: Đề luyện tập 05, phầ…"), tên bài ở /classes ("Đề luyện tập 05,…"), tên sách ở /ebooks ("Tiếng Hàn tổng hợp ·…") và nhãn "Cả thư viện" ở /decks bị cắt. Ở Mặc định và Rất lớn các chữ này đều đủ, nên chữ Lớn đọc được ít hơn chữ Rất lớn.
+detection: |
+  Chủ dự án hỏi cỡ Rất lớn có cần không; đo 15 màn ở 100, 114, 125, 130 và 143% để so. Bản main trước PR 35 cũng bị ở đúng các màn đó.
+  Biến thể `large-type:` (ẩn hình trang trí, nhường chỗ cho chữ) chỉ bật ở `xl`; ở `lg` hình vẫn chiếm chỗ và mọi khoảng cách phóng theo rem (khối tối rộng 323 thay vì 328 px).
+  `--text-size` của verify-screen chỉ nhận `md` và `xl`, nên mức Lớn chưa từng được đo.
+prevention:
+  - type: process
+    what: Chờ chủ dự án chọn số mức cỡ chữ. Gộp còn một mức to thì mức đó dùng `large-type:` và `--spacing` cố định, và `--text-size` của verify-screen phải nhận đủ mọi mức có trong Cài đặt (test đối chiếu với TEXT_SIZES của app). Giữ bốn mức thì bật `large-type:` cho cả `lg` và đo thêm `lg`.
+files:
+  - apps/web/src/index.css
+  - apps/web/src/shared/lib/text-size.ts
+  - scripts/verify-screen-text-size.mjs
+tags: [text-size, large-type, truncation, phone, verify-screen]

@@ -67,7 +67,7 @@ describe('CuratedPreviewView (S21, SCR-C-CURATED-PREVIEW)', () => {
   it('draws the stage hero, floating command tray, and bento preview card list (ST-C-CURATED-PREVIEW-LOADED)', async () => {
     const { container } = await preview()
     expect(container.firstElementChild).toHaveClass('bg-surface-tint')
-    expect(container.querySelector('[data-part="band"]')).toHaveClass('bg-stage')
+    expect(container.querySelector('[data-part="band"]')).not.toHaveClass('bg-stage')
     expect(container.querySelector('[data-part="dhead/cvw"]')).toHaveClass('w-48', 'md:w-72', 'lg:w-auto')
     expect(container.querySelector('[data-part="dhead/txt/h1"]')).toHaveClass('text-balance')
     expect(container.querySelector('[data-part="dhead/cl"]')?.parentElement).toHaveClass('bg-surface-raised', 'shadow-popover-elevated')

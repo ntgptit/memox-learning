@@ -60,6 +60,7 @@ export function ExamTrialsView(props: ExamTrialsViewProps) {
   if (props.status !== 'ready') {
     return (
       <StagePageShell
+        surface="stage"
         launchState={props.status === 'loading' ? 'loading' : 'error'}
         ariaBusy={props.status === 'loading' || undefined}
         tone="exam"
@@ -100,6 +101,7 @@ export function ExamTrialsView(props: ExamTrialsViewProps) {
 
   return (
     <StagePageShell
+      surface="stage"
       launchState={props.status}
       tone="exam"
       bandClassName="px-4 pt-4 pb-6 md:px-10 md:pt-7 md:pb-8"

@@ -149,7 +149,7 @@ export function MeView(props: MeViewProps) {
   return (
     <StagePageShell
       band={
-        <div className="flex flex-col gap-3 px-4 pt-4 pb-6 md:px-10 md:pt-8 md:pb-10">
+        <div className="flex flex-col gap-3 px-4 pt-4 md:px-10 md:pt-8">
           <ProfileHeader
             data-part="prof"
             name={props.name}

@@ -17,6 +17,7 @@ export function TodayView({ dateLabel, lists, panel }: TodayViewProps) {
   const t = useT()
   return (
     <StagePageShell
+      surface="stage"
       launchState={lists.status}
       band={<TodayStageContent dateLabel={dateLabel} lists={lists} />}
       bandClassName="px-4 pt-4 pb-6 md:px-10 md:pt-8 md:pb-8"
@@ -189,7 +190,7 @@ function AllLink({ action, kind, primary, part }: { action: TodayAllAction; kind
   return (
     <AppLink {...action.target} data-part={part} className={buttonVariants({ variant: primary ? 'default' : 'outline', size: 'lg' })}>
       <span data-part={`${part}/span`}>{label}</span>
-      {primary ? <ChevronRightIcon data-icon="inline-end" aria-hidden="true" /> : null}
+      {primary ? <ChevronRightIcon data-icon="inline-end" aria-hidden="true" className="max-md:hidden" /> : null}
     </AppLink>
   )
 }

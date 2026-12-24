@@ -1,15 +1,13 @@
-import { ChevronRightIcon, KeyRoundIcon, RotateCcwIcon, ShieldIcon, WifiOffIcon } from 'lucide-react'
+import { ChevronRightIcon, KeyRoundIcon, ShieldIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useFormFactor } from '@/shared/hooks/use-form-factor'
 import { useT } from '@/shared/hooks/use-t'
 import { glueLastWord } from '@/shared/lib/glue-last-word'
 import { cn } from '@/shared/lib/utils'
-import { AppLink, ClassTicket, CoverIllustration, EMPTY_STATE_ILLUSTRATION, ROW_LIST } from '@/shared/ui'
+import { AppLink, ClassTicket, HUB_STAGE_ACTION, ROW_LIST, StageNotice } from '@/shared/ui'
 
 import { AssignmentDateTile, AssignmentDueChip } from './assignment-due'
 import { ClassMarkTile } from './class-mark-tile'
@@ -34,8 +32,9 @@ const SECTION_HEAD = 'flex min-h-11 flex-wrap items-center justify-between gap-x
 
 function JoinButton({ filled = false, onJoin }: { filled?: boolean; onJoin: () => void }) {
   const t = useT()
+  const look = filled ? ({ variant: 'default', size: 'lg', 'data-part': 'band/btn', 'data-primary-action': '', className: HUB_STAGE_ACTION } as const) : ({ variant: 'outline' } as const)
   return (
-    <Button variant={filled ? 'default' : 'outline'} size={filled ? 'lg' : 'default'} onClick={onJoin}>
+    <Button {...look} onClick={onJoin}>
       <KeyRoundIcon data-icon="inline-start" aria-hidden="true" />
       {t('class.join.open')}
     </Button>
@@ -197,17 +196,13 @@ function Failed({ offline, onRetry, onJoin }: { offline: boolean; onRetry: () =>
   const t = useT()
   return (
     <>
-      <Alert variant={offline ? 'default' : 'destructive'}>
-        {offline ? <WifiOffIcon aria-hidden="true" /> : null}
-        <AlertTitle>{t(offline ? 'class.myClasses.offlineTitle' : 'class.teach.errorTitle')}</AlertTitle>
-        <AlertDescription>{t(offline ? 'class.myClasses.offlineBody' : 'class.teach.errorBody')}</AlertDescription>
-        <AlertAction>
-          <Button variant="outline" size="sm" onClick={onRetry}>
-            <RotateCcwIcon data-icon="inline-start" aria-hidden="true" />
-            {t('common.retry')}
-          </Button>
-        </AlertAction>
-      </Alert>
+      <StageNotice
+        kind={offline ? 'offline' : 'error'}
+        tone="class"
+        title={t(offline ? 'class.myClasses.offlineTitle' : 'class.teach.errorTitle')}
+        body={t(offline ? 'class.myClasses.offlineBody' : 'class.teach.errorBody')}
+        onRetry={onRetry}
+      />
       <div>
         <JoinButton onJoin={onJoin} />
       </div>
@@ -215,21 +210,23 @@ function Failed({ offline, onRetry, onJoin }: { offline: boolean; onRetry: () =>
   )
 }
 
+function PrivacyTip() {
+  const t = useT()
+  return (
+    <p data-part="tip" className="flex items-start gap-3 type-meta text-muted-foreground">
+      <ShieldIcon aria-hidden="true" className="size-5 shrink-0" />
+      <span>{glueLastWord(t('class.myClasses.privacy'))}</span>
+    </p>
+  )
+}
+
 function NoClass({ onJoin }: { onJoin: () => void }) {
   const t = useT()
   return (
-    <Empty className="py-6 md:py-10">
-      <EmptyHeader>
-        <EmptyMedia>
-          <CoverIllustration illustrationKey={EMPTY_STATE_ILLUSTRATION['ST-C-MY-CLASSES-EMPTY']} seed="ST-C-MY-CLASSES-EMPTY" className="size-28" />
-        </EmptyMedia>
-        <EmptyTitle>{t('class.myClasses.emptyTitle')}</EmptyTitle>
-        <EmptyDescription>{glueLastWord(t('class.myClasses.emptyBody'))}</EmptyDescription>
-      </EmptyHeader>
-      <EmptyContent>
-        <JoinButton filled onJoin={onJoin} />
-      </EmptyContent>
-    </Empty>
+    <>
+      <StageNotice tone="class" title={t('class.myClasses.emptyTitle')} body={t('class.myClasses.emptyBody')} illustration="ST-C-MY-CLASSES-EMPTY" action={<JoinButton filled onJoin={onJoin} />} />
+      <PrivacyTip />
+    </>
   )
 }
 
@@ -240,10 +237,7 @@ function Loaded({ stage, rows, tickets, asTickets, onJoin }: Pick<MyClassesViewP
       <MyClassesHubStage stage={stage} />
       <OtherAssignments rows={rows} title={t(stage.kind === 'todo' ? 'class.myClasses.otherTitle' : 'class.myClasses.notOpenTitle')} />
       <ClassesSection tickets={tickets} asTickets={asTickets} onJoin={onJoin} />
-      <p data-part="tip" className="flex items-start gap-3 type-meta text-muted-foreground">
-        <ShieldIcon aria-hidden="true" className="size-5 shrink-0" />
-        <span>{glueLastWord(t('class.myClasses.privacy'))}</span>
-      </p>
+      <PrivacyTip />
     </>
   )
 }

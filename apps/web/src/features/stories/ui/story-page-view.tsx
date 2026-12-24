@@ -67,36 +67,36 @@ function StoryBand({ model, libraryBusy, onToggleLibrary }: { model: StoryPageMo
           {book}
         </div>
         <div className="flex min-w-0 flex-1 flex-col">
-          <div className="flex items-start gap-4">
+          <ul data-part="band/shero/cl" aria-label={t('story.detail.facts')} className="mb-3 flex flex-wrap gap-2 md:mb-2">
+            {model.level === '' ? null : (
+              <li data-part="band/shero/cl/chip">
+                <span className={STAGE_PILL}>{model.level}</span>
+              </li>
+            )}
+            {model.genres.map((genre) => (
+              <li key={genre}>
+                <span className={STAGE_PILL}>{genre}</span>
+              </li>
+            ))}
+            {model.parallel ? (
+              <li>
+                <span className={cn(STAGE_PILL, 'gap-2')}>
+                  <LanguagesIcon aria-hidden="true" className="size-4 max-md:hidden" />
+                  {t('story.facts.parallel')}
+                </span>
+              </li>
+            ) : null}
+            {model.glossary ? (
+              <li>
+                <span className={STAGE_PILL}>{t('story.facts.glossary')}</span>
+              </li>
+            ) : null}
+          </ul>
+          <div data-part="band/shero/row" className="flex items-start gap-4">
             <ObjectCompact fit="upright" className="md:hidden">
               <div {...morph}>{book}</div>
             </ObjectCompact>
             <div className="flex min-w-0 flex-1 flex-col gap-2">
-              <ul data-part="band/shero/cl" aria-label={t('story.detail.facts')} className="flex flex-wrap gap-2">
-                {model.level === '' ? null : (
-                  <li data-part="band/shero/cl/chip">
-                    <span className={STAGE_PILL}>{model.level}</span>
-                  </li>
-                )}
-                {model.genres.map((genre) => (
-                  <li key={genre}>
-                    <span className={STAGE_PILL}>{genre}</span>
-                  </li>
-                ))}
-                {model.parallel ? (
-                  <li>
-                    <span className={cn(STAGE_PILL, 'gap-2')}>
-                      <LanguagesIcon aria-hidden="true" className="size-4" />
-                      {t('story.facts.parallel')}
-                    </span>
-                  </li>
-                ) : null}
-                {model.glossary ? (
-                  <li>
-                    <span className={STAGE_PILL}>{t('story.facts.glossary')}</span>
-                  </li>
-                ) : null}
-              </ul>
               <h1 data-part="band/shero/h1" id="story-title" data-free-name="" lang={lang} className="break-keep type-display text-foreground">
                 {model.title}
               </h1>
@@ -155,6 +155,7 @@ export function StoryPageView({ status, model, offline, libraryBusy, onToggleLib
   if (status === 'loading' || (status === 'ready' && model === null)) {
     return (
       <StagePageShell
+        surface="stage"
         tone="story"
         launchState="loading"
         ariaBusy
@@ -182,6 +183,7 @@ export function StoryPageView({ status, model, offline, libraryBusy, onToggleLib
   if (status === 'error') {
     return (
       <StagePageShell
+        surface="stage"
         tone="story"
         launchState="error"
         band={
@@ -212,6 +214,7 @@ export function StoryPageView({ status, model, offline, libraryBusy, onToggleLib
   if (status === 'notFound' || model === null) {
     return (
       <StagePageShell
+        surface="stage"
         tone="story"
         launchState="ready"
         band={
@@ -243,6 +246,7 @@ export function StoryPageView({ status, model, offline, libraryBusy, onToggleLib
   }
   return (
     <StagePageShell
+      surface="stage"
       tone="story"
       launchState="ready"
       band={<StoryBand model={model} libraryBusy={libraryBusy} onToggleLibrary={onToggleLibrary} />}

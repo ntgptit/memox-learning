@@ -38,7 +38,7 @@ describe('MyClassView (S35, SCR-C-MY-CLASS)', () => {
   it('shows the obsidian class stage, telemetry pills, completion progress, and assignments with the first to do filled (ST-C-MY-CLASS-LOADED, ACT-C-MY-CLASS-OPEN, -BACK)', async () => {
     const { container } = await renderWithRouter(<MyClassView {...props()} />)
     expect(container.firstElementChild).toHaveClass('bg-surface-tint')
-    expect(container.querySelector('[data-part="band"]')).toHaveClass('bg-stage', 'bg-stage-class')
+    expect(container.querySelector('[data-part="band"]')).not.toHaveClass('bg-stage')
     expect(await screen.findByRole('heading', { level: 1, name: 'Lớp Sơ cấp 2A' })).toBeInTheDocument()
     expect(screen.getByText('Cô Lan dạy. Bạn vào lớp ngày 02/11.')).toBeInTheDocument()
     expect(screen.getByText('4 bài giao')).toBeInTheDocument()

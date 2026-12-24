@@ -22,6 +22,7 @@ export const EMPTY_STATE_ILLUSTRATION = {
   'ST-C-NOTIFICATIONS-EMPTY': 21,
   'ST-C-STORIES-EMPTY': 28,
   'ST-C-STORIES-LIBRARY-EMPTY': 7,
+  'ST-C-EBOOKS-EMPTY': 13,
   'ST-C-SUPPORT-CHAT-EMPTY': 5,
 } as const satisfies Record<string, number>
 

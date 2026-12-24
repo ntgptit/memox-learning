@@ -1,0 +1,52 @@
+id: 2026-12-23-shared-shell-geometry-change-breaks-two-screens
+analysis_version: 2
+title: Đổi lề của khung trang dùng chung (StagePageShell) làm trang soát đề của quản trị cuộn ngang và chữ "4 ngày" ở màn Học xuống dòng
+status: FIXED
+kind: technical
+found_by: gate
+severity: minor
+area: [shell]
+class: other
+pattern: shared-change-unchecked-consumers
+symptom: |
+  Sau lần đầu thêm `surface` cho StagePageShell (đầu trang phẳng mặc định, khối tối cách mép trên điện thoại):
+  - /admin/exams/$examId và /admin/exams/$examId/review ở 1440 px: trang cuộn ngang, 1 phần tử nằm ngoài khung nhìn.
+  - /study ở 360 px: liên kết chuỗi ngày trong khay ("4 ngày") xuống hai dòng (luật control-wraps), ở mọi dòng seed của /study.
+detection: |
+  `pnpm verify:site --final yes` cho cả site trước khi commit: 188/199 dòng sạch; hai nhóm lỗi trên là mới (các dòng còn lại là lỗi cũ đã có mục mở).
+direct_cause: |
+  Đầu trang phẳng kéo ra 40 px mỗi bên (`md:-mx-10`) để mép chữ thẳng với thân trang, trong khi khung bọc chỉ đệm 24 px (`md:px-6`): hộp của đầu trang vượt khung 16 px.
+  Ở layout người học 1440 px khung được canh giữa nên phần vượt không chạm mép; ở layout quản trị (có cột menu) khung lấp đầy vùng nội dung nên phần vượt tạo cuộn ngang.
+  Khối tối trên điện thoại lùi vào 16 px, và khay nổi được lùi thêm thành 32 px mỗi bên: khay hẹp đi 32 px so với trước, không còn đủ chỗ cho bốn ô của khay màn Học.
+why_chain:
+  - Trang cuộn ngang và chữ xuống dòng vì hai lề mới của khung dùng chung làm một hộp rộng hơn khung chứa và một hộp hẹp hơn nội dung của nó.
+  - Hai lề đó được chọn bằng suy luận trên layout người học ở 1440 px và trên bốn màn mẫu, không tính tới layout quản trị dùng lại cùng view và tới khay nhiều ô của màn Học.
+  - Khung có 37 nơi dùng nhưng test của khung chỉ kiểm class, không có phép đo nào chạy trên các nơi dùng trước khi sửa xong; phép đo cả site là bước duy nhất nhìn thấy mọi nơi dùng.
+root_cause: |
+  Sửa hình học của một khung dùng chung mà chỉ soát vài nơi dùng tiêu biểu; các nơi dùng khác bố cục (layout quản trị, khay nhiều ô) chỉ lộ ra khi đo cả site.
+fix: |
+  Khung bọc của đầu trang phẳng cắt phần tràn ngang (`overflow-x-clip`): phần vượt chỉ là lề trong suốt của đầu trang, chữ vẫn bắt đầu đúng mép thân trang.
+  Khay nổi của khối tối trên điện thoại giữ lề 16 px như trước (rộng bằng khối), không lùi thêm.
+regression:
+  risk: medium
+  affected: Mọi màn dùng StagePageShell (37 nơi); bóng của khay nổi nay bị cắt ở mép khung bọc (24 px ngoài khay từ md).
+  verified: Đo lại /study (7/7 dòng sạch), /admin/exams/$examId (3/3) và /review (2/2); đo 768 và 1024 px cho /settings/learning, /stats, /study/today; nhìn ảnh 360 và 1440 px của 11 màn.
+  ref: apps/web/src/shared/ui/page-shells.test.tsx
+similar:
+  query: rg -l "StagePageShell" apps/web/src; pnpm verify:site --final yes
+  results:
+    - where: /curated ở 768 px (khoảng cách nhóm trong đầu trang)
+      action: not_applicable
+      note: Lỗi có từ trước, đã có mục mở 2026-12-23-curated-heading-wraps-and-band-spacing; số đo giống hệt trước thay đổi.
+    - where: /decks/$deckId (mép gần thẳng hàng, chữ xuống dòng trong hàng thẻ)
+      action: not_applicable
+      note: Trang này không dùng khung ở trạng thái có dữ liệu; lỗi cũ, đã có mục mở 2026-12-23-deck-detail-rows-near-miss-edges.
+  note: Phép đo cả site phủ mọi nơi dùng khung; ngoài hai nhóm đã sửa không còn dòng nào đỏ do thay đổi này.
+prevention:
+  - type: test
+    what: Test của khung khẳng định khung bọc của đầu trang phẳng có `overflow-x-clip` và khay của khối tối giữ `mx-4` trên điện thoại.
+    ref: apps/web/src/shared/ui/page-shells.test.tsx
+  - type: process
+    what: Sửa lề, bề rộng hay vị trí trong `shared/ui/page-shells.tsx` thì chạy `pnpm verify:site --final yes` cho cả site (gồm route quản trị dùng lại view của người học) trước khi commit, không chỉ các màn mẫu.
+files: [apps/web/src/shared/ui/page-shells.tsx, apps/web/src/shared/ui/page-shells.test.tsx]
+tags: [stage-page-shell, horizontal-scroll, tray, flat-page-head]
