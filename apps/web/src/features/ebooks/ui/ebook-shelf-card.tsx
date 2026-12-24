@@ -1,5 +1,4 @@
 import { CheckIcon } from 'lucide-react'
-import type { ReactNode } from 'react'
 
 import { Progress } from '@/components/ui/progress'
 import { useT } from '@/shared/hooks/use-t'
@@ -94,33 +93,5 @@ export function EbookShelfCard({
         </div>
       </AppLink>
     </li>
-  )
-}
-
-export function EbookShelfGrid({
-  label,
-  part,
-  children,
-  className,
-  ...props
-}: {
-  label?: string
-  part?: string
-  children: ReactNode
-  className?: string
-  'aria-hidden'?: 'true'
-}) {
-  return (
-    <ul
-      data-part={part}
-      aria-label={label}
-      className={cn(
-        'grid grid-cols-2 gap-x-4 gap-y-6 pt-2 md:grid-cols-4 md:gap-x-6 md:gap-y-8 lg:grid-cols-5 xl:grid-cols-7 large-type:md:grid-cols-3 large-type:lg:grid-cols-4 large-type:xl:grid-cols-5',
-        className,
-      )}
-      {...props}
-    >
-      {children}
-    </ul>
   )
 }

@@ -34,12 +34,12 @@ const keepReading: EbookShelfStage = { kind: 'continue', book: book({ lastChapte
 
 const matchMedia = window.matchMedia
 
-describe('EbookHubStage (SCR-C-EBOOKS)', () => {
+describe('EbookHubStage (SCR-C-READ)', () => {
   afterEach(() => {
     window.matchMedia = matchMedia
   })
 
-  it('holds the book in progress: the share read and the only filled button (ST-C-EBOOKS-LOADED)', async () => {
+  it('holds the book in progress: the share read and the only filled button (ST-C-READ-LOADED)', async () => {
     const { container } = await renderWithRouter(<EbookHubStage stage={keepReading} />)
     const band = container.querySelector('[data-part="band"]')
     expect(band).toHaveClass('dark', 'scheme-stage', 'bg-stage', 'rounded-4xl')

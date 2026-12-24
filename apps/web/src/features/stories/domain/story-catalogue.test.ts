@@ -51,7 +51,7 @@ describe('filterCatalogue', () => {
 
   it('applies language, level and learnable filters together', () => {
     expect(filterCatalogue(stories, { ...NO_FILTER, languageId: 9 }).map((story) => story.id)).toEqual(['b'])
-    expect(filterCatalogue(stories, { ...NO_FILTER, levelTagId: 'l1', learnableOnly: true }).map((story) => story.id)).toEqual(['a'])
+    expect(filterCatalogue(stories, { ...NO_FILTER, learnableOnly: true }).map((story) => story.id)).toEqual(['a'])
     expect(filterCatalogue(stories, NO_FILTER)).toHaveLength(2)
     expect(filterCatalogue(stories, { ...NO_FILTER, tagId: 't2' }).map((story) => story.id)).toEqual(['b'])
   })

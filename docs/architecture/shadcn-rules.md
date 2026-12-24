@@ -123,7 +123,7 @@
 
 **Form**
 
-- **SC30** `useForm` + `zodResolver` + `Controller`. Mỗi ô là một `Field` trong `FieldGroup`; `FieldLabel htmlFor` khớp `id` của ô. Lỗi: `data-invalid` trên `Field` và `aria-invalid` trên ô, `FieldError` chỉ khi có lỗi. Khoá: `data-disabled` trên `Field` và `disabled` trên ô. Nhóm checkbox, radio: `FieldSet` + `FieldLegend`. Nút hay icon trong ô nhập: `InputGroup` + `InputGroupInput` + `InputGroupAddon`, không đặt tuyệt đối. Giữ thuộc tính của trình duyệt (`type`, `inputMode`, `autoComplete`, `required`). Ô nhập 16 px trên điện thoại (`type-input`). Lời lỗi qua `useT()`. [soát]
+- **SC30** `useForm` + `zodResolver` + `Controller`. Mỗi ô là một `Field` trong `FieldGroup`; `FieldLabel htmlFor` khớp `id` của ô. Lỗi: `data-invalid` trên `Field` và `aria-invalid` trên ô, `FieldError` chỉ khi có lỗi. Khoá: `data-disabled` trên `Field` và `disabled` trên ô. Nhóm checkbox, radio: `FieldSet` + `FieldLegend`. Nút hay icon trong ô nhập: `InputGroup` + `InputGroupInput` + `InputGroupAddon`, không đặt tuyệt đối. Giữ thuộc tính của trình duyệt (`type`, `inputMode`, `autoComplete`, `required`). Ô nhập và ô chọn chữ 14 px (`type-input`); riêng ô gõ chữ trên iOS giữ 16 px để Safari không tự phóng to trang (đã có trong utility). Lời lỗi qua `useT()`. [soát]
 
 **Thông báo**
 

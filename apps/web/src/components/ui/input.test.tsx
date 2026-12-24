@@ -158,6 +158,9 @@ describe('touch floor and mobile ergonomics (Phase 2.2)', () => {
     expect(classesOf(renderToStaticMarkup(<Select><SelectTrigger size="sm" aria-label="filter"><SelectValue /></SelectTrigger></Select>), 'select-trigger')).toEqual(
       expect.arrayContaining(['data-[size=sm]:h-9', 'pointer-coarse:data-[size=sm]:h-11']),
     )
+    const select = renderToStaticMarkup(<Select><SelectTrigger aria-label="filter"><SelectValue /></SelectTrigger></Select>)
+    expect(classesOf(select, 'select-trigger')).toContain('type-input')
+    expect(select).toContain('pointer-events-none size-4')
     render(
       <Combobox open multiple defaultValue={['ko']}>
         <ComboboxChips>

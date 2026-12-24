@@ -4,13 +4,12 @@ import { useIntl } from 'react-intl'
 
 import { buttonVariants } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
-import { Skeleton } from '@/components/ui/skeleton'
 import { useFormFactor } from '@/shared/hooks/use-form-factor'
 import { useT } from '@/shared/hooks/use-t'
 import { cn } from '@/shared/lib/utils'
-import { AppLink, HUB_STAGE_BLOCK, HUB_STAGE_FIGURE, HUB_STAGE_FOOT, HUB_STAGE_LIFT, HUB_STAGE_WORDS, HubStageWatermark, StageNotice, StoryBook } from '@/shared/ui'
+import { AppLink, HUB_STAGE_BLOCK, HUB_STAGE_FIGURE, HUB_STAGE_FOOT, HUB_STAGE_LIFT, HUB_STAGE_WORDS, HubStageWatermark, StoryBook } from '@/shared/ui'
 
-import type { StoriesStage, StoryShelfItem } from '../screens/stories-model'
+import type { StoriesStage, StoryShelfItem } from '../domain/story-shelf-model'
 
 const BLOCK = cn(HUB_STAGE_BLOCK, 'bg-stage-story')
 const ACTION = buttonVariants({ size: 'lg', className: 'w-full md:w-auto' })
@@ -80,10 +79,9 @@ function StageBlock({ story, words, progress, actions }: { story: StoryShelfItem
   )
 }
 
-export function StoriesHubStage({ stage }: { stage: StoriesStage | null }) {
+export function StoriesHubStage({ stage }: { stage: StoriesStage }) {
   const t = useT()
   const { formatNumber } = useIntl()
-  if (stage === null) return <StageNotice tone="story" title={t('story.stage.done')} body={t('story.catalogue.emptyBody')} />
   const { story } = stage
   if (stage.kind === 'start') {
     return (
@@ -129,26 +127,5 @@ export function StoriesHubStage({ stage }: { stage: StoriesStage | null }) {
         </>
       }
     />
-  )
-}
-
-export function StoriesHubStageSkeleton() {
-  const t = useT()
-  return (
-    <div className={HUB_STAGE_LIFT}>
-      <div role="status" aria-busy="true" aria-label={t('common.loading')} data-part="band" className={BLOCK}>
-        <HubStageWatermark />
-        <div className={HUB_STAGE_WORDS}>
-          <Skeleton className="h-7 w-24" />
-          <Skeleton className="mt-3.5 h-7 w-44 md:h-9 md:w-72" />
-          <Skeleton className="mt-2 h-5 w-32 md:w-40" />
-          <Skeleton className="mt-4 h-14 w-32 md:mt-auto md:h-20 md:w-44" />
-        </div>
-        <div className={HUB_STAGE_FOOT}>
-          <Skeleton className="h-3 w-full md:max-w-90" />
-          <Skeleton className="mt-4 h-12 w-full md:mt-5 md:h-13 md:w-44" />
-        </div>
-      </div>
-    </div>
   )
 }

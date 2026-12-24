@@ -9,6 +9,7 @@ export type NavPageId =
   | 'home'
   | 'decks'
   | 'library'
+  | 'read'
   | 'stories'
   | 'ebooks'
   | 'import'

@@ -1,7 +1,5 @@
-import { parseTimestampMs } from './ebook-merge'
 import type { EbookSeriesSummary, EbookSummary } from './ebook-models'
-
-export type EbookShelfFilter = 'all' | 'library'
+import { parseTimestampMs } from './ebook-progress'
 
 export interface EbookSeriesGroup {
   seriesId: string
@@ -51,31 +49,6 @@ export function pickStageEbook(books: readonly EbookSummary[]): EbookShelfStage 
   const withLessons = books.filter((book) => book.chapterCount > 0)
   const invited = withLessons.find(isBookDownloaded) ?? withLessons[0]
   return invited === undefined ? null : { kind: 'start', book: invited }
-}
-
-export function extractDistinctLevels(books: readonly EbookSummary[]): string[] {
-  const seen = new Set<string>()
-  const levels: string[] = []
-  for (const book of books) {
-    const level = book.level?.trim() ?? ''
-    if (level !== '' && !seen.has(level)) {
-      seen.add(level)
-      levels.push(level)
-    }
-  }
-  return levels
-}
-
-export function filterShelfBooks(
-  books: readonly EbookSummary[],
-  filter: EbookShelfFilter,
-  levelFilter: string | null,
-): EbookSummary[] {
-  return books.filter((book) => {
-    if (filter === 'library' && !isBookDownloaded(book)) return false
-    if (levelFilter !== null && (book.level?.trim() ?? '') !== levelFilter) return false
-    return true
-  })
 }
 
 export function groupBooksBySeries(

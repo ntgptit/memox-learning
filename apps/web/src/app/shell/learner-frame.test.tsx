@@ -41,15 +41,27 @@ function openAt(path: string, staticData: StaticDataRouteOption, Page: () => Rea
 }
 
 describe('LearnerFrame', () => {
-  it('lists the six areas in the top bar and the five phone tabs, the page’s area marked current', async () => {
+  it('lists the same five areas in the top bar and the phone tabs, the page’s area marked current', async () => {
     const { container } = openAt('/decks/abc', { nav: 'decks' })
     await screen.findByText('page body')
     assertScreenContracts(container)
     const [topNav, tabs] = screen.getAllByRole('navigation', { name: 'Điều hướng chính' })
-    expect(within(topNav!).getAllByRole('link').map((link) => link.textContent)).toEqual(['Học', 'Bộ thẻ', 'Luyện thi', 'Sách', 'Truyện', 'Lớp học'])
+    expect(within(topNav!).getAllByRole('link').map((link) => link.textContent)).toEqual(['Học', 'Bộ thẻ', 'Luyện thi', 'Đọc', 'Lớp học'])
     expect(within(topNav!).getByRole('link', { name: 'Bộ thẻ' })).toHaveAttribute('aria-current', 'page')
     expect(within(tabs!).getAllByRole('link').map((link) => link.textContent)).toEqual(['Học', 'Bộ thẻ', 'Luyện thi', 'Đọc', 'Lớp học'])
     expect(within(tabs!).getByRole('link', { name: 'Bộ thẻ' })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it.each([
+    ['/ebooks/eb1', 'ebooks'],
+    ['/stories/s1', 'stories'],
+  ] as const)('marks Đọc current in the top bar on %s and opens the Read page', async (path, nav) => {
+    openAt(path, { nav })
+    await screen.findByText('page body')
+    const [topNav] = screen.getAllByRole('navigation', { name: 'Điều hướng chính' })
+    const read = within(topNav!).getByRole('link', { name: 'Đọc' })
+    expect(read).toHaveAttribute('aria-current', 'page')
+    expect(read).toHaveAttribute('href', '/read')
   })
 
   it('adds Giảng dạy to the top bar for a teacher only (hidden at 768 xl to avoid clipping), not to the five tabs', async () => {

@@ -3,9 +3,9 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import { renderWithRouter } from '../../../../tests/router'
 
-import type { StoriesStage, StoryShelfItem } from '../screens/stories-model'
+import type { StoriesStage, StoryShelfItem } from '../domain/story-shelf-model'
 
-import { StoriesHubStage, StoriesHubStageSkeleton } from './stories-hub-stage'
+import { StoriesHubStage } from './stories-hub-stage'
 
 const reading = { chapterId: 'c3', chapterNumber: 3, chapterCount: 12, percent: 35, isFinished: false }
 
@@ -17,12 +17,12 @@ const keepReading: StoriesStage = { kind: 'continue', story: { ...item('a'), rea
 
 const matchMedia = window.matchMedia
 
-describe('StoriesHubStage (S31, SCR-C-STORIES)', () => {
+describe('StoriesHubStage (S31, SCR-C-READ)', () => {
   afterEach(() => {
     window.matchMedia = matchMedia
   })
 
-  it('holds the story to keep reading: its place, the share read and the only filled button (ST-C-STORIES-LOADED)', async () => {
+  it('holds the story to keep reading: its place, the share read and the only filled button (ST-C-READ-LOADED)', async () => {
     const { container } = await renderWithRouter(<StoriesHubStage stage={keepReading} />)
     const band = container.querySelector('[data-part="band"]')
     expect(band).toHaveClass('dark', 'scheme-stage', 'bg-stage', 'bg-stage-story', 'rounded-4xl')
@@ -57,7 +57,7 @@ describe('StoriesHubStage (S31, SCR-C-STORIES)', () => {
     expect(desktop.container.querySelector('[data-part="band/scl"] [data-chip]')).toHaveTextContent('Sơ cấp 1')
   })
 
-  it('invites a library story that was never opened, with its chapters as the figure (ST-C-STORIES-START)', async () => {
+  it('invites a library story that was never opened, with its chapters as the figure (ST-C-READ-START)', async () => {
     const { container } = await renderWithRouter(<StoriesHubStage stage={{ kind: 'start', story: item('b'), inLibrary: true }} />)
     expect(screen.getByText('Thư viện của tôi')).toHaveClass('rounded-full', 'bg-card')
     expect(screen.getByRole('heading', { level: 2, name: '이야기 b' })).toBeInTheDocument()
@@ -71,26 +71,9 @@ describe('StoriesHubStage (S31, SCR-C-STORIES)', () => {
     expect(screen.queryByRole('link', { name: 'Trang truyện' })).not.toBeInTheDocument()
   })
 
-  it('names the newest story when the library has nothing left to open (ST-C-STORIES-START)', async () => {
+  it('names the newest story when the library has nothing left to open (ST-C-READ-START)', async () => {
     await renderWithRouter(<StoriesHubStage stage={{ kind: 'start', story: item('c', { level: '' }), inLibrary: false }} />)
     expect(screen.getByText('Truyện mới')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Xem truyện' })).toHaveAttribute('href', '/stories/c')
-  })
-
-  it('says every story was read, in words and without a button (ST-C-STORIES-ALL-READ)', async () => {
-    const { container } = await renderWithRouter(<StoriesHubStage stage={null} />)
-    expect(screen.getByRole('heading', { level: 2, name: 'Bạn đã đọc hết các truyện' })).toBeInTheDocument()
-    expect(screen.getByText('Khi có truyện mới, chúng sẽ hiện ở đây.')).toBeInTheDocument()
-    expect(container.querySelector('[data-primary-action]')).toBeNull()
-    expect(container.querySelector('[data-slot="story-book"]')).toBeNull()
-    expect(screen.queryByRole('link')).not.toBeInTheDocument()
-  })
-
-  it('has a skeleton of the same block while the stories are read (ST-C-STORIES-LOADING)', async () => {
-    await renderWithRouter(<StoriesHubStageSkeleton />)
-    const busy = screen.getByRole('status', { name: 'Đang tải…' })
-    expect(busy).toHaveAttribute('aria-busy', 'true')
-    expect(busy).toHaveAttribute('data-part', 'band')
-    expect(busy).toHaveClass('bg-stage', 'bg-stage-story')
   })
 })

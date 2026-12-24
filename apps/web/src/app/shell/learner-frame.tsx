@@ -17,9 +17,8 @@ import type { NavPageId } from '../router'
 import { AccountMenu, PhoneAccountLink } from './account-menu'
 import { AREA_ICON } from './area-icons'
 import { LearnerCommandPalette } from './learner-command-palette'
-import { areaOfPage, LEARNER_AREAS, PAGE_TITLE, phoneTabAreas, phoneTabOf, rootAreaOf, topBarAreas } from './nav-map'
+import { areaOfPage, LEARNER_AREAS, PAGE_TITLE, rootAreaOf, topBarAreas } from './nav-map'
 import { NotificationBell } from './notification-bell'
-import { useReadHub } from './read-area-memory'
 import { useFrameSync } from './use-frame-sync'
 import { useSyncSummary } from './use-sync-summary'
 import { useWarmTabs } from './use-warm-tabs'
@@ -58,7 +57,6 @@ export function LearnerFrame({ children }: { children: ReactNode }) {
   const activeDesktopSyncOpen = syncVisible && desktopSyncOpen
   const activePhoneSyncOpen = syncVisible && phoneSyncOpen
   const syncSummary = useSyncSummary(frameSync, activeDesktopSyncOpen || activePhoneSyncOpen)
-  const readHub = useReadHub(pathname)
   const pageTitle = useFrameTitleState()
   const [paletteOpen, setPaletteOpen] = useState(false)
   const togglePalette = () => setPaletteOpen((open) => !open)
@@ -68,8 +66,6 @@ export function LearnerFrame({ children }: { children: ReactNode }) {
   if (immersive) return <AppFrame>{children}</AppFrame>
 
   const current = areaOfPage(page)
-  const phoneCurrent = phoneTabOf(current)
-  const phoneTabs = phoneTabAreas(readHub)
   const root = rootAreaOf(pathname)
 
   const syncStatus = syncSummary.status
@@ -166,9 +162,9 @@ export function LearnerFrame({ children }: { children: ReactNode }) {
 
   const tabBar = form ? undefined : (
     <TabBar aria-label={t('nav.main')}>
-      {phoneTabs.map((area) => (
-        <Link key={area.id} to={area.to} aria-current={area.id === phoneCurrent ? 'page' : undefined} className={tabBarLinkVariants({ active: area.id === phoneCurrent })}>
-          <TabBarItemContent icon={AREA_ICON[area.id]} label={t(area.label)} active={area.id === phoneCurrent} />
+      {LEARNER_AREAS.map((area) => (
+        <Link key={area.id} to={area.to} aria-current={area.id === current ? 'page' : undefined} className={tabBarLinkVariants({ active: area.id === current })}>
+          <TabBarItemContent icon={AREA_ICON[area.id]} label={t(area.label)} active={area.id === current} />
         </Link>
       ))}
     </TabBar>

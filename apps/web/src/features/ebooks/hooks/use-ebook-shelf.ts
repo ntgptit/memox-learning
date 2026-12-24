@@ -15,32 +15,12 @@ import {
 } from '../data/ebook-repository'
 import { mergeShelfBooks } from '../domain/ebook-merge'
 import type { EbookChapterState, EbookSeriesSummary, EbookSummary } from '../domain/ebook-models'
-import {
-  extractDistinctLevels,
-  filterShelfBooks,
-  groupBooksBySeries,
-  isBookDownloaded,
-  pickStageEbook,
-  type EbookSeriesGroup,
-  type EbookShelfFilter,
-  type EbookShelfStage,
-} from '../domain/ebook-shelf-model'
-
-export type { EbookShelfFilter }
 
 export interface UseEbookShelfResult {
   status: 'loading' | 'ready' | 'error'
-  filter: EbookShelfFilter
-  setFilter: (next: EbookShelfFilter) => void
-  levelFilter: string | null
-  setLevelFilter: (next: string | null) => void
-  clearFilters: () => void
-  allBooks: EbookSummary[]
-  filteredBooks: EbookSummary[]
-  libraryCount: number
-  levels: string[]
-  stage: EbookShelfStage | null
-  seriesGroups: EbookSeriesGroup[]
+  localReady: boolean
+  books: EbookSummary[]
+  series: EbookSeriesSummary[]
   coverUrls: Readonly<Record<string, string>>
   retry: () => void
 }
@@ -61,8 +41,6 @@ function chapterSignature(chapters: readonly EbookChapterState[]): string {
 export function useEbookShelf(): UseEbookShelfResult {
   const database = useLocalDatabase()
   const client = getSupabaseClient()
-  const [filter, setFilter] = useState<EbookShelfFilter>('all')
-  const [levelFilter, setLevelFilter] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
   const [onlineState, setOnlineState] = useState<OnlineShelfState | null>(null)
 
@@ -129,39 +107,8 @@ export function useEbookShelf(): UseEbookShelfResult {
     return { status: 'error', allBooks: EMPTY_BOOKS, seriesList: EMPTY_SERIES }
   }, [client, database, localBooks, localChapters, localRevisionIds, localSeries, onlineFresh, onlineIsFresh, onlineState, read.status])
 
-  const levels = useMemo(() => extractDistinctLevels(allBooks), [allBooks])
-  const activeLevelFilter = levelFilter !== null && levels.includes(levelFilter) ? levelFilter : null
-  const libraryCount = useMemo(() => allBooks.filter(isBookDownloaded).length, [allBooks])
-  const filteredBooks = useMemo(
-    () => filterShelfBooks(allBooks, filter, activeLevelFilter),
-    [allBooks, filter, activeLevelFilter],
-  )
-  const stage = useMemo(() => pickStageEbook(allBooks), [allBooks])
-  const seriesGroups = useMemo(() => groupBooksBySeries(filteredBooks, seriesList), [filteredBooks, seriesList])
-
   const coverUrls = usePublishedMediaUrls(allBooks.map((book) => book.coverMediaId))
-
-  const clearFilters = useCallback(() => {
-    setFilter('all')
-    setLevelFilter(null)
-  }, [])
-
   const retry = useCallback(() => setAttempt((prev) => prev + 1), [])
 
-  return {
-    status,
-    filter,
-    setFilter,
-    levelFilter: activeLevelFilter,
-    setLevelFilter,
-    clearFilters,
-    allBooks,
-    filteredBooks,
-    libraryCount,
-    levels,
-    stage,
-    seriesGroups,
-    coverUrls,
-    retry,
-  }
+  return { status, localReady: read.status === 'ready', books: allBooks, series: seriesList, coverUrls, retry }
 }
