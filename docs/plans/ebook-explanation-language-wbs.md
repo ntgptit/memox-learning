@@ -128,7 +128,7 @@ Dữ liệu cần sửa khi phát hành lại (`ROLL-01`, `ROLL-02`), đều ở
 | Khi nào | Việc |
 |---|---|
 | `DOC-02`, `PILOT-01`, `REL-01`, `ROLL-01`, `TITLE-01` | Duyệt |
-| `ROLL-01` tới `ROLL-03` | Máy có `EBOOK_WORKSPACE` (file gốc và tài khoản admin thử). Phiên cloud không có các file này, nên bước phát hành chạy trên máy chủ dự án |
+| `ROLL-02` (phần còn lại) | Bài đã phát hành từ phiên cloud 2026-12-24. Trên máy có `EBOOK_WORKSPACE`: chạy `mark-explanations.mjs --write` cho 76 file `unit-XX.document.json`, làm các sửa dữ liệu ở cuối mục 4 trong `build.py`, rồi so với bản đang phát hành bằng `deploy-chapter.mjs --dry-run`. Chưa làm thì lần phát hành sau từ file gốc bị công cụ chặn vì thiếu `explanation` |
 | `TITLE-02` | Triển khai `sync-config.yaml` lên PowerSync |
 
 ## 6. Rủi ro
