@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url'
 
 import { expect } from 'vitest'
 
+import { LIGHT_PAPER_EXCLUSION } from '../architecture-guard-css.ts'
+
 const pkgRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 
 export type ChapterAccent = 'primary' | 'secondary' | 'tertiary'
@@ -22,6 +24,11 @@ export function contrast(fg: string, bg: string): number {
   const l1 = luminance(fg)
   const l2 = luminance(bg)
   return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)
+}
+
+/** The selector of a book root's dark block. */
+export function darkBlock(root: string): string {
+  return `.dark ${root}${LIGHT_PAPER_EXCLUSION}`
 }
 
 export function tokensOf(css: string, selector: string): Record<string, string> {
@@ -55,10 +62,10 @@ export function paletteModes(
   accents: readonly PaletteAccent[] = ['primary', 'secondary', 'tertiary'],
 ): PaletteMode<PaletteAccent>[] {
   const lightBase = tokensOf(css, `[data-book="${book}"]`)
-  const darkBase = tokensOf(css, `.dark [data-book="${book}"]`)
+  const darkBase = tokensOf(css, darkBlock(`[data-book="${book}"]`))
   return accents.flatMap((accent) => {
     const light = accent === 'primary' ? {} : tokensOf(css, `[data-book="${book}"][data-chapter-accent="${accent}"]`)
-    const dark = accent === 'primary' ? {} : tokensOf(css, `.dark [data-book="${book}"][data-chapter-accent="${accent}"]`)
+    const dark = accent === 'primary' ? {} : tokensOf(css, darkBlock(`[data-book="${book}"][data-chapter-accent="${accent}"]`))
     return [
       { name: `light-${accent}`, accent, dark: false, tokens: { ...lightBase, ...light } },
       { name: `dark-${accent}`, accent, dark: true, tokens: { ...darkBase, ...light, ...dark } },

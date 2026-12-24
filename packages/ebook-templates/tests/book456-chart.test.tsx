@@ -26,6 +26,7 @@ import {
 } from '../src/core/schema/index.ts'
 import { getVolumeManifest } from '../src/volumes/registry.ts'
 import { BOOK456_SCHEMA_B_PAGE } from '../fixtures/korean-general-book456-schema-b.ts'
+import { darkBlock } from './support/palette.ts'
 
 afterEach(cleanup)
 
@@ -394,7 +395,7 @@ describe('S4 chart: colours and template version', () => {
   it('keeps every fixed series colour at 3:1 or more against light and dark paper', () => {
     const css = readFileSync(join(pkgRoot, 'src/core/styles/primitives.css'), 'utf8')
     const light = chartTokens(css, ':where([data-ebook-root])')
-    const dark = chartTokens(css, ':where(.dark [data-ebook-root])')
+    const dark = chartTokens(css, `:where(${darkBlock('[data-ebook-root]')})`)
     expect(light).toHaveLength(7)
     expect(dark).toHaveLength(7)
     for (const paper of ['#ffffff', '#fffdf9']) for (const colour of light) expect(contrast(colour, paper), `${colour}/${paper}`).toBeGreaterThanOrEqual(3)

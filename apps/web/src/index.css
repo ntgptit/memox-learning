@@ -1783,6 +1783,8 @@ input[data-slot='input-group-control']:is(:-webkit-autofill, :autofill):focus-vi
   --border: #BCCFBC;
   --input: #BCCFBC;
   --field-edge: #7A947E;
+  --reader-sheet: #F2F7F2;
+  --reader-sheet-soft: var(--card);
 }
 
 [data-reader-theme='night'] {
@@ -1825,4 +1827,10 @@ input[data-slot='input-group-control']:is(:-webkit-autofill, :autofill):focus-vi
   --link: #A99BFF;
   --accent: rgba(155, 138, 255, 0.16);
   --accent-foreground: #D0C5FF;
+}
+
+[data-reader-theme]:not([data-reader-theme='paper']) [data-ebook-root][data-book] {
+  --eb-paper: var(--reader-sheet, var(--card));
+  --eb-paper-edge: var(--border);
+  --eb-surface-soft: var(--reader-sheet-soft, var(--muted));
 }

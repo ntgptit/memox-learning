@@ -315,6 +315,35 @@ describe('ReaderView (S33, SCR-C-STORY-READER)', () => {
     expect(screen.getByRole('button', { name: 'Bình luận' })).toBeInTheDocument()
   })
 
+  it.each([
+    ['paper', 'scheme-paper'],
+    ['sage', 'scheme-paper'],
+    ['sepia', 'scheme-sepia'],
+    ['night', 'dark'],
+    ['amoled', 'dark'],
+  ] as const)('pins the whole reading surface to the tone of the %s palette (ST-C-STORY-READER-THEME)', async (theme, tone) => {
+    const { container } = await renderWithRouter(
+      <ReaderView
+        {...props({
+          appearance: {
+            theme,
+            lineHeight: 'relaxed',
+            fontFamily: 'serif',
+            inlineComments: false,
+            inlineTranslations: true,
+            onThemeChange: vi.fn(),
+            onLineHeightChange: vi.fn(),
+            onFontFamilyChange: vi.fn(),
+            onInlineCommentsChange: vi.fn(),
+            onInlineTranslationsChange: vi.fn(),
+          },
+        })}
+      />,
+    )
+    expect(container.querySelector('[data-slot="reader"]')).toHaveClass(tone)
+    expect(container.querySelector('[data-slot="reader"]')).toHaveAttribute('data-reader-theme', theme)
+  })
+
   it('controls eye-care page colors, font style, line height, and inline comments (ACT-C-STORY-READER-APPEARANCE)', async () => {
     const onThemeChange = vi.fn()
     const onLineHeightChange = vi.fn()
@@ -340,6 +369,7 @@ describe('ReaderView (S33, SCR-C-STORY-READER)', () => {
       />,
     )
     expect(container.querySelector('[data-slot="reader"]')).toHaveAttribute('data-reader-theme', 'sepia')
+    expect(container.querySelector('[data-slot="reader"]')).toHaveClass('scheme-sepia')
     expect(container.querySelector('[data-reading-text]')).toHaveClass('leading-10', 'reader-font-serif')
     expect(screen.queryByRole('button', { name: '7 bình luận' })).toBeNull()
 

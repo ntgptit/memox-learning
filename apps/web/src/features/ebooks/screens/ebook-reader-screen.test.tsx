@@ -4,7 +4,9 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { savePreference } from '@/features/preferences'
 import { clearReadCache } from '@/shared/hooks/use-live-read'
+import { resetReaderThemeMemory } from '@/shared/hooks/use-reader-theme'
 import { resetToasts, useToasts } from '@/shared/hooks/use-toast'
 
 import { localSchemaSql } from '../../../../tests/local-schema'
@@ -166,6 +168,8 @@ afterEach(() => {
   streamFetch.mockClear()
   clearReadCache()
   resetToasts()
+  window.localStorage.clear()
+  resetReaderThemeMemory()
 })
 
 describe('EbookReaderScreen (SCR-C-EBOOK-READER)', () => {
@@ -377,5 +381,40 @@ describe('EbookReaderScreen (SCR-C-EBOOK-READER)', () => {
     Object.defineProperty(window, 'scrollY', { value: 120, writable: true, configurable: true })
     fireEvent.scroll(window)
     expect(bar?.getAttribute('data-mobile-hidden')).toBeNull()
+  })
+
+  it('opens on the palette chosen in the story reader and saves a new one for both (ACT-C-EBOOK-READER-APPEARANCE, ST-C-EBOOK-READER-THEME)', async () => {
+    const db = createReaderDb()
+    testDb = db
+    await savePreference(db, 'user-1', 'story.reader.theme', 'night')
+    const saved = () => db.getAll<{ key: string; value: string }>("SELECT key, value FROM user_preferences WHERE key IN ('story.reader.theme', 'reader.surface') ORDER BY key")
+
+    await renderWithRouter(<EbookReaderScreen ebookId="eb-1" chapterId="ch-1" fetchUrls={async () => ({})} />, '/ebooks/eb-1/chapters/ch-1')
+    await screen.findByText('한국')
+    const reader = document.querySelector('[data-slot="ebook-reader"]')
+    await waitFor(() => expect(reader).toHaveAttribute('data-reader-theme', 'night'))
+    expect(reader).toHaveClass('dark')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Tuỳ chỉnh đọc' }))
+    await userEvent.click(await screen.findByRole('radio', { name: 'Giấy ấm' }))
+    expect(reader).toHaveAttribute('data-reader-theme', 'sepia')
+    expect(reader).toHaveClass('scheme-sepia')
+    expect(reader).not.toHaveClass('dark')
+    await waitFor(async () =>
+      expect(await saved()).toEqual([
+        { key: 'reader.surface', value: '"sepia"' },
+        { key: 'story.reader.theme', value: '"sepia"' },
+      ]),
+    )
+
+    await userEvent.click(screen.getByRole('switch', { name: 'Theo giao diện app' }))
+    expect(reader).not.toHaveAttribute('data-reader-theme')
+    expect(reader).not.toHaveClass('scheme-sepia')
+    await waitFor(async () =>
+      expect(await saved()).toEqual([
+        { key: 'reader.surface', value: '"default"' },
+        { key: 'story.reader.theme', value: '"auto"' },
+      ]),
+    )
   })
 })

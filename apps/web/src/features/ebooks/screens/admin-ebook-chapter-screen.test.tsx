@@ -422,4 +422,19 @@ describe('AdminEbookChapterScreen', () => {
     await waitFor(() => expect(document.querySelector('[data-translation-source="ready"]')).not.toBeNull())
     expect(document.querySelector('[data-translation-source="ready"]')?.textContent).toContain('Tôi là sinh viên năm nhất.')
   })
+
+  it('previews warm paper with the same palette and scheme as the reader', async () => {
+    mockLoadStudio.mockResolvedValue(makeStudio(''))
+    renderWithRouter(<AdminEbookChapterScreen ebookId="eb-1" chapterId="ch-1" />)
+    await screen.findByText('제1과 소개')
+    const warmPaper = screen.getByRole('button', { name: 'Giấy ấm' })
+    const frame = () => warmPaper.closest('section[aria-labelledby="admin-chapter-preview"]')!.querySelector('[data-preview-surface]')
+    await waitFor(() => expect(frame()).toHaveClass('scheme-paper'))
+    expect(frame()).not.toHaveAttribute('data-reader-theme')
+
+    await userEvent.click(warmPaper)
+    expect(frame()).toHaveAttribute('data-reader-theme', 'sepia')
+    expect(frame()).toHaveClass('scheme-sepia')
+    expect(frame()).not.toHaveClass('scheme-paper')
+  })
 })

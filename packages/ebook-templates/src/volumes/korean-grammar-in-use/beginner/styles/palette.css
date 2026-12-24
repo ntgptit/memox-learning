@@ -49,7 +49,7 @@
   --kgiu-tip-badge-bg: #825c47;
 }
 
-.dark [data-ebook-root][data-book="korean-grammar-in-use/beginner"] {
+.dark [data-ebook-root][data-book="korean-grammar-in-use/beginner"]:not(:where(.scheme-paper *, .scheme-sepia *)) {
   --eb-paper: #1c1a17;
   --eb-paper-edge: #38332c;
   --eb-surface-soft: #26231e;
@@ -370,7 +370,7 @@
   font-weight: 700;
 }
 
-.dark [data-ebook-root][data-book="korean-grammar-in-use/beginner"] [data-kgiu-table="rule"] tbody th[scope]:not([data-cell-tone]) strong {
+.dark [data-ebook-root][data-book="korean-grammar-in-use/beginner"]:not(:where(.scheme-paper *, .scheme-sepia *)) [data-kgiu-table="rule"] tbody th[scope]:not([data-cell-tone]) strong {
   color: #ffb8be !important;
 }
 
