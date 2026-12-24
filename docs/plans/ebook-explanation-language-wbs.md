@@ -119,9 +119,9 @@ ID đầy đủ là `WBS-EBK-LANG-<mã>`.
 | `TITLE-02` | **Database và đồng bộ:** migration, hàm xuất bản, điền dữ liệu cho bài đã phát hành, `sync-config.yaml`, schema PowerSync | `TITLE-01` | M | `pnpm test:db`; `schema-parity.test.ts`; áp migration trước khi merge app. Chủ dự án triển khai `sync-config.yaml` | 🔶 code xong, `pnpm test:db` qua; chưa áp migration và chưa triển khai `sync-config.yaml` |
 | `TITLE-03` | **App:** mục lục, thanh tiêu đề và danh sách chuyển bài hiện tên theo ngôn ngữ giải thích, trực tuyến và offline | `TITLE-02` | M | "Tenses" hiện "Thì" khi chọn tiếng Việt; tên tiếng Hàn giữ nguyên; bài thiếu tên dịch hiện tên in | 🔶 code xong, có test trang giới thiệu và trang đọc; chưa có dữ liệu thật |
 
-Đợt 2 làm cùng đợt 1 để 76 bài KGIU chỉ phải phát hành lại một lần: hàm xuất bản lấy tên bài từ khoá `chapter:title`, nên migration phải áp trước `ROLL-01`. Bài chưa phát hành lại hiện tên in. Bài 27 và 28 của cuốn Sơ cấp không có đầu đề trùng tên bài, nên người soát phải viết `chapter:title`. Thẻ "Đọc tiếp" ở trang chủ vẫn hiện tên in, chưa thuộc phạm vi này.
+Đợt 2 làm cùng đợt 1 để 76 bài KGIU chỉ phải phát hành lại một lần: hàm xuất bản lấy tên bài từ khoá `chapter:title`, nên migration phải áp trước `ROLL-01`. Bài chưa phát hành lại hiện tên in. Cả 76 bài KGIU đều có đầu đề trùng tên bài, nên tên dịch lấy được tự động. Thẻ "Đọc tiếp" ở trang chủ vẫn hiện tên in, chưa thuộc phạm vi này.
 
-Dữ liệu cần sửa khi phát hành lại (`ROLL-01`, `ROLL-02`), đều ở cuốn Sơ cấp: nhãn "Unit N" của tiếng Việt thành "Bài N" (48 khoá `badge:`); hai bản dịch `vi` làm mất chữ Hàn (bài 14 `note:kb-1205-p219-note1`, bài 28 `note:kb-kog1-p361-err1`); ba câu trang 47 bài 3 có nhãn tiếng Anh dính vào câu tiếng Hàn ("Present – …").
+Dữ liệu cần sửa khi phát hành lại (`ROLL-01`, `ROLL-02`), đều ở cuốn Sơ cấp: nhãn "Unit N" của tiếng Việt thành "Bài N" (48 khoá `badge:`); hai bản dịch `vi` làm mất chữ Hàn (bài 14 `note:kb-1205-p219-note1`, bài 28 `note:kb-kog1-p361-err1`); ba câu trang 47 bài 3 có nhãn tiếng Anh dính vào câu tiếng Hàn ("Present – …"): câu chỉ giữ tiếng Hàn, nhãn chuyển sang bản dịch của từng tiếng.
 
 ## 5. Việc cần chủ dự án
 

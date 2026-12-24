@@ -158,7 +158,7 @@ test('the command marks a file in place only with --write, and fails while a tex
 })
 
 test('the chapter title of the table of contents takes the translation of the heading with the same text', () => {
-  const doc = chapter([heading('h-other', 'Let us practise'), { blockId: 'h-title', kind: 'section-heading', payload: { title: 'Tenses', level: 1 } }], { explanation: { language: 'en', keys: ['block:h-title'] } })
+  const doc = chapter([heading('h-other', 'Let us practise'), { blockId: 'h-title', kind: 'section-heading', payload: { title: 'Tenses', level: 2 } }], { explanation: { language: 'en', keys: ['block:h-title'] } })
   const layers = { en: { 'note:x': 'a' }, vi: { 'block:h-title': 'Thì' }, ja: {}, fr: { 'block:h-title': 'Temps', 'chapter:title': 'Les temps' } }
   const { translations, untranslated } = addChapterTitle(schema, doc, 'Tenses', layers)
   assert.deepEqual(translations.vi, { 'block:h-title': 'Thì', 'chapter:title': 'Thì' })

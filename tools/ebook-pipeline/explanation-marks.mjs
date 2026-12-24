@@ -112,7 +112,7 @@ export const formatCoverage = (coverage) =>
     .join(', ')
 
 /**
- * The title of the chapter in the table of contents, in every language: taken from the chapter heading (level 1) that prints the same text,
+ * The title of the chapter in the table of contents, in every language: taken from the first heading that prints the same text,
  * unless the layer already has `chapter:title`. A heading that is not an explanation (a Korean title) gives nothing: the printed title stays.
  * `untranslated` names the languages that will show the printed title.
  */
@@ -121,7 +121,7 @@ export function addChapterTitle(schema, doc, title, translations) {
   const marked = new Set(doc.explanation?.keys ?? [])
   const heading = doc.pages
     .flatMap((page) => page.blocks)
-    .find((block) => block.kind === 'section-heading' && block.payload.level === 1 && block.payload.title === title && marked.has(schema.translationKey.block(block.blockId)))
+    .find((block) => block.kind === 'section-heading' && block.payload.title === title && marked.has(schema.translationKey.block(block.blockId)))
   const withTitle = Object.entries(translations).map(([code, layer]) => {
     const translated = layer[key] ?? (heading ? layer[schema.translationKey.block(heading.blockId)] : undefined)
     return [code, translated === undefined ? layer : { ...layer, [key]: translated }]
