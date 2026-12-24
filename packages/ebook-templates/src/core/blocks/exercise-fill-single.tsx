@@ -5,6 +5,8 @@ import { BookBlankInput, BookGradeBadge, BookItemHint, renderInlineEmphasis } fr
 import type { EbookExerciseBlock } from '../schema/index.ts'
 import { AudioTrigger } from './audio-trigger.tsx'
 import { BilingualPrompt, extractLeadingPunctuation, type ExerciseSession } from './exercise-session.tsx'
+import { fillSentenceTranslation } from './exercise-translations.ts'
+import { FillSentenceTranslation } from './fill-sentence.tsx'
 import { AnswerBlankInput } from './fill-text.tsx'
 
 type FillBlock = Extract<EbookExerciseBlock, { kind: 'exercise-fill' }>
@@ -68,6 +70,7 @@ export function renderSingleBlankItem({
 
   const feedbackNodes = (
     <>
+      <FillSentenceTranslation text={fillSentenceTranslation(host, item, lockedOf)} host={host} />
       {singleRefAnswer !== undefined ? (
         <p id={singleAnsId} data-revealed-answer={item.itemId} className="eb-revealed-answer">
           {host.t('ebook.exercise.answerPrefix')}: {renderInlineEmphasis(singleRefAnswer)}

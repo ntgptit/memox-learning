@@ -4,12 +4,22 @@ import { useEbookRenderContext, useHost } from '../kit/context.tsx'
 import { renderInlineEmphasis, stripInlineEmphasis } from '../primitives/index.ts'
 import { translationKey, type EbookBlock } from '../schema/index.ts'
 import { renderExtendedArtifactVariant } from './artifact-card-extra.tsx'
+import { ArtifactTitleTranslation, ArtifactTitleTranslationContext, PlainCardLine } from './artifact-parts.tsx'
 import { renderArtifactVariant } from './artifact-variants.tsx'
-import { resolveTranslation } from './translation-text.ts'
+import { resolveTranslation, titleTranslation } from './translation-text.ts'
 
 type ArtifactCardBlock = Extract<EbookBlock, { kind: 'artifact-card' }>
 
 export function ArtifactCardView({ block }: { block: ArtifactCardBlock }): ReactNode {
+  const host = useHost()
+  return (
+    <ArtifactTitleTranslationContext.Provider value={titleTranslation(host, translationKey.block(block.blockId), block.payload.title)}>
+      <ArtifactCardBody block={block} />
+    </ArtifactTitleTranslationContext.Provider>
+  )
+}
+
+function ArtifactCardBody({ block }: { block: ArtifactCardBlock }): ReactNode {
   const host = useHost()
   const { mode } = useEbookRenderContext()
   const tr = (key: string, source?: string) => resolveTranslation(host, key, source)
@@ -25,6 +35,7 @@ export function ArtifactCardView({ block }: { block: ArtifactCardBlock }): React
         {title ? (
           <header className={mode === 'crafted' ? 'eb-artifact-banner border-b px-4 py-2.5 text-base font-extrabold tracking-wide' : 'eb-artifact-banner border-b px-4 py-2.5 text-base font-bold'}>
             {renderInlineEmphasis(title)}
+            <ArtifactTitleTranslation />
           </header>
         ) : null}
         <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-start">
@@ -43,7 +54,7 @@ export function ArtifactCardView({ block }: { block: ArtifactCardBlock }): React
             {lines && lines.length > 0 ? (
               <div className="flex flex-col gap-1">
                 {lines.map((line) => (
-                  <p key={line.lineId} className="min-w-0 break-words text-pretty text-sm">{renderInlineEmphasis(line.text)}</p>
+                  <PlainCardLine key={line.lineId} text={line.text} translated={tr(translationKey.line(line.lineId))} />
                 ))}
               </div>
             ) : null}
@@ -58,7 +69,7 @@ export function ArtifactCardView({ block }: { block: ArtifactCardBlock }): React
       <article data-artifact-variant={variant} className="eb-chip-surface overflow-hidden rounded-2xl border shadow-xs">
         <header className="eb-artifact-banner flex items-center gap-3 border-b px-4 py-3">
           {avatarSrc ? <img src={avatarSrc} alt={stripInlineEmphasis(title) ?? ''} className="size-10 shrink-0 rounded-full border border-[var(--eb-paper-edge)] object-cover" /> : null}
-          {title ? <h3 className="min-w-0 break-words text-base font-bold">{renderInlineEmphasis(title)}</h3> : null}
+          {title ? <h3 className="min-w-0 break-words text-base font-bold">{renderInlineEmphasis(title)}<ArtifactTitleTranslation /></h3> : null}
         </header>
         <div className="flex flex-col gap-3 p-4">
           {lines && lines.length > 0 ? (
@@ -97,7 +108,7 @@ export function ArtifactCardView({ block }: { block: ArtifactCardBlock }): React
           {title || avatarSrc ? (
             <header className="eb-artifact-memo-header flex items-center gap-3 border-b pb-2.5">
               {avatarSrc ? <img src={avatarSrc} alt={stripInlineEmphasis(title) ?? ''} className="size-10 shrink-0 rounded-lg border border-[var(--eb-paper-edge)] object-cover" /> : null}
-              {title ? <h3 className="eb-accent-ink min-w-0 break-words text-base font-bold tracking-tight">{renderInlineEmphasis(title)}</h3> : null}
+              {title ? <h3 className="eb-accent-ink min-w-0 break-words text-base font-bold tracking-tight">{renderInlineEmphasis(title)}<ArtifactTitleTranslation /></h3> : null}
             </header>
           ) : null}
           {fields && fields.length > 0 ? (
@@ -135,7 +146,7 @@ export function ArtifactCardView({ block }: { block: ArtifactCardBlock }): React
           {title || avatarSrc ? (
             <header className="eb-artifact-letter-header flex items-center gap-3 border-b pb-3">
               {avatarSrc ? <img src={avatarSrc} alt={stripInlineEmphasis(title) ?? ''} className="size-11 shrink-0 rounded-full border border-[var(--eb-paper-edge)] object-cover" /> : null}
-              {title ? <h3 className="eb-accent-ink min-w-0 break-words text-base font-bold tracking-tight">{renderInlineEmphasis(title)}</h3> : null}
+              {title ? <h3 className="eb-accent-ink min-w-0 break-words text-base font-bold tracking-tight">{renderInlineEmphasis(title)}<ArtifactTitleTranslation /></h3> : null}
             </header>
           ) : null}
           {fields && fields.length > 0 ? (

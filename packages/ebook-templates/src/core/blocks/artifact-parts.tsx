@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { createContext, useContext, type ReactNode } from 'react'
 
 import { useHost } from '../kit/context.tsx'
 import { renderInlineEmphasis } from '../primitives/index.ts'
@@ -33,9 +33,37 @@ export function ArtifactShell({
   )
 }
 
+/** Translation of the title of the card being drawn; every variant prints it under its own title. */
+export const ArtifactTitleTranslationContext = createContext<string | undefined>(undefined)
+
+export function ArtifactTitleTranslation(): ReactNode {
+  const host = useHost()
+  const text = useContext(ArtifactTitleTranslationContext)
+  if (text === undefined) return null
+  return (
+    <span data-title-translation="" lang={host.translationLang} className="block whitespace-pre-line text-pretty text-sm font-medium normal-case tracking-normal">
+      {renderInlineEmphasis(text)}
+    </span>
+  )
+}
+
 export function ArtifactTitle({ title, className = '' }: { title?: string; className?: string }): ReactNode {
   if (!title) return null
-  return <h3 className={`min-w-0 max-w-full break-words text-base font-extrabold tracking-tight ${className}`}>{renderInlineEmphasis(title)}</h3>
+  return <h3 className={`min-w-0 max-w-full break-words text-base font-extrabold tracking-tight ${className}`}>
+      {renderInlineEmphasis(title)}
+      <ArtifactTitleTranslation />
+    </h3>
+}
+
+export function PlainCardLine({ text, translated }: { text: string; translated: string | undefined }): ReactNode {
+  const printed = <p className="min-w-0 break-words text-pretty text-sm">{renderInlineEmphasis(text)}</p>
+  if (!translated) return printed
+  return (
+    <div className="flex min-w-0 flex-col gap-0.5">
+      {printed}
+      <p className="eb-muted-ink min-w-0 whitespace-pre-line break-words text-pretty text-sm">{renderInlineEmphasis(translated)}</p>
+    </div>
+  )
 }
 
 export function ArtifactPicture({ assetId, className }: { assetId?: string; className: string }): ReactNode {

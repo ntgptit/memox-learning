@@ -14,16 +14,15 @@ import {
   gradeExerciseBlock,
   hasNonGivenFillTarget,
   isExerciseFillContextItem,
-  translationKey,
   type EbookAnswerValue,
   type EbookBlockGradeResult,
   type EbookExerciseBlock,
   type EbookItemGradeStatus,
 } from '../schema/index.ts'
 import type { EbookStrategies } from '../strategies/contracts.ts'
-import { bilingualText } from './content-blocks.tsx'
 import { answerSignature, isAnswered, isCheckableStatus, useResetConfirm } from './exercise-footer.tsx'
 import { circledNumber } from './exercise-groups.tsx'
+import { blockPromptPartsOf, itemPromptParts } from './exercise-translations.ts'
 import {
   BilingualPrompt, buildQuestionGroups, classifyExamStem, extractLeadingPunctuation,
   NumberedRow, renderItemMedia, ungradedAnswerIds, type ExamStemKind,
@@ -199,7 +198,7 @@ export function useExerciseSession(
             row.cells.some((cell) => cell.kind === 'input' && (cell.acceptedAnswers?.length ?? 0) > 0),
           ))))
   const blockRef = { blockId: block.blockId, exerciseVersion: block.exerciseVersion }
-  const blockPromptParts = bilingualText(host, block.payload.prompt, translationKey.prompt(block.blockId))
+  const blockPromptParts = blockPromptPartsOf(host, block)
   const blockPrompt = embed ? embed.label : (blockPromptParts.source ?? blockPromptParts.translated)
   const behavior = strategies.exerciseBehavior
   const [revealedWrongIds, setRevealedWrongIds] = useState<ReadonlySet<string>>(() => new Set())
@@ -308,7 +307,7 @@ export function useExerciseSession(
     },
     refOf: (itemId) => ({ blockId: block.blockId, itemId, exerciseVersion: block.exerciseVersion }),
     hintIdOf: (item) => itemHintId(domIdPrefix, item),
-    itemPromptPartsOf: (itemId, inlinePrompt) => bilingualText(host, inlinePrompt, translationKey.itemPrompt(block.blockId, itemId)),
+    itemPromptPartsOf: (itemId, inlinePrompt) => itemPromptParts(host, block, itemId, inlinePrompt),
     changeAnswer: (ref, value) => {
       if (lastRevealedCount > 0) setLastRevealedCount(0)
       changeAnswer(ref, value)
