@@ -92,7 +92,7 @@ export interface EbookPageModel {
   - *Trường tuỳ chọn thêm sau* (client cũ bỏ trường lạ khi parse, khối vẫn hiện nhưng thiếu phần đó): `exercise-order.items[].tokens[].assetId` (ảnh trên thẻ), `exercise-choice.items[].options[].assetIds` (một lựa chọn gồm 2 đến 4 ảnh; không dùng chung với `assetId` hay `flagCode` của cùng lựa chọn, không lặp ảnh, so id không phân biệt hoa thường), `exercise-write.items[].translationSource`. Hai trường ảnh có trong `extractMediaAssetIds` (đối chiếu media ở Studio) và trong guard của RPC xuất bản (`$.**.assetId`, `$.**.assetIds[*]`), và là media bắt buộc khi chấm: thiếu ảnh thì câu là `unavailable_media`. Đổi ảnh không làm đổi dấu vân tay ngữ nghĩa (giống sửa `label`), nên không bắt tăng `exerciseVersion`. `translationSource` chỉ hợp lệ khi `surface: 'translation'`, nên client cũ gặp nó thì đã đổi khối thành khối giữ chỗ vì giá trị `surface` lạ.
   - `exercise-choice.items[].options[].chart` (TR-G3, cuốn «TOPIK II 합격 레시피»: lựa chọn là một biểu đồ, như câu Nghe chọn đồ thị và câu Đọc 10): cùng cấu trúc `payload` của khối `chart` (`chartPayloadSchema`, cùng các luật kiểm). Không dùng chung với `assetId`, `assetIds` hay `flagCode` của cùng lựa chọn. Biểu đồ vẽ từ dữ liệu, không phải media: không vào `extractMediaAssetIds`, không làm câu thành `unavailable_media`. Chấm vẫn theo `optionId`; đổi biểu đồ không đổi dấu vân tay ngữ nghĩa (giống sửa `label`). Lựa chọn có biểu đồ hiện trong lưới thẻ 2 cột (`data-choice-layout="image-grid"`, thẻ `data-chart-option`); nút chọn mang nhãn ①–④ và `aria-describedby` trỏ tới biểu đồ, nên trình đọc màn hình đọc được bảng số liệu. Client cũ bỏ trường này khi parse: lựa chọn chỉ còn nhãn.
     - *S5, nhóm hàng và nhóm cột của bảng (V456-02):* `cue-table` và `exercise-table` có `rows[].group?` (id không chứa `:`; các hàng cùng `group` phải liền nhau, renderer gộp ô đầu của chúng bằng `rowSpan`, chữ của ô gộp là ô đầu của hàng đầu nhóm; ở `exercise-table` ô đầu của hàng có nhóm phải là `static`) và `columnGroups?: [{ label, span }]` (một tầng tiêu đề trên hàng tiêu đề cột; tổng `span` bằng số cột; `label` rỗng là ô trống). Bản dịch nhãn nhóm hàng ở khoá `rowGroup:<blockId>:<group>`; nhãn nhóm cột không có khoá dịch, như tiêu đề cột. Client cũ bỏ hai trường này và hiện bảng phẳng đủ hàng, đủ cột (test `tests/book456-table-groups.test.tsx`). Đổi nhóm không bắt tăng `exerciseVersion`.
-- **Ưu tiên nguyên văn và bản dịch:** nguyên văn của sách luôn hiện; bản dịch chỉ hiện khi người học bật dịch song song. Hai ngoại lệ có chủ đích:
+- **Ưu tiên nguyên văn và bản dịch:** nguyên văn là nội dung học luôn hiện; bản dịch chỉ hiện khi người học bật dịch song song. Lời giảng (khoá trong `explanation.keys`) hiện theo ngôn ngữ giải thích đã chọn, xem mục 4.3. Hai ngoại lệ có chủ đích:
   - `alt` của ảnh ưu tiên bản dịch (cho trình đọc màn hình theo ngôn ngữ của người học).
   - `page-note` không có `body` nguyên văn thì hiện bản dịch kể cả khi tắt dịch.
 - **Gạch chân và chữ đậm trong chữ (chốt 2026-12-17, V456-13):** mọi trường chữ mà renderer vẽ, cả bản dịch, nhận `__x__` (gạch chân, như 다른, 아닌 trong đề in) và `**x**` (đậm). Dấu chỉ có hiệu lực khi hai bên không có thêm `_` (hoặc `*`), nên nét trống `___`, `______` của đề điền khuyết giữ nguyên. Chỗ chỉ nhận chữ thường (aria-label, `alt`, placeholder, chữ trong SVG của `chart`) bỏ dấu và giữ chữ. Guard `packages/ebook-templates/tests/inline-emphasis-guard.test.tsx` render mọi kind với dấu ở mọi trường chữ và đòi không còn dấu nguyên văn.
@@ -218,7 +218,7 @@ Mọi trường bổ sung đều là `optional()` trên `schemaVersion: 1`, khô
 
 ### 4.1 Tách bản dịch đa ngôn ngữ khỏi thân JSON gốc
 Đồng bộ với [`stories-multilingual.md`](../stories-multilingual.md):
-- `document_json` chỉ giữ **nguyên văn của sách** (ngôn ngữ nguồn).
+- `document_json` chỉ giữ **nguyên văn của sách**, gồm nội dung học và lời giảng in sẵn (mục 4.3).
 - Bản dịch cho từng ngôn ngữ giải thích (Việt, Anh…) lưu ở bảng phủ `ebook_chapter_translation_revisions` gắn đúng `revision_id` và `language_id`, ánh xạ bằng khóa có tiền tố phạm vi.
 - **Ngoại lệ có chủ đích, đoạn nguồn của bài dịch (`translationSource`, Quyển 3):** đoạn văn người học phải dịch sang tiếng Hàn là một phần của đề, không phải bản dịch. Nó nằm ở bảng bản dịch của đúng ngôn ngữ `translationSource.languageCode`, khoá `translationSource:<blockId>:<itemId>` (hai ID này không chứa dấu `:`). Trình đọc luôn hiện đoạn đó theo ngôn ngữ nguồn, kể cả khi người học chọn ngôn ngữ khác hoặc tắt dịch. Thiếu khoá ở ngôn ngữ nguồn là lỗi chặn xuất bản `translation_source_missing`. Người học chỉ nhận bản dịch của ngôn ngữ dịch đã xuất bản cho sách (`ebook_translation_languages.is_visible`, cả đường trực tuyến lẫn PowerSync), nên ngôn ngữ nguồn chưa xuất bản cho sách là lỗi chặn xuất bản `translation_source_language_hidden`. Server giữ luật này ở mọi đường, không chỉ ở Studio: `private.fc_ebooks_validate_translation_sources` từ chối (`23514`) chương có ngôn ngữ nguồn không phải ngôn ngữ dịch đã xuất bản của sách (hint `translation_source_language`, khoá hàng ngôn ngữ `FOR SHARE`) hoặc đoạn nguồn trống hay chỉ có khoảng trắng (như `trim()` của JavaScript) trong bản dịch nháp, khoá theo mã hay id ngôn ngữ (hint `translation_source_missing`); khối `custom` không được đọc, như guard media; `fc_ebooks_publish_chapter_revision` gọi nó khi xuất bản, `fc_ebooks_upsert_chapter` gọi nó khi đặt chương về `published` (cả khi khôi phục chương đã xoá). `fc_ebooks_set_translation_language` khoá hàng ngôn ngữ rồi từ chối đưa ngôn ngữ về `draft` hay `archived` khi một chương `published`, chưa xoá, có revision đang xuất bản dùng nó làm `translationSource.languageCode` (chương chỉ có nháp hay đã về `draft` không giữ ngôn ngữ, vì đặt chương về `published` lại kiểm); trang sách và Studio báo lý do. Đổi thứ tự của ngôn ngữ vẫn được. Đường jsonpath tìm `translationSource` ở mọi độ sâu của khối, nên khối lồng (như `exercise-set` dự kiến) cũng được kiểm ngôn ngữ; kiểm đoạn nguồn trống hiện chỉ đọc mục ở `payload.items[]` của khối. Khoá `translationSource:` đặt nhầm ở ngôn ngữ khác hiện cảnh báo `translation_key_unexpected`. Đổi chữ của đoạn nguồn so với bản đã xuất bản (bỏ khoảng trắng đầu và cuối trước khi so), đổi `languageCode`, hay thêm hoặc bỏ `translationSource` của một mục làm đổi dấu vân tay của mục và bắt tăng `exerciseVersion`. Khi Studio không có bản dịch của revision đã xuất bản để so, chỉ so `languageCode`. Thêm hay bỏ cả một mục `exercise-write` không bắt tăng phiên bản (luật chung của `exercise-write`): mục mới chưa có bài làm, bài làm của mục bị bỏ không còn được hiện.
 - **Lý do:** thêm/sửa bản dịch không rủi ro làm hỏng cấu trúc bài tập/layout gốc và mở đường nhập/xuất bản dịch bằng bảng tính về sau.
@@ -230,6 +230,42 @@ Mọi trường bổ sung đều là `optional()` trên `schemaVersion: 1`, khô
   - Nghe một đoạn/câu trong track: **bắt buộc có đủ cả `startMs` và `endMs`** với `0 <= startMs < endMs`.
   - Kiểm `endMs <= durationMs` khi hệ thống có metadata thời lượng của tệp audio.
 - **Phân kỳ:** Chặng 2 phát cả đoạn hoặc đúng câu/từ theo cue; Chặng 4 mở rộng sang chạy nối tiếp tự nổi sáng từng câu (follow-along) và chỉnh tốc độ `0.75×–1.5×`.
+
+### 4.3 Lời giảng và ngôn ngữ giải thích ([ADR-0013](../../../architecture/decisions/0013-ebook-explanation-marks.md))
+
+Trường tuỳ chọn ở gốc `document_json`:
+
+```json
+"explanation": { "language": "en", "keys": ["block:u3-title", "note:u3-n1", "cell:u3-t1:h1"] }
+```
+
+- `language`: ngôn ngữ mà sách in lời giảng. `keys`: các khoá dịch là lời giảng, không rỗng, không trùng, khoá nào cũng phải có trong bài.
+- **Khoá có trong `keys`:** hiện bản dịch của ngôn ngữ đã chọn; thiếu thì hiện chữ in; chữ in trống thì lấy lớp của `language`. Không phụ thuộc nút bật/tắt bản dịch và không kèm dòng dịch bên dưới.
+- **Khoá không có trong `keys`:** là nội dung học, vẽ như mục 3.1: giữ chữ in, nghĩa nằm dưới và bật/tắt được.
+- **Bài không có `explanation`:** hiển thị y như trước.
+- `lang` của mỗi đoạn là thứ tiếng đang hiện thật; đoạn là lời giảng mang thêm `data-explanation`. CSS của kit bám vai trò này, không bám `lang="en"`.
+- Thay theo khoá, không theo nội dung chữ. Đáp án, lựa chọn chấm điểm và ID không bao giờ bị thay, nên thêm `explanation` không bắt tăng `exerciseVersion`.
+
+**Khoá có thể là lời giảng, theo loại khối** (nguồn duy nhất trong code: `mapPrintedTexts` ở `packages/ebook-templates/src/core/schema/printed-text.ts`):
+
+| Khối | Khoá |
+|---|---|
+| `section-heading` | `block:` (tiêu đề), `badge:` |
+| `page-note` | `block:` (tiêu đề), `note:` |
+| `vocab-grid`, `vocab-strip`, `glossary-box` | `block:` |
+| `dialogue`, `reading-passage`, `artifact-card` | `block:`, `line:` |
+| `grammar-box` | `block:`, `explain:`, `line:` của ví dụ |
+| `example-box` | `label:`, `line:` |
+| `cue-table` | `caption:`, `badge:`, `footnote:`, `columnGroup:`, `cell:` của ô tiêu đề và ô thường |
+| `hangeul-stroke-table` | `caption:` |
+| `illustration`, `labeled-diagram` | `caption:`, `alt:`; sơ đồ thêm `item:` của từng nhãn |
+| `illustration-gallery` | `item:` (chú thích ảnh) |
+| `exercise-*` | `prompt:`, `groupPrompt:`, `partPrompt:`, `itemPrompt:`; `exercise-choice` thêm `line:` của câu dẫn; `exercise-set` thêm `alt:` |
+| `speaking-drill` | `prompt:`, `line:` của mẫu |
+| `chart` | `block:`, `caption:`, `chartCaptionBadge:`, `chartCategory:`, `chartSeries:` |
+| `custom` | `customField:` của trường là chuỗi |
+
+**Không bao giờ là lời giảng:** `vocab:` (nghĩa của từ), `translationSource:` (đoạn người học phải dịch), `rowGroup:` và `groupAlt:`, `item:` và `line:` của câu `exercise-fill` (chứa chỗ trống), `line:` ghi chú của hàng bảng, `block:` của khối không có tiêu đề. Nhãn lựa chọn và nhãn bài nối không có khoá dịch nên cũng không đổi.
 
 ---
 

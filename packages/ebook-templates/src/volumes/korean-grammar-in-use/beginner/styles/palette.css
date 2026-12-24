@@ -306,6 +306,13 @@
   filter: drop-shadow(0 2px 3px rgba(74, 46, 26, 0.2));
 }
 
+/* The handwriting font only draws Latin and Korean: any other language uses the reading font, which needs fewer pixels for the same height */
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-beg-more-pill[lang]:not([lang="en"]):not([lang="ko"]),
+[data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-beg-practice-ribbon[lang]:not([lang="en"]):not([lang="ko"]) {
+  font-family: var(--kgiu-sans);
+  font-size: calc(1.125rem * var(--eb-font-scale, 1));
+}
+
 [data-ebook-root][data-book="korean-grammar-in-use/beginner"] .kgiu-beg-practice-text {
   color: #ffffff;
   text-shadow:

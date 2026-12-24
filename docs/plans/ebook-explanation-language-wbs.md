@@ -70,36 +70,36 @@ ID đầy đủ là `WBS-EBK-LANG-<mã>`.
 
 | Mã | Việc | Phụ thuộc | Cỡ | Tiêu chí xong | Trạng thái |
 |---|---|---|---|---|---|
-| `DOC-01` | **ADR và đặc tả:** ADR 0013 (vì sao đánh dấu trong dữ liệu, các phương án đã loại: đoán theo mặt chữ, so với lớp tiếng Anh, tách riêng từng đoạn), hợp đồng mục 2 vào `content-schema.md`, luật số hoá mới vào `digitization-rules.md`. Sửa các luật đang trái: chữ in phải luôn hiện, và ô trống luôn kèm tiếng Anh (UO2-3) | — | M | Mỗi loại khối có khoá dịch ghi rõ khoá nào có thể là lời giảng; mọi luật cũ bị thay được nêu tên | ⬜ |
-| `DOC-02` | **Chủ dự án duyệt thiết kế** | `DOC-01` | S | Chủ dự án đồng ý trong phiên | ⛔ |
+| `DOC-01` | **ADR và đặc tả:** ADR 0013 (vì sao đánh dấu trong dữ liệu, các phương án đã loại: đoán theo mặt chữ, so với lớp tiếng Anh, tách riêng từng đoạn), hợp đồng mục 2 vào `content-schema.md`, luật số hoá mới vào `digitization-rules.md`. Sửa các luật đang trái: chữ in phải luôn hiện, và ô trống luôn kèm tiếng Anh (UO2-3) | — | M | Mỗi loại khối có khoá dịch ghi rõ khoá nào có thể là lời giảng; mọi luật cũ bị thay được nêu tên | ✅ ADR 0013; `content-schema.md` mục 4.3; Luật 14 |
+| `DOC-02` | **Chủ dự án duyệt thiết kế** | `DOC-01` | S | Chủ dự án đồng ý trong phiên | ✅ chủ dự án giao triển khai hết WBS, 2026-12-24 |
 
 ### Đợt 1b — Lõi Ebook (`packages/ebook-templates`)
 
 | Mã | Việc | Phụ thuộc | Cỡ | Tiêu chí xong | Trạng thái |
 |---|---|---|---|---|---|
-| `CORE-01` | **Schema:** trường `explanation`; từ chối khoá không có trong bài, khoá trùng và khoá `translationSource:` | `DOC-02` | S | Test schema; mọi fixture cũ vẫn hợp lệ | ⬜ |
-| `CORE-02` | **Một nơi duy nhất nối ô chữ với khoá dịch**, dùng chung cho kiểm khoá và cho bước thay chữ. Hiện quan hệ này nằm rải ở phần kiểm khoá và phần vẽ | `CORE-01` | M | Test đối chiếu: mọi khoá dịch của mọi loại khối đều có trong bảng nối, và ngược lại | ⬜ |
-| `CORE-03` | **Bước thay lời giảng**, chạy một lần khi mở bài hoặc đổi ngôn ngữ, trước khi vẽ, theo khoá chứ không theo nội dung chữ. Bỏ đoạn ghi cứng tiếng Anh ở `cue-table-cell.tsx` | `CORE-02` | M | Test: thay, giữ, thiếu bản dịch, ô in trống, đoạn lẫn hai thứ tiếng, tắt bản dịch, chế độ đọc. Đáp án và kết quả chấm không đổi. Bài không khai `explanation` cho HTML y như trước. Cuộn hoặc làm bài không chạy lại bước này | ⬜ |
-| `CORE-04` | **Mã ngôn ngữ, CSS và font của KGIU:** thay các chỗ ghi cứng hoặc tự đoán tiếng Anh (khoảng 20 chỗ ở 8 file) và 29 dòng CSS gắn với `lang="en"` bằng vai trò "lời giảng"; `lang` của mỗi đoạn đúng thứ tiếng đang hiện | `CORE-03` | L | Test `lang` ở `vi` và `en`; không còn chỗ đoán ngôn ngữ trong bộ KGIU; font có đủ dấu tiếng Việt | ⬜ |
+| `CORE-01` | **Schema:** trường `explanation`; từ chối khoá không có trong bài, khoá trùng và khoá `translationSource:` | `DOC-02` | S | Test schema; mọi fixture cũ vẫn hợp lệ | ✅ `tests/explanation-language.test.tsx` |
+| `CORE-02` | **Một nơi duy nhất nối ô chữ với khoá dịch**, dùng chung cho kiểm khoá và cho bước thay chữ. Hiện quan hệ này nằm rải ở phần kiểm khoá và phần vẽ | `CORE-01` | M | Test đối chiếu: mọi khoá dịch của mọi loại khối đều có trong bảng nối, và ngược lại | ✅ `core/schema/printed-text.ts` |
+| `CORE-03` | **Bước thay lời giảng**, chạy một lần khi mở bài hoặc đổi ngôn ngữ, trước khi vẽ, theo khoá chứ không theo nội dung chữ. Bỏ đoạn ghi cứng tiếng Anh ở `cue-table-cell.tsx` | `CORE-02` | M | Test: thay, giữ, thiếu bản dịch, ô in trống, đoạn lẫn hai thứ tiếng, tắt bản dịch, chế độ đọc. Đáp án và kết quả chấm không đổi. Bài không khai `explanation` cho HTML y như trước. Cuộn hoặc làm bài không chạy lại bước này | ✅ 190 bài đang phát hành: 798 lượt so HTML cũ và mới, 0 khác biệt |
+| `CORE-04` | **Mã ngôn ngữ, CSS và font của KGIU:** thay các chỗ ghi cứng hoặc tự đoán tiếng Anh (khoảng 20 chỗ ở 8 file) và 29 dòng CSS gắn với `lang="en"` bằng vai trò "lời giảng"; `lang` của mỗi đoạn đúng thứ tiếng đang hiện | `CORE-03` | L | Test `lang` ở `vi` và `en`; không còn chỗ đoán ngôn ngữ trong bộ KGIU; font có đủ dấu tiếng Việt | ✅ `tests/explanation-language-kgiu.test.tsx` |
 
 ### Đợt 1c — Công cụ dữ liệu (`tools/ebook-pipeline`)
 
 | Mã | Việc | Phụ thuộc | Cỡ | Tiêu chí xong | Trạng thái |
 |---|---|---|---|---|---|
-| `TOOL-01` | **Công cụ sinh danh sách lời giảng** từ file bài và bản dịch; in riêng các đoạn cần người soát (lẫn hai thứ tiếng). Chạy lại nhiều lần cho cùng kết quả, không sửa gì ngoài `explanation` | `DOC-02` | M | Test trên fixture tự viết; chạy trên 3 bài Sơ cấp đã lấy về, ngoài git | ⬜ |
-| `TOOL-02` | **Kiểm trước khi xuất bản:** lời giảng chưa phân loại; bản dịch làm mất từ tiếng Hàn hoặc mất chỗ trống; tỉ lệ lời giảng đã dịch theo từng tiếng. Sửa `check-visible-text.mjs` theo luật mới | `CORE-03`, `TOOL-01` | M | Test cho từng lỗi; `verify-chapter.ts` và `deploy-chapter.mjs` dừng khi có lỗi chặn | ⬜ |
+| `TOOL-01` | **Công cụ sinh danh sách lời giảng** từ file bài và bản dịch; in riêng các đoạn cần người soát (lẫn hai thứ tiếng). Chạy lại nhiều lần cho cùng kết quả, không sửa gì ngoài `explanation` | `DOC-02` | M | Test trên fixture tự viết; chạy trên 3 bài Sơ cấp đã lấy về, ngoài git | ✅ `mark-explanations.mjs`; chạy trên cả 190 bài, ngoài git |
+| `TOOL-02` | **Kiểm trước khi xuất bản:** lời giảng chưa phân loại; bản dịch làm mất từ tiếng Hàn hoặc mất chỗ trống; tỉ lệ lời giảng đã dịch theo từng tiếng. Sửa `check-visible-text.mjs` theo luật mới | `CORE-03`, `TOOL-01` | M | Test cho từng lỗi; `verify-chapter.ts` và `deploy-chapter.mjs` dừng khi có lỗi chặn | ✅ `explanation-marks.test.mjs` |
 
 ### Đợt 1d — App (`apps/web`)
 
 | Mã | Việc | Phụ thuộc | Cỡ | Tiêu chí xong | Trạng thái |
 |---|---|---|---|---|---|
-| `WEB-01` | **Ô chọn ngôn ngữ:** nhãn "Ngôn ngữ giải thích" (vi, en, ko); mặc định theo ngôn ngữ giao diện; trang giới thiệu sách và trang đọc dùng chung một luật chọn | `DOC-02` | S | Test: đã chọn, chưa chọn, sách không có tiếng đó. Lựa chọn đã lưu của người học được giữ | ⬜ |
+| `WEB-01` | **Ô chọn ngôn ngữ:** nhãn "Ngôn ngữ giải thích" (vi, en, ko); mặc định theo ngôn ngữ giao diện; trang giới thiệu sách và trang đọc dùng chung một luật chọn | `DOC-02` | S | Test: đã chọn, chưa chọn, sách không có tiếng đó. Lựa chọn đã lưu của người học được giữ | ✅ `use-explanation-language.test.tsx` |
 
 ### Đợt 1e — Nghiệm thu và đưa app lên
 
 | Mã | Việc | Phụ thuộc | Cỡ | Tiêu chí xong | Trạng thái |
 |---|---|---|---|---|---|
-| `PILOT-01` | **Thử trên bài thật ở bản build cục bộ:** 3 bài Sơ cấp, ở `vi` và `en`, 360 và 1440 px, sáng và tối; đo tràn khung và tốc độ mở bài, đổi ngôn ngữ trước và sau khi sửa ở chế độ giả lập điện thoại chậm | `CORE-04`, `TOOL-02`, `WEB-01` | M | Gửi ảnh trước và sau, gồm hai trang chủ dự án đã chụp. Chủ dự án duyệt ảnh | ⛔ |
+| `PILOT-01` | **Thử trên bài thật ở bản build cục bộ:** 3 bài Sơ cấp, ở `vi` và `en`, 360 và 1440 px, sáng và tối; đo tràn khung và tốc độ mở bài, đổi ngôn ngữ trước và sau khi sửa ở chế độ giả lập điện thoại chậm | `CORE-04`, `TOOL-02`, `WEB-01` | M | Gửi ảnh trước và sau, gồm hai trang chủ dự án đã chụp. Chủ dự án duyệt ảnh | 🔶 đang đo |
 | `REL-01` | **Đưa app lên:** `pnpm gate`, `verify:site` cho route ebook, sổ lỗi, PR, merge, theo dõi Vercel | `PILOT-01` | S | Gate xanh; Vercel `READY`; 10 cuốn đang phát hành hiển thị như trước. Merge khi chủ dự án đồng ý | ⛔ |
 
 ### Đợt 1f — Cập nhật dữ liệu

@@ -245,6 +245,11 @@
   line-height: 1.4;
 }
 
+/* The print fonts (serif and handwriting) only draw Latin and Korean, so an explanation in any other language uses the reading font */
+[data-ebook-root][data-book^="korean-grammar-in-use/"] [data-explanation]:not([lang="en"]):not([lang="ko"]) {
+  font-family: var(--kgiu-sans);
+}
+
 /* Lesson band titles & opener typography scaled with --eb-font-scale */
 [data-ebook-root][data-book^="korean-grammar-in-use/"] .kgiu-lesson-title {
   font-size: calc(clamp(1.5rem, 4.5vw, 2.375rem) * var(--eb-font-scale, 1));

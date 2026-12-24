@@ -95,7 +95,16 @@ describe('KGIU source', () => {
     const named = files
       .filter((file) => file.endsWith('.css'))
       .flatMap((file) => readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').split('\n'))
+      .map((line) => line.replaceAll(':not([lang="en"])', ''))
       .filter((line) => /\[lang="(?!ko")/.test(line) && !line.includes('data-kgiu-hide-en'))
     expect(named).toEqual([])
+  })
+
+  it('gives every handwritten heading a font that has the letters of other languages', () => {
+    const css = files.filter((file) => file.endsWith('.css')).map((file) => readFileSync(file, 'utf8')).join('\n')
+    const KOREAN_ANSWER = '.eb-given-answer'
+    const labels = [...css.matchAll(/(\.[\w-]+)\s*\{[^}]*font-family: var\(--kgiu-hand\)/g)].map((match) => match[1]).filter((label) => label !== KOREAN_ANSWER)
+    expect(labels.length).toBeGreaterThan(0)
+    expect(labels.filter((label) => !css.includes(`${label}[lang]:not([lang="en"]):not([lang="ko"])`))).toEqual([])
   })
 })
